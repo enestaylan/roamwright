@@ -225,7 +225,7 @@ function plantLow({ worldGroup: group, land, seed, sky }, places) {
  *   who takes their pictures (`workers`), the air they stand in (`sky`), the `seed` of it all, and `followLevel` to keep full trees farther away on Ultra.
  * @param {(x: number, z: number) => boolean} isOpen Whether a tree may stand there.
  * @param {{ x: number, z: number, r: number }[]} clear What nothing grows near.
- * @returns {{ update: (seconds: number) => void, ready: Promise<number> }}
+ * @returns {{ update: (seconds: number) => void, ready: Promise<number>, isFree: (x: number, z: number, room: number) => boolean }} `isFree`: whether no tree stands within `room` metres.
  */
 export function plantCampus(world, isOpen, clear) {
   const { worldGroup: parent, camera, land, workers, sky, seed, followLevel } = world,
@@ -234,6 +234,16 @@ export function plantCampus(world, isOpen, clear) {
   // the leaves are waited for; the bark is asked for as the first tree is drawn, and comes when nothing else is left to do
   paintPlantTexturesBy(workers.pooled() ? what => workers.run('plant texture', what) : null, { fine: true, sharp: 8 });
   leafCardTexture();
+  let numbers = null, // where they stand, reckoned once it is asked for
+    stems = null;
+  const placed = () => (numbers ??= treePlaces(isOpen, seed, clear)),
+    stemsNow = () => {
+      const all = placed();
+      return (stems ??= new PointBuckets(
+        Array.from({ length: all.length / 5 }, (_, i) => ({ x: all[i * 5], z: all[i * 5 + 2] })),
+        8,
+      ));
+    };
   const leaves = plantTexturesPainted(),
     species = Object.values(KINDS).flatMap(({ park }) => park ?? []),
     grown = orderStreetTrees(workers, { species, kinds: PARK_TREES, seed, picture: true }),
@@ -242,7 +252,7 @@ export function plantCampus(world, isOpen, clear) {
       return { near: geometryOfParts(near), far: geometryOfParts(far), row };
     },
     trees = standPlaceTrees(
-      { heightAt: land.bareAt, trees: [], tiles: [{ index: 0 }], treesOf: async () => (await leaves, treePlaces(isOpen, seed, clear)) },
+      { heightAt: land.bareAt, trees: [], tiles: [{ index: 0 }], treesOf: async () => (await leaves, placed()) },
       {
         ...{ parent, camera, seed, workers },
         material: putPlantsUnderLamps(material, land.uniforms),
@@ -256,6 +266,7 @@ export function plantCampus(world, isOpen, clear) {
   followLevel({}, ({ reach }) => trees.setReach(reach));
   return {
     ready: trees.ready,
+    isFree: (x, z, room) => !stemsNow().some(x, z, room, stem => Math.hypot(stem.x - x, stem.z - z) < room),
     update(seconds) {
       update(seconds);
       trees.update();

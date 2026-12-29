@@ -276,7 +276,7 @@ function lastChange(repoRoot) {
  * @param {string} [config.siteHeading=''] Class of the landing page's own `<h1>` in the built page, written as a `<p>` on
  *   every other page so each has one top-level heading (`demoteSiteHeading`).
  * @param {string[]} [config.beside=[]] The addresses of other worlds at the same origin (`/town/`): who asks for a page of theirs that is not there is led to
- *   that world and not to this one.
+ *   that world and not to this one, and who asks for a place it does not have is told so there.
  * @returns {{ pageCount: number, partCount: number, hash: string }}
  */
 export function buildStaticSite({
@@ -505,7 +505,7 @@ export function buildStaticSite({
     join(root, '404.html'),
     bundleInlineScripts(
       esbuild,
-      `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex"><title>No such page · ${escapeHtml(siteName)}</title><style>${PLAIN_STYLE}</style><script>var b='${base}',p=location.pathname,o=${JSON.stringify(beside)}.filter(function(w){return p.indexOf(w)===0})[0];location.replace(o?o:p.indexOf(b)===0&&p.length>b.length?b+'?r='+encodeURIComponent(p.slice(b.length).replace(/\\/+$/,''))+location.hash:b);</script></head><body><noscript><h1>There is no page here</h1><p>See ${[['', siteName], ...pages.filter(p => p.kind === 'index' && listed.has(p)).map(p => [p.path + '/', p.name])].map(([path, name]) => `<a href="${base}${path}">${escapeHtml(name)}</a>`).join(' · ')}</p></noscript></body></html>\n`,
+      `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex"><title>No such page · ${escapeHtml(siteName)}</title><style>${PLAIN_STYLE}</style><script>var b='${base}',p=location.pathname,o=${JSON.stringify(beside)}.filter(function(w){return p.indexOf(w)===0})[0];location.replace(o?p.indexOf(o+'location/')===0?o+'?r='+encodeURIComponent(p.slice(o.length).replace(/\\/+$/,'')):o:p.indexOf(b)===0&&p.length>b.length?b+'?r='+encodeURIComponent(p.slice(b.length).replace(/\\/+$/,''))+location.hash:b);</script></head><body><noscript><h1>There is no page here</h1><p>See ${[['', siteName], ...pages.filter(p => p.kind === 'index' && listed.has(p)).map(p => [p.path + '/', p.name])].map(([path, name]) => `<a href="${base}${path}">${escapeHtml(name)}</a>`).join(' · ')}</p></noscript></body></html>\n`,
       inlineCache,
     ),
   );

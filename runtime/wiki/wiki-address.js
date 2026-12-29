@@ -33,8 +33,7 @@ import { decodeRouteSegment } from '../pages/url-router.js';
 export function createWikiAddress({ onMove, owns, base = null, host = globalThis }) {
   const { location, history } = host;
   const kept = path => withAskedQuality(path, location); // a quality named in the page's own address stays in the next
-  const without = () => (base === null ? alone : kept(base));
-  const alone = location.pathname + (location.search ?? ''); // the page with the wiki shut
+  const without = () => (base === null ? location.pathname + (location.search ?? '') : kept(base)); // the page with the wiki shut
   const href = path => (base === null ? '#' + path : kept(`${base}${path}/`));
 
   function current() {

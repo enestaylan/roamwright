@@ -590,16 +590,16 @@ watch.stop?.();
 
 ## A page for each place of a world, for readers and for search engines
 
-`placePageHtml` of `runtime/pages/place-page.js`. The pages that tell of a world's places, one for each and one for all of them: plain pages that are there at once, with a picture taken from the world, a few true words, a small map, and a way into the world at that very spot. They are what a search engine finds of a world that is otherwise one drawn page.
+`placePage` of `runtime/pages/place-page.js`. What the pages that tell of a world's places say. Each place has the world itself for a page (`location/<its name>/`), opened there, with its words on the title and in its head: they are what a search engine finds of a world that is otherwise one drawn page. One plain page more shows them all, on a map and as a list.
 
 ```js
-import { placePageHtml } from 'roamwright/runtime/pages/place-page.js';
+import { placePage } from 'roamwright/runtime/pages/place-page.js';
 
-const mill = { slug: 'mill', view: 'mill', at: [40, -12], name: 'The Mill', title: 'The mill of Millbrook in 3D', description: 'A mill.', text: ['It grinds.'] };
-placePageHtml({ name: 'Millbrook in 3D', places: [mill], index: { name: 'Places' } }, mill, { address: 'https://example.com/town/', box: [0, -50, 90, 40] });
+const mill = { slug: 'the-mill', name: 'The mill', x: 40, z: -12, desc: 'It grinds.' };
+placePage({ name: 'Millbrook in 3D', places: [mill] }, mill, { address: 'https://example.com/town/' }).title; // 'The mill · Millbrook in 3D'
 ```
 
-**Gives back:** The page.
+**Gives back:** `head`, the tags of its head, and `card`, the words for the title.
 
 ## A page of its own for every place, scene and person of a world
 
@@ -1003,7 +1003,7 @@ visitor.begin();
 visitor.update(1 / 60); // once a frame, the seconds since the last
 ```
 
-**Gives back:** `update` moves the visitor and the camera, once a frame; `begin` sets off from where the camera is, on the wing unless told `false`; `arrive` sets them down in flight before a place, facing it, over what stands in between; `stand` puts them on their feet at a place, `y` at their eyes; `letGo` drops every key and finger, when the page turns under them; `touch`: the stick and the buttons, for a page that puts them among its own; `where` is the visitor, or the camera while nobody goes about. **Ends:** `dispose()`.
+**Gives back:** `update` moves the visitor and the camera, once a frame; `begin` sets off from where the camera is, on the wing unless told `false`; `arrive` sets them down in flight before a place, facing it, over what stands in between; `hover` sets them down in flight at an eye chosen beforehand, looking where it says; `stand` puts them on their feet at a place, `y` at their eyes; `letGo` drops every key and finger, when the page turns under them; `touch`: the stick and the buttons, for a page that puts them among its own; `where` is the visitor, or the camera while nobody goes about. **Ends:** `dispose()`.
 
 ## A whole world from its data, in one call
 

@@ -1381,6 +1381,7 @@ What holds for the whole of it: sky, weather, sound, the visitor who walks and f
 - [a sky with clouds, a sun and far ridges](world.md#a-sky-with-clouds-a-sun-and-far-ridges): `createSky`
 - [a sky with its day and night, clouds, haze, wind and rain in one call](world.md#a-sky-with-its-day-and-night-clouds-haze-wind-and-rain-in-one-call): `createWorldSky`
 - [a sky, a sun with shadows, and haze](world.md#a-sky-a-sun-with-shadows-and-haze): `createDaylightSky`
+- [a spot before each place of a world from which a visitor sees it, clear of walls and trees](world.md#a-spot-before-each-place-of-a-world-from-which-a-visitor-sees-it-clear-of-walls-and-trees): `createPlaceStands`
 - [a still that is not taken from inside a wall or a tree](world.md#a-still-that-is-not-taken-from-inside-a-wall-or-a-tree): `createClearView`
 - [a sun's shadow drawn once for what stands, and each frame for what moves](world.md#a-suns-shadow-drawn-once-for-what-stands-and-each-frame-for-what-moves): `createStillSunShadow`
 - [a town of many buildings that stops walkers, hides what is behind it and is drawn a square at a time](world.md#a-town-of-many-buildings-that-stops-walkers-hides-what-is-behind-it-and-is-drawn-a-square-at-a-time): `createTownSite`
@@ -1393,6 +1394,7 @@ What holds for the whole of it: sky, weather, sound, the visitor who walks and f
 - [a world's slow work done by workers](world.md#a-worlds-slow-work-done-by-workers): `createWorldWorkers`
 - [a world's workers do work of its own besides](world.md#a-worlds-workers-do-work-of-its-own-besides): `worldJobs`
 - [an address for each place, that the browser's Back and Forward follow](world.md#an-address-for-each-place-that-the-browsers-back-and-forward-follow): `parseRoutePath`
+- [an address made from the name of each place, and the place a visitor is at](world.md#an-address-made-from-the-name-of-each-place-and-the-place-a-visitor-is-at): `createPlaceAddresses`
 - [an arrival behind the dark whose first view is spread over frames](world.md#an-arrival-behind-the-dark-whose-first-view-is-spread-over-frames): `movesPeople`
 - [another sky on another day: clear, veiled, a broken deck, tall heaps](world.md#another-sky-on-another-day-clear-veiled-a-broken-deck-tall-heaps): `createSkyKinds`
 - [buildings of a plan's kind that nobody goes into: neighbours, a skyline of a campus, what is not told from within yet](world.md#buildings-of-a-plans-kind-that-nobody-goes-into-neighbours-a-skyline-of-a-campus-what-is-not-told-from-within-yet): `standClosedHouses`
@@ -1415,6 +1417,7 @@ What holds for the whole of it: sky, weather, sound, the visitor who walks and f
 - [somebody of my own making who stands in a place of my world and turns to whoever comes near](world.md#somebody-of-my-own-making-who-stands-in-a-place-of-my-world-and-turns-to-whoever-comes-near): `standPerson`
 - [sound: wind, sea, rain, birds, talk and steps](world.md#sound-wind-sea-rain-birds-talk-and-steps): `createWorldSound`
 - [sound: wind, water, a crowd, footsteps, with no recordings](world.md#sound-wind-water-a-crowd-footsteps-with-no-recordings): `createSoundscape`
+- [the address bar, the tab's title and Back and Forward that follow a visitor from place to place](world.md#the-address-bar-the-tabs-title-and-back-and-forward-that-follow-a-visitor-from-place-to-place): `createAddressBar`
 - [the films of a world to be found by walking up to them](world.md#the-films-of-a-world-to-be-found-by-walking-up-to-them): `createStoryGuide`
 - [the light of a town of today under a world's own sky, at any hour and in any weather](world.md#the-light-of-a-town-of-today-under-a-worlds-own-sky-at-any-hour-and-in-any-weather): `createCityAir`
 - [the light of the sky on everything, without a stall as the hours pass](world.md#the-light-of-the-sky-on-everything-without-a-stall-as-the-hours-pass): `createSkyPMREM`
@@ -1431,7 +1434,7 @@ What holds for the whole of it: sky, weather, sound, the visitor who walks and f
 - [the traffic of a town of today: cars, buses, trams, bicycles, parked cars and lights](world.md#the-traffic-of-a-town-of-today-cars-buses-trams-bicycles-parked-cars-and-lights): `createCityTraffic`
 - [the way of the sun and the moon through a day](world.md#the-way-of-the-sun-and-the-moon-through-a-day): `createSunMoonCycle`
 - [to say what each key does, and when](world.md#to-say-what-each-key-does-and-when): `createKeyTable`
-- [views of a world by address and number key, with a camera that drifts until somebody takes it](world.md#views-of-a-world-by-address-and-number-key-with-a-camera-that-drifts-until-somebody-takes-it): `createNamedViews`
+- [views of a world by name and number key, with a camera that drifts until somebody takes it](world.md#views-of-a-world-by-name-and-number-key-with-a-camera-that-drifts-until-somebody-takes-it): `createNamedViews`
 - [walking and looking by keys, mouse or thumb](world.md#walking-and-looking-by-keys-mouse-or-thumb): `createWorldControls`
 - [water that mirrors what stands about it](world.md#water-that-mirrors-what-stands-about-it): `createPlanarReflection`
 - [weather that comes and goes](world.md#weather-that-comes-and-goes): `createWeather`
@@ -1482,7 +1485,7 @@ What stands round the world on the screen: its keys, its search, its panels.
 - [a map's card that says what was picked and offers the way there](page.md#a-maps-card-that-says-what-was-picked-and-offers-the-way-there): `pickOfPlace`
 - [a map's place, zoom and layers as plain data](page.md#a-maps-place-zoom-and-layers-as-plain-data): `createMapState`
 - [a note of each time the world stood still, and what held it](page.md#a-note-of-each-time-the-world-stood-still-and-what-held-it): `formatLongFrameMessage`
-- [a page for each place of a world, for readers and for search engines](page.md#a-page-for-each-place-of-a-world-for-readers-and-for-search-engines): `placePageHtml`
+- [a page for each place of a world, for readers and for search engines](page.md#a-page-for-each-place-of-a-world-for-readers-and-for-search-engines): `placePage`
 - [a page of its own for every place, scene and person of a world](page.md#a-page-of-its-own-for-every-place-scene-and-person-of-a-world): `createSitePages`
 - [a page of text or a map that opens at once, with the world raised only when it is needed](page.md#a-page-of-text-or-a-map-that-opens-at-once-with-the-world-raised-only-when-it-is-needed): `createPageFirst`
 - [a page that fits a phone held either way, and goes full screen](page.md#a-page-that-fits-a-phone-held-either-way-and-goes-full-screen): `createStageFrame`

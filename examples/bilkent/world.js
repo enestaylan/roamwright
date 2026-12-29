@@ -42,7 +42,7 @@ import { graduateStands } from './graduate-stands.js';
 import { furniture } from './furnished.js';
 import { campusGround, crossings, doorsOfCampus } from './ground.js';
 import { PLAIN } from './outskirts.js';
-import { places, views } from './place.js';
+import { groups, places, views } from './place.js';
 import { plantCampus } from './planting.js';
 import { campusLife } from './life/people.js';
 import { BAYS, BY_ROADS, avenue, strewnByRoads, takenAt, weedsByRoads } from './roads.js';
@@ -85,6 +85,7 @@ const houseAt = createOutlineField(outlines),
   isOutside = (x, z) => houseAt(x, z) < 0;
 const SLOPES = { x: -470, z: -470, width: 940, depth: 940, step: 6 }; // the ground of the houses, whose height their lamps hang over
 let begun = null, // the houses nobody walks into, in the workers' hands
+  isFree = () => true, // of trees, and of the houses nobody walks into
   frame = () => {},
   clock = 0;
 
@@ -111,6 +112,7 @@ function build(world) {
       ...doorsOfCampus().map(({ x, z, nx, nz }) => ({ x: x + nx * 2.2, z: z + nz * 2.2, r: 3.6 })),
     ],
     trees = plantCampus(world, isOpen, kept);
+  isFree = (x, z, room) => isOutside(x, z) && trees.isFree(x, z, room);
   const shut = standClosedHouses({ plans: closedPlans(Object.keys(BUILDINGS)), begun, kit, parent: group, spaces });
   group.add(cityMesh(faces, kit.outside));
   for (const square of buildInSquares(furnished, { heightAt: land.groundAt }))
@@ -195,6 +197,8 @@ window.world = await createWorld({
     return createLaidLand({ ...given, ...ground, uniforms: light, builders: given.workers });
   },
   map: drawMap,
+  search: { entries: groups },
+  addresses: { isFree: (x, z, room) => isFree(x, z, room) },
   grass: { clearAt: isOutside },
   // (a lecture is over three minutes long and the change after it forty seconds: time enough for those who walk between them)
   sky: { hour: views[0].hour, dayMinutes: 96, ...NIGHT, fill: 3 },

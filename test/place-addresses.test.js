@@ -1,0 +1,215 @@
+/** Every place of a world at an address of its own: the names of the addresses, the bar that follows, Back and Forward, and where one is set down. */
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { createPlaceStands } from '../motion/visitor/place-stands.js';
+import { createSpaces } from '../motion/solids/spaces.js';
+import { createAddressBar, worldFolder } from '../runtime/pages/address-bar.js';
+import { addressSlug, createPlaceAddresses } from '../runtime/pages/place-addresses.js';
+import { addressedPlaces } from '../rendering/world/world-places.js';
+import { fakePage } from '../tools/fake-page.mjs';
+
+const MILL = { name: 'The old mill', x: 0, z: 0, reach: 8 },
+  GATE = { name: 'Çarşı Kapısı', called: 'The market gate', x: 200, z: 0, reach: 5 },
+  TOWER = { name: 'Işık Kulesi', x: 0, z: 300 };
+
+test('an address is made of the letters a to z, whatever the name is written in', () => {
+  assert.equal(addressSlug('Şıkğçöü İĞDIR'), 'sikgcou-igdir');
+  assert.equal(addressSlug("  Bram's mill, 2nd  "), 'brams-mill-2nd');
+  assert.equal(addressSlug('Łódź Straße'), 'lodz-strasse');
+  assert.equal(addressSlug('北京'), '');
+});
+
+test('each place has one address, and two that would share one are refused', () => {
+  const list = createPlaceAddresses([MILL, GATE, TOWER]);
+  assert.deepEqual(list.rows.map(list.pathOf), ['location/the-old-mill', 'location/the-market-gate', 'location/isik-kulesi']);
+  assert.equal(list.find('location/the-market-gate/'), GATE);
+  assert.equal(list.find('location/market-gate'), GATE, 'the article may be left out');
+  assert.equal(list.find('location/I%C5%9F%C4%B1k-Kulesi'), TOWER, 'and the name typed as it is');
+  assert.equal(list.find('location/nowhere'), null);
+  assert.equal(list.find('wiki/the-old-mill'), null);
+  assert.throws(
+    () => createPlaceAddresses([GATE, { ...GATE, name: 'The Market Gate', called: undefined }]),
+    /both be at location\/the-market-gate/,
+  );
+  assert.throws(() => createPlaceAddresses([{ name: '北京', x: 0, z: 0 }]), /gives no address/);
+});
+
+test('the places are read from all that a world names, and the pieces of a street are one', () => {
+  const lane = [[-50, 100], [50, 100]], // prettier-ignore
+    rows = addressedPlaces({
+      places: [MILL],
+      roads: [{ name: 'Mill Lane', line: lane }, { name: MILL.name, line: lane }, { line: lane }],
+      names: { streets: [{ name: 'Mill Lane', line: lane }, { name: 'High Street', line: [[90, 0], [90, 80]] }] }, // prettier-ignore
+      search: {
+        entries: [
+          { name: 'The mills together', kind: 'Works', x: 5, z: 5 },
+          { name: 'Bram', kind: 'Person', spots: [] },
+        ],
+      },
+    }),
+    list = createPlaceAddresses(rows);
+  assert.deepEqual(list.rows.map(list.slugOf), ['the-old-mill', 'mill-lane', 'high-street', 'the-mills-together']);
+  assert.equal(list.at(-48, 103)?.name, 'Mill Lane', 'one is in a street all along it');
+});
+
+test('a visitor is at the smallest place that reaches over them, else at the nearest, and changes not to and fro between two', () => {
+  const yard = { name: 'The yard', x: 10, z: 0, reach: 60 },
+    list = createPlaceAddresses([MILL, yard, GATE, TOWER]);
+  assert.equal(list.at(3, 0), MILL);
+  assert.equal(list.at(30, 0), yard);
+  assert.equal(list.at(0, 280), TOWER);
+  assert.equal(list.at(0, 220), null);
+  const two = [
+      { name: 'West', x: 0, z: 0 },
+      { name: 'East', x: 40, z: 0 },
+    ],
+    pair = createPlaceAddresses(two);
+  assert.equal(pair.at(21, 0), two[1]);
+  assert.equal(pair.at(21, 0, { last: two[0] }), two[0], 'a step over the middle is not enough');
+  assert.equal(pair.at(25, 0, { last: two[0] }), two[1]);
+});
+
+test('the folder of a page is the same at the address of its places, and a page with a name of its own has none', () => {
+  assert.equal(worldFolder({ pathname: '/town/' }), '/town/');
+  assert.equal(worldFolder({ pathname: '/town/index.html' }), '/town/');
+  assert.equal(worldFolder({ pathname: '/town/location/the-old-mill/' }), '/town/');
+  assert.equal(worldFolder({ pathname: '/town/location/the-old-mill' }), '/town/');
+  assert.equal(worldFolder({ pathname: '/worlds/town.html' }), null);
+  assert.equal(worldFolder({ pathname: '/town/', protocol: 'file:' }), null);
+});
+
+function opened(address = '/town/', more = {}) {
+  const host = fakePage(),
+    eye = { x: 0, z: 0 },
+    told = { lead: [], said: [] };
+  host.document.title = 'A town to walk in';
+  host.history.replaceState(null, '', address);
+  const list = createPlaceAddresses([MILL, GATE, TOWER]),
+    bar = createAddressBar({
+      ...{ name: 'The town', places: list, host },
+      where: () => eye,
+      lead(place) {
+        told.lead.push(place?.name ?? null);
+        Object.assign(eye, place ? { x: place.x + 20, z: place.z } : { x: 500, z: 500 });
+      },
+      say: line => told.said.push(line),
+      ...more,
+    }),
+    at = () => host.location.pathname + host.location.search;
+  return { host, eye, told, list, bar, at };
+}
+
+test('walking about, the bar follows without a step of history, and the tab is named after the place', () => {
+  const { host, eye, bar, at } = opened('/town/index.html?quality=low&r=&seen=1');
+  Object.assign(eye, { x: 500, z: 500 });
+  bar.start();
+  host.tick();
+  assert.equal(at(), '/town/?quality=low&seen=1');
+  assert.equal(host.document.title, 'A town to walk in');
+  Object.assign(eye, { x: 5, z: 0 });
+  host.tick();
+  assert.equal(at(), '/town/location/the-old-mill/?quality=low&seen=1', 'every word of the query stays');
+  assert.equal(host.document.title, 'The old mill · The town');
+  Object.assign(eye, { x: 200, z: 9 });
+  host.tick();
+  assert.equal(host.document.title, 'The market gate (Çarşı Kapısı) · The town');
+  assert.equal(host.history.steps.length, 1);
+});
+
+test('travelling is a step of history: Back and Forward lead there again', () => {
+  const { host, eye, told, bar, at } = opened();
+  bar.start();
+  host.tick();
+  Object.assign(eye, { x: 225, z: 0 });
+  bar.travelled(GATE);
+  assert.equal(at(), '/town/location/the-market-gate/');
+  Object.assign(eye, { x: 226, z: 2 });
+  host.tick();
+  Object.assign(eye, { x: 0, z: 290 });
+  bar.travelled(TOWER);
+  assert.equal(host.history.steps.length, 3);
+  host.history.back();
+  assert.deepEqual(told.lead, [GATE.name]);
+  assert.equal(at(), '/town/location/the-market-gate/');
+  host.tick();
+  assert.equal(at(), '/town/location/the-market-gate/', 'and the bar stays there');
+  host.history.back();
+  host.history.forward();
+  assert.deepEqual(told.lead, [GATE.name, MILL.name, GATE.name]);
+  assert.equal(host.history.steps.length, 3);
+});
+
+test('a page opened at the address of a place begins there, and one of no place says so once the visitor is in', () => {
+  const { host, eye, told, bar, at } = opened('/town/?r=location/the-old-mill&quality=low');
+  assert.equal(bar.opened, MILL);
+  assert.equal(at(), '/town/location/the-old-mill/?quality=low');
+  assert.equal(host.document.title, 'The old mill · The town');
+  Object.assign(eye, { x: 20, z: 0 });
+  bar.start();
+  host.tick();
+  assert.deepEqual(told, { lead: [], said: [] }, 'nobody is led there twice');
+  const lost = opened('/town/location/the-new-mill/');
+  assert.equal(lost.bar.opened, null);
+  assert.equal(lost.at(), '/town/');
+  assert.deepEqual(lost.told.said, []);
+  lost.bar.start();
+  assert.deepEqual(lost.told.said, ['There is no place called “the new mill” here.']);
+});
+
+test('what lies over the view has its own address, and what stands behind the # leads nowhere', () => {
+  let open = null;
+  const went = [],
+    { host, told, bar, at } = opened('/town/', { over: () => open, opens: path => path === 'map' && !!went.push(path) });
+  bar.start();
+  host.tick();
+  open = 'map';
+  bar.sync();
+  assert.equal(at(), '/town/map/');
+  open = null;
+  host.history.pushState(null, '', '/town/location/the-old-mill/#wiki/mill');
+  bar.sync();
+  host.tell('popstate');
+  assert.deepEqual(told.lead, []);
+  host.history.pushState(null, '', '/town/map/');
+  host.tell('popstate');
+  assert.deepEqual(went, ['map']);
+  bar.dispose();
+  open = 'map';
+  host.tick();
+});
+
+test('a visitor in a house is at that house, and not at the place they travelled to beside it', () => {
+  let house = null;
+  const { host, bar, at } = opened('/town/', { within: () => house });
+  bar.start();
+  bar.travelled(GATE);
+  assert.equal(at(), '/town/location/the-market-gate/');
+  house = TOWER;
+  host.tick();
+  assert.equal(at(), '/town/location/isik-kulesi/');
+});
+
+const land = (more = {}) => createSpaces({ id: 'town', flyable: true, ground: (x, z) => z * 0.01, bound: 200, ...more }),
+  far = ({ eye, look }) => Math.hypot(eye[0] - look[0], eye[2] - look[2]);
+
+test('one is set down before a place just over the ground, clear of walls and trees, and sees it', () => {
+  const bare = createPlaceStands({ spaces: land(), towards: { x: 100, z: 0 } })(MILL);
+  assert.deepEqual([bare.eye.map(Math.round), bare.look.map(Math.round)], [[14, 2, 0], [0, 2, 0]]); // prettier-ignore
+  const spaces = land();
+  spaces.addSolids(spaces.worldSpace, [{ x: 14, z: 0, hx: 3, hz: 3 }]);
+  const aside = createPlaceStands({ spaces, towards: { x: 100, z: 0 } })(MILL);
+  assert.ok(Math.hypot(aside.eye[0] - 14, aside.eye[2]) > 3, 'not in a wall');
+  const tree = createPlaceStands({ spaces: land(), towards: { x: 100, z: 0 }, isFree: (x, z, room) => Math.hypot(x - 12, z) > room })(MILL);
+  assert.ok(Math.hypot(tree.eye[0] - 12, tree.eye[2]) > 2.6, 'nor in a tree');
+  assert.equal(createPlaceStands({ spaces: land(), isFree: () => false })(MILL), null);
+});
+
+test('a house is met at its main door, a street in its middle', () => {
+  const door = { x: 0, y: 1, z: 8, nx: 0, nz: 1 },
+    before = createPlaceStands({ spaces: land(), towards: { x: 0, z: -100 }, doorOf: () => door })(MILL);
+  assert.equal(before.eye[2], 19, 'out from the door, though the visit opens on the other side');
+  assert.deepEqual(before.look, [0, 3.4, 8]);
+  const lane = { name: 'Lane', x: 0, z: 100, line: [[-50, 100], [50, 100]] }, // prettier-ignore
+    down = createPlaceStands({ spaces: land() })(lane);
+  assert.ok(Math.abs(down.eye[2] - 100) < 0.01 && Math.abs(down.look[2] - 100) < 0.01 && far(down) > 20);
+});

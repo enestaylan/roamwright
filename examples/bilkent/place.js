@@ -2,31 +2,38 @@
 import { readMapLine } from 'roamwright/geometry/maps/map-features.js';
 import { BUILDINGS } from './buildings.js';
 import { HOUSES } from './data/houses.js';
+import { englishName } from './english.js';
 import { PLAIN } from './outskirts.js';
 
-/** Where one stands and what one looks at, `[x, metres over the ground there, z]`; the keys 1 to 9 lead there. The visit opens at the first. */
+/** Where one stands and what one looks at, `[x, metres over the ground there, z]`; the keys 1 to 9 lead there. The visit opens at the first. Whoever travels to its `place` stands there too. */
 export const views = [
-  { name: 'statue', eye: [-26.5, 2.3, 15.7], look: [-29.9, 1, 25], hour: 10, fly: true, begins: true },
-  { name: 'terrace', eye: [-32.5, 1.7, 53.5], look: [-29, 2.6, 0], hour: 10.5 },
+  { name: 'statue', eye: [-26.5, 2.3, 15.7], look: [-29.9, 1, 25], hour: 10, fly: true, begins: true, place: 'İhsan Doğramacı' },
+  { name: 'terrace', eye: [-32.5, 1.7, 53.5], look: [-29, 2.6, 0], hour: 10.5, place: 'Ana Meydan' },
   { name: 'aerial', eye: [-145, 78, -133], look: [-41.5, 23, 90], hour: 10, fly: true },
-  { name: 'fountain', eye: [-20.5, 1.7, 129], look: [-60, 3.5, 141], hour: 11 },
+  { name: 'fountain', eye: [-20.5, 1.7, 129], look: [-60, 3.5, 141], hour: 11, place: 'Fen Fakültesi Havuzu' },
   { name: 'library', eye: [14, 1.7, -64], look: [44, 5, -110], hour: 9 },
   { name: 'promenade', eye: [-25.5, 1.7, 190], look: [-27, 6, 260], hour: 10 },
   { name: 'court', eye: [24, 1.7, 283], look: [4, 3, 268], hour: 13 },
-  { name: 'lawn', eye: [206, 1.7, 150], look: [120, 12, -40], hour: 15 },
+  { name: 'lawn', eye: [206, 1.7, 150], look: [120, 12, -40], hour: 15, place: 'Şenlik Çim Alanı' },
   // without a key of their own, for the pages that tell of these places (pages.js)
   { name: 'statue-near', eye: [-25.4, 1.5, 25.2], look: [-30.2, 2.3, 27.3], hour: 9.5 },
-  { name: 'library-door', eye: [27, 1.7, -72], look: [40, 6, -118], hour: 9.5 },
-  { name: 'law', eye: [-43, 1.7, 14], look: [-74, 6, 34], hour: 9.5 },
-  { name: 'science', eye: [-22, 1.7, 112], look: [-60, 5, 152], hour: 9 },
-  { name: 'economics', eye: [126, 1.7, 214], look: [96, 7, 190], hour: 9.5 },
-  { name: 'education', eye: [14, 1.7, 14], look: [42, 5, 38], hour: 16.5 },
-  { name: 'engineering', eye: [109, 1.7, -331], look: [126, 7, -316], hour: 16 },
-  { name: 'rectorate', eye: [112, 1.7, -212], look: [80, 13, -252], hour: 9 },
-  { name: 'architecture', eye: [-46, 1.7, 338], look: [-14, 6, 366], hour: 16.5 },
-  { name: 'food-court', eye: [-33, 1.7, 326], look: [-58, 3.5, 330], hour: 10 },
-  { name: 'canteen', eye: [100, 1.7, -120], look: [120, 4, -145], hour: 16 },
-  { name: 'sports', eye: [-20, 1.7, 258], look: [-48, 5, 276], hour: 10 },
+  { name: 'library-door', eye: [27, 1.7, -72], look: [40, 6, -118], hour: 9.5, place: 'Kütüphane' },
+  { name: 'law', eye: [-43, 1.7, 14], look: [-74, 6, 34], hour: 9.5, place: 'Hukuk Fakültesi (B)' },
+  { name: 'science', eye: [-22, 1.7, 112], look: [-60, 5, 152], hour: 9, place: 'Fen Fakültesi' },
+  {
+    name: 'economics',
+    eye: [126, 1.7, 214],
+    look: [96, 7, 190],
+    hour: 9.5,
+    place: 'İktisadi, İdari ve Sosyal Bilimler Fakültesi (A, H, MA)',
+  },
+  { name: 'education', eye: [14, 1.7, 14], look: [42, 5, 38], hour: 16.5, place: 'Eğitim Fakültesi (G)' },
+  { name: 'engineering', eye: [109, 1.7, -331], look: [126, 7, -316], hour: 16, place: 'Mühendislik Fakültesi' },
+  { name: 'rectorate', eye: [112, 1.7, -212], look: [80, 13, -252], hour: 9, place: 'Rektörlük (EA)' },
+  { name: 'architecture', eye: [-46, 1.7, 338], look: [-14, 6, 366], hour: 16.5, place: 'Güzel Sanatlar, Tasarım ve Mimarlık Fakültesi' },
+  { name: 'food-court', eye: [-33, 1.7, 326], look: [-58, 3.5, 330], hour: 10, place: 'Yemek Alanı · Kitabevi' },
+  { name: 'canteen', eye: [100, 1.7, -120], look: [120, 4, -145], hour: 16, place: 'Marmara Yemekhanesi' },
+  { name: 'sports', eye: [-20, 1.7, 258], look: [-48, 5, 276], hour: 10, place: 'Merkez Spor Salonu' },
 ];
 
 /**
@@ -46,41 +53,58 @@ const middleOf = points => points.reduce(([x, z], point) => [x + point[0] / poin
 /** Houses that only stand around the campus, by their names: read from near by alone, metres. */
 const AROUND = { are: /^(Cyber|\d+\. (Lojman|Yurt)|Meteksan$)/, far: 130 };
 
+// with what the pages call it, by which it has its address
+const inEnglish = ({ called, ...place }, english = called ?? englishName(place.name)) => ({
+  ...place,
+  ...(english && { called: english }),
+});
+
 // a house by its letters and its name: as its row says, once; what the file of one that is walked into tells of itself goes before it
 const buildings = [...HOUSES, ...PLAIN]
   .filter(({ name }) => name)
-  .map(({ name, letter, line, file, points = readMapLine(line) }) => {
+  .map(({ name, letter, called, line, file, points = readMapLine(line) }) => {
     const [x, z] = middleOf(points);
-    return {
+    return inEnglish({
+      called,
       ...{ name: letter && !name.includes(letter) ? `${letter} · ${name}` : name, x: round(x), z: round(z) },
       kind: 'landmark',
       reach: Math.round(Math.max(...points.map(([px, pz]) => Math.hypot(px - x, pz - z))) * 0.8),
       ...(AROUND.are.test(name) && { far: AROUND.far }),
       ...BUILDINGS[file]?.place,
-    };
+    });
   });
 
 /** What the map names and a tap or a long look tells of. */
 export const places = [
-  {
-    name: 'İhsan Doğramacı',
-    x: -30.3,
-    z: 28.3,
-    reach: 3,
-    kind: 'landmark',
-    desc: 'The founder in bronze, by Omar Eldarov: a gift of Azerbaijan, set up on 26 June 2002.',
-  },
-  {
-    name: 'Ana Meydan',
-    x: -30,
-    z: 18,
-    reach: 12,
-    kind: 'district',
-    desc: 'The main square, its pool behind the statue and the stairs down to the library before it.',
-  },
-  { name: 'Fen Fakültesi Havuzu', x: -38, z: 135, reach: 12, kind: 'landmark', desc: 'The science fountain in its bowl of steps.' },
-  { name: 'Şenlik Çim Alanı', x: 261, z: 86, reach: 40, kind: 'district', desc: 'The lawn of the Mayfest.' },
-  { name: 'Akademik Otopark', x: 156, z: 92, reach: 25, kind: 'district' },
-  { name: 'Mescit Otoparkı', x: 191, z: 233, reach: 50, kind: 'district' },
+  ...[
+    {
+      name: 'İhsan Doğramacı',
+      x: -30.3,
+      z: 28.3,
+      reach: 3,
+      kind: 'landmark',
+      desc: 'The founder in bronze, by Omar Eldarov: a gift of Azerbaijan, set up on 26 June 2002.',
+    },
+    {
+      name: 'Ana Meydan',
+      x: -30,
+      z: 18,
+      reach: 12,
+      kind: 'district',
+      desc: 'The main square, its pool behind the statue and the stairs down to the library before it.',
+    },
+    { name: 'Fen Fakültesi Havuzu', x: -38, z: 135, reach: 12, kind: 'landmark', desc: 'The science fountain in its bowl of steps.' },
+    { name: 'Şenlik Çim Alanı', x: 261, z: 86, reach: 40, kind: 'district', desc: 'The lawn of the Mayfest.' },
+    { name: 'Akademik Otopark', x: 156, z: 92, reach: 25, kind: 'district' },
+    { name: 'Mescit Otoparkı', x: 191, z: 233, reach: 50, kind: 'district' },
+  ].map(place => inEnglish(place)),
   ...buildings,
 ];
+
+/** What several houses are together, each named on the map by itself: the search finds them, and each has its address. */
+export const groups = [
+  { name: 'Kütüphane', called: 'Library', x: 46, z: -118, reach: 50 },
+  { name: 'Fen Fakültesi', called: 'Faculty of Science', x: -74, z: 130, reach: 62 },
+  { name: 'Mühendislik Fakültesi', called: 'Faculty of Engineering', x: 100, z: -290, reach: 80 },
+  { name: 'Güzel Sanatlar, Tasarım ve Mimarlık Fakültesi', called: 'Art, Design and Architecture', x: 30, z: 305, reach: 80 },
+].map(group => ({ ...group, kind: 'Faculty' }));

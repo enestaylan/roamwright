@@ -332,6 +332,21 @@ sun.position.set(-40, 60, 30);
 
 **Gives back:** `sky`, `sun`, `hemi`, `fog`, `lightDir`, `dispose`. **Ends:** `dispose()`. **Shown by:** [camps-and-villages.js](../../examples/camps-and-villages.js), [from-map.js](../../examples/from-map.js).
 
+## A spot before each place of a world from which a visitor sees it, clear of walls and trees
+
+`createPlaceStands` of `motion/visitor/place-stands.js`. Where a visitor is set down at a place of a world, just over the ground and with the place before them: some metres out from the main door of a house one walks into, else beside the place where nothing stands about them and nothing hides it. The same place gives the same stand each time, so that its address opens on the same sight. Worker-safe.
+
+```js
+import { createSpaces } from 'roamwright/motion/solids/spaces.js';
+import { createPlaceStands } from 'roamwright/motion/visitor/place-stands.js';
+
+const spaces = createSpaces({ id: 'valley', flyable: true, ground: (x, z) => 0, bound: 400 });
+const standAt = createPlaceStands({ spaces, towards: { x: 0, z: 0 } });
+standAt({ name: 'The old mill', x: 40, z: 0, reach: 8 }); // { eye: [26, 1.8, 0], look: [40, 2.4, 0] }
+```
+
+**Gives back:** Finds a place's: `[x, y, z]`, `y` the height itself; null where there is no room anywhere about it.
+
 ## A still that is not taken from inside a wall or a tree
 
 `createClearView` of `rendering/camera/clear-view.js`. A camera placed by hand, stepped clear of what it stands in: a still taken inside a house, a rock or a tree's crown shows its inside or a picture full of leaves. It moves to the nearest free place and keeps what it looked at in the middle.
@@ -537,6 +552,24 @@ console.log(to.kind, to.id, to.is('old-mill')); // 'location' 'the-old-mill' tru
 ```
 
 **Gives back:** `kind`, `raw`, `id`, `term`, `is`.
+
+## An address made from the name of each place, and the place a visitor is at
+
+`createPlaceAddresses` of `runtime/pages/place-addresses.js`. The address of every place of a world, made from its name: `location/the-old-mill`. The rows are read as the world names them, so that a place has its address by its name alone. Two that would share one are refused when the world starts.
+
+```js
+import { createPlaceAddresses } from 'roamwright/runtime/pages/place-addresses.js';
+
+const places = createPlaceAddresses([
+  { name: 'The old mill', x: 40, z: -12, reach: 8 },
+  { name: 'Çarşı Kapısı', called: 'The market gate', x: -30, z: 6 },
+]);
+places.pathOf(places.rows[1]); // 'location/the-market-gate'
+places.find('location/the-old-mill').name; // 'The old mill'
+places.at(44, -10).name; // 'The old mill': the visitor is within its reach
+```
+
+**Gives back:** `rows`: those that have an address of their own; `find`: the place an address names, null if none does; `isPlace`: whether an address is of the places' folder at all; `rowOf`: the place that something found by a search or on a map is; `at`: the place a point is at: the smallest that reaches over it, else the nearest within `within` metres (35) of what it reaches, and still `last` until another is nearer by `keeps` metres (6).
 
 ## An arrival behind the dark whose first view is spread over frames
 
@@ -871,6 +904,28 @@ sound.ready(); // false until the visitor first asks for sound
 
 **Gives back:** The soundscape: `ctx`, `master`, `noise`, `beds`, `muted`, the methods below, and every voice.
 
+## The address bar, the tab's title and Back and Forward that follow a visitor from place to place
+
+`createAddressBar` of `runtime/pages/address-bar.js`. The address bar of a world: it says which place the visitor is at, all by itself. Whoever walks about has it follow them; whoever travels makes a step that the browser's Back undoes; the tab is named after the place; and a page opened at a place's address says which that is, so that the world opens there. `createWorld` has one from its places, their names and nothing else. A world with pages of its own (a scene, a panel, an article) tells what lies over the view just now (`over`) and what its own addresses do (`opens`).
+
+```js
+import { createAddressBar } from 'roamwright/runtime/pages/address-bar.js';
+import { createPlaceAddresses } from 'roamwright/runtime/pages/place-addresses.js';
+
+const places = createPlaceAddresses([{ name: 'The old mill', x: 40, z: -12, reach: 8 }]);
+const eye = { x: 0, z: 0 };
+const bar = createAddressBar({
+  name: 'The valley',
+  places,
+  where: () => eye,
+  lead: place => Object.assign(eye, { x: place.x, z: place.z }),
+});
+bar.start(); // once the visitor is in; `bar.opened` was the place to begin at
+bar.travelled(places.rows[0]); // /valley/location/the-old-mill/, and Back leads to where they were
+```
+
+**Gives back:** `opened`: the place whose address the page was opened by, where the world is to begin; `missing`: the name of one there is not; `start`: from now on the bar follows; `travelled`: the visitor was set down at a place, or somewhere that is none; `sync`: writes the address now, not at the next look; `addressOf`: the whole address of a place, and of the world for null. **Ends:** `dispose()`.
+
 ## The films of a world to be found by walking up to them
 
 `createStoryGuide` of `rendering/marks/story-guide.js`. The way through a world's films: a marker stands where each is set and starts it when somebody walks in, a pointer on the page leads to the one suggested next, and a line says what to do. The markers are `createSceneMarkers`'; here is when they stand, what they start and what the page says.
@@ -1174,9 +1229,9 @@ addEventListener('keydown', keys.press);
 
 **Gives back:** `press` says whether a row took the key; the browser then does nothing with it. A key held down counts once, unless its row `repeats`. Keys pressed in a field, or with Ctrl, Alt or Meta, are the field's and the browser's.
 
-## Views of a world by address and number key, with a camera that drifts until somebody takes it
+## Views of a world by name and number key, with a camera that drifts until somebody takes it
 
-`createNamedViews` of `runtime/visitor/named-views.js`. The named views of a world, without a button on the page: each has an address (`#view=square`) and a number key, and the first is where the world opens: there the visitor is on the wing at once, just over the ground. At any other the camera drifts slowly about what it looks at until the visitor takes it, by a drag, a key or a finger, and goes on from there on foot or on the wing.
+`createNamedViews` of `runtime/visitor/named-views.js`. The named views of a world, without a button on the page: each has a number key, and the first is where the world opens: there the visitor is on the wing at once, just over the ground. `#view=square` behind the page's address opens it at another, for whoever makes the world and wants just that picture. There the camera drifts slowly about what it looks at until the visitor takes it, by a drag, a key or a finger, and goes on from there on foot or on the wing.
 
 ```js
 import * as THREE from 'three';
@@ -1188,11 +1243,11 @@ const views = createNamedViews({
   groundAt: (x, z) => 0,
   setHour: hour => console.log(`it is ${hour}`), // `setHour` of a `createWorldSky`
 });
-views.open(); // the one the address names, else the first
+views.open(); // the one `#view=` names, else the first
 views.update(1 / 60); // each frame, before the picture
 ```
 
-**Gives back:** `open` goes to the view that the address names, or sets off on the wing at the first (on foot if that says `fly: false`, and drifting where there is no visitor); `go` to one by its name or its number from 0, and says whether there is one; `now` is the view on show, null once the camera is somebody else's; `take` gives the camera to the visitor, `leave` to nobody; `update` says whether it has moved the camera. **Ends:** `dispose()`.
+**Gives back:** `standAt` tells where a view stands and what it looks at, in heights of the world; `open` goes to the view that `#view=` names, or sets off on the wing at the first (on foot if that says `fly: false`, and drifting where there is no visitor); `go` to one by its name or its number from 0, and says whether there is one; `now` is the view on show, null once the camera is somebody else's; `take` gives the camera to the visitor, `leave` to nobody; `update` says whether it has moved the camera. **Ends:** `dispose()`.
 
 ## Walking and looking by keys, mouse or thumb
 

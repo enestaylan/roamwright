@@ -72,7 +72,7 @@ export const WORLD_PARTS = Object.freeze({
   quality: row('createWorldQuality', 'name', 'level', 'opens', 'levels', 'phone', 'ladder', 'device', 'onChange'),
   visitor: row('createWalkAndFly', 'orbit', 'pace', 'onChange', 'onKey', 'root'),
   bird: row('createVisitorBird', 'kind', 'look', 'size', 'material', 'worn', 'onCall'),
-  views: row('createNamedViews', 'views', 'address', 'drift', 'onView'),
+  views: row('createNamedViews', 'views', 'drift', 'onView'),
   tells: row('createWorldTells', 'whatAt', 'looks', 'seconds', 'far'),
   names: row('createWorldNames', 'most', 'font', 'streets'),
   sound: row('createWorldSound', 'surfaceAt', 'also', 'soundscape'),
