@@ -11,6 +11,7 @@ import { beginClosedHouses } from 'roamwright/geometry/premises/closed-squares.j
 import { frontGlows } from 'roamwright/geometry/premises/front-glows.js';
 import { sstep } from 'roamwright/math/numbers/scalar.js';
 import { buildInSquares, solidsOfRows } from 'roamwright/geometry/towns/furnished-ways.js';
+import { createOutlineField } from 'roamwright/math/plane/outline-field.js';
 import { insidePolygon } from 'roamwright/math/plane/polygon.js';
 import { addHouses } from 'roamwright/motion/solids/house-solids.js';
 import { createFlowerBeds } from 'roamwright/rendering/plants/flower-beds.js';
@@ -98,7 +99,8 @@ function build(world) {
     faces = new CityFaces(),
     { lamps, solids } = buildThings(faces, land.groundAt),
     outskirts = new CityFaces(),
-    isOpen = (x, z) => !isHard.has(land.surfaceAt(x, z)) && !outlines.some(points => insidePolygon(points, x, z)),
+    houseAt = createOutlineField(outlines),
+    isOpen = (x, z) => houseAt(x, z) < 0 && !isHard.has(land.surfaceAt(x, z)),
     furnished = furniture({ standing: ROUNDED, crossings: crossings(), isFree: isOpen }),
     kept = [
       ...[...furnished, ...ROUNDED].map(({ x, z }) => ({ x, z, r: 2 })),

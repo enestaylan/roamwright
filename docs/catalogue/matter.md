@@ -1723,7 +1723,7 @@ over(5, 5); // 0: the first of them
 over(20, 5); // -1: none
 ```
 
-**Gives back:** The number of the first outline that the place lies in, -1 for none. **Shown by:** [bilkent/planting.js](../../examples/bilkent/planting.js), [times-square/ground.js](../../examples/times-square/ground.js).
+**Gives back:** The number of the first outline that the place lies in, -1 for none. **Shown by:** [bilkent/planting.js](../../examples/bilkent/planting.js), [bilkent/world.js](../../examples/bilkent/world.js).
 
 ## Whether the page is on a phone, asked once
 

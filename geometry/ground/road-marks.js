@@ -129,6 +129,7 @@ export function roadMarks(rows) {
         colour,
         wear,
         group: 'marks',
+        edge: false, // paint has no step: nothing is looked for along it
         ...(under && { seed: markSeed(under) }),
         ...(y !== undefined && { y }),
         ...(rise !== undefined && { rise }),
