@@ -183,9 +183,9 @@ function spanOf(corners, at, offset, step, square) {
  * @param {NonNullable<ReturnType<typeof bakeSolidShell>>} shell - What `bakeSolidShell` made.
  * @param {number} [reach=6] - Metres within which the distance is told; farther from every face it is this number.
  * @returns {{ distance: (x: number, y: number, z: number) => number, shutIn: (x: number, y: number, z: number) => number,
- *   bounds: { x: number, y: number, z: number, r: number }, grain: number, exact: boolean }}
+ *   topAt: (x: number, z: number, limit?: number) => number, bounds: { x: number, y: number, z: number, r: number }, grain: number, exact: boolean }}
  *   Metres to the nearest face, from either side of it; `shutIn`, the height of the highest face over or under a point that is
- *   walled and roofed in all round, and -Infinity for one in the open or under an arch; the ball the shell lies in; the length
+ *   walled and roofed in all round, and -Infinity for one in the open or under an arch; `topAt`, that of the highest face over a place that is not over a limit; the ball the shell lies in; the length
  *   over which the distance has a slope; and that its faces are known exactly, so that a slow flier may come close to them.
  */
 export function createSolidShell(shell, reach = REACH) {
@@ -274,6 +274,31 @@ export function createSolidShell(shell, reach = REACH) {
     return sides >= ENOUGH_SIDES ? crossed.highest : -Infinity;
   }
 
+  // the height of the highest face over a place that is not over `limit`
+  function topAt(x, z, limit = Infinity) {
+    const kx = Math.floor((x - x0) / square),
+      kz = Math.floor((z - z0) / square);
+    if (kx < 0 || kz < 0 || kx >= nx || kz >= nz) return -Infinity;
+    const cell = kz * nx + kx,
+      [px, pz] = [(x - midX) / step, (z - midZ) / step];
+    let top = -Infinity;
+    if (lows[cell] > limit) return top;
+    for (let i = starts[cell]; i < starts[cell + 1]; i++) {
+      const at = faces[i] * 9,
+        [ax, ay, az] = [corners[at], corners[at + 1], corners[at + 2]],
+        [ux, uz] = [corners[at + 3] - ax, corners[at + 5] - az],
+        [vx, vz] = [corners[at + 6] - ax, corners[at + 8] - az],
+        area = ux * vz - uz * vx;
+      if (area === 0) continue;
+      const alongU = ((px - ax) * vz - (pz - az) * vx) / area,
+        alongV = (ux * (pz - az) - uz * (px - ax)) / area;
+      if (alongU < 0 || alongV < 0 || alongU + alongV > 1) continue;
+      const height = midY + (ay + alongU * (corners[at + 4] - ay) + alongV * (corners[at + 7] - ay)) * step;
+      if (height > top && height <= limit) top = height;
+    }
+    return top;
+  }
+
   let highest = -Infinity,
     lowest = Infinity;
   for (let cell = 0; cell < tops.length; cell++) {
@@ -286,5 +311,5 @@ export function createSolidShell(shell, reach = REACH) {
     z: z0 + (nz * square) / 2,
     r: Math.hypot((nx * square) / 2, (highest - lowest) / 2, (nz * square) / 2),
   };
-  return { distance, shutIn, bounds, grain: 0.05, exact: true };
+  return { distance, shutIn, topAt, bounds, grain: 0.05, exact: true };
 }

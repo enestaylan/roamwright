@@ -98,7 +98,7 @@ function createFinalMaterial(chain, taa) {
       tAO: { value: post.aoRT.texture },
       tRay: { value: post.rayRT.texture },
       tBloom0: { value: post.bloom.levels[0].v.texture },
-      tBloomWide: { value: post.bloom.combined },
+      tBloomWide: { value: post.bloom.wide.texture },
       uBloomW0: { value: post.bloom.weights[0] },
       uSun: { value: new THREE.Vector2(0.5, 0.5) },
       uRay: { value: 0 },

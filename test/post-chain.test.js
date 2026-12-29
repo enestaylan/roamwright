@@ -261,9 +261,8 @@ test('postMaterials names every pass after the scene with the target it draws in
     assert.equal(targetOf(post.aoBlurMat), post.aoBlurRT);
     assert.equal(targetOf(post.rayMat), post.rayRT);
     assert.equal(targetOf(post.final.material), taa ? pipeline.temporalAA.historyNow() : low);
-    // past the first level a level's blur across is its blur down, listed for both its targets
     for (const level of post.bloom.levels) {
-      assert.ok(list.some(([material, target]) => material === level.hMat && target === level.h));
+      assert.equal(targetOf(level.hMat), level.h ?? undefined, 'a level blurred both ways at once has no pass across');
       assert.ok(list.some(([material, target]) => material === level.vMat && target === level.v));
     }
     assert.equal(targetOf(pipeline.depthOfField.dof.material), pipeline.depthOfField.dof.target);
@@ -329,11 +328,15 @@ test('a chain built anew releases every material, quad geometry and target it ow
       post.composer.renderTarget1,
       post.composer.renderTarget2,
       pipeline.depthOfField.dof.target,
+      post.bloom.wide,
       ...pipeline.temporalAA.taaTargets(),
     ]);
   for (const level of post.bloom.levels) {
-    materials.add(level.hMat).add(level.vMat);
-    targets.add(level.h).add(level.v);
+    materials.add(level.vMat);
+    targets.add(level.v);
+    if (!level.h) continue;
+    materials.add(level.hMat);
+    targets.add(level.h);
   }
   const persistent = new Set([skyMask.geometry, skyMask.material]);
   for (const [material] of pipeline.postMaterials()) if (!materials.has(material)) persistent.add(material);
@@ -528,7 +531,7 @@ test('bloomEvery and eyeEvery skip intermediate frames while drawing first frame
   assert.equal(pipeline.post.final.uniforms.uAO.value, 0.8, 'preserves caller uAO uniform');
   assert.equal(
     pipeline.post.final.uniforms.tBloomWide.value,
-    pipeline.post.bloom.combined,
+    pipeline.post.bloom.wide.texture,
     'final pass reads combined quarter-res wide bloom',
   );
   // When particles are visible while AO is disabled, aoRT still receives a 1-tap depth-only pass (uAO = 0) and skips bilateral blur
