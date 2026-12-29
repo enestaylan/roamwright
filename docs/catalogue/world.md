@@ -849,7 +849,7 @@ castGroup({ title: 'The ford', cast, who: ['ann', ['bob', 'Bob, in his winter co
 
 **Gives back:** An entry: what somebody is called, what they are in a line, what is told of them, how they look, and what of the shared is different.
 
-## The performance numbers of a world of `createWorld`
+## The performance numbers of a whole world
 
 `createWorldReadout` of `rendering/world/world-readout.js`. What the box of numbers of a world reads (`world-edges.js`): the frames its loop counts, the card's own clock while the box is on show, the size of the picture, the memory and the workers.
 

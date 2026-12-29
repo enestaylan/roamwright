@@ -8,7 +8,7 @@
  * ```
  *
  * @level world
- * @need the performance numbers of a world of `createWorld`
+ * @need the performance numbers of a whole world
  * @module
  */
 import { createGpuTiming } from '../../runtime/frames/gpu-timing.js';
