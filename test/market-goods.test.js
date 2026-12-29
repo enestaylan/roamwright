@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { Vector3 } from 'three';
+import { Group, PerspectiveCamera, Vector3 } from 'three';
 import { GeometryBuilder } from '../index.js';
 import { readBuilding } from '../geometry/premises/building-plan.js';
 import { buildCell } from '../geometry/premises/room-faces.js';
@@ -22,6 +22,7 @@ import { gatherStock, tellRow } from '../geometry/props/stock-rows.js';
 import { buildThing } from '../geometry/props/thing-kinds.js';
 import { MALL_USES, stockedWith } from '../geometry/rooms/mall-uses.js';
 import { furnishRoom } from '../geometry/rooms/room-uses.js';
+import { createGoodsStock } from '../rendering/props/goods-stock.js';
 import { startRoom } from '../geometry/rooms/room-frame.js';
 
 const STUFFS = ['wood', 'metal', 'polished', 'mirror', 'clear', 'stone', 'cloth', 'flame'],
@@ -432,4 +433,42 @@ test('machines that serve and a lit cross stand before their wall, and say what 
     return Object.values(into).reduce((sum, { count = 0 }) => sum + count, 0);
   });
   assert.ok(sizes[1] > sizes[0], 'more lines of light within the cross');
+});
+
+test('a stationary visitor sees the shelves revealed by a door and only those still in the room', t => {
+  const before = globalThis.document;
+  globalThis.document = { createElement: () => ({ getContext: () => ({ fillRect() {} }) }) };
+  t.after(() => (before === undefined ? delete globalThis.document : (globalThis.document = before)));
+  const stock = createGoodsStock({ labels: {}, size: 8 }),
+    camera = new PerspectiveCamera(),
+    room = new Group(),
+    shelf = new Group(),
+    into = gatherStock(table());
+  t.after(() => stock.dispose());
+  camera.position.z = 2;
+  camera.updateMatrixWorld();
+  tellRow(into, {}, { form: 'tin', size: [0.07, 0.12, 0.07], count: [3, 1, 2] });
+  const set = stock.stand(into.stock);
+  shelf.add(set.mesh);
+  room.add(shelf);
+  stock.update(camera);
+  assert.deepEqual(stock.told, { rows: 1, near: 3 });
+  const [tins] = stock.near.children,
+    version = tins.instanceMatrix.version;
+  stock.update(camera);
+  assert.equal(tins.instanceMatrix.version, version);
+  room.visible = false;
+  stock.update(camera);
+  assert.deepEqual(stock.told, { rows: 0, near: 0 });
+  assert.equal(set.mesh.geometry.attributes.aCount.array[3], 0);
+  room.visible = true;
+  stock.update(camera);
+  assert.equal(set.mesh.geometry.attributes.aCount.array[3], 0.5);
+  set.light([1, 0, 0, 0], [0.5, 0.5, 0.5]);
+  stock.update(camera);
+  assert.equal(tins.geometry.attributes.aInteriorLamp.array[0], 0.5);
+  set.dispose();
+  stock.update(camera);
+  assert.equal(tins.count, 0);
+  assert.deepEqual(stock.told, { rows: 0, near: 0 });
 });

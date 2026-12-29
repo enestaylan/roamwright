@@ -63,8 +63,7 @@ window.world = await createWorld({
     const glows = glowsOutside(plan);
     if (glows.length) lightStreets(premises.kit.uniforms, { items: [], more: glows });
   },
-  onFrame(seconds, { canvas, renderer, people, camera }) {
-    stock?.update(camera);
+  onFrame(seconds, { canvas, renderer, people }) {
     premises?.update(
       seconds,
       people?.movers.flatMap(({ bodies }) => bodies),

@@ -251,11 +251,11 @@ export function createGoodsStock({ labels, size, reach: more = {} }) {
     box = rowBox(),
     materials = { goodsInRows: rowMaterial(shared), goodsNear: goodMaterial(shared) },
     near = new THREE.Group(),
-    sets = new Set(),
+    sets = [],
     told = { rows: 0, near: 0 },
     eye = new THREE.Vector3(),
     looks = new THREE.Vector3(),
-    last = { eye: new THREE.Vector3(Infinity, 0, 0), looks: new THREE.Vector3(), sets: '' },
+    last = { eye: new THREE.Vector3(Infinity, 0, 0), looks: new THREE.Vector3() },
     tint = new THREE.Color();
   let dressed = materials;
   forms.needsUpdate = true;
@@ -345,6 +345,7 @@ export function createGoodsStock({ labels, size, reach: more = {} }) {
       mesh,
       corners,
       rows: held,
+      shown: false,
       light(sky, lamp) {
         values.aInteriorSky.set(sky);
         held.forEach(({ lit }, i) =>
@@ -355,13 +356,16 @@ export function createGoodsStock({ labels, size, reach: more = {} }) {
       },
       values,
       dispose() {
-        sets.delete(set);
+        const index = sets.indexOf(set);
+        if (index < 0) return;
+        sets.splice(index, 1);
+        chosen = chosen.filter(each => each.set !== set);
         last.eye.x = Infinity;
         mesh.dispose();
         geometry.dispose();
       },
     };
-    sets.add(set);
+    sets.push(set);
     last.eye.x = Infinity;
     return set;
   }
@@ -427,14 +431,22 @@ export function createGoodsStock({ labels, size, reach: more = {} }) {
   function update(camera) {
     eye.setFromMatrixPosition(camera.matrixWorld);
     camera.getWorldDirection(looks);
-    const shown = [...sets].filter(isShown),
-      key = shown.map(({ mesh }) => mesh.id).join();
-    if (key === last.sets && eye.distanceTo(last.eye) < reach.moves && looks.dot(last.looks) > 0.94) return;
-    last.sets = key;
+    // A door may reveal new shelves while the visitor stands still.
+    let changed = false;
+    for (let i = 0; i < sets.length; i++) {
+      const set = sets[i],
+        visible = isShown(set);
+      if (set.shown !== visible) changed = true;
+      set.shown = visible;
+    }
+    if (!changed && eye.distanceTo(last.eye) < reach.moves && looks.dot(last.looks) > 0.94) return;
     last.eye.copy(eye);
     last.looks.copy(looks);
     const found = [];
-    for (const set of shown)
+    told.rows = 0;
+    for (const set of sets) {
+      if (!set.shown) continue;
+      told.rows += set.rows.length;
       for (const row of set.rows) {
         away.subVectors(row.middle, eye);
         const far = away.length() - row.wide;
@@ -443,6 +455,7 @@ export function createGoodsStock({ labels, size, reach: more = {} }) {
         if (away.dot(row.looks) > 0.25 + row.wide * 0.2 || away.dot(looks) < -AHEAD - row.wide) continue;
         found.push({ set, row, far });
       }
+    }
     found.sort((a, b) => a.far - b.far);
     const counts = new Map(),
       now = [];
@@ -454,7 +467,7 @@ export function createGoodsStock({ labels, size, reach: more = {} }) {
       now.push(each);
     }
     const kept = new Set(now.map(({ row }) => row));
-    for (const { set, row } of chosen) if (!kept.has(row) && sets.has(set)) setBack(set, row, 0);
+    for (const { set, row } of chosen) if (!kept.has(row)) setBack(set, row, 0);
     for (const { set, row } of now) setBack(set, row, 1 / row.count[2]);
     chosen = now;
     for (const [name, { mesh, attributes }] of shapes) {
@@ -474,7 +487,6 @@ export function createGoodsStock({ labels, size, reach: more = {} }) {
         each.needsUpdate = true;
       }
     }
-    told.rows = shown.reduce((sum, { rows }) => sum + rows.length, 0);
     told.near = reach.most - left;
   }
   return {
