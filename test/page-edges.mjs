@@ -28,6 +28,9 @@ async function checkDesk(page, address) {
   await page.waitForFunction(() => /fps[^]*threads/.test(document.getElementById('debug-t').textContent));
   await page.keyboard.press('F3');
   assert.equal(await isHidden(page, 'debug'), true);
+  assert.equal(await goingOf(page), 'fly', 'a world opens in the air');
+  await page.keyboard.press('KeyF');
+  assert.equal(await goingOf(page), 'walk');
   await page.keyboard.press('KeyF');
   assert.equal(await goingOf(page), 'fly');
   assert.ok(await page.evaluate(() => document.getElementById('b-fly').classList.contains('on')));
@@ -52,7 +55,10 @@ async function checkPhone(page, address) {
   assert.ok(turned, 'held upright, the page lies on its side');
   assert.ok(canvas[0] > canvas[1] && canvas[0] <= limit[0] && canvas[1] <= limit[1], `${canvas}`);
   assert.equal(await isHidden(page, 'debug'), true);
-  assert.equal(await page.locator('.vc-lift').isVisible(), false, 'nobody flies yet');
+  assert.equal(await goingOf(page), 'fly', 'a world opens in the air');
+  await page.locator('#b-fly').tap();
+  assert.equal(await goingOf(page), 'walk');
+  assert.equal(await page.locator('.vc-lift').isVisible(), false, 'who walks has nothing to rise by');
   const from = await eyeOf(page);
   // the page's lower left, where its left thumb lies, is the screen's upper left; its way up is the screen's right
   assert.ok(await drag(page, [100, 160], [160, 160], 1500), 'the stick is under the thumb');

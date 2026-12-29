@@ -93,6 +93,9 @@ export const OPEN_GRASS = Object.freeze({
   }),
 });
 
+// Grass that nobody cuts: how many times as tall and as wide as the lawn's it stands, metres to which the lowest of it comes, and how much of it has gone to straw by summer.
+const UNMOWN = { tall: 4.4, wide: 0.5, least: 0.3, sere: 0.3 };
+
 const SHORE = -0.7, // metres of water: nearer the water's level than this the ground is too wet for grass
   TIDE = [-2, 0.6], // and between these a shore may have weed
   NONE = () => null;
@@ -113,7 +116,8 @@ const SHORE = -0.7, // metres of water: nearer the water's level than this the g
  *   (`createSetOut`).
  * @param {(spot: object) => string | null} [country.weedAt] What the sea has left there (`createWrack`).
  * @param {(spot: object, cover: ArrayLike<number>) => string | null} [country.floorAt] What grows there in a wood's shade.
- * @param {(ground: 'damp' | 'dry' | 'fair', x: number, z: number, ix: number, iz: number) => string | null} [country.flowerAt] What flowers among it.
+ * @param {(ground: 'damp' | 'dry' | 'fair' | 'left', x: number, z: number, ix: number, iz: number) => string | null} [country.flowerAt] What flowers among it, `left` where nobody mows.
+ * @param {(x: number, z: number) => number} [country.unmownAt] How far a mown sward is left to grow there, 0 to 1: tall, going to seed, some of it straw.
  * @param {number} [country.ceiling=Infinity] Metres up, over which no grass grows.
  * @returns {(x: number, z: number, chance: number, mix: number, ix: number, iz: number, tuft: object, cell: number) => boolean} Writes the tuft of a cell
  *   at (x, z) into `tuft`, or gives back false where there is none: `chance` and `mix` its two draws in 0 to 1, (ix, iz) the cell, `cell` its size.
@@ -131,6 +135,7 @@ export function createOpenGrass({
   weedAt = NONE,
   floorAt = NONE,
   flowerAt = NONE,
+  unmownAt = () => 0,
   ceiling = Infinity,
 }) {
   const { hardpan, cured, fair, parched } = look,
@@ -155,17 +160,27 @@ export function createOpenGrass({
     if (!swardAt(x, z, mix, soil, growth) || clearOf(x, z) <= 1 - chance) return false;
     const high = groundAt(x, z);
     if (high > ceiling) return false;
+    const left = growth.plant === 'litter' ? 0 : unmownAt(x, z);
+    if (left > 0.05) {
+      growth.high = Math.max(growth.high * (1 + left * (UNMOWN.tall - 1)), UNMOWN.least * left * (0.6 + 0.8 * chance));
+      growth.dry = Math.min(1, growth.dry + left * UNMOWN.sere * mix);
+      growth.stalks = Math.max(growth.stalks, left * chance);
+      const pale = left * UNMOWN.sere * (0.4 + 1.2 * mix);
+      growth.r *= 1 + 0.55 * pale;
+      growth.g *= 1 + 0.2 * pale;
+      if (left > 0.4) growth.plant = 'grass';
+    }
     tuft.dry = cured ? Math.max(growth.dry, cured[0] - cover[1] * cured[1]) : growth.dry;
     tuft.stalks = growth.stalks;
     tuft.y = high - 0.03;
-    tuft.wide = 0.5 + chance * 0.38 + cover[1] * 0.16;
+    tuft.wide = 0.5 + chance * 0.38 + cover[1] * 0.16 + left * UNMOWN.wide;
     tuft.tall = growth.high / TUFT_SHAPE.tallest;
     colorAt(x, z, color);
     if (growth.plant === 'litter') {
       tintTuft(tuft, color, 0, 1.1);
       return layLitter(tuft, chance);
     }
-    tuft.among = flowerAt(cover[1] > fair[0] ? 'damp' : parched(cover) > fair[1] ? 'dry' : 'fair', x, z, ix, iz);
+    tuft.among = flowerAt(left > 0.6 ? 'left' : cover[1] > fair[0] ? 'damp' : parched(cover) > fair[1] ? 'dry' : 'fair', x, z, ix, iz);
     tuft.plant = growth.plant;
     return tintTuft(tuft, color, 0, 0.96 + chance * 0.3, growth);
   };

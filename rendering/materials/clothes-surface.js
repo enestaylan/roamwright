@@ -28,7 +28,7 @@ const STUFFS = [
   ['polished', 0.16, 0, 0],
 ];
 const POLISHED = [1, 0.5, 0.72]; // how much of a metal that is, and where it has gone dull (its tag's crease), and how rough it is there
-const SKIN = { tag: 0.9, rough: 0.92, takes: 'vec3(0.91, 0.88, 0.86)' }; // bare skin: from which tag on, and what share of the light it gives back beside a near person's living flesh, which it must meet at the neck and the wrists without a line
+const SKIN = { tag: 0.9, rough: 0.92 }; // bare skin: from which tag on. It has the colour it was given, as a near person's living flesh has, which it meets at the neck and the wrists without a line
 const table = column => `float[${STUFFS.length}](${STUFFS.map(row => float(row[column])).join(', ')})`;
 
 const DECLARATIONS = /* glsl */ `
@@ -78,7 +78,6 @@ const COLOUR = /* glsl */ `
   vec3 lies = vLies * 1000.0;
   float size = max(length(dFdx(lies)), length(dFdy(lies))); gPixel = size;
   float part = floor(vCut.y + 0.5);
-  if (vStuff > ${float(SKIN.tag)}) diffuseColor.rgb *= ${SKIN.takes};
   if (vStuff < -0.02) {
     int stuff = int(clamp(floor(-vStuff), 0.0, ${float(STUFFS.length - 1)}));
     gClothRough = ${table(1)}[stuff];
