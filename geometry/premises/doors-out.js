@@ -32,6 +32,16 @@ const putBy = ({ at, turn = 0 }) => {
     return [dx * cos - dz * sin, dx * sin + dz * cos];
   };
 
+// The doors to the open of a plan and how its house stands: to read a great house takes a while, and its doors are asked for by the ground, the people and the way in, each for itself.
+const read = new WeakMap();
+function outerDoors(plan) {
+  if (!read.has(plan)) {
+    const { doors, at, y, turn } = readBuilding(plan);
+    read.set(plan, { ...{ at, y, turn }, doors: doors.filter(({ isOuter, barred, b }) => isOuter && !barred && b === null) });
+  }
+  return read.get(plan);
+}
+
 const isOnBridge = (plan, place) => {
   const [x, z] = within(plan, place);
   return (plan.around?.bridges ?? []).some(({ from: [ax, az], to: [bx, bz], wide = 2.4 }) => {
@@ -58,7 +68,7 @@ export function leadsOn(plan, before, houses) {
 }
 
 /**
- * @param {object} plan As `readBuilding` takes it, with what stands round it as `around`.
+ * @param {object} plan As `readBuilding` takes it, with what stands round it as `around`. It is read once: a house that changes is a new plan.
  * @param {object} [o]
  * @param {number} [o.least=2.4] Metres the way to a door is broad at the least. @param {number} [o.spare=0.8] And how much broader than the door.
  * @param {number[][][]} [o.leaveOut=[]] Outlines in the world: a door that leads into one is left out, as one into a court dug down (`sunk` of `groundAround`), to which the land must not come up.
@@ -67,13 +77,12 @@ export function leadsOn(plan, before, houses) {
  * @returns {{ x: number, z: number, y: number, nx: number, nz: number, width: number, wide: number, high: number, leaves: { x: number, z: number, wide: number, high: number }[] }[]} Those that open: their middles, halfway through the wall, and sills in the world, the way out of them, how broad a way to them is, how large the opening in the wall, and in it the leaves that open, each with its own middle: the rest is a glazed front.
  */
 export function doorsOut(plan, { least = 2.4, spare = 0.8, leaveOut = [], onDecks = true, houses = [] } = {}) {
-  const { doors, at, y, turn } = readBuilding(plan),
+  const { doors, at, y, turn } = outerDoors(plan),
     [cos, sin] = [Math.cos(turn), Math.sin(turn)],
     toWorld = putBy({ at, turn }),
     decks = onDecks ? [] : (plan.around?.decks ?? []).map(({ outline }) => outline.map(toWorld)),
     closed = [...leaveOut, ...decks];
   return doors
-    .filter(({ isOuter, barred, b }) => isOuter && !barred && b === null)
     .filter(({ x, z, nx, nz }) => !houses.length || !leadsOn({ ...plan, around: { ...plan.around, decks: [] } }, [x + nx, z + nz], houses))
     .map(({ x: u, z: v, nx, nz, y: over, wide = 1.8, high = 2.3, opening, ways, ax, az }) => {
       const [x, z] = toWorld([u, v]);
