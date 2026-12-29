@@ -186,10 +186,11 @@ export function layGround({
     );
   }
   const heightOf = (area, x, z) => (area ? (area.stepAt?.(x, z) ?? area.y ?? drawnLand(x, z) + (area.rise ?? 0)) : drawnLand(x, z)),
-    heightAt = (x, z) => {
+    rimAt = (x, z) => {
       layEdges(tileX(x), tileZ(z));
-      return at(rims, x, z)?.topAt(x, z) ?? heightOf(areaAt(x, z), x, z);
-    };
+      return at(rims, x, z);
+    },
+    heightAt = (x, z) => rimAt(x, z)?.topAt(x, z) ?? heightOf(areaAt(x, z), x, z);
 
   // ── What is laid ──
   const sheets = new Map(), // what kerbs go round, by their group
@@ -527,7 +528,7 @@ export function layGround({
     heightAt,
     bareAt: (x, z) => heightOf(areaAt(x, z), x, z),
     areaAt,
-    laidAt: (x, z) => (at(rims, x, z) || at(beds, x, z) ? null : (areaAt(x, z) ?? base)),
+    laidAt: (x, z) => (rimAt(x, z) || at(beds, x, z) ? null : (areaAt(x, z) ?? base)),
     surfaceAt: (x, z) => areaAt(x, z)?.surface ?? base.surface,
     flights: stairs,
     solids: stairs.flatMap(({ solids }) => solids),

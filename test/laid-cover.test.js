@@ -7,21 +7,22 @@ import { layGround } from '../geometry/ground/laid-ground.js';
 const LAWN = { surface: 'grass', colour: 0x7f8649, wear: 0.45 };
 const square = (from, to) => [[from, from], [from, to], [to, to], [to, from]]; // prettier-ignore
 
-test('grass stands on what is laid as grass, and keeps off the stones of its edge', () => {
-  const ground = layGround({
-      rect: { x0: -40, z0: -40, x1: 40, z1: 40 },
-      heightAt: () => 0,
-      base: { surface: 'asphalt', colour: 0x777777 },
-      areas: [{ ...LAWN, points: square(-20, 20), edge: { width: 0.3, surface: 'granite', colour: 0x999999 } }],
-    }),
-    cover = createLaidCover({ laidAt: ground.laidAt }),
-    wornAt = (x, z) => cover.at(x, z, [])[3];
-  assert.equal(wornAt(30, 0), 1, 'none on the asphalt');
-  assert.equal(ground.laidAt(-19.9, 0), null, 'a stone of the edge');
-  for (const x of [-20.05, -19.9, 19.9, 20.05]) assert.equal(wornAt(x, 3), 1, `none on the edge at ${x}`);
-  assert.ok(wornAt(0, 0) < 1);
-  assert.equal(cover.grass, 'lawn');
-});
+for (const rise of [0, 0.12])
+  test(`grass keeps off a lawn's ${rise ? 'raised' : 'flush'} edge even before the tile is drawn`, () => {
+    const ground = layGround({
+        rect: { x0: -40, z0: -40, x1: 40, z1: 40 },
+        heightAt: () => 0,
+        base: { surface: 'asphalt', colour: 0x777777 },
+        areas: [{ ...LAWN, points: square(-20, 20), edge: { rise, width: 0.3, surface: 'granite', colour: 0x999999 } }],
+      }),
+      cover = createLaidCover({ laidAt: ground.laidAt }),
+      wornAt = (x, z) => cover.at(x, z, [])[3];
+    assert.equal(ground.laidAt(-19.9, 0), null, 'a stone of the edge');
+    assert.equal(wornAt(30, 0), 1, 'none on the asphalt');
+    for (const x of [-20.05, -19.9, 19.9, 20.05]) assert.equal(wornAt(x, 3), 1, `none on the edge at ${x}`);
+    assert.ok(wornAt(0, 0) < 1);
+    assert.equal(cover.grass, 'lawn');
+  });
 
 test('a lawn is uneven: more of it is dry and bald where it is much used, and it is the same each time', () => {
   const tell = (wear, turf) => {
