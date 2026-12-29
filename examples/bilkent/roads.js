@@ -6,7 +6,7 @@ import { carPark } from 'roamwright/geometry/ground/car-park.js';
 import { kerbIron } from 'roamwright/geometry/ground/drains.js';
 import { roadMarks } from 'roamwright/geometry/ground/road-marks.js';
 import { readMapLine } from 'roamwright/geometry/maps/map-features.js';
-import { insidePolygon } from 'roamwright/math/plane/polygon.js';
+import { insidePolygon, polygonArea } from 'roamwright/math/plane/polygon.js';
 import { HOUSES } from './data/houses.js';
 import { BEDS, PARKING, ROADS } from './data/map.js';
 
@@ -67,7 +67,38 @@ const isLamp = i => i % 4 === 2;
 export const LOT_TREES = between.filter((_, i) => !isLamp(i)).map(([x, z]) => ({ x, z })),
   LOT_LAMPS = between.filter((_, i) => isLamp(i));
 
-/** The avenue's two carriageways, each driven one way from end to end, as `createLineRoad` takes them: a car every so often, a bus among them. */
+// Where a lane comes into a big car park, `[x, z]` and the way it runs there.
+function gateOf(points) {
+  for (const { line, isLane } of roads) {
+    if (!isLane) continue;
+    for (let i = 0; i + 1 < line.length; i++) {
+      const [a, b] = [line[i], line[i + 1]],
+        isIn = [a, b].map(point => insidePolygon(points, ...point));
+      if (isIn[0] === isIn[1]) continue;
+      let [out, within] = isIn[0] ? [b, a] : [a, b];
+      const long = Math.hypot(within[0] - out[0], within[1] - out[1]),
+        way = [(within[0] - out[0]) / long, (within[1] - out[1]) / long];
+      for (let k = 0; k < 12; k++) {
+        const middle = [(out[0] + within[0]) / 2, (out[1] + within[1]) / 2];
+        if (insidePolygon(points, ...middle)) within = middle;
+        else out = middle;
+      }
+      return { x: within[0] + way[0], z: within[1] + way[1], way };
+    }
+  }
+  return null;
+}
+/** The booms before the big car parks: where the box of each stands, and which way its bar lies over the lane. */
+export const BOOMS = PARKING.map(readMapLine)
+  .filter(points => points.some(point => isNear(point)) && Math.abs(polygonArea(points)) > 1800)
+  .map(gateOf)
+  .filter(Boolean)
+  .map(({ x, z, way: [wx, wz] }, i) => ({ x: x - wz * 2.6, z: z + wx * 2.6, ax: wz, az: -wx, open: i % 3 === 1 ? 1.35 : 0 }));
+
+/**
+ * The avenue's two carriageways, each driven one way from end to end: a car every so often, a bus among them.
+ * @returns {import('roamwright/motion/towns/line-traffic.js').TrafficLine[]} As `createLineRoad` takes them.
+ */
 export function avenue() {
   const ways = [
     ['-54.4,434.6', '-158.4,368.3', '-166.9,337.9', '-5.2,-119.5', '-3.4,-259.3', '-8.8,-391.4', '-10.3,-419.3', '430.9,-1266.2'],

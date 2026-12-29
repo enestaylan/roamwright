@@ -155,7 +155,7 @@ export function campusGround(plans) {
     holes: plans.map(groundUnder),
     basins: squareBasins(),
     fans: [{}, { panel: 2.2 }],
-    water: { around: 0.2, foam: 1, dapple: 0.7, wind: 0.85 },
+    water: { around: 0.2, foam: 1, dapple: 0.5, wind: 0.85 },
     cover: grassOfCampus(),
     round: { size: 3328, cell: 16, base: { surface: 'grass', colour: 0x979064, wear: 0.65, seed: 4 }, areas: countryAreas(), hem: 5 },
     roads: [...ROADS, ...PATHS.map(row => ({ ...row, isPath: true }))].map(({ name, width, line, isPath }) => ({

@@ -34,6 +34,9 @@ test('each thing of a square is a street fitting by its name, stands on its foot
   assert.ok(highest({ kind: 'planter', high: 0.8, balls: 2 }) > 1.2);
   const across = cornersOf({ kind: 'globe', globes: 2 }).map(([x]) => x);
   assert.ok(Math.max(...across) > 0.6 && Math.min(...across) < -0.6);
+  // a boom lies across the way as long as told, or stands up
+  assert.ok(Math.max(...cornersOf({ kind: 'boom', long: 4 }).map(([x]) => x)) > 4);
+  assert.ok(highest({ kind: 'boom', long: 4 }) < 1.2 && highest({ kind: 'boom', long: 4, open: 1.4 }) > 4.5);
   // more posters, more paper
   assert.ok(cornersOf({ kind: 'pillar', posters: 20 }).length > cornersOf({ kind: 'pillar', posters: 2 }).length);
 });

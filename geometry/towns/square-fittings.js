@@ -1,6 +1,6 @@
 /**
  * What stands in a square, a park and on a campus: globe lamps with one globe or two, bowls that light the trees over them, bins on a post, floodlights, bare
- * flagpoles, a pillar pasted with posters, a glazed notice board, a stone box of clipped balls. `buildFitting` (street-fittings.js) makes each by its name.
+ * flagpoles, a pillar pasted with posters, a glazed notice board, a stone box of clipped balls, the boom before a car park. `buildFitting` (street-fittings.js) makes each by its name.
  *
  * @level part
  * @module
@@ -37,6 +37,24 @@ function pasted(random, { wide, from, to, papers }, where) {
 
 /** Their makers by name, each told `faces`, its frame set, and the row it was asked for by. */
 export const SQUARE_FITTINGS = Object.freeze({
+  /** The boom before a car park, down across the way: `long` metres from its box, lifted by `open` radians, in bands of white and `colour`; `box` is the colour of what it turns on. */
+  boom(faces, { long = 4.2, open = 0, colour = 0xb23428, box = 0xd9a92e }) {
+    const at = 0.92, // metres over the ground
+      along = s => [0.24 + s * Math.cos(open), at + s * Math.sin(open), 0],
+      bands = Math.max(2, Math.round(long / 0.5));
+    faces.use(SURFACE.metal, C(box), 0.35, GLOSS);
+    faces.slab([-0.18, 0.18], [0, 1.08], [-0.15, 0.15], SIDE.all);
+    faces.use(SURFACE.metal, C(IRON), 0.4);
+    faces.slab([-0.2, 0.2], [1.08, 1.12], [-0.17, 0.17], SIDE.all);
+    faces.bar([-0.5, at - 0.26 * Math.sin(open), 0], along(0), 0.05); // the weight at its short end
+    for (let i = 0; i < bands; i++) {
+      faces.use(SURFACE.metal, C(i % 2 ? colour : 0xe8e6e0), 0.3, GLOSS);
+      faces.bar(along((i * long) / bands), along(((i + 1) * long) / bands), 0.035);
+    }
+    if (open) return;
+    faces.use(SURFACE.metal, C(IRON), 0.4);
+    faces.slab([long + 0.1, long + 0.17], [0, at + 0.04], [-0.05, 0.05], SIDE.all); // the fork it lies in
+  },
   /** `globes` 1 or 2, `up` metres to their middle, `round` one's radius, `colour` of the post. */
   globe(faces, { globes = 1, up = 3.12, round = 0.24, colour = IRON }) {
     const reach = globes > 1 ? round + 0.2 : 0,

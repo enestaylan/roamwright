@@ -108,7 +108,7 @@ export function plantCampus({ worldGroup: parent, camera, land, workers, seed },
       kinds: GROWN.map(({ tree, form, greens }) => grownTreeKind(workers, tree, { form, seed, ...(greens && { greens }) })),
       material: leafCardCutout(
         new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.88, side: THREE.DoubleSide }),
-        {},
+        { sky: 0.3, sun: 0.2, glow: 0.25 }, // held low, or needles against the sun go white
         { bark: true, bias: -0.5 },
       ),
       reach: { whole: 60, light: 150 },

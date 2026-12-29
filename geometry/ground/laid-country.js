@@ -17,12 +17,12 @@ import { workedHeights } from './ground-heights.js';
 import { layGround } from './laid-ground.js';
 
 // The coarser country round a land; its own squares end where the land's begin.
-function roundOf({ size, cell = 16, base, areas = [] }, heightAt, inner) {
+function roundOf({ size, cell = 16, base, areas = [], hem = 2 }, heightAt, inner) {
   const half = Math.ceil(size / 2 / cell) * cell,
     rect = { x0: -half, z0: -half, x1: half, z1: half };
   for (const side of Object.values(inner))
     if (side % cell) throw new RangeError(`The land's side at ${side} m does not lie on the lines of the ${cell} m squares round it`);
-  return { half, ground: layGround({ heightAt, rect, areas, base, cell, within: inner, tile: cell * 32 }) };
+  return { half, ground: layGround({ heightAt, rect, areas, base, cell, within: inner, skirt: hem, tile: cell * 32 }) };
 }
 
 /**

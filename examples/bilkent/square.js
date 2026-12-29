@@ -90,7 +90,7 @@ export function squareBasins() {
       depth: 0.6,
       full: 0.72,
       rim: GREY,
-      floor: { surface: 'tile', colour: 0x8aa6a2, seed: 10, wear: 0.8 },
+      floor: { surface: 'tile', colour: 0x66858a, seed: 10, wear: 0.8 },
     },
     {
       points: bentOutline(readMapLine(WATERS.bubble), { spacing: 0.25 }),

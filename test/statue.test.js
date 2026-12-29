@@ -176,3 +176,23 @@ test('a hand laid down lies flat, and a jacket has the buttons, flaps and handke
   const [laid, hung] = [thick(shapeOf({}, { move, lays: 'right' })), thick(shapeOf({}, { move }))];
   assert.ok(laid < hung, `${laid.toFixed(3)} m laid, ${hung.toFixed(3)} m not`);
 });
+
+test('a jacket that is pressed keeps its cut, its collar stands as told, and the knot of a tie sits as deep as told', () => {
+  const people = { kinds: todaysGarments() },
+    shapeOf = (blazer, tie) => statueShape({ person: { seed: 5, wears: [{ cut: 'buttoned shirt' }, { cut: 'tie', ...tie }, { cut: 'blazer', ...blazer }] }, people }).position, // prettier-ignore
+    // how far the front of the breast lies, and what differs between two of them
+    apart = (a, b, low, high) => {
+      let [most, count] = [0, 0];
+      for (let i = 0; i < Math.min(a.length, b.length); i += 3)
+        if (a[i + 1] > low && a[i + 1] < high) {
+          most = Math.max(most, Math.abs(a[i + 2] - b[i + 2]));
+          count++;
+        }
+      assert.ok(count > 50);
+      return most;
+    },
+    plain = shapeOf({}, {});
+  assert.ok(apart(plain, shapeOf({}, { within: 0.013 }), 1.38, 1.5) > 0.008, 'the knot');
+  assert.ok(apart(plain, shapeOf({ collar: { stand: 0.05, falls: 0.06 } }, {}), 1.4, 1.6) > 0.005, 'the collar');
+  assert.ok(apart(plain, shapeOf({ pressed: 1 }, {}), 0.95, 1.4) > 0.002, 'the trunk');
+});

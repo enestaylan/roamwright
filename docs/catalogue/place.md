@@ -1214,7 +1214,7 @@ await createWorld({
 });
 ```
 
-**Gives back:** What `createWorldLand` gives, and `solids`, the steps' rails for `spaces.addSolids`; `strikes`, where the fountains fall, for their sound. **Shown by:** [bilkent/building.js](../../examples/bilkent/building.js), [bilkent/world.js](../../examples/bilkent/world.js).
+**Gives back:** What `createWorldLand` gives, and `solids`, the steps' rails for `spaces.addSolids`; `strikes`, where the fountains fall, for their sound; `pools`, its basins as `basinArea` gives them, for `createBasinMirror`. **Shown by:** [bilkent/building.js](../../examples/bilkent/building.js), [bilkent/world.js](../../examples/bilkent/world.js).
 
 ## An army or a herd of great beasts, hundreds of them
 
@@ -1509,7 +1509,7 @@ traffic.update(1 / 60, 12.5); // each frame, the seconds that have passed
 traffic.vehicles.length; // for `createStreetTrafficView({ fleet, traffic, heightAt })`
 ```
 
-**Gives back:** What `createStreetTrafficView` asks of a traffic: `vehicles` as `createStreetTraffic` has them, `behind` a place on the way of one, so many metres behind its front; and `names`, the kinds a fleet needs for them (`orderVehicles`).
+**Gives back:** What `createStreetTrafficView` asks of a traffic: `vehicles` as `createStreetTraffic` has them, `behind` a place on the way of one, so many metres behind its front; and `names`, the kinds a fleet needs for them (`orderVehicles`). **Shown by:** [bilkent/roads.js](../../examples/bilkent/roads.js).
 
 ## Carts and wagons that roll along a road
 

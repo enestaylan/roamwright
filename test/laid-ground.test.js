@@ -286,3 +286,39 @@ test('a flight has the steps it is told, level landings, and refuses more landin
   assert.deepEqual(lane.map(({ steps }) => steps), [25, 13]); // prettier-ignore
   assert.equal(lane[0].landings.length, 2);
 });
+
+test('an edge follows the land where it bends, and leaves no hole at a sharp corner', () => {
+  // land that falls away from the line x = 0 on both sides, and a terrace over it that ends in a sharp corner
+  const heightAt = x => -Math.abs(x) * 0.3,
+    rect = { x0: -16, z0: -16, x1: 16, z1: 16 },
+    points = [[-9, -6], [-9, -3], [9.5, -5.2]], // prettier-ignore
+    ground = layGround({
+      heightAt,
+      rect,
+      cell: 2,
+      base: { surface: 'grass', colour: 0x778855 },
+      areas: [{ points, surface: 'concrete', colour: 0xaaaaaa, y: 0.4 }],
+    }),
+    faces = [...ground.tiles()].map(tile => tile.faces);
+  points.forEach((from, i) => {
+    const to = points[(i + 1) % points.length],
+      length = Math.hypot(to[0] - from[0], to[1] - from[1]),
+      out = new Vector3(-(to[1] - from[1]) / length, 0, (to[0] - from[0]) / length);
+    for (let along = 0.06; along < length - 0.05; along += 0.31) {
+      const [x, z] = [from[0] + ((to[0] - from[0]) * along) / length, from[1] + ((to[1] - from[1]) * along) / length];
+      for (const up of [0.02, 0.5, 0.97]) {
+        const low = heightAt(x),
+          eye = new Vector3(x, low + (0.4 - low) * up, z).addScaledVector(out, 0.5);
+        assert.ok(faces.some(each => meets(each, eye, out.clone().negate())), `one sees in at ${x.toFixed(2)}, ${z.toFixed(2)}, ${up} up`); // prettier-ignore
+      }
+    }
+  });
+});
+
+test('a hem hangs down from the seam round what is laid finely elsewhere', () => {
+  const rect = { x0: -32, z0: -32, x1: 32, z1: 32 },
+    ground = layGround({ heightAt: () => 3, rect, cell: 16, areas: [], within: { x0: -16, z0: -16, x1: 16, z1: 16 }, skirt: 2 }),
+    faces = [...ground.tiles()].map(tile => tile.faces);
+  for (const [x, z] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) // prettier-ignore
+    assert.ok(faces.some(each => meets(each, new Vector3(3 * z, 2, 3 * x), new Vector3(x, 0, z))), `from within towards ${x}, ${z}`); // prettier-ignore
+});

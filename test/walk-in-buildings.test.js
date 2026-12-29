@@ -339,3 +339,23 @@ test('the sill of a window stands out of the wall, and the rain has run down und
   assert.ok(dirtOf(stained) > dirtOf(plain) + 40, `${dirtOf(stained)} under a stained sill, ${dirtOf(plain)} under a clean one`);
   assert.ok(Math.min(...stained.map(({ up }) => up)) >= 0);
 });
+
+test('a band goes on along as many cellars as it is told, and no further down', () => {
+  const rowsOf = under => {
+    const words = {
+        wall: { surface: 'render', colour: 0xc9c2b2 },
+        thick: 0.35,
+        windows: null,
+        bands: [{ low: 0, high: 0.4, out: 0.2, under }],
+      },
+      levels = [-6, -3, 0, 3, 6],
+      faces = new CityFaces();
+    buildFront(faces, { from: [0, 0], to: [8, 0], levels, lowest: 2, holes: [], words }, { foot: -6, crowned: false });
+    const ups = new Set();
+    for (let i = 0; i < faces.faces * 4; i++) if (faces.position[i * 3 + 2] > 0.19) ups.add(Math.round(faces.position[i * 3 + 1]));
+    return [...ups].sort((a, b) => a - b);
+  };
+  assert.deepEqual(rowsOf(0), [0, 3, 6]);
+  assert.deepEqual(rowsOf(1), [-3, 0, 3, 6]);
+  assert.deepEqual(rowsOf(9), [-6, -3, 0, 3, 6]);
+});

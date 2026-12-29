@@ -34,7 +34,7 @@ import { plantCampus } from './planting.js';
 import { peopleOfCampus } from './life/people.js';
 import { BAYS, avenue, strewnByRoads, takenAt } from './roads.js';
 import { founder } from './statue.js';
-import { FLOODS, buildThings, floatingThere, flowersAt, strewnThere } from './things.js';
+import { FILLING, FLOODS, buildThings, floatingThere, flowersAt, strewnThere } from './things.js';
 
 const ground = campusGround(plans),
   outlines = HOUSES.map(({ line }) => readMapLine(line));
@@ -67,8 +67,8 @@ let begun = null, // the houses nobody walks into, in the workers' hands
 const awake = hour => [awakeAt(hour)[0], Math.max(awakeAt(hour)[1], 0.78 * (1 - sstep(21, 24.5, hour)) * sstep(6, 8.5, hour))];
 // The nights of a hill beside a city of five million: the sky low down warm with its lamps, and a moon that does not whiten the walls.
 const NIGHT = {
-  palette: { nightHor: [0.036, 0.034, 0.045], moon: [0.72, 0.76, 0.92], ambNight: [0.21, 0.22, 0.3] },
-  day: { lighting: { moonStrength: 0.42 } },
+  palette: { nightHor: [0.036, 0.034, 0.045], moon: [0.78, 0.78, 0.84], ambNight: [0.2, 0.195, 0.225] },
+  day: { lighting: { moonStrength: 0.26 } },
 };
 
 function build(world) {
@@ -102,7 +102,7 @@ function build(world) {
   );
   const statue = createStatue({
     ...founder,
-    floods: FLOODS,
+    floods: [...FLOODS, ...FILLING],
     night: kit.uniforms.uNight,
     shape: world.workers.run('statue shape', { name: 'founder' }),
   });

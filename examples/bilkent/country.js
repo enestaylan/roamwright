@@ -122,7 +122,7 @@ const QUARTERS = [
 const WALLS = [0x6f675c, 0x7d7468, 0x5e6266, 0x85776a].map(hex => C(hex)),
   BANDS = [0xd9d2c2, 0xcfc6b2, 0xe2ddd2, 0xc7a993, 0xb9c2c4].map(hex => C(hex)),
   STOREY = 3,
-  OUT = 1.2; // metres its balconies stand out: a kilometre off, nothing nearer to the wall would hold
+  OUT = 0.7; // metres its balconies stand out: a kilometre off, nothing nearer to the wall would hold
 
 /**
  * Builds the blocks of flats: each a dark body with a pale band of balconies round every storey, which is all one sees of it from here.
@@ -145,6 +145,6 @@ export function buildQuarters(faces, groundAt) {
       faces.use(SURFACE.render, WALLS[i % WALLS.length], 0.4, i);
       faces.slab([0, wide], [-6, many * STOREY + 1.4], [-deep, 0], SIDE.all);
       faces.use(SURFACE.render, BANDS[(i * 3 + many) % BANDS.length], 0.3, i);
-      for (let k = 1; k <= many; k++) faces.slab([-OUT, wide + OUT], [k * STOREY - 0.6, k * STOREY + 0.9], [-deep - OUT, OUT], SIDE.all);
+      for (let k = 1; k <= many; k++) faces.slab([-OUT, wide + OUT], [k * STOREY - 1, k * STOREY + 0.9], [-deep - OUT, OUT], SIDE.all);
     }
 }

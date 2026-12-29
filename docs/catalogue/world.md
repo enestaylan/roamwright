@@ -213,6 +213,26 @@ film.holdScene(true);
 
 **Gives back:** `getScene`, `seekScene`, `holdScene`.
 
+## A pool or a basin that mirrors the trees, houses and people about it
+
+`createBasinMirror` of `rendering/water/basin-mirror.js`. What stands about a pool, mirrored in it: the engine's flat mirror (`planar-reflection.js`) laid on the water of basins (`basin-water.js`). One sheet at a time, the one the viewer is nearest to and has in view; the others, and all of them from afar, mirror the sky alone as they do without it.
+
+```js
+import * as THREE from 'three';
+import { basinArea, roundOutline } from 'roamwright/geometry/ground/basin.js';
+import { createBasinMirror } from 'roamwright/rendering/water/basin-mirror.js';
+import { createBasinWater } from 'roamwright/rendering/water/basin-water.js';
+
+const [renderer, scene, camera] = [new THREE.WebGLRenderer(), new THREE.Scene(), new THREE.PerspectiveCamera()],
+  basins = [basinArea({ points: roundOutline(0, 0, 5), y: 0 })],
+  water = createBasinWater({ parent: scene, basins }),
+  mirror = createBasinMirror({ renderer, scene, camera, basins, material: water.mesh.material });
+let frame = 0;
+mirror.draw(frame++); // before each frame, when the camera stands where the frame is seen from
+```
+
+**Gives back:** `size`, when the screen's size has changed. **Ends:** `dispose()`. **Costs:** what the pool can show is drawn a second time, at `scale` of the screen, while the viewer is within `reach` of it; else nothing **Shown by:** [bilkent/world.js](../../examples/bilkent/world.js).
+
 ## A quarter of a town of today in a world of its own, by one call
 
 `standCityQuarter` of `rendering/towns/city-in-world.js`. Sets a quarter of a town of today into a world of `createWorld`, as one call from its `build`: its houses, streets and trees, the light of its lamps and windows by the world's own sky, wet streets that mirror it, and walls one cannot walk through. The quarter may be planned from a seed (`planQuarter`) or stand on the outlines of a map (`planMappedQuarter`).

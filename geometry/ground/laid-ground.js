@@ -109,7 +109,7 @@ function patternOf({ turn = 0, about }, lies, near) {
  * @param {GroundHole[]} [options.holes=[]] Where the ground is cut away.
  * @param {number} [options.cell=2] The side of a square of the land, metres.
  * @param {{ x0: number, z0: number, x1: number, z1: number }} [options.within] What is laid finely elsewhere, and left out here; its sides must fall on this ground's own squares.
- * @param {number} [options.skirt=0] How far a hem hangs down from its border, metres, to close the seam to a coarser ground round it.
+ * @param {number} [options.skirt=0] How far a hem hangs down from its border, metres, and from the seam round what is laid elsewhere, to close it whichever of the two grounds stands higher there.
  * @param {number} [options.tile=48] The side of what is given at once, metres.
  * @returns {{ heightAt: Function, surfaceAt: Function, areaAt: Function, tiles: Function, boxes: Function, buildBox: Function, flights: object[], solids: object[] }} `heightAt(x, z)` is where one stands, on a step and
  *   a rim too; `surfaceAt(x, z)` the name of what one stands on; `areaAt(x, z)` its row, or null; `tiles()` goes through `{ x, z, faces }`, and `boxes()` with `buildBox(box)` builds them one by one in any order; `solids` are the
@@ -375,6 +375,15 @@ export function layGround({
       faces.use(SURFACE[base.surface], paint(faces, base.colour), base.wear ?? 0.4);
       faces.face([[0, a - skirt, 0], [length, b - skirt, 0], [0, a, 0], [length, b, 0]]); // prettier-ignore
     };
+    if (within)
+      for (let z = box.z0; z < box.z1 - 1e-6; z += cell)
+        for (let x = box.x0; x < box.x1 - 1e-6; x += cell) {
+          if (isElsewhere(x, z)) continue;
+          row([x, z + cell], [x + cell, z + cell], isElsewhere(x, z + cell));
+          row([x + cell, z], [x, z], isElsewhere(x, z - cell));
+          row([x + cell, z + cell], [x + cell, z], isElsewhere(x + cell, z));
+          row([x, z], [x, z + cell], isElsewhere(x - cell, z));
+        }
     for (let x = box.x0; x < box.x1 - 1e-6; x += cell) {
       row([x, rect.z1], [x + cell, rect.z1], box.z1 === rect.z1);
       row([x + cell, rect.z0], [x, rect.z0], box.z0 === rect.z0);
