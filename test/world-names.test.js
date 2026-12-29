@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import * as THREE from 'three';
 import { addHouses } from '../motion/solids/house-solids.js';
 import { createSpaces } from '../motion/solids/spaces.js';
+import { nameLines } from '../rendering/marks/place-names.js';
 import { createWorldNames } from '../rendering/world/world-names.js';
 
 // A square with a tower of 40 m behind a long wall, as `createWorld` hands them over.
@@ -85,4 +86,19 @@ test('names keep off the corners of the page, and go under a map', () => {
   assert.deepEqual(after(2), ['The tower']);
   open = true;
   assert.deepEqual(after(3), []);
+});
+
+test('a long name stands in two lines of about one length, parted between words, and a short one or a single word in one', () => {
+  const widthOf = part => part.length;
+  assert.deepEqual(nameLines('Bell Tower', widthOf, 20), ['Bell Tower']);
+  assert.deepEqual(nameLines('Unpronounceableness', widthOf, 8), ['Unpronounceableness']);
+  for (const name of ['Faculty of Economics and Social Sciences', 'A Hall Whoseverylongname', 'Extraordinarily old mill']) {
+    const lines = nameLines(name, widthOf, 20),
+      longest = Math.max(...lines.map(widthOf)),
+      words = name.split(' ');
+    assert.equal(lines.length, 2);
+    assert.equal(lines.join(' '), name);
+    for (let i = 1; i < words.length; i++)
+      assert.ok(longest <= Math.max(widthOf(words.slice(0, i).join(' ')), widthOf(words.slice(i).join(' '))), `${name} parts better`);
+  }
 });

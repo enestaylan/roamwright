@@ -4,13 +4,10 @@
  */
 import { readMapLine } from 'roamwright/geometry/maps/map-features.js';
 import { STOP_FORM, buildStop, stopPlaces } from 'roamwright/geometry/towns/street-stop.js';
-import { ROADS } from './data/map.js';
+import { campusRoute } from './outskirts.js';
 
 /** The way the shuttle goes round, `[x, z]`: down past the library, round by the rectorate and back up past the car parks. */
-export const RING = ROADS.filter(road => road.ring)
-  .sort((a, b) => a.ring - b.ring)
-  .flatMap(road => readMapLine(road.line))
-  .filter(([x, z], i, line) => !i || x !== line[i - 1][0] || z !== line[i - 1][1]);
+export const RING = campusRoute(road => road.ring);
 
 const TUNUS = '-64.4,-44.1',
   STOPS_ON_RING = `${TUNUS} -128.2,-34.1 2.4,-223.6 -17.7,-223.6 -186.6,-48.8 -2.3,-153.9`,
@@ -38,9 +35,11 @@ function at(s, off) {
 }
 function nearestOnRing([x, z]) {
   let [best, least] = [0, Infinity];
-  for (let s = 1; s < gone.at(-1); s += 0.5) {
-    const point = at(s, 0),
-      off = Math.hypot(point.x - x, point.z - z);
+  for (let s = 1, i = 1; s < gone.at(-1); s += 0.5) {
+    while (gone[i] < s) i++;
+    const [[ax, az], [bx, bz]] = [RING[i - 1], RING[i]],
+      share = (s - gone[i - 1]) / (gone[i] - gone[i - 1]),
+      off = Math.hypot(ax + (bx - ax) * share - x, az + (bz - az) * share - z);
     if (off < least) [best, least] = [s, off];
   }
   return best;

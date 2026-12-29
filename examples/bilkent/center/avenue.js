@@ -162,7 +162,10 @@ export function avenueWalks(roads) {
       { line: verge, at: [1.26], width: 0.32, ...GUIDE },
       { line: acrossRoad(crossing, approach.width + 2.8), width: 0.32, ...GUIDE },
     ]).map(row => ({ ...row, group: 'paving', follows: true }));
-  return [...walks, ...refuges, ...islands, ...paths];
+  // Pale setts from the turn above Engineering until the two roads draw apart below the gate.
+  const hill = leg => roads.find(road => road.leg === leg).line.filter(([x]) => x < 300);
+  const median = { points: [...hill('out'), ...hill('back')], surface: 'setts', group: 'paving', colour: 0xc3b7a2, wear: 0.5, seed: 4 };
+  return [median, ...walks, ...refuges, ...islands, ...paths];
 }
 
 /**
