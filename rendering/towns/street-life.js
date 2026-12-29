@@ -8,7 +8,7 @@
  *   traffic = createStreetTraffic({ net: streetLanes(plan), signals, count: 4, seed: 7 });
  * const life = createStreetLife({
  *   ...{ plan, heightAt, items: fittings.items, signals, traffic, poseOf: () => null, count: 40, seed: 7 }, // `poseOf` as `createStreetTrafficView` gives it
- *   ...{ city: 'turkish', season: 'warm', pool, uniforms: cityUniforms(), group: scene, scene, renderer, camera, sun },
+ *   ...{ city: 'turkish', season: 'warm', headDistance: 10, pool, uniforms: cityUniforms(), group: scene, scene, renderer, camera, sun },
  * });
  * life.update(dt, seconds, false); // each frame, after the traffic's; false by day
  * ```
@@ -97,6 +97,7 @@ export function addPeoples(addCrowd, figures, kindOf, told) {
  * @param {number} [o.umbrellas] The share of them that has one with them, 0 to 1.
  * @param {{ kind: string, spots: number[][] }[]} [o.beasts=[]] Cats, dogs and hens of the street itself: a kind of `STREET_BEAST_KINDS` (motion/herds/crowd-beasts.js) or
  *   of the world's own, and `[x, z, how many, metres they stray]` for each place where some are at home.
+ * @param {number} [o.headDistance=7] Metres within which the nearest get individual faces, locks of hair and jointed hands at the usual lens.
  * @param {number} [o.heads=8] How many of the nearest have a head of their own, and everybody near by on the level that holds nothing back (`createCrowdHeads`); 0 for none.
  * @param {number} [o.range=1200] Metres from the middle of the town within which its people are moved and drawn.
  * @param {number} [o.casts=70] Metres within which they throw shadows, times the `detail` of the level.
@@ -137,6 +138,7 @@ export function createStreetLife({
   umbrellas,
   beasts = [],
   heads = 8,
+  headDistance,
   range = 1200,
   casts = 70,
   away = 0.45,
@@ -172,7 +174,7 @@ export function createStreetLife({
     characters,
     city,
     kinds,
-    nearHeads: heads ? { count: heads, prepare: first.compiled } : null,
+    nearHeads: heads ? { count: heads, within: headDistance, prepare: first.compiled } : null,
     warmHerds: async mesh => {
       await first.draw(mesh);
       dogsReady = true;

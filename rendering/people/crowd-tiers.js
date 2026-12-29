@@ -59,10 +59,11 @@ export function remoteEdge(view) {
  *
  * @param {object} batches The crowd's draws (`createCrowdBatches`).
  * @param {ReturnType<typeof crowdView>} view What the frame knows; read at each call.
+ * @param {object | null} [heads] The nearest heads selected last frame. Their necks and hands fit only the finest body.
  * @returns {(member: object, variant: object, press: number, casts: boolean, distanceSquared: number, inCamera: boolean) => object} The
  *   batch, or null for one who is not to be seen yet. It settles `member.lod` and `member.remote`, and asks for the near look of one who comes close.
  */
-export function createTierChoice(batches, view) {
+export function createTierChoice(batches, view, heads = null) {
   return function batchOf(member, variant, press, casts, distanceSquared, inCamera) {
     const active = batches.batches,
       { distant, unshadowed, remote, remoteUnshadowed } = active;
@@ -85,7 +86,12 @@ export function createTierChoice(batches, view) {
       }
     }
     if (!batch) {
-      member.lod = view.maxLod ? Math.min(view.maxLod, crowdTier(distanceSquared * view.detailInvSq, member.lod, view.lens)) : 0;
+      const fitted = heads && inCamera && !press && !member.fall && view.maxLod === 3 && heads.needsBody(member);
+      member.lod = fitted
+        ? 3
+        : view.maxLod
+          ? Math.min(view.maxLod, crowdTier(distanceSquared * view.detailInvSq, member.lod, view.lens))
+          : 0;
       if (!variant.lod) {
         if (view.maxLod && inCamera && (member.lod || distanceSquared < (LOOK_AHEAD * view.lens * view.detailMore) ** 2))
           batches.wantLook(variant, distanceSquared);
