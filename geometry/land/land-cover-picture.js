@@ -178,8 +178,9 @@ export function landCoverPicture({
         let glow = Math.max(look?.glow ?? 0, lit[at] / 255);
         if (finer) {
           const off = Math.max(finer.x0 - x, x - finer.x1, finer.z0 - z, z - finer.z1, 0),
-            same = 1 - sstep(0, finer.over, off + stray[0] * 60);
-          for (let c = 0; c < 3; c++) colour[c] += (finer.tone[c] - colour[c]) * same * 0.85 * (1 - driven[at] / 255);
+            // wholly the finer land's at its edge, and gone in patches the more ragged the farther out
+            same = 1 - sstep(0, finer.over, off * (1 + stray[0] * 0.7 + (vnoise(x / 150, z / 150, seed + 44) - 0.5) * 1.5));
+          for (let c = 0; c < 3; c++) colour[c] += (finer.tone[c] - colour[c]) * same * (1 - driven[at] / 255);
           glow *= 1 - same;
         }
         const k = ((v - from) * size + u) * 4,

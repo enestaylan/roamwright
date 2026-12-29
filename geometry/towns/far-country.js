@@ -27,6 +27,7 @@ import { ringLand } from '../land/ring-land.js';
 const TIERS = [1050, 3200],
   SECTORS = 8,
   NEAR = 900, // metres within which the picture of the ground is about as fine as in its middle
+  MEETS = 620, // metres over which this land's colour goes over into the finer land's
   DRAWN = 768; // dots of the picture by which the woods know the ground
 
 /**
@@ -126,7 +127,7 @@ export function farCountryJobs(told) {
     pictureOf = (size, stands = []) => {
       const { reach, hole, heightAt, covers, roads, colour, land, kinds, seed = 0 } = read(),
         middle = [(hole.x0 + hole.x1) / 2, (hole.z0 + hole.z1) / 2],
-        meets = colour === undefined ? undefined : { colour, hole, over: 140 };
+        meets = colour === undefined ? undefined : { colour, hole, over: MEETS };
       if (picture?.size !== size || picture.stands !== stands.length)
         picture = { size, stands: stands.length, ...landCoverPicture({ sheet: midwardSheet({ size, reach: reach * 1.01, near: NEAR, middle }), heightAt, covers, kinds, land, roads, stands, meets, seed }) }; // prettier-ignore
       return picture;
