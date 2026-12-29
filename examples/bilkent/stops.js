@@ -22,8 +22,8 @@ const TUNUS = '-64.4,-44.1',
   EVERY = 3; // metres between two points of a pad
 
 /** Bottle-green steel under white barrel roofs, with a bench of slats. */
-const GREEN = [0.027, 0.076, 0.054],
-  SHORT = { long: 4.2, frosted: [0.96, 0.92, 0.7], ribs: 3, fascia: 0.32 },
+const GREEN = [0.015, 0.04, 0.027],
+  SHORT = { long: 4.2, frosted: [0.98, 0.87, 0.56], ribs: 3, fascia: 0.32 },
   FORM = { deep: 1.5, high: 2.35, roof: 'arched', cover: [0.95, 0.97, 0.95], poster: false, paint: GREEN, plate: [0.75, 0.2, 0.015] };
 
 // The ring by metres: the point `off` metres to the right of it at `s`, and the way it goes there.
@@ -53,7 +53,8 @@ const stops = readMapLine(STOPS_ON_RING).map((point, i) => {
   const station = nearestOnRing(point),
     // At the library a strip of parallel parking separates the walk from the through lane.
     parking = point.join() === LIBRARY ? 2.95 : 0,
-    alongAvenue = parking > 0 || point.join() === ENGINEERING,
+    // How much narrower the walk becomes at each end of the slab, where the parking kerb bends.
+    setbacks = parking ? [0.76, 0.35] : point.join() === ENGINEERING ? [0.6, 0.6] : null,
     half = i ? 2.1 : 11.7,
     front = at(station + FORWARD, HALF + 0.4),
     strip = off => {
@@ -64,7 +65,7 @@ const stops = readMapLine(STOPS_ON_RING).map((point, i) => {
       const { x, z, ux, uz } = at(station + along, SHELTER + parking);
       return { x, z, ax: ux * -1, az: uz * -1, nx: uz, nz: -ux, form: { ...FORM, ...(i ? SHORT : { long: 7.4 }), post: index === 0 } };
     });
-  return { x: front.x, z: front.z, alongAvenue, pad: strip(PAD.off + parking), walk: strip(WALK + parking), shelters };
+  return { x: front.x, z: front.z, setbacks, pad: strip(PAD.off + parking), walk: strip(WALK + parking), shelters };
 }); // prettier-ignore
 
 /** Each stop: where the front door of the bus comes to stand (`x`, `z`), its paving (`pad`), the line one walks along at the kerb and its shelters. */
@@ -77,19 +78,19 @@ const written = line => line.map(([x, z]) => `${x.toFixed(1)},${z.toFixed(1)}`).
  * @returns {object[]} The concrete slabs under the green shelters, with a narrow joint between consecutive roofs.
  */
 export const shelterPads = (heightAt, verge) =>
-  STOPS.flatMap(({ shelters, alongAvenue }) =>
+  STOPS.flatMap(({ shelters, setbacks }) =>
     shelters.flatMap((frame, i) =>
       stopPaving(frame, frame.form, heightAt, {
         apron: 0.18,
         approach: 1.8,
-        ...(alongAvenue && { paving: AVENUE_WALK, verge }),
+        ...(setbacks && { paving: AVENUE_WALK, verge, setbacks }),
         ...(shelters.length > 1 ? { ends: [0.14, i ? 0.14 : 0.55] } : { sides: 1.5 }),
       }),
     ),
   );
 
 /** Grade the paths to meet the road even where the avenue already has a walk. */
-export const PADS = STOPS.map(({ pad, alongAvenue }) => ({ width: PAD.width, line: written(pad), gradeOnly: alongAvenue }));
+export const PADS = STOPS.map(({ pad, setbacks }) => ({ width: PAD.width, line: written(pad), gradeOnly: !!setbacks }));
 
 /**
  * Where one waits at a stop.

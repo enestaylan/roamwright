@@ -14,7 +14,9 @@ import { LIBRARY_DRIVE, ROUND_ROADS, roadSheet } from '../examples/bilkent/outsk
 import { BAYS, PARKED_SHARE } from '../examples/bilkent/roads.js';
 import { RING, STOPS } from '../examples/bilkent/stops.js';
 import { layCountry } from '../geometry/ground/laid-country.js';
-import { PARK_TREES } from '../geometry/plants/park-tree-kinds.js';
+import { distanceToRectangle } from '../math/plane/rectangles.js';
+import { treePlaces } from '../examples/bilkent/planting.js';
+import { PARK_TREES, treeForms } from '../geometry/plants/park-tree-kinds.js';
 import { readMapLine } from '../geometry/maps/map-features.js';
 import { CityFaces } from '../geometry/builder/city-surface.js';
 import { buildFitting, signalLenses } from '../geometry/towns/street-fittings.js';
@@ -565,12 +567,31 @@ test('the low white wall on the library hill leaves the crossing and the boardin
   }
 });
 
+test('the low branches of the woods keep clear of every shelter', () => {
+  const trees = treePlaces((x, z) => !builtAt(x, z) && ['grass', 'soil', 'unpaved'].includes(land.surfaceAt(x, z)), 11),
+    { forms } = treeForms();
+  for (let i = 0; i < trees.length; i += 5) {
+    const { name } = forms[Math.floor(trees[i + 4] * forms.length)];
+    if (!['blackPine', 'cedar', 'blueSpruce'].includes(name)) continue;
+    for (const { shelters } of STOPS)
+      for (const { x, z, nx, nz, form } of shelters)
+        assert.ok(distanceToRectangle(x, z, form.long / 2, form.deep / 2, Math.atan2(nx, nz), trees[i], trees[i + 2]) >= 2.79);
+  }
+});
+
 test('at both library hill shelters the walk stays asphalt and the trees stand off the slab', () => {
   for (const {
     shelters: [frame],
   } of [STOPS[2], STOPS[5]]) {
     const { x, z, ax, az, nx, nz } = frame,
       surface = (u, v) => land.surfaceAt(x + u * ax + v * nx, z + u * az + v * nz);
+    for (const side of [-1, 1]) {
+      const depth = frame.x > 5 ? (side < 0 ? 1.69 : 1.28) : 1.53;
+      for (const along of [4.14, 4.16]) {
+        assert.equal(surface(side * along, depth - 0.04), 'grass');
+        assert.equal(surface(side * along, depth + 0.04), 'asphalt');
+      }
+    }
     for (const along of [-4.3, -3.5, 0, 3.5, 4.3]) {
       assert.equal(surface(along, 0), along ? 'grass' : 'concrete');
       assert.equal(surface(along, -1.6), 'grass');

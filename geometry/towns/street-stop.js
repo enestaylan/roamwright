@@ -25,6 +25,7 @@
  * @module
  */
 
+import { sstep } from '../../math/numbers/scalar.js';
 import { GLOSS, SIDE, SURFACE } from '../builder/city-surface.js';
 
 /**
@@ -326,6 +327,7 @@ function footprint({ x, z, ax, az, nx, nz }, left, right, back, front) {
  * @param {number} [options.approach=1.5] Metres from the front of the slab to the unaltered pavement, zero for a bare step.
  * @param {object} [options.paving] Surface, colour and wear of the graded strips. Defaults to the concrete of the slab.
  * @param {object} [options.verge] Surface at the ends of the slab, up to the start of the approach. Defaults to the paving.
+ * @param {number[]} [options.setbacks=[0,0]] Metres the walk narrows past each end of the slab. The verge curves out to meet it.
  * @param {number} [options.sides=0] Metres to grade out at either end. Leave at zero for adjoining shelters.
  * @returns {object[]} Areas for `layGround`. The first is the slab, with the height `y` at which to place the frame.
  */
@@ -333,7 +335,7 @@ export function stopPaving(
   frame,
   form,
   heightAt,
-  { ends = [0.55, 0.55], apron = 0.5, approach = 1.5, sides = 0, paving = PAD, verge = paving } = {},
+  { ends = [0.55, 0.55], apron = 0.5, approach = 1.5, sides = 0, paving = PAD, verge = paving, setbacks = [0, 0] } = {},
 ) {
   const { long, deep } = { ...STOP_FORM, ...form },
     left = -long / 2 - ends[0],
@@ -347,27 +349,30 @@ export function stopPaving(
   // Mitre the corners so both slopes reach the same height on their common diagonal.
   // Narrow courses keep the triangles close to the walking height even on a coarse grid.
   const count = Math.ceil(Math.max(approach, sides) / 0.4);
-  function grade(a, b, dx, dz, material) {
+  function grade(start, end, east, south, material, setback) {
     const across = (index, t) => points[index].map((v, i) => v + (outer[index][i] - v) * t),
-      origin = points[a],
-      meet = [...origin, origin[0] + dx, origin[1] + dz];
+      origin = points[start],
+      meet = [...origin, origin[0] + east, origin[1] + south];
     for (let i = 0; i < count; i++) {
       const from = i / count,
         to = (i + 1) / count;
-      // Keep the full width of the walk past the shelter. Only the rectangle beside the slab belongs to the verge.
+      // Curve the verge into the walk without changing the grade on the mitre.
       if (material !== paving && approach > 0) {
-        const front = t => [points[b][0] + dx * t, points[b][1] + dz * t],
+        const front = t => {
+            const offset = Math.min(approach * t, setback * sstep(0, 1, t));
+            return [points[end][0] + east * t + frame.nx * offset, points[end][1] + south * t + frame.nz * offset];
+          },
           cut = [front(from), front(to)],
-          corner = [cut[0], across(b, from), across(b, to), cut[1]];
-        areas.push({ ...material, y, meet, points: [across(a, from), ...cut, across(a, to)] });
+          corner = [cut[0], across(end, from), across(end, to), cut[1]];
+        areas.push({ ...material, y, meet, points: [across(start, from), ...cut, across(start, to)] });
         areas.push({ ...paving, y, meet, points: i ? corner : corner.slice(1) });
-      } else areas.push({ ...material, y, meet, points: [across(a, from), across(b, from), across(b, to), across(a, to)] });
+      } else areas.push({ ...material, y, meet, points: [across(start, from), across(end, from), across(end, to), across(start, to)] });
     }
   }
   if (approach > 0) grade(2, 3, frame.nx * approach, frame.nz * approach, paving);
   if (sides > 0) {
-    grade(0, 3, -frame.ax * sides, -frame.az * sides, verge);
-    grade(1, 2, frame.ax * sides, frame.az * sides, verge);
+    grade(0, 3, -frame.ax * sides, -frame.az * sides, verge, setbacks[0]);
+    grade(1, 2, frame.ax * sides, frame.az * sides, verge, setbacks[1]);
   }
   return areas;
 }
