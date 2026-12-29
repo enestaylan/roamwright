@@ -80,11 +80,11 @@ export const VISITOR_PACE = Object.freeze({
  * @param {HTMLElement} [options.root] Where the stick and the buttons are put; the page's body unless given.
  * @param {object} [options.host=globalThis] The browser: its `document`, its window's events and its clock.
  * @returns {{ player: object, bird: object | null, going: () => 'fly' | 'walk' | null, begin: (fly?: boolean) => void, end: () => void,
- *   letGo: () => void, touch: HTMLElement[], arrive: (place: { x: number, z: number }) => void,
+ *   letGo: () => void, touch: HTMLElement[], arrive: (place: { x: number, z: number }) => void, hover: (stand: { eye: number[], look: number[] }) => void,
  *   stand: (place: { x: number, y: number, z: number, yaw?: number, pitch?: number }) => void, where: () => { x: number, y: number, z: number, yaw: number },
  *   update: (seconds: number) => void, dispose: () => void }} `update` moves the visitor and the camera, once a frame; `begin` sets
  *   off from where the camera is, on the wing unless told `false`; `arrive` sets them down in flight before a place, facing it, over
- *   what stands in between; `stand` puts them on their feet at a place, `y` at their eyes; `letGo` drops every key and finger, when the page turns under them; `touch`: the stick and the buttons, for a page that puts
+ *   what stands in between; `hover` sets them down in flight at an eye chosen beforehand, looking where it says; `stand` puts them on their feet at a place, `y` at their eyes; `letGo` drops every key and finger, when the page turns under them; `touch`: the stick and the buttons, for a page that puts
  *   them among its own; `where` is the visitor, or the camera while nobody goes about.
  */
 export function createWalkAndFly({
@@ -156,14 +156,18 @@ export function createWalkAndFly({
       if (!best || at.cost < best.cost) best = at;
     }
     best ??= { x, y: foot + high + ARRIVAL.above, z: z + 0.01 };
-    camera.position.set(best.x, best.y, best.z);
-    camera.lookAt(x, foot + high / 2, z);
+    hover({ eye: [best.x, best.y, best.z], look: [x, foot + high / 2, z] });
+  }
+  // In flight at a point and looking at another, whatever they were at before.
+  function hover({ eye: [x, y, z], look: ahead }) {
+    camera.position.set(x, y, z);
+    camera.lookAt(...ahead);
     if (going) {
       camera.rotation.reorder('YXZ');
       Object.assign(player, {
-        x: best.x,
-        y: best.y,
-        z: best.z,
+        x,
+        y,
+        z,
         vx: 0,
         vy: 0,
         vz: 0,
@@ -242,6 +246,7 @@ export function createWalkAndFly({
     begin,
     end,
     arrive,
+    hover,
     stand,
     where,
     touch: [hint, stick, lift],

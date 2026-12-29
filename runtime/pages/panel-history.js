@@ -13,7 +13,7 @@
  * console.log(steps.next().push); // true: the panel is a step of its own
  * ```
  *
- * @level page
+ * @level world
  * @need the browser's Back closing a panel instead of leaving the world
  * @module
  */

@@ -1610,6 +1610,7 @@ What a whole is put together from: a hand, a garment, a wall, a floor, a wheel. 
 - [the light of screens and large signs on a street, in their own colours](rendering-light.md#the-light-of-screens-and-large-signs-on-a-street-in-their-own-colours): `createScreenLight`
 - [the lines of a playing court on a floor or a yard, by the measures of its game, or of a ring to fight in](geometry-props-a-f.md#the-lines-of-a-playing-court-on-a-floor-or-a-yard-by-the-measures-of-its-game-or-of-a-ring-to-fight-in): `courtPlan`
 - [the look of one of my people, with what their row says of all of them](geometry-people-m-r.md#the-look-of-one-of-my-people-with-what-their-row-says-of-all-of-them): `ofPeople`
+- [the main door of the house that a place is, known before the house is built](geometry-premises.md#the-main-door-of-the-house-that-a-place-is-known-before-the-house-is-built): `createHouseFronts`
 - [the nest of a large bird, a dragon or a swamp beast, on the ground, a tower or a crag](geometry-props-s-z.md#the-nest-of-a-large-bird-a-dragon-or-a-swamp-beast-on-the-ground-a-tower-or-a-crag): `stickNest`
 - [the net a face is sculpted on, near or far](geometry-people-a-f.md#the-net-a-face-is-sculpted-on-near-or-far): `withSkullDetail`
 - [the outline of a lake or a sea that goes on to the horizon from a wandering shore](geometry-land-m-r.md#the-outline-of-a-lake-or-a-sea-that-goes-on-to-the-horizon-from-a-wandering-shore): `openShore`
@@ -2439,6 +2440,7 @@ What holds for the whole of it: sky, weather, sound, the visitor who walks and f
 - [a sky with clouds, a sun and far ridges](rendering-sky.md#a-sky-with-clouds-a-sun-and-far-ridges): `createSky`
 - [a sky with its day and night, clouds, haze, wind and rain in one call](rendering-world.md#a-sky-with-its-day-and-night-clouds-haze-wind-and-rain-in-one-call): `createWorldSky`
 - [a sky, a sun with shadows, and haze](rendering-sky.md#a-sky-a-sun-with-shadows-and-haze): `createDaylightSky`
+- [a spot before each place of a world from which a visitor sees it, clear of walls and trees](motion-visitor.md#a-spot-before-each-place-of-a-world-from-which-a-visitor-sees-it-clear-of-walls-and-trees): `createPlaceStands`
 - [a still that is not taken from inside a wall or a tree](rendering-camera.md#a-still-that-is-not-taken-from-inside-a-wall-or-a-tree): `createClearView`
 - [a sun's shadow drawn once for what stands, and each frame for what moves](rendering-shadows.md#a-suns-shadow-drawn-once-for-what-stands-and-each-frame-for-what-moves): `createStillSunShadow`
 - [a town of many buildings that stops walkers, hides what is behind it and is drawn a square at a time](rendering-world.md#a-town-of-many-buildings-that-stops-walkers-hides-what-is-behind-it-and-is-drawn-a-square-at-a-time): `createTownSite`
@@ -2453,6 +2455,7 @@ What holds for the whole of it: sky, weather, sound, the visitor who walks and f
 - [a world's slow work done by workers](rendering-world.md#a-worlds-slow-work-done-by-workers): `createWorldWorkers`
 - [a world's workers do work of its own besides](rendering-world.md#a-worlds-workers-do-work-of-its-own-besides): `worldJobs`
 - [an address for each place, that the browser's Back and Forward follow](runtime-pages.md#an-address-for-each-place-that-the-browsers-back-and-forward-follow): `parseRoutePath`
+- [an address made from the name of each place, and the place a visitor is at](runtime-pages.md#an-address-made-from-the-name-of-each-place-and-the-place-a-visitor-is-at): `createPlaceAddresses`
 - [an arrival behind the dark whose first view is spread over frames](runtime-frames.md#an-arrival-behind-the-dark-whose-first-view-is-spread-over-frames): `movesPeople`
 - [another sky on another day: clear, veiled, a broken deck, tall heaps](rendering-sky.md#another-sky-on-another-day-clear-veiled-a-broken-deck-tall-heaps): `createSkyKinds`
 - [arrows, quarrels and thrown knives that fly in a film and stick where they land](rendering-films.md#arrows-quarrels-and-thrown-knives-that-fly-in-a-film-and-stick-where-they-land): `createProjectilePool`
@@ -2479,6 +2482,7 @@ What holds for the whole of it: sky, weather, sound, the visitor who walks and f
 - [many houses that stay shut, built away from the page](geometry-premises.md#many-houses-that-stay-shut-built-away-from-the-page): `closedSquares`
 - [named people, each with a home, who are at hand in every scene](motion-films.md#named-people-each-with-a-home-who-are-at-hand-in-every-scene): `createCastManager`
 - [names that float over people's heads and never lie over one another](rendering-marks.md#names-that-float-over-peoples-heads-and-never-lie-over-one-another): `createNameplates`
+- [one list of all that a world names, for its map, its search and its addresses](rendering-world.md#one-list-of-all-that-a-world-names-for-its-map-its-search-and-its-addresses): `knownPlaces`
 - [one look for everything that stands round the world](runtime-pages.md#one-look-for-everything-that-stands-round-the-world): `applyPageTheme`
 - [one name over a troop, a crowd or a flock, held by its nearest member](rendering-marks.md#one-name-over-a-troop-a-crowd-or-a-flock-held-by-its-nearest-member): `createNameplateGroups`
 - [one part of the page telling the others that something happened](runtime-pages.md#one-part-of-the-page-telling-the-others-that-something-happened): `createEvents`
@@ -2492,6 +2496,9 @@ What holds for the whole of it: sky, weather, sound, the visitor who walks and f
 - [somebody of my own making who stands in a place of my world and turns to whoever comes near](rendering-people.md#somebody-of-my-own-making-who-stands-in-a-place-of-my-world-and-turns-to-whoever-comes-near): `standPerson`
 - [sound: wind, sea, rain, birds, talk and steps](runtime-sound.md#sound-wind-sea-rain-birds-talk-and-steps): `createWorldSound`
 - [sound: wind, water, a crowd, footsteps, with no recordings](runtime-sound.md#sound-wind-water-a-crowd-footsteps-with-no-recordings): `createSoundscape`
+- [the address bar, the tab's title and Back and Forward that follow a visitor from place to place](runtime-pages.md#the-address-bar-the-tabs-title-and-back-and-forward-that-follow-a-visitor-from-place-to-place): `createAddressBar`
+- [the address of every place of a world, and the way to a place from wherever it was asked for](rendering-world.md#the-address-of-every-place-of-a-world-and-the-way-to-a-place-from-wherever-it-was-asked-for): `createWorldAddresses`
+- [the browser's Back closing a panel instead of leaving the world](runtime-pages.md#the-browsers-back-closing-a-panel-instead-of-leaving-the-world): `createPanelHistory`
 - [the edges of shadows not to crawl while I walk or the sun turns](rendering-shadows.md#the-edges-of-shadows-not-to-crawl-while-i-walk-or-the-sun-turns): `createShadowSnap`
 - [the films of a world to be found by walking up to them](rendering-marks.md#the-films-of-a-world-to-be-found-by-walking-up-to-them): `createStoryGuide`
 - [the light of a town of today under a world's own sky, at any hour and in any weather](rendering-towns.md#the-light-of-a-town-of-today-under-a-worlds-own-sky-at-any-hour-and-in-any-weather): `createCityAir`
@@ -2520,7 +2527,7 @@ What holds for the whole of it: sky, weather, sound, the visitor who walks and f
 - [to say what each key does, and when](runtime-pages.md#to-say-what-each-key-does-and-when): `createKeyTable`
 - [to walk a film's cast through a scene without drawing it, in a test](motion-films.md#to-walk-a-films-cast-through-a-scene-without-drawing-it-in-a-test): `createHeadlessStage`
 - [two mages in a film whose beams meet in the air](rendering-films.md#two-mages-in-a-film-whose-beams-meet-in-the-air): `createEnergyBeams`
-- [views of a world by address and number key, with a camera that drifts until somebody takes it](runtime-visitor.md#views-of-a-world-by-address-and-number-key-with-a-camera-that-drifts-until-somebody-takes-it): `createNamedViews`
+- [views of a world by name and number key, with a camera that drifts until somebody takes it](runtime-visitor.md#views-of-a-world-by-name-and-number-key-with-a-camera-that-drifts-until-somebody-takes-it): `createNamedViews`
 - [walking and looking by keys, mouse or thumb](runtime-visitor.md#walking-and-looking-by-keys-mouse-or-thumb): `createWorldControls`
 - [water that mirrors what stands about it](rendering-mirrors.md#water-that-mirrors-what-stands-about-it): `createPlanarReflection`
 - [weather that comes and goes](motion-weather.md#weather-that-comes-and-goes): `createWeather`
@@ -2583,7 +2590,7 @@ What stands round the world on the screen: its keys, its search, its panels.
 - [a map's card that says what was picked and offers the way there](runtime-maps.md#a-maps-card-that-says-what-was-picked-and-offers-the-way-there): `pickOfPlace`
 - [a map's place, zoom and layers as plain data](runtime-maps.md#a-maps-place-zoom-and-layers-as-plain-data): `createMapState`
 - [a note of each time the world stood still, and what held it](runtime-frames.md#a-note-of-each-time-the-world-stood-still-and-what-held-it): `formatLongFrameMessage`
-- [a page for each place of a world, for readers and for search engines](runtime-pages.md#a-page-for-each-place-of-a-world-for-readers-and-for-search-engines): `placePageHtml`
+- [a page for each place of a world, for readers and for search engines](runtime-pages.md#a-page-for-each-place-of-a-world-for-readers-and-for-search-engines): `placePage`
 - [a page of its own for every place, scene and person of a world](runtime-wiki.md#a-page-of-its-own-for-every-place-scene-and-person-of-a-world): `createSitePages`
 - [a page of text or a map that opens at once, with the world raised only when it is needed](runtime-loading.md#a-page-of-text-or-a-map-that-opens-at-once-with-the-world-raised-only-when-it-is-needed): `createPageFirst`
 - [a page that fits a phone held either way, and goes full screen](runtime-pages.md#a-page-that-fits-a-phone-held-either-way-and-goes-full-screen): `createStageFrame`
@@ -2626,6 +2633,7 @@ What stands round the world on the screen: its keys, its search, its panels.
 - [a word in the log where a broken light would draw the world black](rendering-light.md#a-word-in-the-log-where-a-broken-light-would-draw-the-world-black): `createLightWatch`
 - [a world's page on a phone, held either way](rendering-world.md#a-worlds-page-on-a-phone-held-either-way): `standOnStage`
 - [a world's title and its drawn background, there before the world's script](rendering-pages.md#a-worlds-title-and-its-drawn-background-there-before-the-worlds-script): `openTitle`
+- [addresses of a world's own beside its places: scenes, panels, articles, and the old ones that lead on](runtime-pages.md#addresses-of-a-worlds-own-beside-its-places-scenes-panels-articles-and-the-old-ones-that-lead-on): `createAddressKinds`
 - [an arrival whose first view is whole when the dark lifts](runtime-loading.md#an-arrival-whose-first-view-is-whole-when-the-dark-lifts): `stageArrival`
 - [an even rate of frames at any level of quality](rendering-picture.md#an-even-rate-of-frames-at-any-level-of-quality): `createLevelPace`
 - [an even rate of frames on a device that cannot always keep up](runtime-frames.md#an-even-rate-of-frames-on-a-device-that-cannot-always-keep-up): `createSteadyFrames`
@@ -2666,7 +2674,6 @@ What stands round the world on the screen: its keys, its search, its panels.
 - [slow sums kept in the browser between visits](runtime-workers.md#slow-sums-kept-in-the-browser-between-visits): `createGridCache`
 - [small birds and people that see the visitor as a bird of prey](rendering-world.md#small-birds-and-people-that-see-the-visitor-as-a-bird-of-prey): `birdIn`
 - [something that the next page of the tab, or this one loaded again, still knows](runtime-pages.md#something-that-the-next-page-of-the-tab-or-this-one-loaded-again-still-knows): `createTabNote`
-- [the browser's Back closing a panel instead of leaving the world](runtime-pages.md#the-browsers-back-closing-a-panel-instead-of-leaving-the-world): `createPanelHistory`
 - [the compass, the name of the place, the quality, the numbers and a message round the view of a world](rendering-world.md#the-compass-the-name-of-the-place-the-quality-the-numbers-and-a-message-round-the-view-of-a-world): `layWorldEdges`
 - [the dates of a world that counts its own years](runtime-graph.md#the-dates-of-a-world-that-counts-its-own-years): `createCalendar`
 - [the files of a part fetched side by side, before it asks for them](runtime-loading.md#the-files-of-a-part-fetched-side-by-side-before-it-asks-for-them): `createModulePreloader`
@@ -2737,7 +2744,7 @@ What stands round the world on the screen: its keys, its search, its panels.
 - [geometry/people, g-l](geometry-people-g-l.md): 33 components, 38 other modules
 - [geometry/people, m-r](geometry-people-m-r.md): 12 components, 10 other modules
 - [geometry/plants](geometry-plants.md): 53 components, 11 other modules
-- [geometry/premises](geometry-premises.md): 49 components, 10 other modules
+- [geometry/premises](geometry-premises.md): 50 components, 10 other modules
 - [geometry/props, a-f](geometry-props-a-f.md): 83 components, 4 other modules
 - [geometry/props, s-z](geometry-props-s-z.md): 85 components, 49 other modules
 - [geometry/props, g-l](geometry-props-g-l.md): 46 components, 0 other modules
@@ -2773,7 +2780,7 @@ What stands round the world on the screen: its keys, its search, its panels.
 - [motion/towns](motion-towns.md): 38 components, 6 other modules
 - [motion/troops](motion-troops.md): 10 components, 0 other modules
 - [motion/vehicles](motion-vehicles.md): 3 components, 0 other modules
-- [motion/visitor](motion-visitor.md): 8 components, 1 other module
+- [motion/visitor](motion-visitor.md): 9 components, 1 other module
 - [motion/walking](motion-walking.md): 14 components, 8 other modules
 - [motion/weather](motion-weather.md): 5 components, 0 other modules
 - [rendering/animals](rendering-animals.md): 64 components, 14 other modules
@@ -2805,7 +2812,7 @@ What stands round the world on the screen: its keys, its search, its panels.
 - [rendering/towns](rendering-towns.md): 48 components, 11 other modules
 - [rendering/vehicles](rendering-vehicles.md): 12 components, 4 other modules
 - [rendering/water](rendering-water.md): 35 components, 5 other modules
-- [rendering/world](rendering-world.md): 41 components, 6 other modules
+- [rendering/world](rendering-world.md): 43 components, 6 other modules
 - [runtime/device](runtime-device.md): 11 components, 2 other modules
 - [runtime/films](runtime-films.md): 23 components, 1 other module
 - [runtime/frames](runtime-frames.md): 24 components, 0 other modules
@@ -2813,7 +2820,7 @@ What stands round the world on the screen: its keys, its search, its panels.
 - [runtime/kinds](runtime-kinds.md): 4 components, 0 other modules
 - [runtime/loading](runtime-loading.md): 25 components, 0 other modules
 - [runtime/maps](runtime-maps.md): 8 components, 0 other modules
-- [runtime/pages](runtime-pages.md): 32 components, 0 other modules
+- [runtime/pages](runtime-pages.md): 35 components, 0 other modules
 - [runtime/search](runtime-search.md): 10 components, 0 other modules
 - [runtime/sound](runtime-sound.md): 11 components, 5 other modules
 - [runtime/towns](runtime-towns.md): 6 components, 0 other modules
