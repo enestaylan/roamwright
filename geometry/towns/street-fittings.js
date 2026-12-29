@@ -61,6 +61,7 @@ const LAMP = { post: 8.2, arm: 1.7, low: 4.4, bracket: 3.9, reach: 0.75 };
  * @property {number} ax The way along the street with the road before it; `az` with it, of length one.
  * @property {number} leg The number of its street in the plan.
  * @property {number} pick 0 to 1: which of its forms and colours it has.
+ * @property {number} [colour] sRGB, of what can be told: the boards of a `bench`.
  */
 
 // Places things along one side of a street: `put(kind, s, inset)` sets one at s metres, its middle `inset` metres from the kerb.
@@ -348,14 +349,15 @@ function signPost(faces, { pick }) {
   if (pick > 0.6) plate(C(0xd8d6cc), 0.2, 1.72, 2.02, 0);
 }
 
-function bench(faces) {
+// `colour` is its boards'
+function bench(faces, { colour }) {
   faces.use(SURFACE.metal, IRON, 0.4);
   for (const u of [-0.75, 0.75]) {
     faces.slab([u - 0.03, u + 0.03], [0, 0.42], [-0.24, -0.18], SIDE.all);
     faces.slab([u - 0.03, u + 0.03], [0, 0.42], [0.16, 0.22], SIDE.all);
     faces.bar([u, 0.42, 0.2], [u, 0.82, 0.32], 0.025);
   }
-  faces.use(SURFACE.wood, WOOD, 0.6);
+  faces.use(SURFACE.wood, colour === undefined ? WOOD : C(colour), 0.6);
   for (let i = 0; i < 4; i++) faces.slab([-0.95, 0.95], [0.42, 0.46], [-0.25 + i * 0.12, -0.15 + i * 0.12], SIDE.all);
   for (let i = 0; i < 3; i++) faces.slab([-0.95, 0.95], [0.54 + i * 0.12, 0.62 + i * 0.12], [0.22 + i * 0.03, 0.25 + i * 0.03], SIDE.all);
 }

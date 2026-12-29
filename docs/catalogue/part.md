@@ -975,7 +975,7 @@ const faces = new CityFaces(),
 scene.add(cityMesh(faces, kit.outside), createWireMesh(panels, { uniforms }));
 ```
 
-**Gives back:** The mesh, and what one cannot walk through, for `addHouses`; a gate that stands open lets one by. **Shown by:** [bilkent/lojmans/slope.js](../../examples/bilkent/lojmans/slope.js).
+**Gives back:** The mesh, and what one cannot walk through, for `addHouses`; a gate that stands open lets one by. **Shown by:** [bilkent/lojmans/playground.js](../../examples/bilkent/lojmans/playground.js), [bilkent/lojmans/slope.js](../../examples/bilkent/lojmans/slope.js).
 
 ## A chair, a stool or a table of bent steel tube, with a moulded shell, an arm to write on or a coated top
 
@@ -1169,6 +1169,24 @@ raiseLipCliff({ rock, turf }, { // two builders of vertex colours
   noise: createNoise(7),
 });
 ```
+
+## A climbing frame, a playground's tower with its net, ladder and slide, or a toy house
+
+`buildPlayFrame` of `geometry/towns/play-frame.js`. What children climb on in a playground of steel and plastic: towers with a deck between bright posts, a ladder or a ramp up to them, a net of chains, bars to swing along from one to the next and a slide down; and a toy house to sit in. Told in the frame's own metres from its middle, so that one row stands it anywhere. Worker-safe.
+
+```js
+import { CityFaces } from 'roamwright/geometry/builder/city-surface.js';
+import { buildPlayFrame, buildToyHouse } from 'roamwright/geometry/towns/play-frame.js';
+import { cityMesh } from 'roamwright/rendering/towns/city-mesh.js';
+import { createWireMesh } from 'roamwright/rendering/towns/wire-mesh.js';
+
+const faces = new CityFaces(),
+  { panels, solids } = buildPlayFrame(faces, { at: [12, -4], turn: 0.4, sides: ['ladder', 'net'] });
+buildToyHouse(faces, { at: [17, -2], turn: 1.2 });
+scene.add(cityMesh(faces, kit.outside), createWireMesh(panels, { weave: 'square', colour: 0xf2f2ee }));
+```
+
+**Gives back:** The white mesh at the back of its decks for `createWireMesh`, and what bars the way, for `addHouses`. **Shown by:** [bilkent/lojmans/playground.js](../../examples/bilkent/lojmans/playground.js).
 
 ## A cloak to throw on and cast off
 

@@ -1165,7 +1165,7 @@ buildFitting(faces, { kind: 'globe', globes: 2, up: 4, x: 0, y: 0, z: 0, ax: 1, 
 buildFitting(faces, { kind: 'pillar', posters: 12, colour: 0x8e3b2e, x: 4, y: 0, z: 0, ax: 1, az: 0, pick: 0.7 });
 ```
 
-**Shown by:** [bilkent/things.js](../../examples/bilkent/things.js).
+**Shown by:** [bilkent/lojmans/playground.js](../../examples/bilkent/lojmans/playground.js), [bilkent/things.js](../../examples/bilkent/things.js).
 
 ## A swarm of lights that gathers from many places and goes out in one
 

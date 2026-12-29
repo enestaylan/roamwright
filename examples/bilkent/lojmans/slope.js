@@ -75,7 +75,7 @@ export const slopeGround = heightAt => ({
   areas: [{ points: YARD, surface: 'grass', colour: 0x5f7a45, wear: 0.35 }],
 });
 
-/** Outlines beside the map's in which nothing grows. */
+/** The outline of the strip shed, which the map does not have. */
 export const SLOPE_SHEDS = [readMapLine('253.6,-430.4 258.8,-430.4 258.8,-405.6 253.6,-405.6')];
 
 /**

@@ -234,6 +234,7 @@ What a whole is put together from: a hand, a garment, a wall, a floor, a wheel. 
 - [a cliff over a lake, wet where water runs down it, with pale flowstone in its channels](part.md#a-cliff-over-a-lake-wet-where-water-runs-down-it-with-pale-flowstone-in-its-channels): `seepingWall`
 - [a cliff town, a keep inside a hill of rock, galleries with doors one over another](part.md#a-cliff-town-a-keep-inside-a-hill-of-rock-galleries-with-doors-one-over-another): `rockWalls`
 - [a cliff with a town or a shore below it, seen from its lip](part.md#a-cliff-with-a-town-or-a-shore-below-it-seen-from-its-lip): `raiseLipCliff`
+- [a climbing frame, a playground's tower with its net, ladder and slide, or a toy house](part.md#a-climbing-frame-a-playgrounds-tower-with-its-net-ladder-and-slide-or-a-toy-house): `buildPlayFrame`
 - [a cloak to throw on and cast off](part.md#a-cloak-to-throw-on-and-cast-off): `hoodedCloak`
 - [a closed helm with a mesh over the eyes and a neck guard](part.md#a-closed-helm-with-a-mesh-over-the-eyes-and-a-neck-guard): `lamedHelm`
 - [a closed house of today on its true outline, told in one row](part.md#a-closed-house-of-today-on-its-true-outline-told-in-one-row): `houseBody`

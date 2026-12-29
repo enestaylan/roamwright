@@ -33,8 +33,7 @@ import { standWorldPremises } from 'roamwright/rendering/world/world-premises.js
 import { closedPlans } from './bodies.js';
 import { BUILDINGS, plans } from './buildings.js';
 import { buildQuarters } from './country.js';
-import { showQuarter } from './lojmans/show.js';
-import { SLOPE_SHEDS } from './lojmans/slope.js';
+import { BARE, showQuarter } from './lojmans/show.js';
 import { HOUSES } from './data/houses.js';
 import { CREDITS, WATERS } from './data/map.js';
 import { graduateStands } from './graduate-stands.js';
@@ -101,7 +100,7 @@ function build(world) {
     { lamps, solids } = buildThings(faces, land.groundAt),
     outskirts = new CityFaces(),
     isSoft = (x, z) => !isHard.has(land.surfaceAt(x, z)),
-    quarter = showQuarter(world, { faces, uniforms: kit.uniforms, isSoft, roads: ground.roads, houses: [...outlines, ...SLOPE_SHEDS] }),
+    quarter = showQuarter(world, { faces, uniforms: kit.uniforms, isSoft, roads: ground.roads, houses: [...outlines, ...BARE] }),
     trees = plantCampus(world, (x, z) => isSoft(x, z) && isOutside(x, z), quarter.trees);
   const shut = standClosedHouses({ plans: closedPlans(Object.keys(BUILDINGS)), begun, kit, parent: group, spaces });
   group.add(cityMesh(faces, kit.outside));

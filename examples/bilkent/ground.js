@@ -18,6 +18,7 @@ import { BEDS, LAWNS, PATHS, POINTS, WALLS, WOODS } from './data/map.js';
 import { LEVELS, PRECINCT, bareLand, gradeCampus } from './levels.js';
 import { courtGround } from './lojmans/courts.js';
 import { coveredGround, quarterCover } from './lojmans/cover.js';
+import { playgroundLand } from './lojmans/playground.js';
 import { slopeGround } from './lojmans/slope.js';
 import { FAR_ROADS, ROUND_ROADS, courts, lakes, roadSheet } from './outskirts.js';
 import { KERB, onRoads } from './roads.js';
@@ -163,6 +164,7 @@ export function campusGround(plans) {
     open = lakes(bareLand),
     tennis = courtGround(bareLand),
     slope = slopeGround(bareLand),
+    play = playgroundLand(bareLand),
     fixed = [
       ...LEVELS.map(({ points, y }) => ({ points, y, blend: 3 })),
       ...doors.flat().map(door => placeBefore(door)),
@@ -184,6 +186,7 @@ export function campusGround(plans) {
       ...open.grades,
       ...tennis.grades,
       ...slope.grades,
+      ...play.grades,
     ],
     laid = heldHeights(workedHeights({ heightAt: bareLand, grades, cell: CELL }), CELL),
     slabs = landingSlabs(flights, { heightAt: laid }).map(slab => ({
@@ -212,6 +215,7 @@ export function campusGround(plans) {
       ...each(LAWNS, LAWN),
       coveredGround(),
       ...slope.areas,
+      ...play.areas,
       ...courts(),
       ...tennis.areas,
       ...ways,

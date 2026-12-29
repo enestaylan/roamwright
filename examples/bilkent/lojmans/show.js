@@ -11,7 +11,8 @@ import { NET_WEAVE } from 'roamwright/geometry/towns/play-court.js';
 import { createWireMesh } from 'roamwright/rendering/towns/wire-mesh.js';
 import { createSheetGlass } from 'roamwright/rendering/towns/sheet-glass.js';
 import { buildCourts } from './courts.js';
-import { buildSlope } from './slope.js';
+import { PLAY_CLEAR, buildPlayground } from './playground.js';
+import { SLOPE_SHEDS, buildSlope } from './slope.js';
 import { quarterPlants } from './wood.js';
 
 const GREENS = [
@@ -20,6 +21,9 @@ const GREENS = [
   [0.065, 0.095, 0.055],
   [0.13, 0.13, 0.06],
 ]; // linear
+
+/** Outlines beside the map's houses in which nothing grows. */
+export const BARE = [...SLOPE_SHEDS, ...PLAY_CLEAR];
 
 /**
  * @param {object} world What `createWorld` hands to `build`.
@@ -31,12 +35,13 @@ export function showQuarter(world, { faces, uniforms, ...place }) {
     { trees, shrubs } = quarterPlants(place),
     { panels, nets, solids, glows } = buildCourts(faces, land.groundAt),
     slope = buildSlope(faces, land.groundAt),
+    play = buildPlayground(faces, land.groundAt),
     random = mulberry32(911),
     wind = { uTime: { value: 0 }, uWind: { value: new Vector3(1.2, 0, 0.4) }, uWindAxis: { value: new Vector2(0.95, 0.32) } },
     { shrubBatchMaterial: leafy } = createSmallPlants({ seed, ...wind }),
     beds = createPlantBeds({ material: batch => putUnderLamps(leafy(batch), uniforms, ANY_WORLD), seed });
   group.add(
-    createWireMesh([...panels, ...slope.panels], { uniforms }),
+    createWireMesh([...panels, ...slope.panels, ...play.panels], { uniforms }),
     createWireMesh(nets, { ...NET_WEAVE, uniforms }),
     createSheetGlass(slope.panes, { uniforms }),
   );
@@ -53,5 +58,5 @@ export function showQuarter(world, { faces, uniforms, ...place }) {
       ]),
     },
   ]);
-  return { trees, solids: [...solids, ...slope.solids], glows };
+  return { trees, solids: [...solids, ...slope.solids, ...play.solids], glows };
 }
