@@ -1,0 +1,79 @@
+/**
+ * Where a world is built upon: gives every part of a town its site by its place, gathers what is built in squares of the plan that are drawn or left out as one,
+ * keeps what stops a walker and what hides the view, and hands it all to the world. What the first picture does not show can be built after it, a step at a time.
+ *
+ * ```js
+ * import { createTownSite } from 'roamwright/rendering/world/town-site.js';
+ *
+ * const site = createTownSite(world, { seed: 4 }); // in `build` of `createWorld`
+ * site.stand(oldTownHouse(site.siteAt(4, -9), { at: new Matrix4().makeTranslation(4, site.ground(4, -9), -9) }));
+ * site.done();
+ * overFrames(site.later(lots, ({ x, z, ...lot }) => cargoLot(site.siteAt(x, z), { at: new Matrix4().makeTranslation(x, site.ground(x, z), z), ...lot })));
+ * ```
+ *
+ * @level world
+ * @need a town of many buildings that stops walkers, hides what is behind it and is drawn a square at a time
+ * @module
+ */
+import { createUnitShapes } from '../../geometry/builder/primitives.js';
+import { standingGround } from '../../geometry/ground/standing-ground.js';
+import { createHouseKit } from '../../geometry/towns/house-kit.js';
+import { blockField } from '../../motion/solids/block-field.js';
+import { createHouseKitMeshes } from '../towns/house-kit-meshes.js';
+
+const CELL = 70; // metres
+
+/**
+ * @param {object} world What `createWorld` gives `build`; it is built of the world's `stuffs`.
+ * @param {object} [options]
+ * @param {number} [options.cell=70] Metres a side of a square drawn or left out as one.
+ * @param {number} [options.seed=1]
+ * @param {object} [options.houses] The house kit; one of the engine's usual shapes unless given.
+ * @param {(name: string, color: number[], matrix: object) => void} [options.plant] What the buildings' plants go into (`createWorldGarden`).
+ * @returns {{ siteAt: (x: number, z: number) => object, ground: (x: number, z: number) => number, stand: (made: object) => void, stop: (rows: object[]) => void,
+ *   done: () => void, later: (rows: object[], build: (row: object) => object) => Generator<void, void> }} `siteAt`, the kit's site for a part there; `stand`, keeps what
+ *   a part tells it stands on; `stop`, more of the kind, `{ x, z, halfWide, halfDeep, turn, round, y, high }`; `done` hands over all there is since the last time;
+ *   `later`, the steps of building more, for `overFrames`.
+ */
+export function createTownSite(world, { cell = CELL, seed = 1, houses = createHouseKit({ shapes: createUnitShapes() }), plant } = {}) {
+  const kits = new Map(),
+    solids = [],
+    drawn = createHouseKitMeshes({ materials: world.stuffs.materials }),
+    ground = (x, z) => world.ground(x, z) ?? 0,
+    stop = rows => void solids.push(...rows),
+    stand = made => stop(standingGround(made).solids);
+
+  function siteAt(x, z) {
+    const square = `${Math.floor(x / cell)},${Math.floor(z / cell)}`;
+    if (!kits.has(square)) kits.set(square, houses.kitNew());
+    return houses.site({ ...kits.get(square), groundAt: ground, plant }, { seed });
+  }
+
+  function* handOver() {
+    const [filled, stood] = [[...kits.values()], solids.splice(0)];
+    kits.clear();
+    if (stood.length) {
+      world.spaces.addSolids(
+        world.spaces.worldSpace,
+        stood.map(({ x, z, halfWide, halfDeep, turn, round }) =>
+          round ? { x, z, r: halfWide } : { x, z, hx: halfWide, hz: halfDeep, rot: turn },
+        ),
+      );
+      if (stood.some(({ high }) => high > 0)) world.spaces.solids.add(blockField(stood));
+    }
+    for (const kit of filled) {
+      drawn.kitStatic(kit, world.worldGroup);
+      yield;
+    }
+  }
+
+  function* later(rows, build) {
+    for (const row of rows) {
+      stand(build(row));
+      yield;
+    }
+    yield* handOver();
+  }
+
+  return { siteAt, ground, stand, stop, done: () => void [...handOver()], later };
+}

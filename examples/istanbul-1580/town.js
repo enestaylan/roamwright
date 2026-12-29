@@ -2,7 +2,6 @@
 import { Matrix4 } from 'three';
 import { createHouseKit, createUnitShapes } from 'roamwright';
 import { nearestOnLine } from 'roamwright/geometry/ground/path-field.js';
-import { standingGround } from 'roamwright/geometry/ground/standing-ground.js';
 import { plankBridge } from 'roamwright/geometry/towns/bridge-parts.js';
 import { standOnGround } from 'roamwright/geometry/props/on-ground.js';
 import { standDoorLanterns } from 'roamwright/geometry/towns/before-doors.js';
@@ -21,10 +20,9 @@ import { mixedTownHouse } from 'roamwright/geometry/towns/old-town-mix.js';
 import { oldTownHouse } from 'roamwright/geometry/towns/overhung-houses.js';
 import { townWall } from 'roamwright/geometry/towns/town-wall.js';
 import { wallFountain } from 'roamwright/geometry/towns/wall-fountain.js';
-import { blockField } from 'roamwright/motion/solids/block-field.js';
 import { mulberry32, pickR } from 'roamwright/math/numbers/random.js';
 import { createWorldGarden } from 'roamwright/rendering/world/world-garden.js';
-import { createHouseKitMeshes } from 'roamwright/rendering/towns/house-kit-meshes.js';
+import { createTownSite } from 'roamwright/rendering/world/town-site.js';
 import { TOWER } from '../galata-ground/tower.js';
 import { outsideWall } from './ground.js';
 import {
@@ -48,8 +46,7 @@ import {
 import { AT_THE_DOORS, AT_WALLS, fromTower, ON_POLES, PLOTS, STALLS, STANDING_ABOUT, YARDS } from './plots.js';
 import { BERTHS, CAUSEWAYS, EDGE, LOTS, QUAY, QUAY_ROAD, STAGES, STRAND } from './quay.js';
 
-const CELL = 70, // metres of the town drawn or left out together
-  NEAR = 125, // metres from the tower within which one can walk: houses are whole there, and plain beyond
+const NEAR = 125, // metres from the tower within which one can walk: houses are whole there, and plain beyond
   // the colours of its houses, as weather and paint left them
   COLOURS = {
     boards: [0x8a7f72, 0x7c6f60, 0x84493a, 0x6f655a, 0x94887a, 0x7a4a3c],
@@ -115,22 +112,14 @@ const yardOf = (chance, { x, z }) => ({
  * Builds it all into the world, with what stops a walker.
  *
  * @param {object} world What `createWorld` gives `build`.
- * @returns {{ flues: number[][], garden: object, trees: { x: number, z: number, size: number }[], fires: object[] }} The mouths of the chimneys, `[x, y, z]`; what grows in the
+ * @returns {{ flues: number[][], garden: object, trees: { x: number, z: number, size: number }[], fires: object[], goods: Generator }} The mouths of the chimneys, `[x, y, z]`; what grows in the
  *   yards (`createWorldGarden`), where a tree stands in one, and the sites of what burns in the open.
  */
 export function raiseTown(world) {
   const houses = createHouseKit({ shapes: createUnitShapes() }),
-    kits = new Map(),
-    ground = (x, z) => world.ground(x, z) ?? 0,
-    solids = [],
-    flues = [],
     garden = createWorldGarden({ parent: world.worldGroup, frame: houses.kitFrame, wind: world.sky?.wind, seed }),
-    siteAt = (x, z) => {
-      const cell = `${Math.floor(x / CELL)},${Math.floor(z / CELL)}`;
-      if (!kits.has(cell)) kits.set(cell, houses.kitNew());
-      return houses.site({ ...kits.get(cell), groundAt: ground, plant: garden.plant }, { seed });
-    },
-    stand = made => solids.push(...standingGround(made).solids);
+    { siteAt, ground, stand, stop, done, later } = createTownSite(world, { houses, plant: garden.plant, seed }),
+    flues = [];
 
   stand(greatTower(siteAt(TOWER.x, TOWER.z), { at: new Matrix4().makeTranslation(TOWER.x, TOWER.foot, TOWER.z), seed, ...TOWER_1580 }));
 
@@ -199,8 +188,6 @@ export function raiseTown(world) {
     but: isPaved,
     seed: seed + 6,
   });
-  for (const { x, z, yaw, ...lot } of LOTS)
-    stand(cargoLot(siteAt(x, z), { at: new Matrix4().makeRotationY(yaw).setPosition(x, ground(x, z), z), detail: 1, seed: Math.round(x * 7 + z), ...lot })); // prettier-ignore
 
   for (const {
     name: _,
@@ -223,11 +210,11 @@ export function raiseTown(world) {
   } of FOUNTAINS)
     stand(wallFountain(siteAt(x, z), { at: new Matrix4().makeRotationY(turn).setPosition(x, ground(x, z), z), seed, ...words }));
   standDoorLanterns(AT_WALLS, siteAt, { groundAt: ground });
-  for (const { x, z } of standPoleLanterns(ON_POLES, siteAt, { groundAt: ground })) solids.push({ x, z, halfWide: 0.12, round: true });
+  stop(standPoleLanterns(ON_POLES, siteAt, { groundAt: ground }).map(foot => ({ ...foot, halfWide: 0.12, round: true })));
   for (const { thing, x, z, yaw } of STRAND) standOnGround(siteAt(x, z), thing, { x, y: ground(x, z), z, yaw });
   for (const { thing, x, z, yaw, words, wide, deep } of [...STANDING_ABOUT, ...AT_THE_DOORS, ...STALLS.things]) {
     standOnGround(siteAt(x, z), thing, { x, y: ground(x, z), z, yaw, ...words });
-    solids.push({ x, z, halfWide: wide / 2, halfDeep: deep / 2, turn: yaw });
+    stop([{ x, z, halfWide: wide / 2, halfDeep: deep / 2, turn: yaw }]);
   }
 
   const [chance, dye] = [mulberry32(seed), mulberry32(seed + 3)];
@@ -248,7 +235,7 @@ export function raiseTown(world) {
   }
 
   const { solids: walls, trees } = standYards(YARDS, siteAt, { groundAt: ground, words: yardOf, seed });
-  solids.push(...standingGround({ solids: walls }).solids);
+  stand({ solids: walls });
   garden.stand();
 
   for (const stage of standLandings(STAGES, siteAt, { detail: 1, covered: 0.4, seed })) stand(stage);
@@ -256,14 +243,12 @@ export function raiseTown(world) {
 
   const fires = standOpenFires(FIRES, siteAt, { groundAt: ground });
 
-  const drawn = createHouseKitMeshes({ materials: world.stuffs.materials });
-  for (const kit of kits.values()) drawn.kitStatic(kit, world.worldGroup);
-  world.spaces.addSolids(
-    world.spaces.worldSpace,
-    solids.map(({ x, z, halfWide, halfDeep, turn, round }) =>
-      round ? { x, z, r: halfWide } : { x, z, hx: halfWide, hz: halfDeep, rot: turn },
-    ),
+  done();
+  // nobody sees the lots along the quay from where the world opens
+  const goods = later(
+    LOTS,
+    ({ x, z, yaw, ...lot }) =>
+    cargoLot(siteAt(x, z), { at: new Matrix4().makeRotationY(yaw).setPosition(x, ground(x, z), z), detail: 1, seed: Math.round(x * 7 + z), ...lot }), // prettier-ignore
   );
-  world.spaces.solids.add(blockField(solids)); // for the eye: what a house hides has no name over it
-  return { flues, garden, trees, fires };
+  return { flues, garden, trees, fires, goods };
 }

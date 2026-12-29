@@ -1791,7 +1791,7 @@ const steps = doorSteps(houses.site(houses.kitNew()), { count: 5 });
 for (const { x, y, z, halfWide, halfDeep } of standingGround(steps).treads) console.log(x, y, z, halfWide, halfDeep); // to the world's floors
 ```
 
-**Gives back:** In the order they were built. **Shown by:** [istanbul-1580/town.js](../../examples/istanbul-1580/town.js).
+**Gives back:** In the order they were built.
 
 ## Water that takes the light of the hour, the rain and the wind
 

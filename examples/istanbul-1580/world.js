@@ -9,6 +9,7 @@ import { createHouseKitMeshes } from 'roamwright/rendering/towns/house-kit-meshe
 import { dressedPeople } from 'roamwright/rendering/world/dressed-people.js';
 import { standWorldTrees } from 'roamwright/rendering/world/world-trees.js';
 import { standGroves } from 'roamwright/rendering/world/world-groves.js';
+import { overFrames } from 'roamwright/runtime/frames/in-steps.js';
 import { createWorldWorkers } from 'roamwright/rendering/world/world-workers.js';
 import { heightAt, landAt, layFarLands, shoreAt, SIZE, TOWN } from './ground.js';
 import { raiseHarbour } from './harbour.js';
@@ -29,6 +30,7 @@ let workers = null,
   farCity = null, // the old city over the water, under way on a worker while the page lays the ground
   smokes = null, // of the chimneys
   grown = null, // what grows in the yards
+  goods = null, // what lies along the quay, still to be laid
   orchard = null, // and their trees
   groves = null, // the trees over the water
   sail = () => {},
@@ -100,7 +102,7 @@ const world = await createWorld({
   sky: { hour: 16.7, dayMinutes: 48, sees: 4200, palette: EVENING, day: { clouds: { dusk: 0.35, turned: 0.8 } } },
   async build(made) {
     layFarLands(made.worldGroup);
-    const { flues, garden, trees, fires } = raiseTown(made),
+    const { flues, garden, trees, fires, goods: lots } = raiseTown(made),
       { camera, fxScene, sky, picture, ground } = made;
     smokes = createSiteEffects({
       ...{ fxScene, camera, groundAt: ground, air: sky.env, sun: sky.sun, hemi: sky.hemi, wind: sky.wind.wind, range: 340, pool: 9000 },
@@ -110,6 +112,7 @@ const world = await createWorld({
     for (const [x, y, z] of flues) smokes.sites.push({ type: 'smoke', x, y: y + 0.4, z, size: 1.4, rate: 6, thread: true, hearth: true });
     smokes.sites.push(...fires);
     grown = garden;
+    goods = lots;
     orchard = standWorldTrees({
       ...{ parent: made.worldGroup, camera, workers: made.workers, groundAt: ground, count: 0, at: trees },
       ...{ kinds: ['fruitTree', 'olive', 'broadleaf'], seed: seed + 21 },
@@ -136,4 +139,5 @@ const world = await createWorld({
   },
 });
 world.bringBeasts(world.people);
+overFrames(goods); // the first picture does not wait for them
 window.world = world; // to try things from the browser's console: world.sky.setHour(21)

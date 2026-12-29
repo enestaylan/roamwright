@@ -347,6 +347,21 @@ shadows.begin(); // each frame, before anything is drawn
 
 **Gives back:** `moves` tells of a mesh that moves; `begin`, once a frame before anything is drawn, has the moving shadows drawn anew with the next picture; `cloud`, when the hour changes, tells whether the sun stands behind closed cloud: it then casts no shadow, and none is drawn or read. No program is built anew for it. **Ends:** `dispose()`.
 
+## A town of many buildings that stops walkers, hides what is behind it and is drawn a square at a time
+
+`createTownSite` of `rendering/world/town-site.js`. Where a world is built upon: gives every part of a town its site by its place, gathers what is built in squares of the plan that are drawn or left out as one, keeps what stops a walker and what hides the view, and hands it all to the world. What the first picture does not show can be built after it, a step at a time.
+
+```js
+import { createTownSite } from 'roamwright/rendering/world/town-site.js';
+
+const site = createTownSite(world, { seed: 4 }); // in `build` of `createWorld`
+site.stand(oldTownHouse(site.siteAt(4, -9), { at: new Matrix4().makeTranslation(4, site.ground(4, -9), -9) }));
+site.done();
+overFrames(site.later(lots, ({ x, z, ...lot }) => cargoLot(site.siteAt(x, z), { at: new Matrix4().makeTranslation(x, site.ground(x, z), z), ...lot })));
+```
+
+**Gives back:** `siteAt`, the kit's site for a part there; `stand`, keeps what a part tells it stands on; `stop`, more of the kind, `{ x, z, halfWide, halfDeep, turn, round, y, high }`; `done` hands over all there is since the last time; `later`, the steps of building more, for `overFrames`. **Shown by:** [istanbul-1580/town.js](../../examples/istanbul-1580/town.js).
+
 ## A visitor who flies as a bird, seen from behind
 
 `createVisitorBird` of `rendering/animals/visitor-bird.js`. The bird a visitor is while they fly, there to show what one is and how large the world about one is: `createPlayer` steers as ever, and a small bird of prey hangs on open wings under and before the view (`motion/animals/steered-bird.js`), seen by an eye that keeps out of walls (`motion/visitor/following-eye.js`). It goes where the visitor goes and never by itself, and at their lowest glides a hand's breadth over the ground. On foot, in a room, and in a film that has taken the camera there is no bird, and the camera is left where it is.
@@ -430,7 +445,7 @@ const spaces = createSpaces({ id: 'town' });
 spaces.solids.add(blockField([{ x: 4, y: 0, z: -9, halfWide: 3, halfDeep: 4, turn: 0.3, high: 7 }]));
 ```
 
-**Gives back:** A solid for `createKeepOut` (`spaces.solids`). Its distance is never more than the true one, and right within twelve metres. **Shown by:** [istanbul-1580/town.js](../../examples/istanbul-1580/town.js).
+**Gives back:** A solid for `createKeepOut` (`spaces.solids`). Its distance is never more than the true one, and right within twelve metres.
 
 ## A world whose steps of quality can be measured
 

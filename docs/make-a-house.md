@@ -301,6 +301,8 @@ createHouseKitMeshes({ materials: stuffs.materials }).kitStatic(kit, tower);
 await stuffs.ready;
 ```
 
+A whole town goes through `createTownSite(world, { seed })` (`rendering/world/town-site.js`) in the `build` of `createWorld`: `siteAt(x, z)` gives each part its site, `stand` keeps what stops a walker and hides the view, `done` draws it all by squares of the plan, and `later(rows, build)` are the steps for `overFrames` of what the first picture does not show.
+
 A roof that is stood upon, or seen from close by, is laid tile by tile with `tiledSlope` (`geometry/towns/tiled-slope.js`), a hole through it where you say:
 
 ```js

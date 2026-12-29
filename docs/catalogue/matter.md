@@ -1024,7 +1024,7 @@ await overFrames(paintHouses(houses));
 atOnce(paintHouses(houses)); // the same work, for a test or a build
 ```
 
-**Gives back:** What it returns.
+**Gives back:** What it returns. **Shown by:** [istanbul-1580/world.js](../../examples/istanbul-1580/world.js).
 
 ## One skinned body from two, or what of it goes with a bone
 
