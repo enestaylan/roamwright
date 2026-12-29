@@ -6,6 +6,7 @@
 import { Matrix4 } from 'three';
 import { plantOut } from 'roamwright/geometry/plants/house-green.js';
 import { createWorldGarden } from 'roamwright/rendering/world/world-garden.js';
+import { createSoundPlaces } from 'roamwright/runtime/sound/sound-places.js';
 import { createWorldSound } from 'roamwright/runtime/sound/world-sound.js';
 import { coffeeGrounds } from './coffee-house/grounds.js';
 import { soundsOfHouse } from './coffee-house/sounds.js';
@@ -49,6 +50,7 @@ import { groups, places, views } from './place.js';
 import { plantCampus } from './planting.js';
 import { campusLife } from './life/people.js';
 import { HABITS } from './life/roads.js';
+import { schoolSounds } from './lojmans/school.js';
 import { BAYS, BY_ROADS, strewnByRoads, takenAt, weedsByRoads } from './roads.js';
 import { HARD, SEED, clearOfTrees, isOutside, outlines, standingOn } from './standing.js';
 import { founder } from './statue.js';
@@ -214,8 +216,15 @@ window.world = await createWorld({
   },
   sound(given) {
     const house = soundsOfHouse(given.camera.position),
+      school = createSoundPlaces(schoolSounds),
       surfaceAt = (x, z) => (house.isWithin(x, z) || HARD.has(laid.surfaceAt(x, z)) ? 'stone' : 'earth');
-    return createWorldSound({ ...given, surfaceAt, also: sound => house.play(sound, given.air.time * 24) });
+    return createWorldSound({
+      ...given,
+      surfaceAt,
+      also(sound) {
+        for (const places of [house, school]) places.play(sound, given.air.time * 24);
+      },
+    });
   },
   map: drawMap,
   search: { entries: groups },

@@ -15,6 +15,7 @@
  * @module
  */
 import { clamp } from '../../math/numbers/scalar.js';
+import { nearestOnLine } from '../../math/plane/along-line.js';
 import { cellKey } from '../../math/plane/cell-key.js';
 
 const MEET = 0.8, // metres at which two points of the map's lines are one
@@ -33,11 +34,12 @@ export const FROM_WALLS = 0.7;
  * Ways of a map with a point wherever two of them cross, or one ends on another, for `footNet` to join them there: a drawn line tells only of its own bends.
  *
  * @template {{ line: number[][] }} T
- * @param {readonly T[]} ways
+ * @param {readonly T[]} told
  * @returns {T[]} The same ways, each with a line of its own.
  */
-export function joinWays(ways) {
-  const adds = ways.map(({ line }) => line.map(() => [])); // behind each point: `[share of the piece, x, z]`
+export function joinWays(told) {
+  const ways = endsMet(told),
+    adds = ways.map(({ line }) => line.map(() => [])); // behind each point: `[share of the piece, x, z]`
   ways.forEach(({ line: own }, n) => {
     for (let i = 1; i < own.length; i++) {
       const [[ax, az], [bx, bz]] = [own[i - 1], own[i]],
@@ -75,6 +77,24 @@ export function joinWays(ways) {
     line: way.line.flatMap((point, i) => [point, ...adds[n][i].sort((a, b) => a[0] - b[0]).map(([, x, z]) => [x, z])]).map(same),
   }));
 }
+// A way that ends beside a point of another one ends at that point: rounded each by itself the two may come to lie apart.
+function endsMet(ways) {
+  const lines = ways.map(({ line }) => [...line]);
+  lines.forEach(line => {
+    for (const [i, far] of [[0, line.length - 1], [line.length - 1, 0]]) {
+      const [x, z] = line[i],
+        isBy = ([px, pz]) => Math.hypot(px - x, pz - z) < MEET;
+      if (isBy(line[far])) continue; // (too short to be drawn to anything)
+      for (const other of lines) {
+        const met = other !== line && other.find(isBy);
+        if (!met) continue;
+        line[i] = met;
+        break;
+      }
+    }
+  }); // prettier-ignore
+  return ways.map((way, n) => ({ ...way, line: lines[n] }));
+}
 function crossingOf([px, pz, qx, qz, ax, az, bx, bz]) {
   const [ux, uz, vx, vz] = [qx - px, qz - pz, bx - ax, bz - az],
     turn = ux * vz - uz * vx;
@@ -82,6 +102,36 @@ function crossingOf([px, pz, qx, qz, ax, az, bx, bz]) {
   const s = ((ax - px) * vz - (az - pz) * vx) / turn,
     t = ((ax - px) * uz - (az - pz) * ux) / turn;
   return s >= 0 && s <= 1 && t >= 0 && t <= 1 ? [px + ux * s, pz + uz * s] : null;
+}
+
+/**
+ * Ways that end at the kerb of a street, led on to its middle, where `joinWays` joins them to it.
+ *
+ * @template {{ line: number[][] }} T
+ * @param {readonly T[]} ways
+ * @param {readonly { line: number[][], width: number }[]} streets
+ * @param {number} [spare=1.5] How far beside a street a way may end that leads to it, metres.
+ * @returns {T[]} The same, those that end on none as they are.
+ */
+export function ledToStreets(ways, streets, spare = 1.5) {
+  const middleFrom = ([x, z]) => {
+    let best = null;
+    for (const { line, width } of streets) {
+      const near = nearestOnLine(line, x, z);
+      if (near.away >= (best?.away ?? width / 2 + spare)) continue;
+      const bend = line.find(([bx, bz]) => Math.hypot(bx - near.x, bz - near.z) < MEET); // the street's own point, where it has one there
+      best = { ...near, line, middle: bend ?? [near.x, near.z] };
+    }
+    return best;
+  };
+  return ways.map(way => {
+    let [first, last] = [middleFrom(way.line[0]), middleFrom(way.line.at(-1))];
+    // a short one from a door to the kerb: the door is near the street as well
+    if (first && first.line === last?.line && Math.abs(first.away - last.away) > 1)
+      [first, last] = first.away < last.away ? [first, null] : [null, last];
+    const pointOf = end => (end && end.away > MEET ? [end.middle] : []);
+    return first || last ? { ...way, line: [...pointOf(first), ...way.line, ...pointOf(last)] } : way;
+  });
 }
 
 /**

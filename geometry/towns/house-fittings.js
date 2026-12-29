@@ -4,12 +4,15 @@
  *
  * ```js
  * import { CityFaces } from 'roamwright/geometry/builder/city-surface.js';
+ * import { stepFloors } from 'roamwright/geometry/towns/house-fittings.js';
  * import { buildFitting } from 'roamwright/geometry/towns/street-fittings.js';
  *
  * const faces = new CityFaces(),
  *   wall = { x: 0, z: 0, ax: 1, az: 0, pick: 0.4 }; // its left end, and the way along it: it looks to +z
  * buildFitting(faces, { ...wall, kind: 'houseNumber', y: 5, text: '22' });
- * buildFitting(faces, { ...wall, kind: 'doorSteps', y: 1.2, x: 4, drop: 1.2 });
+ * const steps = { ...wall, kind: 'doorSteps', y: 1.2, x: 4, drop: 1.2 };
+ * buildFitting(faces, steps);
+ * stepFloors(steps); // the prisms one stands on, for `heightOnFloors`
  * buildFitting(faces, { ...wall, kind: 'rainPipe', y: 0.2, x: 6, high: 8, reach: 0.7 });
  * ```
  *
@@ -26,7 +29,7 @@ import { layWriting, textWidth } from './sign-letters.js';
 
 const RISER = 0.165, // metres, the highest
   TREAD = 0.3,
-  SUNK = 0.5, // metres a flight goes down into the ground
+  SUNK = 1.2, // metres a flight goes down into the ground
   RAIL_HIGH = 0.95;
 
 const pipe = (faces, from, to, thick, sides = 7) => {
@@ -48,6 +51,45 @@ function railing(faces, from, to, { apart = 0.13, high = RAIL_HIGH } = {}) {
   }
 }
 
+/**
+ * @param {number} drop Metres from a door's floor to the ground before it.
+ * @returns {number} Metres that the steps of `doorSteps` go on beyond the landing.
+ */
+export const flightLength = drop => (Math.max(1, Math.ceil(drop / RISER)) - 1) * TREAD;
+
+// How a flight goes: its risers, and what of it lies where, each a box over `[u0, u1]` along the wall and `[out0, out1]` before it, its top `top` over the row's height: the landing first.
+function flightOf({ wide = 2.4, deep = 1.5, drop = 0.3, side = 0 }) {
+  const steps = Math.max(1, Math.ceil(drop / RISER)),
+    rise = drop / steps,
+    half = wide / 2,
+    boxes = [{ u: [-half, half], out: [-0.03, deep], top: -0.02 }];
+  for (let i = 1; i < steps; i++) {
+    const [near, far] = [(i - 1) * TREAD, i * TREAD],
+      ends = [side * (half + near), side * (half + far)];
+    boxes.push({
+      ...(side ? { u: [Math.min(...ends), Math.max(...ends)], out: [-0.03, deep] } : { u: [-half, half], out: [deep + near, deep + far] }),
+      top: -0.02 - i * rise,
+    });
+  }
+  return { steps, rise, half, boxes };
+}
+
+/**
+ * What one stands on where steps lead to a door: for whoever is about there (`heightOnFloors`) and for the walker (`createPrismField`).
+ *
+ * @param {object} row A row of `buildFitting` in the world; one that is no `doorSteps` has none.
+ * @returns {{ points: number[][], y0: number, y1: number, floor: true }[]} Prisms, the landing first, then each step.
+ */
+export function stepFloors(row) {
+  if (row.kind !== 'doorSteps') return [];
+  const { x, y, z, ax, az, drop = 0.3 } = row,
+    at = (u, out) => [x + ax * u - az * out, z + az * u + ax * out];
+  return flightOf(row).boxes.map(({ u: [u0, u1], out: [o0, o1], top }) => ({
+    ...{ points: [at(u0, o0), at(u0, o1), at(u1, o1), at(u1, o0)], floor: true },
+    ...{ y0: y - drop - SUNK, y1: y + top },
+  }));
+}
+
 /** Their makers by name, each told `faces`, its frame set, and the row it was asked for by. */
 export const HOUSE_FITTINGS = Object.freeze({
   /** The number of a house in raised figures, `high` metres, its middle where the row stands. */
@@ -59,37 +101,26 @@ export const HOUSE_FITTINGS = Object.freeze({
   },
   /**
    * A landing before a door and the steps from it down to the ground, `drop` metres lower: straight out, or along the wall to the `side` -1 or 1. `wide` and `deep` are the landing's; `rail` is the
-   * colour of its railing, which it has where one could fall.
+   * colour of its railing, which it has where one could fall: over half a metre of steps, or `isHigh` over the ground beside it.
    */
-  doorSteps(faces, { wide = 2.4, deep = 1.5, drop = 0.3, side = 0, colour = 0xb9b3a6, rail = 0x25282a }) {
-    const steps = Math.max(1, Math.ceil(drop / RISER)),
-      rise = drop / steps,
-      half = wide / 2;
+  doorSteps(faces, { wide = 2.4, deep = 1.5, drop = 0.3, side = 0, isHigh = drop >= 0.5, colour = 0xb9b3a6, rail = 0x25282a }) {
+    const { steps, rise, half, boxes } = flightOf({ wide, deep, drop, side });
     faces.use(SURFACE.concrete, C(colour), 0.6);
-    faces.slab([-half, half], [-drop - SUNK, -0.02], [-0.03, deep], SIDE.noBack);
-    for (let i = 1; i < steps; i++) {
-      const top = -0.02 - i * rise,
-        [near, far] = [(i - 1) * TREAD, i * TREAD];
-      if (side) {
-        const from = side * (half + near),
-          to = side * (half + far);
-        faces.slab([Math.min(from, to), Math.max(from, to)], [-drop - SUNK, top], [-0.03, deep], SIDE.noBack);
-      } else faces.slab([-half, half], [-drop - SUNK, top], [deep + near, deep + far], SIDE.noBack);
-    }
-    if (drop < 0.5) return;
+    for (const { u, out, top } of boxes) faces.slab(u, [-drop - SUNK, top], out, SIDE.noBack);
+    if (!isHigh && drop < 0.5) return;
     faces.use(SURFACE.metal, C(rail), 0.4);
     const long = (steps - 1) * TREAD,
       low = -0.02 - (steps - 1) * rise,
       top = -0.02,
       edge = deep - 0.06;
     if (side) {
-      railing(faces, [side * half, top, edge], [side * (half + long), low, edge]);
+      if (long) railing(faces, [side * half, top, edge], [side * (half + long), low, edge]);
       railing(faces, [-side * (half - 0.05), top, edge], [side * half, top, edge]);
       railing(faces, [-side * (half - 0.05), top, 0.05], [-side * (half - 0.05), top, edge]);
     } else
       for (const u of [0.05 - half, half - 0.05]) {
         railing(faces, [u, top, 0.05], [u, top, deep]);
-        railing(faces, [u, top, deep], [u, low, deep + long]);
+        if (long) railing(faces, [u, top, deep], [u, low, deep + long]);
       }
   },
   /** A porch over a door: a roof of hollow tiles that falls to three sides, on two round columns, `wide` and `deep` metres, its eave `high` over the floor and `rise` more at the wall. */

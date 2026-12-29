@@ -2,13 +2,13 @@
  * Looks at a page of `examples/` from given places and saves a still of each, with what the page logged and how it ran.
  *
  *   node scripts/page-looks.mjs <page> [look ...] [--out=looks] [--phone] [--size=1600x900] [--wait=4] [--frames[=free]] [--why]
- *     [--press=KeyM,Equal] [--tap=0.5,0.6] [--holds] [--profile] [--layers] [--draws] [--load=90]
+ *     [--press=KeyM,Equal] [--tap=0.5,0.6] [--holds] [--profile] [--layers] [--draws] [--load=90] [--cores=8]
  *
  * A look is what stands behind `#` or `?` of the page's address (`#view=park`, `?wet`), or behind a folder's (`location/the-old-mill/`), or, for a world of `createWorld`, a place
  * to stand and one to look at: `name:x,y,z>x,y,z@hour`, where `y` counts from the ground. `--frames` counts the frames of three seconds at
  * each look, and `--frames=free` does so without waiting for the screen, which tells what a frame costs, with the megabytes the page's scripts and
  * its shapes hold; `--why` beside it names the functions the longest of them was spent in. `--holds` tells each frame that took over 50 ms since the page opened, and which scripts in it did,
- * `--load` is how many seconds it may take to stand, which on a busy Mac is long; `--layers` leaves out one after another of what the scene holds and tells what a frame costs less without it, the dearest first,
+ * `--cores` lets the page believe the Mac has so many, by which a world counts its workers: all of a page's scripts share four gigabytes, `--load` is how many seconds it may take to stand, which on a busy Mac is long; `--layers` leaves out one after another of what the scene holds and tells what a frame costs less without it, the dearest first,
  * `--draws` counts what is drawn in one frame, the calls and the triangles of things of one name together, the shadows apart, which is the same on a busy Mac as on a quiet one,
  * and `--profile` which functions the page's time went to until it stood and then at each look, those they call among them. `--phone` is a phone held upright. `--press` presses keys once the page stands, by their codes, and `--tap` taps (or clicks) at a
  * share of its width and height; the still is taken a second after.
@@ -60,8 +60,8 @@ async function drawnInFrame(most = 45) {
     row.triangles += renderer.info.render.triangles - triangles;
     rows.set(key, row);
   };
-  await frame();
-  await frame();
+  do await frame();
+  while (!rows.size); // a page may draw every second frame only
   renderer.renderBufferDirect = draw;
   const all = [...rows].map(([key, row]) => ({ key, ...row })),
     sum = kind =>
@@ -181,6 +181,8 @@ try {
   });
   page.on('requestfailed', request => told.add(`not loaded: ${request.url()}: ${request.failure()?.errorText}`));
   page.on('response', answer => answer.status() >= 400 && told.add(`not loaded: ${answer.url()}: ${answer.status()}`));
+  if (flags.cores)
+    await page.addInitScript(cores => Object.defineProperty(navigator, 'hardwareConcurrency', { get: () => cores }), Number(flags.cores));
   if ('holds' in flags)
     // each frame that took long from the page's first moment on, and the scripts in it that did
     await page.addInitScript(() => {

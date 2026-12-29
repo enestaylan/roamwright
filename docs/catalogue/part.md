@@ -14,6 +14,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 `carriedBag` of `geometry/props/carried-bags.js`: [its smallest example](geometry-props-a-f.md#a-backpack-a-sports-bag-or-a-cloth-bag-put-down-on-a-floor-or-a-bench).
 
+## A balcony with a rounded corner, or a half-round one, on thin columns
+
+`buildBowedBalcony` of `geometry/premises/bowed-balcony.js`: [its smallest example](geometry-premises.md#a-balcony-with-a-rounded-corner-or-a-half-round-one-on-thin-columns).
+
 ## A ball, balls on a rack in a sports hall or a shop
 
 `playBall` of `geometry/props/ball-parts.js`: [its smallest example](geometry-props-a-f.md#a-ball-balls-on-a-rack-in-a-sports-hall-or-a-shop).
@@ -606,6 +610,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 `bindSaurian` of `motion/animals/saurian-binding.js`: [its smallest example](motion-animals.md#a-dinosaur-or-a-dragon-of-my-own-measured-so-that-it-can-walk).
 
+## A dish, rain pipes, cables or old patches on a wall of a town of today
+
+`hangDish` of `geometry/towns/city-wall-things.js`: [its smallest example](geometry-towns-a-f.md#a-dish-rain-pipes-cables-or-old-patches-on-a-wall-of-a-town-of-today).
+
 ## A dog that sits, lies down, pants, looks at people and springs
 
 `caninePose` of `motion/animals/animal-canine-bearing.js`: [its smallest example](motion-animals.md#a-dog-that-sits-lies-down-pants-looks-at-people-and-springs).
@@ -1166,6 +1174,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 `glassMount` of `geometry/land/glass-mount.js`: [its smallest example](geometry-land-g-l.md#a-hill-a-keep-or-a-great-block-of-obsidian-jet-or-ice-broken-in-curving-planes).
 
+## A hipped roof of tiles over any convex outline, with caps on its hips and chimneys
+
+`pitchRoof` of `geometry/premises/pitched-roof.js`: [its smallest example](geometry-premises.md#a-hipped-roof-of-tiles-over-any-convex-outline-with-caps-on-its-hips-and-chimneys).
+
 ## A hole broken through a wall, with its bricks lying before it
 
 `holeThrough` of `geometry/props/wall-hole.js`: [its smallest example](geometry-props-s-z.md#a-hole-broken-through-a-wall-with-its-bricks-lying-before-it).
@@ -1229,6 +1241,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 ## A house among others of which only the entrance hall is worth walking into
 
 `hallOnlyPlan` of `geometry/premises/hall-only-plan.js`: [its smallest example](geometry-premises.md#a-house-among-others-of-which-only-the-entrance-hall-is-worth-walking-into).
+
+## A house number, steps to a raised door, struts under an eave, a rain pipe, loose cables or an aerial on a house of flats
+
+`stepFloors` of `geometry/towns/house-fittings.js`: [its smallest example](geometry-towns-g-l.md#a-house-number-steps-to-a-raised-door-struts-under-an-eave-a-rain-pipe-loose-cables-or-an-aerial-on-a-house-of-flats).
 
 ## A house or a tower sunk and leaning, after it was built upright
 
@@ -1529,6 +1545,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 ## A movement of my own added to those people can do
 
 `createActTable` of `motion/people/act-table.js`: [its smallest example](motion-people.md#a-movement-of-my-own-added-to-those-people-can-do).
+
+## A music school one hears from the street, somebody practising the piano or the violin behind a window
+
+`practiceSounds` of `runtime/sound/practice-sounds.js`: [its smallest example](runtime-sound.md#a-music-school-one-hears-from-the-street-somebody-practising-the-piano-or-the-violin-behind-a-window).
 
 ## A musician who plays a fiddle, a viol or a rebec under the chin
 
@@ -2866,6 +2886,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 `createLimbEase` of `motion/bodies/limb-ease.js`: [its smallest example](motion-bodies.md#arms-and-legs-that-never-snap-when-somebody-is-told-to-do-something-else).
 
+## Balconies and loggias on the front of a house of flats told as data, some glazed in, lived in
+
+`balconyPlaces` of `geometry/premises/front-balconies.js`: [its smallest example](geometry-premises.md#balconies-and-loggias-on-the-front-of-a-house-of-flats-told-as-data-some-glazed-in-lived-in).
+
 ## Balconies of iron, stone or glass on a house front, with flowers, washing and air conditioners
 
 `buildBalcony` of `geometry/towns/city-balconies.js`: [its smallest example](geometry-towns-a-f.md#balconies-of-iron-stone-or-glass-on-a-house-front-with-flowers-washing-and-air-conditioners).
@@ -3461,6 +3485,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 ## Lockers, a changing bench, showers, a row of taps or a shoe rack
 
 `lockers` of `geometry/props/washroom-parts.js`: [its smallest example](geometry-props-s-z.md#lockers-a-changing-bench-showers-a-row-of-taps-or-a-shoe-rack).
+
+## Loggias cut into the wall of a house of flats, or its open staircase, one over another
+
+`loggiaHoles` of `geometry/premises/front-loggias.js`: [its smallest example](geometry-premises.md#loggias-cut-into-the-wall-of-a-house-of-flats-or-its-open-staircase-one-over-another).
 
 ## Many dead or sleeping beasts over hilly ground
 
@@ -4109,6 +4137,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 ## Students and teachers of a university, dressed as they are today
 
 `STUDENT_LOOKS` of `geometry/people/looks-students.js`: [its smallest example](geometry-people-g-l.md#students-and-teachers-of-a-university-dressed-as-they-are-today).
+
+## Swings, a slide, washing lines or a sandpit for a yard, a park or a school
+
+`YARD_FITTINGS` of `geometry/towns/yard-fittings.js`: [its smallest example](geometry-towns-s-z.md#swings-a-slide-washing-lines-or-a-sandpit-for-a-yard-a-park-or-a-school).
 
 ## Tables and chairs of a cafe on a pavement, a terrace or a square
 

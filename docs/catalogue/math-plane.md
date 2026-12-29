@@ -314,7 +314,7 @@ const jambs = shed.filter(({ jamb }) => jamb !== undefined); // the two pieces b
 
 ## The wings of an outline with many corners, for a roof over each
 
-`wingsOf` of `math/plane/wings.js` ([Matter and motion](matter.md)). The wings of a house: the rectangles its outline is made of, each as long and as broad as goes into it, lying into each other as wings do. A roof hipped over each of them meets the others in valleys. Worker-safe.
+`wingsOf` of `math/plane/wings.js` ([Matter and motion](matter.md)). The wings of a house: the rectangles its outline is made of, each as long and as broad as goes into it, lying into each other as wings do. A roof hipped over each of them meets the others in valleys. The house may be turned any way. Worker-safe.
 
 ```js
 import { wingsOf } from 'roamwright/math/plane/wings.js';

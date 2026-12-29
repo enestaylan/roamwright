@@ -77,7 +77,7 @@ country.heightAt(300, 0);
 country.tiles.forEach((tile, i) => country.buildTile(i)); // `CityFaces`, each when it is wanted
 ```
 
-**Gives back:** `bareAt` omits raised rims, `worked` has only grades, `half` and `whole` how far the land and the country go from the origin at most; `tiles` the squares they are built in, the land's own first and the nearest to the origin first of each; the `first` of them are all but those `round.later` puts off. **Shown by:** [bilkent/worker.js](../../examples/bilkent/worker.js), [istanbul-today/worker.js](../../examples/istanbul-today/worker.js).
+**Gives back:** `bareAt` omits raised rims, `worked` has only grades, `half` and `whole` how far the land and the country go from the origin at most; `tiles` the squares they are built in, the land's own first and the nearest to the origin first of each; the `first` of them are all but those `round.later` puts off. **Shown by:** [bilkent/worked.js](../../examples/bilkent/worked.js), [bilkent/worker.js](../../examples/bilkent/worker.js).
 
 ## A path from every door to the next way, and steps as broad as the place between two lawns
 

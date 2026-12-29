@@ -7,6 +7,7 @@ import { planRoads } from 'roamwright/geometry/maps/road-plan.js';
 import { drivenKinds } from 'roamwright/geometry/vehicles/vehicle-kinds.js';
 import { createRoadLife } from 'roamwright/motion/towns/road-life.js';
 import { POINTS } from '../data/map.js';
+import { homeCar } from '../lojmans/people.js';
 import { ROUND_ROADS, roadSheet } from '../outskirts.js';
 import { RING, STOPS } from '../stops.js';
 
@@ -70,6 +71,7 @@ export const startRoads = (heightAt, onFoot) =>
     isRoad: ([x, z]) => roadSheet().isOnRoad(x, z),
     count: 64,
     kinds,
+    homes: [{ ...homeCar, kind: kinds.find(({ name }) => name === 'hatch') }],
     line: { line: RING, stops: STOPS, count: 3, right: 1.85 },
     heightAt,
     onFoot,

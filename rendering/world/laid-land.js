@@ -42,6 +42,7 @@ const BOUND = 0.445; // of the side: how far from the middle one gets
  * @param {(x: number, z: number) => number} [o.heightAt] The bare land, metres; a plain unless given.
  * @param {object[]} [o.grades=[]] Where it is worked level or to a slope, as `workedHeights` takes them.
  * @param {object[]} [o.areas=[]] @param {object} [o.base] @param {object[]} [o.flights=[]] @param {object[]} [o.holes=[]] @param {object[]} [o.kerbs=[]] @param {number} [o.cell=2] As `layGround` takes them.
+ * @param {number} [o.tile=48] The side of the squares it is drawn in, metres: larger ones are fewer draws and a little more beside the picture.
  * @param {object[]} [o.basins=[]] Pools, as `basinArea` takes them; they lie over all areas.
  * @param {ReturnType<import('../../geometry/land/natural-cover.js').createNaturalCover>} [o.cover] What its grass is like, from place to place: blades then stand about the visitor on all that is
  *   laid as grass, and its earth lies bare on `ways` and along paving that feet cut the corners of. Without it the areas supply their own turf.
@@ -76,6 +77,7 @@ export async function createLaidLand({
   holes = [],
   kerbs = [],
   cell = 2,
+  tile,
   basins = [],
   cover = null,
   bound,
@@ -94,13 +96,13 @@ export async function createLaidLand({
 }) {
   const mesh = new THREE.Group();
   function lay(faces) {
-    const tile = cityMesh(faces, material);
+    const tile = Object.assign(cityMesh(faces, material), { name: 'laid land' });
     tile.matrixAutoUpdate = false;
     mesh.add(tile);
   }
   // workers begin before the page lays its own, for that takes a second of a large land
   const started = builders?.pooled() && beginLandTiles(builders),
-    laid = layCountry({ size, rect, heightAt, grades, areas, base, flights, holes, kerbs, cell, basins, round, cover });
+    laid = layCountry({ size, rect, heightAt, grades, areas, base, flights, holes, kerbs, cell, tile, basins, round, cover });
   let isGone = false;
   async function layHere(from, to) {
     for (let i = from; i < to && !isGone; i++) {

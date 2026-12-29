@@ -4,6 +4,7 @@
  */
 import { readMapLine } from 'roamwright/geometry/maps/map-features.js';
 import { floorOnSlope, houseBody } from 'roamwright/geometry/premises/house-body.js';
+import { stepFloors } from 'roamwright/geometry/towns/house-fittings.js';
 import { HOUSES } from './data/houses.js';
 import { schoolPlans } from './lojmans/school.js';
 import { slopePlans } from './lojmans/slope.js';
@@ -180,6 +181,12 @@ export const closedBody = ({ name = 'Bina', letter, line, roof, look = 'faculty'
     { looks: STRETCHES, groundAt },
   );
 
+let staffs = null; // asked for by the houses and by those who go up to their doors
+const plainOnes = () => (staffs ??= plainPlans(bareLand));
+
+/** @returns {object[]} The steps before the doors of the houses round about, for `heightOnFloors`. */
+export const doorSteps = () => plainOnes().flatMap(({ fittings = [] }) => fittings.flatMap(stepFloors));
+
 /**
  * The plans of all houses that nobody walks into yet, the same here and in a worker.
  * @param {string[]} open The names of the files of those that are walked into.
@@ -191,5 +198,5 @@ export const closedPlans = open => [
   ),
   ...slopePlans(bareLand),
   ...schoolPlans(bareLand),
-  ...plainPlans(bareLand),
+  ...plainOnes(),
 ];

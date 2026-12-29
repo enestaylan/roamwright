@@ -5,6 +5,7 @@
  * @module
  */
 import { houseBody } from 'roamwright/geometry/premises/house-body.js';
+import { flightLength } from 'roamwright/geometry/towns/house-fittings.js';
 import { mulberry32 } from 'roamwright/math/numbers/random.js';
 import { insidePolygon } from 'roamwright/math/plane/polygon.js';
 import { readMapLine } from 'roamwright/geometry/maps/map-features.js';
@@ -129,16 +130,20 @@ const kindOf = points =>
       corners === points.length && (!like || like.every((far, i) => Math.abs(farApart(points[i], points[i + 1]) - far) < 0.6)),
   );
 
-// Its door: where a way of `HOUSE_PATHS` begins at one of its walls; else in the longest one towards the hill.
+const BESIDE = 0.85; // of the way from a door that goes along the wall, from which on its steps do so too
+// Its door: where a way of `HOUSE_PATHS` begins at one of its walls; else in the longest one towards the hill. `side`, the way its steps go along the wall, -1 or 1.
 function doorOf(walls, { isShut, groundAt, told }) {
   if (told !== undefined) return { i: told, wall: walls[told], u: walls[told].far / 2 };
   for (const { line } of HOUSE_PATHS) {
-    const [x, z] = readMapLine(line)[0];
+    const [[x, z], [toX, toZ]] = readMapLine(line);
     for (const [i, wall] of walls.entries()) {
       const u = (x - wall.from[0]) * wall.ax + (z - wall.from[1]) * wall.az,
         out = Math.abs((x - wall.from[0]) * -wall.az + (z - wall.from[1]) * wall.ax);
       // its porch, its bells and its letter boxes want their room beside it
-      if (out < 0.6 && u > 0 && u < wall.far) return { i, wall, u: Math.min(wall.far - 1.7, Math.max(1.9, u)) };
+      if (out < 0.6 && u > 0 && u < wall.far) {
+        const along = ((toX - x) * wall.ax + (toZ - z) * wall.az) / farApart([x, z], [toX, toZ]);
+        return { i, wall, u: Math.min(wall.far - 1.7, Math.max(1.9, u)), side: Math.abs(along) > BESIDE ? Math.sign(along) : 0 };
+      }
     }
   }
   const free = walls.filter(wall => !isShut(wall)),
@@ -148,31 +153,100 @@ function doorOf(walls, { isShut, groundAt, told }) {
   return { i: walls.indexOf(wall), wall, u: wall.far / 2 };
 }
 
+const EVERY = 1.6, // metres between two places before a wall at which the finished ground is known,
+  BEFORE = 0.6, // and how far before it they are
+  AHEAD = 0.3, // metres between two of those on the way out of the door,
+  FAR = 16; // and how many of these there are
+
+/**
+ * Where one of them stands: its drawing, its walls, and in which of them its door is.
+ *
+ * @param {{ kind: string, points: number[][] }} row As {@link lojmanPlan} takes it. @param {(x: number, z: number) => number} groundAt The bare land.
+ * @param {number[][][]} all The outlines of all houses.
+ * @returns {{ kind: object, walls: object[], isShut: (wall: object) => boolean, door: { i: number, wall: object, u: number } } | null} Null for a house that is none of them.
+ */
+export function lojmanPlace({ kind: use, points }, groundAt, all) {
+  if (!VILLAS.includes(use) || !isIn(points[0], FROM)) return null;
+  const kind = kindOf(points);
+  if (!kind) return null;
+  const walls = wallsOf(points),
+    others = all.filter(outline => outline !== points && farApart(outline[0], points[0]) < 60),
+    isShut = wall => [0.2, 0.5, 0.8].some(share => others.some(outline => insidePolygon(outline, ...on(wall, wall.far * share, 0.6))));
+  return { kind, walls, isShut, door: doorOf(walls, { isShut, groundAt, told: kind.door }) };
+}
+
+const piecesOf = ({ far }) => Math.ceil(far / EVERY);
+
+/**
+ * The places round a house and before its door at which the finished ground is worked out (`worked.js`): a path or a street beside it lies up to a metre and a half off the bare land.
+ *
+ * @param {ReturnType<typeof lojmanPlace>} place
+ * @returns {number[][]} `[x, z]`
+ */
+export const groundSpots = ({ walls, door }) => [
+  ...walls.flatMap(wall => Array.from({ length: piecesOf(wall) + 1 }, (_, i) => on(wall, (wall.far * i) / piecesOf(wall), BEFORE))),
+  ...Array.from({ length: FAR }, (_, i) => on(door.wall, door.u, (i + 1) * AHEAD)),
+];
+
+// The ground by what is known of it at those places: along the walls, and `before` the door by the metres from it.
+function groundBy(heights, { walls }) {
+  const between = (from, count, share) => {
+      const at = Math.max(0, Math.min(count, share)),
+        i = Math.min(count - 1, Math.floor(at));
+      return heights[from + i] + (heights[from + i + 1] - heights[from + i]) * (at - i);
+    },
+    starts = [];
+  let from = 0;
+  for (const wall of walls) {
+    starts.push(from);
+    from += piecesOf(wall) + 1;
+  }
+  return {
+    groundAt(x, z) {
+      let [best, least] = [null, Infinity];
+      walls.forEach((wall, i) => {
+        const [dx, dz] = [x - wall.from[0], z - wall.from[1]],
+          along = Math.max(0, Math.min(wall.far, dx * wall.ax + dz * wall.az)),
+          away = Math.hypot(dx - along * wall.ax, dz - along * wall.az);
+        if (away < least) [best, least] = [[starts[i], piecesOf(wall), (along / wall.far) * piecesOf(wall)], away];
+      });
+      return between(...best);
+    },
+    before: out => between(from, FAR - 1, out / AHEAD - 1),
+  };
+}
+
+// How far down it is from the door to the ground where its steps end: the lower that lies, the more of them there are.
+function dropAt(groundAhead, y, landing) {
+  let drop = y - groundAhead(landing);
+  for (let i = 0; i < 6; i++) drop = Math.max(0.12, Math.min(2.4, y - groundAhead(landing + flightLength(drop))));
+  return drop;
+}
+
 /**
  * One of them.
  *
  * @param {{ way: number, name?: string, kind: string, points: number[][] }} row A row of `PLAIN`, its outline read.
- * @param {(x: number, z: number) => number} groundAt The land.
- * @param {number[][][]} all The outlines of all houses: a wall that stands against another has no window.
- * @returns {object | null} A plan as `closedSquares` takes it; null for a house that is none of them.
+ * @param {ReturnType<typeof lojmanPlace>} place Where it stands.
+ * @param {number[]} heights The finished ground at its {@link groundSpots}, metres.
+ * @returns {object} A plan as `closedSquares` takes it.
  */
-export function lojmanPlan({ way, name = 'Lojman', kind: use, points }, groundAt, all) {
-  if (!VILLAS.includes(use) || !isIn(points[0], FROM)) return null;
-  const kind = kindOf(points);
-  if (!kind) return null;
-  const made = MADE[kind.made],
-    walls = wallsOf(points),
-    others = all.filter(outline => outline !== points && farApart(outline[0], points[0]) < 60),
-    isShut = wall => [0.2, 0.5, 0.8].some(share => others.some(outline => insidePolygon(outline, ...on(wall, wall.far * share, 0.6)))),
-    door = doorOf(walls, { isShut, groundAt, told: kind.door }),
+export function lojmanPlan({ way, name = 'Lojman', points }, place, heights) {
+  const { kind, walls, isShut, door } = place,
+    { groundAt, before } = groundBy(heights, place),
+    made = MADE[kind.made],
     looks = kind.walls.split(' ').map((look, i) => (isShut(walls[i]) ? 'blank' : look)),
-    heights = walls.flatMap(wall => [groundAt(...on(wall, 0.5, 0.6)), groundAt(...on(wall, wall.far / 2, 0.6))]),
-    lowest = Math.min(...heights),
-    y = groundAt(...on(door.wall, door.u, 1.2)) + kind.rise,
+    lowest = Math.min(...heights.slice(0, -FAR)),
+    deep = made.porch ? 2.6 : 1.5,
+    wide = made.porch ? 4.6 : 2.9,
+    beside = [-0.5, -0.25, 0.25, 0.5].map(share => groundAt(...on(door.wall, door.u + share * wide, BEFORE))),
+    // no ground comes through its landing
+    y = Math.max(...beside, ...[0, 0.35, 0.7, 1].map(share => before(share * deep))) + kind.rise,
     cellars = Math.max(0, Math.min(2, Math.round((y - lowest) / STOREY + 0.1))),
     top = y + made.storeys * STOREY,
     random = mulberry32(way),
     { roof } = made,
+    drop = door.side ? dropAt(far => groundAt(...on(door.wall, door.u + door.side * far, BEFORE)), y, wide / 2) : dropAt(before, y, deep),
     underEave = top - roof.slope * roof.eave;
   const row = (wall, u, more) => {
       const [x, z] = on(wall, u, more.off ?? 0);
@@ -182,7 +256,7 @@ export function lojmanPlan({ way, name = 'Lojman', kind: use, points }, groundAt
       made.porch
         ? row(door.wall, door.u, { kind: made.porch, y })
         : row(door.wall, door.u, { kind: 'stairDoor', y, flats: 6, wide: DOOR.wide, up: DOOR.high + 0.18, lit: BELLS }),
-      row(door.wall, door.u, { kind: 'doorSteps', y, drop: kind.rise, wide: made.porch ? 4.6 : 2.9, deep: made.porch ? 2.6 : 1.5 }),
+      row(door.wall, door.u, { kind: 'doorSteps', y, drop, wide, deep, side: door.side ?? 0, isHigh: y - Math.min(...beside) > 0.6 }),
     ];
   const number = /^(\d+)\./.exec(name)?.[1];
   if (number) {

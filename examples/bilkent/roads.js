@@ -11,6 +11,7 @@ import { besideLine } from 'roamwright/geometry/ground/kerb-side.js';
 import { readMapLine } from 'roamwright/geometry/maps/map-features.js';
 import { insidePolygon, polygonArea } from 'roamwright/math/plane/polygon.js';
 import { HOUSES } from './data/houses.js';
+import { HOME_CAR } from './data/lojman-life.js';
 import { BEDS, PARKING } from './data/map.js';
 import { BAYS_FIT } from './data/worked.js';
 import { LOT_ISLANDS } from './lojmans/slope.js';
@@ -132,13 +133,21 @@ export const BOOMS = PARKING.map(readMapLine)
   .filter(Boolean)
   .map(({ x, z, way: [wx, wz] }, i) => ({ x: x - wz * 2.6, z: z + wx * 2.6, ax: wz, az: -wx, open: i % 3 === 1 ? 1.35 : 0 }));
 
+const isHomeBay = ({ x, z }) => HOME_CAR.bays.some(bay => Math.hypot(bay.x - x, bay.z - z) < 1);
+
 /**
- * How likely a bay is taken: half of them by the faculties and the staff's houses, a quarter at the campus's edge, as on a day like any other.
+ * How likely a bay is taken: half of them by the faculties and the staff's houses, a quarter at the campus's edge, as on a day like any other; never the two the car that comes home drives to.
  * @param {{ x: number, z: number }} bay Metres. @param {number} bay.x East. @param {number} bay.z South. @param {boolean} [bay.isKept] Whether it is kept for the disabled: such a one stands empty more often.
  * @returns {number} 0 to 1.
  */
 export const takenAt = ({ x, z, isKept: isHeld }) =>
-  isHeld ? 0.15 : isOfStaff([x, z]) ? 0.5 : 0.5 - 0.25 * Math.min(1, Math.hypot(x - HEART[0], z - HEART[1]) / REACH);
+  isHomeBay({ x, z })
+    ? 0
+    : isHeld
+      ? 0.15
+      : isOfStaff([x, z])
+        ? 0.5
+        : 0.5 - 0.25 * Math.min(1, Math.hypot(x - HEART[0], z - HEART[1]) / REACH);
 
 /**
  * @param {object[]} crossings Where people cross, as `paintedOnRoads` takes them.

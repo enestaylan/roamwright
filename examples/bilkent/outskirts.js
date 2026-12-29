@@ -14,9 +14,9 @@ import { insidePolygon } from 'roamwright/math/plane/polygon.js';
 import { CITY_PARKING, CITY_ROADS, CITY_WOODS, LAKES, PITCHES, SWIMMING, TRACKS } from './data/beyond.js';
 import { PARKING, ROADS } from './data/map.js';
 import { WAYS_HERE } from './coffee-house/grounds.js';
-import { lojmanPlan } from './lojmans/houses.js';
+import { lojmanPlace, lojmanPlan } from './lojmans/houses.js';
 import { CAMPUS_HOUSES, CITY_HOUSES } from './data/plain-houses.js';
-import { KERBS } from './data/worked.js';
+import { KERBS, LOJMAN_GROUND } from './data/worked.js';
 import { isTennis } from './lojmans/courts.js';
 
 /** Houses, car parks and roads of the map that something else builds: the number of each. */
@@ -89,12 +89,24 @@ const RED = { form: 'hipped', colour: 0xa65b41 },
   WHITE = /^(77|8[12])\. Yurt/;
 
 /**
+ * The staff's houses among them.
+ *
+ * @param {(x: number, z: number) => number} groundAt The bare land.
+ * @returns {{ row: object, place: object }[]} Each with where it stands (`lojmanPlace`).
+ */
+export const staffHouses = groundAt => {
+  const outlines = PLAIN.map(({ points }) => points);
+  return PLAIN.map(row => ({ row, place: lojmanPlace(row, groundAt, outlines) })).filter(({ place }) => place);
+};
+
+/**
  * @param {(x: number, z: number) => number} groundAt
  * @returns {object[]} The plans of the plain houses, as `closedSquares` takes them.
  */
 export const plainPlans = groundAt => {
-  const outlines = PLAIN.map(({ points }) => points);
-  return PLAIN.map(row => lojmanPlan(row, groundAt, outlines) ?? plainPlan(row, groundAt));
+  const known = readPackedLines(LOJMAN_GROUND, 1, 0.01),
+    staffs = new Map(staffHouses(groundAt).map(({ row, place }, i) => [row, lojmanPlan(row, place, known[i].flat())]));
+  return PLAIN.map(row => staffs.get(row) ?? plainPlan(row, groundAt));
 };
 
 function plainPlan({ way, name = '', storeys, kind, roof, points, isFar }, groundAt) {

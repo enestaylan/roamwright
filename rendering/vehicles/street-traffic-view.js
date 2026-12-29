@@ -202,7 +202,7 @@ export function createStreetTrafficView({ fleet, traffic, standing = [], heightA
     looks = traffic.vehicles.map(({ kind }) => {
       const name = kind.name === 'tram' ? 'tramEnd' : kind.name,
         look = lookOf(fleet.kinds[name], random(), random());
-      look.crew = crewOf(fleet.shapeOf(name), random());
+      look.crew = look.seated = crewOf(fleet.shapeOf(name), random());
       return look;
     }),
     paces = traffic.vehicles.map(({ v }) => v),
@@ -263,7 +263,9 @@ export function createStreetTrafficView({ fleet, traffic, standing = [], heightA
         // it dips as it brakes and squats as it gains pace
         if (dt > 0) look.dive += (SPRINGS * Math.max(-4, Math.min(4, (vehicle.v - paces[id]) / dt)) - look.dive) * share;
         paces[id] = vehicle.v;
-        look.lights = lights;
+        // (whose driver has left it stands dark and empty)
+        look.lights = vehicle.isLeft ? 0 : lights;
+        look.crew = vehicle.isLeft ? 0 : look.seated;
         look.signals = (braking ? 1 : 0) + (lit && turning === 'left' ? 2 : lit && turning === 'right' ? 4 : 0);
         if (kind.name === 'tram') {
           look.steer = 0;
@@ -290,7 +292,7 @@ export function createStreetTrafficView({ fleet, traffic, standing = [], heightA
         look.lean += ((SPRINGS * vehicle.v * vehicle.v * Math.sin(pose.steer)) / (last - first) - look.lean) * share;
         look.roll = (travelled / radius) % ROLLS;
         fleet.put(kind.name, pose.x, pose.y, pose.z, pose.yaw, pose.pitch, look);
-        if (throws) shine(vehicle, pose);
+        if (throws && !vehicle.isLeft) shine(vehicle, pose);
       }
       fleet.end();
     },
