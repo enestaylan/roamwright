@@ -3,12 +3,18 @@
  * @module
  */
 import { groundAround } from 'roamwright/geometry/premises/around-house.js';
-import { groundUnder, readBuilding } from 'roamwright/geometry/premises/building-plan.js';
+import { groundUnder } from 'roamwright/geometry/premises/building-plan.js';
+import { doorsOut, laidBefore, placeBefore } from 'roamwright/geometry/premises/doors-out.js';
+import { steppedPaving } from 'roamwright/geometry/ground/stepped-paving.js';
+import { footOfDoor, landingsOf, pastSteps } from 'roamwright/geometry/ground/fitted-ways.js';
 import { roadMarks } from 'roamwright/geometry/ground/road-marks.js';
+import { workedHeights } from 'roamwright/geometry/ground/ground-heights.js';
+import { insidePolygon } from 'roamwright/math/plane/polygon.js';
 import { readMapLine } from 'roamwright/geometry/maps/map-features.js';
 import { BEDS, LAWNS, PARKING, PATHS, POINTS, ROADS, WALLS, WOODS } from './data/map.js';
-import { LEVELS, bareLand, gradeCampus } from './levels.js';
+import { LEVELS, PRECINCT, bareLand, gradeCampus } from './levels.js';
 import { squareAreas, squareBasins } from './square.js';
+import { thingsInPaving } from './things.js';
 
 const KERB = 0.13, // metres
   ASPHALT = { surface: 'asphalt', rise: -KERB, wear: 0.55, group: 'road' },
@@ -28,11 +34,6 @@ const KERB = 0.13, // metres
     concrete: { surface: 'concrete', colour: 0xa29e96 },
     asphalt: { surface: 'asphalt', colour: 0x66676a },
   };
-
-// What lies between the beds from the forecourt of the library to the art faculty: paving, though the map has only the paths over it.
-const PRECINCT = readMapLine(
-  '-19,-81.5 -2,-83.8 14,-92 27,-101.5 34.5,-104.5 74,-86 98,-75.5 101,-62 94,-60.5 37,-60 40.5,-38 38.8,5 36.5,28 33,33 13,32 12,48 19,55 29.6,57 28,66.5 0,65.4 -4.3,75.5 -5.6,104 -3,112.5 16,113.4 16,118.6 2.2,119 0.4,203.5 -4,206 -5.5,258 11.5,265.5 34,271 33.4,300 26.5,304 2,304.5 -3.5,322 -8,332 -16,342 -23,359 -41,361 -46,346 -44,300 -41.5,268 -35,228 -36.5,201 -34.8,188 -34,170 -46,166 -58.5,157 -66.5,146 -68.6,130.5 -73,125.3 -83,123.4 -81.6,115 -75,102 -59.6,91.5 -55.5,84.5 -54,65.8 -114,63 -114,55.4 -61,53.6 -60.5,45 -63.8,34 -71,25 -74,18 -100,-10.5 -98,-15 -72,8.6 -56,10.3 -55,0 -51.4,-9 -45.5,-15.8 -33.2,-21.6 -31.8,-57 -31,-66.5',
-);
 
 const flat = line => line.map(([x, , z]) => [x, z]),
   each = (rows, look) => rows.map(line => ({ ...look, points: readMapLine(line) }));
@@ -58,24 +59,8 @@ function zebras() {
   });
 }
 
-// A level place before every door that leads out, for the land to come up to it where nothing is told to stand round that side of the house.
-const PLACE = { half: 1.8, deep: 2.6, blend: 5 };
-function doorPlaces(plan) {
-  const { doors, at, y, turn } = readBuilding(plan),
-    [cos, sin] = [Math.cos(turn), Math.sin(turn)],
-    put = (x, z) => [at[0] + x * cos + z * sin, at[1] - x * sin + z * cos];
-  return doors
-    .filter(({ isOuter, barred, b }) => isOuter && !barred && b === null)
-    .map(({ x, z, nx, nz, y: over }) => ({
-      points: [
-        [-PLACE.half, 0],
-        [PLACE.half, 0],
-        [PLACE.half, PLACE.deep],
-        [-PLACE.half, PLACE.deep],
-      ].map(([along, out]) => put(x + nx * out - nz * along, z + nz * out + nx * along)),
-      ...{ y: y + over, blend: PLACE.blend },
-    }));
-}
+const CELL = 2; // metres between the points at which the land's height is held
+const UP = 3; // metres over the land from which on a door is one to a roof or a balcony
 
 /**
  * @param {object[]} plans The buildings that are walked into, each with what stands round it as `around`.
@@ -83,18 +68,40 @@ function doorPlaces(plan) {
  */
 export function campusGround(plans) {
   const rounds = plans.map(plan => groundAround(plan, plan.around ?? {})),
-    { roads, paths, flights, steps } = gradeCampus(rounds.flatMap(round => round.flights)),
-    graded = (rows, spare, blend) => rows.map(({ line, width }) => ({ line, width: width + spare, blend }));
+    doors = plans.map((plan, i) =>
+      doorsOut(plan, { leaveOut: rounds[i].sunk, onDecks: false }).filter(({ x, z, y }) => y - bareLand(x, z) < UP),
+    ),
+    { roads, paths, flights } = gradeCampus({
+      own: rounds.flatMap(round => round.flights),
+      feet: doors.flatMap((each, i) => each.map(door => pastSteps(footOfDoor(door, laidBefore(rounds[i], door)), rounds[i].flights))),
+    }),
+    graded = (rows, spare, blend) => rows.map(({ line, width }) => ({ line, width: width + spare, blend })),
+    // the paths of the map end at the paving, over which the ground runs from step to step, and at a court dug down, whose floor is no land
+    apart = [PRECINCT, ...rounds.flatMap(({ sunk }) => sunk)],
+    legs = paths
+      .flatMap(({ line, width }) => line.slice(1).map((to, i) => ({ line: [line[i], to], width })))
+      .filter(({ line: [a, b] }) => !apart.some(points => insidePolygon(points, (a[0] + b[0]) / 2, (a[2] + b[2]) / 2))),
+    fixed = [
+      ...LEVELS.map(({ points, y }) => ({ points, y, blend: 3 })),
+      ...doors.flat().map(door => placeBefore(door)),
+      ...rounds.flatMap(({ grades }) => grades),
+    ],
+    around = [...graded(roads, 1.5, 9), ...graded(legs, 0.6, 6)];
   return {
-    ...{ size: 832, cell: 2, bound: 470, heightAt: bareLand },
+    ...{ size: 832, cell: CELL, bound: 470, heightAt: bareLand },
     base: { surface: 'grass', colour: 0x7d8748, wear: 0.5, seed: 4 },
     grades: [
-      ...graded(roads, 1.5, 9),
-      ...graded(paths, 0.6, 6),
-      ...graded(steps, 0, 3),
-      ...LEVELS.map(({ points, y }) => ({ points, y, blend: 3 })),
-      ...plans.flatMap(doorPlaces),
-      ...rounds.flatMap(({ grades }) => grades),
+      ...around,
+      steppedPaving({
+        points: PRECINCT,
+        first: [-160, -110],
+        heightAt: workedHeights({ heightAt: bareLand, grades: [...around, ...fixed] }),
+        flights,
+        doors: doors.flat(),
+        edges: rounds.flatMap(({ brinks, grades }) => [...brinks, ...grades.flatMap(({ points, y }) => points.map(([x, z]) => [x, z, y]))]),
+      }),
+      ...landingsOf(flights, { cell: CELL, blend: 5 }),
+      ...fixed,
     ],
     areas: [
       ...each(WOODS, FOREST),
@@ -119,6 +126,7 @@ export function campusGround(plans) {
       { ...PAVERS, points: PRECINCT, edge: { width: 0.12, colour: 0x8d8981 } },
       ...each(BEDS, BED),
       ...squareAreas(),
+      ...thingsInPaving(),
       ...rounds.flatMap(({ areas }) => areas),
     ],
     flights: [...flights, ...rounds.flatMap(round => round.flights)],

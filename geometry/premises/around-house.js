@@ -20,16 +20,39 @@
  * @module
  */
 import { cleanOutline } from '../../math/plane/polygon-cut.js';
+import { insetPolygon, insidePolygon } from '../../math/plane/polygon.js';
+import { paint } from '../builder/stuff.js';
+import { flightsRound } from '../ground/outdoor-flight.js';
+import { buildParasol } from '../towns/parasol.js';
+import { layAreaway } from './areaway.js';
 import { layColonnade } from './colonnade.js';
 import { layBridge } from './covered-bridge.js';
 import { layDeck, layPorch } from './level-decks.js';
 import { nearestSide } from './level-faces.js';
 
-const STANDING = { porches: layPorch, decks: layDeck, colonnades: layColonnade, bridges: layBridge },
+// Parasols of one kind, each with the solid of its pole.
+const layParasols = ({ places, y = 0, colours, ...told }) => ({
+  solids: places.map(([x, z]) => ({ points: [[-1, -1], [-1, 1], [1, 1], [1, -1]].map(([u, w]) => [x + u * POLE, z + w * POLE]), y0: y, y1: y + (told.height ?? 2.35) })), // prettier-ignore
+  build(faces) {
+    for (const [x, z, turn = 0] of places)
+      buildParasol(faces, { ...told, x, y, z, turn, ...(colours && { colours: colours.map(colour => paint(faces, colour)) }) });
+  },
+});
+
+const STANDING = {
+    porches: layPorch,
+    decks: layDeck,
+    colonnades: layColonnade,
+    bridges: layBridge,
+    parasols: layParasols,
+    areaways: layAreaway,
+  },
   LAID = ['flights', 'ramps', 'aprons'],
   WORDS = ['things', ...LAID, ...Object.keys(STANDING)],
+  POLE = 0.06, // metres, half the breadth of what stands in one's way of a parasol
   TO_DOOR = 6, // metres from the top of steps to the house within which the ground between is level
   AT_DECK = 0.4, // metres
+  BRINK = 2, // metres from one point of a brink to the next
   FOOT = 1.2, // metres of level ground before the first step
   BLEND = 4; // metres over which the land comes to it
 
@@ -50,7 +73,7 @@ function checked(around, name) {
 export function layAround({ name, outline }, around) {
   checked(around, name);
   const wallAt = point => nearestSide(outline, point).at,
-    made = Object.entries(STANDING).flatMap(([word, lay]) => (around[word] ?? []).map(row => lay({ ...row, wallAt })));
+    made = Object.entries(STANDING).flatMap(([word, lay]) => (around[word] ?? []).map(row => lay({ ...row, wallAt, house: outline })));
   return {
     solids: made.flatMap(({ solids }) => solids),
     things: around.things ?? [],
@@ -79,45 +102,61 @@ function wayToHouse(outline, [x, z], [ux, uz]) {
  * What a house needs of the ground: its steps, its ramps, its paving, and the levels the land comes to before them.
  *
  * @param {object} plan Of it are read `outline`, `at`, `y`, `turn` and `name`.
- * @param {object} around Its `flights`, `ramps` and `aprons`, and where its `decks` lie; the other words are the house's own.
- * @returns {{ areas: object[], flights: object[], grades: { points: number[][], y: number, blend: number }[] }} In the world: `areas` and `flights` for `layGround` (a ramp is a flight
- *   that says `isRamp`), `grades` for `workedHeights`. The ground between the top of steps and the house is level.
+ * @param {object} around Its `flights`, `ramps`, `aprons` and `areaways`, and where its `decks` lie; the other words are the house's own.
+ * @returns {{ areas: object[], flights: object[], grades: { points: number[][], y: number, blend: number }[], sunk: number[][][], brinks: number[][] }} In the world: `areas` and `flights` for `layGround` (a ramp is a flight
+ *   that says `isRamp`), `grades` for `workedHeights`. The ground between the top of steps and the house is level. `sunk` are the
+ *   outlines dug down between walls, before whose doors the land does not come down, and `brinks` points `[x, z, y]` along their upper edges, where the land meets them.
  */
 export function groundAround(plan, around) {
   const { at = [0, 0], y = 0, turn = 0, outline, name } = plan,
-    { flights = [], ramps = [], aprons = [], decks = [] } = checked(around, name),
+    { flights = [], ramps = [], aprons = [], areaways = [], decks = [] } = checked(around, name),
     [cos, sin] = [Math.cos(turn), Math.sin(turn)],
     toWorld = ([x, z]) => [at[0] + x * cos + z * sin, at[1] - x * sin + z * cos],
     house = outline.map(toWorld),
     slabs = decks.map(deck => deck.outline.map(toWorld)),
     isAtDeck = end => slabs.some(slab => nearestSide(slab, end).off < AT_DECK), // what goes up to a deck ends in the air
+    sunk = areaways.map(({ outline: points }) => cleanOutline(points.map(toWorld))),
+    isSunk = end => sunk.some(points => insidePolygon(points, ...end) || nearestSide(points, end).off < AT_DECK),
     areas = [],
     grades = [],
     level = (points, high) => grades.push({ points, y: high, blend: BLEND }),
-    laid = [...flights, ...ramps.map(ramp => ({ ...ramp, isRamp: true }))].map(row => {
-      const flight = { ...row, from: toWorld(row.from), to: toWorld(row.to), ...(row.y0 !== undefined && { y0: row.y0 + y }), ...(row.y1 !== undefined && { y1: row.y1 + y }) }, // prettier-ignore
-        { from, to, y0, y1, width } = flight,
+    laid = [...flights.flatMap(row => (row.round ? flightsRound(row) : [row])), ...ramps.map(ramp => ({ ...ramp, isRamp: true }))].map(
+      row => {
+        const flight = { ...row, from: toWorld(row.from), to: toWorld(row.to), ...(row.y0 !== undefined && { y0: row.y0 + y }), ...(row.y1 !== undefined && { y1: row.y1 + y }) }, // prettier-ignore
+        { from, to, y0, y1, width, widthTo = width } = flight,
         run = Math.hypot(to[0] - from[0], to[1] - from[1]),
         [ux, uz] = [(to[0] - from[0]) / run, (to[1] - from[1]) / run],
         // the ground beyond one of its ends, `way` on from `from` to `to` or back
-        beyond = (end, way, far) => cleanOutline([[-1, 0], [1, 0], [1, 1], [-1, 1]].map(([u, v]) => [end[0] - (uz * u * width) / 2 + ux * way * v * far, end[1] + (ux * u * width) / 2 + uz * way * v * far])); // prettier-ignore
-      for (const [end, way, high] of [[from, -1, y0], [to, 1, y1]]) {
-        if (high === undefined || isAtDeck(end)) continue;
+        beyond = (end, way, far, width) => cleanOutline([[-1, 0], [1, 0], [1, 1], [-1, 1]].map(([u, v]) => [end[0] - (uz * u * width) / 2 + ux * way * v * far, end[1] + (ux * u * width) / 2 + uz * way * v * far])); // prettier-ignore
+        for (const [end, way, high, wide] of [[from, -1, y0, width], [to, 1, y1, widthTo]]) {
+        if (high === undefined || isAtDeck(end) || (high < Math.max(y0, y1) && isSunk(end))) continue;
         const far = wayToHouse(house, end, [ux * way, uz * way]);
-        if (far > TO_DOOR) level(beyond(end, way, FOOT), high);
+        if (far > TO_DOOR) level(beyond(end, way, FOOT, wide), high);
         else if (far > 0.05) {
-          const points = beyond(end, way, far + 0.05),
+          const points = beyond(end, way, far + 0.05, wide),
             { surface = row.isRamp ? 'concrete' : 'granite', colour = 0x9b978f, wear = 0.5 } = row;
           level(points, high);
           areas.push({ points, y: high, surface, colour, wear });
         }
       } // prettier-ignore
-      return flight;
-    });
-  for (const { outline: points, y: high = 0, surface = 'flags', colour = 0xa39c8f, wear = 0.4 } of aprons) {
+        return flight;
+      },
+    );
+  for (const { outline: points, y: high = 0, surface = 'flags', colour = 0xa39c8f, wear = 0.4, edge } of aprons) {
     const paved = points.map(toWorld);
-    areas.push({ points: paved, y: high + y, surface, colour, wear });
+    areas.push({ points: paved, y: high + y, surface, colour, wear, ...(edge && { edge }) });
     level(cleanOutline(paved), high + y);
   }
-  return { areas, flights: laid, grades };
+  areaways.forEach(({ y: floor = 0, floor: { surface = 'concrete', colour = 0x8f8b84, wear = 0.5 } = {} }, i) => {
+    // under the middle of its walls, so that no face of the ground lies in one with theirs
+    areas.push({ points: insetPolygon(sunk[i], -0.1), y: floor + y, surface, colour, wear }); // the land beside it stays as high as it is: no grade
+  });
+  const brinks = areaways.flatMap(({ top = 0 }, i) =>
+    sunk[i].flatMap(([ax, az], k) => {
+      const [bx, bz] = sunk[i][(k + 1) % sunk[i].length],
+        parts = Math.max(1, Math.round(Math.hypot(bx - ax, bz - az) / BRINK));
+      return Array.from({ length: parts }, (_, n) => [ax + ((bx - ax) * n) / parts, az + ((bz - az) * n) / parts, top + y]);
+    }),
+  );
+  return { areas, flights: laid, grades, sunk, brinks };
 }

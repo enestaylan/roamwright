@@ -1,6 +1,6 @@
 /**
  * What people of today hold as they go, made to be held (motion/crowds/held-things.js): a paper cup, an umbrella up or furled, a stick, a child's carriage,
- * a dog's lead, a waiter's tray, a lute with a long neck. What goes with a hand is made in the hand that hangs at the side, what stands by itself about its own origin on the bone for that.
+ * a dog's lead, a waiter's tray, a lute with a long neck, a fishing rod. What goes with a hand is made in the hand that hangs at the side, what stands by itself about its own origin on the bone for that.
  *
  * @level part
  * @module
@@ -31,7 +31,9 @@ const STEEL = C(0x8d9194),
   BONNET = C(0xe6dcc0),
   LID = C(0x2a2622),
   TEA = C(0x8c2f12),
-  SPRUCE = C(0xc89a62);
+  SPRUCE = C(0xc89a62),
+  CORK = C(0x2a2724),
+  NYLON = C(0xb9c4c8);
 const LUTE = { long: 0.36, wide: 0.23, deep: 0.19, neck: 0.72, head: 0.15 }; // metres
 const CUP = { high: 0.112, top: 0.041, foot: 0.029, held: 0.05 },
   CANOPY = { over: 0.86, wide: 0.53, deep: 0.2, ribs: 8 }, // how far over the hand it ends, its half breadth and depth, metres
@@ -127,14 +129,14 @@ export const HELD_TODAY = {
     }
     made.bone = 0;
   },
-  /** An umbrella held up over the head. */
-  umbrella({ made, low, canvas }, sx, colour) {
-    const into = inFist('umbrella', sx),
+  /** An umbrella held up over the head, on a bone of its own that opens and closes it. */
+  umbrella({ made, low, canvas }, _sx, colour) {
+    const into = new THREE.Matrix4(),
       { over, wide, deep, ribs } = CANOPY,
       parts = low ? 1 : 4, // between two ribs
       rings = low ? 2 : 6,
       rows = [];
-    made.bone = HAND_R;
+    made.bone = THING;
     rod(made, into, [0, -0.1, 0], [0, 0.05, 0], 0.013, WOOD);
     rod(made, into, [0, 0.05, 0], [0, over + 0.035, 0], 0.0055, STEEL);
     const round = (a, t, sunk) => {
@@ -322,6 +324,22 @@ export const HELD_TODAY = {
       const [x, z] = [Math.sin(i * 2.5) * 0.1, Math.cos(i * 2.5) * (i ? 0.09 : 0.02)];
       made.add(shapes.cyl, i % 3 ? TEA : PAPER, TRS(x, 0.02, z, 0.042, 0.075, 0.042));
       if (!low) made.add(shapes.cyl, PAPER, TRS(x, 0.012, z, 0.08, 0.008, 0.08));
+    }
+    made.bone = 0;
+  },
+  /** A fishing rod: its origin where the right hand closes, its butt a hand below, its reel under it, its line straight down from the tip as it is held. */
+  'fishing rod'({ made, low }, _sx, colour) {
+    const { long, line } = THING_SIZES.rod,
+      bow = at => [0, at * long, -0.1 * (at * long * 0.27) ** 2]; // it bends under its own weight
+    made.bone = THING;
+    stick(made, [0, -0.28, 0], [0, 0.5, 0], 0.013, CORK);
+    if (low) stick(made, [0, 0.5, 0], bow(1), 0.005, colour);
+    else {
+      for (let i = 0; i < 6; i++) stick(made, bow(0.13 + i * 0.145), bow(0.13 + (i + 1) * 0.145), 0.0075 - i * 0.0011, colour);
+      stick(made, [-0.028, 0.16, 0.05], [0.028, 0.16, 0.05], 0.03, STEEL);
+      stick(made, [0.03, 0.16, 0.05], [0.075, 0.19, 0.06], 0.005, STEEL);
+      const [x, y, z] = bow(1);
+      stick(made, [x, y, z], [x, y - 0.47 * line, z + 0.88 * line], 0.0016, NYLON);
     }
     made.bone = 0;
   },

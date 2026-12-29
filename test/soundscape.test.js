@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { createScriptFoley } from '../runtime/sound/foley-script.js';
 import { createStrideFoley } from '../runtime/sound/foley-strides.js';
+import { createSoundPlaces, isBetween } from '../runtime/sound/sound-places.js';
 import { SOUND_BEDS, createSoundscape } from '../runtime/sound/soundscape.js';
 import { placeListenerAt } from '../runtime/sound/spatial-audio.js';
 
@@ -449,4 +450,58 @@ test('a place calls within reach, once for one voice at one spot, until its spac
   assert.equal(places.pick('land', 500, 0, Math.random), null);
   places.release('land');
   assert.equal(places.pick('land', 0, 0, Math.random), null);
+});
+
+test('a town is heard by its horns, bells, strings and singing, each with its own numbers', () => {
+  const { host, sound } = sounding();
+  const reeds = play => {
+    const before = host.made.length;
+    play();
+    return host.made.slice(before).filter(({ kind }) => kind === 'oscillator');
+  };
+  assert.equal(reeds(() => sound.shipHorn(1, { pitch: 120, blasts: [1, 0.5] })).length, 6, 'three reeds a blast');
+  const once = reeds(() => sound.bell(1, { pitch: 900, strokes: 1 })),
+    thrice = reeds(() => sound.bell(1, { pitch: 900, strokes: 3 }));
+  assert.equal(thrice.length, once.length * 3);
+  assert.ok(once.some(({ frequency }) => frequency.value === 900));
+  const phrase = reeds(() => sound.lute(1, { root: 100, notes: [0, 12], pace: 0.2 }));
+  assert.ok(
+    phrase.some(({ frequency }) => Math.abs(frequency.value - 400) < 1e-6),
+    'an octave over its string, an octave up',
+  );
+  const [voice] = reeds(() => sound.farSong(1, { root: 200, line: [[0, 1], [12, 1]] })); // prettier-ignore
+  assert.ok(voice.frequency.events.every(([, hertz]) => hertz >= 195 && hertz < 410));
+  assert.ok(Math.abs(voice.stops[0][0] - voice.starts[0][0] - 2.05) < 1e-9, 'as long as its notes together');
+  for (const { gain } of host.made)
+    for (const [how, value] of gain?.events ?? []) assert.ok(how === 'target' || (value > 0 && value < 0.3), `${how} ${value}`);
+});
+
+test('what sounds in a place sounds from there, at its hours, and never two at once', () => {
+  const { sound } = sounding(),
+    heard = [];
+  sound.placed = (x, _y, z, play, within) => (heard.push([x, z, within]), play());
+  sound.ring = (strength, given) => heard.at(-1).push(strength, given);
+  let isThere = true;
+  const places = createSoundPlaces([
+    { voice: 'ring', at: [4, 2, 6], every: [10, 10], heard: 50, strength: 0.5, with: { pitch: 3 } },
+    { voice: 'ring', at: [[1, 0, 1], [2, 0, 2], [3, 0, 3]], every: [10, 10], hours: [20, 4] }, // prettier-ignore
+    { voice: 'ring', at: () => (isThere ? { x: 9, y: 0, z: 9 } : null), every: [10, 10], with: random => random() },
+  ]);
+  const pass = (seconds, hour) => {
+    heard.length = 0;
+    for (let t = 0; t < seconds; t += 0.25) {
+      sound.ctx.currentTime += 0.25;
+      places.play(sound, hour);
+    }
+    return heard.map(([x]) => x).sort();
+  };
+  assert.deepEqual(pass(9, 12), [4, 9], 'the second keeps still by day');
+  assert.deepEqual(pass(10, 23), [2, 4, 9]);
+  assert.deepEqual(
+    heard.find(([x]) => x === 4),
+    [4, 6, 50, 0.5, { pitch: 3 }],
+  );
+  isThere = false;
+  assert.deepEqual(pass(10, 12), [4]);
+  assert.ok(isBetween(23, [20, 4]) && isBetween(3, [20, 4]) && !isBetween(4, [20, 4]));
 });

@@ -29,6 +29,7 @@ export {
 export { createIrrigatedFieldSurface, IRRIGATED_FIELD_KIND, IRRIGATED_FIELD_SURFACE } from './irrigated-field-surface.js';
 export { createLaidFloors } from './laid-floors.js';
 export { GROUND_CRACK_DEFAULTS, createGroundCrackMaterial, createGroundCracks, groundCrackGeometry } from './ground-cracks.js';
+export { farTonesAt, layFarLand } from './far-land.js';
 export { createOpenGroundMaterial } from './open-ground.js';
 export { createStreetSurfaces } from './street-surfaces.js';
 export { BED_THICKNESS, ROCK_RAGGED, ROCK_TONES, bareRockGLSL, rockFootEarthGLSL } from './bare-rock.js';

@@ -4,7 +4,6 @@
  * @level place
  * @module
  */
-
 import * as THREE from 'three';
 import { FALLEN } from '../../motion/walking/body-poses.js';
 import { clamp, TAU } from '../../math/numbers/scalar.js';
@@ -24,10 +23,9 @@ import { flushCrowdBatch } from './crowd-skinning.js';
 import { createMassPacer } from './crowd-far-batches.js';
 import { crowdLens } from './crowd-levels.js';
 import { createLooksAhead } from './crowd-looks-ahead.js';
-import { createTierChoice, crowdView, farPoseRow, remoteEdge } from './crowd-tiers.js';
+import { createTierChoice, crowdView, farPoseRow, remoteEdge, riggedScaleAfter } from './crowd-tiers.js';
 
 const MIDDLE = 0.92; // metres to the middle of a person of full size, about which it is looked for in the view
-
 const BEAST_TURN = 2.5, // heading ease rate for herd beasts (1/s),
   CURVE_TURN = 12, // and on a way that is a curve itself,
   TURNS_MOST = 1.7, // the most one turns in a second, radians,
@@ -49,6 +47,7 @@ const _cc = new THREE.Color();
  * @param {() => number} config.getTime The clock, seconds.
  * @param {() => ?{ x: number, z: number, speed: number, gust: number }} [config.getWind] The wind where the eye is (motion/weather/wind.js), which their hanging hair
  *   and their cloaks answer; null indoors. Still air by default.
+ * @param {() => number} [config.getRain] How hard it rains, 0 to 1: those who have an umbrella put it up. If not said they walk with it up.
  * @param {() => number} [config.getFrame] The number of the frame.
  * @param {() => boolean} [config.getShadowsEnabled] Whether anything casts shadows now.
  * @param {() => THREE.Vector3} config.getLightDir The direction towards the sun or moon.
@@ -90,12 +89,14 @@ const _cc = new THREE.Color();
  * @param {Function | null} [config.onFootShade=null] Called with each near foot, to lay a contact shadow under it.
  * @param {Function | null} [config.onMemberSeen=null] Called with each person in view who can be named.
  * @param {ReturnType<typeof import('./crowd-heads.js').createCrowdHeads> | null} [config.nearHeads=null] Gives the nearest heads of their own.
+ * @param {ReturnType<typeof import('./things-at-hand.js').createThingsAtHand> | null} [config.things=null] Draws what those who are near have in their hands and laps.
  */
 export function createCrowdUpdater({
   camera,
   renderer = null,
   getTime,
   getWind = () => null,
+  getRain = () => 1,
   getFrame = () => 0,
   getShadowsEnabled = () => !!renderer?.shadowMap?.enabled,
   getLightDir,
@@ -137,6 +138,7 @@ export function createCrowdUpdater({
   onFootShade = null,
   onMemberSeen = null,
   nearHeads = null,
+  things = null,
 }) {
   const view = crowdView(),
     batchOf = createTierChoice(batches, view);
@@ -149,6 +151,7 @@ export function createCrowdUpdater({
 
   let currentSpace = null,
     currentWind = null,
+    currentRain = 1,
     currentLight = null,
     currentWater = 0,
     currentShadowRange = 120,
@@ -170,6 +173,7 @@ export function createCrowdUpdater({
     const eye = camera.position;
     currentSpace = getSpace();
     currentWind = getWind();
+    currentRain = getRain();
     currentLight = getLightDir();
     currentWater = getWaterLevel();
     currentShadowRange = getShadowRange();
@@ -334,6 +338,7 @@ export function createCrowdUpdater({
         motion.yaw = member.dir;
         motion.kind = kind;
         motion.wind = currentWind;
+        motion.rain = currentRain;
         motion.stage = alarms.stage;
         motion.alarm = alarms.agitationAt(x, z, t);
         motion.start = alarms.startOf(x, z, t, member.ph);
@@ -352,6 +357,7 @@ export function createCrowdUpdater({
     if (drawColour) {
       placeAt(batch.mesh.instanceMatrix.array, batch.count * 16, place);
       if (member.held) holdAt(member, place, member.lod > 0, currentFrame);
+      if (member.lod && (member.lays || member.bag)) things?.show(member, place);
       batch.rows.array[batch.count * 2] = poseRow;
       batch.rows.array[batch.count * 2 + 1] = member.row;
       if (nearHeads && !variant.ownParts && member.lod === NEAREST && inCamera && !press && !member.fall)
@@ -389,6 +395,7 @@ export function createCrowdUpdater({
     const watch = getWatchTarget();
     if (watch) alarms.watch(watch.x, watch.z);
     viewFrame();
+    things?.begin();
     minding.begin(view, eye, currentSpace, getVisitorSeen());
     let fits = FITS_A_FRAME;
     hours.begin();
@@ -492,12 +499,10 @@ export function createCrowdUpdater({
       if (!refreshMass && (batch === active.mass || batch === active.massUnshadowed)) continue;
       flushCrowdBatch(batch, depthFirst, view.reflect);
     }
+    things?.end();
     if (nearHeads && !intermediate && batches.poseTexture) nearHeads.settle(view.t, batches.poseTexture.image.data);
     if (!intermediate && batches.poseTexture) uploadCrowdPoses(renderer, batches.poseTexture, view.posed);
-    const maxRigged = getMaxRigged();
-    if (!Number.isFinite(maxRigged)) riggedScale = 1;
-    else if (view.posed > maxRigged) riggedScale = clamp(riggedScale * Math.sqrt(maxRigged / view.posed), 0.55, 1);
-    else if (riggedScale < 1 && view.posed < maxRigged * 0.85) riggedScale = Math.min(1, riggedScale * 1.06);
+    riggedScale = riggedScaleAfter(riggedScale, view.posed, getMaxRigged());
     batches.raiseWantedLook();
   }
 

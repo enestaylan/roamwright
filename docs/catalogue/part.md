@@ -10,6 +10,32 @@ What a whole is put together from: a hand, a garment, a wall, a floor, a wheel. 
 
 Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole.md). [All needs](README.md).
 
+## A backpack, a sports bag or a cloth bag put down on a floor or a bench
+
+`carriedBag` of `geometry/props/carried-bags.js`. Bags of today where people put them down: a pack for the day, a long bag for sport, a bag of cloth. One part makes them all, by its measures.
+
+```js
+import { GeometryBuilder } from 'roamwright';
+import { carriedBag } from 'roamwright/geometry/props/carried-bags.js';
+
+carriedBag(new GeometryBuilder(), { color: 0x2f4a6a }); // a pack for the day
+carriedBag(new GeometryBuilder(), { wide: 0.58, high: 0.28, deep: 0.27, zip: 'along', handles: 0.16, straps: 0, pocket: 0 }); // for sport
+carriedBag(new GeometryBuilder(), { wide: 0.38, high: 0.38, deep: 0.1, zip: 'none', handles: 0.24, straps: 0, pocket: 0 }); // of cloth
+```
+
+## A ball, balls on a rack in a sports hall or a shop
+
+`playBall` of `geometry/props/ball-parts.js`. Balls to play with, and the rack they are kept on between two games.
+
+```js
+import { GeometryBuilder } from 'roamwright';
+import { ballRack, playBall } from 'roamwright/geometry/props/ball-parts.js';
+
+playBall(new GeometryBuilder(), { wide: 0.24, color: 0xc4622d }); // for basketball
+playBall(new GeometryBuilder(), { wide: 0.65, color: 0x4f7fa8, seams: 0 }); // to sit and stretch on
+ballRack(new GeometryBuilder(), { across: 5, down: 3, balls: [0xc4622d, 0xe6e2d4, 0x2f5f9a] });
+```
+
 ## A balustrade round a terrace or a roof, an urn, a stone bench, a garden pool with a fountain, a square's great fountain of bowls
 
 `balustrade` of `geometry/towns/terrace-parts.js`. What a terrace, a stair head or a formal garden is furnished with in stone: a balustrade of turned balusters between newels, an urn with a clipped bush, a bench, a round basin with its fountain, the bowls of a great one. Each stands on its joint, its front to +z, is built into a house's site (`houseKit.site`), and says what stops a walker. Worker-safe.
@@ -77,6 +103,20 @@ import { bowlRows, domeRows } from 'roamwright/geometry/land/round-earth.js';
 const ground = (x, z) => 0.05 * x;
 const barrow = domeRows({ x: 0, z: 0, wide: 9, height: 2.2, ground });
 const crater = bowlRows({ x: 20, z: 0, wide: 7, ground, rings: [[0.5, 0.1], [0.8, 0.5], [1, -0.2]] });
+```
+
+## A basement's front court, a light well or the way down to a door under the street
+
+`layAreaway` of `geometry/premises/areaway.js`. A narrow court dug down along a house, before the doors or the windows of a storey that lies under the street: walls that hold the land back, with a rail on them, open where steps lead down. Its floor is laid with the ground (`groundAround`). Worker-safe.
+
+```js
+import { CityFaces } from 'roamwright/geometry/builder/city-surface.js';
+import { layAreaway } from 'roamwright/geometry/premises/areaway.js';
+
+const house = [[0, 0], [0, 8], [12, 8], [12, 0]],
+  dug = layAreaway({ house, outline: [[2, 8], [2, 9.6], [10, 9.6], [10, 8]], y: -2.4, top: 0, open: [[2, 8.8]], rail: { colour: 0x222222 } });
+dug.build(new CityFaces());
+dug.solids.length; // the walls and the rails on them
 ```
 
 ## A basket, a jug or a porter's load for somebody of a crowd in another time
@@ -230,6 +270,19 @@ const { flame } = coals(kit, { at: new Matrix4(), wide: 0.9, heap: 0.09, count: 
 coals(kit, { at: new Matrix4(), wide: 0.9, heap: 0.12, count: 30, lit: false }); // some have burnt out
 ```
 
+## A bed of flowers at a tree's foot, in a park, a square or a front garden
+
+`flowerBed` of `geometry/plants/flower-bed.js`. Bedding flowers: low plants set close over a piece of ground, each a tuft of leaves with its blossoms over it, for the foot of a tree, a bed or a tub.
+
+```js
+import { flowerBed } from 'roamwright/geometry/plants/flower-bed.js';
+
+// a ring of red ones round a trunk
+const { position, normal, color, index } = flowerBed({ points: roundOutline(0, 0, 1), hollow: { x: 0, z: 0, r: 0.3 }, groundAt: () => 0, blossoms: [0xb3202a] });
+```
+
+**Gives back:** One mesh, seen from both sides, its colours linear; `count` plants.
+
 ## A bed of planks on an axle, with sides, to make a cart of my own
 
 `axle` of `geometry/vehicles/cart-frame.js`. What a cart or a wagon stands and is loaded on: its axles, the frame that holds them together, the bed of planks, and the sides round it. Worker-safe.
@@ -355,6 +408,19 @@ lateenYard(boat, { at: yard.at, fits: yard, sail: 0x9c3b2a });
 
 **Shown by:** [from-map-town.js](../../examples/from-map-town.js), [small-world-life.js](../../examples/small-world-life.js).
 
+## A boiling kettle, a steam oven, a dishwasher, a tea urn, a juice dispenser, an air duct, a floor drain
+
+`steamOven` of `geometry/props/canteen-machine-parts.js`. The machines of a kitchen that feeds hundreds: a kettle that tilts, an oven of many trays, a washer with a hood that lifts, a tap for tea or for juice, the ducts under its ceiling and the drains in its floor. Each stands upright at its joint, x across and its front, where one works at it, to +z.
+
+```js
+import { GeometryBuilder } from 'roamwright';
+import { airDuct, steamOven } from 'roamwright/geometry/props/canteen-machine-parts.js';
+
+const into = new GeometryBuilder();
+steamOven(into, { high: 1.9, trays: 10 });
+airDuct(into, { long: 8, round: true, wide: 0.35 }); // it hangs under its joint, along x
+```
+
 ## A bone, a rib cage, a skeleton of my own
 
 `ribcage` of `geometry/props/skeleton-parts.js`. Bones: a long bone, one from a point to another, a cage of ribs on its spine, hips, the bones of an arm or a leg as they lie, a fish's barbed spine. All lie on the ground, along x, the head to +x, as what is told of `skeleton` and `carcass` puts them together (remains-kinds.js).
@@ -366,6 +432,20 @@ import { ribcage } from 'roamwright/geometry/props/skeleton-parts.js';
 const { neck } = ribcage(into, { long: 1.1, wide: 0.6, ribs: 12 });
 beastSkull(into, { at: neck.at, long: 0.5, horns: 0.35 });
 ```
+
+## A book, a laptop, a sandwich or a tray for whoever sits there
+
+`pastimeThing` of `geometry/people/pastime-things.js`. What people have in their hands and laps as they rest (motion/people/pastimes.js), as small light bodies of which a crowd has many: a book that lies open, a notebook with a pen, a laptop, a ring of bread, a paper cup, a meal on its tray, a bag set down on the ground. Each lies with its middle in the origin, its reader at -z.
+
+```js
+import * as THREE from 'three';
+import { pastimeThing } from 'roamwright/geometry/people/pastime-things.js';
+
+const [red, blue] = pastimeThing('book'); // one geometry for each cover
+new THREE.InstancedMesh(red, new THREE.MeshStandardMaterial({ vertexColors: true }), 40);
+```
+
+**Gives back:** With `position`, `normal` and `color`; about 40 to 600 triangles.
 
 ## A boot or a shoe that somebody took off or lost
 
@@ -1592,6 +1672,34 @@ const { poseActor } = createFigurePose({ creatures: { dragon: createWingedActing
 
 **Gives back:** `flier`, `motion`, `bearing`, `place`.
 
+## A drain across a square, a gully's cover or a manhole in paving
+
+`slotDrain` of `geometry/ground/drains.js`. What lies flush in paving: a drain with its slot along pale slabs, a round or a square cover of iron. Areas for `layGround`, laid over what is there.
+
+```js
+import { ironCover, slotDrain } from 'roamwright/geometry/ground/drains.js';
+import { layGround } from 'roamwright/geometry/ground/laid-ground.js';
+
+const paving = { points: [[-20, 0], [-20, 12], [20, 12], [20, 0]], y: 0, surface: 'flags', colour: 0x9a948b };
+layGround({ areas: [paving, ...slotDrain([[-20, 4], [20, 4]], { y: 0 }), ...ironCover(3, 8, { y: 0 })], rect: { x0: -24, z0: -4, x1: 24, z1: 16 } });
+```
+
+**Gives back:** Areas, the slot after its slabs. **Shown by:** [bilkent/things.js](../../examples/bilkent/things.js).
+
+## A drainpipe, a ventilation unit or a vent for a large house of today
+
+`downPipe` of `geometry/props/facade-parts.js`. What a house of today has on its outer walls and its roof: the pipe that brings the rain down, the case that airs its rooms, the hood over a shaft.
+
+```js
+import { GeometryBuilder } from 'roamwright';
+import { downPipe, roofUnit, ventHood } from 'roamwright/geometry/props/facade-parts.js';
+
+downPipe(new GeometryBuilder(), { high: 9, hopper: true }); // of zinc, from a box under the eave
+downPipe(new GeometryBuilder(), { high: 6, square: true, color: 0x3a3c3e, spills: false }); // flat, into the drain
+roofUnit(new GeometryBuilder(), { wide: 4.2, fans: 3, duct: 2.5 });
+ventHood(new GeometryBuilder(), { wide: 0.5, high: 0.9 });
+```
+
 ## A drawing, a plan, a poster, a painting or a page of print for a wall, a table or a board, each another
 
 `drawnSheet` of `geometry/props/drawn-sheet.js`. A sheet of paper, card or canvas with something on it: a plan of a building, a page of words, a sketch of a head or a pot, blocks of colour, a hill against a sky, a poster. What is on it comes from its seed, so a wall of them has no two alike.
@@ -1954,6 +2062,19 @@ earth.at(3); // the water stands three metres high
 ```
 
 **Gives back:** `take`, `mesh`, `ridges`, `at`.
+
+## A floor in stripes of two colours
+
+`stripedFloor` of `geometry/premises/floor-stripes.js`. A floor laid in bands of two stuffs by turns, stone or boards: which of its parts are of the one, and which of the other. The bands are counted from the plan's own middle, so that they run on from room to room. Worker-safe.
+
+```js
+import { stripedFloor } from 'roamwright/geometry/premises/floor-stripes.js';
+
+const { own, other } = stripedFloor([[[0, 0], [0, 3], [4, 3], [4, 0]]], { wide: [0.9, 0.3], along: 'x' });
+other.length; // 2: bands 0.3 m broad that run along x, each after 0.9 m of the floor's own
+```
+
+**Gives back:** Convex parts again.
 
 ## A floor of mosaic in panels, each with its own picture, without end or for a hall; a picture of my own laid in small stones; a hole broken in a floor
 
@@ -2440,6 +2561,25 @@ const { top } = haft(into, { ahead: 0.6, wood: 0x8a6a44 }); // where a head stan
 
 **Shown by:** [scenes.js](../../examples/scenes.js).
 
+## A harbour's horns, a tram's bell, a lute, and singing from far off
+
+`noteOver` of `runtime/sound/sound-town.js`. The sounds of a town and its harbour: a ship's horn, a tram's or a church's bell, a car's horn, a glass set down, a plucked string with whole phrases for it, and a voice that sings without words, heard from far. Each is made of oscillators and noise as it is asked for; no recording is played.
+
+```js
+import { noteOver } from 'roamwright/runtime/sound/sound-town.js';
+import { createSoundscape } from 'roamwright/runtime/sound/soundscape.js';
+
+const sound = createSoundscape({ host: {}, listenerAt: () => camera.position });
+sound.placed(120, 9, 400, () => sound.shipHorn(1, { pitch: 118, blasts: [1.6, 0.5] }), 900);
+sound.bell(1, { pitch: 1050, strokes: 2, every: 0.16 }); // a tram that asks for the way
+sound.bell(1, { pitch: 262, strokes: 6, every: 1.9, rings: 5 }); // a church's
+sound.bell(0.7, { pitch: noteOver(262, 7), strokes: 5, every: 2.3, rings: 5 }); // and one a fifth higher
+sound.lute(1, { root: 147, notes: [0, 1.5, 3, 5, 3, 1.5, 0], pace: 0.21 });
+sound.farSong(1, { root: 196, line: [[0, 1.2], [5, 2.4], [7, 3], [5, 1]] });
+```
+
+**Gives back:** Hertz.
+
 ## A harness, a sling, reins or a belt laid where I say; an iron crook, a hook, a stay or a rail
 
 `strapThrough` of `geometry/props/strap-part.js`. What is laid through places: a strap, as of a harness over a chest, a sling, reins, a belt that lies where it was dropped, flat on what it goes round, broad side outwards, worn paler at its edges, sound or torn at its ends; and a rod, as of a crook, a hook, a rail or a stay.
@@ -2696,6 +2836,26 @@ courtNet(into, { wide: 9.5, high: 2.43, deep: 1 }); // volleyball's
 courtNet(into, { wide: 10, high: 1.1, deep: 1.05, broad: 0.2 }); // stretched across a stream to catch what comes down it
 wallBars(into, { bays: 6 });
 ```
+
+## A horn heard from the landing, a bell from the tram, music from who plays it
+
+`createSoundPlaces` of `runtime/sound/sound-places.js`. What sounds where in a place, how often and at which hours: a ship's horn at its landing, a bell at its stop, a player on his stool, glasses at the café tables. Each is a row of data; one that moves gives its place anew each time.
+
+```js
+import { createSoundPlaces } from 'roamwright/runtime/sound/sound-places.js';
+import { createSoundscape } from 'roamwright/runtime/sound/soundscape.js';
+
+const sound = createSoundscape({ host: {}, listenerAt: () => camera.position }),
+  tram = { position: [4, 2, 9], speed: 3 };
+const places = createSoundPlaces([
+  { voice: 'shipHorn', with: { pitch: 120 }, at: [104, 8, 452], every: [70, 140], heard: 900 }, // one place
+  { voice: 'gull', at: [[-40, 6, 420], [60, 8, 440]], every: [3, 9], hours: [6, 20] }, // any one of several, by day
+  { voice: 'bell', at: () => tram.position, every: [20, 40], when: () => tram.speed > 0 }, // where it is just now
+]);
+places.play(sound, sky.getHour()); // each frame, or as `also` of `createWorldSound`
+```
+
+**Gives back:** `play`, a few times a second while the soundscape sounds. **Shown by:** [istanbul-today/sounds.js](../../examples/istanbul-today/sounds.js).
 
 ## A horse's tail, a tassel or a plume of hair that hangs from something
 
@@ -2963,6 +3123,19 @@ const into = houses.site(houses.kitNew(), { seed: 2 });
 thatchSlope(into, { up: 2.6, wide: 12, deep: 4.5, rise: 0.8 }); // its low side to the front
 ```
 
+## A leg or an arm that ends where I say, with its knee or elbow pointing where I say
+
+`limbTo` of `motion/bodies/limb-to-place.js`. A limb of two bones brought to a place in space, its knee or elbow to a side one chooses: the turns of its first bone and the bend of its joint. For poses that lie in no one plane, as a leg folded under one who sits on the ground. Worked out once for a body, and then kept.
+
+```js
+import { limbTo } from 'roamwright/motion/bodies/limb-to-place.js';
+
+// a left leg of a person's size, the ankle before the other knee and its own knee out to the side
+const { turns, bend } = limbTo({ long: [0.46, 0.39], from: [-0.1, 0.13, 0], to: [0.1, 0.07, 0.3], joint: [-1, 0.3, 0.5] });
+```
+
+**Gives back:** The first bone's turns about x, y and z (in the order XYZ, from hanging straight down), and the second's about x.
+
 ## A leg, with a foot on it
 
 `leg` of `geometry/people/leg-part.js`. A leg by itself, bare, from the hip to the ankle: the leg of the sculpted body everybody in the engine has, of any skin, size, build and length, straight or bent at the knee. A foot stands under its ankle and takes on its form there, so that the two are one skin.
@@ -3098,6 +3271,17 @@ const houses = createHouseKit({ shapes: createUnitShapes() });
 const into = houses.site(houses.kitNew(), { seed: 3 });
 fieldstoneWall(into, { round: 14, open: 3 }); // once round a yard, open to the front
 barredGate(into, { ahead: 14, wide: 2.8, ajar: 0.7 });
+```
+
+## A low wall or a screen between two parts of one room, a balustrade of masonry, a bed of plants that parts a hall
+
+`lowWall` of `geometry/props/room-divider-parts.js`. What parts a large room without shutting it: a low wall with a coping, which may hold earth for plants along its top, or a screen of glass. It stands upright at its joint, x along it, alike from both sides.
+
+```js
+import { GeometryBuilder } from 'roamwright';
+import { lowWall } from 'roamwright/geometry/props/room-divider-parts.js';
+
+lowWall(new GeometryBuilder(), { wide: 4, high: 1.05, screen: 0.5 });
 ```
 
 ## A lump of ice, or icicles under an eave
@@ -3587,6 +3771,26 @@ prop.position.set(12, groundAt(12, 4), 4);
 prop.userData.tick();
 ```
 
+## A path from every door to the next way, and steps as broad as the place between two lawns
+
+`leadToWays` of `geometry/ground/fitted-ways.js`. Ways fitted to what stands round them: from the foot of a door's steps to the next way there is, past the houses between; and steps, a gate or a bridge as broad as the gap they stand in. A map draws the lines of paths and knows neither. Worker-safe.
+
+```js
+import { fillGap, leadToWays } from 'roamwright/geometry/ground/fitted-ways.js';
+
+const { paths, ways } = leadToWays({
+  doors: [{ x: 6, z: 8, nx: 0, nz: 1, width: 2 }], // where, and the way out of it
+  ways: [{ line: [[-20, 20], [40, 20]], width: 3 }],
+  houses: [[[0, 0], [0, 8], [12, 8], [12, 0]]],
+});
+paths[0].line; // [[6, 8], [6, 11], [6, 20]]; `ways[0].line` has that last point too, so that `gradeWays` joins the two
+
+const beds = [[[-9, 0], [-9, 9], [-4, 9], [-4, 0]], [[5, 0], [5, 9], [9, 9], [9, 0]]];
+fillGap({ line: [[0, 3], [0, 5]], width: 2 }, { outlines: beds }); // { line: [[0.5, 3], [0.5, 5]], width: 9 }
+```
+
+**Gives back:** The new paths, each with the numbers of its door and of the way it comes to; and the ways as they were, with a point where a path meets them. A door that stands on a way already, or finds none, has no path. **Shown by:** [bilkent/ground.js](../../examples/bilkent/ground.js), [bilkent/levels.js](../../examples/bilkent/levels.js).
+
 ## A pedal cab, a rickshaw or a carrier's tricycle
 
 `cabBench` of `geometry/vehicles/pedal-cab.js`. What a cab that is pedalled is made of, as parts on the `inside` of a `chassis` with one wheel ahead and two behind: `pedalFrame`, the tubes, fork, bars, saddle and cranks its driver sits on, and `cabBench`, a bench for two with its mudguards and, over it, a folding hood. With a box for goods in the bench's place it is a carrier's tricycle. Worker-safe.
@@ -3666,7 +3870,7 @@ const viewport = createViewportSizer({ renderer, width: () => innerWidth, height
 viewport.resize();
 ```
 
-**Gives back:** `drawnSize` gives the picture's size, pixels. **Shown by:** [istanbul-today/world.js](../../examples/istanbul-today/world.js).
+**Gives back:** `drawnSize` gives the picture's size, pixels.
 
 ## A picture that keeps its frame rate on every device
 
@@ -3737,6 +3941,19 @@ fist.add(new THREE.Mesh(geometry)); // held, and turned with the hand
 ```
 
 **Gives back:** The place, empty.
+
+## A place that is busy at the change of a lesson, at noon and when offices close
+
+`shareAt` of `motion/towns/place-hours.js`. The hours a place keeps: how much of something there is by the clock, as a table of hours and shares, and such a table for a place that is run by a timetable of lessons or shifts, whose ways fill when one ends and the next begins.
+
+```js
+import { lessonHours, shareAt } from 'roamwright/motion/towns/place-hours.js';
+
+const out = lessonHours({ first: 8.5, long: 5 / 6, gap: 1 / 6, count: 9, during: 0.4, between: 1 });
+shareAt(out, 9.4); // 1: a lesson has just ended
+```
+
+**Shown by:** [bilkent/life/hours.js](../../examples/bilkent/life/hours.js).
 
 ## A plait, a garland or a braided chain, and a band wound round a post or a tree
 
@@ -3876,7 +4093,7 @@ const round = basinArea({ points: roundOutline(0, 0, 4), y: 0, rise: 0.45, jets:
 // layGround({ areas: [round.area, long.area, deep.area], ... }), createBasinWater({ basins: [round, long, deep] })
 ```
 
-**Shown by:** [bilkent/square.js](../../examples/bilkent/square.js), [istanbul-today/world.js](../../examples/istanbul-today/world.js).
+**Shown by:** [bilkent/square.js](../../examples/bilkent/square.js), [bilkent/things.js](../../examples/bilkent/things.js).
 
 ## A pool, a basin or a fountain's trough in a court or a garden
 
@@ -4657,6 +4874,21 @@ update(1 / 60);
 
 **Gives back:** Its group, and what moves it: called each frame with the seconds since the last.
 
+## A shelter where people wait for a tram or a bus
+
+`buildStop` of `geometry/towns/street-stop.js`. A stop of a tram or a bus on a pavement: a shelter open to the road, with a roof, a bench, a frame of panes or boards behind it, a poster lit from inside by night and a strip of light under the roof; or a post with a plate alone, where there is no room for more. Worker-safe.
+
+```js
+import { CityFaces } from 'roamwright/geometry/builder/city-surface.js';
+import { buildStop } from 'roamwright/geometry/towns/street-stop.js';
+
+const faces = new CityFaces();
+faces.place({ x: 0, y: 0, z: 0, ax: 1, az: 0, nx: 0, nz: 1 });
+buildStop(faces); // of glass and steel, with a poster at its end
+buildStop(faces, { long: 3, back: 'boards', roof: 'arched', poster: false, paint: [0.02, 0.09, 0.05] }); // of timber, in a village
+buildStop(faces, { long: 0 }); // a post with a plate
+```
+
 ## A shield, to lean, lie or hang by itself
 
 `shield` of `geometry/props/shield-parts.js`. A shield by itself, to lean on a wall, lie on a table or hang in a hall: a board, round, oblong or drawn out to a point, bent a little about the arm behind it, in one colour or in the fields of a device, with its rim, its boss and the grip and strap at its back.
@@ -4757,6 +4989,20 @@ const into = houses.site(houses.kitNew(), { seed: 2 });
 hangingSign(into, { at: wallMass(into, { wide: 6, deep: 8, high: 6 }).front.at, up: 3 });
 ```
 
+## A signpost or direction board, a wall clock, a scoreboard
+
+`wayBoard` of `geometry/props/telling-parts.js`. What tells people something from afar: a board with the ways to places, a clock on a wall, the points of a game.
+
+```js
+import { GeometryBuilder } from 'roamwright';
+import { clockFace, pointsBoard, wayBoard } from 'roamwright/geometry/props/telling-parts.js';
+
+wayBoard(new GeometryBuilder(), { rows: ['< LIBRARY', 'SPORTS HALL >'] }); // on two posts
+wayBoard(new GeometryBuilder(), { rows: ['EXIT >'], posts: 0, wide: 0.9, each: 0.25, high: 0.3, color: 0x1f7a4a }); // on a wall
+clockFace(new GeometryBuilder(), { wide: 0.4, hour: 10.15 });
+pointsBoard(new GeometryBuilder(), { home: 48, away: 52, left: '07:35' });
+```
+
 ## A skeletal spiral stair of bronze or iron, or a narrow winding stair of planks
 
 `windingStair` of `geometry/towns/winding-stair.js`. An open stair of metal or wood that winds round a newel in the middle of a room or up the inside of a tower, seen through from every side: treads fanned round the newel, a post at the outer end of each and a rail that climbs with them. A stair of stone that fills its shaft is `spiralStair` of a room (geometry/rooms/room-stairs.js).
@@ -4784,6 +5030,23 @@ const body = bindBody(fourArmed); // the bones a movement turns; hand it yours: 
 ```
 
 **Shown by:** [scenes-movement.js](../../examples/scenes-movement.js).
+
+## A skirt or a dress on somebody who sits
+
+`foldSkirt` of `motion/people/seated-skirt.js`. How the back of a skirt goes with whoever sits down. Before, a skirt lies on the thighs and goes with them; behind, it hangs from the seat on a bone of its own. As the thighs come up that bone turns with them, so that the cloth lies flat under them, pressed on the seat, instead of standing out behind.
+
+```js
+import { bindBody } from 'roamwright/geometry/bodies/skeleton.js';
+import { restPose } from 'roamwright/motion/people/pastimes.js';
+import { foldSkirt } from 'roamwright/motion/people/seated-skirt.js';
+
+const body = bindBody(),
+  back = { rotation: { x: 0, y: 0, z: 0 }, scale: { x: 1, y: 1, z: 1 } }; // the bone, which turns where the thighs do
+restPose(body, 'sit', { t: 0, own: 0, rest: 0, shift: 0 });
+foldSkirt(back, body);
+```
+
+**Gives back:** How far it lies, 0 hanging to 1 pressed on the seat.
 
 ## A skull of my own, of a person or a beast
 
@@ -4902,6 +5165,23 @@ onFrame(seconds => screens.update(seconds, 0.2)); // the day, from 1 at noon to 
 ```
 
 **Gives back:** The screens. `update` once a frame: at which second, and how much day there is, 1 to 0; it films the cast it was given by `setCast` too. **Shown by:** [times-square/world.js](../../examples/times-square/world.js).
+
+## A square, a court or a walk on a slope, paved from steps to steps in level terraces
+
+`steppedPaving` of `geometry/ground/stepped-paving.js`. The height of a broad paving with steps in it: it meets what lies round it, both ends of every flight and the sill of every door, and runs smoothly from one to the other, without the bumps of the land under it. Worker-safe.
+
+```js
+import { steppedPaving } from 'roamwright/geometry/ground/stepped-paving.js';
+
+// a yard that falls by one flight; `grade` goes among the `grades` of `layGround`, before the landings of its steps
+const grade = steppedPaving({
+  points: [[0, 0], [0, 30], [20, 30], [20, 0]],
+  heightAt: (x, z) => z * -0.05,
+  flights: [{ from: [10, 14], to: [10, 16], width: 6, y0: -0.4, y1: -1.2 }],
+});
+```
+
+**Gives back:** A grade for `layGround` and `workedHeights`. **Shown by:** [bilkent/ground.js](../../examples/bilkent/ground.js).
 
 ## A squat tower of rough slabs, a broch, a hunched or bowed wall, fossils in a stone face
 
@@ -5246,7 +5526,7 @@ put(room.B.wood, room, 1.2, 0, 0.4, 0.5, 0.45, 0.5, [0.14, 0.07, 0.03]); // a st
 bar(room, 1.2, 0.4, 0.25, 0.25); // which nobody walks through
 ```
 
-**Gives back:** The room: `{ id, O, g, detail, solid, fireboxes, windows, lamps, occluders, doors, wallSpans, tops, maxTopY, B }`, `B` its builders by surface. **Shown by:** [scenes-room.js](../../examples/scenes-room.js).
+**Gives back:** The room: `{ id, O, g, detail, solid, fireboxes, windows, lamps, occluders, doors, wallSpans, tops, seats, maxTopY, B }`, `seats` where one can sit (`furnish`), `B` its builders by surface. **Shown by:** [scenes-room.js](../../examples/scenes-room.js).
 
 ## A thing set on a beast's head, by the head's own lengths
 
@@ -5409,6 +5689,22 @@ const models = [{ near: new THREE.SphereGeometry(2, 24, 16), far: new THREE.Sphe
 
 **Gives back:** The cells, their plain copies hidden until a note's reader shows them.
 
+## A town's wall or a cloister of domed rooms, seen from far away
+
+`frameOf` of `geometry/towns/far-shore-parts.js`. Parts of a far shore (`buildFarShore`), seen from half a kilometre and more: a town's wall with its towers, and a court of small domed rooms. Worker-safe.
+
+```js
+import { CityFaces } from 'roamwright/geometry/builder/city-surface.js';
+import { farCells, farWall, frameOf } from 'roamwright/geometry/towns/far-shore-parts.js';
+
+const faces = new CityFaces();
+faces.place(frameOf({ x: 0, z: -900 }, 12));
+farCells(faces, { width: 40, deep: 34 }); // a school or an inn
+farWall(faces, { line: [[-80, -700], [90, -720]], height: 10 }, { heightAt: () => 2 });
+```
+
+**Gives back:** Its place, the way along its front and the way out of it.
+
 ## A travois, a drag sledge of poles for a wounded or a sleeping person
 
 `buildTravois` of `geometry/props/travois.js`. A travois: two shafts with leather webbing laced between them and a bar lashed across at either end, slings at its head for those who draw it; and the straps that hold somebody on it, by themselves, for they may be cut or snap. Both are laid against the back of whoever lies on it: heels at the origin, head up y, face to +z.
@@ -5546,9 +5842,9 @@ console.log(way.down > 1); // true: half a second into its fall
 
 **Gives back:** `at`: how far it has gone out over the edge, how far down, and how far it has turned over, so long after it is let go; `falls`: when it leaves the edge.
 
-## A waiter with a tray, a street seller or a street musician among a town's people
+## A waiter with a tray, a street seller, a street musician or an angler among a town's people
 
-`tradesOf` of `geometry/people/street-trades.js`. Those whose work is in the streets of today, as looks beside the everyday ones (looks-today.js): a waiter with a tray, sellers in their aprons' colours, a player with a long-necked lute, one in a cap and one in a scarf. They are met only where a world puts them, by the part they have there: a seat whose `role` is `serve`, `sell` or `play` (`createOpenWalkers`' `seats`).
+`tradesOf` of `geometry/people/street-trades.js`. Those whose work is in the streets of today, as looks beside the everyday ones (looks-today.js): a waiter with a tray, sellers in their aprons' colours, a player with a long-necked lute, one in a cap and one in a scarf, and anglers with their rods. They are met only where a world puts them, by the part they have there: a seat whose `role` is `serve`, `sell`, `play` or `fish` (`createOpenWalkers`' `seats`).
 
 ```js
 import { tradesOf } from 'roamwright/geometry/people/street-trades.js';
@@ -5757,6 +6053,19 @@ coneRoof(into, { at: eaves.at, fits: eaves, rise: 3, roof: 0x8c4c38 });
 ```
 
 **Shown by:** [small-world-mill.js](../../examples/small-world-mill.js).
+
+## A waste bin with a lid or a bag, a wet floor sign, a mop and bucket
+
+`lidBin` of `geometry/props/cleaning-parts.js`. What a house is kept clean with: a bin with its lid, square on wheels or round with a bag in it, the folded sign that warns of a wet floor, a mop in its bucket. Each stands upright at its joint, x across and its front to +z.
+
+```js
+import { GeometryBuilder } from 'roamwright';
+import { lidBin, mopBucket } from 'roamwright/geometry/props/cleaning-parts.js';
+
+const into = new GeometryBuilder();
+lidBin(into, { round: true, wide: 0.5, high: 0.7, opened: 0 });
+mopBucket(into, { color: 0x2f6fb0 });
+```
 
 ## A waterskin or a wineskin lying in a camp, in a boat or on a saddle, full or empty
 
@@ -6851,6 +7160,21 @@ boxSeat(yard, { at: front.at, fits: front });
 roofRail(yard, { at: top.at, fits: top });
 ```
 
+## Drops of rain that glitter in the light under street lamps
+
+`createLampDrizzle` of `rendering/towns/lamp-drizzle.js`. The rain that is seen under the lamps of a town by night: in the light that falls from each a cone of fine drops, brightest right under the lamp and lost before it comes to the ground. One draw for all lamps, and none by day or when it is dry.
+
+```js
+import { cityUniforms } from 'roamwright/rendering/towns/city-material.js';
+import { createLampDrizzle } from 'roamwright/rendering/towns/lamp-drizzle.js';
+
+const drizzle = createLampDrizzle({ lamps: [{ x: 4, y: 7.5, z: -2, high: 7.5 }], uniforms: cityUniforms() });
+scene.add(drizzle.mesh);
+drizzle.update(12.5, 0.8); // each frame: the clock, and how hard it rains
+```
+
+**Gives back:** `update`, once a frame: the clock, and how hard it rains, 0 to 1. **Ends:** `dispose()`.
+
 ## Dry stream beds and the trails of herds over a plain
 
 `createLandTrails` of `geometry/land/land-trails.js`. The dry beds water has left across a plain and the trails its herds have worn.
@@ -6957,6 +7281,23 @@ const sheet = createLandSheet({ x0: -640, z0: -640, spacing: 10, stride: 129, ce
 bakeSheetRows(sheet, 0, 129, (land, k, x, z) => (land.heights[k] = 8 + 4 * Math.sin(x / 90)));
 bakeSheetNormals(sheet);
 ```
+
+## Fallen leaves, chewing gum, cigarette ends, scraps and stains on a square, a pavement or a platform
+
+`strewPaving` of `geometry/ground/strewn-paving.js`. What lies on paving that people use: leaves under the trees and blown together along kerbs and steps, chewing gum trodden flat, cigarette ends, a ticket or a cup, and the stains of years, darker where things drip and stand. Numbers for two meshes; `createStrewnPaving` (rendering/land/strewn-paving.js) draws them.
+
+```js
+import { strewPaving } from 'roamwright/geometry/ground/strewn-paving.js';
+
+const { things, films } = strewPaving({
+  groundAt: () => 0,
+  leaves: [{ x: 4, z: 2, reach: 5, count: 200, colours: [0x7a3325, 0x9a5a2c] }], // under a tree
+  kerbs: [{ line: [[-20, 9], [20, 9]], each: 6, reach: 0.5 }], // leaves blown against it, so many a metre
+  trodden: [{ points: [[-20, -9], [20, -9], [20, 9], [-20, 9]], gum: 0.5, ends: 0.05, papers: 0.004, stains: 0.03 }], // so many a square metre
+});
+```
+
+**Gives back:** `things` lie on the paving, their colours linear; `films` are in it, their colours with a fourth number, how much they cover.
 
 ## Far fields, some green and some ripe, as the colours of a plain
 
@@ -7423,6 +7764,19 @@ const husk = createLitRimStone({ opacity: 0.4 }); // seen through, but for its r
 
 **Gives back:** Two of one look share their program.
 
+## Ladles on a rail, knives on a rack, a chopping board, a pile of plates, a rack of glasses, bottles on a shelf, salt and napkins, a price card
+
+`hookRail` of `geometry/props/cookware-parts.js`. What lies and hangs about where many are cooked for: a rail of ladles, a rack of knives, a board with something cut on it, dishes in a pile, glasses in a rack, a stand with salt and napkins, a card that tells a price. Each stands upright at its joint, x across and its front to +z.
+
+```js
+import { GeometryBuilder } from 'roamwright';
+import { dishPile, hookRail } from 'roamwright/geometry/props/cookware-parts.js';
+
+const into = new GeometryBuilder();
+dishPile(into, { count: 30, wide: 0.24 }); // plates
+hookRail(into, { wide: 0.8, tools: ['pan', 'pan', 'whisk'] }); // its joint is on the wall
+```
+
 ## Leaves on a tree or a shrub of my own, a dry palm frond on the ground
 
 `leafClump` of `geometry/props/leaf-parts.js`. Leaves on a bough, for a tree that is written into the same shape as what stands about it: a clump of single leaves near by, and one soft mass of them from afar. (The trees of a wood, drawn by the thousand, are `growTree`'s: geometry/plants/tree-grow.js.)
@@ -7554,7 +7908,7 @@ const marks = roadMarks([
 const ground = layGround({ heightAt: () => 0, rect: { x0: -8, z0: -8, x1: 24, z1: 96 }, areas: marks, base: { surface: 'asphalt', colour: 0x4a4a4c } });
 ```
 
-**Gives back:** Areas for `layGround`; they come after the road's and the pavement's own, which they lie on. **Shown by:** [bilkent/ground.js](../../examples/bilkent/ground.js), [times-square/ground.js](../../examples/times-square/ground.js).
+**Gives back:** Areas for `layGround`; they come after the road's and the pavement's own, which they lie on. **Shown by:** [bilkent/ground.js](../../examples/bilkent/ground.js), [istanbul-today/streets.js](../../examples/istanbul-today/streets.js).
 
 ## Meat for many, cooked over an open fire
 
@@ -7829,7 +8183,7 @@ const sight = createRoomSight(readBuilding({
 sight.look({ eye: [4, 1.7, 3], matrix, reach: 40 }); // `matrix`: the camera's projection times its view; a Set of the numbers of the cells that are seen
 ```
 
-**Gives back:** `look` takes the eye in the plan's frame, the matrix from that frame to the picture (sixteen numbers, column by column), how far off a window is still looked through from outside (40 metres), and which doors are shut and not seen through; its set is its own and changes with the next look. `cellAt` is the cell a point is in, null out of doors. `next` has the cells beside each.
+**Gives back:** `look` takes the eye in the plan's frame, the matrix from that frame to the picture (sixteen numbers, column by column), how far off a window is still looked through from outside (40 metres), and which doors are shut and not seen through; its set is its own and changes with the next look. `cellAt` is the cell a point is in, null out of doors. `next` has the cells beside each, `wide` those of them that lie behind an open side.
 
 ## Outcrops and fallen rock along the uphill side of a mountain road
 
@@ -7905,6 +8259,36 @@ const clock = createDailyClock({ getFrame: () => frame, getHour: () => hour });
 
 **Gives back:** `hourNow()`, `clockTurned()`, `isOut(...)` and `shareOut(...)`, who or how many are out at that hour, and `hoursApart(a, b)`.
 
+## People who read, write, eat, lie on the grass, sit cross-legged, lean at a wall
+
+`restPose` of `motion/people/pastimes.js`. What people do who stay in a place for a while: how the body rests (cross-legged on a lawn, on the back, on the front over a book, leaning at a wall, beside the seat and the ground of body-poses.js) and what the hands are at meanwhile (reading, writing, typing, eating, talking, listening). The two are told apart, so whoever sits, lies or leans can read; what they read is drawn where the pose has it (`thingOf`). How one sits down there and gets up again is in settling-down.js. The arms are brought to their places once for a body (arm-to-place.js); a frame only sets them.
+
+```js
+import { bindBody } from 'roamwright/geometry/bodies/skeleton.js';
+import { poseHands, restPose } from 'roamwright/motion/people/pastimes.js';
+
+const body = bindBody(),
+  now = { t: 12, own: 0.4, rest: 0, shift: 0 };
+restPose(body, 'prone', now); // on the front, up on the elbows
+poseHands(body, 'prone', 'read', now);
+```
+
+## People who sit down, lie down and get up again
+
+`standsBefore` of `motion/people/settling-down.js`. Sitting down and getting up again: on a seat, on the ground or a step, onto the back, onto the front over hands and knees, against a wall. A body goes from how it stands to how it rests (pastimes.js) and back, its feet staying where they are until its weight is off them.
+
+```js
+import { bindBody } from 'roamwright/geometry/bodies/skeleton.js';
+import { settlePose, settlesIn, standsBefore } from 'roamwright/motion/people/settling-down.js';
+
+const body = bindBody(),
+  now = { t: 12, own: 0.4, rest: 0, shift: 0 };
+standsBefore('sit'); // 0.6: where one stands, metres before the seat
+settlePose(body, 'sit', 0.7 / settlesIn('sit'), now); // 0.7 s into it
+```
+
+**Gives back:** Metres; less than 0 behind it, where one goes down on hands and knees first.
+
 ## People with four arms, or six
 
 `growArms` of `geometry/people/more-arms.js`. Further pairs of arms, for a people whose row says at which heights its `shoulders` are: [1.43, 1.2] is somebody with four arms. Each pair is the person's own arms once more, with their skin, their sleeves and their hands, on bones of its own.
@@ -7950,6 +8334,24 @@ const clearings = createClearings({ fade: 60 });
 clearings.set([[0, 0, 40]]); // forty metres about the well
 clearings.clearOf(70, 0); // half way back to what covers the land
 ```
+
+## Places for people to sit in a ring, on a step, on a wall, about a lawn
+
+`ringOf` of `motion/towns/place-spots.js`. Where people come to rest about a place, as groups of spots for `createPlacePeople`: a ring on a lawn or on a square, a row along a step, a wall or a kerb, the places round a bench that is told, people strewn over a lawn.
+
+```js
+import { onFlight, ringOf, rowAlong, strewn } from 'roamwright/motion/towns/place-spots.js';
+
+const stays = [
+  ringOf({ x: 4, z: 8, count: 4, wide: 0.9, rest: 'cross' }), // four on the grass
+  ringOf({ x: -6, z: 2, count: 3, wide: 0.6, rest: 'talk' }), // three who stand and talk
+  ...rowAlong({ line: [[0, 0], [9, 0]], y: 0.48, perch: 0.48, rest: 'ground' }), // on a low wall, their feet on the ground
+  ...onFlight({ from: [0, -4], to: [0, -7], y0: 0, y1: 1.5, steps: 10, width: 9, count: 5 }), // at the sides of a stair, where nobody walks
+  ...strewn({ area: [[10, 10], [30, 10], [30, 30], [10, 30]], count: 8, seed: 3 }),
+];
+```
+
+**Shown by:** [bilkent/life/entrances.js](../../examples/bilkent/life/entrances.js), [bilkent/life/outdoors.js](../../examples/bilkent/life/outdoors.js).
 
 ## Plain painted things, or far stand-ins, with no texture
 
@@ -8120,6 +8522,21 @@ import { GeometryBuilder } from 'roamwright';
 import { pairOfScales } from 'roamwright/geometry/props/scales-part.js';
 
 const { pans } = pairOfScales(new GeometryBuilder(), { high: 0.5, tips: 0.12, metal: 0xb49658 }); // `pans[0]` is the lower one
+```
+
+## Scooters and motorbikes parked along a street
+
+`layScooter` of `geometry/towns/scooter.js`. Small motorcycles as they stand at every kerb of a southern town: a scooter with its shield, a courier's with his box, a motorbike. One is a form of a few numbers, built about its frame's origin with its nose along the frame, leaning on its stand. Worker-safe.
+
+```js
+import { CityFaces } from 'roamwright/geometry/builder/city-surface.js';
+import { SCOOTERS, layScooter } from 'roamwright/geometry/towns/scooter.js';
+
+const faces = new CityFaces();
+faces.place({ x: 4, y: 0, z: 2, ax: 1, az: 0, nx: 0, nz: 1 });
+layScooter(faces, SCOOTERS.scooter);
+layScooter(faces, { ...SCOOTERS.courier, paint: 0x2f6f9a });
+layScooter(faces, SCOOTERS.motorbike);
 ```
 
 ## Scree, grit and pebbles on a rock, seen from near by only
@@ -8775,7 +9192,7 @@ buildGarland(faces, { ...span, hangs: 'none', sag: 0.15, thick: 0.012 }); // a w
 buildGarland(faces, { from: [0, 0.95, 4], to: [2, 0.95, 4], hangs: 'none', sag: 0.22, thick: 0.022, line: 0x7a1f28, posts: 0.95 }); // a rope for a queue
 ```
 
-**Shown by:** [istanbul-today/square.js](../../examples/istanbul-today/square.js), [istanbul-today/world.js](../../examples/istanbul-today/world.js).
+**Shown by:** [istanbul-today/quay.js](../../examples/istanbul-today/quay.js), [istanbul-today/square.js](../../examples/istanbul-today/square.js).
 
 ## Tables and chairs of a cafe on a pavement, a terrace or a square
 
@@ -8792,7 +9209,7 @@ buildTableSet(faces, { x: 6, y: 0, z: 0, size: 0.55, height: 0.46, seats: 3, cha
 const seats = tableSeats({ x: 0, y: 0, z: 0 }); // [{ x, y, z, yaw }, ...]
 ```
 
-**Gives back:** One a chair; none at a stool, which is too low for the pose. **Shown by:** [istanbul-today/square.js](../../examples/istanbul-today/square.js).
+**Gives back:** One a chair. At a low stool one sits as on a step (`role: 'ground'`), the feet `perch` metres lower than the stool. **Shown by:** [istanbul-today/quay.js](../../examples/istanbul-today/quay.js), [istanbul-today/square.js](../../examples/istanbul-today/square.js).
 
 ## Tall grass that does not hide a film's people
 
@@ -9057,7 +9474,7 @@ const sites = [fireOnCoals({ x: 0, y: 0.6, z: 0 })],
   schedule = createSiteSchedule();
 ```
 
-**Gives back:** The site, for the world's list.
+**Gives back:** The site, for the world's list. **Shown by:** [istanbul-1580/world.js](../../examples/istanbul-1580/world.js).
 
 ## The floor underfoot and the sounds about, the same question in a land and in a room
 
@@ -9321,6 +9738,23 @@ import { lightCase } from 'roamwright/geometry/props/electric-parts.js';
 lightCase(new GeometryBuilder(), { wide: 0.6, deep: 0.6, front: 'slats' }); // an office's
 lightCase(new GeometryBuilder(), { wide: 0.18, deep: 1.5, front: 'tubes', tubes: 1, drop: 0.6 }); // a workshop's, on two wires
 ```
+
+## The land made to come up to every door of a house, and paths that begin at its steps
+
+`doorsOut` of `geometry/premises/doors-out.js`. The doors of a building that lead out onto the land, where they stand in the world, and the ground before them. Worker-safe.
+
+```js
+import { doorsOut, placeBefore } from 'roamwright/geometry/premises/doors-out.js';
+
+// a level place before each door of a plan, among the `grades` of `layGround`
+const plan = {
+  ...{ name: 'store', at: [40, 10], y: 2, outline: [[0, 0], [0, 8], [12, 8], [12, 0]] },
+  storeys: [{ height: 3.4, rooms: { name: 'store', doors: [{ at: [6, 8], wide: 1.8 }] } }],
+};
+const grades = doorsOut(plan).map(door => placeBefore(door));
+```
+
+**Gives back:** Those that open: their middles, halfway through the wall, and sills in the world, the way out of them, and how broad a way to them is. **Shown by:** [bilkent/ground.js](../../examples/bilkent/ground.js).
 
 ## The largest box in a room of any outline, and its bays
 
@@ -9732,6 +10166,23 @@ const line = new Mesh(drawnLine(strokes, { thick: 0.02, color: [0.2, 0.13, 0.06]
 
 **Gives back:** With places, normals and colours.
 
+## The shortest way on foot through the lanes of a map, a line of their own for each who walks
+
+`footNet` of `motion/towns/foot-net.js`. The ways on foot of a map as a net: where they meet, the shortest way from one place on them to another, and a line of one's own laid along them, round what stands there and in from the walls. For whoever moves people on foot without pavements (open-walkers.js, place-people.js).
+
+```js
+import { createFootLayer, createFootRoutes, footNet } from 'roamwright/motion/towns/foot-net.js';
+import { footWay } from 'roamwright/motion/towns/pavement-ways.js';
+
+const net = footNet([{ line: [[0, 0], [40, 0]], width: 4 }, { line: [[40, 0], [40, 30]] }]),
+  { nearest, route } = createFootRoutes(net),
+  { lay } = createFootLayer({ heightAt: () => 0 }),
+  way = footWay(); // pavement-ways.js
+for (const { link, from, to } of route(nearest(2, 1), nearest(40, 28))) lay(way, net.links[link], from, to, 0.4);
+```
+
+**Gives back:** `nodes`, `links`. **Shown by:** [bilkent/life/outdoors.js](../../examples/bilkent/life/outdoors.js).
+
 ## The skeleton of a great beast or a dragon, standing
 
 `standingBones` of `geometry/props/standing-bones.js`. The bones of a great beast that went on two legs like a bird, stood up again as it walked: thigh, shin and long foot, toes with their talons, the hips, a spine with its ribs and a tail that goes where there is room for it. For a hall of learning, a hunter's gate, a dragon's grave.
@@ -9968,6 +10419,21 @@ ride(); // each frame, after her matrix was set
 ```
 
 **Gives back:** The group to fill, and what says that the matrix is another.
+
+## Things set or strewn along a quay, a road or a wall
+
+`placesBeside` of `geometry/towns/beside-line.js`. Places beside a line: along a quay, a road or a wall, one every so many metres, each looking over the line; and things strewn there by chance. For `things` of a planned quarter, birds on an edge, lamps, boats. Worker-safe.
+
+```js
+import { placesBeside, strewBeside } from 'roamwright/geometry/towns/beside-line.js';
+
+const kerb = [[0, 9], [40, 9], [60, 14]];
+placesBeside([[0, 0], [60, 0]], 3, 9); // seats every 9 m, 3 m behind a quay's edge
+strewBeside([[0, 0], [60, 0]], { kind: 'nets', every: 10, back: [1.4, 4.5], seed: 3 }); // rows for `planMappedQuarter({ things })`
+strewBeside(kerb, { kind: 'bags', every: 14, back: [0.4, 0.6], turns: 0.2, taken: 0.4, seed: 8 });
+```
+
+**Gives back:** `[x, z, yaw]` of each: it looks over the line. **Shown by:** [istanbul-today/birds.js](../../examples/istanbul-today/birds.js), [istanbul-today/quay.js](../../examples/istanbul-today/quay.js).
 
 ## Things strewn at random that must not lie on each other
 
@@ -10370,6 +10836,19 @@ surf.breakers(bay, [[-200, -20], [20, 200]]); // none before the quay between th
 
 **Gives back:** `beachAt` is how much of the shore a point so many metres inland is, for the ground's `aBeach`; `sand` lays the swash into the ground's standard material (a plain one of vertex colours, if none is given), before anything else patches it; `breakers(parent, [[from, to], ...], dress)` lays the white water along those stretches of the shore, its material handed to `dress` first.
 
+## What a statue, a column, a cross or a trophy stands on: steps, a spreading foot, a shaft
+
+`spreadFoot` of `geometry/props/monument-parts.js`. What a monument stands on, block by block: steps all round, a foot that spreads in a hollow curve, a shaft with its edges taken off, square, of many sides or round, and the words cut into it (`letterRow`). Each has the joint `top`, where the next one stands.
+
+```js
+import { GeometryBuilder } from 'roamwright';
+import { buildThing } from 'roamwright/geometry/props/thing-kinds.js';
+import { spreadFoot } from 'roamwright/geometry/props/monument-parts.js';
+
+spreadFoot(new GeometryBuilder(), { wide: 3, top: 2.2, high: 0.8, sides: 8 }); // under a column with eight sides
+buildThing(new GeometryBuilder(), 'monumentBase', { steps: { count: 3 }, name: { text: 'LIBERTY' }, words: null });
+```
+
 ## What grows on each square of a wide farmland, in a byte or two
 
 `softenFieldCoverage` of `geometry/towns/field-map.js`. The map of a farmed land as the ground's shader reads it, a few bytes to a square: what grows there, where a path runs.
@@ -10486,7 +10965,7 @@ const glassUniforms = cityGlassUniforms(cityUniforms(), texture), // the sky the
 glassUniforms.uAwake.value = awakeAt(21.5); // how many rooms are alight at half past nine
 ```
 
-**Gives back:** The share of rooms alight at home, then in offices, 0 to 1: homes fill towards evening and go to bed round midnight, offices empty as they do, but for who works late and who cleans; before the sun is up the first are at breakfast, and the offices fill after them. **Shown by:** [istanbul-today/air.js](../../examples/istanbul-today/air.js), [istanbul-today/world.js](../../examples/istanbul-today/world.js).
+**Gives back:** The share of rooms alight at home, then in offices, 0 to 1: homes fill towards evening and go to bed round midnight, offices empty as they do, but for who works late and who cleans; before the sun is up the first are at breakfast, and the offices fill after them. **Shown by:** [istanbul-today/world.js](../../examples/istanbul-today/world.js), [modern-town/world.js](../../examples/modern-town/world.js).
 
 ## Winged monkeys, or an ape with a bat's wings
 

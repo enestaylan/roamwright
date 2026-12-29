@@ -24,6 +24,7 @@ import { lineCrossing, polygonArea } from '../../math/plane/polygon.js';
 import { overlapsOf } from '../../math/plane/shared-edges.js';
 import { SLAB } from './building-plan.js';
 import { columnsOf, floorOf, railsOf } from './building-solids.js';
+import { stripedFloor } from './floor-stripes.js';
 import { buildRail } from './level-faces.js';
 import { buildRoofLightShaft, roundRoofLights } from './roof-lights.js';
 import { archesIn } from './plan-walls.js';
@@ -90,6 +91,29 @@ export function innerWalls({ walls }, room) {
       return { ...piece, inner: [start.after ?? start, end.before ?? end] };
     });
   });
+}
+
+// The corners of the step by which two pieces of one line are joined. Where a wall goes on as an open side, the step goes round the end of the wall that comes in
+// between from the other side: else one sees into it past its end.
+function stepBetween({ walls }, piece, next) {
+  const [from, to] = [piece.inner[1], next.inner[0]],
+    opens = [piece, next].map(({ wall }) => wall.kind === 'open');
+  if (farFrom(from, to) < 0.005 || (opens[0] && opens[1])) return [];
+  if (!opens[0] && !opens[1]) return [from, to];
+  const { a, b } = opens[0] ? next : piece,
+    long = farFrom(a, b),
+    way = [(b[0] - a[0]) / long, (b[1] - a[1]) / long],
+    ends = opens[0] ? a : b,
+    deep = Math.max(
+      0,
+      ...walls
+        .filter(({ kind, from, to }) => kind !== 'open' && [from, to].some(point => farFrom(point, ends) < 0.02))
+        .filter(({ from, to, length }) => Math.abs((to[0] - from[0]) * way[0] + (to[1] - from[1]) * way[1]) < length * 0.7)
+        .map(({ thick, kind }) => (kind === 'outer' ? thick : thick / 2)),
+    ),
+    out = opens[0] ? -deep : deep,
+    past = ([x, z]) => [x + way[0] * out, z + way[1] * out];
+  return [from, past(from), past(to), to];
 }
 
 // The light that comes in by an opening, for the bake.
@@ -224,8 +248,17 @@ export function buildCell(building, cell, { bars = 0x33363a } = {}) {
       Object.assign(box, { x0: Math.min(box.x0, x), x1: Math.max(box.x1, x), z0: Math.min(box.z0, z), z1: Math.max(box.z1, z) });
     faces.place(wallFrame([0, 0], [1, 0], 0).frame, OPEN_SKY);
     if (!room.over) {
-      use(faces, room.floor);
-      for (const piece of gridded(floorOf(room, within))) level(faces, piece, room.y, 1);
+      const { stripes } = room.floor,
+        whole = floorOf(room, within),
+        { own, other } = stripes ? stripedFloor(whole, stripes) : { own: whole, other: [] };
+      for (const [stuff, parts] of [
+        [room.floor, own],
+        [{ ...room.floor, ...stripes }, other],
+      ]) {
+        // prettier-ignore
+        use(faces, stuff);
+        for (const piece of gridded(parts)) level(faces, piece, room.y, 1);
+      }
     }
     const covered = room.isOpenAbove
       ? []
@@ -267,12 +300,14 @@ export function buildCell(building, cell, { bars = 0x33363a } = {}) {
       line.forEach((piece, i) => {
         buildInnerWall(piece, { room, foot, top });
         const next = line[(i + 1) % line.length],
-          [from, to] = [piece.inner[1], next.inner[0]];
-        if (farFrom(from, to) < 0.005 || piece.wall.kind === 'open' || next.wall.kind === 'open') return;
-        const { frame, length } = wallFrame(to, from, 0);
-        faces.place(frame, OPEN_SKY);
-        use(faces, room.wall);
-        faces.panel(0, foot, length, top);
+          turns = stepBetween(building, piece, next);
+        for (let k = 1; k < turns.length; k++) {
+          const { frame, length } = wallFrame(turns[k], turns[k - 1], 0);
+          if (length < 0.005) continue;
+          faces.place(frame, OPEN_SKY);
+          use(faces, room.wall);
+          faces.panel(0, foot, length, top);
+        }
       });
     for (const { x, z, wide, round, told } of columnsOf(room)) {
       faces.place({ x, y: 0, z, ax: 1, az: 0, nx: 0, nz: 1 }, OPEN_SKY);
@@ -395,7 +430,7 @@ export function buildCell(building, cell, { bars = 0x33363a } = {}) {
   }
   for (const rail of railsOf(building)) {
     const [isWithin, isBefore] = [rail.room, rail.before].map(id => rooms[id]?.cell === cell.id);
-    if (isWithin) buildRail(faces, rail, building.style.rail, { front: isBefore || rail.before === undefined });
+    if (isWithin) buildRail(faces, rail, building.style.rail, { front: isBefore || rail.before === undefined, panes });
     // the closed side of a balcony is lit by what it hangs in
     else if (isBefore && building.style.rail.filled) buildRail(faces, rail, building.style.rail, { back: false });
   }

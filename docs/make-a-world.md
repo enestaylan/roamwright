@@ -83,6 +83,48 @@ const world = await createWorld({ ...place, sky: { hour: 9.5, dayMinutes: 33 } }
 window.world = world; // to try things from the browser's console: world.sky.setHour(21)
 ```
 
+`title.js` is what stands on the page while the rest is made: its words, and a picture behind them, drawn from this list.
+
+```js
+/** Its title, which stands on the page before the rest is there. @module */
+
+/** The words, and the picture behind them. Sizes are shares of the screen. */
+export const TITLE = {
+  name: 'The valley',
+  sub: 'A street of ten houses between the hills',
+  backdrop: {
+    layers: [
+      { kind: 'sky' },
+      { kind: 'clouds' },
+      { kind: 'hills', height: 0.3, top: 0.44, colours: ['#9fb4b8', '#c3cfc4'] },
+      { kind: 'hills', height: 0.24, top: 0.58, colours: ['#a3b48c', '#bcc79a'] },
+      {
+        kind: 'skyline',
+        base: 0.92,
+        climb: [[0, 0.09], [0.4, 0.02], [1, 0.1]], // prettier-ignore
+        ground: ['#a7b27a', '#7f9058'],
+        of: [
+          'ground',
+          { form: 'trees', count: 26, high: [0.045, 0.085] },
+          {
+            form: 'houses',
+            from: 0.2,
+            to: 0.84,
+            below: 0.02,
+            wide: [0.05, 0.066],
+            high: [0.036, 0.046],
+            roof: 'gable',
+            window: [0.015, 0.018],
+            full: 0.6,
+          },
+          { form: 'trees', count: 9, high: [0.06, 0.1], foot: 0.09 },
+        ],
+      },
+    ],
+  },
+};
+```
+
 `index.html` is all the page there is. The import map tells the browser where the two packages lie.
 
 ```html
@@ -106,6 +148,12 @@ window.world = world; // to try things from the browser's console: world.sky.set
   </head>
   <body>
     <noscript><h1>The valley</h1></noscript>
+    <script type="module" data-title="./title.js">
+      import { openTitle } from 'roamwright/rendering/pages/open-title.js';
+      import { TITLE } from './title.js';
+
+      openTitle(TITLE);
+    </script>
     <script type="module" src="./world.js"></script>
   </body>
 </html>
@@ -204,6 +252,37 @@ await createWorld({
 On such ground stands **a true square of a town of today**: `roadMarks` (`geometry/ground/road-marks.js`) paints its lines and crossings, `stepStand` (`geometry/towns/step-stand.js`) builds a flight of steps to sit on, `buildHouse` (`geometry/towns/city-building.js`) raises each house from its own plan, in one mass or in `tiers`, and `planSkyline` (`geometry/towns/skyline.js`) lays the city beyond. `createLitScreens` (`rendering/light/lit-screens.js`) hangs moving pictures on any front, and the place has its light from them by night. `footWays` (`geometry/towns/foot-ways.js`) makes the ways people walk of the map's own blocks and crossings, and `mapCrossings` tells the traffic lights of them: `createOpenWalkers` (`motion/towns/open-walkers.js`) then waits at the kerb for its light, and cars wait for who is on the road. The steps' own `seats` are where people sit, `plushCostume` (`geometry/people/costume-heads.js`) dresses who plays to the public, and `createSteam` (`rendering/effects/steam.js`) rises from manholes and food carts. [`examples/times-square/`](https://github.com/enestaylan/roamwright/tree/main/examples/times-square) is one, small enough to read. Where the numbers are open data, `map: { credits: [{ text, url }] }` names whose they are at the foot of the open map.
 
 **Seen from a roof or from the air**, such a town is all towers, roofs and streets to the horizon. `towerStyle` (`geometry/towns/tower-styles.js`) picks a house its way of building by its height and age out of eleven kinds, from brick lofts and stepped cakes of 1930 to glass needles, and `planSkyline` asks it for every house of its own; `masses` in a style say how such a tower steps back, notches its corners, wears a crown and stops for a storey of machines. `fingerPiers` (`geometry/towns/finger-piers.js`) runs piers into a river, and `createCityHorizon` (`rendering/towns/city-horizon.js`) draws the rest of the city, with its cars, parks and water. The shadows of the whole town come with `standCityQuarter`: `shade: { houses }` names more houses that throw one, `shade: null` leaves only the sharp shadow round the visitor. And `air: { light: { clears: 0.9, opposite: 0.6, window: 0.7 } }` lets walls and panes that look away from a low sun stand in the blue of the sky, as towers do; in a narrow street leave them out.
+
+**The people of a place with a day of its own**, a campus, a station, a market, are `createPlacePeople` (`motion/towns/place-people.js`): they come out of one door and go in at another, sit down on benches, steps, a low wall or the grass, read, write, eat and talk there in twos and threes, stand in a line at a kiosk, and get up and go on. How many are about, and how many of them stay, goes by the hour (`lessonHours` empties the lecture rooms at the change); rain sends whoever sits in the open indoors. `ringOf`, `onBench`, `rowAlong` and `strewn` (`motion/towns/place-spots.js`) lay out where they stay. A world takes them as `movers`:
+
+```js
+import { STUDENT_LOOKS } from 'roamwright/geometry/people/looks-students.js';
+import { wardrobeOf } from 'roamwright/geometry/people/peoples-today.js';
+import { lessonHours } from 'roamwright/motion/towns/place-hours.js';
+import { createPlacePeople } from 'roamwright/motion/towns/place-people.js';
+import { ringOf, strewn } from 'roamwright/motion/towns/place-spots.js';
+import { dressedPeople } from 'roamwright/rendering/world/dressed-people.js';
+
+const people = {
+  clothes: [0xd8d4c8, 0x23262e, 0x7d2f34, 0x2f4a6d],
+  createCrowds: dressedPeople({ looks: wardrobeOf({ season: 'warm', looks: STUDENT_LOOKS }) }),
+  movers: ({ groundAt }) => [
+    createPlacePeople({
+      ways: [{ line: [[-40, 0], [0, 0], [40, 0]], width: 5 }], // prettier-ignore
+      doors: [{ x: -40, z: 0 }, { x: 40, z: 6, yaw: Math.PI, busy: 2 }], // prettier-ignore
+      stays: [
+        ringOf({ x: 4, z: 9, count: 3, rest: 'cross', at: { chat: 3, eat: 1 } }),
+        ...strewn({ area: [[8, 6], [8, 24], [30, 24], [30, 6]], count: 12, seed: 4 }), // prettier-ignore
+      ],
+      heightAt: groundAt,
+      day: { out: lessonHours({ first: 8.5, long: 5 / 6, gap: 1 / 6, count: 9 }), stay: 0.5 },
+      count: 80,
+    }),
+  ],
+};
+```
+
+`test/place-people.html` is such a square, and `test/place-people.html?poses` shows every way of resting beside every thing hands do there. No two who sit side by side sit alike: each has a way of their own out of `REST_WAYS` (`motion/people/rest-ways.js`: a leg over the other, back on the hands, the elbows on the knees), which a world adds rows to; a skirt lies on the thighs, and a laptop on the lap as it slopes. In a building's rooms the same people sit at its own desks: [Whoever is in it](walk-in-buildings.md#whoever-is-in-it).
 
 **The roads** are lines of two points or more, `width` metres wide, of `earth` or of `cobbles`. **The houses** are a number, and then they stand along the roads, or a row each. A row needs `x` and `z`; what else it may say of itself, its forms and its measures, is in the [list of a house's fields](catalogue/lists.md#a-house).
 
@@ -340,13 +419,13 @@ A name, an option or a field of a row that is not there is told in one line, wit
 
 ## 4. Change the page
 
-The page comes with a title, a map (M), a search (`/`), settings (O), the controls (K), buttons for a finger, and a corner that tells the keys, or on a phone what a finger does. What you add stands beside what is there.
+The page comes with a title over a drawn picture, which tells step by step how the world is made and goes by itself; a map (M), a search (`/`), settings (O), the controls (K), buttons for a finger, and a corner that tells the keys, or on a phone what a finger does. What you add stands beside what is there. [Make the page round a world](make-a-page.md) tells of each part, and how the title is there with the page's first bytes.
 
 ```js
 let lanterns = true;
 await createWorld({
   ...place,
-  title: { over: 'A walk through', sub: 'Ten houses and a hill' },
+  title: { over: 'A walk through', sub: 'Ten houses and a hill', waits: true }, // it waits for the visitor to come in
   settings: { rows: [{ name: 'Lanterns', kind: 'switch', get: () => lanterns, set: on => (lanterns = on) }] },
   map: { key: 'Tab', mini: false },
   guide: false,
@@ -354,7 +433,7 @@ await createWorld({
 });
 ```
 
-**A page that is all picture** is `BARE_PAGE`: the keys at the bottom left and the small map at the top right, and neither title nor buttons. The world's `places` are named over their roofs, from as far off as each is tall, and on both maps; a wall that hides a place hides its name, `h` and `far` of its row say otherwise, and `names: false` leaves them out. The small map or `M` opens the whole one, which is moved and zoomed by mouse, by touch and by the arrows, `+` and `-`; `Esc` closes it. On a phone the same corner tells what a finger does in place of the keys; `guide: { touches }` tells it in words of your own. The world opens at the first of its `views`, where the camera drifts slowly until somebody drags, taps or walks. The number keys lead from view to view, and so does the page's address (`#view=roofs`). A thing says what it is when it is tapped or looked at for a moment: each place within its `reach`, and whatever `tells.whatAt` answers for a point. A key of the world's own is a row of `keys`, told with the others: `keys: [['R', 'rain', () => world.sky.holdRain(1)]]`.
+**A page that is all picture** is `BARE_PAGE`: the keys at the bottom left and the small map at the top right, and no buttons. The world's `places` are named over their roofs, from as far off as each is tall, and on both maps; a wall that hides a place hides its name, `h` and `far` of its row say otherwise, and `names: false` leaves them out. The small map or `M` opens the whole one, which is moved and zoomed by mouse, by touch and by the arrows, `+` and `-`; `Esc` closes it. On a phone the same corner tells what a finger does in place of the keys; `guide: { touches }` tells it in words of your own. The world opens at the first of its `views`, where the camera drifts slowly until somebody drags, taps or walks. The number keys lead from view to view, and so does the page's address (`#view=roofs`). A thing says what it is when it is tapped or looked at for a moment: each place within its `reach`, and whatever `tells.whatAt` answers for a point. A key of the world's own is a row of `keys`, told with the others: `keys: [['R', 'rain', () => world.sky.holdRain(1)]]`.
 
 ```js
 import { BARE_PAGE } from 'roamwright/rendering/world/world-parts.js';
@@ -507,6 +586,32 @@ await createWorld({
 
 People, animals, tools, ships, carts and houses to add are in the [catalogue](catalogue/whole.md).
 
+**A square people use** has more than paving. What stands in it is a row each of `buildFitting` (`globe`, `bowl`, `postBin`, `floodlight`, `flagpole`, `pillar`, `board`, `planter`, beside the `bench`, the `bicycles` and the rest of a street); what lies flush in it are areas (`slotDrain`, `ironCover`); what falls and is trodden there is `createStrewnPaving`: leaves under their trees and against kerbs, gum, cigarette ends, scraps and stains. `flowerBed` fills a tree's foot. `fillGap` makes steps as broad as the place between two beds, and `leadToWays` leads a path from every door to the nearest way.
+
+```js
+import { createStrewnPaving } from 'roamwright/rendering/land/strewn-paving.js';
+
+const square = [[-9, -9], [-9, 9], [9, 9], [9, -9]];
+world.worldGroup.add(
+  createStrewnPaving({
+    groundAt: world.land.groundAt,
+    leaves: [{ x: 4, z: 2, reach: 5, count: 200, colours: [0x7a3325, 0x9a5a2c] }],
+    trodden: [{ points: square, gum: 0.4, ends: 0.03, stains: 0.03 }], // so many a square metre
+  }).group,
+);
+```
+
+**A monument** is one call, `createStatue`: whom it shows in the words of a person, or any figure of yours, what it is cast in or hewn from (`bronze`, `copper`, `marble`, `limestone`, `granite`, `gilding`), how tall and how old, what is beside it, and its base (`monumentBase`: `steps`, `foot`, `shaft`, `slab`, `name`, `words`, each a part with its own measures; null leaves out one that nothing else stands on, as the slab). A dressed person takes a second or more to make: have a worker do it (`statueJobs`), and the base stands meanwhile.
+
+```js
+import * as THREE from 'three';
+import { createStatue } from 'roamwright/rendering/people/statue.js';
+
+const urn = new THREE.Mesh(new THREE.LatheGeometry([[0.12, 0], [0.3, 0.3], [0.36, 0.6], [0.2, 0.9], [0.28, 1]].map(([r, y]) => new THREE.Vector2(r, y)), 32));
+const column = createStatue({ figure: urn, stuff: 'marble', tall: 1.1, age: 0.9, base: { sides: 32, steps: { count: 2 }, shaft: { high: 2.2 }, slab: null } });
+world.worldGroup.add(column.group);
+```
+
 **A town of today** stands in a world by one call from its `build`: `standCityQuarter` raises the houses, streets and trees of a quarter, keeps visitors out of its walls, and takes its light from the world's own sky: when its lamps burn, which windows are alight, how wet the streets are and what they mirror. `quarterLand` is the ground under it, with its bounds, its river and its map.
 
 ```js
@@ -528,6 +633,8 @@ await createWorld({
 Its river (`createCityRiver`), its traffic (`createCityTraffic`) and its people (`createStreetLife`) join it by a call each: `examples/modern-town/world.js` has them all on one page. A quarter on the outlines of a true map (`planMappedQuarter`) is given in the same way.
 
 Another town has other habits and other walls: `air: { awake: (hour, out) => out.fill(0.8) }` never sleeps, and `air: { light: { front: [0.82, 0.8, 0.74] }, lampsBurn: dark => (dark > 0.9 ? 1 : 0) }` is a town of white lime whose lamps wait for the night. A harbour wall or a ruin of concrete, without a quarter, takes the same light from `createCityAir`, given its `cityUniforms` alone. `city.air.isDark()` tells the traffic when to light its lamps, and a river takes the hour by `river.light(city.air.water)`.
+
+Its evening has figures of its own. `air: { light: { lampColour: [9.5, 7, 4.5], spill: 1, gleam: 3, rooms: 2.4 } }` says how strong the street lamps are, how much of their light the street throws back at walls, trees and people, how clearly wet asphalt mirrors it, and how bright rooms are; `sky: { palette: GLOW_OVER_TOWN }` (`rendering/towns/city-air.js`) is the night sky over a lit town. In the rain drops fall through the light of each lamp (`createLampDrizzle`). `planQuarter({ stands: roundStops })` puts a stop wherever its trams and buses halt, with people waiting at it; `buildStop` makes one of glass, of boards or a post alone. `createStreetLife({ umbrellas: 0.6, getRain: () => world.sky.env.rain, away: 0.1 })` gives six in ten an umbrella, which goes up as it begins to rain, and lets nine in ten stay out by night.
 
 ## 6. Leave a part out, or make it yourself
 
@@ -612,5 +719,5 @@ For this small place (ten houses, a street, twenty people, day and night, and a 
 
 |                                                      | Lines you write |   Files |
 | ---------------------------------------------------- | --------------: | ------: |
-| This guide: the files as they are laid, data and all |              68 |       4 |
+| This guide: the files as they are laid, data and all |             109 |       5 |
 | The goal                                             |       up to 150 | up to 5 |

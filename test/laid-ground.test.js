@@ -7,7 +7,7 @@ import { basinArea, roundOutline } from '../geometry/ground/basin.js';
 import { gradeWays } from '../geometry/ground/graded-ways.js';
 import { workedHeights } from '../geometry/ground/ground-heights.js';
 import { layGround } from '../geometry/ground/laid-ground.js';
-import { flightsAlong, layFlight } from '../geometry/ground/outdoor-flight.js';
+import { flightsAlong, flightsRound, layFlight } from '../geometry/ground/outdoor-flight.js';
 import { convexParts, cutBy, wayGround } from '../math/plane/polygon-cut.js';
 import { insidePolygon, polygonArea } from '../math/plane/polygon.js';
 import { FORMS } from './laid-ground.js';
@@ -245,6 +245,28 @@ test('a kerb stops where another way of its kind runs in', () => {
   const bars = tops.filter(top => top.every(([x, z]) => Math.abs(x) < 1.9 && z > 2.5 && z < 3.1));
   assert.ok(tops.length > 20);
   assert.equal(bars.length, 0, 'a kerb lies across the mouth of the way');
+});
+
+test('steps bent round a middle rise alike all round, lie edge to edge, and have their rail at the two ends', () => {
+  const told = { round: [2, 1], from: [2, -9], to: [2, -7], y0: -0.8, y1: 0, steps: 5, spread: Math.PI / 2, rail: { at: [0, 1] } },
+    flights = flightsRound(told).map(layFlight),
+    at = (radius, angle) => [2 + Math.cos(angle) * radius, 1 + Math.sin(angle) * radius],
+    levels = flights.map((flight, i) => flight.stepAt(...at(9, -Math.PI * 0.75 + (Math.PI / 2 / flights.length) * (i + 0.5))));
+  assert.ok(flights.length > 8 && levels.every(level => Math.abs(level - levels[0]) < 1e-9), levels.join());
+  for (let i = 0; i + 1 < flights.length; i++)
+    for (const corner of flights[i].outline.filter(
+      ([x, z]) => Math.abs(Math.atan2(z - 1, x - 2) - (-Math.PI * 0.75 + (Math.PI / 2 / flights.length) * (i + 1))) < 1e-6,
+    ))
+      assert.ok(
+        flights[i + 1].outline.some(([x, z]) => Math.hypot(x - corner[0], z - corner[1]) < 1e-6),
+        'no gap between two',
+      );
+  assert.deepEqual(flights.map(({ solids }) => solids.length).filter(Boolean), [1, 1], 'a rail at each end alone');
+  const [first] = flights[0].solids;
+  assert.ok(
+    Math.hypot(first.x - 2, first.z - 1) > 8 && Math.abs(Math.atan2(first.z - 1, first.x - 2) + Math.PI * 0.75) < 0.02,
+    'at its very edge',
+  );
 });
 
 test('a flight has the steps it is told, level landings, and refuses more landing than ground', () => {

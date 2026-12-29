@@ -151,7 +151,8 @@ const barred = (room, x, z) =>
  * @param {import('../builder/assemble.js').Joint} [options.on] What it stands on: a joint of another thing, `table.board.top`.
  * @param {boolean} [options.bars] Whether it bars a walker's way. A thing large enough to does, if it stands on no other and does not hang.
  * @param {import('../../runtime/kinds/kinds.js').KindList} [list] The world's own list, where a page has more than one world.
- * @returns {object} The joints of its parts, for `on`.
+ * @returns {object} The joints of its parts, for `on`. Where one can sit on it is noted in the room's `seats`: `{ thing, x, y, z, yaw, board }`, `y` the height of the seat and `board` that
+ *   of the arm to write on it has, or 0.
  */
 export function furnish(room, name, { x = 0, y = 0, z = 0, yaw = 0, on, bars, ...options } = {}, list) {
   const at = on ? on.at.clone().multiply(standing(x, y, z, yaw)) : standing(room.O.x + x, y, room.O.z + z, yaw),
@@ -216,7 +217,18 @@ export function furnish(room, name, { x = 0, y = 0, z = 0, yaw = 0, on, bars, ..
         }),
       );
     }
+  room.seats?.push(...seatsOf(joints, name));
   return joints;
+}
+
+// Where people sit on a thing: at every joint of its parts called `seat` or `seats`, with the height of the board to write on, where it has one.
+function seatsOf(joints, thing) {
+  const parts = Object.values(joints).flat(),
+    board = joints.arm?.top ? corner.setFromMatrixPosition(joints.arm.top.at).y : 0;
+  return parts
+    .flatMap(part => [part?.seat, ...(Array.isArray(part?.seats) ? part.seats : [])])
+    .filter(seat => seat?.at)
+    .map(({ at: { elements: e } }) => ({ thing, x: e[12], y: e[13], z: e[14], yaw: Math.atan2(e[8], e[10]), board }));
 }
 
 /**

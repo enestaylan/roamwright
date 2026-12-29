@@ -298,7 +298,7 @@ In `createWorld`, each by its name: `false` for none, an object of these options
 
 | Option    | What it is                                                            |
 | --------- | --------------------------------------------------------------------- |
-| `size`    | Side of the land they stand on, round the origin.                     |
+| `size`    | Side of the land they stand on.                                       |
 | `count`   | How many trees.                                                       |
 | `kinds`   | Names of `WORLD_TREES`; those beside each other in the list mix most. |
 | `clearAt` | Whether a tree may stand there.                                       |
@@ -319,16 +319,17 @@ In `createWorld`, each by its name: `false` for none, an object of these options
 
 `standWorldPeople` of `rendering/world/world-people.js`.
 
-| Option         | What it is                                                                                                                                                         |
-| -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `count`        | How many more, planned along the roads: 20, or none beside a list, unless given.                                                                                   |
-| `list`         | People told one by one: rows of `PERSON_FIELDS`.                                                                                                                   |
-| `clothes`      | Colours of their clothes.                                                                                                                                          |
-| `kind`         | What people they are, where a row does not say: one of `PEOPLES`, or of the world's own.                                                                           |
-| `clearAt`      | Whether one may stand there.                                                                                                                                       |
-| `seed`         | Decides what is left to chance; the world's own unless given.                                                                                                      |
-| `crowds`       | More for `createCrowdSystem`: looks, skins, hair, materials ...                                                                                                    |
-| `createCrowds` | Another maker of crowds: `dressedPeople` (dressed-people.js), for people in clothes of the world's own. It is told all that `createCrowdSystem` is, and `workers`. |
+| Option         | What it is                                                                                                                                                             |
+| -------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `count`        | How many more, planned along the roads: 20, or none beside a list, unless given.                                                                                       |
+| `list`         | People told one by one: rows of `PERSON_FIELDS`.                                                                                                                       |
+| `clothes`      | Colours of their clothes.                                                                                                                                              |
+| `kind`         | What people they are, where a row does not say: one of `PEOPLES`, or of the world's own.                                                                               |
+| `clearAt`      | Whether one may stand there.                                                                                                                                           |
+| `seed`         | Decides what is left to chance; the world's own unless given.                                                                                                          |
+| `crowds`       | More for `createCrowdSystem`: looks, skins, hair, materials ...                                                                                                        |
+| `createCrowds` | Another maker of crowds: `dressedPeople` (dressed-people.js), for people in clothes of the world's own. It is told all that `createCrowdSystem` is, and `workers`.     |
+| `movers`       | Gives people who go by their own hours, moved by whoever made them and drawn to `seen` metres past where they are: `createPlacePeople` (motion/towns/place-people.js). |
 
 ### sky
 
@@ -438,19 +439,26 @@ In `createWorld`, each by its name: `false` for none, an object of these options
 
 ### title
 
-`createTitlePage` of `runtime/loading/title-page.js`.
+`createWorldTitle` of `rendering/world/world-title.js`.
 
-| Option     | What it is                                                                                                    |
-| ---------- | ------------------------------------------------------------------------------------------------------------- |
-| `title`    | The world's name.                                                                                             |
-| `over`     | A small line over it.                                                                                         |
-| `sub`      | A line under it.                                                                                              |
-| `links`    | Smaller links under the ways.                                                                                 |
-| `backdrop` | Draws on a canvas behind the words and gives back what ends it; without it the title stands on `--tt-ground`. |
-| `onChoose` | Called in the visitor's own click, which is when a page may begin sound or fill the screen.                   |
-| `onFail`   | Called when a way failed; a text it gives is what the visitor reads.                                          |
-| `fadeMs`   | How long it takes to go, milliseconds.                                                                        |
-| `mount`    | What it is put into; the page's body unless given.                                                            |
+| Option     | What it is                                                                                  |
+| ---------- | ------------------------------------------------------------------------------------------- |
+| `name`     | The world's name.                                                                           |
+| `over`     | A small line over the name.                                                                 |
+| `sub`      | A line under it.                                                                            |
+| `parts`    | What the world is made of (books, islands), in a numbered column.                           |
+| `credits`  | A line that says what the world is after, and the rest behind a word (`titleHtml`).         |
+| `hints`    | Lines of its own in place of the page's keys, `[keys, what they do]`.                       |
+| `links`    | Small links under it all.                                                                   |
+| `opening`  | What the bar says before the first step.                                                    |
+| `light`    | Dark letters on a bright picture, or bright ones on a dark one (`TITLE_LIGHTS`).            |
+| `theme`    | Its colours and letters over those of the light, by the names of `PAGE_THEME`.              |
+| `look`     | Other properties of its style by their full names, as `--tt-size`.                          |
+| `backdrop` | The picture behind it, for `createTitleBackdrop`: `layers`, `seed` ...; `false` for none.   |
+| `waits`    | Whether the visitor presses to come in; else the title goes by itself.                      |
+| `onChoose` | Called in the visitor's own click, which is when a page may begin sound or fill the screen. |
+| `onFail`   | Called when the world could not be made; a text it gives is said in place of `failed`.      |
+| `fadeMs`   | How long it takes to fade over the finished picture, milliseconds.                          |
 
 ### map
 

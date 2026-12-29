@@ -43,6 +43,9 @@ import { SURFACE } from '../builder/city-surface.js';
  * @property {import('./city-awning.js').AwningForm} [awning] How its awnings are made; striped cloth on folding arms if not given.
  * @property {number[]} [doors] Colours of its doors, sRGB; `fascias`, `awnings`, `slates` those of its shops' boards, its canvas and its sloping
  *   roofs. The engine's own if not given.
+ * @property {number} [neglect=1] How its years show, times what they do by themselves: 0.4 for a street that is painted every spring, 1.5 where nobody has for long.
+ * @property {{ tags?: number, dishes?: number, washing?: number, vents?: number }} [marks] What those who live and pass there have left on its fronts, each 0 to 1: sprayed names on its
+ *   shutters and lowest walls, dishes and vents (by the window), and washing on lines under its windows.
  * @property {boolean} [asked] True for a row that only a house which names it is built by.
  */
 
@@ -478,7 +481,7 @@ export function dressHouse(style, age, random) {
     roof: coveringOf(style.roofs ?? [['felt', FELTS]], random),
     slate: { surface: tiled ? SURFACE.pantiles : SURFACE.slate, colour: varied(pickR(random, style.slates ?? SLATES), random) },
     iron: { surface: SURFACE.metal, colour: varied(0x26292a, random, 0.2) },
-    wear: Math.min(0.95, 0.12 + (age / 140) * (0.5 + random() * 0.5)),
+    wear: Math.min(0.95, (0.12 + (age / 140) * (0.5 + random() * 0.5)) * (style.neglect ?? 1)),
     ground: weighted(random, style.grounds),
     has,
     seed: Math.floor(random() * 256),

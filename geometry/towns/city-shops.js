@@ -16,8 +16,10 @@ import { ROOM, SIDE, SURFACE, wallFrame, wearPart } from '../builder/city-surfac
 import { LEVEL, addPane, buildWindow, frontSides } from './city-window.js';
 import { GOODS, SHOP_TRADES, nameShop } from './shop-trades.js';
 import { layWriting, textWidth } from './sign-letters.js';
+import { layTag } from './wall-tags.js';
 
 const PILASTER = 0.28; // metres a side
+const CLEAR = 0.55; // metres a sign's writing keeps from the end of its shop, where the house's rain pipe may run
 const DOOR = { width: 1.15, height: 2.35 };
 const TALL = { most: 5.6, shop: 4.4 }; // metres: over `most` a shop is `shop` high, and low windows stand over it
 const DIM = Object.freeze({ letters: 0.5, tubes: 0.35, box: 0.76 }); // how much less than a street lamp each kind of sign shines
@@ -103,10 +105,10 @@ function writeSign(work, { u0, u1, unit, sign, light, deal }, [v0, v1], out) {
   const { walls, dress, level, chance } = work,
     random = mulberry32(Math.floor(chance(unit, 0, 60) * 2 ** 31)),
     broad = textWidth(deal.sign),
-    room = u1 - u0 - 0.6,
+    room = u1 - u0 - 2 * CLEAR,
     high = Math.min((v1 - v0) * (0.46 + random() * 0.16), room / broad),
     long = broad * high,
-    u = random() < 0.65 ? (u0 + u1 - long) / 2 : u0 + 0.3,
+    u = random() < 0.65 ? (u0 + u1 - long) / 2 : u0 + CLEAR,
     place = { u, v: (v0 + v1 - high) / 2, high, out: out + 0.004, pen: 0.11 + random() * 0.06, steps: level === LEVEL.near ? 8 : 4 };
   if (sign === 'painted') walls.use(SURFACE.paint, bright(dress.fascia.colour) ? [0.05, 0.05, 0.06] : [0.86, 0.81, 0.66], 0.08, dress.seed);
   else if (sign === 'box') walls.use(SURFACE.paint, light.glow === GLOW.window ? [0.03, 0.03, 0.035] : [0.8, 0.78, 0.72], 0.1, dress.seed);
@@ -194,6 +196,16 @@ function buildShutter(work, [left, right], top, seed) {
     const u = left + (right - left) * share;
     walls.slab([u - 0.09, u + 0.09], [0.07, 0.095], [0.005, 0.04]);
   }
+  const { tags = 0 } = work.style.marks ?? {},
+    luck = salt => (((seed * 0.6180339 + salt * 0.7548777) % 1) + 1) % 1; // the shutter's own
+  if (luck(1) >= tags) return;
+  // over the slats' outer edges
+  const room = right - left - 0.6;
+  if (luck(2) < 0.4 && room > 1.6)
+    layTag(walls, { u: left + 0.3, v: 0.4, wide: Math.min(room, 2.8), high: 1 + luck(3) * 0.4, out: -0.012, seed, form: 'swollen' });
+  else
+    for (let i = 0; i <= luck(4) * 2; i++)
+      layTag(walls, { u: left + 0.3 + (room - 0.9) * luck(5 + i), v: 0.7 + 0.6 * i, wide: 0.9, high: 0.4, out: -0.012 + i * 0.002, seed: seed + i }); // prettier-ignore
 }
 
 // Where the left edge of a shop's door is: at one end of its panes, or in the middle.

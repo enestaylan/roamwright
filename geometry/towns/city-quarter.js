@@ -238,7 +238,7 @@ function placeLandmark(landmark, { plan, taken, heightAt }) {
 /**
  * One piece of a quarter's ground, which {@link buildQuarterPiece} makes.
  * @typedef {object} QuarterPiece
- * @property {'street' | 'marks' | 'crossroads' | 'yard' | 'fittings'} kind What it is.
+ * @property {'street' | 'marks' | 'crossroads' | 'yard' | 'fittings' | 'small'} kind What it is; what is `small` is seen from near by only.
  * @property {number} of The number of its street, junction or block.
  * @property {number} x Its middle, metres; `z` with it.
  */
@@ -257,6 +257,8 @@ function placeLandmark(landmark, { plan, taken, heightAt }) {
  *   (shop-trades.js) takes it: a town where another tongue is spoken gives its own words.
  * @param {readonly Landmark[] | ((plan: object) => Landmark[])} [options.landmarks=[]] What of the world's own stands among the houses, or
  *   a function that says so once it is told the streets.
+ * @param {readonly object[] | ((plan: object) => object[])} [options.stands=[]] What of the world's own stands on the pavements, the lamps and trees round it, as
+ *   `planFittings` takes it; or a function told the streets, as `roundStops` (motion/towns/street-rounds.js) is, which gives the stops of its trams and buses.
  * @returns {{ plan: object, bases: number[][], houses: object[], landmarks: Landmark[], fittings: object, pieces: QuarterPiece[],
  *   heightAt: Function, seed: number }} `houses`: descriptions for `buildHouse`, each with its middle `x` and `z`; `landmarks`: each in
  *   its place; `fittings`: `{ items, trees }`
@@ -270,6 +272,7 @@ export function planQuarter({
   character,
   trade,
   landmarks = [],
+  stands = [],
 } = {}) {
   const random = mulberry32(seed + 7),
     plan = planStreets({ lines, kinds }),
@@ -303,7 +306,7 @@ export function planQuarter({
   });
   setViews(houses, plan);
   dealShops(houses, mulberry32(seed + 977), trade);
-  const fittings = planFittings(plan, { heightAt, seed }),
+  const fittings = planFittings(plan, { heightAt, seed, stands: typeof stands === 'function' ? stands(plan) : stands }),
     middleOf = leg => {
       const { x, z } = leg.sections[Math.floor(leg.sections.length / 2)];
       return { x, z };

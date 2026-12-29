@@ -1,9 +1,19 @@
 /**
  * What stands on the pavements of a town of today: lamps, traffic lights, trees in their pits, signs, bins, benches, bollards,
- * hydrants, letter boxes, cabinets and stands for bicycles. {@link planFittings} says what stands where, {@link buildFitting} makes it
+ * hydrants, letter boxes, cabinets, stands for bicycles, and the stops of trams and buses. {@link planFittings} says what stands where, {@link buildFitting} makes it
  * of faces. Worker-safe.
  *
+ * ```js
+ * import { CityFaces } from 'roamwright/geometry/builder/city-surface.js';
+ * import { buildFitting } from 'roamwright/geometry/towns/street-fittings.js';
+ *
+ * const faces = new CityFaces();
+ * buildFitting(faces, { kind: 'globe', globes: 2, up: 4, x: 0, y: 0, z: 0, ax: 1, az: 0, pick: 0.3 });
+ * buildFitting(faces, { kind: 'pillar', posters: 12, colour: 0x8e3b2e, x: 4, y: 0, z: 0, ax: 1, az: 0, pick: 0.7 });
+ * ```
+ *
  * @level place
+ * @need a street lamp, a globe lamp, a bench, a bin, a bollard, a hydrant, a floodlight at a monument, a flagpole, a pillar of posters or a glazed notice board, for a street, a square, a park or a campus
  * @module
  */
 
@@ -13,7 +23,12 @@ import { SIDE, SURFACE } from '../builder/city-surface.js';
 import { buildStreetCart } from './street-cart.js';
 import { beside, sectionAt } from './street-plan.js';
 import { STREET_LEVELS } from './street-kinds.js';
+import { bags, board, bowls, cones, container, demijohns, pots, rack, scooters, stool } from './doorstep-things.js';
+import { gully, lid, litter } from './underfoot-things.js';
+import { coil, crates, drums, nets } from './quay-things.js';
 import { buildParasol } from './parasol.js';
+import { SQUARE_FITTINGS } from './square-fittings.js';
+import { buildStop, STOP_FORM } from './street-stop.js';
 import { buildTableSet } from './pavement-tables.js';
 
 const IRON = C(0x2b2f31),
@@ -35,7 +50,8 @@ const LAMP = { post: 8.2, arm: 1.7, low: 4.4, bracket: 3.9, reach: 0.75 };
  * @typedef {object} Fitting
  * @property {string} kind What it is: `lamp`, `lantern`, `signal`, `sign`, `bin`, `bench`, `bollard`, `hydrant`, `letters`, `cabinet`,
  *   `bicycles` or `pit` (a tree's); and, where a world puts one: `cart` with its `form` ({@link geometry/towns/cart-forms!CART_FORMS}), `bracket`
- *   (a lantern on an arm out of a wall `up` metres over the street), `tables` or `parasol`, with what `buildTableSet` or `buildParasol` take besides.
+ *   (a lantern on an arm out of a wall `up` metres over the street), `tables`, `parasol` or `stop`, with what `buildTableSet`, `buildParasol` or `buildStop`
+ *   take besides; and what stands in a square (square-fittings.js): `globe`, `bowl`, `postBin`, `floodlight`, `flagpole`, `pillar`, `noticeBoard` or `planter`.
  * @property {number} x Where it stands, metres; `y` its foot, `z` with `x`.
  * @property {number} ax The way along the street with the road before it; `az` with it, of length one.
  * @property {number} leg The number of its street in the plan.
@@ -61,20 +77,28 @@ function sideOf(leg, index, side, heightAt, random) {
   };
 }
 
-function alongSide(leg, index, side, { heightAt, random, items, trees }) {
+function alongSide(leg, index, side, { heightAt, random, items, trees, stands }) {
   const { put, walk } = sideOf(leg, index, side, heightAt, random),
     { post, tree, front } = FITTING_SETBACK,
     from = leg.crossings[0] ? leg.crossings[0][1] + 1.4 : leg.cut[0] + 1.5,
     to = leg.crossings[1] ? leg.crossings[1][0] - 1.4 : leg.way.length - leg.cut[1] - 1.5,
     lamp = leg.lanes > 1 ? 'lamp' : 'lantern',
-    lampPlaces = [];
+    lampPlaces = [],
+    held = [];
+  for (const { s, long = 0, inset = 1, ...stand } of stands) {
+    items.push({ ...put(stand.kind, s, inset), long, ...stand });
+    held.push([s - long / 2 - 1, s + long / 2 + 1]);
+  }
+  const holder = s => held.find(([begins, ends]) => s > begins && s < ends);
   // the row on one side starts at the first corner, the one across the way at the other: each crossing is lit, and the lamps are staggered
   for (let at = 1.5; at < to - from; at += leg.lamps) {
-    const s = side > 0 ? from + at : to - at;
+    let s = side > 0 ? from + at : to - at;
+    const inWay = holder(s);
+    if (inWay) s = s - inWay[0] < inWay[1] - s ? inWay[0] : inWay[1];
     items.push(put(lamp, s, post));
     lampPlaces.push(s);
   }
-  const clear = s => lampPlaces.every(place => Math.abs(place - s) > 2.2);
+  const clear = s => !holder(s) && lampPlaces.every(place => Math.abs(place - s) > 2.2);
   if (leg.trees && walk > 2.8) {
     for (let s = from + 2 + random() * 3; s < to - 1; s += leg.trees * (0.9 + random() * 0.2)) {
       if (!clear(s) || random() < 0.07) continue; // here and there one is missing, or never took
@@ -147,16 +171,20 @@ export function signalPosts(plan, { heightAt, seed = 0, isStand = () => true }) 
  * @param {object} options
  * @param {(x: number, z: number) => number} options.heightAt The ground's height, metres, as the streets were laid by.
  * @param {number} [options.seed=0] The same seed gives the same things in the same places.
+ * @param {{ kind: string, leg: number, side: number, s: number, long?: number, inset?: number }[]} [options.stands=[]] What a world puts there first, the rest
+ *   round it: at `s` metres along a street of the plan, on its left (`side` 1) or its right (-1), `long` along the kerb and its middle `inset` metres from
+ *   it, with whatever else that kind of thing takes: the stops of `roundStops` (motion/towns/street-rounds.js).
  * @returns {{ items: Fitting[], trees: Fitting[] }} `items`: everything to be built, tree pits among them. `trees`: the pits a tree
  *   stands in, for the world to plant.
  */
-export function planFittings(plan, { heightAt, seed = 0 }) {
+export function planFittings(plan, { heightAt, seed = 0, stands = [] }) {
   const items = [],
     trees = [];
   plan.legs.forEach((leg, index) => {
     for (const side of [1, -1]) {
       const random = mulberry32(seed + index * 7919 + (side > 0 ? 0 : 104729));
-      alongSide(leg, index, side, { heightAt, random, items, trees });
+      const theirs = stands.filter(stand => stand.leg === index && stand.side === side);
+      alongSide(leg, index, side, { heightAt, random, items, trees, stands: theirs });
     }
   });
   items.push(...signalPosts(plan, { heightAt, seed }));
@@ -366,6 +394,10 @@ function pit(faces, { pick }) {
 }
 
 const BUILDERS = {
+  ...SQUARE_FITTINGS,
+  lid,
+  gully,
+  litter,
   lamp: lampPost,
   lantern,
   signal: signalPost,
@@ -374,10 +406,13 @@ const BUILDERS = {
   bicycles,
   pit,
   bracket,
+  stop: buildStop,
   tables: (faces, { ax, az, ...set }) => buildTableSet(faces, { ...set, turn: Math.atan2(az, ax) }),
   parasol: (faces, { ax, az, ...cloth }) => buildParasol(faces, { ...cloth, turn: Math.atan2(az, ax) }),
   cart: (faces, { x, y, z, ax, az, pick, form = 'grill' }) =>
     buildStreetCart(faces, form, { x, y, z, turn: Math.atan2(-az, ax), seed: Math.floor(pick * 997) }),
+  ...{ crates, nets, coil, drums },
+  ...{ bags, board, bowls, cones, container, demijohns, pots, rack, scooters, stool },
   bin(faces, { pick }) {
     faces.use(SURFACE.metal, pick < 0.5 ? C(0x2f3f38) : IRON, 0.6);
     faces.drum([0, 0.06, 0], 0.8, [0.23, 0.26], 10, false);
@@ -439,7 +474,7 @@ export function buildFitting(faces, item) {
 /**
  * Where the light of a lamp comes from.
  *
- * @param {Fitting} item A `lamp`, a `lantern` or a `bracket`.
+ * @param {Fitting} item A `lamp`, a `lantern`, a `bracket` or a `stop`.
  * @returns {{ x: number, y: number, z: number }} The place, metres.
  */
 export function lampLight(item) {
@@ -447,6 +482,7 @@ export function lampLight(item) {
     const { up = LAMP.bracket } = item;
     return { x: item.x - item.az * LAMP.reach, y: item.y + up - 0.2, z: item.z + item.ax * LAMP.reach };
   }
+  if (item.kind === 'stop') return { x: item.x, y: item.y + (item.high ?? STOP_FORM.high), z: item.z };
   if (item.kind === 'lantern') return { x: item.x, y: item.y + LAMP.low + 0.2, z: item.z };
   return { x: item.x - item.az * (LAMP.arm - 0.25), y: item.y + LAMP.post, z: item.z + item.ax * (LAMP.arm - 0.25) };
 }

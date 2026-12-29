@@ -9,6 +9,7 @@
 
 import { mulberry32 } from '../../math/numbers/random.js';
 import { clamp, lerp } from '../../math/numbers/scalar.js';
+import { STOP_FORM, stopPlaces } from '../../geometry/towns/street-stop.js';
 import { shareTalk } from '../people/crowd-talk.js';
 import { footPlace, footWay, pavementWays } from './pavement-ways.js';
 import { LOOKS_FOR, createGaze, lookAlongRoad, lookAtGoods, lookBeside, lookCrossing } from './street-gaze.js';
@@ -61,9 +62,10 @@ const drawn = (weights, chance) => {
  * @param {ReturnType<typeof import('./signal-phases.js').createSignals>} o.signals The traffic lights.
  * @param {{ near: (id: number) => number, onCrossing: (id: number) => number }} [o.traffic] What drives (`createStreetTraffic`).
  * @param {Array<{ kind: string, x: number, y: number, z: number, ax: number, az: number }>} [o.items] What stands on the pavements: people sit
- *   on its benches.
+ *   on its benches, and wait at its stops.
  * @param {number} o.count How many walk, those who go beside another among them.
  * @param {number} [o.talking] How many knots of two or three stand and talk.
+ * @param {number} [o.waiting=0.5] How full the stops of trams and buses are, 0 to 1.
  * @param {number} [o.seed=0] The same seed gives the same people.
  * @param {(street: object) => number} [o.crowded] How busy the pavements of a street are, against others.
  * @param {typeof WALKERS} [o.habits]
@@ -80,6 +82,7 @@ export function createStreetWalkers({
   items = [],
   count,
   talking = Math.round(count / 14),
+  waiting = 0.5,
   seed = 0,
   crowded = ({ lanes, walks }) => (0.4 + lanes * 0.4) * Math.min(1.4, walks[0] / 3),
   habits = WALKERS,
@@ -400,6 +403,26 @@ export function createStreetWalkers({
         home: random(),
       });
     }
+  }
+  for (const item of items) {
+    if (item.kind !== 'stop') continue;
+    // they look to the road; most stand, some over a telephone
+    const { x, y, z, ax, az, long = STOP_FORM.long } = item,
+      { sits, stands } = stopPlaces(item);
+    const waits = ([u, out], role, spread) =>
+      figures.push({
+        ax: x + ax * u - az * out + (random() - 0.5) * spread,
+        az: z + az * u + ax * out + (random() - 0.5) * spread,
+        ground: y + (role === 'sit' ? 0.03 : 0),
+        yaw: Math.atan2(-az, ax) + (random() - 0.5) * (role === 'sit' ? 0.2 : 1.1),
+        role,
+        sheltered: Math.abs(u) < long / 2,
+        ph: random() * 40,
+        s: 0.95 + random() * 0.1,
+        home: random(),
+      });
+    for (const place of sits) if (random() < waiting) waits(place, 'sit', 0.06);
+    for (const place of stands) if (random() < waiting) waits(place, random() < 0.35 ? 'phone' : 'wait', 0.22);
   }
   for (let i = 0; i < talking; i++) {
     const leg = anyLeg(),

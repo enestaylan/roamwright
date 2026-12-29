@@ -29,13 +29,22 @@ import { lay } from './level-faces.js';
 import { buildRoofLightFrame, roofLightsOver, roundRoofLights } from './roof-lights.js';
 
 const FELT = 0x77736b,
-  FOOTING = 1.5, // metres its walls go down under its lowest floor: the land beside may lie lower
+  FOOTING = 2.5, // metres its walls go down under its lowest floor: the land beside may lie lower
   FAR_ROOM = 3.2, // metres a painted room is broad at the least
   CURTAIN = 0x8f8a80,
   EDGE = 0.16, // metres the edge of a pitched roof is high
+  HALL = 120, // square metres from which a room whose use tells nothing is lit as a hall
+  GATHER = /hall|refectory|servery|kitchen|gym|studio|theatre|library/i, // uses of rooms full of light while the house is open
   UNDERSIDE = Object.freeze({ surface: 'render', colour: 0xd9d5ca, wear: 0.3 }); // of a storey that stands out over the one below
 
 const use = (faces, { surface = 'felt', colour = FELT, wear = 0.4, seed = 9 }) => faces.use(SURFACE[surface], C(colour), wear, seed);
+
+// What a pane shows of the room behind it: that of its front's own word, else by the room's use and size.
+function shownBy(told, rooms) {
+  if (told) return told;
+  const isHall = rooms.some(({ told: { use: by }, area }) => (typeof by === 'string' ? GATHER.test(by) : area >= HALL));
+  return isHall ? 'hall' : 'office';
+}
 
 // What of a convex piece lies where a linear measure of the place is under nought.
 function under(points, measure) {
@@ -122,7 +131,7 @@ export function buildOutside(building) {
     painted.place(frame, OPEN_SKY);
     for (const hole of front.holes) {
       if (hole.kind === 'way') continue;
-      const { u0, u1, v0, v1, storey, sunk = 0.18, room = 'office' } = hole,
+      const { u0, u1, v0, v1, storey, sunk = 0.18, room } = hole,
         isDoor = hole.kind === 'door',
         wide = Math.max(u1 - u0, FAR_ROOM),
         floor = front.levels[storey],
@@ -132,7 +141,21 @@ export function buildOutside(building) {
           wall => wall.u0 < u1 - 0.05 && wall.u0 + wall.length > u0 + 0.05 && wall.y < v1 - 0.05 && wall.y + wall.height > v0 + 0.05,
         );
       addPane(painted, [u0, u1], [v0, v1], isDoor ? -front.words.thick : -sunk, {
-        ...{ kind: ROOM[isDoor ? 'lobby' : room], u: (u0 + u1 - wide) / 2, v: floor, width: Math.min(25, wide), height: high, seed },
+        ...{
+          kind: ROOM[
+            isDoor
+              ? 'lobby'
+              : shownBy(
+                  room,
+                  behind.map(wall => rooms[wall.a]),
+                )
+          ],
+          u: (u0 + u1 - wide) / 2,
+          v: floor,
+          width: Math.min(25, wide),
+          height: high,
+          seed,
+        },
         colour: C(CURTAIN),
       });
       panes.push({ cells: [...new Set(behind.map(wall => rooms[wall.a].cell))], isDoor, first: panes.length });
