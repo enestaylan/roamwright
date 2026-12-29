@@ -23,6 +23,7 @@ export const PLACE_STAND = Object.freeze({
   crowns: 2.6, // and of the trees
   beside: [6, 9, 13, 4, 18, 26, 2], // past what the place reaches, the best first
   before: [11, 8, 14, 6, 4.5, 3], // before a door
+  roof: 4, // over the ground there: a porch or a canopy as high as this one may stand under
   sill: 1.2, // and before it what may be of the door itself, besides half its width: leaves that stand open, a drum that turns, a step
   within: 12, // from the middle of a quarter or a square, which one stands in
   turns: 24, // directions looked in all round
@@ -53,13 +54,14 @@ export function createPlaceStands({ spaces, towards = { x: 0, z: 0 }, doorOf = (
   const t = { ...PLACE_STAND, ...tuning },
     groundAt = (x, z) => spaces.space.ground(x, z);
 
-  function hasRoom(x, z) {
+  // `under`: the height over the ground up to which there may be no roof over one.
+  function hasRoom(x, z, under = Infinity) {
     const extent = spaceFlightExtent(spaces.space),
       foot = groundAt(x, z);
     return (
       Math.abs(x - extent.cx) < extent.bx - t.bounds &&
       Math.abs(z - extent.cz) < extent.bz - t.bounds &&
-      spaces.overhead.ground(x, z, Infinity) < foot + t.eye / 2 && // under no roof, and in no house
+      spaces.overhead.ground(x, z, foot + under) < foot + t.eye / 2 && // under no roof, and in no house
       spaces.solids.distance(x, foot + t.eye, z, t.room) >= t.room &&
       !spaces.collide(x, z, t.room / 2) &&
       isFree(x, z, t.crowns)
@@ -76,11 +78,11 @@ export function createPlaceStands({ spaces, towards = { x: 0, z: 0 }, doorOf = (
     }
     return true;
   }
-  function firstOf(middle, look, ways, own) {
+  function firstOf(middle, look, ways, own, under) {
     for (const [angle, far] of ways) {
       const x = middle.x + Math.sin(angle) * far,
         z = middle.z + Math.cos(angle) * far;
-      if (!hasRoom(x, z)) continue;
+      if (!hasRoom(x, z, under)) continue;
       const eye = [x, groundAt(x, z) + t.eye, z];
       if (isSeen(eye, look, own)) return { eye, look };
     }
@@ -89,7 +91,7 @@ export function createPlaceStands({ spaces, towards = { x: 0, z: 0 }, doorOf = (
   function beforeDoor(door) {
     const out = Math.atan2(door.nx, door.nz),
       ways = t.before.flatMap(far => t.aside.map(turn => [out + turn, far]));
-    return firstOf(door, [door.x, door.y + t.looks, door.z], ways, (door.wide ?? 1) / 2 + t.sill);
+    return firstOf(door, [door.x, door.y + t.looks, door.z], ways, (door.wide ?? 1) / 2 + t.sill, t.roof);
   }
   function beside(place) {
     const { x, z, kind, reach = 0 } = place,

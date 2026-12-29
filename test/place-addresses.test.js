@@ -245,6 +245,13 @@ test('a house is met at its main door, a street in its middle', () => {
     before,
     'and what is of the door itself hides nothing',
   );
+  const under = top => {
+    const spaces = land();
+    spaces.addOverhead({ ground: (x, z, limit) => (z > 8 && z < 26 && Math.abs(x) < 5 && top <= limit ? top : -Infinity) });
+    return createPlaceStands({ spaces, doorOf: () => door })(MILL);
+  };
+  assert.deepEqual(under(7), before, 'under a high canopy one stands straight before the door');
+  assert.ok(Math.abs(under(3).eye[0]) > 5, 'beside a low roof');
   const lane = { name: 'Lane', x: 0, z: 100, line: [[-50, 100], [50, 100]] }, // prettier-ignore
     down = createPlaceStands({ spaces: land() })(lane);
   assert.ok(Math.abs(down.eye[2] - 100) < 0.01 && Math.abs(down.look[2] - 100) < 0.01 && far(down) > 20);

@@ -15,6 +15,7 @@
  * });
  * bar.start(); // once the visitor is in; `bar.opened` was the place to begin at
  * bar.travelled(places.rows[0]); // /valley/location/the-old-mill/, and Back leads to where they were
+ * bar.dispose(); // it follows nobody any more
  * ```
  *
  * @level world

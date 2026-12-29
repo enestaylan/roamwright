@@ -361,6 +361,7 @@ const bar = createAddressBar({
 });
 bar.start(); // once the visitor is in; `bar.opened` was the place to begin at
 bar.travelled(places.rows[0]); // /valley/location/the-old-mill/, and Back leads to where they were
+bar.dispose(); // it follows nobody any more
 ```
 
 **Gives back:** `opened`: the place whose address the page was opened by, where the world is to begin; `missing`: the name of one there is not; `start`: from now on the bar follows; `travelled`: the visitor was set down at a place, or somewhere that is none; `sync`: writes the address now, not at the next look; `addressOf`: the whole address of a place, and of the world for null. **Ends:** `dispose()`.
