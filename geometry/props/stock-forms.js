@@ -1,6 +1,6 @@
 /**
  * The shapes goods come in, each told once as an outline from foot to lid. From one outline are made the goods one could take in the hand, and the painted
- * front that stands for a whole row of them farther off (`rendering/props/stock-material.js`), so that nothing changes its shape as one comes near.
+ * front that stands for a whole row of them farther off (`rendering/props/goods-stock.js`), so that nothing changes its shape as one comes near.
  *
  * ```js
  * import { formShape, STOCK_FORMS } from 'roamwright/geometry/props/stock-forms.js';
