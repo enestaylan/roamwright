@@ -31,12 +31,14 @@ export const WALK_AND_FLY_KEYS = Object.freeze([
 /** And what the bird brings that they fly as (`rendering/animals/visitor-bird.js`): no line longer than those above, which the card is as wide as. */
 export const BIRD_KEYS = Object.freeze([['X · wheel', 'look about · nearer']]);
 
-/** The keys that open the parts of a world's page, for whatever tells of them: the corner, the controls and the title. */
+/** The keys of a world's page, for whatever tells of them: the corner, the controls and the title. */
 export const PAGE_KEYS = Object.freeze({
+  day: Object.freeze(['N', 'day or night']),
   wiki: Object.freeze(['P', 'wiki']),
   map: Object.freeze(['M', 'map']),
   search: Object.freeze(['/', 'search']),
   settings: Object.freeze(['O', 'settings']),
+  numbers: Object.freeze(['F3', 'performance numbers']),
 });
 
 /** What a finger does in a world walked by `createWalkAndFly`, for {@link createControlsPanel}. */
