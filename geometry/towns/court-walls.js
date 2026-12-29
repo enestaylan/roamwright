@@ -12,7 +12,10 @@ import { CITY_WALL, COURSE_LAP, LAP, SUNK } from './fort-parts.js';
 /** How thick a court's wall and its parapet are, metres. */
 export const { courtThickness: COURT_T, parapetThickness: PARAPET_T } = CITY_WALL;
 
-/** The measures of a court's wall, metres. */
+/**
+ * The measures of a court's wall, metres: how wide its merlons and the gaps between them (`CRENEL`) are, how far under the parapet's top a gap's
+ * sill lies, how high the thicker plinth at its foot is, and the side of a `PUTLOG` hole, where the builders' scaffold stood in it.
+ */
 export const COURT_BAY = 7, // spacing between interior counterforts in metres
   COURT_WALK = 1.7, // walk depth below parapet top in metres
   MERLON = 1.3,

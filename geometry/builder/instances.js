@@ -187,9 +187,11 @@ function* drawAsFamilyWork(mesh) {
   return mesh;
 }
 
-// Copies of one unit shape gathered as a builder gathers its parts (add(shape, colour, matrix), as GB's add, at the builder's origin
-// ox, oy, oz), then drawn as one instanced mesh: thousands of small stones that would be one mesh of their own vertices are one
-// shape and a matrix and a colour to each, a fortieth of the bytes to hand to the card, and as many triangles drawn.
+/**
+ * Copies of one unit shape gathered as a builder gathers its parts (add(shape, colour, matrix), as GB's add, at the builder's origin
+ * ox, oy, oz), then drawn as one instanced mesh: thousands of small stones that would be one mesh of their own vertices are one
+ * shape and a matrix and a colour to each, a fortieth of the bytes to hand to the card, and as many triangles drawn.
+ */
 class Copies {
   constructor(shape) {
     this.shape = shape;

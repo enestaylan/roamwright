@@ -10,7 +10,10 @@ import { seatBeam } from './beam-seats.js';
 
 const chairFrame = { part: tubeFrame, thick: 0, inset: 0.03 };
 
-/** @type {Object<string, { title: string, usual?: object, recipe: object }>} By name, as `buildThing` takes them. */
+/**
+ * The recipes of furniture of bent steel tube, by name, as `buildThing` takes them.
+ * @type {Object<string, { title: string, usual?: object, recipe: object }>}
+ */
 export const TUBE = {
   shellChair: {
     takesRoom: ({ wide = 0.46, deep = 0.44, high = 0.44 }) => ({ wide, deep: deep + 0.08, high: high + 0.4, back: deep / 2 + 0.08 }),

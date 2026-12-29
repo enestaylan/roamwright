@@ -19,7 +19,7 @@ const EXACT = 4,
   NEAR = 1.6, // a word one slip away; each further slip costs SLIP
   SLIP = 0.5;
 
-// A text as the search reads it: its words, lower case, without accents
+/** A text as the search reads it: its words, lower case, without accents */
 const searchWords = text =>
   text
     .normalize('NFD')

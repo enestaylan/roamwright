@@ -9,7 +9,10 @@ import { pebbleBed } from './pebble-bed.js';
 import { slatPanel } from './slat-parts.js';
 import { wovenChair } from './woven-seat.js';
 
-/** @type {Object<string, { title: string, usual?: object, recipe: object }>} By name, as `buildThing` takes them. */
+/**
+ * The recipes of what makes a court, a café or a lobby its own, by name, as `buildThing` takes them.
+ * @type {Object<string, { title: string, usual?: object, recipe: object }>}
+ */
 export const LOUNGE = {
   wovenChair: { title: 'Armchair of woven cane', recipe: { chair: { part: wovenChair } } },
   slatPanel: {

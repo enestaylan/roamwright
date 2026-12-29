@@ -5,8 +5,10 @@
  * @module
  */
 
-// Shader functions for diffuse reflectance under dim illumination. Both take linear RGB.
-// Vary adaptation with illumination so a surface close to a bright source keeps its color.
+/**
+ * Shader functions for diffuse reflectance under dim illumination. Both take linear RGB.
+ * Vary adaptation with illumination so a surface close to a bright source keeps its color.
+ */
 export const LOW_LIGHT_REFLECTANCE = /* glsl */ `
   vec3 lowLightReflectance(vec3 albedo, float adaptation) {
     float neutral = dot(albedo, vec3(0.2126, 0.7152, 0.0722));
