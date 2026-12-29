@@ -84,6 +84,25 @@ export const TITLE_CSS = `
   -webkit-user-select: none;
   user-select: none;
 }
+/* or a picture of the world itself, whole at once when it has come; --tt-veil is what lies between it and the words */
+.tt-picture {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+}
+.tt-picture img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: var(--tt-picture-at, 50% 50%);
+}
+.tt-picture::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--tt-veil, none);
+}
 .tt-over {
   font: 600 11px ${themed('font')};
   letter-spacing: 0.34em;

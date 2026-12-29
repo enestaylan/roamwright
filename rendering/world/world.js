@@ -222,7 +222,7 @@ export async function createWorld(options = {}) {
     drawn = 0;
     world.page?.show();
     fillPhone();
-    if (!world.views?.now()) world.visitor?.begin?.(!!start.fly);
+    if (!world.views?.now() && !world.visitor?.going?.()) world.visitor?.begin?.(!!start.fly);
   }
   // A phone's browser gives its bars' room to a page that asks as it is pressed.
   function fillPhone() {
