@@ -6,6 +6,8 @@ import { SOUTH_INDOORS } from '../examples/bilkent/life/indoors-south.js';
 import { readBuilding } from '../geometry/premises/building-plan.js';
 import { buildCell } from '../geometry/premises/room-faces.js';
 import { dressRoom, signsOf } from '../geometry/premises/room-dressing.js';
+import { readIndoors } from '../motion/towns/people-indoors.js';
+import { shareAt } from '../motion/towns/place-hours.js';
 
 test('the nine FA plates lead to teaching rooms with their own schedules', () => {
   const building = readBuilding(fa),
@@ -50,4 +52,23 @@ test('the FA numbers fit on the corridor walls beside the doors', () => {
     }
   }
   assert.deepEqual(mounted.sort(), [...signsOf(building).values()].sort());
+});
+
+test('at ten the FA classroom and half the numbered labs and studios have seats for a class', () => {
+  const building = readBuilding(fa),
+    classes = [];
+  for (const [id, sign] of signsOf(building)) {
+    const { name, storey } = building.rooms[id],
+      rows = SOUTH_INDOORS.fa.filter(row => row.storey === storey && row.room === name),
+      parts = readIndoors(building, rows, { seed: 7 }),
+      people = parts.reduce((sum, part) => sum + part.count * shareAt(part.day.out, 10), 0);
+    assert.ok(people > 0 && parts.some(part => part.stays.length && part.doors.length), sign);
+    // The two first-floor rooms have no published teaching use.
+    if (storey === 1) continue;
+    if (sign === 'FA-313') {
+      assert.equal(rows[0].does, 'lecture');
+      assert.ok(people > 2, sign);
+    } else if (people > 2) classes.push(sign);
+  }
+  assert.equal(classes.length, 3, classes.join(', '));
 });
