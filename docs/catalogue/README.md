@@ -396,6 +396,7 @@ What everything is made of and moved by: skin, stone, cloth, wood, water, light;
 - [somebody who marches, limps, shuffles or walks stately](motion-walking.md#somebody-who-marches-limps-shuffles-or-walks-stately): `createGait`
 - [somebody who stands at rest and yet is never quite still](motion-bodies.md#somebody-who-stands-at-rest-and-yet-is-never-quite-still): `wander`
 - [somebody who stays seated or kneeling while the hands do something](motion-bodies.md#somebody-who-stays-seated-or-kneeling-while-the-hands-do-something): `supportFor`
+- [something that is drawn only near the eye and does not come and go at the edge](math-numbers.md#something-that-is-drawn-only-near-the-eye-and-does-not-come-and-go-at-the-edge): `isInReach`
 - [something that moves on the screens of a town of today](rendering-light.md#something-that-moves-on-the-screens-of-a-town-of-today): `SCREEN_SHOTS`
 - [soot, rain runs and trodden earth over a wall or a yard](rendering-materials.md#soot-rain-runs-and-trodden-earth-over-a-wall-or-a-yard): `createStainMaterial`
 - [spots spread over a whole land from which to look whether it is right](math-land.md#spots-spread-over-a-whole-land-from-which-to-look-whether-it-is-right): `approachPoint`
@@ -2772,7 +2773,7 @@ What stands round the world on the screen: its keys, its search, its panels.
 - [geometry/vehicles](geometry-vehicles.md): 26 components, 10 other modules
 - [math/land](math-land.md): 7 components, 5 other modules
 - [math/light](math-light.md): 5 components, 2 other modules
-- [math/numbers](math-numbers.md): 10 components, 0 other modules
+- [math/numbers](math-numbers.md): 11 components, 0 other modules
 - [math/people](math-people.md): 3 components, 2 other modules
 - [math/plane](math-plane.md): 30 components, 1 other module
 - [math/textures](math-textures.md): 12 components, 1 other module

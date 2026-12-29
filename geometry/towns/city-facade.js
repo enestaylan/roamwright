@@ -12,7 +12,7 @@ import { ROOM, SIDE, SURFACE } from '../builder/city-surface.js';
 import { hangOnBlank, hangOnFront } from './city-wall-things.js';
 import { wallFoot } from './city-footing.js';
 import { CURTAIN_DARK, farCurtain, farFront } from './city-far-front.js';
-import { LEVEL, addPane, buildWindow } from './city-window.js';
+import { LEVEL, SILL_LIES, addPane, buildWindow } from './city-window.js';
 import { windowsInWall } from './city-facade-windows.js';
 import { pierceWall, roomAt, useTrim, useWall } from './city-walling.js';
 
@@ -118,7 +118,7 @@ function bandsOfGlass(work, wall, plan) {
     walls.recess([end, right], [v0, v1], [-deep - 0.04, 0]);
     walls.shade = 1;
     useTrim(work);
-    walls.slab([end - 0.05, right + 0.05], [v0 - 0.07, v0], [-deep, 0.05], SIDE.front + SIDE.top + SIDE.bottom);
+    walls.slab([end - 0.05, right + 0.05], [v0 - 0.07, v0 + SILL_LIES], [-deep, 0.05], SIDE.front + SIDE.top + SIDE.bottom);
     const every = 4;
     for (let bay = 0; bay < bays.length - 1; bay += every) {
       const to = Math.min(bays.length - 1, bay + every),
@@ -314,7 +314,7 @@ export function buildFront(work, wall) {
   if (!own) hangOnFront(work, wall, plan);
   if (wall.role === 'street' && wall.foot === 0 && level !== LEVEL.far && style.front !== 'curtain') {
     useTrim(work);
-    walls.slab([0, wall.length], [floors[0] - 0.22, floors[0]], [0, 0.12], SIDE.noBack);
+    walls.slab([0, wall.length], [floors[0] - 0.22, floors[0] + SILL_LIES], [0, 0.12], SIDE.noBack);
   }
   return plan;
 }

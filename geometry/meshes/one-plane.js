@@ -36,12 +36,28 @@ const COS = 0.99995, // of the angle under which two planes count as one: half a
   HIDES = 0.012, // metres before a face within which another hides it
   LOOKS_OUT = 1.2; // metres to which one looks out from a face, for whether it can be seen
 
+const TURNS = 8, // parts of one of a direction's three numbers: faces are held only against those that look nearly the same way
+  AWRY = 0.01; // how much each of these may differ in two planes that count as one
 const levelOf = size => Math.max(LOWEST, Math.ceil(Math.log2(Math.max(size, 1e-6))));
-const hashOf = (level, x, y, z) => {
-  let h = Math.imul(level + 64, 73856093) ^ Math.imul(x, 19349663) ^ Math.imul(y, 83492791) ^ Math.imul(z, 50331653);
+const hashOf = (level, x, y, z, way = 0) => {
+  let h =
+    Math.imul(level + 64, 73856093) ^ Math.imul(x, 19349663) ^ Math.imul(y, 83492791) ^ Math.imul(z, 50331653) ^ Math.imul(way, 39916801);
   h ^= h >>> 15;
   return Math.imul(h, 2246822519) >>> 0;
 };
+
+// A direction as one number, and all those that a direction near to it may have. Upright and level faces lie in the middle of a part, not between two.
+const partOf = value => Math.round(value * TURNS) + 16;
+const wayOf = (x, y, z) => partOf(x) + partOf(y) * 64 + partOf(z) * 4096;
+function waysNear(x, y, z, ways) {
+  for (const a of [x - AWRY, x + AWRY])
+    for (const b of [y - AWRY, y + AWRY])
+      for (const c of [z - AWRY, z + AWRY]) {
+        const way = wayOf(a, b, c);
+        if (!ways.includes(way)) ways.push(way);
+      }
+  return ways;
+}
 
 // What of a flat polygon (`x, y, off` for each corner) lies where a linear measure of its corners is not under nought.
 function clip(points, count, measure, out) {
@@ -147,13 +163,55 @@ export function createPlaneFinder(options = {}) {
     }
   }
 
+  // Which triangles can lie over one of another group: those that touch no other group's box, nor a triangle of what has no group, cannot, and need not be looked at. In a furnished
+  // room these are nearly all: a chair meets the floor with its feet.
+  function besideOthers(low, high) {
+    const meets = new Uint8Array(count),
+      groups = new Map(), // of each its box and its triangles
+      loose = [];
+    for (let i = 0; i < count; i++) {
+      const { group } = bodies[owners[i]];
+      if (group === null) {
+        meets[i] = 1;
+        loose.push(i);
+        continue;
+      }
+      let own = groups.get(group);
+      if (!own) groups.set(group, (own = { box: [Infinity, Infinity, Infinity, -Infinity, -Infinity, -Infinity], all: [] }));
+      own.all.push(i);
+      for (let c = 0; c < 3; c++) {
+        if (low[i * 3 + c] < own.box[c]) own.box[c] = low[i * 3 + c];
+        if (high[i * 3 + c] > own.box[c + 3]) own.box[c + 3] = high[i * 3 + c];
+      }
+    }
+    const touch = (a, b) => a[0] <= b[3] && a[3] >= b[0] && a[1] <= b[4] && a[4] >= b[1] && a[2] <= b[5] && a[5] >= b[2],
+      boxes = loose.map(i => [low[i * 3], low[i * 3 + 1], low[i * 3 + 2], high[i * 3], high[i * 3 + 1], high[i * 3 + 2]]),
+      each = [...groups.values()];
+    for (const own of each) {
+      const others = [...each.filter(other => other !== own).map(({ box }) => box), ...boxes].filter(box => touch(own.box, box));
+      if (!others.length) continue;
+      for (const i of own.all)
+        for (const box of others)
+          if (
+            low[i * 3] <= box[3] &&
+            high[i * 3] >= box[0] &&
+            low[i * 3 + 1] <= box[4] &&
+            high[i * 3 + 1] >= box[1] &&
+            low[i * 3 + 2] <= box[5] &&
+            high[i * 3 + 2] >= box[2]
+          ) {
+            meets[i] = 1;
+            break;
+          }
+    }
+    return meets;
+  }
+
   function find() {
     // every triangle lies in the cells it touches of a grid as coarse as it is large
     const low = new Float32Array(count * 3),
       high = new Float32Array(count * 3),
-      levels = new Int8Array(count),
-      used = new Set();
-    let entries = 0;
+      levels = new Int8Array(count);
     const cellsOf = (i, level, visit) => {
       const side = 2 ** level;
       for (let x = Math.floor(low[i * 3] / side), x1 = Math.floor(high[i * 3] / side); x <= x1; x++)
@@ -163,53 +221,67 @@ export function createPlaneFinder(options = {}) {
     for (let i = 0; i < count; i++) {
       let size = 0;
       for (let c = 0; c < 3; c++) {
-        const [a, b, d] = [corners[i * 9 + c], corners[i * 9 + 3 + c], corners[i * 9 + 6 + c]];
+        const a = corners[i * 9 + c],
+          b = corners[i * 9 + 3 + c],
+          d = corners[i * 9 + 6 + c];
         low[i * 3 + c] = Math.min(a, b, d) - widest;
         high[i * 3 + c] = Math.max(a, b, d) + widest;
         size = Math.max(size, high[i * 3 + c] - low[i * 3 + c]);
       }
       levels[i] = size > LARGE ? levelOf(size) - FINER : levelOf(size);
-      used.add(levels[i]);
-      cellsOf(i, levels[i], () => entries++);
     }
-    const slots = 2 ** Math.ceil(Math.log2(Math.max(16, entries * 2))),
-      heads = new Int32Array(slots).fill(-1),
-      nexts = new Int32Array(entries),
-      whose = new Int32Array(entries),
-      keys = new Uint32Array(entries); // the whole hash, so that two cells of one slot are told apart
-    let entry = 0;
-    for (let i = 0; i < count; i++)
-      cellsOf(i, levels[i], (x, y, z) => {
-        const key = hashOf(levels[i], x, y, z),
-          slot = key & (slots - 1);
-        whose[entry] = i;
-        keys[entry] = key;
-        nexts[entry] = heads[slot];
-        heads[slot] = entry++;
-      });
-    const visitCell = (level, x, y, z, visit) => {
-      const key = hashOf(level, x, y, z);
-      for (let at = heads[key & (slots - 1)]; at >= 0; at = nexts[at]) if (keys[at] === key) visit(whose[at]);
+    const meets = besideOthers(low, high);
+    // the grid as a table: in each cell the triangles that look one way, or all of them
+    const gridOf = (lookOf, isIn) => {
+      let entries = 0;
+      for (let i = 0; i < count; i++) if (isIn(i)) cellsOf(i, levels[i], () => entries++);
+      const slots = 2 ** Math.ceil(Math.log2(Math.max(16, entries * 2))),
+        heads = new Int32Array(slots).fill(-1),
+        nexts = new Int32Array(entries),
+        whose = new Int32Array(entries),
+        keys = new Uint32Array(entries); // the whole hash, so that two cells of one slot are told apart
+      let entry = 0;
+      for (let i = 0; i < count; i++) {
+        if (!isIn(i)) continue;
+        const way = lookOf(i);
+        cellsOf(i, levels[i], (x, y, z) => {
+          const key = hashOf(levels[i], x, y, z, way),
+            slot = key & (slots - 1);
+          whose[entry] = i;
+          keys[entry] = key;
+          nexts[entry] = heads[slot];
+          heads[slot] = entry++;
+        });
+      }
+      return (level, x, y, z, way, visit) => {
+        const key = hashOf(level, x, y, z, way);
+        for (let at = heads[key & (slots - 1)]; at >= 0; at = nexts[at]) if (keys[at] === key) visit(whose[at]);
+      };
     };
 
     const found = new Map(),
       seen = new Int32Array(count).fill(-1),
-      sorted = [...used].sort((a, b) => a - b);
+      sorted = [...new Set(levels)].sort((a, b) => a - b);
     let [poly, other] = [new Float64Array(64), new Float64Array(64)];
+
+    // Whether two triangles have the same three corners.
+    const isOne = (i, k) =>
+      [0, 3, 6].every(a => [0, 3, 6].some(b => [0, 1, 2].every(c => corners[i * 9 + a + c] === corners[k * 9 + b + c])));
 
     // What two triangles share where they lie nearer to each other than one sees apart.
     function meet(i, k) {
       for (let c = 0; c < 3; c++) if (low[i * 3 + c] > high[k * 3 + c] || high[i * 3 + c] < low[k * 3 + c]) return;
-      const pi = i * 4,
-        pk = k * 4,
-        cos = planes[pi] * planes[pk] + planes[pi + 1] * planes[pk + 1] + planes[pi + 2] * planes[pk + 2];
+      const ofOne = i * 4,
+        ofOther = k * 4,
+        cos = planes[ofOne] * planes[ofOther] + planes[ofOne + 1] * planes[ofOther + 1] + planes[ofOne + 2] * planes[ofOther + 2];
       if (Math.abs(cos) < COS) return;
       const [one, two] = [bodies[owners[i]], bodies[owners[k]]];
       if (one.group !== null && one.group === two.group) return;
       if (cos < 0 && !one.isDouble && !two.isDouble) return; // back to back: never seen together
       if (one.lift !== two.lift) return;
       if (one.stuff === two.stuff && one.light === two.light && isNearColour(looks[i], looks[k])) return;
-      const [nx, ny, nz, across] = [planes[pi], planes[pi + 1], planes[pi + 2], planes[pi + 3]],
+      if (one.stuff === two.stuff && isOne(i, k)) return; // the same three corners give the same depths: of one body the last drawn is always seen
+      const [nx, ny, nz, across] = [planes[ofOne], planes[ofOne + 1], planes[ofOne + 2], planes[ofOne + 3]],
         [ax, ay, az] = [Math.abs(nx), Math.abs(ny), Math.abs(nz)],
         // the two axes the plane is laid flat along
         [u, v, flat] = ax >= ay && ax >= az ? [1, 2, ax] : ay >= az ? [2, 0, ay] : [0, 1, az],
@@ -289,17 +361,34 @@ export function createPlaneFinder(options = {}) {
       found.set(key, pair);
     }
 
-    for (let i = 0; i < count; i++)
+    const visitLike = gridOf(
+        i => wayOf(planes[i * 4], planes[i * 4 + 1], planes[i * 4 + 2]),
+        i => meets[i],
+      ),
+      hasDouble = bodies.some(({ isDouble }) => isDouble); // else two back to back are never seen together
+    const waysAt = new Map(sorted.map(level => [level, new Set()]));
+    for (let i = 0; i < count; i++) if (meets[i]) waysAt.get(levels[i]).add(wayOf(planes[i * 4], planes[i * 4 + 1], planes[i * 4 + 2]));
+    for (let i = 0; i < count; i++) {
+      if (!meets[i]) continue;
+      const [x, y, z] = [planes[i * 4], planes[i * 4 + 1], planes[i * 4 + 2]],
+        ways = waysNear(x, y, z, []),
+        hold = k => {
+          if (k === i || seen[k] === i || (levels[k] === levels[i] && k < i)) return;
+          seen[k] = i;
+          meet(i, k);
+        };
+      if (hasDouble) waysNear(-x, -y, -z, ways);
       for (const level of sorted) {
         if (level < levels[i]) continue;
-        cellsOf(i, level, (x, y, z) =>
-          visitCell(level, x, y, z, k => {
-            if (k === i || seen[k] === i || (levels[k] === levels[i] && k < i)) return;
-            seen[k] = i;
-            meet(i, k);
-          }),
-        );
+        const has = waysAt.get(level);
+        for (const way of ways) if (has.has(way)) cellsOf(i, level, (cx, cy, cz) => visitLike(level, cx, cy, cz, way, hold));
       }
+    }
+    if (!found.size) return [];
+    const visitCell = gridOf(
+      () => 0,
+      () => true,
+    );
 
     // Whether one sees out from a point before a face, at least one way: not from inside a block, nor from close behind another face.
     const tried = new Int32Array(count).fill(-1);
@@ -334,7 +423,7 @@ export function createPlaneFinder(options = {}) {
               name = `${x},${y},${z}`;
             if (name === last) continue;
             last = name;
-            visitCell(level, x, y, z, k => {
+            visitCell(level, x, y, z, 0, k => {
               if (tried[k] === turn || own.includes(k)) return;
               tried[k] = turn;
               const plane = k * 4,

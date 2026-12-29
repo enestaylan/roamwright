@@ -23,6 +23,7 @@ import { ROW, ROW_LENGTH, birdRows } from '../../motion/animals/bird-rows.js';
 import { overFrames } from '../../runtime/frames/in-steps.js';
 import { birdGeometry } from './bird-geometry.js';
 import { createEyeOrigin } from '../batches/eye-origin.js';
+import { isInReach } from '../../math/numbers/kept-in-reach.js';
 
 // The levels a bird is drawn at: the detail of its body, how many of its own spans off it is drawn so at the most, and how many of a flock at once. The next takes the rest.
 const LEVELS = [
@@ -169,7 +170,6 @@ export function createBirdFlock({
     place = placement(),
     sphere = new THREE.Sphere(),
     mirrorBox = new THREE.Box3(),
-    nearSq = showNear * showNear,
     heard = calls?.heard ?? 80,
     gap = calls?.gap ?? [4, 12];
   place.s = size;
@@ -293,8 +293,8 @@ export function createBirdFlock({
      */
     update(cx, cy, cz, radius, height, t, airspeed = 0) {
       origin.stand(mesh.parent, lens.position, moved);
-      if (nearSq < Infinity) {
-        mesh.visible = (cx - eye.x) ** 2 + (cy - eye.y) ** 2 + (cz - eye.z) ** 2 <= nearSq;
+      if (showNear < Infinity) {
+        mesh.visible = isInReach(mesh.visible, Math.hypot(cx - eye.x, cy - eye.y, cz - eye.z), showNear);
         if (!mesh.visible) return;
       }
       const strays = span + (feared ? STRAYS : 0),

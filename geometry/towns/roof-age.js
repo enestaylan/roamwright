@@ -148,7 +148,7 @@ export function agedSlope(builder, age, { side, length, over, rise, slope, pitch
       turn = gone ? 0 : (pick(SALT.skew, side, k) - 0.5) * 0.9,
       cu = Math.cos(turn) / 2,
       su = Math.sin(turn) / 2,
-      low = t + 0.006,
+      low = t + 0.014, // clear of the slope under it as far off as a tile is still seen
       high = low + (gone ? 0 : TILE.thick),
       corner = (x, y, h) => onPanel(u + x * TILE.w * cu - y * TILE.l * su, s + x * TILE.w * su + y * TILE.l * cu, h),
       col = dim(color, gone ? 0.2 : 0.82 + 0.5 * pick(SALT.tone, side, 90 + k)),
