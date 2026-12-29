@@ -26,6 +26,16 @@ const INNER = 416, // where the country begins
     { surface: 'grass', colour: 0x5f6a42, wear: 0.6 },
   ];
 
+// What nobody waters of the campus's own land: the hills east and south of it and its northern and western edge, which are the steppe they run out into, as the photographs from the car park show.
+export const DRY = [
+  '235,70 330,-60 280,-260 380,-460 460,-460 460,790 90,790 105,690 200,560 265,380 255,200',
+  '-460,690 130,690 130,790 -460,790',
+  '-460,-460 -375,-460 -380,790 -460,790',
+];
+
+// The slopes east of the boulevard, as far as one comes: young pines on brown earth, from the traffic lights to the gate of the east campus.
+const VALLEY = '1200,-1330 1236,-1275 1268,-1168 1264,-850 1412,-190 1560,-190 1430,-850 1420,-1200 1330,-1420';
+
 const roads = [...ROUND_ROADS, ...FAR_ROADS],
   isOut = ([x, z], spare = 0) => Math.max(Math.abs(x), z - (LAND.z1 - INNER), -z) > INNER + spare;
 
@@ -51,7 +61,10 @@ function standAround() {
   }));
   return countryTrees({
     ...{ seed: 17, reach: OUTER, roads, alone: 420 },
-    planted: [...patches.filter(({ colour }) => colour === GROUNDS.at(-1).colour), ...farWoods().map(points => ({ points }))],
+    planted: [
+      ...patches.filter(({ colour }) => colour === GROUNDS.at(-1).colour),
+      ...[...farWoods(), readMapLine(VALLEY)].map(points => ({ points })),
+    ],
     inside: (x, z) =>
       !isHere([x, z]) ||
       !isOut([x, z], 10) ||

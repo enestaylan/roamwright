@@ -41,7 +41,8 @@ vec3 driven(out vec3 ahead, out float shown) {
   vec3 own = position * size;
   if (position.y > 0.75) own.x *= mix(0.55, 0.98, iPaint.w);
   vec3 transformed = place + ahead * own.x + vec3(0.0, own.y + 0.5, 0.0) + aside * own.z;
-  vPaint = iPaint.rgb * iPaint.rgb * mix(1.0, 0.16, step(0.45, position.y) * step(position.y, 0.9) * (1.0 - iPaint.w * 0.5));
+  // even black paint and dark glass give back some of the sky
+  vPaint = 0.03 + iPaint.rgb * iPaint.rgb * mix(1.0, 0.3, step(0.45, position.y) * step(position.y, 0.9) * (1.0 - iPaint.w * 0.5));
 `,
   lampVertex = /* glsl */ `
 ${driving}

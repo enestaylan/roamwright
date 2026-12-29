@@ -14,7 +14,7 @@ import { createNaturalCover } from 'roamwright/geometry/land/natural-cover.js';
 import { insidePolygon } from 'roamwright/math/plane/polygon.js';
 import { readMapLine } from 'roamwright/geometry/maps/map-features.js';
 import { COUNTRY } from './around/hold.js';
-import { LAND, countryAreas, isBeyond } from './country.js';
+import { DRY, LAND, countryAreas, isBeyond } from './country.js';
 import { BEDS, LAWNS, PATHS, POINTS, WALLS, WOODS } from './data/map.js';
 import { LEVELS, PRECINCT, bareLand, gradeCampus } from './levels.js';
 import { FAR_ROADS, ROUND_ROADS, courts, lakes, roadSheet } from './outskirts.js';
@@ -111,12 +111,16 @@ const isBy = (line, [x, z], reach) =>
     return Math.hypot(x - ax - dx * along, z - az - dz * along) < reach;
   });
 
-// Mown grass: strawy under the woods, and thin and trodden bare along the paths, most where they are narrow for all who come by.
+// Mown grass: strawy under the woods, and thin and trodden bare along the paths, most where they are narrow for all who come by; nobody waters
+// the slopes at the campus's edge.
 const CELL = 2; // metres between the points at which the land's height is held
 const grassOfCampus = () =>
   createNaturalCover({
     ...{ country: 'lawn', seed: 7, held: CELL, tones: { grass: 0x6a7343, straw: 0x94895c } },
-    areas: WOODS.map(line => ({ points: readMapLine(line), soft: 2.5, dry: 0.62, damp: 0.05, worn: 0.3 })),
+    areas: [
+      ...DRY.map(line => ({ points: readMapLine(line), soft: 34, dry: 0.95, damp: 0, worn: 0.6 })),
+      ...WOODS.map(line => ({ points: readMapLine(line), soft: 2.5, dry: 0.62, damp: 0.05, worn: 0.3 })),
+    ],
     ways: PATHS.map(({ line, width }) => ({ line: readMapLine(line), width: width + 0.24, worn: width < 3 ? 0.74 : 0.52 })),
   });
 
@@ -233,7 +237,7 @@ export function campusGround(plans) {
       later: 900,
       cell: 16,
       fine: 4,
-      base: { surface: 'grass', colour: 0x979064, wear: 0.65, seed: 4 },
+      base: { surface: 'grass', colour: 0x93866f, wear: 0.65, seed: 4 },
       areas: [
         ...countryAreas(),
         ...each(
