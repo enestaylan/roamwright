@@ -60,17 +60,13 @@ function prismsOf(solids, { x, y, z, yaw }) {
   });
 }
 
-// How high the table before a seat is, or its own board to write on, and how many metres before the middle of the seat its edge is.
+// How high the table before a seat is, or its own board to write on.
 const edge = { far: 0, x: 0, z: 0 };
 function deskOf({ x, z, yaw, board }, tops) {
-  if (board) return { desk: board, edge: 0 };
+  if (board) return board;
   const [px, pz] = [x + Math.sin(yaw) * DESK.ahead, z + Math.cos(yaw) * DESK.ahead],
     table = tops.find(top => top.top > DESK.low && top.top < DESK.high && offTop(top, px, pz, edge).far < DESK.near);
-  if (!table) return { desk: 0, edge: 0 };
-  let ahead = 0;
-  while (ahead < DESK.ahead + DESK.near && offTop(table, x + Math.sin(yaw) * ahead, z + Math.cos(yaw) * ahead, edge).far > 0)
-    ahead += FRESH;
-  return { desk: table.top, edge: ahead };
+  return table?.top ?? 0;
 }
 
 // The floor of a hall whose rows rise, as prisms to stand on.
@@ -199,7 +195,7 @@ export function* fittingSteps(building, room, within, { list, detail = 0 } = {})
           ...put(seat.x, seat.z),
           y: seat.y + frame.y,
           yaw: seat.yaw + frame.yaw,
-          ...deskOf(seat, made.tops),
+          desk: deskOf(seat, made.tops),
         });
       for (const each of made.lamps) found.lamps.push({ ...each, ...put(each.x, each.z), y: each.y + frame.y });
     },

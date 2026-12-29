@@ -41,8 +41,6 @@ export const INDOORS = Object.freeze({
 });
 
 const SEAT_BACK = 0.1, // metres behind the middle of a seat that somebody is put, for the hips to be on it (walking/body-poses.js)
-  AT_TABLE = 0.37, // and from there to the edge of the table before it: in a deep chair one comes forward to eat,
-  FORWARD = 0.13, // by no more than this before its middle
   WALL = 0.5, // metres from a wall along which one walks
   SMALL = 1.1, // half the size up to which a thing is gone round, metres
   ROOM = 0.32, // and how far from it,
@@ -199,8 +197,7 @@ export function readIndoors(building, rows, { seed = 0, doings = INDOORS, kinds 
         seated.push({ many: wanted, hours: row.hours });
         for (const party of parties(seats, random)) {
           const spots = party.map(seat => {
-            const back = seat.edge ? Math.max(-FORWARD, Math.min(SEAT_BACK, AT_TABLE - seat.edge)) : SEAT_BACK,
-              [x, z] = put(seat.x - Math.sin(seat.yaw) * back, seat.z - Math.cos(seat.yaw) * back);
+            const [x, z] = put(seat.x - Math.sin(seat.yaw) * SEAT_BACK, seat.z - Math.cos(seat.yaw) * SEAT_BACK);
             return { x, z, y: building.y + seat.y - SEAT_HEIGHT, yaw: seat.yaw + building.turn, ...(seat.desk && { table: seat.desk + SEAT_HEIGHT - (seat.y - y), aside: 0.45 }) };
           }); // prettier-ignore
           stays.push({ spots, rest: 'sit', at: own.at, minutes: row.minutes ?? own.minutes, hours: row.hours, roofed: true, by: frame.into(party[0].x, party[0].z).map(point => put(...point)) });
