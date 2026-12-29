@@ -6,11 +6,12 @@
  * kerbs and graded roads, add its outline to {@link FINE}.
  * @module
  */
+import { coveredBy, roadSurface } from 'roamwright/geometry/ground/road-surface.js';
 import { smoothRoads } from 'roamwright/geometry/ground/smooth-roads.js';
 import { readMapLine } from 'roamwright/geometry/maps/map-features.js';
 import { insidePolygon } from 'roamwright/math/plane/polygon.js';
 import { CITY_PARKING, CITY_ROADS, CITY_WOODS, LAKES, PITCHES, SWIMMING, TRACKS } from './data/beyond.js';
-import { ROADS } from './data/map.js';
+import { PARKING, ROADS } from './data/map.js';
 import { CAMPUS_HOUSES, CITY_HOUSES } from './data/plain-houses.js';
 
 /** Houses, car parks and roads of the map that something else builds: the number of each. */
@@ -34,6 +35,20 @@ export const NEAR_ROADS = [...ROADS, ...CITY_ROADS.filter(({ way, line }) => !MA
 
 /** The same as they are driven, bent and not cornered: rows as {@link NEAR_ROADS}, `line` as `[x, z]` points. */
 export const ROUND_ROADS = smoothRoads(NEAR_ROADS.map(({ line, ...row }) => ({ ...row, line: readMapLine(line) })));
+
+let sheet = null;
+/**
+ * Roads and car parks as the one sheet of asphalt they are, with one kerb round it.
+ *
+ * @returns {{ areas: object[], kerbs: number[][][], isOnRoad: (x: number, z: number) => boolean }} As `roadSurface` gives them, and whether a place lies on it: worked out once, when it is first asked for.
+ */
+export function roadSheet() {
+  if (!sheet) {
+    const { areas, kerbs } = roadSurface({ roads: ROUND_ROADS, lots: PARKING.map(line => readMapLine(line)) });
+    sheet = { areas, kerbs, isOnRoad: coveredBy(kerbs) };
+  }
+  return sheet;
+}
 /** The others, `line` read: strips of asphalt on the land. */
 export const FAR_ROADS = cityRoads.filter(road => !isFine(road));
 

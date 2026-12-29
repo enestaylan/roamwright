@@ -9,15 +9,14 @@ import { steppedPaving } from 'roamwright/geometry/ground/stepped-paving.js';
 import { footOfDoor, landingSlabs, landingsOf, pastSteps } from 'roamwright/geometry/ground/fitted-ways.js';
 import { roadMarks } from 'roamwright/geometry/ground/road-marks.js';
 import { flightsBeside } from 'roamwright/geometry/ground/outdoor-flight.js';
-import { coveredBy, roadSurface } from 'roamwright/geometry/ground/road-surface.js';
 import { heldHeights, workedHeights } from 'roamwright/geometry/ground/ground-heights.js';
 import { createNaturalCover } from 'roamwright/geometry/land/natural-cover.js';
 import { insidePolygon } from 'roamwright/math/plane/polygon.js';
 import { readMapLine } from 'roamwright/geometry/maps/map-features.js';
 import { LAND, countryAreas, isBeyond } from './country.js';
-import { BEDS, LAWNS, PARKING, PATHS, POINTS, WALLS, WOODS } from './data/map.js';
+import { BEDS, LAWNS, PATHS, POINTS, WALLS, WOODS } from './data/map.js';
 import { LEVELS, PRECINCT, bareLand, gradeCampus } from './levels.js';
-import { FAR_ROADS, ROUND_ROADS, courts, lakes } from './outskirts.js';
+import { FAR_ROADS, ROUND_ROADS, courts, lakes, roadSheet } from './outskirts.js';
 import { KERB, onRoads } from './roads.js';
 import { squareAreas, squareBasins } from './square.js';
 import { thingsInPaving } from './things.js';
@@ -142,9 +141,8 @@ export function campusGround(plans) {
       feet: doors.flatMap((each, i) => each.map(door => pastSteps(footOfDoor(door, laidBefore(rounds[i], door)), rounds[i].flights))),
     }),
     // roads and car parks are one sheet of asphalt with one kerb round it, and steps end beside it
-    { areas: sheet, kerbs } = roadSurface({ roads, lots: PARKING.map(line => readMapLine(line)) }),
-    isOnRoad = coveredBy(kerbs),
-    flights = flightsBeside(drawn, isOnRoad),
+    { areas: sheet, kerbs, isOnRoad } = roadSheet(),
+    flights = flightsBeside(drawn, isOnRoad, { most: 2 }),
     graded = (rows, spare, blend) => rows.map(({ line, width }) => ({ line, width: width + spare, blend, bank: 2 })),
     // the paths of the map end at the paving, over which the ground runs from step to step, and at a court dug down, whose floor is no land
     apart = [PRECINCT, ...rounds.flatMap(({ sunk }) => sunk)],
@@ -211,7 +209,7 @@ export function campusGround(plans) {
       ...thingsInPaving(),
       ...ofHouses.filter(({ line }) => !line),
     ],
-    kerbs: kerbs.map(line => ({ ...KERBSTONE, line, group: 'road', holds: { ...ASPHALT, colour: 0x515255, seed: 1 } })),
+    kerbs: kerbs.map(line => ({ ...KERBSTONE, line, group: 'road', holds: { ...ASPHALT, colour: 0x515255, seed: 0 } })),
     flights: [...flights, ...loweredKerbs(kerbs, laid, isOnRoad), ...rounds.flatMap(round => round.flights)],
     holes: plans.map(groundUnder),
     basins: [...squareBasins(), ...open.basins],

@@ -6,7 +6,7 @@
  * @module
  */
 
-/** Roads. */
+/** The streets of the quarters round the campus, each with its line, its breadth, its name where it has one, and the number of its way in the open map (`way`), by which a street is picked out. */
 export const CITY_ROADS = [
   {
     way: 701761198,
@@ -1180,7 +1180,7 @@ export const CITY_ROADS = [
   { way: 1181199103, name: 'Şehit Mustafa Tayyarcan Caddesi', width: 7, isOneWay: true, line: '-486.2,-431.3 -484.2,-440' },
 ];
 
-/** Tracks over the fields. */
+/** The unmade tracks that people and tractors have worn over the fields, as lines. */
 export const TRACKS = [
   '-390.6,1015.1 -317.7,1017.1 -298.2,1022.2 -288.9,1029.2 -301.4,1073.5 -357.2,1173.2',
   '-288.5,1027.2 -210.4,999.5 -172.7,998.9',
@@ -1242,7 +1242,7 @@ export const TRACKS = [
   '-392.3,-2053.1 -372.9,-2069.7',
 ];
 
-/** Where cars stand. */
+/** The car parks past the campus, each as the outline of its asphalt. */
 export const CITY_PARKING = [
   {
     way: 28229847,
@@ -1370,7 +1370,7 @@ export const CITY_PARKING = [
   { way: 1413956391, line: '768.7,-1815.6 767.7,-1798.6 750,-1799.7 750.2,-1802.9 733.6,-1803.8 734.6,-1820.1 768.8,-1818.1' },
 ];
 
-/** Woods. */
+/** What is planted with trees past the campus, as outlines: pines above all. */
 export const CITY_WOODS = [
   '696.1,-482.8 597.4,-474.5 535.9,-287 612.4,-249.9 689,-431.6',
   '932.3,-846.4 924.1,-796.6 893.4,-832.7 855.8,-833.2 811.8,-995 722,-993.6 778.1,-1047.9 946.2,-1079.7 979.6,-1092.8 1085.4,-1253.3 1106.1,-1256.4 1146.5,-1316.8 1143.2,-1336.4 1155.6,-1362.5 1158.4,-1337.8 1154.7,-1309.5 1139.1,-1276.6 978.5,-1031.2 945.6,-974.2 935.1,-929',
@@ -1413,7 +1413,7 @@ export const CITY_WOODS = [
   '-187,-2424.1 -206.2,-2408.9 -206.4,-2216.8 -231.9,-2214.3 -233.7,-2140.9 -212.3,-2042.4 -139,-2030.6 -108.4,-2085 -108.3,-2298.6 -126.8,-2346.1',
 ];
 
-/** Lakes and ponds. */
+/** The still waters of the hills around, each by its name with the line of its shore; how high it lies the land says. */
 export const LAKES = [
   {
     name: 'Beytepe Göleti',
@@ -1482,7 +1482,7 @@ export const PITCHES = [
   { game: 'basketball', line: '-1135.3,581.2 -1106.6,580.2 -1106,596.8 -1134.7,597.4' },
 ];
 
-/** Open-air pools. */
+/** The basins people swim in under the sky, as outlines of their water. */
 export const SWIMMING = [
   '1209.1,-758.4 1218.8,-761.9 1227.3,-738.2 1217.7,-734.8',
   '1242.4,-1516.6 1238.3,-1526.5 1236.4,-1526.3 1234.6,-1527 1233.5,-1528.5 1233.2,-1530.4 1233.9,-1532.2 1235.5,-1533.3 1247.7,-1538.4 1257.5,-1514.8 1243.3,-1509.5 1241.5,-1510.3 1240.1,-1512.7 1240.4,-1514.6',

@@ -1,0 +1,163 @@
+// The ground of the campus is whole: no look falls through it, its roads and kerbs run round, and nothing that is not asphalt lies on a road.
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { CityFaces } from '../geometry/builder/city-surface.js';
+import { layCountry } from '../geometry/ground/laid-country.js';
+import { layAround } from '../geometry/premises/around-house.js';
+import { buildOutside } from '../geometry/premises/building-outside.js';
+import { readBuilding } from '../geometry/premises/building-plan.js';
+import { closedSquares } from '../geometry/premises/closed-squares.js';
+import { insidePolygon } from '../math/plane/polygon.js';
+import { closedPlans } from '../examples/bilkent/bodies.js';
+import { BUILDINGS, plans } from '../examples/bilkent/buildings.js';
+import { campusGround } from '../examples/bilkent/ground.js';
+import { roadSheet, ROUND_ROADS } from '../examples/bilkent/outskirts.js';
+import { createSight } from './seen-ground.js';
+
+const ground = campusGround(plans),
+  land = layCountry(ground),
+  { kerbs, isOnRoad } = roadSheet(),
+  told = ([x, z]) => `${x.toFixed(1)},${z.toFixed(1)}`;
+
+// Bends that are no part of a round one: more than a few degrees at once, and tighter than any stone is cut.
+const TURN = 0.16, // radians
+  TIGHT = 0.15; // metres, the radius
+function kinks(line, closed) {
+  return line.flatMap((point, i) => {
+    if (!closed && (!i || i === line.length - 1)) return [];
+    const [before, after] = [line.at(i - 1), line[(i + 1) % line.length]],
+      [ax, az, bx, bz] = [point[0] - before[0], point[1] - before[1], after[0] - point[0], after[1] - point[1]],
+      turn = Math.abs(Math.atan2(ax * bz - az * bx, ax * bx + az * bz)),
+      // a bend's pieces are alike; beside a long straight one the short one counts
+      long = Math.min(Math.hypot(ax, az), Math.hypot(bx, bz));
+    return turn > TURN && (turn > 0.32 || long / turn < TIGHT) ? [`${told(point)}: ${turn.toFixed(2)}`] : [];
+  });
+}
+
+test('every road and every kerb runs round its bends', () => {
+  assert.deepEqual(
+    ROUND_ROADS.flatMap(({ line }) => kinks(line, false)),
+    [],
+  );
+  assert.deepEqual(
+    kerbs.flatMap(line => kinks(line, true)),
+    [],
+  );
+});
+
+test('a kerb has asphalt on one side and none on the other, all the way round', () => {
+  const wrong = [];
+  for (const line of kerbs)
+    line.forEach((to, i) => {
+      const from = line.at(i - 1),
+        long = Math.hypot(to[0] - from[0], to[1] - from[1]);
+      if (long < 0.05) return;
+      const [x, z] = [(from[0] + to[0]) / 2, (from[1] + to[1]) / 2],
+        [nx, nz] = [(-(to[1] - from[1]) / long) * 0.12, ((to[0] - from[0]) / long) * 0.12];
+      if (isOnRoad(x + nx, z + nz) === isOnRoad(x - nx, z - nz)) wrong.push(told([x, z]));
+    });
+  assert.deepEqual(wrong, []);
+});
+
+test('no steps, no path, no bed and no house lies on a road', () => {
+  const found = new Map(),
+    ONE = 0.5; // metres from look to look
+  let looks = 0;
+  for (const { line, width, isLane } of ROUND_ROADS)
+    for (let i = 1; i < line.length; i++) {
+      const [[ax, az], [bx, bz]] = [line[i - 1], line[i]],
+        long = Math.hypot(bx - ax, bz - az),
+        half = width / 2 - 0.1;
+      for (let u = 0; u < long; u += ONE)
+        for (let v = -half; v <= half; v += ONE) {
+          const [x, z] = [ax + ((bx - ax) * u - (bz - az) * v) / long, az + ((bz - az) * u + (bx - ax) * v) / long],
+            isRoad = isOnRoad(x, z),
+            area = land.areaAt(x, z);
+          // an island may take of a road's side, and never its middle
+          if (!isRoad && Math.abs(v) > half * 0.6) continue;
+          looks++;
+          if (isRoad && (area?.group === 'road' || ['marking', 'metal', 'concrete'].includes(area?.surface))) continue; // its lines, and the iron of its drains
+          if (isLane && area?.surface === 'soil') continue; // a tree's square between the cars
+          const key = area?.isHole ? 'a house' : area?.stepAt ? 'steps' : (area?.surface ?? 'the land');
+          found.set(key, [...(found.get(key) ?? []), told([x, z])]);
+        }
+    }
+  assert.ok(looks > 500000, `${looks} places`);
+  assert.deepEqual(
+    [...found].map(([key, places]) => `${key}: ${places.length} at ${places.slice(0, 3).join(' ')}`),
+    [],
+  );
+});
+
+test('wherever one stands and looks down on the campus, something is there', () => {
+  const sight = createSight(),
+    box = { x0: -520, x1: 620, z0: -560, z1: 480 },
+    PAST = 10; // metres within its border: beyond that nothing is built here to look at
+  land.tiles.forEach((tile, i) => {
+    if (tile.x1 > box.x0 && tile.x0 < box.x1 && tile.z1 > box.z0 && tile.z0 < box.z1) sight.add(land.buildTile(i), 'the ground');
+  });
+  const doors = [];
+  for (const plan of plans) {
+    const building = readBuilding(plan),
+      [cos, sin] = [Math.cos(building.turn), Math.sin(building.turn)],
+      { at, y } = building,
+      toWorld = ([u, up, v]) => [at[0] + u * cos + v * sin, y + up, at[1] - u * sin + v * cos],
+      { faces, painted } = buildOutside(building),
+      [stone, paint] = [new CityFaces(), new CityFaces()];
+    layAround(building, plan.around ?? {}).build(stone, paint);
+    for (const part of [faces, painted, stone, paint]) sight.add(part.parts?.() ?? part, building.name, toWorld);
+    for (const door of building.doors.filter(({ isOuter }) => isOuter)) {
+      const [x, , z] = toWorld([door.x, 0, door.z]);
+      doors.push({
+        ...{ x, z, half: door.opening.wide / 2 + 0.25, y0: y + door.y - 0.35, y1: y + door.y + door.opening.high + 0.3 },
+        ...{ ax: door.ax * cos + door.az * sin, az: -door.ax * sin + door.az * cos },
+      });
+    }
+  }
+  for (const { walls, panes } of closedSquares(closedPlans(Object.keys(BUILDINGS))))
+    for (const part of [walls, panes]) if (part) sight.add(part, 'a house');
+  // through a door one looks into rooms, which are not built here
+  const byDoor = ([px, py, pz], [wx, wy, wz]) =>
+    doors.some(({ x, z, ax, az, half, y0, y1 }) => {
+      const over = wx * -az + wz * ax;
+      if (Math.abs(over) < 1e-6) return false;
+      const far = ((x - px) * -az + (z - pz) * ax) / over,
+        high = py + wy * far;
+      return far > -0.5 && far < 12 && Math.abs((px + wx * far - x) * ax + (pz + wz * far - z) * az) < half && high > y0 && high < y1;
+    });
+  const rooms = ground.holes.filter(({ open }) => open).map(({ points }) => points),
+    places = new Map(),
+    HALF = 0.5; // metres between two places
+  const near = (x, z, reach) => {
+    for (let i = Math.round((x - reach) / HALF); i <= Math.round((x + reach) / HALF); i++)
+      for (let j = Math.round((z - reach) / HALF); j <= Math.round((z + reach) / HALF); j++)
+        places.set(i * 65536 + j, [i * HALF + 0.013, j * HALF + 0.017]);
+  };
+  const along = (line, reach) =>
+    line.forEach((to, i) => {
+      if (!i) return;
+      const from = line[i - 1],
+        count = Math.ceil(Math.hypot(to[0] - from[0], to[1] - from[1]));
+      for (let k = 0; k <= count; k++) near(from[0] + ((to[0] - from[0]) * k) / count, from[1] + ((to[1] - from[1]) * k) / count, reach);
+    });
+  for (const { from, to, width = 2 } of ground.flights) along([from, to], width / 2 + 2);
+  for (const { points } of [...ground.holes, ...ground.basins]) if (points) along([...points, points[0]], 2.5);
+  for (let x = box.x0; x < box.x1; x += 2) for (let z = box.z0; z < box.z1; z += 2) near(x, z, 0.1);
+  const slant = Math.SQRT1_2,
+    ways = [[0, -1, 0], [slant, -slant, 0], [-slant, -slant, 0], [0, -slant, slant], [0, -slant, -slant]], // prettier-ignore
+    // a look may run just between two faces that meet; one of a hole's looks does not
+    beside = [[0, 0], [0.02, 0.013], [-0.017, 0.02]], // prettier-ignore
+    IN_WALL = [[0, 0], [0.2, 0], [-0.2, 0], [0, 0.2], [0, -0.2]], // prettier-ignore
+    bad = [];
+  let looks = 0;
+  for (const [x, z] of places.values()) {
+    if (x < box.x0 + PAST || x > box.x1 - PAST || z < box.z0 + PAST || z > box.z1 - PAST) continue;
+    // nobody stands in a wall
+    if (rooms.some(points => IN_WALL.some(([dx, dz]) => insidePolygon(points, x + dx, z + dz)))) continue;
+    const y = land.heightAt(x, z) + 1.6;
+    looks++;
+    if (ways.some(way => beside.every(([dx, dz]) => !sight.look([x + dx, y, z + dz], way)) && !byDoor([x, y, z], way))) bad.push([x, z]);
+  }
+  assert.ok(looks > 300000, `${looks} places`);
+  assert.deepEqual(bad.map(told), []);
+});

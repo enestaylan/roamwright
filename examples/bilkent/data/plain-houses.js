@@ -7,7 +7,7 @@
  * @module
  */
 
-/** On the campus itself. */
+/** Buildings that nobody enters within the campus: dormitories, staff housing, workshops. Each has the outline of its walls, its storeys and its roof, and `plainPlans` makes bodies of them. */
 export const CAMPUS_HOUSES = [
   {
     way: 194699967,
@@ -979,7 +979,7 @@ export const CAMPUS_HOUSES = [
   { way: 1299878639, storeys: 1, kind: 'works', line: '-207.8,603.2 -201.4,602.6 -199.4,586.6 -209.2,587.2' },
 ];
 
-/** Past its line. */
+/** The same of the quarters around, which are seen from the campus and from the air. */
 export const CITY_HOUSES = [
   {
     way: 220292881,

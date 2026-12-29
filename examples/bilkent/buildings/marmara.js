@@ -122,6 +122,7 @@ const LINE_WALLS = [
 /** Two halls over a kitchen on falling ground, behind walls of glass. */
 export default {
   name: 'Marmara Yemekhanesi',
+  grounded: true, // its lowest storey lies under one side alone
   at: [116, -142.25],
   y: -7.4,
   outline: [

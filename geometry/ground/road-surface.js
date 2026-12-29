@@ -35,6 +35,7 @@ const CELL = 4, // metres, of the squares in which stretches are filed
   EASED = 5, // times, before they are laid evenly again
   SHARP = 0.5, // radians from one of them to the next at which a tip is not yet round
   ABOUT = 12, // points either side of one that go in with it
+  DRAWN = 200, // rounds of that at the most, for the longest thin tip
   TIPS = 12, // times at the most that it is eased again
   LONGEST = 16, // metres of a kerb's piece on a straight
   TURN = 0.075, // radians from one to the next
@@ -244,9 +245,9 @@ function fieldOf(stretches, butts, lots) {
         }
         continue;
       }
-      let d = off - (stretch.h0 + ((stretch.h1 - stretch.h0) * t) / long),
-        gx = off > 1e-9 ? ox / off : -dz,
-        gz = off > 1e-9 ? oz / off : dx,
+      let away = off - (stretch.h0 + ((stretch.h1 - stretch.h0) * t) / long),
+        outX = off > 1e-9 ? ox / off : -dz,
+        outZ = off > 1e-9 ? oz / off : dx,
         side = 1; // how much of what is met is the road's side, not its end
       const butt = butts.size ? butts.get(stretch) : undefined;
       if (butt) {
@@ -255,21 +256,21 @@ function fieldOf(stretches, butts, lots) {
           aside = Math.abs(px * dz - pz * dx) - (butt < 0 ? stretch.h0 : stretch.h1);
         if (past > Math.min(0, aside)) {
           side = aside > 0 && past > 0 ? (aside / Math.hypot(aside, past)) * Math.max(0, 1 - past) : 0;
-          d = aside > 0 && past > 0 ? Math.hypot(aside, past) : Math.max(aside, past);
+          away = aside > 0 && past > 0 ? Math.hypot(aside, past) : Math.max(aside, past);
           if (!side) {
-            gx = dx * butt;
-            gz = dz * butt;
+            outX = dx * butt;
+            outZ = dz * butt;
           }
         }
       }
-      if (d > REACH) continue;
+      if (away > REACH) continue;
       if (!last || last.chain !== stretch.chain || stretch.u0 - last.until > APART)
-        found.push((last = { d: Infinity, gx, gz, corner: 0, side, chain: stretch.chain, since: stretch.u0, until: 0 }));
+        found.push((last = { d: Infinity, gx: outX, gz: outZ, corner: 0, side, chain: stretch.chain, since: stretch.u0, until: 0 }));
       last.until = stretch.u1;
-      if (d < last.d) {
-        last.d = d;
-        last.gx = gx;
-        last.gz = gz;
+      if (away < last.d) {
+        last.d = away;
+        last.gx = outX;
+        last.gz = outZ;
         last.side = side;
         last.corner = stretch.corner;
       }
@@ -292,25 +293,25 @@ function fieldOf(stretches, butts, lots) {
     const found = about(x, z);
     if (found.length > 1) found.sort((a, b) => a.d - b.d);
     if (!found.length) return { d: REACH, gx: 1, gz: 0, least: REACH };
-    let { d, gx, gz } = found[0];
+    let { d: away, gx: outX, gz: outZ } = found[0];
     // each two by themselves, so that none of a third makes the edge jump
     for (let i = 0; i + 1 < found.length && found[i].d < REACH; i++)
       for (let k = i + 1; k < found.length && found[k].d < REACH; k++) {
-        const [a, b] = [found[i], found[k]],
-          cos = a.gx * b.gx + a.gz * b.gz,
-          sin = Math.abs(a.gx * b.gz - a.gz * b.gx),
-          most = Math.min(a.corner, b.corner),
-          round = a.side * b.side * Math.max(LEAST * Math.max(0, -cos), most * sin),
-          [u, v] = [round - a.d, round - b.d];
+        const [one, other] = [found[i], found[k]],
+          cos = one.gx * other.gx + one.gz * other.gz,
+          sin = Math.abs(one.gx * other.gz - one.gz * other.gx),
+          most = Math.min(one.corner, other.corner),
+          round = one.side * other.side * Math.max(LEAST * Math.max(0, -cos), most * sin),
+          [u, v] = [round - one.d, round - other.d];
         if (u <= 0 || v <= 0) continue;
         const long = Math.hypot(u, v);
-        if (round - long >= d) continue;
-        d = round - long;
-        [gx, gz] = [u * a.gx + v * b.gx, u * a.gz + v * b.gz];
-        const own = Math.hypot(gx, gz) || 1;
-        [gx, gz] = [gx / own, gz / own];
+        if (round - long >= away) continue;
+        away = round - long;
+        [outX, outZ] = [u * one.gx + v * other.gx, u * one.gz + v * other.gz];
+        const own = Math.hypot(outX, outZ) || 1;
+        [outX, outZ] = [outX / own, outZ / own];
       }
-    return { d, gx, gz, least: found[0].d };
+    return { d: away, gx: outX, gz: outZ, least: found[0].d };
   }
   return at;
 }
@@ -328,19 +329,19 @@ function edgesOf(field, rays) {
     },
     gone = new Set(),
     edges = [];
-  function goRound(li, lj, ri, rj) {
+  function goRound(inI, inJ, outI, outJ) {
     const line = [];
     for (;;) {
-      const key = nodeKey(li, lj) * 4 + (ri === li ? (rj > lj ? 0 : 1) : ri > li ? 2 : 3);
+      const key = nodeKey(inI, inJ) * 4 + (outI === inI ? (outJ > inJ ? 0 : 1) : outI > inI ? 2 : 3);
       if (gone.has(key)) return line;
       gone.add(key);
-      const [d, e] = [depth(li, lj), depth(ri, rj)],
+      const [d, e] = [depth(inI, inJ), depth(outI, outJ)],
         share = Math.max(0.02, Math.min(0.98, d / (d - e)));
-      line.push([(li + (ri - li) * share) * STEP, (lj + (rj - lj) * share) * STEP]);
-      const [ti, tj] = [rj - lj, li - ri]; // ahead
-      if (depth(li + ti, lj + tj) >= 0) [ri, rj] = [li + ti, lj + tj];
-      else if (depth(ri + ti, rj + tj) < 0) [li, lj] = [ri + ti, rj + tj];
-      else [li, lj, ri, rj] = [li + ti, lj + tj, ri + ti, rj + tj];
+      line.push([(inI + (outI - inI) * share) * STEP, (inJ + (outJ - inJ) * share) * STEP]);
+      const [aheadI, aheadJ] = [outJ - inJ, inI - outI]; // ahead
+      if (depth(inI + aheadI, inJ + aheadJ) >= 0) [outI, outJ] = [inI + aheadI, inJ + aheadJ];
+      else if (depth(outI + aheadI, outJ + aheadJ) < 0) [inI, inJ] = [outI + aheadI, outJ + aheadJ];
+      else [inI, inJ, outI, outJ] = [inI + aheadI, inJ + aheadJ, outI + aheadI, outJ + aheadJ];
     }
   }
   for (const [x, z, nx, nz, most] of rays) {
@@ -349,18 +350,18 @@ function edgesOf(field, rays) {
     for (let out = STEP; out < most; out += STEP) {
       const [a, b] = [nodeOf(x + nx * out), nodeOf(z + nz * out)];
       // one square at a time, so that the two stand side by side
-      for (const [k, l] of [
+      for (const next of [
         [a, j],
         [a, b],
       ]) {
-        if (k === i && l === j) continue;
-        if (depth(k, l) >= 0) {
-          const line = goRound(i, j, k, l);
+        if (next[0] === i && next[1] === j) continue;
+        if (depth(...next) >= 0) {
+          const line = goRound(i, j, ...next);
           if (line.length > 3) edges.push(line);
           out = Infinity;
           break;
         }
-        [i, j] = [k, l];
+        [i, j] = next;
       }
     }
   }
@@ -412,7 +413,12 @@ function blunted(line) {
     near = new Uint8Array(count);
   for (let i = 0; i < count; i++) if (isSharp(line, i)) for (let n = -ABOUT; n <= ABOUT; n++) near[(i + n + count * ABOUT) % count] = 1;
   const first = near.indexOf(0);
-  if (first < 0) return line;
+  if (first < 0) {
+    // a small island is all tip
+    let round = line;
+    for (let pass = 0; pass < EASED; pass++) round = drawnIn(round);
+    return round;
+  }
   const out = [];
   for (let k = 0; k < count; ) {
     let run = [];
@@ -438,22 +444,24 @@ function eased(edge) {
   if (Math.abs(polygonArea(points)) < ISLAND) return null;
   points = evenly(points);
   // a long thin tip draws back further than what goes in at once
-  for (let k = 0; k < 40 && points.some((_, i) => isSharp(points, i)); k++) points = evenly(blunted(points));
-  const total = points.length;
-  const line = [];
+  for (let k = 0; k < DRAWN && points.some((_, i) => isSharp(points, i)); k++) points = evenly(blunted(points));
+  if (Math.abs(polygonArea(points)) < ISLAND) return null;
+  const total = points.length,
+    line = [];
   let [turned, since] = [0, 0];
-  points.forEach((b, i) => {
-    const [a, c, d] = [points[(i + total - 1) % total], points[(i + 1) % total], points[(i + 2) % total]],
-      turn = turnAt(a, b, c);
+  points.forEach((point, i) => {
+    const before = points[(i + total - 1) % total],
+      next = points[(i + 1) % total],
+      turn = turnAt(before, point, next);
     since += EASE;
     if (line.length && turned + Math.abs(turn) < TURN && since < LONGEST) {
       turned += Math.abs(turn);
       return;
     }
     [turned, since] = [Math.abs(turn) / 2, 0];
-    line.push(b);
+    line.push(point);
     const parts = Math.min(6, Math.ceil(Math.abs(turn) / TURN));
-    for (let k = 1; k < parts; k++) line.push(through(a, b, c, d, k / parts));
+    for (let k = 1; k < parts; k++) line.push(through(before, point, next, points[(i + 2) % total], k / parts));
   });
   return line;
 }

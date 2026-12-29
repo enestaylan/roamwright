@@ -18,7 +18,14 @@ const SAME = 1.2, // metres within which two ends are one place
   ASIDE = 1.1, // metres an arc leaves the corner it rounds, at the most
   GOES_ON = 1.05; // radians up to which one road is another's going on
 
-/** The radius a road's bends have unless its row says so (`bend`), metres, by how wide it is. */
+/**
+ * The radius a road's bends have.
+ *
+ * @param {object} road
+ * @param {number} [road.width=6] How wide it is, metres: the wider, the longer its bends.
+ * @param {number} [road.bend] The radius itself, metres, in place of what its width says.
+ * @returns {number} Metres.
+ */
 export const bendOf = ({ width = 6, bend }) => bend ?? (width >= 7 ? 70 : width >= 6 ? 35 : width >= 5 ? 16 : 10);
 
 const wayOf = (a, b) => {
