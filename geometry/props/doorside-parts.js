@@ -245,6 +245,7 @@ export const cashMachine = definePart(
     band: [0x0a4f9e],
     letters: [0xf2f3ee],
     screen: [0x4d86b8],
+    keypad: [0x9aa0a2], // metal of the keys
   },
   (into, own) => {
     const { wide, high, up, out, shelf, sign, signHigh, lit, body, dark, band, letters, screen, detail } = own,
@@ -271,7 +272,7 @@ export const cashMachine = definePart(
       black.casing([wide * 0.32, pane.low + 0.02, face], [wide * 0.45, pane.low + 0.055, face + 0.02]); // the card
       black.casing([wide * 0.32, pane.high - 0.08, face], [wide * 0.45, pane.high - 0.055, face + 0.012]); // the slip
       if (detail < 2) {
-        const keys = metalBench(builder, { seed: own.seed, detail: 2 }, 0x9aa0a2),
+        const keys = metalBench(builder, { seed: own.seed, detail: 2 }, own.keypad),
           slope = -0.05 / shelf;
         for (let row = 0; row < 4; row++)
           for (let k = 0; k < 4; k++) {

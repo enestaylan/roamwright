@@ -5,6 +5,7 @@
  * ```js
  * import { eyeOutline, eyeCourses, ringBands } from 'roamwright/geometry/ground/ringed-paving.js';
  *
+ * const hull = [[-42, -36], [42, -36], [42, 36], [-42, 36]];
  * const eye = { from: [-18, 0], to: [18, 0], left: 8, right: 9 };
  * const areas = [
  *   { points: hull, surface: 'flags', colour: 0xaaa8a2 }, // the paving all round

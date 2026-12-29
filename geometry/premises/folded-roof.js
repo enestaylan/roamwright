@@ -39,6 +39,8 @@ export const FOLDED_ROOF = Object.freeze({
   thick: 0.3, // of its edge
   seam: 0.5, // from one standing seam to the next
   board: 0.3, // of the boards under the eave
+  vent: Object.freeze({ surface: 'metal', colour: 0x7f878a, wear: 0.4 }),
+  louvre: Object.freeze({ surface: 'metal', colour: 0x5d6467, wear: 0.5 }),
   sheet: Object.freeze({ colour: 0xb4b9ba, wear: 0.35 }),
   edge: Object.freeze({ surface: 'metal', colour: 0x565c60, wear: 0.3 }),
   under: Object.freeze({ colour: 0x6a6e69, wear: 0.4 }),
@@ -56,6 +58,7 @@ export const FOLDED_ROOF = Object.freeze({
  * @param {number} [o.thick=0.3] Of its edge. @param {number} [o.seam=0.5] From one seam to the next. @param {number} [o.board=0.3] A board's breadth under the eave.
  * @param {object} [o.sheet] `{ colour, wear }` of the metal; @param {object} [o.edge] `{ surface, colour, wear }` of its edge, @param {object} [o.under] of the boards and
  * @param {object} [o.wall] of what closes the walls up to it.
+ * @param {object} [o.vent] Surface, colour and wear of each ventilation box. @param {object} [o.louvre] The same for its slats.
  * @param {number[][]} [o.openings=[]] `[x, z, wide, deep]`: holes over the roof lights of the rooms.
  * @param {{ at: number[], wide: number, deep: number, high: number, turn?: number }[]} [o.dormers=[]] Lights that lean out of it: `wide` along x and `deep` along z before they are turned, glazed to +x.
  * @param {{ at: number[], wide: number, deep: number, high: number }[]} [o.boxes=[]] Louvred boxes and stacks that stand on it.
@@ -152,9 +155,9 @@ export function buildFoldedRoof(faces, o) {
   }
   for (const { at, wide, deep, high } of boxes) {
     faces.place({ x: at[0], y: heightAt(...at) - slope * wide, z: at[1], ax: 1, az: 0, nx: 0, nz: 1 }, OPEN_SKY);
-    paint({ surface: 'metal', colour: 0x7f878a, wear: 0.4 });
+    paint(look('vent'));
     faces.slab([-wide / 2, wide / 2], [0, high], [-deep / 2, deep / 2], SIDE.all - SIDE.bottom);
-    paint({ surface: 'metal', colour: 0x5d6467, wear: 0.5 });
+    paint(look('louvre'));
     // its louvres
     const many = Math.floor((high - 0.3) / 0.16);
     for (let i = 0; i < many; i++)
