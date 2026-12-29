@@ -6,7 +6,7 @@
  * @module
  */
 import { roomsTold } from 'roamwright/geometry/premises/rooms-told.js';
-import { STUDIOS } from '../dress.js';
+import { STUDIOS, underStairs } from '../dress.js';
 
 const CREAM = 0xdccfa6,
   DARK = 0x2a2a2c,
@@ -184,6 +184,7 @@ export default {
           southWest: { use: 'gallery', floor: { surface: 'wood', colour: 0xa98a62 } },
           north1: { use: 'printShop' },
           north2: { use: 'pottery' },
+          eastStairs: { things: underStairs([96.2, 6.7]) },
           inner2: { use: 'supplyRoom' },
           middle1: painting,
           middle2: painting,

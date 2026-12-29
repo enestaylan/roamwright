@@ -135,3 +135,21 @@ export const PLAIN_HOUSE = {
   style: { ...DRESSED, wall: { surface: 'paint', colour: 0xeeece6, wear: 0.08, skirting: { colour: 0x8c8a84, surface: 'granite' } } },
   floor: { surface: 'granite', colour: 0xb1aca2, wear: 0.15 },
 };
+
+/** What a school of art puts under its stairs until the next exhibition: blocks to show things on, boxes, stools. Round a middle, along z when `turn` is 0. */
+export const underStairs = ([x, z], turn = 0) =>
+  [
+    ['plinth', -0.45, -1.15, 0, { high: 1 }],
+    ['plinth', 0.05, -1.1, 0.2, { high: 0.7 }],
+    ['plinth', -0.2, -0.6, -0.1, { high: 0.45, wide: 0.5 }],
+    ['crate', -0.35, 0, 0.1],
+    ['crate', 0.3, 0.1, 0.4],
+    ['stool', -0.45, 0.6, 0],
+    ['stool', 0, 0.7, 1],
+    ['highStool', 0.4, 0.62, 2],
+    ['bucket', 0.5, -0.4, 0],
+    ['trolley', 0, 1.25, 1.5],
+  ].map(([thing, u, v, yaw, told]) => ({
+    ...{ thing, ...told },
+    places: [[x + u * Math.cos(turn) + v * Math.sin(turn), z - u * Math.sin(turn) + v * Math.cos(turn), turn + yaw]],
+  }));

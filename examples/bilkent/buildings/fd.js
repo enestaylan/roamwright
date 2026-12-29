@@ -6,7 +6,7 @@
  * @module
  */
 import { roomsTold } from 'roamwright/geometry/premises/rooms-told.js';
-import { STUDIOS } from '../dress.js';
+import { STUDIOS, underStairs } from '../dress.js';
 
 const CREAM = 0xdccfa6,
   BLACK = 0x1c1c1e,
@@ -237,6 +237,7 @@ export default {
           south4: WASHROOM,
           far1: { use: 'cafe', floor: GREY, sides: { corridor: 'glass' } },
           far2: drawing,
+          farStairs: { things: underStairs([45.3, 56.5], Math.PI / 2) },
           far3: { use: 'supplyRoom' },
           corridor: { doors: [{ at: [35.2, 42.9], wide: 1.8, leaves: 2, look: STEEL, name: 'south-east' }] },
         },
