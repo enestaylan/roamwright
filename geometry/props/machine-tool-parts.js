@@ -166,20 +166,20 @@ export const postGrinder = definePart(
   (into, own) => {
     const { wide, high, wheel, detail } = own,
       x = wide / 2,
-      r = wheel / 2;
+      round = wheel / 2;
     within(into, 'iron', own, builder => {
       const [cast, steel, dark] = benchesOf(builder, own),
         stone = metalBench(builder, own, STONE);
       cast.casing([-0.17, 0, -0.17], [0.17, 0.04, 0.17]);
-      cast.tube([[0, 0.04, 0], [0, high - r - 0.03, 0]], { thick: 0.1 }); // prettier-ignore
-      cast.casing([-x * 0.62, high - r - 0.05, -0.09], [x * 0.62, high - r - 0.02, 0.09]);
+      cast.tube([[0, 0.04, 0], [0, high - round - 0.03, 0]], { thick: 0.1 }); // prettier-ignore
+      cast.casing([-x * 0.62, high - round - 0.05, -0.09], [x * 0.62, high - round - 0.02, 0.09]);
       dark.tube([[-x * 0.55, high, 0], [x * 0.55, high, 0]], { thick: wheel * 0.72, tone: 1.5 }); // prettier-ignore
       for (const side of [-1, 1]) {
         stone.tube([[side * x * 0.72, high, 0], [side * x * 0.86, high, 0]], { thick: wheel }); // prettier-ignore
-        cast.casing([side > 0 ? x * 0.68 : -x * 0.9, high - r * 0.4, -r - 0.02], [side > 0 ? x * 0.9 : -x * 0.68, high + r + 0.015, r * 0.1], { tone: 1.1 }); // prettier-ignore
+        cast.casing([side > 0 ? x * 0.68 : -x * 0.9, high - round * 0.4, -round - 0.02], [side > 0 ? x * 0.9 : -x * 0.68, high + round + 0.015, round * 0.1], { tone: 1.1 }); // prettier-ignore
         if (detail) continue;
-        steel.casing([side * x * 0.79 - 0.04, high - 0.03, r * 0.9], [side * x * 0.79 + 0.04, high - 0.022, r + 0.05]);
-        steel.tube([[side * x * 0.79, high + r, r * 0.1], [side * x * 0.79, high + r * 0.9, r + 0.04]], { thick: 0.008 }); // prettier-ignore
+        steel.casing([side * x * 0.79 - 0.04, high - 0.03, round * 0.9], [side * x * 0.79 + 0.04, high - 0.022, round + 0.05]);
+        steel.tube([[side * x * 0.79, high + round, round * 0.1], [side * x * 0.79, high + round * 0.9, round + 0.04]], { thick: 0.008 }); // prettier-ignore
       }
     });
     return { top: standAt(own, [0, high + wheel * 0.36, 0], wide * 0.4, 0.1) };

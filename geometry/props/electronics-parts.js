@@ -184,16 +184,17 @@ export const magnifierLamp = definePart(
   (into, own) => {
     const { high, reach, lens, foot, color, detail } = own,
       y = high * 0.62,
-      r = lens / 2;
+      radius = lens / 2;
     within(into, 'iron', own, builder => {
       const { tube } = metalBench(builder, own, color),
         dark = metalBench(builder, own, RUBBER);
       tube([[0, 0, 0], [0, 0.022, 0]], { thick: foot }); // prettier-ignore
       tube([[0, 0.022, 0], [0, high, -reach * 0.18]], { thick: 0.018 }); // prettier-ignore
-      tube([[0, high, -reach * 0.18], [0, y + 0.03, reach - r]], { thick: 0.018 }); // prettier-ignore
-      const ring = Array.from({ length: detail ? 8 : 16 }, (_, i, all) => {
-        const angle = (i / all.length) * Math.PI * 2;
-        return [Math.sin(angle) * r, y, reach + Math.cos(angle) * r];
+      tube([[0, high, -reach * 0.18], [0, y + 0.03, reach - radius]], { thick: 0.018 }); // prettier-ignore
+      const count = detail ? 8 : 16;
+      const ring = Array.from({ length: count }, (_, i) => {
+        const angle = (i / count) * Math.PI * 2;
+        return [Math.sin(angle) * radius, y, reach + Math.cos(angle) * radius];
       });
       tube(ring, { thick: 0.03, closed: true });
       if (!detail) dark.tube([[-0.02, high, -reach * 0.18], [0.02, high, -reach * 0.18]], { thick: 0.034 }); // prettier-ignore
@@ -219,7 +220,7 @@ export const wheeledRobot = definePart(
   },
   (into, own) => {
     const { wide, deep, wheel, wheels, mast, color, detail } = own,
-      [x, z, r] = [wide / 2, deep / 2, wheel / 2],
+      [x, z, axle] = [wide / 2, deep / 2, wheel / 2],
       pairs = Math.max(1, Math.round(wheels / 2)),
       y = wheel * 0.95,
       board = y + 0.045;
@@ -229,10 +230,10 @@ export const wheeledRobot = definePart(
         steel = metalBench(builder, own, STEEL);
       plate.casing([-x * 0.72, y, -z], [x * 0.72, y + 0.006, z], { ease: detail ? 0 : 0.004 });
       for (let i = 0; i < pairs; i++) {
-        const pz = pairs > 1 ? (i / (pairs - 1) - 0.5) * (deep - wheel) : z - r * 1.2;
+        const pz = pairs > 1 ? (i / (pairs - 1) - 0.5) * (deep - wheel) : z - axle * 1.2;
         for (const side of [-1, 1]) {
-          dark.tube([[side * x * 0.78, r, pz], [side * x, r, pz]], { thick: wheel, tone: 1.3 }); // prettier-ignore
-          if (detail < 2) steel.tube([[side * x * 0.4, r, pz], [side * (x + 0.002), r, pz]], { thick: wheel * 0.42 }); // prettier-ignore
+          dark.tube([[side * x * 0.78, axle, pz], [side * x, axle, pz]], { thick: wheel, tone: 1.3 }); // prettier-ignore
+          if (detail < 2) steel.tube([[side * x * 0.4, axle, pz], [side * (x + 0.002), axle, pz]], { thick: wheel * 0.42 }); // prettier-ignore
         }
       }
       if (pairs === 1) steel.tube([[0, 0, -z * 0.7], [0, y, -z * 0.7]], { thick: 0.022 }); // prettier-ignore
@@ -264,7 +265,7 @@ export const multicopter = definePart(
   },
   (into, own) => {
     const { wide, rotors, blade, high, color, blades, detail } = own,
-      r = wide / 2,
+      out = wide / 2,
       body = Math.min(0.09, wide * 0.18);
     within(into, 'iron', own, builder => {
       const frame = metalBench(builder, own, color),
@@ -275,7 +276,7 @@ export const multicopter = definePart(
       frame.casing([-body * 0.45, high + 0.035, -body], [body * 0.45, high + 0.06, body], { tone: 2.6 });
       for (let i = 0; i < rotors; i++) {
         const angle = ((i + 0.5) / rotors) * Math.PI * 2,
-          [px, pz] = [Math.sin(angle) * r, Math.cos(angle) * r],
+          [px, pz] = [Math.sin(angle) * out, Math.cos(angle) * out],
           turn = chance() * Math.PI,
           [bx, bz] = [(Math.sin(turn) * blade) / 2, (Math.cos(turn) * blade) / 2],
           top = high + 0.04;
@@ -284,9 +285,9 @@ export const multicopter = definePart(
         prop.plate([px - bx, top, pz - bz], [px + bx, top, pz + bz], blade * 0.1, 0.0025, flat);
       }
       for (const side of [-1, 1]) {
-        const out = side * body * 1.7;
-        frame.tube([[out, 0.006, -body * 1.7], [out, 0.006, body * 1.7]], { thick: 0.012 }); // prettier-ignore
-        for (const t of detail ? [0] : [-1, 1]) frame.tube([[side * body * 0.6, high, t * body * 0.7], [out, 0.006, t * body * 0.9]], { thick: 0.009 }); // prettier-ignore
+        const skid = side * body * 1.7;
+        frame.tube([[skid, 0.006, -body * 1.7], [skid, 0.006, body * 1.7]], { thick: 0.012 }); // prettier-ignore
+        for (const t of detail ? [0] : [-1, 1]) frame.tube([[side * body * 0.6, high, t * body * 0.7], [skid, 0.006, t * body * 0.9]], { thick: 0.009 }); // prettier-ignore
       }
       if (!detail) steel.casing([-0.022, high - 0.055, body * 0.5], [0.022, high - 0.014, body * 0.5 + 0.04], { tone: 0.5 });
     });
