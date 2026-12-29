@@ -205,13 +205,16 @@ export function planFittings(plan, { heightAt, seed = 0, stands = [] }) {
 
 function lampPost(faces, { pick, coat, up = LAMP.post, arm = LAMP.arm, twin = false, bow = 0 }) {
   const surface = coat === undefined ? SURFACE.metal : SURFACE.paint,
-    paint = coat === undefined ? (pick < 0.5 ? GALVANISED : STEEL) : C(coat);
+    paint = coat === undefined ? (pick < 0.5 ? GALVANISED : STEEL) : C(coat),
+    head = up + 0.12,
+    // The curved arms spring from the cap. A straight bracket bolts to the side of the post.
+    cap = bow ? head - bow : up;
   faces.use(surface, paint, 0.5);
-  faces.turned([0, 0, 0], [[0.11, 0], [0.1, 0.9], [0.085, 0.91], [0.05, up], [0, up]], { sides: 10 }); // prettier-ignore
+  faces.turned([0, 0, 0], [[0.11, 0], [0.1, 0.9], [0.085, 0.91], [0.05, cap], [0, cap]], { sides: 10 }); // prettier-ignore
   for (const side of twin ? [1, -1] : [1]) {
     faces.use(surface, paint, 0.5);
     const sections = bow ? 6 : 1,
-      point = t => [0, up + 0.12 - (bow ? bow * (1 - t) ** 2 : 0.27 * (1 - t)), side * (arm - 0.5) * t];
+      point = t => [0, head - (bow ? bow * (1 - t) ** 2 : 0.27 * (1 - t)), side * (arm - 0.5) * t];
     for (let i = 0; i < sections; i++) faces.bar(point(i / sections), point((i + 1) / sections), 0.032);
     const centre = side * (arm - LAMP.inset);
     faces.use(SURFACE.metal, IRON, 0.3);
