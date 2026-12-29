@@ -109,7 +109,7 @@ function patternOf({ turn = 0, about }, lies, near) {
  * @param {GroundHole[]} [options.holes=[]] Where the ground is cut away.
  * @param {{ line: number[][], closed?: boolean, group: string, holds?: object, width?: number, rise?: number, surface?: string, colour?: number, wear?: number }[]} [options.kerbs=[]] Stones along lines that go
  *   round all the areas of one `group` together, which lies to their left (`roadSurface` gives them): unbroken where one area ends and the next begins. Closed ones hold the group: nothing of
- *   it lies beyond them, and within them what no area covers is as `holds` says (a row as of `areas`), or as the first of the group.
+ *   it lies beyond them, and within them what no area covers is as `holds` says (a row as of `areas`), or as the first of the group. They lie over all `areas` told before the first of the group, and over all of them where none is of it.
  * @param {number} [options.cell=2] The side of a square of the land, metres.
  * @param {{ x0: number, z0: number, x1: number, z1: number } | ((x: number, z: number) => boolean)} [options.within] What is laid elsewhere, and left out here: a rectangle, or whether a place is; its
  *   sides must fall on the lines of this ground's own squares.
@@ -176,18 +176,24 @@ export function layGround({
   function areaAt(x, z) {
     if (!held.size) return at(pieces, x, z)?.area ?? null;
     const sheet = at(sheets, x, z);
-    return at(pieces, x, z, ({ area }) => !held.has(area.group) || area.group === sheet?.group)?.area ?? (sheet && held.get(sheet.group));
+    const since = begins.get(sheet?.group) ?? 0;
+    return (
+      at(pieces, x, z, ({ area, order }) => order >= since && (!held.has(area.group) || area.group === sheet?.group))?.area ??
+      (sheet && held.get(sheet.group))
+    );
   }
   const heightOf = (area, x, z) => (area ? (area.stepAt?.(x, z) ?? area.y ?? drawnLand(x, z) + (area.rise ?? 0)) : drawnLand(x, z)),
     heightAt = (x, z) => at(rims, x, z)?.topAt(x, z) ?? heightOf(areaAt(x, z), x, z);
 
   // ── What is laid ──
-  const held = new Map(); // the groups with kerbs round them, and what each is where no area says it
+  const held = new Map(), // the groups with kerbs round them, and what each is where no area says it
+    begins = new Map(); // and from which piece on something lies over it
   for (const { group, closed = true, holds } of kerbs)
     if (closed && !held.has(group)) held.set(group, { group, ...(holds ?? areas.find(area => area.group === group)) });
   for (const group of held.keys())
     for (const part of partsWithin(kerbs.filter(kerb => kerb.group === group).map(({ line }) => line), FILED)) file(sheets, part, { group }); // prettier-ignore
   for (const area of areas) {
+    if (held.has(area.group) && !begins.has(area.group)) begins.set(area.group, filed);
     const { parts, sides, lies } = area.points ? { parts: convexParts(area.points) } : wayGround(area.line, area.width),
       cuts = (area.holes ?? []).map(hole => cleanOutline(hole));
     lines.set(area, [
@@ -200,6 +206,7 @@ export function layGround({
       for (const left of by.reduce((list, cut) => list.flatMap(each => cutBy(each, cut).outside), [part])) file(pieces, left, row);
     });
   }
+  for (const group of held.keys()) if (!begins.has(group)) begins.set(group, filed);
   const stairs = flights.map(flight =>
     (flight.isRamp ? layRamp : layFlight)({
       ...flight,
@@ -360,8 +367,9 @@ export function layGround({
   // pieces of a square, by what lies over them; what kerbs hold in only within its own
   function layOver(faces, whole, over, group = null) {
     let left = whole;
-    for (const { part, area, lies } of over) {
-      if (held.has(area.group) && area.group !== group) continue;
+    const since = begins.get(group) ?? 0;
+    for (const { part, area, lies, order } of over) {
+      if (order < since || (held.has(area.group) && area.group !== group)) continue;
       left = left.flatMap(each => {
         const { inside, outside } = cutBy(each, part);
         if (inside && !area.isBare && !area.stepAt) layPiece(faces, inside, area, lies);

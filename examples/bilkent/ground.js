@@ -8,7 +8,8 @@ import { doorsOut, laidBefore, placeBefore } from 'roamwright/geometry/premises/
 import { steppedPaving } from 'roamwright/geometry/ground/stepped-paving.js';
 import { footOfDoor, landingSlabs, landingsOf, pastSteps } from 'roamwright/geometry/ground/fitted-ways.js';
 import { roadMarks } from 'roamwright/geometry/ground/road-marks.js';
-import { roadSurface } from 'roamwright/geometry/ground/road-surface.js';
+import { flightsBeside } from 'roamwright/geometry/ground/outdoor-flight.js';
+import { coveredBy, roadSurface } from 'roamwright/geometry/ground/road-surface.js';
 import { heldHeights, workedHeights } from 'roamwright/geometry/ground/ground-heights.js';
 import { createNaturalCover } from 'roamwright/geometry/land/natural-cover.js';
 import { insidePolygon } from 'roamwright/math/plane/polygon.js';
@@ -71,7 +72,7 @@ const zebras = () =>
   }));
 // At both its ends the kerb is lowered: the pavement runs down to the road.
 const LOWERED = { long: 1.5, width: 2.6, lip: 0.02 }; // metres
-function loweredKerbs(kerbs, heightAt) {
+function loweredKerbs(kerbs, heightAt, isOnRoad) {
   return crossings().flatMap(({ x, z, over, half }) =>
     [-1, 1].flatMap(side => {
       const [ox, oz] = [over[0] * side, over[1] * side];
@@ -88,6 +89,15 @@ function loweredKerbs(kerbs, heightAt) {
         });
       const at = [far + 0.01, far + LOWERED.long].map(along => [x + ox * along, z + oz * along]);
       if (far > half + 6 || ROUND_ROADS.some(({ line, width }) => isBy(line, at[1], width / 2 + 0.3))) return [];
+      // nor where the pavement is an island narrower than it is long, or bends away beside it
+      const across = [-0.5, 0, 0.5].map(share => share * LOWERED.width);
+      if (
+        across.some(
+          off =>
+            isOnRoad(at[1][0] - oz * off, at[1][1] + ox * off) || isOnRoad(at[0][0] + ox * 0.4 - oz * off, at[0][1] + oz * 0.4 + ox * off),
+        )
+      )
+        return [];
       const [y0, y1] = at.map(([px, pz]) => heightAt(px, pz));
       return [{ ...LANDING, from: at[0], to: at[1], y0: y0 - KERB + LOWERED.lip, y1, width: LOWERED.width, isRamp: true }];
     }),
@@ -122,11 +132,19 @@ export function campusGround(plans) {
     doors = plans.map((plan, i) =>
       doorsOut(plan, { leaveOut: rounds[i].sunk, onDecks: false, houses: plans }).filter(({ x, z, y }) => y - bareLand(x, z) < UP),
     ),
-    { roads, paths, flights } = gradeCampus({
+    {
+      roads,
+      paths,
+      flights: drawn,
+    } = gradeCampus({
       own: rounds.flatMap(round => round.flights),
       level: rounds.flatMap(({ grades }) => grades.map(({ points }) => points)),
       feet: doors.flatMap((each, i) => each.map(door => pastSteps(footOfDoor(door, laidBefore(rounds[i], door)), rounds[i].flights))),
     }),
+    // roads and car parks are one sheet of asphalt with one kerb round it, and steps end beside it
+    { areas: sheet, kerbs } = roadSurface({ roads, lots: PARKING.map(line => readMapLine(line)) }),
+    isOnRoad = coveredBy(kerbs),
+    flights = flightsBeside(drawn, isOnRoad),
     graded = (rows, spare, blend) => rows.map(({ line, width }) => ({ line, width: width + spare, blend, bank: 2 })),
     // the paths of the map end at the paving, over which the ground runs from step to step, and at a court dug down, whose floor is no land
     apart = [PRECINCT, ...rounds.flatMap(({ sunk }) => sunk)],
@@ -159,8 +177,6 @@ export function campusGround(plans) {
       ...slab,
       ...LANDING,
     })),
-    // roads and car parks are one sheet of asphalt with one kerb round it
-    { areas: sheet, kerbs } = roadSurface({ roads, lots: PARKING.map(line => readMapLine(line)) }),
     asphalt = sheet.flatMap(({ lot, points }) =>
       lot === undefined ? [] : [{ ...ASPHALT, colour: 0x5e5f61, seed: 0, points, edge: false }],
     ),
@@ -171,6 +187,7 @@ export function campusGround(plans) {
       width,
       edge: { width: 0.1, colour: 0x8d8981 },
     })),
+    ofHouses = rounds.flatMap(({ areas }) => areas),
     isOver = ({ line, points = line }) => points.some(isBeyond),
     isInSquare = ({ points }) => insidePolygon(PRECINCT, ...points[0]);
   return {
@@ -183,18 +200,19 @@ export function campusGround(plans) {
       ...courts(),
       ...ways,
       ...slabs.filter(slab => !isInSquare(slab)),
-      ...asphalt,
-      ...onRoads(),
-      ...roadMarks(zebras()),
       { ...PANELS, points: PRECINCT, edge: { width: 0.12, colour: 0x8d8981 } },
       ...slabs.filter(isInSquare),
       ...each(BEDS, BED),
+      ...ofHouses.filter(({ line }) => line), // what leads to their doors ends at a road's kerb
+      ...asphalt, // and with it the roads, over all that is told before them
+      ...onRoads(),
+      ...roadMarks(zebras()),
       ...squareAreas(),
       ...thingsInPaving(),
-      ...rounds.flatMap(({ areas }) => areas),
+      ...ofHouses.filter(({ line }) => !line),
     ],
     kerbs: kerbs.map(line => ({ ...KERBSTONE, line, group: 'road', holds: { ...ASPHALT, colour: 0x515255, seed: 1 } })),
-    flights: [...flights, ...loweredKerbs(kerbs, laid), ...rounds.flatMap(round => round.flights)],
+    flights: [...flights, ...loweredKerbs(kerbs, laid, isOnRoad), ...rounds.flatMap(round => round.flights)],
     holes: plans.map(groundUnder),
     basins: [...squareBasins(), ...open.basins],
     fans: [{}, { panel: 2.2 }],

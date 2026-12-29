@@ -242,14 +242,19 @@ const grounds = /* glsl */ `
   } else if (${is('setts')}) {
     if (seed > 3.5 && seed < 7.5) {
       int row = 3 * int(seed - 3.5); vec4 laid = uSettFans[row], look = uSettFans[row + 1]; vec2 f, one; vec3 whole;
-      cityFans(q + 0.012 * (mid.rg - 0.5), laid, f, one, whole);
-      float joint = cityJoints(f, vec2(laid.y), laid.z, pixel), far = smoothstep(0.3, 1.1, pixel / laid.y), h = cityHash(one), hue = cityHash(one.yx + 7.0) - 0.5;
-      // flat stones, each its own; grit in the joints; and over many metres where feet have cleaned it and where rain lies
-      vec3 stone = vec3(1.0 + look.z * (h - 0.5)) * (1.0 + look.w * hue * vec3(0.16, 0.02, -0.18)) * (h > 0.96 ? 0.8 : 1.0) * (0.94 + 0.12 * fine.g);
-      // where no stone can be told from the next one still sees the fans: each of another basketful, its rim a line of joints
-      float scale = 1.0 - smoothstep(0.12, 0.5, pixel / laid.x); vec3 basket = vec3(1.0 + scale * (0.1 * (cityHash(whole.xy + 5.0) - 0.5) - 0.13 * smoothstep(0.78, 1.0, whole.z) + 0.03));
-      tone *= mix(stone, basket, far) * mix(vec3(1.0), vec3(1.0 - look.x) * vec3(1.03, 1.0, 0.94), joint) * (0.84 + 0.32 * broad.r) * (0.93 + 0.14 * mid.r);
-      relief = 1.0 - joint; cityRough = 0.8; cityStands = look.y;
+      cityFans(q + 0.016 * (mid.rg - 0.5), laid, f, one, whole);
+      // split by hand: each stone its own size, a little out of line, its corners knocked round
+      float h = cityHash(one), hue = cityHash(one.yx + 7.0) - 0.5, far = smoothstep(0.3, 1.1, pixel / laid.y), askew = 0.16 * (cityHash(one + 3.0) - 0.5); vec2 own = vec2(cityHash(one + 11.0), cityHash(one.yx + 23.0)), p = (f - 0.5) * laid.y;
+      p += askew * vec2(-p.y, p.x) + 0.5 * laid.z * (own - 0.5) + 0.0035 * (mid.gb - 0.5); float corner = laid.y * (0.12 + 0.12 * own.x);
+      vec2 e = abs(p) - (0.5 * laid.y - laid.z) * (1.0 - 0.13 * own.yx) + corner;
+      float joint = mix(clamp((length(max(e, 0.0)) + min(max(e.x, e.y), 0.0) - corner) / max(pixel, 1e-4) + 0.5, 0.0, 1.0), min(4.0 * laid.z / laid.y + 0.14, 0.6), smoothstep(0.25, 0.7, pixel / laid.y));
+      // flat stones, each its own; sand in the joints; and over many metres where feet have cleaned it and where rain lies
+      vec3 stone = vec3(1.0 + look.z * (h - 0.5)) * (1.0 + look.w * hue * vec3(0.16, 0.02, -0.18)) * (h > 0.96 ? 0.8 : 1.0) * (0.9 + 0.2 * fine.g);
+      // where no stone can be told from the next one still sees the fans, each of another basketful: no more than that, or every one of them looks domed
+      vec3 basket = vec3(1.0 + (1.0 - smoothstep(0.12, 0.5, pixel / laid.x)) * (0.06 * (cityHash(whole.xy + 5.0) - 0.5) - 0.04 * smoothstep(0.86, 1.0, whole.z)));
+      tone *= mix(stone, basket, far) * mix(vec3(1.0), vec3(1.0 - look.x) * vec3(1.1, 1.0, 0.84) * (0.86 + 0.28 * fine.r), joint) * (0.84 + 0.32 * broad.r) * (0.93 + 0.14 * mid.r);
+      // all in one plane, but one stands a hair higher than the next and leans its own way
+      relief = (1.0 - joint) * mix(0.7 + 0.3 * h + 0.5 * dot(p, own - 0.5) / laid.y + 0.08 * fine.g, 0.85, far); cityRough = 0.8; cityStands = look.y;
       vec4 frame = uSettFans[row + 2];
       if (frame.x > 0.0) {
         // smooth bands both ways, of stones as long as a panel is broad, with a joint at either side and at every crossing

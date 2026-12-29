@@ -21,6 +21,7 @@
  * @module
  */
 import { insidePolygon, polygonArea } from '../../math/plane/polygon.js';
+import { partsWithin } from '../../math/plane/polygon-cut.js';
 import { chainRoads, roundCorners } from './smooth-roads.js';
 
 const CELL = 4, // metres, of the squares in which stretches are filed
@@ -40,8 +41,15 @@ const CELL = 4, // metres, of the squares in which stretches are filed
   ISLAND = 2.5, // square metres: a smaller one is no island
   UNDER = 0.4; // metres a road reaches on under its kerb
 
-/** The radius of the corner a road makes with another unless its row says so (`corner`), metres, by how wide it is and whether one only drives on in
- * it; between two the lesser holds. */
+/**
+ * The radius of the corner a road makes with another; between two the lesser holds.
+ *
+ * @param {object} road
+ * @param {number} [road.width=6] How wide it is, metres: the wider, the rounder.
+ * @param {number} [road.corner] The radius itself, metres, in place of what its width says.
+ * @param {boolean} [road.isOneWay=false] Whether one only drives on in it, and turns off by a tighter corner.
+ * @returns {number} Metres.
+ */
 export const cornerOf = ({ width = 6, corner, isOneWay = false }) =>
   corner ?? (width >= 7 ? 9 : width >= 5.5 ? 7 : width >= 4.5 ? 5.5 : 4) * (isOneWay ? 0.5 : 1);
 
@@ -508,4 +516,27 @@ export function roadSurface({ roads, lots: told = [], lotCorner = 4, lotRound = 
       .map(eased)
       .filter(Boolean),
   };
+}
+
+const SQUARE = 8; // metres, of the squares in which the parts are filed
+
+/**
+ * Whether a place lies on the roads and yards that closed kerbs go round, for whatever must keep off them.
+ *
+ * @param {number[][][]} kerbs As {@link roadSurface} gives them.
+ * @returns {(x: number, z: number) => boolean}
+ */
+export function coveredBy(kerbs) {
+  const filed = new Map();
+  for (const part of partsWithin(kerbs, SQUARE)) {
+    // a part lies in one row of squares, and may run on through many of it
+    const xs = part.map(([x]) => x),
+      row = Math.floor(part.reduce((sum, [, z]) => sum + z, 0) / part.length / SQUARE);
+    for (let i = Math.floor(Math.min(...xs) / SQUARE); i <= Math.floor(Math.max(...xs) / SQUARE); i++) {
+      const key = keyOf(i, row);
+      if (filed.has(key)) filed.get(key).push(part);
+      else filed.set(key, [part]);
+    }
+  }
+  return (x, z) => (filed.get(keyOf(Math.floor(x / SQUARE), Math.floor(z / SQUARE))) ?? []).some(part => insidePolygon(part, x, z));
 }

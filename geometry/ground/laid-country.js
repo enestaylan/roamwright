@@ -15,14 +15,19 @@
 import { basinArea } from './basin.js';
 import { workedHeights } from './ground-heights.js';
 import { layGround } from './laid-ground.js';
+import { partsWithin } from '../../math/plane/polygon-cut.js';
 
 const VERGE = 6; // metres beside a road of the country that are laid as finely as it is
 
 // The squares of the country a road runs through, asked by any place in them.
-function squaresUnder(ways, cell) {
+function squaresUnder(ways, kerbs, cell) {
   const squares = new Set(),
     keyOf = (x, z) => Math.floor(x / cell) * 65536 + Math.floor(z / cell);
-  for (const { points } of ways)
+  const kept = partsWithin(
+    kerbs.filter(({ closed = true }) => closed).map(({ line }) => line),
+    cell,
+  );
+  for (const points of [...ways.map(way => way.points), ...kept])
     if (points) {
       const [xs, zs] = [0, 1].map(axis => points.map(point => point[axis]));
       for (let x = Math.min(...xs) - VERGE; x < Math.max(...xs) + VERGE + cell; x += cell)
@@ -49,11 +54,11 @@ function roundOf({ size, cell = 16, base, areas = [], ways = [], kerbs = [], hem
     rect = { x0: -half, z0: -half, x1: half, z1: half };
   for (const side of Object.values(inner))
     if (side % cell) throw new RangeError(`The land's side at ${side} m does not lie on the lines of the ${cell} m squares round it`);
-  const { squares, has } = squaresUnder(ways, cell),
+  const { squares, has } = squaresUnder(ways, kerbs, cell),
     isInner = (x, z) => x >= inner.x0 && x < inner.x1 && z >= inner.z0 && z < inner.z1,
     laid = { heightAt, rect, base, skirt: hem },
     ground = layGround({ ...laid, areas, cell, within: (x, z) => isInner(x, z) || has(x, z), tile: cell * 32 });
-  if (!ways.length) return { half, ground };
+  if (!ways.length && !kerbs.length) return { half, ground };
   const side = cell * 8,
     roads = layGround({
       ...laid,
