@@ -199,7 +199,8 @@ export function createQualityFit({
 
   // Applies a preset, drawn at scales[scaleAt], and begins timing afresh once the world has been made again for it.
   function change(name, scaleAt = 0, { byItself = false } = {}) {
-    const settles = ladder?.timesOf(levelNow(), name) ? LEVEL_SETTLE_MS : SETTLE_MS;
+    const isSmall = ![levelNow(), name].includes(levels[0]) && ladder?.timesOf(levelNow(), name),
+      settles = isSmall ? LEVEL_SETTLE_MS : SETTLE_MS; // the lowest preset changes the most, and builds shaders for it
     fit.scaleAt = adaptiveResolution ? scaleAt : 0;
     if (adaptiveResolution) setDrawScale(scales[fit.scaleAt], true); // applyQuality sizes the picture
     fit.level = name;

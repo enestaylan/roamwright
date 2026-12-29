@@ -56,8 +56,9 @@ function pageAlone() {
  * @param {object} [o.walkers] For `createOpenWalkers`, where people walk by `ways` of the place's own and not along the pavements of the plan. Nobody
  *   walks through a house unless it brings an `isFree`.
  * @param {object} [o.people] More for `createStreetLife`: how many, of what city and season, who else is met.
- * @returns {{ ready: Promise<void>, traffic: ReturnType<typeof createCityTraffic>, life: () => ?ReturnType<typeof createStreetLife>, update: (dt: number) => boolean }}
+ * @returns {{ ready: Promise<void>, traffic: ReturnType<typeof createCityTraffic>, life: () => ?ReturnType<typeof createStreetLife>, update: (dt: number) => boolean, raised: () => number }}
  *   `update`, once a frame after the city's: moves and draws all of them; true once every one of them is there. `life` is null until then.
+ *   `raised()`: how much of it all stands, from 0 to 1, for `world.tellRaised`.
  */
 export function fillCityStreets({ world, city, quarter, traffic: driving = {}, walkers: open, people = {} }) {
   const { worldGroup: group, renderer, scene, camera, workers, sky, seed } = world,
@@ -66,7 +67,14 @@ export function fillCityStreets({ world, city, quarter, traffic: driving = {}, w
     { uniforms, glassUniforms, air } = city,
     drawn = { group, renderer, scene, camera, uniforms, pool, seed },
     traffic = createCityTraffic({ ...drawn, quarter, glassUniforms, ...driving });
-  let life = null;
+  let life = null,
+    level = {};
+  function follow(now) {
+    level = now;
+    traffic.setReach(level.reach ?? 1);
+    life?.follow(level);
+  }
+  world.followLevel?.({ people: () => !!life, crowd: () => !!life }, follow, () => life?.crowd.crowds ?? []);
 
   function openWalkers(streets) {
     const houseAt = createOutlineField(houses.map(({ footprint }) => footprint));
@@ -84,11 +92,13 @@ export function fillCityStreets({ world, city, quarter, traffic: driving = {}, w
       ...(open && { walkers }),
       ...people,
     });
+    life.follow(level);
     traffic.walkers.on = life.walkers.on;
   }
   return {
     ...{ ready: begin(), traffic },
     life: () => life,
+    raised: () => life?.raised() ?? 0,
     update(dt) {
       const night = air.isDark(),
         seconds = traffic.update(dt, night);

@@ -2,24 +2,18 @@
 
 export { createPageContract, sceneInGroup } from './page-contract.js';
 export { createStageFrame } from './stage-frame.js';
+export { createStageView } from './stage-view.js';
 export { createKeyTable, isInField } from './key-table.js';
 export { createStepBack } from './step-back.js';
-export { KEY_GUIDE_CSS, PAGE_KEYS, WALK_AND_FLY_KEYS, WALK_AND_FLY_TOUCHES, createKeyGuide, joinSingleKeys } from './key-guide.js';
+export { KEY_GUIDE_CSS, PAGE_KEYS, WALK_AND_FLY_KEYS, createKeyGuide, joinSingleKeys } from './key-guide.js';
 export { PAGE_BASE_CSS, PAGE_BUTTON_CSS } from './page-base.js';
-export {
-  PAGE_BUTTONS_CSS,
-  PAGE_BUTTON_FIELDS,
-  PAGE_ICONS,
-  createPageButtons,
-  iconHtml,
-  pageButtonHtml,
-  pageButtonsHtml,
-} from './page-buttons.js';
+export { PAGE_BUTTONS_CSS, PAGE_BUTTON_FIELDS, PAGE_ICONS, iconHtml, pageButtonHtml, pageButtonsHtml } from './page-buttons.js';
 export { personLine } from './person-line.js';
 export { createHudFrame, formatDayClock } from './hud-frame.js';
 export { createHudRoom } from './hud-room.js';
 export { ARTICLE_LINK, parseArticle, placeArticlePath, plainArticleParagraph, plainArticleSections } from './articles.js';
 export { escapeHtml } from './html-text.js';
+export { HAS_TAB_ICON, TAB_ICONS, addTabIcon, tabIcon, tabIconLink } from './tab-icon.js';
 export { breadcrumbs, clipDescription, describePage, pageHead } from './page-head.js';
 export {
   KIND_COLORS,

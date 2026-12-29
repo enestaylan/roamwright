@@ -157,7 +157,7 @@ const { addCrowd, build } = createStreetPeople({
 // `addCrowd(people, { x, z, range })` for each crowd, then `build()`
 ```
 
-**Gives back:** Kept when their clothes may be drawn; their skins are waited for with their heads. What no worker could paint the page does. **Shown by:** [istanbul-today/life.js](../../examples/istanbul-today/life.js), [modern-town/world.js](../../examples/modern-town/world.js).
+**Gives back:** Kept when their clothes may be drawn; their skins are waited for with their heads. What no worker could paint the page does. **Shown by:** [istanbul-today/life.js](../../examples/istanbul-today/life.js).
 
 ## A crowd: many people, drawn for what a few would cost
 
@@ -456,7 +456,7 @@ const groves = standGroves({
 groves.update(); // each frame
 ```
 
-**Gives back:** `update`, once a frame; `ready`, with how many stand; `places`, where. **Shown by:** [istanbul-1580/world.js](../../examples/istanbul-1580/world.js).
+**Gives back:** `update`, once a frame; `follow`, for `world.followLevel`, takes a level of quality; `ready`, with how many stand; `places`, where. **Shown by:** [istanbul-1580/world.js](../../examples/istanbul-1580/world.js).
 
 ## A picket line before a camp
 
@@ -524,7 +524,7 @@ const uniforms = cityUniforms(),
 view.update(camera.position); // each frame
 ```
 
-**Gives back:** `update`, once a frame: shows the level each house is due and makes what is missing for up to `share` seconds, the nearest first; true once nothing is missing and no house is changing. `setReach`: all distances times this, for a slower device. `faces`: how many faces the levels now shown have. **Ends:** `dispose()`. **Shown by:** [istanbul-today/world.js](../../examples/istanbul-today/world.js).
+**Gives back:** `update`, once a frame: shows the level each house is due and makes what is missing for up to `share` seconds, the nearest first; true once nothing is missing and no house is changing. `setReach`: all distances times this, for a slower device. `faces`: how many faces the levels now shown have. `raised()`: how much of it all stands, from 0 to 1, for `world.tellRaised`. **Ends:** `dispose()`. **Shown by:** [istanbul-today/world.js](../../examples/istanbul-today/world.js).
 
 ## A quarter of a town of today on its real map, on a slope
 
@@ -2936,7 +2936,7 @@ const { fittings } = planQuarter({ seed: 7 }),
 trees.update(camera.position); // each frame
 ```
 
-**Gives back:** `update`, once a frame: draws those near the eye in full and the rest lightly. **Shown by:** [istanbul-today/world.js](../../examples/istanbul-today/world.js).
+**Gives back:** `update`, once a frame: draws those near the eye in full and the rest lightly. `setReach`: they pass so many times as far off, never nearer, for a level that holds nothing back (`reach` of `QUALITY_LEVELS`). **Shown by:** [istanbul-today/world.js](../../examples/istanbul-today/world.js).
 
 ## The water and the jets of a fountain, a basin or a pool of any outline
 
@@ -3047,7 +3047,7 @@ const trees = standWorldTrees({ parent: worldGroup, camera, groundAt, size: 900,
 trees.update(); // each frame
 ```
 
-**Gives back:** `update`, once a frame; `ready`, with how many stand; `places`, where.
+**Gives back:** `update`, once a frame; `follow` takes a level of `createWorldQuality`; `ready`, with how many stand; `places`, where.
 
 ## Trees set down one by one, near and far
 

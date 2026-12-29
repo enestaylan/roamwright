@@ -40,7 +40,7 @@ export const pedalBike = definePart(
   },
   (into, own) => {
     const { long, wide, high, seat, wheel, metal, cover, shown, detail } = own,
-      front = -long / 2 + wheel * 0.7,
+      front = -long / 2 + wheel * 1.02, // its case ends where its foot does
       back = long * 0.2,
       hub = wheel + 0.1;
     within(into, 'iron', own, builder => {
