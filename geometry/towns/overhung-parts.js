@@ -150,7 +150,7 @@ export const rubbleStorey = placedPart(
         });
     }
     if (own.door)
-      leafDoor(into, { at: faces.front.at, bone, seed, aside: own.doorAside, leaves: own.door > 1.6 ? 2 : 1, wide: own.door, high: own.doorHigh, out: 0.04, jamb: 0.2, stone: trim ?? JAMB }); // prettier-ignore
+      leafDoor(into, { at: faces.front.at, bone, seed, aside: own.doorAside, leaves: own.door > 1.6 ? 2 : 1, wide: own.door, high: own.doorHigh, out: 0.04, jamb: 0.2, jambDeep: 0.24, stone: trim ?? JAMB }); // prettier-ignore
     return { ...faces, eaves, solids };
   },
 );
@@ -360,6 +360,9 @@ export const ridgedRoof = placedPart(
     wood: [null],
     gable: [null], // the colour of the wall in a gable; null, that of boards
     vary: [0.07, 0, 1],
+    patched: [0, 0, 1, 'share'], // of its tiles laid anew, in patches lighter or darker than the rest
+    moss: [0, 0, 1], // how far moss has grown over it from the eaves up
+    mossColour: [0x5f6640],
     stuff: ['roof'],
   },
   (into, own) => {
@@ -370,7 +373,7 @@ export const ridgedRoof = placedPart(
       [long, broad] = (isAlong ? [wide, deep] : [deep, wide]).map(size => size + over * 2),
       rise = (broad / 2) * Math.tan(pitch),
       lean = Math.min(long / 2 - 0.05, (broad / 2) * hipped), // how far in from the end the ridge begins
-      foot = -over * Math.tan(pitch), // so that it lies on the walls' heads
+      foot = sag * 0.6 + 0.03 - over * Math.tan(pitch), // so that it lies on the walls' heads where its eaves hang lowest
       chance = mulberry32(own.seed),
       color = colorOf(into, own.roof, into.house.rc, TILE),
       timber = woodOf(into, own.wood),
@@ -379,18 +382,41 @@ export const ridgedRoof = placedPart(
       hang = share => -sag * (1 - (2 * share - 1) ** 2),
       eave = (along, side) => place(along, foot + hang(along / long + 0.5) * 0.5, (side * broad) / 2),
       crest = along => place(along, foot + rise + hang(along / long + 0.5), 0);
-    // three corners that look up, or out
+    // three corners that look up, or out, of one tone or each of its own
     function corner3(target, a, b, c, tone, look) {
       const [ux, uy, uz, vx, vy, vz] = [b[0] - a[0], b[1] - a[1], b[2] - a[2], c[0] - a[0], c[1] - a[1], c[2] - a[2]],
         normal = [uy * vz - uz * vy, uz * vx - ux * vz, ux * vy - uy * vx],
         size = Math.hypot(...normal) || 1,
         turned = normal[0] * look[0] + normal[1] * look[1] + normal[2] * look[2] < 0 ? -1 : 1;
-      for (const [x, y, z] of turned < 0 ? [a, c, b] : [a, b, c]) target.raw(x, y, z, ...normal.map(n => (n * turned) / size), ...tone);
+      for (const k of turned < 0 ? [0, 2, 1] : [0, 1, 2]) target.raw(...[a, b, c][k], ...normal.map(n => (n * turned) / size), ...(Array.isArray(tone[0]) ? tone[k] : tone)); // prettier-ignore
     }
     const quad = (target, a, b, c, d, tone, look) => {
       corner3(target, a, b, c, tone, look);
       corner3(target, a, c, d, tone, look);
     };
+    // A slope from its foot (`low(share)`, along it) to its head, cut into patches: some laid anew, and moss that thins out upward.
+    const isAged = own.patched > 0 || own.moss > 0,
+      green = paint(into, own.mossColour);
+    function agedSlope(low, head, columns) {
+      const rows = Math.max(2, Math.round(broad / 2 / Math.cos(pitch) / 0.75)),
+        at = (i, j) => low(i / columns).map((v, k) => lerp(v, head(i / columns)[k], j / rows)),
+        grown = Array.from(
+          { length: (columns + 1) * (rows + 1) },
+          (_, n) => own.moss * Math.max(0, 1.15 - Math.floor(n / (columns + 1)) / rows) * chance() ** 1.5,
+        );
+      for (let j = 0; j < rows; j++)
+        for (let i = 0; i < columns; i++) {
+          const isNew = chance() < own.patched,
+            base = shaded(isNew ? dim(color, chance() < 0.6 ? 1.35 : 0.7) : color, vary, chance),
+            corners = [[i, j], [i + 1, j], [i + 1, j + 1], [i, j + 1]], // prettier-ignore
+            [a, b, c, d] = corners.map(([x, y]) => at(x, y)),
+            tones = corners.map(([x, y]) =>
+              isNew ? base : base.map((v, k) => lerp(v, green[k], Math.min(0.85, grown[y * (columns + 1) + x]))),
+            );
+          corner3(builder, a, b, c, [tones[0], tones[1], tones[2]], [0, 1, 0]);
+          corner3(builder, a, c, d, [tones[0], tones[2], tones[3]], [0, 1, 0]);
+        }
+    }
     inFrame(into, own, () => {
       if (own.detail === FAR && into.far) {
         into.far.add('pyr', { y: foot, wide: isAlong ? long : broad, high: rise, deep: isAlong ? broad : long, color });
@@ -406,17 +432,25 @@ export const ridgedRoof = placedPart(
         for (const side of [-1, 1]) {
           const tone = shaded(color, vary, chance),
             [a, b, c, d] = [eave(from, side), eave(to, side), crest(onCrest(to)), crest(onCrest(from))];
-          quad(builder, a, b, c, d, tone, up);
+          if (isPlain || !isAged) quad(builder, a, b, c, d, tone, up);
           if (!boards || isPlain) continue;
           quad(into.wood, thick(a), thick(b), thick(c), thick(d), dim(timber, 0.7), [0, -1, 0]);
           quad(into.wood, thick(a), thick(b), b, a, timber, place(0, 0, side));
         }
       }
+      if (isAged && !isPlain)
+        for (const side of [-1, 1])
+          agedSlope(
+            share => eave((share - 0.5) * long, side),
+            share => crest(onCrest((share - 0.5) * long)),
+            pieces,
+          );
       for (const end of [-1, 1]) {
         const [left, right, tip] = [eave((end * long) / 2, -1), eave((end * long) / 2, 1), crest(end * (long / 2 - lean))],
           out = place(end, 0.01, 0);
         if (hipped > 0.05) {
-          corner3(builder, left, right, tip, shaded(color, vary, chance), up);
+          if (isPlain || !isAged) corner3(builder, left, right, tip, shaded(color, vary, chance), up);
+          else agedSlope(share => left.map((v, k) => lerp(v, right[k], share)), () => tip, Math.max(2, Math.round(broad / 1.2))); // prettier-ignore
           if (boards) corner3(into.wood, thick(left), thick(right), thick(tip), dim(timber, 0.7), [0, -1, 0]);
           if (boards) quad(into.wood, thick(left), thick(right), right, left, timber, out);
         } else {

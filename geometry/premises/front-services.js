@@ -28,7 +28,7 @@ const overlaps = (hole, u0, u1, v0, v1) => hole.u1 > u0 && hole.u0 < u1 && hole.
 /**
  * Finds the places on the walls and the roof of a house.
  *
- * @param {ReturnType<import('./building-plan.js').readBuilding>} building
+ * @param {ReturnType<import('./building-plan.js').readBuilding>} building Of it are read `outline`, `fronts` with their windows, `storeys`, `roof`, and `base` and `top`, the heights its walls go from and to.
  * @param {object} [told]
  * @param {number} [told.pipes=16] Metres from one drainpipe to the next; 0 for none.
  * @param {number} [told.boxes=0.1] The share of the windows with an air conditioner's box under them, 0 to 1.

@@ -38,6 +38,20 @@ export function segmentDistance(x, z, start, end) {
 }
 
 /**
+ * How far a point is from the nearest place on an open line of several stretches: a wall, a road, a river.
+ *
+ * @param {[number, number][]} line Its points, `[x, z]`, at least two.
+ * @param {number} x
+ * @param {number} z
+ * @returns {number} The distance, in the units of the points.
+ */
+export function lineDistance(line, x, z) {
+  let least = Infinity;
+  for (let i = 1; i < line.length; i++) least = Math.min(least, segmentDistance(x, z, line[i - 1], line[i]));
+  return least;
+}
+
+/**
  * Test an X/Z point against an implicitly closed polygon using the even-odd rule.
  * A horizontal scan includes its left crossing and excludes its right crossing.
  *

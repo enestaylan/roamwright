@@ -25,7 +25,7 @@ const REACH = 30, // metres round whoever stands in it that a small map shows of
 /**
  * The sketch.
  *
- * @param {ReturnType<import('./building-plan.js').readBuilding>} building
+ * @param {ReturnType<import('./building-plan.js').readBuilding>} building Of it are read `at` and `turn`, where it stands, `storeys`, `walls` and `stairs`.
  * @param {number} index The storey's number, of its `storeys`.
  * @returns {{ reach: number, rooms: number[][][], walls: number[][][], stairs: number[][][] }} Outlines and lines of `[x, z]`, metres of the world; `reach` as the map's `floor` takes it.
  */
@@ -54,7 +54,7 @@ export function sketchFloor({ at, turn, storeys, walls, stairs }, index) {
 /**
  * The storey a place lies in.
  *
- * @param {ReturnType<import('./building-plan.js').readBuilding>} building
+ * @param {ReturnType<import('./building-plan.js').readBuilding>} building Of it are read `at`, `y` and `turn`, where it stands, and `storeys`.
  * @param {number[]} point `[x, y, z]` in the world.
  * @returns {number | null} The storey's number; null out of doors.
  */

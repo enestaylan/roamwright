@@ -1,13 +1,17 @@
 // One building of `buildings/` by itself on level ground, for whoever makes it: `building.html?name=sa#view=hall`. A file that holds two takes `&which=1`.
+// `&hour=` is the hour of its day.
 import { createWorld } from 'roamwright';
 import { groundAround } from 'roamwright/geometry/premises/around-house.js';
 import { groundUnder } from 'roamwright/geometry/premises/building-plan.js';
 import { createLaidLand } from 'roamwright/rendering/world/laid-land.js';
 import { BARE_PAGE } from 'roamwright/rendering/world/world-parts.js';
 import { standWorldPremises } from 'roamwright/rendering/world/world-premises.js';
+import { peopleOf } from './life/people.js';
 
 const asked = new URLSearchParams(location.search),
-  file = await import(`./buildings/${asked.get('name') ?? 'sa'}.js`),
+  name = asked.get('name') ?? 'sa',
+  hour = Number(asked.get('hour') ?? 10.5),
+  file = await import(`./buildings/${name}.js`),
   one = value => (Array.isArray(file.default) ? value?.[Number(asked.get('which') ?? 0)] : value),
   // its main door in the middle of the page's land, its ground floor on it, turned as it stands
   around = one(file.around) ?? {},
@@ -31,7 +35,9 @@ window.world = await createWorld({
   name: plan.name,
   views,
   start: { x: eye[0], z: eye[2], look: [look[0], look[2]] },
-  sky: { hour: Number(asked.get('hour') ?? 10.5), dayMinutes: 0 },
+  sky: { hour, dayMinutes: 0 },
+  people: peopleOf(name, plan, hour),
+  workers: { script: new URL('./life/worker.js', import.meta.url) },
   trees: false,
   map: { sheet: { floor: () => premises?.floor() ?? null } }, // in the house, the rooms of the storey one stands on
   land: given =>
@@ -44,8 +50,11 @@ window.world = await createWorld({
   build(world) {
     premises = standWorldPremises(world, { plans: [plan] });
   },
-  onFrame(seconds, { canvas, renderer }) {
-    premises?.update(seconds);
+  onFrame(seconds, { canvas, renderer, people }) {
+    premises?.update(
+      seconds,
+      people?.movers.flatMap(({ bodies }) => bodies),
+    );
     if (!premises) return;
     const [{ told }] = premises.buildings;
     Object.assign(canvas.dataset, { ...told, geometries: renderer.info.memory.geometries, textures: renderer.info.memory.textures });

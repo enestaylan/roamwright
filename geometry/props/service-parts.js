@@ -31,6 +31,8 @@ const WHITE = 0xeeeeea,
   DARK = 0x4a4d50, // the depth behind a grille
   HOLES = 0x55585b, // of a socket
   LINER = 0x1d1f22, // a bag of black plastic
+  SEAM = 0xc9cac6, // the gap round a cover
+  INK = 0x222426,
   FLIPPED = new Matrix4().makeRotationX(Math.PI), // what is turned about y hangs from the ceiling
   AHEAD = new Matrix4().makeRotationX(Math.PI / 2);
 const hung = (x, y, z) => FLIPPED.clone().setPosition(x, y, z),
@@ -136,7 +138,7 @@ export const wireDuct = definePart(
       half = wide / 2;
     within(into, of, own, builder => {
       const { casing } = metalBench(builder, own, color),
-        seam = metalBench(builder, { ...own, detail: 2 }, 0xc9cac6).casing;
+        seam = metalBench(builder, { ...own, detail: 2 }, SEAM).casing;
       casing([-half, from, 0], [half, from + high, thick], { against: BEHIND });
       if (down) casing([half - high, 0, 0], [half, from, thick], { against: BEHIND });
       if (detail) return;
@@ -242,7 +244,7 @@ export const wasteBin = definePart(
         );
       }
       // the flap, darker, in the slope of its front
-      if (!detail) writeSheet(builder, [[-0.5, 0.22, 0.98], [0.5, 0.22, 0.98], [0.5, 0.78, square ? 0.7 : 0.82], [-0.5, 0.78, square ? 0.7 : 0.82]].map(([x, y, z]) => [x * radius, high + y * rise, z * radius]), [0, 0.45, 0.9], C(0x222426)); // prettier-ignore
+      if (!detail) writeSheet(builder, [[-0.5, 0.22, 0.98], [0.5, 0.22, 0.98], [0.5, 0.78, square ? 0.7 : 0.82], [-0.5, 0.78, square ? 0.7 : 0.82]].map(([x, y, z]) => [x * radius, high + y * rise, z * radius]), [0, 0.45, 0.9], C(INK)); // prettier-ignore
     });
     if (bag && lid === 'none')
       within(into, 'cloth', own, builder => {

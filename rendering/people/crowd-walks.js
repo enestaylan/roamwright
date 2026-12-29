@@ -23,7 +23,8 @@ import { bakeCrowdFrame } from './crowd-skinning.js';
  * @returns {THREE.DataTexture[]}
  */
 export function bakeCrowdWalks(geos, variant, crowdPose) {
-  const height = CROWD_FAR_FRAMES * (CROWD_FAR_SIT + 1),
+  const stills = CROWD_FAR_STILL * CROWD_FAR_STILLS.length,
+    height = CROWD_FAR_FRAMES * CROWD_FAR_SIT + stills,
     walks = geos.map(geo => ({ geo, vertices: new Float32Array(geo.attributes.position.count * height * 4), k: 0 })),
     bones = new Float32Array(CROWD_POSE_WIDTH * 4);
   const sample = new CrowdFigure({ ph: 0, look: 0, s: 1, stride: 1 }),
@@ -33,9 +34,9 @@ export function bakeCrowdWalks(geos, variant, crowdPose) {
     const sit = speed < 0;
     sample.stride = crowdStride(Math.max(0, speed), tall);
     motion.speed = sit ? 0 : speed;
-    for (let f = 0; f < CROWD_FAR_FRAMES; f++) {
+    for (let f = 0; f < (sit ? stills : CROWD_FAR_FRAMES); f++) {
       const phase = sit ? (f % CROWD_FAR_STILL) / CROWD_FAR_STILL : f / CROWD_FAR_FRAMES;
-      motion.focus = sit ? CROWD_FAR_STILLS[Math.min(Math.floor(f / CROWD_FAR_STILL), CROWD_FAR_STILLS.length - 1)] : undefined;
+      motion.focus = sit ? CROWD_FAR_STILLS[Math.floor(f / CROWD_FAR_STILL)] : undefined;
       if (sit) motion.speed = motion.focus === 'cycle' ? CROWD_FAR_CYCLE : 0;
       motion.t = (phase * TAU * 2) / 0.87;
       motion.phase = phase;
