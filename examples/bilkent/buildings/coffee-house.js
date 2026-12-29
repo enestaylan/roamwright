@@ -4,9 +4,9 @@
  * @module
  */
 import { around, LEVEL } from '../coffee-house/outside.js';
-import { groundOf } from '../coffee-house/place.js';
+import { NORTH, NORTH_WEST, STANDS, TONES, WING_EAST, WING_NORTH, WING_SOUTH } from '../data/coffee-house.js';
 import { rooms } from '../coffee-house/inside.js';
-import { WING_SOUTH, WING_EAST, WING_NORTH, NORTH, NORTH_WEST, OUTLINE, roof, TONES, wallOf } from '../coffee-house/shape.js';
+import { OUTLINE, roof, wallOf } from '../coffee-house/shape.js';
 
 const TALL = { width: 0.95, sill: 0.35, head: 2.85, panes: [1, 1], frame: TONES.black, bar: 0.05 },
   near = (from, to) => wallOf(from, to).at(Math.hypot(to[0] - from[0], to[1] - from[1]) / 2, 0);
@@ -14,7 +14,7 @@ const TALL = { width: 0.95, sill: 0.35, head: 2.85, panes: [1, 1], frame: TONES.
 /** Its plan, for `readBuilding`: where it stands in the world, its outline, rooms, fronts and roof. */
 export default {
   name: 'Starbucks',
-  ...{ at: groundOf.at, y: groundOf.FLOOR, turn: 0, outline: OUTLINE },
+  ...{ at: STANDS.at, y: STANDS.floor, turn: 0, outline: OUTLINE },
   storeys: [{ height: 5.4, rooms }],
   front: {
     wall: { surface: 'render', colour: TONES.render, wear: 0.16 },

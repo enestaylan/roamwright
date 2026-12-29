@@ -303,7 +303,7 @@ await createWorld({
 });
 ```
 
-**A house that is heard** is a few rows of `createSoundPlaces` with a `when` that asks whether the ears are within its walls: a coffee house has its machine's `steam`, its `glass` at the tables, and `bedTo('talk', ...)` for as many guests as its hours have (`shareAt`). `examples/bilkent/coffee-house/sounds.js` does it.
+**A house that is heard** from within is `createHouseSounds` (`runtime/sound/house-sounds.js`): its outline and floor, talk by its hours, and rows as `createSoundPlaces` takes them, those `isOutside` heard only at its tables outside. A coffee machine's milk is the voice `steam`. `examples/bilkent/coffee-house/sounds.js` has one.
 
 **Seen from a roof or from the air**, such a town is all towers, roofs and streets to the horizon. `towerStyle` (`geometry/towns/tower-styles.js`) picks a house its way of building by its height and age out of eleven kinds, from brick lofts and stepped cakes of 1930 to glass needles, and `planSkyline` asks it for every house of its own; `masses` in a style say how such a tower steps back, notches its corners, wears a crown and stops for a storey of machines. `fingerPiers` (`geometry/towns/finger-piers.js`) runs piers into a river, and `createCityHorizon` (`rendering/towns/city-horizon.js`) draws the rest of the city, with its cars, parks and water. The shadows of the whole town come with `standCityQuarter`: `shade: { houses }` names more houses that throw one, `shade: null` leaves only the sharp shadow round the visitor. And `air: { light: { clears: 0.9, opposite: 0.6, window: 0.7 } }` lets walls and panes that look away from a low sun stand in the blue of the sky, as towers do; in a narrow street leave them out.
 

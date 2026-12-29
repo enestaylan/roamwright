@@ -239,6 +239,7 @@ What a whole is put together from: a hand, a garment, a wall, a floor, a wheel. 
 - [a coach body with panels, windows and a roof, to make a carriage or a caravan of my own](part.md#a-coach-body-with-panels-windows-and-a-roof-to-make-a-carriage-or-a-caravan-of-my-own): `coachBody`
 - [a coat on a peg, a jacket over the back of a chair](part.md#a-coat-on-a-peg-a-jacket-over-the-back-of-a-chair): `hungCoat`
 - [a coffee counter, a pastry case, stacks of paper cups, a low café table, an air conditioner in a ceiling](part.md#a-coffee-counter-a-pastry-case-stacks-of-paper-cups-a-low-caf-table-an-air-conditioner-in-a-ceiling): `barCounter`
+- [a coffee house, a hall or a shop that is heard from within: talk by its hours, cups, a machine](part.md#a-coffee-house-a-hall-or-a-shop-that-is-heard-from-within-talk-by-its-hours-cups-a-machine): `createHouseSounds`
 - [a coffin or a tomb of stone, open or shut](part.md#a-coffin-or-a-tomb-of-stone-open-or-shut): `stoneCoffin`
 - [a column of salt, ice or dripstone in a cave](part.md#a-column-of-salt-ice-or-dripstone-in-a-cave): `grownColumn`
 - [a comet's tail, a falling star's trail, or a haze about the moon](part.md#a-comets-tail-a-falling-stars-trail-or-a-haze-about-the-moon): `createSkyWisps`
@@ -1248,6 +1249,7 @@ Many together, and where they are: a crowd, a herd, a street, a quarter, a harbo
 - [grass over the open country of a world that has no fields there](place.md#grass-over-the-open-country-of-a-world-that-has-no-fields-there): `createOpenGrass`
 - [ground from a function that gives its height](place.md#ground-from-a-function-that-gives-its-height): `createHeightfieldMesh`
 - [ground many kilometres wide, fine underfoot and coarse far off](place.md#ground-many-kilometres-wide-fine-underfoot-and-coarse-far-off): `terrainChunks`
+- [hedges and shrubs round a house from rows of data](place.md#hedges-and-shrubs-round-a-house-from-rows-of-data): `plantOut`
 - [how far any place lies from a town's wall or a lake's shore](place.md#how-far-any-place-lies-from-a-towns-wall-or-a-lakes-shore): `polyField`
 - [lanes that wind between huts or tents, and which way each door faces](place.md#lanes-that-wind-between-huts-or-tents-and-which-way-each-door-faces): `bentLanes`
 - [lanterns on poles along a quay, on a landing stage or round a market place](place.md#lanterns-on-poles-along-a-quay-on-a-landing-stage-or-round-a-market-place): `planPoleLanterns`

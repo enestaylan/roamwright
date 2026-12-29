@@ -12,7 +12,7 @@ import { createPlacePeople } from 'roamwright/motion/towns/place-people.js';
 import { dressedPeople } from 'roamwright/rendering/world/dressed-people.js';
 import { createPlaceLife } from 'roamwright/rendering/world/place-life.js';
 import { guestsOutside } from '../coffee-house/people.js';
-import { groundOf } from '../coffee-house/place.js';
+import { STANDS } from '../data/coffee-house.js';
 import { INDOORS_HERE, STAFF_HERE } from './indoors.js';
 import { SOUTH_INDOORS, USUALLY } from './indoors-south.js';
 import { campusOutdoors } from './outdoors.js';
@@ -36,7 +36,7 @@ const DRESS = {
 };
 
 // Who is before a house that has its own gardens, on its page alone: the plan's `[0, 0]` in the middle, its ground floor at 0.
-const OUTSIDE = { 'coffee-house': () => guestsOutside(() => groundOf.LEVEL, { onMap: (x, z) => [x, z], FLOOR: 0 }) };
+const OUTSIDE = { 'coffee-house': () => guestsOutside(() => STANDS.level, { onMap: (x, z) => [x, z], FLOOR: 0 }) };
 
 /**
  * Whoever is about on the campus, in its canteens and on its shuttle.

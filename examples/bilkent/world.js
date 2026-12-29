@@ -9,7 +9,7 @@ import { CityFaces } from 'roamwright/geometry/builder/city-surface.js';
 import { readMapLine } from 'roamwright/geometry/maps/map-features.js';
 import { readBuilding } from 'roamwright/geometry/premises/building-plan.js';
 import { beginClosedHouses } from 'roamwright/geometry/premises/closed-squares.js';
-import { plantOut } from 'roamwright/geometry/plants/plant-ways.js';
+import { plantOut } from 'roamwright/geometry/plants/house-green.js';
 import { frontGlows } from 'roamwright/geometry/premises/front-glows.js';
 import { sstep } from 'roamwright/math/numbers/scalar.js';
 import { insidePolygon } from 'roamwright/math/plane/polygon.js';
@@ -35,7 +35,6 @@ import { createWorldGarden } from 'roamwright/rendering/world/world-garden.js';
 import { standWorldPremises } from 'roamwright/rendering/world/world-premises.js';
 import { createWorldSound } from 'roamwright/runtime/sound/world-sound.js';
 import { groundsAt } from './coffee-house/grounds.js';
-import { groundOf } from './coffee-house/place.js';
 import { soundsOfHouse } from './coffee-house/sounds.js';
 import { closedPlans } from './bodies.js';
 import { BUILDINGS, plans } from './buildings.js';
@@ -181,8 +180,8 @@ window.world = await createWorld({
     return laid;
   },
   sound(given) {
-    const house = soundsOfHouse(groundOf, given.camera.position),
-      surfaceAt = (x, z) => (house.isInside(x, z) || isHard.has(laid?.surfaceAt(x, z)) ? 'stone' : 'earth');
+    const house = soundsOfHouse(given.camera.position),
+      surfaceAt = (x, z) => (house.isWithin(x, z) || isHard.has(laid?.surfaceAt(x, z)) ? 'stone' : 'earth');
     return createWorldSound({ ...given, surfaceAt, also: sound => house.play(sound, given.air.time * 24) });
   },
   map: drawMap,

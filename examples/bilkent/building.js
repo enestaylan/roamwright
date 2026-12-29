@@ -2,7 +2,7 @@
 // `&hour=` is the hour of its day.
 import { Matrix4 } from 'three';
 import { createWorld } from 'roamwright';
-import { plantOut } from 'roamwright/geometry/plants/plant-ways.js';
+import { plantOut } from 'roamwright/geometry/plants/house-green.js';
 import { groundAround } from 'roamwright/geometry/premises/around-house.js';
 import { groundUnder } from 'roamwright/geometry/premises/building-plan.js';
 import { insidePolygon } from 'roamwright/math/plane/polygon.js';

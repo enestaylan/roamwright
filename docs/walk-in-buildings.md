@@ -315,7 +315,7 @@ Hedges, thujas and bushes come from rows, planted by the garden the world stands
 
 ```js
 import { Matrix4 } from 'three';
-import { plantOut } from 'roamwright/geometry/plants/plant-ways.js';
+import { plantOut } from 'roamwright/geometry/plants/house-green.js';
 import { addHouses } from 'roamwright/motion/solids/house-solids.js';
 import { createWorldGarden } from 'roamwright/rendering/world/world-garden.js';
 

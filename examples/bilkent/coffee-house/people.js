@@ -3,20 +3,17 @@
  * @module
  */
 import { insidePolygon } from 'roamwright/math/plane/polygon.js';
+import { CATS, GUESTS, LINE, STAFF, WAYS } from '../data/coffee-house.js';
 import { BEHIND, QUEUE } from './inside.js';
 import { outsideTables, walked } from './outside.js';
 import { groundOf } from './place.js';
 
-/** How many of its chairs are taken by the hour, `[hour, share]`. */
-export const GUESTS = [[7.3, 0], [8, 0.35], [9.5, 0.6], [12.5, 0.85], [15.5, 1], [18, 0.9], [21, 0.7], [23, 0.35], [23.9, 0]]; // prettier-ignore
-const LINE = [[7.3, 0], [8.2, 1], [10, 0.5], [12.6, 1], [14, 0.5], [16, 0.9], [19, 0.6], [22.5, 0.2], [23.5, 0]], // prettier-ignore
-  STAFF = [[7, 0], [7.1, 1], [23.9, 1], [24, 0]], // prettier-ignore
-  // round the ring of columns, past the corner of the store, and into the wing
-  along = [
-    [[0.3, -4.3], [-2.75, -2.9], [-3.45, -1.4], [-3.72, -0.35], [-3.2, 0.62], [-2.62, 1.45], [-1.5, 2.8], [0, 4.2], [2.6, 2.75], [4.2, 0], [3, -3], [0.3, -4.3]], // prettier-ignore
-    [[4.2, 0], [6.3, 0.95], [8.5, 1.55]], // prettier-ignore
-    [[-2.75, -2.9], [-3.7, -4.2]], // prettier-ignore
-  ];
+// round the ring of columns, past the corner of the store, and into the wing
+const along = [
+  [[0.3, -4.3], [-2.75, -2.9], [-3.45, -1.4], [-3.72, -0.35], [-3.2, 0.62], [-2.62, 1.45], [-1.5, 2.8], [0, 4.2], [2.6, 2.75], [4.2, 0], [3, -3], [0.3, -4.3]], // prettier-ignore
+  [[4.2, 0], [6.3, 0.95], [8.5, 1.55]], // prettier-ignore
+  [[-2.75, -2.9], [-3.7, -4.2]], // prettier-ignore
+];
 
 /** Who sits, waits and goes about in its hall by the hour, as `peopleIndoors` takes them. */
 export const rows = [
@@ -36,15 +33,7 @@ export const rows = [
 export const staff = BEHIND.map(post => ({ look: 'barista', ...post, hours: STAFF }));
 
 // ── Out of doors: from the main door over the veranda, down the ramp to the drive, to the garden in front and round the wing to the one behind ──
-const WAYS = [
-    [[1.75, -8.3], [3.4, -9.5], [6.6, -10.35]], // prettier-ignore
-    [[6.6, -10.35], [7.2, -9.3], [6.9, -7.2], [6.9, -5.3], [7.4, -4.8]], // prettier-ignore
-    [[6.6, -10.35], [7.09, -10.85], [9.73, -17.55], [10, -18.4]], // prettier-ignore
-    [[10, -18.4], [4.6, -17.5], [2, -17.3], [-1.4, -15.7], [-4.9, -12.2], [-8, -12.6]], // prettier-ignore
-    [[10, -18.4], [11.2, -15.6], [12.7, -10.8], [12.4, -6.4], [12.6, -2], [12.6, 3.4], [11.2, 7.4], [6.6, 8.2], [3.2, 10], [-0.4, 10.4]], // prettier-ignore
-    [[10, -18.4], [14.5, -21.4], [21, -23.4]], // prettier-ignore
-  ],
-  TABLE = 0.74, // metres high
+const TABLE = 0.74, // metres high
   SITS_BACK = 0.1, // metres behind the middle of a chair that one sits
   NEAR_TABLE = 0.62;
 
@@ -103,11 +92,8 @@ export function guestsOutside(groundAt, { onMap, FLOOR } = groundOf) {
   };
 }
 
-/** The cats of the house: one that sleeps on the veranda, one about the back garden. */
-export const cats = [
-  { kind: 'cat', coat: 0xd9b48a, places: [[3.2, 13.6, 0.6, 'lie', 260], [-0.6, 13.4, 2.2, 'sit', 90]] }, // prettier-ignore
-  { kind: 'cat', coat: 0x55534f, places: [[11.6, -13, 0.9, 'sit', 120], [16.8, -8.4, 4.2, 'lie', 240]] }, // prettier-ignore
-].map(({ places, ...cat }) => ({
+/** The cats of the house, where they stand on the map. */
+export const cats = CATS.map(({ places, ...cat }) => ({
   ...cat,
   places: places.map(([u, v, yaw, rest, seconds]) => {
     const [x, z] = groundOf.onMap(u, v);

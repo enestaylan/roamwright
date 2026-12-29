@@ -734,12 +734,13 @@ cableBitt(into, { at: standing(3, 2, 0), from: [1.2, 1, 0] });
 `cafeTables` of `geometry/rooms/cafe-tables.js`. The tables of a coffee house set out: chairs round each, not one as straight as the next and here and there one short, and on some of them what people left. As rows of things, for a room's `things`, for what stands `around` a house, or for `furnishRows`.
 
 ```js
-import { cafeTables } from 'roamwright/geometry/rooms/cafe-tables.js';
+import { cafeTables, tableWithChairs } from 'roamwright/geometry/rooms/cafe-tables.js';
 
 const things = cafeTables({ places: [[2, 1], [4.4, 1.3]], paints: [0xc8452f, 0x3f7f8c], bears: [['teaGlass', 2], ['laptop', 0.5]], seed: 3 });
+const oneByOne = tableWithChairs([2, 1], { wide: 1.2, deep: 0.7, turn: 0.3, table: { thing: 'slatTable' }, chair: { thing: 'wovenChair' } }); // where the plan has each
 ```
 
-**Gives back:** Rows of things. **Shown by:** [bilkent/around/ff-terrace.js](../../examples/bilkent/around/ff-terrace.js).
+**Gives back:** Rows of things. **Shown by:** [bilkent/around/ff-terrace.js](../../examples/bilkent/around/ff-terrace.js), [bilkent/coffee-house/inside.js](../../examples/bilkent/coffee-house/inside.js).
 
 ## A camera for a film that says none
 
@@ -1264,6 +1265,27 @@ barCounter(into, { wide: 2.6, tongue: 0.7 });
 chilledCase(into, { wide: 1.6, bowed: true });
 cupStacks(into, { stacks: 5 });
 ```
+
+## A coffee house, a hall or a shop that is heard from within: talk by its hours, cups, a machine
+
+`createHouseSounds` of `runtime/sound/house-sounds.js`. What is heard in a house one can walk into and at its tables outside: talk that grows with those who are in it, and rows of sounds that are heard only from within, or only from without. A thin layer over `createSoundPlaces`, for `also` of `createWorldSound`.
+
+```js
+import { shareAt } from 'roamwright/motion/towns/place-hours.js';
+import { createHouseSounds } from 'roamwright/runtime/sound/house-sounds.js';
+
+const house = createHouseSounds({
+  ...{ outline: [[0, 0], [0, 8], [10, 8], [10, 0]], floor: 0.4, ears: camera.position },
+  talk: hour => shareAt([[7, 0], [12, 1], [22, 0.3]], hour),
+  rows: [
+    { voice: 'steam', at: [2, 1.4, 3], every: [14, 45], heard: 22 },
+    { voice: 'glass', at: [[12, 1, 4], [14, 1, 6]], every: [5, 18], heard: 20, isOutside: true },
+  ],
+});
+house.play(sound, 15); // a few times a second
+```
+
+**Gives back:** `isWithin`, whether a place lies within the walls, for what a foot falls on. **Shown by:** [bilkent/coffee-house/sounds.js](../../examples/bilkent/coffee-house/sounds.js).
 
 ## A coffin or a tomb of stone, open or shut
 
@@ -3145,7 +3167,7 @@ const places = createSoundPlaces([
 places.play(sound, sky.getHour()); // each frame, or as `also` of `createWorldSound`
 ```
 
-**Gives back:** `play`, a few times a second while the soundscape sounds. **Shown by:** [bilkent/coffee-house/sounds.js](../../examples/bilkent/coffee-house/sounds.js), [istanbul-today/sounds.js](../../examples/istanbul-today/sounds.js).
+**Gives back:** `play`, a few times a second while the soundscape sounds. **Shown by:** [istanbul-today/sounds.js](../../examples/istanbul-today/sounds.js).
 
 ## A horse's tail, a tassel or a plume of hair that hangs from something
 
@@ -9466,7 +9488,7 @@ placesAlong([[0, 0], [0, 8]], 1.6).length; // 6: both ends and what lies between
 placesAlong([[0, 0], [3, 0], [3, 3]], i => 1 + i * 0.1)[1]; // { x: 1, z: 0, yaw: ... }: the way back along the line
 ```
 
-**Gives back:** Each place, and the way to look, radians from +z towards +x, for whoever faces the line's beginning. **Shown by:** [istanbul-1580/plots.js](../../examples/istanbul-1580/plots.js), [istanbul-1580/town.js](../../examples/istanbul-1580/town.js).
+**Gives back:** Each place, and the way to look, radians from +z towards +x, for whoever faces the line's beginning. **Shown by:** [bilkent/coffee-house/grounds.js](../../examples/bilkent/coffee-house/grounds.js), [istanbul-1580/plots.js](../../examples/istanbul-1580/plots.js).
 
 ## Quality for phone and desk that fits itself to the device
 
@@ -11270,7 +11292,7 @@ const scree = fannedSpots({ x: 60, y: 10, turn: 1.2, long: 20, head: 4, foot: 12
 const posts = steppedLine(rim, 7);
 ```
 
-**Gives back:** `[x, y]`, not closed.
+**Gives back:** `[x, y]`, not closed. **Shown by:** [bilkent/coffee-house/grounds.js](../../examples/bilkent/coffee-house/grounds.js).
 
 ## The outside of a building whose rooms are walked into
 

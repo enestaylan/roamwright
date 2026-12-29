@@ -1,3 +1,4 @@
+import { createHouseSounds } from '../runtime/sound/house-sounds.js';
 import { createCallPlaces } from '../runtime/sound/call-places.js';
 import assert from 'node:assert/strict';
 import test from 'node:test';
@@ -543,4 +544,20 @@ test('horns come from the cars that drive, and a street without tables or sirens
     streetSounds({ sirens: [[0, 3, 0]], tables: [[1, 1, 1]] }).map(({ voice }) => voice),
     ['carHorn', 'siren', 'glass'],
   );
+});
+
+test('a house is heard from within by its rows and its talk, its tables outside from without', () => {
+  const ears = { x: 5, y: 2, z: 4 },
+    told = [],
+    sound = { ready: () => true, ctx: { currentTime: 0 }, random: () => 0, placed: (x, y, z, voice) => voice(), steam: () => told.push('steam'), glass: () => told.push('glass'), bedTo: (name, level) => told.push([name, level]) }, // prettier-ignore
+    house = createHouseSounds({
+      ...{ outline: [[0, 0], [0, 8], [10, 8], [10, 0]], floor: 0.4, ears, talk: hour => hour / 24, loud: 0.1 }, // prettier-ignore
+      rows: [{ voice: 'steam', at: [2, 1, 3], every: [1, 1] }, { voice: 'glass', at: [12, 1, 4], every: [1, 1], isOutside: true }], // prettier-ignore
+    }),
+    heard = () => (house.play(sound), (sound.ctx.currentTime += 2), told.splice(0));
+  assert.deepEqual(heard(), ['steam', ['talk', 0.05]]);
+  ears.x = 20;
+  assert.deepEqual(heard(), ['glass', ['talk', 0]], 'the talk is given back silent, once');
+  assert.deepEqual(heard(), ['glass']);
+  assert.ok(house.isWithin(5, 4) && !house.isWithin(20, 4));
 });

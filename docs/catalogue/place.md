@@ -2099,6 +2099,24 @@ const update = terrainChunks(scene, land, material, { camera, createBatch: with_
 update();
 ```
 
+## Hedges and shrubs round a house from rows of data
+
+`plantOut` of `geometry/plants/house-green.js`. All the green about a house from rows of data: hedges along lines, thujas, bushes and clipped shrubs one by one, with what of them stands in one's way. Worker-safe.
+
+```js
+import { createPlantList } from 'roamwright/geometry/plants/plant-garden.js';
+import { plantOut } from 'roamwright/geometry/plants/house-green.js';
+
+const list = createPlantList();
+const solids = plantOut(list, [
+  { hedge: [[0, 0], [8, 0], [9, 5]], wide: 0.8, tall: 1.7, leaf: 0x38492a },
+  { shrub: 'thuja', leaf: 0x5a6a35, places: [[-2, 1, 1.1, 2.6]] },
+]);
+solids.length; // three: the two lengths of the hedge and the thuja
+```
+
+**Gives back:** What stands in the way of whoever walks there, for `addHouses`. **Shown by:** [bilkent/building.js](../../examples/bilkent/building.js), [bilkent/world.js](../../examples/bilkent/world.js).
+
 ## How far any place lies from a town's wall or a lake's shore
 
 `polyField` of `geometry/ground/outline-grid.js`. How far any place is from a closed outline on the ground (a city's wall, a lake's shore), worked out once on a grid and then read.

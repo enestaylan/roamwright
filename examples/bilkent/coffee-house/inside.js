@@ -4,25 +4,21 @@
  * @module
  */
 import { softCorners } from 'roamwright/math/plane/soft-corners.js';
+import { tableWithChairs } from 'roamwright/geometry/rooms/cafe-tables.js';
 import {
-  ceilingAt,
-  COLUMNS,
-  WING_SOUTH,
-  WING_EAST,
-  WING_NORTH,
   NORTH,
   NORTH_EAST,
   NORTH_WEST,
-  RING,
-  round,
   SOUTH,
   SOUTH_EAST,
-  SOFFIT,
   SOUTH_WEST,
   TONES,
   WEST,
-  wallOf,
-} from './shape.js';
+  WING_EAST,
+  WING_NORTH,
+  WING_SOUTH,
+} from '../data/coffee-house.js';
+import { ceilingAt, COLUMNS, RING, round, SOFFIT, wallOf } from './shape.js';
 
 const { oak, cream, white, charcoal, sage, slate, black, boards, veneer, golden, carpet, floorboards } = TONES,
   // along the walls: the counter's two, the south ones, the wing's
@@ -53,18 +49,8 @@ const CHAIR = { thing: 'chair', filled: 'rails', count: 3, wood: 0x7b4c2c, tall:
   TABLE = { thing: 'footTable', top: 0xb98c5a, metal: 0x1d1e20, thick: 0.032 };
 
 // A round table with its chairs, and what is on it.
-const table = ([x, z], { wide = 0.8, chairs = 3, turn = 0, cups = 1 } = {}) => [
-  { ...TABLE, wide, places: [[x, z]] },
-  {
-    ...CHAIR,
-    places: Array.from({ length: chairs }, (_, i) => {
-      const angle = turn + (i * 2 * Math.PI) / chairs,
-        far = wide / 2 + 0.2 + 0.05 * Math.sin(i * 7 + x);
-      return [x + Math.sin(angle) * far, z + Math.cos(angle) * far, angle + Math.PI + 0.14 * Math.sin(i * 5 + z)];
-    }),
-  },
-  ...(cups ? [{ thing: 'paperCup', y: 0.74, places: [[x + 0.16, z - 0.12]] }] : []),
-];
+const table = (at, { wide = 0.8, chairs = 3, turn = 0, cups = 1 } = {}) =>
+  tableWithChairs(at, { wide, chairs, turn, table: TABLE, chair: CHAIR, apart: 0.2, bears: cups ? [{ thing: 'paperCup', y: 0.74 }] : [] });
 const sofa = (seats, places, more = {}) => ({ thing: 'sofa', seats, tufted: 2, cloth: 0xb48f5c, wood: 0x3c2417, places, ...more }),
   PURPLE = { seats: 1, each: 0.66, arms: 0, back: 0.5, cloth: 0x3f2a35, marks: [0xc9a35a, 0xb9b2ae, 0x8a5a78], tufted: 0 },
   OLIVE = { seats: 1, each: 0.68, arms: 0, back: 0.46, cloth: 0x2f4a33, wood: 0xa9814f, tufted: 0 };
@@ -265,14 +251,9 @@ const lit = [
   ...[22, 112, 202, 292].map(compass => spot(compass, 2.25)),
 ].map(([x, z, y]) => ({ thing: 'downlight', y, places: [[x, z]] }));
 const air = [22.5, 157.5, 247.5].map(compass => {
-  const [x, z] = round(compass, 3.65);
-  return {
-    thing: 'ceilingCassette',
-    wide: 1.15,
-    pitch: -0.27,
-    y: ceilingAt(x, z) - 0.004,
-    places: [[x, z, Math.PI - (compass * Math.PI) / 180]],
-  };
+  const [x, z] = round(compass, 3.65),
+    yaw = Math.PI - (compass * Math.PI) / 180;
+  return { thing: 'ceilingCassette', wide: 1.15, pitch: -0.27, y: ceilingAt(x, z) - 0.004, places: [[x, z, yaw]] };
 });
 
 const BEAM = { wide: 0.45, deep: 0.32, colour: white, lift: 0.03 },
