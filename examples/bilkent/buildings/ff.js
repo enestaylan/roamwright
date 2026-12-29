@@ -344,7 +344,7 @@ export default {
               },
               { thing: 'paddedBench', places: [[-1.6, 22.9, Math.PI]] },
               { thing: 'dayPack', places: [[-0.6, 22.7, 0.4]] },
-              { thing: 'hungScreen', y: 1.3, places: [[8.7, 17, RIGHT]] },
+              { thing: 'wallScreen', y: 1.6, screen: { shows: 'chart' }, places: [[8.86, 17, RIGHT]] },
               // work of the last jury on plinths before the wall of blue panels
               {
                 thing: 'plinth',
