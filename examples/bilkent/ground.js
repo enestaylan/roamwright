@@ -89,7 +89,7 @@ export function campusGround(plans) {
     ],
     around = [...graded(roads, 1.5, 9), ...graded(legs, 0.6, 6)];
   return {
-    ...{ size: 832, cell: CELL, bound: 470, heightAt: bareLand },
+    ...{ size: 832, cell: CELL, bound: COUNTRY.walk, heightAt: bareLand },
     base: { surface: 'grass', colour: 0x7d8748, wear: 0.5, seed: 4 },
     grades: [
       ...around,

@@ -35,7 +35,7 @@ vec3 crownTurned(vec3 p) { float c = cos(iLook.z * 6.2832), s = sin(iLook.z * 6.
   float clump = mix(0.5, crownNoise(leaf) * 0.62 + crownNoise(leaf * 2.3) * 0.38, grain);
   // the rim is torn: one sees between its twigs
   float facing = abs(dot(normalize(vOut), normalize(vToEye)));
-  if (facing < (clump - 0.2) * 1.7 * grain) discard;
+  if (facing < (clump - 0.25) * 1.25 * grain) discard;
   diffuseColor.rgb = vCrown * (0.55 + 0.9 * clump);
 `,
   noise = /* glsl */ `

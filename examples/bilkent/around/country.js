@@ -17,11 +17,12 @@ import { COUNTRY } from './hold.js';
 
 const LOOKS = ['villa', 'flats', 'tower', 'office', 'public', 'works', 'mosque'], // as the data numbers them
   FROM = { houses: 420, trees: 480 }, // metres from the square: what stands nearer is the campus's own
+  CLEAR = 45, // metres past the end of the walk in which no tree of the distance stands by itself
   LAMPS = { road: 42, street: 60 }, // metres from one street lamp to the next
   CARS = { road: 9, street: 1.6 }, // on a kilometre of it
   TRACK = 0xb09c80,
   // measured in photographs from the boulevard and from the air: brown earth that shows through sparse dry grass, olive in the hollows
-  STEPPE = { dry: 0x9a8b6b, sere: 0x857e5e, green: 0x72745a, bare: 0x9c8b74, worn: 0xa39079 },
+  STEPPE = { dry: 0x9b8569, sere: 0x86785c, green: 0x737058, bare: 0x9c8572, worn: 0xa38a77 },
   // the map's greens round the campus are slopes planted with young pines, no lawns
   KINDS = { ...LAND_COVERS, green: { tones: [0x77785a, 0x858060, 0x6a7050], every: 45, ragged: 14, glow: 0 } },
   // stands beside the gate of the east campus and is not on the map yet
@@ -44,6 +45,7 @@ export function aroundCampus() {
     offHole = (x, z) => Math.max(hole.x0 - x, x - hole.x1, hole.z0 - z, z - hole.z1);
   const own = HOUSES.map(({ line }) => readMapLine(line)),
     isFree = (x, z) => Math.hypot(x, z) > FROM.houses && !own.some(points => insidePolygon(points, x, z));
+  const isFarTree = (x, z, kind) => isFree(x, z) && (kind === 'wood' || Math.max(Math.abs(x), Math.abs(z)) > COUNTRY.walk + CLEAR);
   function heightAt(x, z) {
     const off = offHole(x, z);
     if (off <= 0) return bareLand(x, z);
@@ -71,7 +73,12 @@ export function aroundCampus() {
       })),
     },
     isFree,
-    woods: { from: FROM.trees, growth: { ...FAR_GROWTH, green: 0.05 }, planted: { ...FAR_PLANTED, on: ['scrub', 'green'] } },
+    woods: {
+      from: FROM.trees,
+      isFree: isFarTree,
+      growth: { ...FAR_GROWTH, green: 0.05 },
+      planted: { ...FAR_PLANTED, on: ['scrub', 'green'] },
+    },
     crests: CRESTS.map(({ to, slopes }) => ({
       from: Math.min(13500 + to / 12, 18500),
       slopes: rows(slopes, 1).map(([slope]) => slope * 1e-4),

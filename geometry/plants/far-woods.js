@@ -26,7 +26,7 @@ export const FAR_PLANTED = Object.freeze({ share: 0.5, to: 2400, every: 5.5, row
  * @param {(x: number, z: number) => string | null} o.kindAt What covers a place (`landCoverPicture`).
  * @param {(x: number, z: number) => number} o.heightAt Metres.
  * @param {number} o.from How far from the middle they begin, metres. @param {number} o.to And where they end.
- * @param {number[]} [o.middle=[0, 0]] @param {(x: number, z: number) => boolean} [o.isFree] Whether one may stand there.
+ * @param {number[]} [o.middle=[0, 0]] @param {(x: number, z: number, kind: string | null) => boolean} [o.isFree] Whether one may stand there, on ground of that kind: these are trees for the distance, so keep them off where one can walk up to them.
  * @param {(x: number, z: number) => string} [o.fileOf] In which file a tree is kept; those of one are drawn together.
  * @param {typeof FAR_GROWTH} [o.growth=FAR_GROWTH]
  * @param {typeof FAR_PLANTED} [o.planted=FAR_PLANTED]
@@ -67,7 +67,8 @@ export function planFarWoods({
         [x, z] = [mx + Math.cos(a) * r, mz + Math.sin(a) * r],
         kind = kindAt(x, z),
         thick = growth[kind] ?? 0;
-      if (!thick || random() > thick * (kind === 'wood' ? 0.72 + 0.5 * vnoise(x / 60, z / 60, seed + 5) : 1) || !isFree(x, z)) continue;
+      if (!thick || random() > thick * (kind === 'wood' ? 0.72 + 0.5 * vnoise(x / 60, z / 60, seed + 5) : 1) || !isFree(x, z, kind))
+        continue;
       const isLeafy = kind === 'wood' ? vnoise(x / 130, z / 130, seed + 6) > 0.74 : random() < 0.6,
         grown = 0.75 + 0.5 * vnoise(x / 210, z / 210, seed + 7);
       // where trees stand alone each is no larger than it is, until one crown has to do for several
@@ -96,7 +97,7 @@ export function planFarWoods({
           const far = Math.hypot(x - mx, z - mz);
           if (far < from || far > end) continue;
           const kind = kindAt(x, z);
-          if ((kind && kind !== 'open' && !on.includes(kind)) || !isFree(x, z)) continue;
+          if ((kind && kind !== 'open' && !on.includes(kind)) || !isFree(x, z, kind)) continue;
           // the farther off, the fewer and the larger, for one crown then has to do for its neighbours
           const patch = vnoise(x / 230, z / 230, seed + 8) * 0.7 + vnoise(x / 60, z / 60, seed + 9) * 0.3 + (on.includes(kind) ? 0.3 : 0),
             stout = 1 + 1.3 * sstep(700, end, far);
