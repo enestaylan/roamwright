@@ -122,6 +122,8 @@ export const isPlantedHere = (x, z) =>
 /**
  * Stands the shrubs and the flowers.
  * @param {object} world As `createWorld` hands it to `build`.
+ * @param {import('three').Group} world.worldGroup What they are added to. @param {object} world.land The ground they stand on, and its lamps' `uniforms`.
+ * @param {number} world.seed What they are grown from. @param {object} world.sky Whose `wind` moves them.
  * @returns {(seconds: number) => void} What moves them in the wind.
  */
 export function plantGreen({ worldGroup: group, land, seed, sky }) {

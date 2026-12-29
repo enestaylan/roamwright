@@ -184,6 +184,14 @@ const walls = /* glsl */ `
     tone *= (0.9 + 0.2 * lot) * mix(1.0, 0.97 + 0.06 * bowed, 1.0 - afar) * (1.0 - 0.6 * joint) * (0.93 + 0.14 * broad.r) * (0.97 + 0.06 * mid.r);
     tone = mix(tone, tone * vec3(1.05, 1.0, 0.94), step(0.6, fract(lot * 7.0)));
     relief = (1.0 - joint) * (0.8 + 0.2 * bowed); cityRough = 0.42 + 0.12 * fract(lot * 5.0); cityStands = 0.005;
+  } else if (${is('seamed')}) {
+    // trays folded up at their sides: a bright line and its shade at each seam, the sheet between them never quite flat, dust washed down it in streaks
+    float tray = seed < 10.0 ? 0.5 : seed * 0.01, c = q.x / tray, f = fract(c), h = cityHash(vec2(floor(c), 3.0)), far = smoothstep(0.25, 0.8, pixel / tray);
+    float seam = mix(cityJoint(min(f, 1.0 - f) * tray, 0.011, pixel), 0.022 / tray, far), shade = mix(cityJoint(abs(f * tray - 0.026), 0.014, pixel), 0.028 / tray, far);
+    float washed = texture2D(uDetail, vec2(q.x * 0.6, q.y * 0.045) + own).r;
+    tone *= (0.95 + 0.1 * h) * (0.98 + 0.04 * sin(f * 6.2831853) * (1.0 - far)) * (0.93 + 0.14 * broad.r) * (0.97 + 0.06 * mid.r) * (1.0 + 0.16 * seam) * (1.0 - 0.34 * shade);
+    tone *= 1.0 - 0.22 * wear * smoothstep(0.5, 0.8, washed * 0.7 + broad.b * 0.3);
+    cityMetal = 0.35; cityRough = 0.46 + 0.14 * mid.r + 0.12 * wear; relief = 0.9 + 0.1 * seam; cityStands = 0.008;
   } else if (${is('metal')}) {
     // painted iron rusts where the wet stands, along a seam or a ledge above and at its foot in the splash, and runs down from there; what
     // lies between has a few pits where the paint was knocked off. Only iron that nobody has painted for long goes brown all over

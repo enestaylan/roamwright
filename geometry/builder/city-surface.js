@@ -61,6 +61,7 @@ export const SURFACE = Object.freeze({
   grate: 27, // a grid of flat steel bars over a shaft: metres along run along its bars
   chequer: 28, // sheet steel with raised lozenges, rubbed bright: cellar doors, covers, ramps
   drain: 30, // cast slabs with cross slots: seed is width in centimetres, metres along are across the drain
+  seamed: 32, // sheet metal in long trays with standing seams between them, or boards with a groove: metres along run across them; its seed is a tray's breadth in centimetres, fifty where it is under ten
   gutter: 29, // the road along a kerb, metres along being across it with the kerb at 0: grit, damp and what the wind has blown there
 });
 

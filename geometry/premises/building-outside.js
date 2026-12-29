@@ -23,6 +23,7 @@ import { convexParts, cutBy } from '../../math/plane/polygon-cut.js';
 import { insetPolygon, insidePolygon } from '../../math/plane/polygon.js';
 import { FOOTING, SLAB } from './plan-rooms.js';
 import { openTop } from './building-solids.js';
+import { buildFoldedRoof } from './folded-roof.js';
 import { buildFront } from './front-faces.js';
 import { leanFaces, leanStrip, leansOf } from './leaning-fronts.js';
 import { lay } from './level-faces.js';
@@ -184,6 +185,10 @@ export function buildOutside(building) {
   }
   use(faces, roof.kind === 'flat' ? roof : { surface: 'felt' });
   for (const { piece, top } of strips) lay(faces, piece, () => top + 0.01);
+  if (roof.kind === 'folded') {
+    const { outline, y, height } = storeys[last];
+    buildFoldedRoof(faces, { outline, y: y + height, ...roof });
+  }
   const lids = [];
   storeys.forEach((storey, i) => {
     const top = storey.y + storey.height,

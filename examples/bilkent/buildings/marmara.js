@@ -502,12 +502,11 @@ export default {
   front: {
     wall: { surface: 'stone', colour: TRAVERTINE },
     thick: 0.5,
-    lean: 0.05,
     windows: { every: 4.5, width: 0.45, group: 3, gap: 0.45, sill: 0.5, head: 3, panes: [1, 2], bar: 0.035, frame: 0x3c3a36 },
-    crown: { kind: 'eave', high: 0.18, out: 0.35, surface: 'metal', colour: 0x8b9094 },
+    crown: { kind: 'none' },
   },
   fronts: [
-    { near: [21.8, -23.75], lean: 0, piers: { every: 6.4, width: 0.16, out: 0.7, surface: 'metal', colour: 0xa8301f, wear: 0.1 } },
+    { near: [21.8, -23.75], piers: { every: 6.4, width: 0.16, out: 0.7, surface: 'metal', colour: 0xa8301f, wear: 0.1 } },
     {
       near: [21.8, -23.75],
       storeys: [1, 2],
@@ -515,7 +514,14 @@ export default {
     },
     { near: [21.8, -23.75], storeys: [0], windows: { every: 3.2, width: 1.6, sill: 1.6, head: 2.6 } },
   ],
-  roof: { kind: 'flat', surface: 'stone', colour: 0x7a6552 },
+  // pale sheet in one low fold, its eave far out over the walk in the west; its openings are over the lights of the upper room
+  roof: {
+    ...{ kind: 'folded', ridge: [[10.4, -61], [10.4, 15]], slope: 0.055, thick: 0.34 }, // prettier-ignore
+    eave: [0.9, 1.5, 1.5, 1.5, 1.4, 0.9, 1.2], // from the north end round by the west
+    wall: { surface: 'stone', colour: TRAVERTINE },
+    openings: LIGHTS.at.map(z => [LIGHTS.x, z, LIGHTS.wide + 0.6, LIGHTS.long + 0.6]),
+    dormers: [[7.4, -52.4], [7, -41.7], [7.2, -6.7], [16.4, 8]].map(at => ({ at, wide: 4.2, deep: 1.9, high: 1.05, turn: 0.12 })), // prettier-ignore
+  },
 };
 
 // troughs of the same stone as the walls on either side of its two gates, each with a clipped spiral
@@ -534,6 +540,7 @@ const troughs = {
 /** What stands before its doors, for the land and the place; the plan has nothing of it. */
 export const around = {
   things: [troughs],
+  services: { pipes: 11, boxes: 0, units: 0, hoods: 0, colour: 0x4a5054 },
   // the last one climbs the bank from the slate to the campus's footpath
   flights: [
     { from: [-5.8, -42.75], to: [0.4, -43.15], y0: -0.96, y1: 0, width: 7, steps: 6, colour: 0x4a4b4d },
@@ -674,7 +681,8 @@ export const life = [
 /** Drawn after the map and pictures of the place, each with its year where one is told. */
 export const known = [
   'outline (map)',
-  'two storeys, 8 m, honey travertine in courses, thin zinc eave, slots in groups, brown flat roof (street view 2014)',
+  'two storeys, 8 m, honey travertine in courses, slots in groups, drainpipes (street view 2014)',
+  'pale sheet roof in one low fold with seven roof lights and four dormers, eave 1.5 m out over grey boards (satellite 2026, photograph 2022)',
   'two glass walls 5 x 7 m on the west with four double steel leaves each: the south one level on dark slate, the north one up six dark steps that narrow',
   'the dark blue round column',
   'upper room 50 x 14 m along the east: boards with roof lights, ring lamps of shavings 1.6 m, striped grey stone, long tables with turned legs, black and red chairs, dark bench, glass wall with red braces, servery on the west behind a low wall, stair well at the window',
@@ -689,7 +697,6 @@ export const guessed = [
   'the steps from the slate up to the footpath',
   'the room apart at the north end',
   'red braces drawn as upright piers',
-  'how far the walls lean outward: 0.05 radians, 0.4 m at the top',
   'the basins and boards in the lower hall',
   'the hours of its meals',
 ];

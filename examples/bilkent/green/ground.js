@@ -77,7 +77,7 @@ const place = () => [
   { ...EARTH, ...RED_HEDGE },
 ];
 
-/** @returns {object[]} All of it. */
+/** @returns {object[]} Paving, bands, beds and lawns as rows of `areas` (`GROUND_FIELDS`), but for the crossing (`greenTable`). */
 export const greenAreas = () => [...plaza(), ...green(), ...place()];
 
 /** @returns {object} The crossing, which lies over the road: told after it. */
