@@ -482,6 +482,14 @@ test('the hill has four rows of pale flags, a white edge, yellow beside the hexa
     assert.equal(ground.fans[stone.seed - 4].pattern, 'hexagons');
     assert.ok(stone.kerbNose > 0 && stone.kerbColour !== across(4.25).kerbColour);
   }
+  // A short piece of the bend used to turn the back kerb across the walk.
+  for (const [x, z] of [
+    [-32.58, -687.5],
+    [-32.78, -686.63],
+  ]) {
+    assert.equal(land.surfaceAt(x, z), 'flags');
+    assert.equal(land.heightAt(x, z), land.bareAt(x, z));
+  }
   const lamps = avenueLamps(land.heightAt).filter(({ x, z }) => Math.hypot(x - 46, z + 847) < 60);
   assert.ok(lamps.length >= 3);
   for (const [i, lamp] of lamps.entries()) {

@@ -20,6 +20,7 @@
  * @module
  */
 
+import { stretchCrossing } from '../../math/plane/polygon.js';
 import { stretchesOf } from './area-edges.js';
 import { luminanceOf, SRGB2LIN } from '../../math/numbers/color.js';
 
@@ -86,7 +87,7 @@ const lengthOf = line => line.slice(1).reduce((sum, [x, z], i) => sum + Math.hyp
 function aside(line, by) {
   if (!by) return line;
   const closed = line.length > 3 && line[0][0] === line.at(-1)[0] && line[0][1] === line.at(-1)[1];
-  return line.map(([x, z], i) => {
+  const own = line.map(([x, z], i) => {
     const before = line[i - 1] ?? (closed && line.at(-2)),
       after = line[i + 1] ?? (closed && line[1]),
       legs = [before && [before, line[i]], after && [line[i], after]].filter(Boolean),
@@ -98,6 +99,16 @@ function aside(line, by) {
       reach = (2 * by) / (ox * ox + oz * oz);
     return [x + ox * reach, z + oz * reach];
   });
+  // A short inside leg can run backwards between mitres. Join its neighbours where they cross.
+  // Keep both indices until gaps have been carried over from the centre of the road.
+  for (let i = 2; i < own.length - 1; i++) {
+    const a = own[i - 1],
+      b = own[i];
+    if ((b[0] - a[0]) * (line[i][0] - line[i - 1][0]) + (b[1] - a[1]) * (line[i][1] - line[i - 1][1]) > 0) continue;
+    const meeting = stretchCrossing(own[i - 2], a, b, own[i + 1]);
+    if (meeting) own[i - 1] = own[i] = meeting.at;
+  }
+  return own;
 }
 
 /**
@@ -126,7 +137,7 @@ export function roadGaps(line, offset, omit) {
         if (!from && gaps.length && Math.abs(gaps.at(-1)[1] - passed) < 1e-6) gaps.at(-1)[1] = end;
         else gaps.push([passed + (length * from) / side, end]);
       }
-    }
+    } else if (gaps.length && Math.abs(gaps.at(-1)[1] - passed) < 1e-6) gaps.at(-1)[1] = passed + length;
     passed += length;
   }
   return gaps;
@@ -139,7 +150,12 @@ function stretch(line, from, to) {
   const first = line[start.leg + 1];
   // A gap can end exactly on a bend. A repeated point there would leave the strip with no normal.
   const skip = Math.hypot(first[0] - start.point[0], first[1] - start.point[1]) < 1e-8;
-  return [start.point, ...line.slice(start.leg + (skip ? 2 : 1), end.leg + 1), end.point];
+  const points = [start.point];
+  for (let i = start.leg + (skip ? 2 : 1); i <= end.leg; i++) {
+    if (line[i] !== line[i - 1]) points.push(line[i]);
+  }
+  points.push(end.point);
+  return points;
 }
 
 const quad = ([x, z], [ax, az], along, across) =>
