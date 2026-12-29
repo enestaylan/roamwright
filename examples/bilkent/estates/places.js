@@ -2,6 +2,7 @@
  * The names of the estates and what lies in them, for the map, the search and whoever taps them: each at a spot one can stand on.
  * @module
  */
+/** Rows as `places` of `place.js` has them. */
 export const estatePlaces = [
   {
     ...{ name: 'Çamlık Sitesi', x: 121, z: -1364, reach: 150, kind: 'district' },
