@@ -21,13 +21,14 @@ import { cityUniforms, createCityMaterial } from '../towns/city-material.js';
 /** How the stuffs of furniture and doors take the light, as `MeshStandardMaterial` has it. */
 export const FURNITURE_STUFFS = Object.freeze({
   wood: Object.freeze({ roughness: 0.62 }),
-  metal: Object.freeze({ roughness: 0.42, metalness: 0.45 }),
+  metal: Object.freeze({ roughness: 0.42, metalness: 0.2 }),
   cloth: Object.freeze({ roughness: 0.95 }),
   stone: Object.freeze({ roughness: 0.85 }),
   polished: Object.freeze({ roughness: 0.22, metalness: 0.05 }),
 });
 
 const CLEAR = { color: 0xcfdcdc, roughness: 0.06, transparent: true, opacity: 0.16, depthWrite: false },
+  FLAME = 3, // a flame's colour times this
   NOWHERE = { x0: 0, x1: 1, y0: 0, y1: 1, z0: 0, z1: 1 };
 
 /**
@@ -40,6 +41,8 @@ const CLEAR = { color: 0xcfdcdc, roughness: 0.06, transparent: true, opacity: 0.
  * @param {number} [o.outdoors=0.22] How much of the scene's open sky light is left under a roof, 0 to 1.
  * @param {number} [o.through=0.62] How much of the sun's own light their glass lets in, 0 to 1.
  * @param {number} [o.dayLamp=0.3] How bright the lamps are by day, 0 to 1.
+ * @param {number} [o.deepLamp=0.4] How bright they are by day where no daylight reaches, as in a corridor without a window.
+ * @param {number} [o.dayShine=0.35] How brightly a lamp's own face shines by day, 0 to 1: at night it is whole.
  * @param {number} [o.dayWindow=2] How much light of the sky comes in by a window, and @param {number} [o.sunBounce=1] of the sun's: less than `ROOM_LIGHT` has for small windows.
  * @returns {{ outside: THREE.Material, painted: THREE.Material, clear: THREE.Material, inside: Record<string, THREE.Material>, glass: object, uniforms: object, update: (dt: number, sky: object) => void,
  *   dispose: () => void }} `inside.city` for what is built of `CityFaces`, the others for `GeometryBuilder`s; `glass` the uniforms of the painted panes.
@@ -51,6 +54,8 @@ export function createWalkInKit({
   outdoors = 0.22,
   through = 0.62,
   dayLamp = 0.3,
+  deepLamp = 0.4,
+  dayShine = 0.35,
   dayWindow = 2,
   sunBounce = 1,
 }) {
@@ -69,7 +74,7 @@ export function createWalkInKit({
       { unlit: [], outdoors: share, through: { value: through } },
     ),
     clear = new THREE.MeshStandardMaterial(CLEAR),
-    flame = new THREE.MeshBasicMaterial({ vertexColors: true, color: new THREE.Color(3, 3, 3) }),
+    flame = new THREE.MeshBasicMaterial({ vertexColors: true, color: new THREE.Color(FLAME, FLAME, FLAME) }),
     outside = createCityMaterial(uniforms),
     painted = createCityGlass(glass),
     light = Object.assign(createRoomLightRuntime({ id: 'premises', bounds: NOWHERE, uniforms: indoors.uniforms }), {
@@ -77,10 +82,15 @@ export function createWalkInKit({
       dayWindow,
       sunBounce,
     });
+  indoors.uniforms.uLampDeep.value = deepLamp;
   return {
     ...{ outside, painted, clear, glass, uniforms },
     inside: { ...indoors.materials, clear, flame },
-    update: (dt, sky) => updateRoomLight(light, dt, sky),
+    update(dt, sky) {
+      updateRoomLight(light, dt, sky);
+      dry.uShine.value = dayShine + (1 - dayShine) * (1 - sky.day);
+      flame.color.setScalar(FLAME * Math.sqrt(dry.uShine.value));
+    },
     dispose() {
       for (const material of [outside, painted, clear, flame, ...Object.values(indoors.materials)]) material.dispose();
     },

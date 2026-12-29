@@ -6,6 +6,7 @@
  */
 import { ballRack, playBall } from './ball-parts.js';
 import { courtLines } from './court-lines.js';
+import { pedalBike, pileOfMats, pullTower, wallMirror, wonCup } from './gym-parts.js';
 import { ballHoop, courtNet, playTable, pressBench, runningBelt, wallBars, weightRack } from './sport-parts.js';
 import { pointsBoard } from './telling-parts.js';
 import { changingBench, lockers, shoeRack, showerRow, tapRow } from './washroom-parts.js';
@@ -123,5 +124,38 @@ export const SPORT = {
     }),
     title: 'Shoe rack',
     recipe: { rack: { part: shoeRack } },
+  },
+  pedalBike: {
+    takesRoom: ({ wide = 0.5, long = 1.15, high = 1.42 }) => ({ wide, deep: long, high }),
+    title: 'Exercise bicycle',
+    recipe: { bike: { part: pedalBike } },
+  },
+  pullTower: {
+    takesRoom: ({ wide = 0.72, bar = 1.1, deep = 1.15, high = 2.2 }) => ({ wide: Math.max(wide, bar), deep, high, back: deep / 2 }),
+    title: 'Tower with a cable to pull',
+    recipe: { tower: { part: pullTower } },
+  },
+  matPile: {
+    takesRoom: ({ wide = 1.8, deep = 0.62, many = 6, thick = 0.05 }) => ({ wide: wide + 0.06, deep: deep + 0.06, high: many * thick }),
+    title: 'Pile of mats',
+    recipe: { mats: { part: pileOfMats } },
+  },
+  layMat: {
+    takesRoom: ({ wide = 0.62, deep = 1.8, thick = 0.012 }) => ({ wide, deep, high: thick }),
+    title: 'Mat laid out',
+    bars: false,
+    usual: { wide: 0.62, deep: 1.8, thick: 0.012, many: 1, stray: 0 },
+    recipe: { mat: { part: pileOfMats } },
+  },
+  wallMirror: {
+    takesRoom: ({ wide = 3, high = 2 }) => ({ wide, deep: 0.03, high, back: 0 }),
+    title: 'Mirror along a wall',
+    bars: false,
+    recipe: { mirror: { part: wallMirror } },
+  },
+  wonCup: {
+    takesRoom: ({ high = 0.32, wide = 0.42 }) => ({ wide: high * wide * 1.5, deep: high * wide, high }),
+    title: 'Cup that was won',
+    recipe: { cup: { part: wonCup } },
   },
 };

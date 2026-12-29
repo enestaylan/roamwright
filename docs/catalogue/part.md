@@ -4838,6 +4838,20 @@ const body = bindBody(fourArmed); // the bones a movement turns; hand it yours: 
 
 **Shown by:** [scenes-movement.js](../../examples/scenes-movement.js).
 
+## A skirting, a line along a painted wall, a frame round a doorway
+
+`trimWall` of `geometry/premises/wall-trim.js`. What is fixed along the walls of a room: the skirting at their foot, the line that ends a painted band, and the casings round their doorways. Worker-safe.
+
+```js
+import { CityFaces } from 'roamwright/geometry/builder/city-surface.js';
+import { trimWall } from 'roamwright/geometry/premises/wall-trim.js';
+
+const faces = new CityFaces(),
+  door = { u0: 2, u1: 3, v0: 0, v1: 2.1, kind: 'door' };
+faces.place({ x: 0, y: 0, z: 0, ax: 1, az: 0, nx: 0, nz: 1 });
+trimWall(faces, { across: [0, 6], foot: 0, holes: [door], skirting: { high: 0.1, colour: 0x5d5a55 }, casing: { wide: 0.09, colour: 0x6b4a30 } });
+```
+
 ## A skull of my own, of a person or a beast
 
 `beastSkull` of `geometry/props/bone-parts.js`. Skulls, of a person and of a beast, on the ground with their faces to +x. The rest of the bones are in skeleton-parts.js; what is told of `skeleton` and `carcass` puts them together (remains-kinds.js).
@@ -5556,6 +5570,18 @@ const look = { name: 'reaper', does: ['walk'], wears: [{ cut: 'tunic', colour: 0
 const { half } = crownOfOld('round hat'); // half its breadth and half its depth, metres
 ```
 
+## A turnstile with three arms, a card gate of a library, a station or a sports hall
+
+`armGate` of `geometry/props/gate-parts.js`. What stands across a way in and lets one through at a time: a case with three arms that turn, or with panes that slide aside, and a place to hold a card to.
+
+```js
+import { armGate } from 'roamwright/geometry/props/gate-parts.js';
+
+armGate(into, {}); // the way is at its right, as one goes towards -z
+armGate(into, { closed: 'pane', pane: 0.45 }); // a library's
+armGate(into, { closed: 'none', shown: 0xb8402c }); // the last of a row, or one that is out of use
+```
+
 ## A value that follows keys in time, easing from one to the next
 
 `easedKeys` of `math/numbers/eased-keys.js`. What a row of keys says at a moment: each key is a time and as many numbers as one likes, and between two keys every number goes over smoothly, at rest at both. The way of a thing through a film, a light that rises, a door that opens and shuts.
@@ -6156,6 +6182,20 @@ import { mangonelFrame, throwingArm } from 'roamwright/geometry/machines/siege-p
 const camp = new GeometryBuilder();
 const { skein } = mangonelFrame(camp, { long: 3.2, wide: 1.2 });
 throwingArm(camp, { at: skein.at, fits: skein, cup: true });
+```
+
+## An exercise bicycle, a cable machine, a pile of mats, a mirror along a wall, a trophy
+
+`pedalBike` of `geometry/props/gym-parts.js`. What fills a room to train in, beside the weights and the belts of sport-parts.js: a bicycle that stays where it is, a tower with a cable to pull, a pile of mats, a mirror along a wall, and the cup that was won.
+
+```js
+import { pileOfMats, pedalBike, pullTower, wallMirror, wonCup } from 'roamwright/geometry/props/gym-parts.js';
+
+pedalBike(into, { shown: 0x7fb7c8 }); // its joint is the floor under its middle; who rides it faces -z
+pullTower(into, { seat: 0 }); // without its bench, to stand at
+pileOfMats(into, { many: 9, colors: [0x2f5f9a, 0x2b2d33] });
+wallMirror(into, { wide: 6, panes: 4 }); // its joint is the middle of its own foot, the wall behind it: hang it as high as it is to be
+wonCup(into, { high: 0.42 });
 ```
 
 ## An exhibition, a museum or a showroom: plinths, glass cases, screens, framed pictures and the lamps on them

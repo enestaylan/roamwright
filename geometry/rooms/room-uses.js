@@ -43,6 +43,9 @@ import { WORKPLACES } from './workplace-uses.js';
  * @property {number[]} [rows] As many of them, `[across, down]`, in rows over the middle of the room, all turned the same way; those that find no room are left out.
  * @property {number} [aisle=0.7] Metres from one row to the next; `beside`, metres between two side by side.
  * @property {number} [beside=0.12]
+ * @property {number} [strewn=0] Of many in `rows`, how far each has been moved out of its line and turned, 0 to 1.
+ * @property {number} [joined=0] Of many in `rows`, in what share of the pairs beside each other the second is pushed up to the first, for more to sit together.
+ * @property {number} [fewer=0] What share of its seats somebody has carried off.
  * @property {number} [least=0] It is only there where the room is at least so many square metres.
  */
 
@@ -168,7 +171,9 @@ const BACKS = { back: 0, left: Math.PI / 2, front: Math.PI, right: -Math.PI / 2 
     [1, -1],
   ], // prettier-ignore of a table, in the order they are taken: where who sits at it leaves a thing
   PULLED_OUT = 0.12, // metres from a table's edge to the front of its chairs
-  CLEAR = 0.75; // metres kept free round each door
+  CLEAR = 0.75, // metres kept free round each door
+  NEAR = 40, // places tried for one of many, where the others are out of line
+  STRAYS = [0.3, 0.35]; // metres, and radians, the most that one of many is moved out of its line and turned
 
 // The floor a thing takes when it stands turned: only quarter turns are laid out exactly, others by the square about them.
 function footprint({ x, z, yaw, wide, deep, back }) {
@@ -270,14 +275,14 @@ export function* furnishingSteps(room, use, options) {
   const later = []; // what lies on the floor finds its place when all the rest stands
   const chance = mulberry32(seed * 7919 + 3);
   let last = null; // what was put down last on the floor, for the next in its line
-  const put = (row, tries = Infinity) => {
+  const put = (row, spots) => {
     const size = sizeOf(row.thing, row.told),
       [seatOf, seatTold] = [row.seats ?? []].flat(),
       seat = seatOf && sizeOf(seatOf, seatTold),
       seats = seat ? seatsAt(size, seat, row) : [],
       isNext = row.next !== undefined,
-      wished = isNext ? (last ? [inLine(last, size, row.next)] : []) : placeIn(row, size, wide, deep),
-      at = wished.slice(0, tries).find(place => {
+      wished = spots ?? (isNext ? (last ? [inLine(last, size, row.next)] : []) : placeIn(row, size, wide, deep)),
+      at = wished.find(place => {
         const areas = [footprint({ ...place, ...size }), ...seats.map(each => footprint({ ...beside(place, each), ...seat }))];
         if (row.flat) return within(areas[0]);
         if (!free(areas, isNext ? last.area : null)) return false;
@@ -285,7 +290,7 @@ export function* furnishingSteps(room, use, options) {
         last = { ...place, ...size, area: areas[0] };
         return true;
       });
-    if (!at) return;
+    if (!at) return null;
     const joints = stand(row.thing, inRoom(at, row.up), row.told),
       top = Object.values(joints)
         .flat()
@@ -295,6 +300,7 @@ export function* furnishingSteps(room, use, options) {
     const own = mulberry32(seed * 977 + placed.length * 131), // its own, so that what one table has changes no other
       askew = row.askew ?? 0;
     for (const [u, v, turn] of seats) {
+      if (row.fewer && own() < row.fewer) continue;
       const [pushed, turned] = [own() * 0.1 * askew, (own() - 0.5) * 1.1 * askew],
         drawn = [u - Math.sin(turn) * pushed, v - Math.cos(turn) * pushed, turn + turned];
       stand(seatOf, inRoom(beside(at, drawn)), seatTold);
@@ -307,6 +313,7 @@ export function* furnishingSteps(room, use, options) {
         stand(thing, { on: top, x: (u * top.wide) / 2, z: (v * top.deep) / 2, yaw: u - v }, told);
       }
     if (top && row.left) for (const [thing, place, told] of leftOn(top, row.left, own)) stand(thing, place, told);
+    return at;
   };
   // By one side of a seat, never out of the room or in what is there.
   function putDown(at, [u, v, turn], { wide: broad }, { many, of }, chance) {
@@ -340,8 +347,21 @@ export function* furnishingSteps(room, use, options) {
           { x: 0, z: 0, yaw: 0, ...size },
           ...(seat ? seatsAt(size, seat, row) : []).map(([x, z, yaw]) => ({ x, z, yaw, ...seat })),
         ].map(footprint);
-      for (const along of rowsIn(row, size, areas, wide, deep)) {
-        put({ ...row, along }, 1);
+      const moved = mulberry32(seed * 6151 + placed.length),
+        { strewn = 0, joined = 0 } = row;
+      let left = null; // the one at its left, while that stands alone
+      for (const { along, column } of rowsIn(row, size, areas, wide, deep)) {
+        const near = placeIn({ ...row, along }, size, wide, deep).slice(0, strewn ? NEAR : 1), // the next may have been moved into its place
+          [spot] = near,
+          [aside, back, turn, pairs] = Array.from({ length: 4 }, moved),
+          strayed = {
+            x: spot.x + (aside - 0.5) * 2 * STRAYS[0] * strewn,
+            z: spot.z + (back - 0.5) * 2 * STRAYS[0] * strewn,
+            yaw: spot.yaw + (turn - 0.5) * 2 * STRAYS[1] * strewn,
+          },
+          isPushed = column > 0 && left && pairs < joined,
+          at = put(row, [...(isPushed ? [beside(left, [size.wide + GAP * 1.01, 0, 0])] : []), ...(strewn ? [strayed] : []), ...near]);
+        left = isPushed ? null : at;
         yield;
       }
       continue;
@@ -368,10 +388,10 @@ function rowsIn({ rows: [across, down], yaw = 0, aisle = 0.7, beside: gap = 0.12
     many = (asked, step, half, room) => Math.max(1, Math.min(asked, 1 + Math.floor((room - half) / step + 1e-6))),
     [columns, ranks] = [many(across, stepX, allX, wide), many(down, stepZ, allZ, deep)],
     share = (i, count, step, half, room, middle) => (room > half * 2 ? middle + ((i - (count - 1) / 2) * step) / (room - half * 2) : 0.5);
-  return Array.from({ length: ranks * columns }, (_, i) => [
-    share(i % columns, columns, stepX, hx, wide, u),
-    share(Math.floor(i / columns), ranks, stepZ, hz, deep, v),
-  ]);
+  return Array.from({ length: ranks * columns }, (_, i) => ({
+    along: [share(i % columns, columns, stepX, hx, wide, u), share(Math.floor(i / columns), ranks, stepZ, hz, deep, v)],
+    column: i % columns,
+  }));
 }
 
 // The places a row may stand at, the one it asks for first and then ever further from it: along its wall, or about the room.

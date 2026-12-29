@@ -116,3 +116,26 @@ test('a use, a kind and a style of a world of its own', () => {
   assert.ok(flames[0][1] > 0.95 && flames[0][1] < 1.1);
   assert.throws(() => furnishRoom(room, 'crypt', ROOM), /There is no use "crypt"/);
 });
+
+test('many tables as a day leaves them: out of line, some pushed together, some seats carried off', () => {
+  const words = { thing: 'footTable', rows: [6, 4], beside: 0.8, aisle: 1, seats: 'tubChair', sides: 2 },
+    laid = more => furnishRoom(startRoom('canteen', { x: 0, z: 0 }), [{ ...words, ...more }], { wide: 16, deep: 14 }).placed,
+    of = (placed, kind) => placed.filter(({ thing }) => thing === kind),
+    [tidy, used] = [laid({}), laid({ strewn: 1, joined: 0.6, fewer: 0.3 })],
+    ranks = placed => new Set(of(placed, 'footTable').map(({ z }) => z.toFixed(2))).size,
+    nearest = placed => {
+      const tables = of(placed, 'footTable');
+      return Math.min(...tables.flatMap((a, i) => tables.slice(i + 1).map(b => Math.hypot(a.x - b.x, a.z - b.z))));
+    };
+  assert.equal(of(used, 'footTable').length, of(tidy, 'footTable').length, 'no table is lost');
+  assert.equal(ranks(tidy), 4);
+  assert.ok(ranks(used) > 8, 'they stand in no line');
+  assert.ok(nearest(used) < 0.8 && nearest(tidy) > 1.2, 'two are pushed together');
+  const share = of(used, 'tubChair').length / of(tidy, 'tubChair').length;
+  assert.ok(share > 0.5 && share < 0.85, `${share} of the chairs are there`);
+  assert.deepEqual(
+    laid({ strewn: 1, joined: 0.6 }).map(({ x }) => x),
+    laid({ strewn: 1, joined: 0.6 }).map(({ x }) => x),
+    'and the same every time',
+  );
+});

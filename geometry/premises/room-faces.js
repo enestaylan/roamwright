@@ -28,6 +28,7 @@ import { buildRail } from './level-faces.js';
 import { buildRoofLightShaft, roundRoofLights } from './roof-lights.js';
 import { archesIn } from './plan-walls.js';
 import { wallRound } from './wall-round.js';
+import { trimWall } from './wall-trim.js';
 
 const FIELD = 1.3, // metres: the longest side of a face that carries light
   POST = 0.05, // the bars of a glass wall
@@ -355,6 +356,18 @@ export function buildCell(building, cell, { bars = 0x33363a } = {}) {
     }
     use(faces, stuff);
     wallRound(faces, { across, up: [band, top], holes, out: offset, step: FIELD });
+    const edge = dado?.line && { at: band - room.y, ...dado.line };
+    if (!room.over)
+      trimWall(faces, {
+        across,
+        foot: room.y,
+        holes,
+        out: offset,
+        step: FIELD,
+        skirting: stuff.skirting,
+        line: edge,
+        casing: stuff.casing,
+      });
     for (const hole of holes) {
       const isDoor = hole.kind !== 'window',
         back = wall.kind !== 'outer' ? 0 : isDoor ? wall.thick / 2 : (hole.sunk ?? 0.18);
@@ -388,7 +401,7 @@ export function buildCell(building, cell, { bars = 0x33363a } = {}) {
             [-wide / 2 - 0.03, wide / 2 + 0.03],
             SIDE.all - SIDE.top - SIDE.bottom,
           );
-          faces.use(SURFACE.signal, shine, 0, 0);
+          faces.use(SURFACE.lamp, shine, 0, 0); // by day it shines less
           faces.slab([-long / 2 - 0.03, long / 2 + 0.03], [lid - 0.05, lid], [-wide / 2 - 0.03, wide / 2 + 0.03], SIDE.bottom);
           lamps.push({
             x,

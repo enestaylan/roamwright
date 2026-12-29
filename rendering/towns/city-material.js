@@ -89,7 +89,7 @@ export function createCityDetail(seed = 5) {
  * @param {THREE.Texture} [o.detail] The texture of {@link createCityDetail}; made if not given.
  * @returns {{ uDetail: object, uLampMap: object, uLampRect: object, uLampColour: object, uGlowColours: object, uBeamMap: object, uBeamRect: object, uWet: object, uNight: object, uStreet: object, uStreetMap: object, uStreetRect: object,
  *   uMirror: object, uMirrorAt: object, uMirrorOn: object, uPolish: object, uPlain: object }} `uWet`: 0 dry
- *   to 1 in the rain; `uNight`: 0 by day to 1; `uLampMap` and `uLampRect`: the lamps' light over the ground (`lampTexels`,
+ *   to 1 in the rain; `uNight`: 0 by day to 1; `uShine`: how far lamps are lit all the same, as indoors by day; `uLampMap` and `uLampRect`: the lamps' light over the ground (`lampTexels`,
  *   `lampMapTexture`), its red the street lamps' in the colour `uLampColour`, linear, its green, blue and alpha that of shop windows and
  *   of signs in the columns of `uGlowColours` (`glowTexels`); `uBeamMap` and `uBeamRect`: the lamps of what drives by
  *   (`street-beams.js`); `uStreet`: the height of
@@ -112,6 +112,7 @@ export function cityUniforms({ detail = createCityDetail() } = {}) {
     uBeamRect: { value: new THREE.Vector3(0, 0, 0) },
     uWet: { value: 0 },
     uNight: { value: 0 },
+    uShine: { value: 0 },
     ...streetHeightUniforms(),
     uMirror: { value: dark },
     uMirrorAt: { value: new THREE.Matrix4() },

@@ -128,7 +128,7 @@ const rooms = { cut: 'z', at: [6, 8.4], parts: [ // cut by lines z = 6 and z = 8
 | `over`       | `'hall'`: it is the upper part of the room of that name in the storey below, and has no floor. A gallery round it says `sides: { hall: 'open' }`                                                                                                                                                                                                                                                                                                                              |
 | `sky: true`  | a court or a roof terrace: open above, its walls are outer walls with the front's windows; a neighbour's `sides` towards it may say `'glass'` or `'open'`. **A court through several storeys** is told in each: `{ name: 'court', sky: true, floor, things }` in the lowest, `{ name: 'court', sky: true, over: 'court' }` in every one above; there an `'open'` side has a parapet of one metre. Where a court touches the building's outline it is a yard, open to the land |
 | `floor`      | `{ surface, colour, wear }`                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
-| `wall`       | `{ surface, colour, wear, dado: { high, surface, colour } }`; `walls: [{ near: [x, z], ... }]` for one that is otherwise                                                                                                                                                                                                                                                                                                                                                      |
+| `wall`       | `{ surface, colour, wear, dado: { high, surface, colour, wear, line: { colour, high } }, skirting: { high, out, colour }, casing: { wide, out, colour } }`: `dado` a band of other paint or boards up to `high` with a `line` along its top, `casing` the frame round each doorway; told in `style` every room has them, `dado: null` leaves one out. `walls: [{ near: [x, z], ... }]` for one that is otherwise                                                              |
 | `ceiling`    | `{ surface, colour, high }`: `high` where it hangs lower than the storey; `null` for the bare slab; `'open'` for none at all and no roof over it either: a skylight stands there, as a thing of `around`                                                                                                                                                                                                                                                                      |
 | `rooflights` | `[[x, z, wide, deep], ...]`, glass let into the flat roof over a room of any storey that has none above it there: ceiling and roof are cut, the shaft is lined and the day falls in. Or `{ at: [...], high: 0.25, frame: 0.1, colour, lining, glass }`: how far it stands out of the roof, its frame, and the colours of the frame, the shaft and the glass as it looks from afar                                                                                             |
 | `lamps`      | `{ every: 3, colour, power, kind }`, a grid of flat lamps; `null` for none. Those of a high hall are stronger by themselves, `power` counts on top of that                                                                                                                                                                                                                                                                                                                    |
@@ -250,6 +250,27 @@ const { areas, flights, grades } = groundAround(plan, around),
 - A `use` or a `thing` the engine does not have by that name is refused by name when its room is built; so is a word that a thing does not know.
 - Two buildings wall to wall, or joined by a bridge, are two plans, each with a door in the same place; one of the two says `kind: 'open'`.
 - Wings that stand at different angles are one outline with slanting cuts, or two plans side by side.
+
+## Light and shade
+
+By day a room is lit by what comes in at its windows: bright beside them, dimmer into the room, and darkest in a corner none looks into. The words for it are the kit's, one for all buildings of a world:
+
+| Word        | What                                                                                     |
+| ----------- | ---------------------------------------------------------------------------------------- |
+| `dayWindow` | how much light of the sky a window lets in                                               |
+| `sunBounce` | how much of the sun's                                                                    |
+| `dayLamp`   | how bright the lamps are by day beside a window, where they are lost in the day          |
+| `deepLamp`  | how bright by day where no daylight comes, as in a corridor: there they are not lost     |
+| `dayShine`  | how brightly the face of a lamp shines by day                                            |
+| `outdoors`  | how much of the open sky's even light is left indoors; more by a window than in a corner |
+
+```js
+import { standWorldPremises } from 'roamwright/rendering/world/world-premises.js';
+
+export const lightedFor = (world, plans) => standWorldPremises(world, { plans, kit: { dayWindow: 2.2, deepLamp: 0.3 } }); // a brighter day, dimmer corridors
+```
+
+Lamps of a room are its own: `lamps: { every: 5, power: 0.7 }` leaves shade between them.
 
 ## What is drawn, and when
 

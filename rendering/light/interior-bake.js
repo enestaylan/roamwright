@@ -58,6 +58,7 @@ function attachBakedAttributes(target, isGeometry, sky, lamp, releaseOnUpload, v
  * @param {THREE.Color} [options.windowSky] Sky irradiance tint entering window apertures.
  * @param {THREE.Color} [options.windowSun] Warm bounce tint entering sun-facing windows.
  * @param {number} [options.lampGlow] Multiplier on baked lamp and hearth irradiance.
+ * @param {number} [options.lampDeep] The least of it where no daylight reaches: beside a window the lamps are lost in the day, in a corridor without one they are not.
  * @param {THREE.Color} [options.shadowLift] Subtle ambient floor keeping deep stone/timber shadows readable.
  * @param {THREE.Vector3} [options.sunDir] Unit direction toward the sun in world coordinates.
  * @param {number} [options.sunBend] Fraction [0..1] by which level floors/tables bend toward low sun for direct light.
@@ -66,6 +67,7 @@ export function createInteriorLightUniforms({
   windowSky = new THREE.Color(0.55, 0.66, 0.82),
   windowSun = new THREE.Color(0.32, 0.24, 0.14),
   lampGlow = 1,
+  lampDeep = 0,
   shadowLift = new THREE.Color(0.035, 0.036, 0.042),
   sunDir = new THREE.Vector3(0.4, 0.6, 0.3).normalize(),
   sunBend = 0.38,
@@ -74,6 +76,7 @@ export function createInteriorLightUniforms({
     uWindowSky: { value: windowSky.clone() },
     uWindowSun: { value: windowSun.clone() },
     uLampGlow: { value: lampGlow },
+    uLampDeep: { value: lampDeep },
     uShadowLift: { value: shadowLift.clone() },
     uSunDir: { value: sunDir.clone() },
     uSunBend: { value: sunBend },
@@ -286,8 +289,8 @@ function roomLightsChunk() {
   return chunk.slice(0, dirStart) + patchedDirSection + chunk.slice(dirEnd);
 }
 
-// Under a roof only a share of the open sky's own light is left, and the sun comes in through glass.
-const SHELTERED = `  float intOpen = vInteriorSky.x < 0.01 ? 1.0 : uOutdoors;
+// Under a roof only a share of the open sky's own light is left, more of it by a window than in a corner none looks into, and the sun comes in through glass.
+const SHELTERED = `  float intOpen = vInteriorSky.x < 0.01 ? 1.0 : uOutdoors * ( 0.3 + 1.4 * vInteriorSky.y / ( vInteriorSky.y + 0.4 ) );
   reflectedLight.indirectDiffuse *= intOpen;
   reflectedLight.indirectSpecular *= intOpen;
   float intThrough = vInteriorSky.x < 0.01 ? 1.0 : uThrough;
@@ -332,6 +335,7 @@ export function patchInteriorMaterial(
     shader.uniforms.uWindowSky = uniforms.uWindowSky;
     shader.uniforms.uWindowSun = uniforms.uWindowSun;
     shader.uniforms.uLampGlow = uniforms.uLampGlow;
+    shader.uniforms.uLampDeep = uniforms.uLampDeep;
     shader.uniforms.uShadowLift = uniforms.uShadowLift;
     shader.uniforms.uSunDir = uniforms.uSunDir;
     shader.uniforms.uSunBend = uniforms.uSunBend;
@@ -360,6 +364,7 @@ vInteriorLamp = aInteriorLamp;`,
 uniform vec3 uWindowSky;
 uniform vec3 uWindowSun;
 uniform float uLampGlow;
+uniform float uLampDeep;
 uniform vec3 uShadowLift;
 uniform vec3 uSunDir;
 uniform float uSunBend;
@@ -386,7 +391,9 @@ ${outdoors ? SHELTERED : ''}
     uWindowSun * ( max( intSunSide, 0.0 ) * intSunUp )
   ) * vInteriorSky.y;
 
-  vec3 intLampIrradiance = vInteriorLamp * max( uLampGlow, 0.0 );
+  // Beside a window the lamps are lost in the day; where none of it comes they hold as much as uLampDeep.
+  float intDeep = 1.0 - smoothstep( 0.0, 0.45, vInteriorSky.y );
+  vec3 intLampIrradiance = vInteriorLamp * max( max( uLampGlow, 0.0 ), uLampDeep * intDeep );
 
   // Micro-surface neutral scatter keeps dark timber and rough stone readable in dim rooms without flattening contrast.
   float intLuma = max( dot( material.diffuseContribution, vec3( 0.2126, 0.7152, 0.0722 ) ), 0.008 );

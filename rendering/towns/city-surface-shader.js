@@ -21,7 +21,7 @@ uniform mat4 uMirrorAt;
 uniform vec4 uLampRect;
 uniform vec3 uLampColour, uBeamRect;
 uniform mat3 uGlowColours;
-uniform float uWet, uNight, uMirrorOn, uPolish, uPlain;
+uniform float uWet, uNight, uShine, uMirrorOn, uPolish, uPlain;
 ${streetHeightFragment}
 varying vec4 vPaint; varying vec2 vAlong; varying vec2 vSeen; flat varying vec2 vMade;
 float cityGloss, cityMetal, cityGlow, cityRough, cityStands;
@@ -247,7 +247,7 @@ export const cityColour = /* glsl */ `
     }
     gH = relief;
     cityRough -= cityGloss;
-    if (${is('lamp')}) { cityGlow = uNight * (1.0 - wear); diffuseColor.rgb = body * mix(0.75, 1.0, uNight); }
+    if (${is('lamp')}) { float lit = max(uNight, uShine); cityGlow = lit * (1.0 - wear); diffuseColor.rgb = body * mix(0.75, 1.0, lit); }
     if (${is('signal')}) cityGlow = 1.0;
     if (uWet > 0.001) {
       float porous = 1.0 - cityMetal, up = clamp(vLN.y, 0.0, 1.0);

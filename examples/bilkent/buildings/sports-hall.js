@@ -13,13 +13,15 @@ const OLIVE = 0x86805f,
 
 const COURT = [13, 20.6],
   PLANKS = { surface: 'wood', colour: 0xb98a58, wear: 0.2 },
-  RUBBER = { surface: 'felt', colour: 0x55524d },
+  RUBBER = { surface: 'cloth', colour: 0x55524d, wear: 0.3 },
   TILE = { surface: 'tile', colour: 0xb9b4aa },
   LINES = [
     ['basketball', 0xebe8df],
     ['volleyball', 0x2f5f9a],
     ['badminton', 0x3f7a4a],
   ];
+
+const STAND = 22.5; // metres east of the west wall: the first row of seats
 
 const LEFT = Math.PI / 2, // on a wall one has at one's left, looking north
   RIGHT = -Math.PI / 2,
@@ -33,7 +35,7 @@ const changing = (name, sign) => ({
   use: 'changingRoom',
   doors: [{ to: 'corridor', along: 0.2, sign }],
   floor: { surface: 'tile', colour: 0xcfcac0 },
-  wall: { surface: 'tile', colour: 0xe4e4e0 },
+  wall: { surface: 'tile', colour: 0xe4e4e0, dado: { high: 2, surface: 'tile', colour: 0x9fb3ba, wear: 0.4 }, skirting: null },
 });
 
 /** The house as a plan. */
@@ -50,7 +52,12 @@ export default {
   ],
   style: {
     floor: TILE,
-    wall: { surface: 'paint', colour: 0xe9e6dc },
+    // a band of grey-green oil paint that shoulders and bags have rubbed, a dark line over it, skirting and door frames
+    wall: {
+      ...{ surface: 'paint', colour: 0xe4dfd2, wear: 0.3 },
+      dado: { high: 1.2, colour: 0x8b9a92, wear: 0.6, line: { colour: 0x4d5a54 } },
+      ...{ skirting: { colour: 0x4a4c4b }, casing: { colour: 0x3c4a58 } },
+    },
     ceiling: { surface: 'metal', colour: 0xb9bcbd },
     door: { color: 0x3c4a58 },
   },
@@ -117,6 +124,31 @@ export default {
                 places: [[0.28, 20.6, LEFT]],
               },
               { thing: 'wallClock', wide: 0.6, y: 4.4, places: [[13, 0.28, 0]] },
+              // nets that stop a ball behind either hoop
+              {
+                thing: 'volleyballNet',
+                ...{ wide: 24, high: 5.6, deep: 5.3, mesh: 0.14, base: 0, cord: 0x3a4a42, band: 0x3a4a42 },
+                places: [
+                  [13, 0.75, 0],
+                  [13, 40.55, 0],
+                ],
+              },
+              // the banners of the halls that play here, each its colour, over the west wall's wood and the north end
+              ...[0xa3283a, 0x2f4a7a, 0xd9a81e, 0x3f7a4a, 0x5a3f7a].flatMap((cloth, i) => [
+                { thing: 'wallBanner', wide: 1.1, long: 2.2, cloth, y: 5.2, places: [[0.32, [5, 9, 14.6, 26.6, 34][i], LEFT]] },
+              ]),
+              // rows of seats on the boards, most of them tipped up, some left down
+              ...[0, 1, 2, 3].map(row => ({
+                ...{
+                  thing: 'foldingSeats',
+                  wide: 11.6,
+                  y: 0.4 + row * 0.4,
+                  tipped: [0.45, 0.6, 0.8, 0.9][row],
+                  cloth: 0x2f5f9a,
+                  filled: 'padded',
+                },
+                places: [14.4, 26.8].map(z => [STAND + row * 0.75, z, RIGHT]),
+              })),
               { thing: 'ballRack', places: [[25.4, 1.2, RIGHT]] },
               { thing: 'ballRack', down: 2, balls: [0xe6e2d4, 0x2f5f9a, 0xd9b52a], ball: 0.21, places: [[25.4, 40, RIGHT]] },
               {
@@ -255,8 +287,19 @@ export default {
                   { at: [44.6, 36.9], wide: 1.8, leaves: 2, look: { color: BLACK, panes: true }, name: 'main' },
                 ],
                 things: [
+                  // one holds a card to a gate, or is let by at the desk
+                  { thing: 'armGate', places: [35.6, 36.8, 38, 39.2, 40.4].map(z => [41, z, LEFT]) },
                   { thing: 'receptionDesk', places: [[37, 38.6, Math.PI]] },
-                  { thing: 'laptop', y: 0.74, places: [[36.5, 38.78, 0]] },
+                  { thing: 'monitor', y: 0.74, places: [[36.2, 38.75, 0]] },
+                  { thing: 'papers', y: 0.74, places: [[37.4, 38.5, 0.3]] },
+                  {
+                    thing: 'foldedCloth',
+                    y: 0.74,
+                    places: [
+                      [38, 38.5, 0],
+                      [38, 38.75, 0.1],
+                    ],
+                  },
                   { thing: 'deskPhone', y: 0.74, places: [[37.8, 38.8, 0.2]] },
                   { thing: 'teaGlass', y: 0.74, places: [[37.2, 38.85, 0]] },
                   { thing: 'swivelChair', places: [[37, 39.6, Math.PI]] },
@@ -331,12 +374,10 @@ export default {
                   },
                   ...[0.732, 1.157, 1.582].flatMap((y, i) => [
                     {
-                      thing: 'goblet',
+                      thing: 'wonCup',
                       y,
-                      wide: 0.13,
-                      high: 0.26,
-                      color: [0xd0a84a, 0xc9cdd0, 0xd0a84a][i],
-                      of: 'iron',
+                      high: [0.3, 0.34, 0.24][i],
+                      metal: [0xc7a24a, 0xb9bec2, 0xc7a24a][i],
                       places: [
                         [41.5, 25.6, 0],
                         [41.9, 25.58, 0],
@@ -427,70 +468,19 @@ export default {
             parts: [
               {
                 name: 'studio',
+                use: 'exerciseStudio',
                 floor: PLANKS,
                 doors: [{ to: 'gallery', wide: 1.6, leaves: 2 }],
                 things: [
-                  { thing: 'wallBars', places: [[36, 0.3, 0]], bays: 6 },
-                  {
-                    thing: 'ballRack',
-                    ball: 0.6,
-                    across: 4,
-                    down: 1,
-                    wheels: false,
-                    balls: [0x4f7fa8, 0xa84f6a, 0x5d9a6a],
-                    places: [[41.6, 0.8, 0]],
-                  },
-                  { thing: 'playBall', wide: 0.65, seams: 0, color: 0x4f7fa8, places: [[31, 5.9, 0]] },
-                  // mats rolled out after a class and not yet put away
-                  {
-                    thing: 'rug',
-                    wide: 1.75,
-                    deep: 0.62,
-                    cloth: 0x5a3f7a,
-                    border: 0x5a3f7a,
-                    bands: [],
-                    fringe: 0,
-                    places: [
-                      [35, 2.6, 0],
-                      [35.1, 3.5, 0.04],
-                    ],
-                  },
-                  {
-                    thing: 'rug',
-                    wide: 1.75,
-                    deep: 0.62,
-                    cloth: 0x2f7a78,
-                    border: 0x2f7a78,
-                    bands: [],
-                    fringe: 0,
-                    places: [
-                      [37.2, 3, -0.03],
-                      [37.3, 4, 0.3],
-                    ],
-                  },
                   {
                     thing: 'framedPicture',
-                    shows: 'poster',
-                    wide: 0.9,
-                    high: 1.2,
-                    y: 1.7,
+                    ...{ shows: 'poster', wide: 0.9, high: 1.2, broad: 0, mount: 0, y: 1.9 },
                     places: [
-                      [33.4, 6.88, Math.PI],
-                      [43.2, 6.88, Math.PI],
+                      [33.4, 0.28, 0],
+                      [43.2, 0.28, 0],
                     ],
                   },
-                  { thing: 'dayPack', color: 0x4c5a44, places: [[41.7, 6.3, 2.8]] },
-                  { thing: 'clothBag', places: [[39.2, 6.5, 3]] },
                   { thing: 'lightSwitch', places: [[29.32, 2.3, LEFT]] },
-                  { thing: 'wallClock', y: 2.6, places: [[36.9, 6.88, Math.PI]] },
-                  { thing: 'paddedBench', places: [[40.5, 6.5, Math.PI]] },
-                  {
-                    thing: 'waterBottle',
-                    places: [
-                      [39, 6.1, 0],
-                      [42.4, 6, 0],
-                    ],
-                  },
                 ],
               },
               {
@@ -539,8 +529,15 @@ export default {
                 sides: { gallery: 'glass' },
                 doors: [{ to: 'gallery', wide: 1, look: { panes: true } }],
                 things: [
-                  { thing: 'playBall', wide: 0.65, seams: 0, color: 0x4f7fa8, places: [[30, 24.4, 0]] },
-                  { thing: 'playBall', wide: 0.55, seams: 0, color: 0xa84f6a, places: [[30.7, 24.6, 0]] },
+                  {
+                    thing: 'framedPicture',
+                    ...{ shows: 'poster', wide: 0.8, high: 1.1, broad: 0, mount: 0, y: 1.9 },
+                    places: [
+                      [41.6, 25.06, Math.PI],
+                      [42.8, 25.06, Math.PI],
+                      [42.4, 15.54, 0],
+                    ],
+                  },
                   {
                     thing: 'waterBottle',
                     places: [
