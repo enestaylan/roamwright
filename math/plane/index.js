@@ -16,5 +16,6 @@ export {
 export { clipTo, convexParts, cutBy, wayGround } from './polygon-cut.js';
 export { bentOutline, createCentripetalProfile, uniformSpline } from './curve.js';
 export { frontageBays } from './frontage.js';
+export { leanLine } from './lean-line.js';
 export { createMapWindow } from './map-window.js';
 export { wingsOf } from './wings.js';

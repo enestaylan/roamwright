@@ -25,8 +25,10 @@ What everything is made of and moved by: skin, stone, cloth, wood, water, light;
 - [a footpath that is level across and climbs evenly](matter.md#a-footpath-that-is-level-across-and-climbs-evenly): `gradeTrailCells`
 - [a ground's material built up in layers of your own GLSL](matter.md#a-grounds-material-built-up-in-layers-of-your-own-glsl): `createLandMaterial`
 - [a hand that takes a thing where a hand would](matter.md#a-hand-that-takes-a-thing-where-a-hand-would): `holdOf`
+- [a kerb, a bed's edge or a path's border that runs round its corners as stones are laid](matter.md#a-kerb-a-beds-edge-or-a-paths-border-that-runs-round-its-corners-as-stones-are-laid): `easedKerb`
 - [a lake, a snowfield or a patch of ice whose edge is not drawn with compasses](matter.md#a-lake-a-snowfield-or-a-patch-of-ice-whose-edge-is-not-drawn-with-compasses): `lakeReach`
 - [a lamp's shadow of what never moves, drawn once](matter.md#a-lamps-shadow-of-what-never-moves-drawn-once): `stillCastersFor`
+- [a line or an outline with fewer points](matter.md#a-line-or-an-outline-with-fewer-points): `leanLine`
 - [a lit window or a lamp's glass, for next to nothing](matter.md#a-lit-window-or-a-lamps-glass-for-next-to-nothing): `glowMesh`
 - [a low outcrop of bedded rock](matter.md#a-low-outcrop-of-bedded-rock): `beddedOutcrop`
 - [a map baked over a stretch of ground, for its shader to read](matter.md#a-map-baked-over-a-stretch-of-ground-for-its-shader-to-read): `bakeGroundMask`
@@ -200,6 +202,7 @@ What a whole is put together from: a hand, a garment, a wall, a floor, a wheel. 
 - [a broken wall, a house without its roof](part.md#a-broken-wall-a-house-without-its-roof): `brokenWall`
 - [a building of several storeys that one walks and flies through, held by its own floors, walls and doors](part.md#a-building-of-several-storeys-that-one-walks-and-flies-through-held-by-its-own-floors-walls-and-doors): `createPrismField`
 - [a building of several storeys whose rooms one walks into, out of a plan as data](part.md#a-building-of-several-storeys-whose-rooms-one-walks-into-out-of-a-plan-as-data): `readBuilding`
+- [a bus shelter or a sign behind the kerb of the nearest road, the nearest spot on a road, room for something near a place](part.md#a-bus-shelter-or-a-sign-behind-the-kerb-of-the-nearest-road-the-nearest-spot-on-a-road-room-for-something-near-a-place): `besideWay`
 - [a bust or a cast hand as true as a living one](part.md#a-bust-or-a-cast-hand-as-true-as-a-living-one): `lifeCast`
 - [a cabin, a hold or an oar deck that one can go down into, under the decks of a ship](part.md#a-cabin-a-hold-or-an-oar-deck-that-one-can-go-down-into-under-the-decks-of-a-ship): `roomBelow`
 - [a cabin, a store or a shrine of logs or driftwood, and a walk of branches laid over mud](part.md#a-cabin-a-store-or-a-shrine-of-logs-or-driftwood-and-a-walk-of-branches-laid-over-mud): `logWalls`
@@ -561,6 +564,7 @@ What a whole is put together from: a hand, a garment, a wall, a floor, a wheel. 
 - [a storey parted into rooms by a few lines](part.md#a-storey-parted-into-rooms-by-a-few-lines): `cutRooms`
 - [a storm's cloud that closes over the whole sky and opens again](part.md#a-storms-cloud-that-closes-over-the-whole-sky-and-opens-again): `createCloudLid`
 - [a stove, a steel worktop, a hood, a sink, wire shelves or a refrigerator, for a kitchen, a laundry or a laboratory](part.md#a-stove-a-steel-worktop-a-hood-a-sink-wire-shelves-or-a-refrigerator-for-a-kitchen-a-laundry-or-a-laboratory): `stoveBody`
+- [a street lamp with one arm or two, a mast on a median, a lamp for a car park or a path](part.md#a-street-lamp-with-one-arm-or-two-a-mast-on-a-median-a-lamp-for-a-car-park-or-a-path): `roadLampLights`
 - [a street or a lane of an old town that climbs in long low steps with worn stones at their edges](part.md#a-street-or-a-lane-of-an-old-town-that-climbs-in-long-low-steps-with-worn-stones-at-their-edges): `steppedStreet`
 - [a stretcher, or somebody asleep or sick under a blanket](part.md#a-stretcher-or-somebody-asleep-or-sick-under-a-blanket): `carryingPoles`
 - [a string of bulbs over tables, or a slack line to hang things on, set down as a thing of a room or a yard](part.md#a-string-of-bulbs-over-tables-or-a-slack-line-to-hang-things-on-set-down-as-a-thing-of-a-room-or-a-yard): `strungLine`
@@ -592,6 +596,7 @@ What a whole is put together from: a hand, a garment, a wall, a floor, a wheel. 
 - [a town's own directions on a land: along its front, inland from it, out of its gates](part.md#a-towns-own-directions-on-a-land-along-its-front-inland-from-it-out-of-its-gates): `townFrame`
 - [a town's trees, pillars or posts, each fine near by and plain far off](part.md#a-towns-trees-pillars-or-posts-each-fine-near-by-and-plain-far-off): `standCells`
 - [a town's wall or a cloister of domed rooms, seen from far away](part.md#a-towns-wall-or-a-cloister-of-domed-rooms-seen-from-far-away): `frameOf`
+- [a traffic sign, a no-parking sign, a direction board, a notice with words, the sign of a car park, a street's name on a post](part.md#a-traffic-sign-a-no-parking-sign-a-direction-board-a-notice-with-words-the-sign-of-a-car-park-a-streets-name-on-a-post): `signFace`
 - [a travois, a drag sledge of poles for a wounded or a sleeping person](part.md#a-travois-a-drag-sledge-of-poles-for-a-wounded-or-a-sleeping-person): `buildTravois`
 - [a tray with a meal on it, a pile of trays, or a trolley for the used ones](part.md#a-tray-with-a-meal-on-it-a-pile-of-trays-or-a-trolley-for-the-used-ones): `tray`
 - [a trodden road, a drove or a causeway of mud over a plain or a flood, with ragged edges](part.md#a-trodden-road-a-drove-or-a-causeway-of-mud-over-a-plain-or-a-flood-with-ragged-edges): `beatenWay`
@@ -644,6 +649,7 @@ What a whole is put together from: a hand, a garment, a wall, a floor, a wheel. 
 - [an ape that beckons, roars, climbs and shows what it holds](part.md#an-ape-that-beckons-roars-climbs-and-shows-what-it-holds): `createPrimateActing`
 - [an aqueduct from a pump house, a walk on arches between two buildings](part.md#an-aqueduct-from-a-pump-house-a-walk-on-arches-between-two-buildings): `arcadeWay`
 - [an arm, with a hand on it](part.md#an-arm-with-a-hand-on-it): `arm`
+- [an arrow on a road, a speed hump's paint, a disabled parking bay, yellow hatching](part.md#an-arrow-on-a-road-a-speed-humps-paint-a-disabled-parking-bay-yellow-hatching): `roadArrow`
 - [an awning over a shop or a window](part.md#an-awning-over-a-shop-or-a-window): `buildAwning`
 - [an engine of war of my own](part.md#an-engine-of-war-of-my-own): `mangonelFrame`
 - [an entrance hall, a foyer or a coffee house furnished with groups of things and not with single ones](part.md#an-entrance-hall-a-foyer-or-a-coffee-house-furnished-with-groups-of-things-and-not-with-single-ones): `studyTables`
@@ -714,7 +720,7 @@ What a whole is put together from: a hand, a garment, a wall, a floor, a wheel. 
 - [every shader of a group ready before the group is shown](part.md#every-shader-of-a-group-ready-before-the-group-is-shown): `createShaderWarmup`
 - [every shader of a picture made of several scenes and passes, compiled before the first frame](part.md#every-shader-of-a-picture-made-of-several-scenes-and-passes-compiled-before-the-first-frame): `createSceneCompiles`
 - [everything a land bakes once and then reads, in one square grid](part.md#everything-a-land-bakes-once-and-then-reads-in-one-square-grid): `createLandSheet`
-- [fallen leaves, chewing gum, cigarette ends, scraps and stains on a square, a pavement or a platform](part.md#fallen-leaves-chewing-gum-cigarette-ends-scraps-and-stains-on-a-square-a-pavement-or-a-platform): `strewPaving`
+- [fallen leaves, weeds in the joints of a kerb, chewing gum, cigarette ends, scraps and stains on a square, a pavement or a platform](part.md#fallen-leaves-weeds-in-the-joints-of-a-kerb-chewing-gum-cigarette-ends-scraps-and-stains-on-a-square-a-pavement-or-a-platform): `strewPaving`
 - [far fields, some green and some ripe, as the colours of a plain](part.md#far-fields-some-green-and-some-ripe-as-the-colours-of-a-plain): `fieldPatchwork`
 - [far trees drawn as pictures of themselves, one atlas for all who plant the same kinds](part.md#far-trees-drawn-as-pictures-of-themselves-one-atlas-for-all-who-plant-the-same-kinds): `cardRows`
 - [farmland parted into fields, each put to its use, with its yards and tracks](part.md#farmland-parted-into-fields-each-put-to-its-use-with-its-yards-and-tracks): `createFieldSurvey`
@@ -755,6 +761,7 @@ What a whole is put together from: a hand, a garment, a wall, a floor, a wheel. 
 - [levels of quality between Medium and High, one small part of the picture at a time](part.md#levels-of-quality-between-medium-and-high-one-small-part-of-the-picture-at-a-time): `createQualityLadder`
 - [light out of doors and windows on the ground before a house by night](part.md#light-out-of-doors-and-windows-on-the-ground-before-a-house-by-night): `frontGlows`
 - [light winding in the faces of a crystal, a gate or a gem as large as a house](part.md#light-winding-in-the-faces-of-a-crystal-a-gate-or-a-gem-as-large-as-a-house): `createFacetLights`
+- [lines along the edge of a road, a yellow kerb line, a pavement beside a road, a paved median or traffic island](part.md#lines-along-the-edge-of-a-road-a-yellow-kerb-line-a-pavement-beside-a-road-a-paved-median-or-traffic-island): `dressKerbs`
 - [lines painted on a floor, a board or a page: a court's, a car park's, a drawing's](part.md#lines-painted-on-a-floor-a-board-or-a-page-a-courts-a-car-parks-a-drawings): `arcOf`
 - [living roots that seize a man, a house or a grave; a burnt body](part.md#living-roots-that-seize-a-man-a-house-or-a-grave-a-burnt-body): `graspingRoots`
 - [lockers, a changing bench, showers, a row of taps or a shoe rack](part.md#lockers-a-changing-bench-showers-a-row-of-taps-or-a-shoe-rack): `lockers`
@@ -1198,7 +1205,7 @@ Many together, and where they are: a crowd, a herd, a street, a quarter, a harbo
 - [a square, a park or a campus: paving, lawns, roads, terraces, walls and steps cut exactly along their edges](place.md#a-square-a-park-or-a-campus-paving-lawns-roads-terraces-walls-and-steps-cut-exactly-along-their-edges): `layGround`
 - [a stream of things that fall, drift or are drawn through the air from one place to another, for ever](place.md#a-stream-of-things-that-fall-drift-or-are-drawn-through-the-air-from-one-place-to-another-for-ever): `createTumblingStream`
 - [a street dug up for repair](place.md#a-street-dug-up-for-repair): `createPropDig`
-- [a street lamp, a globe lamp, a bench, a bin, a bollard, a hydrant, a floodlight at a monument, a flagpole, a pillar of posters or a glazed notice board, for a street, a square, a park or a campus](place.md#a-street-lamp-a-globe-lamp-a-bench-a-bin-a-bollard-a-hydrant-a-floodlight-at-a-monument-a-flagpole-a-pillar-of-posters-or-a-glazed-notice-board-for-a-street-a-square-a-park-or-a-campus): `buildFitting`
+- [a street lamp, a globe lamp, a road sign, a direction board, a bench, a bin, a bollard, a hydrant, a floodlight at a monument, a flagpole, a pillar of posters or a glazed notice board, for a street, a square, a park or a campus](place.md#a-street-lamp-a-globe-lamp-a-road-sign-a-direction-board-a-bench-a-bin-a-bollard-a-hydrant-a-floodlight-at-a-monument-a-flagpole-a-pillar-of-posters-or-a-glazed-notice-board-for-a-street-a-square-a-park-or-a-campus): `buildFitting`
 - [a swarm of lights that gathers from many places and goes out in one](place.md#a-swarm-of-lights-that-gathers-from-many-places-and-goes-out-in-one): `createDrawnLights`
 - [a tent of canvas to go into, a soldier's or an officer's](place.md#a-tent-of-canvas-to-go-into-a-soldiers-or-an-officers): `pitchRidgeTent`
 - [a thing set down in a room, barring the way and holding what stands on it](place.md#a-thing-set-down-in-a-room-barring-the-way-and-holding-what-stands-on-it): `furnish`
@@ -1254,6 +1261,7 @@ Many together, and where they are: a crowd, a herd, a street, a quarter, a harbo
 - [ground from a function that gives its height](place.md#ground-from-a-function-that-gives-its-height): `createHeightfieldMesh`
 - [ground many kilometres wide, fine underfoot and coarse far off](place.md#ground-many-kilometres-wide-fine-underfoot-and-coarse-far-off): `terrainChunks`
 - [how far any place lies from a town's wall or a lake's shore](place.md#how-far-any-place-lies-from-a-towns-wall-or-a-lakes-shore): `polyField`
+- [lamps, signs, bins and benches along a road, a path, an avenue or a campus](place.md#lamps-signs-bins-and-benches-along-a-road-a-path-an-avenue-or-a-campus): `furnishWays`
 - [lanes that wind between huts or tents, and which way each door faces](place.md#lanes-that-wind-between-huts-or-tents-and-which-way-each-door-faces): `bentLanes`
 - [lanterns on poles along a quay, on a landing stage or round a market place](place.md#lanterns-on-poles-along-a-quay-on-a-landing-stage-or-round-a-market-place): `planPoleLanterns`
 - [long shadows of towers over a city seen from the air](place.md#long-shadows-of-towers-over-a-city-seen-from-the-air): `createCitySunShade`
@@ -1284,6 +1292,7 @@ Many together, and where they are: a crowd, a herd, a street, a quarter, a harbo
 - [rock faces on the steep walls of a land's mesas, with its roads and rivers left as they run](place.md#rock-faces-on-the-steep-walls-of-a-lands-mesas-with-its-roads-and-rivers-left-as-they-run): `createLandCliffs`
 - [rocks and buildings that nobody flies into, for as long as their space stands](place.md#rocks-and-buildings-that-nobody-flies-into-for-as-long-as-their-space-stands): `markSolid`
 - [rowers and passengers in the small boats of a harbour](place.md#rowers-and-passengers-in-the-small-boats-of-a-harbour): `boatCrew`
+- [rows of trees, a belt of wood, a hedge or a rough verge along a road, a drive or a path](place.md#rows-of-trees-a-belt-of-wood-a-hedge-or-a-rough-verge-along-a-road-a-drive-or-a-path): `plantWays`
 - [seas, lakes, rivers and harbours that mirror what stands over them](place.md#seas-lakes-rivers-and-harbours-that-mirror-what-stands-over-them): `createMirroredWaters`
 - [sheaves standing in rows on reaped fields, or the trees of a planted grove](place.md#sheaves-standing-in-rows-on-reaped-fields-or-the-trees-of-a-planted-grove): `createFieldOrchard`
 - [ships at their berths, told by a world's builders one by one](place.md#ships-at-their-berths-told-by-a-worlds-builders-one-by-one): `createMoorings`

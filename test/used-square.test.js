@@ -4,7 +4,7 @@ import { CityFaces } from '../geometry/builder/city-surface.js';
 import { roundOutline } from '../geometry/ground/basin.js';
 import { ironCover, slotDrain } from '../geometry/ground/drains.js';
 import { layGround } from '../geometry/ground/laid-ground.js';
-import { strewPaving } from '../geometry/ground/strewn-paving.js';
+import { inSquares, strewPaving } from '../geometry/ground/strewn-paving.js';
 import { flowerBed } from '../geometry/plants/flower-bed.js';
 import { createFlowerBeds } from '../rendering/plants/flower-beds.js';
 import { SQUARE_FITTINGS } from '../geometry/towns/square-fittings.js';
@@ -62,6 +62,23 @@ test('leaves lie near their tree and along a kerb, and nothing lies where it may
   // the same seed strews the same
   assert.deepEqual(strewPaving({ groundAt: flat, leaves: [{ x: 0, z: 0, reach: 5, count: 9 }] }), strewPaving({ groundAt: flat, leaves: [{ x: 0, z: 0, reach: 5, count: 9 }] })); // prettier-ignore
   assert.equal(createStrewnPaving({ groundAt: flat }).group.children.length, 0);
+});
+
+test('weeds come up beside a line, none higher than told, and what lies along a road is drawn by squares', () => {
+  const road = { weeds: [{ line: [[0, 0], [200, 0]], each: 1, reach: 0.1, tall: 0.2 }], groundAt: () => 2 }, // prettier-ignore
+    { things, count } = strewPaving(road);
+  assert.ok(count > 180 && count < 220);
+  for (let i = 0; i < things.position.length; i += 3) {
+    const [, y, z] = things.position.subarray(i, i + 3);
+    assert.ok(y >= 2 && y < 2.25 && Math.abs(z) < 0.6);
+  }
+  const squares = inSquares(things, 50);
+  assert.equal(squares.reduce((sum, { index }) => sum + index.length, 0), things.index.length); // prettier-ignore
+  for (const { position } of squares) for (let i = 0; i < position.length; i += 3) assert.ok(Math.abs(position[i]) < 25.5);
+  const { group } = createStrewnPaving({ ...road, square: 50, seenTo: 90 });
+  assert.equal(group.children.length, squares.length);
+  assert.equal(group.children[0].getObjectForDistance(60).isMesh, true);
+  assert.equal(group.children[0].getObjectForDistance(120).isMesh, undefined);
 });
 
 test('drains and covers lie in the paving, each over what it is let into', () => {

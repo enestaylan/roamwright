@@ -392,3 +392,24 @@ test('hair cut round the ears leaves them free, and hair that hangs over them do
   assert.ok(across('crew') < 0.01, `${across('crew')}`);
   assert.ok(across('lob') > 0.02, `${across('lob')}`);
 });
+
+test('whoever is given a skin has it on their brow and neck, on every body they are drawn as', () => {
+  const middle = list => list.sort((a, b) => a - b)[list.length >> 1];
+  // as a crowd has its bodies built: a skin all but white, which is then dyed with each one's own (crowd-batches.js)
+  const { figures } = buildTodaysLook(buildBody, { ...looks.get('tee'), skin: 0xededed }, seedOf('tee'));
+  for (const [lod, { position, color, aPalette }] of figures.entries()) {
+    const [brow, neck] = [[], []],
+      steps = color.length / (position.length / 3);
+    for (let i = 0; i < position.length / 3; i++) {
+      const [x, y, z] = position.subarray(i * 3, i * 3 + 3);
+      if ((aPalette[i] & 7) !== SKIN || Math.abs(x) > 0.05) continue;
+      const share = (color[i * steps] + color[i * steps + 1] + color[i * steps + 2]) / 3 / 255;
+      if (y > 1.69 && y < 1.73 && z > 0.06) brow.push(share);
+      else if (y < 1.55 && y > 1.48 && z > 0) neck.push(share);
+    }
+    for (const [name, shares] of Object.entries({ brow, neck })) {
+      assert.ok(shares.length > 3, `body ${lod} has points of skin on its ${name}`);
+      assert.ok(middle(shares) > 0.93, `body ${lod}, ${name}: ${middle(shares).toFixed(2)} of the skin given`);
+    }
+  }
+});
