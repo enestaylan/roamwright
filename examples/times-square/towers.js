@@ -6,6 +6,8 @@
 import { readMapLine } from 'roamwright/geometry/maps/map-features.js';
 import { homesOf, houseLook } from 'roamwright/geometry/towns/city-building.js';
 import { clearGround } from 'roamwright/geometry/towns/clear-ground.js';
+import { dealShops } from 'roamwright/geometry/towns/quarter-houses.js';
+import { SQUARE_TRADES } from 'roamwright/geometry/towns/shop-trades.js';
 import { planSkyline } from 'roamwright/geometry/towns/skyline.js';
 import { towerStyle } from 'roamwright/geometry/towns/tower-styles.js';
 import { mulberry32 } from 'roamwright/math/numbers/random.js';
@@ -76,6 +78,11 @@ function houseOf([name, height, built, looks, line, masses = []], index) {
 export const houses = HOUSES.map((row, index) => {
   const house = houseOf(row, index);
   return { ...house, look: houseLook(house) };
+});
+dealShops(houses, mulberry32(5), {
+  trades: SQUARE_TRADES,
+  places: ['TIMES SQ', 'BROADWAY', 'MIDTOWN', 'EMPIRE', 'CITY', 'LUCKY', 'GRAND'],
+  apart: 26,
 });
 
 /** The city round them, on the same grid of streets, with the towers of its skyline. */

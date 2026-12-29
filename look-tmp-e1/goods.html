@@ -1,0 +1,17 @@
+<!doctype html><meta charset="utf-8" /><style>
+  body{margin:0;background:#223}</style
+><canvas></canvas>
+<script type="importmap">
+  {"imports":{"three":"/node_modules/three/build/three.module.js","three/addons/":"/node_modules/three/examples/jsm/","roamwright/":"/"}}
+</script>
+<script type="module">
+  import * as THREE from 'three';
+  import { SHOP_GOODS } from 'roamwright/geometry/props/shop-goods.js';
+  import { screenGood } from 'roamwright/rendering/props/screen-goods.js';
+  const canvas = document.querySelector('canvas'), r = new THREE.WebGLRenderer({ canvas, antialias: true });
+  r.setSize(1200, 675); r.autoClear = false; r.setScissorTest(true);
+  const s = new THREE.Scene(), c = new THREE.PerspectiveCamera(20, 1, .1, 100);
+  Object.keys(SHOP_GOODS).forEach((k, i) => { const g = screenGood(k); g.update(0); s.add(g.object); c.position.set(...g.from); c.lookAt(...g.at); c.fov = 2 * Math.atan(g.high / 2 / Math.hypot(...g.from.map((v, j) => v - g.at[j]))) * 57.2958; c.updateProjectionMatrix();
+   const x = i % 4 * 300, y = 450 - Math.floor(i / 4) * 225; r.setViewport(x + 37, y, 225, 225); r.setScissor(x, y, 300, 225); r.setClearColor([0x5a1420, 0x123a6a, 0xd8d2c4, 0x20222a][i % 4]); r.clear(); r.render(s, c); s.remove(g.object); });
+  canvas.dataset.drawn = 1; window.world = { ready: true };
+</script>

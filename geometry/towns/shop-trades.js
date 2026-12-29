@@ -7,7 +7,11 @@
  */
 
 /** The goods a shop can show, as the numbers the shader of its window tells them apart by (`rendering/towns/city-shop-shader.js`). */
-export const GOODS = Object.freeze({ clothes: 0, grocer: 1, books: 2, bottles: 3, crockery: 4, bread: 5, flowers: 6, shoes: 7, lamps: 8 });
+export const GOODS = Object.freeze({
+  ...{ clothes: 0, grocer: 1, books: 2, bottles: 3, crockery: 4, bread: 5, flowers: 6, shoes: 7, lamps: 8 },
+  // what is sold where visitors come
+  ...{ gifts: 9, sweets: 10, gadgets: 11, meals: 12, scents: 13, bags: 14, toys: 15 },
+});
 
 /**
  * A trade: what is sold, and the words that may stand for it on a sign, in Latin capitals (`sign-letters.js`).
@@ -25,6 +29,21 @@ export const SHOP_TRADES = Object.freeze([
   { goods: 'flowers', words: ['FLOWERS', 'FLORIST'] },
   { goods: 'shoes', words: ['SHOES', 'BOOTS'] },
   { goods: 'lamps', words: ['LAMPS', 'LIGHTING'] },
+]);
+
+/** The trades of a square that visitors come to from far away, by night as by day: for `dealTrades`' `trades`. @type {readonly ShopTrade[]} */
+export const SQUARE_TRADES = Object.freeze([
+  { goods: 'gifts', words: ['GIFTS', 'SOUVENIRS', 'KEEPSAKES'] },
+  { goods: 'meals', words: ['PIZZA', 'BURGERS', 'PRETZELS', 'DINER'] },
+  { goods: 'gadgets', words: ['PHONES', 'CAMERAS', 'WATCHES'] },
+  { goods: 'sweets', words: ['CANDY', 'SWEETS', 'CHOCOLATE'] },
+  { goods: 'shoes', words: ['SNEAKERS', 'SHOES'] },
+  { goods: 'toys', words: ['TOYS', 'GAMES'] },
+  { goods: 'clothes', words: ['JEANS', 'JACKETS', 'HATS'] },
+  { goods: 'scents', words: ['PERFUME', 'BEAUTY'] },
+  { goods: 'bags', words: ['LUGGAGE', 'BAGS'] },
+  { goods: 'bread', words: ['BAGELS', 'DOUGHNUTS'] },
+  { goods: 'grocer', words: ['DELI', 'JUICE'] },
 ]);
 
 /** The words that may stand before a trade's. */

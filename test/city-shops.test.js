@@ -6,7 +6,7 @@ import { buildHouse } from '../geometry/towns/city-building.js';
 import { planQuarter } from '../geometry/towns/city-quarter.js';
 import { GLOW, houseGlows, shopsOf } from '../geometry/towns/city-shops.js';
 import { CityFaces, SURFACE } from '../geometry/builder/city-surface.js';
-import { GOODS, SHOP_PLACES, SHOP_TRADES, dealTrades, nameShop } from '../geometry/towns/shop-trades.js';
+import { GOODS, SHOP_PLACES, SHOP_TRADES, SQUARE_TRADES, dealTrades, nameShop } from '../geometry/towns/shop-trades.js';
 import { layWriting, textWidth, writeText } from '../geometry/towns/sign-letters.js';
 import { glowTexels } from '../math/light/lamp-texels.js';
 import { mulberry32 } from '../math/numbers/random.js';
@@ -39,8 +39,8 @@ test('a text is as broad as it says', () => {
 
 test('a sign says what the shop sells, and every word can be written', () => {
   const random = mulberry32(4);
-  assert.deepEqual(new Set(SHOP_TRADES.map(({ goods }) => goods)), new Set(Object.keys(GOODS)));
-  for (const trade of SHOP_TRADES)
+  assert.deepEqual(new Set([...SHOP_TRADES, ...SQUARE_TRADES].map(({ goods }) => goods)), new Set(Object.keys(GOODS)));
+  for (const trade of [...SHOP_TRADES, ...SQUARE_TRADES])
     for (let i = 0; i < 20; i++) {
       const { goods, sign, badge } = nameShop(trade, random),
         words = sign.split(' ');

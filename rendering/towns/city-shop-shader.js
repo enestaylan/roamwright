@@ -8,6 +8,7 @@
  */
 
 import { GOODS } from '../../geometry/towns/shop-trades.js';
+import { squareWares, wareRoom } from './city-shop-wares-shader.js';
 
 const trade = name => `trade == ${GOODS[name]}`;
 
@@ -16,7 +17,7 @@ const trade = name => `trade == ${GOODS[name]}`;
  * covers at `p`, metres from the middle of its foot, and its colour; `kin`, 0 to 1, is which of its kind it is. Lamps shine by
  * themselves, so theirs may be over 1.
  */
-const shopThings = /* glsl */ `
+const shopThings = /* glsl */ `${squareWares}
 float loaf(vec2 p, float kin, float px, out vec3 thing) {
   bool roll = kin > 0.62; vec2 half_ = roll ? vec2(0.05, 0.055) : vec2(0.105, 0.1 + 0.03 * kin); vec2 q = vec2(p.x, p.y + 0.012) / half_; float r = length(q);
   thing = mix(vec3(0.5, 0.27, 0.1), vec3(0.24, 0.1, 0.035), smoothstep(0.35, 1.0, r)) * (0.8 + 0.4 * fract(kin * 11.0)); thing *= 0.7 + 0.45 * clamp(q.y - 0.4 * q.x, 0.0, 1.0);
@@ -51,6 +52,7 @@ float tableLamp(vec2 p, float kin, float px, out vec3 thing) {
 }
 float shopThing(vec2 p, int trade, float kin, float px, out vec3 thing) {
   if (p.y < 0.0) { thing = vec3(0.0); return 0.0; }
+  if (trade >= ${GOODS.gifts}) return squareWare(p, trade, kin, px, thing);
   return ${trade('bread')} ? loaf(p, kin, px, thing) : ${trade('flowers')} ? bouquet(p, kin, px, thing) : ${trade('shoes')} ? shoe(p, kin, px, thing) : tableLamp(p, kin, px, thing);
 }`;
 
@@ -70,7 +72,7 @@ vec3 shopHue(float own, float h) {
 }
 ${shopThings}
 vec3 shelves(vec2 m, int trade, float own, float px) {
-  float rise = ${trade('books')} || ${trade('shoes')} || ${trade('bread')} ? 0.33 : ${trade('crockery')} ? 0.42 : ${trade('flowers')} ? 0.5 : 0.4, bay = floor(m.x / 1.25), row = floor(m.y / rise), inBay = fract(m.x / 1.25) * 1.25;
+  float rise = ${trade('books')} || ${trade('shoes')} || ${trade('bread')} ? 0.33 : ${trade('crockery')} ? 0.42 : ${trade('flowers')} ? 0.5 : ${trade('scents')} || ${trade('meals')} ? 0.3 : 0.4, bay = floor(m.x / 1.25), row = floor(m.y / rise), inBay = fract(m.x / 1.25) * 1.25;
   float up = fract(m.y / rise) * rise, over = rise - up; vec3 back = vec3(0.2, 0.175, 0.15) * (0.35 + 0.65 * smoothstep(0.0, rise, up)), colour = back;
   float kept = 0.0, shine = 0.0;
   if (${trade('clothes')} && row >= 1.0 && row <= 4.0 && mod(bay, 2.0) < 0.5) {
@@ -90,7 +92,7 @@ vec3 shelves(vec2 m, int trade, float own, float px) {
     float band = shopBox(vec2(0.0, up - high * 0.72), vec2(1.0, 0.012 + 0.012 * h), px); colour = mix(back, mix(shopHue(own, h), vec3(0.7, 0.62, 0.4), band * step(0.5, h)) * mix(0.55 + 0.65 * sin(x * 3.1416), 0.95, smoothstep(0.006, 0.02, px)), kept);
   } else if (trade >= ${GOODS.bread}) {
     // single things a hand's breadth apart, a few places sold empty
-    float wide = ${trade('bread')} ? (mod(row, 2.0) < 0.5 ? 0.225 : 0.115) : ${trade('flowers')} ? 0.2 : ${trade('shoes')} ? 0.31 : 0.31, id = floor(inBay / wide), one = paneHash(vec2(id + bay * 17.0, row + own * 23.0)); vec3 of;
+    float wide = ${trade('bread')} ? (mod(row, 2.0) < 0.5 ? 0.225 : 0.115) : ${trade('flowers')} ? 0.2 : ${wareRoom}, id = floor(inBay / wide), one = paneHash(vec2(id + bay * 17.0, row + own * 23.0)); vec3 of;
     float kin = ${trade('bread')} ? (mod(row, 2.0) < 0.5 ? 0.6 : 1.0) * (0.7 + 0.3 * paneHash(vec2(floor(id / 3.0) + bay, row))) : fract(one * 7.0);
     vec2 at = vec2((fract(inBay / wide) - 0.5) * wide, up - 0.024); kept = shopThing(at, trade, kin, px, of) * step(0.08, one);
     if (${trade('shoes')} && kept < 0.5) { vec3 other; float fellow = shopThing(at + vec2(0.035, -0.014), trade, kin, px, other) * step(0.08, one); of = mix(other * 0.6, of, kept); kept = max(kept, fellow); } // its fellow behind it
@@ -154,7 +156,7 @@ float show(vec2 at, int trade, float own, float px, out vec3 thing) {
   }
   float steps_ = abs(x) < 0.3 ? 0.98 : 0.74, half_ = 0.62; vec3 cloth = mix(vec3(0.3, 0.27, 0.23), shopHue(own + 0.1, 0.45), 0.3);
   if (y < steps_) { there = shopStep(abs(x), half_, px); float fold = sin(x * 31.0 + slot) * sin(x * 13.0 + 2.0); thing = y > steps_ - 0.03 ? vec3(0.42, 0.38, 0.32) : cloth * (0.86 + 0.14 * fold * smoothstep(steps_, steps_ - 0.35, y)) * (0.5 + 0.5 * y / steps_); return there; }
-  float up = y - steps_, wide = ${trade('books')} ? 0.27 : ${trade('bottles')} ? 0.12 : ${trade('shoes')} || ${trade('lamps')} ? 0.31 : 0.24, id = floor((x + half_) / wide), one = paneHash(vec2(id, slot + own * 5.0)), u = (fract((x + half_) / wide) - 0.5) * wide; vec3 of = shopHue(own, one); if (abs(x) > half_ - 0.02) return 0.0;
+  float up = y - steps_, wide = ${trade('books')} ? 0.27 : ${trade('bottles')} ? 0.12 : trade >= ${GOODS.shoes} ? ${wareRoom} : 0.24, id = floor((x + half_) / wide), one = paneHash(vec2(id, slot + own * 5.0)), u = (fract((x + half_) / wide) - 0.5) * wide; vec3 of = shopHue(own, one); if (abs(x) > half_ - 0.02) return 0.0;
   if (trade >= ${GOODS.bread}) return shopThing(vec2(u, up), trade, one, px, thing);
   if (${trade('books')}) { // stood open to the street, their covers drawn on
     there = shopBox(vec2(u, up - 0.15), vec2(0.1, 0.15), px); thing = mix(of * 1.3, vec3(0.75, 0.7, 0.6), max(shopBox(vec2(u, up - 0.23), vec2(0.07, 0.014), px), shopStep(length(vec2(u, up - 0.12)), 0.04, px)));
