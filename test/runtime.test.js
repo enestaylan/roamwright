@@ -4,7 +4,7 @@ import { MessageChannel } from 'node:worker_threads';
 import { createFirstUse } from '../runtime/loading/first-use.js';
 import { createHandOver } from '../runtime/workers/hand-over.js';
 import { looksBesideHeads } from '../geometry/people/crowd-today-jobs.js';
-import { createPool, workerCapacity } from '../runtime/workers/pool.js';
+import { createPool, workerCapacity, workersWhileMoving } from '../runtime/workers/pool.js';
 import { createVisibilityQueries } from '../runtime/frames/seen.js';
 import { attachWorker } from '../runtime/workers/worker.js';
 
@@ -339,6 +339,26 @@ test('setIdleMs reschedules an active idle timer to release idle workers sooner'
   pool.setIdleMs(15);
   await new Promise(resolve => setTimeout(resolve, 60));
   assert.equal(pool.poolSize(), 0, 'idle worker terminated on shortened idle timeout');
+});
+
+test('once a world stands its pool keeps fewer workers: what was asked is done, and a warm one stays', async t => {
+  assert.deepEqual(
+    [1, 4, 6, 8, 14, NaN].map(cores => workersWhileMoving(cores)),
+    [1, 1, 2, 4, 6, 1],
+  );
+  const pool = createPool({
+    maxWorkers: 4,
+    createWorker: () => endpoint(t, { told: () => true, double: n => new Promise(done => setTimeout(done, 5, n * 2)) }),
+  });
+  pool.prepare('told', null);
+  pool.keepWarm('told', 1);
+  const asked = [1, 2, 3, 4, 5].map((n, i) => pool.run('double', n, [], i ? null : 'told'));
+  assert.equal(pool.poolSize(), 4);
+  pool.keepFewer(2);
+  assert.deepEqual(await Promise.all(asked), [2, 4, 6, 8, 10]);
+  assert.equal(pool.poolSize(), 2);
+  assert.deepEqual(await Promise.all([1, 2, 3].map(n => pool.run('double', n))), [2, 4, 6]);
+  assert.equal(pool.poolSize(), 2, 'and it grows no further than that again');
 });
 
 test('a worn worker is let go when it rests, a fresh one starts, and what every worker was told is kept', async t => {

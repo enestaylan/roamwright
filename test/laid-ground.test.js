@@ -9,7 +9,7 @@ import { gradeWays } from '../geometry/ground/graded-ways.js';
 import { workedHeights } from '../geometry/ground/ground-heights.js';
 import { layGround } from '../geometry/ground/laid-ground.js';
 import { flightsAlong, flightsRound, layFlight } from '../geometry/ground/outdoor-flight.js';
-import { convexParts, cutBy, wayGround } from '../math/plane/polygon-cut.js';
+import { convexParts, cutBy, squaresUnder, wayGround } from '../math/plane/polygon-cut.js';
 import { insidePolygon, polygonArea } from '../math/plane/polygon.js';
 import { drawnSurfaces } from './drawn-surfaces.js';
 import { FORMS } from './laid-ground.js';
@@ -378,4 +378,18 @@ test('a kerb shows its end only where nothing goes on from it', () => {
   assert.ok(beams[0].open[0] && beams.at(-1).open[1]);
   assert.equal(beams.filter(({ open }) => open[0]).length, 1);
   assert.equal(beamsAlong({ line: [[0, 0], [9, 0], [9, 9], [0, 9]], closed: true, width: 0.2, beyond: () => 'grass', levels: () => [0, 0.12] }).filter(({ open }) => open[0] || open[1]).length, 0); // prettier-ignore
+});
+
+test('a part is filed in every square it reaches into, and a long one aslant not in all beside it', () => {
+  const squaresOf = part => {
+    const found = [];
+    squaresUnder(part, 8, (i, j) => found.push(`${i},${j}`));
+    return found.sort();
+  };
+  assert.deepEqual(squaresOf([[1, 1], [1, 2], [2, 2], [2, 1]]), ['0,0']); // prettier-ignore
+  assert.deepEqual(squaresOf([[7, 1], [7, 2], [8, 2], [8, 1]]), ['0,0', '1,0'], 'up to a line is on both sides of it'); // prettier-ignore
+  const way = [[0.5, 0], [0, 0.5], [79.5, 80], [80, 79.5]], // prettier-ignore
+    squares = new Set(squaresOf(way));
+  assert.ok(squares.size < 40, `${squares.size} squares of the 100 of its box`);
+  for (let u = 0.01; u < 80; u += 0.37) assert.ok(squares.has(`${Math.floor(u / 8)},${Math.floor(u / 8)}`));
 });
