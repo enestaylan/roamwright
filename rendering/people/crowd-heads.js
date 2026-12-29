@@ -104,6 +104,7 @@ export function createCrowdHeads({
       variant: null,
       row: 0,
       d2: 0,
+      wears: true,
       yaw: 0,
       rest: 0,
       focus: undefined,
@@ -136,8 +137,11 @@ export function createCrowdHeads({
 
   // --- who is near -------------------------------------------------------------------------------------------------------------------
 
-  /** Tells of one of the crowd drawn near the eye this frame, already posed. */
-  function consider(figure, variant, row, away, focus, matrices, at) {
+  /**
+   * Tells of one of the crowd drawn near the eye this frame, already posed. Who is not in the finest body yet (`wears` false) wears no head of their own, but
+   * theirs is ordered: it is there when they come near.
+   */
+  function consider(figure, variant, row, away, focus, matrices, at, wears = true) {
     const reach = within * AHEAD;
     if (away > reach * reach) return;
     let k = n < near.length ? n++ : -1;
@@ -153,6 +157,7 @@ export function createCrowdHeads({
     seen.variant = variant;
     seen.row = row;
     seen.d2 = away;
+    seen.wears = wears;
     seen.focus = focus;
     // (the rig stands posed as this one of the crowd until the next is drawn; its frame is mirrored: motion/bodies/body-side.js)
     seen.yaw = -(bones[HEAD].rotation.y + bones[CROWD_CHEST].rotation.y);
@@ -160,7 +165,7 @@ export function createCrowdHeads({
   }
 
   const seenOf = g => {
-    for (let i = 0; i < n; i++) if (near[i].g === g) return near[i];
+    for (let i = 0; i < n; i++) if (near[i].g === g) return near[i].wears ? near[i] : null;
     return null;
   };
   const slotOf = g => {
@@ -378,8 +383,8 @@ export function createCrowdHeads({
     for (let i = 0; i < n; i++) {
       const seen = near[i],
         held = slotOf(seen.g),
-        wanted = up < most && rank(seen) < within * within;
-      if (most && up < most + 2) headFor(seen, data); // ordered while they come nearer
+        wanted = seen.wears && up < most && rank(seen) < within * within;
+      if (most && i < most + 2) headFor(seen, data); // ordered while they come nearer
       if (wanted) up++;
       if (held) held.wanted = wanted;
       else if (wanted) {
