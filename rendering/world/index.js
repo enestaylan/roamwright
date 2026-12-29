@@ -1,7 +1,7 @@
 /** A whole world in one call, and the parts it is made of: what `roamwright` gives of them. @module */
 
 export { createWorld } from './world.js';
-export { BARE_PAGE, PAGE_PARTS, WORLD_PARTS, WORLD_WORDS } from './world-parts.js';
+export { PAGE_PARTS, WORLD_PARTS, WORLD_WORDS } from './world-parts.js';
 export { PAGE_WORDS, createWorldPage } from './world-page.js';
 export { FILM_WORDS, createWorldFilms, raiseWorldStage } from './world-films.js';
 export { standHomes } from './world-homes.js';

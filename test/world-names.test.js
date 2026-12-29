@@ -56,7 +56,7 @@ test('a wall between hides the name, and what stands higher than the wall does n
 });
 
 test('names keep off the corners of the page, and go under a map', () => {
-  const everywhere = { getBoundingClientRect: () => ({ left: 0, top: 0, right: 1200, bottom: 700, width: 1200 }) };
+  const everywhere = { getBoundingClientRect: () => ({ left: 0, top: 0, width: 1200, height: 700 }) };
   assert.deepEqual(square({ keepClear: () => [null, everywhere] }).after(2), []);
   let open = false;
   const { after } = square({ mayShow: () => !open });

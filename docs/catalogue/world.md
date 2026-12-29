@@ -786,7 +786,7 @@ const life = createStreetLife({
 life.update(dt, seconds, false); // each frame, after the traffic's; false by day
 ```
 
-**Gives back:** `walkers.on` tells the traffic who is on a crossing. `update`, once a frame after the traffic's, moves and draws them, and is true once every one of their bodies is made and the card is ready for their heads and their dogs. `raised()`: how much of it all stands, from 0 to 1, for `world.tellRaised`. **Shown by:** [istanbul-today/life.js](../../examples/istanbul-today/life.js), [modern-town/world.js](../../examples/modern-town/world.js).
+**Gives back:** `walkers.on` tells the traffic who is on a crossing. `update`, once a frame after the traffic's, moves and draws them, and is true once every one of their bodies is made and the card is ready for their heads and their dogs. `raised()`: how much of it all stands, from 0 to 1, for `world.tellRaised`. **Shown by:** [istanbul-today/life.js](../../examples/istanbul-today/life.js).
 
 ## The people of one place in the cast, what they share told once, and a list of them for the page of who is who
 
@@ -913,7 +913,7 @@ await createWorld({
 });
 ```
 
-**Gives back:** `update`, once a frame after the city's: moves and draws all of them; true once every one of them is there. `life` is null until then. `raised()`: how much of it all stands, from 0 to 1, for `world.tellRaised`. **Shown by:** [times-square/world.js](../../examples/times-square/world.js).
+**Gives back:** `update`, once a frame after the city's: moves and draws all of them; true once every one of them is there. `life` is null until then. `raised()`: how much of it all stands, from 0 to 1, for `world.tellRaised`. **Shown by:** [modern-town/world.js](../../examples/modern-town/world.js), [times-square/world.js](../../examples/times-square/world.js).
 
 ## The traffic of a town of today: cars, buses, trams, bicycles, parked cars and lights
 
@@ -934,7 +934,7 @@ await traffic.ready;
 const seconds = traffic.update(dt, false);
 ```
 
-**Gives back:** `walkers.on`, which `createStreetLife` gives, tells the drivers who is on a crossing. `setReach`: `reach` times this, for a slower device. `update`, once a frame, moves and draws everything and gives back the town's own clock, seconds. **Shown by:** [modern-town/world.js](../../examples/modern-town/world.js).
+**Gives back:** `walkers.on`, which `createStreetLife` gives, tells the drivers who is on a crossing. `setReach`: `reach` times this, for a slower device. `update`, once a frame, moves and draws everything and gives back the town's own clock, seconds.
 
 ## The way of the sun and the moon through a day
 

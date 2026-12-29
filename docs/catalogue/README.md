@@ -1270,6 +1270,7 @@ What stands round the world on the screen: its keys, its search, its panels.
 - [a wiki of a world, whose articles know their places](page.md#a-wiki-of-a-world-whose-articles-know-their-places): `createWorldWiki`
 - [a wiki of a world: its people, places and things, linked both ways](page.md#a-wiki-of-a-world-its-people-places-and-things-linked-both-ways): `createWiki`
 - [a word in the log where a broken light would draw the world black](page.md#a-word-in-the-log-where-a-broken-light-would-draw-the-world-black): `createLightWatch`
+- [a world's page on a phone, held either way](page.md#a-worlds-page-on-a-phone-held-either-way): `standOnStage`
 - [a world's title and its drawn background, there before the world's script](page.md#a-worlds-title-and-its-drawn-background-there-before-the-worlds-script): `openTitle`
 - [an arrival whose first view is whole when the dark lifts](page.md#an-arrival-whose-first-view-is-whole-when-the-dark-lifts): `stageArrival`
 - [an even rate of frames on a device that cannot always keep up](page.md#an-even-rate-of-frames-on-a-device-that-cannot-always-keep-up): `createSteadyFrames`
@@ -1298,8 +1299,10 @@ What stands round the world on the screen: its keys, its search, its panels.
 - [settings: a list of options that the visitor sets and the world remembers](page.md#settings-a-list-of-options-that-the-visitor-sets-and-the-world-remembers): `createSettings`
 - [several panels, of which one is open at a time](page.md#several-panels-of-which-one-is-open-at-a-time): `createPanelGroup`
 - [short articles written as plain text, with links and headings](page.md#short-articles-written-as-plain-text-with-links-and-headings): `parseArticle`
+- [sizes and pointers on a page that a phone turns on its side](page.md#sizes-and-pointers-on-a-page-that-a-phone-turns-on-its-side): `createStageView`
 - [slow sums kept in the browser between visits](page.md#slow-sums-kept-in-the-browser-between-visits): `createGridCache`
 - [the browser's Back closing a panel instead of leaving the world](page.md#the-browsers-back-closing-a-panel-instead-of-leaving-the-world): `createPanelHistory`
+- [the compass, the name of the place, the quality, the numbers and a message round the view of a world](page.md#the-compass-the-name-of-the-place-the-quality-the-numbers-and-a-message-round-the-view-of-a-world): `layWorldEdges`
 - [the dates of a world that counts its own years](page.md#the-dates-of-a-world-that-counts-its-own-years): `createCalendar`
 - [the files of a part fetched side by side, before it asks for them](page.md#the-files-of-a-part-fetched-side-by-side-before-it-asks-for-them): `createModulePreloader`
 - [the frame rate and what it costs, in a corner of the page](page.md#the-frame-rate-and-what-it-costs-in-a-corner-of-the-page): `createPerfBox`
@@ -1308,6 +1311,7 @@ What stands round the world on the screen: its keys, its search, its panels.
 - [the line under a person's name](page.md#the-line-under-a-persons-name): `personLine`
 - [the names of a small world's places over their roofs](page.md#the-names-of-a-small-worlds-places-over-their-roofs): `createWorldNames`
 - [the names of places over the world, clear of the page and of one another](page.md#the-names-of-places-over-the-world-clear-of-the-page-and-of-one-another): `createPlaceNames`
+- [the same buttons at the left of every world](page.md#the-same-buttons-at-the-left-of-every-world): `hudButtons`
 - [the sheet of a whole world, with its places to tap and the names in their order](page.md#the-sheet-of-a-whole-world-with-its-places-to-tap-and-the-names-in-their-order): `atlasMark`
 - [the sheet of one land: its ground, roads, houses, places and people, at any zoom](page.md#the-sheet-of-one-land-its-ground-roads-houses-places-and-people-at-any-zoom): `lineMissesView`
 - [the signs and letters of a drawn map](page.md#the-signs-and-letters-of-a-drawn-map): `drawPeak`
@@ -1315,6 +1319,7 @@ What stands round the world on the screen: its keys, its search, its panels.
 - [to drag, pinch and press a drawing](page.md#to-drag-pinch-and-press-a-drawing): `createGraphPointer`
 - [to know what in a drawing was pressed](page.md#to-know-what-in-a-drawing-was-pressed): `nodeAtPoint`
 - [to move over a drawing and come closer to a part of it](page.md#to-move-over-a-drawing-and-come-closer-to-a-part-of-it): `createGraphCamera`
+- [to show the level of quality that is drawn, and whether it follows the device](page.md#to-show-the-level-of-quality-that-is-drawn-and-whether-it-follows-the-device): `createQualityLines`
 - [to tell what a thing is when one taps it or looks at it](page.md#to-tell-what-a-thing-is-when-one-taps-it-or-looks-at-it): `createWorldTells`
 - [walls, quays, bridges and streets on a land's sheet](page.md#walls-quays-bridges-and-streets-on-a-lands-sheet): `roadHeadingNear`
 - [what a bare spot of a map is, told by the place it lies near](page.md#what-a-bare-spot-of-a-map-is-told-by-the-place-it-lies-near): `isOnLand`

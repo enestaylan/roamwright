@@ -37,6 +37,7 @@ import { MAP_LAND_COLOURS, makeMapLand } from './map-land.js';
 import { MAP_LINE_COLOURS, paintLandSheet } from './map-land-sheet.js';
 import { bindLegendSwitches, drawLegendGlyphs, firstNames, landSwatches, mapLegendRows, markLegendSwitches } from './map-legend.js';
 import { createPlaceList } from './map-list.js';
+import { createStageView } from '../../runtime/pages/stage-view.js';
 import { createMapPanel } from './map-panel.js';
 import { createMapWarmer } from './map-warmer.js';
 import { WORLD_MAP_CSS } from './world-map-style.js';
@@ -218,6 +219,7 @@ const namesOver = ({ low }) => (low && (low[0] + low[1] + low[2]) / 3 > PALE ? D
  * @param {() => boolean} [options.mayWarm] Whether an atlas may be readied just now.
  * @param {object} [options.state] The map's record (`createMapState`) and `panel` (`createMapPanel`), where other modules share them.
  * @param {object} [options.panel]
+ * @param {ReturnType<typeof import('../../runtime/pages/stage-view.js').createStageView>} [options.stage] The page as it is seen, on a phone that turns it on its side.
  * @param {HTMLElement} [options.mount]
  * @param {object} [options.host=globalThis]
  * @returns {{ element: HTMLElement, elements: object, state: object, panel: object, list: object, isOpen: () => boolean, open: () => void,
@@ -251,6 +253,7 @@ export function createWorldMap({
   mayOpen = () => true,
   mayWarm = () => true,
   host = globalThis,
+  stage = createStageView(host),
   mount = host.document.body,
   frame = null,
   state = createMapState({ view: atlas ? 'world' : 'region' }),
@@ -371,6 +374,8 @@ export function createWorldMap({
     read: picked => read(picked.ref),
     drawGlyph,
     font,
+    getPoint: stage.pointOf,
+    getRect: stage.rectOf,
     ...hooks,
   };
   const warmer = atlas?.warmRelief

@@ -552,21 +552,21 @@ In `createWorld`, each by its name: `false` for none, an object of these options
 
 `createKeyGuide` of `runtime/pages/key-guide.js`.
 
-| Option    | What it is                                                                                                                          |
-| --------- | ----------------------------------------------------------------------------------------------------------------------------------- |
-| `keys`    | The keys and what they do, line by line.                                                                                            |
-| `touches` | What is told in their place where there is only a finger: the gestures and what they do. Without them the guide is not shown there. |
-| `corner`  | Which corner of `root` it stands in, the bottom left for `true`; with `false` it flows with what is there.                          |
-| `joined`  | Whether keys of one letter share a line (`joinSingleKeys`).                                                                         |
-| `label`   | Its name for a screen reader.                                                                                                       |
+| Option   | What it is                                                  |
+| -------- | ----------------------------------------------------------- |
+| `keys`   | The keys and what they do, line by line.                    |
+| `joined` | Whether keys of one letter share a line (`joinSingleKeys`). |
+| `label`  | Its name for a screen reader.                               |
 
 ### buttons
 
-`createPageButtons` of `runtime/pages/page-buttons.js`.
+`hudButtons` of `runtime/visitor/hud-buttons.js`.
 
-| Option    | What it is                                                                        |
-| --------- | --------------------------------------------------------------------------------- |
-| `buttons` | From the top down: rows of `PAGE_BUTTON_FIELDS`, each with `press`, what it does. |
+| Option    | What it is                                                                                                   |
+| --------- | ------------------------------------------------------------------------------------------------------------ |
+| `buttons` | More, of the world's own, under the engine's: rows of `PAGE_BUTTON_FIELDS`, each with `press`, what it does. |
+| `names`   | What a pointer shows of them, in place of the engine's words.                                                |
+| `without` | Those of the engine's that are left out all the same.                                                        |
 
 ### warm
 

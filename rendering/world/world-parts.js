@@ -88,25 +88,9 @@ export const WORLD_PARTS = Object.freeze({
   ),
   settings: row('createSettings', 'rows', 'title', 'sub', 'key', 'onChange', 'frame'),
   controls: row('createControlsPanel', 'controls', 'title', 'key', 'frame'),
-  guide: row('createKeyGuide', 'keys', 'touches', 'corner', 'joined', 'label'),
-  buttons: row('createPageButtons', 'buttons'),
+  guide: row('createKeyGuide', 'keys', 'joined', 'label'),
+  buttons: row('hudButtons', 'buttons', 'names', 'without'),
   warm: row('createShaderWarmup', 'pollIntervalMs'),
-});
-
-/**
- * The parts of a page that is all picture: the keys at the bottom left and the small map at the top right, which opens the whole one, and
- * neither words nor buttons once its title has gone. On a phone the keys' corner tells what a finger does. The search and the settings still open by
- * their keys, and a thing is told of when it is tapped or looked at. An author's own options follow it.
- *
- * ```js
- * await createWorld({ ...BARE_PAGE, name: 'The square', views: [{ name: 'square', eye: [0, 1.7, 20], look: [0, 2, 0] }] });
- * ```
- */
-export const BARE_PAGE = Object.freeze({
-  buttons: false,
-  controls: false,
-  search: Object.freeze({ button: false }),
-  tells: true,
 });
 
 /** Those of them that stand on the page (`createWorldPage`). */
@@ -129,6 +113,7 @@ export const WORLD_WORDS = Object.freeze({
   views: 'the best views',
   day: 'day or night',
   tells: 'what a thing is',
+  onItsSide: 'Hold the phone on its side.',
   again: 'Try again',
   failed: 'The world could not be made.',
 });

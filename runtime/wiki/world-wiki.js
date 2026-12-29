@@ -34,7 +34,7 @@ const nameKey = name => name.toLowerCase();
  * @param {ReadonlyArray<{ name: string, x: number, z: number }>} [options.places=[]] What has a name in the world, and where it stands.
  * @param {(place: { x: number, z: number }) => void} [options.travel] Takes the visitor to an article's place.
  * @param {(place: { x: number, z: number }) => void} [options.showOnMap] Shows an article's place on the map.
- * @param {string | null} [options.key='KeyI'] The key that opens it, as `KeyboardEvent.code` writes it.
+ * @param {string | null} [options.key='KeyP'] The key that opens it, as `KeyboardEvent.code` writes it.
  * @param {string} [options.site] The world's name, over the lists.
  * @param {() => Promise<object>} [options.load] Fetches the articles' texts, once.
  * @param {object} [options.lists] The lists of each kind.
@@ -63,7 +63,7 @@ export function createWorldWiki({
   places = [],
   travel = null,
   showOnMap = null,
-  key = 'KeyI',
+  key = 'KeyP',
   mayOpen = () => true,
   fetchWiki = () => import('./wiki.js'),
   host = globalThis,

@@ -4,7 +4,7 @@ import test from 'node:test';
 import * as THREE from 'three';
 import { addHouses } from '../motion/solids/house-solids.js';
 import { createSpaces } from '../motion/solids/spaces.js';
-import { WALK_AND_FLY_KEYS, WALK_AND_FLY_TOUCHES, createKeyGuide } from '../runtime/pages/key-guide.js';
+import { WALK_AND_FLY_KEYS, createKeyGuide } from '../runtime/pages/key-guide.js';
 import { createWalkAndFly } from '../motion/visitor/walk-and-fly.js';
 
 function element(tag) {
@@ -145,18 +145,6 @@ test('the guide tells the keys in two columns and brings its style once', () => 
   assert.equal(guide.element.gone, true);
 });
 
-test('where there is only a finger the guide tells what it does, and a mouse is told its keys', () => {
-  const { document } = page(),
-    pointer = matches => ({ matchMedia: () => ({ matches }) }),
-    first = (touches, onlyFingers) => {
-      const { element } = createKeyGuide({ doc: document, touches, host: pointer(onlyFingers) });
-      return [element.children[0].text, element.className.includes('kg-touches')];
-    };
-  assert.deepEqual(first(WALK_AND_FLY_TOUCHES, true), [WALK_AND_FLY_TOUCHES[0][0], true]);
-  assert.deepEqual(first(WALK_AND_FLY_TOUCHES, false), [WALK_AND_FLY_KEYS[0][0], false]);
-  assert.deepEqual(first(null, true), [WALK_AND_FLY_KEYS[0][0], false], 'and with nothing for a finger it is not shown there');
-});
-
 test('a visitor who arrives at a place is in flight before it, over what stands about, and looks at it', () => {
   const { visitor, camera } = visitorIn();
   visitor.arrive({ x: 0, z: -25 });
@@ -170,22 +158,26 @@ test('a visitor who arrives at a place is in flight before it, over what stands 
   assert.ok(Math.abs(visitor.where().x) <= 200 && Math.abs(visitor.where().z) <= 200, 'within what can be flown in');
 });
 
-test('on a touch screen one arrow takes off, and the other sinks and lands', () => {
+test('on a touch screen the arrows are there while one flies, and rise and sink', () => {
   const { visitor, host, go } = visitorIn(),
     lift = host.document.body.children.find(child => child.className === 'vc-lift'),
     [rise, sink] = lift.children;
   assert.equal(lift.hidden, true, 'nothing to press before the visitor sets off');
   visitor.begin(false);
-  assert.deepEqual([lift.hidden, sink.hidden], [false, true], 'on foot the rising arrow alone');
+  assert.equal(lift.hidden, true, 'nor on foot');
+  visitor.begin();
+  assert.equal(lift.hidden, false);
   rise.tell('pointerdown');
-  assert.deepEqual([visitor.going(), sink.hidden], ['fly', false]);
   go(1);
   rise.tell('pointerup');
   const high = visitor.player.y;
   assert.ok(high > 5);
   sink.tell('pointerdown');
-  go(0.2);
-  assert.equal(visitor.going(), 'fly', 'not before the ground');
-  go(4);
-  assert.equal(visitor.going(), 'walk');
+  go(1);
+  assert.ok(visitor.player.y < high);
+  visitor.letGo();
+  go(2); // the wing comes to rest
+  const { y } = visitor.player;
+  go(1);
+  assert.ok(Math.abs(visitor.player.y - y) < 0.1, 'the page was turned under the finger');
 });

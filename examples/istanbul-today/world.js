@@ -4,7 +4,7 @@
  * @module
  */
 import { Color } from 'three';
-import { BARE_PAGE, createWorld } from 'roamwright';
+import { createWorld } from 'roamwright';
 import { readMapLine } from 'roamwright/geometry/maps/map-features.js';
 import { orderCityHouses } from 'roamwright/geometry/towns/city-house-jobs.js';
 import { buildGarland, garlandGlows } from 'roamwright/geometry/towns/street-garlands.js';
@@ -156,7 +156,7 @@ const world = await createWorld({
   sky: { hour: 16.6, dayMinutes: 48 },
   workers: { script: new URL('./worker.js', import.meta.url) },
   context: { far: 9000 },
-  ...BARE_PAGE,
+  tells: true,
   ...{ houses: false, trees: false, people: false, lamps: false },
 });
 window.world = world;

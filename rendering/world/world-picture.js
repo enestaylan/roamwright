@@ -17,6 +17,7 @@
 import * as THREE from 'three';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { choosePostPipeline } from '../../runtime/device/device-quality.js';
+import { estimateMemory, heldByPasses } from '../gpu/memory-estimate.js';
 import { createPostProcessing } from '../picture/post.js';
 import { createFramePicture } from './frame-picture.js';
 
@@ -67,7 +68,8 @@ const DAY_LUMINANCE = -2.6, // the mean logarithm of a street's luminance by day
  * @param {object} [options.post] More for `createPostProcessing`.
  * @returns {object} `use(preset, pixelRatio)` turns the passes on as a quality preset says (`post`, `samples`, `taa`, `contact`);
  *   `size(width, height, pixelRatio)`; `draw(seconds)`; `materials()`, for warming; `post`, whose `scale` is the share of the screen's
- *   side the scene is drawn at; `pipeline`, all that `createPostProcessing` gave; `dispose()`.
+ *   side the scene is drawn at; `pipeline`, all that `createPostProcessing` gave; `memory()`, the bytes the page
+ *   holds, as `estimateMemory` reckons them; `dispose()`.
  */
 export function createWorldPicture({
   renderer,
@@ -132,6 +134,10 @@ export function createWorldPicture({
       page.frame++;
       page.elapsed += seconds;
       drawFrame(seconds);
+    },
+    memory() {
+      const { targets, materials } = heldByPasses(post);
+      return estimateMemory(scene, { targets: [sky.cycle?.sun.shadow.map, ...targets].filter(Boolean), materials });
     },
     dispose: () => setPost(false, 0, false),
   };

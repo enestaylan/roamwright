@@ -18,7 +18,6 @@ import { cityUniforms, createCityMaterial } from 'roamwright/rendering/towns/cit
 import { cityMesh } from 'roamwright/rendering/towns/city-mesh.js';
 import { fillCityStreets } from 'roamwright/rendering/vehicles/city-streets.js';
 import { createLaidLand } from 'roamwright/rendering/world/laid-land.js';
-import { BARE_PAGE } from 'roamwright/rendering/world/world-parts.js';
 import { castScreens } from './actors.js';
 import { blocks, characters, sights, staying, steam, things } from './crowd.js';
 import { fittings, ground, redSteps } from './ground.js';
@@ -73,7 +72,7 @@ function build(world) {
 }
 
 window.world = await createWorld({
-  ...BARE_PAGE,
+  tells: true,
   ...{ name: 'Times Square', seed: 7, places, views, build },
   onFrame: dt => frame(dt),
   start: { x: views[0].eye[0], z: views[0].eye[2], look: [views[0].look[0], views[0].look[2]] },

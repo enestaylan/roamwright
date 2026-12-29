@@ -38,7 +38,7 @@ import { createNamedViews } from '../../runtime/visitor/named-views.js';
 import { createWorldSound, soundFromFirstTouch } from '../../runtime/sound/world-sound.js';
 import { createRenderContext } from '../gpu/context.js';
 import { disposeUniqueMeshRoots } from '../gpu/dispose-meshes.js';
-import { createViewportSizer, watchPixelDensity } from '../gpu/viewport.js';
+import { createViewportSizer } from '../gpu/viewport.js';
 import { growGrass } from '../plants/grass-about.js';
 import { createNewcomers } from '../loading/newcomers.js';
 import { createShaderWarmup } from '../loading/shader-warmup.js';
@@ -62,6 +62,7 @@ import { createWorldProgress } from './world-progress.js';
 import { createWorldQuality } from './world-quality.js';
 import { createWorldSky } from './world-sky.js';
 import { createBuildingStuffs } from '../towns/building-stuffs.js';
+import { standOnStage } from './world-stage.js';
 import { worldSteps } from './world-steps.js';
 import { standWorldTrees } from './world-trees.js';
 import { createWorldWorkers } from './world-workers.js';
@@ -69,9 +70,7 @@ import { createWorldWorkers } from './world-workers.js';
 const LAST_STEPS = ['page', 'waiting', 'picture', 'first'], // of making a world, whatever its parts
   EYES = 1.7, // metres
   FLIGHT = 12, // over the ground, where one begins on the wing
-  FIRST_FRAMES = 3, // drawn behind the title, so that all is on the card when it opens
-  DAY = [6, 19], // the hours it is light, for the key that turns the day
-  NOON_AND_NIGHT = [11, 23];
+  FIRST_FRAMES = 3; // drawn behind the title, so that all is on the card when it opens
 
 const STILL_AIR = { day: 1, rain: 0 };
 
@@ -212,7 +211,14 @@ export async function createWorld(options = {}) {
     hasEntered = true;
     drawn = 0;
     world.page?.show();
+    fillPhone();
     if (!world.views?.now()) world.visitor?.begin?.(!!start.fly);
+  }
+  // A phone's browser gives its bars' room to a page that asks as it is pressed.
+  function fillPhone() {
+    if (device.kind !== 'phone' || host.navigator?.userActivation?.isActive === false) return;
+    void stage.frame.requestFullScreen();
+    if (stage.view.view.rot) world.page?.edges.say(say.onItsSide, 4);
   }
   const page = { mode: 'play', elapsed: 0, frame: 0 };
   /** How much stands of all that the world goes on raising by its frames, each by the words that tell it, from 0 to 1. */
@@ -350,11 +356,6 @@ export async function createWorld(options = {}) {
     await warm();
     await begin('first');
     viewport.resize();
-    host.addEventListener('resize', viewport.resize);
-    undo.push(
-      () => host.removeEventListener('resize', viewport.resize),
-      host.matchMedia ? watchPixelDensity(viewport.resize, host) : () => {}, // the window goes over to another screen
-    );
     host.requestAnimationFrame(world.loop.frame);
     clock('shown');
     return world;
@@ -363,8 +364,8 @@ export async function createWorld(options = {}) {
   // ── The picture ──
   const viewport = createViewportSizer({
     renderer,
-    width: () => canvas.clientWidth || host.innerWidth || 1,
-    height: () => canvas.clientHeight || host.innerHeight || 1,
+    width: () => canvas.clientWidth || stage.view.width() || 1,
+    height: () => canvas.clientHeight || stage.view.height() || 1,
     limit: pictureLimit(device),
     density: () => host.devicePixelRatio || 1,
     size(width, height, ratio) {
@@ -376,6 +377,12 @@ export async function createWorld(options = {}) {
     },
     onResize: () => world.quality?.rest?.(),
   });
+  const stage = standOnStage({
+    ...{ device, host, onResize: viewport.resize },
+    onTurn: () => world.visitor?.letGo?.(),
+    onFullScreen: isFull => world.page?.edges.at('b-full')?.classList.toggle('on', isFull),
+  });
+  undo.push(stage.dispose);
   function makePicture() {
     const { sky } = world;
     if (!sky || !makes.picture) return;
@@ -441,17 +448,11 @@ export async function createWorld(options = {}) {
     const [x, z] = start.look;
     camera.lookAt(x, groundAt(x, z) + EYES, z);
   }
-  const canTurnDay = () => !!world.sky?.turnTo;
-  function turnDay() {
-    const hour = world.sky.getHour(),
-      isLight = hour > DAY[0] && hour < DAY[1];
-    world.sky.turnTo(NOON_AND_NIGHT[isLight ? 1 : 0]);
-  }
-  // The world's own keys, and N for the day; true if it was one of them.
-  function pressOwn(code) {
-    const does = keys.find(([key, , act]) => act && code === `Key${key}`)?.[2] ?? (code === 'KeyN' && canTurnDay() ? turnDay : null);
+  // The world's own keys, then the page's; true if it was one of them.
+  function press(event) {
+    const does = event.repeat ? null : keys.find(([key, , act]) => act && event.code === `Key${key}`)?.[2];
     does?.();
-    return !!does;
+    return !!does || !!world.page?.press(event);
   }
   function makeVisitor() {
     const { spaces, land, homes, sky } = world;
@@ -461,7 +462,10 @@ export async function createWorld(options = {}) {
         canvas,
         spaces,
         host,
-        onKey: event => world.views?.press?.(event) || (!event.repeat && pressOwn(event.code)),
+        stage: stage.view,
+        onKey: event => world.views?.press?.(event) || press(event),
+        onChange: () => world.page?.edges.fly?.show(),
+        onMouse: isTaken => world.page && (world.page.edges.at('cross').hidden = !isTaken),
       }) ?? null;
     world.films =
       makes.films?.({
@@ -484,7 +488,7 @@ export async function createWorld(options = {}) {
     world.views?.open?.();
     world.tells =
       makes.tells?.({
-        ...{ camera, canvas, places, host, groundAt: land.groundAt, solids: spaces.solids },
+        ...{ camera, canvas, places, host, groundAt: land.groundAt, solids: spaces.solids, stage: stage.view },
         isAbout: () => !!world.visitor?.going?.(),
         mayTell: () => !world.page.element.hidden && !world.map?.isOpen?.(),
       }) ?? null;
@@ -504,14 +508,19 @@ export async function createWorld(options = {}) {
       pageParts = Object.fromEntries(PAGE_PARTS.map(each => [each, options[each]]));
     world.page = createWorldPage({
       ...pageParts,
-      ...{ name, spaces, visitor, land, places, roads, homes, sky, sound, films, id, host, words: options.words },
+      ...{ name, spaces, visitor, land, places, roads, homes, sky, sound, films, camera, id, host, words: options.words },
+      stage,
+      numbers: {
+        measureMemory: () => world.picture?.memory() ?? null,
+        workerCount: () => world.workers?.poolSize?.() ?? 0,
+      },
       people: rowsOf(given.people, 'list').map(row => ({ kind: given.people.kind, ...row })),
       machines: world.machines?.machines,
       kinds,
       quality: makes.quality && given.quality !== false ? quality : null,
       keys: [
         ...(views?.views ? [[views.views.length > 1 ? `1 – ${Math.min(9, views.views.length)}` : '1', say.views]] : []),
-        ...(visitor && canTurnDay() ? [['N', say.day]] : []),
+        ...(sky?.turnTo ? [['N', say.day]] : []),
         ...keys.map(([key, does]) => [key, does]),
       ],
       touches: options.tells ? [['Tap', say.tells]] : [],
@@ -521,10 +530,10 @@ export async function createWorld(options = {}) {
     world.names =
       (places.length &&
         makes.names?.({
-          ...{ renderer, camera, canvas, spaces, places, host },
+          ...{ renderer, camera, canvas, spaces, places, host, stage: stage.view },
           mayShow: () => !world.page.element.hidden && !world.map?.isOpen?.(),
           getNight: () => (sky ? 1 - sky.env.day : 0),
-          keepClear: () => [world.map?.elements?.mini, world.guide?.element],
+          keepClear: () => ['compass', 'locname', 'btns', 'minimap', 'quality', 'debug', 'keys'].map(world.page.edges.at),
           add: world.picture?.pipeline?.drawnAtFullSize ?? (sprite => scene.add(sprite)),
         })) ||
       null;
@@ -554,6 +563,10 @@ export async function createWorld(options = {}) {
         pictureCame();
       },
       fit: world.quality?.timing,
+      onReadout({ seconds, frames, scriptMs }) {
+        const { width: wide, height: high } = renderer.domElement;
+        world.page.readOut({ seconds, frames, scriptMs: scriptMs * frames, cardMs: world.quality?.cardTime?.() ?? 0, wide, high });
+      },
     });
   world.dispose = () => {
     if (isOver) return;

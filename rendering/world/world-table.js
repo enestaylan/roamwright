@@ -13,7 +13,6 @@
  * @need a world whose steps of quality can be measured
  * @module
  */
-import { estimateMemory, heldByPasses } from '../gpu/memory-estimate.js';
 import { peopleNear } from '../people/crowd-minding.js';
 
 /**
@@ -22,7 +21,7 @@ import { peopleNear } from '../people/crowd-minding.js';
  *   `use(place, share)`, `people()` and `busy()`, as the head of `tools/quality-table.cjs` says of them; `memory`: bytes, as `estimateMemory` reckons them.
  */
 export function createWorldTable(world) {
-  const { camera, canvas, picture, quality, scene, sky, spaces } = world;
+  const { camera, canvas, picture, quality, spaces } = world;
   return {
     qualitySteps: () => ({
       ...quality.byHand,
@@ -34,9 +33,6 @@ export function createWorldTable(world) {
         }),
       busy: () => canvas.dataset.settled === 'false',
     }),
-    memory() {
-      const { targets, materials } = heldByPasses(picture.post);
-      return estimateMemory(scene, { targets: [sky.cycle.sun.shadow.map, ...targets], materials });
-    },
+    memory: picture.memory,
   };
 }
