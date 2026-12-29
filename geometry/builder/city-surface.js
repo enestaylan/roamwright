@@ -512,7 +512,8 @@ export class CityFaces {
    * What was collected, as arrays that fit, with the sphere round them.
    *
    * @returns {{ position: Float32Array, normal: Int8Array, paint: Uint8Array, along: Float32Array, kind: Uint8Array,
-   *   sphere: number[], faces: number }} Four corners to a face; the sphere is `[x, y, z, radius]`.
+   *   sphere: number[], faces: number, panes: boolean }} Four corners to a face; the sphere is `[x, y, z, radius]`.
+   *   Panes use the whole kind byte for the room or distant front. Solids share it with the worn sides.
    */
   parts() {
     const corners = this.faces * CORNERS,
@@ -531,6 +532,7 @@ export class CityFaces {
       kind,
       sphere: sphereOf(position),
       faces: this.faces,
+      panes: this.panes,
     };
   }
 }
@@ -546,12 +548,15 @@ const PER_FACE = { position: 12, normal: 16, paint: 16, along: 8, kind: 16 };
  * @returns {ReturnType<CityFaces['parts']>[]} `[those, the others]`, each with the sphere of all; `parts` itself where all are of one side.
  */
 export function facesApart(parts, kinds) {
-  const isAsked = Array.from({ length: parts.faces }, (_, i) => kinds.includes(parts.kind[i * PER_FACE.kind])),
+  const isAsked = Array.from({ length: parts.faces }, (_, i) => {
+      const kind = parts.kind[i * PER_FACE.kind];
+      return kinds.includes(parts.panes ? kind : kind % SURFACES);
+    }),
     asked = isAsked.filter(Boolean).length;
   return [true, false].map(side => {
     const faces = side ? asked : parts.faces - asked;
     if (faces === parts.faces) return parts;
-    const taken = { sphere: parts.sphere, faces };
+    const taken = { sphere: parts.sphere, faces, panes: parts.panes };
     for (const [name, size] of Object.entries(PER_FACE)) {
       const to = (taken[name] = new parts[name].constructor(faces * size));
       let at = 0;
