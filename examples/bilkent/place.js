@@ -32,6 +32,7 @@ export const views = [
   { name: 'tennis', eye: [118, 1.7, -615], look: [150, 2, -650], hour: 16 },
   { name: 'playground', eye: [77, 1.7, -708], look: [60, 1.5, -712], hour: 11 },
   { name: 'glasshouse', eye: [286, 1.7, -418], look: [272, 2.5, -430], hour: 10 },
+  { name: 'school', eye: [169.6, 1.7, -737], look: [178, 2.4, -743], hour: 16 },
 ];
 
 /**
@@ -51,6 +52,7 @@ const TOLD = {
     'The kindergarten under the staff’s quarter: a long house with a red roof, its yard with slides and huts beside the glasshouse.',
   Sera: 'The glasshouse under the slope: white bars, propped vents and roses along its foot.',
   'Müzik ve Bale Okulu': 'The school of music and ballet, among the houses of the staff.',
+  'Ahmed Adnan Saygun Araştırma Merkezi': 'The hall against the school of music, where its pupils give their concerts.',
 };
 
 const middleOf = points => points.reduce(([x, z], point) => [x + point[0] / points.length, z + point[1] / points.length], [0, 0]),

@@ -44,7 +44,7 @@ export function serviceRows(building, { pipes = 16, boxes = 0.1, units = 2, hood
     chance = mulberry32(seed * 6101 + 5),
     bareSides = bare.map(point => nearestSide(outline, point).side),
     isBare = ({ from, to }) => bareSides.includes(nearestSide(outline, [(from[0] + to[0]) / 2, (from[1] + to[1]) / 2]).side),
-    eave = roof.kind === 'pitched' ? roof.eave * 0.85 : 0,
+    eave = roof.kind !== 'flat' ? roof.eave * 0.85 : 0,
     found = { pipes: [], boxes: [], units: [], hoods: [] };
   for (const front of fronts) {
     const { from, to, holes, levels, storeys: own } = front,
@@ -77,7 +77,7 @@ export function serviceRows(building, { pipes = 16, boxes = 0.1, units = 2, hood
       found.boxes.push({ y, place: place(u) });
     }
   }
-  if (roof.kind !== 'pitched') {
+  if (roof.kind === 'flat') {
     const line = storeys.at(-1).outline ?? outline,
       [low, high] = [Math.min, Math.max].map(most => [0, 1].map(axis => most(...line.map(point => point[axis])))),
       taken = building.rooms.flatMap(({ rooflights = [], isSky, parts }) => (isSky || rooflights.length ? parts : [])),

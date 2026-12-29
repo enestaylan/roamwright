@@ -10,6 +10,7 @@ import { ROUND_ROADS } from '../outskirts.js';
 import { classOf } from '../road-looks.js';
 import { HOUSE_PATHS } from './house-paths.js';
 import { PLAYGROUND } from './playground.js';
+import { SCHOOL_DOOR } from './school.js';
 import { STREET_THINGS } from './street-things.js';
 
 // The young among them are dressed as the campus is (looks-students.js); of their own are the elders, the children and whoever pushes a pram: each look more is one more body to hold.
@@ -25,15 +26,18 @@ const NAMED = new Set([WHO.walks, WHO.stays, WHO.children].flatMap(Object.keys))
 export const HOME_LOOKS = TODAY_LOOKS.filter(({ name }) => NAMED.has(name));
 
 // the doors of the houses, each at the beginning of its path, looking down it
-const doors = HOUSE_PATHS.map(({ line }) => {
-  const [[x, z], [toX, toZ]] = read(line);
-  return { x, z, yaw: Math.atan2(toX - x, toZ - z) };
-});
+const doors = [
+  ...HOUSE_PATHS.map(({ line }) => {
+    const [[x, z], [toX, toZ]] = read(line);
+    return { x, z, yaw: Math.atan2(toX - x, toZ - z) };
+  }),
+  SCHOOL_DOOR,
+];
 
 /** Their part of the campus, as a row of `outdoors.js`. */
 export const QUARTER = {
   ...{ name: 'quarter', within: [-60, -950, 330, -590], count: 90, who: WHO, doors },
-  rings: '62.4,-700.6 108.4,-694.6 154.6,-792.4 206.6,-889.4 243.6,-627.4 121.6,-655.2 27.4,-650.2',
+  rings: '62.4,-700.6 108.4,-694.6 154.6,-792.4 206.6,-889.4 243.6,-627.4 121.6,-655.2 27.4,-650.2 173.2,-733 206,-712.6',
   day: {
     // to work and to school at eight, home from five on, a stroll after supper
     out: [[6, 0.03], [7.6, 0.7], [8.6, 0.8], [9.6, 0.4], [15.5, 0.55], [17.5, 1], [20.5, 0.8], [22.5, 0.25], [24, 0.04]], // prettier-ignore

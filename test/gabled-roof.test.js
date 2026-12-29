@@ -2,6 +2,9 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { CityFaces } from '../geometry/builder/city-surface.js';
+import { buildOutside } from '../geometry/premises/building-outside.js';
+import { readBuilding } from '../geometry/premises/building-plan.js';
+import { buildingSolids } from '../geometry/premises/building-solids.js';
 import { gabledRoof } from '../geometry/premises/gabled-roof.js';
 
 const LONG = [[0, 0], [30, 0], [30, -12], [0, -12]], // prettier-ignore
@@ -33,7 +36,8 @@ test('its slopes look up, its gables out', () => {
   for (const {
     at: [x, y, z],
     looks,
-  } of corners.filter(({ looks: [, up] }) => Math.abs(up) < 0.05)) // prettier-ignore
+  } of corners.filter(({ looks: [, up] }) => Math.abs(up) < 0.05))
+    // prettier-ignore
     if (Math.abs(looks[0]) > 0.9) assert.ok(Math.sign(looks[0]) === Math.sign(x - 15), `${x} ${y} ${z}`);
     else assert.ok(Math.sign(looks[2]) === Math.sign(z + 6), `${x} ${y} ${z}`);
   assert.ok(
@@ -43,4 +47,22 @@ test('its slopes look up, its gables out', () => {
 
 test('sheet has its seams', () => {
   assert.ok(built(LONG, { surface: 'metal', seams: 0.5 }).count > built(LONG, { surface: 'metal' }).count + 100);
+});
+
+test('a house has one over its walls and nothing flat under it, and one can stand on its ridge', () => {
+  const hall = (outline, roof) =>
+      readBuilding({ name: 'Hall', outline, roof: { kind: 'gabled', slope: 0.5, eave: 0.5, ...roof }, storeys: [{ height: 5, rooms: { name: 'hall', doors: [{ at: [15, 0] }] } }] }), // prettier-ignore
+    building = hall(LONG),
+    { faces } = buildOutside(building),
+    { position, normal } = faces.parts(),
+    heights = Array.from({ length: position.length / 3 }, (_, i) => position[i * 3 + 1]),
+    solids = buildingSolids(building).filter(({ floor, y1 }) => floor && y1 > 5.2);
+  assert.ok(Math.abs(Math.max(...heights) - 8) < 0.01, `${Math.max(...heights)}`);
+  assert.ok(!heights.some((y, i) => y > 4.9 && y < 5.1 && normal[i * 4 + 1] > 120), 'a flat roof under it');
+  // the steps of its slopes run from gable to gable and end under the ridge
+  const top = solids.reduce((a, b) => (b.y1 > a.y1 ? b : a));
+  assert.ok(top.y1 > 7.3 && top.y1 <= 8.3, `${top.y1}`);
+  assert.ok(Math.max(...top.points.map(([x]) => x)) > 29.9 && Math.min(...top.points.map(([x]) => x)) < 0.1);
+  assert.ok(top.points.every(([, z]) => Math.abs(z + 6) < 1.2));
+  assert.throws(() => hall([...LONG, [-3, -6]]), /four corners/);
 });

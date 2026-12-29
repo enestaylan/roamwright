@@ -1,5 +1,5 @@
 /**
- * What the staff's quarter adds to the world as it is built: its courts with their fence, nets and masts, the glasshouse on its slope, and the shrubs under its trees.
+ * What the staff's quarter adds to the world as it is built: its courts with their fence, nets and masts, the glasshouse on its slope, the entrance of its school, and the shrubs under its trees.
  * @module
  */
 import { mulberry32 } from 'roamwright/math/numbers/random.js';
@@ -10,6 +10,7 @@ import { createWireMesh } from 'roamwright/rendering/towns/wire-mesh.js';
 import { createSheetGlass } from 'roamwright/rendering/towns/sheet-glass.js';
 import { buildCourts } from './courts.js';
 import { PLAYGROUND, PLAY_CLEAR } from './playground.js';
+import { buildSchool } from './school.js';
 import { SLOPE_SHEDS, buildSlope } from './slope.js';
 import { LOWER_RAIL } from './street-things.js';
 import { quarterPlants } from './wood.js';
@@ -27,17 +28,21 @@ export function showQuarter(world, { faces, uniforms, ...place }) {
     { trees, shrubs } = quarterPlants(place),
     { panels, nets, solids, glows } = buildCourts(faces, land.groundAt),
     slope = buildSlope(faces, land.groundAt),
+    school = buildSchool(faces, land.groundAt),
     play = buildPlayYard(faces, PLAYGROUND, land),
     rail = buildIronFence(faces, { ...IRON_FENCES.tube, ...LOWER_RAIL, heightAt: land.groundAt }),
     random = mulberry32(911);
-  group.add(createWireMesh([...panels, ...slope.panels, ...play.panels], { uniforms }), createSheetGlass(slope.panes, { uniforms }));
+  group.add(
+    createWireMesh([...panels, ...slope.panels, ...school.panels, ...play.panels], { uniforms }),
+    createSheetGlass(slope.panes, { uniforms }),
+  );
   group.add(createWireMesh(nets, { ...NET_WEAVE, uniforms }));
   return {
     trees,
     low: [...shrubs, ...slope.beds.map(([x, z]) => ({ x, z, size: 0.4 + 0.5 * random() }))].map(({ x, z, size }) => ({
       ...{ x, z, size, kind: 'underwood', turn: random() * 6.28 },
     })),
-    solids: [...solids, ...slope.solids, ...play.solids, ...rail.solids],
+    solids: [...solids, ...slope.solids, ...school.solids, ...play.solids, ...rail.solids],
     glows,
   };
 }

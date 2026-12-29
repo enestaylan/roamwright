@@ -1,16 +1,19 @@
-/** The staff's quarter of Bilkent: a wood as dense as it is, no stem in a wall or a road, its courts level with the land, and bays in all its car parks. */
+/** The staff's quarter of Bilkent: a wood as dense as it is, no stem in a wall or a road, its courts level with the land, its school with a dry yard before its steps, and bays in all its car parks. */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { plans } from '../examples/bilkent/buildings.js';
 import { HOUSES } from '../examples/bilkent/data/houses.js';
 import { campusGround } from '../examples/bilkent/ground.js';
 import { buildCourts } from '../examples/bilkent/lojmans/courts.js';
+import { buildSchool, schoolPlans } from '../examples/bilkent/lojmans/school.js';
 import { PARTS, quarterPlants } from '../examples/bilkent/lojmans/wood.js';
 import { PLAIN } from '../examples/bilkent/outskirts.js';
 import { BAYS, takenAt } from '../examples/bilkent/roads.js';
 import { CityFaces } from '../geometry/builder/city-surface.js';
 import { layCountry } from '../geometry/ground/laid-country.js';
+import { readBuilding } from '../geometry/premises/building-plan.js';
 import { readMapLine } from '../geometry/maps/map-features.js';
+import { bareLand } from '../examples/bilkent/levels.js';
 import { insidePolygon, polygonArea } from '../math/plane/polygon.js';
 
 const ground = campusGround(plans),
@@ -42,6 +45,25 @@ test('the tennis courts lie level, and their fence stands on them', () => {
   assert.equal(land.surfaceAt(137, -645), 'paint');
   for (const { foot } of panels) for (const [x, y, z] of foot) assert.ok(y - land.heightAt(x, z) < 2.3 && Math.abs(land.heightAt(x, z) - level) < 0.02, `${x}, ${z}`); // prettier-ignore
   assert.ok(solids.length > 6);
+});
+
+test('one goes up three steps into the school from its paved yard, under the canopy, and its walls stand in the ground', () => {
+  const houses = schoolPlans(bareLand).map(readBuilding),
+    [school, annex] = houses,
+    { panels, solids } = buildSchool(new CityFaces(), land.groundAt ?? land.heightAt);
+  assert.equal(school.name, 'Müzik ve Bale Okulu');
+  assert.ok(Math.abs(land.heightAt(177, -742.3) - annex.y) < 0.03, `the platform at ${land.heightAt(177, -742.3)}`);
+  assert.ok(Math.abs(land.heightAt(173.2, -742.3) - (annex.y - 0.48)) < 0.06, `the yard at ${land.heightAt(173.2, -742.3)}`);
+  assert.equal(land.surfaceAt(173.2, -739), 'flags');
+  const canopy = solids.find(({ floor, points }) => floor && insidePolygon(points, 177, -742.3));
+  assert.ok(canopy.y0 - annex.y > 2.4, 'one walks under it');
+  assert.ok(panels.length > 12);
+  // no door over the ground by more than a step, nor under it
+  for (const { doors, at, y, name } of houses)
+    for (const door of doors.filter(({ isOuter }) => isOuter)) {
+      const over = y - land.heightAt(at[0] + door.x, at[1] + door.z);
+      assert.ok(over > -0.05 && over < 0.35, `${name}: a door ${over.toFixed(2)} m over the ground at ${(at[0] + door.x).toFixed(0)}, ${(at[1] + door.z).toFixed(0)}`); // prettier-ignore
+    }
 });
 
 test('the car parks of the quarter have their bays, and the great ones of the odeon stand nearly empty', () => {

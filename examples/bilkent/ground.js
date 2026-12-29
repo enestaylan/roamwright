@@ -23,6 +23,7 @@ import { LEVELS, PRECINCT, bareLand, gradeCampus } from './levels.js';
 import { courtGround } from './lojmans/courts.js';
 import { coveredGround, quarterCover } from './lojmans/cover.js';
 import { PLAYGROUND } from './lojmans/playground.js';
+import { schoolGround, schoolSteps } from './lojmans/school.js';
 import { slopeGround } from './lojmans/slope.js';
 import { FAR_ROADS, ROUND_ROADS, courts, lakes, roadSheet } from './outskirts.js';
 import { onRoads } from './roads.js';
@@ -138,6 +139,7 @@ export function askedOfWays(plans) {
       doorsOut(plan, { leaveOut: rounds[i].sunk, onDecks: false, houses: plans }).filter(({ x, z, y }) => y - bareLand(x, z) < UP),
     );
   led = doors.flat();
+  rounds.push(schoolSteps()); // a closed house, whose doors lead nowhere
   return {
     ...{ rounds, doors },
     asked: {
@@ -167,6 +169,7 @@ export function campusGround(plans) {
     open = lakes(bareLand),
     tennis = courtGround(bareLand),
     slope = slopeGround(bareLand),
+    school = schoolGround(bareLand),
     play = playYardLand({ ...PLAYGROUND, y: bareLand(56, -706) }),
     fixed = [
       ...LEVELS.map(({ points, y }) => ({ points, y, blend: 3 })),
@@ -185,6 +188,7 @@ export function campusGround(plans) {
         edges: rounds.flatMap(({ brinks, grades }) => [...brinks, ...grades.flatMap(({ points, y }) => points.map(([x, z]) => [x, z, y]))]),
       }),
       ...landingsOf(flights, { cell: CELL, blend: 5 }),
+      ...school.grades,
       ...fixed,
       ...open.grades,
       ...tennis.grades,
@@ -218,6 +222,7 @@ export function campusGround(plans) {
       ...each(LAWNS, LAWN),
       coveredGround(),
       ...slope.areas,
+      ...school.areas,
       ...play.areas,
       ...courts(),
       ...tennis.areas,
