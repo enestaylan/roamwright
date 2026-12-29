@@ -5332,12 +5332,17 @@ update(1 / 60);
 
 ```js
 import { CityFaces } from 'roamwright/geometry/builder/city-surface.js';
-import { buildStop } from 'roamwright/geometry/towns/street-stop.js';
+import { buildStop, stopLanding, stopSolids } from 'roamwright/geometry/towns/street-stop.js';
 
 const faces = new CityFaces();
 faces.place({ x: 0, y: 0, z: 0, ax: 1, az: 0, nx: 0, nz: 1 });
 buildStop(faces); // of glass and steel, with a poster at its end
 buildStop(faces, { long: 3, back: 'boards', roof: 'arched', poster: false, paint: [0.02, 0.09, 0.05] }); // of timber, in a village
+const form = { frosted: [0.42, 0.41, 0.36], fascia: 0.36, poster: false };
+const frame = { x: 0, z: 0, ax: 1, az: 0, nx: 0, nz: 1 };
+const pad = stopLanding(frame, form, () => 0); // among the areas of layGround
+buildStop(faces, form); // the frame stands at pad.y
+const solids = stopSolids({ ...frame, y: pad.y }, form);
 buildStop(faces, { long: 0 }); // a post with a plate
 ```
 

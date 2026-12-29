@@ -546,3 +546,17 @@ test('both banks screen the housing and leave the walks, side mouths and stops o
     else assert.equal(closest.length, 0);
   }
 });
+
+test('every ring shelter and its bench stand level beside a walk graded to the bus', () => {
+  for (const { shelters } of STOPS)
+    for (const { x, z, ax, az, nx, nz, form } of shelters) {
+      const at = (u, v) => land.heightAt(x + ax * u + nx * v, z + az * u + nz * v);
+      const floor = at(0, 0);
+      for (const u of [-form.long / 2, 0, form.long / 2])
+        for (const v of [-form.deep / 2, 0, form.deep / 2])
+          assert.ok(Math.abs(at(u, v) - floor) < 0.001, `support at ${x},${z} off by ${at(u, v) - floor}`);
+      if (form.post) assert.ok(Math.abs(at(form.long / 2 + 0.32, form.deep / 2 - 0.05) - floor) < 0.001);
+      assert.ok(Math.abs(floor - at(0, 2)) < 0.04, `approach at ${x},${z}`);
+      assert.ok(Math.abs(at(0, 2) - at(0, 4) - 0.13) < 0.06, `kerb at ${x},${z}`);
+    }
+});

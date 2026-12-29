@@ -4,12 +4,17 @@
  *
  * ```js
  * import { CityFaces } from 'roamwright/geometry/builder/city-surface.js';
- * import { buildStop } from 'roamwright/geometry/towns/street-stop.js';
+ * import { buildStop, stopLanding, stopSolids } from 'roamwright/geometry/towns/street-stop.js';
  *
  * const faces = new CityFaces();
  * faces.place({ x: 0, y: 0, z: 0, ax: 1, az: 0, nx: 0, nz: 1 });
  * buildStop(faces); // of glass and steel, with a poster at its end
  * buildStop(faces, { long: 3, back: 'boards', roof: 'arched', poster: false, paint: [0.02, 0.09, 0.05] }); // of timber, in a village
+ * const form = { frosted: [0.42, 0.41, 0.36], fascia: 0.36, poster: false };
+ * const frame = { x: 0, z: 0, ax: 1, az: 0, nx: 0, nz: 1 };
+ * const pad = stopLanding(frame, form, () => 0); // among the areas of layGround
+ * buildStop(faces, form); // the frame stands at pad.y
+ * const solids = stopSolids({ ...frame, y: pad.y }, form);
  * buildStop(faces, { long: 0 }); // a post with a plate
  * ```
  *
@@ -28,6 +33,8 @@ import { SIDE, SURFACE } from '../builder/city-surface.js';
  * @property {number} [high=2.4] How high its roof hangs over the pavement, metres.
  * @property {'flat' | 'arched'} [roof='flat']
  * @property {'panes' | 'boards' | null} [back='panes'] What is behind who waits: a frame of panes, boards, or nothing.
+ * @property {number[]} [frosted] Linear colour of opaque diffusing sheets in the pane frames, also across each open end.
+ * @property {number} [fascia=0] Depth in metres of the painted board under the front eave.
  * @property {boolean} [bench=true]
  * @property {boolean} [poster=true] Whether a poster stands at its end, lit by night.
  * @property {boolean} [lit=true] Whether there is a light under the roof.
@@ -74,7 +81,8 @@ const PALE = [0.78, 0.78, 0.74],
       [0.85, 0.3, 0.12],
     ],
   ],
-  BENCH = { high: 0.46, deep: 0.36, from: 0.12 }, // metres: how high one sits, how deep, and how far from the back
+  PAD = { surface: 'concrete', colour: 0xb6b3a8, wear: 0.45 },
+  BENCH = { high: 0.46, deep: 0.36, from: 0.12, span: 0.58 }, // metres: how high one sits, how deep, and how far from the back
   POST = { high: 2.9, before: 0.32 }; // how high the post is, and how far before the shelter's end it stands
 
 /**
@@ -87,26 +95,44 @@ const PALE = [0.78, 0.78, 0.74],
 export function stopPlaces(form = {}) {
   const { long, deep, bench } = { ...STOP_FORM, ...form },
     seats = bench ? Math.floor((long * 0.55) / 0.6) : 0,
-    places = Math.max(2, Math.floor((long + 2.2) / 0.8));
+    places = Math.max(2, Math.floor((long + 2.2) / 0.8)),
+    stands = Array.from({ length: places }, (_, i) => [(i - (places - 1) / 2) * 0.8, deep * (i % 2 ? 0.18 : 0.36)]);
   return {
     sits: Array.from({ length: seats }, (_, i) => [(i - (seats - 1) / 2) * 0.6, -deep / 2 + BENCH.from + BENCH.deep / 2]),
-    stands: Array.from({ length: places }, (_, i) => [(i - (places - 1) / 2) * 0.8, deep * (i % 2 ? 0.18 : 0.36)]),
+    stands: form.frosted ? stands.filter(([u]) => Math.abs(Math.abs(u) - long / 2) > 0.38) : stands,
   };
 }
 
-function shelterBack(faces, { long, deep, high, back, paint }) {
-  const half = long / 2,
-    rear = -deep / 2,
-    bays = Math.max(1, Math.round(long / 1.4));
+function uprights({ long, frosted }) {
+  const bays = Math.max(1, Math.round(long / (frosted ? 1.05 : 1.4)));
+  return Array.from({ length: bays + 1 }, (_, i) => -long / 2 + (long * i) / bays);
+}
+
+function shelterBack(faces, form) {
+  const { long, deep, high, back, paint, frosted, poster } = form,
+    half = long / 2,
+    rear = -deep / 2;
   faces.use(SURFACE.metal, paint, 0.3);
-  for (let i = 0; i <= bays; i++) {
-    const u = -half + (long * i) / bays;
+  for (const u of uprights(form)) {
     faces.slab([u - 0.03, u + 0.03], [0, high], [rear - 0.03, rear + 0.03], SIDE.all);
   }
   if (back === 'boards') {
     faces.use(SURFACE.wood, OAK, 0.6);
     for (let v = 0.12; v < high - 0.3; v += 0.2) faces.slab([-half, half], [v, v + 0.185], [rear - 0.012, rear + 0.012], SIDE.all);
   } else if (back === 'panes') {
+    if (frosted) {
+      const sill = 0.38,
+        top = high - 0.12,
+        front = deep / 2 - 0.085;
+      const ends = poster ? [half] : [-half, half];
+      for (const u of ends)
+        for (const v of [sill, top]) faces.slab([u - 0.025, u + 0.025], [v - 0.025, v + 0.025], [rear, front], SIDE.all);
+      for (const v of [sill, top]) faces.slab([-half, half], [v - 0.025, v + 0.025], [rear - 0.025, rear + 0.025], SIDE.all);
+      faces.use(SURFACE.panel, frosted, 0.36);
+      faces.slab([-half, half], [sill, top], [rear - 0.009, rear + 0.009], SIDE.front | SIDE.back);
+      for (const u of ends) faces.slab([u - 0.009, u + 0.009], [sill, top], [rear, front], SIDE.right | SIDE.left);
+      return;
+    }
     // the glass itself is clear, and all one sees of it is its frame and the band of pale marks that keeps people from walking into it
     for (const v of [0.14, high - 0.3]) faces.slab([-half, half], [v, v + 0.035], [rear - 0.02, rear + 0.02], SIDE.all);
     faces.use(SURFACE.paint, PALE, 0.2);
@@ -114,7 +140,7 @@ function shelterBack(faces, { long, deep, high, back, paint }) {
   }
 }
 
-function shelterRoof(faces, { long, deep, high, roof, lit, paint, cover }) {
+function shelterRoof(faces, { long, deep, high, roof, lit, paint, cover, fascia }) {
   const half = long / 2 + 0.12,
     [rear, front] = [-deep / 2 - 0.08, deep / 2 + 0.16];
   faces.use(SURFACE.metal, cover ?? paint, 0.35);
@@ -133,6 +159,10 @@ function shelterRoof(faces, { long, deep, high, roof, lit, paint, cover }) {
     faces.slab([-half, half], [high - 0.03, high + 0.06], [front - 0.03, front], SIDE.all);
     faces.slab([-half, half], [high - 0.03, high + 0.06], [rear, rear + 0.03], SIDE.all);
   } else faces.slab([-half, half], [high, high + 0.11], [rear, front], SIDE.all);
+  if (fascia > 0) {
+    faces.use(SURFACE.metal, paint, 0.28);
+    faces.slab([-half, half], [high - fascia, high + 0.065], [front - 0.25, front + 0.01], SIDE.all);
+  }
   if (!lit) return;
   faces.use(SURFACE.lamp, WHITE, 0);
   faces.slab([-half * 0.8, half * 0.8], [high - 0.025, high - 0.004], [-0.05, 0.05], SIDE.all - SIDE.top);
@@ -167,8 +197,7 @@ function poster(faces, { long, deep, paint }) {
 export function buildStop(faces, form = {}) {
   const whole = { ...STOP_FORM, ...form },
     { long, deep, high, bench, plate } = whole,
-    end = long / 2 + (long ? POST.before : 0),
-    front = long ? deep / 2 - 0.05 : 0;
+    [end, front] = postOf(whole);
   if (whole.post || !long) {
     faces.use(SURFACE.metal, whole.paint, 0.35);
     faces.drum([end, 0, front], POST.high, [0.04, 0.035], 8);
@@ -185,10 +214,84 @@ export function buildStop(faces, form = {}) {
   if (whole.poster) poster(faces, whole);
   if (!bench) return;
   const rear = -deep / 2 + BENCH.from,
-    half = long * 0.29;
+    half = (long * BENCH.span) / 2;
   faces.use(SURFACE.metal, whole.paint, 0.4);
   for (const u of [-half * 0.8, half * 0.8]) faces.slab([u - 0.03, u + 0.03], [0, BENCH.high - 0.04], [rear + 0.12, rear + 0.2], SIDE.all);
   faces.use(SURFACE.wood, OAK, 0.4);
   for (let i = 0; i < 3; i++)
     faces.slab([-half, half], [BENCH.high - 0.04, BENCH.high], [rear + i * 0.125, rear + i * 0.125 + 0.11], SIDE.all);
+}
+
+/**
+ * @typedef {object} StopFrame
+ * @property {number} x Centre, metres east.
+ * @property {number} z Centre, metres south.
+ * @property {number} ax Along the shelter, east component.
+ * @property {number} az Along the shelter, south component.
+ * @property {number} nx Towards the street, east component.
+ * @property {number} nz Towards the street, south component.
+ */
+function footprint({ x, z, ax, az, nx, nz }, left, right, back, front) {
+  const at = (u, v) => [x + ax * u + nx * v, z + az * u + nz * v];
+  return [at(left, back), at(right, back), at(right, front), at(left, front)];
+}
+
+/**
+ * A level slab under the frame and seat. It meets the sloping pavement in the middle of its front edge.
+ * @param {StopFrame} frame Centre and unit directions along the shelter and towards the street.
+ * @param {StopForm} form As for `buildStop`.
+ * @param {(x:number,z:number)=>number} heightAt The pavement before laying the slab.
+ * @param {object} [options]
+ * @param {number[]} [options.ends=[0.55,0.55]] Metres past the left and right ends of the shelter.
+ * @param {number} [options.apron=0.5] Metres in front of and behind the shelter.
+ * @returns {object} An area for `layGround`, with the height `y` at which to place the frame.
+ */
+export function stopLanding(frame, form, heightAt, { ends = [0.55, 0.55], apron = 0.5 } = {}) {
+  const { long, deep } = { ...STOP_FORM, ...form },
+    left = -long / 2 - ends[0],
+    right = long / 2 + ends[1],
+    reach = deep / 2 + apron,
+    y = heightAt(frame.x + frame.nx * reach, frame.z + frame.nz * reach);
+  return { ...PAD, points: footprint(frame, left, right, -reach, reach), y };
+}
+
+const postOf = ({ long, deep }) => [long / 2 + (long ? POST.before : 0), long ? deep / 2 - 0.05 : 0];
+
+/**
+ * What blocks a walker: screen, bench, end panels and sign.
+ * @param {StopFrame & { y:number }} frame As for `stopLanding`, with the floor height.
+ * @param {StopForm} [form] As for `buildStop`.
+ * @returns {object[]} Footprints with bottom and top heights for `addHouses`.
+ */
+export function stopSolids(frame, form = {}) {
+  const whole = { ...STOP_FORM, ...form },
+    { long, deep, high, bench, back, poster, frosted, post } = whole,
+    half = long / 2,
+    rear = -deep / 2,
+    front = deep / 2,
+    block = (a, b, c, d, h) => ({ points: footprint(frame, a, b, c, d), y0: frame.y - 0.1, y1: frame.y + h }),
+    solids = [];
+  if (post || !long) {
+    const [u, v] = postOf(whole);
+    solids.push(block(u - 0.04, u + 0.04, v - 0.04, v + 0.04, POST.high));
+  }
+  if (!long) return solids;
+  if (back) solids.push(block(-half, half, rear - 0.03, rear + 0.03, high));
+  else for (const u of uprights(whole)) solids.push(block(u - 0.03, u + 0.03, rear - 0.03, rear + 0.03, high));
+  if (bench)
+    solids.push(block((-long * BENCH.span) / 2, (long * BENCH.span) / 2, rear + BENCH.from, rear + BENCH.from + BENCH.deep, BENCH.high));
+  for (const side of [-1, 1]) {
+    const u = side * half,
+      hasPoster = side < 0 && poster;
+    solids.push(
+      block(
+        u - 0.035,
+        hasPoster ? u + 0.14 : u + 0.035,
+        hasPoster || (back === 'panes' && frosted) ? rear : front - 0.12,
+        front - 0.02,
+        high,
+      ),
+    );
+  }
+  return solids;
 }
