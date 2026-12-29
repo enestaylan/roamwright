@@ -117,7 +117,7 @@ export function createWalkInBuilding({ plan, around = plan.around, kit, parent, 
   // the clear panes are the same faces, of which each mesh draws its own
   for (const name of ['position', 'normal']) before.geometry.setAttribute(name, behind.geometry.getAttribute(name));
   before.geometry.setIndex(behind.geometry.index.clone());
-  behind.geometry.index.keeps = true; // which panes it draws changes as the rooms behind them come and go (`glaze`)
+  for (const { geometry } of [behind, before]) geometry.index.keeps = true; // written anew whenever a room is drawn or let go
   before.geometry.boundingSphere = behind.geometry.boundingSphere;
   behind.castShadow = before.castShadow = before.receiveShadow = false;
   before.renderOrder = 2;
