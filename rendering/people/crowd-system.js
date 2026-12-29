@@ -27,6 +27,7 @@ import { createCrowdPoser } from '../../motion/crowds/crowd-pose.js';
 import { createCrowdBatches } from './crowd-batches.js';
 import { createHerdRenderer, createHerdSkins } from '../animals/crowd-herd.js';
 import { createCrowdHeads } from './crowd-heads.js';
+import { createNearWalkers } from './near-walkers.js';
 import { createThingsAtHand } from './things-at-hand.js';
 import { createCrowdUpdater } from './crowd-update.js';
 import { registerCrowd } from './crowd-register.js';
@@ -89,7 +90,7 @@ import { createFigureAssembler } from './figure-skeleton.js';
  * @param {{ value: THREE.Color } | null} [config.roomLight=null] The light of the rooms those `inRoom` are in (crowd-room-light.js); without it nobody is lit by any.
  * @param {object | null} [config.nearHeads=null] Gives the few nearest the eye the head a known person has: `createMaterials` and `order`, and `count`,
  *   `whole` and `within` if others than usual are wanted (`createCrowdHeads`); everybody within `whole` metres while `getDetailScale` is over 1. Left out, everybody keeps their body's plain one.
- * @returns {object} Crowd system handle with `crowds`, `addCrowd`, `batches`, `poseTexture`, `herdSkins`, `herdRenderer`, `streetBeasts`, `beastsAbout`, `beastsLed`, `beastsAtRest`, `alarms`, `visibility`, `crowdPose`, `build`, `heads`, `createUpdater`, `updater`, `updateCrowds`, `inSight` (the share of those near before the camera in the last frame who stood there as themselves, 0 to 1), `orderLooksAround`, and `dispose`.
+ * @returns {object} Crowd system handle with `crowds`, `near` (who walks near the lens, `createNearWalkers`), `addCrowd`, `batches`, `poseTexture`, `herdSkins`, `herdRenderer`, `streetBeasts`, `beastsAbout`, `beastsLed`, `beastsAtRest`, `alarms`, `visibility`, `crowdPose`, `build`, `heads`, `createUpdater`, `updater`, `updateCrowds`, `inSight` (the share of those near before the camera in the last frame who stood there as themselves, 0 to 1), `orderLooksAround`, and `dispose`.
  */
 export function createCrowdSystem({
   scene,
@@ -211,7 +212,8 @@ export function createCrowdSystem({
     return batches.buildCrowdBatches(fars, crowds);
   }
 
-  const things = createThingsAtHand({ parent: scene, createMaterial: createThingMaterial });
+  const near = createNearWalkers(),
+    things = createThingsAtHand({ parent: scene, createMaterial: createThingMaterial });
   let activeUpdater = null;
   function createUpdater(overrides = {}) {
     const {
@@ -240,6 +242,7 @@ export function createCrowdSystem({
       herds: { ...resolvedHerdRenderer, orderHerd: herdSkins.orderHerd },
       nearHeads: heads,
       things,
+      near,
       ...updaterOptions,
       ...rest,
     });
@@ -266,6 +269,7 @@ export function createCrowdSystem({
 
   return {
     crowds,
+    near,
     addCrowd,
     batches,
     heads,

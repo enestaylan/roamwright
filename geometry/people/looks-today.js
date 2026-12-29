@@ -60,6 +60,7 @@ const tucked = { hem: 0.97 },
  *   (`warm`, `cool`, `cold`) and the quarter (`office`, `shops`, `homes`), multiplied.
  * @property {boolean} [onlyOutside] Nobody who is in a room (`inRooms` of a world's movers) is dressed so.
  * @property {number} [skin] The colour of all of their skin, 0xrrggbb, in place of their people's: somebody painted from head to foot.
+ * @property {[number, number]} [ageRange] Youngest and oldest of the other wearers of this look, on the same scale as `age` (0 at 18, 1 at 80).
  * @property {boolean} [fem] A woman; `child`, `hairStyle`, `beard`, `age`, `w`, `h`, `belly` and `waist` as any figure's look has them.
  */
 
