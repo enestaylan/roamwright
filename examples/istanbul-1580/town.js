@@ -79,13 +79,15 @@ const NEAR = 125, // metres from the tower within which one can walk: houses are
 export const TOWER_1580 = Object.freeze({
   wide: TOWER.radius * 2,
   high: 40,
-  narrows: 0.955,
-  wall: 0x9c9284,
+  narrows: TOWER.topRadius / TOWER.radius,
+  wall: TOWER.stone[2],
   sunk: 5,
-  bands: TOWER.bricks.map(up => ({ up, high: 0.75 })),
+  // The repair begins at the upper course. Both courses read as fine lines in the surviving shaft.
+  parts: { shaft: { wall: TOWER.stone[0], stretches: [{ from: TOWER.bricks[1], stone: TOWER.stone[2] }] } },
+  bands: TOWER.bricks.map((up, i) => ({ up, high: i ? 0.28 : 0.15, stone: 0xa68068 })),
   windows: [
-    { up: 7, count: 7, wide: 0.26, high: 1.5, stray: 1.4 },
-    { up: 20.5, count: 7, wide: 0.3, high: 1.4, stray: 0.8 },
+    { up: 7, count: 7, wide: 0.26, high: 0.75, stray: 1.4 },
+    { up: 20.5, count: 7, wide: 0.3, high: 0.8, stray: 0.8 },
     { up: 26.5, count: 10, wide: 1.15, high: 2.5, head: 'pointed', trim: 0xa06a52 },
     { up: 33.2, count: 12, wide: 0.7, high: 0.7, head: 'hole' },
   ],
