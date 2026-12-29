@@ -171,7 +171,7 @@ export function createWorldPage({
   mount.append(element);
 
   const rows = [
-    ...(quality?.chooseQuality ? [qualitySetting(quality)] : []),
+    ...(quality?.chooseQuality ? [qualitySetting(quality, { tell: text => edges.say(text) })] : []),
     ...(sky?.setHour
       ? daySettings({
           get: () => sky.getHour() / 24,
