@@ -21,7 +21,7 @@ import { carsInBays, solidsOfCars } from '../rendering/vehicles/street-traffic-v
 import { RESEARCH } from '../examples/bilkent/data/research.js';
 import { HOUSES } from '../examples/bilkent/data/houses.js';
 import { PAGES } from '../examples/bilkent/pages.js';
-import { places, views } from '../examples/bilkent/place.js';
+import { groups, places, views } from '../examples/bilkent/place.js';
 import { researchVisitors } from '../examples/bilkent/life/research.js';
 import { footNet, islandsOf } from '../motion/towns/foot-net.js';
 import { createPlacePeople } from '../motion/towns/place-people.js';
@@ -30,6 +30,7 @@ import { readBuilding } from '../geometry/premises/building-plan.js';
 import { groundAround, layAround } from '../geometry/premises/around-house.js';
 import { insidePolygon } from '../math/plane/polygon.js';
 import { standClosedHouses } from '../rendering/premises/closed-houses.js';
+import { createPlaceAddresses } from '../runtime/pages/place-addresses.js';
 
 test('the west steps of NANOTAM and the north steps of UNAM lead to the closed doors marked on the campus', () => {
   const closed = closedPlans(Object.keys(BUILDINGS));
@@ -320,19 +321,18 @@ test('research visitors stay on their own side of the building, clear of parked 
 });
 
 test('both research pages look towards their own entrance from clear of the buildings and pedestrian routes', () => {
+  const addresses = createPlaceAddresses([...places, ...groups]);
   for (const [file, slug] of [
     ['nanotam', 'nanotam'],
     ['su', 'unam-su'],
   ]) {
     const { name } = RESEARCH[file],
-      page = PAGES.places.find(row => row.slug === slug),
-      place = places.find(row => row.name === name),
+      place = addresses.find(`location/${slug}`),
       view = views.find(row => row.place === name),
       entry = entrances.find(row => row.house.file === file),
       [x, , z] = view.eye;
-    assert.equal(page.name, place.name);
-    assert.equal(view.name, page.view);
-    assert.deepEqual(page.at, [place.x, place.z]);
+    assert.ok(PAGES.places.some(row => row.slug === slug));
+    assert.equal(place.name, name);
     assert.ok(view.fly && Math.hypot(view.look[0] - entry.x, view.look[2] - entry.z) < 2.5);
     assert.ok(!HOUSES.some(({ line }) => insidePolygon(readMapLine(line), x, z)));
     for (const { ways } of researchVisitors(() => 0))

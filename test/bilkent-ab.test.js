@@ -3,11 +3,12 @@ import test from 'node:test';
 import plan from '../examples/bilkent/buildings/ab.js';
 import { HOUSES_READ } from '../examples/bilkent/life/staff.js';
 import { PAGES } from '../examples/bilkent/pages.js';
-import { places, views } from '../examples/bilkent/place.js';
+import { groups, places, views } from '../examples/bilkent/place.js';
 import { readBuilding } from '../geometry/premises/building-plan.js';
 import { buildCell } from '../geometry/premises/room-faces.js';
 import { fitRoom } from '../geometry/premises/room-fittings.js';
 import { houseJobs } from '../motion/towns/house-people.js';
+import { createPlaceAddresses } from '../runtime/pages/place-addresses.js';
 
 const building = readBuilding(plan);
 
@@ -69,13 +70,12 @@ test('half the seminar rooms have a teacher with space to stand before the desks
   for (const { y } of building.storeys) assert.ok(groups.some(group => group.floor === building.y + y && group.count > 0));
 });
 
-test('AB has a single page and a view looking towards its mapped entrance', () => {
+test('AB has a single page at its own address and a view looking towards its mapped entrance', () => {
+  const addresses = createPlaceAddresses([...places, ...groups]);
   const pages = PAGES.places.filter(row => row.slug === 'ab');
   assert.equal(pages.length, 1);
-  const [page] = pages,
-    place = places.find(row => row.name === page.name),
-    view = views.find(row => row.name === page.view);
-  assert.ok(Math.hypot(page.at[0] - place.x, page.at[1] - place.z) < 1);
-  assert.equal(view.place, place.name);
+  const place = addresses.find('location/ab'),
+    view = views.find(row => row.place === 'AB');
+  assert.equal(place.name, 'AB');
   assert.deepEqual([view.look[0], view.look[2]], plan.at);
 });

@@ -20,6 +20,10 @@ if [ "${1:-}" = --build ]; then
   }
   # a package's own comments are not ours to mend, and TypeDoc's count of all of them says nothing here
   ours=$(echo "$said" | sed "s/$(printf '\033')\[[0-9;]*m//g" | grep -v -e 'node_modules/' -e '^\[warning\] Found ' | grep . || true)
+  # a link TypeDoc cannot read it leaves as it was written, without a word
+  if [ -z "$ours" ] && [ "$emit" = docs ]; then
+    ours=$(node --input-type=module -e 'import { deadLinks } from "./scripts/sitemap.mjs"; for (const line of deadLinks("build/docs")) console.log(line)')
+  fi
   [ -z "$ours" ] && exit 0
   echo "$ours" >&2
   echo "docs-check: mend the comments named above; the top of scripts/docs-check.sh says how a link is written" >&2
