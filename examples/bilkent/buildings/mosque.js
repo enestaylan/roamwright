@@ -4,6 +4,7 @@
  *
  * @module
  */
+import { mulberry32 } from 'roamwright/math/numbers/random.js';
 import * as inside from '../mosque-inside.js';
 
 const STONE = { surface: 'travertine', colour: 0xd8ccb4, wear: 0.3 },
@@ -387,8 +388,7 @@ export const around = {
   things: [
     { thing: 'starRoundel', wide: 1.35, points: 12, skip: 5, of: 'iron', color: 0xb8923e, figure: 0x5c431c, y: 2.35, places: both([[2.75, COURT.south - 0.02, Math.PI]]) }, // prettier-ignore
     { thing: 'starRoundel', wide: 1.2, points: 12, skip: 5, of: 'iron', color: 0xb8923e, figure: 0x5c431c, y: 3.1, places: both([[4.55, -72.72, Math.PI]]) }, // prettier-ignore
-    { thing: 'planter', wide: 2.3, high: 0.5, wall: 0.16, of: 'polished', color: BLACK, plant: { shape: 'box', wide: 1.9, deep: 1.9, high: 0.3, stem: 0, shaggy: 0.2, leaf: 0x46593a }, places: both([[5.4, -33.4], [5.4, -43.8]]) }, // prettier-ignore
-    { thing: 'leafTree', high: 5.6, thick: 0.24, y: 0.4, leaves: { long: 0.11, wide: 1.9 }, crown: { long: 0.11, wide: 2 }, places: both([[5.4, -33.4, 0.4], [5.4, -43.8, 2.1]]) }, // prettier-ignore
+    { thing: 'planter', wide: 2.3, high: 0.5, wall: 0.16, of: 'polished', color: BLACK, plant: { shape: 'ball', wide: 2.05, high: 0.42, stem: 0, long: 0.08, shaggy: 0.45, leaf: 0x46593a }, places: both([[5.4, -33.4], [5.4, -43.8]]) }, // prettier-ignore
     { thing: 'brimBasin', wide: 1.5, deep: 6.6, high: 0.36, color: BLACK, places: both([[5.4, -38.6]]) },
     { thing: 'drumSeat', wide: 0.46, high: 0.45, of: 'polished', color: BLACK, places: both([-31.5, -33.3, -35.1, -36.9, -40.3, -42.1, -43.9, -45.7].map(z => [8.7, z])) }, // prettier-ignore
     { thing: 'plinth', wide: 2.3, deep: 0.85, high: 0.95, of: 'polished', color: BLACK, places: [[17.4, -36.2, 0], [17.4, -39.2, 0], [17.4, -42.2, 0]] }, // prettier-ignore
@@ -402,6 +402,21 @@ export const around = {
     },
   ],
 };
+
+// trees set by hand in a piece of ground, `apart` metres from one another, never in a line
+function* scattered([x0, z0, x1, z1], apart, seed) {
+  const random = mulberry32(seed);
+  for (let x = x0; x < x1; x += apart)
+    for (let z = z0; z < z1; z += apart) if (random() < 0.8) yield [x + random() * apart, z + random() * apart];
+}
+
+/** What grows there: four round crowns in the court's black beds, pines towards the boulevard, the young trees of the park in the west. `[x, z]` in the plan's frame. */
+export const trees = [
+  { kind: 'broadleaf', size: 0.5, places: both([[5.4, -33.4], [5.4, -43.8]]).map(([x, z]) => [x, z]) }, // prettier-ignore
+  { kind: 'pine', size: 0.95, places: [...scattered([-24, 46, 72, 84], 8, 3), ...scattered([60, -58, 88, 46], 8.5, 5)] },
+  { kind: 'conifer', size: 0.7, places: [...scattered([-88, -20, -58, 44], 15, 7), ...scattered([-70, -112, 60, -98], 14, 9)] },
+  { kind: 'broadleaf', size: 0.45, places: scattered([-86, -96, -52, 40], 12, 11) },
+];
 
 /** Where one sees it best: `eye` and `look` as `[x, height over its ground floor, z]` in the plan's frame. */
 export const views = [

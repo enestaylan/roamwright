@@ -406,7 +406,7 @@ await createWorld({
 
 A house can also be put together from walls and roofs that are there, with a `recipe` in place of `form`: [Make a house of your own](make-a-house.md).
 
-A house looks at the nearest road unless `rot` turns it. Trees keep off the roads, the houses and what a visitor sees first; a `clearAt: (x, z) => ...` of your own in `trees` adds to that.
+A house looks at the nearest road unless `rot` turns it. Trees keep off the roads, the houses and what a visitor sees first; a `clearAt: (x, z) => ...` of your own in `trees` adds to that. Trees that have their place, in a court or before a door, are `at: [{ x, z, size, kind }]`, beside the `count` that grows by itself, or alone with `count: 0`.
 
 **Machines** work by themselves: `machines: [{ kind: 'jibCrane', x: 6, z: -12 }, { kind: 'gate', x: 0, z: 40 }]` stands a crane that lifts its load and swings it round, and a gate that opens at six and shuts at eight. One walks through it only while it is open. [Make a machine](make-a-machine.md#what-turns-lifts-and-opens) has the kinds there are, how to change one, and how to make your own.
 

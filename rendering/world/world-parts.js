@@ -50,7 +50,7 @@ export const WORLD_PARTS = Object.freeze({
   houses: row('standHomes', 'houses', 'styles', 'walls', 'roofs', 'seed', 'lamplight', 'materials'),
   machines: row('standWorldMachines', 'list', 'meshes'),
   lamps: row('standWorldLamps', 'list', 'every', 'color', 'light', 'reach', 'posts', 'halo', 'iron'),
-  trees: row('standWorldTrees', 'size', 'count', 'kinds', 'clearAt', 'seed'),
+  trees: row('standWorldTrees', 'size', 'count', 'kinds', 'at', 'clearAt', 'seed'),
   grass: row('growGrass', 'flowers', 'reach', 'clearAt', 'seed'),
   people: row('standWorldPeople', 'count', 'list', 'clothes', 'kind', 'clearAt', 'seed', 'crowds', 'createCrowds', 'movers', 'beasts'),
   sky: row('createWorldSky', 'hour', 'dayMinutes', 'weather', 'clouds', 'sees', 'wind', 'palette', 'day', 'seed'),

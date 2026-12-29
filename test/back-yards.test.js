@@ -86,6 +86,7 @@ test('a tree stands in its own place, besides those that chance strews', () => {
   const at = [{ x: 4, z: -9, size: 0.6 }, { x: 40, z: 12 }], // prettier-ignore
     among = { parent: new Group(), camera: new PerspectiveCamera(), groundAt: () => 0, kinds: ['olive'], size: 200, seed: 3 };
   assert.deepEqual(standWorldTrees({ ...among, count: 0, at }).places, [{ x: 4, z: -9 }, { x: 40, z: 12 }]); // prettier-ignore
+  assert.throws(() => standWorldTrees({ ...among, count: 0, at: [{ x: 4, z: -9, kind: 'palm' }] }), /"palm"/);
   const { places } = standWorldTrees({ ...among, count: 12, at });
   assert.ok(places.length > 2 && places.length <= 14);
 });

@@ -28,6 +28,9 @@ const asked = new URLSearchParams(location.search),
     level: 0, // its ground floor's, for a cellar lies in a pit of the land
     fly: false,
   })),
+  grown = (file.trees ?? []).flatMap(({ kind, size, places }) =>
+    [...places].map(([x, z]) => ({ kind, size, x: put([x, 0, z])[0], z: put([x, 0, z])[2] })),
+  ),
   [{ eye, look }] = views;
 let premises;
 
@@ -39,7 +42,8 @@ window.world = await createWorld({
   sky: { hour, dayMinutes: 0 },
   people: peopleOf(name, plan, hour),
   workers: { script: new URL('./worker.js', import.meta.url) },
-  trees: false,
+  // what grows there, where its file says so
+  trees: file.trees ? { count: 0, kinds: [...new Set(grown.map(({ kind }) => kind))], at: grown } : false,
   map: { sheet: { floor: () => premises?.floor() ?? null } }, // in the house, the rooms of the storey one stands on
   land: given =>
     createLaidLand({

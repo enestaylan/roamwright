@@ -39,7 +39,8 @@ const TRIES = 30, // for each tree
  * @param {[number, number]} [options.middle=[0, 0]] Its middle, `[x, z]`: elsewhere for a far shore's own trees.
  * @param {number} [options.count=500] How many trees.
  * @param {string[]} [options.kinds=['broadleaf', 'conifer']] Names of {@link WORLD_TREES}; those beside each other in the list mix most.
- * @param {{ x: number, z: number, size?: number }[]} [options.at=[]] Trees that have their place, besides those: in a yard, at a well; `size` 1 unless given.
+ * @param {{ x: number, z: number, size?: number, kind?: string }[]} [options.at=[]] Trees that have their place, besides those: in a yard, at a well; `size` 1 unless given,
+ *   `kind` one of `kinds`, left to chance unless given.
  * @param {(x: number, z: number) => boolean} [options.clearAt] Whether a tree may stand there.
  * @param {number} [options.seed=0] Decides what is left to chance; the world's own unless given.
  * @param {object | null} [options.workers=null] A pool (`createWorldWorkers`) that takes the trees' pictures for the distance; else the page does.
@@ -71,9 +72,12 @@ export function standWorldTrees({
     trees = createTrees({ hash, ...createPlantTints({ vnoise: noise.vnoise, hash }), seed }),
     numbers = [],
     places = [];
-  for (const { x, z, size: share = 1 } of at) {
+  for (const { x, z, size: share = 1, kind } of at) {
+    if (kind && !kinds.includes(kind))
+      throw new TypeError(`standWorldTrees: a tree in its place is a "${kind}", which \`kinds\` does not name: ${kinds.join(', ')}`);
     places.push({ x, z });
-    numbers.push(x, 0, z, share * (0.8 + random() * 0.4), random() * 0.999);
+    const [grows, own] = [random(), random() * 0.999];
+    numbers.push(x, 0, z, share * (0.8 + grows * 0.4), kind ? (kinds.indexOf(kind) + 0.5) / kinds.length : own);
   }
   for (let tries = 0; places.length < count + at.length && tries < count * TRIES; tries++) {
     const [x, z] = [east + (random() - 0.5) * size * 0.98, south + (random() - 0.5) * size * 0.98],
