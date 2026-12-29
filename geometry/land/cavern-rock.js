@@ -3,7 +3,13 @@
  * sagging cavern roofs, domed caverns with ceiling shafts and entry gaps, and hexagonal crystal
  * clusters and cavern mineral columns. Pure geometry assembly into a `GB` builder; worker-safe.
  *
+ * ```js
+ * buildRockWall(into, { from: [0, 0], to: [10, 0], y0: 0, y1: 5, normal: [0, 1], doors: [[0.3, 0.5, 2.5]] });
+ * buildRockDome(into, { cx: 20, cz: 10, floor: 0, radius: 10, height: 9, hole: 2, through: 2.5, gap: [0.5, 1.2] });
+ * ```
+ *
  * @level part
+ * @need a cave to walk about in, with walls and a roof of rock and crystals
  * @module
  */
 

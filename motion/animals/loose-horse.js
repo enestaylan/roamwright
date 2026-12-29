@@ -3,7 +3,13 @@
  * horses (mount-actions.js) are led by the same step as those a scene's forecast has (saddle-forecast.js).
  * Metres, radians and seconds. Pure: no Three.js, no DOM.
  *
+ * ```js
+ * const horses = createLooseHorses();
+ * const slowing = slowsFrom(9); // metres a second lost in a second
+ * ```
+ *
  * @level part
+ * @need a horse led by the bridle, or running off without its rider
  * @module
  */
 import { cycleDelta } from '../../math/numbers/periodic.js';

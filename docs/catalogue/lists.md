@@ -26,18 +26,19 @@ In `roads`.
 
 In `land.areas`.
 
-| Field    | Holds           | What it is                                                          |
-| -------- | --------------- | ------------------------------------------------------------------- |
-| `name`   | words           | for whoever reads the data                                          |
-| `points` | `[[x, z], ...]` | its outline, metres                                                 |
-| `x`      | number          | or its middle, to the east                                          |
-| `z`      | number          | and to the south                                                    |
-| `radius` | number          | and how far it reaches from there, metres                           |
-| `soft`   | number          | metres over which it passes into what lies round it: 3 unless given |
-| `dry`    | number          | 0 to 1: green, or cured to straw                                    |
-| `damp`   | number          | 0 to 1: rank and dark                                               |
-| `stony`  | number          | 0 to 1: its soil is stones                                          |
-| `worn`   | number          | 0 to 1: trodden until the earth lies bare                           |
+| Field    | Holds           | What it is                                                                                              |
+| -------- | --------------- | ------------------------------------------------------------------------------------------------------- |
+| `name`   | words           | for whoever reads the data                                                                              |
+| `points` | `[[x, z], ...]` | its outline, metres                                                                                     |
+| `x`      | number          | or its middle, to the east                                                                              |
+| `z`      | number          | and to the south                                                                                        |
+| `radius` | number          | and how far it reaches from there, metres                                                               |
+| `soft`   | number          | metres over which it passes into what lies round it: 3 unless given                                     |
+| `dry`    | number          | 0 to 1: green, or cured to straw                                                                        |
+| `damp`   | number          | 0 to 1: rank and dark                                                                                   |
+| `stony`  | number          | 0 to 1: its soil is stones                                                                              |
+| `worn`   | number          | 0 to 1: trodden until the earth lies bare                                                               |
+| `tones`  | an object       | of its own soil, sRGB hex, over the country's: needles under pines as its `straw`, a dug plot's `earth` |
 
 ### A trodden way
 
@@ -340,7 +341,7 @@ In `createWorld`, each by its name: `false` for none, an object of these options
 | `seed`         | Decides what is left to chance; the world's own unless given.                                                                                                                                                                                                                                                          |
 | `crowds`       | More for `createCrowdSystem`: looks, skins, hair, materials ...                                                                                                                                                                                                                                                        |
 | `createCrowds` | Another maker of crowds: `dressedPeople` (dressed-people.js), for people in clothes of the world's own. It is told all that `createCrowdSystem` is, and `workers`.                                                                                                                                                     |
-| `movers`       | Gives people who go by their own hours, moved by whoever made them and drawn to `seen` metres past where they are: `createPlacePeople` (motion/towns/place-people.js).                                                                                                                                                 |
+| `movers`       | Gives people who go by their own hours, moved by whoever made them and drawn to `seen` metres past where they are: `createPlacePeople` (motion/towns/place-people.js). Looks named in `without` nobody among them has by chance.                                                                                       |
 | `beasts`       | Gives the cats and dogs of the place, each with places of its own (`restingBeast`, motion/herds/crowd-beasts.js): asleep on a lawn, on a wall, or going from one to the next. A worker of the world's own that does `'herd poses'` (`herdWork`, rendering/animals/animal-herd-cast.js) makes them; else the page does. |
 | `bring`        | Brings in who else is drawn with them, beasts for one (`bringHerds`), before the crowds are raised: who comes later is not drawn.                                                                                                                                                                                      |
 

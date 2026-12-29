@@ -2,7 +2,13 @@
  * What insects on the wing are made of: a row to each kind, and the wings and legs they share. The bodies are one long, head to +z, feet
  * on y = 0. Proportions are estimated from photographs.
  *
+ * ```js
+ * const colours = coloured(FLIERS.dragonfly, { belly: 0xa02818 }); // a red one
+ * const legs = legLook(false, [0.02, 0.02, 0.02], 1, 8);
+ * ```
+ *
  * @level part
+ * @need what a fly, a wasp, a dragonfly, a moth or a butterfly looks like, to alter one
  * @module
  */
 

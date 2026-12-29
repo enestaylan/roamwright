@@ -4,7 +4,12 @@
  * than how high it stands, so that a surface can be lit by it at any distance: far off, the card's own smaller copies of the tile average
  * the slopes away instead of turning them into a stipple.
  *
+ * ```js
+ * const pixels = fillPixels({ size: 64, make: fracturedRock({ noise: createNoise(7), hash2: createHash(7) }) });
+ * ```
+ *
  * @level matter
+ * @need freshly broken rock, with flat faces, ledges and cracks
  * @module
  */
 import { clamp, sstep } from '../numbers/scalar.js';

@@ -4,7 +4,12 @@
  * It gives what Three.js's `CatmullRomCurve3.getSpacedPoints` gives for an open centripetal curve, to the last bit, in plain
  * arithmetic that a worker can run: the order of the sums and the points made up past the ends are Three.js's own.
  *
+ * ```js
+ * const line = spacedCurve([[0, 0, 0], [40, 2, 10], [60, 1, 50]], 2); // a point every two metres
+ * ```
+ *
  * @level matter
+ * @need a smooth road, river or wall through a few points
  * @module
  */
 

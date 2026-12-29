@@ -5,7 +5,13 @@
  * room in the glass moves as the eye does. The glass is old silvered glass: a cool cast, its silvering gone dull towards its
  * edges and in a few spots. The room's furniture and people are not in it. One draw, no texture.
  *
+ * ```js
+ * const glass = createMirrorGlass({ width: 0.8, height: 1.4, min: [-3, 0, -2], max: [3, 2.8, 2] }); // the room's two corners
+ * scene.add(glass.mesh);
+ * ```
+ *
  * @level part
+ * @need a looking-glass on a wall
  * @module
  */
 

@@ -4,7 +4,14 @@
  * coat they are (geometry/animals/coat-shares.js); a coat is packed into the instance's own colour, and painted on it (rendering/materials/coat-marks.js) or, for a beast
  * that is drawn alone, on its corners (geometry/animals/coat-paint.js).
  *
+ * ```js
+ * const colour = new THREE.Color(1, 1, 1), // white: it goes in a coat of its kind
+ *   coats = { rows: COATS.cattle, body: null };
+ * wearCoat(colour, coats, 7); // the coat of the seventh, packed in the colour of its copy
+ * ```
+ *
  * @level matter
+ * @need cattle, sheep or goats of one herd with a coat each, pied, dun or white-faced
  * @module
  */
 import { hashNumber } from '../../math/numbers/random.js';

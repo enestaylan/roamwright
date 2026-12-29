@@ -5,7 +5,13 @@
  *
  * What a cup is, is told by whoever puts it into a hand ({@link cupTaken}); lengths are metres in the world.
  *
+ * ```js
+ * cupTaken(actor, false, 0.05); // in the right hand, its foot 5 cm under the grip
+ * const share = cupShare(actor, false);
+ * ```
+ *
  * @level part
+ * @need somebody who holds a cup level and sets it down on a table
  * @module
  */
 import { clamp } from '../../math/numbers/scalar.js';

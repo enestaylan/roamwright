@@ -1,7 +1,15 @@
 /**
  * Stones and driftwood along a stream's edge.
  *
+ * ```js
+ * const level = Float32Array.from({ length: 40 }, (_, i) => 30 - i * 0.6);
+ * const river = { fine: Array.from({ length: 40 }, (_, i) => [0, i * 3]), bed: level.map(y => y - 0.4), level, w: 6 };
+ * const plans = planStreamBanks({ rivers: [river], waterLevel: 0, ground: (x, z) => 28 - z * 0.2 + Math.abs(x) * 0.25, random: mulberry32(3) });
+ * meshStreamBanks({ plans, stone: { geometry: new THREE.DodecahedronGeometry(1), material }, log: { geometry: new THREE.CylinderGeometry(1, 1, 1, 7), material }, parent: scene });
+ * ```
+ *
  * @level place
+ * @need boulders and driftwood along a stream
  * @module
  */
 

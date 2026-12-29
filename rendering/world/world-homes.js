@@ -3,13 +3,13 @@
  * of sight are not drawn, with windows that light up at dusk, and the sails and vanes of those that have some turning in the wind.
  *
  * ```js
- * const homes = planHomes({ houses: 10, roads, ground });
- * const { light, update } = standHomes({ parent: worldGroup, homes });
- * light(0.8); // each frame, how dark it is: 0 by day, 1 at night
- * update(seconds, wind); // each frame, the seconds since the world began and its wind (`createWind`)
+ * const homes = planHomes({ houses: [{ x: 0, z: 0, w: 12, d: 10, form: 'gable' }], ground: groundAt });
+ * const { light } = standHomes({ parent: scene, homes });
+ * light(1); // night: the windows glow
  * ```
  *
  * @level place
+ * @need a few houses set down where I say, built and lit
  * @module
  */
 import * as THREE from 'three';

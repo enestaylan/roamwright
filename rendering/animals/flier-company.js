@@ -1,7 +1,16 @@
 /**
  * A company of large fliers with riders (great insects, moths, anything a world gives clear wings), drawn together from the near to the far.
  *
+ * ```js
+ * const riders = createRiddenFlierCompany({
+ *   ...{ count: 4, bodies: [atOnce(limbedSkins(PROWLER, {}))[0]], tailRoot: -0.5, time: { value: 0 } }, // a body with its rider and wings in one skin
+ *   material: () => new THREE.MeshStandardMaterial(),
+ * });
+ * scene.add(riders.group);
+ * ```
+ *
  * @level place
+ * @need riders on giant winged insects that fly in formation
  * @module
  */
 import { companyMotion } from '../bodies/crowd-motion.js';

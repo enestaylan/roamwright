@@ -3,7 +3,13 @@
  * moves a pace or two within the room it has, on a round of its own (motion/herds/crowd-herd.js). The beasts of many pens are gathered into a few crowds,
  * which a crowd registry draws as herds (rendering/people/crowd-register.js). Arithmetic only.
  *
+ * ```js
+ * const pen = looseHerd([[1, 2, 0.4, 0x6b4a30], [5, 3, 2.1, 0x2e2620]], { x: 100, z: -50 }, mulberry32(2)); // x, z, the way each faces, its coat
+ * const [flock] = penFlocks([pen]);
+ * ```
+ *
  * @level place
+ * @need sheep in a fold and cows in a pasture that graze and move a few steps
  * @module
  */
 

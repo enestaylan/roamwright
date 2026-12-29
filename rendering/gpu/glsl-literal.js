@@ -1,7 +1,12 @@
 /**
  * Numbers written into GLSL source from a caller's options.
  *
+ * ```js
+ * const glsl = `color *= ${glslFloat(2)} * ${glslVec3([1, 0.9, 0.8])};`;
+ * ```
+ *
  * @level matter
+ * @need a number or a colour of mine written into a shader's text
  * @module
  */
 

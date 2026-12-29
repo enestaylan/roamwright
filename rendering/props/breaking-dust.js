@@ -2,7 +2,15 @@
  * The dust, the spray and the sound of a thing that breaks (breaking-thing.js): each blow raises them as hard as it strikes and as much as what
  * struck is big, the whole pieces more than their stones, and stones that strike together raise one cloud between them.
  *
+ * ```js
+ * const jar = new THREE.Mesh(new THREE.CylinderGeometry(0.4, 0.5, 1.2, 12, 6), material);
+ * scene.add(jar);
+ * const breaking = createDustyBreaking({ burst() {}, sound() {} }); // a page's own bursts and sounds
+ * const broken = breaking({ meshes: [jar], parent: scene, ground: groundAt, material });
+ * ```
+ *
  * @level whole
+ * @need a statue or a jar that breaks with dust and noise where the pieces land
  * @module
  */
 import * as THREE from 'three';

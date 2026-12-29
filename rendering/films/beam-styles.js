@@ -2,7 +2,12 @@
  * How beams of power look: a few manners of writhing and burning, and the colours they come in. A world adds manners and colours of its own
  * beside them (`createEnergyBeams`).
  *
+ * ```js
+ * const { fire, ice } = DEFAULT_BEAM_COLORS;
+ * ```
+ *
  * @level matter
+ * @need which colours and manners a beam of power can have
  * @module
  */
 

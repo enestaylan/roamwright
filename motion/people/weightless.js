@@ -5,7 +5,13 @@
  * own inertia: pushed on, turned or stopped, the trunk goes first and the arms, legs, head, hair and cloth come after and swing
  * past. Hands can hold on: to a rail, a ledge, another's foot. Units are metres, seconds and radians.
  *
+ * ```js
+ * const afloat = createWeightless({ reachArm() {} }); // `createFigurePose(...).reachArm` for whoever pushes off or holds on
+ * afloat.float(actor, (t, out) => Object.assign(out, { x: 0, y: 2, z: t * 0.1, yaw: 0.2 * t, pitch: 0, roll: 0 }));
+ * ```
+ *
  * @level part
+ * @need people who float where nothing has weight
  * @module
  */
 import * as THREE from 'three';

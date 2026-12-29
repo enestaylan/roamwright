@@ -6,7 +6,12 @@
  * What goes across is told as a share of the picture's width (`from`, `to`, `x`); the size of a thing as a share of the picture's `size`,
  * the same for all of them, so that a tower keeps its height beside its houses on a wide page and on a narrow one.
  *
+ * ```js
+ * const forms = Object.keys(TITLE_BUILDINGS);
+ * ```
+ *
  * @level page
+ * @need which houses, towers and domes a title's skyline can have
  * @module
  */
 import { TURN, between, box, modelled, pick, rect, round, shape } from './title-shapes.js';

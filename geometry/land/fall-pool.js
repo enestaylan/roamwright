@@ -3,7 +3,12 @@
  * it, which wander where the flood has eaten them. The ground is cut by it (`geometry/land/land-waters.js`) and the river's ribbon
  * laid wide enough to fill it (`geometry/land/stream.js`). Plain numbers, worker-safe.
  *
+ * ```js
+ * const further = poolReach(4, 10); // four metres past the foot of a fall of a river ten wide
+ * ```
+ *
  * @level part
+ * @need the round pool a waterfall has dug, and the banks of the stream below it
  * @module
  */
 

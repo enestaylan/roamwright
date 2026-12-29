@@ -3,10 +3,16 @@
  * pockets, zips and ribs that a garment's own lines say run there (geometry/people/sewn-lines.js), and the creases where a body bends. All of
  * it is one height in millimetres, whose slope turns the light, and fades out as it grows finer than a pixel.
  *
+ * ```js
+ * material.onBeforeCompile = shader => drawClothes(shader, { value: texture });
+ * ```
+ *
  * @level part
+ * @need clothes of today with their seams, pockets and zips, seen near by
  * @module
  */
 import { CREASED, KIND, PLAIN, TAG_STEPS } from '../../geometry/bodies/garment-tags.js';
+import { HAIR_FAR, HAIR_THIN } from '../../geometry/people/hair-tags.js';
 import { IRONED, LAPS, PART, SEWN } from '../../geometry/people/sewn-lines.js';
 
 const CUFF = 62; // how deep a shirt's cuff is, millimetres
@@ -28,7 +34,9 @@ const STUFFS = [
   ['polished', 0.16, 0, 0],
 ];
 const POLISHED = [1, 0.5, 0.72]; // how much of a metal that is, and where it has gone dull (its tag's crease), and how rough it is there
-const SKIN = { tag: 0.9, rough: 0.92 }; // bare skin: from which tag on. It has the colour it was given, as a near person's living flesh has, which it meets at the neck and the wrists without a line
+const SKIN = { rough: 0.92 }; // bare skin. It has the colour it was given, as a near person's living flesh has, which it meets at the neck and the wrists without a line
+// Hair from farther off is a smooth shell: strands throw the sky back in as many ways as they lie, and between them hardly at all.
+const HAIR = { rough: 0.95, shine: 0.3 };
 const table = column => `float[${STUFFS.length}](${STUFFS.map(row => float(row[column])).join(', ')})`;
 
 const DECLARATIONS = /* glsl */ `
@@ -37,7 +45,7 @@ varying vec3 vLies, vLiesOut;
 varying float vStuff, vPart;
 flat varying vec4 vCut;
 uniform sampler2D uCrumple;
-float gClothHeight, gClothRough, gNap, gPixel;
+float gClothHeight, gClothRough, gNap, gPixel, gHair;
 bool sewnHas(float bit) { return mod(floor(vCut.x / bit), 2.0) > 0.5; }
 // (a line finer than a pixel is drawn as broad as one, and as much fainter)
 float ridge(float at, float half_) { float wide = max(half_, gPixel * 0.75); return exp(-(at * at) / (wide * wide)) * half_ / wide; }
@@ -280,7 +288,10 @@ if (vStuff < -0.02) {
 }`;
 
 // (skin has a sheen as faint as a near person's hands have: with a cloth's own the sky lay white on every bare arm)
-const ROUGH = `if (vStuff < -0.02) roughnessFactor = gClothRough; else if (vStuff > ${float(SKIN.tag)}) roughnessFactor = ${float(SKIN.rough)};`;
+// (where a head's hair has thinned out to nothing it is the skin, or a line would be drawn across the brow)
+const ROUGH = `gHair = step(${float(HAIR_FAR - 0.02)}, vStuff) * clamp((${float(HAIR_THIN)} - vStuff) * ${float(1 / (HAIR_THIN - HAIR_FAR))}, 0.0, 1.0);
+if (vStuff < -0.02) roughnessFactor = gClothRough;
+else if (vStuff > ${float(HAIR_FAR - 0.02)}) roughnessFactor = mix(${float(SKIN.rough)}, ${float(HAIR.rough)}, gHair);`;
 
 const METAL = `if (vStuff < ${float(-KIND.polished)} && vStuff > ${float(-KIND.polished - 1)}) {
   float dull = clamp((-vStuff - ${float(KIND.polished + PLAIN)}) / ${float(CREASED - PLAIN)}, 0.0, 1.0);
@@ -289,6 +300,8 @@ const METAL = `if (vStuff < ${float(-KIND.polished)} && vStuff > ${float(-KIND.p
 }`;
 
 const LIT = /* glsl */ `
+reflectedLight.directSpecular *= 1.0 - gHair * ${float(1 - HAIR.shine)};
+reflectedLight.indirectSpecular *= 1.0 - gHair * ${float(1 - HAIR.shine)};
 if (gNap > 0.0) {
   float rim = 1.0 - saturate(dot(normal, normalize(vViewPosition)));
   reflectedLight.indirectDiffuse *= 1.0 + gNap * 2.0 * rim * rim * rim;

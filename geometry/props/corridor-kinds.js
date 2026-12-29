@@ -9,7 +9,10 @@ import { letterRow } from './stroke-letters.js';
 import { clockFace } from './telling-parts.js';
 import { radiatorBody, wallBox, wallCase, wallPlate } from './wall-fittings.js';
 
-/** @type {Object<string, { title: string, usual?: object, recipe: object, bars?: boolean }>} By name, as `buildThing` takes them. */
+/**
+ * The recipes of what is on the walls of a corridor and a room of today, by name, as `buildThing` takes them.
+ * @type {Object<string, { title: string, usual?: object, recipe: object, bars?: boolean }>}
+ */
 export const CORRIDOR = {
   radiator: {
     takesRoom: ({ wide = 1.2, high = 0.6, off = 0.04, deep = 0.1 }) => ({ wide, deep: off + deep + 0.02, high, back: 0 }),

@@ -35,7 +35,10 @@ const TOP = 0x3a3d40, // what acids do not eat
   glass = { part: vessel, of: 'clear', color: 0xcfdcdc, thick: 0.002, wear: 0 },
   mount = { part: rodMount, wide: null, high: null, color: null }; // of its own size and colour on any table
 
-/** @type {Object<string, { title: string, usual?: object, recipe: object, bars?: boolean }>} By name, as `buildThing` takes them. */
+/**
+ * The recipes of a laboratory, by name, as `buildThing` takes them.
+ * @type {Object<string, { title: string, usual?: object, recipe: object, bars?: boolean }>}
+ */
 export const LABORATORY = {
   labBench: {
     title: 'Laboratory bench',

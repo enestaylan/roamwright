@@ -5,7 +5,12 @@
  * meshes per painted frame so shadow-map passes do not absorb an entire newly shown object or
  * streamed region in one frame.
  *
+ * ```js
+ * const shadows = createShadowReveal();
+ * ```
+ *
  * @level part
+ * @need a town that appears and does not throw all its shadows in one frame
  * @module
  */
 

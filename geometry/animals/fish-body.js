@@ -3,7 +3,13 @@
  * one (geometry/animals/fish-breeds.js: a row with a `jaw`) is sculpted and moves by bones; a small one is one light loft with scales drawn on
  * it, for a shoal that a shader bends (rendering/animals/fish-shoal.js). Both come one length long, snout to +z, about the middle of their length.
  *
+ * ```js
+ * const [far, near] = atOnce(fishWork(SHARK));
+ * const shape = geometryOf(near);
+ * ```
+ *
  * @level whole
+ * @need a shark, a catfish or a shoal's fish, with its fins and its colours
  * @module
  */
 

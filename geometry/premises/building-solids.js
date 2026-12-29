@@ -21,6 +21,7 @@ import { convexParts, cutBy } from '../../math/plane/polygon-cut.js';
 import { FOOTING, SLAB } from './plan-rooms.js';
 import { leaningSolids } from './leaning-fronts.js';
 import { archesIn } from './plan-walls.js';
+import { roofHeight, slopeSolids } from './sloped-roof.js';
 import { railsOfStairs } from './stair-rails.js';
 import { facesRound, wallFrom } from './stair-well.js';
 import { drumWalls } from '../props/revolving-parts.js';
@@ -170,18 +171,21 @@ function flightSolids(flight, add) {
   }
 }
 
-// A roof that slopes from the edges of a convex outline, as layers that may be stood on.
-function pitchedSolids(outline, { slope, y }, add) {
+// A roof that slopes from the edges of a convex outline, or from its two long ones alone, as layers that may be stood on.
+function pitchedSolids(outline, { slope, y, isGabled }, add) {
   let left = outline;
   const sides = outline.map((from, i) => {
     const to = outline[(i + 1) % outline.length],
       length = Math.hypot(to[0] - from[0], to[1] - from[1]);
     return { from, to, length };
   });
+  const long = Math.max(...sides.map(({ length }) => length)),
+    first = sides.findIndex(({ length }) => length > long - 0.01),
+    sloping = isGabled ? [sides[first], sides[first + 2] ?? sides[first - 2]] : sides;
   for (let layer = 0; layer < 60; layer++) {
     const inwards = ((layer + 0.5) * ROOF_STEP) / slope;
     left = outline;
-    for (const side of sides) {
+    for (const side of sloping) {
       // the half of the plan that lies so far within this side
       const far = strip(side, -1e3, side.length + 1e3, -1e3, -inwards);
       left = left && cutBy(left, far).inside;
@@ -219,6 +223,15 @@ export function buildingSolids(building) {
     solids = [],
     add = prism => solids.push(place(prism));
   for (const room of rooms) if (!room.over) for (const points of floorOf(room)) add({ points, y0: room.y - SLAB, y1: room.y, floor: true });
+  const isSloped = roof.kind === 'sloped',
+    lastTop = storeys.at(-1).y + storeys.at(-1).height,
+    // a wall under a slope ends with it
+    endOf = wall => {
+      const top = wall.y + wall.height;
+      if (!isSloped || top < lastTop - 0.01) return top;
+      const over = [0, 0.5, 1].map(share => roofHeight(roof, ...offset(wall, wall.length * share, 0))).filter(high => high !== null);
+      return over.length ? Math.min(top, Math.max(...over) - 0.1) : top;
+    };
   for (const wall of walls) {
     if (wall.kind === 'open') continue;
     if (wall.kind === 'arches') {
@@ -237,7 +250,7 @@ export function buildingSolids(building) {
         ),
       ways = [...doorways, ...wall.holes.filter(hole => hole.kind === 'way')].sort((a, b) => a.u0 - b.u0),
       isLowest = wall.kind === 'outer' && (wall.y === base || (grounded && wall.y === storeys[wall.front.storeys[0]].y)),
-      [low, high] = [wall.y - (isLowest ? FOOTING : wall.kind === 'outer' ? SLAB : 0), wall.y + wall.height];
+      [low, high] = [wall.y - (isLowest ? FOOTING : wall.kind === 'outer' ? SLAB : 0), endOf(wall)];
     let left = -end;
     for (const { u0, u1, v0 = wall.y, v1 } of ways) {
       if (u0 > left) add({ points: strip(wall, left, u0, inner, outer), y0: low, y1: high });
@@ -274,18 +287,22 @@ export function buildingSolids(building) {
   for (const room of rooms) for (const each of columnsOf(room)) add({ points: each.points, y0: room.y, y1: room.y + room.height });
   // over the last storey, and over what of a storey the next one leaves free
   for (const storey of storeys) {
+    if (isSloped && storey.index === storeys.length - 1) {
+      slopeSolids(roof, add);
+      continue;
+    }
     const top = storey.y + storey.height,
       over = storeys[storey.index + 1],
-      isPitched = roof.kind === 'pitched' && !over;
+      isPitched = roof.kind !== 'flat' && !over;
     const pitches = isPitched ? (roof.parts ?? [storey.outline]).flatMap(convexParts) : [];
-    for (const piece of pitches) pitchedSolids(piece, { slope: roof.slope, y: top }, add);
+    for (const piece of pitches) pitchedSolids(piece, { slope: roof.slope, y: top, isGabled: roof.kind === 'gabled' }, add);
     for (const points of pitches.reduce((list, by) => list.flatMap(part => cutBy(part, by).outside), openTop(storey, over)))
       add({ points, y0: top - SLAB, y1: top, floor: true });
   }
   leaningSolids(fronts, add);
   for (const front of fronts) {
     const { kind = 'parapet', high = PARAPET } = front.words.crown ?? {};
-    if (kind !== 'parapet' || (roof.kind === 'pitched' && front.storeys.includes(storeys.length - 1))) continue;
+    if (kind !== 'parapet' || (roof.kind !== 'flat' && front.storeys.includes(storeys.length - 1))) continue;
     for (const { from, to } of front.bare)
       add({ points: strip(front, from, to, -0.25, 0), y0: front.levels.at(-1), y1: front.levels.at(-1) + high });
   }

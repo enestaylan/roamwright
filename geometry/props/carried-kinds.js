@@ -29,7 +29,10 @@ import { loopHandle, panHandle, stopper } from './ware-parts.js';
 
 const HELD = { wide: null, high: null }; // a part as large as what it stands on allows
 
-/** @type {Object<string, { title: string, usual?: object, recipe: object }>} The kinds by the names a row calls them (`thing`), from a waterskin to a deck of cards; `THINGS` holds them. */
+/**
+ * The kinds by the names a row calls them (`thing`), from a waterskin to a deck of cards; `THINGS` holds them.
+ * @type {Object<string, { title: string, usual?: object, recipe: object }>}
+ */
 export const CARRIED = {
   heldWaterskin: {
     title: 'Waterskin held up',

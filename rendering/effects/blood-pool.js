@@ -3,7 +3,15 @@
  * uneven organic rim, thin and brighter at the edge, deeper and darker at the heart, with
  * polygon offset so pools sit cleanly over floors and terrain without z-fighting.
  *
+ * ```js
+ * const { bloodPool } = createBloodPool();
+ * const pool = bloodPool();
+ * pool.position.set(0, 0.01, 0);
+ * scene.add(pool);
+ * ```
+ *
  * @level part
+ * @need a pool of blood or oil on a floor
  * @module
  */
 import * as THREE from 'three';

@@ -4,7 +4,12 @@
  * so that from the air it ends in the haze rather than at a cliff of nothing. Each has an async form that breathes between
  * slices of its vertices and triangles, so a large ground never holds a frame. The world gives the material.
  *
+ * ```js
+ * const ground = groundSquareGeometry({ centerX: 0, centerZ: 0, size: 60, segments: 30, heightAt: (x, z) => Math.sin(x / 9) + Math.cos(z / 7), tint: (x, z, y) => (y > 1 ? [150, 140, 110] : [90, 110, 60]) });
+ * ```
+ *
  * @level place
+ * @need a small piece of ground of my own, shaped and coloured by a rule
  * @module
  */
 import * as THREE from 'three';

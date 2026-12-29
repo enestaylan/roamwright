@@ -3,7 +3,13 @@
  * reaches out at a gallop, asynchronous ears that swivel and flick, a multi-joint tail that swishes and streams, a hind leg rested
  * with settled hip weight at a halt; and the moments of its stride as plain geometry, for the hundreds of a troop.
  *
+ * ```js
+ * const horse = rigHorseAtOnce(material, { hex: 0x6a4a30, build: 'horse', detail: [1, 0] });
+ * horsePose(horse, dt, seconds, 1.4); // each frame, at a walk: metres a second
+ * ```
+ *
  * @level part
+ * @need a horse that nods as it walks, turns its ears, grazes and lies down
  * @module
  */
 
@@ -360,12 +366,14 @@ function feetOf(rig, places) {
   return { ...walk, spans: spansOf(walk) };
 }
 
-// A horse's stride at `speed` (metres a second) caught at `n` even moments, each a plain geometry, with how far one stride carries
-// it: for a marching troop, which draws hundreds of horses from a handful of such moments (animal-troop-cast.js). At speed 0, one
-// geometry of the horse standing; with `down`, one of it fallen. cast(H): what is kept of each moment (its far skin, castBeast).
-// With each moment, what its rider sits: how far the back has risen (metres), how far it has pitched (radians) and the stride's
-// phase there (0 to 1), as a ridden horse gives them. `round`: the last moment is made to lead into the first (`closeRound`), for a stride
-// played over and over. `feet`: where its feet are in it (`feetOf`). This and the two below are generators, done in steps (runtime/frames/in-steps.js).
+/**
+ * A horse's stride at `speed` (metres a second) caught at `n` even moments, each a plain geometry, with how far one stride carries
+ * it: for a marching troop, which draws hundreds of horses from a handful of such moments (animal-troop-cast.js). At speed 0, one
+ * geometry of the horse standing; with `down`, one of it fallen. cast(H): what is kept of each moment (its far skin, castBeast).
+ * With each moment, what its rider sits: how far the back has risen (metres), how far it has pitched (radians) and the stride's
+ * phase there (0 to 1), as a ridden horse gives them. `round`: the last moment is made to lead into the first (`closeRound`), for a stride
+ * played over and over. `feet`: where its feet are in it (`feetOf`). This and the two below are generators, done in steps (runtime/frames/in-steps.js).
+ */
 function* strideFrames(horse, speed, n, { down = false, cast = castBeast, round = false } = {}) {
   const STEP = 1 / 240,
     rig = horse.rig,

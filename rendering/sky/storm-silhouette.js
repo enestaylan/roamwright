@@ -3,7 +3,12 @@
  * blowing across it, its grazing edges and its feet lost in the air. Any geometry takes it: the world supplies the shape and
  * drives `show` (how much of it is there), `time` and the `light` the dust holds.
  *
+ * ```js
+ * const shape = new THREE.Mesh(geometry, createStormSilhouetteMaterial());
+ * ```
+ *
  * @level part
+ * @need something huge that looms in a dust storm
  * @module
  */
 

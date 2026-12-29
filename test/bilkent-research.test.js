@@ -99,7 +99,7 @@ test('both centres draw their facades, signs and roof fittings without rooms', a
     assert.ok(bounds.max.y > 24 && Number.isFinite(bounds.max.y), name);
     if (name === RESEARCH.nanotam.name) assert.ok(Math.abs(bounds.max.y - 30.76) < 0.01);
   }
-  assert.equal(row.group.children.filter(child => child.name.startsWith('door ')).length, 2);
+  assert.equal(row.group.children.filter(child => child.name.startsWith('door ')).length, 0);
   row.dispose();
   material.dispose();
 });

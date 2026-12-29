@@ -111,7 +111,7 @@ test('the same houses stand whether the page builds them, its workers do, or som
   );
 });
 
-test('a closed house brings its barred door and fittings into reach and takes them away again', async () => {
+test('a closed house keeps its door in the walls and brings only fittings into reach', async () => {
   const material = new THREE.MeshBasicMaterial(),
     kit = { outside: material, painted: material, inside: new Proxy({}, { get: () => material }), turns: { join: () => async () => {} } },
     camera = new THREE.PerspectiveCamera(),
@@ -139,9 +139,8 @@ test('a closed house brings its barred door and fittings into reach and takes th
   assert.deepEqual(row.group.children, walls);
   visit(41);
   await row.settled();
-  const canopy = row.group.getObjectByName('around Shop'),
-    door = row.group.children.find(child => child.name.startsWith('door '));
-  assert.ok(door);
+  const canopy = row.group.getObjectByName('around Shop');
+  assert.equal(row.group.children.length, walls.length + 1);
   const bounds = new THREE.Box3().setFromObject(canopy);
   assert.ok(bounds.max.x > 39 && bounds.max.y > 4.9 && Math.abs(bounds.getCenter(new THREE.Vector3()).z - 14) < 0.1);
   let freed = false;

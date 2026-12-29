@@ -27,10 +27,9 @@ import { CLOSED_CELL, closedSquares } from '../../geometry/premises/closed-squar
 import { addHouses } from '../../motion/solids/house-solids.js';
 import { createPrismField } from '../../motion/solids/prism-field.js';
 import { drawAround } from './drawn-around.js';
-import { drawDoor } from './drawn-door.js';
 import { cityMesh } from '../towns/city-mesh.js';
 
-// The permanent batch carries the painted glass. A house with its own grounds also has real leaves and fittings in front of it on approach.
+// Doors and glass stay in the wall batch. Only the fittings around the building need to come and go.
 function detailOf(plan, group, kit, spaces, list) {
   const radius = Math.max(...plan.outline.map(([x, z]) => Math.hypot(x, z))),
     [x, z] = plan.at;
@@ -51,13 +50,6 @@ function detailOf(plan, group, kit, spaces, list) {
     group.add(beside.group);
     own.push(beside.dispose);
     hold(beside.solids);
-    for (const door of building.doors) {
-      if (!door.isOuter || !door.barred) continue;
-      const hung = drawDoor({ door, building, materials: kit.inside });
-      hung.group.applyMatrix4(matrix);
-      group.add(hung.group);
-      own.push(hung.dispose);
-    }
     await beside.stands(hold);
   }
   function remove() {
@@ -84,7 +76,7 @@ function detailOf(plan, group, kit, spaces, list) {
  * @param {object} o
  * @param {object[]} o.plans Each as `readBuilding` takes it, with a door to the open, which stays shut.
  * @param {ReturnType<import('./walk-in-kit.js').createWalkInKit>} o.kit Gives the walls and painted rooms, and the materials of what stands `around` a house.
- * @param {number} [o.reach=160] Metres from the bounds of a plan with `around` at which its fittings and barred doors are built. They are let go a quarter farther off.
+ * @param {number} [o.reach=160] Metres from the bounds of a plan with `around` at which its fittings are built. They are let go a quarter farther off.
  * @param {object} [o.list] The world's own kinds of things for `drawAround`.
  * @param {THREE.Object3D} o.parent
  * @param {ReturnType<import('../../motion/solids/spaces.js').createSpaces>} [o.spaces] The walker's, to be told their walls and roofs.

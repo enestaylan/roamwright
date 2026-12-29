@@ -22,7 +22,10 @@ const roomOfLine = (line, high) => {
   return { wide, deep, high };
 };
 
-/** @type {Object<string, { title: string, usual?: object, recipe: object }>} By name, as `buildThing` takes them. */
+/**
+ * The recipes of a shop's and a café's things, by name, as `buildThing` takes them.
+ * @type {Object<string, { title: string, usual?: object, recipe: object }>}
+ */
 export const SHOP = {
   displayShelves: {
     takesRoom: ({ wide = 1.8, deep = 0.36, high = 1.5, sides = 1 }) => ({
@@ -82,6 +85,11 @@ export const SHOP = {
     usual: { wide: 1.6, deep: 0.7, high: 0.9 },
     recipe: { case: { part: counterCase }, machine: { part: coffeeMachine, on: 'case.top', wide: null, high: 0.5, deep: 0.52 } },
   },
+  espressoMachine: {
+    title: 'Espresso machine',
+    usual: { wide: 0.78, deep: 0.52, high: 0.5 },
+    recipe: { machine: { part: coffeeMachine } },
+  },
   menuBoard: {
     takesRoom: ({ panels = 3, each = 0.85, high = 0.6 }) => ({ wide: panels * each + 0.04, deep: 0.04, high, back: 0 }),
     title: 'Menu board',
@@ -109,7 +117,10 @@ export const SHOP = {
   },
 };
 
-/** @type {Object<string, { title: string, usual?: object, recipe: object }>} By name, as `buildThing` takes them. */
+/**
+ * The recipes of a hall of prayer, by name, as `buildThing` takes them.
+ * @type {Object<string, { title: string, usual?: object, recipe: object }>}
+ */
 export const DEVOTION = {
   rowedCarpet: { title: 'Carpet woven in rows', bars: false, recipe: { carpet: { part: rowedCarpet } } },
   wallNiche: {

@@ -7,7 +7,12 @@
  * vulture); the hen's are a laying hen's of about two kilograms. How the trunk, neck and head share what is left, the toes and the shapes of bill and
  * wing are estimates made beside photographs.
  *
+ * ```js
+ * const beats = wingbeat({ mass: 1.1, span: 1.2, area: 0.23 }); // to the second, of kilograms and metres
+ * ```
+ *
  * @level part
+ * @need a kind of bird the engine does not have, from what a bird book says of its size
  * @module
  */
 

@@ -7,13 +7,15 @@ import { furnishWays } from 'roamwright/geometry/towns/furnished-ways.js';
 import { besideWay } from 'roamwright/geometry/towns/way-places.js';
 import { readMapLine } from 'roamwright/geometry/maps/map-features.js';
 import { insidePolygon } from 'roamwright/math/plane/polygon.js';
-import { PATHS, RESEARCH_PATHS } from './data/map.js';
+import { RESEARCH_PATHS } from './data/map.js';
 import { PRECINCT } from './levels.js';
+import { STREET_THINGS } from './lojmans/street-things.js';
 import { BY_ROADS, BY_WALKS, LOT_LAMP, MASTS_AT_KERB, RESEARCH_FURNITURE, SHELTER } from './data/furniture.js';
 import { ROUND_ROADS, roadSheet } from './outskirts.js';
-import { classOf } from './road-looks.js';
+import { classOf, isOfStaff } from './road-looks.js';
 import { LOT_LAMPS } from './roads.js';
 import { OTHER_STOPS, campusSigns } from './signs.js';
+import { WALKS } from './walks.js';
 
 const SEEN = 620; // metres from the square within which roads are furnished
 
@@ -24,7 +26,7 @@ function walkClass([x, z]) {
   return z < -400 || z > 400 ? 'homes' : 'middle';
 }
 
-const isNear = line => line.some(([x, z]) => Math.hypot(x + 30, z - 60) < SEEN);
+const isNear = line => line.some(([x, z]) => Math.hypot(x + 30, z - 60) < SEEN || isOfStaff([x, z]));
 
 /**
  * All that stands along roads and paths.
@@ -43,7 +45,7 @@ export function furniture({ standing, crossings, isFree }) {
       return spot && isFree(spot.x, spot.z) ? [{ kind: 'stop', pick: 0.5, ...SHELTER, ...spot }] : [];
     }),
     known = campusSigns({ isFree, isOnRoad, crossings }),
-    placed = [...lots, ...stops, ...known, ...RESEARCH_FURNITURE],
+    placed = [...lots, ...stops, ...known, ...STREET_THINGS, ...RESEARCH_FURNITURE],
     clear = [...crossings.map(({ x, z }) => ({ x, z, r: 6 })), ...stops.map(({ x, z }) => ({ x, z, r: 5 }))],
     roads = ROUND_ROADS.filter(road => classOf(road) && isNear(road.line)),
     byRoads = furnishWays({
@@ -58,7 +60,7 @@ export function furniture({ standing, crossings, isFree }) {
       clear: [...clear, ...byRoads.filter(({ kind }) => kind === 'roadLamp').map(({ x, z }) => ({ x, z, r: 22 }))],
       ...{ isOnRoad, isFree, standing: [...standing, ...placed, ...byRoads], seed: 32 },
     });
-  const ways = PATHS.filter(way => !RESEARCH_PATHS.includes(way))
+  const ways = WALKS.filter(way => !RESEARCH_PATHS.includes(way))
     .map(({ line, ...row }) => ({ ...row, line: readMapLine(line) }))
     .filter(({ line, width }) => width >= 1.6 && isNear(line) && !line.every(point => insidePolygon(PRECINCT, ...point)))
     .map(way => ({ ...way, things: BY_WALKS[walkClass(way.line[way.line.length >> 1])] }));

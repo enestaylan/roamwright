@@ -14,17 +14,25 @@ import { flightsBeside } from 'roamwright/geometry/ground/outdoor-flight.js';
 import { heldHeights, workedHeights } from 'roamwright/geometry/ground/ground-heights.js';
 import { createNaturalCover } from 'roamwright/geometry/land/natural-cover.js';
 import { insidePolygon } from 'roamwright/math/plane/polygon.js';
+import { playYardLand } from 'roamwright/geometry/towns/play-yard.js';
 import { readMapLine } from 'roamwright/geometry/maps/map-features.js';
 import { LAND, countryAreas, isBeyond } from './country.js';
-import { BEDS, LAWNS, PATHS, POINTS, WALLS, WOODS } from './data/map.js';
+import { BEDS, LAWNS, POINTS, WALLS, WOODS } from './data/map.js';
+import { coffeeGrounds } from './coffee-house/grounds.js';
 import { RESEARCH } from './data/research.js';
 import { VERGES } from './data/planting.js';
 import { LEVELS, PRECINCT, bareLand, gradeCampus } from './levels.js';
+import { courtGround } from './lojmans/courts.js';
+import { coveredGround, quarterCover } from './lojmans/cover.js';
+import { PLAYGROUND } from './lojmans/playground.js';
+import { schoolGround, schoolSteps } from './lojmans/school.js';
+import { slopeGround } from './lojmans/slope.js';
 import { FAR_ROADS, ROUND_ROADS, courts, lakes, roadSheet } from './outskirts.js';
 import { onRoads } from './roads.js';
 import { ASPHALT, HEXAGONS, KERB, PAINT, RESEARCH_VERGES, classOf, kerbSides, roadAt } from './road-looks.js';
 import { PANELS, squareAreas, squareBasins } from './square.js';
 import { thingsInPaving } from './things.js';
+import { WALKS } from './walks.js';
 
 const BASALT = { sett: 0.095, joint: 0.005, dark: 0.53, relief: 0.004, spread: 0.52, moss: 0.6 },
   KERBSTONE = { width: 0.18, surface: 'granite', colour: 0xb7a597, wear: 0.5, seed: KERB_STONES },
@@ -108,14 +116,14 @@ const CELL = 2; // metres between the points at which the land's height is held
 const grassOfCampus = () =>
   createNaturalCover({
     ...{ country: 'lawn', seed: 7, held: CELL, tones: { grass: 0x586046, straw: 0x94895c } },
-    areas: WOODS.map(line => ({ points: readMapLine(line), soft: 2.5, dry: 0.62, damp: 0.05, worn: 0.3 })),
+    areas: [...WOODS.map(line => ({ points: readMapLine(line), soft: 2.5, dry: 0.62, damp: 0.05, worn: 0.3 })), ...quarterCover()],
     unmown: ROUND_ROADS.flatMap(road =>
       (VERGES[classOf(road)] ?? []).map(({ side, back, deep, tall }) => ({
         line: besideLine(road.line, side * (road.width / 2 + back + deep / 2)),
         ...{ width: deep, soft: 0.8, tall },
       })),
     ),
-    ways: PATHS.map(({ line, width }) => ({ line: readMapLine(line), width: width + 0.24, worn: width < 3 ? 0.74 : 0.52 })),
+    ways: WALKS.map(({ line, width }) => ({ line: readMapLine(line), width: width + 0.24, worn: width < 3 ? 0.74 : 0.52 })),
   });
 
 let led = [];
@@ -135,6 +143,7 @@ export function askedOfWays(plans) {
     );
   for (const plan of Object.values(RESEARCH)) rounds.push(groundAround(plan, plan.around));
   led = doors.flat();
+  rounds.push(schoolSteps()); // a closed house, whose doors lead nowhere
   return {
     ...{ rounds, doors },
     asked: {
@@ -162,6 +171,10 @@ export function campusGround(plans) {
       .flatMap(({ line, width }) => line.slice(1).map((to, i) => ({ line: [line[i], to], width })))
       .filter(({ line: [a, b] }) => !apart.some(points => insidePolygon(points, (a[0] + b[0]) / 2, (a[2] + b[2]) / 2))),
     open = lakes(bareLand),
+    tennis = courtGround(bareLand),
+    slope = slopeGround(bareLand),
+    school = schoolGround(bareLand),
+    play = playYardLand({ ...PLAYGROUND, y: bareLand(56, -706) }),
     fixed = [
       ...LEVELS.map(({ points, y }) => ({ points, y, blend: 3 })),
       ...doors.flat().map(door => placeBefore(door)),
@@ -179,8 +192,13 @@ export function campusGround(plans) {
         edges: rounds.flatMap(({ brinks, grades }) => [...brinks, ...grades.flatMap(({ points, y }) => points.map(([x, z]) => [x, z, y]))]),
       }),
       ...landingsOf(flights, { cell: CELL, blend: 5 }),
+      ...school.grades,
       ...fixed,
       ...open.grades,
+      ...tennis.grades,
+      ...slope.grades,
+      ...play.grades,
+      ...coffeeGrounds.grades,
     ],
     laid = heldHeights(workedHeights({ heightAt: bareLand, grades, cell: CELL }), CELL),
     slabs = landingSlabs(flights, { heightAt: laid }).map(slab => ({
@@ -207,7 +225,12 @@ export function campusGround(plans) {
     areas: [
       ...each(WOODS, { surface: 'grass', colour: 0x606646, wear: 0.55, seed: 4 }), // near to the lawns' own colour: where a wood ends the grass changes by its cover, softly
       ...each(LAWNS, LAWN),
+      coveredGround(),
+      ...slope.areas,
+      ...school.areas,
+      ...play.areas,
       ...courts(),
+      ...tennis.areas,
       ...beside.walks,
       ...ways,
       ...slabs.filter(slab => !isInSquare(slab)),
@@ -248,12 +271,12 @@ export function campusGround(plans) {
           { surface: 'grass', colour: 0x606646, wear: 0.55, seed: 4 },
         ),
       ],
-      ways: [...courts(), ...beside.walks, ...ways, ...beside.islands, ...asphalt, ...marked].filter(isOver),
+      ways: [...[...courts(), ...beside.walks, ...ways, ...beside.islands, ...asphalt, ...marked].filter(isOver), ...coffeeGrounds.areas],
       hem: 5,
     },
     roads: [
       ...ROUND_ROADS.map(({ name, width, line }) => ({ name, width, line })),
-      ...PATHS.map(({ name, width, line }) => ({ name, width, line: readMapLine(line), isPath: true })),
+      ...WALKS.map(({ name, width, line }) => ({ name, width, line: readMapLine(line), isPath: true })),
       ...FAR_ROADS,
     ],
     walls: WALLS.map(line => readMapLine(line)),

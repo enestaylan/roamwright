@@ -9,7 +9,12 @@
  * it is lit along its length: a pale band of light off its surface, and beside it a wider one that has gone through the hair and
  * taken its colour.
  *
+ * ```js
+ * const [share, breadth] = hairShown(300, [1, 1]); // where a metre of it covers 300 pixels
+ * ```
+ *
  * @level part
+ * @need hair near by that shines strand by strand, and thins out far away
  * @module
  */
 import { COLOUR_KEPT } from '../../geometry/people/flesh-mesh.js';

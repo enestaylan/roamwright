@@ -4,7 +4,14 @@
  * prop into a kit's builders (`stone`, `rubble`) about its own origin, from a stream (`R`) in a fixed order, and drawn as natural
  * rock is, not as a wall's cut blocks. Worker-safe.
  *
+ * ```js
+ * const trees = createStoneTreeProps({ shapes: createUnitShapes() }),
+ *   parts = { stone: new GB(), rubble: new GB() };
+ * trees.stoneTree(parts, mulberry32(4), 7); // seven metres tall
+ * ```
+ *
  * @level place
+ * @need a petrified forest, its trees whole, broken off or lying
  * @module
  */
 

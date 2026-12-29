@@ -10,7 +10,7 @@
 const RAIN_PARS = `/* glsl */
       uniform float uRain;`;
 
-// In the water's main, after its waves (g): adds the rings' slope to g. Reads vW, dist, g, uTime, seaHash and OW.
+/** In the water's main, after its waves (g): adds the rings' slope to g. Reads vW, dist, g, uTime, seaHash and OW. */
 const RAIN_GLSL = `/* glsl */
         if (uRain > 0.01 && dist < 40.0) {
           float showers = uRain * (1.0 - smoothstep(22.0, 40.0, dist)) * OW(30.0);

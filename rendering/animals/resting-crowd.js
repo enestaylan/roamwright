@@ -1,7 +1,18 @@
 /**
  * Animals that lie where they lie (seals on a beach), each breathing in its own time and now and then turning its head to look about.
  *
+ * ```js
+ * const [far, near] = sealAtOnce({ kind: 'seal' });
+ * const seals = createRestingCrowd({
+ *   ...{ bodies: { near, far }, rest: SEAL_REST, eye, material: () => new THREE.MeshStandardMaterial() },
+ *   animals: [0, 3, 7].map(x => ({ matrix: new THREE.Matrix4().setPosition(x, 0, -4) })),
+ * });
+ * scene.add(seals.mesh);
+ * seals.update(seconds);
+ * ```
+ *
  * @level place
+ * @need seals or cattle that lie on a beach, breathe and now and then look up
  * @module
  */
 

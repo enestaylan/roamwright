@@ -212,6 +212,8 @@ defineKind('tool', 'sledge', { recipe: { ...TOOLS.hammer.recipe, haft: { ...TOOL
 buildTool(new GeometryBuilder(), 'sledge', {}, { list });
 ```
 
+A list of kinds that you add to the engine itself is a component too: its module says a `@need`, and its example shows one of the kinds in use. The catalogue then prints all their names.
+
 ## What is not there yet
 
 - **What is worn and not held** (a sack, a rope, a shield) is not made of parts yet, but for clothes, a belt, a pouch and a satchel ([Clothes](garments.md)). For a crowd give yours as `pieces`; for a person, as the kit's `worn`.

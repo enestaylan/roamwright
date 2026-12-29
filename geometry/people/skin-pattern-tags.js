@@ -6,7 +6,13 @@
  * plain skin smoothness (`vSk = 1`) plus a smooth per-vertex pattern weight (`vPat`), so triangles
  * bridging patterned skin and clothing never interpolate across eye or hair tag bands.
  *
+ * ```js
+ * const { parts } = buildBody({ garb: 'tunic', skin: 0x6f8f5a }, 3, 1);
+ * applySkinPattern(parts, (x, y) => (y > 1.5 ? 1 : 0.4)); // strongest on the face
+ * ```
+ *
  * @level matter
+ * @need scales, stripes or spots on somebody's skin, on the parts I choose
  * @module
  */
 

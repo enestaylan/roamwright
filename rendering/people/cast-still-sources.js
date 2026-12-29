@@ -58,8 +58,10 @@ export function horseOf(horse, others) {
  */
 export const ridden = actor => (actor.mount?.H.mesh?.visible ? actor.mount.H : null);
 
-// Lets go of a baked horse's skins on the page: those the GPU holds at once, the others as it takes them. Its bounds are its
-// mesh's own sphere (rendering/animals/animal-horse-figure.js), so no points need stay.
+/**
+ * Lets go of a baked horse's skins on the page: those the GPU holds at once, the others as it takes them. Its bounds are its
+ * mesh's own sphere (rendering/animals/animal-horse-figure.js), so no points need stay.
+ */
 export function releaseHorse(horse) {
   const drawnSkins = horse.mesh.userData.drawnSkins;
   for (const geometry of new Set([horse.H.near, horse.H.far])) {

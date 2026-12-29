@@ -5,7 +5,13 @@
  * the figure's draw hands to its material's `uActorWounds` beside its wear (figure-skeleton.js, garment-material.js).
  * Also the figure material's side of it: the uniforms, the held-item varying and the clearing of a still cast's.
  *
+ * ```js
+ * const uniforms = figureStateUniforms(); // what a figure's material reads its wounds from
+ * clearFigureState(uniforms);
+ * ```
+ *
  * @level part
+ * @need blood on a figure where an arrow or a blade struck
  * @module
  */
 
@@ -82,7 +88,7 @@ export function clearFigureState(state) {
 /** The varying a held item's vertices set: 1 where they follow an item bone, else 0. */
 export const HELD_VARYING = '\nvarying float vHeld;';
 
-// What is held is told by the bone its vertices follow; a mesh that is not skinned (a still cast) holds nothing.
+/** What is held is told by the bone its vertices follow; a mesh that is not skinned (a still cast) holds nothing. */
 export const HELD_ASSIGN = `
 #ifdef USE_SKINNING
         vHeld = (skinIndex.x == ${ITEM_R}.0 || skinIndex.x == ${ITEM_L}.0) ? 1.0 : 0.0;

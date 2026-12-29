@@ -1,7 +1,13 @@
 /**
  * Swept, seekable movement through connected cuts.
  *
+ * ```js
+ * const trip = createPassageTravel(route, [{ actor, from: 3 }], [{ upright: false, seconds: 2 }, { advance: 2, seconds: 3 }], { upright: true });
+ * trip.seek(3.5); // at any second, forward or back
+ * ```
+ *
  * @level place
+ * @need a file of people led through a tunnel, one behind the other
  * @module
  */
 import { Vector3 } from 'three';

@@ -32,12 +32,28 @@ import { layDeck, layPorch } from './level-decks.js';
 import { serviceRows } from './front-services.js';
 import { nearestSide } from './level-faces.js';
 
-// Parasols of one kind, each with the solid of its pole.
-const layParasols = ({ places, y = 0, colours, ...told }) => ({
+// A name on every side of the hems of open parasols, as rows of `wallName`.
+function namesOnHems({ says, places, y, reach = 1.5, sides = 8, height = 2.35, hem = 0.16, open = 1 }) {
+  if (!says || open <= 0.5 || !hem) return [];
+  const { text, ...look } = typeof says === 'string' ? { text: says } : says,
+    out = reach * Math.cos(Math.PI / sides) + 0.004,
+    { high = hem * 0.5, color = 0xf4f3ee } = look,
+    spots = places.flatMap(([x, z, turn = 0]) =>
+      Array.from({ length: sides }, (_, i) => {
+        const yaw = turn + (i / sides) * Math.PI * 2;
+        return [x + Math.sin(yaw) * out, z + Math.cos(yaw) * out, yaw];
+      }),
+    );
+  return [{ thing: 'wallName', of: 'cloth', stroke: 0.2, out: 0, ...look, high, color, text, y: y + height - hem / 2 - high / 2, places: spots }]; // prettier-ignore
+}
+
+// Parasols of one kind, each with the solid of its pole, turned as whatever else stands there.
+const layParasols = ({ places, y = 0, colours, says, ...told }) => ({
+  things: namesOnHems({ says, places, y, ...told }),
   solids: places.map(([x, z]) => ({ points: [[-1, -1], [-1, 1], [1, 1], [1, -1]].map(([u, w]) => [x + u * POLE, z + w * POLE]), y0: y, y1: y + (told.height ?? 2.35) })), // prettier-ignore
   build(faces) {
     for (const [x, z, turn = 0] of places)
-      buildParasol(faces, { ...told, x, y, z, turn, ...(colours && { colours: colours.map(colour => paint(faces, colour)) }) });
+      buildParasol(faces, { ...told, x, y, z, turn: -turn, ...(colours && { colours: colours.map(colour => paint(faces, colour)) }) });
   },
 });
 
@@ -79,11 +95,42 @@ export function layAround(building, around) {
     made = Object.entries(STANDING).flatMap(([word, lay]) => (around[word] ?? []).map(row => lay({ ...row, wallAt, house: outline })));
   return {
     solids: made.flatMap(({ solids }) => solids),
-    things: [...(around.things ?? []), ...(around.services ? serviceRows(building, around.services) : [])],
+    things: [
+      ...(around.things ?? []),
+      ...made.flatMap(({ things = [] }) => things),
+      ...(around.services ? serviceRows(building, around.services) : []),
+    ],
     build(faces, panes) {
       for (const each of made) each.build(faces, panes);
     },
   };
+}
+
+const THING_HIGH = 0.8; // as far up as it is in anybody's way
+
+/**
+ * What bars the way round a house, in the world, before anything of it is built: its posts, its walls and its rails, and of its things those whose size is told.
+ *
+ * @param {object} plan Of it are read `outline`, `at`, `y`, `turn` and `name`.
+ * @param {object} around As `layAround` takes it.
+ * @param {Record<string, [number, number]>} [sizes={}] By a thing's name, how broad and how deep it stands on the ground, metres: `{ bench: [1.8, 0.6] }`.
+ * @returns {{ points: number[][], y0: number, y1: number, floor?: boolean }[]}
+ */
+export function solidsAround({ outline, at = [0, 0], y = 0, turn = 0, name }, around, sizes = {}) {
+  const [cos, sin] = [Math.cos(turn), Math.sin(turn)];
+  const things = (around.things ?? []).flatMap(({ thing, places = [], y: foot = 0 }) => {
+    const [wide, deep] = sizes[thing] ?? [];
+    if (!wide) return [];
+    return places.map(([px, pz, yaw = 0]) => {
+      const [c, s] = [Math.cos(yaw), Math.sin(yaw)],
+        points = [[-1, -1], [-1, 1], [1, 1], [1, -1]].map(([u, v]) => [(u * wide) / 2, (v * deep) / 2]).map(([u, v]) => [px + u * c + v * s, pz - u * s + v * c]); // prettier-ignore
+      return { points, y0: foot, y1: foot + THING_HIGH };
+    });
+  });
+  return [...layAround({ outline, name }, { ...around, services: undefined }).solids, ...things].map(({ points, y0, y1, ...solid }) => ({
+    ...solid,
+    ...{ y0: y0 + y, y1: y1 + y, points: points.map(([x, z]) => [at[0] + x * cos + z * sin, at[1] - x * sin + z * cos]) },
+  }));
 }
 
 // How far it is from a point on to the house, metres.
