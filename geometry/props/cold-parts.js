@@ -86,7 +86,11 @@ export const coolWall = definePart(
         }
     });
     within(into, of, own, builder =>
-      metalBench(builder, { ...own, seed: own.seed + 5 }, browColor ?? trim).casing([-x, top, z - 0.14], [x, high, z - 0.05], {}),
+      metalBench(builder, { ...own, seed: own.seed + 5 }, browColor ?? trim).casing(
+        [-x - 0.003, top, z - 0.14],
+        [x + 0.003, high + 0.004, z - 0.05],
+        {},
+      ),
     );
     within(into, 'glow', own, builder => {
       const lit = C(SHINE);

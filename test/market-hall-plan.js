@@ -24,6 +24,24 @@ export const LABELS = {
   cheese: say('Yayla', 'beyaz peynir', 0xf5f3e6, 0x2f6a3a, 0x3f8a4c, 'hill', 'oval'),
   soap: say('KÖPÜK', 'deterjan', 0x7fc6e8, 0xffffff, 0x1c5aa8, 'bubbles', 'oval'),
   frozen: say('KIŞLIK', 'bezelye', 0xe6f2ee, 0x1c6a3a, 0x2f8a4c, 'round', 'band'),
+  peas: say('Bostan', 'bezelye', 0xf7f3e4, 0x2c5a24, 0x3f7f2f, 'leaf', 'oval'),
+  paste: say('Bostan', 'salça', 0xc4261d, 0xfff3d6, 0x7a1512, 'round', 'halves'),
+  fishTin: say('KÖRFEZ', 'ton balığı', 0x1c5aa8, 0xffffff, 0xf2c14e, 'hill', 'band'),
+  olives: say('YAMAÇ', 'zeytin', 0xf1ecd2, 0x2a3018, 0x4a5a1e, 'round', 'band'),
+  pickle: say('Çıtır', 'turşu', 0xe4eccb, 0x2f5a24, 0x6a8f2c, 'leaf', 'band'),
+  rice: say('Harman', 'pirinç', 0xffffff, 0xa8201a, 0xc4261d, 'wheat', 'oval'),
+  lentils: say('Ovacık', 'mercimek', 0xf3c08a, 0x7a2a12, 0xd0551c, 'round', 'halves'),
+  chocolate: say('KESTANE', 'sütlü çikolata', 0x4a2414, 0xf6e2b8, 0xd8a03c, 'star', 'band'),
+  cereal: say('Sabah', 'yulaf', 0xf7e6b0, 0x8a3a12, 0xe0762a, 'sun', 'halves'),
+  coffee: say('Köşk', 'Türk kahvesi', 0x2c1a12, 0xf0d9a8, 0xb8231c, 'cup', 'oval'),
+  juice: say('BAHÇE', 'şeftali suyu', 0xfbe0b0, 0x8a3a12, 0xf08a3c, 'round', 'halves'),
+  cola: say('KIVIL', 'kola', 0x1c1412, 0xffffff, 0xb0301c, 'bubbles', 'band'),
+  ayran: say('Yayla', 'ayran', 0xeaf4fb, 0x1c4e9c, 0x5ab0e0, 'hill', 'stripes'),
+  bream: { fish: [0x5f6d78, 0xdfe4e4, 0x3c4850] },
+  mullet: { fish: [0xb84a3c, 0xf0c4b0, 0x8c2f28] },
+  mackerel: { fish: [0x2c4a58, 0xd4dcdc, 0x20343f] },
+  chicken: { skin: [0xe8c0a4, 0xf2d6be, 0xd8a488] },
+  mince: { skin: [0xb84a40, 0xd88a7c, 0x9c342c, 0xe8b8ac] },
   price: { price: '24,90' },
   dearer: { price: '89,50' },
   offer: { price: '12,75', ink: 0xffffff, ground: 0xc4261d, words: 'İNDİRİM' },
@@ -34,21 +52,31 @@ export const LABELS = {
   pepper: { skin: [0x3f7a2c, 0x558f38, 0x2c5f22] },
   aubergine: { skin: [0x2c1830, 0x3c2442, 0x201024] },
   crust: { skin: [0xb5793b, 0xd29a55, 0x8f5524, 0xe6c08a] },
-  scales: { skin: [0x8b98a3, 0xb6c2c9, 0x5f6d78] },
   meat: { skin: [0xa83a34, 0xc65a50, 0xe6c4b8, 0x8c2420] },
 };
 
 const on = (form, wide, high, deep, labels, more) => ({ form, wide, high, deep, labels, ...more }),
-  TINS = on('tin', 0.075, 0.11, 0.075, ['tomato', 'beans', 'corn'], { layers: 3, gloss: 0.8 }),
-  JARS = on('jar', 0.08, 0.125, 0.08, ['honey', 'jam'], { color: 0xa8601c, lid: 0xd8b23a, gloss: 0.85, layers: 2 }),
+  TINS = on('tin', 0.075, 0.11, 0.075, ['tomato', 'beans', 'corn', 'peas', 'paste'], { layers: 3, gloss: 0.8 }),
+  FLATS = on('tin', 0.085, 0.05, 0.085, ['fishTin'], { layers: 4, gloss: 0.85, lid: 0xd8d2b0 }),
+  JARS = on('jar', 0.08, 0.125, 0.08, ['honey', 'jam', 'olives', 'pickle'], { color: 0xa8601c, lid: 0xd8b23a, gloss: 0.85, layers: 2 }),
   OILS = on('bottle', 0.085, 0.29, 0.085, ['oil'], { color: 0xb8a02c, lid: 0x2a3a1c, gloss: 0.85 }),
-  WATERS = on('bottle', 0.09, 0.32, 0.09, ['water', 'soda'], { color: 0xb8d6e4, lid: 0x2a6ac0, gloss: 0.85 }),
-  BAGS = on('bag', [0.13, 0.17], [0.2, 0.26], 0.09, ['flour', 'pasta', 'crisps'], { gloss: 0.5 }),
-  BOXES = on('carton', [0.1, 0.19], [0.16, 0.28], 0.07, ['tea', 'biscuit', 'pasta', 'soap'], { gloss: 0.35 }),
+  WATERS = on('bottle', 0.09, 0.32, 0.09, ['water', 'soda', 'cola'], { color: 0xb8d6e4, lid: 0x2a6ac0, gloss: 0.85 }),
+  BAGS = on('bag', [0.13, 0.17], [0.2, 0.26], 0.09, ['flour', 'pasta', 'crisps', 'rice', 'lentils', 'coffee'], { gloss: 0.5 }),
+  BOXES = on('carton', [0.1, 0.19], [0.16, 0.28], 0.07, ['tea', 'biscuit', 'pasta', 'cereal', 'chocolate'], { gloss: 0.35 }),
   JUGS = on('jug', 0.17, 0.27, 0.1, ['soap'], { color: 0x2a6ac0, lid: 0xd8452c, gloss: 0.7 }),
-  MILKS = on('brick', 0.075, 0.2, 0.075, ['milk'], { gloss: 0.4 }),
+  MILKS = on('brick', 0.075, 0.2, 0.075, ['milk', 'juice', 'ayran'], { gloss: 0.4 }),
   TUBS = on('tub', 0.12, 0.1, 0.12, ['yoghurt', 'cheese'], { lid: 0xe9eef2, layers: 2 }),
   FRUIT = ['apple', 'orange', 'lemon', 'tomatoes', 'pepper', 'aubergine'].map((label, i) => on('ball', 0.074, i === 5 ? 0.15 : 0.074, 0.066, [label], { gloss: 0.6 })); // prettier-ignore
+const FISH = [
+    on('fish', 0.09, 0.33, 0.05, ['bream'], { gloss: 0.9 }),
+    on('fish', 0.06, 0.19, 0.036, ['mullet'], { gloss: 0.9 }),
+    on('fish', 0.065, 0.28, 0.042, ['mackerel'], { gloss: 0.9 }),
+  ],
+  CUTS = [
+    on('loaf', 0.13, 0.19, 0.03, ['meat'], { gloss: 0.7 }),
+    on('head', 0.09, 0.15, 0.06, ['chicken'], { gloss: 0.6 }),
+    on('tray', 0.17, 0.21, 0.05, ['mince'], { gloss: 0.6, color: 0xf2f2ee }),
+  ];
 const tickets = ['price', 'price', 'dearer', 'offer'],
   shelves = (x, z, goods, more) => ({ thing: 'longShelves', wide: 8, places: [[x, z, 0]], shelves: { goods }, tickets, ...more });
 
@@ -65,7 +93,7 @@ const market = {
         ...{ name: 'hall', floor: { surface: 'tile', colour: 0xd9d8d2 }, lamps: { every: 3.4, power: 1 } },
         doors: [{ at: [4, 20], wide: 2.4, kind: 'sliding', leaves: 2, glazed: { wide: 6, high: 3.2, across: 4, up: [2.4, 0.8] } }],
         things: [
-          shelves(12, 4, [TINS, JARS]),
+          shelves(12, 4, [TINS, TINS, JARS, FLATS]),
           shelves(12, 7.2, [BOXES, BAGS]),
           shelves(12, 10.4, [OILS, WATERS, JUGS]),
           { thing: 'coolShelves', wide: 12, places: [[11, 0.9, 0]], goods: { goods: [MILKS, TUBS], tickets } },
@@ -73,9 +101,9 @@ const market = {
           { thing: 'coolChest', places: [[19, 5.6, 0], [21.6, 5.6, 0]], goods: { goods: on('bag', 0.17, 0.22, 0.05, ['frozen']) } }, // prettier-ignore
           { thing: 'fruitStand', wide: 3.6, sides: 2, places: [[3.2, 9, Math.PI / 2]], goods: { goods: FRUIT } },
           { thing: 'breadStand', places: [[1, 14, Math.PI / 2]], goods: { goods: on('loaf', 0.13, 0.26, 0.09, ['crust']) } },
-          { thing: 'fishCounter', wide: 3, places: [[25, 3, -Math.PI / 2]], fish: { goods: on('fish', 0.075, 0.27, 0.04, ['scales'], { gloss: 0.9 }) } }, // prettier-ignore
+          { thing: 'fishCounter', wide: 3, places: [[25, 3, -Math.PI / 2]], fish: { goods: FISH } }, // prettier-ignore
           { thing: 'freshCounter', wide: 3, places: [[25, 6.4, -Math.PI / 2]] },
-          { thing: 'meatCounter', wide: 3, places: [[25, 9.8, -Math.PI / 2]], cuts: { goods: on('tray', 0.17, 0.21, 0.035, ['meat']) } },
+          { thing: 'meatCounter', wide: 3, places: [[25, 9.8, -Math.PI / 2]], cuts: { goods: CUTS } },
           ...[0, 1, 2].map(i => ({ thing: 'checkout', places: [[10.6 + i * 2.2, 15.4, -Math.PI / 2]], number: { text: String(i + 1) }, sign: { isOpen: i !== 1 } })), // prettier-ignore
           { thing: 'trolleyRow', places: [[7.2, 17, 0]] },
           { thing: 'shoppingTrolley', places: [[8.4, 12.8, 0.6]] },

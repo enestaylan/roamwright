@@ -14,10 +14,12 @@
  * @need a checkout with a conveyor belt, a shopping trolley, baskets, the gate of a supermarket
  * @module
  */
+import { Matrix4 } from 'three';
 import { definePart } from '../builder/assemble.js';
 import { C } from '../builder/primitives.js';
 import { FACES, OVER, standAt, within } from './craft.js';
 import { metalBench, RUBBER, STEEL } from './sheet-metal.js';
+import { turnedAt } from './turned.js';
 
 /**
  * The counter of a till. From its left end: the belt, the place where the goods are read, the well they come to rest in. Who sells sits behind it, at -z. Joints: `belt`, `reader`, `well`, `till` (turned to who sells), `seat`, `mast`
@@ -139,11 +141,13 @@ export const laneSign = definePart(
     );
     return {
       faces: [0, Math.PI].map(turn =>
-        standAt(own, [0, mast + tall / 2, Math.cos(turn) * 0.051], wide * 0.8, undefined, { turn, high: tall * 0.7 }),
+        standAt(own, [0, mast + tall * 0.21, Math.cos(turn) * 0.052], wide * 0.8, undefined, { turn, high: tall * 0.6 }),
       ),
     };
   },
 );
+
+const WHEEL = [[0, -0.013], [0.03, -0.013], [0.05, -0.012], [0.055, -0.006], [0.055, 0.006], [0.05, 0.012], [0.03, 0.013], [0, 0.013]]; // prettier-ignore
 
 // One basket on wheels, its handle at the joint and its nose to +z, moved on by `on` metres.
 function oneTrolley({ casing, plate, tube }, wheels, own, on, isLast) {
@@ -185,9 +189,7 @@ function oneTrolley({ casing, plate, tube }, wheels, own, on, isLast) {
       thin,
     );
     for (const z of [0.1, long * 0.86]) {
-      wheels.casing([way * side(z) * 0.95 - 0.014, 0, on + z - 0.055], [way * side(z) * 0.95 + 0.014, 0.11, on + z + 0.055], {
-        ease: detail ? 0 : 0.02,
-      });
+      wheels([way * side(z) * 0.95, 0.055, on + z], detail ? 8 : 14);
     }
   }
   for (let i = 0; i <= bars; i++) {
@@ -219,7 +221,10 @@ export const trolleys = definePart(
     const { count, every, long, wide, high, metal, grip } = own;
     within(into, 'polished', own, builder => {
       const bench = metalBench(builder, own, metal),
-        wheels = metalBench(builder, own, RUBBER);
+        rubber = C(RUBBER),
+        lying = new Matrix4().makeRotationZ(Math.PI / 2),
+        // a castor's wheel, its axle across
+        wheels = (middle, sides) => turnedAt(builder, new Matrix4().makeTranslation(...middle).multiply(lying), WHEEL, { sides }, rubber);
       for (let i = 0; i < count; i++)
         oneTrolley(bench, wheels, { ...own, detail: Math.max(own.detail, count > 3 && i ? 1 : 0) }, i * every, i === count - 1);
     });

@@ -17,8 +17,7 @@
  * @module
  */
 
-const WALL = 0.15, // metres: how thick an inner wall is
-  SIDES = { back: ['z', 0, '+z'], front: ['z', 1, '-z'] };
+const WALL = 0.15; // metres: how thick an inner wall is
 
 /** What a walk is dressed with unless it is told, metres. */
 export const ARCADE = Object.freeze({
@@ -54,16 +53,15 @@ export function shareOut(shops, long) {
 
 // One shop as a room of the plan, open to the walk.
 function roomOf(shop, side, walk, height) {
-  const { name, use, sign, floor, wall, ceiling, style, lamps, room = {} } = shop;
+  const { name, use, floor, wall, ceiling, style, lamps, room = {} } = shop;
   return {
-    ...{ name, use, towards: SIDES[side][2], sides: { [walk]: 'open' }, sign: null },
+    ...{ name, use, sides: { [walk]: 'open' }, sign: null },
     ...{
       floor: floor ?? { surface: 'wood', colour: 0xa98e6c },
       ceiling: { surface: 'paint', colour: 0xe2e2de, high: Math.min(height - 0.5, shop.high ?? ARCADE.front), ...ceiling },
     },
     ...(wall && { wall }),
     ...{ style, lamps: lamps ?? { every: 2.6, power: 1.1 }, dressing: null },
-    serves: sign ? 'shop' : undefined,
     ...room,
   };
 }
@@ -93,7 +91,8 @@ export function shopArcade({
     put = (u, v) => (isX ? [u, v] : [v, u]),
     yaws = isX ? { back: 0, front: Math.PI } : { back: Math.PI / 2, front: -Math.PI / 2 },
     looks = isX ? { back: [0, 1], front: [0, -1] } : { back: [1, 0], front: [-1, 0] },
-    towards = isX ? { back: '+z', front: '-z' } : { back: '+x', front: '-x' },
+    // who comes in looks away from the walk: so its open side is the front that `MALL_USES` speak of
+    towards = isX ? { back: '-z', front: '+z' } : { back: '-x', front: '+x' },
     own = { ...ARCADE, ...dress },
     [walkLow, walkHigh] = [low + (back?.deep ?? 0), high - (front?.deep ?? 0)],
     middle = (walkLow + walkHigh) / 2,

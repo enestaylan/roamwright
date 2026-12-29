@@ -22,8 +22,18 @@ const APPLE = { form: 'ball', wide: 0.075, high: 0.073, deep: 0.07, color: 0xb32
   LEMON = { form: 'ball', wide: 0.062, high: 0.07, deep: 0.058, color: 0xe6c02f },
   PEPPER = { form: 'ball', wide: 0.07, high: 0.09, deep: 0.06, color: 0x3f7a35 },
   LOAF = { form: 'loaf', wide: 0.13, high: 0.26, deep: 0.09, color: 0xb5793b },
-  FISH = { form: 'fish', wide: 0.075, high: 0.27, deep: 0.04, color: 0x8b98a3 },
-  CUT = { form: 'tray', wide: 0.16, high: 0.2, deep: 0.035, color: 0xa83a34 },
+  // bass and bream, red mullet, mackerel
+  FISH = [
+    { form: 'fish', wide: 0.09, high: 0.33, deep: 0.05, color: 0x9aa6ad, gloss: 0.9 },
+    { form: 'fish', wide: 0.06, high: 0.19, deep: 0.036, color: 0xc4685a, gloss: 0.9 },
+    { form: 'fish', wide: 0.065, high: 0.28, deep: 0.042, color: 0x5d7680, gloss: 0.9 },
+  ],
+  // steaks, legs of a hen, mince
+  CUTS = [
+    { form: 'loaf', wide: 0.13, high: 0.19, deep: 0.03, color: 0x9c2b28, gloss: 0.7 },
+    { form: 'head', wide: 0.09, high: 0.15, deep: 0.06, color: 0xe0b498, gloss: 0.6 },
+    { form: 'tray', wide: 0.17, high: 0.21, deep: 0.05, color: 0xb84a40, gloss: 0.6 },
+  ],
   PACK = { form: 'pack', wide: 0.17, high: 0.22, deep: 0.05, color: 0x3a6ea5 };
 
 // Words painted or lit on a joint, no larger than it has room for.
@@ -79,7 +89,7 @@ export const MARKET = {
     recipe: {
       case: { part: counterCase, opened: 0.86, shelves: 0, color: 0xdfe4e4 },
       ice: { part: iceBed, on: 'case.opening', wide: null, deep: null, high: 0.03 },
-      fish: { part: layGoods, on: 'ice.top', ...FITTED, goods: FISH, piled: 1 },
+      fish: { part: layGoods, on: 'ice.top', ...FITTED, goods: FISH, each: 0.8, piled: 1 },
       guard: { part: glassGuard, on: 'case.top', ...FITTED, high: 0.36, lean: 0.5, open: 0.05 },
     },
   },
@@ -107,7 +117,7 @@ export const MARKET = {
     usual: { wide: 2.4, deep: 0.95, high: 0.92 },
     recipe: {
       case: { part: counterCase, shelves: 0, color: 0xe4e2dc },
-      cuts: { part: layGoods, on: 'case.top', wide: null, deep: 0.62, goods: CUT, piled: 1 },
+      cuts: { part: layGoods, on: 'case.top', wide: null, deep: 0.62, goods: CUTS, each: 0.55, piled: 1 },
       guard: { part: glassGuard, on: 'case.top', ...FITTED, high: 0.46, lean: 0.35, open: 0.05 },
     },
   },

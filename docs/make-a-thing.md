@@ -685,7 +685,7 @@ furnish(room, 'tapRow', { x: -8, z: 20, taps: 5, stools: true });
 
 - `playingHall` (`geometry/rooms/playing-hall.js`) lays all of a sports hall at once: the lines of several `games`, `hoops`, a `net`, a `stand` one sits on, `bars` up a wall; and gives the `rings` and the `seats`.
 - A court is one of `COURTS` (`basketball`, `volleyball`, `badminton`, `tennis`, `handball`), or `{ long, wide, lines }` of your own: a ring to fight in, a yard for a game nobody else plays. `courtPlan` gives the same lines as points.
-- `shelfGoods` stands on any shelf's joint: `books`, `boxes`, `tins`, `bottles`, `cakes`, `shoes`, `folded` cloth, clothes that are `hung`, or a row of your own in the shape of `GOODS`, or a list of these. `layGoods` (`geometry/props/laid-goods.js`) heaps them in a crate, on ice, in a chest. A shop with thousands of them wants [a painter for its goods](#a-shop-full-of-goods).
+- `shelfGoods` stands on any shelf's joint: `books`, `boxes`, `tins`, `bottles`, `cakes`, `shoes`, `folded` cloth, clothes that are `hung`, or a row of your own in the shape of `GOODS`, or a list of these. `layGoods` (`geometry/props/laid-goods.js`) heaps them in a crate, on ice, in a chest. Told `each`, one bed has several kinds beside each other. A shop with thousands of them wants [a painter for its goods](#a-shop-full-of-goods).
 - A kiln, a showcase or a locker stands `open` or `ajar` as told; what is within has a joint.
 - `rowedCarpet` lays a row for each line of people, with a `places` woven for each if told; `wallNiche` is `pointed`, `round` or `flat`, down to the floor or `up` a wall for a lamp or a statue.
 
@@ -756,7 +756,7 @@ const stock = createGoodsStock({ labels }),
 ```
 
 - A `form` is one of `STOCK_FORMS` (`geometry/props/stock-forms.js`): `carton`, `brick`, `tin`, `jar`, `bottle`, `jug`, `tub`, `tray`, `bag`, `pack`, `book`, `garment`, `shoe`, `ball`, `loaf`, `fish`, `head`. The far front and the near shape come from its one outline.
-- A label is words and colours, in a `style` of `band`, `oval`, `halves` or `stripes`, with one of `LABEL_PICTURES`; a `skin` is what fruit, bread and fish have; a `price` is the ticket on a shelf's edge.
+- A label is words and colours, in a `style` of `band`, `oval`, `halves` or `stripes`, with one of `LABEL_PICTURES`; a `skin` is what fruit and bread have, `fish: [back, belly, fins]` a fish on its side; a `price` is the ticket on a shelf's edge.
 - `createGoodsStock({ reach: { near: 3, most: 1400, sides: 8 } })` is for a phone: how near goods are shapes, how many, how round.
 - Your own part tells a row with `tellRow` (`geometry/props/stock-rows.js`) where `into.stock` is there, and draws it otherwise.
 

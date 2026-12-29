@@ -40,7 +40,7 @@ export const STOCK_FORMS = Object.freeze({
   shoe: { round: 3, line: [[0, 0.98, lid], [0.16, 1, label], [0.4, 0.94, label], [0.7, 0.66, label], [1, 0.52, label]] }, // prettier-ignore
   ball: { round: 2, isHeaped: true, line: [[0, 0.12, label], [0.08, 0.54, label], [0.22, 0.83, label], [0.5, 1, label], [0.78, 0.83, label], [0.92, 0.54, label], [1, 0.1, body]] }, // prettier-ignore
   loaf: { round: 2.6, isHeaped: true, line: [[0, 0.8, label], [0.12, 0.96, label], [0.5, 1, label], [0.82, 0.86, label], [1, 0.3, label]] }, // prettier-ignore
-  fish: { round: 2, isHeaped: true, line: [[0, 0.12, label], [0.1, 0.62, label], [0.32, 1, label], [0.62, 0.7, label], [0.84, 0.2, label], [0.9, 0.3, label], [1, 0.8, label]] }, // prettier-ignore
+  fish: { round: 2, isHeaped: true, line: [[0, 0.1, label], [0.05, 0.4, label], [0.14, 0.76, label], [0.32, 1, label], [0.55, 0.82, label], [0.75, 0.42, label], [0.86, 0.17, label], [0.9, 0.24, label], [1, 0.62, label]] }, // prettier-ignore
   head: { round: 2.4, isHeaped: true, line: [[0, 0.3, body], [0.2, 0.8, label], [0.55, 1, label], [0.85, 0.94, label], [1, 0.7, label]] }, // prettier-ignore
 });
 
@@ -54,6 +54,9 @@ export function labelSpan({ line }) {
   const worn = line.slice(0, -1).flatMap(([y, , cover], i) => (cover === label ? [y, line[i + 1][0]] : []));
   return worn.length ? [Math.min(...worn), Math.max(...worn)] : [0, 1];
 }
+
+/** Over how much of its round a good wears a label's breadth, radians: what a buyer reads at a glance. Its edges go on behind that. */
+export const WORN_OVER = 0.62 * Math.PI;
 
 /** The forms in the order in which their outlines stand in the painter's table. */
 export const FORM_NAMES = Object.freeze(Object.keys(STOCK_FORMS));
@@ -132,9 +135,9 @@ export function formShape({ line, round }, sides = 12) {
       paint.push(...words);
       return position.length / 3 - 1;
     },
-    // round goods wear their label over the half that is seen, boxes on each side anew
+    // boxes wear their label on each side anew
     across = ([x, z, nx, nz]) =>
-      round === Infinity ? 0.5 + (x * nz - z * nx) / 2 : 0.5 + Math.asin(Math.max(-1, Math.min(1, nx))) / Math.PI;
+      round === Infinity ? 0.5 + (x * nz - z * nx) / 2 : 0.5 + Math.asin(Math.max(-1, Math.min(1, nx))) / WORN_OVER;
   for (let k = 0; k + 1 < line.length; k++) {
     const [[y0, w0, cover], [y1, w1]] = [line[k], line[k + 1]],
       slope = (w0 - w1) / 2 / Math.max(1e-3, y1 - y0),

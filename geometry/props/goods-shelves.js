@@ -86,7 +86,7 @@ function tellRuns(into, own, { kinds, wide, room, shelf }) {
     if (tickets)
       tellRow(into, own, {
         ...{ form: 'carton', label: pick(tickets), size: TICKET, gap: 0, gloss: 0.3, lit: own.fits?.lit },
-        place: new Matrix4().makeTranslation(x + Math.min(long / 2, 0.06), -0.031, shelf / 2 + 0.014),
+        place: new Matrix4().makeTranslation(x + Math.min(long / 2, 0.06), -0.031, shelf / 2 + 0.018),
       });
     x += long + 0.012;
   }

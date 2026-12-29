@@ -1,12 +1,12 @@
 /**
  * How the shops of a mall are fitted out, each a list as `ROOM_USES` has them: clothes, shoes, a chemist's, jewels, spectacles, telephones, toys, things for the home, a hairdresser, a counter that sells food, an eating place. They look
- * to their open front: a room of a plan says `towards` which side that is.
+ * to their open front: a room of a plan says `towards` the way in: into the shop, away from that side.
  *
  * ```js
  * import { MALL_USES } from 'roamwright/geometry/rooms/mall-uses.js';
  *
  * const mine = [...MALL_USES.shoeShop, { thing: 'pottedPlant', against: 'front', along: 0.95 }]; // one with something more in it
- * const room = { name: 'corner', use: 'clothesShop', towards: '+z', sides: { walk: 'open' }, style: { clothesRail: { goods: { goods: MY_COATS } } } };
+ * const room = { name: 'corner', use: 'clothesShop', towards: '-z', sides: { walk: 'open' }, style: { clothesRail: { goods: { goods: MY_COATS } } } };
  * ```
  *
  * @level place

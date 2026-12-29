@@ -13,7 +13,7 @@
  * @module
  */
 import * as THREE from 'three';
-import { FORM_NAMES, formShape, labelSpan, OUTLINE_STEPS, outlineTable, STOCK_FORMS } from '../../geometry/props/stock-forms.js';
+import { FORM_NAMES, formShape, labelSpan, OUTLINE_STEPS, outlineTable, STOCK_FORMS, WORN_OVER } from '../../geometry/props/stock-forms.js';
 import { mulberry32 } from '../../math/numbers/random.js';
 import { createLabelSheet } from './label-sheet.js';
 
@@ -45,7 +45,7 @@ vec3 stockLabel( float label, vec3 plain, vec2 at, vec2 dx, vec2 dy ) {
 const PAINTED = `
   vec3 stockAt = vStockAt;
   bool stockTop = vStockFace.y > 0.5, stockSide = abs( vStockFace.x ) > 0.5;
-  vec2 stockOn = stockTop ? stockAt.xz : stockSide ? stockAt.zy : stockAt.xy;
+  vec2 stockOn = stockTop ? stockAt.xz : stockSide ? vec2( vStockFace.x < 0.0 ? - stockAt.z : stockAt.z, stockAt.y ) : stockAt.xy;
   vec2 stockDx = dFdx( stockOn ), stockDy = dFdy( stockOn );
   vec2 stockWide = abs( stockDx ) + abs( stockDy );
   int stockForm = int( vStockKind.x + 0.5 );
@@ -78,7 +78,7 @@ const PAINTED = `
     stockCover = fract( rung ) < 0.5 ? low.g : high.g;
     stockThere = 1.0 - smoothstep( stockHalf - stockEdge, stockHalf + stockEdge, abs( stockOff.x ) );
     float over = clamp( stockOff.x / max( stockHalf, 0.05 ), - 0.99, 0.99 );
-    float along = mix( asin( over ) / 3.14159 + 0.5, over * 0.5 + 0.5, step( 0.99, stockSharp ) );
+    float along = mix( asin( over ) / ${WORN_OVER.toFixed(4)} + 0.5, over * 0.5 + 0.5, step( 0.99, stockSharp ) );
     vec2 span = uSpans[ stockForm ];
     vec3 worn = stockLabel( vStockKind.y, vStockBody.rgb, vec2( along, ( stockIn.y - span.x ) / ( span.y - span.x ) ), stockDx, stockDy / vec2( 1.0, span.y - span.x ) );
     stockColour = stockCover > 0.75 ? vStockLid : stockCover > 0.25 ? worn : vStockBody.rgb;
@@ -93,7 +93,7 @@ const PAINTED = `
   float stockTaken = step( vStockFull, stockChance ) * stockFine * ( stockTop ? 0.0 : 1.0 );
   stockColour *= mix( 1.0, 0.93 + 0.12 * fract( stockChance * 7.13 ), stockFine ) * ( 1.0 - 0.6 * stockTaken );
   // between two goods one looks into the shelf
-  diffuseColor.rgb = mix( vStockBody.rgb * 0.07 + 0.012, stockColour, stockThere );
+  diffuseColor.rgb = mix( vStockBody.rgb * 0.17 + 0.02, stockColour, stockThere );
   if ( ! stockTop && stockHeaped < 0.5 ) diffuseColor.rgb *= 1.0 - 0.34 * smoothstep( 0.55, 1.0, stockAt.y / vStockHigh );`;
 
 const varyings = `

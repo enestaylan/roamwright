@@ -27,7 +27,7 @@ const LYING = new Matrix4().makeRotationX(-Math.PI / 2), // what is a row's fron
   rangeOf = range => (Array.isArray(range) ? range : [range, range]);
 
 /**
- * Goods lying side by side on a bed, some deep. It stands on a joint that has the bed's breadth and depth; of several kinds each bed has the next. Joint: none.
+ * Goods lying side by side on a bed, some deep. It stands on a joint that has the bed's breadth and depth; of several kinds each bed has the next, or, told `each`, one bed has them beside each other. Joint: none.
  */
 export const layGoods = definePart(
   'layGoods',
@@ -36,63 +36,73 @@ export const layGoods = definePart(
     deep: [null, 0.05, 6, 'm'],
     goods: [[{ form: 'ball', wide: 0.075, high: 0.075, deep: 0.07, color: 0xc94a2c }]], // rows as `GOODS` has them: `wide` across the bed, `high` up along it, `deep` upwards
     piled: [2, 1, 12], // how many over each other
+    each: [null, 0.1, 10, 'm'], // the breadth of one kind, where a bed has several
     full: [1, 0, 1],
   },
   (into, own) => {
-    const { fits, goods, piled, full, seed, detail } = own,
-      wide = own.wide ?? fits?.wide ?? 0.6,
-      deep = own.deep ?? fits?.deep ?? 0.4,
-      kinds = [goods].flat(),
-      kind = kinds[seed % kinds.length],
-      chance = mulberry32(seed),
-      between = range => rangeOf(range)[0] + (rangeOf(range)[1] - rangeOf(range)[0]) * chance(),
-      size = [between(kind.wide), between(kind.high), between(kind.deep)],
-      gap = kind.gap ?? 0.003,
-      count = [
-        Math.max(1, Math.floor(wide / (size[0] + gap))),
-        Math.max(1, Math.floor(deep / size[1])),
-        Math.max(1, Math.min(piled, kind.layers ?? piled)),
-      ],
-      long = count[1] * size[1],
-      tall = count[2] * (size[2] + gap),
-      label = kind.labels ? kind.labels[Math.floor(chance() * kind.labels.length)] : undefined;
-    if (into.stock) {
-      tellRow(into, own, {
-        ...{ form: kind.form, label, size, count, gap, full, seed, lit: fits?.lit },
-        ...{ color: kind.color ?? 0xc94a2c, lid: kind.lid ?? 0xd4d6d6, gloss: kind.gloss ?? 0.4 },
-        place: new Matrix4().makeTranslation(0, tall, long / 2).multiply(LYING),
-      });
-      return {};
+    const wide = own.wide ?? own.fits?.wide ?? 0.6,
+      deep = own.deep ?? own.fits?.deep ?? 0.4,
+      kinds = [own.goods].flat(),
+      many = own.each ? Math.max(1, Math.round(wide / own.each)) : 1;
+    for (let i = 0; i < many; i++) {
+      const aside = new Matrix4().makeTranslation(((i + 0.5) / many - 0.5) * wide, 0, 0);
+      layKind(into, { ...own, at: own.at ? own.at.clone().multiply(aside) : aside, seed: own.seed + i }, [wide / many - (many > 1 ? 0.03 : 0), deep], kinds); // prettier-ignore
     }
-    // nobody paints them: the upmost are there, plain
-    within(into, 'cloth', own, builder => {
-      const color = C(kind.color ?? 0xc94a2c);
-      builder.box(
-        0,
-        0,
-        0,
-        count[0] * (size[0] + gap),
-        tall - size[2] / 2,
-        long,
-        color.map(value => value * 0.4),
-      );
-      if (detail > 1) return;
-      const { line } = STOCK_FORMS[kind.form],
-        half = Math.max(...line.map(each => each[1]));
-      for (let k = 0; k < count[1]; k++)
-        for (let j = 0; j < count[0]; j++) {
-          const x = (j + 0.5 - count[0] / 2) * (size[0] + gap);
-          turned(
-            builder,
-            [[0, 0], [half * 0.45, size[2] * 0.12], [half * 0.5, size[2] * 0.5], [half * 0.34, size[2] * 0.86], [0, size[2]]].map(([r, y]) => [r * size[0], y, 1]), // prettier-ignore
-            { sides: 6, at: [x, tall - size[2], long / 2 - (k + 0.5) * size[1]] },
-            color.map(value => value * (0.88 + 0.24 * chance())),
-          );
-        }
-    });
     return {};
   },
 );
+
+// One kind on its part of a bed: the one whose turn it is.
+function layKind(into, own, [wide, deep], kinds) {
+  const { fits, piled, full, seed, detail } = own,
+    kind = kinds[seed % kinds.length],
+    chance = mulberry32(seed),
+    between = range => rangeOf(range)[0] + (rangeOf(range)[1] - rangeOf(range)[0]) * chance(),
+    size = [between(kind.wide), between(kind.high), between(kind.deep)],
+    gap = kind.gap ?? 0.003,
+    count = [
+      Math.max(1, Math.floor(wide / (size[0] + gap))),
+      Math.max(1, Math.floor(deep / size[1])),
+      Math.max(1, Math.min(piled, kind.layers ?? piled)),
+    ],
+    long = count[1] * size[1],
+    tall = count[2] * (size[2] + gap),
+    label = kind.labels ? kind.labels[Math.floor(chance() * kind.labels.length)] : undefined;
+  if (into.stock) {
+    tellRow(into, own, {
+      ...{ form: kind.form, label, size, count, gap, full, seed, lit: fits?.lit },
+      ...{ color: kind.color ?? 0xc94a2c, lid: kind.lid ?? 0xd4d6d6, gloss: kind.gloss ?? 0.4 },
+      place: new Matrix4().makeTranslation(0, tall, long / 2).multiply(LYING),
+    });
+    return;
+  }
+  // nobody paints them: the upmost are there, plain
+  within(into, 'cloth', own, builder => {
+    const color = C(kind.color ?? 0xc94a2c);
+    builder.box(
+      0,
+      0,
+      0,
+      count[0] * (size[0] + gap),
+      tall - size[2] / 2,
+      long,
+      color.map(value => value * 0.4),
+    );
+    if (detail > 1) return;
+    const { line } = STOCK_FORMS[kind.form],
+      half = Math.max(...line.map(each => each[1]));
+    for (let k = 0; k < count[1]; k++)
+      for (let j = 0; j < count[0]; j++) {
+        const x = (j + 0.5 - count[0] / 2) * (size[0] + gap);
+        turned(
+          builder,
+          [[0, 0], [half * 0.45, size[2] * 0.12], [half * 0.5, size[2] * 0.5], [half * 0.34, size[2] * 0.86], [0, size[2]]].map(([r, y]) => [r * size[0], y, 1]), // prettier-ignore
+          { sides: 6, at: [x, tall - size[2], long / 2 - (k + 0.5) * size[1]] },
+          color.map(value => value * (0.88 + 0.24 * chance())),
+        );
+      }
+  });
+}
 
 /**
  * A stand whose crates lean to the front in steps, to one side or to both. Joints: `beds`, the floor of each crate, x across it and z down to its front; `boards`, one long bed a step; `head`, the edge over its back, for
@@ -162,6 +172,15 @@ export const leaningBeds = definePart(
         posts = Math.max(2, Math.ceil(wide / 1.2) + 1);
       casing([-wide / 2 + 0.03, 0, rear + 0.05], [wide / 2 - 0.03, 0.1, front - 0.05], { tone: 0.6 });
       if (sides === 1) casing([-wide / 2, 0.1, rear - 0.02], [wide / 2, back + rim, rear], {});
+      for (const s of [-1, 1])
+        for (const way of ways)
+          for (let row = 0; row < rows; row++) {
+            // boards that close its ends, each up to the front edge of its step
+            const [z0, z1] = [0, 1].map(
+              more => way * ((sides === 2 ? total : total / 2) - 0.03 - Math.min(total - 0.06, (row + more) * flat)),
+            );
+            casing([Math.min(s * (wide / 2 - 0.035), s * (wide / 2 - 0.05)), 0.1, Math.min(z0, z1)], [Math.max(s * (wide / 2 - 0.035), s * (wide / 2 - 0.05)), low + row * step - 0.02, Math.max(z0, z1)], { tone: 1.25 }); // prettier-ignore
+          }
       if (detail < 2)
         for (const s of [-1, 1])
           for (const way of ways) {

@@ -157,6 +157,33 @@ const DRAWN = {
     }
     pen.globalAlpha = 1;
   },
+  // a fish on its side, its head at the foot of the cell: dark back, pale belly, an eye, the edge of its gill, fins
+  fish(pen, { fish: [back, belly, fin = back] }, [wide, high], chance) {
+    const shades = pen.createLinearGradient(0, 0, wide, 0);
+    for (const [at, color] of [[0, back], [0.3, back], [0.58, belly], [1, belly]]) shades.addColorStop(at, css(color)); // prettier-ignore
+    pen.fillStyle = shades;
+    pen.fillRect(0, 0, wide, high);
+    pen.fillStyle = '#fff';
+    for (let i = 0; i < 420; i++) {
+      pen.globalAlpha = 0.05 + 0.1 * chance();
+      spot(pen, chance() * wide, high * 0.8 * chance(), 0.016 * wide, 0.007 * high);
+    }
+    pen.fillStyle = css(fin);
+    pen.globalAlpha = 0.55;
+    pen.fillRect(0, 0, wide, high * 0.13); // its tail
+    leaf(pen, wide * 0.52, high * 0.74, high * 0.13, -1.8);
+    pen.globalAlpha = 0.5;
+    pen.lineWidth = wide * 0.025;
+    pen.strokeStyle = css(fin);
+    pen.beginPath();
+    pen.ellipse(wide * 0.5, high * 0.93, wide * 0.46, high * 0.15, 0, Math.PI * 1.08, Math.PI * 1.92);
+    pen.stroke();
+    pen.globalAlpha = 1;
+    pen.fillStyle = '#d9d4b8';
+    spot(pen, wide * 0.42, high * 0.9, wide * 0.075, high * 0.02);
+    pen.fillStyle = '#101214';
+    spot(pen, wide * 0.42, high * 0.9, wide * 0.045, high * 0.012);
+  },
   price(pen, { price, ink = 0x1d1f22, ground = 0xffffff, words = '' }, [wide, high]) {
     pen.fillStyle = css(ground);
     pen.fillRect(0, 0, wide, high);
@@ -216,11 +243,13 @@ const DRAWN = {
   },
 };
 
+const KINDS = ['skin', 'fish', 'price'];
+
 /**
  * Draws a sheet.
  *
  * @param {Record<string, object>} labels By name, each one of: `{ title, words, ground, ink, band, picture, tones, style, shape }`, a printed label in a `style` of 'band', 'oval', 'halves' or
- *   'stripes', with one of {@link LABEL_PICTURES} in its `tones`; `{ skin: [colours] }`, what has no label; `{ price, words, ground, ink }`, the ticket on a shelf's edge. `shape` is how wide it is for its height on the
+ *   'stripes', with one of {@link LABEL_PICTURES} in its `tones`; `{ skin: [colours] }`, what has no label; `{ fish: [back, belly, fins] }`, a fish on its side; `{ price, words, ground, ink }`, the ticket on a shelf's edge. `shape` is how wide it is for its height on the
  *   good, so that its letters are not drawn out (1).
  * @param {object} [o]
  * @param {number} [o.size=2048] Pixels along the sheet's side.
@@ -248,7 +277,7 @@ export function createLabelSheet(labels, { size = 2048 } = {}) {
     pen.clip();
     pen.translate(((i + 1) % across) * each, Math.floor((i + 1) / across) * each);
     pen.scale(each / box[0], each / box[1]);
-    DRAWN[told.skin ? 'skin' : told.price ? 'price' : 'label'](pen, told, box, mulberry32(seedOfText(name)));
+    DRAWN[KINDS.find(kind => told[kind]) ?? 'label'](pen, told, box, mulberry32(seedOfText(name)));
     pen.restore();
   });
   const texture = canvasTexture(canvas, { clamp: true, aniso: 8 });

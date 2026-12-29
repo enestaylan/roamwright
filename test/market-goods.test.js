@@ -206,3 +206,37 @@ test('an arcade shares its length among its shops, each with its front in its ow
     }
   }
 });
+
+test('what a shop shows at its front stands by the walk, not at its far wall', () => {
+  for (const area of [
+    [0, 0, 40, 22],
+    [0, 0, 22, 40],
+  ]) {
+    // prettier-ignore
+    const [, , wide, long] = area,
+      isX = wide > long,
+      use = [{ thing: 'dressForm', against: 'front', along: 0.5 }],
+      { rooms } = shopArcade({
+        area,
+        walk: { doors: [{ at: isX ? [wide, long / 2] : [wide / 2, long] }] },
+        back: { deep: 7, shops: [{ sign: 'BİR', use }] },
+        front: { deep: 7, shops: [{ sign: 'İKİ', use }] },
+      }),
+      building = readBuilding({ name: 'A', outline: [[0, 0], [0, long], [wide, long], [wide, 0]], storeys: [{ height: 6, rooms }] }), // prettier-ignore
+      middle = (isX ? long : wide) / 2;
+    let seen = 0;
+    for (const cell of building.cells) {
+      const { floors } = buildCell(building, cell);
+      for (const room of cell.rooms.filter(({ told }) => told.use))
+        for (const { builders, matrix } of fitRoom(building, room, floors.get(room.id)).fits)
+          for (const { positions, count } of Object.values(builders)) {
+            if (!count) continue;
+            corner.fromArray(positions).applyMatrix4(matrix);
+            const off = Math.abs((isX ? corner.z : corner.x) - middle);
+            assert.ok(off > 4 && off < 6, `it stands ${off.toFixed(1)} m from the middle of the walk, whose edge is at 4 m`);
+            seen++;
+          }
+    }
+    assert.ok(seen > 1, `${seen} forms were looked at`);
+  }
+});
