@@ -32,7 +32,8 @@ import { roomOf } from '../props/spread.js';
 import { THINGS, styled } from '../props/thing-kinds.js';
 import { SLAB } from './plan-rooms.js';
 import { columnsOf, floorOf } from './building-solids.js';
-import { innerWalls, lampPlaces } from './room-faces.js';
+import { innerWalls } from './inner-walls.js';
+import { lampPlaces } from './room-faces.js';
 
 /**
  * One rule: a thing, and where every room it is meant for has it.

@@ -401,6 +401,18 @@ const hoop = bentPath([[0, 0, 0], [0, 0.9, 0], [0.6, 0.9, 0], [0.6, 0, 0]], { ra
 
 **Gives back:** The points of the bent line, in the same order.
 
+## A round bar that bends without a kink: a handrail round a turn, a pipe, a bent frame
+
+`roundLine` of `geometry/builder/city-tube.js`. Round bars that bend: a handrail that runs on round the turn of a stair, a pipe, the frame of a chair; and the line one follows, its corners rounded. Worker-safe.
+
+```js
+import { CityFaces, SURFACE } from 'roamwright/geometry/builder/city-surface.js';
+import { layTube, roundLine } from 'roamwright/geometry/builder/city-tube.js';
+
+const faces = new CityFaces().use(SURFACE.wood, [0.4, 0.2, 0.1]);
+layTube(faces, roundLine([[0, 0.9, 0], [3, 2.4, 0], [3, 2.4, 0.4], [6, 3.9, 0.4]], 0.15), 0.024);
+```
+
 ## A rutted cart track or a foot trail over the ground
 
 `createCartTrackMaterial` of `rendering/land/cart-track.js`. A rutted cart track: packed earth with a wandering edge, two wheel ruts that drift across the way as a pair, grass on the crown between them, and puddles lying in the ruts after rain. And a foot trail worn by feet and hooves: no ruts, a packed line where the feet fall, edges broken by tufts of grass.

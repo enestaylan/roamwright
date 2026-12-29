@@ -1,0 +1,126 @@
+/**
+ * The walls of a room as one within sees them: where the face of each begins and ends, by its thickness and by those it meets. Worker-safe.
+ *
+ * @level part
+ * @module
+ */
+import { lineCrossing } from '../../math/plane/polygon.js';
+import { overlapsOf } from '../../math/plane/shared-edges.js';
+
+const FAR_MET = 1, // metres: farther from a corner of the plan two walls' faces do not meet, if they go on the same way
+  FAR_POINT = 5; // and if they come back beside each other, in the point of a sharp corner
+
+const farFrom = ([ax, az], [bx, bz]) => Math.hypot(bx - ax, bz - az);
+
+// Where the faces of two walls meet that follow each other round a room, each `offset` within its line `a` to `b`: one point, or a step from `before` to `after`.
+function facesMeet(first, next, point = Infinity) {
+  const [wayP, wayQ] = [first, next].map(({ a, b }) => [b[0] - a[0], b[1] - a[1]]),
+    moved = ({ a, b, offset }, point) => {
+      const long = farFrom(a, b);
+      return [point[0] + ((b[1] - a[1]) / long) * offset, point[1] - ((b[0] - a[0]) / long) * offset];
+    },
+    met = lineCrossing(moved(first, first.a), wayP, moved(next, next.a), wayQ),
+    isAlong = wayP[0] * wayQ[0] + wayP[1] * wayQ[1] > 0;
+  // two in one line that stand differently far in are joined by a step, and so are two that all but are in one: their faces would meet far out of the house
+  return met && farFrom(met, first.b) < (isAlong ? FAR_MET : point)
+    ? { before: met, after: met }
+    : { before: moved(first, first.b), after: moved(next, next.a) };
+}
+
+/**
+ * The walls of a room as it sees them from within, corner to corner.
+ *
+ * @param {object} building Of `readBuilding`.
+ * @param {object} room
+ * @returns {{ wall: object, line: { from: number[], to: number[], length: number }, inner: number[][], offset: number, isB: boolean }[][]} One row for each line round it.
+ *   `line` has the other side to its right, `inner` is where the face of the wall begins and ends, `offset` metres within the line.
+ */
+export function innerWalls({ walls }, room) {
+  const own = walls.filter(wall => wall.a === room.id || wall.b === room.id);
+  return room.round.map(round => {
+    const pieces = round.flatMap((from, i) => {
+      const edge = [from, round[(i + 1) % round.length]],
+        long = farFrom(...edge),
+        at = u => [edge[0][0] + ((edge[1][0] - edge[0][0]) * u) / long, edge[0][1] + ((edge[1][1] - edge[0][1]) * u) / long];
+      return own
+        .flatMap(wall => {
+          const isB = wall.b === room.id,
+            line = isB ? { from: wall.to, to: wall.from, length: wall.length } : { from: wall.from, to: wall.to, length: wall.length };
+          return overlapsOf(edge, [line.from, line.to], true)
+            .filter(({ side }) => side === 0)
+            .map(({ from: u0, to: u1 }) => ({
+              wall,
+              line,
+              isB,
+              u0,
+              u1,
+              a: at(u0),
+              b: at(u1),
+              offset: wall.kind === 'outer' ? wall.thick : wall.thick / 2,
+            }));
+        })
+        .sort((p, q) => p.u0 - q.u0);
+    });
+    // where the plan narrows to a point, a wall lies whole within the thickness of the next, and its face would run backwards: that one goes, and those beside it meet
+    for (;;) {
+      const facesTo = point =>
+          pieces.map((piece, i) => ({
+            ...piece,
+            inner: [facesMeet(pieces.at(i - 1), piece, point).after, facesMeet(piece, pieces[(i + 1) % pieces.length], point).before],
+          })),
+        runsBack = ({ a, b, inner: [from, to] }) => (b[0] - a[0]) * (to[0] - from[0]) + (b[1] - a[1]) * (to[1] - from[1]) < 0,
+        long = facesTo(Infinity).map(face => (runsBack(face) ? farFrom(face.a, face.b) : Infinity)),
+        least = Math.min(...long); // of the two sides of a narrow place the shorter
+      if (least === Infinity || pieces.length < 4) return facesTo(FAR_POINT);
+      pieces.splice(long.indexOf(least), 1);
+    }
+  });
+}
+
+/**
+ * The corners of the step by which two pieces of one line are joined. Where a wall goes on as an open side, the step goes round the end of the wall that comes in
+ * between from the other side: else one sees into it past its end.
+ *
+ * @param {object} building Of `readBuilding`.
+ * @param {object} piece One of `innerWalls`. @param {object} next The one after it.
+ * @returns {number[][]} None where the two meet.
+ */
+export function stepBetween({ walls }, piece, next) {
+  const [from, to] = [piece.inner[1], next.inner[0]],
+    opens = [piece, next].map(({ wall }) => wall.kind === 'open');
+  if (opens[0] && opens[1]) return endBetween(walls, piece, next);
+  if (farFrom(from, to) < 0.005) return [];
+  if (!opens[0] && !opens[1]) return [from, to];
+  const { a, b } = opens[0] ? next : piece,
+    long = farFrom(a, b),
+    way = [(b[0] - a[0]) / long, (b[1] - a[1]) / long],
+    ends = opens[0] ? a : b,
+    deep = Math.max(
+      0,
+      ...walls
+        .filter(({ kind, from, to }) => kind !== 'open' && [from, to].some(point => farFrom(point, ends) < 0.02))
+        .filter(({ from, to, length }) => Math.abs((to[0] - from[0]) * way[0] + (to[1] - from[1]) * way[1]) < length * 0.7)
+        .map(({ thick, kind }) => (kind === 'outer' ? thick : thick / 2)),
+    ),
+    out = opens[0] ? -deep : deep,
+    past = ([x, z]) => [x + way[0] * out, z + way[1] * out];
+  return [from, past(from), past(to), to];
+}
+
+// The end of a wall that stands between two other rooms and comes out where this one is open to both: what of its thickness lies before this room.
+function endBetween(walls, { a, b }, next) {
+  const [wayTo, wayOn] = [
+      [a, b],
+      [next.a, next.b],
+    ].map(([from, to]) => [0, 1].map(axis => (to[axis] - from[axis]) / farFrom(from, to))),
+    wall = walls.find(({ kind, from, to }) => (kind === 'wall' || kind === 'glass') && [from, to].some(point => farFrom(point, b) < 0.02));
+  if (!wall) return [];
+  const half = wall.thick / 2,
+    along = [0, 1].map(axis => (wall.to[axis] - wall.from[axis]) / wall.length),
+    square = ([x, z]) => Math.abs(x * along[1] - z * along[0]) > 0.3;
+  return [
+    ...(square(wayTo) ? [[b[0] - wayTo[0] * half, b[1] - wayTo[1] * half]] : []),
+    b,
+    ...(square(wayOn) ? [[b[0] + wayOn[0] * half, b[1] + wayOn[1] * half]] : []),
+  ];
+}

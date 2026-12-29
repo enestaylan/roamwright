@@ -5,6 +5,7 @@
  * @module
  */
 import { OPEN_SKY, SIDE, SURFACE, wallFrame } from '../builder/city-surface.js';
+import { layBoard, layTube } from '../builder/city-tube.js';
 import { C } from '../builder/primitives.js';
 import { convexParts } from '../../math/plane/polygon-cut.js';
 import { SLAB } from './plan-rooms.js';
@@ -92,7 +93,7 @@ export function buildRail(
     const posts = Math.max(1, Math.round(length / 1.4));
     for (let i = 0; i <= posts; i++) {
       const u = 0.03 + ((length - 0.06) * i) / posts;
-      faces.bar([u, -0.05, -0.05], [u, high, -0.05], 0.02);
+      layTube(faces, [[u, -0.05, -0.05], [u, high, -0.05]], 0.019, { closed: false }); // prettier-ignore
     }
     if (glass && panes) {
       panes.place(frame, OPEN_SKY);
@@ -106,7 +107,7 @@ export function buildRail(
   }
   if (!back) return;
   faces.use(SURFACE.wood, C(hand), 0.2, 0);
-  faces.slab([0, length], [high - 0.02, high + 0.03], filled ? [-0.12, 0.032] : [-0.085, -0.015], SIDE.all);
+  layBoard(faces, [0, length], [high - 0.02, high + 0.03], filled ? [-0.12, 0.032] : [-0.085, -0.015], { round: filled ? 0.014 : 0.022 });
   if (filled) faces.drum([0, high - 0.021, -0.044], 0.05, [0.076, 0.076], 8, true);
 }
 

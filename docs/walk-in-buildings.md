@@ -286,7 +286,9 @@ const doors = [
 
 - `area` is all the ground they take, and the hole in the floor above. `up` is the way one goes on the first step: `'+x'`, `'-x'`, `'+z'`, `'-z'`.
 - `turns: 0` is one straight flight through the length of the area; one arrives at its far end. `turns: 1` goes up to a landing at the far end and comes back beside itself (`hand: 1` turns to the left, `-1` to the right), arriving where one began.
-- The hole has a rail on every side but the one where one arrives. Also `rise: 0.165` (about how high a step is), `surface`, `colour`, `rail`.
+- It reaches its walls by itself: where one stands less than a metre beside it, or less than 1.7 m behind its landing, its flights, its landing and the hole over it go on to the wall. A side with a door in its wall stays as told.
+- Its rails (`stairRails`, `geometry/premises/stair-rails.js`) are laid by themselves too, in one piece up a flight, round the turn and on into the storey above: a balustrade on every side over a drop, that of the floor round the hole as well, and a hand on brackets where a wall is. `rail: { high, colour, hand, bars: 5 }`, `high` between 0.9 and 1.1 m; `filled: true` is a closed parapet, `glass: true` panes. `test/falls-in.js` finds every place where one could fall.
+- Also `rise: 0.165` (about how high a step is), `surface`, `colour`.
 - A stair stands within one room; the room above it says nothing of it.
 
 A round one: `{ round: [x, z], well: 0.6, wide: 1.2, turn: 4.7, from: 0, steps }`, and the words of `roundStair`: `well` is the radius left free in its middle, `turn` the radians it goes round (more than 5.8 would come up under itself), `from` where it begins, 0 to the south and on towards the east. The floor above has a round hole for it but for the slice the stair leaves out, on which one arrives.

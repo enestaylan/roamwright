@@ -6,12 +6,14 @@
  * @module
  */
 import { cleanOutline, convexParts } from '../../math/plane/polygon-cut.js';
+import { groundOf, inStair, stairFrame } from './stair-well.js';
 
 const WAYS = { '+x': [1, 0], '-x': [-1, 0], '+z': [0, 1], '-z': [0, -1] },
   CLEAR = 1.1, // metres kept free before a stair
   LEAST_TREAD = 0.2, // metres: on less nobody walks
   STRING = 0.1, // metres the sides of a round stair are thick
   MOST_TURN = 5.8, // radians: farther round it would come up under itself
+  STEEL = 0x8b8e90,
   BEND = 0.3; // radians to one side of a round hole
 
 const boxOf = ([x0, z0, x1, z1]) => {
@@ -19,64 +21,93 @@ const boxOf = ([x0, z0, x1, z1]) => {
   return [[a, b], [a, d], [c, d], [c, b]]; // prettier-ignore
 };
 
+const isArea = area => area?.length === 4;
+
+/**
+ * The frame a stair is told in, if it is a straight one or one that turns.
+ *
+ * @param {object} told Its row in the plan. @param {string} where For an error.
+ * @returns {ReturnType<typeof stairFrame>}
+ */
+export function frameOf({ area, up = '-z' }, where) {
+  if (!WAYS[up]) throw new TypeError(`${where}: a stair goes up by ${Object.keys(WAYS).join(', ')} (it is ${JSON.stringify(up)})`);
+  if (!isArea(area)) throw new TypeError(`${where}: a stair needs its \`area\`, [x0, z0, x1, z1]`);
+  return stairFrame(area, WAYS[up]);
+}
+
 /**
  * Reads one stair of a storey.
  *
  * @param {object} told Its row in the plan: `area`, or `round`, the middle of a round one; `up`, the way of its first step; `turns` and to which `hand`; `wide`; `rise`, about how high a step
  *   is; `surface` and `colour`; its `rail`. A round one has `well`, `wide`, `turn`, `from` and `steps`.
- * @param {{ storey: object, where: string, style: object }} o The storey, its name for an error, and the building's `style`.
+ * @param {{ storey: object, where: string, style: object, more?: ReturnType<import('./stair-well.js').toWalls> }} o The storey, its name for an error, the building's `style`, and how much `more` than told it takes in to its walls.
  * @returns {object} `flights` with their `landing`, or `round`, the words of `roundStair` with `at`; the `hole` over it, and that as convex `pieces`; the `gate` one arrives by, two points, and the
- *   `mouth`, the side of the hole that has no rail; and what it `keeps` free, on its own floor and on the one above.
+ *   `mouth`, the side of the hole that has no rail; what it `keeps` free, on its own floor and on the one above; and by which its rails are laid (`stairRails`), its `frame`, its `ground` and its `lanes`: of each
+ *   flight, the first one's first, how far from the middle line it begins and ends.
  * @throws {TypeError | RangeError}
  */
-export function readStair(told, { storey, where, style }) {
+export function readStair(told, { storey, where, style, more }) {
   if (told.round) return readRound(told, { storey, where, style });
-  const { area, up = '-z', turns = 0, hand = 1, rise = 0.165, surface = 'granite', colour = 0x9d988f, rail = {} } = told,
-    way = WAYS[up];
-  if (!way) throw new TypeError(`${where}: a stair goes up by ${Object.keys(WAYS).join(', ')} (it is ${JSON.stringify(up)})`);
-  if (!(area?.length === 4)) throw new TypeError(`${where}: a stair needs its \`area\`, [x0, z0, x1, z1]`);
-  const hole = boxOf(area),
-    [[x0, z0], , [x1, z1]] = hole,
-    middle = [(x0 + x1) / 2, (z0 + z1) / 2],
-    along = way[0] ? x1 - x0 : z1 - z0,
-    across = way[0] ? z1 - z0 : x1 - x0,
-    left = [way[1], -way[0]], // of one who goes up it
+  const { turns = 0, hand = 1, rise = 0.165, surface = 'granite', colour = 0x9d988f, rail = {} } = told,
+    frame = frameOf(told, where),
+    { way, left, along, across } = frame,
+    ground = groundOf(frame, more),
+    hole = cleanOutline(ground.between(0)),
     count = Math.max(turns ? 4 : 2, Math.round(storey.height / rise)),
-    at = (u, v) => [middle[0] + way[0] * (u - along / 2) + left[0] * v, middle[1] + way[1] * (u - along / 2) + left[1] * v],
-    look = { surface, colour, rail: rail && { ...style.rail, ...rail } };
-  const flights = [];
+    at = (u, v) => inStair(frame, u, v),
+    look = { surface, colour, rail: rail && { ...ownRail(style.rail), ...rail } },
+    flights = [],
+    lanes = [];
   let landing = null;
   if (turns) {
     const wide = Math.min(told.wide ?? across / 2 - 0.05, across / 2),
       deep = Math.max(told.landing ?? wide, 0.8),
       first = Math.ceil(count / 2),
       half = storey.y + (storey.height * first) / count,
-      side = hand * (across / 2 - wide / 2),
-      run = along - deep;
+      run = along - deep,
+      lane = side => [side * (across / 2 - wide), side * ground.outer[side > 0 ? 1 : 0]];
     if (run / first < LEAST_TREAD)
       throw new RangeError(`${where}: a stair of ${count} steps in two flights needs more than ${along.toFixed(1)} m of length`);
+    lanes.push(lane(-hand), lane(hand));
+    const [mine, next] = lanes.map(([inner, outer]) => ({ v: (inner + outer) / 2, width: Math.abs(outer - inner) }));
     flights.push(
-      { ...look, from: at(0, -side), to: at(run, -side), y0: storey.y, y1: half, width: wide, steps: first },
-      { ...look, from: at(run, side), to: at(0, side), y0: half, y1: storey.y + storey.height, width: wide, steps: count - first },
+      { ...look, from: at(0, mine.v), to: at(run, mine.v), y0: storey.y, y1: half, width: mine.width, steps: first },
+      {
+        ...look,
+        from: at(run, next.v),
+        to: at(0, next.v),
+        y0: half,
+        y1: storey.y + storey.height,
+        width: next.width,
+        steps: count - first,
+      },
     );
-    const [a, b] = [at(run, -across / 2), at(along, across / 2)];
-    landing = { points: boxOf([...a, ...b]), y: half };
+    landing = { points: cleanOutline(ground.between(run)), y: half, at: run };
   } else {
-    const wide = Math.min(told.wide ?? across, across);
+    const wide = Math.min(told.wide ?? across, across),
+      reach = side => (wide < across - 0.02 ? (side * wide) / 2 : side * ground.outer[side > 0 ? 1 : 0]);
     if (along / count < LEAST_TREAD)
       throw new RangeError(`${where}: a stair of ${count} steps needs more than ${along.toFixed(1)} m of length`);
-    flights.push({ ...look, from: at(0, 0), to: at(along, 0), y0: storey.y, y1: storey.y + storey.height, width: wide, steps: count });
+    lanes.push([reach(-1), reach(1)]);
+    const [[a, b]] = lanes;
+    flights.push({ ...look, from: at(0, (a + b) / 2), to: at(along, (a + b) / 2), y0: storey.y, y1: storey.y + storey.height, width: b - a, steps: count }); // prettier-ignore
   }
-  const { to, width } = flights.at(-1),
-    ends = turns ? 0 : along,
-    half = width / 2;
+  const ends = turns ? 0 : along,
+    [low, high] = lanes.at(-1),
+    corners = ground.between(0),
+    taken = boxOf([...[0, 1].map(axis => Math.min(...hole.map(p => p[axis]))), ...[0, 1].map(axis => Math.max(...hole.map(p => p[axis])))]);
   return {
-    ...{ ...look, hole, pieces: [hole], middle, flights, landing, storey: storey.index },
-    gate: [-half, half].map(v => [to[0] + left[0] * v, to[1] + left[1] * v]),
-    mouth: [at(ends, -across / 2), at(ends, across / 2)],
-    keeps: [beforeIt(hole, way, -1), beforeIt(hole, way, turns ? -1 : 1)],
+    ...{ ...look, hole, pieces: [hole], landing, flights, storey: storey.index },
+    middle: at(along / 2, 0),
+    gate: [Math.min(low, high), Math.max(low, high)].map(v => at(ends, v)),
+    mouth: turns ? [corners[0], corners[3]] : [corners[1], corners[2]],
+    keeps: [beforeIt(taken, way, -1), beforeIt(taken, way, turns ? -1 : 1)],
+    ...{ frame, ground, lanes, left },
   };
 }
+
+// The rail of a stair whose building has closed parapets round its galleries is of bars all the same, unless it says otherwise itself.
+const ownRail = rail => (rail.filled ? { ...rail, filled: false, colour: STEEL } : rail);
 
 // A round stair: the hole over it is all that it goes round, and the slice it leaves out is the floor one arrives on.
 function readRound(told, { storey, where, style }) {

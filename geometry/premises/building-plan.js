@@ -21,9 +21,10 @@ import { wingsOf } from '../../math/plane/wings.js';
 import { insidePolygon, polygonArea } from '../../math/plane/polygon.js';
 import { readLift, stopsOf, withShafts } from './plan-lifts.js';
 import { cutRooms, SLAB } from './plan-rooms.js';
-import { readStair } from './plan-stairs.js';
+import { frameOf, readStair } from './plan-stairs.js';
 import { frontsOf, wallsOf } from './plan-walls.js';
 import { readRoofLights } from './roof-lights.js';
+import { inStair, toWalls } from './stair-well.js';
 
 /** What a room has that says nothing of it. */
 export const ROOM_STYLE = Object.freeze({
@@ -119,14 +120,27 @@ export function readBuilding(plan) {
   };
   for (const room of rooms) room.cell = cellOf(room);
 
+  storeys.forEach((storey, i) => {
+    const over = storeys[i + 1]?.rooms.flatMap(room => room.parts) ?? [];
+    for (const room of storey.rooms) {
+      room.rooflights = readRoofLights(room.told.rooflights, room, over);
+      if (room.rooflights.length && roof.kind === 'pitched' && !storeys[i + 1])
+        throw new TypeError(`${room.where}: a roof light is for a flat roof`);
+    }
+  });
+  const outside = frontsOf({ storeys, front, fronts, cellars }),
+    { walls, doors } = wallsOf({ storeys, style, fronts: outside, who });
   const stairs = storeys.flatMap(storey =>
     (storey.told.stairs ?? []).map(told => {
-      const stair = readStair(told, { storey, where: storey.where, style }),
-        room = storey.rooms.find(each => isIn(each, stair.middle)),
-        above = storeys[storey.index + 1]?.rooms.find(each => isIn(each, stair.middle));
-      if (!room) throw new RangeError(`${storey.where}: a stair stands outside every room, at ${stair.middle}`);
-      if (!above) throw new RangeError(`${storey.where}: a stair at ${stair.middle} has no storey over it to lead to`);
-      Object.assign(stair, { room: room.id, above: above.id });
+      const { where } = storey,
+        frame = told.round ? null : frameOf(told, where),
+        middle = told.round ?? inStair(frame, frame.along / 2, 0),
+        room = storey.rooms.find(each => isIn(each, middle)),
+        above = storeys[storey.index + 1]?.rooms.find(each => isIn(each, middle));
+      if (!room) throw new RangeError(`${where}: a stair stands outside every room, at ${middle}`);
+      if (!above) throw new RangeError(`${where}: a stair at ${middle} has no storey over it to lead to`);
+      const more = frame && toWalls(frame, { building: { walls }, below: room, above, doors, turns: Boolean(told.turns) }),
+        stair = Object.assign(readStair(told, { storey, where, style, more: more ?? undefined }), { room: room.id, above: above.id });
       // nothing else stands on it, nor where one sets foot on it or leaves it
       room.taken.push(stair.keeps[0]);
       above.taken.push(stair.keeps[1]);
@@ -137,20 +151,10 @@ export function readBuilding(plan) {
       return stair;
     }),
   );
-  storeys.forEach((storey, i) => {
-    const over = storeys[i + 1]?.rooms.flatMap(room => room.parts) ?? [];
-    for (const room of storey.rooms) {
-      room.rooflights = readRoofLights(room.told.rooflights, room, over);
-      if (room.rooflights.length && roof.kind === 'pitched' && !storeys[i + 1])
-        throw new TypeError(`${room.where}: a roof light is for a flat roof`);
-    }
+  const cells = [...new Set(rooms.map(room => room.cell))].map(id => {
+    const own = rooms.filter(room => room.cell === id);
+    return { id, rooms: own, isSky: own[0].isSky, y0: own[0].y, y1: Math.max(...own.map(room => room.y + room.height)) };
   });
-  const outside = frontsOf({ storeys, front, fronts, cellars }),
-    { walls, doors } = wallsOf({ storeys, style, fronts: outside, who }),
-    cells = [...new Set(rooms.map(room => room.cell))].map(id => {
-      const own = rooms.filter(room => room.cell === id);
-      return { id, rooms: own, isSky: own[0].isSky, y0: own[0].y, y1: Math.max(...own.map(room => room.y + room.height)) };
-    });
   return {
     ...{ name, at, y, turn, outline, storeys, rooms, cells, walls, doors, fronts: outside, stairs, style, base, top: level },
     lifts: stopsOf(shafts, { storeys, doors }),

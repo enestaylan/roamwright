@@ -10527,6 +10527,21 @@ console.log(radius(0), radius(Math.PI / 2));
 
 **Gives back:** Its radius at an angle, radians from +x towards +z.
 
+## The rails of a stair and of the floor's edge over it, in one piece round its turns
+
+`stairRails` of `geometry/premises/stair-rails.js`. The rails of a building's stairs: in one piece up the flights, round each turn and on to the next storey, round the edge of the floor over them, and a hand along the wall where a wall is beside them. No side over a drop is left without one. Worker-safe.
+
+```js
+import { readBuilding } from 'roamwright/geometry/premises/building-plan.js';
+import { buildStairRail } from 'roamwright/geometry/premises/stair-rail-faces.js';
+import { stairRails } from 'roamwright/geometry/premises/stair-rails.js';
+
+const building = readBuilding(plan);
+for (const rail of stairRails(building)) buildStairRail(faces, rail); // hand, bars and posts
+```
+
+**Gives back:** In the plan's frame; none of a round stair, whose strings are its rail (that of the hole over it is among `railsOf`), nor of one told without a rail.
+
 ## The record a land of my own notes down each place in, for its colours, its rain and its fields to read
 
 `createLandSite` of `geometry/land/land-site.js`. The record of the place a land is working out: what lies there and how much of it. A land's height function fills it as it goes (its waters, `land-waters.js`, its towns, `towns/land-town-ground.js`, its earthworks, and the land itself), and what comes after reads it: the colours and covers (`land-painter.js`), the rain's rule (`land-clearings.js`) and the worked fields (`land-farms.js`). There is one record, written over at every point, because a land asks a million of them.

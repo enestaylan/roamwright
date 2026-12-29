@@ -21,14 +21,16 @@ import { C } from '../builder/primitives.js';
 import { layFlight } from '../ground/outdoor-flight.js';
 import { lampsOnLevel } from '../../math/light/interior-bake.js';
 import { convexParts, cutBy, splitByLine } from '../../math/plane/polygon-cut.js';
-import { lineCrossing, polygonArea, polygonCentre } from '../../math/plane/polygon.js';
-import { overlapsOf } from '../../math/plane/shared-edges.js';
+import { polygonArea, polygonCentre } from '../../math/plane/polygon.js';
 import { SLAB } from './plan-rooms.js';
 import { columnsOf, floorOf, railsOf } from './building-solids.js';
 import { stripedFloor } from './floor-stripes.js';
-import { buildRail } from './level-faces.js';
+import { innerWalls, stepBetween } from './inner-walls.js';
+import { buildBlock, buildRail } from './level-faces.js';
 import { buildRoofLightShaft, roundRoofLights } from './roof-lights.js';
 import { archesIn } from './plan-walls.js';
+import { buildStairRail } from './stair-rail-faces.js';
+import { railsOfStairs } from './stair-rails.js';
 import { wallRound } from './wall-round.js';
 import { trimWall } from './wall-trim.js';
 
@@ -37,6 +39,7 @@ const FIELD = 1.3, // metres: the longest side of a face that carries light
   CORNER = { wide: 0.05, light: 0.62, top: 0.8 }, // the light that comes to where two walls meet, and to where a wall meets its ceiling, as a share
   POST = 0.05, // the bars of a glass wall
   PANE_WIDE = 1.5,
+  PANES_IN = 0.045, // metres from the face of a glass wall's bars to its panes, and a hair
   LAMP = [1.2, 0.3], // metres of a flat lamp
   LAMP_LOW = 0.3, // metres under the ceiling at which its light is reckoned
   LAMP_REACH = 9,
@@ -47,98 +50,8 @@ const FIELD = 1.3, // metres: the longest side of a face that carries light
   LAMP_CASE = 0xdadad6,
   SILL = Object.freeze({ surface: 'paint', colour: 0xd9d5ca, wear: 0.2 });
 
-const FAR_MET = 1; // metres: farther from a corner of the plan two walls' faces do not meet, if they go on the same way
-const FAR_POINT = 5; // and if they come back beside each other, in the point of a sharp corner
 const use = (faces, { surface = 'paint', colour = 0xe6e2d8, wear = 0.2, seed = 0 }) => faces.use(SURFACE[surface], C(colour), wear, seed),
   farFrom = ([ax, az], [bx, bz]) => Math.hypot(bx - ax, bz - az);
-
-// Where the faces of two walls meet that follow each other round a room, each `offset` within its line `a` to `b`: one point, or a step from `before` to `after`.
-function facesMeet(first, next, point = Infinity) {
-  const [wayP, wayQ] = [first, next].map(({ a, b }) => [b[0] - a[0], b[1] - a[1]]),
-    moved = ({ a, b, offset }, point) => {
-      const long = farFrom(a, b);
-      return [point[0] + ((b[1] - a[1]) / long) * offset, point[1] - ((b[0] - a[0]) / long) * offset];
-    },
-    met = lineCrossing(moved(first, first.a), wayP, moved(next, next.a), wayQ),
-    isAlong = wayP[0] * wayQ[0] + wayP[1] * wayQ[1] > 0;
-  // two in one line that stand differently far in are joined by a step, and so are two that all but are in one: their faces would meet far out of the house
-  return met && farFrom(met, first.b) < (isAlong ? FAR_MET : point)
-    ? { before: met, after: met }
-    : { before: moved(first, first.b), after: moved(next, next.a) };
-}
-
-/**
- * The walls of a room as it sees them from within, corner to corner.
- *
- * @param {object} building Of `readBuilding`.
- * @param {object} room
- * @returns {{ wall: object, line: { from: number[], to: number[], length: number }, inner: number[][], offset: number, isB: boolean }[][]} One row for each line round it.
- *   `line` has the other side to its right, `inner` is where the face of the wall begins and ends, `offset` metres within the line.
- */
-export function innerWalls({ walls }, room) {
-  const own = walls.filter(wall => wall.a === room.id || wall.b === room.id);
-  return room.round.map(round => {
-    const pieces = round.flatMap((from, i) => {
-      const edge = [from, round[(i + 1) % round.length]],
-        long = farFrom(...edge),
-        at = u => [edge[0][0] + ((edge[1][0] - edge[0][0]) * u) / long, edge[0][1] + ((edge[1][1] - edge[0][1]) * u) / long];
-      return own
-        .flatMap(wall => {
-          const isB = wall.b === room.id,
-            line = isB ? { from: wall.to, to: wall.from, length: wall.length } : { from: wall.from, to: wall.to, length: wall.length };
-          return overlapsOf(edge, [line.from, line.to], true)
-            .filter(({ side }) => side === 0)
-            .map(({ from: u0, to: u1 }) => ({
-              wall,
-              line,
-              isB,
-              u0,
-              u1,
-              a: at(u0),
-              b: at(u1),
-              offset: wall.kind === 'outer' ? wall.thick : wall.thick / 2,
-            }));
-        })
-        .sort((p, q) => p.u0 - q.u0);
-    });
-    // where the plan narrows to a point, a wall lies whole within the thickness of the next, and its face would run backwards: that one goes, and those beside it meet
-    for (;;) {
-      const facesTo = point =>
-          pieces.map((piece, i) => ({
-            ...piece,
-            inner: [facesMeet(pieces.at(i - 1), piece, point).after, facesMeet(piece, pieces[(i + 1) % pieces.length], point).before],
-          })),
-        runsBack = ({ a, b, inner: [from, to] }) => (b[0] - a[0]) * (to[0] - from[0]) + (b[1] - a[1]) * (to[1] - from[1]) < 0,
-        long = facesTo(Infinity).map(face => (runsBack(face) ? farFrom(face.a, face.b) : Infinity)),
-        least = Math.min(...long); // of the two sides of a narrow place the shorter
-      if (least === Infinity || pieces.length < 4) return facesTo(FAR_POINT);
-      pieces.splice(long.indexOf(least), 1);
-    }
-  });
-}
-
-// The corners of the step by which two pieces of one line are joined. Where a wall goes on as an open side, the step goes round the end of the wall that comes in
-// between from the other side: else one sees into it past its end.
-function stepBetween({ walls }, piece, next) {
-  const [from, to] = [piece.inner[1], next.inner[0]],
-    opens = [piece, next].map(({ wall }) => wall.kind === 'open');
-  if (farFrom(from, to) < 0.005 || (opens[0] && opens[1])) return [];
-  if (!opens[0] && !opens[1]) return [from, to];
-  const { a, b } = opens[0] ? next : piece,
-    long = farFrom(a, b),
-    way = [(b[0] - a[0]) / long, (b[1] - a[1]) / long],
-    ends = opens[0] ? a : b,
-    deep = Math.max(
-      0,
-      ...walls
-        .filter(({ kind, from, to }) => kind !== 'open' && [from, to].some(point => farFrom(point, ends) < 0.02))
-        .filter(({ from, to, length }) => Math.abs((to[0] - from[0]) * way[0] + (to[1] - from[1]) * way[1]) < length * 0.7)
-        .map(({ thick, kind }) => (kind === 'outer' ? thick : thick / 2)),
-    ),
-    out = opens[0] ? -deep : deep,
-    past = ([x, z]) => [x + way[0] * out, z + way[1] * out];
-  return [from, past(from), past(to), to];
-}
 
 // The light that comes in by an opening, for the bake.
 const lightFrom = (frame, { u0, u1, v0, v1 }, out, weight) => {
@@ -276,7 +189,8 @@ export function buildCell(building, cell, { bars = 0x33363a } = {}) {
       above = rooms.filter(each => each.under === room),
       hung = room.ceiling?.high ?? room.height - SLAB,
       lid = room.y + Math.min(hung, room.height - SLAB),
-      top = room.isOpenAbove ? room.y + room.height : lid, // over it the wall of the storey above begins, a slab's thickness under its floor
+      // where another room lies over it without a floor between, that one's walls begin a slab's thickness under its floor, however low the ceiling beside hangs
+      top = room.isOpenAbove ? room.y + room.height : above.length ? room.y + room.height - SLAB : lid,
       foot = room.over ? room.y - SLAB : room.y,
       loops = lines.map(line => line.flatMap(({ inner }) => inner).filter((p, i, all) => farFrom(p, all.at(i - 1)) > 0.002)),
       outer = loops.reduce((best, loop) => (polygonArea(loop) > polygonArea(best) ? loop : best)),
@@ -336,7 +250,7 @@ export function buildCell(building, cell, { bars = 0x33363a } = {}) {
       });
     for (const line of lines)
       line.forEach((piece, i) => {
-        buildInnerWall(piece, { room, foot, top });
+        buildInnerWall(piece, { room, foot, top, beside: [line.at(i - 1), line[(i + 1) % line.length]].map(each => piece.wall.kind === 'wall' && each.wall.kind === 'glass') }); // prettier-ignore
         const next = line[(i + 1) % line.length],
           turns = stepBetween(building, piece, next);
         for (let k = 1; k < turns.length; k++) {
@@ -358,11 +272,12 @@ export function buildCell(building, cell, { bars = 0x33363a } = {}) {
     if (room.lamps) hangLamps(room, covered, lid); // under a gallery too, where a part of the room has a ceiling of its own
   }
 
-  function buildInnerWall({ wall, line, inner, offset, isB }, { room, foot, top }) {
+  function buildInnerWall({ wall, line, inner, offset, isB }, { room, foot, top, beside }) {
     // seen from within: along it from the line's end to its beginning, out of it into the room
     const { frame, length } = wallFrame(line.to, line.from, 0),
       uOf = ([x, z]) => (x - line.to[0]) * frame.ax + (z - line.to[1]) * frame.az,
-      across = [uOf(inner[1]), uOf(inner[0])];
+      // up to the very panes of a wall of glass beside it, for one sees past its bars
+      across = [uOf(inner[1]) - (beside[1] ? PANES_IN : 0), uOf(inner[0]) + (beside[0] ? PANES_IN : 0)];
     if (across[1] - across[0] < 0.005) return;
     faces.place(frame, OPEN_SKY);
     if (wall.kind === 'open' || wall.kind === 'arches') {
@@ -391,8 +306,15 @@ export function buildCell(building, cell, { bars = 0x33363a } = {}) {
     const holes = wall.holes.map(hole => ({ ...hole, ...(isB ? {} : { u0: length - hole.u1, u1: length - hole.u0 }) })),
       stuff = stuffAt(room, [(inner[0][0] + inner[1][0]) / 2, (inner[0][1] + inner[1][1]) / 2]);
     if (wall.kind === 'glass') {
+      if (room.over) {
+        // the edge of the floor it stands on
+        use(faces, room.wall);
+        faces.panel(across[0], foot, across[1], room.y, 0);
+      }
       panes.place(frame, OPEN_SKY);
       buildGlassWall(faces, { across, up: [room.y, top], holes, colour: bars, panes: isB ? null : panes });
+      use(faces, room.floor); // which goes on through its doorways
+      for (const { kind, u0, u1, v0 } of holes) if (kind !== 'window') faces.face([[u0, v0, offset], [u1, v0, offset], [u0, v0, 0], [u1, v0, 0]]); // prettier-ignore
       windows.push(lightFrom(frame, { u0: across[0], u1: across[1], v0: room.y, v1: top }, 0, 0.4));
       return;
     }
@@ -420,7 +342,8 @@ export function buildCell(building, cell, { bars = 0x33363a } = {}) {
       });
     for (const hole of holes) {
       const isDoor = hole.kind !== 'window',
-        back = wall.kind !== 'outer' ? 0 : isDoor ? wall.thick / 2 : (hole.sunk ?? 0.18);
+        // a doorway without a door goes through the whole of it, and into the house beside
+        back = wall.kind !== 'outer' || hole.door?.kind === 'open' ? 0 : isDoor ? wall.thick / 2 : (hole.sunk ?? 0.18);
       buildReveal(faces, hole, [back, offset], { stuff, sill: isDoor ? room.floor : SILL });
       if (wall.kind === 'outer' && (!isDoor || hole.kind === 'way' || hole.door.glazed || hole.door.look.panes))
         windows.push(lightFrom(frame, hole, offset, 1));
@@ -445,18 +368,13 @@ export function buildCell(building, cell, { bars = 0x33363a } = {}) {
 
   for (const stair of stairs) {
     if (rooms[stair.room].cell !== cell.id) continue;
-    for (const flight of stair.flights) {
-      const { rail } = stair;
-      layFlight({ ...flight, thick: 0.18, rail: rail ? { at: [0, 1], high: 0.95, bars: 3, surface: 'metal', ...rail } : null }).build(
-        faces,
-      );
-    }
+    for (const flight of stair.flights) layFlight({ ...flight, thick: 0.18, rail: null }).build(faces);
     if (!stair.landing) continue;
     const { points, y } = stair.landing;
-    faces.place({ x: 0, y: 0, z: 0, ax: 1, az: 0, nx: 0, nz: 1 }, OPEN_SKY);
     use(faces, stair);
-    faces.slab([points[0][0], points[2][0]], [y - 0.2, y], [points[0][1], points[2][1]], SIDE.all);
+    buildBlock(faces, points, [y - 0.2, y]);
   }
+  for (const rail of railsOfStairs(building)) if (rail.cell === cell.id) buildStairRail(faces, rail, { panes });
   for (const rail of railsOf(building)) {
     const [isWithin, isBefore] = [rail.room, rail.before].map(id => rooms[id]?.cell === cell.id);
     if (isWithin) buildRail(faces, rail, building.style.rail, { front: isBefore || rail.before === undefined, panes });

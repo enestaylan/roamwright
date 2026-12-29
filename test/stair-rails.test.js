@@ -1,0 +1,128 @@
+// Stairs and what holds one on them: a stair reaches the walls that stand near beside it, its rails run on in one piece round every turn, and no edge over a drop is without a
+// wall or a rail; and from every room a look ends within the house, where its plan narrows and where its walls end.
+import assert from 'node:assert/strict';
+import test from 'node:test';
+
+import { CityFaces } from '../geometry/builder/city-surface.js';
+import { layBoard, layTube, roundLine } from '../geometry/builder/city-tube.js';
+import { readBuilding } from '../geometry/premises/building-plan.js';
+import { buildCell } from '../geometry/premises/room-faces.js';
+import { railsOfStairs } from '../geometry/premises/stair-rails.js';
+import { fallsIn } from './falls-in.js';
+import { looksOut } from './looks-out.js';
+
+const close = (a, b, far = 0.02) => Math.abs(a - b) < far;
+
+// Three storeys, a stair house of `wide` by `deep` metres open to a hall, and in it a stair of 3.4 by 5 metres.
+function house({ wide = 4.2, deep = 5.6, stair = {} } = {}) {
+  const storey = i => ({
+    height: 3.5,
+    rooms: { cut: 'z', at: [6], parts: [{ name: 'hall', doors: i ? [] : [{ at: [4, 0], wide: 1.8 }] }, { cut: 'x', at: [wide], parts: [{ name: 'stairs', sides: { hall: 'open' } }, { name: 'room', doors: ['hall'] }] }] }, // prettier-ignore
+    stairs: i < 2 ? [{ area: [0.7, 6, 4.1, 11], up: '+z', turns: 1, wide: 1.6, ...stair }] : [],
+  });
+  return readBuilding({ name: 'House', outline: [[0, 0], [0, 6 + deep], [12, 6 + deep], [12, 0]], storeys: [0, 1, 2].map(storey) }); // prettier-ignore
+}
+
+test('a stair reaches the walls near beside and behind it, and the hole over it with it', () => {
+  const [stair] = house().stairs,
+    [xs, zs] = [0, 1].map(axis => stair.landing.points.map(point => point[axis]));
+  // the walls' faces: 0.35 m in from the front, half of 0.15 m from the wall between
+  assert.ok(close(Math.min(...xs), 0.35) && close(Math.max(...xs), 4.125), `${xs}`);
+  assert.ok(close(Math.max(...zs), 11.25), `${zs}`);
+  assert.ok(close(Math.max(...stair.hole.map(([x]) => x)), 4.125));
+  // its flights go on to the walls, and are as long as told
+  const [first, second] = stair.flights;
+  assert.ok(close(first.width + second.width + 0.2, 4.125 - 0.35), `${first.width} ${second.width}`);
+  assert.ok(close(Math.hypot(first.to[0] - first.from[0], first.to[1] - first.from[1]), 3.4));
+});
+
+test('a stair with a door beside it, or far from any wall, stays as it is told', () => {
+  const far = house({ wide: 8, deep: 9 }).stairs[0];
+  assert.ok(close(Math.max(...far.landing.points.map(([x]) => x)), 4.1));
+  assert.ok(close(Math.max(...far.landing.points.map(([, z]) => z)), 11));
+});
+
+for (const [name, told] of Object.entries({
+  'between walls': {},
+  'that stands free': { wide: 8, deep: 9 },
+  'without a turn': { stair: { turns: 0, area: [0.7, 6, 2.9, 12], wide: 2.2 }, deep: 9 },
+}))
+  // prettier-ignore
+  test(`a stair ${name}: nobody can fall from it, nor from the floor round the hole over it`, () => {
+    const building = house(told),
+      { places, falls } = fallsIn(building);
+    assert.deepEqual(falls, []);
+    assert.ok(places > 2000, `${places}`);
+    for (const { high, body } of railsOfStairs(building)) {
+      assert.ok(high >= 0.9 && high <= 1.1, `a hand ${high} m high`);
+      // one piece without a kink: from one point of it to the next it turns by less than a quarter of a right angle
+      for (let i = 1; i + 1 < body.length; i++) {
+        const [a, b] = [body.slice(i - 1, i + 1), body.slice(i, i + 2)].map(([from, to]) => {
+            const way = to.map((value, axis) => value - from[axis]),
+              long = Math.hypot(...way);
+            return way.map(value => value / long);
+          }),
+          turned = Math.acos(Math.min(1, a[0] * b[0] + a[1] * b[1] + a[2] * b[2]));
+        assert.ok(turned < 0.4, `it turns by ${turned.toFixed(2)} at ${body[i].map(value => value.toFixed(2))}`);
+      }
+    }
+  });
+
+test('without its rail one falls from the same stair', () => {
+  assert.ok(fallsIn(house({ wide: 8, deep: 9, stair: { rail: null } })).falls.length > 3);
+});
+
+test('the rail between two flights is one piece, and goes on into that of the storey above', () => {
+  const building = house({ wide: 8, deep: 9 }),
+    ends = railsOfStairs(building).flatMap(({ body }) => [body[0], body.at(-1)]),
+    inner = railsOfStairs(building).filter(
+      ({ body }) => close(body[0][1], 1.16, 0.05) && [body[0], body.at(-1)].every(([x]) => close(x, 2.4, 0.3)),
+    );
+  assert.equal(inner.length, 1);
+  // its end is where another begins
+  assert.equal(ends.filter(end => end.every((value, axis) => close(value, inner[0].body.at(-1)[axis]))).length, 2);
+});
+
+test('a closed parapet and panes in place of bars', () => {
+  const count = rail => {
+    const building = house({ wide: 8, deep: 9, stair: { rail } }),
+      { faces, panes } = buildCell(
+        building,
+        building.cells.find(({ rooms }) => rooms[0].name === 'stairs'),
+      );
+    return [faces.faces, panes.faces];
+  };
+  const [bars, filled, glass] = [{}, { filled: true }, { glass: true }].map(count);
+  assert.ok(filled[0] < bars[0] && glass[0] < bars[0]);
+  assert.ok(glass[1] > bars[1]);
+});
+
+test('a line with round corners, and a tube along it and a board that look outwards everywhere', () => {
+  const line = roundLine([[0, 0, 0], [2, 1, 0], [2, 1, 0.3], [0, 2, 0.3]], 0.15), // prettier-ignore
+    faces = new CityFaces();
+  assert.ok(line.length > 12);
+  assert.deepEqual([line[0], line.at(-1)], [[0, 0, 0], [0, 2, 0.3]]); // prettier-ignore
+  layTube(faces, line, 0.03);
+  layBoard(faces, [0, 1], [0, 0.05], [0, 0.07]);
+  for (let i = 0; i < faces.faces; i++) {
+    const at = k => [...faces.position.subarray((i * 4 + k) * 3, (i * 4 + k) * 3 + 3)],
+      [a, b, c, d] = [0, 1, 2, 3].map(at),
+      [e, f] = [d, c].map((v, k) => v.map((value, axis) => value - [a, b][k][axis])),
+      flat = [e[1] * f[2] - e[2] * f[1], e[2] * f[0] - e[0] * f[2], e[0] * f[1] - e[1] * f[0]],
+      told = [...faces.normal.subarray(i * 16, i * 16 + 3)];
+    assert.ok(flat[0] * told[0] + flat[1] * told[1] + flat[2] * told[2] > 0, `face ${i} looks inwards`);
+  }
+});
+
+test('where a room narrows to less than its wall, a doorway into it stands beside, and no look goes out of the house', () => {
+  const plan = door => ({
+    name: 'Kinked',
+    // on its left a corner stands into the upper room
+    outline: [[0, 0], [0, 5], [2.4, 5.3], [2.4, 10], [10, 10], [10, 0]], // prettier-ignore
+    storeys: [{ height: 3.4, rooms: { cut: 'z', at: [5], parts: [{ name: 'low', doors: [{ at: [6, 0] }, { to: 'high', wide: 2, high: 2.6, kind: 'open', ...door }] }, { name: 'high' }] } }], // prettier-ignore
+  });
+  const building = readBuilding(plan({ at: [1.4, 5] })),
+    [way] = building.doors.filter(({ isOuter }) => !isOuter);
+  assert.ok(way.x - 1 > 2.4 + 0.34, `its left side is at ${way.x - 1}`);
+  assert.deepEqual(looksOut(building), []);
+});

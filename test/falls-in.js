@@ -1,0 +1,61 @@
+// Where somebody who walks through a building could fall: every place they come to on foot from its doors, on every storey, and beside it a floor that lies much lower with
+// neither a wall nor a rail between.
+import { buildingSolids } from '../geometry/premises/building-solids.js';
+import { createPrismField } from '../motion/solids/prism-field.js';
+
+const GRID = 0.2, // metres between two places that are tried
+  BROAD = 0.24, // half as wide as who walks there, a slender one
+  CLIMB = 0.4,
+  FALL = 0.45; // metres: farther down is a fall
+
+/**
+ * @param {ReturnType<import('../geometry/premises/building-plan.js').readBuilding>} building
+ * @returns {{ places: number, falls: { x: number, z: number, y: number, deep: number, room: string }[] }} One for each metre of the plan where somebody falls.
+ */
+export function fallsIn(building) {
+  const { rooms } = building,
+    // a lift keeps its doors shut while its cabin is elsewhere
+    shut = building.lifts
+      .flatMap(({ stops }) => stops)
+      .filter(({ door }) => door)
+      .map(({ door: { x, z, ax, az, y, wide, high } }) => ({
+        points: [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([i, k]) => [x + (ax * i * wide) / 2 - az * k * 0.06, z + (az * i * wide) / 2 + ax * k * 0.06]), // prettier-ignore
+        y0: y,
+        y1: y + high,
+      })),
+    field = createPrismField([...buildingSolids({ ...building, at: [0, 0], y: 0, turn: 0 }), ...shut]),
+    key = (i, k, y) => `${i},${k},${Math.round(y * 4)}`,
+    places = new Map(),
+    falls = new Map(),
+    // from the middle of every room that one stands in, for what a door is shut to may open some day
+    begins = rooms
+      .filter(room => !room.isSky && !room.over)
+      .flatMap(room =>
+        room.parts.map(part => ({ room, i: Math.round(mean(part, 0) / GRID), k: Math.round(mean(part, 1) / GRID), y: room.y })),
+      );
+  for (const place of begins)
+    if (Math.abs(field.ground(place.i * GRID, place.k * GRID, place.y + CLIMB) - place.y) < 0.05)
+      places.set(key(place.i, place.k, place.y), place);
+  for (const { i, k, y, room } of places.values())
+    for (const [di, dk] of [
+      [1, 0],
+      [-1, 0],
+      [0, 1],
+      [0, -1],
+    ]) {
+      // prettier-ignore
+      const [x, z] = [(i + di) * GRID, (k + dk) * GRID];
+      if (!field.clear(x, z, y, BROAD)) continue;
+      const ground = field.ground(x, z, y + CLIMB);
+      if (y - ground > FALL) {
+        const at = `${Math.round(x)},${Math.round(z)},${Math.round(y)}`;
+        if (ground > -Infinity && !falls.has(at)) falls.set(at, { x, z, y, deep: y - ground, room: room.name });
+        continue;
+      }
+      const next = key(i + di, k + dk, ground);
+      if (!places.has(next)) places.set(next, { i: i + di, k: k + dk, y: ground, room });
+    }
+  return { places: places.size, falls: [...falls.values()] };
+}
+
+const mean = (points, axis) => points.reduce((sum, point) => sum + point[axis], 0) / points.length;
