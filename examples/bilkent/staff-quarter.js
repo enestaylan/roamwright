@@ -94,13 +94,13 @@ export const HOUSE_STEPS = {
   cheeks: { width: 0.11, rise: 0.04 },
   rail: { high: 0.9, every: 1.1, colour: 0x686762 },
   surface: 'granite',
-  colour: 0xc8bba6,
-  wear: 0.54,
+  colour: 0xe3e1d5,
+  wear: 0.42,
 };
 const FASCIA = [
-  { off: -1.4, lines: ['MİLLİ KOMİTE', 'EVİ'] },
-  { off: 0, lines: ['UNICEF'], colour: 0x1683b5, ink: 0xf6fafc, size: 0.212 },
-  { off: 1.4, lines: ['NATIONAL', 'COMMITTEE HOUSE'] },
+  { off: -1.44, wide: 1.4, lines: ['Milli Komite', 'Evi'] },
+  { off: -0.08, wide: 1.32, lines: ['unicef'], colour: 0x68ccfb, ink: 0xf6fafc, size: 0.276 },
+  { off: 1.36, wide: 1.56, lines: ['National Committee', 'House'] },
 ];
 
 // The names on boards by the gates.
@@ -138,7 +138,7 @@ export const besideRoad = ({ line, isLane }) => (!isLane && line.some(([x, , z])
 export const staffAreas = () => [
   ...PAVEMENTS.map(row => ({ ...PAVED, surface: 'setts', seed: 3, follows: true, colour: 0x96938c, edge: null, ...row })),
   ...WAYS.map(line => ({ ...PAVED, line, width: 1.5 })),
-  { ...PAVED, colour: 0xc4bcab, line: [HOUSE_STEPS.to, [119.14, -431.15]], width: 6.2 },
+  { ...PAVED, colour: 0xd1d0c4, line: [HOUSE_STEPS.to, [119.14, -431.15]], width: 6.2 },
   {
     points: roundOutline(...PLAY, 1).map(([x, z]) => [
       PLAY[0] + (x - PLAY[0]) * (8 + Math.sin(x * 3)),
@@ -245,9 +245,9 @@ export function buildYards(faces, groundAt) {
       ax,
       az,
       pick: 0.4,
-      wide: 1.4,
       depth: 0.82,
-      size: 0.106,
+      colour: 0xf2faff,
+      size: 0.138,
       ...board,
     });
   for (const hump of HUMPS) {
@@ -325,6 +325,9 @@ export function gardenShrubs(groundAt, isOpen) {
     along(readMapLine(row), 0.75, 0.95, 0.85, bush);
     along(readMapLine(row), 1.7, 2.1, 0.5, any);
   }
+  // Low planting at the feet of the two evergreens, clear of the stone walk.
+  for (const [x, z] of readMapLine('122.55,-433.12 123.38,-433.8 124.15,-434.12 116.72,-427.86 116.15,-427.31 115.36,-426.83'))
+    if (isOpen(x, z)) bush(x, groundAt(x, z), z);
   return [
     { names: ['bush', 'bush', 'bush'], rows: low },
     { names: ['blossom', 'blossom'], rows: blossoms },

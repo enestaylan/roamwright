@@ -14,7 +14,7 @@ import { createNaturalCover } from 'roamwright/geometry/land/natural-cover.js';
 import { insidePolygon } from 'roamwright/math/plane/polygon.js';
 import { readMapLine } from 'roamwright/geometry/maps/map-features.js';
 import { LAND, countryAreas, isBeyond } from './country.js';
-import { BEDS, LAWNS, PATHS, POINTS, WALLS, WOODS } from './data/map.js';
+import { BEDS, COMMITTEE_PARK, LAWNS, PARKING, PATHS, POINTS, WALLS, WOODS } from './data/map.js';
 import { LEVELS, PRECINCT, bareLand, gradeCampus } from './levels.js';
 import { FAR_ROADS, ROUND_ROADS, courts, lakes, roadSheet } from './outskirts.js';
 import { KERB, onRoads } from './roads.js';
@@ -189,7 +189,9 @@ export function campusGround(plans) {
       ...LANDING,
     })),
     asphalt = sheet.flatMap(({ lot, points }) =>
-      lot === undefined ? [] : [{ ...ASPHALT, colour: 0x545557, seed: 0, points, edge: false }],
+      lot === undefined
+        ? []
+        : [{ ...ASPHALT, colour: PARKING[lot] === COMMITTEE_PARK ? 0xa6aaa7 : 0x545557, seed: 0, points, edge: false }],
     ),
     ways = paths.map(({ line, width, surface }) => ({
       ...PAVERS,

@@ -123,14 +123,13 @@ LOOKS.cottage = {
     panes: [2, 1],
     bar: 0.12,
     sunk: 0.06,
-    frame: 0xf6f6ef,
+    frame: 0xf0f8ff,
     room: 'office',
-    ledge: { out: 0.07, colour: 0xecebe6 },
-    stain: 0.27,
+    ledge: { out: 0.07, colour: 0xe0e7e9 },
   },
-  ground: { windows: { every: 3.42, width: 2.38, sill: 0.77, head: 2.55, bar: 0.075, frame: 0x493b34, ledge: null } },
-  entrance: { wide: 3.2, high: 2.55, panes: [4, 1], frame: 0x503e34, bar: 0.11 },
-  bands: { low: -0.07, high: 0, out: 0.035, surface: 'render', colour: 0xc4b190 },
+  ground: { windows: { every: 3.42, width: 2.38, sill: 0.77, head: 2.55, bar: 0.075, frame: 0x746f68, ledge: null } },
+  entrance: { wide: 3.2, high: 2.55, panes: [4, 1], frame: 0x7a756e, bar: 0.11 },
+  bands: { low: -0.07, high: 0, out: 0.035, surface: 'render', colour: 0xc4bcaa },
   base: { high: 0.16, out: 0.05, ...STONE },
 };
 
@@ -198,7 +197,16 @@ const STRETCHES = {
 const TILES = { kind: 'flat', surface: 'tiles', colour: 0xa9573c },
   SHEET = { kind: 'flat', surface: 'metal', colour: 0x7a8388 },
   HIPPED = { kind: 'pitched', slope: 0.42, eave: 0.7, surface: 'pantiles', colour: 0xa4523a, wear: 0.45, parts: 'wings', chimneys: 1 },
-  ROOFS = { tiles: TILES, hipped: HIPPED },
+  ROOFS = {
+    tiles: TILES,
+    hipped: HIPPED,
+    cottage: {
+      ...HIPPED,
+      colour: 0xb0806f,
+      stack: { high: 0.4 },
+      soffit: { surface: 'paint', colour: 0xc3c8c6, wear: 0.35 },
+    },
+  },
   FELT = { kind: 'flat', surface: 'gravel', colour: 0x97938a };
 
 /**
@@ -213,7 +221,7 @@ const corner = text => readMapLine(text)[0];
 /**
  * @param {object} house A row of `HOUSES`, as `houseBody` takes it but for what follows.
  * @param {string} [house.name='Bina'] @param {string} [house.letter] What it is called, the letter before the name. @param {string} house.line Its outline, `x,z` by `x,z`.
- * @param {string | object} [house.roof] `'tiles'`, `'hipped'`, or as a plan has it; flat with gravel unless told. @param {string} [house.door] Where its door is, `x,z`, where no way of the map leads to it. @param {string} [house.look='faculty'] One of the kinds of front above.
+ * @param {string | object} [house.roof] `'tiles'`, `'hipped'`, `'cottage'`, or as a plan has it; flat with gravel unless told. @param {string} [house.door] Where its door is, `x,z`, where no way of the map leads to it. @param {string} [house.look='faculty'] One of the kinds of front above.
  * @param {{ from: string, to: string, look: string }[]} [house.fronts] Stretches of its wall from one corner on to another that have a front of their own.
  * @param {(x: number, z: number) => number} groundAt The land.
  * @returns {object} A plan for `readBuilding`.

@@ -24,11 +24,15 @@ const KINDS = {
     ash: { forms: 3 },
     maple: { forms: 3 },
     copper: { tree: 'maple', forms: 3, greens: [0x7d3034, 0x853536, 0x752c31, 0x883a37, 0x702a30] },
-    cypress: { forms: 1 },
+    cypress: {
+      forms: 1,
+      whorls: { foot: 0.28, reach: 3.65, pitch: [0.38, 1.02], profile: [0.84, 1, 0.92, 0.74, 0.55, 0.36, 0.1] },
+      greens: [0x6e763a, 0x898c4d, 0x555e30, 0x757e41, 0x626b34],
+    },
   },
   // each form of each kind is grown once and stands many times
-  GROWN = Object.entries(KINDS).flatMap(([name, { tree = name, forms, greens }]) =>
-    Array.from({ length: forms }, (_, form) => ({ name, tree, form, greens })),
+  GROWN = Object.entries(KINDS).flatMap(([name, { tree = name, forms, ...settings }]) =>
+    Array.from({ length: forms }, (_, form) => ({ name, tree, form, settings })),
   ),
   APART = 6.2, // metres between the trees of a wood
   FAR = { x: 500, north: 670, south: 500 }; // metres from the middle past which no tree is set by itself
@@ -97,8 +101,8 @@ export function treePlaces(isOpen, seed) {
   for (const { x, z } of LOT_TREES) set(random() < 0.6 ? 'maple' : 'ash', x, z, 0.42 + 0.16 * random());
   for (const { kind, x, z, size } of gardenTrees()) if (isOpen(x, z)) set(kind, x, z, size);
   for (const { x, z, isPlanted, size } of treesAround()) set(isPlanted ? 'blackPine' : random() < 0.7 ? 'ash' : 'maple', x, z, size);
-  set('cypress', 123.56, -432.39, 0.4);
-  set('cypress', 117.33, -426.91, 0.51);
+  set('cypress', 123.56, -432.39, 0.41);
+  set('cypress', 117.33, -426.91, 0.57);
   return Float32Array.from(numbers);
 }
 
@@ -117,7 +121,7 @@ export function plantCampus({ worldGroup: parent, camera, land, workers, seed },
     { heightAt: land.bareAt, trees: [], tiles: [{ index: 0 }], treesOf: async () => (await leaves, treePlaces(isOpen, seed)) },
     {
       ...{ parent, camera, seed },
-      kinds: GROWN.map(({ tree, form, greens }) => grownTreeKind(workers, tree, { form, seed, ...(greens && { greens }) })),
+      kinds: GROWN.map(({ tree, form, settings }) => grownTreeKind(workers, tree, { form, seed, ...settings })),
       material: putPlantsUnderLamps(
         leafCardCutout(
           new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.88, side: THREE.DoubleSide }),
