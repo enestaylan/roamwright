@@ -38,7 +38,10 @@ const FLAT = facePut(0, 0, 0),
   THICK = 0.46, // metres: the wall over a porch's arches
   TIPS = [...FINIALS, 'none'];
 
-/** A dome of sheets of lead laid in gores, a seam between each two, on a round or a square wall. Joints: `top`, the tip of what stands on it. */
+/**
+ * A dome of sheets of lead laid in gores, a seam between each two, on a round or a square wall; or, by its `arc`, a half-dome that leans on a wall behind it.
+ * Joints: `top`, the tip of what stands on it.
+ */
 export const sheetDome = placedPart(
   'sheetDome',
   {
@@ -46,6 +49,7 @@ export const sheetDome = placedPart(
     over: [0.12, -2, 5, 'm'], // how far it stands out beyond that
     high: [null, 0.1, 200, 'm'], // null, 0.44 of its width
     point: [0, 0, 1], // how far it rises to a point rather than a round
+    arc: [1, 0.05, 1], // the share of its round that there is, about its front: 0.5 is a half-dome, open behind
     gores: [24, 6, 120],
     rows: [12, 3, 60],
     lights: [0, 0, 400], // round holes under thick glass, in rings
@@ -72,14 +76,15 @@ export const sheetDome = placedPart(
         return [radius * Math.cos(angle) ** (1 + own.point * 0.35), high * Math.sin(angle) ** (1 - own.point * 0.1)];
       };
     inFrame(into, own, () => {
-      if (own.eaves) into.stone.add(into.shapes.cyl16, dim(stoneOf(into, null), 1.04), ring(wide + 0.3, own.eaves));
+      if (own.eaves && own.arc === 1) into.stone.add(into.shapes.cyl16, dim(stoneOf(into, null), 1.04), ring(wide + 0.3, own.eaves));
+      else if (own.eaves) rim();
       for (let k = 0; k < gores; k++) {
         const seam = dim(lead, 0.8);
         for (let j = 0; j < rows; j++) {
           const tone = shaded(lead, own.vary, chance),
-            [from, to] = [(k + 0.02) / gores, (k + 0.98) / gores];
+            [from, to, next] = [0.02, 0.98, 1.02].map(step => ((k + step) / gores - 0.5) * own.arc);
           sheet(from, to, j, tone, 0);
-          sheet(to, (k + 1.02) / gores, j, seam, 0.012);
+          sheet(to, next, j, seam, 0.012);
         }
       }
       if (own.lights) holes();
@@ -94,6 +99,15 @@ export const sheetDome = placedPart(
           .at.clone()
           .scale({ x: across, y: tall, z: across })
       );
+    }
+    // the stones under the edge of a part of a dome
+    function rim() {
+      const count = Math.max(4, Math.round(gores * own.arc * 0.75)),
+        stone = dim(stoneOf(into, null), 1.04);
+      for (let k = 0; k < count; k++) {
+        const angle = ((k + 0.5) / count - 0.5) * own.arc * TAU;
+        into.stone.box(Math.sin(angle) * radius, -own.eaves / 2, Math.cos(angle) * radius, ((own.arc * TAU) / count) * (radius + 0.15) + 0.02, own.eaves, 0.5, stone, angle); // prettier-ignore
+      }
     }
     // the piece of a gore between two courses, its light by the curve of the dome
     function sheet(from, to, row, tone, out) {

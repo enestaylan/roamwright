@@ -169,3 +169,24 @@ export function spansAcross({ line, isHouse, heightAt, every = 8, up = 5, from =
   }
   return spans;
 }
+
+/**
+ * Lines in a zigzag over an open place, from post to post along both its sides: over a market, a tea garden, a fair.
+ *
+ * @param {object} o
+ * @param {number[][]} o.line The middle of the place from end to end, two `[x, z]`, metres.
+ * @param {number} o.wide How far its two rows of posts stand from each other. @param {number} o.y The height of its ground.
+ * @param {number} [o.every=5] How far along it each line goes, about. @param {number} [o.up=3.5] The posts' height.
+ * @param {Partial<Garland>} [o.more] What hangs there and how, for every line.
+ * @returns {Garland[]} One row to each line, for {@link buildGarland} and {@link garlandGlows}.
+ */
+export function zigzagOver({ line: [[ax, az], [bx, bz]], wide, y, every = 5, up = 3.5, more = {} }) {
+  const long = Math.hypot(bx - ax, bz - az),
+    [dx, dz] = [(bx - ax) / long, (bz - az) / long],
+    count = Math.max(1, Math.round(long / every)),
+    post = i => {
+      const [along, out] = [(i * long) / count, i % 2 ? wide / 2 : -wide / 2];
+      return [ax + dx * along - dz * out, y + up, az + dz * along + dx * out];
+    };
+  return Array.from({ length: count }, (_, i) => ({ sag: 0.5, ...more, from: post(i), to: post(i + 1), posts: up }));
+}

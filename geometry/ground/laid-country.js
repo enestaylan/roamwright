@@ -20,24 +20,29 @@ import { layGround } from './laid-ground.js';
 function roundOf({ size, cell = 16, base, areas = [] }, heightAt, inner) {
   const half = Math.ceil(size / 2 / cell) * cell,
     rect = { x0: -half, z0: -half, x1: half, z1: half };
-  if (inner.x1 % cell) throw new RangeError(`The land's side, ${inner.x1 * 2} m, is no even number of the ${cell} m squares round it`);
+  for (const side of Object.values(inner))
+    if (side % cell) throw new RangeError(`The land's side at ${side} m does not lie on the lines of the ${cell} m squares round it`);
   return { half, ground: layGround({ heightAt, rect, areas, base, cell, within: inner, tile: cell * 32 }) };
 }
 
 /**
  * @param {object} o What `createLaidLand` takes of the same names, and nothing of it is drawn.
  * @param {number} [o.size=384] The side of the land, metres, round the origin; brought to whole squares.
+ * @param {{ x0: number, z0: number, x1: number, z1: number }} [o.rect] Where it lies, metres, for a land that is no square round the origin: an oblong from a hill to its shore; each side a
+ *   whole number of `cell`, and of the squares of `round`. In place of `size`.
  * @param {(x: number, z: number) => number} [o.heightAt] The bare land, metres; a plain unless given.
  * @param {object[]} [o.grades=[]] @param {object[]} [o.areas=[]] @param {object} [o.base] @param {object[]} [o.flights=[]] @param {object[]} [o.holes=[]] @param {number} [o.cell=2]
  *   As `workedHeights` and `layGround` take them.
  * @param {object[]} [o.basins=[]] Pools, as `basinArea` takes them; they lie over all areas.
- * @param {{ size: number, cell?: number, base?: object, areas?: object[], hem?: number }} [o.round] The country round it.
+ * @param {{ size: number, cell?: number, base?: object, areas?: object[], hem?: number, isDrawn?: boolean }} [o.round] The country round it; not drawn (`isDrawn: false`)
+ *   where something else lies on it, as a city to the horizon does.
  * @returns {{ heightAt: Function, surfaceAt: Function, areaAt: Function, worked: Function, solids: object[], pools: object[], half: number, whole: number, tiles: object[],
  *   buildTile: (index: number) => import('../builder/city-surface.js').CityFaces }} `worked` is the bare land with what is graded, `half` and `whole` how far the land and
- *   the country go from the origin; `tiles` the squares they are built in, the land's own first and the nearest to the origin first of each.
+ *   the country go from the origin at most; `tiles` the squares they are built in, the land's own first and the nearest to the origin first of each.
  */
 export function layCountry({
   size = 384,
+  rect: told,
   heightAt = () => 0,
   grades = [],
   areas = [],
@@ -48,10 +53,12 @@ export function layCountry({
   basins = [],
   round = null,
 }) {
-  const half = Math.ceil(size / 2 / cell) * cell,
+  const side = Math.ceil(size / 2 / cell) * cell,
     pools = basins.map(basinArea),
     worked = grades.length ? workedHeights({ heightAt, grades }) : heightAt,
-    rect = { x0: -half, z0: -half, x1: half, z1: half },
+    rect = told ?? { x0: -side, z0: -side, x1: side, z1: side },
+    half = Math.max(...Object.values(rect).map(Math.abs)),
+    isInside = (x, z) => x >= rect.x0 && x <= rect.x1 && z >= rect.z0 && z <= rect.z1,
     ground = layGround({
       ...{ base, flights, holes, cell, rect },
       heightAt: worked,
@@ -59,10 +66,10 @@ export function layCountry({
       skirt: round ? (round.hem ?? 2) : 0,
     }),
     coarse = round && roundOf({ base, ...round }, worked, rect),
-    from = name => (coarse ? (x, z) => (Math.max(Math.abs(x), Math.abs(z)) <= half ? ground : coarse.ground)[name](x, z) : ground[name]),
+    from = name => (coarse ? (x, z) => (isInside(x, z) ? ground : coarse.ground)[name](x, z) : ground[name]),
     away = ({ x0, z0, x1, z1 }) => Math.hypot(x0 + x1, z0 + z1),
     tilesOf = laid => (laid ? laid.boxes().map(box => ({ box, laid })) : []).sort((a, b) => away(a.box) - away(b.box)),
-    all = [...tilesOf(ground), ...tilesOf(coarse?.ground)];
+    all = [...tilesOf(ground), ...(round?.isDrawn === false ? [] : tilesOf(coarse?.ground))];
   return {
     ...{ heightAt: from('heightAt'), surfaceAt: from('surfaceAt'), areaAt: from('areaAt'), worked, solids: ground.solids },
     ...{ pools, half, whole: coarse?.half ?? half },

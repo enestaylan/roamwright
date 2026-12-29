@@ -66,6 +66,9 @@ const LOOK = {
   shade: { own: 0.8, eye: 0.7, lit: 3 },
   // a hand: how deep its lines lie in youth and how much years add; how lined it is as its veins begin to show and stand out whole; a nail over its bed, its free edge and half-moon, and how smooth it is
   hand: { lines: [0.62, 0.75], veins: [0.2, 0.75], nail: [0.6, 0.34, 0.29], edge: [0.62, 0.5, 0.42], shine: 0.36 },
+  // the folds round a neck: how high each lies at the throat and how much higher at the nape (millimetres of the head), how broad they are, how deep in an old neck, and where they end
+  // above the collar and begin under the jaw
+  neck: { at: [[-128, 30], [-141, 24], [-160, 16]], broad: 3, deep: 0.45, dark: 0.26, from: [-100, -112], to: [-176, -160], round: 251 }, // prettier-ignore
   crease: [0.24, 0.38, 0.42], // how much of each colour a deep line takes away
   rough: { skin: 0.8, oily: 0.7, lip: 0.58, wet: 0.2, tooth: 0.17, ball: 0.09, cornea: 0.05, sweat: 0.24, far: 0.08 },
   carried: [0.1, 0.06, 0.046], // how far past its edge the light is carried in each colour: evenly, for how round a form is can only be read triangle by triangle, and shows as patches
@@ -178,6 +181,19 @@ const COLOUR = `/* glsl */
           worn *= mix(1.0, max(smoothstep(${literal(LOOK.hand.veins[0])}, ${literal(LOOK.hand.veins[1])}, lines), smoothstep(0.0, 0.05, chart.b + nail)), hand * (1.0 - palm));
           gSlope = (chart.rg * 2.0 - 1.0) * ${literal(CHART.slope)} * max(worn * mix(1.0, 0.4, chart.a), lip) + rise;
           diffuseColor.rgb *= 1.0 - chart.b * worn * mix(1.0, 0.45, chart.a) * ${vec(LOOK.crease)};
+          // the folds a neck lies in: each its own way round, deeper in one place than in another
+          float throat = (1.0 - hand) * lines * smoothstep(${literal(LOOK.neck.from[0])}, ${literal(LOOK.neck.from[1])}, at.y - 0.12 * at.x) * smoothstep(${literal(LOOK.neck.to[0])}, ${literal(LOOK.neck.to[1])}, at.y);
+          if (throat > 0.004) {
+            float round_ = at.x / ${literal(LOOK.neck.round)}, broad = max(${literal(LOOK.neck.broad)}, 1.2 * pixel), folded = 0.0;
+            ${LOOK.neck.at
+              .map(
+                ([y, climbs], k) =>
+                  `{ float d = at.y - (${literal(y)} + ${literal(climbs)} * round_ * round_ + 9.0 * (slow.a - 0.5) + 2.5 * sin(at.x * 0.031 + marks + ${literal(2.3 * k)})), g = exp(-d * d / (broad * broad)) * smoothstep(-0.25, 0.2, sin(at.x * ${literal(0.021 + 0.007 * k)} + ${literal(1.1 + 1.9 * k)} + marks) + 1.4 * throat - 0.2);
+              folded = max(folded, g); gSlope.y += ${literal(2 * LOOK.neck.deep)} * throat * g * d / (broad * broad); }`,
+              )
+              .join('\n            ')}
+            diffuseColor.rgb *= 1.0 - folded * ${literal(LOOK.neck.dark)} * min(1.0, 1.5 * throat) * min(1.0, ${literal(LOOK.neck.broad)} / broad) * ${vec(LOOK.crease)};
+          }
           // the nose, the cheeks beside it and the brow are coarser and oilier than the rest
           float coarse = exp(-at.x * at.x / 700.0) * smoothstep(-60.0, -30.0, at.y) * (1.0 - smoothstep(60.0, 90.0, at.y)) * (1.0 - hand);
           gNail = smoothstep(0.15, 0.4, nail);

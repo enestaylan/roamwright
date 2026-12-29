@@ -133,6 +133,11 @@ function lobbyFront(work, wall, top) {
     };
   buildBase(work, wall, [0, length], 0, 0.06);
   wearPart(work, 'wall');
+  if (level === LEVEL.far) {
+    walls.panel(0, 0, length, top);
+    for (let i = 0; i < count; i++) addPane(glass, [pitch * i + half, pitch * (i + 1) - half], [0, high], 0.02, room);
+    return;
+  }
   walls.slab([0, length], [high, top], [-0.4, 0.06], SIDE.noBack);
   for (let i = 0; i <= count; i++) {
     const [u0, u1] = [Math.max(0, pitch * i - half), Math.min(length, pitch * i + half)];
@@ -140,8 +145,7 @@ function lobbyFront(work, wall, top) {
   }
   for (let i = 0; i < count; i++) {
     const [u0, u1] = [pitch * i + half, pitch * (i + 1) - half];
-    addPane(glass, [u0, u1], [level === LEVEL.far ? 0 : 0.12, high], -0.3, room);
-    if (level === LEVEL.far) continue;
+    addPane(glass, [u0, u1], [0.12, high], -0.3, room);
     wearPart(work, 'frame');
     walls.slab([u0, u1], [0, 0.14], [-0.4, -0.22], SIDE.front + SIDE.top);
     walls.slab([u0, u1], [2.75, 2.85], [-0.4, -0.22], SIDE.front + SIDE.top + SIDE.bottom);

@@ -2,10 +2,12 @@
 import { createWorldMap } from 'roamwright/rendering/maps/world-map.js';
 import { CREDITS } from '../galata-ground/map.js';
 import { TOWER } from '../galata-ground/tower.js';
+import { landAt } from './ground.js';
 import { GATES, HALLS, LANES, SEA_WALL, TRACKS, WALL } from './place.js';
 import { PLOTS } from './plots.js';
 
 const INK = { house: '#b0684c', hall: '#6f7f8c', wall: '#4a4038', gate: '#d8a23a' },
+  SIDE = 1500, // metres
   WALL_DRAWN = 5; // metres, a little broader than it is, so that it is seen
 
 // Four corners round a middle, `u` across and `v` along, turned as a house is.
@@ -44,6 +46,7 @@ export const drawMap = given =>
     ...given,
     land: {
       ...given.land,
+      ...{ x0: -SIDE / 2, z0: -SIDE / 2, size: SIDE, ground: landAt }, // to the old city's shore
       middle: TOWER,
       reach: 130,
       streets: [...LANES, ...TRACKS].map(({ line, width = 3, name }) => ({ line, width, name })),

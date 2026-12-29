@@ -7,7 +7,7 @@ import { handOf, reachTo } from '../motion/people/arm-to-place.js';
 import { ON_LEAD, createDogsOnLeads, leadTo } from '../motion/towns/dogs-on-leads.js';
 import { CrowdFigure } from '../motion/crowds/crowd-figure.js';
 import { HAND_L, HAND_R, HEAD } from '../geometry/bodies/figure-bones.js';
-import { THING, THING_GRIPS, sipAt, umbrellaAt } from '../motion/crowds/held-things.js';
+import { THING, THING_GRIPS, THING_SIZES, sipAt, umbrellaAt } from '../motion/crowds/held-things.js';
 import { personToday } from './posed-people.js';
 
 const buildBody = todaysBodies(),
@@ -167,6 +167,25 @@ test('a dog stays within its lead, beside whoever walks it, and the lead ends at
   leadTo(owner, { x: owner.ax, y: 2, z: owner.az }, 1);
   const [, high] = owner.leash.at;
   assert.ok(high > 0.4 && high < 0.6 && Math.hypot(...owner.leash.at) < 2);
+});
+
+test('an angler holds his rod out before him with both hands, and it is lifted now and then with the hands still on it', () => {
+  for (const name of ['angler in a cap', 'young angler', 'angler in a knitted cap']) {
+    const person = personToday(buildBody, name),
+      tips = [];
+    for (let t = 0; t < 12; t += 0.5) {
+      const points = person.pose({ focus: 'fish', t }),
+        rod = Array.from({ length: 60 }, (_, i) => person.placed(THING, [0, i / 60 - 0.2, 0]));
+      for (const bone of [HAND_L, HAND_R]) {
+        const off = Math.min(...pointsOn(person, points, bone).map(a => Math.min(...rod.map(b => apart(a, b)))));
+        assert.ok(off < 0.045, `the hand ${bone} of the ${name} is ${off} m from it at ${t}`);
+      }
+      const tip = person.placed(THING, [0, THING_SIZES.rod.long, 0]);
+      assert.ok(tip[2] > 2.6 && tip[1] > 2 && Math.abs(tip[0]) < 1.4, `its tip is at ${tip}`);
+      tips.push(tip[1]);
+    }
+    assert.ok(Math.max(...tips) - Math.min(...tips) > 0.25, 'it moves');
+  }
 });
 
 test('umbrellas go up one after another as it begins to rain, and all are away when it is dry', () => {

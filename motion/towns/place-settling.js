@@ -1,0 +1,143 @@
+/**
+ * How somebody of a place (place-people.js) comes to rest on a spot, passes the time there and gets up: the last steps, the turn, down; one thing at a time in their hands, put away
+ * before the next is taken out.
+ *
+ * ```js
+ * const { settle, passTime, getUp } = createSettling({ figures, steps, heightAt, manners: PLACE_PEOPLE, random });
+ * if (settle(member, 'cross', dt)) passTime(party, member, 'cross', { now, dt });
+ * ```
+ *
+ * @level place
+ * @module
+ */
+import { wrapRadians } from '../../math/numbers/periodic.js';
+import { clamp, lerp } from '../../math/numbers/scalar.js';
+import { settlesIn, standsBefore } from '../people/settling-down.js';
+import { leadGaze, lookBeside } from './street-gaze.js';
+
+/** The ways to stay somewhere on one's feet. */
+export const STANDING = new Set(['talk', 'wait', 'phone']);
+
+/**
+ * Where one stands to come to rest on a spot.
+ * @param {{ yaw: number, table?: number, aside?: number }} spot
+ * @param {string} rest How they come to rest.
+ * @returns {?number[]} `[x, z]` from the spot, metres; null where they stay on their feet.
+ */
+export function standsAt({ yaw, table, aside = 0.5 }, rest) {
+  if (STANDING.has(rest)) return null;
+  if (table) return [Math.cos(yaw) * aside, -Math.sin(yaw) * aside];
+  return [Math.sin(yaw) * standsBefore(rest), Math.cos(yaw) * standsBefore(rest)];
+}
+
+const ALIKE = 0.12; // how much less often one takes up what a friend beside them is at: a row of people all at their telephones looks set out
+
+const pickOf = (weights, chance) => {
+  const rows = Object.entries(weights);
+  let left = chance * rows.reduce((sum, [, weight]) => sum + weight, 0);
+  return (rows.find(([, weight]) => (left -= weight) <= 0) ?? rows[0])[0];
+};
+
+/**
+ * @param {object} o
+ * @param {object[]} o.figures
+ * @param {ReturnType<typeof import('./foot-steps.js').createFootSteps>} o.steps
+ * @param {(x: number, z: number) => number} o.heightAt The ground's height, metres.
+ * @param {typeof import('./place-people.js').PLACE_PEOPLE} o.manners
+ * @param {() => number} o.random
+ * @returns {{ comesTo: (member: object) => number[], restAt: (member: object, rest: string) => void, settle: (member: object, rest: string, dt: number) => boolean,
+ *   passTime: (party: object, member: object, rest: string, clock: { now: number, dt: number }) => void, getUp: (member: object, rest: string, dt: number) => boolean }} `comesTo` is where a member stands before
+ *   they come to rest, `restAt` puts them there at once; `settle` and `getUp` bring them there and back, a step at a time, and are true once done.
+ */
+export function createSettling({ figures, steps, heightAt, manners, random }) {
+  const comesTo = ({ spot, stands }) => (stands ? [spot.x + stands[0], spot.z + stands[1]] : [spot.x, spot.z]);
+
+  function restAt(member, rest) {
+    const { spot } = member,
+      figure = figures[member.n];
+    figure.role = rest;
+    figure.perch = spot.perch ?? 0;
+    figure.table = spot.table ?? 0;
+    if (STANDING.has(rest)) return;
+    figure.ax = spot.x;
+    figure.az = spot.z;
+    figure.ground = spot.y ?? heightAt(spot.x, spot.z);
+  }
+  // The last steps, the turn, and down.
+  function settle(member, rest, dt) {
+    const figure = figures[member.n],
+      { spot } = member;
+    if (member.settled > 0) {
+      member.settled = Math.min(1, member.settled + dt / settlesIn(rest));
+      figure.settled = member.settled;
+      if (spot.table) slide(figure, member);
+      return member.settled >= 1;
+    }
+    const [x, z] = comesTo(member),
+      isThere = steps.creep(figure, x, z, dt);
+    if (!isThere) return false;
+    figure.speed = 0;
+    figure.yaw += clamp(wrapRadians(spot.yaw - figure.yaw), -2.6 * dt, 2.6 * dt);
+    if (Math.abs(wrapRadians(spot.yaw - figure.yaw)) > 0.06) return false;
+    if (STANDING.has(rest)) {
+      restAt(member, rest);
+      return true;
+    }
+    member.settled = 1e-3;
+    figure.settled = 1e-3;
+    restAt(member, rest);
+    if (spot.table) slide(figure, member);
+    return false;
+  }
+  // From beside a chair onto it: first the step aside, then down.
+  function slide(figure, { spot, stands, settled }) {
+    const left = 1 - clamp(settled / 0.45, 0, 1);
+    figure.ax = spot.x + stands[0] * left * left * (3 - 2 * left);
+    figure.az = spot.z + stands[1] * left * left * (3 - 2 * left);
+  }
+  function passTime(party, member, rest, { now, dt }) {
+    const figure = figures[member.n],
+      { at = {} } = party.at.told,
+      table = figure.table > 0;
+    figure.speed = 0;
+    if (STANDING.has(rest)) {
+      figure.role = rest;
+      leadGaze(figure.gaze, 0, 0, 0, dt);
+      return;
+    }
+    figure.bag = member.setsDown && !table && rest !== 'sit' && rest !== 'lean';
+    const isDue = now >= member.until && now < party.until - 3;
+    if (isDue || figure.at === undefined) {
+      const { chat = 0, ...alone } = at,
+        weights = party.chats ? { ...alone, chat: chat || 1 } : { ...alone };
+      for (const friend of party.members)
+        if (friend !== member && friend.task !== 'chat' && weights[friend.task]) weights[friend.task] *= ALIKE;
+      member.task = Object.keys(weights).length ? pickOf(weights, random()) : 'rest';
+      member.until = now + lerp(...manners.task, random());
+    }
+    // one thing is put away before the next is taken out
+    const wanted = figure.at === member.task && now < party.until - 1.2 ? 1 : 0;
+    figure.doing = clamp((figure.at ? figure.doing : 0) + ((wanted ? 1 : -1) * dt) / manners.takesUp, 0, 1);
+    if (figure.doing <= 0 && now < party.until - 1.2) {
+      figure.at = member.task;
+      figure.doing = 0.01;
+    }
+    if (party.chats) lookBeside(figure.gaze, 0, now, member.n * 3, dt);
+  }
+  function getUp(member, rest, dt) {
+    const figure = figures[member.n];
+    figure.at = '';
+    figure.bag = false;
+    member.settled = Math.max(0, member.settled - dt / settlesIn(rest));
+    figure.settled = Math.max(1e-3, member.settled);
+    if (member.spot.table) slide(figure, member);
+    if (member.settled > 0) return false;
+    [figure.ax, figure.az] = comesTo(member);
+    figure.ground = heightAt(figure.ax, figure.az);
+    figure.role = 'wait';
+    figure.settled = 1;
+    return true;
+  }
+
+  return { comesTo, restAt, settle, passTime, getUp };
+}

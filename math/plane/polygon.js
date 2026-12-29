@@ -138,3 +138,20 @@ export function insetPolygon(points, distance) {
   });
   return turnedAbout ? null : corners;
 }
+
+/**
+ * How far inside an outline its innermost point lies.
+ *
+ * @param {number[][]} outline The outline, counter-clockwise seen from above, bulging outward everywhere.
+ * @returns {number} Metres to the nearest side.
+ */
+export function polygonDepth(outline) {
+  let least = 0,
+    most = Math.sqrt(Math.abs(polygonArea(outline)));
+  for (let i = 0; i < 18; i++) {
+    const middle = (least + most) / 2;
+    if (insetPolygon(outline, middle)) least = middle;
+    else most = middle;
+  }
+  return least;
+}
