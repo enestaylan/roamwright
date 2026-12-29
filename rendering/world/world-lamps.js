@@ -34,6 +34,7 @@ export const LAMP_FIELDS = Object.freeze({
   'up?': 'number', // how high over the ground its flame is, metres; as high as the posts are unless told
   'yaw?': 'number', // for one that hangs on a wall (`planDoorLanterns`): the way that looks, radians from +z towards +x,
   'out?': 'number', // and how far before it the flame is, metres
+  'reach?': 'number', // metres its light goes, where that is not as far as the others'
 });
 
 const HANGS = 3.5, // metres over the foot of its post: the flame of `createStreetLamps`
@@ -116,7 +117,7 @@ export function standWorldLamps({
 
   const { rect, rise, ...texels } = lampTexels(
       lamps.flatMap(({ x, z }) => [x, z]),
-      { texel: TEXEL, reach, heights: lamps.map(({ y }) => y) },
+      { texel: TEXEL, heights: lamps.map(({ y }) => y), reaches: places.map(place => place.reach ?? reach) },
     ),
     uniforms = {
       uNight: night,

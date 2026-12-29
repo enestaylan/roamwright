@@ -21,7 +21,7 @@
  */
 import { ROAD_MARK, markSeed, roadMarks } from './road-marks.js';
 
-/** The paints of a road, sRGB. */
+/** The paints a road is marked with, sRGB: white for its lanes, yellow where nobody may stop, blue for a bay kept for the disabled. Any `colour` here may be given another. */
 export const ROAD_PAINT = Object.freeze({ white: ROAD_MARK.colour, yellow: 0xd0a53c, blue: 0x2f5f9e });
 
 /**
@@ -111,7 +111,7 @@ export function disabledBay({
 /**
  * Slanting lines within an outline, and the outline's own: where nobody may stop.
  *
- * @param {{ points: number[][], every?: number, width?: number, slant?: number } & PaintLook} o `points` a convex outline; `every` metres from one line to the next, `slant` their turn from its first side, radians.
+ * @param {{ points: number[][], every?: number, width?: number, slant?: number } & PaintLook} o `points` a convex outline; `every` metres from one line to the next, `slant` their turn from its first side, radians; `colour` as in {@link ROAD_PAINT}.
  * @returns {object[]}
  */
 export function hatchedCorner({ points, every = 0.8, width = 0.12, slant = Math.PI / 4, colour = ROAD_PAINT.yellow, ...look }) {

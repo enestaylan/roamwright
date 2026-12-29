@@ -11,5 +11,9 @@ const ships = createShipKit({ hash: createHash(seed) });
 attachWorker({
   port: self,
   jobs: { ...worldJobs(), ...todayJobs(), 'fleet ship': ({ spec, far }) => ships.fleetShipParts(spec, far) },
-  loaders: { 'far city': () => import('./far-city.js'), 'boat crew': () => import('roamwright/rendering/people/boat-crew.js') },
+  loaders: {
+    'far city': () => import('./far-city.js'),
+    'boat crew': () => import('roamwright/rendering/people/boat-crew.js'),
+    'herd poses': () => import('roamwright/rendering/animals/creature-herd-cast.js'),
+  },
 });

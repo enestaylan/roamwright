@@ -6,7 +6,7 @@ import { DEFAULT_CROWD_LOOKS } from '../geometry/people/crowd-looks.js';
 import { createCrowdDresser } from '../geometry/people/crowd-dresser.js';
 import { mulberry32 } from '../math/numbers/random.js';
 import { peopleOf } from '../motion/crowds/crowd-kinds.js';
-import { planPeople } from '../motion/towns/people-rows.js';
+import { passersAlong, planPeople } from '../motion/towns/people-rows.js';
 import { standWorldPeople } from '../rendering/world/world-people.js';
 import { createKindList, defineKind, kindsOf } from '../runtime/kinds/kinds.js';
 import { crowdsOf } from './world-around.js';
@@ -116,4 +116,16 @@ test('those of a list stand among as many more as are asked for', () => {
   assert.deepEqual(told, [1, 12], 'a crowd for the one, and one for the others');
   assert.equal(stand({ list: [{ x: 0, z: 0 }] }), 1);
   assert.equal(stand({}), 20);
+});
+
+test('those who pass go up and down stretches of a way, most of them where it is told to be busy', () => {
+  const way = Array.from({ length: 20 }, (_, i) => [i * 10, 0]),
+    rows = passersAlong([way, way.map(([x]) => [x, 2])], { count: 40, looks: ['porter', 'merchant'], most: [8, 12] }),
+    begins = rows.map(({ x, walk }) => Math.min(x, walk.at(-1)[0]) / 10);
+  assert.equal(rows.length, 40);
+  assert.ok(rows.every(({ z, walk }, i) => z === (i % 2) * 2 && walk.length === 4));
+  assert.ok(rows.some(({ x, walk }) => walk[0][0] > x) && rows.some(({ x, walk }) => walk[0][0] < x), 'some go up and some down');
+  assert.ok(begins.filter(from => from >= 8 && from < 12).length >= 30);
+  assert.ok(begins.every(from => from >= 0 && from <= 15));
+  assert.equal(passersAlong([way.slice(0, 3)], { count: 2, looks: ['porter'], most: [8, 12] })[0].x, 0, 'a short way is gone whole');
 });

@@ -13,6 +13,7 @@
  * @need quality for phone and desk that fits itself to the device
  * @module
  */
+import { programsOf } from '../loading/level-programs.js';
 import { createPictureQuality } from '../picture/picture-quality.js';
 import { createLevelFit } from '../picture/level-fit.js';
 import { readDevice } from '../../runtime/device/device.js';
@@ -311,7 +312,9 @@ const PARTS = {
  * @param {import('../../runtime/device/device.js').Device} [options.device] What it is shown on, as `readDevice` tells it; read from the browser unless given.
  * @param {(name: string) => void} [options.renew] Loads the page again, by which the level that holds nothing back is taken and left
  *   (`createQualityFit`); without it the level changes where it is.
- * @param {() => void} [options.warm] Compiles what a new level draws with, before it is drawn.
+ * @param {() => void} [options.warm] Told once a level was taken, to make ready what else it draws with.
+ * @param {(level: object, signal: AbortSignal) => (Promise<void> | null)} [options.link] Links what a level is drawn with where its programs are others than those in
+ *   use (`createLevelPrograms`): the picture stays at the level it has until then, and for good if that takes too long (`createLevelChange`). Null where nothing is shown yet.
  * @param {(level: object, name: string) => void} [options.onLevel] What else is to follow the level.
  * @param {(name: string) => void} [options.onChange] Told of the level drawn at and of a new suggestion.
  * @returns {object} `start()`, `settle()`, `rest()` after a resize; `timing` for `createFrameLoop`; `getName()`, `getLevel()` with its figures, and `levelNow()`, which
@@ -336,6 +339,7 @@ export function createWorldQuality({
   device = readDevice(),
   renew = null,
   warm = () => {},
+  link = null,
   onLevel = () => {},
   onChange = () => {},
 }) {
@@ -380,7 +384,8 @@ export function createWorldQuality({
     },
   });
   const fit = createLevelFit({
-    ...{ levels, renderer, post, state, camera, warm, renew, held: level },
+    ...{ levels, renderer, post, state, camera, warm, link, renew, held: level },
+    isAnother: (from, to) => programsOf(from) !== programsOf(to),
     idle: () => [...(sun.castShadow ? [] : ['shadow']), ...(idle?.() ?? [])],
     draw(figures, { name: preset }) {
       drawn = figures;

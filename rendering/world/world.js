@@ -43,6 +43,7 @@ import { createRenderContext } from '../gpu/context.js';
 import { disposeUniqueMeshRoots } from '../gpu/dispose-meshes.js';
 import { createViewportSizer } from '../gpu/viewport.js';
 import { GRASS_WHOLE, growGrass } from '../plants/grass-about.js';
+import { createLevelPrograms } from '../loading/level-programs.js';
 import { createNewcomers } from '../loading/newcomers.js';
 import { createShaderWarmup } from '../loading/shader-warmup.js';
 import { offRoads, openGround } from './open-ground.js';
@@ -92,7 +93,7 @@ const breath = () => new Promise(done => setTimeout(done)); // the page draws an
  *   `quarterLand`): `groundAt`, `seaLevel`, `size`, `bound`, `roads`; if it does not lie round the origin, `extent`, `{ cx, cz, bx, bz }`, the middle and
  *   half the sides of what one can reach; and `map`, what the world's map is told of it over the usual (`streets`, `houses`, `reach` ...);
  *   it is told a `breathe` to wait for between two parts of it, which gives a frame back only after a long slice, as none shows anything yet.
- * @param {{ line: number[][], name?: string, width?: number, surface?: 'earth' | 'cobbles' | 'fieldstones', riser?: number }[]} [options.roads=[]]
+ * @param {{ line: number[][], name?: string, width?: number, surface?: 'earth' | 'cobbles' | 'fieldstones' | 'ruts', riser?: number }[]} [options.roads=[]]
  * @param {number | object[] | object | false | Function} [options.houses] How many, along the roads; or rows of `HOME_FIELDS`; or the options of
  *   `planHomes`, with `houses` and `materials`. None unless given.
  * @param {object | false | Function} [options.stuffs] For `createBuildingStuffs`, what they are built of: `age`, how weathered, and `looks`. Without it
@@ -398,25 +399,18 @@ export async function createWorld(options = {}) {
     onFullScreen: isFull => world.page?.edges.full?.show(isFull),
   });
   undo.push(stage.dispose);
+  let linkLevel = () => null; // before a picture is shown a level may change at once
   function makePicture() {
     const { sky } = world;
     if (!sky || !makes.picture) return;
-    const picture = (world.picture = makes.picture({
-      renderer,
-      scene,
-      camera,
-      fxScene,
-      sky,
-      whole: isWhole,
-    }));
+    const view = { renderer, camera, sky };
+    const picture = (world.picture = makes.picture({ ...view, scene, fxScene, whole: isWhole }));
     if (world.people) levels.follow({ people: true, crowd: true }, level => world.people.follow?.(level));
     if (world.trees) levels.follow({}, level => world.trees.follow?.(level));
     if (world.grass) levels.follow({}, level => world.grass.follow?.(level));
     const quality = (world.quality = makes.quality({
-      renderer,
-      sky,
+      ...view,
       picture,
-      camera,
       name: id,
       renew: () => host.location.reload(), // behind the page's own loading, and not in the middle of a picture
       device,
@@ -424,6 +418,7 @@ export async function createWorld(options = {}) {
         viewport.setShare(share);
         viewport.resize();
       },
+      link: (level, signal) => linkLevel(level, signal),
       onLevel: levels.tell,
       idle: levels.idle,
     }));
@@ -461,6 +456,7 @@ export async function createWorld(options = {}) {
       // the names over the picture are drawn last, straight to the page
       picture?.pipeline?.overlay?.children.length && warmup.compiledPaced(picture.pipeline.overlay, camera, picture.pipeline.overlay, null),
     ]);
+    if (picture) linkLevel = createLevelPrograms({ warmup, scene, camera, sun: world.sky.cycle.sun });
   }
 
   // ── Who is there, and the page ──
@@ -538,6 +534,7 @@ export async function createWorld(options = {}) {
       ...pageParts,
       ...{ name, spaces, visitor, land, places, roads, homes, sky, sound, films, camera, id, host, words: options.words },
       stage,
+      title: world.title?.joinSearch ? world.title : null,
       numbers: readout.page,
       people: rowsOf(given.people, 'list').map(row => ({ kind: given.people.kind, ...row })),
       machines: world.machines?.machines,

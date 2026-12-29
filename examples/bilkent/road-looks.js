@@ -16,8 +16,9 @@ import { ROUND_ROADS, roadSheet } from './outskirts.js';
 export const KERB = 0.13;
 /** The asphalt: old, paled by sun and dust, and how bright it shows through worn paint. */
 export const ASPHALT = { surface: 'asphalt', rise: -KERB, wear: 0.85, seed: 0, colour: 0xb0ada6, group: 'road' };
-/** Of the paint on it. */
+/** How every line and symbol on that asphalt lies and looks: on the road, not on the land, half worn off, the pale asphalt showing through. */
 export const PAINT = { rise: -KERB, under: 0.4, wear: 0.5 };
+/** The yellow of kerb lines and humps, sRGB, as the sun has bleached it on the photographs. */
 export const YELLOW = 0xd2a83e;
 
 /** The six-sided pavers of the medians and of the walks along 8. Cadde: the row of `fans` the setts of seed 7 are laid by. */

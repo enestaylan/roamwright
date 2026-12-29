@@ -157,7 +157,7 @@ export function avenue() {
 
 /**
  * How likely a bay is taken: nearly all by the faculties, few at the campus's edge.
- * @param {{ x: number, z: number }} bay Metres. @param {number} bay.x East. @param {number} bay.z South.
+ * @param {{ x: number, z: number }} bay Metres. @param {number} bay.x East. @param {number} bay.z South. @param {boolean} [bay.isKept] Whether it is kept for the disabled: such a one stands empty more often.
  * @returns {number} 0 to 1.
  */
 export const takenAt = ({ x, z, isKept: isHeld }) =>

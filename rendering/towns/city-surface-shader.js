@@ -13,6 +13,8 @@ import { readStreetHeight, streetHeightFragment, streetHeightVertex } from './st
 /** Up to how many metres over its floor a face indoors tells how high it is (`CityFaces.panel`, `seen`). */
 export const INDOOR_REACH = 5;
 
+const SIGNAL_BY_DAY = 0.36; // how brightly what always shines does so at noon, of what it does by night: read in the sun, without a halo
+
 const is = name => `kind == ${SURFACE[name]}`;
 
 /**
@@ -295,13 +297,13 @@ const grounds = /* glsl */ `
     tone *= 1.0 - 0.1 * smoothstep(0.55, 0.8, broad.b) * smoothstep(0.4, 0.7, mid.r);
     relief = (1.0 - joint) * (0.9 + 0.1 * fine.g); cityRough = 0.85; cityStands = 0.006;
   } else if (${is('precast')}) {
-    // strips beside one another, each begun at another place; two greys, and coins of steel that spark
+    // strips beside one another, each begun at another place; two greys, and here and there a coin of steel, trodden dull
     float strip = floor(q.x / 0.305), begun = cityHash(vec2(strip, seed + 5.0));
     vec2 size = vec2(0.305, 1.07 + 0.76 * step(0.5, fract(begun * 7.0))), c = vec2(q.x / size.x, q.y / size.y + begun * 3.0), id = floor(c), f = fract(c);
     float joint = cityJoints(f, size, 0.0035, pixel), h = cityHash(id + seed), far = smoothstep(0.3, 1.0, pixel / size.x);
-    tone *= mix((h < 0.44 ? 0.56 : 1.0) * (0.9 + 0.22 * fract(h * 13.0)), 0.8, far) * (0.8 + 0.36 * broad.r) * (0.86 + 0.26 * mid.r) * (0.9 + 0.2 * fine.g) * (1.0 - 0.6 * joint);
-    float coin = step(0.6, fract(h * 29.0)) * (1.0 - smoothstep(0.02, 0.021 + pixel, length((f - vec2(0.5, 0.15 + 0.7 * fract(h * 41.0))) * size))) * (1.0 - far);
-    body = mix(body * tone, vec3(0.36, 0.355, 0.35), coin); tone = vec3(1.0); cityMetal = coin; relief = (1.0 - joint) * (0.9 + 0.1 * fine.g); cityRough = mix(0.8, 0.36, coin); cityStands = 0.005;
+    tone *= mix((h < 0.44 ? 0.78 : 1.0) * (0.94 + 0.12 * fract(h * 13.0)), 0.9, far) * (0.8 + 0.36 * broad.r) * (0.86 + 0.26 * mid.r) * (0.9 + 0.2 * fine.g) * (1.0 - 0.6 * joint);
+    float coin = step(0.8, fract(h * 29.0)) * (1.0 - smoothstep(0.02, 0.021 + pixel, length((f - vec2(0.5, 0.15 + 0.7 * fract(h * 41.0))) * size))) * (1.0 - far);
+    body = mix(body * tone, vec3(0.17, 0.168, 0.164) * (0.7 + 0.5 * fract(h * 53.0)), coin * 0.85); tone = vec3(1.0); cityMetal = coin * 0.45; relief = (1.0 - joint) * (0.9 + 0.1 * fine.g); cityRough = mix(0.8, 0.62, coin); cityStands = 0.005;
   } else if (${is('drain')}) {
     // Slotted cast covers. The slots stop short of the frame and the joints between adjacent covers.
     float width = seed * 0.01, pitch = width * 0.25, unit = q.y / pitch;
@@ -438,7 +440,7 @@ export const cityColour = /* glsl */ `
     gH = relief;
     cityRough -= cityGloss;
     if (${is('lamp')}) { cityGlow = uNight * (1.0 - wear); diffuseColor.rgb = body * mix(0.75, 1.0, uNight); }
-    if (${is('signal')}) cityGlow = 1.0;
+    if (${is('signal')}) cityGlow = mix(${SIGNAL_BY_DAY}, 1.0, uNight);
     float rained = uWet;
     if (level && uDamp > 0.0 && kind != ${SURFACE.grate}) {
       // what was hosed, dripped or poured out and has not dried yet, and what feet have trodden into the ground all about: gum old and new, and spills with a darker rim
@@ -450,7 +452,7 @@ export const cityColour = /* glsl */ `
         float near = 1.0 - smoothstep(0.008, 0.02, pixel);
         vec2 at = place * 4.3, own_ = floor(at); float one = cityHash(own_ + 31.0), size = 0.012 + 0.014 * fract(one * 23.0); vec2 lies = (fract(at) - 0.25 - 0.5 * vec2(fract(one * 7.0), fract(one * 57.0))) / 4.3;
         float gum = step(0.62, one) * (1.0 - smoothstep(size, size + 0.002 + pixel, length(lies * vec2(1.0, 1.0 + 0.5 * fract(one * 91.0))) + 0.006 * (fine.g - 0.5))) * near;
-        diffuseColor.rgb = mix(diffuseColor.rgb, one > 0.955 ? vec3(0.42, 0.36, 0.34) : vec3(0.026, 0.025, 0.024) + 0.03 * fract(one * 3.0), gum * 0.82);
+        diffuseColor.rgb = mix(diffuseColor.rgb, one > 0.985 ? vec3(0.17, 0.15, 0.142) : vec3(0.026, 0.025, 0.024) + 0.03 * fract(one * 3.0), gum * 0.82);
         at = place * 0.62; own_ = floor(at); one = cityHash(own_ + 77.0); size = 0.08 + 0.34 * fract(one * 19.0) * fract(one * 19.0); lies = (fract(at) - 0.3 - 0.4 * vec2(fract(one * 11.0), fract(one * 37.0))) / 0.62;
         float edge = length(lies) + 0.34 * size * (mid.r + mid.g - 1.0), spill = step(0.45, one) * (1.0 - smoothstep(size * 0.86, size, edge)), rim = spill * smoothstep(size * 0.66, size * 0.92, edge);
         diffuseColor.rgb *= 1.0 - near * spill * (0.16 + 0.2 * fract(one * 5.0)) - 0.14 * rim * near;

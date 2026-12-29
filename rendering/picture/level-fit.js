@@ -19,6 +19,7 @@ import { createQualityFit } from '../../runtime/device/quality-fit.js';
 import { offerFor } from '../../runtime/device/quality-offer.js';
 import { LEVELS, presetOf } from '../../runtime/device/quality-store.js';
 import { createGpuTiming } from '../../runtime/frames/gpu-timing.js';
+import { createLevelChange } from './level-change.js';
 import { createUnseenMoment } from './unseen-moment.js';
 
 /**
@@ -38,7 +39,11 @@ import { createUnseenMoment } from './unseen-moment.js';
  * @param {() => string[]} [options.idle] The names of the parts with nothing to give up where the visitor is now.
  * @param {() => boolean} [options.mayRise] False while no more may be drawn, whatever the frames show.
  * @param {() => boolean} [options.mayChange] False while no change may be seen (a film's first shots).
- * @param {() => void} [options.warm] Compiles what a new level draws with, before it is drawn.
+ * @param {() => void} [options.warm] Told once a level was taken, to make ready what else it draws with.
+ * @param {((figures: object, signal: AbortSignal) => Promise<unknown> | null) | null} [options.link] Makes ready what a level is drawn with before it is drawn, as
+ *   `createLevelChange` takes it: nothing is timed meanwhile, and a level that is not ready in time is given up for the one in use.
+ * @param {(from: object, to: object) => boolean} [options.isAnother] Whether the figures of two levels are drawn with other things, so that `link` is asked.
+ * @param {number} [options.linkMs] How long that may take, in milliseconds.
  * @param {((name: string) => void) | null} [options.renew] Loads the page again, by which a level that only the visitor takes is taken and left.
  * @param {(name: string, value: string) => void} [options.emit] Told `quality` with the preset, when a new one is suggested.
  * @param {(kind: string, text: string) => void} [options.noteLog] Writes a line into the diagnostic log.
@@ -62,12 +67,28 @@ export function createLevelFit({
   mayRise,
   mayChange,
   warm = () => {},
+  link = null,
+  isAnother,
+  linkMs,
   renew = null,
   emit = () => {},
   noteLog = () => {},
 }) {
   const { device, ladder, store } = levels,
     { deviceQuality, drawnInSoftware } = createDeviceQuality({ renderer, device });
+  let chosen = null; // by hand, when the level in use was drawn first
+  const change = createLevelChange({
+    ...{ link, isAnother, limitMs: linkMs },
+    draw(figures, told) {
+      chosen = fit.chosenQuality();
+      draw(figures, told);
+    },
+    onWait: isWaiting => fit.holdQualityFor('link', isWaiting),
+    onGivenUp({ name, level, builds }) {
+      Object.assign(state, { quality: name, builds });
+      fit.stayAt(level, chosen);
+    },
+  });
 
   function applyQuality(level, { byItself = false } = {}) {
     const name = presetOf(level),
@@ -75,7 +96,7 @@ export function createLevelFit({
     state.quality = name;
     // what a desk's level between two presets came down from stays built
     state.builds = device.aim === 'performance' || level === name ? name : LEVELS[LEVELS.indexOf(name) + 1];
-    draw(levels.figuresOf(level), { name, was, level, byItself });
+    change.to(levels.figuresOf(level), { name, was, level, byItself, builds: state.builds });
   }
 
   const fit = createQualityFit({
@@ -96,7 +117,10 @@ export function createLevelFit({
     use(place, share = 1) {
       const { quality: name } = state,
         figures = levels.figuresAt(place, name);
-      draw({ ...figures, drawScale: (figures.drawScale ?? 1) * share }, { name, was: name, level: name, byItself: false });
+      change.now(
+        { ...figures, drawScale: (figures.drawScale ?? 1) * share },
+        { name, was: name, level: name, byItself: false, builds: state.builds },
+      );
     },
     withSize(resize, sizes = [1, 0.85]) {
       const whole = { ...levels.full, size: 0 };

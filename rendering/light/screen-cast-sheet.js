@@ -6,4 +6,4 @@
  */
 
 /** So many pictures side by side, and so many rows of them. */
-export const CAST_SHEET = Object.freeze({ columns: 4, rows: 3 });
+export const CAST_SHEET = Object.freeze({ columns: 4, rows: 4 });
