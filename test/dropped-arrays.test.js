@@ -5,6 +5,7 @@ import * as THREE from 'three';
 import { numbersOf } from '../geometry/meshes/dropped-arrays.js';
 import { keepArrays } from '../geometry/meshes/geometry-view.js';
 import { cardOnly } from '../geometry/rooms/card-only.js';
+import { createPerson } from '../rendering/people/person.js';
 
 const drawn = geometry => {
     for (const attribute of [geometry.index, ...Object.values(geometry.attributes)]) (attribute.data ?? attribute).onUploadCallback();
@@ -41,4 +42,11 @@ test('a change to a dropped array is told once, for it would never be drawn', t 
   position.needsUpdate = position.needsUpdate = true;
   assert.equal(told.mock.callCount(), 1);
   assert.match(told.mock.calls[0].arguments[0], /marked as changed/);
+});
+
+test('the rest of a person’s hands is the same whether it is asked before they were first drawn or after', () => {
+  const [before, after] = [0, 1].map(() => createPerson({ seed: 5, build: 1.3 }).figure),
+    { habits } = before;
+  drawn(after.hi.geometry);
+  assert.deepEqual(after.habits, habits);
 });
