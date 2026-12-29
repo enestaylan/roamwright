@@ -4,7 +4,14 @@
  * far as its socket lets it, and leaves an eye still when the point is behind it. The sockets are given as
  * `geometry/props/remains.js` `severedHead` returns them, in the frame of the object the mesh is added to.
  *
+ * ```js
+ * const eyes = createWatchingEyes([{ centre: [0, 1.6, 0], forward: [0, 0, 1], radius: 0.012 }]);
+ * scene.add(eyes);
+ * eyes.userData.look(new THREE.Vector3(1, 1.6, 2));
+ * ```
+ *
  * @level whole
+ * @need a painting or a severed head whose eyes follow the visitor
  * @module
  */
 import * as THREE from 'three';

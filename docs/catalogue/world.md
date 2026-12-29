@@ -22,6 +22,10 @@ Level 5 of 6; made of: [Groups and places](place.md); goes into: [A page](page.m
 
 `drawOvercast` of `rendering/sky/overcast.js`: [its smallest example](rendering-sky.md#a-cloud-drawn-over-the-sky-for-one-scene).
 
+## A cup, a chest or a map that a film shows, moves and puts in somebody's hand
+
+`createSceneProps` of `rendering/films/scene-props.js`: [its smallest example](rendering-films.md#a-cup-a-chest-or-a-map-that-a-film-shows-moves-and-puts-in-somebodys-hand).
+
 ## A day that goes round: sun, moon, haze and shadow
 
 `createDayCycle` of `rendering/sky/day-cycle.js`: [its smallest example](rendering-sky.md#a-day-that-goes-round-sun-moon-haze-and-shadow).
@@ -150,6 +154,10 @@ Level 5 of 6; made of: [Groups and places](place.md); goes into: [A page](page.m
 
 `createSkyKinds` of `rendering/sky/sky-kinds.js`: [its smallest example](rendering-sky.md#another-sky-on-another-day-clear-veiled-a-broken-deck-tall-heaps).
 
+## Arrows, quarrels and thrown knives that fly in a film and stick where they land
+
+`createProjectilePool` of `rendering/films/scene-projectiles.js`: [its smallest example](rendering-films.md#arrows-quarrels-and-thrown-knives-that-fly-in-a-film-and-stick-where-they-land).
+
 ## Buildings of a plan's kind that nobody goes into: neighbours, a skyline of a campus, what is not told from within yet
 
 `standClosedHouses` of `rendering/premises/closed-houses.js`: [its smallest example](rendering-premises.md#buildings-of-a-plans-kind-that-nobody-goes-into-neighbours-a-skyline-of-a-campus-what-is-not-told-from-within-yet).
@@ -194,17 +202,33 @@ Level 5 of 6; made of: [Groups and places](place.md); goes into: [A page](page.m
 
 `addHouses` of `motion/solids/house-solids.js`: [its smallest example](motion-solids.md#houses-that-nobody-walks-or-flies-through).
 
+## Lightning or a blow that lights up a film's scene for a moment
+
+`createSceneFlash` of `rendering/films/scene-flash.js`: [its smallest example](rendering-films.md#lightning-or-a-blow-that-lights-up-a-films-scene-for-a-moment).
+
 ## Many houses that stay shut, built away from the page
 
 `closedSquares` of `geometry/premises/closed-squares.js`: [its smallest example](geometry-premises.md#many-houses-that-stay-shut-built-away-from-the-page).
+
+## Names that float over people's heads and never lie over one another
+
+`createNameplates` of `rendering/marks/nameplates.js`: [its smallest example](rendering-marks.md#names-that-float-over-peoples-heads-and-never-lie-over-one-another).
 
 ## One look for everything that stands round the world
 
 `applyPageTheme` of `runtime/pages/page-theme.js`: [its smallest example](runtime-pages.md#one-look-for-everything-that-stands-round-the-world).
 
+## One name over a troop, a crowd or a flock, held by its nearest member
+
+`createNameplateGroups` of `rendering/marks/nameplate-groups.js`: [its smallest example](rendering-marks.md#one-name-over-a-troop-a-crowd-or-a-flock-held-by-its-nearest-member).
+
 ## One part of the page telling the others that something happened
 
 `createEvents` of `runtime/pages/events.js`: [its smallest example](runtime-pages.md#one-part-of-the-page-telling-the-others-that-something-happened).
+
+## People of a film who are there from the start and get their bodies only when they come near
+
+`createStandIn` of `rendering/films/cast-stage.js`: [its smallest example](rendering-films.md#people-of-a-film-who-are-there-from-the-start-and-get-their-bodies-only-when-they-come-near).
 
 ## Rain that slants with the wind
 
@@ -286,6 +310,10 @@ Level 5 of 6; made of: [Groups and places](place.md); goes into: [A page](page.m
 
 `fillCityStreets` of `rendering/vehicles/city-streets.js`: [its smallest example](rendering-vehicles.md#the-streets-of-a-town-of-today-full-of-life-people-and-traffic-together-by-one-call).
 
+## The three lights a film's stage needs, made before the first frame
+
+`createSceneLights` of `rendering/films/scene-lights.js`: [its smallest example](rendering-films.md#the-three-lights-a-films-stage-needs-made-before-the-first-frame).
+
 ## The traffic of a town of today: cars, buses, trams, bicycles, parked cars and lights
 
 `createCityTraffic` of `rendering/vehicles/city-traffic.js`: [its smallest example](rendering-vehicles.md#the-traffic-of-a-town-of-today-cars-buses-trams-bicycles-parked-cars-and-lights).
@@ -297,6 +325,10 @@ Level 5 of 6; made of: [Groups and places](place.md); goes into: [A page](page.m
 ## To say what each key does, and when
 
 `createKeyTable` of `runtime/pages/key-table.js`: [its smallest example](runtime-pages.md#to-say-what-each-key-does-and-when).
+
+## Two mages in a film whose beams meet in the air
+
+`createEnergyBeams` of `rendering/films/scene-beams.js`: [its smallest example](rendering-films.md#two-mages-in-a-film-whose-beams-meet-in-the-air).
 
 ## Views of a world by address and number key, with a camera that drifts until somebody takes it
 

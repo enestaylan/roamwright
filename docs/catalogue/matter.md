@@ -166,6 +166,10 @@ Level 1 of 6; goes into: [Parts](part.md). [All needs](README.md).
 
 `bentPath` of `geometry/shapes/bent-path.js`: [its smallest example](geometry-shapes.md#a-rod-a-rail-or-a-tube-bent-round-its-corners).
 
+## A room lit by its windows and lamps, with dark corners, at no cost a frame
+
+`createInteriorLightUniforms` of `rendering/light/interior-bake.js`: [its smallest example](rendering-light.md#a-room-lit-by-its-windows-and-lamps-with-dark-corners-at-no-cost-a-frame).
+
 ## A round bar that bends without a kink: a handrail round a turn, a pipe, a bent frame
 
 `roundLine` of `geometry/builder/city-tube.js`: [its smallest example](geometry-builder.md#a-round-bar-that-bends-without-a-kink-a-handrail-round-a-turn-a-pipe-a-bent-frame).
@@ -269,6 +273,10 @@ Level 1 of 6; goes into: [Parts](part.md). [All needs](README.md).
 ## Awnings, tents and sails that show their weave and let the sun through
 
 `createClothMaterial` of `rendering/materials/cloth-material.js`: [its smallest example](rendering-materials.md#awnings-tents-and-sails-that-show-their-weave-and-let-the-sun-through).
+
+## Basalt columns with joints, lichen and wet runs
+
+`columnRockMaterial` of `rendering/land/column-rock-material.js`: [its smallest example](rendering-land.md#basalt-columns-with-joints-lichen-and-wet-runs).
 
 ## Boulders in a wall's mesh drawn as rock, not cut into its courses
 
@@ -390,9 +398,17 @@ Level 1 of 6; goes into: [Parts](part.md). [All needs](README.md).
 
 `plantPixels` of `geometry/plants/plant-pixels.js`: [its smallest example](geometry-plants.md#leaves-and-bark-painted-on-a-worker).
 
+## Leaves on flat cards, cut out by a texture, their shadows too
+
+`leafCardCutout` of `rendering/materials/leaf-card-texture.js`: [its smallest example](rendering-materials.md#leaves-on-flat-cards-cut-out-by-a-texture-their-shadows-too).
+
 ## Leaves or fine twigs on the ends of a bare tree's boughs
 
 `addTipSprays` of `geometry/plants/leaf-cards.js`: [its smallest example](geometry-plants.md#leaves-or-fine-twigs-on-the-ends-of-a-bare-trees-boughs).
+
+## Leaves, sails and tents that the sun shines through, and streets that gleam in the rain
+
+`patchGroundPhotographicLight` of `rendering/materials/surface-light.js`: [its smallest example](rendering-materials.md#leaves-sails-and-tents-that-the-sun-shines-through-and-streets-that-gleam-in-the-rain).
 
 ## Lines worked out beforehand kept in a data file
 
@@ -418,6 +434,10 @@ Level 1 of 6; goes into: [Parts](part.md). [All needs](README.md).
 
 `createFrameCap` of `runtime/frames/frame-cap.js`: [its smallest example](runtime-frames.md#no-more-than-sixty-frames-a-second-on-a-screen-that-shows-more).
 
+## Old blue ice with cracks inside it and snow on top
+
+`createIceSheetTexture` of `rendering/land/ice-material.js`: [its smallest example](rendering-land.md#old-blue-ice-with-cracks-inside-it-and-snow-on-top).
+
 ## One geometry's buffers shared by several meshes, or arrays made on a worker turned into a geometry
 
 `geometryView` of `geometry/meshes/geometry-view.js`: [its smallest example](geometry-meshes.md#one-geometrys-buffers-shared-by-several-meshes-or-arrays-made-on-a-worker-turned-into-a-geometry).
@@ -442,9 +462,17 @@ Level 1 of 6; goes into: [Parts](part.md). [All needs](README.md).
 
 `createKitFrame` of `geometry/towns/house-kit-frame.js`: [its smallest example](geometry-towns-g-l.md#parts-of-a-house-of-my-own-placed-on-its-walls-one-builder-for-each-material).
 
+## Paved streets and squares: flagstones, cobbles, puddles in the rain
+
+`createPavedGroundMaterial` of `rendering/land/paved-ground.js`: [its smallest example](rendering-land.md#paved-streets-and-squares-flagstones-cobbles-puddles-in-the-rain).
+
 ## People and a visitor who walk out on a jetty or a deck
 
 `floorsOver` of `geometry/ground/floors-over.js`: [its smallest example](geometry-ground.md#people-and-a-visitor-who-walk-out-on-a-jetty-or-a-deck).
+
+## People who are lit as they walk under a street lamp at night
+
+`standUnderLamps` of `rendering/light/lamp-light.js`: [its smallest example](rendering-light.md#people-who-are-lit-as-they-walk-under-a-street-lamp-at-night).
 
 ## Pieces of a shattered floor, a tombstone or a great slab
 
@@ -465,6 +493,10 @@ Level 1 of 6; goes into: [Parts](part.md). [All needs](README.md).
 ## Roads that meet with round corners, and one unbroken kerb along them all
 
 `roadSurface` of `geometry/ground/road-surface.js`: [its smallest example](geometry-ground.md#roads-that-meet-with-round-corners-and-one-unbroken-kerb-along-them-all).
+
+## Rock that glitters: crystal, dark volcanic glass, wet stone in a cave
+
+`createCrystalMaterial` of `rendering/land/rock-materials.js`: [its smallest example](rendering-land.md#rock-that-glitters-crystal-dark-volcanic-glass-wet-stone-in-a-cave).
 
 ## Roofs, chimneys and wedges that nobody flies through, cheaper than their faces
 
@@ -498,9 +530,17 @@ Level 1 of 6; goes into: [Parts](part.md). [All needs](README.md).
 
 `createGoodsStock` of `rendering/props/goods-stock.js`: [its smallest example](rendering-props.md#shelves-full-of-goods-in-a-supermarket-or-a-shop-at-sixty-frames-a-second).
 
+## Slopes too steep for grass to show rock in its beds
+
+`terrainRockGLSL` of `rendering/land/terrain-rock.js`: [its smallest example](rendering-land.md#slopes-too-steep-for-grass-to-show-rock-in-its-beds).
+
 ## Small jobs done in what a frame has to spare
 
 `createFrameBudget` of `runtime/frames/frame-budget.js`: [its smallest example](runtime-frames.md#small-jobs-done-in-what-a-frame-has-to-spare).
+
+## Smoke, dust or a swarm that the wind carries off at once
+
+`createBlownOff` of `rendering/effects/blown-off.js`: [its smallest example](rendering-effects.md#smoke-dust-or-a-swarm-that-the-wind-carries-off-at-once).
 
 ## Soot, rain runs and trodden earth over a wall or a yard
 
@@ -614,6 +654,10 @@ Level 1 of 6; goes into: [Parts](part.md). [All needs](README.md).
 
 `formShape` of `geometry/props/stock-forms.js`: [its smallest example](geometry-props-s-z.md#the-shape-of-a-tin-a-jar-a-bottle-a-bag-or-a-fruit-as-goods-on-a-shelf-have-it-or-one-of-my-own).
 
+## The skin of a frog, a seal or a beetle to shine as wet skin and shell do
+
+`hideStages` of `rendering/materials/creature-hide.js`: [its smallest example](rendering-materials.md#the-skin-of-a-frog-a-seal-or-a-beetle-to-shine-as-wet-skin-and-shell-do).
+
 ## The texture of a soft round light
 
 `createLightPoolTexture` of `rendering/light/light-pool-texture.js`: [its smallest example](rendering-light.md#the-texture-of-a-soft-round-light).
@@ -637,6 +681,10 @@ Level 1 of 6; goes into: [Parts](part.md). [All needs](README.md).
 ## Thousands of still things whose places are worked out once
 
 `trackWorldMatrices` of `motion/bodies/world-matrices.js`: [its smallest example](motion-bodies.md#thousands-of-still-things-whose-places-are-worked-out-once).
+
+## To free the memory of a place that the visitor has left
+
+`markSharedGeometry` of `rendering/gpu/dispose-meshes.js`: [its smallest example](rendering-gpu.md#to-free-the-memory-of-a-place-that-the-visitor-has-left).
 
 ## To know which parts of a place the camera can see, a little before they come in
 

@@ -71,6 +71,17 @@ const preShow = createPreShow({ renderer, scene, camera });
 
 **Gives back:** `prepare` (its promise is kept when all is on the card), `reveal`, `warm`, `markUploaded`, `isUploaded` and `dispose`. **Ends:** `dispose()`.
 
+## Blocks of a town that appear without a hitch, their shaders built behind the loading screen
+
+`createPackedMaterialWarmer` of `rendering/loading/settlement-quarter-warm.js` ([Groups and places](place.md)). The programs a quarter's blocks are drawn with, built behind a loading screen: one triangle with no area, laid out as a block is, in each material the blocks are drawn in, as they stand and dissolving in and out. Its programs are compiled with the rest at start-up, and it is drawn (nothing shows) in every pass of the frames behind the loading screen: compiled and never drawn, a program had the driver build its pipeline for each target at the first block's draw, after entry, about 70 ms a program and a target on a first visit. Drawn here, those are built behind the screen. A second into play the triangles are hidden: a quarter raised later has its pipelines built already, or built as its first block is.
+
+```js
+import { createPackedMaterialWarmer } from 'roamwright/rendering/loading/settlement-quarter-warm.js';
+
+const warm = createPackedMaterialWarmer({ loading: () => true });
+warm(worldGroup, material); // a triangle nobody sees, in the material the town's houses are drawn with
+```
+
 ## Every shader of a group ready before the group is shown
 
 `createShaderWarmup` of `rendering/loading/shader-warmup.js` ([Parts](part.md)). Has the shaders of a scene built before it is shown, so that nobody waits for them in the middle of a frame.
@@ -112,6 +123,17 @@ for (const name of namesToWarm()) scene.add(name);
 ```
 
 **Gives back:** To be put where the names are drawn: never seen, marked `userData.warmWhenEmpty` for the warm-up.
+
+## No hitch when something is shown for the first time: its shader is built before
+
+`standInGeometry` of `rendering/loading/stand-ins.js` ([Groups and places](place.md)). The graphics pipelines of what a world shows later, built behind its loading bar. A set raised as the visitor nears it draws some materials in vertex layouts, blends or passes that nothing drew before, and the driver builds each such pipeline at its first draw, 50 to 130 ms on a first visit, in the frame the set appears. Here each is drawn once beforehand, by a triangle with no area laid out as the set's builder lays out its parts.
+
+```js
+import * as THREE from 'three';
+import { standInGeometry, standInMaterial } from 'roamwright/rendering/loading/stand-ins.js';
+
+const early = new THREE.Mesh(standInGeometry('kit'), standInMaterial({ vc: true })); // the layout of a house's walls, and what draws them
+```
 
 ## Shader programs for a new quality level
 
@@ -189,7 +211,5 @@ newcomers.step(); // each frame, before anything is drawn
 ## Public, without an example yet
 
 - `rendering/loading/pre-show-collect.js`: Pure sizing, texture discovery, and subtree inspection helpers for `pre-show.js`.
-- `rendering/loading/settlement-quarter-warm.js`: The programs a quarter's blocks are drawn with, built behind a loading screen: one triangle with no area, laid out as a block is, in each material the blocks are drawn in, as they stand and dissolving in and out.
 - `rendering/loading/shadow-reveal.js`: Staggered shadow-caster reveal for newly shown subtrees.
-- `rendering/loading/stand-ins.js`: The graphics pipelines of what a world shows later, built behind its loading bar.
 - `rendering/loading/unseen-draws.js`: What is about to be shown is drawn a few frames with no size, in every pass.

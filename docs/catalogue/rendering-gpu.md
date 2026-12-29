@@ -62,6 +62,19 @@ const fills = createTextureFills({
 
 **Gives back:** `filledTexture(name, options)`; `fillTextures()`, which sends the requests off; `texturesFilled()`, a promise for the first frame to wait for; and `filledLater(name, options)` for one that is needed only later.
 
+## To free the memory of a place that the visitor has left
+
+`markSharedGeometry` of `rendering/gpu/dispose-meshes.js` ([Matter and motion](matter.md)). Frees what a place held on the graphics card when it is left, and leaves alone what other places share.
+
+```js
+import * as THREE from 'three';
+import { disposeMeshRoots, markSharedGeometry } from 'roamwright/rendering/gpu/dispose-meshes.js';
+
+const crate = new THREE.Mesh(markSharedGeometry(geometry), material); // other places draw with this shape too: it stays
+worldGroup.add(crate);
+disposeMeshRoots([worldGroup]);
+```
+
 ## What a page holds in memory, on a phone that nothing can be attached to
 
 `estimateMemory` of `rendering/gpu/memory-estimate.js` ([A world](world.md)). Reckons what a page holds in memory, on the page and on the graphics card, for a report from a phone that cannot be looked into.
@@ -79,7 +92,6 @@ console.log(`${Math.round((meshes + textures) / 1e6)} MB on the card`);
 
 - `rendering/gpu/alpha-mips.js`: Coverage-preserving alpha mipmap generation and transparent-border colour dilation for foliage and cutout atlases.
 - `rendering/gpu/buffer-read-back.js`: Reads numbers back from the graphics card without holding a frame up.
-- `rendering/gpu/dispose-meshes.js`: Frees what a place held on the graphics card when it is left, and leaves alone what other places share.
 - `rendering/gpu/glsl-literal.js`: Numbers written into GLSL source from a caller's options.
 - `rendering/gpu/gpu-fence.js`: Non-blocking WebGL2 GPU command fence tracker: lets paced uploaders detect when the GPU is still draining a prior shader compile or heavy buffer upload without stalling the CPU.
 - `rendering/gpu/index-buffer.js`: Moves triangles' vertex numbers from one place on the graphics card to another without bringing them back to the page.

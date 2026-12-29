@@ -118,6 +118,19 @@ const fragment = `${screenLightRead}
   vec3 lit(vec3 colour, vec3 at, vec3 way) { return colour * screenLightAt(at, way); }`;
 ```
 
+## A neon sign, or the outline of a building in lights
+
+`glowLines` of `rendering/light/glow-lines.js` ([Parts](part.md)). Glowing lines a fixed number of pixels wide: the outline of a building at night, a drawn sign, a ward.
+
+```js
+import { glowLines } from 'roamwright/rendering/light/glow-lines.js';
+
+const sign = glowLines([0, 3, 0, 2, 3, 0, 2, 3, 0, 2, 4, 0], [2, 0.6, 0.3]); // two lines, from and to
+scene.add(sign);
+```
+
+**Gives back:** One mesh for all of them.
+
 ## A night lit by its own fires and lamps, only the nearest of them real lights
 
 `createFireLightWatch` of `rendering/light/fire-light-watch.js` ([A world](world.md)). The night's own lights, watched for a world. Every flame that lights what is round it is a site in the world's list: a fire (`type: 'fire'`, which also sends up flames and smoke) or a light alone (`type: 'light'`: a lantern, a spell's glow), each known by its flame record (`createFlameSources`); and a world's street lamps may be watched as well. A few times a second the few that matter most, the nearest and strongest in view, are each handed one of a small set of real point lights made once at start-up, before any shader is compiled (`createLightBudget`). A light changing hands fades out and in again by intensity, and is never switched off; each frame it flickers with its flame. A fire on the ground that holds no real light lays a cheap pool of light round it instead (`createFirePools`), which fades as a real light takes it over, so a camp seen from the air still reads lit. Short flashes and a moving spell's light take their turn among the fires.
@@ -145,6 +158,20 @@ watch.build('high'); // before any shader is compiled
 **Made of:**
 
 - `rendering/light/light-budget.js`: Shares a few real lights among all the flames and lamps of a scene: the graphics card pays for each light on every pixel, so only those that matter most to the eye get one.
+
+## A room lit by its windows and lamps, with dark corners, at no cost a frame
+
+`createInteriorLightUniforms` of `rendering/light/interior-bake.js` ([Matter and motion](matter.md)). Interior light baker and material shader patch for enclosed architectural spaces. Wraps the worker-safe CPU ray-casting kernel (`math/light/interior-bake.js`) for Three.js `BufferGeometry` with synchronous, time-sliced main-thread, and parallel Web Worker baking paths, plus the material shader patch combining baked corner AO, window sky light, and lamp/hearth irradiance.
+
+```js
+import * as THREE from 'three';
+import { bakeInteriorLight, createInteriorLightUniforms, patchInteriorMaterial } from 'roamwright/rendering/light/interior-bake.js';
+
+const light = createInteriorLightUniforms();
+const paint = patchInteriorMaterial(new THREE.MeshStandardMaterial(), light);
+const walls = new THREE.BoxGeometry(6, 3, 6, 8, 4, 8);
+bakeInteriorLight(walls, { bounds: { x0: -3, x1: 3, y0: -1.5, y1: 1.5, z0: -3, z1: 3 }, windows: [{ x: 0, y: 0, z: -3, w: 1, h: 1.4, nx: 0, nz: 1 }], lamps: [{ x: 1, y: 1, z: 1 }] });
+```
 
 ## A square lit by its screens and advertisements, by day, at dusk and by night
 
@@ -286,6 +313,21 @@ storm.shine(restless(2.5)); // each frame, with the seconds
 
 **Gives back:** About 0.34 to 0.88.
 
+## People who are lit as they walk under a street lamp at night
+
+`standUnderLamps` of `rendering/light/lamp-light.js` ([Matter and motion](matter.md)). The light of a town's street lamps on what stands and moves under them (its people): read from the map of the lamps' light over the ground that the town's own surfaces read (city-material.js).
+
+```js
+import * as THREE from 'three';
+import { standUnderLamps } from 'roamwright/rendering/light/lamp-light.js';
+
+const coat = new THREE.MeshStandardMaterial();
+const lamps = { uNight: { value: 1 }, uLampMap: { value: texture }, uLampRect: { value: new THREE.Vector4(-20, -20, 1 / 40, 1 / 40) }, uLampColour: { value: new THREE.Color(1, 0.7, 0.4) } };
+coat.onBeforeCompile = shader => standUnderLamps(shader, lamps);
+```
+
+**Shown by:** [bilkent/planting.js](../../examples/bilkent/planting.js), [bilkent/world.js](../../examples/bilkent/world.js).
+
 ## People, beasts or machines of my world on its screens, posters and advertisements, moving
 
 `createScreenCast` of `rendering/light/screen-cast.js` ([Parts](part.md)). What screens show of a world itself: its people, beasts and machines, each filmed by a camera of its own, moving, cut out from what is behind them, on one sheet that all screens read. A few of them are filmed anew each frame by turns, so a dozen screens with people on them cost two small pictures a frame.
@@ -306,6 +348,22 @@ onFrame(seconds => cast.update(renderer, seconds)); // and `screens.setCast(cast
 ```
 
 **Gives back:** The sheet, how many faces, figures and things are on it one after the other, what readies the card for them without a halt, and what films them, once a frame. The objects stay their maker's. **Ends:** `dispose()`. **Shown by:** [times-square/actors.js](../../examples/times-square/actors.js).
+
+## Pools of light on the street under its lamps and windows
+
+`createLampLightMap` of `rendering/light/lamp-light-map.js` ([Groups and places](place.md)). Where a town's street lamps and lit windows throw their light, baked into one canvas texture over the lamps: every lamp's soft disc added together in its red, and the windows near the street, each a soft patch on the paving before it, brightest near the wall, in its green (windows built in detail, laid as they are built) or its blue (far houses' windows likely to be lit, laid from the start). The ground, the walls and the people read it through the uniforms it is bound to.
+
+```js
+import * as THREE from 'three';
+import { createLampLightMap } from 'roamwright/rendering/light/lamp-light-map.js';
+
+const map = { value: null },
+  rect = { value: new THREE.Vector4() }; // for the ground's shader to read
+const lights = createLampLightMap({ map, rect, takeWindows: () => [] });
+lights.bake([{ x: 0, z: 0 }, { x: 18, z: 2 }]);
+```
+
+**Gives back:** `bake(lamps)`: the map over the lamps `{ x, z }` (its texture bound, the windows waiting laid); `castWindows(fresh)`: lays the windows built since (none when not `fresh`: their light is there already); `castFarWindows(windows)`: lays far houses' windows, waiting until the map is baked; `baked()`, whether it is.
 
 ## Screens and advertisements that move, lit walls, letters that run round a building
 
@@ -331,6 +389,19 @@ onFrame(seconds => screens.update(seconds));
 **Made of:**
 
 - `rendering/light/screen-sheet.js`: The words that screens show, set once on a sheet that all of them read: names in different types, and under them the lines that run round a building.
+
+## Several towns with their lamps lit at night, near and on the horizon
+
+`createCityLamplight` of `rendering/light/lamp-maps.js` ([Groups and places](place.md)). Many towns' lamp maps, of which the surfaces read one: that of the town nearest the viewer, within a span of it and in the land the viewer is in. Towns lie kilometres apart, so the map changes hands far from both. Each town's points of light in the distance are shown by night while the viewer is near enough to see them.
+
+```js
+import * as THREE from 'three';
+import { createCityLamplight } from 'roamwright/rendering/light/lamp-maps.js';
+
+const lamplight = createCityLamplight({ camera, map: { value: null }, rect: { value: new THREE.Vector4() }, night: { value: 1 }, land: () => 'world', pointScale: { value: 600 } });
+```
+
+**Gives back:** City lamplight registry.
 
 ## Shade under roofs, arches and trees
 
@@ -382,6 +453,23 @@ onFrame(seconds => {
 
 **Gives back:** `update`, once a frame, reckons it as the screens are now, one of its heights after the other; all at once the first time, and where it is told `whole`. **Ends:** `dispose()`.
 
+## The lights of a town far off at night
+
+`createLightPoints` of `rendering/light/light-points.js` ([Groups and places](place.md)). Lamps and windows seen from afar as points of light with a soft halo: a whole town at night in one draw.
+
+```js
+import * as THREE from 'three';
+import { createLightPoints } from 'roamwright/rendering/light/light-points.js';
+
+const lights = createLightPoints({
+  ...{ positions: new Float32Array([0, 4, -200, 12, 6, -210]), color: new THREE.Color(1, 0.6, 0.3), intensity: { value: 1 } },
+  ...{ pointScale: { value: 700 }, emitterDiameter: 0.2, haloDiameter: 2 },
+});
+scene.add(lights);
+```
+
+**Gives back:** The points, to add to the scene.
+
 ## The same picture lit the short way on a phone
 
 `createLeanLit` of `rendering/light/lean-lit.js` ([Matter and motion](matter.md)). A lean lit program for the near surfaces of a performance-aimed preset (a phone's): the sun with a cheap shadow, the sky's hemisphere and ambient light, an optional analytic sky and ground environment, dimmable point and spot lights, and the material's own colour and emissive stages, drawn without the physical material's specular, image-based light, normal perturbation and multi-tap shadow filtering.
@@ -427,13 +515,7 @@ lamps.update(seconds); // each frame
 ## Public, without an example yet
 
 - `rendering/light/fire-pools.js`: The light a fire throws on the ground round it, where the scene has no real light to spare for it.
-- `rendering/light/glow-lines.js`: Glowing lines a fixed number of pixels wide: the outline of a building at night, a drawn sign, a ward.
 - `rendering/light/glow-shell.js`: A thin glowing wall round the foot of a building, bright along its rim: what a glowing outline (`rendering/light/glow-lines`) looks like when the light also stands in the air.
-- `rendering/light/interior-bake.js`: Interior light baker and material shader patch for enclosed architectural spaces.
-- `rendering/light/lamp-light-map.js`: Where a town's street lamps and lit windows throw their light, baked into one canvas texture over the lamps: every lamp's soft disc added together in its red, and the windows near the street, each a soft patch on the paving before it, brightest near the wall, in its green (windows built in detail, laid as they are built) or its blue (far houses' windows likely to be lit, laid from the start).
-- `rendering/light/lamp-light.js`: The light of a town's street lamps on what stands and moves under them (its people): read from the map of the lamps' light over the ground that the town's own surfaces read (city-material.js).
-- `rendering/light/lamp-maps.js`: Many towns' lamp maps, of which the surfaces read one: that of the town nearest the viewer, within a span of it and in the land the viewer is in.
-- `rendering/light/light-points.js`: Lamps and windows seen from afar as points of light with a soft halo: a whole town at night in one draw.
 - `rendering/light/screen-pictures.js`: What moves on a screen, as shader text: pictures made up on the spot from colours, light and words (silk, a landscape, a bottle that turns, an eye, lights out of focus, shapes, great letters, a name on a lit stage, the sea, a city by night, a flight over clouds, a drink that is poured, a shoal, balloons, fireworks, a name that rolls by, and with those filmed by `screen-cast.js` a face, a play, clothes and a thing for sale), each held for some seconds and then cut to the next, and a line of letters that runs.
   - `rendering/light/screen-moving-shots.js`: More pictures that move, as shader text for `screen-pictures.js`, whose helpers they use: a drink that is poured and fizzes, a shoal of fish in lit water, balloons that rise, fireworks over a dark shore, and a name that rolls by in bands.
 

@@ -8,6 +8,21 @@ title: rendering/mirrors
 
 Every module of `rendering/mirrors/`, each once: what a world can take, with its smallest example and the parts that only it is made of; then the others. [All needs](README.md).
 
+## A magic mirror: a door of quicksilver that ripples when it is touched
+
+`createLiquidMirror` of `rendering/mirrors/liquid-mirror.js` ([Parts](part.md)). A door of standing liquid metal (`createLiquidMirror`): a round-headed opening filled from its threshold to its crown with a mirror that is never quite still. What touches it sends a ring out over its face, past the frame, and the ring comes back in and closes where it began. The face gives back the room before it without a second draw of the scene: each pixel follows the view reflected off the moving surface to the floor, wall or vault it meets, past the room's lights and past the people standing there, who show as the dim, wavering shapes a bad mirror makes of them. It hides whatever is put through it, from both sides.
+
+```js
+import { createLiquidMirror } from 'roamwright/rendering/mirrors/liquid-mirror.js';
+
+const door = createLiquidMirror({ width: 3, height: 4, front: { min: [-5, 0, 0], max: [5, 6, 12] } });
+scene.add(door.mesh);
+door.update(seconds);
+door.touch(0.5, 1.2);
+```
+
+**Gives back:** `touch` starts a ring at a point of the face (metres across from its middle and up from the threshold); `show` stands a person of `tall` metres at a world point in the reflection (0 takes them out of it); `inside` tells whether a point of its plane lies in the opening; `update` sets its clock and the room's light; `still` quiets it. **Ends:** `dispose()`.
+
 ## A reflection on misty water that stays sharp, and does not jump between two waters in a held shot
 
 `withoutMist` of `rendering/mirrors/mirror-pass.js` ([A world](world.md)). What goes on round a mirror's own pass, and when it may change hands. The mist over water is lowered to where the light's folded path sees it and the picture's depth softening is let go, so the reflection is as sharp as the thing reflected; and in a scene the mirror stays with the water it was given to until a cut, so that a held shot never shows its reflection changing hands.
@@ -67,7 +82,6 @@ const mirror = createPlanarReflection({ renderer, scene, camera, now: () => ({ s
 
 ## Public, without an example yet
 
-- `rendering/mirrors/liquid-mirror.js`: A door of standing liquid metal (`createLiquidMirror`): a round-headed opening filled from its threshold to its crown with a mirror that is never quite still.
 - `rendering/mirrors/mirror-bounds.js`: Zero-allocation world-space bounding-sphere helpers (`userData.mirrorBounds`) for dynamic unculled `InstancedMesh` batches so planar reflection passes can cull them outside the water mask.
 - `rendering/mirrors/mirror-glass.js`: A looking-glass on a room's wall (`createMirrorGlass`) that shows the room in it without drawing the scene again: each pixel follows the view reflected off the glass across the room's box to the floor, a wall or the ceiling it meets, and takes that surface's colour there (boards on the floor, a dado low on the walls, the walls darkening towards a shadowed ceiling), so the room in the glass moves as the eye does.
 - `rendering/mirrors/planar-reflection-options.js`: Default configuration, water-body option normalization, and pure math helpers for `createPlanarReflection` (`rendering/mirrors/planar-reflection.js`).

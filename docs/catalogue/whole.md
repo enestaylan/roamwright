@@ -18,6 +18,10 @@ Level 3 of 6; made of: [Parts](part.md); goes into: [Groups and places](place.md
 
 `sellingBoat` of `geometry/vehicles/selling-boat.js`: [its smallest example](geometry-vehicles.md#a-boat-at-a-quay-that-fries-fish-or-sells-fruit-or-flowers-lit-all-evening).
 
+## A body on a skeleton that can walk, ride and fight
+
+`createFigureAssembler` of `rendering/people/figure-skeleton.js`: [its smallest example](rendering-people.md#a-body-on-a-skeleton-that-can-walk-ride-and-fight).
+
 ## A car, a bus, a lorry, a tram of today or a vehicle of my own
 
 `buildVehicle` of `geometry/vehicles/vehicle-build.js`: [its smallest example](geometry-vehicles.md#a-car-a-bus-a-lorry-a-tram-of-today-or-a-vehicle-of-my-own).
@@ -174,6 +178,10 @@ Level 3 of 6; made of: [Parts](part.md); goes into: [Groups and places](place.md
 
 `buildHouse` of `geometry/towns/city-building.js`: [its smallest example](geometry-towns-a-f.md#a-house-a-shop-an-office-or-a-tower-of-today-from-its-footprint).
 
+## A hundred people of a film who sit or stand far off, for one draw
+
+`createStillCast` of `rendering/people/cast-still.js`: [its smallest example](rendering-people.md#a-hundred-people-of-a-film-who-sit-or-stand-far-off-for-one-draw).
+
 ## A kind of house of my own, from our walls and roofs
 
 `buildHouse` of `geometry/towns/house-kinds.js`: [its smallest example](geometry-towns-g-l.md#a-kind-of-house-of-my-own-from-our-walls-and-roofs).
@@ -205,6 +213,10 @@ Level 3 of 6; made of: [Parts](part.md); goes into: [Groups and places](place.md
 ## A monster with arms and claws, on bones that a film can move
 
 `createLimbedFigure` of `rendering/animals/limbed-figure.js`: [its smallest example](rendering-animals.md#a-monster-with-arms-and-claws-on-bones-that-a-film-can-move).
+
+## A painting or a severed head whose eyes follow the visitor
+
+`createWatchingEyes` of `rendering/people/watching-eyes.js`: [its smallest example](rendering-people.md#a-painting-or-a-severed-head-whose-eyes-follow-the-visitor).
 
 ## A person who sits in a vehicle, seen through its windows
 
@@ -461,6 +473,10 @@ Level 3 of 6; made of: [Parts](part.md); goes into: [Groups and places](place.md
 ## Flowers planted in beds, tubs or round trees, drawn in one call
 
 `createFlowerBeds` of `rendering/plants/flower-beds.js`: [its smallest example](rendering-plants.md#flowers-planted-in-beds-tubs-or-round-trees-drawn-in-one-call).
+
+## Grass, corn and shrubs that bend in the wind and part before whoever walks through
+
+`createSmallPlants` of `rendering/plants/plant-material.js`: [its smallest example](rendering-plants.md#grass-corn-and-shrubs-that-bend-in-the-wind-and-part-before-whoever-walks-through).
 
 ## Great redwoods and silver birches of a cold mountain valley
 

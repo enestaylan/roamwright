@@ -3,7 +3,16 @@
  * (geometry/bodies/figure-bones.js), the near and far meshes of its body (geometry/people/figure-body.js) bound to them, the grips of its hands,
  * and the mount it rides.
  *
+ * ```js
+ * const { assembleFigure } = createFigureAssembler({ material });
+ * const look = { h: 1, c1: 0x4a3626, c2: 0x8a6a4a };
+ * const [far, near] = [1, 0].map(detail => buildBody(look, 7, detail)).map(body => ({ ...body, geo: geometryOf(body.parts) }));
+ * const figure = assembleFigure(look, 'human', far, near);
+ * scene.add(figure.group);
+ * ```
+ *
  * @level whole
+ * @need a body on a skeleton that can walk, ride and fight
  * @module
  */
 import * as THREE from 'three';

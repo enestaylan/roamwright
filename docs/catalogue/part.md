@@ -66,6 +66,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 `planShingle` of `geometry/land/shingle.js`: [its smallest example](geometry-land-s-z.md#a-beach-of-small-stones-a-rivers-gravel-bar).
 
+## A beam of magic between two people
+
+`createEnergyStreamPool` of `rendering/effects/energy-stream.js`: [its smallest example](rendering-effects.md#a-beam-of-magic-between-two-people).
+
 ## A bear skin or a fur over a bed, a bench or a floor
 
 `peltGeometry` of `geometry/animals/pelt.js`: [its smallest example](geometry-animals.md#a-bear-skin-or-a-fur-over-a-bed-a-bench-or-a-floor).
@@ -1186,6 +1190,18 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 `assembleAs` of `geometry/builder/posed-build.js`: [its smallest example](geometry-builder.md#a-machine-that-stands-still-half-open-or-let-down-in-one-shape-with-what-is-round-it).
 
+## A magic gate that is filled with mist or standing water
+
+`createPortalVeil` of `rendering/effects/portal-veil.js`: [its smallest example](rendering-effects.md#a-magic-gate-that-is-filled-with-mist-or-standing-water).
+
+## A magic mirror: a door of quicksilver that ripples when it is touched
+
+`createLiquidMirror` of `rendering/mirrors/liquid-mirror.js`: [its smallest example](rendering-mirrors.md#a-magic-mirror-a-door-of-quicksilver-that-ripples-when-it-is-touched).
+
+## A magic shield: a dome of clear air over people in a storm
+
+`createCalmDome` of `rendering/effects/calm-dome.js`: [its smallest example](rendering-effects.md#a-magic-shield-a-dome-of-clear-air-over-people-in-a-storm).
+
 ## A many-legged beast of my own that acts in a film
 
 `createLimbedActing` of `motion/acting/limbed-acting.js`: [its smallest example](motion-acting.md#a-many-legged-beast-of-my-own-that-acts-in-a-film).
@@ -1230,6 +1246,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 `createLedgedMass` of `math/land/ledged-mass.js`: [its smallest example](math-land.md#a-mesa-a-butte-or-a-block-of-rock-with-ledges-down-its-face-that-is-part-of-the-ground).
 
+## A meteor, or a ball of fire that falls out of the sky
+
+`createFallingFire` of `rendering/effects/falling-fire.js`: [its smallest example](rendering-effects.md#a-meteor-or-a-ball-of-fire-that-falls-out-of-the-sky).
+
 ## A minaret, a factory chimney or a slim light on a quay
 
 `slenderTower` of `geometry/towns/slender-tower.js`: [its smallest example](geometry-towns-s-z.md#a-minaret-a-factory-chimney-or-a-slim-light-on-a-quay).
@@ -1253,6 +1273,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 ## A narrow way split through rock, partly roofed, and a hewn wall across it
 
 `rockCleft` of `geometry/land/rock-cleft.js`: [its smallest example](geometry-land-m-r.md#a-narrow-way-split-through-rock-partly-roofed-and-a-hewn-wall-across-it).
+
+## A neon sign, or the outline of a building in lights
+
+`glowLines` of `rendering/light/glow-lines.js`: [its smallest example](rendering-light.md#a-neon-sign-or-the-outline-of-a-building-in-lights).
 
 ## A nest of silk in a tree's forks
 
@@ -1290,6 +1314,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 `layFoodPicture` of `geometry/towns/food-pictures.js`: [its smallest example](geometry-towns-a-f.md#a-painted-picture-of-food-on-a-board-a-sign-or-a-menu).
 
+## A painted round shield on a warrior's arm
+
+`createShields` of `rendering/people/figure-shield.js`: [its smallest example](rendering-people.md#a-painted-round-shield-on-a-warriors-arm).
+
 ## A painter at work out of doors: an easel, a painting half done
 
 `easel` of `geometry/props/easel-parts.js`: [its smallest example](geometry-props-a-f.md#a-painter-at-work-out-of-doors-an-easel-a-painting-half-done).
@@ -1317,6 +1345,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 ## A patch of rock, rubble or ash, or a few boulders, put down on any ground for as long as they are shown
 
 `layOnGround` of `rendering/land/laid-on-ground.js`: [its smallest example](rendering-land.md#a-patch-of-rock-rubble-or-ash-or-a-few-boulders-put-down-on-any-ground-for-as-long-as-they-are-shown).
+
+## A patch of trodden earth, mud or a stain laid over the ground
+
+`createGroundDrape` of `rendering/land/ground-drape.js`: [its smallest example](rendering-land.md#a-patch-of-trodden-earth-mud-or-a-stain-laid-over-the-ground).
 
 ## A path from every door to the next way, and steps as broad as the place between two lawns
 
@@ -1421,6 +1453,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 ## A pony, a draught horse, a mule or an ass, or a breed of my own between them
 
 `horseBuild` of `geometry/animals/horse-breeds.js`: [its smallest example](geometry-animals.md#a-pony-a-draught-horse-a-mule-or-an-ass-or-a-breed-of-my-own-between-them).
+
+## A pool of blood or oil on a floor
+
+`createBloodPool` of `rendering/effects/blood-pool.js`: [its smallest example](rendering-effects.md#a-pool-of-blood-or-oil-on-a-floor).
 
 ## A pool of still, dark water in a basin or a hollow
 
@@ -1589,6 +1625,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 ## A room or a cavern in living rock, with ways out of it, and what of it stops a visitor
 
 `rockChamber` of `geometry/land/rock-chamber.js`: [its smallest example](geometry-land-m-r.md#a-room-or-a-cavern-in-living-rock-with-ways-out-of-it-and-what-of-it-stops-a-visitor).
+
+## A rope from waist to waist of climbers or prisoners who walk in a row
+
+`createTiedRope` of `rendering/people/tied-rope.js`: [its smallest example](rendering-people.md#a-rope-from-waist-to-waist-of-climbers-or-prisoners-who-walk-in-a-row).
 
 ## A rope that hangs between two places, or lies coiled down
 
@@ -1846,6 +1886,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 `stoveBody` of `geometry/props/kitchen-parts.js`: [its smallest example](geometry-props-g-l.md#a-stove-a-steel-worktop-a-hood-a-sink-wire-shelves-or-a-refrigerator-for-a-kitchen-a-laundry-or-a-laboratory).
 
+## A streak of light behind a sword as it is swung
+
+`createBladeTrailPool` of `rendering/effects/blade-trails.js`: [its smallest example](rendering-effects.md#a-streak-of-light-behind-a-sword-as-it-is-swung).
+
 ## A street lamp with one arm or two, a mast on a median, a lamp for a car park or a path
 
 `roadLampLights` of `geometry/towns/road-lamps.js`: [its smallest example](geometry-towns-m-r.md#a-street-lamp-with-one-arm-or-two-a-mast-on-a-median-a-lamp-for-a-car-park-or-a-path).
@@ -1885,6 +1929,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 ## A sword or a knife of my own, with its hilt and the sheath that fits it
 
 `bladeKind` of `geometry/props/blade-kind.js`: [its smallest example](geometry-props-a-f.md#a-sword-or-a-knife-of-my-own-with-its-hilt-and-the-sheath-that-fits-it).
+
+## A sword that burns in a fighter's hand
+
+`createBladeBurn` of `rendering/effects/blade-burn.js`: [its smallest example](rendering-effects.md#a-sword-that-burns-in-a-fighters-hand).
 
 ## A table for a meeting, a padded bench along a wall, a desk where guests are received, or a till
 
@@ -2370,6 +2418,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 `createSprayStain` of `geometry/land/spray-stain.js`: [its smallest example](geometry-land-s-z.md#blood-paint-or-mud-sprayed-over-the-walls-and-the-ceiling-of-a-room-or-a-cave).
 
+## Blood, tar or lava that creeps over a floor and fills its hollows
+
+`createCreepingPool` of `rendering/effects/creeping-pool.js`: [its smallest example](rendering-effects.md#blood-tar-or-lava-that-creeps-over-a-floor-and-fills-its-hollows).
+
 ## Blood, water or oil that drips from a hand, a blade or a roof's edge
 
 `createFallingDrops` of `rendering/effects/falling-drops.js`: [its smallest example](rendering-effects.md#blood-water-or-oil-that-drips-from-a-hand-a-blade-or-a-roofs-edge).
@@ -2726,6 +2778,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 `FIGURE_HEIGHT` of `geometry/bodies/figure-bones.js`: [its smallest example](geometry-bodies.md#how-tall-a-grown-person-stands-and-at-what-height-the-shoulders-and-hips-are).
 
+## Hundreds of bushes in one draw, each detailed only near the eye
+
+`standPlants` of `rendering/plants/plant-stand.js`: [its smallest example](rendering-plants.md#hundreds-of-bushes-in-one-draw-each-detailed-only-near-the-eye).
+
 ## Hundreds of tents drawn in full only near the eye, and as light shapes past it
 
 `createInstanceWindow` of `rendering/batches/instance-window.js`: [its smallest example](rendering-batches.md#hundreds-of-tents-drawn-in-full-only-near-the-eye-and-as-light-shapes-past-it).
@@ -2837,6 +2893,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 ## Nests and perches for ravens, eagles or gulls on a crag
 
 `rockRoosts` of `geometry/land/rock-roosts.js`: [its smallest example](geometry-land-m-r.md#nests-and-perches-for-ravens-eagles-or-gulls-on-a-crag).
+
+## No grass where a camp's floor or a road has been laid
+
+`createLaidFloors` of `rendering/land/laid-floors.js`: [its smallest example](rendering-land.md#no-grass-where-a-camps-floor-or-a-road-has-been-laid).
 
 ## No shader is made in the middle of a world's first picture
 
@@ -3110,6 +3170,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 `dealTrades` of `geometry/towns/shop-trades.js`: [its smallest example](geometry-towns-s-z.md#shops-with-names-and-goods-that-fit-no-two-alike-next-to-one-another).
 
+## Single shade trees in courtyards, gardens and on a village green
+
+`createShadeTrees` of `rendering/plants/plant-shade-trees.js`: [its smallest example](rendering-plants.md#single-shade-trees-in-courtyards-gardens-and-on-a-village-green).
+
 ## Small farms in open country, their fields ending in no straight edge and their yards left free
 
 `createFarmPlots` of `geometry/land/farm-plots.js`: [its smallest example](geometry-land-a-f.md#small-farms-in-open-country-their-fields-ending-in-no-straight-edge-and-their-yards-left-free).
@@ -3177,6 +3241,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 ## Something that drifts, bobs, sways or goes on its way in a scene, told in numbers
 
 `moveByClock` of `motion/machines/clock-ways.js`: [its smallest example](motion-machines.md#something-that-drifts-bobs-sways-or-goes-on-its-way-in-a-scene-told-in-numbers).
+
+## Something that falls from the sky into the sea and sends out a wave
+
+`createSkyImpact` of `rendering/effects/sky-impact.js`: [its smallest example](rendering-effects.md#something-that-falls-from-the-sky-into-the-sea-and-sends-out-a-wave).
 
 ## Something to hold that is neither a tool nor a weapon
 
