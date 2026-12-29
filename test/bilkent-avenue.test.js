@@ -10,7 +10,8 @@ import { builtAt } from '../examples/bilkent/country.js';
 import { avenueSignals, signalCrossings } from '../examples/bilkent/center/junctions.js';
 import { avenueLamps, gateWarning, junctionPosts } from '../examples/bilkent/center/roadside.js';
 import { AVENUE } from '../examples/bilkent/data/avenue.js';
-import { campusGround } from '../examples/bilkent/ground.js';
+import { furniture } from '../examples/bilkent/furnished.js';
+import { campusGround, crossings } from '../examples/bilkent/ground.js';
 import { classOf, roadAt } from '../examples/bilkent/road-looks.js';
 import { byLibrary, LIBRARY_DRIVE, ROUND_ROADS, roadSheet } from '../examples/bilkent/outskirts.js';
 import { BAYS, PARKED_SHARE, PLATES } from '../examples/bilkent/roads.js';
@@ -171,6 +172,14 @@ test('the three narrow medians by the library carry lamps and leave the crossing
     }
     assert.equal(count, 7, [at.x, z].join());
   }
+});
+
+test('lamps from adjoining roads stay out of staked trees on the island', () => {
+  const standing = [...ROUNDED, ...avenueLamps(land.heightAt), ...junctionPosts(land.heightAt)],
+    rows = furniture({ standing, crossings: crossings(), isFree: (x, z) => land.surfaceAt(x, z) === 'grass' && !builtAt(x, z) });
+  const masts = rows.filter(row => row.kind === 'roadLamp' && row.arms === 2);
+  assert.ok(masts.length);
+  for (const { x, z } of SAPLINGS) assert.ok(masts.every(mast => Math.hypot(x - mast.x, z - mast.z) > 2));
 });
 
 test('the planted library median leaves the crossing and lamps clear to the nose', () => {

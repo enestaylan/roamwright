@@ -7,6 +7,7 @@ import { furnishWays } from 'roamwright/geometry/towns/furnished-ways.js';
 import { besideWay } from 'roamwright/geometry/towns/way-places.js';
 import { readMapLine } from 'roamwright/geometry/maps/map-features.js';
 import { insidePolygon } from 'roamwright/math/plane/polygon.js';
+import { SAPLINGS } from './center/library-bed.js';
 import { PATHS } from './data/map.js';
 import { PRECINCT } from './levels.js';
 import { BY_ROADS, BY_WALKS, LOT_LAMP, MASTS_AT_KERB, SHELTER } from './data/furniture.js';
@@ -44,11 +45,13 @@ export function furniture({ standing, crossings, isFree }) {
     }),
     known = campusSigns({ isFree, isOnRoad, crossings }),
     placed = [...lots, ...stops, ...known],
+    // The adjoining road can put a mast in the same island. Its staked trees stand before any more furniture.
+    occupied = [...standing, ...placed, ...SAPLINGS],
     clear = [...crossings.map(({ x, z }) => ({ x, z, r: 6 })), ...stops.map(({ x, z }) => ({ x, z, r: 5 }))],
     roads = ROUND_ROADS.filter(road => classOf(road) && isNear(road.line)),
     byRoads = furnishWays({
       ways: roads.map(road => ({ ...road, things: BY_ROADS[classOf(road)] })),
-      ...{ isOnRoad, isFree, clear, standing: [...standing, ...placed], seed: 31 },
+      ...{ isOnRoad, isFree, clear, standing: occupied, seed: 31 },
     }),
     // the broad roads have their masts in the island; where there is none they stand behind the pavement
     byKerb = furnishWays({
@@ -56,7 +59,7 @@ export function furniture({ standing, crossings, isFree }) {
         .filter(road => BY_ROADS[classOf(road)].some(({ side }) => side === 'median'))
         .map(road => ({ ...road, things: MASTS_AT_KERB })),
       clear: [...clear, ...byRoads.filter(({ kind }) => kind === 'roadLamp').map(({ x, z }) => ({ x, z, r: 22 }))],
-      ...{ isOnRoad, isFree, standing: [...standing, ...placed, ...byRoads], seed: 32 },
+      ...{ isOnRoad, isFree, standing: [...occupied, ...byRoads], seed: 32 },
     });
   const ways = PATHS.map(({ line, ...row }) => ({ ...row, line: readMapLine(line) }))
     .filter(({ line, width }) => width >= 1.6 && isNear(line) && !line.every(point => insidePolygon(PRECINCT, ...point)))
@@ -68,7 +71,7 @@ export function furniture({ standing, crossings, isFree }) {
     ...furnishWays({
       ...{ ways, clear, seed: 57 },
       isFree: (x, z) => !isOnRoad(x, z) && isFree(x, z),
-      standing: [...standing, ...placed, ...byRoads, ...byKerb],
+      standing: [...occupied, ...byRoads, ...byKerb],
     }),
   ];
 }
