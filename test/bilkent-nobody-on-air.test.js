@@ -23,6 +23,7 @@ import { fitRoom, fittingSteps, isFitted } from '../geometry/premises/room-fitti
 import { insidePolygon } from '../math/plane/polygon.js';
 import { housePosts } from '../motion/towns/house-people.js';
 import { peopleIndoors } from '../motion/towns/people-indoors.js';
+import { layPlaces } from '../motion/towns/place-layout.js';
 import { createPlacePeople } from '../motion/towns/place-people.js';
 import { spotsOnGround } from '../motion/towns/spots-on-ground.js';
 import { drawnSurfaces } from './drawn-surfaces.js';
@@ -150,6 +151,15 @@ describe('out of doors', () => {
   before(() => {
     ({ campus, outside, parts, standing } = drawOutside());
     stands = new PointBuckets(standing, 4, ({ r }) => r);
+  });
+  test('both library entrances are on the walk across the green', () => {
+    const green = parts.find(part => part.doors.some(door => door.area === 'library green'));
+    const { doorways } = layPlaces(green);
+    for (const file of ['library-a', 'library-b'])
+      assert.ok(
+        doorways.some(({ told }) => told.house?.file === file),
+        `no way to ${file}`,
+      );
   });
   test('some students are beside every entrance at any hour of the day, whatever is taught, and one group at least by night', () => {
     const groups = parts.filter(part => part.roundTrips),

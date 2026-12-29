@@ -86,11 +86,13 @@ const nearestTo = (points, x, z) =>
   }, Infinity);
 
 // What is known of the height of a point of a way: a level place, or the door of a house whose floor is known.
-function pinsOf(ways) {
+function pinsOf(ways, aprons = []) {
   const floors = HOUSES.filter(({ y }) => y !== undefined).map(({ y, line }) => ({ y, points: readMapLine(line) }));
   return ways.flatMap(({ line, isRoad }) =>
     line.flatMap(([x, z]) => {
-      const level = LEVELS.find(({ points }) => insidePolygon(points, x, z)),
+      const level =
+          LEVELS.find(({ points }) => insidePolygon(points, x, z)) ??
+          (!isRoad ? aprons.find(({ points }) => insidePolygon(points, x, z)) : undefined),
         floor =
           level || isRoad ? null : floors.find(({ y, points }) => Math.abs(bareLand(x, z) - y) < NEAR && nearestTo(points, x, z) < DOOR),
         y = level?.y ?? floor?.y;
@@ -141,7 +143,7 @@ function broadSteps(stairs) {
  * @param {object} [o]
  * @param {{ from: number[], to: number[], y0: number, y1: number }[]} [o.own=[]] The steps the houses bring with them.
  * @param {object[]} [o.feet=[]] Where one stands who has come out of each door that is open (`footOfDoor`): a path leads on from there, if none does.
- * @param {number[][][]} [o.level=[]] Outlines of what the houses have level before them: steps that would lie wholly on one lead nowhere, and are left out.
+ * @param {{points:number[][], y:number}[]} [o.level=[]] Heights and outlines of what the houses have level before them: steps that would lie wholly on one lead nowhere, and are left out.
  * @param {boolean} [o.isAnew=false] Whether the roads' heights are worked out, and not read as they are written down (`worked.js`).
  * @returns {{ roads: object[], levelled: number[][][], paths: object[], flights: object[], steps: object[] }} `levelled` the roads before they are bent, `flights` for `layGround`, `steps` their lines.
  */
@@ -153,7 +155,7 @@ export function gradeCampus({ own = [], feet = [], level = [], isAnew = false } 
       return from ? [line[0], line.at(-1)].map(end => ({ x: end[0], z: end[1], y: offOf(end, from) < offOf(end, to) ? y0 : y1 })) : [];
     }),
     drawn = [...read(NEAR_ROADS, { isRoad: true }), ...read([...PATHS, ...PADS])],
-    leadsOn = ({ line }) => !level.some(points => insidePolygon(points, ...line[0]) && insidePolygon(points, ...line.at(-1))),
+    leadsOn = ({ line }) => !level.some(({ points }) => insidePolygon(points, ...line[0]) && insidePolygon(points, ...line.at(-1))),
     climbs = broadSteps(stairs.filter(row => leadsOn(row) && !ownOf(row.line, own))).map(row => ({ ...row, rise: riseOf(row) })),
     // where the paving is, one is on a way already
     led = leadToWays({
@@ -193,7 +195,7 @@ export function gradeCampus({ own = [], feet = [], level = [], isAnew = false } 
         return y === null ? [] : [{ x, z, y }];
       }),
     ),
-    pins = [...ends.filter(({ x, z }) => onRoad(x, z) === null), ...kerbs, ...feet, ...pinsOf(ways)],
+    pins = [...ends.filter(({ x, z }) => onRoad(x, z) === null), ...kerbs, ...feet, ...pinsOf(ways, level)],
     graded = gradeWays({ heightAt: bareLand, ways, pins }).map(({ line }, i) => ({ ...ways[i], line })),
     steps = graded.filter(({ isFlight }) => isFlight).map(row => ({ ...row, line: movedOffRoads(row.line, isOnRoad) })),
     // a path to a door has steps where it is steep, and is a path between them

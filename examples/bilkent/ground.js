@@ -136,7 +136,7 @@ export function askedOfWays(plans) {
     ...{ rounds, doors },
     asked: {
       own: rounds.flatMap(round => round.flights),
-      level: rounds.flatMap(({ grades }) => grades.map(({ points }) => points)),
+      level: rounds.flatMap(({ grades }) => grades),
       feet: doors.flatMap((each, i) => each.map(door => pastSteps(footOfDoor(door, laidBefore(rounds[i], door)), rounds[i].flights))),
     },
   };

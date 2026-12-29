@@ -35,6 +35,15 @@ import { waitForBus } from './shuttle.js';
 const ON_A_BENCH = { chat: 5, phone: 3, drink: 3, read: 2, eat: 1.5, type: 1 },
   ON_STEPS = { chat: 5, phone: 2, drink: 2.5, eat: 1.5, read: 1.5, write: 0.5 };
 
+const library = placesOf(libraryPlan);
+// Cross the apron along the ramp and turn on its landing. A diagonal to the door meets the retaining wall.
+const LIBRARY_WALK = [
+  [0, 8],
+  [2.3, 10.8],
+  [2.3, 24.8],
+  [11.65, 24.8],
+  [11.65, 22.93],
+].map(([u, v]) => library(u, v));
 // Over the paving, where the map has no line: across the square and the terrace, and along the main road to the bus stop.
 const OVER_PAVING = [
   { width: 1.8, line: '-69.74,21.98 -65.5,17.34 -63.7,15.82 -61.6,14.86 -59.5,14.6 -49.6,14.6' },
@@ -113,7 +122,10 @@ const areaOf = line => readMapLine(line),
   isIn = ([x0, z0, x1, z1], x, z) => x >= x0 && x <= x1 && z >= z0 && z <= z1,
   lanes = [...PATHS, ...STEPS, ...ROADS].map(({ line, width }) => ({ line: readMapLine(line), half: width / 2 })),
   roads = ROADS.map(({ line, width }) => ({ line: readMapLine(line), half: width / 2 })),
-  ways = joinWays([...PATHS, ...STEPS, ...OVER_PAVING].map(({ line, width }) => ({ line: readMapLine(line), width })));
+  ways = joinWays([
+    ...[...PATHS, ...STEPS, ...OVER_PAVING].map(({ line, width }) => ({ line: readMapLine(line), width })),
+    { line: LIBRARY_WALK, width: 1.6 },
+  ]);
 
 // The pieces of the ways that lie within a part.
 const waysWithin = within =>
@@ -291,7 +303,6 @@ const barriers = (flights, groundAt) =>
 export function campusOutdoors(landAt, shuttle, flights, standing) {
   const groundAt = heightOnFloors(landAt, aroundHouses);
   const [eyeX, , eyeZ] = views[0].eye,
-    library = placesOf(libraryPlan),
     [doorX, , doorZ] = views.find(view => view.name === 'library-door').eye,
     kept = [
       { x: doorX, z: doorZ, r: 1 },

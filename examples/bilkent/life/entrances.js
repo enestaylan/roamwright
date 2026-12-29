@@ -5,6 +5,7 @@
 import { readMapLine } from 'roamwright/geometry/maps/map-features.js';
 import { doorsOut } from 'roamwright/geometry/premises/doors-out.js';
 import { doorInWall } from 'roamwright/motion/towns/place-spots.js';
+import law from '../buildings/b.js';
 import { libraryA, libraryB } from '../library.js';
 import { plans } from '../buildings.js';
 import { AT_DOORS } from './hours.js';
@@ -50,13 +51,22 @@ const MEALS = [[0, 0.25], [7, 0.25], [8, 0.5], [11, 0.6], [12, 1], [13.5, 1], [1
   LATE = [[0, 0.5], [2, 0.25], [6, 0.25], [8, 0.6], [10, 0.8], [12, 1], [21, 1], [23, 0.75]]; // prettier-ignore
 
 // Both library blocks have plans. Count only their street doors, once, even where a bridge crosses one.
-export const gatheringDoors = plans.flatMap(plan => {
+const readingAndCafe = [],
+  dayDoors = [];
+for (const plan of plans) {
   const meals = ['Yemek alanı', 'Marmara Yemekhanesi'].includes(plan.name),
     library = plan.name === libraryA.name || plan.name === libraryB.name,
     doors = doorsOut(plan, { houses: plans });
-  return doors.map((door, i) => ({
-    ...door,
-    groups: library ? 2 : meals || (i === 0 && door.width > 2.5) ? 4 : 3,
-    hours: library ? LATE : meals ? MEALS : AT_DOORS,
-  }));
-});
+  for (const [i, door] of doors.entries()) {
+    const terrace = plan.name === law.name && door.y < law.y;
+    const entries = library || terrace ? readingAndCafe : dayDoors;
+    entries.push({
+      ...door,
+      groups: library ? 2 : meals || (i === 0 && door.width > 2.5) ? 4 : 3,
+      hours: library ? LATE : meals || terrace ? MEALS : AT_DOORS,
+    });
+  }
+}
+
+// Set out faculty groups before the café and library crowds so that they keep their places when a wing opens.
+export const gatheringDoors = [...dayDoors, ...readingAndCafe];
