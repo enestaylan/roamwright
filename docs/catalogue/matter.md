@@ -169,6 +169,19 @@ staff.cup.held; // 0.83 metres up it. On a mesh's `userData`, `createSceneProps`
 
 **Gives back:** What `createSceneProps` reads from an object's `userData`.
 
+## A kerb, a bed's edge or a path's border that runs round its corners as stones are laid
+
+`easedKerb` of `geometry/ground/eased-kerb.js`. A closed edge as a mason lays a kerb along it: every corner eased, a tip too sharp for a stone drawn back until it is round, a narrow island left its nose, and then in pieces long on a straight and short in a bend. Worker-safe.
+
+```js
+import { easedKerb } from 'roamwright/geometry/ground/eased-kerb.js';
+
+const corner = [[0, 0], [30, 0], [30, 20], [0, 20]];
+const kerb = easedKerb(corner); // `[x, z]` points, its four corners round
+```
+
+**Gives back:** The kerb's own points, or null where too little of an island is left to stand.
+
 ## A lake, a snowfield or a patch of ice whose edge is not drawn with compasses
 
 `lakeReach` of `geometry/land/ragged-outline.js`. Ragged outlines for the soft shapes a world lays on its ground as ellipses: a lake's shore, a patch of snow, a field of ice. `warps an ellipse's edge into lobes and inlets at several scales, partly in and out and partly sideways, so lobes lean and inlets hook and no shape reads as drawn with compasses. {@link createRaggedPatches` lays snow or ice on a set of such shapes: a whole body inside, a band at its edge where the snow thins, dirties and breaks into patches over the ground, and broken bits lying off the body beyond it. Pure arithmetic over a value noise the world passes in: worker-safe, deterministic for a seed.
@@ -194,6 +207,18 @@ import { stillCastersFor } from 'roamwright/rendering/materials/still-casters.js
 const table = new THREE.Mesh(new THREE.BoxGeometry(), new THREE.MeshStandardMaterial());
 stillCastersFor(renderer).markStill(table); // a cached lamp's shadow keeps it
 ```
+
+## A line or an outline with fewer points
+
+`leanLine` of `math/plane/lean-line.js`. A line with the points it can do without: what is drawn along a finely cut curve seldom needs every point of it.
+
+```js
+import { leanLine } from 'roamwright/math/plane/lean-line.js';
+
+leanLine([[0, 0], [5, 0.01], [10, 0]], 0.02); // [[0, 0], [10, 0]]
+```
+
+**Gives back:** Points of the line, its two ends among them.
 
 ## A lit window or a lamp's glass, for next to nothing
 
@@ -590,6 +615,20 @@ attachWorker({ port: self, jobs: { double: ({ value }) => value * 2 } });
 
 **Shown by:** [bilkent/worker.js](../../examples/bilkent/worker.js), [istanbul-1580/worker.js](../../examples/istanbul-1580/worker.js).
 
+## An arm that never jumps nor stops short when it is told to do something else
+
+`createArmTravel` of `motion/people/arm-travels.js`. An arm that goes from one thing it does to the next: the angles of its joints leave with the speed they have, whatever they were at, and come to rest at the new ones, the elbow a little after the shoulder and the wrist after the elbow. What it goes to may itself move, as an arm does that hangs.
+
+```js
+import { createArmTravel } from 'roamwright/motion/people/arm-travels.js';
+
+const arm = createArmTravel([0, 0, 0.1, -0.2, 0, 0, 0]); // the row it hangs by
+arm.goTo([-0.3, -0.2, 0.2, -1.5, 0, 0, 0], 0.7);
+arm.step(1 / 60); // arm.row: its angles now
+```
+
+**Gives back:** `goTo` sets it on its way, `step` moves it on and gives its row, `put` has it there at once; `left` are the seconds until it is there.
+
 ## An outline cut into convex pieces, or by another outline
 
 `convexParts` of `math/plane/polygon-cut.js`. Polygons cut by one another into convex pieces: a floor round a stair's hole, a square of ground along the edge of a path. Points are `[x, z]`, metres, and every outline given back runs counter-clockwise seen from above, as `polygon.js` has it. Pure arithmetic, worker-safe.
@@ -803,7 +842,7 @@ const groundAt = (x, z) => 30 * fbm(x / 100, z / 100, 4, 7);
 const grainAt = (u, v) => tfbm(u, v, 8, 3, 11);
 ```
 
-**Shown by:** [galata-ground/ground.js](../../examples/galata-ground/ground.js), [stage.js](../../examples/stage.js).
+**Shown by:** [bilkent/planting.js](../../examples/bilkent/planting.js), [galata-ground/ground.js](../../examples/galata-ground/ground.js).
 
 ## How a vehicle lies on its way, on slopes and round bends
 
@@ -1691,6 +1730,20 @@ trackWorldMatrices(scene);
 
 **Gives back:** Call it once a frame before drawing.
 
+## To know who speaks, who is spoken to and who laughs in a group of people at any moment
+
+`createTurns` of `motion/people/talk-turns.js`. How the word goes round among two to five who stand together: who speaks, for how long, to whom, what is asked of somebody and then answered by them, and what is laughed at. No turn is as long as the last, whoever speaks may go on, and nothing comes round again. It is worked out from the clock and a seed alone, so it can be asked for any moment and be wound back.
+
+```js
+import { createTurns } from 'roamwright/motion/people/talk-turns.js';
+
+const turns = createTurns(3, { seed: 0.4, shares: [2, 1, 1] }), // the first of them talks as much as the other two
+  now = turns.at(12.5); // { speaker: 1, to: 0, voice: 1, since: 2.1, … }
+turns.laughs(2, 12.5); // how far the third is into a laugh, 0 to 1
+```
+
+**Gives back:** `at`, `laughs`.
+
 ## To lay a thing along a line, one side of it turned as you want
 
 `aimedFrame` of `geometry/builder/aimed-frame.js`. A frame that points along something: a blade by the way it hangs, a crest by the way it stands.
@@ -1728,6 +1781,8 @@ const trees = [{ x: 3, z: 1, r: 0.4 }, { x: 40, z: 9, r: 0.6 }],
 near.some(2, 1, 1, () => true); // whether one stands within a metre
 ```
 
+**Shown by:** [bilkent/planting.js](../../examples/bilkent/planting.js).
+
 ## Whether a place lies in any of a town's houses, blocks or squares, asked thousands of times
 
 `createOutlineField` of `math/plane/outline-field.js`. Which of many outlines a place lies in: the houses of a town, the blocks and squares of a map. Asked of each outline in turn, a town of two hundred houses takes a crowd's planning most of a second; here only those near by are asked.
@@ -1740,7 +1795,7 @@ over(5, 5); // 0: the first of them
 over(20, 5); // -1: none
 ```
 
-**Gives back:** The number of the first outline that the place lies in, -1 for none. **Shown by:** [times-square/ground.js](../../examples/times-square/ground.js), [times-square/horizon.js](../../examples/times-square/horizon.js).
+**Gives back:** The number of the first outline that the place lies in, -1 for none. **Shown by:** [bilkent/planting.js](../../examples/bilkent/planting.js), [bilkent/road-looks.js](../../examples/bilkent/road-looks.js).
 
 ## Whether the page is on a phone, asked once
 

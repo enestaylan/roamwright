@@ -20,6 +20,15 @@ test('a corner goes round on a curve, and an edge that hardly turns stays as it 
   assert.ok(softCorners(nearly, 2).some(([x, z]) => x === 10 && z === 0));
 });
 
+test('an arc told in a few straight pieces is round again, and the true corners stay sharp', () => {
+  const apse = [[-4, 0], [-4, 6], [4, 6], [4, 0], [3.7, -1.53], [2.83, -2.83], [1.53, -3.7], [0, -4], [-1.53, -3.7], [-2.83, -2.83], [-3.7, -1.53]]; // prettier-ignore
+  const soft = softCorners(apse, Infinity, { upTo: 0.7 });
+  for (const x of [-4, 4]) assert.ok(soft.some(point => point[0] === x && point[1] === 6));
+  const arc = soft.filter(([, z]) => z < -0.9);
+  assert.ok(arc.length > 24, `${arc.length} points`);
+  for (const [x, z] of arc) assert.ok(Math.abs(Math.hypot(x, z) - 4) < 0.1);
+});
+
 test('a curve ends before the next one begins, however short the way between', () => {
   const small = softCorners([[0, 0], [1, 0], [1, 1], [0, 1]], 9); // prettier-ignore
   assert.equal(new Set(small.map(point => point.join())).size, small.length);

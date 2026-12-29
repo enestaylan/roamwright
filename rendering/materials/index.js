@@ -37,6 +37,7 @@ export {
 } from './material-lod.js';
 export { whiteInstanceColor } from '../../geometry/builder/instance-color.js';
 export { hairShown } from './person-strands.js';
+export { standUnderHead } from './under-head.js';
 export { quarryGlass } from './quarry-glass.js';
 export { RETURNED_LIGHT_GLSL, layGroundGlow, setReturnedLight } from './returned-light.js';
 export { installShadowDepth, setAsShadowPass, shadowDepthFor } from './shadow-depth.js';

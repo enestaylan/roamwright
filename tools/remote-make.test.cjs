@@ -99,7 +99,7 @@ function rig(t) {
   const run = (extra = {}) =>
     ran('sh', [path.join(TOOLS_DIR, 'remote-make.sh'), tree, 'build', 'X=1'], { encoding: 'utf8', env: { ...env, ...extra } });
   const calls = () => (fs.existsSync(log) ? fs.readFileSync(log, 'utf8') : '');
-  return { there, tree, common, env, run, calls, copy: path.join(there, 'work', 'build', 's1') };
+  return { there, tree, common, env, run, calls, copy: path.join(there, 'work', 'build.noindex', 's1') };
 }
 
 test('a folder that never changes is carried to the second Mac whole, by two runs at once and after a copy that failed', async t => {
@@ -141,8 +141,8 @@ test('remote-make.sh copies the checkout, installs once, makes with what git sai
   fs.writeFileSync(path.join(copy, 'owner.key'), 'sent before');
   const first = await run();
   assert.equal(first.status, 0, first.stderr);
-  assert.match(first.stdout, /make-test: make 'build' 'X=1' for .* in mac2:~\/work\/build\/s1/);
-  assert.match(first.stdout, /make-test: on .* \(mac2\), ~\/work\/build\/s1, load/);
+  assert.match(first.stdout, /make-test: make 'build' 'X=1' for .* in mac2:~\/work\/build.noindex\/s1/);
+  assert.match(first.stdout, /make-test: on .* \(mac2\), ~\/work\/build.noindex\/s1, load/);
   // sent: the source, never git's folder, the run state, node_modules, a key (one sent before goes) or the outputs
   assert.equal(fs.readFileSync(path.join(copy, 'src/a.js'), 'utf8'), 'a');
   for (const left of ['.git', '.agents_run', 'owner.key', '.env.production.local', 'app/stale.js'])
@@ -156,7 +156,7 @@ test('remote-make.sh copies the checkout, installs once, makes with what git sai
   assert.match(calls(), /git-there=128/);
   assert.ok(
     calls().includes(
-      `make build X=1 tree=tree123 passed=${there}/work/build/passed changed=docs/new.md tools/a.cjs  own=it's here where=${there}/work/build/s1` +
+      `make build X=1 tree=tree123 passed=${there}/work/build.noindex/passed changed=docs/new.md tools/a.cjs  own=it's here where=${there}/work/build.noindex/s1` +
         ` pw=${there}/work/pw/playwright-core shell=${there}/work/pw/browsers/chromium_headless_shell-1255/chrome-headless-shell-mac-arm64/chrome-headless-shell`,
     ),
     calls(),
@@ -164,7 +164,7 @@ test('remote-make.sh copies the checkout, installs once, makes with what git sai
   // back: the page and app/ as made there (the stale file gone), and the passes both ways
   assert.equal(fs.readFileSync(path.join(tree, 'index.html'), 'utf8'), 'built\n');
   assert.deepEqual(fs.readdirSync(path.join(tree, 'app')), ['new.js']);
-  assert.ok(fs.existsSync(path.join(there, 'work/build/passed/lint-known')));
+  assert.ok(fs.existsSync(path.join(there, 'work/build.noindex/passed/lint-known')));
   assert.ok(fs.existsSync(path.join(common, 'passed/check-tree123')));
   // the turn it held is free again, and the git stand-in is first on the PATH there
   assert.deepEqual(
@@ -172,11 +172,11 @@ test('remote-make.sh copies the checkout, installs once, makes with what git sai
     [],
   );
   for (const name of ['git', 'gh']) {
-    const refuses = spawnSync(path.join(there, 'work/build/bin', name), ['status'], { encoding: 'utf8' });
+    const refuses = spawnSync(path.join(there, 'work/build.noindex/bin', name), ['status'], { encoding: 'utf8' });
     assert.equal(refuses.status, 128);
     assert.match(refuses.stderr, new RegExp(`^${name}: not run on this Mac`));
   }
-  assert.deepEqual(fs.readdirSync(path.join(there, 'work/build/bin')).sort(), ['gh', 'git']);
+  assert.deepEqual(fs.readdirSync(path.join(there, 'work/build.noindex/bin')).sort(), ['gh', 'git']);
 
   // a make of seconds takes no turn: it runs though the lanes' looks hold all three
   for (const key of [1, 2, 3]) fs.mkdirSync(path.join(there, `work/turn-${key}`));
@@ -222,7 +222,7 @@ test('remote-make.sh copies the checkout, installs once, makes with what git sai
   assert.equal((await run()).status, 0);
   assert.equal(calls().match(/npm ci/g).length, 2);
   // another copy with that lock is given a clone of what was installed, and the copy itself stays whole when it changes there
-  const kept = fs.readdirSync(path.join(there, 'work/build/cache/roamwright/npm'));
+  const kept = fs.readdirSync(path.join(there, 'work/build.noindex/cache/roamwright/npm'));
   const other = await run({ RUNNER_SLOT: 's2' });
   assert.equal(other.status, 0, other.stderr);
   assert.match(other.stderr, /npm: a clone of the packages kept for this lock/);
@@ -230,7 +230,7 @@ test('remote-make.sh copies the checkout, installs once, makes with what git sai
   assert.ok(fs.existsSync(path.join(copy, '../s2/node_modules/three')));
   assert.equal(kept.filter(name => !name.endsWith('.lock')).length, 2, kept.join(' '));
   assert.ok(
-    kept.every(name => !fs.existsSync(path.join(there, 'work/build/cache/roamwright/npm', name, 'roamwright'))),
+    kept.every(name => !fs.existsSync(path.join(there, 'work/build.noindex/cache/roamwright/npm', name, 'roamwright'))),
     'the engine laid over an install is not kept',
   );
 });

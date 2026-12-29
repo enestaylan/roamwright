@@ -7,7 +7,7 @@
  */
 
 import { lampSpillRead } from '../light/lamp-light.js';
-import { GLOSS, SURFACE, SURFACES, WORN_BY } from '../../geometry/builder/city-surface.js';
+import { GLOSS, KERB_STONES, SURFACE, SURFACES, WORN_BY } from '../../geometry/builder/city-surface.js';
 import { wornEdgeAssign, wornEdgeDeclarations, wornEdgeVertex } from '../materials/worn-edges.js';
 import { readStreetHeight, streetHeightFragment, streetHeightVertex } from './street-heights.js';
 
@@ -38,6 +38,8 @@ float cityGloss, cityMetal, cityGlow, cityRough, cityStands;
 const float WORN_BY[${SURFACES}] = float[${SURFACES}](${wornTable});
 ${wornEdgeDeclarations}float cityHash(vec2 p) { vec3 q = fract(vec3(p.xyx) * vec3(0.1031, 0.1030, 0.0973)); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
 float cityJoint(float e, float halfWide, float pixel) { return clamp((halfWide - e) / max(pixel, 1e-4) + 0.5, 0.0, 1.0); }
+// how much of a pixel a crack covers that lies e metres away: one much thinner than the pixel only greys it
+float cityHairline(float e, float halfWide, float pixel) { return (1.0 - smoothstep(halfWide, halfWide + 0.002 + pixel, e)) * min(1.0, 3.0 * halfWide / pixel); }
 // a line cut into lengths of which no two are alike: which one, and how far its two ends are, in the mean length of one
 vec3 cityUneven(float v, float line) {
   float i = floor(v), low = i + 0.62 * (cityHash(vec2(i, line)) - 0.5), high = i + 1.0 + 0.62 * (cityHash(vec2(i + 1.0, line)) - 0.5);
@@ -73,6 +75,11 @@ void cityCourses(vec2 q, vec4 laid, float panel, float pattern, out vec2 f, out 
     cell = q / laid.y;
     cell.x += 0.5 * mod(floor(cell.y), 2.0);
     whole = vec3(0.0);
+  } else if (pattern == 4.0) {
+    // six-sided pavers: the nearer of two grids of middles, and how far its side is
+    vec2 p = q / laid.y, r = vec2(1.0, 1.7320508), a = mod(p, r) - 0.5 * r, b = mod(p - 0.5 * r, r) - 0.5 * r, at = dot(a, a) < dot(b, b) ? a : b;
+    f = vec2(0.5 - max(abs(at.x), dot(abs(at), vec2(0.5, 0.8660254))), 0.5); stone = floor((p - at) * 2.0 + 0.5); whole = vec3(0.0);
+    return;
   } else {
     float pitch = pattern == 1.0 ? (panel > 0.0 ? panel : laid.x) * 2.0 : panel;
     vec2 centre = pitch > 0.0 ? floor(q / pitch) + 0.5 : vec2(0.0);
@@ -269,27 +276,56 @@ const grounds = /* glsl */ `
     if (lanes > 0.5) {
       // wheels polish two tracks in every lane and engines drip between them
       float lane = fract(q.x / 3.2 + 0.5 * mod(lanes, 2.0)) - 0.5, track = exp(-pow((abs(lane) - 0.25) * 9.0, 2.0)), middle = exp(-pow(lane * 9.0, 2.0));
-      tone *= 1.0 + 0.07 * track - 0.1 * middle * smoothstep(0.3, 0.7, broad.g);
+      // on an old, pale one the tracks are the darker, for there the grit and the dust are gone
+      tone *= 1.0 + mix(0.07, -0.14, smoothstep(0.6, 0.9, wear)) * track * (0.6 + 0.8 * broad.r) - 0.1 * middle * smoothstep(0.3, 0.7, broad.g);
       cityGloss = track * 0.1;
     }
-    // trenches dug and filled again, a little darker, their edges sealed with tar
-    vec2 cell = vec2(7.5, 13.0), c = g / cell, id = floor(c), f = (fract(c) - 0.5) * cell;
+    // trenches dug and filled again, a little darker, their edges sealed with tar; along and across the road where one knows which way it runs
+    vec2 cell = vec2(7.5, 13.0), c = (lanes > 0.5 ? q + vec2(2.6, 0.0) : g) / cell, id = floor(c), f = (fract(c) - 0.5) * cell;
     float h = cityHash(id + 7.0), turn = step(0.5, fract(h * 17.0));
     vec2 half2 = mix(vec2(0.45, 2.2 + 2.6 * fract(h * 31.0)), vec2(1.9, 0.6 + 0.6 * fract(h * 13.0)), turn), d2 = abs(f) - half2; float edge = max(d2.x, d2.y) + (mid.g - 0.5) * 0.05;
     if (h > 0.74) { float inside = 1.0 - smoothstep(-pixel, pixel, edge), tar = 1.0 - smoothstep(0.014, 0.022 + pixel, abs(edge));
       tone *= mix(1.0, 0.8 + 0.14 * fract(h * 7.0), inside * (1.0 - 0.6 * smoothstep(0.05, 0.25, pixel))); tone *= 1.0 - 0.3 * tar * near; cityGloss += tar * 0.25 * near; }
     // hair cracks where the road is old, and here and there the thin line of tar that closed one
-    float old = smoothstep(0.55, 0.7, vast.r), crack = smoothstep(0.88, 0.96, broad.a) * old, sealed = near * smoothstep(0.58, 0.64, vast.g), seal = 0.0;
-    if (sealed > 0.0) seal = smoothstep(0.955, 0.98, texture2D(uDetail, turned * 0.06).a) * sealed;
-    tone *= 1.0 - 0.3 * crack * near; tone *= 1.0 - 0.26 * seal; cityGloss += seal * 0.18;
+    float spent = smoothstep(0.6, 0.9, wear), crack = smoothstep(0.88, 0.96, broad.a) * smoothstep(0.55, 0.7, vast.r) * (1.0 - spent), sealed = near * smoothstep(0.58, 0.64, vast.g) * (1.0 - spent);
+    if (sealed > 0.0) sealed *= smoothstep(0.955, 0.98, texture2D(uDetail, turned * 0.06).a);
+    tone *= 1.0 - 0.3 * crack * near; tone *= 1.0 - 0.26 * sealed; cityGloss += sealed * 0.18;
+    if (spent > 0.0) {
+      // An outworn one is torn along single lines a hair to a finger broad, that jerk from stone to stone, thin out and stop. (jag: how far such a line strays, in metres either way)
+      float jag = 0.3 * (mid.r - 0.5) + 0.07 * (fine.g - 0.5), thin = 0.0015 + 0.0045 * smoothstep(0.35, 0.75, mid.b), torn = 0.0, tar = 0.0;
+      if (lanes > 0.5) {
+        // where two passes of the paving machine met, the seam opens along the road, and stretches of it were run over with tar
+        float part = q.y / 17.0, own2 = cityHash(vec2(floor(part), 3.0 + seed)), end = abs(fract(part) - 0.5) * 17.0 - 3.0 - 5.0 * own2;
+        float seam = abs(q.x - 0.28 - 0.5 * (broad.g - 0.5) - 0.3 * jag), poured = step(0.62, own2), broadTar = (0.004 + 0.03 * smoothstep(0.3, 0.7, mid.g)) * (1.0 - smoothstep(-1.2, 0.0, end));
+        float opens = step(0.3, own2) * (1.0 - smoothstep(-2.0, 0.0, end)) * smoothstep(0.3, 0.42, mid.g + 0.3 * poured);
+        torn = cityHairline(seam, thin, pixel) * opens; tar = cityHairline(seam, broadTar, pixel) * poured * opens;
+        // and it tore across, from the kerb to somewhere in its middle, once in a while
+        float across = q.y / 7.0, own3 = cityHash(vec2(floor(across), 11.0 + seed)), hand = fract(own3 * 23.0) - 0.5;
+        float gash = abs((fract(across) - 0.5) * 7.0 - 3.0 * (fract(own3 * 7.0) - 0.5) - 1.1 * (broad.r - 0.5) - 1.4 * jag - hand * q.x * 0.5), reaches = smoothstep(-0.6, 0.6, sign(hand) * q.x + 5.0 * (fract(own3 * 41.0) - 0.3));
+        torn = max(torn, cityHairline(gash, thin, pixel) * step(0.5, own3) * reaches * smoothstep(0.34, 0.44, mid.b));
+        // one lane was laid anew for a stretch, and has not yet paled as the other has
+        float laid = q.y / 31.0, own4 = cityHash(vec2(floor(laid), sign(q.x) + 5.0)), ends = 15.5 * (0.35 + 0.5 * fract(own4 * 13.0)) - abs(fract(laid) - 0.5) * 31.0 + 0.6 * jag;
+        tone *= 1.0 - 0.13 * step(0.66, own4) * smoothstep(-pixel, pixel + 0.02, ends);
+      }
+      // elsewhere, and between, where a cloud's height is just so; not where the cloud lies nearly level, or the line would close into a ring
+      float cloud = texture2D(uDetail, askew * 0.043 + 0.31).b - 0.5 + 0.09 * jag, steep = length(vec2(dFdx(cloud), dFdy(cloud))) / pixel, from = abs(cloud) / max(steep, 1e-4);
+      torn = max(torn, cityHairline(from, thin, pixel) * smoothstep(0.03, 0.07, steep) * smoothstep(0.5, 0.56, mix(broad.g, vast.r, 0.4)) * smoothstep(0.36, 0.46, mid.g));
+      // a few places are crazed all over
+      float crazed = smoothstep(0.9, 0.97, mid.a) * smoothstep(0.72, 0.8, mix(vast.r, broad.b, 0.35)) * near;
+      tone *= 1.0 - spent * 0.62 * torn; tone *= 1.0 - 0.5 * spent * tar; tone *= 1.0 - 0.3 * spent * crazed; cityGloss += tar * 0.2;
+      // its stones lie bare, light and dark
+      tone *= 1.0 + spent * near * (0.12 * (stones - 0.3) + 0.5 * (texture2D(uDetail, turned * 1.9).g - 0.5)); tone *= 1.0 - 0.13 * spent * smoothstep(0.5, 0.7, broad.b);
+    }
     tone *= 1.0 - 0.12 * smoothstep(0.62, 0.8, mid.b) * near;
     relief = 0.7 + 0.3 * stones; cityRough = 0.88; cityStands = 0.004;
   } else if (${is('flags')}) {
-    vec2 size = seed > 3.5 ? vec2(1.52) : seed > 2.5 ? vec2(0.3) : seed > 1.5 ? vec2(0.9, 0.6) : vec2(0.6, 0.45), g = q.yx, c = g / size; c.x += seed > 2.5 ? 0.0 : 0.5 * mod(floor(c.y), 2.0);
+    bool mixed = seed == 5.0; vec2 size = mixed ? vec2(0.6, 0.4) : seed > 3.5 ? vec2(1.52) : seed > 2.5 ? vec2(0.3) : seed > 1.5 ? vec2(0.9, 0.6) : vec2(0.6, 0.45), g = q.yx, c = g / size; c.x += seed > 2.5 ? 0.0 : 0.5 * mod(floor(c.y), 2.0);
     vec2 id = floor(c); float joint = cityJoints(fract(c), size, 0.0045, pixel), h = cityHash(id), far = smoothstep(0.3, 1.0, pixel / size.y);
     tone *= mix(0.84 + 0.26 * h, 0.97, far) * mix(1.0, 0.9 + 0.2 * cityHash(floor(vL.xz / vec2(9.0, 7.0)) + 21.0), far) * (0.8 + 0.36 * broad.r) * (0.88 + 0.22 * mid.r) * (0.93 + 0.14 * fine.g) * (1.0 - 0.55 * joint);
+    // two quarries' stone laid as it came: pale, and one in three grey with veins
+    if (mixed) tone *= mix(1.0, 0.66 + 0.16 * mid.b, step(0.66, cityHash(id + 41.0)) * (1.0 - 0.6 * far));
     // a slab laid new, another cracked through, and what people have trodden into them
-    tone *= 1.0 + 0.16 * step(0.965, h) * (1.0 - far); tone *= 1.0 - 0.5 * step(0.9, h) * smoothstep(0.84, 0.94, mid.a) * (1.0 - far);
+    tone *= 1.0 + 0.16 * step(0.965, h) * (1.0 - far); tone *= 1.0 - 0.5 * step(1.0 - 0.2 * wear, h) * smoothstep(0.84, 0.94, mid.a) * (1.0 - far);
     vec2 spot = vL.xz * 2.3; float gum = cityHash(floor(spot) + 3.0); vec2 at = fract(spot) - 0.3 - 0.4 * vec2(gum, fract(gum * 9.0));
     tone *= 1.0 - 0.38 * step(0.7, gum) * (1.0 - smoothstep(0.03, 0.05 + pixel * 2.0, length(at)));
     tone *= 1.0 - 0.1 * smoothstep(0.55, 0.8, broad.b) * smoothstep(0.4, 0.7, mid.r);
@@ -365,12 +401,15 @@ const grounds = /* glsl */ `
     tone *= mix(0.68 + 0.6 * h, 0.98, far) * (0.8 + 0.4 * broad.r) * (1.0 - 0.62 * joint); relief = (1.0 - joint) * mix(crown, 1.0, far); cityRough = 0.72; cityStands = 0.02;
     }
   } else if (${is('granite')}) {
-    float c = max(q.x, q.y) == q.x ? q.x / 0.92 : q.y / 0.92, joint = cityJoint(min(fract(c), 1.0 - fract(c)) * 0.92, 0.005, pixel);
-    tone *= (0.72 + 0.56 * mix(fine.g, 0.5, smoothstep(0.004, 0.02, pixel))) * (0.84 + 0.3 * mid.r) * (0.9 + 0.2 * cityHash(vec2(floor(c), 3.0))) * (1.0 - 0.6 * joint); relief = 1.0 - joint; cityRough = 0.7; cityStands = 0.004;
+    float c = max(q.x, q.y) == q.x ? q.x / 0.92 : q.y / 0.92, toJoint = min(fract(c), 1.0 - fract(c)) * 0.92, worn = step(${KERB_STONES - 0.5}, seed),
+      // worn stones stand apart, their corners broken off here and there
+      joint = cityJoint(toJoint - worn * (0.006 + 0.03 * smoothstep(0.6, 0.75, mid.r)), 0.005, pixel);
+    tone *= (0.72 + 0.56 * mix(fine.g, 0.5, smoothstep(0.004, 0.02, pixel))) * (0.84 + 0.3 * mid.r) * (0.9 + 0.2 * cityHash(vec2(floor(c), 3.0))) * (1.0 - mix(0.6, 0.78, worn) * joint); relief = 1.0 - joint; cityRough = 0.7; cityStands = 0.004;
   } else if (${is('marking')}) {
     // paint worn off the crowns of the stones first, so that the road shows through; its ends ragged
     float gone = smoothstep(0.5, 0.72, mid.r * 0.36 + fine.g * 0.22 + broad.r * 0.3 + wear * 0.3 - 0.02);
-    body = mix(body, vec3(0.095, 0.092, 0.088) * (0.8 + 0.4 * mid.r), gone * 0.92); tone *= (0.8 + 0.26 * mid.r) * (0.9 + 0.12 * fine.g); cityRough = 0.62;
+    // (the seed says how bright that road is; a dark one where it says nothing)
+    body = mix(body, (seed > 0.5 ? vec3(1.0, 0.975, 0.93) * seed * 0.004 : vec3(0.095, 0.092, 0.088)) * (0.8 + 0.4 * mid.r), gone * 0.92); tone *= (0.8 + 0.26 * mid.r) * (0.9 + 0.12 * fine.g); cityRough = 0.62;
   } else if (${is('felt')}) {
     float c = q.x / 1.02, joint = cityJoint(min(fract(c), 1.0 - fract(c)) * 1.02, 0.012, pixel), pool = smoothstep(0.52, 0.66, broad.g);
     tone *= (0.72 + 0.5 * broad.r) * (0.88 + 0.24 * mid.r) * (0.92 + 0.16 * fine.g) * (1.0 + 0.24 * joint) * (1.0 - 0.13 * pool) * (0.94 + 0.12 * cityHash(vec2(floor(c), seed)));
@@ -430,7 +469,7 @@ export const cityColour = /* glsl */ `
       float low = vL.y - vStreet, foot = low < 4.0 && kind != ${SURFACE.quay} ? 1.0 - smoothstep(0.0, 0.3 + 0.8 * mid.r + 0.5 * streak.g, low - 0.1) : 0.0, hands = low < 3.0 && kind != ${SURFACE.quay} ? wear * (1.0 - smoothstep(1.2, 2.6, low)) * smoothstep(0.45, 0.7, broad.r) : 0.0;
       if (kind == ${SURFACE.quay}) { drips *= 0.6; grime *= 0.4; }
       diffuseColor.rgb *= 1.0 - clamp(drips * 0.5, 0.0, 0.6);
-      diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.085, 0.078, 0.068), clamp(grime * 0.34 + hands * 0.16 + foot * (0.2 + 0.42 * wear), 0.0, 0.75));
+      diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.085, 0.078, 0.068), clamp(grime * 0.34 + hands * 0.16 + foot * (0.2 + 0.42 * wear) * (seed > ${KERB_STONES - 0.5} && ${is('granite')} ? 0.3 : 1.0), 0.0, 0.75));
       // moss creeps up out of the pavement's edge where it is always damp
       diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.05, 0.065, 0.025), foot * wear * smoothstep(0.6, 0.8, broad.b) * 0.6);
     }
@@ -466,9 +505,12 @@ export const cityColour = /* glsl */ `
       float porous = 1.0 - cityMetal, up = clamp(vLN.y, 0.0, 1.0);
       cityWetness = rained * mix(0.45 + 0.4 * smoothstep(0.35, 0.65, streak.r), 1.0, up);
       diffuseColor.rgb *= 1.0 - mix(0.3, 0.5, up) * cityWetness * porous * (${is('marking')} ? 0.4 : 1.0);
-      cityRough = mix(cityRough, 0.3 + 0.22 * mid.r, cityWetness * 0.8);
+      // rain lies in a film on what is hard; between blades and crumbs it sinks in, and they stay rough
+      bool drinks = ${is('grass')} || ${is('soil')} || ${is('gravel')};
+      cityRough = mix(cityRough, 0.3 + 0.22 * mid.r, cityWetness * (drinks ? 0.15 : 0.8));
       float low = broad.b * 0.62 + mid.r * 0.24 + (1.0 - relief) * 0.12;
-      cityPool = up * up * smoothstep(0.585, 0.66, low + (kind == ${SURFACE.asphalt} ? 0.02 : -0.02)) * rained;
+      // it stands only where it cannot run off: not on a slope nor on a roof
+      cityPool = smoothstep(0.985, 0.998, up) * (${is('grass')} ? 0.0 : drinks ? 0.4 : 1.0) * smoothstep(0.585, 0.66, low + (kind == ${SURFACE.asphalt} ? 0.02 : -0.02)) * rained;
       cityRough = mix(cityRough, 0.05, cityPool); diffuseColor.rgb *= 1.0 - 0.45 * cityPool;
     }
   }`;
