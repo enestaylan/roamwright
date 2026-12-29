@@ -2,6 +2,7 @@
 import { readMapLine } from 'roamwright/geometry/maps/map-features.js';
 import { BUILDINGS } from './buildings.js';
 import { HOUSES } from './data/houses.js';
+import { PLACE as ODEON } from './odeon/figures.js';
 import { PLAIN } from './outskirts.js';
 
 /** Where one stands and what one looks at, `[x, metres over the ground there, z]`; the keys 1 to 9 lead there. The visit opens at the first. */
@@ -27,6 +28,8 @@ export const views = [
   { name: 'food-court', eye: [-33, 1.7, 326], look: [-58, 3.5, 330], hour: 10 },
   { name: 'canteen', eye: [100, 1.7, -120], look: [120, 4, -145], hour: 16 },
   { name: 'sports', eye: [-20, 1.7, 258], look: [-48, 5, 276], hour: 10 },
+  { name: 'odeon', eye: [328, 1.7, -699], look: [286, 9, -713], hour: 9.5 },
+  { name: 'odeon-rows', eye: [226.5, 1.7, -712.6], look: [275, 9, -712.6], hour: 11 },
 ];
 
 /**
@@ -75,6 +78,7 @@ const buildings = [...HOUSES, ...PLAIN]
       reach: Math.round(Math.max(...points.map(([px, pz]) => Math.hypot(px - x, pz - z))) * 0.8),
       ...(AROUND.are.test(name) && { far: AROUND.far }),
       ...BUILDINGS[file]?.place,
+      ...(name === 'Odeon' && ODEON),
     };
   });
 

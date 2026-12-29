@@ -17,7 +17,7 @@ import { LAND, countryAreas, isBeyond } from './country.js';
 import { BEDS, LAWNS, PATHS, POINTS, WALLS, WOODS } from './data/map.js';
 import { LEVELS, PRECINCT, bareLand, gradeCampus } from './levels.js';
 import { FAR_ROADS, ROUND_ROADS, courts, lakes, roadSheet } from './outskirts.js';
-import { FOOTPRINT, SHELF, landUnder, shelfAt } from './odeon/figures.js';
+import { AT, FOOTPRINT, SHELF, landUnder, shelfAt } from './odeon/figures.js';
 import { KERB, onRoads } from './roads.js';
 import { PANELS, squareAreas, squareBasins } from './square.js';
 import { thingsInPaving } from './things.js';
@@ -35,6 +35,7 @@ const BASALT = { sett: 0.095, joint: 0.005, dark: 0.53, relief: 0.004, spread: 0
   },
   NORTH = -60, // the footways over the northern lawns are slabs
   SLABS = { surface: 'flags', colour: 0xc6c5c4, seed: 3, wear: 0.55, group: 'paving' },
+  OUTSIDE = AT.x + 6, // west of it the Odeon stands in the slope, and no earth is heaped higher round it than the slope is
   ODEON_LAND = { surface: 'grass', colour: 0x606646, wear: 0.55, seed: 4 }, // laid as finely as a road is
   LANDING = { surface: 'granite', colour: 0x9a958c, wear: 0.5, group: 'paving' },
   STONES = {
@@ -180,7 +181,7 @@ export function campusGround(plans) {
       ...fixed,
       ...open.grades,
       { points: SHELF, y: shelfAt, blend: 26 },
-      { points: FOOTPRINT, y: landUnder, blend: 1.5, firm: true },
+      { points: FOOTPRINT, y: (x, z) => Math.min(landUnder(x, z), x < OUTSIDE ? bareLand(x, z) : Infinity), blend: 1.5, firm: true },
     ],
     laid = heldHeights(workedHeights({ heightAt: bareLand, grades, cell: CELL }), CELL),
     slabs = landingSlabs(flights, { heightAt: laid }).map(slab => ({

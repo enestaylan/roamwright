@@ -344,7 +344,7 @@ function buildStair(mason, mirror) {
   }
 }
 
-const arcWedge = (near, far) => [[-near, -3.5], [-near, 3.5], [-far, 4], [-far, -4]]; // prettier-ignore
+const arcWedge = (near, far) => [[-near, -4.2], [-near, 4.2], [-far, 4.6], [-far, -4.6]]; // prettier-ignore
 
 /**
  * Between the rows: the half-round booth of the sound, the glazed one at the top, and the two stairs that come up out of the bank.
@@ -368,7 +368,7 @@ export function buildBooths(mason, { rows, top }) {
   );
   use({ ...STONE, colour: 0xb5ab98, wear: 0.6 });
   faces.turned([x, floor + 1.72, 0], [[3.35, 0], [3.33, 0.13], [2.9, 0.5], [1.9, 0.86], [0.02, 1.04]], { sides: 32, arc: [0, 0.5] }); // prettier-ignore
-  box(x, -(rows[16].outer), -4.1, 4.1, floor, rows[16].y + 0.35, { stuff: { ...STONE, colour: 0xbdb3a0 } }); // prettier-ignore
+  box(x, -(rows[16].outer), -4.3, 4.3, floor, rows[16].y + 0.35, { stuff: { ...STONE, colour: 0xbdb3a0 } }); // prettier-ignore
   // the room of the lights, let into the gallery
   const r = top.radius - 4.4;
   box(-(r + 4), -r, -1.9, 1.9, top.y - 0.4, top.y + 2.6, { stuff: PALE });

@@ -27,6 +27,12 @@ export const HOUSE = Object.freeze({
   glass: { x: 13, top: 3.9 },
 });
 
+/** What the map, the search and the labels tell of it besides its name; `entrance` is where one goes in from the forecourt, before the doors between the towers. */
+export const PLACE = {
+  desc: 'The open-air theatre of the university: some four thousand seats in the round under a stretched roof, for concerts and for the graduations.',
+  entrance: { x: AT.x + HOUSE.glass.x + 1, z: AT.z },
+};
+
 /** Its stairs, radians from the axis: one up its middle and three to each side. */
 const STAIRS = [-1.36, -0.93, -0.36, 0, 0.36, 0.93, 1.36];
 

@@ -106,7 +106,7 @@ export function buildCloth() {
     ...{ ribs: lines.slice(1, -1), dip: 1.3, over: 0.25, bow: 3.4, seed: 11, skin: false },
     sheets: [
       // long strips in rows by the arch, loops of cloth behind them
-      { rows: 6, from: 0.74, to: 0.985, wide: 0.8, long: 2.3, ragged: 0.4, gap: 0.55, under: 0.5, colour: 0xd9c8a4, missing: 0.12 },
+      { rows: 6, from: 0.74, to: 0.985, wide: 0.8, long: 2.3, ragged: 0.4, gap: 0.55, under: 0.5, colour: 0xe3cc9e, missing: 0.12 },
       {
         kind: 'swags',
         rows: 13,
@@ -117,7 +117,7 @@ export function buildCloth() {
         sag: 1.1,
         gap: 0.1,
         under: 0.7,
-        colour: 0xdccdae,
+        colour: 0xe6d1a6,
         missing: 0.04,
       },
     ],
