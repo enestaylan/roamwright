@@ -228,7 +228,16 @@ const style = {
 
 What people leave behind is told the same way: `{ thing: 'coatOver', at: 'seat', of: ['shellChair'], over: true, chance: 0.12 }` hangs a jacket over one chair in eight, `oneOf: { text: [...] }` gives each notice or poster one of a list of texts, and `joint: 'top'` hangs a thing by its top instead of standing it on its foot.
 
-`at` is `'door'`, `'window'`, `'wall'`, `'corner'`, `'ceiling'` or `'seat'`, and `in` says which rooms: `'rooms'` (that have a `use`), `'ways'` (that have none) or a list of uses. The rest of the words are told beside `Dressing` in the module.
+What hangs in a stair house is told `at: 'stair'`, with `up` over the treads, so that a row of pictures climbs with the flights; `part: 'landing'` hangs it only where one turns. `storey: 'letters'` tells that part of a thing the storey's name:
+
+```js
+const stairs = [
+  { thing: 'wallName', at: 'wall', in: 'stairs', up: 1.75, most: 1, storey: 'letters', told: { letters: { high: 0.55 } } },
+  { thing: 'framedPicture', at: 'stair', part: 'flight', every: 1.4, up: 1.7, joint: 'middle' },
+];
+```
+
+`at` is `'door'`, `'window'`, `'wall'`, `'corner'`, `'ceiling'`, `'stair'` or `'seat'`, and `in` says which rooms: `'rooms'` (that have a `use`), `'ways'` (that have none), `'stairs'` (from which one goes up or down) or a list of uses. The rest of the words are told beside `Dressing` in the module.
 
 The walls themselves are used too: `wear` in a room's `wall` says how much chairs have rubbed them at the height of their backs and shoes have kicked their foot (0.12 is a school in term, 0.4 one
 that waits for its painter). A floor's `wear` shows where most feet go: from door to door, to the stairs, along the middle of a corridor (`walkedLines`). No rain runs down them and no street splashes them, as outside. They are darker where two meet.

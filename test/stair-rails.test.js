@@ -6,6 +6,7 @@ import test from 'node:test';
 import { CityFaces } from '../geometry/builder/city-surface.js';
 import { layBoard, layTube, roundLine } from '../geometry/builder/city-tube.js';
 import { readBuilding } from '../geometry/premises/building-plan.js';
+import { dressRoom } from '../geometry/premises/room-dressing.js';
 import { buildCell } from '../geometry/premises/room-faces.js';
 import { railsOfStairs } from '../geometry/premises/stair-rails.js';
 import { fallsIn } from './falls-in.js';
@@ -14,13 +15,13 @@ import { looksOut } from './looks-out.js';
 const close = (a, b, far = 0.02) => Math.abs(a - b) < far;
 
 // Three storeys, a stair house of `wide` by `deep` metres open to a hall, and in it a stair of 3.4 by 5 metres.
-function house({ wide = 4.2, deep = 5.6, stair = {} } = {}) {
+function house({ wide = 4.2, deep = 5.6, stair = {}, ...more } = {}) {
   const storey = i => ({
     height: 3.5,
     rooms: { cut: 'z', at: [6], parts: [{ name: 'hall', doors: i ? [] : [{ at: [4, 0], wide: 1.8 }] }, { cut: 'x', at: [wide], parts: [{ name: 'stairs', sides: { hall: 'open' } }, { name: 'room', doors: ['hall'] }] }] }, // prettier-ignore
     stairs: i < 2 ? [{ area: [0.7, 6, 4.1, 11], up: '+z', turns: 1, wide: 1.6, ...stair }] : [],
   });
-  return readBuilding({ name: 'House', outline: [[0, 0], [0, 6 + deep], [12, 6 + deep], [12, 0]], storeys: [0, 1, 2].map(storey) }); // prettier-ignore
+  return readBuilding({ name: 'House', outline: [[0, 0], [0, 6 + deep], [12, 6 + deep], [12, 0]], storeys: [0, 1, 2].map(storey), ...more }); // prettier-ignore
 }
 
 test('a stair reaches the walls near beside and behind it, and the hole over it with it', () => {
@@ -125,4 +126,27 @@ test('where a room narrows to less than its wall, a doorway into it stands besid
     [way] = building.doors.filter(({ isOuter }) => !isOuter);
   assert.ok(way.x - 1 > 2.4 + 0.34, `its left side is at ${way.x - 1}`);
   assert.deepEqual(looksOut(building), []);
+});
+
+test('pictures climb with the flights, one hangs over the landing, and the storey stands on the wall', () => {
+  const building = house({ wide: 6, front: { windows: null } }),
+    floors = new Map(building.cells.flatMap(cell => [...buildCell(building, cell).floors])),
+    rules = [
+      { thing: 'wallName', at: 'wall', in: 'stairs', up: 1.8, most: 1, storey: 'letters' },
+      { thing: 'framedPicture', at: 'stair', part: 'flight', every: 1.5, joint: 'middle', up: 1.7, told: { wide: 0.5, high: 0.4 } },
+      { thing: 'noticeBoard', at: 'stair', part: 'landing', up: 1, told: { wide: 1 } },
+    ],
+    dressed = name => {
+      const room = building.rooms.find(each => each.name === name);
+      return dressRoom(building, room, floors.get(room.id), { rules });
+    },
+    here = dressed('stairs'),
+    ofKind = kind => here.filter(({ thing }) => thing === kind);
+  assert.equal(ofKind('wallName')[0].told.letters.text, building.storeys[0].name);
+  const heights = ofKind('framedPicture').map(({ y }) => y);
+  assert.ok(heights.length >= 2 && Math.max(...heights) - Math.min(...heights) > 0.5, `${heights}`);
+  for (const { y, x, z } of ofKind('framedPicture')) assert.ok(y > 1.9 && y < 3.5 && x < 0.5 && z < 9.6, `${[x, y, z]}`);
+  const [board] = ofKind('noticeBoard');
+  assert.ok(close(board.y, 1.75 + 1, 0.12) && board.z > 9.4, `${board.y} ${board.z}`);
+  assert.deepEqual(dressed('room'), []);
 });
