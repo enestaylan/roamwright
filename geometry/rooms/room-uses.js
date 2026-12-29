@@ -38,7 +38,7 @@ import { WORKPLACES } from './workplace-uses.js';
  * @property {number} [laid=1] In what share of them, where there are many, each thing of `bears` stands: 0.3, a meal at every third place.
  * @property {{ many: number, of: Array<[string, object?]> }} [left] What people have left on its top, by chance: `many` on one table in the mean, 0 to 4, each one `of` these things with what it alone is told. No two tables have the same.
  * @property {{ many: number, of: Array<[string, object?]> }} [down] What people have put down on the floor by its seats, or by the thing itself where it has none: bags, a ball. `many` by one of them in the mean, 0 to 1 for each seat.
- * @property {number} [askew=0] How its seats were left, 0 to 1: at 0 as if set out this morning, at 1 each turned and pushed back by its own chance.
+ * @property {number} [askew=0] How its seats were left, 0 to 1: at 0 as if set out this morning, at 1 each turned and pushed back by its own chance; of a thing without seats, how it was left itself.
  * @property {boolean} [flat] It lies on the floor, under what stands there.
  * @property {number[]} [rows] As many of them, `[across, down]`, in rows over the middle of the room, all turned the same way; those that find no room are left out.
  * @property {number} [aisle=0.7] Metres from one row to the next; `beside`, metres between two side by side.
@@ -286,7 +286,8 @@ export function* furnishingSteps(room, use, options) {
         return true;
       });
     if (!at) return;
-    const joints = stand(row.thing, inRoom(at, row.up), row.told),
+    const isLeft = row.askew && !seats.length, // a chair by itself, as whoever sat there got up
+      joints = stand(row.thing, inRoom(isLeft ? { ...at, yaw: (at.yaw ?? 0) + (chance() - 0.5) * 0.7 * row.askew } : at, row.up), row.told),
       top = Object.values(joints)
         .flat()
         .map(joint => joint.top)

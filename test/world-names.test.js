@@ -6,7 +6,7 @@ import { createSpaces } from '../motion/solids/spaces.js';
 import { createWorldNames } from '../rendering/world/world-names.js';
 
 // A square with a tower of 40 m behind a long wall, as `createWorld` hands them over.
-function square({ wall = false, places, ...more } = {}) {
+function square({ wall = false, roof = false, places, ...more } = {}) {
   const context = new Proxy(
       { measureText: text => ({ width: text.length * 18 }) },
       { get: (own, key) => own[key] ?? (() => {}), set: () => true },
@@ -19,7 +19,16 @@ function square({ wall = false, places, ...more } = {}) {
     points: [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([x, d]) => [x * halfWide, z + d * halfDeep]), // prettier-ignore
     ...{ y0: 0, y1 },
   });
-  addHouses(spaces, [block(-200, 5, 5, 40), ...(wall ? [block(-40, 60, 1, 60)] : [])]);
+  addHouses(spaces, [
+    block(-200, 5, 5, 40),
+    ...(wall ? [block(-40, 60, 1, 60)] : []),
+    ...(roof
+      ? [
+          { ...block(0, 6, 6, 5), y0: 4 },
+          { ...block(-7, 6, 0.2, 5), y0: 0 },
+        ]
+      : []),
+  ]);
   camera.position.set(0, 1.7, 0);
   camera.lookAt(0, 30, -200);
   camera.updateMatrixWorld();
@@ -53,6 +62,12 @@ test('a wall between hides the name, and what stands higher than the wall does n
     0,
     'too high for the lens',
   );
+});
+
+test('within a house a name does not show through the wall, however far the place it names reaches', () => {
+  const places = [{ name: 'The great house', x: 0, z: -200, reach: 190 }];
+  assert.deepEqual(square({ places, wall: true }).after(2), ['The great house'], 'out of doors the wall is taken for its own');
+  assert.deepEqual(square({ places, roof: true }).after(2), []);
 });
 
 test('names keep off the corners of the page, and go under a map', () => {

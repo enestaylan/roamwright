@@ -88,7 +88,7 @@ export function createCityQuarterView({
       houses: batchOf(solid, true),
       farHouses: batchOf(solid, true),
       glass: batchOf(panes, false),
-      farGlass: batchOf(flatPanes, false),
+      farGlass: batchOf(flatPanes, true), // a whole front from afar is a pane: it throws the house's shadow
     };
   // What a house is drawn with while one form of it gives way to the next: its finer form, its plainer one, and the finer one's share.
   const waysFrom = finer => {

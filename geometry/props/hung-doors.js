@@ -19,6 +19,7 @@
  * @module
  */
 import { Matrix4 } from 'three';
+import { mulberry32 } from '../../math/numbers/random.js';
 import { definePart } from '../builder/assemble.js';
 import { C } from '../builder/primitives.js';
 import { standAt, within } from './craft.js';
@@ -30,6 +31,7 @@ const OAK = 0x7a5534,
   PLAY = 0.004, // metres free round a leaf
   GLASS = 0xc4d2d0,
   PANE = 0.008,
+  SCRATCHES = 9, // on one face of a plate at the foot
   HANDLES = ['lever', 'pull', 'push', 'knob', 'none'];
 
 // What a leaf is told of its make.
@@ -149,7 +151,20 @@ export const hungLeaf = definePart(
     const gripX = wide - (panes ? stile / 2 : 0.065);
     within(into, 'iron', placed, builder => {
       const put = handed(builder, own, metal, hand);
-      if (kick) for (const face of [-1, 1]) put(0.02, wide - 0.02, 0.02, kick, face > 0 ? z : -z - 0.0015, face > 0 ? z + 0.0015 : -z);
+      if (kick)
+        for (const face of [-1, 1]) {
+          const plate = (x0, x1, y0, y1, out, more) => put(x0, x1, y0, y1, face > 0 ? z : -z - out, face > 0 ? z + out : -z, more);
+          plate(0.02, wide - 0.02, 0.02, kick, 0.0015);
+          if (detail) continue;
+          // where shoes and trolleys have met it
+          const chance = mulberry32((own.seed ^ 0x3c1b) + face);
+          for (let i = 0; i < SCRATCHES; i++) {
+            const long = 0.04 + 0.16 * chance(),
+              x = 0.04 + (wide - 0.1 - long) * chance(),
+              y = kick * (0.12 + 0.7 * chance());
+            plate(x, x + long, y, y + 0.002 + 0.003 * chance(), 0.002, { tone: i % 3 ? 0.62 : 1.3 });
+          }
+        }
       if (detail < 2)
         for (const face of [-1, 1]) furnishFace(builder, put, { face, z, gripX, grip, handle, wide, hand, detail, shade: C(metal) });
       if (closer && detail < 2) {
