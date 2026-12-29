@@ -6,7 +6,9 @@ import { roundOutline } from 'roamwright/geometry/ground/basin.js';
 import { ironCover } from 'roamwright/geometry/ground/drains.js';
 import { nearestOnLine } from 'roamwright/math/plane/along-line.js';
 import { acrossRoad, roadGaps, roadMarks } from 'roamwright/geometry/ground/road-marks.js';
+import { insidePolygon, polygonArea } from 'roamwright/math/plane/polygon.js';
 import { MIDDLES } from '../data/avenue.js';
+import { LIBRARY_DRIVE, roadSheet } from '../outskirts.js';
 import { signalCrossings } from './junctions.js';
 
 const WALK = { surface: 'asphalt', colour: 0xada9a8, wear: 0.19 },
@@ -20,19 +22,38 @@ const WALK = { surface: 'asphalt', colour: 0xada9a8, wear: 0.19 },
   BARS = { long: 3, wide: 0.46, gap: 0.41 },
   CROSSING = { colour: 0xfffefc, wear: 0.13 };
 
-// The paving changes at the bend where the two carriageways begin to draw apart.
+// Carry the paving through the map join at Engineering. Change stone on a straight below the gate, where both halves share a normal.
 function stretches(roads) {
   return roads.flatMap(road => {
     const { leg, line } = road;
-    if (leg !== 'back' && leg !== 'out') return [road];
+    if (!LIBRARY_DRIVE[leg]) return [road];
     const back = leg === 'back',
-      cut = back ? line.findIndex(([x]) => x < 300) : line.findLastIndex(([x]) => x < 300);
+      cut = line.findIndex(([x]) => (back ? x < 300 : x >= 300)),
+      joint = line[cut].map((v, i) => (line[cut - 1][i] + v) / 2),
+      before = [...line.slice(0, cut), joint],
+      after = [joint, ...line.slice(cut)],
+      campus = LIBRARY_DRIVE[leg];
     return [
-      { ...road, line: line.slice(0, cut + 1), hill: !back },
-      { ...road, line: line.slice(cut), hill: back },
+      { ...road, line: back ? before : after },
+      { ...road, hill: true, line: back ? [...after, ...campus.slice(1)] : [...campus.slice(0, -1), ...before] },
     ];
   });
 }
+
+// Resurfaced aprons reach under the kerb round the turning circle and the mouths of the two car park drives.
+const APRONS = [
+  [[-32,-435],[-8,-443],[9,-433],[2,-420],[16,-406],[10,-397],[-4,-388],[-27,-395]],
+  [[-18,-266],[4,-266],[4,-252],[-18,-252]],
+  [[-19,-206],[3,-206],[3,-193],[-19,-193]],
+]; // prettier-ignore
+// The overhead views show the uphill crossing above the island, then the pair by the bus shelters and the crossing beside the library.
+const BARS_UPHILL = [[-13,-443],[-4,-236],[-5,-133]], BARS_DOWNHILL = [[-13,-236],[-16,-133]]; // prettier-ignore
+const ENGINEERING = [-17.2, -416.8],
+  SPLITTER = [-4, -405];
+const SIDE_STREETS = [
+  [[-0.2,-431.9],[3.7,-428.2]],
+  [[8.1,-406.2],[6.6,-401.2]],
+]; // prettier-ignore
 
 // Both halves of each crossing face the same point in the reservation. Estimated from the drives, the hotel sign and the security cabin.
 const EAST = [[1242, -850], [1280, -671], [1300, -585]]; // prettier-ignore
@@ -63,7 +84,8 @@ function gateApproach({ line, width }, rise) {
  * @param {object} road One carriageway, with its leg and centre line.
  * @returns {object[]} Places of the zebra crossings, with the stop bar and any speed hump in metres along the road from the crossing.
  */
-export function avenueCrossings({ leg, line }) {
+export function avenueCrossings({ leg, line, hill }) {
+  if (hill) return (leg === 'out' ? BARS_UPHILL : BARS_DOWNHILL).map(([x, z]) => ({ ...nearestOnLine(line, x, z), stop: 0, hump: 0 }));
   const gate = GATE[leg],
     stations = gate ?? (leg === 'north' || leg === 'south' ? EAST : []);
   return stations.map(([x, z]) => ({
@@ -100,19 +122,24 @@ function crossingPaint(road, rise, crossings, roadColour) {
  * @param {object} asphalt The same pavement and kerb as those of the road.
  * @returns {object[]} The two colours of asphalt inside the common kerb, including the paved turns.
  */
-export function avenueSurface(roads, asphalt) {
-  const corners = roads.flatMap(({ leg, line, width }) => {
-    const turns = leg === 'out' ? [line[0], line.at(-1)] : ['back', 'north', 'south', 'exit'].includes(leg) ? [line.at(-1)] : [];
+function avenueSurface(roads, asphalt) {
+  const corners = roads.flatMap(({ leg, line, width, hill }) => {
+    if (hill) return [];
+    const turns = ['out', 'north', 'south', 'exit'].includes(leg) ? [line.at(-1)] : [];
     return turns.map(([x, z]) => ({ ...asphalt, points: roundOutline(x, z, width / 2) }));
   });
-  return [...corners, ...stretches(roads).map(({ line, width, hill }) => ({ ...asphalt, ...(hill && ASPHALT), line, width }))];
+  return [
+    ...corners,
+    ...APRONS.map(points => ({ ...asphalt, ...ASPHALT, points })),
+    ...roads.map(({ line, width, hill }) => ({ ...asphalt, ...(hill && ASPHALT), line, width })),
+  ];
 }
 
 /**
  * @param {object[]} roads The roads on the map, as laid.
  * @returns {object[]} The paving outside the two campuses.
  */
-export function avenueWalks(roads) {
+function avenueWalks(roads) {
   // no walk goes on over the open middle of a junction
   const inMiddle = (x, z) => MIDDLES.some(({ line: [[u, v]], width }) => Math.hypot(x - u, z - v) < width / 2 + 2);
   const halves = ['south', 'north'].map(leg => avenueCrossings(roads.find(road => road.leg === leg))),
@@ -125,7 +152,7 @@ export function avenueWalks(roads) {
         [halves[1][i].x, halves[1][i].z],
       ],
     }));
-  const walks = stretches(roads).flatMap(road => {
+  const walks = roads.flatMap(road => {
     const { leg, arm, name, isOneWay, line, width } = road;
     if ((!leg && !arm && !name) || leg === 'circle') return [];
     // East of the lights one row of flags lies between the kerb and the ribs, two beyond them.
@@ -182,7 +209,7 @@ export function avenueWalks(roads) {
       { line: acrossRoad(crossing, approach.width + 2.8), width: 0.32, ...GUIDE },
     ]).map(row => ({ ...row, group: 'paving', follows: true }));
   // Pale setts from the turn above Engineering until the two roads draw apart below the gate.
-  const hill = leg => roads.find(road => road.leg === leg).line.filter(([x]) => x < 300);
+  const hill = leg => roads.find(road => road.leg === leg && road.hill).line;
   const median = {
     points: [...hill('out'), ...hill('back')],
     surface: 'setts',
@@ -193,7 +220,17 @@ export function avenueWalks(roads) {
     kerbColour: 0xc49379,
     kerbNose: 0.028,
   };
-  return [median, ...walks, ...refuges, ...islands, ...paths];
+  const circle = {
+    surface: 'grass',
+    group: 'paving',
+    colour: 0x899051,
+    wear: 0.53,
+    seed: 4,
+    ...STONE,
+    points: roundOutline(...ENGINEERING, 3.5),
+  };
+  const splitter = { ...median, points: roundOutline(...SPLITTER, 3.2) };
+  return [median, ...walks, circle, splitter, ...refuges, ...islands, ...paths];
 }
 
 /**
@@ -203,14 +240,14 @@ export function avenueWalks(roads) {
  * @param {(x:number,z:number)=>boolean} isOnRoad Whether a point is within the kerbs of any road or yard.
  * @returns {object[]} Lane markings, stop lines and crossings on the two divided roads and the arms of their junctions.
  */
-export function avenuePaint(roads, asphalt, sweeps, isOnRoad) {
+function avenuePaint(roads, asphalt, sweeps, isOnRoad) {
   const { rise, colour: roadColour } = asphalt;
   // No line runs over the mouth of another road, nor over the open middle of a junction.
-  const lines = stretches(roads).flatMap(road => {
+  const lines = roads.flatMap(road => {
     const { leg, arm, name, line, width, lanes = width > 6 ? 2 : 1 } = road;
     if (leg ? !['out', 'back', 'south', 'north', 'slip'].includes(leg) : !arm && !name) return [];
     const inset = width / 2 - (GATE[leg] ? 0.34 : 0.24),
-      crossings = road.hill ? [] : [...avenueCrossings(road), ...signalCrossings(road)],
+      crossings = [...avenueCrossings(road), ...(road.hill ? [] : signalCrossings(road))],
       sides = [1, -1].map(side => ({ side, breaks: roadGaps(line, side * (width / 2 + 0.15), isOnRoad) })),
       // At the booth the two lanes separate around the barrier cabinets.
       gaps = crossings.map(({ along, hump, stop }) => (hump ? [along - 7, along + 7] : [along + Math.min(stop, -1.75) - 0.25, along + 2])),
@@ -229,7 +266,7 @@ export function avenuePaint(roads, asphalt, sweeps, isOnRoad) {
           : []),
         ...sides.map(({ side, breaks }) => ({ ...stretch, gaps: breaks, at: [side * inset], ...(road.hill && side > 0 ? WHITE : PAINT) })),
       ]);
-    return [...stripes, ...crossingPaint(road, rise, crossings, roadColour)].map(row => ({ ...row, group: 'road' }));
+    return [...stripes, ...crossingPaint(road, rise, crossings, stretch.roadColour)].map(row => ({ ...row, group: 'road' }));
   });
   // the edge line goes round each corner with the kerb
   const bends = roadMarks(
@@ -239,5 +276,28 @@ export function avenuePaint(roads, asphalt, sweeps, isOnRoad) {
     }),
   ).map(row => ({ ...row, group: 'road' }));
   const back = roads.find(road => road.leg === 'back');
-  return [...lines, ...bends, ...gateApproach(back, rise)];
+  const sideBars = roadMarks(SIDE_STREETS.map(line => ({ line, bars: BARS, rise, roadColour: ASPHALT.colour, ...CROSSING }))).map(row => ({
+    ...row,
+    group: 'road',
+  }));
+  // The painted ring follows the actual kerb, even where the island flattens towards the side street.
+  const islands = roadSheet().kerbs.filter(
+    line => polygonArea(line) < 0 && [ENGINEERING, SPLITTER].some(point => insidePolygon(line, ...point)),
+  );
+  const rings = roadMarks(islands.map(kerb => ({ line: [...kerb, kerb[0]], at: [-0.34], rise, roadColour: ASPHALT.colour, ...PAINT }))).map(
+    row => ({ ...row, group: 'road' }),
+  );
+  return [...lines, ...bends, ...rings, ...sideBars, ...gateApproach(back, rise)];
+}
+
+/**
+ * @param {object[]} roads The joined avenue and its side streets.
+ * @param {object} asphalt The road surface and height.
+ * @param {object[]} sweeps Curves of the turning lanes.
+ * @param {Function} isOnRoad Whether a point lies inside the kerbs.
+ * @returns {{ walks: object[], pavement: object[] }} Walks go under the road sheet, finishes and paint above it, on both grids.
+ */
+export function avenueAreas(roads, asphalt, sweeps, isOnRoad) {
+  const parts = stretches(roads);
+  return { walks: avenueWalks(parts), pavement: [...avenueSurface(parts, asphalt), ...avenuePaint(parts, asphalt, sweeps, isOnRoad)] };
 }

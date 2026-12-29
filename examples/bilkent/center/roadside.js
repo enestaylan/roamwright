@@ -8,7 +8,7 @@ import { acrossRoad } from 'roamwright/geometry/ground/road-marks.js';
 import { medianFittings, placeThings } from 'roamwright/geometry/towns/quarter-things.js';
 import { mulberry32 } from 'roamwright/math/numbers/random.js';
 import { nearestOnLine } from 'roamwright/math/plane/along-line.js';
-import { ROUND_ROADS, roadSheet } from '../outskirts.js';
+import { LIBRARY_DRIVE, ROUND_ROADS, roadSheet } from '../outskirts.js';
 import { signalCrossings } from './junctions.js';
 
 const carriageways = ROUND_ROADS.filter(road => road.isAvenue),
@@ -53,22 +53,33 @@ export function gateWarning(heightAt) {
  * @returns {object[]} The lamps of the two medians.
  */
 export function avenueLamps(heightAt) {
-  const rows = [
-    ...medianFittings(out, back, {
-      from: 35,
-      every: 33,
-      inset: 1.4,
-      isFree: clear,
-      item: { kind: 'lamp', twin: true, view: OPEN_SKY, coat: 0xc2c4c6, up: 9.65, arm: 2.9, armRise: 0.5 },
-    }),
-    ...medianFittings(south, north, {
-      from: 39,
-      every: 40.6,
-      inset: 1.2,
-      isFree: clear,
-      item: { kind: 'lamp', twin: true, view: OPEN_SKY, coat: 0xd6d8d9, up: 10.5, arm: 2.6, bow: 0.65 },
-    }),
-  ];
+  const straight = { kind: 'lamp', twin: true, view: OPEN_SKY, coat: 0xc2c4c6, up: 9.65, arm: 2.9, armRise: 0.5 },
+    rows = [
+      ...medianFittings(
+        { ...out, line: LIBRARY_DRIVE.out },
+        { ...back, line: LIBRARY_DRIVE.back },
+        {
+          from: 4,
+          every: 31,
+          isFree: clear,
+          item: straight,
+        },
+      ),
+      ...medianFittings(out, back, {
+        from: 35,
+        every: 33,
+        inset: 1.4,
+        isFree: clear,
+        item: straight,
+      }),
+      ...medianFittings(south, north, {
+        from: 39,
+        every: 40.6,
+        inset: 1.2,
+        isFree: clear,
+        item: { kind: 'lamp', twin: true, view: OPEN_SKY, coat: 0xd6d8d9, up: 10.5, arm: 2.6, bow: 0.65 },
+      }),
+    ];
   return placeThings(rows, { heightAt, random: mulberry32(157) }).items;
 }
 

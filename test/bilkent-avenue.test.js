@@ -8,13 +8,14 @@ import { avenueSignals, signalCrossings } from '../examples/bilkent/center/junct
 import { avenueLamps, gateWarning, junctionPosts } from '../examples/bilkent/center/roadside.js';
 import { AVENUE } from '../examples/bilkent/data/avenue.js';
 import { campusGround } from '../examples/bilkent/ground.js';
-import { ROUND_ROADS, roadSheet } from '../examples/bilkent/outskirts.js';
+import { LIBRARY_DRIVE, ROUND_ROADS, roadSheet } from '../examples/bilkent/outskirts.js';
 import { RING, STOPS } from '../examples/bilkent/stops.js';
 import { layCountry } from '../geometry/ground/laid-country.js';
 import { readMapLine } from '../geometry/maps/map-features.js';
 import { CityFaces } from '../geometry/builder/city-surface.js';
 import { buildFitting, signalLenses } from '../geometry/towns/street-fittings.js';
 import { createSignals, SIGNAL } from '../motion/towns/signal-phases.js';
+import { insidePolygon, polygonArea } from '../math/plane/polygon.js';
 import { nearestOnLine, placesAlong } from '../math/plane/along-line.js';
 
 const ground = campusGround(plans),
@@ -67,6 +68,89 @@ test('the two approaches above Engineering carry straight over the change of ter
       for (const dz of [-0.001, 0.001]) assert.ok(['asphalt', 'marking'].includes(land.surfaceAt(x, z + dz)));
       assert.ok(Math.abs(land.heightAt(x, z - 0.001) - land.heightAt(x, z + 0.001)) < 0.001);
     }
+});
+
+test('the surface, walk and island run through Engineering onto the other grid', () => {
+  const boundary = ground.rect.z0,
+    pale = land.areaAt(46, -847).colour;
+  for (const x of [-28.6, -25.6, -22.3, -17.2, -12, -8.6]) {
+    const at = dz => land.areaAt(x, boundary + dz);
+    for (const dz of [-0.001, 0.001]) {
+      const area = at(dz);
+      if (x === -28.6) assert.equal(area.seed, 5);
+      else if (x === -17.2) assert.equal(area.surface, 'grass');
+      else assert.equal(area.colour, pale);
+    }
+  }
+  for (const line of Object.values(LIBRARY_DRIVE)) {
+    for (const { x, z, yaw } of placesAlong(line, 0.5))
+      for (const d of [-1.75, 0, 1.75]) {
+        const area = land.areaAt(x + d * Math.cos(yaw), z - d * Math.sin(yaw));
+        assert.ok(area?.colour === pale || area?.surface === 'marking', [x, z, d].join());
+      }
+  }
+  for (const [x, z] of [
+    [-17.2, -416.8],
+    [-4, -405],
+  ]) {
+    assert.ok(!isOnRoad(x, z));
+    const island = roadSheet().kerbs.find(line => polygonArea(line) < 0 && insidePolygon(line, x, z));
+    assert.ok(island);
+    for (const [i, [u, v]] of island.entries()) {
+      const [a, b] = island.at(i - 1),
+        scale = 0.34 / Math.hypot(u - a, v - b),
+        px = (u + a) / 2 + (v - b) * scale,
+        pz = (v + b) / 2 - (u - a) * scale;
+      assert.ok(isOnRoad(px, pz));
+      assert.equal(land.areaAt(px, pz).colour, 0xe0b857);
+    }
+  }
+});
+
+test('the three narrow medians by the library carry lamps and leave the crossings open', () => {
+  for (const [x, z] of [
+    [-10, -315],
+    [-8, -236],
+    [-9, -165],
+  ])
+    assert.equal(land.areaAt(x, z).seed, 7);
+  const lamps = avenueLamps(land.heightAt).filter(({ x, z }) => x < 0 && z > ground.rect.z0);
+  assert.ok(lamps.length >= 9);
+  for (const [i, { x, z }] of lamps.entries()) {
+    assert.ok([-236, -133].every(cross => Math.abs(z - cross) > 4));
+    assert.ok(roadSheet().kerbs.every(line => nearestOnLine(line, x, z).away > 0.32));
+    if (i) assert.ok(Math.abs(Math.hypot(x - lamps[i - 1].x, z - lamps[i - 1].z) - 31) < 2);
+  }
+  for (const [line, z] of [
+    [LIBRARY_DRIVE.out, -236],
+    [LIBRARY_DRIVE.back, -236],
+    [LIBRARY_DRIVE.out, -133],
+    [LIBRARY_DRIVE.back, -133],
+    [legs.out, -443],
+  ]) {
+    const at = nearestOnLine(line, -10, z);
+    let count = 0,
+      painted = false;
+    for (let i = -30; i <= 30; i++) {
+      const next = land.surfaceAt(at.x + (i * at.aside[0]) / 10, at.z + (i * at.aside[1]) / 10) === 'marking';
+      if (next && !painted) count++;
+      painted = next;
+    }
+    assert.equal(count, 7, [at.x, z].join());
+  }
+});
+
+test('a change of paving below the gate leaves no gap across the bend', () => {
+  for (const leg of ['out', 'back']) {
+    const line = legs[leg];
+    for (const { x, z, yaw } of placesAlong(line, 0.2)) {
+      if (x < 288 || x > 311) continue;
+      for (const d of [-2, 2, 4.5]) {
+        const area = land.areaAt(x + d * Math.cos(yaw), z - d * Math.sin(yaw));
+        assert.ok([0xada9a8, 0xf7f6ef, 0xa2a4a3, 0xc3c1bc].includes(area?.colour), [x, z, d, area?.colour].join());
+      }
+    }
+  }
 });
 
 test('the campus shuttle still runs past the library and turns back at the north car parks', () => {

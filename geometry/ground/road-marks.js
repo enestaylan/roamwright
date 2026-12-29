@@ -32,7 +32,7 @@ const PLATE = { inset: 0.45, deep: 0.6, wide: 1.5, colour: 0xd9a520, surface: 't
 /**
  * One row of marks.
  * @typedef {object} RoadMark
- * @property {number[][]} line `[x, z]` points, metres: the middle of the lane or the road, or, for bars, from kerb to kerb.
+ * @property {number[][]} line `[x, z]` points, metres: the middle of the lane or the road, or, for bars, from kerb to kerb. Repeat the first point at the end for a closed loop.
  * @property {number[]} [at=[0]] How far to the right of it each line is painted, as one goes along it.
  * @property {number} [width] How broad each is. @property {number[]} [dash] Metres painted and metres left out; whole if not given.
  * @property {number[]} [ends=[0, 0]] Metres left out at its two ends.
@@ -85,8 +85,11 @@ const lengthOf = line => line.slice(1).reduce((sum, [x, z], i) => sum + Math.hyp
 // The line drawn aside, its corners mitred.
 function aside(line, by) {
   if (!by) return line;
+  const closed = line.length > 3 && line[0][0] === line.at(-1)[0] && line[0][1] === line.at(-1)[1];
   return line.map(([x, z], i) => {
-    const legs = [line[i - 1] && [line[i - 1], line[i]], line[i + 1] && [line[i], line[i + 1]]].filter(Boolean),
+    const before = line[i - 1] ?? (closed && line.at(-2)),
+      after = line[i + 1] ?? (closed && line[1]),
+      legs = [before && [before, line[i]], after && [line[i], after]].filter(Boolean),
       outs = legs.map(([a, b]) => {
         const long = Math.hypot(b[0] - a[0], b[1] - a[1]);
         return [-(b[1] - a[1]) / long, (b[0] - a[0]) / long];

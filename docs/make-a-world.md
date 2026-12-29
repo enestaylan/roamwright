@@ -291,6 +291,8 @@ For a transverse line, import `acrossRoad` with `roadMarks`. Given `const place 
 
 Leave a crossing clear with `roadMarks([{ line: [[0, 0], [0, 40]], at: [-3, 0, 3], dash: [3, 5], gaps: [[15, 21]] }])`. The gaps are measured along the centre line. The stripes on both sides stop together even after a bend. Overlapping gaps join and the next dash starts where the road is clear.
 
+To paint round an island, repeat its first point at the end of the line. `roadMarks([{ line: [...kerb, kerb[0]], at: [-0.3] }])` joins the stripe 30 cm outside the stones of an island from `roadSurface`.
+
 Find breaks at driveways with `roadGaps` from the same module and `coveredBy` from `geometry/ground/road-surface.js`. Given the `kerbs` of `roadSurface`, use `const gaps = roadGaps(line, 3.15, coveredBy(kerbs))` to check just past the right edge of a six-metre road. Then paint `roadMarks([{ line, at: [2.7], gaps }])`. Use a negative offset for the other side.
 
 For a speed hump, lay `roadMarks([{ line: [[0, 0], [6, 0]], colour: 0x393b3e, hump: { high: 0.055, deep: 0.46, panel: 0.44, alternate: 0x77705e } }])` last, across the lane. Use the road’s `rise` or `y`. The two ends include the round tips. Leave out `alternate` for one colour. A crown on a ground area (`[x, z, dx, dz, length, radius, height]`, unit direction along the crest) lifts its vertices and its walking height together. The hump supplies the cuts to show that curve on a coarse grid.

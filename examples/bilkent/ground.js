@@ -13,7 +13,7 @@ import { heldHeights, workedHeights } from 'roamwright/geometry/ground/ground-he
 import { createNaturalCover } from 'roamwright/geometry/land/natural-cover.js';
 import { insidePolygon } from 'roamwright/math/plane/polygon.js';
 import { readMapLine } from 'roamwright/geometry/maps/map-features.js';
-import { avenuePaint, avenueSurface, avenueWalks } from './center/avenue.js';
+import { avenueAreas } from './center/avenue.js';
 import { junctionAreas } from './center/junctions.js';
 import { LAND, countryAreas, isBeyond } from './country.js';
 import { BEDS, LAWNS, PARKING, PATHS, POINTS, WALLS, WOODS } from './data/map.js';
@@ -187,6 +187,7 @@ export function campusGround(plans) {
     avenue = ROUND_ROADS.filter(road => road.isAvenue),
     boulevard = { ...ASPHALT, wear: 0.36, colour: 0xa2a4a3, seed: 0, edge: false },
     junctions = junctionAreas(avenue, boulevard),
+    { walks, pavement } = avenueAreas(avenue, boulevard, junctions.sweeps, isOnRoad),
     asphalt = sheet.flatMap(({ lot, points }) =>
       lot === undefined || lot >= PARKING.length ? [] : [{ ...ASPHALT, colour: 0x545557, seed: 0, points, edge: false }],
     ),
@@ -199,6 +200,9 @@ export function campusGround(plans) {
     })),
     ofHouses = rounds.flatMap(({ areas }) => areas),
     isOver = ({ line, points = line }) => points.some(isBeyond),
+    // Both grids take the same strips across the north edge, including any stripe that straddles it.
+    onCampus = ({ line, points = line, width = 0 }) => points.some(([x, z]) => z >= LAND.z0 - width / 2 && x < LAND.x1 + width / 2),
+    pastCampus = ({ line, points = line, width = 0 }) => points.some(([x, z]) => z <= LAND.z0 + width / 2 || x >= LAND.x1 - width / 2),
     isInSquare = ({ points }) => insidePolygon(PRECINCT, ...points[0]);
   return {
     ...{ rect: LAND, cell: CELL, bound: 2050, heightAt: bareLand },
@@ -214,7 +218,9 @@ export function campusGround(plans) {
       ...slabs.filter(isInSquare),
       ...each(BEDS, BED),
       ...ofHouses.filter(({ line }) => line), // what leads to their doors ends at a road's kerb
+      ...walks.filter(onCampus),
       ...asphalt, // and with it the roads, over all that is told before them
+      ...pavement.filter(onCampus),
       ...onRoads(),
       ...roadMarks(zebras()),
       ...squareAreas(),
@@ -248,13 +254,11 @@ export function campusGround(plans) {
       ],
       ways: [
         ...[...courts(), ...ways].filter(isOver),
-        ...avenueWalks(avenue),
+        ...walks.filter(pastCampus),
         ...junctions.islands,
         ...asphalt.filter(isOver),
-
         ...junctions.corners,
-        ...avenueSurface(avenue, boulevard),
-        ...avenuePaint(avenue, boulevard, junctions.sweeps, isOnRoad),
+        ...pavement.filter(pastCampus),
       ],
       hem: 5,
     },
