@@ -4,8 +4,8 @@
  *   node scripts/page-looks.mjs <page> [look ...] [--out=looks] [--phone] [--size=1600x900] [--wait=4] [--frames[=free]] [--why]
  *     [--press=KeyM,Equal] [--tap=0.5,0.6] [--holds] [--profile]
  *
- * A look is what stands behind `#` or `?` of the page's address (`?wet`), and behind a folder's the address of a place (`location/library/`), or, for a world of
- * `createWorld`, one of its named views (`view=park`, or `#view=park`), or a place to stand and one to look at: `name:x,y,z>x,y,z@hour`, where `y` counts from the ground. `--frames` counts the frames of three seconds at
+ * A look is what stands behind `#` or `?` of the page's address (`#view=park`, `?wet`), or behind a folder's (`location/the-old-mill/`), or, for a world of `createWorld`, a place
+ * to stand and one to look at: `name:x,y,z>x,y,z@hour`, where `y` counts from the ground. `--frames` counts the frames of three seconds at
  * each look, and `--frames=free` does so without waiting for the screen, which tells what a frame costs, with the megabytes the page's scripts and
  * its shapes hold; `--why` beside it names the functions the longest of them was spent in. `--holds` tells each frame that took over 50 ms since the page opened, and which scripts in it did,
  * and `--profile` which functions the page's time went to until it stood and then at each look, those they call among them. `--phone` is a phone held upright. `--press` presses keys once the page stands, by their codes, and `--tap` taps (or clicks) at a
@@ -131,13 +131,12 @@ try {
   let isOpen = false;
   for (const look of looks.length ? looks : ['']) {
     const place = look.match(/^([\w-]+):([-\d.,]+)>([-\d.,]+)(?:@([\d.]+))?$/),
-      view = look.match(/^#?view=([\w-]+)$/)?.[1],
-      name = place?.[1] ?? view ?? (look.replace(/^[#?]/, '').replace(/[^\w.-]+/g, '-') || 'first'),
+      name = place?.[1] ?? (look.replace(/^[#?]/, '').replace(/[^\w.-]+/g, '-') || 'first'),
       began = Date.now();
-    if (!(place || view) || !isOpen) {
+    if (!place || !isOpen) {
       await page.goto('about:blank');
       if (profiler) await profiler.send('Profiler.start');
-      await page.goto(base + address + (place || view ? '' : look), { timeout: LOAD });
+      await page.goto(base + address + (place ? '' : look), { timeout: LOAD });
       await stands();
       isOpen = true;
       console.log(`${name}: stands after ${((Date.now() - began) / 1000).toFixed(1)} s`);
@@ -146,8 +145,6 @@ try {
       if (took) console.log(`${name}: took ${JSON.stringify(took)}`);
       await tellTimes(name);
     }
-    if (view && !(await page.evaluate(wanted => window.world.views.go(wanted), view)))
-      throw new Error(`page-looks: there is no view "${view}"`);
     if (place)
       await page.evaluate(
         ({ eye, aim, hour }) => {
@@ -212,7 +209,7 @@ try {
         return `, scripts hold ${inMegabytes(performance.memory.usedJSHeapSize)} MB, shapes ${inMegabytes(held)} MB`;
       });
     writeFileSync(`${out}/${name}${isPhone ? '-phone' : ''}.jpg`, await page.screenshot({ type: 'jpeg', quality: 86 }));
-    if (isOpen && (place || view)) await tellTimes(name);
+    if (isOpen && place) await tellTimes(name);
     if ('holds' in flags)
       for (const line of await page.evaluate(() =>
         window.heldUp.splice(0).map(({ startTime, duration, renderStart, scripts }) => {
