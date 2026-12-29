@@ -2359,7 +2359,7 @@ import { raisedRows, rowsPlan } from 'roamwright/geometry/props/raised-rows.js';
 const told = { wide: 12, rows: 11, rise: 0.3, aisles: [[-0.96, 1.1], [0.96, 1.1]] };
 const { rows } = raisedRows(into, told); // a joint for each stretch of seats
 const { heightAt } = rowsPlan(told); // how high the floor is, for whoever walks there
-raisedRows(into, { wide: 14, rows: 9, rise: 0.25, radius: 11, aisles: [[0, 1.2]] }); // a theatre's, bent round its stage
+raisedRows(into, { wide: 14, rows: 9, rise: 0.25, radius: 11, aisles: [[0, 1.2]], stepLight: 0xffaa56 }); // a theatre with a lit aisle
 raisedRows(into, { wide: 24, rows: 5, deep: 0.7, rise: 0.42, base: 0.42, open: true, thick: 0.05, floor: 0x7a6248 }); // boards by a tilting yard
 ```
 

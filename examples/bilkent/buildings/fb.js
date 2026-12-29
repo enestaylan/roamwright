@@ -74,12 +74,22 @@ const STOREY = { height: 3.7, stairs: [STAIR] };
 const drawing = { use: 'drawingStudio' },
   seminar = { use: 'seminarRoom' },
   painting = { use: 'paintingStudio' };
+// The two halves of the cinema share the same acoustic lining. Only the upper one has a lid.
+const CINEMA = {
+  blind: true,
+  wall: { surface: 'cloth', colour: 0x49323b, dado: null, skirting: null },
+  ceiling: { surface: 'panel', colour: 0x302e34 },
+  lamps: { size: 0.16, every: 3.8, power: 0.32, colour: 0xffdfb7 },
+};
+// All three stages end at the inner face of the partition. Keep the front edge and the seats in place.
+const BACK = 2.675;
 const FILM = {
+  ...CINEMA,
   dressing: AUDIENCE,
   towards: '-z',
   serves: 'lectureRoom',
   hall: {
-    foot: [39.7, 4],
+    foot: [39.7, (BACK + 4.9) / 2],
     yaw: Math.PI,
     kind: 'auditorium',
     rows: 7,
@@ -87,17 +97,39 @@ const FILM = {
     deep: 0.9,
     rise: 0.22,
     gap: 1.6,
-    stage: { deep: 1.8 },
-    boards: { thing: 'wallScreen', wide: 4.4, y: 1.2 },
+    floor: { floor: 0x38343a, edge: 0x998267, stepLight: 0xffb45f },
+    seats: { cloth: PLUM },
+    stage: { deep: 4.9 - BACK, wood: 0x90684e },
+    boards: { thing: 'rollScreen', wide: 5.2, high: 2.925, y: 0, from: 2.05, color: DARK },
   },
   floor: { surface: 'cloth', colour: 0x2d2a30 },
-  wall: { surface: 'cloth', colour: PLUM },
-  ceiling: { surface: 'panel', colour: 0x2e2c30, high: 6.4 },
   doors: [{ to: 'hall', at: [35, 2.6], wide: 1.8, leaves: 2, look: { color: DARK } }],
   things: [
     { thing: 'lectern', places: [[43, 4, 0]], y: 0.2 },
     { thing: 'equipmentRack', places: [[45.2, 3.1, 0]] },
-    { thing: 'softLight', places: [[44.2, 3.3, 0.5]] },
+    {
+      thing: 'doorCurtain',
+      places: [
+        [36.56, BACK, 0],
+        [42.84, BACK, 0],
+      ],
+      y: 5.24,
+      long: 4.92,
+      wide: 0.74,
+      over: 0.04,
+      out: 0.13,
+      rings: 0,
+      bars: false,
+      cloth: { cloth: 0x762e3a, deep: 0.07, folds: 6, weight: 0 },
+    },
+    {
+      thing: 'roundSpeaker',
+      places: [
+        [35.4, BACK, 0],
+        [44, BACK, 0],
+      ],
+      y: 3.8,
+    },
     { thing: 'footTable', places: [[37.4, 3.7, 0]], y: 0.2 },
     {
       thing: 'tubChair',
@@ -109,17 +141,17 @@ const FILM = {
     }, // two sit here and speak of the film
     { thing: 'microphone', places: [[37.3, 3.8, 0]], y: 0.94 },
     { thing: 'waterBottle', places: [[37.55, 3.6, 0]], y: 0.94 },
-    { thing: 'extinguisher', places: [[36.4, 2.72, 0]], y: 0.45 },
+    { thing: 'extinguisher', places: [[44.25, BACK, 0]], y: 0.45 },
   ],
 };
 
 // The two single-storey halls above the cinema have a shallow rake and an entrance on the level beside the dais.
 const DAIS = {
-  foot: [39.7, 3.75],
+  foot: [39.7, (BACK + 4.75) / 2],
   yaw: Math.PI,
   deep: 0.96,
   gap: 2,
-  stage: { deep: 2, wide: 8.6, wood: 0xb98d58 },
+  stage: { deep: 4.75 - BACK, wide: 8.6, wood: 0xb98d58 },
 };
 const THEATRE = {
   serves: 'lectureRoom',
@@ -160,7 +192,7 @@ const AUDITORIUM = {
     wide: 7.2,
     radius: 14,
     rise: 0.16,
-    boards: { thing: 'wallScreen', wide: 4, high: 2.25, y: 0.8 },
+    boards: { thing: 'wallScreen', wide: 4, high: 2.25, y: 1.925 },
     seats: { cloth: 0x243970 },
     floor: { floor: 0x676568 },
   },
@@ -244,8 +276,6 @@ export default {
       [58.5, 6],
       [56.9, 12],
     ].map(near => ({ near, windows: null })), // against FC and FA
-    { near: [35.7, 14.7], storeys: [0, 1], windows: null },
-    { near: [41.7, 17.3], storeys: [0, 1], windows: null },
   ],
   storeys: [
     {
@@ -305,16 +335,12 @@ export default {
           east1: drawing,
           east2: painting,
           east3: drawing,
-          film: { over: 'film' },
+          film: { ...CINEMA, over: 'film' },
           hall: {
             things: [
-              {
-                thing: 'plinth',
-                places: [
-                  [37, -3, 0],
-                  [40, -1, 0],
-                ],
-              },
+              { thing: 'modelOnPlinth', places: [[37, -1.2, 0.2]] },
+              { thing: 'castOnPlinth', places: [[40, -1, -0.3]] },
+              { thing: 'paddedBench', places: [[38, -5.8, 0]], wide: 2.3, cloth: PLUM },
             ],
           },
         },
@@ -333,7 +359,13 @@ export default {
           east2: painting,
           east3: drawing,
           theatre: LECTURE,
-          hall: { things: [{ thing: 'paddedBench', places: [[36, -9, 0]] }] },
+          hall: {
+            things: [
+              { thing: 'paddedBench', places: [[36, -6.3, 0]], wide: 2.6 },
+              { thing: 'hungScreen', places: [[37, -1.4, 0.18]], leaves: 2 },
+              { thing: 'modelOnPlinth', places: [[39.5, -1.5, -0.3]] },
+            ],
+          },
         },
         { signs: { theatre: 'FB-209', north1: 'FB-212', north3: 'FB-216', east1: 'FB-219', east2: 'FB-220', east3: 'FB-221' } },
       ),
@@ -350,7 +382,13 @@ export default {
           east2: painting,
           east3: drawing,
           theatre: AUDITORIUM,
-          hall: { things: [{ thing: 'hungScreen', places: [[38, -4, Math.PI / 2]] }] },
+          hall: {
+            things: [
+              { thing: 'hungScreen', places: [[38, -4, Math.PI / 2]] },
+              { thing: 'paddedBench', places: [[35.4, -4, Math.PI / 2]], wide: 2.4, cloth: 0x384957 },
+              { thing: 'castOnPlinth', places: [[39.1, -1.2, -0.5]] },
+            ],
+          },
         },
         { signs: { theatre: 'FB-309', north1: 'FB-310', north2: 'FB-314', east1: 'FB-319', east2: 'FB-320', east3: 'FB-321' } },
       ),
@@ -430,7 +468,7 @@ export const views = [
   { name: 'steps', eye: [25.6, 0.5, -0.5], look: [33, 1.2, -4.5] },
   { name: 'back', eye: [92, 2, -36], look: [66, 6, -14] },
   { name: 'hall', eye: [34.4, 1.7, -7.5], look: [41, 1.4, -1] },
-  { name: 'film hall', eye: [38.6, 1.8, 5], look: [44, 2.4, 14] },
+  { name: 'film hall', eye: [39.7, 2.95, 12.45], look: [39.7, 3.1, 2.8] },
   { name: 'sound studio', eye: [62.6, 1.7, -23.4], look: [70, 0.9, -29] },
   { name: 'drawing studio', eye: [62.6, 5.4, -23.4], look: [70, 4.6, -29] },
 ];
@@ -455,6 +493,7 @@ export const known = [
 export const guessed = [
   'the partitions and room positions, including the two halls above the cinema',
   'the seats and finishes, the kinds of studios and the uses of 219 and 221',
+  'the blind walls, side curtains, screen and step lights of the cinema, and the exhibitions upstairs',
   'the windows of the north, east and south sides',
   'three awnings, their breadth',
 ];

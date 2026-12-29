@@ -1,6 +1,7 @@
 // The teaching directory gives numbers and uses, without seat counts or positions on the plan.
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { Box3, Vector3 } from 'three';
 import fa from '../examples/bilkent/buildings/fa.js';
 import fb from '../examples/bilkent/buildings/fb.js';
 import fc from '../examples/bilkent/buildings/fc.js';
@@ -141,6 +142,77 @@ test('the FB hall seats fit inside the splayed walls and leave headroom even in 
         }
       assert.ok(y > room.y && y - room.y + 1.6 < room.height);
     }
+  }
+});
+
+test('FB screens stand against the stage wall above the floor, with a dim cinema and lit steps', () => {
+  const building = readBuilding(fb);
+  for (const room of building.rooms.filter(r => r.told.hall)) {
+    const cell = buildCell(
+        building,
+        building.cells.find(c => c.id === room.cell),
+      ),
+      { fits, seats } = fitRoom(building, room, cell.floors.get(room.id), { isMarked: true }),
+      things = fits.flatMap(f => f.marks),
+      { foot, stage, boards } = room.told.hall,
+      wall = Math.min(
+        ...cell.floors
+          .get(room.id)
+          .flat()
+          .map(([, z]) => z),
+      );
+    assert.ok(Math.abs(foot[1] - stage.deep / 2 - wall) < 1e-6);
+    if (boards.thing === 'wallScreen') {
+      assert.ok(boards.y - boards.high / 2 > (stage.high ?? 0.2));
+      assert.ok(boards.y + boards.high / 2 < ceilingOf(room));
+    }
+    if (room.name !== 'film') continue;
+    const over = building.rooms.find(r => r.under === room),
+      rows = things.find(m => m.name === 'auditorium');
+    assert.equal(seats.length, 108);
+    assert.equal(cell.windows.length, 0);
+    assert.equal(over.wall.colour, room.wall.colour);
+    assert.ok(cell.lamps.length > 0 && over.lamps.size < 0.2 && over.lamps.power < 0.5);
+    assert.ok(rows.to.flame > rows.from.flame);
+    // A long drape has an uneven hem. Check the fabric as drawn, including its brackets beside the screen case.
+    const curtains = [],
+      screen = new Box3(),
+      vertex = new Vector3();
+    for (const { marks, builders, matrix } of fits)
+      for (const { name, from, to } of marks) {
+        if (name !== 'rollScreen' && name !== 'doorCurtain') continue;
+        const bounds = name === 'rollScreen' ? screen : new Box3();
+        if (name === 'doorCurtain') curtains.push(bounds);
+        for (const [key, builder] of Object.entries(builders))
+          for (let i = from[key]; i < to[key]; i++) bounds.expandByPoint(vertex.fromArray(builder.positions, i * 3).applyMatrix4(matrix));
+      }
+    assert.equal(curtains.length, 2);
+    assert.ok(Math.abs(screen.min.z - wall) < 1e-5);
+    for (const panel of curtains) {
+      assert.ok(!panel.intersectsBox(screen));
+      assert.ok(panel.min.y > (stage.high ?? 0.2));
+      assert.ok(Math.abs(panel.min.z - wall) < 1e-5);
+    }
+    assert.equal(things.filter(m => m.name === 'roundSpeaker').length, 2);
+    assert.equal(boards.thing, 'rollScreen');
+    assert.ok(boards.y + boards.from >= 2);
+    assert.ok(boards.y + boards.from + boards.high < over.y + ceilingOf(over));
+  }
+});
+
+test('FB exhibitions upstairs have seats between classes beside the work on display', () => {
+  const building = readBuilding(fb);
+  for (const storey of [1, 2, 3]) {
+    const room = building.rooms.find(r => r.storey === storey && r.name === 'hall'),
+      { fits } = fitRoom(building, room, floorOf(building, room), { isMarked: true }),
+      names = fits.flatMap(f => f.marks.map(m => m.name)),
+      rules = SOUTH_INDOORS.fb.filter(r => r.storey === storey && r.room === room.name),
+      people = readIndoors(building, rules, { seed: 7 });
+    assert.ok(!names.includes('plinth'));
+    assert.ok(names.includes('modelOnPlinth') || names.includes('castOnPlinth'));
+    assert.ok(names.includes('paddedBench'));
+    assert.ok(people.some(part => part.stays.length && part.doors.length && part.count * shareAt(part.day.out, 10) > 0));
+    assert.ok(people.every(part => !shareAt(part.day.out, 23)));
   }
 });
 

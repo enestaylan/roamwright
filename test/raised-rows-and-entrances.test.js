@@ -77,6 +77,34 @@ test('an aisle goes up by half steps, and a row does not', () => {
   assert.equal(plan.heightAt(3, -1.75), 0.4);
 });
 
+test('lit aisle edges replace the stone nosings on the actual steps, straight and curved', () => {
+  for (const radius of [0, 9]) {
+    const shape = { wide: 8, rows: 4, deep: 1, rise: 0.3, aisles: [[0, 1.2]], steps: 2, radius },
+      { heightAt } = rowsPlan(shape),
+      dark = new GB(),
+      stone = new GB(),
+      flame = new GB();
+    raisedRows(dark, shape);
+    raisedRows({ stone, flame }, { ...shape, stepLight: 0xffb45f });
+    assert.equal(stone.drawn + flame.drawn, dark.drawn);
+    const { position } = flame.parts(false),
+      heights = new Set();
+    for (let i = 0; i < position.length; i += 3) {
+      const x = position[i],
+        y = position[i + 1],
+        z = position[i + 2];
+      heights.add(Math.round(y * 100));
+      assert.ok(Math.abs(x) <= 0.62);
+      assert.ok(Math.abs(heightAt(0, -Math.round(y / 0.15) / 2 - 0.01) - y) < 1e-6);
+      assert.ok(Math.abs((radius ? Math.hypot(x, radius - z) - radius : -z) - y / 0.3) < 0.033);
+    }
+    assert.deepEqual(
+      [...heights].sort((a, b) => a - b),
+      [15, 30, 45, 60, 75, 90],
+    );
+  }
+});
+
 test('seats and desks run along the row they stand on, straight or bent', () => {
   const { x, z, turn } = alongRow(10, 5);
   assert.ok(x > 4.7 && x < 5 && z > 1.2 && z < 1.3 && turn === -0.5, 'the ends come forward and turn to the middle');

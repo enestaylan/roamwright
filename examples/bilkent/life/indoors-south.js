@@ -187,6 +187,9 @@ export const SOUTH_INDOORS = {
     { storey: 3, does: 'pass', many: 5 },
   ],
   fb: [
+    betweenClasses(1, 'hall', 2),
+    betweenClasses(2, 'hall', 3),
+    betweenClasses(3, 'hall', 2),
     { room: 'hall', does: 'wait', share: 0.6, hours: open(8.3, 21.5) },
     { room: 'film', ...taughtBy(0), share: 0.55, hours: [[13.4, 0], [13.7, 0.7], [16.5, 0.7], [16.7, 0], [18.7, 0], [19, 1], [21.4, 1], [21.6, 0]] }, // prettier-ignore
     { room: 'north3', does: { listen: 5, chat: 2, type: 2 }, minutes: [15, 60], share: 0.7, hours: JURY },
