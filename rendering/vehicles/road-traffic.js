@@ -10,6 +10,7 @@
 import * as THREE from 'three';
 import { mulberry32 } from '../../math/numbers/random.js';
 import { ROAD_TRAFFIC, createRoadTraffic } from '../../motion/towns/road-traffic.js';
+import { isInReach } from '../../math/numbers/kept-in-reach.js';
 
 /**
  * Default ox coat colours (sRGB hex) assigned randomly to draught teams pulling carts and wagons.
@@ -74,7 +75,6 @@ export function createRoadTrafficRenderer({
 
   const { road: roadOf, setOut, traveller: travellerOf, placeOn, goOn } = createRoadTraffic(trafficOptions),
     trim = trafficOptions.trim ?? ROAD_TRAFFIC.trim,
-    drawnSq = drawnRange * drawnRange,
     raiseSq = raiseRange * raiseRange,
     coats = oxCoats.map(c => (c && c.isColor ? c : new THREE.Color(c))),
     byId = new Map(),
@@ -264,7 +264,7 @@ export function createRoadTrafficRenderer({
         asked = true;
         raise();
       }
-      convoy.near = squared < drawnSq;
+      convoy.near = isInReach(convoy.near, Math.sqrt(squared), drawnRange);
       goOn(convoy, dt, convoys, isTravelling(convoy.rank));
       moveMembers(convoy, i);
     }
