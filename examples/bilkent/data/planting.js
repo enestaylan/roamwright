@@ -28,6 +28,9 @@ export const KINDS = {
   plum: { tree: 'plum', forms: 1 },
   redPlum: { park: 'plum' },
 };
+/** How far from the stem the low boughs reach at the height of a face, metres, of a tree of size 1: nearer to a walk than that none is planted. */
+export const SKIRTS = { cedar: 4.6, spruce: 3, blueSpruce: 3.2, blackPine: 3.4, standingJuniper: 1.6, willow: 4.2, usual: 2.2 };
+
 /** Those that are bushes, and how far from the stem of one nothing else grows, metres. */
 export const BUSHES = { juniper: 1.6, privet: 0.9 };
 

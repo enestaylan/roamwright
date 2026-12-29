@@ -35,6 +35,7 @@ import {
   STANDS,
   TREES_BY_ROADS,
   TREES_BY_WALKS,
+  SKIRTS,
   WOOD,
 } from './data/planting.js';
 import { greenTrees, isPlantedHere, plantGreen } from './green/planting.js';
@@ -89,6 +90,19 @@ const LINES = views.flatMap(({ eye: [x, , z], look: [lx, , lz] }) => {
     return { x: x + (lx - x) * share, z: z + (lz - z) * share, r: 2.5 + i * 0.35 };
   });
 });
+
+// The walks step by step, each step as broad as its walk.
+const steps = new PointBuckets(
+  walks.flatMap(({ line, width }) =>
+    line.slice(1).flatMap(([bx, bz], i) => {
+      const [ax, az] = line[i],
+        count = Math.ceil(Math.hypot(bx - ax, bz - az) / 1.2);
+      return Array.from({ length: count }, (_, k) => ({ x: ax + ((bx - ax) * k) / count, z: az + ((bz - az) * k) / count, r: width / 2 }));
+    }),
+  ),
+  6,
+  ({ r }) => r,
+);
 
 const sizedBy = (random, [least, most]) => least + (most - least) * random();
 
@@ -145,6 +159,12 @@ export function treePlaces(isOpen, seed, clear = []) {
       const kinds = clumps[Math.floor(hash(i, j, 11) * clumps.length)];
       return kinds[Math.floor(random() * kinds.length)];
     };
+  // no bough hangs across a walk where a face goes by
+  const isOffWalks = (name, x, z, size) => {
+      const away = (SKIRTS[name] ?? SKIRTS.usual) * size;
+      return !steps.some(x, z, away, one => Math.hypot(one.x - x, one.z - z) < away + one.r, true);
+    },
+    setBeside = (name, x, z, size) => isOffWalks(name, x, z, size) && set(name, x, z, size);
   for (const { name, x, z, size } of standing) set(name, x, z, size);
   const along = plantWays({
     ways: [
@@ -154,7 +174,7 @@ export function treePlaces(isOpen, seed, clear = []) {
     ],
     ...{ isFree, seed, clear: [...clear, ...LINES, ...standing] },
   });
-  for (const { x, z, kind, size } of along) set(kind, x, z, size);
+  for (const { x, z, kind, size } of along) setBeside(kind, x, z, size);
   // the woods and the greens fill what is left
   const stood = [...standing, ...along],
     stems = new PointBuckets(stood, 8),
@@ -165,7 +185,7 @@ export function treePlaces(isOpen, seed, clear = []) {
       if (stems.some(x, z, room, one => isBy(one, x, z, room)) || kept.some(x, z, 0, one => isBy(one, x, z, one.r), true)) return;
       if (!isFree(x, z)) return;
       stood.push({ x, z });
-      set(ofClump(x, z, clumps), x, z, sized(size));
+      setBeside(ofClump(x, z, clumps), x, z, sized(size));
     };
   for (const wood of WOODS)
     for (const [x, z] of spread(readMapLine(wood), WOOD.apart, random)) if (random() < WOOD.chance) fill(x, z, WOOD, 3);
