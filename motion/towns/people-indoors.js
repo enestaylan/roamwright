@@ -44,8 +44,8 @@ export const INDOORS = Object.freeze({
   look: { at: {}, rest: 'look', minutes: [0.5, 3] },
   paint: { at: {}, rest: 'paint', minutes: [15, 50], isAlone: true },
   make: { at: {}, rest: 'make', minutes: [8, 40], isAlone: true },
-  run: { at: {}, rest: 'run', minutes: [8, 25], isAlone: true },
-  stretch: { at: {}, rest: 'stretch', minutes: [20, 50], isAlone: true },
+  run: { at: {}, rest: 'run', minutes: [8, 25], isAlone: true, dressedFor: 'sport' },
+  stretch: { at: {}, rest: 'stretch', minutes: [20, 50], isAlone: true, dressedFor: 'sport' },
   wait: { at: { phone: 5, chat: 3, read: 1, eat: 1 }, minutes: [2, 10] },
 });
 
@@ -141,6 +141,14 @@ function togetherOf(stays, passing) {
   for (const { spots, wanted } of stays) sizes[Math.min(3, spots.length) - 1] += wanted / spots.length;
   const whole = sizes.reduce((sum, many) => sum + many, 0) || 1;
   return sizes.map(many => many / whole);
+}
+
+// How many of those who come alone and stay are dressed for what they do here, as for sport; nothing where nobody is.
+function dressedOf(stays) {
+  const alone = stays.filter(({ spots }) => spots.length === 1),
+    many = list => list.reduce((sum, { wanted }) => sum + wanted, 0),
+    kitted = alone.filter(({ dressedFor }) => dressedFor);
+  return kitted.length ? { dressed: { for: kitted[0].dressedFor, share: many(kitted) / Math.max(1e-6, many(alone)) } } : {};
 }
 
 // How many of all are there by the hour, and how many of those sit: as full as the rooms are, and those who pass.
@@ -274,8 +282,8 @@ export function readIndoors(building, rows, { seed = 0, doings = INDOORS, kinds 
             const [x, z] = put(seat.x - Math.sin(seat.yaw) * SEAT_BACK, seat.z - Math.cos(seat.yaw) * SEAT_BACK);
             return { x, z, y: building.y + seat.y - SEAT_HEIGHT, yaw: seat.yaw + building.turn, ...(seat.desk && { table: seat.desk + SEAT_HEIGHT - (seat.y - y), aside: 0.45 }) };
           }); // prettier-ignore
-          shares.push({ spots, wanted: (party.length * wanted) / Math.max(1, seats.length) });
-          stays.push({ spots, rest, ...(row.works && { works: row.works }), at: own.at, minutes: row.minutes ?? own.minutes, hours: row.hours, busy: row.busy ?? own.busy, roofed: true, by: frame.into(party[0].x, party[0].z).map(point => put(...point)) });
+          shares.push({ spots, wanted: (party.length * wanted) / Math.max(1, seats.length), dressedFor: own.dressedFor });
+          stays.push({ spots, rest, ...(own.dressedFor && { dressedFor: own.dressedFor }), ...(row.works && { works: row.works }), at: own.at, minutes: row.minutes ?? own.minutes, hours: row.hours, busy: row.busy ?? own.busy, roofed: true, by: frame.into(party[0].x, party[0].z).map(point => put(...point)) });
         } // prettier-ignore
       }
     }
@@ -301,7 +309,10 @@ export function readIndoors(building, rows, { seed = 0, doings = INDOORS, kinds 
       ...{ ways: joinWays(ways), doors, stays, queues, blocks, seed: seed + storey, count: count + passing },
       ...{ floor: building.y + y, walls, raised },
       day: dayOf(seated, passing),
-      manners: { ...PLACE_PEOPLE, together: togetherOf(shares, passing), settlers: count / Math.max(1, count + passing) },
+      manners: {
+        ...{ ...PLACE_PEOPLE, together: togetherOf(shares, passing), settlers: count / Math.max(1, count + passing) },
+        ...dressedOf(shares),
+      },
       seen: 60,
     };
   });

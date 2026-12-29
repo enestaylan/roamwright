@@ -62,6 +62,7 @@ export function partiesOf({ count, from, manners, random, figures = [] }) {
           ph: ownNumber(first + party.members.length, covers, random),
           s: 0.945 + random() * 0.1,
         },
+        ...(party.dressedFor && { dressedFor: party.dressedFor }),
         ...{ kin: parties.length + 1, home: -1, out: 0, steady: false, bag: false },
       },
       n = made++;
@@ -81,6 +82,8 @@ export function partiesOf({ count, from, manners, random, figures = [] }) {
         ...{ size, members: [], settles: random() < manners.settlers, own: random(), pace: lerp(...manners.pace, (random() + random()) / 2) * (size > 1 ? 0.92 : 1) },
         ...{ state: 0, at: null, goal: null, until: 0, isIn: true, chats: false },
       }; // prettier-ignore
+    const { dressed } = manners;
+    if (dressed && party.settles && size === 1 && random() < dressed.share) party.dressedFor = dressed.for;
     for (let i = 0; i < size; i++) join(party, first, covers);
     parties.push(party);
     left -= size;

@@ -93,6 +93,10 @@ test('they stand before what is shown, run on belts, serve at a place of their o
   for (let i = 0; i < 2400; i++) people.update(1 / 20, 12);
   const running = people.figures.filter(({ speed, ground, out }) => out === 1 && speed > 1.9 && ground > 0.1);
   assert.ok(running.length > 0, 'somebody runs on a belt');
+  assert.ok(
+    running.every(({ dressedFor }) => dressedFor === 'sport'),
+    'and none of them in what they came in',
+  );
   const [one] = running,
     [x, z] = [one.ax, one.az];
   people.update(1 / 20, 12);

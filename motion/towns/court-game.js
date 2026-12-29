@@ -56,7 +56,7 @@ export function createCourtGame({ court, many = 5, hours = 1, hour: begins = 12,
     })),
     figures = players.map(({ own }) => ({
       ...{ ax: x, az: z, ground: y, onGround: false, yaw: 0, dir: 0, speed: 0, travel: random() * 1.4, gaze: createGaze() },
-      ...{ role: 'talk', ph: own, s: 0.99 + random() * 0.07, home: 1, out: 1, steady: false, bag: false, play: { as: 'ready', share: 1, beat: 0 } },
+      ...{ role: 'talk', dressedFor: 'sport', ph: own, s: 0.99 + random() * 0.07, home: 1, out: 1, steady: false, bag: false, play: { as: 'ready', share: 1, beat: 0 } },
     })), // prettier-ignore
     ball = { x, y: y + 1, z, on: true },
     score = [0, 0],

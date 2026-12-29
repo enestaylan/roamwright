@@ -170,8 +170,8 @@ export function createPlacePeople({
     isDry = ({ told }) => !isWet || told.roofed;
   function stayFor(party) {
     const isFor = place => {
-      const { spots, rest = 'sit' } = place.told;
-      return place !== party.at && !place.taken && spots.length >= party.size && spots.length <= party.size + 2 && isDry(place) && (party.settles || STANDING.has(rest)) && (rest !== 'talk' || party.size > 1);
+      const { spots, rest = 'sit', dressedFor = party.dressedFor } = place.told;
+      return place !== party.at && !place.taken && dressedFor === party.dressedFor && spots.length >= party.size && spots.length <= party.size + 2 && isDry(place) && (party.settles || STANDING.has(rest)) && (rest !== 'talk' || party.size > 1);
     }; // prettier-ignore
     return drawn(stayPlaces, isFor);
   }
