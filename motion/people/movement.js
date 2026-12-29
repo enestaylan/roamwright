@@ -176,7 +176,7 @@ function comeTo({ t, seconds }) {
  * @param {number} [options.arms=0] Which pair of arms it reaches with, the first or a further one.
  * @param {Array<Array<number[] | null>>} [options.habits] For `stand`: what this one does with their hands, by turns, instead of what anybody does; rows like those of
  *   `HABITS` (crowd-idle.js), the left arm's and the right one's.
- * @param {{ ahead?: number, apart?: number, out?: number }} [options.feet] For `stand`: both feet kept flat on their places, for one who is seen from near by (both-feet.js, `plantBothFeet`);
+ * @param {{ ahead?: number, apart?: number, over?: number, out?: number }} [options.feet] For `stand`: both feet kept flat on their places, for one who is seen from near by (both-feet.js, `plantBothFeet`);
  *   without it the free leg is eased as a crowd's are.
  * @param {number} [options.rests=1] For `stand`: how far over onto the one leg they rest their weight, times what people do on the whole.
  * @param {import('../../runtime/kinds/kinds.js').KindList} [options.list] The world's own list of kinds, where a page has more than one world.
