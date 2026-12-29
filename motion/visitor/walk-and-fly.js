@@ -14,7 +14,7 @@
  *
  * `visitor.arrive({ x, z })` sets them down in flight before a place; a map and a search take the visitor there by it.
  *
- * With a `bird` (`rendering/animals/visitor-bird.js`) one flies as that bird, seen from behind; without, as an eye.
+ * With a `bird` (`rendering/animals/visitor-bird.js`) one flies as that bird and sees its head; without, as an eye.
  *
  * Give it the page's orbit camera (`orbit`) and it rests while the visitor goes about; pressing W, A, S or D sets off from where the
  * camera is, and `end` hands the view back.
@@ -26,7 +26,6 @@
 import { createPlayer } from './player.js';
 import { spaceFlightExtent } from '../solids/spaces.js';
 import { createTouchParts, createWorldControls } from '../../runtime/visitor/world-controls.js';
-import { createBirdReins } from './bird-reins.js';
 import { askBy, createPad } from './walk-keys.js';
 
 const SETS_OFF = new Set(['KeyW', 'KeyA', 'KeyS', 'KeyD']);
@@ -76,8 +75,8 @@ export const VISITOR_PACE = Object.freeze({
  * @param {(isTaken: boolean, isByBrowser: boolean) => void} [options.onMouse] The mouse was taken by the view, or is free again: `isByBrowser` where
  *   the browser freed it, which it does at Esc without telling the key, or as its window lost the keyboard.
  * @param {ReturnType<typeof import('../../runtime/pages/stage-view.js').createStageView>} [options.stage] The page as it is seen, on a phone that turns it on its side.
- * @param {((about: { player: object, input: object, spaces: object, eyeHeight: number }) => object) | null} [options.bird=null] Makes the bird the
- *   visitor is while they fly: `about => createVisitorBird({ ...about, parent: scene })`. The wheel then brings the eye nearer, and X, held, looks about.
+ * @param {((about: { input: object, spaces: object }) => object) | null} [options.bird=null] Makes the bird the
+ *   visitor is while they fly: `about => createVisitorBird({ ...about, parent: scene })`.
  * @param {HTMLElement} [options.root] Where the stick and the buttons are put; the page's body unless given.
  * @param {object} [options.host=globalThis] The browser: its `document`, its window's events and its clock.
  * @returns {{ player: object, bird: object | null, going: () => 'fly' | 'walk' | null, begin: (fly?: boolean) => void, end: () => void,
@@ -104,13 +103,8 @@ export function createWalkAndFly({
 }) {
   const doc = host.document;
   const { player, input, update, applyCamera, look, liftOff } = createPlayer(spaces, { ...VISITOR_PACE, ...pace });
-  const bird =
-    makeBird?.({
-      ...{ player, input, spaces },
-      eyeHeight: pace.eye ?? VISITOR_PACE.eye,
-    }) ?? null;
-  const keys = new Set(),
-    reins = createBirdReins({ make: () => bird, keys, isFlying: () => input.fly && going !== null, turn: look });
+  const bird = makeBird?.({ input, spaces }) ?? null;
+  const keys = new Set();
   const pad = createPad();
   const { stick, knob, hint, lift, rise, sink } = createTouchParts(doc, root),
     isTouched = host.matchMedia?.('(hover: none) and (pointer: coarse)').matches ?? true;
@@ -211,13 +205,12 @@ export function createWalkAndFly({
     bird?.rest();
     become(null);
   }
-  if (bird) canvas.addEventListener('wheel', reins.wheel, { passive: false });
 
   const controls = createWorldControls({
     canvas,
     keys,
     pad,
-    look: reins.look,
+    look,
     isPlaying: () => going !== null,
     onDoubleClick: freeMouse,
     canDoubleSpace: () => going !== null,
@@ -262,14 +255,13 @@ export function createWalkAndFly({
       askBy(input, keys, pad);
       update(seconds);
       applyCamera(camera);
-      reins.update(seconds);
-      reins.applyTo(camera);
+      bird?.update(seconds);
+      bird?.applyTo(camera);
     },
     dispose() {
       end();
       controls.dispose();
       for (const part of [hint, stick, lift]) part.remove();
-      canvas.removeEventListener('wheel', reins.wheel);
       bird?.dispose();
     },
   };

@@ -54,7 +54,8 @@ export const VEHICLE_PLATE = Object.freeze({ own: 9, hired: 10 });
 export const VEHICLE_SIGN = Object.freeze({ blank: 9, taxi: 10, line: 11 });
 
 const NO_MARK = [9, 0, 0],
-  OPEN_MARK = [9, 1, 0]; // no lamp of the vehicle's is over it
+  OPEN_MARK = [9, 1, 0], // no lamp of the vehicle's is over it
+  PAINTED = [VEHICLE_FACE.paint, VEHICLE_FACE.second, VEHICLE_FACE.gloss];
 
 // A place, or a direction, of one frame in another: `e` are a Matrix4's elements.
 const placed = (e, [x, y, z]) => [
@@ -104,7 +105,7 @@ export class VehicleMesh {
    * @param {number[]} normal Its way out, of length one.
    * @param {number} face One of {@link VEHICLE_FACE}.
    * @param {number[]} [mark] `[metres to the nearest gap between two panels, across, up]`; the last two are the place on a plate, a
-   *   lamp or a tyre.
+   *   lamp or a tyre; on paint, where the axles are (`parts`).
    * @returns {number} Its number.
    */
   corner(at, normal, face, mark = this.open ? OPEN_MARK : NO_MARK) {
@@ -170,11 +171,25 @@ export class VehicleMesh {
       normal: new Float32Array(this.normal),
       face: new Uint8Array(this.face),
       wheel: new Float32Array(this.wheel),
-      mark: new Float32Array(this.mark),
+      mark: paintKnowsWheels(this),
       index: this.count > 65535 ? new Uint32Array(this.index) : new Uint16Array(this.index),
       triangles: this.index.length / 3,
     };
   }
+}
+
+// Dirt lies on the paint round the wheels: a painted corner whose mark has no place on it is told where the foremost axle and the last are, metres.
+function paintKnowsWheels({ face, wheel, mark }) {
+  const marks = new Float32Array(mark),
+    axles = wheel.filter((_, i) => i % 3 === 0 && wheel[i + 1] > 0);
+  if (!axles.length) return marks;
+  const [last, first] = axles.reduce(([least, most], z) => [Math.min(least, z), Math.max(most, z)], [Infinity, -Infinity]);
+  face.forEach((of, i) => {
+    if (!PAINTED.includes(of) || marks[i * 3 + 1] || marks[i * 3 + 2]) return;
+    marks[i * 3 + 1] = first;
+    marks[i * 3 + 2] = last;
+  });
+  return marks;
 }
 
 function gridNormals(rows, flip, round) {

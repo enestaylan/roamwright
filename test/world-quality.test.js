@@ -64,8 +64,8 @@ test('a phone opens at Medium, with every part at its least, and says what is re
   const { quality, seen, sun, shadowCfg } = world(t, { device: PHONE });
   assert.equal(seen.name, 'medium');
   assert.equal(sun.shadow.mapSize.x, leastOf('shadow').shadow);
-  assert.equal(shadowCfg.every, leastOf('shadow').every);
-  assert.equal(seen.screen, leastOf('size').screen);
+  assert.equal(shadowCfg.every, leastOf('shadow').shadowEvery);
+  assert.equal(seen.screen, leastOf('size').drawScale);
   assert.equal(seen.clouds, leastOf('air').clouds);
   assert.equal(quality.reducedNow()[0], 'size of the picture');
   assert.equal(quality.reducedNow().length, GIVEN_UP);
@@ -114,7 +114,8 @@ test('a desk opens on High with everything whole, and gives up one part at a tim
     first = givenUp(orders.card.at(-2));
   assert.deepEqual(first, ['shadows'], 'shadows drawn every other frame go first: it gains a frame and is not seen');
   for (const { settings } of DESK_STEPS)
-    for (const figures of settings) assert.ok(!('screen' in figures) && !('world' in figures), "no part makes a desk's picture smaller");
+    for (const figures of settings)
+      assert.ok(!('drawScale' in figures) && !('worldScale' in figures), "no part makes a desk's picture smaller");
 });
 
 test("a desk's Medium is the last setting of every part, and a world's own part comes with both presets", t => {
@@ -125,8 +126,8 @@ test("a desk's Medium is the last setting of every part, and a world's own part 
   quality.chooseQuality('medium');
   assert.equal(seen.level.mirror, false);
   for (const [key, value] of Object.entries(last)) assert.equal(seen.level[key], value, key);
-  assert.equal(seen.post.bloomEvery, last.glowEvery);
-  assert.equal(seen.post.aoEnabled, last.occlusion);
+  assert.equal(seen.post.bloomEvery, last.bloomEvery);
+  assert.equal(seen.post.aoEnabled, last.aoEnabled);
 });
 
 // The figures of every level a page may take by itself, as a world of the engine gets them, with the order Automatic goes in.
@@ -154,7 +155,7 @@ test('Low, Medium, High and what Automatic has between them are what they were: 
       .update(JSON.stringify(figuresOn(aim)))
       .digest('hex')
       .slice(0, 16);
-  assert.deepEqual([print('performance'), print('quality')], ['5f964a02c5fd177e', 'ee0a3bb0aa9a55ef']);
+  assert.deepEqual([print('performance'), print('quality')], ['fceea55da709c67f', '3b904c67ac23d621']);
 });
 
 test('Ultra has every figure of the levels, none at less than High, and Automatic never takes it', () => {
@@ -227,7 +228,7 @@ test('a level of other programs waits until they have linked, and one chosen mea
   const asked = [],
     { quality, seen } = world(t, {
       device: DESK,
-      warm: level => new Promise(done => asked.push({ level, done })),
+      link: (level, signal) => new Promise(done => asked.push({ level, signal, done })),
     });
   quality.chooseQuality('medium');
   assert.equal(seen.name, 'medium');
@@ -237,6 +238,7 @@ test('a level of other programs waits until they have linked, and one chosen mea
   assert.equal(asked[0].level.post, false);
   quality.chooseQuality('high'); // by the programs still in use
   assert.equal(seen.name, 'high');
+  assert.ok(asked[0].signal.aborted);
   asked[0].done();
   await null;
   assert.equal(seen.name, 'high');
@@ -244,4 +246,45 @@ test('a level of other programs waits until they have linked, and one chosen mea
   asked[1].done();
   await null;
   assert.equal(seen.name, 'low');
+});
+
+test('a change from Low to Medium that hangs is given up after some seconds: the picture goes on at Low, the console says so, and it may be asked for again', async t => {
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  const told = t.mock.method(console, 'warn', () => {});
+  let hangs = false,
+    signal = null;
+  const { quality, seen } = world(t, {
+    device: DESK,
+    link: (_, stop) => ((signal = stop), hangs ? new Promise(() => {}) : null),
+  });
+  quality.chooseQuality('low');
+  hangs = true;
+  quality.chooseQuality('medium');
+  t.mock.timers.tick(9000);
+  assert.equal(seen.name, 'low');
+  assert.equal(told.mock.callCount(), 0);
+  t.mock.timers.tick(1500);
+  assert.equal(seen.name, 'low');
+  assert.equal(quality.getName(), 'low');
+  assert.equal(quality.levelNow(), 'low');
+  assert.equal(quality.chosenQuality(), 'low');
+  assert.equal(quality.getLevel().post, false);
+  assert.ok(signal.aborted);
+  assert.match(told.mock.calls[0].arguments[0], /medium is given up.*stays at low/);
+  hangs = false;
+  quality.chooseQuality('medium');
+  assert.equal(seen.name, 'medium');
+  t.mock.timers.tick(20000);
+  assert.equal(told.mock.callCount(), 1);
+});
+
+test('a change whose programs fail is given up at once', async t => {
+  const told = t.mock.method(console, 'warn', () => {}),
+    { quality, seen } = world(t, { device: DESK, link: () => Promise.reject(new Error('the card is gone')) });
+  quality.chooseQuality('medium');
+  quality.chooseQuality('low');
+  await new Promise(setImmediate);
+  assert.equal(seen.name, 'medium');
+  assert.equal(quality.getName(), 'medium');
+  assert.match(told.mock.calls[0].arguments[0], /the card is gone/);
 });

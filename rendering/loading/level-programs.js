@@ -8,7 +8,7 @@
  *
  * ```js
  * const linkLevel = createLevelPrograms({ warmup, scene, camera, sun });
- * await linkLevel({ post: false, shadow: 0 }); // then draw at it
+ * await linkLevel({ post: false, shadow: 0 }); // then draw at it (`createLevelChange` does both, and gives up what takes too long)
  * ```
  *
  * @level part
@@ -26,11 +26,12 @@ export const programsOf = ({ post, shadow }) => `${post ? 'passes' : 'page'}:${s
  * @param {THREE.Scene} o.scene
  * @param {THREE.Camera} o.camera
  * @param {THREE.DirectionalLight} o.sun
- * @returns {(level: { post?: boolean, shadow?: number }) => Promise<void>} Kept once every program of the scene for such a level has linked.
+ * @returns {(level: { post?: boolean, shadow?: number }, signal?: AbortSignal) => Promise<void>} Kept once every program of the scene for such a level has linked; an
+ *   aborted `signal` stops the asking for more.
  */
 export function createLevelPrograms({ warmup, scene, camera, sun }) {
   const passes = new THREE.WebGLRenderTarget(1, 1); // any target: a program is not another one for its size
-  return async function link({ post, shadow }) {
+  return async function link({ post, shadow }, signal) {
     const casts = shadow > 0,
       // the sun is the level's only while the programs are asked for, so that no frame between two slices shows it
       as = work => {
@@ -42,6 +43,9 @@ export function createLevelPrograms({ warmup, scene, camera, sun }) {
           sun.castShadow = was;
         }
       };
-    await Promise.all([warmup.compiledPaced(scene, camera, scene, post ? passes : null, { as }), casts && warmup.warmShadowPass(scene)]);
+    await Promise.all([
+      warmup.compiledPaced(scene, camera, scene, post ? passes : null, { as, signal }),
+      casts && warmup.warmShadowPass(scene, { signal }),
+    ]);
   };
 }

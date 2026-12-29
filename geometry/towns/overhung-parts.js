@@ -24,12 +24,14 @@
 import { dim } from '../../math/numbers/color.js';
 import { mulberry32 } from '../../math/numbers/random.js';
 import { lerp } from '../../math/numbers/scalar.js';
+import { Vector3 } from 'three';
 import { inFrame } from '../builder/assemble.js';
 import { placedPart } from '../builder/placed-part.js';
 import { paint } from '../builder/stuff.js';
 import { leafDoor, windowRows, woodOf } from './front-parts.js';
 import { colorOf, uprightJoint } from './house-parts.js';
 import { rampart } from './rampart.js';
+import { ridgedCover } from './ridged-cover.js';
 import { shaded, stoneOf } from './stonework-parts.js';
 
 const TILE = 0x97573f,
@@ -87,8 +89,10 @@ export const rubbleStorey = placedPart(
     door: [1.15, 0, 10, 'm'], // how wide; 0 for none
     doorHigh: [2.05, 0.5, 10, 'm'],
     doorAside: [0, -50, 50, 'm'],
+    leaf: [null], // the colour of its door; null, dark oak
     wall: [null],
     trim: [null],
+    wood: [null], // of its windows' frames; null, the kit's
     iron: [0x26231f],
     stuff: ['rubble'],
     solid: [true],
@@ -137,7 +141,7 @@ export const rubbleStorey = placedPart(
         ),
         sills = Array.from({ length: storeys }, (_, row) => row * high + own.sills);
       if (!count) continue;
-      windowRows(into, { at: face.at, bone, seed, columns, sills, but, wide: windowWide, high: windowHigh, arched: own.arched, lit: own.lit, bare: own.bare, sill: trim, lintel: trim ?? LINTEL }); // prettier-ignore
+      windowRows(into, { at: face.at, bone, seed, columns, sills, but, wide: windowWide, high: windowHigh, arched: own.arched, lit: own.lit, bare: own.bare, frame: own.wood, sill: trim, lintel: trim ?? LINTEL }); // prettier-ignore
       if (own.bars)
         inFrame(into, { at: face.at, bone }, () => {
           const iron = paint(into, own.iron);
@@ -150,7 +154,7 @@ export const rubbleStorey = placedPart(
         });
     }
     if (own.door)
-      leafDoor(into, { at: faces.front.at, bone, seed, aside: own.doorAside, leaves: own.door > 1.6 ? 2 : 1, wide: own.door, high: own.doorHigh, out: 0.04, jamb: 0.2, jambDeep: 0.24, stone: trim ?? JAMB }); // prettier-ignore
+      leafDoor(into, { at: faces.front.at, bone, seed, aside: own.doorAside, leaves: own.door > 1.6 ? 2 : 1, wide: own.door, high: own.doorHigh, out: 0.04, jamb: 0.2, jambDeep: 0.15, blocks: 6, lintel: 0.24, past: 0.1, step: 0.34, stuff: 'stone', stone: trim ?? JAMB, wood: own.leaf }); // prettier-ignore
     return { ...faces, eaves, solids };
   },
 );
@@ -344,7 +348,7 @@ export const overhungStorey = placedPart(
   },
 );
 
-/** A low roof with a ridge along its longer side, hipped or gabled, on walls or by itself. Joints: `ridge`, its middle; `slope`, before it, for a chimney. */
+/** A low roof with a ridge along its longer side, hipped or gabled, on walls or by itself. Joints: `ridge`, its middle; `slope`, before it, for a chimney; and `covers`, what of it stops a flyer, for `addHouses`. */
 export const ridgedRoof = placedPart(
   'ridgedRoof',
   {
@@ -482,8 +486,15 @@ export const ridgedRoof = placedPart(
         }
       }
     }
-    const [x, , z] = place(0, 0, -broad * 0.2);
+    const [x, , z] = place(0, 0, -broad * 0.2),
+      isWhole = own.detail < PLAIN,
+      inWorld = point => (own.at ? new Vector3(...point).applyMatrix4(own.at).toArray() : point);
     return {
+      covers: ridgedCover({
+        ...{ long, lean, sags: sag > 0.04 && isWhole, caps: own.ridgeTiles && isWhole },
+        eave: (along, side) => inWorld(isWhole ? eave(along, side) : place(along, foot, (side * broad) / 2)), // drawn plainly it hangs nowhere
+        crest: along => inWorld(crest(along)),
+      }),
       ridge: uprightJoint(own, [0, foot + rise - sag, 0], {}, isAlong ? 0 : Math.PI / 2),
       slope: uprightJoint(own, [x + (isAlong ? long * 0.2 : 0), foot + rise * 0.55, z + (isAlong ? 0 : long * 0.2)], { deep: rise + 0.8 }),
     };

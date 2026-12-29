@@ -26,6 +26,7 @@
 import { checkRows } from '../kinds/check-rows.js';
 import { pageElement } from '../pages/page-theme.js';
 import { leavePage, takePage } from '../pages/panel-frame.js';
+import { createTabNote } from '../pages/tab-note.js';
 import { createWorldSearchIndex } from './world-search.js';
 import { createWorldSearchBox } from './world-search-box.js';
 import { addWorldSearchStyle } from './world-search-style.js';
@@ -57,19 +58,9 @@ function readEntries(entries) {
 /** Which places of each name were seen, kept for as long as the tab is open. */
 function keepSeen(host, name, picker) {
   if (!name) return () => {};
-  const key = `${name}:search-seen`;
-  try {
-    picker.importState(JSON.parse(host.sessionStorage.getItem(key)));
-  } catch {
-    // no storage, or not ours: every place is new
-  }
-  return () => {
-    try {
-      host.sessionStorage.setItem(key, JSON.stringify(picker.exportState()));
-    } catch {
-      // no storage: it holds for this page
-    }
-  };
+  const seen = createTabNote({ key: `${name}:search-seen`, getStorage: () => host.sessionStorage });
+  picker.importState(seen.read());
+  return () => seen.keep(picker.exportState());
 }
 
 /**

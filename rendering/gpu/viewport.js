@@ -72,6 +72,40 @@ export function createViewportSizer({
   return { resize, setShare, holdSize, drawnSize };
 }
 
+const TURNS = 0.02; // degrees: a smaller turn of the lens is not seen
+
+/**
+ * The lens a picture is seen through, and the size of its points, which follows from it.
+ *
+ * @param {object} options
+ * @param {import('three').WebGLRenderer} options.renderer
+ * @param {import('three').PerspectiveCamera} options.camera
+ * @param {number} [options.wide=66] How much it sees from the top of a wide picture to the bottom, degrees,
+ * @param {number} [options.tall=76] and of one taller than wide, which sees less to either side.
+ * @returns {{ pointScale: { value: number }, setFov: (degrees: number, force?: boolean) => void, fit: (width: number, height: number, holds?: boolean) => number }}
+ *   `pointScale`: one uniform for every material of points, the pixels a point one metre wide covers one metre away. `setFov` turns the lens; `force`:
+ *   also where it hardly turns. `fit` follows the picture's new shape and gives the lens it has at rest, which it takes unless something `holds` its own.
+ */
+export function createViewLens({ renderer, camera, wide = 66, tall = 76 }) {
+  const pointScale = { value: perspectivePointScale(renderer.domElement?.height || 780, wide) };
+  function setFov(degrees, force = false) {
+    if (!force && Math.abs(camera.fov - degrees) < TURNS) return;
+    camera.fov = degrees;
+    camera.updateProjectionMatrix();
+    pointScale.value = perspectivePointScale(renderer.domElement.height, degrees);
+  }
+  return {
+    pointScale,
+    setFov,
+    fit(width, height, holds = false) {
+      const atRest = width < height ? tall : wide;
+      camera.aspect = width / height;
+      setFov(holds ? camera.fov : atRest, true);
+      return atRest;
+    },
+  };
+}
+
 /** Observe pixel-density changes, including a window moving between displays without a resize.
  * @param {() => void} onChange Called after a density change.
  * @param {Window} [host] Browser window.

@@ -431,7 +431,7 @@ function tailOf({ bones: bones, ph: phase, pitch }, state, { t, seed, brisk, run
       twitch = lash * tip * tip * 0.55 * Math.sin(t * 5.2 + seed * 5) * Math.max(0, Math.sin(t * 1.3 + seed * 3)),
       // up: straight from the root with a hook at the tip; at rest: down along the ground and round
       raise = flag * [1.75, 0.55, 0.2, -0.55][i] + run * [0.55, 0.3, -0.05, -0.2][i] + (1 - run) * lash * [0.1, 0.1, 0, 0][i],
-      laid = rest * [-hips * 0.9 - 0.25, 0.55, 0.42, 0.02][i];
+      laid = rest * [-hips * 0.9 - 0.25, 0.55, 0.42, 0.02][i] + state[LIE] * [0.1, 0.2, 0, 0][i];
     turnTail(
       bones,
       i,

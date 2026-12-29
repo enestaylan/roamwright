@@ -4,7 +4,7 @@ import test from 'node:test';
 import * as THREE from 'three';
 import { addHouses } from '../motion/solids/house-solids.js';
 import { createSpaces } from '../motion/solids/spaces.js';
-import { BIRD_KEYS, WALK_AND_FLY_KEYS, createKeyGuide } from '../runtime/pages/key-guide.js';
+import { WALK_AND_FLY_KEYS, createKeyGuide } from '../runtime/pages/key-guide.js';
 import { createWalkAndFly } from '../motion/visitor/walk-and-fly.js';
 
 function element(tag) {
@@ -143,13 +143,6 @@ test('the guide tells the keys in two columns and brings its style once', () => 
   ]);
   guide.dispose();
   assert.equal(guide.element.gone, true);
-});
-
-test('what the bird adds makes the card no wider', () => {
-  for (const column of [0, 1]) {
-    const longest = lines => Math.max(...lines.map(line => line[column].length));
-    assert.ok(longest(BIRD_KEYS) <= longest(WALK_AND_FLY_KEYS), BIRD_KEYS.map(line => line[column]).join(' | '));
-  }
 });
 
 test('a visitor who arrives at a place is in flight before it, over what stands about, and looks at it', () => {

@@ -12,10 +12,16 @@
  */
 
 /**
- * Share an upload budget across temporary zero-range draws and direct buffer
- * writes. Call frameDrawn() after each render. frameShare() returns the current
- * byte budget (and is handed back, for uploaders that split what exceeds it) and
- * painted() resolves after the browser has painted.
+ * Shares what a frame may hand over between temporary draws of no range and writes straight into the buffers.
+ * @param {object} options
+ * @param {() => Promise<unknown>} options.painted Kept once the browser has painted.
+ * @param {() => number} options.frameShare The bytes a frame may hand over now.
+ * @returns {object} The share, in bytes: `frameShare()` is all of it, `shareLeft()` what is left, `frameFull()` whether none is; `countHanded(bytes)` takes
+ *   from it, `nextShare(paint)` promises the next frame's, and `frameDrawn()`, after each frame, gives it.
+ *   The work: `handToCard(roots, signal)` promises when all of `roots` is on the card; `paced(steps, signal)` runs a generator that yields
+ *   the bytes it wrote at each step, a share a frame, and `drain(steps, signal)` runs one to its end at once.
+ *   `heldBytes(geometry)` is what a geometry has still to hand over, `hasPending()` whether any work waits, `anyFrameDrawn()` whether a frame has
+ *   been drawn yet, and `framesDrawn()` how many, for work worth doing once a drawn frame and not at every step of the world.
  */
 export function createHandOver({ painted, frameShare }) {
   let handing = Promise.resolve();
@@ -157,6 +163,7 @@ export function createHandOver({ painted, frameShare }) {
     frameDrawn,
     frameFull,
     frameShare,
+    framesDrawn: () => drawn,
     handToCard,
     hasPending,
     heldBytes,

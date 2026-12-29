@@ -57,7 +57,7 @@ function hangTramLine({ uniforms, group, ...line }) {
  * @param {number} [o.taken=0.72] The share of the parking bays that are taken.
  * @param {(leg: object) => boolean} [o.parks] In which streets of the plan cars stand at the kerbs; wherever there are bays unless given.
  * @param {number} [o.reach=1] How far the vehicles' finer forms reach, in shares of the usual.
- * @param {import('./vehicle-material.js').VehicleHabits} [o.habits] How their plates are lettered and how dirty they are.
+ * @param {import('./vehicle-material.js').VehicleHabits} [o.habits] What the signs and plates of its vehicles say and how dirty they are.
  * @param {THREE.Object3D} o.group Where it is added.
  * @param {object} o.uniforms What the town's surfaces share (`cityUniforms`).
  * @param {object} o.glassUniforms What its windows share (`cityGlassUniforms`).
@@ -107,7 +107,7 @@ export function createCityTraffic({
     fleet = null,
     view = null;
   const ready = Promise.all([orderVehicles(pool), overFrames(goneAbout()), beams.ready()]).then(([made]) => {
-    fleet = createVehicleFleet({ group, uniforms: glassUniforms, ...made, warm: first.draw, habits });
+    fleet = createVehicleFleet({ group, uniforms: glassUniforms, ...made, warm: first.draw, ...habits });
     fleet.setReach(reach * share);
     view = createStreetTrafficView({
       ...{ fleet, traffic, heightAt, beams, seed },

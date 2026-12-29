@@ -36,7 +36,8 @@ const HELD_BACK = 2.5, // frames that come this many times slower than they cost
   HELD_MS = 60000, // a level that has held for so long is where the next page opens, and what was missed before is forgotten
   SETTLE_MS = 3000, // allow uploads and shader compilation to settle after reconfiguration
   LEVEL_SETTLE_MS = 500, // a step on a ladder has little of either
-  ARRIVAL_SETTLE_MS = 10000; // initial asset uploads may take longer than a preset change
+  ARRIVAL_SETTLE_MS = 10000, // initial asset uploads may take longer than a preset change
+  GIVEN_UP_MS = 60000; // after a level could not be made ready nothing is timed, and so no other is tried, for so long
 
 /**
  * Fits the quality preset (and, optionally, the share of the picture the world is drawn at) to what the device holds, by timing
@@ -298,6 +299,16 @@ export function createQualityFit({
     if (renew && isByHand(to) !== isByHand(levelNow())) renew(to);
     else change(to);
   }
+  // What a level draws with could not be made ready: the page goes on at `level`, the one it has, chosen as before.
+  function stayAt(level, chosen) {
+    if (levels.includes(level) && levels.indexOf(fit.level) > levels.indexOf(level))
+      patience.missed(levels.indexOf(fit.level), { inVain: true }); // it is long before it is tried again
+    Object.assign(fit, { level, chosen, wanted: null });
+    if (!chosen) fit.suggested = level;
+    onTrial();
+    rest(GIVEN_UP_MS);
+    emit('quality', presetOf(level));
+  }
   // How long the graphics card worked on the frame timed last, in milliseconds; null until one has been timed.
   const cardTime = () => fit.card ?? null;
   // The preset chosen by hand, if one was.
@@ -495,6 +506,7 @@ export function createQualityFit({
     recommendedQuality,
     settleQuality,
     startQuality,
+    stayAt,
     suggestedQuality,
     rest,
   };

@@ -21,6 +21,7 @@ const UNDER = 2.4, // how far under the skin the shell of hair lies where none g
   BURIED = 0.75, //   and for the skin under it to be left out
   KEPT = 0.6, // how much of its own a point keeps in that: a beard goes up to the lips' red
   COVERS = [0.12, 0.7], // between which thicknesses the hair comes to cover the skin under it, near by
+  ROOTS_OVER = 60, // how high over the brow a fringe has its roots (millimetres)
   ROUNDED = 2; // how often how thick hair stands is evened out among neighbours: what is finer than the net would tear its edge
 
 // The points next to each of a net's, kept by the net.
@@ -184,9 +185,33 @@ const FALL = { round: 9, rows: 5, from: 98, wide: 80, deep: 98, top: 26 },
  */
 const falls = (cut, { length = 1 }) => !(cut.hang && cut.hang !== 'bun') && !cut.held && cut.long(60, 40, -40) * length >= 100;
 
+const CURTAIN = { columns: 15, opens: [0.05, 0.4], out: 12, narrows: 0.04, rises: 0.12, tucked: 3, nape: 2 }; // a sheet that goes on round to the cheeks: its upright rows, between which shares of its
+//   length it opens from the ears to there, how much nearer the head it lies before the ears (millimetres), by how much of the way round it closes
+//   again below, and by how much of its length it is shorter in front, where no `level` cuts it; its upper
+//   edge is tucked in by `tucked` alone, and it falls straight but for `nape` (millimetres), as combed hair of today does
+const TAIL_SPREAD = 1.35; // how many times as broad a tail is seen from farther off as the cord of it, where the cut says how stout it is
+const BUN = { rows: 6, round: 9, across: 21, deep: 15, back: 12 }; // how a bun is parted, and half its breadth, half its depth and how far behind its tie it sits (millimetres)
+
+/**
+ * How thick the hair of a fringe lies over the bare brow, where a cut has one that is cut to a line there (`also`, with a `level`).
+ * @param {object} cut - A row of hair-cuts.js.
+ * @param {number} x - A place of the head; `y` and `z` likewise (millimetres).
+ * @param {number} y
+ * @param {number} z
+ * @returns {number} 0 to 1.
+ */
+function overBrow(cut, x, y, z) {
+  if (z < 0) return 0;
+  let thick = 0;
+  // it hangs from the roots over it
+  for (const { level, within } of cut.also ?? [])
+    if (level !== undefined) thick = Math.max(thick, sstep(level - 5, level + 5, y) * (within?.(x, Math.max(y, ROOTS_OVER), z) ?? 1));
+  return thick;
+}
+
 /**
  * What hangs from a head: long hair as one sheet round the back of the head from ear to ear, a tail or a plait as a narrow fall.
- * @param {object} cut - A row of hair-cuts.js.
+ * @param {object} cut - A row of hair-cuts.js; its `curtain` is how far round from behind the sheet hangs (degrees).
  * @param {object} hair - Whose hair it is (person-hair.js, HairLook).
  * @param {object} o
  * @param {function(number[], number[], number[], number, number, number, number): number} o.add Adds a point of the head: its place, the way out there, its colour, tag, two bones and the first one's share.
@@ -220,12 +245,27 @@ function hang(cut, hair, { add, warp, corners }) {
             corners.push(grid[(row - 1) * columns + column - 1], grid[(row - 1) * columns + column], grid[row * columns + column]);
         }
     };
+  const stout = cut.stout ?? 1;
+  if (cut.hang === 'bun' && cut.stout) {
+    const [tx, ty, tz] = cut.tie;
+    net(BUN.rows, BUN.round, (t, u) => {
+      const [up, round] = [Math.cos(t * Math.PI), u * Math.PI * 2],
+        r = Math.sin(t * Math.PI),
+        n = [r * Math.sin(round), up, -r * Math.cos(round)];
+      return {
+        p: [tx + n[0] * BUN.across * stout, ty + n[1] * BUN.across * stout, tz - (BUN.back - n[2] * BUN.deep) * stout],
+        n,
+        shade: 0.94 + 0.08 * Math.sin(t * 17 + u * 9),
+      };
+    });
+    return;
+  }
   if (cut.hang && cut.hang !== 'bun') {
     const long = (cut.tail ?? 270) * length,
       [tx, ty, tz] = cut.tie;
     net(5, 6, (t, u) => {
       const a = u * Math.PI * 2,
-        r = lerp(11, 7, t);
+        r = lerp(11, 7, t) * stout * (cut.stout ? TAIL_SPREAD : 1);
       return {
         p: [tx + Math.sin(a) * r, ty - long * t, tz - 9 - 14 * Math.sin(Math.min(1, t * 2.2) * 1.57) - Math.cos(a) * r],
         n: [Math.sin(a), 0, -Math.cos(a)],
@@ -236,12 +276,16 @@ function hang(cut, hair, { add, warp, corners }) {
   }
   if (!falls(cut, hair)) return;
   const long = cut.long(60, 40, -40) * length;
-  net(FALL.rows, FALL.round, (t, u) => {
-    const a = lerp(-FALL.from, FALL.from, u) * (Math.PI / 180) * 1.05,
+  const { curtain } = cut,
+    rises = !curtain ? 0.5 : cut.level === undefined ? CURTAIN.rises : 0;
+  net(FALL.rows + (curtain ? 1 : 0), curtain ? CURTAIN.columns : FALL.round, (t, u) => {
+    const from = curtain ? lerp(Math.min(FALL.from, curtain), curtain, sstep(...CURTAIN.opens, t)) * (1 - CURTAIN.narrows * t) : FALL.from,
+      a = lerp(-from, from, u) * (Math.PI / 180) * 1.05,
+      fore = curtain ? Math.max(0, -Math.cos(a)) : 0, // how far before the ears it lies
       off = cut.full * volume * 0.7,
       edge = Math.abs(u - 0.5) * 2,
-      y = Math.max(cut.level ?? -Infinity, FALL.top - (long - 60) * t * (1 - 0.5 * edge ** 3)), // shortest before the ears
-      out = off + (t ? 4 : -14) + NAPE * sstep(-30, -100, y), // its upper edge is tucked under the hair of the head
+      y = Math.max(cut.level ?? -Infinity, FALL.top - (long - 60) * t * (1 - rises * edge ** 3)), // shortest before the ears
+      out = off + (t ? 4 : curtain ? -CURTAIN.tucked : -14) + (curtain ? CURTAIN.nape : NAPE) * sstep(-30, -100, y) - CURTAIN.out * fore, // its upper edge is tucked under the hair of the head
       p = [Math.sin(a) * (FALL.wide + out), y, -Math.cos(a) * (FALL.deep + out) + 12 * edge];
     for (let k = 0; k < 12 && hair.over?.(p, off + 6); k++);
     return {
@@ -250,7 +294,7 @@ function hang(cut, hair, { add, warp, corners }) {
       shade: lerp(1, 0.82, t) * (0.9 + 0.12 * Math.sin(u * 40)),
     };
   });
-  if (cut.fore)
+  if (cut.fore && !curtain)
     for (const side of [-1, 1])
       net(FORE.rows, 3, (t, u) => {
         const fore = (u - 0.5) * side * (t < 0.3 ? lerp(0.35, 1.5, t / 0.3) : lerp(1.5, 0.6, (t - 0.3) / 0.7)), // from its hinder edge to the one toward the face
@@ -265,4 +309,4 @@ function hang(cut, hair, { add, warp, corners }) {
       });
 }
 
-export { ROOTED, SHADOWED, evened, falls, hang, jawed, lockAt, parted, raisedAt, shellOver };
+export { ROOTED, SHADOWED, evened, falls, hang, jawed, lockAt, overBrow, parted, raisedAt, shellOver };

@@ -13,7 +13,9 @@ import { BEARDS, CUTS, MOUSTACHES } from './hair-cuts.js';
 import { AGES } from './hand-part.js';
 import { headWarp } from './head-traits.js';
 import { lidsAtRest } from './person-eyes.js';
+import { cutOf } from './hair-choice.js';
 import { rootsOf } from './hair-shade.js';
+import { fromAfar } from './hair-single.js';
 import { personOf } from './person-of.js';
 import { sizeAtAge } from './size-at-age.js';
 
@@ -27,6 +29,8 @@ const GROWS = [
     [17, 1],
   ],
   CHILD = [11, 17], // the years over which a child's face becomes a grown one's
+  UNDER = { combed: 0.08, feathered: [0.6, 0.95] }, // how light the skin is under the thickest of hair combed to one surface, and of dark and of fair hair with a feathered line,
+  FAIR = [0.05, 0.3], //   between which lightnesses hair passes from dark to fair (linear)
   NONE = ['bald', 'none', 'shaved'],
   COLOURS = ['colour', 'browColour', 'beardColour', 'moustacheColour', 'lashColour', 'cord'];
 
@@ -61,7 +65,13 @@ const inkedFace = (face, hair) => ({
   ...colours(face, ['skin', 'lips', 'iris', 'teeth']),
   hair: hair.colour,
   roots: rootsOf(hair),
-  ...(hair.quiff && { underHair: 0.08 }),
+  // (between grey locks one sees more grey ones)
+  ...(cutOf(hair)?.feathered && {
+    hair: fromAfar(hair.colour, hair.grey),
+    fineRoots: true,
+    underHair: lerp(...UNDER.feathered, sstep(...FAIR, fromAfar(hair.colour, hair.grey)[1])),
+  }),
+  ...(hair.quiff && { underHair: UNDER.combed }),
   brows: browsOf(hair),
   browColour: hair.browColour ?? hair.colour,
 });

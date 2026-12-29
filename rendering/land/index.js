@@ -10,6 +10,7 @@ export { STRATA_ROCK, createStrataRock } from './strata-rock.js';
 export { meshTalusStones } from './strata-talus.js';
 export { GROUND_DRAPE_FRAGMENT, createGroundDrape, createGroundDrapeMaterial } from './ground-drape.js';
 export { layRoads } from './road-ribbons.js';
+export { laySteppedStreets } from './stepped-streets.js';
 export { landscapeCover } from './landscape-cover.js';
 export { groundGritGLSL } from './ground-grit.js';
 export { landscapeGrainGLSL, panelAtlasGLSL } from './landscape-grain.js';

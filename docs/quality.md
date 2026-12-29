@@ -4,12 +4,13 @@ A picture is made of parts that cost and parts that are seen, and they are not t
 
 ## At which level you use it
 
-| You have                           | You do                                                                                                                                                                                   |
-| ---------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| a world of the engine              | nothing: `createWorldQuality` (`rendering/world/world-quality.js`) opens on the level guessed for the device, times two frames a second and moves the level until sixty hold             |
-| other levels, or parts of your own | the same with `levels`, `phone`, `ladder` and `onLevel`                                                                                                                                  |
-| a loop and presets of your own     | `createQualityFit` (`runtime/device/quality-fit.js`), which chooses, and `createQualityStore` (`runtime/device/quality-store.js`), which keeps the visitor's choice until they change it |
-| a question: what should go first?  | the table below, or one of your own world by `runQualityTable` (`tools/quality-table.cjs`)                                                                                               |
+| You have                           | You do                                                                                                                                                                                                                                                                                                                              |
+| ---------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| a world of the engine              | nothing: `createWorldQuality` (`rendering/world/world-quality.js`) opens on the level guessed for the device, times two frames a second and moves the level until sixty hold                                                                                                                                                        |
+| other levels, or parts of your own | the same with `levels`, `phone`, `ladder` and `onLevel`                                                                                                                                                                                                                                                                             |
+| a picture and passes of your own   | `createQualityLevels` (`runtime/device/quality-levels.js`): one table of what each level draws with, and the level kept in the browser; and `createLevelFit` (`rendering/picture/level-fit.js`), which puts the one that holds to use. On a phone `createLevelPace` (`rendering/picture/level-pace.js`) keeps the frames even at it |
+| a loop and presets of your own     | `createQualityFit` (`runtime/device/quality-fit.js`), which chooses, and `createQualityStore` (`runtime/device/quality-store.js`), which keeps the visitor's choice until they change it                                                                                                                                            |
+| a question: what should go first?  | the table below, or one of your own world by `runQualityTable` (`tools/quality-table.cjs`)                                                                                                                                                                                                                                          |
 
 ## The levels, and what holds on every one of them
 
@@ -50,7 +51,7 @@ A visitor chooses between Automatic, which is the default, and four levels. They
 
 **Automatic** follows the device: it opens on what is guessed for it, or on what held on the last visit, and moves by the frames. **A level chosen by hand** is kept in the browser, stands still however slow it is, and is there on the next visit; choosing Automatic again takes the kept choice away. Where the browser keeps nothing a choice holds for the page. The settings name both: `Automatic (Medium)`, and in one line what is reduced now.
 
-**A level that needs other programs waits for them.** Whether the picture goes through passes and whether the sun throws shadows decide which program each material is drawn by, so the last steps down to Low ask for a second one of every material. Drawn at once, the next frame waits for them all: a town's stood still for one second on a free computer and for twelve on a busy one. The world goes on at the level it has while they link and changes when they are there (`createLevelPrograms`, `rendering/loading/level-programs.js`; with parts of your own, the `warm` of `createWorldQuality`).
+**A level that needs other programs waits for them.** Whether the picture goes through passes and whether the sun throws shadows decide which program each material is drawn by, so the last steps down to Low ask for a second one of every material. Drawn at once, the next frame waits for them all: a town's stood still for one second on a free computer and for twelve on a busy one. The world goes on at the level it has while they link and changes when they are there (`createLevelPrograms`, `rendering/loading/level-programs.js`; with parts of your own, the `link` of `createWorldQuality` or `createLevelFit`). A change that is not ready after ten seconds, or that fails, is given up: the picture stays at the level it has, the console says so, and Automatic tries no other for a minute (`createLevelChange`, `rendering/picture/level-change.js`). A choice made by hand is kept all the same, and the next visit opens on it.
 
 Everything below is about Automatic, but for [Ultra](#ultra-the-level-that-holds-nothing-back), which only a hand can choose.
 
@@ -280,7 +281,7 @@ Give the page's contract the steps of your picture, each from full to least, and
 import { createPageContract } from 'roamwright/runtime/pages/page-contract.js';
 
 const STEPS = [
-  { name: 'size', settings: [{ screen: 1 }, { screen: 0.75 }] },
+  { name: 'size', settings: [{ drawScale: 1 }, { drawScale: 0.75 }] },
   { name: 'shadow', settings: [{ shadow: 2048, range: 85 }, { shadow: 768, range: 28 }] },
 ];
 const drawn = {}; // what your own renderer reads
@@ -295,7 +296,7 @@ window.HARBOUR = createPageContract({
     full: { size: 0, shadow: 0 },
     use(place, share = 1) {
       for (const { name, settings } of STEPS) Object.assign(drawn, settings[place[name]]);
-      drawn.screen *= share;
+      drawn.drawScale *= share;
     },
     people: () => [{ x: 0, y: 0, z: -4, height: 1.7 }], // who is near, so that faces weigh more
   }),

@@ -57,6 +57,7 @@ const AROUND = {
   scene: () => new THREE.Scene(),
   seconds: () => 1.5,
   onFrame: () => work => work(1.5),
+  temporalAA: () => ({ carryHistory() {} }),
   assert: () => assert,
   beetles: () => ({ begin() {}, place() {}, end() {} }),
   town: () => ({ stone: new GB(), Y: groundAt }),
@@ -147,6 +148,11 @@ const AROUND = {
   // the whole of it, for what is stood in it and for whoever measures it
   world: () => ({
     ...{ worldGroup: new THREE.Group(), land: { groundAt } },
+    ...{
+      stuffs: { materials: { cloth: new THREE.MeshStandardMaterial(), glass: new THREE.MeshStandardMaterial() } },
+      ground: groundAt,
+      workers: null,
+    },
     ...{ camera: new THREE.PerspectiveCamera(), canvas: document.querySelector('canvas'), renderer: rendererOf() },
     ...{ picture: { memory: () => ({ meshes: 0, textures: 0, targets: 0 }) }, quality: { byHand: { steps: [], start: {}, use() {} } } },
   }),
@@ -205,6 +211,10 @@ const AROUND = {
   }),
   self: () => ({ addEventListener() {}, postMessage() {} }),
   state: () => ({ quality: 'high' }),
+  // a level of quality, as `createQualityLevels` and `createLevelFit` have given it
+  levels: () => ({ device: { aim: 'performance' }, presets: { high: {} } }),
+  fit: () => ({ cardTime: () => 8 }),
+  figures: () => ({ worldScale: 1, worldLeast: 0.7 }),
   store: () => ({ keptChoice: () => null, keptFit: () => null, keptOnce: () => null, keptScale: () => null }),
   sceneDepth: () => ({ uSoft: { value: 0 } }),
   // the guides'
@@ -308,6 +318,7 @@ beforeEach(() => {
     innerWidth: 1280,
     innerHeight: 800,
     devicePixelRatio: 1,
+    screen: { width: 1280, height: 800 },
   });
 });
 afterEach(() => {

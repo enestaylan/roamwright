@@ -35,6 +35,18 @@ const IRON = C(0x4a4743),
 const lie = (faces, [u0, u1], [o0, o1], up) =>
   faces.face([[u0, up, o1], [u1, up, o1], [u0, up, o0], [u1, up, o0]], [[u0, o1], [u1, o1], [u0, o0], [u1, o0]]); // prettier-ignore
 
+const HIGH = 0.026, // metres a sheet of steel lies over the road
+  NOSE = 0.022, // metres over which its edge is worn down
+  CORNER = 0.13; // metres round which its corners go
+
+// The front half of a sheet's outline from its left to its right, `[u, out]` metres about its middle; turned about, it is the back.
+function sheetOf([long, deep], chance) {
+  const [u, out] = [long / 2, deep / 2],
+    corner = [0, 0.4, 0.8, 1.2, Math.PI / 2].map(turn => [CORNER * (1 - Math.cos(turn)), CORNER * (1 - Math.sin(turn))]),
+    along = [0.25, 0.5, 0.75].map(share => [-u + CORNER + (long - 2 * CORNER) * share, out + (chance() - 0.5) * 0.02]);
+  return [...corner.map(([a, b]) => [-u + a, out - b]), ...along, ...corner.reverse().map(([a, b]) => [u - a, out - b])];
+}
+
 /** What each kind is built by: the faces, their frame set, and the row of what is told of it. */
 export const STREET_IRON = Object.freeze({
   /** Bars over a shaft, in `bays` side by side: `size`, its length and depth, metres. */
@@ -76,29 +88,59 @@ export const STREET_IRON = Object.freeze({
     faces.slab([0.07, 0.19], [0.026, 0.036], [out - 0.34, out - 0.3], SIDE.noBack);
     for (const at of [-out + 0.3, out - 0.3]) faces.slab([u - 0.03, u + 0.03], [0.02, 0.04], [at - 0.07, at + 0.07], SIDE.noBack);
   },
-  /** Sheets of steel over a trench, their edges bedded in tar: `count` side by side, each of `size` metres. */
+  /** Sheets of steel over a trench, bedded in tar: `count` side by side, each of `size` metres, no two laid quite straight and their edges and corners worn round. */
   roadPlate(faces, { size: [long, deep] = [1.55, 2.9], count = 2, pick }) {
-    const whole = count * long;
-    faces.use(SURFACE.asphalt, TAR, 0.9);
-    for (const [across, along] of [
-      [-1, 0],
-      [1, 0],
-      [0, -1],
-      [0, 1],
-    ]) {
-      // prettier-ignore
-      const [u, out] = [whole / 2, deep / 2],
-        rim = 0.22;
-      if (across) faces.face([[across * u + (across < 0 ? -rim : 0), across < 0 ? 0.004 : 0.024, out], [across * u + (across < 0 ? 0 : rim), across < 0 ? 0.024 : 0.004, out], [across * u + (across < 0 ? -rim : 0), across < 0 ? 0.004 : 0.024, -out], [across * u + (across < 0 ? 0 : rim), across < 0 ? 0.024 : 0.004, -out]]); // prettier-ignore
-      else faces.face([[-u - rim * 0.6, along < 0 ? 0.024 : 0.004, along * out + (along < 0 ? 0 : rim)], [u + rim * 0.6, along < 0 ? 0.024 : 0.004, along * out + (along < 0 ? 0 : rim)], [-u - rim * 0.6, along < 0 ? 0.004 : 0.024, along * out - (along < 0 ? rim : 0)], [u + rim * 0.6, along < 0 ? 0.004 : 0.024, along * out - (along < 0 ? rim : 0)]]); // prettier-ignore
-    }
+    const chance = mulberry32(Math.floor(pick * 9973) + 71);
     for (let i = 0; i < count; i++) {
-      const from = -whole / 2 + i * long;
-      faces.use(SURFACE.steel, (i + Math.floor(pick * 7)) % 3 ? RUST : IRON, 0.75);
-      faces.slab([from + 0.006, from + long - 0.006], [0, 0.026], [-deep / 2, deep / 2], SIDE.noBack);
+      const middle = [(i - (count - 1) / 2) * (long + 0.02), (chance() - 0.5) * 0.12],
+        turn = (chance() - 0.5) * 0.03,
+        sheet = sheetOf([long, deep], chance),
+        edge = [...sheet, ...sheet.map(([u, out]) => [-u, -out])].map(([u, out]) => [
+          middle[0] + u - out * turn,
+          middle[1] + out + u * turn,
+        ]),
+        // out of its edge at each corner of the outline, of length one
+        ways = edge.map((_, k) => {
+          const [[u0, o0], [u1, o1]] = [edge.at(k - 1), edge[(k + 1) % edge.length]],
+            far = Math.hypot(u1 - u0, o1 - o0);
+          return [(o0 - o1) / far, (u1 - u0) / far];
+        }),
+        beyond = by =>
+          edge.map(([u, out], k) => {
+            const far = by();
+            return [u + ways[k][0] * far, out + ways[k][1] * far];
+          }),
+        // a ring of faces from one line round the sheet to a wider one, which looks `up` where it begins and `down` where it ends
+        ring = (inner, outer, [high, low], [first, then]) =>
+          edge.forEach((_, k) => {
+            const next = (k + 1) % edge.length,
+              looks = (at, up) => [ways[at][0] * Math.sqrt(1 - up * up), up, ways[at][1] * Math.sqrt(1 - up * up)],
+              four = [outer[k], outer[next], inner[k], inner[next]];
+            faces.face(
+              four.map(([u, out], c) => [u, c < 2 ? low : high, out]),
+              four,
+              [looks(k, then), looks(next, then), looks(k, first), looks(next, first)],
+            );
+          });
+      const bed = beyond(() => 0.1 + 0.2 * chance()),
+        nose = beyond(() => NOSE);
+      faces.use(SURFACE.asphalt, TAR, 0.9);
+      ring(edge, bed, [0.012, 0.003], [0.98, 1]);
+      const colour = (i + Math.floor(pick * 7)) % 3 ? RUST : IRON;
+      faces.use(SURFACE.steel, colour, 0.75);
+      for (let k = 0; k + 1 < sheet.length; k++) {
+        const four = [edge[k], edge[k + 1], edge.at(-1 - k), edge.at(-2 - k)];
+        faces.face(four.map(([u, out]) => [u, HIGH, out]), four); // prettier-ignore
+      }
+      faces.use(
+        SURFACE.steel,
+        colour.map((part, k) => part * 0.6 + STEEL[k] * 0.4),
+        0.5,
+      ); // wheels keep its edge a little brighter
+      ring(edge, nose, [HIGH, 0.01], [1, 0.5]);
       faces.use(SURFACE.paint, DARK, 0);
       for (const out of [-deep / 2 + 0.2, deep / 2 - 0.2])
-        lie(faces, [from + long / 2 - 0.03, from + long / 2 + 0.03], [out - 0.03, out + 0.03], 0.028); // the holes it is lifted by
+        faces.drum([middle[0] - out * turn, HIGH - 0.004, middle[1] + out], 0.006, [0.03, 0.03], 10); // the holes it is lifted by
     }
   },
   /** What was sprayed on the ground before somebody digs: a dashed line with an arrow, `long` metres, and a cross stroke. */

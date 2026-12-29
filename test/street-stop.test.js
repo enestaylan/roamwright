@@ -34,6 +34,20 @@ test('a stop stands on the pavement, as long as it is told, and is a post alone 
   assert.ok(post.high[0] - post.low[0] < 0.2 && post.high[1] > 2.5);
 });
 
+test('its roof has the colour it is told, and it stands without its post where it is told so', () => {
+  const coloursOf = form => {
+      const faces = new CityFaces();
+      faces.place({ x: 0, y: 0, z: 0, ax: 1, az: 0, nx: 0, nz: 1 });
+      buildStop(faces, form);
+      const { paint } = faces.parts();
+      return new Set(Array.from({ length: paint.length / 4 }, (_, i) => paint.slice(i * 4, i * 4 + 3).join()));
+    },
+    plain = coloursOf({}),
+    covered = coloursOf({ cover: [1, 0, 0] });
+  assert.ok([...covered].some(colour => !plain.has(colour)));
+  assert.ok(built({ post: false }).faces < built({}).faces);
+});
+
 test('who waits has a seat or a place of their own under the roof or by it', () => {
   const { sits, stands } = stopPlaces();
   assert.ok(sits.length > 2 && stands.length > 4);

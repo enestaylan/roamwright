@@ -168,7 +168,7 @@ function buildBody(kit, look, seed, lod) {
     mail = !lod && look.mail ? C(0x737478) : null;
   const cloth = KIND[look.cloth] ?? KIND.wool,
     robe = face
-      ? clothesOf(look, look.faceSeed ?? seed, kit.kinds).some(worn => worn.cut === 'robe')
+      ? clothesOf(look, look.dressSeed ?? look.faceSeed ?? seed, kit.kinds).some(worn => worn.cut === 'robe')
       : look.garb === 'robe' || look.garb === 'gown',
     jerkin = look.garb === 'leather' && !look.bare,
     upperTo = jerkin ? JERKIN_HEM : BELT_Y, // how far down the trunk what is worn above the belt reaches
@@ -348,7 +348,9 @@ function buildBody(kit, look, seed, lod) {
  * Optional anatomy on a look: `limbFolds` gives the signed forward bend, in figure metres,
  * halfway down each forearm and shin (left, right). Endpoints keep their solved hand and foot placements.
  * `legEnd` ends both legs at the knee or ankle; `onearm: 'shoulder'` ends the left arm at the shoulder.
- * A numeric `faceSeed` keeps bone structure, eye colour and default cut across outfits with different body seeds.
+ * A numeric `faceSeed` keeps bone structure, eye colour and default cut across outfits with different body seeds, and a `dressSeed` one set of clothes
+ * across faces: what is left to chance in how they are cut and sewn goes by the face where nothing is said. `handAge` is how old their hands are, 0 to 1,
+ * where those do not go by the face.
  * `barefoot` builds bare feet and `legs: 'bare'` also exposes the legs. A long cut with `helmHair`
  * hangs below a helmet; with `laid` the fall of long hair is laid out on the ground past the crown, for a figure that lies on its
  * back (figure-hair-far.js LAID). A head preset can omit its lower jaw with `jawless`. A look's `child` gives the face a child's
@@ -364,6 +366,10 @@ function buildBody(kit, look, seed, lod) {
  *   innermost first, each as `{ cut, colour }` with a garment's name (garment-kinds.js, GARMENTS, or one told of) and any of its own numbers,
  *   `cloth` (another stuff than it is usually of), `worn` (0 new, 1 rubbed and dusty), and `studs`, `buttons` or a cloak's `clasp`,
  *   each the colour of its metal. Default: a tunic, hose and boots.
+ * @param {boolean | object} [kit.profile] - Whether every face has a natural profile, each its own (face-profile.js): `true`, or some of its measures. A look's `profile`
+ *   says it for one. Without it a face is as the kit's own people have it.
+ * @param {boolean} [kit.softHairline] - Whether the brows of one of a crowd thin out into the skin point by point, for a crowd that is drawn so
+ *   (`createCrowdSystem`, `softHairline`); else a point near the brow is all of it or none.
  * @param {Object<string, object>} [kit.hairCuts] - Cuts of hair of the world's own, by a look's `hairStyle` or a face's `hair.cut`: rows like
  *   hair-cuts.js's CUTS, and `like`, the engine's cut that stands for it on a figure with no face or `person` of its own. Default none.
  * @param {Object<string, object>} [kit.beards] - Beards of the world's own, by a look's `beard` or a face's `hair.beard`: rows like

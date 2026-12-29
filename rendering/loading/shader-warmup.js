@@ -211,8 +211,9 @@ export function createShaderWarmup({
    * @param {THREE.Camera} [view]
    * @param {THREE.Object3D} [lit] The scene whose lights the programs are compiled with.
    * @param {THREE.WebGLRenderTarget | null} [into]
-   * @param {{ budgetMs?: number, pause?: () => Promise<unknown>, now?: () => number, as?: (work: () => any) => any }} [pacing] `as` does
-   *   each slice's work with the scene as it is to be drawn later, and puts it back (`createLevelPrograms`).
+   * @param {{ budgetMs?: number, pause?: () => Promise<unknown>, now?: () => number, as?: (work: () => any) => any, signal?: AbortSignal }} [pacing] `as` does
+   *   each slice's work with the scene as it is to be drawn later, and puts it back (`createLevelPrograms`);
+   *   an aborted `signal` stops it, and what was promised is then refused.
    * @returns {Promise<void>}
    */
   async function compiledPaced(
@@ -220,7 +221,13 @@ export function createShaderWarmup({
     view = camera,
     lit = root,
     into = null,
-    { budgetMs = 8, pause = () => new Promise(resolve => setTimeout(resolve, 0)), now = () => performance.now(), as = work => work() } = {},
+    {
+      budgetMs = 8,
+      pause = () => new Promise(resolve => setTimeout(resolve, 0)),
+      now = () => performance.now(),
+      as = work => work(),
+      signal,
+    } = {},
   ) {
     const objects = representatives(root),
       linked = [];
@@ -241,11 +248,15 @@ export function createShaderWarmup({
               root,
               view,
               lit,
+              false,
+              signal,
             ),
           ),
         ),
       );
+      if (signal) linked.at(-1).catch(() => {}); // refused while the rest is still being asked for: told below
       if (i < objects.length) await pause();
+      signal?.throwIfAborted();
     }
     await Promise.all(linked);
   }
@@ -275,7 +286,7 @@ export function createShaderWarmup({
     }
   }
 
-  function warmStandIns(root, standIn, view, into = target, fog, includeMaterialArrays = false) {
+  function warmStandIns(root, standIn, view, into = target, fog, includeMaterialArrays = false, signal) {
     const picked = new Map();
     root.traverse(object => {
       if (!(object.isMesh || object.isPoints || object.isLine) || !object.material) return;
@@ -314,6 +325,8 @@ export function createShaderWarmup({
           scene,
           view,
           scene,
+          false,
+          signal,
         );
       } finally {
         scene.fog = previousFog;
@@ -350,7 +363,7 @@ export function createShaderWarmup({
     return `${material.uuid}:${material.version}:${shadow?.uuid}:${shadow?.version}:${renderer.shadowMap.type}`;
   }
 
-  function warmCasters(root, point) {
+  function warmCasters(root, point, signal) {
     const warmed = shadowWarmed[point ? 1 : 0],
       field = point ? 'customDistanceMaterial' : 'customDepthMaterial',
       fresh = [];
@@ -365,19 +378,22 @@ export function createShaderWarmup({
       camera,
       target,
       null,
+      false,
+      signal,
     );
     for (const object of fresh) warmed.set(object, warmStamp(object, field));
+    if (signal) done.catch(() => fresh.forEach(object => warmed.delete(object))); // nobody waited for them to the end
     return done;
   }
 
-  function warmShadowPass(root, { waitForPoint = true } = {}) {
+  function warmShadowPass(root, { waitForPoint = true, signal } = {}) {
     if (!renderer.shadowMap.enabled) return Promise.resolve();
-    const depth = warmCasters(root, false);
+    const depth = warmCasters(root, false, signal);
     let point;
     scene.traverseVisible(object => {
       if (object.isPointLight && object.castShadow) point = true;
     });
-    const distance = point && warmCasters(root, true);
+    const distance = point && warmCasters(root, true, signal);
     for (const twin of twins.values()) {
       twin.map = twin.alphaMap = twin.displacementMap = twin.clippingPlanes = null;
     }

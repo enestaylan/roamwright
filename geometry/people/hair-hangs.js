@@ -169,13 +169,14 @@ function hangHair(grown, look, cut, tools) {
     }
     return;
   }
-  const tie = cut.tie.slice();
+  const tie = cut.tie.slice(),
+    stout = cut.stout ?? 1;
   if (cut.hang === 'bun') {
     const line = [];
     for (let s = 0; s <= 26; s++) {
       const a = s * 0.62,
-        r = 13 + 6 * Math.sin(s * 0.33);
-      line.push([tie[0] + Math.sin(a) * r, tie[1] + Math.cos(a) * r, tie[2] - 9 - 8 * Math.sin(s * 0.5)]);
+        r = (13 + 6 * Math.sin(s * 0.33)) * stout;
+      line.push([tie[0] + Math.sin(a) * r, tie[1] + Math.cos(a) * r, tie[2] - (9 + 8 * Math.sin(s * 0.5)) * stout]);
     }
     for (let l = 0; l < 7; l++) {
       const turn = chance() * 6.3,
@@ -191,7 +192,7 @@ function hangHair(grown, look, cut, tools) {
         grown,
         { points, outs: points.map(p => [(p[0] - tie[0]) / 22, (p[1] - tie[1]) / 22, -0.8]) },
         {
-          wide: 5.2,
+          wide: 5.2 * stout,
           colour: look.colour,
           tone: lerp(0.84, 1.1, chance()),
           seed: Math.floor(chance() * 32000),
@@ -205,16 +206,16 @@ function hangHair(grown, look, cut, tools) {
     return;
   }
   const line = fallFrom([tie[0], tie[1], tie[2] + 1], (cut.tail ?? 270) * length, 10);
-  cord(grown, line[0], 8.5, thong, tools);
+  cord(grown, line[0], 8.5 * stout, thong, tools);
   if (cut.hang === 'plait') {
-    plait(grown, look, line, { radius: 10, wide: 8, turn: 26 * length }, tools);
-    cord(grown, onLine(line, TIED_AT), 9.5, thong, tools);
+    plait(grown, look, line, { radius: 10 * stout, wide: 8 * stout, turn: (26 * length) / stout }, tools);
+    cord(grown, onLine(line, TIED_AT), 9.5 * stout, thong, tools);
   } else
     sheaf(
       grown,
       look,
       line,
-      { count: 46, radius: t => 8 + 11 * Math.sin(Math.min(1, t * 1.6) * Math.PI * 0.62), wide: 5, wave: 0.7 },
+      { count: 46, radius: t => (8 + 11 * Math.sin(Math.min(1, t * 1.6) * Math.PI * 0.62)) * stout, wide: 5 * stout, wave: 0.7 },
       tools,
     );
 }

@@ -20,7 +20,7 @@ const LEFT = Math.PI / 2, // on a wall one has at one's left, looking north
   RIGHT = -Math.PI / 2;
 
 // Sheets of paper in piles, a colour to each.
-const PAPER = { wide: [0.21, 0.22], high: [0.03, 0.09], deep: 0.29, gap: 0.012, stuff: 'cloth' },
+const PAPER = { form: 'pack', wide: [0.21, 0.22], high: [0.03, 0.09], deep: 0.29, gap: 0.012, stuff: 'cloth' },
   PAPERS = [0xc8372d, 0xe07b2a, 0xe8c22f, 0x8fb53a, 0x2f8a55, 0x2f8fa8, 0x2f5fa8, 0x5a3f8f, 0xa83f7f, 0xe59ab0, 0xe9e6dc, 0x33363a];
 
 // What is on the tables between two rushes: tea, coffee, a tray nobody took back, somebody's work.
@@ -37,7 +37,7 @@ const BAGS = [
 ];
 
 const table = (rows, chairs, across = 0.5, down = 0.5, many = 0.7) => ({
-  ...{ thing: 'footTable', along: [across, down], rows, beside: 0.8, aisle: 1, seats: chairs, sides: 2 },
+  ...{ thing: 'footTable', along: [across, down], rows, beside: 0.8, aisle: 1, seats: chairs, sides: 2, tuck: 0.1 },
   ...{ askew: 0.8, strewn: 0.7, joined: 0.3, fewer: 0.08, left: { many, of: ON_TABLES }, down: { many: 0.22, of: BAGS } },
 });
 

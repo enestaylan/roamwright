@@ -82,7 +82,8 @@ export async function buildWorld(root, args = []) {
   cpSync(join(ENGINE, 'LICENSE'), join(out, 'licenses/roamwright.txt'));
   cpSync(join(ENGINE, 'licenses'), join(out, 'licenses/roamwright'), { recursive: true });
   copyLicences(root, out, used);
-  const sizeOf = names => Math.round(names.reduce((sum, name) => sum + statSync(join(out, folder, `${name}.br`)).size, 0) / KIB);
+  const sent = name => (existsSync(`${name}.br`) ? `${name}.br` : name), // a picture is packed as it is
+    sizeOf = names => Math.round(names.reduce((sum, name) => sum + statSync(sent(join(out, folder, name))).size, 0) / KIB);
   for (const [page, scripts] of first) console.log(`${site}/${page}: ${sizeOf(scripts)} KiB before it begins, in ${scripts.length} files`);
   console.log(`${site}/${folder}/: ${files.length} files, ${sizeOf(files)} KiB compressed. Upload ${site}/ as it is.`);
   return 0;
