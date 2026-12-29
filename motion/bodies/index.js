@@ -1,6 +1,7 @@
 /** What any moving body rests on: limbs brought to a place and eased there, tables of poses, skins read back from their bones: what `roamwright` gives of them. @module */
 
 export { hangBody } from './hung-body.js';
+export { keepPose, mixFrom } from './kept-pose.js';
 export { drawOf, wander } from './wander.js';
 export { setFigurePose, supportFor } from './figure-support.js';
 export { CAST_KINDS, createCastKinds, statureOf } from './cast-kinds.js';

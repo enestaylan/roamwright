@@ -8,8 +8,9 @@ import { dim } from '../../math/numbers/color.js';
 import { lerp, sstep } from '../../math/numbers/scalar.js';
 import { HEAD, ROOT } from '../bodies/figure-bones.js';
 import { armShare } from './body-build.js';
+import { knob } from './garment-fittings.js';
 import { KIND, garmentTag } from '../bodies/garment-tags.js';
-import { addSheet } from './laid-sheet.js';
+import { AS_LAID, addSheet } from './laid-sheet.js';
 import { layScarf } from './scarf-wound.js';
 import { PART } from './sewn-lines.js';
 import { hullOf } from '../../math/plane/taut-line.js';
@@ -77,6 +78,9 @@ function along(line, far) {
   return { at: line[0], out: [1, 0] };
 }
 
+// A pleat across the cloth: a broad back and a narrow hollow, -1 to 1.
+const pleat = at => 1 - 2 * Math.abs(Math.sin(at * Math.PI)) ** 0.7;
+
 const smoothed = rows =>
   rows.map((row, i) =>
     row.map((p, j) => {
@@ -105,14 +109,17 @@ function veil({ body, colour, far }) {
     for (let j = 0; j <= deep; j++) {
       const t = Math.max(0, j - 1) / (deep - 1),
         back = lerp(edge, Math.PI * 0.999, t ** 0.9),
-        // drawn into soft folds that run back from the temples and gather under the chin
+        // wound round from under the chin: pleats that follow the face, close together by the jaw where it is pinned and running out
+        // over the crown and the temples, and behind them the cloth is full over the hair that is gathered under it
+        beside = sstep(0.75, -0.35, upward),
         fold = far
           ? 0
-          : (0.0032 * Math.sin(angle * 8 + back * 3.4 + Math.sin(angle * 2) * 2) + 0.0018 * Math.sin(angle * 15 - back * 5)) *
-            sstep(0, 0.2, t) *
-            sstep(0.95, 0.6, t) *
-            sstep(1.05, 0.5, upward),
-        off = (j ? 0 : -0.008) + fold,
+          : (pleat(back * 5.2 + 0.5 * Math.sin(angle * 2) + 1.1 * upward) * lerp(0.003, 0.009, beside) +
+              0.0016 * Math.sin(angle * 9 - back * 6)) *
+            sstep(0.06, 0.24, t) *
+            sstep(0.98, 0.7, t),
+        full = 0.013 * sstep(0.45, 0.72, t) * sstep(-0.75, 0.1, upward) * sstep(0.95, 0.35, upward),
+        off = (j ? 0 : -0.008) + fold + full,
         wide = Math.sin(back),
         // it lies close to the skin at its edge
         [x, z] = [0, 2].map(k => lerp(close[k], half[k], sstep(0, 0.7, back - edge)));
@@ -124,19 +131,45 @@ function veil({ body, colour, far }) {
     }
     rows.push(row);
   }
-  addSheet(
-    body,
-    { hung: at => at },
-    {
-      rows,
-      round: true,
-      follows: () => [HEAD, 1],
-      colour: (_i, j) => dim(colour, j ? 1 : 0.6),
-      tag: garmentTag(0.35, KIND.silk),
-      lines: (_i, j) => [j < 2 ? 2 : j * 14, FREE, FREE, 0],
-      cut: [0, PART.collar, 5, 0],
-    },
-  );
+  addSheet(body, AS_LAID, {
+    rows,
+    round: true,
+    follows: () => [HEAD, 1],
+    colour: (_i, j) => dim(colour, j ? 1 : 0.6),
+    tag: garmentTag(0.35, KIND.silk),
+    lines: (_i, j) => [j < 2 ? 2 : j * 14, FREE, FREE, 0],
+    cut: [0, PART.collar, 5, 0],
+  });
+}
+
+// The band under it that keeps the hair in, a finger's breadth of which is seen over the forehead.
+function underBand({ body, colour, far }) {
+  if (far) return;
+  const { middle, close, half } = VEIL,
+    many = 20,
+    rows = Array.from({ length: many + 1 }, (_, i) => {
+      const angle = lerp(-1.25, 1.25, i / many),
+        upward = Math.cos(angle),
+        edge = lerp(1.2, 0.58, upward ** 1.2);
+      return [-0.11, -0.095, 0.08].map((before, j) => {
+        // (it runs in under the cloth at the temples)
+        const back = edge + before + 0.09 * (j < 2 ? (angle / 1.25) ** 4 : 0),
+          off = j ? 0.0015 : -0.006;
+        return [
+          middle[0] + Math.sin(angle) * Math.sin(back) * (close[0] + off),
+          middle[1] + upward * Math.sin(back) * (half[1] + off),
+          middle[2] + Math.cos(back) * (close[2] + off),
+        ];
+      });
+    });
+  addSheet(body, AS_LAID, {
+    rows,
+    follows: () => [HEAD, 1],
+    colour: () => dim(colour, 0.42),
+    tag: garmentTag(0.35, KIND.silk),
+    lines: () => [FREE, FREE, FREE, 0],
+    cut: [0, PART.collar, 5, 0],
+  });
 }
 
 const NAPE = [0.082, 1.628], // how far behind the neck's axis the cloth starts there, and how high
@@ -145,61 +178,101 @@ const NAPE = [0.082, 1.628], // how far behind the neck's axis the cloth starts 
     [0.128, 1.478],
   ]; // a collar under it
 
-// The rest of it, wound close under the chin and falling over the shoulders and the breast.
-function drape({ body, build, wearer, colour, far }, { before = 0.27, behind = 0.24, beside = 0.15 }) {
-  const count = far ? 16 : 56,
-    deep = far ? 5 : 14,
-    // behind it comes up under what lies on the head, and leaves no nape bare
+// How far down the cloth goes with the head, and from where it lies with the trunk.
+const withHead = t => {
+  const share = sstep(0.45, 0.05, t);
+  return share > 0.99 ? [HEAD, 1] : share < 0.01 ? [ROOT, 1] : [ROOT, 1 - share, HEAD, share];
+};
+
+// One layer of what falls from under the chin: over the angles `[from, to]` of a turn from the front by the side x > 0 (all of it, `round`), so `long` at each,
+// `off` metres over what it lies on and more by its `folds` at an angle and a share of its length. Its rows of points as they are seen from outside.
+function fallen({ body, build, wearer, colour, far }, { from = 0, to = TAU, long, off, folds }) {
+  const round = to - from > TAU - 0.01,
+    turn = far ? 16 : 56,
+    count = round ? turn : Math.max(3, Math.round(((to - from) / TAU) * turn)),
+    deep = far ? 5 : 17,
     lines = fallsFrom(
       wearer,
-      count,
+      turn,
+      // behind it comes up under what lies on the head, and leaves no nape bare
       a => {
         const back = sstep(0.1, -0.7, Math.cos(a));
         return [lerp(0.066, NAPE[0], back), lerp(1.575, NAPE[1], back)];
       },
       COLLAR,
     ),
-    rows = smoothed(
-      smoothed(
-        lines.map((line, i) => {
-          const a = (i / count) * TAU,
-            ahead = Math.cos(a),
-            long =
-              (ahead > 0 ? lerp(beside, before, ahead ** 1.5) : lerp(beside, behind, (-ahead) ** 1.2)) *
-              (1 + 0.14 * Math.sin(a + 0.4) + 0.05 * Math.sin(a * 5)),
-            row = [];
-          for (let j = 0; j <= deep; j++) {
-            const t = Math.max(0, j - 1) / (deep - 1),
-              { at, out } = along(line, long * t),
-              // folds run down and across from where it is pinned
-              // and stand out from what it lies on, never into it
-              fold = far
-                ? 0
-                : (0.004 + 0.009 * t) * (1 + Math.sin(a * 6 + t * 6 * Math.cos(a / 2))) + 0.003 * (1 + Math.sin(a * 15 - t * 9 + 1)),
-              off = 0.011 + fold + (j ? 0 : -0.014);
-            const r = at[0] + out[0] * off,
-              y = at[1] + out[1] * off + (j ? 0 : 0.012);
-            row.push([Math.sin(a) * r, y, AXIS + 0.004 + Math.cos(a) * r + 0.012 * Math.max(0, ahead) * (1 - t)]);
-          }
-          return row;
-        }),
-      ),
-    );
-  // it is seen from outside with its points running down: the lines go the other way about
-  rows.reverse();
+    rowAt = i => {
+      const a = from + (i / (round ? count : count - 1)) * (to - from),
+        ahead = Math.cos(a),
+        // the edge of a layer that does not go all round lies down on the one under it
+        edge = round ? 1 : sstep(0, 1.5, Math.min(i, count - 1 - i)),
+        line = lines[((Math.round((a / TAU) * turn) % turn) + turn) % turn];
+      return Array.from({ length: deep + 1 }, (_, j) => {
+        const t = Math.max(0, j - 1) / (deep - 1),
+          { at, out } = along(line, long(a) * t),
+          lifts = off + (far ? 0 : folds(a, t)) * lerp(0.2, 1, edge) + (j ? 0 : -0.014) - (1 - edge) * 0.006,
+          r = at[0] + out[0] * lifts;
+        return [
+          Math.sin(a) * r,
+          at[1] + out[1] * lifts + (j ? 0 : 0.012),
+          AXIS + 0.004 + Math.cos(a) * r + 0.012 * Math.max(0, ahead) * (1 - t),
+        ];
+      });
+    },
+    made = Array.from({ length: count }, (_, i) => rowAt(i)),
+    // (it is seen from outside with its points running down: the lines go the other way about)
+    rows = (round ? smoothed(smoothed(made)) : made).reverse();
   addSheet(body, build, {
     rows,
-    round: true,
-    follows: (_i, j) => {
-      const share = sstep(0.45, 0.05, j / deep);
-      return share > 0.99 ? [HEAD, 1] : share < 0.01 ? [ROOT, 1] : [ROOT, 1 - share, HEAD, share];
-    },
-    colour: (_i, j) => dim(colour, j ? 1 : 0.5),
+    round,
+    follows: (_i, j) => withHead(j / deep),
+    colour: (i, j) => dim(colour, !j || (!round && (i === 0 || i === count - 1)) ? 0.5 : 1),
     tag: garmentTag(0.5, KIND.silk),
     lines: (_i, j) => [Math.round((1 - j / deep) * 240), FREE, FREE, 0],
     cut: [0, PART.collar, 6, 0],
   });
+  return rows;
 }
+
+const PINNED = [-0.75, 0.2]; // where the end that is thrown over the shoulder is pinned: the angle from the front, and how far down it
+
+// The rest of it: wound close under the chin and falling over the shoulders and the breast, and its end laid over that from a pin beside the chin, across the breast
+// and over the other shoulder.
+function drape(on, { before = 0.24, behind = 0.24, beside = 0.15 }) {
+  const { body, far } = on;
+  fallen(on, {
+    long: a => {
+      const ahead = Math.cos(a);
+      return (
+        (ahead > 0 ? lerp(beside, before, ahead ** 1.5) : lerp(beside, behind, (-ahead) ** 1.2)) *
+        (1 + 0.14 * Math.sin(a + 0.4) + 0.05 * Math.sin(a * 5))
+      );
+    },
+    off: 0.009,
+    // folds run down and across from where it is pinned, and stand out from what it lies on, never into it
+    folds: (a, t) => (0.004 + 0.011 * t) * (1 + pleat(a * 1.1 + t * Math.cos(a / 2))),
+  });
+  const rows = fallen(on, {
+    from: PINNED[0],
+    to: 2.7,
+    long: a => lerp(0.13, 0.31, sstep(PINNED[0], 0.5, a)) - 0.1 * sstep(0.7, 1.5, a) + 0.13 * sstep(1.7, 2.5, a),
+    off: 0.024,
+    // it hangs in swags between the pin and the shoulder
+    folds: (a, t) =>
+      (0.0035 + 0.006 * sstep(0, 0.4, t)) * (1 + pleat(t * 2.6 - a * 0.35)) * sstep(1.05, 0.85, t) * lerp(1, 0.4, sstep(0.2, 1.1, a)),
+  });
+  if (far) return;
+  const line = rows[rows.length - 2],
+    [p, next] = [line[Math.round(PINNED[1] * line.length)], line[Math.round(PINNED[1] * line.length) + 1]],
+    n = [Math.sin(PINNED[0]), 0.25, Math.cos(PINNED[0])],
+    size = Math.hypot(...n);
+  knob(
+    body,
+    { p: p.map((v, k) => (v + next[k]) / 2 + (n[k] / size) * 0.002), n: n.map(v => v / size), follows: withHead(PINNED[1]) },
+    { radius: 0.0055, high: 0.005, sides: 8, rings: [[1, 0, 0.9, 0.6], [0.8, 0.8, 0.6, 1], [0.3, 1, 0.2, 1.1]], colour: PIN }, // prettier-ignore
+  );
+}
+const PIN = [0.72, 0.66, 0.55]; // a pearl's
 
 // A strip of cloth down the breast: `x` its middle at a height, `half` its breadth there, from the height `from` to `to`; `off` how far it lies off
 // what is worn there, or of a height; `lean` how far it comes in again under the fullest of the breast, metres to a metre.
@@ -250,6 +323,7 @@ export const SCARVES_TODAY = Object.freeze({
   headscarf: on => {
     drape(on, on.clothing);
     veil(on);
+    underBand(on);
   },
   /** A tie. */
   tie: on => {

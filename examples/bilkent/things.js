@@ -25,6 +25,18 @@ const GLOBE_LAMPS = readMapLine('-50.4,14 -50.6,24 -50.8,34 -50.9,44 -9.4,14 -9.
   BOWLS = readMapLine('-34.6,24.4 -26,24.2'),
   PLANTERS = [{ x: -45.3, z: 52.6 }, { x: -16.6, z: 53.4 }]; // prettier-ignore
 
+/** The benches: where each stands and `looks`, radians, 0 to the south: to the pool or to the walk before it. */
+export const BENCHES = readMapLine(POINTS.benches).map(([x, z]) => {
+  const isByPool = Math.abs(x + 30) < 14 && z > 20 && z < 56;
+  return { x, z, looks: isByPool ? Math.atan2(-30.5 - x, 38 - z) : Math.PI / 2 };
+});
+/** What stands on the paving that people walk round: `r` metres about each. */
+export const ROUNDED = [
+  ...[...GLOBE_LAMPS, ...WALK_LAMPS, ...BOWLS].map(([x, z]) => ({ x, z, r: 0.45 })),
+  ...PLANTERS.map(({ x, z }) => ({ x, z, r: 2.1 })),
+  { x: STATUE.x, z: STATUE.z, r: 1.3 },
+];
+
 const at = (x, y, z) => wallFrame([x, z], [x + 1, z], y).frame;
 
 function globeLamp(faces, x, y, z) {
@@ -89,11 +101,8 @@ export function buildThings(faces, groundAt) {
   }
   for (const [x, z] of BOWLS) bowlPost(faces, x, y(x, z), z);
   for (const { x, z } of PLANTERS) flagPlanter(faces, x, y(x, z), z);
-  // a bench looks to the pool or to the walk before it
-  for (const [x, z] of readMapLine(POINTS.benches)) {
-    const turn = Math.abs(x + 30) < 14 && z > 20 && z < 56 ? Math.atan2(38 - z, -30.5 - x) : 0;
-    buildFitting(faces, { kind: 'bench', x, y: y(x, z), z, ax: -Math.sin(turn), az: Math.cos(turn), pick: 0.4 });
-  }
+  for (const { x, z, looks } of BENCHES)
+    buildFitting(faces, { kind: 'bench', x, y: y(x, z), z, ax: -Math.cos(looks), az: Math.sin(looks), pick: 0.4 });
   const block = (x, z, wide, deep, up) => ({ points: [[x - wide, z - deep], [x - wide, z + deep], [x + wide, z + deep], [x + wide, z - deep]], y0: y(x, z) - 1, y1: y(x, z) + up }); // prettier-ignore
   return {
     lamps,

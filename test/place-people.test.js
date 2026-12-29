@@ -1,0 +1,120 @@
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import { createFootRoutes, footNet } from '../motion/towns/foot-net.js';
+import { lessonHours, shareAt } from '../motion/towns/place-hours.js';
+import { createPlacePeople } from '../motion/towns/place-people.js';
+import { onBench, ringOf, rowAlong, strewn } from '../motion/towns/place-spots.js';
+
+const DAY = { out: lessonHours({ first: 8.5, long: 5 / 6, gap: 1 / 6, count: 9 }), stay: 0.6 },
+  square = own =>
+    createPlacePeople({
+      ways: [
+        { line: [[-40, 0], [0, 0], [40, 0]], width: 5 },
+        { line: [[0, 0], [0, 40]], width: 4 },
+      ],
+      doors: [{ x: -40, z: -6, yaw: 0 }, { x: 40, z: 6, yaw: Math.PI }, { x: 0, z: 44, yaw: Math.PI }],
+      stays: [
+        ringOf({ x: 6, z: 9, count: 4, rest: 'cross', at: { chat: 3, eat: 1 } }),
+        ringOf({ x: -6, z: 6, count: 3, rest: 'talk', wide: 0.6 }),
+        ...rowAlong({ line: [[-30, 4], [-12, 4]], y: 0.45, perch: 0.45, rest: 'ground', at: { read: 1, phone: 1 } }),
+        ...strewn({ area: [[8, 8], [36, 8], [36, 36], [8, 36]], count: 16, seed: 2 }),
+      ],
+      queues: [{ line: [[-3, -4], [-12, -4]], serves: 8 }],
+      heightAt: () => 0,
+      ...{ count: 120, hour: 12, day: DAY, ...own },
+    }); // prettier-ignore
+
+test('the shortest way is found through a net, there and back', () => {
+  const net = footNet([{ line: [[0, 0], [40, 0]] }, { line: [[40, 0], [40, 30]] }, { line: [[0, 0], [0, 90], [40, 30]] }]), // prettier-ignore
+    { nearest, route } = createFootRoutes(net),
+    [from, to] = [nearest(2, 1), nearest(41, 28)],
+    long = legs => legs.reduce((sum, { link, from: a, to: b }) => sum + Math.abs(b - a) * net.links[link].length, 0);
+  assert.ok(Math.abs(long(route(from, to)) - 66) < 1e-6);
+  assert.ok(Math.abs(long(route(to, from)) - 66) < 1e-6);
+  assert.deepEqual(route(from, { ...from, share: 0.5 }).length, 1);
+});
+
+test('a day of lessons is full between two of them', () => {
+  assert.ok(shareAt(DAY.out, 9.42) > 0.95);
+  assert.ok(shareAt(DAY.out, 8.95) < 0.45);
+  assert.ok(shareAt(DAY.out, 3) < 0.1);
+  assert.equal(shareAt(0.3, 7), 0.3);
+  assert.ok(Math.abs(shareAt([[2, 0], [22, 1]], 0) - 0.5) < 1e-9); // prettier-ignore
+});
+
+test('people come, stay and go by the hour, and nobody jumps or walks through another', () => {
+  const people = square(),
+    was = people.figures.map(({ ax, az }) => [ax, az, 0]);
+  let near = 0,
+    seen = 0,
+    alike = 0,
+    pairs = 0;
+  const did = new Set();
+  for (let i = 0; i < 12000; i++) {
+    people.update(1 / 30, 12 + i / 108000);
+    people.figures.forEach((figure, n) => {
+      const { ax, az, out, settled, role } = figure;
+      did.add(role);
+      if (figure.at) did.add(figure.at);
+      if (out && was[n][2] === 1 && settled >= 1) {
+        const far = Math.hypot(ax - was[n][0], az - was[n][1]);
+        assert.ok(far < 0.7, `${role} goes ${far.toFixed(2)} m in one frame`);
+      }
+      was[n] = [ax, az, out];
+    });
+    if (i % 60) continue;
+    const about = people.figures.filter(({ out, speed }) => out && speed > 0);
+    seen += about.length;
+    const busy = people.figures.filter(({ out, at }) => out && at && at !== 'chat' && at !== 'rest');
+    for (const [i, a] of busy.entries())
+      for (const b of busy.slice(i + 1))
+        if (Math.hypot(a.ax - b.ax, a.az - b.az) < 0.9) {
+          pairs++;
+          alike += a.at === b.at;
+        }
+    for (const [i, a] of about.entries()) for (const b of about.slice(i + 1)) if (Math.hypot(a.ax - b.ax, a.az - b.az) < 0.25) near++;
+  }
+  assert.ok(near / seen < 0.01, `${near} times in ${seen} two were in one another`);
+  assert.ok(alike <= pairs * 0.25, `${alike} of ${pairs} pairs side by side were at the same thing`);
+  for (const what of ['walk', 'cross', 'ground', 'talk', 'wait', 'chat', 'read']) assert.ok(did.has(what), `nobody was at "${what}"`);
+  assert.ok(people.told().staying > 5);
+  people.update(1 / 30, 3);
+  assert.ok(people.told().out < 20);
+});
+
+test('a clock turned from the busiest hour to a quiet one leaves some of them where they sit', () => {
+  const people = square({ hour: 9.42 }); // between two lessons
+  people.update(1 / 30, 9.42);
+  const { out } = people.told();
+  people.update(1 / 30, 20);
+  const later = people.told();
+  assert.ok(later.out > 0 && later.out < out && later.staying > 0, `${later.staying} of ${later.out} stay, ${out} were out before`);
+});
+
+test('two on a bench sit side by side, their hips on it and before its back', () => {
+  const AHEAD = 0.17; // metres before the spot that the hips of one who sits are (rest-ways.js)
+  for (const yaw of [0, 1.1, Math.PI]) {
+    const { spots } = onBench({ x: 4, z: -2, yaw });
+    assert.equal(spots.length, 2);
+    for (const { x, z } of spots) {
+      const deep = (x - 4) * Math.sin(yaw) + (z + 2) * Math.cos(yaw) + AHEAD,
+        along = (x - 4) * Math.cos(yaw) - (z + 2) * Math.sin(yaw);
+      assert.ok(deep > -0.08 && deep < 0.1 && Math.abs(Math.abs(along) - 0.42) < 1e-9);
+    }
+  }
+});
+
+test('the rain sends in who sat outside', () => {
+  let rains = false;
+  const people = square({ isRaining: () => rains });
+  assert.ok(people.told().staying > 5);
+  rains = true;
+  for (let i = 0; i < 900; i++) people.update(1 / 30, 12);
+  assert.equal(people.told().staying, 0);
+});
+
+test('the same seed gives the same people, and a place without two doors is refused', () => {
+  const at = people => people.figures.map(({ ax, az }) => [ax, az]);
+  assert.deepEqual(at(square()), at(square()));
+  assert.throws(() => square({ doors: [] }), /two or more/);
+});
