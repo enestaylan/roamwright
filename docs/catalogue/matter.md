@@ -728,7 +728,7 @@ const random = mulberry32(7);
 random(); // from 0 to 1; the next call gives the next number, and seed 7 always the same run
 ```
 
-**Shown by:** [bilkent/estates/gardens.js](../../examples/bilkent/estates/gardens.js), [bilkent/estates/streets.js](../../examples/bilkent/estates/streets.js).
+**Shown by:** [bilkent/estates/gardens.js](../../examples/bilkent/estates/gardens.js), [bilkent/estates/pond-deck.js](../../examples/bilkent/estates/pond-deck.js).
 
 ## Copies with no tint drawn by the program of tinted ones
 
@@ -1197,7 +1197,7 @@ const [road] = smoothRoads([{ line: [[0, 0], [40, 0], [70, 25]], width: 7 }]);
 console.log(road.line.length); // the corner is an arc now
 ```
 
-**Gives back:** The same rows, each line with more points; two that go on in one another meet on one curve. **Shown by:** [bilkent/estates/paths.js](../../examples/bilkent/estates/paths.js), [bilkent/estates/streets.js](../../examples/bilkent/estates/streets.js).
+**Gives back:** The same rows, each line with more points; two that go on in one another meet on one curve. **Shown by:** [bilkent/estates/paths.js](../../examples/bilkent/estates/paths.js), [bilkent/estates/pond.js](../../examples/bilkent/estates/pond.js).
 
 ## Roads that meet with round corners, and one unbroken kerb along them all
 
@@ -1386,7 +1386,7 @@ import { box, createUnitShapes } from 'roamwright/geometry/builder/primitives.js
 const { box, cyl } = createUnitShapes(); // each one metre across, to be stretched
 ```
 
-**Gives back:** The shapes by name. `rock` is one stone of a family: a builder and the instanced placers lay, at each place, the one that belongs there. **Shown by:** [bilkent/estates/walls.js](../../examples/bilkent/estates/walls.js), [camps-and-villages.js](../../examples/camps-and-villages.js).
+**Gives back:** The shapes by name. `rock` is one stone of a family: a builder and the instanced placers lay, at each place, the one that belongs there. **Shown by:** [bilkent/estates/pond-deck.js](../../examples/bilkent/estates/pond-deck.js), [bilkent/estates/walls.js](../../examples/bilkent/estates/walls.js).
 
 ## The faces of a town of today as a mesh of their own
 

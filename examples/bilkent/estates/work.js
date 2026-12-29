@@ -9,7 +9,7 @@ import { bareLand } from '../levels.js';
 import { FAR_ROADS, ROUND_ROADS } from '../outskirts.js';
 import { estateGardens } from './gardens.js';
 import { estateHouses, shopsOfHouse } from './houses.js';
-import { pondDeck, pondReeds } from './pond.js';
+import { pondDeck, pondReeds } from './pond-deck.js';
 import { STREETS } from './streets.js';
 import { estateHedges, estateThings } from './things.js';
 import { estateWalls } from './walls.js';

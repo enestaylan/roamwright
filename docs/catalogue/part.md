@@ -681,7 +681,7 @@ const ways = [{ line: [[0, 0], [80, 0]], width: 7 }],
   [x, z] = roomNear([50, 2], (px, pz) => Math.abs(pz) > 4); // the nearest place off the road
 ```
 
-**Gives back:** As `buildFitting` takes it, looking at the way; null where there is none, or no kerb. **Shown by:** [bilkent/furnished.js](../../examples/bilkent/furnished.js), [bilkent/road-looks.js](../../examples/bilkent/road-looks.js).
+**Gives back:** As `buildFitting` takes it, looking at the way; null where there is none, or no kerb. **Shown by:** [bilkent/estates/streets.js](../../examples/bilkent/estates/streets.js), [bilkent/furnished.js](../../examples/bilkent/furnished.js).
 
 ## A bust or a cast hand as true as a living one
 
@@ -7148,7 +7148,7 @@ const areas = [
 ];
 ```
 
-**Gives back:** Areas for `layGround`. **Shown by:** [bilkent/road-looks.js](../../examples/bilkent/road-looks.js).
+**Gives back:** Areas for `layGround`. **Shown by:** [bilkent/estates/streets.js](../../examples/bilkent/estates/streets.js), [bilkent/road-looks.js](../../examples/bilkent/road-looks.js).
 
 ## An awning over a shop or a window
 
