@@ -1,0 +1,50 @@
+{
+  "ready": "window.world?.views",
+  "shots": [
+    {
+      "name": null,
+      "js": "(()=>{const s=document.createElement('style');s.textContent='body *{visibility:hidden!important} canvas.wd-canvas{visibility:visible!important}';document.head.append(s);return [...document.querySelectorAll('canvas')].map(x=>x.className+'<'+x.parentElement.className+x.parentElement.id)})()",
+      "wait": 10
+    },
+    {
+      "name": "dusk-lane",
+      "js": "Object.assign(world.views.views[6],{eye:[3.6, 1.7, 92.8],look:[4, 11, 0],hour:18,fov:56,fly:true});world.views.go(6);1",
+      "wait": 12000
+    },
+    {
+      "name": "dusk-steps",
+      "js": "Object.assign(world.views.views[6],{eye:[63.4, 2, 16],look:[62, -8, 200],hour:18.3,fov:60,fly:true});world.views.go(6);1",
+      "wait": 9000
+    },
+    {
+      "name": "dusk-quay",
+      "js": "Object.assign(world.views.views[6],{eye:[-10, 1.7, 407],look:[-60, 3, 440],hour:18.1,fov:60,fly:true});world.views.go(6);1",
+      "wait": 9000
+    },
+    {
+      "name": "dusk-roofs",
+      "js": "Object.assign(world.views.views[6],{eye:[-20, 22, 95],look:[40, 14, 60],hour:18.4,fov:55,fly:true});world.views.go(6);1",
+      "wait": 9000
+    },
+    {
+      "name": "dusk-hill",
+      "js": "Object.assign(world.views.views[6],{eye:[-70, 46, -124],look:[24, 25, 90],hour:18.05,fov:46,fly:true});world.views.go(6);1",
+      "wait": 9000
+    },
+    {
+      "name": "night-lane",
+      "js": "Object.assign(world.views.views[6],{eye:[3.6, 1.7, 92.8],look:[4, 11, 0],hour:19.6,fov:56,fly:true});world.views.go(6);1",
+      "wait": 12000
+    },
+    {
+      "name": null,
+      "js": "(async()=>{const t=[];let l=performance.now();for(let i=0;i<120;i++){await new Promise(r=>requestAnimationFrame(r));const n=performance.now();t.push(n-l);l=n}t.sort((a,b)=>a-b);const r=world.renderer?.info?.render;return 'frame ms median '+t[60].toFixed(1)+' p90 '+t[108].toFixed(1)+' tris '+r?.triangles+' calls '+r?.calls})()",
+      "wait": 10
+    },
+    {
+      "name": "night-steps",
+      "js": "Object.assign(world.views.views[6],{eye:[62, 1.7, 75],look:[63, 5, 30],hour:19.6,fov:60,fly:true});world.views.go(6);1",
+      "wait": 9000
+    }
+  ]
+}
