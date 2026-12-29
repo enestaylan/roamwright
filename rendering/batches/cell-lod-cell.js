@@ -39,6 +39,7 @@ export const MODE_NONE = 0,
  * @property {number} [until] - Metres past which the cell is not drawn, however far the distance reaches.
  * @property {number} [near] - Metres within which every copy keeps its detailed model.
  * @property {number} [nearLeast] - Metres within which it keeps it however little detail the view asks for.
+ * @property {Float32Array} [nearShare] - For each copy the share of that distance at which it hands over already, 0 to 1: less where copies stand so thick that each hides the next.
  * @property {number} [full] - How many copies the cell holds in full, where the density thins it; else every copy is kept.
  * @property {number} [pad] - Optional frustum-culling sphere padding radius in metres for this cell's instances (defaults to `frustumPad`).
  * @property {number} [impostor] - Index of the cell's kind in the impostor atlas, where it has impostors.
@@ -61,6 +62,7 @@ export const MODE_NONE = 0,
  * @property {number} until - Metres past which the cell is not drawn, however far the distance reaches.
  * @property {number} near - Metres within which every copy keeps its detailed model.
  * @property {number} nearLeast - Metres within which it keeps it however little detail the view asks for.
+ * @property {Float32Array | null} nearShare - Each copy's share of the distance to its `near -> far` edge; null where all go the whole way.
  * @property {number} batch - Index of the cell's far batch among the level of detail's, or -1 when it has none.
  * @property {number} impBatch - Index of the cell's impostor batch, or -1 when it has none.
  * @property {number} species - Index of the cell's kind in the impostor atlas, or -1 when it has none.
@@ -116,6 +118,7 @@ export function lodOf(cell) {
     near: cell.near ?? Infinity,
     nearBatch: cell.nearBatch ?? -1,
     nearLeast: cell.nearLeast ?? -Infinity,
+    nearShare: cell.nearShare ?? null,
     batch: cell.farBatch ?? -1,
     shadowBatch: cell.shadowBatch ?? -1,
     impBatch: cell.impBatch ?? -1,

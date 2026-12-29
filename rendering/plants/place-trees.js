@@ -14,6 +14,7 @@ import { TREE_NUMBERS } from '../../geometry/maps/map-woods.js';
 import { mulberry32 } from '../../math/numbers/random.js';
 import { TAU } from '../../math/numbers/scalar.js';
 import { overFrames } from '../../runtime/frames/in-steps.js';
+import { lodOf } from '../batches/cell-lod-cell.js';
 import { createCellLod } from '../batches/cell-lod.js';
 import { meshTreeBins } from './plant-cells.js';
 import { treeImpostorAtlasOfRows } from '../batches/tree-impostor-atlas.js';
@@ -29,9 +30,48 @@ export const PLACE_TREE_REACH = {
   shade: 260,
   /** Past this none is whole on any level: in the largest picture that is drawn a leaf is under a pixel there. */
   leaves: 780,
+  /** The most triangles the whole trees round the viewer may have together: where they stand so thick that it is more, each hides the next and they are whole less far. */
+  most: 2.2e6,
 };
 
-const SINK = 0.15; // metres a tree's foot stands in the ground
+const SINK = 0.15, // metres a tree's foot stands in the ground
+  SQUARE = 20, // metres of the squares the thickness of a wood is told by
+  LEAST = 0.35; // the share of its distance a tree is whole within in the thickest
+
+const trianglesOf = ({ index, attributes: { position } }) => (index ?? position).count / 3;
+
+// For each tree of the cells the share of `whole` within which it is drawn whole, by how many triangles stand on a square metre round it.
+function shareByThickness(cells, { whole, most }) {
+  const squares = new Map(),
+    keyOf = (i, j) => i * 65536 + j,
+    placesOf = ({ mesh }) => mesh.instanceMatrix.array,
+    squareAt = metres => Math.floor(metres / SQUARE);
+  for (const cell of cells) {
+    const each = trianglesOf(cell.mesh.geometry),
+      places = placesOf(cell);
+    for (let i = 12; i < places.length; i += 16) {
+      const key = keyOf(squareAt(places[i]), squareAt(places[i + 2]));
+      squares.set(key, (squares.get(key) ?? 0) + each);
+    }
+  }
+  const shares = new Map();
+  const shareOf = (i, j) => {
+    const key = keyOf(i, j);
+    if (!shares.has(key)) {
+      let sum = 0;
+      for (let k = 0; k < 9; k++) sum += squares.get(keyOf(i - 1 + (k % 3), j - 1 + Math.floor(k / 3))) ?? 0;
+      const metres = Math.sqrt((most * (3 * SQUARE) ** 2) / (Math.PI * sum));
+      shares.set(key, Math.max(LEAST, Math.min(1, metres / whole)));
+    }
+    return shares.get(key);
+  };
+  for (const cell of cells) {
+    const places = placesOf(cell),
+      share = new Float32Array(places.length / 16);
+    for (let k = 0; k < share.length; k++) share[k] = shareOf(squareAt(places[k * 16 + 12]), squareAt(places[k * 16 + 14]));
+    if (share.some(one => one < 1)) cell.nearShare = share;
+  }
+}
 
 const onPage = far =>
   overFrames(
@@ -87,17 +127,19 @@ export const grownTreeKind = (workers, name, told) =>
  * @param {(far: THREE.BufferGeometry) => Promise<object>} [options.bakeRow] - Takes a tree's picture (`bakeTreeImpostorRow`), some 60 ms for
  *   each kind: a world whose workers can load Three.js has them do it.
  * @returns {{ update: () => void, setReach: (times: number) => void, grown: Promise<void>, ready: Promise<number> }} `update`, for each frame; `setReach`, how many times as far they
- *   keep their finer forms, for a level that holds nothing back (`reach` of `QUALITY_LEVELS`), never nearer than usual; `grown`, when the kinds are grown and
+ *   keep their finer forms, for a level that holds nothing back (`reach` of `QUALITY_LEVELS`), in the thickest wood too, never nearer than usual; `grown`, when the kinds are grown and
  *   their pictures taken, after which no step is long; `ready`, when all trees stand, with how many.
  */
 export function standPlaceTrees(
   place,
   { parent, camera, kinds, material, seed = 0, reach = {}, workers = null, bakeRow = workers?.pooled() ? picturesOn(workers) : onPage },
 ) {
-  const { whole, light, seen, shade, leaves } = { ...PLACE_TREE_REACH, ...reach };
+  const { whole, light, seen, shade, leaves, most } = { ...PLACE_TREE_REACH, ...reach };
   let lod = null,
     near = whole,
+    isThinned = true,
     cells = [];
+  const tellShares = () => cells.forEach(cell => (lodOf(cell).nearShare = isThinned ? (cell.nearShare ?? null) : null));
 
   // The trees of one tile as a mesh to each kind; what is past the country's edge has no ground to stand on.
   function binsOf(numbers, tile, grown) {
@@ -141,10 +183,12 @@ export function standPlaceTrees(
       stood.push(...meshTreeBins(binsOf(numbers, tile, grown), forms, { material, group }));
       yield;
     }
+    shareByThickness(stood, { whole, most });
     const made = createCellLod({ compact: true, instanceJitter: 0.15, impostorAtlas });
     made.batch(stood, parent);
     cells = stood;
     lod = made;
+    tellShares();
     return stood.reduce((sum, { full }) => sum + full, 0);
   }
   const growing = grownKinds();
@@ -159,6 +203,8 @@ export function standPlaceTrees(
     ready: standAll(),
     setReach(times) {
       const farther = Math.max(1, times);
+      isThinned = farther === 1;
+      tellShares();
       near = Math.max(whole, Math.min(leaves, whole * farther));
       looks.farDistance = Math.max(light, Math.min(seen, light * farther));
     },

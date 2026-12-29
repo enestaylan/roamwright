@@ -175,6 +175,34 @@ test('a tree is whole near by, light farther out and a picture beyond, and is dr
   assert.ok(corners() > usual, `${corners()} corners, ${usual} as usual`);
 });
 
+test('in a thick wood a tree is whole less far off, one that stands alone as far as ever, and on Ultra all of them', async () => {
+  const kind = { near: new THREE.ConeGeometry(2, 8, 40, 12), far: new THREE.ConeGeometry(2, 8, 5) };
+  for (const geometry of Object.values(kind))
+    geometry.setAttribute('color', new THREE.BufferAttribute(new Float32Array(geometry.attributes.position.count * 3).fill(0.4), 3));
+  // a wood about the middle, a tree every four metres, and one tree alone far from it
+  const wood = Array.from({ length: 1600 }, (_, i) => [(i % 40) * 4 - 80, 0, Math.floor(i / 40) * 4 - 80, 1, 0]),
+    parent = new THREE.Group(),
+    trees = standPlaceTrees(
+      { heightAt: () => 0, trees: [], tiles: [{ index: 0 }], treesOf: async () => Float32Array.from([...wood, [600, 0, 0, 1, 0]].flat()) },
+      { parent, camera, kinds: [kind], material: new THREE.MeshBasicMaterial(), reach: { whole: 60, light: 150, most: 1.5e5 } },
+    );
+  await trees.ready;
+  const wholeFrom = x => {
+    look(x, 2, x - 30, 0);
+    trees.update();
+    return parent.children
+      .filter(
+        ({ isInstancedMesh, visible, castShadow, geometry }) =>
+          isInstancedMesh && visible && !castShadow && geometry.attributes.position === kind.near.attributes.position,
+      )
+      .reduce((sum, { count }) => sum + count, 0);
+  };
+  const usual = wholeFrom(60);
+  assert.equal(wholeFrom(640), 1, 'the lone tree forty metres off is whole');
+  trees.setReach(Infinity);
+  assert.ok(usual > 0 && wholeFrom(60) > usual * 2, `${usual} whole in the wood as usual, ${wholeFrom(60)} on Ultra`);
+});
+
 test('the ground, the country, the sea and the streets are drawn, the streets over the frames', async () => {
   look(-600, 40, 200, -600);
   const parent = new THREE.Group(),

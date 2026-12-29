@@ -225,7 +225,7 @@ function chooseWholeCell(lod, at, limit) {
     }
     return true;
   }
-  if ((!place.hasFar && !place.hasImp) || (edges.near > 0 && cellDist3D + at.r < edges.nearMin)) {
+  if ((!place.hasFar && !place.hasImp) || (!at.nearShare && edges.near > 0 && cellDist3D + at.r < edges.nearMin)) {
     // Entire cell is strictly within `near`.
     choice.near = limit;
     if (wasNear !== limit || choice.was !== MODE_NONE) {
@@ -295,7 +295,7 @@ function chooseEachCopy(lod, at, limit, cullByFrustum = false, frustumOnly = fal
     px = at.px,
     py = at.py,
     pz = at.pz,
-    hNear = at.hNear,
+    { hNear, nearShare } = at,
     hFar = at.hFar,
     hImp = at.hImp,
     tiers = at.tiers,
@@ -329,7 +329,8 @@ function chooseEachCopy(lod, at, limit, cullByFrustum = false, frustumOnly = fal
     } else {
       const d3Sq = cy === undefined ? d2Sq : d2Sq + (cy - py[k]) * (cy - py[k]);
       if (nearEdge > 0) {
-        const myNear = nearEdge * (1 + jitter * (2 * hNear[k] - 1)) + (was === TIER_NEAR ? nearHyst : -nearHyst);
+        const share = nearShare ? nearShare[k] : 1,
+          myNear = share * nearEdge * (1 + jitter * (2 * hNear[k] - 1)) + (was === TIER_NEAR ? nearHyst : -nearHyst);
         if (myNear > 0 && d3Sq < myNear * myNear) tier = TIER_NEAR;
       }
       if (tier === TIER_HIDDEN && hasFar) {
