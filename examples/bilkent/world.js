@@ -112,7 +112,9 @@ function build(world) {
   });
   group.add(statue.group);
   addHouses(spaces, [...solids, ...statue.solids], { room: 0.2 });
-  const glows = plans.flatMap(plan => frontGlows(readBuilding(plan), { groundAt: land.groundAt }));
+  // the library is not walked into yet, but it is lit till late
+  const lit = [...plans, ...closedPlans(Object.keys(BUILDINGS)).filter(({ name }) => name.startsWith('Kütüphane'))],
+    glows = lit.flatMap(plan => frontGlows(readBuilding(plan), { groundAt: land.groundAt }));
   lightStreets(kit.uniforms, { items: lamps, houses: [], more: glows, strength: 2.6 });
   // what the lamps lay on the paving comes back up on the walls beside it
   kit.uniforms.uSpill.value = 1.3;

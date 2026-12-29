@@ -3,6 +3,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { Ray, Vector3 } from 'three';
+import { beamsAlong } from '../geometry/ground/area-edges.js';
 import { basinArea, roundOutline } from '../geometry/ground/basin.js';
 import { gradeWays } from '../geometry/ground/graded-ways.js';
 import { workedHeights } from '../geometry/ground/ground-heights.js';
@@ -321,4 +322,15 @@ test('a hem hangs down from the seam round what is laid finely elsewhere', () =>
     faces = [...ground.tiles()].map(tile => tile.faces);
   for (const [x, z] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) // prettier-ignore
     assert.ok(faces.some(each => meets(each, new Vector3(3 * z, 2, 3 * x), new Vector3(x, 0, z))), `from within towards ${x}, ${z}`); // prettier-ignore
+});
+
+test('a kerb shows its end only where nothing goes on from it', () => {
+  const beams = beamsAlong({
+    ...{ line: [[0, 0], [10, 0], [20, 5]], closed: false, width: 0.2 }, // prettier-ignore
+    beyond: () => 'grass',
+    levels: (_, x) => (x > 9.9 ? [0.3, 0.42] : [0, 0.12]),
+  });
+  assert.ok(beams[0].open[0] && beams.at(-1).open[1]);
+  assert.equal(beams.filter(({ open }) => open[0]).length, 1);
+  assert.equal(beamsAlong({ line: [[0, 0], [9, 0], [9, 9], [0, 9]], closed: true, width: 0.2, beyond: () => 'grass', levels: () => [0, 0.12] }).filter(({ open }) => open[0] || open[1]).length, 0); // prettier-ignore
 });

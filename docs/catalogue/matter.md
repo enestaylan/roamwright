@@ -1082,7 +1082,7 @@ roads[0].line; // [[0, y, 0], [0, y, 6], ...]
 roadHeights(roads)(1, 30); // the first one's there
 ```
 
-**Gives back:** For each road its points as `[x, y, z]`, more of them than were given. **Shown by:** [bilkent/levels.js](../../examples/bilkent/levels.js).
+**Gives back:** For each road its points as `[x, y, z]`, more of them than were given. **Shown by:** [bilkent/ground.js](../../examples/bilkent/ground.js), [bilkent/levels.js](../../examples/bilkent/levels.js).
 
 ## Rows of a grid baked on a worker and put back in their place
 

@@ -170,8 +170,8 @@ export function putPlantsUnderLamps(
           // leaves hang every way: what falls on them is taken for the same on all sides, and dims with the way from the lamp
           vec4 pool = texture2D(uLampMap, (vUnderLamps.xz - uLampRect.xy) * uLampRect.zw);
           float off = max(0.0, vUnderLamps.w - ${high.toFixed(2)});
-          vec3 lampLit = uLampColour * pool.r * 0.55 / (1.0 + off * off * 0.12) + uGlowColours * pool.gba * 0.5 / (1.0 + vUnderLamps.w * vUnderLamps.w * 0.12);
-          reflectedLight.directDiffuse += diffuseColor.rgb * RECIPROCAL_PI * uNight * (lampLit + lampSpillAt(vUnderLamps.xyz, vUnderLamps.w, vec3(0.0)));
+          vec3 lampLit = uLampColour * pool.r * 0.36 / (1.0 + off * off * 0.12) + uGlowColours * pool.gba * 0.36 / (1.0 + vUnderLamps.w * vUnderLamps.w * 0.12);
+          reflectedLight.directDiffuse += diffuseColor.rgb * RECIPROCAL_PI * uNight * (lampLit + 0.55 * lampSpillAt(vUnderLamps.xyz, vUnderLamps.w, vec3(0.0)));
         }`,
       );
   };

@@ -22,6 +22,7 @@ const OUTWARD = 0.05, // metres past an edge at which is asked what lies there
  * @property {number} length Metres. @property {number} width How broad it is, into the area; 0 for a bare step.
  * @property {number[]} low How low it goes at both ends, metres. @property {number[]} top How high it stands there.
  * @property {number[]} inset How far its inner side is drawn in at both ends, so that two meet at a corner on one line.
+ * @property {boolean[]} open Whether nothing goes on at each of its ends, so that one sees the end itself.
  * @property {number} starts How far along its edge it begins, metres. @property {*} there What lies beside it.
  */
 
@@ -107,12 +108,26 @@ export function beamsAlong({ line, closed, width, beyond, levels, bends }) {
           ...{ from: p0, to: p1, length: u1 - u0, width, there },
           ...{ low: [low0 - FOOT, low1 - FOOT], top: [top0, top1] },
           inset: [u0 === 0 ? ends[0] : 0, u1 === length ? ends[1] : 0],
+          open: [true, true],
           starts: u0,
         });
+        meet(beams.at(-2), beams.at(-1));
       }
     }
   }
+  if (closed && beams.length > 1) meet(beams.at(-1), beams[0]);
   return beams;
+}
+
+// Where one beam goes on from another as high, no end is seen of either.
+function meet(before, next) {
+  if (
+    !before ||
+    Math.hypot(before.to[0] - next.from[0], before.to[1] - next.from[1]) > HAIR ||
+    Math.abs(before.top[1] - next.top[0]) > HAIR
+  )
+    return;
+  before.open[1] = next.open[0] = false;
 }
 
 /**
@@ -135,7 +150,7 @@ export function beamOutline(beam) {
  * @param {Beam} beam
  */
 export function buildBeam(faces, beam) {
-  const { from, to, length, width, low, top, inset, starts } = beam,
+  const { from, to, length, width, low, top, inset, starts, open } = beam,
     { frame } = wallFrame(from, to, 0),
     [i0, i1] = inset,
     along = corners => corners.map(([u, v, out]) => [u + starts, Math.abs(corners[0][1] - corners[2][1]) < 0.02 ? out : v]);
@@ -145,6 +160,9 @@ export function buildBeam(faces, beam) {
   if (!width) return;
   add([[length - i1, low[1], -width], [i0, low[0], -width], [length - i1, top[1], -width], [i0, top[0], -width]]); // prettier-ignore
   add([[0, top[0], 0], [length, top[1], 0], [i0, top[0], -width], [length - i1, top[1], -width]]); // prettier-ignore
+  const across = [0, width, 0, width];
+  if (open?.[0]) faces.face([[i0, low[0], -width], [0, low[0], 0], [i0, top[0], -width], [0, top[0], 0]], across.map((u, k) => [u, k > 1 ? top[0] : low[0]])); // prettier-ignore
+  if (open?.[1]) faces.face([[length, low[1], 0], [length - i1, low[1], -width], [length, top[1], 0], [length - i1, top[1], -width]], across.map((u, k) => [u, k > 1 ? top[1] : low[1]])); // prettier-ignore
 }
 
 /**

@@ -151,8 +151,12 @@ export function gradeCampus({ own = [], feet = [], level = [] } = {}) {
     // the roads go first, and what comes up to them meets them where they lie
     streets = led.ways.filter(({ isRoad }) => isRoad),
     roads = gradeRoads({ heightAt: bareLand, roads: streets, pins: pinsOf(streets) }).map(({ line }, i) => ({ ...streets[i], line })),
-    ways = [...led.ways.filter(({ isRoad }) => !isRoad), ...led.paths.map(path => ({ ...path, isDoors: true })), ...climbs],
     onRoad = roadHeights(roads),
+    ways = [
+      ...led.ways.filter(({ isRoad }) => !isRoad),
+      ...led.paths.map(path => ({ ...path, isDoors: true })),
+      ...climbs.flatMap(row => besideRoads(row, onRoad)),
+    ],
     byRoad = [2.5, 3.5].map(spare => roadHeights(roads, spare)), // a pavement along it too, and the foot of steps
     kerbs = ways.flatMap(({ line, isFlight }) =>
       line.flatMap(([x, z]) => {
@@ -178,6 +182,29 @@ export function gradeCampus({ own = [], feet = [], level = [] } = {}) {
     steps: [...steps, ...steepLegs],
     flights: [...flights.filter(flight => !isInPaving(flight)), ...inOneFall(flights.filter(isInPaving), { heightAt: bareLand })],
   };
+}
+
+// Steps the map has right over a road: they end at its kerb and go on from the other.
+const STEP = 0.5; // metres
+function besideRoads(row, onRoad) {
+  const places = row.line.flatMap(([bx, bz], i) => {
+      if (!i) return [{ at: [bx, bz], isCorner: true }];
+      const [ax, az] = row.line[i - 1],
+        count = Math.max(1, Math.ceil(Math.hypot(bx - ax, bz - az) / STEP));
+      return Array.from({ length: count }, (_, k) => {
+        const share = (k + 1) / count;
+        return { at: [ax + (bx - ax) * share, az + (bz - az) * share], isCorner: k + 1 === count };
+      });
+    }),
+    isOff = places.map(({ at }) => onRoad(...at) === null);
+  if (!isOff[0] || !isOff.at(-1) || !isOff.includes(false)) return [row];
+  const parts = [];
+  places.forEach(({ at, isCorner }, i) => {
+    if (!isOff[i]) return;
+    if (!isOff[i - 1]) parts.push([]);
+    if (isCorner || !isOff[i - 1] || !isOff[i + 1]) parts.at(-1).push(at);
+  });
+  return parts.map(line => ({ ...row, line, count: undefined, rise: bareLand(...line.at(-1)) - bareLand(...line[0]) }));
 }
 
 // Steps the map has from the middle of a road begin at its edge: they are moved off it whole.

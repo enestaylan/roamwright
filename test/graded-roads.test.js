@@ -1,7 +1,7 @@
 // Roads on a slope: even along their length, level across as they are drawn, with banks no steeper than told, and kerbs that lie on their edge.
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { gradeRoads, roadHeights } from '../geometry/ground/graded-roads.js';
+import { gradeRoads, roadHeights, roadRounds } from '../geometry/ground/graded-roads.js';
 import { workedHeights } from '../geometry/ground/ground-heights.js';
 import { layCountry } from '../geometry/ground/laid-country.js';
 
@@ -77,4 +77,18 @@ test('a road of the coarser country is laid as finely as the land, at the height
     }
   const laid = country.tiles.reduce((sum, _, i) => sum + country.buildTile(i).faces, 0);
   assert.ok(laid < 60000, `${laid} faces: it is fine by the road alone`);
+});
+
+test('no wedge stays open where a road goes on in a bend as another', () => {
+  const roads = [{ line: [[0, 0], [0, 20]], width: 7 }, { line: [[0, 20], [14, 30]], width: 6 }, { line: [[40, 0], [60, 0]] }], // prettier-ignore
+    look = { surface: 'asphalt', colour: 0x515255 },
+    ground = rounds =>
+      layCountry({
+        ...{ heightAt: () => 0, rect: { x0: -20, z0: -20, x1: 70, z1: 50 }, base: { surface: 'grass', colour: 0x7c8250 } },
+        areas: [...roads.map(({ line, width = 6 }) => ({ ...look, line, width })), ...rounds.map(({ points }) => ({ ...look, points }))],
+      }),
+    rounds = roadRounds(roads);
+  assert.deepEqual(rounds.map(({ width, road }) => [width, road]), [[6, 1]]); // prettier-ignore
+  assert.equal(ground([]).surfaceAt(-1.2, 21), 'grass');
+  assert.equal(ground(rounds).surfaceAt(-1.2, 21), 'asphalt');
 });

@@ -193,3 +193,32 @@ export function roadHeights(roads, spare = 0) {
     return y;
   };
 }
+
+/**
+ * Where roads of a map go on into each other end to end in a bend, or several come together, a wedge stays open between their square ends: a round of each
+ * such place, to be laid as the roads are.
+ *
+ * @param {{ line: number[][], width?: number }[]} roads Their lines, [[x, z], ...] or as `gradeRoads` gives them, with how wide each is (6 m unless told).
+ * @param {number} [corners=20] Of a round.
+ * @returns {{ points: number[][], width: number, road: number }[]} The outline of each, as wide as the second widest of the roads that meet, and which road
+ *   it goes with.
+ */
+export function roadRounds(roads, corners = 20) {
+  const ends = roads.flatMap(({ line, width = 6 }, road) =>
+      [line[0], line.at(-1)].map(point => ({ x: point[0], z: point.at(-1), width, road })),
+    ),
+    rounds = [];
+  for (const { x, z } of ends) {
+    if (rounds.some(({ at }) => Math.hypot(at[0] - x, at[1] - z) < MEET)) continue;
+    const [, second] = ends.filter(end => Math.hypot(end.x - x, end.z - z) < MEET).sort((a, b) => b.width - a.width);
+    if (second) rounds.push({ at: [x, z], ...second });
+  }
+  return rounds.map(({ at: [x, z], width, road }) => ({
+    points: Array.from({ length: corners }, (_, k) => {
+      const turn = (k / corners) * Math.PI * 2;
+      return [x + (Math.cos(turn) * width) / 2, z + (Math.sin(turn) * width) / 2];
+    }),
+    width,
+    road,
+  }));
+}

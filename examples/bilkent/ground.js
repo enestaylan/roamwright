@@ -8,6 +8,7 @@ import { doorsOut, laidBefore, placeBefore } from 'roamwright/geometry/premises/
 import { steppedPaving } from 'roamwright/geometry/ground/stepped-paving.js';
 import { footOfDoor, landingSlabs, landingsOf, pastSteps } from 'roamwright/geometry/ground/fitted-ways.js';
 import { roadMarks } from 'roamwright/geometry/ground/road-marks.js';
+import { roadRounds } from 'roamwright/geometry/ground/graded-roads.js';
 import { heldHeights, workedHeights } from 'roamwright/geometry/ground/ground-heights.js';
 import { createNaturalCover } from 'roamwright/geometry/land/natural-cover.js';
 import { insidePolygon } from 'roamwright/math/plane/polygon.js';
@@ -121,6 +122,7 @@ export function campusGround(plans) {
       ...{ ...ASPHALT, colour: isLane ? 0x5a5b5e : 0x515255, seed: isLane ? 0 : 1 },
       ...{ line: flat(line), width, edge: KERBSTONE },
     })),
+    joints = roadRounds(roads).map(({ points, road }) => ({ ...asphalt[road], line: undefined, width: undefined, points })),
     isInSquare = ({ points }) => insidePolygon(PRECINCT, ...points[0]);
   return {
     ...{ rect: LAND, cell: CELL, bound: 470, heightAt: bareLand },
@@ -139,6 +141,7 @@ export function campusGround(plans) {
       ...slabs.filter(slab => !isInSquare(slab)),
       ...each(PARKING, { ...ASPHALT, colour: 0x5e5f61, seed: 0, edge: KERBSTONE }),
       ...asphalt,
+      ...joints,
       ...onRoads(),
       ...roadMarks(zebras()),
       { ...PANELS, points: PRECINCT, edge: { width: 0.12, colour: 0x8d8981 } },
