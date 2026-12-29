@@ -97,13 +97,17 @@ export const OPEN_SKY = Object.freeze({ gap: 1, rise: -1e3 });
 /**
  * The share of its sky that a point of a wall sees over what stands opposite.
  *
- * @param {{ gap: number, rise: number }} view How far off the houses opposite stand and how high they rise, metres.
+ * @param {{ gap: number, rise: number, eave?: { top: number, out: number } }} view How far off the houses opposite stand and how high they rise,
+ *   with the height and projection of an eave where one stands above the point, metres.
  * @param {number} height How high the point is, metres.
  * @returns {number} 0 to 1.
  */
-export function skyShare({ gap, rise }, height) {
-  const over = rise - height;
-  return over <= 0 ? 1 : 1 - over / Math.hypot(over, gap);
+export function skyShare({ gap, rise, eave }, height) {
+  const over = rise - height,
+    open = over <= 0 ? 1 : 1 - over / Math.hypot(over, gap);
+  if (!eave || height > eave.top || eave.out <= 0) return open;
+  const below = Math.min(1, (eave.top - height) / (2 * eave.out));
+  return open * (0.2 + 0.8 * below);
 }
 
 const share = value => Math.max(0, Math.min(255, Math.round(value * 255)));
@@ -268,15 +272,14 @@ export class CityFaces {
    * @param {number} u1 Its right edge.
    * @param {number} v1 Its top.
    * @param {number} [out=0] How far out of the wall it stands.
-   * @param {number} [skyAtTop=1] How much of the available sky the upper edge sees under a ledge, 0 to 1.
    */
-  panel(u0, v0, u1, v1, out = 0, skyAtTop = 1) {
+  panel(u0, v0, u1, v1, out = 0) {
     if (u1 - u0 < 1e-4 || v1 - v0 < 1e-4) return;
     const { seen } = this,
       { nx, nz } = this.frame,
       normal = [nx, 0, nz],
       low = skyShare(this.view, v0) * this.shade,
-      high = skyShare(this.view, v1) * this.shade * skyAtTop,
+      high = skyShare(this.view, v1) * this.shade,
       start = this.claim(),
       lowDrip = Math.max(0, this.drip - (v1 - v0) / DRIP_FADES);
     this.corner(start, this.point(u0, v0, out), normal, [u0, v0], seen?.(u0, v0) ?? [lowDrip, low]);

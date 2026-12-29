@@ -33,12 +33,14 @@ export function wallRound(faces, { across: [u0, u1], up: [v0, v1], holes = [], o
       if (right - left < HAIR) return;
       const [us, vs] = [partsOf(left, right, step), partsOf(low, high, step)];
       // Limit the penumbra even on a blank wall a whole storey high.
-      const sheltered = high === v1 && eave > HAIR;
-      if (sheltered && high - vs.at(-2) > 2 * eave + HAIR) vs.splice(-1, 0, high - 2 * eave);
-      for (let k = 0; k + 1 < vs.length; k++) {
-        const sky = sheltered && k === vs.length - 2 ? 0.2 : 1;
-        for (let i = 0; i + 1 < us.length; i++) faces.panel(us[i], vs[k], us[i + 1], vs[k + 1], out, sky);
-      }
+      const edge = v1 - 2 * eave;
+      if (low + HAIR < edge && edge < high - HAIR)
+        vs.splice(
+          vs.findIndex(v => v >= edge),
+          0,
+          edge,
+        );
+      for (let k = 0; k + 1 < vs.length; k++) for (let i = 0; i + 1 < us.length; i++) faces.panel(us[i], vs[k], us[i + 1], vs[k + 1], out);
     },
     // a stretch whose top is the sill of holes over it, in pieces: under each of them it is streaked
     streaked = (left, low, right, high) => {
@@ -56,6 +58,8 @@ export function wallRound(faces, { across: [u0, u1], up: [v0, v1], holes = [], o
       }
       field(from, low, right, high);
     };
+  const view = faces.view;
+  if (eave > HAIR) faces.view = { ...view, eave: { top: v1, out: eave } };
   for (let i = 0; i + 1 < cuts.length; i++) {
     const [low, high] = [cuts[i], cuts[i + 1]];
     if (high - low < HAIR) continue;
@@ -67,4 +71,5 @@ export function wallRound(faces, { across: [u0, u1], up: [v0, v1], holes = [], o
     }
     streaked(left, low, u1, high);
   }
+  faces.view = view;
 }
