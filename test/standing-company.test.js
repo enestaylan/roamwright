@@ -46,6 +46,11 @@ test('who is with somebody at a place is there from the first moment, stays ther
   assert.equal(posts.length, 7, 'nobody walks through any of them');
   const cups = () => made.keeper.figure.handR.children.filter(({ name }) => name === 'cup');
   assert.deepEqual(cups().map(({ visible }) => visible), [true]); // prettier-ignore
+  camera.position.set(60, 1.7, 5);
+  for (let i = 0; i < 20; i++) keeper.update(0.05);
+  assert.equal(made.keeper.group.position.x, 0, 'they are at no place before their company is');
+  camera.position.set(0, 1.7, 5);
+  for (let i = 0; i < 20; i++) keeper.update(0.05);
   while (!made.farther?.group.parent) await new Promise(done => setTimeout(done, 5));
   assert.deepEqual(asked.slice(2), ['other', 'farther'], 'then those of the nearest place');
   assert.ok(!made.other.group.visible, 'the company of the other place waits for them');

@@ -19,7 +19,7 @@
  * ```
  *
  * A place may have people `with` them, who stand about them there and talk with them (company.js). Those of the first place come with them; those of the others are built once
- * that is done, a place at a time, the nearest to the visitor first, and nobody sees any of them come or go. Until then they stand there alone with empty hands.
+ * that is done, a place at a time, the nearest to the visitor first, and nobody sees any of them come or go. Until then they are not met at such a place: nobody finds them there alone.
  *
  * @level world
  * @need somebody of my own making who stands in a place of my world and turns to whoever comes near
@@ -130,19 +130,19 @@ export function standPerson(
     join(place);
   }
   const nearest = (among = places) => among.reduce((best, place) => (farOff(place) < farOff(best) ? place : best));
+  // A place with a company is theirs once that is built.
+  const isMetAt = place => !place.with || !!place.company;
   // Where the visitor comes to, once nobody can see them go or come.
   function follow() {
     if (places.length < 2 || clock < asked) return;
     asked = clock + ASKED;
     const next = nearest(),
-      hasJumped = was.distanceTo(camera.position) > A_JUMP,
-      isAlone = !!stands.company && !stands.talk; // their company has been built since they came
+      hasJumped = was.distanceTo(camera.position) > A_JUMP;
     was.copy(camera.position);
-    if (next === stands && !isAlone) return;
-    if (hasJumped && next !== stands) return goTo(next);
+    if (next === stands || !isMetAt(next)) return;
+    if (hasJumped) return goTo(next);
     camera.updateMatrixWorld();
     view.setFromProjectionMatrix(through.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse));
-    if (next === stands) return isUnseen(stands) || hasJumped ? join(stands) : undefined;
     if (isUnseen(stands) && isUnseen(next)) goTo(next);
   }
 
@@ -186,7 +186,7 @@ export function standPerson(
     person = made;
     held = hands;
     if (first.with) await assemble(first, others);
-    goTo(nearest());
+    goTo(isMetAt(nearest()) ? nearest() : first); // (the visitor may have gone on meanwhile)
     await personTexturesPainted();
     await send(made);
     worldGroup.add(made.group);

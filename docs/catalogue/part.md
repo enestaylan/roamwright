@@ -8356,7 +8356,7 @@ const reader = createPerson({ age: 60 });
 wearGlasses(reader, { frame: 0x141210 }); // or on a person of createPerson, fitted to their nose and ears
 ```
 
-**Gives back:** The pair, resting with its bridge on the origin and looking along +z. **Ends:** `dispose()`. **Shown by:** [bilkent/graduate.js](../../examples/bilkent/graduate.js).
+**Gives back:** The pair, resting with its bridge on the origin and looking along +z. **Ends:** `dispose()`. **Shown by:** [bilkent/graduate-company.js](../../examples/bilkent/graduate-company.js), [bilkent/graduate.js](../../examples/bilkent/graduate.js).
 
 ## Glowing stones, crystals or panels in the walls of a vault, a mine or a buried keep
 

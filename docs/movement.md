@@ -128,7 +128,7 @@ const friend = seed => createPerson({ seed, grip: true, leftGrip: true }), // fi
 
 Its parts can be taken by themselves: whose turn it is (`talk-turns.js`), an arm that goes from one thing to the next (`arm-travels.js`), what hands do meanwhile (`standing-hands.js`) and the small steps (`small-steps.js`), all in `motion/people/`.
 
-In a world, `standPerson` does all of it: `as` says what its person holds and does, and each place of `at` has the company `with` them, their bodies built by the workers and there from the first moment.
+In a world, `standPerson` does all of it: `as` says what its person holds and does, and each place of `at` has the company `with` them, their bodies built by the workers and there from the first moment; at a place whose company is not built yet they are not met, so nobody finds them alone.
 
 ```js
 import { standPerson } from 'roamwright/rendering/people/standing-person.js';
