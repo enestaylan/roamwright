@@ -46,6 +46,12 @@ const STANDING = [
   { kind: 'hydrant', x: 91.4, z: -167.9, pick: 0.2, ...wrap(0) },
   { kind: 'noticeBoard', x: 105.4, z: -147.4, wide: 1.5, papers: 7, ...wrap(2.6) },
   { kind: 'bicycles', x: 112.2, z: -178.4, ...wrap(Math.PI / 2 - 0.07) },
+  // hoses the gardeners leave on the lawn
+  ...[
+    [91.8, -109.4],
+    [73.6, -86.2],
+    [100.6, -162.4],
+  ].map(([x, z], i) => ({ kind: 'coil', isFlat: true, x, z, radius: 0.42, turns: 5, thick: 0.03, colour: 0x1d1f1e, ...wrap(i * 2) })),
   ...readMapLine(LIDS).map(([x, z], i) => ({ kind: 'lid', isFlat: true, x, z, ...wrap(TILT + i) })),
   ...readMapLine(GULLIES).map(([x, z]) => ({ kind: 'gully', isFlat: true, x, z, ...wrap(TILT) })),
   ...readMapLine(BINS).map(([x, z]) => ({ kind: 'postBin', x, z, ...wrap(0) })),

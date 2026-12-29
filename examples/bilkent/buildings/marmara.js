@@ -605,6 +605,7 @@ export const around = {
   things: [
     ...[troughs, cashpoint, ...onTerrace],
     { thing: 'planter', box: { wide: 2.1, deep: 0.8, high: 0.5, rim: 0.05, color: 0x8f8d88 }, plant: { high: 1.1, wide: 0.9 }, places: [-23.4, -20.9, -18.4].map(z => [22.7, z, Math.PI / 2]) }, // prettier-ignore
+    { thing: 'wallBanner', y: 5.1, wide: 1.2, long: 3, cloth: 0x4b2a63, figures: [], places: [[-1.45, -8.4, -Math.PI / 2 - 0.066]] },
     // lamps on the wall under the white roofs, at the glass doors and over the yard
     { thing: 'wallGlobe', y: 2.55, places: [-15.6, -12.2, -6, -0.6, -27.6, -36].map(z => [21.53 - z * 0.0095, z, Math.PI / 2]) },
     { thing: 'wallGlobe', y: 2.9, places: [[-1.77, -3.5, -Math.PI / 2 - 0.066], [2.22, 3.41, -0.89], [0.59, -39.1, -Math.PI / 2 - 0.066], [1.12, -47.3, -Math.PI / 2 - 0.066]] }, // prettier-ignore
