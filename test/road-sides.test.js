@@ -40,6 +40,21 @@ test('the paint lies on the road inside the kerb, the pavement behind it', () =>
   for (const { line, width } of walk) for (const [, z] of line.filter(isWest)) assert.ok(z + width / 2 < -3.4 && z - width / 2 > -5.6);
 });
 
+test('grit lies at the foot of the kerb, between it and the paint, and slabs run along it', () => {
+  const one = roads.slice(0, 1),
+    { kerbs } = roadSurface({ roads: one }),
+    { marks, walks } = dressKerbs({
+      ...{ kerbs, roads: one },
+      lookOf: () => ({ gutter: { width: 0.2, colour: 0xc2b69d }, walk: { width: 1.8, surface: 'flags', colour: 0x9a948b } }),
+    }),
+    grit = placesOf(marks).filter(([x, z]) => Math.abs(x) < 50 && z < 0);
+  assert.ok(grit.length);
+  // its middle lies its own half and the stone's half from the kerb's line
+  assert.ok(grit.every(([, z]) => Math.abs(z + 3.5 - 0.19) < 0.05));
+  assert.ok(marks.every(({ colour }) => colour === 0xc2b69d));
+  assert.ok(walks.every(({ follows }) => follows));
+});
+
 test('a kerb has what its own side of the road has, and none where the pavement has no room', () => {
   const { kerbs } = roadSurface({ roads: roads.slice(0, 1) }),
     walk = { walk: { width: 1.5, surface: 'flags', colour: 0x9a948b } },

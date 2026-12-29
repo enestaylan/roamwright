@@ -43,7 +43,7 @@ import { PLAIN } from './outskirts.js';
 import { places, views } from './place.js';
 import { plantCampus } from './planting.js';
 import { campusLife } from './life/people.js';
-import { BAYS, avenue, strewnByRoads, takenAt } from './roads.js';
+import { BAYS, BY_ROADS, avenue, strewnByRoads, takenAt, weedsByRoads } from './roads.js';
 import { founder } from './statue.js';
 import { FILLING, FLOODS, ROUNDED, buildThings, floatingThere, flowersAt, strewnThere } from './things.js';
 
@@ -116,8 +116,10 @@ function build(world) {
   group.add(createFlowerBeds(flowersAt(land.groundAt)).mesh);
   group.add(createStrewnPaving({ ...strewnThere(), groundAt: land.groundAt, isOpen: isTrodden(land) }).group);
   group.add(
-    createStrewnPaving({ ...strewnByRoads(), groundAt: land.groundAt, isOpen: (x, z) => land.surfaceAt(x, z) === 'asphalt' }).group,
+    createStrewnPaving({ ...strewnByRoads(), ...BY_ROADS, groundAt: land.groundAt, isOpen: (x, z) => land.surfaceAt(x, z) === 'asphalt' })
+      .group,
   );
+  group.add(createStrewnPaving({ ...weedsByRoads(), ...BY_ROADS, groundAt: land.groundAt }).group);
   // the pool's leaves lie on its water
   const pool = ground.basins[0],
     inPool = readMapLine(WATERS.square);

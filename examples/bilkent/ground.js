@@ -9,6 +9,7 @@ import { doorsOut, laidBefore, placeBefore } from 'roamwright/geometry/premises/
 import { steppedPaving } from 'roamwright/geometry/ground/stepped-paving.js';
 import { footOfDoor, landingSlabs, landingsOf, pastSteps } from 'roamwright/geometry/ground/fitted-ways.js';
 import { roadMarks } from 'roamwright/geometry/ground/road-marks.js';
+import { besideLine } from 'roamwright/geometry/ground/kerb-side.js';
 import { flightsBeside } from 'roamwright/geometry/ground/outdoor-flight.js';
 import { heldHeights, workedHeights } from 'roamwright/geometry/ground/ground-heights.js';
 import { createNaturalCover } from 'roamwright/geometry/land/natural-cover.js';
@@ -16,10 +17,11 @@ import { insidePolygon } from 'roamwright/math/plane/polygon.js';
 import { readMapLine } from 'roamwright/geometry/maps/map-features.js';
 import { LAND, countryAreas, isBeyond } from './country.js';
 import { BEDS, LAWNS, PATHS, POINTS, WALLS, WOODS } from './data/map.js';
+import { VERGES } from './data/planting.js';
 import { LEVELS, PRECINCT, bareLand, gradeCampus } from './levels.js';
 import { FAR_ROADS, ROUND_ROADS, courts, lakes, roadSheet } from './outskirts.js';
 import { onRoads } from './roads.js';
-import { ASPHALT, HEXAGONS, KERB, PAINT, kerbSides, roadAt } from './road-looks.js';
+import { ASPHALT, HEXAGONS, KERB, PAINT, classOf, kerbSides, roadAt } from './road-looks.js';
 import { PANELS, squareAreas, squareBasins } from './square.js';
 import { thingsInPaving } from './things.js';
 
@@ -104,6 +106,12 @@ const grassOfCampus = () =>
   createNaturalCover({
     ...{ country: 'lawn', seed: 7, held: CELL, tones: { grass: 0x6a7343, straw: 0x94895c } },
     areas: WOODS.map(line => ({ points: readMapLine(line), soft: 2.5, dry: 0.62, damp: 0.05, worn: 0.3 })),
+    unmown: ROUND_ROADS.flatMap(road =>
+      (VERGES[classOf(road)] ?? []).map(({ side, back, deep, tall }) => ({
+        line: besideLine(road.line, side * (road.width / 2 + back + deep / 2)),
+        ...{ width: deep, soft: 0.8, tall },
+      })),
+    ),
     ways: PATHS.map(({ line, width }) => ({ line: readMapLine(line), width: width + 0.24, worn: width < 3 ? 0.74 : 0.52 })),
   });
 

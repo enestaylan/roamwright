@@ -33,7 +33,11 @@ const CELL = 4, // metres, of the squares in which stretches are filed
   LOOKED = 2.5, // metres along a road between two looks for its edge
   EASE = 0.4, // metres between the points an edge is eased by
   EASED = 5, // times, before they are laid evenly again
-  SHARP = 0.7, // radians from one of them to the next at which a tip is not yet round: a strip narrower than 1.8 m has none that is, one of 2 m keeps its nose
+  SHARP = 0.5, // radians from one of them to the next at which a tip is not yet round
+  NOSE = 0.7, // and at the end of an island so narrow that it would be drawn in for ever: one of 2 m keeps its nose
+  KEPT = 0.96, // the least share of an island that is left, or it is such a one
+  CORNER = 0.3, // radians from one piece of a kerb to the next that are cut off in the end
+  CUTS = 3, // times at the most
   ABOUT = 12, // points either side of one that go in with it
   DRAWN = 200, // rounds of that at the most, for the longest thin tip
   TIPS = 12, // times at the most that it is eased again
@@ -407,13 +411,14 @@ function drawnIn(line, closed = true) {
   });
 }
 
-const isSharp = (line, i) => Math.abs(turnAt(line.at(i - 1), line[i], line[(i + 1) % line.length])) > SHARP;
+const isSharp = (line, i, sharp) => Math.abs(turnAt(line.at(i - 1), line[i], line[(i + 1) % line.length])) > sharp;
 
 // The tips that are still sharp, until they are round.
-function blunted(line) {
+function blunted(line, sharp) {
   const count = line.length,
     near = new Uint8Array(count);
-  for (let i = 0; i < count; i++) if (isSharp(line, i)) for (let n = -ABOUT; n <= ABOUT; n++) near[(i + n + count * ABOUT) % count] = 1;
+  for (let i = 0; i < count; i++)
+    if (isSharp(line, i, sharp)) for (let n = -ABOUT; n <= ABOUT; n++) near[(i + n + count * ABOUT) % count] = 1;
   const first = near.indexOf(0);
   if (first < 0) {
     // a small island is all tip
@@ -425,7 +430,7 @@ function blunted(line) {
   for (let k = 0; k < count; ) {
     let run = [];
     for (; k < count && near[(first + k) % count]; k++) run.push(line[(first + k) % count]);
-    for (let n = 0; n < TIPS && run.length > 3 && run.some((_, i) => i && i < run.length - 1 && isSharp(run, i)); n++) {
+    for (let n = 0; n < TIPS && run.length > 3 && run.some((_, i) => i && i < run.length - 1 && isSharp(run, i, sharp)); n++) {
       for (let pass = 0; pass < EASED; pass++) run = drawnIn(run, false);
       run = evenly(run, false);
     }
@@ -446,7 +451,15 @@ function eased(edge) {
   if (Math.abs(polygonArea(points)) < ISLAND) return null;
   points = evenly(points);
   // a long thin tip draws back further than what goes in at once
-  for (let k = 0; k < DRAWN && points.some((_, i) => isSharp(points, i)); k++) points = evenly(blunted(points));
+  const whole = points,
+    least = Math.max(ISLAND, -KEPT * polygonArea(whole)), // of an island, which goes round the other way than what lies about the roads
+    isLeft = () => polygonArea(points) > 0 || -polygonArea(points) >= least;
+  for (const sharp of [SHARP, NOSE]) {
+    points = whole;
+    for (let k = 0; k < DRAWN && (sharp === NOSE || isLeft()) && points.some((_, i) => isSharp(points, i, sharp)); k++)
+      points = evenly(blunted(points, sharp));
+    if (isLeft()) break;
+  }
   if (Math.abs(polygonArea(points)) < ISLAND) return null;
   const total = points.length,
     line = [];
@@ -477,6 +490,24 @@ const through = (a, b, c, d, t) =>
         (c[axis] - a[axis] + t * (2 * a[axis] - 5 * b[axis] + 4 * c[axis] - d[axis] + t * (3 * (b[axis] - c[axis]) + d[axis] - a[axis])))) /
         2,
   );
+
+// A corner that is left between two pieces, cut off until none shows.
+function cornered(line) {
+  for (let pass = 0; pass < CUTS; pass++) {
+    const count = line.length;
+    if (!line.some((_, i) => isSharp(line, i, CORNER))) break;
+    line = line.flatMap((point, i) => {
+      if (!isSharp(line, i, CORNER)) return [point];
+      const [a, b] = [line[(i + count - 1) % count], line[(i + 1) % count]],
+        cut = 0.3 * Math.min(...[a, b].map(([x, z]) => Math.hypot(x - point[0], z - point[1])));
+      return [a, b].map(([x, z]) => {
+        const share = cut / Math.hypot(x - point[0], z - point[1]);
+        return [point[0] + (x - point[0]) * share, point[1] + (z - point[1]) * share];
+      });
+    });
+  }
+  return line;
+}
 
 // The same closed line with no more points than its bends ask for: a straight whose points stagger by a hair is one piece.
 function thinned(line, isFine) {
@@ -566,7 +597,7 @@ export function roadSurface({ roads, lots: told = [], lotCorner = 4, lotRound = 
     kerbs: edgesOf(fieldOf(stretches, butts, lots), rays)
       .map(eased)
       .filter(Boolean)
-      .map(line => thinned(line, isFine)),
+      .map(line => cornered(thinned(line, isFine))),
   };
 }
 

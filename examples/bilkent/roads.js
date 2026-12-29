@@ -6,6 +6,7 @@ import { wholeBeside } from 'roamwright/geometry/ground/beside-roads.js';
 import { carPark } from 'roamwright/geometry/ground/car-park.js';
 import { kerbIron } from 'roamwright/geometry/ground/drains.js';
 import { lineDistance } from 'roamwright/geometry/ground/path-field.js';
+import { besideLine } from 'roamwright/geometry/ground/kerb-side.js';
 import { smoothRoads } from 'roamwright/geometry/ground/smooth-roads.js';
 import { readMapLine } from 'roamwright/geometry/maps/map-features.js';
 import { insidePolygon, polygonArea } from 'roamwright/math/plane/polygon.js';
@@ -13,7 +14,7 @@ import { HOUSES } from './data/houses.js';
 import { BEDS, PARKING, ROADS } from './data/map.js';
 import { BAYS_FIT } from './data/worked.js';
 import { ROUND_ROADS, roadSheet } from './outskirts.js';
-import { KERB, PAINT, paintedOnRoads } from './road-looks.js';
+import { KERB, PAINT, kerbSides, paintedOnRoads } from './road-looks.js';
 
 const HEART = [-30, 60],
   REACH = 330; // metres from the heart within which the roads are drawn in full
@@ -196,24 +197,17 @@ export function onRoads(crossings) {
   ];
 }
 
+// The kerbs near the middle, the road to the left of each.
+const kerbsBy = reach =>
+  kerbSides()
+    .sides.map(({ line }) => line)
+    .filter(line => line.some(point => isNear(point, reach)));
+/** How the things along the roads are drawn: by squares, and none far off, where they are smaller than a dot. */
+export const BY_ROADS = { square: 48, seenTo: 110 };
+
 /** @returns {object} What the wind has driven along the kerbs, as `strewPaving` takes it, and oil under the cars that are not there. */
 export const strewnByRoads = () => ({
-  kerbs: roads
-    .filter(({ line }) => line.some(point => isNear(point, 330)))
-    .flatMap(({ line, width }) =>
-      [-1, 1].map(side => ({
-        line: line
-          .filter(point => isNear(point, 360))
-          .map(([x, z], i, all) => {
-            const [[ax, az], [bx, bz]] = [all[Math.max(0, i - 1)], all[Math.min(all.length - 1, i + 1)]],
-              long = Math.hypot(bx - ax, bz - az) || 1,
-              off = side * (width / 2 - 0.3);
-            return [x - ((bz - az) / long) * off, z + ((bx - ax) / long) * off];
-          }),
-        ...{ each: 1.4, reach: 0.4, colours: [0x8a6a34, 0xa8863c, 0x6e5230, 0x7c7a3a] },
-      })),
-    )
-    .filter(({ line }) => line.length > 1),
+  kerbs: kerbsBy(620).map(line => ({ line, each: 1.1, reach: 0.5, shape: 'plain', colours: [0x8a6a34, 0xa8863c, 0x6e5230, 0x7c7a3a] })),
   stains: BAYS.filter((bay, i) => i % 3 === 0 && isNear([bay.x, bay.z], 200)).map(({ x, z, way }) => ({
     x: x + way[0] * 1.2,
     z: z + way[1] * 1.2,
@@ -221,4 +215,13 @@ export const strewnByRoads = () => ({
     dark: 0.35,
   })),
   seed: 23,
+});
+
+/** What came up in the joints of those kerbs: at their foot in the gutter, and behind the stone where the paving begins. */
+export const weedsByRoads = () => ({
+  weeds: kerbsBy(560).flatMap(line => [
+    { line: besideLine(line, -0.12), each: 0.4, reach: 0.05, tall: 0.2 },
+    { line: besideLine(line, 0.13), each: 0.7, reach: 0.08, tall: 0.3 },
+  ]),
+  seed: 29,
 });

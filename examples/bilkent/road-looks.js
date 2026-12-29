@@ -27,18 +27,11 @@ export const HEXAGONS = { pattern: 'hexagons', sett: 0.23, joint: 0.007, dark: 0
 const PAVERS = { surface: 'setts', seed: 7, colour: 0xb3aea3, wear: 0.6, group: 'paving' },
   STONE = { width: 0.1, colour: 0x8d857b },
   WALKS = {
-    // large concrete slabs, pale and grey by turns, with ribbed yellow ones in the middle
-    pale: {
-      surface: 'flags',
-      colour: 0xa7a49c,
-      wear: 0.4,
-      seed: 2,
-      group: 'paving',
-      width: 2,
-      edge: STONE,
-      strip: { surface: 'flags', seed: 3, colour: 0xa99b6a, wear: 0.4, width: 0.32 },
-    },
-    dark: { surface: 'asphalt', colour: 0x77756f, wear: 0.5, seed: 0, group: 'paving', width: 1.6, edge: STONE },
+    // white and grey marble-like slabs, west of the west road
+    marble: { surface: 'flags', colour: 0xcfccc4, wear: 0.4, seed: 5, group: 'paving', width: 2, edge: { width: 0.12, colour: 0xc2beb5 } },
+    // grey ones, with a row of pale ribbed tiles for who cannot see
+    led: { surface: 'flags', colour: 0xa7a49c, wear: 0.4, seed: 2, group: 'paving', width: 2, edge: STONE, strip: { surface: 'flags', seed: 3, colour: 0xd2cec3, wear: 0.4, width: 0.32 } }, // prettier-ignore
+    dark: { surface: 'asphalt', colour: 0x908d86, wear: 0.5, seed: 0, group: 'paving', width: 1.6, edge: STONE },
     hexagons: { ...PAVERS, width: 2, edge: STONE },
     slabs: { surface: 'flags', colour: 0xa29c92, seed: 1, wear: 0.55, group: 'paving', width: 1.7, edge: STONE },
   },
@@ -54,8 +47,8 @@ const DASHES = { width: 0.13, dash: [2.4, 4.2], wear: 0.36 },
   /** What each kind of road has: `right` and `left` at its kerbs as its line runs, `middle` between its lanes. */
   LOOKS = {
     // the two carriageways west of the campus, and the same farther south, where nobody may stop
-    west: { right: { paint: WHITE_EDGE, walk: WALKS.pale }, left: { paint: YELLOW_EDGE }, middle: DASHES },
-    southWest: { right: { paint: YELLOW_BAND, walk: WALKS.pale }, left: { paint: YELLOW_EDGE }, middle: DASHES },
+    west: { right: { paint: WHITE_EDGE, walk: WALKS.marble }, left: { paint: YELLOW_EDGE }, middle: DASHES },
+    southWest: { right: { paint: YELLOW_BAND, walk: WALKS.led }, left: { paint: YELLOW_EDGE }, middle: DASHES },
     eighth: { right: { paint: WHITE_EDGE, walk: WALKS.hexagons }, left: { paint: YELLOW_EDGE }, middle: DASHES },
     // 1609. Sokak: yellow dashes down the middle; under the pines its northern side has no pavement
     ridge: { right: { paint: WHITE_EDGE, walk: WALKS.dark }, left: { paint: WHITE_EDGE, walk: WALKS.slabs }, middle: YELLOW_DASHES }, // prettier-ignore
@@ -96,7 +89,13 @@ const streets = ROUND_ROADS.filter(road => classOf(road)),
       { right: { gutter: GUTTER, ...right }, left: { gutter: GUTTER, ...left } },
     ]),
   ),
-  lookOf = (road, side) => gritty[classOf(road)][side > 0 ? 'right' : 'left'],
+  // beside the carriageways that come up from the south there is asphalt
+  northbound = Object.fromEntries(['west', 'southWest'].map(name => [name, { ...gritty[name].right, walk: WALKS.dark }])),
+  lookOf = (road, side) => {
+    const name = classOf(road),
+      isUp = road.line[0][1] > road.line.at(-1)[1];
+    return (isUp && side > 0 && northbound[name]) || gritty[name][side > 0 ? 'right' : 'left'];
+  },
   walls = HOUSES.map(({ line }) => readMapLine(line)).map(points => ({
     points,
     box: [0, 1].flatMap(axis => [Math.min(...points.map(point => point[axis])), Math.max(...points.map(point => point[axis]))]),
@@ -157,7 +156,7 @@ export function paintedOnRoads(isAlone, crossings) {
   return [
     // two tracks that wheels have worn in every lane
     ...streets.flatMap(road =>
-      road.width < 5.5 ? [] : openParts(road.line, isAlone(road, 0.3)).map(line => ({ ...ASPHALT, line, width: 6.2, seed: 2, edge: false })),
+      road.width < 5.5 ? [] : openParts(road.line, isAlone(road, 0.3)).map(line => ({ ...ASPHALT, line, width: 6.2, seed: 2, follows: true, edge: false })),
     ),
     ...streets.flatMap(road => {
       const { middle } = LOOKS[classOf(road)];

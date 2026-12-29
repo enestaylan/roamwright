@@ -121,7 +121,7 @@ export function stretchesAlike(line, kindAt, { closed = false, least = 0 } = {})
  * @typedef {object} KerbLook
  * @property {{ width?: number, inset?: number, dash?: number[], colour?: number, wear?: number, seed?: number }} [paint] The line along it on the road: `inset` metres from the stone.
  * @property {{ width?: number, colour?: number, wear?: number }} [gutter] The grit that lies at its foot, `width` metres of it, as a line is told: the more worn, the more of the road shows between.
- * @property {{ width?: number, surface: string, colour?: number, seed?: number, wear?: number, edge?: object, strip?: object }} [walk] The pavement behind it, as an area of `layGround` is told; `strip`, told likewise, runs
+ * @property {{ width?: number, surface: string, colour?: number, seed?: number, wear?: number, edge?: object, strip?: object }} [walk] The pavement behind it, as an area of `layGround` is told, its slabs in rows along the kerb; `strip`, told likewise, runs
  *   along its middle: a row of ribbed tiles for who cannot see.
  */
 
@@ -175,8 +175,8 @@ export function dressKerbs({ kerbs, roads, lookOf, rise = 0, isOpen = () => true
           [0.3, width].every(out => isOpen(x - wz * (kerb / 2 + out), z + wx * (kerb / 2 + out))) ? true : null;
       for (const { line: free } of stretchesAlike(stretch.line, isFree, { least })) {
         const middle = besideLine(leanLine(free, loose), off);
-        walks.push({ ...look, line: middle, width: width + lap });
-        if (strip) walks.push({ ...look, edge: undefined, ...strip, line: middle });
+        walks.push({ follows: true, ...look, line: middle, width: width + lap });
+        if (strip) walks.push({ follows: true, ...look, edge: undefined, ...strip, line: middle });
       }
     }
   }

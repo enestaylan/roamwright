@@ -84,10 +84,27 @@ export const TREES_BY_ROADS = {
   ],
 };
 
-const ROUGH = { kinds: ['bunchGrass', 'bunchGrass', 'bunchGrass', 'bunchGrass', 'bunchGrass', 'bunchGrass', 'bunchGrass', 'thistle', 'yarrow'], every: 0.8, apart: 0.8, deep: 1.6, loose: 1.2, chance: 0.6, needs: 0.25, size: [0.6, 1.2] }, // prettier-ignore
+const ROUGH = { kinds: ['bunchGrass', 'thistle', 'yarrow', 'thicket'], every: 2.4, apart: 1.2, deep: 1.6, loose: 1.2, chance: 0.22, needs: 0.25, size: [0.5, 0.95] }, // prettier-ignore
   UNDER = { every: 2.6, loose: 0.9, needs: 1.1, size: [0.7, 1.35] };
 
-/** Hedges, shrubs and unmown grass along them. */
+/** Where nobody mows beside them: metres from the road's edge to where the long grass begins (`back`) and how far it goes, right (1) or left (-1), and how `tall` of what it could be. */
+export const VERGES = {
+  west: [{ side: 1, back: 2.2, deep: 26, tall: 0.95 }],
+  southWest: [{ side: 1, back: 2.2, deep: 11, tall: 0.75 }],
+  eighth: [{ side: 1, back: 2.5, deep: 12, tall: 0.6 }],
+  ridge: [{ side: -1, back: 2, deep: 3, tall: 0.45 }],
+  grove: [{ side: -1, back: 1.9, deep: 4, tall: 0.5 }],
+  homes: [
+    { side: 1, back: 1.9, deep: 3.5, tall: 0.55 },
+    { side: -1, back: 1.9, deep: 3.5, tall: 0.55 },
+  ],
+  outer: [
+    { side: 1, back: 1.9, deep: 9, tall: 0.85 },
+    { side: -1, back: 0.1, deep: 9, tall: 0.85 },
+  ],
+};
+
+/** Hedges, shrubs and tall weeds along them. */
 export const LOW_BY_ROADS = {
   west: [
     {

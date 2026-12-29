@@ -39,10 +39,11 @@ import { PointBuckets } from '../ground/point-buckets.js';
  * @property {number} [chance=1] The share of places that are planted.
  * @property {number[]} [size=[0.85, 1.15]] The least and the most, times the kind's own.
  * @property {number} [needs=2.4] Metres that no other's stem comes near.
- * @property {boolean} [isHedge=false] Whether each lies along the way, as a clipped piece of a hedge does.
+ * @property {boolean} [isHedge=false] Whether each lies along the way, as a clipped piece of a hedge does. Fewer than three pieces in a row are no hedge, and are left out.
  */
 
 const AWAY = 60, // metres past which a way is not asked whether a place lies on it
+  LEAST = 3, // pieces of a hedge in a row
   CLOSE = 0.55; // of what it needs, how near a plant of another row may come
 
 // The places along a line, `gone` metres from its beginning, and which way it runs there.
@@ -72,6 +73,7 @@ function* along(line, every, first) {
 export function plantWays({ ways, isFree = () => true, clear = [], seed = 0 }) {
   const random = mulberry32(seed + 4177),
     planted = [],
+    pieces = new Map(), // how many each stretch of a hedge has
     stems = new PointBuckets(planted, 4, ({ needs }) => needs),
     kept = new PointBuckets(clear, 8, ({ r }) => r),
     boxes = ways.map(({ line, width = 6 }) => ({
@@ -94,7 +96,11 @@ export function plantWays({ ways, isFree = () => true, clear = [], seed = 0 }) {
           row++;
           const first = every * random(),
             streams = random() * 4096;
+          let piece = -2, // which place along the row had the last piece of a hedge, and which stretch of it that belongs to
+            place = 0,
+            part = 0;
           for (const { at, way, gone } of along(line, every, first)) {
+            place++;
             const [isThere, stray, aside, pick, grown] = [random() < chance, random(), random(), random(), random()];
             if (!isThere) continue;
             const over = [-way[1] * hand, way[0] * hand],
@@ -108,9 +114,22 @@ export function plantWays({ ways, isFree = () => true, clear = [], seed = 0 }) {
               kind = kinds[Math.floor((isOdd ? pick / mixed : stretch) * kinds.length)];
             if (isOnWay(x, z, Math.min(back, 1.2)) || kept.find(x, z, 0, one => Math.hypot(one.x - x, one.z - z) < one.r, true)) continue;
             if (!isFree(x, z, kind) || isCrowded(x, z, needs)) continue;
-            planted.push({ x, z, kind, size: lerp(...size, grown), turn: isHedge ? Math.atan2(-way[1], way[0]) : aside * 97, needs, row });
+            if (place > piece + 1) part++;
+            piece = place;
+            const hedge = isHedge ? `${row} ${part}` : null;
+            if (isHedge) pieces.set(hedge, (pieces.get(hedge) ?? 0) + 1);
+            planted.push({
+              x,
+              z,
+              kind,
+              size: lerp(...size, grown),
+              turn: isHedge ? Math.atan2(-way[1], way[0]) : aside * 97,
+              needs,
+              row,
+              hedge,
+            });
           }
         }
     }
-  return planted.map(({ needs: _, row: __, ...plant }) => plant);
+  return planted.filter(({ hedge }) => !hedge || pieces.get(hedge) >= LEAST).map(({ needs: _, row: __, hedge: ___, ...plant }) => plant);
 }
