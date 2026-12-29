@@ -118,19 +118,19 @@ export const around = {
   ],
   flights: [
     {
-      from: [7.6, -4.7],
+      from: [7.6, -5.9],
       to: [7.6, -2.6],
-      y0: -0.9,
+      y0: -1.5,
       y1: 0,
       width: 5,
-      steps: 6,
+      steps: 10,
       surface: 'stone',
       colour: 0xc2bcae,
       rail: { at: [0, 1], colour: 0x8b8e90 },
     },
     { from: [-2.7, 12], to: [-1.6, 12], y0: 0.45, y1: 0, width: 2, steps: 3, surface: 'stone', colour: 0xc2bcae },
   ],
-  ramps: [{ from: [1.6, -13.4], to: [1.6, -2.6], y0: -0.9, y1: 0, width: 1.6, rail: { colour: 0x8b8e90 }, surface: 'concrete' }],
+  ramps: [{ from: [1.6, -13.4], to: [1.6, -2.6], y0: -1.6, y1: 0, width: 1.6, rail: { colour: 0x8b8e90 }, surface: 'concrete' }],
   things: [
     { thing: 'wallName', text: 'MESCİT', high: 0.42, y: 2.78, places: [[7.6, -0.06, Math.PI]], color: GREEN },
     { thing: 'bench', places: [[12.8, -0.8, Math.PI]] },
