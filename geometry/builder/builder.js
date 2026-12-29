@@ -14,6 +14,7 @@
  */
 
 import * as THREE from 'three';
+import { wornParts } from '../meshes/worn-parts.js';
 import { stillMesh } from '../meshes/still-mesh.js';
 import { box, TRS } from './primitives.js';
 import { clipSculpt } from './clip-sculpt.js';
@@ -481,7 +482,8 @@ class GeometryBuilder {
   }
   /**
    * Build a mesh, release the builder’s backing arrays and attach the mesh to the optional parent. The stones in it are a mesh of
-   * their own under that one where the material has rock beside it (`drawStonesWith`, geometry/stones/loose-stones.js).
+   * their own under that one where the material has rock beside it (`drawStonesWith`, geometry/stones/loose-stones.js). Where the material wears edges, its
+   * corners say which are edges (`wornParts`).
    * @param {THREE.Material} material What it is drawn with.
    * @param {boolean} [shadow=true] Whether it casts a shadow.
    * @param {object} [options] As `stillMesh`'s.
@@ -489,7 +491,9 @@ class GeometryBuilder {
   mesh(material, parent, shadow = true, options) {
     const parts = this.parts(!this.wide);
     this.release();
-    const mesh = meshWithStones(parts, material, (arrays, drawnWith) => stillMesh(geometryOf(arrays), drawnWith, shadow, options));
+    const mesh = meshWithStones(parts, material, (arrays, drawnWith) =>
+      stillMesh(geometryOf(drawnWith?.userData?.wornMarks === 'normal' ? wornParts(arrays) : arrays), drawnWith, shadow, options),
+    );
     if (parent) parent.add(mesh);
     return mesh;
   }
