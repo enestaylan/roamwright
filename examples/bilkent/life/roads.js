@@ -33,6 +33,7 @@ const driven = planRoads({
     },
   ),
   within: SEEN,
+  near: 2.2, // metres: the two mouths of 1608 end just short of the roundabout, and its south end just short of 1607
   leadsOn: ([x, z]) => x < -390 && z < -410,
   slows: readMapLine(POINTS.crossings).map(([x, z]) => ({ x, z, pace: PACE.crossing, long: 5 })),
 });

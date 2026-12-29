@@ -111,7 +111,7 @@ function drawOutside() {
     if (tile.x1 > CAMPUS.x0 && tile.x0 < CAMPUS.x1 && tile.z1 > CAMPUS.z0 && tile.z0 < CAMPUS.z1)
       outside.add(campus.buildTile(i), 'ground');
   });
-  for (const plan of [...plans, ...closedPlans(Object.keys(BUILDINGS))]) {
+  for (const plan of [...plans, ...closedPlans(Object.keys(BUILDINGS)).filter(plan => !plan.plain)]) {
     const building = readBuilding(plan),
       place = placeOf(building);
     outside.add(buildOutside(building).faces, 'house', place);
