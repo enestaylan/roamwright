@@ -2,14 +2,20 @@
  * How the shops of a mall are fitted out, each a list as `ROOM_USES` has them: clothes, shoes, a chemist's, jewels, spectacles, telephones, toys, things for the home, a hairdresser, a counter that sells food, an eating place. They look
  * to their open front: a room of a plan says `towards` the way in: into the shop, away from that side.
  *
- * ```js
- * import { MALL_USES } from 'roamwright/geometry/rooms/mall-uses.js';
+ * What the shelves of these shops hold goes by names (`'boxes'`, `'bottles'`, `'books'`, `'folded'`, `'shoes'`); {@link stockedWith} puts a world's own goods in their place, with
+ * labels of its own.
  *
- * const mine = [...MALL_USES.shoeShop, { thing: 'pottedPlant', against: 'front', along: 0.95 }]; // one with something more in it
+ * ```js
+ * import { MALL_USES, stockedWith } from 'roamwright/geometry/rooms/mall-uses.js';
+ *
+ * const MY_COATS = { form: 'garment', wide: 0.06, high: 1.1, deep: 0.46, color: 0x7a2a3a, hangs: true },
+ *   MY_PILLS = { form: 'carton', wide: 0.09, high: 0.06, deep: 0.05, labels: ['pills', 'plasters'] };
+ * const chemist = [...stockedWith(MALL_USES.chemistShop, { boxes: MY_PILLS }, { tickets: ['price'] }), { thing: 'pottedPlant', against: 'front', along: 0.95 }];
  * const room = { name: 'corner', use: 'clothesShop', towards: '-z', sides: { walk: 'open' }, style: { clothesRail: { goods: { goods: MY_COATS } } } };
  * ```
  *
  * @level place
+ * @need a shop of a mall with the goods and labels of my own world on its shelves
  * @module
  */
 
@@ -145,3 +151,21 @@ export const MALL_USES = {
     plant,
   ],
 };
+
+/**
+ * A shop's list with a world's own goods for those that it only names.
+ *
+ * @param {import('./room-uses.js').Placed[]} use One of {@link MALL_USES}, or a list like them.
+ * @param {Object<string, object | object[]>} wares By the name of what they stand for, `boxes` or `shoes`: a row as `GOODS` of goods-shelves.js has them, or several, of which each run is one.
+ *   What is not named here stays as it is.
+ * @param {object} [more] What else is said of the shelves that hold them, `{ tickets: ['price'] }`.
+ * @returns {import('./room-uses.js').Placed[]} A new list; the one given is as it was.
+ */
+export function stockedWith(use, wares, more) {
+  const named = goods => typeof goods === 'string' && goods in wares;
+  return use.map(placed => {
+    const goods = [placed.told?.goods ?? []].flat();
+    if (!goods.some(named)) return placed;
+    return { ...placed, told: { ...placed.told, ...more, goods: goods.flatMap(each => (named(each) ? wares[each] : each)) } };
+  });
+}

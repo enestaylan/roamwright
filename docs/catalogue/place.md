@@ -961,6 +961,21 @@ raiseTownYards(
 );
 ```
 
+## A shop of a mall with the goods and labels of my own world on its shelves
+
+`stockedWith` of `geometry/rooms/mall-uses.js`. How the shops of a mall are fitted out, each a list as `ROOM_USES` has them: clothes, shoes, a chemist's, jewels, spectacles, telephones, toys, things for the home, a hairdresser, a counter that sells food, an eating place. They look to their open front: a room of a plan says `towards` the way in: into the shop, away from that side.
+
+```js
+import { MALL_USES, stockedWith } from 'roamwright/geometry/rooms/mall-uses.js';
+
+const MY_COATS = { form: 'garment', wide: 0.06, high: 1.1, deep: 0.46, color: 0x7a2a3a, hangs: true },
+  MY_PILLS = { form: 'carton', wide: 0.09, high: 0.06, deep: 0.05, labels: ['pills', 'plasters'] };
+const chemist = [...stockedWith(MALL_USES.chemistShop, { boxes: MY_PILLS }, { tickets: ['price'] }), { thing: 'pottedPlant', against: 'front', along: 0.95 }];
+const room = { name: 'corner', use: 'clothesShop', towards: '-z', sides: { walk: 'open' }, style: { clothesRail: { goods: { goods: MY_COATS } } } };
+```
+
+**Gives back:** A new list; the one given is as it was.
+
 ## A shopping mall, an arcade, a station with a row of shops, out of a list of names
 
 `shopArcade` of `geometry/premises/shop-arcade.js`. A hall of shops by rule: a walk with a row of shops to one side or to both, as the rooms of a plan. Each shop is told by a short row, its name, what it sells and how broad it is; the walk's own dressing, the fronts of the shops, the light, the benches, follows from its length. Worker-safe.

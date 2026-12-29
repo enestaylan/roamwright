@@ -1,13 +1,13 @@
 /**
  * The recipes of a supermarket and of a hall of shops: long shelves, cold cabinets, freezers, stands of fruit, bread and fish, counters under glass, the till with its belt, trolleys and
- * baskets, boards over the aisles; a shop's front with its name, panels, an open ceiling.
+ * baskets, boards over the aisles, posters with a price, the names of departments along a wall; a shop's front with its name, panels, an open ceiling.
  *
  * What a world sells is its own: `goods` takes its rows (`geometry/props/goods-shelves.js`), and a room that has a painter for them (`rendering/props/goods-stock.js`) draws thousands.
  *
  * @level whole
  * @module
  */
-import { glowBox, gridCeiling, hungBoard, patchPanels, shopFront } from './arcade-parts.js';
+import { footKerb, glowBox, gridCeiling, hungBoard, patchPanels, shopFront, wallBand } from './arcade-parts.js';
 import { beltCounter, handBaskets, laneSign, trolleys, watchedWay } from './checkout-parts.js';
 import { clothesRail, dressForm } from './clothes-parts.js';
 import { coolChest, coolWall } from './cold-parts.js';
@@ -39,7 +39,17 @@ const APPLE = { form: 'ball', wide: 0.075, high: 0.073, deep: 0.07, color: 0xb32
 // Words painted or lit on a joint, no larger than it has room for.
 const words = (on, more) => ({ part: letterRow, on, text: 'A', high: 0.2, fit: 1.4, ...more });
 const upright = { wide: null, deep: null, high: null },
-  runOf = ({ wide = 2.5, deep = 0.95, high = 2.05 }) => ({ wide, deep, high, back: deep / 2 + 0.02 });
+  GUARDED = 0.11, // metres a kerb with its bumper stands out of a face
+  kerbOn = on => ({ part: footKerb, on, wide: null, out: GUARDED }),
+  // the room of what stands with its back to a wall and a kerb before it; `kerb: null` leaves that out
+  runOf =
+    usual =>
+    ({ wide = usual.wide, deep = usual.deep, high = usual.high, kerb }) => ({
+      wide,
+      deep: deep + 0.02 + (kerb === null ? 0 : (kerb?.out ?? GUARDED)),
+      high,
+      back: deep / 2 + 0.02,
+    });
 
 /** @type {Object<string, { title: string, usual?: object, recipe: object }>} By name, as `buildThing` takes them. */
 export const MARKET = {
@@ -56,18 +66,22 @@ export const MARKET = {
   },
   coolShelves: {
     title: 'Wall of cold shelves',
-    takesRoom: runOf,
-    recipe: { case: { part: coolWall }, goods: { part: shelfGoods, on: 'case.boards', ...upright } },
+    takesRoom: runOf({ wide: 2.5, deep: 0.95, high: 2.05 }),
+    recipe: { case: { part: coolWall }, goods: { part: shelfGoods, on: 'case.boards', ...upright }, kerb: kerbOn('case.front') },
   },
   coolDoors: {
     title: 'Freezer with glass doors',
-    takesRoom: runOf,
+    takesRoom: runOf({ wide: 2.4, deep: 0.95, high: 2.05 }),
     usual: { wide: 2.4, doors: 3, shelves: 5 },
-    recipe: { case: { part: coolWall }, goods: { part: shelfGoods, on: 'case.boards', ...upright } },
+    recipe: { case: { part: coolWall }, goods: { part: shelfGoods, on: 'case.boards', ...upright }, kerb: kerbOn('case.front') },
   },
   coolChest: {
     title: 'Freezer chest',
-    recipe: { chest: { part: coolChest }, goods: { part: layGoods, on: 'chest.wells', ...FITTED, goods: PACK, piled: 6 } },
+    recipe: {
+      chest: { part: coolChest },
+      goods: { part: layGoods, on: 'chest.wells', ...FITTED, goods: PACK, piled: 6 },
+      kerb: kerbOn('chest.sides'),
+    },
   },
   fruitStand: {
     title: 'Stand of fruit and vegetables',
@@ -84,19 +98,20 @@ export const MARKET = {
   },
   fishCounter: {
     title: 'Fish on ice',
-    takesRoom: ({ wide = 2.4, deep = 1.05, high = 0.86 }) => ({ wide, deep, high, back: deep / 2 + 0.02 }),
+    takesRoom: runOf({ wide: 2.4, deep: 1.05, high: 0.86 }),
     usual: { wide: 2.4, deep: 1.05, high: 0.86 },
     recipe: {
       case: { part: counterCase, opened: 0.86, shelves: 0, color: 0xdfe4e4 },
       ice: { part: iceBed, on: 'case.opening', wide: null, deep: null, high: 0.03 },
       fish: { part: layGoods, on: 'ice.top', ...FITTED, goods: FISH, each: 0.8, piled: 1 },
       guard: { part: glassGuard, on: 'case.top', ...FITTED, high: 0.36, lean: 0.5, open: 0.05 },
+      kerb: kerbOn('case.front'),
     },
   },
   // cheese, olives, salads: in pans under glass
   freshCounter: {
     title: 'Counter of cheese and olives',
-    takesRoom: ({ wide = 2.4, deep = 0.95, high = 0.92 }) => ({ wide, deep, high, back: deep / 2 + 0.02 }),
+    takesRoom: runOf({ wide: 2.4, deep: 0.95, high: 0.92 }),
     usual: { wide: 2.4, deep: 0.95, high: 0.92 },
     recipe: {
       case: { part: counterCase, opened: 0.74, shelves: 0, color: 0xe4e2dc },
@@ -109,16 +124,18 @@ export const MARKET = {
         full: 0.95,
       },
       guard: { part: glassGuard, on: 'case.top', ...FITTED, high: 0.46, lean: 0.35, open: 0.05 },
+      kerb: kerbOn('case.front'),
     },
   },
   meatCounter: {
     title: 'Counter of meat',
-    takesRoom: ({ wide = 2.4, deep = 0.95, high = 0.92 }) => ({ wide, deep, high, back: deep / 2 + 0.02 }),
+    takesRoom: runOf({ wide: 2.4, deep: 0.95, high: 0.92 }),
     usual: { wide: 2.4, deep: 0.95, high: 0.92 },
     recipe: {
       case: { part: counterCase, shelves: 0, color: 0xe4e2dc },
       cuts: { part: layGoods, on: 'case.top', wide: null, deep: 0.62, goods: CUTS, each: 0.55, piled: 1 },
       guard: { part: glassGuard, on: 'case.top', ...FITTED, high: 0.46, lean: 0.35, open: 0.05 },
+      kerb: kerbOn('case.front'),
     },
   },
   checkout: {
@@ -157,6 +174,22 @@ export const MARKET = {
     bars: false,
     recipe: { board: { part: hungBoard }, words: words('board.lines', { high: 0.17, color: 0xf4f2ea }) },
   },
+  pricePoster: {
+    title: 'Poster with a price',
+    bars: false,
+    usual: { wide: 0.6, high: 0.84, thick: 0.012, drop: 0.9, head: 0.24, color: 0xf6d13c, band: 0xb3262b },
+    recipe: {
+      board: { part: hungBoard },
+      title: words('board.heads', { high: 0.09, fit: 0.5, color: 0xffffff }),
+      price: words('board.lines', { text: '1', high: 0.24, fit: 0.5, stroke: 0.19, color: 0xb3262b }),
+    },
+  },
+  departmentBand: {
+    title: 'Name of a department along a wall',
+    bars: false,
+    recipe: { band: { part: wallBand }, words: words('band.name', { high: 0.28, fit: 5, stroke: 0.17, out: 0.02, color: 0x24493a }) },
+  },
+  kerb: { title: 'Kerb with a bumper', bars: false, recipe: { kerb: { part: footKerb } } },
   shopFront: {
     title: 'Front of a shop',
     takesRoom: ({ wide = 6, deep = 0.14, high = 4 }) => ({ wide, deep, high }),

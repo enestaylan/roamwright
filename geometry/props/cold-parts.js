@@ -145,7 +145,7 @@ export const coolWall = definePart(
   },
 );
 
-/** A freezer one looks down into, under sliding lids of glass or open. Joints: `well`, its floor, as wide and deep as its inside; `wells`, the same in its divisions; `rim`. */
+/** A freezer one looks down into, under sliding lids of glass or open. Joints: `well`, its floor, as wide and deep as its inside; `wells`, the same in its divisions; `rim`; `sides`, the feet of its two long faces. */
 export const coolChest = definePart(
   'coolChest',
   {
@@ -223,6 +223,7 @@ export const coolChest = definePart(
       well: joint(0, wide - wall * 2 - 0.02),
       wells: Array.from({ length: parts }, (_, i) => joint(-x + wall + (i + 0.5) * each, each - 0.03)),
       rim: standAt(own, [0, high, 0], wide, deep),
+      sides: [0, Math.PI].map(turn => standAt(own, [0, 0, Math.cos(turn) * z], wide, undefined, { turn, high })),
     };
   },
 );

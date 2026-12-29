@@ -1,6 +1,7 @@
 /**
  * What a hall of shops is dressed with: the front of a shop in its frame with panes, a way in, its name over it and a shutter; walls of framed panels that are all of unlike sizes; an open
- * grid for a ceiling, with boxes of light under it; boards that hang over a way. Each stands at its joint, x along it and its front to +z.
+ * grid for a ceiling, with boxes of light under it; boards that hang over a way; a band along a wall that names what is sold under it; a kerb with a bumper before what trolleys
+ * run into. Each stands at its joint, x along it and its front to +z.
  *
  * ```js
  * import { shopFront } from 'roamwright/geometry/props/arcade-parts.js';
@@ -12,14 +13,14 @@
  * ```
  *
  * @level part
- * @need the front of a shop in a mall, a roller shutter, wall panels, an open grid ceiling, a sign that hangs over a way
+ * @need the front of a shop in a mall, a roller shutter, wall panels, an open grid ceiling, a sign that hangs over a way, the names of departments along a wall, a bumper along a counter
  * @module
  */
 import { mulberry32 } from '../../math/numbers/random.js';
 import { definePart } from '../builder/assemble.js';
 import { C } from '../builder/primitives.js';
 import { FACES, standAt, within } from './craft.js';
-import { metalBench } from './sheet-metal.js';
+import { metalBench, RUBBER, STEEL } from './sheet-metal.js';
 
 const BLACK = 0x1d1f21,
   PANE = 0xcfdcdc;
@@ -259,9 +260,93 @@ export const hungBoard = definePart(
     const on = (turn, y, room) => standAt(own, [0, y, (Math.cos(turn) * thick) / 2], wide * 0.88, undefined, { turn, high: room });
     return {
       faces: [0, Math.PI].map(turn => on(turn, low + high * 0.28, high * 0.5)),
+      heads: head ? [0, Math.PI].map(turn => on(turn, low + high * (1 - head * 0.76), high * head * 0.52)) : [],
       lines: [0, Math.PI].flatMap(turn =>
         Array.from({ length: rows }, (_, i) => on(turn, low + high * (1 - head) - (i + 0.74) * each, each * 0.5)),
       ),
     };
+  },
+);
+
+/**
+ * A band along a wall over what is sold there, its middle at the joint and its back on the wall: boards with a strip of another colour at their foot, and light along the upper edge. Joints: `name`, the foot of
+ * the letters on it, with their room; `foot`, the middle of its lower edge.
+ */
+export const wallBand = definePart(
+  'wallBand',
+  {
+    wide: [6, 0.4, 80, 'm'],
+    high: [0.7, 0.1, 3, 'm'],
+    thick: [0.08, 0.01, 0.6, 'm'],
+    strip: [0.14, 0, 0.9], // the share of its height that is of its second colour, at its foot
+    each: [2.4, 0.4, 12, 'm'], // the length of one board, at most
+    glow: [0.5, 0, 3], // how bright the light over it is; 0 for none
+    color: [0xe9e5da],
+    band: [0x2b5d46],
+    lit: [0xffe2b8],
+    of: ['iron'],
+  },
+  (into, own) => {
+    const { wide, high, thick, strip, each, glow, color, band, lit, of } = own,
+      boards = Math.max(1, Math.ceil(wide / each)),
+      share = wide / boards,
+      [foot, seam] = [-high / 2, -high / 2 + high * strip],
+      hidden = { against: [[0, 0, -1]] };
+    within(into, of, own, builder => {
+      const { casing } = metalBench(builder, own, color);
+      for (let i = 0; i < boards; i++)
+        casing([-wide / 2 + i * share + 0.002, seam, 0], [-wide / 2 + (i + 1) * share - 0.002, high / 2, thick], hidden);
+    });
+    if (strip)
+      within(into, of, own, builder =>
+        metalBench(builder, own, band).casing([-wide / 2, foot, 0], [wide / 2, seam, thick + 0.012], hidden),
+      );
+    if (glow) {
+      const bright = C(lit).map(value => value * glow);
+      within(into, 'glow', own, builder => builder.box(0, high / 2, thick / 2, wide - 0.06, 0.02, thick * 0.4, bright));
+    }
+    return {
+      name: standAt(own, [0, seam + (high / 2 - seam) * 0.26, thick], wide * 0.86, undefined, { high: (high / 2 - seam) * 0.48 }),
+      foot: standAt(own, [0, foot, thick / 2], wide, thick),
+    };
+  },
+);
+
+/**
+ * What keeps trolleys and mops off a cabinet, along the foot of its face: a low kerb, and a bumper on brackets that stands out before it. Its joint is the foot of that face; `rail` is the middle of the bumper's outer side.
+ */
+export const footKerb = definePart(
+  'footKerb',
+  {
+    wide: [null, 0.2, 80, 'm'], // as the face is, if not said
+    out: [0.11, 0.03, 0.5, 'm'], // how far the bumper stands out of the face
+    up: [0.26, 0.08, 1, 'm'], // to the bumper's middle
+    step: [0.07, 0, 0.4, 'm'], // the height of the kerb; 0 for none
+    bumper: [0.07, 0, 0.3, 'm'], // the breadth of its rail, seen from before; 0 for none
+    every: [1.1, 0.2, 6, 'm'], // from one bracket to the next, at most
+    stepColor: [RUBBER],
+    railColor: [STEEL],
+    of: ['polished'],
+  },
+  (into, own) => {
+    const { out, up, step, bumper, every, stepColor, railColor, of } = own,
+      wide = own.wide ?? own.fits?.wide ?? 2.5,
+      x = wide / 2,
+      end = Math.min(0.15, wide / 4), // from an end to its bracket
+      fields = Math.max(1, Math.ceil((wide - end * 2) / every));
+    if (step)
+      within(into, 'iron', own, builder =>
+        metalBench(builder, own, stepColor).casing([-x, 0, 0], [x, step, out * 0.55], { tone: 1.6, against: [[0, 0, -1]] }),
+      );
+    if (bumper)
+      within(into, of, own, builder => {
+        const { casing } = metalBench(builder, own, railColor);
+        casing([-x, up - bumper / 2, out - 0.022], [x, up + bumper / 2, out]);
+        for (let i = 0; i <= fields; i++) {
+          const at = -x + end + (i / fields) * (wide - end * 2);
+          casing([at - 0.015, up - 0.018, 0], [at + 0.015, up + 0.018, out - 0.022], { ease: 0, tone: 0.8, against: [[0, 0, 1]] });
+        }
+      });
+    return { rail: standAt(own, [0, up, out], wide) };
   },
 );
