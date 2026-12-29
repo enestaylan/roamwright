@@ -3850,6 +3850,7 @@ const solids = [stairSolid(stair)]; // and what `addHouses` is to keep visitors 
 import { noticeBoard } from 'roamwright/geometry/props/notice-parts.js';
 
 noticeBoard(into, { wide: 2.4, full: 0.9 }); // a corridor's, in term time
+noticeBoard(into, { wide: 1.9, stands: true, both: true }); // in the middle of a hall, read from both its sides
 noticeBoard(into, { wide: 1.2, stands: true, roofed: true, surface: 0x4a3626, shows: ['words'] }); // a village's
 ```
 
