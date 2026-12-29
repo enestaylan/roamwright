@@ -1,5 +1,5 @@
 /**
- * What lamps and lanterns are put together from: a bracket on a wall, a lantern's body, a basket for a fire and a wick; a globe that
+ * What lamps and lanterns are put together from: a bracket on a wall, a post with an arm, a lantern's body, a basket for a fire and a wick; a globe that
  * glows with no fire in it, and a ring of jets. Splayed legs, chains, coals
  * and torches are in `fire-parts.js`; bowls, shafts and cups are `vessel` (vessel-parts.js). What burns gives back the joint `flame`, where its fire is: `lamp` (geometry/rooms/room-flames.js) lights a room from there, and any other fire or light can stand on it.
  *
@@ -82,6 +82,36 @@ export const bracket = definePart(
     const hold = standAt(own, [0, y, reach]);
     hold.at.multiply(new Matrix4().makeRotationX(lean));
     return { hold, hung: standAt(own, [0, y - hangs, reach]) };
+  },
+);
+
+/**
+ * A post of wood let into the ground or a deck, a wooden arm near its head with a stay under it. The arm reaches out along +z. Joint: `hung`, under the
+ * arm's end, where the foot of what hangs there is.
+ */
+export const armedPost = definePart(
+  'armedPost',
+  {
+    high: [2.9, 0.3, 20, 'm'], // of the post
+    thick: [0.11, 0.02, 1, 'm'],
+    sunk: [0.4, 0, 6, 'm'], // how far it goes into what it stands in
+    arm: [0.86, 0.1, 1], // how high up the post the arm is
+    reach: [0.5, 0.05, 6, 'm'],
+    hangs: [0.36, 0, 6, 'm'], // how far under the arm's end that foot is
+    wood: [0x5f4d39],
+  },
+  (into, own) => {
+    const { high, thick, sunk, arm, reach, hangs, wood, detail } = own,
+      up = high * arm,
+      bar = thick * 0.6;
+    within(into, 'wood', own, builder => {
+      const beam = (from, to, wide) =>
+        timber(builder, from, to, { wide, thick: wide, across: [1, 0, 0], ease: detail ? 0 : wide * 0.12, step: 1 }, C(wood));
+      beam([0, -sunk, 0], [0, high, 0], thick);
+      beam([0, up, 0], [0, up, reach + bar], bar);
+      beam([0, up - reach * 0.7, thick / 2], [0, up - bar / 2, reach * 0.66], bar * 0.8);
+    });
+    return { hung: standAt(own, [0, up - bar / 2 - hangs, reach]) };
   },
 );
 

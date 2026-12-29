@@ -4,8 +4,8 @@
  *
  * ```js
  * const bark = createTreeMaterial({ wind: createWind() });
- * standPlaceTrees(place, { parent, camera, kinds, material: bark.material });
- * bark.update(seconds); // each frame
+ * bark.update(1 / 60); // elapsed seconds
+ * bark.material.dispose();
  * ```
  *
  * It wants instanced trees of `partsGeometry`: `aLeaf` tells leaf from wood, `aBark` where on its bark a point lies. By the metre of screen it costs what a plain

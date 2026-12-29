@@ -4,7 +4,7 @@
  * ```js
  * const lawn = softCorners([[0, 0], [30, 0], [30, 20], [0, 20]], 3); // its corners now go round over the last 3 m
  * const island = softCorners([[0, 0], [8, 0], [3, 5]], 0.7); // a traffic island
- * const pool = softCorners(told, Infinity, { upTo: 0.7 }); // an arc a map told in a few straight pieces is round again, and the true corners stay
+ * const pool = softCorners([[0, 0], [5, 0], [6, 0.2], [7, 0.8], [8, 2], [8, 4], [0, 4]], Infinity, { upTo: 0.7 });
  * const top = softCorners([[0, 0], [2, 0], [2, 1], [0, 1]], 0.05, { bend: 0.05 }); // a table top
  * ```
  *

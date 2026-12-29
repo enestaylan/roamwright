@@ -1,0 +1,230 @@
+/**
+ * Who is in which room of the houses on the south of the campus, and when: rows for `peopleIndoors`, by the names of the files in `../buildings/`.
+ * @module
+ */
+
+const NORTH = Math.PI, // which way somebody looks
+  EAST = Math.PI / 2,
+  WEST = -Math.PI / 2,
+  /** Open from one hour to another, people coming and going by little and little. */
+  open = (from, to, share = 1) => [[from, 0], [from + 0.3, share], [to - 0.4, share], [to, 0]], // prettier-ignore
+  /** A studio class before noon and one after it, with a few who stay between. */
+  CLASS = [[9.4, 0], [9.7, 1], [12.4, 1], [12.6, 0.25], [13.5, 0.3], [13.75, 1], [17.4, 1], [17.6, 0.3], [21, 0.2], [22, 0]], // prettier-ignore
+  /** A night before a jury: some all day, more the later it is. */
+  JURY = [[9.4, 0], [9.8, 0.5], [13, 0.4], [15, 0.8], [18, 1], [23.5, 0.8], [24, 0.6]], // prettier-ignore
+  /** A coffee house: most in the afternoon. */
+  COFFEE = [[8, 0], [8.4, 0.5], [10.4, 0.7], [11.8, 1], [13.8, 0.8], [15.5, 1], [18, 0.7], [20.6, 0.4], [21, 0]], // prettier-ignore
+  /** A canteen. */
+  MEALS = [[8.5, 0], [9, 0.12], [11.3, 0.2], [12, 1], [13.4, 1], [14.2, 0.25], [17.2, 0.2], [18, 0.7], [19.4, 0.7], [20.2, 0.2], [22, 0]], // prettier-ignore
+  QUEUES = [[8.4, 0], [8.6, 1], [20, 1], [20.6, 0]], // prettier-ignore
+  studio = (storey, room, share, hours = CLASS) => ({ storey, room, does: 'draw', seats: ['highStool'], share, hours });
+
+/**
+ * Who is in the other rooms of these houses, by their use: a class, a few who work on after it, or nobody.
+ * @type {Object<string, object[]>}
+ */
+export const USUALLY = {
+  office: [{ does: 'work', many: 1, seats: ['swivelChair'], hours: open(8.5, 17.6) }, { does: 'meet', many: 2, hours: open(9.5, 16.5) }, null], // prettier-ignore
+  seminarRoom: [{ does: 'meet', share: 0.6, hours: CLASS }, { does: 'study', many: 3, hours: open(10, 21) }, null],
+  computerRoom: [
+    { does: 'work', share: 0.6, hours: CLASS },
+    { does: 'work', share: 0.3, hours: JURY },
+  ],
+  drawingStudio: [{ does: 'draw', seats: ['highStool'], share: 0.6, hours: CLASS }, { does: 'draw', seats: ['highStool'], share: 0.25, hours: JURY }, { does: 'draw', seats: ['highStool'], many: 3, hours: JURY }], // prettier-ignore
+  paintingStudio: [
+    { does: 'paint', share: 0.6, hours: CLASS },
+    { does: 'paint', share: 0.25, hours: JURY },
+  ],
+  sculptureStudio: [{ does: 'make', share: 0.6, hours: CLASS }],
+  modelShop: [{ does: 'make', share: 0.6, hours: JURY }],
+  workshop: [{ does: 'make', share: 0.5, hours: CLASS }],
+  printShop: [{ does: 'make', share: 0.7, hours: CLASS }],
+  textileStudio: [{ does: 'make', share: 0.8, hours: CLASS }],
+  pottery: [{ does: 'make', seats: ['workBench'], share: 0.5, hours: CLASS }],
+  photoStudio: [{ does: 'make', many: 3, hours: CLASS }],
+  darkroom: [{ does: 'make', many: 3, hours: CLASS }],
+  gallery: [{ does: 'look', share: 0.3, hours: open(10, 18) }],
+};
+
+/**
+ * By house, and in a list of lists where a file holds two: classes at their tables and easels, coffee houses and canteens with their queues, exhibitions, games, whoever waits.
+ * @type {Object<string, object[] | object[][]>}
+ */
+export const SOUTH_INDOORS = {
+  ff: [
+    { storey: 1, room: 'hall', does: 'work', many: 1, seats: ['swivelChair'], hours: open(8, 23) },
+    { storey: 1, room: 'hall', does: 'wait', seats: ['paddedBench'], share: 0.7, hours: open(8, 22) },
+    { storey: 1, room: 'corridorSouth', does: 'wait', share: 0.6, hours: open(8.3, 21) },
+    {
+      storey: 1,
+      room: 'cafe',
+      does: { chat: 4, phone: 2, read: 1, type: 2, eat: 2 },
+      minutes: [12, 50],
+      seats: ['tubChair'],
+      share: 0.7,
+      hours: COFFEE,
+    },
+    { storey: 1, room: 'cafe', does: 'doze', seats: ['tubChair'], hours: open(13, 19) },
+    { storey: 1, room: 'cafe', line: [[13.9, 12.35], [14.1, 16.4]], serves: 25, many: 5, hours: QUEUES }, // prettier-ignore
+    { storey: 1, room: 'cafe', does: 'make', spots: [[13.9, 10.45, 0, 0.5]], many: 1, hours: open(8, 20.6), busy: 20, minutes: [90, 240] },
+    { storey: 1, room: 'north1', does: 'look', share: 0.45, hours: open(10, 18) },
+    { storey: 1, room: 'film', does: 'lecture', share: 0.6, hours: CLASS },
+    studio(1, 'studio1', 0.8),
+    studio(1, 'north3', 0.4),
+    { storey: 1, does: 'pass', many: 14 },
+    { room: 'north1', does: { listen: 1 }, works: 'make', seats: ['throwingWheel', 'stool'], share: 0.4, hours: CLASS },
+    { room: 'north1', does: 'make', seats: ['workBench'], share: 0.7, hours: CLASS },
+    { room: 'studio1', does: 'paint', share: 0.7, hours: CLASS },
+    { room: 'north3', does: 'make', share: 0.7, hours: CLASS },
+    { room: 'east1', does: 'work', share: 0.7, hours: CLASS },
+    { does: 'pass', many: 10 },
+    studio(2, 'studio2', 0.5, JURY),
+    { storey: 2, room: 'studio2', does: 'doze', seats: ['highStool'], many: 2, hours: JURY },
+    studio(2, 'north1', 0.6),
+    { storey: 2, does: 'pass', many: 8 },
+    { storey: 3, room: 'north1', does: 'paint', share: 0.6, hours: CLASS },
+    { storey: 3, does: 'pass', many: 6 },
+  ],
+  fc: [
+    {
+      room: 'large',
+      does: { chat: 4, phone: 2, read: 1, type: 2, eat: 2 },
+      minutes: [12, 50],
+      seats: ['tubChair'],
+      share: 0.65,
+      hours: COFFEE,
+    },
+    { room: 'large', does: 'doze', seats: ['tubChair'], hours: open(12, 20) },
+    { room: 'large', line: [[35.95, -25.3], [32, -25.3]], serves: 22, many: 6, hours: QUEUES }, // prettier-ignore
+    { room: 'large', does: 'make', spots: [[37.8, -25.3, WEST], [37.8, -28, WEST]], many: 2, hours: open(8, 20.8), busy: 20, minutes: [90, 240] }, // prettier-ignore
+    { room: 'hall', does: 'wait', share: 0.6, hours: open(8.3, 21.5) },
+    { room: 'court', does: 'look', share: 0.4, hours: open(9.5, 19) },
+    { room: 'north1', does: 'make', share: 0.8, hours: CLASS },
+    { room: 'north2', does: 'work', share: 0.8, hours: CLASS },
+    { room: 'south1', does: 'meet', share: 0.7, hours: CLASS },
+    { does: 'pass', many: 14 },
+    studio(1, 'large', 0.8),
+    studio(1, 'court', 0.45),
+    { storey: 1, room: 'north1', does: 'doze', seats: ['highStool'], many: 1, hours: JURY },
+    studio(1, 'north1', 0.6, JURY),
+    { storey: 1, does: 'pass', many: 10 },
+    studio(2, 'large', 0.5, JURY),
+    { storey: 2, does: 'pass', many: 6 },
+    { storey: 3, room: 'north1', does: 'paint', share: 0.8, hours: CLASS },
+    { storey: 3, room: 'large', does: 'look', share: 0.25, hours: open(10, 18) },
+    { storey: 3, does: 'pass', many: 5 },
+  ],
+  fb: [
+    { room: 'hall', does: 'wait', share: 0.6, hours: open(8.3, 21.5) },
+    { room: 'film', does: 'lecture', share: 0.55, hours: [[13.4, 0], [13.7, 0.7], [16.5, 0.7], [16.7, 0], [18.7, 0], [19, 1], [21.4, 1], [21.6, 0]] }, // prettier-ignore
+    { room: 'north3', does: { listen: 5, chat: 2, type: 2 }, minutes: [15, 60], share: 0.7, hours: JURY },
+    { room: 'north1', does: 'make', share: 0.8, hours: CLASS },
+    { room: 'east1', does: 'work', share: 0.75, hours: CLASS },
+    { does: 'pass', many: 12 },
+    studio(1, 'north3', 0.8),
+    studio(1, 'east1', 0.6),
+    { storey: 1, does: 'pass', many: 6 },
+    { storey: 2, room: 'film', does: 'paint', share: 0.6, hours: CLASS },
+    { storey: 2, does: 'pass', many: 5 },
+    studio(3, 'film', 0.45, JURY),
+    { storey: 3, room: 'film', does: 'doze', seats: ['highStool'], many: 2, hours: JURY },
+    { storey: 3, does: 'pass', many: 4 },
+  ],
+  fa: [
+    { room: 'hall', does: { chat: 4, phone: 2, eat: 1 }, minutes: [5, 25], share: 1, hours: open(8.3, 22) },
+    { room: 'southWest', does: 'look', share: 0.6, hours: [[9.9, 0], [10.2, 0.6], [17.6, 0.6], [18.4, 1], [20.4, 1], [20.8, 0]] }, // prettier-ignore
+    { room: 'north2', does: { listen: 1 }, works: 'make', seats: ['stool'], share: 0.6, hours: CLASS },
+    { room: 'north2', does: 'make', seats: ['workBench'], share: 0.8, hours: CLASS },
+    { room: 'northWest', does: 'make', share: 0.8, hours: CLASS },
+    { room: 'middle1', does: 'paint', share: 0.8, hours: CLASS },
+    { room: 'south2', does: 'work', share: 0.8, hours: CLASS },
+    { room: 'corridorNorth', does: 'wait', share: 0.5, hours: open(8.5, 20) },
+    { does: 'pass', many: 14 },
+    studio(1, 'northWest', 0.85),
+    { storey: 1, room: 'middle1', does: 'paint', share: 0.5, hours: JURY },
+    { storey: 1, room: 'northWest', does: 'doze', seats: ['highStool'], many: 1, hours: JURY },
+    { storey: 1, does: 'pass', many: 8 },
+    { storey: 2, room: 'south1', does: 'meet', share: 0.7, hours: CLASS },
+    { storey: 2, does: 'pass', many: 5 },
+    { storey: 3, room: 'southWest', does: 'paint', share: 0.8, hours: CLASS },
+    { storey: 3, does: 'pass', many: 4 },
+  ],
+  fd: [
+    { room: 'north1', does: 'look', share: 0.5, hours: open(9.8, 18.5) },
+    { room: 'south1', does: 'make', share: 0.8, hours: CLASS },
+    { room: 'south2', does: 'make', share: 0.4, hours: CLASS },
+    {
+      room: 'far1',
+      does: { chat: 4, phone: 2, read: 1, type: 1, eat: 2 },
+      minutes: [8, 40],
+      seats: ['tubChair'],
+      share: 0.6,
+      hours: COFFEE,
+    },
+    { room: 'far1', line: [[44.7, 36.65], [47.3, 36.65]], serves: 22, many: 4, hours: QUEUES }, // prettier-ignore
+    { room: 'far1', does: 'make', spots: [[44.7, 34.85, 0]], many: 1, hours: open(8, 20.6), busy: 20, minutes: [90, 240] },
+    { room: 'east2', does: 'work', share: 0.8, hours: CLASS },
+    { does: 'pass', many: 14 },
+    { storey: 1, room: 'south1', does: 'make', share: 0.9, hours: CLASS },
+    studio(1, 'south3', 0.7),
+    { storey: 1, room: 'west', does: 'meet', share: 0.7, hours: CLASS },
+    { storey: 1, does: 'pass', many: 8 },
+    studio(2, 'south2', 0.6, JURY),
+    { storey: 2, room: 'south2', does: 'doze', seats: ['highStool'], many: 1, hours: JURY },
+    { storey: 2, does: 'pass', many: 5 },
+    { storey: 3, room: 'south1', does: 'paint', share: 0.8, hours: CLASS },
+    { storey: 3, does: 'pass', many: 4 },
+  ],
+  // lectures all day in the four halls, never in all of them at once
+  v: [
+    { room: 'west', does: 'lecture', share: 0.65, hours: [[8.5, 0], [8.7, 1], [10.3, 1], [10.5, 0.05], [10.7, 0.8], [12.3, 0.8], [12.5, 0], [13.5, 0], [13.7, 1], [15.3, 1], [15.5, 0]] }, // prettier-ignore
+    { room: 'east', does: 'lecture', share: 0.45, hours: [[9.5, 0], [9.7, 1], [12.3, 1], [12.5, 0], [15.5, 0], [15.7, 1], [17.3, 1], [17.5, 0]] }, // prettier-ignore
+    { room: 'hall', does: 'wait', share: 0.6, hours: open(8.3, 21) },
+    { room: 'corner', does: { chat: 4, phone: 2, read: 2, type: 1 }, minutes: [8, 40], share: 0.7, hours: open(8.6, 20) },
+    { room: 'cafe', does: { chat: 4, phone: 2, read: 1, eat: 2 }, minutes: [10, 40], seats: ['tubChair'], share: 0.6, hours: COFFEE },
+    { does: 'pass', many: 16 },
+    { storey: 1, room: 'hall', does: 'wait', share: 0.6, hours: open(8.5, 19) },
+    { storey: 1, does: 'pass', many: 5 },
+    { storey: 2, room: 'west', does: 'lecture', share: 0.55, hours: [[9.5, 0], [9.7, 1], [11.3, 1], [11.5, 0], [13.5, 0], [13.7, 0.8], [16.3, 0.8], [16.5, 0]] }, // prettier-ignore
+    { storey: 2, room: 'east', does: 'lecture', share: 0.7, hours: [[8.5, 0], [8.7, 1], [11.3, 1], [11.5, 0], [14.5, 0], [14.7, 1], [17.3, 1], [17.5, 0]] }, // prettier-ignore
+    { storey: 2, room: 'hall', does: 'wait', share: 0.6, hours: open(8.3, 21) },
+    { storey: 2, does: 'pass', many: 12 },
+    { storey: 3, room: 'hall', does: 'wait', share: 0.5, hours: open(8.5, 19) },
+    { storey: 3, does: 'pass', many: 5 },
+  ],
+  'food-court': [
+    [
+      { room: 'hall', does: 'eat', share: 0.9, hours: MEALS },
+      { room: 'corner', does: { chat: 5, phone: 2, read: 1, type: 2 }, minutes: [10, 50], share: 0.6, hours: open(9.5, 22, 0.9) },
+      { room: 'plants', does: { chat: 3, phone: 3, eat: 2 }, minutes: [5, 25], share: 0.5, hours: open(9.5, 21) },
+      { room: 'redHall', does: 'eat', share: 0.45, hours: [[11.7, 0], [12.2, 1], [14.3, 1], [14.7, 0.1], [18, 0.1], [18.7, 0.9], [21.6, 0.7], [22, 0]] }, // prettier-ignore
+      { room: 'students', does: 'meet', share: 0.55, seats: ['tubChair', 'shellChair'], hours: open(10, 19.4) },
+      { room: 'servery', line: [[17.55, 23], [17.55, 29.4]], serves: 9, many: 9, hours: MEALS }, // prettier-ignore
+      { room: 'servery', line: [[17.55, 36.2], [17.55, 40.4]], serves: 18, many: 5, hours: COFFEE }, // prettier-ignore
+      {
+        ...{ room: 'servery', does: 'make', many: 5, busy: 20, minutes: [90, 240], hours: open(8, 21) },
+        spots: [20.6, 23.2, 25.6, 27.8, 36.2].map(z => [15.75, z, EAST]),
+      },
+      { does: 'pass', many: 26 },
+    ],
+    [
+      { room: 'books', does: 'look', many: 7, hours: open(9, 18.4), spots: [[25.6, 1.25, NORTH], [26.3, 1.3, NORTH], [32.8, 1.25, NORTH], [23.4, 7.2, WEST], [23.4, 12.1, WEST], [25.1, 12.6, NORTH], [32.7, 4.3, 0], [27.4, 6.4, NORTH], [30, 4.9, NORTH], [35.6, 16.5, 0]] }, // prettier-ignore
+      { room: 'books', does: 'make', many: 1, busy: 20, minutes: [90, 240], hours: open(8.8, 18.6), spots: [[38.55, 13.6, WEST]] },
+      { room: 'books', line: [[36.75, 13.6], [35.6, 12.2]], serves: 30, many: 2, hours: open(9, 18.2) }, // prettier-ignore
+      { does: 'pass', many: 4 },
+    ],
+  ],
+  'sports-hall': [
+    { game: { court: { x: 13, z: 20.6, yaw: WEST }, many: 5, seed: 4, hours: [[9.6, 0], [9.7, 1], [12.4, 1], [12.5, 0], [13.6, 0], [13.7, 1], [21.4, 1], [21.5, 0]] } }, // prettier-ignore
+    { room: 'court', does: { chat: 4, phone: 2, listen: 6 }, minutes: [10, 60], share: 0.14, hours: open(11, 21.4) },
+    { room: 'entrance', does: 'work', many: 1, seats: ['swivelChair'], hours: open(8, 22) },
+    { room: 'entrance', does: 'wait', share: 0.4, seats: ['paddedBench', 'tubChair'], hours: open(8.3, 21.6) },
+    { does: 'pass', many: 8 },
+    { storey: 1, room: 'fitness', does: 'run', share: 0.75, hours: open(7.5, 22) },
+    { storey: 1, room: 'studio', does: 'stretch', share: 0.65, hours: [[11.6, 0], [11.7, 1], [13.4, 1], [13.6, 0], [17.4, 0], [17.5, 1], [20, 1], [20.2, 0]] }, // prettier-ignore
+    { storey: 1, room: 'gallery', does: { phone: 2, listen: 4, chat: 3 }, minutes: [4, 25], share: 0.5, hours: open(12, 21.4) },
+    { storey: 1, room: 'lobby', does: 'wait', share: 1, hours: open(9, 21.4) },
+    { storey: 1, room: 'landing', does: 'wait', share: 0.4, hours: open(8.5, 22) },
+    { storey: 1, does: 'pass', many: 8 },
+  ],
+};

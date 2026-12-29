@@ -24,6 +24,7 @@ const plan = {
     ...{ name: 'canteen', plan, most: 20, middle: [9, 6], reach: 12 },
     rows: [{ room: 'hall', does: 'lecture', share: 0.6 }, { does: 'pass', many: 4 }], // prettier-ignore
     staff: [{ look: 'cook', yaw: 1, spots: [[4, 11]] }], // prettier-ignore
+    games: [{ court: { x: 9, z: 5 }, many: 5, seed: 2 }],
   },
   stood = ([x, z]) => ({ x: 50 + x * Math.cos(0.6) + z * Math.sin(0.6), z: -20 - x * Math.sin(0.6) + z * Math.cos(0.6) }),
   near = (a, b) => assert.ok(Math.abs(a - b) < 1e-6, `${a} is not ${b}`);
@@ -73,7 +74,10 @@ test('the life of a place: those out of doors, in the houses, at work, the beast
   assert.deepEqual(life.people.clothes, [0x26344d]);
   assert.equal(life.people.beasts(), beasts);
   const movers = life.people.movers({ groundAt: () => 3 });
-  assert.equal(movers.length, 4); // the street, the house, the gardener, the cook
+  assert.equal(movers.length, 5); // the street, the house, the game in it, the gardener, the cook
+  const [game] = movers.filter(({ ball }) => ball),
+    { x: courtX, z: courtZ } = stood([9, 5]);
+  assert.ok(game.inRooms && Math.hypot(game.middle.x - courtX, game.middle.z - courtZ) < 1e-6);
   assert.equal([...brakesFor()].length, 8);
   await life.show({ workers: null }, {}).ready;
   await movers[1].ready;

@@ -31,11 +31,11 @@ export const DOOR_LIGHTS = Object.freeze({
   pillarHeight: 22, // metres it stands at the least
 });
 
-/** How the pillars stand: slim, dim beside whoever comes to them, and few at once near the eye. For `createWaypointBeacons`. */
+/** How the pillars stand: slim and soft, gone beside whoever comes to them, where the door's own glow tells it, and few at once near the eye. For `createWaypointBeacons`. */
 export const DOOR_PILLARS = Object.freeze({
   footRadius: 0.48,
   topRadius: 0.35,
-  fades: Object.freeze({ near: [5, 20], foot: [3, 14], far: [60, 420], farLeft: 1, strength: 1.3, night: 0.45, gone: [1500, 3000], aloft: [400, 900] }), // prettier-ignore
+  fades: Object.freeze({ near: [16, 48], foot: [14, 44], edge: 1, far: [60, 420], farLeft: 1, strength: 1.3, night: 0.45, gone: [1500, 3000], aloft: [400, 900] }), // prettier-ignore
   crowding: Object.freeze({ shortHeight: 7, shortReach: [45, 260], reach: 260, most: 5, apart: 0.06, fadeSeconds: 0.6 }),
 });
 
@@ -44,7 +44,9 @@ const REACH = 1.3, // metres the glow goes past the door's case, and out over th
   LAID = 0.05, // and over the ground
   BEFORE = 3.2, // metres of ground that are lit before a door
   PULL = 0.004, // of its distance that it is drawn towards the eye, before the door's own handles and mouldings
-  BREATH = 0.9; // radians a second of its slow breathing
+  BREATH = 0.9, // radians a second of its slow breathing
+  OPEN = Object.freeze({ from: 0.9, to: 9, step: 0.6, over: 0.8 }), // metres before a door at which its pillar looks for the open sky, and over the ground that still count as open
+  SETTLES = 160; // metres from the eye within which it does, as the houses there are standing by then
 
 const VERTEX = /* glsl */ `
 attribute vec3 aDoor;
@@ -163,6 +165,25 @@ export function createDoorLights({ parent, camera, doors, topAt = () => 0, groun
       pillar.position.set(x + nx * 0.9, y, z + nz * 0.9);
       return pillar;
     }); // prettier-ignore
+  // A pillar under a porch would run through its roof: once the house stands it goes out to the first open sky before the door.
+  const mains = doors.filter(({ isMain }) => isMain),
+    waiting = new Set(pillars.keys());
+  const settle = () => {
+    for (const i of waiting) {
+      const { x, y, z, nx, nz } = mains[i];
+      if (Math.hypot(camera.position.x - x, camera.position.z - z) > SETTLES || topAt(x - nx * 0.6, z - nz * 0.6) < y + 2) continue;
+      waiting.delete(i);
+      for (let d = OPEN.from; d <= OPEN.to; d += OPEN.step) {
+        const at = [x + nx * d, z + nz * d],
+          foot = groundAt(...at);
+        if (topAt(...at) > foot + OPEN.over) continue;
+        pillars[i].position.set(at[0], Math.min(y, foot), at[1]);
+        break;
+      }
+      return; // one a time, as each reads the ground some fifteen times
+    }
+  };
+  let sinceSettled = 0;
   group.name = 'doors one can enter';
   group.add(glow, ...pillars);
   parent.add(group);
@@ -172,6 +193,10 @@ export function createDoorLights({ parent, camera, doors, topAt = () => 0, groun
       time.value += seconds;
       uniforms.night.value = night;
       uniforms.breath.value = 1 + 0.12 * Math.sin(time.value * BREATH);
+      if ((sinceSettled += seconds) > 0.25 && waiting.size > 0) {
+        sinceSettled = 0;
+        settle();
+      }
       if (isShown) beacons.updateBeacons(seconds);
     },
     dispose() {
