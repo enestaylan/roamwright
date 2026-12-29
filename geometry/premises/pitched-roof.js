@@ -15,7 +15,7 @@
 import { OPEN_SKY, SIDE, SURFACE, wallFrame } from '../builder/city-surface.js';
 import { C } from '../builder/primitives.js';
 import { convexParts, cutBy } from '../../math/plane/polygon-cut.js';
-import { insetPolygon, insidePolygon } from '../../math/plane/polygon.js';
+import { insetPolygon, insidePolygon, polygonArea } from '../../math/plane/polygon.js';
 import { lay } from './level-faces.js';
 
 /** Metres its edge is high. */
@@ -112,25 +112,24 @@ function capHips(faces, caps, { roof, heightAt }) {
  * Chimneys on such a roof, each with its cap and two pots.
  *
  * @param {import('../builder/city-surface.js').CityFaces} faces
- * @param {number[][]} outline Of the storey under it.
- * @param {{ top: number, roof: object, pieces: number[][][] }} o `roof.chimneys`: how many, along the ridge, or where they stand, `[[x, z], ...]`; `pieces`, the convex outlines the roof is laid over.
+ * @param {{ top: number, roof: object, pieces: number[][][] }} o `roof.chimneys`: how many, along the ridge of its broadest wing, or where they stand, `[[x, z], ...]`; `pieces`, the convex outlines the roof is laid over.
  */
-export function buildChimneys(faces, outline, { top, roof, pieces }) {
+export function buildChimneys(faces, { top, roof, pieces }) {
   const { chimneys, slope } = roof,
     { wide, deep, high, surface, colour } = { ...STACK, ...roof.stack },
-    // the height of the roof over a point, metres
-    over = (x, z) => {
-      const piece = pieces.find(points => insidePolygon(points, x, z));
-      if (!piece) return top;
-      const near = Math.min(
-        ...piece.map(([ax, az], i) => {
-          const [bx, bz] = piece[(i + 1) % piece.length];
-          return Math.abs((bz - az) * (x - ax) - (bx - ax) * (z - az)) / Math.hypot(bx - ax, bz - az);
-        }),
-      );
-      return top + slope * near;
-    },
-    places = Array.isArray(chimneys) ? chimneys : alongRidge(outline, chimneys);
+    // the height of the roof over a point, metres: of the highest where two wings lie over one another
+    over = (x, z) =>
+      pieces
+        .filter(points => insidePolygon(points, x, z))
+        .reduce((highest, piece) => {
+          const near = piece.map(([ax, az], i) => {
+            const [bx, bz] = piece[(i + 1) % piece.length];
+            return Math.abs((bz - az) * (x - ax) - (bx - ax) * (z - az)) / Math.hypot(bx - ax, bz - az);
+          });
+          return Math.max(highest, top + slope * Math.min(...near));
+        }, top),
+    broadest = pieces.reduce((best, piece) => (polygonArea(piece) > polygonArea(best) ? piece : best)),
+    places = Array.isArray(chimneys) ? chimneys : alongRidge(broadest, chimneys);
   faces.place(wallFrame([0, 0], [1, 0], 0).frame, OPEN_SKY);
   for (const [x, z] of places) {
     const head = over(x, z) + high,

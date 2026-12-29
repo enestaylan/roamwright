@@ -132,7 +132,7 @@ export function buildOutside(building) {
       lights = roofLightsOver(storey);
     const pitches = i === last && isPitched ? (roof.parts ?? [storey.outline]).flatMap(convexParts) : [];
     for (const piece of pitches) pitchRoof(faces, piece, { top, roof, within: storey.outline });
-    if (pitches.length && roof.chimneys) buildChimneys(faces, storey.outline, { top, roof, pieces: pitches });
+    if (pitches.length && roof.chimneys) buildChimneys(faces, { top, roof, pieces: pitches });
     // flat felt over the rest, but where a room says its ceiling is open
     use(faces, roof.kind === 'flat' ? roof : { surface: 'felt' });
     for (const piece of pitches.reduce(

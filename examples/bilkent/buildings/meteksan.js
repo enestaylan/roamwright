@@ -97,8 +97,8 @@ const STORE = [
   { thing: 'palletPile', places: [[-11.2, -15.1, 0]], goods: { goods: { ...G.waters, run: 14, layers: 3 } } },
   { thing: 'steelShelves', wide: 2, places: [[-15.05, -11, EAST], [-15.05, -13.2, EAST], [-15.05, -15.4, EAST]] }, // prettier-ignore
   { thing: 'steelShelves', wide: 2, places: [[-9.6, -9.75, NORTH], [-7.4, -9.75, NORTH]] }, // prettier-ignore
-  { thing: 'refrigerator', places: [[-5.9, -11.2, WEST], [-5.9, -12.2, WEST]] }, // prettier-ignore
-  { thing: 'trolley', places: [[-7.3, -12.8, 0.3]] },
+  { thing: 'refrigerator', places: [[-5.9, -10.1, WEST], [-5.9, -11, WEST]] }, // prettier-ignore
+  { thing: 'trolley', places: [[-7.6, -14.3, 0.3]] },
   { thing: 'trolleyRow', count: 4, grip: 0x3c6a4a, places: [[-8.4, -17.9, EAST]] },
 ];
 
@@ -149,7 +149,7 @@ export default {
                 parts: [
                   { name: 'office', use: 'office', doors: ['store'] },
                   {
-                    ...{ name: 'staff', doors: [{ to: 'store', along: 0.8 }] },
+                    ...{ name: 'staff', doors: [{ to: 'store', along: 0.2 }] },
                     things: [
                       { thing: 'lockers', places: [[-4.2, -9.75, NORTH]] },
                       { thing: 'table', wide: 1.2, deep: 0.8, places: [[-1.8, -11.4, 0]] },
@@ -245,7 +245,7 @@ export const around = {
     { thing: 'pottedPlant', high: 1.3, places: [[3.5, 17.4, 0], [3.7, 26.6, 0.8], [0.5, 25.6, 1.7]] }, // prettier-ignore
     { thing: 'palletPile', places: [[-4.2, -17.6, 0.05], [-3.6, -18.6, -0.1]], y: 0, goods: { goods: { form: 'carton', wide: 0.3, high: 0.22, deep: 0.26, labels: ['su', 'cay'], layers: 3, run: 9 } } }, // prettier-ignore
   ],
-  parasols: seats.parasols,
+  parasols: [seats.parasols],
   services: { pipes: 12, units: 3, hoods: 2, seed: 4 },
 };
 
