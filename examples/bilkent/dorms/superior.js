@@ -171,7 +171,7 @@ export const canteen = shellPlan({
   ...{ at: [-7.6, 509.6], turn: -Math.PI / 2, y: 30.6 },
   outline: [...arc, back],
   bays: arcade,
-  looks: { pier: inBay([0, 1]), way: [...inBay([1]), { wall: PALE, base: null, crown: { kind: 'none' }, windows: null }] },
+  looks: { pier: inBay([0, 1]), way: [...inBay([1]), { wall: PALE, base: null, crown: { kind: 'none' }, storeys: [0], windows: null }] },
   storeys: [{ height: LOWER }, { height: UPPER }],
   doors: [
     { at: low.at(low.long / 2, -ARCADE.deep), wide: 1.9 },
@@ -200,6 +200,14 @@ export const canteen = shellPlan({
         thing: 'wallGlobe',
         y: 2.35 + k * LOWER,
         places: [-1.75, 1.75].map(off => wall.place(wall.long / 2 + off, 0.01)),
+      })),
+      // the café's name behind the lower half of every upper window
+      ...[
+        { rows: ['sofa'], each: 0.56, high: 0.8, color: 0xd9cfb4, ink: 0x3a2a24 },
+        { rows: ['cafe & restaurant'], each: 0.22, high: 0.22, color: 0x33211f, ink: 0xe6dcc6 },
+      ].map(board => ({
+        ...{ thing: 'wayBoard', posts: 0, wide: 2.05, y: LOWER + 1.14, ...board },
+        places: walls.slice(0, ARCADE.bays).map(wall => wall.place(wall.long / 2, -ARCADE.deep - 0.11)),
       })),
       leavesAt(low.place(low.long / 2, -ARCADE.deep - 0.12), { wide: 1.9, color: 0x4a3426 }),
       leavesAt(high.place(high.long / 2, -0.12), { y: LOWER, wide: 2.6, high: 2.7, color: 0x4a3426, side: 1 }),
