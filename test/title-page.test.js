@@ -190,6 +190,15 @@ test('a title fades from over the world, whose buttons are there at once and who
   assert.equal(title.hidden, true);
 });
 
+test('a page that stands upright shows the tall picture where its title has one', () => {
+  const { document: doc } = fakePage(),
+    title = layTitle({ name: 'Haven', picture: { src: './haven.webp', tall: { src: './haven-tall.webp' } } }, doc),
+    source = title.querySelector('.tt-picture source');
+  assert.equal(source.getAttribute('srcset'), './haven-tall.webp');
+  assert.match(source.getAttribute('media'), /max-aspect-ratio/);
+  assert.equal(title.querySelector('.tt-picture img').getAttribute('src'), './haven.webp');
+});
+
 test('a title may stand on a picture of its world: there is no canvas then', () => {
   const { document: doc } = fakePage(),
     title = layTitle({ name: 'Haven', picture: { src: './haven.webp' } }, doc);

@@ -12,11 +12,22 @@
  * @need a title that tells how the world is made and goes over into it
  * @module
  */
-import { linesHtml } from '../../runtime/loading/title-markup.js';
+import { UPRIGHT, linesHtml } from '../../runtime/loading/title-markup.js';
 import { createTitleWays } from '../../runtime/loading/title-ways.js';
 import { joinSingleKeys } from '../../runtime/pages/key-guide.js';
 import { createSearchDoor } from '../../runtime/search/search-door.js';
 import { openTitle } from '../pages/open-title.js';
+
+/** A phone held upright turns the page on its side (`createStageFrame`), and from then on the title shows its wide picture. */
+function keepPictureUpright(element, { document: doc, MutationObserver }) {
+  const tall = element.querySelector('.tt-picture source');
+  if (!tall || !MutationObserver) return;
+  const fit = () => (tall.media = doc.body.classList.contains('turned') ? 'not all' : UPRIGHT),
+    watch = new MutationObserver(fit);
+  fit();
+  watch.observe(doc.body, { attributeFilter: ['class'] });
+  element.addEventListener('gone', () => watch.disconnect(), { once: true });
+}
 
 /**
  * Where a title stands in the page already (`openTitle`), that one is taken as it is, with its words and its picture.
@@ -34,7 +45,7 @@ import { openTitle } from '../pages/open-title.js';
  * @param {object} [options.theme={}] Its colours and letters over those of the light, by the names of `PAGE_THEME`.
  * @param {Record<string, string>} [options.look={}] Other properties of its style by their full names, as `--tt-size`.
  * @param {object | false | Function} [options.backdrop={}] The picture behind it, for `createTitleBackdrop`: `layers`, `seed` ...; `false` for none.
- * @param {{ src: string }} [options.picture] A picture of the world in the backdrop's place (`titleText`).
+ * @param {{ src: string, tall?: { src: string } }} [options.picture] A picture of the world in the backdrop's place (`titleText`).
  * @param {(loading: object) => Promise<any>} options.go Resolves once the first picture is there; `loading` is the bar (`createLoadingBar`).
  * @param {string} options.enter The word of the way in.
  * @param {string} [options.again='Try again'] That of the button that loads the page again, where the world could not be made.
@@ -64,6 +75,7 @@ export function createWorldTitle({
 }) {
   const element = openTitle(title, host);
   element.style.setProperty('--tt-fade', `${fadeMs}ms`);
+  keepPictureUpright(element, host);
   element.addEventListener('gone', () => element.remove(), { once: true }); // and its canvas is let go
   const button = element.querySelector('.tt-search');
   let searchCame,
