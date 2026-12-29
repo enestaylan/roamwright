@@ -222,6 +222,7 @@ export function campusGround(plans) {
       size: 4800,
       later: 900,
       cell: 16,
+      fine: 4,
       base: { surface: 'grass', colour: 0x979064, wear: 0.65, seed: 4 },
       areas: [
         ...countryAreas(),

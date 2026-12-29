@@ -49,7 +49,7 @@ function squaresUnder(ways, kerbs, cell) {
 }
 
 // The coarser country round a land; its own squares end where the land's begin, and where its roads run.
-function roundOf({ size, cell = 16, base, areas = [], ways = [], kerbs = [], hem = 2 }, heightAt, inner, fine) {
+function roundOf({ size, cell = 16, fine, base, areas = [], ways = [], kerbs = [], hem = 2 }, heightAt, inner) {
   const half = Math.ceil(size / 2 / cell) * cell,
     rect = { x0: -half, z0: -half, x1: half, z1: half };
   for (const side of Object.values(inner))
@@ -94,8 +94,8 @@ function roundOf({ size, cell = 16, base, areas = [], ways = [], kerbs = [], hem
  *   As `workedHeights` and `layGround` take them.
  * @param {object} [o.cover] How the grass is worn, as `layGround` takes it.
  * @param {object[]} [o.basins=[]] Pools, as `basinArea` takes them; they lie over all areas. One that lies wholly in the country is cut into its squares.
- * @param {{ size: number, cell?: number, base?: object, areas?: object[], ways?: object[], hem?: number, isDrawn?: boolean, later?: number }} [o.round] The country round it, `ways` the
- *   areas of its roads (`line`, `width`) and of its yards and courts (`points`), which are laid as finely as the land itself; not drawn (`isDrawn: false`)
+ * @param {{ size: number, cell?: number, base?: object, areas?: object[], ways?: object[], fine?: number, hem?: number, isDrawn?: boolean, later?: number }} [o.round] The country round it, `ways` the
+ *   areas of its roads (`line`, `width`) and of its yards and courts (`points`), which are laid in squares of `fine` metres, as finely as the land itself unless given; not drawn (`isDrawn: false`)
  *   where something else lies on it, as a city to the horizon does. What lies wholly farther than `later` metres from the origin is built when all else lies.
  * @returns {{ heightAt: Function, surfaceAt: Function, areaAt: Function, worked: Function, solids: object[], pools: object[], half: number, whole: number, tiles: object[],
  *   first: number, buildTile: (index: number) => import('../builder/city-surface.js').CityFaces }} `worked` is the bare land with what is graded, `half` and `whole` how far the land and
@@ -133,10 +133,9 @@ export function layCountry({
     coarse =
       round &&
       roundOf(
-        { base, kerbs, ...round, areas: [...(round.areas ?? []), ...pools.filter(isFar).map(({ area }) => area)] },
+        { base, kerbs, fine: cell, ...round, areas: [...(round.areas ?? []), ...pools.filter(isFar).map(({ area }) => area)] },
         worked,
         rect,
-        cell,
       ),
     from = name =>
       coarse ? (x, z) => (isInside(x, z) ? ground : coarse.has?.(x, z) ? coarse.roads : coarse.ground)[name](x, z) : ground[name],

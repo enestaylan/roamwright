@@ -22,7 +22,7 @@
  * @module
  */
 import { insidePolygon } from '../../math/plane/polygon.js';
-import { cleanOutline, convexParts, cutBy, partsWithin, wayGround } from '../../math/plane/polygon-cut.js';
+import { cleanOutline, convexParts, cutBy, squaresWithin, wayGround } from '../../math/plane/polygon-cut.js';
 import { CityFaces, OPEN_SKY, SURFACE, wallFrame } from '../builder/city-surface.js';
 import { paint } from '../builder/stuff.js';
 import { beamOutline, beamsAlong, buildBeam, buildStep } from './area-edges.js';
@@ -135,7 +135,6 @@ export function layGround({
 }) {
   const pieces = new Map(), // what lies where, by squares
     rims = new Map(), // what stands on it
-    sheets = new Map(), // what kerbs go round
     beds = new Map(), // and where a rim lies flush in it, and no ground under that
     lines = new Map(); // of each area: the lines of its edge
   let filed = 0;
@@ -175,23 +174,43 @@ export function layGround({
   }
   function areaAt(x, z) {
     if (!held.size) return at(pieces, x, z)?.area ?? null;
-    const sheet = at(sheets, x, z);
-    const since = begins.get(sheet?.group) ?? 0;
+    const sheet = sheetAt(x, z),
+      since = begins.get(sheet) ?? 0;
     return (
-      at(pieces, x, z, ({ area, order }) => order >= since && (!held.has(area.group) || area.group === sheet?.group))?.area ??
-      (sheet && held.get(sheet.group))
+      at(pieces, x, z, ({ area, order }) => order >= since && (!held.has(area.group) || area.group === sheet))?.area ??
+      (sheet && held.get(sheet))
     );
   }
   const heightOf = (area, x, z) => (area ? (area.stepAt?.(x, z) ?? area.y ?? drawnLand(x, z) + (area.rise ?? 0)) : drawnLand(x, z)),
     heightAt = (x, z) => at(rims, x, z)?.topAt(x, z) ?? heightOf(areaAt(x, z), x, z);
 
   // ── What is laid ──
-  const held = new Map(), // the groups with kerbs round them, and what each is where no area says it
+  const sheets = new Map(), // what kerbs go round, by their group
+    held = new Map(), // the groups with kerbs round them, and what each is where no area says it
     begins = new Map(); // and from which piece on something lies over it
   for (const { group, closed = true, holds } of kerbs)
     if (closed && !held.has(group)) held.set(group, { group, ...(holds ?? areas.find(area => area.group === group)) });
   for (const group of held.keys())
-    for (const part of partsWithin(kerbs.filter(kerb => kerb.group === group).map(({ line }) => line), FILED)) file(sheets, part, { group }); // prettier-ignore
+    sheets.set(
+      group,
+      squaresWithin(
+        kerbs.filter(kerb => kerb.group === group && kerb.closed !== false).map(({ line }) => line),
+        cell,
+      ),
+    );
+  // the group whose kerbs go round a place
+  function sheetAt(x, z) {
+    for (const [group, { partsAt }] of sheets)
+      if (partsAt(Math.floor(x / cell), Math.floor(z / cell)).some(part => inConvex(part, x, z))) return group;
+    return null;
+  }
+  // and what they hold of the square that begins here
+  function* sheetsOver(x, z) {
+    for (const [group, { partsAt }] of sheets)
+      for (let i = Math.floor(x / cell + 1e-6); i < (x + cell) / cell - 1e-6; i++)
+        for (let j = Math.floor(z / cell + 1e-6); j < (z + cell) / cell - 1e-6; j++)
+          for (const part of partsAt(i, j)) yield { group, part };
+  }
   for (const area of areas) {
     if (held.has(area.group) && !begins.has(area.group)) begins.set(area.group, filed);
     const { parts, sides, lies } = area.points ? { parts: convexParts(area.points) } : wayGround(area.line, area.width),
@@ -236,6 +255,16 @@ export function layGround({
   }
 
   // ── What stands along the edges ──
+  // whether a place is laid finely elsewhere
+  const isElsewhere =
+    typeof within === 'function' ? within : (x, z) => within && x >= within.x0 && x < within.x1 && z >= within.z0 && z < within.z1;
+  // whether it is laid here, or just beside what is
+  const isHere = (x, z) =>
+    x > rect.x0 - cell &&
+    x < rect.x1 + cell &&
+    z > rect.z0 - cell &&
+    z < rect.z1 + cell &&
+    !(within && [-cell, cell].every(off => isElsewhere(x + off, z) && isElsewhere(x, z + off)));
   const kerbed = kerbs.map(({ line, closed = true, group, ...edge }) => {
     const row = { group, edge: { rise: 0, ...edge }, isKerb: true };
     lines.set(row, [{ line, closed }]);
@@ -254,6 +283,7 @@ export function layGround({
       beamsAlong({
         ...{ line, closed, width },
         beyond(x, z, inX, inZ) {
+          if (area.isKerb && !isHere(x, z)) return null;
           const there = areaAt(x, z),
             inner = areaAt(inX, inZ);
           if (area.isKerb)
@@ -290,9 +320,6 @@ export function layGround({
       });
     }
   }
-  // whether a place is laid finely elsewhere
-  const isElsewhere =
-    typeof within === 'function' ? within : (x, z) => within && x >= within.x0 && x < within.x1 && z >= within.z0 && z < within.z1;
   function buildEdges(faces, box) {
     for (const area of edged) {
       const { edge } = area,
@@ -356,7 +383,7 @@ export function layGround({
     for (const { part } of overSquare(beds, x, z)) left = left.flatMap(each => cutBy(each, part).outside);
     const over = [...overSquare(pieces, x, z)].sort((a, b) => b.order - a.order);
     if (held.size)
-      for (const { part, group } of overSquare(sheets, x, z))
+      for (const { part, group } of sheetsOver(x, z))
         left = left.flatMap(each => {
           const { inside, outside } = cutBy(each, part);
           if (inside) layOver(faces, [inside], over, group);

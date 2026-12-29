@@ -189,24 +189,26 @@ export function clipTo(points, by) {
 }
 
 /**
- * What closed lines go round, as convex pieces, square by square: a net of roads with its islands, however many holes it has.
+ * What closed lines go round, asked square by square, and cut only where it is asked for: a net of roads of a whole town costs no more than what one looks at.
  *
  * @param {number[][][]} loops Closed lines that do not cross; what is covered lies to the left of each, so that a hole runs the other way round.
  * @param {number} [size=8] The side of a square, metres.
- * @returns {number[][][]}
+ * @returns {{ size: number, partsAt: (k: number, j: number) => number[][][], runs: () => Generator<number[]> }} `partsAt` the convex pieces covered of the square that begins at
+ *   `k * size`, `j * size`; `runs` goes through `[k, end, j]`, the squares that are covered in part or whole, side by side up to `end`, which is no more one of them, and
+ *   `[k, end, j, true]` where they are covered whole.
  */
-export function partsWithin(loops, size = 8) {
+export function squaresWithin(loops, size = 8) {
   const squares = new Map(), // the stretches of the lines in each
     rows = new Map(), // and in each row of them
-    push = (into, key, value) => (into.has(key) ? into.get(key).push(value) : into.set(key, [value]));
+    push = (into, key, value) => (into.has(key) ? into.get(key).push(value) : into.set(key, [value])),
+    keyOf = (k, j) => (k + 33554432) * 67108864 + j + 33554432;
   for (const loop of loops)
     loop.forEach((from, i) => {
       const [a, b] = [from, loop[(i + 1) % loop.length]].sort((p, q) => p[0] - q[0] || p[1] - q[1]),
-        at = x => a[1] + ((b[1] - a[1]) * (x - a[0])) / (b[0] - a[0] || 1),
-        stretch = { a, b, at };
+        stretch = { a, b };
       for (let j = Math.floor(Math.min(a[1], b[1]) / size); j <= Math.floor(Math.max(a[1], b[1]) / size); j++) {
         push(rows, j, stretch);
-        for (let k = Math.floor(a[0] / size); k <= Math.floor(b[0] / size); k++) push(squares, `${k},${j}`, stretch);
+        for (let k = Math.floor(a[0] / size); k <= Math.floor(b[0] / size); k++) push(squares, keyOf(k, j), stretch);
       }
     });
   const isIn = (x, z) => {
@@ -215,33 +217,56 @@ export function partsWithin(loops, size = 8) {
         if (a[1] > z !== b[1] > z && x < a[0] + ((b[0] - a[0]) * (z - a[1])) / (b[1] - a[1])) is = !is;
       return is;
     },
-    parts = [];
-  for (const [j, all] of rows) {
-    const [z0, z1] = [j * size, (j + 1) * size],
-      first = Math.floor(all.reduce((least, { a }) => Math.min(least, a[0]), Infinity) / size),
-      last = Math.floor(all.reduce((most, { b }) => Math.max(most, b[0]), -Infinity) / size);
-    let since = null; // whole squares beside one another are one piece
-    const whole = to => {
-      if (since !== null) parts.push([[since * size, z0], [since * size, z1], [to * size, z1], [to * size, z0]]); // prettier-ignore
-      since = null;
-    };
-    for (let k = first; k <= last; k++) {
-      const here = squares.get(`${k},${j}`);
-      if (!here) {
-        if (since === null && isIn((k + 0.5) * size, (z0 + z1) / 2)) since = k;
-        continue;
+    isWhole = (k, j) => isIn((k + 0.5) * size, (j + 0.5) * size);
+  return {
+    size,
+    partsAt(k, j) {
+      const [x0, x1, z0, z1] = [k * size, (k + 1) * size, j * size, (j + 1) * size],
+        here = squares.get(keyOf(k, j));
+      if (here) return slices(here, x0, x1, z0, z1, isIn);
+      return rows.has(j) && isWhole(k, j) ? [[[x0, z0], [x0, z1], [x1, z1], [x1, z0]]] : []; // prettier-ignore
+    },
+    *runs() {
+      for (const [j, all] of rows) {
+        const first = Math.floor(all.reduce((least, { a }) => Math.min(least, a[0]), Infinity) / size),
+          last = Math.floor(all.reduce((most, { b }) => Math.max(most, b[0]), -Infinity) / size);
+        let since = null; // whole squares beside one another
+        for (let k = first; k <= last; k++) {
+          if (!squares.has(keyOf(k, j))) {
+            if (since === null && isWhole(k, j)) since = k;
+            continue;
+          }
+          if (since !== null) yield [since, k, j, true];
+          since = null;
+          yield [k, k + 1, j, false];
+        }
       }
-      whole(k);
-      slices(here, k * size, (k + 1) * size, z0, z1, isIn, parts);
-    }
-    whole(last + 1);
-  }
+    },
+  };
+}
+
+/**
+ * What closed lines go round, as convex pieces, square by square: a net of roads with its islands, however many holes it has.
+ *
+ * @param {number[][][]} loops As {@link squaresWithin} takes them.
+ * @param {number} [size=8] The side of a square, metres; whole squares beside one another are one piece.
+ * @returns {number[][][]}
+ */
+export function partsWithin(loops, size = 8) {
+  const squares = squaresWithin(loops, size),
+    parts = [];
+  for (const [k, end, j, isWhole] of squares.runs())
+    if (isWhole)
+      parts.push([[k * size, j * size], [k * size, (j + 1) * size], [end * size, (j + 1) * size], [end * size, j * size]]); // prettier-ignore
+    else parts.push(...squares.partsAt(k, j));
   return parts;
 }
 
 // One square of it: from each place where a line begins, ends, or leaves it to the next the lines lie one over the other.
-function slices(here, x0, x1, z0, z1, isIn, parts) {
-  const stops = [x0, x1];
+const heightOn = ({ a, b }, x) => a[1] + ((b[1] - a[1]) * (x - a[0])) / (b[0] - a[0] || 1);
+function slices(here, x0, x1, z0, z1, isIn) {
+  const stops = [x0, x1],
+    parts = [];
   for (const { a, b } of here) {
     stops.push(a[0], b[0]);
     if (Math.abs(b[1] - a[1]) > SAME) for (const z of [z0, z1]) stops.push(a[0] + ((b[0] - a[0]) * (z - a[1])) / (b[1] - a[1])); // prettier-ignore
@@ -252,20 +277,21 @@ function slices(here, x0, x1, z0, z1, isIn, parts) {
       middle = (from + to) / 2;
     if (to - from < SAME) continue;
     const over = here
-      .filter(({ a, b, at }) => a[0] <= middle && b[0] > middle && at(middle) > z0 && at(middle) < z1)
-      .sort((p, q) => p.at(middle) - q.at(middle));
-    let is = isIn(middle, z0 + ((over[0]?.at(middle) ?? z1) - z0) * 0.4142);
+      .filter(one => one.a[0] <= middle && one.b[0] > middle && heightOn(one, middle) > z0 && heightOn(one, middle) < z1)
+      .sort((p, q) => heightOn(p, middle) - heightOn(q, middle));
+    let is = isIn(middle, z0 + ((over[0] ? heightOn(over[0], middle) : z1) - z0) * 0.4142);
     [null, ...over].forEach((low, n) => {
       const high = over[n];
       if (is) {
         const held = z => Math.max(z0, Math.min(z1, z)),
-          [l0, l1, h0, h1] = [low ? held(low.at(from)) : z0, low ? held(low.at(to)) : z0, high ? held(high.at(from)) : z1, high ? held(high.at(to)) : z1],
+          [l0, l1, h0, h1] = [low ? held(heightOn(low, from)) : z0, low ? held(heightOn(low, to)) : z0, high ? held(heightOn(high, from)) : z1, high ? held(heightOn(high, to)) : z1],
           part = [[from, l0], [from, h0], [to, h1], [to, l1]].filter(([x, z], k, list) => { const [px, pz] = list[(k + 3) % 4]; return Math.hypot(x - px, z - pz) > SAME; }); // prettier-ignore
         if (part.length > 2 && polygonArea(part) > HAIR) parts.push(part);
       }
       is = !is;
     });
   }
+  return parts;
 }
 
 const ROUND = 0.6, // radians a way may bend before its outer side is rounded, not brought to a point

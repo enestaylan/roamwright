@@ -21,7 +21,7 @@
  * @module
  */
 import { insidePolygon, polygonArea } from '../../math/plane/polygon.js';
-import { partsWithin } from '../../math/plane/polygon-cut.js';
+import { squaresWithin } from '../../math/plane/polygon-cut.js';
 import { chainRoads, roundCorners } from './smooth-roads.js';
 
 const CELL = 4, // metres, of the squares in which stretches are filed
@@ -518,7 +518,7 @@ export function roadSurface({ roads, lots: told = [], lotCorner = 4, lotRound = 
   };
 }
 
-const SQUARE = 8; // metres, of the squares in which the parts are filed
+const SQUARE = 4; // metres, of the squares in which they are cut
 
 /**
  * Whether a place lies on the roads and yards that closed kerbs go round, for whatever must keep off them.
@@ -527,16 +527,6 @@ const SQUARE = 8; // metres, of the squares in which the parts are filed
  * @returns {(x: number, z: number) => boolean}
  */
 export function coveredBy(kerbs) {
-  const filed = new Map();
-  for (const part of partsWithin(kerbs, SQUARE)) {
-    // a part lies in one row of squares, and may run on through many of it
-    const xs = part.map(([x]) => x),
-      row = Math.floor(part.reduce((sum, [, z]) => sum + z, 0) / part.length / SQUARE);
-    for (let i = Math.floor(Math.min(...xs) / SQUARE); i <= Math.floor(Math.max(...xs) / SQUARE); i++) {
-      const key = keyOf(i, row);
-      if (filed.has(key)) filed.get(key).push(part);
-      else filed.set(key, [part]);
-    }
-  }
-  return (x, z) => (filed.get(keyOf(Math.floor(x / SQUARE), Math.floor(z / SQUARE))) ?? []).some(part => insidePolygon(part, x, z));
+  const { partsAt } = squaresWithin(kerbs, SQUARE);
+  return (x, z) => partsAt(Math.floor(x / SQUARE), Math.floor(z / SQUARE)).some(part => insidePolygon(part, x, z));
 }
