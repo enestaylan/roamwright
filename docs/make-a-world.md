@@ -4,7 +4,7 @@ title: Make a world
 
 # Make a world
 
-From an empty folder to a small place that is walked and flown through: a green valley, a street of ten houses, twenty people about their day, a sky with day, night and weather, a map, a search and a title page. One command lays it as a few short files. From there you change what is yours, and need no file of the engine's source.
+From an empty folder to a small place that is walked and flown through: a green valley, a street of ten houses, twenty people about their day, a sky with day, night and weather, a map, a search and a title page. A world is a thin wrapper around the engine, which gives all the building blocks, so one command lays it as a few short files. From there you change what is yours, and need no file of the engine's source.
 
 The files below are the ones that command lays, and every other piece of code here is run by the engine's tests, so what you read works.
 
