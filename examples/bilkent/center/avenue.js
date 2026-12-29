@@ -125,7 +125,44 @@ export function avenueWalks(roads) {
       gaps = middles(road, kerb + 1);
     return roadMarks(rows.map(row => ({ ...row, gaps }))).map(row => ({ ...row, group: 'paving', follows: true }));
   });
-  return [...walks, ...refuges];
+  // The zebras carry on across the reservation. Leave the noses long enough for the two posts beside each one.
+  const islands = [
+    [
+      [734.2, -1426.2],
+      [739.3, -1416.8],
+    ],
+    [
+      [1006.1, -1672.7],
+      [1014.4, -1664.9],
+    ],
+    [
+      [1034.3, -1662.2],
+      [1037.8, -1663.6],
+      [1043.7, -1675.9],
+      [1047, -1677.4],
+    ],
+    [
+      [761.7, -1439.2],
+      [766.2, -1430.5],
+    ],
+    [
+      [1032, -1706.9],
+      [1039, -1701.4],
+    ],
+    [
+      [752.7, -1418.1],
+      [757, -1417.9],
+    ],
+  ].map(line => ({ ...SLABS, group: 'paving', width: 5.4, line }));
+  const approach = roads.find(road => road.leg === 'out'),
+    [crossing] = signalCrossings(approach),
+    verge = [-10, 1.75, 6].map(d => acrossRoad(crossing, approach.width, d)[1]),
+    paths = roadMarks([
+      { line: verge, at: [1.02], width: 2.07, ...SLABS },
+      { line: verge, at: [1.26], width: 0.32, ...GUIDE },
+      { line: acrossRoad(crossing, approach.width + 2.8), width: 0.32, ...GUIDE },
+    ]).map(row => ({ ...row, group: 'paving', follows: true }));
+  return [...walks, ...refuges, ...islands, ...paths];
 }
 
 /**

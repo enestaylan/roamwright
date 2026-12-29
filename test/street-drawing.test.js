@@ -168,3 +168,48 @@ test('what stands is drawn into the shadow once, and what moves each frame over 
   assert.equal(renderer.shadowMap.render, render);
   assert.equal(moving.layers.mask, 1);
 });
+
+test('split approaches share a green while the crossing switches from standing to striding in the same draw', () => {
+  const signals = createSignals({
+      nodes: [
+        {
+          x: 0,
+          z: 0,
+          phases: [
+            {
+              ends: [
+                [0, 0],
+                [1, 1],
+              ],
+              green: 17,
+            },
+            { ends: [[2, 0]], green: 12 },
+          ],
+        },
+      ],
+    }),
+    post = { kind: 'signal', x: 4, y: 6, z: 8, ax: 0, az: 1, leg: 0, end: 0, side: 1, figures: true, up: 3.5 },
+    lamps = createSignalLamps({ signals, items: [post, { ...post, only: 'walk', leg: 1, end: 1 }, { ...post, only: 'drive', leg: 2 }] }),
+    matrix = new THREE.Matrix4(),
+    colour = new THREE.Color();
+  assert.equal(lamps.mesh.count, 18);
+  assert.equal(signals.at(0, 0, 17), SIGNAL.amber);
+  assert.equal(signals.at(0, 0, 20), SIGNAL.stop);
+  assert.equal(signals.at(2, 0, 20), SIGNAL.stop);
+  assert.equal(signals.left(2, 0, 0), 21.8);
+  for (const t of [0, 23, 40]) {
+    lamps.update(t);
+    assert.equal(signals.at(0, 0, t), signals.at(1, 1, t));
+    assert.equal(signals.walk(0, 0, t), t === 23);
+    lamps.mesh.getMatrixAt(0, matrix);
+    assert.ok(Math.abs(matrix.elements[14] - 8.275) < 1e-5);
+    for (const i of [1, 9]) {
+      lamps.mesh.getMatrixAt(i, matrix);
+      assert.ok(Math.abs(matrix.elements[12] - 3.745) < 1e-5);
+      assert.ok(Math.abs(matrix.elements[13] - (t === 23 ? 8.919 : 9.179)) < 1e-5);
+      lamps.mesh.getColorAt(i, colour);
+      assert.equal(colour.g > colour.r, t === 23);
+    }
+  }
+  lamps.dispose();
+});

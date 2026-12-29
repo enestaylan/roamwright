@@ -22,26 +22,52 @@ const PAVED = { surface: 'asphalt', colour: 0xa09d9a, wear: 0.24, group: 'paving
   ],
   ISLAND = 9; // metres from kerb to middle: a deeper piece of land is a lawn
 
+// Each number identifies a controlled approach, including the other half of its crossing.
+// The free turns have their own yield lines. Durations are estimates.
+const GATE = 0,
+  CENTER = 1,
+  SHOPS = 2,
+  PARK = 3,
+  WEST = 4,
+  NORTH = 5,
+  EAST = 6,
+  MOSQUE = 7;
+const pair = (a, b, green) => ({
+  ends: [
+    [a, 0],
+    [b, 0],
+  ],
+  green,
+});
+
+/** The two lights in order from the gate, for createSignals. */
+export const avenueSignals = {
+  nodes: [
+    { x: 752, z: -1429, phases: [pair(GATE, CENTER, 24), pair(SHOPS, PARK, 14)] },
+    { x: 1025, z: -1686, phases: [pair(WEST, NORTH, 26), pair(EAST, MOSQUE, 18)] },
+  ],
+};
+
 // Where one crosses, on which carriageway, and how far before it the cars stop. `bare` is a line to stop at with no crossing.
 const CROSSINGS = [
-  { on: 'back', at: [734.3, -1426] },
-  { on: 'out', at: [738.1, -1419.3], stop: -2.5 },
-  { on: 'back', at: [761.2, -1440.2], bare: true },
-  { on: 'lights in', at: [742.3, -1438.4], stop: -2.6 },
-  { on: 'lights out', at: [750.6, -1443.8] },
+  { light: GATE, on: 'back', at: [734.3, -1426] },
+  { light: GATE, on: 'out', at: [738.1, -1419.3], stop: -2.5 },
+  { light: CENTER, on: 'back', at: [761.2, -1440.2], bare: true },
+  { light: SHOPS, on: 'lights in', at: [742.3, -1438.4], stop: -2.6 },
+  { light: SHOPS, on: 'lights out', at: [750.6, -1443.8] },
   { on: 'lights from east', at: [756.3, -1451.3], stop: -2.5 },
   { on: 'lights to west', at: [727.4, -1434.9] },
-  { on: 'park out', at: [755.4, -1418.2], stop: -2.2 },
+  { light: PARK, on: 'park out', at: [755.4, -1418.2], stop: -2.2 },
   { on: 'park out', at: [755.8, -1412.2], bare: true },
   { on: 'park out', at: [756.2, -1410.2] },
-  { on: 'out', at: [1014.4, -1664.9], stop: -2.6 },
-  { on: 'back', at: [1006.1, -1672.7] },
-  { on: 'south', at: [1034.3, -1662.2], stop: -2.5 },
-  { on: 'north', at: [1047, -1677.4], stop: -2.6 },
+  { light: WEST, on: 'out', at: [1014.4, -1664.9], stop: -2.6 },
+  { light: WEST, on: 'back', at: [1006.1, -1672.7] },
+  { light: EAST, on: 'south', at: [1034.3, -1662.2] },
+  { light: EAST, on: 'north', at: [1047, -1677.4], stop: -2.6 },
   { on: 'south right', at: [1057, -1683.8], stop: -2.5 },
   { on: 'slip', at: [1023.5, -1647], stop: -2.5 },
-  { on: 'north in', at: [1032.9, -1706.2], bare: true },
-  { on: 'west in', at: [1007.6, -1692], bare: true },
+  { light: NORTH, on: 'north in', at: [1032.9, -1706.2], bare: true },
+  { light: MOSQUE, on: 'west in', at: [1007.6, -1692], bare: true },
 ];
 
 /**
@@ -49,7 +75,8 @@ const CROSSINGS = [
  * @returns {object[]} The crossings with lights on it, as `avenueCrossings` gives the others; `bare` for a line to stop at alone.
  */
 export const signalCrossings = ({ leg, arm, line }) =>
-  CROSSINGS.filter(({ on }) => on === (arm ?? leg)).map(({ at, stop = 0, bare = false }) => ({
+  CROSSINGS.filter(({ on }) => on === (arm ?? leg)).map(({ at, light, stop = 0, bare = false }) => ({
+    light,
     ...nearestOnLine(line, ...at),
     stop,
     bare,

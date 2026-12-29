@@ -7,6 +7,9 @@ import { createWorld } from 'roamwright';
 import { CityFaces } from 'roamwright/geometry/builder/city-surface.js';
 import { readMapLine } from 'roamwright/geometry/maps/map-features.js';
 import { insidePolygon } from 'roamwright/math/plane/polygon.js';
+import { createSignals } from 'roamwright/motion/towns/signal-phases.js';
+import { createSignalLamps } from 'roamwright/rendering/light/signal-lamps.js';
+import { avenueSignals } from './center/junctions.js';
 import { addHouses } from 'roamwright/motion/solids/house-solids.js';
 import { createFlowerBeds } from 'roamwright/rendering/plants/flower-beds.js';
 import { createStrewnPaving } from 'roamwright/rendering/land/strewn-paving.js';
@@ -70,10 +73,13 @@ function build(world) {
     premises = standWorldPremises(world, { plans }),
     { kit } = premises,
     faces = new CityFaces(),
-    { lamps, solids } = buildThings(faces, land.groundAt),
+    { lamps, junctions, solids } = buildThings(faces, land.groundAt),
+    signals = createSignals(avenueSignals),
+    lights = createSignalLamps({ items: junctions, signals }),
     trees = plantCampus(world, (x, z) => !isHard.has(land.surfaceAt(x, z)) && !outlines.some(points => insidePolygon(points, x, z)));
   standClosedHouses({ plans: closed.map(house => closedBody(house, land.groundAt)), kit, parent: group, spaces });
-  group.add(cityMesh(faces, kit.outside));
+  lights.update(0);
+  group.add(lights.mesh, cityMesh(faces, kit.outside));
   group.add(createFlowerBeds(flowersAt(land.groundAt)).mesh);
   group.add(createStrewnPaving({ ...strewnThere(), groundAt: land.groundAt, isOpen: isTrodden(land) }).group);
   // the pool's leaves lie on its water
@@ -109,6 +115,7 @@ function build(world) {
     ball.follow(people?.movers, seconds);
     trees.update();
     parked.update(seconds, (clock += seconds), kit.uniforms.uNight.value > 0.5);
+    lights.update(clock);
     life.update(world.camera, seconds, kit.glass.uDaylight.value[0] < DUSK);
     world.tellRaised({ 'Planting the trees': stands ? 1 : 0 });
   };

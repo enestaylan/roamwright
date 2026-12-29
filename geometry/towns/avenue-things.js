@@ -22,12 +22,14 @@
  * @module
  */
 import { createHash } from '../../math/numbers/random.js';
+import { layRound } from '../builder/city-round.js';
 import { roundLine } from '../builder/city-tube.js';
 import { SIDE, SURFACE } from '../builder/city-surface.js';
 import { C } from '../builder/primitives.js';
 import { layWriting, textWidth } from './sign-letters.js';
 
 const RED_BORDER = 0xa5372e,
+  STRIPE = 0xf3c74c,
   BLUE_PLATE = 0x254988,
   IRON = C(0x2b2f31),
   STEEL = C(0x9a9c9c),
@@ -154,6 +156,63 @@ export function stairSolid({ y = 0, ...item }) {
 
 /** What each kind is built by: the faces, their frame set, and the row of what is told of it. */
 export const AVENUE_THINGS = Object.freeze({
+  /** A blue disc over a striped hazard board at the nose of an island. `fork` for a choice of straight on or right. `wide` is the diameter in metres, `up` to its centre. */
+  islandSign(faces, { wide = 0.62, up = 1.72, plate = BLUE_PLATE, stripe = STRIPE, fork = false }) {
+    const centre = [0, up, 0.034],
+      normal = [0, 0, 1],
+      radius = wide / 2,
+      half = wide * 0.43,
+      top = up - radius - 0.025;
+    faces.use(SURFACE.metal, STEEL, 0.38);
+    faces.drum([0, -0.08, 0], up + 0.14, [0.034, 0.034], 10);
+    layRound(
+      faces,
+      centre,
+      normal,
+      [
+        [0, 0],
+        [radius, 0],
+        [radius, 0.028],
+      ],
+      28,
+    );
+    faces.use(SURFACE.paint, C(plate), 0.19);
+    layRound(
+      faces,
+      centre,
+      normal,
+      [
+        [radius, 0.028],
+        [0, 0.028],
+      ],
+      28,
+    );
+    faces.use(SURFACE.paint, DARK, 0.23);
+    faces.slab([-half, half], [top - 3 * half, top], [0.034, 0.06], SIDE.all);
+    faces.use(SURFACE.paint, C(stripe), 0.22);
+    for (const row of [0, 1, 2]) {
+      const mark = (u, v) => [u * half, top - (row + v) * half, 0.063];
+      for (const side of fork ? [-1, 1] : [1]) {
+        const start = fork ? 0 : -1;
+        faces.face([
+          mark(side * start, side > 0 ? 0.56 : 0.08),
+          mark(side, side > 0 ? 1 : 0.52),
+          mark(side * start, side > 0 ? 0.08 : 0.56),
+          mark(side, side > 0 ? 0.52 : 1),
+        ]);
+      }
+    }
+    faces.use(SURFACE.paint, WHITE, 0.12);
+    const arrow = (x, y, dx, dy, length) => {
+      const at = (u, v) => [(x + dx * u - dy * v) * radius, up + (y + dy * u + dx * v) * radius, 0.065];
+      faces.face([at(-length, -0.09), at(-0.28, -0.09), at(-length, 0.09), at(-0.28, 0.09)]);
+      faces.face([at(-0.34, -0.31), at(0, 0), at(-0.34, 0.31), at(0, 0)]);
+    };
+    if (fork) {
+      arrow(-0.24, 0.82, 0, 1, 1.57);
+      arrow(0.76, 0, 1, 0, 1);
+    } else arrow(0.57, -0.57, Math.SQRT1_2, -Math.SQRT1_2, 1.53);
+  },
   /** A speed hump warning with a rounded triangular rim. `wide` is the side in metres, `foot` the height of its base. Optional `name` on the plate below. `border` and `plate` are sRGB. */
   humpSign(faces, { wide = 0.9, foot = 1.62, name, border = RED_BORDER, plate = BLUE_PLATE }) {
     const red = C(border),

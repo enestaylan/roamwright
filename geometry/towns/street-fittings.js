@@ -9,6 +9,8 @@
  *
  * const faces = new CityFaces();
  * buildFitting(faces, { kind: 'lamp', twin: true, up: 10, arm: 3, bow: 0.6, coat: 0xc3c4c6, view: OPEN_SKY, x: 10, y: 0, z: 0, ax: 1, az: 0, pick: 0.6 });
+ * buildFitting(faces, { kind: 'lightMast', heads: 6, up: 18, x: 15, y: 0, z: 0, ax: 1, az: 0, pick: 0.5 });
+ * buildFitting(faces, { kind: 'islandSign', fork: true, x: 18, y: 0, z: 0, ax: 1, az: 0, pick: 0.5 });
  * buildFitting(faces, { kind: 'globe', globes: 2, up: 4, x: 0, y: 0, z: 0, ax: 1, az: 0, pick: 0.3 });
  * buildFitting(faces, { kind: 'pillar', posters: 12, colour: 0x8e3b2e, x: 4, y: 0, z: 0, ax: 1, az: 0, pick: 0.7 });
  * ```
@@ -18,6 +20,7 @@
  * @module
  */
 
+import { layRound } from '../builder/city-round.js';
 import { C } from '../builder/primitives.js';
 import { mulberry32 } from '../../math/numbers/random.js';
 import { SIDE, SURFACE } from '../builder/city-surface.js';
@@ -56,14 +59,20 @@ const LAMP = { post: 8.2, arm: 1.7, inset: 0.26, lens: 0.095, low: 4.4, bracket:
  * @property {string} kind What it is: `lamp`, `lantern`, `signal`, `sign`, `bin`, `bench`, `bollard`, `hydrant`, `letters`, `cabinet`,
  *   `bicycles` or `pit` (a tree's); and, where a world puts one: `cart` with its `form` ({@link geometry/towns/cart-forms!CART_FORMS}), `bracket`
  *   (a lantern on an arm out of a wall `up` metres over the street), `tables`, `parasol`, `stop` or `tallSign`, with what `buildTableSet`, `buildParasol`, `buildStop`
- *   or `buildTallSign` take besides; and what stands in a square (square-fittings.js): `globe`, `bowl`, `postBin`, `floodlight`, `flagpole`, `pillar`, `noticeBoard` or `planter`;
+ *   or `buildTallSign` take besides; and what stands in a square (square-fittings.js): `globe`, `bowl`, `postBin`, `lightMast`, `floodlight`, `flagpole`, `pillar`, `noticeBoard` or `planter`;
  *   on an avenue ({@link geometry/towns/avenue-things!AVENUE_THINGS}) and flat in its ground ({@link geometry/towns/street-iron!STREET_IRON}) what those tables name.
  * @property {number} x Where it stands, metres; `y` its foot, `z` with `x`.
  * @property {number} ax The way along the street with the road before it; `az` with it, of length one.
  * @property {{gap: number, rise: number}} [view] Distance and height of the houses opposite in metres. Use OPEN_SKY in the open.
- * @property {number} [coat] Paint on the lamp pole and arms, sRGB. Omit for bare metal.
+ * @property {number} [coat] Paint on the lamp or signal pole and arms, sRGB. Omit for bare metal.
  * @property {number} [up] Height in metres of a lamp post (8.2), or where a bracket hangs.
  * @property {number} [arm] How far a street lamp reaches from its pole, in metres (1.7).
+ * @property {number} [housing] Paint on the signal heads and their curved shades, sRGB.
+ * @property {number} [button] Colour of a crossing push button, sRGB. Omit for no button.
+ * @property {boolean} [figures] Standing and striding figures in the pedestrian lenses.
+ * @property {'walk'|'drive'} [only] Fit just the crossing or the traffic head. Omit for both.
+ * @property {number} [side] On a signal, which side of the street, 1 or −1. Its walk head faces across the street.
+ * @property {number} [end] On a signal, 0 for the first end of the street, 1 for the last.
  * @property {number} [bow] Metres the arm sweeps up from its foot to the head. Omit for a straight arm.
  * @property {boolean} [twin] A second lamp on the other side of the pole, over the opposite carriageway.
  * @property {number} leg The number of its street in the plan.
@@ -253,9 +262,9 @@ function bracket(faces, { up = LAMP.bracket }) {
 
 // The heads of a signal post: what looks along the street at who drives up to it, over the road on an arm where that is broad, and what
 // looks over the crossing at who waits on the other side. Each lens is `[along, up, out]` from the post and what it stands for.
-function signalHeads({ side, end, arm = 0 }) {
+function signalHeads({ side = 1, end, arm = 0, only, up = 3.35 }) {
   const toward = (end ? -1 : 1) * side,
-    heads = [{ who: 'drive', out: 0, up: 3.01, toward }];
+    heads = [{ who: 'drive', out: 0, up: up - 0.34, toward }];
   if (arm) heads.push({ who: 'drive', out: arm, up: 5.95, toward });
   return [
     ...heads.map(head => ({
@@ -265,33 +274,50 @@ function signalHeads({ side, end, arm = 0 }) {
     {
       who: 'walk',
       out: 0,
-      up: 2.36,
+      up: up - 0.52,
       toward,
       lenses: [
-        { shows: 0, at: [-toward * 0.02, 2.5, 0.215] },
-        { shows: 2, at: [-toward * 0.02, 2.24, 0.215] },
+        { shows: 0, at: [-toward * 0.09, up - 0.38, 0.255] },
+        { shows: 2, at: [-toward * 0.09, up - 0.64, 0.255] },
       ],
     },
-  ];
+  ].filter(head => !only || head.who === only);
 }
 const LENS_COLOURS = { 0: C(0xd3301f), 1: C(0xd8901c), 2: C(0x24a060) };
 
 function signalPost(faces, item) {
-  const { arm = 0 } = item;
-  faces.use(SURFACE.metal, IRON, 0.3);
-  faces.drum([0, 0, 0], arm ? 5.8 : 3.35, arm ? [0.1, 0.075] : [0.06, 0.055], 8);
+  const { arm = 0, up: height = 3.35, coat, housing, button } = item,
+    paint = housing == null ? IRON : C(housing);
+  faces.use(SURFACE.metal, coat == null ? IRON : C(coat), 0.3);
+  faces.drum([0, -0.08, 0], (arm ? 5.8 : height) + 0.08, arm ? [0.1, 0.075] : [0.06, 0.055], 8);
   if (arm) faces.bar([0, 5.72, 0], [0, 6.05, arm + 0.12], 0.045);
+  if (button != null && item.only !== 'drive') {
+    faces.use(SURFACE.paint, C(button), 0.24);
+    faces.slab([-0.06, 0.06], [1.08, 1.26], [0.035, 0.13], SIDE.all);
+    faces.use(SURFACE.metal, STEEL, 0.31);
+    layRound(
+      faces,
+      [0, 1.17, 0.13],
+      [0, 0, 1],
+      [
+        [0.042, 0],
+        [0.038, 0.014],
+        [0, 0.016],
+      ],
+      12,
+    );
+  }
   for (const { who, out, up, toward, lenses } of signalHeads(item)) {
     const drives = who === 'drive',
       span = (from, to) => (from < to ? [from, to] : [to, from]),
       [across, deep, high] = drives
-        ? [span(toward * 0.07, toward * 0.26), [out - 0.15, out + 0.15], [up - 0.75, up + 0.17]]
+        ? [span(toward * 0.05, toward * 0.26), [out - 0.15, out + 0.15], [up - 0.75, up + 0.17]]
         : [
-            [-toward * 0.02 - 0.13, -toward * 0.02 + 0.13],
-            [0.06, 0.2],
+            [-toward * 0.09 - 0.13, -toward * 0.09 + 0.13],
+            [0.046, 0.24],
             [up - 0.27, up + 0.29],
           ];
-    faces.use(SURFACE.metal, IRON, 0.2);
+    faces.use(SURFACE.metal, paint, 0.2);
     faces.slab(across, high, deep, SIDE.all);
     for (const {
       shows,
@@ -302,17 +328,34 @@ function signalPost(faces, item) {
         LENS_COLOURS[shows].map(n => n * 0.1),
         0,
       );
-      if (drives)
-        faces.slab(
-          span(u - toward * 0.02, u - toward * 0.004),
-          [v - 0.09, v + 0.09],
-          [lens - 0.09, lens + 0.09],
-          toward > 0 ? SIDE.right : SIDE.left,
-        );
-      else faces.slab([u - 0.09, u + 0.09], [v - 0.09, v + 0.09], [lens - 0.02, lens - 0.004], SIDE.front);
-      faces.use(SURFACE.metal, IRON, 0.2);
-      if (drives) faces.slab(span(u - toward * 0.02, u + toward * 0.13), [v + 0.1, v + 0.115], [lens - 0.11, lens + 0.11], SIDE.all);
-      else faces.slab([u - 0.11, u + 0.11], [v + 0.1, v + 0.115], [lens - 0.02, lens + 0.1], SIDE.all);
+      const normal = drives ? [toward, 0, 0] : [0, 0, 1];
+      layRound(
+        faces,
+        [u, v, lens],
+        normal,
+        [
+          [0.105, -0.016],
+          [0, -0.004],
+        ],
+        16,
+      );
+      faces.use(SURFACE.metal, paint, 0.2);
+      // The shade projects farthest at the crown, leaving the lamp visible from below.
+      const rim = (i, front) => {
+        const angle = (Math.PI * i) / 8,
+          x = Math.cos(angle) * 0.11,
+          y = Math.sin(angle) * 0.11,
+          reach = front ? 0.045 + y * (drives ? 0.91 : 0.44) : -0.016;
+        return [u + normal[0] * reach + normal[2] * x, v + y, lens + normal[2] * reach - normal[0] * x];
+      };
+      for (let i = 0; i < 8; i++) {
+        const a = rim(i, false),
+          b = rim(i + 1, false),
+          c = rim(i, true),
+          d = rim(i + 1, true);
+        faces.face([a, b, c, d]);
+        faces.face([b, a, d, c]);
+      }
     }
   }
 }

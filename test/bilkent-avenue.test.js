@@ -4,13 +4,16 @@ import { test } from 'node:test';
 
 import { plans } from '../examples/bilkent/buildings.js';
 import { avenueCrossings, gateHump } from '../examples/bilkent/center/avenue.js';
-import { signalCrossings } from '../examples/bilkent/center/junctions.js';
-import { avenueLamps, gateWarning } from '../examples/bilkent/center/roadside.js';
+import { avenueSignals, signalCrossings } from '../examples/bilkent/center/junctions.js';
+import { avenueLamps, gateWarning, junctionPosts } from '../examples/bilkent/center/roadside.js';
 import { AVENUE } from '../examples/bilkent/data/avenue.js';
 import { campusGround } from '../examples/bilkent/ground.js';
 import { RING, STOPS } from '../examples/bilkent/stops.js';
 import { layCountry } from '../geometry/ground/laid-country.js';
 import { readMapLine } from '../geometry/maps/map-features.js';
+import { CityFaces } from '../geometry/builder/city-surface.js';
+import { buildFitting, signalLenses } from '../geometry/towns/street-fittings.js';
+import { createSignals, SIGNAL } from '../motion/towns/signal-phases.js';
 import { nearestOnLine, placesAlong } from '../math/plane/along-line.js';
 
 const ground = campusGround(plans),
@@ -266,7 +269,11 @@ test('the paired east crossings meet on paved refuges without a lamp in the way'
 
 test('at both sets of lights people cross by paved islands and every arm that enters has a line to stop at', () => {
   const rows = AVENUE.map(road => ({ ...road, line: readMapLine(road.line) })),
-    entering = ['out', 'back', 'south', 'north', 'lights in', 'lights from east', 'west in', 'north in', 'south right'];
+    entering = ['out', 'back', 'north', 'lights in', 'lights from east', 'west in', 'north in', 'south right'];
+  assert.ok(
+    signalCrossings(rows.find(road => road.leg === 'south')).every(({ stop, bare }) => !stop && !bare),
+    'traffic leaving the junction has no second stop',
+  );
   for (const name of entering) {
     const row = rows.find(({ leg, arm }) => (arm ?? leg) === name),
       stops = signalCrossings(row).filter(({ stop, bare }) => stop || bare);
@@ -295,4 +302,52 @@ test('no lane line or edge line runs into the open middle of the junctions', () 
   for (const [x, z] of [[752, -1429], [1025, -1686]]) // prettier-ignore
     for (let turn = 0; turn < 6.28; turn += 0.1)
       for (const r of [0, 2, 4, 6]) assert.equal(land.surfaceAt(x + Math.cos(turn) * r, z + Math.sin(turn) * r), 'asphalt');
+});
+
+test('the lights stand beside the zebras and turn with the same clock on both sides of each carriageway', () => {
+  const posts = junctionPosts(land.heightAt),
+    faces = new CityFaces(),
+    signals = createSignals(avenueSignals),
+    roads = AVENUE.map(r => ({ ...r, line: readMapLine(r.line) })),
+    seen = new Set();
+  for (const post of posts) {
+    const { x, y, z, leg, end, kind } = post,
+      where = [kind, x, z].join();
+    assert.equal(y, land.heightAt(x, z));
+    assert.equal(land.areaAt(x, z)?.group, 'paving', where);
+    assert.notEqual(land.surfaceAt(x, z), 'tactile', where);
+    assert.ok(
+      roads.every(r => nearestOnLine(r.line, x, z).away >= r.width / 2 + 0.25),
+      where,
+    );
+    assert.ok(
+      posts.every(q => q === post || Math.hypot(x - q.x, z - q.z) > 1),
+      where,
+    );
+    const before = faces.faces;
+    buildFitting(faces, post);
+    assert.ok(faces.faces > before, where);
+    if (kind !== 'signal') continue;
+    seen.add(leg);
+    const heads = signalLenses(post);
+    assert.equal(heads.length, post.only ? 1 : 2);
+    for (const { who, lenses } of heads) {
+      const { nx, nz } = lenses[0];
+      assert.equal(lenses.length, who === 'drive' ? 3 : 2);
+      assert.ok(Math.abs(Math.hypot(nx, nz) - 1) < 1e-6);
+      if (who === 'walk') {
+        const other = posts.find(q => q.leg === leg && q.side !== post.side && q.only === post.only && Math.hypot(x - q.x, z - q.z) < 9);
+        assert.ok(other && (other.x - x) * nx + (other.z - z) * nz > 5, where);
+      }
+    }
+    const states = new Set();
+    for (let t = 0; t < 60; t++) {
+      const state = signals.at(leg, end, t);
+      states.add(state);
+      if (signals.walk(leg, end, t)) assert.equal(state, SIGNAL.stop);
+    }
+    assert.equal(states.size, 3);
+  }
+  assert.equal(seen.size, 8);
+  assert.ok(faces.position.subarray(0, faces.faces * 12).every(Number.isFinite));
 });
