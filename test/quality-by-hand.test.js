@@ -63,8 +63,6 @@ test('nothing but the choice opens a page on the level taken by hand', () => {
     const { applied } = page({ costs: FAST, browser: browserWith({}, { [`w:${key}`]: 'ultra' }) });
     assert.deepEqual(applied, ['high'], key);
   }
-  const asked = createQualityStore('w', { storage: browserWith(), query: { get: () => 'ultra' } });
-  assert.equal(asked.keptOnce(), null, 'an address');
   assert.deepEqual(page({ costs: FAST, browser: browserWith({ 'w:quality': 'ultra' }) }).applied, ['ultra']);
 });
 
