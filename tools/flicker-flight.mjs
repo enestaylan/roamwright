@@ -2,12 +2,14 @@
  * Finds what flickers in the picture of a world's page: at each look it holds the page still, moves the eye by a millimetre a frame and counts the dots that change back
  * and forth, as two faces in one plane do, a shadow that shimmers, or a grating that crawls. What only moves with the eye changes one way and is not counted.
  *
- *   node tools/flicker-flight.mjs <page> [look ...] [--views] [--rooms] [--planes] [--out=flickers] [--root=<engine>] [--size=1280x720] [--steps=14] [--step=0.001] [--wait=5]
+ *   node tools/flicker-flight.mjs <page> [look ...] [--views] [--rooms] [--planes] [--lines] [--most=40] [--shows=<names>] [--out=flickers] [--root=<engine>] [--size=1280x720] [--steps=14] [--step=0.001] [--wait=5]
  *
  * A look is `name:x,y,z>x,y,z@hour`, where `y` counts from the ground, or `#view=name`, or `?hour=12#view=name` where the page is opened anew; `--views` takes every
  * view the world names, `--rooms` the middle of every room of the houses that stand there. `--root` serves another copy of the engine, for a before and an after. For each look it saves the
  * still, the same with the dots that flicker in red, and tells the largest places with what lies there; twice, `still` for a camera that rests and `moving` for one that moves.
- * `--planes` also lists the faces about the eye, 90 metres round, that lie over each other in one plane (geometry/meshes/one-plane.js), those a picture of one moment may not show.
+ * A page that does not tell its world as `window.world` says with `--shows='renderer, scene, camera, ground: groundAt'` what its own script calls these.
+ * `--planes` also lists the faces about the eye, 90 metres round, that lie over each other in one plane (geometry/meshes/one-plane.js), those a picture of one moment may not show;
+ * with `--lines` these are told by the lines of code that built them, where the page itself did so with a `GB` and no worker.
  */
 import { spawn } from 'node:child_process';
 import { once } from 'node:events';
@@ -18,7 +20,7 @@ import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
 
 const words = process.argv.slice(2),
-  flags = Object.fromEntries(words.filter(word => word.startsWith('--')).map(word => word.slice(2).split('='))),
+  flags = Object.fromEntries(words.filter(word => word.startsWith('--')).map(word => word.slice(2).split(/=(.*)/s))),
   [address, ...looks] = words.filter(word => word && !word.startsWith('--')),
   root = flags.root ? resolve(flags.root) : fileURLToPath(new URL('../', import.meta.url)),
   out = flags.out ?? 'flickers',
@@ -59,7 +61,7 @@ function standAt({ eye, aim, hour, isOverGround }) {
   const { visitor, camera, ground, sky, views } = window.world,
     up = ([x, y, z]) => [x, isOverGround ? ground(x, z) + y : y, z];
   visitor?.end?.();
-  views?.leave();
+  views?.leave?.();
   if (hour !== undefined && hour !== null) sky.setHour(Number(hour));
   camera.position.set(...up(eye));
   camera.lookAt(...up(aim));
@@ -179,13 +181,37 @@ async function bodiesAt(places) {
 }
 
 // In the page: the faces of its solid bodies near the eye that lie over each other in one plane.
+// Runs in the page: has a builder note for each corner that it lays the two lines of code that asked for it, in `window.lineAt(position, corner)`.
+function noteLines({ prototype }) {
+  const lines = new Map(),
+    numbers = new Float32Array(3),
+    bits = new Uint32Array(numbers.buffer),
+    keyOf = () => Math.imul(bits[0], 73856093) ^ Math.imul(bits[1], 19349663) ^ Math.imul(bits[2], 83492791),
+    lay = prototype.addShape;
+  prototype.addShape = function (...told) {
+    const first = this.count;
+    lay.apply(this, told);
+    const callers = new Error().stack.split('\n').filter(line => !/^Error|\/builder\.js|primitives\.js/.test(line)),
+      line = callers.slice(0, 2).map(each => each.match(/([\w-]+\.js:\d+)/)?.[1] ?? '').join(' < '); // prettier-ignore
+    for (let i = first; i < this.count; i += 3) {
+      numbers.set(this.positions.subarray(i, i + 3));
+      lines.set(keyOf(), line);
+    }
+    return this;
+  };
+  globalThis.lineAt = (position, corner) => {
+    numbers.set([position.getX(corner), position.getY(corner), position.getZ(corner)]);
+    return lines.get(keyOf());
+  };
+}
+
 async function planesNear({ round, least }) {
   const [{ createPlaneFinder }, { Matrix4, Vector3 }] = await Promise.all([import('/geometry/meshes/one-plane.js'), import('three')]),
     { camera, scene } = window.world,
     finder = createPlaneFinder({ reach: round, least }),
     eye = camera.position,
     [corner, whole, own] = [new Vector3(), new Matrix4(), new Matrix4()];
-  let bodies = 0;
+  let [bodies, unread] = [0, 0];
   scene.updateMatrixWorld();
   scene.traverseVisible(body => {
     if (!body.isMesh || body.isSkinnedMesh || !camera.layers.test(body.layers)) return;
@@ -193,8 +219,19 @@ async function planesNear({ round, least }) {
       { position, color, kind, paint } = geometry.attributes,
       materials = [body.material].flat(),
       [material] = materials;
-    if (!position || geometry.isInstancedBufferGeometry || material.transparent || material.alphaTest || !material.depthWrite) return;
+    if (position && !(position.array ?? position.data?.array)) return void unread++;
+    if (
+      !position ||
+      geometry.isInstancedBufferGeometry ||
+      material.transparent ||
+      material.alphaTest ||
+      !material.depthWrite ||
+      !material.colorWrite
+    )
+      return;
     const { index, drawRange } = geometry,
+      ofQuads = [0, 1, 2, 1, 3, 2], // where the index lies on the card alone, it is the one that all faces of four corners share (rendering/gpu/quad-index.js)
+      cornerAt = !index ? at => at : index.array ? at => index.array[at] : at => Math.floor(at / 6) * 4 + ofQuads[at % 6],
       from = drawRange.start,
       to = Math.min(index?.count ?? position.count, drawRange.start + drawRange.count),
       names = [];
@@ -208,7 +245,7 @@ async function planesNear({ round, least }) {
       for (let t = from; t + 2 < to; t += 3) {
         const three = [0, 1, 2].map(k =>
             corner
-              .fromBufferAttribute(position, index ? index.getX(t + k) : t + k)
+              .fromBufferAttribute(position, cornerAt(t + k))
               .applyMatrix4(whole)
               .toArray(),
           ),
@@ -219,22 +256,29 @@ async function planesNear({ round, least }) {
           );
         if (!isNear) continue;
         corners.push(...three.flat());
-        firsts.push(index ? index.getX(t) : t);
+        firsts.push(cornerAt(t));
       }
       if (!corners.length) continue;
       const tone = color ?? paint,
         base = material.color?.getHex() ?? 0xffffff,
-        shades = new Map(); // the stuffs of one body, as its corners say
+        shades = new Map(); // the stuffs of one body, as its corners say, and by whom each was built
       firsts.forEach((first, k) => {
-        const stuff = kind ? `${material.uuid} ${kind.getX(first)}` : material.uuid;
-        if (!shades.has(stuff)) shades.set(stuff, []);
-        shades.get(stuff).push(k);
+        const from = window.lineAt?.(position, first) ?? name,
+          key = `${kind?.getX(first)} ${from}`;
+        if (!shades.has(key)) shades.set(key, { name: from, stuff: `${material.uuid} ${kind?.getX(first)}`, list: [] });
+        shades.get(key).list.push(k);
       });
       const byte = value => Math.max(0, Math.min(255, Math.round(value * 255)));
-      for (const [stuff, list] of shades) {
+      for (const { name: from, stuff, list } of shades.values()) {
         const index32 = new Uint32Array(list.flatMap(k => [k * 3, k * 3 + 1, k * 3 + 2]));
         finder.add({
-          ...{ name, stuff, position: corners, index: index32, isDouble: material.side === 2 },
+          ...{
+            name: from,
+            stuff,
+            position: corners,
+            index: index32,
+            isDouble: material.side === 2,
+          },
           lift: material.polygonOffset ? -material.polygonOffsetUnits - material.polygonOffsetFactor : 0,
           lookAt: tone
             ? at => {
@@ -247,8 +291,10 @@ async function planesNear({ round, least }) {
       }
     }
   });
-  const pairs = finder.find();
-  return { triangles: finder.triangles, bodies, pairs };
+  // what lies under the ground is not seen
+  const { ground } = window.world,
+    pairs = finder.find().filter(({ at: [x, y, z] }) => !ground || y > ground(x, z) - 0.02);
+  return { triangles: finder.triangles, bodies, unread, pairs };
 }
 
 const site = spawn('python3', ['-u', 'scripts/serve.py', '0'], {
@@ -268,11 +314,21 @@ try {
   page.setDefaultTimeout(LOAD);
   page.on('pageerror', error => console.log(`error: ${error.message}`));
   await page.addInitScript(holdFrames);
+  if (flags.shows)
+    await page.route(`**/${address.replace(/\.html$/, '.js')}`, async route => {
+      const answer = await route.fetch();
+      await route.fulfill({ response: answer, body: `${await answer.text()}\nwindow.world = { ${flags.shows}, loop: true };\n` });
+    });
   // a page lets go of what it has handed to the card; here its shapes are still to be read
   if ('planes' in flags)
     await page.route('**/geometry/meshes/geometry-view.js', async route => {
       const answer = await route.fetch();
       await route.fulfill({ response: answer, body: `${await answer.text()}\nretainUploadedArrays();\n` });
+    });
+  if ('lines' in flags)
+    await page.route('**/geometry/builder/builder.js', async route => {
+      const answer = await route.fetch();
+      await route.fulfill({ response: answer, body: `${await answer.text()}\n(${noteLines})(GeometryBuilder);\n` });
     });
   const open = async to => {
       await page.goto('about:blank');
@@ -289,7 +345,7 @@ try {
     isOpen = true;
     if (place) await page.evaluate(standAt, place);
     await page.waitForTimeout(settle);
-    if (!place) await page.evaluate(() => (window.world.visitor?.end?.(), window.world.views?.leave()));
+    if (!place) await page.evaluate(() => (window.world.visitor?.end?.(), window.world.views?.leave?.()));
     await page.evaluate(() => window.holdFrames(true));
     writeFileSync(`${out}/${name}.jpg`, await page.screenshot({ type: 'jpeg', quality: 88 }));
     for (const [kind, far] of Object.entries({ still: 0, moving: step })) {
@@ -304,7 +360,7 @@ try {
         );
     }
     if ('planes' in flags) {
-      const { triangles, bodies, pairs } = await page.evaluate(planesNear, {
+      const { triangles, bodies, unread, pairs } = await page.evaluate(planesNear, {
           round: Number(flags.round ?? 90),
           least: Number(flags.least ?? 0.01),
         }),
@@ -312,8 +368,10 @@ try {
           const key = `${names.toSorted().join()} ${at.map(value => value.toFixed(1)).join()}`;
           return !toldPairs.has(key) && toldPairs.add(key);
         });
-      console.log(`${name}, planes: ${pairs.length} pairs, ${fresh.length} of them new (${bodies} bodies, ${triangles} triangles)`);
-      for (const { bodies: names, colours, at, area, gap, normal, places } of fresh.slice(0, 40))
+      console.log(
+        `${name}, planes: ${pairs.length} pairs, ${fresh.length} of them new (${bodies} bodies, ${unread} that cannot be read, ${triangles} triangles)`,
+      );
+      for (const { bodies: names, colours, at, area, gap, normal, places } of fresh.slice(0, Number(flags.most ?? 40)))
         console.log(
           `  ${area.toFixed(3)} m2 ${(gap * 1000).toFixed(2)} mm at ${at.map(value => value.toFixed(2)).join(' ')} looks ${normal.map(value => value.toFixed(1)).join(' ')}: ${names.map((each, i) => `${each} ${colours[i].toString(16)}`).join(' | ')} (${places})`,
         );
