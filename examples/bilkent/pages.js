@@ -197,7 +197,7 @@ const PLACES = [
       'The coffee house that stands alone at the lights of Bilkent Park: a round hall with a stove, a veranda and two gardens, to walk into in 3D.',
     text: [
       'Most coffee shops of this quarter are rooms in a mall. This one is a house of its own, low and eight-sided under a roof of terracotta tiles, among cedars and pines where the drive of the Bilkent Park estate leaves the avenue. A timber ramp with black rails leads up to its veranda.',
-      'Inside, eight white columns stand in a ring under a glass lantern, with a tiled stove in the middle and tan sofas round it. The ceiling is of dark boards between white beams; the counter follows the bend of the wall under a green bulkhead, with cakes behind glass at one end.',
+      'Inside, eight white columns stand in a ring under a glass lantern, with a stove clad in stone in the middle and tan sofas round it. The ceiling is of dark boards between white beams; the counter follows the bend of the wall under a green bulkhead, with cakes behind glass at one end.',
       'There is a garden before the house, under green parasols, and a quieter one of white pebbles behind it, closed by a clipped hedge. In the 3D campus it is a flight of two kilometres from the main square; step in by either glass door and find a seat.',
     ],
   },
