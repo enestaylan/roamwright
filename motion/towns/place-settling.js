@@ -15,7 +15,10 @@ import { clamp, lerp } from '../../math/numbers/scalar.js';
 import { drawnOf } from '../../math/numbers/random.js';
 import { settlesIn, standsBefore } from '../people/settling-down.js';
 import { footWay } from './pavement-ways.js';
-import { leadGaze, lookBeside } from './street-gaze.js';
+import { leadGaze, lookAtGoods, lookBeside } from './street-gaze.js';
+
+/** What one does not let go of to do something else: before a shelf and in the line at a till one has it still. */
+export const KEPT = new Set(['push', 'basket', 'carry']);
 
 /** The ways to stay somewhere on one's feet. */
 export const STANDING = new Set(['talk', 'wait', 'phone']);
@@ -30,6 +33,25 @@ export function standsAt({ yaw, table, aside = 0.5 }, rest) {
   if (STANDING.has(rest)) return null;
   if (table) return [Math.cos(yaw) * aside, -Math.sin(yaw) * aside];
   return [Math.sin(yaw) * standsBefore(rest), Math.cos(yaw) * standsBefore(rest)];
+}
+
+const PUSHED_BY = 0.16; // metres farther from a shelf one stands who has a trolley beside it
+
+/**
+ * Where whoever pushes a trolley stands before a shelf: along it, as the trolley does, the head turned to it.
+ *
+ * @param {{ x: number, z: number, yaw: number, reach?: number[] }} spot Where one without a trolley stands; `reach`, how many metres the shelf goes on to their right and to their left.
+ * @param {number} chance 0 to 1: which way they go along it where there is room both ways.
+ * @param {{ x: number, z: number }} [friend] Where a friend stands beside them, from whom they turn away.
+ * @returns {{ x: number, z: number, yaw: number, beside: number }} `beside`: 1 where the shelf is on their left, -1 on their right.
+ */
+export function alongShelf({ x, z, yaw, reach: [right, left] = [1, 1], ...spot }, chance, friend) {
+  const isFriendRight = friend && (z - friend.z) * -Math.sin(yaw) + (x - friend.x) * Math.cos(yaw) > 0,
+    side = friend ? (isFriendRight ? -1 : 1) : right > left + 0.4 ? 1 : left > right + 0.4 ? -1 : chance < 0.5 ? 1 : -1;
+  return {
+    ...{ ...spot, x: x - Math.sin(yaw) * PUSHED_BY, z: z - Math.cos(yaw) * PUSHED_BY },
+    ...{ yaw: yaw - (side * Math.PI) / 2, beside: side },
+  };
 }
 
 /**
@@ -55,7 +77,8 @@ export function queueSpots({ line, apart, most, layer }) {
   return spots;
 }
 
-const ALIKE = 0.12; // how much less often one takes up what a friend beside them is at: a row of people all at their telephones looks set out
+const ALONG_SHELF = 1.05, // radians that one with a trolley turns the head to the shelf beside it
+  ALIKE = 0.12; // how much less often one takes up what a friend beside them is at: a row of people all at their telephones looks set out
 
 /**
  * @param {object} o
@@ -122,9 +145,15 @@ export function createSettling({ figures, steps, heightAt, manners, random }) {
     figure.speed = 0;
     if (STANDING.has(rest)) {
       figure.role = rest;
-      figure.at = member.carries ?? '';
-      leadGaze(figure.gaze, 0, 0, 0, dt);
-      return;
+      const isKept = KEPT.has(member.carries);
+      if (isKept || !Object.keys(at).length) {
+        const { beside = 0 } = member.spot;
+        figure.at = member.carries;
+        if (beside) leadGaze(figure.gaze, 0.9, beside * ALONG_SHELF, 0.12, dt);
+        else if (isKept) lookAtGoods(figure.gaze, now, member.n * 3, dt);
+        else leadGaze(figure.gaze, 0, 0, 0, dt);
+        return;
+      }
     }
     figure.bag = member.setsDown && !table && rest !== 'sit' && rest !== 'lean';
     const isDue = now >= member.until && now < party.until - 3;

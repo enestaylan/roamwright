@@ -29,7 +29,7 @@ import { createFootSteps } from './foot-steps.js';
 
 import { drawByHour, shareAt } from './place-hours.js';
 import { partiesOf } from './place-parties.js';
-import { createSettling, queueSpots, STANDING, standsAt } from './place-settling.js';
+import { alongShelf, createSettling, queueSpots, STANDING, standsAt } from './place-settling.js';
 import { lookBeside } from './street-gaze.js';
 
 /** How the people of a place go about, metres, seconds and shares. */
@@ -38,7 +38,7 @@ export const PLACE_PEOPLE = Object.freeze({
   together: Object.freeze([0.5, 0.33, 0.17]), // how many go alone, in twos and in threes
   beside: 0.66, // how far off a friend walks
   settlers: 0.62, // of them all, how many ever sit down: the others only pass, wait and stand about
-  carries: Object.freeze({ drink: 0.13, phone: 0.12 }), // of those who go about, how many have a cup in the hand as they do, or a telephone
+  carries: Object.freeze({ drink: 0.13, phone: 0.12 }), // of those who go about, how many have a cup in the hand as they do, or a telephone; in a shop how many `push` a trolley or take a `basket` at the first shelf
   phones: 0.14, // of those who pass alone, how many look at a telephone as they go
   rides: 0.12, // of those who have gone in somewhere, how many come back by bus, where one stops
   bags: 0.45, // of those who sit down on the ground, how many set a bag down
@@ -81,8 +81,8 @@ const HOURS = { out: 1, stay: 0.5 },
  *   where they are out of sight or go on unseen. `behind` is how far behind the door one is gone (0.75 m), `busy` is how much one is used beside the others (1), `hours` when. One with `isOpen` is there only at times, a bus's (`createBusLine`):
  *   nobody but who stays where that is its `door` goes in there, and comes out at one of the doors it `leadsTo`, once that is open; `comers`, where given, is kept at how many are on their way to it.
  * @param {import('./place-spots.js').Stay[]} [o.stays=[]] Where they stay a while.
- * @param {{ line: number[][], serves?: number, hours?: number | [number, number][], busy?: number }[]} [o.queues=[]] Where they stand in a line: from the counter back; `serves`, seconds each is
- *   at it.
+ * @param {{ line: number[][], serves?: number, apart?: number, through?: number[][], hours?: number | [number, number][], busy?: number }[]} [o.queues=[]] Where they stand in a line: from the counter back; `serves`, seconds each is
+ *   at it; `apart`, metres from one to the next; `through`, the points one goes on by once served, as past a till: whoever had a basket carries a bag from there.
  * @param {(x: number, z: number) => number} o.heightAt The ground's height, metres: on stairs, the step's.
  * @param {(x: number, z: number) => boolean} [o.isFree] Whether one can walk at a place: a line that runs into a wall is drawn in.
  * @param {{ x: number, z: number, r: number }[]} [o.blocks=[]] Round things nobody walks through.
@@ -150,8 +150,10 @@ export function createPlacePeople({
     queuePlaces = reached(
       queues.map(queue => ({
         ...placeOf(queue, queue.line.at(-1), []),
-        line: queueSpots({ line: queue.line, ...manners.queue, layer }),
+        line: queueSpots({ line: queue.line, ...manners.queue, ...(queue.apart && { apart: queue.apart }), layer }),
         waits: [],
+        // from where one goes on once served
+        past: queue.through && { told: queue, on: nearest(...queue.through.at(-1)), by: queue.through.toReversed() },
       })),
     );
   const doorways = doorPlaces.filter(({ told }) => !told.isOpen),
@@ -222,7 +224,11 @@ export function createPlacePeople({
     // (those who come together sit next to one another)
     const first = spots[0].at ? 0 : Math.floor(random() * (spots.length - party.size + 1)); // (who plays is always one of them)
     party.members.forEach((member, i) => {
-      member.spot = spots[first + i];
+      const spot = spots[first + i];
+      member.spot =
+        member.carries === 'push' && spot.reach
+          ? alongShelf(spot, party.own, party.size > 1 ? spots[first + (i ? i - 1 : 1)] : undefined)
+          : spot;
       member.stands = standsAt(member.spot, rest);
     });
   }
@@ -233,12 +239,14 @@ export function createPlacePeople({
   }
   // Sends them to a place: from where they stay, or from `midway`, the place on the net where they are.
   function setOut(party, place, midway = null) {
-    const from = party.at,
+    const from = party.at?.past ?? party.at,
       legs = route(midway ?? (from ?? place).on, place.on) ?? [];
     leave(party);
     party.goal = place;
     party.state = GO;
     party.fromDoor = !!from && isDoor(from);
+    if (party.fromDoor && party.isFresh) for (const member of party.members) member.carries = member.takes === 'basket' ? '' : member.takes;
+    party.isFresh = false;
     if (isQueue(place)) party.members.forEach(member => place.waits.push(member));
     else if (!isDoor(place)) takeSpots(party, place);
     party.members.forEach((member, i) => {
@@ -314,6 +322,7 @@ export function createPlacePeople({
       figure.dir = figure.yaw;
     });
     party.isLate = false;
+    party.isFresh = true;
     show(party, true);
     setOut(party, nextFor(party));
   }
@@ -326,6 +335,7 @@ export function createPlacePeople({
     party.state = STAY;
     party.until = now + 60 * lerp(from, to, random());
     party.chats = party.size > 1;
+    for (const member of party.members) if (member.spot.reach && member.takes === 'basket' && !member.carries) member.carries = 'basket';
     shareTalk(
       party.members.map(({ n }) => figures[n]),
       party.members.map(({ spot }) => spot),
@@ -396,6 +406,7 @@ export function createPlacePeople({
     if (!isServed) return;
     for (const member of party.members) waits.splice(waits.indexOf(member), 1);
     party.at = goal;
+    if (goal.past) for (const member of party.members) if (member.carries === 'basket') member.carries = 'carry';
     setOut(party, nextFor(party));
   }
 

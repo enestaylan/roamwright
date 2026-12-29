@@ -223,7 +223,7 @@ export function furnish(room, name, { x = 0, y = 0, z = 0, yaw = 0, on, bars, ..
     }
   const { hangs, stands: rows } = kindOf('thing', name, { builtIn: THINGS, list });
   if (!hangs) room.seats?.push(...seatsOf(joints, name)); // (a hoop of candles calls their places seats too)
-  if (rows) room.stands?.push(...standsOf(rows, { thing: name, bulk: { low, high }, joints, at }));
+  if (rows) room.stands?.push(...standsOf(rows, { thing: name, bulk: { low, high }, at }));
   return joints;
 }
 

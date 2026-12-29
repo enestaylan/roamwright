@@ -109,9 +109,9 @@ const market = {
           { thing: 'coolChest', places: [[19, 5.6, 0], [21.6, 5.6, 0]], goods: { goods: on('bag', 0.17, 0.22, 0.05, ['frozen']) } }, // prettier-ignore
           { thing: 'fruitStand', wide: 3.6, sides: 2, places: [[3.2, 9, Math.PI / 2]], goods: { goods: FRUIT } },
           { thing: 'breadStand', places: [[1, 14, Math.PI / 2]], goods: { goods: on('loaf', 0.13, 0.26, 0.09, ['crust']) } },
-          { thing: 'fishCounter', wide: 3, places: [[25, 3, -Math.PI / 2]], fish: { goods: FISH } }, // prettier-ignore
-          { thing: 'freshCounter', wide: 3, places: [[25, 6.4, -Math.PI / 2]] },
-          { thing: 'meatCounter', wide: 3, places: [[25, 9.8, -Math.PI / 2]], cuts: { goods: CUTS } },
+          { thing: 'fishCounter', wide: 3, places: [[24.3, 3, -Math.PI / 2]], fish: { goods: FISH } }, // prettier-ignore
+          { thing: 'freshCounter', wide: 3, places: [[24.3, 6.4, -Math.PI / 2]] },
+          { thing: 'meatCounter', wide: 3, places: [[24.3, 9.8, -Math.PI / 2]], cuts: { goods: CUTS } },
           ...[0, 1, 2].map(i => ({ thing: 'checkout', places: [[10.6 + i * 2.2, 15.4, -Math.PI / 2]], number: { text: String(i + 1) }, sign: { isOpen: i !== 1 } })), // prettier-ignore
           { thing: 'trolleyRow', places: [[7.2, 17, 0]] },
           { thing: 'shoppingTrolley', places: [[8.4, 12.8, 0.6]] },

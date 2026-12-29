@@ -11,6 +11,7 @@
  */
 import { lerp } from '../../math/numbers/scalar.js';
 import { footWay } from './pavement-ways.js';
+import { KEPT } from './place-settling.js';
 import { createGaze } from './street-gaze.js';
 
 const WAYS = 97, // the numbers a way of sitting is drawn by (motion/people/rest-ways.js)
@@ -51,6 +52,11 @@ export function partiesOf({ count, from, manners, random, figures = [] }) {
       let left = chance;
       return Object.entries(manners.carries).find(([, share]) => (left -= share) < 0)?.[0] ?? '';
     };
+  // Of friends only the first has the trolley or the basket.
+  const takenBy = ({ members }) => {
+    const takes = carriedBy(random());
+    return KEPT.has(takes) && members.some(member => KEPT.has(member.takes)) ? '' : takes;
+  };
   let made = 0;
   function join(party, first, covers) {
     const isSettler = party.settles,
@@ -68,7 +74,7 @@ export function partiesOf({ count, from, manners, random, figures = [] }) {
     figures[n] = Object.assign(figures[n] ?? {}, row); // prettier-ignore
     party.members.push({
       ...{ n, way: footWay(), gone: 0, slowed: 1, dodge: 0, habit: isPhoning ? 'phone' : 'walk' },
-      ...{ setsDown: random() < manners.bags, carries: isPhoning ? '' : carriedBy(random()), spot: null, from: null, settled: 0, task: '', until: 0, party },
+      ...{ setsDown: random() < manners.bags, takes: isPhoning ? '' : takenBy(party), carries: '', spot: null, from: null, settled: 0, task: '', until: 0, party },
     }); // prettier-ignore
   }
   for (let left = count; left > 0; ) {

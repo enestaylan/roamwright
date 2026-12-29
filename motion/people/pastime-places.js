@@ -205,9 +205,9 @@ HANDS.scan = {
     ...{ next: { hand: 'right', trunk: [-0.06, 1.06, 0.44] }, lean: 0.12, looks: [0, 0.95, 0.5], thing: { kind: 'tin', hand: 'cup' } },
   },
 };
-/** How far before whoever pushes a trolley its bar is, and how high, metres, for one of a person's size (the trolley itself has a place of its own: motion/towns/trolleys.js). */
+/** How far before whoever pushes a trolley its bar is, and how high, metres, for one of a person's size. */
 export const PUSHED = Object.freeze({ ahead: 0.4, high: 1.02 });
 const onBar = { trunk: [0.19, PUSHED.high, PUSHED.ahead], held: 'over', grasp: 'shaft' };
-HANDS.push = { lean: { left: onBar, right: onBar, lean: 0.07 } };
+HANDS.push = { lean: { left: onBar, right: onBar, lean: 0.07, thing: { kind: 'trolley', place: [0, 0, PUSHED.ahead] } } };
 HANDS.basket = heldLow('basket');
 HANDS.carry = heldLow('carrier');

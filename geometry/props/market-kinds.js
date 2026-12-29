@@ -171,8 +171,8 @@ export const MARKET = {
   checkout: {
     title: 'Till with a belt',
     stands: [
-      { side: 'front', by: 'counter.reader', off: 0.42, does: WAITS, line: { towards: -1, long: 5.4, through: 0.9 } },
-      { side: 'back', by: 'counter.reader', off: -0.12, staff: 'cashier', does: { scan: 6, rest: 1 } },
+      { side: 'front', along: 0.6, off: 0.42, does: WAITS, line: { towards: -1, long: 5.4, through: 0.9 } },
+      { side: 'back', along: 0.6, off: -0.12, staff: 'cashier', does: { scan: 6, rest: 1 } },
     ],
     takesRoom: ({ wide = 3.4, deep = 0.62, high = 0.96, wing = 0.5 }) => ({ wide, deep: deep + wing, high, back: deep / 2 + wing }),
     barsBy: ['counter.body'],
