@@ -1590,7 +1590,7 @@ await createWorld({
 });
 ```
 
-**Gives back:** `update` once a frame, with whoever else may come to a door (`{ x, y, z, vx, vz, radius }`, `y` at their feet); `floor` is the floor the visitor stands on, null out of doors, for the world's map: `map: { sheet: { floor: () => premises?.floor() } }`; `isIn` says whether the visitor is in one of them, and `leave` sets them before the door they came in by, and says whether there was any to leave: Esc and the button of the world's page ask for it, for the world keeps this as `world.premises`. **Ends:** `dispose()`. **Shown by:** [bilkent/building.js](../../examples/bilkent/building.js), [bilkent/world.js](../../examples/bilkent/world.js).
+**Gives back:** `update` once a frame, with whoever else may come to a door (`{ x, y, z, vx, vz, radius }`, `y` at their feet); `floor` is the floor the visitor stands on, null out of doors, for the world's map: `map: { sheet: { floor: () => premises?.floor() } }`; `isIn` says whether the visitor is in one of them, and `leave` sets them before the door they came in by, and says whether there was any to leave: Esc and the button of the world's page ask for it, for the world keeps this as `world.premises`. Whoever comes out, by a door or by `leave`, goes on in flight close over the ground, in a world whose visitor can fly. **Ends:** `dispose()`. **Shown by:** [bilkent/building.js](../../examples/bilkent/building.js), [bilkent/world.js](../../examples/bilkent/world.js).
 
 ## Buildings of my own kinds on a stage, from a list, with what stops a visitor
 

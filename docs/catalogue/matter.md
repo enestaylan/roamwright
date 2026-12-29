@@ -822,7 +822,7 @@ const line = [
 if (nearestPathPoint(road, 100, 60, 80, near)) near.d; // metres from the road
 ```
 
-**Gives back:** True on a hit. A miss leaves the result intact. **Shown by:** [bilkent/roads.js](../../examples/bilkent/roads.js), [istanbul-1580/ground.js](../../examples/istanbul-1580/ground.js).
+**Gives back:** True on a hit. A miss leaves the result intact. **Shown by:** [bilkent/car-parks.js](../../examples/bilkent/car-parks.js), [bilkent/roads.js](../../examples/bilkent/roads.js).
 
 ## How far a point is from a crag, a tower or a wall, for whatever must not fly into it
 

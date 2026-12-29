@@ -64,14 +64,23 @@ const PARTS = [
     rings: '-43.2,17.4 -20.6,23.6 -13.6,16.6 -36.4,16.2 -47.6,24.2 -47,59.4 -21.6,60.4 -31,-49 2.6,-57 6.6,-64.6 -30.8,99.6 -46,104 12.6,116.4 -6.4,120 -52,28.6 -11.6,41',
   },
   {
+    ...{ name: 'library green', within: [-2, -234, 118, -100], count: 150 }, // between the library, the rectorate and the refectory
+    lawns: [
+      { count: 22, area: '101,-133 102,-150 71,-166 67,-160 92,-118' },
+      { count: 9, area: '103,-155 105,-184 90,-198 85,-194 73,-169' },
+      { count: 6, area: '30,-172 60,-185 78,-190 66,-170 45,-172' },
+    ],
+    rings: '96,-119 79,-139 69,-164 84,-188 103,-140 101,-187 90,-159 60,-178',
+  },
+  {
     ...{ name: 'arts', within: [-118, 186, 116, 348], count: 120 },
     lawns: [{ count: 4, area: '4,190 19,190 19,232 4,232' }],
     rings: '-40,300 -36,306 -33.6,280 -8,281 14,280.6 26,298 -24,200.4 -29,240 47.6,322 14,331',
   },
   {
-    ...{ name: 'mayfest', within: [178, 74, 312, 148], count: 60 },
-    lawns: [{ count: 34, area: '194,100 212,92 250,88 290,86 300,100 276,118 250,130 224,138 204,130' }],
-    rings: '208,130 244,121 270,99 222,104',
+    ...{ name: 'mayfest', within: [178, 74, 312, 148], count: 210 },
+    lawns: [{ count: 120, area: '194,100 212,92 250,88 290,86 300,100 276,118 250,130 224,138 204,130' }],
+    rings: '208,130 244,121 270,99 222,104 200,106 214,98 216,120 231,95 236,110 228,130 247,96 256,106 262,116 280,92 288,99 278,110 240,132',
   },
   // the staff's quarter and the market: a few on their way, somebody on a bench, children in the yard with whoever minds them
   { ...{ name: 'quarter', within: [22, -660, 262, -330], count: 120 }, rings: `${yardStays.rings} ${yardStays.play}`, benches: yardStays.benches, doors: staffDoors },
