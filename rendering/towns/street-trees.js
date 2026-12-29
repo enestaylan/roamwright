@@ -1,6 +1,6 @@
 /**
- * The trees in the pavements of a town of today: slender, pruned high over the walk, with mottled bark, grown by the kit's own rule
- * (`geometry/plants/tree-grow.js`).
+ * The trees in the pavements and gardens of a town of today, grown by the kit's own rule (`geometry/plants/tree-grow.js`): planes pruned high over the walk
+ * with mottled bark, tall weedy ones with long feathered leaves, light locusts, small round ones, cypresses. No two are of one green, and the sun comes through their leaves.
  *
  * ```js
  * const { fittings } = planQuarter({ seed: 7 }),
@@ -9,7 +9,7 @@
  * ```
  *
  * @level place
- * @need the trees along the pavements of a town of today
+ * @need the trees along the pavements of a town of today, or a few unlike trees in its gardens
  * @module
  */
 
@@ -17,7 +17,8 @@ import * as THREE from 'three';
 import { lampSpillRead } from '../light/lamp-light.js';
 import { partsGeometry } from '../../geometry/plants/foliage.js';
 import { BARKS } from '../../geometry/plants/bark-atlas.js';
-import { OAK } from '../../geometry/plants/tree-species.js';
+import { CYPRESS, OAK } from '../../geometry/plants/tree-species.js';
+import { createHash } from '../../math/numbers/random.js';
 import { growTree } from '../../geometry/plants/tree-grow.js';
 import { instancedTwin } from '../../geometry/builder/instances.js';
 import { RENDER_LAYERS } from '../gpu/context.js';
@@ -50,27 +51,92 @@ export const STREET_PLANE = Object.freeze({
     round: 12,
     least: 0.01,
   },
-  leaf: { ...OAK.leaf, tile: 'broad', card: 0.66, shade: 0.34, greens: [0x5a7038, 0x667a3c, 0x506632, 0x6f8344, 0x5f713c] },
+  leaf: { ...OAK.leaf, tile: 'broad', card: 0.66, shade: 0.34, greens: [0x5a7038, 0x71813a, 0x48602f, 0x7e8c46, 0x5f713c, 0x87914a] },
   far: { tile: 'broadBough', card: 1.25, each: 2, cell: 0.8 },
 });
 
-const FORMS = [
-  {},
-  { crown: { ...STREET_PLANE.crown, top: 11.8, reach: 2.4, lobes: 18 } },
-  { crown: { ...STREET_PLANE.crown, foot: 4, top: 9.4, reach: 3, lobes: 16 } },
-  { crown: { ...STREET_PLANE.crown, foot: 3.9, top: 8.2, reach: 1.9, lobes: 12 }, wood: { ...STREET_PLANE.wood, girth: 0.11 } },
-];
+const leafOf = (tile, card, greens, more) => ({ ...STREET_PLANE.leaf, ...more, tile, card, greens }),
+  SMOOTH = { ...STREET_PLANE.wood, bark: BARKS.furrowed, moss: 0.06 };
 
 /**
- * Grows the forms a town's street trees are dealt from.
+ * The kinds of tree there are, by the name a tree's row gives as its `species`: each a species as `growTree` takes it, and the forms its trees are dealt from, `{}` for the species as it is. A
+ * caller may give his own as `kinds`.
+ * @type {Readonly<Record<string, { species: object, forms: readonly object[] }>>}
+ */
+export const STREET_TREES = Object.freeze({
+  plane: {
+    species: STREET_PLANE,
+    forms: [
+      {},
+      { crown: { ...STREET_PLANE.crown, top: 11.8, reach: 2.4, lobes: 18 } },
+      { crown: { ...STREET_PLANE.crown, foot: 4, top: 9.4, reach: 3, lobes: 16 } },
+      { crown: { ...STREET_PLANE.crown, foot: 3.9, top: 8.2, reach: 1.9, lobes: 12 }, wood: { ...STREET_PLANE.wood, girth: 0.11 } },
+    ],
+  },
+  // of waste ground and old walls: tall and loose, its leaves long feathers in tufts at the ends of few boughs
+  heaven: {
+    species: {
+      ...STREET_PLANE,
+      bole: { height: 7.4, clear: 4.6, lean: 0.7, wander: 0.12 },
+      crown: {
+        ...STREET_PLANE.crown,
+        foot: 6.2,
+        top: 12.4,
+        reach: 3.3,
+        lobes: 13,
+        size: [1, 1.6],
+        profile: [0.6, 0.95, 1.1, 0.85, 0.35],
+        light: 1500,
+      },
+      shoots: { ...STREET_PLANE.shoots, most: 2200 },
+      wood: { ...SMOOTH, colour: 0x8d8678, girth: 0.2 },
+      leaf: leafOf('feather', 0.95, [0x6d8438, 0x5b7632, 0x82943f, 0x4f6a30, 0x93984a], { hang: 0.3 }),
+      far: { tile: 'featherBough', card: 1.7, each: 2, cell: 1 },
+    },
+    forms: [{}, { crown: { ...STREET_PLANE.crown, foot: 5.4, top: 10.6, reach: 2.7, lobes: 11, light: 1400 } }],
+  },
+  // light and airy, its small leaves yellow-green
+  locust: {
+    species: {
+      ...STREET_PLANE,
+      bole: { height: 3.6, clear: 2.5, lean: 0.55, wander: 0.13 },
+      crown: { ...STREET_PLANE.crown, foot: 3.3, top: 8.4, reach: 2.5, lobes: 14, size: [0.8, 1.3], light: 1500 },
+      wood: { ...SMOOTH, colour: 0x6f6353 },
+      leaf: leafOf('feather', 0.6, [0x8a9c3e, 0x7b9038, 0x9dab4c, 0x6c8434, 0xa9ad55], { hang: 0.16 }),
+      far: { tile: 'featherBough', card: 1.3, each: 2, cell: 0.8 },
+    },
+    forms: [{}, { crown: { ...STREET_PLANE.crown, foot: 3, top: 7.2, reach: 2.9, lobes: 13, light: 1500 } }],
+  },
+  // small and close, dark, of a garden's edge
+  small: {
+    species: {
+      ...STREET_PLANE,
+      bole: { height: 1.9, clear: 1.5, lean: 0.25, wander: 0.09 },
+      crown: { foot: 1.9, top: 4.9, reach: 1.5, lobes: 13, size: [0.65, 1], flat: 0.95, profile: [0.85, 1.1, 1, 0.7, 0.2], light: 1700 },
+      shoots: { ...STREET_PLANE.shoots, step: 0.18, most: 2200 },
+      wood: { ...SMOOTH, colour: 0x5f554a, girth: 0.09 },
+      leaf: leafOf('round', 0.44, [0x3f5c2c, 0x4b6a30, 0x35502a, 0x5b7538, 0x466434]),
+      far: { tile: 'roundBough', card: 1, each: 2, cell: 0.6 },
+    },
+    forms: [
+      {},
+      { crown: { foot: 1.8, top: 4.1, reach: 1.7, lobes: 12, size: [0.65, 1], flat: 0.85, profile: [1, 1.1, 0.9, 0.3], light: 1600 } },
+    ],
+  },
+  cypress: { species: CYPRESS, forms: [{}] },
+});
+
+/**
+ * Grows the forms the trees of a kind are dealt from.
  *
+ * @param {{ species: object, forms: readonly object[] }} kind One of {@link STREET_TREES}.
  * @param {number} [seed=0] The same seed grows the same trees.
  * @returns {Array<{ near: THREE.BufferGeometry, far: THREE.BufferGeometry, distant: THREE.BufferGeometry }>} Each form in full and for the
  *   distance, as the `models` of `createShadeTrees` (plant-shade-trees.js) take them, and as a mirror shows it from afar.
  */
-function growStreetTrees(seed = 0) {
-  return FORMS.map((form, i) => {
-    const { near, far, distant } = growTree({ ...STREET_PLANE, ...form }, seed + 811 + i * 4099, { distant: true });
+function growStreetTrees({ species, forms }, seed = 0) {
+  return forms.map((form, i) => {
+    const { near, far, distant } = growTree({ ...species, ...form }, seed + 811 + i * 4099, { distant: true });
     return { near: partsGeometry(near), far: partsGeometry(far), distant: partsGeometry(distant) };
   });
 }
@@ -151,8 +217,12 @@ ${lampSpillRead}${PLATES}`,
         // under a crown the light has come through leaves and off the road, not from a blue sky
         if (vCard.z > 0.5) { reflectedLight.indirectDiffuse *= vec3(1.55, 1.42, 0.86); reflectedLight.indirectSpecular *= 0.35; }
         #if NUM_DIR_LIGHTS > 0
-          // the sun comes through a leaf, yellower than it left
-          if (vCard.z > 0.5) reflectedLight.directDiffuse += diffuseColor.rgb * vec3(1.1, 1.15, 0.45) * directionalLights[0].color * 0.11 * pow(max(0.0, dot(directionalLights[0].direction, -normalize(vViewPosition))) , 2.0);
+          // the sun comes through a leaf, yellower than it left: on the side turned from it, and most where one looks up at it. \`directLight\` is the last
+          // light met, the sun, already in the shadow of the leaves before it.
+          if (vCard.z > 0.5) {
+            float behind = clamp(0.35 - dot(normal, directLight.direction), 0.0, 1.0), against = pow(max(0.0, dot(directLight.direction, -normalize(vViewPosition))), 3.0);
+            reflectedLight.directDiffuse += diffuseColor.rgb * vec3(1.3, 1.28, 0.4) * RECIPROCAL_PI * directLight.color * (0.6 * behind + 1.1 * against);
+          }
         #endif`,
       );
   };
@@ -164,20 +234,30 @@ ${lampSpillRead}${PLATES}`,
  * Plants the trees of a town's pavements.
  *
  * @param {object} o
- * @param {readonly { x: number, y: number, z: number, pick: number }[]} o.trees Where they stand, metres; `pick`, 0 to 1, deals out how
- *   large each is (`planQuarter(...).fittings.trees`).
+ * @param {readonly { x: number, y: number, z: number, pick: number, species?: string }[]} o.trees Where they stand, metres; `pick`, 0 to 1, deals out how
+ *   large each is (`planQuarter(...).fittings.trees`); `species`, one of `kinds`, a plane if not given.
  * @param {THREE.Object3D} o.group Where they are added.
  * @param {ReturnType<typeof import('./city-material.js').cityUniforms>} o.uniforms What the town's surfaces share.
  * @param {number} [o.seed=0] The same seed grows the same trees.
+ * @param {typeof STREET_TREES} [o.kinds=STREET_TREES] The kinds there are.
  * @param {{ from: number, to: number }} [o.passing={ from: 52, to: 70 }] Metres from the eye over which a tree in full passes into its plain
  *   form, leaf by leaf.
  * @returns {{ update: (eye: THREE.Vector3) => void }} `update`, once a frame: draws those near the eye in full and the rest lightly.
  */
-export function createStreetTrees({ trees, group, uniforms, seed = 0, passing: over = PASSING }) {
-  const models = growStreetTrees(seed),
-    planted = trees.map(({ x, y, z, pick }) => [x, z, 0.74 + pick * 0.36, y]),
+export function createStreetTrees({ trees, group, uniforms, seed = 0, kinds = STREET_TREES, passing: over = PASSING }) {
+  const stands = Object.entries(Object.groupBy(trees, ({ species = 'plane' }) => species)).map(([kind, those]) => {
+      if (!kinds[kind]) throw new RangeError(`There is no tree "${kind}" for a street. There are ${Object.keys(kinds).join(', ')}.`);
+      return { models: growStreetTrees(kinds[kind], seed), planted: those.map(({ x, y, z, pick }) => [x, z, 0.74 + pick * 0.36, y]) };
+    }),
+    own = createHash(seed + 4021),
     material = createStreetTreeMaterial(uniforms),
     halfway = { value: (over.from + over.to) / 2 };
+  // Each tree has a green of its own, from a yellow one that wants water to a deep blue one.
+  function leafTint(x, z, tone, out) {
+    const light = 0.76 + 0.3 * tone,
+      warm = own(Math.round(x * 10), Math.round(z * 10)) - 0.45;
+    [out[0], out[1], out[2]] = [light * (1 + 0.42 * warm), light, light * (1 - 0.5 * warm)];
+  }
   // Plants all trees in one of their forms, in squares of its own size: `keep` says which of a square's two meshes that is.
   const plant = (beyond, cellSize, keep) => {
     const cells = [],
@@ -187,7 +267,7 @@ export function createStreetTrees({ trees, group, uniforms, seed = 0, passing: o
         group,
         cellSize,
         material: () => passing,
-        standColourDrift: (x, z, tone, out) => out.fill(0.72 + 0.3 * tone),
+        standColourDrift: leafTint,
         addCell(cell) {
           const { kept, other } = keep(cell);
           kept.visible = true;
@@ -195,7 +275,7 @@ export function createStreetTrees({ trees, group, uniforms, seed = 0, passing: o
           cells.push({ kept, other, x: cell.cx, z: cell.cz, radius: cell.r });
         },
       });
-    buildShadeTrees(planted, [{ upTo: 9, scale: 1, models }]);
+    for (const { models, planted } of stands) buildShadeTrees(planted, [{ upTo: 9, scale: 1, models }]);
     return cells;
   };
   const full = plant(false, NEAR_CELL, ({ mesh, lo }) => ({ kept: mesh, other: lo })),
@@ -214,7 +294,11 @@ export function createStreetTrees({ trees, group, uniforms, seed = 0, passing: o
   for (const cell of plain) {
     const { kept } = cell;
     kept.layers.set(RENDER_LAYERS.unmirrored);
-    cell.mirrored = instancedTwin(models.find(({ far }) => far === kept.geometry).distant, kept.material, kept);
+    cell.mirrored = instancedTwin(
+      stands.flatMap(({ models }) => models).find(({ far }) => far === kept.geometry).distant,
+      kept.material,
+      kept,
+    );
     cell.mirrored.layers.set(RENDER_LAYERS.mirrorOnly);
     cell.mirrored.receiveShadow = true;
     cell.mirrored.matrixAutoUpdate = false;

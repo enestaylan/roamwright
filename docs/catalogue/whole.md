@@ -519,6 +519,23 @@ driver.position; // metres from the hip joints, facing +z
 
 **Gives back:** A figure facing +z with its hip joints at the origin, metres; its colours are linear.
 
+## A piece of an old town wall left standing between houses, broken and grown over, or an old garden's wall
+
+`buildOldWall` of `geometry/towns/landmark-old-wall.js`. An old town wall in a town of today: what was left standing when the town outgrew it. Rough stones on both faces, their holes where beams once stood, a top that has fallen in or still has its battlements, blocks lying at its foot, weeds on its head and ivy up its sides. It follows its line over any ground, and is made of a town's own faces, so that it is wet, dirty and lit as the houses about it are. Worker-safe.
+
+```js
+import { CityFaces } from 'roamwright/geometry/builder/city-surface.js';
+import { OLD_WALLS, buildOldWall } from 'roamwright/geometry/towns/landmark-old-wall.js';
+
+const faces = new CityFaces(),
+  line = [[0, 0], [9, 2], [16, 9]];
+const { solids } = buildOldWall(faces, { line }); // a remnant with a broken head and ivy
+buildOldWall(faces, { ...OLD_WALLS.kept, line: [[0, 30], [40, 30]] }); // whole, its battlements mended
+buildOldWall(faces, { ...OLD_WALLS.garden, line: [[0, 50], [24, 50]], heightAt: x => x * 0.05 }); // a low one of brick round a garden, up a slope
+```
+
+**Gives back:** What one cannot walk through, for `addHouses`. **Shown by:** [istanbul-today/garden.js](../../examples/istanbul-today/garden.js).
+
 ## A potter's kiln, or a bread oven in a yard
 
 `buildClayKiln` of `geometry/towns/clay-kiln.js`. Ovens of clay: a potter's kiln, a round shell with its fire hole and an open top, and the low domed oven a household bakes its bread in.
@@ -1016,6 +1033,22 @@ buildRoundTower({ x: 120, y: 0, z: 0 }, ROUND_TOWERS.light);
 ```
 
 **Gives back:** Its faces, for `cityMesh`, and how high over its foot the gallery's floor, the foot of its roof and its highest point are. **Shown by:** [istanbul-today/tower.js](../../examples/istanbul-today/tower.js).
+
+## An old street fountain of carved stone in a town of today, against a wall or by itself
+
+`buildFountain` of `geometry/towns/landmark-fountain.js`. A drinking fountain in the streets of a town of today that is older than the town about it: a front of dressed stone with a niche under an arch, a tablet of gilt writing over it, spouts, a trough, pilasters at its ends, a cornice and a flat eave. The sister of `wallFountain` (which is built with the house kit), made of a town's own faces, so that it is wet, dirty and lit as the houses about it are. Every part is told by numbers and can be left out. Worker-safe.
+
+```js
+import { CityFaces } from 'roamwright/geometry/builder/city-surface.js';
+import { FOUNTAINS, buildFountain } from 'roamwright/geometry/towns/landmark-fountain.js';
+
+const faces = new CityFaces();
+buildFountain(faces, { x: 0, z: 0, yaw: 0 }); // of carved marble, with writing and an eave
+buildFountain(faces, { x: 8, z: 0, yaw: 0 }, FOUNTAINS.plain); // a small one of the street's own stone
+buildFountain(faces, { x: 18, z: 0, yaw: 0 }, { ...FOUNTAINS.trough, spouts: 3 }); // long and low, for beasts
+```
+
+**Gives back:** Where water may run from and where it stands, `[x, y, z]`, and what one cannot walk through, for `addHouses`. **Shown by:** [istanbul-today/garden.js](../../examples/istanbul-today/garden.js).
 
 ## An old town's houses of timber and stone, whose upper floors lean over the street
 

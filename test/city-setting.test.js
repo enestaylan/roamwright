@@ -77,6 +77,20 @@ test('the map of the lamps is bright at a lamp and dark beyond its reach', () =>
   assert.equal(at(40, 0), 0);
 });
 
+test('a town plants unlike trees, each of a green of its own, and says which it does not know', () => {
+  const stood = species => {
+    const group = new THREE.Group(),
+      trees = Array.from({ length: 5 }, (_, i) => ({ x: i * 9, y: 0, z: 0, pick: 0.5, species }));
+    createStreetTrees({ trees, group, uniforms: cityUniforms(), seed: 3 });
+    return group.children.filter(({ isInstancedMesh }) => isInstancedMesh);
+  };
+  const high = species => Math.max(...stood(species).map(mesh => (mesh.computeBoundingBox(), mesh.boundingBox.max.y)));
+  assert.ok(high('heaven') > high('locust') && high('locust') > high('small'));
+  const greens = new Set(stood('small').filter(mesh => mesh.instanceColor).flatMap(({ instanceColor }) => Array.from(instanceColor.array).map((_, i, all) => (i % 3 ? 0 : (all[i] / all[i + 2]).toFixed(3))))); // prettier-ignore
+  assert.ok(greens.size > 4, [...greens].join(' '));
+  assert.throws(() => stood('beanstalk'), /beanstalk/);
+});
+
 test('street trees are drawn in full only near the eye', () => {
   const group = new THREE.Group(),
     trees = createStreetTrees({ trees: [0, 900].map(x => ({ x, y: 0, z: 0, pick: 0.5 })), group, uniforms, seed: 3 }),

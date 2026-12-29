@@ -3,6 +3,7 @@
  * data (`town.js`, `streets.js`, `far.js`, `place.js`); all that is built of it is the engine's.
  * @module
  */
+import { Vector2, Vector3 } from 'three';
 import { BARE_PAGE, createWorld } from 'roamwright';
 import { readMapLine } from 'roamwright/geometry/maps/map-features.js';
 import { orderCityHouses, orderPlainHouses } from 'roamwright/geometry/towns/city-house-jobs.js';
@@ -22,6 +23,8 @@ import { createCityQuarterView } from 'roamwright/rendering/towns/city-quarter-v
 import { createQuayside } from 'roamwright/rendering/towns/quayside.js';
 import { createShoreLights } from 'roamwright/rendering/towns/shore-lights.js';
 import { lightStreets } from 'roamwright/rendering/towns/street-light-map.js';
+import { createPlantBeds } from 'roamwright/rendering/plants/plant-beds.js';
+import { createSmallPlants } from 'roamwright/rendering/plants/plant-material.js';
 import { createStreetTrees } from 'roamwright/rendering/towns/street-trees.js';
 import { laySlopingStreets } from 'roamwright/rendering/towns/street-heights.js';
 import { addHouses } from 'roamwright/motion/solids/house-solids.js';
@@ -32,6 +35,7 @@ import { createWorldMap } from 'roamwright/rendering/maps/world-map.js';
 import { CREDITS } from '../galata-ground/map.js';
 import { HEAD_TODAY, TOWER } from '../galata-ground/tower.js';
 import { FAR, FLOODLIT, lightsOf, shrinesOf } from './far.js';
+import { buildGarden, planting } from './garden.js';
 import { bringLife } from './life.js';
 import { HEAD_WALLS, LEVELS, NEAR, QUAY_LINE } from './karakoy.js';
 import { hill, landOptions } from './land.js';
@@ -43,7 +47,8 @@ import { garlandsOf } from './square.js';
 import { queueRopes, raiseTower, towerFloods } from './tower.js';
 import { planTown } from './town.js';
 
-const SEED = 7;
+const SEED = 7,
+  WIND = new Vector3(0.9, 0, 0.5); // off the strait, light
 // Where the town talks: the square, its streets, the market by the water, the landing.
 const PEOPLED = [[0, -26], [-40, -48], [31, 0], [-30, 5], [24, 30], [-40, 408], [60, 420], [104, 440], [70, 390]].map(([x, z]) => ({ x, z })); // prettier-ignore
 
@@ -134,6 +139,10 @@ async function build(world) {
   const { walls, glass, lit } = raiseTower(hill.heightAt),
     washed = createCityMaterial(uniforms, { floods: towerFloods(hill.heightAt) });
   group.add(cityMesh(walls, washed), cityMesh(glass, createCityGlass(glassUniforms)), cityMesh(strung, solid));
+  const garden = buildGarden(hill.heightAt),
+    sway = { uTime: { value: 0 }, uWind: { value: WIND }, uWindAxis: { value: new Vector2(WIND.x, WIND.z).normalize() } };
+  group.add(cityMesh(garden.walls, solid));
+  createPlantBeds({ material: createSmallPlants({ seed, ...sway }).shrubBatchMaterial, seed }).standRows(group, planting(hill.heightAt));
   const trees = createStreetTrees({ trees: quarter.fittings.trees, group, uniforms, seed });
   lightStreets(uniforms, {
     items: quarter.fittings.items,
@@ -142,6 +151,7 @@ async function build(world) {
   });
   addHouses(world.spaces, [
     ...quarter.houses.map(({ footprint, y, height }) => ({ points: footprint, y0: y - 6, y1: y + height })),
+    ...garden.solids,
     { points: roundOutline(TOWER.x, TOWER.z, TOWER.radius), y0: TOWER.foot - 4, y1: TOWER.foot + HEAD_TODAY.cone },
   ]);
   live = bringLife({
@@ -158,6 +168,7 @@ async function build(world) {
   let seconds = 0;
   frame = dt => {
     seconds += dt;
+    sway.uTime.value = seconds;
     air.update();
     water.light(air.water);
     water.draw(seconds);

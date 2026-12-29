@@ -1,0 +1,108 @@
+/**
+ * What grows in a planted bed of any outline: which plant stands where, in as many layers as its gardener set. A layer fills the bed or a belt of it by its distance from the
+ * edge, closed or in clumps, or follows the edge as a row; nothing is planted where something stands. It says only what stands where, as `createPlantBeds` takes it
+ * (its `standRows`, `rendering/plants/plant-beds.js`). Worker-safe.
+ *
+ * ```js
+ * const outline = [[0, 0], [8, 0], [8, 5], [0, 5]],
+ *   beds = plantBed(outline, { layers: PLANTINGS.garden, heightAt: () => 0, keepOff: [{ x: 4, z: 2, radius: 0.6 }] });
+ * plantBed(outline, { layers: PLANTINGS.border }); // flowers behind a clipped edge
+ * plantBed(outline, { layers: [{ names: ['reed', 'rush'], every: 0.4, to: 1.2 }] }); // reeds round a pond's rim
+ * ```
+ *
+ * @level place
+ * @need a planted bed: a garden's shrubs and flowers, a border behind a hedge, growth round the rim of anything
+ * @module
+ */
+import { createNoise } from '../../math/numbers/noise.js';
+import { createHash } from '../../math/numbers/random.js';
+import { insidePolygon } from '../../math/plane/polygon.js';
+import { TAU, lerp } from '../../math/numbers/scalar.js';
+import { segmentDistance } from '../ground/path-field.js';
+
+/**
+ * @typedef {object} PlantLayer
+ * @property {readonly string[]} names The kinds that grow mixed (`PLANT_NAMES`), the commonest named more than once.
+ * @property {number} every Metres from one to the next, about.
+ * @property {[number, number]} [size=[0.8, 1.2]] The least and the most of its plants, 1 as grown.
+ * @property {number} [from=0.15] Metres from the edge where it begins, and `to` where it ends; everywhere if not given. @property {number} [to]
+ * @property {number} [share=1] How much of its ground it covers, in clumps; 1 for all of it. @property {number} [clump=1.6] Metres across a clump.
+ * @property {boolean} [row=false] Whether it is a row along the edge, `from` metres within it.
+ */
+
+/** Three plantings to begin from: a town garden under trees, a border of flowers, a rough corner nobody weeds. @type {Readonly<Record<string, readonly PlantLayer[]>>} */
+export const PLANTINGS = Object.freeze({
+  garden: [
+    { names: ['clipped'], every: 0.85, size: [0.5, 0.62], from: 0.55, row: true },
+    { names: ['bush', 'bush', 'broom'], every: 1.5, size: [0.5, 0.9], from: 1.3, share: 0.35, clump: 3.2 },
+    { names: ['shieldFern', 'shieldFern', 'foxglove'], every: 0.6, size: [0.7, 1.1], from: 1.1, share: 0.3, clump: 2.1 },
+    { names: ['bunchGrass', 'clover', 'daisy', 'dandelion', 'plantain'], every: 0.42, from: 0.2, share: 0.6, clump: 1.2 },
+  ],
+  border: [
+    { names: ['clipped'], every: 0.7, size: [0.32, 0.4], from: 0.35, row: true },
+    { names: ['daisy', 'poppy', 'cornflower', 'yarrow', 'harebell'], every: 0.26, from: 0.6 },
+    { names: ['foxglove', 'willowherb'], every: 0.7, from: 1.4, share: 0.5 },
+  ],
+  rough: [
+    { names: ['bramble', 'thicket'], every: 1.7, size: [0.5, 1], share: 0.3, clump: 4 },
+    { names: ['nettle', 'thistle', 'cowParsley'], every: 0.5, share: 0.5, clump: 2.4 },
+    { names: ['bunchGrass', 'bunchGrass', 'plantain', 'dandelion'], every: 0.4, share: 0.8 },
+  ],
+});
+
+/**
+ * Plants it.
+ *
+ * @param {readonly number[][]} outline The bed, `[x, z]`, of any shape.
+ * @param {object} o
+ * @param {readonly PlantLayer[]} o.layers What grows in it.
+ * @param {(x: number, z: number) => number} [o.heightAt] The ground's height; 0 if not given.
+ * @param {readonly { x: number, z: number, radius: number }[]} [o.keepOff=[]] Where something else stands.
+ * @param {number} [o.seed=0]
+ * @returns {{ names: readonly string[], rows: number[][] }[]} One for each layer: its plants, `[x, y, z, size, turn, shade]`.
+ */
+export function plantBed(outline, { layers, heightAt = () => 0, keepOff = [], seed = 0 }) {
+  const sides = outline
+      .map((point, i) => [point, outline[(i + 1) % outline.length]])
+      .filter(([[ax, az], [bx, bz]]) => ax !== bx || az !== bz),
+    edgeAt = (x, z) => Math.min(...sides.map(([a, b]) => segmentDistance(x, z, a, b))),
+    isFree = (x, z) => insidePolygon(outline, x, z) && !keepOff.some(taken => Math.hypot(x - taken.x, z - taken.z) < taken.radius);
+  return layers.map(({ names, every, size = [0.8, 1.2], from = 0.15, to = Infinity, share = 1, clump = 1.6, row = false }, layer) => {
+    const chance = createHash(seed + layer * 97),
+      { vnoise } = createNoise(seed + layer * 31 + 7),
+      rows = [],
+      put = (x, z, i, j) => {
+        const pick = n => chance(i, j, n);
+        rows.push([x, heightAt(x, z), z, lerp(...size, pick(3)), pick(4) * TAU, 0.82 + 0.3 * pick(5)]);
+      };
+    if (row) {
+      sides.forEach(([[ax, az], [bx, bz]], i) => {
+        const long = Math.hypot(bx - ax, bz - az),
+          count = Math.round(long / every),
+          [nx, nz] = [-(bz - az) / long, (bx - ax) / long],
+          way = insidePolygon(outline, (ax + bx) / 2 + nx * 0.01, (az + bz) / 2 + nz * 0.01) ? from : -from;
+        for (let j = 0; j < count; j++) {
+          const t = (j + 0.5) / count,
+            [x, z] = [ax + (bx - ax) * t + nx * way, az + (bz - az) * t + nz * way];
+          if (edgeAt(x, z) > from * 0.85 && isFree(x, z)) put(x, z, i, j);
+        }
+      });
+      return { names, rows };
+    }
+    const [xs, zs] = [0, 1].map(k => outline.map(point => point[k])),
+      [x0, z0] = [Math.min(...xs), Math.min(...zs)],
+      [columns, lines] = [Math.max(...xs) - x0, Math.max(...zs) - z0].map(metres => Math.ceil(metres / every));
+    const spots = [];
+    for (let i = 0; i < columns; i++)
+      for (let j = 0; j < lines; j++) {
+        const x = x0 + (i + 0.5 + (chance(i, j, 1) - 0.5) * 0.85) * every,
+          z = z0 + (j + 0.5 + (chance(i, j, 2) - 0.5) * 0.85) * every,
+          away = edgeAt(x, z);
+        if (away >= from && away <= to && isFree(x, z)) spots.push([vnoise(x / clump, z / clump), x, z, i, j]);
+      }
+    // smooth noise makes the clumps: its lowest places, as many as the share asks
+    if (share < 1) spots.sort(([a], [b]) => a - b).length = Math.round(spots.length * share);
+    for (const [, ...spot] of spots) put(...spot);
+    return { names, rows };
+  });
+}

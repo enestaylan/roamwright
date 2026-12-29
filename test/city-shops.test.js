@@ -59,6 +59,11 @@ test('no two shops near one another sell the same, round a corner and over the s
     for (let j = 0; j < i; j++)
       if (dealt[j].goods === goods) assert.ok(Math.hypot(at[i].x - at[j].x, at[i].z - at[j].z) > 11, `${i} and ${j} both sell ${goods}`);
   });
+  // a street of one trade, but for a few
+  const known = dealTrades(at, mulberry32(9), { apart: 20, known: [{ line: [[-5, 0], [180, 0]], goods: 'instruments', reach: 6 }] }), // prettier-ignore
+    [there, over] = [known.slice(0, 30), known.slice(30)].map(row => row.filter(({ goods }) => goods === 'instruments').length);
+  assert.ok(there >= 18 && there < 30 && over < 5, `${there} there, ${over} over the way`);
+  assert.throws(() => dealTrades(at, mulberry32(9), { known: [{ line: [[0, 0], [180, 0]], goods: 'anvils' }] }), /anvils/); // prettier-ignore
   const { houses } = planQuarter({ seed: 7, trade: { trades: [{ goods: 'bread', words: ['FIRIN'] }], places: [] } }),
     signs = houses.flatMap(house => shopsOf(house).flatMap(({ units }) => units.map(({ deal }) => deal.sign)));
   assert.ok(signs.length > 20 && signs.every(sign => sign === 'FIRIN'));

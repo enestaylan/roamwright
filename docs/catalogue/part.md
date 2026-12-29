@@ -6402,6 +6402,22 @@ import { skullcap } from 'roamwright/geometry/people/skullcap.js';
 skullcap(new GeometryBuilder(), { iron: 0x645f54 });
 ```
 
+## An iron fence round a garden, a park or a monument in a town of today
+
+`buildIronFence` of `geometry/towns/iron-fence.js`. A fence of iron bars round a garden, a yard or a monument in a town of today, as the town's own faces: posts with their knobs, two rails, upright bars between them with points, rings or nothing on their heads, on a low wall or on the ground. It follows its line round any corner and over any slope, and leaves open what it is told to. Worker-safe.
+
+```js
+import { CityFaces } from 'roamwright/geometry/builder/city-surface.js';
+import { IRON_FENCES, buildIronFence } from 'roamwright/geometry/towns/iron-fence.js';
+
+const faces = new CityFaces();
+buildIronFence(faces, { line: [[0, 0], [9, 0], [12, 5]] }); // knee-high round a planted bed
+buildIronFence(faces, { ...IRON_FENCES.park, line: [[0, 20], [30, 20]], open: [[13, 16]] }); // tall and pointed on a low wall, with a way in
+buildIronFence(faces, { ...IRON_FENCES.hoops, line: [[0, 40], [14, 40]], heightAt: x => x * 0.06 }); // bent hoops along a lawn, up a slope
+```
+
+**Gives back:** What one cannot walk through, for `addHouses`. **Shown by:** [istanbul-today/garden.js](../../examples/istanbul-today/garden.js).
+
 ## An obelisk, a needle of stone or a tall pyramid, whole or withered on all sides but one
 
 `needle` of `geometry/towns/needle-parts.js`. A needle of one stone: an obelisk, or a pyramid drawn out tall. It may be withered by weather or fire on every side but its front, which was dressed smooth and keeps its lines for whatever is cut into it.
@@ -7651,6 +7667,22 @@ fruitTub(into, { ahead: 11, aside: 2, pair: true });
 clippedHedge(into, { ahead: 13, long: 6 });
 grownPlants(into, { ahead: 18, wide: 6, round: true, grows: ['nettle', 'sedge'], count: 30 });
 const orders = plant.orders(); // for the world's plants
+```
+
+## Ivy, a vine or a creeper on a wall, a fence or a tower in a town of today
+
+`buildIvy` of `geometry/towns/wall-ivy.js`. A creeper on a wall of a town of today, as the town's own faces: leaves that lie over one another on their stems, thick where it has long hold and thin at its rim, with the wall bare between. Told by the wall's own shape, so that it goes round a tower as well as up a fence. Worker-safe.
+
+```js
+import { CityFaces } from 'roamwright/geometry/builder/city-surface.js';
+import { buildIvy } from 'roamwright/geometry/towns/wall-ivy.js';
+
+const faces = new CityFaces().place({ x: 0, y: 0, z: 0, ax: 1, az: 0, nx: 0, nz: 1 });
+buildIvy(faces, { at: (along, up) => ({ point: [along, up, 0], looks: [0, 0, 1] }), long: 8, high: 3 });
+// a vine in autumn, on the lower half of a round tower
+const round = (along, up) => ({ point: [5 * Math.sin(along / 5), up, 5 * Math.cos(along / 5)], looks: [Math.sin(along / 5), 0, Math.cos(along / 5)] });
+buildIvy(faces, { at: round, long: 14, high: 6, share: 0.4, leaf: 0.13, greens: [0x8a2f1c, 0xa4481f, 0x6f5a24] });
+buildIvy(faces, { at: (along, up) => ({ point: [along, up, 0], looks: [0, 0, 1] }), long: 3, high: 2, share: 0.95, hangs: true }); // over a coping, hanging down
 ```
 
 ## Jade, amber or alabaster lit from within, a statue or a spirit whose edges shine in the dark

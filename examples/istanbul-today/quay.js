@@ -290,7 +290,7 @@ export const quayGarlands = [
   zigzagOver({ line, wide: 8, y: LEVELS.quay, more: { every: 0.75 } }),
 );
 /** Trees on the square and before the hall. */
-export const quayTrees = TREES.map(asPlace);
+export const quayTrees = TREES.map((at, i) => ({ ...asPlace(at), species: ['plane', 'plane', 'locust', 'plane', 'heaven'][i % 5] }));
 
 // ── Who is about ──
 const WALKS = [

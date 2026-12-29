@@ -58,6 +58,7 @@ export function ringOfFloods({ x, y = 0, z, away, count = 6, turn = 0, up = 20, 
  * @param {object} [o]
  * @param {(x: number, z: number) => number} [o.heightAt] The ground's height, metres.
  * @param {number} [o.count=4] How many lamps to each: together with the others they are all worked out at every point of what is lit.
+ * @param {number} [o.strength=8] How bright each is. @param {number} [o.spread=1] How far its cone opens to each side, radians.
  * @param {Partial<Flood>} [o.lamp] What else is told of each ({@link Flood}); how far they reach goes by the height.
  * @returns {Flood[]}
  */

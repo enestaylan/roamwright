@@ -211,3 +211,7 @@ export { createRoofCells, outlineTown } from './roof-cells.js';
 export { BEACH_PALMS, growBeachPalms, growTownGroves } from './town-groves.js';
 export { raiseTownYards } from './town-yards.js';
 export { ROUND_TOWERS, buildRoundTower, roundHeadedWindow } from './landmark-round-tower.js';
+export { OLD_WALLS, buildOldWall } from './landmark-old-wall.js';
+export { buildIvy } from './wall-ivy.js';
+export { FOUNTAINS, buildFountain } from './landmark-fountain.js';
+export { IRON_FENCES, buildIronFence } from './iron-fence.js';

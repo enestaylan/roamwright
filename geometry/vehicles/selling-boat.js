@@ -120,14 +120,16 @@ export function sellingBoat(kind, { on: [[ax, az], [bx, bz]], at, off = 0.45, na
 /**
  * The light of her bulbs on the quay before her, for `lightStreets`' `more`.
  *
- * @param {object} boat A row of {@link sellingBoat}.
- * @param {{ reach?: number, strength?: number }} [light] How far each pool of it goes, metres (9), and how bright it is (0.7).
+ * @param {object} boat A row of {@link sellingBoat}: what is `aboard` it says where its counter is.
+ * @param {object} [light]
+ * @param {number} [light.reach=9] How far each pool of it goes, metres. @param {number} [light.strength=0.7] How bright it is.
  * @returns {import('../../math/light/lamp-texels.js').Glow[]} None before a boat without bulbs.
  */
-export function sellingGlows({ x, z, yaw, form, aboard: [{ form: counter }], strings }, { reach = 9, strength = 0.7 } = {}) {
-  if (!strings.length) return [];
+export function sellingGlows(boat, { reach = 9, strength = 0.7 } = {}) {
+  if (!boat.strings.length) return [];
+  const [{ form: counter }] = boat.aboard;
   return [-0.4, 0, 0.4].map(share => ({
-    ...aboutHer({ x, z, yaw }, form.beam / 2 + 0.55, share * counter.long),
+    ...aboutHer(boat, boat.form.beam / 2 + 0.55, share * counter.long),
     ...{ height: ROOF + 0.1, reach, strength },
   }));
 }
@@ -135,24 +137,26 @@ export function sellingGlows({ x, z, yaw, form, aboard: [{ form: counter }], str
 /**
  * Who sells from her deck and who stands before her on the quay: some at the edge to be served, some behind them with what they bought.
  *
- * @param {object} boat A row of {@link sellingBoat}.
- * @param {{ buyers?: number, sellers?: number }} [o] How many there are at the most (9 and 2): fewer early and late, as `home` tells.
+ * @param {object} boat A row of {@link sellingBoat}: what is `aboard` it says where its counter is.
+ * @param {object} [o]
+ * @param {number} [o.buyers=9] How many wait at the most: fewer early and late, as `home` tells. @param {number} [o.sellers=2] How many stand on deck.
  * @returns {{ x: number, z: number, y?: number, yaw: number, role: string, home: number }[]} People who stay, for a street's life; `y` where one stands on deck.
  */
-export function sellingFolk({ x, z, yaw, seed, form, aboard: [{ form: counter }] }, { buyers = 9, sellers = 2 } = {}) {
-  const chance = createHash(seed + 97),
-    her = { x, z, yaw },
+export function sellingFolk(boat, { buyers = 9, sellers = 2 } = {}) {
+  const { yaw, form } = boat,
+    [{ form: counter }] = boat.aboard,
+    chance = createHash(boat.seed + 97),
     [edge, behind] = [form.beam / 2 + 1.15, counter.deep / 2 + 0.4],
     along = (i, count, long) => ((i + 0.5) / count - 0.5) * long;
   return [
     ...Array.from({ length: sellers }, (_, i) => ({
-      ...aboutHer(her, -behind, along(i, sellers, counter.long * 0.76) + 0.2),
+      ...aboutHer(boat, -behind, along(i, sellers, counter.long * 0.76) + 0.2),
       ...{ y: form.deck, yaw: yaw + Math.PI / 2, role: 'sell', home: 1 },
     })),
     ...Array.from({ length: buyers }, (_, i) => {
       const isServed = i % 3 === 2;
       return {
-        ...aboutHer(her, edge + 0.5 * chance(i, 1, 0) + (isServed ? 1.5 : 0), along(i, buyers, counter.long)),
+        ...aboutHer(boat, edge + 0.5 * chance(i, 1, 0) + (isServed ? 1.5 : 0), along(i, buyers, counter.long)),
         ...{ yaw: yaw - Math.PI / 2 + (chance(i, 2, 0) - 0.5) * (isServed ? 2.6 : 0.5), home: 0.4 + 0.6 * chance(i, 4, 0) },
         role: WAITS[Math.floor(chance(i, 3, 0) * WAITS.length)],
       };
