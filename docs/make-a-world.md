@@ -251,7 +251,7 @@ await createWorld({
 });
 ```
 
-`bentOutline` makes the bends of an outline round that a map tells by a point every few metres, and leaves its corners sharp. What else lies in the ground is laid as more areas: `carPark` paints a lot's bays and says where in them a car stands. Use `carPark({ points, slant: Math.PI / 8 })` to angle them 22.5° towards the end of the aisle. The cars keep their full width between the lines. A narrow strip beside a road parks cars end to end.
+`bentOutline` makes the bends of an outline round that a map tells by a point every few metres, and leaves its corners sharp. What else lies in the ground is laid as more areas: `carPark` paints a lot's bays and says where in them a car stands. Use `carPark({ points, slant: Math.PI / 8 })` to angle them 22.5° towards the end of the aisle. The cars keep their full width between the lines. A narrow strip beside a road parks cars end to end. To give a short row a fixed number of cars, use `const taken = occupiedBays(bays, { share: 0.4, seed: 7 })`, then `carsInBays(bays, { heightAt, taken: bay => Number(taken.has(bay)) })`.
 
 `kerbIron` sets gullies along a road, `ironCover` and `slotDrain` go into paving.
 

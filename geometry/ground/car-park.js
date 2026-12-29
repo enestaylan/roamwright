@@ -3,12 +3,12 @@
  * the map's where it has them; a lot without any gets its own, along its longer side, as many as it holds. Worker-safe.
  *
  * ```js
- * import { carPark } from 'roamwright/geometry/ground/car-park.js';
+ * import { carPark, occupiedBays } from 'roamwright/geometry/ground/car-park.js';
  * import { layGround } from 'roamwright/geometry/ground/laid-ground.js';
  *
  * const lot = [[0, 0], [40, 0], [40, 17], [0, 17]],
  *   { bays, marks } = carPark({ points: lot, slant: Math.PI / 8 });
- * console.log(bays.length); // a car may stand at the `x`, `z` of each, turned by its `yaw`
+ * console.log(occupiedBays(bays, { share: 0.4, seed: 7 }).size); // a car may stand at the `x`, `z` of each, turned by its `yaw`
  * const ground = layGround({ heightAt: () => 0, rect: { x0: -8, z0: -8, x1: 48, z1: 32 }, areas: [{ points: lot, surface: 'asphalt', colour: 0x55565a }, ...marks] });
  * ```
  *
@@ -190,4 +190,22 @@ export function carPark({ points, aisles, isFree = () => true, rise, under, isKe
       ...(arrows ? ways.flatMap(way => arrowsAlong(way, { points, every: arrows, ...look, colour: arrowColour })) : []),
     ],
   };
+}
+
+/**
+ * Choose a fixed share of a lot, rounded to the nearest whole bay. Choose after checking clearance at the kerb.
+ * Even a short row gets its intended number of cars without always filling from one end.
+ *
+ * @param {object[]} bays Places to park, as returned by `carPark`.
+ * @param {object} [options]
+ * @param {number} [options.share=0.4] Fraction taken, from zero to one.
+ * @param {number} [options.seed=0] Same seed and same order for the same choice.
+ * @returns {Set<object>} The chosen bays, by identity.
+ */
+export function occupiedBays(bays, { share = 0.4, seed = 0 } = {}) {
+  const random = mulberry32(seed),
+    chosen = new Set(),
+    count = Math.round(bays.length * share);
+  for (let i = 0; i < bays.length && chosen.size < count; i++) if (random() * (bays.length - i) < count - chosen.size) chosen.add(bays[i]);
+  return chosen;
 }

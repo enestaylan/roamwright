@@ -1,7 +1,7 @@
 // Car parks: rows of bays beside the aisles, only where a whole one fits; cars left in them stand between the lines, nose in; the iron of a road lies by its kerbs.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { carPark } from '../geometry/ground/car-park.js';
+import { carPark, occupiedBays } from '../geometry/ground/car-park.js';
 import { kerbIron } from '../geometry/ground/drains.js';
 import { insidePolygon } from '../math/plane/polygon.js';
 import { carsInBays, solidsOfCars } from '../rendering/vehicles/street-traffic-view.js';
@@ -116,4 +116,17 @@ test('slanted rows keep the full width across a car, with its corners clear of t
   const strip = lot(40, 2.4);
   assert.deepEqual(carPark({ points: strip, slant: 0.32 }), carPark({ points: strip }));
   assert.throws(() => carPark({ points, slant: Math.PI / 2 }), RangeError);
+});
+
+test('each row gets a repeatable number of cars, even in a short strip', () => {
+  const { bays } = carPark({ points: lot(40, 2.4) });
+  for (const seed of [0, 9, 52]) {
+    for (const share of [0, 0.25, 0.4, 0.5, 1]) {
+      const chosen = occupiedBays(bays, { share, seed });
+      assert.equal(chosen.size, Math.round(share * bays.length));
+      assert.deepEqual(chosen, occupiedBays(bays, { share, seed }));
+      assert.ok([...chosen].every(place => bays.includes(place)));
+    }
+  }
+  assert.notDeepEqual(occupiedBays(bays), occupiedBays(bays, { seed: 52 }));
 });
