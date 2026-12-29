@@ -4260,7 +4260,7 @@ import { createPostProcessing } from 'roamwright/rendering/picture/post.js';
 const post = createPostProcessing({ renderer, camera, scene, fxScene, skyMask, createComposer, getFrame });
 ```
 
-**Gives back:** `post` with its targets and materials, and the functions that size, draw and change the chain.
+**Gives back:** `post` with its targets and materials, `grade` with the shared colour uniforms, and the functions that size, draw and change the chain.
 
 ## A picture on the browser's tab for a page or a world
 
@@ -6978,7 +6978,7 @@ const oak = { geometry: tree, silhouette: 'round', crownColor: [0.1, 0.16, 0.05]
   { rgba, species } = bakeTreeImpostorRow(oak, { headings: 8, tileSize: 64 }); // on a worker
 ```
 
-**Gives back:** `rgba`: the row's texels, `headings * tileSize` wide and `tileSize` tall, each channel as the atlas's; `species`: what the material reads of the tree (as `createTreeImpostorAtlas` gives it, its crown and trunk colours as `[r, g, b]`).
+**Gives back:** `rgba`: the row's texels, `headings * tileSize` wide and `tileSize` tall, each channel as the atlas's; `species`: what the material reads of the tree (as `createTreeImpostorAtlas` gives it, its crown and trunk colours as `[r, g, b]`). **Shown by:** [bilkent/worker.js](../../examples/bilkent/worker.js).
 
 ## A wooden jetty or a pier on piles, sound or broken off
 
@@ -7928,7 +7928,7 @@ update(seconds); // from the throw on
 
 ## Doors one can enter by, told from the others by light
 
-`createDoorLights` of `rendering/world/door-lights.js`. The doors one can go in by, told by light: a warm glow on the door itself, along its case and on the ground before it, and one pillar of light for each building at its main door, which is seen from afar and from the air. Close by both are faint, so that the door is a door. A building with no light on it is not entered.
+`createDoorLights` of `rendering/world/door-lights.js`. The doors one can go in by, told by light: a warm glow along the case of the leaves that open and on the ground before it, and one pillar of light for each building at its main door, which is seen from afar and from the air. Close by both are faint, so that the door is a door. A building with no light on it is not entered.
 
 ```js
 import * as THREE from 'three';
@@ -10523,6 +10523,7 @@ import { softCorners } from 'roamwright/math/plane/soft-corners.js';
 
 const lawn = softCorners([[0, 0], [30, 0], [30, 20], [0, 20]], 3); // its corners now go round over the last 3 m
 const island = softCorners([[0, 0], [8, 0], [3, 5]], 0.7); // a traffic island
+const pool = softCorners([[0, 0], [5, 0], [6, 0.2], [7, 0.8], [8, 2], [8, 4], [0, 4]], Infinity, { upTo: 0.7 });
 const top = softCorners([[0, 0], [2, 0], [2, 1], [0, 1]], 0.05, { bend: 0.05 }); // a table top
 ```
 
@@ -11049,7 +11050,7 @@ const plan = {
 const grades = doorsOut(plan).map(door => placeBefore(door));
 ```
 
-**Gives back:** Those that open: their middles, halfway through the wall, and sills in the world, the way out of them, and how broad a way to them is. **Shown by:** [bilkent/ground.js](../../examples/bilkent/ground.js).
+**Gives back:** Those that open: their middles, halfway through the wall, and sills in the world, the way out of them, how broad a way to them is, how large the opening in the wall, and in it the leaves that open, each with its own middle: the rest is a glazed front. **Shown by:** [bilkent/ground.js](../../examples/bilkent/ground.js).
 
 ## The largest box in a room of any outline, and its bays
 
@@ -12122,6 +12123,21 @@ cover.fitOnTurn(); // each frame
 ```
 
 **Gives back:** `batch` makes the far copies, and until then nothing is fitted; `refit` fits all of them whatever the shot; `flush` draws the pictures asked for so far.
+
+## Trees whose leaves the light comes through, stirring in the wind
+
+`createTreeMaterial` of `rendering/plants/tree-material.js`. What whole trees are drawn with (`createTrees`, `standPlaceTrees`): leaves the sun shines through, that keep a green light among themselves where it does not reach, each tree a little yellower or bluer than the next; bark with its own ridges; and all of it moving in the wind, its shade with it.
+
+```js
+import { createWind } from 'roamwright/motion/weather/wind.js';
+import { createTreeMaterial } from 'roamwright/rendering/plants/tree-material.js';
+
+const bark = createTreeMaterial({ wind: createWind() });
+bark.update(1 / 60); // elapsed seconds
+bark.material.dispose();
+```
+
+**Gives back:** `update`, once a frame, with the world's seconds: the wind's time. **Shown by:** [bilkent/planting.js](../../examples/bilkent/planting.js).
 
 ## Trodden ground about a town that ends in tongues and not in a square
 
