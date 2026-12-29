@@ -16,7 +16,7 @@
  * @module
  */
 import * as THREE from 'three';
-import { TODAY_JOBS, readyForPeople } from '../../geometry/people/crowd-today-jobs.js';
+import { TODAY_JOBS, looksBesideHeads, readyForPeople } from '../../geometry/people/crowd-today-jobs.js';
 import { todaysCrowd } from '../../geometry/people/crowd-today.js';
 import { createBodyOrders } from '../../runtime/workers/figure-orders.js';
 import { drawClothes } from '../materials/clothes-surface.js';
@@ -95,7 +95,7 @@ export function dressedPeople({ looks, city, skins, hair, persons, cuts = ofToda
         kinds,
         ...(pooled && {
           orderCrowdLook: createBodyOrders(workers, { lookJob: TODAY_JOBS.look, needs }).orderCrowdLook,
-          looksAtOnce: () => workers.poolSize() + 1,
+          looksAtOnce: () => looksBesideHeads(workers),
         }),
         nearHeads: pooled &&
           nearHeads && {

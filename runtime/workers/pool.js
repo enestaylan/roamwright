@@ -76,6 +76,8 @@ export function createPool({
 
   const pooled = () => !broken;
   const poolSize = () => slots.length;
+  /** How many workers there may be at once. */
+  const mostWorkers = () => Math.max(capacity, slots.length);
   const onPage = job => pageLoaders.has(job);
   /** Whether `run` can have this job done, by a worker or a little a frame by the page. */
   const takes = job => pooled() || onPage(job);
@@ -417,6 +419,7 @@ export function createPool({
     doOnPage,
     keepAwake,
     keepWarm,
+    mostWorkers,
     observeReplies,
     pooled,
     poolSize,

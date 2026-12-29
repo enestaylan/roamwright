@@ -59,3 +59,15 @@ export function readyForPeople(pool) {
   pool.keepWarm(TODAY_JOBS.bodies, STAY);
   return TODAY_JOBS.bodies;
 }
+
+/**
+ * How many looks may be out with the workers at once: one worker is left free of them, so that the head of somebody who stands before the visitor does not wait
+ * for a body to be done first.
+ *
+ * @param {{ poolSize: Function, mostWorkers?: Function }} pool A worker pool (runtime/workers/pool.js).
+ * @returns {number} Of a pool of two or less, one more than there are workers: the next begins at once.
+ */
+export function looksBesideHeads(pool) {
+  const most = pool.mostWorkers?.() ?? 0;
+  return most > 2 ? most - 1 : pool.poolSize() + 1;
+}

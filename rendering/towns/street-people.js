@@ -16,7 +16,7 @@
  * @module
  */
 
-import { TODAY_JOBS, readyForPeople } from '../../geometry/people/crowd-today-jobs.js';
+import { TODAY_JOBS, looksBesideHeads, readyForPeople } from '../../geometry/people/crowd-today-jobs.js';
 import { todaysCrowd } from '../../geometry/people/crowd-today.js';
 import { createBodyOrders } from '../../runtime/workers/figure-orders.js';
 import { createCrowdSystem } from '../people/crowd-system.js';
@@ -68,7 +68,7 @@ export function createStreetPeople({ uniforms, pool, looks, characters, city, pe
       ...options,
       kinds,
       orderCrowdLook,
-      looksAtOnce: () => pool.poolSize() + 1, // one more than there are workers, for the next to begin at once: a head is not left behind them all
+      looksAtOnce: () => looksBesideHeads(pool),
       createColourMaterial: () => createStreetPeopleMaterial(uniforms),
       herdMaterial: () => createStreetBeastMaterial(uniforms),
       herdSkins: createHerdSkins({ run: (job, input) => pool.run(job, input) }),
