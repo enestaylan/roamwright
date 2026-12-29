@@ -4,7 +4,14 @@
  * crack veils and socket, fallen and burst ice blocks, brittle puddle sheets, and entombed silhouette
  * figures. Pure geometry assembly into `GB` builders; worker-safe.
  *
+ * ```js
+ * const field = createIceCliffField(),
+ *   parts = { solid: new GB(), pane: new GB(), plug: new GB(), teeth: new GB() };
+ * await buildIceCliffSheetPaced(field, { x: 0, z: 0 }, groundAt, { random: mulberry32(4), into: parts, breathe: async () => {} });
+ * ```
+ *
  * @level part
+ * @need a wall of glacier ice, clear in places, with a hollow behind it
  * @module
  */
 

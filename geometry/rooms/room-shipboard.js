@@ -4,7 +4,13 @@
  * (`startRoom` of `room-frame.js`), the hull running along z with its stern at the greater z. They stand apart from the room kit,
  * so that only a room aboard loads them.
  *
+ * ```js
+ * const { hullRibs } = createRoomShipboard();
+ * hullRibs(room, { half: 2.6, from: -5, to: 5, ceiling: 2.1 });
+ * ```
+ *
  * @level place
+ * @need a cabin or a hold inside a ship, with ribs, a ladder, cargo and stern windows
  * @module
  */
 

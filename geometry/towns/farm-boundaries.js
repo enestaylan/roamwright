@@ -1,7 +1,17 @@
 /**
  * The hedges, walls, ditches and orchard trees that part a farm's fields.
  *
+ * ```js
+ * const survey = createFieldSurvey({ noise: createNoise(3).vnoise, road: () => 40, river: () => 50, height: () => 15, clear: () => true, stamp() {}, random: mulberry32 }),
+ *   fields = { ...{ x: -160, z: -160, w: 320, d: 320, scale: 2 }, parcels: [], yards: [], tracks: [], ditches: [] };
+ * survey.plan(fields, { seed: 55, areas: [{ x: -120, z: -120, dx: [60, 60, 60, 60], dz: [60, 60, 60, 60], slant: 0.02 }], yards: [], roads: [] }, [], 64);
+ * survey.layOut(fields);
+ * survey.draw(fields);
+ * const { cells, trees } = planFieldBoundaries({ fields, survey, ground: groundAt, hash: createHash(3), random: mulberry32(9) }); // for a farm's fields, once they are mapped
+ * ```
+ *
  * @level place
+ * @need hedges, walls, ditches and orchards between the fields of a farm
  * @module
  */
 

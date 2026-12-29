@@ -3,11 +3,11 @@
  * café, one at the till of a shop, and four who teach. Nobody else wears these: who does is told by the `look` of a post (`createPosts`, motion/towns/at-posts.js).
  *
  * ```js
- * const { looks } = todaysCrowd({ looks: STUDENT_LOOKS, characters: STAFF_LOOKS }); // or `characters` of `dressedPeople`
- * looks.at(-1)[0]; // 'teacher in a jacket'
+ * const cook = STAFF_LOOKS.find(({ name }) => name === 'cook');
  * ```
  *
  * @level part
+ * @need a gardener, a guard, a cook, a sweeper or a teacher dressed for their work
  * @module
  */
 import { CROWD_DYE as DYE } from './crowd-weld.js';

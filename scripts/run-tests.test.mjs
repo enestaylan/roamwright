@@ -162,7 +162,7 @@ test('a list’s tests are left out of a run, and every test of the package is i
     assert.ok(fs.existsSync(path.join(root, file)), `${file} is gone`);
 });
 
-test('the runner tests run once for what they read: a new version of the engine asks for no run, a changed tool or package does', t => {
+test('the runner tests run once for what they read: a new version, package or page writer asks for no run, a changed tool does', t => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'rw-runner-tests-'));
   t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
   const write = (name, text) => {
@@ -171,8 +171,7 @@ test('the runner tests run once for what they read: a new version of the engine 
   };
   for (const name of ['runner-tests.sh', 'once.sh', 'run-tests.mjs', 'files-at-once.mjs'])
     write(`scripts/${name}`, fs.readFileSync(path.join(import.meta.dirname, name)));
-  for (const name of ['test/turn-waits.cjs', 'tools/a.py', 'tools/remote-yield.cjs', 'scripts/serve.py', 'scripts/site.mjs'])
-    write(name, '');
+  for (const name of ['test/turn-waits.cjs', 'tools/a.py', 'tools/remote-yield.cjs', 'scripts/serve.py']) write(name, '');
   write('tools/a.sh', 'one');
   write('Makefile', 'one');
   write('scripts/runner-tests.txt', 'tools/a.test.cjs\n');
@@ -192,7 +191,8 @@ test('the runner tests run once for what they read: a new version of the engine 
   lock('0.2.0', '1');
   assert.equal(again(), false);
   lock('0.2.0', '2');
-  assert.equal(again(), true);
+  write('scripts/site.mjs', 'two');
+  assert.equal(again(), false);
   for (const name of ['tools/a.sh', 'Makefile']) {
     write(name, 'two');
     assert.deepEqual([again(), again()], [true, false], name);

@@ -5,7 +5,13 @@
  * long many-arched river bridge is `arcade-bridge.js`'s.
  * Ground-height tags (`builder.tg` / `builder.tv`) are populated at footings so moss-aware stone shaders darken damp bases.
  *
+ * ```js
+ * const frame = { x: 0, z: 0, y: 12, len: 46, rot: 0, dx: 1, dz: 0, px: 0, pz: 1 };
+ * buildStoneBridge(into, frame, { style: 'arch', ground: x => (Math.abs(x) < 12 ? 1.5 : 8.5), random: mulberry32(19) });
+ * ```
+ *
  * @level part
+ * @need a stone bridge of one arch over a stream or a gorge
  * @module
  */
 

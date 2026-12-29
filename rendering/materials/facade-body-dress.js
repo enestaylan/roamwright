@@ -32,11 +32,13 @@ const ASHLAR = {
   headReach: 2.4,
   streak: 0.8,
 };
-// A wooden house's walls (house-kit-body.js lays the storeys of a house of a wooden style in the kit's wood, unless they are rubble stone): the kit's planks
-// texture (math/textures/surface-textures.js's `planks`: eight boards to a tile, grain up and down, a dark edge between them, each board its
-// own tone) at the kit's usual scale (0.3 a metre, a tile 3.3 m), so boards 0.42 m wide; the wall's light as that wood takes it
-// (measured, near against far at 30 m on a lit and a shaded face: the planks and their dark edges, grain and shade take the texture's
-// bright mean down to this warm brown, linear, over the wall's own colour). The wood weathers dark at the foot.
+/**
+ * A wooden house's walls (house-kit-body.js lays the storeys of a house of a wooden style in the kit's wood, unless they are rubble stone): the kit's planks
+ * texture (math/textures/surface-textures.js's `planks`: eight boards to a tile, grain up and down, a dark edge between them, each board its
+ * own tone) at the kit's usual scale (0.3 a metre, a tile 3.3 m), so boards 0.42 m wide; the wall's light as that wood takes it
+ * (measured, near against far at 30 m on a lit and a shaded face: the planks and their dark edges, grain and shade take the texture's
+ * bright mean down to this warm brown, linear, over the wall's own colour). The wood weathers dark at the foot.
+ */
 const WOOD_TONE = [0.78, 0.62, 0.46];
 const PLANKS = {
   board: 0.42,

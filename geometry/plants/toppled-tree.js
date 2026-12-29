@@ -4,7 +4,13 @@
  * ground side broken short and the rest sprawled out and up, a tangle of weed caught in two. Built into a town pass (`rock`,
  * `wood`, its ground `Y(u, v)` and `solid`) in its frame (`u` across, `v` along, placed at (u, y, -v)). Worker-safe.
  *
+ * ```js
+ * const kit = { rock: into, wood: into, Y: groundAt, solid() {} };
+ * toppledTree(kit, mulberry32(4), createUnitShapes(), { u: 4, v: 9, fall: 0.8 });
+ * ```
+ *
  * @level whole
+ * @need a tree the storm threw down, with its root plate torn up
  * @module
  */
 

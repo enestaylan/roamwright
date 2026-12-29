@@ -5,7 +5,15 @@
  *
  * What counts as safe: nothing is moved by more than a few metres, and nothing is made up where the data says something else.
  *
+ * ```js
+ * const heights = { x0: 0, z0: 0, spacing: 30, columns: 4, rows: 4, values: new Float32Array(16).fill(3) },
+ *   streets = [{ line: [[10, 10], [70, 60]], width: 6 }];
+ * const { data, faults } = mendMapData({ heights, streets });
+ * console.log(data.streets.length, 'streets,', faults.length, 'faults');
+ * ```
+ *
  * @level place
+ * @need the faults of a real place's map data found and put right
  * @module
  */
 

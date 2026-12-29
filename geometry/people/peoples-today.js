@@ -1,7 +1,12 @@
 /**
  * Who lives in a big city of today: the peoples of it, the colours of their skin and hair, and what somebody of an age wears (looks-today.js).
  *
+ * ```js
+ * const looks = wardrobeOf({ city: 'american', season: 'wet', quarter: 'office' }); // umbrellas are up
+ * ```
+ *
  * @level part
+ * @need what people wear in the streets of a city of today, by season and quarter
  * @module
  */
 

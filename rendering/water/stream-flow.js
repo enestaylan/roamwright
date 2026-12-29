@@ -5,12 +5,14 @@
  * @module
  */
 
-// Flow-local coordinates are in metres. Skew and warp the ripples so the crests
-// stay in short, staggered patches as they travel downstream.
-//
-// White water needs `seaNoise` (sea-shaders.js). It breaks where the bed breaks it, over stones and shoals that keep their
-// place, while the foam itself runs through: two noises stand still and two are carried by the current, and nothing in it is a
-// sine, whose crests would stripe a steep reach.
+/**
+ * Flow-local coordinates are in metres. Skew and warp the ripples so the crests
+ * stay in short, staggered patches as they travel downstream.
+ *
+ * White water needs `seaNoise` (sea-shaders.js). It breaks where the bed breaks it, over stones and shoals that keep their
+ * place, while the foam itself runs through: two noises stand still and two are carried by the current, and nothing in it is a
+ * sine, whose crests would stripe a steep reach.
+ */
 export const STREAM_FLOW_GLSL = /* glsl */ `
   float streamWaveDetail(float footprint, float frequency) {
     return 1.0 - smoothstep(1.05, 2.8, footprint * frequency);

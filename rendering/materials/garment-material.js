@@ -27,9 +27,11 @@ const DEFAULT_GARMENT_FOLDS = {
   slope: FOLD_SLOPES, //    the steepest slope each field's byte holds (of its height, for each tile)
 };
 const shaderFloat = value => value.toFixed(4);
-// What each kind of garment is to the eye (KIND order): how much of the
-// cloth texture's weave is smoothed away and the tone it is left at (of a plain weave's), how much of the long folds and of
-// the crumple it takes, how rough it is (a plain weave keeps the material's own: 0) and how much a metal.
+/**
+ * What each kind of garment is to the eye (KIND order): how much of the
+ * cloth texture's weave is smoothed away and the tone it is left at (of a plain weave's), how much of the long folds and of
+ * the crumple it takes, how rough it is (a plain weave keeps the material's own: 0) and how much a metal.
+ */
 const DEFAULT_GARMENT_KINDS = [
   [0, 1, 1, 1, 0, 0], //            wool: the weave as it is, soft and matte
   [0.55, 1.14, 1, 1.35, 0.84, 0], // linen: a finer, paler weave, which crumples more
