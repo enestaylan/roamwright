@@ -21,19 +21,16 @@ const CLOTHES = [
   ...[0xe2dfd6, 0xd8d4c8, 0xcfd2d4, 0x23262e, 0x1f2023, 0x2c2e33, 0x8b8f96, 0x5d6168, 0xa9abab, 0x26344d, 0x2f4a6d, 0x31405a],
   ...[0x6f8aa8, 0xa7b7c9, 0xc9b7a0, 0xb5a78f, 0x7d2f34, 0x55705a, 0x4a5240, 0xb98a3a, 0x7a4b38, 0x5b4a63, 0xc99a9c, 0x3c7078],
 ];
+// most are fair and many of them blond; hardly anybody is dark
+const PEOPLES = { blond: 38, fair: 46, olive: 14, eastern: 0.6, brown: 0.7, black: 0.7 };
 /** The same clothes and hair on the way to a lecture as in the hall. */
 export const CAMPUS_DRESS = {
-  // In the lecture theatres and at the project fair most hair is deep brown, with a few lighter heads among them.
-  hair: [
-    0x2d2420, 0x34261d, 0x3a291f, 0x452f20, 0x2a2422, 0x302825, 0x272120, 0x2c2523, 0x3f2a1b, 0x5a3c22, 0x2b1d15, 0x392a23, 0x291f19,
-    0x372820, 0x493023, 0x352621, 0x322120, 0x382d25, 0x392822, 0x30241e, 0x4c3325, 0x2a2321, 0x402c1f, 0x8a6238,
-  ],
   cuts: {
     ...TODAY_CUTS,
     woman: { ...TODAY_CUTS.woman, young: ['long straight', 'ponytail', 'long curls', 'half up', 'high bun', 'plait'] },
   },
   looks: wardrobeOf({ season: 'warm', city: 'turkish', most: 34, looks: STUDENT_LOOKS }),
-  ...{ characters: STAFF_LOOKS, city: 'turkish', seconds: STUDENT_SECONDS },
+  ...{ characters: STAFF_LOOKS, city: PEOPLES, seconds: STUDENT_SECONDS },
 };
 
 /**

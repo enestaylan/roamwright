@@ -44,7 +44,6 @@ import { createViewportSizer } from '../gpu/viewport.js';
 import { GRASS_WHOLE, growGrass } from '../plants/grass-about.js';
 import { createNewcomers } from '../loading/newcomers.js';
 import { createShaderWarmup } from '../loading/shader-warmup.js';
-import { viewInAddress } from '../../runtime/visitor/named-views.js';
 import { freeBefore, offRoads, openGround } from './open-ground.js';
 import { worldContract } from './world-contract.js';
 import { createWorldFilms, raiseWorldStage } from './world-films.js';
@@ -75,7 +74,7 @@ import { createWorldWorkers } from './world-workers.js';
 
 const LAST_STEPS = ['page', 'waiting', 'picture', 'first'], // of making a world, whatever its parts
   EYES = 1.7, // metres
-  FLIGHT = 12, // over the ground, where one begins on the wing
+  HOVER = 0.1, // over a walker's eyes, where one begins on the wing
   FIRST_FRAMES = 3; // drawn behind the title, so that all is on the card when it opens
 
 const STILL_AIR = { day: 1, rain: 0 };
@@ -112,7 +111,7 @@ const breath = () => new Promise(done => setTimeout(done)); // the page draws an
  *   rows and a `count` of how many more. Twenty unless given, where there are roads.
  * @param {{ name: string, x: number, z: number, kind?: string, desc?: string }[]} [options.places=[]] What has a name, for the map and the search.
  * @param {{ x: number, z: number, up?: number, look?: number[], fly?: boolean }} [options.start] Where the visitor begins, looking at
- *   `look` (`[x, z]`): on foot, or with `fly` on the wing, `up` metres over the ground. At the first road's end, looking along it, unless given.
+ *   `look` (`[x, z]`): on the wing just over the ground, or `up` metres over it, and with `fly: false` on foot. At the first road's end, looking along it, unless given.
  * @param {object | false | Function} [options.sky] For `createWorldSky`: `hour`, `dayMinutes`, `weather` ... Without a sky `build` brings the light, and
  *   there is neither `picture` nor `quality`.
  * @param {object | false | Function} [options.picture] For `createWorldPicture`; without it the scene is drawn as it is.
@@ -218,9 +217,8 @@ export async function createWorld(options = {}) {
   world.took = progress.took;
   const levels = createWorldLevels(),
     isWhole = !!openedByHand(id, { storage: host }); // the page was opened on a level that holds nothing back
-  world.followLevel = levels.follow;
-  world.crowdsAbout = levels.crowds;
-  world.nearby = new Set(); // who walks near the lens, a `createNearWalkers` of each crowd system
+  // `nearby`: who walks near the lens, a `createNearWalkers` of each crowd system
+  Object.assign(world, { followLevel: levels.follow, crowdsAbout: levels.crowds, nearby: new Set() });
   function enter() {
     hasEntered = true;
     drawn = 0;
@@ -252,7 +250,7 @@ export async function createWorld(options = {}) {
   }
   host.ROAMWRIGHT = worldContract(world, { page, isShown: () => hasEntered && drawn >= FIRST_FRAMES, draw: drawPicture });
   undo.push(() => delete host.ROAMWRIGHT);
-  world.free = freeBefore(given.views, { start, named: viewInAddress(host) });
+  world.free = freeBefore(given.views, { start, host });
   const standing = make();
   world.title =
     makes.title?.({
@@ -464,7 +462,7 @@ export async function createWorld(options = {}) {
   }
   // ── Who is there, and the page ──
   function stand(groundAt) {
-    camera.position.set(start.x, groundAt(start.x, start.z) + (start.up ?? (start.fly ? FLIGHT : EYES)), start.z);
+    camera.position.set(start.x, groundAt(start.x, start.z) + (start.up ?? (start.fly ? EYES + HOVER : EYES)), start.z);
     const [x, z] = start.look;
     camera.lookAt(x, groundAt(x, z) + EYES, z);
   }
@@ -571,9 +569,8 @@ export async function createWorld(options = {}) {
   const isBehind = () => world.title?.isOpen() && hasCome;
   function drawPicture(seconds) {
     if (world.picture) {
-      const { carryHistory, carryWalkers } = world.picture.pipeline.temporalAA;
-      world.bird?.carriedIn?.(carryHistory);
-      carryWalkers(world.nearby);
+      world.bird?.carriedIn?.(world.picture.pipeline.temporalAA.carryHistory);
+      world.picture.pipeline.temporalAA.carryWalkers(world.nearby);
       world.picture.draw(seconds);
     } else renderer.render(scene, camera);
   }

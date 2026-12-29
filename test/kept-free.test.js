@@ -111,5 +111,6 @@ test('a world keeps free what its opening view shows: the one its address names,
     opens = (rows, named) => freeBefore(rows && { views: rows }, { start, named });
   assert.ok(opens(views).holds(100, 2.8) && !opens(views).holds(100, -4) && opens(views, 'gate').holds(0, 45));
   assert.ok(opens(false).holds(0, 5));
-  assert.equal(freeBefore(false, { start: { ...start, fly: true } }), null);
+  assert.ok(freeBefore({ views }, { start, host: { location: { hash: '#view=gate' } } }).holds(0, 45));
+  assert.equal(freeBefore(false, { start: { ...start, up: 12 } }), null);
 });

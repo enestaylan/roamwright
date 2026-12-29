@@ -438,10 +438,11 @@ In `createWorld`, each by its name: `false` for none, an object of these options
 
 `createWorldNames` of `rendering/world/world-names.js`.
 
-| Option | What it is                      |
-| ------ | ------------------------------- |
-| `most` | How many are read at once.      |
-| `font` | As `createPlaceNames` takes it. |
+| Option    | What it is                                                                                                                     |
+| --------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| `most`    | How many are read at once.                                                                                                     |
+| `font`    | As `createPlaceNames` takes it.                                                                                                |
+| `streets` | Streets that are named as well, each along its line (`streetNameRows`); a place of the same name then stands on the map alone. |
 
 ### sound
 

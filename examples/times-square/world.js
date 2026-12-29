@@ -60,6 +60,7 @@ window.world = await createWorld({
   roads: STREETS.map(({ name, width, line }) => ({ name, width, line: readMapLine(line) })),
   land: given => createLaidLand({ ...given, ...ground, uniforms, material }),
   houses: () => ({ homes }),
+  names: { streets: STREETS.map(({ name, line }) => ({ name, line: readMapLine(line) })) },
   map: { colours: MAP_COLOURS, credits: [...CREDITS] },
   sky: { hour: views[0].hour, dayMinutes: 48, sees: 7500, palette: SKY },
   sound: { surfaceAt: () => 'stone', also: sound => square?.sound(sound) },
