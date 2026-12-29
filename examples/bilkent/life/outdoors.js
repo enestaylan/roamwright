@@ -20,7 +20,6 @@ import { HOUSES } from '../data/houses.js';
 import { PATHS, ROADS, STEPS, WATERS } from '../data/map.js';
 import { LEVELS } from '../levels.js';
 import { spots, views } from '../place.js';
-import { treePlaces } from '../planting.js';
 import { BOWL } from '../square.js';
 import { STOPS } from '../stops.js';
 import { BENCHES, ROUNDED } from '../things.js';
@@ -143,8 +142,7 @@ const nearOutline = (points, [x, z]) =>
     return Math.hypot(x - ax - dx * share, z - az - dz * share) < 4;
   });
 
-const SEED = 11, // the world's own: the trees stand by it
-  SITS_OUT = [[8.5, 0], [10, 0.6], [12, 1], [17.5, 1], [19.6, 0.4], [20.6, 0]]; // prettier-ignore
+const SITS_OUT = [[8.5, 0], [10, 0.6], [12, 1], [17.5, 1], [19.6, 0.4], [20.6, 0]]; // prettier-ignore
 const HEART = [-56, 8, -4, 68], // the square about the pool, where nobody finds a bench free by day
   benchStays = (within, groundAt) =>
     BENCHES.filter(({ x, z }) => isIn(within, x, z)).map(({ x, z, looks }) => ({
@@ -199,6 +197,11 @@ const STEEP = 0.16, // metres in a metre
 const beforeViews = views.map(view => keptBefore(view, { ...view.free, seconds: Infinity })).filter(Boolean),
   isInView = (x, z) => beforeViews.some(view => view.holds(x, z)),
   outOfViews = stays => stays.filter(({ spots: taken }) => !taken.some(({ x, z }) => isInView(x, z)));
+// Nor does anybody where a tree, a hedge or a lamp stands: each has room for half a body about it.
+const clearOf = (standing, stays) =>
+  outOfViews(stays).filter(
+    ({ spots: taken }) => !taken.some(spot => standing.some(({ x, z, r }) => Math.hypot(x - spot.x, z - spot.z) < r - 0.25)),
+  );
 const toLine = (line, x, z) =>
   line.slice(1).reduce((least, [bx, bz], i) => {
     const [ax, az] = line[i],
@@ -207,20 +210,14 @@ const toLine = (line, x, z) =>
     return Math.min(least, Math.hypot(x - ax - dx * share, z - az - dz * share));
   }, Infinity);
 const isAbout = ([x0, x1, z0, z1], x, z) => x > x0 - 3 && x < x1 + 3 && z > z0 - 3 && z < z1 + 3;
-function treesHere() {
-  const numbers = treePlaces(() => true, SEED),
-    trees = [];
-  for (let i = 0; i < numbers.length; i += 5) trees.push({ x: numbers[i], z: numbers[i + 2], r: 0.5 });
-  return trees;
-}
-function lawnStays(lawns, trees, groundAt) {
+function lawnStays(lawns, standing, groundAt) {
   return lawns.flatMap(({ area, count }, i) => {
     const points = readMapLine(area),
       [x0, x1, z0, z1] = boxOf(points),
-      near = trees.filter(({ x, z }) => isAbout([x0, x1, z0, z1], x, z)),
+      near = standing.filter(({ x, z }) => isAbout([x0, x1, z0, z1], x, z)),
       by = lanes.filter(({ line }) => line.some(([x, z], n) => n && x > x0 - 60 && x < x1 + 60 && z > z0 - 60 && z < z1 + 60));
     const isFree = (x, z) => {
-      if (near.some(tree => Math.hypot(tree.x - x, tree.z - z) < 1.9)) return false;
+      if (near.some(one => Math.hypot(one.x - x, one.z - z) < one.r + 1.4)) return false;
       if (barred.some(area_ => isInside(area_, x, z) || (x > area_.box[0] - 2 && x < area_.box[1] + 2 && z > area_.box[2] - 2 && z < area_.box[3] + 2 && toLine([...area_.points, area_.points[0]], x, z) < 1.8))) return false;
       if (by.some(({ line, half }) => toLine(line, x, z) < half + 1.7)) return false;
       const heights = [[1, 0], [-1, 0], [0, 1], [0, -1]].map(([dx, dz]) => groundAt(x + dx * FLAT, z + dz * FLAT));
@@ -270,16 +267,16 @@ const barriers = (flights, groundAt) =>
  * @param {(x: number, z: number) => number} landAt The ground's height, metres: on stairs, the step's.
  * @param {ReturnType<typeof import('./roads.js').startRoads>} shuttle The buses.
  * @param {object[]} flights The steps as they are laid in the ground (`campusGround`).
+ * @param {{ x: number, z: number, r: number }[]} standing What stands on that ground: trees, hedges, lamps (`standing.js`).
  * @returns {object[]} Options of `createPlacePeople`.
  */
-export function campusOutdoors(landAt, shuttle, flights) {
+export function campusOutdoors(landAt, shuttle, flights, standing) {
   const groundAt = heightOnFloors(landAt, aroundHouses);
   const [eyeX, , eyeZ] = views[0].eye,
     kept = [
       ...Object.values(spots).map(({ x, z, free }) => ({ x, z, r: free + 0.3 })),
       { x: eyeX - 0.6, z: eyeZ + 2, r: 4.4 }, // before the eye of whoever comes in
     ],
-    trees = treesHere(),
     bars = [...barriers(flights, groundAt), ...SHELTER_BENCH],
     [boarding, alighting] = shuttle.doors;
   const parts = PARTS.map(({ name, within, count, rings, crowded, lawns, wears }, i) => {
@@ -289,12 +286,12 @@ export function campusOutdoors(landAt, shuttle, flights) {
     return {
       ways: own,
       doors: isSquare ? [...doors, boarding, alighting] : doors,
-      stays: outOfViews([
+      stays: clearOf(standing, [
         ...benchStays(within, groundAt),
         ...flightStays(within, flights),
         ...ringStays(rings),
         ...withHim(within),
-        ...lawnStays(lawns, trees, groundAt),
+        ...lawnStays(lawns, standing, groundAt),
         ...(isSquare
           ? [
               ...rimStays(),
@@ -304,12 +301,7 @@ export function campusOutdoors(landAt, shuttle, flights) {
             ]
           : []),
       ]),
-      blocks: [
-        ...ROUNDED,
-        ...kept,
-        ...bars.filter(({ x, z }) => isIn(within, x, z)),
-        ...trees.filter(({ x, z }) => lawns.some(({ area }) => isAbout(boxOf(readMapLine(area)), x, z))),
-      ],
+      blocks: [...ROUNDED, ...kept, ...bars.filter(({ x, z }) => isIn(within, x, z)), ...standing.filter(({ x, z }) => isIn(within, x, z))],
       heightAt: isSquare ? (x, z) => shuttle.floorAt(x, z) ?? groundAt(x, z) : groundAt,
       isFree: (x, z) => !barred.some(area => isInside(area, x, z)),
       day: { out: OUT, stay: STAY },
@@ -342,7 +334,7 @@ export function campusOutdoors(landAt, shuttle, flights) {
       reserved,
       keeps: 2,
       seed: 713,
-      blocks: [...ROUNDED, ...kept, ...bars, ...rampWalls, ...trees, ...posts],
+      blocks: [...ROUNDED, ...kept, ...bars, ...rampWalls, ...standing, ...posts],
       isFree: (x, z) => inside(x, z) < 0,
       canStay: (x, z) => onRoad(x, z) < 0 && edges(x, z) < 0 && !isInView(x, z),
     });

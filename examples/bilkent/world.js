@@ -10,8 +10,7 @@ import { readBuilding } from 'roamwright/geometry/premises/building-plan.js';
 import { beginClosedHouses } from 'roamwright/geometry/premises/closed-squares.js';
 import { frontGlows } from 'roamwright/geometry/premises/front-glows.js';
 import { sstep } from 'roamwright/math/numbers/scalar.js';
-import { buildInSquares, solidsOfRows } from 'roamwright/geometry/towns/furnished-ways.js';
-import { createOutlineField } from 'roamwright/math/plane/outline-field.js';
+import { buildInSquares } from 'roamwright/geometry/towns/furnished-ways.js';
 import { insidePolygon } from 'roamwright/math/plane/polygon.js';
 import { addHouses } from 'roamwright/motion/solids/house-solids.js';
 import { createFlowerBeds } from 'roamwright/rendering/plants/flower-beds.js';
@@ -36,25 +35,23 @@ import { standWorldPremises } from 'roamwright/rendering/world/world-premises.js
 import { closedPlans } from './bodies.js';
 import { BUILDINGS, plans } from './buildings.js';
 import { buildQuarters } from './country.js';
-import { HOUSES } from './data/houses.js';
 import { CREDITS, WATERS } from './data/map.js';
 import { graduateStands } from './graduate-stands.js';
-import { furniture } from './furnished.js';
-import { campusGround, crossings, doorsOfCampus } from './ground.js';
-import { PLAIN } from './outskirts.js';
+import { campusGround } from './ground.js';
 import { places, views } from './place.js';
 import { plantCampus } from './planting.js';
 import { campusLife } from './life/people.js';
 import { HABITS } from './life/roads.js';
 import { BAYS, BY_ROADS, strewnByRoads, takenAt, weedsByRoads } from './roads.js';
+import { SEED, isOutside, outlines, standingOn } from './standing.js';
 import { founder } from './statue.js';
-import { FILLING, FLOODS, ROUNDED, buildThings, floatingThere, flowersAt, strewnThere } from './things.js';
+import { FILLING, FLOODS, buildThings, floatingThere, flowersAt, strewnThere } from './things.js';
 
 const OPEN_SKY = [1.18, 1.06, 0.93]; // what the light of the sky is multiplied by on walls and paving: no narrow street warms it
 const ground = campusGround(plans),
   light = cityUniforms({ skylight: OPEN_SKY, fans: ground.fans }), // of the ground, the houses, and whoever and whatever stands under the lamps
-  life = campusLife(views[0].hour, ground.flights, light),
-  outlines = [...HOUSES.map(({ line }) => readMapLine(line)), ...PLAIN.map(({ points }) => points)];
+  life = campusLife(views[0].hour, ground.flights, () => standing.blocks, light);
+let standing = null; // what stands on that ground, once it is laid
 
 const MAP_COLOURS = { low: [150, 166, 118], high: [186, 182, 140], house: [150, 118, 98], road: '#f7f4ea', street: '#fffdf6' };
 const drawMap = given =>
@@ -69,7 +66,6 @@ const drawMap = given =>
     credits: CREDITS,
   });
 
-const isHard = new Set(['asphalt', 'flags', 'setts', 'granite', 'concrete', 'tile', 'drain']);
 const DUSK = 0.3; // of a day's light in the rooms, below which the buses' lamps are lit
 // What people walk on in the square: leaves lie there, but not in the water.
 const isTrodden = land => {
@@ -79,9 +75,6 @@ const isTrodden = land => {
 };
 // a globe's light is a lantern's to the map of lights
 const lampOf = item => (item.kind === 'globe' ? { ...item, kind: 'lantern' } : item);
-// No grass grows in a house, and no tree.
-const houseAt = createOutlineField(outlines),
-  isOutside = (x, z) => houseAt(x, z) < 0;
 const SLOPES = { x: -470, z: -470, width: 940, depth: 940, step: 6 }; // the ground of the houses, whose height their lamps hang over
 let begun = null, // the houses nobody walks into, in the workers' hands
   frame = () => {},
@@ -102,14 +95,8 @@ function build(world) {
     faces = new CityFaces(),
     { lamps, solids } = buildThings(faces, land.groundAt),
     outskirts = new CityFaces(),
-    isOpen = (x, z) => isOutside(x, z) && !isHard.has(land.surfaceAt(x, z)),
-    furnished = furniture({ standing: ROUNDED, crossings: crossings(), isFree: isOpen }),
-    kept = [
-      ...[...furnished, ...ROUNDED].map(({ x, z }) => ({ x, z, r: 2 })),
-      ...crossings().map(({ x, z }) => ({ x, z, r: 7 })),
-      ...doorsOfCampus().map(({ x, z, nx, nz }) => ({ x: x + nx * 2.2, z: z + nz * 2.2, r: 3.6 })),
-    ],
-    trees = plantCampus(world, isOpen, kept);
+    { furnished } = standing,
+    trees = plantCampus(world, standing);
   const shut = standClosedHouses({ plans: closedPlans(Object.keys(BUILDINGS)), begun, kit, parent: group, spaces });
   group.add(cityMesh(faces, kit.outside));
   for (const square of buildInSquares(furnished, { heightAt: land.groundAt }))
@@ -148,7 +135,7 @@ function build(world) {
     shape: world.workers.run('statue shape', { name: 'founder' }),
   });
   group.add(statue.group);
-  addHouses(spaces, [...solids, ...statue.solids, ...solidsOfRows(furnished, { heightAt: land.groundAt })], { room: 0.2 });
+  addHouses(spaces, [...solids, ...statue.solids, ...standing.solids], { room: 0.2 });
   // the library is not walked into yet, but it is lit till late
   const lit = [...plans, ...closedPlans(Object.keys(BUILDINGS)).filter(({ name }) => name.startsWith('Kütüphane'))],
     fronts = lit.flatMap(plan => frontGlows(readBuilding(plan), { groundAt: land.groundAt })),
@@ -189,12 +176,14 @@ function build(world) {
 }
 
 window.world = await createWorld({
-  ...{ name: 'Bilkent University', seed: 11, places, views, build },
+  ...{ name: 'Bilkent University', seed: SEED, places, views, build },
   onFrame: (seconds, { people }) => frame(seconds, people),
   people: life.people,
-  land(given) {
+  async land(given) {
     begun = beginClosedHouses(given.workers);
-    return createLaidLand({ ...given, ...ground, uniforms: light, builders: given.workers });
+    const laid = await createLaidLand({ ...given, ...ground, uniforms: light, builders: given.workers });
+    standing = standingOn(laid);
+    return laid;
   },
   map: drawMap,
   grass: { clearAt: isOutside },
