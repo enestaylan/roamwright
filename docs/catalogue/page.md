@@ -955,7 +955,7 @@ import { createWorldTitle } from 'roamwright/rendering/world/world-title.js';
 
 const title = createWorldTitle({ name: 'Haven', sub: 'A small town by the water', enter: 'Enter', go: async bar => bar.show(1, 1, 'Raising the houses') });
 title.isOpen(); // true until the world stands
-title.joinSearch(search); // its button opens the world's own search over it, and what is found there is gone to as the visitor comes in
+title.joinSearch(null); // there is none here; given that of `createWorldSearch` its button opens it over the title, and what is found there is gone to as the visitor comes in
 ```
 
 **Gives back:** As `createTitleWays` gives it, and `tellKeys(rows)`, which puts the rows of the page's corner on it once the world knows them all; `joinSearch(search)`, which gives its search button the world's search (`createWorldSearch`), or takes the button away where there is none: pressed earlier it waits for it, and the title stays as long as the search is open; `over()`, for that search's own `over`.
