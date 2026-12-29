@@ -6,7 +6,7 @@ import { readMapLine } from 'roamwright/geometry/maps/map-features.js';
 import { doorsOut } from 'roamwright/geometry/premises/doors-out.js';
 import { doorInWall } from 'roamwright/motion/towns/place-spots.js';
 import law from '../buildings/b.js';
-import { libraryA, libraryB } from '../library.js';
+import { libraryA, libraryB } from '../data/library.js';
 import { plans } from '../buildings.js';
 import { AT_DOORS } from './hours.js';
 import { HOUSES } from '../data/houses.js';

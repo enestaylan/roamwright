@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { plans } from '../examples/bilkent/buildings.js';
 import { campusGround } from '../examples/bilkent/ground.js';
-import { crossing, libraryA, libraryB } from '../examples/bilkent/library.js';
+import { crossing, libraryA, libraryB } from '../examples/bilkent/data/library.js';
 import { places, views } from '../examples/bilkent/place.js';
 import { createWorldSearchIndex } from '../runtime/search/world-search.js';
 import { layCountry } from '../geometry/ground/laid-country.js';

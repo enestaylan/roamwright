@@ -13,11 +13,12 @@ import { insidePolygon } from 'roamwright/math/plane/polygon.js';
 import { doorGroups } from 'roamwright/motion/towns/door-groups.js';
 import { blocksOf, heightOnFloors } from 'roamwright/motion/towns/foot-blocks.js';
 import { joinWays } from 'roamwright/motion/towns/foot-net.js';
+import { keptBefore } from 'roamwright/motion/towns/kept-free.js';
 import { atChairs, placesOf } from 'roamwright/motion/towns/people-indoors.js';
 import { onBench, onFlight, ringOf, rowAlong, strewn } from 'roamwright/motion/towns/place-spots.js';
 import law, { around as garden } from '../buildings/b.js';
-import { keptBefore } from 'roamwright/motion/towns/kept-free.js';
 import { plans } from '../buildings.js';
+import { ON_A_BENCH, BY_LIBRARY } from '../data/furniture.js';
 import { HOUSES } from '../data/houses.js';
 import { PATHS, ROADS, STEPS, WATERS } from '../data/map.js';
 import { LEVELS } from '../levels.js';
@@ -32,8 +33,7 @@ import { OUTDOOR_POSTS } from './staff.js';
 import { waitForBus } from './shuttle.js';
 
 /** What hands are at on a bench or a rim, and on the steps. */
-const ON_A_BENCH = { chat: 5, phone: 3, drink: 3, read: 2, eat: 1.5, type: 1 },
-  ON_STEPS = { chat: 5, phone: 2, drink: 2.5, eat: 1.5, read: 1.5, write: 0.5 };
+const ON_STEPS = { chat: 5, phone: 2, drink: 2.5, eat: 1.5, read: 1.5, write: 0.5 };
 
 const library = placesOf(libraryPlan);
 // Cross the apron along the ramp and turn on its landing. A diagonal to the door meets the retaining wall.
@@ -183,11 +183,11 @@ const HEART = [-56, 8, -4, 68], // the square about the pool, where nobody finds
         z,
         y: groundAt(x, z),
         yaw: looks,
-        at: area ? { read: 4, phone: 2, write: 1 } : ON_A_BENCH,
-        count: area ? 1 : 2,
+        at: area === 'library green' ? BY_LIBRARY.at : ON_A_BENCH,
+        count: area === 'library green' ? BY_LIBRARY.count : 2,
         minutes: [5, 24],
       }),
-      busy: area ? 60 : isIn(HEART, x, z) ? 6 : 2,
+      busy: area === 'library green' ? BY_LIBRARY.busy : isIn(HEART, x, z) ? 6 : 2,
     }));
 
 // On the rim of the main pool, all round but for the arc at the terrace, and on the bowl of the science fountain.

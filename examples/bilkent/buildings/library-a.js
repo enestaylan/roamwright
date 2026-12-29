@@ -4,8 +4,9 @@
  * @module
  */
 import { roundPoint } from 'roamwright/geometry/premises/round-loggia.js';
+import { crossing, libraryA, DRUM_FLOORS } from '../data/library.js';
 import { forUse } from '../house-uses.js';
-import { crossing, libraryA, libraryPlan, passage, reading } from '../library.js';
+import { libraryPlan, passage, reading } from '../library.js';
 
 const { name, y, cellars, colour, storeys } = libraryA,
   OAK = 0x3f2a1c,
@@ -79,24 +80,11 @@ const ENTRANCE = [
     ],
   },
 ];
-const north = [
-  ['bindery', 'store', 'plant'],
-  ['archive', 'store', 'office'],
-  ['orientation', 'seminarRoom', 'office'],
-  ['librarian', 'office', 'office'],
-  ['silent', 'readingRoom', 'office'],
-];
-const south = [
-  ['stores', 'store', 'store'],
-  ['collection', 'readingRoom', 'office'],
-  ['coffee', 'cafe', 'office'],
-  ['periodicals', 'readingRoom', 'office'],
-  ['journals', 'readingRoom', 'office'],
-];
 
 // Both end stairs come up beside a passage running back to the landing.
-const wing = (end, [room, use, other], ground) => {
-  const way = end + 'Passage',
+const wing = (end, i) => {
+  const [room, use, other] = DRUM_FLOORS[i][end],
+    way = end + 'Passage',
     tower = end + 'Stair',
     front = end + 'Room',
     coffee = room === 'coffee',
@@ -124,7 +112,7 @@ const wing = (end, [room, use, other], ground) => {
                   at: [-13],
                   parts: [
                     { name: 'wc', ...forUse('washroom'), doors: [way] },
-                    { name: 'northOffice', use: ground ? 'computerRoom' : 'office', doors: [way] },
+                    { name: 'northOffice', use: i === cellars ? 'computerRoom' : 'office', doors: [way] },
                   ],
                 },
               ]
@@ -145,7 +133,7 @@ const landing = i => ({
   name: 'landing',
   wall: { surface: 'stone', colour: 0xafa48f, wear: 0.15 },
   lamps: { every: 2.8 },
-  doors: i === 2 ? [ENTRY] : i === 3 ? [{ at: crossing.from, ...passage }] : [],
+  doors: i === cellars ? [ENTRY] : i === cellars + 1 ? [{ at: crossing.from, ...passage }] : [],
   columns: {
     at: [
       [-8.6, -0.8],
@@ -157,13 +145,13 @@ const landing = i => ({
     colour: 0xc5b895,
   },
   things:
-    i === 2
+    i === cellars
       ? ENTRANCE
       : [
           { thing: 'paddedBench', places: [[-8.8, 9.85, Math.PI]] },
           { thing: 'journalRack', places: [[-5, 8.4, -EAST]] },
           { thing: 'pottedPlant', places: [[-14.7, 9]] },
-          ...(i === 3
+          ...(i === cellars + 1
             ? [
                 {
                   thing: 'roomSign',
@@ -178,15 +166,14 @@ const landing = i => ({
         ],
 });
 
-const halls = ['repositories', 'gallery', 'reference', 'studyHall', 'stacks'];
 const drum = i => ({
   cut: 'z',
   at: [-7, 10.8],
   parts: [
-    reading('northStacks', north[i][0]),
-    i === 1
+    reading('northStacks', DRUM_FLOORS[i].north[0]),
+    DRUM_FLOORS[i].hall === 'gallery'
       ? { name: 'gallery', use: 'gallery', doors: [{ to: 'landing', wide: 1.7, leaves: 2, along: 0.48 }] }
-      : reading(halls[i], 'landing', {
+      : reading(DRUM_FLOORS[i].hall, 'landing', {
           columns: {
             at: [
               [-27, -3.5],
@@ -199,7 +186,7 @@ const drum = i => ({
             colour: WHITE,
           },
         }),
-    reading('southStacks', south[i][0]),
+    reading('southStacks', DRUM_FLOORS[i].south[0]),
   ],
 });
 
@@ -248,10 +235,7 @@ export default {
     rooms: {
       cut: 'x',
       at: [-20.5],
-      parts: [
-        drum(i),
-        { cut: 'z', at: [-7, 10.8], parts: [wing('north', north[i], i === 2), landing(i), wing('south', south[i], i === 2)] },
-      ],
+      parts: [drum(i), { cut: 'z', at: [-7, 10.8], parts: [wing('north', i), landing(i), wing('south', i)] }],
     },
   })),
 };

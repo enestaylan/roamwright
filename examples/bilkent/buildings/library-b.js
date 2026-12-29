@@ -4,8 +4,9 @@
  * Outlines of both blocks from OpenStreetMap contributors, ODbL, straightened in the shared frame.
  * @module
  */
+import { crossing, libraryB, EAST_FLOORS, STUDY_ROWS } from '../data/library.js';
 import { forUse } from '../house-uses.js';
-import { crossing, libraryB, libraryPlan, passage, reading } from '../library.js';
+import { libraryPlan, passage, reading } from '../library.js';
 
 const { name, y, cellars, colour, storeys } = libraryB;
 const WHITE = 0xe7e5df,
@@ -48,20 +49,23 @@ const STAIRS = [
 ];
 
 // The multimedia floor has thirteen rooms for groups and four for screenings. They all open on the common hall.
-const groups = (first, many) => ({
-  cut: 'x',
-  into: many,
-  parts: Array.from({ length: many }, (_, i) => ({
-    name: 'group' + (first + i),
-    use: 'seminarRoom',
-    doors: [i === many - 1 ? (first === 1 ? 'northAisle' : 'southAisle') : 'multimedia'],
-  })),
-});
+const groups = end => {
+  const { first, many, aisle } = STUDY_ROWS[end];
+  return {
+    cut: 'x',
+    into: many,
+    parts: Array.from({ length: many }, (_, i) => ({
+      name: 'group' + (first + i),
+      use: 'seminarRoom',
+      doors: [i === many - 1 ? aisle : 'multimedia'],
+    })),
+  };
+};
 const media = {
   cut: 'z',
   at: [-4.8, 17.8],
   parts: [
-    groups(1, 6),
+    groups('north'),
     {
       cut: 'x',
       at: [36.4],
@@ -91,11 +95,9 @@ const media = {
         },
       ],
     },
-    groups(7, 7),
+    groups('south'),
   ],
 };
-const north = ['early', 'general', 'art', 'humanities'];
-const south = ['reserve', 'studyHall', 'artStudy'];
 // The side of the reserve hall is inferred. Its low oak counter meets the wall by the stacks.
 const WEST = -Math.PI / 2;
 const reserveDesk = {
@@ -126,62 +128,67 @@ const reserveDesk = {
     },
   ],
 };
-const sideRooms = ['store', 'office', 'office', 'cafe'];
-const west = i => ({
-  cut: 'z',
-  at: [8.6, 15.1],
-  parts: [
-    {
-      name: 'landing',
-      sides: { foyer: 'open' },
-      doors: i === 2 ? [{ at: crossing.to, ...passage }] : [],
-      things: [{ thing: 'paddedBench', places: [[4.25, 4.4, Math.PI / 2]] }],
-    },
-    { name: 'wc', ...forUse('washroom'), doors: ['foyer'] },
-    {
-      name: i === 3 ? 'mediaCafe' : i === 2 ? 'copyShop' : 'office',
-      ...forUse(sideRooms[i]),
-      doors: ['foyer'],
-      ...(i === 2 ? { things: [{ thing: 'widePrinter', places: [[5, 19, Math.PI / 2]] }] } : {}),
-    },
-  ],
-});
-const floor = i => ({
-  cut: 'z',
-  at: [-15.1, -9.8],
-  parts: [
-    reading(north[i], 'link'),
-    { name: 'link', sides: { foyer: 'open' }, things: [{ thing: 'journalRack', places: [[18.5, -12.1, Math.PI]] }] },
-    {
-      cut: 'x',
-      at: [8.5, 16],
-      parts: [
-        west(i),
-        {
-          name: 'foyer',
-          doors: i === 1 ? [ENTRY] : [],
-          things: [
-            {
-              thing: 'paddedBench',
-              places: [
-                [15.46, 14, -Math.PI / 2],
-                [15.46, 17, -Math.PI / 2],
-              ],
-            },
-            {
-              thing: 'pottedPlant',
-              places: [
-                [9.32, 21.8],
-                [15.12, 21.8],
-              ],
-            },
-          ],
-        },
-        i === 3 ? media : reading(south[i], 'foyer', i === 0 ? reserveDesk : undefined),
-      ],
-    },
-  ],
-});
+const west = i => {
+  const { west: name, use } = EAST_FLOORS[i];
+  return {
+    cut: 'z',
+    at: [8.6, 15.1],
+    parts: [
+      {
+        name: 'landing',
+        sides: { foyer: 'open' },
+        doors: i === cellars + 1 ? [{ at: crossing.to, ...passage }] : [],
+        things: [{ thing: 'paddedBench', places: [[4.25, 4.4, Math.PI / 2]] }],
+      },
+      { name: 'wc', ...forUse('washroom'), doors: ['foyer'] },
+      {
+        name,
+        ...forUse(use),
+        doors: ['foyer'],
+        ...(name === 'copyShop' ? { things: [{ thing: 'widePrinter', places: [[5, 19, Math.PI / 2]] }] } : {}),
+      },
+    ],
+  };
+};
+const floor = i => {
+  const { north, south } = EAST_FLOORS[i];
+  return {
+    cut: 'z',
+    at: [-15.1, -9.8],
+    parts: [
+      reading(north, 'link'),
+      { name: 'link', sides: { foyer: 'open' }, things: [{ thing: 'journalRack', places: [[18.5, -12.1, Math.PI]] }] },
+      {
+        cut: 'x',
+        at: [8.5, 16],
+        parts: [
+          west(i),
+          {
+            name: 'foyer',
+            doors: i === cellars ? [ENTRY] : [],
+            things: [
+              {
+                thing: 'paddedBench',
+                places: [
+                  [15.46, 14, -Math.PI / 2],
+                  [15.46, 17, -Math.PI / 2],
+                ],
+              },
+              {
+                thing: 'pottedPlant',
+                places: [
+                  [9.32, 21.8],
+                  [15.12, 21.8],
+                ],
+              },
+            ],
+          },
+          south === 'multimedia' ? media : reading(south, 'foyer', south === 'reserve' ? reserveDesk : undefined),
+        ],
+      },
+    ],
+  };
+};
 const GRID = { every: 2.35, width: 1.24, panes: [3, 7], sill: 0.25, head: 3.08, frame: WHITE, bar: 0.065, sunk: 0.24 };
 
 /** The east block has a stair at either end and a lift off the landing of the bridge. */
