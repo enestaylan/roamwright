@@ -3,6 +3,7 @@
  * stands beside it, on a base of its own parts with words cut into it. The years are on it: rain, green, dirt in its folds, places that hands have rubbed bright.
  *
  * ```js
+ * import * as THREE from 'three';
  * import { createStatue } from 'roamwright/rendering/people/statue.js';
  *
  * const poet = createStatue({
@@ -15,6 +16,7 @@
  * });
  * scene.add(poet.group);
  *
+ * const carvedLion = new THREE.Mesh(new THREE.CapsuleGeometry(0.4, 1.2).translate(0, 1, 0)); // any shape of yours
  * const lion = createStatue({ figure: carvedLion, stuff: 'marble', tall: 1.8, base: { sides: 4, slab: null }, age: 0.9 });
  * ```
  *

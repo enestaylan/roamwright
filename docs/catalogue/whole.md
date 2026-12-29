@@ -697,6 +697,7 @@ scene.add(strewn.group);
 `createStatue` of `rendering/people/statue.js`. A statue: a person of `createPerson` in their clothes, or any figure of yours, a beast, a group, cast in bronze or hewn in stone, at any height, with what stands beside it, on a base of its own parts with words cut into it. The years are on it: rain, green, dirt in its folds, places that hands have rubbed bright.
 
 ```js
+import * as THREE from 'three';
 import { createStatue } from 'roamwright/rendering/people/statue.js';
 
 const poet = createStatue({
@@ -709,6 +710,7 @@ const poet = createStatue({
 });
 scene.add(poet.group);
 
+const carvedLion = new THREE.Mesh(new THREE.CapsuleGeometry(0.4, 1.2).translate(0, 1, 0)); // any shape of yours
 const lion = createStatue({ figure: carvedLion, stuff: 'marble', tall: 1.8, base: { sides: 4, slab: null }, age: 0.9 });
 ```
 
@@ -1368,13 +1370,16 @@ severHead(new GeometryBuilder(), { skin: 0x8a7a70, hair: 0x2a2220 }, { name: 'th
 `statueJobs` of `rendering/people/statue-shape.js`. The shape of a statue before it is cast: a person in their clothes, or any figure, at rest, with what stands beside it, as one still shape. A dressed person takes seconds to make, so a page has it made on a worker.
 
 ```js
+import * as THREE from 'three';
 import { statueJobs } from 'roamwright/rendering/people/statue-shape.js';
 import { createStatue } from 'roamwright/rendering/people/statue.js';
 
-// in the world's worker, by names of your own
-attachWorker({ port: self, jobs: { ...worldJobs(), ...statueJobs({ poet }) } });
-// on the page: its base stands at once, and he stands on it as soon as he is made
-const statue = createStatue({ ...poet, shape: workers.run('statue shape', { name: 'poet' }) });
+// the statues of a world by names of your own; most have a `person` in place of a `figure`
+const statues = { sage: { figure: new THREE.Mesh(new THREE.CapsuleGeometry(0.3, 1.1).translate(0, 0.85, 0)), stuff: 'marble', tall: 2 } };
+// the world's worker does it with the rest of its work: `attachWorker({ port: self, jobs: { ...worldJobs(), ...jobs } })`
+const jobs = statueJobs(statues);
+// and the page asks for it by `world.workers.run('statue shape', { name: 'sage' })`: the base stands at once, the figure on it as soon as it is made
+const statue = createStatue({ ...statues.sage, shape: Promise.resolve(jobs['statue shape']({ name: 'sage' })) });
 await statue.ready;
 ```
 

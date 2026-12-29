@@ -623,8 +623,10 @@ const stride = 65,
 `createMonumentMaterial` of `rendering/materials/monument-material.js`. What monuments are made of, as years in the open leave it: bronze that has gone green where rain runs down it and shines where hands touch it, copper that is green all over, marble and limestone with grey under every fold, polished or rough granite, gilding. The weather finds its own places: it lies on what faces the sky, runs down what is upright, keeps in hollows and leaves edges bright. For anything that stands still.
 
 ```js
+import * as THREE from 'three';
 import { createMonumentMaterial } from 'roamwright/rendering/materials/monument-material.js';
 
+const geometry = new THREE.CapsuleGeometry(0.4, 1.2);
 const lion = new THREE.Mesh(geometry, createMonumentMaterial('marble', { age: 0.8 }));
 const bull = new THREE.Mesh(geometry, createMonumentMaterial('bronze', { touched: [{ x: 0, y: 1.1, z: 2.2, r: 0.3 }] })); // its nose, in the world
 ```

@@ -5,7 +5,8 @@
  * import { ironCover, slotDrain } from 'roamwright/geometry/ground/drains.js';
  * import { layGround } from 'roamwright/geometry/ground/laid-ground.js';
  *
- * layGround({ areas: [paving, ...slotDrain([[-20, 4], [20, 4]], { y: 0 }), ...ironCover(3, 8, { y: 0 })], rect });
+ * const paving = { points: [[-20, 0], [-20, 12], [20, 12], [20, 0]], y: 0, surface: 'flags', colour: 0x9a948b };
+ * layGround({ areas: [paving, ...slotDrain([[-20, 4], [20, 4]], { y: 0 }), ...ironCover(3, 8, { y: 0 })], rect: { x0: -24, z0: -4, x1: 24, z1: 16 } });
  * ```
  *
  * @level part

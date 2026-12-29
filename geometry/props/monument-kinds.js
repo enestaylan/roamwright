@@ -9,10 +9,35 @@ import { letterRow } from './stroke-letters.js';
 
 const GILT = 0xc9a24a;
 
+// The room a base takes is that of the broadest of its parts, and the height of all: a word said of the whole goes to every part that does not say its own, and null is none.
+const roomOfBase = told => {
+  const own = (name, part, word, usual) => (told[name] === null ? 0 : (told[name]?.[word] ?? told[word] ?? usual ?? part.takes[word][0])),
+    count = own('steps', roundSteps, 'count', 0),
+    wides = [
+      count && own('steps', roundSteps, 'wide'),
+      own('foot', spreadFoot, 'wide'),
+      own('shaft', dressedShaft, 'wide'),
+      own('slab', dressedShaft, 'wide', 0.95),
+    ],
+    wide = Math.max(...wides);
+  return {
+    wide,
+    deep: wide * (told.deep ?? 1),
+    high:
+      count * own('steps', roundSteps, 'riser') +
+      own('foot', spreadFoot, 'high') +
+      own('shaft', dressedShaft, 'high') +
+      own('shaft', dressedShaft, 'neck') +
+      own('slab', dressedShaft, 'high', 0.15) +
+      own('slab', dressedShaft, 'neck', 0),
+  };
+};
+
 /** @type {Object<string, { title: string, usual?: object, hangs?: boolean, recipe: object }>} By name, as `buildThing` takes them. */
 export const MONUMENT = {
   monumentBase: {
     title: 'What a statue stands on',
+    takesRoom: roomOfBase,
     recipe: {
       steps: { part: roundSteps, count: 0 },
       foot: { part: spreadFoot, on: 'steps.top' },
@@ -23,5 +48,10 @@ export const MONUMENT = {
       sideWords: { part: letterRow, on: 'foot.left', text: '', high: 0.032, fit: 1.05, color: GILT, of: 'cloth' },
     },
   },
-  stonePillar: { title: 'Pillar', usual: { wide: 0.42, high: 1.3, neck: 0 }, recipe: { shaft: { part: dressedShaft } } },
+  stonePillar: {
+    title: 'Pillar',
+    takesRoom: ({ wide, high, neck, deep = 1 }) => ({ wide, deep: wide * deep, high: high + neck }),
+    usual: { wide: 0.42, high: 1.3, neck: 0 },
+    recipe: { shaft: { part: dressedShaft } },
+  },
 };

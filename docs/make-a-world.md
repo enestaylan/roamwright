@@ -558,6 +558,7 @@ People, animals, tools, ships, carts and houses to add are in the [catalogue](ca
 ```js
 import { createStrewnPaving } from 'roamwright/rendering/land/strewn-paving.js';
 
+const square = [[-9, -9], [-9, 9], [9, 9], [9, -9]];
 world.worldGroup.add(
   createStrewnPaving({
     groundAt: world.land.groundAt,
@@ -567,11 +568,13 @@ world.worldGroup.add(
 );
 ```
 
-**A monument** is one call, `createStatue`: whom it shows in the words of a person, or any figure of yours, what it is cast in or hewn from (`bronze`, `copper`, `marble`, `limestone`, `granite`, `gilding`), how tall and how old, what is beside it, and its base (`monumentBase`: `steps`, `foot`, `shaft`, `slab`, `name`, `words`, each a part with its own measures, or null for none). A dressed person takes a second or more to make: have a worker do it (`statueJobs`), and the base stands meanwhile.
+**A monument** is one call, `createStatue`: whom it shows in the words of a person, or any figure of yours, what it is cast in or hewn from (`bronze`, `copper`, `marble`, `limestone`, `granite`, `gilding`), how tall and how old, what is beside it, and its base (`monumentBase`: `steps`, `foot`, `shaft`, `slab`, `name`, `words`, each a part with its own measures; null leaves out one that nothing else stands on, as the slab). A dressed person takes a second or more to make: have a worker do it (`statueJobs`), and the base stands meanwhile.
 
 ```js
+import * as THREE from 'three';
 import { createStatue } from 'roamwright/rendering/people/statue.js';
 
+const urn = new THREE.Mesh(new THREE.LatheGeometry([[0.12, 0], [0.3, 0.3], [0.36, 0.6], [0.2, 0.9], [0.28, 1]].map(([r, y]) => new THREE.Vector2(r, y)), 32));
 const column = createStatue({ figure: urn, stuff: 'marble', tall: 1.1, age: 0.9, base: { sides: 32, steps: { count: 2 }, shaft: { high: 2.2 }, slab: null } });
 world.worldGroup.add(column.group);
 ```

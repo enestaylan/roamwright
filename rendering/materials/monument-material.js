@@ -4,8 +4,10 @@
  * faces the sky, runs down what is upright, keeps in hollows and leaves edges bright. For anything that stands still.
  *
  * ```js
+ * import * as THREE from 'three';
  * import { createMonumentMaterial } from 'roamwright/rendering/materials/monument-material.js';
  *
+ * const geometry = new THREE.CapsuleGeometry(0.4, 1.2);
  * const lion = new THREE.Mesh(geometry, createMonumentMaterial('marble', { age: 0.8 }));
  * const bull = new THREE.Mesh(geometry, createMonumentMaterial('bronze', { touched: [{ x: 0, y: 1.1, z: 2.2, r: 0.3 }] })); // its nose, in the world
  * ```

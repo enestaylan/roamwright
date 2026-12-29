@@ -3,13 +3,16 @@
  * person takes seconds to make, so a page has it made on a worker.
  *
  * ```js
+ * import * as THREE from 'three';
  * import { statueJobs } from 'roamwright/rendering/people/statue-shape.js';
  * import { createStatue } from 'roamwright/rendering/people/statue.js';
  *
- * // in the world's worker, by names of your own
- * attachWorker({ port: self, jobs: { ...worldJobs(), ...statueJobs({ poet }) } });
- * // on the page: its base stands at once, and he stands on it as soon as he is made
- * const statue = createStatue({ ...poet, shape: workers.run('statue shape', { name: 'poet' }) });
+ * // the statues of a world by names of your own; most have a `person` in place of a `figure`
+ * const statues = { sage: { figure: new THREE.Mesh(new THREE.CapsuleGeometry(0.3, 1.1).translate(0, 0.85, 0)), stuff: 'marble', tall: 2 } };
+ * // the world's worker does it with the rest of its work: `attachWorker({ port: self, jobs: { ...worldJobs(), ...jobs } })`
+ * const jobs = statueJobs(statues);
+ * // and the page asks for it by `world.workers.run('statue shape', { name: 'sage' })`: the base stands at once, the figure on it as soon as it is made
+ * const statue = createStatue({ ...statues.sage, shape: Promise.resolve(jobs['statue shape']({ name: 'sage' })) });
  * await statue.ready;
  * ```
  *

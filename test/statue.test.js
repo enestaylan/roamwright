@@ -3,6 +3,8 @@ import test from 'node:test';
 import * as THREE from 'three';
 import { GeometryBuilder } from '../geometry/builder/builder.js';
 import { dressedShaft, roundSteps, spreadFoot } from '../geometry/props/monument-parts.js';
+import { MONUMENT } from '../geometry/props/monument-kinds.js';
+import { roomOf } from '../geometry/props/spread.js';
 import { buildThing } from '../geometry/props/thing-kinds.js';
 import { MONUMENT_STUFFS, createMonumentMaterial } from '../rendering/materials/monument-material.js';
 import { statueJobs, stillShape } from '../rendering/people/statue-shape.js';
@@ -95,4 +97,26 @@ test('a figure that stands mirrored, as a person does, still shows its outside',
   mirrored.scale.x = -1;
   isNear(volumeOf(stillShape(block(1, 2, 0.5))), 1);
   isNear(volumeOf(stillShape(mirrored)), 1);
+});
+
+test('a base and a pillar take the room they say, however they are told', () => {
+  for (const [thing, told] of [
+    ['monumentBase', {}],
+    ['monumentBase', { steps: { count: 3 } }],
+    ['monumentBase', { steps: { count: 2, wide: 3, riser: 0.2 }, foot: { wide: 1.8 }, slab: null }],
+    ['monumentBase', { deep: 1.5, shaft: { wide: 1.3, high: 2 } }],
+    ['monumentBase', { shaft: { wide: 2 }, slab: { wide: 1, high: 0.3 } }],
+    ['monumentBase', { shaft: null, slab: null, name: null }],
+    ['stonePillar', {}],
+    ['stonePillar', { wide: 0.6, high: 0.9, deep: 2 }],
+  ]) {
+    const builder = new GeometryBuilder();
+    buildThing(builder, thing, told);
+    const geometry = builder.build();
+    geometry.computeBoundingBox();
+    const { x, y, z } = geometry.boundingBox.getSize(new THREE.Vector3()),
+      { wide, deep, high } = roomOf(MONUMENT[thing], told),
+      said = `${thing} ${JSON.stringify(told)}`;
+    for (const [is, says, name] of [[x, wide, 'wide'], [z, deep, 'deep'], [y, high, 'high']]) assert.ok(Math.abs(is - says) < 0.03, `${said} is ${is} ${name} and says ${says}`); // prettier-ignore
+  }
 });
