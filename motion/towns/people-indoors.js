@@ -11,6 +11,7 @@
  * const rows = [
  *   { room: 'class', does: 'lecture', share: 0.7, hours: [[8.4, 0], [8.5, 1], [12.3, 1], [12.4, 0]] },
  *   { does: 'pass', many: 12 }, // along the corridor
+ *   // { room: 'cafe', does: 'wait', line: [[2, 4], [6, 4]], serves: 25 }, a queue from its counter back
  * ];
  * const storeys = peopleIndoors(building, rows, { seed: 3 }).map(options => createPlacePeople(options));
  * ```
@@ -71,7 +72,8 @@ const SEAT_BACK = 0.1, // metres behind the middle of a seat that somebody is pu
   TABLE = 0.75, // metres ahead of a seat to the middle of its table,
   SAME_SPOT = 0.62, // and how near one another the spots two look at are, at one table
   DOORWAY = 0.7, // metres inside a door at which one has come in
-  AISLE = 1.5, // metres broad a way told for a room is
+  AISLE = 1.5, // metres broad a line told for a shop is, for two with trolleys
+  ON_IT = 0.05, // metres from a line within which a door lies on it
   AT_TILL = 1.35, // metres from one to the next in a line with trolleys
   CLEAR = 0.12, // metres from a thing within which nobody stands
   PASSAGES = new Set(['corridor', 'studyCorridor']), // of the uses of a room, those one goes through
@@ -174,6 +176,29 @@ function waysOfBox({ x, z, yaw, wide, deep, doors: hung }, isFurnished, open) {
   };
 }
 
+// The place on a line nearest to another place.
+const nearestOn = (line, [x, z]) =>
+  line.slice(1).reduce((best, [bx, bz], i) => {
+    const [ax, az] = line[i],
+      [dx, dz] = [bx - ax, bz - az],
+      share = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz || 1))),
+      at = [ax + dx * share, az + dz * share];
+    return Math.hypot(at[0] - x, at[1] - z) < Math.hypot(best[0] - x, best[1] - z) ? at : best;
+  }, line[0]);
+
+// Where one goes through a door: in its middle, or at each of the doorways of the glass front it stands in.
+const passagesOf = ({ x, z, ax, az, ways = [{ off: 0 }] }) => ways.map(({ off }) => [x + ax * off, z + az * off]);
+
+// The lines a row tells one walks along in its room, each door joined to the nearest of them.
+function waysAlong(lines, doors, width) {
+  const near = spot =>
+    lines.map(line => nearestOn(line, spot)).reduce((best, at) => (lengthOf([at, spot]) < lengthOf([best, spot]) ? at : best));
+  return lines.map((line, i) => ({
+    ...{ line, width, taps: i ? [] : doors.map(door => [near(door), door]).filter(tap => lengthOf(tap) > ON_IT) },
+    into: (x, z) => [near([x, z])],
+  }));
+}
+
 // The points of two lines that are next to one another.
 const shortest = (one, other) =>
   one.flatMap(from => other.map(to => [from, to])).reduce((best, pair) => (lengthOf(pair) < lengthOf(best) ? pair : best));
@@ -218,6 +243,32 @@ function dayOf(seated, passes) {
   };
 }
 
+// Lines told of one room that no way joins, as those before a row of tills and the one behind it: the shortest way from each to the first, past what stands between.
+function linksBetween(lines, ways, isOpen) {
+  if (lines.length < 2) return [];
+  const net = footNet(joinWays(ways)),
+    { nearest } = createFootRoutes(net),
+    islands = islandsOf(net),
+    parts = new Map();
+  for (const line of lines) {
+    const island = islands.of[nearest(...line[0]).link];
+    parts.set(island, [...(parts.get(island) ?? []), ...line]);
+  }
+  const [joined, ...others] = parts.values();
+  return others.flatMap(points => {
+    const link = points
+      .flatMap(from => joined.map(to => [from, to]))
+      .sort((a, b) => lengthOf(a) - lengthOf(b))
+      .find(pair => isOpenAlong(pair, isOpen));
+    if (link) joined.push(...points);
+    return link ? [{ line: link, width: 1 }] : [];
+  });
+}
+function isOpenAlong([[ax, az], [bx, bz]], isOpen) {
+  const count = Math.ceil(Math.hypot(bx - ax, bz - az) / ROOM);
+  return Array.from({ length: count + 1 }, (_, i) => i / Math.max(1, count)).every(t => isOpen(ax + (bx - ax) * t, az + (bz - az) * t));
+}
+
 // The parts of a storey no way leads between, a clinic beside a café: each has its own ways, doors, seats and hours. Where only one way leads in, one goes out by it too.
 function partsOf(ways, { doors, stays, seated, passes, queues, posts }) {
   const net = footNet(ways),
@@ -251,10 +302,10 @@ function partsOf(ways, { doors, stays, seated, passes, queues, posts }) {
  * Finds where people are in a house, as plain data that a worker can hand over: reading its rooms takes some tenths of a second, which no page that is drawn has the time for.
  *
  * @param {ReturnType<typeof import('../../geometry/premises/building-plan.js').readBuilding>} building
- * @param {{ storey?: number, room?: string, does?: string | Record<string, number>, line?: number[][], serves?: number, spots?: number[][], rest?: string, busy?: number, isAlone?: boolean, isApart?: boolean, works?: string, share?: number, many?: number, minutes?: number[], hours?: number | [number, number][], seats?: string[], ways?: number[][][], teacher?: string, staff?: boolean }[]} rows Each a `room` by its name on a
+ * @param {{ storey?: number, room?: string, does?: string | Record<string, number>, line?: number[][], serves?: number, spots?: number[][], rest?: string, busy?: number, isAlone?: boolean, isApart?: boolean, works?: string, share?: number, many?: number, minutes?: number[], hours?: number | [number, number][], seats?: string[], along?: number[][][], teacher?: string, staff?: boolean }[]} rows Each a `room` by its name on a
  *   `storey` (0, the ground floor, unless told), what they do there, a word of `INDOORS` or its own weights, and what `share` of the seats is taken or how `many` people there are; `hours` when,
- *   as `shareAt` reads them; `seats` only on these things. Who does `shop` stands before the shelves and counters of the room and waits at its tills (the `stands` of its things); `ways`, lines `[[x, z], ...]` in the plan's own metres, are where one walks in a room, in place of the
- *   way along its front: the aisles of a market. `[]` where the ways told with another room go on through this one. A row that `does: 'pass'` tells how many go along the corridors at its `hours`, and with a `room` and its `ways` only where one goes there.
+ *   as `shareAt` reads them; `seats` only on these things. Who does `shop` stands before the shelves and counters of the room and waits at its tills (the `stands` of its things); `along`, lines `[[x, z], ...]` in the plan's own metres, are where one walks in a room, in place of the
+ *   way along its front: of a room of a shape, or with things in it that the plain ones would go through, or the aisles of a market. Two that no way joins, before a row of tills and behind it, get the shortest way between them. `[]` where the lines told with another room go on through this one. A row that `does: 'pass'` tells how many go along the corridors at its `hours`, and with a `room` and its `along` only where one goes there.
  *   In place of the seats a row tells `spots`, `[x, z, yaw, height]` in the plan's metres, and how they `rest` there (`look`, `talk`, `ground`, `cross`); or the `line` people wait in, from the counter back, and how many seconds each is served, `serves`.
  *   Behind the counters and at the tills of each room so named somebody works, as long as anyone comes; not with `staff: false`.
  *   With a `teacher`, the name of a look, somebody stands before those who sit there and at the board, at the same hours.
@@ -296,6 +347,7 @@ export function readIndoors(building, rows, { seed = 0, doings = INDOORS, kinds 
       posts = [],
       blocks = [],
       walls = [],
+      toldLines = [], // of each room, the lines told for it
       raised = []; // what is walked on over the storey's floor: a room's raised part, the rows of a hall
     const seated = [],
       fittedRooms = [],
@@ -334,14 +386,18 @@ export function readIndoors(building, rows, { seed = 0, doings = INDOORS, kinds 
         const gap = openings.get(wall);
         if (gap) open.push(gap);
       }
-      const led = here.filter(row => row.room === room.name && row.ways),
-        aisles = led.flatMap(({ ways: own }) => own),
-        lines = led.length ? [] : boxes.slice(0, isPassage ? 3 : 1).map((box, i) => waysOfBox(box, !isPassage, i ? [] : open));
-      for (const line of aisles) ways.push({ line: line.map(([px, pz]) => put(px, pz)), width: AISLE });
+      const led = here.filter(row => row.room === room.name && row.along),
+        along = led.length ? led.flatMap(row => row.along) : null,
+        hung = building.doors.filter(({ a, b }) => a === room.id || b === room.id).flatMap(passagesOf),
+        isShop = led.some(({ does }) => doings[does]?.at === null),
+        lines = along
+          ? waysAlong(along, [...hung, ...open], isShop ? AISLE : 1)
+          : boxes.slice(0, isPassage ? 3 : 1).map((box, i) => waysOfBox(box, !isPassage, i ? [] : open));
+      if (along) toldLines.push(lines.map(({ line }) => line.map(([px, pz]) => put(px, pz))));
       lines.forEach(({ line, width, taps }, i) => {
         ways.push({ line: line.map(([px, pz]) => put(px, pz)), width });
         // (a room of two boxes: its doors are reached from the larger, and the others from there)
-        const links = i ? [shortest(line, lines[0].line)] : taps;
+        const links = i && !along ? [shortest(line, lines[0].line)] : taps;
         for (const link of links) ways.push({ line: link.map(([px, pz]) => put(px, pz)), width: 1 });
       });
       const staffed = here.find(({ room: name, does, staff }) => name === room.name && does !== 'pass' && staff !== false);
@@ -465,13 +521,14 @@ export function readIndoors(building, rows, { seed = 0, doings = INDOORS, kinds 
             hours: row.hours,
           });
     }
+    for (const lines of toldLines) ways.push(...linksBetween(lines, ways, (x, z) => !field || field.clear(x, z, building.y + y, ROOM)));
     const passes = here.filter(({ does }) => does === 'pass').map(({ many = 12, hours }) => ({ many, hours }));
-    for (const { a, b, x, z, nx, nz, isOuter, storey: on } of building.doors) {
-      if (on !== storey || !isOuter) continue;
+    for (const door of building.doors) {
+      const { a, b, nx, nz, isOuter, barred, storey: on } = door;
+      if (on !== storey || !isOuter || barred) continue; // (nobody comes by one that is shut for good)
       const side = a === null ? 1 : b === null ? -1 : 0,
-        yaw = Math.atan2(nx * side, nz * side),
-        [px, pz] = put(x, z);
-      if (side) doors.push({ x: px, z: pz, yaw: yaw + building.turn, behind: -DOORWAY, busy: 2 });
+        yaw = Math.atan2(nx * side, nz * side) + building.turn;
+      if (side) for (const [x, z] of passagesOf(door).map(spot => put(...spot))) doors.push({ x, z, yaw, behind: -DOORWAY, busy: 2 });
     }
     // up the stairs of this storey, and down those that come up to it
     for (const { room, above, mouth, storey: on } of building.stairs) {

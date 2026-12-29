@@ -213,6 +213,7 @@ export const MARKET = {
   },
   pricePoster: {
     title: 'Poster with a price',
+    hangs: true,
     bars: false,
     usual: { wide: 0.6, high: 0.84, thick: 0.012, drop: 0.9, head: 0.24, color: 0xf6d13c, band: 0xb3262b },
     recipe: {
@@ -223,10 +224,11 @@ export const MARKET = {
   },
   departmentBand: {
     title: 'Name of a department along a wall',
+    hangs: true,
     bars: false,
     recipe: { band: { part: wallBand }, words: words('band.name', { high: 0.28, fit: 5, stroke: 0.17, out: 0.02, color: 0x24493a }) },
   },
-  crossSign: { title: "Chemist's lit cross", bars: false, recipe: { sign: { part: crossSign } } },
+  crossSign: { title: "Chemist's lit cross", hangs: true, bars: false, recipe: { sign: { part: crossSign } } },
   bankMachine: {
     title: "Bank's machine",
     stands: [{ side: 'front', does: { pick: 5, rest: 1 } }],

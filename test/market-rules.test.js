@@ -40,7 +40,7 @@ test('shelves and tills by rule leave every way through a market open, and someb
       }),
       ways = [...aisles.ways, ...tills.ways],
       { solids } = openAt(building, building.rooms[0]),
-      [people] = peopleIndoors(building, [{ room: 'market', does: 'shop', share: 0.3, ways }]);
+      [people] = peopleIndoors(building, [{ room: 'market', does: 'shop', share: 0.3, along: ways }]);
     assert.equal(aisles.aisles.length, told.count - 1);
     assert.ok(solids.length >= told.count * told.blocks.length + line.count);
     for (const [from, to] of ways)

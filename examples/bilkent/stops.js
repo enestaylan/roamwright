@@ -2,20 +2,15 @@
  * The ring road, the stops of the campus shuttle on it, and the green shelters where people wait. "Tunus", below the main square, is the long one.
  * @module
  */
-import { smoothRoads } from 'roamwright/geometry/ground/smooth-roads.js';
 import { readMapLine } from 'roamwright/geometry/maps/map-features.js';
 import { buildStop, stopPaving, stopPlaces, stopSolids } from 'roamwright/geometry/towns/street-stop.js';
+import { nearestOnLine } from 'roamwright/math/plane/along-line.js';
 import { AVENUE_WALK } from './data/avenue.js';
-import { ENGINEERING, LIBRARY, STOPS_ON_RING, TURNS } from './data/stops.js';
+import { ENGINEERING, LIBRARY, STOPS_ON_RING } from './data/stops.js';
 import { campusRoute } from './outskirts.js';
 
-const around = [
-  ...campusRoute(({ ring }) => ring - 1).slice(0, -1),
-  ...readMapLine(TURNS),
-  ...campusRoute(({ ring }) => (ring === 1 ? 1 : 0)).slice(1),
-];
-/** The way the shuttle goes round, `[x, z]`, on the bends of the roads: down past the library, round by the rectorate and back up past the car parks. */
-export const RING = smoothRoads([{ line: around, width: 7 }])[0].line;
+/** The way the shuttle goes round, `[x, z]`: down past the library, round by the rectorate and back up past the car parks. */
+export const RING = campusRoute(road => road.ring);
 
 const HALF = 3.5, // of the road, metres
   PAD = { width: 5.4, over: 2.5, off: HALF + 2.75 },
@@ -43,20 +38,9 @@ function at(s, off) {
     on = s - gone[i - 1];
   return { x: ax + ux * on - uz * off, z: az + uz * on + ux * off, ux, uz };
 }
-function nearestOnRing([x, z]) {
-  let [best, least] = [0, Infinity];
-  for (let s = 1, i = 1; s < gone.at(-1); s += 0.5) {
-    while (gone[i] < s) i++;
-    const [[ax, az], [bx, bz]] = [RING[i - 1], RING[i]],
-      share = (s - gone[i - 1]) / (gone[i] - gone[i - 1]),
-      off = Math.hypot(ax + (bx - ax) * share - x, az + (bz - az) * share - z);
-    if (off < least) [best, least] = [s, off];
-  }
-  return best;
-}
 
 const stops = readMapLine(STOPS_ON_RING).map((point, i) => {
-  const station = nearestOnRing(point),
+  const station = nearestOnLine(RING, ...point).along,
     // At the library a strip of parallel parking separates the walk from the through lane.
     parking = point.join() === LIBRARY ? 2.95 : 0,
     // How much narrower the walk becomes at each end of the slab, where the parking kerb bends.

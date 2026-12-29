@@ -19,7 +19,7 @@ import {
   SIDE_STREETS,
   STONE_CHANGES,
 } from '../data/avenue.js';
-import { LIBRARY_BAYS, LIBRARY_DRIVE, roadSheet } from '../outskirts.js';
+import { LIBRARY_BAYS, LIBRARY_DRIVE, ROUND_ROADS, roadSheet } from '../outskirts.js';
 import { LIBRARY_BED } from './library-bed.js';
 import { signalCrossings } from './junctions.js';
 import { medianBed } from './median.js';
@@ -64,13 +64,24 @@ const APRONS = [
 ]; // prettier-ignore
 // The overhead views show the uphill crossing above the island, then the pair by the bus shelters and the crossing beside the library.
 const ENGINEERING = [-17.2, -416.8],
-  SPLITTER = [-4, -405];
+  SPLITTER = [-4, -405],
+  AT_KERB = 1; // metres past the edge of a carriageway its kerb may lie, round the corners
 
 /**
  * @param {number[][]} line A closed kerb of the road sheet, in metres.
  * @returns {boolean} Whether it carries one of the two continuous yellow rings above the library.
  */
 export const hasPaintedRing = line => polygonArea(line) < 0 && [ENGINEERING, SPLITTER].some(point => insidePolygon(line, ...point));
+
+/**
+ * @param {number[][]} line A closed kerb of the road sheet, in metres.
+ * @returns {boolean} Whether it goes round a reservation or an island of the avenue, whose ground is told here and is grass where nothing is.
+ */
+export function isReservation(line) {
+  if (polygonArea(line) >= 0) return false;
+  const isAtKerb = point => ROUND_ROADS.some(road => road.isAvenue && nearestOnLine(road.line, ...point).away < road.width / 2 + AT_KERB);
+  return line.filter(isAtKerb).length > line.length / 2; // (the rest is where another road comes in, or its nose)
+}
 
 /**
  * @param {number[][]} line The carriageway going towards the campus.

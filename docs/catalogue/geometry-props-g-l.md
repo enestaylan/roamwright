@@ -568,6 +568,7 @@ import { displayShelves, shelfGoods } from 'roamwright/geometry/props/goods-shel
 const { boards } = displayShelves(into, { sides: 2, goods: null }); // bare ones, to be filled shelf by shelf
 shelfGoods(into, { at: boards[0].at, fits: boards[0], goods: 'books' });
 displayShelves(into, { goods: 'bottles', wide: 1.2, high: 2, metal: 0x4a3626 }); // a wine merchant's
+displayShelves(into, { wide: 1.8, bays: 0.9, says: ['TEA', 'COFFEE'], sign: 0x1f3b30 }); // with a name over each stretch
 ```
 
 ## Something to hold that is neither a tool nor a weapon

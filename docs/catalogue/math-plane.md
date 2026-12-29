@@ -138,7 +138,7 @@ const pool = softCorners([[0, 0], [5, 0], [6, 0.2], [7, 0.8], [8, 2], [8, 4], [0
 const top = softCorners([[0, 0], [2, 0], [2, 1], [0, 1]], 0.05, { bend: 0.05 }); // a table top
 ```
 
-**Gives back:** The outline, going the same way round. Corners that hardly turn stay as they are. **Shown by:** [times-square/ground.js](../../examples/times-square/ground.js).
+**Gives back:** The outline, going the same way round. Corners that hardly turn stay as they are. **Shown by:** [bilkent/coffee-house/grounds.js](../../examples/bilkent/coffee-house/grounds.js), [bilkent/coffee-house/inside.js](../../examples/bilkent/coffee-house/inside.js).
 
 ## The houses of a street from where its fronts begin and end
 
@@ -165,7 +165,7 @@ const scree = fannedSpots({ x: 60, y: 10, turn: 1.2, long: 20, head: 4, foot: 12
 const posts = steppedLine(rim, 7);
 ```
 
-**Gives back:** `[x, y]`, not closed.
+**Gives back:** `[x, y]`, not closed. **Shown by:** [bilkent/coffee-house/grounds.js](../../examples/bilkent/coffee-house/grounds.js).
 
 ## The plan of a maze, whole or in ruins, for hedges or walls
 
