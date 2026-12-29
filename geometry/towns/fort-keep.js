@@ -3,7 +3,13 @@
  * corbel table, a buttressed keep citadel with an arched iron-strapped oak doorway and roof tower, and flared cylindrical
  * flanking towers with corbel rings, multi-level slits, and optional conical roofs. Worker-safe.
  *
+ * ```js
+ * const keep = { stone: into, iron: into, masonry: () => [0.2, 0.19, 0.17] };
+ * buildKeepTowers(keep, [{ x: 0, z: 0, radius: 6.5, y0: 0, y1: 40, roof: true }], { shapes: createUnitShapes() });
+ * ```
+ *
  * @level place
+ * @need a castle on a cliff, with its keep and flared towers
  * @module
  */
 

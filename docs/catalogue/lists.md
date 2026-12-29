@@ -96,6 +96,8 @@ In `places`.
 | `z` (needed)    | number                                   | north is -z                                                                                             |
 | `kind`          | `city`, `landmark`, `district`, `region` | its sign on the map: `landmark` unless given; a `region` and a `district` are written across the ground |
 | `desc`          | words                                    | a line about it, on its card                                                                            |
+| `aliases`       | texts                                    | other names found by search                                                                             |
+| `approach`      | an object                                | a view that frames it on arrival from the map or search                                                 |
 | `reach`         | number                                   | how far about its middle a tap or a look finds it, metres (`createWorldTells`)                          |
 | `h`             | number                                   | how high above the ground its name stands, metres: over its roof unless given (`createWorldNames`)      |
 | `far`           | number                                   | from how far off its name is read, metres: the taller, the farther, unless given                        |

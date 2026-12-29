@@ -3,10 +3,11 @@
  * sit, a few who teach or work there, and those in shorts and tights, worn only by a figure `dressedFor` sport. For `wardrobeOf` or `dressedPeople` in place of the looks of a city (looks-today.js).
  *
  * ```js
- * const people = { createCrowds: dressedPeople({ looks: wardrobeOf({ season: 'warm', looks: STUDENT_LOOKS }), city: 'turkish', seconds: STUDENT_SECONDS }) };
+ * const looks = wardrobeOf({ city: 'turkish', season: 'warm', looks: STUDENT_LOOKS });
  * ```
  *
  * @level part
+ * @need students and teachers of a university, dressed as they are today
  * @module
  */
 import { CROWD_DYE as DYE, CROWD_SECOND as LEGS } from './crowd-weld.js';

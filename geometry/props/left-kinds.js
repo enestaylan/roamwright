@@ -11,7 +11,10 @@ import { rolledUmbrella, umbrellaTub } from './umbrella-parts.js';
 const COATS = [0x2b3038, 0x39424e, 0x4a3f38, 0x5b2f33, 0x4d5a45, 0x7a6a52, 0x22262c],
   UMBRELLAS = [0x22262c, 0x22262c, 0x2d3f5e, 0x7a2430, 0x46604f, 0xb8a24a];
 
-/** @type {Object<string, { title: string, usual?: object, recipe: object, bars?: boolean, takesRoom?: Function }>} By name, as `buildThing` takes them. */
+/**
+ * The recipes of what people leave behind them in a house of today, by name, as `buildThing` takes them.
+ * @type {Object<string, { title: string, usual?: object, recipe: object, bars?: boolean, takesRoom?: Function }>}
+ */
 export const LEFT = {
   coatRail: {
     takesRoom: ({ wide = 1.2, long = 0.95 }) => ({ wide, deep: 0.26, high: long + 0.12, back: 0 }),

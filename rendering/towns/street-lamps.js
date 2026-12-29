@@ -21,8 +21,10 @@ import { falloffAt, pixelTexture } from '../gpu/textures.js';
 /** The iron of a lamp's post and lantern, and its burner. */
 export const LAMP_IRON = { post: 0x1b1f20, burner: 0x2a2622 };
 
-// The mantle in each lantern: a sock of ash over the burner, glowing in the flame's colour where it burns in it and blue at its
-// neck. Metres above the lantern's light point, and the panes' own height of its middle (their geometry runs 0..0.44 up).
+/**
+ * The mantle in each lantern: a sock of ash over the burner, glowing in the flame's colour where it burns in it and blue at its
+ * neck. Metres above the lantern's light point, and the panes' own height of its middle (their geometry runs 0..0.44 up).
+ */
 export const MANTLE = { base: -0.17, height: 0.178, burner: 0.13, paneY: 0.24 };
 const MANTLE_THREADS = 36, // threads round the sock, crossing on the bias
   MANTLE_R = 0.04; // metres: the sock's mean radius, so its weave is square

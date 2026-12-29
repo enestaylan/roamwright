@@ -3,7 +3,12 @@
  * its track, and its cart, woodpile, haystacks and stone pile. A world draws the buildings in its own style, lays the walls with its
  * field walls and sets its own props down where the plan puts them.
  *
+ * ```js
+ * const { buildings } = planFarmyard(100, 50, 0.4); // where each stands, for a house kit to build
+ * ```
+ *
  * @level place
+ * @need a farmhouse and its barn about a walled yard
  * @module
  */
 

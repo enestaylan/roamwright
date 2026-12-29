@@ -3,7 +3,12 @@
  * optional deep roofed gate-tunnel passage and automatic village-perimeter layout helper
  * ({@link planVillagePalisade}) composable with `village-layout.js`. Worker-safe.
  *
+ * ```js
+ * buildLogPalisade(into, { points: [[0, 0], [20, 0], [20, 15]], groundAt });
+ * ```
+ *
  * @level place
+ * @need a fence of tall sharpened logs round a village, with its gate
  * @module
  */
 

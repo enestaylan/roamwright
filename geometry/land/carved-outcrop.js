@@ -2,7 +2,16 @@
  * An outcrop with a continuous dressed face. The back and the ends recede into the hill, while each hollow or ridge belongs to the
  * same stone as its bedding.
  *
+ * ```js
+ * const { vnoise } = createNoise(3);
+ * carvedOutcrop(into, {
+ *   ...{ width: 12, depth: 4, height: 6, ground: groundAt, noise: (x, y) => vnoise(x, y, 1), colour: [0.3, 0.28, 0.25] },
+ *   reliefs: [{ x: 0, y: 2, width: 2, height: 2, depth: 0.6, marks: [[0, 0, 1, 1, 1]] }],
+ * });
+ * ```
+ *
  * @level part
+ * @need a face, a niche or a relief cut into living rock
  * @module
  */
 
