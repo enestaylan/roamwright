@@ -541,8 +541,8 @@ export async function createWorld(options = {}) {
       quality: makes.quality && given.quality !== false ? quality : null,
       keys: [
         ...(views?.views ? [[views.views.length > 1 ? `1 – ${Math.min(9, views.views.length)}` : '1', say.views]] : []),
-        ...(sky?.turnTo ? [['N', say.day]] : []),
         ...flyerKeys(world),
+        ...(sky?.turnTo ? [['N', say.day]] : []),
         ...keys.map(([key, does]) => [key, does]),
       ],
       touches: options.tells ? [['Tap', say.tells]] : [],
