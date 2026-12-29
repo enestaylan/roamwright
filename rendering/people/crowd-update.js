@@ -141,7 +141,7 @@ export function createCrowdUpdater({
   things = null,
 }) {
   const view = crowdView(),
-    batchOf = createTierChoice(batches, view);
+    batchOf = createTierChoice(batches, view, nearHeads);
   const minding = createCrowdMinding({ isBlocked }),
     { here } = minding;
   const hours = createHoursAway(getAwayShare);
