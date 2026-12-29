@@ -36,6 +36,17 @@ const FLOOR_WORDS = ['wide', 'rows', 'deep', 'rise', 'base', 'radius', 'aisles',
   LEAST_BAR = 0.24; // metres to either side: what of a row stops a walker, its desk and its seats together
 
 /**
+ * Hangs what is written on at the back wall of a hall, for one who builds the hall without (`boards: null`).
+ *
+ * @param {object} room As of `startRoom`.
+ * @param {{ x: number, y: number, z: number }} wall The foot of that wall, as {@link tieredHall} tells it.
+ * @param {object} [boards] Its `boards`.
+ */
+export function hangBoards(room, { x, y, z }, { thing = 'slidingBoards', ...words } = {}) {
+  furnish(room, thing, { x, y: y + BOARDS_UP, z, yaw: Math.PI, ...words });
+}
+
+/**
  * Lays the hall in a room.
  *
  * @param {object} room The room, as `startRoom` gives it.
@@ -52,8 +63,8 @@ const FLOOR_WORDS = ['wide', 'rows', 'deep', 'rise', 'base', 'radius', 'aisles',
  * @param {number} [told.seed=1]
  * @param {number} [told.detail]
  * @returns {{ heightAt: (x: number, z: number) => number, seats: { x: number, y: number, z: number, yaw: number, tipped: boolean }[],
- *   speaker: { x: number, y: number, z: number, yaw: number }, stage: object | null, back: number }} In the room's own metres: the floor's height, the
- *   seats, where whoever speaks stands, the stage's and `back`, how far behind the first row's front the last one ends.
+ *   speaker: { x: number, y: number, z: number, yaw: number }, wall: { x: number, y: number, z: number }, stage: object | null, back: number }} In the room's
+ *   own metres: the floor's height, the seats, where whoever speaks stands, the foot of the wall behind them, where `hangBoards` hangs what is written on, the stage's and `back`, how far behind the first row's front the last one ends.
  */
 export function tieredHall(
   room,
@@ -134,11 +145,9 @@ export function tieredHall(
   }
   const level = raised ? high : 0,
     wall = from + stageDeep;
-  if (boards) {
-    const { thing = 'slidingBoards', ...words } = boards;
-    furnish(room, thing, { x, y: level + BOARDS_UP, z: wall, yaw: Math.PI, seed: seed + 1, ...words });
-  }
+  if (boards) hangBoards(room, { x, y: level, z: wall }, { seed: seed + 1, ...boards });
   return {
+    wall: { x, y: level, z: wall },
     heightAt: (px, pz) => {
       if (raised && Math.abs(px - x) <= stageWide / 2 && pz >= from && pz <= wall) return high;
       return plan.heightAt(px - x, pz - z);

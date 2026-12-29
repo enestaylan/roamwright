@@ -78,8 +78,8 @@ const HALLS = [
     at: 'wall',
     in: ['lectureRoom'],
     every: 1.28,
-    up: 1.7,
-    told: { wide: 1.18, deep: 1.25, thick: 0.035, cloth: 0x6b4238 },
+    up: 1.5,
+    told: { wide: 1.19, high: 1.5, thick: 0.05, cloth: 0x6b4238 },
   },
   { thing: 'framedPicture', at: 'wall', in: ['lectureRoom'], every: 9, joint: 'middle', up: 1.75, told: { wide: 0.6, high: 0.8 } },
 ];

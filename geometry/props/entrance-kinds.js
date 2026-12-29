@@ -65,7 +65,7 @@ export const ENTRANCE = {
     recipe: { box: { part: coolingBox } },
   },
   extinguisher: {
-    takesRoom: ({ high = 0.5 }) => ({ wide: 0.22, deep: 0.21, high, back: 0 }),
+    takesRoom: ({ high = 0.52, up = 0.55, sign = 1.75 }) => ({ wide: 0.22, deep: 0.21, high: Math.max(up + high, sign + 0.1), back: 0 }),
     title: 'Fire extinguisher',
     hangs: true,
     bars: false,

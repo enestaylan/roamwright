@@ -78,7 +78,7 @@ export const HALL_SHAPES = {
   },
   // many narrow leaves on long stalks that bow out
   parlourPalm: {
-    takesRoom: ({ wide = 0.46 }) => ({ wide: Math.max(1.2, wide), deep: Math.max(1.2, wide), high: 2.1 }),
+    takesRoom: ({ wide = 0.46 }) => ({ wide: Math.max(1.6, wide), deep: Math.max(1.6, wide), high: 2.1 }),
     title: 'Palm in a pot',
     usual: { wide: 0.46 },
     barsBy: 'pot.inside',

@@ -28,7 +28,7 @@ import { furnish, furnishRows } from '../rooms/furnish.js';
 import { createRoomFlames } from '../rooms/room-flames.js';
 import { startRoom } from '../rooms/room-frame.js';
 import { furnishingSteps } from '../rooms/room-uses.js';
-import { tieredHall } from '../rooms/tiered-hall.js';
+import { hangBoards, tieredHall } from '../rooms/tiered-hall.js';
 import { columnsOf } from './building-solids.js';
 import { DOOR_STUFFS } from './hung-ways.js';
 import { offWalls } from './off-walls.js';
@@ -322,11 +322,18 @@ export function* fittingSteps(building, room, within, { list, detail = 0 } = {})
   if (hall) {
     const made = start(),
       { at, begins, box } = placeHall(hall, frame, within),
-      { heightAt } = tieredHall(made, { z: begins, ...wordsOfHall(hall, box, begins) }),
+      { boards = {}, ...words } = wordsOfHall(hall, box, begins),
+      measure = measuring(made, at),
+      { heightAt, wall } = tieredHall(made, { z: begins, ...words, boards: null }),
       [cos, sin] = [Math.cos(at.yaw), Math.sin(at.yaw)];
     floorAt = (x, z) => heightAt((x - at.x) * cos - (z - at.z) * sin, (x - at.x) * sin + (z - at.z) * cos);
     // its seats stand on the rows, which rise
     for (const each of made.solid) each.top ??= heightAt(each.x, each.z) + SEATED;
+    measure();
+    if (boards) {
+      hangBoards(made, wall, { seed: 2, ...boards });
+      if (rules) taken.push(...measure()); // nothing else hangs there
+    }
     add(made, at);
     for (const { x0, x1, z0, z1, high } of risingFloor(heightAt, box))
       found.solids.push({
