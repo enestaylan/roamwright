@@ -358,6 +358,10 @@ Level 6 of 6; made of: [A world](world.md). [All needs](README.md).
 
 `openTitle` of `rendering/pages/open-title.js`: [its smallest example](rendering-pages.md#a-worlds-title-and-its-drawn-background-there-before-the-worlds-script).
 
+## Addresses of a world's own beside its places: scenes, panels, articles, and the old ones that lead on
+
+`createAddressKinds` of `runtime/pages/address-kinds.js`: [its smallest example](runtime-pages.md#addresses-of-a-worlds-own-beside-its-places-scenes-panels-articles-and-the-old-ones-that-lead-on).
+
 ## An arrival whose first view is whole when the dark lifts
 
 `stageArrival` of `runtime/loading/arrival-stage.js`: [its smallest example](runtime-loading.md#an-arrival-whose-first-view-is-whole-when-the-dark-lifts).

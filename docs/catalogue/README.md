@@ -2632,6 +2632,7 @@ What stands round the world on the screen: its keys, its search, its panels.
 - [a word in the log where a broken light would draw the world black](rendering-light.md#a-word-in-the-log-where-a-broken-light-would-draw-the-world-black): `createLightWatch`
 - [a world's page on a phone, held either way](rendering-world.md#a-worlds-page-on-a-phone-held-either-way): `standOnStage`
 - [a world's title and its drawn background, there before the world's script](rendering-pages.md#a-worlds-title-and-its-drawn-background-there-before-the-worlds-script): `openTitle`
+- [addresses of a world's own beside its places: scenes, panels, articles, and the old ones that lead on](runtime-pages.md#addresses-of-a-worlds-own-beside-its-places-scenes-panels-articles-and-the-old-ones-that-lead-on): `createAddressKinds`
 - [an arrival whose first view is whole when the dark lifts](runtime-loading.md#an-arrival-whose-first-view-is-whole-when-the-dark-lifts): `stageArrival`
 - [an even rate of frames at any level of quality](rendering-picture.md#an-even-rate-of-frames-at-any-level-of-quality): `createLevelPace`
 - [an even rate of frames on a device that cannot always keep up](runtime-frames.md#an-even-rate-of-frames-on-a-device-that-cannot-always-keep-up): `createSteadyFrames`
@@ -2819,7 +2820,7 @@ What stands round the world on the screen: its keys, its search, its panels.
 - [runtime/kinds](runtime-kinds.md): 4 components, 0 other modules
 - [runtime/loading](runtime-loading.md): 25 components, 0 other modules
 - [runtime/maps](runtime-maps.md): 8 components, 0 other modules
-- [runtime/pages](runtime-pages.md): 34 components, 0 other modules
+- [runtime/pages](runtime-pages.md): 35 components, 0 other modules
 - [runtime/search](runtime-search.md): 10 components, 0 other modules
 - [runtime/sound](runtime-sound.md): 11 components, 5 other modules
 - [runtime/towns](runtime-towns.md): 6 components, 0 other modules

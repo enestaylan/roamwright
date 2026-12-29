@@ -150,6 +150,32 @@ import { tabIconLink, tabIcon } from 'roamwright/runtime/pages/tab-icon.js';
 const link = tabIconLink(tabIcon('tower', { ground: '#1d3b4f', ink: '#ffd577' })); // for a page's head
 ```
 
+## Addresses of a world's own beside its places: scenes, panels, articles, and the old ones that lead on
+
+`createAddressKinds` of `runtime/pages/address-kinds.js` ([A page](page.md)). What the addresses of a world mean, each kind told in a few words: what one names, what opens it, whether one comes to it through the dark and where it sets the visitor down. `scene/the-last-bell` is of the kind `scene`. An old address is read as the one it leads to now, and one that names nothing says so in the way of its kind, before a land is raised for it. Worker-safe.
+
+```js
+import { createAddressKinds } from 'roamwright/runtime/pages/address-kinds.js';
+
+const scenes = [{ id: 'bell', title: 'The last bell' }];
+const kinds = createAddressKinds(
+  {
+    scene: {
+      find: ({ is }) => scenes.find(({ id, title }) => is(id, title)),
+      open: scene => console.log(`plays ${scene.title}`),
+      missing: () => console.log('no such scene'),
+      isDark: true,
+    },
+    map: { open: ({ kind }) => console.log(`opens the ${kind}`) },
+  },
+  { leadsOn: path => (path === 'film/bell' ? 'scene/the-last-bell' : path) },
+);
+kinds.open('film/bell'); // plays The last bell
+kinds.open('scene/nothing'); // no such scene
+```
+
+**Gives back:** `open` goes where an address leads, or says that it leads nowhere, and is false for one of no kind; `isMissing`: whether it names what is not there.
+
 ## An address for each place, that the browser's Back and Forward follow
 
 `parseRoutePath` of `runtime/pages/url-router.js` ([A world](world.md)). Browser URL address bar and history router for explorable worlds: normalises paths under a site base folder, consumes `?r=<path>` fallback redirects, parses slugged route segments, defers deep link arrival behind a settle window, keeps `history` and `document.title` synchronized with the active view, and handles browser Back/Forward navigation. Worker-safe: host objects enter via parameters.
@@ -179,7 +205,7 @@ places.find('location/the-old-mill').name; // 'The old mill'
 places.at(44, -10).name; // 'The old mill': the visitor is within its reach
 ```
 
-**Gives back:** `rows`: those that have an address of their own; `find`: the place an address names, null if none does; `isPlace`: whether an address is of the places' folder at all; `rowOf`: the place that something found by a search or on a map is; `at`: the place a point is at: the smallest that reaches over it, else the nearest within `within` metres (35) of what it reaches, and still `last` until another is nearer by `keeps` metres (6).
+**Gives back:** `rows`: those that have an address of their own; `find`: the place an address names, null if none does; `isPlace`: whether an address is of the places' folder at all; `rowOf`: the place that something found by a search or on a map is; `at`: the place a point is at: the smallest that reaches over it, else the nearest within `within` metres (35) of what it reaches, and still `last` until another is nearer by `keeps` metres (6); `only` says which of them count there, unless all do.
 
 ## Buttons on the page for what the keys do
 
@@ -378,7 +404,7 @@ console.log(sought.take(({ room }) => room === 'loft').name, sought.read()); // 
 
 ## The address bar, the tab's title and Back and Forward that follow a visitor from place to place
 
-`createAddressBar` of `runtime/pages/address-bar.js` ([A world](world.md)). The address bar of a world: it says which place the visitor is at, all by itself. Whoever walks about has it follow them; whoever travels makes a step that the browser's Back undoes; the tab is named after the place; and a page opened at a place's address says which that is, so that the world opens there. `createWorld` has one from its places, their names and nothing else. A world with pages of its own (a scene, a panel, an article) tells what lies over the view just now (`over`) and what its own addresses do (`opens`).
+`createAddressBar` of `runtime/pages/address-bar.js` ([A world](world.md)). The address bar of a world: it says which place the visitor is at, all by itself. Whoever walks about has it follow them; whoever travels makes a step that the browser's Back undoes; the tab is named after the place; and a page opened at a place's address says which that is, so that the world opens there. `createWorld` has one from its places, their names and nothing else. A world with addresses of its own (a scene, a panel, an article) tells what lies over the view just now (`over`) and what its addresses do (`opens`, by `createAddressKinds`); its `panels` are steps that Back closes; and one that raises a land for the address it is opened by (`raises`) leads the visitor there once they are in.
 
 ```js
 import { createAddressBar } from 'roamwright/runtime/pages/address-bar.js';
@@ -397,7 +423,7 @@ bar.travelled(places.rows[0]); // /valley/location/the-old-mill/, and Back leads
 bar.dispose(); // it follows nobody any more
 ```
 
-**Gives back:** `opened`: the place whose address the page was opened by, where the world is to begin; `missing`: the name of one there is not; `start`: from now on the bar follows; `travelled`: the visitor was set down at a place, or somewhere that is none; `sync`: writes the address now, not at the next look; `addressOf`: the whole address of a place, and of the world for null. **Ends:** `dispose()`.
+**Gives back:** `opened`: the place whose address the page was opened by, where the world is to begin; `missing`: the name of one there is not, or the address that names nothing; `startPath`: the address the page was opened by, as it leads now; `start`: from now on the bar follows, and leads to that address in a world that `raises` its land, unless the visitor `stands` there; `travelled`: the visitor was set down at a place, or somewhere that is none; `follow`: goes to an address and holds the bar on it while the journey settles, or once the visitor is in (`afterArrival`); `forget`: drops the address the page was opened by; `isArriving`: whether the visitor is still on the way; `sync`: writes the address now, not at the next look; `addressOf`: the whole address of a place, and of the world for null. **Ends:** `dispose()`.
 
 ## The browser's Back closing a panel instead of leaving the world
 
