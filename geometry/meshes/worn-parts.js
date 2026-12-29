@@ -71,7 +71,7 @@ export function wornParts(parts) {
         out = (apart[name] = new data.constructor(index.length * size));
       for (let i = 0; i < index.length; i++) for (let k = 0; k < size; k++) out[i * size + k] = data[index[i] * size + k];
     }
-  const { from, ...packed } = quadParts(apart),
+  const { from, ...packed } = quadParts(apart, ['from']),
     corners = packed.position.length / 3,
     marks = marksOf(packed);
   shorten(packed.normal, marks);

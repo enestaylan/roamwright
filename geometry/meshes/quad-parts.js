@@ -42,17 +42,19 @@ export function fillQuadIndices(target, from, count) {
  * lone triangle gets a degenerate neighbour. Attributes must be interpolated,
  * independent of vertex ID and provoking vertex.
  * @param {object} parts - Typed attribute arrays, including `position`, with complete vertices.
+ * @param {string[]} [apart] - Attributes that may differ where two triangles meet, as a corner's own number: the first triangle's are kept there.
  * @returns {object} New arrays of the same types, four vertices for each pair or lone triangle.
  */
-export function quadParts(parts) {
+export function quadParts(parts, apart = []) {
   const vertices = parts.position.length / 3;
   if (parts.index || vertices % 3 !== 0) throw new TypeError('Expected a non-indexed triangle list');
   if (!vertices) return parts;
   const attributes = Object.entries(parts).map(([name, data]) => ({ name, data, size: data.length / vertices }));
   if (attributes.some(({ size }) => !Number.isInteger(size) || size <= 0)) throw new TypeError('Expected complete vertex attributes');
-  const matches = new Uint8Array(vertices / 3);
+  const alike = attributes.filter(({ name }) => !apart.includes(name)),
+    matches = new Uint8Array(vertices / 3);
   function equal(first, second) {
-    for (const { data, size } of attributes) {
+    for (const { data, size } of alike) {
       for (let i = 0; i < size; i++) if (!Object.is(data[first * size + i], data[second * size + i])) return false;
     }
     return true;

@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import * as THREE from 'three';
+import { LEVEL_SIDE, UPRIGHT_SIDE } from '../geometry/meshes/worn-sides.js';
 import { SHORT, wornParts, wornQuads } from '../geometry/meshes/worn-parts.js';
 
 const bytes = array => Int8Array.from(array, v => Math.round(v * 127));
@@ -43,4 +44,14 @@ test('a mesh without shared corners is given an index', () => {
   const { position, index } = wornParts({ ...boxParts(), sphere: undefined });
   assert.equal(position.length / 3, 24);
   assert.equal(index.length, 36);
+});
+
+test('a box is worn as well where its builder holds shapes with shared corners too', () => {
+  const pole = new THREE.CylinderGeometry(0.2, 0.2, 2, 24).translate(5, 0, 0),
+    [box, round] = [boxParts(), partsOf(pole)],
+    count = box.position.length / 3,
+    both = Object.fromEntries(Object.keys(round).map(name => [name, Float32Array.from([...box[name], ...round[name]])])),
+    index = Uint16Array.from([...Array(count).keys(), ...Array.from(pole.index.array, corner => corner + count)]);
+  const { position, normal } = wornParts({ ...both, index });
+  assert.deepEqual([...marksOf({ position, normal }).slice(0, 24)], new Array(24).fill(LEVEL_SIDE | UPRIGHT_SIDE));
 });

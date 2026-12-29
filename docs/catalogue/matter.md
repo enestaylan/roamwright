@@ -426,6 +426,17 @@ water.timeUniform.value = seconds; // once a frame
 
 **Gives back:** `mesh`, `material`, `timeUniform`, `update`, `dispose`. **Ends:** `dispose()`. **Shown by:** [small-world-land.js](../../examples/small-world-land.js).
 
+## A single squared stone that is not a perfect box
+
+`workedStone` of `geometry/props/worked-stone.js`. A block as a mason leaves it and as years wear it: its edges knocked off, no two of its corners quite alike. It has the corners of a plain box and stands where a box would, for whatever is near enough for its outline to be seen against something else: a door's jambs, a sill, a kerb, a step.
+
+```js
+import { workedStone } from 'roamwright/geometry/props/worked-stone.js';
+import { mulberry32 } from 'roamwright/math/numbers/random.js';
+
+workedStone(into.stone, [0, 0, 0], [0.5, 0.3, 0.25], { chance: mulberry32(4) }, C(0x9d937f));
+```
+
 ## A small raised picture on a pendant, a brooch, a seal or a plaque
 
 `drawRelief` of `geometry/shapes/drawn-relief.js`. A relief drawn in strokes: a small raised picture with an outline of its own, as on a pendant, a brooch, a seal, a coin or a plaque over a door. Each stroke is a line that swells and thins and stands up round over the others; one that is `cut` goes down into them. Where strokes meet the ground between them is darker, as old silver is.
