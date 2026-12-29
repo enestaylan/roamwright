@@ -2,6 +2,7 @@
  * What grows on the plaza, on the green and on the place between the three houses: shrubs and lavender in the strips, petunias along the walk, the trees one by one.
  * @module
  */
+import { roundOutline } from 'roamwright/geometry/ground/basin.js';
 import { plantBed } from 'roamwright/geometry/plants/planted-bed.js';
 import { mulberry32 } from 'roamwright/math/numbers/random.js';
 import { insidePolygon } from 'roamwright/math/plane/polygon.js';
@@ -45,6 +46,11 @@ const PLANTED = {
   thicket: [
     { names: ['thicket', 'hedge'], every: 1.15, size: [1.2, 1.75], from: 0.45 },
     { names: ['bush'], every: 0.8, size: [0.7, 1.1], from: 0.2, to: 0.7, share: 0.6, leaf: LAUREL },
+  ],
+  // what the mower goes round at a trunk
+  unmown: [
+    { names: ['clover', 'daisy', 'clover', 'dandelion'], every: 0.3, share: 0.6, clump: 0.7, from: 0.12, size: [0.8, 1.2] },
+    { names: ['plantain', 'yarrow'], every: 0.5, share: 0.3, from: 0.2, size: [0.6, 0.9] },
   ],
   petunias: [{ names: ['petunia', 'petunia', 'pinkPetunia', 'petunia', 'whitePetunia'], every: 0.185, size: [0.8, 1.15], from: 0.02 }],
 };
@@ -96,6 +102,18 @@ const ROWS = [
   ...SUNK.map(({ points }) => ({ points, apart: 3.4, kinds: ['maple', 'linden', 'ash'], size: [0.32, 0.44], chance: 0.8 })),
 ];
 
+// Ivy on Marmara's bare south end: rooted at the wall's foot, one above another as far as it has climbed. `[x, z, metres high]`.
+const IVY = [[128.9, -127.27, 3.4], [130.2, -127.6, 2.1], [133.6, -128.44, 1.2], [136.2, -129.08, 4.3], [136.9, -129.26, 2.6]], // prettier-ignore
+  SOUTH = 0.243, // radians, the way that wall faces
+  GROWN = 0.95; // metres between two of them up the wall
+const ivyRows = groundAt =>
+  IVY.flatMap(([x, z, high], k) =>
+    Array.from({ length: Math.ceil(high / GROWN) }, (_, i) => {
+      const aside = i ? 0.34 * Math.sin(k * 7 + i * 2.4) : 0;
+      return [x + Math.cos(SOUTH) * aside, groundAt(x, z + 0.3) + i * GROWN, z - Math.sin(SOUTH) * aside, 1.15 - 0.08 * i, SOUTH];
+    }),
+  );
+
 /** @returns {{ kind: string, x: number, z: number, size: number }[]} Every tree that stands here. */
 export function greenTrees() {
   const random = mulberry32(131),
@@ -138,13 +156,18 @@ export function plantGreen({ worldGroup: group, land, seed, sky }) {
       radius: 1.35,
     })),
     beds = new Map();
-  BEDS.forEach(({ by, points }, i) => {
+  // (not in the slabs' beds, where shrubs stand about the trunks)
+  const rings = greenTrees()
+    .filter(({ x, z }) => insidePolygon(GREEN, x, z))
+    .map(({ x, z, size }) => ({ by: 'unmown', points: roundOutline(x, z, 0.55 + 0.8 * size) }));
+  [...BEDS, ...rings].forEach(({ by, points }, i) => {
     for (const { names, rows } of plantBed(points, { layers: PLANTED[by], heightAt: land.groundAt, keepOff, seed: 7 + i * 13 })) {
       const key = names.join();
       if (!beds.has(key)) beds.set(key, { names, rows: [] });
       beds.get(key).rows.push(...rows);
     }
   });
+  beds.set('ivy', { names: ['ivy', 'ivy'], rows: ivyRows(land.groundAt) });
   const uTime = { value: 0 },
     { shrubBatchMaterial, castMaterial } = createSmallPlants({ seed: seed * 41 + 3, uTime, ...sky?.wind?.uniforms }),
     { uNight, uLampMap, uLampRect, uLampColour } = land.uniforms;

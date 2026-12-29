@@ -91,6 +91,15 @@ export const GREEN_POSTS = [
   { look: 'sweeper', at: { sweep: 1 }, minutes: [0.4, 1], spots: [[79.4, -76.4, 1.5], [82, -76.2, 1.7], [84.8, -76, 1.4], [87.6, -75.8, 1.6]] }, // prettier-ignore
 ].map(post => ({ hours: [[7.4, 0], [7.5, 1], [16.9, 1], [17, 0]], ...post })); // prettier-ignore
 
+/** Birds where people leave crumbs: pigeons on the planks, starlings between the café's tables, crows on the lawns, for `createStandingFlocks`. */
+export const GREEN_BIRDS = [
+  { x: 58.4, z: -70.6, count: 9, reach: 2.6 },
+  { x: 112, z: -70.4, count: 6, reach: 2 },
+  { kind: 'starling', x: 86.8, z: -174.9, count: 6, reach: 2.4, startle: 1.6, up: 5, wide: 9 },
+  { kind: 'crow', x: 88.6, z: -96.4, count: 3, reach: 3.4, startle: 4, up: 12, wide: 22 },
+  { kind: 'crow', x: 98, z: -178.4, count: 2, reach: 2.6, startle: 4, up: 12, wide: 20 },
+];
+
 /** Cats: one that lives under the red hedge and comes to the café's tables, one that sleeps on the pale bench by the plaza's lawns. */
 export const GREEN_CATS = [
   { kind: 'cat', coat: 0xd89a5c, places: [{ x: 83.6, z: -166.9, yaw: 0.8, rest: 'sit', seconds: 70 }, { x: 80.4, z: -153.2, yaw: 2.1, rest: 'lie', seconds: 220 }] }, // prettier-ignore
