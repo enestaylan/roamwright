@@ -15,7 +15,7 @@ import { fittings, ground, redSteps, strewn } from './ground.js';
 import { CREDITS, STREETS } from './map.js';
 import { stairs } from './pavement.js';
 import { places, views } from './place.js';
-import { lines, screens, tall, words } from './signs.js';
+import { flags, lines, screens, tall, words } from './signs.js';
 import { isOnFoot, plan, ways } from './streets.js';
 import { beyond, homes, houses } from './towers.js';
 
@@ -27,7 +27,7 @@ const uniforms = cityUniforms(),
   SKY = { gndLow: [0.34, 0.31, 0.34], nightZen: [0.03, 0.027, 0.039], nightHor: [0.12, 0.105, 0.122], ovNight: [0.225, 0.187, 0.192] }, // prettier-ignore
   // by night the worn plates and the asphalt mirror the screens; by day gum, spills and what was hosed show on them
   GROUND = { polish: 0.5, damp: 0.6, dazzles: true, mirrors: { x0: -150, x1: 130, back: -240, edge: 250 } },
-  TRAFFIC = { count: 190, trams: 0, buses: 0, parks: ({ kind }) => kind === 'street' },
+  TRAFFIC = { count: 190, trams: 0, buses: 0, parks: ({ kind }) => kind === 'street', habits: { plates: 'threeFour', dirt: 0.8 } },
   PEOPLE = { characters, city: 'american', season: 'cold', quarter: 'shops', range: 420, away: 0.08 },
   MAP_COLOURS = { low: [196, 194, 188], house: [142, 136, 130], street: '#fbfaf5', road: '#fbfaf5' };
 
@@ -37,7 +37,7 @@ const build = world => {
     ...{ world, plan, houses, beyond, uniforms, material, strewn, isStand: isOnFoot, stands: [redSteps, stairs] },
     things: [...fittings, ...things, ...tall],
     screens: { rows: screens, words, lines },
-    ...{ steam: { rows: steam, wind: [-0.35, 0.5] }, flocks, sirens: SIRENS },
+    ...{ steam: { rows: steam, wind: [-0.35, 0.5] }, flags, flocks, sirens: SIRENS },
     horizon: { grid: GRID, own: OWN, houses: farHouses, water, parks, city: [island] },
     quarter: { air: AIR, ...GROUND, shade: { houses: [...houses, ...beyond, ...farHouses] }, isSolid: false },
     streets: { traffic: TRAFFIC, walkers: { ways, sights, blocks, count: 640, seats: staying(world.ground) }, people: PEOPLE },

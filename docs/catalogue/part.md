@@ -329,7 +329,7 @@ buildTool(into, 'hammer', { at: belt.leftHung.at });
 
 ## A bicycle, or a thin wheel with spokes for a light vehicle
 
-`spokedWheel` of `geometry/vehicles/bicycle.js`. The parts of a bicycle: `spokedWheel`, a thin tyre with wires to its hub, and `cycleFrame`, the tubes, fork, bars, saddle and cranks between two of them. Worker-safe.
+`spokedWheel` of `geometry/vehicles/bicycle.js`. The parts of a bicycle: `spokedWheel`, a thin tyre with wires to its hub, `carrierBox`, in which a cook's dishes are carried, and `cycleFrame`, the tubes, fork, bars, saddle and cranks between two of them. Worker-safe.
 
 ```js
 import { spokedWheel } from 'roamwright/geometry/vehicles/bicycle.js';
@@ -3521,6 +3521,20 @@ console.log(easedProfile(points)(-55)); // the height underfoot, for whoever wal
 
 **Gives back:** How high it is there.
 
+## A long stone bench with worn edges and things left on it
+
+`stoneBench` of `geometry/towns/stone-bench.js`. A long bench of stone as a public square has it: blocks set one beside the other with a joint between, their edges rounded and rubbed pale by who sits there, and what people have put down on it for a moment: a paper cup, a bag, yesterday's paper. A kind of `buildFitting`. Worker-safe.
+
+```js
+import { CityFaces } from 'roamwright/geometry/builder/city-surface.js';
+import { stoneBench } from 'roamwright/geometry/towns/stone-bench.js';
+
+const faces = new CityFaces();
+stoneBench(faces, { long: 8, left: 5, pick: 0.4 }); // about the middle of the frame, five things on it; among the things of a street: `{ kind: 'wedgeBench', ... }`
+stoneBench(new CityFaces(), { long: 2, low: 0.45, high: 0.45, left: 0 }); // a garden seat
+stoneBench(new CityFaces(), { long: 14, low: 0.9, high: 0.9, every: 2, left: 0 }); // a terrace wall
+```
+
 ## A lookout's basket on a mast, a tower or a tree; a steering sweep over the stern of a ship, a boat or a raft
 
 `lookoutBasket` of `geometry/props/ship-lookout.js`. What a ship's people rig up for themselves: a wide basket about a mast for a lookout, higher or broader than any crow's nest she was built with, and a long sweep over her stern to steer her by. Neither asks for a hull of the engine's: each stands wherever it is put, so that a tree, a tower or a raft can have one.
@@ -4588,6 +4602,29 @@ import { flatBoat } from 'roamwright/geometry/props/flat-boat.js';
 flatBoat(new GeometryBuilder(), { long: 5, wide: 1.5, seats: 3 }); // its bottom at the origin, its bow to +z; the thing `punt` is one
 ```
 
+## A quality change with cancellation and a time limit
+
+`createLevelChange` of `rendering/picture/level-change.js`. Keeps drawing at the current quality while the next level’s programs link. A newer request cancels the pending one. If linking fails or takes too long, the current level stays in use. The timeout can run only when the page’s thread is free.
+
+```js
+import { createLevelPrograms } from 'roamwright/rendering/loading/level-programs.js';
+import { createShaderWarmup } from 'roamwright/rendering/loading/shader-warmup.js';
+import { createLevelChange } from 'roamwright/rendering/picture/level-change.js';
+
+const warmup = createShaderWarmup({ renderer, scene, camera });
+const change = createLevelChange({
+  isAnother: (from, to) => from.post !== to.post,
+  link: createLevelPrograms({ warmup, scene, camera, sun }),
+  draw: (figures, told) => console.log(told.name),
+  onGivenUp: told => console.log(`still at ${told.name}`),
+});
+change.to({ post: true }, { name: 'medium' }); // the first level is drawn at once
+change.to({ post: false }, { name: 'low' }); // wait for the new programs
+change.now({ post: true }, { name: 'medium' }); // cancel the change and draw immediately
+```
+
+**Gives back:** `to` changes when all is ready, and a newer change takes the place of one that waits; `now` changes at once, whatever it costs.
+
 ## A quay, a stone jetty with bollards, a river bank with a walk on piles, a town's stone bridge, a bridge on piers over a moat
 
 `quayFront` of `geometry/towns/waterside-parts.js`. The stonework along a harbour or a river in a town, as parts: a quay's front with its coping and fenders, a jetty with mooring posts, a bank built up in brick with a walk of planks on piles before it, a bridge of one flat arch or on piers. Each has its joint on what people walk on and goes down from there into the water, its front to +z, and is built into a house's site (`houseKit.site`). A whole harbour from a line of data is `createHarbourKit` (harbour-kit.js). Worker-safe.
@@ -5531,7 +5568,7 @@ sprig(green, { long: 0.18, leaf: 0.03, broad: 0.5, leaves: 9, green: 0x6d8a4a })
 
 ## A square lit by its screens and advertisements, by day, at dusk and by night
 
-`createLitScreens` of `rendering/light/lit-screens.js`. The screens of a square in one call: drawn, moving, and lighting the ground, the fronts, the cars and the people round them. By day they are as bright as a white wall in the sun and hardly light anything; at dusk they take over, and by night the place has its light from them.
+`createLitScreens` of `rendering/light/lit-screens.js`. The screens of a square in one call: drawn, moving, and lighting the ground, the fronts, the cars and the people round them. By day they are as bright as a white wall in the shade and hardly light anything; at dusk they take over, and by night the place has its light from them.
 
 ```js
 import { createLitScreens } from 'roamwright/rendering/light/lit-screens.js';
@@ -8029,6 +8066,41 @@ torch.update(1 / 60);
 
 **Gives back:** Their group, and what makes them lick: called each frame with the seconds since the last.
 
+## Flags on the fronts of a street
+
+`frontFlags` of `geometry/towns/front-flags.js`. Flags on poles that lean out from the fronts of a street's houses, as hotels, theatres and great shops have them: where each hangs. `createFrontFlags` (rendering/towns/front-flags.js) draws them, moving in the wind. Worker-safe.
+
+```js
+import { frontFlags } from 'roamwright/geometry/towns/front-flags.js';
+import { planQuarter } from 'roamwright/geometry/towns/city-quarter.js';
+
+const { houses } = planQuarter({ seed: 7 });
+const rows = frontFlags(houses, { every: 30, kinds: ['striped', 'halves'] }); // a shopping street
+const parade = frontFlags(houses, { every: 9, kinds: ['disc'], seed: 4 }); // a festival
+const port = frontFlags(houses, { every: 60, colours: [[0x113855, 0xffffff, 0xb27540]] }); // the quays
+```
+
+**Shown by:** [times-square/signs.js](../../examples/times-square/signs.js).
+
+## Flags that wave on houses or on roofs
+
+`createFrontFlags` of `rendering/towns/front-flags.js`. Flags on their poles, moving in the wind: each cloth hangs from a pole that leans out of a wall or stands on a roof, its folds run out from the pole to its free end and it lifts with the gusts. One draw for all of them.
+
+```js
+import { createFrontFlags } from 'roamwright/rendering/towns/front-flags.js';
+import { cityUniforms } from 'roamwright/rendering/towns/city-material.js';
+
+const flags = createFrontFlags([
+  { x: 0, y: 7, z: 0, ax: 0, az: 1, kind: 'striped', colours: [0x9c1c28, 0xe9e5da, 0x20305c] },
+  { x: 8, y: 12, z: 0, ax: 0, az: 1, kind: 'disc', lean: Math.PI / 2, long: 5 }, // roof mast
+  { x: 2, y: 1, z: 4, ax: 1, az: 0, kind: 'halves', size: [0.4, 0.6], long: 1 }, // course marker
+], { uniforms: cityUniforms(), wind: [2, 0.6] });
+scene.add(flags.mesh);
+flags.update(seconds); // each frame
+```
+
+**Gives back:** `mesh`, `update`, `dispose`. **Ends:** `dispose()`.
+
 ## Fog or blown snow that closes round a place
 
 `createMistWalls` of `rendering/effects/mist-wall.js`. Walls of mist round whoever stands within them: a whiteout, a fog called up at sea, the edge of what a dream shows. Each is a ring of torn vapour, the nearest the thinnest, so that what comes through them fades in; they thin towards the foot or towards the head, and leave no hard line on water or against the sky.
@@ -9460,6 +9532,24 @@ export const storeys = [
 
 **Gives back:** The same cuts with the rooms' own words. **Shown by:** [bilkent/buildings/ff.js](../../examples/bilkent/buildings/ff.js).
 
+## Shader programs for a new quality level
+
+`createLevelPrograms` of `rendering/loading/level-programs.js`. The programs of a scene for a level of quality it is not drawn at yet, linked while the picture goes on at the level it has.
+
+```js
+import { createLevelPrograms } from 'roamwright/rendering/loading/level-programs.js';
+import { createShaderWarmup } from 'roamwright/rendering/loading/shader-warmup.js';
+
+const warmup = createShaderWarmup({ renderer, scene, camera });
+const linkLevel = createLevelPrograms({ warmup, scene, camera, sun });
+await linkLevel({ post: false, shadow: 0 }); // straight to the canvas
+await linkLevel({ post: true, shadow: 0 }); // post-processing without shadows
+await linkLevel({ post: true, shadow: 1024 }); // a shadowed scene
+warmup.dispose(); // when the scene is done
+```
+
+**Gives back:** Kept once every program of the scene for such a level has linked; an aborted `signal` stops the asking for more.
+
 ## Shaders all built behind the loading bar, and a few at a time after it
 
 `createCompilationSchedule` of `rendering/loading/compilation-schedule.js`. Decides when shaders are compiled: all at once behind a loading screen, and a few at a time once somebody walks about.
@@ -10225,6 +10315,20 @@ paint(ground, 1); // now the gold of ripe grain; crop() says how thick it stands
 ```
 
 **Gives back:** `paint` lays the parcel's colour over `rgb`, `share` of the way, and its canals; `crop` says how much of the ground's tussocks its crop stands as.
+
+## The corners of a block, a lawn or a plaza rounded off
+
+`softCorners` of `math/plane/soft-corners.js`. An outline with its corners rounded off, as kerbs are laid and worn: a map gives a corner by two or three points, a wheel or a foot goes round it on a curve.
+
+```js
+import { softCorners } from 'roamwright/math/plane/soft-corners.js';
+
+const lawn = softCorners([[0, 0], [30, 0], [30, 20], [0, 20]], 3); // its corners now go round over the last 3 m
+const island = softCorners([[0, 0], [8, 0], [3, 5]], 0.7); // a traffic island
+const top = softCorners([[0, 0], [2, 0], [2, 1], [0, 1]], 0.05, { bend: 0.05 }); // a table top
+```
+
+**Gives back:** The outline, going the same way round. Corners that hardly turn stay as they are. **Shown by:** [times-square/ground.js](../../examples/times-square/ground.js).
 
 ## The country and the sea past a land's edge, as meshes
 
@@ -11460,8 +11564,12 @@ ride(); // each frame, after her matrix was set
 `placesBeside` of `geometry/towns/beside-line.js`. Places beside a line: along a quay, a road or a wall, one every so many metres, each looking over the line; and things strewn there by chance. For `things` of a planned quarter, birds on an edge, lamps, boats. Worker-safe.
 
 ```js
-import { placesBeside, strewBeside } from 'roamwright/geometry/towns/beside-line.js';
+import { kerbBags, placesBeside, strewBeside } from 'roamwright/geometry/towns/beside-line.js';
 
+const block = [[0, 0], [0, 30], [60, 30], [60, 0]]; // prettier-ignore
+kerbBags([block]); // bags put out along a residential street
+kerbBags([block], { every: 8, count: [3, 7], size: [1.1, 1.5] }); // market after closing
+kerbBags([block], { back: [2, 3], colours: [0x556633], count: [1, 2] }); // garden waste
 const kerb = [[0, 9], [40, 9], [60, 14]];
 placesBeside([[0, 0], [60, 0]], 3, 9); // seats every 9 m, 3 m behind a quay's edge
 strewBeside([[0, 0], [60, 0]], { kind: 'nets', every: 10, back: [1.4, 4.5], seed: 3 }); // rows for `planMappedQuarter({ things })`

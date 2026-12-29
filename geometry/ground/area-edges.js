@@ -173,21 +173,48 @@ export function beamOutline(beam) {
  *
  * @param {import('../builder/city-surface.js').CityFaces} faces What they are added to, its stuff set.
  * @param {Beam} beam
+ * @param {number} [nose=0] How far its upper outer edge is rounded off, metres: a kerb that wheels have gone over.
  */
-export function buildBeam(faces, beam) {
+export function buildBeam(faces, beam, nose = 0) {
   const { from, to, length, width, low, top, inset, starts, open } = beam,
     { frame } = wallFrame(from, to, 0),
-    [before, after] = inset,
     along = corners => corners.map(([u, v, out]) => [u + starts, Math.abs(corners[0][1] - corners[2][1]) < 0.02 ? out : v]);
   faces.place(frame, faces.view);
   const add = corners => faces.face(corners, along(corners));
-  add([[0, low[0], 0], [length, low[1], 0], [0, top[0], 0], [length, top[1], 0]]); // prettier-ignore
+  const round = Math.min(nose, width / 2),
+    lipInset = inset.map(distance => (distance * round) / (width || 1));
+  add([[0, low[0], 0], [length, low[1], 0], [0, top[0] - round, 0], [length, top[1] - round, 0]]); // prettier-ignore
   if (!width) return;
-  add([[length - after, low[1], -width], [before, low[0], -width], [length - after, top[1], -width], [before, top[0], -width]]); // prettier-ignore
-  add([[0, top[0], 0], [length, top[1], 0], [before, top[0], -width], [length - after, top[1], -width]]); // prettier-ignore
-  const across = [0, width, 0, width];
-  if (open?.[0]) faces.face([[before, low[0], -width], [0, low[0], 0], [before, top[0], -width], [0, top[0], 0]], across.map((u, k) => [u, k > 1 ? top[0] : low[0]])); // prettier-ignore
-  if (open?.[1]) faces.face([[length, low[1], 0], [length - after, low[1], -width], [length, top[1], 0], [length - after, top[1], -width]], across.map((u, k) => [u, k > 1 ? top[1] : low[1]])); // prettier-ignore
+  const bent = round * (1 - Math.SQRT1_2),
+    point = (i, depth, down) => {
+      const drawn = (inset[i] * depth) / width;
+      return [i ? length - drawn : drawn, top[i] - down, -depth];
+    };
+  if (round) {
+    // two faces shaded as one bend
+    const rows = [
+      [0, round, 0, 1],
+      [bent, bent, 1, 1],
+      [round, 0, 1, 0],
+    ]; // `[in, down, how far it looks up, out]` // prettier-ignore
+    for (let k = 0; k < 2; k++) {
+      const [[in0, down0, up0, out0], [in1, down1, up1, out1]] = [rows[k], rows[k + 1]],
+        corners = [point(0, in0, down0), point(1, in0, down0), point(0, in1, down1), point(1, in1, down1)];
+      faces.face(corners, corners.map(([u, v, out]) => [u + starts, v + out]), [[0, up0, out0], [0, up0, out0], [0, up1, out1], [0, up1, out1]]); // prettier-ignore
+    }
+  }
+  add([[length - inset[1], low[1], -width], [inset[0], low[0], -width], [length - inset[1], top[1], -width], [inset[0], top[0], -width]]); // prettier-ignore
+  add([[lipInset[0], top[0], -round], [length - lipInset[1], top[1], -round], [inset[0], top[0], -width], [length - inset[1], top[1], -width]]); // prettier-ignore
+  // An exposed end follows the same two facets as the lip, even on a mitre.
+  for (let i = 0; i < 2; i++) {
+    if (!open?.[i]) continue;
+    const cap = (a, b, c, d) => faces.face(i ? [b, a, d, c] : [a, b, c, d]),
+      back = point(i, width, 0),
+      front = point(i, 0, round),
+      height = top[i] - low[i];
+    cap(point(i, width, height), point(i, 0, height), back, front);
+    if (round) cap(back, front, point(i, round, 0), point(i, bent, bent));
+  }
 }
 
 /**

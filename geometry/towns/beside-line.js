@@ -3,6 +3,10 @@
  * birds on an edge, lamps, boats. Worker-safe.
  *
  * ```js
+ * const block = [[0, 0], [0, 30], [60, 30], [60, 0]]; // prettier-ignore
+ * kerbBags([block]); // bags put out along a residential street
+ * kerbBags([block], { every: 8, count: [3, 7], size: [1.1, 1.5] }); // market after closing
+ * kerbBags([block], { back: [2, 3], colours: [0x556633], count: [1, 2] }); // garden waste
  * const kerb = [[0, 9], [40, 9], [60, 14]];
  * placesBeside([[0, 0], [60, 0]], 3, 9); // seats every 9 m, 3 m behind a quay's edge
  * strewBeside([[0, 0], [60, 0]], { kind: 'nets', every: 10, back: [1.4, 4.5], seed: 3 }); // rows for `planMappedQuarter({ things })`
@@ -60,5 +64,41 @@ export function strewBeside(line, { kind, every, back, taken = 0.7, turns = 0.8,
         ...more(n => own(n + 10), i),
       },
     ];
+  });
+}
+
+/**
+ * Heaps of bags on the inside of pavement outlines, with gaps where a gate or a crossing needs space.
+ * @param {number[][][]} outlines Loops of [x, z] points in metres, land to the left as for placesBeside.
+ * @param {object} [o]
+ * @param {number} [o.every=15] Metres between possible heaps. @param {number[]} [o.back] Range of distances back from the kerb.
+ * @param {number} [o.taken=0.4] Share occupied. @param {number} [o.turns=0.2] Maximum turn in radians. @param {number} [o.seed=0]
+ * @param {number[]} [o.count] Inclusive range of bags per heap. @param {number[]} [o.size] Range of size multipliers.
+ * @param {number[]} [o.colours] Bag colours in sRGB. @param {(x:number, z:number) => boolean} [o.isFree] Where heaps may stand.
+ * @returns {object[]} Rows for placeThings.
+ */
+export function kerbBags(
+  outlines,
+  {
+    every = 15,
+    back = [0.4, 0.8],
+    taken = 0.4,
+    turns = 0.2,
+    seed = 0,
+    count = [1, 4],
+    size = [0.8, 1.2],
+    colours,
+    isFree = () => true,
+  } = {},
+) {
+  const more = own => ({
+    count: count[0] + Math.floor(own(1) * (count[1] - count[0] + 1)),
+    size: size[0] + (size[1] - size[0]) * own(2),
+    colours,
+  });
+  return outlines.flatMap((loop, index) => {
+    if (loop.length < 3) return [];
+    const rows = strewBeside([...loop, loop[0]], { kind: 'bags', every, back, taken, turns, seed: seed + index, more });
+    return rows.filter(({ x, z }) => isFree(x, z));
   });
 }
