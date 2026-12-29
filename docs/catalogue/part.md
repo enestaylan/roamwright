@@ -4241,8 +4241,6 @@ const out = lessonHours({ first: 8.5, long: 5 / 6, gap: 1 / 6, count: 9, during:
 shareAt(out, 9.4); // 1: a lesson has just ended
 ```
 
-**Shown by:** [bilkent/life/entrances.js](../../examples/bilkent/life/entrances.js), [bilkent/life/hours.js](../../examples/bilkent/life/hours.js).
-
 ## A plait, a garland or a braided chain, and a band wound round a post or a tree
 
 `plait` of `geometry/props/plait-parts.js`. Plaits: three strands of cloth, straw or hair laid over one another, hung from one place to another or laid along a line, and what is wound round a post, a trunk or a column, plaited or plain. The wind takes what is slack of a plait, as it does rope.
@@ -8759,7 +8757,7 @@ people.update(1 / 60);
 console.log(free.isKept(), free.holds(0, 5)); // true true
 ```
 
-**Gives back:** Null for an eye that looks over people's heads.
+**Gives back:** Null for an eye that looks over people's heads. **Shown by:** [bilkent/life/outdoors.js](../../examples/bilkent/life/outdoors.js).
 
 ## One ghost, wraith or spirit that floats before somebody
 

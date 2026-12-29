@@ -61,6 +61,7 @@ function inWay({ x, z, nx, nz, width = 2.4 }, spot, far) {
  * @param {{x:number,z:number,r:number}[]} [o.reserved=[]] Spots that other people use. A group may walk by them but never stop there.
  * @param {import('./place-spots.js').Stay[]} [o.seats=[]] Unclaimed places on steps or walls (`onFlight`, `rowAlong`).
  * @param {number | number[][]} [o.hours=1] Share of groups outside by the hour (`shareAt`).
+ * @param {number} [o.keeps=0] How many groups are always out at each door while the hour has that many, for a door that is never deserted: the others take turns to go in and come back.
  * @param {number[]} [o.range] Least and greatest distance from a door, metres (3 to 9).
  * @param {number} [o.seed=0] Seed for placement and behaviour.
  * @returns {object[]} Options for `createPlacePeople`, one per door with room for a group. Doors with no ground at the sill are left out.
@@ -74,6 +75,7 @@ export function doorGroups({
   reserved = [],
   seats = [],
   hours = 1,
+  keeps = 0,
   range = [3, 9],
   seed = 0,
 }) {
@@ -178,6 +180,7 @@ export function doorGroups({
         ways: [{ line: [at(SILL), at(BEFORE_DOOR)], width: door.width }],
         doors: [{ x, z, yaw }],
         roundTrips: true,
+        keeps,
         stays,
         heightAt,
         isFree,

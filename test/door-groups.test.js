@@ -67,3 +67,18 @@ test('each party returns through its own door and comes back together, and the p
   people.update(0.1, 10);
   assert.equal(people.told().staying, size);
 });
+
+test('some of them are always out, from the first moment on, while the others take turns to go in', () => {
+  const [group] = doorGroups({ doors: [front], heightAt, keeps: 2 }),
+    people = createPlacePeople({ ...group, hour: 10, manners: { ...PLACE_PEOPLE, minutes: [0.05, 0.3], within: [5, 20] } }),
+    kin = new Set(people.figures.map(({ kin: each }) => each)),
+    wentIn = new Set();
+  let least = Infinity;
+  for (let i = 0; i < 6000; i++) {
+    people.update(0.1);
+    least = Math.min(least, new Set(people.figures.filter(f => f.out && f.az >= 2.5).map(f => f.kin)).size);
+    for (const { out, kin: each } of people.figures) if (!out) wentIn.add(each);
+  }
+  assert.ok(least >= 2, `${least} groups at the least`);
+  assert.equal(wentIn.size, kin.size, 'nobody waits there for ever');
+});

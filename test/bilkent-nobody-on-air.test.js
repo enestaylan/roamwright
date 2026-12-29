@@ -141,7 +141,7 @@ describe('out of doors', () => {
   before(() => {
     ({ campus, outside, parts } = drawOutside());
   });
-  test('students meet beside the entrance doors, more between lectures, with a pair left at the library late', () => {
+  test('some students are beside every entrance at any hour of the day, whatever is taught, and one group at least by night', () => {
     const groups = parts.filter(part => part.roundTrips),
       library = entrances.filter(({ house }) => house.file?.startsWith('library-')),
       academic = plans.filter(plan => plan.name !== 'Merkez Spor Salonu').flatMap(plan => doorsOut(plan, { houses: plans })),
@@ -151,8 +151,7 @@ describe('out of doors', () => {
         people.update(0.1);
         return people.figures.filter(f => f.out);
       };
-    let late = 0,
-      lesson = 0,
+    let lesson = 0,
       change = 0;
     const doing = new Set();
     for (const door of [...academic, ...library]) {
@@ -169,12 +168,9 @@ describe('out of doors', () => {
       }
       lesson += mid.length;
       change += friends(part, 11.4).length;
-      const last = friends(part, 22);
-      if (last.length) assert.ok(library.includes(door), 'only the mapped library doors');
-      late += last.length;
+      for (const hour of [3, 7, 22]) assert.ok(friends(part, hour).length, `nobody at ${hour} at ${door.x}, ${door.z}`);
     }
-    assert.ok(change > lesson && lesson > 100);
-    assert.ok(late === 1 || late === 2);
+    assert.ok(change > 100 && Math.abs(change - lesson) < 0.1 * lesson, `${change} between two lectures, ${lesson} in one`);
     for (const what of ['talk', 'phone', 'wait', 'drink', 'ground']) assert.ok(doing.has(what), what);
   });
 

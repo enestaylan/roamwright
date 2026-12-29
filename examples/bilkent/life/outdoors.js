@@ -25,7 +25,7 @@ import { BOWL } from '../square.js';
 import { STOPS } from '../stops.js';
 import { BENCHES, ROUNDED } from '../things.js';
 import { entrances, gatheringDoors } from './entrances.js';
-import { OUT, SQUARE_OUT, STAY } from './hours.js';
+import { OUT, STAY } from './hours.js';
 import { OUTDOOR_POSTS } from './staff.js';
 import { waitForBus } from './shuttle.js';
 
@@ -312,7 +312,7 @@ export function campusOutdoors(landAt, shuttle, flights) {
       ],
       heightAt: isSquare ? (x, z) => shuttle.floorAt(x, z) ?? groundAt(x, z) : groundAt,
       isFree: (x, z) => !barred.some(area => isInside(area, x, z)),
-      day: { out: isSquare ? SQUARE_OUT : OUT, stay: STAY },
+      day: { out: OUT, stay: STAY },
       ...{ count, wears, seed: 40 + i },
     };
   });
@@ -340,6 +340,7 @@ export function campusOutdoors(landAt, shuttle, flights) {
       heightAt: groundAt,
       seats,
       reserved,
+      keeps: 2,
       seed: 713,
       blocks: [...ROUNDED, ...kept, ...bars, ...rampWalls, ...trees, ...posts],
       isFree: (x, z) => inside(x, z) < 0,

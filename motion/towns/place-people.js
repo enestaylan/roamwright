@@ -92,6 +92,7 @@ const HOURS = { out: 1, stay: 0.5 },
  *   `stay` somewhere, beside those who go from door to door (`lessonHours`, place-hours.js).
  * @param {() => boolean} [o.isRaining] In the rain only what is `roofed` is used, and whoever sat outside goes in.
  * @param {boolean} [o.roundTrips=false] Short trips out and back through one door. One party for each stay (one to three spots), filling in order by the share out.
+ * @param {number} [o.keeps=0] With `roundTrips`, how many parties are always out by the door while the hour has that many out: whoever would go in stays on until enough others are there.
  * @param {number} [o.count] How many people there are at the busiest hour. Required unless `roundTrips` gives the number from the stays.
  * @param {number} [o.hour=12] The hour it begins at.
  * @param {number} [o.seed=0] The same seed gives the same people.
@@ -116,6 +117,7 @@ export function createPlacePeople({
   isRaining = () => false,
   count,
   roundTrips = false,
+  keeps = 0,
   hour: begins = 12,
   seed = 0,
   manners = PLACE_PEOPLE,
@@ -440,6 +442,14 @@ export function createPlacePeople({
     setOut(party, nextFor(party));
   }
 
+  // Whether too few would be left by the door if they went in now.
+  function isNeeded(party) {
+    if (!keeps || !roundTrips) return false;
+    let others = 0;
+    for (const other of parties) if (other !== party && other.state === STAY) others++;
+    return others < Math.min(keeps, allowed());
+  }
+
   function step(party, dt) {
     const { state } = party,
       place = state === COME ? party.goal : party.at,
@@ -455,7 +465,7 @@ export function createPlacePeople({
       const door = place.told.door === undefined ? null : doorOf(place),
         isCalled = !!door && !isShut(door) && random() < dt / CALLED;
       if (isCalled) party.next = door;
-      if (isCalled || now >= party.until || !isDry(place) || share(place.told.hours, hour) <= 0) {
+      if (isCalled || (now >= party.until && !isNeeded(party)) || !isDry(place) || share(place.told.hours, hour) <= 0) {
         party.state = RISE;
         party.until = Math.min(party.until, now);
         party.members.forEach((member, i) => (member.until = now + 0.7 * i * random()));

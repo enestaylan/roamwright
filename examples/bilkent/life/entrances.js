@@ -4,10 +4,9 @@
  */
 import { readMapLine } from 'roamwright/geometry/maps/map-features.js';
 import { doorsOut } from 'roamwright/geometry/premises/doors-out.js';
-import { lessonHours } from 'roamwright/motion/towns/place-hours.js';
 import { doorInWall } from 'roamwright/motion/towns/place-spots.js';
 import { plans } from '../buildings.js';
-import { LECTURE } from './hours.js';
+import { AT_DOORS } from './hours.js';
 import { HOUSES } from '../data/houses.js';
 
 const NEAR = 1; // metres a door may be from the wall it is told for
@@ -43,10 +42,9 @@ export const entrances = ENTRANCES.flatMap(({ busy, hours, at }) =>
   }),
 );
 
-// The lecture blocks keep company between changes too. The canteens fill for meals, and the library still has a pair of readers late.
-const BETWEEN = lessonHours({ ...LECTURE, during: 0.75, evening: 0.16, night: 0, before: 0, noon: 4 }),
-  MEALS = [[7,0],[8,0.5],[11,0.6],[12,1],[13.5,1],[15,0.5],[18,0.9],[20,0.2],[21,0]],
-  LATE = [[6,0],[8,0.6],[10,0.8],[12,1],[18,0.8],[21,0.25],[23.5,0.25],[23.9,0]]; // prettier-ignore
+// The canteens have most before them at meals, and the library keeps its readers late.
+const MEALS = [[0, 0.25], [7, 0.25], [8, 0.5], [11, 0.6], [12, 1], [13.5, 1], [15, 0.5], [18, 0.9], [20, 0.5], [21, 0.25]],
+  LATE = [[0, 0.5], [2, 0.25], [6, 0.25], [8, 0.6], [10, 0.8], [12, 1], [21, 1], [23, 0.75]]; // prettier-ignore
 
 /** All entrances to the open air, including those away from a map path. The library still has only the doors of its mapped outlines. */
 export const gatheringDoors = [
@@ -56,7 +54,7 @@ export const gatheringDoors = [
     return doors.map((door, i) => ({
       ...door,
       groups: meals || (i === 0 && door.width > 2.5) ? 4 : 3,
-      hours: meals ? MEALS : BETWEEN,
+      hours: meals ? MEALS : AT_DOORS,
     }));
   }),
   ...entrances
@@ -67,6 +65,6 @@ export const gatheringDoors = [
       nx: Math.sin(yaw),
       nz: Math.cos(yaw),
       groups: 4,
-      hours: busy === 8 && house.file === 'library-b' ? LATE : BETWEEN,
+      hours: busy === 8 && house.file === 'library-b' ? LATE : AT_DOORS,
     })),
 ];
