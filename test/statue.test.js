@@ -122,6 +122,18 @@ test('a base and a pillar take the room they say, however they are told', () => 
   }
 });
 
+test('the stone under a statue may be younger than its bronze', () => {
+  const agesOf = more => {
+    const all = new Set();
+    createStatue({ figure: block(1, 2, 0.5), age: 0.6, ...more }).group.traverse(
+      ({ material }) => material && all.add(material.userData.uniforms.uMonAge.value),
+    );
+    return [...all].sort();
+  };
+  assert.deepEqual(agesOf({ baseAge: 0.1 }), [0.1, 0.6]);
+  assert.deepEqual(agesOf({}), [0.6]);
+});
+
 test('a statue is lit by its floodlights as the night comes, and has none where none are told', () => {
   const night = { value: 0.25 },
     floods = [{ at: [0, 0.3, 3], to: [0, 2, 0], strength: 5 }, { at: [2, 0.3, 3], to: [0, 2, 0] }], // prettier-ignore

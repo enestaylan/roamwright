@@ -221,6 +221,29 @@ await createWorld({
 
 `gradeWays` works out the heights of a net of paths between counted steps, and `workedHeights` brings the land to them.
 
+**Small stones laid by hand** are the surface `setts`, and an area's `seed` says how: 2 in arcs, 3 as cubes in plain rows, 4 to 7 in flat fans that lie over one another as scales. Each of these four is a pattern of your own: `fans` of `createLaidLand` takes a row for each, which changes only what it names of `SETT_FANS` (`rendering/towns/city-material.js`): the breadth of a fan (`wide`), of a stone (`sett`) and of a joint, how flat the arcs lie (`low`), how `dark` the joints are, how the stones differ (`spread`, `hues`), and smooth bands both ways round square panels (`panel`, `band`, `pale`, `rosy`).
+
+![Three strips of small stones between pale slabs: on the left in arcs, in the middle in small flat fans, on the right in broad fans of dark stone](https://raw.githubusercontent.com/enestaylan/roamwright/main/docs/setts-fans.jpg)
+
+```js
+import { bentOutline } from 'roamwright/math/plane/curve.js';
+import { createLaidLand } from 'roamwright/rendering/world/laid-land.js';
+
+const court = bentOutline([[-20, -12], [20, -12], [20, 8], [12, 14], [0, 17], [-12, 14], [-20, 8]]); // prettier-ignore
+await createWorld({
+  ...place,
+  land: given =>
+    createLaidLand({
+      ...given,
+      size: 96,
+      fans: [{ panel: 2.6, rosy: 0.6 }, { wide: 1.4, sett: 0.09, joint: 0.01, dark: 0.45 }], // seeds 4 and 5
+      areas: [{ points: court, y: 0, surface: 'setts', seed: 4, colour: 0x9c948b, edge: { width: 0.35 } }],
+    }),
+});
+```
+
+`bentOutline` makes the bends of an outline round that a map tells by a point every few metres, and leaves its corners sharp. What else lies in the ground is laid as more areas: `carPark` paints a lot's bays and says where in them a car stands, `kerbIron` sets gullies along a road, `ironCover` and `slotDrain` go into paving.
+
 **The streets of a town** need no areas of your own: `pavedWays` lays each along its line with what belongs to its make, `street`, `lane`, `alley`, `road`, `path` or `steps`: setts or slabs that follow every bend, gutters, kerbs, pavements, a stair that climbs as the hill does. `pavedSquare` rings a square's middle with bands of another stone. `round` lays the country beyond in broad squares, and `sea` draws the water at `seaLevel`.
 
 ```js

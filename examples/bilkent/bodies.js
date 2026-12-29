@@ -119,7 +119,7 @@ export function closedBody({ name = 'Bina', letter, line, storeys, cellars = 0, 
     levels = [{ height: FOOT, front: null }, ...storeys.map((height, i) => ({ height, ...(i < cellars && { front: { windows } }) }))];
   return {
     ...{ name: letter ?? name, at: [x0, z0], y: floorOf({ ...rest, line }, groundAt), outline, cellars: cellars + 1 },
-    front: { ...front, windows, wall: { surface: 'render', wear: 0.18, ...wall, colour: paler(colour) } },
+    front: { ...front, windows, wall: { surface: 'render', wear: 0.12, ...wall, colour: paler(colour) } },
     storeys: levels.map((level, i) => ({ ...level, rooms: { name: 'rooms', ...(i === cellars + 1 && { doors: doorsOf(line, points) }) } })),
     roof: roof === 'tiles' ? TILES : FELT,
   };

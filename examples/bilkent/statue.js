@@ -42,7 +42,7 @@ export const founder = {
   ],
   stuff: { colour: 0x827c6a, film: 0x8a9388, dirt: 0x2b2a24, bright: 0x8c8266, metal: 0.24, rough: 0.5, grain: 0.08 },
   ...{ tall: 2.8, offset: [0.12, 0], age: 0.45, seed: 4 },
-  baseColour: 0x8a675d,
+  ...{ baseColour: 0x8a675d, baseAge: 0.12 }, // polished: the rain leaves little on it
   base: {
     foot: { wide: 1.65, top: 1.25, high: 0.65, ledge: 0.55 },
     shaft: { wide: 1.25, high: 0.85, neck: 0.1 },

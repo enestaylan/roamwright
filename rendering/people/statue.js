@@ -51,7 +51,7 @@ const drawn = (geometry, material, parent) => {
  * @param {object[]} [o.beside=[]] Rows of `buildGroup`: a pillar, books, an anchor; in the figure's own metres and of its stuff.
  * @param {number[]} [o.offset=[0, 0]] Metres it stands to its left and forward of the middle of its base, where what is beside it needs the room.
  * @param {object | null} [o.base] What the kind of thing `monumentBase` is told; null for none.
- * @param {keyof import('../materials/monument-material.js').MONUMENT_STUFFS} [o.baseStuff='granite'] What that is of. @param {number} [o.baseColour] Its colour, sRGB.
+ * @param {keyof import('../materials/monument-material.js').MONUMENT_STUFFS} [o.baseStuff='granite'] What that is of. @param {number} [o.baseColour] Its colour, sRGB. @param {number} [o.baseAge=age] How long the rain has run down that: polished granite shows a tenth of what bronze does.
  * @param {number} [o.x=0] Where it stands. @param {number} [o.y=0] @param {number} [o.z=0] @param {number} [o.yaw=0] The way it looks, radians from +z towards +x.
  * @param {object | Promise<object>} [o.shape] Its shape where a worker has made it, or makes it (`statueJobs`, statue-shape.js): it is not made here then, which for a dressed person takes seconds.
  * @param {readonly import('../light/flood-light.js').Flood[]} [o.floods] The floodlights at its foot, in the world. @param {{ value: number }} [o.night] The night they burn in, as `createMonumentMaterial` takes it.
@@ -77,6 +77,7 @@ export function createStatue({
   base = {},
   baseStuff = 'granite',
   baseColour,
+  baseAge = age,
   x = 0,
   y = 0,
   z = 0,
@@ -105,7 +106,7 @@ export function createStatue({
     const into = { stone: new GeometryBuilder(), metal: new GeometryBuilder(), cloth: new GeometryBuilder() },
       joints = buildThing(into, 'monumentBase', base),
       stuffs = {
-        stone: () => own(baseStuff, { ...(baseColour !== undefined && { colour: baseColour }) }),
+        stone: () => own(baseStuff, { age: baseAge, ...(baseColour !== undefined && { colour: baseColour }) }),
         metal: () => own(stuff, said),
         cloth: () => own('gilding'),
       };

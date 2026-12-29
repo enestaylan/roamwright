@@ -125,9 +125,10 @@ function broadSteps(stairs) {
  * @param {object} [o]
  * @param {{ from: number[], to: number[], y0: number, y1: number }[]} [o.own=[]] The steps the houses bring with them.
  * @param {object[]} [o.feet=[]] Where one stands who has come out of each door that is open (`footOfDoor`): a path leads on from there, if none does.
+ * @param {number[][][]} [o.level=[]] Outlines of what the houses have level before them: steps that would lie wholly on one lead nowhere, and are left out.
  * @returns {{ roads: object[], paths: object[], flights: object[], steps: object[] }} `flights` for `layGround`, `steps` their lines.
  */
-export function gradeCampus({ own = [], feet = [] } = {}) {
+export function gradeCampus({ own = [], feet = [], level = [] } = {}) {
   const read = (rows, more) => rows.map(row => ({ ...row, ...more, line: readMapLine(row.line) })),
     stairs = read(STEPS, { isFlight: true }),
     ends = stairs.flatMap(({ line }) => {
@@ -135,7 +136,8 @@ export function gradeCampus({ own = [], feet = [] } = {}) {
       return from ? [line[0], line.at(-1)].map(end => ({ x: end[0], z: end[1], y: offOf(end, from) < offOf(end, to) ? y0 : y1 })) : [];
     }),
     drawn = [...read(ROADS, { isRoad: true }), ...read(PATHS)],
-    climbs = broadSteps(stairs.filter(({ line }) => !ownOf(line, own))).map(row => ({ ...row, rise: riseOf(row) })),
+    leadsOn = ({ line }) => !level.some(points => insidePolygon(points, ...line[0]) && insidePolygon(points, ...line.at(-1))),
+    climbs = broadSteps(stairs.filter(row => leadsOn(row) && !ownOf(row.line, own))).map(row => ({ ...row, rise: riseOf(row) })),
     // where the paving is, one is on a way already
     led = leadToWays({
       doors: feet.filter(({ x, z }) => !isPaved([x, z])),

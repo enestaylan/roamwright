@@ -109,3 +109,26 @@ export function workedHeights({ heightAt, grades }) {
     return covered >= 1 ? worked : worked * covered + heightAt(x, z) * (1 - covered);
   };
 }
+
+/**
+ * The same heights as a laid ground draws them: held at points `cell` metres apart, even between them. What must fit the ground that is seen asks this.
+ *
+ * @param {(x: number, z: number) => number} heightAt Metres, as `workedHeights` gives it. @param {number} [cell=2] As `layGround` is told.
+ * @param {number[]} [first=[0, 0]] Any corner of its squares, `[x, z]`.
+ * @returns {(x: number, z: number) => number}
+ */
+export function heldHeights(heightAt, cell = 2, [x0, z0] = [0, 0]) {
+  const held = new Map(),
+    node = (i, j) => {
+      const key = i * 65536 + j;
+      let y = held.get(key);
+      if (y === undefined) held.set(key, (y = heightAt(x0 + i * cell, z0 + j * cell)));
+      return y;
+    };
+  return (x, z) => {
+    const [u, v] = [(x - x0) / cell, (z - z0) / cell],
+      [i, j] = [Math.floor(u), Math.floor(v)],
+      [a, b] = [u - i, v - j];
+    return (node(i, j) * (1 - a) + node(i + 1, j) * a) * (1 - b) + (node(i, j + 1) * (1 - a) + node(i + 1, j + 1) * a) * b;
+  };
+}

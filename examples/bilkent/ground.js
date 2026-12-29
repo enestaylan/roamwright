@@ -6,9 +6,9 @@ import { groundAround } from 'roamwright/geometry/premises/around-house.js';
 import { groundUnder } from 'roamwright/geometry/premises/building-plan.js';
 import { doorsOut, laidBefore, placeBefore } from 'roamwright/geometry/premises/doors-out.js';
 import { steppedPaving } from 'roamwright/geometry/ground/stepped-paving.js';
-import { footOfDoor, landingsOf, pastSteps } from 'roamwright/geometry/ground/fitted-ways.js';
+import { footOfDoor, landingSlabs, landingsOf, pastSteps } from 'roamwright/geometry/ground/fitted-ways.js';
 import { roadMarks } from 'roamwright/geometry/ground/road-marks.js';
-import { workedHeights } from 'roamwright/geometry/ground/ground-heights.js';
+import { heldHeights, workedHeights } from 'roamwright/geometry/ground/ground-heights.js';
 import { createNaturalCover } from 'roamwright/geometry/land/natural-cover.js';
 import { insidePolygon } from 'roamwright/math/plane/polygon.js';
 import { readMapLine } from 'roamwright/geometry/maps/map-features.js';
@@ -32,6 +32,7 @@ const ASPHALT = { surface: 'asphalt', rise: -KERB, wear: 0.55, group: 'road' },
   PAVERS = { surface: 'flags', colour: 0x9a948b, seed: 2, wear: 0.5, group: 'paving' },
   // the panels of setts between smooth bands that all the campus's walks have
   PANELS = { surface: 'setts', colour: 0x9c948b, seed: 5, wear: 0.45, turn: 0.055, group: 'paving' },
+  LANDING = { surface: 'granite', colour: 0x9a958c, wear: 0.5, group: 'paving' },
   STONES = {
     sett: { surface: 'setts', colour: 0x8f8b86, seed: 4 },
     concrete: { surface: 'concrete', colour: 0xa29e96 },
@@ -84,6 +85,7 @@ export function campusGround(plans) {
     ),
     { roads, paths, flights } = gradeCampus({
       own: rounds.flatMap(round => round.flights),
+      level: rounds.flatMap(({ grades }) => grades.map(({ points }) => points)),
       feet: doors.flatMap((each, i) => each.map(door => pastSteps(footOfDoor(door, laidBefore(rounds[i], door)), rounds[i].flights))),
     }),
     graded = (rows, spare, blend) => rows.map(({ line, width }) => ({ line, width: width + spare, blend })),
@@ -97,11 +99,8 @@ export function campusGround(plans) {
       ...doors.flat().map(door => placeBefore(door)),
       ...rounds.flatMap(({ grades }) => grades),
     ],
-    around = [...graded(roads, 1.5, 9), ...graded(legs, 0.6, 6)];
-  return {
-    ...{ size: 832, cell: CELL, bound: 470, heightAt: bareLand },
-    base: { surface: 'grass', colour: 0x7d8748, wear: 0.5, seed: 4 },
-    grades: [
+    around = [...graded(roads, 1.5, 9), ...graded(legs, 0.6, 6)],
+    grades = [
       ...around,
       steppedPaving({
         points: PRECINCT,
@@ -114,6 +113,15 @@ export function campusGround(plans) {
       ...landingsOf(flights, { cell: CELL, blend: 5 }),
       ...fixed,
     ],
+    slabs = landingSlabs(flights, { heightAt: heldHeights(workedHeights({ heightAt: bareLand, grades }), CELL) }).map(slab => ({
+      ...slab,
+      ...LANDING,
+    })),
+    isInSquare = ({ points }) => insidePolygon(PRECINCT, ...points[0]);
+  return {
+    ...{ size: 832, cell: CELL, bound: 470, heightAt: bareLand },
+    base: { surface: 'grass', colour: 0x7d8748, wear: 0.5, seed: 4 },
+    grades,
     areas: [
       ...each(WOODS, FOREST),
       ...each(LAWNS, LAWN),
@@ -124,6 +132,7 @@ export function campusGround(plans) {
         width,
         edge: { width: 0.1, colour: 0x8d8981 },
       })),
+      ...slabs.filter(slab => !isInSquare(slab)),
       ...each(PARKING, { ...ASPHALT, colour: 0x5e5f61, seed: 0, edge: KERBSTONE }),
       ...roads.map(({ line, width, isLane }) => ({
         ...ASPHALT,
@@ -136,6 +145,7 @@ export function campusGround(plans) {
       ...onRoads(),
       ...roadMarks(zebras()),
       { ...PANELS, points: PRECINCT, edge: { width: 0.12, colour: 0x8d8981 } },
+      ...slabs.filter(isInSquare),
       ...each(BEDS, BED),
       ...squareAreas(),
       ...thingsInPaving(),
