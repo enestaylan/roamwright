@@ -74,6 +74,25 @@ test('piles, racks, rails and bins are what they are told', () => {
   assert.ok(sizeOf(mopBucket, { mop: 0 }).high[1] < 0.5);
 });
 
+test('a cast wall has a continuous bevel across the top but a full foot', () => {
+  const into = new GB();
+  lowWall(into, { wide: 8, high: 0.6, deep: 0.2, kick: 0, coping: 0, ease: 0.025 });
+  const { position } = into.parts(false);
+  let crown = 0,
+    foot = 0;
+  for (let i = 0; i < position.length; i += 3) {
+    const x = Math.abs(position[i]),
+      y = position[i + 1],
+      z = Math.abs(position[i + 2]);
+    if (y > 0.599) {
+      assert.ok(x > 3.97 && x < 3.98);
+      crown = Math.max(crown, z);
+    }
+    if (y < 0.001) foot = Math.max(foot, z);
+  }
+  assert.ok(Math.abs(crown - 0.075) < 0.001 && Math.abs(foot - 0.1) < 0.001);
+});
+
 test('a low wall holds earth or a screen where it is told to', () => {
   const planted = lowWall(new GB(), { wide: 3, deep: 0.5, trough: 0.3 });
   assert.ok(Math.abs(planted.soil.wide - 2.9) < 0.01);
