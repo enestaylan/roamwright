@@ -30,6 +30,7 @@ function awayAt(hour) {
   return away * Math.max(sstep(from, late, hour), 1 - sstep(early, until, hour));
 }
 const TURNED = 0.5; // hours in a second, past which the day does not pass but is turned: nobody is then waited for to be out of sight
+const LONGEST = 0.25; // seconds a step of theirs is at most: after a stall nobody is thrown forward
 const SEEN_WITHIN = 300; // metres past the outermost of them
 
 /**
@@ -66,7 +67,9 @@ export function sendAheadForPeople(workers, { crowds = {}, createCrowds, kinds }
  * @param {() => ?{ x: number, y: number, z: number }} [options.flyer] Where the visitor flies as a bird, at whom those near look up; null while they do not.
  * @param {(options: object) => object} [options.createCrowds=createCrowdSystem] Another maker of crowds: `dressedPeople` (dressed-people.js), for people in clothes
  *   of the world's own. It is told all that `createCrowdSystem` is, and `workers`.
- * @returns {{ people: object[], crowds: object, ready: Promise<void>, whole: Promise<void>, update: (seconds: number, lightDir: object, hour?: number, wind?: object) => void, follow: (level: {
+ * @param {(given: { groundAt: (x: number, z: number) => number, spaces: object, seed: number, clearAt?: Function }) => { figures: object[], middle: { x: number, z: number }, reach: number, seen?: number, update: (dt: number, hour: number) => void }[]} [options.movers]
+ *   Gives people who go by their own hours, moved by whoever made them and drawn to `seen` metres past where they are: `createPlacePeople` (motion/towns/place-people.js).
+ * @returns {{ people: object[], movers: object[], crowds: object, ready: Promise<void>, whole: Promise<void>, update: (seconds: number, lightDir: object, hour?: number, wind?: object) => void, follow: (level: {
  *   crowd: number, detail: number }) => void }} `ready` is kept once they stand, those near only as their own
  *   bodies come from the workers, the nearest first, and `whole` once all have: until `ready` `update` does nothing; by its hour of the day most of
  *   those along the roads go in at night, and those of the list stay. `follow` takes a level of
@@ -80,7 +83,8 @@ export function standWorldPeople({
   spaces,
   groundAt,
   list = [],
-  count = list.length ? 0 : 20,
+  movers,
+  count = list.length || movers ? 0 : 20,
   roads = [],
   homes = [],
   clearAt,
@@ -111,6 +115,9 @@ export function standWorldPeople({
       ...more,
       kinds: own.kinds,
     });
+  const moved = movers?.({ groundAt, spaces, seed, clearAt }) ?? [];
+  for (const { figures, middle, reach, seen = SEEN_WITHIN } of moved)
+    crowds.addCrowd(figures, { tones: clothes, x: middle.x, z: middle.z, range: reach + seen, kind });
   let blown = null,
     passed = 0,
     frame = 0,
@@ -151,10 +158,11 @@ export function standWorldPeople({
     isClockTurned: () => isTurned,
     getVisitorSeen: flyer,
   });
+  const everybody = () => [...own.people.flatMap(person => person.list), ...walkers, ...moved.flatMap(({ figures }) => figures)];
   /** How far off the nearest is who wears each look, metres squared. */
   function nearestBy({ position: eye }) {
     const away = new Map();
-    for (const { look, x, z, ax = x, az = z } of [...own.people.flatMap(person => person.list), ...walkers])
+    for (const { look, x, z, ax = x, az = z } of everybody())
       away.set(look, Math.min(away.get(look) ?? Infinity, (ax - eye.x) ** 2 + (az - eye.z) ** 2));
     return look => away.get(look) ?? Infinity;
   }
@@ -176,7 +184,8 @@ export function standWorldPeople({
     stand = true;
   }
   return {
-    people: [...own.people.flatMap(person => person.list), ...walkers],
+    people: everybody(),
+    movers: moved,
     crowds,
     ready: raise(),
     whole,
@@ -193,6 +202,7 @@ export function standWorldPeople({
       const gone = Math.abs(hour - (hourWas ?? hour));
       isTurned = Math.min(gone, 24 - gone) > TURNED * seconds;
       hourWas = hour;
+      for (const mover of moved) mover.update(Math.min(seconds, LONGEST), hour);
       updater.updateCrowds();
       if (everyoneCame && !crowds.batches.looksWanted?.()) everyoneCame = everyoneCame();
     },

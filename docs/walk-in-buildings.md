@@ -53,6 +53,48 @@ await createWorld({
 
 `examples/bilkent/building.html?name=sa` is such a world with one large building in it: a house of a university with four storeys round a hall, 89 rooms.
 
+### Whoever is in it
+
+`peopleIndoors` (`motion/towns/people-indoors.js`) puts people into its rooms from rows of data. It finds the chairs, benches and stools the rooms are furnished with by themselves, and the ways from door to door, up to the stairs; `createPlacePeople` sends people along them, who sit down to write, read, type, eat or talk, by the hours each row is told, and leave again. One storey after another: ask only for those that are seen.
+
+```js
+import { STUDENT_LOOKS } from 'roamwright/geometry/people/looks-students.js';
+import { wardrobeOf } from 'roamwright/geometry/people/peoples-today.js';
+import { readBuilding } from 'roamwright/geometry/premises/building-plan.js';
+import { peopleIndoors } from 'roamwright/motion/towns/people-indoors.js';
+import { createPlacePeople } from 'roamwright/motion/towns/place-people.js';
+import { dressedPeople } from 'roamwright/rendering/world/dressed-people.js';
+
+const plan = {
+  name: 'School',
+  outline: [[0, 0], [0, 12], [18, 12], [18, 0]], // prettier-ignore
+  storeys: [{ height: 3.4, rooms: { cut: 'z', at: [9], parts: [
+    { name: 'class', use: 'classroom', doors: [{ to: 'corridor', along: 0.2 }] },
+    { name: 'corridor', doors: [{ at: [0, 10.5], wide: 1.4 }, { at: [18, 10.5], wide: 1.4 }] },
+  ] } }], // prettier-ignore
+};
+const rows = [
+  { room: 'class', does: 'lecture', share: 0.7, hours: [[8.4, 0], [8.5, 1], [10.3, 1], [10.4, 0]] }, // prettier-ignore
+  { does: 'pass', many: 12 }, // along the corridor
+];
+const people = {
+  createCrowds: dressedPeople({ looks: wardrobeOf({ season: 'cool', looks: STUDENT_LOOKS }) }),
+  movers: () => peopleIndoors(readBuilding(plan), rows).map(options => createPlacePeople(options)),
+};
+```
+
+| Word      | What it is                                                                                                                                | If left out           |
+| --------- | ----------------------------------------------------------------------------------------------------------------------------------------- | --------------------- |
+| `storey`  | the storey, 0 the ground floor                                                                                                            | 0                     |
+| `room`    | the room's name in the plan                                                                                                               | needed but for `pass` |
+| `does`    | a word of `INDOORS` (`lecture`, `exam`, `study`, `work`, `meet`, `eat`, `wait`), weights of your own (`{ read: 3, phone: 1 }`), or `pass` | needed                |
+| `share`   | the share of the seats that is taken; or `many`, how many people                                                                          | 0.5                   |
+| `minutes` | how long one stays, `[from, to]`                                                                                                          | that of `does`        |
+| `hours`   | how full it is by the hour, `[[hour, share], ...]`                                                                                        | always                |
+| `seats`   | only on these things, by their names (`['swivelChair']`)                                                                                  | on any                |
+
+`premises.update(seconds, people.movers.flatMap(({ bodies }) => bodies))` lets the doors open before them.
+
 ## Closed houses
 
 What nobody goes into can be told as the same kind of plan and stood as its outside alone: `standClosedHouses({ plans, kit, parent, spaces })`, with the same `kit` as the buildings one enters. Houses near one another are one mesh, so a whole district is a few draws, and their walls bar the way. Its door is `barred`. A house gets its rooms later by moving its plan from one list to the other.

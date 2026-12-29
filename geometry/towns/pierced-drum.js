@@ -174,6 +174,7 @@ export const piercedDrum = placedPart(
     narrows: [1, 0.2, 2], // how many times as wide it is at its head
     sunk: [0, 0, 60, 'm'], // how far it goes on below its foot, on falling ground
     sides: [56, 8, 240],
+    arc: [1, 0.05, 1], // the share of its round that there is, about its front: 0.5 is the wall of a round end
     lift: [1.6, 0.2, 40, 'm'], // the height of one row of its faces: the lower, the more uneven it can be
     uneven: [0.05, 0, 1, 'm'], // how far its face strays in and out
     mottled: [0.12, 0, 1], // how much lighter and darker its stone is from place to place
@@ -204,7 +205,10 @@ export const piercedDrum = placedPart(
       across = merged([
         ...Array.from({ length: sides + 1 }, (_, i) => (i / sides) * TAU),
         ...openings.flatMap(o => [turn(o.angle - half(o)), turn(o.angle + half(o))]),
+        ...(own.arc < 1 ? [turn(own.arc * Math.PI), turn(-own.arc * Math.PI)] : []),
       ]),
+      // whether there is a wall between two of those lines
+      isThere = i => own.arc === 1 || Math.abs(turn((across[i] + across[i + 1]) / 2 + Math.PI) - Math.PI) < own.arc * Math.PI,
       upward = merged([
         -sunk,
         0,
@@ -256,7 +260,7 @@ export const piercedDrum = placedPart(
           builder = into[ring?.stuff ?? laid.stuff];
         for (let i = 0; i + 1 < across.length; i++) {
           const angle = (across[i] + across[i + 1]) / 2;
-          if (openings.some(o => isIn(o, angle, middle))) continue;
+          if (!isThere(i) || openings.some(o => isIn(o, angle, middle))) continue;
           patch(builder, [across[i], across[i + 1]], [upward[j], upward[j + 1]], color, ring?.out ?? 0);
         }
         if (ring?.out)
@@ -274,7 +278,7 @@ export const piercedDrum = placedPart(
     function ledge(builder, up, faces, reach, color) {
       for (let i = 0; i + 1 < across.length; i++) {
         const angle = (across[i] + across[i + 1]) / 2;
-        if (openings.some(o => isIn(o, angle, up))) continue;
+        if (!isThere(i) || openings.some(o => isIn(o, angle, up))) continue;
         const [a, b] = [across[i], across[i + 1]],
           at = (corner, more) => [Math.sin(corner) * out(corner, up, more), up, Math.cos(corner) * out(corner, up, more)];
         flat(builder, [at(a, reach), at(b, reach), at(b, 0), at(a, 0)], [0, faces, 0], color);
@@ -282,7 +286,8 @@ export const piercedDrum = placedPart(
     }
     function lid() {
       const builder = into[masonry.at(-1).stuff];
-      for (let i = 0; i + 1 < across.length; i++)
+      for (let i = 0; i + 1 < across.length; i++) {
+        if (!isThere(i)) continue;
         for (const [angle, reach] of [
           [0, 0],
           [across[i], 1],
@@ -297,6 +302,7 @@ export const piercedDrum = placedPart(
             0,
             ...masonry.at(-1).wall,
           );
+      }
     }
     // what an opening is: the wall made up over its head, its jambs, its back, and the stones round it
     function letIn(opening) {

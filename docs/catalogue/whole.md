@@ -294,6 +294,22 @@ const { walls, glass } = buildDomedHall({ x: 0, z: 0, size: [60, 50], height: 42
 
 **Gives back:** Its faces, the panes apart, as `buildHouse` gives a house's. **Shown by:** [modern-town/place.js](../../examples/modern-town/place.js).
 
+## A great mosque or cathedral: a dome on half-domes, with a court and minarets
+
+`greatDomedHall` of `geometry/towns/great-domed-hall.js`. A great hall that is a hill of domes: one dome high over a square on a ring of windows, held before and behind by half-domes, or on all four sides, or by none; where no half-dome leans, a wall under a great arch with its rows of windows between stepped piers; small domes over the aisles and the corners, turrets that weigh the corners down, a court with its walk under domes, and slender towers wherever they are told. It is a recipe of public parts: with other words it is an emperor's mosque, the old cathedral of an eastern city, or a parliament. A village's hall under one dome is `domedHall` (domed-hall.js). Worker-safe.
+
+```js
+import { createUnitShapes } from 'roamwright/geometry/builder/primitives.js';
+import { greatDomedHall } from 'roamwright/geometry/towns/great-domed-hall.js';
+import { createHouseKit } from 'roamwright/geometry/towns/house-kit.js';
+
+const houses = createHouseKit({ shapes: createUnitShapes() }),
+  into = houses.site(houses.kitNew(), { seed: 4 });
+greatDomedHall(into, { dome: 26, high: 53, court: 46, towers: [{ at: 'court', high: 42, balconies: [0.8, 1] }, { at: 'door', high: 56, balconies: [0.64, 0.82, 1] }] }); // an emperor's mosque
+greatDomedHall(into, { aside: 120, dome: 31, high: 55, domeRise: 0.42, drum: 0.12, windows: 40, buttresses: { wide: 9, deep: 14 }, turrets: false, wall: 0xb98a6c, ends: 'cross' }); // a cathedral
+greatDomedHall(into, { aside: 230, dome: 18, high: 40, halves: [], drum: 0.5, windows: 16, low: 0.45, roof: 0x5f8a78, ends: 'ball', wall: 0xd8d2c4, stuff: 'stone' }); // a parliament
+```
+
 ## A great stone tower over a town, with a gallery, a pointed lead roof and a stair to its door
 
 `greatTower` of `geometry/towns/great-tower.js`. A great round tower in one call: the pierced shaft with its bands of brick, a gallery thrust out near its head, a drum of windows set back over it, a tall cone of lead, and a stair to a door high above the ground. It is a recipe of public parts: any of them is changed or left out by its name, so the same call gives a town's watchtower, a lighthouse, a keep or a water tower. Worker-safe.
@@ -663,7 +679,7 @@ domedHall(into, { aside: 30, wide: 9, deep: 14, drumHigh: 3.4, ends: 'cross', to
 domedHall(into, { aside: 60, wide: 13, high: 4, drumHigh: 0, lights: 40, tower: 0, ends: 'none', parts: { walls: { windowWide: 0.3, windowHigh: 0.4 } } }); // a bathhouse
 ```
 
-**Shown by:** [istanbul-1580/far-city.js](../../examples/istanbul-1580/far-city.js), [istanbul-1580/town.js](../../examples/istanbul-1580/town.js).
+**Shown by:** [istanbul-1580/town.js](../../examples/istanbul-1580/town.js).
 
 ## A spear, an axe or a staff left standing against a wall or lying about, in a house's or a yard's own recipe
 
@@ -951,7 +967,7 @@ oldTownHouse(into, { kind: 'tallStone', aside: 4, wide: 7.5, seed: 9 });
 for (const [name, kind] of Object.entries(OVERHUNG_HOUSES)) defineKind('house', name, kind); // then: { form: 'overhung', x: 4, z: 9, w: 7, d: 8 }
 ```
 
-**Shown by:** [istanbul-1580/far-city.js](../../examples/istanbul-1580/far-city.js), [istanbul-1580/town.js](../../examples/istanbul-1580/town.js).
+**Shown by:** [istanbul-1580/town.js](../../examples/istanbul-1580/town.js).
 
 ## An owl or a hawk that stoops on a mouse and carries it off
 
@@ -1140,6 +1156,22 @@ const [plate, bread, sword] = buildGroup(into, [
 ```
 
 **Gives back:** The joints of each one's parts, by their names, in the rows' order.
+
+## Smoke out of a town's chimneys, or a camp's fires, with nothing else set up
+
+`createSiteEffects` of `rendering/effects/site-effects.js`. The smokes, fires and mists of a place that go on by themselves, in one call over the engine's particles: a town's chimneys at the hour its people cook, a camp's fires, mist on a marsh.
+
+```js
+import { groundAt } from 'roamwright/geometry/towns/city-footing.js';
+import { createSiteEffects } from 'roamwright/rendering/effects/site-effects.js';
+import { hearthsLit } from 'roamwright/runtime/towns/effect-sites.js';
+
+const effects = createSiteEffects({ fxScene, camera, groundAt, lit: () => hearthsLit(18) });
+effects.sites.push({ type: 'smoke', x: 4, y: 7, z: 0, size: 0.8, rate: 3, hearth: true }); // a chimney, for as long as it is there
+effects.update(1 / 60); // each frame, after the camera stands
+```
+
+**Gives back:** `sites`: what goes on, `{ type: 'smoke' | 'fire' | 'mist', x, y, z, size, rate }` as `createParticleEmitters` reads them, to be added to and taken from; `spawn`, `put` and `pools`, for bursts of one's own; `shaken`, the record a shake of the camera is written into. **Costs:** two draws, and nothing for a place out of range **Shown by:** [istanbul-1580/world.js](../../examples/istanbul-1580/world.js).
 
 ## Somebody for an advertisement, a poster or a film on a screen
 

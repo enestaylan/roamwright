@@ -61,3 +61,16 @@ test('across a valley a house has a fraction of its points and keeps its size', 
   assert.ok(points(plain) < points(near) / 12, `${points(plain)} of ${points(near)}`);
   for (const axis of [0, 1, 2]) assert.ok(Math.abs(reach(near, axis)[1] - reach(plain, axis)[1]) < 1.2);
 });
+
+test('an old roof has patches laid anew and moss, in the same place and form as a kept one', () => {
+  const roof = words => built(into => ridgedRoof(into, { wide: 7, deep: 9, seed: 5, ...words })).kit.roof,
+    tones = kit => new Set(Array.from({ length: kit.c.length / 3 }, (_, i) => kit.c.slice(i * 3, i * 3 + 3).join())).size,
+    [kept, old, hipless] = [{}, { patched: 0.15, moss: 0.8 }, { patched: 0.3, hipped: 0 }].map(roof);
+  assert.ok(tones(old) > tones(kept) * 3, `${tones(old)} tones, ${tones(kept)} on a kept one`);
+  assert.ok(tones(hipless) > tones(kept));
+  for (const axis of [0, 1, 2]) {
+    const ends = kit =>
+      [Math.min, Math.max].map(pick => Array.from(kit.p).reduce((most, v, i) => (i % 3 === axis ? pick(most, v) : most), 0));
+    ends(old).forEach((end, i) => assert.ok(Math.abs(end - ends(kept)[i]) < 0.1));
+  }
+});

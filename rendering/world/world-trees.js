@@ -35,7 +35,8 @@ const TRIES = 30, // for each tree
  * @param {THREE.Object3D} options.parent What the meshes join.
  * @param {THREE.PerspectiveCamera} options.camera
  * @param {(x: number, z: number) => number} options.groundAt The ground's height, metres.
- * @param {number} [options.size=900] Side of the land they stand on, round the origin.
+ * @param {number} [options.size=900] Side of the land they stand on.
+ * @param {[number, number]} [options.middle=[0, 0]] Its middle, `[x, z]`: elsewhere for a far shore's own trees.
  * @param {number} [options.count=500] How many trees.
  * @param {string[]} [options.kinds=['broadleaf', 'conifer']] Names of {@link WORLD_TREES}; those beside each other in the list mix most.
  * @param {(x: number, z: number) => boolean} [options.clearAt] Whether a tree may stand there.
@@ -51,6 +52,7 @@ export function standWorldTrees({
   camera,
   groundAt,
   size = 900,
+  middle: [east, south] = [0, 0],
   count = 500,
   kinds = ['broadleaf', 'conifer'],
   clearAt = () => true,
@@ -67,7 +69,7 @@ export function standWorldTrees({
     numbers = [],
     places = [];
   for (let tries = 0; places.length < count && tries < count * TRIES; tries++) {
-    const [x, z] = [(random() - 0.5) * size * 0.98, (random() - 0.5) * size * 0.98],
+    const [x, z] = [east + (random() - 0.5) * size * 0.98, south + (random() - 0.5) * size * 0.98],
       thick = sstep(0.5, 0.68, noise.fbm(x * GROVES, z * GROVES, 3, 21));
     if (random() > 0.04 + thick) continue;
     const y = groundAt(x, z);
