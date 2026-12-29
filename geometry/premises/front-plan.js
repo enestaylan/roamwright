@@ -14,7 +14,6 @@
  * @need the windows, bands and piers of a school, an office, a hospital or a hall as data
  * @module
  */
-import { FOOTING, SLAB } from './plan-rooms.js';
 
 /**
  * @typedef {object} FrontWindows
@@ -138,82 +137,4 @@ export function planFront(front, { length, levels, lowest = 0, doors = [], isOpe
         ),
     )
     .sort((a, b) => a.u0 - b.u0 || a.v0 - b.v0);
-}
-
-/** Depth of the rim under a pitched roof, metres. Projecting piers end below it. */
-export const EAVE_EDGE = 0.16;
-
-/**
- * The lower and upper limits shared by the faces and solids of one front.
- * @param {object} front A wall of the building.
- * @param {object} building The result of readBuilding.
- * @param {object[]} building.storeys Floors, lowest first.
- * @param {object} building.roof Shape, pitch and overhang.
- * @param {number} building.base Lowest floor height, metres.
- * @returns {{ foot: number, crowned: boolean, pierTop: number }}
- */
-export function frontLimits(front, { storeys, roof, base }) {
-  const first = front.storeys[0],
-    last = storeys.length - 1,
-    under = roof.kind === 'pitched' && front.storeys.includes(last);
-  return {
-    foot: first ? storeys[first].y - SLAB : base - FOOTING,
-    crowned: !under,
-    pierTop: under ? storeys[last].y + storeys[last].height - roof.slope * roof.eave - EAVE_EDGE : Infinity,
-  };
-}
-
-/**
- * Each uninterrupted piece of a front's trim. The two ends are cut on a mitre only where the band reaches a corner.
- * @param {object} front The front, including the planned openings.
- * @param {object} options
- * @param {number} options.foot Bottom of the face.
- * @param {number} [options.length] Width along the wall.
- * @param {number} [options.pierTop] Underside of an eave.
- * @param {boolean} [options.solidsOnly] Visit only trim that stops a visitor.
- * @param {(piece: object) => void} put Extents along the wall and up it, depth at either height and end offsets per metre of depth.
- */
-export function eachProjection(front, { foot, length = front.length, pierTop = Infinity, solidsOnly = false }, put) {
-  const { words, holes, levels, lowest = 0 } = front,
-    top = levels.at(-1);
-  const upright = (row, fin) => {
-    if (!row || (solidsOnly && !row.solid)) return;
-    const { every = fin ? 1.5 : 6, width = fin ? 0.12 : 0.5, out = 0.25, from = 0, to = Infinity, ends = true, at, splay = 0 } = row,
-      count = Math.max(1, Math.round(length / every)),
-      v0 = from === 0 ? foot : levels[Math.min(levels.length - 1, lowest + from)],
-      v1 = Math.min(pierTop, levels[Math.min(levels.length - 1, lowest + to)]),
-      spread = Math.tan(splay);
-    if (v1 <= v0) return;
-    if (width + 2 * out * spread <= 0) throw new RangeError('The splay leaves no face on the pier');
-    const first = at || ends ? 0 : 1,
-      past = at ? at.length : count + (ends ? 1 : 0);
-    for (let i = first; i < past; i++) {
-      const u = at ? at[i] : Math.min(length - width / 2, Math.max(width / 2, (length * i) / count)),
-        u0 = u - width / 2,
-        u1 = u + width / 2;
-      const reach = Math.max(0, out * spread);
-      if (holes.some(hole => hole.kind === 'door' && hole.u0 < u1 + reach && hole.u1 > u0 - reach)) continue;
-      put({ row, fin, upright: true, u0, u1, v0, v1, out, topOut: out, left: spread, right: spread });
-    }
-  };
-  upright(words.piers, false);
-  upright(words.fins, true);
-  for (const row of words.bands ? [].concat(words.bands) : []) {
-    if (solidsOnly && !row.solid) continue;
-    const { low = -0.3, high = 0, out = 0.06, topOut = out, splay = 0, storeys } = row,
-      spread = Math.tan(splay);
-    for (let k = lowest; k < levels.length; k++) {
-      if (storeys && !storeys.includes(k - lowest)) continue;
-      const v0 = levels[k] + low,
-        v1 = Math.min(top, levels[k] + high);
-      if (v0 >= v1) continue;
-      const cut = holes.filter(hole => hole.v0 < v1 && hole.v1 > v0).sort((a, b) => a.u0 - b.u0);
-      let u0 = 0;
-      for (const each of [...cut, { u0: length, u1: length }]) {
-        const u1 = each.u0;
-        if (u1 - u0 > 0.05) put({ row, u0, u1, v0, v1, out, topOut, left: u0 === 0 ? spread : 0, right: u1 === length ? spread : 0 });
-        u0 = Math.max(u0, each.u1);
-      }
-    }
-  }
 }
