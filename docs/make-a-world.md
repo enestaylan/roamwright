@@ -67,7 +67,7 @@ export const people = 20;
 /** What else has a name, for the map and the search. */
 export const places = [{ name: 'The western hill', x: -190, z: -30, kind: 'landmark', desc: 'From here the whole valley is seen.' }];
 
-/** Where a visitor begins, and what they look at. On the wing instead: `fly: true, up: 12`. */
+/** Where a visitor begins, and what they look at. One flies there, just over the ground; `up: 12` for higher, `fly: false` for on foot. */
 export const start = { x: -58, z: 2, look: [0, 0] };
 ```
 

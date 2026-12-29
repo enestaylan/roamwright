@@ -57,7 +57,7 @@ function headMaterials() {
  * @param {object} options
  * @param {readonly import('../../geometry/people/looks-today.js').TodayLook[]} options.looks Who there is, each with how often it is met (`weight`).
  * @param {readonly import('../../geometry/people/looks-today.js').TodayLook[]} [options.characters=[]] Looks besides, worn only by whoever's row names one: a uniform, a costume.
- * @param {string} [options.city] Whose skins and hair they have (`peoplesOf`, geometry/people/peoples-today.js).
+ * @param {string | Record<string, number>} [options.city] Whose skins and hair they have: a city's, or how many there are of each people (`peoplesOf`, geometry/people/peoples-today.js).
  * @param {number[]} [options.skins] Their skins instead, 0xrrggbb.
  * @param {number[]} [options.hair] Their hair instead.
  * @param {number} [options.persons=4] How many people, each with a face and an age of their own, wear one look, 1 to 4 (geometry/people/persons-today.js).

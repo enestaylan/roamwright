@@ -44,8 +44,8 @@ export const CLOUD_LEVELS = Object.freeze({
   ultra: { size: 4096, steps: 72, most: 208, light: 8, first: 0.03, grow: 1.45, fine: 1, frames: 32 },
 });
 
-/** The weather of a temperate land: a shower every quarter of an hour or so, and at dawn a mist in which a house a hundred metres off is half lost. As a space's `weather`. */
-export const FAIR_WEATHER = Object.freeze({ spell: 'rain', every: [500, 1100], lasts: [90, 200], mist: { depth: 14, thick: 0.018 } });
+/** The weather of a temperate land: it rains a tenth of the time, nobody knows when: a shower every twenty minutes or so; and at dawn a mist in which a house a hundred metres off is half lost. As a space's `weather`. */
+export const FAIR_WEATHER = Object.freeze({ spell: 'rain', every: [500, 2100], lasts: [90, 200], mist: { depth: 14, thick: 0.018 } });
 
 const LEFT = 0.05; // what the haze leaves of a thing at the distance one sees
 

@@ -43,7 +43,7 @@ import { bringLife } from './life.js';
 import { HEAD_WALLS, LEVELS, NEAR, QUAY_LINE } from './karakoy.js';
 import { hill, landOptions } from './land.js';
 import { SHRINES } from './outlines.js';
-import { places, views } from './place.js';
+import { NAMED, places, views } from './place.js';
 import { BRIDGE, LANDING, bridgeDecks, cookGlows, quayGarlands, roadwayAt } from './quay.js';
 import { soundsOfTown } from './sounds.js';
 import { garlandsOf } from './square.js';
@@ -206,7 +206,7 @@ const world = await createWorld({
   workers: { script: new URL('./worker.js', import.meta.url) },
   context: { far: 9000 },
   tells: true,
-  // the picture is the whole page: names stand on the map alone
-  ...{ houses: false, trees: false, people: false, lamps: false, names: false },
+  names: { streets: hill.map.streets.filter(({ name }) => NAMED.test(name)), most: 9 },
+  ...{ houses: false, trees: false, people: false, lamps: false },
 });
 window.world = world;
