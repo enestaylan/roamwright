@@ -2,19 +2,22 @@
  * The ring road, the stops of the campus shuttle on it, and the green shelters where people wait. "Tunus", below the main square, is the long one.
  * @module
  */
+import { smoothRoads } from 'roamwright/geometry/ground/smooth-roads.js';
 import { readMapLine } from 'roamwright/geometry/maps/map-features.js';
 import { buildStop, stopPaving, stopPlaces, stopSolids } from 'roamwright/geometry/towns/street-stop.js';
 import { AVENUE_WALK } from './data/avenue.js';
+import { ENGINEERING, LIBRARY, STOPS_ON_RING, TURNS } from './data/stops.js';
 import { campusRoute } from './outskirts.js';
 
-/** The way the shuttle goes round, `[x, z]`: down past the library, round by the rectorate and back up past the car parks. */
-export const RING = campusRoute(road => road.ring);
+const around = [
+  ...campusRoute(({ ring }) => ring - 1).slice(0, -1),
+  ...readMapLine(TURNS),
+  ...campusRoute(({ ring }) => (ring === 1 ? 1 : 0)).slice(1),
+];
+/** The way the shuttle goes round, `[x, z]`, on the bends of the roads: down past the library, round by the rectorate and back up past the car parks. */
+export const RING = smoothRoads([{ line: around, width: 7 }])[0].line;
 
-const TUNUS = '-64.4,-44.1',
-  ENGINEERING = '2.4,-223.6',
-  LIBRARY = '-2.3,-153.9',
-  STOPS_ON_RING = `${TUNUS} -128.2,-34.1 ${ENGINEERING} -17.7,-223.6 -186.6,-48.8 ${LIBRARY}`,
-  HALF = 3.5, // of the road, metres
+const HALF = 3.5, // of the road, metres
   PAD = { width: 5.4, over: 2.5, off: HALF + 2.75 },
   WALK = HALF + 1.55, // how far from the middle of the road one walks along the kerb
   SHELTER = HALF + 3.6,
@@ -101,12 +104,12 @@ export const PADS = STOPS.map(({ pad, setbacks }) => ({ width: PAD.width, line: 
 /**
  * Where one waits at a stop.
  * @param {typeof STOPS[number]} stop
- * @returns {{ sits: object[], stands: object[] }} Spots in the world, looking at the road.
+ * @returns {{ sits: object[], stands: object[] }} Spots in the world, looking at the road; `at` is the middle of the shelter, which stands level there.
  */
 export function waitingAt({ shelters }) {
   const spots = kind =>
     shelters.flatMap(({ x, z, ax, az, nx, nz, form }) =>
-      stopPlaces(form)[kind].map(([u, v]) => ({ x: x + ax * u + nx * v, z: z + az * u + nz * v, yaw: Math.atan2(nx, nz) })),
+      stopPlaces(form)[kind].map(([u, v]) => ({ x: x + ax * u + nx * v, z: z + az * u + nz * v, yaw: Math.atan2(nx, nz), at: [x, z] })),
     );
   return { sits: spots('sits'), stands: spots('stands') };
 }

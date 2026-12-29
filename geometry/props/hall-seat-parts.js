@@ -239,7 +239,7 @@ export const rowDesk = definePart(
           { turn } = alongRow(radius, along);
         timber(
           builder,
-          place(along, 0, deep / 2 - 0.09),
+          place(along, 0.012, deep / 2 - 0.09),
           place(along, high - thick, deep / 2 - 0.09),
           { wide: 0.045, thick: 0.045, ease, step: Infinity, tones: [0.8, 1] },
           colour,
@@ -247,7 +247,7 @@ export const rowDesk = definePart(
         // a foot curved forward along the floor, as these are cast
         timber(
           builder,
-          place(along, 0.012, deep / 2 - 0.02),
+          place(along, 0.012, deep / 2 - 0.05),
           place(along, 0.012, -deep / 2 + 0.06),
           { wide: 0.05, thick: 0.024, ease, step: Infinity, across: [Math.cos(turn), 0, -Math.sin(turn)] },
           colour,

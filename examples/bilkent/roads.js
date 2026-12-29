@@ -135,21 +135,15 @@ export const BOOMS = PARKING.map(readMapLine)
   .map(({ x, z, way: [wx, wz] }, i) => ({ x: x - wz * 2.6, z: z + wx * 2.6, ax: wz, az: -wx, open: i % 3 === 1 ? 1.35 : 0 }));
 
 /**
- * The avenue's two carriageways, each driven one way from end to end: a car every so often, a bus among them.
- * @returns {import('roamwright/motion/towns/line-traffic.js').TrafficLine[]} As `createLineRoad` takes them.
+ * The avenue's two carriageways from the south of the campus up to the main gate, on the very bends that are laid there.
+ * @returns {number[][][]} The line of each as it is driven, `[x, z]`: the one out, then the one back.
  */
-export function avenue() {
-  // Through traffic turns off below the gate. Follow the very bends laid for the two carriageways.
-  return ['out', 'back'].map((leg, i) => {
+export const carriageways = () =>
+  ['out', 'back'].map((leg, i) => {
     const campus = campusRoute(({ drive }) => (i ? -drive : drive)),
-      hill = ROUND_ROADS.find(road => road.leg === leg).line.filter(([x]) => x <= (i ? 340.8 : 430.9)),
-      line = i ? [...hill, ...campus.slice(1)] : [...campus, ...hill.slice(1)];
-    return { line, out: 1.6, kinds: ['saloon', 'hatch', 'saloon', 'van', 'hatch', 'bus'], every: 9 + 2 * i, pace: 11 };
+      hill = ROUND_ROADS.find(road => road.leg === leg).line.filter(([x]) => x <= (i ? 340.8 : 430.9));
+    return i ? [...hill, ...campus.slice(1)] : [...campus, ...hill.slice(1)];
   });
-}
-
-/** Ankara registrations for parked and moving cars. Each question mark draws a letter and each hash a digit. */
-export const PLATES = ['06 ?? ###', '06 ??? ##', '06 ? ####'];
 
 /** Share of the bays taken in each car park, from the quietest to the busiest. */
 export const PARKED_SHARE = [0.25, 0.5];

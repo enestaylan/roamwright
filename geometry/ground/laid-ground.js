@@ -28,7 +28,7 @@ import { CityFaces, OPEN_SKY, SURFACE, wallFrame } from '../builder/city-surface
 import { paint } from '../builder/stuff.js';
 import { beamOutline, beamsAlong, buildBeam, buildStep } from './area-edges.js';
 import { segmentDistance } from './path-field.js';
-import { groundPieces } from './ground-pieces.js';
+import { CROOKED, groundPieces } from './ground-pieces.js';
 import { layFlight } from './outdoor-flight.js';
 import { layRamp } from './outdoor-ramp.js';
 
@@ -144,7 +144,7 @@ export function layGround({
 }) {
   const pieces = new Map(), // what lies where, by squares
     rims = new Map(), // what stands on it
-    beds = new Map(), // and where a rim lies flush in it, and no ground under that
+    beds = new Map(), // and where a rim lies in it, and no ground under that
     lines = new Map(); // of each area: the lines of its edge
   let filed = 0;
   const side = Math.round(tile / cell) * cell,
@@ -172,7 +172,7 @@ export function layGround({
     return null;
   }
 
-  // The land is level across each of its squares, as it is drawn: two pieces of a square then meet without a gap.
+  // Each square of the land is two level halves, as it is drawn: two pieces of a square then meet without a gap.
   // Its corners are held in blocks, for one asks for those of a neighbourhood again and again.
   const blocks = new Map();
   let block = null,
@@ -196,8 +196,10 @@ export function layGround({
       i = Math.floor(u),
       j = Math.floor(v),
       a = u - i,
-      b = v - j;
-    return (node(i, j) * (1 - a) + node(i + 1, j) * a) * (1 - b) + (node(i, j + 1) * (1 - a) + node(i + 1, j + 1) * a) * b;
+      b = v - j,
+      [right, far] = [node(i + 1, j), node(i, j + 1)];
+    if (a + b <= 1) return node(i, j) * (1 - a - b) + right * a + far * b;
+    return node(i + 1, j + 1) * (a + b - 1) + right * (1 - b) + far * (1 - a);
   }
   function areaAt(x, z) {
     if (!held.size) return at(pieces, x, z)?.area ?? null;
@@ -227,7 +229,7 @@ export function layGround({
       layEdges(tileX(x), tileZ(z));
       return at(rims, x, z);
     },
-    heightAt = (x, z) => rimAt(x, z)?.topAt(x, z) ?? heightOf(areaAt(x, z), x, z);
+    heightAt = (x, z) => (rimAt(x, z) ?? at(beds, x, z))?.topAt(x, z) ?? heightOf(areaAt(x, z), x, z);
 
   // ── What is laid ──
   const sheets = new Map(), // what kerbs go round, by their group
@@ -286,13 +288,18 @@ export function layGround({
   for (const { points, y, open = false, surface = 'gravel', colour = 0x75614a, wear = 0.6 } of holes)
     for (const part of convexParts(points)) file(pieces, part, { area: { y, surface, colour, wear, isHole: true, isBare: open } });
 
-  // where a line from place to place crosses the lines of the land's squares, metres along it: there alone its height bends
+  // where a line from place to place crosses the lines of the land's squares and those between their halves, metres along it: there alone its height bends
   function crossings(from, to) {
     const length = Math.hypot(to[0] - from[0], to[1] - from[1]),
       found = [];
-    for (const axis of [0, 1]) {
-      const [a, b] = [from[axis], to[axis]],
-        first = axis ? rect.z0 : rect.x0;
+    for (const [ofX, ofZ] of [
+      [1, 0],
+      [0, 1],
+      [1, 1],
+    ]) {
+      // prettier-ignore
+      const [a, b] = [from, to].map(([x, z]) => x * ofX + z * ofZ),
+        first = rect.x0 * ofX + rect.z0 * ofZ;
       if (Math.abs(b - a) < 1e-6) continue;
       for (let k = Math.ceil((Math.min(a, b) - first) / cell); first + k * cell < Math.max(a, b); k++)
         found.push(((first + k * cell - a) / (b - a)) * length);
@@ -390,14 +397,11 @@ export function layGround({
     const { edge } = part,
       beams = beamsOf(part);
     if (!edge) return;
-    if (!(edge.y !== undefined || edge.rise > STANDS)) {
-      for (const beam of beams) file(beds, beamOutline(beam), {});
-      return;
-    }
+    const stands = edge.y !== undefined || edge.rise > STANDS;
     for (const beam of beams) {
       const { frame, length } = wallFrame(beam.from, beam.to, 0),
         [y0, y1] = beam.top;
-      file(rims, beamOutline(beam), {
+      file(stands ? rims : beds, beamOutline(beam), {
         topAt: (x, z) =>
           y0 + (y1 - y0) * Math.max(0, Math.min(1, ((x - beam.from[0]) * frame.ax + (z - beam.from[1]) * frame.az) / length)),
       });
@@ -488,7 +492,10 @@ export function layGround({
     return over;
   }
   function laySquare(faces, x, z) {
-    let left = [[[x, z], [x, z + cell], [x + cell, z + cell], [x + cell, z]]]; // prettier-ignore
+    const [near, far, right, back] = [[x, z], [x + cell, z + cell], [x + cell, z], [x, z + cell]], // prettier-ignore
+      twist = drawnLand(...near) + drawnLand(...far) - drawnLand(...right) - drawnLand(...back);
+    // (one that lies in its plane needs no halves)
+    let left = Math.abs(twist) > CROOKED ? [[near, back, right], [right, back, far]] : [[near, back, far, right]]; // prettier-ignore
     for (let i = tileX(x); i <= tileX(x + cell - 1e-6); i++) for (let j = tileZ(z); j <= tileZ(z + cell - 1e-6); j++) layEdges(i, j);
     const edges = [...overSquare(beds, x, z)];
     for (const { part } of edges) left = left.flatMap(each => cutBy(each, part).outside);

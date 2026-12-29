@@ -7,7 +7,18 @@ import { ironCover } from 'roamwright/geometry/ground/drains.js';
 import { nearestOnLine } from 'roamwright/math/plane/along-line.js';
 import { acrossRoad, crossingApron, roadBrightness, roadGaps, roadMarks } from 'roamwright/geometry/ground/road-marks.js';
 import { insidePolygon, polygonArea } from 'roamwright/math/plane/polygon.js';
-import { AVENUE_WALK as WALK, MIDDLES } from '../data/avenue.js';
+import {
+  AT_GATE,
+  AVENUE_WALK as WALK,
+  BARS_DOWNHILL,
+  BARS_UPHILL,
+  HUMP,
+  HUMP_AT,
+  MIDDLES,
+  ON_EAST,
+  SIDE_STREETS,
+  STONE_CHANGES,
+} from '../data/avenue.js';
 import { LIBRARY_BAYS, LIBRARY_DRIVE, roadSheet } from '../outskirts.js';
 import { LIBRARY_BED } from './library-bed.js';
 import { signalCrossings } from './junctions.js';
@@ -31,7 +42,7 @@ function stretches(roads) {
     const { leg, line } = road;
     if (!LIBRARY_DRIVE[leg]) return [road];
     const back = leg === 'back',
-      cut = line.findIndex(([x]) => (back ? x < 300 : x >= 300)),
+      cut = line.findIndex(([x]) => (back ? x < STONE_CHANGES : x >= STONE_CHANGES)),
       joint = line[cut].map((v, i) => (line[cut - 1][i] + v) / 2),
       before = [...line.slice(0, cut), joint],
       after = [joint, ...line.slice(cut)],
@@ -51,7 +62,6 @@ const APRONS = [
   [[-8,-197],[2,-197],[5,-132],[-8,-132]],
 ]; // prettier-ignore
 // The overhead views show the uphill crossing above the island, then the pair by the bus shelters and the crossing beside the library.
-const BARS_UPHILL = [[-13,-443],[-4,-236],[-5,-133]], BARS_DOWNHILL = [[-13,-236],[-16,-133]]; // prettier-ignore
 const ENGINEERING = [-17.2, -416.8],
   SPLITTER = [-4, -405];
 
@@ -60,23 +70,12 @@ const ENGINEERING = [-17.2, -416.8],
  * @returns {boolean} Whether it carries one of the two continuous yellow rings above the library.
  */
 export const hasPaintedRing = line => polygonArea(line) < 0 && [ENGINEERING, SPLITTER].some(point => insidePolygon(line, ...point));
-const SIDE_STREETS = [
-  [[-0.2,-431.9],[3.7,-428.2]],
-  [[8.1,-406.2],[6.6,-401.2]],
-]; // prettier-ignore
-
-// Both halves of each crossing face the same point in the reservation. Estimated from the drives, the hotel sign and the security cabin.
-const EAST = [[1242, -850], [1280, -671], [1300, -585]]; // prettier-ignore
-const GATE = { out: [[480, -1294]], back: [[474.5, -1307.5]] };
-
-// Inbound, just before the main gate. The cover is abreast of the rubber strip, on the outer walk.
-const HUMP = { high: 0.055, deep: 0.46, panel: 0.44, alternate: 0x77705e };
 
 /**
  * @param {number[][]} line The carriageway going towards the campus.
  * @returns {object} The crest on the lane line and its right-hand normal.
  */
-export const gateHump = line => nearestOnLine(line, 550.1, -1339.2);
+export const gateHump = line => nearestOnLine(line, ...HUMP_AT);
 
 function gateApproach({ line, width }, rise) {
   const crest = gateHump(line),
@@ -99,8 +98,8 @@ function gateApproach({ line, width }, rise) {
  */
 export function avenueCrossings({ leg, line, hill }) {
   if (hill) return (leg === 'out' ? BARS_UPHILL : BARS_DOWNHILL).map(([x, z]) => ({ ...nearestOnLine(line, x, z), stop: 0, hump: 0 }));
-  const gate = GATE[leg],
-    stations = gate ?? (leg === 'north' || leg === 'south' ? EAST : []);
+  const gate = AT_GATE[leg],
+    stations = gate ?? (leg === 'north' || leg === 'south' ? ON_EAST : []);
   return stations.map(([x, z]) => ({
     ...nearestOnLine(line, x, z),
     stop: gate ? -2.15 : -2.5,
@@ -300,7 +299,7 @@ function avenuePaint(roads, asphalt, sweeps, isOnRoad) {
   const lines = roads.flatMap(road => {
     const { leg, arm, name, line, width, lanes = width > 6 ? 2 : 1 } = road;
     if (leg ? !['out', 'back', 'south', 'north', 'slip'].includes(leg) : !arm && !name) return [];
-    const inset = width / 2 - (GATE[leg] ? 0.34 : 0.24),
+    const inset = width / 2 - (AT_GATE[leg] ? 0.34 : 0.24),
       crossings = [...avenueCrossings(road), ...(road.hill ? [] : signalCrossings(road))],
       sides = [1, -1].map(side => ({ side, breaks: roadGaps(line, side * (width / 2 + 0.15), isOnRoad) })),
       // The dashed line continues past parked cars but stops at the two drives into the grounds.

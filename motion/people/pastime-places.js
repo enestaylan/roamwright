@@ -33,7 +33,7 @@ const same = one => ({ left: one, right: one }),
 
 /**
  * What the hands are at. For `lap` (whoever sits), `table` (whoever sits at one), `lie`, `prone` and `lean` (whoever stands or walks does it so too), as far as it is done there: each hand's place (`null`: it does as it did), where they look, and the thing
- * with its own place and tilt, or the `hand` grasp it hangs in; `pen`, where on it a pen or fork comes down, and `also`, which; `next`, which `hand` goes now and then, and where in the `trunk`.
+ * with its own place and tilt, or the `hand` grasp it hangs in; `leaves`, whether the right hand turns pages of it; `reach`, the place that hand goes to now and then; `pen`, where on it a pen or fork comes down, and `also`, which; `next`, where the left hand goes now and then.
  */
 export const HANDS = {
   // nothing, on the thighs, in the lap, between the knees, about the shins, on the knees, on one that is drawn up, or behind for the trunk to lean on
@@ -59,19 +59,21 @@ export const HANDS = {
   },
   read: {
     // held up off the lap by its edges
-    lap: { ...both('page'), onLap: 0.33, thing: { kind: 'bookInHand', lap: [0, 0.13, 0.03], tilt: 0.6 } },
+    lap: { leaves: true, ...both('page'), onLap: 0.33, thing: { kind: 'bookInHand', lap: [0, 0.13, 0.03], tilt: 0.6 } },
     table: {
+      leaves: true,
       left: { place: [0.17, 0.77, 0.46], held: 'flat' },
       right: { place: [0.19, 0.77, 0.42], held: 'flat' },
       ...{ lean: 0.22, looksAt: [0, 0.75, 0.52], thing: { kind: 'book', place: [0, 0.748, 0.52], tilt: 0 } },
     },
-    lie: { ...both('page'), looks: [0, 1.36, 0.45], thing: { kind: 'bookInHand', trunk: [0, 1.36, 0.45], tilt: 1.1 } },
+    lie: { leaves: true, ...both('page'), looks: [0, 1.36, 0.45], thing: { kind: 'bookInHand', trunk: [0, 1.36, 0.45], tilt: 1.1 } },
     prone: {
+      leaves: true,
       left: { place: [0.13, 0.05, 1.0], held: 'flat' },
       right: { place: [0.15, 0.05, 1.03], held: 'flat' },
       ...{ looksAt: [0, 0.02, 1.1], thing: { kind: 'book', place: [0, 0.012, 1.08], tilt: 0 } },
     },
-    lean: { ...both('page'), looks: [0, 1.16, 0.36], thing: { kind: 'bookInHand', trunk: [0, 1.16, 0.35], tilt: 0.7 } },
+    lean: { leaves: true, ...both('page'), looks: [0, 1.16, 0.36], thing: { kind: 'bookInHand', trunk: [0, 1.16, 0.35], tilt: 0.7 } },
   },
   write: {
     lap: {
@@ -157,7 +159,7 @@ export const HANDS = {
   play: {
     // a guitar on the thigh, its neck to the left
     lap: {
-      ...{ left: { trunk: [0.34, 1.306, 0.322], held: 'neck', grasp: 'neck' }, next: { hand: 'left', trunk: [0.42, 1.336, 0.332] } },
+      ...{ left: { trunk: [0.34, 1.306, 0.322], held: 'neck', grasp: 'neck' }, next: [0.42, 1.336, 0.332] },
       ...{ right: { trunk: [0.12, 1.15, 0.315], held: 'strings' }, looks: [-0.2, 1.2, 0.4], lean: 0.05 },
       thing: { kind: 'guitar', trunk: [0, 1.16, 0.235], tilt: 0 },
     },
@@ -196,6 +198,44 @@ HANDS.serve = {
     ...{ lean: 0.1, looks: [0, 0.95, 0.5], thing: { kind: 'ladle', hand: 'shaft' } },
   },
 };
+// Among books: at a shelf, one hand on its way along the backs; over one that lies open on a table, or in both hands; and at the page a friend holds.
+HANDS.browse = {
+  lean: {
+    ...{ left: null, right: null, reach: { trunk: [0.13, 1.36, 0.47], held: 'facing' } },
+    looks: [0, 1.36, 0.8],
+  },
+};
+HANDS.leaf = {
+  lean: HANDS.read.lean,
+  bend: {
+    leaves: true,
+    left: { place: [0.24, 0.775, 0.36], held: 'flat' },
+    ...{ right: { place: [0.12, 0.785, 0.46], held: 'flat' }, looksAt: [0, 0.77, 0.53] },
+  },
+};
+HANDS.point = {
+  lean: {
+    ...{ left: null, right: null, reach: { trunk: [0.02, 1.2, 0.45], held: 'facing' } },
+    looks: [0, 1.15, 0.5],
+  },
+};
+// what whoever bends over a table leans on
+HANDS.edge = { bend: { left: { place: [0.27, 0.775, 0.34], held: 'flat' }, right: { place: [0.27, 0.775, 0.34], held: 'flat' } } };
+// Before a class: the hands open before one, and up at the board.
+HANDS.teach = {
+  lean: {
+    left: { trunk: [0.1, 1.04, 0.27], held: 'facing' },
+    right: { trunk: [0.15, 1.14, 0.35], held: 'facing' },
+    looks: [0, 1.5, 3],
+  },
+};
+HANDS.board = {
+  lean: {
+    left: null,
+    ...{ right: { trunk: [0.1, 1.5, 0.42], held: 'pen', grasp: 'pen' }, also: 'pen' },
+    looks: [0.08, 1.56, 0.6],
+  },
+};
 HANDS.read.lap.lean = HANDS.eat.lap.lean = 0.06;
 HANDS.eat.table = { ...HANDS.eat.lap, lean: 0.14 };
 // Before a shelf, behind a till, and on the way from one to the other: hands on a trolley's bar, or a basket or a bag in one of them.
@@ -205,14 +245,18 @@ const heldLow = kind => ({
 HANDS.choose = {
   lean: {
     ...{ left: null, right: { trunk: [0.05, 1.2, 0.31], held: 'facing', grasp: 'cup' } },
-    ...{ next: { hand: 'right', trunk: [0.13, 1.36, 0.52] }, looks: [0.03, 1.22, 0.34], thing: { kind: 'tin', hand: 'cup' } },
+    ...{
+      reach: { trunk: [0.13, 1.36, 0.52], held: 'facing', grasp: 'cup' },
+      looks: [0.03, 1.22, 0.34],
+      thing: { kind: 'tin', hand: 'cup' },
+    },
   },
 };
-// along a rail of coats or a row of backs, one after another
-HANDS.browse = {
+// from one thing before one to another: along the coats of a rail, over the keys of a machine
+HANDS.pick = {
   lean: {
     ...{ left: null, right: { trunk: [0.2, 1.16, 0.48], held: 'flat' } },
-    ...{ next: { hand: 'right', trunk: [-0.04, 1.22, 0.52] }, looks: [0.05, 1.12, 0.6], lean: 0.04 },
+    ...{ reach: { trunk: [-0.04, 1.22, 0.52], held: 'flat' }, looks: [0.05, 1.12, 0.6], lean: 0.04 },
   },
 };
 // out of the carton at one's belt onto the shelf
@@ -220,14 +264,24 @@ HANDS.fill = {
   lean: {
     left: { trunk: [0.16, 1.02, 0.36], held: 'flat' },
     right: { trunk: [0.1, 1.04, 0.36], held: 'facing', grasp: 'cup' },
-    ...{ next: { hand: 'right', trunk: [0.1, 1.38, 0.53] }, lean: 0.08, looks: [0, 1.15, 0.5], thing: { kind: 'tin', hand: 'cup' } },
+    ...{
+      reach: { trunk: [0.1, 1.38, 0.53], held: 'facing', grasp: 'cup' },
+      lean: 0.08,
+      looks: [0, 1.15, 0.5],
+      thing: { kind: 'tin', hand: 'cup' },
+    },
   },
 };
 HANDS.scan = {
   lean: {
     left: { trunk: [0.24, 1.02, 0.34], held: 'flat' },
     right: { trunk: [0.24, 1.08, 0.42], held: 'facing', grasp: 'cup' },
-    ...{ next: { hand: 'right', trunk: [-0.06, 1.06, 0.44] }, lean: 0.12, looks: [0, 0.95, 0.5], thing: { kind: 'tin', hand: 'cup' } },
+    ...{
+      reach: { trunk: [-0.06, 1.06, 0.44], held: 'facing', grasp: 'cup' },
+      lean: 0.12,
+      looks: [0, 0.95, 0.5],
+      thing: { kind: 'tin', hand: 'cup' },
+    },
   },
 };
 /** How far before whoever pushes a trolley its bar is, and how high, metres, for one of a person's size. */

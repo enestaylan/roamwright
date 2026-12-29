@@ -271,3 +271,30 @@ export const LOW_BY_WALKS = [
     size: [0.7, 1.1],
   },
 ];
+
+const VERGE = { apart: 4.8, loose: 0.38, clear: 1.9, size: [0.85, 1.1] },
+  SCRUB = { apart: 2.15, loose: 0.38, clear: 0.95, size: [0.76, 1.25], kinds: ['creepingJuniper'] },
+  HILL_WOOD = { apart: 6.4, loose: 2.1, clear: 3.2, size: [0.87, 1.31], kinds: ['blackPine', 'blackPine', 'blackPine', 'cedar', 'ash'] },
+  FOOT = -194, // where the hill above the library begins
+  TOP = -1140;
+
+/**
+ * The rows on the two banks of the long hill: the walk they stand by, from which `z` to which, and the rest as `treeRows` takes them.
+ * Across from the tallest poplars, the dry bank shows through between the willows and the higher pine wood.
+ */
+export const HILL_ROWS = [
+  ['west', TOP, FOOT, { ...VERGE, aside: 6.85, loose: 0.65, kinds: ['whitePoplar'], kept: 0.84 }],
+  ['east', -730, FOOT, { ...VERGE, aside: 10.4, kinds: ['maple', 'ash', 'maple'], apart: 6 }],
+  ['east', TOP, -730, { ...VERGE, aside: 10.9, kinds: ['willow', 'ash', 'willow', 'maple'], apart: 5.45, kept: 0.82 }],
+  ['west', TOP, FOOT, { ...VERGE, aside: 10.5, kinds: ['maple', 'ash', 'whitePoplar'], apart: 5.6, loose: 0.82, size: [0.46, 0.79] }],
+  ['west', TOP, -444, { ...HILL_WOOD, aside: 16.3, kept: 0.8 }],
+  ['west', -800, -466, { ...HILL_WOOD, aside: 20.4 }],
+  ['west', -800, -466, { ...HILL_WOOD, aside: 27.2 }],
+  ['west', -800, -466, { ...HILL_WOOD, aside: 33.6 }],
+  ['east', -770, -444, { ...HILL_WOOD, aside: 14 }],
+  ['east', -770, -444, { ...HILL_WOOD, aside: 20.4, kept: 0.78 }],
+  ['east', TOP, -444, { ...HILL_WOOD, aside: 27.2 }],
+  ['east', TOP, -444, { ...HILL_WOOD, aside: 33.6 }],
+  ['west', TOP, FOOT, { ...SCRUB, aside: 7.8, kept: 0.8 }],
+  ['east', TOP, -730, { ...SCRUB, aside: 7.95 }],
+];

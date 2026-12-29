@@ -6,10 +6,15 @@
  * @module
  */
 import { wrapRadians } from '../../math/numbers/periodic.js';
-import { clamp } from '../../math/numbers/scalar.js';
+import { clamp, lerp, sstep } from '../../math/numbers/scalar.js';
 import { footPlace } from './pavement-ways.js';
 
-const AHEAD = 0.8, // metres before them for which they make
+const SLOPE = 0.5, // up to which rise by the metre their own height is the ground's; a step is taken more evenly,
+  EVENS = 0.25, // over so many metres
+  STAIRS = [0.25, 0.42], // from which slope on they take shorter steps, and that at which each is one stair,
+  STAIR = 0.48, // as a share of their stride
+  DOWN = 0.5, // how much less a way down slows them than one up
+  AHEAD = 0.8, // metres before them for which they make
   UPHILL = 2.2, // how much of their pace a slope takes, times its rise by the metre
   TURN = 7, // how fast they turn towards it
   CELL = 2, // metres of the squares by which who is near is found,
@@ -20,18 +25,55 @@ const AHEAD = 0.8, // metres before them for which they make
   DODGES = 0.6, //   how far one goes aside for them at most
   CLOSEST = 0.46, // between two middles, inside which they are pushed apart,
   PARTS = 4, //   by how much of it in a second
+  SPARE = 0.08, // how much nearer than their line they may come to what stands beside it
   CREEPS = 0.8; // metres a second, over the last steps to a place
+
+/**
+ * Has somebody who was moved go on over the ground: their height, and as many steps as the way takes, one to a stair.
+ *
+ * @param {object} figure One of a crowd, already at its new place `ax`, `az`: its `ground` and `travel` are set.
+ * @param {number} moved Metres they went.
+ * @param {(x: number, z: number) => number} heightAt The ground's height, metres.
+ * @returns {number} How steep it is to them, 0 to 0.5: uphill, or less of it down stairs.
+ */
+export function stepOver(figure, moved, heightAt) {
+  const { ground, ax, az } = figure;
+  const gap = heightAt(ax, az) - ground,
+    most = moved * SLOPE;
+  figure.ground += Math.abs(gap) <= most ? gap : Math.sign(gap) * Math.max(most, Math.abs(gap) * (1 - Math.exp(-moved / EVENS)));
+  const rise = moved > 1e-4 ? (figure.ground - ground) / moved : 0,
+    steep = clamp(Math.abs(rise), 0, 0.6);
+  figure.steepness = (figure.steepness ?? 0) + (steep - (figure.steepness ?? 0)) * Math.min(1, moved * 2);
+  figure.treads = true;
+  figure.ahead = lerp(1, STAIR, sstep(...STAIRS, figure.steepness));
+  figure.travel += moved / figure.ahead;
+  return Math.min(0.5, rise > 0 ? steep : steep > STAIRS[0] ? steep * DOWN : 0);
+}
+
+/**
+ * Whether somebody has room at a place, clear of the large things about it.
+ *
+ * @param {object} o
+ * @param {(x: number, z: number) => number} o.heightAt The ground's height, metres.
+ * @param {ReturnType<typeof import('../solids/prism-field.js').createPrismField>} [o.obstacles] Those things; there is room everywhere without them.
+ * @returns {(x: number, z: number) => boolean} By a place, metres.
+ */
+export const roomToStand =
+  ({ heightAt, obstacles }) =>
+  (x, z) =>
+    !obstacles || obstacles.clear(x, z, heightAt(x, z), HIP);
 
 /**
  * @param {object} o
  * @param {(x: number, z: number) => number} o.heightAt The ground's height, metres.
  * @param {object[]} o.figures All who are about, those who stay where they are among them; one with `out` 0 is not there.
- * @param {ReturnType<typeof import('../solids/prism-field.js').createPrismField>} [o.obstacles] What a walker cannot step through.
+ * @param {ReturnType<typeof import('../solids/prism-field.js').createPrismField>} [o.obstacles] The large things a walker cannot step through, in three dimensions.
+ * @param {(at: { x: number, z: number }, spare: number) => void} [o.clear] Moves a point out of what stands there (`createFootLayer`), for whoever is pushed aside by others.
  * @returns {{ canStand: (x: number, z: number) => boolean, begin: () => void, go: (walker: object, figure: object, pace: number, dt: number) => void, creep: (figure: object, x: number, z: number, dt: number) => boolean, putAlong: (walker: object, figure: object) => void }} `canStand` checks room for a walker. `begin` once a frame; `go` brings a
  *   walker (`way`, `gone`, `slowed`, `dodge`, `party`: who shares it walk together) on along their way; `creep` leads a figure the last steps to a place, true once it
  *   is there; `putAlong` sets it down where `gone` says.
  */
-export function createFootSteps({ heightAt, figures, obstacles }) {
+export function createFootSteps({ heightAt, figures, obstacles, clear = null }) {
   const heads = new Int32Array(CELLS),
     nexts = new Int32Array(figures.length + 4096),
     spot = { x: 0, y: 0, z: 0 },
@@ -103,9 +145,14 @@ export function createFootSteps({ heightAt, figures, obstacles }) {
       x = hit.x;
       z = hit.z;
     }
+    if (clear) {
+      spot.x = x;
+      spot.z = z;
+      clear(spot, SPARE);
+      ({ x, z } = spot);
+    }
     figure.ax = x;
     figure.az = z;
-    figure.ground = heightAt(x, z);
   }
 
   function go(walker, figure, pace, dt) {
@@ -119,14 +166,12 @@ export function createFootSteps({ heightAt, figures, obstacles }) {
     off = Math.hypot(dx, dz) || 1e-3;
     if (off > 0.05) figure.yaw += wrapRadians(Math.atan2(dx, dz) - figure.yaw) * Math.min(1, dt * TURN);
     const paced = pace * walker.slowed * room * dt,
-      moved = Math.min(paced, off),
-      before = figure.ground;
+      moved = Math.min(paced, off);
     const parts = Math.min(1, dt * PARTS);
     advance(figure, figure.ax + (dx / off) * moved + pushX * parts, figure.az + (dz / off) * moved + pushZ * parts);
     walker.gone += far < AHEAD * 1.35 ? paced : paced * 0.35;
-    figure.travel += moved;
     figure.speed = pace * walker.slowed * room;
-    const steep = moved > 1e-4 ? clamp((figure.ground - before) / moved, 0, 0.5) : 0;
+    const steep = stepOver(figure, moved, heightAt);
     walker.slowed += (1 / (1 + UPHILL * steep) - walker.slowed) * Math.min(1, dt * 2);
   }
 
@@ -134,7 +179,8 @@ export function createFootSteps({ heightAt, figures, obstacles }) {
     const [dx, dz] = [x - figure.ax, z - figure.az],
       off = Math.hypot(dx, dz);
     if (off < 0.03) {
-      advance(figure, x, z);
+      figure.ax = x;
+      figure.az = z;
       return true;
     }
     const pace = Math.min(CREEPS, 0.25 + off * 1.6),
@@ -143,7 +189,7 @@ export function createFootSteps({ heightAt, figures, obstacles }) {
     // (a small step is taken as one stands)
     if (off > 0.16) figure.yaw += round * Math.min(1, dt * TURN);
     advance(figure, figure.ax + (dx / off) * moved, figure.az + (dz / off) * moved);
-    figure.travel += moved;
+    stepOver(figure, moved, heightAt);
     figure.speed = pace;
     return false;
   }
@@ -151,10 +197,10 @@ export function createFootSteps({ heightAt, figures, obstacles }) {
   function putAlong(walker, figure) {
     footPlace(walker.way, walker.gone, spot);
     advance(figure, spot.x, spot.z);
+    figure.ground = heightAt(figure.ax, figure.az);
     footPlace(walker.way, walker.gone + 0.5, spot);
     if (Math.hypot(spot.x - figure.ax, spot.z - figure.az) > 0.05)
       figure.yaw = figure.dir = Math.atan2(spot.x - figure.ax, spot.z - figure.az);
   }
-  const canStand = (x, z) => !obstacles || obstacles.clear(x, z, heightAt(x, z), HIP);
-  return { begin, go, creep, putAlong, canStand };
+  return { begin, go, creep, putAlong, canStand: roomToStand({ heightAt, obstacles }) };
 }
