@@ -4410,6 +4410,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 `ofPeople` of `geometry/people/people-look.js`: [its smallest example](geometry-people-m-r.md#the-look-of-one-of-my-people-with-what-their-row-says-of-all-of-them).
 
+## The main door of the house that a place is, known before the house is built
+
+`createHouseFronts` of `geometry/premises/house-fronts.js`: [its smallest example](geometry-premises.md#the-main-door-of-the-house-that-a-place-is-known-before-the-house-is-built).
+
 ## The nest of a large bird, a dragon or a swamp beast, on the ground, a tower or a crag
 
 `stickNest` of `geometry/props/stick-nest.js`: [its smallest example](geometry-props-s-z.md#the-nest-of-a-large-bird-a-dragon-or-a-swamp-beast-on-the-ground-a-tower-or-a-crag).
