@@ -50,7 +50,7 @@ const BEARDS = {
 };
 const SHAVEN = 0.12, // the shade of a chin shaven this morning, and of one some days ago (person-of.js, `stubble`)
   DAYS = 1,
-  LIPS = [0.25, 0.8], // how red the lips are, by person (person-of.js, `lipRed`),
+  LIPS = { fem: [0.2, 0.65], other: [0, 0.35] }, // how red the lips are, by person (person-of.js, `lipRed`), a woman's and a man's or a boy's,
   WHITES = 0.8, //   and how bright the whites of their eyes are: under a street's own light any more would glow
   AGES = [0, 0.16, -0.1, 0.3], // how much older or younger than the look says the others are, of the span from young to old (18 to 80 years),
   WITHIN = { young: [0, 0.45], grown: [0.2, 0.72], old: [0.68, 1] }, //   and what they stay within, for the clothes to suit them
@@ -71,15 +71,15 @@ function unlike(list, from, taken) {
 }
 
 // The colours of a face seen from two steps off, by the person: lips that are no skin, whites of the eyes that are no lamp.
-const living = (person, seed) => ({
+const living = (person, seed, fem) => ({
   eyeWhites: WHITES,
-  lipRed: lerp(...LIPS, mulberry32(seed ^ 0x6b1d)()),
+  lipRed: lerp(...LIPS[fem ? 'fem' : 'other'], mulberry32(seed ^ 0x6b1d)()),
   ...person,
 });
 
 // What a face says of its years, on a neck of this breadth. (Their hands have the look's age: `handAge`.)
 function asOld(look, neckW) {
-  return { ...living(null, look.faceSeed), age: personOf(look, look.faceSeed).age, traits: { neckW } };
+  return { ...living(null, look.faceSeed, look.fem), age: personOf(look, look.faceSeed).age, traits: { neckW } };
 }
 
 /**
@@ -107,7 +107,7 @@ export function personsOf(look, seed, { count = EITHER_CHOICES, cuts = TODAY_CUT
       beard,
       stubble: look.stubble ?? (beard ? DAYS : SHAVEN),
       has,
-      person: living(look.person, seed),
+      person: living(look.person, seed, look.fem),
     },
     persons = [first],
     neck = face.traits.neckW;

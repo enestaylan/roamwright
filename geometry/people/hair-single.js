@@ -17,7 +17,14 @@ const FALLS = [-52, -150], // heights between which hanging hair passes from the
   HAIRS = 60, // hairs that are looked at to a square centimetre, for how many of them are grey,
   GREY_WIDE = [0.04, 0.065], //   half the breadth of one (millimetres),
   WHITENED = [0.42, 0.415, 0.41], //   and its colour
-  EDGE = { hairs: 64, thick: [0.02, 0.85], long: [16, 40], swept: { hairs: 420, long: [5, 15] }, wide: [0.05, 0.1] }; // to a square centimetre; where along the hairline; millimetres
+  EDGE = {
+    hairs: 64,
+    thick: [0.02, 0.85],
+    long: [16, 40],
+    swept: { hairs: 420, long: [5, 15] },
+    wide: [0.05, 0.1],
+    feathered: { hairs: 90, thick: [0.02, 0.7], long: [9, 26] },
+  }; // to a square centimetre; where along the hairline; millimetres
 
 /**
  * How many of a hundred single hairs are grey, 0 to 1.
@@ -70,7 +77,7 @@ function hairBones(t, p, held, rest = 0) {
 /**
  * Grows the fine short hairs a hairline is made of, lying with the locks that begin behind it.
  *
- * @param {object} grown What is being grown: its mesh, its warp, its `chance`.
+ * @param {object} grown What is being grown: its mesh, its warp, its `chance`; `lasting` where the hairs begin that are drawn however far off the head is.
  * @param {object} head The head it grows on.
  * @param {import('./person-hair.js').HairLook} look
  * @param {object} cut The cut (hair-choice.js, cutOf).
@@ -79,18 +86,18 @@ function growEdge(grown, head, look, cut) {
   const { chance } = grown,
     brushed = look.quiff ? surfaceOf(look, cut) : null,
     combing = brushed ? alongEdge(cut) : cut.flow,
+    feathered = cut.feathered && !brushed,
+    { hairs, thick: line, long: lengths } = { ...EDGE, ...(brushed ? EDGE.swept : feathered && EDGE.feathered) },
     zone = (x, y, z) => {
-      const thick = scalp(x, y, z, cut);
-      return thick < EDGE.thick[1] ? thick : 0;
+      const thick = scalp(x, y, z, cut) * (feathered ? (cut.within?.(x, y, z) ?? 1) : 1);
+      return thick < line[1] ? thick : 0;
     };
-  const roots = brushed
-    ? rootsAlong(head, zone, EDGE.swept.hairs, chance, 1)
-    : rootsOver(head, zone, EDGE.hairs * (1 + 2.5 * (cut.neat ?? 0)), chance, 1);
+  const roots =
+    brushed || feathered ? rootsAlong(head, zone, hairs, chance, 1) : rootsOver(head, zone, hairs * (1 + 2.5 * (cut.neat ?? 0)), chance, 1);
   for (const { root, thick } of roots) {
-    if (thick < EDGE.thick[0] || chance() > thick * 5 || cut.faded?.(...root) < (brushed ? 0.8 : 0.35)) continue;
-    const long =
-      Math.min(cut.long(...root) * (look.length ?? 1), lerp(...(brushed ? EDGE.swept.long : EDGE.long), chance())) *
-      lerp(0.5, 1, Math.min(1, thick * 2.5));
+    if (thick < line[0] || chance() > thick * (feathered ? 2.5 : 5) || cut.faded?.(...root) < (brushed ? 0.8 : 0.35)) continue;
+    const long = Math.min(cut.long(...root) * (look.length ?? 1), lerp(...lengths, chance())) * lerp(0.5, 1, Math.min(1, thick * 2.5));
+    if (feathered) grown.lasting?.add(grown.mesh.corners.length);
     drawLock(
       grown,
       layLock(root, {
@@ -99,7 +106,7 @@ function growEdge(grown, head, look, cut) {
         bend: cut.bend,
         off: LIE + cut.full * lerp(0.1, 0.5, chance()) * lerp(0.4, 1, thick),
         stands: brushed && brushed(chance(), Math.min(1, cut.long(...root) / 26)),
-        segments: long > 24 ? 3 : brushed ? 1 : 2,
+        segments: long > 24 ? 3 : brushed || (feathered && long < 14) ? 1 : 2,
         flow: combing,
         tie: cut.held ? cut.tie : null,
         held: cut.held,

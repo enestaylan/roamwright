@@ -24,8 +24,9 @@ const brow = (_x, y, z) => sstep(44, 56, z) * sstep(40, 50, y),
   bound = (_x, y, z) => Math.max(sstep(24, 34, y - 0.22 * z), sstep(-6, 8, z)),
   notBound = (x, y, z) => 1 - bound(x, y, z);
 
-/** The cuts by name. */
-export const HAIR_TODAY = Object.freeze({
+// A cut whose hairline runs out hair by hair into the skin, on every part of it.
+const feathered = cut => ({ ...cut, feathered: true, ...(cut.also && { also: cut.also.map(feathered) }) });
+const CUT = {
   // the kit's own short cuts, as a barber leaves them round the ears
   short: { ...short, like: 'short', offEars: true },
   cropped: { ...cropped, like: 'cropped', offEars: true },
@@ -99,6 +100,7 @@ export const HAIR_TODAY = Object.freeze({
     roots: 5.4,
     wide: 2,
   },
+  wavy: { ...wavy, like: 'wavy' },
   // long and parted, cut to one length not long ago: it falls in a broad mass and not in tails
   'long straight': {
     ...long,
@@ -164,4 +166,7 @@ export const HAIR_TODAY = Object.freeze({
   ponytail: { ...tail, like: 'tail', tie: [0, 58, -101], tail: 300, stout: 1.25 },
   bun: { ...bun, like: 'bun', tie: [0, 34, -104], stout: 1.35 },
   'high bun': { ...bun, like: 'bun', tie: [0, 82, -90], stout: 1.35 },
-});
+};
+
+/** The cuts by name. */
+export const HAIR_TODAY = Object.freeze(Object.fromEntries(Object.entries(CUT).map(([name, cut]) => [name, feathered(cut)])));

@@ -242,9 +242,9 @@ function growScalp(grown, head, look, cut) {
       taper: brushed ? 0.96 : (cut.taper ?? 0.82), // (combed to one surface, blunt ends would lie on it like shingles)
     });
   }
+  if (!cut.stubble && !solid && (cut.feathered || !cut.within)) growEdge(grown, head, look, cut);
   // single hairs out of their place, standing off the rest
   if (!cut.stubble && !cut.within && !solid) {
-    growEdge(grown, head, look, cut);
     let left = LOOSE;
     for (const { root, thick } of rootsOver(head, zone, (LOOSE * 1.6) / 600, chance)) {
       if (!left--) break;
@@ -375,9 +375,11 @@ function growBeard(grown, head, look, kind) {
 // Puts the locks of a head in no order, after the first corners that are always drawn, so that any first part of them is spread
 // over the whole head: from farther off a part is drawn, each lock the broader for it (person-strands.js). Single hairs come after
 // all of them: they are seen from near only, and cast no shade of their own.
+// The `lasting` ones are drawn at any distance too: a hairline without its fine hairs is the edge of a cap.
 // Returned are the corners the hair casts its shade with: a part of its locks, which stand for the others, and none that hang before the face,
 // whose few would throw spots on it.
-function shuffleLocks({ corners, locks, aRun }, always, chance, before) {
+function shuffleLocks(mesh, always, chance, { before, lasting }) {
+  const { corners, locks, aRun } = mesh;
   const ends = [...locks, corners.length],
     order = [];
   for (let i = 0; i < locks.length; i++) if (locks[i] >= always) order.push(i);
@@ -386,13 +388,18 @@ function shuffleLocks({ corners, locks, aRun }, always, chance, before) {
     [order[i], order[j]] = [order[j], order[i]];
   }
   const from = corners.slice(),
-    single = i => aRun[corners[locks[i]] * 4 + 3] === STRAND.single;
-  order.sort((a, b) => single(a) - single(b));
+    single = i => aRun[from[locks[i]] * 4 + 3] === STRAND.single,
+    rank = i => (lasting.has(locks[i]) ? -1 : +single(i));
+  order.sort((a, b) => rank(a) - rank(b));
   let n = always;
-  for (const i of order) for (let c = ends[i]; c < ends[i + 1]; c++) corners[n++] = from[c];
+  for (const i of order) {
+    for (let c = ends[i]; c < ends[i + 1]; c++) corners[n++] = from[c];
+    if (lasting.has(locks[i])) mesh.always = n;
+  }
   const shade = [],
     most = (corners.length - always) * SHADE;
   for (const i of order) {
+    if (lasting.has(locks[i])) continue;
     if (shade.length >= most || single(i)) break;
     if (!before.has(locks[i])) for (let c = ends[i]; c < ends[i + 1]; c++) shade.push(from[c]);
   }
@@ -400,7 +407,7 @@ function shuffleLocks({ corners, locks, aRun }, always, chance, before) {
 }
 
 /**
- * Grows a person's hair. The mesh's `always` is how many of its first corners are brows and lashes, drawn at any distance; the
+ * Grows a person's hair. The mesh's `always` is how many of its first corners are brows, lashes and the fine hairs of a feathered line, drawn at any distance; the
  * locks after them lie in no order. Its `shade` is the corners it casts its shade with.
  * @param {HairLook} look
  * @param {object} head - What buildPersonHead gave.
@@ -410,7 +417,7 @@ function shuffleLocks({ corners, locks, aRun }, always, chance, before) {
  */
 function growPersonHair(look, head, set, chance) {
   const mesh = new FleshMesh(24000, STRANDS),
-    grown = { mesh, warp: head.warp, set, chance, before: new Set() },
+    grown = { mesh, warp: head.warp, set, chance, before: new Set(), lasting: new Set() },
     cut = cutOf(look),
     kind = beardOf(look),
     lip = moustacheOf(look);
@@ -421,7 +428,7 @@ function growPersonHair(look, head, set, chance) {
   if (cut && typeof look.grey === 'object') growGreys(grown, head, look, cut);
   if (kind) growBeard(grown, head, look, kind);
   if (lip) growMoustache(grown, head, look, lip, kind);
-  mesh.shade = shuffleLocks(mesh, mesh.always, chance, grown.before);
+  mesh.shade = shuffleLocks(mesh, mesh.always, chance, grown);
   return mesh;
 }
 
