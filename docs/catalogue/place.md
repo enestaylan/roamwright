@@ -360,7 +360,7 @@ const staff = createPosts({
 staff.update(1 / 60, 12); // each frame, at noon
 ```
 
-**Gives back:** One of the `movers` of `standWorldPeople`, as `createPlacePeople` is.
+**Gives back:** One of the `movers` of `standWorldPeople`, as `createPlacePeople` is. **Shown by:** [bilkent/life/people.js](../../examples/bilkent/life/people.js).
 
 ## A harbour full of ships, boats along a shore, ferries that cross and coasters that pass
 
@@ -963,7 +963,7 @@ raiseTownYards(
 
 ## A shop of a mall with the goods and labels of my own world on its shelves
 
-`stockedWith` of `geometry/rooms/mall-uses.js`. How the shops of a mall are fitted out, each a list as `ROOM_USES` has them: clothes, shoes, a chemist's, jewels, spectacles, telephones, toys, things for the home, a hairdresser, a counter that sells food, an eating place. They look to their open front: a room of a plan says `towards` the way in: into the shop, away from that side.
+`stockedWith` of `geometry/rooms/mall-uses.js`. How the shops of a mall are fitted out, each a list as `ROOM_USES` has them: clothes, shoes, a chemist's, jewels, spectacles, telephones, toys, things for the home, a hairdresser, a department store, a furniture shop, a counter that sells food and the tables before it, an eating place. They look to their open front: a room of a plan says `towards` the way in: into the shop, away from that side.
 
 ```js
 import { MALL_USES, stockedWith } from 'roamwright/geometry/rooms/mall-uses.js';
@@ -974,7 +974,7 @@ const chemist = [...stockedWith(MALL_USES.chemistShop, { boxes: MY_PILLS }, { ti
 const room = { name: 'corner', use: 'clothesShop', towards: '-z', sides: { walk: 'open' }, style: { clothesRail: { goods: { goods: MY_COATS } } } };
 ```
 
-**Gives back:** A new list; the one given is as it was.
+**Gives back:** A new list; the one given is as it was. **Shown by:** [bilkent/buildings/center.js](../../examples/bilkent/buildings/center.js), [bilkent/center/shops.js](../../examples/bilkent/center/shops.js).
 
 ## A shopping mall, an arcade, a station with a row of shops, out of a list of names
 
@@ -992,7 +992,7 @@ const { rooms } = shopArcade({
 const plan = { name: 'Arcade', outline: [[0, 0], [0, 24], [48, 24], [48, 0]], storeys: [{ height: 6, rooms }] };
 ```
 
-**Gives back:** `rooms` for a storey, or for a part of one; of each shop the `middle` of its front, the way it looks and its size.
+**Gives back:** `rooms` for a storey, or for a part of one; `rows`, the same three by themselves, where the lines they are cut by run on past the walk; of each shop the `middle` of its front, the way it looks and its size. **Shown by:** [bilkent/buildings/center.js](../../examples/bilkent/buildings/center.js).
 
 ## A sky, a storm on the horizon, a bank of cloud or a gateway of a realm unlike the land
 
@@ -1177,7 +1177,7 @@ const { board } = furnish(room, 'table', { x: 1, z: 0.5, yaw: 0.2, wide: 1.6 });
 furnish(room, 'jug', { on: board.top, x: 0.3 });
 ```
 
-**Gives back:** The joints of its parts, for `on`. Where one can sit on it is noted in the room's `seats`: `{ thing, x, y, z, yaw, board }`, `y` the height of the seat and `board` that of the arm to write on it has, or 0.
+**Gives back:** The joints of its parts, for `on`. Where one can sit on it is noted in the room's `seats`: `{ thing, x, y, z, yaw, board }`, `y` the height of the seat and `board` that of the arm to write on it has, or 0. Where one stands before it, or behind it to serve, is noted in its `stands` (`standsOf`, stands.js), if its kind tells of that.
 
 ## A thing stood on open ground, its shade under it
 
@@ -1288,6 +1288,27 @@ const y = land.groundAt(12, -4); // the height people, houses and the visitor st
 ```
 
 **Gives back:** `groundAt` reads the ground as it is drawn; `cover()` is what lies on it (`createNaturalCover`), null where it is painted by hand; `settle`, once what is built there is known, lays that ground bare and paints it all; `update`, once a frame, moves the sea.
+
+## A very large hall in a building one walks into: a supermarket, a factory floor, an exhibition hall
+
+`openHall` of `geometry/premises/open-hall.js`. One large hall as several rooms of a plan with nothing between them: a supermarket, a works, a hall of a fair. A room is built and drawn as a whole, so a hall of eighty metres told as one room is all there whenever a corner of it is seen; cut into open parts, only those are that are near and in sight. One tells the hall once, and what stands in it by its place in the plan. Worker-safe.
+
+```js
+import { openHall } from 'roamwright/geometry/premises/open-hall.js';
+
+const { rooms, names } = openHall({
+  name: 'market',
+  x: [20, 40], // where it is cut, in the plan's own metres: two lines, three parts across
+  z: [18],
+  floor: { surface: 'tile', colour: 0xd9d8d2 }, // any word of a room, for all of it
+  things: [{ thing: 'longShelves', wide: 8, places: [[8, 6, 0], [28, 6, 0], [48, 6, 0]] }],
+  own: { market5: { lamps: null } }, // and of one part alone
+});
+names; // market1 ... market6
+const plan = { name: 'Market', outline: [[0, 0], [0, 36], [60, 36], [60, 0]], storeys: [{ height: 5, rooms }] };
+```
+
+**Gives back:** `rooms` for a storey, or for one part of a larger cut. **Shown by:** [bilkent/center/market.js](../../examples/bilkent/center/market.js).
 
 ## A walled town's or a castle's wall with towers and gates, over a hill
 
@@ -2827,7 +2848,7 @@ const building = readBuilding({
   fitted = fitRoom(building, room, floors.get(room.id));
 ```
 
-**Gives back:** Each of `fits` built in a frame of its own, which `matrix` lays in the building's; the prisms, boxes and lamps are in the building's frame already, as are its `seats`: `{ thing, x, y, z, yaw, desk }`, `y` the height one sits at and `desk` how high over the floor the board or the table before it is, 0 where there is none.
+**Gives back:** Each of `fits` built in a frame of its own, which `matrix` lays in the building's; the prisms, boxes and lamps are in the building's frame already, as are its `seats`: `{ thing, x, y, z, yaw, desk }`, `y` the height one sits at and `desk` how high over the floor the board or the table before it is, 0 where there is none; and its `stands`, where one stands before its things (`standsOf`, geometry/rooms/stands.js).
 
 ## The ground plan of a buried town laid bare: streets, houses, canals, bridges
 
@@ -2997,6 +3018,27 @@ const map = { width: 2, depth: 1, data: new Uint8Array(8).fill(200), dark: true 
 
 **Gives back:** The atlas, smoothed and with its smaller copies; its bytes are let go once they are on the card.
 
+## The long street of a large shopping centre, an airport's pier, a station's hall, with shops along it
+
+`longArcade` of `geometry/premises/long-arcade.js`. A walk between shops that is too long for one room: told once, cut into stretches with nothing between them, so that only those near and in sight are drawn. Each stretch is a `shopArcade` with rows of its own, and any of its three parts may stand in a cut of the storey's own where other rooms meet the walk. Worker-safe.
+
+```js
+import { longArcade } from 'roamwright/geometry/premises/long-arcade.js';
+
+const { walk, stretches } = longArcade({
+  name: 'street', // its stretches: street1, street2
+  area: [0, 8, 80, 16], // of the walk alone
+  at: [40],
+  walk: { floor: { surface: 'granite', colour: 0xd8cfc0 } },
+  back: { deep: 8, shops: [[{ sign: 'NAR', use: 'bookshop' }], [{ sign: 'ADA', use: 'cafe' }, { sign: 'KOZA', use: 'shoeShop' }]] },
+  own: { street1: { doors: [{ at: [0, 12], wide: 2.4, leaves: 2 }] } },
+});
+const shops = { cut: 'x', at: [40], parts: stretches.map(({ back }) => back) };
+const plan = { name: 'Street', outline: [[0, 0], [0, 16], [80, 16], [80, 0]], storeys: [{ height: 6, rooms: { cut: 'z', at: [8], parts: [shops, walk] } }] };
+```
+
+**Gives back:** `walk`, all stretches as one part of a cut; of each its three parts; and where each shop is. **Shown by:** [bilkent/buildings/center.js](../../examples/bilkent/buildings/center.js).
+
 ## The lush, the parched and the shaded reaches of open country in the ground's own colours
 
 `colourOpenCountry` of `geometry/land/open-country-colour.js`. The tones of a land's open country laid over its sheet's own: lush and parched by the lie of the land and its soil, and the shaded floor of its woods (`open-country.js` says where each lies). What must keep its own colour (trodden, tilled, sandy, white, a face of rock) is the caller's to say. Plain arithmetic, for a worker as for the page.
@@ -3152,6 +3194,26 @@ cast.ada_old.look.person.age; // 0.6, and her `faceSeed` is that of `ada`
 ```
 
 **Gives back:** The same cast.
+
+## The shelves and tills of a supermarket, a hardware store, a library's stacks with boards over the aisles
+
+`marketAisles` of `geometry/premises/market-aisles.js`. The two rules a market is laid out by: rows of long shelves with a board over each aisle, and a line of tills before them; each gives what stands there and the ways people take between. Worker-safe.
+
+```js
+import { marketAisles, tillLine } from 'roamwright/geometry/premises/market-aisles.js';
+
+const GOODS = [
+  { board: 'ÇAY  KAHVE', goods: [{ form: 'carton', wide: 0.1, high: 0.2, deep: 0.07, color: 0x9c2414 }] },
+  { board: 'MAKARNA', goods: [{ form: 'bag', wide: 0.18, high: 0.26, deep: 0.08, color: 0xe0a83a }] },
+];
+const aisles = marketAisles({ first: 8, every: 3.1, count: 5, blocks: [8, 21], long: 10, stock: GOODS });
+const tills = tillLine({ first: 8, every: 2.6, count: 5, at: 30, shut: [1, 3] });
+const room = { name: 'market', things: [...aisles.things, ...tills.things], doors: [{ at: [12, 36], wide: 2.4, leaves: 2 }] };
+const plan = { name: 'Market', outline: [[0, 0], [0, 36], [26, 36], [26, 0]], storeys: [{ height: 5, rooms: room }] };
+const rows = [{ room: 'market', does: 'shop', share: 0.2, ways: [...aisles.ways, ...tills.ways] }]; // for `peopleIndoors`
+```
+
+**Gives back:** The `things` of a room; the way down each aisle and across at the ends of the pieces; the middle of each aisle. **Shown by:** [bilkent/center/market.js](../../examples/bilkent/center/market.js).
 
 ## The small rooms down both sides of a hallway, one behind each door
 

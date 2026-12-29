@@ -1835,3 +1835,17 @@ import { lightInWater, lightWaters } from 'roamwright/rendering/water/water-ligh
 const within = lightInWater(0, 0.3); // by night, under a moon that gives open ground 0.3 of a clear noon's light
 const eachFrame = (waters, light) => lightWaters(waters, { ...light, within });
 ```
+
+## Where shoppers stand before shelves, where a seller stands behind a counter, where a line forms at a till
+
+`standsOf` of `geometry/rooms/stands.js`. Where people stand before a thing and what they do there: before a shelf to choose, before a counter to be served and behind it to serve, in a line along a till's belt. A kind of thing says it by its sides (`stands`, beside its `recipe`), and it is worked out for each thing from how large that one is.
+
+```js
+import { standsOf } from 'roamwright/geometry/rooms/stands.js';
+
+const bulk = { low: { x: -3, z: -0.45 }, high: { x: 3, z: 0.45 } }; // of shelves of six metres
+const spots = standsOf([{ side: 'front', does: { choose: 1 } }], { thing: 'longShelves', bulk, at: new Matrix4() });
+spots.length; // 7, each `{ thing, x, y, z, yaw, does, side }`, looking at the shelves
+```
+
+**Gives back:** `{ thing, x, y, z, yaw, side, reach, does, staff, line, through }`: `yaw` the way they look, `reach` how many metres the thing goes on to their right and to their left, `line` and `through` as `[x, z]` points, the first of a line where one is served. **Shown by:** [bilkent/center/market.js](../../examples/bilkent/center/market.js).

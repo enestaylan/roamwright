@@ -15,13 +15,16 @@ const asked = new URLSearchParams(location.search),
   hour = Number(asked.get('hour') ?? 10.5),
   file = await import(`./buildings/${name}.js`),
   one = value => (Array.isArray(file.default) ? value?.[Number(asked.get('which') ?? 0)] : value),
-  // its main door in the middle of the page's land, its ground floor on it, turned as it stands
+  // its main door in the middle of the page's land, or what its file calls its `middle`; its ground floor on it, turned as it stands
   around = one(file.around) ?? {},
-  plan = { ...one(file.default), at: [0, 0], y: 0, around },
+  { turn = 0 } = one(file.default),
+  [cos, sin] = [Math.cos(turn), Math.sin(turn)],
+  [mx, mz] = one(file.middle) ?? [0, 0],
+  at = [-mx * cos - mz * sin, mx * sin - mz * cos],
+  plan = { ...one(file.default), at, y: 0, around },
   { areas, flights, grades } = groundAround(plan, around),
-  [cos, sin] = [Math.cos(plan.turn ?? 0), Math.sin(plan.turn ?? 0)],
   cellar = groundUnder(plan),
-  put = ([x, y, z]) => [x * cos + z * sin, y, z * cos - x * sin],
+  put = ([x, y, z]) => [at[0] + x * cos + z * sin, y, at[1] + z * cos - x * sin],
   views = (one(file.views) ?? [{ name: 'front', eye: [30, 1.7, -30], look: [0, 6, 0] }]).map(view => ({
     ...view,
     eye: put(view.eye),
@@ -46,7 +49,7 @@ window.world = await createWorld({
   land: given =>
     createLaidLand({
       ...given,
-      ...{ size: 256, areas, flights, grades, holes: [cellar] },
+      ...{ size: file.middle ? 384 : 256, areas, flights, grades, holes: [cellar] },
       heightAt: () => one(file.street) ?? 0,
       base: { surface: 'grass', colour: 0x66803a, wear: 0.4 },
     }),

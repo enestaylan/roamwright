@@ -212,6 +212,9 @@ export default {
 export const labels = LABELS;
 
 const eye = 1.65;
+/** What lies in the middle of its page's land. */
+export const middle = [115, 77];
+
 /** Where to stand for a look at each part of the house, for its page (`building.html?name=center`). */
 export const views = [
   { name: 'tills', eye: [73, eye, 66], look: [66, 1.2, 50] },
