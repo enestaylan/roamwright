@@ -40,6 +40,16 @@ test('a belt has its depth and its side, ends at another road, and leaves open w
   }
 });
 
+test('where the paving is wider than the way a row looks for its edge', () => {
+  const edge = x => 6 + Math.floor(x / 40), // metres from the middle, another at every stretch
+    row = { kinds: ['maple'], every: 5, back: 0.5, side: 1, seek: 9, loose: 0.1 },
+    isFree = (x, z) => z > edge(x),
+    planted = plantWays({ ways: [way(row)], isFree, seed: 4 });
+  assert.ok(planted.length > 25);
+  for (const { x, z } of planted) assert.ok(z > edge(x) && z < edge(x) + 1.2);
+  assert.equal(plantWays({ ways: [way({ ...row, seek: 1 })], isFree, seed: 4 }).length, 0);
+});
+
 test('a hedge lies along its way and has no single pieces', () => {
   const hedge = { kinds: ['clipped'], every: 1, back: 2, side: -1, isHedge: true, needs: 0.4, loose: 0 },
     clear = [20, 23.2, 26.4].map(x => ({ x, z: -5.5, r: 1.1 })),

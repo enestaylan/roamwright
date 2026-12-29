@@ -104,7 +104,7 @@ function build(world) {
     outskirts = new CityFaces(),
     { furnished } = standing,
     quarter = showQuarter(world, { faces, uniforms: kit.uniforms }),
-    trees = plantCampus(world, standing);
+    trees = plantCampus(world, standing, kit.outside);
   // hedges and low shrubs
   const garden = createWorldGarden({ parent: group, frame: new Matrix4(), wind: world.sky?.wind, seed: world.seed });
   addHouses(spaces, plantOut(garden.plant, coffeeGrounds.greens, { ground: land.groundAt }), { room: 0.2 });
@@ -204,8 +204,14 @@ window.world = await createWorld({
   people: life.people,
   async land(given) {
     begun = beginClosedHouses(given.workers);
-    laid = await createLaidLand({ ...given, ...ground, uniforms: light, builders: given.workers });
-    standing = standingOn(laid, ground.roads);
+    const laying = createLaidLand({ ...given, ...ground, uniforms: light, builders: given.workers }),
+      // behind the first of the ground's tiles, so that a worker does it while the others lay the rest
+      told = given.workers.runOrHere(
+        'campus standing',
+        () => null,
+        async () => standingOn(await laying, ground.roads),
+      );
+    [laid] = await Promise.all([laying, told.then(all => (standing = all))]);
     return laid;
   },
   sound(given) {
