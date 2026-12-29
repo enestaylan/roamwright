@@ -10,6 +10,7 @@
  *   areas: [
  *     { points: [[-20, -20], [20, -20], [20, 20], [-20, 20]], surface: 'setts', colour: 0x9a948a, edge: { width: 0.3, rise: 0.02 } },
  *     { line: [[20, 0], [60, 4]], width: 6, surface: 'asphalt', colour: 0x55555a, rise: -0.12, group: 'road', edge: { width: 0.15 } },
+ *     { line: [[20, 4], [60, 8]], width: 2, surface: 'flags', colour: 0xaba79d, edge: { side: 'right', width: 0.12, rise: 0.09 } },
  *   ],
  *   flights: [{ from: [-20, 0], to: [-23, 0], width: 5, steps: 6, y0: 0, y1: -0.9 }],
  * });
@@ -57,7 +58,7 @@ export const GROUND_FIELDS = Object.freeze({
   'rise?': 'number', // or how much higher than the land it lies
   'crown?': 'number[]', // a rounded ridge over the surface: [x, z, dx, dz, length, radius, height], unit direction along the crest
   'group?': 'text', // no edge between two of one group
-  'edge?': 'edge', // `false` where separate kerbs run along it, or { width, rise, y, surface, colour, wear, nose }: the stone along it, `rise` metres over the higher side or its top at `y`; `nose` metres of its exposed edge rounded off; without one, a bare step
+  'edge?': 'edge', // `false` where separate kerbs run along it, or { width, rise, y, surface, colour, wear, nose, side }: the stone along it, `rise` metres over the higher side or its top at `y`; `nose` metres of its exposed edge rounded off; without one, a bare step
 });
 
 // Square distance to the nearest point of the crest, for a strip and its two round ends.
@@ -102,7 +103,8 @@ const keyOf = (i, j) => i * 8192 + j;
  * @param {object} options
  * @param {(x: number, z: number) => number} options.heightAt The land, metres (`workedHeights`).
  * @param {{ x0: number, z0: number, x1: number, z1: number }} options.rect What is laid.
- * @param {object[]} options.areas Rows of {@link GROUND_FIELDS}; a later one lies over the earlier.
+ * @param {object[]} options.areas Rows of {@link GROUND_FIELDS}; a later one lies over the earlier. On a line, `edge.side` ('left' or 'right' going
+ *   from the first point to the last) puts stones on that side alone. The other side has a bare step wherever the levels differ.
  * @param {ReturnType<import('../land/natural-cover.js').createNaturalCover>} [options.cover] How its grass is worn, and where feet have trodden ways through it: the earth shows there. Give
  *   `growGrass` the same, and the blades stand where the ground is green.
  * @param {object} [options.base] What lies where no area does: `surface`, `colour`, `wear`. Grass unless given.
@@ -243,7 +245,9 @@ export function layGround({
     const { parts, sides, lies } = area.points ? { parts: convexParts(area.points) } : wayGround(area.line, area.width),
       cuts = (area.holes ?? []).map(hole => cleanOutline(hole));
     lines.set(area, [
-      ...(sides ? sides.map(line => ({ line, closed: false })) : [{ line: cleanOutline(area.points), closed: true }]),
+      ...(sides
+        ? sides.map((line, i) => ({ line, closed: false, side: i ? 'left' : 'right' }))
+        : [{ line: cleanOutline(area.points), closed: true }]),
       ...cuts.map(hole => ({ line: [...hole].reverse(), closed: true })),
     ]);
     const by = cuts.flatMap(convexParts);
@@ -307,9 +311,10 @@ export function layGround({
   for (const area of edged) {
     const own = [];
     partsOf.set(area, own);
-    for (const { line, closed } of lines.get(area)) {
-      const many = closed ? line.length : line.length - 1,
-        spare = (area.edge?.width ?? 0.15) + 0.1;
+    for (const { line, closed, side } of lines.get(area)) {
+      const edge = side && area.edge?.side && side !== area.edge.side ? null : area.edge,
+        many = closed ? line.length : line.length - 1,
+        spare = (edge?.width ?? 0.15) + 0.1;
       for (let first = 0, end; first < many; first = end) {
         const box = boxOf([line[first]]);
         for (end = first; end < many && end - first < MOST; end++) {
@@ -317,7 +322,7 @@ export function layGround({
           if (end > first && Math.max(x - box.x0, box.x1 - x, z - box.z0, box.z1 - z) > LONG) break;
           Object.assign(box, { x0: Math.min(box.x0, x), z0: Math.min(box.z0, z), x1: Math.max(box.x1, x), z1: Math.max(box.z1, z) });
         }
-        const part = { area, line, closed, first, end, order: told++, beams: null, isLaid: false };
+        const part = { area, edge, line, closed, first, end, order: told++, beams: null, isLaid: false };
         own.push(part);
         for (let i = tileX(box.x0 - spare); i <= tileX(box.x1 + spare); i++)
           for (let j = tileZ(box.z0 - spare); j <= tileZ(box.z1 + spare); j++) {
@@ -332,8 +337,7 @@ export function layGround({
   const heldSide = area => (area.isKerb ? (held.get(area.group) ?? areas.find(({ group }) => group === area.group)) : area);
   function beamsOf(part) {
     if (part.beams) return part.beams;
-    const { area, line, closed, first, end } = part,
-      { edge = null } = area,
+    const { area, edge, line, closed, first, end } = part,
       { width = 0.15, rise = 0, y } = edge ?? { width: 0 };
     return (part.beams = beamsAlong({
       ...{ line, closed, width, first, end },
@@ -368,7 +372,7 @@ export function layGround({
   }
   function layStones(part) {
     part.isLaid = true;
-    const { edge } = part.area,
+    const { edge } = part,
       beams = beamsOf(part);
     if (!edge) return;
     if (!(edge.y !== undefined || edge.rise > STANDS)) {
@@ -430,8 +434,7 @@ export function layGround({
         for (const part of parts.get(keyOf(i, j)) ?? []) own.add(part);
       }
     for (const part of [...own].sort((a, b) => a.order - b.order)) {
-      const { area } = part,
-        { edge } = area;
+      const { area, edge } = part;
       for (const beam of beamsOf(part)) {
         const x = (beam.from[0] + beam.to[0]) / 2,
           z = (beam.from[1] + beam.to[1]) / 2;
@@ -598,7 +601,7 @@ export function layGround({
     solids: stairs.flatMap(({ solids }) => solids),
     edgesOf(row) {
       const area = kerbed[kerbs.indexOf(row)] ?? row;
-      return area.edge ? partsOf.get(area).flatMap(beamsOf) : [];
+      return area.edge ? partsOf.get(area).flatMap(part => (part.edge ? beamsOf(part) : [])) : [];
     },
     boxes,
     buildBox,

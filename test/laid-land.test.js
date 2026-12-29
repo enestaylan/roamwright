@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import * as THREE from 'three';
 import { beginLandTiles, landJobs, layCountry, takeLandTiles } from '../geometry/ground/laid-country.js';
+import { layGround } from '../geometry/ground/laid-ground.js';
 import { createNaturalCover } from '../geometry/land/natural-cover.js';
 import { createLaidLand } from '../rendering/world/laid-land.js';
 
@@ -234,4 +235,28 @@ test('tufts clear the ends and sides of unedged paving, including a lawn cut int
   assert.equal(land.growsAt(2, 3, 0.5), false);
   assert.equal(land.growsAt(0, 3, 0.5), true);
   assert.equal(land.growsAt(0, 4.1, 0.5), true);
+});
+
+test('a path beside a road can have stones only along its far side', () => {
+  for (const side of ['left', 'right']) {
+    const path = {
+        line: [
+          [-5, 0],
+          [5, 0],
+        ],
+        width: 2,
+        surface: 'flags',
+        colour: 0xababa9,
+        rise: 0.15,
+        edge: { side, width: 0.12, rise: 0.09 },
+      },
+      ground = layGround({ heightAt: () => 0, areas: [path], rect: { x0: -6, z0: -6, x1: 6, z1: 6 } }),
+      direction = side === 'right' ? 1 : -1,
+      stones = ground.edgesOf(path);
+    assert.ok(stones.length && stones.every(({ from }) => from[1] === direction));
+    assert.equal(ground.heightAt(0, 0.95 * direction), 0.24);
+    assert.equal(ground.heightAt(0, -0.95 * direction), 0.15);
+    assert.equal(ground.growsAt(0, 1.05 * direction, 0.08), false);
+    assert.ok([...ground.tiles()].length);
+  }
 });
