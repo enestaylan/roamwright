@@ -34,10 +34,19 @@ vec3 lampSpillAt(vec3 at, float height, vec3 way) {
 const LIT_FROM = /* glsl */ `vec4 pool = texture2D(uLampMap, (vStands.xz + turned.xz * 0.9 - uLampRect.xy) * uLampRect.zw);
           float lamp = pool.r * (1.0 - smoothstep(-0.4, 2.4, vStands.y - uLampRise.x - uLampRise.y * pool.g));`;
 
+// Which way light comes to somebody in a street: how much of it lies on the ground some steps off, the way a face is turned, beside what lies all round.
+const TOWARD = { steps: 2.5, there: 1.5, round: 3.2, least: 0.3, most: 1.7 }; // metres off, which of the map's smaller pictures are read, and between what it is held
+const FROM_WHERE = /* glsl */ `
+          vec4 toward = textureLod(uLampMap, (vStands.xz + turned.xz * ${TOWARD.steps.toFixed(1)} - uLampRect.xy) * uLampRect.zw, ${TOWARD.there.toFixed(1)}),
+            about = textureLod(uLampMap, (vStands.xz - uLampRect.xy) * uLampRect.zw, ${TOWARD.round.toFixed(1)});
+          float comes = clamp(dot(uLampColour * toward.r + uGlowColours * toward.gba, vec3(1.0)) / max(dot(uLampColour * about.r + uGlowColours * about.gba, vec3(1.0)), 0.02), ${TOWARD.least}, ${TOWARD.most});
+          comes = mix(comes, 1.0, abs(over)) * mix(0.55, 1.15, smoothstep(-0.8, 0.8, over));`;
+
 // Low over a street the shops' windows and signs shine on whoever goes by, and the sky over a town is never quite dark.
 const LIT_AMONG_SHOPS = /* glsl */ `vec4 pool = texture2D(uLampMap, (vStands.xz + turned.xz * 0.9 - uLampRect.xy) * uLampRect.zw);
-          float lamp = pool.r;
-          vec3 besides = uGlowColours * pool.gba * mix(0.75, 0.4, abs(over)) + vec3(0.34, 0.34, 0.42) * (0.75 + 0.25 * over) + lampSpillAt(vStands, 0.0, turned);`;
+${FROM_WHERE}
+          float lamp = pool.r * comes;
+          vec3 besides = uGlowColours * pool.gba * comes * mix(0.75, 0.4, abs(over)) + vec3(0.34, 0.34, 0.42) * (0.75 + 0.25 * over) + lampSpillAt(vStands, 0.0, turned);`;
 // Between two rows of houses the light of the sky comes from the strip over the street, and more of it from the side of the sun: whoever stands there
 // is dark under the chin and under an arm, and one cheek is brighter than the other.
 const FORMED_BY_STREET = /* glsl */ `

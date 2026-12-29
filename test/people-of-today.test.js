@@ -3,7 +3,7 @@ import { before, test } from 'node:test';
 import { crowdHead } from '../geometry/people/crowd-head.js';
 import { buildTodaysLook, todaysBodies, todaysCrowd } from '../geometry/people/crowd-today.js';
 import { CROWD_CHEST } from '../geometry/people/crowd-weld.js';
-import { pressedBy, underCloth } from '../geometry/people/headwear-today.js';
+import { clearOfFace, pressedBy, underCloth } from '../geometry/people/headwear-today.js';
 import { TODAY_LOOKS } from '../geometry/people/looks-today.js';
 import { peoplesOf, wardrobeOf } from '../geometry/people/peoples-today.js';
 import { habitAt } from '../motion/people/crowd-idle.js';
@@ -315,5 +315,14 @@ test('so many of a town have an umbrella with them as it is told, and nobody who
   for (const { has, child } of wardrobeOf({ city: 'american', season: 'cool', umbrellas: 1 }).filter(holds)) {
     assert.ok(!child);
     assert.ok(!has.some(([thing]) => ['cup', 'phone', 'stick', 'pram'].includes(thing)), `${has}`);
+  }
+});
+
+test('the rims of glasses stand clear of a face’s own brow and cheeks', () => {
+  for (const seed of [1, 4, 9]) {
+    const { parts, eyeP } = buildBody({ person: {}, garb: 'tunic', wears: [], c1: 0, skin: 0xc99a7b, hair: 0x2d2420 }, seed, 3),
+      [x, y, z] = clearOfFace(parts.position, eyeP);
+    assert.deepEqual([x, y], [eyeP[0], eyeP[1]]);
+    assert.ok(z > eyeP[2] + 0.001 && z < eyeP[2] + 0.0125, `${z - eyeP[2]} m further forward`);
   }
 });

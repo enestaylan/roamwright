@@ -16,7 +16,7 @@ import { createFigureBuilder } from './figure-body.js';
 import { putParts } from './person-parts.js';
 import { HAIR_TODAY } from './hair-today.js';
 import { overCloth } from './hair-over-cloth.js';
-import { pressedBy, underCloth } from './headwear-today.js';
+import { clearOfFace, pressedBy, underCloth } from './headwear-today.js';
 import { GREY_HAIR, peoplesOf, wardrobeOf } from './peoples-today.js';
 import { wornBy } from './persons-today.js';
 import { HEAD, HIPS } from '../bodies/figure-bones.js';
@@ -76,6 +76,8 @@ const bearingOf = ({ wears, has = [] }) => ({
 export const todaysBodies = list =>
   createFigureBuilder({ kinds: todaysGarments(list), hairCuts: HAIR_TODAY, profile: true, softHairline: true, putParts }).buildBody;
 
+const sees = ({ has = [] }) => has.some(([thing]) => thing === 'glasses' || thing === 'sunglasses');
+
 /**
  * Builds one look of theirs for the crowd: the body near by, farther off and far off, each with what it carries.
  *
@@ -93,14 +95,16 @@ export function buildTodaysLook(buildBody, told, seed) {
     swings = hairSwings(told),
     // the rig is hung on the far body, whose head it takes for one of the kit's own unless told otherwise
     far = { ...buildBody(all[0].look, seed, 1), known: false };
-  const weld = (look, level, body) => {
+  const eyes = []; // of each as the glasses take them: from the nearest body, for these to stay where they are from one to the next
+  const weld = (look, level, body, i) => {
     const { parts, short, handSkin, made } = body,
       press = pressedBy(look);
     if (press) {
       const { position, skinIndex } = parts;
       for (let i = 0; i < position.length / 3; i++) if (crowdJoint(skinIndex[i * 4]) === HEAD) press(position, i * 3);
     }
-    return crowdArrays(parts, carriedToday(look.has ?? [], far.sx, level, body.eyeP), {
+    const at = sees(look) ? (eyes[i] ??= clearOfFace(parts.position, body.eyeP)) : body.eyeP;
+    return crowdArrays(parts, carriedToday(look.has ?? [], far.sx, level, at), {
       supple: level < 2,
       short,
       hands: handSkin,
@@ -112,7 +116,7 @@ export function buildTodaysLook(buildBody, told, seed) {
     far,
     figures: [NEAR, 1, 2].map((detail, level) =>
       mergeChoices(
-        all.map(({ look }, i) => weld(look, level, level === 1 && !i ? far : buildBody(look, seed, detail))),
+        all.map(({ look }, i) => weld(look, level, level === 1 && !i ? far : buildBody(look, seed, detail), i)),
         all,
         told.either,
       ),

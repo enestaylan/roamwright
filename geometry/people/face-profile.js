@@ -55,6 +55,8 @@ const ALL = { ...MEASURES, ...PROFILE },
   UNGROWN = 0.2, // the share by which all of it is shorter than a grown one,
   GROWN_WAY = ['lower', 'noseL', 'midface', 'philtrum', 'chinH', 'crown'], //   in place of these traits, which shorten it a stretch at a time
   ROUND_TIP = { men: 0.7, women: 0.45, children: 0.4 }, // how round the tip of a nose is (head-traits.js, `ballTip`)
+  BROWS = { men: 0.35, women: 0, children: 0 }, // and how far the bone over the eyes may stand out (`brow`): past this the light from above leaves one dark band from eye to eye
+  LIPS = { men: 0.75, women: 0.35, children: 0.35 }, // how much fuller the red of either lip is than the sculpture has it (`lipUpper`, `lipLower`)
   RIDGE = { men: [-0.6, 1.5], women: [-1, 0.7], children: [-1.1, 0] }, // how hollow or humped its ridge may be (`bridge`),
   CHEEKS = 1; //   and the most soft flesh there is on a cheek (`full`): more, and it hangs over the jaw as a pouch
 
@@ -81,6 +83,8 @@ export function toProfile(traits, kind, { off = () => 0, told = {} } = {}) {
     traits.short = UNGROWN;
   }
   traits.bridge = clamp(traits.bridge ?? 0, ...RIDGE[kind]);
+  traits.brow = Math.min(traits.brow ?? NEUTRAL.brow, BROWS[kind]);
+  for (const lip of ['lipUpper', 'lipLower']) traits[lip] = (traits[lip] ?? 0) + LIPS[kind];
   traits.full = Math.min(traits.full ?? 0, CHEEKS);
   traits.ballTip = (traits.ballTip ?? 0) + ROUND_TIP[kind];
   return toMeasure(traits, { ...has, ...wanted, ...told }, ALL);

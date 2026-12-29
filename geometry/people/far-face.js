@@ -219,7 +219,8 @@ function skinAt(net, i) {
  * @param {number} i Which point.
  * @returns {number} 0 to 1.
  */
-function browAt({ mesh, brow, hair, lod, softBrows }, i) {
+function browAt(net, i) {
+  const { mesh, brow, hair, lod, softBrows } = net;
   const [x, y, z] = [mesh.at[i * 3], mesh.at[i * 3 + 1], mesh.at[i * 3 + 2]];
   if (z <= 40) return 0;
   const [broad, darkens, lower] = (softBrows ? SOFT_BROWED : BROWED)[lod],
