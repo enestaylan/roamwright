@@ -15,6 +15,7 @@
  */
 
 import { SIDE, SURFACE } from '../builder/city-surface.js';
+import { layWriting, textWidth } from './sign-letters.js';
 
 const TIED = 0.09; // metres: how thick one is that is folded up
 const POLES = { wood: [SURFACE.wood, [0.42, 0.27, 0.14]], metal: [SURFACE.metal, [0.62, 0.62, 0.6]] };
@@ -31,6 +32,9 @@ const POLES = { wood: [SURFACE.wood, [0.42, 0.27, 0.14]], metal: [SURFACE.metal,
  * @param {number} [o.height=2.35] The height of its rim, metres.
  * @param {number} [o.rise=0.55] How much higher its top is than its rim.
  * @param {number} [o.hem=0.16] How far the cloth hangs down from the rim; 0 for none.
+ * @param {number[]} [o.hemColour] The colour of that hem, linear; unless told, the next breadth's.
+ * @param {{ text: string, high?: number, colour?: number[] }} [o.words] What is lettered on the hem of every side, as a café has it: `text` as `layWriting` takes it, `high` the
+ *   height of a letter (half the hem's unless told), `colour` linear, white unless told. Only one that stands upright and open has it.
  * @param {boolean} [o.vented=false] Whether a small second roof stands over a hole at its top, for the wind.
  * @param {number[][]} [o.colours] The colours of its breadths by turns, linear.
  * @param {'wood' | 'metal'} [o.pole='wood'] What its pole is of.
@@ -51,6 +55,8 @@ export function buildParasol(
     height = 2.35,
     rise = 0.55,
     hem = 0.16,
+    hemColour,
+    words,
     vented = false,
     colours = [[0.74, 0.7, 0.58]],
     pole = 'wood',
@@ -127,7 +133,7 @@ export function buildParasol(
       const [a, b] = [corner(i - 1, rim, low), corner(i, rim, low)],
         lower = p => [p[0], p[1] - hem, p[2]],
         front = [lower(a), lower(b), a, b];
-      faces.use(SURFACE.cloth, colours[(i + 1) % colours.length], wear, i);
+      faces.use(SURFACE.cloth, hemColour ?? colours[(i + 1) % colours.length], wear, i);
       face(front);
       faces.shade = 0.7;
       face([1, 0, 3, 2].map(n => front[n].map((value, axis) => (axis === 1 ? value : value * 0.997))));
@@ -135,6 +141,18 @@ export function buildParasol(
     }
   }
   if (isPlain) return;
+  if (words && hem && share > 0.5 && !lean) {
+    const { text, high = hem / 2, colour = [0.86, 0.85, 0.8] } = words;
+    for (let i = 0; i < sides; i++) {
+      const angle = turn - (i / sides) * Math.PI * 2, // of the side's own way along the ground
+        [ux, uz] = [Math.cos(angle), Math.sin(angle)],
+        off = rim * Math.cos(Math.PI / sides);
+      faces.place({ x: x - uz * off, y: y + low - hem, z: z + ux * off, ax: ux, az: uz, nx: -uz, nz: ux }, { gap: 16, rise: 12 });
+      faces.use(SURFACE.paint, colour, wear);
+      layWriting(faces, text, { u: (-textWidth(text) * high) / 2, v: (hem - high) / 2, high, out: 0.006, steps: 5 });
+    }
+    faces.place({ x, y, z, ax, az, nx: -az, nz: ax }, { gap: 16, rise: 12 });
+  }
   if (share < 0.5) {
     // the strap it is tied with
     faces.use(SURFACE.cloth, [0.2, 0.18, 0.15], wear);

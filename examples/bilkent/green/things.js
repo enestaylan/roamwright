@@ -11,7 +11,8 @@ const GRANITE = 0xb9b5ab,
   CONCRETE = 0xa8a59d,
   CAST = 0x2c2f30,
   WOOD = 0x4a3322,
-  CLOTH = C(0x1f3d2c),
+  CREAM = C(0xe9e4d3),
+  CLOTH = C(0x1f3d2c), // of the hem
   stone = { kind: 'wedgeBench', left: 0, paint: GRANITE };
 
 // how far from the middle of a thing people keep, metres
@@ -33,7 +34,7 @@ const STANDING = [
   ...CUBES.map(([x, z], i) => ({ ...stone, x, z, long: 0.5, wide: 0.5, low: 0.44, high: 0.44, paint: CONCRETE, isCube: true, ...wrap(i * 0.37) })), // prettier-ignore
   ...TABLES.flatMap(([x, z], i) => [
     { kind: 'tables', x, z, form: 'square', size: 0.8, seats: 4, chair: 'slats', colour: WOOD, top: WOOD, isStone: false, ...wrap(0.3 + i * 0.21) }, // prettier-ignore
-    { kind: 'parasol', x: x + 0.08, z: z + 0.05, sides: 4, reach: 1.95, height: 2.3, rise: 0.6, hem: 0.2, vented: true, colours: [CLOTH], ...wrap(0.4 + i * 0.13) }, // prettier-ignore
+    { kind: 'parasol', x: x + 0.08, z: z + 0.05, sides: 4, reach: 1.95, height: 2.3, rise: 0.6, hem: 0.24, vented: true, colours: [CREAM], hemColour: CLOTH, words: { text: 'BILKENT', high: 0.13 }, pole: 'metal', ...wrap(0.4 + i * 0.13) }, // prettier-ignore
   ]),
   ...readMapLine(LAMPS).map(([x, z]) => ({ kind: 'globe', globes: 2, colour: CAST, up: 3.7, x, z, ...wrap(TILT) })),
   ...readMapLine(BINS).map(([x, z]) => ({ kind: 'postBin', x, z, ...wrap(0) })),

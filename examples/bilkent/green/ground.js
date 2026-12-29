@@ -25,6 +25,7 @@ import {
   TABLE_SLOPES,
   TILT,
   TUB,
+  WALL_WALK,
 } from './layout.js';
 
 const PLANKS = { surface: 'precast', colour: 0xb6b4af, wear: 0.5, turn: Math.PI / 2 + TILT, group: 'paving' },
@@ -79,6 +80,25 @@ const place = () => [
 
 /** @returns {object[]} Paving, bands, beds and lawns as rows of `areas` (`GROUND_FIELDS`), but for the crossing (`greenTable`). */
 export const greenAreas = () => [...plaza(), ...green(), ...place()];
+
+/** @returns {object[]} Land made even for the walk along Marmara, as rows of `grades`: it falls with the wall's foot and climbs gently away from it. */
+export const greenLevels = () => {
+  const { points, foot, climb } = WALL_WALK,
+    [south, north] = [points.at(-1), points.at(-2)];
+  return [
+    {
+      ...{ points, blend: 5 },
+      y: (x, z) => {
+        const next = foot.findIndex(([at]) => at <= z),
+          k = next < 0 ? foot.length - 1 : Math.max(1, next),
+          [[z0, y0], [z1, y1]] = foot.slice(k - 1, k + 1),
+          share = Math.max(0, Math.min(1, (z - z0) / (z1 - z0))),
+          wall = south[0] + ((north[0] - south[0]) * (z - south[1])) / (north[1] - south[1]);
+        return y0 + (y1 - y0) * share + Math.max(0, wall - x) * climb;
+      },
+    },
+  ];
+};
 
 /** @returns {object} The crossing, which lies over the road: told after it. */
 export const greenTable = () => ({ ...PLANKS, points: TABLE, seed: plankSeed({ strewn: 0.03, seams: true }), rise: -LEDGE, group: 'road' });

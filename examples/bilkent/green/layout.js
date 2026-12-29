@@ -79,6 +79,13 @@ export const PLACE = outline(
   '85,-218 91.6,-218 91.8,-199.4 100,-199 106.8,-203.2 117.4,-203.2 117.6,-199.2 117.1,-188.8 114.2,-145.4 111.6,-141.2 104,-142.6 89,-150.6 77,-158.6 69,-165.2 71,-171.5 74.6,-178 73.4,-185 76,-191.5 85.6,-199',
 );
 
+/** The walk along Marmara's west wall: how high it lies at the wall, `[z, y]` from its main door to its north end, and how much it climbs to the west, metres to a metre. */
+export const WALL_WALK = {
+  points: outline('113.4,-149.6 102,-150.8 101,-178 101.6,-199.6 117.4,-199.4 117.1,-188.9 114.3,-150'),
+  foot: [[-150, -7.42], [-182, -8.2], [-187.5, -8.22], [-200, -8.72]], // prettier-ignore
+  climb: 0.07,
+};
+
 /** The lawns in it, and the beds under the trees on both sides of the way north. */
 export const LAWNS_THERE = [
     '91.1,-182.3 104.2,-183.7 107.2,-171.6 98,-171 90.2,-170.4',

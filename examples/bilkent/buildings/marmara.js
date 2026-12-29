@@ -537,13 +537,16 @@ const troughs = {
   ],
 };
 
+// the bank's machine in the west wall, between two groups of windows
+const cashpoint = { thing: 'cashMachine', sign: 'ATM', band: 0x1f4e8c, y: -0.12, places: [[-1.2, -11.82, -Math.PI / 2 - 0.066]] };
+
 /** What stands before its doors, for the land and the place; the plan has nothing of it. */
 export const around = {
-  things: [troughs],
+  things: [troughs, cashpoint],
   services: { pipes: 11, boxes: 0, units: 0, hoods: 0, colour: 0x4a5054 },
   // the last one climbs the bank from the slate to the campus's footpath
   flights: [
-    { from: [-5.8, -42.75], to: [0.4, -43.15], y0: -0.96, y1: 0, width: 7, steps: 6, colour: 0x4a4b4d },
+    { from: [-1.7, -43], to: [0.3, -43.13], y0: -0.8, y1: 0, width: 7, steps: 5, colour: 0x4a4b4d },
     {
       from: [-6.45, 1],
       to: [-11.4, 1],

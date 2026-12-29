@@ -13,7 +13,7 @@ import { heldHeights, workedHeights } from 'roamwright/geometry/ground/ground-he
 import { createNaturalCover } from 'roamwright/geometry/land/natural-cover.js';
 import { insidePolygon, polygonCentre } from 'roamwright/math/plane/polygon.js';
 import { readMapLine } from 'roamwright/geometry/maps/map-features.js';
-import { GREEN_WAYS, greenAreas, greenTable, tableSlopes } from './green/ground.js';
+import { GREEN_WAYS, greenAreas, greenLevels, greenTable, tableSlopes } from './green/ground.js';
 import { GREEN } from './green/layout.js';
 import { LAND, countryAreas, isBeyond } from './country.js';
 import { BEDS, LAWNS, PATHS, POINTS, WALLS, WOODS } from './data/map.js';
@@ -170,6 +170,7 @@ export function campusGround(plans) {
     open = lakes(bareLand),
     fixed = [
       ...LEVELS.map(({ points, y }) => ({ points, y, blend: 3 })),
+      ...greenLevels(),
       ...doors.flat().map(door => placeBefore(door)),
       ...rounds.flatMap(({ grades }) => grades),
     ],

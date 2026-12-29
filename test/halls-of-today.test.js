@@ -19,7 +19,7 @@ import { startRoom } from '../geometry/rooms/room-frame.js';
 import { furnishRoom } from '../geometry/rooms/room-uses.js';
 import { COURTS, courtLines, courtPlan } from '../geometry/props/court-lines.js';
 import { rowedCarpet, speakingSteps, wallNiche } from '../geometry/props/devotion-parts.js';
-import { coolingBox, doormat, extinguisher } from '../geometry/props/doorside-parts.js';
+import { cashMachine, coolingBox, doormat, extinguisher } from '../geometry/props/doorside-parts.js';
 import { displayScreen, framedPicture, plinth, spotRail, vitrine } from '../geometry/props/exhibit-parts.js';
 import { GOODS, displayShelves, shelfGoods } from '../geometry/props/goods-shelves.js';
 import { queueRail, sortingBins } from '../geometry/props/shop-parts.js';
@@ -168,6 +168,8 @@ test('a pipe goes the way it is told, and what lies or hangs by a door keeps to 
   assert.throws(() => coolingBox(new GB(), { way: 'inwards' }), /A pipe goes/);
   assert.ok(boundsOf(doormat, {}).high[1] < 0.02);
   assert.ok(boundsOf(extinguisher, {}).low[2] >= -1e-6);
+  const { low, high } = boundsOf(cashMachine, { up: 0.7, high: 1, signHigh: 0.3, out: 0.05, shelf: 0.2 });
+  assert.ok(low[2] >= -1e-3 && low[1] > 0.6 && high[1] < 2.1 && high[2] > 0.24 && high[2] < 0.3, `${low} to ${high}`);
 });
 
 test('a turned piece stands where it is told', () => {
