@@ -12,6 +12,7 @@ import { heldHeights, workedHeights } from 'roamwright/geometry/ground/ground-he
 import { createNaturalCover } from 'roamwright/geometry/land/natural-cover.js';
 import { insidePolygon } from 'roamwright/math/plane/polygon.js';
 import { readMapLine } from 'roamwright/geometry/maps/map-features.js';
+import { countryAreas } from './country.js';
 import { BEDS, LAWNS, PARKING, PATHS, POINTS, ROADS, WALLS, WOODS } from './data/map.js';
 import { LEVELS, PRECINCT, bareLand, gradeCampus } from './levels.js';
 import { KERB, onRoads } from './roads.js';
@@ -20,7 +21,6 @@ import { thingsInPaving } from './things.js';
 
 const ASPHALT = { surface: 'asphalt', rise: -KERB, wear: 0.55, group: 'road' },
   KERBSTONE = { width: 0.18, surface: 'granite', colour: 0x9b978f, wear: 0.4 },
-  FOREST = { surface: 'grass', colour: 0x5d6b39, wear: 0.7, seed: 5 },
   LAWN = { surface: 'grass', colour: 0x7f8351, wear: 0.45, seed: 3 },
   BED = {
     surface: 'grass',
@@ -123,7 +123,7 @@ export function campusGround(plans) {
     base: { surface: 'grass', colour: 0x7c8250, wear: 0.5, seed: 4 },
     grades,
     areas: [
-      ...each(WOODS, FOREST),
+      ...each(WOODS, { surface: 'grass', colour: 0x757c49, wear: 0.55, seed: 4 }), // near to the lawns' own colour: where a wood ends the grass changes by its cover, softly
       ...each(LAWNS, LAWN),
       ...paths.map(({ line, width, surface }) => ({
         ...PAVERS,
@@ -157,7 +157,7 @@ export function campusGround(plans) {
     fans: [{}, { panel: 2.2 }],
     water: { around: 0.2, foam: 1, dapple: 0.7, wind: 0.85 },
     cover: grassOfCampus(),
-    round: { size: 3328, cell: 16, base: { surface: 'grass', colour: 0x8d8c55, wear: 0.6, seed: 4 }, hem: 5 },
+    round: { size: 3328, cell: 16, base: { surface: 'grass', colour: 0x979064, wear: 0.65, seed: 4 }, areas: countryAreas(), hem: 5 },
     roads: [...ROADS, ...PATHS.map(row => ({ ...row, isPath: true }))].map(({ name, width, line, isPath }) => ({
       name,
       width,

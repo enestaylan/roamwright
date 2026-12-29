@@ -9,7 +9,9 @@ import { insidePolygon } from 'roamwright/math/plane/polygon.js';
 import { leafCardCutout } from 'roamwright/rendering/materials/leaf-card-texture.js';
 import { leafCardTexture, paintPlantTexturesBy, plantTexturesPainted } from 'roamwright/rendering/materials/plant-textures.js';
 import { grownTreeKind, standPlaceTrees } from 'roamwright/rendering/plants/place-trees.js';
+import { countryTrees } from './country.js';
 import { BEDS, WOODS } from './data/map.js';
+import { LOT_TREES } from './roads.js';
 
 /** The kinds, by the engine's name for the tree, how many of its forms stand here, and the colours of its leaves where they are its own. */
 const KINDS = {
@@ -83,6 +85,8 @@ function places(isOpen, seed) {
       if (random() < 0.8 && isOpen(x, z)) set(woodKind(random()), x, z, 0.65 + 0.55 * random());
   for (const [name, [line, size]] of Object.entries(SINGLES))
     for (const [x, z] of readMapLine(line)) set(name, x, z, size * (0.9 + 0.2 * random()));
+  for (const { x, z } of LOT_TREES) set(random() < 0.6 ? 'maple' : 'ash', x, z, 0.42 + 0.16 * random());
+  for (const { x, z, isPine, size } of countryTrees()) set(isPine ? 'blackPine' : random() < 0.7 ? 'ash' : 'maple', x, z, size);
   return Float32Array.from(numbers);
 }
 

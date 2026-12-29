@@ -75,12 +75,13 @@ function createMirroredSky() {
  * @param {object[]} o.plans Each as `readBuilding` takes it.
  * @param {object} [o.kit] More for `createWalkInKit`: `stuffs`, and other than here `through`, `dayWindow`, `sunBounce`, `dayLamp` ... Its `uniforms` are the land's, if that has any.
  * @param {object} [o.list] The world's own kinds of things. @param {object} [o.reach] As `createWalkInBuilding` takes it.
+ * @param {(hour: number) => number[]} [o.awake] The share of homes and of offices alight at an hour, as `awakeAt` (city-glass.js) gives it, which it is unless given: a place where one works late.
  * @param {number} [o.eye=1.7] How high the visitor's eye is over their feet, metres.
  * @returns {{ kit: ReturnType<typeof createWalkInKit>, buildings: ReturnType<typeof createWalkInBuilding>[], update: (seconds: number, bodies?: object[]) => void, floor: () => object | null, dispose: () => void }} `update` once a frame, with
  *   whoever else may come to a door (`{ x, y, z, vx, vz, radius }`, `y` at their feet); `floor` is the floor the visitor stands on, null out of doors, for the world's
  *   map: `map: { sheet: { floor: () => premises?.floor() } }`.
  */
-export function standWorldPremises(world, { plans, kit: more = {}, list, reach, eye = 1.7 }) {
+export function standWorldPremises(world, { plans, kit: more = {}, list, reach, awake = awakeAt, eye = 1.7 }) {
   const { worldGroup: parent, spaces, camera, land, visitor } = world,
     mirrored = createMirroredSky(),
     kit = createWalkInKit({ mirrored: mirrored.texture, ...LIGHT, ...(land?.uniforms && { uniforms: land.uniforms }), ...more }),
@@ -97,7 +98,7 @@ export function standWorldPremises(world, { plans, kit: more = {}, list, reach, 
     kit.glass.uDaylight.value = between(DAYLIGHT, day);
     kit.glass.uFacing.value = between(FACING, day);
     kit.glass.uHour.value = hour < SMALL_HOURS ? hour + 24 : hour;
-    kit.glass.uAwake.value = awakeAt(kit.glass.uHour.value);
+    kit.glass.uAwake.value = awake(kit.glass.uHour.value);
   }
   function update(seconds, bodies = []) {
     const isAfoot = visitor?.going?.() === 'walk',

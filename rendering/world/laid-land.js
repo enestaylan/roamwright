@@ -56,8 +56,8 @@ const BOUND = 0.445; // of the side: how far from the middle one gets
  * @param {object | null} [o.builders] A pool whose workers do `landJobs` of these same options: a large land then stands in a share of the time. The page builds the tiles itself unless given.
  * @param {() => Promise<void>} [o.breathe] Waited for between two tiles of the ground, so that the page goes on.
  * @returns {Promise<{ mesh: THREE.Group, groundAt: Function, surfaceAt: Function, areaAt: Function, solids: object[], strikes: object[], seaLevel: number | null,
- *   size: number, bound: number, roads: object[], uniforms: object, water: object, update: (elapsed: number, air?: object) => void, dispose: () => void }>} What `createWorldLand` gives, and
- *   `solids`, the steps' rails for `spaces.addSolids`; `strikes`, where the fountains fall, for their sound.
+ *   size: number, bound: number, roads: object[], uniforms: object, water: object, pools: object[], update: (elapsed: number, air?: object) => void, dispose: () => void }>} What `createWorldLand` gives, and
+ *   `solids`, the steps' rails for `spaces.addSolids`; `strikes`, where the fountains fall, for their sound; `pools`, its basins as `basinArea` gives them, for `createBasinMirror`.
  */
 export async function createLaidLand({
   parent,
@@ -114,7 +114,7 @@ export async function createLaidLand({
     water = createBasinWater({ ...look, parent: mesh, basins: pools, time: clock });
   parent.add(mesh);
   return {
-    ...{ mesh, water, uniforms, roads, seaLevel },
+    ...{ mesh, water, pools, uniforms, roads, seaLevel },
     // the grass a world grows on it by itself: only where grass is laid
     ...(cover && { cover: () => cover, growsAt: (x, z) => laid.surfaceAt(x, z) === 'grass' }),
     ...{ groundAt: laid.heightAt, surfaceAt: laid.surfaceAt, areaAt: laid.areaAt, solids: laid.solids, strikes: water.strikes },

@@ -1,6 +1,7 @@
 /** Water: seas, shores, streams, falls and the wakes on them: what `roamwright` gives of them. @module */
 
 export { STONES_GLSL } from './shore-shaders.js';
+export { createBasinMirror } from './basin-mirror.js';
 export {
   STILL_WATER_SHAPE,
   intoEdge,

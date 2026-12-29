@@ -50,6 +50,44 @@ const lots = PARKING.map(readMapLine)
 /** Where a car may stand: the bays of all car parks. */
 export const BAYS = lots.flatMap(({ bays }) => bays);
 
+// Between the noses of the cars, every so many bays: a young tree in a square cut out of the asphalt, and every few of these a lamp in its place.
+const NOSE = 2.62, // metres from the middle of a bay to where its line ends
+  EVERY = 11; // metres from one to the next
+const between = [];
+for (const { x, z, way } of BAYS) {
+  if (!isNear([x, z], 420)) continue;
+  const at = [x + way[0] * NOSE + way[1] * 1.25, z + way[1] * NOSE - way[0] * 1.25];
+  if (between.some(other => Math.hypot(other[0] - at[0], other[1] - at[1]) < EVERY)) continue;
+  if (roads.some(({ line, width }) => offLine(line, ...at) < width / 2 + 1.2) || blocks.some(block => insidePolygon(block, ...at)))
+    continue;
+  between.push(at);
+}
+const isLamp = i => i % 4 === 2;
+/** The young trees of the car parks, and the lamps that stand between them, `[x, z]`. */
+export const LOT_TREES = between.filter((_, i) => !isLamp(i)).map(([x, z]) => ({ x, z })),
+  LOT_LAMPS = between.filter((_, i) => isLamp(i));
+
+/** The avenue's two carriageways, each driven one way from end to end, as `createLineRoad` takes them: a car every so often, a bus among them. */
+export function avenue() {
+  const ways = [
+    ['-54.4,434.6', '-158.4,368.3', '-166.9,337.9', '-5.2,-119.5', '-3.4,-259.3', '-8.8,-391.4', '-10.3,-419.3', '430.9,-1266.2'],
+    ['340.8,-1233.6', '-24.6,-417.6', '-23.3,-412.6', '-12.7,-259.1', '-21.5,-110.9', '-179.5,344.4'],
+  ];
+  const drives = ROADS.filter(({ width }) => width === 7).map(({ line }) => readMapLine(line)),
+    same = ([ax, az], [bx, bz]) => Math.hypot(ax - bx, az - bz) < 0.2;
+  return ways.map((stops, i) => {
+    const line = stops.slice(1).flatMap((stop, k) => {
+      const [from, to] = [readMapLine(stops[k])[0], readMapLine(stop)[0]],
+        own = drives.find(each => same(each[0], from) && same(each.at(-1), to));
+      return own ?? [from, to];
+    });
+    return {
+      line: line.filter((point, k) => !k || !same(point, line[k - 1])),
+      ...{ out: 1.6, kinds: ['saloon', 'hatch', 'saloon', 'van', 'hatch', 'bus'], every: 9 + 2 * i, pace: 11 },
+    };
+  });
+}
+
 /**
  * How likely a bay is taken: nearly all by the faculties, few at the campus's edge.
  * @param {{ x: number, z: number }} bay Metres. @param {number} bay.x East. @param {number} bay.z South.
@@ -72,6 +110,10 @@ export function onRoads() {
       return rows.filter(({ line: own }) => own.every(([x, z]) => isNear([x, z], REACH + 40) && isAlone(road)(x, z)));
     }),
     ...lots.flatMap(({ marks }) => marks),
+    ...LOT_TREES.map(({ x, z }) => ({
+      ...{ points: [[x - 0.6, z - 0.6], [x - 0.6, z + 0.6], [x + 0.6, z + 0.6], [x + 0.6, z - 0.6]], surface: 'soil', colour: 0x5a4836, wear: 0.5, rise: -KERB + 0.02 }, // prettier-ignore
+      edge: { width: 0.12, rise: 0.06, surface: 'granite', colour: 0x9b978f },
+    })),
     ...roads.flatMap((road, i) =>
       kerbIron(road, { rise: -KERB, seed: i, every: road.isLane ? 34 : 22, isOpen: (x, z) => isNear([x, z], 220) && isAlone(road)(x, z) }),
     ),

@@ -19,13 +19,17 @@ export const founder = {
       { cut: 'shoes' },
       { cut: 'trousers', wide: 1.1, knee: 1.05, ankle: 1.02, folds: 0.35, taut: 0.75 },
       {
-        ...{ cut: 'buttoned shirt', open: false, hem: 0.99, neck: { loose: -0.008, deep: -0.006 } },
-        collar: { stand: 0.03, point: 0.066, spread: 0.28, thick: 0.008, belly: 0.008, open: 0.004 },
+        // close to the body under a jacket that is to hang smooth over it
+        ...{ cut: 'buttoned shirt', open: false, hem: 1, neck: { loose: -0.016, deep: -0.012 } },
+        ...{ shape: 1, wide: 0.97, hips: 0.97, stiff: 0.8, deep: 0, folds: 0 },
+        collar: { stand: 0.031, falls: 0.04, point: 0.066, spread: 0.45, open: 0.012, close: 0.008 },
       },
-      { cut: 'tie', up: 0.016 },
+      { cut: 'tie', up: 0.028, within: 0.013 },
       // closed by one button, and falling open under it
       {
-        ...{ cut: 'blazer', folds: 0.1, shape: 0.44, buttonsAt: [1.045], flaps: true, square: 0xdddddd },
+        ...{ cut: 'blazer', folds: 0.05, shape: 0.44, buttonsAt: [1.045], flaps: true, square: 0xdddddd },
+        ...{ arms: 1.06, mouth: 1.08, flanks: 0.28, lean: 0.12, deep: 0, pressed: 0.3, neck: { loose: -0.012 } },
+        collar: { stand: 0.026, falls: 0.044, close: 0.012 },
         open: [[1.47, 0.058], [1.06, 0.002], [1.03, 0.002], [0.9, 0.03], [0.76, 0.075]], // prettier-ignore
       },
     ],
@@ -40,7 +44,7 @@ export const founder = {
     { thing: 'book', at: [-0.325, 0.8, 0.19], wide: 0.2, long: 0.28, thick: 0.05, turn: 0.1 },
     { thing: 'book', at: [-0.32, 0.85, 0.18], wide: 0.18, long: 0.25, thick: 0.04, turn: -0.12 },
   ],
-  stuff: { colour: 0x827c6a, film: 0x8a9388, dirt: 0x2b2a24, bright: 0x8c8266, metal: 0.24, rough: 0.5, grain: 0.08 },
+  stuff: { colour: 0x989079, film: 0x8a9388, dirt: 0x2b2a24, bright: 0xa0966f, metal: 0.14, rough: 0.5, grain: 0.08 },
   ...{ tall: 2.8, offset: [0.12, 0], age: 0.45, seed: 4 },
   ...{ baseColour: 0x8a675d, baseAge: 0.12 }, // polished: the rain leaves little on it
   base: {

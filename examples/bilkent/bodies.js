@@ -47,9 +47,14 @@ const LOOKS = {
     crown: { kind: 'parapet', high: 0.4, out: 0.3, surface: 'concrete', colour: 0xd8d2c4 },
   },
   works: {
-    windows: { every: 6, width: 4, sill: 1.7, head: 2.9, panes: [4, 1], bar: 0.06, frame: 0x70767a, stain: 0.5 },
+    windows: { every: 5.4, width: 4.4, sill: 1.35, head: 3, panes: [4, 1], bar: 0.07, frame: 0x3d464b, room: 'office', stain: 0.4 },
+    // gates that roll up, one beside another along the yard
+    ground: {
+      windows: { every: 8.1, width: 4.2, sill: 0.05, head: 3.35, sunk: 0.25, panes: [1, 7], bar: 0.1, frame: 0x5d6f78, room: 'store' },
+    },
+    piers: { every: 8.1, width: 0.45, out: 0.12, surface: 'concrete', colour: 0x9a9a94 },
     base: { high: 0.9, out: 0.05, surface: 'concrete', colour: 0x8c8c88 },
-    crown: { kind: 'parapet', high: 0.8, out: 0.08, surface: 'metal', colour: 0x7d8488 },
+    crown: { kind: 'parapet', high: 0.9, out: 0.1, surface: 'metal', colour: 0x4d6472 },
   },
   // the artists': blind blocks parted by slits of dark glass from floor to ceiling
   slits: {
@@ -72,7 +77,6 @@ const LOOKS = {
   // cream walls without a window but where a stretch of them says so
   plain: {
     windows: null,
-    base: { high: 0.6, out: 0.05, ...STONE },
     crown: { kind: 'eave', high: 1.5, out: 0.12, surface: 'render', colour: CREAM },
   },
   // pairs of windows between bands of plaster, under a parapet faced with tiles
@@ -132,6 +136,7 @@ const STRETCHES = {
   },
 };
 const TILES = { kind: 'flat', surface: 'tiles', colour: 0xa9573c },
+  SHEET = { kind: 'flat', surface: 'metal', colour: 0x7a8388 },
   FELT = { kind: 'flat', surface: 'gravel', colour: 0x97938a };
 
 /**
@@ -179,7 +184,10 @@ function stretchOf({ from, to, look }, outline, [x0, z0], cellars) {
     const [a, b] = [outline[i], outline[(i + 1) % outline.length]],
       near = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2],
       { windows, ...words } = STRETCHES[look];
-    if (look !== 'grid') rows.push({ near, ...words, windows });
+    // a drum's galleries go down into the cellars, which the slope leaves open
+    if (look === 'galleries')
+      rows.push({ near, ...words, windows }, { near, storeys: Array.from({ length: cellars }, (_, k) => k + 1), windows });
+    else if (look !== 'grid') rows.push({ near, ...words, windows });
     else rows.push({ near, ...words, windows: null }, { near, storeys: [cellars + 1], windows: { ...windows, span: SUNK_GRID } });
   }
   return rows;
@@ -203,15 +211,22 @@ export function closedBody(
     points = bent ? bentOutline(told, { spacing: bent, straight: 9, corner: 0.45 }) : told,
     [x0, z0] = points[0],
     outline = points.map(([x, z]) => [x - x0, z - z0]),
-    { windows, wall, ...front } = LOOKS[look],
+    { windows, wall, ground, ...front } = LOOKS[look],
     // a storey under the lowest, blind, for its feet in the slope
-    levels = [{ height: FOOT, front: null }, ...storeys.map((height, i) => ({ height, ...(i < cellars && { front: { windows } }) }))];
+    levels = [
+      { height: FOOT, front: null },
+      ...storeys.map((height, i) => ({
+        height,
+        ...(i < cellars && { front: { windows } }),
+        ...(i === cellars && ground && { front: ground }),
+      })),
+    ];
   return {
     ...{ name: letter ?? name, at: [x0, z0], y: floorOf({ ...rest, line }, groundAt), outline, cellars: cellars + 1 },
     front: { ...front, windows, wall: { surface: 'render', wear: 0.12, ...wall, colour: paler(colour) } },
     fronts: fronts.flatMap(stretch => stretchOf(stretch, outline, [x0, z0], cellars)),
     storeys: levels.map((level, i) => ({ ...level, rooms: { name: 'rooms', ...(i === cellars + 1 && { doors: doorsOf(line, points) }) } })),
-    roof: roof === 'tiles' ? TILES : FELT,
+    roof: roof === 'tiles' ? TILES : look === 'works' ? SHEET : FELT,
   };
 }
 

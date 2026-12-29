@@ -55,7 +55,7 @@ export function squareAreas() {
   return [
     { ...FANS, points: square.points, y: square.y, edge: { width: 0.35, colour: 0xb09d92 } },
     ...panels({ from: [-52, 13], to: [-9.5, 25.6], lean: 0.055, y: square.y }),
-    { ...FANS, points: terrace.points, y: terrace.y, edge: { width: 0.35, rise: 0.02, colour: 0x6a6b69 } },
+    { ...FANS, points: terrace.points, y: terrace.y, edge: { width: 0.35, rise: 0.02, colour: 0x96938c } },
     ...panels({ from: [-52, 57.5], to: [-13, 63], lean: 0.055, y: terrace.y }),
     { ...FANS, points: walk.points, y: walk.y, seed: 3, edge: { width: 0.2, colour: 0xb09d92 } },
     ...bowl(),
@@ -90,7 +90,7 @@ export function squareBasins() {
       depth: 0.6,
       full: 0.72,
       rim: GREY,
-      floor: { surface: 'tile', colour: 0x6b8785, seed: 10, wear: 0.8 },
+      floor: { surface: 'tile', colour: 0x8aa6a2, seed: 10, wear: 0.8 },
     },
     {
       points: bentOutline(readMapLine(WATERS.bubble), { spacing: 0.25 }),

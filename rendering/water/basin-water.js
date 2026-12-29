@@ -79,7 +79,7 @@ function sheetGeometry(sheets) {
 }
 
 /**
- * The stuff of such water, for sheets that carry how deep they are (`aDeep`, metres).
+ * The stuff of such water, for sheets that carry how deep they are (`aDeep`, metres). `createBasinMirror` lays a mirror of what stands about it on it.
  *
  * @param {object} [o]
  * @param {number} [o.color] sRGB. @param {number} [o.clear] @param {number} [o.wind] As {@link BASIN_WATER}.
@@ -112,6 +112,12 @@ export function createBasinWaterMaterial({
       uBasinClear: { value: clear },
       uRings: { value: rings },
       uRingCount: { value: Math.min(MOST_RINGS, strikes.length) },
+      // what stands about it, where a mirror is laid on it (basin-mirror.js)
+      uReflOn: { value: 0 },
+      uRefl: { value: null },
+      uReflM: { value: new THREE.Matrix4() },
+      uReflPart: { value: new THREE.Vector4(0, 0, 1, 1) },
+      uReflLevel: { value: 0 },
     };
   material.onBeforeCompile = shader => {
     Object.assign(shader.uniforms, uniforms);
@@ -123,6 +129,7 @@ export function createBasinWaterMaterial({
         '#include <common>',
         /* glsl */ `#include <common>
 uniform float uBasinTime, uBasinWind, uBasinClear, uBasinAround, uBasinFoam, uBasinDapple; uniform vec3 uRings[${MOST_RINGS}]; uniform int uRingCount;
+uniform float uReflOn, uReflLevel; uniform sampler2D uRefl; uniform mat4 uReflM; uniform vec4 uReflPart;
 varying float vDeep; varying vec3 vBasin;
 // the slope of the water: small waves from many sides, and the rings of what falls in
 vec2 basinSlope(vec2 p) {
@@ -187,11 +194,22 @@ roughnessFactor = mix(roughnessFactor, 0.2, uBasinWind * smoothstep(0.02, 0.35, 
       )
       .replace(
         '#include <opaque_fragment>',
-        /* glsl */ `outgoingLight *= mix(vec3(1.0), vec3(0.2, 0.23, 0.19), (1.0 - basinWhite) * basinRound(reflect(normalize(vBasin - cameraPosition), basinUp)));
+        /* glsl */ `float basinSeen = abs(vBasin.y - uReflLevel) < 0.05 ? uReflOn * (1.0 - basinWhite) : 0.0;
+outgoingLight *= mix(vec3(1.0), vec3(0.2, 0.23, 0.19), (1.0 - basinSeen) * (1.0 - basinWhite) * basinRound(reflect(normalize(vBasin - cameraPosition), basinUp)));
 float basinGlance = pow(1.0 - clamp(dot(normal, normalize(vViewPosition)), 0.0, 1.0), 5.0);
 float basinMirror = 0.02 + 0.98 * basinGlance, basinHides = 1.0 - exp2(-vDeep / uBasinClear);
 // what it throws back stands whole over it, what it is hides the floor by its depth alone
 diffuseColor.a = clamp(max(basinMirror, basinHides) + max(outgoingLight.r, outgoingLight.b) * 0.12 + basinWhite, 0.0, 1.0);
+if (basinSeen > 0.0) {
+  // the trees, houses and people over it, drawn out and broken by its waves; the sun's own glints stay
+  vec4 at = uReflM * vec4(vBasin, 1.0); float away = length(vViewPosition);
+  vec2 spot = at.xy / at.w + basin * vec2(0.55, 0.9) / (1.0 + away * 0.05), edge = vec2(0.002);
+  vec3 seen = min(texture2D(uRefl, clamp(spot, uReflPart.xy + edge, uReflPart.zw - edge)).rgb, vec3(6.0));
+  vec3 body = reflectedLight.directDiffuse + reflectedLight.indirectDiffuse, glint = reflectedLight.directSpecular;
+  float whole = 1.0 - (1.0 - basinHides) * (1.0 - basinMirror);
+  vec3 shown = (body * basinHides * (1.0 - basinMirror) + seen * basinMirror + glint) / max(whole, 0.02);
+  outgoingLight = mix(outgoingLight, shown, basinSeen); diffuseColor.a = mix(diffuseColor.a, clamp(whole + max(glint.r, glint.b) * 0.12, 0.0, 1.0), basinSeen);
+}
 if (uBasinDapple > 0.0) {
   // the sun's own light on it, none in a shadow; seen through the water, less the deeper and the flatter one looks
   vec3 sunlit = reflectedLight.directDiffuse / max(diffuseColor.rgb, vec3(0.02));
@@ -201,7 +219,7 @@ if (uBasinDapple > 0.0) {
 #include <opaque_fragment>`,
       );
   };
-  material.customProgramCacheKey = () => 'roamwright-basin-water-4';
+  material.customProgramCacheKey = () => 'roamwright-basin-water-5';
   material.userData.uniforms = uniforms;
   return material;
 }
