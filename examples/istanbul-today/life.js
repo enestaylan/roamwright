@@ -31,7 +31,7 @@ const BEASTS = [
 /**
  * @param {object} o What `createWorld` made (`world`), the town's `uniforms` and its windows' (`glassUniforms`), its `water`, the workers' `pool` and the numbers of the ground's `streets`,
  *   the `fittings` of the town as it is planned, `houseAt`, which house stands at a place, and the `seed` of who goes where.
- * @returns {{ update: (seconds: number, dt: number) => boolean, ferries: object[], traffic: object }} `update` once a frame gives whether all of them are there; the others for their sounds.
+ * @returns {{ update: (seconds: number, dt: number) => boolean, raised: () => number, ferries: object[], traffic: object }} `update` once a frame gives whether all of them are there, `raised` how much of them, 0 to 1; the others for their sounds.
  */
 export function bringLife({ world, uniforms, glassUniforms, water, pool, streets, fittings, houseAt, seed }) {
   const { worldGroup: group, scene, renderer, camera, sky, ground } = world,
@@ -91,6 +91,11 @@ export function bringLife({ world, uniforms, glassUniforms, water, pool, streets
       },
       ...{ ...drawn, pool, sun: sky.sun },
     });
+    world.followLevel(
+      { people: true, crowd: true },
+      level => life.follow(level),
+      () => life.crowd.crowds,
+    );
   });
   function update(seconds, dt) {
     const night = sky.env.day < 0.3,
@@ -102,5 +107,5 @@ export function bringLife({ world, uniforms, glassUniforms, water, pool, streets
     fly(seconds, sky.env.day);
     return isAbout;
   }
-  return { update, ferries, traffic: road.traffic };
+  return { update, ferries, traffic: road.traffic, raised: () => life?.raised() ?? 0 };
 }

@@ -162,7 +162,7 @@ export function createVehicleFleet({
     meshes = [...fleet.values()].flatMap(({ levels }) => levels.map(({ mesh }) => mesh)),
     panes = [...fleet.values()].flatMap(({ levels }) => levels.flatMap(({ glass }) => glass ?? [])),
     ground = createVehicleGround({ capacity: capacity * 2 }),
-    riders = createVehicleRiders({ group, uniforms, seated }),
+    riders = createVehicleRiders({ group, uniforms, seated, capacity }),
     eye = new THREE.Vector3(),
     seen = new THREE.Frustum(),
     through = new THREE.Matrix4(),
@@ -227,7 +227,7 @@ export function createVehicleFleet({
     put(name, x, y, z, yaw, pitch, look) {
       const { long, wide, tyres, seats, levels } = fleet.get(name),
         away = Math.hypot(x - eye.x, y - eye.y, z - eye.z) - long / 2;
-      if (away > reach.far) return;
+      if (away > reach.far * Math.max(1, scale)) return;
       ball.center.set(x, y + 1.2, z);
       ball.radius = long * 0.62;
       // one out of sight may still throw its shadow into it

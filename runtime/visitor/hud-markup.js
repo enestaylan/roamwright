@@ -302,19 +302,25 @@ const lift = (id, name, icon) => pageButtonHtml({ id, name, icon });
  * @param {object} options
  * @param {ReadonlyArray<object>} options.buttons The column at the left: rows of `PAGE_BUTTON_FIELDS`.
  * @param {Partial<typeof HUD_WORDS>} [options.words]
+ * @param {boolean} [options.hasTouch=true] Whether the stick, its ring and the buttons to rise and sink are among them; a page whose visitor brings their
+ *   own (`createWalkAndFly`) puts those there.
  * @returns {string}
  */
-export function hudHtml({ buttons, words = {} }) {
+export function hudHtml({ buttons, words = {}, hasTouch = true }) {
   const given = { ...HUD_WORDS, ...words },
     say = Object.fromEntries(Object.entries(given).map(([what, text]) => [what, escapeHtml(text)]));
   return `<div id="hud" class="hd-view" hidden>
   <div id="compass" class="cs-compass"><div id="compass-strip" class="cs-strip"></div></div>
   <div id="locname" class="hd-place"><span id="loc-at"></span><span id="loc-way" class="hd-way"></span></div>
   ${pageButtonsHtml(buttons, { id: 'btns', label: given.menus })}
-  <div id="joy-hint" class="vc-hint"></div>
-  <div id="keys" class="hd-keys"></div>
+${
+  hasTouch
+    ? `  <div id="joy-hint" class="vc-hint"></div>
   <div id="joy" class="vc-stick" hidden><i id="joy-knob"></i></div>
   <div id="flybtns" class="vc-lift" hidden>${lift('b-up', given.rise, PAGE_ICONS.up)}${lift('b-down', given.sink, PAGE_ICONS.down)}</div>
+`
+    : ''
+}  <div id="keys" class="hd-keys"></div>
   <div id="cross" class="hd-cross" hidden></div>
   <div id="objective" class="hd-objective" hidden></div>
   <button id="b-leave" class="pg-button pg-small hd-leave" hidden>${say.leave}<span class="pg-key"> (Esc)</span></button>

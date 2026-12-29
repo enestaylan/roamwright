@@ -16,6 +16,7 @@ const SIGNS_LEFT = [
 /** Lit signs on the near towers, the avenue open between them: for `openTitle`, which draws `backdrop` behind the words. */
 export const TITLE = {
   name: 'New York today',
+  icon: 'skyline',
   over: 'Times Square at dusk',
   sub: 'Two avenues cross between walls of light',
   light: 'night',
