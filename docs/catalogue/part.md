@@ -4450,6 +4450,22 @@ const into = new GeometryBuilder();
 shackles(into, { ankles: false, iron: 0x7a4a2c }); // on a person at rest
 ```
 
+## A profile with a natural nose, lips and chin, of one's own
+
+`toProfile` of `geometry/people/face-profile.js`. The line of a face seen from the side, in measures: how far forehead, brow, root and tip of the nose, lips and chin stand before or behind the foot of the nose, for a man, a woman and a child, with what people differ by. `toProfile` gives a head's traits (head-traits.js) those of one person and leaves the measures it has from before (face-measures.js) as they are.
+
+```js
+import { toProfile } from 'roamwright/geometry/people/face-profile.js';
+import { headWarp } from 'roamwright/geometry/people/head-traits.js';
+
+const plain = toProfile({}, 'men'), // the middle one
+  fleeing = toProfile({}, 'women', { told: { chin: -9, forehead: -18 } }), // a chin that flees, under a forehead that does
+  snub = toProfile({}, 'children', { told: { tipUp: 13 } });
+[plain, fleeing, snub].map(traits => headWarp(traits)([0, -105, 95], [0, 0, 0])); // where each has the chin
+```
+
+**Gives back:** The same traits.
+
 ## A puddle, or something spilt on the ground
 
 `puddle` of `geometry/props/puddle-parts.js`. Something wet that lies on the ground: rain in a hollow, spilt oil, blood, what thaws out of a carcass. Its edge is ragged and it stands no higher than a finger.
@@ -8784,6 +8800,22 @@ palms.at(2.5, 1); // two and a half seconds after it struck
 ```
 
 **Gives back:** `at` sets them `run` seconds after the strike (before it, less than 0), waving with `wind`, 0 to 1. They go down towards +z of the group.
+
+## People in the same clothes who are not each other's doubles
+
+`personsOf` of `geometry/people/persons-today.js`. The persons one look of today is worn by: the same clothes on up to four people, each with a face, an age, a cut of hair and a beard of their own, so that nobody stands beside their double. They are the look's choices (`either`, crowd-either.js): one body for the graphics card, of which each person's row says whose head it wears, near and far.
+
+```js
+import { TODAY_CUTS, personsOf, wornBy } from 'roamwright/geometry/people/persons-today.js';
+
+const student = { name: 'student', hairStyle: 'curls', age: 0.1, wears: [], does: ['walk'] };
+personsOf(student, 7); // four of them: { faceSeed, hairStyle, beard, stubble, has, person }, the first as the look has it
+personsOf(student, 7, { count: 2, cuts: { ...TODAY_CUTS, man: { young: ['crew', 'fade'] } } }); // two, shorn as a barber near by does it
+personsOf(student, 7, { cuts: null }); // four faces and ages, all with the hair and the beard the look says, as in another time
+wornBy({ ...student, hairStyle: 'bald' }, 7); // the look with its choices: under a headscarf no hair is told, only four faces and ages
+```
+
+**Gives back:** What each has over the look: `faceSeed` (person-of.js), `hairStyle`, `beard`, `stubble`, `has`, and as `person` how old the face is and how broad its neck, which is one for all of them: the same collar goes round it.
 
 ## People round a fire who talk with one another, without a crowd or a film
 

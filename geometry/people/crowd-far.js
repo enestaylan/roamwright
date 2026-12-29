@@ -54,7 +54,6 @@ function farCrowdCuts() {
         skirt: 5,
         arm: 3,
         leg: 3,
-        head: new THREE.IcosahedronGeometry(0.5, 0),
       },
       mass: {
         mass: true,
@@ -64,6 +63,31 @@ function farCrowdCuts() {
     };
   }
   return cutsCache;
+}
+
+// The hair of the farther bodies lies over the very skull under it, so many times as far out: a centimetre and a half over the crown, and a little uneven
+const HAIR = { stands: [1.12, 1.11, 1.1], lies: { noise: 0.03, ahead: -0.002, lower: 0 } },
+  BARE = -0.22; // how far under the hairline it ends
+
+/**
+ * How far over the hairline of the farther bodies a way out from the middle of the head runs: high over the brow, low at the nape.
+ *
+ * @param {number} _x The way, of length 1: to the side,
+ * @param {number} y up
+ * @param {number} z and forward.
+ * @returns {number} Below 0 the skin is bare.
+ */
+export const farHairline = (_x, y, z) => y - lerp(0.5, -0.62, sstep(0.55, -0.35, z));
+
+const PLAIN_SKULL = (way, out) => out.set(way.x * 0.085, way.y * 0.1125, way.z * 0.095 + 0.008); // of a body deep in a press
+const FACED = 0.32; // how much closer together the points of a head stand before than behind
+const headName = (part, level, head) => [part, level, JSON.stringify(head)].join(':'); // (what is sculpted is kept by its name)
+
+// Hair over a skull, both cut alike, so that no corner of the one comes through a side of the other. One so plain that its sides are as broad as its brow
+// is not drawn in at the hairline, which would sink its whole front under the skin.
+function layHair(builder, level, fine, head, skull, hair) {
+  const cap = capFn(...HAIR.stands, { ...HAIR.lies, margin: fine ? farHairline : null, strands: { skull } });
+  builder.sculpt(sculptMesh(headName('hair', level, head), fine, cap, FACED), hair, hair, (x, y, z) => farHairline(x, y, z) < BARE);
 }
 
 const kept = (rings, cut, part) => (cut.rings ? cut.rings[part].map(i => rings[i]) : rings);
@@ -151,10 +175,11 @@ function buildPressCrowd(cut, { dyeColor = CROWD_DYE, pantsColor = CROWD_PANTS, 
     );
   }
   builder.bone = 1;
+  builder.oy = 1.665;
+  layHair(builder, 'press', 0, null, PLAIN_SKULL, hair);
   builder.tv = 1;
-  builder.add(cut.head, skin, TRS(0, 1.665, 0.008, 0.17, 0.225, 0.19));
-  builder.tv = 0;
-  builder.add(cut.head, hair, TRS(0, 1.7, -0.022, 0.19, 0.185, 0.205));
+  builder.sculpt(sculptMesh('head:press', 0, PLAIN_SKULL, FACED), skin, skin);
+  builder.oy = 0;
   return builder;
 }
 
@@ -185,7 +210,7 @@ function buildMassCrowd(cut, { dyeColor = CROWD_DYE, pantsColor = CROWD_PANTS } 
   builder.tv = 1;
   loft(builder, 0, 0, 0, [limbRing(1.52, 0.07, 0.068, 0, skin, 1), limbRing(1.7, 0.095, 0.098, 0.005, skin, 1)], cut.head);
   builder.tv = 0;
-  loft(builder, 0, 0, 0, [limbRing(1.69, 0.102, 0.105, -0.006, hair, 1), limbRing(1.81, 0.036, 0.04, -0.012, hair, 1)], cut.head);
+  loft(builder, 0, 0, 0, [limbRing(1.69, 0.107, 0.11, -0.006, hair, 1), limbRing(1.81, 0.036, 0.04, -0.012, hair, 1)], cut.head);
   return builder;
 }
 
@@ -208,7 +233,6 @@ function buildFarCrowd(
     hair = C(0x0000b2),
     boot = bootColor === undefined ? BOOT : C(bootColor),
     skin = [0.88, 0.85, 0.81];
-  const HAIRM = (x, y, z) => y - lerp(0.5, -0.62, sstep(0.55, -0.35, z));
   const torso = [
     limbRing(0.84, 0.13, 0.1, 0, lower),
     limbRing(0.92, 0.172, 0.118, -0.004, lower),
@@ -265,16 +289,10 @@ function buildFarCrowd(
     builder.tv = 0;
     if (cut.eyes) builder.add(shapes.sph, [0.05, 0.04, 0.03], TRS(side * 0.0285, 1.684, 0.068, 0.03, 0.018, 0.022));
   }
-  builder.oy = 1.667;
-  builder.sculpt(
-    sculptMesh('hair:' + level, cut.head, capFn(0.0815, 0.1235, 0.1, { noise: 0.03, ahead: 0, lower: 0, margin: HAIRM })),
-    hair,
-    hair,
-    (x, y, z) => HAIRM(x, y, z) < -0.22,
-  );
   builder.oy = 1.665;
+  layHair(builder, level, cut.head, head, headFn(head), hair);
   builder.tv = 1;
-  builder.sculpt(sculptMesh('head:' + level, cut.head, headFn(head), 0.32), skin, [0.84, 0.59, 0.56]);
+  builder.sculpt(sculptMesh(headName('head', level, head), cut.head, headFn(head), FACED), skin, [0.84, 0.59, 0.56]);
   builder.oy = 0;
   // a neck leans from the shoulders to the skull, as the sculpted one does (neck-form.js), and opens into them
   loft(builder, 0, 0, 0, [limbRing(1.5, 0.068, 0.062, -0.022, skin), limbRing(1.62, 0.05, 0.053, 0, skin, 1)], cut.neck);

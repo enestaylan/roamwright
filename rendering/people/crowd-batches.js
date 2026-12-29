@@ -91,6 +91,7 @@ const ownWays = (look, near, breadth) => ({
  * @param {string} [config.bearer=DEFAULT_CROWD_BEARER] The bearer's look where a people has none of its own.
  * @param {((group: object, member: object, index: number, pick: Function) => number)|null} [config.pickLook=null] Picks a look, in place of
  *   the peoples' rows.
+ * @param {boolean} [config.softHairline=false] Whether hair and brows run out into the skin's own colour, for bodies made so (figure-body.js, `softHairline`).
  * @param {((group: object, member: object, index: number, pick: Function, look: number) => [number, number])|null} [config.pickSkinHair=null]
  *   Optional custom `[skinHex, hairHex]` picker for a people without its own, told the number of the member's look.
  * @param {{ task: (step: Function) => Function } | null} [config.budget=null] Optional shared frame budget pacing look installs.
@@ -123,6 +124,7 @@ export function createCrowdBatches({
   bearer,
   pickLook = null,
   pickSkinHair = null,
+  softHairline = false,
   budget = null,
   farPress = false,
   farMass = false,
@@ -181,11 +183,12 @@ export function createCrowdBatches({
       ownKey.call(material) +
       (distant ? ':crowd-walk' : ':crowd-rig') +
       (depthOnly ? ':depth-first' : '') +
-      (nearHeads && !walk ? ':near-heads' : '');
+      (nearHeads && !walk ? ':near-heads' : '') +
+      (softHairline ? ':soft-hairline' : '');
     material.onBeforeCompile = (shader, r) => {
       compile.call(material, shader, r);
       const depth = pass !== 'colour' || depthOnly;
-      applyCrowdSkinning(shader, { poseUniform: poseU, walk, depth, paletteOffset: CROWD_BONES * 3 });
+      applyCrowdSkinning(shader, { poseUniform: poseU, walk, depth, paletteOffset: CROWD_BONES * 3, softHairline });
       if (nearHeads && !walk) drawHeadsIn(shader, { paletteOffset: CROWD_BONES * 3 });
     };
     return material;

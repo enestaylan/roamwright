@@ -16,8 +16,15 @@ const FULL = 255; // a bone's whole share
 const bump = (at, middle, reach) => Math.exp(-at.reduce((sum, v, k) => sum + ((v - middle[k]) / reach[k]) ** 2, 0));
 const hill = (v, middle, reach) => Math.exp(-(((v - middle) / reach) ** 2));
 
-// Where a point of the head lies in one's own.
-function ofHead(made, { face, girth, hair }, isHair) {
+/**
+ * Where a point of the head lies in one's own.
+ *
+ * @param {number[]} made The point as it was made: metres, in the figure as it is modelled.
+ * @param {import('./crowd-own.js').OwnShape} own
+ * @param {boolean} [isHair=false] Whether it is a point of the hair.
+ * @returns {number[]} The same point bent.
+ */
+export function ofHead(made, { face, girth, hair }, isHair = false) {
   const [across, long, jaw, noseOut, noseBroad, brow] = face,
     [x, y, z] = made,
     side = Math.sign(x),
