@@ -13,30 +13,89 @@
  * @need shelves full of goods, books or bottles, in a shop or a store room
  * @module
  */
+import { Matrix4 } from 'three';
 import { mulberry32 } from '../../math/numbers/random.js';
 import { definePart } from '../builder/assemble.js';
 import { C } from '../builder/primitives.js';
 import { standAt, within } from './craft.js';
 import { metalBench } from './sheet-metal.js';
+import { STOCK_FORMS } from './stock-forms.js';
+import { tellRow } from './stock-rows.js';
 import { timber } from './timber.js';
 import { turned } from './turned.js';
 
 const PLAIN = { ease: 0, step: Infinity, end: 1 };
 
-/** What goods look like on a shelf, metres: breadth and height from and to, depth, the gap to the next, and how many of one kind stand together where a shop does not say. */
+/**
+ * What goods look like on a shelf, metres: breadth and height from and to, depth, the gap to the next, and how many of one kind stand together where a shop does not say. A world's own rows say
+ * beside these the `form` of `STOCK_FORMS` they have, the `labels` they wear on the sheet of the room's painter (one is drawn for each run), the `color` and the `lid` under those, how `gloss`y they are, and
+ * how many of them stand over each other (`layers`).
+ */
 export const GOODS = Object.freeze({
-  books: { wide: [0.012, 0.045], high: [0.18, 0.3], deep: 0.17, gap: 0.001, stuff: 'cloth', run: 2 },
-  boxes: { wide: [0.08, 0.2], high: [0.1, 0.24], deep: 0.16, gap: 0.012, stuff: 'cloth' },
-  tins: { wide: [0.07, 0.075], high: [0.1, 0.12], deep: 0.07, gap: 0.006, stuff: 'polished', round: true },
-  bottles: { wide: [0.065, 0.085], high: [0.2, 0.3], deep: 0.08, gap: 0.012, stuff: 'polished', round: true, neck: true },
-  cakes: { wide: [0.06, 0.1], high: [0.035, 0.075], deep: 0.2, gap: 0.03, stuff: 'cloth', run: 4 },
-  folded: { wide: [0.26, 0.32], high: [0.05, 0.16], deep: 0.24, gap: 0.04, stuff: 'cloth' },
+  books: { form: 'book', wide: [0.012, 0.045], high: [0.18, 0.3], deep: 0.17, gap: 0.001, stuff: 'cloth', run: 2 },
+  boxes: { form: 'carton', wide: [0.08, 0.2], high: [0.1, 0.24], deep: 0.16, gap: 0.012, stuff: 'cloth' },
+  tins: { form: 'tin', wide: [0.07, 0.075], high: [0.1, 0.12], deep: 0.07, gap: 0.006, stuff: 'polished', round: true },
+  bottles: { form: 'bottle', wide: [0.065, 0.085], high: [0.2, 0.3], deep: 0.08, gap: 0.012, stuff: 'polished', round: true, neck: true },
+  cakes: { form: 'pack', wide: [0.06, 0.1], high: [0.035, 0.075], deep: 0.2, gap: 0.03, stuff: 'cloth', run: 4 },
+  shoes: { form: 'shoe', wide: [0.095, 0.11], high: [0.1, 0.14], deep: 0.28, gap: 0.025, stuff: 'cloth', run: 2 },
+  hung: { form: 'garment', wide: [0.035, 0.06], high: [0.85, 1.2], deep: 0.46, gap: 0.012, stuff: 'cloth', run: 7, gloss: 0.05 },
+  folded: { form: 'pack', wide: [0.26, 0.32], high: [0.05, 0.16], deep: 0.24, gap: 0.04, stuff: 'cloth' },
 });
+
+const rangeOf = range => (Array.isArray(range) ? range : [range, range]);
+
+function kindOf(goods) {
+  const kind = typeof goods === 'string' ? GOODS[goods] : goods;
+  if (!kind) throw new Error(`There are no goods "${goods}". They are ${Object.keys(GOODS).join(', ')}.`);
+  if (!STOCK_FORMS[kind.form]) throw new Error(`Goods have no form "${kind.form}". The forms are ${Object.keys(STOCK_FORMS).join(', ')}.`);
+  return kind;
+}
+
+const TICKET = [0.062, 0.036, 0.002]; // metres: the price on a shelf's edge
+const FACING = 0.42; // metres of a shelf one kind of goods has, about, where it does not say how many stand side by side
+
+// Tells the runs of a shelf from its left end to its right: each of one kind, as many behind each other as the shelf is deep.
+function tellRuns(into, own, { kinds, wide, room, shelf }) {
+  const { colors, full, seed, tickets } = own,
+    chance = mulberry32(seed),
+    between = range => rangeOf(range)[0] + (rangeOf(range)[1] - rangeOf(range)[0]) * chance(),
+    pick = list => list[Math.floor(chance() * list.length)];
+  let x = -wide / 2,
+    before = null;
+  for (let run = 0; x < wide / 2 - 0.03 && run < 400; run++) {
+    const kind = pick(kinds);
+    let label = kind.labels ? pick(kind.labels) : undefined;
+    if (label !== undefined && label === before) label = pick(kind.labels); // not twice the same side by side
+    before = label ?? null;
+    const size = [between(kind.wide), Math.min(room - 0.015, between(kind.high)), Math.min(shelf - 0.01, between(kind.deep))],
+      gap = kind.gap ?? 0.008,
+      across = Math.max(1, Math.round(own.run ?? kind.run ?? (FACING * (0.6 + 0.8 * chance())) / (size[0] + gap))),
+      fits = Math.floor((wide / 2 - x) / (size[0] + gap)),
+      count = [
+        Math.min(across, fits),
+        Math.max(1, Math.min(kind.layers ?? 1, Math.floor((room - 0.01) / size[1]))),
+        Math.max(1, Math.floor(shelf / (size[2] + gap))),
+      ];
+    if (count[0] < 1) break;
+    const long = count[0] * (size[0] + gap);
+    tellRow(into, own, {
+      ...{ form: kind.form, label, size, count, gap, full, seed: seed + run * 13, lit: own.fits?.lit },
+      ...{ color: kind.color ?? pick(colors), lid: kind.lid ?? 0xd4d6d6, gloss: kind.gloss ?? (kind.stuff === 'polished' ? 0.8 : 0.35) },
+      place: new Matrix4().makeTranslation(x + long / 2, 0, shelf / 2 - 0.012 - 0.006 * chance()),
+    });
+    if (tickets)
+      tellRow(into, own, {
+        ...{ form: 'carton', label: pick(tickets), size: TICKET, gap: 0, gloss: 0.3, lit: own.fits?.lit },
+        place: new Matrix4().makeTranslation(x + Math.min(long / 2, 0.06), -0.031, shelf / 2 + 0.018),
+      });
+    x += long + 0.012;
+  }
+}
 
 /**
  * Goods in one row on a shelf, sorted into runs of one kind as a shop has them.
  *
- * It stands on the joint of any shelf: `deep` and `wide` by it. Joint: none.
+ * It stands on the joint of any shelf: `deep` and `wide` by it. In a room that has a painter for goods (`gatherStock`) its runs are told and not drawn, as deep as the shelf is. Joint: none.
  */
 export const shelfGoods = definePart(
   'shelfGoods',
@@ -44,29 +103,37 @@ export const shelfGoods = definePart(
     wide: [null, 0.05, 40, 'm'],
     deep: [null, 0.03, 3, 'm'],
     high: [null, 0.03, 4, 'm'], // no higher than this
-    goods: ['boxes'], // one of GOODS, or a table row like them
+    goods: ['boxes'], // one of GOODS, or a table row like them; a list of these, for runs of each
     colors: [[0xb8452f, 0x2f5f8a, 0xd9b24a, 0x3f7a4f, 0xe6e1d4, 0x5a3f63, 0x26292d]],
     run: [null, 1, 60], // how many of one kind side by side; null, as such goods stand
     full: [0.94, 0, 1],
+    tickets: [null], // the names of the prices on the sheet of the room's painter, one of them under each run
   },
   (into, own) => {
     const { fits, goods, colors, run, full, detail, seed } = own,
       wide = (own.wide ?? fits?.wide ?? 1) - 0.02,
       room = own.high ?? fits?.high ?? 0.35,
       shelf = own.deep ?? fits?.deep ?? 0.3,
-      kind = typeof goods === 'string' ? GOODS[goods] : goods;
-    if (!kind) throw new Error(`There are no goods "${goods}". They are ${Object.keys(GOODS).join(', ')}.`);
+      kinds = [goods].flat().map(kindOf);
+    if (into.stock) {
+      tellRuns(into, own, { kinds, wide, room, shelf });
+      return {};
+    }
     const chance = mulberry32(seed),
-      between = ([from, to]) => from + (to - from) * chance(),
+      kind = kinds.length > 1 ? kinds[Math.floor(chance() * kinds.length)] : kinds[0],
+      between = range => rangeOf(range)[0] + (rangeOf(range)[1] - rangeOf(range)[0]) * chance(),
       deep = Math.min(kind.deep, shelf);
-    within(into, kind.stuff, own, builder => {
+    within(into, kind.stuff ?? 'cloth', own, builder => {
+      const isRound = kind.round ?? STOCK_FORMS[kind.form].round === 2,
+        gap = kind.gap ?? 0.008,
+        hues = kind.color === undefined ? colors : [kind.color];
       let [x, left] = [-wide / 2, 0],
         color,
         size;
       for (;;) {
         if (left <= 0) {
           left = 1 + Math.floor(chance() * (run ?? kind.run ?? 5) * 2);
-          const hue = C(colors[Math.floor(chance() * colors.length)]),
+          const hue = C(hues[Math.floor(chance() * hues.length)]),
             tone = 0.75 + 0.35 * chance();
           color = hue.map(value => Math.min(1, value * tone));
           size = [between(kind.wide) * (detail > 1 ? 4 : 1), Math.min(room - 0.02, between(kind.high))];
@@ -76,10 +143,10 @@ export const shelfGoods = definePart(
           paint = color.map(value => value * (0.92 + 0.08 * chance()));
         if (x + broad > wide / 2) break;
         const middle = x + broad / 2;
-        x += broad + kind.gap;
+        x += broad + gap;
         if (chance() > full) continue;
         const z = shelf / 2 - deep / 2 - 0.01 - 0.01 * chance();
-        if (kind.round && !detail) {
+        if (isRound && !detail) {
           const half = broad / 2,
             profile = kind.neck
               ? [
@@ -119,11 +186,14 @@ export const displayShelves = definePart(
     sides: [1, 1, 2],
     goods: ['boxes'], // as `shelfGoods` takes them; null for bare shelves
     colors: [null],
+    tickets: [null], // as `shelfGoods` takes them
+    bays: [null, 0.3, 4, 'm'], // from one upright to the next, at most; null for those at its ends alone
     metal: [0xd8d9d6],
     edge: [0x7d8488], // the strip the prices are on
   },
   (into, own) => {
-    const { wide, high, deep, shelves, sides, goods, colors, metal, edge, detail, seed } = own,
+    const { wide, high, deep, shelves, sides, goods, colors, tickets, bays, metal, edge, detail, seed } = own,
+      uprights = bays ? Math.max(1, Math.round(wide / bays)) : 1,
       ways = sides === 2 ? [1, -1] : [1],
       foot = 0.12,
       each = (high - foot) / shelves,
@@ -133,6 +203,8 @@ export const displayShelves = definePart(
         strip = metalBench(builder, own, edge);
       plate([0, foot, 0], [0, high, 0], wide - 0.03, 0.012, { tone: 0.88 });
       for (const side of [-1, 1]) plate([side * (wide / 2 - 0.02), 0, 0], [side * (wide / 2 - 0.02), high + 0.02, 0], 0.04, 0.035);
+      for (let i = 1; i < uprights; i++)
+        plate([(i / uprights - 0.5) * wide, foot, 0], [(i / uprights - 0.5) * wide, high + 0.02, 0], 0.03, 0.03, { ease: 0 });
       for (const way of ways)
         for (let i = 0; i < shelves; i++) {
           const [y, out] = [foot + i * each, way * (i ? deep * 0.88 : deep)],
@@ -162,6 +234,7 @@ export const displayShelves = definePart(
           bone: own.bone,
           fits: board,
           goods,
+          tickets,
           ...(colors ? { colors } : {}),
           seed: seed + 7 * i + 1,
           detail,
