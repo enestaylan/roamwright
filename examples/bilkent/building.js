@@ -8,7 +8,7 @@ import { glowsOutside } from 'roamwright/geometry/premises/glows-outside.js';
 import { lightStreets } from 'roamwright/rendering/towns/street-light-map.js';
 import { createGoodsStock } from 'roamwright/rendering/props/goods-stock.js';
 import { standWorldPremises } from 'roamwright/rendering/world/world-premises.js';
-import { peopleOf } from './life/people.js';
+import { peopleOf } from './life/one-house.js';
 
 const asked = new URLSearchParams(location.search),
   name = asked.get('name') ?? 'sa',
