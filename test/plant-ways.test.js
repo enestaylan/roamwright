@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { Vector3 } from 'three';
-import { bedPlant, climbing, gardenTree, hangDown, hedgeAlong, ivyUp, mulberry32, onLeaves, vinesOver } from '../index.js';
+import { insidePolygon } from '../math/plane/polygon.js';
+import { bedPlant, climbing, gardenTree, hangDown, hedgeAlong, ivyUp, mulberry32, onLeaves, plantOut, vinesOver } from '../index.js';
 
 // What a way of planting puts in a list, as [name, x, y, z] of each plant.
 const planted = plantWith => {
@@ -16,6 +17,26 @@ test('a hedge fills its line from end to end, on the ground under it', () => {
   const half = 5 / stood.length;
   assert.ok(Math.abs(stood[0][1] - half) < 1e-6 && Math.abs(stood.at(-1)[1] - (10 - half)) < 1e-6);
   for (const [, x, y] of stood) assert.ok(Math.abs(y - x * 0.1) < 0.05);
+});
+
+test('a tall hedge is laid in courses, each as tall as its leaves bear', () => {
+  const stood = planted(plant => hedgeAlong(plant, [0, 0], [10, 0], { ground: () => 1, wide: 0.75, tall: 1.8 })),
+    heights = [...new Set(stood.map(([, , y]) => Math.round(y * 100)))];
+  assert.deepEqual(heights, [96, 186]);
+});
+
+test('the green about a house comes from rows, and stands in the way of who walks there', () => {
+  let solids;
+  const rows = [
+      { hedge: [[0, 0], [8, 0], [8, 5]], wide: 0.8, tall: 0.9, leaf: 0x38492a }, // prettier-ignore
+      { shrub: 'thuja', leaf: 0x5a6a35, places: [[-2, 1, 1.1, 2.6]] },
+    ],
+    stood = planted(plant => (solids = plantOut(plant, rows, { ground: () => 3 })));
+  assert.deepEqual([...new Set(stood.map(([name]) => name))], ['clipped', 'thuja']);
+  assert.equal(solids.length, 3);
+  assert.ok(solids.every(({ points, y0, y1 }) => points.length >= 4 && y0 < 3 && y1 > 3.8));
+  assert.ok(insidePolygon(solids[1].points, 8.3, 2) && !insidePolygon(solids[1].points, 8.6, 2));
+  assert.throws(() => plantOut(() => {}, [{ shrub: 'none', places: [[0, 0, 1, 1]] }]), /none/);
 });
 
 test('ivy climbs a wall as high as it is told, and a creeper hangs as far', () => {

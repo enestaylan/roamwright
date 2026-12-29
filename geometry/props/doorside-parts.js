@@ -1,17 +1,18 @@
 /**
  * What lies and hangs by a door and along a corridor of today: a mat, the box of an air conditioner on an outside wall with its pipe, a fire extinguisher
- * under its sign.
+ * under its sign; and the soft post that keeps cars off the kerb before it.
  *
  * ```js
- * import { coolingBox, doormat, extinguisher } from 'roamwright/geometry/props/doorside-parts.js';
+ * import { bendingPost, coolingBox, doormat, extinguisher } from 'roamwright/geometry/props/doorside-parts.js';
  *
  * doormat(into, { wide: 1.8, deep: 0.9 });
  * coolingBox(into, { pipe: 3 }); // on a wall, its joint under the box
  * extinguisher(into, {}); // on a wall, its joint on the floor
+ * bendingPost(into, {}); // on a road
  * ```
  *
  * @level part
- * @need a door mat, an air conditioner's box on a wall, a fire extinguisher with its sign
+ * @need a door mat, an air conditioner's box on a wall, a fire extinguisher with its sign, a post that bends when a car touches it
  * @module
  */
 import { definePart } from '../builder/assemble.js';
@@ -19,7 +20,7 @@ import { C } from '../builder/primitives.js';
 import { standAt, within } from './craft.js';
 import { arcOf, paintedLine } from './painted-line.js';
 import { RUBBER, metalBench } from './sheet-metal.js';
-import { sidesFor, turned } from './turned.js';
+import { sidesFor, turned, turnedAt } from './turned.js';
 
 /** A mat before a door, ribbed, in a border of rubber. Joint: `top`. */
 export const doormat = definePart(
@@ -220,5 +221,35 @@ export const extinguisher = definePart(
       );
     });
     return { sign: standAt(own, [0, sign, 0.008], 0.2, undefined, { high: 0.2 }) };
+  },
+);
+
+/** A post of soft plastic on a foot of rubber, that bends when a car touches it and stands up again. Joint: `top`. */
+export const bendingPost = definePart(
+  'bendingPost',
+  {
+    high: [0.75, 0.2, 2, 'm'],
+    wide: [0.08, 0.02, 0.4, 'm'],
+    foot: [0.2, 0.03, 0.8, 'm'], // how broad its foot is
+    bands: [2, 0, 6], // that shine back at night
+    color: [0xd9531e],
+    band: [0xe6e4dc],
+    rubber: [RUBBER],
+  },
+  (into, own) => {
+    const { high, wide, foot, bands, color, band, rubber, detail } = own,
+      half = wide / 2,
+      neck = high * 0.8,
+      sides = { sides: sidesFor(half, detail) };
+    within(into, 'cloth', own, builder => {
+      turnedAt(builder, [0, 0, 0], [[foot / 2, 0], [foot / 2, 0.018], [half * 1.3, 0.045], [half, 0.06]], sides, C(rubber)); // prettier-ignore
+      turnedAt(builder, [0, 0, 0], [[half * 1.08, 0.05], [half, high * 0.2], [half * 0.92, neck], [half * 0.96, high - half * 0.5], [half * 0.6, high - 0.006], [0, high]], sides, C(color)); // prettier-ignore
+      for (let i = 0; i < bands; i++) {
+        const low = neck - (i + 1) * high * 0.17,
+          out = half * 1.01;
+        turnedAt(builder, [0, 0, 0], [[out * 0.97, low], [out, low + 0.004], [out, low + high * 0.09], [out * 0.97, low + high * 0.09 + 0.004]], sides, C(band)); // prettier-ignore
+      }
+    });
+    return { top: standAt(own, [0, high, 0], wide, wide) };
   },
 );
