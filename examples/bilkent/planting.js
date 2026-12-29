@@ -256,7 +256,7 @@ export function plantCampus(world, { trees: places, low }) {
     trees = standPlaceTrees(
       { heightAt: land.bareAt, trees: [], tiles: [{ index: 0 }], treesOf: async () => (await leaves, places) },
       {
-        ...{ parent, camera, seed, workers },
+        ...{ parent, camera, seed, workers, sun: () => sky.sun },
         material: putPlantsUnderLamps(material, land.uniforms),
         kinds: FORMS.map(({ name, index }) => {
           const { park, tree } = KINDS[name];

@@ -23,6 +23,10 @@ export const MODE_NONE = 0,
   MODE_ALL_IMPOSTOR = 2,
   MODE_MIXED = 3;
 
+/** What a copy's `shadowMask` says: outside of the near shadow map's reach (0), casting into view, or only about the eye, for the passes that look from above. */
+export const CASTS_IN_VIEW = 1,
+  CASTS_AROUND = 2;
+
 /**
  * A cell: one place's scattered things, as the level of detail is given them. Batching then numbers its far copy and its slots.
  * @typedef {object} Cell
@@ -88,7 +92,7 @@ export const MODE_NONE = 0,
  * @property {number} nearCount - Copies drawn near.
  * @property {number} farCount - Copies drawn far.
  * @property {number} impCount - Copies drawn as impostors.
- * @property {Uint8Array | null} shadowMask - Which copies stand within the near shadow map's reach, where not all of them do.
+ * @property {Uint8Array | null} shadowMask - Which copies stand within the near shadow map's reach (`CASTS_IN_VIEW`, `CASTS_AROUND`), where not all of them do.
  * @property {number} shadowCount - How many of them do.
  * @property {boolean} shadowAll - Whether all of them do.
  * @property {boolean} shadowSeen - Whether the cell's shade may fall into view.

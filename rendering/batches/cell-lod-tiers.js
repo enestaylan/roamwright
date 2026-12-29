@@ -9,6 +9,8 @@
  * @module
  */
 import {
+  CASTS_AROUND,
+  CASTS_IN_VIEW,
   MODE_ALL_FAR,
   MODE_ALL_IMPOSTOR,
   MODE_MIXED,
@@ -69,6 +71,9 @@ function measureCell(lod, cell, at) {
   }
 }
 
+const WIDE = 48, // metres of a cell's radius past which each copy is asked by itself whether its shade falls into view
+  ONE = { x: 0, y: 0, z: 0, r: 0 };
+
 // Updates which instances of a shadow-batched cell the near sun's map may hold, and whether their shade may fall into view.
 function updateCellShadow(lod, cell, at, limit) {
   const range = lod.frustum.shadowRange,
@@ -102,15 +107,23 @@ function updateCellShadow(lod, cell, at, limit) {
   }
   ensureInstanceMetadata(cell, at);
   if (!at.shadowMask) at.shadowMask = new Uint8Array(at.total);
-  const { px, py, pz, shadowMask: mask, shadowAll: wasAll, shadowCount: prevCount } = at;
+  const { px, py, pz, shadowMask: mask, shadowAll: wasAll, shadowCount: prevCount } = at,
+    asksEach = seen && lod.frustum.active && lod.view.light && at.r > WIDE;
+  ONE.r = Math.max(1, at.pad >= 0 ? at.pad : lod.frustum.defaultPad);
   let count = 0,
     changed = false;
   for (let k = 0; k < limit; k++) {
-    const on = nearShade.outside(px[k], py[k], pz[k]) <= 0 ? 1 : 0,
-      was = wasAll ? (k < prevCount ? 1 : 0) : mask[k];
+    let on = nearShade.outside(px[k], py[k], pz[k]) <= 0 ? CASTS_IN_VIEW : 0;
+    if (on && asksEach) {
+      ONE.x = px[k];
+      ONE.y = py[k] + ONE.r / 2;
+      ONE.z = pz[k];
+      if (!shadeFallsIntoView(lod.frustum.frustum, lod.view.light, ONE, range)) on = CASTS_AROUND;
+    }
+    const was = wasAll ? (k < prevCount ? CASTS_IN_VIEW : 0) : mask[k];
     if (on !== was) changed = true;
     mask[k] = on;
-    count += on;
+    count += on ? 1 : 0;
   }
   if (changed || wasAll || count !== prevCount) {
     at.shadowAll = false;

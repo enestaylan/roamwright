@@ -182,10 +182,19 @@ test('in a thick wood a tree is whole less far off, one that stands alone as far
   // a wood about the middle, a tree every four metres, and one tree alone far from it
   const wood = Array.from({ length: 1600 }, (_, i) => [(i % 40) * 4 - 80, 0, Math.floor(i / 40) * 4 - 80, 1, 0]),
     parent = new THREE.Group(),
-    trees = standPlaceTrees(
-      { heightAt: () => 0, trees: [], tiles: [{ index: 0 }], treesOf: async () => Float32Array.from([...wood, [600, 0, 0, 1, 0]].flat()) },
-      { parent, camera, kinds: [kind], material: new THREE.MeshBasicMaterial(), reach: { whole: 60, light: 150, most: 1.5e5 } },
-    );
+    sun = Object.assign(new THREE.DirectionalLight(), { castShadow: true });
+  let shines = null;
+  const trees = standPlaceTrees(
+    { heightAt: () => 0, trees: [], tiles: [{ index: 0 }], treesOf: async () => Float32Array.from([...wood, [600, 0, 0, 1, 0]].flat()) },
+    {
+      parent,
+      camera,
+      kinds: [kind],
+      material: new THREE.MeshBasicMaterial(),
+      reach: { whole: 60, light: 150, most: 1.5e5 },
+      sun: () => shines,
+    },
+  );
   await trees.ready;
   const wholeFrom = x => {
     look(x, 2, 0, x - 30);
@@ -199,6 +208,17 @@ test('in a thick wood a tree is whole less far off, one that stands alone as far
   };
   const usual = wholeFrom(60);
   assert.equal(wholeFrom(630), 1, 'the lone tree thirty metres off is whole');
+  // a sun whose shadows reach forty metres: only the trees that stand in its map are drawn into it
+  const cast = () => parent.children.filter(({ castShadow }) => castShadow).reduce((sum, { count }) => sum + count, 0),
+    whileUnlit = (wholeFrom(60), cast());
+  sun.position.set(30, 100, 0);
+  Object.assign(sun.shadow.camera, { right: 40 });
+  shines = sun;
+  wholeFrom(60);
+  assert.ok(cast() > 0 && cast() < whileUnlit * 0.6, `${cast()} cast under the sun, ${whileUnlit} with none told`);
+  sun.castShadow = false;
+  wholeFrom(60);
+  assert.equal(cast(), 0);
   trees.setReach(Infinity);
   assert.ok(usual > 0 && wholeFrom(60) > usual * 2, `${usual} whole in the wood as usual, ${wholeFrom(60)} on Ultra`);
 });

@@ -25,7 +25,7 @@ export const PLACE_TREE_REACH = {
   whole: 130,
   light: 240,
   seen: 9000,
-  /** How far round the viewer trees behind them still cast their shade into view. */
+  /** How far round the viewer trees behind them still cast their shade into view, where no `sun` is given to tell it. */
   shade: 260,
   /** Past this none is whole on any level: in the largest picture that is drawn a leaf is under a pixel there. */
   leaves: 780,
@@ -35,6 +35,7 @@ export const PLACE_TREE_REACH = {
 
 const SINK = 0.15, // metres a tree's foot stands in the ground
   SQUARE = 20, // metres of the squares the thickness of a wood is told by
+  SHADE_ROOM = 20, // past the sun's shadows, whose box follows the viewer by steps: a crown's own breadth and what one goes meanwhile
   LEAST = 0.35; // the share of its distance a tree is whole within in the thickest
 
 const trianglesOf = ({ index, attributes: { position } }) => (index ?? position).count / 3;
@@ -122,6 +123,8 @@ export const grownTreeKind = (workers, name, told) =>
  * @param {THREE.Material} options.material - What they are drawn with.
  * @param {number} [options.seed=0] - Their turns and shades.
  * @param {Partial<typeof PLACE_TREE_REACH>} [options.reach] - Changes to {@link PLACE_TREE_REACH}.
+ * @param {() => (THREE.DirectionalLight | null | undefined)} [options.sun] - The light whose shadows they cast (`world.sky.sun`): only what stands in its map is drawn into it, a few hundred
+ *   trees in a thick wood and not thousands.
  * @param {object | null} [options.workers=null] Workers with `worldJobs` to take the trees' pictures. Without a pool the page takes them between frames.
  * @param {(far: THREE.BufferGeometry) => Promise<object>} [options.bakeRow] - Takes a tree's picture (`bakeTreeImpostorRow`), some 60 ms for
  *   each kind: a world whose workers can load Three.js has them do it.
@@ -131,7 +134,17 @@ export const grownTreeKind = (workers, name, told) =>
  */
 export function standPlaceTrees(
   place,
-  { parent, camera, kinds, material, seed = 0, reach = {}, workers = null, bakeRow = workers?.pooled() ? picturesOn(workers) : onPage },
+  {
+    parent,
+    camera,
+    kinds,
+    material,
+    seed = 0,
+    reach = {},
+    sun = () => null,
+    workers = null,
+    bakeRow = workers?.pooled() ? picturesOn(workers) : onPage,
+  },
 ) {
   const { whole, light, seen, shade, leaves, most } = { ...PLACE_TREE_REACH, ...reach };
   let lod = null,
@@ -193,7 +206,14 @@ export function standPlaceTrees(
       asked = await Promise.all(place.tiles.map(({ index }) => place.treesOf(index)));
     return overFrames(stand(await growing, [measured, ...asked]));
   }
-  const looks = { camera, farDistance: light, impostorDistance: seen, shadowRange: shade };
+  const looks = { camera, farDistance: light, impostorDistance: seen, shadowRange: shade, lightDirection: null, shadowMiddle: null },
+    toSun = new THREE.Vector3();
+  function aimShade(light) {
+    if (!light) return;
+    looks.shadowRange = light.castShadow ? light.shadow.camera.right + SHADE_ROOM : 0;
+    looks.lightDirection = toSun.copy(light.position).sub(light.target.position).normalize();
+    looks.shadowMiddle = light.target.position;
+  }
   return {
     grown: growing.then(() => {}),
     ready: standAll(),
@@ -205,6 +225,7 @@ export function standPlaceTrees(
     },
     update() {
       const { x, y, z } = camera.position;
+      aimShade(sun());
       lod?.update(cells, x, z, seen, near, 1, y, 1, looks);
     },
   };
