@@ -28,6 +28,7 @@ import { layAreaway } from './areaway.js';
 import { layColonnade } from './colonnade.js';
 import { layBridge } from './covered-bridge.js';
 import { layDeck, layPorch } from './level-decks.js';
+import { serviceRows } from './front-services.js';
 import { nearestSide } from './level-faces.js';
 
 // Parasols of one kind, each with the solid of its pole.
@@ -47,11 +48,12 @@ const STANDING = {
     parasols: layParasols,
     areaways: layAreaway,
   },
-  LAID = ['flights', 'ramps', 'aprons'],
-  WORDS = ['things', ...LAID, ...Object.keys(STANDING)],
+  LAID = ['flights', 'ramps', 'aprons', 'ways'],
+  WORDS = ['things', 'services', ...LAID, ...Object.keys(STANDING)],
   POLE = 0.06, // metres, half the breadth of what stands in one's way of a parasol
   TO_DOOR = 6, // metres from the top of steps to the house within which the ground between is level
   AT_DECK = 0.4, // metres
+  BRINK = 2, // metres from one point of a brink to the next
   FOOT = 1.2, // metres of level ground before the first step
   BLEND = 4; // metres over which the land comes to it
 
@@ -64,18 +66,19 @@ function checked(around, name) {
 /**
  * Lays what a house brings with it.
  *
- * @param {ReturnType<import('./building-plan.js').readBuilding>} building Of it are read its `name` and its `outline`, to whose walls roofs go back.
- * @param {object} around Its `porches`, `decks`, `colonnades`, `bridges` and `things`; the other words are the ground's.
+ * @param {ReturnType<import('./building-plan.js').readBuilding>} building To its walls roofs go back.
+ * @param {object} around Its `porches`, `decks`, `colonnades`, `bridges`, `things` and `services` (`serviceRows`); the other words are the ground's.
  * @returns {{ solids: { points: number[][], y0: number, y1: number, floor?: boolean }[], things: object[], build: (faces: import('../builder/city-surface.js').CityFaces, panes: import('../builder/city-surface.js').CityFaces) => void }}
  *   All in the plan's frame; `things` are rows as `furnishRows` takes them; the glass goes into `panes`.
  */
-export function layAround({ name, outline }, around) {
-  checked(around, name);
+export function layAround(building, around) {
+  const { outline } = building;
+  checked(around, building.name);
   const wallAt = point => nearestSide(outline, point).at,
     made = Object.entries(STANDING).flatMap(([word, lay]) => (around[word] ?? []).map(row => lay({ ...row, wallAt, house: outline })));
   return {
     solids: made.flatMap(({ solids }) => solids),
-    things: around.things ?? [],
+    things: [...(around.things ?? []), ...(around.services ? serviceRows(building, around.services) : [])],
     build(faces, panes) {
       for (const each of made) each.build(faces, panes);
     },
@@ -101,14 +104,14 @@ function wayToHouse(outline, [x, z], [ux, uz]) {
  * What a house needs of the ground: its steps, its ramps, its paving, and the levels the land comes to before them.
  *
  * @param {object} plan Of it are read `outline`, `at`, `y`, `turn` and `name`.
- * @param {object} around Its `flights`, `ramps`, `aprons` and `areaways`, and where its `decks` lie; the other words are the house's own.
- * @returns {{ areas: object[], flights: object[], grades: { points: number[][], y: number, blend: number }[], sunk: number[][][] }} In the world: `areas` and `flights` for `layGround` (a ramp is a flight
+ * @param {object} around Its `flights`, `ramps`, `aprons`, `ways` and `areaways`, and where its `decks` lie; the other words are the house's own.
+ * @returns {{ areas: object[], flights: object[], grades: { points: number[][], y: number, blend: number }[], sunk: number[][][], brinks: number[][] }} In the world: `areas` and `flights` for `layGround` (a ramp is a flight
  *   that says `isRamp`), `grades` for `workedHeights`. The ground between the top of steps and the house is level. `sunk` are the
- *   outlines dug down between walls, before whose doors the land does not come down.
+ *   outlines dug down between walls, before whose doors the land does not come down, and `brinks` points `[x, z, y]` along their upper edges, where the land meets them.
  */
 export function groundAround(plan, around) {
   const { at = [0, 0], y = 0, turn = 0, outline, name } = plan,
-    { flights = [], ramps = [], aprons = [], areaways = [], decks = [] } = checked(around, name),
+    { flights = [], ramps = [], aprons = [], ways = [], areaways = [], decks = [] } = checked(around, name),
     [cos, sin] = [Math.cos(turn), Math.sin(turn)],
     toWorld = ([x, z]) => [at[0] + x * cos + z * sin, at[1] - x * sin + z * cos],
     house = outline.map(toWorld),
@@ -146,9 +149,19 @@ export function groundAround(plan, around) {
     areas.push({ points: paved, y: high + y, surface, colour, wear, ...(edge && { edge }) });
     level(cleanOutline(paved), high + y);
   }
+  // a way follows the land from a door to the street, and lies under what is laid level
+  for (const { line, width = 2, surface = 'flags', colour = 0xa39c8f, wear = 0.4, ...more } of ways)
+    areas.unshift({ line: line.map(toWorld), width, surface, colour, wear, ...more });
   areaways.forEach(({ y: floor = 0, floor: { surface = 'concrete', colour = 0x8f8b84, wear = 0.5 } = {} }, i) => {
     // under the middle of its walls, so that no face of the ground lies in one with theirs
     areas.push({ points: insetPolygon(sunk[i], -0.1), y: floor + y, surface, colour, wear }); // the land beside it stays as high as it is: no grade
   });
-  return { areas, flights: laid, grades, sunk };
+  const brinks = areaways.flatMap(({ top = 0 }, i) =>
+    sunk[i].flatMap(([ax, az], k) => {
+      const [bx, bz] = sunk[i][(k + 1) % sunk[i].length],
+        parts = Math.max(1, Math.round(Math.hypot(bx - ax, bz - az) / BRINK));
+      return Array.from({ length: parts }, (_, n) => [ax + ((bx - ax) * n) / parts, az + ((bz - az) * n) / parts, top + y]);
+    }),
+  );
+  return { areas, flights: laid, grades, sunk, brinks };
 }

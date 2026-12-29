@@ -75,7 +75,7 @@ const kit = createWalkInKit({ mirrored }),
   }),
   spaces = createSpaces({ id: 'land', bound: 200, ground: hasRound ? ground.heightAt : () => 0, ceiling: () => 60, waterLevel: -90 });
 for (const { faces } of ground.tiles()) scene.add(cityMesh(faces, kit.outside));
-if (isNight) kit.uniforms.uNight.value = 1;
+if (isNight) kit.uniforms.uNight.value = kit.glass.uNight.value = 1;
 
 const began = performance.now(),
   building = createWalkInBuilding({ plan, kit, parent: scene, spaces }),

@@ -385,16 +385,31 @@ In `createWorld`, each by its name: `false` for none, an object of these options
 | `onKey`    | The page's own keys, heard first; `true` for one it has dealt with.              |
 | `root`     | Where the stick and the buttons are put; the page's body unless given.           |
 
+### bird
+
+`createVisitorBird` of `rendering/animals/visitor-bird.js`.
+
+| Option     | What it is                                                                                                                           |
+| ---------- | ------------------------------------------------------------------------------------------------------------------------------------ |
+| `kind`     | What bird: a name of bird-breeds.js, a world's own, or a row like one. `eagle` is the golden eagle, `bonelli` Bonelli's.             |
+| `look`     | Its own colours over its kind's.                                                                                                     |
+| `size`     | How many times as large as its kind it is.                                                                                           |
+| `material` | A material for skinned figures that reads the corners' colours; `featherMaterial` if not given.                                      |
+| `eye`      | Changes to `FOLLOWING_EYE`, whose distances are else taken by the bird's span: how far behind, how high, how much its horizon leans. |
+| `flight`   | Changes to `STEERED_FLIGHT`.                                                                                                         |
+| `onStroke` | Told of each stroke of its wings, 0 to 1: how hard.                                                                                  |
+| `onCall`   | Told when it calls, which is seldom.                                                                                                 |
+
 ### views
 
 `createNamedViews` of `runtime/visitor/named-views.js`.
 
-| Option    | What it is                                                                                                                                                                                                                                                                                                                                         |
-| --------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `views`   | The views, rows of `VIEW_FIELDS`: the first nine have the keys 1 to 9. `hour` turns the day there, `rain` (0 to 1) lets it rain at once, or keeps it dry with 0, `fov` is the camera's angle, `drift` how much of the usual it drifts (0 holds it still), and `fly` whether one sets off on the wing; by the height of the eye if it does not say. |
-| `address` | Whether the page's address leads to them, and follows them.                                                                                                                                                                                                                                                                                        |
-| `drift`   | Changes to `VIEW_DRIFT`.                                                                                                                                                                                                                                                                                                                           |
-| `onView`  | Told of each view that is gone to.                                                                                                                                                                                                                                                                                                                 |
+| Option    | What it is                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
+| --------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `views`   | The views, rows of `VIEW_FIELDS`: the first nine have the keys 1 to 9. `level` is the height that `up` counts from, for a view in a house, whose cellar lies in a pit of the land; from the ground there if it does not say. `hour` turns the day there, `rain` (0 to 1) lets it rain at once, or keeps it dry with 0, `fov` is the camera's angle, `drift` how much of the usual it drifts (0 holds it still), and `fly` whether one sets off on the wing; by the height of the eye if it does not say. |
+| `address` | Whether the page's address leads to them, and follows them.                                                                                                                                                                                                                                                                                                                                                                                                                                              |
+| `drift`   | Changes to `VIEW_DRIFT`.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
+| `onView`  | Told of each view that is gone to.                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
 
 ### tells
 
@@ -474,7 +489,7 @@ In `createWorld`, each by its name: `false` for none, an object of these options
 | `groups`     | The list's groups (`rendering/maps/map-list.js`), in place of those by `group` or kind.                                                                                                                                                |
 | `listWords`  | Over `PLACE_LIST_WORDS`.                                                                                                                                                                                                               |
 | `words`      | What the map says, in the world's language.                                                                                                                                                                                            |
-| `sheet`      | More for `paintLandSheet`: marks, figures, works.                                                                                                                                                                                      |
+| `sheet`      | More for `paintLandSheet`: marks, figures, works, the floor one stands on.                                                                                                                                                             |
 | `hooks`      | Rules of `createMapPanel` in place of the map's own (`spot`, `selectionOf`, `go`, `hereLand` ...); `goTo` and `show` likewise for a row of the list.                                                                                   |
 | `drawGlyph`  | Draws a glyph by its name, for a world with some of its own.                                                                                                                                                                           |
 | `font`       | The sheets' letters.                                                                                                                                                                                                                   |

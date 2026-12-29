@@ -31,6 +31,7 @@ import { cityUniforms } from './city-material.js';
 import { createLampDrizzle } from './lamp-drizzle.js';
 import { createCityQuarterView } from './city-quarter-view.js';
 import { createWetStreetMirror } from './city-wet-mirror.js';
+import { createCitySunShade } from './city-sun-shade.js';
 import { lampsOf, lightStreets } from './street-light-map.js';
 import { createStreetTrees } from './street-trees.js';
 
@@ -52,6 +53,8 @@ const hasQuay = ({ plan }) => !!plan?.legs?.some(({ kind }) => kind === 'quay');
  * @param {import('../../geometry/towns/city-skyline.js').QuarterBounds | null} [o.mirrors] The ground that mirrors the town when it is wet; a quarter with a
  *   quay knows its own; `null` for a town without the mirror.
  * @param {number} [o.polish=0] How much of a mirror its dry ground is by night, 0 to 1: worn plates and asphalt under many lights.
+ * @param {object | null} [o.shade={}] More for `createCitySunShade`, the long shadows of its houses: how far they go (`reach`), other `houses` that throw one; null for the
+ *   world's own shadow alone, which ends a hundred metres off.
  * @param {boolean} [o.isSolid=true] Whether its houses are walls to whoever walks and flies; false where the world has them from its own `houses`.
  * @returns {{ uniforms: object, glassUniforms: object, view: object, air: object, update: () => boolean, dispose: () => void }} `update`, once a frame before the
  *   picture; true once every house in reach stands in the form it is due. `air` tells `isDark()` and the light on the `water`.
@@ -65,6 +68,7 @@ export function standCityQuarter({
   air: airOptions = {},
   mirrors = hasQuay(quarter) ? quarterBounds(quarter.plan) : null,
   polish = 0,
+  shade: shadeOptions = {},
   isSolid = true,
 }) {
   const { worldGroup: group, renderer, scene, camera, spaces, sky, workers, seed } = world,
@@ -74,9 +78,10 @@ export function standCityQuarter({
       ...(workers && { makeHouse: orderCityHouses(workers) }),
       Batch: createPieceBatch({ renderer, camera }),
     }),
-    trees = fittings.trees?.length ? createStreetTrees({ trees: fittings.trees, group, uniforms, seed }) : null,
+    trees = fittings.trees?.length ? createStreetTrees({ trees: fittings.trees, group, uniforms, seed, crowns: spaces?.crowns }) : null,
     air = createCityAir({ sky, uniforms: glassUniforms, ...airOptions }),
     mirror = mirrors && createWetStreetMirror({ renderer, scene, camera, uniforms, bounds: mirrors }),
+    shade = shadeOptions && createCitySunShade({ renderer, uniforms, houses: [...houses, ...beyond], ...shadeOptions }),
     drizzle = createLampDrizzle({ lamps: lampsOf(fittings.items), uniforms }),
     size = { width: 0, height: 0 };
   let frame = 0;
@@ -96,6 +101,7 @@ export function standCityQuarter({
       const { x, y, z } = camera.position,
         { width, height } = renderer.domElement;
       air.update();
+      shade?.update(sky.env.lightDir);
       trees?.update(camera.position);
       drizzle.update(performance.now() / 1000, sky.env.rain ?? 0);
       if (mirror) {
@@ -111,6 +117,7 @@ export function standCityQuarter({
       view.dispose();
       drizzle.dispose();
       mirror?.dispose();
+      shade?.dispose();
     },
   };
 }

@@ -1,7 +1,6 @@
 // One building of `buildings/` by itself on level ground, for whoever makes it: `building.html?name=sa#view=hall`. A file that holds two takes `&which=1`.
 // `&hour=` is the hour of its day.
 import { createWorld } from 'roamwright';
-import { insidePolygon } from 'roamwright/math/plane/polygon.js';
 import { groundAround } from 'roamwright/geometry/premises/around-house.js';
 import { groundUnder } from 'roamwright/geometry/premises/building-plan.js';
 import { createLaidLand } from 'roamwright/rendering/world/laid-land.js';
@@ -20,12 +19,13 @@ const asked = new URLSearchParams(location.search),
   { areas, flights, grades } = groundAround(plan, around),
   [cos, sin] = [Math.cos(plan.turn ?? 0), Math.sin(plan.turn ?? 0)],
   cellar = groundUnder(plan),
-  // a view's height counts from the land, which has a hole down to the cellar's floor under the house
-  put = ([x, y, z]) => [x * cos + z * sin, y - (insidePolygon(plan.outline, x, z) ? cellar.y : 0), z * cos - x * sin],
+  put = ([x, y, z]) => [x * cos + z * sin, y, z * cos - x * sin],
   views = (one(file.views) ?? [{ name: 'front', eye: [30, 1.7, -30], look: [0, 6, 0] }]).map(view => ({
     ...view,
     eye: put(view.eye),
     look: put(view.look),
+    level: 0, // its ground floor's, for a cellar lies in a pit of the land
+    fly: false,
   })),
   [{ eye, look }] = views;
 let premises;
@@ -37,8 +37,9 @@ window.world = await createWorld({
   start: { x: eye[0], z: eye[2], look: [look[0], look[2]] },
   sky: { hour, dayMinutes: 0 },
   people: peopleOf(name, plan, hour),
-  workers: { script: new URL('./life/worker.js', import.meta.url) },
+  workers: { script: new URL('./worker.js', import.meta.url) },
   trees: false,
+  map: { sheet: { floor: () => premises?.floor() ?? null } }, // in the house, the rooms of the storey one stands on
   land: given =>
     createLaidLand({
       ...given,

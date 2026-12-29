@@ -44,7 +44,7 @@ kit.update(dt, daylight); // the sky's light now, as `updateRoomLight` takes it
 building.update(dt, { camera, bodies: [visitor] });
 ```
 
-**Gives back:** `update` takes who is near its doors as `bodies` (`{ x, y, z, vx, vz, radius }`, y their feet), and as `visitor` the one of them whose `vx` and `vz` a revolving door may turn; `settle` waits for the rooms begun; `told` counts the rooms drawn now, those built, and those whose walls had to be built in the frame that showed them. **Ends:** `dispose()`.
+**Gives back:** `update` takes who is near its doors as `bodies` (`{ x, y, z, vx, vz, radius }`, y their feet), and as `visitor` the one of them whose `vx` and `vz` a revolving door may turn; `settle` waits for the rooms begun; `told` counts the rooms drawn now, those built, those whose walls had to be built in the frame that showed them, and whether the eye is in one of them. **Ends:** `dispose()`.
 
 ## A camp of huts in rows with lanes between, for slaves, miners or soldiers
 
@@ -105,6 +105,27 @@ herd.list.length + file.list.length; // the members of two crowds
 ```
 
 **Gives back:** The two crowds' members and where each is told to be, and the dogs' spots, `[x, z, count, reach]` (`beastsAbout`, motion/herds/crowd-beasts.js).
+
+## A city to the horizon, seen from the air: streets, cars, rivers, a park and thousands of houses
+
+`createCityHorizon` of `rendering/towns/city-horizon.js`. A city that goes on to the horizon round the quarter one walks in: its streets on their grid, with cars, crossings and trees that read from the air, its rivers and its park where they lie, and its houses in their thousands. All of it is one ground and a few meshes, for whoever looks from a roof or flies.
+
+```js
+import { createCityHorizon } from 'roamwright/rendering/towns/city-horizon.js';
+import { cityGlassUniforms } from 'roamwright/rendering/towns/city-glass.js';
+import { cityUniforms } from 'roamwright/rendering/towns/city-material.js';
+import { planSkyline } from 'roamwright/geometry/towns/skyline.js';
+
+const grid = { x: 0, z: 0, turn: 0.5, block: [240, 60], streets: [28, 20] },
+  river = [[-1500, -6000], [-1500, 6000], [-2800, 6000], [-2800, -6000]],
+  horizon = createCityHorizon({
+    parent: worldGroup, glassUniforms: cityGlassUniforms(cityUniforms(), null), grid, own: [-268, 268, -300, 320], water: [river],
+    houses: planSkyline({ ...grid, seed: 3, inner: 900, reach: 3600, isFree: (x, z) => x > -1450 }),
+  });
+horizon.update(seconds, camera.position.y); // once a frame
+```
+
+**Gives back:** `ready` once all its houses stand; `update` moves its cars, and told the height of the eye, metres, leaves out by the street what is seen from the roofs alone. **Ends:** `dispose()`. **Shown by:** [times-square/world.js](../../examples/times-square/world.js).
 
 ## A copse in a meadow, or the palms and scrub that ring a desert's water
 
@@ -914,6 +935,21 @@ scene.add(propDig(mulberry32(5)));
 
 **Gives back:** `propDig(R)`: the dig as a THREE.Group of its earth, stone and woodwork.
 
+## A street lamp, a globe lamp, a bench, a bin, a bollard, a hydrant, a floodlight at a monument, a flagpole, a pillar of posters or a glazed notice board, for a street, a square, a park or a campus
+
+`buildFitting` of `geometry/towns/street-fittings.js`. What stands on the pavements of a town of today: lamps, traffic lights, trees in their pits, signs, bins, benches, bollards, hydrants, letter boxes, cabinets, stands for bicycles, and the stops of trams and buses. `says what stands where, {@link buildFitting` makes it of faces. Worker-safe.
+
+```js
+import { CityFaces } from 'roamwright/geometry/builder/city-surface.js';
+import { buildFitting } from 'roamwright/geometry/towns/street-fittings.js';
+
+const faces = new CityFaces();
+buildFitting(faces, { kind: 'globe', globes: 2, up: 4, x: 0, y: 0, z: 0, ax: 1, az: 0, pick: 0.3 });
+buildFitting(faces, { kind: 'pillar', posters: 12, colour: 0x8e3b2e, x: 4, y: 0, z: 0, ax: 1, az: 0, pick: 0.7 });
+```
+
+**Shown by:** [bilkent/things.js](../../examples/bilkent/things.js), [times-square/world.js](../../examples/times-square/world.js).
+
 ## A swarm of lights that gathers from many places and goes out in one
 
 `createDrawnLights` of `rendering/light/drawn-lights.js`. Lights drawn from many places into one: sparks, wisps or souls that hang in threads between where they came from and a middle, then twist together, shrink into it and go out. Several swarms, each a little later than the last, come as waves.
@@ -1370,7 +1406,7 @@ await createWorld({
 });
 ```
 
-**Gives back:** `update` once a frame, with whoever else may come to a door (`{ x, y, z, vx, vz, radius }`, `y` at their feet). **Ends:** `dispose()`. **Shown by:** [bilkent/building.js](../../examples/bilkent/building.js), [bilkent/world.js](../../examples/bilkent/world.js).
+**Gives back:** `update` once a frame, with whoever else may come to a door (`{ x, y, z, vx, vz, radius }`, `y` at their feet); `floor` is the floor the visitor stands on, null out of doors, for the world's map: `map: { sheet: { floor: () => premises?.floor() } }`. **Ends:** `dispose()`. **Shown by:** [bilkent/building.js](../../examples/bilkent/building.js), [bilkent/world.js](../../examples/bilkent/world.js).
 
 ## Buildings of my own kinds on a stage, from a list, with what stops a visitor
 
@@ -1862,6 +1898,22 @@ lanes(12, -40); // null in a lane; else the bearing a house there faces, to the 
 
 **Gives back:** The turn of a door there, onto the first family's nearest; null in any of the lanes.
 
+## Long shadows of towers over a city seen from the air
+
+`createCitySunShade` of `rendering/towns/city-sun-shade.js`. The shadows of a whole town of houses, for whoever looks at it from a roof or from the air: every house as a bare body in one picture from the sun, drawn anew only when the sun has moved on. The world's own shadow stays as it is and is the sharper one near the visitor.
+
+```js
+import { cityUniforms } from 'roamwright/rendering/towns/city-material.js';
+import { createCitySunShade } from 'roamwright/rendering/towns/city-sun-shade.js';
+
+const uniforms = cityUniforms(), // what the materials of that town share
+  houses = [{ footprint: [[0, 0], [20, 0], [20, -20], [0, -20]], x: 10, z: -10, height: 90, use: 'office', age: 90, seed: 4 }],
+  shade = createCitySunShade({ renderer, uniforms, houses });
+shade.update(sky.env.lightDir); // once a frame, before the picture
+```
+
+**Gives back:** `update` tells whether it drew. **Ends:** `dispose()`.
+
 ## Many bodies that writhe, struggle or turn in their sleep, each in its own time
 
 `stirringFigures` of `rendering/people/stirring-figures.js`. Many figures that stir where they are bound: the dead writhing in a gate, sleepers who turn, a host in chains. One body in two attitudes (posed-figure.js), and each of its copies goes from the one to the other and back in its own time. The graphics card mixes the two, so a hundred of them cost the script nothing in a frame.
@@ -2179,6 +2231,19 @@ const orb = crowdedOrb(scene, {
 
 **Gives back:** `dispose` leaves the materials given to their owner. **Ends:** `dispose()`.
 
+## Piers along a city's river
+
+`fingerPiers` of `geometry/towns/finger-piers.js`. The piers of a port that has grown into a city: one beside another out from a shore, some with a long shed, some bare, some laid out as gardens. Descriptions of houses for `buildPlainHouse` and `createCityHorizon`. Worker-safe.
+
+```js
+import { fingerPiers } from 'roamwright/geometry/towns/finger-piers.js';
+
+const piers = fingerPiers({ shore: [[-1560, 0], [-1350, -390], [-760, -1500]], seed: 3, long: [150, 280] });
+piers[0].footprint; // four corners, the first side along the shore
+```
+
+**Gives back:** The decks, and the sheds on them. **Shown by:** [times-square/horizon.js](../../examples/times-square/horizon.js).
+
 ## Rock faces on the steep walls of a land's mesas, with its roads and rivers left as they run
 
 `createLandCliffs` of `geometry/land/land-cliffs.js`. The cliffs of a land's benches, and of the mesas in its dry basin, as rock: which walls are too steep for the points of its sheet, and where each of them is given a face (`cliff-faces.js`). What people cut or built keeps its ground: no rim is worked where a road climbs the wall or a river falls over it, a wall's foot is left where a road runs along it, and so is every wall the land names.
@@ -2368,7 +2433,7 @@ planSkyline({ seed: 4, block: [70, 45], streets: [12, 10], reach: 500, inner: 15
 planSkyline({ reach: 0, towers: [{ x: -900, z: 200, height: 250, wide: 45, age: 8 }] });
 ```
 
-**Gives back:** The houses, the known towers first. **Shown by:** [times-square/towers.js](../../examples/times-square/towers.js).
+**Gives back:** The houses, the known towers first. **Shown by:** [times-square/horizon.js](../../examples/times-square/horizon.js), [times-square/towers.js](../../examples/times-square/towers.js).
 
 ## The coast of a land from a few points set down by hand
 
@@ -2798,6 +2863,28 @@ bollards[0]; // where the first stands, and the turn that looks out over the wat
 ```
 
 **Gives back:** Where each bollard stands, and the turn that looks out over the water: for lamps, boats and cranes. **Shown by:** [from-map-town.js](../../examples/from-map-town.js).
+
+## The switches, sockets, blinds, radiators, signs and detectors of every room of a house, without naming their places
+
+`dressRoom` of `geometry/premises/room-dressing.js`. The small things every room of a house has and no plan tells one by one: a switch and a sign beside each door, blinds in the windows, radiators under them, sockets along the walls, what hangs under the ceiling. A house names a list of rules, `style: { dressing: 'today' }`, and each room gets them where its own doors, windows, walls and lamps are, and where nothing stands yet. A list is data: a castle has torches along its walls and curtains by its windows by the same rules. Worker-safe.
+
+```js
+import { buildCell } from 'roamwright/geometry/premises/room-faces.js';
+import { readBuilding } from 'roamwright/geometry/premises/building-plan.js';
+import { DRESSINGS, dressRoom } from 'roamwright/geometry/premises/room-dressing.js';
+
+const building = readBuilding({
+    name: 'Reading room',
+    outline: [[0, 0], [0, 8], [12, 8], [12, 0]],
+    storeys: [{ height: 3.4, rooms: { name: 'hall', use: 'office', doors: [{ at: [6, 8], wide: 1.8 }] } }],
+  }),
+  [room] = building.rooms,
+  within = buildCell(building, building.cells[0]).floors.get(room.id);
+dressRoom(building, room, within, { rules: DRESSINGS.today }); // [{ thing: 'lightSwitch', x, y, z, yaw }, ...]
+dressRoom(building, room, within, { rules: [{ thing: 'wallTorch', at: 'wall', every: 4, up: 1.6 }] });
+```
+
+**Gives back:** In the plan's frame, `y` over the room's floor, as `furnish` takes them. **Shown by:** [bilkent/dress.js](../../examples/bilkent/dress.js).
 
 ## The traffic lights of a town, lit
 

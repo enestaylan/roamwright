@@ -3,17 +3,14 @@
  * public in costumes nobody owns. Where each is, is an estimate from the map and common knowledge of the place.
  * @module
  */
-import { createHash } from 'roamwright/math/numbers/random.js';
 import { readMapLine } from 'roamwright/geometry/maps/map-features.js';
 import { plushCostume } from 'roamwright/geometry/people/costume-heads.js';
-import { tableSeats } from 'roamwright/geometry/towns/pavement-tables.js';
+import { tableGroups, tableGuests } from 'roamwright/geometry/towns/table-groups.js';
+import { atCart, waitingLine } from 'roamwright/geometry/towns/who-waits.js';
+import { placesAlong } from 'roamwright/math/plane/along-line.js';
 import { redSteps } from './ground.js';
 
-const rolled = createHash(41),
-  hash = (which, salt) => rolled(which, salt, 0),
-  TAKEN = 0.6, // of the chairs, with somebody on them
-  QUEUE = 0.72, // metres between two who wait for tickets
-  RED = [[0.5, 0.02, 0.025]],
+const RED = [[0.5, 0.02, 0.025]],
   CHAIRS = { chair: 'slats', colour: 0xc01f24, form: 'square', size: 0.62, top: 0x8f9294, isStone: false, laid: 0.45 };
 
 // Where groups of tables stand: the middle, how far they reach, how many, and one in so many under a parasol.
@@ -24,19 +21,8 @@ const TABLES = [
   { x: -36, z: 112, wide: 6, deep: 10, count: 12, shade: 4 },
   { x: -61, z: 196, wide: 3, deep: 8, count: 6, shade: 3 },
 ];
-const sets = TABLES.flatMap(({ x, z, wide, deep, count, shade }, group) => {
-  const across = Math.max(2, Math.round(Math.sqrt((count * wide) / deep))),
-    [sin, cos] = [Math.sin(0.49), Math.cos(0.49)]; // the way the avenue runs
-  return Array.from({ length: count }, (_, i) => {
-    const own = group * 50 + i,
-      u = ((i % across) / (across - 1) - 0.5) * 2 * wide * 0.5 + (hash(own, 1) - 0.5) * 0.9,
-      v = (Math.floor(i / across) / Math.max(1, Math.ceil(count / across) - 1) - 0.5) * deep + (hash(own, 2) - 0.5) * 0.9;
-    return {
-      ...{ kind: 'tables', x: x + u * cos - v * sin, z: z + u * sin + v * cos, yaw: hash(own, 3) * 3, pick: hash(own, 4) },
-      ...{ seats: 2 + Math.floor(hash(own, 5) * 2.6), ...CHAIRS, shaded: i % shade === 0 },
-    };
-  });
-});
+// Their rows run as the avenue does.
+const { tables, parasols } = tableGroups(TABLES, { turn: 0.49, set: CHAIRS, parasol: { colours: RED, sides: 8, reach: 1.5 } });
 
 const CARTS = [
   { x: 7, z: -73.6, yaw: -0.49, form: 'grill' },
@@ -50,18 +36,14 @@ const CARTS = [
 
 // Bollards along the kerbs of the plazas, where cars are to keep out.
 const KERBS = ['60.4,-125.8 37.6,-83.6', '22.6,-62.4 -4.6,-17.4', '-1.6,18.4 -29.4,68.2', '-39.6,88.6 -66,136'];
-const bollards = KERBS.flatMap(line => {
-  const [[x0, z0], [x1, z1]] = readMapLine(line),
-    many = Math.round(Math.hypot(x1 - x0, z1 - z0) / 1.6);
-  return Array.from({ length: many + 1 }, (_, i) => ({ kind: 'bollard', x: x0 + ((x1 - x0) * i) / many, z: z0 + ((z1 - z0) * i) / many }));
-});
+const bollards = KERBS.flatMap(line => placesAlong(readMapLine(line), 1.6)).map(({ x, z }) => ({ kind: 'bollard', x, z }));
 
 const BINS = [[31, -87], [15, -84], [9, -70], [-13, -13.6], [-1, 21.4], [-21, 74], [-41, 90], [-52, 150], [-70, 158]]; // prettier-ignore
 
 /** The things, as rows for `placeThings`. */
 export const things = [
-  ...sets,
-  ...sets.filter(({ shaded }) => shaded).map(({ x, z, yaw }) => ({ kind: 'parasol', x: x + 0.5, z: z + 0.3, yaw, colours: RED, sides: 8, reach: 1.5 })), // prettier-ignore
+  ...tables,
+  ...parasols,
   ...CARTS.map(cart => ({ kind: 'cart', ...cart })),
   ...bollards,
   ...BINS.map(([x, z]) => ({ kind: 'bin', x, z })),
@@ -102,47 +84,15 @@ export const characters = [
 
 // The line for tickets, to and fro beside the steps.
 const LINE = readMapLine('41.3,-141.2 39.4,-138.6 33.4,-121.6 32,-122.2 38,-140.2 36.6,-140.8 30.6,-122.8');
-function queue() {
-  const waiting = [];
-  let left = 0.4;
-  LINE.slice(1).forEach(([x1, z1], i) => {
-    const [x0, z0] = LINE[i],
-      long = Math.hypot(x1 - x0, z1 - z0);
-    for (; left < long; left += QUEUE * (0.8 + 0.5 * hash(waiting.length, 21))) {
-      const share = left / long,
-        own = waiting.length,
-        isPair = hash(own, 23) < 0.35;
-      waiting.push({
-        ...{ x: x0 + (x1 - x0) * share + (hash(own, 25) - 0.5) * 0.3, z: z0 + (z1 - z0) * share + (hash(own, 27) - 0.5) * 0.3 },
-        yaw: Math.atan2(x0 - x1, z0 - z1) + (isPair ? (hash(own, 29) < 0.5 ? 1.2 : -1.2) : (hash(own, 29) - 0.5) * 0.5),
-        role: isPair ? 'talk' : hash(own, 31) < 0.4 ? 'phone' : 'wait',
-      });
-    }
-    left -= long;
-  });
-  return waiting;
-}
-
 /**
  * @param {(x: number, z: number) => number} heightAt The ground's height, metres.
  * @returns {object[]} Who sits and stands where, for `createOpenWalkers`' `seats`.
  */
 export const staying = heightAt => [
   ...redSteps.seats({ taken: 0.42, seed: 5 }),
-  ...sets.flatMap(({ yaw, ...set }, table) =>
-    tableSeats({ ...set, y: heightAt(set.x, set.z), turn: -yaw }).filter((_, i) => hash(table * 7 + i, 5) < TAKEN),
-  ),
-  ...queue(),
-  ...CARTS.flatMap(({ x, z, yaw, isBooth }, cart) => [
-    { x: x - Math.sin(yaw) * 0.95, z: z - Math.cos(yaw) * 0.95, yaw, role: 'sell' },
-    ...(isBooth ? [] : [0.3, -0.5]).map((aside, i) => ({
-      ...{
-        x: x + Math.sin(yaw) * (1.15 + i * 0.4) + Math.cos(yaw) * aside,
-        z: z + Math.cos(yaw) * (1.15 + i * 0.4) - Math.sin(yaw) * aside,
-      },
-      ...{ yaw: yaw + Math.PI + 0.2 * (hash(cart, i) - 0.5), role: 'buy' },
-    })),
-  ]),
+  ...tableGuests(tables, { heightAt, taken: 0.6 }),
+  ...waitingLine(LINE),
+  ...CARTS.flatMap(({ isBooth, ...cart }, seed) => atCart(cart, { seed, ...(isBooth && { buyers: [] }) })),
   ...PLAYERS,
 ];
 
@@ -156,7 +106,7 @@ export const sights = [
 /** Round things nobody walks through. */
 export const blocks = [
   { x: 48.7, z: -128.6, r: 10.4 },
-  ...sets.map(({ x, z }) => ({ x, z, r: 1 })),
+  ...tables.map(({ x, z }) => ({ x, z, r: 1 })),
   ...CARTS.map(({ x, z }) => ({ x, z, r: 1.7 })),
   ...PLAYERS.map(({ x, z }) => ({ x, z, r: 0.9 })),
   ...BINS.map(([x, z]) => ({ x, z, r: 0.6 })),

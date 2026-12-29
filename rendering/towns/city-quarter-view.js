@@ -91,7 +91,7 @@ export function createCityQuarterView({
       houses: batchOf(solid, true),
       farHouses: batchOf(solid, true),
       glass: batchOf(panes, false),
-      farGlass: batchOf(flatPanes, false),
+      farGlass: batchOf(flatPanes, true), // a whole front from afar is a pane: it throws the house's shadow
     };
   // Whether all of these faces have room, `[batch, faces]` each. Where they have not, more is made a share at a time: grown at once, a batch of a
   // million corners copied within one frame held it half a second.

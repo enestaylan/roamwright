@@ -33,6 +33,7 @@ const SIGHT = AHEAD + FARTHER * (ASIDE_MOST - ROUND); // metres ahead at which s
 const HEED = {
   visitor: 5.5, //    metres within which someone may look at the visitor, and at one passing by
   passer: 3.4,
+  wing: 26, //        metres on the level within which a great bird that goes over low is looked up at
   behind: 1.95, //    how far round (radians) anyone turns to look
   first: [1.3, 1.7], // seconds the first look at a newcomer lasts, at least, and how much longer it may
   again: 25, //       seconds after which the visitor is a newcomer once more
@@ -56,11 +57,11 @@ const steps = role => role === undefined || role === 'walk' || role === 'carry' 
  * @param {object} [options]
  * @param {(x: number, z: number) => boolean} [options.isBlocked] Whether a wall or a post stands at a place, so that no one steps aside into it.
  * @returns {{
- *   begin: (t: number, dt: number, x: number, z: number, visitor: boolean) => void,
+ *   begin: (t: number, dt: number, x: number, z: number, visitor: boolean, above?: number) => void,
  *   meet: (g: object, at: object, snap: boolean, driven?: boolean) => void,
  *   graze: (g: object, at: object, size?: number) => void,
  * }} `begin` opens a step at a clock: where the eye is, and whether it is a visitor on foot whom people can see (not a film's
- *   camera, nor one in the air). `meet` moves a member's place `at` ({ x, z, yaw, speed }) aside of whoever is in their way and
+ *   camera, nor one in the air); `above` are the metres over the ground of one who goes over as a bird, whom they look up at, 0 for none. `meet` moves a member's place `at` ({ x, z, yaw, speed }) aside of whoever is in their way and
  *   leaves there where they look: `heed` (0 to 1), `heedYaw` and `heedPitch` from where they face; one an alarm or a
  *   surge drives (`driven`) minds nobody. `graze` lets a beast's lowered
  *   head (`at.head`) come up, and walks it out of the way of the visitor and of whoever goes by, and back.
@@ -75,9 +76,10 @@ export function createCrowdCompany({ isBlocked = () => false } = {}) {
     eyeX = 0,
     eyeZ = 0,
     visitor = false,
+    wing = 0, // metres over the ground of a visitor who flies as a bird
     rush = 0; // how much of a fright the visitor's own pace gives, 0 to 1
 
-  function begin(clock, step, x, z, seen) {
+  function begin(clock, step, x, z, seen, above = 0) {
     const was = last;
     last = now;
     now = was;
@@ -90,6 +92,7 @@ export function createCrowdCompany({ isBlocked = () => false } = {}) {
     eyeX = x;
     eyeZ = z;
     visitor = seen;
+    wing = above;
   }
 
   function note(who, x, z, vx, vz, yields) {
@@ -284,6 +287,15 @@ export function createCrowdCompany({ isBlocked = () => false } = {}) {
         pitch = clamp((EYE_LEVEL * (person.s || 1) - EYE_LEVEL) / Math.max(1, eye), -0.3, 0.2);
       }
     }
+    if (wing > 0 && eye < HEED.wing) {
+      const round = Math.abs(cycleDelta(at.yaw, Math.atan2(ex, ez), TAU));
+      if (round < HEED.behind && mood < HEED.often[1]) {
+        on = true;
+        x = ex;
+        z = ez;
+        pitch = -Math.atan2(Math.max(0, wing - EYE_LEVEL), eye);
+      }
+    }
     if (!on && (lookX !== 0 || lookZ !== 0) && mood > 1 - HEED.often[passer ? 1 : 2]) {
       on = true;
       x = lookX;
@@ -408,5 +420,5 @@ export function turnToRegard(chest, head, at) {
     body = clamp(yaw * 0.24, -0.34, 0.34) * heed;
   chest.rotation.y += body;
   head.rotation.y = lerp(head.rotation.y, clamp(yaw - body, -1.05, 1.05), heed);
-  head.rotation.x = lerp(head.rotation.x, clamp(at.heedPitch, -0.35, 0.35), 0.8 * heed);
+  head.rotation.x = lerp(head.rotation.x, clamp(at.heedPitch, -0.75, 0.35), 0.8 * heed);
 }

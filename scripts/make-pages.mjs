@@ -98,7 +98,9 @@ const browserImports = ({ root, pages, isOwn }, workers) => ({
           });
         return named === contents ? null : { contents: named, resolveDir: path.dirname(file) };
       });
-    build.onLoad({ filter: /\/runtime\/workers\/worker-imports\.js$/ }, () => ({ contents: 'export const workerImports = String;' }));
+    build.onLoad({ filter: /\/runtime\/workers\/worker-imports\.js$/ }, () => ({
+      contents: 'export const workerImports = async entry => String(entry);',
+    }));
   },
 });
 

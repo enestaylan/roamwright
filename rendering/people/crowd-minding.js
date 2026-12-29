@@ -109,10 +109,10 @@ export function turnPerson(member, at, t) {
  * @param {(x: number, z: number, space: object) => boolean} options.isBlocked Whether something stands at a place of a space.
  * @returns {{
  *   here: object,
- *   begin: (view: { t: number, dt: number }, eye: { x: number, z: number }, space: object, visitor: boolean) => void,
+ *   begin: (view: { t: number, dt: number }, eye: { x: number, z: number }, space: object, visitor: boolean | { x: number, y: number, z: number }) => void,
  *   mind: (herd: ?object, g: object, snap: boolean, driven: boolean) => void,
  * }} `here` is the one record the updater reuses for each member: its place, pace and look. `begin` opens a step, with whether the
- *   eye is a visitor on foot. `mind` moves `here` aside and turns its look; a member of a herd only lifts its head.
+ *   eye is a visitor on foot, or where one flies as a bird. `mind` moves `here` aside and turns its look; a member of a herd only lifts its head.
  */
 export function createCrowdMinding({ isBlocked }) {
   const here = {
@@ -139,7 +139,9 @@ export function createCrowdMinding({ isBlocked }) {
 
   function begin(view, eye, space, visitor) {
     ground = space;
-    company.begin(view.t, view.dt, eye.x, eye.z, visitor);
+    if (typeof visitor === 'object' && visitor)
+      company.begin(view.t, view.dt, visitor.x, visitor.z, false, Math.max(0.1, visitor.y - space.ground(visitor.x, visitor.z)));
+    else company.begin(view.t, view.dt, eye.x, eye.z, visitor);
   }
 
   function mind(herd, member, snap, driven) {

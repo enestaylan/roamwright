@@ -11,7 +11,7 @@ import { buildFireStair } from './city-attachments.js';
 import { buildAirUnit, buildBalcony, placeBalconies } from './city-balconies.js';
 import { buildBay, placeBays } from './city-bays.js';
 import { pierceWall, roomAt, standOut, useTrim, useWall } from './city-walling.js';
-import { LEVEL, addPane, buildCooler, buildWindow } from './city-window.js';
+import { LEVEL, buildCooler, buildWindow } from './city-window.js';
 
 const NARROW = 1.3; // metres: a column of windows less broad has no balcony and no bay,
 const BLIND = 0.75; // and one less broad than this no window either
@@ -103,16 +103,10 @@ function windowHole(work, wall, plan, storey, bay) {
 }
 
 function buildLoggia(work, wall, plan, storey, bay) {
-  const { walls, glass, dress, level } = work,
+  const { walls, glass, dress } = work,
     { floors, bays } = plan,
     hole = { u0: bays[bay] + 0.18, u1: bays[bay + 1] - 0.18, v0: floors[storey], v1: floors[storey] + plan.storey - 0.3 },
     deep = 1.25;
-  if (level === LEVEL.far) {
-    glass.shade = 0.5;
-    addPane(glass, [hole.u0, hole.u1], [hole.v0 + 1, hole.v1], 0.02, roomAt(work, wall, plan, storey, bay));
-    glass.shade = 1;
-    return hole;
-  }
   useWall(work);
   walls.shade = 0.45;
   walls.recess([hole.u0, hole.u1], [hole.v0, hole.v1], [-deep, 0]);
@@ -154,7 +148,8 @@ export function windowsInWall(work, wall, plan) {
     balconies = street && !narrow && dress.has.balconies && !dress.has.loggias ? placeBalconies(work, places) : [],
     hasBalcony = (k, bay) => balconies.some(({ storey, first, windows }) => k === storey && bay >= first && bay < first + windows),
     isSplit = style.coolers === 'split';
-  for (let k = 0; k + 1 < floors.length; k++) {
+  // from afar the windows are on one face with the wall (city-far-front.js)
+  for (let k = 0; k + 1 < floors.length && level !== LEVEL.far; k++) {
     const holes = [],
       windows = [];
     for (let bay = 0; bay < count && plan.bay >= BLIND; bay++) {
@@ -181,7 +176,7 @@ export function windowsInWall(work, wall, plan) {
       windows.push({ hole, bay, column, french });
     }
     useWall(work);
-    if (level !== LEVEL.far) pierceWall(walls, [0, wall.length], [floors[k], floors[k + 1]], holes, dress.wear);
+    pierceWall(walls, [0, wall.length], [floors[k], floors[k + 1]], holes, dress.wear);
     const over = crownOf(work, street, k, floors.length - 1);
     for (const { hole, bay, column, french } of windows) {
       const pick = ((dress.seed * 7) % 10) / 10,
@@ -192,8 +187,7 @@ export function windowsInWall(work, wall, plan) {
       const luck = chance(k, bay, salt + 4);
       if (!isSplit && luck < 0.22) buildCooler(work, hole);
       // one of two halves hangs beside a window, over the floor below
-      else if (isSplit && luck < 0.3 && level !== LEVEL.far && plan.bay > 1.5 && !onBay(bay, k))
-        buildAirUnit(work, [(hole.u0 + hole.u1) / 2, hole.v0 - 0.74]);
+      else if (isSplit && luck < 0.3 && plan.bay > 1.5 && !onBay(bay, k)) buildAirUnit(work, [(hole.u0 + hole.u1) / 2, hole.v0 - 0.74]);
     }
     for (const { storey: at, first, windows: many, kind, depth, foot, things } of balconies) {
       if (at !== k) continue;

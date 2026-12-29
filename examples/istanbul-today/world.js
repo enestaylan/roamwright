@@ -152,7 +152,7 @@ async function build(world) {
     { shrubBatchMaterial: leafy } = createSmallPlants({ seed, ...sway }),
     material = batch => putUnderLamps(leafy(batch), { uNight, uLampMap, uLampRect, uLampColour }, ANY_WORLD);
   createPlantBeds({ material, seed }).standRows(group, planting(hill.heightAt));
-  const trees = createStreetTrees({ trees: quarter.fittings.trees, group, uniforms, models: await grown });
+  const trees = createStreetTrees({ trees: quarter.fittings.trees, group, uniforms, models: await grown, crowns: world.spaces.crowns });
   lightStreets(uniforms, {
     items: quarter.fittings.items,
     houses: quarter.houses,

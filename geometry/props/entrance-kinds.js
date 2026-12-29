@@ -50,6 +50,12 @@ export const ENTRANCE = {
       board: { part: noticeBoard, stands: true, roofed: true, of: 'wood', frame: 0x5a4330, surface: 0x7a5f42, rim: 0.05, full: 0.5 },
     },
   },
+  noticeStand: {
+    takesRoom: ({ wide = 1.5, high = 1.2 }) => ({ wide: wide + 0.3, deep: 0.5, high: high + 1 }),
+    title: 'Notice board on posts of steel, for a hall',
+    usual: { wide: 1.5 },
+    recipe: { board: { part: noticeBoard, stands: true, of: 'iron', frame: 0x8b9094, surface: 0xb08a5c, rim: 0.04, full: 0.8 } },
+  },
   doormat: { title: 'Door mat', bars: false, recipe: { mat: { part: doormat } } },
   coolingBox: {
     takesRoom: ({ wide = 0.8, high = 0.55 }) => ({ wide: wide + 0.18, deep: 0.43, high, back: 0 }),
