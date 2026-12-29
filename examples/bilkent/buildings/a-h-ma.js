@@ -388,6 +388,7 @@ export default {
   name: 'İktisadi, İdari ve Sosyal Bilimler Fakültesi (A, H, MA)',
   ...{ at: [20, 150], y: 5.1, turn: -0.05 },
   outline: [...ALL, ...SOUTH, ...WEST],
+  grounded: true, // the lowest storey lies under A alone
   style: {
     ...dressedAs(TRADE, ['wonCup', 'book', 'globe', 'books', 'openBook']),
     wall: { surface: 'paint', colour: 0xf0eee9, wear: 0.1, skirting: { colour: 0x8f8c82, surface: 'granite' } },
@@ -744,7 +745,8 @@ export const around = {
     { thing: 'doorCanopy', wide: 2.6, deep: 1.5, high: 2.6, thick: 0.3, posts: 0, lamps: 1, color: 0x4b4640, places: [[34.2, -22.7, 0]] },
   ],
   // the narrow court between T and A is level at its door
-  aprons: [{ outline: [[0.5, -38.2], [-7.6, -38.2], [-7.6, -31.2], [0.5, -31.2]], y: 0 }], // prettier-ignore
+  // along the wall to the door of T; the steps go down in the crook
+  aprons: [{ outline: [[0.5, -38.2], [-8.4, -38.2], [-8.4, -34.9], [-1.1, -34.9], [-1.1, -31.2], [0.5, -31.2]], y: 0 }], // prettier-ignore
   ways: [
     {
       line: [

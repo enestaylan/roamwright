@@ -46,12 +46,13 @@ export const lampsOf = items =>
  *   (`planQuarter(...).fittings.items`).
  * @param {readonly object[]} [town.houses=[]] Its houses (`planQuarter(...).houses`), whose shops and halls shine out.
  * @param {readonly import('../../math/light/lamp-texels.js').Glow[]} [town.more=[]] Whatever else of its own a world lights the ground with.
+ * @param {number} [town.strength=1] How many times as bright as a street's usual ones the lamps are.
  * @param {number} [town.reach=27] How far a lamp's light reaches over the ground, metres.
  */
-export function lightStreets(uniforms, { items, houses = [], more = [], reach = REACH }) {
+export function lightStreets(uniforms, { items, houses = [], more = [], strength = 1, reach = REACH }) {
   const lamps = lampsOf(items).map(({ x, z, high, kind }) => ({
       ...{ x, z, height: Math.max(2.4, high * SHADED), reach },
-      strength: kind === 'lamp' ? 1 : 0.9,
+      strength: strength * (kind === 'lamp' ? 1 : 0.9),
     })),
     shelters = items
       .filter(({ kind, long = STOP_FORM.long, lit = true }) => kind === 'stop' && long > 0 && lit)

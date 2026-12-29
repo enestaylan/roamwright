@@ -1,0 +1,42 @@
+// A closed house from one row: on its own outline and the land under it, shut, with a front of its own where a stretch of its wall says so.
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { floorOnSlope, houseBody } from '../geometry/premises/house-body.js';
+import { readBuilding } from '../geometry/premises/building-plan.js';
+
+const windows = { every: 3, width: 1.2, sill: 0.9, head: 2.3 },
+  looks = {
+    flats: { windows, crown: { kind: 'parapet', high: 0.4 } },
+    grid: { windows: { ...windows, every: 40 }, only: [0] },
+    deep: { windows: { ...windows, every: 6 }, isBelow: true },
+  },
+  points = [[100, 20], [100, 32], [130, 32], [130, 20]], // prettier-ignore
+  groundAt = (x, z) => (z - 20) * 0.25,
+  row = { points, name: 'Block', storeys: [3, 3, 3], colour: 0xffffff, look: 'flats' };
+
+test('it stands where the map has it, its floor by the land under it, with a door it was given or one in its longest wall', () => {
+  const plan = houseBody(row, { looks, groundAt }),
+    building = readBuilding(plan);
+  assert.deepEqual(plan.at, [100, 20]);
+  assert.equal(plan.y, floorOnSlope(points, groundAt));
+  assert.ok(plan.y > 0 && plan.y < 3);
+  const [door] = building.doors.filter(({ isOuter }) => isOuter);
+  assert.ok(door.barred);
+  assert.ok(Math.abs(door.x - 15) < 0.01, 'in the middle of a long wall');
+  const told = readBuilding(houseBody({ ...row, y: 7, doors: [[100, 26]] }, { looks, groundAt }));
+  assert.equal(told.y, 7);
+  assert.ok(Math.abs(told.doors[0].x) < 0.5 && Math.abs(told.doors[0].z - 6) < 0.01);
+});
+
+test('a stretch of its wall has a front of its own, on the storeys it is told', () => {
+  const holesOf = look => {
+    const { fronts } = readBuilding(
+        houseBody({ ...row, cellars: 1, fronts: [{ from: [100, 32], to: [130, 32], look }] }, { looks, groundAt }),
+      ),
+      front = fronts.find(({ from, to }) => from[1] === 12 && to[1] === 12);
+    return front.holes.filter(({ kind }) => kind === 'window').map(({ storey }) => storey);
+  };
+  assert.equal(new Set(holesOf('grid')).size, 1, 'one storey alone');
+  assert.ok(new Set(holesOf('deep')).size >= 3, 'down into the cellar');
+  assert.throws(() => houseBody({ ...row, fronts: [{ from: [1, 1], to: [130, 32], look: 'grid' }] }, { looks, groundAt }), /no corner/);
+});
