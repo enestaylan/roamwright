@@ -1972,6 +1972,25 @@ pipelines.enqueue();
 await pipelines.flush();
 ```
 
+## A first frame that waits for no shader and no pipeline
+
+`createSceneWarmup` of `rendering/loading/scene-warmup.js`. All that a graphics card has to make for a scene before its first frame, in one: the programs of what stands in it, compiled again as more is built, and the pipelines each draw of them needs, handed to the card one by one behind the loading bar.
+
+```js
+import { createSceneWarmup } from 'roamwright/rendering/loading/scene-warmup.js';
+import { createShaderWarmup } from 'roamwright/rendering/loading/shader-warmup.js';
+import { createFirstUse } from 'roamwright/runtime/loading/first-use.js';
+
+const { putToUse, useProgram } = createFirstUse({ renderer }),
+  shaders = createShaderWarmup({ renderer, scene, camera, useProgram, onReady: () => warm.onLinked() }),
+  warm = createSceneWarmup({ renderer, scene, camera, shaders, putToUse, useProgram });
+warm.beginWarm(); // as the first parts of the land stand
+warm.warmPipelines({ cull: false });
+await warm.finishPipelineWarmup(); // now the first frame waits for none of them
+```
+
+**Gives back:** `warmShaders(roots, { blocking })` compiles what was built and promises when it is in use; `beginWarm()` begins with the whole scene, and again every 150 ms until the end of the warm-up, so that what a long step has built so far links while it builds the rest. `warmPipelines(options)` queues what the scene is drawn with, as `enqueue` of `createPipelineWarmup` takes them, and `warmPostPipelines()` the passes'; both give how many. `onLinked()` hands over what has just linked. `finishPipelineWarmup()` promises when all of the queue is on the card, `stopPipelineWarmup()` leaves the rest, for the first frame is about to be drawn; `pipelinesBusy()` whether any waits. `drawPipelinesNow(roots)` draws things and their shadows into a pixel now, hidden as they may be, and promises when the card has.
+
 ## A first guess at what a device can draw
 
 `createDeviceQuality` of `runtime/device/device-quality.js`. The first guess at how much a device can draw, made before any frame is timed, and the choices that follow from it: the presets offered, how the picture is finished, when the ground is drawn.
@@ -3197,7 +3216,7 @@ import { createHandOver } from 'roamwright/runtime/workers/hand-over.js';
 const handOver = createHandOver({ painted: () => new Promise(requestAnimationFrame), frameShare: () => 2e6 });
 ```
 
-**Shown by:** [from-map.js](../../examples/from-map.js).
+**Gives back:** The share, in bytes: `frameShare()` is all of it, `shareLeft()` what is left, `frameFull()` whether none is; `countHanded(bytes)` takes from it, `nextShare(paint)` promises the next frame's, and `frameDrawn()`, after each frame, gives it. The work: `handToCard(roots, signal)` promises when all of `roots` is on the card; `paced(steps, signal)` runs a generator that yields the bytes it wrote at each step, a share a frame, and `drain(steps, signal)` runs one to its end at once. `heldBytes(geometry)` is what a geometry has still to hand over, `hasPending()` whether any work waits, `anyFrameDrawn()` whether a frame has been drawn yet, and `framesDrawn()` how many, for work worth doing once a drawn frame and not at every step of the world. **Shown by:** [from-map.js](../../examples/from-map.js).
 
 ## A lathe, a milling machine or a grinder for a machine shop
 
@@ -8579,6 +8598,21 @@ const atlas = createTreeImpostorAtlas([new THREE.ConeGeometry(1.4, 6)]); // a ro
 
 **Gives back:** Baked impostor atlas `{ texture, speciesTexture, mipmaps, width, height, tileSize, headings, columns, rowsPerColumn, species, dispose }`.
 
+## One table of what every level of quality draws with on each device
+
+`createQualityLevels` of `runtime/device/quality-levels.js`. All the levels of quality of a world on the device it is shown on, in one table: what each draws with, the steps Automatic goes between them, and the level this browser keeps.
+
+```js
+import { createQualityLevels } from 'roamwright/runtime/device/quality-levels.js';
+
+const boats = { name: 'boats', words: 'boats', settings: [{ boats: 40 }, { boats: 12 }], down: [{ card: 1, script: 0.2, loss: 2 }] },
+  levels = createQualityLevels({ name: 'harbour', desk: { steps: [boats] }, whole: { ultra: { boats: 200 } } });
+levels.figuresOf('medium'); // { boats: 12 }: what a level draws with
+levels.store.keptChoice(); // the level a visitor picked on a former visit, or null
+```
+
+**Gives back:** `figuresOf(level)`; `presets` by name and `steps`, the parts here; `ladder` for `createQualityFit`, null without steps; `store`; `reduced(level)` in words; `start` and `full`, the places on the steps a tool begins at and measures against, and `figuresAt(place, under)`, what such a place draws with, over the preset `under`; `opensDirect()`, whether this page may open with its picture drawn straight on the canvas, which then has to be smooth itself: only a preset with `post` needs none.
+
 ## One wall of a large building, its windows with their bars, its piers and its crown
 
 `buildFront` of `geometry/premises/front-faces.js`. The faces of a large building's wall as it is seen from outside: the wall round its holes, the bars of its windows, panels, ledges, piers, fins, its foot and its crown (`planFront` plans the holes). Behind the holes is nothing: a room's own walls (`buildCell`) meet them from within, and the panes are told by where they stand, for whoever draws them painted or clear. Worker-safe.
@@ -8841,7 +8875,7 @@ quality.settle(); // once the first pictures have been drawn: from here the fram
 const loop = createFrameLoop({ step, render, fit: quality.timing });
 ```
 
-**Gives back:** `start()`, `settle()`, `rest()` after a resize; `timing` for `createFrameLoop`; `getName()`, `getLevel()` with its figures, and `levelNow()`, which names a ladder's too; `suggestedQuality()`, `recommendedQuality()`, `chosenQuality()`, `chooseQuality(name | null)` and `reducedNow()`, for `qualitySetting`; `cardTime()`; `hold(who, held)`; `store`; `byHand`: the steps of the ladder, where this device `start`s on them and what is `full`, and `use(place, share)`, which draws with any place on them, for a tool that measures what each gains and loses (`createWorldTable`).
+**Gives back:** `start()`, `settle()`, `rest()` after a resize; `timing` for `createFrameLoop`; `getName()`, `getLevel()` with its figures, and `levelNow()`, which names a ladder's too; `suggestedQuality()`, `recommendedQuality()`, `chosenQuality()`, `chooseQuality(name | null)` and `reducedNow()`, for `qualitySetting`; `cardTime()`; `hold(who, held)`; `store`; `byHand`, as `createLevelFit` gives it, for a tool that measures what each part gains and loses (`createWorldTable`).
 
 ## Reed walls and thatch for a hut
 
@@ -10357,6 +10391,24 @@ const body = new HideBuilder();
 chain(body, [[0.04, 0.2, 0.3], [0.1, 0.3, 0.45], [0.12, 0.26, 0.6]], [0.008, 0.005, 0.002], { color: [0.05, 0.03, 0.02] }); // a feeler
 beadEyes(body, [[0.05, 0.2, 0.32, 0.015]]); // on both sides
 ```
+
+## The level of quality that this graphics card holds, and the visitor's own over it
+
+`createLevelFit` of `rendering/picture/level-fit.js`. Puts the levels of a world to use on the graphics card at hand: a first guess of what it can draw, its frames timed and the level moved until they hold, and the visitor's own pick over it all.
+
+```js
+import { createLevelFit } from 'roamwright/rendering/picture/level-fit.js';
+import { DESK_STEPS, QUALITY_LEVELS } from 'roamwright/rendering/world/world-quality.js';
+import { createQualityLevels } from 'roamwright/runtime/device/quality-levels.js';
+
+const levels = createQualityLevels({ name: 'harbour', desk: { steps: DESK_STEPS }, whole: { ultra: QUALITY_LEVELS.ultra } }),
+  fit = createLevelFit({ levels, renderer, camera, post, draw: (figures, { name }) => console.log(name, figures.shadow) });
+fit.startQuality(); // before the first picture
+fit.settleQuality(); // once the first pictures have been drawn: from here the frames are timed
+fit.chooseQuality('ultra'); // the visitor's pick, kept for the next visit; null follows the device again
+```
+
+**Gives back:** All that `createQualityFit` gives, and: `start()`, which draws at the level held or found; `applyQuality(level, { byItself })`; `deviceQuality()`, the guess, and `drawnInSoftware()`; `reducedNow()`, in words, what is less than High's now; `timing` for `createFrameLoop`, nothing where the level is held; `byHand`: the `steps`, where this device `start`s on them, what is `full`, and `use(place, share)`, which draws with any place on them at a share of each side of the picture's size, for a tool that measures what each gains and loses; `withSize(resize, sizes)` is the same with one step more, the shares of each side that the world is drawn at, for a device whose levels never give that up.
 
 ## The light of lamps on a town's walls by night
 

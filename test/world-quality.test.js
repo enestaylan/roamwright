@@ -64,8 +64,8 @@ test('a phone opens at Medium, with every part at its least, and says what is re
   const { quality, seen, sun, shadowCfg } = world(t, { device: PHONE });
   assert.equal(seen.name, 'medium');
   assert.equal(sun.shadow.mapSize.x, leastOf('shadow').shadow);
-  assert.equal(shadowCfg.every, leastOf('shadow').every);
-  assert.equal(seen.screen, leastOf('size').screen);
+  assert.equal(shadowCfg.every, leastOf('shadow').shadowEvery);
+  assert.equal(seen.screen, leastOf('size').drawScale);
   assert.equal(seen.clouds, leastOf('air').clouds);
   assert.equal(quality.reducedNow()[0], 'size of the picture');
   assert.equal(quality.reducedNow().length, GIVEN_UP);
@@ -114,7 +114,8 @@ test('a desk opens on High with everything whole, and gives up one part at a tim
     first = givenUp(orders.card.at(-2));
   assert.deepEqual(first, ['shadows'], 'shadows drawn every other frame go first: it gains a frame and is not seen');
   for (const { settings } of DESK_STEPS)
-    for (const figures of settings) assert.ok(!('screen' in figures) && !('world' in figures), "no part makes a desk's picture smaller");
+    for (const figures of settings)
+      assert.ok(!('drawScale' in figures) && !('worldScale' in figures), "no part makes a desk's picture smaller");
 });
 
 test("a desk's Medium is the last setting of every part, and a world's own part comes with both presets", t => {
@@ -125,8 +126,8 @@ test("a desk's Medium is the last setting of every part, and a world's own part 
   quality.chooseQuality('medium');
   assert.equal(seen.level.mirror, false);
   for (const [key, value] of Object.entries(last)) assert.equal(seen.level[key], value, key);
-  assert.equal(seen.post.bloomEvery, last.glowEvery);
-  assert.equal(seen.post.aoEnabled, last.occlusion);
+  assert.equal(seen.post.bloomEvery, last.bloomEvery);
+  assert.equal(seen.post.aoEnabled, last.aoEnabled);
 });
 
 // The figures of every level a page may take by itself, as a world of the engine gets them, with the order Automatic goes in.
@@ -154,7 +155,7 @@ test('Low, Medium, High and what Automatic has between them are what they were: 
       .update(JSON.stringify(figuresOn(aim)))
       .digest('hex')
       .slice(0, 16);
-  assert.deepEqual([print('performance'), print('quality')], ['5f964a02c5fd177e', 'ee0a3bb0aa9a55ef']);
+  assert.deepEqual([print('performance'), print('quality')], ['fceea55da709c67f', '3b904c67ac23d621']);
 });
 
 test('Ultra has every figure of the levels, none at less than High, and Automatic never takes it', () => {

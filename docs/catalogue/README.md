@@ -279,6 +279,7 @@ What a whole is put together from: a hand, a garment, a wall, a floor, a wheel. 
 - [a figure, a mark or a stain painted on a tree, a post or a column](part.md#a-figure-a-mark-or-a-stain-painted-on-a-tree-a-post-or-a-column): `roundPaint`
 - [a fireplace in a hall, a kitchen or an inn, with its mantel and its hood](part.md#a-fireplace-in-a-hall-a-kitchen-or-an-inn-with-its-mantel-and-its-hood): `chimneyBreast`
 - [a first frame that does not wait for the card to build what draws it](part.md#a-first-frame-that-does-not-wait-for-the-card-to-build-what-draws-it): `createPipelineWarmup`
+- [a first frame that waits for no shader and no pipeline](part.md#a-first-frame-that-waits-for-no-shader-and-no-pipeline): `createSceneWarmup`
 - [a first guess at what a device can draw](part.md#a-first-guess-at-what-a-device-can-draw): `createDeviceQuality`
 - [a first visit's compiling measured again on a browser that knows the page](part.md#a-first-visits-compiling-measured-again-on-a-browser-that-knows-the-page): `renewShaders`
 - [a fish of my own](part.md#a-fish-of-my-own): `fishKind`
@@ -735,6 +736,7 @@ What a whole is put together from: a hand, a garment, a wall, a floor, a wheel. 
 - [one person of my own in clothes of today: shirts, trousers, jackets and coats, cut as I say](part.md#one-person-of-my-own-in-clothes-of-today-shirts-trousers-jackets-and-coats-cut-as-i-say): `todaysGarments`
 - [one person who looks at whoever comes near, greets them, and looks about while nobody does](part.md#one-person-who-looks-at-whoever-comes-near-greets-them-and-looks-about-while-nobody-does): `createAttention`
 - [one picture of many trees from every side, for woods far off](part.md#one-picture-of-many-trees-from-every-side-for-woods-far-off): `createTreeImpostorAtlas`
+- [one table of what every level of quality draws with on each device](part.md#one-table-of-what-every-level-of-quality-draws-with-on-each-device): `createQualityLevels`
 - [one wall of a large building, its windows with their bars, its piers and its crown](part.md#one-wall-of-a-large-building-its-windows-with-their-bars-its-piers-and-its-crown): `buildFront`
 - [one wide still mesh of which only what is in view is drawn](part.md#one-wide-still-mesh-of-which-only-what-is-in-view-is-drawn): `tiledMesh`
 - [only the rooms drawn that can be seen, through doors and windows](part.md#only-the-rooms-drawn-that-can-be-seen-through-doors-and-windows): `createRoomSight`
@@ -855,6 +857,7 @@ What a whole is put together from: a hand, a garment, a wall, a floor, a wheel. 
 - [the land made to come up to every door of a house, and paths that begin at its steps](part.md#the-land-made-to-come-up-to-every-door-of-a-house-and-paths-that-begin-at-its-steps): `doorsOut`
 - [the largest box in a room of any outline, and its bays](part.md#the-largest-box-in-a-room-of-any-outline-and-its-bays): `boxesOfRoom`
 - [the legs, feelers, eyes and hairs of an animal in a shell](part.md#the-legs-feelers-eyes-and-hairs-of-an-animal-in-a-shell): `chain`
+- [the level of quality that this graphics card holds, and the visitor's own over it](part.md#the-level-of-quality-that-this-graphics-card-holds-and-the-visitors-own-over-it): `createLevelFit`
 - [the light of lamps on a town's walls by night](part.md#the-light-of-lamps-on-a-towns-walls-by-night): `createLampWashMaterial`
 - [the light of screens and large signs on a street, in their own colours](part.md#the-light-of-screens-and-large-signs-on-a-street-in-their-own-colours): `createScreenLight`
 - [the lines of a playing court on a floor or a yard, by the measures of its game, or of a ring to fight in](part.md#the-lines-of-a-playing-court-on-a-floor-or-a-yard-by-the-measures-of-its-game-or-of-a-ring-to-fight-in): `courtPlan`
@@ -1380,6 +1383,7 @@ What stands round the world on the screen: its keys, its search, its panels.
 - [a page that measures itself on a phone, or wherever no tool reaches](page.md#a-page-that-measures-itself-on-a-phone-or-wherever-no-tool-reaches): `runSelfProbe`
 - [a page that says it is loading, and helps itself when a script does not come](page.md#a-page-that-says-it-is-loading-and-helps-itself-when-a-script-does-not-come): `bootScripts`
 - [a page with map, search, settings and controls, all at once](page.md#a-page-with-map-search-settings-and-controls-all-at-once): `createWorldPage`
+- [a page's own errors and warnings, kept without asking anyone](page.md#a-pages-own-errors-and-warnings-kept-without-asking-anyone): `createPageLog`
 - [a panel over the world that opens with a key and shuts with Esc](page.md#a-panel-over-the-world-that-opens-with-a-key-and-shuts-with-esc): `createPanelFrame`
 - [a panel that is fetched when it first opens, with the wait told and a failure too](page.md#a-panel-that-is-fetched-when-it-first-opens-with-the-wait-told-and-a-failure-too): `createFetchedPanel`
 - [a part of the page that is fetched when it is first used](page.md#a-part-of-the-page-that-is-fetched-when-it-is-first-used): `createFetchedPart`
@@ -1393,6 +1397,7 @@ What stands round the world on the screen: its keys, its search, its panels.
 - [a timeline of a world's events, in an article or on a page](page.md#a-timeline-of-a-worlds-events-in-an-article-or-on-a-page): `createTimeline`
 - [a title of the page's own markup that leads into the world](page.md#a-title-of-the-pages-own-markup-that-leads-into-the-world): `createTitleWays`
 - [a title page in the page's own markup, there before any script](page.md#a-title-page-in-the-pages-own-markup-there-before-any-script): `titleHtml`
+- [a title that offers several lands and brings the visitor into the one they choose](page.md#a-title-that-offers-several-lands-and-brings-the-visitor-into-the-one-they-choose): `createTitleLands`
 - [a title that tells how the world is made and goes over into it](page.md#a-title-that-tells-how-the-world-is-made-and-goes-over-into-it): `createWorldTitle`
 - [a tool or a journey that goes on once something else has happened](page.md#a-tool-or-a-journey-that-goes-on-once-something-else-has-happened): `until`
 - [a visitor set down facing what they came to see](page.md#a-visitor-set-down-facing-what-they-came-to-see): `sceneMarkersIn`
@@ -1404,6 +1409,7 @@ What stands round the world on the screen: its keys, its search, its panels.
 - [a world's page on a phone, held either way](page.md#a-worlds-page-on-a-phone-held-either-way): `standOnStage`
 - [a world's title and its drawn background, there before the world's script](page.md#a-worlds-title-and-its-drawn-background-there-before-the-worlds-script): `openTitle`
 - [an arrival whose first view is whole when the dark lifts](page.md#an-arrival-whose-first-view-is-whole-when-the-dark-lifts): `stageArrival`
+- [an even rate of frames at any level of quality](page.md#an-even-rate-of-frames-at-any-level-of-quality): `createLevelPace`
 - [an even rate of frames on a device that cannot always keep up](page.md#an-even-rate-of-frames-on-a-device-that-cannot-always-keep-up): `createSteadyFrames`
 - [an open page that takes up a new build without disturbing the visitor](page.md#an-open-page-that-takes-up-a-new-build-without-disturbing-the-visitor): `extractBuildId`
 - [coasts, mountains and woods on the sheet of a whole world](page.md#coasts-mountains-and-woods-on-the-sheet-of-a-whole-world): `createAtlasRelief`
@@ -1412,6 +1418,7 @@ What stands round the world on the screen: its keys, its search, its panels.
 - [figures on the screen that cost the page nothing to draw](page.md#figures-on-the-screen-that-cost-the-page-nothing-to-draw): `attachPerfBoxWorker`
 - [films: the camera flies its own way while lines are read](page.md#films-the-camera-flies-its-own-way-while-lines-are-read): `createWorldFilms`
 - [going from one land to another, each a page of its own](page.md#going-from-one-land-to-another-each-a-page-of-its-own): `createCrossing`
+- [links that open over the page that shows, with an address of their own](page.md#links-that-open-over-the-page-that-shows-with-an-address-of-their-own): `openSiteLinks`
 - [loading: the visitor sees what is being made and how far it has come](page.md#loading-the-visitor-sees-what-is-being-made-and-how-far-it-has-come): `createLoadingBar`
 - [long texts that are fetched after the page has shown](page.md#long-texts-that-are-fetched-after-the-page-has-shown): `holdBack`
 - [meeting the one who was looked for: from how far, past whom, on a roof or in the air](page.md#meeting-the-one-who-was-looked-for-from-how-far-past-whom-on-a-roof-or-in-the-air): `standRange`
@@ -1422,6 +1429,7 @@ What stands round the world on the screen: its keys, its search, its panels.
 - [names over the world that keep clear of the buttons](page.md#names-over-the-world-that-keep-clear-of-the-buttons): `createHudRoom`
 - [numbers of a world side by side, as text a build can write](page.md#numbers-of-a-world-side-by-side-as-text-a-build-can-write): `chartHtml`
 - [one bar and one count over all that is done until the visitor stands where they chose to go](page.md#one-bar-and-one-count-over-all-that-is-done-until-the-visitor-stands-where-they-chose-to-go): `createArrivalCount`
+- [one loading bar for all the jobs of an arrival](page.md#one-loading-bar-for-all-the-jobs-of-an-arrival): `createPageProgress`
 - [one way for tools and tests to find a world's scenes and places](page.md#one-way-for-tools-and-tests-to-find-a-worlds-scenes-and-places): `sceneInGroup`
 - [pages that a search engine finds and describes](page.md#pages-that-a-search-engine-finds-and-describes): `describePage`
 - [places that stand only at some chapters of a story](page.md#places-that-stand-only-at-some-chapters-of-a-story): `standsAt`
