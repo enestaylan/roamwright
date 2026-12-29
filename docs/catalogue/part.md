@@ -464,7 +464,7 @@ beastSkull(into, { at: neck.at, long: 0.5, horns: 0.35 });
 
 ## A book, a laptop, a sandwich or a tray for whoever sits there
 
-`pastimeThing` of `geometry/people/pastime-things.js`. What people have in their hands and laps as they rest (motion/people/pastimes.js), as small light bodies of which a crowd has many: a book that lies open, a notebook with a pen, a laptop, a ring of bread, a paper cup, a meal on its tray, a bag set down on the ground. Each lies with its middle in the origin, its reader at -z.
+`pastimeThing` of `geometry/people/pastime-things.js`. What people have in their hands and laps as they rest (motion/people/pastimes.js), as small light bodies of which a crowd has many: a book that lies open, a notebook and a pen, a laptop, a ring of bread, a paper cup, a meal on its tray, a bag set down on the ground. Each lies with its middle in the origin, its reader at -z.
 
 ```js
 import * as THREE from 'three';
@@ -1997,6 +1997,25 @@ pipelines.enqueue();
 await pipelines.flush();
 ```
 
+## A first frame that waits for no shader and no pipeline
+
+`createSceneWarmup` of `rendering/loading/scene-warmup.js`. All that a graphics card has to make for a scene before its first frame, in one: the programs of what stands in it, compiled again as more is built, and the pipelines each draw of them needs, handed to the card one by one behind the loading bar.
+
+```js
+import { createSceneWarmup } from 'roamwright/rendering/loading/scene-warmup.js';
+import { createShaderWarmup } from 'roamwright/rendering/loading/shader-warmup.js';
+import { createFirstUse } from 'roamwright/runtime/loading/first-use.js';
+
+const { putToUse, useProgram } = createFirstUse({ renderer }),
+  shaders = createShaderWarmup({ renderer, scene, camera, useProgram, onReady: () => warm.onLinked() }),
+  warm = createSceneWarmup({ renderer, scene, camera, shaders, putToUse, useProgram });
+warm.beginWarm(); // as the first parts of the land stand
+warm.warmPipelines({ cull: false });
+await warm.finishPipelineWarmup(); // now the first frame waits for none of them
+```
+
+**Gives back:** `warmShaders(roots, { blocking })` compiles what was built and promises when it is in use; `beginWarm()` begins with the whole scene, and again every 150 ms until the end of the warm-up, so that what a long step has built so far links while it builds the rest. `warmPipelines(options)` queues what the scene is drawn with, as `enqueue` of `createPipelineWarmup` takes them, and `warmPostPipelines()` the passes'; both give how many. `onLinked()` hands over what has just linked. `finishPipelineWarmup()` promises when all of the queue is on the card, `stopPipelineWarmup()` leaves the rest, for the first frame is about to be drawn; `pipelinesBusy()` whether any waits. `drawPipelinesNow(roots)` draws things and their shadows into a pixel now, hidden as they may be, and promises when the card has.
+
 ## A first guess at what a device can draw
 
 `createDeviceQuality` of `runtime/device/device-quality.js`. The first guess at how much a device can draw, made before any frame is timed, and the choices that follow from it: the presets offered, how the picture is finished, when the ground is drawn.
@@ -3222,7 +3241,7 @@ import { createHandOver } from 'roamwright/runtime/workers/hand-over.js';
 const handOver = createHandOver({ painted: () => new Promise(requestAnimationFrame), frameShare: () => 2e6 });
 ```
 
-**Shown by:** [from-map.js](../../examples/from-map.js).
+**Gives back:** The share, in bytes: `frameShare()` is all of it, `shareLeft()` what is left, `frameFull()` whether none is; `countHanded(bytes)` takes from it, `nextShare(paint)` promises the next frame's, and `frameDrawn()`, after each frame, gives it. The work: `handToCard(roots, signal)` promises when all of `roots` is on the card; `paced(steps, signal)` runs a generator that yields the bytes it wrote at each step, a share a frame, and `drain(steps, signal)` runs one to its end at once. `heldBytes(geometry)` is what a geometry has still to hand over, `hasPending()` whether any work waits, `anyFrameDrawn()` whether a frame has been drawn yet, and `framesDrawn()` how many, for work worth doing once a drawn frame and not at every step of the world. **Shown by:** [from-map.js](../../examples/from-map.js).
 
 ## A lathe, a milling machine or a grinder for a machine shop
 
@@ -5102,6 +5121,8 @@ buildStop(faces); // of glass and steel, with a poster at its end
 buildStop(faces, { long: 3, back: 'boards', roof: 'arched', poster: false, paint: [0.02, 0.09, 0.05] }); // of timber, in a village
 buildStop(faces, { long: 0 }); // a post with a plate
 ```
+
+**Shown by:** [bilkent/stops.js](../../examples/bilkent/stops.js).
 
 ## A shield, to lean, lie or hang by itself
 
@@ -8073,6 +8094,19 @@ scene.add(hair.mesh);
 
 **Gives back:** The mesh, in the measure and from the origin of `head`, to be added beside it (without one: metres, from the middle of the head at the height of its pupils); `scalpAt` how thick hair stands over a point of the engine's head (millimetres); `shadeScalp` tints the colours of a head (three linear numbers a point) where hair stands on it, so that no bare skin shows between the locks; `dispose` lets its arrays go. **Ends:** `dispose()`.
 
+## Hands that hold a book, a cup, a telephone, a ring of bread, a pen
+
+`fingersAbout` of `motion/people/pastime-grasps.js`. How a hand holds what somebody reads, drinks or eats: told once for a kind of thing, it says where the arm brings the hand for the thing to be in its place, where the thing hangs on a hand that carries it away, and how each finger lies: a book's cover on the fingers and the thumb on its page, a telephone in the palm, a cup in the fist, the fingers' ends on the keys. So hand and thing are never told apart, and never come apart.
+
+```js
+import { GRASPS, fingersAbout } from 'roamwright/motion/people/pastime-grasps.js';
+import { handOf } from 'roamwright/motion/people/figure-fingers.js';
+
+const pose = fingersAbout(handOf(), GRASPS.page, 0.4); // the hand at the edge of an open book
+```
+
+**Gives back:** The pose.
+
 ## Hands that open or close by themselves, a giant's or a statue's, many at one draw
 
 `createOpeningHands` of `rendering/effects/opening-hands.js`. Hands that open and close, one or a hundred at a draw: a giant's that reach out of the sea, a statue's that wakes, the dead's in a crypt. They are the engine's sculpted hand and arm (hand-part.js, arm-part.js), bent on the graphics card from one grip to another, so that a finger turns at its joints and keeps its length.
@@ -8642,6 +8676,21 @@ const atlas = createTreeImpostorAtlas([new THREE.ConeGeometry(1.4, 6)]); // a ro
 
 **Gives back:** Baked impostor atlas `{ texture, speciesTexture, mipmaps, width, height, tileSize, headings, columns, rowsPerColumn, species, dispose }`.
 
+## One table of what every level of quality draws with on each device
+
+`createQualityLevels` of `runtime/device/quality-levels.js`. All the levels of quality of a world on the device it is shown on, in one table: what each draws with, the steps Automatic goes between them, and the level this browser keeps.
+
+```js
+import { createQualityLevels } from 'roamwright/runtime/device/quality-levels.js';
+
+const boats = { name: 'boats', words: 'boats', settings: [{ boats: 40 }, { boats: 12 }], down: [{ card: 1, script: 0.2, loss: 2 }] },
+  levels = createQualityLevels({ name: 'harbour', desk: { steps: [boats] }, whole: { ultra: { boats: 200 } } });
+levels.figuresOf('medium'); // { boats: 12 }: what a level draws with
+levels.store.keptChoice(); // the level a visitor picked on a former visit, or null
+```
+
+**Gives back:** `figuresOf(level)`; `presets` by name and `steps`, the parts here; `ladder` for `createQualityFit`, null without steps; `store`; `reduced(level)` in words; `start` and `full`, the places on the steps a tool begins at and measures against, and `figuresAt(place, under)`, what such a place draws with, over the preset `under`; `opensDirect()`, whether this page may open with its picture drawn straight on the canvas, which then has to be smooth itself: only a preset with `post` needs none.
+
 ## One wall of a large building, its windows with their bars, its piers and its crown
 
 `buildFront` of `geometry/premises/front-faces.js`. The faces of a large building's wall as it is seen from outside: the wall round its holes, the bars of its windows, panels, ledges, piers, fins, its foot and its crown (`planFront` plans the holes). Behind the holes is nothing: a room's own walls (`buildCell`) meet them from within, and the panes are told by where they stand, for whoever draws them painted or clear. Worker-safe.
@@ -8904,7 +8953,7 @@ quality.settle(); // once the first pictures have been drawn: from here the fram
 const loop = createFrameLoop({ step, render, fit: quality.timing });
 ```
 
-**Gives back:** `start()`, `settle()`, `rest()` after a resize; `timing` for `createFrameLoop`; `getName()`, `getLevel()` with its figures, and `levelNow()`, which names a ladder's too; `suggestedQuality()`, `recommendedQuality()`, `chosenQuality()`, `chooseQuality(name | null)` and `reducedNow()`, for `qualitySetting`; `cardTime()`; `hold(who, held)`; `store`; `byHand`: the steps of the ladder, where this device `start`s on them and what is `full`, and `use(place, share)`, which draws with any place on them, for a tool that measures what each gains and loses (`createWorldTable`).
+**Gives back:** `start()`, `settle()`, `rest()` after a resize; `timing` for `createFrameLoop`; `getName()`, `getLevel()` with its figures, and `levelNow()`, which names a ladder's too; `suggestedQuality()`, `recommendedQuality()`, `chosenQuality()`, `chooseQuality(name | null)` and `reducedNow()`, for `qualitySetting`; `cardTime()`; `hold(who, held)`; `store`; `byHand`, as `createLevelFit` gives it, for a tool that measures what each part gains and loses (`createWorldTable`).
 
 ## Reed walls and thatch for a hut
 
@@ -10434,6 +10483,24 @@ chain(body, [[0.04, 0.2, 0.3], [0.1, 0.3, 0.45], [0.12, 0.26, 0.6]], [0.008, 0.0
 beadEyes(body, [[0.05, 0.2, 0.32, 0.015]]); // on both sides
 ```
 
+## The level of quality that this graphics card holds, and the visitor's own over it
+
+`createLevelFit` of `rendering/picture/level-fit.js`. Puts the levels of a world to use on the graphics card at hand: a first guess of what it can draw, its frames timed and the level moved until they hold, and the visitor's own pick over it all.
+
+```js
+import { createLevelFit } from 'roamwright/rendering/picture/level-fit.js';
+import { DESK_STEPS, QUALITY_LEVELS } from 'roamwright/rendering/world/world-quality.js';
+import { createQualityLevels } from 'roamwright/runtime/device/quality-levels.js';
+
+const levels = createQualityLevels({ name: 'harbour', desk: { steps: DESK_STEPS }, whole: { ultra: QUALITY_LEVELS.ultra } }),
+  fit = createLevelFit({ levels, renderer, camera, post, draw: (figures, { name }) => console.log(name, figures.shadow) });
+fit.startQuality(); // before the first picture
+fit.settleQuality(); // once the first pictures have been drawn: from here the frames are timed
+fit.chooseQuality('ultra'); // the visitor's pick, kept for the next visit; null follows the device again
+```
+
+**Gives back:** All that `createQualityFit` gives, and: `start()`, which draws at the level held or found; `applyQuality(level, { byItself })`; `deviceQuality()`, the guess, and `drawnInSoftware()`; `reducedNow()`, in words, what is less than High's now; `timing` for `createFrameLoop`, nothing where the level is held; `byHand`: the `steps`, where this device `start`s on them, what is `full`, and `use(place, share)`, which draws with any place on them at a share of each side of the picture's size, for a tool that measures what each gains and loses; `withSize(resize, sizes)` is the same with one step more, the shares of each side that the world is drawn at, for a device whose levels never give that up.
+
 ## The light of lamps on a town's walls by night
 
 `createLampWashMaterial` of `rendering/light/lamp-wash.js`. Lamp light on walls, drawn: the fans of `lampWashArrays` added to what is drawn there, so they brighten the stone round each lamp, and only by night.
@@ -11326,7 +11393,7 @@ import { defineKind } from 'roamwright/runtime/kinds/kinds.js';
 defineKind('tool', 'sledge', { title: 'Sledge', recipe: { ...TOOLS.hammer.recipe, head: { ...TOOLS.hammer.recipe.head, size: 1.6 } } });
 ```
 
-**Shown by:** [scenes-movement.js](../../examples/scenes-movement.js), [scenes-room.js](../../examples/scenes-room.js).
+**Shown by:** [bilkent/life/staff.js](../../examples/bilkent/life/staff.js), [scenes-movement.js](../../examples/scenes-movement.js).
 
 ## To walk many figures of my own skeleton, told how fast each goes and where in its stride it is
 

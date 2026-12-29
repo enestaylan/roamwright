@@ -21,6 +21,11 @@ The rules for every person and agent who works on this world.
 - **No shape, mesh, material, shader, movement or camera made by hand,** no copy of one of the engine's modules, and nothing taken from the inside of one: only what the catalogue names.
 - **No downloaded models, textures or sounds:** everything is made in code.
 
+## How it is found
+
+- **A page for each place people look for** (`pages.js`, written by `scripts/place-pages.mjs`): its own title of at most 65 letters and description of at most 160, true words, a picture from the world, and the way in at that spot. In English; a place's local name stands beside it as a name.
+- Nothing is told there that the world does not hold: a building is called open only when one can walk in.
+
 ## How it looks
 
 - **Realistic and natural, nothing sharp or geometric:** worn edges, smooth curves, rolling ground, no facets on leaves or people.

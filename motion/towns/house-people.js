@@ -1,0 +1,101 @@
+/**
+ * Who is in the houses of a place, told house by house: the plan, how many there are at most, and the rows of `peopleIndoors` that say who does what in which room. A worker reads the rooms while
+ * the page is open; without one the page does.
+ *
+ * ```js
+ * const plan = { name: 'Refectory', at: [40, 12], turn: 0.4, outline: [[0, 0], [0, 12], [18, 12], [18, 0]],
+ *   storeys: [{ height: 3.4, rooms: { name: 'hall', use: 'refectory', doors: [{ at: [0, 6], wide: 1.4 }] } }] };
+ * const houses = [{ name: 'refectory', plan, most: 60, middle: [9, 6], reach: 12, rows: [{ room: 'hall', does: 'eat', share: 0.8 }] }];
+ * const jobs = houseJobs(houses); // of the world's worker, beside `worldJobs()`
+ * const movers = createHousePeople(houses, { hour: 12 }); // among the `movers` of a world's people; with `workers`, the pool, they are read there
+ * ```
+ *
+ * @level place
+ * @need the people in the houses of a place, by the plans of those houses
+ * @module
+ */
+import { readBuilding } from '../../geometry/premises/building-plan.js';
+import { createLatePeople } from './late-people.js';
+import { indoorsOf, peopleIndoors, readIndoors } from './people-indoors.js';
+import { createPlacePeople } from './place-people.js';
+
+const JOB = 'people indoors',
+  BEHIND_COUNTER = { serve: 5, '': 2 }, // what their hands are at, by how often
+  STAYS = [0.4, 1.4]; // minutes at one spot
+
+/** Metres past a house to which those in it are drawn. */
+export const HOUSE_SEEN = 45;
+
+/**
+ * @typedef {object} HouseWithPeople
+ * @property {string} name What it is called.
+ * @property {object} plan Its plan, `at` where it stands and with its `turn`.
+ * @property {number} most How many are in it at most.
+ * @property {[number, number]} middle The middle of the rooms they are in, `[x, z]` of the plan. @property {number} reach How far those go from there, metres.
+ * @property {object[]} rows Who is in it (`peopleIndoors`).
+ * @property {object[]} [staff] Who works behind its counters: posts of `createPosts` whose `spots` are `[x, z]` of the plan, with one `yaw` for all of them, in the plan too, and the `storey` they are on (0).
+ */
+
+/**
+ * What a worker does for `createHousePeople`, among the jobs of `attachWorker`.
+ *
+ * @param {HouseWithPeople[]} houses @param {{ seed?: number }} [options]
+ * @returns {Record<string, (name: string) => object[]>}
+ */
+export const houseJobs = (houses, { seed = 7 } = {}) => ({
+  [JOB](name) {
+    const house = houses.find(one => one.name === name);
+    if (!house) throw new RangeError(`houseJobs: no house is called '${name}'; there are ${houses.map(one => one.name).join(', ')}`);
+    return readIndoors(readBuilding(house.plan), house.rows, { seed });
+  },
+});
+
+/**
+ * @param {HouseWithPeople[]} houses
+ * @param {object} [options]
+ * @param {object | Promise<object | null> | null} [options.workers=null] The world's pool, or a promise of it, whose worker does `houseJobs` of the same houses.
+ * @param {number} [options.hour=12] The hour it begins at. @param {number} [options.seed=7] Decides what is left to chance.
+ * @param {number} [options.seen=45] Metres past a house to which those in it are drawn.
+ * @returns {ReturnType<typeof createLatePeople>[]} One for each house.
+ */
+export function createHousePeople(houses, { workers = null, hour = 12, seed = 7, seen = HOUSE_SEEN } = {}) {
+  const here = houseJobs(houses, { seed });
+  return houses.map(({ name, plan, most, middle: [x, z], reach }) => {
+    const { at, turn = 0 } = plan,
+      [cos, sin] = [Math.cos(turn), Math.sin(turn)],
+      read = Promise.resolve(workers).then(pool => (pool?.pooled() ? pool.run(JOB, name) : here[JOB](name)));
+    return createLatePeople({
+      ...{ most, reach, hour, seen, middle: { x: at[0] + x * cos + z * sin, z: at[1] - x * sin + z * cos } },
+      told: read.then(storeys => storeys.map(indoorsOf)),
+    });
+  });
+}
+
+/**
+ * Those who work behind the counters of the houses, as posts of `createPosts` where the houses stand.
+ *
+ * @param {HouseWithPeople[]} houses
+ * @returns {object[]}
+ */
+export function housePosts(houses) {
+  return houses.flatMap(({ plan, staff = [] }) => {
+    if (!staff.length) return [];
+    const { at, turn, y, rooms } = readBuilding(plan),
+      [cos, sin] = [Math.cos(turn), Math.sin(turn)];
+    return staff.map(({ storey = 0, spots, yaw = 0, ...post }) => ({
+      ...{ at: BEHIND_COUNTER, minutes: STAYS, ...post },
+      y: y + rooms.find(room => room.storey === storey).y,
+      spots: spots.map(([x, z]) => [at[0] + x * cos + z * sin, at[1] - x * sin + z * cos, yaw + turn]),
+    }));
+  });
+}
+
+/**
+ * Those in one house, there from the first: for a page that shows it by itself.
+ *
+ * @param {object} plan Its plan. @param {object[]} rows Who is in it (`peopleIndoors`).
+ * @param {{ hour?: number, seed?: number }} [options]
+ * @returns {object[]} `movers` of a world's people, one for each storey.
+ */
+export const standHousePeople = (plan, rows, { hour = 12, seed = 7 } = {}) =>
+  peopleIndoors(readBuilding(plan), rows, { seed }).map(({ seen, ...options }) => ({ ...createPlacePeople({ ...options, hour }), seen }));

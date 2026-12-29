@@ -39,7 +39,7 @@ export const TITLE_WORDS = Object.freeze({
  * @param {any} [title.backdrop] Its background (`openTitle`): the colours of its sky are the ground until it is drawn; with `false` there is
  *   no canvas for one.
  * @param {{ src: string } | null} [title.picture] A picture of the world in the canvas's place, by its address beside the page
- *   (`scripts/title-pictures.mjs` takes one); the colours of the backdrop's sky are the ground until it has come.
+ *   (`scripts/world-pictures.mjs` takes one); the colours of the backdrop's sky are the ground until it has come.
  * @param {keyof typeof import('../pages/tab-icon.js').TAB_ICONS | string} [title.icon] The picture on the browser's tab, as `tabIcon` takes it, in the title's colours; without it the engine's own.
  * @returns {{ html: string, icon: string, styles: Array<[string, string]> }} `icon`: its address; `styles`: each style sheet with the id it goes by, in the order they stand.
  */

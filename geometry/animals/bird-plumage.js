@@ -124,15 +124,17 @@ export function plumageOf(kind, look = {}) {
     return sheen(t < 0.3 ? dim(col, 0.8) : t > 0.85 ? rim(col) : col, 0.8, own);
   }
   /** A flight feather, by its place in the wing (bird-frame.js), t along it and k from its near edge to its far one. */
-  function quill(f, t, k, own) {
+  function quill(feather, t, k, own) {
     let col = dim(flight, 0.94 + 0.12 * own);
-    if (f.kind === 'tertial') col = mixed(col, wing, 0.7);
-    else if (colours.bases)
-      col = mixed(col, colours.bases, (1 - sstep(0.46, 0.7, t)) * (0.8 + 0.2 * own) * (f.kind === 'primary' ? 1 : 0.6));
+    // towards the body the flight feathers take the wing's own colour, a little more with each
+    const inner = feather.kind === 'tertial' ? 1 : feather.kind === 'secondary' ? sstep(0.35, 1, feather.at) : 0;
+    if (colours.bases && feather.kind !== 'tertial')
+      col = mixed(col, colours.bases, (1 - sstep(0.46, 0.7, t)) * (0.8 + 0.2 * own) * (feather.kind === 'primary' ? 1 : 0.6 * (1 - inner)));
+    if (inner) col = mixed(col, wing, 0.7 * inner);
     if (k < 0) col = dim(col, 0.92);
     if (k === 0) col = dim(col, 0.8); // the shaft
-    if (tips && f.kind === 'primary') {
-      const outer = (1 - f.at) * 9; // 0 the outermost
+    if (tips && feather.kind === 'primary') {
+      const outer = (1 - feather.at) * 9; // 0 the outermost
       if (outer < tips.feathers) {
         const from = lerp(tips.from, 0.9, outer / tips.feathers);
         if (t > from) col = tips.colour;

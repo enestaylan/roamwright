@@ -1,0 +1,71 @@
+/**
+ * All the life of a place in one: who comes, stays and goes out of doors, who is in its houses, who works there, its cats and dogs, and the buses of a line that people get on and off. Each part is
+ * told by itself and may be left out.
+ *
+ * ```js
+ * const life = createPlaceLife({
+ *   ...{ hour: 10, crowds: { looks: STUDENT_LOOKS } },
+ *   outdoors: groundAt => [{ // options of `createPlacePeople`, a part of the place each
+ *     ...{ count: 30, ways: [{ line: [[-20, 0], [20, 0]] }], heightAt: groundAt },
+ *     doors: [{ x: -20, z: 0, yaw: 1.6 }, { x: 20, z: 0, yaw: -1.6 }],
+ *   }],
+ *   posts: [{ posts: [{ look: 'gardener', spots: [[3, 4, 0], [5, 6, 1]], at: { rake: 1 } }] }],
+ * });
+ * const { people } = life; // of `createWorld`; its `build` calls `life.show(world, glass)`, its `onFrame` `life.update(world.camera, seconds)`
+ * ```
+ *
+ * @level place
+ * @need a campus, a quarter or a harbour full of life: people out of doors and in the houses, those who work there, beasts and a bus
+ * @module
+ */
+import { createPosts } from '../../motion/towns/at-posts.js';
+import { HOUSE_SEEN, createHousePeople, housePosts } from '../../motion/towns/house-people.js';
+import { createPlacePeople } from '../../motion/towns/place-people.js';
+import { dressedPeople } from './dressed-people.js';
+
+const POSTS_SEEN = 160, // metres past those who work at which they are drawn
+  LONGEST = 0.25; // seconds a step of the buses is at most: after a stall none is thrown forward
+
+/**
+ * @param {object} o
+ * @param {number} [o.hour=12] The hour the page begins at.
+ * @param {object} o.crowds How they are dressed: the options of `dressedPeople`, and `clothes`, the colours of their clothes.
+ * @param {(groundAt: (x: number, z: number) => number, line: object | null) => object[]} [o.outdoors] Who is out of doors: options of `createPlacePeople`, a part of the place each. `line` is what `startLine` gave.
+ * @param {import('../../motion/towns/house-people.js').HouseWithPeople[]} [o.houses=[]] The houses with people in them and behind their counters; the world's worker does `houseJobs` of them.
+ * @param {{ posts: object[], seed?: number, seen?: number }[]} [o.posts=[]] Who works out of doors (`createPosts`), and metres past them to which they are drawn: 160, unless given.
+ * @param {object[]} [o.beasts=[]] Cats, dogs and other beasts: `beasts` of a world's people.
+ * @param {(groundAt: Function, onFoot: () => Iterable<object>) => object} [o.startLine] Sets the buses of a line going (`createBusLine`); `onFoot` is whoever is out of doors, for whom they brake.
+ * @param {(world: object, uniforms: object, line: object) => object} [o.showLine] Draws them (`createLineBuses`).
+ * @returns {{ people: object, show: (world: object, uniforms: object) => { ready: Promise<void> }, update: (camera: object, seconds: number, night?: boolean) => void }} `people` for that of
+ *   `createWorld`; `show` once its world is there, with what its windows share; `update` once a frame, with whether lamps are lit.
+ */
+export function createPlaceLife({ hour = 12, crowds, outdoors, houses = [], posts = [], beasts = [], startLine, showLine }) {
+  const { clothes, ...dressed } = crowds;
+  let [line, buses, everybody] = [null, null, []],
+    giveWorkers;
+  const workers = new Promise(resolve => (giveWorkers = resolve)); // the houses are read once the world has its workers
+  function* onFoot() {
+    for (const { figures } of everybody) yield* figures;
+  }
+  function movers({ groundAt }) {
+    line = startLine?.(groundAt, onFoot) ?? null;
+    everybody = (outdoors?.(groundAt, line) ?? []).map(options => createPlacePeople({ ...options, hour }));
+    const behind = housePosts(houses),
+      working = [...posts, ...(behind.length ? [{ posts: behind, seed: 5, seen: HOUSE_SEEN }] : [])].map(
+        ({ seen = POSTS_SEEN, ...told }) => ({ ...createPosts({ heightAt: groundAt, hour, ...told }), seen }),
+      );
+    return [...everybody, ...createHousePeople(houses, { workers, hour }), ...working];
+  }
+  return {
+    people: { ...(clothes && { clothes }), createCrowds: dressedPeople(dressed), movers, beasts: () => beasts },
+    show(world, uniforms) {
+      giveWorkers(world.workers ?? null);
+      buses = line && showLine ? showLine(world, uniforms, line) : null;
+      return { ready: Promise.resolve(buses?.ready).then(() => {}) };
+    },
+    update(camera, seconds, night = false) {
+      line?.update(Math.min(seconds, LONGEST));
+      buses?.update(camera, seconds, { night });
+    },
+  };
+}

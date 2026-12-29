@@ -3,10 +3,11 @@
 export { describeDevice, hasOnlyFingers, readDevice } from './device.js';
 export { PICTURE_LIMITS, drawnRatio, pictureLimit } from './picture-limits.js';
 export { choosePostPipeline, createDeviceQuality, groundRenderOrder, resolveDevicePresets } from './device-quality.js';
-export { BY_HAND, CHOICES, LEVELS, createQualityStore, openedByHand, presetOf } from './quality-store.js';
+export { BY_HAND, CHOICES, LEVELS, createQualityStore, lowerQualityLevel, openedByHand, presetOf } from './quality-store.js';
 export { createQualityFit } from './quality-fit.js';
 export { offerFor } from './quality-offer.js';
 export { levelFaults } from './level-faults.js';
 export { createLevelFigures, createQualityLadder } from './quality-ladder.js';
+export { createQualityLevels } from './quality-levels.js';
 export { createWholeLadder } from './whole-ladder.js';
-export { lowerQualityLevel, watchContextLost } from './context-lost.js';
+export { watchContextLost } from './context-lost.js';

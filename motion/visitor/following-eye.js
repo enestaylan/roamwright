@@ -19,8 +19,8 @@ import { createSpring } from '../../math/numbers/spring.js';
 
 /** Where the eye stands unless told otherwise: metres; a `rate` is how quickly it follows, a second. */
 export const FOLLOWING_EYE = Object.freeze({
-  back: 8.2, // behind the visitor's place,
-  up: 1.7, // above it, square to where it looks,
+  back: 6.8, // behind the visitor's place,
+  up: 1.45, // above it, square to where it looks,
   side: 0, // and to its right
   indoors: 0.32, // of its distance, within a building
   nears: 14, // how quickly it comes in from a wall,

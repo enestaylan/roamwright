@@ -7,11 +7,11 @@
  */
 import { poseHands, thingOf } from '../people/pastimes.js';
 import { talkResting } from '../people/crowd-idle.js';
-import { CHEST, CHEST_AT, HAND_R } from '../../geometry/bodies/figure-bones.js';
+import { CROWD_CHEST } from '../../geometry/people/crowd-weld.js';
+import { CHEST_AT, HAND_R } from '../../geometry/bodies/figure-bones.js';
 
 const TABLE = 0.745, // metres: the top the places are told for (pastime-places.js)
-  SEEN_FROM = 0.4, // how far one is into it when the thing is out of the bag
-  IN_HAND = [0, -0.095, 0.035]; // the middle of a closed hand, from its wrist
+  SEEN_FROM = 0.4; // how far one is into it when the thing is out of the bag
 
 /**
  * Sets the hands of a member to what they are at.
@@ -35,30 +35,34 @@ export function passTime(body, member, focus, now, handsFree) {
 }
 
 /**
- * Notes where a member's thing is, in their own frame as they are drawn: `lays.kind`, and `lays.m`, its three axes and its place.
+ * Notes where a member's thing is, in their own frame as they are drawn: `lays.kind`, and `lays.m`, its three axes and its place; `lays.also` and `lays.n` of the pen or fork in the hand besides.
  *
  * @param {import('./crowd-figure.js').CrowdFigure} member Its `lays` is written.
- * @param {?object} thing Of `passTime`: its `kind`; its `place` in the member's own frame, or `trunk`, the same in the chest's, or neither where the right hand holds it; `tilt`, radians its far edge is raised.
+ * @param {?object} held Of `passTime`: the `thing` before them (its `kind`; its `place` in the member's own frame, or `trunk`, the same in the chest's, with `tilt`, the radians its far edge is raised, or how it is
+ *   `hung` on the right hand) and what they have in that hand `also`.
  * @param {ArrayLike<number>} posed The bones, twelve numbers each (`walkBones`).
  * @param {number} scale How large they are drawn: a table is as high for everybody.
  * @returns {void}
  */
-export function layThing(member, thing, posed, scale) {
-  if (!thing) {
-    if (member.lays) member.lays.kind = '';
+export function layThing(member, held, posed, scale) {
+  const { lays } = member;
+  if (!held?.thing && !held?.also) {
+    if (lays) lays.kind = lays.also = '';
     return;
   }
-  const lays = (member.lays ??= { kind: '', m: new Float64Array(12) }),
-    { m } = lays,
-    { kind, trunk, place, tilt = 0 } = thing;
-  lays.kind = kind;
-  if (place) {
-    const [x, y, z] = place,
-      high = member.table > 0 ? (member.table + y - TABLE) / scale : y;
-    return write(m, UPRIGHT, 0, x, high, z, tilt);
+  const now = lays ?? (member.lays = { kind: '', m: new Float64Array(12), also: '', n: new Float64Array(12) }),
+    { thing, also } = held;
+  now.kind = thing?.kind ?? '';
+  now.also = also?.kind ?? '';
+  if (also) hang(now.n, posed, HAND_R * 12, also.hung);
+  if (!thing) return;
+  const { trunk, place, tilt = 0, hung } = thing;
+  if (hung) hang(now.m, posed, HAND_R * 12, hung);
+  else if (trunk) write(now.m, posed, CROWD_CHEST * 12, trunk[0], trunk[1] - CHEST_AT, trunk[2], tilt);
+  else {
+    const [x, y, z] = place;
+    write(now.m, UPRIGHT, 0, x, member.table > 0 ? (member.table + y - TABLE) / scale : y, z, tilt);
   }
-  if (trunk) return write(m, posed, CHEST * 12, trunk[0], trunk[1] - CHEST_AT, trunk[2], tilt);
-  write(m, posed, HAND_R * 12, ...IN_HAND, tilt);
 }
 
 const UPRIGHT = [1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0];
@@ -73,5 +77,15 @@ function write(m, f, o, x, y, z, tilt) {
     m[3 + k] = flip * (c * f[o + 3 + k] - s * f[o + 6 + k]);
     m[6 + k] = flip * (s * f[o + 3 + k] + c * f[o + 6 + k]);
     m[9 + k] = flip * (f[o + 9 + k] + x * f[o + k] + y * f[o + 3 + k] + z * f[o + 6 + k]);
+  }
+}
+
+// What hangs in a bone's frame `f`, by its own axes and place in that; mirrored in x likewise.
+function hang(m, f, o, own) {
+  for (let k = 0; k < 3; k++) {
+    const flip = k ? 1 : -1;
+    for (let n = 0; n < 12; n += 3)
+      m[n + k] =
+        (n ? flip : -flip) * (f[o + k] * own[n] + f[o + 3 + k] * own[n + 1] + f[o + 6 + k] * own[n + 2] + (n === 9 ? f[o + 9 + k] : 0));
   }
 }

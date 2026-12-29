@@ -362,6 +362,7 @@ update(1 / 60);
 bird.update(1 / 60);
 applyCamera(camera); // of createPlayer: the visitor's own eyes
 bird.applyTo(camera);
+bird.carriedIn(temporalAA.carryHistory); // the smoothed picture is told that it goes along
 ```
 
 **Gives back:** `update` once a frame, after the visitor has moved; `applyTo` once the camera stands at their eyes; `look` turns the eye about the bird till `letGo`; `zoom` brings the eye nearer (under 1) or further, and says whether anybody flies; `hide` takes the bird out of the picture until `applyTo` is called again, as for a film; `rest` ends the flight at once; `settle` has it on the wing at once, where the visitor has been put. **Ends:** `dispose()`.
