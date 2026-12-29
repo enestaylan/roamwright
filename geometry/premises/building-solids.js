@@ -19,6 +19,7 @@
  */
 import { convexParts, cutBy } from '../../math/plane/polygon-cut.js';
 import { FOOTING, SLAB } from './plan-rooms.js';
+import { eachProjection, frontLimits } from './front-plan.js';
 import { leaningSolids } from './leaning-fronts.js';
 import { archesIn } from './plan-walls.js';
 import { railsOfStairs } from './stair-rails.js';
@@ -246,8 +247,23 @@ export function buildingSolids(building) {
   }
   leaningSolids(fronts, add);
   for (const front of fronts) {
+    const limits = frontLimits(front, building);
+    eachProjection(front, { ...limits, solidsOnly: true }, ({ u0, u1, v0, v1, out, topOut, left, right }) => {
+      // A single prism at the deeper edge keeps the camera clear of a sloping face.
+      const depth = Math.max(out, topOut);
+      add({
+        points: [
+          offset(front, u0, 0),
+          offset(front, u0 - left * depth, depth),
+          offset(front, u1 + right * depth, depth),
+          offset(front, u1, 0),
+        ],
+        y0: v0,
+        y1: v1,
+      });
+    });
     const { kind = 'parapet', high = PARAPET } = front.words.crown ?? {};
-    if (kind !== 'parapet' || (roof.kind === 'pitched' && front.storeys.includes(storeys.length - 1))) continue;
+    if (kind !== 'parapet' || !limits.crowned) continue;
     for (const { from, to } of front.bare)
       add({ points: strip(front, from, to, -0.25, 0), y0: front.levels.at(-1), y1: front.levels.at(-1) + high });
   }

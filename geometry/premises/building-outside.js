@@ -21,7 +21,8 @@ import { C } from '../builder/primitives.js';
 import { addPane } from '../towns/city-window.js';
 import { convexParts, cutBy } from '../../math/plane/polygon-cut.js';
 import { insetPolygon, insidePolygon } from '../../math/plane/polygon.js';
-import { FOOTING, SLAB } from './plan-rooms.js';
+import { EAVE_EDGE, frontLimits } from './front-plan.js';
+import { SLAB } from './plan-rooms.js';
 import { openTop } from './building-solids.js';
 import { buildFront } from './front-faces.js';
 import { leanFaces, leanStrip, leansOf } from './leaning-fronts.js';
@@ -31,7 +32,6 @@ import { buildRoofLightFrame, roofLightsOver, roundRoofLights } from './roof-lig
 const FELT = 0x77736b,
   FAR_ROOM = 3.2, // metres a painted room is broad at the least
   CURTAIN = 0x8f8a80,
-  EDGE = 0.16, // metres the edge of a pitched roof is high
   GUTTER = 0.14, // metres it is wide and deep
   ZINC = 0x8f959a,
   HALL = 120, // square metres from which a room whose use tells nothing is lit as a hall
@@ -87,7 +87,7 @@ function pitch(faces, outline, { top, roof, within }) {
     if (!isEave[i]) return;
     const { frame, length } = wallFrame(from, out[(i + 1) % out.length], 0);
     faces.place(frame, OPEN_SKY);
-    faces.panel(0, low - EDGE, length, low);
+    faces.panel(0, low - EAVE_EDGE, length, low);
   });
   if (roof.gutter) {
     use(faces, { surface: 'metal', colour: ZINC, wear: 0.35, ...roof.gutter });
@@ -103,7 +103,7 @@ function pitch(faces, outline, { top, roof, within }) {
   }
   // also where the house steps back under it
   const seen = convexParts(within).reduce((pieces, part) => pieces.flatMap(piece => cutBy(piece, part).outside), [out]);
-  for (const piece of seen) lay(faces, piece, () => low - EDGE, -1);
+  for (const piece of seen) lay(faces, piece, () => low - EAVE_EDGE, -1);
 }
 
 /**
@@ -115,7 +115,7 @@ function pitch(faces, outline, { top, roof, within }) {
  *   and is not of glass. `lids` are the roof lights as they look from above while the room under them, `cell`, is not there.
  */
 export function buildOutside(building) {
-  const { fronts, storeys, walls, rooms, roof, base } = building,
+  const { fronts, storeys, walls, rooms, roof } = building,
     faces = new CityFaces(),
     painted = new CityFaces(),
     panes = [],
@@ -125,15 +125,9 @@ export function buildOutside(building) {
     strips = []; // of the flat roof over walls that lean out: where it lies and how high
   for (const front of fronts) {
     const begins = faces.faces,
-      first = front.storeys[0],
       { frame } = wallFrame(front.from, front.to, 0),
-      own = walls.filter(wall => wall.front === front),
-      isUnder = isPitched && front.storeys.includes(last);
-    buildFront(faces, front, {
-      foot: first ? storeys[first].y - SLAB : base - FOOTING,
-      crowned: !isUnder,
-      pierTop: isUnder ? storeys[last].y + storeys[last].height - roof.slope * roof.eave - EDGE : undefined,
-    });
+      own = walls.filter(wall => wall.front === front);
+    buildFront(faces, front, frontLimits(front, building));
     const ways = leans.get(front);
     if (ways) {
       const foot = front.levels[front.lowest] ?? front.levels[0],

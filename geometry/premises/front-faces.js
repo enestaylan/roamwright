@@ -16,7 +16,7 @@
  */
 import { OPEN_SKY, SIDE, SURFACE, wallFrame } from '../builder/city-surface.js';
 import { C } from '../builder/primitives.js';
-import { FRONT_DEFAULTS } from './front-plan.js';
+import { eachProjection, FRONT_DEFAULTS } from './front-plan.js';
 import { wallRound } from './wall-round.js';
 
 const PARAPET = { high: 0.9, thick: 0.25, cap: 0.08 }, // metres
@@ -66,8 +66,8 @@ function buildWindow(faces, hole, wall, seed) {
  * @param {object} front Of `readBuilding`: its line `from` `to` (outside to its right), its `levels`, how many of its storeys are cellars (`lowest`), its `holes`,
  *   what each of its storeys has for a wall (`own`), the stretches of its top that are `bare` (`{ from, to }` metres, the whole of it if not said), its `number`, and `words`: what `planFront` takes, and
  *   `base`: `{ high, surface, colour, out }`, its foot, counted from the first floor over the cellars;
- *   `bands`: `{ low, high, surface, colour, out, storeys }`, one along each floor, from `low` to `high` metres over it;
- *   `piers`: `{ every, width, out, surface, colour, from, to, ends }`, upright, from storey `from` to `to`; `fins` the same, thin;
+ *   `bands`: `{ low, high, surface, colour, out, topOut, splay, solid, storeys }`, one along each floor, from `low` to `high` metres over it;
+ *   `piers`: `{ every, at, width, out, splay, solid, surface, colour, from, to, ends }`, upright, from storey `from` to `to`; `fins` the same, thin;
  *   `lean`: radians, how far it leans outward as it rises (`leaning-fronts.js`);
  *   `crown`: `{ kind: 'parapet' | 'eave' | 'none', high, out, surface, colour }`.
  * @param {object} o
@@ -107,34 +107,11 @@ export function buildFront(faces, front, { foot, crowned = true, pierTop = Infin
       faces.panel(hole.u0 - 0.02, low, hole.u1 + 0.02, high, panel.out ?? 0.02);
     }
   }
-  const upright = (piers, sides) => {
-    if (!piers) return;
-    const { every = 6, width = 0.5, out = 0.25, from: first = 0, to: last = Infinity, ends = true, surface = wall.surface, colour = wall.colour, wear = 0.4 } = piers, // prettier-ignore
-      count = Math.max(1, Math.round(length / every)),
-      low = first === 0 ? foot : levels[Math.min(levels.length - 1, lowest + first)],
-      high = Math.min(pierTop, last === Infinity ? top : levels[Math.min(levels.length - 1, lowest + last)]);
-    paintedWith(faces, { surface, colour, wear }, own);
-    for (let i = ends ? 0 : 1; i <= count - (ends ? 0 : 1); i++) {
-      const u = Math.min(length - width / 2, Math.max(width / 2, (length * i) / count));
-      if (holes.some(hole => hole.kind === 'door' && hole.u0 < u + width / 2 && hole.u1 > u - width / 2)) continue;
-      faces.slab([u - width / 2, u + width / 2], [low, high], [0, out], sides);
-    }
-  };
-  upright(words.piers, SIDE.noBack);
-  upright(words.fins && { width: 0.12, every: 1.5, ...words.fins }, SIDE.front + SIDE.left + SIDE.right + SIDE.top);
-  for (const band of words.bands ? [].concat(words.bands) : []) {
-    const { low = -0.3, high = 0, out = 0.06, storeys = null, surface = 'concrete', colour, wear } = band;
-    paintedWith(faces, { surface, colour, wear }, own);
-    for (let k = lowest; k < levels.length; k++) {
-      if (storeys && !storeys.includes(k - lowest)) continue;
-      const cut = holes.filter(hole => hole.v0 < levels[k] + high && hole.v1 > levels[k] + low).sort((a, b) => a.u0 - b.u0);
-      let left = 0;
-      for (const each of [...cut, { u0: length, u1: length }]) {
-        if (each.u0 - left > 0.05) faces.slab([left, each.u0], [levels[k] + low, Math.min(top, levels[k] + high)], [0, out], SIDE.noBack);
-        left = each.u1;
-      }
-    }
-  }
+  eachProjection(front, { foot, length, pierTop }, piece => {
+    const finish = piece.upright ? { ...wall, wear: 0.4 } : { surface: 'concrete' };
+    paintedWith(faces, { ...finish, ...piece.row }, own);
+    buildProjection(faces, piece);
+  });
   if (words.base && ground < top) {
     const { high = 0.8, out = 0.05, surface = 'stone', colour, wear = 0.5 } = words.base,
       rim = ground + high,
@@ -157,6 +134,26 @@ export function buildFront(faces, front, { foot, crowned = true, pierTop = Infin
     }
   }
   if (crowned) for (const stretch of bare ?? [{ from: 0, to: length }]) buildCrown(faces, stretch, { top, wall, own, crown: words.crown });
+}
+
+// A raking fascia can also turn a corner. Keep the sides at openings square to the wall.
+function buildProjection(faces, { u0, u1, v0, v1, out, topOut, left, right, upright, fin }) {
+  if (!left && !right && topOut === out) {
+    faces.slab([u0, u1], [v0, v1], [0, out], fin ? SIDE.front + SIDE.left + SIDE.right + SIDE.top : SIDE.noBack);
+    return;
+  }
+  const a = [u0 - left * out, v0, out],
+    b = [u1 + right * out, v0, out],
+    c = [u0 - left * topOut, v1, topOut],
+    d = [u1 + right * topOut, v1, topOut],
+    slope = (out - topOut) / (v1 - v0),
+    start = [-left, slope, 1],
+    end = [right, slope, 1];
+  faces.face([a, b, c, d], null, upright ? null : [start, end, start, end]);
+  faces.face([[u0, v0, 0], a, [u0, v1, 0], c]);
+  faces.face([b, [u1, v0, 0], d, [u1, v1, 0]]);
+  faces.face([c, d, [u0, v1, 0], [u1, v1, 0]]);
+  faces.face([[u0, v0, 0], [u1, v0, 0], a, b]);
 }
 
 function buildCrown(faces, { from, to }, { top, wall, own, crown }) {
