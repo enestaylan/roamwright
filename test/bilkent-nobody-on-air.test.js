@@ -207,14 +207,23 @@ describe('out of doors', () => {
   // By day and by night: nobody's foot is off the ground, and nobody walks through a wall, a rail, a bench or a tree. The feet of a walker are set on the ground's own height (feet-on-ground.test.js).
   test('whoever is about walks on what is drawn, and through nothing', () => {
     const homes = HOUSES.map(({ line }) => readMapLine(line)),
-      found = { air: [], through: [], within: [], falls: [] };
-    let looks = 0;
+      found = { air: [], through: [], within: [], falls: [] },
+      SQUARE = 8; // metres to a side, in which no more than so many are
+    let looks = 0,
+      fullest = { many: 0 };
     for (const hour of [8.7, 10.42, 12.7, 18.6, 22])
       for (const part of parts) {
         const people = createPlacePeople({ ...part, hour });
         for (let second = 0; second < 20; second++) {
           for (let k = 0; k < 10; k++) people.update(0.1, hour);
-          const about = people.figures.filter(({ out }) => out === 1);
+          const about = people.figures.filter(({ out }) => out === 1),
+            by = new Map();
+          for (const { ax, az } of about) {
+            const at = `${Math.round(ax / SQUARE) * SQUARE}, ${Math.round(az / SQUARE) * SQUARE}`,
+              many = (by.get(at) ?? 0) + 1;
+            by.set(at, many);
+            if (many > fullest.many) fullest = { many, at, hour };
+          }
           for (const [n, { ax, az, role, settled, speed, ground }] of about.entries()) {
             if ((RESTING.has(role) && settled > 0) || homes.some(home => insidePolygon(home, ax, az))) continue;
             looks++;
@@ -236,6 +245,7 @@ describe('out of doors', () => {
         }
       }
     assert.ok(looks > 10000, `${looks} looks`);
+    assert.ok(fullest.many <= 22, `a crowd of ${fullest.many} at ${fullest.at} at ${fullest.hour}`);
     for (const [what, most] of [['air', 0.0002], ['through', 0.0006], ['within', 0.0005], ['falls', 0.0001]]) // prettier-ignore
       assert.ok(
         found[what].length <= looks * most,
