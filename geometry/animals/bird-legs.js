@@ -215,15 +215,46 @@ export function drawLeg(mesh, frame, plumage, side, detail) {
     rows,
     detail > 1 ? 9 : detail ? 5 : 3,
     // broad scales down the front, the skin finer behind
-    (i, a) => scaled(plumage.leg, (Math.sin(a) > 0.2 ? (i % 2 ? 1.1 : 0.8) : 0.82) * (0.92 + 0.12 * Math.cos(a))),
+    (i, a) =>
+      kind.booted
+        ? scaled(plumage.body(2.6, -0.4, ownOf(i, 52)), 1.1)
+        : scaled(plumage.leg, (Math.sin(a) > 0.2 ? (i % 2 ? 1.1 : 0.8) : 0.82) * (0.92 + 0.12 * Math.cos(a))),
     i => (detail && i < 2 ? [shank, tarsus, i ? 0.6 : 1] : i === rows.length - 1 ? [tarsus, toes, 0.4] : [tarsus, tarsus, 1]),
-    () => BIRD_TAG.horn,
+    () => (kind.booted ? BIRD_TAG.feather : BIRD_TAG.horn),
   );
   if (!detail) return drawFarFoot(mesh, frame, plumage, toes);
+  if (kind.booted && detail > 1) drawBoot(mesh, frame, plumage, side, shin);
   const girth = shin * (kind.webbed ? 0.72 : 0.86);
   for (const [turn, long, joints] of TOES) drawToe(mesh, frame, plumage, toes, turn, kind.toe * long, joints, girth, detail);
   if (kind.webbed) drawWebs(mesh, frame, plumage, toes, kind.toe);
   drawToe(mesh, frame, plumage, toes, Math.PI + 0.25, kind.toe * (kind.webbed ? 0.22 : 0.6), 1, girth * 0.92, detail);
+}
+
+// The feathers of a booted leg, from the heel down to the toes.
+function drawBoot(mesh, { ankle, foot }, plumage, side, shin) {
+  const rows = 7,
+    around = 8,
+    bone = sideBone(side, BIRD_BONE.tarsus),
+    high = ankle[1] - foot[1];
+  for (let row = 0; row < rows; row++)
+    for (let j = 0; j < around; j++) {
+      const own = ownOf(row + 20, j + 80),
+        a = ((j + 0.5 * (row % 2) + 0.3 * own) / around) * TAU,
+        n = [Math.cos(a), 0.1, Math.sin(a)],
+        top = ankle[1] + shin * 0.8 - (high * 0.94 * row) / rows;
+      feather(mesh, {
+        path: t => {
+          const off = shin * (1.25 + 0.35 * t);
+          return { p: [ankle[0] + n[0] * off, top - high * 0.24 * t, ankle[2] + n[2] * off * 1.15], n };
+        },
+        half: shin * 0.62,
+        rows: 2,
+        shaft: false,
+        tip: 0.35,
+        colour: t => plumage.contour(2.6, -0.4, own, t),
+        bind: { bone },
+      });
+    }
 }
 
 function drawFarFoot(mesh, frame, plumage, bone) {

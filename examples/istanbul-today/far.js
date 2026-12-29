@@ -4,6 +4,7 @@
  * @module
  */
 import { farLights } from 'roamwright/geometry/towns/far-lights.js';
+import { domesOver } from 'roamwright/geometry/towns/far-shore.js';
 
 // prettier-ignore
 /** The things of the far shore, as `buildFarShore` takes them. */
@@ -43,6 +44,9 @@ export const FAR = Object.freeze([
   { kind: 'tower', bearing: 14, distance: 6100, width: 50, height: 170, y: 95, isGlass: true, tiers: 2 },
 ]);
 
+/** The great mosques, which are washed with light every night. */
+export const FLOODLIT = FAR.filter(({ kind, size }) => kind === 'domes' && size >= 24);
+
 const TOWN = FAR.filter(({ kind }) => kind === 'roofs');
 /**
  * The lights of the old city and of Beyoğlu by night, and the lamps along the quay of Eminönü.
@@ -63,16 +67,7 @@ export const lightsOf = heightAt => [
  */
 export const shrinesOf = (shrines, read) =>
   shrines.map(({ kind, outline }) => {
-    const points = read(outline),
-      [[x0, z0], [x1, z1]] = points,
-      [x, z] = [0, 1].map(axis => points.reduce((sum, point) => sum + point[axis], 0) / points.length),
-      size = Math.max(9, 2 * Math.min(...points.map((point, i) => middleOff([x, z], point, points[(i + 1) % points.length])))),
-      isMosque = kind === 'mosque';
-    return {
-      ...{ kind: 'domes', x, z, size, height: size * (isMosque ? 0.95 : 0.8), halves: 0, turn: Math.atan2(-(z1 - z0), x1 - x0) },
-      ...{ spires: isMosque ? [size * 0.9 + 14] : [], stone: isMosque ? 0xb9ae9c : 0xc9b79a },
-    };
+    const { size, ...plan } = domesOver(read(outline), LOOKS[kind]);
+    return { ...plan, size, spires: kind === 'mosque' ? [size * 0.9 + 14] : [] };
   });
-
-// How far a side lies from the middle, metres.
-const middleOff = ([x, z], [x0, z0], [x1, z1]) => Math.abs((x1 - x0) * (z - z0) - (z1 - z0) * (x - x0)) / Math.hypot(x1 - x0, z1 - z0);
+const LOOKS = { mosque: { share: 0.95, stone: 0xb9ae9c }, church: { share: 0.8, stone: 0xc9b79a } };

@@ -5,7 +5,7 @@
 
 /** The looks a head can be asked for by name, beside the breeds of the kit. `h`: the height at the withers, metres; `build`: a hoofed one's. */
 export const HEADS = {
-  cat: { breed: 'cat', h: 0.24, c1: 0xb8a68a, c2: 0x5a4636 }, // as the kit's streets have it
+  cat: { breed: 'cat', h: 0.24, c1: 0x98856a, c2: 0x5a4636 }, // as the kit's streets have it
   tabby: { breed: 'cat', h: 0.24, c1: 0x8d7859, c2: 0x2c2218, eye: 0x9a9a48 },
   ginger: { breed: 'cat', h: 0.25, c1: 0xc98a4e, c2: 0x9a5524 },
   silver: { breed: 'cat', h: 0.24, c1: 0xa9a8a4, c2: 0x3c3a3a, eye: 0x9db04a },

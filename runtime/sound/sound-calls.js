@@ -1,6 +1,6 @@
 /**
  * Synthesised calls of a place: gulls, songbirds, crows, a smith's hammer, a creaking hinge or mooring, crickets at night, a
- * farm's cattle, sheep, dog and cock, an owl, frogs, and a ship's timbers working. Each is a few `tone`s or `chirp`s (`sound-voices.js`) of random pitch and count, so that no two are
+ * farm's cattle, sheep, dog and cock, an owl, frogs, an eagle and its wings, and a ship's timbers working. Each is a few `tone`s or `chirp`s (`sound-voices.js`) of random pitch and count, so that no two are
  * alike; a world plays them round the listener (`around`) by its own rules of where and when.
  *
  * They are methods of a soundscape made by `createSoundscape` (`this` is the soundscape) and do nothing while it cannot sound.
@@ -51,6 +51,50 @@ export const callVoices = {
       this.chirp(640, 430, i * 0.38, 0.26, 0.04 * strength, 'sawtooth');
       this.chirp(1300, 880, i * 0.38, 0.22, 0.012 * strength, 'square');
     }
+  },
+
+  /**
+   * An eagle: two to four thin high yelps, each falling, the later ones lower.
+   * @param {number} strength
+   */
+  yelp(strength) {
+    const n = 2 + ((this.random() * 3) | 0),
+      pitch = 2250 + this.random() * 350;
+    for (let i = 0, at = 0; i < n; i++) {
+      const high = pitch * (1 - 0.05 * i),
+        long = 0.16 + this.random() * 0.1;
+      this.chirp(high * 0.92, high, at, 0.05, 0.012 * strength);
+      this.chirp(high, high * 0.74, at + 0.04, long, 0.026 * strength, 'triangle');
+      at += long + 0.12 + this.random() * 0.1;
+    }
+  },
+
+  /**
+   * One stroke of a large bird's wings, heard from close by: a soft push of air that dies as the wing comes up.
+   * @param {number} strength
+   */
+  wing(strength) {
+    if (!this.ready()) return;
+    const context = this.ctx,
+      t = context.currentTime,
+      long = 0.2 + this.random() * 0.05,
+      src = context.createBufferSource(),
+      filter = context.createBiquadFilter(),
+      envelope = context.createGain();
+    src.buffer = this.noise;
+    filter.type = 'bandpass';
+    filter.Q.value = 0.7;
+    filter.frequency.setValueAtTime(230, t);
+    filter.frequency.exponentialRampToValueAtTime(520 + this.random() * 120, t + long * 0.4);
+    filter.frequency.exponentialRampToValueAtTime(190, t + long);
+    envelope.gain.setValueAtTime(SILENT, t);
+    envelope.gain.exponentialRampToValueAtTime(Math.max(SILENT * 2, 0.2 * strength), t + long * 0.4);
+    envelope.gain.exponentialRampToValueAtTime(SILENT, t + long);
+    src.connect(filter);
+    filter.connect(envelope);
+    envelope.connect(this.out());
+    src.start(t, this.random() * (this.noiseSeconds - 1));
+    src.stop(t + long + 0.05);
   },
 
   /**

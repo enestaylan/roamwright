@@ -27,6 +27,25 @@ scene.add(captive.group);
 
 **Gives back:** The figure: its `group`, `hi` and `lo`, its `height` and `kind`.
 
+## A boat at a quay that fries fish, or sells fruit or flowers, lit all evening
+
+`sellingBoat` of `geometry/vehicles/selling-boat.js`. Boats that lie at a quay and sell from their decks: a broad hull with a counter towards the land, a roof over it and strings of bulbs from bow to stern. One that fries fish, one heaped with fruit, one with flowers; any goods, colours and name. A row of `sellingBoat` is one of `createMooredBoats`.
+
+```js
+import { SELLING_BOATS, sellingBoat, sellingFolk, sellingGlows } from 'roamwright/geometry/vehicles/selling-boat.js';
+
+const quay = [[0, 0], [60, 4]]; // its edge, the water to the right of it
+const boats = [
+  sellingBoat('fryer', { on: quay, at: 8, name: 'FISH & BREAD', hull: 0x20497a }),
+  sellingBoat('fruit', { on: quay, at: 24, name: 'ORANGES', paint: 0x2f6a3a }),
+  sellingBoat({ ...SELLING_BOATS.flowers, long: 6 }, { on: quay, at: 40, paint: 0x8a3a5a }),
+];
+const glows = boats.flatMap(boat => sellingGlows(boat)); // her light on the paving, for `lightStreets`
+const folk = boats.flatMap(boat => sellingFolk(boat, { buyers: 5 })); // who sells and who waits, for `createStreetLife`'s `stayers`
+```
+
+**Shown by:** [istanbul-today/quay.js](../../examples/istanbul-today/quay.js).
+
 ## A car, a bus, a lorry, a tram of today or a vehicle of my own
 
 `buildVehicle` of `geometry/vehicles/vehicle-build.js`. Builds a vehicle of today from the recipe of its kind (`vehicle-kinds.js`): its body, cut into panels, with all that is fixed to it and seen in it, at five levels of detail, ready to be drawn many times over; and tells its shape: where its axles and its seats are. Worker-safe.
@@ -244,7 +263,7 @@ buildStreetCart(faces, { base: 'barrow', paint: 0x2f5d3a, goods: [{ what: 'fruit
 smoke.length; // 1: where to let it rise
 ```
 
-**Gives back:** In the world: where who sells stands and who buys (`turn` as here), where smoke rises, where the pole of a parasol goes, where its lamp is, and how much ground it takes, `[along, across]`.
+**Gives back:** In the world: where who sells stands and who buys (`turn` as here), where smoke rises, where the pole of a parasol goes, where its lamp is, and how much ground it takes, `[along, across]`. **Shown by:** [istanbul-today/quay.js](../../examples/istanbul-today/quay.js).
 
 ## A footbridge that hangs over a river
 
@@ -359,7 +378,7 @@ cargoLot(into, { aside: 5, of: 'sacks', wide: 1.4, deep: 1, high: 3 }); // corn,
 cargoLot(into, { aside: 9, of: 'jars', wide: 2, deep: 2, high: 1, full: 0.5 }); // half of them sold
 ```
 
-**Costs:** some 800 to 1,700 triangles a square metre, by what lies there; casks with `detail: 1` a fifth
+**Costs:** some 800 to 1,700 triangles a square metre, by what lies there; casks with `detail: 1` a fifth **Shown by:** [istanbul-1580/town.js](../../examples/istanbul-1580/town.js).
 
 ## A horn, an ear or a hoof by itself
 
@@ -516,6 +535,23 @@ driver.position; // metres from the hip joints, facing +z
 ```
 
 **Gives back:** A figure facing +z with its hip joints at the origin, metres; its colours are linear.
+
+## A piece of an old town wall left standing between houses, broken and grown over, or an old garden's wall
+
+`buildOldWall` of `geometry/towns/landmark-old-wall.js`. An old town wall in a town of today: what was left standing when the town outgrew it. Rough stones on both faces, their holes where beams once stood, a top that has fallen in or still has its battlements, blocks lying at its foot, weeds on its head and ivy up its sides. It follows its line over any ground, and is made of a town's own faces, so that it is wet, dirty and lit as the houses about it are. Worker-safe.
+
+```js
+import { CityFaces } from 'roamwright/geometry/builder/city-surface.js';
+import { OLD_WALLS, buildOldWall } from 'roamwright/geometry/towns/landmark-old-wall.js';
+
+const faces = new CityFaces(),
+  line = [[0, 0], [9, 2], [16, 9]];
+const { solids } = buildOldWall(faces, { line }); // a remnant with a broken head and ivy
+buildOldWall(faces, { ...OLD_WALLS.kept, line: [[0, 30], [40, 30]] }); // whole, its battlements mended
+buildOldWall(faces, { ...OLD_WALLS.garden, line: [[0, 50], [24, 50]], heightAt: x => x * 0.05 }); // a low one of brick round a garden, up a slope
+```
+
+**Gives back:** What one cannot walk through, for `addHouses`. **Shown by:** [istanbul-today/garden.js](../../examples/istanbul-today/garden.js).
 
 ## A potter's kiln, or a bread oven in a yard
 
@@ -1100,6 +1136,22 @@ buildRoundTower({ x: 120, y: 0, z: 0 }, ROUND_TOWERS.light);
 
 **Gives back:** Its faces, for `cityMesh`, and how high over its foot the gallery's floor, the foot of its roof and its highest point are. **Shown by:** [istanbul-today/tower.js](../../examples/istanbul-today/tower.js).
 
+## An old street fountain of carved stone in a town of today, against a wall or by itself
+
+`buildFountain` of `geometry/towns/landmark-fountain.js`. A drinking fountain in the streets of a town of today that is older than the town about it: a front of dressed stone with a niche under an arch, a tablet of gilt writing over it, spouts, a trough, pilasters at its ends, a cornice and a flat eave. The sister of `wallFountain` (which is built with the house kit), made of a town's own faces, so that it is wet, dirty and lit as the houses about it are. Every part is told by numbers and can be left out. Worker-safe.
+
+```js
+import { CityFaces } from 'roamwright/geometry/builder/city-surface.js';
+import { FOUNTAINS, buildFountain } from 'roamwright/geometry/towns/landmark-fountain.js';
+
+const faces = new CityFaces();
+buildFountain(faces, { x: 0, z: 0, yaw: 0 }); // of carved marble, with writing and an eave
+buildFountain(faces, { x: 8, z: 0, yaw: 0 }, FOUNTAINS.plain); // a small one of the street's own stone
+buildFountain(faces, { x: 18, z: 0, yaw: 0 }, { ...FOUNTAINS.trough, spouts: 3 }); // long and low, for beasts
+```
+
+**Gives back:** Where water may run from and where it stands, `[x, y, z]`, and what one cannot walk through, for `addHouses`. **Shown by:** [istanbul-today/garden.js](../../examples/istanbul-today/garden.js).
+
 ## An old town's houses of timber and stone, whose upper floors lean over the street
 
 `oldTownHouse` of `geometry/towns/overhung-houses.js`. The houses of an old hill town as kinds: timber floors thrust out over a stone ground floor, a tall narrow house of rubble and brick, and a low one of a single room. A world tells them to its kit under their names, or takes one's recipe for a kind of its own; `parts` in a house's row changes any of them by its name. Worker-safe.
@@ -1140,6 +1192,7 @@ update(3.4); // seconds since it left; it goes along +z
 `boatsAlong` of `rendering/vehicles/moored-boats.js`. Boats that lie at a quay or at anchor and are rocked by the water, each in its own time: small ones quicker than large ones, all of them more in a wind. Any forms of `work-boat.js`, or any other faces built round a hull.
 
 ```js
+import { WORK_BOATS } from 'roamwright/geometry/vehicles/work-boat.js';
 import { cityUniforms } from 'roamwright/rendering/towns/city-material.js';
 import { boatsAlong, createMooredBoats } from 'roamwright/rendering/vehicles/moored-boats.js';
 
@@ -1149,10 +1202,17 @@ const boats = createMooredBoats({
   boats: [
     { form: 'fishing', x: 0, z: 4, yaw: 1.57 },
     { form: 'dinghy', x: 6, z: 3.4, yaw: 1.5, colours: { hull: 0x2f6a5a }, line: [6, 1.4, 1] }, // made fast to a post on the quay
+    // one that sells from her deck, under strings of bulbs
+    {
+      ...{ form: { ...WORK_BOATS.launch, house: undefined, awning: undefined, deck: 0.7 }, x: 24, z: 6, yaw: 1.57 },
+      aboard: [{ form: { base: 'grill', wheels: { count: 0 }, clear: 0, name: 'FISH' }, y: 0.7, turn: Math.PI / 2 }],
+      strings: [{ from: [0, 3.4, -5], to: [0, 3.4, 5], posts: 2.7 }],
+    },
     ...boatsAlong([[10, 4], [60, 9]], { out: 2.4, forms: ['fishing', 'fishing', 'launch'], every: 13, seed: 3 }),
   ],
 });
 boats.update(seconds); // each frame
+boats.smoke; // [[x, y, z]]: over whose grills it rises, for `createSteam`
 ```
 
 **Shown by:** [istanbul-today/life.js](../../examples/istanbul-today/life.js), [istanbul-today/quay.js](../../examples/istanbul-today/quay.js).
@@ -1544,6 +1604,20 @@ scene.add(createBeastSkin(head, { sleepers: [0] }));
 ```
 
 **Gives back:** The group, as `peltGeometry` lies.
+
+## The kinds of tree in a town of today, grown without holding the page
+
+`streetTreeJobs` of `geometry/plants/street-tree-kinds.js`. The trees of a town of today by name, a plane pruned high over the walk, a tall weedy one, a light locust, a small round one, a cypress, and how a town's are grown: on its workers before it is shown, for a crown is some tens of milliseconds' work. `rendering/towns/street-trees.js` plants them. Worker-safe.
+
+```js
+import { orderStreetTrees, streetTreeJobs } from 'roamwright/geometry/plants/street-tree-kinds.js';
+import { createPool } from 'roamwright/runtime/workers/pool.js';
+// the worker: attachWorker({ port: self, jobs: streetTreeJobs() });
+const pool = createPool({ createWorker: () => new Worker(new URL('./worker.js', import.meta.url), { type: 'module' }) });
+const models = await orderStreetTrees(pool, { species: ['plane', 'locust'], seed: 7 }); // for `createStreetTrees`
+```
+
+**Gives back:** The job by its name, for `attachWorker`. **Shown by:** [istanbul-today/worker.js](../../examples/istanbul-today/worker.js), [istanbul-today/world.js](../../examples/istanbul-today/world.js).
 
 ## The looks a crowd's people are picked from, by their kind
 

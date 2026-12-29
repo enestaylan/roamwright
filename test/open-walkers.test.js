@@ -1,7 +1,10 @@
 // People in lanes and squares without cars: they keep to the ways, go round what stands there, climb as the ground does and stop for a sight.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
+import { mulberry32 } from '../math/numbers/random.js';
+import { createFootLayer } from '../motion/towns/foot-net.js';
 import { createOpenWalkers } from '../motion/towns/open-walkers.js';
+import { footWay } from '../motion/towns/pavement-ways.js';
 
 const ways = [
     { line: [[-40, 0], [0, 0], [40, 0]], width: 5 }, // prettier-ignore
@@ -85,4 +88,14 @@ test('who stays before a sight takes pictures in their own ways, some of the fri
       'they look at who takes the picture',
     );
   }
+});
+
+test('a town full of things is walked round as few are, and set down in no time', () => {
+  const random = mulberry32(3),
+    crowd = Array.from({ length: 6000 }, () => ({ x: random() * 900 + 100, z: random() * 900 + 100, r: 0.6 })),
+    layer = createFootLayer({ heightAt: () => 0, blocks: [...crowd, { x: 0, z: 0, r: 1 }, { x: 1.2, z: 0, r: 0.5 }] }),
+    way = footWay();
+  layer.lay(way, { points: [[-10, 0], [10, 0]], length: 20, width: 5 }, 0, 1, 0); // prettier-ignore
+  assert.ok(way.x.every((x, i) => Math.hypot(x, way.z[i]) > 0.999 && Math.hypot(x - 1.2, way.z[i]) > 0.499));
+  assert.equal(way.x.at(-1), 10);
 });
