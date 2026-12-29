@@ -19,12 +19,12 @@ import { GB } from '../builder/builder.js';
 import { standing, within } from '../props/craft.js';
 import { glazedFront } from '../props/glazed-front.js';
 import { doorCase, hungLeaf } from '../props/hung-doors.js';
-import { buttonPlate } from '../props/lift-parts.js';
+import { buttonPlate } from '../props/lift-cabin.js';
 import { doorDrum, revolvingWings } from '../props/revolving-parts.js';
 import { metalBench, STEEL } from '../props/sheet-metal.js';
 
 /** The stuffs doors are built of, a builder for each. */
-export const DOOR_STUFFS = Object.freeze(['wood', 'metal', 'polished', 'mirror', 'clear', 'stone', 'cloth', 'flame']);
+export const DOOR_STUFFS = Object.freeze(['wood', 'metal', 'polished', 'mirror', 'clear', 'tinted', 'stone', 'cloth', 'flame']);
 
 /** How a door looks that says nothing of it: between two rooms, and out of doors. */
 export const DOOR_LOOK = Object.freeze({
@@ -107,7 +107,7 @@ export function hangDoor(door, { at, y: base, turn }) {
     leafWords = kept(look, LEAF_WORDS);
   let joints;
   if (glazed) {
-    const { up = [door.high, Math.max(0.3, opening.high - door.high)], frame = look.color, bar } = glazed,
+    const { up = [door.high, Math.max(0.3, opening.high - door.high)], frame = look.color, bar, coat = null } = glazed,
       { columns } = door.ways[0];
     joints = glazedFront(still, {
       ...{
@@ -117,6 +117,7 @@ export function hangDoor(door, { at, y: base, turn }) {
         across: glazed.across ?? columns,
         up,
         color: frame,
+        coat,
         ...(bar === undefined ? {} : { bar }),
       },
       doors: door.ways.map(({ column, over }) => ({

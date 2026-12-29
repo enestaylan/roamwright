@@ -3,7 +3,7 @@
  *
  * ```js
  * const world = { sound: null, bird: null, visitor: null };
- * birdIn(world, about => about, { name: 'valley' })({ fastest: 70 }).name; // 'valley': what `createVisitorBird` would be given
+ * birdIn(world, about => about, { parent: 'group' })({ eyeHeight: 1.7 }).parent; // 'group': what `createVisitorBird` would be given
  * flyerIn(world); // null: nobody flies
  * ```
  *
@@ -16,7 +16,7 @@ import { BIRD_KEYS } from '../../runtime/pages/key-guide.js';
 /**
  * @param {{ sound: ?object }} world The world, whose `sound` may come later.
  * @param {(options: object) => object} make Makes the bird: `createVisitorBird`, or a world's own.
- * @param {object} given What it is given besides: its `parent` and the world's `name`.
+ * @param {object} given What it is given besides: its `parent`.
  * @returns {(about: object) => object} The `bird` of `createWalkAndFly`.
  */
 export const birdIn = (world, make, given) => about =>

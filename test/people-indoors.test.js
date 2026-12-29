@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { readBuilding } from '../geometry/premises/building-plan.js';
+import { furnish } from '../geometry/rooms/furnish.js';
+import { startRoom } from '../geometry/rooms/room-frame.js';
 import { peopleIndoors } from '../motion/towns/people-indoors.js';
 import { shareAt } from '../motion/towns/place-hours.js';
 import { createPlacePeople } from '../motion/towns/place-people.js';
@@ -99,5 +101,38 @@ test('two houses on one storey have their own people, and one goes out of a hous
     assert.equal(part.doors.length, 2);
     assert.ok(createPlacePeople({ ...part, hour: 12 }).told().staying > 0);
     assert.ok(part.stays.every(({ spots: [{ x }] }) => x < 10 === part.doors[0].x < 10));
+  }
+});
+
+test('the topmost storey is come to by the stair that ends on it, above a hall through two storeys too', () => {
+  const passage = { name: 'passage', doors: [] },
+    house = readBuilding({
+      name: 'School of two storeys',
+      outline: [[0, 0], [0, 12], [18, 12], [18, 0]], // prettier-ignore
+      storeys: [
+        {
+          height: 3.4,
+          rooms: { cut: 'z', at: [9], parts: [{ name: 'hall', doors: ['passage'] }, { ...passage, doors: [{ at: [0, 10.5], wide: 1.4 }] }] },
+          stairs: [{ area: [8, 9.4, 14, 11.6], up: '+x', wide: 1.2 }],
+        },
+        {
+          height: 3.4,
+          rooms: { cut: 'z', at: [9], parts: [{ cut: 'x', at: [9], parts: [{ name: 'void', over: 'hall' }, { name: 'class', use: 'classroom', doors: ['passage'] }] }, passage] },
+        },
+      ],
+    }), // prettier-ignore
+    [upper] = peopleIndoors(house, [{ storey: 1, room: 'class', does: 'lecture' }]);
+  assert.ok(upper.count > 4 && upper.heightAt(0, 0) === 3.4);
+  assert.ok(upper.doors.length);
+  for (const { x, z } of upper.doors) assert.ok(x > 7 && x < 15 && z > 9 && z < 12, `at ${x}, ${z}`);
+});
+
+test('one sits on whatever has a seat: on the high stool of a bench and on a chair as on a moulded shell', () => {
+  for (const thing of ['highStool', 'chair', 'armchair', 'shellChair']) {
+    const room = startRoom('here', { x: 0, z: 0 });
+    furnish(room, thing, { x: 2, z: 1, yaw: 0.5 });
+    assert.equal(room.seats.length, 1, thing);
+    const [{ x, y, z, yaw }] = room.seats;
+    assert.ok(Math.hypot(x - 2, z - 1) < 0.2 && y > 0.3 && y < 0.8 && Math.abs(yaw - 0.5) < 1e-6, thing);
   }
 });

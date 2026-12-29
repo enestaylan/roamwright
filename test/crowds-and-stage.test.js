@@ -244,6 +244,12 @@ test('emitters fill the spawn record and hand each particle over', () => {
   for (let i = 0; i < 50; i++) emit.fire({ x: 0, y: 0, z: 0, size: 1, sparks: 1, halo: 1, soot: 1 }, 'add', 'alpha');
   assert.equal(put.length, 2 + 50 * 4);
   assert.equal(put.filter(([pool]) => pool === 'add').length, 150);
+  // a thread of smoke is one small puff at a time, all of one pace and long in the air
+  const puffs = [];
+  const thin = createParticleEmitters({ spawn, put: () => puffs.push({ ...spawn }), random: mulberry32(7) });
+  for (let i = 0; i < 40; i++) thin.smoke({ x: 0, y: 3, z: 0, size: 1.4, thread: true }, 'alpha');
+  assert.equal(puffs.length, 40);
+  assert.ok(puffs.every(({ size, life, vy, y }) => size < 0.5 && life > 10 && vy > 0.8 && vy < 1.6 && y === 3));
   const v = shakeOffset(new THREE.Vector3(), 1, 0, 1);
   assert.equal(v.length(), 0, 'spent');
   assert.ok(shakeOffset(new THREE.Vector3(), 1, 0.5, 1).length() < 0.18);

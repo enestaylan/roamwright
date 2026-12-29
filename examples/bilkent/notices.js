@@ -85,3 +85,13 @@ export const TONGUES = [
   'Kelime yarışması\n4 kişilik takımlar\nÇarşamba 12.40',
   'Found\nan umbrella with ducks\nroom 104',
 ];
+/** Of a house of electricity and electronics. */
+export const ENGINEERING = [
+  'Robot günü\npist giriş holünde\nCuma 12.40',
+  'Seminar\nAntennas made\nof paper\nWednesday 15.40\nEE-01',
+  'Ara sınav\ndevre analizi\nCumartesi 10.00\nEE-312, 314',
+  'Atölye\ngözlüksüz girilmez\nsaçlar toplu',
+  'Lost\none soldering iron\nstill warm\nEE-102',
+  'Bitirme projeleri\nson teslim 9 Mayıs\nposter: 90 x 120',
+  'Found\na bag of resistors\nall of them brown',
+];

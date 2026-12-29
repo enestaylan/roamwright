@@ -20,6 +20,10 @@ const veil = colour => ({
   stops: [[0, 0.76], [0.5, 0.7], [0.72, 0.42], [1, 0]].map(([at, share]) => [at, `rgba(${colour}, ${share})`]), // prettier-ignore
 });
 
+// The same over a picture that the page shows as it is, thinner, for the picture has its own quiet places.
+const softly = colour =>
+  `radial-gradient(ellipse 58% 46% at 50% 50%, rgba(${colour}, 0.62), rgba(${colour}, 0.5) 45%, rgba(${colour}, 0.2) 75%, rgba(${colour}, 0) 100%)`;
+
 /** Each light by its name: `theme` over the page's (`PAGE_THEME`), `look` as `title-style.js` names it, `backdrop` for `createTitleBackdrop`. */
 export const TITLE_LIGHTS = Object.freeze({
   day: Object.freeze({
@@ -30,6 +34,7 @@ export const TITLE_LIGHTS = Object.freeze({
       '--tt-halo-close': '0 0 2px #fcf7ec, 0 0 5px #fcf7ec, 0 0 12px rgba(252, 247, 236, 0.9)',
       '--tt-halo-name': '0 0 24px rgba(252, 247, 236, 0.95)',
       '--tt-sheet': '#fcf7ec',
+      '--tt-veil': softly('250, 245, 234'),
       '--ld-shadow': CREAM,
     },
     backdrop: { shade: null, veil: veil('250, 245, 234') },
@@ -41,6 +46,7 @@ export const TITLE_LIGHTS = Object.freeze({
       '--tt-halo': DUSK,
       '--tt-halo-name': '0 0 26px rgba(10, 12, 28, 0.8)',
       '--tt-sheet': '#1b1d31',
+      '--tt-veil': softly('16, 18, 40'),
       '--ld-shadow': DUSK,
     },
     backdrop: { shade: null, veil: veil('16, 18, 40') },

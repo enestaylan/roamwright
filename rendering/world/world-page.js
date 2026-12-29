@@ -78,7 +78,6 @@ export const PAGE_WORDS = Object.freeze({
   house: 'House',
   machine: 'Machine',
   wiki: 'Wiki',
-  birdEyes: 'Fly in the bird’s own eyes',
 });
 
 /**
@@ -186,9 +185,6 @@ export function createWorldPage({
         })
       : []),
     ...(sound?.mute ? [{ id: 'sound', name: say.sound, kind: 'switch', get: () => !sound.muted, set: on => sound.mute(!on) }] : []),
-    ...(visitor?.bird
-      ? [{ id: 'bird-eyes', name: say.birdEyes, kind: 'switch', get: () => visitor.bird.isInHead(), set: on => visitor.bird.inHead(on) }]
-      : []),
     ...more('settings', 'rows'),
   ];
   const goes = parts.wiki || films || visitor?.arrive || parts.search?.travel || typeof parts.search === 'function', // else nothing found could be gone to

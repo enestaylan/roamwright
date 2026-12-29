@@ -92,7 +92,7 @@ const breath = () => new Promise(done => setTimeout(done)); // the page draws an
  *   `quarterLand`): `groundAt`, `seaLevel`, `size`, `bound`, `roads`; if it does not lie round the origin, `extent`, `{ cx, cz, bx, bz }`, the middle and
  *   half the sides of what one can reach; and `map`, what the world's map is told of it over the usual (`streets`, `houses`, `reach` ...);
  *   it is told a `breathe` to wait for between two parts of it, which gives a frame back only after a long slice, as none shows anything yet.
- * @param {{ line: number[][], name?: string, width?: number, surface?: 'earth' | 'cobbles' }[]} [options.roads=[]]
+ * @param {{ line: number[][], name?: string, width?: number, surface?: 'earth' | 'cobbles' | 'fieldstones', riser?: number }[]} [options.roads=[]]
  * @param {number | object[] | object | false | Function} [options.houses] How many, along the roads; or rows of `HOME_FIELDS`; or the options of
  *   `planHomes`, with `houses` and `materials`. None unless given.
  * @param {object | false | Function} [options.stuffs] For `createBuildingStuffs`, what they are built of: `age`, how weathered, and `looks`. Without it
@@ -222,7 +222,7 @@ export async function createWorld(options = {}) {
     drawn = 0;
     world.page?.show();
     fillPhone();
-    if (!world.views?.now()) world.visitor?.begin?.(!!start.fly);
+    if (!world.views?.now() && !world.visitor?.going?.()) world.visitor?.begin?.(!!start.fly);
   }
   // A phone's browser gives its bars' room to a page that asks as it is pressed.
   function fillPhone() {
@@ -484,7 +484,7 @@ export async function createWorld(options = {}) {
         spaces,
         host,
         stage: stage.view,
-        bird: makes.bird && birdIn(world, makes.bird, { parent: worldGroup, name: id }),
+        bird: makes.bird && birdIn(world, makes.bird, { parent: worldGroup }),
         onKey: event => world.views?.press?.(event) || press(event),
         onChange: () => world.page?.edges.fly?.show(),
         onMouse(isTaken, isByBrowser) {

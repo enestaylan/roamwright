@@ -1,216 +1,181 @@
 /**
- * What a lift is made from: the cabin with its lamp, its rail, its looking-glass and its floor, and the plate of buttons that stands in it and beside its doors. Its doors are
- * `hungLeaf` (`hung-doors.js`), its own and those of each landing.
+ * What of a lift is seen from the floor: its opening with the leaves that slide, the plate with its buttons, the lamp that tells where it is. All have
+ * the wall behind them at z = 0 and the floor at y = 0. The leaves stand as far open as they are told; behind them is the car.
  *
  * ```js
  * import { GeometryBuilder } from 'roamwright';
- * import { buttonPlate, liftCabin } from 'roamwright/geometry/props/lift-parts.js';
+ * import { liftButtons, liftFront } from 'roamwright/geometry/props/lift-parts.js';
  *
  * const into = new GeometryBuilder(),
- *   { plate } = liftCabin(into, { wide: 1.4, deep: 1.5, walls: 'wood' });
- * const { buttons } = buttonPlate(into, { at: plate.at, names: ['-1', '0', '1', '2'] }); // the middle of each, for whoever presses it
- * console.log(buttons.length); // 4
+ *   { plate, head } = liftFront(into, { wide: 1.1, open: 0.4 });
+ * liftButtons(into, { at: plate.at, ways: 2, lit: [0] });
  * ```
  *
  * @level part
- * @need the cabin of a lift and its plate of buttons
+ * @need a lift door, an elevator, its call button, the number of the floor over it
  * @module
  */
 import { Matrix4 } from 'three';
 import { definePart } from '../builder/assemble.js';
 import { C } from '../builder/primitives.js';
-import { standAt, within } from './craft.js';
-import { metalBench, STEEL } from './sheet-metal.js';
-import { letterRow } from './stroke-letters.js';
-import { timber } from './timber.js';
+import { FACES, standAt, within } from './craft.js';
+import { metalBench } from './sheet-metal.js';
 import { turnedAt } from './turned.js';
 
-const SHEET = 0.03, // metres thick: a wall of the cabin
-  SEAM = 0.006, // metres between two panels
-  GLASS = 0xb9c9c8,
-  WALLS = ['panel', 'wood', 'glass'],
-  LIES = 0.004, // metres a floor lies over what carries it
-  FACE = 0.004, // metres a plate stands out
-  ROUND = 0.016, // metres, half a button
-  APART = 0.052, // metres from the middle of one button to the next
-  WINDOW = [0.09, 0.055], // metres of the pane a storey's name shines in
-  DARK = 0x121416;
+const BEHIND = FACES.filter(([, , out]) => out < 0),
+  SEAM = 0.004, // metres between two leaves that are shut
+  ROUND = [18, 10, 6],
+  AHEAD = new Matrix4().makeRotationX(Math.PI / 2);
 
 /**
- * A plate of round buttons, one to each name, from the lowest upwards, with a dark pane over them for the name of the storey the lift is at. It hangs with its back at its
- * joint, its middle there, and faces +z. Joints: `buttons`, the middle of each one's face, in the order of the names; `pane`, the middle of the pane, null without one.
+ * Its opening: a frame, the sill, the leaves, and the car where they stand open. Joints: `plate` (on the wall beside it, where a hand finds the buttons),
+ * `head` (over it, for the number), `car` (the floor of the car), `mat` (where one waits).
  */
-export const buttonPlate = definePart(
-  'buttonPlate',
+export const liftFront = definePart(
+  'liftFront',
   {
-    names: [['']], // one button each; '' for one with nothing on it, as beside a landing's door
-    columns: [1, 1, 6],
-    pane: [true],
-    wide: [null, 0.05, 1, 'm'], // as its buttons need it, if not said
-    color: [STEEL],
-    ink: [0x202224],
+    wide: [0.9, 0.4, 6, 'm'], // of the way in
+    high: [2.1, 0.5, 6, 'm'],
+    leaves: [2, 1, 8], // half of them to each side; all to one side with `aside`
+    aside: [false],
+    open: [0, 0, 1],
+    frame: [0.09, 0, 0.6, 'm'], // its breadth
+    out: [0.02, 0, 0.4, 'm'], // how far it stands out of the wall
+    sunk: [0.05, 0.005, 0.5, 'm'], // how deep the leaves lie behind its face
+    fill: ['sheet'], // or 'lattice': bars one sees through, as an old lift has
+    pane: [0, 0, 1], // the share of a leaf's height that is a narrow window
+    deep: [1.4, 0.3, 6, 'm'], // of the car
+    of: ['polished'],
+    color: [0xb4b9bc], // the leaves
+    edge: [0x8f9599], // the frame
+    lining: [0x9a958a], // of the car
+    shaft: [0x17191b], // the dark behind leaves one sees through, while they are shut
+    glow: [0xfff0d6], // the lamp in the car
   },
   (into, own) => {
-    const { names, columns, pane, color, ink, detail } = own,
-      rows = Math.ceil(names.length / columns),
-      isNamed = names.some(Boolean),
-      each = isNamed ? APART * 1.55 : APART, // the name stands beside its button
-      wide = own.wide ?? Math.max(pane ? WINDOW[0] + 0.03 : 0, columns * each + 0.03),
-      top = pane ? WINDOW[1] + 0.03 : 0,
-      high = rows * APART + 0.03 + top,
-      buttons = names.map((_, i) => {
-        const column = i % columns,
-          row = Math.floor(i / columns);
-        return [(column - (columns - 1) / 2) * each + (isNamed ? each * 0.2 : 0), -high / 2 + 0.015 + (row + 0.5) * APART, FACE];
-      }),
-      window = pane ? [0, high / 2 - 0.018 - WINDOW[1] / 2, FACE + 0.001] : null;
-    within(into, 'iron', own, builder => {
-      metalBench(builder, own, color).casing([-wide / 2, -high / 2, 0], [wide / 2, high / 2, FACE]);
-      if (detail < 2)
-        for (const [x, y, z] of buttons) {
-          const place = new Matrix4().makeRotationX(Math.PI / 2).setPosition(x, y, z - 0.001);
-          turnedAt(builder, place, [[ROUND + 0.004, 0, 0.55], [ROUND + 0.004, 0.003, 0.6], [ROUND, 0.003, 0.5], [ROUND * 0.92, 0.008], [0, 0.0085, 1.08]], { sides: detail ? 8 : 18 }, C(color)); // prettier-ignore
+    const { wide, high, leaves, aside, open, frame, out, sunk, fill, pane, deep, of, color, edge, lining, shaft, glow, detail } = own;
+    if (!['sheet', 'lattice'].includes(fill)) throw new Error(`liftFront has no fill "${fill}". It is 'sheet' or 'lattice'.`);
+    const face = out - sunk, // of the leaves; behind the wall's own face it wants a hole there
+      front = Math.max(0.006, face),
+      groups = aside ? 1 : 2,
+      each = Math.max(1, Math.round(leaves / groups)),
+      half = wide / 2;
+    within(into, of, own, builder => {
+      const { casing } = metalBench(builder, own, edge);
+      if (frame) {
+        for (const side of [-1, 1])
+          casing(
+            [Math.min(side * half, side * (half + frame)), 0, 0],
+            [Math.max(side * half, side * (half + frame)), high + frame, Math.max(out, front + 0.01)],
+            { against: BEHIND, ease: 0.002 },
+          );
+        casing([-half, high, 0], [half, high + frame, Math.max(out, front + 0.01)], { against: BEHIND, ease: 0.002 });
+      }
+      casing([-half, 0, 0], [half, 0.012, Math.max(out, front + 0.01)], { tone: 0.7, ease: 0 });
+      const leaf = metalBench(builder, own, color),
+        thin = Math.min(0.004, front / (each + 1));
+      for (let g = 0; g < groups; g++)
+        for (let i = 0; i < each; i++) {
+          // the leaf that goes furthest covers those before it
+          const broad = wide / groups / each,
+            way = open * broad * (each - i),
+            from = aside ? -half + i * broad - Math.min(way, i * broad + broad) : i * broad,
+            to = from + broad,
+            [x0, x1] = aside ? [Math.max(-half, from), Math.max(-half, to)] : [Math.min(half, from + way), Math.min(half, to + way)],
+            [start, end] = g ? [-x1 + SEAM / 2, -x0 - SEAM / 2] : [x0 + SEAM / 2, x1 - SEAM / 2],
+            z = front - thin * i;
+          if (end - start < 0.01) continue;
+          if (fill === 'lattice') {
+            const bars = Math.max(2, Math.round((end - start) / 0.09));
+            for (let k = 0; k <= bars; k++) {
+              const x = start + ((end - start) * k) / bars;
+              leaf.casing([x - 0.007, 0.02, 0.002], [x + 0.007, high, z], { ease: 0 });
+            }
+            if (detail < 2)
+              for (let row = 0; row * 0.36 < high - 0.4; row++)
+                for (let k = 0; k < bars; k++) {
+                  const [p, q] = [start + ((end - start) * k) / bars, start + ((end - start) * (k + 1)) / bars],
+                    y = 0.06 + row * 0.36;
+                  leaf.plate([p, y, z], [q, y + 0.18, z], 0.012, 0.003, { ease: 0 });
+                  leaf.plate([p, y + 0.36, z], [q, y + 0.18, z], 0.012, 0.003, { ease: 0 });
+                }
+            continue;
+          }
+          const slit = Math.min(0.12, (end - start) * 0.3),
+            [low, top] = [high * (0.72 - pane * 0.6), high * 0.86];
+          if (!pane) leaf.casing([start, 0.012, 0], [end, high, z], { against: BEHIND, ease: 0.0015 });
+          else {
+            const middle = (start + end) / 2;
+            leaf.casing([start, 0.012, 0], [middle - slit / 2, high, z], { against: BEHIND, ease: 0, tone: 1 });
+            leaf.casing([middle + slit / 2, 0.012, 0], [end, high, z], { against: BEHIND, ease: 0, tone: 1 });
+            leaf.casing([middle - slit / 2, 0.012, 0], [middle + slit / 2, low, z], { against: BEHIND, ease: 0 });
+            leaf.casing([middle - slit / 2, top, 0], [middle + slit / 2, high, z], { against: BEHIND, ease: 0 });
+          }
         }
     });
-    if (window)
-      within(into, 'polished', own, builder => {
-        const [x, y] = window;
-        metalBench(builder, own, DARK).casing(
-          [x - WINDOW[0] / 2, y - WINDOW[1] / 2, 0],
-          [x + WINDOW[0] / 2, y + WINDOW[1] / 2, FACE + 0.001],
-        );
+    if (pane || fill === 'lattice' || open)
+      within(into, 'cloth', own, builder => {
+        // what is behind them: the car, or the dark of its shaft right behind the glass
+        const { casing } = metalBench(builder, own, open ? lining : shaft);
+        if (!open) return void casing([-half, 0.01, 0], [half, high, 0.001], { ease: 0 });
+        casing([-half, -0.02, -deep], [half, 0.004, 0], { ease: 0, tone: 0.6 });
+        casing([-half, 0, -deep - 0.02], [half, high, -deep], { ease: 0 });
+        for (const side of [-1, 1])
+          casing([Math.min(side * half, side * (half + 0.02)), 0, -deep], [Math.max(side * half, side * (half + 0.02)), high, 0], {
+            ease: 0,
+            tone: 0.9,
+          });
+        casing([-half, high, -deep], [half, high + 0.02, 0], { ease: 0 });
       });
-    if (detail < 2)
-      names.forEach((text, i) => {
-        if (!text) return;
-        const [x, y] = buttons[i];
-        letterRow(into, { at: standAt(own, [x - ROUND - 0.018, y - 0.007, FACE]).at, text, high: 0.014, fit: 0.024, color: ink });
-      });
-    return { buttons: buttons.map(place => standAt(own, place)), pane: window && standAt(own, window) };
+    if (open)
+      within(into, 'glow', own, builder =>
+        metalBench(builder, own, glow).casing([-half * 0.6, high - 0.01, -deep * 0.8], [half * 0.6, high - 0.004, -deep * 0.2], {
+          ease: 0,
+        }),
+      );
+    return {
+      plate: standAt(own, [half + frame + 0.16, 1.05, 0]),
+      head: standAt(own, [0, high + frame + 0.06, 0], wide, 0.02, { high: 0.16 }),
+      car: standAt(own, [0, 0, -deep / 2], wide, deep),
+      mat: standAt(own, [0, 0, 0.6], wide, 0.8),
+    };
   },
 );
 
-/**
- * The cabin, its joint in the middle of its floor, its door to +z: a floor, three walls, what stands at both sides of the doorway and over it, a ceiling with a lamp let into
- * it, and a rail. Joints: `plate`, where a plate of buttons hangs in the wall at its right as one looks out, near the door; `lamp`, under the ceiling's middle; `door`, the
- * middle of the doorway's foot, before which its leaves hang.
- */
-export const liftCabin = definePart(
-  'liftCabin',
+/** The plate one calls it by, or the long one within that has a button for every floor. Its foot at its joint. Joint: `buttons`, the face of each. */
+export const liftButtons = definePart(
+  'liftButtons',
   {
-    wide: [1.35, 0.7, 6, 'm'], // within
-    deep: [1.4, 0.7, 8, 'm'],
-    high: [2.22, 1.9, 5, 'm'],
-    door: [[0.9, 2.1]], // `[wide, high]` metres
-    walls: ['panel'], // sheets of steel; 'wood', boards; or 'glass' over a skirt of steel, for one that rides in sight of a hall
-    color: [0xb0b5b7],
-    wood: [0x8a5f3a],
-    glass: [GLASS],
-    panels: [3, 1, 8], // across the back
-    mirror: [true], // over the rail at its back
-    rail: [0.9, 0, 1.4, 'm'], // how high; 0 for none
-    floor: [0x3c3f42],
-    plated: [false], // a floor of plate with raised bars, as a goods lift has
-    glow: [0xfff6e4],
-    lamps: [2, 1, 6],
+    ways: [1, 1, 60], // how many buttons, from the lowest
+    across: [1, 1, 8],
+    round: [0.034, 0.01, 0.2, 'm'], // through a button
+    step: [0.062, 0.015, 0.4, 'm'], // from one to the next
+    lit: [[]], // which of them are alight, from 0
+    thick: [0.006, 0.001, 0.1, 'm'],
+    of: ['polished'],
+    color: [0xc3c8ca],
+    button: [0xe6e6e2],
+    glow: [0xffa63d],
   },
   (into, own) => {
-    const { wide, deep, high, door, walls, color, wood, glass, panels, mirror, rail, floor, plated, glow, lamps, detail } = own,
-      [x, z] = [wide / 2, deep / 2],
-      [doorX, doorHigh] = [door[0] / 2, door[1]],
-      skirt = walls === 'glass' ? 0.35 : 0;
-    if (!WALLS.includes(walls)) throw new Error(`liftCabin has no walls of "${walls}". They are ${WALLS.join(', ')}.`);
-    // its three walls as `[from, to, inward]` on the floor, each parted into as many panels as its length takes
-    const sides = [
-        [[-x, -z], [x, -z], [0, 1]],
-        [[x, -z], [x, z], [-1, 0]],
-        [[-x, -z], [-x, z], [1, 0]],
-      ], // prettier-ignore
-      lay = (put, low, tall) => {
-        for (const [from, to, inward] of sides) {
-          const long = Math.hypot(to[0] - from[0], to[1] - from[1]),
-            many = detail > 1 ? 1 : Math.max(1, Math.round((long / wide) * panels)),
-            at = share => [0, 1].map(axis => from[axis] + (to[axis] - from[axis]) * share - inward[axis] * (SHEET / 2));
-          for (let i = 0; i < many; i++) {
-            const [[ax, az], [bx, bz]] = [at((i + SEAM / long) / many), at((i + 1 - SEAM / long) / many)];
-            put([(ax + bx) / 2, (az + bz) / 2], Math.hypot(bx - ax, bz - az), inward, low, tall);
-          }
-        }
-      };
-    within(into, 'iron', own, builder => {
-      const { plate, casing, tube } = metalBench(builder, own, color),
-        sheet = ([px, pz], long, inward, low, tall) =>
-          plate([px, low, pz], [px, tall, pz], long, SHEET, { across: [inward[1], 0, -inward[0]] });
-      if (walls === 'panel') lay(sheet, 0, high);
-      else {
-        // a dark case behind the seams of the boards, or the skirt and the head of the glass
-        if (skirt) lay(sheet, 0, skirt);
-        if (skirt) lay(sheet, high - 0.12, high);
-        for (const sideX of [-1, 1]) for (const sideZ of [-1, 1]) casing([sideX * x - 0.025, 0, sideZ * z - 0.025], [sideX * x + 0.025, high, sideZ * z + 0.025]); // prettier-ignore
-      }
-      // behind the seams it is dark
-      if (walls !== 'glass')
-        for (const [a, b] of [
-          [[-x - SHEET - 0.01, -z - SHEET - 0.01], [x + SHEET + 0.01, -z - SHEET]],
-          [[x + SHEET, -z - SHEET], [x + SHEET + 0.01, z]],
-          [[-x - SHEET - 0.01, -z - SHEET], [-x - SHEET, z]],
-        ]) casing([a[0], 0, a[1]], [b[0], high, b[1]], { tone: 0.3 }); // prettier-ignore
-      // both sides of the doorway, and over it
-      for (const side of [-1, 1]) {
-        const [near, far] = [side * doorX, side * (x + SHEET)].sort((a, b) => a - b);
-        if (far - near > 0.002) casing([near, 0, z - SHEET], [far, high, z]);
-      }
-      casing([-doorX, doorHigh, z - SHEET], [doorX, high, z]);
-      // the ceiling, with a frame about each lamp
-      casing([-x, high, -z], [x, high + SHEET, z], { tone: 1.05 });
-      // the sill the doors slide on, grooved
-      casing([-doorX - 0.02, -0.03, z], [doorX + 0.02, LIES, z + 0.036]);
-      if (!detail) for (const off of [0.011, 0.024]) casing([-doorX, LIES, z + off - 0.002], [doorX, LIES + 0.001, z + off + 0.002], { tone: 0.35 }); // prettier-ignore
-      if (rail) {
-        const off = 0.055,
-          ends = [[-x + off, z - 0.35], [-x + off, -z + off], [x - off, -z + off], [x - off, z - 0.35]]; // prettier-ignore
-        tube(ends.map(([px, pz]) => [px, rail, pz]), { thick: 0.034, bend: 0.05 }); // prettier-ignore
-        for (const [px, pz, toX, toZ] of [
-          ...[-1, 1].flatMap(side => [-z + 0.3, z - 0.45].map(pz => [side * (x - off), pz, side * x, pz])),
-          ...[-1, 1].map(side => [side * x * 0.55, -z + off, side * x * 0.55, -z]),
-        ])
-          tube([[px, rail - 0.01, pz], [toX, rail - 0.03, toZ]], { thick: 0.014, sunk: true }); // prettier-ignore
-      }
-      if (plated) {
-        casing([-x, -0.06, -z], [x, LIES, z], { tone: 0.8 });
-        if (!detail)
-          for (let px = -x + 0.06, i = 0; px < x - 0.03; px += 0.11, i++)
-            for (let pz = -z + 0.06 + (i % 2) * 0.055, k = i; pz < z - 0.03; pz += 0.11, k++) {
-              const turn = k % 2 ? 1 : -1;
-              plate([px - 0.02, LIES + 0.001, pz - 0.02 * turn], [px + 0.02, LIES + 0.001, pz + 0.02 * turn], 0.009, 0.003, { across: [0.7, 0, -0.7 * turn] }); // prettier-ignore
-            }
-      }
+    const { ways, across, round, step, lit, thick, of, color, button, glow, detail } = own,
+      rows = Math.ceil(ways / across),
+      half = (across * step) / 2 + 0.012,
+      high = rows * step + 0.05,
+      at = i => [((i % across) - (across - 1) / 2) * step, 0.025 + (Math.floor(i / across) + 0.5) * step],
+      disc = (builder, i, radius, z0, z1, shade) =>
+        turnedAt(builder, new Matrix4().makeTranslation(at(i)[0], at(i)[1], 0).multiply(AHEAD), [[radius, z0], [radius, z1], [0, z1]], { sides: ROUND[detail] }, C(shade)); // prettier-ignore
+    within(into, of, own, builder => {
+      metalBench(builder, own, color).casing([-half, 0, 0], [half, high, thick], { against: BEHIND, ease: 0.0015 });
+      for (let i = 0; i < ways; i++) disc(builder, i, round / 2, thick, thick + 0.003, button);
     });
-    if (!plated) within(into, 'polished', own, builder => metalBench(builder, own, floor).casing([-x, -0.06, -z], [x, LIES, z]));
-    if (walls === 'wood')
-      within(into, 'wood', own, builder =>
-        lay(([px, pz], long, inward, low, tall) => timber(builder, [px, low, pz], [px, tall, pz], { wide: long, thick: SHEET, across: [inward[1], 0, -inward[0]], end: 1 }, C(wood)), 0, high)); // prettier-ignore
-    if (walls === 'glass')
-      within(into, 'clear', { ...own, detail: 2 }, builder => {
-        const { plate } = metalBench(builder, { ...own, detail: 2 }, glass);
-        lay(([px, pz], long, inward, low, tall) => plate([px, low, pz], [px, tall, pz], long, 0.01, { across: [inward[1], 0, -inward[0]] }), skirt, high - 0.12); // prettier-ignore
+    if (lit.length)
+      within(into, 'glow', own, builder => {
+        for (const i of lit) if (i < ways) disc(builder, i, round * 0.62, thick - 0.001, thick + 0.0015, glow);
       });
-    if (mirror && walls !== 'glass') {
-      const low = rail ? rail + 0.09 : 0.9;
-      within(into, 'mirror', own, builder => metalBench(builder, own, 0xdfe6e6).casing([-x * 0.86, low, -z], [x * 0.86, high - 0.14, -z + 0.006])); // prettier-ignore
-    }
-    within(into, 'glow', own, builder => {
-      const each = deep / lamps,
-        long = Math.min(wide * 0.62, 1.2);
-      for (let i = 0; i < lamps; i++) {
-        const pz = -z + (i + 0.5) * each;
-        builder.box(0, high - 0.004, pz, long, 0.008, Math.min(0.16, each * 0.5), C(glow));
-      }
-    });
     return {
-      plate: standAt(own, [x, 1.15, z - 0.24], undefined, undefined, { turn: -Math.PI / 2 }),
-      lamp: standAt(own, [0, high - 0.08, 0]),
-      door: standAt(own, [0, LIES, z], door[0], undefined, { high: doorHigh }),
+      buttons: Array.from({ length: ways }, (_, i) => standAt(own, [at(i)[0], at(i)[1], thick], round, round)),
+      top: standAt(own, [0, high, 0], half * 2, thick),
     };
   },
 );

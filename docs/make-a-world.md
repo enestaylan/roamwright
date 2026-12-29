@@ -83,7 +83,7 @@ const world = await createWorld({ ...place, sky: { hour: 9.5, dayMinutes: 33 } }
 window.world = world; // to try things from the browser's console: world.sky.setHour(21)
 ```
 
-`title.js` is what stands on the page while the rest is made: its words, and a picture behind them, drawn from this list.
+`title.js` is what stands on the page while the rest is made: its words, and a picture behind them, drawn from this list. Once the world stands, a picture of itself is better: `picture: { src: './title.webp', from: { eye, look, hour } }` in the list's place, taken by the engine's `scripts/world-pictures.mjs`.
 
 ```js
 /** Its title, which stands on the page before the rest is there. @module */
@@ -309,7 +309,9 @@ const people = {
 
 `test/place-people.html` is such a square, and `test/place-people.html?poses` shows every way of resting beside every thing hands do there. No two who sit side by side sit alike: each has a way of their own out of `REST_WAYS` (`motion/people/rest-ways.js`: a leg over the other, back on the hands, the elbows on the knees), which a world adds rows to; a skirt lies on the thighs, and a laptop on the lap as it slopes. In a building's rooms the same people sit at its own desks: [Whoever is in it](walk-in-buildings.md#whoever-is-in-it).
 
-**The roads** are lines of two points or more, `width` metres wide, of `earth` or of `cobbles`. **The houses** are a number, and then they stand along the roads, or a row each. A row needs `x` and `z`; what else it may say of itself, its forms and its measures, is in the [list of a house's fields](catalogue/lists.md#a-house).
+**A quarter of a town by the light of day** is `quarterDay` (`motion/towns/quarter-day.js`): the same people, out of the doors of the houses you planned and along its lanes, with the places where they meet and the lines they stand in, each by its hours. **A harbour full of ships** is `raiseShips` (`rendering/world/world-harbour.js`): rows of those at anchor, those along a shore and those under way, with people aboard.
+
+**The roads** are lines of two points or more, `width` metres wide, of `earth`, of `cobbles` in rows or of `fieldstones` as they were found. One with a `riser`, `0.15` say, climbs a slope in steps about so high, each with a row of stones at its edge. **The houses** are a number, and then they stand along the roads, or a row each. A row needs `x` and `z`; what else it may say of itself, its forms and its measures, is in the [list of a house's fields](catalogue/lists.md#a-house).
 
 ```js
 await createWorld({
@@ -358,7 +360,7 @@ A house looks at the nearest road unless `rot` turns it. Trees keep off the road
 
 **Machines** work by themselves: `machines: [{ kind: 'jibCrane', x: 6, z: -12 }, { kind: 'gate', x: 0, z: 40 }]` stands a crane that lifts its load and swings it round, and a gate that opens at six and shuts at eight. One walks through it only while it is open. [Make a machine](make-a-machine.md#what-turns-lifts-and-opens) has the kinds there are, how to change one, and how to make your own.
 
-**Street lamps** come with `lamps: true`: they stand along the roads, on one side and the other, are lit at dusk, and their light falls on the ground, the houses and the people. `lamps: [{ x: 4, z: -3 }, ...]` stands them where you say; `lamps: { every: 30, color: 0xffd9a0, reach: 18 }` changes them, a `list` among it. What you add in `build` takes their light too, and `world.lamps.shineOn(mesh)` gives it to what comes later.
+**Street lamps** come with `lamps: true`: they stand along the roads, on one side and the other, are lit at dusk, and their light falls on the ground, the houses and the people. `lamps: [{ x: 4, z: -3 }, ...]` stands them where you say; `lamps: { every: 30, color: 0xffd9a0, reach: 18 }` changes them, a `list` among it. Before there were street lamps, a lantern hung by the door: `planDoorLanterns` (`geometry/towns/before-doors.js`) says where, `standDoorLanterns` hangs them, and `lamps: { list, posts: false, reach: 8, light: 2.5 }` gives their light alone. What you add in `build` takes their light too, and `world.lamps.shineOn(mesh)` gives it to what comes later.
 
 **The people** are a number, or a row each, or both: `list` tells of those you know by name, `count` how many more walk about. A row needs `x` and `z`. `look` is what they wear and how their hair is cut ([the looks there are](catalogue/lists.md#looks-of-people)), `skin`, `hair` and `clothes` are colors, `build` is how broad and `size` how tall, 1 for most. `does` is what they do where they stand: `talk`, `sell`, `buy`, `sit`, `ground` or `kneel`. Who has a `walk` goes to its points and back; the others stand, turned by `rot`. The search finds whoever has a `name`.
 
@@ -442,7 +444,7 @@ People can act in one, and it then finds its camera by itself: [Make a film](mak
 
 A name, an option or a field of a row that is not there is told in one line, with what there is instead.
 
-**The bird one flies as.** In flight the visitor is a golden eagle, seen from behind and a little above. It is steered as ever: the bird only shows the flight, and nobody waits for it. It beats its wings to rise and to gather speed, glides, leans into its turns, folds its wings where it goes down fast with Shift, hangs on the spot, stays in its place on the wind when it is left alone high up, and lands on its feet. Brought down (Q) to a roof, a ledge or the ground and left there, it sits with shut wings and looks about, and is off again with the next key. V goes through its eyes and out again, which is kept for the next visit (on a phone, a switch in the settings); the wheel brings the eye nearer; X, held, looks about while it flies on. A world says which bird, how it flies and where the eye stands:
+**The bird one flies as.** In flight the visitor is a golden eagle, small and low in the picture: it is there to show what one is and how large the world is, and is not to be watched. The eye stands still behind it and looks where the visitor looks; the bird keeps its place on open wings, leans a little into a turn, beats softly now and then as it climbs or goes along, and at the lowest glides a hand's breadth over the ground. X, held, looks about it, and the wheel brings the eye nearer.
 
 ![The golden eagle over the campus of examples/bilkent](https://raw.githubusercontent.com/enestaylan/roamwright/main/docs/fly-as-a-bird.jpg)
 
@@ -451,14 +453,16 @@ await createWorld({
   ...place,
   bird: {
     kind: 'gull', // or `eagle`, `bonelli`, `raven`, `hawk`: any bird `birdKind` knows, or a breed of your own
-    size: 1.4, // times its living size
-    eye: { back: 4.5, up: 1.6, lean: 0 }, // metres behind it and above it: nearer, it is larger in the picture, else by its span; a level horizon
-    flight: { bank: 0.8, glide: [3, 7] }, // it leans less, and beats its wings more often
+    size: 0.8, // times its living size; 0.6 unless told
+    eye: { back: 6, up: 1.4 }, // metres behind the visitor's place and above it
+    flight: { bank: 0, glide: [20, 40] }, // it never leans, and beats its wings less often
   },
 });
 ```
 
-`bird: 'raven'` is enough to change the kind alone, and `bird: false` flies as an eye without a body. `FOLLOWING_EYE` (`motion/visitor/following-eye.js`) and `STEERED_FLIGHT` (`motion/animals/steered-bird.js`) name every number there is. The eye keeps out of walls, roofs and the ground, and goes into the bird's head where there is no room behind it, as in a room. It goes round the crowns of trees where it can, and through the leaves where it cannot. A film, a named view and a walk show no bird, and who asks their system for less motion has a level horizon. `createWorld` joins the bird to the world by `birdIn`, `flyerIn` and `flyerKeys` (`rendering/world/world-flyer.js`): its wings and call go to the world's sound, its people look up at it, and its keys stand in the corner. A flock of small birds scatters before it when it is told where it is: `createBirdFlock({ …, feared: () => flyerIn(world) })`. A page with a player of its own takes the same bird by `createVisitorBird` (`rendering/animals/visitor-bird.js`), and its keys and wheel by `createBirdReins` (`motion/visitor/bird-reins.js`): `player.x`, `y` and `z` are the bird's place, and only the camera stands behind it.
+`bird: 'raven'` is enough to change the kind alone, and `bird: false` flies as an eye without a body. `FOLLOWING_EYE` (`motion/visitor/following-eye.js`) and `STEERED_FLIGHT` (`motion/animals/steered-bird.js`) name every number there is. The eye keeps out of walls, roofs, the ground and the leaves of trees by coming nearer along its own line. A film, a named view and a walk show no bird, and who asks their system for less motion has a level horizon. `createWorld` joins the bird to the world by `birdIn`, `flyerIn` and `flyerKeys` (`rendering/world/world-flyer.js`): its wings and call go to the world's sound, its people look up at it, and its keys stand in the corner. A flock of small birds scatters before it when it is told where it is: `createBirdFlock({ …, feared: () => flyerIn(world) })`. A page with a player of its own takes the same bird by `createVisitorBird` (`rendering/animals/visitor-bird.js`), and its keys and wheel by `createBirdReins` (`motion/visitor/bird-reins.js`): `player.x`, `y` and `z` are the bird's place, and only the camera stands behind it.
+
+**Buildings one walks and flies into.** `standWorldPremises` ([walk-in buildings](walk-in-buildings.md)) lights the doors one can go in by: a warm glow on each, and a pillar of light at the main door of each house, so that they are told from the houses that stay shut (`doorLights: false` for none, or a look of its own over `DOOR_LIGHTS`). On foot one goes in at the door; in flight too: who flies at a door is drawn to its middle, and within the bird is smaller, slower and close to the walls (`motion/visitor/close-quarters.js`). Esc leaves the house.
 
 ## 4. Change the page
 
@@ -570,16 +574,17 @@ const page = worldDocument({
 **One bar for one arrival.** Leaving a land, loading the next page, raising its ground and the last journey are jobs that each count from one. The visitor is told of one row of steps, which only rises. Whoever begins an arrival says how many steps it takes in all, the bar has the page's own key, and the job that ends the arrival says so. `boot.steps` holds how many an address takes that the page is opened at:
 
 ```js
-import { createArrivalCount } from 'roamwright/runtime/loading/arrival-count.js';
-import { createLoadingBar } from 'roamwright/runtime/loading/loading-page.js';
+import { createPageProgress } from 'roamwright/runtime/loading/page-progress.js';
 
 // in the page's text: boot: { keep: 'valley', ready: 'valley', steps: { place: 9 } }
-const bar = createLoadingBar({ element: document.getElementById('load'), count: createArrivalCount({ key: 'valley:arrival' }) });
-bar.show(1, 9, 'Crossing the pass'); // "1 of 9", before the page is left; the next page goes on from there
-bar.show(1, 2, 'Going to the mill', { isLast: true }); // "8 of 9"
+const progress = createPageProgress({ element: () => document.getElementById('load'), key: 'valley:arrival', stepsTo: () => 9 });
+progress.begin('Crossing the pass', 'the far valley'); // "1 of 9", before the page is left; the next page goes on from there
+progress.showLast(1, 2, 'Going to the mill'); // "8 of 9"
 ```
 
 A page that is lost on the way and loaded again goes on where the bar stood.
+
+**A title with several lands,** of which a page raises one, is `createTitleLands` (`runtime/loading/title-lands.js`). Nothing is built until a land is chosen, by its button, by the address the page was opened at, by a link in a page that lies over the title, or by a journey from another land; then it is raised behind the bar, the first view settles under the title, and the visitor stands there. `openSiteLinks` (`runtime/pages/site-links.js`) opens the title's links to your site's own pages in place, and `createPageLog` (`runtime/pages/page-log.js`) keeps what went wrong for the visitor to send in.
 
 `page` holds the text of both files, `html` and `css`. Make it the default export of a module, name that module under `page:` in `src/manifest.yaml`, and `scripts/build.py` writes `index.html` and `app/app.css` from it. `createTitleWays` then gives the title in the page its ways, and `createHudFrame`, `createCompassStrip`, `createWorldControls` and their fellows are handed the parts by their ids, which the head of `runtime/visitor/hud-markup.js` lists.
 
@@ -738,6 +743,26 @@ It makes `site/`: every page with all it loads, minified, the shaders too, and e
 - **Looking and measuring without your own hands:** with the world served, `npx roamwright tool` lists about eighty ready tools: stills, two builds compared, what a frame costs, films, how a page loads. `npx roamwright tool shot --help` tells the words of one, and `npx roamwright tool shot valley` runs it and saves `out/valley.jpg`. A world of `createWorld` answers those that look from where the visitor begins, hold the hour, keep the quality or time frames of the picture there; the others travel to an address or play films, and ask more of the page (`window.ROAMWRIGHT`, `roamwright/runtime/pages/page-contract.js`). They open the page in a headless Chrome, so `npm install --save-dev playwright` and `npx playwright install chromium-headless-shell` once. A world that wants other values, or serves elsewhere, says so in one file that `roamwright.yaml` names (`tools:`, `roamwright/tools/run-tool.cjs`). `roamwright/tools/README.md` lists the functions below them, and the tools that read your code (`code-audit.mjs`: what nobody uses, what grew long, what no test names): `node node_modules/roamwright/tools/code-audit.mjs long src` runs as it is.
 - **A real place:** [From map data to a world](map-data.md).
 - **A town of today,** with cars, trams and a river: `examples/modern-town/world.js`. **A harbour with herds and ships:** `examples/small-world.js`.
+
+## Let its places be found
+
+A world is one drawn page, and a search engine sees little in it. So let each place that people look for have a page of its own, there at once, with a picture, a few true words, a map and a way in at that very spot. Tell them in a `pages.js` beside the page, as `PAGES`:
+
+```js
+/** What the pages of the valley tell. @module */
+export const PAGES = {
+  name: 'The valley in 3D',
+  index: { name: 'Places', title: 'The places of the valley', description: 'All of them.', heading: 'The valley', text: ['A street.'], picture: 'aerial' },
+  places: [
+    {
+      ...{ slug: 'mill', view: 'mill', at: [40, -12], name: 'The Mill' }, // `view` is a named view of the world
+      ...{ title: 'The mill of the valley in 3D', description: 'A water mill at the bend of the stream.', text: ['It still grinds.'] },
+    },
+  ],
+};
+```
+
+`node scripts/world-pictures.mjs <world>` takes the pictures from the named views, and `writePlacePages` (`scripts/place-pages.mjs`) writes the pages into the published folder and gives back their addresses for the sitemap.
 
 ## How much you write
 

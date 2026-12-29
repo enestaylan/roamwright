@@ -349,14 +349,14 @@ shadows.begin(); // each frame, before anything is drawn
 
 ## A visitor who flies as a bird, seen from behind
 
-`createVisitorBird` of `rendering/animals/visitor-bird.js`. The bird a visitor is while they fly: `createPlayer` steers it as ever, and it is seen from behind and a little above, beating, gliding, leaning into its turns, stooping and landing on its feet (`motion/animals/steered-bird.js`), by an eye that keeps out of walls (`motion/visitor/following-eye.js`). On foot, in a room, and in a film that has taken the camera there is no bird, and the camera is left where it is. Brought down to a ledge, a ridge or the ground and left there it sits, with shut wings, and springs off as soon as it is steered. A key (V) or the wheel goes into the bird's own head and out again, which is kept for the next visit; holding X looks about while it flies on.
+`createVisitorBird` of `rendering/animals/visitor-bird.js`. The bird a visitor is while they fly, there to show what one is and how large the world about one is: `createPlayer` steers as ever, and a small bird of prey hangs on open wings under and before the view (`motion/animals/steered-bird.js`), seen by an eye that keeps out of walls (`motion/visitor/following-eye.js`). It goes where the visitor goes and never by itself, and at their lowest glides a hand's breadth over the ground. On foot, in a room, and in a film that has taken the camera there is no bird, and the camera is left where it is.
 
 ```js
 import { createPlayer } from 'roamwright/motion/visitor/player.js';
 import { createVisitorBird } from 'roamwright/rendering/animals/visitor-bird.js';
 
 const { player, input, update, applyCamera } = createPlayer(spaces, { fly: 24, flyFast: 70 }),
-  bird = createVisitorBird({ parent: scene, spaces, player, input, name: 'town' });
+  bird = createVisitorBird({ parent: scene, spaces, player, input });
 // each frame
 update(1 / 60);
 bird.update(1 / 60);
@@ -364,7 +364,7 @@ applyCamera(camera); // of createPlayer: the visitor's own eyes
 bird.applyTo(camera);
 ```
 
-**Gives back:** `press` takes a key and says whether it was the bird's; `inHead` puts the eye into its head, or behind it, and keeps that; `zoom` brings the eye nearer (under 1) or further, and says whether anybody flies; `hide` takes the bird out of the picture until the next `update`, as for a film; `rest` ends the flight without a landing; `settle` has it on the wing at once, where the visitor has been put. **Ends:** `dispose()`.
+**Gives back:** `update` once a frame, after the visitor has moved; `applyTo` once the camera stands at their eyes; `look` turns the eye about the bird till `letGo`; `zoom` brings the eye nearer (under 1) or further, and says whether anybody flies; `hide` takes the bird out of the picture until `applyTo` is called again, as for a film; `rest` ends the flight at once; `settle` has it on the wing at once, where the visitor has been put. **Ends:** `dispose()`.
 
 ## A visitor who is handed to a film and set down again after it
 
@@ -781,19 +781,6 @@ guide.update(1 / 60, seconds); // each frame
 ```
 
 **Gives back:** `stand` sets a marker at each film whose space stands and has none; `refresh` shows those that can be played; `suggest` picks the next anew; `arrived` disarms them, so that a light is stepped into and never woken in; `letGo` forgets those of a space that is gone.
-
-## The height one stands at on bridges, quays and stairs over the ground
-
-`createDeckSurface` of `motion/solids/deck-surface.js`. How high one stands where there may be floors over the ground: bridges, quays, stairs, platforms.
-
-```js
-import { groundAt } from 'roamwright/geometry/towns/city-footing.js';
-import { createDeckSurface } from 'roamwright/motion/solids/deck-surface.js';
-
-const decks = [{ x: 0, z: 0, hx: 3, hz: 7, y: 3, k: 0, c: 1, s: 0 }]; // a bridge three metres up
-const heightAt = createDeckSurface(decks, groundAt, { x0: -20, z0: -20, size: 40, cellSize: 4 });
-heightAt(1, -2); // 3
-```
 
 ## The light of a town of today under a world's own sky, at any hour and in any weather
 

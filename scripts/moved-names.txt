@@ -99,6 +99,7 @@ rendering/towns/ruins-fittings.js rendering/water/still-pool.js addStillPool
 rendering/water/water-material.js rendering/water/water-variants.js tintedWater rippledStream landWater
 rendering/water/water-waves.js motion/weather/wind-waves.js WATER_GUST_GLSL WATER_WARP_GLSL WAVE_TILE WIND_WAVES WIND_WAVE_VARIANCE waterGust waterWarp waveDrift
 rendering/world/world-page.js rendering/maps/place-kinds.js PLACE_FIELDS
+runtime/device/context-lost.js runtime/device/quality-store.js lowerQualityLevel
 runtime/device/quality-fit.js runtime/device/quality-offer.js offerFor
 runtime/films/caption-place.js runtime/films/caption-slots.js CAPTION_PLACES CAPTION_PLACE_DEFAULTS projectScreenFaces captionSlotRect chooseCaptionPlace
 runtime/visitor/place-set-down.js runtime/visitor/marker-framing.js MARKER_ARRIVAL_DEFAULTS projectCameraNdc isMarkerFramed arriveFacingMarker

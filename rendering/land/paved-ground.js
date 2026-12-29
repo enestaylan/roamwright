@@ -23,7 +23,28 @@ export const PAVED_GROUND_LIMITS = Object.freeze({
   pools: 12,
 });
 
-function buildPavingGLSL({ rings, strips, pools }) {
+// Stones as they were found, each beside the next as it fits: the cells nearest to a point strewn in each square of a grid. `rockM` is how far, in
+// metres, it is from here to the edge of the stone.
+const ROUGH_STONES = `/* glsl */
+      float rockM = 0.0;
+      if (kind < 0.0) {
+        vec2 g = lp / uFill.x; g += 0.16 * sin(g.yx * 1.3 + 0.7);     // no two the same size
+        vec2 at = floor(g), in_ = fract(g), near = vec2(0.0), to = vec2(0.0); float best = 9.0;
+        for (int j = -1; j <= 1; j++) for (int i = -1; i <= 1; i++) {
+          vec2 c = vec2(float(i), float(j)), r = c + strewn(at + c) - in_; float d = dot(r, r);
+          if (d < best) { best = d; to = r; near = c; }
+        }
+        best = 9.0;
+        for (int j = -2; j <= 2; j++) for (int i = -2; i <= 2; i++) {
+          vec2 c = near + vec2(float(i), float(j)), r = c + strewn(at + c) - in_;
+          if (dot(to - r, to - r) > 1e-5) { float d = dot(0.5 * (to + r), normalize(r - to)), h = max(0.14 - abs(best - d), 0.0) / 0.14; best = min(best, d) - h * h * 0.035; }
+        }
+        rockM = max(best, 0.0) * uFill.x; q = at + near + 0.5; sz = vec2(uFill.x); kind = 3.0;
+      }`;
+const STREWN =
+  'vec2 strewn(vec2 c) { return 0.5 + 0.42 * sin(6.2832 * fract(sin(vec2(dot(c, vec2(127.1, 311.7)), dot(c, vec2(269.5, 183.3)))) * 43758.5453)); }';
+
+function buildPavingGLSL({ rings, strips, pools, rough }) {
   return `/* glsl */
       vec2 lp = vWP.xz - uPaveO;                                   // metres in the space's frame
       vec2 fw = fwidth(lp); float pxM = max(fw.x, fw.y);          // how many metres a pixel spans here
@@ -49,6 +70,7 @@ function buildPavingGLSL({ rings, strips, pools }) {
           kind = 1.0;
         }
       }
+${rough ? ROUGH_STONES : ''}
       if (kind < 0.0) {                                            // cobbles: rounded setts in rows, each row set its own way, each stone its own length
         float rowH = uFill.x * 0.85, row = floor(lp.y / rowH), rr = fract(sin(row * 91.7) * 4375.85), k = 0.85 + 0.3 * rr;
         float cx = lp.x / uFill.x * k + rr * 7.0;
@@ -63,6 +85,7 @@ function buildPavingGLSL({ rings, strips, pools }) {
       float corner = kind > 1.5 ? 0.32 * min(sz.x, sz.y) : 0.012;
       vec2 dd = abs(f * sz) - (sz * 0.5 - corner);
       float gapM = min(corner - length(max(dd, 0.0)) - min(max(dd.x, dd.y), 0.0), edgeM);
+      ${rough ? 'if (kind > 2.5) gapM = min(rockM, edgeM);' : ''}
       float crack = 0.0;
       if (kind < 1.5 && rnd > 0.92) {                               // a cracked flag: a hairline across it at its own angle, kinked once
         float ca = rnd2 * 6.2832; vec2 cf = f * sz; float t = dot(cf, vec2(-sin(ca), cos(ca)));
@@ -89,7 +112,7 @@ function buildPavingGLSL({ rings, strips, pools }) {
       diffuseColor.rgb *= mix(vec3(1.0), landscapeGrain(map, vWP.xz, g1, g2), 0.55 + 0.45 * fade);
       // a stone's crown: flags flat with worn arrises, cobbles domed; the joints sit lower
       float inside = clamp(gapM / (0.5 * min(sz.x, sz.y)), 0.0, 1.0);
-      float crown = kind > 1.5 ? 0.014 * (1.0 - (1.0 - inside) * (1.0 - inside)) : 0.004 * smoothstep(0.0, 0.05, gapM);
+      float crown = kind > 1.5 ? ${rough ? 0.024 : 0.014} * (1.0 - (1.0 - inside) * (1.0 - inside)) : 0.004 * smoothstep(0.0, 0.05, gapM);
       float dist = length(vViewPosition);
       pvH = (crown - 0.006 * joint) * (1.0 - fade) * (1.0 - earth) * (1.0 - smoothstep(25.0, 60.0, dist));
       pvRough = mix(0.86 - 0.18 * wear, 0.97, max(joint, earth));
@@ -165,6 +188,7 @@ export function defaultGrainTexture() {
  * @param {Array<{ x: number, z: number, r: number, ring: number }>} [options.rings=[]] - Ringed flagstone plazas (`r` radius, `ring` radial width, metres).
  * @param {Array<{ x0: number, z0: number, x1: number, z1: number, len: number, course: number, along?: 'x' | 'z', wear?: number }>} [options.strips=[]] - Coursed flagstone street rectangles.
  * @param {number} [options.cobble=0.16] - Cobblestone width in metres outside rings and strips; `0` for beaten earth without a stone.
+ * @param {boolean} [options.rough=false] The cobbles are stones as they were found, laid as they fit, not setts in rows.
  * @param {number} [options.earth=0] - Amount of beaten earth showing through broken cobbles (`0` to `1`).
  * @param {number} [options.wet=0] - Rain wetness factor (`0` dry, `1` wet after rain).
  * @param {Array<[number, number, number, number]>} [options.pools=[]] - Elliptical rain puddles `[x, z, across, along]` in metres.
@@ -177,6 +201,7 @@ export function createPavedGroundMaterial({
   rings = [],
   strips = [],
   cobble = 0.16,
+  rough = false,
   earth = 0,
   wet = 0,
   pools = [],
@@ -204,10 +229,10 @@ export function createPavedGroundMaterial({
     uPools: { value: pool },
     uFill: { value: new THREE.Vector4(cobble || 0.16, earth, wet, cobble ? 0 : 1) },
   };
-  const pavingGLSL = buildPavingGLSL(cap);
+  const pavingGLSL = buildPavingGLSL({ ...cap, rough });
   const isDefaultCap =
     cap.rings === PAVED_GROUND_LIMITS.rings && cap.strips === PAVED_GROUND_LIMITS.strips && cap.pools === PAVED_GROUND_LIMITS.pools;
-  const cacheKey = isDefaultCap ? 'paved-ground' : `paved-ground:${cap.rings}:${cap.strips}:${cap.pools}`;
+  const cacheKey = `paved-ground${isDefaultCap ? '' : `:${cap.rings}:${cap.strips}:${cap.pools}`}${rough ? ':rough' : ''}`;
   const material = new THREE.MeshStandardMaterial({ vertexColors: true, map: map ?? defaultGrainTexture(), roughness: 0.9, metalness: 0 });
   material.onBeforeCompile = shader => {
     Object.assign(shader.uniforms, uniforms);
@@ -217,7 +242,7 @@ export function createPavedGroundMaterial({
     shader.fragmentShader = shader.fragmentShader
       .replace(
         '#include <common>',
-        `#include <common>\n${landscapeGrainGLSL}\nvarying vec3 vWP; uniform vec2 uPaveO; uniform vec4 uRing[${cap.rings}], uStripA[${cap.strips}], uStripB[${cap.strips}], uPools[${cap.pools}], uFill;\nfloat pvH = 0.0, pvRough = 0.9, pvWet = 0.0, pvPool = 0.0;`,
+        `#include <common>\n${landscapeGrainGLSL}\nvarying vec3 vWP; uniform vec2 uPaveO; uniform vec4 uRing[${cap.rings}], uStripA[${cap.strips}], uStripB[${cap.strips}], uPools[${cap.pools}], uFill;\nfloat pvH = 0.0, pvRough = 0.9, pvWet = 0.0, pvPool = 0.0;${rough ? `\n${STREWN}` : ''}`,
       )
       .replace('#include <map_fragment>', pavingGLSL)
       .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\n      roughnessFactor = pvRough;')

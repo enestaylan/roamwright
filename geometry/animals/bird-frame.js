@@ -166,7 +166,7 @@ function wingOf(kind, shoulder) {
     feathers.push({
       root: mixed(elbow, shoulder, at * 0.85),
       turn: lerp(1.6, 1.72, at),
-      length: trailing * lerp(1, 0.8, at) + chord * 0.12 * at,
+      length: trailing * lerp(1, 0.78, at * at) + chord * 0.12 * at,
       bone: BIRD_BONE.arm,
       kind: 'tertial',
       at,

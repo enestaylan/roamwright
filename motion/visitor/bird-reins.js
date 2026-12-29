@@ -1,6 +1,6 @@
 /**
  * What a visitor's hands ask of the bird they are in flight, for a page with a player of its own: a key held looks about while the bird flies on, the wheel brings the eye nearer and takes it
- * away, a key goes into the bird's own eyes. The bird may come later than the player, as when its feathers wait for the page's materials: until then all of this asks nobody.
+ * away. The bird may come later than the player, as when its feathers wait for the page's materials: until then all of this asks nobody.
  *
  * ```js
  * import { createPlayer } from 'roamwright/motion/visitor/player.js';
@@ -28,9 +28,9 @@ const LOOKS_ABOUT = 'KeyX',
  * @param {Set<string>} options.keys The keys held down, by `KeyboardEvent.code`.
  * @param {() => boolean} options.isFlying Whether the visitor flies now.
  * @param {(dx: number, dy: number, sensitivity: number) => void} options.turn Turns the visitor's head by a drag, pixels and radians a pixel (`look` of `createPlayer`).
- * @returns {{ look: (dx: number, dy: number, sensitivity: number) => void, update: (seconds: number) => void, applyTo: (camera: object) => void, press: (code: string) => boolean,
- *   wheel: (event: WheelEvent) => void, inHead: (on: boolean) => void, isInHead: () => boolean, isShown: () => boolean, settle: () => void, hide: () => void }} `look` takes the drag in the
- *   place of `turn`; `press` a key, and says whether it was the bird's; `wheel` the event of the canvas. The others are the bird's own.
+ * @returns {{ look: (dx: number, dy: number, sensitivity: number) => void, update: (seconds: number) => void, applyTo: (camera: object) => void,
+ *   wheel: (event: WheelEvent) => void, isShown: () => boolean, settle: () => void, hide: () => void }} `look` takes the drag in the
+ *   place of `turn`; `wheel` the event of the canvas. The others are the bird's own.
  */
 export function createBirdReins({ make, keys, isFlying, turn }) {
   let bird = null;
@@ -49,12 +49,9 @@ export function createBirdReins({ make, keys, isFlying, turn }) {
       bird ??= make();
       bird?.applyTo(camera);
     },
-    press: code => bird !== null && isFlying() && bird.press(code),
     wheel(event) {
       if (isFlying() && bird?.zoom(Math.exp(event.deltaY * WHEEL))) event.preventDefault();
     },
-    inHead: on => bird?.inHead(on),
-    isInHead: () => bird !== null && bird.isInHead(),
     isShown: () => bird !== null && bird.isShown(),
     settle: () => bird?.settle(),
     hide: () => bird?.hide(),

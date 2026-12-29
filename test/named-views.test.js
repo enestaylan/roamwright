@@ -144,3 +144,13 @@ test('a ray of sight ends at the first wall or at the ground', () => {
   assert.ok(Math.abs(met.z - 5) < 0.3, String(met.z));
   assert.equal(firstOf(from, towards(0, 1, 1), met), null);
 });
+
+test('a view that begins hands the camera to the visitor at once, on the wing if it says so', () => {
+  const low = { name: 'low', eye: [3, 1.7, 9], look: [0, 2, 0], fly: true, begins: true },
+    { views, camera, told } = around({ views: [low, ...VIEWS] });
+  views.open();
+  assert.equal(views.now(), null);
+  assert.deepEqual(told.begun, ['fly']);
+  assert.deepEqual(camera.position.toArray(), [3, 3.7, 9]);
+  assert.ok(views.go('square') && views.now().name === 'square');
+});

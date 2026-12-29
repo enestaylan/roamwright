@@ -5,6 +5,8 @@ import { groundAround } from 'roamwright/geometry/premises/around-house.js';
 import { groundUnder } from 'roamwright/geometry/premises/building-plan.js';
 import { insidePolygon } from 'roamwright/math/plane/polygon.js';
 import { createLaidLand } from 'roamwright/rendering/world/laid-land.js';
+import { glowsOutside } from 'roamwright/geometry/premises/glows-outside.js';
+import { lightStreets } from 'roamwright/rendering/towns/street-light-map.js';
 import { standWorldPremises } from 'roamwright/rendering/world/world-premises.js';
 import { peopleOf } from './life/people.js';
 
@@ -52,6 +54,8 @@ window.world = await createWorld({
     }),
   build(world) {
     premises = standWorldPremises(world, { plans: [plan] });
+    const glows = glowsOutside(plan);
+    if (glows.length) lightStreets(premises.kit.uniforms, { items: [], more: glows });
   },
   onFrame(seconds, { canvas, renderer, people }) {
     premises?.update(

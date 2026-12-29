@@ -11,7 +11,7 @@ import { GB } from '../../geometry/builder/builder.js';
 import { C } from '../../geometry/builder/primitives.js';
 import { standing, within } from '../../geometry/props/craft.js';
 import { hungLeaf } from '../../geometry/props/hung-doors.js';
-import { buttonPlate, liftCabin } from '../../geometry/props/lift-parts.js';
+import { buttonPlate, liftCabin } from '../../geometry/props/lift-cabin.js';
 import { letterRow } from '../../geometry/props/stroke-letters.js';
 import { turnedAt } from '../../geometry/props/turned.js';
 import { bakeInteriorLightBuffers } from '../../math/light/interior-bake.js';

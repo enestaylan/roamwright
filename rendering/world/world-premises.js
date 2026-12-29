@@ -29,6 +29,9 @@ import { lampsAt } from '../light/lamp-light.js';
 import { createWalkInBuilding } from '../premises/walk-in-building.js';
 import { createWalkInKit } from '../premises/walk-in-kit.js';
 import { awakeAt } from '../towns/city-glass.js';
+import { doorsOut } from '../../geometry/premises/doors-out.js';
+import { createCloseQuarters } from '../../motion/visitor/close-quarters.js';
+import { createDoorLights } from './door-lights.js';
 import { createWayOut } from './way-out.js';
 
 const OVERHEAD = new THREE.Vector3(0, 1, 0),
@@ -68,6 +71,20 @@ function createMirroredSky() {
   };
 }
 
+// The doors that lead in from the open, one of each house the main one: the widest, and of those the lowest.
+function lightDoors({ worldGroup: parent, camera, spaces }, plans, look) {
+  const topAt = (x, z) => Math.max(spaces.space.ground(x, z), spaces.overhead.ground(x, z, Infinity)),
+    doors = plans.flatMap(plan => {
+      const own = doorsOut(plan, { houses: plans.filter(other => other !== plan) }),
+        main = own.reduce(
+          (best, door) => (!best || door.wide > best.wide + 0.1 || (door.wide > best.wide - 0.1 && door.y < best.y) ? door : best),
+          null,
+        );
+      return own.map(door => ({ ...door, isMain: door === main }));
+    });
+  return createDoorLights({ parent, camera, doors, topAt, groundAt: (x, z) => spaces.space.ground(x, z), look });
+}
+
 /**
  * Stands them.
  *
@@ -76,13 +93,14 @@ function createMirroredSky() {
  * @param {object[]} o.plans Each as `readBuilding` takes it.
  * @param {object} [o.kit] More for `createWalkInKit`: `stuffs`, and other than here `through`, `dayWindow`, `sunBounce`, `dayLamp` ... Its `uniforms` are the land's, if that has any.
  * @param {object} [o.list] The world's own kinds of things. @param {object} [o.reach] As `createWalkInBuilding` takes it.
+ * @param {object | false} [o.doorLights] The light that tells the doors one can go in by, on unless `false`: a `look` of its own for `createDoorLights`.
  * @param {number} [o.eye=1.7] How high the visitor's eye is over their feet, metres.
  * @returns {{ kit: ReturnType<typeof createWalkInKit>, buildings: ReturnType<typeof createWalkInBuilding>[], update: (seconds: number, bodies?: object[]) => void, floor: () => object | null, leave: () => boolean, isIn: () => boolean, dispose: () => void }} `update` once a frame, with
  *   whoever else may come to a door (`{ x, y, z, vx, vz, radius }`, `y` at their feet); `floor` is the floor the visitor stands on, null out of doors, for the world's
  *   map: `map: { sheet: { floor: () => premises?.floor() } }`; `isIn` says whether the visitor is in one of them, and `leave` sets them before the door they came in by, and
  *   says whether there was any to leave: Esc and the button of the world's page ask for it, for the world keeps this as `world.premises`.
  */
-export function standWorldPremises(world, { plans, kit: more = {}, list, reach, eye = 1.7 }) {
+export function standWorldPremises(world, { plans, kit: more = {}, list, reach, doorLights = {}, eye = 1.7 }) {
   const { worldGroup: parent, spaces, camera, land, visitor } = world,
     mirrored = createMirroredSky(),
     kit = createWalkInKit({
@@ -93,6 +111,7 @@ export function standWorldPremises(world, { plans, kit: more = {}, list, reach, 
       ...more,
     }),
     buildings = plans.map(plan => createWalkInBuilding({ plan, kit, parent, spaces, list, reach })),
+    lights = doorLights && lightDoors(world, plans, doorLights),
     out = createWayOut(buildings.map(({ building }, i) => ({ plan: plans[i], building }))),
     body = { x: 0, y: 0, z: 0, vx: 0, vz: 0, radius: 0.3, visitor: true },
     light = { day: 1, dusk: 0, wet: 0, dust: 0, nightSky: 1, time: 0 };
@@ -109,8 +128,8 @@ export function standWorldPremises(world, { plans, kit: more = {}, list, reach, 
     kit.glass.uAwake.value = awakeAt(kit.glass.uHour.value);
   }
   function update(seconds, bodies = []) {
-    const isAfoot = visitor?.going?.() === 'walk',
-      player = visitor?.player;
+    const player = visitor?.player,
+      comesIn = visitor?.going?.() === 'walk' || player?.close > 0; // on foot, or in flight at a door or within
     light.time += seconds;
     if (player && visitor.going?.()) out.follow([player.x, player.y - eye, player.z]);
     const wished = buildings.some(({ told }) => told.within) ? CORNERS : 1;
@@ -119,7 +138,8 @@ export function standWorldPremises(world, { plans, kit: more = {}, list, reach, 
     lightBy(world.sky);
     kit.update(seconds, light);
     camera.updateMatrixWorld();
-    if (!isAfoot) for (const each of buildings) each.update(seconds, { camera, bodies });
+    lights?.update?.(seconds, { night: kit.glass.uNight.value, isShown: !out.isIn() });
+    if (!comesIn) for (const each of buildings) each.update(seconds, { camera, bodies });
     else {
       Object.assign(body, { x: player.x, y: player.y - eye, z: player.z, vx: player.vx, vz: player.vz });
       for (const each of buildings) each.update(seconds, { camera, bodies: [body, ...bodies], visitor: body });
@@ -153,11 +173,17 @@ export function standWorldPremises(world, { plans, kit: more = {}, list, reach, 
     ...{ kit, buildings, update, floor, leave, isIn: out.isIn },
     dispose() {
       if (world.premises === premises) world.premises = null;
+      delete spaces.space.quarters;
+      lights?.dispose?.();
       for (const each of buildings) each.dispose();
       kit.dispose();
       mirrored.texture.dispose();
     },
   };
+  spaces.space.quarters = createCloseQuarters(
+    buildings.map(({ building }) => building),
+    { eye },
+  ); // one who flies at a door flies in
   world.premises = premises; // the page's Esc and its button to leave ask it
   return premises;
 }

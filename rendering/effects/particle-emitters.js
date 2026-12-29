@@ -86,12 +86,37 @@ export function createParticleEmitters({ spawn, put, random = Math.random, heart
     put(pool);
   }
 
+  // Small, near one another and all at one pace, so that they are seen as one thread; what is behind has had the wind for longer.
+  function threadOfSmoke(site, pool) {
+    const { size } = site,
+      brightness = (0.3 + randomValue() * 0.08) * (site.dark ?? 1);
+    spawn.x = site.x + (randomValue() - 0.5) * size * 0.05;
+    spawn.y = site.y;
+    spawn.z = site.z + (randomValue() - 0.5) * size * 0.05;
+    spawn.vx = (randomValue() - 0.5) * 0.1;
+    spawn.vy = (0.95 + randomValue() * 0.2) * Math.sqrt(size);
+    spawn.vz = (randomValue() - 0.5) * 0.1;
+    spawn.life = 11 + randomValue() * 6;
+    spawn.size = size * (0.2 + randomValue() * 0.07);
+    spawn.r = brightness * palette.smokeHighTint[0];
+    spawn.g = brightness * palette.smokeHighTint[1];
+    spawn.b = brightness * palette.smokeHighTint[2];
+    spawn.drag = 0.09;
+    spawn.grav = 0;
+    spawn.e1 = (0.17 + randomValue() * 0.06) * (site.thin ?? 1);
+    spawn.e2 = 0;
+    spawn.e3 = 0.5 + randomValue() * 0.12;
+    put(pool);
+  }
+
   /**
    * One puff of a column of smoke at (site.x, site.y, site.z), `site.size` metres across: dense dark puffs at the root, and now and
    * then a big slow one that carries it high and downwind. A narrow column (under `hearth`) is paler and briefer, as a cooking
-   * fire's is. Optional: site.dark (darkness, 1), site.heat (how it rises, 0.08), site.thin (opacity, 1).
+   * fire's is. Optional: site.dark (darkness, 1), site.heat (how it rises, 0.08), site.thin (opacity, 1). With site.thread it is no column of
+   * puffs but one thin thread that climbs slowly, leans over and is drawn out by the wind, as from a chimney on a quiet day: some six puffs a second.
    */
   function smoke(site, pool) {
+    if (site.thread) return threadOfSmoke(site, pool);
     const size = site.size,
       small = 1 - clamp(size / hearth, 0, 1),
       brightness = (0.1 + randomValue() * 0.17) * (site.dark ?? 1) * (1 + 1.8 * small),

@@ -1,6 +1,19 @@
 /**
  * The walls beside a building's stairs, and how high its treads and landings are along them: for what hangs there, which climbs with them. Worker-safe.
  *
+ * ```js
+ * import { readBuilding } from 'roamwright/geometry/premises/building-plan.js';
+ * import { stretchesOf } from 'roamwright/geometry/premises/room-dressing.js';
+ * import { climbsAlong } from 'roamwright/geometry/premises/stair-walls.js';
+ *
+ * const storey = { height: 3.2, rooms: { name: 'hall', doors: [{ at: [1.6, 0] }] } },
+ *   outline = [[0, 0], [0, 7], [3.2, 7], [3.2, 0]],
+ *   house = readBuilding({ name: 'House', outline, storeys: [{ ...storey, stairs: [{ area: [0.4, 1, 1.4, 6], up: '+z' }] }, storey] }),
+ *   [hall] = house.rooms,
+ *   climbs = stretchesOf(house, hall).flatMap(stretch => climbsAlong(house, hall, stretch));
+ * console.log(climbs[0].part, climbs[0].footAt(climbs[0].u0)); // flight, and how high one stands at that end
+ * ```
+ *
  * @level part
  * @need pictures that climb with a stair, something on the wall of a landing
  * @module

@@ -236,7 +236,10 @@ test('every example has a card on the landing page or words of its own, and the 
   const site = folderFor(t),
     address = 'https://example.com/engine/',
     landing = readFileSync('index.html', 'utf8');
-  const cards = landingCards(landing);
+  const cards = landingCards(landing),
+    // one that names an address at another site is found there, and only shown here
+    standsElsewhere = file => /<link rel="canonical" href="https:/.test(readFileSync(file, 'utf8')),
+    here = [...cards.keys()].filter(file => !standsElsewhere(file));
   put(site, 'index.html', landing);
   for (const [file, card] of cards) {
     assert.ok(card.name && card.text && card.alt, `${file}: a name, words and a picture with its own words`);
@@ -283,12 +286,12 @@ test('every example has a card on the landing page or words of its own, and the 
   const listed = describeSite(site, { address, today: '2004-05-06' });
   assert.equal(
     listed,
-    1 + cards.size + (rest.length - 1) + 4,
+    1 + here.length + (rest.length - 1) + 4,
     'the landing page, the examples, the reference, its guide, its module and its function once',
   );
   const read = file => readFileSync(path.join(site, file), 'utf8');
   const map = read('sitemap.xml');
-  const pages = [...cards.keys()].map(file => file.replace(/\/index\.html$/, '/')); // a page in a folder of its own goes by the folder
+  const pages = here.map(file => file.replace(/\/index\.html$/, '/')); // a page in a folder of its own goes by the folder
   for (const file of ['', ...pages, 'docs/', 'docs/modules/runtime.html', 'docs/functions/runtime_mill.grind.html'])
     assert.ok(map.includes(`<loc>${address}${file}</loc>`), `${file} in the sitemap`);
   assert.ok(
@@ -296,6 +299,10 @@ test('every example has a card on the landing page or words of its own, and the 
   );
   assert.ok(
     read('docs/functions/runtime_mill.grind.html').includes('content="Grinds corn. grind is a function of runtime/mill in Roamwright'),
+  );
+  assert.ok(
+    !map.includes('/bilkent/') &&
+      read('examples/bilkent/index.html').includes('<link rel="canonical" href="https://enestaylan.com/bilkent/">'),
   );
   assert.ok(read('docs/modules/old.html').includes('noindex'));
   assert.ok(read('docs/variables/runtime_mill.STONE.html').includes('noindex'), 'a symbol told in two words');
