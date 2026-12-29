@@ -98,6 +98,29 @@ test('one skin at most goes to the card in a frame', async () => {
   assert.equal(before, 6);
 });
 
+test('a level that holds nothing back gives more of them a head, and takes them down again', async () => {
+  let isWhole = false;
+  const near = figures.map(({ row }) => [row, 1 + row / 2]),
+    options = {
+      scene,
+      count: 2,
+      whole: 6,
+      isWhole: () => isWhole,
+      createMaterials: () => ({ flesh: new THREE.MeshBasicMaterial(), hair: new THREE.MeshBasicMaterial() }),
+      order: async () => head,
+    };
+  heads = createCrowdHeads(options);
+  await pass(30, ...near);
+  assert.equal(heads.shown, 2);
+  isWhole = true;
+  await pass(60, ...near);
+  assert.equal(heads.shown, 6);
+  isWhole = false;
+  await pass(30, ...near);
+  assert.equal(heads.shown, 2);
+  heads.dispose();
+});
+
 test('heads are kept for a few who may come back, and all memory is given back', async () => {
   let disposed = 0;
   const { dispose } = THREE.BufferGeometry.prototype;

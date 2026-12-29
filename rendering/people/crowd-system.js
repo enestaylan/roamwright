@@ -84,8 +84,8 @@ import { createFigureAssembler } from './figure-skeleton.js';
  * @param {() => THREE.Material} [config.createThingMaterial] Makes what the books, laptops and bags of those who rest are drawn with (`createThingsAtHand`).
  * @param {object} [config.updaterOptions] Additional options forwarded to `createCrowdUpdater`.
  * @param {Function} [config.createFarMaterial] Makes the material of those too far off for bones of their own, forwarded to `createCrowdBatches`.
- * @param {object | null} [config.nearHeads=null] Gives the few nearest the eye the head a known person has: `createMaterials` and `order`, and `count` and
- *   `within` if others than usual are wanted (`createCrowdHeads`). Left out, everybody keeps their body's plain one.
+ * @param {object | null} [config.nearHeads=null] Gives the few nearest the eye the head a known person has: `createMaterials` and `order`, and `count`,
+ *   `whole` and `within` if others than usual are wanted (`createCrowdHeads`); `whole` of them while `getDetailScale` is over 1. Left out, everybody keeps their body's plain one.
  * @returns {object} Crowd system handle with `crowds`, `addCrowd`, `batches`, `poseTexture`, `herdSkins`, `herdRenderer`, `streetBeasts`, `beastsAbout`, `beastsLed`, `alarms`, `visibility`, `crowdPose`, `build`, `heads`, `createUpdater`, `updater`, `updateCrowds`, `orderLooksAround`, and `dispose`.
  */
 export function createCrowdSystem({
@@ -165,7 +165,9 @@ export function createCrowdSystem({
   if (pickLook) batchConfig.pickLook = pickLook;
   if (pickSkinHair) batchConfig.pickSkinHair = pickSkinHair;
 
-  const heads = nearHeads && createCrowdHeads({ scene, ...nearHeads });
+  let getDetailScale = updaterOptions.getDetailScale ?? (() => 1);
+  // a level that shows people whole from farther off than usual holds nothing back
+  const heads = nearHeads && createCrowdHeads({ scene, isWhole: () => getDetailScale() > 1, ...nearHeads });
   batchConfig.nearHeads = !!heads;
   const batches = createCrowdBatches(batchConfig);
   const resolvedHerdRenderer =
@@ -209,6 +211,7 @@ export function createCrowdSystem({
       getShadowFar = () => far,
       ...rest
     } = overrides;
+    getDetailScale = rest.getDetailScale ?? getDetailScale;
     activeUpdater = createCrowdUpdater({
       camera,
       renderer,
