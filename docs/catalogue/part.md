@@ -98,6 +98,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 `axle` of `geometry/vehicles/cart-frame.js`: [its smallest example](geometry-vehicles.md#a-bed-of-planks-on-an-axle-with-sides-to-make-a-cart-of-my-own).
 
+## A beetle or an ant on the ground, seen close to
+
+`beetleBody` of `geometry/animals/insect-body.js`: [its smallest example](geometry-animals.md#a-beetle-or-an-ant-on-the-ground-seen-close-to).
+
 ## A bell in a belfry, a gate or a ship's waist; a hatch or a trapdoor in a floor
 
 `hungBell` of `geometry/towns/belfry-parts.js`: [its smallest example](geometry-towns-a-f.md#a-bell-in-a-belfry-a-gate-or-a-ships-waist-a-hatch-or-a-trapdoor-in-a-floor).
@@ -758,6 +762,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 `liftedField` of `motion/solids/lifted-field.js`: [its smallest example](motion-solids.md#a-floor-with-walls-that-carries-whoever-stands-on-it-up-and-down).
 
+## A fly, a wasp or a dragonfly with clear veined wings
+
+`dragonflyBody` of `geometry/animals/winged-insects.js`: [its smallest example](geometry-animals.md#a-fly-a-wasp-or-a-dragonfly-with-clear-veined-wings).
+
 ## A folding stool or chair, or cloth slung between two rails
 
 `crossedLegs` of `geometry/props/folding-parts.js`: [its smallest example](geometry-props-a-f.md#a-folding-stool-or-chair-or-cloth-slung-between-two-rails).
@@ -849,6 +857,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 ## A great cliff in beds of stone, with ledges to stand on and a stair up it
 
 `createBeddedButte` of `geometry/land/cliff-sheets.js`: [its smallest example](geometry-land-a-f.md#a-great-cliff-in-beds-of-stone-with-ledges-to-stand-on-and-a-stair-up-it).
+
+## A great cliff with buttresses, gullies and ledges in a land's ground
+
+`createWallRelief` of `geometry/land/wall-relief.js`: [its smallest example](geometry-land-s-z.md#a-great-cliff-with-buttresses-gullies-and-ledges-in-a-lands-ground).
 
 ## A great cross of lashed timbers with the spike that is driven through it
 
@@ -1022,6 +1034,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 `createSoundPlaces` of `runtime/sound/sound-places.js`: [its smallest example](runtime-sound.md#a-horn-heard-from-the-landing-a-bell-from-the-tram-music-from-who-plays-it).
 
+## A horn, a spine or a tusk that tapers along a bent line
+
+`taper` of `geometry/animals/horny-taper.js`: [its smallest example](geometry-animals.md#a-horn-a-spine-or-a-tusk-that-tapers-along-a-bent-line).
+
 ## A horse that nods as it walks, turns its ears, grazes and lies down
 
 `horsePose` of `motion/animals/animal-bearing.js`: [its smallest example](motion-animals.md#a-horse-that-nods-as-it-walks-turns-its-ears-grazes-and-lies-down).
@@ -1069,6 +1085,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 ## A kind of bird of my own
 
 `birdKind` of `geometry/animals/bird-breeds.js`: [its smallest example](geometry-animals.md#a-kind-of-bird-of-my-own).
+
+## A kind of bird the engine does not have, from what a bird book says of its size
+
+`wingbeat` of `geometry/animals/bird-kinds.js`: [its smallest example](geometry-animals.md#a-kind-of-bird-the-engine-does-not-have-from-what-a-bird-book-says-of-its-size).
 
 ## A ladder to lean, a globe, a lectern, a wooden panel for a wall, a slate of debts, a keg's tap, a poker and tongs, or a plate on its edge
 
@@ -1294,6 +1314,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 `reshapeTrunk` of `geometry/animals/limbed-reshape.js`: [its smallest example](geometry-animals.md#a-monster-like-one-there-is-but-heavier-leaner-or-with-more-arms).
 
+## A moth or a butterfly with its wings spread
+
+`mothBody` of `geometry/animals/scale-winged.js`: [its smallest example](geometry-animals.md#a-moth-or-a-butterfly-with-its-wings-spread).
+
 ## A mound of old settlements, a barrow, a banked road or a quarry on a land's ground
 
 `createEarthworks` of `geometry/land/land-earthworks.js`: [its smallest example](geometry-land-g-l.md#a-mound-of-old-settlements-a-barrow-a-banked-road-or-a-quarry-on-a-lands-ground).
@@ -1381,6 +1405,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 ## A patch of rock, rubble or ash, or a few boulders, put down on any ground for as long as they are shown
 
 `layOnGround` of `rendering/land/laid-on-ground.js`: [its smallest example](rendering-land.md#a-patch-of-rock-rubble-or-ash-or-a-few-boulders-put-down-on-any-ground-for-as-long-as-they-are-shown).
+
+## A patch of trodden earth, a stain or litter that lies on uneven ground
+
+`createGroundPatchData` of `geometry/land/ground-drape.js`: [its smallest example](geometry-land-g-l.md#a-patch-of-trodden-earth-a-stain-or-litter-that-lies-on-uneven-ground).
 
 ## A patch of trodden earth, mud or a stain laid over the ground
 
@@ -1574,6 +1602,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 `createLevelChange` of `rendering/picture/level-change.js`: [its smallest example](rendering-picture.md#a-quality-change-with-cancellation-and-a-time-limit).
 
+## A quarry's wall, cut in beds and blocks
+
+`buildQuarryFace` of `geometry/land/quarry-face.js`: [its smallest example](geometry-land-m-r.md#a-quarrys-wall-cut-in-beds-and-blocks).
+
 ## A quay, a stone jetty with bollards, a river bank with a walk on piles, a town's stone bridge, a bridge on piers over a moat
 
 `quayFront` of `geometry/towns/waterside-parts.js`: [its smallest example](geometry-towns-s-z.md#a-quay-a-stone-jetty-with-bollards-a-river-bank-with-a-walk-on-piles-a-towns-stone-bridge-a-bridge-on-piers-over-a-moat).
@@ -1734,6 +1766,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 `shellPad` of `geometry/animals/shell-saddle.js`: [its smallest example](geometry-animals.md#a-saddle-of-shell-or-horn-for-a-mount-of-my-own).
 
+## A saddle, a bridle, stirrups or a warhorse's armour on a horse of my own build
+
+`ironsOf` of `geometry/animals/animal-horse-tack.js`: [its smallest example](geometry-animals.md#a-saddle-a-bridle-stirrups-or-a-warhorses-armour-on-a-horse-of-my-own-build).
+
 ## A sandstorm or a blizzard that comes over the horizon like a wall
 
 `createStormWall` of `rendering/sky/storm-wall.js`: [its smallest example](rendering-sky.md#a-sandstorm-or-a-blizzard-that-comes-over-the-horizon-like-a-wall).
@@ -1777,6 +1813,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 ## A shark or a great fish that swims and strikes in a film
 
 `createSwimmerActing` of `motion/acting/swimmer-acting.js`: [its smallest example](motion-acting.md#a-shark-or-a-great-fish-that-swims-and-strikes-in-a-film).
+
+## A shark, a catfish or a shoal's small fish, or numbers for a fish of my own
+
+`SHOALER` of `geometry/animals/fish-breeds.js`: [its smallest example](geometry-animals.md#a-shark-a-catfish-or-a-shoals-small-fish-or-numbers-for-a-fish-of-my-own).
 
 ## A sharp shadow under the people a film looks at
 
@@ -2214,6 +2254,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 `glassCut` of `geometry/land/glass-cut.js`: [its smallest example](geometry-land-g-l.md#a-wall-of-obsidian-or-black-glass-in-a-cliff-with-shapes-that-move-inside-it).
 
+## A wall of sand, snow or ash that comes over the plain
+
+`stormWallArrays` of `geometry/land/storm-wall.js`: [its smallest example](geometry-land-s-z.md#a-wall-of-sand-snow-or-ash-that-comes-over-the-plain).
+
 ## A wall of sorcery or energy that stands up across a road or before an army
 
 `createEnergyBreakers` of `rendering/effects/energy-breakers.js`: [its smallest example](rendering-effects.md#a-wall-of-sorcery-or-energy-that-stands-up-across-a-road-or-before-an-army).
@@ -2261,6 +2305,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 ## A waterfall in a river, with its white water, wet rock and mist
 
 `createWaterfalls` of `rendering/water/falling-water.js`: [its smallest example](rendering-water.md#a-waterfall-in-a-river-with-its-white-water-wet-rock-and-mist).
+
+## A waterfall where my river goes over a cliff
+
+`fallReaches` of `geometry/land/waterfall.js`: [its smallest example](geometry-land-s-z.md#a-waterfall-where-my-river-goes-over-a-cliff).
 
 ## A waterskin or a wineskin lying in a camp, in a boat or on a saddle, full or empty
 
@@ -2458,6 +2506,14 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 `buildBalcony` of `geometry/towns/city-balconies.js`: [its smallest example](geometry-towns-a-f.md#balconies-of-iron-stone-or-glass-on-a-house-front-with-flowers-washing-and-air-conditioners).
 
+## Banks, ramps and fords that go under as the water rises
+
+`drowning` of `geometry/land/earth-drowning.js`: [its smallest example](geometry-land-a-f.md#banks-ramps-and-fords-that-go-under-as-the-water-rises).
+
+## Bare rock, scree and old snow where a slope is too steep for grass
+
+`SLOPE_PAINT` of `geometry/land/land-paint-slope.js`: [its smallest example](geometry-land-g-l.md#bare-rock-scree-and-old-snow-where-a-slope-is-too-steep-for-grass).
+
 ## Barnacles on a beast, a hull or a rock
 
 `barnacle` of `geometry/animals/barnacles.js`: [its smallest example](geometry-animals.md#barnacles-on-a-beast-a-hull-or-a-rock).
@@ -2465,6 +2521,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 ## Barnacles, mussels or other growth on the hull of a ship that has long been at sea
 
 `hullShells` of `geometry/props/hull-growth.js`: [its smallest example](geometry-props-g-l.md#barnacles-mussels-or-other-growth-on-the-hull-of-a-ship-that-has-long-been-at-sea).
+
+## Basalt columns: a cliff or a causeway of six-sided pillars
+
+`columnRock` of `geometry/land/column-rock.js`: [its smallest example](geometry-land-a-f.md#basalt-columns-a-cliff-or-a-causeway-of-six-sided-pillars).
 
 ## Beams of light that stream out of a hand, a lamp, a gem or a gate, or tongues of cold fire along something
 
@@ -2590,6 +2650,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 `landEdgeGrid` of `geometry/land/land-edge.js`: [its smallest example](geometry-land-g-l.md#country-past-a-lands-own-sheet-so-that-no-horizon-is-empty).
 
+## Crabs that run sideways on a beach
+
+`crabBody` of `geometry/animals/crab-body.js`: [its smallest example](geometry-animals.md#crabs-that-run-sideways-on-a-beach).
+
 ## Crabs, shore birds, lizards or mice that stand, dart and keep out of one's way
 
 `createSkittering` of `rendering/animals/skittering.js`: [its smallest example](rendering-animals.md#crabs-shore-birds-lizards-or-mice-that-stand-dart-and-keep-out-of-ones-way).
@@ -2674,6 +2738,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 `createLandSheet` of `geometry/land/land-sheet.js`: [its smallest example](geometry-land-g-l.md#everything-a-land-bakes-once-and-then-reads-in-one-square-grid).
 
+## Eyes, ears, teeth and claws of a wolf or a dog; one with a scarred eye
+
+`canineEyeLost` of `geometry/animals/canine-face.js`: [its smallest example](geometry-animals.md#eyes-ears-teeth-and-claws-of-a-wolf-or-a-dog-one-with-a-scarred-eye).
+
 ## Fallen blocks of ice, a ridge the ice has pushed up, or a figure frozen in it
 
 `buildFallenIceBlocks` of `geometry/land/ice-shards.js`: [its smallest example](geometry-land-g-l.md#fallen-blocks-of-ice-a-ridge-the-ice-has-pushed-up-or-a-figure-frozen-in-it).
@@ -2701,6 +2769,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 ## Feet, wheels and table legs that seem to float over the ground
 
 `createFootShadows` of `rendering/shadows/contact-shadows.js`: [its smallest example](rendering-shadows.md#feet-wheels-and-table-legs-that-seem-to-float-over-the-ground).
+
+## Festival banners on a line across the street, or hung from a lamp post
+
+`bannersAlong` of `geometry/cloth/banner-line.js`: [its smallest example](geometry-cloth.md#festival-banners-on-a-line-across-the-street-or-hung-from-a-lamp-post).
 
 ## Fibres or rags of bark hanging from a tree
 
@@ -2845,6 +2917,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 ## How high a ship's deck stands and how broad she is, anywhere along her
 
 `shipLines` of `geometry/ships/ship-lines.js`: [its smallest example](geometry-ships.md#how-high-a-ships-deck-stands-and-how-broad-she-is-anywhere-along-her).
+
+## How high the country beyond my map lies, to stand a far tree or a tower there
+
+`landEdgeHeightAt` of `geometry/land/land-edge-height.js`: [its smallest example](geometry-land-g-l.md#how-high-the-country-beyond-my-map-lies-to-stand-a-far-tree-or-a-tower-there).
 
 ## How high whatever stands at a place reaches, read off the graphics card
 
@@ -2993,6 +3069,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 ## One ghost, wraith or spirit that floats before somebody
 
 `cowledShade` of `geometry/props/cowled-shade.js`: [its smallest example](geometry-props-a-f.md#one-ghost-wraith-or-spirit-that-floats-before-somebody).
+
+## One heavy cloud that stands on a peak or an island
+
+`cloudBankPuffs` of `geometry/land/cloud-bank.js`: [its smallest example](geometry-land-a-f.md#one-heavy-cloud-that-stands-on-a-peak-or-an-island).
 
 ## One level of quality put to use over a whole picture, and a close view that asks for less
 
@@ -3426,6 +3506,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 `createTreading` of `rendering/plants/treading.js`: [its smallest example](rendering-plants.md#tall-grass-that-does-not-hide-a-films-people).
 
+## Tents, huts or beasts of a few triangles where they are far away
+
+`farFormArrays` of `geometry/builder/far-forms.js`: [its smallest example](geometry-builder.md#tents-huts-or-beasts-of-a-few-triangles-where-they-are-far-away).
+
 ## The arches of a porch, a cloister or a bridge whose curve is seen from near by
 
 `archWall` of `geometry/towns/arch-wall.js`: [its smallest example](geometry-towns-a-f.md#the-arches-of-a-porch-a-cloister-or-a-bridge-whose-curve-is-seen-from-near-by).
@@ -3433,6 +3517,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 ## The back and the roof of a large house that do not look new from the box
 
 `serviceRows` of `geometry/premises/front-services.js`: [its smallest example](geometry-premises.md#the-back-and-the-roof-of-a-large-house-that-do-not-look-new-from-the-box).
+
+## The beasts of my world shaded by its own noise, or its own breeds given to a builder
+
+`animalNoise` of `geometry/animals/animal-options.js`: [its smallest example](geometry-animals.md#the-beasts-of-my-world-shaded-by-its-own-noise-or-its-own-breeds-given-to-a-builder).
 
 ## The bed of a dried sea, its old shorelines, salt pans and dunes
 
@@ -3458,6 +3546,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 `plainBody` of `geometry/vehicles/vehicle-plain-body.js`: [its smallest example](geometry-vehicles.md#the-body-of-a-van-a-cab-a-shuttle-or-a-bus-of-my-own-from-a-few-measures).
 
+## The bones of a beast with as many legs or arms as I like
+
+`limbedBones` of `geometry/animals/limbed-landmarks.js`: [its smallest example](geometry-animals.md#the-bones-of-a-beast-with-as-many-legs-or-arms-as-i-like).
+
 ## The broken, piled-up ice of a glacier's back or a frozen sea
 
 `layPressureRidges` of `geometry/land/pressure-ridges.js`: [its smallest example](geometry-land-m-r.md#the-broken-piled-up-ice-of-a-glaciers-back-or-a-frozen-sea).
@@ -3478,9 +3570,17 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 `mottledEarth` of `geometry/land/earth-tones.js`: [its smallest example](geometry-land-a-f.md#the-colour-of-a-bank-of-a-ramp-worn-by-feet-of-an-old-reefs-rock).
 
+## The colours of a desert, a salt pan or dry scrub on a land's ground
+
+`DRY_LAND_TONES` of `geometry/land/land-paint-dry.js`: [its smallest example](geometry-land-g-l.md#the-colours-of-a-desert-a-salt-pan-or-dry-scrub-on-a-lands-ground).
+
 ## The colours of crops, stubble, gardens and groves for the ground and for what grows on it
 
 `createFieldPaint` of `geometry/land/land-paint-fields.js`: [its smallest example](geometry-land-g-l.md#the-colours-of-crops-stubble-gardens-and-groves-for-the-ground-and-for-what-grows-on-it).
+
+## The colours of meadows, heath, bog and the floor of woods on a land's ground
+
+`GREEN_LAND_TONES` of `geometry/land/land-paint-green.js`: [its smallest example](geometry-land-g-l.md#the-colours-of-meadows-heath-bog-and-the-floor-of-woods-on-a-lands-ground).
 
 ## The corners of a block, a lawn or a plaza rounded off
 
@@ -3581,6 +3681,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 ## The ground a visitor stands on, its cover, colour and water, asked of a baked land
 
 `createLandReaders` of `geometry/land/land-readers.js`: [its smallest example](geometry-land-g-l.md#the-ground-a-visitor-stands-on-its-cover-colour-and-water-asked-of-a-baked-land).
+
+## The ground cracked open round a blow, an impact or an earthquake
+
+`groundCrackArrays` of `geometry/land/ground-cracks.js`: [its smallest example](geometry-land-g-l.md#the-ground-cracked-open-round-a-blow-an-impact-or-an-earthquake).
 
 ## The ground of a walled town: its streets' level, its quay, its gates' aprons
 
@@ -3722,6 +3826,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 `layLavaFlow` of `geometry/land/lava-flow.js`: [its smallest example](geometry-land-g-l.md#the-ropes-plates-and-cooling-cracks-of-a-lava-field).
 
+## The round pool a waterfall has dug, and the banks of the stream below it
+
+`poolReach` of `geometry/land/fall-pool.js`: [its smallest example](geometry-land-a-f.md#the-round-pool-a-waterfall-has-dug-and-the-banks-of-the-stream-below-it).
+
 ## The ruins of a burned house: corners of its walls and the rafters of its roof
 
 `wallCorner` of `geometry/towns/burned-parts.js`: [its smallest example](geometry-towns-a-f.md#the-ruins-of-a-burned-house-corners-of-its-walls-and-the-rafters-of-its-roof).
@@ -3781,6 +3889,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 ## The tiled floor of a ruin, or tiles laid bare in the side of a pit
 
 `brokenTiles` of `geometry/props/broken-tiles.js`: [its smallest example](geometry-props-a-f.md#the-tiled-floor-of-a-ruin-or-tiles-laid-bare-in-the-side-of-a-pit).
+
+## The tracks of something dragged through the dust: a body, a boat, a log
+
+`groundFurrowArrays` of `geometry/land/ground-furrows.js`: [its smallest example](geometry-land-g-l.md#the-tracks-of-something-dragged-through-the-dust-a-body-a-boat-a-log).
 
 ## The trees, palms, scrub and stones of a whole land raised from where they were planned to stand, near and far
 
@@ -3886,6 +3998,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 `capstan` of `geometry/ships/ship-fittings.js`: [its smallest example](geometry-ships.md#to-fit-out-a-ship-of-my-own-a-hatch-a-deckhouse-a-capstan-a-tiller-anchors-oars).
 
+## To fold a bird's wing, open its bill or hang something from its feet
+
+`birdFrame` of `geometry/animals/bird-frame.js`: [its smallest example](geometry-animals.md#to-fold-a-birds-wing-open-its-bill-or-hang-something-from-its-feet).
+
 ## To have my own skeleton walk, run, sit, fall, reach or make a gesture
 
 `createMovement` of `motion/people/movement.js`: [its smallest example](motion-people.md#to-have-my-own-skeleton-walk-run-sit-fall-reach-or-make-a-gesture).
@@ -3901,6 +4017,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 ## To know where the hook, the leaf or the wheel of a machine is now
 
 `poseParts` of `motion/machines/pose-parts.js`: [its smallest example](motion-machines.md#to-know-where-the-hook-the-leaf-or-the-wheel-of-a-machine-is-now).
+
+## To know whether a name is a horse, a cow or a dog, and how tall it is
+
+`breedIn` of `geometry/animals/breed-families.js`: [its smallest example](geometry-animals.md#to-know-whether-a-name-is-a-horse-a-cow-or-a-dog-and-how-tall-it-is).
 
 ## To know whether a place is clear of streets and houses
 
@@ -3998,6 +4118,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 `createBeachSurf` of `rendering/water/beach-surf.js`: [its smallest example](rendering-water.md#waves-that-break-on-the-beach-of-a-small-bay-and-run-up-its-sand).
 
+## What a fly, a wasp, a dragonfly, a moth or a butterfly looks like, to alter one
+
+`coloured` of `geometry/animals/flier-rows.js`: [its smallest example](geometry-animals.md#what-a-fly-a-wasp-a-dragonfly-a-moth-or-a-butterfly-looks-like-to-alter-one).
+
 ## What a statue, a column, a cross or a trophy stands on: steps, a spreading foot, a shaft
 
 `spreadFoot` of `geometry/props/monument-parts.js`: [its smallest example](geometry-props-m-r.md#what-a-statue-a-column-a-cross-or-a-trophy-stands-on-steps-a-spreading-foot-a-shaft).
@@ -4022,6 +4146,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 `createWaterRide` of `motion/ships/water-ride.js`: [its smallest example](motion-ships.md#whatever-floats-on-my-water-to-rise-with-its-waves-and-heel-in-its-gusts).
 
+## Where a horse's knee, eye, back or tail is, to put a rider or a rope there
+
+`horseLandmarks` of `geometry/animals/horse-landmarks.js`: [its smallest example](geometry-animals.md#where-a-horses-knee-eye-back-or-tail-is-to-put-a-rider-or-a-rope-there).
+
 ## Where a small boat lies at a pier, and how she leaves it and comes back
 
 `berthAt` of `motion/ships/pier-berths.js`: [its smallest example](motion-ships.md#where-a-small-boat-lies-at-a-pier-and-how-she-leaves-it-and-comes-back).
@@ -4042,6 +4170,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 `seatStone` of `geometry/stones/stone-seat.js`: [its smallest example](geometry-stones.md#whether-a-loose-stone-can-lie-at-a-place-on-a-slope-and-how-deep-and-how-far-tilted).
 
+## Which cattle there are: cows, buffaloes, goats, camels, reindeer and their like
+
+`cattleBuild` of `geometry/animals/cattle-breeds.js`: [its smallest example](geometry-animals.md#which-cattle-there-are-cows-buffaloes-goats-camels-reindeer-and-their-like).
+
 ## Which kind of body a creature's name stands for
 
 `familyOf` of `geometry/animals/creature-names.js`: [its smallest example](geometry-animals.md#which-kind-of-body-a-creatures-name-stands-for).
@@ -4061,6 +4193,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 ## Wings of skin for a dragon, a bat or a beast of my own, one pair or many
 
 `wings` of `geometry/animals/creature-wings.js`: [its smallest example](geometry-animals.md#wings-of-skin-for-a-dragon-a-bat-or-a-beast-of-my-own-one-pair-or-many).
+
+## Wings on a beast that also has its four legs
+
+`wingBones` of `geometry/animals/limbed-wing.js`: [its smallest example](geometry-animals.md#wings-on-a-beast-that-also-has-its-four-legs).
 
 ## Wings, a visor or trim on somebody's helmet
 

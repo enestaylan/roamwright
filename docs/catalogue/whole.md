@@ -22,6 +22,10 @@ Level 3 of 6; made of: [Parts](part.md); goes into: [Groups and places](place.md
 
 `createFigureAssembler` of `rendering/people/figure-skeleton.js`: [its smallest example](rendering-people.md#a-body-on-a-skeleton-that-can-walk-ride-and-fight).
 
+## A breed of horse, dog or bird told as what differs from one that is there
+
+`breedKind` of `geometry/animals/breeds.js`: [its smallest example](geometry-animals.md#a-breed-of-horse-dog-or-bird-told-as-what-differs-from-one-that-is-there).
+
 ## A car, a bus, a lorry, a tram of today or a vehicle of my own
 
 `buildVehicle` of `geometry/vehicles/vehicle-build.js`: [its smallest example](geometry-vehicles.md#a-car-a-bus-a-lorry-a-tram-of-today-or-a-vehicle-of-my-own).
@@ -61,6 +65,10 @@ Level 3 of 6; made of: [Parts](part.md); goes into: [Groups and places](place.md
 ## A creature of my own among the people of a film
 
 `createCastCreatures` of `rendering/animals/cast-creatures.js`: [its smallest example](rendering-animals.md#a-creature-of-my-own-among-the-people-of-a-film).
+
+## A creature of my own world made of parts: a trunk, a neck, legs, wings, horns
+
+`creatureBuild` of `geometry/animals/creature-kinds.js`: [its smallest example](geometry-animals.md#a-creature-of-my-own-world-made-of-parts-a-trunk-a-neck-legs-wings-horns).
 
 ## A date palm with its fronds and fruit, near and far
 
@@ -470,6 +478,10 @@ Level 3 of 6; made of: [Parts](part.md); goes into: [Groups and places](place.md
 
 `createHuntingBird` of `rendering/animals/hunting-bird.js`: [its smallest example](rendering-animals.md#an-owl-or-a-hawk-that-stoops-on-a-mouse-and-carries-it-off).
 
+## Any beast by its name, only its own family's code loaded
+
+`creatureOf` of `geometry/animals/creature-families.js`: [its smallest example](geometry-animals.md#any-beast-by-its-name-only-its-own-familys-code-loaded).
+
 ## Boats moored along a quay, rocked by the water
 
 `boatsAlong` of `rendering/vehicles/moored-boats.js`: [its smallest example](rendering-vehicles.md#boats-moored-along-a-quay-rocked-by-the-water).
@@ -509,6 +521,10 @@ Level 3 of 6; made of: [Parts](part.md); goes into: [Groups and places](place.md
 ## How an oak or a cedar grows, in numbers, to make another tree from
 
 `CEDAR` of `geometry/plants/tree-species.js`: [its smallest example](geometry-plants.md#how-an-oak-or-a-cedar-grows-in-numbers-to-make-another-tree-from).
+
+## How finely horses and cattle are built, and the cloth under a saddle nobody chose
+
+`breedSkins` of `geometry/animals/family-hoofed.js`: [its smallest example](geometry-animals.md#how-finely-horses-and-cattle-are-built-and-the-cloth-under-a-saddle-nobody-chose).
 
 ## How high a creature of my own stands in a film, how far it is seen and how fast it goes
 
@@ -670,6 +686,10 @@ Level 3 of 6; made of: [Parts](part.md); goes into: [Groups and places](place.md
 
 `statueJobs` of `rendering/people/statue-shape.js`: [its smallest example](rendering-people.md#the-shape-of-a-statue-or-of-any-figure-at-rest-made-on-a-worker-as-one-still-mesh).
 
+## The shape of an eagle, an owl or a sparrow with every feather, to draw it myself
+
+`birdBody` of `geometry/animals/bird-body.js`: [its smallest example](geometry-animals.md#the-shape-of-an-eagle-an-owl-or-a-sparrow-with-every-feather-to-draw-it-myself).
+
 ## The vehicles of a street of today, and one of my own among them
 
 `vehicleKind` of `geometry/vehicles/vehicle-kinds.js`: [its smallest example](geometry-vehicles.md#the-vehicles-of-a-street-of-today-and-one-of-my-own-among-them).
@@ -689,6 +709,10 @@ Level 3 of 6; made of: [Parts](part.md); goes into: [Groups and places](place.md
 ## What tool or weapon somebody has with them, by their look
 
 `toolCarried` of `geometry/people/figure-gear.js`: [its smallest example](geometry-people.md#what-tool-or-weapon-somebody-has-with-them-by-their-look).
+
+## Which dogs, cats and bears the engine can make
+
+`breedSkins` of `geometry/animals/family-canine.js`: [its smallest example](geometry-animals.md#which-dogs-cats-and-bears-the-engine-can-make).
 
 ## Wild flowers and weeds in drifts, as they grow in a meadow
 

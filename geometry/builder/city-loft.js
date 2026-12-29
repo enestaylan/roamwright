@@ -10,6 +10,7 @@
  * ```
  *
  * @level matter
+ * @need a rounded thing among a street's boxes: a sack, a scooter, a lamp's shade
  * @module
  */
 

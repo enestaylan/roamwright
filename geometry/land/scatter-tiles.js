@@ -3,7 +3,13 @@
  * beyond. A tile is filled once and stands until the eye has left it, so each can be culled by itself, and walking fills a tile
  * or two at a time. Worker-safe; nothing is allocated by an update in which no tile comes or goes.
  *
+ * ```js
+ * const cover = createScatterTiles({ rings: [{ cell: 2, side: 8, reach: 40 }], fill() {}, empty() {} });
+ * cover.update(eye.x, eye.z); // each frame
+ * ```
+ *
  * @level matter
+ * @need grass, pebbles or flowers only round the viewer, wherever he goes
  * @module
  */
 

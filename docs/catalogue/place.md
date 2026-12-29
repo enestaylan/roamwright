@@ -1194,6 +1194,10 @@ Level 4 of 6; made of: [Wholes](whole.md); goes into: [A world](world.md). [All 
 
 `planSkyline` of `geometry/towns/skyline.js`: [its smallest example](geometry-towns-s-z.md#the-city-beyond-a-quarter-a-skyline-of-towers-on-a-grid-with-the-known-ones-in-their-places).
 
+## The coast and country round a harbour or a beach, seen from the air
+
+`createShoreOutland` of `geometry/land/shore-outland.js`: [its smallest example](geometry-land-s-z.md#the-coast-and-country-round-a-harbour-or-a-beach-seen-from-the-air).
+
 ## The coast of a land from a few points set down by hand
 
 `createCoast` of `geometry/land/coastline.js`: [its smallest example](geometry-land-a-f.md#the-coast-of-a-land-from-a-few-points-set-down-by-hand).
