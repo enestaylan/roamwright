@@ -347,23 +347,26 @@ function buildBow({ walls, dress, level }, [u0, u1], floor, depth) {
       [from, to] = isLeft ? [0, end] : [end, 0];
     walls.face([[u, low, from], [u, low, to], [u, high, from], [u, high, to]]); // prettier-ignore
   }
+  let [front, rear] = [at(0, 0), at(0, thick)];
   for (let i = 0; i < steps; i++) {
-    const [[a, p], [b, q]] = [at(i, 0), at(i + 1, 0)],
-      round = [looks(i), looks(i + 1), looks(i), looks(i + 1)];
-    walls.face([[a, low, p], [b, low, q], [a, high, p], [b, high, q]], null, round); // prettier-ignore
+    const [ahead, behind] = [at(i + 1, 0), at(i + 1, thick)],
+      round = [looks(i), looks(i + 1), looks(i), looks(i + 1)],
+      // a strip between two heights, each of its four ends a place on the plan
+      strip = (corners, smooth = null) => walls.face(corners.map(([[u, out], v]) => [u, v, out]), null, smooth); // prettier-ignore
+    strip([[front, low], [ahead, low], [front, high], [ahead, high]], round); // prettier-ignore
     if (level !== LEVEL.far) {
-      const [[c, r], [d, s]] = [at(i, thick), at(i + 1, thick)];
-      walls.face([[a, high, p], [b, high, q], [c, high, r], [d, high, s]]); // prettier-ignore
-      walls.face([[d, floor, s], [c, floor, r], [d, high, s], [c, high, r]]); // prettier-ignore
-      if (level === LEVEL.near) {
-        // a drip under the floor and a lip under the rail
-        for (const v of [low + 0.2, high - 0.14]) walls.face([[a, v, p + 0.03], [b, v, q + 0.03], [a, v + 0.05, p + 0.03], [b, v + 0.05, q + 0.03]], null, round); // prettier-ignore
-      }
-      walls.face([[a, floor, p], [b, floor, q], [a, floor, 0], [b, floor, 0]]); // prettier-ignore
+      strip([[front, high], [ahead, high], [rear, high], [behind, high]]); // prettier-ignore
+      strip([[behind, floor], [rear, floor], [behind, high], [rear, high]]); // prettier-ignore
+      // a drip under the floor and a lip under the rail
+      const lip = ([u, out]) => [u, out + 0.03];
+      if (level === LEVEL.near)
+        for (const v of [low + 0.2, high - 0.14]) strip([[lip(front), v], [lip(ahead), v], [lip(front), v + 0.05], [lip(ahead), v + 0.05]], round); // prettier-ignore
+      strip([[front, floor], [ahead, floor], [[front[0], 0], floor], [[ahead[0], 0], floor]]); // prettier-ignore
     }
     walls.shade = 0.6;
-    walls.face([[a, low, 0], [b, low, 0], [a, low, p], [b, low, q]]); // prettier-ignore
+    strip([[[front[0], 0], low], [[ahead[0], 0], low], [front, low], [ahead, low]]); // prettier-ignore
     walls.shade = 1;
+    [front, rear] = [ahead, behind];
   }
 }
 

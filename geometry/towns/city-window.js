@@ -190,20 +190,18 @@ export function buildLeaves({ walls, dress, level }, { u0, u1, v0, v1 }, room) {
   const near = level === LEVEL.near;
   walls.use(dress.shutter.surface, dress.shutter.colour, dress.wear * 0.8, dress.seed);
   for (const left of [u0 - LEAF.gap - wide, u1 + LEAF.gap]) {
-    const [a, b] = [left + LEAF.border, left + wide - LEAF.border];
     walls.slab([left, left + wide], [v0, v1], [0.01, 0.01 + LEAF.thick], near ? SIDE.noBack : SIDE.front);
     if (!near) continue;
     // slats that lean out at their foot, in two fields
-    const middle = (v0 + v1) / 2;
-    for (const [low, high] of [
-      [v0 + LEAF.border, middle - LEAF.border / 2],
-      [middle + LEAF.border / 2, v1 - LEAF.border],
-    ])
-      // prettier-ignore
-      for (let v = low; v + LEAF.slat <= high + 1e-6; v += LEAF.slat) {
-        const [back, front] = [0.012 + LEAF.thick, 0.03 + LEAF.thick];
-        walls.face([[a, v, front], [b, v, front], [a, v + LEAF.slat, back], [b, v + LEAF.slat, back]]); // prettier-ignore
-      }
+    const [from, to, middle] = [left + LEAF.border, left + wide - LEAF.border, (v0 + v1) / 2],
+      [back, front] = [0.012 + LEAF.thick, 0.03 + LEAF.thick],
+      fields = [
+        [v0 + LEAF.border, middle - LEAF.border / 2],
+        [middle + LEAF.border / 2, v1 - LEAF.border],
+      ];
+    for (const [low, high] of fields)
+      for (let v = low; v + LEAF.slat <= high + 1e-6; v += LEAF.slat)
+        walls.face([[from, v, front], [to, v, front], [from, v + LEAF.slat, back], [to, v + LEAF.slat, back]]); // prettier-ignore
   }
 }
 

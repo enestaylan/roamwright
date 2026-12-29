@@ -89,18 +89,16 @@ function buildRidges({ walls, level, stands }, ridges, toFrame, eaves) {
 function buildStacks(work, ridges, toFrame, apart) {
   if (!apart) return;
   const { walls, dress, level, chance } = work;
-  ridges.forEach(([p, q], k) => {
-    const long = Math.hypot(q[0] - p[0], q[1] - p[1]);
-    if (Math.abs(p[2] - q[2]) > 0.05 || long < 1.5) return;
+  ridges.forEach(([[x0, z0, height], [x1, z1, end]], k) => {
+    const [dx, dz] = [x1 - x0, z1 - z0],
+      long = Math.hypot(dx, dz);
+    if (Math.abs(height - end) > 0.05 || long < 1.5) return;
     const count = Math.max(1, Math.round(long / apart)),
-      side = chance(k, 0, 96) < 0.5 ? -1 : 1;
+      aside = (chance(k, 0, 96) < 0.5 ? -0.7 : 0.7) / long;
     for (let i = 0; i < count; i++) {
       const at = (i + 0.3 + 0.4 * chance(k, i, 97)) / count,
-        [x, z] = [
-          p[0] + (q[0] - p[0]) * at - ((q[1] - p[1]) / long) * 0.7 * side,
-          p[1] + (q[1] - p[1]) * at + ((q[0] - p[0]) / long) * 0.7 * side,
-        ],
-        [u, v, out] = toFrame([x, z, p[2]]),
+        [x, z] = [x0 + dx * at - dz * aside, z0 + dz * at + dx * aside],
+        [u, v, out] = toFrame([x, z, height]),
         high = 0.55 + 0.5 * chance(k, i, 98);
       walls.use(dress.wall.surface, dress.wall.colour, dress.wear, dress.seed);
       walls.slab([u - 0.36, u + 0.36], [v - 0.7, v + high], [out - 0.36, out + 0.36], SIDE.all - SIDE.bottom);
