@@ -1,5 +1,6 @@
 /**
- * What the rooms of the houses are furnished with where the engine's own uses (`ROOM_USES`) are not it: stores with steel shelves, the room of the machines.
+ * What the rooms of the houses are furnished with where the engine's own uses (`ROOM_USES`) are not it: stores with steel shelves, the room of the machines,
+ * the offices of a department's staff.
  *
  * @module
  */

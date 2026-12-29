@@ -23,7 +23,7 @@ const uses = {
   southTalk: { ...USES.seminarDesks, towards: '+z' },
 };
 
-const STAIRS = [{ area: [-16.8, -4.5, -10.9, -1.1], up: '-x', turns: 1, surface: 'granite', colour: 0x827d76 }],
+const STAIRS = [{ area: [-16.4, -4.5, -10.9, -1.1], up: '-x', turns: 1, surface: 'granite', colour: 0x827d76 }],
   MAIN = { at: [0, 0], wide: 1.8, high: 2.4, leaves: 2, name: 'main', look: { panes: true, of: 'iron' } },
   HALL = [
     board(SCIENCE, [-3.8, -4.39]),
