@@ -142,14 +142,15 @@ test('the apron grades into the actual walk across its width and round both corn
       ends: [0.5, 0.5],
       approach: 2,
       sides: 1,
+      rear: 1.5,
       verge: { surface: 'grass', colour: 0x597834 },
     }),
     ground = layGround({ areas: structuredClone(areas), heightAt, rect: { x0: -8, z0: -8, x1: 8, z1: 8 } });
   for (const u of [-3.5, -3, -2.5, -2, 0, 2, 2.5, 3, 3.5]) {
-    for (const v of [-1, 0, 1.25, 1.75, 2.25, 2.75, 3.25]) {
+    for (const v of [-2.75, -2, -1.251, -1, 0, 1.25, 1.75, 2.25, 2.75, 3.25]) {
       const x = frame.x + u * frame.ax + v * frame.nx,
         z = frame.z + u * frame.az + v * frame.nz,
-        share = Math.max(0, Math.abs(u) - 2.5, (v - 1.25) / 2),
+        share = Math.max(0, Math.abs(u) - 2.5, (v - 1.25) / 2, (-v - 1.25) / 1.5),
         expected = areas[0].y * (1 - share) + heightAt(x, z) * share;
       assert.ok(Math.abs(ground.heightAt(x, z) - expected) < 1e-6, `at ${u},${v}`);
     }
@@ -166,9 +167,7 @@ test('the apron grades into the actual walk across its width and round both corn
   for (const { faces } of ground.tiles()) {
     for (let i = 0; i < faces.faces * 12; i += 3) {
       const [x, y, z] = faces.position.subarray(i, i + 3);
-      // The rear face drops to the original ground behind the screen.
-      const depth = (x - frame.x) * frame.nx + (z - frame.z) * frame.nz;
-      if (depth < -1.249 || !ground.areaAt(x, z)?.meet) continue;
+      if (!ground.areaAt(x, z)?.meet) continue;
       graded++;
       assert.ok(Math.abs(y - ground.heightAt(x, z)) < 1e-4, `corner at ${x},${z}`);
     }

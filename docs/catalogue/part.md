@@ -5341,7 +5341,7 @@ buildStop(faces); // of glass and steel, with a poster at its end
 buildStop(faces, { long: 3, back: 'boards', roof: 'arched', poster: false, paint: [0.02, 0.09, 0.05] }); // of timber, in a village
 const form = { roof: 'arched', ribs: 3, frosted: [0.42, 0.41, 0.36], fascia: 0.36, poster: false };
 const frame = { x: 0, z: 0, ax: 1, az: 0, nx: 0, nz: 1 };
-const areas = stopPaving(frame, form, (x, z) => x * 0.05); // for layGround
+const areas = stopPaving(frame, form, (x, z) => x * 0.05, { sides: 1, rear: 1.2 }); // for layGround
 const [pad] = areas;
 faces.place({ ...frame, y: pad.y });
 buildStop(faces, form);

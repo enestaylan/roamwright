@@ -572,7 +572,7 @@ test('the low branches of the woods keep clear of every shelter', () => {
     { forms } = treeForms();
   for (let i = 0; i < trees.length; i += 5) {
     const { name } = forms[Math.floor(trees[i + 4] * forms.length)];
-    if (!['blackPine', 'cedar', 'blueSpruce'].includes(name)) continue;
+    if (!['blackPine', 'cedar', 'blueSpruce', 'maple'].includes(name)) continue;
     for (const { shelters } of STOPS)
       for (const { x, z, nx, nz, form } of shelters)
         assert.ok(distanceToRectangle(x, z, form.long / 2, form.deep / 2, Math.atan2(nx, nz), trees[i], trees[i + 2]) >= 2.79);
@@ -586,6 +586,10 @@ test('at both library hill shelters the walk stays asphalt and the trees stand o
     const { x, z, ax, az, nx, nz } = frame,
       surface = (u, v) => land.surfaceAt(x + u * ax + v * nx, z + u * az + v * nz);
     for (const side of [-1, 1]) {
+      for (const u of [0, 1, 2, 2.6, 3, 3.5, 4]) {
+        const at = v => land.heightAt(x + side * u * ax + v * nx, z + side * u * az + v * nz);
+        assert.ok(Math.abs(at(-0.931) - at(-0.929)) < 0.001);
+      }
       const depth = frame.x > 5 ? (side < 0 ? 1.69 : 1.28) : 1.53;
       for (const along of [4.14, 4.16]) {
         assert.equal(surface(side * along, depth - 0.04), 'grass');

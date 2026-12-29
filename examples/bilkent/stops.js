@@ -83,7 +83,7 @@ export const shelterPads = (heightAt, verge) =>
       stopPaving(frame, frame.form, heightAt, {
         apron: 0.18,
         approach: 1.8,
-        ...(setbacks && { paving: AVENUE_WALK, verge, setbacks }),
+        ...(setbacks && { paving: AVENUE_WALK, verge, setbacks, rear: 1.5 }),
         ...(shelters.length > 1 ? { ends: [0.14, i ? 0.14 : 0.55] } : { sides: 1.5 }),
       }),
     ),
