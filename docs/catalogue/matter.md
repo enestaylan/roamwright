@@ -1690,11 +1690,13 @@ const firs = [at]; // among the matrices of the standing ones
 `PointBuckets` of `geometry/ground/point-buckets.js`. Finds what stands near a place among thousands of things, without looking at them all.
 
 ```js
-import { PointBuckets } from 'roamwright/geometry/ground/point-buckets.js';
+import { PointBuckets, insideFootprints } from 'roamwright/geometry/ground/point-buckets.js';
 
 const trees = [{ x: 3, z: 1, r: 0.4 }, { x: 40, z: 9, r: 0.6 }],
   near = new PointBuckets(trees, 4, tree => tree.r); // cells of four metres
 near.some(2, 1, 1, () => true); // whether one stands within a metre
+const built = insideFootprints([[[0, 0], [3, 0], [1, 3]]]);
+built(1, 1); // inside a house
 ```
 
 ## Whether a place lies in any of a town's houses, blocks or squares, asked thousands of times
