@@ -40,7 +40,13 @@ export const INDOORS_HERE = {
     ...waits(['hall', 'corridorSouth', 'corridorNorth'], 0, 0.8),
     passes(34),
     ...offices(['officeA', 'officeB', 'officeC'], 1),
-    ...['labA', 'labD'].map(room => ({ storey: 1, room, does: { write: 4, chat: 3, read: 2 }, share: 0.6, hours: heldAt([1, 2, 5, 6]) })),
+    ...['labA', 'labB', 'labD'].map(room => ({
+      storey: 1,
+      room,
+      does: { write: 4, chat: 3, read: 2 },
+      share: 0.6,
+      hours: heldAt([1, 2, 5, 6]),
+    })),
     passes(16, 1),
   ],
   sb: [
