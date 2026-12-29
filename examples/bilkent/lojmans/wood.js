@@ -63,9 +63,9 @@ export const PARTS = [
   {
     ...{ name: 'the upper bank of the avenue', points: read('-22,-690 -12,-742 28,-808 56,-845 92,-866 116,-842 104,-800 84,-782 78,-760 48,-745 20,-735 6,-700'), kinds: BROAD }, // prettier-ignore
     ...{
-      apart: 5.2,
+      apart: 4.8,
       size: [0.5, 1],
-      kept: 0.8,
+      kept: 0.9,
       holes: [read('52,-838 74,-826 70,-812 50,-818'), read('80,-862 104,-858 100,-840 82,-846')],
     },
     cover: 'litter',
@@ -75,10 +75,10 @@ export const PARTS = [
     ...{ apart: 4.4, size: [0.8, 1.2] },
     cover: 'litter',
   },
-  { name: 'between the road and the great car park', points: read('279,-524 291,-522 292,-478 280,-476'), kinds: { ash: 3, maple: 2, plum: 0.4 }, apart: 4.6, size: [0.6, 0.95], cover: 'litter' }, // prettier-ignore
-  { name: 'by the long red roof', points: read('264,-512 277,-512 274,-452 266,-452'), kinds: { blackPine: 2, plum: 1, ash: 2 }, apart: 4.8, size: [0.55, 0.9], cover: 'litter' }, // prettier-ignore
+  { name: 'between the road and the great car park', points: read('279,-524 291,-522 292,-478 280,-476'), kinds: { cedar: 3, ash: 2, juniper: 2, maple: 1, plum: 0.4 }, apart: 4.6, size: [0.6, 0.95], cover: 'litter' }, // prettier-ignore
+  { name: 'by the long red roof', points: read('264,-512 277,-512 274,-452 266,-452'), kinds: { cedar: 3, juniper: 1.5, plum: 1, ash: 1 }, apart: 4.8, size: [0.55, 0.9], cover: 'litter' }, // prettier-ignore
   // pines set by a line along the car parks, and what of them stands out on the dry hill
-  { name: 'the pines along the car park', points: read('314,-616 322,-700 334,-700 330,-620 322,-560 318,-520 314,-520 312,-560'), kinds: { blackPine: 6, cedar: 1 }, apart: 4.2, size: [0.8, 1.1], cover: 'needles' }, // prettier-ignore
+  { name: 'the pines along the car park', points: read('314,-616 322,-700 334,-700 330,-620 322,-560 318,-520 314,-520 312,-560'), kinds: { blackPine: 4, cedar: 3 }, apart: 4.2, size: [0.8, 1.1], cover: 'needles' }, // prettier-ignore
   { name: 'below them', points: read('309,-515 318,-515 320,-480 316,-470 308,-482'), kinds: BANK, apart: 4.4, size: [0.7, 1.05], cover: 'litter' }, // prettier-ignore
   { name: 'rows on the hill', points: read('326,-664 366,-654 366,-640 330,-638'), kinds: PINES, apart: 4.6, rows: 0.35, size: [0.55, 0.85], cover: 'dry' }, // prettier-ignore
   { name: 'rows on the hill', points: read('324,-612 344,-598 362,-592 358,-582 324,-590'), kinds: PINES, apart: 4.6, rows: 0.4, size: [0.55, 0.9], cover: 'dry' }, // prettier-ignore
@@ -91,7 +91,7 @@ export const PARTS = [
   { name: 'between the two roads', points: read('348,-446 358,-436 360,-404 344,-362 322,-350 306,-352 334,-392'), kinds: { blackPine: 3, ash: 3, plum: 0.5 }, apart: 5, size: [0.4, 0.85], cover: 'dry' }, // prettier-ignore
   { name: 'the plantation', points: read('364,-470 384,-500 400,-540 408,-520 414,-460 414,-330 372,-340 366,-372 382,-400 383,-424'), kinds: PINES, apart: 4.6, rows: 1.75, size: [0.42, 0.74], cover: 'dry' }, // prettier-ignore
   { name: 'by the market’s bank', points: read('206,-462 218,-458 212,-436 222,-412 224,-368 236,-352 240,-376 228,-420 236,-440 214,-452 203,-430'), kinds: { ash: 4, maple: 2, blackPine: 2 }, apart: 4.4, size: [0.55, 0.95], cover: 'green' }, // prettier-ignore
-  { name: 'young trees on the bank of the sheds', points: read('222,-452 258,-440 254,-402 262,-400 262,-384 236,-398 226,-420'), kinds: { ash: 3, maple: 2, blackPine: 1 }, apart: 5.2, rows: 0.9, size: [0.2, 0.42], kept: 0.62, cover: 'dry' }, // prettier-ignore
+  { name: 'the orchard over the glasshouse', points: read('222,-452 258,-440 254,-402 262,-400 262,-384 236,-398 226,-420'), kinds: { ash: 3, maple: 3, plum: 1, blackPine: 1 }, apart: 4.7, rows: 0.9, size: [0.26, 0.5], kept: 0.85, cover: 'dry' }, // prettier-ignore
   // and between the houses, wherever none of these stand
   { name: 'the gardens', points: QUARTER, holes: GLADES, kinds: GARDEN, apart: 5.3, size: [0.46, 1.02], kept: 0.86 },
 ];
@@ -114,6 +114,9 @@ export const SINGLES = [
   { kind: 'ash', at: '299.5,-533', size: 0.62 },
   { kind: 'ash', at: '290,-615.5 295,-615', size: 0.4 },
   { kind: 'ash', at: '281,-440 298,-440', size: 0.3 },
+  { kind: 'plum', at: '286.5,-393', size: 0.86 },
+  { kind: 'plum', at: '300.5,-383', size: 1 },
+  { kind: 'ash', at: '296,-394 302.5,-393.5 285,-383', size: 0.5 },
 ];
 
 const SINGLE_TREES = SINGLES.flatMap(({ kind, at, size }) => read(at).map(([x, z]) => ({ kind, x, z, size })));

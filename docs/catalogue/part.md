@@ -10310,6 +10310,19 @@ treading.stand(); // the film is over
 
 **Gives back:** `watch` presses it under those of the `cast` on stage and before the lens that looks at `look`, each frame anew; `stand` lets it rise again. `walk`, once a frame before anyone is moved, lets what was trodden rise a little and treads it under a `walker`; `tread` for all others.
 
+## Terraces, banks and cuttings that a coarse height file has smoothed away
+
+`holdHeights` of `geometry/maps/held-heights.js`. The land of a height file held to what is known better: levels measured at single spots or along lines, as those of a terrace, a road or a car park that a file with a height every thirty metres has smoothed away. The land goes exactly through each of them, and back to the file's own heights away from them. Worker-safe.
+
+```js
+import { holdHeights } from 'roamwright/geometry/maps/held-heights.js';
+
+const heightAt = holdHeights((x, z) => 0.1 * x, [{ line: [[20, -30], [20, 30]], y: [-4, -3] }, { x: 60, z: 0, y: 6 }], { reach: 25 }); // prettier-ignore
+console.log(heightAt(20, -30), heightAt(60, 0), heightAt(-40, 0)); // -4, 6 and the file's own -4
+```
+
+**Gives back:** The land's height, metres. **Shown by:** [bilkent/levels.js](../../examples/bilkent/levels.js).
+
 ## The arches of a porch, a cloister or a bridge whose curve is seen from near by
 
 `archWall` of `geometry/towns/arch-wall.js`. The wall over an arch struck from two centres: its two faces and its soffit follow the curve, and a ring of cut stones stands a little proud of it. With `rise` half the opening it is a round arch; with more, a pointed one (less it cannot be). It is laid in the frame the builder stands in, the wall along x and its thickness about z = 0, the middle of the opening at x = 0. Worker-safe.
