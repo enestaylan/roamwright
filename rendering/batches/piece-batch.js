@@ -100,6 +100,15 @@ export function createPieceBatch({ renderer, camera, markStill = () => {}, isSti
       this.matrixAutoUpdate = false;
       this.bound();
     }
+    // Told before the first piece what they will all be made of, a batch has its buffers at once, with the room reserved for them: what draws it can
+    // then be linked behind a loading bar (createShaderWarmup), and not in the middle of the first frame with something in it.
+    expect(geometry) {
+      if (this.layout) return;
+      this.layout = layoutOf(geometry);
+      this.indexed = !!geometry.index;
+      const { vertices, indices } = this.reserved ?? this.room;
+      this.reserve(Math.max(1, vertices), Math.max(1, indices));
+    }
     // Writes a geometry's vertices (and indices) to the card and returns the piece's id. The geometry itself is not kept and never uploaded.
     // first, count: the part of an indexed geometry's indices that makes the piece (one of its groups); all of them if not given.
     add(geometry, first = 0, count = geometry.index ? geometry.index.count : geometry.attributes.position.count) {

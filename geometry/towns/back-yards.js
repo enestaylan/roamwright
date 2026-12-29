@@ -96,11 +96,13 @@ export function planBackYards({ plots, lanes = [], deep: [least, most] = [3, 11]
  * @param {(chance: () => number, yard: BackYard) => object} [options.words] What differs in one, as `houseYard` takes it: its bounds, its colours, its `detail`.
  * @param {[number, number]} [options.size=[0.55, 0.9]] The least and the greatest of its trees, beside one full grown.
  * @param {number} [options.seed=0]
- * @returns {{ solids: object[], trees: { x: number, z: number, size: number }[] }} What stops a walker, as joints; and where a tree stands, for `standWorldTrees`.
+ * @returns {{ solids: object[], trees: { x: number, z: number, size: number }[], roofs: object[] }} What stops a walker, as joints; where a tree stands, for `standWorldTrees`; and the sheds as
+ *   they stop who flies, for `addHouses`.
  */
 export function standYards(yards, siteAt, { groundAt, words = () => ({}), size: [small, great] = [0.55, 0.9], seed = 0 }) {
   const chance = mulberry32(seed * 7 + 41),
     solids = [],
+    roofs = [],
     trees = [];
   for (const yard of yards) {
     const { x, z, wide, deep, turn, plot } = yard,
@@ -108,8 +110,9 @@ export function standYards(yards, siteAt, { groundAt, words = () => ({}), size: 
       own = { front: Boolean(plot.isEmpty), onGround: true, seed: Math.floor(chance() * 1e6), ...words(chance, yard) },
       made = houseYard(siteAt(x, z), { at, wide, deep, ...own });
     solids.push(...made.solids);
+    roofs.push(...made.roofs);
     for (const { at: spot } of made.trees)
       trees.push({ x: spot.elements[12], z: spot.elements[14], size: small + chance() * (great - small) });
   }
-  return { solids, trees };
+  return { solids, trees, roofs };
 }
