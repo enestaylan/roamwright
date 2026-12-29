@@ -39,6 +39,7 @@ const STALL = { wide: [1.9, 2.6], deep: 1.05 }, // metres
  * @param {string[]} [options.goods] Names of `MARKET_GOODS` in turn; all of them unless given.
  * @param {number[][]} [options.awnings=AWNINGS_OF_OLD] The cloths, `[canvas, stripe]`.
  * @param {number} [options.laid=0.2] The share that sells off a cloth on the ground, of what may lie there.
+ * @param {number} [options.seated=0] The share of those behind a stall who sit there, each on a stool.
  * @param {number} [options.busy=0.7] The share of the stalls somebody stands before.
  * @param {string[]} [options.sellers=[]] Looks of those who sell, by chance; the crowd's own unless given.
  * @param {string[]} [options.buyers=[]] And of those who buy.
@@ -51,6 +52,7 @@ export function planMarket({
   goods = Object.keys(MARKET_GOODS),
   awnings = AWNINGS_OF_OLD,
   laid = 0.2,
+  seated = 0,
   busy = 0.7,
   sellers = [],
   buyers = [],
@@ -83,10 +85,13 @@ export function planMarket({
           ({ thing, words: told = {} }, i) =>
           market.things.push({ thing, ...at((i % 2 ? -1 : 1) * (wide / 2 + 0.36), 0.25 - 0.5 * Math.floor(i / 2) + chance() * 0.2), yaw: yaw + chance() * 2, words: told, wide: 0.5, deep: 0.5 }), // prettier-ignore
         );
+      const behind = at((chance() - 0.5) * wide * 0.4, -deep / 2 - BEHIND),
+        sits = !isLaid && seated > 0 && chance() < seated;
+      if (sits) market.things.push({ thing: 'stool', ...behind, yaw, words: {}, wide: 0.4, deep: 0.4 });
       market.sellers.push({
-        ...at((chance() - 0.5) * wide * 0.4, -deep / 2 - BEHIND),
+        ...behind,
         rot: yaw,
-        does: isLaid ? 'ground' : 'sell',
+        does: isLaid ? 'ground' : sits ? 'sit' : 'sell',
         ...who(sellers),
       });
       const count = chance() < busy ? 1 + Math.floor(chance() * 2) : 0;

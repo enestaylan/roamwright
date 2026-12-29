@@ -101,6 +101,8 @@ export const MARKET_PLACE = Object.freeze({
     { line: [[15.4, -8.4], [17.4, 1.4]], every: 3.4, of: ['cloth', 'bread', 'copper'] },
     { line: [[21, -5.6], [35, -5.4]], every: 3.5, of: ['corn', 'pots', 'greens', 'cloth'] },
   ],
+  laid: 0.3,
+  seated: 0.5,
   sellers: ['greek', 'armenian', 'jew of spain', 'townsman', 'greek of the harbour'],
   buyers: ['woman in the street', 'greek woman', 'townsman', 'greek', 'merchant', 'woman in the street', 'frank'],
 }); // prettier-ignore

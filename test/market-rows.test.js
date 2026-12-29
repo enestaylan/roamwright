@@ -33,6 +33,10 @@ test('every trade can be built, some lay their goods on the ground, and what nob
     const triangles = built(planMarket({ lines: [{ line: [[0, 0], [4, 0]], every: 4 }], goods: [of], laid: 0 }).things); // prettier-ignore
     assert.ok(triangles > 400 && triangles < 16000, `${of}: ${triangles} triangles`);
   }
+  const sitting = planMarket({ lines, laid: 0, seated: 1 }),
+    stools = sitting.things.filter(({ thing }) => thing === 'stool');
+  assert.ok(sitting.sellers.every(({ does }) => does === 'sit'));
+  assert.deepEqual(stools.map(({ x, z }) => [x, z]), sitting.sellers.map(({ x, z }) => [x, z]), 'each on a stool of his own'); // prettier-ignore
   const onCloths = planMarket({ lines, goods: ['fruit', 'pots', 'greens'], laid: 1 });
   assert.ok(onCloths.things.every(({ thing }) => thing.startsWith('laid')) && onCloths.sellers.every(({ does }) => does === 'ground'));
   assert.ok(built(onCloths.things.slice(0, 3)) > 500 && built([{ thing: 'tollTable', x: 0, z: 0, yaw: 0 }]) > 300);
