@@ -492,12 +492,12 @@ export const MAPLE = Object.freeze({
   bole: { height: 4.6, clear: 2.0, lean: 0.15, wander: 0.06 },
   crown: { foot: 2.3, top: 8.6, reach: 2.7, lobes: 20, size: [0.9, 1.4], flat: 0.9, profile: [0.78, 1.05, 1.02, 0.78, 0.25], light: 2500 },
   shoots: { step: 0.22, sight: 3, reached: 0.26, inertia: 0.78, rise: 0.12, wander: 0.26, sag: 0.008, most: 3600 },
-  wood: { girth: 0.17, exponent: 2.1, roots: 5, flare: 0.45, colour: 0x857a6c, bark: BARKS.ridged, moss: 0.15, stubs: 1 },
+  wood: { girth: 0.17, exponent: 2.1, roots: 0, flare: 0.45, colour: 0x857a6c, bark: BARKS.ridged, moss: 0.15, stubs: 1 },
   leaf: {
-    ...{ tile: 'oak', card: 0.52, each: 3, along: 2, spread: 0.85, level: 0.2, hang: 0.12, thick: 0.1, shade: 0.55 },
-    greens: [0x5a7432, 0x506b2d, 0x657e3a, 0x4a652b, 0x5e7935],
+    ...{ tile: 'broad', card: 0.72, each: 3, along: 2, spread: 0.85, level: 0.2, hang: 0.12, thick: 0.1, shade: 0.55 },
+    greens: [0x5a7432, 0x557030, 0x607a37, 0x526d2f, 0x5d7734],
   },
-  far: { tile: 'oakBough', card: 1.25, each: 2, cell: 0.8 },
+  far: { tile: 'broadBough', card: 1.25, each: 2, cell: 0.8 },
 });
 /** A maple's forms: the common one; young and slender; older, broad and round. */
 export const MAPLE_FORMS = Object.freeze([
@@ -528,10 +528,10 @@ export const ASH = Object.freeze({
   bole: { height: 6.2, clear: 2.8, lean: 0.3, wander: 0.1 },
   crown: { foot: 3.2, top: 10.8, reach: 3.0, lobes: 15, size: [0.95, 1.5], flat: 0.85, profile: [0.7, 1.0, 1.05, 0.8, 0.3], light: 1900 },
   shoots: { step: 0.24, sight: 3.2, reached: 0.28, inertia: 0.82, rise: 0.16, wander: 0.24, sag: 0.012, most: 3000 },
-  wood: { girth: 0.2, exponent: 2.05, roots: 5, flare: 0.45, colour: 0x8f8778, bark: BARKS.ridged, moss: 0.2, stubs: 2 },
+  wood: { girth: 0.2, exponent: 2.05, roots: 0, flare: 0.45, colour: 0x8f8778, bark: BARKS.ridged, moss: 0.2, stubs: 2 },
   leaf: {
     ...{ tile: 'narrow', card: 0.6, each: 3, along: 2, spread: 0.9, level: 0.15, hang: 0.25, thick: 0.08, shade: 0.6 },
-    greens: [0x697a3f, 0x5f7139, 0x728246, 0x576a34, 0x6d7d42],
+    greens: [0x697a3f, 0x62743b, 0x6e7e43, 0x5e7038, 0x6b7c41],
   },
   far: { tile: 'narrowBough', card: 1.35, each: 2, cell: 0.9 },
 });
@@ -551,10 +551,10 @@ export const BLACK_PINE = Object.freeze({
   bole: { height: 8.6, clear: 1.7, lean: 0.35, wander: 0.12 },
   crown: { foot: 2.0, top: 9.8, reach: 2.6, lobes: 21, size: [0.8, 1.3], flat: 0.6, profile: [1.02, 1.0, 0.82, 0.58, 0.2], light: 2300 },
   shoots: { step: 0.25, sight: 3.2, reached: 0.3, inertia: 0.72, rise: 0.1, wander: 0.34, sag: 0.008, most: 2900 },
-  wood: { ...PINE.wood, girth: 0.21, colour: 0x7c6f63, moss: 0.05 },
+  wood: { ...PINE.wood, roots: 0, girth: 0.21, colour: 0x7c6f63, moss: 0.05 },
   leaf: {
-    ...{ tile: 'cedar', card: 0.58, each: 3, along: 2, spread: 0.75, level: 0.05, hang: -0.25, thick: 0.1, shade: 0.55 },
-    greens: [0x56714a, 0x4f6a45, 0x617c53, 0x496340, 0x5a764e],
+    ...{ tile: 'cedar', card: 0.48, each: 4, along: 2, spread: 0.75, level: 0.05, hang: -0.25, thick: 0.1, shade: 0.55 },
+    greens: [0x56714a, 0x526d47, 0x5c774f, 0x4e6943, 0x5a754d],
   },
   far: { tile: 'cedarBough', card: 1.25, each: 2, cell: 0.8 },
 });

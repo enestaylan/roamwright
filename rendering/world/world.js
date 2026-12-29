@@ -333,7 +333,7 @@ export async function createWorld(options = {}) {
     if (makes.grass && land.cover)
       world.grass = makes.grass({
         ...{ parent: worldGroup, camera, seed, waterLevel: land.seaLevel, wind: world.sky?.wind },
-        ...{ cover: land.cover, groundAt: land.groundAt, openAt: offRoads(roads, ROAD_WIDTH) },
+        ...{ cover: land.cover, groundAt: land.groundAt, openAt: land.growsAt ?? offRoads(roads, ROAD_WIDTH) },
       });
     if (makes.people) {
       await begin('people');

@@ -42,6 +42,8 @@ const BOUND = 0.445; // of the side: how far from the middle one gets
  * @param {object[]} [o.grades=[]] Where it is worked level or to a slope, as `workedHeights` takes them.
  * @param {object[]} [o.areas=[]] @param {object} [o.base] @param {object[]} [o.flights=[]] @param {object[]} [o.holes=[]] @param {number} [o.cell=2] As `layGround` takes them.
  * @param {object[]} [o.basins=[]] Pools, as `basinArea` takes them; they lie over all areas.
+ * @param {ReturnType<import('../../geometry/land/natural-cover.js').createNaturalCover>} [o.cover] What its grass is like, from place to place: blades then stand about the visitor on all that is
+ *   laid as grass, and its earth lies bare on `ways` and along paving that feet cut the corners of. Without it grass is a colour.
  * @param {number} [o.bound] How far from the middle the visitor gets, metres; not quite to the edge of the finer land if not given.
  * @param {object[]} [o.roads=[]] The world's roads, for its map; they are drawn only where an area is laid for them.
  * @param {{ size: number, cell?: number, base?: object, areas?: object[], hem?: number }} [o.round] The country round it, laid in the same way but coarser: `size` metres
@@ -69,6 +71,7 @@ export async function createLaidLand({
   holes = [],
   cell = 2,
   basins = [],
+  cover = null,
   bound,
   roads = [],
   round = null,
@@ -89,7 +92,7 @@ export async function createLaidLand({
   }
   // workers begin before the page lays its own, for that takes a second of a large land
   const started = builders?.pooled() && beginLandTiles(builders),
-    laid = layCountry({ size, rect, heightAt, grades, areas, base, flights, holes, cell, basins, round });
+    laid = layCountry({ size, rect, heightAt, grades, areas, base, flights, holes, cell, basins, round, cover });
   if (started) await takeLandTiles(started, lay, laid);
   else
     for (let i = 0; i < laid.tiles.length; i++) {
@@ -112,6 +115,8 @@ export async function createLaidLand({
   parent.add(mesh);
   return {
     ...{ mesh, water, uniforms, roads, seaLevel },
+    // the grass a world grows on it by itself: only where grass is laid
+    ...(cover && { cover: () => cover, growsAt: (x, z) => laid.surfaceAt(x, z) === 'grass' }),
     ...{ groundAt: laid.heightAt, surfaceAt: laid.surfaceAt, areaAt: laid.areaAt, solids: laid.solids, strikes: water.strikes },
     ...{ size: whole * 2, bound: bound ?? Math.round(half * 2 * BOUND) },
     // the hour and the weather, where the world has a sky

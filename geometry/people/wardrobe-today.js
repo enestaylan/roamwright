@@ -28,6 +28,7 @@ import { addCollar } from './collars.js';
 import { addFoldedCollar } from './folded-collar.js';
 import { addHoodDown } from './hood-down.js';
 import { knob, seat } from './garment-fittings.js';
+import { layPatch } from './laid-patch.js';
 import { layStrap } from './figure-straps.js';
 import { KIND, garmentTag } from '../bodies/garment-tags.js';
 import { C } from '../builder/primitives.js';
@@ -312,6 +313,7 @@ function waistband({ body, wearer, clothing, far, colour, over }, rise) {
 }
 const down = (from, to, step) => Array.from({ length: Math.max(0, Math.floor((from - to) / step) + 1) }, (_, i) => from - i * step);
 
+const PEAKS = u => 0.02 * Math.max(0, 1 - Math.abs(u - 0.3) / 0.24) + 0.015 * Math.max(0, 1 - Math.abs(u - 0.72) / 0.22); // of a handkerchief
 const LAPELLED = to => [
   [1.47, 0.058],
   [to, 0.001],
@@ -423,7 +425,14 @@ export const GARMENTS_TODAY = Object.freeze({
     sewn: () => cutBytes(SEWN.lapped | SEWN.pockets, 12, 1.1),
     trims: on => {
       addFoldedCollar(on, roundScarf(on, { ...TAILORED, gap: gapOf(LAPELLED(1.1)), lapel: { to: 1.1, broad: 0.08 } }));
-      buttons(on, [1.085, 0.985], 0.004, on.clothing.button ?? 0x15130f, 0.009);
+      const { button = 0x15130f, buttonsAt = [1.085, 0.985], flaps, square } = on.clothing;
+      buttons(on, buttonsAt, 0.004, button, 0.009);
+      if (flaps)
+        for (const side of [-1, 1]) layPatch(on, { x: side * 0.12, y: 0.925, wide: 0.145, high: 0.052, tilt: 0.06, thick: 0.0042 });
+      if (square === undefined) return;
+      // the welt of the breast pocket, and the folded handkerchief that looks out of it
+      layPatch(on, { x: -0.128, y: 1.287, wide: 0.098, high: 0.024, tilt: 0.12, thick: 0.003 });
+      layPatch(on, { x: -0.128, y: 1.31, wide: 0.076, high: 0.026, tilt: 0.12, thick: 0.0045, top: PEAKS, colour: C(square) });
     },
   },
   'long coat': {

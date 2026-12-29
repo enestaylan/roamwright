@@ -69,36 +69,44 @@ const SHARES = ['dry', 'damp', 'stony', 'worn'],
   CELL = 24, // metres a side of the squares the rows are looked up by
   STRAY = 0.55; // of its soft edge, how far a border strays to either side
 
-// A row as the sampler reads it: how far a point lies outside it, the box beyond which it says nothing, and what it says.
-function laid(row, shape) {
-  const { soft, points, reach, away } = shape,
-    [xs, zs] = [0, 1].map(axis => points.map(point => point[axis])),
+// A row as the sampler reads it: the stretches of its border or of its line, how far it reaches from them, the box beyond which it says nothing, and what
+// it says. `isIn` tells whether a point is within its outline, if it has one.
+function laid(row, { soft, stretches, reach = 0, isIn = null }) {
+  const [xs, zs] = [0, 1].map(axis => stretches.flat().map(point => point[axis])),
     out = reach + soft * (1 + STRAY);
   return {
-    soft,
-    away,
+    ...{ soft, stretches, reach, isIn, out },
     says: SHARES.map(share => row[share] ?? null),
     ...{ x0: Math.min(...xs) - out, x1: Math.max(...xs) + out, z0: Math.min(...zs) - out, z1: Math.max(...zs) + out },
   };
 }
 function areaOf(row, i) {
   const { points, x, z, radius, soft = AREA_SOFT } = row;
-  if (points) {
-    const toEdge = (px, pz) =>
-      points.reduce((least, point, k) => Math.min(least, segmentDistance(px, pz, point, points[(k + 1) % points.length])), Infinity);
-    return laid(row, { soft, points, reach: 0, away: (px, pz) => (insidePolygon(points, px, pz) ? -1 : 1) * toEdge(px, pz) });
-  }
+  if (points)
+    return laid(row, {
+      soft,
+      stretches: points.map((point, k) => [point, points[(k + 1) % points.length]]),
+      isIn: (px, pz) => insidePolygon(points, px, pz),
+    });
   if (![x, z, radius].every(Number.isFinite)) throw new TypeError(`createNaturalCover: areas[${i}] has neither points nor x, z and radius`);
-  return laid(row, { soft, points: [[x, z]], reach: radius, away: (px, pz) => Math.hypot(px - x, pz - z) - radius });
+  return laid(row, { soft, stretches: [[[x, z], [x, z]]], reach: radius }); // prettier-ignore
 }
 function wayOf({ line, ...given }) {
-  const { width, soft, worn } = { ...WAY, ...given },
-    away = (px, pz) => {
-      let least = Infinity;
-      for (let k = 1; k < line.length; k++) least = Math.min(least, segmentDistance(px, pz, line[k - 1], line[k]));
-      return least - width / 2;
-    };
-  return laid({ worn }, { soft, points: line, reach: width / 2, away });
+  const { width, soft, worn } = { ...WAY, ...given };
+  return laid({ worn }, { soft, stretches: line.slice(1).map((to, k) => [line[k], to]), reach: width / 2 });
+}
+const toNearest = (stretches, x, z) => stretches.reduce((least, [a, b]) => Math.min(least, segmentDistance(x, z, a, b)), Infinity);
+// How far outside a row a point lies, metres; less than nought within it.
+function outside({ stretches, reach, isIn }, x, z) {
+  const away = toNearest(stretches, x, z);
+  return isIn ? (isIn(x, z) ? -away : away) : away - reach;
+}
+// A row as it is within one square: only the stretches that are near enough to matter there; whole, with none left, where all of the square lies deep in it.
+function inSquare(row, x0, z0) {
+  const [x, z] = [x0 + CELL / 2, z0 + CELL / 2],
+    stretches = row.stretches.filter(([a, b]) => segmentDistance(x, z, a, b) < row.out + CELL * Math.SQRT1_2);
+  if (stretches.length) return [{ ...row, stretches }];
+  return row.isIn?.(x, z) ? [{ ...row, isWhole: true }] : [];
 }
 
 /**
@@ -132,7 +140,13 @@ export function createNaturalCover({ country: named = 'meadow', areas = [], ways
     const key = `${cx},${cz}`;
     if (!cells.has(key)) {
       const [x0, z0] = [cx * CELL, cz * CELL];
-      cells.set(key, { cx, cz, rows: rows.filter(row => row.x1 >= x0 && row.x0 <= x0 + CELL && row.z1 >= z0 && row.z0 <= z0 + CELL) });
+      cells.set(key, {
+        cx,
+        cz,
+        rows: rows
+          .filter(row => row.x1 >= x0 && row.x0 <= x0 + CELL && row.z1 >= z0 && row.z0 <= z0 + CELL)
+          .flatMap(row => inSquare(row, x0, z0)),
+      });
     }
     cell = cells.get(key);
     return cell.rows;
@@ -148,9 +162,10 @@ export function createNaturalCover({ country: named = 'meadow', areas = [], ways
     out[3] = usual[3] ? clamp(usual[3] + small * 0.8, 0, 1) : 0;
     if (!rows.length) return out;
     const near = vnoise(x / 2.3, z / 2.3, 3) + 0.5 * vnoise(x / 0.9, z / 0.9, 4) - 0.75; // about -0.75 to 0.75
-    for (const { x0, x1, z0, z1, soft, away, says } of rowsAt(x, z)) {
-      if (x < x0 || x > x1 || z < z0 || z > z1) continue;
-      const share = 1 - sstep(-soft * 0.35, soft, away(x, z) + near * soft * STRAY);
+    for (const row of rowsAt(x, z)) {
+      if (x < row.x0 || x > row.x1 || z < row.z0 || z > row.z1) continue;
+      const { soft, says, isWhole } = row,
+        share = isWhole ? 1 : 1 - sstep(-soft * 0.35, soft, outside(row, x, z) + near * soft * STRAY);
       if (share > 0) for (let i = 0; i < 4; i++) if (says[i] !== null) out[i] = lerp(out[i], says[i], share);
     }
     return out;

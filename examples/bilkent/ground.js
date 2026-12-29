@@ -9,6 +9,7 @@ import { steppedPaving } from 'roamwright/geometry/ground/stepped-paving.js';
 import { footOfDoor, landingsOf, pastSteps } from 'roamwright/geometry/ground/fitted-ways.js';
 import { roadMarks } from 'roamwright/geometry/ground/road-marks.js';
 import { workedHeights } from 'roamwright/geometry/ground/ground-heights.js';
+import { createNaturalCover } from 'roamwright/geometry/land/natural-cover.js';
 import { insidePolygon } from 'roamwright/math/plane/polygon.js';
 import { readMapLine } from 'roamwright/geometry/maps/map-features.js';
 import { BEDS, LAWNS, PARKING, PATHS, POINTS, ROADS, WALLS, WOODS } from './data/map.js';
@@ -58,6 +59,14 @@ function zebras() {
     return [{ line: [[px - uz * half, pz + ux * half], [px + uz * half, pz - ux * half]], bars: { long: 3.4, wide: 0.5, gap: 0.5 } }]; // prettier-ignore
   });
 }
+
+// Mown grass: strawy under the woods, and thin and trodden bare along the paths, most where they are narrow for all who come by.
+const grassOfCampus = () =>
+  createNaturalCover({
+    ...{ country: 'lawn', seed: 7, tones: { grass: 0x6c7a3c, straw: 0x94895a } },
+    areas: WOODS.map(line => ({ points: readMapLine(line), soft: 2.5, dry: 0.62, damp: 0.05, worn: 0.3 })),
+    ways: PATHS.map(({ line, width }) => ({ line: readMapLine(line), width: width + 0.24, soft: 0.8, worn: width < 3 ? 0.95 : 0.7 })),
+  });
 
 const CELL = 2; // metres between the points at which the land's height is held
 const UP = 3; // metres over the land from which on a door is one to a roof or a balcony
@@ -132,6 +141,7 @@ export function campusGround(plans) {
     flights: [...flights, ...rounds.flatMap(round => round.flights)],
     holes: plans.map(groundUnder),
     basins: squareBasins(),
+    cover: grassOfCampus(),
     round: { size: 3328, cell: 16, base: { surface: 'grass', colour: 0x8d8c55, wear: 0.6, seed: 4 }, hem: 5 },
     roads: [...ROADS, ...PATHS.map(row => ({ ...row, isPath: true }))].map(({ name, width, line, isPath }) => ({
       name,

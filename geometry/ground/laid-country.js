@@ -33,6 +33,7 @@ function roundOf({ size, cell = 16, base, areas = [] }, heightAt, inner) {
  * @param {(x: number, z: number) => number} [o.heightAt] The bare land, metres; a plain unless given.
  * @param {object[]} [o.grades=[]] @param {object[]} [o.areas=[]] @param {object} [o.base] @param {object[]} [o.flights=[]] @param {object[]} [o.holes=[]] @param {number} [o.cell=2]
  *   As `workedHeights` and `layGround` take them.
+ * @param {object} [o.cover] How the grass is worn, as `layGround` takes it.
  * @param {object[]} [o.basins=[]] Pools, as `basinArea` takes them; they lie over all areas.
  * @param {{ size: number, cell?: number, base?: object, areas?: object[], hem?: number }} [o.round] The country round it.
  * @returns {{ heightAt: Function, surfaceAt: Function, areaAt: Function, worked: Function, solids: object[], pools: object[], half: number, whole: number, tiles: object[],
@@ -51,6 +52,7 @@ export function layCountry({
   cell = 2,
   basins = [],
   round = null,
+  cover = null,
 }) {
   const side = Math.ceil(size / 2 / cell) * cell,
     pools = basins.map(basinArea),
@@ -59,7 +61,7 @@ export function layCountry({
     half = Math.max(...Object.values(rect).map(Math.abs)),
     isInside = (x, z) => x >= rect.x0 && x <= rect.x1 && z >= rect.z0 && z <= rect.z1,
     ground = layGround({
-      ...{ base, flights, holes, cell, rect },
+      ...{ base, flights, holes, cell, rect, cover },
       heightAt: worked,
       areas: [...areas, ...pools.map(({ area }) => area)],
       skirt: round ? (round.hem ?? 2) : 0,

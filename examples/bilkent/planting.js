@@ -18,7 +18,7 @@ const KINDS = {
     cedar: { forms: 2 },
     ash: { forms: 3 },
     maple: { forms: 3 },
-    copper: { tree: 'maple', forms: 3, greens: [0x7d3034, 0x8d3a38, 0x6c282f, 0x94443a, 0x5c232b] },
+    copper: { tree: 'maple', forms: 3, greens: [0x7d3034, 0x853536, 0x752c31, 0x883a37, 0x702a30] },
   },
   // each form of each kind is grown once and stands many times
   GROWN = Object.entries(KINDS).flatMap(([name, { tree = name, forms, greens }]) =>

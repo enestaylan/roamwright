@@ -102,6 +102,8 @@ function patternOf({ turn = 0, about }, lies, near) {
  * @param {(x: number, z: number) => number} options.heightAt The land, metres (`workedHeights`).
  * @param {{ x0: number, z0: number, x1: number, z1: number }} options.rect What is laid.
  * @param {object[]} options.areas Rows of {@link GROUND_FIELDS}; a later one lies over the earlier.
+ * @param {ReturnType<import('../land/natural-cover.js').createNaturalCover>} [options.cover] How its grass is worn, and where feet have trodden ways through it: the earth shows there. Give
+ *   `growGrass` the same, and the blades stand where the ground is green.
  * @param {object} [options.base] What lies where no area does: `surface`, `colour`, `wear`. Grass unless given.
  * @param {import('./outdoor-flight.js').OutdoorFlight[]} [options.flights=[]] Steps between two levels; one that says no `y0` or `y1` ends on what is laid there; one that says `isRamp` is a ramp (`layRamp`).
  * @param {GroundHole[]} [options.holes=[]] Where the ground is cut away.
@@ -117,6 +119,7 @@ export function layGround({
   heightAt: land,
   rect,
   areas,
+  cover = null,
   base = { surface: 'grass', colour: 0x7a8052, wear: 0.4 },
   flights = [],
   holes = [],
@@ -271,16 +274,18 @@ export function layGround({
       long = Math.hypot(dx, 1, dz);
     return [-dx / long, 1 / long, -dz / long];
   }
+  const lain = [0, 0, 0, 0];
   function layPiece(faces, part, area, lies) {
     const { surface, colour, wear = 0.4, seed = 0 } = area ?? base,
+      wornAt = cover && surface === 'grass' ? (x, z) => cover.at(x, z, lain)[3] : () => 0,
       placed = patternOf(area ?? base, lies, part[0]),
-      corners = part.map(([x, z]) => [[x, heightOf(area, x, z), z], lieOf(x, z, area), placed(x, z)]);
+      corners = part.map(([x, z]) => [[x, heightOf(area, x, z), z], lieOf(x, z, area), placed(x, z), [wornAt(x, z), 1]]);
     faces.use(SURFACE[surface], paint(faces, colour), wear, seed);
     // two triangles at a time, round its first corner
     for (let i = 1; i + 1 < corners.length; i += 2) {
       const start = faces.claim();
-      [corners[0], corners[i], corners[Math.min(i + 2, corners.length - 1)], corners[i + 1]].forEach(([point, lie, along], k) =>
-        faces.corner(start + k, point, lie, along, [0, 1]),
+      [corners[0], corners[i], corners[Math.min(i + 2, corners.length - 1)], corners[i + 1]].forEach(([point, lie, along, seen], k) =>
+        faces.corner(start + k, point, lie, along, seen),
       );
     }
   }
