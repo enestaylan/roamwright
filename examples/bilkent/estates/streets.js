@@ -91,7 +91,7 @@ export const STREETS = smoothRoads(
 const ROWS = [
   // Eldem Sokak: before the shops, along the deck and on it
   { a: [45, -1379], b: [82, -1343], deep: 5, lay: 'birds', taken: 0.95 },
-  { a: [80, -1337], b: [43, -1373], deep: 5, lay: 'birds', taken: 0.85 },
+  { a: [61, -1355.5], b: [43, -1373], deep: 5, lay: 'birds', taken: 0.85 },
   { a: [52, -1350], b: [88, -1314], deep: 5, lay: 'deck', taken: 0.7 },
   { a: [26, -1386], b: [38, -1396], deep: 5, lay: 'birds', taken: 0.9 },
   // by the towers of Albatros Caddesi

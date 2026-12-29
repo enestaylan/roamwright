@@ -104,8 +104,50 @@ function atGate({ way, at, hut, booms, wall }) {
   ];
 }
 
-/** @returns {object[]} Lamps, bins, benches and gates as `planMappedQuarter` takes its `things`. */
-export const estateThings = () => [...STREETS.flatMap(alongStreet), ...PATHS.flatMap(alongWalk), ...GATES.flatMap(atGate)];
+// The board at the fork inside Bilkent Park, three planks of grey mauve in a frame of steel; its small lines cannot be read on any picture and are left out.
+const BOARD = {
+    ...{
+      kind: 'wayBoard',
+      x: 787,
+      z: -1322.5,
+      yaw: -1.1,
+      wide: 1.8,
+      each: 0.24,
+      foot: 0.8,
+      colour: 0x8f8496,
+      ink: 0xf0edf2,
+      postColour: 0x77797c,
+    },
+    rows: [
+      { text: 'BLOK VE DÜKKANLAR', arrow: 'left' },
+      { text: 'KREŞ-SOS.TESİS', arrow: 'right' },
+      { text: 'YÖNETİM OFİSİ', arrow: 'right' },
+    ],
+  },
+  // Eldem Sokak: orange posts and benches before the deck, tubs before the shops
+  ELDEM = { from: [63, -1353.5], to: [84, -1333], back: 1 };
+
+function onEldem() {
+  const [[ax, az], [bx, bz]] = [ELDEM.from, ELDEM.to],
+    long = Math.hypot(bx - ax, bz - az),
+    [ux, uz] = [(bx - ax) / long, (bz - az) / long],
+    yaw = Math.atan2(uz, -ux), // it looks over the street to the shops
+    at = (along, out) => ({ x: ax + ux * along - uz * out, z: az + uz * along + ux * out, yaw });
+  return [
+    ...Array.from({ length: 5 }, (_, i) => ({ kind: 'softPost', up: 0.75, colour: 0xd8562c, ...at(2 + i * 6.2, 0) })),
+    ...[5, 11, 20, 26].map(along => ({ kind: 'bench', ...at(along, ELDEM.back) })),
+    ...[8, 23].map(along => ({ kind: 'postBin', ...at(along, ELDEM.back) })),
+  ];
+}
+
+/** @returns {object[]} Lamps, bins, benches, boards and gates as `planMappedQuarter` takes its `things`. */
+export const estateThings = () => [
+  BOARD,
+  ...onEldem(),
+  ...STREETS.flatMap(alongStreet),
+  ...PATHS.flatMap(alongWalk),
+  ...GATES.flatMap(atGate),
+];
 
 /** @returns {{ x: number, z: number, size: number, turn: number, shade: number }[]} Lengths of clipped hedge, each about 2.2 metres. */
 export function estateHedges() {
