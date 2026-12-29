@@ -1455,6 +1455,20 @@ console.log(grids.hasKept('heights')); // false on a first visit: work them out,
 
 **Gives back:** `hasKept(name)` answers at once; `takeKept(name, arrays)` fills the arrays and tells whether it could; `keep` stores them. None of them throws where the browser refuses storage.
 
+## Small birds and people that see the visitor as a bird of prey
+
+`birdIn` of `rendering/world/world-flyer.js`. The bird a world's visitor is while they fly: its wings and its call are heard in the world's own sound, whoever is near sees it, and the page tells its keys.
+
+```js
+import { birdIn, flyerIn } from 'roamwright/rendering/world/world-flyer.js';
+
+const world = { sound: null, bird: null, visitor: null };
+birdIn(world, about => about, { name: 'valley' })({ fastest: 70 }).name; // 'valley': what `createVisitorBird` would be given
+flyerIn(world); // null: nobody flies
+```
+
+**Gives back:** The `bird` of `createWalkAndFly`. **Shown by:** [istanbul-1580/life.js](../../examples/istanbul-1580/life.js), [istanbul-today/life.js](../../examples/istanbul-today/life.js).
+
 ## The browser's Back closing a panel instead of leaving the world
 
 `createPanelHistory` of `runtime/pages/panel-history.js`. The steps of browser history a panel over a running world takes, for a router that writes one address at a time (`createUrlRouter`): opening a panel is a step, so the browser's Back closes it instead of leaving the site; closing it by its own button takes that step back, so opening and closing leaves no dead steps behind; and the place under the open panel is kept for the tab, so a page reloaded with the panel open can return to it. It is kept in session storage and not in the step's own state: a server that answers a panel's address with a redirect (a folder's missing slash, a page served for every address) makes the browser drop that state on a reload. Worker-safe: the host enters via parameters.

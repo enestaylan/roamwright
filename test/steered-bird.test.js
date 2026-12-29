@@ -119,9 +119,9 @@ test('left alone high up it circles and stays near, and comes back when it is st
   for (let i = 0; i < 20; i++) {
     go(1, { isLeft: true });
     furthest = Math.max(furthest, Math.hypot(bird.x, bird.z));
-    if (i > 2) assert.ok(Math.abs(bird.x) < 1.1 * (2.5 - bird.z), `before their eyes: ${bird.x}, ${bird.z}`);
+    if (i > 2) assert.ok(Math.abs(bird.x) < 1.1 * (3.5 - bird.z), `before their eyes: ${bird.x}, ${bird.z}`);
   }
-  assert.ok(furthest > 9 && furthest < 18 && bird.beating < 0.1 && Math.abs(bird.roll) > 0.4);
+  assert.ok(furthest > 5 && furthest < 9.5 && bird.beating < 0.1 && Math.abs(bird.roll) > 0.4);
   go(2, { speed: 24 });
   assert.ok(!bird.isCircling && Math.hypot(bird.x, bird.y, bird.z) < 0.3);
 });
@@ -166,6 +166,43 @@ test('on foot nothing is changed; taking off the eye draws back, and landing it 
   input.fly = false;
   go(4);
   assert.ok(player.grounded && away() === 0 && !bird.isShown());
+});
+
+test('brought down and left there it sits: on a roof, a ridge and the ground, not on water nor by a wall', () => {
+  const { spaces, player, input, camera, bird, go } = visitorIn();
+  const down = (x, y, z, up = -1) => {
+    Object.assign(player, { x, y, z, vx: 0, vy: 0, vz: 0, yaw: 0 });
+    Object.assign(input, { fly: true, forward: 0, up: 0 });
+    bird.settle();
+    input.up = up;
+    go(1.5);
+    input.up = 0;
+    go(3);
+    return bird.bird.standing;
+  };
+  assert.equal(down(0, 16, 11), 1, 'on the roof');
+  assert.ok(Math.abs(bird.group.position.y - 12 - bird.bird.frame.stands.y) < 0.06, `its feet are on it: ${bird.group.position.y}`);
+  assert.ok(camera.position.y < bird.group.position.y + 2 && bird.isShown(), 'and the eye comes down with it');
+  const [x, z] = [player.x, player.z],
+    strokes = bird.bird.strokes;
+  player.yaw = 0.6;
+  go(2);
+  assert.ok(Math.abs(bird.bird.yaw) < 0.05 && bird.bird.strokes === strokes, 'it turns its head and sits still');
+  assert.deepEqual([player.x, player.z], [x, z]);
+  let before = bird.group.position.y,
+    most = 0;
+  input.forward = 1;
+  go(2, () => {
+    most = Math.max(most, Math.abs(bird.group.position.y - before));
+    before = bird.group.position.y;
+  });
+  assert.ok(bird.bird.standing === 0 && bird.bird.speed > 15 && most < 0.2, `off again without a jump: ${most}`);
+  assert.equal(down(0, 3, -40), 1, 'on the ground');
+  assert.equal(down(0, 90, -40), 0, 'not in the air');
+  assert.equal(down(0, 6, 4.4, 0), 0, 'nor by a wall');
+  spaces.space.water = true;
+  spaces.space.waterLevel = 1;
+  assert.equal(down(0, 3, -40), 0, 'not on water');
 });
 
 test('the eye is never in a wall nor under the ground, whichever way one turns before a house', () => {

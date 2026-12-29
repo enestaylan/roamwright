@@ -21,11 +21,12 @@ const about = ([x, z], reach, count, heightAt, seed) =>
  * @param {object} o
  * @param {import('three').Object3D} o.group @param {import('three').Camera} o.camera @param {() => number} o.random @param {(x: number, z: number) => number} o.heightAt
  * @param {{ at: { x: number, z: number, pace: number } }[]} o.ferries
+ * @param {() => ?object} o.feared Where a bird of prey is, or null.
  * @returns {(seconds: number, day: number) => void} Once a frame: the time, and how much of a day it is, 0 to 1.
  */
-export function letBirdsFly({ group, camera, random, heightAt, ferries }) {
+export function letBirdsFly({ group, camera, random, heightAt, ferries, feared }) {
   const flock = (kind, count, more) =>
-      createBirdFlock({ kind, count, lens: camera, random, showNear: 420, shadows: !!more?.perches, ...more }),
+      createBirdFlock({ kind, count, lens: camera, random, showNear: 420, feared, shadows: !!more?.perches, ...more }),
     // flocks that wheel: whose, where, how wide, how deep
     wheeling = [
       { birds: flock('gull', 24, { showNear: 1600 }), at: () => [TOWER.x, 88, TOWER.z], wide: 42, deep: 14 },

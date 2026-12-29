@@ -8,6 +8,7 @@ import { createLineRoad } from 'roamwright/rendering/vehicles/line-road.js';
 import { createMooredBoats } from 'roamwright/rendering/vehicles/moored-boats.js';
 import { createStreetLife } from 'roamwright/rendering/towns/street-life.js';
 import { paintStreetPeople } from 'roamwright/rendering/towns/street-people.js';
+import { flyerIn } from 'roamwright/rendering/world/world-flyer.js';
 import { TOWER } from '../galata-ground/tower.js';
 import { letBirdsFly } from './birds.js';
 import { STREETS_BELOW } from './karakoy.js';
@@ -39,7 +40,7 @@ export function bringLife({ world, uniforms, glassUniforms, water, pool, streets
       createCityFerry({ group, uniforms, water, form: FERRY_FORMS[form], late, route: { ...way, level: 0 } }),
     ),
     boats = createMooredBoats({ group, uniforms, boats: BOATS }),
-    fly = letBirdsFly({ group, camera, random, heightAt: ground, ferries }),
+    fly = letBirdsFly({ group, camera, random, heightAt: ground, ferries, feared: () => flyerIn(world) }),
     road = createLineRoad({ ...drawn, lines: LANES, rails: RAILS, heightAt: ground, seed, glassUniforms, pool });
   let life = null;
   const near = ({ line }) => line.some(([x, z]) => Math.hypot(x, z) < BUSY),

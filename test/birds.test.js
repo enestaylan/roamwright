@@ -196,6 +196,37 @@ test('a flock draws each bird once, at the level its distance asks, and none bey
   flock.dispose();
 });
 
+test('small birds scatter before one of prey, those on the wing and those that stand, and gather again', () => {
+  let hunter = null;
+  const perches = Array.from({ length: 8 }, (_, i) => ({ x: i, y: 2, z: 0 })),
+    { flock } = flockOf({ count: 24, perches, startle: 2, feared: () => hunter }, [0, 1.7, 90]),
+    { birds } = flock,
+    out = () => Math.max(...birds.map(b => Math.hypot(b.ox, b.oy, b.oz)));
+  let t = 0,
+    most = 0;
+  const run = seconds => {
+    for (const end = t + seconds; t < end; t += 1 / 60) {
+      const was = birds.map(b => [b.x, b.y, b.z]);
+      flock.update(0, 12, 0, 9, 2, t, 9);
+      if (t > 0.1) birds.forEach((b, i) => (most = Math.max(most, Math.hypot(b.x - was[i][0], b.y - was[i][1], b.z - was[i][2]))));
+    }
+  };
+  run(2);
+  assert.equal(out(), 0);
+  hunter = { x: 4, y: 9, z: 4 };
+  run(3);
+  assert.ok(out() > 5, `out of its way: ${out()}`);
+  assert.ok(
+    birds.slice(0, 8).every(b => b.state !== 0),
+    'and off the ground',
+  );
+  assert.ok(most < 1, `none jumps: ${most}`);
+  hunter = null;
+  run(12);
+  assert.ok(out() < 0.1);
+  flock.dispose();
+});
+
 test('a flock may have only some of its birds out, and all of them again', () => {
   const { flock } = flockOf({ perches: [{ x: 3, y: 2, z: 0 }] });
   for (const [asked, seen] of [

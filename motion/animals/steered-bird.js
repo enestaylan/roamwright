@@ -42,9 +42,9 @@ export const STEERED_FLIGHT = Object.freeze({
   glide: [5, 11], // seconds between two bouts of beats in level flight
   bout: [1.1, 1.9], // seconds of beating
   idle: 5, // seconds till one left alone begins to circle
-  ring: 5, // metres from the middle of its round to it,
-  ringAhead: 9, // and from the place it is steered to, the way they look, to that middle
-  ringSpeed: 6.5,
+  ring: 3, // metres from the middle of its round to it,
+  ringAhead: 5, // and from the place it is steered to, the way they look, to that middle
+  ringSpeed: 4.4,
   height: 1.7, // metres the place it is steered to is over its feet when it stands on the ground
 });
 
@@ -54,8 +54,11 @@ const SLOW = [1.5, 7], // metres a second: under the first it hangs on the spot,
   JOIN = 0.95, // seconds in which one who takes over in the air comes up into sight
   BELOW = 1.9, // metres it comes from beneath
   DOWNSTROKE = 0.25, // of a beat: there its wings come down fastest
-  ROUNDS = 1.25, // radians a second it comes round at, at the most, as it finds its circle
+  ROUNDS = 1.7, // radians a second it comes round at, at the most, as it finds its circle
   INTO = 0.3, // seconds of its turn its head looks ahead by
+  WINDS = 1.7, // how many times its own speed it is borne at as it circles: on the wind, without a beat
+  GLANCES = [2.4, 0.55], // seconds one that sits looks one way, and radians to the side at the most
+  SHUFFLES = 1, // radians a visitor looks off the way it sits before it turns on its feet
   AHEAD = 0.9; // radians its nose is off its way at the most that it is told of, so that it comes round as fast from behind as from the side
 
 /**
@@ -66,8 +69,8 @@ const SLOW = [1.5, 7], // metres a second: under the first it hangs on the spot,
  *   come down; `isCircling`; `standing`, 1 once it has landed. And
  *   - `update(seconds, way, about)`: `way` is `{ vx, vy, vz, yaw, pitch }`, `about` what is round it: `isFast` whether they hurry, `isLeft` whether nobody steers or looks about,
  *     `room` metres to the nearest thing, `over` metres of air under its feet;
- *   - `rise()`: it springs off the ground; `join()`: it comes up into sight, in the air; `land()`: it comes down, and stands once there is no more air under it; `settle()`: it is on
- *     the wing already.
+ *   - `rise(drop)`: it springs off what is `drop` metres under the place it is steered to, where it sat, or off the ground; `join()`: it comes up into sight, in the air; `land(drop)`: it comes down
+ *     to there, and stands once there is no more air under it, looking about; `settle()`: it is on the wing already.
  */
 export function createSteeredBird(frame, { random = Math.random, ...changes } = {}) {
   const how = { ...STEERED_FLIGHT, ...changes },
@@ -104,7 +107,8 @@ export function createSteeredBird(frame, { random = Math.random, ...changes } = 
     side = 1, // which way it circles
     stage = 'flying', // or 'rising', 'joining', 'landing'
     gone = 0, // of that stage, 0 to 1
-    from = 0, // metres beneath, as it began
+    from = 0, // metres beneath, as it began,
+    under = how.height, // and what it lands on
     isPlaced = false, // whether its nose points somewhere already
     turnedLast = 0; // the way it last came round by
 
@@ -126,10 +130,11 @@ export function createSteeredBird(frame, { random = Math.random, ...changes } = 
     isCircling: false,
     standing: 0,
     update,
-    rise: () => begin('rising', how.height - frame.stands.y),
+    rise: drop => begin('rising', (drop ?? how.height) - frame.stands.y, drop !== undefined),
     join: () => begin('joining', BELOW),
-    land() {
+    land(drop = how.height) {
       stage = 'landing';
+      under = drop;
       gone = 0;
       from = offY.at;
     },
@@ -142,8 +147,9 @@ export function createSteeredBird(frame, { random = Math.random, ...changes } = 
       isPlaced = false;
     },
   };
-  function begin(next, beneath) {
+  function begin(next, beneath, sat = false) {
     bird.settle();
+    isPlaced = sat; // it goes off the way it sat
     stage = next;
     gone = 0;
     from = beneath;
@@ -213,8 +219,10 @@ export function createSteeredBird(frame, { random = Math.random, ...changes } = 
       level = Math.hypot(vx, vz),
       speed = Math.hypot(level, vy),
       slope = speed > 0.5 ? vy / speed : 0,
-      carried = sstep(SLOW[0], SLOW[1], speed),
-      forward = sstep(SLOW[0], SLOW[1], level);
+      borne = bird.isCircling ? WINDS : 1,
+      carried = sstep(SLOW[0], SLOW[1], speed * borne),
+      forward = sstep(SLOW[0], SLOW[1], level * borne),
+      sits = bird.standing > 0.5;
     bird.speed = speed;
     recent += (speed - recent) * (1 - Math.exp(-MEMORY * (1 + 2.5 * (1 - carried)) * seconds)); // what stands has soon forgotten it
     const change = (speed - recent) / (4 + 0.4 * Math.max(speed, recent));
@@ -223,7 +231,10 @@ export function createSteeredBird(frame, { random = Math.random, ...changes } = 
     if (bird.isCircling) {
       yaw.towards(yaw.at + angleDiff(ringYaw, yaw.at), how.turnRate, seconds, turning);
       turnedLast = turning;
-    } else yaw.towards(yaw.at + roundTo(level > STEERS ? Math.atan2(-vx, -vz) : way.yaw), how.turnRate, seconds);
+    } else {
+      const keeps = sits && Math.abs(angleDiff(way.yaw, yaw.at)) < SHUFFLES;
+      yaw.towards(yaw.at + roundTo(level > STEERS ? Math.atan2(-vx, -vz) : keeps ? yaw.at : way.yaw), how.turnRate, seconds);
+    }
     const sway = carried * (1 - stooping.at),
       gust = 0.028 * Math.sin(clock * 1.27) + 0.017 * Math.sin(clock * 2.9 + 1);
     roll.towards(
@@ -260,7 +271,7 @@ export function createSteeredBird(frame, { random = Math.random, ...changes } = 
     const before = phase;
     phase += seconds * beat * lerp(how.beatPace * lerp(0.92, 1.12, climbs), how.hoverPace, hovering.at) * sstep(0, 0.12, beating.at);
     if (stage === 'rising') phase = riseBeats(kind, gone) % 1;
-    if (before < DOWNSTROKE && phase >= DOWNSTROKE && beating.at > 0.35) bird.strokes++;
+    if (before < DOWNSTROKE && phase >= DOWNSTROKE && beating.at > 0.35 && !sits) bird.strokes++;
     phase %= 1;
 
     // ── its body ──
@@ -278,10 +289,11 @@ export function createSteeredBird(frame, { random = Math.random, ...changes } = 
     narrowWings(pose, narrow.at * (1 - stooping.at) * share);
     leanTrunk(frame, pose, pitch.at * share, roll.at * share);
 
-    // ── its head, level where the body leans, looks where they look ──
-    headYaw.towards(clamp(angleDiff(way.yaw, yaw.at) * 0.8 + INTO * yaw.speed * forward, -1, 1), 7, seconds);
+    // ── its head, level where the body leans, looks where they look; one that sits looks about of itself ──
+    const glance = sits && about.isLeft ? GLANCES[1] * Math.sin(Math.floor(clock / GLANCES[0]) * 2.4) : 0;
+    headYaw.towards(clamp(angleDiff(way.yaw, yaw.at) * 0.8 + INTO * yaw.speed * forward + glance, -1.2, 1.2), 7, seconds);
     headPitch.towards(clamp(way.pitch * 0.55, -0.7, 0.45), 7, seconds);
-    pose[POSE.headYaw] += headYaw.at * share;
+    pose[POSE.headYaw] += headYaw.at;
     pose[POSE.headPitch] += (headPitch.at * (1 - 0.6 * stooping.at) + 0.5 * pitch.at) * share;
     pose[POSE.headRoll] += 0.22 * roll.at * share;
 
@@ -304,7 +316,7 @@ export function createSteeredBird(frame, { random = Math.random, ...changes } = 
     if (stage === 'landing') {
       const left = about.over / Math.max(2.5, -way.vy); // seconds till the ground
       if (left < (1 - gone) * landing) gone = Math.min(1, gone + seconds / landing);
-      offY.set(lerp(from, frame.stands.y - how.height, sstep(0, 0.82, gone)));
+      offY.set(lerp(from, frame.stands.y - under, sstep(0, 0.82, gone)));
       if (gone > 0) mixPoses(pose, landPose(frame, other, gone), sstep(0, 0.22, gone), pose);
       bird.standing = gone;
       return;
