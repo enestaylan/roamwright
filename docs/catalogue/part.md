@@ -3457,6 +3457,24 @@ const into = houses.site(houses.kitNew(), { seed: 2 });
 thatchSlope(into, { up: 2.6, wide: 12, deep: 4.5, rise: 0.8 }); // its low side to the front
 ```
 
+## A ledge, an eave or a base that goes round a corner
+
+`neighbourOf` of `geometry/premises/front-corners.js`. What runs along the walls of a house and stands out of them (a base, a band, an eave, a parapet's cap) goes round its corners in one: each wall's piece is cut off on the line where the two meet. Else their ends lie over each other in one plane at every corner, and flicker. Worker-safe.
+
+```js
+import { wallFrame } from 'roamwright/geometry/builder/city-surface.js';
+import { readBuilding } from 'roamwright/geometry/premises/building-plan.js';
+import { layMitred, neighbourOf } from 'roamwright/geometry/premises/front-corners.js';
+
+const { fronts } = readBuilding(plan),
+  [front] = fronts,
+  { at } = neighbourOf(front, fronts, 0, false);
+faces.place(wallFrame(front.from, front.to, 0).frame);
+layMitred(faces, { across: [0, front.length], up: [3, 3.2], deep: [0, 0.3], ends: [{ at, deep: [0, 0.3] }, null] });
+```
+
+**Gives back:** `at` as `cornerOf` gives it, null where it goes on in one line. Null: none meets it there.
+
 ## A leg or an arm that ends where I say, with its knee or elbow pointing where I say
 
 `limbTo` of `motion/bodies/limb-to-place.js`. A limb of two bones brought to a place in space, its knee or elbow to a side one chooses: the turns of its first bone and the bend of its joint. For poses that lie in no one plane, as a leg folded under one who sits on the ground. Worked out once for a body, and then kept.

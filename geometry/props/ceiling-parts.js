@@ -172,7 +172,7 @@ export const boardCeiling = definePart(
       for (const [x, z, w, d] of openings) {
         for (const s of [-1, 1]) {
           casing([Math.min(x + (s * w) / 2, x + s * (w / 2 - seen)), -0.004, z - d / 2], [Math.max(x + (s * w) / 2, x + s * (w / 2 - seen)), shaft, z + d / 2], { ease: 0 }); // prettier-ignore
-          casing([x - w / 2, -0.004, Math.min(z + (s * d) / 2, z + s * (d / 2 - seen))], [x + w / 2, shaft, Math.max(z + (s * d) / 2, z + s * (d / 2 - seen))], { ease: 0 }); // prettier-ignore
+          casing([x - w / 2 + seen, -0.004, Math.min(z + (s * d) / 2, z + s * (d / 2 - seen))], [x + w / 2 - seen, shaft, Math.max(z + (s * d) / 2, z + s * (d / 2 - seen))], { ease: 0 }); // prettier-ignore
         }
       }
     });

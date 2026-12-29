@@ -310,10 +310,11 @@ export const sinkTop = definePart(
           low,
           high,
         ] of [
-          [[middle - half - 0.004, -sunk, back], [middle - half, -0.001, front]],
-          [[middle + half, -sunk, back], [middle + half + 0.004, -0.001, front]],
-          [[middle - half, -sunk, front], [middle + half, -0.001, front + 0.004]],
-          [[middle - half, -sunk, back - 0.004], [middle + half, -0.001, back]],
+          // a hair within the edge of the hole, not in one plane with it
+          [[middle - half - 0.004, -sunk, back], [middle - half + 0.0015, -0.001, front]],
+          [[middle + half - 0.0015, -sunk, back], [middle + half + 0.004, -0.001, front]],
+          [[middle - half, -sunk, front - 0.0015], [middle + half, -0.001, front + 0.004]],
+          [[middle - half, -sunk, back - 0.004], [middle + half, -0.001, back + 0.0015]],
           [[middle - half, -sunk - 0.004, back], [middle + half, -sunk, front]],
         ]) // prettier-ignore
           casing(low, high, { tone: 0.8 });
