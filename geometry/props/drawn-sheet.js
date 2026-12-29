@@ -23,22 +23,29 @@ import { writeShared } from './shared-corners.js';
 import { strokesOf } from './stroke-letters.js';
 
 const NOTICE = { top: 0.93, title: 0.12, body: 0.05, broad: 0.82, stroke: 0.15, run: { gap: 0.3 } }; // shares of a notice's height, and of its breadth
+const LAYER = 0.0005; // metres between two strokes over each other: less, and across a large hall the depth buffer cannot tell them apart
+const LAYERS = 11; // at the most, or what is drawn would stand off its sheet and into the next one over it
 const CURLED = 0.012; // metres a sheet's free corner stands off what it is pinned to
 
 // A pen that writes on a sheet: places as shares of its breadth and height, so that a sketch fits a page of any size.
 function penOver(builder, { wide, high, lies, over }) {
   const at = ([u, v]) => (lies ? [(u - 0.5) * wide, (0.5 - v) * high] : [(u - 0.5) * wide, v * high]);
   let layer = 0;
+  const liftOf = (isNext = true) => {
+    if (isNext) layer++;
+    return over + LAYER * Math.min(layer, LAYERS);
+  };
   return {
     line: (points, color, broad = 0.003, closed = false) =>
-      paintedLine(builder, points.map(at), { wide: broad, closed, lies, over: over + 0.0004 * ++layer }, color),
+      paintedLine(builder, points.map(at), { wide: broad, closed, lies, over: liftOf() }, color),
     // letters: they never cross, so all lie at one height
     write(strokes, color, broad) {
-      const lift = over + 0.0004 * ++layer;
+      const lift = liftOf();
       for (const points of strokes) paintedLine(builder, points.map(at), { wide: broad, closed: points.closed, lies, over: lift }, color);
     },
-    patch(points, color) {
-      const lift = over + 0.0004 * ++layer,
+    // `isBeside`: it does not cross the one before it, and lies as high
+    patch(points, color, isBeside = false) {
+      const lift = liftOf(!isBeside || !layer),
         corners = points.map(at).map(([x, y]) => (lies ? [x, lift, y, 0, 1, 0, 1] : [x, y, lift, 0, 0, 1, 1])),
         middle = corners[0].map((_, axis) => corners.reduce((sum, corner) => sum + corner[axis], 0) / corners.length),
         triangles = corners.flatMap((_, i) => [corners.length, i, (i + 1) % corners.length]);
@@ -58,7 +65,7 @@ const box = (u0, v0, u1, v1) => [[u0, v0], [u1, v0], [u1, v1], [u0, v1]]; // pre
 const MOTIFS = [
   (pen, one) => pen.patch(oval(0.5, 0.58, 0.28, 0.24, 22), one),
   (pen, one) => {
-    for (let i = 0; i < 4; i++) pen.patch(box(0.12, 0.34 + i * 0.14, 0.88 - 0.16 * i, 0.42 + i * 0.14), one);
+    for (let i = 0; i < 4; i++) pen.patch(box(0.12, 0.34 + i * 0.14, 0.88 - 0.16 * i, 0.42 + i * 0.14), one, i > 0);
   },
   (pen, one, two, chance) => {
     pen.patch(oval(0.3 + 0.4 * chance(), 0.74, 0.12, 0.09, 18), one);
@@ -67,9 +74,11 @@ const MOTIFS = [
     pen.patch([[0, 0.28], [1, 0.28], [1, 0.34], [peak, 0.5], [0, 0.44]], one); // prettier-ignore
   },
   (pen, one, two, chance) => {
+    let drawn = 0;
     for (let row = 0; row < 5; row++)
       for (let column = 0; column < 4; column++)
-        if (chance() < 0.8) pen.patch(oval(0.2 + column * 0.2, 0.36 + row * 0.12, 0.066, 0.044, 12), chance() < 0.25 ? two : one);
+        if (chance() < 0.8)
+          pen.patch(oval(0.2 + column * 0.2, 0.36 + row * 0.12, 0.066, 0.044, 12), chance() < 0.25 ? two : one, drawn++ > 0);
   },
   (pen, one, two) => {
     for (let i = 0; i < 5; i++) pen.patch(oval(0.26 + i * 0.12, 0.44 + (i % 2) * 0.16 + i * 0.03, 0.055, 0.15, 14), i % 2 ? two : one);

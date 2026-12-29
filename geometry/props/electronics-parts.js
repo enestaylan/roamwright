@@ -44,7 +44,7 @@ function layCircuit(builder, own, { x, z, y, chips, wires }) {
   for (let i = 0; i < chips; i++) {
     const [px, pz] = [(chance() * 1.5 - 0.75) * x, (chance() * 1.4 - 0.7) * z],
       [hx, hz] = [size * (0.1 + 0.16 * chance()), size * (0.08 + 0.12 * chance())];
-    dark.casing([px - hx, y, pz - hz], [px + hx, y + 0.004, pz + hz], flat);
+    dark.casing([px - hx, y, pz - hz], [px + hx, y + 0.004 + 0.0007 * i, pz + hz], flat);
     if (!detail) for (const side of [-1, 1]) tin.casing([px - hx * 0.85, y, pz + side * hz - 0.0012], [px + hx * 0.85, y + 0.0015, pz + side * hz + 0.0012], flat); // prettier-ignore
   }
   if (detail) return;
