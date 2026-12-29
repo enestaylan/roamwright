@@ -35,6 +35,8 @@ import { drawCell } from './drawn-cell.js';
 import { drawDoor } from './drawn-door.js';
 import { drawLift } from './drawn-lift.js';
 
+const NONE = new Set();
+
 /** How far off things are done, metres. */
 export const WALK_IN = Object.freeze({
   builds: 55, // its first rooms are built when somebody is so near to it
@@ -43,6 +45,7 @@ export const WALK_IN = Object.freeze({
   doors: 60, // its doors are drawn
   around: 160, // the canopies, letters and lamps outside it are built, and stay
   most: 14, // rooms kept beside those that are seen
+  meant: 12, // who will be so near to it in a moment is coming here: its first rooms are begun, however far off they are yet
 });
 
 /**
@@ -57,9 +60,9 @@ export const WALK_IN = Object.freeze({
  * @param {object} [o.list] The world's own kinds of things.
  * @param {Partial<typeof WALK_IN>} [o.reach] Of {@link WALK_IN}, what is otherwise.
  * @param {() => Promise<void>} [o.yieldFrame] Waits for the next frame, while a room is built; else all rooms of a kit share one budget of each frame.
- * @returns {{ building: object, group: THREE.Group, field: object, doors: object[], lifts: object[], update: (dt: number, frame: { camera: THREE.Camera, bodies?: object[], visitor?: object }) => void,
+ * @returns {{ building: object, group: THREE.Group, field: object, doors: object[], lifts: object[], update: (dt: number, frame: { camera: THREE.Camera, bodies?: object[], visitor?: object, soon?: number[][] }) => void,
  *   settle: () => Promise<void>, told: { seen: number, built: number, shells: number, within: boolean }, dispose: () => void }} `update` takes who is near its doors as `bodies` (`{ x, y, z, vx, vz, radius }`, y
- *   their feet), and as `visitor` the one of them whose `vx` and `vz` a revolving door may turn, whose `y` a lift raises, as it does that of all who stand in it, and whose look the camera's is; `settle` waits for the rooms begun; `told` counts the rooms drawn now, those built,
+ *   their feet), and as `visitor` the one of them whose `vx` and `vz` a revolving door may turn, whose `y` a lift raises, as it does that of all who stand in it, and whose look the camera's is; `soon` tells where the eye will be in a moment (`createForesight`), and what one is making for is built before they are there; `settle` waits for the rooms begun; `told` counts the rooms drawn now, those built,
  *   those whose walls had to be built in the frame that showed them, and whether the eye is in one of them.
  */
 export function createWalkInBuilding({ plan, around = plan.around, kit, parent, spaces = null, list, reach = {}, yieldFrame }) {
@@ -212,25 +215,43 @@ export function createWalkInBuilding({ plan, around = plan.around, kit, parent, 
     isShut = door => hung.get(door.id)?.isShut() ?? false,
     isClosed = door => hung.get(door.id)?.isClosed() ?? false,
     ask = { eye: [0, 0, 0], matrix: matrix.elements, reach: far.seesIn, isShut, isClosed };
-  function update(dt, { camera, bodies = [], visitor = null }) {
+  const awayFrom = (ex, ey, ez) =>
+    Math.hypot(Math.max(x0 - ex, 0, ex - x1), Math.max(base - ey, 0, ey - top), Math.max(z0 - ez, 0, ez - z1));
+  // Where one who makes for this house will be when they come to it, in the plan's frame; null for whoever goes by.
+  function comingTo(soon) {
+    for (const [x, up, z] of soon) {
+      const [px, pz] = toPlan([x, z]);
+      if (awayFrom(px, up - y, pz) < far.meant) return [px, up - y, pz];
+    }
+    return null;
+  }
+  function buildNext(seen, home, from, coming) {
+    if (works.size || isGone) return;
+    const missing = nextToBuild(seen, home, from, coming);
+    if (missing !== null) buildRoom(missing);
+  }
+  function update(dt, { camera, bodies = [], visitor = null, soon = [] }) {
     eye.setFromMatrixPosition(camera.matrixWorld);
     const [ex, ez] = toPlan([eye.x, eye.z]),
       ey = eye.y - y,
-      away = Math.hypot(Math.max(x0 - ex, 0, ex - x1), Math.max(base - ey, 0, ey - top), Math.max(z0 - ez, 0, ez - z1));
-    if (away > far.forgets) for (const id of [...built.keys()]) letGo(id);
+      away = awayFrom(ex, ey, ez),
+      coming = comingTo(soon);
+    if (away > far.forgets && !coming) for (const id of [...built.keys()]) letGo(id);
     if (beside && !isRoundBegun && away < far.around) {
       isRoundBegun = true;
       const work = beside.stands(solids => solids.length && hold(prismsOf(solids), takeAway)).finally(() => works.delete(work));
       works.add(work);
     }
     const isNear = away < far.doors;
-    for (const door of doors) if (door.isOuter && isNear && !hung.has(door.id)) hang(door);
+    for (const door of doors) if (door.isOuter && (isNear || coming) && !hung.has(door.id)) hang(door);
     if (!isNear) {
       for (const each of hung.values()) each.group.visible = false;
       glaze(() => false);
       for (const each of built.values()) each.group.visible = false;
       told.seen = 0;
       told.within = false;
+      if (coming) buildNext(NONE, null, [ex, ey, ez], coming);
+      told.built = built.size;
       return;
     }
     if (raised.size) {
@@ -257,10 +278,7 @@ export function createWalkInBuilding({ plan, around = plan.around, kit, parent, 
           buildRoom(id);
           told.shells++;
         }
-    if (!works.size && !isGone && away < far.builds) {
-      const missing = nextToBuild(seen, home, [ex, ey, ez]);
-      if (missing !== null) buildRoom(missing);
-    }
+    if (away < far.builds || coming) buildNext(seen, home, [ex, ey, ez], coming);
     for (const [id, each] of built) each.group.visible = seen.has(id) || courts.includes(id);
     // a pane is clear once the rooms one sees by it stand, those behind an open side too: else the sky would show through the house
     const isThere = id => built.has(id) || !seen.has(id);
@@ -280,14 +298,15 @@ export function createWalkInBuilding({ plan, around = plan.around, kit, parent, 
     told.built = built.size;
   }
   // What is seen comes first, then what lies next to it, the nearest first of each.
-  function nextToBuild(seen, home, [ex, ey, ez]) {
-    const farTo = id => {
+  function nextToBuild(seen, home, eyeAt, coming) {
+    const [ex, , ez] = eyeAt,
+      farTo = (id, [fx, fy, fz] = eyeAt) => {
         const { rooms, y0, y1 } = cells.find(cell => cell.id === id);
         return (
-          Math.min(...rooms.flatMap(room => room.parts.flat().map(([x, z]) => Math.hypot(x - ex, z - ez)))) + Math.abs((y0 + y1) / 2 - ey)
+          Math.min(...rooms.flatMap(room => room.parts.flat().map(([x, z]) => Math.hypot(x - fx, z - fz)))) + Math.abs((y0 + y1) / 2 - fy)
         );
       },
-      nearest = ids => ids.filter(id => !built.has(id)).sort((a, b) => farTo(a) - farTo(b))[0] ?? null,
+      nearest = (ids, from) => ids.filter(id => !built.has(id)).sort((a, b) => farTo(a, from) - farTo(b, from))[0] ?? null,
       // a pane is painted until what lies behind the open sides of its room stands too: that comes before a room of its own farther in
       waitedFor = [...seen]
         .filter(id => built.has(id))
@@ -307,7 +326,11 @@ export function createWalkInBuilding({ plan, around = plan.around, kit, parent, 
     const beside = nearest([...seen].flatMap(id => [...sight.next.get(id)]));
     if (beside !== null) return beside;
     if (home !== null) return null;
-    return nearest(doors.filter(door => door.isOuter && door.b === null).map(door => building.rooms[door.a].cell));
+    // behind the door they make for first
+    return nearest(
+      doors.filter(door => door.isOuter && door.b === null).map(door => building.rooms[door.a].cell),
+      coming ?? eyeAt,
+    );
   }
   function keepFew(seen) {
     for (const id of seen) {

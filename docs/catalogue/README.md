@@ -1217,6 +1217,7 @@ What a whole is put together from: a hand, a garment, a wall, a floor, a wheel. 
 - [what grows on each square of a wide farmland, in a byte or two](geometry-towns-a-f.md#what-grows-on-each-square-of-a-wide-farmland-in-a-byte-or-two): `softenFieldCoverage`
 - [what I add to a running world does not make it stutter](rendering-loading.md#what-i-add-to-a-running-world-does-not-make-it-stutter): `createNewcomers`
 - [what is left beside a wine press, or thrown out of a kitchen](geometry-props-m-r.md#what-is-left-beside-a-wine-press-or-thrown-out-of-a-kitchen): `pressedFruit`
+- [what lies ahead of a visitor, made ready before they are there](motion-visitor.md#what-lies-ahead-of-a-visitor-made-ready-before-they-are-there): `createForesight`
 - [what people wear in the streets of a city of today, by season and quarter](geometry-people.md#what-people-wear-in-the-streets-of-a-city-of-today-by-season-and-quarter): `wardrobeOf`
 - [where a small boat lies at a pier, and how she leaves it and comes back](motion-ships.md#where-a-small-boat-lies-at-a-pier-and-how-she-leaves-it-and-comes-back): `berthAt`
 - [where cranes, bollards and moored boats go along a quay](geometry-towns-g-l.md#where-cranes-bollards-and-moored-boats-go-along-a-quay): `craneX`
@@ -1930,7 +1931,7 @@ What stands round the world on the screen: its keys, its search, its panels.
 - [motion/towns](motion-towns.md): 29 components, 14 other modules
 - [motion/troops](motion-troops.md): 2 components, 8 other modules
 - [motion/vehicles](motion-vehicles.md): 1 component, 2 other modules
-- [motion/visitor](motion-visitor.md): 6 components, 3 other modules
+- [motion/visitor](motion-visitor.md): 7 components, 3 other modules
 - [motion/walking](motion-walking.md): 3 components, 19 other modules
 - [motion/weather](motion-weather.md): 3 components, 2 other modules
 - [rendering/animals](rendering-animals.md): 30 components, 48 other modules

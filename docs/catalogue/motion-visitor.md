@@ -113,6 +113,21 @@ update(1 / 60);
 
 **Gives back:** The stick, -1 to 1 to the right (`x`) and downwards (`y`), the finger on it (`joyId`, -1 for none) and where that came down (`x0`, `y0`, pixels); the finger that looks about (`lookId`) and where it was last (`lx`, `ly`); `up`, the button that climbs (1) or sinks (-1); `lockFail`, whether the browser refused to hold the mouse; `mouseDown`, and where and when it was pressed (`downX`, `downY`, pixels, `downT`, milliseconds), since a short press that stays there is a click.
 
+## What lies ahead of a visitor, made ready before they are there
+
+`createForesight` of `motion/visitor/foresight.js` ([Parts](part.md)). Where a visitor will be in a moment, from where they are and how they go: what takes long to make ready is begun for there, and stands when they come.
+
+```js
+import { createForesight } from 'roamwright/motion/visitor/foresight.js';
+
+const foresight = createForesight();
+// each frame:
+const soon = foresight.follow(dt, camera.position); // the places they pass in the next seconds, the last the farthest
+if (soon.some(([x, , z]) => Math.hypot(x - door.x, z - door.z) < 12)) openRoom(door);
+```
+
+**Gives back:** `soon`: the places ahead, the nearest first, written anew by each `follow`; none for one who stands or was set down just now.
+
 ## Public, without an example yet
 
 - `motion/visitor/ground-lookahead.js`: Guesses where somebody on foot will be in a moment, so that what lies there can be built before they come.

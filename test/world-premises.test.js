@@ -93,6 +93,29 @@ test('its door opens before the visitor, who walks in', () => {
   premises.dispose();
 });
 
+test('the rooms one flies at are begun from afar, and not those one flies past', () => {
+  const begunBy = way => {
+    const world = worldBy(12, 1),
+      premises = standWorldPremises(world, { plans: [HUT] }),
+      [{ told }] = premises.buildings;
+    world.visitor.going = () => 'fly';
+    let from = Infinity;
+    for (let far = 110; far > 62; far -= 0.5) {
+      world.camera.position.set(...way(far));
+      premises.update(1 / 60);
+      if (told.built && from === Infinity) from = far;
+    }
+    premises.dispose();
+    return from;
+  };
+  const straight = begunBy(far => [4, 3, 6 + far]);
+  assert.ok(straight > 65 && straight < 100, `begun at ${straight} m, thirty a second`);
+  assert.equal(
+    begunBy(far => [70, 3, 6 + far]),
+    Infinity,
+  );
+});
+
 test('it is left at a key: the visitor stands before the door they came in by, the house behind them', () => {
   const world = worldBy(12, 1),
     premises = standWorldPremises(world, { plans: [{ ...HUT, at: [10, 20], turn: 0.6 }] }),

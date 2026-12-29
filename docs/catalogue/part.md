@@ -3738,6 +3738,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 `pressedFruit` of `geometry/props/pressed-fruit.js`: [its smallest example](geometry-props-m-r.md#what-is-left-beside-a-wine-press-or-thrown-out-of-a-kitchen).
 
+## What lies ahead of a visitor, made ready before they are there
+
+`createForesight` of `motion/visitor/foresight.js`: [its smallest example](motion-visitor.md#what-lies-ahead-of-a-visitor-made-ready-before-they-are-there).
+
 ## What people wear in the streets of a city of today, by season and quarter
 
 `wardrobeOf` of `geometry/people/peoples-today.js`: [its smallest example](geometry-people.md#what-people-wear-in-the-streets-of-a-city-of-today-by-season-and-quarter).
