@@ -9,7 +9,7 @@ import * as inside from '../mosque-inside.js';
 
 const STONE = { surface: 'travertine', colour: 0xe7ecf6, wear: 0.15 },
   CONCRETE = { surface: 'concrete', colour: 0xc3d6e9, wear: 0.2 },
-  BRONZE = 0xc1b18a,
+  BRONZE = 0xd6c79e,
   TIMBER = 0xa87442,
   PALE = 0xc6c7bf, // weathered metal of the roofs round the court
   BLACK = 0x34363a,
@@ -293,17 +293,17 @@ export default {
             ...{ foot: 11.2, eye: 5.25, rise: 5.2, drum: 1.3, tiers: 2, star: 2 },
             lining: { colour: 0xb07d48 },
             beams: { colour: 0x7d5230, broad: 0.22 },
-            roof: { colour: BRONZE, bands: 22 },
+            roof: { colour: BRONZE, bands: 22, wear: 0.1 },
             steel: { colour: 0x4a4744 },
             dome: {
               high: 5.3,
               ribs: 16,
               rings: 7,
               braced: true,
-              broad: 0.12,
-              colour: 0x9f9270,
-              glass: 0x384e68,
-              glow: 0.4,
+              broad: 0.15,
+              colour: 0xc4af85,
+              glass: 0x243043,
+              glow: 0.08,
               panes: [
                 [0x4c81b1, 0x0f2377, 0x132a80, 0x4c81b1],
                 [0x1f4892, 0x0d1f71, 0x183e8a, 0x1f4892],
@@ -349,6 +349,7 @@ export default {
         {
           name: 'landing',
           outline: PASSAGE,
+          sides: { court: 'open' },
           things: inside.LANDING,
           doors: [
             'upper west north',
@@ -381,7 +382,8 @@ export default {
     { near: [-9, -69.85], windows: { ...slots(2.4, 5, 7.6, 20.5, 23.1, 25.7), sill: 0.8, head: 3, span: 1 } },
     // the court's own walls
     { near: [0, COURT.south], windows: null, base: { high: 0.42, out: 0.04, ...STONE, colour: 0xb9b4a9 }, crown: { kind: 'none' } },
-    { near: [0, COURT.north], crown: { kind: 'none' } },
+    { near: [0, COURT.north], storeys: [1], wall: CONCRETE, crown: { kind: 'none' } },
+    { near: [0, COURT.north], storeys: [0], crown: { kind: 'none' } },
     { near: [COURT.x, -38], crown: { kind: 'none' } },
     { near: [-COURT.x, -38], crown: { kind: 'none' } },
   ],
@@ -398,10 +400,10 @@ export const around = {
       wall: STONE,
       stages: [
         { to: 13.5, wide: 3.1, step: 0.25, slots: [{ from: 4.5, to: 11.5, wide: 0.24 }, { from: 11.5, to: 12.6, wide: 0.7 }] }, // prettier-ignore
-        { to: 35, wide: 1.95, slots: [{ from: 23, to: 31.6, wide: 0.2 }, { from: 31.6, to: 32.4, wide: 0.64 }] }, // prettier-ignore
+        { to: 35, wide: 1.95, slots: [{ from: 23, to: 31.6, wide: 0.25, sunk: 0.18, glow: 0.92 }, { from: 31.6, to: 32.4, wide: 0.64, sunk: 0.18, glow: 0.92 }] }, // prettier-ignore
       ],
       balconies: [{ up: 15.4, wide: 1.3, out: 0.75 }],
-      cap: { high: 4.5, tip: 0.53, out: 0, colour: 0x615f57, ends: 'crescent' },
+      cap: { high: 4.5, tip: 0.53, out: 0, colour: 0x393b42, ends: 'crescent' },
     },
   ],
   eaves: [
@@ -419,10 +421,10 @@ export const around = {
     {
       line: [[-10.4, -28.95], [-10.4, -48.25], [10.4, -48.25], [10.4, -28.95]], // prettier-ignore
       closed: true,
-      ...{ y: 7.85, out: 2.3, back: 1.2, fall: 0.2, thick: 0.18, colour: PALE },
+      ...{ y: 7.85, out: 2.3, back: 1.2, fall: 0.2, thick: 0.18, colour: PALE, seams: 0.55 },
       ribs: { every: 1.2, broad: 0.14, deep: 0.34, surface: 'concrete', colour: 0x98aabb },
       under: { surface: 'concrete', colour: 0xa2c0e3 },
-      glow: { bright: 0.75, wide: 0.1 },
+      glow: { colour: 0xffbd60, bright: 0.96, wide: 0.19, offset: 0.46 },
     },
   ],
   walls: [
@@ -540,7 +542,7 @@ export const views = [
   { name: 'washing wing', eye: put(...wing(1.2, 1.6), 1.7), look: put(...wing(11, 5), 1.3) },
   { name: "women's room", eye: [-5, 5.9, -20.5], look: [4, 5.5, -26] },
   { name: 'from the steps', eye: [-1.6, 2.06, -30.2], look: [0, 2.4, -46] },
-  { name: 'passage', eye: [-1.5, 1.44, -54.1], look: [-0.72, 1.69, -48.3] },
+  { name: 'passage', eye: [-1.05, 1.36, -53.6], look: [-0.42, 1.68, -48.3] },
   { name: 'west room', eye: [-5.2, 1.7, -55], look: [-16, 1.6, -61.5] },
   { name: 'east room', eye: [5.2, 1.7, -55], look: [16, 1.6, -61.5] },
 ];
