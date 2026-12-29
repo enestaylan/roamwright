@@ -6,7 +6,7 @@
 import { storeyRooms } from 'roamwright/geometry/premises/storey-pattern.js';
 import { atDoor, studyTables } from 'roamwright/geometry/rooms/furniture-groups.js';
 import { board, dressedAs, hose, pots, seats } from '../dress.js';
-import { USES } from '../house-uses.js';
+import { STAFF, USES } from '../house-uses.js';
 import { DAY, OFFICE } from '../hours.js';
 import { SCIENCE } from '../notices.js';
 
@@ -18,11 +18,9 @@ const WHITE = 0xe6e4de,
 
 const uses = {
   ...USES,
-  meetingRoom: { use: 'meetingRoom', sign: 'Toplantı Odası', along: 0.32 },
-  office: { ...USES.office, sign: 'Ofis' },
+  ...STAFF,
   northTalk: { ...USES.seminarDesks, towards: '-z' },
   southTalk: { ...USES.seminarDesks, towards: '+z' },
-  kitchenette: { use: 'kitchenette', sign: 'Çay Ocağı', along: 0.28 },
 };
 
 const STAIRS = [{ area: [-16.8, -4.5, -10.9, -1.1], up: '-x', turns: 1, surface: 'granite', colour: 0x827d76 }],
@@ -65,9 +63,9 @@ const rooms = (hall, north, south) =>
     FLOOR,
     {
       hall,
-      northWest: ['northEnd', 'northOffice', ['tea', 'kitchenette']],
+      northWest: [['northEnd', 'sharedOffice'], 'northOffice', ['tea', 'kitchenette']],
       northEast: ['windowOffice', 'eastOffice', north],
-      southWest: [['wc', 'washroom'], 'westOffice', 'cornerOffice'],
+      southWest: [['wc', 'washroom'], 'westOffice', ['cornerOffice', 'sharedOffice']],
       southEast: [south, 'southOffice', 'southEnd'],
     },
     { uses, use: 'office' },

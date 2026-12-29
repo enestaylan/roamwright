@@ -52,7 +52,7 @@ test('the north corridor has room plates, desks at the windows and a working tea
   const office = fitted('eastOffice'),
     tea = fitted('tea');
   assert.ok(office.seats.some(seat => seat.thing === 'swivelChair' && seat.desk > 0));
-  for (const thing of ['teaUrn', 'steelSink', 'refrigerator']) assert.ok(tea.things.includes(thing), thing);
+  for (const thing of ['kitchenCounter', 'teaUrn', 'refrigerator']) assert.ok(tea.things.includes(thing), thing);
 });
 
 test('half the seminar rooms have a teacher with space to stand before the desks', () => {

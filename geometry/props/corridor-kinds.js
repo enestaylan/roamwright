@@ -66,8 +66,8 @@ export const CORRIDOR = {
     bars: false,
     recipe: {
       plate: { part: wallPlate },
-      name: { part: letterRow, on: 'plate.name', high: 0.045, text: '204', color: 0x202224 },
-      under: { part: letterRow, on: 'plate.under', high: 0.018, text: 'OFFICE', color: 0xf2f3f0 },
+      name: { part: letterRow, on: 'plate.name', high: 0.045, text: '204', fit: 0.19, color: 0x202224 },
+      under: { part: letterRow, on: 'plate.under', high: 0.018, text: 'OFFICE', fit: 0.19, color: 0xf2f3f0 },
     },
   },
   wallName: {

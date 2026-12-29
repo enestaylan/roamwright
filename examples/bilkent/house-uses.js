@@ -3,7 +3,11 @@
  *
  * @module
  */
-const STEEL = 0x9ea3a6;
+import { WORKPLACES } from '../../geometry/rooms/workplace-uses.js';
+
+const STEEL = 0x9ea3a6,
+  BEECH = 0xb07a3c,
+  CARTONS = { files: { goods: ['boxes', 'files'], colors: [0xb58a55, 0xa87c48, 0xd8d3c6, 0x2f4f7a, 0x23262b], full: 0.75 } };
 
 const LISTS = {
   store: [
@@ -44,6 +48,42 @@ export const SEMINAR = [
   { thing: 'lectern', against: 'back', along: 0.84, off: 1 },
 ];
 
+const [DESK] = WORKPLACES.office,
+  guest = (along, yaw = Math.PI) => ({ thing: 'shellChair', along, yaw, askew: 0.6, told: { shell: 0x23262b } }),
+  // what whoever works there has gathered along the walls, in the order it finds room
+  GATHERED = [
+    { thing: 'bookcase', against: ['left', 'right'], along: 0.22, told: { wood: BEECH } },
+    { thing: 'fileShelves', against: ['left', 'right'], along: 0.55, told: CARTONS },
+    { thing: 'glassCabinet', against: ['right', 'back'], along: 0.2, told: { color: BEECH } },
+    { thing: 'filingCabinet', against: ['right', 'left'], along: 0.42 },
+    { thing: 'coatRail', against: ['front', 'right'], along: 0.85, off: 0, up: 0.75, told: { wide: 0.9, coats: { there: 0.5 } } },
+    { thing: 'noticeBoard', against: ['right', 'left'], along: 0.7, off: 0, up: 1.1, told: { wide: 1.2, high: 0.9 } },
+    { thing: 'pottedPlant', against: ['back', 'right', 'left'], along: 0.97, least: 18 },
+    { thing: 'wasteBin', against: ['back', 'left'], along: 0.3 },
+  ];
+
+// An office of the staff: a desk that sees the door, two chairs before it, and along the walls books, cartons, a coat and a plant.
+const STAFF_OFFICE = [
+  DESK,
+  guest([0.42, 0.56], Math.PI - 0.25),
+  guest([0.58, 0.56], Math.PI + 0.25),
+  ...GATHERED,
+  {
+    thing: 'footTable',
+    along: [0.8, 0.8],
+    ...{ seats: 'shellChair', sides: 2, many: 1, askew: 0.6, least: 24 },
+    bears: [['papers', -0.2, 0.2], ['teaGlass', 0.4, -0.1]], // prettier-ignore
+  },
+];
+
+// The same for two who share it, their desks side by side.
+const SHARED_OFFICE = [
+  { ...DESK, along: [0.3, 0.34] },
+  { ...DESK, along: [0.72, 0.34], left: { many: 2.2, of: DESK.left.of }, down: { many: 0.8, of: [['dayPack', { color: 0x2d3a4a }]] } },
+  guest([0.52, 0.62], Math.PI - 0.3),
+  ...GATHERED,
+];
+
 /**
  * What a room is told so that it is furnished for a use.
  *
@@ -61,4 +101,12 @@ export const USES = {
   ...Object.fromEntries(['office', 'seminarRoom', 'computerRoom', 'waitingRoom'].map(use => [use, { use, along: 0.3 }])),
   seminarDesks: { use: SEMINAR, serves: 'seminarRoom', sign: 'Seminer Odası' },
   ...Object.fromEntries(['store', 'plant', 'washroom'].map(use => [use, { ...forUse(use), along: 0.3 }])),
+};
+
+/** The rooms of a department's staff: offices for one and for two, a room to meet in and a kitchen. A house has them in place of the plain ones. */
+export const STAFF = {
+  office: { use: STAFF_OFFICE, serves: 'office', sign: 'Ofis', along: 0.3 },
+  sharedOffice: { use: SHARED_OFFICE, serves: 'office', sign: 'Ofis', along: 0.3 },
+  meetingRoom: { use: 'meetingRoom', sign: 'Toplantı Odası', along: 0.3 },
+  kitchenette: { use: 'kitchenette', sign: 'Çay Ocağı', along: 0.28 },
 };

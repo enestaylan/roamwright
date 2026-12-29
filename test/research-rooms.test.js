@@ -25,6 +25,7 @@ test('equipment, including the handles and regulator, fits at each distance', ()
     { thing: 'wetBench' },
     { thing: 'socketBench' },
     { thing: 'socketBench', told: { wide: 2.6, deep: 0.9, frame: { sockets: 4 } } },
+    { thing: 'kitchenCounter' },
     { thing: 'warningPlate', joint: 'middle' },
     ...researchFittings(),
   ]) {
@@ -52,7 +53,7 @@ test('the rooms of a research building keep their work stations and leave the wa
     wetLab: ['gasBottle', 'wetBench', 'microscope'],
     physicsLab: ['socketBench', 'highStool', 'glassCabinet', 'whiteboard'],
     gowningRoom: ['lockers', 'shoeRack', 'coatRail', 'changingBench'],
-    kitchenette: ['teaUrn', 'steelSink', 'refrigerator'],
+    kitchenette: ['kitchenCounter', 'teaUrn', 'snackOven', 'refrigerator'],
   })) {
     const wide = use === 'kitchenette' || use === 'gowningRoom' ? 4 : 7,
       deep = wide - 0.5;

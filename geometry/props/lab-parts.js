@@ -260,10 +260,11 @@ export const socketFrame = definePart(
     sockets: [2, 0, 12], // along each long side
     of: ['iron'],
     color: [BROWN],
+    panel: [null], // the apron's own colour, where it is of another than the legs
     plate: [WHITE], // of the sockets
   },
   (into, own) => {
-    const { wide, deep, high, thick, leg, apron, inset, sockets, of, color, plate, detail } = own,
+    const { wide, deep, high, thick, leg, apron, inset, sockets, of, color, panel, plate, detail } = own,
       [x, z, under] = [wide / 2 - inset, deep / 2 - inset, high - thick],
       face = z - 0.006, // the apron lies a little behind the legs
       size = Math.min(0.08, apron * 0.62),
@@ -272,9 +273,10 @@ export const socketFrame = definePart(
     within(into, of, own, builder => {
       const { casing } = metalBench(builder, own, color);
       for (const [px, , pz] of feet) casing([px - leg / 2, 0, pz - leg / 2], [px + leg / 2, under, pz + leg / 2], { against: UNDER });
+      const { casing: board } = panel === null ? { casing } : metalBench(builder, own, panel);
       for (const s of [-1, 1]) {
-        casing([leg - x, under - apron, Math.min(s * face, s * (face - 0.022))], [x - leg, under, Math.max(s * face, s * (face - 0.022))]);
-        casing([Math.min(s * x, s * (x - 0.022)), under - apron, leg - z], [Math.max(s * x, s * (x - 0.022)), under, z - leg]);
+        board([leg - x, under - apron, Math.min(s * face, s * (face - 0.022))], [x - leg, under, Math.max(s * face, s * (face - 0.022))]);
+        board([Math.min(s * x, s * (x - 0.022)), under - apron, leg - z], [Math.max(s * x, s * (x - 0.022)), under, z - leg]);
       }
     });
     if (sockets && detail < 2)

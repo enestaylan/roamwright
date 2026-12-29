@@ -30,6 +30,7 @@ import { stopper } from './ware-parts.js';
 const MOUNTS = [[-0.85, 0.3, Math.PI / 2], [-0.35, 0.3, Math.PI / 2], [0.1, 0.3, Math.PI / 2], [0.58, 0.3, (-Math.PI * 3) / 4], [0.58, -0.1], [0.58, -0.45]]; // prettier-ignore
 
 const TOP = 0x3a3d40, // what acids do not eat
+  BEECH = 0xb07a3c,
   taps = { part: serviceTaps, high: null, color: null }, // no larger for a larger bench, nor of its colour
   cases = { part: steelCase, rows: 1, across: 3, doors: 3, drawn: 0.22, plinth: 0.1 },
   top = { part: sheetTop, on: 'cases.top', ...FITTED, thick: 0.03, corner: 0.004, color: TOP },
@@ -66,8 +67,8 @@ export const LABORATORY = {
     title: 'Bench for experiments with sockets in its apron',
     usual: { wide: 1.8, deep: 0.75, high: 0.9 },
     recipe: {
-      frame: { part: socketFrame },
-      top: { part: sheetTop, on: 'frame.top', ...FITTED, thick: 0.03, corner: 0.004, color: 0xe6e2d6, edge: 0x8a5a34 },
+      frame: { part: socketFrame, panel: BEECH },
+      top: { part: sheetTop, on: 'frame.top', ...FITTED, thick: 0.03, corner: 0.004, color: 0xe6e2d6, edge: BEECH },
     },
   },
   labSink: {

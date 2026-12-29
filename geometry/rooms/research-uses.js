@@ -26,7 +26,8 @@ const cylinders = [
   { thing: 'gasBottle', next: 0.09, told: { color: 0x627262, high: 1.33, valve: 0xa04037, reading: 0.32 } },
 ];
 
-const BEECH = 0xb07a3c;
+// what is brought out for a class: boxes of instruments, behind glass in beech
+const INSTRUMENTS = { color: 0xb07a3c, goods: { goods: 'boxes', colors: [0x8d979c, 0x23262b, 0xd8d3c6, 0x4f6a78, 0xb58a55], full: 0.75 } };
 
 const inspection = {
   thing: 'steelTable',
@@ -151,27 +152,47 @@ export const RESEARCH = {
     },
     { thing: 'whiteboard', against: 'back', anyway: true, along: 0.5, off: 0, up: 0.9, told: { written: 0.6 } },
     { thing: 'socketBench', against: 'back', along: 0.78, off: 1, bears: [['laptop', -0.4, 0.1], ['oscilloscope', 0.5, 0]], least: 45 }, // prettier-ignore
-    ...['left', 'right'].map(against => ({ thing: 'glassCabinet', against, along: 0.5, every: 1.02, told: { color: BEECH } })),
+    ...['left', 'right'].map(against => ({ thing: 'glassCabinet', against, along: 0.5, every: 1.02, told: INSTRUMENTS })),
     { thing: 'coatRail', against: ['front', 'back'], along: 0.75, off: 0, up: 0.75, told: { wide: 1.6, coats: { there: 0.4 } } },
     { thing: 'wasteBin', against: 'front', along: 0.05 },
   ],
   kitchenette: [
     {
-      thing: 'steelTable',
-      against: ['back', 'left'],
+      thing: 'kitchenCounter',
+      against: ['back', 'left', 'right'],
       along: 0.3,
-      told: { wide: 1.4 },
       bears: [
-        ['teaUrn', 0, 0],
-        ['mug', -0.7, 0.35],
-        ['cup', 0.68, 0.07],
+        ['teaUrn', 0.62, -0.1],
+        ['snackOven', 0.18, -0.02],
+        ['mug', 0.4, 0.4],
+        ['cup', 0.88, 0.3],
+        ['cup', 0.8, 0.55],
       ],
     },
-    { thing: 'steelSink', against: ['back', 'right', 'left'], along: 0.9, told: { wide: 1.1, sink: { basins: 1 } } },
-    { thing: 'refrigerator', against: ['left', 'right', 'back'], along: 0.54 },
+    { thing: 'hungCupboards', against: ['back', 'left', 'right'], along: 0.3, off: 0, up: 1.55 },
+    { thing: 'refrigerator', against: ['left', 'right', 'back'], along: 0.54, told: { color: 0xe6e8e6 } },
+    { thing: 'towelBox', against: ['right', 'left'], along: 0.4, up: 1.2, off: 0, told: { up: 0 } },
     { thing: 'wasteBin', against: 'front', along: 0.95 },
-    { thing: 'towelBox', against: 'right', along: 0.4, up: 1.2, off: 0, told: { up: 0 } },
-    { thing: 'footTable', along: [0.58, 0.6], seats: 'shellChair', sides: 2, many: 1, askew: 0.5, least: 12, bears: [['mug', 0.3, 0.2]] },
+    {
+      thing: 'footTable',
+      along: [0.58, 0.68],
+      ...{ seats: 'shellChair', sides: 2, many: 1, askew: 0.5, least: 12 },
+      bears: [
+        ['mug', 0.3, 0.2],
+        ['napkinBox', -0.2, -0.1],
+      ],
+    },
+    // a larger one is where a whole floor eats what it has brought
+    {
+      thing: 'footTable',
+      along: [0.2, 0.72],
+      ...{ seats: 'shellChair', sides: 2, many: 1, askew: 0.7, least: 22 },
+      bears: [['teaGlass', 0.2, 0.3]],
+      left: { many: 0.8, of: [['papers'], ['cup']] },
+    },
+    { thing: 'noticeBoard', against: ['right', 'left', 'front'], along: 0.75, off: 0, up: 1.1, told: { wide: 1.2, high: 0.9 }, least: 16 },
+    { thing: 'sortingBins', against: ['left', 'right', 'front'], along: 0.92, least: 16 },
+    { thing: 'wallClock', against: ['front', 'right', 'left'], along: 0.7, off: 0, up: 2.1 },
   ],
 };
 

@@ -8,7 +8,7 @@
 import { storeyRooms } from 'roamwright/geometry/premises/storey-pattern.js';
 import { atDoor, studyTables } from 'roamwright/geometry/rooms/furniture-groups.js';
 import { board, dressedAs, hose, pots, seats } from '../dress.js';
-import { SEMINAR, USES } from '../house-uses.js';
+import { SEMINAR, STAFF, USES } from '../house-uses.js';
 import { DAY, OFFICE } from '../hours.js';
 import { SCIENCE } from '../notices.js';
 
@@ -31,9 +31,7 @@ const LESSONS = [
 const lab = { serves: 'laboratory', sign: 'Laboratuvar', towards: '-z', along: 0.12 },
   uses = {
     ...USES,
-    office: { ...USES.office, sign: 'Ofis' },
-    meetingRoom: { use: 'meetingRoom', sign: 'Toplantı Odası', along: 0.3 },
-    kitchenette: { use: 'kitchenette', sign: 'Çay Ocağı', along: 0.28 },
+    ...STAFF,
     laboratory: { ...lab, use: 'laboratory' },
     wetLab: { ...lab, use: 'wetLab' },
     physicsLab: { ...lab, use: 'physicsLab' },
@@ -167,7 +165,7 @@ const longHouse = {
           },
           sideHall: { doors: [{ ...main, at: [SIDE, 0], wide: 1.4, name: 'side' }], things: [{ ...mat, places: [[SIDE, 0.85, 0]] }] },
           corridor: { things: [hose([1.6, 10.69, Math.PI])] },
-          west: ['cornerOffice', 'westOffice'],
+          west: [['cornerOffice', 'sharedOffice'], 'westOffice'],
           mid: [
             ['wc', 'washroom'],
             ['closet', 'store'],
@@ -191,7 +189,7 @@ const longHouse = {
         {
           hall: { things: [board(SCIENCE, [4.09, 2.4, -Math.PI / 2]), pots([3.7, 0.6]), ...studyTables(LINEN, [1.4, 4])] },
           corridor: { things: [hose([1.6, 10.69, Math.PI])] },
-          west: ['cornerOffice', 'westOffice'],
+          west: [['cornerOffice', 'sharedOffice'], 'westOffice'],
           east: [['wc', 'washroom'], ['tea', 'kitchenette'], 'eastOffice', 'endOffice'],
           south: [
             ['store', 'store'],
@@ -284,6 +282,6 @@ export const views = [
     { name: 'physics', eye: [-11, 1.7, 24.4], look: [-5, 1, 14], fov: 72 },
     { name: 'chemistry', eye: [-0.4, 1.7, 24.4], look: [5.4, 1, 14], fov: 72 },
     { name: 'lessons', eye: [18.7, 1.7, 24.4], look: [13, 1.1, 12], fov: 72 },
-    { name: 'computers', eye: [18.7, 5.5, 24.4], look: [13, 4.7, 13], fov: 72 },
+    { name: 'computers', eye: [11.6, 5.5, 24.4], look: [17.5, 4.7, 13.5], fov: 72 },
   ],
 ];
