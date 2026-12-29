@@ -112,8 +112,8 @@ export function plantWays({ ways, isFree = () => true, clear = [], seed = 0 }) {
             const stretch = run ? mulberry32(Math.floor(streams + gone / run) * 7919 + row)() : pick,
               isOdd = run && pick < mixed,
               kind = kinds[Math.floor((isOdd ? pick / mixed : stretch) * kinds.length)];
-            if (isOnWay(x, z, Math.min(back, 1.2)) || kept.find(x, z, 0, one => Math.hypot(one.x - x, one.z - z) < one.r, true)) continue;
-            if (!isFree(x, z, kind) || isCrowded(x, z, needs)) continue;
+            if (isCrowded(x, z, needs) || kept.find(x, z, 0, one => Math.hypot(one.x - x, one.z - z) < one.r, true)) continue;
+            if (isOnWay(x, z, Math.min(back, 1.2)) || !isFree(x, z, kind)) continue; // what takes longest is asked last
             if (place > piece + 1) part++;
             piece = place;
             const hedge = isHedge ? `${row} ${part}` : null;

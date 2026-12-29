@@ -9,7 +9,7 @@ import { dressKerbs } from 'roamwright/geometry/ground/kerb-side.js';
 import { roadMarks } from 'roamwright/geometry/ground/road-marks.js';
 import { roadHump } from 'roamwright/geometry/ground/road-symbols.js';
 import { readMapLine } from 'roamwright/geometry/maps/map-features.js';
-import { insidePolygon } from 'roamwright/math/plane/polygon.js';
+import { createOutlineField } from 'roamwright/math/plane/outline-field.js';
 import { HOUSES } from './data/houses.js';
 import { ROUND_ROADS, roadSheet } from './outskirts.js';
 
@@ -96,12 +96,7 @@ const streets = ROUND_ROADS.filter(road => classOf(road)),
       isUp = road.line[0][1] > road.line.at(-1)[1];
     return (isUp && side > 0 && northbound[name]) || gritty[name][side > 0 ? 'right' : 'left'];
   },
-  walls = HOUSES.map(({ line }) => readMapLine(line)).map(points => ({
-    points,
-    box: [0, 1].flatMap(axis => [Math.min(...points.map(point => point[axis])), Math.max(...points.map(point => point[axis]))]),
-  })),
-  isInHouse = (x, z) =>
-    walls.some(({ points, box: [x0, x1, z0, z1] }) => x > x0 && x < x1 && z > z0 && z < z1 && insidePolygon(points, x, z));
+  houseAt = createOutlineField(HOUSES.map(({ line }) => readMapLine(line)));
 
 const STEEP = 0.24; // of the ground across a pavement, past which there is none
 let dressed = null;
@@ -115,7 +110,7 @@ export const kerbSides = heightAt =>
   (dressed ??= dressKerbs({
     ...{ kerbs: roadSheet().kerbs, roads: streets, lookOf, rise: -KERB, island: PAVERS },
     isOpen(x, z) {
-      if (isInHouse(x, z)) return false;
+      if (houseAt(x, z) >= 0) return false;
       if (!heightAt) return true;
       const slope = Math.hypot(heightAt(x + 0.8, z) - heightAt(x - 0.8, z), heightAt(x, z + 0.8) - heightAt(x, z - 0.8)) / 1.6;
       return slope < STEEP;
