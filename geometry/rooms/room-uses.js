@@ -230,6 +230,7 @@ function* leftOn(top, { many, of }, chance) {
  * @param {number} [options.seed=1]
  * @param {import('../../runtime/kinds/kinds.js').KindList} [options.list] The world's own list of kinds.
  * @param {{ x: number, z: number, hx: number, hz: number }[]} [options.taken] What else is to be left free, as a stair: its middle in the room's frame and its half sizes.
+ * @param {{ x: number, z: number, hx: number, hz: number, under: number }[]} [options.low] Where only what is lower than `under` metres may stand, as before a window.
  * @returns {{ placed: Array<{ thing: string, x: number, z: number, yaw: number, joints: object }>, flames: number[][] }} What stands where,
  *   and where in the world a flame burns, `[x, y, z]`, for the page's lamps.
  */
@@ -250,13 +251,14 @@ export function furnishRoom(room, use, options) {
  * @returns {Generator<void, { placed: object[], flames: number[][] }>} At its end what `furnishRoom` returns.
  */
 export function* furnishingSteps(room, use, options) {
-  const { wide, deep, x = 0, y = 0, z = 0, doors = [], taken: kept = [], style = {}, seed = 1, list } = options;
+  const { wide, deep, x = 0, y = 0, z = 0, doors = [], taken: kept = [], low = [], style = {}, seed = 1, list } = options;
   const rows = typeof use === 'string' ? ROOM_USES[use] : use;
   if (!rows) throw new Error(`There is no use "${use}". There are ${Object.keys(ROOM_USES).join(', ')}.`);
   const taken = [
       ...doors.map(([doorX, doorZ]) => ({ x: doorX - x, z: doorZ - z, hx: CLEAR, hz: CLEAR })),
       ...kept.map(each => ({ ...each, x: each.x - x, z: each.z - z })),
     ],
+    lower = low.map(each => ({ ...each, x: each.x - x, z: each.z - z })),
     placed = [],
     sizeOf = (thing, told) => roomOf(kindOf('thing', thing, { builtIn: THINGS, list }), { ...styled(thing, style, list), ...told }),
     within = ({ x: u, z: v, hx, hz }) => Math.abs(u) + hx <= wide / 2 + 0.001 && Math.abs(v) + hz <= deep / 2 + 0.001,
@@ -281,6 +283,7 @@ export function* furnishingSteps(room, use, options) {
         const areas = [footprint({ ...place, ...size }), ...seats.map(each => footprint({ ...beside(place, each), ...seat }))];
         if (row.flat) return within(areas[0]);
         if (!free(areas, isNext ? last.area : null)) return false;
+        if ((row.up ?? 0) === 0 && lower.some(each => size.high > each.under && meet(areas[0], each))) return false;
         taken.push(...areas);
         last = { ...place, ...size, area: areas[0] };
         return true;

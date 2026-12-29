@@ -8,14 +8,16 @@
 import * as THREE from 'three';
 import { fittingSteps, isFitted } from '../../geometry/premises/room-fittings.js';
 import { buildCell } from '../../geometry/premises/room-faces.js';
+import { walkedLines } from '../../geometry/premises/walked-lines.js';
 import { prepareInteriorBake } from '../../math/light/interior-bake.js';
 import { nextFrameOrTurn } from '../../runtime/frames/frame-yield.js';
 import { bakeInteriorLightAsync } from '../light/interior-bake.js';
-import { footShades } from '../shadows/foot-shades.js';
+import { footShades, wornWays } from '../shadows/foot-shades.js';
 import { cityMesh } from '../towns/city-mesh.js';
 import { cornersOf, turnLight } from './late-light.js';
 
 const CORNERS = { aoRadius: 1.1, aoStrength: 0.4, aoMin: 0.5 }; // how the bare light walls of a room of today darken towards each other and round what hangs on them
+const WORN = { each: 0.8, least: 0.05, most: 0.26 }; // of a floor's wear: how much light its busiest path takes for it, from where on, and at the most
 const SLICE = 3; // milliseconds of a frame that furnishing may take
 const EVEN = { sky: [0.8, 0.06, 0, 0], lamp: [0.32, 0.3, 0.26] }; // what a room is lit by until its own light is worked out
 
@@ -73,6 +75,12 @@ export function drawCell({ building, cell, materials, list, onSolids, yieldFrame
     lit.push(cornersOf(shell.geometry));
   }
   if (panes.faces) add(cityMesh(panes, materials.clear), false);
+  // where most feet have gone, by how worn the floor is
+  for (const room of cell.isSky ? [] : cell.rooms) {
+    const dark = Math.min(WORN.most, (room.floor?.wear ?? 0) * WORN.each),
+      worn = dark > WORN.least && wornWays(walkedLines(building, room, floors.get(room.id) ?? []), { floor: room.y, dark });
+    if (worn) add(new THREE.Mesh(worn, materials.footShade), false).receiveShadow = false;
+  }
 
   async function goOn() {
     for (const room of cell.rooms) {

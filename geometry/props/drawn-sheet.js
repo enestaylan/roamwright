@@ -285,6 +285,26 @@ const SHOWS = {
         broad,
       );
   },
+  // the days across and the hours down, some of its fields taken
+  timetable(pen, inks, chance) {
+    const [columns, rows] = [5, 9],
+      [left, right, low, high] = [0.14, 0.94, 0.08, 0.8],
+      [across, down] = [(right - left) / columns, (high - low) / rows],
+      own = [0, 1, 2].map(i => inks[1 + ((i + Math.floor(chance() * 3)) % Math.max(1, inks.length - 1))].map(value => 0.45 + 0.55 * value));
+    pen.line([[0.14, 0.92], [0.5 + 0.3 * chance(), 0.92]], inks[0], 0.007); // prettier-ignore
+    pen.line([[0.14, 0.87], [0.4 + 0.2 * chance(), 0.87]], inks[0], 0.003); // prettier-ignore
+    for (let column = 0; column < columns; column++)
+      for (let row = 0; row < rows; row++) {
+        if (chance() > 0.42 || row === 4) continue; // nobody teaches at noon
+        const [x, y] = [left + column * across, low + row * down];
+        pen.patch([[x, y], [x + across, y], [x + across, y + down], [x, y + down]], own[Math.floor(chance() * own.length)]); // prettier-ignore
+      }
+    for (let i = 0; i <= columns; i++) pen.line([[left + i * across, low], [left + i * across, high]], inks[0], 0.0008); // prettier-ignore
+    for (let i = 0; i <= rows; i++) {
+      pen.line([[left, low + i * down], [right, low + i * down]], inks[0], 0.0008); // prettier-ignore
+      if (i < rows) pen.line([[0.05, low + (i + 0.5) * down], [0.115, low + (i + 0.5) * down]], inks[0], 0.0025); // prettier-ignore
+    }
+  },
   blank() {},
 };
 
@@ -317,7 +337,7 @@ export const drawnSheet = definePart(
   {
     wide: [0.42, 0.03, 20, 'm'],
     high: [0.594, 0.03, 20, 'm'],
-    shows: ['plan'], // or 'words', 'sketch', 'fields', 'land', 'poster', 'blank'; a list, and its seed picks
+    shows: ['plan'], // or 'words', 'sketch', 'fields', 'land', 'poster', 'timetable', 'blank'; a list, and its seed picks
     text: [null], // what is written on it, rows parted by \n, in place of what it shows
     paper: [0xf3f0e6],
     inks: [[0x23262b, 0x9c3b2c, 0x2d5570, 0xc9952f]],

@@ -1111,6 +1111,19 @@ const { top } = coachBody(yard, { long: 2.2, wide: 1.4, high: 1.4, bays: 2, tuck
 coachRoof(yard, { at: top.at, fits: top, rise: 0.2, round: true });
 ```
 
+## A coat on a peg, a jacket over the back of a chair
+
+`hungCoat` of `geometry/props/coat-parts.js`. Coats and jackets nobody has on: one that hangs from a peg by its collar, its sleeves down its sides, and one thrown over the back of a chair.
+
+```js
+import { GeometryBuilder } from 'roamwright';
+import { coatOver, hungCoat } from 'roamwright/geometry/props/coat-parts.js';
+
+hungCoat(new GeometryBuilder(), { cloth: 0x39424e, long: 1.05 }); // from a peg at the joint
+hungCoat(new GeometryBuilder(), { cloth: 0xefece4, long: 0.95, hood: false, broad: 0.4 }); // a white one for the laboratory
+coatOver(new GeometryBuilder(), { cloth: 0x6b2f2a, up: 0.42, behind: 0.22 }); // over a chair whose seat is at the joint
+```
+
 ## A coffin or a tomb of stone, open or shut
 
 `stoneCoffin` of `geometry/props/tomb-parts.js`. What a burial chamber is furnished with: a coffin hollowed out of stone, open or with its lid on, or pushed aside.
@@ -7029,11 +7042,13 @@ chainHeap(new GeometryBuilder(), { wide: 0.7, deep: 0.6, high: 0.2, strands: 6, 
 
 ```js
 import * as THREE from 'three';
-import { footShadeMaterial, footShades } from 'roamwright/rendering/shadows/foot-shades.js';
+import { footShadeMaterial, footShades, wornWays } from 'roamwright/rendering/shadows/foot-shades.js';
 
 const room = new THREE.Group();
 const shades = footShades([{ x: 2, y: 0.71, z: 3, hx: 0.6, hy: 0.03, hz: 0.4, floor: 0 }]); // the top of a table
 if (shades) room.add(new THREE.Mesh(shades, footShadeMaterial()));
+const worn = wornWays([{ points: [[0, 3], [0.5, 3], [1, 3], [1.5, 3]], share: 1, width: 1.2 }], { floor: 0 }); // a path many feet have dulled (`walkedLines`)
+if (worn) room.add(new THREE.Mesh(worn, footShadeMaterial()));
 ```
 
 **Gives back:** With four numbers to a colour, the last its strength; null where nothing casts any.
@@ -10530,6 +10545,26 @@ const holes = planFront({ windows: { every: 3.3, width: 0.9, group: 2, gap: 0.3,
 
 **Gives back:** From left to right by storeys: `{ u0, u1, v0, v1, storey, kind: 'window' | 'door', ... }` with what the window or the door says of itself.
 
+## The worn paths on a floor from its doors to its stairs
+
+`walkedLines` of `geometry/premises/walked-lines.js`. Where most feet go on a floor: from door to door, to the foot of the stairs, down the middle of a corridor and up to what stands or hangs along its walls. For what is worn there (`wornWays`), a carpet, or a crowd's own ways. Worker-safe.
+
+```js
+import { buildCell } from 'roamwright/geometry/premises/room-faces.js';
+import { readBuilding } from 'roamwright/geometry/premises/building-plan.js';
+import { walkedLines } from 'roamwright/geometry/premises/walked-lines.js';
+
+const building = readBuilding({
+    name: 'Hall',
+    outline: [[0, 0], [0, 8], [12, 8], [12, 0]],
+    storeys: [{ height: 3.4, rooms: { name: 'hall', doors: [{ at: [6, 8], wide: 1.8 }, { at: [0, 3] }, { at: [12, 5] }] } }],
+  }),
+  [hall] = building.rooms;
+walkedLines(building, hall, buildCell(building, building.cells[0]).floors.get(hall.id)); // [{ points: [[6, 7.9], ...], share: 1, width: 1.8 }, ...]
+```
+
+**Gives back:** In the plan's frame: `points` half a metre apart, how many go there against the busiest (`share`), and how broad the way is.
+
 ## The wreck of a ship or a boat: a keel, bare ribs and what is left of her planks
 
 `shipBones` of `geometry/towns/ship-bones.js`. What time leaves of a ship on a shore or on the bed of a sea that has gone: her keel and posts, her ribs, bare or broken off, and the strakes that still hold to them. The ribs follow the same lines a whole hull is planked on, so a wreck and a ship of one size are one ship.
@@ -10886,6 +10921,20 @@ wornAbout(0.4, 210, -80); // 0.4 or more: how far the ground is worn there
 ```
 
 **Gives back:** Takes how far a place is a town's ground by its walls alone (`townMask`, 1 at them to 0) and returns it with its tongues.
+
+## Umbrellas in a stand by a door on a day of rain
+
+`rolledUmbrella` of `geometry/props/umbrella-parts.js`. Umbrellas rolled up, and what they stand in by a door.
+
+```js
+import { GeometryBuilder } from 'roamwright';
+import { rolledUmbrella, umbrellaTub } from 'roamwright/geometry/props/umbrella-parts.js';
+
+const into = new GeometryBuilder();
+const { places } = umbrellaTub(into, { wide: 0.3 });
+rolledUmbrella(into, { at: places[0].at, lean: 0.12, cloth: 0x7a2430 });
+rolledUmbrella(into, { long: 0.62, handle: 'knob' }); // a lady's
+```
 
 ## Walls that stop a visitor only while the camp or the barricade stands
 

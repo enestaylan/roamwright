@@ -306,8 +306,8 @@ export const PREMISES_USES = {
     },
     { thing: 'whiteboard', against: 'back', along: 0.5, off: 0, up: 0.9 },
     { thing: 'equipmentRack', against: 'back', along: 0.06 },
-    { thing: 'steelShelves', against: 'back', along: 0.95 },
-    { thing: 'steelShelves', against: 'left', along: 0.05, least: 40 },
+    { thing: 'stockedShelves', against: 'back', along: 0.95 },
+    { thing: 'stockedShelves', against: 'left', along: 0.05, least: 40 },
   ],
   soundStudio: [
     {
@@ -335,7 +335,7 @@ export const PREMISES_USES = {
         ['microphone', 0.5, 0],
       ],
     },
-    { thing: 'steelShelves', against: 'right', along: 0.3 },
+    { thing: 'stockedShelves', against: 'right', along: 0.3 },
     { thing: 'exitSign', against: 'front', along: 0.05, off: 0.01, up: 2.2 },
   ],
   washroom: [

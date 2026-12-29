@@ -1,0 +1,106 @@
+/** What people leave in a house and wear of it: things on its seats, coats, umbrellas, worn ways, and what keeps clear of its windows. */
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { readBuilding } from '../geometry/premises/building-plan.js';
+import { DOOR_STUFFS } from '../geometry/premises/hung-ways.js';
+import { leftAtSeats } from '../geometry/premises/room-dressing.js';
+import { buildCell } from '../geometry/premises/room-faces.js';
+import { fitRoom } from '../geometry/premises/room-fittings.js';
+import { walkedLines } from '../geometry/premises/walked-lines.js';
+import { LEFT } from '../geometry/props/left-kinds.js';
+import { SHEET_SHOWS } from '../geometry/props/drawn-sheet.js';
+import { shellSeat } from '../geometry/props/tube-parts.js';
+import { furnish } from '../geometry/rooms/furnish.js';
+import { startRoom } from '../geometry/rooms/room-frame.js';
+import { furnishRoom } from '../geometry/rooms/room-uses.js';
+import { insidePolygon } from '../math/plane/polygon.js';
+import { wornWays } from '../rendering/shadows/foot-shades.js';
+
+const bare = () => startRoom('room', { x: 0, z: 0 }, { surfaces: DOOR_STUFFS }),
+  hall = more =>
+    readBuilding({
+      ...{ name: 'hall', outline: [[0, 0], [0, 8], [12, 8], [12, 0]] }, // prettier-ignore
+      storeys: [{ height: 3.4, rooms: { name: 'hall', doors: [{ at: [6, 8], wide: 1.8 }, { at: [0, 3] }, { at: [12, 5] }], ...more } }], // prettier-ignore
+    }),
+  floorOf = building => buildCell(building, building.cells[0]).floors.get(building.rooms[0].id);
+
+test('the corners of a moulded shell are round: its top edge is short, and its middle the highest', () => {
+  const { B } = bare();
+  shellSeat(B, { wide: 0.5, deep: 0.46, tall: 0.42 });
+  const { positions, count } = B.polished,
+    points = Array.from({ length: count / 3 }, (_, i) => [...positions.slice(i * 3, i * 3 + 3)]),
+    top = Math.max(...points.map(([, y]) => y)),
+    broadAt = y => Math.max(...points.filter(point => Math.abs(point[1] - y) < 0.03).map(([x]) => Math.abs(x)));
+  assert.ok(broadAt(top) < 0.17, `${broadAt(top)} m to the side at its top`);
+  assert.ok(broadAt(top - 0.15) > 0.21);
+});
+
+test('nothing higher than a sill is set before a window by the use of a room', () => {
+  const low = [{ x: 0, z: -2.3, hx: 3, hz: 0.5, under: 1 }],
+    use = [
+      { thing: 'bookcase', against: 'back', along: 0.5 },
+      { thing: 'tubeTable', against: 'back', along: 0.5 },
+    ],
+    stood = more => furnishRoom(bare(), use, { wide: 6, deep: 5, ...more }).placed.map(({ thing }) => thing);
+  assert.ok(stood({}).includes('bookcase'));
+  assert.deepEqual(stood({ low }), ['tubeTable']);
+});
+
+test('a bag on a seat takes it, a jacket over its back does not, and the same seed leaves the same things', () => {
+  const [room] = hall().rooms,
+    seats = Array.from({ length: 40 }, (_, i) => ({ thing: i % 2 ? 'beamSeats' : 'shellChair', x: i, y: 0.44, z: 0, yaw: 0 })),
+    rules = [
+      { thing: 'dayPack', at: 'seat', of: ['beamSeats'], chance: 0.5, oneOf: { color: [1, 2] } },
+      { thing: 'coatOver', at: 'seat', of: ['shellChair'], over: true, chance: 0.5 },
+      { thing: 'extinguisher', at: 'wall' },
+    ],
+    left = leftAtSeats(room, seats, { rules, seed: 4 });
+  assert.ok(left.length > 10 && left.length < 30);
+  for (const { thing, seat, takes, told } of left) {
+    assert.equal(thing, seat % 2 ? 'dayPack' : 'coatOver');
+    assert.equal(takes, thing === 'dayPack');
+    if (takes) assert.ok([1, 2].includes(told.color));
+  }
+  assert.deepEqual(leftAtSeats(room, seats, { rules, seed: 4 }), left);
+});
+
+test('who comes to a room finds no seat where a bag lies', () => {
+  const seatsWith = chance => {
+    const building = hall({
+      dressing: [{ thing: 'dayPack', at: 'seat', chance }],
+      things: [{ thing: 'beamSeats', count: 4, places: [[6, 1, 0]] }],
+    });
+    return fitRoom(building, building.rooms[0], floorOf(building)).seats.length;
+  };
+  assert.equal(seatsWith(0), 4);
+  assert.equal(seatsWith(1), 0);
+});
+
+test('worn ways lead from door to door, lie on the floor and look up', () => {
+  const building = hall(),
+    within = floorOf(building),
+    lines = walkedLines(building, building.rooms[0], within);
+  assert.equal(lines.length, 3);
+  for (const { points } of lines) for (const point of points) assert.ok(within.some(part => insidePolygon(part, ...point)));
+  const { attributes, index } = wornWays(lines, { floor: 0, dark: 0.2 }),
+    at = i => [0, 2].map(axis => attributes.position.array[index.array[i] * 3 + axis]);
+  for (let i = 0; i < index.count; i += 3) {
+    const [[ax, az], [bx, bz], [cx, cz]] = [at(i), at(i + 1), at(i + 2)];
+    assert.ok((bz - az) * (cx - ax) - (bx - ax) * (cz - az) > 0, 'a face looks down');
+  }
+  assert.ok(Math.max(...attributes.color.array) <= 0.2);
+  assert.equal(wornWays([]), null);
+});
+
+test('every thing people leave can be built at every distance, and a sheet can show who teaches when', () => {
+  for (const thing of Object.keys(LEFT))
+    for (const detail of [0, 1, 2]) {
+      const room = startRoom('room', { x: 0, z: 0 }, { surfaces: DOOR_STUFFS, detail });
+      furnish(room, thing, { seed: 3 });
+      assert.ok(
+        Object.values(room.B).some(({ count }) => count > 0),
+        `${thing} at ${detail}`,
+      );
+    }
+  assert.ok(SHEET_SHOWS.includes('timetable'));
+});

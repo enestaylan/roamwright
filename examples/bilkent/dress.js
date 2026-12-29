@@ -5,19 +5,58 @@
  * @module
  */
 import { DRESSINGS } from 'roamwright/geometry/premises/room-dressing.js';
-import { COMMON } from './notices.js';
+import { COMMON, POSTERS } from './notices.js';
 
 const TODAY = DRESSINGS.today,
   ALONG = TODAY.findIndex(({ at }) => at === 'wall');
+const PAPERS = [0xf3f0e6, 0xe9d9a0, 0xcfe0d6, 0xe7c9bd, 0xc9d7e6];
 // What stands and hangs in the corridors of a university besides what every house has: notices, benches of three seats, pictures of the students' own.
 const CORRIDORS = [
   { thing: 'noticeBoard', at: 'wall', in: 'ways', every: 11, up: 0.95, told: { wide: 2, texts: COMMON } },
   { thing: 'beamSeats', at: 'wall', in: 'ways', every: 8, lies: true, told: { count: 3 } },
   { thing: 'framedPicture', at: 'wall', in: 'ways', every: 8, joint: 'middle', up: 1.6, chance: 0.7, told: { wide: 0.7, high: 0.95 } },
   { thing: 'framedPicture', at: 'wall', in: ['office', 'meetingRoom'], every: 5, most: 2, joint: 'middle', up: 1.6, chance: 0.6, told: { wide: 0.6, high: 0.45 } }, // prettier-ignore
-  { thing: 'pegRail', at: 'corner', in: ['office'], beside: 0.25, up: 1.65, most: 1, told: { wide: 0.6 } },
-  { thing: 'pottedPlant', at: 'corner', in: 'ways', lies: true, beside: 0.02, most: 2, chance: 0.5, told: { wide: 0.5 } },
+  { thing: 'coatRail', at: 'corner', in: ['office', 'meetingRoom', 'laboratory', 'classroom', 'seminarRoom'], beside: 0.25, up: 1.7, most: 1, chance: 0.8, joint: 'top', told: { wide: 0.9 } }, // prettier-ignore
+  { thing: 'wallSheet', at: 'door', in: 'ways', leads: 'room', up: 1.17, told: { wide: 0.21, high: 0.297, shows: 'timetable' } }, // under the number: who teaches there and when
+  { thing: 'umbrellaStand', at: 'door', in: 'ways', leads: 'out', lies: true, beside: 0.2, most: 1 },
+  { thing: 'sortingBins', at: 'wall', in: 'ways', every: 22, most: 2, lies: true, chance: 0.8 },
+  {
+    thing: 'wallSheet',
+    at: 'wall',
+    in: 'ways',
+    every: 7,
+    up: 1.15,
+    chance: 0.75,
+    told: { wide: 0.42, high: 0.594 },
+    oneOf: { text: POSTERS, paper: PAPERS },
+  },
+  { thing: 'pottedPlant', at: 'corner', in: 'ways', lies: true, beside: 0.02, most: 1, chance: 0.4, told: { wide: 0.5 } },
+  { thing: 'rubberPlant', at: 'corner', in: 'ways', lies: true, beside: 0.1, most: 1, chance: 0.4 },
+  { thing: 'bladePlant', at: 'corner', in: 'ways', lies: true, beside: 0.1, most: 1, chance: 0.4 },
+  { thing: 'parlourPalm', at: 'corner', in: 'ways', lies: true, beside: 0.05, most: 1, chance: 0.3 },
+  { thing: 'bladePlant', at: 'corner', in: ['office', 'meetingRoom', 'classroom'], lies: true, beside: 0.1, most: 1, chance: 0.4 },
   { thing: 'pottedPlant', at: 'corner', in: ['office', 'meetingRoom', 'seminarRoom'], lies: true, beside: 0.02, most: 1, chance: 0.5, told: { wide: 0.4 } }, // prettier-ignore
+];
+
+// What somebody has put down for a minute, or for good.
+const LEFT_BEHIND = [
+  {
+    thing: 'dayPack',
+    at: 'seat',
+    of: ['beamSeats', 'tubChair'],
+    chance: 0.07,
+    oneOf: { color: [0x2e3a4c, 0x5a2f33, 0x3f4a3a, 0x23262b, 0x7a6248] },
+  },
+  { thing: 'clothBag', at: 'seat', of: ['beamSeats'], chance: 0.04 },
+  { thing: 'paperCup', at: 'seat', of: ['beamSeats'], chance: 0.05 },
+  { thing: 'coatOver', at: 'seat', of: ['shellChair', 'tabletChair', 'swivelChair'], over: true, chance: 0.12 },
+  {
+    thing: 'dayPack',
+    at: 'seat',
+    of: ['shellChair', 'tabletChair'],
+    chance: 0.05,
+    oneOf: { color: [0x2e3a4c, 0x5a2f33, 0x3f4a3a, 0x23262b] },
+  },
 ];
 
 const STRIP = { peep: [0.14, 0.95, 1.4], kick: 0.26, closer: true };
@@ -26,7 +65,7 @@ const STRIP = { peep: [0.14, 0.95, 1.4], kick: 0.26, closer: true };
  *  plates say in the house's own language what a room is for. */
 export const DRESSED = {
   // what is large before what is small, and after what belongs to the doors and windows
-  dressing: [...TODAY.slice(0, ALONG), ...CORRIDORS, ...TODAY.slice(ALONG)],
+  dressing: [...TODAY.slice(0, ALONG), ...CORRIDORS, ...TODAY.slice(ALONG), ...LEFT_BEHIND],
   // by what is behind it: a strip of glass to see whether a class goes on, a plate where shoes push it open, slats where air has to come in
   doors: {
     ...Object.fromEntries(['classroom', 'seminarRoom', 'computerRoom', 'lectureRoom', 'laboratory', 'library'].map(use => [use, STRIP])),

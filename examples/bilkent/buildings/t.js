@@ -38,7 +38,7 @@ const PANELLED = {
 };
 
 // Concrete as it came out of its boards runs round the ways of this house, as high as a shoulder.
-const GREY = { surface: 'paint', colour: 0xeceae3, wear: 0.08, dado: { high: 1.3, surface: 'concrete', colour: 0xaaa79f } },
+const GREY = { surface: 'paint', colour: 0xeceae3, wear: 0.2, dado: { high: 1.3, surface: 'concrete', colour: 0xaaa79f } },
   // the health centre is all pale green and white
   CLEAN = {
     wall: { surface: 'paint', colour: 0xf1f3ef, wear: 0.04, dado: { high: 1.4, surface: 'tile', colour: 0xb9d6cb } },
@@ -363,7 +363,7 @@ export default {
   style: {
     ...DRESSED,
     wall: { surface: 'paint', colour: 0xeceae3, wear: 0.08, skirting: { colour: 0x8f8d87, surface: 'granite' } },
-    floor: { surface: 'granite', colour: MARBLE, wear: 0.2 },
+    floor: { surface: 'granite', colour: MARBLE, wear: 0.24 },
     door: { color: 0x9a6b3c },
     things: { beamSeats: { shell: 0x3d6b62 }, tabletChair: { shell: 0x7a2f2a } },
   },

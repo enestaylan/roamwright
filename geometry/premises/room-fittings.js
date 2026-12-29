@@ -31,9 +31,11 @@ import { furnishingSteps } from '../rooms/room-uses.js';
 import { tieredHall } from '../rooms/tiered-hall.js';
 import { columnsOf } from './building-solids.js';
 import { DOOR_STUFFS } from './hung-ways.js';
-import { boxRound, dressRoom, DRESSINGS } from './room-dressing.js';
+import { boxRound, dressRoom, DRESSINGS, leftAtSeats, stretchesOf } from './room-dressing.js';
 import { boxesOfRoom } from './room-boxes.js';
 
+const BEFORE_PANE = 0.55, // metres before a window that stay clear of what is high,
+  OVER_SILL = 0.12; // and how far over its lower edge a thing may come
 const FRESH = 0.02, // metres a prism may rise over what is found and still be one with it
   SPOT = [0.3, 0.6], // metres of a hall's floor between two places its height is asked at, along it and across
   ROW = 0.95, // metres from one row of a hall to the next
@@ -140,6 +142,20 @@ function takenIn({ doors }, room, { x, z, yaw }, list) {
       [u0, u1, v0, v1] = [Math.min(...us), Math.max(...us), Math.min(...vs), Math.max(...vs)];
     return { x: (u0 + u1) / 2, z: (v0 + v1) / 2, hx: (u1 - u0) / 2, hz: (v1 - v0) / 2 };
   });
+}
+
+// What stands before a window of a room and is higher than its sill would shut it: the floor before each, as boxes of the frame the room is furnished in.
+function beforeWindows(building, room, { x, z, yaw }) {
+  const [cos, sin] = [Math.cos(yaw), Math.sin(yaw)];
+  return stretchesOf(building, room).flatMap(({ frame, offset, holes }) =>
+    holes
+      .filter(({ kind }) => kind === 'window')
+      .map(({ u0, u1, v0 }) => {
+        const ends = [u0, u1].flatMap(u => [offset, offset + BEFORE_PANE].map(out => [frame.x + frame.ax * u + frame.nx * out - x, frame.z + frame.az * u + frame.nz * out - z])), // prettier-ignore
+          { x0, x1, z0, z1 } = boxRound(ends.map(([dx, dz]) => [dx * cos - dz * sin, dx * sin + dz * cos]), 0, 0); // prettier-ignore
+        return { x: (x0 + x1) / 2, z: (z0 + z1) / 2, hx: (x1 - x0) / 2, hz: (z1 - z0) / 2, under: v0 - room.y + OVER_SILL };
+      }),
+  );
 }
 
 // The rules a room is dressed by: its own, or its house's, a list or the name of one.
@@ -289,6 +305,7 @@ export function* fittingSteps(building, room, within, { list, detail = 0 } = {})
           deep,
           doors,
           taken: takenIn(building, room, box, list),
+          low: beforeWindows(building, room, box),
           style,
           list,
           seed: room.id * 37 + 1 + i,
@@ -322,7 +339,17 @@ export function* fittingSteps(building, room, within, { list, detail = 0 } = {})
         for (const each of made.solid.slice(before)) each.foot = place.y;
         yield;
       }
-    add(made, home);
+    if (rules) {
+      const seats = [...found.seats, ...made.seats.map(each => ({ ...each, y: each.y + room.y }))],
+        gone = new Set();
+      for (const { thing, told, seat, takes, ...place } of leftAtSeats(room, seats, { rules, seed: room.id + 1 })) {
+        set(made, thing, { ...told, ...place });
+        if (takes) gone.add(seat);
+        yield;
+      }
+      add(made, home);
+      found.seats = found.seats.filter((_, i) => !gone.has(i));
+    } else add(made, home);
   }
   return found;
 }

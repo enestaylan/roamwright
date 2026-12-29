@@ -39,13 +39,14 @@ import { innerWalls, lampPlaces } from './room-faces.js';
  *
  * @typedef {object} Dressing
  * @property {string} thing One of `THINGS`, or of a world's own.
- * @property {'door' | 'window' | 'wall' | 'corner' | 'ceiling'} at What it is set beside: at each of them.
+ * @property {'door' | 'window' | 'wall' | 'corner' | 'ceiling' | 'seat'} at What it is set beside: at each of them. What is left `at` a 'seat' is put there last (`leftAtSeats`).
  * @property {'rooms' | 'ways' | string[]} [in] Only in rooms that have a `use`, only in those without one (corridors, halls, stairs), or only in those of these uses.
  * @property {number} [up=0] Metres of its joint over the floor. Beside a window, over its lower edge if `under` is not said; over a door, over its opening.
- * @property {'foot' | 'middle'} [joint='foot'] Where the joint of what hangs on a wall is: a picture is hung by its middle.
+ * @property {'foot' | 'middle' | 'top'} [joint='foot'] Where the joint of what hangs on a wall is: a picture is hung by its middle, a rail with coats by its top.
  * @property {number} [below] In place of `up`: metres under the ceiling.
  * @property {number} [beside=0.15] Of 'door' and 'corner': metres from the opening's edge, or from the corner, to the thing. By a door it is on the side of the handle.
- * @property {boolean} [over] Of 'door': over its middle.
+ * @property {boolean} [over] Of 'door': over its middle. Of 'seat': over its back, and somebody may sit there still; without it, it lies on the seat, which is taken.
+ * @property {string[]} [of] Of 'seat': only on seats of these things.
  * @property {boolean} [under] Of 'window': before the wall under it, on the floor, where that is high enough.
  * @property {boolean} [lies] Of 'door', 'wall' and 'corner': it stands on the floor, a little off the wall, and keeps out of everybody's way.
  * @property {'out' | 'way' | 'room'} [leads] Of 'door': only at one that leads out of doors, into a room without a use, or into one with a use.
@@ -61,6 +62,7 @@ import { innerWalls, lampPlaces } from './room-faces.js';
  * @property {'back' | 'front'} [before] Of 'ceiling': before that wall of a room with a use, and looking at it, `beside` metres off.
  * @property {boolean} [says] It is told what is on the plate of the room behind the door (`signsOf`), and what the house calls its use (`style.called`): `{ name: { text }, under: { text } }`.
  * @property {object} [told] What it is told besides.
+ * @property {Object<string, Array>} [oneOf] Words of which each takes one of a list by chance: `{ text: ['Chess club\nThursday', 'Lost\none glove'] }`.
  * @property {Object<string, [number, number]>} [varies] Words it is told by chance, between two numbers: `{ drawn: [0, 0.7] }`.
  */
 
@@ -111,7 +113,7 @@ export const DRESSINGS = Object.freeze({
   ],
 });
 
-const PLACES = ['door', 'window', 'wall', 'corner', 'ceiling'],
+const PLACES = ['door', 'window', 'wall', 'corner', 'ceiling', 'seat'],
   HAIR = 0.02, // metres kept between two things
   OFF_WALL = 0.05, // metres from the wall to the back of what stands on the floor
   SILL_LEAST = 0.45, // metres: under a window lower than this no radiator goes
@@ -142,8 +144,14 @@ export function boxRound(points, y0, y1) {
 
 const meets = (a, b) => a.x0 < b.x1 && a.x1 > b.x0 && a.z0 < b.z1 && a.z1 > b.z0 && a.y0 < b.y1 && a.y1 > b.y0;
 
-// The faces of a room's walls that things hang on, each with its frame, how far along it the room goes, and the holes in that stretch.
-function stretchesOf(building, room) {
+/**
+ * The faces of a room's walls that things hang on, each with its frame, how far along it the room goes, and the holes in that stretch.
+ *
+ * @param {ReturnType<import('./building-plan.js').readBuilding>} building
+ * @param {object} room One of its `rooms`.
+ * @returns {{ wall: object, frame: object, offset: number, u0: number, u1: number, holes: object[], isSolid: boolean }[]} `offset` metres from the wall's middle to its face.
+ */
+export function stretchesOf(building, room) {
   return innerWalls(building, room).flatMap(line =>
     line.map(({ wall, line: { from, to }, inner, offset, isB }) => {
       const { frame, length } = wallFrame(to, from, 0),
@@ -191,6 +199,46 @@ function bareIn({ frame, offset }, [from, to], least, full, [low, high]) {
 }
 
 const signs = new WeakMap(); // by building
+
+// Whether a rule speaks of a room of this use.
+const isMeantFor = ({ in: where }, use) => (Array.isArray(where) ? where.includes(use) : !where || (where === 'rooms') === Boolean(use));
+
+// The words a rule leaves to chance.
+const drawnFrom = ({ varies = {}, oneOf = {} }, chance) => ({
+  ...Object.fromEntries(Object.entries(varies).map(([word, [from, to]]) => [word, from + (to - from) * chance()])),
+  ...Object.fromEntries(Object.entries(oneOf).map(([word, list]) => [word, list[Math.floor(chance() * list.length)]])),
+});
+
+/**
+ * Says what lies on the seats of a room, or hangs over their backs: a bag, a cup, a jacket whose owner is gone for a minute.
+ *
+ * @param {object} room One of a building's `rooms`.
+ * @param {{ thing: string, x: number, y: number, z: number, yaw: number }[]} seats As `fitRoom` gives them, `y` the height one sits at.
+ * @param {object} o
+ * @param {Dressing[]} o.rules Of these only those that are `at` a 'seat'.
+ * @param {number} [o.seed=1]
+ * @returns {{ thing: string, x: number, y: number, z: number, yaw: number, told: object, seat: number, takes: boolean }[]} `y` over the room's floor; `seat` is the number of the
+ *   seat, and `takes` tells that nobody can sit there.
+ */
+export function leftAtSeats(room, seats, { rules, seed = 1 }) {
+  const chance = mulberry32(seed * 6151 + 29),
+    use = servedBy(room),
+    here = rules.filter(rule => rule.at === 'seat' && isMeantFor(rule, use)),
+    counts = here.map(() => 0),
+    placed = [];
+  for (const [seat, { thing: on, x, y, z, yaw }] of seats.entries())
+    for (const [i, rule] of here.entries()) {
+      const { thing, of, over = false, most = Infinity, told = {} } = rule;
+      if ((of && !of.includes(on)) || counts[i] >= most || chance() > (rule.chance ?? 1)) continue;
+      counts[i]++;
+      placed.push({
+        ...{ thing, x, z, seat, takes: !over, y: y - room.y, yaw: over ? yaw : yaw + (chance() - 0.5) * 0.9 },
+        told: { seed: seed * 53 + seat * 7 + i, ...told, ...drawnFrom(rule, chance) },
+      });
+      break; // one thing to a seat
+    }
+  return placed;
+}
 
 /**
  * What stands on the plate beside the door of each room that has a use: its `sign`; or its name, where that is a number already ('Z04', 'MA-102'); or the
@@ -272,14 +320,16 @@ export function dressRoom(building, room, within, { rules, taken = [], frame: bo
       beside = 0.15,
       told = {},
       varies = {},
+      oneOf = {},
       fits,
       least = 0,
       joint,
       height: tall = 'high',
     } = rule;
     if (!PLACES.includes(at)) throw new Error(`A rule for "${thing}" is \`at\` "${at}". It is one of ${PLACES.join(', ')}.`);
+    if (at === 'seat') continue; // when all that has seats stands: `leftAtSeats`
     if (at === 'wall' && room.told.hall) continue; // its floor climbs along its walls
-    if (Array.isArray(rule.in) ? !rule.in.includes(use) : rule.in && (rule.in === 'rooms') !== Boolean(use)) continue;
+    if (!isMeantFor(rule, use)) continue;
     const kind = kindOf('thing', thing, { builtIn: THINGS, list }),
       usual = styled(thing, style, list),
       sizeOf = words => roomOf(kind, { ...usual, ...told, ...words });
@@ -291,7 +341,12 @@ export function dressRoom(building, room, within, { rules, taken = [], frame: bo
       const { wide, deep, high, back = deep / 2 } = sizeOf(words),
         [cos, sin] = [Math.cos(yaw), Math.sin(yaw)],
         corners = [[-wide / 2, -back], [wide / 2, -back], [wide / 2, deep - back], [-wide / 2, deep - back]].map(([u, v]) => [x + u * cos + v * sin, z - u * sin + v * cos]), // prettier-ignore
-        [low, top] = tests.hangs ? [y - high, y] : joint === 'middle' ? [y - high / 2, y + high / 2] : [y, y + Math.max(high, 0.02)],
+        [low, top] =
+          tests.hangs || joint === 'top'
+            ? [y - high, y]
+            : joint === 'middle'
+              ? [y - high / 2, y + high / 2]
+              : [y, y + Math.max(high, 0.02)],
         area = boxRound(corners, room.y + low + 0.001, room.y + top - 0.001);
       if (top > lid + 0.01 || low < -0.01) return false;
       if (tests.isInside && !corners.every(([px, pz]) => within.some(part => insidePolygon(part, px, pz)))) return false;
@@ -307,7 +362,7 @@ export function dressRoom(building, room, within, { rules, taken = [], frame: bo
       if (lies && at === 'wall' && ![-wide / 2, wide / 2].every(u => within.some(part => insidePolygon(part, x + u * cos + (deep - back + PAST - HAIR) * sin, z - u * sin + (deep - back + PAST - HAIR) * cos)))) return false; // prettier-ignore
       full.push(area);
       if (before) aisles.push(before);
-      const own = Object.fromEntries(Object.entries(varies).map(([word, [from, to]]) => [word, from + (to - from) * chance()]));
+      const own = drawnFrom({ varies, oneOf }, chance);
       placed.push({ thing, x, y, z, yaw, told: { seed: seed * 31 + index * 101 + count, ...usual, ...told, ...words, ...own } });
       count++;
       return true;

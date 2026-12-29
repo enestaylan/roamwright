@@ -25,13 +25,13 @@ const RENDER = 0xe3e3df,
 // The corridors: grey as high as a shoulder, and a ceiling that hangs lower than the rooms'.
 const way = {
     floor: { surface: 'tile', colour: 0xbdb9af, wear: 0.25 },
-    wall: { surface: 'paint', colour: 0xe8e5dc, wear: 0.12, dado: { high: 1.15, surface: 'paint', colour: 0xa5aaa8 }, skirting: { colour: 0x8f8b80, surface: 'granite' } }, // prettier-ignore
+    wall: { surface: 'paint', colour: 0xe8e5dc, wear: 0.2, dado: { high: 1.15, surface: 'paint', colour: 0xa5aaa8 }, skirting: { colour: 0x8f8b80, surface: 'granite' } }, // prettier-ignore
     ceiling: { high: 3 },
   },
   hallFloor = { floor: { surface: 'granite', colour: 0xb7b2a8, wear: 0.2 } };
 
 // The hall's walls are clad with pale stone as high as a hand reaches.
-const HALL_WALL = { surface: 'paint', colour: 0xf0ede4, wear: 0.05, dado: { high: 1.15, surface: 'stone', colour: TRAVERTINE } };
+const HALL_WALL = { surface: 'paint', colour: 0xf0ede4, wear: 0.16, dado: { high: 1.15, surface: 'stone', colour: TRAVERTINE } };
 
 // What hangs and stands along the corridors of every storey, where no door is.
 const DRESS = {
@@ -127,7 +127,7 @@ export default {
   ],
   style: {
     ...DRESSED,
-    wall: { surface: 'paint', colour: 0xe8e5dc, wear: 0.12, skirting: { colour: 0x8f8b80, surface: 'granite' } },
+    wall: { surface: 'paint', colour: 0xe8e5dc, wear: 0.2, skirting: { colour: 0x8f8b80, surface: 'granite' } },
     floor: { surface: 'tile', colour: 0xc2beb4, wear: 0.2 },
     rail: { high: 1, colour: 0x3a3c3e, hand: 0x8d6a45 },
     door: { color: 0x8d6a45 },

@@ -53,6 +53,39 @@ export const HALL_SHAPES = {
       plant: { part: archingLeaves, on: 'pot.inside', wide: null, high: 1.5 },
     },
   },
+  // broad dark leaves that stand up, nearly from the ground
+  rubberPlant: {
+    takesRoom: ({ wide = 0.42 }) => ({ wide: Math.max(0.9, wide), deep: Math.max(0.9, wide), high: 1.7 }),
+    title: 'Rubber plant in a pot',
+    usual: { wide: 0.42 },
+    barsBy: 'pot.inside',
+    recipe: {
+      pot: { part: vessel, outline: POT, high: 0.36, thick: 0.02, full: 0.86, color: 0x8a5a44, drink: 0x33281e, wear: 0.12 },
+      plant: { part: archingLeaves, on: 'pot.inside', wide: 0.85, high: 1.35, leaves: 34, stalk: 0.35, broad: 0.42, leaf: [0x23402a, 0x2b4a30, 0x35502f], stem: 0x4a3a2a, foot: 0.03 }, // prettier-ignore
+    },
+  },
+  // stiff blades, straight from the earth
+  bladePlant: {
+    takesRoom: ({ wide = 0.34 }) => ({ wide: Math.max(0.5, wide), deep: Math.max(0.5, wide), high: 1.05 }),
+    title: 'Blades in a pot',
+    usual: { wide: 0.34 },
+    barsBy: 'pot.inside',
+    recipe: {
+      pot: { part: vessel, outline: POT, high: 0.3, thick: 0.016, full: 0.86, color: 0xd9d6cd, drink: 0x33281e, wear: 0.08 },
+      plant: { part: archingLeaves, on: 'pot.inside', wide: 0.4, high: 0.8, leaves: 16, stalk: 0, broad: 0.045, leaf: [0x4f6b45, 0x6d8455, 0x3c5a3e], foot: 0.06 }, // prettier-ignore
+    },
+  },
+  // many narrow leaves on long stalks that bow out
+  parlourPalm: {
+    takesRoom: ({ wide = 0.46 }) => ({ wide: Math.max(1.2, wide), deep: Math.max(1.2, wide), high: 2.1 }),
+    title: 'Palm in a pot',
+    usual: { wide: 0.46 },
+    barsBy: 'pot.inside',
+    recipe: {
+      pot: { part: vessel, outline: POT, high: 0.4, thick: 0.02, full: 0.86, color: 0x4a4f52, drink: 0x33281e, wear: 0.1 },
+      plant: { part: archingLeaves, on: 'pot.inside', wide: 1.5, high: 1.75, leaves: 60, stalk: 0.62, broad: 0.11, leaf: [0x4b7a3c, 0x5c8a45, 0x3d6a35], foot: 0.05 }, // prettier-ignore
+    },
+  },
   hangingIvy: { title: 'Ivy over an edge', hangs: true, bars: false, recipe: { ivy: { part: hangingStems } } },
   climber: { title: 'Creeper up a wall', hangs: true, bars: false, recipe: { green: { part: wallCreeper } } },
 };

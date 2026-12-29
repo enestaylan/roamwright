@@ -169,12 +169,12 @@ export default {
     wall: {
       surface: 'paint',
       colour: CREAM,
-      wear: 0.12,
+      wear: 0.2,
       dado: { high: 1.1, surface: 'paint', colour: GREY },
       skirting: { colour: 0x9a9184, surface: 'granite' },
     },
     floor: { surface: 'tile', colour: 0xc6beab, wear: 0.2 },
-    rail: { high: 1, colour: 0xe3e0d8, hand: OAK, filled: true },
+    rail: { high: 1, colour: 0xbdb7aa, hand: OAK, filled: true },
     door: { color: CREAM },
     things: { beamSeats: { shell: 0x7a4a2c }, shellChair: { shell: 0x5b3a2a } }, // brown, where nothing else is told
   },
