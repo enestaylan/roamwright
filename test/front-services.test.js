@@ -4,6 +4,7 @@ import test from 'node:test';
 import { layAround } from '../geometry/premises/around-house.js';
 import { readBuilding } from '../geometry/premises/building-plan.js';
 import { serviceRows } from '../geometry/premises/front-services.js';
+import { roundSlopes } from '../geometry/premises/sloped-roof.js';
 
 const plan = more => ({
     ...{ name: 'house', outline: [[0, 0], [0, 14], [40, 14], [40, 0]] }, // prettier-ignore
@@ -40,6 +41,14 @@ test('a flat roof has its units well within the edge, a pitched one none, and a 
   assert.equal(of(serviceRows(readBuilding(plan({ roof: { kind: 'pitched', slope: 0.3, eave: 0.6 } })), told), 'roofUnit').length, 0);
   const left = serviceRows(readBuilding(plan()), { ...told, bare: [[20, 0]] });
   assert.ok(left.filter(row => row.y < 10).every(({ places: [[, z]] }) => z > 0.01));
+});
+
+test('under a roof told slope by slope the pipes reach no eave of their own, and every number of them is one', () => {
+  const eaves = [[-1, -1], [-1, 15], [41, 15], [41, -1]], // prettier-ignore
+    roof = { kind: 'sloped', slopes: roundSlopes({ top: 15, low: 10, eaves }), surface: 'pantiles', colour: 0xb4694a },
+    pipes = of(serviceRows(readBuilding(plan({ roof })), told), 'drainpipe');
+  assert.ok(pipes.length);
+  for (const { high, reach } of pipes) assert.ok(high > 0 && reach === 0, `${high} high, reaching ${reach}`);
 });
 
 test('a house has them by a word of what stands around it, the same each time', () => {

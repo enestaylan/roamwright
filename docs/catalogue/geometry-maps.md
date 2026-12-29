@@ -120,6 +120,19 @@ const river = readMapLine('0,0 30,12 80,20'); // a line written short, for a sma
 
 **Gives back:** The points. **Shown by:** [bilkent/bodies.js](../../examples/bilkent/bodies.js), [bilkent/country.js](../../examples/bilkent/country.js).
 
+## Terraces, banks and cuttings that a coarse height file has smoothed away
+
+`holdHeights` of `geometry/maps/held-heights.js` ([Parts](part.md)). The land of a height file held to what is known better: levels measured at single spots or along lines, as those of a terrace, a road or a car park that a file with a height every thirty metres has smoothed away. The land goes exactly through each of them, and back to the file's own heights away from them. Worker-safe.
+
+```js
+import { holdHeights } from 'roamwright/geometry/maps/held-heights.js';
+
+const heightAt = holdHeights((x, z) => 0.1 * x, [{ line: [[20, -30], [20, 30]], y: [-4, -3] }, { x: 60, z: 0, y: 6 }], { reach: 25 }); // prettier-ignore
+console.log(heightAt(20, -30), heightAt(60, 0), heightAt(-40, 0)); // -4, 6 and the file's own -4
+```
+
+**Gives back:** The land's height, metres. **Shown by:** [bilkent/levels.js](../../examples/bilkent/levels.js).
+
 ## The faults of a real place's map data found and put right
 
 `mendMapData` of `geometry/maps/map-check.js` ([Groups and places](place.md)). Map data looked over before anything is built of it. Every place has its faults: a river drawn uphill, a house in the water, a wall that crosses itself. `mendMapData` puts right what can be put right without guessing, leaves out what cannot, and tells both, so that the data's keeper can mend it at the source.

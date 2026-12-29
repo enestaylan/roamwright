@@ -8,7 +8,7 @@
  * ```
  *
  * @level matter
- * @need to add, turn and cross points held as [x, y, z] without Three.js
+ * @need to add, turn and cross points held as three numbers in a row, without Three.js
  * @module
  */
 

@@ -2,12 +2,13 @@
  * Looks at a page of `examples/` from given places and saves a still of each, with what the page logged and how it ran.
  *
  *   node scripts/page-looks.mjs <page> [look ...] [--out=looks] [--phone] [--size=1600x900] [--wait=4] [--frames[=free]] [--why]
- *     [--press=KeyM,Equal] [--tap=0.5,0.6] [--holds] [--profile] [--rain[=0.8]]
+ *     [--press=KeyM,Equal] [--tap=0.5,0.6] [--holds] [--profile] [--layers] [--load=90] [--rain[=0.8]]
  *
  * A look is what stands behind `#` or `?` of the page's address (`#view=park`, `?wet`), or, for a world of `createWorld`, a place
  * to stand and one to look at: `name:x,y,z>x,y,z@hour`, where `y` counts from the ground. `--frames` counts the frames of three seconds at
  * each look, and `--frames=free` does so without waiting for the screen, which tells what a frame costs, with the megabytes the page's scripts and
  * its shapes hold; `--why` beside it names the functions the longest of them was spent in. `--holds` tells each frame that took over 50 ms since the page opened, and which scripts in it did,
+ * `--load` is how many seconds it may take to stand, which on a busy Mac is long; `--layers` leaves out one after another of what the scene holds and tells what a frame costs less without it, the dearest first,
  * and `--profile` which functions the page's time went to until it stood and then at each look, those they call among them. `--phone` is a phone held upright. `--press` presses keys once the page stands, by their codes, and `--tap` taps (or clicks) at a
  * share of its width and height; the still is taken a second after. `--rain` lets it rain in such a world, 0 to 1 hard.
  */
@@ -26,7 +27,7 @@ if (!address) throw new Error('page-looks: name a page, as examples/small-world.
 const isPhone = 'phone' in flags,
   [width, height] = (flags.size ?? (isPhone ? '430x932' : '1600x900')).split('x').map(Number),
   out = flags.out ?? 'looks',
-  LOAD = 90000, // milliseconds a page may take to stand
+  LOAD = Number(flags.load ?? 90) * 1000, // milliseconds a page may take to stand
   settle = Number(flags.wait ?? 4) * 1000;
 mkdirSync(out, { recursive: true });
 
@@ -38,6 +39,50 @@ const site = spawn('python3', ['-u', 'scripts/serve.py', '0'], {
 });
 const told = new Set();
 let browser;
+
+// In the page: what a frame costs without each thing of the scene, things of one name together. Between two of them it is measured whole, for a card's clock wanders.
+async function costOfLayers(least = 0.15) {
+  const { bench } = window.ROAMWRIGHT,
+    leastOf = async () => {
+      await bench(4); // what was changed is taken up
+      const runs = [await bench(16), await bench(16), await bench(16)];
+      return runs.reduce((best, run) => (run.ms < best.ms ? run : best));
+    },
+    { scene, worldGroup = scene } = window.world,
+    layers = new Map();
+  const file = (thing, name) => {
+    const meshes = [];
+    thing.traverseVisible(part => part.isMesh && meshes.push(part));
+    if (meshes.length) layers.set(name, [...(layers.get(name) ?? []), ...meshes]);
+  };
+  const nameOf = thing => {
+    let inner = thing;
+    while (!inner.name && !inner.isMesh && inner.children.length) inner = inner.children[0];
+    return inner.name || [inner.material].flat()[0]?.name || `${inner.type} of ${[inner.material].flat()[0]?.type}`;
+  };
+  for (const group of new Set([scene, worldGroup]))
+    for (const child of group.children) if (child !== worldGroup) file(child, nameOf(child));
+  const costs = [],
+    begins = await leastOf();
+  let whole = begins;
+  for (const [name, meshes] of layers) {
+    const masks = meshes.map(({ layers: { mask } }) => mask);
+    for (const mesh of meshes) mesh.layers.disableAll();
+    const without = await leastOf();
+    meshes.forEach((mesh, i) => (mesh.layers.mask = masks[i]));
+    const after = await leastOf(),
+      gain = what => (whole[what] + after[what]) / 2 - without[what];
+    costs.push({ name, parts: meshes.length, ms: gain('ms'), draw: gain('draw'), tris: gain('tris') });
+    whole = after;
+  }
+  costs.sort((a, b) => b.ms - a.ms);
+  return [
+    `a frame: ${JSON.stringify(begins)}`,
+    ...costs
+      .filter(({ ms }) => ms > least)
+      .map(({ name, parts, ms, draw, tris }) => `  ${ms.toFixed(2)} ms, ${draw.toFixed(2)} of the script to hand over, ${Math.round(tris / 1000)} thousand faces: ${name} (${parts})`), // prettier-ignore
+  ];
+}
 
 // What a stretch of a cpu profile was spent in: the functions with the most time under them, in milliseconds, and how much of it was their own.
 function spentIn({ nodes, samples, timeDeltas }, [from, to] = [0, Infinity], count = 16) {
@@ -215,6 +260,9 @@ try {
         return `, scripts hold ${inMegabytes(performance.memory.usedJSHeapSize)} MB, shapes ${inMegabytes(held)} MB`;
       });
     writeFileSync(`${out}/${name}${isPhone ? '-phone' : ''}.jpg`, await page.screenshot({ type: 'jpeg', quality: 86 }));
+    if ('layers' in flags) {
+      console.log([`${name}:`, ...(await page.evaluate(costOfLayers))].join('\n'));
+    }
     if (isOpen && place) await tellTimes(name);
     if ('holds' in flags)
       for (const line of await page.evaluate(() =>

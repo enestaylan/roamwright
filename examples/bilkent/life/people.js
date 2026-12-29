@@ -16,6 +16,7 @@ import { guestsOutside } from '../coffee-house/people.js';
 import { STANDS } from '../data/coffee-house.js';
 import { INDOORS_HERE, STAFF_HERE, USUALLY_TAUGHT } from './indoors.js';
 import { SOUTH_INDOORS, USUALLY } from './indoors-south.js';
+import { HOME_LOOKS, childrenAtPlay } from '../lojmans/people.js';
 import { HEADSCARVES, campusOutdoors } from './outdoors.js';
 import { startRoads } from './roads.js';
 import { showShuttle } from './shuttle.js';
@@ -53,8 +54,10 @@ export const campusLife = (hour, flights, standing, lamps) =>
   createPlaceLife({
     ...{
       hour,
-      crowds: { ...CAMPUS_DRESS, lamps, clothes: CLOTHES },
+      // whoever lives in the staff's houses is met out of doors alone
+      crowds: { ...CAMPUS_DRESS, characters: [...STAFF_LOOKS, ...HOME_LOOKS], lamps, clothes: CLOTHES },
       outdoors: (groundAt, shuttle) => campusOutdoors(groundAt, shuttle, flights, standing()),
+      games: childrenAtPlay,
       houses: HOUSES_READ,
       beasts: BEASTS,
     },
