@@ -163,7 +163,7 @@ const surface = /* glsl */ `
         thrown = max(thrown, smoothstep(0.95, 0.3, length(off) + 0.7 * (patches - 0.5)));
       }
       float low = smoothstep(0.95, 0.25, vPlace.y + 0.9 * (0.5 - patches)) * smoothstep(0.25, 0.7, patches);
-      dust = clamp(dust + uDirt * mix(0.45, 1.0, years) * (0.05 * patches + 0.55 * low + 0.5 * thrown * (0.55 + 0.45 * cloud)) * (1.0 - 0.4 * uWet), 0.0, 0.8);
+      dust = clamp(dust + uDirt * mix(0.45, 1.0, years) * (0.05 * patches + 0.7 * low + 0.7 * thrown * (0.55 + 0.45 * cloud)) * (1.0 - 0.4 * uWet), 0.0, 0.8);
     }
     diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.14, 0.125, 0.105), dust); coatShare *= 1.0 - dust; bodyMetal *= 1.0 - dust;
   } else if (${is('trim')}) { diffuseColor.rgb = vec3(0.017, 0.017, 0.018); bodyRough = 0.62; diffuseColor.rgb += 0.012 * smoothstep(0.5, 0.15, vPlace.y); }

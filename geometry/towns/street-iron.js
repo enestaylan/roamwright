@@ -107,7 +107,7 @@ export const STREET_IRON = Object.freeze({
         }),
         beyond = by =>
           edge.map(([u, out], k) => {
-            const far = by();
+            const far = by(u, out);
             return [u + ways[k][0] * far, out + ways[k][1] * far];
           }),
         // a ring of faces from one line round the sheet to a wider one, which looks `up` where it begins and `down` where it ends
@@ -122,7 +122,8 @@ export const STREET_IRON = Object.freeze({
               [looks(k, then), looks(next, then), looks(k, first), looks(next, first)],
             );
           });
-      const bed = beyond(() => 0.1 + 0.2 * chance()),
+      const [one, two] = [chance() * 6, chance() * 6],
+        bed = beyond((u, out) => 0.13 + 0.045 * Math.sin(u * 3.3 + one) + 0.035 * Math.sin(out * 4.7 + two)), // poured by hand and rolled flat by wheels
         nose = beyond(() => NOSE);
       faces.use(SURFACE.asphalt, TAR, 0.9);
       ring(edge, bed, [0.012, 0.003], [0.98, 1]);
