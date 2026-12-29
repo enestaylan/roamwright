@@ -65,8 +65,11 @@ export const vehicleJobs = ({ list } = {}) => ({
   [JOBS.riders]: numbers => numbers.map(vehicleRider),
 });
 
+// What each pool was asked for already: the buses and the cars of one place have the same people in them, who take longer to make than all their vehicles.
+const ordered = new WeakMap();
+
 /**
- * Has a town's vehicles made by workers that do {@link vehicleJobs}.
+ * Has a town's vehicles made by workers that do {@link vehicleJobs}: each kind and each rider once, however often it is asked for.
  *
  * @param {ReturnType<typeof import('../../runtime/workers/pool.js').createPool>} pool The workers.
  * @param {object} [options]
@@ -76,13 +79,22 @@ export const vehicleJobs = ({ list } = {}) => ({
  *   `createVehicleFleet` (rendering/vehicles/vehicle-fleet.js) takes. What no worker could make is left out, and is made where it is used.
  */
 export async function orderVehicles(pool, { list, names = Object.keys(vehicleKinds(list)) } = {}) {
-  const run = (job, input) => pool.run(job, input).catch(() => null),
+  let own = ordered.get(pool);
+  if (!own) ordered.set(pool, (own = new Map()));
+  const run = (job, input, of) => {
+      const key = `${job} ${input}`,
+        has = own.get(key);
+      if (has && has.of === of) return has.made;
+      const made = pool.run(job, input).catch(() => (own.delete(key), null));
+      own.set(key, { of, made });
+      return made;
+    },
     kinds = Object.fromEntries(names.map(name => [name, vehicleKind(name, list)])),
     all = Array.from({ length: RIDERS }, (_, number) => number),
     shares = Array.from({ length: SEATING }, (_, i) => all.filter(number => number % SEATING === i));
   const [forms, rows] = await Promise.all([
-    Promise.all(names.map(name => run(JOBS.forms, name))),
-    Promise.all(shares.map(numbers => run(JOBS.riders, numbers))),
+    Promise.all(names.map(name => run(JOBS.forms, name, list))),
+    Promise.all(shares.map(numbers => run(JOBS.riders, numbers, null))),
   ]);
   const seated = [];
   shares.forEach((numbers, i) => numbers.forEach((number, at) => (seated[number] = rows[i]?.[at] ?? null)));

@@ -822,7 +822,7 @@ const line = [
 if (nearestPathPoint(road, 100, 60, 80, near)) near.d; // metres from the road
 ```
 
-**Gives back:** True on a hit. A miss leaves the result intact. **Shown by:** [istanbul-1580/ground.js](../../examples/istanbul-1580/ground.js), [istanbul-today/garden.js](../../examples/istanbul-today/garden.js).
+**Gives back:** True on a hit. A miss leaves the result intact. **Shown by:** [bilkent/car-parks.js](../../examples/bilkent/car-parks.js), [istanbul-1580/ground.js](../../examples/istanbul-1580/ground.js).
 
 ## How far a point is from a crag, a tower or a wall, for whatever must not fly into it
 
@@ -1288,7 +1288,8 @@ scene.add(cityMesh(faces, createCityMaterial(cityUniforms())));
 `facesSince` of `geometry/builder/faces-since.js`. The faces that a building adds to a kit which many things share, for whoever wants that one alone: to stop a flyer by what is drawn, to weigh it, to draw it again apart.
 
 ```js
-import { createHouseKit, createUnitShapes, domedHall } from 'roamwright';
+import { createHouseKit, createUnitShapes } from 'roamwright';
+import { domedHall } from 'roamwright/geometry/towns/domed-hall.js';
 import { facesSince } from 'roamwright/geometry/builder/faces-since.js';
 
 const houses = createHouseKit({ shapes: createUnitShapes() }),

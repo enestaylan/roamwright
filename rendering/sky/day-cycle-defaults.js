@@ -85,7 +85,7 @@ export const DEFAULT_DAY_CYCLE = {
     sheetSpan: 16,
     lift: 0.035,
     closedSky: [0.42, 0.2],
-    fewer: null,
+    fewer: [0.545, 0.285], // an open sky's threshold, scaled and raised: a fair day has a few clouds, a closing sky all of them
     sun: 0.86,
     dusk: 0.8,
     moon: 0.13,
