@@ -1,4 +1,4 @@
-/** What a large house may have on its outside: bays cut into its walls, windows each with words of its own, blind strips, blades, a round roof with houses on it, a fire stair, sails and pavilions. */
+/** What a large house may have on its outside: bays cut into its walls, windows each with words of its own, blind strips, blades, a round roof with houses on it, fire stairs, bars before windows, solar panels, sails and pavilions. */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { GB } from '../geometry/builder/builder.js';
@@ -7,8 +7,10 @@ import { readBuilding } from '../geometry/premises/building-plan.js';
 import { buildOutside } from '../geometry/premises/building-outside.js';
 import { planFront } from '../geometry/premises/front-plan.js';
 import { bayedOutline } from '../geometry/premises/wall-bays.js';
-import { fireStair } from '../geometry/props/fire-stair.js';
+import { fireStair, spiralFireStair } from '../geometry/props/fire-stair.js';
 import { roundPavilion, shadeSail } from '../geometry/props/shade-parts.js';
+import { sunPanels } from '../geometry/props/sun-panels.js';
+import { windowGrille } from '../geometry/props/window-grille.js';
 
 const near = (a, b, off = 1e-6) => assert.ok(Math.abs(a - b) <= off, `${a} is not ${b}`),
   OUTLINE = [[0, 0], [0, 10], [30, 10], [30, 0]], // prettier-ignore
@@ -62,6 +64,31 @@ test('a barrel roof rises over its middle and hangs over its long sides, and wha
   const towers = outsideOf({ roof: { ...roof, houses: [{ at: [10, 5], wide: 3, deep: 3, high: 4 }] } });
   assert.ok(towers[1][1] > ys[1] + 1.5);
   assert.throws(() => outsideOf({ outline: [[0, 0], [0, 10], [15, 14], [30, 10], [30, 0]], roof })); // prettier-ignore
+});
+
+test('a gabled roof has a ridge the way it is told, and may lie behind a parapet', () => {
+  near(barrelHeight(5, 10, 2, true), 2);
+  near(barrelHeight(2.5, 10, 2, true), 1);
+  const roof = { kind: 'gable', rise: 2, eave: 0.5, over: 0.2 },
+    along = outsideOf({ roof }),
+    across = outsideOf({ roof: { ...roof, along: [0, 1] } });
+  near(along[1][1], 5, 0.02);
+  assert.ok(along[2][1] > 10.4 && across[0][1] > 30.4 && across[2][1] < 10.4);
+  const crown = { kind: 'parapet', high: 2.6 },
+    front = { windows: null, crown };
+  near(outsideOf({ front, roof })[1][1], 5, 0.02);
+  assert.ok(outsideOf({ front, roof: { ...roof, eave: -0.3, over: -0.3, parapet: true } })[1][1] > 5.5);
+});
+
+test('a winding fire stair, bars and solar panels keep to the room they are told', () => {
+  const stair = partOf(into => spiralFireStair(into, { floors: 3, each: 3, wide: 2 }));
+  assert.equal(stair.joints.landings.length, 3);
+  assert.ok(stair.bounds[0][0] > -1.35 && stair.bounds[0][1] < 1.35 && stair.bounds[2][0] > -0.3 && stair.bounds[2][1] < 2.2);
+  const grille = partOf(into => windowGrille(into, { wide: 2, high: 1.5, off: 0.1, bulge: 0.2 })).bounds;
+  near(grille[2][1], 0.3, 0.03);
+  assert.ok(grille[0][0] > -1.05 && grille[1][1] < 1.55);
+  const { bounds, joints } = partOf(into => sunPanels(into, { across: 4, rows: 3 }));
+  assert.ok(bounds[0][1] < 2.2 && bounds[1][0] > -0.01 && joints.middle);
 });
 
 test('a fire stair has a landing at every floor, and sails and pavilions are as high as they are told', () => {

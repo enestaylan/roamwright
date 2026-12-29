@@ -3607,9 +3607,9 @@ lookoutBasket(into, { at: standing(0, 17, 0), wide: 2.6 }); // its floor sevente
 sternSweep(into, { from: [0, 3.4, 8], to: [0, -0.8, 13] }); // from the helmsman's hands to under the water
 ```
 
-## A low curved roof over a hall, a school, a dormitory or a station
+## A low curved roof over a hall, a school, a dormitory or a station, or a gabled one with a ridge
 
-`layBarrelRoof` of `geometry/premises/barrel-roof.js`. A roof that curves over a house from one long side to the other: a low vault of sheets on eaves, its ends closed over the walls. Told in a plan as `roof: { kind: 'barrel', rise: 1.6, eave: 0.8 }` (docs/walk-in-buildings.md); over each four-sided piece of the top storey it runs along the longer side. Worker-safe.
+`layBarrelRoof` of `geometry/premises/barrel-roof.js`. A roof that goes over a house from one long side to the other, its ends closed over the walls: a low vault of sheets, or with a ridge two slopes of tiles. Told in a plan as `roof: { kind: 'barrel', rise: 1.6, eave: 0.8 }` or `{ kind: 'gable', ... }` (docs/walk-in-buildings.md); over each four-sided piece of the top storey it runs along the longer side, or the way it is told. Worker-safe.
 
 ```js
 import { CityFaces, SURFACE } from 'roamwright/geometry/builder/city-surface.js';
@@ -3618,6 +3618,7 @@ import { layBarrelRoof } from 'roamwright/geometry/premises/barrel-roof.js';
 const faces = new CityFaces();
 faces.use(SURFACE.metal, [0.05, 0.05, 0.05], 0.3);
 layBarrelRoof(faces, [[0, 0], [0, 9], [30, 9], [30, 0]], { top: 12, rise: 1.4, eave: 0.7, ends: { surface: SURFACE.render, colour: [0.7, 0.7, 0.68] } });
+layBarrelRoof(faces, [[0, 0], [0, 9], [6, 9], [6, 0]], { top: 12, rise: 1.4, ridged: true, along: [1, 0] }); // two slopes, the ridge across the shorter house
 ```
 
 ## A low wall of piled stones round a yard or beside a lane, or an iron gate in one
@@ -7106,14 +7107,15 @@ const plan = { name: 'house', storeys: [{ height: 3.4, rooms: { name: 'hall', th
 
 ## An escape stair of steel on the back or the gable of a house of today
 
-`fireStair` of `geometry/props/fire-stair.js`. A stair of steel on the outside of a house, by which its floors are left when it burns: flights to and fro between landings, each landing at a floor's height before its door, in a cage of four posts with rails.
+`fireStair` of `geometry/props/fire-stair.js`. A stair of steel on the outside of a house, by which its floors are left when it burns: flights to and fro between landings, each landing at a floor's height before its door, in a cage of four posts with rails; or, where there is only a slot in the wall for it, one that winds round a post.
 
 ```js
 import { GeometryBuilder } from 'roamwright';
-import { fireStair } from 'roamwright/geometry/props/fire-stair.js';
+import { fireStair, spiralFireStair } from 'roamwright/geometry/props/fire-stair.js';
 
 fireStair(new GeometryBuilder(), { floors: 5, each: 2.9, color: 0xa8322c }); // five floors, painted red
 fireStair(new GeometryBuilder(), { floors: 3, each: 3.2, wide: 5, barred: true }); // with upright bars from top to foot
+spiralFireStair(new GeometryBuilder(), { floors: 4, each: 2.9, wide: 2 }); // in a slot two metres broad
 ```
 
 ## An exercise bicycle, a cable machine, a pile of mats, a mirror along a wall, a trophy
@@ -7402,6 +7404,18 @@ import { shipLines } from 'roamwright/geometry/ships/ship-lines.js';
 
 const into = new GeometryBuilder(), lines = shipLines({ L: 16, beam: 3.8, draught: 2.4, waist: 2 });
 hullShells(into, { lines, clusters: 60, along: [-11, 11], up: [-1, 0.4] });
+```
+
+## Bars before the windows of a ground floor
+
+`windowGrille` of `geometry/props/window-grille.js`. Bars before a window of a ground floor: upright rods between two rungs, flat or bulging out below as where a box of flowers stands behind them.
+
+```js
+import { GeometryBuilder } from 'roamwright';
+import { windowGrille } from 'roamwright/geometry/props/window-grille.js';
+
+windowGrille(new GeometryBuilder(), { wide: 2, high: 1.6 }); // white, bulging
+windowGrille(new GeometryBuilder(), { wide: 1, high: 1.4, bulge: 0, color: 0x1b1c1d });
 ```
 
 ## Beams of light that stream out of a hand, a lamp, a gem or a gate, or tongues of cold fire along something
@@ -9927,6 +9941,18 @@ scene.add(snow);
 function frame(seconds) {
   snow.position.x = (snow.position.x + seconds * 7) % 20;
 }
+```
+
+## Solar panels on a roof or in a field
+
+`sunPanels` of `geometry/props/sun-panels.js`. Panels that make current of the sun, on a flat roof or in a field: rows of dark glass in frames of metal, tilted a little on low feet.
+
+```js
+import { GeometryBuilder } from 'roamwright';
+import { sunPanels } from 'roamwright/geometry/props/sun-panels.js';
+
+sunPanels(new GeometryBuilder(), { across: 6, rows: 2 });
+sunPanels(new GeometryBuilder(), { across: 12, rows: 5, tilt: 0.5, apart: 2.4 }); // in a field
 ```
 
 ## Somebody in a costume with a big soft head

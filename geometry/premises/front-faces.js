@@ -99,7 +99,7 @@ function buildWindow(faces, hole, wall, seed, floor) {
  *   what each of its storeys has for a wall (`own`), the stretches of its top that are `bare` (`{ from, to }` metres, the whole of it if not said), its `number`, and `words`: what `planFront` takes, and
  *   `base`: `{ high, surface, colour, out }`, its foot, counted from the first floor over the cellars;
  *   `bands`: `{ low, high, surface, colour, out, storeys, under }`, one along each floor, from `low` to `high` metres over it, and along `under` of the cellars where the land falls away from them;
- *   `piers`: `{ every, width, out, surface, colour, from, to, ends }`, upright, from storey `from` to `to`; `fins` the same, thin;
+ *   `piers`: `{ every, width, out, surface, colour, from, to, ends, over }`, upright, from storey `from` to `to`, none where a door is, or with `over` from the top of the door up; `fins` the same, thin;
  *   `louvres`: `{ every, low, high, deep, thick, out, surface, colour }`, level blades across the whole front, before its windows too, from `low` metres over the first floor to `high`;
  *   `lean`: radians, how far it leans outward as it rises (`leaning-fronts.js`);
  *   `crown`: `{ kind: 'parapet' | 'eave' | 'none', high, out, surface, colour }`.
@@ -144,15 +144,18 @@ export function buildFront(faces, front, { foot, crowned = true, pierTop = Infin
   }
   const upright = (piers, sides) => {
     if (!piers) return;
-    const { every = 6, width = 0.5, out = 0.25, from: first = 0, to: last = Infinity, ends = true, surface = wall.surface, colour = wall.colour, wear = 0.4 } = piers, // prettier-ignore
+    const { every = 6, width = 0.5, out = 0.25, from: first = 0, to: last = Infinity, ends = true, over = false, surface = wall.surface, colour = wall.colour, wear = 0.4 } = piers, // prettier-ignore
       count = Math.max(1, Math.round(length / every)),
       low = first === 0 ? foot : levels[Math.min(levels.length - 1, lowest + first)],
       high = Math.min(pierTop, last === Infinity ? top : levels[Math.min(levels.length - 1, lowest + last)]);
     paintedWith(faces, { surface, colour, wear }, own);
     for (let i = ends ? 0 : 1; i <= count - (ends ? 0 : 1); i++) {
       const u = Math.min(length - width / 2, Math.max(width / 2, (length * i) / count));
-      if (holes.some(({ kind, u0, u1, v0, v1 }) => kind === 'door' && u0 < u + width / 2 && u1 > u - width / 2 && v0 < high && v1 > low)) continue; // prettier-ignore
-      faces.slab([u - width / 2, u + width / 2], [low, high], [0, out], sides);
+      const doors = holes.filter(
+        ({ kind, u0, u1, v0, v1 }) => kind === 'door' && u0 < u + width / 2 && u1 > u - width / 2 && v0 < high && v1 > low,
+      );
+      if (doors.length && !over) continue;
+      faces.slab([u - width / 2, u + width / 2], [Math.max(low, ...doors.map(({ v1 }) => v1 + 0.08)), high], [0, out], sides);
     }
   };
   upright(words.piers, SIDE.noBack);

@@ -122,7 +122,7 @@ export function buildOutside(building) {
     painted = new CityFaces(),
     panes = [],
     last = storeys.length - 1,
-    isSloping = roof.kind !== 'flat', // pitched, or a barrel
+    isSloping = roof.kind !== 'flat', // pitched, a barrel or with gables
     leans = leansOf(fronts),
     strips = []; // of the flat roof over walls that lean out: where it lies and how high
   for (const front of fronts) {
@@ -130,7 +130,7 @@ export function buildOutside(building) {
       first = front.storeys[0],
       { frame } = wallFrame(front.from, front.to, 0),
       own = walls.filter(wall => wall.front === front),
-      isUnder = isSloping && front.storeys.includes(last);
+      isUnder = isSloping && !roof.parapet && front.storeys.includes(last); // no crown stands under an eave
     buildFront(faces, front, {
       foot: first ? storeys[first].y - (grounded ? FOOTING : SLAB) : base - FOOTING,
       crowned: !isUnder,
@@ -197,7 +197,12 @@ export function buildOutside(building) {
       else {
         const { surface = 'render', colour = UNDERSIDE.colour, wear = 0.3 } = roof.ends ?? {};
         use(faces, roof);
-        layBarrelRoof(faces, piece, { ...roof, top, ends: { surface: SURFACE[surface], colour: C(colour), wear } });
+        layBarrelRoof(faces, piece, {
+          ...roof,
+          ridged: roof.kind === 'gable',
+          top,
+          ends: { surface: SURFACE[surface], colour: C(colour), wear },
+        });
       }
     }
     // flat felt over the rest, but where a room says its ceiling is open
