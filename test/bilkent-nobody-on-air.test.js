@@ -29,7 +29,7 @@ import { spotsOnGround } from '../motion/towns/spots-on-ground.js';
 import { drawnSurfaces } from './drawn-surfaces.js';
 
 const OFF = 0.03, // metres a seat, a sole or whoever lies may be off what is drawn under them
-  CAMPUS = { x0: -180, z0: -345, x1: 320, z1: 380 },
+  CAMPUS = { x0: -430, z0: -480, x1: 340, z1: 450 }, // as far as anybody walks
   SEATED = { sit: 0.17, ground: 0.27, cross: 0.27, lie: 0.27, prone: 0.27 }, // how far before their spot the hips are
   RESTING = new Set([...Object.keys(SEATED), 'lean']);
 

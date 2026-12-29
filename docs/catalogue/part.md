@@ -9414,6 +9414,23 @@ wornBy({ ...student, hairStyle: 'bald' }, 7); // the look with its choices: unde
 
 **Gives back:** What each has over the look: `faceSeed` (person-of.js), `hairStyle`, `beard`, `stubble`, `has`, and as `person` how old the face is and how broad its neck, which is one for all of them: the same collar goes round it. **Shown by:** [bilkent/life/people.js](../../examples/bilkent/life/people.js).
 
+## People on the pavements of a real map's roads, and over them where they are crossed
+
+`roadsideWays` of `motion/towns/roadside-ways.js`. The pavements of a real map's roads as ways one walks: along every kerb that has a pavement behind it, over the mouths of side roads and car parks, over the road where it is crossed, and on to the paths that end close by. So a place has people everywhere its roads go, not only where its map draws a path. Worker-safe.
+
+```js
+import { roadsideWays } from 'roamwright/motion/towns/roadside-ways.js';
+
+const walk = { width: 2 },
+  ways = roadsideWays({
+    sides: [{ line: [[0, 0], [80, 0]], kind: { walk } }, { line: [[80, 6], [0, 6]], kind: { walk } }], // as `dressKerbs` gives them, the pavement to the right
+    crossings: [{ x: 40, z: 3, over: [0, 1], half: 3 }],
+    paths: [{ line: [[20, 30], [20, 10]] }],
+  }); // for `createPlacePeople`
+```
+
+**Gives back:** The ways, those that meet joined. **Shown by:** [bilkent/life/outdoors.js](../../examples/bilkent/life/outdoors.js).
+
 ## People round a fire who talk with one another, without a crowd or a film
 
 `settleToTalk` of `motion/people/fireside-talk.js`. People who sit in a round and talk: each looks from one to another, nods, and raises a hand when it is their turn. For figures that sit there already and do nothing else, as those far off round a camp's hearth; one that a crowd or a film moves has its own ways.
