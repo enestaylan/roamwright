@@ -22,7 +22,16 @@ export const BEFORE_DOOR = 1.3;
 const DOORSTEP = 0.75; // metres behind a door at which one is gone
 
 /**
- * @param {object} o The ways, doors and ground of `createPlacePeople`, with its stays, queues and obstacles where given.
+ * @param {object} o As for `createPlacePeople`.
+ * @param {Parameters<typeof footNet>[0]} o.ways Footpaths in metres, joined where they share a point.
+ * @param {object[]} o.doors Entrances and open ends of paths, in metres.
+ * @param {import('./place-spots.js').Stay[]} [o.stays=[]] Places to fit to the ground.
+ * @param {object[]} [o.queues=[]] Lines from the counter back, in metres.
+ * @param {(x: number, z: number) => number} o.heightAt Ground or step height in metres.
+ * @param {(x: number, z: number) => boolean} [o.isFree] Where a walker can stand.
+ * @param {{ x: number, z: number, r: number }[]} [o.blocks=[]] Obstacles by centre and radius in metres.
+ * @param {?ReturnType<typeof import('./kept-free.js').keepFree>} [o.free=null] Ground temporarily kept clear.
+ * @param {{ queue: { apart: number, most: number } }} [o.manners] Required with queues, giving the spacing in metres and maximum number of people in line (`PLACE_PEOPLE`).
  * @returns {object} The routes and their destinations, the middle of the place and how far it reaches.
  */
 export function layPlaces({ ways, doors, stays = [], queues = [], heightAt, isFree, blocks = [], free = null, manners }) {
