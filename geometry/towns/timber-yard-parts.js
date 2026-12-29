@@ -81,7 +81,7 @@ export const logStack = placedPart(
           lay(from, each, thick * 0.98, shaded(bark, own.vary, chance));
           if (own.burnt && chance() < own.burnt) {
             const reach = Math.min(each, 0.24 + 1.7 * chance());
-            lay(from + each - reach, reach + 0.01, thick, shaded(char, 0.32, chance)); // a little out of the bark it has eaten
+            lay(from + each - reach, reach + 0.01, thick * 1.03, shaded(char, 0.32, chance)); // a little out of the bark it has eaten
           }
         }
     });

@@ -15,6 +15,7 @@
  */
 
 import { createViewerRest } from '../../motion/visitor/viewer-rest.js';
+import { isInReach } from '../../math/numbers/kept-in-reach.js';
 
 /** Metres either side of a settlement's range within which its version is kept as it is. */
 export const SWITCH_MARGIN = 40;
@@ -62,7 +63,7 @@ export function createSettlementSwitch({
       }
       if (settlement.detail)
         for (const c of settlement.detail)
-          c.m.visible = !settlement.town.isFar && Math.hypot(camera.position.x - c.x, camera.position.z - c.z) - c.r < c.far;
+          c.m.visible = !settlement.town.isFar && isInReach(c.m.visible, Math.hypot(x - c.x, z - c.z) - c.r, c.far);
     }
     for (const fn of watchers) fn();
   }

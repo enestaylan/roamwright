@@ -256,7 +256,7 @@ function foredeck(gb, lines, y, tone) {
     (cu, cv) => {
       const z = lerp(-L * 0.99, -L * 0.55, cu), // short of the stem: a sheet of no width has no normal
         [x, , zz] = lines.frame(z, lines.uAt(z, y));
-      return [lerp(x, -x, cv) * 0.97, y - 0.004, zz];
+      return [lerp(x, -x, cv) * 0.97, y - 0.04, zz];
     },
     tone,
   );

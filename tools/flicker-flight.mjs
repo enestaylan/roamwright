@@ -1,12 +1,14 @@
 /**
  * Finds what flickers in the picture of a world's page: at each look it holds the page still, moves the eye by a millimetre a frame and counts the dots that change back
- * and forth, as two faces in one plane do, a shadow that shimmers, or a grating that crawls. What only moves with the eye changes one way and is not counted.
+ * and forth, as two faces in one plane do, a shadow that shimmers, or a grating that crawls. What only slides past with the eye comes and goes over several frames and is not counted.
  *
- *   node tools/flicker-flight.mjs <page> [look ...] [--views] [--rooms] [--planes] [--lines] [--most=40] [--shows=<names>] [--out=flickers] [--root=<engine>] [--size=1280x720] [--steps=14] [--step=0.001] [--wait=5]
+ *   node tools/flicker-flight.mjs <page> [look ...] [--views] [--rooms] [--sun] [--planes] [--lines] [--most=40] [--shows=<names>] [--out=flickers] [--root=<engine>] [--size=1280x720] [--level=high] [--steps=14] [--step=0.001] [--wait=5]
  *
  * A look is `name:x,y,z>x,y,z@hour`, where `y` counts from the ground, or `#view=name`, or `?hour=12#view=name` where the page is opened anew; `--views` takes every
- * view the world names, `--rooms` the middle of every room of the houses that stand there. `--root` serves another copy of the engine, for a before and an after. For each look it saves the
+ * view the world names, `--rooms` every room of the houses one walks into, where the page tells them as `window.premises`. `--root` serves another copy of the engine, for a before and an after. For each look it saves the
  * still, the same with the dots that flicker in red, and tells the largest places with what lies there; twice, `still` for a camera that rests and `moving` for one that moves.
+ * With `--sun` a third time, `sun`: the camera rests and the hour goes on, for the edges of shadows that crawl or jump.
+ * The page is held at `--level` and does not fit itself to the machine: two flights are alike only where the line of each look names the same level and size.
  * A page that does not tell its world as `window.world` says with `--shows='renderer, scene, camera, ground: groundAt'` what its own script calls these.
  * `--planes` also lists the faces about the eye, 90 metres round, that lie over each other in one plane (geometry/meshes/one-plane.js), those a picture of one moment may not show;
  * with `--lines` these are told by the lines of code that built them, where the page itself did so with a `GB` and no worker.
@@ -25,7 +27,8 @@ const words = process.argv.slice(2),
   root = flags.root ? resolve(flags.root) : fileURLToPath(new URL('../', import.meta.url)),
   out = flags.out ?? 'flickers',
   [width, height] = (flags.size ?? '1280x720').split('x').map(Number),
-  LOAD = 240000; // milliseconds a page may take to stand
+  LOAD = 240000, // milliseconds a page may take to stand
+  STANDS = 60000; // and what lies about a look, once one is there
 if (!address) throw new Error('flicker-flight: name a page, as examples/small-world.html');
 mkdirSync(out, { recursive: true });
 
@@ -52,7 +55,31 @@ function looksOfWorld({ ofViews, ofRooms }) {
         eye: [eye[0], (level ?? ground(eye[0], eye[2])) + eye[1], eye[2]],
         aim: [look[0], (level ?? ground(eye[0], eye[2])) + look[1], look[2]],
       });
-  if (ofRooms) for (const each of window.roomLooks?.() ?? []) found.push(each);
+  if (ofRooms)
+    for (const { building } of window.premises?.buildings ?? []) {
+      const { name, at, turn = 0, y, rooms } = building,
+        stood = ([px, pz], up) => [
+          at[0] + px * Math.cos(turn) + pz * Math.sin(turn),
+          up,
+          at[1] - px * Math.sin(turn) + pz * Math.cos(turn),
+        ];
+      for (const { name: called, parts, over, y: floor, isSky } of rooms) {
+        // its largest part, as [least x, least z, metres wide, metres deep]
+        const [[x0, z0, wide, deep]] = parts
+          .map(part => [0, 1].map(axis => part.map(point => point[axis])))
+          .map(([xs, zs]) => [Math.min(...xs), Math.min(...zs), Math.max(...xs) - Math.min(...xs), Math.max(...zs) - Math.min(...zs)])
+          .sort((a, b) => b[2] * b[3] - a[2] * a[3]);
+        if (isSky || over || wide * deep < 6) continue;
+        // from near one end of its middle line down to the other
+        const from = [x0 + wide * (wide > deep ? 0.25 : 0.5), z0 + deep * (wide > deep ? 0.5 : 0.25)],
+          to = [x0 + wide * (wide > deep ? 0.9 : 0.5), z0 + deep * (wide > deep ? 0.5 : 0.9)];
+        found.push({
+          name: `${name}-${called}-${found.length}`.replace(/[^\w-]+/g, '-'),
+          eye: stood(from, y + floor + 1.65),
+          aim: stood(to, y + floor + 1.1),
+        });
+      }
+    }
   return found;
 }
 
@@ -69,14 +96,14 @@ function standAt({ eye, aim, hour, isOverGround }) {
 }
 
 // In the page: draws a few frames and measures how much each dot goes back and forth.
-function measure({ steps, step }) {
-  const { camera, picture, renderer, scene } = window.world,
+function measure({ steps, step, isPassing = false }) {
+  const { camera, picture, renderer, scene, sky } = window.world,
     gl = renderer.getContext(),
     [wide, high] = [gl.drawingBufferWidth, gl.drawingBufferHeight],
     size = wide * high,
     draw = () => (picture ? picture.draw(1 / 60) : renderer.render(scene, camera)),
     pixels = new Uint8Array(size * 4),
-    [first, last, sum] = [new Float32Array(size), new Float32Array(size), new Float32Array(size)],
+    [last, came, sum] = [new Float32Array(size), new Float32Array(size), new Float32Array(size)], // `came`: by how much a dot changed in the frame before
     { x, y, z } = camera.position,
     side = [camera.matrixWorld.elements[0], camera.matrixWorld.elements[2]],
     ahead = [camera.matrixWorld.elements[8], camera.matrixWorld.elements[10]];
@@ -86,13 +113,16 @@ function measure({ steps, step }) {
     const far = i * step;
     camera.position.set(x + side[0] * far - ahead[0] * far * 0.7, y + far * 0.4, z + side[1] * far - ahead[1] * far * 0.7);
     camera.updateMatrixWorld();
+    if (isPassing) sky.update(1 / 60);
     draw();
     gl.bindFramebuffer(gl.FRAMEBUFFER, null);
     gl.readPixels(0, 0, wide, high, gl.RGBA, gl.UNSIGNED_BYTE, pixels);
     for (let p = 0; p < size; p++) {
       const light = pixels[p * 4] * 0.3 + pixels[p * 4 + 1] * 0.59 + pixels[p * 4 + 2] * 0.11;
-      if (i === 0) first[p] = light;
-      else sum[p] += Math.abs(light - last[p]);
+      const goes = i === 0 ? 0 : light - last[p];
+      // what turns round from one frame to the next flickers; print or a joint that slides past the dot comes and goes over several
+      if (goes * came[p] < 0) sum[p] += Math.min(Math.abs(goes), Math.abs(came[p]));
+      came[p] = goes;
       last[p] = light;
     }
     if (i === 0) still = pixels.slice();
@@ -101,17 +131,16 @@ function measure({ steps, step }) {
   camera.updateMatrixWorld();
   // blocks of 16 dots a side in which many go back and forth, those next to each other as one place
   const SIDE = 16,
-    LOUD = 60, // of 255, all its ways there and back taken together: what the smoothing of a picture leaves is under it
+    LOUD = (60 / 14) * steps, // of 255, all its turns taken together: what the smoothing of a picture leaves is under it
     MANY = 14,
     [columns, rows] = [Math.ceil(wide / SIDE), Math.ceil(high / SIDE)],
     [dots, loud] = [new Uint16Array(columns * rows), new Float32Array(columns * rows)];
   let all = 0;
   for (let p = 0; p < size; p++) {
-    const back = sum[p] - Math.abs(last[p] - first[p]);
-    if (back < LOUD) continue;
+    if (sum[p] < LOUD) continue;
     const block = Math.floor(Math.floor(p / wide) / SIDE) * columns + Math.floor((p % wide) / SIDE);
     dots[block]++;
-    loud[block] += back;
+    loud[block] += sum[p];
     all++;
     still[p * 4] = 255;
     still[p * 4 + 1] = still[p * 4 + 2] = 0;
@@ -206,17 +235,56 @@ function noteLines({ prototype }) {
 }
 
 async function planesNear({ round, least }) {
-  const [{ createPlaneFinder }, { Matrix4, Vector3 }] = await Promise.all([import('/geometry/meshes/one-plane.js'), import('three')]),
-    { camera, scene } = window.world,
+  const [{ createPlaneFinder }, { BufferAttribute, BufferGeometry, Matrix4, Vector3 }] = await Promise.all([
+      import('/geometry/meshes/one-plane.js'),
+      import('three'),
+    ]),
+    { camera, renderer, scene } = window.world,
+    gl = renderer.getContext(),
     finder = createPlaneFinder({ reach: round, least }),
     eye = camera.position,
     [corner, whole, own] = [new Vector3(), new Matrix4(), new Matrix4()];
   let [bodies, unread] = [0, 0];
   scene.updateMatrixWorld();
+  // The pieces of a batch (rendering/batches/piece-batch.js) that are shown near by, a town's houses above all: they lie on the card alone and are read back from it.
+  function* piecesOf(batch) {
+    for (const piece of batch.pieces) {
+      if (!piece?.shown || (piece.view && !camera.layers.test(piece.view.layers))) continue;
+      if (piece.sphere.center.distanceTo(eye) - piece.sphere.radius > round) continue;
+      const geometry = new BufferGeometry();
+      for (const [name, Type, size, normalized] of batch.layout) {
+        if (!['position', 'color', 'aPaint', 'aKind'].includes(name)) continue;
+        const array = new Type(piece.vertexCount * size);
+        gl.bindBuffer(gl.COPY_READ_BUFFER, batch.geometry.attributes[name].buffer);
+        gl.getBufferSubData(gl.COPY_READ_BUFFER, piece.vertexStart * size * Type.BYTES_PER_ELEMENT, array);
+        geometry.setAttribute(name, new BufferAttribute(array, size, normalized));
+      }
+      if (batch.geometry.index) {
+        const index = new Uint32Array(piece.count);
+        if (!batch.quadFaces) {
+          gl.bindBuffer(gl.COPY_READ_BUFFER, batch.geometry.index.buffer);
+          gl.getBufferSubData(gl.COPY_READ_BUFFER, piece.start * 4, index);
+        }
+        const whole = [0, 1, 2, 1, 3, 2];
+        geometry.setIndex(
+          new BufferAttribute(
+            index.map((at, i) => (batch.quadFaces ? Math.floor(i / 6) * 4 + whole[i % 6] : at - piece.vertexStart)),
+            1,
+          ),
+        );
+      }
+      gl.bindBuffer(gl.COPY_READ_BUFFER, null);
+      yield geometry;
+    }
+  }
   scene.traverseVisible(body => {
     if (!body.isMesh || body.isSkinnedMesh || !camera.layers.test(body.layers)) return;
-    const { geometry } = body,
-      { position, color, kind, paint } = geometry.attributes,
+    if (body.parent?.isPieceBatch) return; // the same pieces in another material
+    if (body.isPieceBatch) for (const geometry of piecesOf(body)) take(body, geometry);
+    else take(body, body.geometry);
+  });
+  function take(body, geometry) {
+    const { position, color, aKind: kind = geometry.attributes.kind, aPaint: paint = geometry.attributes.paint } = geometry.attributes,
       materials = [body.material].flat(),
       [material] = materials;
     if (position && !(position.array ?? position.data?.array)) return void unread++;
@@ -226,7 +294,8 @@ async function planesNear({ round, least }) {
       material.transparent ||
       material.alphaTest ||
       !material.depthWrite ||
-      !material.colorWrite
+      !material.colorWrite ||
+      / shadow$/.test(body.name) // drawn into the shadow map alone (crowd-skinning.js)
     )
       return;
     const { index, drawRange } = geometry,
@@ -290,7 +359,7 @@ async function planesNear({ round, least }) {
         bodies++;
       }
     }
-  });
+  }
   // what lies under the ground is not seen
   const { ground } = window.world,
     pairs = finder.find().filter(({ at: [x, y, z] }) => !ground || y > ground(x, z) - 0.02);
@@ -332,11 +401,15 @@ try {
     });
   const open = async to => {
       await page.goto('about:blank');
-      await page.goto(base + address + to, { timeout: LOAD });
+      const asked = new URL(address + to, base);
+      asked.searchParams.set('quality', level);
+      await page.goto(asked.href, { timeout: LOAD });
       await page.waitForFunction(() => window.world?.loop && document.querySelector('canvas')?.width > 300, null, { timeout: LOAD });
       await page.waitForFunction(() => !window.world.title?.isOpen(), null, { timeout: LOAD }); // while it loads a title lies over it
+      await page.evaluate(() => window.world.quality?.hold?.('flight', true)); // on a busy machine it would draw smaller, and two flights could not be compared
       await page.waitForTimeout(3000);
     },
+    level = flags.level ?? 'high',
     settle = Number(flags.wait ?? 5) * 1000,
     [steps, step] = [Number(flags.steps ?? 14), Number(flags.step ?? 0.001)];
   const toldPairs = new Set();
@@ -346,12 +419,26 @@ try {
     isOpen = true;
     if (place) await page.evaluate(standAt, place);
     await page.waitForTimeout(settle);
+    // what the world raises by its frames stands, near things as near ones, before a dot is counted
+    await page
+      .waitForFunction(() => document.querySelector('canvas').dataset.settled !== 'false', null, { timeout: STANDS })
+      .catch(() => console.log(`${name}: not all of it stands after ${STANDS / 1000} s`));
+    const drawn = await page.evaluate(() => {
+      const { width, height } = document.querySelector('canvas');
+      return `${window.world.quality?.levelNow?.() ?? 'its own level'}, ${width} x ${height}`;
+    });
     if (!place) await page.evaluate(() => (window.world.visitor?.end?.(), window.world.views?.leave?.()));
     await page.evaluate(() => window.holdFrames(true));
     if (place) await page.evaluate(standAt, place); // the page's own walker may have moved the eye since
     writeFileSync(`${out}/${name}.jpg`, await page.screenshot({ type: 'jpeg', quality: 88 }));
-    for (const [kind, far] of Object.entries({ still: 0, moving: step })) {
-      const { share, places, marked } = await page.evaluate(measure, { steps, step: far });
+    const kinds = [
+      { kind: 'still', step: 0 },
+      { kind: 'moving', step },
+      ...('sun' in flags && (await page.evaluate(() => !!window.world.sky?.update)) ? [{ kind: 'sun', step: 0, isPassing: true }] : []),
+    ];
+    console.log(`${name}: ${drawn}`);
+    for (const { kind, ...asked } of kinds) {
+      const { share, places, marked } = await page.evaluate(measure, { steps, ...asked });
       writeFileSync(`${out}/${name}-${kind}.jpg`, Buffer.from(marked.split(',')[1], 'base64'));
       console.log(`${name}, ${kind}: ${(share * 100).toFixed(3)} % of the picture goes back and forth, in ${places.length} places`);
       if (!places.length) continue;

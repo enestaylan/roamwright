@@ -254,6 +254,8 @@ The ground's levels go by its shape too: a chunk whose triangles would miss the 
 
 A river's banks keep the fine ground further than the open land does (`geometry/land/held-lines.js`): in a coarse mesh the shore jumps, then the river falls dry in stretches.
 
+What is shown by its distance alone goes through `isInReach`, which keeps it 5 % beyond its reach, so nothing comes and goes at the edge. A pattern in a shader fades, its relief too, before its period is a few pixels.
+
 A world's presets move these distances; they do not change the rule. On a desk everything is shown at its best, and nothing is thinned. What is done for a phone is an option, off unless the world asks for it.
 
 ## How to extend a kit

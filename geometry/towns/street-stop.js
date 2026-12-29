@@ -272,15 +272,15 @@ function poster(faces, { long, deep, paint }) {
   faces.slab([u - 0.07, u + 0.07], [0.12, 2.12], [-half, half], SIDE.all);
   const sheet = (colour, [v0, v1], [o0, o1], lift) => {
     faces.use(SURFACE.lamp, colour, 0.65);
-    faces.slab([u + 0.07, u + 0.074 + lift], [v0, v1], [o0, o1], SIDE.right);
-    faces.slab([u - 0.074 - lift, u - 0.07], [v0, v1], [o0, o1], SIDE.left);
+    faces.slab([u + 0.07, u + 0.08 + lift], [v0, v1], [o0, o1], SIDE.right);
+    faces.slab([u - 0.08 - lift, u - 0.07], [v0, v1], [o0, o1], SIDE.left);
   };
   const wide = half - 0.06;
   sheet(ground, [0.24, 2.02], [-wide, wide], 0);
-  sheet(one, [0.24, 0.92], [-wide, wide], 0.002);
-  sheet(other, [0.7, 1.5], [-wide * 0.45, wide * 0.5], 0.004);
-  sheet(ground, [1.0, 1.24], [-wide * 0.2, wide * 0.25], 0.006);
-  sheet(one, [1.72, 1.84], [-wide * 0.8, wide * 0.6], 0.004);
+  sheet(one, [0.24, 0.92], [-wide, wide], 0.006);
+  sheet(other, [0.7, 1.5], [-wide * 0.45, wide * 0.5], 0.012);
+  sheet(ground, [1.0, 1.24], [-wide * 0.2, wide * 0.25], 0.018);
+  sheet(one, [1.72, 1.84], [-wide * 0.8, wide * 0.6], 0.006);
 }
 
 /**
