@@ -222,6 +222,8 @@ await createWorld({
 
 `gradeWays` works out the heights of a net of paths between counted steps, and `workedHeights` brings the land to them. Roads for vehicles go first: `gradeRoads` lays them even along their length, two carriageways of one road at one height and two roads that run close by each other near enough in height for a bank between them, and `roadHeights` gives a path that comes up to one its height there; `roadRounds` closes the wedge between the square ends of two that go on into each other in a bend. Given to `workedHeights` as `first` ways with a `bank` (2: one in two), a road is level from kerb to kerb and the land comes to it no steeper than that; past the laid land, `round: { ways }` has the roads of the country on ground as fine as the land's.
 
+For a divided street give `roadSurface` two one-way roads and the streets that cross them. Two seven-metre carriageways with centre lines nine metres apart leave a two-metre median. Its kerb rounds off at each crossing. Use the same kerbs for `coveredBy` when placing lamps or painting the edges.
+
 For a two-tone walk use `{ surface: 'flags', seed: 5, follows: true }` on a strip two metres wide. Four rows of half-metre squares alternate light and dark in pairs. Add `kerbColour: 0xaca497, kerbNose: 0.025` on the walk to colour and round just the part of a separate road kerb that it touches.
 
 For six-sided setts use `{ surface: 'setts', seed: 4 }` and pass `fans: [{ pattern: 'hexagons', sett: 0.14, joint: 0.008 }]` to `createLaidLand`. The width is measured between opposite flats, including the joint.

@@ -32,6 +32,7 @@ const CELL = 4, // metres, of the squares in which stretches are filed
   STEP = 0.6, // metres between two places at which it is asked how far the roads are
   LOOKED = 2.5, // metres along a road between two looks for its edge
   EASE = 0.4, // metres between the points an edge is eased by
+  NOSE = 0.26, // metres between samples on a narrow island
   EASED = 5, // times, before they are laid evenly again
   SHARP = 0.5, // radians from one of them to the next at which a tip is not yet round
   ABOUT = 12, // points either side of one that go in with it
@@ -373,8 +374,8 @@ function edgesOf(field, rays) {
 const turnAt = (a, b, c) =>
   Math.atan2((b[0] - a[0]) * (c[1] - b[1]) - (b[1] - a[1]) * (c[0] - b[0]), (b[0] - a[0]) * (c[0] - b[0]) + (b[1] - a[1]) * (c[1] - b[1]));
 
-// The same line with its points `EASE` apart; a closed one goes on to its first.
-function evenly(line, closed = true) {
+// A closed line returns to its first point at the same spacing.
+function evenly(line, closed = true, spacing = EASE) {
   const last = line.length - (closed ? 0 : 1),
     longs = new Float64Array(last);
   let whole = 0;
@@ -382,7 +383,7 @@ function evenly(line, closed = true) {
     const [a, b] = [line[i], line[i + 1 === line.length ? 0 : i + 1]];
     whole += longs[i] = Math.hypot(b[0] - a[0], b[1] - a[1]);
   }
-  const each = whole / Math.max(1, Math.round(whole / EASE)),
+  const each = whole / Math.max(1, Math.round(whole / spacing)),
     out = [];
   let left = 0;
   for (let i = 0; i < last; i++) {
@@ -410,7 +411,7 @@ function drawnIn(line, closed = true) {
 const isSharp = (line, i) => Math.abs(turnAt(line.at(i - 1), line[i], line[(i + 1) % line.length])) > SHARP;
 
 // The tips that are still sharp, until they are round.
-function blunted(line) {
+function blunted(line, spacing) {
   const count = line.length,
     near = new Uint8Array(count);
   for (let i = 0; i < count; i++) if (isSharp(line, i)) for (let n = -ABOUT; n <= ABOUT; n++) near[(i + n + count * ABOUT) % count] = 1;
@@ -427,7 +428,7 @@ function blunted(line) {
     for (; k < count && near[(first + k) % count]; k++) run.push(line[(first + k) % count]);
     for (let n = 0; n < TIPS && run.length > 3 && run.some((_, i) => i && i < run.length - 1 && isSharp(run, i)); n++) {
       for (let pass = 0; pass < EASED; pass++) run = drawnIn(run, false);
-      run = evenly(run, false);
+      run = evenly(run, false, spacing);
     }
     out.push(...run);
     if (k < count) out.push(line[(first + k++) % count]);
@@ -443,10 +444,18 @@ function eased(edge) {
     if (points.length < 6) return null;
     for (let n = 0; n < EASED; n++) points = drawnIn(points);
   }
-  if (Math.abs(polygonArea(points)) < ISLAND) return null;
+  const area = polygonArea(points);
+  if (Math.abs(area) < ISLAND) return null;
   points = evenly(points);
-  // a long thin tip draws back further than what goes in at once
-  for (let k = 0; k < DRAWN && points.some((_, i) => isSharp(points, i)); k++) points = evenly(blunted(points));
+  // A tight semicircle can still turn too far between samples. On a narrow island smoothing it again at the same spacing eats the whole median.
+  let spacing = EASE;
+  for (let k = 0; k < DRAWN && points.some((_, i) => isSharp(points, i)); k++) {
+    const next = evenly(blunted(points, spacing), true, spacing);
+    if (!k && area < 0 && next.some((_, i) => isSharp(next, i))) {
+      spacing = NOSE;
+      points = evenly(points, true, spacing);
+    } else points = next;
+  }
   if (Math.abs(polygonArea(points)) < ISLAND) return null;
   const total = points.length,
     line = [];
@@ -455,7 +464,7 @@ function eased(edge) {
     const before = points[(i + total - 1) % total],
       next = points[(i + 1) % total],
       turn = turnAt(before, point, next);
-    since += EASE;
+    since += spacing;
     if (line.length && turned + Math.abs(turn) < TURN && since < LONGEST) {
       turned += Math.abs(turn);
       return;
