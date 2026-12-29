@@ -352,12 +352,27 @@ shadows.begin(); // each frame, before anything is drawn
 `createTownSite` of `rendering/world/town-site.js`. Where a world is built upon: gives every part of a town its site by its place, gathers what is built in squares of the plan that are drawn or left out as one, keeps what stops a walker and what hides the view, and hands it all to the world. What the first picture does not show can be built after it, a step at a time.
 
 ```js
+import * as THREE from 'three';
+import { cargoLot } from 'roamwright/geometry/towns/cargo-lot.js';
+import { oldTownHouse } from 'roamwright/geometry/towns/overhung-houses.js';
 import { createTownSite } from 'roamwright/rendering/world/town-site.js';
+import { createWorld } from 'roamwright/rendering/world/world.js';
+import { overFrames } from 'roamwright/runtime/frames/in-steps.js';
 
-const site = createTownSite(world, { seed: 4 }); // in `build` of `createWorld`
-site.stand(oldTownHouse(site.siteAt(4, -9), { at: new Matrix4().makeTranslation(4, site.ground(4, -9), -9) }));
-site.done();
-overFrames(site.later(lots, ({ x, z, ...lot }) => cargoLot(site.siteAt(x, z), { at: new Matrix4().makeTranslation(x, site.ground(x, z), z), ...lot })));
+let goods;
+await createWorld({
+  name: 'The storehouse',
+  houses: false,
+  build(world) {
+    const site = createTownSite(world, { seed: 4 });
+    const at = (x, z) => new THREE.Matrix4().makeTranslation(x, site.ground(x, z), z);
+    site.stand(oldTownHouse(site.siteAt(4, -9), { at: at(4, -9) }));
+    site.done();
+    const lots = [{ x: 12, z: -9, of: 'crates' }];
+    goods = site.later(lots, ({ x, z, of }) => cargoLot(site.siteAt(x, z), { at: at(x, z), of }));
+  },
+});
+await overFrames(goods); // the first picture need not wait for the cargo
 ```
 
 **Gives back:** `siteAt`, the kit's site for a part there; `stand`, keeps what a part tells it stands on, including its exact roof and chimney where it gives `stands` for `addHouses`; `stop`, more of the kind, `{ x, z, halfWide, halfDeep, turn, round, y, high }`; `done` hands over all there is since the last time; `later`, the steps of building more, for `overFrames`. **Shown by:** [istanbul-1580/town.js](../../examples/istanbul-1580/town.js).

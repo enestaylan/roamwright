@@ -3,12 +3,20 @@
  * keeps what stops a walker and what hides the view, and hands it all to the world. What the first picture does not show can be built after it, a step at a time.
  *
  * ```js
- * import { createTownSite } from 'roamwright/rendering/world/town-site.js';
- *
- * const site = createTownSite(world, { seed: 4 }); // in `build` of `createWorld`
- * site.stand(oldTownHouse(site.siteAt(4, -9), { at: new Matrix4().makeTranslation(4, site.ground(4, -9), -9) }));
- * site.done();
- * overFrames(site.later(lots, ({ x, z, ...lot }) => cargoLot(site.siteAt(x, z), { at: new Matrix4().makeTranslation(x, site.ground(x, z), z), ...lot })));
+ * let goods;
+ * await createWorld({
+ *   name: 'The storehouse',
+ *   houses: false,
+ *   build(world) {
+ *     const site = createTownSite(world, { seed: 4 });
+ *     const at = (x, z) => new THREE.Matrix4().makeTranslation(x, site.ground(x, z), z);
+ *     site.stand(oldTownHouse(site.siteAt(4, -9), { at: at(4, -9) }));
+ *     site.done();
+ *     const lots = [{ x: 12, z: -9, of: 'crates' }];
+ *     goods = site.later(lots, ({ x, z, of }) => cargoLot(site.siteAt(x, z), { at: at(x, z), of }));
+ *   },
+ * });
+ * await overFrames(goods); // the first picture need not wait for the cargo
  * ```
  *
  * @level world
