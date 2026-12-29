@@ -112,7 +112,7 @@ const herald = createFigureBuilder().buildBody({ person: {}, garb: 'herald', c1:
 
 What no number says is a `cut` of your own: a function from its numbers to a pattern, as `geometry/people/wardrobe.js` has them. A worker that builds people is told of the same kinds as the page.
 
-**The dress of a people**, used by many looks, is `tailor` (`geometry/people/tailor.js`): a table of cuts under the names they have there, each then called with its colour. A sash (`cut: 'sash'`, cloth in several turns, its `end` hanging) lies close only where the cloth under it is drawn in as broadly: give the robe or tunic `belted` the breadth of the sash.
+**The dress of a people**, used by many looks, is `tailor` (`geometry/people/tailor.js`): a table of cuts under the names they have there, each then called with its colour. A sash (`cut: 'sash'`, cloth in several turns, its `end` hanging) lies close only where the cloth under it is drawn in as broadly: give the robe or tunic `belted` the breadth of the sash. An outer coat follows the winding across the folds. Set the sash’s `end` to 0 to tuck it in.
 
 ## What they take
 

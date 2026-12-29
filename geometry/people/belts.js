@@ -4,6 +4,7 @@
  * @module
  */
 import { KIND, garmentTag } from '../bodies/garment-tags.js';
+import { hullOf } from '../../math/plane/taut-line.js';
 import { C, TRS, plainUnitShapes } from '../builder/primitives.js';
 import { layStrap, lineRound } from './figure-straps.js';
 import { addBeltCharms } from './trinkets.js';
@@ -97,12 +98,13 @@ function layBelt({ body, wearer, clothing, far }) {
  * @param {object} on.body The builder.
  * @param {object} on.wearer Whom it is wound round (garment-sew.js, createWearer).
  * @param {object[]} [on.upon] What is worn so far: it is drawn tight on that very cloth.
+ * @param {object[]} [on.over] Later garments to hold clear of the winding.
  * @param {object} on.clothing Its numbers and colour: `wide` over all its `turns`, `thick`, and how far its `end` hangs, metres; 0 for tucked in.
  *   What it girds is `belted` as broadly, or the loose cloth over and under it holds it off like a hoop.
  * @param {boolean} on.far In few pieces, in one turn, and without its end.
  * @returns {object[]} Its line (figure-straps.js, layStrap).
  */
-function laySash({ body, wearer, clothing, upon, far }) {
+function laySash({ body, wearer, clothing, upon, over, far }) {
   const { at = BELT_AT - 0.005, wide = SASH.wide, thick = SASH.thick, turns = SASH.turns, end = SASH.end, colour } = clothing,
     dye = C(colour),
     line = layStrap(
@@ -111,6 +113,16 @@ function laySash({ body, wearer, clothing, upon, far }) {
       { ...{ at: [0, at, 0], tilt: [0, 1, 0], wide, thick, turns: far ? 1 : turns, colour: dye, tag: WOVEN, upon } },
       far,
     );
+  // The winding bridges the hollows of the cloth it lies on. A coat has to clear both edges of that bridge.
+  if (line.length && over?.length) {
+    const rim = hullOf(
+      line.map(({ at: p, out, lean }) => {
+        const reach = thick + Math.abs(lean);
+        return [p[0] + out[0] * reach, p[2] + out[2] * reach];
+      }),
+    );
+    (wearer.bands ??= []).push({ at, wide, rim });
+  }
   if (far || !end || !line.length) return line;
   const side = Math.round(line.length * SASH.side),
     from = line[side].at,
