@@ -11,6 +11,7 @@ const EAST = Math.PI / 2,
   SILVER = 0xe5e6e2,
   BRASS = 0xeee4bc,
   STEP = { surface: 'granite', colour: 0xc0c2c4 },
+  EDGE = { rail: { at: [0], colour: 0x77787a }, cheeks: { width: 0.12, rise: 0.04, ...STEP } },
   COURT = [
     [0.5, -38.18],
     [-3.35, -38.18],
@@ -80,9 +81,9 @@ export const entrances = {
       piers: {
         places: [
           [-2.48, -37.68],
-          [-2.48, -30.44],
+          [-2.69, -30.44],
         ],
-        size: [1.45, 0.78],
+        size: [1.1, 0.78],
       },
     },
     {
@@ -181,8 +182,8 @@ export const entrances = {
       rail: { at: [0.5], bars: 1, colour: INK, high: 0.93 },
       cheeks: { width: 0.18, rise: 0.24, surface: 'concrete', colour: 0xb1b1b0 },
     },
-    { from: [34.2, -17.4], to: [34.2, -18.54], y0: -0.42, y1: 0, width: 7.5, steps: 3, surface: 'flags', colour: 0xa3a4a6 },
-    { from: [21.8, 56.95], to: [21.8, 55.7], y0: 3.48, y1: 3.9, width: 6.8, steps: 3, ...STEP },
+    { from: [34.2, -17.4], to: [34.2, -18.54], y0: -0.42, y1: 0, width: 7.5, steps: 3, ...EDGE, surface: 'flags', colour: 0xa3a4a6 },
+    { from: [21.8, 56.95], to: [21.8, 55.7], y0: 3.48, y1: 3.9, width: 6.8, steps: 3, ...EDGE, ...STEP },
     {
       from: [85.9, 43.1],
       to: [85.1, 43.1],
@@ -190,6 +191,7 @@ export const entrances = {
       y1: 3.9,
       width: 5.4,
       steps: 2,
+      ...EDGE,
       ...STEP,
       colour: 0xb6b4b5,
       rail: { at: [1], colour: 0xc3c3c4 },

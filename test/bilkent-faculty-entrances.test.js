@@ -21,6 +21,7 @@ test('the four faculty approaches and the return to T meet their treads at both 
     fronts = groundAround(plan, around).flights,
     west = fronts.find(f => f.steps === 16);
   assert.equal(fronts.length, 4);
+  assert.ok(fronts.every(flight => flight.rail && flight.cheeks));
   assert.equal(west.width, 10);
   assert.deepEqual(west.rail.at, [0.5]);
   const corner = groundAround(tower, adjoining).flights.find(f => f.steps === 16);

@@ -537,6 +537,7 @@ export const around = {
       surface: 'granite',
       colour: 0xc0c2c4,
       rail: { colour: 0x262624 },
+      cheeks: { width: 0.14, rise: 0.08, surface: 'concrete', colour: 0xb1b1b0 },
     },
   ],
 };
