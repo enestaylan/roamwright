@@ -26,6 +26,7 @@ import { cleanOutline, convexParts, cutBy, squaresWithin, wayGround } from '../.
 import { CityFaces, OPEN_SKY, SURFACE, wallFrame } from '../builder/city-surface.js';
 import { paint } from '../builder/stuff.js';
 import { beamOutline, beamsAlong, buildBeam, buildStep } from './area-edges.js';
+import { groundPieces } from './ground-pieces.js';
 import { layFlight } from './outdoor-flight.js';
 import { layRamp } from './outdoor-ramp.js';
 
@@ -33,10 +34,7 @@ const LONG = 24, // metres that one part of an edge goes on at the most
   MOST = 40, // and pieces of its line in it
   FILED = 8, // metres, of the squares the areas are filed in
   STANDS = 0.02, // metres under which a rim is walked over, and a step between two areas left open
-  BESIDE = 0.01, // metres off a pit at which the ground beside it is asked for
-  SLOPE = 0.5, // metres either side at which the lie of the ground is read
-  CROOKED = 0.02, // metres the four corners of a square of the land may lie off one plane before its pieces are fitted to each other
-  MET = 1e-3; // metres within which a corner lies on another piece's side
+  BESIDE = 0.01; // metres off a pit at which the ground beside it is asked for
 
 /** What an area may say of itself. */
 export const GROUND_FIELDS = Object.freeze({
@@ -47,14 +45,14 @@ export const GROUND_FIELDS = Object.freeze({
   surface: Object.keys(SURFACE),
   colour: 'colour',
   'wear?': 'number',
-  'seed?': 'number', // what the surface makes of it: lanes on a road; `flags` of 1, 2 or 3 of three sizes; `setts` of 2 in arcs, of 3 as cubes in rows, of 4 to 7 in flat fans (`SETT_FANS`)
+  'seed?': 'number', // what the surface makes of it: lanes on a road; `flags` of 1, 2 or 3 of three sizes; `setts` of 2 in arcs, of 3 as cubes in rows, of 4 to 7 in configurable patterns (`SETT_FANS`)
   'turn?': 'number', // radians its pattern is turned by
   'follows?': 'flag', // or it follows the bends of its line: rows of setts across a street, lanes along a road
   'about?': 'number[]', // or it runs round a place: [x, z], and the metres from it at which its stones have their own breadth
   'y?': 'number', // its own height
   'rise?': 'number', // or how much higher than the land it lies
   'group?': 'text', // no edge between two of one group
-  'edge?': 'edge', // `false` where separate kerbs run, omitted for a bare step, or { width, rise, y, surface, colour, wear, nose }: stone rising `rise` over the higher side or to `y`, with `nose` metres rounded off its outer edge
+  'edge?': 'edge', // `false` where separate kerbs run along it, or { width, rise, y, surface, colour, wear, nose }: the stone along it, `rise` metres over the higher side or its top at `y`; `nose` metres of its outer edge rounded off; without one, a bare step
 });
 
 const boxOf = points => {
@@ -75,22 +73,6 @@ const inConvex = (part, x, z) => {
 };
 
 const keyOf = (i, j) => i * 8192 + j;
-
-// Where a point lies in its stuff's pattern, metres; `near` is a corner of the same piece, for a pattern that runs round a place to count its turns from.
-function patternOf({ turn = 0, about }, lies, near) {
-  if (about) {
-    const [x0, z0, reach] = about,
-      first = Math.atan2(near[1] - z0, near[0] - x0);
-    return (x, z) => {
-      const past = Math.atan2(z - z0, x - x0) - first;
-      return [(first + Math.atan2(Math.sin(past), Math.cos(past))) * reach, Math.hypot(x - x0, z - z0)];
-    };
-  }
-  const [sin, cos] = [Math.sin(lies?.turn ?? turn), Math.cos(lies?.turn ?? turn)],
-    [x0, z0] = lies?.at ?? [0, 0],
-    along = lies?.along ?? 0;
-  return (x, z) => [(x - x0) * cos + (z - z0) * sin, along + (z - z0) * cos - (x - x0) * sin];
-}
 
 /**
  * @typedef {object} GroundHole
@@ -411,68 +393,7 @@ export function layGround({
   }
 
   // ── The land, square by square ──
-  function lieOf(x, z, area) {
-    if (area?.y !== undefined) return [0, 1, 0];
-    const dx = (drawnLand(x + SLOPE, z) - drawnLand(x - SLOPE, z)) / (2 * SLOPE),
-      dz = (drawnLand(x, z + SLOPE) - drawnLand(x, z - SLOPE)) / (2 * SLOPE),
-      long = Math.hypot(dx, 1, dz);
-    return [-dx / long, 1 / long, -dz / long];
-  }
-  const lain = [0, 0, 0, 0];
-  function layPiece(faces, { part, area, lies }, points = part) {
-    const { surface, colour, wear = 0.4, seed = 0 } = area ?? base,
-      wornAt = cover && surface === 'grass' ? (x, z) => cover.at(x, z, lain)[3] : () => 0,
-      placed = patternOf(area ?? base, lies, part[0]),
-      corners = points.map(([x, z]) => [[x, heightOf(area, x, z), z], lieOf(x, z, area), placed(x, z), [wornAt(x, z), 1]]);
-    faces.use(SURFACE[surface], paint(faces, colour), wear, seed);
-    // two triangles at a time, round its first corner
-    for (let i = 1; i + 1 < corners.length; i += 2) {
-      const start = faces.claim();
-      [corners[0], corners[i], corners[Math.min(i + 2, corners.length - 1)], corners[i + 1]].forEach(([point, lie, along, seen], k) =>
-        faces.corner(start + k, point, lie, along, seen),
-      );
-    }
-  }
-  // Where the land of a square is crooked, two pieces, or one and the stones along its edge, meet in no straight line: each has the other's corners there too, or there is a slit between them.
-  function layWelded(faces, laid, edges, x0, z0) {
-    // the corners in the square, from west to east
-    const beside = [];
-    for (const { part } of [...laid, ...edges])
-      for (const point of part)
-        if (point[0] > x0 - MET && point[0] < x0 + cell + MET && point[1] > z0 - MET && point[1] < z0 + cell + MET) beside.push(point);
-    beside.sort((a, b) => a[0] - b[0]);
-    const isPast = x => {
-      let [low, high] = [0, beside.length];
-      while (low < high) {
-        const half = (low + high) >> 1;
-        if (beside[half][0] < x) low = half + 1;
-        else high = half;
-      }
-      return low;
-    };
-    for (const piece of laid) {
-      const points = piece.part.flatMap((from, i) => {
-        const [to, on] = [piece.part[(i + 1) % piece.part.length], []],
-          [ax, az] = [to[0] - from[0], to[1] - from[1]],
-          long = Math.hypot(ax, az) || 1;
-        const [west, east] = [Math.min(from[0], to[0]) - MET, Math.max(from[0], to[0]) + MET];
-        for (let k = isPast(west); k < beside.length && beside[k][0] <= east; k++) {
-          const [x, z] = beside[k],
-            off = Math.abs((x - from[0]) * az - (z - from[1]) * ax) / long;
-          if (off >= MET) continue;
-          const along = ((x - from[0]) * ax + (z - from[1]) * az) / long;
-          if (along > MET && along < long - MET && !on.some(other => Math.abs(other.along - along) < MET))
-            on.push({ along, point: [x, z] });
-        }
-        return [from, ...on.sort((a, b) => a.along - b.along).map(({ point }) => point)];
-      });
-      if (points.length === piece.part.length) layPiece(faces, piece);
-      else {
-        const middle = [0, 1].map(axis => points.reduce((sum, point) => sum + point[axis], 0) / points.length);
-        layPiece(faces, piece, [middle, ...points, points[0]]);
-      }
-    }
-  }
+  const drawPieces = groundPieces({ base, cell, cover, drawnLand, heightOf });
   // what of a file lies in the square that begins here
   function overSquare(from, x, z) {
     const over = new Set(),
@@ -498,9 +419,7 @@ export function layGround({
           return outside;
         });
     layOver(laid, left, over);
-    const [a, b, c, d] = [drawnLand(x, z), drawnLand(x + cell, z), drawnLand(x, z + cell), drawnLand(x + cell, z + cell)];
-    if (laid.length + edges.length > 1 && Math.abs(a + d - b - c) > CROOKED) layWelded(faces, laid, edges, x, z);
-    else for (const piece of laid) layPiece(faces, piece);
+    drawPieces(faces, laid, edges, x, z);
   }
   // pieces of a square, by what lies over them; what kerbs hold in only within its own
   function layOver(laid, whole, over, group = null) {

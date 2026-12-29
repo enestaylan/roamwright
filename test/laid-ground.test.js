@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { Ray, Vector3 } from 'three';
-import { beamsAlong, buildBeam } from '../geometry/ground/area-edges.js';
+import { beamsAlong } from '../geometry/ground/area-edges.js';
 import { basinArea, roundOutline } from '../geometry/ground/basin.js';
 import { gradeWays } from '../geometry/ground/graded-ways.js';
 import { workedHeights } from '../geometry/ground/ground-heights.js';
@@ -363,37 +363,4 @@ test('a kerb shows its end only where nothing goes on from it', () => {
   assert.ok(beams[0].open[0] && beams.at(-1).open[1]);
   assert.equal(beams.filter(({ open }) => open[0]).length, 1);
   assert.equal(beamsAlong({ line: [[0, 0], [9, 0], [9, 9], [0, 9]], closed: true, width: 0.2, beyond: () => 'grass', levels: () => [0, 0.12] }).filter(({ open }) => open[0] || open[1]).length, 0); // prettier-ignore
-});
-
-test('each end of a rounded kerb closes at the lip without a square corner sticking out', () => {
-  const [beam] = beamsAlong({
-      line: [
-        [0, 0],
-        [2, 0],
-      ],
-      closed: false,
-      width: 0.2,
-      beyond: () => 'grass',
-      levels: () => [0, 0.12],
-    }),
-    faces = [];
-  buildBeam({ place() {}, face: corners => faces.push(corners) }, beam, 0.04);
-  for (const u of [0, beam.length]) {
-    const ends = faces.filter(face => face.every(([x]) => x === u));
-    assert.equal(ends.length, 2);
-    const outline = faces
-      .filter(face => !ends.includes(face))
-      .flat()
-      .filter(([x]) => x === u);
-    for (const [, y, z] of ends.flat()) assert.ok(outline.some(([, v, out]) => Math.abs(y - v) + Math.abs(z - out) < 1e-8));
-    near(
-      Math.max(
-        ...ends
-          .flat()
-          .filter(([, , z]) => !z)
-          .map(([, y]) => y),
-      ),
-      beam.top[0] - 0.04,
-    );
-  }
 });

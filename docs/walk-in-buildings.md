@@ -158,6 +158,8 @@ What nobody goes into can be told as the same kind of plan and stood as its outs
 
 A hundred of them take a page a second or more to build. Workers can do it while the page lays its land: give `closedJobs(() => plans)` (`geometry/premises/closed-squares.js`) to the worker's `attachWorker`, call `beginClosedHouses(pool)` first of all in the page, and hand what it gives to `standClosedHouses` as `begun`. A share that no worker built is built by the page.
 
+A hundred of them take a page a second or more to build. Workers can do it while the page lays its land: give `closedJobs(() => plans)` (`geometry/premises/closed-squares.js`) to the worker's `attachWorker`, call `beginClosedHouses(pool)` first of all in the page, and hand what it gives to `standClosedHouses` as `begun`. A share that no worker built is built by the page.
+
 `examples/bilkent/index.html` is a campus made so: some buildings have rooms, the rest stand closed on their true outlines.
 
 Between the two lies a house of which only the entrance hall is walked into: `hallOnlyPlan({ outline, storeys, hall, door })` (`geometry/premises/hall-only-plan.js`) makes its plan, the rooms round the hall shut and there behind their windows.

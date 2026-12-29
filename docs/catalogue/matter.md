@@ -632,7 +632,8 @@ drawStonesWith(masonry, rock);
 ```js
 import { cityUniforms, createCityMaterial } from 'roamwright/rendering/towns/city-material.js';
 
-const uniforms = cityUniforms(),
+// Seeds 4, 5 and 6 of setts: a fan court, a cobbled lane and a circular mosaic in each panel.
+const uniforms = cityUniforms({ fans: [{ pattern: 'quarters', panel: 2 }, { pattern: 'rows', sett: 0.12 }, { pattern: 'rings', panel: 3, sett: 0.04 }] }),
   walls = createCityMaterial(uniforms),
   markings = createCityMaterial(uniforms, { over: true }); // paint, which lies over the road
 uniforms.uWet.value = 1; // it has rained

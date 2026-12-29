@@ -182,14 +182,10 @@ export function buildBeam(faces, beam, nose = 0) {
   faces.place(frame, faces.view);
   const add = corners => faces.face(corners, along(corners));
   const round = Math.min(nose, width / 2),
+    bent = round * (1 - Math.SQRT1_2),
     lipInset = inset.map(distance => (distance * round) / (width || 1));
   add([[0, low[0], 0], [length, low[1], 0], [0, top[0] - round, 0], [length, top[1] - round, 0]]); // prettier-ignore
   if (!width) return;
-  const bent = round * (1 - Math.SQRT1_2),
-    point = (i, depth, down) => {
-      const drawn = (inset[i] * depth) / width;
-      return [i ? length - drawn : drawn, top[i] - down, -depth];
-    };
   if (round) {
     // two faces shaded as one bend
     const rows = [
@@ -199,21 +195,39 @@ export function buildBeam(faces, beam, nose = 0) {
     ]; // `[in, down, how far it looks up, out]` // prettier-ignore
     for (let k = 0; k < 2; k++) {
       const [[in0, down0, up0, out0], [in1, down1, up1, out1]] = [rows[k], rows[k + 1]],
-        corners = [point(0, in0, down0), point(1, in0, down0), point(0, in1, down1), point(1, in1, down1)];
+        point = (isFar, inward, down) => {
+          const drawn = (lipInset[isFar ? 1 : 0] * inward) / round;
+          return [isFar ? length - drawn : drawn, top[isFar ? 1 : 0] - down, -inward];
+        },
+        corners = [point(false, in0, down0), point(true, in0, down0), point(false, in1, down1), point(true, in1, down1)];
       faces.face(corners, corners.map(([u, v, out]) => [u + starts, v + out]), [[0, up0, out0], [0, up0, out0], [0, up1, out1], [0, up1, out1]]); // prettier-ignore
     }
   }
   add([[length - inset[1], low[1], -width], [inset[0], low[0], -width], [length - inset[1], top[1], -width], [inset[0], top[0], -width]]); // prettier-ignore
   add([[lipInset[0], top[0], -round], [length - lipInset[1], top[1], -round], [inset[0], top[0], -width], [length - inset[1], top[1], -width]]); // prettier-ignore
-  // An exposed end follows the same two facets as the lip, even on a mitre.
-  for (let i = 0; i < 2; i++) {
-    if (!open?.[i]) continue;
-    const cap = (a, b, c, d) => faces.face(i ? [b, a, d, c] : [a, b, c, d]),
-      back = point(i, width, 0),
-      front = point(i, 0, round),
-      height = top[i] - low[i];
-    cap(point(i, width, height), point(i, 0, height), back, front);
-    if (round) cap(back, front, point(i, round, 0), point(i, bent, bent));
+  // Close only exposed ends. Their upper outline follows the same two facets as the worn lip.
+  for (let end = 0; end < 2; end++) {
+    if (!open?.[end]) continue;
+    const at = (depth, y) => {
+      const drawn = (inset[end] * depth) / width;
+      return [end ? length - drawn : drawn, y, -depth];
+    };
+    const cap = (outer, inner, down0, down1) => {
+      const a = at(outer, low[end]),
+        b = at(inner, low[end]),
+        c = at(outer, top[end] - down0),
+        d = at(inner, top[end] - down1);
+      const corners = end ? [a, b, c, d] : [b, a, d, c];
+      faces.face(
+        corners,
+        corners.map(([, y, out]) => [end ? -out : width + out, y]),
+      );
+    };
+    if (round) {
+      cap(0, bent, round, bent);
+      cap(bent, round, bent, 0);
+    }
+    cap(round, width, 0, 0);
   }
 }
 

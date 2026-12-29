@@ -24,21 +24,31 @@ const LAID = 0.003, // metres the slot lies over its slabs, so that it is seen a
  * @param {number[][]} line `[x, z]` points along it. @param {object} o As areas take them, and:
  * @param {number} [o.y] How high it lies; on the ground if not said. @param {number} [o.width=0.42] Its slabs. @param {number} [o.slot=0.035] The slot.
  * @param {number} [o.colour=0xc9c6bc] Of the slabs. @param {string} [o.surface='concrete'] @param {number} [o.wear=0.6]
- * @returns {object[]} Areas, the slot after its slabs.
+ * @param {boolean} [o.transverse=false] Cast covers with short slots across them instead of a continuous slot. Width in metres, 0.01 to 2.55.
+ * @returns {object[]} Areas, the slot after its slabs or one strip of slotted covers.
  */
-export const slotDrain = (line, { y, width = 0.42, slot = 0.035, colour = 0xc9c6bc, surface = 'concrete', wear = 0.6, ...more } = {}) => [
-  { ...more, line, width, y, surface, colour, wear },
-  {
-    ...more,
-    line,
-    width: slot,
-    y: y === undefined ? undefined : y + LAID,
-    ...(y === undefined && { rise: LAID }),
-    surface: 'metal',
-    colour: DARK.slot,
-    wear: 0.9,
-  },
-];
+export function slotDrain(
+  line,
+  { y, width = 0.42, slot = 0.035, colour = 0xc9c6bc, surface = 'concrete', wear = 0.6, transverse = false, ...more } = {},
+) {
+  if (transverse) {
+    if (!(width >= 0.01 && width <= 2.55)) throw new RangeError('The width of a drain cover must fit in one byte of centimetres');
+    return [{ ...more, line, width, y, surface: 'drain', colour, wear, follows: true, seed: Math.round(width * 100) }];
+  }
+  return [
+    { ...more, line, width, y, surface, colour, wear },
+    {
+      ...more,
+      line,
+      width: slot,
+      y: y === undefined ? undefined : y + LAID,
+      ...(y === undefined && { rise: LAID }),
+      surface: 'metal',
+      colour: DARK.slot,
+      wear: 0.9,
+    },
+  ];
+}
 
 /**
  * @param {number} x @param {number} z Its middle. @param {object} [o]

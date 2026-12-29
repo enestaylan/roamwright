@@ -14,6 +14,7 @@
  */
 import { dot, minus, moved } from '../../math/numbers/vectors.js';
 import { garmentTag, KIND } from '../bodies/garment-tags.js';
+import { C } from '../builder/primitives.js';
 import { clothAbout } from './folded-collar.js';
 import { addSheet } from './laid-sheet.js';
 
@@ -63,4 +64,22 @@ export function layPatch(on, { x, y, wide, high, tilt = 0, thick = 0.003, top = 
     colour: () => colour,
     tag: garmentTag(0.16, KIND[kind]),
   });
+}
+
+const PEAKS = u => 0.02 * Math.max(0, 1 - Math.abs(u - 0.3) / 0.24) + 0.015 * Math.max(0, 1 - Math.abs(u - 0.72) / 0.22); // of a handkerchief
+
+/**
+ * A tailored jacket's hip flaps and breast pocket, made from the same patches as the rest of the suit.
+ *
+ * @param {object} on The garment and wearer passed to the pattern's trim.
+ * @param {object} options
+ * @param {boolean} [options.flaps] Sew a flap at each hip.
+ * @param {number} [options.square] Colour of a folded handkerchief, sRGB. Omit to leave off the breast pocket.
+ */
+export function addJacketPockets(on, { flaps, square }) {
+  if (flaps) for (const side of [-1, 1]) layPatch(on, { x: side * 0.12, y: 0.925, wide: 0.145, high: 0.052, tilt: 0.06, thick: 0.0042 });
+  if (square === undefined) return;
+  // the welt of the breast pocket, and the folded handkerchief that looks out of it
+  layPatch(on, { x: -0.128, y: 1.287, wide: 0.098, high: 0.024, tilt: 0.12, thick: 0.003 });
+  layPatch(on, { x: -0.128, y: 1.31, wide: 0.076, high: 0.026, tilt: 0.12, thick: 0.0045, top: PEAKS, colour: C(square) });
 }

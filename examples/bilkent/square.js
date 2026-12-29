@@ -12,22 +12,11 @@ import { LEVELS } from './levels.js';
 export const STATUE = { x: -30.3, z: 28.3, y: 0.48 };
 
 const level = name => LEVELS.find(each => each.name === name),
-  FANS = { surface: 'setts', colour: 0x9c948b, seed: 4, wear: 0.45, group: 'paving' },
-  BAND = { surface: 'granite', colour: 0xb09d92, wear: 0.35, group: 'paving' },
+  FANS = { surface: 'setts', colour: 0x9c9b99, seed: 4, wear: 0.64, group: 'paving' },
   GREY = { width: 0.45, surface: 'granite', colour: 0x8d8c88, wear: 0.4 };
 
-// Panels of setts laid in fans between smooth bands, over a rectangle turned with the square.
-const EVERY = 2.6, // metres from band to band
-  WIDE = 0.35;
-function panels({ from: [x0, z0], to: [x1, z1], lean, y }) {
-  const at = (x, z) => [x - (z - z0) * lean, z + (x - x0) * lean],
-    strip = (ax, az, bx, bz) => ({ ...BAND, y, points: [at(ax, az), at(ax, bz), at(bx, bz), at(bx, az)] }),
-    count = (from, to) => Array.from({ length: Math.floor((to - from) / EVERY) + 1 }, (_, i) => from + i * EVERY);
-  return [
-    ...count(x0, x1).map(x => strip(x - WIDE / 2, z0, x + WIDE / 2, z1)),
-    ...count(z0, z1).map(z => strip(x0, z - WIDE / 2, x1, z + WIDE / 2)),
-  ];
-}
+/** The courses turn with the promenade. The lower square has the same paving on the diagonal. */
+export const PANELS = { ...FANS, seed: 5, turn: 0.048 };
 
 // The bowl of the science fountain: rows of stone to sit on round its west and south, each a step up from the last.
 /** The bowl of the science fountain: its middle, where its first row begins, how deep and high each is, how many, and its ends in half turns from the east on over the south. */
@@ -53,11 +42,16 @@ function bowl() {
 export function squareAreas() {
   const [square, terrace, walk, science] = ['square', 'terrace', 'walk', 'science'].map(level);
   return [
-    { ...FANS, points: square.points, y: square.y, edge: { width: 0.35, colour: 0xb09d92 } },
-    ...panels({ from: [-52, 13], to: [-9.5, 25.6], lean: 0.055, y: square.y }),
-    { ...FANS, points: terrace.points, y: terrace.y, edge: { width: 0.35, rise: 0.02, colour: 0x96938c } },
-    ...panels({ from: [-52, 57.5], to: [-13, 63], lean: 0.055, y: terrace.y }),
-    { ...FANS, points: walk.points, y: walk.y, seed: 3, edge: { width: 0.2, colour: 0xb09d92 } },
+    { ...PANELS, turn: PANELS.turn + Math.PI / 4, points: square.points, y: square.y, edge: { width: 0.35, colour: 0xb09d92 } },
+    {
+      ...FANS,
+      seed: 6,
+      turn: PANELS.turn - Math.PI / 4,
+      points: terrace.points,
+      y: terrace.y,
+      edge: { width: 0.35, rise: 0.02, colour: 0x96938c },
+    },
+    { ...PANELS, points: walk.points, y: walk.y, edge: { width: 0.2, colour: 0xb09d92 } },
     ...bowl(),
     // the floor of the bowl lies over its rows, which are cut from the middle out
     { ...FANS, points: roundOutline(BOWL.x, BOWL.z, BOWL.first), y: science.y },

@@ -52,7 +52,7 @@ const BOUND = 0.445; // of the side: how far from the middle one gets
  * @param {number | null} [o.seaLevel=null] The height of a sea, metres. @param {object | null} [o.sea] Draws it (`createSimpleWater`), over all the land there is; if
  *   not given, the water at `seaLevel` is another's to draw.
  * @param {ReturnType<typeof cityUniforms>} [o.uniforms] The light its stuffs share with the houses': night, wet. @param {THREE.Material} [o.material] What the ground is drawn with.
- * @param {object[]} [o.fans] What changes of the flat fans of `setts` whose seed is 4 to 7: a row for each of them (`SETT_FANS`, city-material.js).
+ * @param {object[]} [o.fans] How to lay the `setts` whose seed is 4 to 7: a row for each of them (`SETT_FANS`, city-material.js).
  * @param {object} [o.water] Changes to the pools' water (`createBasinWater`).
  * @param {object | null} [o.builders] A pool whose workers do `landJobs` of these same options: a large land then stands in a share of the time. The page builds the tiles itself unless given.
  * @param {() => Promise<void>} [o.breathe] Waited for between two tiles of the ground, so that the page goes on.

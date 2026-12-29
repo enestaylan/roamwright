@@ -71,7 +71,7 @@ const drawMap = given =>
   });
 
 // Paint and drain covers take the place of the asphalt in a surface query.
-const isHard = new Set(['asphalt', 'marking', 'metal', 'flags', 'setts', 'granite', 'concrete', 'tile']);
+const isHard = new Set(['asphalt', 'marking', 'metal', 'drain', 'flags', 'setts', 'granite', 'concrete', 'tile']);
 const DUSK = 0.3; // of a day's light in the rooms, below which the buses' lamps are lit
 // What people walk on in the square: leaves lie there, but not in the water.
 const isTrodden = land => {

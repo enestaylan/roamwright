@@ -24,7 +24,7 @@ export const SURFACE = Object.freeze({
   metal: 5,
   asphalt: 6,
   flags: 7,
-  setts: 8, // in rows; small cubes in arcs where the seed is 2, in plain rows where it is 3, in fans laid as scales where it is 4 to 7 (`SETT_FANS`)
+  setts: 8, // in rows; small cubes in arcs where the seed is 2, in plain rows where it is 3, in configurable patterns where it is 4 to 7 (`SETT_FANS`)
   granite: 9,
   marking: 10,
   felt: 11,
@@ -45,6 +45,7 @@ export const SURFACE = Object.freeze({
   precast: 26, // long cast slabs side by side in strips, each strip begun elsewhere, some darker, some with a coin of steel in them; a square's paving
   grate: 27, // a grid of flat steel bars over a shaft: metres along run along its bars
   chequer: 28, // sheet steel with raised lozenges, rubbed bright: cellar doors, covers, ramps
+  drain: 30, // cast slabs with cross slots: seed is width in centimetres, metres along are across the drain
   gutter: 29, // the road along a kerb, metres along being across it with the kerb at 0: grit, damp and what the wind has blown there
 });
 

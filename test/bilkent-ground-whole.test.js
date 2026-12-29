@@ -190,3 +190,24 @@ test('wherever one stands and looks down on the campus, something is there', () 
   assert.ok(looks > 300000, `${looks} places`);
   assert.deepEqual(bad.map(told), []);
 });
+
+test('the grid runs down the promenade and turns below the statue, with cast covers clear of the treads', () => {
+  const walk = land.areaAt(-17, 277),
+    square = land.areaAt(-29, 22);
+  assert.equal(walk.surface, 'setts');
+  assert.equal(ground.fans[walk.seed - 4].pattern, 'quarters');
+  assert.equal(square.seed, walk.seed);
+  assert.ok(Math.abs(square.turn - walk.turn - Math.PI / 4) < 1e-6);
+  const drains = ground.areas.filter(area => area.surface === 'drain' && area.line[0][1] > 150);
+  assert.equal(drains.length, 3);
+  for (const {
+    line: [[ax, az], [bx, bz]],
+  } of drains) {
+    for (const t of [0.03, 0.25, 0.5, 0.75, 0.97]) {
+      const x = ax + (bx - ax) * t,
+        z = az + (bz - az) * t;
+      assert.equal(land.surfaceAt(x, z), 'drain', told([x, z]));
+      for (const side of [-0.18, 0.18]) assert.ok(Math.abs(land.heightAt(x, z + side) - land.heightAt(x, z)) < 0.025, told([x, z]));
+    }
+  }
+});

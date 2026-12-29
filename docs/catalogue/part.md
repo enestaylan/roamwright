@@ -1811,7 +1811,7 @@ const road = { line: [[-24, -2], [24, -2]], width: 6, surface: 'asphalt', colour
 layGround({ areas: [paving, road, ...kerbIron(road), ...slotDrain([[-20, 4], [20, 4]], { y: 0 }), ...ironCover(3, 8, { y: 0 })], rect: { x0: -24, z0: -8, x1: 24, z1: 16 } });
 ```
 
-**Gives back:** Areas, the slot after its slabs. **Shown by:** [bilkent/roads.js](../../examples/bilkent/roads.js), [bilkent/things.js](../../examples/bilkent/things.js).
+**Gives back:** Areas, the slot after its slabs or one strip of slotted covers. **Shown by:** [bilkent/roads.js](../../examples/bilkent/roads.js), [bilkent/things.js](../../examples/bilkent/things.js).
 
 ## A drainpipe, a ventilation unit or a vent for a large house of today
 

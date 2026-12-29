@@ -19,10 +19,11 @@ import { LEVELS, PRECINCT, bareLand, gradeCampus } from './levels.js';
 import { FAR_ROADS, ROUND_ROADS, courts, lakes, roadSheet } from './outskirts.js';
 import { KERB, onRoads } from './roads.js';
 import { HOUSE_STEPS, besideRoad, staffAreas, staffGrades } from './staff-quarter.js';
-import { squareAreas, squareBasins } from './square.js';
+import { PANELS, squareAreas, squareBasins } from './square.js';
 import { thingsInPaving } from './things.js';
 
-const ASPHALT = { surface: 'asphalt', rise: -KERB, wear: 0.55, group: 'road' },
+const BASALT = { sett: 0.095, joint: 0.005, dark: 0.53, relief: 0.004, spread: 0.52, moss: 0.6 },
+  ASPHALT = { surface: 'asphalt', rise: -KERB, wear: 0.55, group: 'road' },
   KERBSTONE = { width: 0.18, surface: 'granite', colour: 0x9b978f, wear: 0.4 },
   LAWN = { surface: 'grass', colour: 0x7f8351, wear: 0.45, seed: 3 },
   BED = {
@@ -33,8 +34,6 @@ const ASPHALT = { surface: 'asphalt', rise: -KERB, wear: 0.55, group: 'road' },
     edge: { width: 0.16, rise: 0.09, surface: 'granite', colour: 0xaaa59b, wear: 0.4 },
   },
   PAVERS = { surface: 'flags', colour: 0x9a948b, seed: 2, wear: 0.5, group: 'paving' },
-  // the panels of setts between smooth bands that all the campus's walks have
-  PANELS = { surface: 'setts', colour: 0x9c948b, seed: 5, wear: 0.45, turn: 0.055, group: 'paving' },
   LANDING = { surface: 'granite', colour: 0x9a958c, wear: 0.5, group: 'paving' },
   STONES = {
     sett: { surface: 'setts', colour: 0x8f8b86, seed: 4 },
@@ -229,7 +228,11 @@ export function campusGround(plans) {
     flights: [...flights, HOUSE_STEPS, ...loweredKerbs(kerbs, laid, isOnRoad), ...rounds.flatMap(round => round.flights)],
     holes: plans.map(groundUnder),
     basins: [...squareBasins(), ...open.basins],
-    fans: [{}, { panel: 2.2 }],
+    fans: [
+      { ...BASALT, wide: 1.75, low: 0.3 },
+      { ...BASALT, pattern: 'quarters', panel: 2, band: 0.35, trim: 0.24, pale: 1.09, rosy: 0.46 },
+      { ...BASALT, pattern: 'rows' },
+    ],
     water: { around: 0.2, foam: 1, dapple: 0.5, wind: 0.85 },
     cover: grassOfCampus(),
     round: {

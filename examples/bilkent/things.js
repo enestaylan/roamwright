@@ -17,7 +17,7 @@ const TRAVERTINE = 0xcdbfa4,
   CAST = 0x3d4143, // black iron as it looks by day
   level = name => LEVELS.find(each => each.name === name);
 
-const BOWLS = '-34.6,24.4 -26,24.2';
+const BOWLS = '-34.3,27.7 -26.3,28.1';
 const BURNERS = '-31.7,26.9 -28.9,26.9 -31.7,29.6 -28.9,29.6';
 /** What the four floodlights at the statue's foot throw on it by night. */
 export const FLOODS = readMapLine(BURNERS).map(([x, z]) => ({
@@ -138,7 +138,11 @@ export function thingsInPaving() {
     patch(-47.4, 40.2, 1.2, 3.4, 0x8d857b, square),
     patch(-33.6, 60.2, 3.1, 0.8, 0x8f8a84, terrace),
     ...slotDrain(readMapLine('-52.9,26.6 -46,27 -45.9,27'), { y: square + 0.002 }),
-    ...slotDrain(readMapLine('-53.4,56.7 -12.6,57.2'), { y: terrace + 0.002 }),
+    ...slotDrain(readMapLine('-53.4,56.7 -12.6,57.2'), { y: terrace, transverse: true, width: 0.4 }),
+    // On the landings, just clear of the treads. The covers follow the fall of the paving.
+    ...slotDrain(readMapLine('-29.35,193.65 -21.85,194.01'), { transverse: true, width: 0.32 }),
+    ...slotDrain(readMapLine('-30.35,218.65 -22.45,219.03'), { transverse: true, width: 0.32 }),
+    ...slotDrain(readMapLine('-31.3,245.3 -23.35,245.68'), { transverse: true, width: 0.32 }),
     ...slotDrain(readMapLine('-32.3,68.4 -33.2,94.6'), { y: walk + 0.002, width: 0.36 }),
     ...ironCover(-39.7, 18.1, { y: square + 0.003 }),
     ...ironCover(-18.6, 22.8, { y: square + 0.003, round: 0.3 }),

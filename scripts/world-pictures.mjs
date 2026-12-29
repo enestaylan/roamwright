@@ -22,7 +22,7 @@ const TITLE_PICTURE = { width: 1920, height: 1080 },
 /** Opens the world, whole and without its title. */
 async function openWorld(browser, address) {
   const page = await browser.newPage({ viewport: TITLE_PICTURE });
-  await page.goto(`${address}?q=high`);
+  await page.goto(`${address}?quality=high`);
   await page.waitForFunction(() => window.world?.people && !window.world.title.isOpen(), null, { timeout: STANDS_WITHIN });
   await page.evaluate(() => {
     const { visitor, views, names } = window.world;
