@@ -8906,6 +8906,20 @@ sail(12.5); // seconds: every ship is where she is then
 float(12.5, ships[1].position);
 ```
 
+## Shops along my streets of which no two neighbours sell the same, with signs in my own words
+
+`dealShops` of `geometry/towns/quarter-houses.js`. What the houses of a quarter owe each other, however it was planned: no two neighbours alike, and no two shops side by side that sell the same. Worker-safe.
+
+```js
+import { dealShops } from 'roamwright/geometry/towns/quarter-houses.js';
+import { SQUARE_TRADES } from 'roamwright/geometry/towns/shop-trades.js';
+import { mulberry32 } from 'roamwright/math/numbers/random.js';
+
+dealShops(houses, mulberry32(5), { trades: SQUARE_TRADES, places: ['TIMES', 'GRAND'], apart: 26 }); // each house now has its `trades`, for `buildHouse`
+```
+
+**Shown by:** [times-square/towers.js](../../examples/times-square/towers.js).
+
 ## Small farms in open country, their fields ending in no straight edge and their yards left free
 
 `createFarmPlots` of `geometry/land/farm-plots.js`. The farms of a green land: small plots of worked parcels in open country, whose fields thin out toward a wandering edge, and which leave the yard of each farmstead and the gardens of each hamlet free. A plot is an ellipse in the land's data; which parcel belongs to it is asked at the parcel's middle, so an edge takes a field whole or leaves it (`irrigated-fields.js` lays the parcels out). Plain arithmetic, the same on a page and in a worker.

@@ -15,7 +15,8 @@ export const GOODS = Object.freeze({
 
 /**
  * A trade: what is sold, and the words that may stand for it on a sign, in Latin capitals (`sign-letters.js`).
- * @typedef {{ goods: keyof typeof GOODS, words: readonly string[] }} ShopTrade
+ * @typedef {{ goods: keyof typeof GOODS, words: readonly string[], window?: readonly string[] }} ShopTrade `window`: what may shine in
+ *   tubes behind its glass; every other shop of the trade has one.
  */
 
 /** The trades of a town where English is spoken. No maker's or chain's name. @type {readonly ShopTrade[]} */
@@ -33,29 +34,30 @@ export const SHOP_TRADES = Object.freeze([
 
 /** The trades of a square that visitors come to from far away, by night as by day: for `dealTrades`' `trades`. @type {readonly ShopTrade[]} */
 export const SQUARE_TRADES = Object.freeze([
-  { goods: 'gifts', words: ['GIFTS', 'SOUVENIRS', 'KEEPSAKES'] },
-  { goods: 'meals', words: ['PIZZA', 'BURGERS', 'PRETZELS', 'DINER'] },
-  { goods: 'gadgets', words: ['PHONES', 'CAMERAS', 'WATCHES'] },
-  { goods: 'sweets', words: ['CANDY', 'SWEETS', 'CHOCOLATE'] },
-  { goods: 'shoes', words: ['SNEAKERS', 'SHOES'] },
-  { goods: 'toys', words: ['TOYS', 'GAMES'] },
-  { goods: 'clothes', words: ['JEANS', 'JACKETS', 'HATS'] },
-  { goods: 'scents', words: ['PERFUME', 'BEAUTY'] },
-  { goods: 'bags', words: ['LUGGAGE', 'BAGS'] },
-  { goods: 'bread', words: ['BAGELS', 'DOUGHNUTS'] },
-  { goods: 'grocer', words: ['DELI', 'JUICE'] },
+  { goods: 'gifts', words: ['GIFTS', 'SOUVENIRS', 'KEEPSAKES'], window: ['OPEN', '3 FOR 10', 'SALE'] },
+  { goods: 'meals', words: ['PIZZA', 'BURGERS', 'PRETZELS', 'DINER'], window: ['OPEN', '24 HOURS', 'HOT', 'EAT'] },
+  { goods: 'gadgets', words: ['PHONES', 'CAMERAS', 'WATCHES'], window: ['NEW', 'REPAIRS', 'OPEN'] },
+  { goods: 'sweets', words: ['CANDY', 'SWEETS', 'CHOCOLATE'], window: ['CANDY', 'YUM', 'OPEN'] },
+  { goods: 'shoes', words: ['SNEAKERS', 'SHOES'], window: ['NEW', 'SALE', 'RUN'] },
+  { goods: 'toys', words: ['TOYS', 'GAMES'], window: ['PLAY', 'FUN'] },
+  { goods: 'clothes', words: ['JEANS', 'JACKETS', 'HATS'], window: ['SALE', 'NEW YORK'] },
+  { goods: 'scents', words: ['PERFUME', 'BEAUTY'], window: ['BEAUTY', 'NEW'] },
+  { goods: 'bags', words: ['LUGGAGE', 'BAGS'], window: ['SALE', 'OPEN'] },
+  { goods: 'bread', words: ['BAGELS', 'DOUGHNUTS'], window: ['HOT', 'FRESH', 'OPEN'] },
+  { goods: 'grocer', words: ['DELI', 'JUICE'], window: ['OPEN', '24 HOURS', 'ATM'] },
 ]);
 
 /** The words that may stand before a trade's. */
 export const SHOP_PLACES = Object.freeze('OLD NEW PARK RIVER NORTH MARKET CORNER GARDEN BRIDGE HARBOUR STATION CENTRAL'.split(' '));
 
 const APART = 45; // metres within which no two shops sell the same, where there are trades enough
+const SHINING = 0.6; // of the shops whose trade has words for it, so many have them in tubes in the window
 const PLACED = 0.55; // the share of signs with a word before the trade
 
 /**
  * One shop's trade: what stands on its shelves and what stands over its door.
- * @typedef {{ goods: keyof typeof GOODS, sign: string, badge: string }} ShopDeal `badge`: the letter on the sign that hangs over the
- *   pavement.
+ * @typedef {{ goods: keyof typeof GOODS, sign: string, badge: string, window?: string }} ShopDeal `badge`: the letter on the sign that hangs over the
+ *   pavement; `window`: what shines in tubes behind the glass.
  */
 
 /**
@@ -66,10 +68,13 @@ const PLACED = 0.55; // the share of signs with a word before the trade
  * @param {readonly string[]} [places=SHOP_PLACES] Words that may stand before the trade; none for the trade alone.
  * @returns {ShopDeal} Its goods and its signs.
  */
-export function nameShop({ goods, words }, random, places = SHOP_PLACES) {
+export function nameShop({ goods, words, window }, random, places = SHOP_PLACES) {
   const word = words[Math.floor(random() * words.length)],
     place = random() < PLACED && places.length ? places[Math.floor(random() * places.length)] + ' ' : '';
-  return { goods, sign: place + word, badge: word[0] };
+  return {
+    ...{ goods, sign: place + word, badge: word[0] },
+    ...(window && random() < SHINING && { window: window[Math.floor(random() * window.length)] }),
+  };
 }
 
 /**

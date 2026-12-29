@@ -54,6 +54,7 @@ const hasQuay = ({ plan }) => !!plan?.legs?.some(({ kind }) => kind === 'quay');
  *   quay knows its own; `null` for a town without the mirror.
  * @param {number} [o.polish=0] How much of a mirror its dry ground is by night, 0 to 1: worn plates and asphalt under many lights.
  * @param {number} [o.damp=0] How much of a day's use its ground shows when it has not rained, 0 to 1: what was hosed or spilt and has not dried, gum and stains.
+ * @param {boolean} [o.dazzles=false] Whether its shops outshine each other, with lit pictures over the shelves and large things in the windows, as on a square of lights.
  * @param {object | null} [o.shade={}] More for `createCitySunShade`, the long shadows of its houses: how far they go (`reach`), other `houses` that throw one; null for the
  *   world's own shadow alone, which ends a hundred metres off.
  * @param {boolean} [o.isSolid=true] Whether its houses are walls to whoever walks and flies; false where the world has them from its own `houses`.
@@ -70,6 +71,7 @@ export function standCityQuarter({
   mirrors = hasQuay(quarter) ? quarterBounds(quarter.plan) : null,
   polish = 0,
   damp = 0,
+  dazzles = false,
   shade: shadeOptions = {},
   isSolid = true,
 }) {
@@ -88,6 +90,7 @@ export function standCityQuarter({
     size = { width: 0, height: 0 };
   let frame = 0;
   uniforms.uDamp.value = damp;
+  glassUniforms.uDazzle.value = Number(dazzles);
   drizzle.mesh.layers.set(RENDER_LAYERS.unmirrored);
   group.add(drizzle.mesh);
   camera.layers.enable(RENDER_LAYERS.unmirrored);

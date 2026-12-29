@@ -189,7 +189,7 @@ const grounds = /* glsl */ `
   else if (${is('asphalt')}) {
     vec2 g = vL.xz; float lanes = seed;
     float stones = smoothstep(0.52, 0.78, fine.g), near = 1.0 - smoothstep(0.012, 0.06, pixel);
-    tone *= (0.88 + 0.24 * broad.r) * (0.94 + 0.12 * mid.r) * mix(1.0 + 0.42 * (stones - 0.2), 1.0, smoothstep(0.004, 0.03, pixel));
+    tone *= (0.88 + 0.24 * broad.r) * (0.94 + 0.12 * mid.r) * mix(1.0 + 0.2 * (stones - 0.2), 1.0, smoothstep(0.004, 0.03, pixel));
     // laid in lengths of many metres, each paled by the sun for another span of years
     tone *= 0.93 + 0.14 * cityHash(floor(vec2(g.x * 0.021 + g.y * 0.004, g.y * 0.023 - g.x * 0.003)) + 11.0);
     if (lanes > 0.5) {
@@ -206,7 +206,7 @@ const grounds = /* glsl */ `
       tone *= mix(1.0, 0.8 + 0.14 * fract(h * 7.0), inside); tone *= 1.0 - 0.3 * tar * near; cityGloss += tar * 0.25 * near; }
     // hair cracks where the road is old, and here and there the thin line of tar that closed one
     float old = smoothstep(0.55, 0.7, vast.r), crack = smoothstep(0.88, 0.96, broad.a) * old, sealed = near * smoothstep(0.58, 0.64, vast.g), seal = 0.0;
-    if (sealed > 0.0) seal = smoothstep(0.93, 0.97, texture2D(uDetail, turned * 0.06).a) * sealed;
+    if (sealed > 0.0) seal = smoothstep(0.955, 0.98, texture2D(uDetail, turned * 0.06).a) * sealed;
     tone *= 1.0 - 0.3 * crack * near; tone *= 1.0 - 0.26 * seal; cityGloss += seal * 0.18;
     tone *= 1.0 - 0.12 * smoothstep(0.62, 0.8, mid.b) * near;
     relief = 0.7 + 0.3 * stones; cityRough = 0.88; cityStands = 0.004;
@@ -328,7 +328,7 @@ export const cityColour = /* glsl */ `
     float rained = uWet;
     if (level && uDamp > 0.0 && kind != ${SURFACE.grate}) {
       // what was hosed, dripped or poured out and has not dried yet, and what feet have trodden into the ground all about: gum old and new, and spills with a darker rim
-      float low = broad.g * 0.5 + vast.b * 0.32 + mid.b * 0.18; rained = max(rained, uDamp * smoothstep(0.6, 0.635, low));
+      float low = broad.g * 0.5 + vast.b * 0.32 + mid.b * 0.18; low -= kind == ${SURFACE.asphalt} ? 0.025 : 0.0; rained = max(rained, uDamp * smoothstep(0.625, 0.7, low));
       if (pixel < 0.02 && (kind == ${SURFACE.flags} || kind == ${SURFACE.precast} || kind == ${SURFACE.concrete})) {
         float near = 1.0 - smoothstep(0.008, 0.02, pixel);
         vec2 at = place * 4.3, own_ = floor(at); float one = cityHash(own_ + 31.0), size = 0.012 + 0.014 * fract(one * 23.0); vec2 lies = (fract(at) - 0.25 - 0.5 * vec2(fract(one * 7.0), fract(one * 57.0))) / 4.3;

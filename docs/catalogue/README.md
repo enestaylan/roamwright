@@ -752,6 +752,7 @@ What a whole is put together from: a hand, a garment, a wall, a floor, a wheel. 
 - [shelves full of goods, books or bottles, in a shop or a store room](part.md#shelves-full-of-goods-books-or-bottles-in-a-shop-or-a-store-room): `shelfGoods`
 - [shields along a ship's side, or a beast's head carved on her stem](part.md#shields-along-a-ships-side-or-a-beasts-head-carved-on-her-stem): `hungShields`
 - [ships sailing past in the distance, or something adrift on the water](part.md#ships-sailing-past-in-the-distance-or-something-adrift-on-the-water): `createShipsPassing`
+- [shops along my streets of which no two neighbours sell the same, with signs in my own words](part.md#shops-along-my-streets-of-which-no-two-neighbours-sell-the-same-with-signs-in-my-own-words): `dealShops`
 - [small farms in open country, their fields ending in no straight edge and their yards left free](part.md#small-farms-in-open-country-their-fields-ending-in-no-straight-edge-and-their-yards-left-free): `createFarmPlots`
 - [smoke, dust and flames by the thousand, moved by the graphics card](part.md#smoke-dust-and-flames-by-the-thousand-moved-by-the-graphics-card): `createParticleSystem`
 - [smoke, fires and mist driven once a frame by the sky and the wind](part.md#smoke-fires-and-mist-driven-once-a-frame-by-the-sky-and-the-wind): `createEffectsFrame`

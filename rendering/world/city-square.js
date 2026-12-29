@@ -44,7 +44,7 @@ const STEP_ROOM = 0.2; // metres kept from the sides of what one sits on
  * @param {{ build: (walls: object, panes: object) => void, solids: object[] }[]} [o.stands=[]] Steps to sit on and the like (`stepStand`).
  * @param {object | null} [o.screens] `rows` of screens, with what else `createLitScreens` takes of `words`, `lines` and light; null for none.
  * @param {{ rows: object[], wind?: number[] } | null} [o.steam] Where it rises, as `createSteam` takes it. @param {object | null} [o.horizon] The city beyond, as `createCityHorizon` takes it.
- * @param {object} [o.quarter] More for `standCityQuarter`: `air`, `mirrors`, `polish`, `damp`, `shade`, `isSolid`.
+ * @param {object} [o.quarter] More for `standCityQuarter`: `air`, `mirrors`, `polish`, `damp`, `dazzles`, `shade`, `isSolid`.
  * @param {object} [o.streets] `traffic`, `walkers` and `people` for `fillCityStreets`.
  * @param {(square: { signs: object | null, glassUniforms: object }) => Promise<void> | void} [o.onPeopled] Called once those who walk there are made: time for what may come last, as a cast for the screens.
  * @param {object} [o.uniforms] What its surfaces share (`cityUniforms()`), where the land has them too. @param {object} [o.material] The material of the land, for its steps and rims.

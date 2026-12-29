@@ -18,6 +18,7 @@ import { screenLightRead } from '../light/screen-light-read.js';
 import { farFront, isFront } from './city-far-front-shader.js';
 import { backLight } from './city-material.js';
 import { layTownShade, sunShadeRead } from './city-sun-shade-read.js';
+import { shopDazzle } from './city-shop-dazzle-shader.js';
 import { shopGoods } from './city-shop-shader.js';
 import { cityVertex } from './city-surface-shader.js';
 import { streetHeightFragment } from './street-heights.js';
@@ -37,7 +38,7 @@ float paneHash(vec2 p) { vec3 q = fract(vec3(p.xyx) * vec3(0.1031, 0.1030, 0.097
 float boxAt(vec2 p, vec2 low, vec2 high) { vec2 a = step(low, p) * step(p, high); return a.x * a.y; }
 // the coat on the glass of a tower: clear, green, bronze or grey
 vec3 coated(float h) { return h < 0.4 ? vec3(0.84, 0.95, 1.0) : h < 0.68 ? vec3(0.66, 0.86, 0.82) : h < 0.77 ? vec3(0.8, 0.71, 0.6) : vec3(0.56, 0.62, 0.68); }
-${shopGoods}vec4 paneSolid; // a curtain wall's panel or bar between its panes: its colour, and how much of the pixel it covers
+${shopGoods}${shopDazzle}vec4 paneSolid; // a curtain wall's panel or bar between its panes: its colour, and how much of the pixel it covers
 `;
 
 // A room by daylight and lamplight. In reach: cell (which room), h (where the eye's ray meets its box, 0 to 1 each way), tt and tm (how
@@ -65,6 +66,8 @@ const shade = /* glsl */ `
   vec3 paper = works ? mix(vec3(0.62, 0.63, 0.62), vec3(0.5, 0.52, 0.55), b) : mix(mix(vec3(0.62, 0.55, 0.44), vec3(0.45, 0.52, 0.5), step(0.4, a)), vec3(0.6, 0.42, 0.34), step(0.8, a));
   if (${is('shop')}) paper = mix(vec3(0.42, 0.37, 0.3), vec3(0.2, 0.23, 0.25), step(0.55, a));
   if (${is('lobby')}) paper = mix(vec3(0.3, 0.27, 0.23), vec3(0.2, 0.2, 0.21), step(0.5, b));
+  bool loud = ${is('shop')} && uDazzle > 0.5 && uPlain < 0.5; vec3 shine = vec3(0.0);
+  if (loud) { warm = mix(vec3(1.0, 0.9, 0.76), vec3(0.92, 0.97, 1.0), step(0.6, e)); lit *= 1.9; paper = c < 0.45 ? wareHue(b) * 0.9 : c < 0.8 ? vec3(0.7, 0.69, 0.66) : vec3(0.06, 0.06, 0.07); }
   vec3 colour = paper; float glow = 0.0;
   vec3 m = h * ROOM; // metres
   float away = length(vL - cameraPosition), px = away * 0.0011; // metres that a pixel covers in the room
@@ -89,7 +92,7 @@ const shade = /* glsl */ `
       thing = desk.y > 0.8 ? vec3(0.03) : desk.y > 0.67 ? vec3(0.5, 0.42, 0.32) : vec3(0.06, 0.07, 0.09);
       if (desk.y > 0.88 && desk.y < 1.22 && paneHash(floor((at.xx + a * 1.6) / 1.7) + who) > 0.55) glow = max(glow, there * 0.6 * lit);
     } else if (${is('shop')}) {
-      if (i == 0) there = show(at, trade, own, px, thing);
+      if (i == 0) { there = loud ? loudShow(at, trade, own, px, thing) : show(at, trade, own, px, thing); if (loud && there > 0.5) shine = thing * 0.35; }
       else { // a low stand of shelves in the middle of the floor, open at both ends, a few things on its top
         float x = at.x - ROOM.x * 0.5, low = step(abs(x), ROOM.x * 0.5 - 1.15) * step(at.y, 1.24); there = low; thing = shelves(at + vec2(20.0, 0.0), trade, own + 0.17, px); if (at.y > 1.2) thing = vec3(0.36, 0.31, 0.25);
       }
@@ -120,6 +123,7 @@ const shade = /* glsl */ `
       float counter = ROOM.x * (0.25 + 0.5 * e), bare = step(abs(m.x - counter), 0.95);
       colour = m.y < 2.02 ? mix(shelves(m.xy, trade, own, px), paper, bare) : paper;
       colour = mix(colour, shopHue(own, 0.5) * (0.7 + 0.3 * sin(m.x * 9.0 + 3.0 * sin(m.y * 7.0))), bare * shopBox(vec2(m.x - counter, m.y - 1.85), vec2(0.5, 0.34), px)); glow = 0.12 * lit * bare * smoothstep(1.4, 2.6, m.y);
+      if (loud && m.y > 2.1) { float on; vec3 picture = lightBoxes(m.xy - vec2(0.0, 2.1), own, trade, px, on); colour = mix(colour, picture, on); shine = picture * on * 0.75; glow *= 1.0 - on; }
     } else if (${is('lobby')}) { // slats of wood or slabs of stone, washed with light from above
       float seam = step(0.03, abs(fract(m.x / (a > 0.4 ? 0.22 : 1.5)) - 0.5) * (a > 0.4 ? 0.22 : 1.5));
       colour = (a > 0.4 ? vec3(0.3, 0.17, 0.08) : vec3(0.4, 0.37, 0.32)) * (0.45 + 0.55 * seam); glow = 0.35 * lit * smoothstep(1.6, 0.0, ROOM.y - m.y) * seam;
@@ -129,12 +133,13 @@ const shade = /* glsl */ `
       if (abs(door.x - 0.66) < 0.02 && abs(m.y - 1.15) < 0.05) glow = 1.6 * lit;
     } else if (works) colour *= 1.0 - 0.45 * boxAt(vec2(fract(m.x / 3.1) * 3.1, m.y), vec2(0.4, 0.0), vec2(1.35, 2.15));
   } else if (side && ${is('shop')}) colour = m.y < 2.02 ? shelves(m.zy + vec2(d.x > 0.0 ? 40.0 : 60.0, 0.0), trade, own, px) : paper;
+  if (loud && side && !met && m.y > 2.1) { float on; vec3 picture = lightBoxes(m.zy - vec2(d.x > 0.0 ? 40.0 : 60.0, 2.1), own, trade, px, on); colour = mix(colour, picture, on); shine = picture * on * 0.75; }
   // by day the light falls in at the window and is lost in the room; the lamps make up for it from above
   float depth = h.z * ROOM.z, sky = vSeen.y;
   vec3 day = uDaylight * (0.1 + 0.9 * sky) * (0.05 + 0.42 / (1.0 + depth * depth * 0.55)) * (flat_ && d.y > 0.0 ? 0.6 : 1.0);
   float hang = length((h - vec3(0.5, 0.95, 0.45)) * ROOM * vec3(0.5, 1.0, 0.5));
   vec3 lamp = warm * lit * (${is('hall')} ? 2.6 / (1.0 + 0.1 * hang * hang) : ${is('lobby')} ? mix(0.9, 1.7, uNight) / (1.0 + 0.35 * hang * hang) : works ? 0.7 : ${is('shop')} ? 0.75 : 1.5 / (1.0 + 0.6 * hang * hang)) * mix(1.0, uRooms, uNight);
-  vec3 seen = colour * (day + lamp) * (0.75 + 0.25 * smoothstep(0.0, 0.12, min(min(h.x, 1.0 - h.x), min(h.y, 1.0 - h.y)))) + warm * glow * mix(0.6, 1.0, uNight);
+  vec3 seen = colour * (day + lamp) * (0.75 + 0.25 * smoothstep(0.0, 0.12, min(min(h.x, 1.0 - h.x), min(h.y, 1.0 - h.y)))) + warm * glow * mix(0.6, 1.0, uNight) + shine * mix(0.55, 1.0, uNight);
   if (${is('store')}) seen *= mix(0.35, 0.8, uNight);
   // what hangs at the glass
   vec2 g = fract(p); vec3 cloth = vPaint.rgb; float hung = 0.0, thin = 0.0;
@@ -270,7 +275,8 @@ export function awakeAt(hour, out = [0, 0]) {
  * @returns {object} `uDaylight`: the light that falls in at a window, linear; `uFacing`: the light of a house front mirrored in a pane, the mean of all, and `uFacingSun`: how
  *   much more of it a front has that looks straight to the sun;
  *   `uSkyMap`, and `uSkyLevel`, how bright it is; `uHour`: the time, hours, past midnight 24 and over; `uAwake`: the share of homes and of offices alight,
- *   0 to 1 ({@link awakeAt}); `uRooms`: how many times as bright as by day a room under its lamp looks by night; and all of `shared`.
+ *   0 to 1 ({@link awakeAt}); `uRooms`: how many times as bright as by day a room under its lamp looks by night; `uDazzle`: 1 where
+ *   the shops show what they have as loudly as they can, 0 in a quiet street; and all of `shared`.
  */
 export function cityGlassUniforms(shared, sky) {
   return {
@@ -283,6 +289,7 @@ export function cityGlassUniforms(shared, sky) {
     uHour: { value: EVENING },
     uAwake: { value: awakeAt(EVENING) },
     uRooms: { value: LIT_ROOMS },
+    uDazzle: { value: 0 },
   };
 }
 

@@ -7,7 +7,8 @@ import { stairHole } from 'roamwright/geometry/towns/avenue-things.js';
 import { wornStreets } from 'roamwright/geometry/towns/worn-streets.js';
 import { rowAlong, seatsOf } from 'roamwright/motion/towns/place-spots.js';
 
-const EAST = 1.12, // the way one looks over the avenue from its west side, radians; WEST from its east
+const KERB = 0.15, // metres the pavements lie over the roadways
+  EAST = 1.12, // the way one looks over the avenue from its west side, radians; WEST from its east
   WEST = -2.02,
   RESTING = { phone: 3, chat: 3, eat: 1, drink: 2, listen: 1 },
   NAMES = { news: 'NEWS  CANDY  SNACKS', stair: '42 ST  SUBWAY' };
@@ -15,7 +16,7 @@ const EAST = 1.12, // the way one looks over the avenue from its west side, radi
 const at = (kind, rows, more) => rows.map(([x, z, yaw = EAST, own]) => ({ kind, x, z, yaw, ...more, ...own }));
 
 const BENCHES = at('wedgeBench', [[0, -27.8], [13, -56.6, EAST, { long: 11 }], [-20.6, 62, EAST, { long: 12 }], [-48, 107], [-32.6, 101, EAST, { long: 8 }], [53.4, -117.2, EAST, { long: 8 }], [45, -110.6, EAST, { long: 9 }], [37.4, -114.6, EAST, { long: 8 }]]), // prettier-ignore
-  STAIR = { kind: 'subwayStair', x: -62.4, z: 93, yaw: EAST, name: NAMES.stair },
+  STAIR = { kind: 'subwayStair', x: -62.4, z: 93, y: KERB, yaw: EAST, name: NAMES.stair },
   BOXES = [[28.6, -81.4, -0.5], [15.2, -71, 2.6], [-55.4, 79.6, WEST], [-66.8, 142.6, -0.5], [49.6, -69.6, WEST], [41.4, -56, WEST], [11, 1, WEST], [-12.4, -10.6, 2.6]], // prettier-ignore
   PILLARS = [[34.6, -83.8], [21.6, -66], [-5.4, -12.4], [-3.4, 19.6], [-29.6, 65.4], [-41.6, 88.2], [-79, 122, WEST], [58, -84, WEST]]; // prettier-ignore
 
@@ -48,11 +49,12 @@ const pair = ([x, z, yaw]) => [
 export const atWork = [
   ...[[36, -91, -1], [16.6, -67, 0.2], [-4, -14.6, -0.6], [-24, 71, 0.5], [-50, 82, -1.4], [-59.4, 138, 0.2]].flatMap(pair).map((one, i) => ({ ...one, home: 1, look: i % 3 ? 'police officer' : 'officer in the cold' })), // prettier-ignore
   ...[[29.4, -98, -0.6], [34, -84.6, 0.4], [8.4, -48, 0.8], [-13, 40, 2.6], [-44.6, 96, 1.4], [26, -112, 0.9]].map(([x, z, yaw]) => ({ x, z, yaw, role: 'talk', look: 'ticket seller' })), // prettier-ignore
+  // on the lower half of the benches, their backs to its other side
   ...BENCHES.flatMap(({ x, z, yaw, long = 10 }, i) => {
-    const [ux, uz] = [Math.cos(yaw), -Math.sin(yaw)],
-      half = long * 0.42;
-    // on its lower half, whose height is a chair's
-    return seatsOf(rowAlong({ line: [[x - ux * half, z - uz * half], [x, z]], at: RESTING, between: 1, seed: i }), { taken: 0.75, seed: i }); // prettier-ignore
+    const at = (along, out) => [x + Math.cos(yaw) * along + Math.sin(yaw) * out, z - Math.sin(yaw) * along + Math.cos(yaw) * out],
+      line = [at(-long * 0.46, 0.5), at(-long * 0.06, 0.5)],
+      perch = [0.44, 0.65];
+    return seatsOf(rowAlong({ line, perch, y: perch.map(high => KERB + high), back: 0.28, rest: 'ground', at: RESTING, between: 1, seed: i }), { taken: 0.75, seed: i }); // prettier-ignore
   }),
 ];
 

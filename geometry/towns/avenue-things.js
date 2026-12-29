@@ -46,7 +46,7 @@ function write(faces, text, [u0, u1], [v0, v1], out, share = 0.62) {
 const STAIR = { long: 6, wide: 1.7, down: 3.2, rise: 0.17, rail: 1.05 };
 
 /**
- * What a ground leaves open for a {@link AVENUE_THINGS | subwayStair}.
+ * What a ground leaves open for a {@link AVENUE_THINGS | subwayStair}. The stair's own row says its `y`, the height of the pavement round it, for the ground there is the hole's.
  *
  * @param {{ x: number, z: number, ax: number, az: number, long?: number, wide?: number, down?: number }} item Its row, as `buildFitting` takes it: where its middle is and which way it runs,
  *   how `long` and `wide` it is and how far `down` it goes, metres.

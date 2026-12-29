@@ -22,9 +22,11 @@ import { beyond, homes, houses } from './towers.js';
 const uniforms = cityUniforms(),
   material = createCityMaterial(uniforms),
   // of its rooms at least so many are lit all night, for nobody sleeps here; the towers' shaded sides look at the open sky
-  AIR = { late: 0.2, light: { skylight: [1.12, 1.14, 1.22], window: 0.7, opposite: 0.6, clears: 0.9, front: [0.46, 0.44, 0.42] } }, // prettier-ignore
+  AIR = { late: 0.34, light: { skylight: [1.12, 1.14, 1.22], window: 0.7, opposite: 0.6, clears: 0.9, front: [0.46, 0.44, 0.42] } }, // prettier-ignore
+  // the screens light the haze over the square far up, and under a cloud all of it
+  SKY = { gndLow: [0.34, 0.31, 0.34], nightZen: [0.022, 0.021, 0.034], nightHor: [0.1, 0.09, 0.11], ovNight: [0.21, 0.175, 0.18] }, // prettier-ignore
   // by night the worn plates and the asphalt mirror the screens; by day gum, spills and what was hosed show on them
-  GROUND = { polish: 0.5, damp: 0.6, mirrors: { x0: -150, x1: 130, back: -240, edge: 250 } },
+  GROUND = { polish: 0.5, damp: 0.6, dazzles: true, mirrors: { x0: -150, x1: 130, back: -240, edge: 250 } },
   TRAFFIC = { count: 190, trams: 0, buses: 0, parks: ({ kind }) => kind === 'street' },
   PEOPLE = { characters, city: 'american', season: 'cold', quarter: 'shops', range: 420, away: 0.08 },
   MAP_COLOURS = { low: [196, 194, 188], house: [142, 136, 130], street: '#fbfaf5', road: '#fbfaf5' };
@@ -52,7 +54,7 @@ window.world = await createWorld({
   land: given => createLaidLand({ ...given, ...ground, uniforms, material }),
   houses: () => ({ homes }),
   map: { colours: MAP_COLOURS, credits: [...CREDITS] },
-  sky: { hour: views[0].hour, dayMinutes: 48, sees: 7500, palette: { gndLow: [0.34, 0.31, 0.34] } },
+  sky: { hour: views[0].hour, dayMinutes: 48, sees: 7500, palette: SKY },
   workers: { script: new URL('./worker.js', import.meta.url) },
   context: { far: 9000 },
   ...{ trees: false, people: false, lamps: false },

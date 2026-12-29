@@ -2,7 +2,12 @@
  * What the houses of a quarter owe each other, however it was planned: no two neighbours alike, and no two shops side by side that sell
  * the same. Worker-safe.
  *
+ * ```js
+ * dealShops(houses, mulberry32(5), { trades: SQUARE_TRADES, places: ['TIMES', 'GRAND'], apart: 26 }); // each house now has its `trades`, for `buildHouse`
+ * ```
+ *
  * @level part
+ * @need shops along my streets of which no two neighbours sell the same, with signs in my own words
  * @module
  */
 

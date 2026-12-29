@@ -82,7 +82,7 @@ export function onBench({ x, z, yaw, count = 2, apart = 0.84, ...stay }) {
  *
  * @param {object} o What a `Stay` has, and besides
  * @param {number[][]} o.line `[x, z]` points of the edge.
- * @param {number} o.y Its height, metres. @param {number} [o.perch=0] How much lower the feet stand.
+ * @param {number | number[]} o.y Its height, metres; `[from, to]` for an edge that rises. @param {number | number[]} [o.perch=0] How much lower the feet stand, in the same way.
  * @param {number} [o.apart=0.62] Metres from one to the next of those who sit together, and `between` two groups.
  * @param {number} [o.between=1.5]
  * @param {number} [o.back=0] Metres their spot is behind the edge.
@@ -91,6 +91,7 @@ export function onBench({ x, z, yaw, count = 2, apart = 0.84, ...stay }) {
  */
 export function rowAlong({ line, y, perch = 0, apart = 0.62, between = 1.5, back = 0, seed = 0, ...stay }) {
   const random = mulberry32(seed + 4127),
+    along = (given, share) => (Array.isArray(given) ? lerp(...given, share) : given),
     stays = [];
   for (let i = 1; i < line.length; i++) {
     const [[x0, z0], [x1, z1]] = [line[i - 1], line[i]],
@@ -102,7 +103,7 @@ export function rowAlong({ line, y, perch = 0, apart = 0.62, between = 1.5, back
       const spots = [],
         many = 1 + Math.floor(random() * 3);
       for (let n = 0; n < many && at < long - apart / 2; n++, at += apart)
-        spots.push({ x: x0 + ux * at - Math.sin(yaw) * back, z: z0 + uz * at - Math.cos(yaw) * back, y, perch, yaw: yaw + (many > 1 ? (n - (many - 1) / 2) * -0.18 : 0) });
+        spots.push({ x: x0 + ux * at - Math.sin(yaw) * back, z: z0 + uz * at - Math.cos(yaw) * back, y: along(y, (i - 1 + at / long) / (line.length - 1)), perch: along(perch, (i - 1 + at / long) / (line.length - 1)), yaw: yaw + (many > 1 ? (n - (many - 1) / 2) * -0.18 : 0) });
       stays.push({ spots, ...stay });
       at += between * lerp(0.6, 1.4, random());
     }

@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import * as THREE from 'three';
 import { stairOf, buildEmbankment } from '../geometry/towns/city-embankment.js';
-import { buildHouse } from '../geometry/towns/city-building.js';
+import { buildHouse, houseLook } from '../geometry/towns/city-building.js';
 import { planQuarter } from '../geometry/towns/city-quarter.js';
 import { GLOW, houseGlows, shopsOf } from '../geometry/towns/city-shops.js';
 import { CityFaces, SURFACE } from '../geometry/builder/city-surface.js';
@@ -79,6 +79,24 @@ test('the badge of a hanging sign stands on both its sides at the same place', (
   assert.ok(outs.left.length > 8);
   assert.equal(outs.left.length, outs.right.length);
   for (const end of [Math.min, Math.max]) assert.ok(Math.abs(end(...outs.left) - end(...outs.right)) < 0.05);
+});
+
+test('a shop with words for its window has them there in lit tubes, behind the pane and within its front', () => {
+  const footprint = [[0, 0], [24, 0], [24, -12], [0, -12]], // prettier-ignore
+    house = { footprint, sides: ['street', 'back', 'back', 'back'], height: 16, style: { like: 'apartment', grounds: [['shop', 1]] }, seed: 1 }, // prettier-ignore
+    tubesOf = window => {
+      const deal = { ...nameShop(SQUARE_TRADES[0], mulberry32(3)), window },
+        look = houseLook(house),
+        { walls } = buildHouse({ ...house, look, trades: [Array(12).fill(deal)] }),
+        places = [];
+      for (let i = 0; i < walls.position.length / 3; i++)
+        if (walls.kind[i * 4] === SURFACE.signal) places.push(walls.position.slice(i * 3, i * 3 + 3));
+      return places;
+    },
+    tubes = tubesOf('OPEN');
+  assert.equal(tubesOf(undefined).length, 0);
+  assert.ok(tubes.length > 100);
+  for (const [x, y, z] of tubes) assert.ok(x > 0 && x < 24 && y > 0.6 && y < 3 && z < 0 && z > -0.2, `${x} ${y} ${z}`);
 });
 
 test('light falls out of a window to its street side only, and each kind into its own channel', () => {
