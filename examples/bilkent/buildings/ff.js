@@ -9,7 +9,16 @@ import { roomsTold } from 'roamwright/geometry/premises/rooms-told.js';
 import { roundLoggia } from 'roamwright/geometry/premises/round-loggia.js';
 import { terrace } from '../around/ff-terrace.js';
 import { GLAZED_STUDIOS, PAIRED_DESKS } from '../dress.js';
-import { B05, B06, B22, DRAWING, GALLERY, JURY_ROOM, LARGE_CLASS, LARGE_LAB } from '../data/ff-teaching.js';
+import {
+  NORTH_AUDITORIUM,
+  WEST_AUDITORIUM,
+  SOUTH_AUDITORIUM,
+  DRAWING,
+  GALLERY,
+  JURY_ROOM,
+  LARGE_CLASS,
+  LARGE_LAB,
+} from '../data/ff-teaching.js';
 
 const LEFT = Math.PI / 2,
   RIGHT = -LEFT,
@@ -273,15 +282,15 @@ export default {
         {
           north1: { use: 'pottery' },
           north2: { use: 'supplyRoom' },
-          north3: B05,
+          north3: NORTH_AUDITORIUM,
           north4: { use: 'modelShop' },
-          film: B06,
+          film: WEST_AUDITORIUM,
           cafe: { use: 'supplyRoom', floor: BARE },
           studio1: { use: 'sculptureStudio' },
           studio2: { use: 'printShop' },
           studio3: { use: 'pottery' },
           south1: { use: 'photoStudio' },
-          south2: B22,
+          south2: SOUTH_AUDITORIUM,
           south3: { use: 'supplyRoom' },
           west: { use: 'modelShop' },
           east1: { use: 'workshop' },

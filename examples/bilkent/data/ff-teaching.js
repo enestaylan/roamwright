@@ -29,7 +29,7 @@ const RAKE = {
 };
 
 /** Beyond the gallery stair, with a rear entrance on the level. */
-export const B05 = {
+export const NORTH_AUDITORIUM = {
   ...SMALL,
   hall: { ...RAKE, foot: [24, -10.35], rows: 9 },
   doors: [{ to: 'corridorEast', along: 0.5, wide: 1.6, leaves: 2 }],
@@ -40,7 +40,7 @@ export const B05 = {
 };
 
 /** Off the main stair. The side aisle separates the rising rows from the doors. */
-export const B06 = {
+export const WEST_AUDITORIUM = {
   serves: 'lectureRoom',
   hall: {
     ...RAKE,
@@ -62,7 +62,7 @@ export const B06 = {
 };
 
 /** On the south passage, entered beside the stage. */
-export const B22 = {
+export const SOUTH_AUDITORIUM = {
   ...SMALL,
   hall: { ...RAKE, foot: [-14.65, 39.98], rows: 6 },
   things: [
