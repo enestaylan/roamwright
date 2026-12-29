@@ -15,7 +15,7 @@
  *
  * @level whole
  * @need a heap of casks, crates, sacks, jars or bales on a quay, in a market or beside a cart
- * @cost some 1,000 triangles a square metre; with `detail: 1` a third
+ * @cost some 800 to 1,700 triangles a square metre, by what lies there; casks with `detail: 1` a fifth
  * @module
  */
 import { mulberry32 } from '../../math/numbers/random.js';

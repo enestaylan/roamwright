@@ -21,7 +21,7 @@ import { createWorldGarden } from 'roamwright/rendering/world/world-garden.js';
 import { createHouseKitMeshes } from 'roamwright/rendering/towns/house-kit-meshes.js';
 import { TOWER } from '../galata-ground/tower.js';
 import { outsideWall } from './ground.js';
-import { DITCH, FOUNTAINS, GATES, GRAVES, HALLS, SEA_WALL, seed, SLOPE, TRACKS, TRODDEN, WALL } from './place.js';
+import { DITCH, FOUNTAINS, GATES, GRAVES, HALLS, SEA_WALL, seed, SHORE, SLOPE, TRACKS, TRODDEN, WALL } from './place.js';
 import { fromTower, PLOTS, STANDING_ABOUT, YARDS } from './plots.js';
 import { STAGES } from './quay.js';
 
@@ -164,6 +164,7 @@ export function raiseTown(world) {
   openGraves(siteAt(0, -90), { ...GRAVES, seed });
   strewGround(siteAt, { ...SLOPE, groundAt: ground, but: isKeptFree, seed });
   strewGround(siteAt, { ...TRODDEN, groundAt: ground, but: (x, z) => fromTower(x, z) < 10, seed: seed + 4 });
+  strewGround(siteAt, { ...SHORE, groundAt: ground, but: (x, z) => outsideWall(x, z) < 2 || ground(x, z) < 0.25, seed: seed + 5 });
 
   for (const {
     name: _,

@@ -15,7 +15,7 @@
  *
  * @level whole
  * @need a wooden landing stage with goods on it, a fishermen's jetty, a small harbour's pier in use
- * @cost some 8,000 triangles; with `detail: 1` half
+ * @cost some 47,000 triangles with its goods, racks and ropes; with `detail: 1` a third
  * @module
  */
 import { mulberry32, pickR } from '../../math/numbers/random.js';

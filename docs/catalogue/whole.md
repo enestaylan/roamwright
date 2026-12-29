@@ -342,7 +342,7 @@ cargoLot(into, { aside: 5, of: 'sacks', wide: 1.4, deep: 1, high: 3 }); // corn,
 cargoLot(into, { aside: 9, of: 'jars', wide: 2, deep: 2, high: 1, full: 0.5 }); // half of them sold
 ```
 
-**Costs:** some 1,000 triangles a square metre; with `detail: 1` a third
+**Costs:** some 800 to 1,700 triangles a square metre, by what lies there; casks with `detail: 1` a fifth
 
 ## A horn, an ear or a hoof by itself
 
@@ -902,7 +902,7 @@ landingStage(into, { aside: 14, long: 7, wide: 1.6, goods: ['nets'], racks: 2, a
 landingStage(into, { aside: 30, long: 22, wide: 6, goods: ['crates', 'crates', 'kegs'], ashore: 0, water: 2 }); // a lake steamer's pier
 ```
 
-**Costs:** some 8,000 triangles; with `detail: 1` half
+**Costs:** some 47,000 triangles with its goods, racks and ropes; with `detail: 1` a third
 
 ## A yard behind a house with a well, a vine, washing, a vegetable bed, firewood and hens
 

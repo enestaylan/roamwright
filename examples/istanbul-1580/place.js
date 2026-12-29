@@ -136,6 +136,18 @@ export const TRODDEN = Object.freeze({
   ],
 });
 
+/** The trodden shore between the harbour wall and the water: stones of the beach, and weeds at the wall's foot. */
+export const SHORE = Object.freeze({
+  stones: { count: 900, size: [0.06, 0.42], area: [-290, 370, 240, 442] },
+  // prettier-ignore
+  brush: [
+    { at: [-62, 407], wide: 40, deep: 3, grows: ['nettle', 'bunchGrass', 'plantain'], count: 90, size: 0.4 },
+    { at: [10, 408], wide: 36, deep: 3, grows: ['bunchGrass', 'thistle', 'plantain'], count: 80, size: 0.36 },
+    { at: [68, 421], wide: 30, deep: 3, grows: ['nettle', 'yarrow', 'bunchGrass'], count: 70, size: 0.4 },
+    { at: [-128, 408], wide: 30, deep: 3, grows: ['bunchGrass', 'plantain'], count: 70, size: 0.36 },
+  ],
+});
+
 /** The herds that graze there: goats among the graves, and sheep that a boy drives. */
 export const HERDS = Object.freeze([
   { kind: 'goat', x: -34, z: -92, radius: 16, count: 11, size: 0.8, tones: [0x4a3a2e, 0xb5a68c, 0x2b2623, 0x8a6a4a] },
