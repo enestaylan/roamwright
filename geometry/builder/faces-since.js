@@ -2,7 +2,8 @@
  * The faces that a building adds to a kit which many things share, for whoever wants that one alone: to stop a flyer by what is drawn, to weigh it, to draw it again apart.
  *
  * ```js
- * import { createHouseKit, createUnitShapes, domedHall } from 'roamwright';
+ * import { createHouseKit, createUnitShapes } from 'roamwright';
+ * import { domedHall } from 'roamwright/geometry/towns/domed-hall.js';
  * import { facesSince } from 'roamwright/geometry/builder/faces-since.js';
  *
  * const houses = createHouseKit({ shapes: createUnitShapes() }),
