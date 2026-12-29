@@ -10,12 +10,13 @@ import { rowAlong, seatsOf } from 'roamwright/motion/towns/place-spots.js';
 const KERB = 0.15, // metres the pavements lie over the roadways
   EAST = 1.12, // the way one looks over the avenue from its west side, radians; WEST from its east
   WEST = -2.02,
+  SACKS = [0x141517, 0x1c1d20, 0x141517, 0x4a4c50], // what the night's round takes is black, now and then grey
   RESTING = { phone: 3, chat: 3, eat: 1, drink: 2, listen: 1 },
   NAMES = { news: 'NEWS  CANDY  SNACKS', stair: '42 ST  SUBWAY' };
 
 const at = (kind, rows, more) => rows.map(([x, z, yaw = EAST, own]) => ({ kind, x, z, yaw, ...more, ...own }));
 
-const BENCHES = at('wedgeBench', [[0, -27.8], [13, -56.6, EAST, { long: 11 }], [-20.6, 62, EAST, { long: 12 }], [-48, 107], [-32.6, 101, EAST, { long: 8 }], [53.4, -117.2, EAST, { long: 8 }], [45, -110.6, EAST, { long: 9 }], [37.4, -114.6, EAST, { long: 8 }]]), // prettier-ignore
+const BENCHES = at('wedgeBench', [[0, -27.8], [13, -56.6, EAST, { long: 11 }], [7.6, -61.2, EAST, { long: 9 }], [-20.6, 62, EAST, { long: 12 }], [-48, 107, EAST, { long: 13 }], [-32.6, 101, EAST, { long: 9 }], [53.4, -117.2, EAST, { long: 8 }], [45, -110.6, EAST, { long: 9 }], [37.4, -114.6, EAST, { long: 8 }]], { paint: 0x57514f }), // prettier-ignore
   STAIR = { kind: 'subwayStair', x: -62.4, z: 93, y: KERB, yaw: EAST, name: NAMES.stair },
   BOXES = [[28.6, -81.4, -0.5], [15.2, -71, 2.6], [-55.4, 79.6, WEST], [-66.8, 142.6, -0.5], [49.6, -69.6, WEST], [41.4, -56, WEST], [11, 1, WEST], [-12.4, -10.6, 2.6]], // prettier-ignore
   PILLARS = [[34.6, -83.8], [21.6, -66], [-5.4, -12.4], [-3.4, 19.6], [-29.6, 65.4], [-41.6, 88.2], [-79, 122, WEST], [58, -84, WEST]]; // prettier-ignore
@@ -28,8 +29,11 @@ export const goods = [
   ...at('paperBoxes', BOXES),
   ...at('callPillar', PILLARS),
   ...at('crowdFence', [[31.6, -131.4, 1.25, { count: 8 }], [37.8, -129.4, 1.25, { count: 7 }], [27.4, -79.6, -0.5], [-1.4, -76.2, -0.5]], { count: 2 }), // prettier-ignore
-  ...at('pavementShed', [[57.4, -83.4, WEST]], { size: [17, 3.8] }),
-  ...at('steamStack', [[1.7, -22.6]]),
+  ...at('pavementShed', [[57.4, -83.4, WEST], [-2.7, 44.3, -1.909, { size: [22, 3.4] }], [-118.6, 130.1, 2.64, { size: [24, 3.6] }], [87.2, -27.5, 2.65, { size: [20, 3.4], paint: 0x31445c }]], { size: [17, 3.8] }), // prettier-ignore
+  ...at('steamStack', [
+    [1.7, -22.6],
+    [-34, 61.8, EAST, { high: 2.6 }],
+  ]),
 ];
 const stair = { ...STAIR, ax: Math.cos(STAIR.yaw), az: -Math.sin(STAIR.yaw) };
 /** Where the ground is open under a stair: for `createLaidLand`. */
@@ -62,6 +66,9 @@ export const atWork = [
     return seatsOf(rowAlong({ line, perch, y: perch.map(high => KERB + high), back: 0.28, rest: 'ground', at: RESTING, between: 1, seed: i }), { taken: 0.75, seed: i }); // prettier-ignore
   }),
 ];
+
+/** Large sacks put out for the night collection, usually black. */
+export const refuse = { every: 11, back: [0.55, 0.8], taken: 0.3, turns: 0.15, count: [2, 6], size: [1.2, 1.7], colours: SACKS };
 
 /** What nobody walks through. */
 export const standing = [

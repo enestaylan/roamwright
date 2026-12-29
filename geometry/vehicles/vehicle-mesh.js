@@ -47,6 +47,9 @@ export const VEHICLE_FACE = Object.freeze({
 /** Pieces round a wheel by level of detail: near, middle, far and farthest. */
 export const VEHICLE_LEVELS = Object.freeze([{ round: 32 }, { round: 18 }, { round: 8 }, { round: 6 }, { round: 6 }].map(Object.freeze));
 
+/** Whose number a plate carries, as the first number of its corners' marks: its owner's, or that of a car for hire, which its roof says too. */
+export const VEHICLE_PLATE = Object.freeze({ own: 9, hired: 10 });
+
 /** What a sign says, as the first number of its corners' marks: nothing, a taxi's word, or a line and where it goes. */
 export const VEHICLE_SIGN = Object.freeze({ blank: 9, taxi: 10, line: 11 });
 
@@ -101,7 +104,7 @@ export class VehicleMesh {
    * @param {number[]} normal Its way out, of length one.
    * @param {number} face One of {@link VEHICLE_FACE}.
    * @param {number[]} [mark] `[metres to the nearest gap between two panels, across, up]`; the last two are the place on a plate, a
-   *   lamp or a tyre.
+   *   lamp or a tyre; on paint, where the axles are after assembly (`buildVehicle`).
    * @returns {number} Its number.
    */
   corner(at, normal, face, mark = this.open ? OPEN_MARK : NO_MARK) {

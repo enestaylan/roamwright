@@ -43,6 +43,7 @@ import { createRenderContext } from '../gpu/context.js';
 import { disposeUniqueMeshRoots } from '../gpu/dispose-meshes.js';
 import { createViewportSizer } from '../gpu/viewport.js';
 import { GRASS_WHOLE, growGrass } from '../plants/grass-about.js';
+import { createLevelPrograms } from '../loading/level-programs.js';
 import { createNewcomers } from '../loading/newcomers.js';
 import { createShaderWarmup } from '../loading/shader-warmup.js';
 import { offRoads, openGround } from './open-ground.js';
@@ -399,25 +400,18 @@ export async function createWorld(options = {}) {
     onFullScreen: isFull => world.page?.edges.full?.show(isFull),
   });
   undo.push(stage.dispose);
+  let linkLevel = () => null; // before a picture is shown a level may change at once
   function makePicture() {
     const { sky } = world;
     if (!sky || !makes.picture) return;
-    const picture = (world.picture = makes.picture({
-      renderer,
-      scene,
-      camera,
-      fxScene,
-      sky,
-      whole: isWhole,
-    }));
+    const view = { renderer, camera, sky };
+    const picture = (world.picture = makes.picture({ ...view, scene, fxScene, whole: isWhole }));
     if (world.people) levels.follow({ people: true, crowd: true }, level => world.people.follow?.(level));
     if (world.trees) levels.follow({}, level => world.trees.follow?.(level));
     if (world.grass) levels.follow({}, level => world.grass.follow?.(level));
     const quality = (world.quality = makes.quality({
-      renderer,
-      sky,
+      ...view,
       picture,
-      camera,
       name: id,
       renew: () => host.location.reload(), // behind the page's own loading, and not in the middle of a picture
       device,
@@ -425,6 +419,7 @@ export async function createWorld(options = {}) {
         viewport.setShare(share);
         viewport.resize();
       },
+      link: (level, signal) => linkLevel(level, signal),
       onLevel: levels.tell,
       idle: levels.idle,
     }));
@@ -462,6 +457,7 @@ export async function createWorld(options = {}) {
       // the names over the picture are drawn last, straight to the page
       picture?.pipeline?.overlay?.children.length && warmup.compiledPaced(picture.pipeline.overlay, camera, picture.pipeline.overlay, null),
     ]);
+    if (picture) linkLevel = createLevelPrograms({ warmup, scene, camera, sun: world.sky.cycle.sun });
   }
 
   // ── Who is there, and the page ──
