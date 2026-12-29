@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import * as THREE from 'three';
 import { BUILDINGS } from '../examples/bilkent/buildings.js';
+import science, { around as scienceCourt } from '../examples/bilkent/buildings/sa.js';
 import { closedPlans } from '../examples/bilkent/bodies.js';
 import { RESEARCH } from '../examples/bilkent/data/research.js';
 import { entrances } from '../examples/bilkent/life/entrances.js';
@@ -82,4 +83,60 @@ test('both centres draw their facades, signs and roof fittings without rooms', a
   assert.equal(row.group.children.filter(child => child.name.startsWith('door ')).length, 2);
   row.dispose();
   material.dispose();
+});
+
+test('the science bridge ends against a closed panel without entering the lab block or the covered walk', () => {
+  const plan = RESEARCH.su,
+    building = readBuilding(plan),
+    bridge = scienceCourt.bridges.find(row => row.name === 'to SU'),
+    [x, z] = bridge.to,
+    atEnd = offset => {
+      const u = x * Math.cos(science.turn) + (z + offset) * Math.sin(science.turn) + science.at[0] - plan.at[0],
+        v = -x * Math.sin(science.turn) + (z + offset) * Math.cos(science.turn) + science.at[1] - plan.at[1];
+      return [u * Math.cos(plan.turn) - v * Math.sin(plan.turn), u * Math.sin(plan.turn) + v * Math.cos(plan.turn)];
+    },
+    low = science.y + bridge.y - plan.y,
+    high = low + bridge.high;
+  for (const shift of [-bridge.wide / 2, 0, bridge.wide / 2]) {
+    const [east, south] = atEnd(shift);
+    assert.ok(insidePolygon(plan.outline, east, south));
+    assert.ok(!insidePolygon(plan.outline, east + 0.1, south));
+    assert.ok(!plan.around.porches.some(porch => insidePolygon(porch.outline, east, south)));
+    const face = building.fronts.find(
+      ({ from, to, storeys }) => storeys.includes(0) && from[1] > south && to[1] < south && Math.abs(from[0] - east) < 0.1,
+    );
+    const along = face.from[1] - south;
+    assert.ok(!face.holes.some(({ u0, u1, v0, v1 }) => u0 < along && u1 > along && v0 < high && v1 > low));
+  }
+});
+
+test('the two roof levels support eight vents and the north walk is paved beneath its posts and pots', () => {
+  const plan = RESEARCH.su,
+    { around } = plan,
+    { solids, things } = layAround(readBuilding(plan), around),
+    [apron] = around.aprons,
+    [shed, ...ribs] = around.porches,
+    onDeck = (x, z, y) => solids.some(row => row.floor && Math.abs(row.y1 - y) < 1e-6 && insidePolygon(row.points, x, z)),
+    vents = things.filter(row => row.thing === 'ventHood');
+  assert.equal(vents.flatMap(row => row.places).length, 8);
+  assert.equal(new Set(vents.map(row => row.y)).size, 2);
+  for (const { y, places } of vents)
+    for (const [x, z] of places) {
+      assert.ok(insidePolygon(plan.storeys.at(-1).outline, x, z));
+      assert.equal(onDeck(x, z, y), y > 24.01);
+    }
+  assert.equal(shed.y, apron.y);
+  for (const [x, z] of shed.piers.places) {
+    assert.ok(insidePolygon(apron.outline, x, z));
+    assert.ok(insidePolygon(shed.outline, x, z));
+    assert.ok(!insidePolygon(plan.outline, x, z));
+  }
+  for (const { at } of apron.covers) assert.ok(insidePolygon(apron.outline, ...at));
+  for (const { y, places } of things.filter(row => row.thing === 'plantBowl'))
+    for (const [x, z] of places) assert.ok(y === apron.y ? insidePolygon(apron.outline, x, z) : onDeck(x, z, y));
+  for (const rib of ribs) {
+    const [[x, z]] = rib.piers.places;
+    if (rib.y > 0) assert.ok(onDeck(x, z, rib.y));
+    assert.ok(onDeck(x, z, rib.y + rib.under + rib.thick));
+  }
 });
