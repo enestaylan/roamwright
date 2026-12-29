@@ -13,7 +13,8 @@ import { musclesOf } from './body-muscles.js';
 import { proportionsOf } from './body-proportions.js';
 import { handSizeOf } from './figure-limbs.js';
 import { TO_GROUND, dress } from './dressing.js';
-import { headSizeOf, neckOf } from './head-traits.js';
+import { headSizeOf } from './head-traits.js';
+import { neckNumbers } from './neck-form.js';
 import { drawnCloth } from './garment-finish.js';
 import { garmentOf } from './garment-kinds.js';
 import { createWearer } from './garment-sew.js';
@@ -38,8 +39,8 @@ const buildOf = (look, fem, face = {}) => {
     belly: look.belly || 0,
     waist: look.waist || 0,
     gaunt: look.gaunt || 0,
-    // a neck is as broad as the head it carries, where that is large for the rest: a child's, or one whose size the look names
-    neck: neckOf(face.traits) * (look.child || proportions?.heads ? headSizeOf(look, true) : 1) * (proportions?.neck ?? 1),
+    // (a head's size tells on it where that is large for the rest: a child's, or one whose size the look names)
+    neck: neckNumbers({ ...look, proportions }, fem ? 1 : 0, face.traits, look.child || proportions?.heads ? headSizeOf(look, true) : 1),
     proportions,
     ...musclesOf({ ...look, proportions }, fem),
   });

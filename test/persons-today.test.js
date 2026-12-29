@@ -4,7 +4,6 @@ import { lookWith } from '../geometry/people/crowd-either.js';
 import { todaysBodies, todaysCrowd, todaysHead } from '../geometry/people/crowd-today.js';
 import { HAIR_TODAY } from '../geometry/people/hair-today.js';
 import { CUTS } from '../geometry/people/hair-cuts.js';
-import { neckOf } from '../geometry/people/head-traits.js';
 import { TODAY_LOOKS } from '../geometry/people/looks-today.js';
 import { personOf } from '../geometry/people/person-of.js';
 import { TODAY_CUTS, personsOf, wornBy } from '../geometry/people/persons-today.js';
@@ -26,7 +25,7 @@ test('four people wear a look, each with a face and a cut of hair of their own, 
     assert.equal(new Set(persons.map(({ faceSeed }) => faceSeed)).size, 4);
     if (look.hairStyle !== 'bald' && !look.child) assert.equal(new Set(persons.map(({ hairStyle }) => hairStyle)).size, 4, told);
     assert.equal(persons[0].hairStyle, look.hairStyle);
-    for (const face of faces) assert.ok(Math.abs(neckOf(face) - neckOf(faces[0])) < 1e-6, `${look.name}: one collar for two necks`);
+    for (const face of faces) assert.equal(face.neckW, faces[0].neckW, `${look.name}: one collar for two necks`);
     assert.ok(new Set(faces.map(({ nose }) => nose.toFixed(3))).size > 1, `${look.name}: four of one nose`);
     if (look.fem || look.child) assert.ok(!persons.slice(1).some(({ beard }) => beard), told);
   }

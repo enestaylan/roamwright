@@ -21,7 +21,6 @@
 import { mulberry32 } from '../../math/numbers/random.js';
 import { clamp, lerp } from '../../math/numbers/scalar.js';
 import { EITHER_CHOICES } from './crowd-own.js';
-import { neckOf } from './head-traits.js';
 import { personOf } from './person-of.js';
 
 /**
@@ -79,13 +78,8 @@ const living = (person, seed) => ({
 });
 
 // What a face says of its years, on a neck of this breadth. (Their hands have the look's age: `handAge`.)
-function asOld(look, neck) {
-  const { age, traits } = personOf(look, look.faceSeed);
-  return {
-    ...living(null, look.faceSeed),
-    age,
-    traits: { neckW: (traits.neckW ?? 1) + (neck - neckOf(traits)) / (neckOf({ neckW: 1 }) - neckOf({ neckW: 0 })) },
-  };
+function asOld(look, neckW) {
+  return { ...living(null, look.faceSeed), age: personOf(look, look.faceSeed).age, traits: { neckW } };
 }
 
 /**
@@ -116,7 +110,7 @@ export function personsOf(look, seed, { count = EITHER_CHOICES, cuts = TODAY_CUT
       person: living(look.person, seed),
     },
     persons = [first],
-    neck = neckOf(face.traits);
+    neck = face.traits.neckW;
   const from = Math.floor(chance() * list.length),
     chin = Math.floor(chance() * 6);
   while (persons.length < Math.min(count, EITHER_CHOICES)) {

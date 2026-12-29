@@ -22,11 +22,12 @@ import { chartCode, handKind, handLines, narrowedArm, placedHand, wristOf } from
 import { handColour, nailColour } from './limb-colour.js';
 import { divided } from '../meshes/mesh-divide.js';
 import { neckFollow } from './neck-follow.js';
-import { BODY_SKIN, HEAD_AT, OPEN, low } from './neck-join.js';
+import { HEAD_AT } from './head-form.js';
+import { BODY_SKIN, OPEN, low } from './neck-join.js';
 import { skinColour } from './person-skin-colour.js';
 import { addArmBands, addFingerRings, addWristBands } from './worn-bands.js';
 
-const NECK_TOP = -145, // how far up inside the head's own neck the body's skin goes (`low`)
+const NECK_TOP = -153, // how far up inside the head's own neck the body's skin goes (`low`)
   WRIST = 0.632, // and how far down inside the hands',
   CUFFED = 0.15, //   and up a sleeve from there
   IN_SLEEVE = 0.05, //   and how far above it a sleeve has to come for the hand to go in under it
@@ -36,7 +37,7 @@ const NECK_TOP = -145, // how far up inside the head's own neck the body's skin 
   GLOVE = 0.0013,
   DEEPER = 0.9, // how much of that skin is drawn in, which has less room to go
   NEAR_DEEP = 0.22, // and near by: more would leave a step at the edge of what is open at the throat
-  UNDER = [-188, -162, 0.0038, 0.011, 0.006], // the body's skin sinks by this under the head's neck, between these heights, on a far body by that, and on one between by the last: two skins at one depth cross
+  UNDER = [-180, -162, 0.0055, 0.011, 0.007], // the body's skin sinks by this under the head's neck, between these heights, on a far body by that, and on one between by the last: two skins at one depth cross
   FOREARM = [0.4, 0.46], // where down an arm it is asked whether its sleeve goes so far
   THROAT = [0.86, 1.4, 1.47], // how dark the neck of a head that is not a near one is beside a body's own skin, and between what heights that begins
   ARM_AT = [30, -184, 0], // the place of the head's skin whose colour an arm has

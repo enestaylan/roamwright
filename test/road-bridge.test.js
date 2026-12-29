@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { bridgeAnglers, buildRoadBridge } from '../geometry/towns/landmark-road-bridge.js';
+import { bridgeAnglers, bridgeGlows, buildRoadBridge } from '../geometry/towns/landmark-road-bridge.js';
 
 const SPEC = { x: 100, y: 5, z: -40, yaw: 0, size: [240, 26] };
 const boxOf = ({ position }) => {
@@ -45,4 +45,11 @@ test('whoever fishes stands on a walk by the rail, looks out, and leaves the str
     assert.ok(Math.cos(yaw) * Math.sign(out) > 0.99);
     assert.ok(Math.abs(x - 100) > 25 && y > 5.1 && y < 7.2);
   }
+});
+
+test('each lamp throws its pool on the roadway, from the sides or from the middle, or from none', () => {
+  const pools = form => bridgeGlows(SPEC, form);
+  assert.ok(pools().length > 14 && pools().every(({ x, z }) => x > -20 && x < 220 && Math.abs(z + 40) < 13 - 3.6));
+  assert.ok(pools({ lampsAt: 'middle' }).every(({ z }) => Math.abs(z + 40) < 2));
+  assert.equal(pools({ lampsAt: 'none' }).length, 0);
 });

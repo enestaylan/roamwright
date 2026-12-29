@@ -52,8 +52,6 @@ const NEUTRAL = {
   fat: 0,
   full: 0,
   browIn: 0,
-  neckW: 1,
-  larynx: 0,
   bags: 0,
   vault: 0,
   back: 0,
@@ -81,6 +79,9 @@ const NEUTRAL = {
   lipUnder: 0,
   pit: 0,
   chinOut: 0,
+  // told of a face, and the neck's: how broad it is, and how far the voice box stands out beyond a common one's (neck-form.js)
+  neckW: 1,
+  larynx: 0,
 };
 const [eyeX, eyeY, eyeZ] = EYE.at;
 
@@ -155,14 +156,12 @@ const TOUCHES = {
     { at: [54, -76, 36], far: [32, 30, 44], by: [2.4, 0, 1.6] },
   ],
   browIn: [{ at: [12, 15, 90], far: [20, 14, 30], by: [0, 3, 0.4] }],
-  // full cheeks that run on into the jaw, a second chin that fills the corner of the throat, and a thick neck
+  // full cheeks that run on into the jaw, and a second chin that fills the corner of the throat
   fat: [
     { at: [48, -48, 50], far: [54, 56, 76], by: [9, -2, 7.5] },
     { at: [42, -92, 34], far: [52, 44, 68], by: [11, -9, 6] },
     { at: [58, -34, 26], far: [30, 32, 52], by: [2, 0, 0] },
     { at: [0, -121, 50], far: [68, 42, 54], by: [0, -16, 11] },
-    { at: [0, -152, 30], far: [58, 50, 50], by: [0, -3, 9] },
-    { at: [40, -165, 0], far: [80, 80, 110], by: [7, 0, 5] },
     { at: [62, 18, 40], far: [32, 40, 52], by: [2.6, 0, 1.6] },
     { at: [32, 11, 84], far: [22, 9, 18], by: [0, -1.4, 1.4] },
     { at: [0, -40, 100], far: [30, 22, 34], grow: [0.18, 0, 0], about: [0, -40, 90] },
@@ -178,8 +177,6 @@ const TOUCHES = {
     { at: [15, -146, 24], far: [9, 46, 24], by: [0.5, 0, 4] },
     { at: [0, -122, 44], far: [32, 28, 44], by: [0, -5, 3] },
   ],
-  neckW: [{ at: [0, -150, -18], far: [110, 62, 120], flat: 0.4, grow: [0.9, 0, 0.35], about: [0, -150, -20] }],
-  larynx: [{ at: [0, -141, 42], far: [17, 22, 26], by: [0, 0, 4.6] }],
   bags: [{ at: [31, -14, 80], far: [18, 7, 18], by: [0, -1.4, 2.2] }],
   // the skull: its breadth over the ears, the sides of the forehead
   vault: [{ at: [66, 42, -20], far: [80, 76, 116], by: [5, 0, 0] }],
@@ -331,13 +328,6 @@ function headWarp(traits, chance = null) {
   };
 }
 
-/**
- * How many times the breadth of the sculpted neck a person's is, for the shoulders it stands on (body-build.js).
- *
- * @param {object} [traits] The person's traits.
- */
-const neckOf = (traits = {}) => 1 + 0.9 * ((traits.neckW ?? 1) - 1) + 0.12 * (traits.fat ?? 0);
-
 const HEADS = { known: 1.04, by: -0.5, plainChild: 1.22, childBy: -0.75 },
   // metres in the figure's own size: the joint the head is scaled about, how far over it the sculpted head's crown is, and how tall that
   // head is from chin to crown
@@ -357,4 +347,4 @@ function headSizeOf({ child, h = 1, proportions }, known) {
   return child ? h ** HEADS.childBy : HEADS.known * h ** HEADS.by;
 }
 
-export { NEUTRAL, headSizeOf, headWarp, neckOf };
+export { NEUTRAL, headSizeOf, headWarp };

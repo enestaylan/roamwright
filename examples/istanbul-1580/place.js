@@ -298,12 +298,84 @@ export const LANES = Object.freeze([
   ...GUESSED,
 ]);
 
-/** The old city over the water: its great mosques `[x, z, breadth, the height of its walls and of its towers]`, which stood by 1580, and rows of its houses. */
+const DOOR = -2.63, // the way their doors look, away from Mecca
+  PALE = 0xe2dac8,
+  SCHOOL = [-22, 22].map(ahead => [40, ahead]); // the two ranges of a small foundation
+
+// The palace's point, within its wall.
+// prettier-ignore
+const PARK = [[500, 950], [495, 1150], [470, 1400], [500, 1640], [530, 1790], [600, 1850], [820, 1880], [985, 1840], [1040, 1500], [1000, 1080], [900, 975]];
+// The great mosques.
+// prettier-ignore
+const GREAT = [
+    // Süleyman's, finished in 1557: four towers for the fourth sultan of the city, and ten balconies; its schools go down the hill in steps
+    { x: -869, z: 1043, turn: DOOR, dome: 26.5, high: 53, court: 46, wall: PALE, towers: [{ at: 'door', high: 52, wide: 4, balconies: [0.62, 0.81, 1] }, { at: 'court', high: 40, wide: 3.3, balconies: [0.76, 1] }],
+      around: [[92, -34, 40, 38], [92, 14, 40, 38], [90, 62, 34, 34], [58, 118, 48, 40], [4, 122, 44, 40], [-48, 118, 42, 38], [-96, 24, 36, 34], [-96, -22, 36, 34]], tombs: [[0, -62, 15, 17], [22, -58, 11, 13]] },
+    // the great church, a mosque since 1453: a flat dome, piers like houses, and by now four towers that are not alike
+    { x: 489, z: 1901, turn: -2.12, dome: 31.5, high: 55.6, domeRise: 0.4, drum: 0.13, windows: 40, low: 0.42, aisle: 20, aisleDomes: 0, buttresses: { wide: 9.5 }, turrets: false, wall: 0xd3b7a2, towers: [{ at: 'door', high: 44, wide: 6, balconies: [1], out: 2, wall: PALE }, { at: 'back', side: 'left', high: 42, wide: 4.6, balconies: [1], out: 2, wall: 0xb0705a }, { at: 'back', side: 'right', high: 42, wide: 3.6, balconies: [1], out: 2, wall: PALE }],
+      around: [[-62, 74, 36, 30]], tombs: [[52, 4, 15, 16], [54, -22, 13, 14]] },
+    // Bayezid's, of 1506, its towers far out on their wings
+    { x: -747, z: 1704, turn: DOOR, dome: 16.8, high: 37, court: 36, wall: PALE, towers: [{ at: 'door', high: 33, wide: 3.2, balconies: [1], out: 17 }], around: [[84, 60, 42, 36], [-66, 34, 34, 26]], tombs: [[0, -46, 11, 12]] },
+    // the Conqueror's as it was before the earthquake of 1766: one half-dome, behind, and eight schools in two rows
+    { x: -2050, z: 653, turn: DOOR, dome: 26, high: 44, halves: ['back'], court: 42, wall: PALE, towers: [{ at: 'door', high: 36, wide: 3.6, balconies: [1] }],
+      around: [-1, 1].flatMap(side => [-62, -22, 18, 58].map(ahead => [side * 112, ahead, 46, 34])).concat([[-52, -128, 40, 36], [52, -128, 44, 40]]), tombs: [[0, -60, 15, 15], [22, -58, 11, 12]] },
+    // the Prince's, of 1548: four half-domes
+    { x: -1435, z: 1305, turn: DOOR, dome: 19, high: 37, halves: ['front', 'back', 'left', 'right'], court: 38, wall: PALE, towers: [{ at: 'door', high: 38, wide: 3.1, balconies: [0.74, 1] }], around: [[-74, 46, 36, 32], [-78, 4, 32, 28]], tombs: [[0, -44, 11, 15], [18, -50, 9, 12]] },
+    // Selim's on the fifth hill: a broad low dome on a plain cube
+    { x: -1918, z: -94, turn: DOOR, dome: 24.5, high: 33, domeRise: 0.36, drum: 0.1, windows: 24, halves: [], aisle: 0, low: 0.62, turrets: false, rows: 1, court: 30, wall: PALE, towers: [{ at: 'door', high: 30, wide: 3, balconies: [1] }], around: SCHOOL.map(([aside, ahead]) => [aside, ahead, 30, 26]), tombs: [[0, -42, 14, 14]] },
+    // Rüstem the vizier's, on its terrace over the market by the water
+    { x: -458, z: 883, turn: DOOR, dome: 15.2, high: 29, halves: ['left', 'right'], drum: 0.14, windows: 24, low: 0.5, aisle: 3, aisleDomes: 0, wall: PALE, towers: [{ at: 'door', side: 'right', high: 28, wide: 2.6, balconies: [1] }] },
+  ];
+
+/**
+ * The old city over the water as it stood about 1580, by true place and size. `halls` are its great mosques, `[x, z]` with the words of `greatDomedHall`;
+ * `around` what belongs to each: schools, a kitchen, a hospital, `[aside, ahead, wide, deep]` from its middle as one stands in its door; `tombs`,
+ * `[aside, ahead, size, height]`. Where a measure is not known it is a guess. No six towers beside the great church yet, and no mosque at the landing.
+ */
 export const OLD_CITY = Object.freeze({
+  halls: GREAT,
+  // smaller ones, churches made mosques, baths and markets under their domes: `[x, z, size, height, tower]`
   // prettier-ignore
-  mosques: [[-869, 1043, 46, 26, 62], [-458, 883, 22, 13, 32], [-747, 1704, 40, 22, 52], [-1435, 1305, 38, 22, 54], [489, 1901, 62, 34, 58], [-2050, 653, 46, 24, 56], [-165, 2542, 26, 14, 34]],
+  domes: [
+    [-165, 2542, 26, 17, 28], [584, 1747, 30, 32, 0], [-258, 1636, 24, 19, 30], [-350, 1903, 22, 20, 30], [-207, 2280, 22, 22, 32], [-1173, 1370, 20, 19, 24], [-1425, 647, 34, 24, 26],
+    [-333, 1014, 14, 12, 22], [-620, 1180, 13, 11, 20], [-80, 1130, 13, 10, 21], [180, 1260, 14, 11, 22], [-1010, 760, 14, 11, 21], [-1240, 420, 13, 11, 20], [-1620, 300, 15, 12, 23],
+    [-1700, 900, 14, 11, 21], [-980, 1420, 15, 12, 22], [-420, 1380, 14, 11, 21], [120, 1560, 13, 11, 20], [-1900, 1180, 14, 12, 21], [-1150, 1750, 16, 12, 23], [-120, 1780, 18, 11, 0],
+    [-560, 1660, 26, 12, 0], [-530, 1690, 26, 12, 0], [-500, 1650, 22, 11, 0], [-700, 1010, 22, 9, 0], [-960, 850, 18, 9, 0], [260, 1700, 20, 10, 0], [330, 1080, 13, 10, 21], [20, 990, 12, 9, 19],
+    [-1330, 960, 13, 11, 21], [-210, 960, 12, 9, 19], [390, 1560, 14, 11, 22],
+  ],
+  // the rest of it, as `buildFarShore` takes them; an `outline` with a `shore` begins with the harbour's from the one x to the other
   // prettier-ignore
-  rows: [[-1000, 720, 1040, 960], [-900, 800, 960, 1040], [-860, 900, 1000, 1130], [-900, 1130, 900, 1240], [-1000, 1230, 760, 1350], [-1100, 1350, 700, 1470], [-1200, 1470, 600, 1600], [-1300, 1600, 600, 1730]],
+  things: [
+    // the palace on its point: the tower of justice, the chimneys of its kitchens, its courts, and its wall down to the water on both sides
+    { kind: 'tower', x: 790, z: 1470, width: 9, height: 26, cap: 'cone', stone: PALE },
+    ...Array.from({ length: 10 }, (_, i) => ({ kind: 'tower', x: 842 + i * 4, z: 1560 + i * 13, width: 7, height: 15, cap: 'cone', stone: PALE })),
+    { kind: 'cells', x: 742, z: 1590, width: 96, deep: 150, turn: 0.3, height: 6, every: 8, stone: PALE },
+    { kind: 'cells', x: 800, z: 1420, width: 84, deep: 92, turn: 0.3, height: 7, every: 9, stone: PALE },
+    { kind: 'domes', x: 715, z: 1352, size: 17, height: 18, turn: 0.3 },
+    { kind: 'domes', x: 868, z: 1372, size: 14, height: 14, turn: 0.3 },
+    { kind: 'roofs', outline: [[690, 1400], [760, 1360], [760, 1520], [700, 1560]], heights: [6, 11], every: 15, tiled: 0.1, walls: [PALE, 0xd6cdb9], windows: 0.4 },
+    { kind: 'wall', line: [[500, 935], [495, 1150], [470, 1400], [500, 1640], [530, 1790], [600, 1850], [820, 1880], [985, 1840]], height: 9, every: 60, stone: 0xb0a48e },
+    // the place of the old races with its obelisk
+    { kind: 'tower', x: 112, z: 2150, width: 3.4, height: 20, stone: 0xb99a86 },
+    { kind: 'tower', x: 96, z: 2215, width: 4, height: 30, stone: 0x9c9080 },
+    { kind: 'arches', x: -1540, z: 1040, length: 900, height: 27, turn: -0.39, stone: 0xa79c88 },
+    { kind: 'roofs', shore: [-1000, 480], away: 28, outline: [[455, 1350], [-300, 1480], [-1040, 1480]], heights: [4.5, 8], every: 12, gardens: 0.16, tiled: 0.98, windows: 0.35 },
+    { kind: 'roofs', outline: [[455, 1350], [485, 1650], [515, 1810], [590, 1870], [900, 1910], [820, 2180], [600, 2350], [-300, 2540], [-1400, 2560], [-1500, 1480], [-300, 1480]], heights: [4.5, 8], every: 17, gardens: 0.24, tiled: 0.98, windows: 0.06 },
+    { kind: 'roofs', shore: [-1560, -1000], away: 28, outline: [[-1040, 1480], [-1500, 1480], [-2400, 1480], [-2300, -400]], heights: [4.5, 8], every: 16, gardens: 0.34, tiled: 0.98, windows: 0.1 },
+    // the harbour's wall
+    { kind: 'wall', shore: [-1560, 960], away: 21, height: 9, every: 62, stone: 0xb0a48e },
+    // sheds, workshops and landing stages between the wall and the water
+    { kind: 'roofs', shore: [-1400, 440], away: 5, until: 17, outline: [], heights: [2.6, 4.5], every: 8.5, gardens: 0.2, tiled: 0.9, windows: 0.1 },
+  ],
+  open: [[112, 2170, 75]], // where no house stands
+  // the palace's gardens, `[x, z]`: nothing but trees
+  park: PARK,
+  // cypresses and plane trees among the houses, as every painter of the time drew it, and thick about the palace but for its courts
+  // prettier-ignore
+  groves: [
+    { points: [[-1790, 350], [510, 350], [510, 2650], [-1790, 2650]], count: 1500, kinds: ['cypress', 'broadleaf'], bare: [PARK], clear: GREAT.map(({ x, z, dome }) => [x, z, dome * 1.4]) },
+    { points: PARK, count: 1700, kinds: ['cypress', 'broadleaf'], bare: [[[765, 1310], [818, 1366], [840, 1500], [818, 1634], [765, 1690], [712, 1634], [690, 1500], [712, 1366]]] },
+  ],
 });
 
 /** The ships: `[kind, x, z, turn]` of those that lie at anchor or at the shore, and the courses of those under way. */
@@ -315,13 +387,29 @@ export const HARBOUR = Object.freeze({
     ['warGalley', -352, 455, 0.4], ['warGalley', -374, 440, 0.4], ['lateenCoaster', -120, 860, 1.5], ['threeMaster', -40, 830, 1.2],
     ['lateenCoaster', 90, 880, 1.7], ['lateenCoaster', -330, 800, 1.6], ['rowingBoat', 10, 470, 0.4], ['rowingBoat', -30, 476, 1.1],
   ],
+  // Boats and ships beside one another, their bows to the land: along the old city's shore, or Galata's; how far apart, and how far off the edge
+  // prettier-ignore
+  rows: [
+    { ship: 'waterSkiff', span: [-960, 460], every: 9, off: 4 },
+    { ship: 'rowingBoat', span: [-1300, 440], every: 17, off: 10 },
+    { ship: 'lateenCoaster', span: [-700, 430], every: 34, off: 19 },
+    { ship: 'threeMaster', span: [-260, 380], every: 92, off: 46 },
+    { ship: 'waterSkiff', span: [-330, 300], every: 8, off: 4, isNorth: true },
+    { ship: 'rowingBoat', span: [-340, 320], every: 19, off: 9, isNorth: true },
+    { ship: 'lateenCoaster', span: [-200, 300], every: 31, off: 18, isNorth: true },
+    { ship: 'threeMaster', span: [-120, 300], every: 84, off: 52, isNorth: true },
+    { ship: 'warGalley', span: [-900, -420], every: 15, off: 24, isNorth: true }, // the arsenal's, laid up
+  ],
   // prettier-ignore
   courses: [
     { ship: 'warGalley', speed: 2.4, line: [[-420, 560], [0, 690], [420, 640], [760, 700], [420, 760], [-40, 760], [-440, 640]], count: 2 },
     { ship: 'lateenCoaster', speed: 1.7, line: [[-260, 700], [180, 780], [640, 560], [900, 760], [300, 850], [-200, 790]], count: 3 },
-    { ship: 'waterSkiff', speed: 1.3, line: [[-20, 480], [-60, 690], [-90, 880], [-40, 890], [0, 700], [20, 485]], count: 7 },
-    { ship: 'waterSkiff', speed: 1.4, line: [[160, 470], [260, 680], [300, 860], [340, 850], [300, 660], [200, 465]], count: 6 },
-    { ship: 'waterSkiff', speed: 1.2, line: [[-250, 500], [-300, 640], [-360, 790], [-320, 800], [-260, 640], [-210, 500]], count: 5 },
+    { ship: 'waterSkiff', speed: 1.3, line: [[-20, 480], [-60, 690], [-90, 790], [-40, 790], [0, 700], [20, 485]], count: 13 },
+    { ship: 'waterSkiff', speed: 1.4, line: [[160, 470], [260, 680], [300, 860], [340, 850], [300, 660], [200, 465]], count: 12 },
+    { ship: 'waterSkiff', speed: 1.2, line: [[-250, 500], [-300, 640], [-360, 790], [-320, 800], [-260, 640], [-210, 500]], count: 10 },
+    { ship: 'waterSkiff', speed: 1.5, line: [[-420, 520], [-120, 610], [220, 590], [520, 540], [560, 640], [120, 700], [-300, 660]], count: 14 },
+    { ship: 'rowingBoat', speed: 0.9, line: [[-300, 560], [-60, 570], [60, 640], [-120, 740], [-330, 700]], count: 7 },
+    { ship: 'lateenCoaster', speed: 1.5, line: [[-900, 470], [-420, 590], [-40, 650], [420, 700], [820, 640], [400, 610], [-300, 540]], count: 5 },
   ],
 });
 

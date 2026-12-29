@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import * as THREE from 'three';
-import { landJobs } from '../geometry/ground/laid-country.js';
+import { landJobs, layCountry } from '../geometry/ground/laid-country.js';
 import { createLaidLand } from '../rendering/world/laid-land.js';
 
 test('a laid land gives a world its ground, its water and what bars the way', async () => {
@@ -47,6 +47,34 @@ test('a town on a hill by the sea is laid finely, the country round it in broad 
   assert.ok(Math.abs(land.groundAt(200, 500) - heightAt(200, 500)) < 1e-6);
   land.dispose();
   await assert.rejects(createLaidLand({ parent, size: 96, breathe: async () => {}, round: { size: 1024, cell: 32 } }), /squares round it/);
+});
+
+test('a land may be an oblong that reaches from a hill to its shore', async () => {
+  const parent = new THREE.Group(),
+    heightAt = (x, z) => 20 - z * 0.05,
+    land = await createLaidLand({
+      ...{ parent, heightAt, rect: { x0: -64, z0: -64, x1: 64, z1: 128 } },
+      breathe: async () => {},
+      base: { surface: 'granite', colour: 0x777777 },
+      round: { size: 1024, cell: 32, base: { surface: 'gravel', colour: 0x888888 } },
+    });
+  assert.equal(land.surfaceAt(10, 120), 'granite');
+  assert.equal(land.surfaceAt(10, -90), 'gravel', 'it ends sooner on the other side');
+  assert.equal(land.surfaceAt(90, 10), 'gravel');
+  assert.ok(Math.abs(land.groundAt(10, 120) - heightAt(10, 120)) < 1e-6);
+  land.dispose();
+});
+
+test('no edge of the country round a land stands up within the land', () => {
+  const strip = { points: [[-400, -10], [400, -10], [400, 10], [-400, 10]], y: 9, surface: 'granite', colour: 0x888888 }, // prettier-ignore
+    country = layCountry({ size: 128, round: { size: 512, cell: 16, areas: [strip] } });
+  country.tiles.forEach((_, i) => {
+    const { position } = country.buildTile(i).parts();
+    for (let k = 0; k < position.length; k += 12) {
+      const [x, z] = [0, 2].map(axis => (position[k + axis] + position[k + 3 + axis]) / 2);
+      if (Math.max(Math.abs(x), Math.abs(z)) < 60) assert.ok(position[k + 1] < 1 && position[k + 7] < 1, `${x}, ${z}`);
+    }
+  });
 });
 
 test('a land whose tiles workers build is the same land, and the page builds what no worker could', async () => {

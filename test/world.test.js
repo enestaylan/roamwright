@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test, { beforeEach } from 'node:test';
 import * as THREE from 'three';
+import { createWorldLand } from '../rendering/world/world-land.js';
 import { createWorld } from '../rendering/world/world.js';
 import { openTitle } from '../rendering/pages/open-title.js';
 import { BARE_PAGE, PAGE_PARTS, WORLD_PARTS } from '../rendering/world/world-parts.js';
@@ -296,6 +297,27 @@ test('the author adds what is the world’s own, and is told of each frame', asy
   assert.deepEqual([world.camera.position.x, world.camera.position.y.toFixed(1), world.camera.position.z], [3, '1.7', 4]);
   run(2);
   assert.deepEqual(seen, [0, 'The valley']);
+});
+
+test('a land made in parts does not wait for frames that show nothing', async () => {
+  let now = 0,
+    asked;
+  globalThis.performance = { now: () => now };
+  const world = await createWorld({
+    ...small,
+    land: async ({ breathe, ...given }) => {
+      now += 12; // longer than the slice of a frame that is seen
+      await breathe();
+      asked = frames.length;
+      now += 60;
+      const breath = breathe();
+      asked = [asked, frames.length];
+      await breath;
+      return createWorldLand({ ...given, size: 160 });
+    },
+  });
+  assert.deepEqual(asked, [0, 1], 'it goes on, but the page is answered in time');
+  world.dispose();
 });
 
 test('trees keep off what the visitor sees first, and the author’s rule adds to that', async () => {

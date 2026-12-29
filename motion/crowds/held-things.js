@@ -1,7 +1,7 @@
 /**
  * Things people of a crowd truly hold as they stand and walk: a cup that is drunk from, a telephone at the ear, an umbrella, a stick that goes to
  * the ground with every other step, a child's carriage pushed by its bar, a dog's lead, a tray with glasses, the strap of a pack, a
- * long-necked lute that is played. The arms are brought to what they hold once for each look
+ * long-necked lute that is played, a fishing rod. The arms are brought to what they hold once for each look
  * (`holdsOf`, arm-to-place.js); each frame they are set to that (`holdThings`), and what stands on a bone of its own, on the ground or between two
  * places, is put where the hand is by then (`placeThing`).
  *
@@ -19,6 +19,7 @@ export const THING = CLOAK;
 /** The sizes the things are made to (geometry/people/held-things-today.js), metres. */
 export const THING_SIZES = Object.freeze({
   stick: 0.87, // from the middle of the hand to the ground
+  rod: { long: 3.7, line: 7.5 }, // a fishing rod's, and what of its line is out
   bar: { high: 1.0, ahead: 0.4, half: 0.17 }, // of a child's carriage: its height, how far before the body it is pushed, and half of what lies between the hands
 });
 
@@ -33,6 +34,7 @@ export const THING_GRIPS = Object.freeze({
   pram: 0.014,
   tray: 0.01,
   lute: 0.017,
+  'fishing rod': 0.014,
 });
 
 const RIGHT = [1, 0, 0],
@@ -70,6 +72,8 @@ const WAYS = {
 // A lute across the body: where the middle of its bowl is, the way its neck goes, how far along that the left hand closes, and how far before it the
 // right one plucks.
 const LUTE = { at: [0.09, 1.02, 0.21], neck: [-0.917, 0.387, 0.1], stops: 0.47, before: 0.055, plucks: 0.1, beats: 2.6 },
+  // a rod, held out over a rail: where its butt is, the way it points, how far up it the other hand closes, and how it is lifted now and then
+  ROD = { at: [0.13, 0.99, 0.19], up: [-0.1, 0.47, 0.877], other: 0.4, lifts: 0.16, every: 7 },
   TRAY_OVER = 0.05; // metres a tray lies over the middle of the hand
 const DRINKS = { along: [0, 0.8, -0.6], out: [0.92, 0, 0.39], from: [-0.9, -0.4, 0.4, -2.3, 0.3, 0, 0] },
   // a telephone at the ear: the way it looks and the way its upper end points, how far that end is over the ear, and the row the arm begins from
@@ -79,10 +83,10 @@ const DRINKS = { along: [0, 0.8, -0.6], out: [0.92, 0, 0.39], from: [-0.9, -0.4,
   EAR = [0.103, -0.002, -0.084];
 
 const AT_EAR = 'phone at the ear',
-  REACHES = { pram: 0.35, lead: 0.7 }; // metres by which a thing goes beyond who holds it
+  REACHES = { pram: 0.35, lead: 0.7, 'fishing rod': 4 }; // metres by which a thing goes beyond who holds it
 
 /** The names of what is held so. */
-export const HELD_THINGS = Object.freeze([...Object.keys(WAYS), 'pram', 'lute', AT_EAR]);
+export const HELD_THINGS = Object.freeze([...Object.keys(WAYS), 'pram', 'lute', 'fishing rod', AT_EAR]);
 
 /**
  * How one of a look holds what it has.
@@ -131,6 +135,14 @@ export function holdsOf({ has = [], h: tall = 1 }, breadth, eye) {
     holds.rows = [
       reachTo({ side: -1, breadth, at: on(stops, before), along: neck, out: [-ny, nx, 0], thick }, [-0.4, 0, 0.15, -1.4, 0, -0.9, 0]),
       reachTo({ side: 1, breadth, at: on(plucks, before + 0.06), along: [ny, -nx, 0], out: AHEAD }, [-0.2, -0.4, 0.3, -1.6, 0, 0, 0]),
+    ];
+  } else if (name === 'fishing rod') {
+    const { at, up, other } = ROD,
+      along = up,
+      far = at.map((v, k) => v + up[k] * other);
+    holds.rows = [
+      reachTo({ side: -1, breadth, at: far, along, out: [-1, 0, 0], thick }, [-0.4, 0, 0.1, -1.1, 0, 0, 0]),
+      reachTo({ side: 1, breadth, at, along, out: RIGHT, thick }, [0.1, 0, 0.15, -1.2, 0, 0, 0]),
     ];
   } else if (name) {
     const { hand, beside, share, at, along, out, from: begins, swings } = WAYS[name],
@@ -212,6 +224,17 @@ export function holdThings(body, holds, now) {
     left.fore.rotation.x += 0.05 * Math.sin(t * 1.9 + own);
     head.x += 0.1 + 0.05 * Math.sin(t * 1.3 + own);
     head.y = lerp(head.y, 0.35, 0.5 + 0.5 * Math.sin(t * 0.37 + own));
+  }
+  if (name === 'fishing rod') {
+    // most of the time it is held still; then it is lifted, let down, and the hands feel for what is on the line
+    const at = ((t + own * 5.1) / (ROD.every * (0.7 + 0.6 * ((own * 0.61) % 1)))) % 1,
+      lift = sstep(0, 0.08, at) * sstep(0.3, 0.12, at) + 0.4 * sstep(0.34, 0.38, at) * sstep(0.5, 0.4, at);
+    for (const { fore, upper } of [left, right]) {
+      fore.rotation.x -= ROD.lifts * lift;
+      upper.rotation.x -= 0.03 * Math.sin(t * 0.8 + own);
+    }
+    head.x += 0.16 - 0.1 * lift; // the eyes are on the water
+    head.y = lerp(head.y, 0, 0.6);
   }
   if (name === 'stick') {
     body.chest.rotation.x += LEAN;
@@ -316,7 +339,14 @@ export function placeThing(world, rig, holds, now, to) {
     gripIn(world, rig, HAND_R, grips[1], _hand[1]);
     put(world, rig, _hand[1], SHAFT, sstep(0, 0.5, up), sstep(0.4, 1, up));
   } else if (name === 'lute') put(world, rig, LUTE.at, LUTE.neck, 1);
-  else if (name === 'tray') {
+  else if (name === 'fishing rod') {
+    gripIn(world, rig, HAND_L, grips[0], _hand[0]);
+    gripIn(world, rig, HAND_R, grips[1], _hand[1]);
+    for (let k = 0; k < 3; k++) _up[k] = _hand[0][k] - _hand[1][k];
+    const apart = Math.hypot(_up[0], _up[1], _up[2]) || 1;
+    for (let k = 0; k < 3; k++) _up[k] /= apart;
+    put(world, rig, _hand[1], _up, 1);
+  } else if (name === 'tray') {
     gripIn(world, rig, HAND_L, grips[0], _hand[0]);
     _hand[0][1] += TRAY_OVER;
     _up[0] = _up[2] = 0;

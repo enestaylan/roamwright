@@ -47,3 +47,20 @@ test('roofs fill their outline, leave a hall its room, and come the same from th
   }
   assert.deepEqual(both.position, buildFarShore({ things: [town, hall], heightAt: () => 10, seed: 3 }).position);
 });
+
+test('a town of timber has its own colours, and a wall follows its line over the ground with towers as often as told', () => {
+  const outline = [[0, 0], [200, 0], [200, 200], [0, 200]], // prettier-ignore
+    [timber, plaster] = [{ walls: [0x6f5d4b], tiles: [0x9a5f48] }, {}].map(own => build({ kind: 'roofs', outline, tiled: 1, ...own }));
+  assert.deepEqual(timber.position, plaster.position);
+  assert.notDeepEqual(timber.paint, plaster.paint);
+  const line = [[0, 0], [150, 0], [150, 150]], // prettier-ignore
+    [few, many] = [100, 30].map(every => build({ kind: 'wall', line, height: 10, every }));
+  assert.ok(many.faces > few.faces);
+  assert.ok(Math.abs(topOf(few) - 25.3) < 0.1, `its towers end at ${topOf(few)}`);
+});
+
+test('rooms round a court have a dome each, more of them where the court is larger', () => {
+  const [school, inn] = [30, 60].map(width => build({ kind: 'cells', x: 0, z: 0, width, deep: 26, height: 5 }));
+  assert.ok(Math.abs(topOf(school) - (10 + 5 + 5.4 * 0.44 * 0.8)) < 0.1);
+  assert.ok(inn.faces > school.faces * 1.3);
+});

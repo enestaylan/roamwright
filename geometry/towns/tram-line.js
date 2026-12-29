@@ -8,6 +8,10 @@
  *   round = wideRound(net, junctionsAlong(plan, plan.legs[0].line)),
  *   [rails, wires] = [new CityFaces(), new CityFaces()];
  * layTramLine(rails, wires, { plan, net, round, heightAt });
+ * // along any line of a map, two tracks side by side, the wires over both held by posts out at the kerbs
+ * layTramTrack(rails, wires, { line: [[0, 0], [60, 10], [90, 60]], heightAt, tracks: [-1.7, 1.7], posts: 7 });
+ * // a single track whose wire hangs from what is there
+ * layTramTrack(rails, wires, { line: [[0, 80], [120, 80]], heightAt });
  * ```
  *
  * @level place
@@ -18,6 +22,7 @@
 import { C } from '../builder/primitives.js';
 import { SIDE, SURFACE } from '../builder/city-surface.js';
 import { STREET_LEVELS } from './street-kinds.js';
+import { along, wayThrough } from '../../math/plane/ways.js';
 import { beside, sectionAt } from './street-plan.js';
 
 /** Metres: between the rails, how broad one is, how high the wire hangs and how far apart its cross-wires are. */
@@ -157,4 +162,76 @@ export function layTramLine(rails, wires, { plan, net, round, heightAt }) {
       spanWire(wires, foot(section, 1), foot(section, -1));
     }
   });
+}
+
+/**
+ * Lays tracks along any line, where there is no plan of streets: over a bridge, a square or a quay, round its bends in a curve.
+ *
+ * @param {import('../builder/city-surface.js').CityFaces} rails What the rails are added to; they lie on the road as its markings do.
+ * @param {import('../builder/city-surface.js').CityFaces} wires What the wires are added to.
+ * @param {object} o
+ * @param {number[][]} o.line `[x, z]`, metres; each bend is rounded, and `trackLine` gives the line as it is laid.
+ * @param {(x: number, z: number) => number} o.heightAt How high the road lies, metres.
+ * @param {number[]} [o.tracks=[0]] How far to the right of the line the middle of each track lies, metres.
+ * @param {number} [o.posts=0] How far out the posts of its cross-wires stand on both sides, metres; 0 for none.
+ * @param {(x: number, z: number) => boolean} [o.isBare] Where no rail is laid, for there it has some already.
+ */
+export function layTramTrack(rails, wires, { line, heightAt, tracks = [0], posts = 0, isBare = () => false }) {
+  const way = wayThrough(trackLine(line)),
+    count = Math.max(1, Math.round(way.length / TRAM_LINE.step)),
+    at = [];
+  for (let i = 0; i <= count; i++) {
+    at.push(placeOn(way, (way.length * i) / count));
+  }
+  for (const out of tracks) {
+    const pts = at.map(([x, z, dx, dz]) => [x - dz * out, z + dx * out]);
+    let from = 0;
+    for (let i = 0; i <= pts.length; i++) {
+      if (i < pts.length && !isBare(...pts[i])) continue;
+      if (i - from > 1) layRails(rails, { way: { pts: pts.slice(from, i) } }, { heightAt, fallAt: () => 0.008 });
+      from = i + 1;
+    }
+    hangWire(wires, { way: { pts } }, heightAt);
+  }
+  if (!posts) return;
+  const spans = Math.max(1, Math.round(way.length / TRAM_LINE.every));
+  for (let i = 0; i < spans; i++) {
+    const [x, z, dx, dz] = placeOn(way, (way.length * (i + 0.5)) / spans),
+      foot = side => [x - dz * posts * side, heightAt(x - dz * posts * side, z + dx * posts * side), z + dx * posts * side];
+    spanWire(wires, foot(1), foot(-1));
+  }
+}
+
+// A place on it, metres along: `[x, z]` and the way it leads, of length one.
+function placeOn(way, distance) {
+  const { x, z, dx, dz } = along(way, distance, {}),
+    long = Math.hypot(dx, dz) || 1;
+  return [x, z, dx / long, dz / long];
+}
+
+const BEND = 18; // metres before and after a corner over which a track turns, where its straights are long enough
+
+/**
+ * A line with its corners rounded, as a tram takes them: what `layTramTrack` lays its rails along, and what the tram on them drives along.
+ *
+ * @param {number[][]} line `[x, z]`, metres. @param {number} [bend=18] How long before a corner it begins to turn, metres.
+ * @returns {number[][]} The same with more points.
+ */
+export function trackLine(line, bend = BEND) {
+  const round = [line[0]];
+  for (let i = 1; i + 1 < line.length; i++) {
+    const corner = line[i],
+      cut = other => {
+        const long = Math.hypot(other[0] - corner[0], other[1] - corner[1]),
+          share = Math.min(bend, long * 0.48) / long;
+        return [corner[0] + (other[0] - corner[0]) * share, corner[1] + (other[1] - corner[1]) * share];
+      },
+      [from, to] = [cut(line[i - 1]), cut(line[i + 1])];
+    for (let k = 0; k <= 8; k++) {
+      const t = k / 8;
+      round.push([0, 1].map(axis => (1 - t) ** 2 * from[axis] + 2 * t * (1 - t) * corner[axis] + t * t * to[axis]));
+    }
+  }
+  round.push(line.at(-1));
+  return round;
 }

@@ -117,12 +117,6 @@ function behind(x, y, bony) {
   );
 }
 
-// The slope from the back of the skull to the shoulder's end, which fills the corner between neck and shoulder: metres to the side.
-const slope = (x, y, z) =>
-  0.042 * mound(y - 1.498, z + 0.035, y > 1.498 ? 0.03 : 0.042, 0.05) * sstep(0.02, 0.05, x) * sstep(0.17, 0.1, x) * sstep(1.56, 1.53, y);
-// The two cords from behind the ears to the notch between the collarbones: metres forward.
-const cords = (x, y, z) => 0.005 * bell(x - 0.013 - 0.3 * (y - 1.462), 0.009) * within(1.468, 1.53, 0.02, y) * sstep(0, 0.02, z);
-
 /**
  * How far the skin of a bare man's trunk is moved at a point of the sculpted body.
  *
@@ -148,8 +142,6 @@ function trunkRelief([x, y, z], strong, bony, out) {
   // what lies on the breast and the back goes out before and behind, which leaves both flat, and hardly to the sides
   out[0] = (nx / l) * (side + FLAT * flat) * all;
   out[1] = (nz / l) * side * all + Math.sign(z) * Math.hypot(nz / l, (1 - FLAT) * (nx / l)) * flat * all;
-  out[0] += Math.sign(x) * slope(far, y, z) * strong;
-  out[1] += cords(far, y, z) * bones * strong;
   return out;
 }
 

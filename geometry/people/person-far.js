@@ -7,7 +7,7 @@
  * @module
  */
 import { lerp, sstep } from '../../math/numbers/scalar.js';
-import { HEAD } from '../bodies/figure-bones.js';
+import { CHEST, HEAD, NECK } from '../bodies/figure-bones.js';
 import { browAt, facingAt, farNet, fill, fillNostril, jawAt, lidLoop, skinAt, twoBones } from './far-face.js';
 import { farEarOf, farEye, lightEar } from './far-features.js';
 import { hangBeard } from './far-beard.js';
@@ -39,8 +39,8 @@ function openTo(height, mesh, index) {
  * @param {import('../builder/builder.js').GB} body - The body's builder.
  * @param {import('./person-head.js').PersonLook} look
  * @param {import('./person-hair.js').HairLook} hair
- * @param {{ skin: function(number[], number[]): number[], hair: function(number[], number[]): number[], onBody: function(number[], number[]): number }} set - Set a point of the
- *   head's millimetres in the figure: its flesh, and what grows on it; `onBody` is neck-join.js's `facingAt`.
+ * @param {{ skin: function(number[], number[]): number[], hair: function(number[], number[]): number[], onBody: function(number[], number[]): number, heldOnBody: function(number, number): number[] }} set - Set a point of the
+ *   head's millimetres in the figure: its flesh, and what grows on it; `onBody` and `heldOnBody` are neck-join.js's `facingAt` and `heldAt`.
  * @param {number} lod - 1, or 2 for the lightest.
  */
 function buildFarHead(body, look, hair, set, lod) {
@@ -80,7 +80,10 @@ function buildFarHead(body, look, hair, set, lod) {
     body.tv = tag;
     // the foot of the neck is lit as the body it lies on, near by, where a seam would be seen
     const share = close && tag === SKIN ? set.onBody(_s, _b) : 0;
-    if (share) n = _b.map((v, k) => lerp(n[k], v, share));
+    if (share) {
+      n = _b.map((v, k) => lerp(n[k], v, share));
+      if (other === NECK) [bone, other, held] = set.heldOnBody(bone === CHEST ? -held : held, share);
+    }
     body.raw(_s[0], _s[1], _s[2], n[0], n[1], n[2], colour[0] * LIT, colour[1] * LIT, colour[2] * LIT, bone, other, held);
     return points++ - first;
   };
