@@ -12,6 +12,7 @@
  * @module
  */
 import { InstancedMesh, MeshStandardMaterial } from 'three';
+import { placeBankedAt } from '../../geometry/builder/placement.js';
 import { pastimeThing } from '../../geometry/people/pastime-things.js';
 
 const FIRST = 16, // of one form, before room is made for more
@@ -57,40 +58,36 @@ export function createThingsAtHand({ parent, createMaterial = () => new MeshStan
     }
     return mesh;
   }
-  function put(kind, ph, { x, y, z, s: scale, ry }, m) {
+  // `m`: how it lies in the frame of whoever has it, which is `owner`
+  function put(kind, ph, m) {
     const mesh = next(kind, ph),
       out = mesh.instanceMatrix.array,
-      first = mesh.count++ * 16,
-      cos = Math.cos(ry),
-      sin = Math.sin(ry);
+      first = mesh.count++ * 16;
     for (let k = 0; k < 4; k++) {
       const a = m[k * 3],
         b = m[k * 3 + 1],
         c = m[k * 3 + 2];
-      out[first + k * 4] = scale * (cos * a + sin * c);
-      out[first + k * 4 + 1] = scale * b;
-      out[first + k * 4 + 2] = scale * (cos * c - sin * a);
-      out[first + k * 4 + 3] = 0;
+      for (let axis = 0; axis < 3; axis++)
+        out[first + k * 4 + axis] = owner[axis] * a + owner[4 + axis] * b + owner[8 + axis] * c + (k === 3 ? owner[12 + axis] : 0);
+      out[first + k * 4 + 3] = k === 3 ? 1 : 0;
     }
-    out[first + 12] += x;
-    out[first + 13] += y;
-    out[first + 14] += z;
-    out[first + 15] = 1;
   }
   const each = run => kinds.forEach(forms => forms.forEach(run)),
-    laid = new Float64Array(12);
+    laid = new Float64Array(12),
+    owner = new Float64Array(16);
 
   return {
     begin: () => each(mesh => (mesh.count = 0)),
     show(member, place) {
       const { lays, bag, settled, ph } = member;
-      if (lays?.kind) put(lays.kind, ph, place, lays.m);
-      if (lays?.also) put(lays.also, ph, place, lays.n);
+      placeBankedAt(owner, 0, place);
+      if (lays?.kind) put(lays.kind, ph, lays.m);
+      if (lays?.also) put(lays.also, ph, lays.n);
       if (!bag || settled < 1) return;
       const turn = Math.sin(ph * 5) * 0.7,
         side = ph % 2 < 1 ? 1 : -1;
       laid.set([Math.cos(turn), 0, -Math.sin(turn), 0, 1, 0, Math.sin(turn), 0, Math.cos(turn), side * BAG.aside, 0, BAG.ahead]);
-      put('bag', ph, place, laid);
+      put('bag', ph, laid);
     },
     end: () =>
       each(mesh => {

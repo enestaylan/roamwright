@@ -1,0 +1,59 @@
+/**
+ * What stands on the open ground of the campus, one list for all: it is drawn from here, and whoever is out of doors goes round it. To set it out takes more than a second, for the ground is
+ * asked at every step: a worker that has laid the ground does it (`worker.js`).
+ * @module
+ */
+import { readMapLine } from 'roamwright/geometry/maps/map-features.js';
+import { solidsOfRows } from 'roamwright/geometry/towns/furnished-ways.js';
+import { createOutlineField } from 'roamwright/math/plane/outline-field.js';
+import { blocksOf } from 'roamwright/motion/towns/foot-blocks.js';
+import { HOUSES } from './data/houses.js';
+import { furniture } from './furnished.js';
+import { crossings, doorsOfCampus } from './ground.js';
+import { PLAIN } from './outskirts.js';
+import { openGround, plantedPlaces } from './planting-places.js';
+import { ROUNDED } from './things.js';
+
+/** The seed of all that grows and stands there. */
+export const SEED = 11;
+
+const GROUND_COVER = new Set(['bunchGrass', 'thistle', 'yarrow', 'ivyMat']), // which one walks through
+  TRUNK = 0.5, // metres about a tree's middle which nobody walks through
+  BUSH = 0.55,
+  TREE_NUMBERS = 5, // of each in the list of trees
+  LOW_NUMBERS = 8; // of each in a bed's rows
+
+/** The outlines of every house, `[x, z]`. */
+export const outlines = [...HOUSES.map(({ line }) => readMapLine(line)), ...PLAIN.map(({ points }) => points)];
+const houseAt = createOutlineField(outlines);
+/** @param {number} x @param {number} z @returns {boolean} Whether a place lies in no house: no grass grows in one, and no tree. */
+export const isOutside = (x, z) => houseAt(x, z) < 0;
+
+/**
+ * @param {object} land The ground as it is laid.
+ * @param {(x: number, z: number) => string} land.surfaceAt What it is of.
+ * @param {(x: number, z: number) => number} land.groundAt Its height, metres.
+ * @returns {{ furnished: object[], trees: Float32Array, pits: object[], low: object[], solids: object[], blocks: { x: number, z: number, r: number }[] }} `furnished`: rows for `buildInSquares`, and `solids` what of
+ *   them bars the way; `trees`, `pits` and `low` as `plantedPlaces` tells them; `blocks`: all of it as `createPlacePeople` takes it.
+ */
+export function standingOn({ surfaceAt, groundAt }) {
+  const crossed = crossings(),
+    furnished = furniture({ standing: ROUNDED, crossings: crossed, isFree: openGround({ surfaceAt }) }),
+    clear = [
+      ...[...furnished, ...ROUNDED].map(({ x, z }) => ({ x, z, r: 2 })),
+      ...crossed.map(({ x, z }) => ({ x, z, r: 7 })),
+      ...doorsOfCampus().map(({ x, z, nx, nz }) => ({ x: x + nx * 2.2, z: z + nz * 2.2, r: 3.6 })),
+    ],
+    { trees, pits, low } = plantedPlaces({ surfaceAt, heightAt: groundAt }, { seed: SEED, clear }),
+    solids = solidsOfRows(furnished, { heightAt: groundAt }),
+    rounds = (rows, numbers, r) =>
+      Array.from({ length: rows.length / numbers }, (_, i) => ({ x: rows[i * numbers], z: rows[i * numbers + 2], r }));
+  return {
+    ...{ furnished, trees, pits, low, solids },
+    blocks: [
+      ...rounds(trees, TREE_NUMBERS, TRUNK),
+      ...low.filter(({ names: [plant] }) => !GROUND_COVER.has(plant)).flatMap(({ rows }) => rounds(rows, LOW_NUMBERS, BUSH)),
+      ...blocksOf(solids, { heightAt: groundAt }),
+    ],
+  };
+}

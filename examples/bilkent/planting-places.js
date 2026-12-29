@@ -1,6 +1,6 @@
 /**
  * Where everything stands that grows on the campus: rows, belts and hedges along its roads and walks, the woods of the map, trees on its greens, shrubs at its walls. What stands where is told
- * in `data/planting.js`; the engine's rule (`plantWays`) sets it out. It asks the ground at every step, which takes a second: a worker that has laid the ground does it (`worker.js`).
+ * in `data/planting.js`; the engine's rule (`plantWays`) sets it out. It asks the ground at every step, which takes a second: `standing.js` has it done by a worker.
  * @module
  */
 import { readMapLine } from 'roamwright/geometry/maps/map-features.js';
@@ -162,7 +162,7 @@ function pitPlaces(land, seed, clear) {
  * @param {{ x: number, z: number, name: string, size: number, r: number }[]} [first=[]] Those that stand already, of a name in `KINDS`.
  * @returns {Float32Array} `x, 0, z`, the size and the kind's share, five numbers a tree.
  */
-export function treePlaces(isOpen, seed, clear = [], first = []) {
+function treePlaces(isOpen, seed, clear = [], first = []) {
   const random = mulberry32(seed * 7 + 3),
     { vnoise } = createNoise(seed + 71),
     hash = createHash(seed + 5),
@@ -221,7 +221,7 @@ export function treePlaces(isOpen, seed, clear = [], first = []) {
  * @param {(x: number, z: number) => boolean} isOpen @param {number} seed @param {{ x: number, z: number, r: number }[]} [clear=[]] As {@link treePlaces} takes them.
  * @returns {{ x: number, z: number, kind: string, size: number, turn: number }[]} `kind` a name of `LOW`.
  */
-export function lowPlaces(isOpen, seed, clear = []) {
+function lowPlaces(isOpen, seed, clear = []) {
   const inHouse = createOutlineField(outlines),
     bushes = firstPlaces(isOpen, seed).filter(({ isBush }) => isBush);
   return plantWays({

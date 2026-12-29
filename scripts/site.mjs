@@ -7,6 +7,7 @@ import { createHash } from 'node:crypto';
 import { cpSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { basename, dirname, join, resolve } from 'node:path';
 import { bundleInlineScripts, bundleScript } from './browser-scripts.mjs';
+import { countVisits } from '../runtime/pages/count-visits.js';
 import { breadcrumbs, describePage, pageHead } from '../runtime/pages/page-head.js';
 import { landOfPage, liftBuild, stepsOfPage } from './start-script.mjs';
 import { missingParts, nameParts } from './lasting-parts.mjs';
@@ -264,7 +265,7 @@ function lastChange(repoRoot) {
  * @param {number[]} [config.iconSizes=[180, 192, 512]]
  * @param {(size: number) => Buffer} config.iconPng Procedural PNG icon renderer.
  * @param {{ cachePrefix?: string }} [config.serviceWorker] Cache names of the built-in service worker.
- * @param {string} [config.analyticsId=''] Optional Google Analytics measurement id (omitted when empty).
+ * @param {string} [config.analyticsId=''] Optional Google Analytics measurement id: visits are counted under `siteName` (`countVisits`).
  * @param {object} config.esbuild esbuild module for inline script and service worker minification.
  * @param {string | number} config.revision Three.js `REVISION`.
  * @param {string} config.vendorDir Path to local `vendor/` directory.
@@ -470,9 +471,7 @@ export function buildStaticSite({
     );
   writeFileSync(join(outDir, 'sw.js'), bundleScript(esbuild, worker));
 
-  const countVisits = analyticsId
-    ? `<script>if(!navigator.webdriver){window.dataLayer=window.dataLayer||[];window.gtag=function(){dataLayer.push(arguments)};gtag('js',new Date());gtag('config','${analyticsId}');const t=document.createElement('script');t.async=true;t.src='https://www.googletagmanager.com/gtag/js?id=${analyticsId}';document.head.appendChild(t)}</script>`
-    : '';
+  const visits = countVisits({ id: analyticsId, origin, world: siteName });
   const upToDate = `fetch(${JSON.stringify(base + 'version.json')},{cache:"no-store"}).then(r=>r.json()).then(v=>{if(v.build!==${JSON.stringify(hash)}&&!location.search.includes("b="+v.build)){const q=new URLSearchParams(location.search);q.set("b",v.build);location.replace(location.pathname+"?"+q)}}).catch(()=>{})`;
 
   writeFileSync(
@@ -485,7 +484,7 @@ export function buildStaticSite({
     let html = (entry.path ? stepsOfPage(landOfPage(still, landOfPath(entry.path)), stepsOfPath(entry.path)) : landing)
       .replace(
         /<title>[^<]*<\/title>/,
-        () => head(entry) + (entry.path ? '' : `<script>${tellBuild}${upToDate}</script>${importMap}`) + countVisits,
+        () => head(entry) + (entry.path ? '' : `<script>${tellBuild}${upToDate}</script>${importMap}`) + visits,
       )
       .replace(PAGE_CARD_PLACE, () => card(entry));
     if (entry.path) html = demoteSiteHeading(html, siteHeading);

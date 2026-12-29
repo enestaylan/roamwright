@@ -1,5 +1,5 @@
 /**
- * What grows on the campus, stood: the trees and what lies under them. Where each stands is worked out in `planting-places.js`, by a worker where there is one.
+ * What grows on the campus, stood: the trees and what lies under them. Where each stands is worked out in `planting-places.js`.
  * @module
  */
 import { CityFaces } from 'roamwright/geometry/builder/city-surface.js';
@@ -15,10 +15,10 @@ import { grownTreeKind, standPlaceTrees } from 'roamwright/rendering/plants/plac
 import { createTreeMaterial } from 'roamwright/rendering/plants/tree-material.js';
 import { cityMesh } from 'roamwright/rendering/towns/city-mesh.js';
 import { KINDS } from './data/planting.js';
-import { FORMS, plantedPlaces } from './planting-places.js';
+import { FORMS } from './planting-places.js';
 
-// What lies under the trees, as soon as its places are known.
-function plantLow({ worldGroup: group, land, seed, sky }, places) {
+// What lies under the trees; returns how it is told the time it sways by.
+function plantLow({ worldGroup: group, land, seed, sky }, low) {
   const uTime = { value: 0 },
     { shrubBatchMaterial, castMaterial } = createSmallPlants({ seed: seed * 37 + 5, uTime, ...sky?.wind?.uniforms }),
     { uNight, uLampMap, uLampRect, uLampColour } = land.uniforms,
@@ -27,36 +27,29 @@ function plantLow({ worldGroup: group, land, seed, sky }, places) {
       casts: castMaterial,
       seed,
     });
-  return {
-    ready: places.then(({ low }) => beds.standRows(group, low, { seenTo: 230 })),
-    sway: seconds => (uTime.value = seconds),
-  };
+  beds.standRows(group, low, { seenTo: 230 });
+  return seconds => (uTime.value = seconds);
 }
 
 // The squares of earth in the paving.
-async function layPits({ worldGroup: group }, places, stuff) {
+function layPits({ worldGroup: group }, pits, stuff) {
   const faces = new CityFaces();
-  for (const place of (await places).pits) buildFitting(faces, { ...place, kind: 'pit', ax: 0, az: 1, pick: 0.5 });
+  for (const place of pits) buildFitting(faces, { ...place, kind: 'pit', ax: 0, az: 1, pick: 0.5 });
   if (faces.faces) group.add(cityMesh(faces, stuff));
 }
 
 /**
  * @param {object} world What `createWorld` hands to `build`: the group the trees go into (`worldGroup`), who looks (`camera`), the ground they stand on (`land`),
- *   who works out their places and takes their pictures (`workers`), the air they stand in (`sky`), the `seed` of it all, and `followLevel` to keep full trees farther away on Ultra.
- * @param {{ x: number, z: number, r: number }[]} clear What nothing grows near.
+ *   who takes their pictures (`workers`), the air they stand in (`sky`), the `seed` of it all, and `followLevel` to keep full trees farther away on Ultra.
+ * @param {{ trees: Float32Array, pits: object[], low: object[] }} places What grows where, as `plantedPlaces` tells it (`standing.js` has it).
  * @param {import('three').Material} stuff What the edges of the earth round the trees in the paving are drawn with, as the ground is.
  * @returns {{ update: (seconds: number) => void, ready: Promise<number> }}
  */
-export function plantCampus(world, clear, stuff) {
+export function plantCampus(world, places, stuff) {
   const { worldGroup: parent, camera, land, workers, sky, seed, followLevel } = world,
-    told = { seed, clear },
-    places = workers.runOrHere(
-      'campus planting',
-      () => told,
-      () => plantedPlaces({ heightAt: land.groundAt, surfaceAt: land.surfaceAt }, told),
-    ),
-    low = plantLow(world, places),
+    sway = plantLow(world, places.low),
     { material, update } = createTreeMaterial({ wind: sky.wind });
+  layPits(world, places.pits, stuff);
   // the leaves are waited for; the bark is asked for as the first tree is drawn, and comes when nothing else is left to do
   paintPlantTexturesBy(workers.pooled() ? what => workers.run('plant texture', what) : null, { fine: true, sharp: 8 });
   leafCardTexture();
@@ -68,7 +61,7 @@ export function plantCampus(world, clear, stuff) {
       return { near: geometryOfParts(near), far: geometryOfParts(far), row };
     },
     trees = standPlaceTrees(
-      { heightAt: land.bareAt, trees: [], tiles: [{ index: 0 }], treesOf: async () => (await leaves, (await places).trees) },
+      { heightAt: land.bareAt, trees: [], tiles: [{ index: 0 }], treesOf: async () => (await leaves, places.trees) },
       {
         ...{ parent, camera, seed, workers },
         material: putPlantsUnderLamps(material, land.uniforms),
@@ -81,11 +74,11 @@ export function plantCampus(world, clear, stuff) {
     );
   followLevel({}, ({ reach }) => trees.setReach(reach));
   return {
-    ready: Promise.all([trees.ready, low.ready, layPits(world, places, stuff)]).then(([count]) => count),
+    ready: trees.ready,
     update(seconds) {
       update(seconds);
       trees.update();
-      low.sway(seconds);
+      sway(seconds);
     },
   };
 }

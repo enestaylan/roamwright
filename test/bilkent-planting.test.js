@@ -7,10 +7,12 @@ import { readMapLine } from '../geometry/maps/map-features.js';
 import { plans } from '../examples/bilkent/buildings.js';
 import { MAIN_WALK, SINGLES_IN_PITS } from '../examples/bilkent/data/planting.js';
 import { campusGround } from '../examples/bilkent/ground.js';
-import { openGround, plantedPlaces } from '../examples/bilkent/planting-places.js';
+import { openGround } from '../examples/bilkent/planting-places.js';
+import { standingOn } from '../examples/bilkent/standing.js';
 
 const land = layCountry(campusGround(plans)),
-  { trees, pits, low } = plantedPlaces(land, { seed: 11, clear: [] }),
+  standing = standingOn({ surfaceAt: land.surfaceAt, groundAt: land.heightAt }),
+  { trees, pits, low, blocks } = standing,
   stems = Array.from({ length: trees.length / 5 }, (_, i) => ({ x: trees[i * 5], z: trees[i * 5 + 2], size: trees[i * 5 + 3] })),
   lines = MAIN_WALK.map(({ line }) => readMapLine(line)),
   byWalk = stems.filter(({ x, z }) => Math.abs(x + 27) < 25 && z > 145 && z < 330);
@@ -45,4 +47,10 @@ test('a tree stands on open ground or in a square of earth, a shrub on open grou
   for (const { names, rows } of low)
     for (let i = 0; i < rows.length; i += 8)
       assert.ok(isOpen(rows[i], rows[i + 2]) || isInPit({ x: rows[i], z: rows[i + 2] }), `${names[0]} at ${rows[i]},${rows[i + 2]}`);
+});
+
+test('all that stands there can come from a worker, and whoever walks goes round every trunk', () => {
+  assert.deepEqual(structuredClone(standing), standing);
+  const barred = new Set(blocks.map(({ x, z }) => `${x},${z}`));
+  assert.ok(stems.every(({ x, z }) => barred.has(`${x},${z}`)));
 });
