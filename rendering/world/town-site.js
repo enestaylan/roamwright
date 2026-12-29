@@ -24,9 +24,11 @@
  * @module
  */
 import { createUnitShapes } from '../../geometry/builder/primitives.js';
+import { facesSince } from '../../geometry/builder/faces-since.js';
 import { standingGround } from '../../geometry/ground/standing-ground.js';
 import { createHouseKit } from '../../geometry/towns/house-kit.js';
 import { blockField } from '../../motion/solids/block-field.js';
+import { addDrawn } from '../../motion/solids/drawn-solids.js';
 import { addHouses } from '../../motion/solids/house-solids.js';
 import { createHouseKitMeshes } from '../towns/house-kit-meshes.js';
 
@@ -39,9 +41,11 @@ const CELL = 70; // metres
  * @param {number} [options.seed=1]
  * @param {object} [options.houses] The house kit; one of the engine's usual shapes unless given.
  * @param {(name: string, color: number[], matrix: object) => void} [options.plant] What the buildings' plants go into (`createWorldGarden`).
- * @returns {{ siteAt: (x: number, z: number) => object, ground: (x: number, z: number) => number, stand: (made: object) => void, stop: (rows: object[]) => void,
+ * @returns {{ siteAt: (x: number, z: number) => object, ground: (x: number, z: number) => number, stand: (made: object) => void,
+ *   standDrawn: (x: number, z: number, build: (into: object) => object) => object, stop: (rows: object[]) => void,
  *   done: () => void, later: (rows: object[], build: (row: object) => object) => Generator<void, void> }} `siteAt`, the kit's site for a part there; `stand`, keeps what
- *   a part tells it stands on, including its exact roof and chimney where it gives `stands` for `addHouses`; `stop`, more of the kind, `{ x, z, halfWide, halfDeep, turn, round, y, high }`; `done` hands over all there is since the last time;
+ *   a part tells it stands on, including its exact roof and chimney where it gives `stands` for `addHouses`, and its sheds where it gives `roofs`; `standDrawn`, the same of what is great or has
+ *   domes and arches: `build` is given the site for that place, and what it draws there stops who flies and carries who lands, face by face; `stop`, more of the kind, `{ x, z, halfWide, halfDeep, turn, round, y, high }`; `done` hands over all there is since the last time;
  *   `later`, the steps of building more, for `overFrames`.
  */
 export function createTownSite(world, { cell = CELL, seed = 1, houses = createHouseKit({ shapes: createUnitShapes() }), plant } = {}) {
@@ -58,7 +62,18 @@ export function createTownSite(world, { cell = CELL, seed = 1, houses = createHo
         roofed.push(made.stands);
         for (const foot of feet) foot.high = 0;
       }
+      if (made.roofs) roofed.push(...made.roofs);
       stop(feet);
+    },
+    standDrawn = (x, z, build) => {
+      const into = siteAt(x, z),
+        since = facesSince(into),
+        made = build(into),
+        feet = standingGround(made).solids;
+      for (const foot of feet) foot.high = 0; // its very faces stop a flyer and hide the view: no coarse block over a dome or in an arch
+      stop(feet);
+      addDrawn(world.spaces, since());
+      return made;
     };
 
   function siteAt(x, z) {
@@ -94,5 +109,5 @@ export function createTownSite(world, { cell = CELL, seed = 1, houses = createHo
     yield* handOver();
   }
 
-  return { siteAt, ground, stand, stop, done: () => void [...handOver()], later };
+  return { siteAt, ground, stand, standDrawn, stop, done: () => void [...handOver()], later };
 }

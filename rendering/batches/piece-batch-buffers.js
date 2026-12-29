@@ -341,7 +341,12 @@ export function createPieceBufferTools({ renderer, offsetIndices, load, stagingI
     // A tended batch grows ahead at AHEAD_AT; cap compaction below post-grow occupancy (AHEAD_AT / growth) with
     // hysteresis so growth never immediately triggers compaction, and none packs while a piece is on its way.
     const effectiveUse = batch.tended ? Math.min(use * AHEAD_AT, (AHEAD_AT / growthFor(batch)) * PACK_HYSTERESIS) : use;
-    return !batch.uploads.size && batch.held.vertices >= PACK_LEAST && batch.used.vertices < batch.held.vertices * effectiveUse;
+    return (
+      batch.pieces.length > 0 &&
+      !batch.uploads.size &&
+      batch.held.vertices >= PACK_LEAST &&
+      batch.used.vertices < batch.held.vertices * effectiveUse
+    );
   }
 
   function pack(batch) {
