@@ -34,7 +34,8 @@ export const MADE = new Set([
 export const FINE = [];
 
 const SEEN = 470, // metres from the square, within which one walks beside the kerbs
-  SOUTH = 320; // and so much farther to the south
+  EAST = 60, // and so much farther to the east, where the road bends down to the works,
+  SOUTH = 320; // and to the south
 const fine = FINE.map(readMapLine),
   // those that the campus's own roads run into, too: no kerb goes across their mouths
   met = new Set([
@@ -78,7 +79,8 @@ export function roadSheet() {
   return sheet;
 }
 /** @returns {number[][][]} The kerbs worked out anew, which takes a second: for `worked.js`. */
-export const workKerbs = () => roadSurface({ ...SHEET, isFine: (x, z) => Math.abs(x) < SEEN && z > -SEEN && z < SEEN + SOUTH }).kerbs;
+export const workKerbs = () =>
+  roadSurface({ ...SHEET, isFine: (x, z) => x > -SEEN && x < SEEN + EAST && z > -SEEN && z < SEEN + SOUTH }).kerbs;
 
 /** The others, `line` read: strips of asphalt on the land. */
 export const FAR_ROADS = cityRoads.filter(road => !isFine(road));
