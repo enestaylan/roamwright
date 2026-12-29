@@ -48,12 +48,15 @@ float wearEdges(float radius) {
   vec4 byAcross = dFdx(vRim), byUp = dFdy(vRim);
   float aa = dot(across, across), au = dot(across, up), uu = dot(up, up), whole = aa * uu - au * au;
   if (radius * radius < ${(FINEST * FINEST).toFixed(3)} * min(aa, uu) || whole < 1e-22 || vRim == vec4(1.0)) return 0.0;
-  // the slope of each side's share in the plane of the face: how fast it grows by the metre, and which way
-  vec4 a = (uu * byAcross - au * byUp) / whole, u = (aa * byUp - au * byAcross) / whole,
-    slope = sqrt(max(a * a * aa + 2.0 * a * u * au + u * u * uu, vec4(1e-12)));
-  vec4 worn = clamp(1.0 - vRim / (slope * radius), 0.0, 1.0) * step(1e-4, slope);
-  float seen = smoothstep(${FINEST.toFixed(1)}, 2.0, radius / sqrt(min(aa, uu)));
-  vec4 turns = worn / slope * seen;
+  // The gradient is a * across + u * up. Its dots with across and up are the two derivatives we already
+  // have, so its squared length costs two products. Only the lip needs a direction and a falloff.
+  vec4 a = (uu * byAcross - au * byUp) / whole, u = (aa * byUp - au * byAcross) / whole;
+  vec4 slope2 = a * byAcross + u * byUp;
+  if (all(greaterThanEqual(vRim * vRim, slope2 * (radius * radius)))) return 0.0;
+  vec4 span = inversesqrt(max(slope2, vec4(1e-12)));
+  vec4 worn = clamp(1.0 - vRim * span / radius, 0.0, 1.0) * step(1e-8, slope2);
+  float seen = smoothstep(${FINEST.toFixed(1)}, 2.0, radius * inversesqrt(min(aa, uu)));
+  vec4 turns = worn * span * seen;
   wornTurn = -(across * dot(turns, a) + up * dot(turns, u));
   return max(max(worn.x, worn.y), max(worn.z, worn.w)) * seen;
 }
