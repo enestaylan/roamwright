@@ -132,7 +132,12 @@ export const framedPicture = definePart(
   },
   (into, own) => {
     const { wide, high, frame, of, broad, thick, mount, shows, paper, inks, detail } = own;
-    within(into, 'cloth', own, builder => builder.box(0, -high / 2, thick * 0.35, wide - broad, high, thick * 0.6, C(paper)));
+    within(
+      into,
+      'cloth',
+      own,
+      builder => builder.box(0, (broad - high) / 2, thick * 0.35, wide - broad, high - broad, thick * 0.6, C(paper)), // its edge within the frame's
+    );
     if (broad)
       within(into, of, own, builder => {
         const color = C(frame),

@@ -68,7 +68,7 @@ export function serviceRows(building, { pipes = 16, boxes = 0.1, units = 2, hood
         );
         if (shift === undefined) continue;
         used.push({ u0: u + shift - PIPE, u1: u + shift + PIPE, v0: -Infinity, v1: Infinity });
-        found.pipes.push({ high: topOver(u + shift) - base + FOOTING - 0.5, place: place(u + shift) });
+        found.pipes.push({ high: topOver(u + shift) - base + FOOTING - 0.55, place: place(u + shift) });
       }
     for (const hole of holes) {
       if (hole.kind !== 'window' || chance() >= boxes) continue;

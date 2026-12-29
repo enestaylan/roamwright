@@ -402,7 +402,7 @@ export const around = {
       color: RENDER,
       places: [[0.75, -0.75, (Math.PI * 3) / 4]],
     },
-    { thing: 'barrelSkylight', y: 14.75, wide: 3.4, long: 3.2, rise: 1.7, every: 1, kerb: 0.15, color: 0x3a3c3e, places: [[-0.45, 0.45, (Math.PI * 3) / 4]] }, // prettier-ignore
+    { thing: 'barrelSkylight', y: 14.75, wide: 3.36, long: 3.3, rise: 1.7, every: 1, kerb: 0.15, color: 0x3a3c3e, places: [[-0.45, 0.45, (Math.PI * 3) / 4]] }, // prettier-ignore
     { thing: 'wallName', letters: { text: 'SA', high: 0.55, out: 0.05, color: 0x4a4642 }, y: 7.05, places: [[5.6, 4.35, 2.5]] }, // left of the door for who comes
     // the arched gable at the rear, half a round window in it, and the rounded roof it closes
     {
@@ -415,9 +415,9 @@ export const around = {
       thick: 0.35,
       tiers: [{ foot: 0.5, high: 2.7, wide: 5.4, rise: 2.7 }],
       color: RENDER,
-      places: [[-28.7, 9, -Math.PI / 2]],
+      places: [[-28.74, 9, -Math.PI / 2]], // a little before the wall under it
     },
-    { thing: 'barrelSkylight', y: 15, wide: 6.4, long: 6, rise: 3.2, every: 1.5, bars: 8, places: [[-25.6, 9, Math.PI / 2]] },
+    { thing: 'barrelSkylight', y: 15, wide: 6.4, long: 6.12, rise: 3.2, every: 1.5, bars: 8, places: [[-25.6, 9, Math.PI / 2]] },
     // before the front: the long wall one sits on
     ...[
       [9.5, 1.8],

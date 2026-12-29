@@ -38,6 +38,8 @@ const offset = ({ from, to, length }, u, out) => {
   return [from[0] + ax * u - az * out, from[1] + az * u + ax * out];
 };
 // The ground plan of a stretch of wall, from `in` to `out` metres off its line, counter-clockwise.
+const IN_WALL = 0.03; // metres a rail goes into the wall it ends at
+
 const strip = (line, u0, u1, inner, outer) => [
   offset(line, u0, inner),
   offset(line, u0, outer),
@@ -80,11 +82,37 @@ export function railsOf(building) {
       if (!atWall) rails.push({ from, to, length, y: room.y, room: room.id });
     });
   }
+  const free = rails.map(rail => betweenWalls(rail, walls));
   // where one arrives by a stair the way is free: over the whole side of its hole, or by its own breadth at a gallery's edge
   const gates = stairs.map(({ above, gate, mouth }) => ({ y: rooms[above].y, ends: rooms[above].over ? gate : mouth }));
-  return rails.flatMap(rail =>
+  return free.flatMap(rail =>
     gates.reduce((left, { y, ends }) => (y === rail.y ? left.flatMap(each => withoutGate(each, ends)) : left), [rail]),
   );
+}
+
+// A rail that comes to the outside of the house ends within the wall there, not in the plane one sees from the street.
+function betweenWalls(rail, walls) {
+  const { from, to, length, y } = rail,
+    [ax, az] = [(to[0] - from[0]) / length, (to[1] - from[1]) / length],
+    [first, last] = [from, to].map(end =>
+      Math.max(
+        0,
+        ...walls
+          .filter(wall => wall.kind === 'outer' && wall.y < y + 1 && wall.y + wall.height > y + 0.01)
+          .map(wall => {
+            const [wx, wz] = [(wall.to[0] - wall.from[0]) / wall.length, (wall.to[1] - wall.from[1]) / wall.length],
+              [px, pz] = [end[0] - wall.from[0], end[1] - wall.from[1]],
+              square = Math.abs(ax * wz - az * wx),
+              along = px * wx + pz * wz;
+            return square > 0.3 && Math.abs(px * wz - pz * wx) < 0.02 && along > -0.02 && along < wall.length + 0.02
+              ? (wall.thick - IN_WALL) / square
+              : 0;
+          }),
+      ),
+    );
+  if (!(first || last) || first + last > length - 0.1) return rail;
+  const at = u => [from[0] + ax * u, from[1] + az * u];
+  return { ...rail, from: at(first), to: at(length - last), length: length - first - last };
 }
 
 // What is left of a rail beside a way through it.
