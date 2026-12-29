@@ -571,8 +571,10 @@ export async function createWorld(options = {}) {
   let isOver = false;
   const isBehind = () => world.title?.isOpen() && hasCome;
   function drawPicture(seconds) {
-    if (world.picture) world.picture.draw(seconds);
-    else renderer.render(scene, camera);
+    if (world.picture) {
+      world.bird?.carriedIn?.(world.picture.pipeline.temporalAA.carryHistory);
+      world.picture.draw(seconds);
+    } else renderer.render(scene, camera);
   }
   const makeLoop = () =>
     createWorldLoop({
