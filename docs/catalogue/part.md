@@ -5713,12 +5713,12 @@ import { CityFaces } from 'roamwright/geometry/builder/city-surface.js';
 import { layRibbedEave } from 'roamwright/geometry/premises/ribbed-eave.js';
 
 const faces = new CityFaces();
-layRibbedEave({ line: [[0, 0], [16, 0], [16, 12]], y: 7, out: 2.6, fall: 0.25, glow: {} }).build(faces); // a court
+layRibbedEave({ line: [[0, 0], [16, 0], [16, 12]], y: 7, out: 2.6, fall: 0.25, seams: 0.6, glow: {} }).build(faces); // a court
 layRibbedEave({ line: [[0, 20], [60, 20]], y: 4.4, out: 4, fall: -0.08, ribs: { every: 3, broad: 0.16 } }).build(faces); // a platform, its roof rising outward
 layRibbedEave({ line: [[0, 40], [20, 40]], y: 3, out: 2, surface: 'pantiles', colour: 0xa85a3c, ribs: { every: 0.8 } }).build(faces); // a veranda
 ```
 
-**Gives back:** `solids`, `build`.
+**Gives back:** `lights`, `solids`, `build`.
 
 ## A smoke detector, a camera, an air vent, an air conditioner, a cable duct or a waste bin
 

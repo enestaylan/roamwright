@@ -4,6 +4,8 @@
  *
  * @module
  */
+import { mirrorPlaces } from 'roamwright/math/plane/turned.js';
+
 /** The entry and prayer rooms stand three risers above the court. The dome and its fittings stay at their roof height. */
 export const RISE = 0.36;
 
@@ -16,8 +18,7 @@ const OAK = 0x9c6b3c,
   STEEL = 0xa9adb0,
   [SOUTH, NORTH, EAST, WEST] = [0, Math.PI, Math.PI / 2, -Math.PI / 2]; // the way a thing looks
 
-const both = places => places.flatMap(([x, z, turn = 0]) => [[x, z, turn], [-x, z, -turn]]), // prettier-ignore
-  at = (thing, places, told = {}) => ({ thing, ...told, places });
+const at = (thing, places, told = {}) => ({ thing, ...told, places });
 
 /** The middle of the hall, under its dome, and the eight piers that carry the ring of beams over it. */
 const MIDDLE = 1.9,
@@ -36,18 +37,18 @@ export const HALL = [
   at('wallNiche', [[0, 13.6, NORTH]], { wide: 2.3, high: 4.7, hollow: 0.2, margin: 0.45, arch: 'flat', of: 'stone', color: TRAVERTINE, inner: 0xcbbd9f, band: 0xc6b48c }), // prettier-ignore
   at('wallNiche', [[0, 13.6, NORTH]], { wide: 1.15, high: 3.2, hollow: 0.42, margin: 0.42, tiers: 6, taper: 0.14, of: 'wood', color: CARVED, inner: OAK, band: GILT }), // prettier-ignore
   at('rug', [[0, 12.35, EAST]], { wide: 1.35, deep: 0.8, cloth: 0x6e2a2a, border: 0x3a2420, yarn: 0xcdb27c }),
-  at('frettedScreen', both([[6.6, 13.42]]), { wide: 2.6, high: 0.95, each: 0.26, foot: 0.08, wood: CARVED }),
-  at('starRoundel', both([[6.6, 13.6, NORTH]]), { y: 4.6, wide: 1.4, color: 0x23423c, figure: GILT }),
+  at('frettedScreen', mirrorPlaces([[6.6, 13.42]]), { wide: 2.6, high: 0.95, each: 0.26, foot: 0.08, wood: CARVED }),
+  at('starRoundel', mirrorPlaces([[6.6, 13.6, NORTH]]), { y: 4.6, wide: 1.4, color: 0x23423c, figure: GILT }),
   at('speakingSteps', [[-2.62, 11.6, NORTH]], { steps: 12, canopy: 2.1, cap: 'dome', gate: 2.3, figure: GILT, wood: CARVED }),
   at('lectern', [[2.6, 12.2, NORTH]], { wide: 0.85, deep: 0.6, high: 1.25, wood: CARVED }),
   at('microphone', [[2.6, 12.25, 0]], { y: 1.2, high: 0.3 }),
   at('microphone', [[0.75, 12.7, NORTH]], { high: 1.1, reach: 0.35 }),
   at('elbowChair', [[2.6, 13.2, NORTH]], { wood: CARVED }),
   // under the slots of the side walls: low cases of books, rests for reading, beads
-  at('bookcase', both([[13.4, 11.4, WEST], [13.4, 6.6, WEST], [13.4, -2.3, WEST]]), { wide: 1.7, deep: 0.3, high: 1.05, shelves: 2, wood: OAK, leathers: [0x3b2a20, 0x27443a, 0x5a2a26, 0x2c3a4e, 0x6b5130] }), // prettier-ignore
+  at('bookcase', mirrorPlaces([[13.4, 11.4, WEST], [13.4, 6.6, WEST], [13.4, -2.3, WEST]]), { wide: 1.7, deep: 0.3, high: 1.05, shelves: 2, wood: OAK, leathers: [0x3b2a20, 0x27443a, 0x5a2a26, 0x2c3a4e, 0x6b5130] }), // prettier-ignore
   at(
     'bookRest',
-    both([
+    mirrorPlaces([
       [12.6, 10.3, WEST],
       [12.5, 9.4, WEST],
       [12.6, 5.4, -1.4],
@@ -57,7 +58,7 @@ export const HALL = [
   ),
   at(
     'beadRow',
-    both([
+    mirrorPlaces([
       [13.58, 9, WEST],
       [13.58, 0.2, WEST],
     ]),
@@ -65,17 +66,17 @@ export const HALL = [
   ),
   at(
     'radiator',
-    both([
+    mirrorPlaces([
       [13.6, 9, WEST],
       [13.6, 4.4, WEST],
       [13.6, 0.2, WEST],
     ]),
     { wide: 1.5, high: 0.5, color: CREAM },
   ),
-  at('foldedCloth', both([[13.4, 6.4]]), { y: 1.06, wide: 0.42, deep: 0.26, high: 0.16, colors: [0x6e2a2a, 0x31503f, 0x8b7446] }),
+  at('foldedCloth', mirrorPlaces([[13.4, 6.4]]), { y: 1.06, wide: 0.42, deep: 0.26, high: 0.16, colors: [0x6e2a2a, 0x31503f, 0x8b7446] }),
   at(
     'starRoundel',
-    both([
+    mirrorPlaces([
       [13.58, 11.2, WEST],
       [13.58, -7.6, WEST],
     ]),
@@ -94,16 +95,16 @@ export const BACK = [
   // seats along the rear wall, shelves between them
   at(
     'settle',
-    both([
+    mirrorPlaces([
       [3.1, -18.55],
       [5.1, -18.55],
       [9.3, -18.55],
     ]),
     { wide: 1.8, wood: OAK },
   ),
-  at('bookcase', both([[7.2, -18.75]]), { wide: 1.9, deep: 0.3, high: 2.1, wood: OAK }),
-  at('shoeRack', both([[11.6, -18.93]]), { across: 9, down: 7, full: 0.35 }),
-  at('pegRail', both([[11.6, -18.95]]), { y: 1.75, wide: 2.2, wood: OAK }),
+  at('bookcase', mirrorPlaces([[7.2, -18.75]]), { wide: 1.9, deep: 0.3, high: 2.1, wood: OAK }),
+  at('shoeRack', mirrorPlaces([[11.6, -18.93]]), { across: 9, down: 7, full: 0.35 }),
+  at('pegRail', mirrorPlaces([[11.6, -18.95]]), { y: 1.75, wide: 2.2, wood: OAK }),
   at(
     'bookRest',
     [
@@ -141,7 +142,7 @@ export const BACK = [
     ],
     { wide: 1.4, high: 0.5, color: CREAM },
   ),
-  at('foldedCloth', both([[7, -18.75]]), { y: 2.11, wide: 0.44, deep: 0.28, colors: [0x6e2a2a, 0x31503f, 0x8b7446] }),
+  at('foldedCloth', mirrorPlaces([[7, -18.75]]), { y: 2.11, wide: 0.44, deep: 0.28, colors: [0x6e2a2a, 0x31503f, 0x8b7446] }),
   at('doormat', [[13, -17.15, EAST]], { wide: 1.5, deep: 0.8 }),
   at('shoeRack', [[13.6, -14.1, WEST]], { across: 4, down: 4 }),
   at('beadRow', [[-7.23, -10.9, EAST]], { y: 1.5, wood: OAK }),
@@ -149,13 +150,13 @@ export const BACK = [
 ];
 
 const SLANT = Math.atan2(4.95, 4.5), // the walls of the entrance that come together towards the hall
-  slanted = (share, off) => both([[6 + 4.5 * share - 0.74 * off, -24 - 4.95 * share - 0.673 * off, SLANT - Math.PI]]);
+  slanted = (share, off) => mirrorPlaces([[6 + 4.5 * share - 0.74 * off, -24 - 4.95 * share - 0.673 * off, SLANT - Math.PI]]);
 
 /** The room behind the main door, where shoes come off. */
 export const ENTRY = [
   at(
     'shoeRack',
-    both([
+    mirrorPlaces([
       [2.95, -19.02, NORTH],
       [4.75, -19.02, NORTH],
     ]),
@@ -163,7 +164,7 @@ export const ENTRY = [
   ),
   at('shoeRack', slanted(0.55, 0.08), { across: 10, down: 5, full: 0.25 }),
   at('changingBench', slanted(0.4, 1.15), { wide: 2.4, pegs: 0 }),
-  at('bench', both([[5.2, -28.05]]), { wide: 2, wood: OAK }),
+  at('bench', mirrorPlaces([[5.2, -28.05]]), { wide: 2, wood: OAK }),
   at('doormat', [[0, -27.6]], { wide: 2.8, deep: 1.5 }),
   at('doormat', [[0, -20]], { wide: 3, deep: 0.9, cloth: 0x4c4238 }),
   at('rug', [[0, -23.7, EAST]], { wide: 4.2, deep: 2.6, cloth: 0x6e2a2a, border: 0x2c2a33, yarn: 0xcdb27c, lozenges: 3 }),
@@ -172,16 +173,16 @@ export const ENTRY = [
   at('extinguisher', [[-5.95, -20.1, EAST]]),
   at(
     'pottedPlant',
-    both([
+    mirrorPlaces([
       [3.2, -28],
       [5.3, -24.3],
     ]),
   ),
-  at('wasteBin', both([[2.4, -28.2]]), { of: 'polished' }),
+  at('wasteBin', mirrorPlaces([[2.4, -28.2]]), { of: 'polished' }),
   at('exitSign', [[0, -28.48, SOUTH]], { y: 3.42 }),
   at(
     'hangingGlobe',
-    both([
+    mirrorPlaces([
       [2.6, -22],
       [2.6, -25.4],
     ]),
@@ -189,7 +190,7 @@ export const ENTRY = [
   ),
   at('footTable', [[-3.4, -24.6, 0]], { wide: 0.8 }),
   at('papers', [[-3.4, -24.6, 0.4]], { y: 0.75 }),
-  at('radiator', both([[5.6, -28.45]]), { wide: 1.2, high: 0.45, color: CREAM }),
+  at('radiator', mirrorPlaces([[5.6, -28.45]]), { wide: 1.2, high: 0.45, color: CREAM }),
 ];
 
 /** The women's gallery over the rear of the hall, behind its lattice. */
@@ -198,13 +199,13 @@ export const GALLERY = [
   at('frettedScreen', [[-4.9, -10.75], [-1.65, -10.75], [1.65, -10.75], [4.9, -10.75], [8.15, -10.75], [11.4, -10.75]], { wide: 3.1, high: 2.05, leaves: 5, fold: 0.26, wood: CARVED }), // prettier-ignore
   at(
     'bookcase',
-    both([
+    mirrorPlaces([
       [4.2, -18.75],
       [6.4, -18.75],
     ]),
     { wide: 1.9, deep: 0.3, high: 1.5, shelves: 3, wood: OAK },
   ),
-  at('settle', both([[9.2, -18.55]]), { wide: 1.8, wood: OAK }),
+  at('settle', mirrorPlaces([[9.2, -18.55]]), { wide: 1.8, wood: OAK }),
   at(
     'chair',
     [10.9, 11.7, 12.5].map(x => [x, -18.3, 0]),
@@ -247,7 +248,7 @@ export const GALLERY = [
   ),
   at(
     'foldedCloth',
-    both([
+    mirrorPlaces([
       [4, -18.75],
       [6.7, -18.75],
     ]),
@@ -266,18 +267,18 @@ export const GALLERY = [
 export const WOMEN = [
   at(
     'shoeRack',
-    both([
+    mirrorPlaces([
       [2.9, -19.02, NORTH],
       [4.7, -19.02, NORTH],
     ]),
     { across: 7, down: 7, full: 0.4 },
   ),
-  at('pegRail', both([[3.8, -18.95, NORTH]]), { y: 1.75, wide: 3, wood: OAK }),
+  at('pegRail', mirrorPlaces([[3.8, -18.95, NORTH]]), { y: 1.75, wide: 3, wood: OAK }),
   at('openShelves', slanted(0.3, 0.2), { wide: 1.4, high: 1.6, wood: OAK }),
   // scarves and long skirts to borrow, folded
   ...[0.09, 0.5, 0.9, 1.3].map((y, i) => at('foldedCloth', slanted(0.24 + (i % 2) * 0.1, 0.2), { y, wide: 0.4, deep: 0.26, high: 0.16, colors: [0xcfc6b8, 0x7b8a86, 0xa98c9a, 0x5d6d83] })), // prettier-ignore
   at('wallMirror', slanted(0.72, 0), { y: 0.5, wide: 1.4, high: 1.5, panes: 1, frame: 0.04, color: CARVED }),
-  at('settle', both([[5.4, -28]]), { wide: 1.8, wood: OAK }),
+  at('settle', mirrorPlaces([[5.4, -28]]), { wide: 1.8, wood: OAK }),
   at('rug', [[0, -26, EAST]], { wide: 3, deep: 2, cloth: 0x31503f, border: 0x2c2a33, yarn: 0xcdb27c, lozenges: 3 }),
   at('footTable', [[2.6, -26.3, 0]], { wide: 0.7, high: 0.45 }),
   at('book', [[2.6, -26.3, 0.5]], { y: 0.46 }),
@@ -299,51 +300,52 @@ export const WOMEN = [
   ),
 ];
 
-/**
- * The washing wing.
- *
- * @param {(along: number, across: number) => number[]} wing puts a place of the wing's own frame into the plan's, metres
- * @returns {object[]} its things
+/** The washing wing in the plan, measured along the garden wall and across towards the bier court.
+ * @param {number} along Metres along the wing.
+ * @param {number} across Metres across it.
+ * @returns {number[]} The position in the mosque plan.
  */
-export const ablutions = wing => {
-  const IN = Math.atan2(-0.72487, -0.68888), // from its outer wall towards the court
-    OUT = IN + Math.PI,
-    DOWN = IN - Math.PI / 2, // along it, away from the garden
-    put = (along, across, yaw = IN) => [...wing(along, across), yaw],
-    taps = { taps: 6, each: 0.8, high: 1.2, stools: true, of: 'stone', color: 0xcfc4ad },
-    LOW = 0.46, // the faces of its walls
-    HIGH = 7.44;
-  return [
-    at('tapRow', [put(3.75, LOW), put(9.35, LOW), put(6.5, 3.95, IN), put(6.5, 3.95, OUT)], taps),
-    at('floorDrain', [put(3.5, 1.75), put(9.5, 1.75), put(4.8, 5.25), put(8.2, 5.25), put(4.8, 2.65), put(8.2, 2.65)], {
-      long: 2.6,
-      wide: 0.16,
-    }),
-    at(
-      'soapBox',
-      [2.15, 3.75, 5.35, 7.75, 9.35, 10.95].map(u => put(u, LOW + 0.05)),
-      { y: 0.35 },
-    ),
-    at('towelBox', [
-      put(0.85, LOW + 0.06),
-      put(6.55, LOW + 0.06),
-      put(12.4, LOW + 0.06),
-      put(6.4, HIGH - 0.06, OUT),
-      put(10.2, HIGH - 0.06, OUT),
-    ]),
-    at('wasteBin', [put(0.8, 0.8), put(12.5, 0.8), put(6.4, 7.2)], { wide: 0.32, high: 0.5 }),
-    at('shoeRack', [put(2.6, HIGH, OUT), put(4.4, HIGH, OUT)], { across: 7, down: 5, full: 0.3 }),
-    at('pegRail', [put(3.5, HIGH, OUT), put(11.4, HIGH, OUT)], { y: 1.65, wide: 3, wood: OAK }),
-    at('changingBench', [put(11.4, HIGH, OUT)], { wide: 2.4, pegs: 0 }),
-    at('wallMirror', [put(5.75, HIGH, OUT)], { y: 0.95, wide: 0.8, high: 1, panes: 1 }),
-    at('handDryer', [put(9.75, HIGH - 0.06, OUT)]),
-    at('foldedCloth', [put(0.9, 6.9, DOWN)], { y: 0.46, wide: 0.4, deep: 0.3, colors: [0xf0ece2, 0xe3ddd0] }),
-    at('bench', [put(0.9, 6.7, DOWN)], { wide: 1.2, wood: OAK }),
-    at('pottedPlant', [put(12.3, 5.7)], { wide: 0.45 }),
-    at('exitSign', [put(LOW, 3.95, DOWN)], { y: 2.8 }),
-    at('extinguisher', [put(LOW, 2.2, DOWN)]),
-  ];
-};
+export const wing = (along, across) => [23.7 + 0.68888 * along - 0.72487 * across, -21.05 - 0.72487 * along - 0.68888 * across];
+
+const IN = Math.atan2(-0.72487, -0.68888), // from its outer wall towards the court
+  OUT = IN + Math.PI,
+  DOWN = IN - Math.PI / 2, // along it, away from the garden
+  put = (along, across, yaw = IN) => [...wing(along, across), yaw],
+  taps = { taps: 6, each: 0.8, high: 1.2, stools: true, of: 'stone', color: 0xcfc4ad },
+  LOW = 0.46, // the faces of its walls
+  HIGH = 7.44;
+
+/** Four washing rows with the drains, towels and changing benches of the east wing. */
+export const ABLUTIONS = [
+  at('tapRow', [put(3.75, LOW), put(9.35, LOW), put(6.5, 3.95, IN), put(6.5, 3.95, OUT)], taps),
+  at('floorDrain', [put(3.5, 1.75), put(9.5, 1.75), put(4.8, 5.25), put(8.2, 5.25), put(4.8, 2.65), put(8.2, 2.65)], {
+    long: 2.6,
+    wide: 0.16,
+  }),
+  at(
+    'soapBox',
+    [2.15, 3.75, 5.35, 7.75, 9.35, 10.95].map(u => put(u, LOW + 0.05)),
+    { y: 0.35 },
+  ),
+  at('towelBox', [
+    put(0.85, LOW + 0.06),
+    put(6.55, LOW + 0.06),
+    put(12.4, LOW + 0.06),
+    put(6.4, HIGH - 0.06, OUT),
+    put(10.2, HIGH - 0.06, OUT),
+  ]),
+  at('wasteBin', [put(0.8, 0.8), put(12.5, 0.8), put(6.4, 7.2)], { wide: 0.32, high: 0.5 }),
+  at('shoeRack', [put(2.6, HIGH, OUT), put(4.4, HIGH, OUT)], { across: 7, down: 5, full: 0.3 }),
+  at('pegRail', [put(3.5, HIGH, OUT), put(11.4, HIGH, OUT)], { y: 1.65, wide: 3, wood: OAK }),
+  at('changingBench', [put(11.4, HIGH, OUT)], { wide: 2.4, pegs: 0 }),
+  at('wallMirror', [put(5.75, HIGH, OUT)], { y: 0.95, wide: 0.8, high: 1, panes: 1 }),
+  at('handDryer', [put(9.75, HIGH - 0.06, OUT)]),
+  at('foldedCloth', [put(0.9, 6.9, DOWN)], { y: 0.46, wide: 0.4, deep: 0.3, colors: [0xf0ece2, 0xe3ddd0] }),
+  at('bench', [put(0.9, 6.7, DOWN)], { wide: 1.2, wood: OAK }),
+  at('pottedPlant', [put(12.3, 5.7)], { wide: 0.45 }),
+  at('exitSign', [put(LOW, 3.95, DOWN)], { y: 2.8 }),
+  at('extinguisher', [put(LOW, 2.2, DOWN)]),
+];
 
 /** The stair towers beside the entrance, on both floors: the east as here, the west its mirror. */
 export const TOWER = [
@@ -361,15 +363,14 @@ export const TOWER = [
  * @param {object[]} things rows as above
  * @returns {object[]} the mirrored rows
  */
-export const mirroredThings = things =>
-  things.map(({ places, ...told }) => ({ ...told, places: places.map(([x, z, yaw = 0]) => [-x, z, -yaw]) }));
+export const mirroredThings = things => things.map(({ places, ...told }) => ({ ...told, places: mirrorPlaces(places, { paired: false }) }));
 
 /** The way from the north portal into the court. */
 export const PASSAGE = [
   // Recessed lights wash the returns. The passage stays clear all the way through to the court.
   at(
     'uplight',
-    both([
+    mirrorPlaces([
       [2.22, -49.6],
       [3.64, -55],
       [3.64, -62.1],
@@ -378,14 +379,14 @@ export const PASSAGE = [
   ),
   at(
     'bench',
-    both([
+    mirrorPlaces([
       [3.58, -56.55, WEST],
       [3.58, -60.85, WEST],
     ]),
     { wide: 1.8, wood: OAK },
   ),
-  at('pottedPlant', both([[3.3, -63.2]])),
-  at('wasteBin', both([[3.65, -54.48]])),
+  at('pottedPlant', mirrorPlaces([[3.3, -63.2]])),
+  at('wasteBin', mirrorPlaces([[3.65, -54.48]])),
 ];
 
 /** The room the synagogue has: benches towards the cupboard of the scrolls, the table they are read at in the midst of them. */
@@ -493,24 +494,24 @@ export const CHURCH = [
 export const LANDING = [
   at(
     'bench',
-    both([
+    mirrorPlaces([
       [3.65, -54.3, WEST],
       [3.65, -56.4, WEST],
     ]),
     { wide: 1.8, wood: OAK },
   ),
-  at('framedPicture', both([[4, -61.8, WEST]]), { y: 1.6, wide: 1.1, high: 0.75, shows: 'fields' }),
-  at('footTable', both([[1.6, -55]]), { wide: 0.8 }),
+  at('framedPicture', mirrorPlaces([[4, -61.8, WEST]]), { y: 1.6, wide: 1.1, high: 0.75, shows: 'fields' }),
+  at('footTable', mirrorPlaces([[1.6, -55]]), { wide: 0.8 }),
   at(
     'tubChair',
-    both([
+    mirrorPlaces([
       [1.6, -53.9, NORTH],
       [1.6, -56.1],
     ]),
   ),
   at(
     'pottedPlant',
-    both([
+    mirrorPlaces([
       [3.3, -63.2],
       [3.3, -49.6],
     ]),
@@ -524,9 +525,9 @@ export const LANDING = [
     { y: 0.76 },
   ),
   at('radiator', [[0, -48.8, NORTH]], { wide: 2, high: 0.5, color: CREAM }),
-  at('extinguisher', both([[3.92, -52.4, WEST]])),
-  at('wasteBin', both([[3.65, -60.4]])),
-  at('exitSign', both([[4, -51.1, WEST]]), { y: 2.35 }),
+  at('extinguisher', mirrorPlaces([[3.92, -52.4, WEST]])),
+  at('wasteBin', mirrorPlaces([[3.65, -60.4]])),
+  at('exitSign', mirrorPlaces([[4, -51.1, WEST]]), { y: 2.35 }),
 ];
 
 /** The clear eastern walk leads through to the garden. */

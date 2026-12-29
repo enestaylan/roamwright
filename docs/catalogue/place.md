@@ -3138,7 +3138,7 @@ streetLanes(planStreets({ lines: [avenue, { kind: 'lane', points: [[-60, 0], [60
 
 ## The light of a house's door lamps and glazed entrance on the ground by night
 
-`glowsOutside` of `geometry/premises/glows-outside.js`. What of a house lights the ground before it by night: the lamps that stand and hang around it and in its courts, and the glazed fronts its doors stand in, with the lit hall behind. Read from the same data the house is built from, for the map of light on a town's ground. Worker-safe.
+`glowsOutside` of `geometry/premises/glows-outside.js`. What of a house lights the ground before it by night: the lamps that stand and hang around it and in its courts, its lit eaves and the glazed fronts its doors stand in, with the lit hall behind. Read from the same data the house is built from, for the map of light on a town's ground. Worker-safe.
 
 ```js
 import { cityUniforms } from 'roamwright/rendering/towns/city-material.js';

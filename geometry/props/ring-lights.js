@@ -24,6 +24,7 @@ import { bentRod, sidesFor, turned } from './turned.js';
 
 const LIGHTS_APART = 0.55, // metres between two globes, when nobody says how many
   SPREAD = 2.6, // metres across that one flame lights by itself; a broader ring has several
+  UNLIT_GLASS = 0xe8e6e0,
   WAX = 0xe9dfc8,
   // what stands on the ring, `[radius, height]` in metres
   HOLDER = [[0, -0.012], [0.026, -0.004], [0.03, 0.03], [0.016, 0.034], [0, 0.034]], // prettier-ignore
@@ -104,7 +105,7 @@ export const ringChandelier = definePart(
           turned(builder, [[inside, under], [out, under]], { sides: Math.max(18, sidesFor(radius, detail)) }, C(glass)); // prettier-ignore
         }
       });
-    else if (of === 'bulbs') onRing(lit ? 'glow' : 'cloth', GLOBE, lit ? C(glass) : C(0xe8e6e0), detail ? 5 : 9);
+    else if (of === 'bulbs') onRing(lit ? 'glow' : 'cloth', GLOBE, lit ? C(glass) : C(UNLIT_GLASS), detail ? 5 : 9);
     else if (lit) onRing('glow', FLAME, C(glass), detail ? 4 : 6);
     const { radius, y } = hoops.at(-1),
       many = wide > SPREAD ? Math.min(8, Math.max(3, Math.round((wide * Math.PI) / SPREAD / 1.5))) : 0,

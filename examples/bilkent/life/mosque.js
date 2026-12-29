@@ -26,7 +26,10 @@ const SERVICE = gatheringHours([10.5], { long: 1.1 }),
   EVENING = [[16, 0], [17, 1], [21, 0.6], [22, 0]], // prettier-ignore
   QUIET = { read: 5, listen: 2 };
 
-/** @type {object[]} */
+/**
+ * Attendance by room and hour, with the leader ahead of the rows and quieter reading between gatherings.
+ * @type {object[]}
+ */
 export const IN_MOSQUE = [
   { room: 'hall', looks: ['imam'], stays: [{ spots: [{ x: 0, z: 10 * ROWS, yaw: 0 }], rest: 'heels', rite: PRAYING }], minutes: [20, 30], hours: PRAYED },
   {

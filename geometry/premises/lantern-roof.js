@@ -186,7 +186,7 @@ const roundAt = (faces, [x, z]) => faces.place({ x, y: 0, z, ax: 1, az: 0, nx: 0
  * Its inside: the lining with its beams, the ring, and the glass as one sees it from below.
  *
  * @param {import('../builder/city-surface.js').CityFaces} faces Those of the room.
- * @param {object} lantern Of {@link readLantern}.
+ * @param {object} lantern Of {@link readLantern}. The `steel` finish covers the ring and ribs. The `star` gives the corner stride of the braces, zero to omit them.
  * @returns {{ x: number, y: number, z: number, w: number, h: number, nx: number, ny: number, nz: number, weight: number }} The window it is for the room's baked light.
  */
 export function buildLanternInside(faces, lantern) {
@@ -273,7 +273,7 @@ function ribsOver(faces, dome, { radius, spring, broad, braced = false }) {
  * Its outside: the roof that falls to every side of the hall in lapped bands, the drum and the dome in its lattice.
  *
  * @param {import('../builder/city-surface.js').CityFaces} faces
- * @param {object} lantern Of {@link readLantern}.
+ * @param {object} lantern Of {@link readLantern}. The roof starts at height `roofFoot`. The drum and ribs use the `steel` finish.
  */
 export function buildLanternOutside(faces, lantern) {
   const { base, roof, at, ring, drum, dome, roofFoot, steel } = lantern,

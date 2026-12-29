@@ -38,7 +38,8 @@ export function stepPrisms(flight) {
 }
 
 /**
- * @param {object} door Of readBuilding. Its optional `steps` say `count`, `width`, `tread`, `landing` (depth including the last tread), `returns`, `rail`, `surface`, `colour` and `wear`.
+ * @param {object} door Of readBuilding. The opening centre is at `x`, `z` in the plan, with sill height `y`. The wall normal `nx`, `nz`
+ *   points towards room `b`. The `wall` thickness and `opening` width set the inner edge and minimum span. Its optional `steps` say `count`, `width`, `tread`, `landing` (depth including the last tread), `returns`, `rail`, `surface`, `colour` and `wear`.
  * @param {object} lower The room on the lower side.
  * @returns {object} The flight for layFlight with its stepPrisms and the sill through the lower half of the wall.
  */

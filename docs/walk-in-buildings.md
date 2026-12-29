@@ -309,6 +309,14 @@ For a flight by itself, `stepPrisms` in `geometry/premises/entrance-steps.js` gi
 
 ## The small things of every room
 
+For fittings that face each other across an aisle, `mirrorPlaces` gives each position followed by its reflection, including the turn. Use `paired: false` for the opposite side alone.
+
+```js
+import { mirrorPlaces } from 'roamwright/math/plane/turned.js';
+
+const benches = { thing: 'bench', places: mirrorPlaces([[2, 3, Math.PI / 2]], { axis: 4 }) };
+```
+
 A room that has only its tables and chairs looks like a model of itself. `style: { dressing: 'today' }` gives every room of a house what nobody tells of each: a switch beside its door, a plate with its number on the corridor's side, blinds of different lengths in its windows, radiators under them, sockets along its walls, a bin, a projector over the desks of a classroom, detectors, grilles and cameras under the ceilings, exit signs over the ways out, extinguishers and alarm boxes along the corridors. They go where the room's own doors, windows, walls, lamps and furniture leave room, the same each time.
 
 `'today'` is a list of rules (`DRESSINGS` in `geometry/premises/room-dressing.js`), and `'old'` another, with torches and curtains. A world gives its own list, or adds to one:
