@@ -129,7 +129,7 @@ out.isIn(); // true
 out.spot().z > 8; // true: out of doors, before the door
 ```
 
-**Gives back:** `spot` is the place to stand at, `y` at its sill, and the way one looks there, away from the house; null for a visitor who is in none.
+**Gives back:** `home` is the plan of the house they are in, null for one out of doors; `spot` is the place to stand at, `y` at its sill, and the way one looks there, away from the house; null for a visitor who is in none.
 
 ## A lit square of a city of today with its people, cars, things and screens, by one call
 
@@ -430,7 +430,7 @@ await createWorld({
 });
 ```
 
-**Gives back:** `update` once a frame, with whoever else may come to a door (`{ x, y, z, vx, vz, radius }`, `y` at their feet); `floor` is the floor the visitor stands on, null out of doors, for the world's map: `map: { sheet: { floor: () => premises?.floor() } }`; `isIn` says whether the visitor is in one of them, and `leave` sets them before the door they came in by, and says whether there was any to leave: Esc and the button of the world's page ask for it, for the world keeps this as `world.premises`. Whoever comes out, by a door or by `leave`, goes on in flight close over the ground, in a world whose visitor can fly. **Ends:** `dispose()`. **Shown by:** [bilkent/building.js](../../examples/bilkent/building.js), [bilkent/world.js](../../examples/bilkent/world.js).
+**Gives back:** `update` once a frame, with whoever else may come to a door (`{ x, y, z, vx, vz, radius }`, `y` at their feet); `floor` is the floor the visitor stands on, null out of doors, for the world's map: `map: { sheet: { floor: () => premises?.floor() } }`; `isIn` says whether the visitor is in one of them, and `leave` sets them before the door they came in by, and says whether there was any to leave; `doorOf` is the main door (one of `doorsOut`) of the house a place of the world is, null for one that is none of them, and `isOf` whether the visitor is in that house just now: Esc and the button of the world's page ask for it, for the world keeps this as `world.premises`. Whoever comes out, by a door or by `leave`, goes on in flight close over the ground, in a world whose visitor can fly. **Ends:** `dispose()`. **Shown by:** [bilkent/building.js](../../examples/bilkent/building.js), [bilkent/world.js](../../examples/bilkent/world.js).
 
 ## Doors one can enter by, told from the others by light
 
@@ -528,6 +528,17 @@ lit.dispose();
 
 **Gives back:** `link` has the programs of some things linked, with their shadows; `all` those of everything there is. Both promise when the card has done so. `levels` makes a function that prepares a new quality level with the same compiler. **Ends:** `dispose()`.
 
+## One list of all that a world names, for its map, its search and its addresses
+
+`knownPlaces` of `rendering/world/world-places.js` ([A world](world.md)). The places a world names, read from what its author wrote: its `places`, its named roads, the streets it writes names along, and what its search finds besides. The map, the search and the addresses are made of the same rows. Worker-safe.
+
+```js
+import { knownPlaces } from 'roamwright/rendering/world/world-places.js';
+
+const road = { name: 'Mill lane', line: [[-50, 0], [50, 0]] };
+knownPlaces({ places: [{ name: 'The old mill', x: 40, z: -12 }], roads: [road] }).map(({ name, x }) => [name, x]); // [['The old mill', 40], ['Mill lane', 0]]
+```
+
 ## People about a place in clothes of another time, told piece by piece
 
 `dressedPeople` of `rendering/world/dressed-people.js` ([Groups and places](place.md)). The people of a small world in clothes a world tells itself, piece by piece: rows of looks (`TodayLook`, geometry/people/looks-today.js) with what they wear, what is on their heads and in their hands, of any time and any people. Their clothes are drawn by how they are sewn, and the few nearest the eye get a face of their own. It is given to a world as the maker of its crowds; the worker of that world does `todayJobs()` beside `worldJobs()`.
@@ -606,6 +617,30 @@ standWorldLamps({ parent: worldGroup, camera, renderer, groundAt, list: [{ x: 4,
 ```
 
 **Gives back:** `lamps`: where the flames are; `outlines`: the posts, for `addHouses`; `under` lets a material take their light before it is first drawn, and `shineOn` all lit materials below an object; `update` is told how dark it is, 0 by day to 1. **Ends:** `dispose()`. **Costs:** three draws and the points of light, however many lamps; one read of a texture for each point of a lit surface
+
+## The address of every place of a world, and the way to a place from wherever it was asked for
+
+`createWorldAddresses` of `rendering/world/world-addresses.js` ([A world](world.md)). The addresses of a world that `createWorld` makes: each of its places at `location/<its name>/` behind the page's own folder, the bar that follows the visitor there, and the way to a place, which is one and the same from an address, the search, the map, a number key and the browser's Back and Forward.
+
+```js
+import { createSpaces } from 'roamwright/motion/solids/spaces.js';
+import { createWorldAddresses } from 'roamwright/rendering/world/world-addresses.js';
+
+const mill = { name: 'The old mill', x: 40, z: -12, reach: 8 },
+  spaces = createSpaces({ id: 'valley', flyable: true, ground: (x, z) => 0, bound: 400 }),
+  world = { spaces, visitor: { hover: ({ eye }) => console.log(eye) } }, // `createWorld` hands itself
+  addresses = createWorldAddresses(world, {
+    given: { places: [mill] },
+    name: 'The valley',
+    start: { x: 0, z: 0, look: [0, 1] },
+    isIn: () => true,
+    host: { location: { pathname: '/valley.html' } }, // the browser's window
+  });
+addresses.list.pathOf(addresses.list.rows[0]); // 'location/the-old-mill'
+addresses.goTo(mill); // before it, just over the ground, and the bar says so
+```
+
+**Gives back:** `goTo` leads to whatever was found or picked, a place or not; `view`: the name of the view the page opens at, where the place its address says has one; `free`: the ground before a place the page opens at, kept free of people for its first seconds as the people are about to come, null where its view keeps it or there is no such place; `begin` sets the visitor down where the page's address says, once by the bare land and again when all stands; `seen` is told of a view gone to by its key; `start` lets the bar follow. `bar` is null for a page behind which no address can stand (`worldFolder`). **Ends:** `dispose()`.
 
 ## The compass, the name of the place, the quality, the numbers and a message round the view of a world
 
