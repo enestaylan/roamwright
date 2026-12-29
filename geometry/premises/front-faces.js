@@ -45,7 +45,7 @@ function buildWindow(faces, hole, wall, seed, floor) {
   const { u0, u1, v0, v1, sunk = 0.18, panes = [2, 1], bar = 0.05, frame = 0x4a4642, hood, ledge, stain = 0, under } = hole;
   faces.shade = IN_SHADE;
   paintedWith(faces, wall, seed);
-  faces.recess([u0, u1], [v0, v1], [-sunk, 0]);
+  faces.recess([u0, u1], [v0, v1], [-sunk, 0], !ledge); // the ledge is its floor
   faces.shade = 1;
   if (bar > 0) {
     paintedWith(faces, { surface: 'paint', colour: frame, wear: 0.2 }, seed);
@@ -73,7 +73,8 @@ function buildWindow(faces, hole, wall, seed, floor) {
   if (ledge) {
     const { out = 0.08, high = 0.06, colour = 0xb7b1a5 } = ledge;
     paintedWith(faces, { surface: 'concrete', colour, wear: 0.5 }, seed);
-    faces.slab([u0 - 0.05, u1 + 0.05], [v0 - high, v0], [-sunk + 0.04, out], SIDE.noBack);
+    // its top over what of the wall ends at the same height beside it
+    faces.slab([u0 - 0.05, u1 + 0.05], [v0 - high, v0 + 2 * LIFTED], [-sunk + (bar > 0 ? 0.04 : 0), out], SIDE.noBack);
   }
   if (hood) {
     paintedWith(faces, { surface: 'concrete', colour: hood.colour ?? wall.colour, wear: 0.4 }, seed);
@@ -138,14 +139,17 @@ export function buildFront(faces, front, { foot, crowned = true, pierTop = Infin
   }
   const met = neighbourOf(front, fronts, front.storeys?.at(-1), false),
     isInner = Boolean(met?.at) && isInnerCorner(met.at),
-    uprights = piers => {
+    // `off` metres from the wall's two ends: what runs along it ends there, in the plane of the last one's side
+    uprights = (piers, off = 0) => {
       if (!piers) return [];
       const { every = 6, out = 0.25, from: first = 0, to: last = Infinity, ends = true } = piers,
         width = Math.min(length, piers.width ?? 0.5),
         count = Math.max(1, Math.round(length / every)),
         low = first === 0 ? null : levels[Math.min(levels.length - 1, lowest + first)],
         high = Math.min(pierTop, last === Infinity ? top : levels[Math.min(levels.length - 1, lowest + last)]);
-      return Array.from({ length: count + 1 }, (_, i) => Math.min(length - width / 2, Math.max(width / 2, (length * i) / count)))
+      return Array.from({ length: count + 1 }, (_, i) =>
+        Math.min(length - width / 2 - off, Math.max(width / 2 + off, (length * i) / count)),
+      )
         .slice(ends ? 0 : 1, ends ? undefined : -1)
         .map(u => ({ u0: u - width / 2, u1: u + width / 2, v0: low, v1: high, out }))
         .filter(({ u0, u1 }) => !holes.some(hole => hole.kind === 'door' && hole.u0 < u1 && hole.u1 > u0))
@@ -175,7 +179,7 @@ export function buildFront(faces, front, { foot, crowned = true, pierTop = Infin
       });
   layUprights(piers, words.piers ?? undefined, SIDE.noBack);
   layUprights(
-    uprights(words.fins && { width: 0.12, every: 1.5, ...words.fins }),
+    uprights(words.fins && { width: 0.12, every: 1.5, ...words.fins }, LIFTED),
     words.fins,
     SIDE.front + SIDE.left + SIDE.right + SIDE.top,
   );

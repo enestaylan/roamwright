@@ -31,7 +31,7 @@ export function createHouseKitRoofs({ U: shapes, kitPush, kitPop, palette, kitWi
     const c = house.chim;
     kit.stone.box(x, y0, z, 0.74, top - y0, 0.74, c);
     kit.stone.box(x, top, z, 0.94, 0.13, 0.94, dim(c, 0.45));
-    kit.stone.box(x, top - 0.55, z, 0.765, 0.55, 0.765, dim(c, 0.6)); // soot round the mouth of the flue
+    kit.stone.box(x, top - 0.55, z, 0.765, 0.53, 0.765, dim(c, 0.6)); // under the cap, soot round the mouth of the flue
     for (const [ax, az] of [
       [1, 0],
       [-1, 0],

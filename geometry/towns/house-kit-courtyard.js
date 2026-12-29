@@ -391,7 +391,7 @@ export function createCourtyardHouse({ U: shapes, kitPush, kitPop, palette, cour
       }
     }
     put(kit.wall, shapes.box, look.render, 0, storeyHeight - 0.3, 1.4, courtWidth, 0.4, 0.5);
-    put(kit.wood, shapes.box, look.timber, 0, storeyHeight + 0.08, 0.8, courtWidth, 0.08, 1.7); // the walk's roof
+    put(kit.wood, shapes.box, look.timber, 0, storeyHeight + 0.08, 0.83, courtWidth, 0.08, 1.76); // the walk's roof
     if (random() < 0.5) lantern(kit, put, -courtWidth * 0.25, storeyHeight - 1.4, WARM[0]);
   }
 
