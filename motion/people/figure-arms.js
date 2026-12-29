@@ -23,7 +23,7 @@ import { STOWED_SCALE as STOWED, createFigureOwnGear } from './figure-own-gear.j
 import { sizeThing } from './figure-put-away.js';
 import { createHandHold } from './hand-hold.js';
 
-/** Which arm carries something at rest (the work record's `restArm`), as the pose's places name them. */
+/** Which arm carries something at rest (the work record's `restArm`), the left or the right, as the pose's places name them. */
 const LEFT = 0,
   RIGHT = 1;
 const SLACK_IN = { idle: true, talk: true, sit: true, sittalk: true }, // the poses in which empty hands hang slack

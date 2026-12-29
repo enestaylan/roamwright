@@ -25,7 +25,7 @@ const DEFAULT_HAIR_LOOK = {
   lie: 0.5, //           how far the light's band is drawn out across the strands (0: a round spot)
   shift: 0.55, //         how far the band shifts from one strand to the next
 };
-// A point's own tag as every other part of the material reads it: near hair's is far hair's, and so is thin hair's.
+/** A point's own tag as every other part of the material reads it: near hair's is far hair's, and so is thin hair's. */
 const HAIR_PARS = `
 float gHair = 0.0, gSheen = 0.0, gClump = 0.5; vec2 gAcross = vec2(0.0);
 float strandOf(float cell, float period) { return fract(sin(mod(cell, period) * 91.7 + 3.1) * 43758.5453); }`;
@@ -39,7 +39,7 @@ float strandOf(float cell, float period) { return fract(sin(mod(cell, period) * 
 const smoothOf = tag =>
   `(${tag} > ${shaderFloat(HAIR_NEAR - 0.5)} || (${tag} > ${shaderFloat(HAIR_FAR)} && ${tag} < ${shaderFloat(HAIR_THIN + 0.01)}) ? ${shaderFloat(HAIR_FAR)} : ${tag})`;
 
-// Builds the fragment GLSL snippets for hair strands, sheen, and anisotropic normal lie from a look table.
+/** Builds the fragment GLSL snippets for hair strands, sheen, and anisotropic normal lie from a look table. */
 function hairShader(look = {}) {
   const cfg = { ...DEFAULT_HAIR_LOOK, ...look };
   return {

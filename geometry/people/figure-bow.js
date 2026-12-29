@@ -74,8 +74,10 @@ function stave(body, bone, frame, lod) {
   loft(body, 0, 0, 0, rings, 6);
   body.M = null;
 }
-// The bow in the left hand with its string's halves and an arrow on the string, and the same bow slung across the back at
-// `backZ`. `fig`: the figure being built (figure-body.js); R: the radius the bow hand closes round.
+/**
+ * The bow in the left hand with its string's halves and an arrow on the string, and the same bow slung across the back at
+ * `backZ`. `fig`: the figure being built (figure-body.js); R: the radius the bow hand closes round.
+ */
 function bowGear(fig, R, backZ) {
   const { body, lod, sx } = fig,
     string = C(STRING),

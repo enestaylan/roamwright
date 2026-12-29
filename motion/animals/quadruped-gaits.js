@@ -20,7 +20,10 @@
  */
 import { lerp, sstep, clamp } from '../../math/numbers/scalar.js';
 
-/** Where each number of a gait at a speed is in `state.now`; two of a pair follow one another, fore then hind. */
+/**
+ * Where each number of a gait at a speed is in `state.now`: its stride, duty, when its four feet fall, rise, lift, fold and flex, as the head of this module
+ * tells of them. Two of a pair follow one another, fore then hind.
+ */
 export const STRIDE = 0,
   DUTY = 1,
   FALL = 3,

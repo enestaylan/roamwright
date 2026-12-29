@@ -88,11 +88,13 @@ function skirtBones(y, a) {
   }
   return skirtWeights;
 }
-// Skirts hang from under the belt, where they lie on the trunk: each ring below is [height, half-width, depth before the middle,
-// depth behind it] for hips of girth 1 and a trunk of depth 1, wide enough before for the two thighs and behind for the seat.
-// A hem falls a little lower where a pleat stands out than between two.
-// A near body's skirt has folds of its own: uneven, standing out from the skirt's line, `full` times as far at their fullest as
-// the far bodies' even pleats reach.
+/**
+ * Skirts hang from under the belt, where they lie on the trunk: each ring below is [height, half-width, depth before the middle,
+ * depth behind it] for hips of girth 1 and a trunk of depth 1, wide enough before for the two thighs and behind for the seat.
+ * A hem falls a little lower where a pleat stands out than between two.
+ * A near body's skirt has folds of its own: uneven, standing out from the skirt's line, `full` times as far at their fullest as
+ * the far bodies' even pleats reach.
+ */
 const SKIRT_SIDES = 28,
   SKIRT_TOP = [1.0, 1.012], // where a skirt begins, under the belt, and its girth over the trunk's there
   SKIRT_SQUARE = 2.5, //       the power of a skirt's section: flatter across the thighs and the seat than an ellipse

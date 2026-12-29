@@ -189,7 +189,7 @@ export function createTemporalAA(
   };
 }
 
-// Exposed light squashed into 0 to 1 and back: the running picture's form.
+/** Exposed light squashed into 0 to 1 and back: the running picture's form. */
 const SQUASH = `/* glsl */ vec3 squash(vec3 hdrColor){ return hdrColor / (1.0 + max(hdrColor.r, max(hdrColor.g, hdrColor.b))); }
   vec3 unsquash(vec3 compressedColor){ return compressedColor / max(1.0 - max(compressedColor.r, max(compressedColor.g, compressedColor.b)), 1e-3); }`;
 /**

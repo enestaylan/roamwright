@@ -3,21 +3,28 @@
  * opening comments of the modules, so that the pages cannot fall behind the code.
  *
  *   node scripts/catalogue.mjs           writes the pages
- *   node scripts/catalogue.mjs --check   refuses pages that are behind, a component half described, and a module without its level
+ *   node scripts/catalogue.mjs --check   refuses pages that are behind, a component half described, a module without its level, and an
+ *                                        export without its comment
  *
- * Each module says its level in one line of its opening comment; one that a world can take by itself also says what it is needed for, and
- * then stands in the catalogue. The smallest call that runs belongs in the same comment, or in an `@example`:
+ * Each module says its level in one line of its opening comment; one that a world can take by itself also says what it is needed
+ * for, and then stands in the catalogue. The smallest call that runs
+ * belongs in the same comment, or in an `@example`; one that gives a list of kinds shows the list in use in its place:
  *
  *   @level whole                          one of: matter, part, whole, place, world, page
  *   @need a house from a line of data     read after "I need"
  *   @cost One draw for each material.     only where there is something to say
  *
  * What it gives back and how it ends are read from the `@returns` of the function its example calls, and the examples that use it are found.
+ *
+ * An export's comment is the doc comment above it, and says more than its type: the API reference leaves out what stands after
+ * `@type`. Where one statement makes several names, the comment above speaks of each, or the name has
+ * a comment beside it ({@link silentExports}).
  * @module
  */
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, relative, sep } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { parse } from 'acorn';
 import { walkFiles } from './module-graph.mjs';
 import { worldListsPage } from './world-lists.mjs';
 
@@ -81,14 +88,102 @@ function namesOf(type) {
   return names;
 }
 
+// The statements of a module with its comments, each comment under the place it ends at.
+function parsed(source) {
+  const comments = new Map(),
+    { body } = parse(source, {
+      sourceType: 'module',
+      ecmaVersion: 'latest',
+      onComment: (block, text, start, end) => comments.set(end, { text, start, isDoc: block && text[0] === '*' }),
+    });
+  return { body, comments };
+}
+
+const boundNames = pattern =>
+  pattern.type === 'Identifier'
+    ? [pattern.name]
+    : pattern.type === 'ObjectPattern'
+      ? pattern.properties.flatMap(({ value, argument }) => boundNames(value ?? argument))
+      : pattern.type === 'ArrayPattern'
+        ? pattern.elements.filter(Boolean).flatMap(boundNames)
+        : boundNames(pattern.left ?? pattern.argument);
+
+// Whether a comment speaks of a name: by the name itself, or by a word of it, as "how far it hangs" does of HANG.
+function isNamedIn(name, text) {
+  const said = text.toLowerCase().match(/[a-z0-9]+/g) ?? [],
+    words = name
+      .replace(/([a-z0-9])([A-Z])/g, '$1_$2')
+      .toLowerCase()
+      .split(/[_$]+/)
+      .filter(Boolean);
+  return said.includes(name.toLowerCase()) || words.some(word => word.length > 2 && said.some(each => each.startsWith(word.slice(0, 5))));
+}
+
+// Whether anything is left of a comment without its `@type`, which the reference does not print.
+const saysMore = text => /\w/.test(plain(`/*${text}*/`).replace(/@type\b[\s\S]*?(?=^@|\s@\w|$(?![\s\S]))/gm, ''));
+
+/**
+ * The exports of a module that the API reference has nothing to say of.
+ *
+ * @param {string} source The module's text.
+ * @returns {string[]} The names it makes and gives with no doc comment above them, or one that tells only its type.
+ */
+export function silentExports(source) {
+  const { body, comments } = parsed(source),
+    above = at => comments.get(source.slice(0, at).trimEnd().length),
+    isOpening = comment => /^@module\b/m.test(plain(comment.text)),
+    said = new Map(); // each name a statement makes, and whether anything is said of it
+  const given = new Set();
+  for (const statement of body) {
+    const made = statement.type === 'ExportNamedDeclaration' ? statement.declaration : statement;
+    if (statement.type === 'ExportNamedDeclaration' && !statement.source)
+      for (const { local } of statement.specifiers) given.add(local.name);
+    if (!made || !/^(?:Function|Class|Variable)Declaration$/.test(made.type)) continue;
+    const parts = made.declarations ?? [made];
+    let text = null; // the last doc comment, which holds for the names after it too
+    for (const part of parts) {
+      const own = above(part === parts[0] ? statement.start : part.start),
+        isTold = !!own?.isDoc && !isOpening(own) && saysMore(own.text),
+        beside = /^[,;]?[ \t]*\/[/*]/.test(source.slice(part.end));
+      if (isTold) text = own.text;
+      for (const name of boundNames(part.id)) {
+        said.set(name, text !== null && (isTold || beside || isNamedIn(name, text)));
+        if (made !== statement) given.add(name);
+      }
+    }
+  }
+  return [...given].filter(name => said.get(name) === false);
+}
+
+/**
+ * The names in a frozen list or table a module makes, as `SURFACE = Object.freeze({ brick: 1 })`.
+ *
+ * @param {string} source The module's text.
+ * @param {string} name The list's name.
+ * @returns {string[] | null} Its words or keys in their order; null where the name is no such list.
+ */
+export function kindsOf(source, name) {
+  if (!new RegExp(`^(?:export )?const ${name} = Object\\.freeze\\(`, 'm').test(source)) return null;
+  const { body } = parsed(source),
+    { init } = body.flatMap(node => (node.declaration ?? node).declarations ?? []).find(({ id }) => id.name === name),
+    [held] = init.arguments,
+    words =
+      held?.type === 'ObjectExpression'
+        ? held.properties.map(({ key, computed }) => (key && !computed ? (key.name ?? String(key.value)) : null))
+        : held?.type === 'ArrayExpression'
+          ? held.elements.map(each => (typeof each?.value === 'string' ? each.value : null))
+          : [];
+  return words.length && words.every(word => word !== null) ? words : null;
+}
+
 /**
  * Reads what a module's comments say of it as a component.
  *
  * @param {string} path Under the engine's root, as `geometry/towns/house-kit.js`.
  * @param {string} source
  * @returns {{ path: string, level: string | null, need: string | null, exported: string[], wrong: string[], [more: string]: any }} `level` null where it says
- *   none; `wrong` what is missing or not allowed, a line each. One with a `need` has `shown` (the function its example calls), `about`,
- *   `example`, `gives`, `ends` and `cost`.
+ *   none; `about` its comment's first part; `wrong` what is missing or not allowed, a line each. One with a `need` has `shown` (the function its
+ *   example calls, or the list of kinds it uses), `example`, `gives`, `ends`, `cost` and `kinds`, the lists of the module that its example names.
  */
 export function readComponent(path, source) {
   const opening = source.match(/^\s*(\/\*\*[\s\S]*?\*\/)/)?.[1] ?? '',
@@ -105,7 +200,13 @@ export function readComponent(path, source) {
         .filter(Boolean),
     ),
   ];
-  const found = { path, level, need, exported, wrong };
+  const about = unlinked(head.split(/^(?:@\w|```)/m)[0].split(/\n\s*\n/)[0])
+    .replace(/\s+/g, ' ')
+    .trim();
+  const found = { path, level, need, exported, wrong, about };
+  const silent = silentExports(source);
+  if (silent.length)
+    wrong.push(`${path}: nothing is said of ${silent.join(', ')}: write a /** */ above the export, what it is for and what it gives`);
   if (level === null)
     wrong.push(
       `${path}: it says no level: add a line "@level <${ORDER.join('|')}>" to its opening comment (what stands on which: docs/architecture.md)`,
@@ -120,7 +221,11 @@ export function readComponent(path, source) {
     wrong.push(`${path}: a component without its smallest example: add a \`\`\`js block to its opening comment`);
     return found;
   }
-  const shown = exported.find(name => new RegExp(`(?<!import .*)\\b${name}\\(`).test(example.replace(/^import .*$/gm, '')));
+  const code = example.replace(/^import .*$/gm, ''),
+    kinds = exported
+      .filter(name => new RegExp(`\\b${name}\\b`).test(code))
+      .flatMap(name => [[name, kindsOf(source, name)]].filter(([, words]) => words)),
+    shown = exported.find(name => new RegExp(`\\b${name}\\(`).test(code)) ?? kinds[0]?.[0];
   if (!shown) {
     wrong.push(`${path}: its example calls none of what it exports (${exported.join(', ')})`);
     return found;
@@ -132,10 +237,8 @@ export function readComponent(path, source) {
     ends = names.includes('dispose') || /`dispose(?:\(\))?`/.test(text);
   return Object.assign(found, {
     shown,
-    about: unlinked(head.split(/^(?:@\w|```)/m)[0].split(/\n\s*\n/)[0])
-      .replace(/\s+/g, ' ')
-      .trim(),
     example,
+    kinds,
     gives: unlinked(text).replace(/\s+/g, ' ') || (names.length ? names.map(name => `\`${name}\``).join(', ') + '.' : ''),
     ends,
     cost: tagText(head, 'cost')?.replace(/\s+/g, ' ') ?? null,
@@ -287,7 +390,9 @@ function main(root, mode) {
     console.error(failed.map(line => `catalogue: ${line}`).join('\n'));
     return 1;
   }
-  console.log(`catalogue: ${components.filter(({ need }) => need).length} components; each module says its level`);
+  console.log(
+    `catalogue: ${components.filter(({ need }) => need).length} components; each module says its level, and each export what it is`,
+  );
   return 0;
 }
 

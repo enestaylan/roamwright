@@ -1,7 +1,7 @@
 // The catalogue of components: what it reads out of a module's comments, what it refuses, and the pages it writes.
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { cataloguePages, readComponent, withImports } from './catalogue.mjs';
+import { cataloguePages, kindsOf, readComponent, silentExports, withImports } from './catalogue.mjs';
 
 const MODULE = `/**
  * A wheel with its {@link geometry/hub!createHub | hub}, turned by its axle.
@@ -23,6 +23,7 @@ const MODULE = `/**
  * @returns {{ turn: (angle: number) => { done: boolean }, dispose: () => void }} \`turn\` rolls it on.
  */
 export function createWheel() {}
+/** The rim that has no corners. */
 const ROUND = 1;
 export { ROUND };
 `;
@@ -56,6 +57,45 @@ test('what a component lacks is said in one line, with what to add', () => {
   assert.match(readComponent('math/plain.js', '/**\n * Plain.\n * @module\n */\n').wrong[0], /^math\/plain\.js: it says no level/);
   assert.match(wrong(text => text.replace(/ \* ```js[\s\S]*?```\n/, ''))[0], /without its smallest example/);
   assert.match(wrong(text => text.replace('= createWheel(', '= makeWheel('))[0], /calls none of what it exports \(createWheel, ROUND\)/);
+});
+
+test('an export is told by the doc comment above it, by its name in that of its statement, or beside it', () => {
+  const silent = body => silentExports(`/**\n * A module.\n * @module\n */\n${body}`);
+  assert.deepEqual(silent('/** What it does. */\nexport const a = 1;'), []);
+  assert.deepEqual(silent('export const a = 1;'), ['a'], 'the opening comment is the module’s, not the export’s');
+  assert.deepEqual(silent('// What it does.\nexport const a = 1;'), ['a']);
+  assert.deepEqual(silent('/** @type {number} */\nexport const a = 1;'), ['a'], 'a type alone says nothing');
+  assert.deepEqual(silent('const a = 1;\nexport { a };'), ['a'], 'a name given in a list');
+  assert.deepEqual(silent('/** How far cloth hangs. */\nexport const CLOTH = 1,\n  HANG = 2,\n  PUFF = 3,\n  SEAM = 4; // metres'), [
+    'PUFF',
+  ]);
+  assert.deepEqual(silent('/** The one. */\nexport const ONE = 1,\n  /** The other. */\n  TWO = 2;'), []);
+  assert.deepEqual(silent("export { a } from './a.js';"), [], 'its maker tells of it');
+  assert.match(
+    readComponent('math/a.js', '/**\n * A.\n * @level matter\n * @module\n */\nexport const a = 1;').wrong[0],
+    /^math\/a\.js: nothing is said of a: write/,
+  );
+});
+
+test('a list of kinds is a component too: its example shows the list in use', () => {
+  const list = `/**
+ * What a face is made of.
+ *
+ * \`\`\`js
+ * paint(wall, STUFF.brick);
+ * \`\`\`
+ *
+ * @level matter
+ * @need brick or slate on a face
+ * @module
+ */
+/** The stuffs there are. */
+export const STUFF = Object.freeze({ brick: 1, slate: 2 });
+`,
+    component = readComponent('geometry/stuff.js', list);
+  assert.deepEqual([component.wrong, component.shown, component.kinds], [[], 'STUFF', [['STUFF', ['brick', 'slate']]]]);
+  assert.deepEqual(kindsOf("export const WAYS = Object.freeze(['walk', 'run']);", 'WAYS'), ['walk', 'run']);
+  assert.equal(kindsOf('export const ROUND = 1;', 'ROUND'), null);
 });
 
 test('each level has its page, and one page lists every need', () => {

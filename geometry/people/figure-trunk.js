@@ -50,8 +50,10 @@ const ROWS = [
   [1.283, 0.175, 0.123, 0.112, CHEST, FINE], // the chest muscles' lower edge
   [1.31, 0.18, 0.128, 0.116, CHEST], // the chest at its deepest
 ];
-// The shoulders: from the pits of the arms the surface goes out over the arms' joints, round the muscle that caps each (the
-// deltoid, a ball that the arm turns in, its top on the slope from the neck), and up that slope to the neck.
+/**
+ * The shoulders: from the pits of the arms the surface goes out over the arms' joints, round the muscle that caps each (the
+ * deltoid, a ball that the arm turns in, its top on the slope from the neck), and up that slope to the neck.
+ */
 const PIT = [0, 0.126, 0.12, 0.05, 1.36], // under the arms, where the trunk is as wide as the joints (inside the arms, so chest and back run on into the caps): depths as a row's, how far under the caps' middles, and the highest it lies
   CAP_FOOT = 0.02, //               how far below a cap's middle the arm under it is at its fullest
   CAP_UNDER = [0.024, 0.012], //     the ring that ends a cap: how far below its middle, and how far inside the arm (the arm comes out of it). 8 mm under its middle, the cap was a ball on a tube, its underside a fold that a high sun drew as a line

@@ -27,7 +27,10 @@ const top = { part: plankTop, on: 'legs.top' };
 const seat = { part: plankTop, on: 'legs.top', planks: 1, dished: 0.006, thick: 0.03 };
 const chairLegs = { part: legs, leg: 0.042, inset: 0, apron: 0.055, rails: 'box', thick: 0.03 };
 
-/** @type {Object<string, { title: string, usual?: object, recipe: object }>} What people sit on, eat from and keep their goods in. */
+/**
+ * What people sit on, eat from and keep their goods in.
+ * @type {Object<string, { title: string, usual?: object, recipe: object }>}
+ */
 export const FURNITURE = {
   table: {
     title: 'Table',

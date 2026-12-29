@@ -5,11 +5,13 @@
  * @module
  */
 
-// Fragment shading for angular debris on a heightfield apron. Use a world position in
-// metres and its derivatives, and the mean spacing of the stones. X is signed facet brightness, Y relief: a height that is made
-// into a normal by its screen derivatives, one to a square of four pixels. Both end
-// while a stone is still some pixels wide, the relief long before the brightness: past that each stone far off, or on a slope
-// seen along it, came out as one short dash, dark where its relief was lit and pale where only its brightness was left.
+/**
+ * Fragment shading for angular debris on a heightfield apron. Use a world position in
+ * metres and its derivatives, and the mean spacing of the stones. X is signed facet brightness, Y relief: a height that is made
+ * into a normal by its screen derivatives, one to a square of four pixels. Both end
+ * while a stone is still some pixels wide, the relief long before the brightness: past that each stone far off, or on a slope
+ * seen along it, came out as one short dash, dark where its relief was lit and pale where only its brightness was left.
+ */
 export const talusGLSL = /* glsl */ `
 vec2 talusFragment(vec2 metres, vec2 dx, vec2 dy, float spacing, float seed) {
   mat2 basis = mat2(0.868, -0.497, 0.497, 0.868) / spacing;
