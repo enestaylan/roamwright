@@ -54,7 +54,9 @@ export function createFigureMaker({ buildBody, assembleFigure, kind = 'human', k
   function buildFigure(look, seed = 7, near = true, bodies = null) {
     const far = bodies?.[0] ?? buildBody(look, seed, FAR),
       close = bodies?.[1] ?? (near ? buildBody(look, seed, NEAR) : null);
-    return assembleFigure(look, kind, { ...far, geo: skin(far.parts) }, close && { ...close, geo: nearBody(look, seed, close) }, seed);
+    // a figure keeps what its bodies say of themselves, and not their arrays: those are the geometries' own, which let go of them once the card has them
+    const told = (body, geo) => ({ ...body, parts: null, head: null, geo });
+    return assembleFigure(look, kind, told(far, skin(far.parts)), close && told(close, nearBody(look, seed, close)), seed);
   }
   return { buildFigure, nearBody };
 }

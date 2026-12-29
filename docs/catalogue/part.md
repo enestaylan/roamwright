@@ -9141,6 +9141,19 @@ const { distance } = createSolidField(rock.field), // of its solid: how far any 
 
 **Gives back:** Each `[x, y, z, the way out in radians]`.
 
+## No jolt when one turns round or flies on, and no second copy of what the card has
+
+`createSentAhead` of `rendering/loading/sent-ahead.js`. Sends the card what a world holds and nobody has looked at yet, a little in each frame and the nearest first. The renderer sends a mesh in the frame that first shows it: whoever turns round, or flies over a hill, then waits for all that comes into view at once, and until then the page holds every array of it. Sent ahead, it is there when it is seen, and its arrays are let go.
+
+```js
+import { createSentAhead } from 'roamwright/rendering/loading/sent-ahead.js';
+
+const ahead = createSentAhead({ renderer, scene, camera, root: scene });
+ahead.start(); // once the first picture stands; what joins the scene later is found by itself
+```
+
+**Gives back:** `left`: how many meshes it still found to send when it last looked. **Ends:** `dispose()`.
+
 ## No shader is made in the middle of a world's first picture
 
 `createWorldWarmup` of `rendering/world/world-warmup.js`. All that a world's first picture is drawn with, linked before it is drawn: what stands in the scene, its shadows, the passes over the picture, the mask its shafts of light are cast from and the names over it. `createWorld` asks for it twice: as soon as all is built, while textures and trees are still on their way from the workers, and again when they are there; what is linked by then costs nothing the second time.

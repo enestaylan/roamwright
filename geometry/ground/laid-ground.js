@@ -22,7 +22,7 @@
  * @module
  */
 import { insidePolygon } from '../../math/plane/polygon.js';
-import { cleanOutline, convexParts, cutBy, squaresWithin, wayGround } from '../../math/plane/polygon-cut.js';
+import { cleanOutline, convexParts, cutBy, squaresUnder, squaresWithin, wayGround } from '../../math/plane/polygon-cut.js';
 import { CityFaces, OPEN_SKY, SURFACE, wallFrame } from '../builder/city-surface.js';
 import { paint } from '../builder/stuff.js';
 import { beamOutline, beamsAlong, buildBeam, buildStep } from './area-edges.js';
@@ -128,15 +128,13 @@ export function layGround({
     tileX = x => Math.floor((x - rect.x0) / side),
     tileZ = z => Math.floor((z - rect.z0) / side);
   function file(into, part, row) {
-    const box = boxOf(part),
-      piece = { ...row, part, box, order: filed++ };
-    for (let i = Math.floor(box.x0 / FILED); i <= Math.floor(box.x1 / FILED); i++)
-      for (let j = Math.floor(box.z0 / FILED); j <= Math.floor(box.z1 / FILED); j++) {
-        const key = keyOf(i, j),
-          list = into.get(key);
-        if (list) list.push(piece);
-        else into.set(key, [piece]);
-      }
+    const piece = { ...row, part, box: boxOf(part), order: filed++ };
+    squaresUnder(part, FILED, (i, j) => {
+      const key = keyOf(i, j),
+        list = into.get(key);
+      if (list) list.push(piece);
+      else into.set(key, [piece]);
+    });
   }
   function at(from, x, z, isMeant = null) {
     const list = from.get(keyOf(Math.floor(x / FILED), Math.floor(z / FILED)));

@@ -9,7 +9,7 @@
  */
 
 import { roomier } from '../../math/numbers/array-room.js';
-import { sphereOf } from '../meshes/geometry-view.js';
+import { boxOf, sphereOf } from '../meshes/geometry-view.js';
 
 /** The seed of `metal` that is under gloss paint, as lamp posts and railings are: black that still has the sky on it. */
 export const GLOSS = 254;
@@ -486,21 +486,23 @@ export class CityFaces {
   }
 
   /**
-   * What was collected, as arrays that fit, with the sphere round them.
+   * What was collected, as arrays that fit, with the sphere and the box round them.
    *
    * @returns {{ position: Float32Array, normal: Int8Array, paint: Uint8Array, along: Float32Array, kind: Uint8Array,
-   *   sphere: number[], faces: number }} Four corners to a face; the sphere is `[x, y, z, radius]`.
+   *   sphere: number[], box: number[], faces: number }} Four corners to a face; the sphere is `[x, y, z, radius]`, the box as `boxOf` gives it.
    */
   parts() {
     const corners = this.faces * CORNERS,
-      position = this.position.slice(0, corners * 3);
+      position = this.position.slice(0, corners * 3),
+      box = boxOf(position);
     return {
       position,
       normal: this.normal.slice(0, corners * 4),
       paint: this.paint.slice(0, corners * 4),
       along: this.along.slice(0, corners * 2),
       kind: this.kind.slice(0, corners * 4),
-      sphere: sphereOf(position),
+      sphere: sphereOf(position, box),
+      box,
       faces: this.faces,
     };
   }

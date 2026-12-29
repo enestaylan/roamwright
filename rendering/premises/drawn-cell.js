@@ -6,6 +6,7 @@
  * @module
  */
 import * as THREE from 'three';
+import { releaseArray } from '../../geometry/meshes/geometry-view.js';
 import { fittingSteps, isFitted } from '../../geometry/premises/room-fittings.js';
 import { buildCell } from '../../geometry/premises/room-faces.js';
 import { walkedLines } from '../../geometry/premises/walked-lines.js';
@@ -162,9 +163,10 @@ export function drawCell({
       for (const [name, values] of [...(cell.isSky ? [] : [['aInteriorSky', sky]]), ['aInteriorLamp', lamp]]) {
         // prettier-ignore
         geometry.attributes[name].array.set(values);
-        geometry.attributes[name].needsUpdate = true;
+        geometry.attributes[name].onUpload(releaseArray).needsUpdate = true;
       }
     }
+    lit.length = 0; // whose corners were held for this alone
     for (const set of goods) {
       const { sky, lamp } = await bakeInteriorLightAsync(set.corners, { ...light, context, yieldFrame });
       if (isGone) return;
