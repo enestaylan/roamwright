@@ -3,7 +3,17 @@
  * into a world's crowd system, lazily raises instanced horses, oxen, carts and wagons when the viewer approaches,
  * warms vehicle shaders before first draw, and updates every convoy member per frame with zero allocations.
  *
+ * ```js
+ * const traffic = createRoadTrafficRenderer({
+ *   ...{ entries: [['lane', 'caravan']], specs: { caravan: { pace: 0.9, members: [['walker', 0, 0.8], ['walker', 2.6, 1.9]] } } },
+ *   ...{ roads: [{ id: 'lane', pts: [[-140, 0], [140, 0]] }], ground: groundAt, group: worldGroup, camera, random: mulberry32(7) },
+ *   addCrowd: list => ({ list }), // `createCrowdLifecycle`'s in a page
+ * });
+ * traffic.tick(dt); // each frame
+ * ```
+ *
  * @level place
+ * @need carts, riders and walkers who travel the roads between towns
  * @module
  */
 

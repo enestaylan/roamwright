@@ -1,7 +1,13 @@
 /**
  * Specialized rock and mineral materials for subterranean and geological sets.
  *
+ * ```js
+ * const crystal = new THREE.Mesh(new THREE.OctahedronGeometry(0.6), createCrystalMaterial());
+ * const wall = new THREE.Mesh(new THREE.BoxGeometry(4, 3, 1), createWetStoneMaterial());
+ * ```
+ *
  * @level matter
+ * @need rock that glitters: crystal, dark volcanic glass, wet stone in a cave
  * @module
  */
 

@@ -19,7 +19,16 @@
  * (`cell-lod-swap.js`), and telling the batches and the table of it (`cell-lod-shown.js`). This factory holds the level of
  * detail's state and puts the steps in order.
  *
+ * ```js
+ * const lod = createCellLod({ square: 60 });
+ * const [near, far] = [new THREE.IcosahedronGeometry(1, 3), new THREE.IcosahedronGeometry(1, 0)].map(shape => new THREE.InstancedMesh(shape, material, 8));
+ * const cells = [{ mesh: near, lo: far, cx: 0, cz: -30, r: 10 }]; // one of many squares of the field
+ * lod.batch(cells, scene);
+ * lod.update(cells, eye.x, eye.z, 400, 80, 1); // each frame: out to 400 m, in full within 80
+ * ```
+ *
  * @level part
+ * @need a forest or a field of rocks that is detailed near and light far away
  * @module
  */
 import { createNearShade } from './instance-pack.js';

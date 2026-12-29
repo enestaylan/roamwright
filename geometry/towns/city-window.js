@@ -2,7 +2,12 @@
  * One window of a house of today at three levels of detail: its hole in the wall, the pane that shows a room, the frame with its bars,
  * the sill and what stands over it. Worker-safe.
  *
+ * ```js
+ * const near = LEVEL.near; // one of three, each with fewer parts
+ * ```
+ *
  * @level part
+ * @need a modern window that shows a room, with bars, a sill and an air cooler under it
  * @module
  */
 

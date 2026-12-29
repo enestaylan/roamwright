@@ -8,6 +8,33 @@ title: rendering/ships
 
 Every module of `rendering/ships/`, each once: what a world can take, with its smallest example and the parts that only it is made of; then the others. [All needs](README.md).
 
+## A gangway from the quay to a ship that rolls
+
+`createMovingGangway` of `rendering/ships/moving-gangway.js` ([Wholes](whole.md)). A boarding bridge with a fixed hinge and a shoe that follows a rolling deck.
+
+```js
+import * as THREE from 'three';
+import { createMovingGangway } from 'roamwright/rendering/ships/moving-gangway.js';
+
+const bridge = createMovingGangway({ shore: new THREE.Matrix4().setPosition(0, 1.5, 0), shoe: new THREE.Matrix4().setPosition(0, 1.8, 0), length: 4 });
+scene.add(bridge.mesh);
+bridge.update(new THREE.Matrix4().setPosition(0, 0, 4)); // each frame: where the hull is
+```
+
+## A harbour full of ships that ride at their moorings
+
+`mooredMatrix` of `rendering/ships/moored-fleet.js` ([Groups and places](place.md)). The vessels moored in a harbour, drawn as instances of their kinds: near the viewer each in full, plank by plank, further off as her light hull, all in a few draw calls. Each rides the water at her berth, lifting, rolling and snubbing at her lines, each in her own time. A fishing boat puts out to her ground offshore and lies there at anchor through her hours, home after: she goes, and comes back, while neither her berth nor her ground is in sight, or when the clock is turned. A vessel given a course sails it.
+
+```js
+import * as THREE from 'three';
+import { mooredMatrix } from 'roamwright/rendering/ships/moored-fleet.js';
+
+const berth = { x: 40, y: 0, z: 8, ry: 0.2, ph: 0.4, k: 1, len: 12, beam: 4 };
+const hull = mooredMatrix(new THREE.Matrix4(), berth, seconds); // where she lies this moment
+```
+
+**Gives back:** `out`.
+
 ## A ship with her rigging and her sails
 
 `createShipMeshes` of `rendering/ships/ship-meshes.js` ([Wholes](whole.md)). A ship of the kit as meshes on the page: her timber, rigging and canvas set or furled, a lateen yard built apart in both its poses, her riding light, and oars instanced to pull in time.
@@ -39,6 +66,18 @@ cable.pay(24); // so many metres of it are out
 
 **Gives back:** `pay` says how much cable is out. **Ends:** `dispose()`.
 
+## Sails that the light shines through and the wind moves
+
+`createSailclothMaterial` of `rendering/ships/sailcloth-material.js` ([Matter and motion](matter.md)). A ship's canvas and rope as one ready material that works in the wind, for a world that builds its ships with the ship kit and has no cloth of its own.
+
+```js
+import { createSailclothMaterial } from 'roamwright/rendering/ships/sailcloth-material.js';
+
+const canvasCloth = createSailclothMaterial({ time: { value: 0 } });
+```
+
+**Gives back:** The material; its two textures are its own. **Shown by:** [camps-shelters.js](../../examples/camps-shelters.js), [small-world-life.js](../../examples/small-world-life.js).
+
 ## The ropes a ship, a boat or a balloon is tied up by, which follow it as it rides
 
 `createMooringLines` of `rendering/ships/mooring-lines.js` ([Parts](part.md)). The hawsers a ship is made fast by: each from a bollard, which stands still, to a place on her rail, which rides and rolls with her. They are drawn anew as she moves, and not at all from so far off that nobody sees a rope.
@@ -68,9 +107,3 @@ ride(); // each frame, after her matrix was set
 ```
 
 **Gives back:** The group to fill, and what says that the matrix is another.
-
-## Public, without an example yet
-
-- `rendering/ships/moored-fleet.js`: The vessels moored in a harbour, drawn as instances of their kinds: near the viewer each in full, plank by plank, further off as her light hull, all in a few draw calls.
-- `rendering/ships/moving-gangway.js`: A boarding bridge with a fixed hinge and a shoe that follows a rolling deck.
-- `rendering/ships/sailcloth-material.js`: A ship's canvas and rope as one ready material that works in the wind, for a world that builds its ships with the ship kit and has no cloth of its own.

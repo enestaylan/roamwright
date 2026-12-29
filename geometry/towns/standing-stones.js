@@ -1,7 +1,12 @@
 /**
  * Lofted standing stones, a ring of megaliths and the sealed stone entrance to a mound.
  *
+ * ```js
+ * buildStandingStones(into, { x: 0, z: 0 }, { ground: groundAt, radius: 14, count: 11 });
+ * ```
+ *
  * @level place
+ * @need a ring of standing stones, or a stone door into a mound
  * @module
  */
 import { dim } from '../../math/numbers/color.js';

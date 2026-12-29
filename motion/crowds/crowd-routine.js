@@ -2,7 +2,12 @@
  * The daily round of somebody in a crowd: a walk from place to place with a wait at each, always where it should be at any time asked
  * for.
  *
+ * ```js
+ * const round = walkRound([{ x: 0, z: 0, w: 5 }, { x: 12, z: 0, w: 8 }, { x: 12, z: 9, w: 3 }], 1.2, { rng: mulberry32(2) }); // `w`: seconds he waits there
+ * ```
+ *
  * @level part
+ * @need somebody who walks from place to place all day and waits at each
  * @module
  */
 

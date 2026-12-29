@@ -3,7 +3,12 @@
  * tone mapping and the grade, and the two halves of the upscale. The bloom's blur and the grade are written from the caller's options
  * (post.js), since they bake their figures in.
  *
+ * ```js
+ * const texts = postShaders({ bloom: { strength: 0.4 }, grade: { saturation: 1.05 } });
+ * ```
+ *
  * @level part
+ * @need the texts of the passes that give glow, soft corners and colour to the picture
  * @module
  */
 

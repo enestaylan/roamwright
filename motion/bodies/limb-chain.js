@@ -2,7 +2,14 @@
  * A limb of three lengths brought to a place in space: the root stays in the body, the palm goes where it is told, and the elbow bends in the plane it was
  * sculpted in, however the body leans, rolls or rears. No Three.js: turns are quaternions [x, y, z, w], places [x, y, z] in the figure's own frame.
  *
+ * ```js
+ * const bones = [0, 1, 2, 3, 4].map(() => new THREE.Bone());
+ * const arm = bindLimbChain([[0, 1, 0], [0.1, 0.6, -0.1], [0.1, 0.2, 0.1], [0.1, 0.1, 0.15]], bones); // as it hangs at rest
+ * arm.solve([0, 1, 0], [0, 0, 0, 1], [0.2, 0.5, 0.4], [0, 0, 0, 1], [0, 0, 0, 1]); // the palm to a point
+ * ```
+ *
  * @level matter
+ * @need an arm of a beast or a machine with three joints that reaches a point
  * @module
  */
 import { clamp } from '../../math/numbers/scalar.js';

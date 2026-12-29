@@ -3,10 +3,15 @@
  * step and what is allowed there.
  *
  * ```js
- * checkFilm('createFilmStage', { name: 'Bread', cast: { ann: { p: [0, 0] } }, steps: [[1, 'act', 'bob', 'wave']] }, { verbs: ['act'] });
- * // TypeError: createFilmStage: the film "Bread", step 0 ([1,"act","bob","wave"]): "bob" is not one of its cast: ann
+ * const film = { name: 'Bread', cast: { ann: { p: [0, 0] } }, steps: [[1, 'act', 'ann', 'wave']], lines: [[1, 4, 'Good morning.']] };
+ * checkFilm('createFilmStage', film, { verbs: ['act'] });
+ * // of a step for 'bob' it says: the film "Bread", step 0 ([1,"act","bob","wave"]): "bob" is not one of its cast: ann
+ * const seconds = filmLength(film);
+ * const line = lineAt(film.lines, 2);
  * ```
+ *
  * @level matter
+ * @need to be told what is wrong in a film I wrote as data
  * @module
  */
 import { tellUnknown } from '../kinds/check-options.js';

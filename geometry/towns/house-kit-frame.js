@@ -2,7 +2,16 @@
  * The house kit's builders, one per material, and the frame its parts are placed in: kitPush and kitPop move it, facePut places on a
  * wall. Worker-safe: no DOM, no WebGL.
  *
+ * ```js
+ * const { kitNew, kitPush, kitPop } = createKitFrame(),
+ *   kit = kitNew();
+ * kitPush(12, 0, 4, 0.6); // the house stands there, turned
+ * kit.wall.box(0, 1.5, 0, 6, 3, 5, [0.6, 0.55, 0.45]);
+ * kitPop();
+ * ```
+ *
  * @level matter
+ * @need parts of a house of my own placed on its walls, one builder for each material
  * @module
  */
 

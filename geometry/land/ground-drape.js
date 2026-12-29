@@ -4,7 +4,13 @@
  * attributes (`aLook`), scattered cobbles/pebbles and droppings, and faceted pebble geometry.
  * Worker-safe.
  *
+ * ```js
+ * const patches = createGroundPatchData();
+ * await drapeGroundPatch(patches, { x0: 0, z0: 0, Y: groundAt }, mulberry32(4), { x: 0, z: 0, rx: 4, rz: 3, color: [0.15, 0.11, 0.07] });
+ * ```
+ *
  * @level part
+ * @need a patch of trodden earth, a stain or litter that lies on uneven ground
  * @module
  */
 

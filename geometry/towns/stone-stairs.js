@@ -4,7 +4,12 @@
  * metrics needed to bind a walkable ramp deck. Works in standard builder `(x, z)` coordinates (for a town's `(u, v)`
  * frame pass `[u, -v]`). Worker-safe.
  *
+ * ```js
+ * const { steps } = stoneStairFlight(into, { from: [0, -10], to: [14, -10], width: 6, baseY: 0, topY: 4.5, color: [0.4, 0.37, 0.32] });
+ * ```
+ *
  * @level part
+ * @need a flight of stone steps up a slope or to a podium
  * @module
  */
 

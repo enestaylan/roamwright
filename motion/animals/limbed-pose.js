@@ -3,7 +3,13 @@
  * (limb-chain.js), so the trunk is free above them: it sways and flexes with its pace, sinks to stalk, rears to strike with one hand and then the other,
  * seizes and holds, clings to a wall, goes over on its side and gets up. No Three.js: only the bones' own turns and the hips' place are written.
  *
+ * ```js
+ * const beast = createLimbedFigure({ build: PROWLER, manner: LIMBED_MANNERS.prowler, material });
+ * limbedPose(beast.rig, { x: 0, z: 0, yaw: 0 }, {}, { dt, t: seconds, ground: groundAt }); // each frame
+ * ```
+ *
  * @level part
+ * @need a beast with six legs, or two, that walks over rough ground, crouches and bites
  * @module
  */
 import { clamp, lerp, sstep, stepTowards, TAU } from '../../math/numbers/scalar.js';

@@ -3,7 +3,12 @@
  * flagstone paving, stone milestones and arches, and stretched instanced tree avenues with per-tree
  * LOD dissolve handover.
  *
+ * ```js
+ * layPavedRoad({ road: { pts: [[-4, 24], [-4, -24]], w: 6 }, ground: groundAt, parent: scene, random: mulberry32(8), stoneMaterial: material });
+ * ```
+ *
  * @level place
+ * @need a paved highway with its milestones and an avenue of trees
  * @module
  */
 

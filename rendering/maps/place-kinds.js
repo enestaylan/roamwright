@@ -1,7 +1,12 @@
 /**
  * The kinds of place a map shows, and what the row of a place holds.
  *
+ * ```js
+ * const kinds = Object.keys(PLACE_KINDS);
+ * ```
+ *
  * @level matter
+ * @need what I may tell of a place so that the map shows it
  * @module
  */
 

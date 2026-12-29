@@ -3,7 +3,12 @@
  * all it was given before, up to twenty milliseconds in a frame that is seen. So the part asked for is copied on the card into a
  * buffer of its own, and read some frames later, when the card says that the copy is made.
  *
+ * ```js
+ * const reading = readBack(null, null, { bytes: 16, Typed: Float32Array }); // step it once a frame until it is done
+ * ```
+ *
  * @level matter
+ * @need numbers fetched back from the graphics card without a stutter
  * @module
  */
 

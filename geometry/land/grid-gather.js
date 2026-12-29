@@ -4,7 +4,12 @@
  * is made once from one shape and laid over any pose of the same skin, so that every pose of a light beast keeps the same triangles,
  * and with them one set of colours. Arithmetic only, so a pool's workers can use it.
  *
+ * ```js
+ * const far = gathered(new THREE.SphereGeometry(1, 48, 32), 0.3); // no detail smaller than 30 cm
+ * ```
+ *
  * @level matter
+ * @need a light copy of a heavy model, for when it is far away
  * @module
  */
 

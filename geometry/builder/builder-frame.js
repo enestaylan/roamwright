@@ -1,7 +1,14 @@
 /**
  * Where a builder puts what is added to it: a stack of frames one inside another, the frame of a part, and the four faces of a box.
  *
+ * ```js
+ * const frame = createBuilderFrame();
+ * frame.push(new THREE.Matrix4().makeTranslation(4, 0, 2)); // from here on all is told from there
+ * frame.pop();
+ * ```
+ *
  * @level matter
+ * @need a part put in place with everything on it, turned as one
  * @module
  */
 

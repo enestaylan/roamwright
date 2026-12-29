@@ -1,7 +1,14 @@
 /**
  * Ground textures without the pattern a repeat leaves when a land is seen from above.
  *
+ * ```js
+ * material.onBeforeCompile = shader => {
+ *   shader.fragmentShader = shader.fragmentShader.replace('#include <map_fragment>', panelAtlasGLSL(4));
+ * };
+ * ```
+ *
  * @level matter
+ * @need a land seen from above without the pattern of a repeated tile
  * @module
  */
 

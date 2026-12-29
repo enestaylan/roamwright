@@ -1,7 +1,12 @@
 /**
  * Leaves out of the sun's shadow map what cannot throw a shadow into it.
  *
+ * ```js
+ * const culling = createShadowCasterCulling(new THREE.DirectionalLight());
+ * ```
+ *
  * @level world
+ * @need fewer things drawn into the sun's shadow
  * @module
  */
 

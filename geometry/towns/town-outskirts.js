@@ -5,7 +5,17 @@
  * outlying grounds (caravan staging with picket lines, livestock thorn pens, roadside wells,
  * middens and burial grounds) with distant silhouettes. Worker-safe (no DOM or WebGL).
  *
+ * ```js
+ * const plan = { yaw: 0, half: 100, depth: 200, wall: 0xb0a088, gates: [{ side: 'back', u: 0, outside: 'camp' }] },
+ *   town = createCityFortification().cityKit({ id: 'town', decks: [], grid: new Map(), ground: groundAt }, townFrame({ id: 'town', plan, x: 0, z: 0, water: 0 }));
+ * const houseKit = createHouseKit({ shapes: createUnitShapes() }),
+ *   props = createProps({ houseKit, shapes: createUnitShapes(), vnoise: createNoise(1).vnoise, hash: createHash(1) });
+ * const { gateCamp } = createTownOutskirts({ houseKit, props, fields: {} });
+ * gateCamp(town, mulberry32(42), plan.gates[0]); // tents, stalls and fires along the road out
+ * ```
+ *
  * @level place
+ * @need what grows up outside a town's gates: tents, shacks, fields and a garrison
  * @module
  */
 import { dim } from '../../math/numbers/color.js';

@@ -5,7 +5,13 @@
  * the house kit's `minaret` build) and the parts marked `far` to its town's far set (`TOWN_PARTS`), placed with
  * {@link partsAt}. Worker-safe: no Three.js.
  *
+ * ```js
+ * const far = { add: (kind, x, y, z, wide, high, deep, turn, colour) => [kind, x, y, z] }; // a town's far parts take one so
+ * const outline = layFarTower(far, { form: 'minaret', height: 40, balconies: [0.6, 0.8] }, { x: 30, y: 0, z: -10 }, hex => new THREE.Color(hex).toArray());
+ * ```
+ *
  * @level whole
+ * @need a minaret, a spire or a square tower in a town's skyline
  * @module
  */
 import { DRESS_LAYOUT, packFarDress } from './window-dress.js';

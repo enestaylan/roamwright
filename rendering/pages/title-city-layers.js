@@ -2,7 +2,12 @@
  * What a title's picture of a town is made of, told as rows by their `kind` beside the land and sky of `title-layers.js`: soft hills, the air
  * between near and far, water that glitters, a skyline with its reflection, boats, gulls, and walls of light. `TITLE_LAYERS` holds them with the others.
  *
+ * ```js
+ * const kinds = Object.keys(TITLE_CITY_LAYERS);
+ * ```
+ *
  * @level page
+ * @need a title with a town, its hills and its water
  * @module
  */
 import { ridgeNoise } from './title-backdrop-sprites.js';

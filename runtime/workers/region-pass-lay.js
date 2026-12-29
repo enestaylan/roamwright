@@ -3,7 +3,18 @@
  * where there are workers and on the page where none answers, and lays what comes back. A place's own module only names its pass and
  * lays what is its own beyond the common parts. Free of Three.js: what is laid goes through the world's own hooks.
  *
+ * ```js
+ * const pool = { prepareOnce() {}, runOrHere: (job, input, here) => here() }; // a page's own is `createWorkerPool`'s
+ * const { regionPass, layPass } = createRegionPasses({
+ *   ...{ pool, ground: { name: 'ground', input: () => ({}) }, addCollider: (land, collider) => land.push(collider) },
+ *   passes: async () => () => ({ town: [], houses: [], colliders: [{ x: 4, z: 2, r: 3 }] }),
+ * });
+ * const colliders = [];
+ * layPass(await regionPass('village', {}), {}, { add() {} }, colliders);
+ * ```
+ *
  * @level place
+ * @need to order a place from a worker and lay what comes back into the world
  * @module
  */
 

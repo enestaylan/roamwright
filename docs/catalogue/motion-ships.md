@@ -8,6 +8,19 @@ title: motion/ships
 
 Every module of `motion/ships/`, each once: what a world can take, with its smallest example and the parts that only it is made of; then the others. [All needs](README.md).
 
+## A ferry that keeps to its timetable between two landings
+
+`createFerryRun` of `motion/ships/ferry-run.js` ([Groups and places](place.md)). A ferry's run between two landings by the clock: she lies at one, crosses in a bow that brings her alongside, lies at the other and comes back. Where she is is read off the time, so nothing has to be kept.
+
+```js
+import { createFerryRun } from 'roamwright/motion/ships/ferry-run.js';
+
+const run = createFerryRun({ from: { x: 0, z: 0 }, to: { x: 40, z: 300 }, stream: [1, 0] });
+const now = run.at(seconds, {}); // where she is, the way she faces and how fast she goes
+```
+
+**Gives back:** `round`: seconds for there and back; `length`: metres across; `at` writes where she is: `{ x, z, yaw, pace }`, her length along `yaw` (0 looks along +z), `pace` in metres a second. **Shown by:** [istanbul-today/quay.js](../../examples/istanbul-today/quay.js).
+
 ## A ship becalmed or hove to, that one walks aboard of while she moves
 
 `createShipAtSea` of `motion/ships/ship-at-sea.js` ([Parts](part.md)). A whole ship that lies in one place on an open sea: she rolls, pitches and heaves with it, what hangs in her swings, and she carries whoever walks her deck. The sea may change under her: write to `sea` and she follows.
@@ -25,6 +38,20 @@ console.log(shipStops(ship, { spec, x: 40, z: 10 }).length); // her rails and ma
 ```
 
 **Gives back:** `update` sets her where she is at a time of the clock; `deckHeight`, of her deck then, null beside her.
+
+## A ship that rolls, pitches and heaves as one of her size does
+
+`solveHullMotion` of `motion/ships/vessel-motion.js` ([Parts](part.md)). Naval-architecture vessel motion on open and sheltered water: one physical rule for every hull, driven strictly by length, beam, draught and displacement (never mesh shape), coupled to the water shader's wave spectrum (`motion/weather/wind-waves`) and evaluated as a pure function of time with zero per-frame allocations so films seek without popping.
+
+```js
+import { hullDimensions, hullPeriods } from 'roamwright/motion/ships/hull-hydrostatics.js';
+import { solveHullMotion } from 'roamwright/motion/ships/vessel-motion.js';
+
+const hull = hullPeriods(hullDimensions({ L: 12, beam: 3, draught: 1.6 }));
+const { heave, pitch, roll } = solveHullMotion(0, 0, seconds, 0, hull);
+```
+
+**Gives back:** Populated motion record.
 
 ## Boats that put out from their berths, sail a lake or a bay, and come home
 
@@ -49,6 +76,30 @@ sailing.update(1 / 60, seconds, camera.position.x, camera.position.z, 1); // eac
 ```
 
 **Gives back:** The closed course (`course` of math/plane/ways.js). **Shown by:** [small-world-life.js](../../examples/small-world-life.js).
+
+## How slowly a ship of a given length and weight rolls and pitches
+
+`hullDimensions` of `motion/ships/hull-hydrostatics.js` ([Matter and motion](matter.md)). Hull dimensions, hydrostatics and natural oscillation periods for vessel seakeeping. Depends strictly on scalar length, beam, draught and displacement (never on hull or rig mesh shape).
+
+```js
+import { hullDimensions, hullPeriods } from 'roamwright/motion/ships/hull-hydrostatics.js';
+
+const { rollPeriod } = hullPeriods(hullDimensions({ L: 12, beam: 3, draught: 1.6 })); // seconds
+```
+
+**Gives back:** Full dimensions in metres (and metric tons for `weight`). **Shown by:** [small-world-life.js](../../examples/small-world-life.js).
+
+## Lanterns, flags and nets that swing as the ship rolls
+
+`pendulumLag` of `motion/ships/ship-hanging.js` ([Parts](part.md)). Hanging attachments aboard a rolling and pitching vessel — lanterns, riding lights, flags, pennants, loose sheets, fenders and nets — modelled as damped physical pendulums forced by hull motion. Evaluated strictly as a pure function of absolute time `t` with zero per-frame allocations and zero frame-to-frame state so films seek forward or backward to the exact same pose.
+
+```js
+import { pendulumLag } from 'roamwright/motion/ships/ship-hanging.js';
+
+const lantern = pendulumLag(0.6, 1.2); // its period, and how far behind the hull it comes
+```
+
+**Gives back:** Pendulum dynamics.
 
 ## Ships at their berths, told by a world's builders one by one
 
@@ -98,6 +149,21 @@ deck(1.2, -10); // metres, or -Infinity beside her
 
 **Gives back:** The height of the floor over a place of the world, metres; -Infinity where there is none.
 
+## Whatever floats on my water to rise with its waves and heel in its gusts
+
+`createWaterRide` of `motion/ships/water-ride.js` ([Parts](part.md)). How the water a hull floats on lifts and tilts her: binds the water's squall state (`gust`) and delegates every hull to the unified naval-architecture motion solver (`motion/ships/vessel-motion`). A boat rises with the waves drawn under her at her place and time, rolling and pitching at the natural periods her beam, length, draught and weight give her.
+
+```js
+import { hullDimensions, hullPeriods } from 'roamwright/motion/ships/hull-hydrostatics.js';
+import { createWaterRide } from 'roamwright/motion/ships/water-ride.js';
+
+const ride = createWaterRide({ gust: () => 0.4 });
+const hull = hullPeriods(hullDimensions({ L: 12, beam: 3, draught: 1.6 }));
+const { heave, roll } = ride(0, 0, seconds, 0, hull, 1); // on open water; near 0 in a harbour
+```
+
+**Gives back:** Pure-time wave ride evaluator writing `{ heave, surge, pitch, roll, yaw, windHeel, turnHeel, waveRoll, wavePitch }` into `out`.
+
 ## Where a small boat lies at a pier, and how she leaves it and comes back
 
 `berthAt` of `motion/ships/pier-berths.js` ([Parts](part.md)). Berths along a harbour's piers for boats that sail by day (`createBoatSailing`): where each lies, bow out, and her passages: out past the pier's end in the morning, and in the evening in down the water beside the pier, round in a turn at its inner end, and alongside again.
@@ -112,11 +178,3 @@ const berth = berthAt({ ex: 0, ez: 0, dir: 0 }, { inward: 7, off: 4.4 }), // a p
 ```
 
 **Gives back:** Where she lies, bow out (a boat's bow is her -z); `at(out, off)` gives a point `out` metres out from the pier's end and `off` metres from it on her own side.
-
-## Public, without an example yet
-
-- `motion/ships/ferry-run.js`: A ferry's run between two landings by the clock: she lies at one, crosses in a bow that brings her alongside, lies at the other and comes back.
-- `motion/ships/hull-hydrostatics.js`: Hull dimensions, hydrostatics and natural oscillation periods for vessel seakeeping.
-- `motion/ships/ship-hanging.js`: Hanging attachments aboard a rolling and pitching vessel — lanterns, riding lights, flags, pennants, loose sheets, fenders and nets — modelled as damped physical pendulums forced by hull motion.
-- `motion/ships/vessel-motion.js`: Naval-architecture vessel motion on open and sheltered water: one physical rule for every hull, driven strictly by length, beam, draught and displacement (never mesh shape), coupled to the water shader's wave spectrum (`motion/weather/wind-waves`) and evaluated as a pure function of time with zero per-frame allocations so films seek without popping.
-- `motion/ships/water-ride.js`: How the water a hull floats on lifts and tilts her: binds the water's squall state (`gust`) and delegates every hull to the unified naval-architecture motion solver (`motion/ships/vessel-motion`).

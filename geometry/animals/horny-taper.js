@@ -1,7 +1,13 @@
 /**
  * A tapering piece of horn along a line, closed to a point: a horn, a blade of a crest, a spine.
  *
+ * ```js
+ * const skin = new GB();
+ * taper(skin, { line: [[0, 0, 0], [0, 0.2, 0.05], [0, 0.3, 0.2]], rows: 6, sides: 6, thick: t => 0.03 * (1 - t), color: () => [0.4, 0.35, 0.3], tag: HORN, bone: 5 });
+ * ```
+ *
  * @level part
+ * @need a horn, a spine or a tusk that tapers along a bent line
  * @module
  */
 import { uniformSpline } from '../../math/plane/curve.js';

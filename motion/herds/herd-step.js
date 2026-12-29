@@ -3,7 +3,12 @@
  * standing, grazing and lying flow into each other; and it bends into its way, the forehand first. It says which of its kind's cast poses its
  * body shows at a moment (motion/bodies/pose-mix.js); its legs go by their own feet (motion/animals/herd-feet.js). Allocates nothing; worker-safe.
  *
+ * ```js
+ * const step = herdStep(); // kept by each beast
+ * ```
+ *
  * @level place
+ * @need a cow that goes from grazing to walking to lying down with no jump between
  * @module
  */
 

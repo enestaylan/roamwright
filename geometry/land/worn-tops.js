@@ -8,7 +8,14 @@
  * given size that fits under its ground as it was, so a point narrower than the cap is worn off, and a broad summit, a table or
  * a steep mountain keeps its body and its place in the view.
  *
+ * ```js
+ * const width = 33,
+ *   heights = Float32Array.from({ length: width * width }, (_, i) => Math.max(0, 80 - 9 * Math.hypot((i % width) - 16, Math.floor(i / width) - 16)));
+ * wearTops(heights, width, new Float32Array(width * width).fill(1), { spacing: 4 });
+ * ```
+ *
  * @level matter
+ * @need mountain tops that are rounded, not needles
  * @module
  */
 

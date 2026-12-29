@@ -3,7 +3,12 @@
  * (geometry/animals/coat-shares.js), in a few poses, as arrays a worker can hand over. Each horse drawn from it wears a coat of its own
  * (rendering/animals/still-herd.js). One horse alone is cast into its place's builder instead (animal-horse-still.js).
  *
+ * ```js
+ * const { poses } = atOnce(stillWork({ lod: 0, stances: ['standing', 'grazing', 'fallen'] }));
+ * ```
+ *
  * @level place
+ * @need a few still poses of a horse to draw a whole picket line or battlefield from
  * @module
  */
 import { NO_ANIMAL_OPTIONS } from '../../geometry/animals/animal-options.js';

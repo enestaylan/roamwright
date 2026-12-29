@@ -3,7 +3,12 @@
  * poses, and between two of them the body goes on along a curve, so no frame repeats the last and no joint changes its speed at a corner.
  * Allocates nothing; worker-safe.
  *
+ * ```js
+ * const mix = new PoseMix(); // one for each body
+ * ```
+ *
  * @level matter
+ * @need many beasts that go from walk to trot smoothly though the card draws them
  * @module
  */
 

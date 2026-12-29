@@ -2,7 +2,15 @@
  * A creature's skin made ready to move: its net (creature-net.js) thinned to each level of detail, every point following up to four
  * bones (skin-weights.js).
  *
+ * ```js
+ * const field = createCreatureField([{ ball: [0, 0.6, 0], r: [0.2, 0.25, 0.4], bone: 0 }, { ball: [0, 0.8, 0.45], r: [0.12, 0.12, 0.15], bone: 1, k: 0.05 }]);
+ * const even = { x: () => 0.04, y: () => 0.04, z: () => 0.04 };
+ * const plan = { field, spacing: even, bones: 2, mirror: bone => bone, fine: () => 0.02, supple: () => 0.05 };
+ * const { position, index, skinWeight } = atOnce(skinFrom(plan, 1200, atOnce(skinNet(plan)))); // 1200 triangles
+ * ```
+ *
  * @level matter
+ * @need the skin drawn over a creature's muscles and bones, ready to bend
  * @module
  */
 

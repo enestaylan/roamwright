@@ -13,7 +13,12 @@
  * lying, crawling or hanging, null for one just set down), `changeT` (seconds since that changed, NaN when it is over), `wasLow`, `ahead` (how far before its own
  * place its hips are, figure units) and `footing` (where its feet stand).
  *
+ * ```js
+ * const { share, lean } = poseUnderWay('sit', 'idle', 0.8); // eight tenths of a second after he began
+ * ```
+ *
  * @level part
+ * @need somebody who sits down or stands up as a body does, the trunk forward first
  * @module
  */
 import { clamp, lerp, sstep } from '../../math/numbers/scalar.js';

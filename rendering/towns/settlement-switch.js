@@ -4,7 +4,13 @@
  * version while its near detail is still being built (`pending`: `createSettlementApproach`). A viewer at rest keeps no margin, so a
  * settlement standing still in view is drawn the same whatever way the viewer came to it.
  *
+ * ```js
+ * const settlements = createSettlementSwitch({ camera, ground: groundAt });
+ * settlements.update(); // each frame
+ * ```
+ *
  * @level place
+ * @need a town that turns into one light mesh once I am far away
  * @module
  */
 

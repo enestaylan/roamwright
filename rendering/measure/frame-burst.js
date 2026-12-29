@@ -1,7 +1,12 @@
 /**
  * Opt-in attribution for visible frame gaps. Ordinary visits never install these wrappers.
  *
+ * ```js
+ * const bytes = bufferBytes(new Float32Array(100)); // what one upload gave the card
+ * ```
+ *
  * @level page
+ * @need to find out what a single long frame was doing
  * @module
  */
 

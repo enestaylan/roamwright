@@ -3,7 +3,12 @@
  * `legsMotion`): the foot goes back under the body exactly as fast as the body goes forward, so it stays where it was set down, then is
  * carried on ahead. For animals on a skeleton of their own, and for measuring how well feet hold the ground.
  *
+ * ```js
+ * const { hip, knee, ankle, toe } = legAt(CRAB_LEGS[0], CRAB_GAIT, 2.3); // after so many strides
+ * ```
+ *
  * @level part
+ * @need the legs of a crab or a beetle at a moment of its walk
  * @module
  */
 
