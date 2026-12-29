@@ -18,9 +18,8 @@ import { rootFlare, rootLimbs, skinLimb, thinned } from './tree-wood.js';
 const NEAR_SIDES = [
     [0.2, 20],
     [0.1, 13],
-    [0.045, 9],
-    [0.018, 6],
-    [0.007, 4],
+    [0.045, 8],
+    [0.018, 5],
     [0, 3],
   ],
   // The wood of a tree seen from thirty metres and on: a twig thinner than this is less than two pixels wide there on the finest

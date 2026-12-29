@@ -21,7 +21,7 @@ import { C } from '../builder/primitives.js';
 import { quadParts } from '../meshes/quad-parts.js';
 import { wornQuads } from '../meshes/worn-parts.js';
 import { createKitFrame, extraKitParts, facePut, kitCounts } from './house-kit-frame.js';
-import { HOUSE_KEYS, KIT_KEYS } from '../builder/house-kit-palette.js';
+import { EDGED_KEYS, HOUSE_KEYS, KIT_KEYS } from '../builder/house-kit-palette.js';
 import { COURTYARD_PALETTE, HOUSE_PALETTE, KIT_LUMP, tagGround } from '../builder/house-kit-palette.js';
 import { createHouseKitOpenings } from './house-kit-openings.js';
 import { createHouseKitRoofs } from './house-kit-roofs.js';
