@@ -1373,6 +1373,7 @@ What stands round the world on the screen: its keys, its search, its panels.
 - [a map's card that says what was picked and offers the way there](page.md#a-maps-card-that-says-what-was-picked-and-offers-the-way-there): `pickOfPlace`
 - [a map's place, zoom and layers as plain data](page.md#a-maps-place-zoom-and-layers-as-plain-data): `createMapState`
 - [a note of each time the world stood still, and what held it](page.md#a-note-of-each-time-the-world-stood-still-and-what-held-it): `formatLongFrameMessage`
+- [a page for each place of a world, for readers and for search engines](page.md#a-page-for-each-place-of-a-world-for-readers-and-for-search-engines): `placePageHtml`
 - [a page of its own for every place, scene and person of a world](page.md#a-page-of-its-own-for-every-place-scene-and-person-of-a-world): `createSitePages`
 - [a page of text or a map that opens at once, with the world raised only when it is needed](page.md#a-page-of-text-or-a-map-that-opens-at-once-with-the-world-raised-only-when-it-is-needed): `createPageFirst`
 - [a page that fits a phone held either way, and goes full screen](page.md#a-page-that-fits-a-phone-held-either-way-and-goes-full-screen): `createStageFrame`

@@ -65,6 +65,8 @@
     "scripts/build-world.mjs",
     "scripts/bundle-world.mjs",
     "scripts/make-pages.mjs",
+    "scripts/place-pages.mjs",
+    "scripts/world-pictures.mjs",
     "scripts/page-opening.html",
     "scripts/build.py",
     "scripts/serve.py",

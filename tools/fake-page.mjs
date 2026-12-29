@@ -259,6 +259,7 @@ export function fakePage() {
     performance: { now: () => now },
     getComputedStyle: () => ({ flexDirection: 'row', getPropertyValue: () => '' }),
     setTimeout,
+    clearTimeout,
     Path2D: class {
       moveTo() {}
       lineTo() {}
