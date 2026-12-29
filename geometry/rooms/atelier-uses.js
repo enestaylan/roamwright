@@ -95,7 +95,7 @@ export const ATELIER_USES = {
       ...{ thing: 'highTable', along: [0.5, 0.52], rows: [5, 3], beside: 1.1, aisle: 1.3, way: 0.9, strewn: 0.8, told: { wide: 0.5 } },
       bears: [['plasterHead', 0, 0]], // prettier-ignore
       laid: 0.6,
-      left: { many: 1, of: [['clayTools'], ['plasterHand'], ['droppedCloth'], ['plasterSolids']] },
+      left: { many: 1, of: [['clayTools'], ['plasterHand'], ['foldedCloth'], ['plasterSolids']] },
       down: { many: 0.5, of: [['stool'], ['bucket'], ['dayPack'], ['stool']] },
     },
     { thing: 'workBench', against: 'left', along: 0.4, told: { wide: 2.2 }, bears: [['clayTools', -0.75, -0.4], ['plasterHand', -0.4, 0], ['basin', 0, 0.1], ['plasterSolids', 0.6, 0]] }, // prettier-ignore
