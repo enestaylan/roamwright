@@ -254,6 +254,8 @@ On such ground stands **a true square of a town of today**: `roadMarks` (`geomet
 
 On asphalt, `wear` sets how far cracks and their tar repairs have spread. Try `{ surface: 'asphalt', wear: 0.15 }` for a fresh walk and `wear: 0.8` for an old road. Both still show the aggregate and differences between batches.
 
+Leave a crossing clear with `roadMarks([{ line: [[0, 0], [0, 40]], at: [-3, 0, 3], dash: [3, 5], gaps: [[15, 21]] }])`. The gaps are measured along the centre line. The stripes on both sides stop together even after a bend. Overlapping gaps join and the next dash starts where the road is clear.
+
 For a speed hump, lay `roadMarks([{ line: [[0, 0], [6, 0]], colour: 0x393b3e, hump: { high: 0.055, deep: 0.46, panel: 0.44, alternate: 0x77705e } }])` last, across the lane. Use the road’s `rise` or `y`. The two ends include the round tips. Leave out `alternate` for one colour. A crown on a ground area (`[x, z, dx, dz, length, radius, height]`, unit direction along the crest) lifts its vertices and its walking height together. The hump supplies the cuts to show that curve on a coarse grid.
 
 For a strip of tactile paving along a walk, use `roadMarks([{ line: [[0, 0], [0, 9], [2, 12]], width: 0.3, surface: 'tactile', seed: 6, colour: 0xd4b880 }])`. Each 30 cm square has six raised ribs along the way. Choose one to eight ribs with `seed`, or zero for warning studs, as on a crossing's `plates`. On a line, `follows: true` turns the surface with each bend and counts metres along the way. This is the default for tactile paving.

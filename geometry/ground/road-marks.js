@@ -33,6 +33,7 @@ const PLATE = { inset: 0.45, deep: 0.6, wide: 1.5, colour: 0xd9a520, surface: 't
  * @property {number[]} [at=[0]] How far to the right of it each line is painted, as one goes along it.
  * @property {number} [width] How broad each is. @property {number[]} [dash] Metres painted and metres left out; whole if not given.
  * @property {number[]} [ends=[0, 0]] Metres left out at its two ends.
+ * @property {number[][]} [gaps] Intervals `[from, to]` in metres along the centre line where longitudinal paint stops. Dashes start again beyond each gap.
  * @property {{ long: number, wide: number, gap: number }} [bars] A crossing in place of lines: bars `long` metres across the way of those who cross, each `wide`, with `gap` between.
  * @property {{ high: number, deep: number, panel?: number, alternate?: number }} [hump] A raised strip between two points across the road. Metres high and deep,
  *   including round ends. With `alternate`, every second panel (about `panel` metres, default 0.5) has this colour.
@@ -79,7 +80,10 @@ function aside(line, by) {
 function stretch(line, from, to) {
   const start = onLine(line, from),
     end = onLine(line, to);
-  return [start.point, ...line.slice(start.leg + 1, end.leg + 1), end.point];
+  const first = line[start.leg + 1];
+  // A gap can end exactly on a bend. A repeated point there would leave the strip with no normal.
+  const skip = Math.hypot(first[0] - start.point[0], first[1] - start.point[1]) < 1e-8;
+  return [start.point, ...line.slice(start.leg + (skip ? 2 : 1), end.leg + 1), end.point];
 }
 
 const quad = ([x, z], [ax, az], along, across) =>
@@ -154,6 +158,20 @@ function speedHump(line, { high, deep, panel = 0.5, alternate }, look) {
   return areas;
 }
 
+// A line on the outside of a bend is longer. Carry the same fraction of each leg onto it so the breaks still face one another.
+function onOffset(line, own, distance) {
+  if (line === own) return distance;
+  let at = 0;
+  for (let i = 1; i < line.length; i++) {
+    const length = Math.hypot(line[i][0] - line[i - 1][0], line[i][1] - line[i - 1][1]),
+      side = Math.hypot(own[i][0] - own[i - 1][0], own[i][1] - own[i - 1][1]);
+    if (distance <= length) return at + side * (distance / length);
+    distance -= length;
+    at += side;
+  }
+  return at;
+}
+
 /**
  * Marks for a laid ground.
  *
@@ -161,25 +179,38 @@ function speedHump(line, { high, deep, panel = 0.5, alternate }, look) {
  * @returns {object[]} Areas for `layGround`; they come after the road's and the pavement's own, which they lie on.
  */
 export function roadMarks(rows) {
-  return rows.flatMap(({ line, at = [0], width = ROAD_MARK.width, dash = null, ends = [0, 0], bars, plates, hump, rise, ...more }) => {
-    const { surface, colour, wear, y, seed, follows = surface === 'tactile' } = { ...ROAD_MARK, ...more },
-      look = { surface, colour, wear, group: 'marks', ...(y !== undefined && { y }), ...(rise !== undefined && { rise }) };
-    if (hump) return speedHump(line, hump, look);
-    if (bars) return crossing({ line, bars, plates }, look);
-    return at.flatMap(by => {
-      const own = aside(line, by),
-        until = lengthOf(own) - ends[1],
-        [paint, gap] = dash ?? [Infinity, 0],
-        areas = [];
-      for (let from = ends[0]; from < until - LEAST; from += paint + gap)
-        areas.push({
-          ...look,
-          line: stretch(own, from, Math.min(until, from + paint)),
-          width,
-          ...(seed !== undefined && { seed }),
-          ...(follows && { follows }),
-        });
-      return areas;
-    });
-  });
+  return rows.flatMap(
+    ({ line, at = [0], width = ROAD_MARK.width, dash = null, ends = [0, 0], gaps = [], bars, plates, hump, rise, ...more }) => {
+      const { surface, colour, wear, y, seed, follows = surface === 'tactile' } = { ...ROAD_MARK, ...more },
+        look = { surface, colour, wear, group: 'marks', ...(y !== undefined && { y }), ...(rise !== undefined && { rise }) };
+      if (hump) return speedHump(line, hump, look);
+      if (bars) return crossing({ line, bars, plates }, look);
+      const breaks = gaps.slice().sort((a, b) => a[0] - b[0]);
+      return at.flatMap(by => {
+        const own = aside(line, by),
+          until = lengthOf(own) - ends[1],
+          [paint, gap] = dash ?? [Infinity, 0],
+          areas = [];
+        let start = ends[0];
+        function draw(to) {
+          for (let from = start; from < to - LEAST; from += paint + gap)
+            areas.push({
+              ...look,
+              line: stretch(own, from, Math.min(to, from + paint)),
+              width,
+              ...(seed !== undefined && { seed }),
+              ...(follows && { follows }),
+            });
+        }
+        for (const [a, b] of breaks) {
+          if (!(b > a)) throw new RangeError('roadMarks: a gap ends after it begins');
+          draw(Math.min(until, onOffset(line, own, a)));
+          start = Math.max(start, onOffset(line, own, b));
+          if (start >= until) break;
+        }
+        draw(until);
+        return areas;
+      });
+    },
+  );
 }

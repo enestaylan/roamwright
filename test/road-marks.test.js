@@ -159,3 +159,27 @@ test('a speed hump lies on a sloping road, including its rounded tips and the ve
     RangeError,
   );
 });
+
+test('paint gaps line up on both sides after a bend and leave no doubled corner', () => {
+  const line = [[0, 0], [0, 10], [30, 10]], // prettier-ignore
+    gaps = [[22, 25], [5, 10], [18, 23]], // prettier-ignore
+    marks = roadMarks([{ line, gaps, at: [-2, 0, 2], ends: [1, 2] }]);
+  assert.equal(marks.length, 9);
+  for (const [i, offset] of [-2, 0, 2].entries()) {
+    const [first, second, third] = marks.slice(i * 3, i * 3 + 3).map(row => row.line);
+    assert.deepEqual(first[0], [-offset || 0, 1]);
+    assert.equal(first.at(-1)[1], (10 + offset) / 2);
+    assert.equal(second.length, 2);
+    assert.deepEqual(second[0], [-offset || 0, 10 + offset]);
+    assert.ok(Math.abs(second[1][0] - (8 - offset * (1 - 8 / 30))) < 1e-7);
+    assert.ok(Math.abs(third[0][0] - (15 - offset / 2)) < 1e-7);
+    assert.equal(third[1][0], 28);
+  }
+});
+
+test('paint gaps trim at the ends and restart a dash after the crossing', () => {
+  const line = [[0, 0], [0, 40]], gaps = [[-2, 2], [11, 15], [33, 44]]; // prettier-ignore
+  const marks = roadMarks([{ line, gaps, dash: [3, 5] }]);
+  assert.deepEqual(marks.map(({ line }) => line.map(p => p[1])), [[2, 5], [10, 11], [15, 18], [23, 26], [31, 33]]); // prettier-ignore
+  assert.throws(() => roadMarks([{ line, gaps: [[4, 1]] }]), RangeError);
+});
