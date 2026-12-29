@@ -1456,6 +1456,7 @@ Many together, and where they are: a crowd, a herd, a street, a quarter, a harbo
 - [a river or a bay full of drifting ice](geometry-land-g-l.md#a-river-or-a-bay-full-of-drifting-ice): `planIceFloes`
 - [a river's gorge with walls of rock, drifting ice and a bridge from rim to rim](rendering-land.md#a-rivers-gorge-with-walls-of-rock-drifting-ice-and-a-bridge-from-rim-to-rim): `raiseGorge`
 - [a room furnished by its use, in a style of my own: a study, a tavern, an office, a class, a waiting room, a canteen, a large kitchen, a laboratory, a shop of a mall](geometry-rooms.md#a-room-furnished-by-its-use-in-a-style-of-my-own-a-study-a-tavern-an-office-a-class-a-waiting-room-a-canteen-a-large-kitchen-a-laboratory-a-shop-of-a-mall): `furnishRoom`
+- [a room furnished without holding a frame](geometry-premises.md#a-room-furnished-without-holding-a-frame): `furnishedRoom`
 - [a room indoors with walls, a floor, a ceiling, lamps and furniture](geometry-rooms.md#a-room-indoors-with-walls-a-floor-a-ceiling-lamps-and-furniture): `createRoomKit`
 - [a room or a hallway that was fought over: a barricaded door, splinters, blood soaked into the boards](geometry-rooms.md#a-room-or-a-hallway-that-was-fought-over-a-barricaded-door-splinters-blood-soaked-into-the-boards): `barricade`
 - [a room whose lamps go out, and are lit again](rendering-rooms.md#a-room-whose-lamps-go-out-and-are-lit-again): `lampsCanGoOut`
@@ -1895,7 +1896,7 @@ What stands round the world on the screen: its keys, its search, its panels.
 - [geometry/meshes](geometry-meshes.md): 8 components, 15 other modules
 - [geometry/people](geometry-people.md): 73 components, 163 other modules
 - [geometry/plants](geometry-plants.md): 37 components, 25 other modules
-- [geometry/premises](geometry-premises.md): 41 components, 10 other modules
+- [geometry/premises](geometry-premises.md): 42 components, 10 other modules
 - [geometry/props, a-f](geometry-props-a-f.md): 81 components, 4 other modules
 - [geometry/props, s-z](geometry-props-s-z.md): 76 components, 53 other modules
 - [geometry/props, g-l](geometry-props-g-l.md): 46 components, 0 other modules

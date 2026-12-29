@@ -6,6 +6,8 @@ import * as THREE from 'three';
 import { doorsOut } from '../geometry/premises/doors-out.js';
 import { createSpaces } from '../motion/solids/spaces.js';
 import { createPlayer } from '../motion/visitor/player.js';
+import { worldJobs } from '../rendering/world/world-jobs.js';
+import { atOnce } from '../runtime/frames/in-steps.js';
 import { standWorldPremises } from '../rendering/world/world-premises.js';
 import { cityUniforms } from '../rendering/towns/city-material.js';
 
@@ -114,6 +116,47 @@ test('the rooms one flies at are begun from afar, and not those one flies past',
     begunBy(far => [70, 3, 6 + far]),
     Infinity,
   );
+});
+
+test('a room furnished by a worker stands as the page would have furnished it', async () => {
+  const plan = {
+      ...HUT,
+      outline: [[0, 0], [0, 9], [12, 9], [12, 0]],
+      storeys: [{ height: 3, rooms: { name: 'room', use: 'classroom', doors: [{ at: [6, 9], wide: 1 }] } }],
+    }, // prettier-ignore
+    jobs = worldJobs(),
+    asked = [];
+  async function stood(workers) {
+    const world = { ...worldBy(12, 1), workers },
+      premises = standWorldPremises(world, { plans: [plan] });
+    world.camera.position.set(6, 1.7, 14);
+    premises.update(1 / 60);
+    await premises.buildings[0].settle();
+    const meshes = [];
+    premises.buildings[0].group.traverse(({ geometry, material }) => {
+      if (!geometry?.attributes.aInteriorSky) return;
+      const { attributes, index } = geometry,
+        sums = Object.entries({ ...attributes, index }).map(([name, attribute]) => {
+          const array = attribute.array ?? attribute.data.array;
+          return [name, array.length, array.reduce((sum, value, at) => (sum * 31 + value * ((at % 97) + 1)) % 1e9, 0)];
+        });
+      meshes.push([material.type, ...sums.sort(([a], [b]) => (a < b ? -1 : 1))]);
+    });
+    premises.dispose();
+    return meshes;
+  }
+  const workers = {
+      async run(job, input) {
+        asked.push(job);
+        const answer = await jobs[job](structuredClone(input));
+        return structuredClone(typeof answer.next === 'function' ? atOnce(answer) : answer);
+      },
+    },
+    here = await stood(null);
+  assert.ok(here.length > 2, `${here.length} meshes`);
+  assert.deepEqual(await stood(workers), here);
+  assert.ok(asked.includes('room furniture'));
+  assert.deepEqual(await stood({ run: () => Promise.reject(new Error('gone')) }), here, 'the page does it when no worker can');
 });
 
 test('it is left at a key: the visitor stands before the door they came in by, the house behind them', () => {

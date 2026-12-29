@@ -270,6 +270,10 @@ Level 4 of 6; made of: [Wholes](whole.md); goes into: [A world](world.md). [All 
 
 `furnishRoom` of `geometry/rooms/room-uses.js`: [its smallest example](geometry-rooms.md#a-room-furnished-by-its-use-in-a-style-of-my-own-a-study-a-tavern-an-office-a-class-a-waiting-room-a-canteen-a-large-kitchen-a-laboratory-a-shop-of-a-mall).
 
+## A room furnished without holding a frame
+
+`furnishedRoom` of `geometry/premises/room-furniture.js`: [its smallest example](geometry-premises.md#a-room-furnished-without-holding-a-frame).
+
 ## A room indoors with walls, a floor, a ceiling, lamps and furniture
 
 `createRoomKit` of `geometry/rooms/room-kit.js`: [its smallest example](geometry-rooms.md#a-room-indoors-with-walls-a-floor-a-ceiling-lamps-and-furniture).
