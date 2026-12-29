@@ -31,7 +31,7 @@ export const BASIN_FLOOR = Object.freeze({ surface: 'concrete', colour: 0x7c9296
  * @param {number} [parts] How many straight pieces; as many as look round unless given.
  * @returns {number[][]}
  */
-export const roundOutline = (x, z, rx, rz = rx, parts = Math.max(12, Math.min(64, Math.round(Math.max(rx, rz) * 8)))) =>
+export const roundOutline = (x, z, rx, rz = rx, parts = Math.max(64, Math.min(128, Math.round(Math.max(rx, rz) * 8)))) =>
   Array.from({ length: parts }, (_, i) => {
     const angle = (i / parts) * Math.PI * 2;
     return [x + Math.cos(angle) * rx, z + Math.sin(angle) * rz];

@@ -218,7 +218,7 @@ const grounds = /* glsl */ `
     vec2 id = floor(c); float joint = cityJoints(fract(c), size, 0.0045, pixel), h = cityHash(id), far = smoothstep(0.3, 1.0, pixel / size.y);
     tone *= mix(0.84 + 0.26 * h, 0.97, far) * mix(1.0, 0.9 + 0.2 * cityHash(floor(vL.xz / vec2(9.0, 7.0)) + 21.0), far) * (0.8 + 0.36 * broad.r) * (0.88 + 0.22 * mid.r) * (0.93 + 0.14 * fine.g) * (1.0 - 0.55 * joint);
     // a slab laid new, another cracked through, and what people have trodden into them
-    tone *= 1.0 + 0.16 * step(0.965, h) * (1.0 - far); tone *= 1.0 - 0.5 * step(0.9, h) * smoothstep(0.84, 0.94, mid.a) * (1.0 - far);
+    tone *= 1.0 + 0.16 * step(0.965, h) * (1.0 - far); tone *= 1.0 - 0.5 * step(1.0 - 0.2 * wear, h) * smoothstep(0.84, 0.94, mid.a) * (1.0 - far);
     vec2 spot = vL.xz * 2.3; float gum = cityHash(floor(spot) + 3.0); vec2 at = fract(spot) - 0.3 - 0.4 * vec2(gum, fract(gum * 9.0));
     tone *= 1.0 - 0.38 * step(0.7, gum) * (1.0 - smoothstep(0.03, 0.05 + pixel * 2.0, length(at)));
     tone *= 1.0 - 0.1 * smoothstep(0.55, 0.8, broad.b) * smoothstep(0.4, 0.7, mid.r);
@@ -249,17 +249,35 @@ const grounds = /* glsl */ `
     tone = mix(tone, mix(vec3(2.6, 2.4, 2.0), vec3(1.5, 0.95, 0.5), step(0.985, bit)), near * step(0.962, bit) * step(off, 0.1 + 0.2 * mid.g) * step(length(fract(bits) - 0.5), 0.42));
     cityGloss = 0.35 * smoothstep(0.55, 0.7, broad.b + 0.3 * silt - 0.1) * silt; relief = 0.7 + 0.3 * stones; cityRough = 0.88; cityStands = 0.004;
   } else if (${is('setts')}) {
-    // in rows across the way; of seed 2 small cubes in arcs that lean on one another, bay beside bay; of seed 3 cubes in plain rows
-    vec2 size = vec2(0.2, 0.11), c = q.xy / size;
+    // in rows across the way; of seed 2 small cubes in arcs that lean on one another, bay beside bay; of seed 3 cubes in plain rows; of seed 4 a fan of cubes in each
+    // square of two metres, framed by two bands of granite, one blue and one rosy. Feet and tyres wear them level, and their joints fill with grit
+    vec2 size = vec2(0.2, 0.11), c = q.xy / size; float worn = smoothstep(0.4, 1.0, wear), band = 0.0, rim = 0.0;
     if (seed == 2.0) {
       float bay = q.x / 1.5, aside = (fract(bay) - 0.5) * 1.5, radius = 1.07; size = vec2(0.106);
       c = vec2(asin(aside / radius) * radius, q.y - sqrt(radius * radius - aside * aside) + 0.05 * mod(floor(bay), 2.0)) / size + vec2(37.0 * floor(bay), 0.0);
       c.y += 0.16 * (texture2D(uDetail, q * 0.31).r - 0.5);
     } else if (seed == 3.0) size = vec2(0.1), c = q / size;
+    else if (seed == 4.0) {
+      vec2 lot = floor(q * 0.5 + 0.5), at = q - 2.0 * lot, off = abs(at), from = at + vec2(0.0, 0.86); // from the middle of one side of its square
+      float apart = length(from), ring = floor(apart / 0.092); size = vec2(0.092);
+      c = vec2(atan(from.x, from.y) * (ring + 0.5) + 31.0 * lot.x, apart / 0.092 + 17.0 * lot.y);
+      c += 0.2 * (texture2D(uDetail, q * 0.83).rg - 0.5); // no two cubes are cut alike
+      // the bands lie on the lines between the squares; where two cross is a small stone of its own
+      vec2 on = step(vec2(0.83), off); band = max(on.x, on.y);
+      if (band > 0.0) {
+        bool along = on.x > 0.0; vec2 g = along ? at : at.yx; float meet = on.x * on.y, side = sign(g.x) * (1.0 - abs(g.x)); // metres from the middle of the band
+        float rosy = step(side, -0.045) * (1.0 - meet), run = g.y / 0.83 * 1.5;
+        rim = max(cityJoint(min(abs(side + 0.045), 0.17 - abs(side)), 0.004, pixel), cityJoint(abs(fract(run + 0.5) - 0.5) * 0.55, 0.004, pixel)) * (1.0 - meet);
+        rim = max(rim, meet * cityJoint(0.17 - max(abs(1.0 - off.x), abs(1.0 - off.y)), 0.006, pixel));
+        body *= mix(mix(vec3(0.96, 0.98, 1.0), vec3(1.04, 0.93, 0.88), rosy), vec3(1.12), meet) * (0.94 + 0.12 * cityHash(vec2(floor(run + 0.5) + 3.0 * rosy, dot(lot, vec2(7.0, 13.0)) + (along ? 0.0 : 5.0))));
+      }
+    }
     c.x += 0.5 * mod(floor(c.y), 2.0);
     vec2 f = fract(c); float joint = cityJoints(f, size, 0.009, pixel), far = smoothstep(0.3, 1.1, pixel / size.y), h = cityHash(floor(c));
     float crown = 1.0 - pow(max(abs(f.x - 0.5), abs(f.y - 0.5)) * 2.0, 4.0);
-    tone *= mix(0.68 + 0.6 * h, 0.98, far) * (0.8 + 0.4 * broad.r) * (1.0 - 0.62 * joint); relief = (1.0 - joint) * mix(crown, 1.0, far); cityRough = 0.72; cityStands = 0.02;
+    vec3 sett = vec3(mix(mix(0.68 + 0.6 * h, 0.84 + 0.3 * h, worn), 0.98, far) * (0.8 + 0.4 * broad.r) * (1.0 - mix(0.62, 0.46, worn) * joint));
+    tone *= mix(sett, vec3((0.9 + 0.2 * mid.r) * (0.86 + 0.28 * mix(fine.g, 0.5, smoothstep(0.004, 0.02, pixel))) * (1.0 - 0.5 * rim)), band);
+    relief = mix((1.0 - joint) * mix(crown, 1.0, far), 1.0 - rim, band); cityRough = 0.72; cityStands = mix(0.02, 0.007, worn);
   } else if (${is('granite')}) {
     float c = max(q.x, q.y) == q.x ? q.x / 0.92 : q.y / 0.92, joint = cityJoint(min(fract(c), 1.0 - fract(c)) * 0.92, 0.005, pixel);
     tone *= (0.72 + 0.56 * mix(fine.g, 0.5, smoothstep(0.004, 0.02, pixel))) * (0.84 + 0.3 * mid.r) * (0.9 + 0.2 * cityHash(vec2(floor(c), 3.0))) * (1.0 - 0.6 * joint); relief = 1.0 - joint; cityRough = 0.7; cityStands = 0.004;

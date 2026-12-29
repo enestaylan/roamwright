@@ -21,7 +21,7 @@ function square({ wall = false, roof = false, places, ...more } = {}) {
   });
   addHouses(spaces, [
     block(-200, 5, 5, 40),
-    ...(wall ? [block(-40, 60, 1, 60)] : []),
+    ...(wall ? [block(-40, 60, 1, wall === true ? 60 : wall)] : []),
     ...(roof
       ? [
           { ...block(0, 6, 6, 5), y0: 4 },
@@ -62,6 +62,11 @@ test('a wall between hides the name, and what stands higher than the wall does n
     0,
     'too high for the lens',
   );
+});
+
+test('a name does not stand over a nearer house that hides its own', () => {
+  assert.deepEqual(square({ wall: 9.5 }).after(2), [], 'the wall hides the roof, and only the name would look over it');
+  assert.deepEqual(square({ wall: 8.5 }).after(2), ['The tower'], 'the top of the tower is seen');
 });
 
 test('within a house a name does not show through the wall, however far the place it names reaches', () => {

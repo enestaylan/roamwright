@@ -19,23 +19,25 @@ import { thingsInPaving } from './things.js';
 const KERB = 0.13, // metres
   ASPHALT = { surface: 'asphalt', rise: -KERB, wear: 0.55, group: 'road' },
   KERBSTONE = { width: 0.18, surface: 'granite', colour: 0x9b978f, wear: 0.4 },
-  FOREST = { surface: 'grass', colour: 0x5d6b39, wear: 0.7, seed: 5 },
-  LAWN = { surface: 'grass', colour: 0x7f8649, wear: 0.45, seed: 3 },
+  FOREST = { surface: 'soil', colour: 0x86785a, wear: 0.7, seed: 5 }, // needles on dry earth: no grass under the pines,
+  LAWN = { surface: 'grass', colour: 0x62703f, wear: 0.5, seed: 3 },
   BED = {
     surface: 'grass',
-    colour: 0x59683a,
+    colour: 0x566339,
     wear: 0.25,
     seed: 2,
     edge: { width: 0.16, rise: 0.09, surface: 'granite', colour: 0xaaa59b, wear: 0.4 },
   },
-  PAVERS = { surface: 'flags', colour: 0x9a948b, seed: 2, wear: 0.5, group: 'paving' },
+  PAVERS = { surface: 'setts', colour: 0xb3aea5, seed: 4, wear: 0.85, group: 'paving' },
+  SLABS = { surface: 'flags', colour: 0xb9b3aa, seed: 3, wear: 0.55, group: 'paving' }, // the footways over the lawns of the north
   STONES = {
-    sett: { surface: 'setts', colour: 0x8f8b86, seed: 2 },
+    sett: { surface: 'setts', colour: 0x93938d, seed: 2, wear: 0.85 },
     concrete: { surface: 'concrete', colour: 0xa29e96 },
-    asphalt: { surface: 'asphalt', colour: 0x66676a },
+    asphalt: { surface: 'asphalt', colour: 0x7b7b7c },
   };
 
-const flat = line => line.map(([x, , z]) => [x, z]),
+const NORTH = -60, // metres: from here on north the footways are of slabs
+  flat = line => line.map(([x, , z]) => [x, z]),
   each = (rows, look) => rows.map(line => ({ ...look, points: readMapLine(line) }));
 
 // White bars over a road at every crossing the map has, square to it.
@@ -89,7 +91,7 @@ export function campusGround(plans) {
     around = [...graded(roads, 1.5, 9), ...graded(legs, 0.6, 6)];
   return {
     ...{ size: 832, cell: CELL, bound: 470, heightAt: bareLand },
-    base: { surface: 'grass', colour: 0x7d8748, wear: 0.5, seed: 4 },
+    base: { surface: 'grass', colour: 0x717648, wear: 0.65, seed: 4 },
     grades: [
       ...around,
       steppedPaving({
@@ -107,16 +109,16 @@ export function campusGround(plans) {
       ...each(WOODS, FOREST),
       ...each(LAWNS, LAWN),
       ...paths.map(({ line, width, surface }) => ({
-        ...PAVERS,
+        ...(line.every(([, , z]) => z < NORTH) ? SLABS : PAVERS),
         ...STONES[surface],
         line: flat(line),
         width,
         edge: { width: 0.1, colour: 0x8d8981 },
       })),
-      ...each(PARKING, { ...ASPHALT, colour: 0x5e5f61, seed: 0, edge: KERBSTONE }),
+      ...each(PARKING, { ...ASPHALT, colour: 0x7d7d7e, seed: 0, edge: KERBSTONE }),
       ...roads.map(({ line, width, isLane }) => ({
         ...ASPHALT,
-        colour: isLane ? 0x5a5b5e : 0x515255,
+        colour: isLane ? 0x7a7a7b : 0x737376,
         seed: isLane ? 0 : 1,
         line: flat(line),
         width,

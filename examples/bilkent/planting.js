@@ -1,44 +1,52 @@
 /**
- * What grows on the campus: the woods of the map, the spruces and pines between the square and the road, the maples of the terrace and the promenade.
+ * What grows on the campus: the black pines of the map's woods, the blue spruces and cedars between the square and the road, the maples and lindens along the promenade,
+ * planes before A and crimson maples behind the pool.
  * @module
  */
-import * as THREE from 'three';
-import { partsGeometry } from 'roamwright/geometry/plants/foliage.js';
-import { createPlantTints } from 'roamwright/geometry/plants/plant-tints.js';
-import { createTrees } from 'roamwright/geometry/plants/plant-trees.js';
+import { geometryOfParts } from 'roamwright/geometry/plants/foliage.js';
+import { PARK_TREES } from 'roamwright/geometry/plants/park-tree-kinds.js';
+import { orderStreetTrees } from 'roamwright/geometry/plants/street-tree-kinds.js';
 import { readMapLine } from 'roamwright/geometry/maps/map-features.js';
-import { createNoise } from 'roamwright/math/numbers/noise.js';
-import { createHash, mulberry32 } from 'roamwright/math/numbers/random.js';
+import { mulberry32 } from 'roamwright/math/numbers/random.js';
 import { insidePolygon } from 'roamwright/math/plane/polygon.js';
-import { leafCardCutout } from 'roamwright/rendering/materials/leaf-card-texture.js';
 import { standPlaceTrees } from 'roamwright/rendering/plants/place-trees.js';
+import { createTreeMaterial } from 'roamwright/rendering/plants/tree-material.js';
 import { BEDS, WOODS } from './data/map.js';
 
-/** The kinds, by the engine's name for the tree and how its leaves are tinted: red, green and blue times as much. */
-const KINDS = {
-    spruce: { tree: 'conifer', tint: [0.9, 1.02, 1.12] },
-    pine: { tree: 'pine', tint: [0.8, 0.86, 0.84] },
-    cedar: { tree: 'cedar', tint: [0.95, 1.02, 1.08] },
-    maple: { tree: 'broadleaf', tint: [1.02, 1.08, 0.9] },
-    copper: { tree: 'broadleaf', tint: [2.7, 0.62, 0.95] },
-    ash: { tree: 'broadleaf', tint: [0.92, 0.98, 0.86] },
-  },
-  NAMES = Object.keys(KINDS),
-  APART = 6.2, // metres between the trees of a wood
+/** Every tree that stands here: each form of each kind, in the order their places are dealt by. */
+const FORMS = Object.entries(PARK_TREES).flatMap(([name, { forms }]) => forms.map((_, i) => ({ name, i }))),
+  APART = 5.6, // metres between the trees of a wood
   FAR = 500; // metres from the middle past which no tree is set by itself
 
 // What stands in a bed or a wood: the kinds that mix there, metres between them, and how tall, times a common tree.
 const STANDS = [
-  { beds: ['-58,-21', '-10,-50', '21,-41'], kinds: ['spruce', 'cedar', 'pine', 'spruce'], apart: 5.2, size: [0.8, 1.25] },
-  { beds: ['-17,236', '-15,173', '-23,301'], kinds: ['maple', 'maple', 'pine', 'ash'], apart: 7, size: [0.5, 0.75] },
-  { beds: ['11,154', '-62,115', '14,42', '79,-38'], kinds: ['maple', 'ash', 'spruce'], apart: 8.5, size: [0.5, 0.8] },
+  {
+    beds: ['-58,-21', '-10,-50', '21,-41'],
+    kinds: ['blueSpruce', 'cedar', 'blackPine', 'blueSpruce', 'birch'],
+    apart: 5.6,
+    size: [0.7, 1.05],
+  },
+  {
+    beds: ['-17,236', '-15,173', '-23,301'],
+    kinds: ['maple', 'linden', 'maple', 'ash', 'blueSpruce', 'birch'],
+    apart: 6.6,
+    size: [0.75, 1.05],
+  },
+  // the junipers that lie over the rims of the beds, and the bushes along the promenade
+  { beds: ['-58,-21', '-10,-50', '21,-41'], kinds: ['juniper'], apart: 2.3, size: [0.8, 1.2] },
+  { beds: ['-17,236', '-15,173', '-23,301', '11,154'], kinds: ['privet', 'privet', 'juniper'], apart: 3.6, size: [0.8, 1.15] },
+  { beds: ['11,154', '-62,115', '14,42', '79,-38'], kinds: ['maple', 'linden', 'plane', 'ash'], apart: 7.8, size: [0.75, 1.05] },
 ];
 
-/** Single trees, `x,z` each: four copper maples behind the pool, more along the planted walk, a row of maples before A. */
+/** Single trees, `x,z` each: four crimson maples behind the pool, purple plums along the planted walk, planes before A, maples and lindens on the library's lawn. */
 const SINGLES = {
-  copper: ['-40.6,51 -37,43.8 -24.4,43.6 -20.6,50.8 -40.8,72 -41,88 -24,71 -23.6,89', 0.62],
-  maple: ['-10.6,79 -10.8,86 -11,93 -12.4,104 -12.6,109 24,-88 31,-91.5 60,-84 70,-79 82,-81 92,-84', 0.56],
-  spruce: ['-61,20 -60,29 52,-150 7,-107', 0.8],
+  crimson: ['-40.6,51 -37,43.8 -24.4,43.6 -20.6,50.8', 0.95],
+  plum: ['-40.8,72 -41,88 -24,71 -23.6,89', 0.95],
+  poplar: ['88,-96 96,-98 101,-108 80,-90', 0.8],
+  plane: ['-10.6,79 -10.8,86 -11,93 -12.4,104 -12.6,109', 0.8],
+  maple: ['24,-88 60,-84 82,-81', 0.95],
+  linden: ['31,-91.5 70,-79 92,-84', 0.85],
+  blueSpruce: ['-61,20 -60,29 52,-150 7,-107', 0.95],
 };
 
 const middleOf = points => points.reduce(([x, z], point) => [x + point[0] / points.length, z + point[1] / points.length], [0, 0]);
@@ -60,9 +68,13 @@ function* spread(points, apart, random) {
  * @returns {Float32Array} `x, 0, z`, the size and the kind's share, five numbers a tree.
  */
 export function treePlaces(isOpen, seed) {
-  const random = mulberry32(seed * 7 + 3),
+  const random = mulberry32(seed * 7 + 3), // where they stand: the same whatever is open
+    pick = mulberry32(seed * 11 + 5), // which they are
     numbers = [],
-    set = (name, x, z, size) => numbers.push(x, 0, z, size, (NAMES.indexOf(name) + 0.5) / NAMES.length),
+    set = (name, x, z, size) => {
+      const forms = FORMS.flatMap((form, i) => (form.name === name ? [i] : []));
+      numbers.push(x, 0, z, size, (forms[Math.floor(pick() * forms.length)] + 0.5) / FORMS.length);
+    },
     beds = BEDS.map(readMapLine).map(points => ({ points, middle: middleOf(points) }));
   for (const { beds: wanted, kinds, apart, size } of STANDS)
     for (const place of wanted) {
@@ -70,35 +82,25 @@ export function treePlaces(isOpen, seed) {
         near = ({ middle }) => Math.hypot(middle[0] - x, middle[1] - z),
         { points } = beds.reduce((best, bed) => (near(bed) < near(best) ? bed : best));
       for (const [px, pz] of spread(points, apart, random))
-        if (isOpen(px, pz)) set(kinds[Math.floor(random() * kinds.length)], px, pz, size[0] + (size[1] - size[0]) * random());
+        if (isOpen(px, pz)) set(kinds[Math.floor(pick() * kinds.length)], px, pz, size[0] + (size[1] - size[0]) * pick());
     }
   for (const wood of WOODS)
     for (const [x, z] of spread(readMapLine(wood), APART, random))
-      if (random() < 0.8 && isOpen(x, z)) set(random() < 0.62 ? 'pine' : random() < 0.5 ? 'ash' : 'cedar', x, z, 0.6 + 0.6 * random());
+      if (random() < 0.8 && isOpen(x, z))
+        set(pick() < 0.7 ? 'blackPine' : pick() < 0.5 ? 'ash' : pick() < 0.6 ? 'poplar' : 'cedar', x, z, 0.65 + 0.4 * pick());
   for (const [name, [line, size]] of Object.entries(SINGLES))
-    for (const [x, z] of readMapLine(line)) set(name, x, z, size * (0.9 + 0.2 * random()));
+    for (const [x, z] of readMapLine(line)) set(name, x, z, size * (0.9 + 0.2 * pick()));
   return Float32Array.from(numbers);
-}
-
-function tinted(part, tint) {
-  const geometry = partsGeometry(part),
-    { color, aLeaf } = geometry.attributes;
-  if (color && aLeaf)
-    for (let i = 0; i < color.count; i++)
-      if (aLeaf.getX(i) > 0) color.setXYZ(i, color.getX(i) * tint[0], color.getY(i) * tint[1], color.getZ(i) * tint[2]);
-  return geometry;
 }
 
 /**
  * @param {object} world What `createWorld` hands to `build`: the group the trees go into (`worldGroup`), who looks (`camera`), the ground they stand on (`land`),
- *   who takes their pictures (`workers`), and the `seed` of it all.
+ *   who takes their pictures (`workers`), the air they stand in (`sky`), and the `seed` of it all.
  * @param {(x: number, z: number) => boolean} isOpen Whether a tree may stand there.
- * @returns {{ update: () => void, ready: Promise<number> }}
+ * @returns {{ update: (seconds: number) => void, ready: Promise<number> }}
  */
-export function plantCampus({ worldGroup: parent, camera, land, workers, seed }, isOpen) {
-  const noise = createNoise(seed),
-    hash = createHash(seed),
-    trees = createTrees({ hash, ...createPlantTints({ vnoise: noise.vnoise, hash }), seed }),
+export function plantCampus({ worldGroup: parent, camera, land, workers, sky, seed }, isOpen) {
+  const { material, update } = createTreeMaterial({ wind: sky.wind }),
     picture = far => {
       const { position, normal, color, aLeaf } = far.attributes,
         arrays = Object.fromEntries(
@@ -106,18 +108,28 @@ export function plantCampus({ worldGroup: parent, camera, land, workers, seed },
         );
       return workers.run('tree picture', { geometry: { ...arrays, index: far.index?.array ?? null } });
     };
-  return standPlaceTrees(
-    { heightAt: land.groundAt, trees: [], tiles: [{ index: 0 }], treesOf: async () => treePlaces(isOpen, seed) },
-    {
-      ...{ parent, camera, seed },
-      kinds: NAMES.map(name => () => {
-        const { tree, tint } = KINDS[name],
-          { near, far } = trees[tree](NAMES.indexOf(name) % 2);
-        return { near: tinted(near, tint), far: tinted(far, tint) };
-      }),
-      material: leafCardCutout(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.88, side: THREE.DoubleSide })),
-      reach: { whole: 60, light: 150 },
-      ...(workers?.pooled() && { bakeRow: picture }),
+  let standing = null;
+  async function stand() {
+    const grown = await orderStreetTrees(workers, { species: Object.keys(PARK_TREES), kinds: PARK_TREES, seed });
+    standing = standPlaceTrees(
+      { heightAt: land.groundAt, trees: [], tiles: [{ index: 0 }], treesOf: async () => treePlaces(isOpen, seed) },
+      {
+        ...{ parent, camera, seed, material },
+        kinds: FORMS.map(({ name, i }) => () => {
+          const { near, far } = grown[name][i];
+          return { near: geometryOfParts(near), far: geometryOfParts(far) };
+        }),
+        reach: { whole: 60, light: 150 },
+        ...(workers?.pooled() && { bakeRow: picture }),
+      },
+    );
+    return standing.ready;
+  }
+  return {
+    ready: stand(),
+    update(seconds) {
+      update(seconds);
+      standing?.update();
     },
-  );
+  };
 }

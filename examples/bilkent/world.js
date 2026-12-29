@@ -12,6 +12,7 @@ import { createFlowerBeds } from 'roamwright/rendering/plants/flower-beds.js';
 import { createStrewnPaving } from 'roamwright/rendering/land/strewn-paving.js';
 import { createWorldMap } from 'roamwright/rendering/maps/world-map.js';
 import { standClosedHouses } from 'roamwright/rendering/premises/closed-houses.js';
+import { cityUniforms } from 'roamwright/rendering/towns/city-material.js';
 import { cityMesh } from 'roamwright/rendering/towns/city-mesh.js';
 import { createLineRoad } from 'roamwright/rendering/vehicles/line-road.js';
 import { carsInBays, solidsOfCars } from 'roamwright/rendering/vehicles/street-traffic-view.js';
@@ -53,6 +54,7 @@ const drawMap = given =>
   });
 
 const isHard = new Set(['asphalt', 'flags', 'setts', 'granite', 'concrete', 'tile']);
+const OPEN_SKY = [1.16, 1.07, 0.97]; // what the light of the sky is multiplied by on walls and paving: no narrow street warms it
 const DUSK = 0.3; // of a day's light in the rooms, below which the buses' lamps are lit
 // What people walk on in the square: leaves lie there, but not in the water.
 const isTrodden = land => {
@@ -60,6 +62,12 @@ const isTrodden = land => {
   return (x, z) =>
     ['setts', 'granite', 'concrete', 'flags'].includes(land.surfaceAt(x, z)) && !waters.some(points => insidePolygon(points, x, z));
 };
+// No grass grows in a house.
+const boxes = outlines.map(points => {
+    const [xs, zs] = [0, 1].map(axis => points.map(point => point[axis]));
+    return { points, x0: Math.min(...xs), x1: Math.max(...xs), z0: Math.min(...zs), z1: Math.max(...zs) };
+  }),
+  isOutside = (x, z) => !boxes.some(({ points, x0, x1, z0, z1 }) => x > x0 && x < x1 && z > z0 && z < z1 && insidePolygon(points, x, z));
 let frame = () => {};
 
 function build(world) {
@@ -68,7 +76,7 @@ function build(world) {
     { kit } = premises,
     faces = new CityFaces(),
     { lamps, solids } = buildThings(faces, land.groundAt),
-    trees = plantCampus(world, (x, z) => !isHard.has(land.surfaceAt(x, z)) && !outlines.some(points => insidePolygon(points, x, z)));
+    trees = plantCampus(world, (x, z) => !isHard.has(land.surfaceAt(x, z)) && isOutside(x, z));
   standClosedHouses({ plans: closed.map(house => closedBody(house, land.groundAt)), kit, parent: group, spaces });
   group.add(cityMesh(faces, kit.outside));
   group.add(createFlowerBeds(flowersAt(land.groundAt)).mesh);
@@ -100,8 +108,8 @@ function build(world) {
     const others = people?.movers.flatMap(({ bodies }) => bodies);
     premises.update(seconds, others);
     graduate.update(seconds, others);
-    trees.update();
-    parked.update(seconds, (clock += seconds), kit.uniforms.uNight.value > 0.5);
+    trees.update((clock += seconds));
+    parked.update(seconds, clock, kit.uniforms.uNight.value > 0.5);
     life.update(world.camera, seconds, kit.glass.uDaylight.value[0] < DUSK);
     world.tellRaised({ 'Planting the trees': stands ? 1 : 0 });
   };
@@ -111,10 +119,18 @@ window.world = await createWorld({
   ...{ name: 'Bilkent University', seed: 11, places, views, build },
   onFrame: (seconds, { people }) => frame(seconds, people),
   people: life.people,
-  land: given => createLaidLand({ ...given, ...ground, builders: given.workers }),
+  land: given =>
+    createLaidLand({
+      ...given,
+      ...ground,
+      water: { color: 0x39432c, clear: 0.55 },
+      uniforms: cityUniforms({ skylight: OPEN_SKY }),
+      builders: given.workers,
+    }),
   map: drawMap,
+  grass: { clearAt: isOutside },
   // (a lecture is over three minutes long and the change after it forty seconds: time enough for those who walk between them)
-  sky: { hour: views[0].hour, dayMinutes: 96 },
+  sky: { hour: views[0].hour, dayMinutes: 96, fill: 2.6 }, // a wide pale sky over open ground: shade is soft here
   quality: { opens: 'high' },
   workers: { script: new URL('./worker.js', import.meta.url) },
   context: { near: 0.18, far: 4200 }, // near enough that no wall is cut away before whoever leans on it and looks askew

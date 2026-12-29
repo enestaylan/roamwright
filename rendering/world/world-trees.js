@@ -4,22 +4,21 @@
  *
  * ```js
  * const trees = standWorldTrees({ parent: worldGroup, camera, groundAt, size: 900, count: 500 });
- * trees.update(); // each frame
+ * trees.update(seconds); // each frame
  * ```
  *
  * @level place
  * @need trees over a land, near and far
  * @module
  */
-import * as THREE from 'three';
 import { partsGeometry } from '../../geometry/plants/foliage.js';
 import { createPlantTints } from '../../geometry/plants/plant-tints.js';
 import { createTrees } from '../../geometry/plants/plant-trees.js';
 import { createNoise } from '../../math/numbers/noise.js';
 import { createHash, mulberry32 } from '../../math/numbers/random.js';
 import { sstep } from '../../math/numbers/scalar.js';
-import { leafCardCutout } from '../materials/leaf-card-texture.js';
 import { standPlaceTrees } from '../plants/place-trees.js';
+import { createTreeMaterial } from '../plants/tree-material.js';
 
 /** The kinds of trees a world may ask for by name. */
 export const WORLD_TREES = Object.freeze(
@@ -43,7 +42,8 @@ const TRIES = 30, // for each tree
  * @param {(x: number, z: number) => boolean} [options.clearAt] Whether a tree may stand there.
  * @param {number} [options.seed=0] Decides what is left to chance; the world's own unless given.
  * @param {object | null} [options.workers=null] A pool (`createWorldWorkers`) that takes the trees' pictures for the distance; else the page does.
- * @returns {{ update: () => void, follow: (level: { reach?: number }) => void, ready: Promise<number>, places: { x: number, z: number }[] }} `update`, once a
+ * @param {object | Function | null} [options.wind=null] The wind they stand in, or what gives it, as `createTreeMaterial` takes it; they stand still without one.
+ * @returns {{ update: (seconds?: number) => void, follow: (level: { reach?: number }) => void, ready: Promise<number>, places: { x: number, z: number }[] }} `update`, once a
  *   frame; `follow` takes a level of `createWorldQuality`; `ready`, with how many
  *   stand; `places`, where.
  * @throws {TypeError} In one line, for a kind that is not there.
@@ -60,6 +60,7 @@ export function standWorldTrees({
   clearAt = () => true,
   seed = 0,
   workers = null,
+  wind = null,
 }) {
   for (const kind of kinds)
     if (!WORLD_TREES.includes(kind)) throw new TypeError(`standWorldTrees: there is no tree "${kind}", only: ${WORLD_TREES.join(', ')}`);
@@ -67,6 +68,7 @@ export function standWorldTrees({
     hash = createHash(seed),
     random = mulberry32(seed * 7 + 11),
     trees = createTrees({ hash, ...createPlantTints({ vnoise: noise.vnoise, hash }), seed }),
+    { material, update } = createTreeMaterial({ wind }),
     numbers = [],
     places = [];
   for (const { x, z, size: share = 1 } of at) {
@@ -106,10 +108,18 @@ export function standWorldTrees({
           const { near, far } = trees[kind](0);
           return { near: partsGeometry(near), far: partsGeometry(far) };
         }),
-        material: leafCardCutout(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.88, side: THREE.DoubleSide })),
+        material,
         seed,
         ...(workers?.pooled() && { bakeRow: asked }),
       },
     );
-  return { update: standing.update, follow: ({ reach = 1 }) => standing.setReach(reach), ready: standing.ready, places };
+  return {
+    update(seconds = 0) {
+      update(seconds);
+      standing.update();
+    },
+    follow: ({ reach = 1 }) => standing.setReach(reach),
+    ready: standing.ready,
+    places,
+  };
 }

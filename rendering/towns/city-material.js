@@ -101,6 +101,7 @@ export function darkMap() {
  *
  * @param {object} [o]
  * @param {THREE.Texture} [o.detail] The texture of {@link createCityDetail}; made if not given.
+ * @param {number[]} [o.skylight=[1.5, 1.24, 0.96]] What `uSkylight` begins with: a narrow street's; near white where the place lies open to its sky.
  * @returns {{ uDetail: object, uLampMap: object, uLampRect: object, uLampColour: object, uGlowColours: object, uBeamMap: object, uBeamRect: object, uWet: object, uNight: object, uSpill: object, uGleam: object, uStreet: object, uStreetMap: object, uStreetRect: object,
  *   uMirror: object, uMirrorAt: object, uMirrorOn: object, uPolish: object, uPlain: object, uDamp: object, uIndoors: object }} `uWet`: 0 dry
  *   to 1 in the rain; `uNight`: 0 by day to 1; `uSpill`: the share of its lamps' light that a street throws back (`lampSpillRead`, lamp-light.js), none unless set; `uGleam`: how many times as
@@ -118,7 +119,7 @@ export function darkMap() {
  *   `uSkylight`: what the sky's light on walls and streets is multiplied by, by day: warm in narrow streets, where most of it comes off other fronts;
  *   the light of screens on the town's fronts, dark until there is some (`screenLightUniforms`), and the wide shadow of its houses (`sunShadeUniforms`).
  */
-export function cityUniforms({ detail = createCityDetail() } = {}) {
+export function cityUniforms({ detail = createCityDetail(), skylight = [1.5, 1.24, 0.96] } = {}) {
   const dark = darkMap();
   return {
     uDetail: { value: detail },
@@ -140,7 +141,7 @@ export function cityUniforms({ detail = createCityDetail() } = {}) {
     uPlain: { value: 0 },
     uDamp: { value: 0 },
     uIndoors: { value: 0 },
-    uSkylight: { value: new THREE.Vector3(1.5, 1.24, 0.96) },
+    uSkylight: { value: new THREE.Vector3(...skylight) },
     uUnglow: { value: new THREE.Vector3(1, 1, 1) },
     ...screenLightUniforms(),
     ...sunShadeUniforms(dark),

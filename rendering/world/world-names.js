@@ -1,6 +1,6 @@
 /**
  * The names of a world's places, written over them as the visitor goes about: each stands above its own roof, is read from as far off as the
- * thing is tall, and goes when a wall hides what it names or one stands on the place itself; under a roof any wall between hides it. They keep clear of one another and of the page's small map and keys.
+ * thing is tall, and goes when something hides its name or the roof under it, or one stands on the place itself; under a roof any wall between hides it. They keep clear of one another and of the page's small map and keys.
  * `createWorld` makes them of its `places`; `names: false` leaves them out.
  *
  * ```js
@@ -25,6 +25,7 @@ import { createPlaceNames, DEFAULT_PLACE_TAG_STYLES } from '../marks/place-names
 import { createSightRay } from './world-tells.js';
 
 const OVER = 2.5, // metres a name stands above its roof
+  EAVE = 1, // metres under a roof's top that must be in sight too: over a nearer house a name alone would seem to be that one's
   LEAST = Object.freeze({ landmark: 5, district: 9 }), // and at least above the ground
   SKY = 460, // metres above the ground from which a roof is looked for
   FROM_AFAR = Object.freeze({ perMetre: 40, least: 260, most: 4000 }), // how far off a name is read, for each metre of its height
@@ -81,9 +82,13 @@ export function createWorldNames({
     DOWN = new THREE.Vector3(0, -1, 0),
     UP = new THREE.Vector3(0, 1, 0);
 
-  function roofOver({ x, z }) {
-    const ground = groundAt(x, z);
-    return firstOf(from.set(x, ground + SKY, z), DOWN, met) === 'solid' ? met.y - ground : 0;
+  const roofs = new Set(); // the places named over a roof that was found there
+  function roofOver(place) {
+    const { x, z } = place,
+      ground = groundAt(x, z);
+    if (firstOf(from.set(x, ground + SKY, z), DOWN, met) !== 'solid') return 0;
+    roofs.add(place);
+    return met.y - ground;
   }
   function styleOf(place) {
     const { kind } = place,
@@ -118,11 +123,15 @@ export function createWorldNames({
     if (now < last.next) return last.is;
     last.next = now + ASKED.every + looked.size * ASKED.apart;
     const isWithin = isUnderRoof();
-    from.copy(camera.position);
-    const far = way.set(x, y, z).sub(from).length();
-    const on = firstOf(from, way.divideScalar(far), met);
-    last.is = !!on && met.distanceTo(from) < far && (isWithin || Math.hypot(met.x - x, met.z - z) > (place.reach ?? REACH) * OWN);
+    last.is = isHidden(place, x, y, z, isWithin) || (roofs.has(place) && isHidden(place, x, y - OVER - EAVE, z, isWithin));
     return last.is;
+  }
+  // Whether something that is not the place's own stands before a point over its middle.
+  function isHidden({ reach = REACH }, x, y, z, isWithin) {
+    from.copy(camera.position);
+    const far = way.set(x, y, z).sub(from).length(),
+      on = firstOf(from, way.divideScalar(far), met);
+    return !!on && met.distanceTo(from) < far && (isWithin || Math.hypot(met.x - x, met.z - z) > reach * OWN);
   }
 
   // ── What of the page is kept clear ──

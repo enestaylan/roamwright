@@ -7,6 +7,7 @@ export { addRampDeck } from './ramp-deck.js';
 export { packCellMask } from './cell-mask.js';
 export { bentLanes, toLane } from './bent-lanes.js';
 export { layGround, GROUND_FIELDS } from './laid-ground.js';
+export { createLaidCover, LAID_TURF } from './laid-cover.js';
 export { flightsAlong, layFlight } from './outdoor-flight.js';
 export { basinArea, roundOutline } from './basin.js';
 export { workedHeights } from './ground-heights.js';

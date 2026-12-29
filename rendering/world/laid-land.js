@@ -24,6 +24,7 @@
  */
 import * as THREE from 'three';
 import { beginLandTiles, layCountry, takeLandTiles } from '../../geometry/ground/laid-country.js';
+import { createLaidCover } from '../../geometry/ground/laid-cover.js';
 import { createBreather } from '../../runtime/loading/lazy-sets.js';
 import { cityUniforms, createCityMaterial } from '../towns/city-material.js';
 import { cityMesh } from '../towns/city-mesh.js';
@@ -50,11 +51,13 @@ const BOUND = 0.445; // of the side: how far from the middle one gets
  *   not given, the water at `seaLevel` is another's to draw.
  * @param {ReturnType<typeof cityUniforms>} [o.uniforms] The light its stuffs share with the houses': night, wet. @param {THREE.Material} [o.material] What the ground is drawn with.
  * @param {object} [o.water] Changes to the pools' water (`createBasinWater`).
+ * @param {object | false} [o.turf] Changes to `LAID_TURF`, how the grass of its areas of `grass` stands (`createLaidCover`), which a world with a sky grows about the visitor; false for none.
+ * @param {number} [o.seed=0] Other patches in it; the world's own unless given.
  * @param {object | null} [o.builders] A pool whose workers do `landJobs` of these same options: a large land then stands in a share of the time. The page builds the tiles itself unless given.
  * @param {() => Promise<void>} [o.breathe] Waited for between two tiles of the ground, so that the page goes on.
- * @returns {Promise<{ mesh: THREE.Group, groundAt: Function, surfaceAt: Function, areaAt: Function, solids: object[], strikes: object[], seaLevel: number | null,
+ * @returns {Promise<{ mesh: THREE.Group, groundAt: Function, surfaceAt: Function, areaAt: Function, cover?: () => object, solids: object[], strikes: object[], seaLevel: number | null,
  *   size: number, bound: number, roads: object[], uniforms: object, water: object, update: (elapsed: number, air?: object) => void, dispose: () => void }>} What `createWorldLand` gives, and
- *   `solids`, the steps' rails for `spaces.addSolids`; `strikes`, where the fountains fall, for their sound.
+ *   `solids`, the steps' rails for `spaces.addSolids`; `cover`, what grows on it (`createLaidCover`), for `growGrass`; `strikes`, where the fountains fall, for their sound.
  */
 export async function createLaidLand({
   parent,
@@ -76,6 +79,8 @@ export async function createLaidLand({
   uniforms = cityUniforms(),
   material = createCityMaterial(uniforms),
   water: look = {},
+  turf = {},
+  seed = 0,
   builders = null,
   breathe = createBreather(),
 }) {
@@ -108,7 +113,10 @@ export async function createLaidLand({
   const clock = { value: 0 },
     water = createBasinWater({ ...look, parent: mesh, basins: pools, time: clock });
   parent.add(mesh);
+  const cover = turf && createLaidCover({ laidAt: laid.laidAt, turf, seed }),
+    lies = () => cover;
   return {
+    ...(cover && { cover: lies }),
     ...{ mesh, water, uniforms, roads, seaLevel },
     ...{ groundAt: laid.heightAt, surfaceAt: laid.surfaceAt, areaAt: laid.areaAt, solids: laid.solids, strikes: water.strikes },
     ...{ size: whole * 2, bound: bound ?? Math.round(half * 2 * BOUND) },
