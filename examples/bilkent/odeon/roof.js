@@ -53,7 +53,13 @@ export function buildSteel(mason) {
     use(STEEL);
     const foot = [x * (45.4 / out), WALL_TOP, z * (45.4 / out)],
       [ox, oz] = [x / out, z / out];
-    for (const [across, along] of [[-1.3, -1], [1.3, -1], [-1, 1.6], [1, 1.6]]) // prettier-ignore
+    for (const [across, along] of [
+      [-1.3, -1],
+      [1.3, -1],
+      [-1, 1.6],
+      [1, 1.6],
+    ])
+      // prettier-ignore
       layTube(faces, [foot, [x - oz * across - ox * along, y + 0.35 + along * 0.4, z + ox * across - oz * along]], 0.07, { sides: 6 });
     faces.turned(foot, [[0.3, -0.3], [0.3, 0.05], [0.12, 0.2]], { sides: 12 }); // prettier-ignore
     layTube(faces, [[x, y, z], [x + ox * 4.5, WALL_TOP - 3.2, z + oz * 4.5]], 0.035, { sides: 5 }); // prettier-ignore

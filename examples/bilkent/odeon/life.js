@@ -1,0 +1,174 @@
+/**
+ * Whoever is about at the Odeon on a working day: who comes over the forecourt and in at its doors, sits in the sun on its steps and round its fountain; who has gone in to the rows, in ones, twos and
+ * threes with a book, a sandwich or a telephone; and who keeps it swept.
+ * @module
+ */
+import { heightOnFloors } from 'roamwright/motion/towns/foot-blocks.js';
+import { joinWays } from 'roamwright/motion/towns/foot-net.js';
+import { ringOf, rowAlong } from 'roamwright/motion/towns/place-spots.js';
+import { mulberry32 } from 'roamwright/math/numbers/random.js';
+import { OUT, STAY } from '../life/hours.js';
+import { AT, COURT, FOYER, HOUSE, LEVELS, STAGE_STEPS, STAIRS, SUNK, rows } from './figures.js';
+import { buildForecourt } from './forecourt.js';
+import { buildFoyer, buildStage, buildTowers } from './house.js';
+import { createMason } from './mason.js';
+
+const SIDES = [1, -1],
+  ROUND = 12.45, // metres from the middle that one goes round the stage, before the first row
+  TOP = 39.2, // and to which one climbs
+  BEHIND = 0.2, // metres behind the middle of a chair that whoever sits in it is told to be
+  DOORS = Math.PI / 2, // the main doors look east
+  put = ([x, z]) => [x + AT.x, z + AT.z],
+  at = (angle, radius) => [-Math.cos(angle) * radius, Math.sin(angle) * radius],
+  arc = (radius, from, to, parts) => Array.from({ length: parts + 1 }, (_, i) => at(from + ((to - from) * i) / parts, radius)),
+  way = (line, width = 2) => ({ line: line.map(put), width });
+
+const IN_THE_ROWS = { read: 3, phone: 3, chat: 4, eat: 1.5, drink: 2, listen: 2, type: 1, write: 1 },
+  ON_THE_STEPS = { chat: 4, phone: 2, drink: 2, eat: 1.5, read: 1.5 };
+
+const inPlace = ({ points, y0, y1 }) => ({ points: points.map(put), y0: y0 + AT.y, y1: y1 + AT.y, floor: true }),
+  floorsOf = (...builds) => {
+    const mason = createMason({ isBare: true });
+    for (const build of builds) build(mason);
+    return mason.solids.filter(({ floor }) => floor).map(inPlace);
+  };
+
+/** The height one stands at on the forecourt and its steps, metres. */
+const heightOnCourt = landAt => heightOnFloors(landAt, floorsOf(buildFoyer, buildForecourt));
+
+/** And within, from the foyer's level up to the last row: nobody walks under the rows or the stage, so what lies beneath them is not asked for. */
+function heightWithin(theatre) {
+  const floor = AT.y + LEVELS.foyer,
+    lowered = [...floorsOf(buildStage), ...theatre.solids.filter(solid => solid.floor).map(inPlace)].map(solid => ({
+      ...solid,
+      y0: floor,
+    }));
+  return heightOnFloors(() => floor, [...floorsOf(buildTowers), ...lowered]);
+}
+
+// From the side doors up to the round, about the stage, up every stair and along the cross aisle.
+const waysWithin = aisle =>
+  joinWays([
+    way(arc(ROUND, -1.42, 1.42, 24)),
+    way(arc(aisle, -1.3, 1.3, 30)),
+    ...SIDES.map(side => way([[SUNK.foot + 0.4, side * (HOUSE.tower.aside + 1.3)], [SUNK.foot - 0.4, side * 13.55], [2.6, side * 13.55], at(side * 1.62, 13), at(side * 1.42, ROUND)])), // prettier-ignore
+    ...STAIRS.filter(stair => typeof stair === 'number').map(angle => way([at(angle, ROUND), at(angle, aisle), at(angle, TOP)], 1.2)),
+    // onto the stage and about it
+    ...SIDES.map(side => way([at(side * STAGE_STEPS.angle, ROUND), at(side * STAGE_STEPS.angle, 9.6), [-3, side * 2.4], [0.6, side * 1.2]], 1.2)), // prettier-ignore
+  ]);
+
+// Ones, twos and threes on chairs side by side, most of them low down and near a stair, by which they come along their row.
+function seated({ seats, rows: steps }, count) {
+  const random = mulberry32(4711),
+    stairs = STAIRS.filter(stair => typeof stair === 'number'),
+    angleOf = ({ x, z }) => Math.atan2(z, -x),
+    taken = [],
+    stays = [];
+  for (let tries = 0; stays.length < count && tries < count * 40; tries++) {
+    const first = Math.floor(random() ** 1.5 * seats.length),
+      many = 1 + Math.floor(random() * 3),
+      group = seats.slice(first, first + many),
+      { x, z, row } = group[0],
+      stair = stairs.reduce((best, angle) => (Math.abs(angle - angleOf(group[0])) < Math.abs(best - angleOf(group[0])) ? angle : best)),
+      radius = Math.hypot(x, z),
+      off = angleOf(group[0]) - stair;
+    const isApart = taken.every(one => Math.hypot(one.x - x, one.z - z) > 3.2);
+    if (!isApart || Math.abs(off) * radius > 6.5 || group.some(seat => seat.row !== row) || Math.hypot(group.at(-1).x - x, group.at(-1).z - z) > many * 0.62) continue; // prettier-ignore
+    taken.push(...group);
+    const along = steps[row].inner + 0.2; // before the chairs of their row
+    stays.push({
+      ...{ rest: 'sit', at: IN_THE_ROWS, minutes: [6, 28], busy: 3, roofed: true },
+      by: [at(stair, along), ...(Math.abs(off) * radius > 1.5 ? [at(stair + off * 0.5, along)] : [])].map(put),
+      spots: group.map(seat => {
+        const [px, pz] = put([seat.x - Math.sin(seat.yaw) * BEHIND, seat.z - Math.cos(seat.yaw) * BEHIND]);
+        return { x: px, z: pz, y: AT.y + seat.y, perch: 0, yaw: seat.yaw };
+      }),
+    });
+  }
+  return stays;
+}
+
+function courtStays() {
+  const { fountain } = COURT,
+    ring = (from, to) =>
+      Array.from({ length: 41 }, (_, i) => {
+        const turn = from + ((to - from) * i) / 40;
+        return put([fountain.x + Math.sin(turn) * fountain.radius, fountain.z + Math.cos(turn) * fountain.radius]);
+      }),
+    // on the steps before the doors, at both sides, so that the middle stays free
+    steps = SIDES.flatMap(side => {
+      const line = Array.from({ length: 11 }, (_, i) => {
+        const turn = side * (0.42 + (0.4 * (side > 0 ? 10 - i : i)) / 10);
+        return put([HOUSE.glass.x - 0.6 + Math.cos(turn) * 8.98, Math.sin(turn) * 8.98]);
+      });
+      return rowAlong({ line, y: AT.y + LEVELS.plaza + 0.15 * 5, back: 0.37, rest: 'ground', at: ON_THE_STEPS, minutes: [4, 18], between: 2.2, seed: 5 + side, busy: 3 }); // prettier-ignore
+    }),
+    rim = rowAlong({ line: ring(3.4, 6.1), y: AT.y + LEVELS.court + 0.42 - 0.45, back: 0.36, at: ON_THE_STEPS, minutes: [4, 18], between: 4.5, seed: 8, busy: 3 }); // prettier-ignore
+  const groups = [
+    [27, 6.5],
+    [31, -9],
+    [24.5, -21],
+    [35, 14],
+    [26, 33],
+    [40, -27],
+    [57, 12],
+  ].map(([x, z], i) => {
+    const [px, pz] = put([x, z]);
+    return ringOf({ x: px, z: pz, count: 2 + (i % 3 === 1), wide: 0.55, turn: i * 1.7, rest: 'talk', minutes: [2, 8] });
+  });
+  return [...steps, ...rim, ...groups];
+}
+
+/**
+ * @param {(x: number, z: number) => number} landAt The land's height, metres.
+ * @returns {object[]} Those of the forecourt and those of the rows: options of `createPlacePeople`.
+ */
+export function odeonPeople(landAt) {
+  const theatre = rows(),
+    aisle = (theatre.walks[0].inner + theatre.walks[0].outer) / 2 + 0.2,
+    day = { out: OUT, stay: STAY },
+    main = { yaw: DOORS, busy: 3 },
+    [doorX, doorZ] = put([HOUSE.glass.x, 0]),
+    end = (x, z) => Object.fromEntries(put([x, z]).map((value, i) => ['xz'[i], value]));
+  return [
+    {
+      ...{ heightAt: heightOnCourt(landAt), day, count: 34, seed: 61, stays: courtStays() },
+      ways: joinWays([
+        way([[HOUSE.glass.x + 1.2, 0], [23.5, 0], [38, 0], [46, 7.5], [60, 9]], 4), // prettier-ignore
+        way([[31, COURT.north + 1], [26, -40], [24.5, -12], [23.5, 0], [24.5, 12], [26, 34], [31, COURT.south - 1]], 4), // prettier-ignore
+        way([[31, COURT.north + 1], [38, -40], [38, 0], [38, 20], [31, COURT.south - 1]], 4), // prettier-ignore
+      ]),
+      doors: [{ x: doorX, z: doorZ, ...main }, end(31, COURT.north + 1), end(31, COURT.south - 1), end(60, 9)],
+    },
+    {
+      ...{
+        heightAt: heightWithin(theatre),
+        day: { out: OUT, stay: STAY.map(([hour, share]) => [hour, Math.min(1, share * 1.5)]) },
+        count: 44,
+        seed: 67,
+      },
+      ways: waysWithin(aisle),
+      doors: SIDES.map(side => ({ ...end((FOYER.ways[0] + FOYER.ways[1]) / 2, side * HOUSE.tower.aside), yaw: side > 0 ? 0 : Math.PI })),
+      stays: [
+        ...seated(theatre, 26),
+        ...[
+          [-3.5, 3],
+          [1, -3.4],
+        ].map(([x, z], i) => {
+          // prettier-ignore
+          const place = end(x, z);
+          return ringOf({ ...place, y: AT.y + LEVELS.stage, count: 3 - i, wide: 0.6, turn: i * 2, rest: 'talk', minutes: [3, 9], busy: 4 });
+        }),
+      ],
+    },
+  ];
+}
+
+const WORKING = [[7.4, 0], [7.5, 1], [16.9, 1], [17, 0]], // prettier-ignore
+  swept = (y, spots) => ({ y: AT.y + y, at: { sweep: 1 }, minutes: [0.3, 0.9], hours: WORKING, look: 'sweeper', spots: spots.map(([x, z, yaw]) => [...put([x, z]), yaw]) }); // prettier-ignore
+
+/** Who sweeps there, for `createPosts`: one on the stage, one before the doors. */
+export const ODEON_POSTS = [
+  swept(LEVELS.stage + 0.004, [[-9.6, -2, 1.2], [-9.7, 0.4, 1.6], [-9.5, 2.6, 1.9], [-9.4, 1.2, 4.4]]), // prettier-ignore
+  swept(LEVELS.plaza, [[33, -3, 1], [34.4, -5.2, 0.4], [33.6, -7.6, 2.2], [35.4, -6, 3.6]]), // prettier-ignore
+];

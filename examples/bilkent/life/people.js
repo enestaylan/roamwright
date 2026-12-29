@@ -12,6 +12,7 @@ import { createPlaceLife } from 'roamwright/rendering/world/place-life.js';
 import { INDOORS_HERE, USUALLY_TAUGHT } from './indoors.js';
 import { SOUTH_INDOORS, USUALLY } from './indoors-south.js';
 import { HEADSCARVES, campusOutdoors } from './outdoors.js';
+import { ODEON_POSTS, odeonPeople } from '../odeon/life.js';
 import { startRoads } from './roads.js';
 import { showShuttle } from './shuttle.js';
 import { BEASTS, HOUSES_READ, OUTDOOR_POSTS } from './staff.js';
@@ -46,13 +47,16 @@ export const campusLife = (hour, flights, standing, lamps) =>
     ...{
       hour,
       crowds: { ...CAMPUS_DRESS, lamps, clothes: CLOTHES },
-      outdoors: (groundAt, shuttle) => campusOutdoors(groundAt, shuttle, flights, standing()),
+      outdoors: (groundAt, shuttle) => [...campusOutdoors(groundAt, shuttle, flights, standing()), ...odeonPeople(groundAt)],
       houses: HOUSES_READ,
       beasts: BEASTS,
     },
     without: HEADSCARVES,
     ...{ startLine: startRoads, showLine: showShuttle },
-    posts: [{ posts: OUTDOOR_POSTS, seed: 3 }],
+    posts: [
+      { posts: OUTDOOR_POSTS, seed: 3 },
+      { posts: ODEON_POSTS, seed: 9 },
+    ],
   });
 
 /**

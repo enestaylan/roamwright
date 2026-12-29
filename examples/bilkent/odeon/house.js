@@ -2,11 +2,12 @@
  * The Odeon's houses: its stage under the towers, the walls beside the rows, and the front to the forecourt with its columns, its glass and its loggias.
  * @module
  */
-import { OPEN_SKY, ROOM, wallFrame } from 'roamwright/geometry/builder/city-surface.js';
+import { OPEN_SKY, ROOM, SURFACE, wallFrame } from 'roamwright/geometry/builder/city-surface.js';
+import { layTube } from 'roamwright/geometry/builder/city-tube.js';
 import { C } from 'roamwright/geometry/builder/primitives.js';
 import { addPane } from 'roamwright/geometry/towns/city-window.js';
 import { acousticCanopy } from 'roamwright/geometry/towns/acoustic-canopy.js';
-import { BOOTH, HOUSE, STONE, THEATRE, LEVELS, bankAt } from './figures.js';
+import { BOOTH, FOYER, HOUSE, STONE, STAGE_STEPS, SUNK, THEATRE, LEVELS, bankAt } from './figures.js';
 import { rect, turned } from './mason.js';
 
 const SIDES = [1, -1],
@@ -26,6 +27,27 @@ const arc = (radius, from, to, parts) =>
     return [-Math.cos(angle) * radius, Math.sin(angle) * radius];
   });
 
+// Five steps of boards up its side, with a bent rail to each hand.
+function buildStageSteps({ block, faces }, sign) {
+  const { angle, wide, risers, tread } = STAGE_STEPS,
+    { radius } = HOUSE.stage,
+    [ox, oz] = [-Math.cos(angle), Math.sin(angle) * sign],
+    at = (out, across) => [ox * out - oz * across, oz * out + ox * across],
+    piece = (r0, r1, from, to) => [at(r0, from), at(r0, to), at(r1, to), at(r1, from)];
+  for (let i = 1; i < risers; i++)
+    block(piece(radius - 0.1, radius + i * tread, -wide / 2, wide / 2), [0, LEVELS.stage - (i * LEVELS.stage) / risers], { stuff: { ...BLOND, colour: 0xc89a5e, wear: 0.45 }, worn: 0.012 }); // prettier-ignore
+  const run = (risers - 1) * tread;
+  faces.use(SURFACE.metal, C(0xb4b7b6), 0.3, 7);
+  for (const across of [-wide / 2 + 0.05, wide / 2 - 0.05]) {
+    const post = (out, y) => {
+        const [x, z] = at(radius + out, across);
+        return [x, y, z];
+      },
+      foot = LEVELS.stage / risers;
+    layTube(faces, [post(run - 0.08, foot), post(run - 0.08, foot + 0.88), post(run - 0.16, foot + 0.95), post(0.02, LEVELS.stage + 0.92), post(-0.12, LEVELS.stage + 0.92), post(-0.18, LEVELS.stage + 0.85), post(-0.18, LEVELS.stage)], 0.02, { sides: 6 }); // prettier-ignore
+  }
+}
+
 /**
  * The floor of the round, the stage, its box, the canopy over it.
  *
@@ -39,7 +61,12 @@ export function buildStage(mason) {
     turnAt = x => Math.acos(-x / radius),
     fore = turnAt(apron),
     end = turnAt(plane);
-  floor(rect(-THEATRE.radius - 3, -HOUSE.side.z0, HOUSE.screen.x, HOUSE.side.z0), 0, { ...STONE, colour: 0xb9ae9b, wear: 0.7 });
+  // the floor of the round, left out over the foyer and where the steps come up from it
+  const head = SUNK.foot - (SUNK.steps - 1) * SUNK.tread,
+    trodden = { ...STONE, colour: 0xb9ae9b, wear: 0.7 };
+  floor(rect(-THEATRE.radius - 3, -HOUSE.side.z0, head, HOUSE.side.z0), 0, trodden);
+  floor(rect(head, -HOUSE.tower.aside, FOYER.back - 0.05, HOUSE.tower.aside), 0, trodden);
+  for (const sign of SIDES) floor(rect(head, SUNK.z1 * sign, HOUSE.screen.x, HOUSE.side.z0 * sign), 0, trodden);
   // the round of stone, and before it the apron of wood
   const side = arc(radius, fore, end, 22);
   block([...side, ...side.map(([x, z]) => [x, -z]).reverse()], [-0.3, LEVELS.stage], {
@@ -55,8 +82,9 @@ export function buildStage(mason) {
     faces.place(wallFrame([x0, z0], [x1, z1], 0).frame, OPEN_SKY);
     faces.panel(0, 0.06, Math.hypot(x1 - x0, z1 - z0), LEVELS.stage - 0.03);
   });
-  // the box behind, lined with wood
-  block([[plane, -wide], [plane, wide], [back, narrow], [back, -narrow]], [-0.3, LEVELS.stage], { stuff: BLOND, worn: 0 }); // prettier-ignore
+  for (const sign of SIDES) buildStageSteps(mason, sign);
+  // the box behind, lined with wood, its floor over the foyer
+  block([[plane, -wide], [plane, wide], [back, narrow], [back, -narrow]], [LEVELS.foyer + FOYER.high + 0.01, LEVELS.stage], { stuff: BLOND, worn: 0 }); // prettier-ignore
   for (const sign of SIDES) {
     block([[plane + 0.3, wide * sign], [back, narrow * sign], [back, (narrow + 1.8) * sign], [plane + 0.3, (wide + 0.9) * sign]], [LEVELS.stage, high], { stuff: LINING, worn: 0 }); // prettier-ignore
     column(plane - 0.1, (wide - 0.05) * sign, 0.44, [LEVELS.stage, high]);
@@ -97,7 +125,8 @@ export function buildTowers(mason) {
     face = 0.5; // the thickness of the front's outer wall, in which its windows sit
   for (const mirror of SIDES) {
     const piece = (xa, xb, near, far, ya, yb) => box(xa, xb, near * mirror, far * mirror, ya, yb, { worn: 0 });
-    piece(x0, 9, beside, aside, BASE, top);
+    piece(x0, FOYER.ways[0], beside, aside, BASE, top);
+    piece(...FOYER.ways, beside, aside, LEVELS.foyer + FOYER.high, top); // over the way out of the foyer
     piece(9, 12.4, beside, z1, BASE, top);
     piece(12.4, 14.6, z0, z1, BASE, top);
     piece(14.6, x1 - face, 10.4, z1, BASE, top);
@@ -119,25 +148,54 @@ export function buildTowers(mason) {
     front(6.9, 10.4, [4.7, top], [...cross(0.9, 10.1), ...cross(0.9, 7.2)]);
     front(10.4, z1, [BASE, top], [...cross(1.3, 3.3), ...cross(1.3, 0.2)]);
     // the pale edge round the roof
-    for (const [
-      xa,
-      xb,
-      near,
-      far,
-    ] of [[12.4, x1, z0, z0 + 0.35], [9, x1, z1 - 0.35, z1], [x1 - 0.35, x1, z0, z1], [x0, x0 + 0.35, beside, aside], [x0, 9.35, aside - 0.35, aside], [x0, 12.4, beside, beside + 0.35]]) // prettier-ignore
+    for (const [xa, xb, near, far] of [
+      [12.4, x1, z0, z0 + 0.35],
+      [9, x1, z1 - 0.35, z1],
+      [x1 - 0.35, x1, z0, z1],
+      [x0, x0 + 0.35, beside, aside],
+      [x0, 9.35, aside - 0.35, aside],
+      [x0, 12.4, beside, beside + 0.35],
+    ])
+      // prettier-ignore
       box(xa, xb, near * mirror, far * mirror, top, top + 0.32, { stuff: PALE });
     column(19.7, 6.05 * mirror, 0.72, [LEVELS.plaza + 0.45, 10.2]);
     column(19.7, 8.95 * mirror, 0.6, [LEVELS.plaza + 0.45, 4.7]);
     column(16.2, 6 * mirror, 0.5, [LEVELS.foyer, 3.6]);
     box(14.6, 22.2, z0 * mirror, 11 * mirror, LEVELS.plaza - 0.4, LEVELS.plaza + 0.45);
     box(14.6, 21.7, z0 * mirror, 6.9 * mirror, LEVELS.plaza + 0.3, LEVELS.foyer);
-    // the wall by the stage: a slim window and, by the floor, a door for who plays
-    box(x0 - 0.02, x0 + 0.04, 11 * mirror, 12.1 * mirror, LEVELS.stage, LEVELS.stage + 2.2, { stuff: { surface: 'wood', colour: 0x6b5239, wear: 0.4 }, worn: 0 }); // prettier-ignore
+    buildSunkSteps(mason, mirror);
+    // in the wall by the stage, beside its column, a door for who plays
+    box(x0 - 0.02, x0 + 0.04, 7.2 * mirror, 8.3 * mirror, LEVELS.stage, LEVELS.stage + 2.2, { stuff: { surface: 'wood', colour: 0x6b5239, wear: 0.4 }, worn: 0 }); // prettier-ignore
   }
 }
 
+// From the foyer's side door up to the floor of the round, between the tower and the way in from the loggia, with a wall and a rail along the drop.
+function buildSunkSteps({ box, faces, use }, mirror) {
+  const { z1, foot, steps, tread } = SUNK,
+    { aside } = HOUSE.tower,
+    rise = -LEVELS.foyer / steps,
+    head = foot - (steps - 1) * tread,
+    worn = { stuff: { ...STONE, wear: 0.55 } };
+  box(foot, HOUSE.screen.x, aside * mirror, z1 * mirror, BASE, LEVELS.foyer, worn);
+  for (let i = 0; i < steps - 1; i++) box(foot - (i + 1) * tread, foot - i * tread, aside * mirror, z1 * mirror, BASE, LEVELS.foyer + (i + 1) * rise, { worn: 0.015 }); // prettier-ignore
+  box(head, HOUSE.screen.x, z1 * mirror, (z1 + 0.2) * mirror, BASE, 0.12);
+  box(head, HOUSE.tower.x0, (aside - 0.2) * mirror, aside * mirror, BASE, 0.12);
+  use();
+  faces.use(SURFACE.metal, C(0xa3a7a9), 0.3, 7);
+  const along = (x0, x1, z) => {
+    layTube(faces, [[x0, 0.1, z], [x0, 0.97, z], [x0 + 0.05, 1.02, z], [x1, 1.02, z]], 0.022, { sides: 8 }); // prettier-ignore
+    layTube(faces, [[x0, 0.55, z], [x1, 0.55, z]], 0.014, { sides: 6 }); // prettier-ignore
+    for (let x = x0 + 1.3; x < x1 - 0.2; x += 1.3) layTube(faces, [[x, 0.1, z], [x, 1.02, z]], 0.018, { sides: 6 }); // prettier-ignore
+  };
+  along(head + 0.1, HOUSE.screen.x - 0.02, (z1 + 0.1) * mirror);
+  along(head + 0.1, HOUSE.tower.x0, (aside - 0.1) * mirror);
+  // and one that falls with the steps, along the tower
+  const up = x => ((foot - x) / ((steps - 1) * tread)) * -LEVELS.foyer + LEVELS.foyer + 0.92;
+  layTube(faces, [[foot + 0.35, LEVELS.foyer + 0.92], [foot, LEVELS.foyer + 0.96], [head + 1.4, up(head + 1.4)]].map(([x, y]) => [x, y, (aside + 0.08) * mirror]), 0.022, { sides: 8 }); // prettier-ignore
+}
+
 /**
- * The court between them: ten steps in arcs, the wall of glass and the drum of sheet metal over it.
+ * The court between them: ten steps in arcs, the upper rows of the wall of glass and the drum of sheet metal over it.
  *
  * @param {ReturnType<import('./mason.js').createMason>} mason What it is built into.
  */
@@ -145,6 +203,7 @@ export function buildFoyer(mason) {
   const { block, box, panes, faces } = mason,
     { x, top } = HOUSE.glass,
     half = HOUSE.tower.z0,
+    low = LEVELS.foyer + FOYER.glass,
     steps = 10,
     high = (LEVELS.foyer - LEVELS.plaza) / steps;
   for (let i = 0; i < steps; i++) {
@@ -153,26 +212,23 @@ export function buildFoyer(mason) {
       outline = arc(radius, Math.PI / 2 + 0.35, (Math.PI * 3) / 2 - 0.35, 30).map(([px, pz]) => [x - 0.6 + px, pz]);
     block([...outline.filter(([px]) => px > x - 0.2)], [LEVELS.plaza - 0.4, LEVELS.plaza + high * (i + 1)], { worn: 0.02 });
   }
-  box(9, x + 0.4, -half, half, LEVELS.plaza - 0.4, LEVELS.foyer);
-  // ten fields wide and four high, white bars, the double door in the middle
-  const { frame, length } = wallFrame([x, half], [x, -half], 0),
+  box(x + 0.005, x + 0.4, -half, half, LEVELS.plaza - 0.4, LEVELS.foyer);
+  // ten fields wide and five high, white bars; the lowest with the double door is the foyer's own (`buildings/odeon.js`)
+  const { frame, length } = wallFrame([x + 0.02, half - 0.42], [x + 0.02, -half + 0.42], 0), // before the edge of the foyer's roof
     fields = 10,
     wide = length / fields,
-    rises = [LEVELS.foyer, LEVELS.foyer + 2.3, LEVELS.foyer + 3.6, LEVELS.foyer + 4.9, top];
+    rises = [0, 1, 2, 3].map(k => low + ((top - low) * k) / 3);
   panes.place(frame, OPEN_SKY);
   for (let k = 0; k + 1 < rises.length; k++)
     for (let i = 0; i < fields; i++)
       addPane(panes, [i * wide + 0.03, (i + 1) * wide - 0.03], [rises[k] + 0.03, rises[k + 1] - 0.03], 0, { kind: ROOM.lobby, u: 0, v: LEVELS.foyer, width: length, height: top - LEVELS.foyer, seed: 47, colour: C(0xb9c6bd) }); // prettier-ignore
   mason.use(WHITE);
   faces.place(frame, OPEN_SKY);
-  for (let i = 0; i <= fields; i++) faces.slab([i * wide - 0.035, i * wide + 0.035], [LEVELS.foyer, top], [-0.05, 0.09]);
+  for (let i = 0; i <= fields; i++) faces.slab([i * wide - 0.035, i * wide + 0.035], [low, top], [-0.05, 0.09]);
   for (const v of rises) faces.slab([0, length], [v - 0.035, v + 0.035], [-0.05, 0.1]);
-  for (const u of [length / 2 - wide, length / 2, length / 2 + wide])
-    faces.slab([u - 0.07, u + 0.07], [LEVELS.foyer, LEVELS.foyer + 2.34], [0, 0.14]);
-  mason.use({ surface: 'steel', colour: 0xb9bcbc, wear: 0.3 });
-  for (const u of [-0.12, 0.12])
-    faces.slab([length / 2 + u - 0.02, length / 2 + u + 0.02], [LEVELS.foyer + 0.8, LEVELS.foyer + 1.5], [0.14, 0.2]);
-  mason.solids.push({ points: rect(x - 0.2, -half, x + 0.12, half), y0: BASE, y1: top, floor: true });
+  mason.solids.push({ points: rect(x - 0.2, -half, x + 0.12, half), y0: low, y1: top, floor: true });
+  // piers of stone beside it
+  for (const sign of SIDES) box(x - 0.02, x + 0.22, (half - 0.42) * sign, half * sign, LEVELS.foyer, top);
   // the drum: its middle within, its front standing out over the door
   const round = x - 0.5, // the drum's middle
     drum = turned(arc(4.1, Math.PI / 2, (Math.PI * 3) / 2, 40).map(([px, pz]) => [round + px, pz]));
@@ -272,7 +328,11 @@ function batter({ faces, use, solids }, { x0, x1, z0, z1, y0, y1, lean, mirror }
   const at = (x, y, z) => [x, y, z * mirror],
     slope = [[x1 + lean, y0], [x1, y1]], // prettier-ignore
     face = (a, b, c, d) => (mirror > 0 ? faces.face([a, b, c, d]) : faces.face([b, a, d, c]));
-  for (const [z, turn] of [[z1, 1], [z0, -1]]) // prettier-ignore
+  for (const [z, turn] of [
+    [z1, 1],
+    [z0, -1],
+  ])
+    // prettier-ignore
     (turn > 0 ? face : (a, b, c, d) => face(b, a, d, c))(at(x0, y0, z), at(slope[0][0], y0, z), at(x0, y1, z), at(slope[1][0], y1, z));
   face(at(slope[0][0], y0, z1), at(slope[0][0], y0, z0), at(x1, y1, z1), at(x1, y1, z0));
   face(at(x0, y0, z0), at(x0, y0, z1), at(x0, y1, z0), at(x0, y1, z1));

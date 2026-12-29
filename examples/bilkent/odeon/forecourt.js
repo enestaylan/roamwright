@@ -49,7 +49,13 @@ export function buildForecourt(mason) {
   for (const [x0, z0, x1, z1] of planters) {
     field(mason, [x1, z0, east, z1], LEVELS.court, SETTS);
     // a wall of slabs round earth
-    for (const [xa, xb, za, zb] of [[x0, x0 + 0.4, z0, z1], [x1 - 0.4, x1, z0, z1], [x0, x1, z0, z0 + 0.4], [x0, x1, z1 - 0.4, z1]]) // prettier-ignore
+    for (const [xa, xb, za, zb] of [
+      [x0, x0 + 0.4, z0, z1],
+      [x1 - 0.4, x1, z0, z1],
+      [x0, x1, z0, z0 + 0.4],
+      [x0, x1, z1 - 0.4, z1],
+    ])
+      // prettier-ignore
       box(xa, xb, za, zb, LEVELS.court - 0.4, LEVELS.plaza + 0.62, { stuff: { ...STONE, wear: 0.55 } });
     box(x0 + 0.3, x1 - 0.3, z0 + 0.3, z1 - 0.3, LEVELS.court, LEVELS.plaza + 0.5, {
       stuff: { surface: 'soil', colour: 0x5e5038, wear: 0.5 },

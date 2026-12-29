@@ -18,10 +18,12 @@ export const turned = points => (polygonArea(points) < 0 ? [...points].reverse()
 /** An oblong between two corners. @param {number} x0 @param {number} z0 One. @param {number} x1 @param {number} z1 The other. @returns {number[][]} */
 export const rect = (x0, z0, x1, z1) => turned([[x0, z0], [x0, z1], [x1, z1], [x1, z0]]); // prettier-ignore
 
-/** @returns {object} Faces and panes to build into, and `solids` that fill as one builds. */
-export function createMason() {
-  const faces = new CityFaces(),
-    panes = new CityFaces(),
+const NOTHING = new Proxy({}, { get: () => () => {} }); // faces that take all and keep none
+
+/** @param {{ isBare?: boolean }} [o] `isBare`: only what bears and bars one is told, in a few milliseconds, and nothing drawn. @returns {object} Faces and panes to build into, and `solids` that fill as one builds. */
+export function createMason({ isBare = false } = {}) {
+  const [faces, panes] = isBare ? [NOTHING, NOTHING] : [new CityFaces(), new CityFaces()],
+    lay = isBare ? () => {} : buildBlock,
     solids = [];
   function use({ surface, colour, wear = 0.4, seed = 5 } = STONE) {
     faces.place(wallFrame([0, 0], [1, 0], 0).frame, OPEN_SKY);
@@ -31,7 +33,7 @@ export function createMason() {
   function block(points, up, { stuff = STONE, worn = WORN, isFree = false, ...more } = {}) {
     use(stuff);
     const outline = turned(points);
-    buildBlock(faces, outline, up, { worn, ...more });
+    lay(faces, outline, up, { worn, ...more });
     if (!isFree) solids.push({ points: outline, y0: up[0], y1: typeof up[1] === 'function' ? Math.max(...outline.map(([x, z]) => up[1](x, z))) : up[1], floor: true }); // prettier-ignore
   }
   return {
@@ -53,9 +55,9 @@ export function createMason() {
       for (let i = 0; i < count; i++) {
         const [y0, y1] = [i, i + 1].map(k => low + ((high - low) * k) / count);
         use({ ...stuff, seed: 5 + i });
-        buildBlock(faces, turned(around(1 - 0.012 * i)), [y0, y1 - RING], { worn: 0.012 });
+        lay(faces, turned(around(1 - 0.012 * i)), [y0, y1 - RING], { worn: 0.012 });
         use({ surface: 'stone', colour: 0x5d5447, wear: 0.8 });
-        buildBlock(faces, turned(around(0.95 - 0.012 * i)), [y1 - RING, y1], { worn: 0 });
+        lay(faces, turned(around(0.95 - 0.012 * i)), [y1 - RING, y1], { worn: 0 });
       }
       solids.push({ points: turned(around(1).filter((_, i) => i % 6 === 0)), y0: low, y1: high });
     },

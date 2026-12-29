@@ -57,18 +57,31 @@ function buildNarrowStair({ box, block, faces, use }, mirror) {
   box(1.3, HEAD + tread, 41.9 * mirror, FAR * mirror, BASE, LEVELS.loggia, WORN);
   box(1, 1.3, 41.9 * mirror, (FAR + 0.4) * mirror, BASE, LEVELS.loggia + 1.1);
   // the pier at the rows' end stands over the way in; from there the wall goes on beside the stair, falling as the rows do
-  for (const [z0, z1, y0] of [[41.8, 42.35, BASE], [44, NEAR, BASE], [42.35, 44, 2.6]]) // prettier-ignore
+  for (const [z0, z1, y0] of [
+    [41.8, 42.35, BASE],
+    [44, NEAR, BASE],
+    [42.35, 44, 2.6],
+  ])
+    // prettier-ignore
     box(side.x - 0.25, side.x + 0.3, z0 * mirror, z1 * mirror, y0, screen.top, { worn: 0 });
   box(side.x + 0.3, screen.x - 0.3, (NEAR - 0.35) * mirror, NEAR * mirror, BASE, 7.2);
   // the wall that holds the bank: along the stair, then out and round to the forecourt's end
   const wall = 0.4,
     top = (x, z) => bankTop(x) + 0.14 + 0 * z;
-  for (const [a, b] of [[1, BANKS.bend], [BANKS.bend, FOOT]]) // prettier-ignore
+  for (const [a, b] of [
+    [1, BANKS.bend],
+    [BANKS.bend, FOOT],
+  ])
+    // prettier-ignore
     block(rect(a, FAR * mirror, b, (FAR + wall) * mirror), [BASE, top]);
   box(FOOT - wall, FOOT, (FAR + wall) * mirror, (BANKS.step + wall) * mirror, BASE, top(FOOT));
   box(FOOT, BANKS.x1, BANKS.step * mirror, (BANKS.step + wall) * mirror, BASE, top(FOOT));
   box(BANKS.x1 - wall, BANKS.x1, (BANKS.step + wall) * mirror, BANKS.z1 * mirror, BASE, top(FOOT));
-  for (const [a, b] of [[BANKS.x0, BANKS.bend], [BANKS.bend, BANKS.x1]]) // prettier-ignore
+  for (const [a, b] of [
+    [BANKS.x0, BANKS.bend],
+    [BANKS.bend, BANKS.x1],
+  ])
+    // prettier-ignore
     block(rect(a, (BANKS.z1 - wall) * mirror, b, BANKS.z1 * mirror), [BASE, top]);
   // a rail on each side, bent level at both its ends
   use();

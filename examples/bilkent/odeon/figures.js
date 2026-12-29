@@ -33,11 +33,17 @@ export const PLACE = {
   desc: 'The open-air theatre of the university: some four thousand seats in the round under a stretched roof, for concerts and for the graduations.',
 };
 
-/** Its main entrance: the doors between the towers, and the way out of them, over the forecourt to the fountain. */
-export const ENTRANCE = { x: AT.x + HOUSE.glass.x, z: AT.z, nx: 1, nz: 0 };
+/** The hall behind the glass, under the floor of the stage (`buildings/odeon.js`): how far west it goes, the line of its walls beside the axis, how far its two ways out go under the towers and between which x they lie, how high it is, and its glass. */
+export const FOYER = Object.freeze({ back: 5, wall: 4.9, reach: HOUSE.tower.aside, ways: Object.freeze([6.6, 9]), high: 3.25, glass: 3.1 });
+
+/** Those ways come out on a floor dug down beside the towers, from which steps climb west to the floor of the round: how far it goes from the axis, where the steps begin and how deep each is. */
+export const SUNK = Object.freeze({ z1: 14.45, foot: 7.4, steps: 14, tread: 0.3 });
 
 /** Its stairs, radians from the axis: three to each side, and one up its middle that the booth of the sound parts in two. */
-const STAIRS = [-1.36, -0.93, -0.36, { at: 0, rows: [0, 2] }, { at: 0, rows: [11, 28] }, 0.36, 0.93, 1.36];
+export const STAIRS = [-1.36, -0.93, -0.36, { at: 0, rows: [0, 2] }, { at: 0, rows: [11, 28] }, 0.36, 0.93, 1.36];
+
+/** The steps of wood up to the stage, one flight to each side: at which angle, how broad, how many risers and how deep each tread. */
+export const STAGE_STEPS = Object.freeze({ angle: 1.12, wide: 1.4, risers: 5, tread: 0.27 });
 
 /** The rows whose middle that booth takes up. */
 export const BOOTH = Object.freeze([5, 10]);
