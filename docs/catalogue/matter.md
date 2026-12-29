@@ -1039,6 +1039,23 @@ at(200, 140); // [0, 0], the middle
 metres(5); // 100
 ```
 
+## Roads of a map laid evenly over a slope, with both carriageways at one height
+
+`gradeRoads` of `geometry/ground/graded-roads.js`. The heights of a net of roads: even along their length, smooth over what the land does in short waves, and the two carriageways of one road side by side at one height. A road goes before all that joins it: the paths that come up to it are graded after it, with its heights as their pins (`gradeWays`).
+
+```js
+import { gradeRoads, roadHeights } from 'roamwright/geometry/ground/graded-roads.js';
+
+const roads = gradeRoads({
+  heightAt: (x, z) => x * 0.05 + Math.sin(z * 0.2),
+  roads: [{ line: [[0, 0], [0, 90]], isOneWay: true }, { line: [[10, 90], [10, 0]], isOneWay: true }],
+});
+roads[0].line; // [[0, y, 0], [0, y, 6], ...]
+roadHeights(roads)(1, 30); // the first one's there
+```
+
+**Gives back:** For each road its points as `[x, y, z]`, more of them than were given. **Shown by:** [bilkent/levels.js](../../examples/bilkent/levels.js).
+
 ## Rows of a grid baked on a worker and put back in their place
 
 `cutRows` of `runtime/workers/grid-rows.js`. Rows of baked grids, cut out to be sent from a worker and put back in their place on the page. A grid is a typed array of `rows` rows, with any number of values to a row (a height, three of a normal, four of a cover).

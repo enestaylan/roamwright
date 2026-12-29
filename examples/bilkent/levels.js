@@ -4,6 +4,7 @@
  * @module
  */
 import { fillGap, inOneFall, leadToWays } from 'roamwright/geometry/ground/fitted-ways.js';
+import { gradeRoads, roadHeights } from 'roamwright/geometry/ground/graded-roads.js';
 import { gradeWays } from 'roamwright/geometry/ground/graded-ways.js';
 import { flightsAlong } from 'roamwright/geometry/ground/outdoor-flight.js';
 import { readMapLine } from 'roamwright/geometry/maps/map-features.js';
@@ -144,10 +145,21 @@ export function gradeCampus({ own = [], feet = [], level = [] } = {}) {
       ways: drawn,
       houses: HOUSES.map(({ line }) => readMapLine(line)),
     }),
-    ways = [...led.ways, ...led.paths.map(path => ({ ...path, isDoors: true })), ...climbs],
-    pins = [...ends, ...feet, ...pinsOf(ways)],
+    // the roads go first, and what comes up to them meets them where they lie
+    streets = led.ways.filter(({ isRoad }) => isRoad),
+    roads = gradeRoads({ heightAt: bareLand, roads: streets, pins: pinsOf(streets) }).map(({ line }, i) => ({ ...streets[i], line })),
+    ways = [...led.ways.filter(({ isRoad }) => !isRoad), ...led.paths.map(path => ({ ...path, isDoors: true })), ...climbs],
+    onRoad = roadHeights(roads),
+    byRoad = roadHeights(roads, 2.5), // a pavement along it too
+    kerbs = ways.flatMap(({ line }) =>
+      line.flatMap(([x, z]) => {
+        const y = byRoad(x, z);
+        return y === null ? [] : [{ x, z, y }];
+      }),
+    ),
+    pins = [...ends, ...kerbs, ...feet, ...pinsOf(ways)],
     graded = gradeWays({ heightAt: bareLand, ways, pins }).map(({ line }, i) => ({ ...ways[i], line })),
-    steps = graded.filter(({ isFlight }) => isFlight),
+    steps = graded.filter(({ isFlight }) => isFlight).map(row => offRoads(row, onRoad)),
     // a path to a door has steps where it is steep, and is a path between them
     legs = graded
       .filter(({ isDoors }) => isDoors)
@@ -158,11 +170,27 @@ export function gradeCampus({ own = [], feet = [], level = [] } = {}) {
     flights = [...steps, ...steepLegs].flatMap(flightsOf).filter(({ y0, y1 }) => Math.abs(y1 - y0) > 0.05),
     isInPaving = ({ from, to }) => isPaved(middleOf(from, to));
   return {
-    roads: graded.filter(({ isRoad }) => isRoad),
-    paths: [...graded.filter(({ isRoad, isFlight, isDoors }) => !isRoad && !isFlight && !isDoors), ...legs.filter(leg => !isSteep(leg))],
+    roads,
+    paths: [...graded.filter(({ isFlight, isDoors }) => !isFlight && !isDoors), ...legs.filter(leg => !isSteep(leg))],
     steps: [...steps, ...steepLegs],
     flights: [...flights.filter(flight => !isInPaving(flight)), ...inOneFall(flights.filter(isInPaving), { heightAt: bareLand })],
   };
+}
+
+// Steps the map has from the middle of a road begin at its edge: they are moved off it whole.
+const OFF_ROAD = 0.3, // metres past the kerb
+  MOST_MOVED = 4;
+function offRoads(row, onRoad) {
+  const [a, b] = [row.line[0], row.line.at(-1)],
+    isOn = ([x, , z]) => onRoad(x, z) !== null;
+  if (row.line.length > 2 || isOn(a) === isOn(b)) return row;
+  const [from, to] = isOn(a) ? [a, b] : [b, a],
+    long = Math.hypot(to[0] - from[0], to[2] - from[2]),
+    way = [(to[0] - from[0]) / long, (to[2] - from[2]) / long];
+  let moved = 0;
+  while (moved < MOST_MOVED && isOn([from[0] + way[0] * moved, 0, from[2] + way[1] * moved])) moved += 0.1;
+  moved += OFF_ROAD;
+  return { ...row, line: row.line.map(([x, y, z]) => [x + way[0] * moved, y, z + way[1] * moved]) };
 }
 
 function flightsOf({ line, count, width, rail }) {

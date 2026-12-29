@@ -12,7 +12,9 @@ import { insidePolygon } from 'roamwright/math/plane/polygon.js';
 import { HOUSES } from './data/houses.js';
 import { ROADS } from './data/map.js';
 
-const INNER = 416, // half the side of the campus's own land, metres
+/** The campus's own land, metres: laid finely, down to past the avenue behind the art faculty. */
+export const LAND = { x0: -416, z0: -416, x1: 416, z1: 480 };
+const INNER = 416, // where the country begins
   OUTER = 1640, // how far out something may lie
   // straw, thin green after rain, bare clay, stubble, stony ground, young pines set in rows
   GROUNDS = [
@@ -26,7 +28,7 @@ const INNER = 416, // half the side of the campus's own land, metres
   PLANTED = GROUNDS.length - 1;
 
 const roads = ROADS.map(({ line, width }) => ({ width, line: readMapLine(line) })),
-  isOut = ([x, z], spare = 0) => Math.max(Math.abs(x), Math.abs(z)) > INNER + spare;
+  isOut = ([x, z], spare = 0) => Math.max(Math.abs(x), z - (LAND.z1 - INNER), -z) > INNER + spare;
 
 // A patch of ground: long the way the slope lies, its edge bent as a plough or the land would have it.
 function patch(random, i) {
@@ -60,11 +62,13 @@ const TRACKS = [
   '430,330 590,420 640,600 820,700 900,930',
 ];
 
+/** @param {number[]} point `[x, z]` @returns {boolean} Whether it lies past the campus's own land. */
+export const isBeyond = point => isOut(point);
+
 /** @returns {object[]} The areas of the country round the campus's own land, as `round` of `createLaidLand` takes them. */
 export const countryAreas = () => [
   ...patches,
   ...TRACKS.map(line => ({ surface: 'unpaved', colour: 0xa99a7e, wear: 0.5, line: readMapLine(line), width: 5 })),
-  ...roads.filter(({ line }) => line.some(point => isOut(point))).map(({ line, width }) => ({ surface: 'asphalt', colour: 0x55565a, seed: 0, wear: 0.5, line, width: width + 1 })), // prettier-ignore
 ];
 
 /**

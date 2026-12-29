@@ -46,8 +46,8 @@ const BOUND = 0.445; // of the side: how far from the middle one gets
  *   laid as grass, and its earth lies bare on `ways` and along paving that feet cut the corners of. Without it grass is a colour.
  * @param {number} [o.bound] How far from the middle the visitor gets, metres; not quite to the edge of the finer land if not given.
  * @param {object[]} [o.roads=[]] The world's roads, for its map; they are drawn only where an area is laid for them.
- * @param {{ size: number, cell?: number, base?: object, areas?: object[], hem?: number }} [o.round] The country round it, laid in the same way but coarser: `size` metres
- *   across, in squares of `cell` (16); `areas` its own, `hem` how far its finer middle hangs down at the seam (2).
+ * @param {{ size: number, cell?: number, base?: object, areas?: object[], ways?: object[], hem?: number }} [o.round] The country round it, laid in the same way but coarser: `size` metres
+ *   across, in squares of `cell` (16); `areas` its own, `ways` its roads, laid as finely as the land itself, `hem` how far its finer middle hangs down at the seam (2).
  * @param {number | null} [o.seaLevel=null] The height of a sea, metres. @param {object | null} [o.sea] Draws it (`createSimpleWater`), over all the land there is; if
  *   not given, the water at `seaLevel` is another's to draw.
  * @param {ReturnType<typeof cityUniforms>} [o.uniforms] The light its stuffs share with the houses': night, wet. @param {THREE.Material} [o.material] What the ground is drawn with.

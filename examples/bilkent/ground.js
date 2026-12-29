@@ -12,7 +12,7 @@ import { heldHeights, workedHeights } from 'roamwright/geometry/ground/ground-he
 import { createNaturalCover } from 'roamwright/geometry/land/natural-cover.js';
 import { insidePolygon } from 'roamwright/math/plane/polygon.js';
 import { readMapLine } from 'roamwright/geometry/maps/map-features.js';
-import { countryAreas } from './country.js';
+import { LAND, countryAreas, isBeyond } from './country.js';
 import { BEDS, LAWNS, PARKING, PATHS, POINTS, ROADS, WALLS, WOODS } from './data/map.js';
 import { LEVELS, PRECINCT, bareLand, gradeCampus } from './levels.js';
 import { KERB, onRoads } from './roads.js';
@@ -88,7 +88,7 @@ export function campusGround(plans) {
       level: rounds.flatMap(({ grades }) => grades.map(({ points }) => points)),
       feet: doors.flatMap((each, i) => each.map(door => pastSteps(footOfDoor(door, laidBefore(rounds[i], door)), rounds[i].flights))),
     }),
-    graded = (rows, spare, blend) => rows.map(({ line, width }) => ({ line, width: width + spare, blend })),
+    graded = (rows, spare, blend) => rows.map(({ line, width }) => ({ line, width: width + spare, blend, bank: 2 })),
     // the paths of the map end at the paving, over which the ground runs from step to step, and at a court dug down, whose floor is no land
     apart = [PRECINCT, ...rounds.flatMap(({ sunk }) => sunk)],
     legs = paths
@@ -99,13 +99,13 @@ export function campusGround(plans) {
       ...doors.flat().map(door => placeBefore(door)),
       ...rounds.flatMap(({ grades }) => grades),
     ],
-    around = [...graded(roads, 1.5, 9), ...graded(legs, 0.6, 6)],
+    around = [...graded(roads, 1, 7).map(road => ({ ...road, first: true })), ...graded(legs, 0.6, 5)],
     grades = [
       ...around,
       steppedPaving({
         points: PRECINCT,
         first: [-160, -110],
-        heightAt: workedHeights({ heightAt: bareLand, grades: [...around, ...fixed] }),
+        heightAt: workedHeights({ heightAt: bareLand, grades: [...around, ...fixed], cell: CELL }),
         flights,
         doors: doors.flat(),
         edges: rounds.flatMap(({ brinks, grades }) => [...brinks, ...grades.flatMap(({ points, y }) => points.map(([x, z]) => [x, z, y]))]),
@@ -113,13 +113,17 @@ export function campusGround(plans) {
       ...landingsOf(flights, { cell: CELL, blend: 5 }),
       ...fixed,
     ],
-    slabs = landingSlabs(flights, { heightAt: heldHeights(workedHeights({ heightAt: bareLand, grades }), CELL) }).map(slab => ({
+    slabs = landingSlabs(flights, { heightAt: heldHeights(workedHeights({ heightAt: bareLand, grades, cell: CELL }), CELL) }).map(slab => ({
       ...slab,
       ...LANDING,
     })),
+    asphalt = roads.map(({ line, width, isLane }) => ({
+      ...{ ...ASPHALT, colour: isLane ? 0x5a5b5e : 0x515255, seed: isLane ? 0 : 1 },
+      ...{ line: flat(line), width, edge: KERBSTONE },
+    })),
     isInSquare = ({ points }) => insidePolygon(PRECINCT, ...points[0]);
   return {
-    ...{ size: 832, cell: CELL, bound: 470, heightAt: bareLand },
+    ...{ rect: LAND, cell: CELL, bound: 470, heightAt: bareLand },
     base: { surface: 'grass', colour: 0x7c8250, wear: 0.5, seed: 4 },
     grades,
     areas: [
@@ -134,14 +138,7 @@ export function campusGround(plans) {
       })),
       ...slabs.filter(slab => !isInSquare(slab)),
       ...each(PARKING, { ...ASPHALT, colour: 0x5e5f61, seed: 0, edge: KERBSTONE }),
-      ...roads.map(({ line, width, isLane }) => ({
-        ...ASPHALT,
-        colour: isLane ? 0x5a5b5e : 0x515255,
-        seed: isLane ? 0 : 1,
-        line: flat(line),
-        width,
-        edge: KERBSTONE,
-      })),
+      ...asphalt,
       ...onRoads(),
       ...roadMarks(zebras()),
       { ...PANELS, points: PRECINCT, edge: { width: 0.12, colour: 0x8d8981 } },
@@ -157,7 +154,14 @@ export function campusGround(plans) {
     fans: [{}, { panel: 2.2 }],
     water: { around: 0.2, foam: 1, dapple: 0.5, wind: 0.85 },
     cover: grassOfCampus(),
-    round: { size: 3328, cell: 16, base: { surface: 'grass', colour: 0x979064, wear: 0.65, seed: 4 }, areas: countryAreas(), hem: 5 },
+    round: {
+      size: 3328,
+      cell: 16,
+      base: { surface: 'grass', colour: 0x979064, wear: 0.65, seed: 4 },
+      areas: countryAreas(),
+      ways: asphalt.filter(({ line }) => line.some(isBeyond)),
+      hem: 5,
+    },
     roads: [...ROADS, ...PATHS.map(row => ({ ...row, isPath: true }))].map(({ name, width, line, isPath }) => ({
       name,
       width,

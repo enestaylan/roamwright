@@ -108,12 +108,13 @@ function patternOf({ turn = 0, about }, lies, near) {
  * @param {import('./outdoor-flight.js').OutdoorFlight[]} [options.flights=[]] Steps between two levels; one that says no `y0` or `y1` ends on what is laid there; one that says `isRamp` is a ramp (`layRamp`).
  * @param {GroundHole[]} [options.holes=[]] Where the ground is cut away.
  * @param {number} [options.cell=2] The side of a square of the land, metres.
- * @param {{ x0: number, z0: number, x1: number, z1: number }} [options.within] What is laid finely elsewhere, and left out here; its sides must fall on this ground's own squares.
+ * @param {{ x0: number, z0: number, x1: number, z1: number } | ((x: number, z: number) => boolean)} [options.within] What is laid elsewhere, and left out here: a rectangle, or whether a place is; its
+ *   sides must fall on the lines of this ground's own squares.
  * @param {number} [options.skirt=0] How far a hem hangs down from its border, metres, and from the seam round what is laid elsewhere, to close it whichever of the two grounds stands higher there.
  * @param {number} [options.tile=48] The side of what is given at once, metres.
- * @returns {{ heightAt: Function, surfaceAt: Function, areaAt: Function, tiles: Function, boxes: Function, buildBox: Function, flights: object[], solids: object[] }} `heightAt(x, z)` is where one stands, on a step and
+ * @returns {{ heightAt: Function, surfaceAt: Function, areaAt: Function, tiles: Function, boxes: Function, buildBox: Function, flights: object[], solids: object[], edgesOf: Function }} `heightAt(x, z)` is where one stands, on a step and
  *   a rim too; `surfaceAt(x, z)` the name of what one stands on; `areaAt(x, z)` its row, or null; `tiles()` goes through `{ x, z, faces }`, and `boxes()` with `buildBox(box)` builds them one by one in any order; `solids` are the
- *   flights' rails, as `createSpaces().addSolids` takes them.
+ *   flights' rails, as `createSpaces().addSolids` takes them; `edgesOf(area)` the stones along the edge of one of `areas`, as `Beam`s (area-edges.js).
  */
 export function layGround({
   heightAt: land,
@@ -257,7 +258,8 @@ export function layGround({
     }
   }
   // whether a place is laid finely elsewhere
-  const isElsewhere = (x, z) => within && x >= within.x0 && x < within.x1 && z >= within.z0 && z < within.z1;
+  const isElsewhere =
+    typeof within === 'function' ? within : (x, z) => within && x >= within.x0 && x < within.x1 && z >= within.z0 && z < within.z1;
   function buildEdges(faces, box) {
     for (const area of areas) {
       const { edge } = area;
@@ -421,6 +423,7 @@ export function layGround({
     surfaceAt: (x, z) => areaAt(x, z)?.surface ?? base.surface,
     flights: stairs,
     solids: stairs.flatMap(({ solids }) => solids),
+    edgesOf: area => (area.edge ? beamsOf(area) : []),
     boxes,
     buildBox,
     *tiles() {
