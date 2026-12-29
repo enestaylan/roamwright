@@ -384,7 +384,7 @@ export const napkinBox = definePart(
     if (detail < 2)
       within(into, 'cloth', own, builder => {
         const { plate, casing } = metalBench(builder, own, paper);
-        casing([-wide * 0.36, high, -deep * 0.12], [wide * 0.36, high + 0.0015, deep * 0.12], { tone: 0.5 });
+        casing([-wide * 0.36, high, -deep * 0.12], [wide * 0.36, high + 0.0015, deep * 0.12], { ease: 0, tone: 0.5 });
         plate([0, high, 0], [wide * 0.04, high + wide * 0.3, deep * 0.16], wide * 0.52, 0.0012, { ease: 0 });
       });
     return { top: standAt(own, [0, high, 0], wide, deep) };

@@ -94,10 +94,11 @@ export const glazedFront = definePart(
     of: ['iron'],
     color: [0x232528],
     board: [null], // of the blind rows; the frame's if not said
+    coat: [null], // the colour of glass coated against the sun, which one sees less through; clear if not said
     glass: [0xc4d2d0], // null leaves the panes empty, for whoever draws them otherwise
   },
   (into, own) => {
-    const { wide, high, radius, bar, deep, blind, of, color, board, glass } = own,
+    const { wide, high, radius, bar, deep, blind, of, color, board, coat, glass } = own,
       edge = own.edge ?? bar,
       { columns, rows, panes, doors } = planGlazedFront(own),
       last = columns.length - 1,
@@ -155,7 +156,7 @@ export const glazedFront = definePart(
     };
     for (const pane of panes) {
       if (blind.includes(pane.row)) fill(of, pane, board ?? color, deep * 0.4);
-      else if (glass !== null) fill('clear', pane, glass, PANE);
+      else if (glass !== null) fill(coat === null ? 'clear' : 'tinted', pane, coat ?? glass, PANE);
     }
     const ways = doors.map(({ u0, u1, v1, leaves, hand }) => {
       const each = stretch(u0, u1);

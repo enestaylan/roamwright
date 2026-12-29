@@ -980,6 +980,21 @@ const levels = { high: { trees: 75, shadowEvery: 2 }, ultra: { trees: 400, shado
 assert.deepEqual(levelFaults({ levels, fuller: { trees: 'more', shadowEvery: 'less' }, automatic: ['low', 'medium', 'high'] }), []);
 ```
 
+## A circuit board, a soldering station, drawers for small parts, a lens on an arm, a small robot or a drone
+
+`circuitBoard` of `geometry/props/electronics-parts.js`. What lies and stands on a bench where circuits are made: a board with its parts, a station to solder at, a cabinet of small drawers, a lens on an arm; and what comes of it, a robot on wheels and a craft that flies on four or more rotors. Each stands on its joint, its face to +z.
+
+```js
+import { GeometryBuilder } from 'roamwright';
+import { circuitBoard, multicopter, smallDrawers, solderStation, wheeledRobot } from 'roamwright/geometry/props/electronics-parts.js';
+
+const into = new GeometryBuilder();
+circuitBoard(into, { wide: 0.17, deep: 0.06, color: 0xe9e6dc, wires: 9 }); // one to try circuits on
+smallDrawers(into, { rows: 12, across: 5 });
+multicopter(into, { rotors: 6, wide: 0.8 });
+wheeledRobot(into, { wheels: 6, mast: 0 });
+```
+
 ## A city that burns below, and its light on every wall and roof
 
 `createFarFires` of `rendering/light/far-fires.js`. The glow of a few great fires on everything within sight of them: a quarter that burns under a castle, a line of beacons, a ship alight in a harbour. Each fire adds its light to what a material gives off, turned toward it and falling off with distance. It throws no shadow and takes no light of the budget, so it is for fires that stand above what they light, and reach a town rather than a room.
@@ -3184,6 +3199,20 @@ const handOver = createHandOver({ painted: () => new Promise(requestAnimationFra
 
 **Shown by:** [from-map.js](../../examples/from-map.js).
 
+## A lathe, a milling machine or a grinder for a machine shop
+
+`turningLathe` of `geometry/props/machine-tool-parts.js`. What metal is cut on: a lathe that turns it, a mill that cuts it flat, a grinder on its post. For a machine shop of a school, a garage, a ship's own workshop, a works of a hundred years ago. Each stands on its joint, whoever works at it before it at +z.
+
+```js
+import { GeometryBuilder } from 'roamwright';
+import { postGrinder, turningLathe, uprightMill } from 'roamwright/geometry/props/machine-tool-parts.js';
+
+const into = new GeometryBuilder();
+turningLathe(into, { wide: 2.4, metal: 0x4f6b5a }); // a long one, green
+uprightMill(into, { high: 1.9, table: 1.1 });
+postGrinder(into);
+```
+
 ## A lean-to or a porch roofed with thatch, reeds or palm leaves
 
 `thatchSlope` of `geometry/towns/thatch-slope.js`. One slope of thatch over a porch, a lean-to or a market's shade, laid as it is by hand: in courses from the eave up, each lapping the one under it, bundle beside bundle and no two of a length, so that its eave hangs ragged. It is seen from below too.
@@ -3252,6 +3281,19 @@ import { GeometryBuilder } from 'roamwright';
 import { plankTop } from 'roamwright/geometry/props/plank-top.js';
 
 plankTop(new GeometryBuilder(), { wide: 1.2, deep: 0.8, thick: 0.03, planks: 5, ends: true }); // the lid of a crate
+```
+
+## A lift door, an elevator, its call button, the number of the floor over it
+
+`liftFront` of `geometry/props/lift-parts.js`. What of a lift is seen from the floor: its opening with the leaves that slide, the plate with its buttons, the lamp that tells where it is. All have the wall behind them at z = 0 and the floor at y = 0. The leaves stand as far open as they are told; behind them is the car.
+
+```js
+import { GeometryBuilder } from 'roamwright';
+import { liftButtons, liftFront } from 'roamwright/geometry/props/lift-parts.js';
+
+const into = new GeometryBuilder(),
+  { plate, head } = liftFront(into, { wide: 1.1, open: 0.4 });
+liftButtons(into, { at: plate.at, ways: 2, lit: [0] });
 ```
 
 ## A light in the sky over the horizon, to one side of the world
@@ -5528,6 +5570,31 @@ sling(into, { at: slung.at, fits: slung });
 const { neck } = underBlanket(into, { at: slung.at, cloth: 0x6d6654 }); // where a head goes, its face up
 ```
 
+## A string of bulbs over tables, or a slack line to hang things on, set down as a thing of a room or a yard
+
+`strungLine` of `geometry/props/strung-line.js`. A line hung between two hooks, slack as a rope is, with places all along it for what hangs there: small bulbs over the tables of a yard, lanterns, a row of washing or of paper flags. It runs along x, its hooks at the height of its joint.
+
+```js
+import { GeometryBuilder } from 'roamwright';
+import { glowGlobe } from 'roamwright/geometry/props/light-parts.js';
+import { strungLine } from 'roamwright/geometry/props/strung-line.js';
+
+const into = new GeometryBuilder(),
+  { hooks } = strungLine(into, { wide: 8, sag: 0.5, every: 0.7 });
+for (const { at } of hooks) glowGlobe(into, { at, wide: 0.07 });
+```
+
+## A strip of pebbles, a bed of gravel or a heap of small stones
+
+`pebbleBed` of `geometry/props/pebble-bed.js`. A bed of loose stones on the ground, in a kerb or without: white pebbles along a wall, gravel round a post, a heap of coal.
+
+```js
+import { GeometryBuilder } from 'roamwright';
+import { pebbleBed } from 'roamwright/geometry/props/pebble-bed.js';
+
+pebbleBed(new GeometryBuilder(), { wide: 6, deep: 0.8 });
+```
+
 ## A studio: a drafting table, a painter's easel, a photographer's backdrop and lights
 
 `draftingTable` of `geometry/props/studio-parts.js`. What a studio of drawing, painting or photography is fitted with: a table whose board tilts under a rule, an easel on a frame that rolls, a wide paper that comes down a wall and runs out over the floor, lamps in soft boxes on their stands.
@@ -6455,6 +6522,17 @@ const { uniforms, packedShadowGLSL } = createCloudField(),
 ```
 
 **Gives back:** The ground's plain material; `bed`, for the bottom of a lake; `materialFor({ fields, trails, camp })`, the material of a piece that reaches those parts; `past()`, the materials of the plain past the border, near and far; and `patch(step, key)`, which adds a step to the shader of the ground and of all its variants (`patchLandMaterial`).
+
+## A wicker or rattan chair for a garden, a court or a terrace
+
+`wovenChair` of `geometry/props/woven-seat.js`. An armchair woven of cane, straw or plastic: its back and its arms are one wall round whoever sits in it, each strand before one upright and behind the next.
+
+```js
+import { GeometryBuilder } from 'roamwright';
+import { wovenChair } from 'roamwright/geometry/props/woven-seat.js';
+
+wovenChair(new GeometryBuilder(), { cane: 0x7a5836, cushion: 0xd8cfb8 });
+```
 
 ## A windlass, a rope, a hook with its load or a counterweight for a machine of my own
 
@@ -11510,6 +11588,17 @@ scene.add(ships.buildShip(SHIP_PRESETS.cog).group);
 ```
 
 **Gives back:** The material; its `uTex` texture is its own. **Shown by:** [istanbul-1580/harbour.js](../../examples/istanbul-1580/harbour.js), [small-world-life.js](../../examples/small-world-life.js).
+
+## Wooden slats on a wall, a screen or a fence of slats, a lining of battens
+
+`slatPanel` of `geometry/props/slat-parts.js`. Slats of wood in a row, on a wall, before a window or by themselves to part a room: narrow or broad, upright or lying.
+
+```js
+import { GeometryBuilder } from 'roamwright';
+import { slatPanel } from 'roamwright/geometry/props/slat-parts.js';
+
+slatPanel(new GeometryBuilder(), { wide: 4, high: 2.6, wood: 0xb07a45 }); // before a dark board, on the wall behind it
+```
 
 ## Woods and meadows with ragged edges, that leave farms and hamlets free
 

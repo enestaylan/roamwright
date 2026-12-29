@@ -224,9 +224,11 @@ export function furnish(room, name, { x = 0, y = 0, z = 0, yaw = 0, on, bars, ..
   return joints;
 }
 
-// Where people sit on a thing: at every joint of its parts called `seat` or `seats`, with the height of the board to write on, where it has one.
+// Where people sit on a thing: at every joint of its parts called `seat` or `seats`, and on top of what is its `seat` and has no such joint, as a stool's; with
+// the height of the board to write on, where it has one.
 function seatsOf(joints, thing) {
-  const parts = Object.values(joints).flat(),
+  const sat = [joints.seat ?? []].flat().map(part => (part.seat || part.seats ? part : { seat: part.top })),
+    parts = [...Object.entries(joints).flatMap(([name, part]) => (name === 'seat' ? [] : part)), ...sat],
     board = joints.arm?.top ? corner.setFromMatrixPosition(joints.arm.top.at).y : 0;
   return parts
     .flatMap(part => [part?.seat, ...(Array.isArray(part?.seats) ? part.seats : [])])
