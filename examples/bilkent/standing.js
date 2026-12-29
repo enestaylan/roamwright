@@ -11,13 +11,14 @@ import { HOUSES } from './data/houses.js';
 import { furniture } from './furnished.js';
 import { crossings, doorsOfCampus } from './ground.js';
 import { PLAIN } from './outskirts.js';
-import { openGround, plantedPlaces } from './planting-places.js';
+import { plantedPlaces } from './planting-places.js';
 import { ROUNDED } from './things.js';
 
 /** The seed of all that grows and stands there. */
 export const SEED = 11;
 
-const GROUND_COVER = new Set(['bunchGrass', 'thistle', 'yarrow', 'ivyMat']), // which one walks through
+const HARD = new Set(['asphalt', 'flags', 'setts', 'granite', 'concrete', 'tile', 'drain']),
+  GROUND_COVER = new Set(['bunchGrass', 'thistle', 'yarrow', 'ivyMat']), // which one walks through
   TRUNK = 0.5, // metres about a tree's middle which nobody walks through
   BUSH = 0.55,
   TREE_NUMBERS = 5, // of each in the list of trees
@@ -37,14 +38,15 @@ export const isOutside = (x, z) => houseAt(x, z) < 0;
  *   them bars the way; `trees`, `pits` and `low` as `plantedPlaces` tells them; `blocks`: all of it as `createPlacePeople` takes it.
  */
 export function standingOn({ surfaceAt, groundAt }) {
-  const crossed = crossings(),
-    furnished = furniture({ standing: ROUNDED, crossings: crossed, isFree: openGround({ surfaceAt }) }),
+  const isOpen = (x, z) => isOutside(x, z) && !HARD.has(surfaceAt(x, z)),
+    crossed = crossings(),
+    furnished = furniture({ standing: ROUNDED, crossings: crossed, isFree: isOpen }),
     clear = [
       ...[...furnished, ...ROUNDED].map(({ x, z }) => ({ x, z, r: 2 })),
       ...crossed.map(({ x, z }) => ({ x, z, r: 7 })),
       ...doorsOfCampus().map(({ x, z, nx, nz }) => ({ x: x + nx * 2.2, z: z + nz * 2.2, r: 3.6 })),
     ],
-    { trees, pits, low } = plantedPlaces({ surfaceAt, heightAt: groundAt }, { seed: SEED, clear }),
+    { trees, pits, low } = plantedPlaces({ surfaceAt, heightAt: groundAt }, { isOpen, seed: SEED, clear }),
     solids = solidsOfRows(furnished, { heightAt: groundAt }),
     rounds = (rows, numbers, r) =>
       Array.from({ length: rows.length / numbers }, (_, i) => ({ x: rows[i * numbers], z: rows[i * numbers + 2], r }));

@@ -7,8 +7,7 @@ import { readMapLine } from '../geometry/maps/map-features.js';
 import { plans } from '../examples/bilkent/buildings.js';
 import { MAIN_WALK, SINGLES_IN_PITS } from '../examples/bilkent/data/planting.js';
 import { campusGround } from '../examples/bilkent/ground.js';
-import { openGround } from '../examples/bilkent/planting-places.js';
-import { standingOn } from '../examples/bilkent/standing.js';
+import { isOutside, standingOn } from '../examples/bilkent/standing.js';
 
 const land = layCountry(campusGround(plans)),
   standing = standingOn({ surfaceAt: land.surfaceAt, groundAt: land.heightAt }),
@@ -37,7 +36,8 @@ test('along the main walk a tree stands on either side of whoever goes there, an
 });
 
 test('a tree stands on open ground or in a square of earth, a shrub on open ground or in such a square', () => {
-  const isOpen = openGround(land),
+  const paved = new Set(['asphalt', 'flags', 'setts', 'granite', 'concrete', 'tile', 'drain']),
+    isOpen = (x, z) => isOutside(x, z) && !paved.has(land.surfaceAt(x, z)),
     isInPit = ({ x, z }) => pits.some(pit => Math.hypot(pit.x - x, pit.z - z) < 0.01);
   assert.ok(pits.length > 8);
   for (const [line] of Object.values(SINGLES_IN_PITS))

@@ -32,7 +32,7 @@ import {
   WOOD,
 } from './data/planting.js';
 import { PRECINCT } from './levels.js';
-import { PLAIN, ROUND_ROADS } from './outskirts.js';
+import { ROUND_ROADS } from './outskirts.js';
 import { views } from './place.js';
 import { classOf } from './road-looks.js';
 import { LOT_TREES } from './roads.js';
@@ -52,7 +52,6 @@ const { forms: FORMS, pick: formOf } = treeForms(
   PIT = 0.95, // metres from a trunk in the paving to where nothing but its setts may lie, and
   LEVEL = 0.2, // how much higher or lower they may be there
   CROWN = 2.7, // metres from a wall within which no tree stands
-  HARD = new Set(['asphalt', 'flags', 'setts', 'granite', 'concrete', 'tile', 'drain']),
   ROUND = Array.from({ length: 8 }, (_, i) => [Math.cos((i * Math.PI) / 4), Math.sin((i * Math.PI) / 4)]);
 
 export { FORMS };
@@ -67,17 +66,6 @@ const isNear = line => line.some(([x, z]) => Math.hypot(x + 30, z - 60) < SEEN),
     const line = polygonArea(points) < 0 ? [...points].reverse() : points;
     return { line: [...line, line[0]], width: 0 };
   });
-
-/**
- * Where something may grow: on no paving and in no house.
- *
- * @param {{ surfaceAt: (x: number, z: number) => string }} land The ground laid, a page's or a worker's.
- * @returns {(x: number, z: number) => boolean}
- */
-export function openGround(land) {
-  const houseAt = createOutlineField([...outlines, ...PLAIN.map(({ points }) => points)]);
-  return (x, z) => houseAt(x, z) < 0 && !HARD.has(land.surfaceAt(x, z));
-}
 
 const isClearOf = field => (x, z, away) => field(x, z) < 0 && ROUND.every(([dx, dz]) => field(x + dx * away, z + dz * away) < 0);
 
@@ -243,12 +231,11 @@ function lowPlaces(isOpen, seed, clear = []) {
  * All of it, ready to be stood.
  *
  * @param {{ heightAt: (x: number, z: number) => number, surfaceAt: (x: number, z: number) => string }} land The ground laid (`layCountry`).
- * @param {{ seed: number, clear: { x: number, z: number, r: number }[] }} told `clear` as {@link treePlaces} takes it.
+ * @param {{ isOpen: (x: number, z: number) => boolean, seed: number, clear: { x: number, z: number, r: number }[] }} told Where something may grow, and what nothing grows near.
  * @returns {{ trees: Float32Array, pits: { x: number, y: number, z: number, down: number }[], low: { names: string[], rows: Float32Array }[] }} `pits` where the paving is open round a tree, `low` the beds as `createPlantBeds` stands them, one for each of the engine's plants.
  */
-export function plantedPlaces(land, { seed, clear }) {
-  const isOpen = openGround(land),
-    inPits = pitPlaces(land, seed, clear),
+export function plantedPlaces(land, { isOpen, seed, clear }) {
+  const inPits = pitPlaces(land, seed, clear),
     beds = new Map(),
     random = mulberry32(seed + 77);
   const atFeet = inPits.map(({ x, z }) => ({ x, z, kind: 'ivy', size: 0.42 + 0.14 * random(), turn: 6 * random() }));
