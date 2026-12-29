@@ -2,7 +2,12 @@
  * A house kit's slender towers: a minaret or a spire tower (town-minaret.js) built in place of a house, so a town's quarter draws it
  * in detail near the viewer and the caller's far parts stand in for it beyond. Worker-safe.
  *
+ * ```js
+ * const { minaret } = createKitTowers({ U: createUnitShapes() });
+ * ```
+ *
  * @level whole
+ * @need a slender tower or a minaret among a town's houses
  * @module
  */
 

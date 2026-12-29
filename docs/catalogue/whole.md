@@ -338,6 +338,10 @@ Level 3 of 6; made of: [Parts](part.md); goes into: [Groups and places](place.md
 
 `createFishShoal` of `rendering/animals/fish-shoal.js`: [its smallest example](rendering-animals.md#a-shoal-of-small-fish-that-swims-along-a-path).
 
+## A slender tower or a minaret among a town's houses
+
+`createKitTowers` of `geometry/towns/house-kit-towers.js`: [its smallest example](geometry-towns-g-l.md#a-slender-tower-or-a-minaret-among-a-towns-houses).
+
 ## A small boat of today: a dinghy, a fishing boat, a launch with an awning
 
 `layWorkBoat` of `geometry/vehicles/work-boat.js`: [its smallest example](geometry-vehicles.md#a-small-boat-of-today-a-dinghy-a-fishing-boat-a-launch-with-an-awning).
@@ -553,6 +557,10 @@ Level 3 of 6; made of: [Parts](part.md); goes into: [Groups and places](place.md
 ## Gulls, pigeons or crows that stand on the roofs of a town
 
 `perchesOnRoofs` of `geometry/towns/roof-perches.js`: [its smallest example](geometry-towns-m-r.md#gulls-pigeons-or-crows-that-stand-on-the-roofs-of-a-town).
+
+## Houses burnt out: broken walls, black beams, a roof half gone
+
+`createCharredForms` of `geometry/towns/house-kit-charred.js`: [its smallest example](geometry-towns-g-l.md#houses-burnt-out-broken-walls-black-beams-a-roof-half-gone).
 
 ## How an oak or a cedar grows, in numbers, to make another tree from
 

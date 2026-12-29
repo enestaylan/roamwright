@@ -255,6 +255,17 @@ const [deck, half] = [lines.deck(2), lines.half(2)]; // two metres aft of her mi
 
 **Gives back:** deck(z) the deck's height, top(z) the rail's, sheer(z) the height of the fair line her planks run up to (the rail where no castle stands on it; under a castle it sweeps up higher than the castle's own rail does), half(z) half her breadth, keel(z) the keel's depth, frame(z, u) a point [x, y, z] of her starboard side from the keel (u 0) to the rail (u 1), uAt(z, y) the u of a height, inner(z, y) half her breadth inside her planking at a height, strakes(z) the heights at which her strakes lie on the frame at z: a function of a strake's share of the way round her side from keel (0) to sheer (1), so that every strake narrows toward her ends as her side does.
 
+## Planks, beams and a keel whose grain runs along the wood
+
+`TimberBuilder` of `geometry/ships/ship-timber.js` ([Matter and motion](matter.md)). Timber as a shipwright works it, for the ship kit: a builder that notes which way the grain of every piece runs, boards between four corners, and timbers swept along a curve (keel, stem, wales, rails) in one piece rather than in straight lengths. What the builder notes is read by the timber surface (rendering/materials/timber-surface.js), which draws grain, seams and fastenings by it; any other material leaves it unread. Plain arrays, for workers and the page alike.
+
+```js
+import { TimberBuilder, sweepTimber } from 'roamwright/geometry/ships/ship-timber.js';
+
+const timbers = new TimberBuilder();
+sweepTimber(timbers, [[0, 0, -6], [0, -0.4, 0], [0, 0.6, 6]], { breadth: 0.24, depth: 0.3, colour: [0.3, 0.2, 0.12] });
+```
+
 ## Shields along a ship's side, or a beast's head carved on her stem
 
 `hungShields` of `geometry/ships/ship-war-gear.js` ([Parts](part.md)). What a ship of war shows on her outside, each a part: the shields of her crew hung along her sides, and the carved head of a beast on her stem.
@@ -325,10 +336,6 @@ const spec = { ...SHIP_PRESETS.cog, brace: braceFor(0, { x: 1, z: -1 }) }; // th
 ```
 
 **Gives back:** A spec's `brace`, radians: above 0 with the starboard yardarms hauled aft, for a wind over her port side.
-
-## Public, without an example yet
-
-- `geometry/ships/ship-timber.js`: Timber as a shipwright works it, for the ship kit: a builder that notes which way the grain of every piece runs, boards between four corners, and timbers swept along a curve (keel, stem, wales, rails) in one piece rather than in straight lengths.
 
 ## Inner parts that several share
 

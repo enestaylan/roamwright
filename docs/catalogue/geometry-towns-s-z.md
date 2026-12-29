@@ -627,6 +627,22 @@ windingStair(into, { up: 0.1, high: 13, turns: 3.6, metal: 0xad8f6f }); // it ha
 windingStair(into, { wide: 3, high: 5.6, turns: 1.7, pierced: true, above: 1.2, metal: 0x34302e }); // of iron gratings, up through a floor
 ```
 
+## A skyscraper that steps back as it rises
+
+`massesOf` of `geometry/towns/tower-masses.js` ([Parts](part.md)). How a tower is put together: a foot that fills its lot, parts that step back as they rise, a shaft with its corners cut, small steps under its top, and the storeys that hold its machines, behind louvres. What a rule leaves open is drawn by the house's own seed. Worker-safe.
+
+```js
+import { massesOf } from 'roamwright/geometry/towns/tower-masses.js';
+
+const footprint = [[0, 0], [60, 0], [60, -50], [0, -50]], sides = ['street', 'street', 'street', 'street'];
+// set back four times on the lower half, its corners notched, three small steps at its top
+massesOf({ footprint, sides, height: 160 }, { foot: [24, 36], steps: [4, 4], inset: [3, 5], by: 0.55, corners: 'notch', cut: 4, cap: { steps: 3, high: 5, inset: 1.8 } }, 7);
+// one shaft with two storeys of louvres every sixty metres and at its top
+massesOf({ footprint, sides, height: 210 }, { plant: { every: 60, high: 8 } }, 7);
+```
+
+**Gives back:** From the foot up. `front`: how this part's fronts are built where they are not as the house's; `joined`: whether the next goes on from it without a roof between.
+
 ## A stack of logs, or the blocks and shores under a ship on the slip
 
 `logStack` of `geometry/towns/timber-yard-parts.js` ([Parts](part.md)). What lies in a timber yard and on a building slip: logs stacked on bearers, sorted by length, and the blocks and shores that hold a hull upright while it is planked. Each stands on its joint and is built into a house's site (`houseKit.site`). Worker-safe.
@@ -1047,6 +1063,18 @@ timberJetty(into, { bays: 4 }); // out over the water to +z
 timberJetty(into, { aside: 20, bays: 1, lost: 3, water: 1.8 });
 ```
 
+## An avenue, a side street, a lane or a quay with lanes, pavements and trees of the right width
+
+`streetLine` of `geometry/towns/street-kinds.js` ([Groups and places](place.md)). The kinds of street a town of today has, as rows of numbers, and how a line of a street plan is read with them. A world adds rows of its own or changes one for a single street.
+
+```js
+import { streetLine } from 'roamwright/geometry/towns/street-kinds.js';
+
+const street = streetLine({ kind: 'lane', points: [[0, 0], [80, 10]] });
+```
+
+**Gives back:** The line with every property of its kind, `half` (half its carriageway, metres) and `walks` (`[left, right]`, the widths of its pavements).
+
 ## An inn about a court, with a great gate, arcades and rooms on two floors
 
 `createCourtyardInn` of `geometry/towns/town-courtyard-inn.js` ([Groups and places](place.md)). Fortified courtyard inn (caravanserai / roadhouse): square crenellated brick enclosure with round corner towers and mid-wall half-round towers, monumental recessed pointed-arch portal gateway, two-storey interior domed room ranges fronted by pointed-arch arcades, lit room doorways, entry steps and walkable decks, arcade lanterns, court well and caravan loads. Worker-safe.
@@ -1144,6 +1172,18 @@ wall([10, 10], [40, 10], 1.1); // from one place to another, a metre and a bit h
 ```
 
 **Gives back:** `cells` by key; `batch(x, z)` the cell a place lies in, made on first use; `wall(a, b, height)` lays a wall from `a` to `b` (`[x, z]`) into the cell its middle lies in and returns its foot.
+
+## Houses with gabled roofs that keep their look far away
+
+`PITCHED_DEFAULTS` of `geometry/towns/town-pitched.js` ([Groups and places](place.md)). A pitched district's defaults and the far version of its houses, apart from the town's houses (town-houses.js) that read them. Worker-safe.
+
+```js
+import { PITCHED_DEFAULTS } from 'roamwright/geometry/towns/town-pitched.js';
+
+const { hip } = PITCHED_DEFAULTS; // how often a roof is hipped, unless a district says so
+```
+
+**In `PITCHED_DEFAULTS`:** `hip`, `turn`, `dome`, `flat`, `round`, `roundDome`, `chimney`, `timber`, `rubble`, `stoneDome`, `domeOver`, `hipOver`, `pitch`, `roofs`, `rubbleWalls`.
 
 ## Ivy, a vine or a creeper on a wall, a fence or a tower in a town of today
 
@@ -1397,6 +1437,24 @@ gateCamp(town, mulberry32(42), plan.gates[0]); // tents, stalls and fires along 
 
 - `geometry/towns/town-midden.js`: A town's midden: heaps of ash and tipped earth, sherds and bones strewn over them.
 
+## White lines, crossings, parking bays and manholes on a street
+
+`parkingBays` of `geometry/towns/street-markings.js` ([Groups and places](place.md)). What is painted on a street and let into it: the line between the two ways, lane lines, crossings with their stop lines, bays for standing cars, gullies along the kerbs and manhole covers. Thin faces for a material that lifts them off the road (`rendering/towns/city-material.js`, `decal`). Worker-safe.
+
+```js
+import { CityFaces } from 'roamwright/geometry/builder/city-surface.js';
+import { groundAt } from 'roamwright/geometry/towns/city-footing.js';
+import { markStreet, parkingBays } from 'roamwright/geometry/towns/street-markings.js';
+import { planStreets } from 'roamwright/geometry/towns/street-plan.js';
+
+const { legs } = planStreets({ lines: [{ kind: 'street', points: [[-90, 0], [90, 0]] }] }),
+  faces = new CityFaces();
+markStreet(faces, legs[0], { heightAt: groundAt });
+const bays = parkingBays(legs[0]);
+```
+
+**Gives back:** Where the first begins, metres along the street; how many there are on each side and how long each is; and how far their middle is from that of the street, metres.
+
 ## Whole houses for the plots of a town: storeys, colours, domes and roof rooms
 
 `createTownHouses` of `geometry/towns/town-houses.js` ([Groups and places](place.md)). Planned-town house-spec synthesis and far-block assembly: turns surveyed town lots into full house specifications (storeys, render, brick, domes, wind towers, roof rooms, drying shades, sleeping galleries, frontage profiles, party-wall heights, outside stairs and foundation depths), emits matching distant instanced blocks, registers box colliders, and supports standalone placed houses. A district is a dry land's flat-roofed courtyard quarter, or, where its style names `pitched`, a wet land's quarter of gabled and hipped houses under tile or slate. Worker-safe.
@@ -1413,13 +1471,20 @@ const spec = houses.shapeHouse({ w: 10, d: 12, faces: 'street', district: 'defau
 
 **Gives back:** `shapeHouse`, `dressFrontage`, `dressRoof`, `covers`, `farHouse`, `raiseHouse`, `placeHouse`, `standingHouse`, `raiseHouses`.
 
-## Public, without an example yet
+## Windows of a house that are not all alike: some shuttered, some lit, some boarded up
 
-- `geometry/towns/street-kinds.js`: The kinds of street a town of today has, as rows of numbers, and how a line of a street plan is read with them.
-- `geometry/towns/street-markings.js`: What is painted on a street and let into it: the line between the two ways, lane lines, crossings with their stop lines, bays for standing cars, gullies along the kerbs and manhole covers.
-- `geometry/towns/tower-masses.js`: How a tower is put together: a foot that fills its lot, parts that step back as they rise, a shaft with its corners cut, small steps under its top, and the storeys that hold its machines, behind louvres.
-- `geometry/towns/town-pitched.js`: A pitched district's defaults and the far version of its houses, apart from the town's houses (town-houses.js) that read them.
-- `geometry/towns/window-dress.js`: A house's windows chosen from its own seed, one choice to each window by where it is (face, storey, bay) and what is chosen (a salt), the same in the detailed house (JavaScript) and in its far version's painted facade (GLSL): which windows a face leaves out, their sizes, shutters, screens, bars, curtains and which burn at night.
+`dressKey` of `geometry/towns/window-dress.js` ([Parts](part.md)). A house's windows chosen from its own seed, one choice to each window by where it is (face, storey, bay) and what is chosen (a salt), the same in the detailed house (JavaScript) and in its far version's painted facade (GLSL): which windows a face leaves out, their sizes, shutters, screens, bars, curtains and which burn at night. Both sides hash 32-bit integers the same way (Math.imul and >>> wrap as GLSL's uint does) and compare whole numbers, so a far house shows exactly the windows its detailed version builds, at every distance and quality. Worker-safe: no Three.js and no page.
+
+```js
+import { DRESS_SALT, dressKey, dressRoll } from 'roamwright/geometry/towns/window-dress.js';
+
+const key = dressKey(41);
+const roll = dressRoll(key, 0, 1, 2, DRESS_SALT.skip); // the front's first floor, its third window: 0 to 255
+```
+
+**Gives back:** 0..16777215.
+
+**In `DRESS_SALT`:** `skip`, `sideSkip`, `woodSkip`, `width`, `height`, `lit`, `warm`, `screen`, `bars`, `shut`, `curtain`, `curtainWidth`, `cloth`, `inner`, `innerSide`, `litPick`, `door`, `shop`, `board`.
 
 ## Inner parts that several share
 

@@ -35,6 +35,19 @@ import { mulberry32 } from 'roamwright/math/numbers/random.js';
 buildRuinWall(into, mulberry32(4), { ax: 6, az: -4, bx: 10, bz: 4, tall: 2.4, ground: groundAt });
 ```
 
+## A country road or a footpath worn into the ground
+
+`roadRibbon` of `geometry/towns/road-ribbon.js` ([Parts](part.md)). An earth road as a strip that lies on the ground.
+
+```js
+import { groundAt } from 'roamwright/geometry/towns/city-footing.js';
+import { roadRibbon } from 'roamwright/geometry/towns/road-ribbon.js';
+
+const ribbon = roadRibbon({ pts: [[0, 0], [40, 6], [90, 0]], w: 4 }, { ground: groundAt, soil: () => [0.2, 0.15, 0.1], verge: () => [0.12, 0.14, 0.06], wear: () => 1 });
+```
+
+**Gives back:** `position` and `normal` (up) by threes; `color` by fours (`r, g, b, coverage`); `road` by fours (`offset across in metres, metres along, half the travelled width, crown`); `verge` by threes; and the triangles' indices, wound to face up.
+
 ## A crater in the ground, or a boulder that fell and burst
 
 `buildCraterBowl` of `geometry/towns/ruins-crater.js` ([Parts](part.md)). Impact crater bowls and shattered fallen boulders: high-resolution crater surfaces with thrown subsoil lips and rim stones blended cleanly into sloped ground, plus shattered boulder clusters with surrounding rock aprons. Pure geometry assembly into `GB` builders; worker-safe.
@@ -320,6 +333,19 @@ seatTiers(into, { rings: [5, 7, 9, 11], rise: 0.45 }); // three tiers round a fl
 post(into, { ring: 24, ahead: 11, high: 6, wide: 0.6, round: true });
 staveCone(into, { up: 6, wide: 24, hole: 2.4, pitch: 0.6 });
 ```
+
+## A row of columns before a temple or a palace
+
+`plainColumn` of `geometry/towns/portico.js` ([Parts](part.md)). Columns and porticoes: a column as a stack of drums (a base, a shaft, a capital) and a square abacus, and a colonnade, a row of such columns along one axis of a frame with the beams it carries laid over their tops (an entablature, a cornice, the portico's roof back to its hall). The stylobate or podium under them, and the stairs up to it, stay the caller's: they differ by building. Built into any builder with `add(geometry, color, matrix)` and `box(x, y, z, w, h, d, color)` (y the bottom), in a frame of `u` across, `y` up and `v` along, placed at (u, y, -v). Worker-safe (no DOM or WebGL).
+
+```js
+import { columnStack, plainColumn } from 'roamwright/geometry/towns/portico.js';
+
+const parts = plainColumn(0.7, 5);
+columnStack(into, 0, 0, 0, { parts, color: [0.6, 0.56, 0.48] });
+```
+
+**Gives back:** The drums, from the foot up.
 
 ## A rubbish tip, a broken wheel, a path of flagstones, an old road's broken paving, a kerb round a lawn, a street's cobbles or a burial mound beside a house
 
@@ -701,6 +727,20 @@ openGraves(into, { aside: -60, count: 9, stones: { none: 1 }, cairn: 1, apart: 3
 
 **Shown by:** [istanbul-1580/town.js](../../examples/istanbul-1580/town.js).
 
+## Pots, crates, brooms and lanterns at the doors of a street's houses
+
+`placeThings` of `geometry/towns/quarter-things.js` ([Groups and places](place.md)). What stands in the streets of a quarter whose ground is the world's own: what a world puts there row by row, and lanterns on the walls of its houses, as the fittings and pieces `createCityQuarterView` draws. The sister of `planFittings`, which furnishes a plan of streets with kerbs. Worker-safe.
+
+```js
+import { groundAt } from 'roamwright/geometry/towns/city-footing.js';
+import { placeThings } from 'roamwright/geometry/towns/quarter-things.js';
+import { mulberry32 } from 'roamwright/math/numbers/random.js';
+
+const { items, pieces } = placeThings([{ kind: 'crate', x: 2, z: 1 }], { heightAt: groundAt, random: mulberry32(3) });
+```
+
+**Gives back:** The things as fittings, and the squares they are drawn by.
+
 ## Reed walls and thatch for a hut
 
 `reedWall` of `geometry/towns/reed-parts.js` ([Parts](part.md)). The parts of a hut of reeds: walls of bundled reeds bound with withies on a low bank of earth, and a roof of thatch in layers. Parts of a house as those of house-parts.js. Worker-safe.
@@ -872,6 +912,18 @@ const { walls, herds } = planPaddocks(spec, townFrame({ id: 'town', plan, x: 0, 
 
 **Gives back:** `walls` its lengths of wall; `fields` how many fields there are; `herds` by build, each a pen for `penFlocks` (motion/herds/pen-flocks.js) (`{ x, y, z, animals }`, an animal `[x, y, z, yaw, size, coat, grazing]`), with `room` to each animal for its collider.
 
+## Walls along both sides of a river through a town
+
+`riverWalls` of `geometry/towns/river-walls.js` ([Parts](part.md)). Where a river's walls stand: the feet of the two walls of a river laid out by `createLandWaters`, either side of its line, for a world to stand a rock face on each where its terrain's cells are too coarse for a sheer face (a gorge).
+
+```js
+import { riverWalls } from 'roamwright/geometry/towns/river-walls.js';
+
+const [left, right] = riverWalls({ line: [[0, -100], [10, 0], [0, 100]], mouthT: 1 }, 14);
+```
+
+**Gives back:** The two walls' feet.
+
 ## Washing, a solar water heater, a table under a cloth and pots of plants on a flat roof
 
 `washingLine` of `geometry/towns/roof-life.js` ([Parts](part.md)). What people keep on a flat roof they live under: a line of washing between two posts, the sun's own boiler with its tank and panels, a table with chairs under a cloth, pots of plants, and the patches where its covering was mended. Each stands round the origin of a frame on the roof; `buildRoofThing` (city-roof-things.js) takes them by name, and a style's `onRoof` says how often a house has each. Worker-safe.
@@ -892,13 +944,6 @@ console.log(full.walls.position.length > empty.walls.position.length); // true
 const walls = new CityFaces().place({ x: 0, y: 0, z: 5, ax: 1, az: 0, nx: 0, nz: 1 });
 washingLine({ walls, dress: { seed: 1 }, level: LEVEL.near }, 0.6);
 ```
-
-## Public, without an example yet
-
-- `geometry/towns/portico.js`: Columns and porticoes: a column as a stack of drums (a base, a shaft, a capital) and a square abacus, and a colonnade, a row of such columns along one axis of a frame with the beams it carries laid over their tops (an entablature, a cornice, the portico's roof back to its hall).
-- `geometry/towns/quarter-things.js`: What stands in the streets of a quarter whose ground is the world's own: what a world puts there row by row, and lanterns on the walls of its houses, as the fittings and pieces `createCityQuarterView` draws.
-- `geometry/towns/river-walls.js`: Where a river's walls stand: the feet of the two walls of a river laid out by `createLandWaters`, either side of its line, for a world to stand a rock face on each where its terrain's cells are too coarse for a sheer face (a gorge).
-- `geometry/towns/road-ribbon.js`: An earth road as a strip that lies on the ground.
 
 ## Inner parts that several share
 

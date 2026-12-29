@@ -95,6 +95,33 @@ const { ashlar, roofTiles } = createSurfaceTextures({ noise: createNoise(7), has
 const pixels = fillPixels({ size: 64, make: ashlar });
 ```
 
+## Number plates, house numbers and line numbers without a font
+
+`letterTexels` of `math/textures/letter-texels.js` ([Matter and motion](matter.md)). Capitals and figures as a small picture of distances, each drawn with a few strokes: for number plates, line numbers and other short lettering that a shader sets itself. Worker-safe.
+
+```js
+import { LETTERS, letterTexels } from 'roamwright/math/textures/letter-texels.js';
+
+const { data, width, height } = letterTexels(); // one byte a texel: over 128 is on a stroke
+LETTERS.indexOf('7'); // the cell of that figure, counted along the rows from the lowest
+```
+
+**Gives back:** One byte a texel, the lowest row first: 128 on a stroke's edge, more on it.
+
+## Stone, plaster, planks and tiles for buildings, painted off the page
+
+`buildingTextureFills` of `math/textures/building-textures.js` ([Matter and motion](matter.md)). The tiles of what is built, as fills by name: cut stone, rubble, plaster, planks, roof tiles, a timber's grain and woven cloth. A worker paints them (`fillPixels`), or the page itself where there is none.
+
+```js
+import { buildingTextureFills } from 'roamwright/math/textures/building-textures.js';
+import { fillPixels } from 'roamwright/math/textures/surface-textures.js';
+
+const fills = buildingTextureFills({ seed: 4 }),
+  pixels = fillPixels(fills.rubble); // four bytes a texel, 512 a side
+```
+
+**Gives back:** Each with its `size` in texels, what `make`s it, and its `cost` beside an ordinary job's, as `createTextureFills` takes them.
+
 ## The noise my sky's clouds are made of
 
 `createCloudTextures` of `math/textures/cloud-textures.js` ([Matter and motion](matter.md)). The two tiles a sky's clouds are cut from, worked out in code: a flat field of cover and a block of billows for volumetric clouds.
@@ -150,11 +177,6 @@ const pixels = fillPixels({ size: 64, make: weave });
 ```
 
 **Gives back:** Each fill is called as `fill(u, v, out)` and writes bytes from 0 to 255.
-
-## Public, without an example yet
-
-- `math/textures/building-textures.js`: The tiles of what is built, as fills by name: cut stone, rubble, plaster, planks, roof tiles, a timber's grain and woven cloth.
-- `math/textures/letter-texels.js`: Capitals and figures as a small picture of distances, each drawn with a few strokes: for number plates, line numbers and other short lettering that a shader sets itself.
 
 ## Inner parts that several share
 

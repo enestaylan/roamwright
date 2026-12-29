@@ -562,6 +562,10 @@ Level 4 of 6; made of: [Wholes](whole.md); goes into: [A world](world.md). [All 
 
 `layVillage` of `geometry/towns/village-layout.js`: [its smallest example](geometry-towns-s-z.md#a-village-strung-along-its-road-with-yards-carts-and-shade-trees).
 
+## A village's houses along its roads, each with its front to the road
+
+`standHousesAlong` of `geometry/towns/house-plots.js`: [its smallest example](geometry-towns-g-l.md#a-villages-houses-along-its-roads-each-with-its-front-to-the-road).
+
 ## A visitor who asks at a doorway to go out by it
 
 `createRoomExits` of `motion/rooms/room-exits.js`: [its smallest example](motion-rooms.md#a-visitor-who-asks-at-a-doorway-to-go-out-by-it).
@@ -637,6 +641,10 @@ Level 4 of 6; made of: [Wholes](whole.md); goes into: [A world](world.md). [All 
 ## An army's camp with its lines of tents, its cookfires and its rampart, in props of my own
 
 `createCampLines` of `rendering/props/camp-lines.js`: [its smallest example](rendering-props.md#an-armys-camp-with-its-lines-of-tents-its-cookfires-and-its-rampart-in-props-of-my-own).
+
+## An avenue, a side street, a lane or a quay with lanes, pavements and trees of the right width
+
+`streetLine` of `geometry/towns/street-kinds.js`: [its smallest example](geometry-towns-s-z.md#an-avenue-a-side-street-a-lane-or-a-quay-with-lanes-pavements-and-trees-of-the-right-width).
 
 ## An inn about a court, with a great gate, arcades and rooms on two floors
 
@@ -922,6 +930,10 @@ Level 4 of 6; made of: [Wholes](whole.md); goes into: [A world](world.md). [All 
 
 `planHomes` of `geometry/towns/home-rows.js`: [its smallest example](geometry-towns-g-l.md#houses-along-my-roads-without-saying-where-each-stands).
 
+## Houses with gabled roofs that keep their look far away
+
+`PITCHED_DEFAULTS` of `geometry/towns/town-pitched.js`: [its smallest example](geometry-towns-s-z.md#houses-with-gabled-roofs-that-keep-their-look-far-away).
+
 ## How far any place lies from a town's wall or a lake's shore
 
 `polyField` of `geometry/ground/outline-grid.js`: [its smallest example](geometry-ground.md#how-far-any-place-lies-from-a-towns-wall-or-a-lakes-shore).
@@ -1001,6 +1013,10 @@ Level 4 of 6; made of: [Wholes](whole.md); goes into: [A world](world.md). [All 
 ## Mountains with gullies, broken crests and scree at their foot
 
 `carveFlanks` of `geometry/land/carved-flanks.js`: [its smallest example](geometry-land-a-f.md#mountains-with-gullies-broken-crests-and-scree-at-their-foot).
+
+## Nets and huts slung over the water between two cliffs
+
+`netPlan` of `geometry/towns/cleft-rigging.js`: [its smallest example](geometry-towns-a-f.md#nets-and-huts-slung-over-the-water-between-two-cliffs).
 
 ## No hitch when something is shown for the first time: its shader is built before
 
@@ -1089,6 +1105,10 @@ Level 4 of 6; made of: [Wholes](whole.md); goes into: [A world](world.md). [All 
 ## Porters who carry goods from the harbour, and travellers through a town's gates
 
 `giveSettlementErrands` of `motion/crowds/crowd-errands.js`: [its smallest example](motion-crowds.md#porters-who-carry-goods-from-the-harbour-and-travellers-through-a-towns-gates).
+
+## Pots, crates, brooms and lanterns at the doors of a street's houses
+
+`placeThings` of `geometry/towns/quarter-things.js`: [its smallest example](geometry-towns-m-r.md#pots-crates-brooms-and-lanterns-at-the-doors-of-a-streets-houses).
 
 ## Ranks of soldiers who march, meet the enemy and fall
 
@@ -1505,6 +1525,10 @@ Level 4 of 6; made of: [Wholes](whole.md); goes into: [A world](world.md). [All 
 ## Which house of a town catches fire when, with the wind behind it
 
 `planDistrictFire` of `runtime/towns/district-fire.js`: [its smallest example](runtime-towns.md#which-house-of-a-town-catches-fire-when-with-the-wind-behind-it).
+
+## White lines, crossings, parking bays and manholes on a street
+
+`parkingBays` of `geometry/towns/street-markings.js`: [its smallest example](geometry-towns-s-z.md#white-lines-crossings-parking-bays-and-manholes-on-a-street).
 
 ## Whole houses for the plots of a town: storeys, colours, domes and roof rooms
 

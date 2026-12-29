@@ -3,7 +3,13 @@
  * record ({@link createSightRay}), written over for the next line, so that asking thousands of them makes nothing; what it
  * meets is answered as the distance to it, or -1. Lengths are metres. Pure: no Three.js, no DOM.
  *
+ * ```js
+ * const ray = createSightRay(); // from the origin along +z until it is told otherwise
+ * const near = pointSegmentDistance([1, 1, 0], [0, 0, 0], [0, 2, 0]);
+ * ```
+ *
  * @level matter
+ * @need to know where a line of sight meets a body, a box or a triangle
  * @module
  */
 import { clamp } from '../numbers/scalar.js';

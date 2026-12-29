@@ -391,6 +391,17 @@ buildCleftHarbour(parts, cleft, { level: () => 24, ground, water: 0, look: { hut
 
 **Gives back:** The causeways, and the apron behind them, as walkable decks, each a level rectangle at (u, v) of the frame, `along` and `across` its half-length and half-width, `turn` the angle its length makes from u towards v (the yaw of a box laid along it in the kit's space, x = u and z = -v); and how many platforms the nets carry.
 
+## A harbour in a narrow crack of a cliff
+
+`createCleft` of `geometry/towns/cleft-plan.js` ([Parts](part.md)). The shape of a cleft harbour: a narrow, crooked sea inlet cut deep into a cliff-top town's ground, with no beach and no docks, its water narrowing from the mouth to the apex and a pier ledge cut into each sheer side.
+
+```js
+import { createCleft } from 'roamwright/geometry/towns/cleft-plan.js';
+
+const cleft = createCleft({ pts: [[0, -40], [0, 20], [-30, 90], [-20, 170]], width: 40 });
+const { across, outside } = cleft.measure(12, 30); // from its middle line, and out of the cut: below 0 within
+```
+
 ## A heap of casks, crates, sacks, jars or bales on a quay, in a market or beside a cart
 
 `cargoLot` of `geometry/towns/cargo-lot.js` ([Wholes](whole.md)). Goods put down in a heap by one merchant: casks, crates, sacks, jars, bales, firewood or nets, as they lie on a quay, in a market's corner, in the yard of an inn or beside a cart. Say what is in it and how much ground it has; how many there are and how they lie comes from that. Worker-safe.
@@ -504,6 +515,22 @@ buildArcadeBridge(into, frame, { ground: x => Math.min(5, -3 + Math.abs(x) * 0.1
 ```
 
 **Gives back:** The builder, and each arch's middle along the axis, clear span and springing height (for boats, lights or wear laid under it).
+
+## A modern window that shows a room, with bars, a sill and an air cooler under it
+
+`LEVEL` of `geometry/towns/city-window.js` ([Parts](part.md)). One window of a house of today at three levels of detail: its hole in the wall, the pane that shows a room, the frame with its bars, the sill and what stands over it. Worker-safe.
+
+```js
+import { LEVEL } from 'roamwright/geometry/towns/city-window.js';
+
+const near = LEVEL.near; // one of three, each with fewer parts
+```
+
+**In `LEVEL`:** `near`, `middle`, `far`.
+
+**Made of:**
+
+- `geometry/towns/city-window-head.js`: The heads of the windows of a house of today, flat or round, and what stands over them: a stone across, a border, a small roof on brackets, a gable.
 
 ## A newsstand, newspaper boxes, crowd barriers, a subway entrance, a sidewalk shed, a steam stack
 
@@ -1234,6 +1261,22 @@ moleRun(city, mulberry32(4), 0, { pts: [[0, 0], [0, -60]], top: 3 }, [0.45, 0.4,
 
 **Gives back:** `moleLight`, `mole`, `moleRun`, `seawall`.
 
+## Nets and huts slung over the water between two cliffs
+
+`netPlan` of `geometry/towns/cleft-rigging.js` ([Groups and places](place.md)). The rigging of a cleft harbour (cleft-harbour.js): broad nets slung from rim to rim over the water, and the people who live on them. Heavy hawsers cross the cut square to it at even intervals, each sagging in one curve from rim to rim, with ropes along both rims between them; the net between two hawsers is a sheet (`netSheets`) that droops further, most in the middle of the cut, to be drawn with a net texture rather than built cord by cord. On the hawsers lie plank platforms with huts of weathered boards under roofs of hides, or lean-to sheds; slack sway-lines run down from the hawsers to the mooring rings in the faces below them, and a few lines hang straight down to the water.
+
+```js
+import { CLEFT_HARBOUR_DEFAULTS } from 'roamwright/geometry/towns/cleft-harbour.js';
+import { createCleft } from 'roamwright/geometry/towns/cleft-plan.js';
+import { netPlan } from 'roamwright/geometry/towns/cleft-rigging.js';
+
+const cleft = createCleft({ pts: [[0, -40], [0, 20], [-30, 90], [-20, 170]], width: 40 }),
+  rim = cleft.edge(cleft.ledge, CLEFT_HARBOUR_DEFAULTS.faceStep);
+const { rows } = netPlan(cleft, CLEFT_HARBOUR_DEFAULTS, rim, rim.map(() => 24), 2); // the knots of each net
+```
+
+**Gives back:** Each crossing (`a` and `b` its rim points' indices) with its knots [x, y, z] in the kit's space (x = u, z = -v), and how many pieces a crossing is cut into.
+
 ## People to walk along the pavements of a real map and to cross where it says so
 
 `footWays` of `geometry/towns/foot-ways.js` ([Groups and places](place.md)). Where one goes on foot in a real town, worked out from the kerbs on its map: a way round every block, along its pavement, and the crossings that join them over the roadways. `createOpenWalkers` (motion/towns/open-walkers.js) sets people on them; a world adds lines of its own over its squares. Worker-safe.
@@ -1294,6 +1337,18 @@ windowRows(into, { at: front.at, columns: [-4.5, 0, 4.5], sills: [1.2, 5.4], arc
 leafDoor(into, { at: front.at, leaves: 2, wide: 2.2, high: 3 });
 balcony(into, { at: front.at, up: 5.2, wide: 4 });
 ```
+
+## Shops along a street of today, with lit signs, panes and awnings
+
+`divideShops` of `geometry/towns/city-shops.js` ([Parts](part.md)). The shops in the lowest storey of a house of today: panes over a low wall, a glazed door, a sign over them that may be painted, lit or of glowing tubes, an awning or a shutter; and the light all that throws on the pavement by night. What a sign says and what stands behind the panes are one trade (`shop-trades.js`). Worker-safe.
+
+```js
+import { divideShops } from 'roamwright/geometry/towns/city-shops.js';
+
+const { units } = divideShops({ dress: { seed: 4, has: { awnings: true } }, chance: () => 0.4, trades: [] }, 14, 0); // along a front of 14 m
+```
+
+**Gives back:** `entry`: the breadth left to the house's own door, 0 for none; `at`: where that begins.
 
 ## Somebody who stands or paces about a camp
 
@@ -1517,6 +1572,18 @@ isFree(-40, 60); // true
 
 **Gives back:** Whether a place is clear. **Shown by:** [times-square/towers.js](../../examples/times-square/towers.js).
 
+## Town walls with a stone core and a face of brick
+
+`isFaced` of `geometry/towns/fort-wall-face.js` ([Matter and motion](matter.md)). The facing of a town's curtain walls and towers (`fort-city-walls.js`): by default a wall is one masonry, its body, coping and merlons all in the wall's colour. A plan's `facing` builds a stone core faced in brick instead: the body stays in the wall's own colour (the brick face, drawn in the town's stone builder), while the core's dressed stone shows where a faced wall shows it, in a projecting footing course, the coping and merlons, and a string course round each tower, all in the town's grey builder. Worker-safe.
+
+```js
+import { isFaced } from 'roamwright/geometry/towns/fort-wall-face.js';
+
+const isBrick = isFaced({ facing: { core: 0x8c8474 } });
+```
+
+**Gives back:** Whether the plan's walls are a stone core faced in brick.
+
 ## What grows on each square of a wide farmland, in a byte or two
 
 `softenFieldCoverage` of `geometry/towns/field-map.js` ([Parts](part.md)). The map of a farmed land as the ground's shader reads it, a few bytes to a square: what grows there, where a path runs.
@@ -1556,15 +1623,6 @@ const yards = planBackYards({ plots, lanes }); // each { x, z, wide, deep, turn,
 ```
 
 **Shown by:** [istanbul-1580/plots.js](../../examples/istanbul-1580/plots.js), [istanbul-1580/town.js](../../examples/istanbul-1580/town.js).
-
-## Public, without an example yet
-
-- `geometry/towns/city-shops.js`: The shops in the lowest storey of a house of today: panes over a low wall, a glazed door, a sign over them that may be painted, lit or of glowing tubes, an awning or a shutter; and the light all that throws on the pavement by night.
-- `geometry/towns/city-window.js`: One window of a house of today at three levels of detail: its hole in the wall, the pane that shows a room, the frame with its bars, the sill and what stands over it.
-  - `geometry/towns/city-window-head.js`: The heads of the windows of a house of today, flat or round, and what stands over them: a stone across, a border, a small roof on brackets, a gable.
-- `geometry/towns/cleft-plan.js`: The shape of a cleft harbour: a narrow, crooked sea inlet cut deep into a cliff-top town's ground, with no beach and no docks, its water narrowing from the mouth to the apex and a pier ledge cut into each sheer side.
-- `geometry/towns/cleft-rigging.js`: The rigging of a cleft harbour (cleft-harbour.js): broad nets slung from rim to rim over the water, and the people who live on them.
-- `geometry/towns/fort-wall-face.js`: The facing of a town's curtain walls and towers (`fort-city-walls.js`): by default a wall is one masonry, its body, coping and merlons all in the wall's colour.
 
 ## Inner parts that several share
 

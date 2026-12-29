@@ -21,6 +21,19 @@ console.log(riseAt(0, -46), riseAt(0, 0)); // some 17 on its top, 0 on the plain
 
 **Gives back:** How far the rock stands over the plain there; 0 off it.
 
+## A mountain range, an escarpment or hills where I want them on a land
+
+`ellipseAxis` of `math/land/mountain-ranges-shape.js` ([Parts](part.md)). The shape of mountain relief: the figures every range, escarpment and field of hills is given, and the landforms a world lays out for them. `createMountainRanges` (`mountain-ranges.js`) builds a field from both.
+
+```js
+import { ellipseAxis } from 'roamwright/math/land/mountain-ranges-shape.js';
+
+const range = { x: 200, z: -400, rx: 900, rz: 250, axis: 0.4, h: 600, rough: 0.8 };
+const [bearing, half, wide] = ellipseAxis(range); // its long axis
+```
+
+**Gives back:** The bearing in radians from +X toward +Z, and the half-length and half-width in metres.
+
 ## A range of mountains
 
 `createMountainRanges` of `math/land/mountain-ranges.js` ([Groups and places](place.md)). Add seeded hills, ridges and escarpments to a terrain height function. `createMountainRanges` samples relief and loose rock for the same location.
@@ -54,6 +67,20 @@ const tone = bedTone(12.4 / 1.8, 5); // 12.4 m up, in beds of 1.8 m: -1 dark to 
 
 **Gives back:** From -1 to 1, nought on the average.
 
+## How high somebody stands on a bridge, a ramp or a heaped bank
+
+`rowsTop` of `math/land/row-height.js` ([Matter and motion](matter.md)). The height of a surface laid in rows of points, as a mesh is made of them, and of a deck: what a body on heaped earth, a ramp, a bank or a bridge stands on.
+
+```js
+import { deckHeight, rowsTop } from 'roamwright/math/land/row-height.js';
+
+const deck = { x: 0, z: 0, hx: 2, hz: 8, y: 3, c: 1, s: 0 };
+const height = deckHeight(deck, 1, 4);
+const bank = rowsTop([[[0, 2, 0], [4, 2, 0]], [[0, 0, 6], [4, 0, 6]]], 1, 3);
+```
+
+**Gives back:** Metres.
+
 ## Mountains and hills with gullies and spurs, as rain cuts them
 
 `cutByWater` of `math/land/water-cut.js` ([Matter and motion](matter.md)). The gullies and spurs that water cuts into a slope: they run straight down it wherever it turns, and join as they go.
@@ -80,8 +107,3 @@ const stand = approachPoint({ settlement: place, dry: (x, z) => groundAt(x, z) >
 ```
 
 **Gives back:** The stand, or null where no dry ground lies within reach.
-
-## Public, without an example yet
-
-- `math/land/mountain-ranges-shape.js`: The shape of mountain relief: the figures every range, escarpment and field of hills is given, and the landforms a world lays out for them.
-- `math/land/row-height.js`: The height of a surface laid in rows of points, as a mesh is made of them, and of a deck: what a body on heaped earth, a ramp, a bank or a bridge stands on.

@@ -88,6 +88,18 @@ const grainAt = (u, v) => tfbm(u, v, 8, 3, 11);
 
 **Shown by:** [bilkent/planting.js](../../examples/bilkent/planting.js), [galata-ground/ground.js](../../examples/galata-ground/ground.js).
 
+## Sine and cosine for thousands of beasts or leaves each frame
+
+`sinTurn` of `math/numbers/turn.js` ([Matter and motion](matter.md)). Sine and cosine by a short series, for work done for thousands of things a frame: within 0.000005 of `Math.sin` and `Math.cos`, at a fraction of their time. Angles are in whole turns (1 is once round), which is what a wave's phase mostly is already.
+
+```js
+import { sinTurn } from 'roamwright/math/numbers/turn.js';
+
+const lift = sinTurn(seconds * 0.5); // half a turn a second
+```
+
+**Gives back:** Between -1 and 1.
+
 ## The short way round from one angle, hour or phase to another
 
 `wrapRadians` of `math/numbers/periodic.js` ([Matter and motion](matter.md)). Sums on a circle: phases that run from 0 to 1 and start again, and angles, always by the shorter way round.
@@ -125,7 +137,3 @@ const height = lerp(2, 8, clamp(share, 0, 1));
 ```
 
 **Gives back:** The value, or the limit it passed. **Shown by:** [bilkent/levels.js](../../examples/bilkent/levels.js), [bilkent/world.js](../../examples/bilkent/world.js).
-
-## Public, without an example yet
-
-- `math/numbers/turn.js`: Sine and cosine by a short series, for work done for thousands of things a frame: within 0.000005 of `Math.sin` and `Math.cos`, at a fraction of their time.

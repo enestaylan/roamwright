@@ -29,6 +29,18 @@ const { sky, lamp } = bakeInteriorLightBuffers({
 - `math/light/room-bake-boxes.js`: Oriented-box occluder packing and slab ray-casting for CPU interior light baking (worker-safe).
 - `math/light/room-bake-bvh.js`: Flat binary AABB BVH over packed oriented-box occluders for CPU interior light baking (worker-safe).
 
+## Pools of light on the ground under a town's lamps, without a light for each
+
+`lampTexels` of `math/light/lamp-texels.js` ([Parts](part.md)). A town's lamps as a map of texels square to the world: each lamp's pool of light falling off with the square of the distance to its reach, added together and held to 1, as bytes. Worker-safe.
+
+```js
+import { lampTexels } from 'roamwright/math/light/lamp-texels.js';
+
+const { data, width, height } = lampTexels([0, 0, 18, 4], { reach: 9 }); // the lamps' x and z, one after another
+```
+
+**Gives back:** The map's texels (one byte each, or four, row by row from its least x and z), its size in texels, its frame `[x0, z0, 1 / width, 1 / depth]` in metres, and with `heights` what a height's byte stands for, as a share of 1: `[lowest, metres from there to the highest]`.
+
 ## The windows of a town to go dark one by one as people go to bed
 
 `litShare` of `math/light/lit-share.js` ([Parts](part.md)). The share of a town's lit windows that are lit at an hour: more as dusk deepens, fewer once the town sleeps (from about half past ten to two in the morning, down to under half), a few more again before dawn, when the early risers light theirs.
@@ -41,8 +53,29 @@ const share = litShare(1, 2 / 24); // by night, at two in the morning
 
 **Gives back:** The share of windows lit. **Shown by:** [small-world.js](../../examples/small-world.js).
 
-## Public, without an example yet
+## To know quickly whether a heavy mesh stands between the eye and a thing
 
-- `math/light/lamp-texels.js`: A town's lamps as a map of texels square to the world: each lamp's pool of light falling off with the square of the distance to its reach, added together and held to 1, as bytes.
-- `math/light/sight-bvh.js`: A tree of boxes over a mesh's triangles, for asking what a line of sight meets: `buildSightBvh` makes it, once a mesh (`growSightBvh` a little at a time), `querySightBvh` asks it.
-- `math/light/sight-rays.js`: What a line of sight meets, in numbers: rays and narrow cones against segments, capsules, boxes and triangles.
+`buildSightBvh` of `math/light/sight-bvh.js` ([Matter and motion](matter.md)). A tree of boxes over a mesh's triangles, for asking what a line of sight meets: `buildSightBvh` makes it, once a mesh (`growSightBvh` a little at a time), `querySightBvh` asks it. Of a mesh as large as a city only the triangles near the lines to be asked are kept. Pure: no Three.js, no DOM.
+
+```js
+import { buildSightBvh, querySightBvh } from 'roamwright/math/light/sight-bvh.js';
+import { createSightRay } from 'roamwright/math/light/sight-rays.js';
+
+const tree = buildSightBvh([-1, 0, 5, 1, 0, 5, 0, 2, 5]);
+const far = querySightBvh(tree, { ...createSightRay(), to: 20 }, 2); // metres, or -1
+```
+
+**Gives back:** The tree, or null when no triangle is left.
+
+## To know where a line of sight meets a body, a box or a triangle
+
+`createSightRay` of `math/light/sight-rays.js` ([Matter and motion](matter.md)). What a line of sight meets, in numbers: rays and narrow cones against segments, capsules, boxes and triangles. A ray is one record (`createSightRay`), written over for the next line, so that asking thousands of them makes nothing; what it meets is answered as the distance to it, or -1. Lengths are metres. Pure: no Three.js, no DOM.
+
+```js
+import { createSightRay, pointSegmentDistance } from 'roamwright/math/light/sight-rays.js';
+
+const ray = createSightRay(); // from the origin along +z until it is told otherwise
+const near = pointSegmentDistance([1, 1, 0], [0, 0, 0], [0, 2, 0]);
+```
+
+**Gives back:** One from the origin along +Z that reaches no distance yet.
