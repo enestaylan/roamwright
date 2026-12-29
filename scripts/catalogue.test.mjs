@@ -1,7 +1,7 @@
 // The catalogue of components: what it reads out of a module's comments, what it refuses, and the pages it writes.
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { cataloguePages, kindsOf, readComponent, silentExports, withImports } from './catalogue.mjs';
+import { cataloguePages, kindsOf, newlyOwed, publicModules, readComponent, silentExports, withImports } from './catalogue.mjs';
 
 const MODULE = `/**
  * A wheel with its {@link geometry/hub!createHub | hub}, turned by its axle.
@@ -98,17 +98,92 @@ export const STUFF = Object.freeze({ brick: 1, slate: 2 });
   assert.equal(kindsOf('export const ROUND = 1;', 'ROUND'), null);
 });
 
-test('each level has its page, and one page lists every need', () => {
-  const components = [
-      readComponent('geometry/wheel.js', MODULE),
-      readComponent('math/plain.js', '/**\n * Plain.\n * @level matter\n * @module\n */\n'),
-    ],
+const inner = (path, about, takes = '') => readComponent(path, `/**\n * ${about}\n * @level matter\n * @module\n */\n${takes}`);
+
+test('each level has its contents, each folder its examples, and one page lists every need', () => {
+  const components = [readComponent('geometry/carts/wheel.js', MODULE), inner('math/plain.js', 'Plain.')],
     pages = cataloguePages(
       components,
-      [{ name: 'cart.js', source: "import { createWheel } from 'roamwright/geometry/wheel.js';" }],
+      [{ name: 'cart.js', source: "import { createWheel } from 'roamwright/geometry/carts/wheel.js';" }],
       new Map(),
     );
-  assert.deepEqual(Object.keys(pages), ['README.md', 'matter.md', 'part.md', 'whole.md', 'place.md', 'world.md', 'page.md']);
-  assert.match(pages['README.md'], /^- \[a wheel\]\(part\.md#a-wheel\): `createWheel`$/m);
-  assert.match(pages['part.md'], /## A wheel[\s\S]*\*\*Ends:\*\* `dispose\(\)`\.[\s\S]*\[cart\.js\]\(\.\.\/\.\.\/examples\/cart\.js\)/);
+  assert.deepEqual(Object.keys(pages), [
+    ...['README.md', 'matter.md', 'part.md', 'whole.md', 'place.md', 'world.md', 'page.md'],
+    ...['geometry-carts.md', 'math.md'],
+  ]);
+  assert.match(pages['README.md'], /^children:\n {2}- geometry-carts\.md\n {2}- math\.md\n---$/m);
+  assert.match(pages['README.md'], /^- \[a wheel\]\(geometry-carts\.md#a-wheel\): `createWheel`$/m);
+  assert.match(pages['README.md'], /^- \[geometry\/carts\]\(geometry-carts\.md\): 1 component, 0 other modules$/m);
+  assert.match(
+    pages['part.md'],
+    /^## A wheel\n\n`createWheel` of `geometry\/carts\/wheel\.js`: \[its smallest example\]\(geometry-carts\.md#a-wheel\)\.$/m,
+  );
+  assert.match(
+    pages['geometry-carts.md'],
+    /## A wheel[\s\S]*\*\*Ends:\*\* `dispose\(\)`\.[\s\S]*\[cart\.js\]\(\.\.\/\.\.\/examples\/cart\.js\)/,
+  );
+});
+
+test('every module is named once: an inner part under the one component it is made for, through others too, else for itself', () => {
+  const components = [
+      readComponent('geometry/carts/wheel.js', `${MODULE}import { spoke } from './spoke.js';\nimport { nail } from './nail.js';`),
+      inner('geometry/carts/cart.js', 'A cart, with wheels. More of it.', "import {\n  nail,\n} from './nail.js';"),
+      inner('geometry/carts/spoke.js', 'One spoke (e.g. of ash) of it. And more.', "const wood = await import('./wood.js');"),
+      inner('geometry/carts/wood.js', 'Its wood.'),
+      inner('geometry/carts/nail.js', 'A nail.'),
+      inner('geometry/carts/alone.js', 'Nobody has it.'),
+    ],
+    page = cataloguePages(components, [], new Map(), new Set(['geometry/carts/cart.js']))['geometry-carts.md'];
+  assert.match(
+    page,
+    /\*\*Made of:\*\*\n\n- `geometry\/carts\/spoke\.js`: One spoke \(e\.g\. of ash\) of it\.\n- `geometry\/carts\/wood\.js`: Its wood\.\n\n## Public/,
+  );
+  assert.match(page, /## Public, without an example yet\n\n- `geometry\/carts\/cart\.js`: A cart, with wheels\.\n/);
+  assert.match(page, /that several share\n\n- `geometry\/carts\/nail\.js`: A nail\.\n- `geometry\/carts\/alone\.js`: Nobody has it\.\n$/);
+  for (const { path } of components) assert.equal(page.split(`\`${path}\``).length, 2, path);
+});
+
+test('a large folder has a page for each range of letters', () => {
+  const components = Array.from({ length: 101 }, (_, i) =>
+      readComponent(`geometry/carts/${i < 60 ? 'axle' : 'wheel'}-${i}.js`, MODULE.replace('@need a wheel', `@need wheel ${i}`)),
+    ),
+    pages = cataloguePages(components, [], new Map());
+  assert.deepEqual(Object.keys(pages).slice(7), ['geometry-carts-a-f.md', 'geometry-carts-s-z.md']);
+  assert.match(pages['part.md'], /\(geometry-carts-s-z\.md#wheel-99\)/);
+});
+
+test('a module is public when a face names it, another folder or an example takes it, or an option takes its kinds by name', () => {
+  const modules = [
+      inner('geometry/carts/face.js', 'Named.'),
+      inner('geometry/carts/taken.js', 'Taken from outside.'),
+      inner('geometry/carts/shown.js', 'Taken by an example.'),
+      inner('geometry/carts/kinds.js', 'Its kinds are an option.'),
+      inner('geometry/carts/inside.js', 'Nobody else’s.', "import './face.js';"),
+      inner(
+        'motion/carts/roll.js',
+        'Rolls.',
+        "import { taken } from '../../geometry/carts/taken.js';\n/** @param {keyof typeof import('../../geometry/carts/kinds.js').KINDS} kind */",
+      ),
+      inner('motion/carts/told.js', 'Tells.', "/** As `import { inside } from '../../geometry/carts/inside.js';` would. */"),
+    ],
+    isPublic = publicModules(
+      modules,
+      [{ path: 'geometry/carts/index.js', source: "export { face } from './face.js';" }],
+      [{ source: "import { shown } from 'roamwright/geometry/carts/shown.js';" }],
+    );
+  assert.deepEqual(
+    [...isPublic].sort(),
+    ['face', 'kinds', 'shown', 'taken'].map(name => `geometry/carts/${name}.js`),
+  );
+});
+
+test('a new public module owes a need; those from before the rule stand in the pages, and one that is gone from them does not come back', () => {
+  const [cart, sledge, spoke] = ['cart', 'sledge', 'spoke'].map(name => inner(`geometry/carts/${name}.js`, `A ${name}.`)),
+    isPublic = new Set([cart.path, sledge.path]),
+    page = cataloguePages([cart], [], new Map(), isPublic)['geometry-carts.md'];
+  assert.deepEqual(newlyOwed([cart, spoke], isPublic, [page]), []);
+  const [line, ...others] = newlyOwed([cart, sledge, spoke], isPublic, [page]);
+  assert.match(line, /^geometry\/carts\/sledge\.js: a world can take it, .*add "@need <.*its smallest example/);
+  assert.deepEqual(others, []);
+  assert.equal(newlyOwed([cart], isPublic, [cataloguePages([spoke], [], new Map(), isPublic)['geometry-carts.md']]).length, 1);
 });
