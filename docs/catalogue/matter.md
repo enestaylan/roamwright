@@ -36,7 +36,7 @@ Level 1 of 6; goes into: [Parts](part.md). [All needs](README.md).
 
 ## A chunk of ground worked out on a worker
 
-`buildChunkArrays` of `geometry/land/terrain-chunk-arrays.js`: [its smallest example](geometry-land.md#a-chunk-of-ground-worked-out-on-a-worker).
+`buildChunkArrays` of `geometry/land/terrain-chunk-arrays.js`: [its smallest example](geometry-land-s-z.md#a-chunk-of-ground-worked-out-on-a-worker).
 
 ## A cliff of bedded rock, with dust, lichen and snow on it
 
@@ -56,7 +56,11 @@ Level 1 of 6; goes into: [Parts](part.md). [All needs](README.md).
 
 ## A footpath that is level across and climbs evenly
 
-`gradeTrailCells` of `geometry/land/trail-grade.js`: [its smallest example](geometry-land.md#a-footpath-that-is-level-across-and-climbs-evenly).
+`gradeTrailCells` of `geometry/land/trail-grade.js`: [its smallest example](geometry-land-s-z.md#a-footpath-that-is-level-across-and-climbs-evenly).
+
+## A footpath that wanders and narrows as feet have worn it
+
+`wornTrailWidth` of `geometry/land/worn-trail.js`: [its smallest example](geometry-land-s-z.md#a-footpath-that-wanders-and-narrows-as-feet-have-worn-it).
 
 ## A ground's material built up in layers of your own GLSL
 
@@ -72,11 +76,15 @@ Level 1 of 6; goes into: [Parts](part.md). [All needs](README.md).
 
 ## A lake, a snowfield or a patch of ice whose edge is not drawn with compasses
 
-`lakeReach` of `geometry/land/ragged-outline.js`: [its smallest example](geometry-land.md#a-lake-a-snowfield-or-a-patch-of-ice-whose-edge-is-not-drawn-with-compasses).
+`lakeReach` of `geometry/land/ragged-outline.js`: [its smallest example](geometry-land-m-r.md#a-lake-a-snowfield-or-a-patch-of-ice-whose-edge-is-not-drawn-with-compasses).
 
 ## A lamp's shadow of what never moves, drawn once
 
 `stillCastersFor` of `rendering/materials/still-casters.js`: [its smallest example](rendering-materials.md#a-lamps-shadow-of-what-never-moves-drawn-once).
+
+## A large stretch of ground worked out in a worker, with land about it to the horizon
+
+`groundSquareArrays` of `geometry/land/ground-square-arrays.js`: [its smallest example](geometry-land-g-l.md#a-large-stretch-of-ground-worked-out-in-a-worker-with-land-about-it-to-the-horizon).
 
 ## A line or an outline with fewer points
 
@@ -86,9 +94,13 @@ Level 1 of 6; goes into: [Parts](part.md). [All needs](README.md).
 
 `glowMesh` of `rendering/light/glow-mesh.js`: [its smallest example](rendering-light.md#a-lit-window-or-a-lamps-glass-for-next-to-nothing).
 
+## A loose stone, rounded by the weather, for a field or a stream
+
+`wornStone` of `geometry/land/worn-stone.js`: [its smallest example](geometry-land-s-z.md#a-loose-stone-rounded-by-the-weather-for-a-field-or-a-stream).
+
 ## A low outcrop of bedded rock
 
-`beddedOutcrop` of `geometry/land/bedded-outcrop.js`: [its smallest example](geometry-land.md#a-low-outcrop-of-bedded-rock).
+`beddedOutcrop` of `geometry/land/bedded-outcrop.js`: [its smallest example](geometry-land-a-f.md#a-low-outcrop-of-bedded-rock).
 
 ## A map baked over a stretch of ground, for its shader to read
 
@@ -136,7 +148,7 @@ Level 1 of 6; goes into: [Parts](part.md). [All needs](README.md).
 
 ## A plain that rolls, and is level under its towns
 
-`createLandSwells` of `geometry/land/land-swells.js`: [its smallest example](geometry-land.md#a-plain-that-rolls-and-is-level-under-its-towns).
+`createLandSwells` of `geometry/land/land-swells.js`: [its smallest example](geometry-land-g-l.md#a-plain-that-rolls-and-is-level-under-its-towns).
 
 ## A pool or a bowl that mirrors stars that are not there
 
@@ -226,6 +238,10 @@ Level 1 of 6; goes into: [Parts](part.md). [All needs](README.md).
 
 `cutBuilderCells` of `geometry/builder/builder-cells.js`: [its smallest example](geometry-builder.md#a-wide-place-cut-into-squares-so-that-what-lies-behind-the-visitor-is-not-drawn).
 
+## A wood or a meadow whose edge is ragged and thins out, instead of an oval
+
+`createRaggedCover` of `geometry/land/ragged-zones.js`: [its smallest example](geometry-land-m-r.md#a-wood-or-a-meadow-whose-edge-is-ragged-and-thins-out-instead-of-an-oval).
+
 ## A worker that does named jobs for the page
 
 `attachWorker` of `runtime/workers/worker.js`: [its smallest example](runtime-workers.md#a-worker-that-does-named-jobs-for-the-page).
@@ -256,7 +272,7 @@ Level 1 of 6; goes into: [Parts](part.md). [All needs](README.md).
 
 ## Broken stone at the foot of a cliff
 
-`screeApron` of `geometry/land/scree-apron.js`: [its smallest example](geometry-land.md#broken-stone-at-the-foot-of-a-cliff).
+`screeApron` of `geometry/land/scree-apron.js`: [its smallest example](geometry-land-s-z.md#broken-stone-at-the-foot-of-a-cliff).
 
 ## Bronze, marble or granite of a statue that has stood in the rain for years
 
@@ -276,7 +292,7 @@ Level 1 of 6; goes into: [Parts](part.md). [All needs](README.md).
 
 ## Fallen or stacked drums of columnar basalt
 
-`columnBlock` of `geometry/land/column-drums.js`: [its smallest example](geometry-land.md#fallen-or-stacked-drums-of-columnar-basalt).
+`columnBlock` of `geometry/land/column-drums.js`: [its smallest example](geometry-land-a-f.md#fallen-or-stacked-drums-of-columnar-basalt).
 
 ## Furrows, young rows and ripe corn on the ground without a blade of geometry
 
@@ -290,9 +306,13 @@ Level 1 of 6; goes into: [Parts](part.md). [All needs](README.md).
 
 `workedHeights` of `geometry/ground/ground-heights.js`: [its smallest example](geometry-ground.md#ground-made-level-under-a-square-and-graded-under-paths-running-out-into-the-land).
 
+## Ground that is damp in one place, stony in another and worn where people walk
+
+`createNaturalCover` of `geometry/land/natural-cover.js`: [its smallest example](geometry-land-m-r.md#ground-that-is-damp-in-one-place-stony-in-another-and-worn-where-people-walk).
+
 ## Hills that throw their shadow over a wide land when the sun is low
 
-`bakeHorizonAngles` of `geometry/land/horizon-angles.js`: [its smallest example](geometry-land.md#hills-that-throw-their-shadow-over-a-wide-land-when-the-sun-is-low).
+`bakeHorizonAngles` of `geometry/land/horizon-angles.js`: [its smallest example](geometry-land-g-l.md#hills-that-throw-their-shadow-over-a-wide-land-when-the-sun-is-low).
 
 ## Hills, stains and patterns that are the same on every visit
 
@@ -324,11 +344,15 @@ Level 1 of 6; goes into: [Parts](part.md). [All needs](README.md).
 
 ## How high the ground stands between the points it was baked at
 
-`gridTriangleHeight` of `geometry/land/grid-sample.js`: [its smallest example](geometry-land.md#how-high-the-ground-stands-between-the-points-it-was-baked-at).
+`gridTriangleHeight` of `geometry/land/grid-sample.js`: [its smallest example](geometry-land-g-l.md#how-high-the-ground-stands-between-the-points-it-was-baked-at).
 
 ## How long the graphics card works on a frame
 
 `createGpuTiming` of `runtime/frames/gpu-timing.js`: [its smallest example](runtime-frames.md#how-long-the-graphics-card-works-on-a-frame).
+
+## How wide a river's valley is and how steep its banks, to change them for my land
+
+`LAND_WATERS_SHAPE` of `geometry/land/land-waters-shape.js`: [its smallest example](geometry-land-g-l.md#how-wide-a-rivers-valley-is-and-how-steep-its-banks-to-change-them-for-my-land).
 
 ## Labels for goods, tins, jars and boxes, without a picture file
 
@@ -340,7 +364,7 @@ Level 1 of 6; goes into: [Parts](part.md). [All needs](README.md).
 
 ## Lawns and gravel walks on a town's ground, as the shares of a map
 
-`lawnAt` of `geometry/land/lawn-map.js`: [its smallest example](geometry-land.md#lawns-and-gravel-walks-on-a-towns-ground-as-the-shares-of-a-map).
+`lawnAt` of `geometry/land/lawn-map.js`: [its smallest example](geometry-land-g-l.md#lawns-and-gravel-walks-on-a-towns-ground-as-the-shares-of-a-map).
 
 ## Leaves and bark for every plant of a page
 
@@ -402,6 +426,10 @@ Level 1 of 6; goes into: [Parts](part.md). [All needs](README.md).
 
 `floorsOver` of `geometry/ground/floors-over.js`: [its smallest example](geometry-ground.md#people-and-a-visitor-who-walk-out-on-a-jetty-or-a-deck).
 
+## Pieces of a shattered floor, a tombstone or a great slab
+
+`buildBrokenSlab` of `geometry/land/broken-slab.js`: [its smallest example](geometry-land-a-f.md#pieces-of-a-shattered-floor-a-tombstone-or-a-great-slab).
+
 ## Put a printed map's coast, roads and mountains into a land's metres
 
 `createMapWindow` of `math/plane/map-window.js`: [its smallest example](math-plane.md#put-a-printed-maps-coast-roads-and-mountains-into-a-lands-metres).
@@ -440,7 +468,7 @@ Level 1 of 6; goes into: [Parts](part.md). [All needs](README.md).
 
 ## Sheep tracks, tussocks and half-sunk stones on wild ground underfoot
 
-`createNearRelief` of `geometry/land/land-near-relief.js`: [its smallest example](geometry-land.md#sheep-tracks-tussocks-and-half-sunk-stones-on-wild-ground-underfoot).
+`createNearRelief` of `geometry/land/land-near-relief.js`: [its smallest example](geometry-land-g-l.md#sheep-tracks-tussocks-and-half-sunk-stones-on-wild-ground-underfoot).
 
 ## Shelves full of goods in a supermarket or a shop at sixty frames a second
 
@@ -512,7 +540,7 @@ Level 1 of 6; goes into: [Parts](part.md). [All needs](README.md).
 
 ## The hole a great blow has left in the ground
 
-`craterDip` of `geometry/land/crater-profile.js`: [its smallest example](geometry-land.md#the-hole-a-great-blow-has-left-in-the-ground).
+`craterDip` of `geometry/land/crater-profile.js`: [its smallest example](geometry-land-a-f.md#the-hole-a-great-blow-has-left-in-the-ground).
 
 ## The houses of a street from where its fronts begin and end
 
@@ -532,7 +560,7 @@ Level 1 of 6; goes into: [Parts](part.md). [All needs](README.md).
 
 ## The layers of a rock, thick and thin, hard and soft
 
-`createBedProfile` of `geometry/land/strata-beds.js`: [its smallest example](geometry-land.md#the-layers-of-a-rock-thick-and-thin-hard-and-soft).
+`createBedProfile` of `geometry/land/strata-beds.js`: [its smallest example](geometry-land-s-z.md#the-layers-of-a-rock-thick-and-thin-hard-and-soft).
 
 ## The light of a low sun and the weather on a ground of my own
 
@@ -556,7 +584,7 @@ Level 1 of 6; goes into: [Parts](part.md). [All needs](README.md).
 
 ## The shape of a patch of rock, rubble or ash that lies on the ground, whatever the ground is
 
-`groundBed` of `geometry/land/ground-bed.js`: [its smallest example](geometry-land.md#the-shape-of-a-patch-of-rock-rubble-or-ash-that-lies-on-the-ground-whatever-the-ground-is).
+`groundBed` of `geometry/land/ground-bed.js`: [its smallest example](geometry-land-g-l.md#the-shape-of-a-patch-of-rock-rubble-or-ash-that-lies-on-the-ground-whatever-the-ground-is).
 
 ## The shape of a tin, a jar, a bottle, a bag or a fruit as goods on a shelf have it, or one of my own
 

@@ -156,6 +156,24 @@ const solids = drumWalls({ radius: 1.1 }); // what stops a visitor, beside the w
 
 **Gives back:** `[x0, z0, x1, z1]` metres from the shaft, one mouth to +z.
 
+## A field after a battle, with the fallen, javelins in the ground and shields
+
+`createBattlefieldProps` of `geometry/props/prop-battlefield.js` ([Groups and places](place.md)). The dead of a battlefield: a soldier on the ground, a lofted body rather than blocks (its dead horses are rendering/animals/animal-horse-still.js's); and the arms strewn over the field, javelins stuck where they fell and shields lying flat. Worker-safe.
+
+```js
+import { createFigureUnitShapes, createUnitShapes } from 'roamwright/geometry/builder/primitives.js';
+import { createBattlefieldProps, strewArms } from 'roamwright/geometry/props/prop-battlefield.js';
+import { groundAt } from 'roamwright/geometry/towns/city-footing.js';
+import { mulberry32 } from 'roamwright/math/numbers/random.js';
+
+const shapes = createUnitShapes(),
+  { propFallen } = createBattlefieldProps({ shapes });
+propFallen(into, 2, 0, 1, 0.6, [0.25, 0.08, 0.06], mulberry32(4)); // who fell, where, and in what colour
+strewArms(into, { ...shapes, ...createFigureUnitShapes() }, mulberry32(3), groundAt, { x: 0, z: 0, rx: 9, rz: 5, javelins: 12, shields: 6, thrown: [0, 1] });
+```
+
+**Gives back:** `propFallen(builder, x, y, z, yaw, colour, R)`, a fallen soldier, face up or down.
+
 ## A figure, a mark or a stain painted on a tree, a post or a column
 
 `roundPaint` of `geometry/props/round-paint.js` ([Parts](part.md)). What is painted on something round and upright: a trunk, a post, a column. Strokes and dabs follow its girth, their edges as uneven as a brush or a finger leaves them, and what is stuck in it (a nail, a peg) finds its places there.
@@ -300,6 +318,21 @@ const sheet = new GeometryBuilder();
 spreadMap(sheet, { at: standing(0, 0.8, 0), wide: 1.5, deep: 0.86 });
 ```
 
+## A mine's mouth with its timbers, its track and tub, and a watch-tower
+
+`createMineProps` of `geometry/props/prop-mine.js` ([Groups and places](place.md)). The works of a mine (`createMineProps`), bound to a world's unit shapes: the frame its works stand in (`frame`: a drift's mouth, `u` metres out of it toward the tip, `v` over its floor, `w` across it); the timbering down a drift (`propTimbering`: sets of two legs and a cap, each a little out of true, with lagging boards overhead); the rail track out to the tip (`propTrack`: sleepers and two iron straps, laid on the ground as it lies); and a timber watch-tower (`propWatchTower`). Every dimension is in metres in `MINE_PROPS_DEFAULTS`, so a world reads and changes them by name. An ore tub on those rails and the head-frame over a shaft are machines (geometry/machines/mine-kinds.js, lifting-kinds.js). Worker-safe.
+
+```js
+import { createMineProps } from 'roamwright/geometry/props/prop-mine.js';
+import { mulberry32 } from 'roamwright/math/numbers/random.js';
+
+const mine = createMineProps(),
+  drift = mine.frame({ x: 0, y: 0, z: 0, ahead: [0, 1] }); // its mouth, looking along +z
+mine.propTimbering(into, drift, mulberry32(4), { half: 1.4 });
+```
+
+**Gives back:** The mine's prop builders, each documented at its definition.
+
 ## A notice board with its papers, in a corridor, at a gate, a harbour or a village green
 
 `noticeBoard` of `geometry/props/notice-parts.js` ([Parts](part.md)). A board with what people have pinned to it: sheets of many sizes, a little askew, over each other's edges where it is full. In a frame on a wall, behind glass, or out of doors on two posts under a little roof.
@@ -334,6 +367,23 @@ import { paddedPanel } from 'roamwright/geometry/props/padded-panel.js';
 
 paddedPanel(new GeometryBuilder(), { wide: 1.2, high: 0.6, thick: 0.05, cloth: 0x6b4238 }); // the wall behind it
 ```
+
+## A petrified forest, its trees whole, broken off or lying
+
+`createStoneTreeProps` of `geometry/props/prop-stone-trees.js` ([Groups and places](place.md)). A petrified forest's trees: trees turned to stone where they grew, bone-pale and whole down to their twigs; trunks broken off at a few metres with stubs of their limbs; and trunks fallen and cracked across into rounds, as stone logs break. Built like any prop into a kit's builders (`stone`, `rubble`) about its own origin, from a stream (`R`) in a fixed order, and drawn as natural rock is, not as a wall's cut blocks. Worker-safe.
+
+```js
+import { GB } from 'roamwright/geometry/builder/builder.js';
+import { createUnitShapes } from 'roamwright/geometry/builder/primitives.js';
+import { createStoneTreeProps } from 'roamwright/geometry/props/prop-stone-trees.js';
+import { mulberry32 } from 'roamwright/math/numbers/random.js';
+
+const trees = createStoneTreeProps({ shapes: createUnitShapes() }),
+  parts = { stone: new GB(), rubble: new GB() };
+trees.stoneTree(parts, mulberry32(4), 7); // seven metres tall
+```
+
+**Gives back:** `stoneTree(B, R, tall = 7, forks = 3)`, a whole tree about `tall` metres, its bare crown forking `forks` times (fewer for a wood seen whole, at a quarter of the faces at two); `stoneStump(B, R, tall = 4)`, a trunk broken off `tall` metres up; `stoneLog(B, R, length = 8)`, a trunk lying along z from the origin, cracked into rounds. Each stands at the origin. **Shown by:** [camps-and-villages.js](../../examples/camps-and-villages.js).
 
 ## A plait, a garland or a braided chain, and a band wound round a post or a tree
 
@@ -386,6 +436,16 @@ import { plasterCast } from 'roamwright/geometry/props/plaster-parts.js';
 const into = new GeometryBuilder();
 plasterCast(into, { shows: 'head' });
 plasterCast(into, { shows: 'solids', seed: 3 }); // set out for a class
+```
+
+## A plough to stand in a field, with or without its yoke
+
+`buildPlough` of `geometry/props/prop-plough.js` ([Parts](part.md)). A beam plough with a forged share and optional draft yoke.
+
+```js
+import { buildPlough } from 'roamwright/geometry/props/prop-plough.js';
+
+buildPlough(into, { yoke: { ahead: 3.2, height: 1.25, halfWidth: 1.3 } });
 ```
 
 ## A print shop's machines: etching press, screen printing table, drying rack, plotter, laser cutter
@@ -459,6 +519,21 @@ import { raggedFigure } from 'roamwright/geometry/props/ragged-figure.js';
 raggedFigure(into, { at: standing(4, 1.3, 0), size: 0.9 });
 ```
 
+## A street barricaded with carts and barrels, or ladders against a wall
+
+`siegeLadder` of `geometry/props/prop-siege.js` ([Groups and places](place.md)). The works at a wall under siege, each where it stands on the ground: ladders, and barricades across a street's mouth. The engines that throw, roll and ram are machines (geometry/machines/siege-kinds.js). Worker-safe.
+
+```js
+import { createUnitShapes } from 'roamwright/geometry/builder/primitives.js';
+import { barricade, siegeLadder } from 'roamwright/geometry/props/prop-siege.js';
+import { groundAt } from 'roamwright/geometry/towns/city-footing.js';
+import { mulberry32 } from 'roamwright/math/numbers/random.js';
+
+const shapes = createUnitShapes();
+barricade(into, shapes, mulberry32(4), groundAt, { ax: -5, az: 0, bx: 5, bz: 0 }); // from one house to the other
+siegeLadder(into, shapes, { x: 0, y: 0, z: 3.6, topY: 8, top: 0, tone: [0.4, 0.3, 0.2] });
+```
+
 ## A strip of pebbles, a bed of gravel or a heap of small stones
 
 `pebbleBed` of `geometry/props/pebble-bed.js` ([Parts](part.md)). A bed of loose stones on the ground, in a kerb or without: white pebbles along a wall, gravel round a post, a heap of coal.
@@ -495,6 +570,23 @@ standOnGround(kit, 'crate', { x: 2.8, z: -1, yaw: 0.3, wood: 0x6d583f });
 ```
 
 **Gives back:** The joints of its parts. **Shown by:** [camps-shelters.js](../../examples/camps-shelters.js), [istanbul-1580/town.js](../../examples/istanbul-1580/town.js).
+
+## A yurt of hides, a clan's standard and a hearth on the steppe
+
+`createSteppeCampProps` of `geometry/props/prop-steppe-camp.js` ([Groups and places](place.md)). A steppe people's camp: a yurt of lashed hides under a cone of hide, a skull on its pole with a mane of burnt grass, a clan's standard hung with skulls and hides, and a ring of hearth stones round a fire's charred sticks. Built like any prop into a kit's builders (`wood`, `cloth`, `trim`, `stone`) about its own origin, from a stream (`R`) in a fixed order. Worker-safe.
+
+```js
+import { GB } from 'roamwright/geometry/builder/builder.js';
+import { createFigureUnitShapes, createUnitShapes } from 'roamwright/geometry/builder/primitives.js';
+import { createSteppeCampProps } from 'roamwright/geometry/props/prop-steppe-camp.js';
+import { mulberry32 } from 'roamwright/math/numbers/random.js';
+
+const camp = createSteppeCampProps({ shapes: { ...createUnitShapes(), ...createFigureUnitShapes() } }),
+  parts = { wood: new GB(), stone: new GB(), cloth: new GB(), trim: new GB() };
+camp.yurt(parts, mulberry32(4), 3, 0x7a634a); // three metres from its middle to its wall
+```
+
+**Gives back:** `yurt(B, R, radius, tone, far = false)` (its hide `tone` sRGB hex, `far` a plainer one for the distance, its door toward +z), `skullPole(B, R)`, `clanStandard(B, R, tone)` (its hides `tone`) and `hearthRing(B, R)`.
 
 ## A yurt or a ger: the tent of a people of the plains
 
@@ -628,6 +720,22 @@ rakedSand(into, { from: 5.2, rings: 14, within: 8.7 }); // round a pool, on a sq
 rakedSand(into, { from: 0.8, rings: 9, gone: 0, sand: 0xd8d0c0 }); // round a stone in a garden of gravel
 ```
 
+## Sheaves stood together to dry in a cut cornfield
+
+`createStook` of `geometry/props/prop-stook.js` ([Wholes](whole.md)). Sheaves set up to dry in a cornfield.
+
+```js
+import { createSheaf } from 'roamwright/geometry/props/prop-sheaf.js';
+import { createStook } from 'roamwright/geometry/props/prop-stook.js';
+import { createNoise } from 'roamwright/math/numbers/noise.js';
+import { mulberry32 } from 'roamwright/math/numbers/random.js';
+
+const stook = createStook(createSheaf({ vnoise: createNoise(3).vnoise }));
+const near = stook(mulberry32(4), false); // a geometry
+```
+
+**Gives back:** `stook(random, far)`: eight sheaves stood in two rows leaning on each other, their ears up to dry, the ridge along z; `far` the coarse form.
+
 ## The blade of a scythe or a sickle; the pegs on a scythe's shaft
 
 `sweptBlade` of `geometry/props/reaping-parts.js` ([Parts](part.md)). What a scythe or a sickle has that no other tool has: its long swept blade, and the pegs its shaft is held by. The rest of it is a haft and a collar (tool-parts.js).
@@ -640,6 +748,20 @@ const into = new GeometryBuilder();
 shaftPegs(into, { apart: 0.45 });
 const { tip } = sweptBlade(into, { reach: 0.6, bows: 0.4 });
 ```
+
+## Thousands of bones and skulls on the ground, drawn cheaply
+
+`createRemains` of `geometry/props/remains.js` ([Parts](part.md)). Remains: the bones, skulls and dead a battle, a siege, a famine or a burned town leaves on the ground. A heap of bones is thousands of copies of a few small shapes, so they are gathered as instances (`createRemains`, drawn by `remainsMeshes` in `rendering/props/remains.js`) rather than merged into a set's geometry; the shapes themselves (`longBone`, `beastSkull`, `ribRack`, `skull`, `femur`) write into any sink with a geometry builder's `add`, so a town's few charred bones can stay in its merged kit while a trench of thousands is instanced. `strewFallen` lays a field's dead, thickest at its middle. Worker-safe (no DOM or WebGL).
+
+```js
+import { createUnitShapes } from 'roamwright/geometry/builder/primitives.js';
+import { createRemains, skull } from 'roamwright/geometry/props/remains.js';
+
+const bones = createRemains();
+skull(bones, createUnitShapes(), { x: 0, y: 0.1, z: 0, scale: 0.22, yaw: 0.4, tone: [0.7, 0.66, 0.56], dark: [0.03, 0.02, 0.02] });
+```
+
+**Gives back:** `M`, `add`, `box`, `count`, `shapes`, `forEachPiece`, `release`.
 
 ## Washbasins under a mirror, a toilet, cubicles with doors, a soap or towel box, a hand dryer
 
@@ -682,15 +804,7 @@ pressedFruit(into, { random: mulberry32(41), shapes: createUnitShapes() });
 ## Public, without an example yet
 
 - `geometry/props/projectile-shapes.js`: Procedural ballistic projectile meshes: broadhead arrows, steel-bodied crossbow quarrels, and double-edged throwing knives.
-- `geometry/props/prop-battlefield.js`: The dead of a battlefield: a soldier on the ground, a lofted body rather than blocks (its dead horses are rendering/animals/animal-horse-still.js's); and the arms strewn over the field, javelins stuck where they fell and shields lying flat.
 - `geometry/props/prop-door.js`: A door's leaf of planks bound with black iron, hung in a doorway a world builds.
-- `geometry/props/prop-mine.js`: The works of a mine (`createMineProps`), bound to a world's unit shapes: the frame its works stand in (`frame`: a drift's mouth, `u` metres out of it toward the tip, `v` over its floor, `w` across it); the timbering down a drift (`propTimbering`: sets of two legs and a cap, each a little out of true, with lagging boards overhead); the rail track out to the tip (`propTrack`: sleepers and two iron straps, laid on the ground as it lies); and a timber watch-tower (`propWatchTower`).
-- `geometry/props/prop-plough.js`: A beam plough with a forged share and optional draft yoke.
 - `geometry/props/prop-sacks.js`: A sack of grain: the one shape every sack and bale is drawn from.
 - `geometry/props/prop-scaffold.js`: Scaffolds of timber and poles, to stand on or to build at.
-- `geometry/props/prop-siege.js`: The works at a wall under siege, each where it stands on the ground: ladders, and barricades across a street's mouth.
-- `geometry/props/prop-steppe-camp.js`: A steppe people's camp: a yurt of lashed hides under a cone of hide, a skull on its pole with a mane of burnt grass, a clan's standard hung with skulls and hides, and a ring of hearth stones round a fire's charred sticks.
-- `geometry/props/prop-stone-trees.js`: A petrified forest's trees: trees turned to stone where they grew, bone-pale and whole down to their twigs; trunks broken off at a few metres with stubs of their limbs; and trunks fallen and cracked across into rounds, as stone logs break.
-- `geometry/props/prop-stook.js`: Sheaves set up to dry in a cornfield.
 - `geometry/props/prop-tombs.js`: The dead and what holds them, for any graveyard: a house tomb under its dome, and a skeleton lying in its grave, whole or pulled apart.
-- `geometry/props/remains.js`: Remains: the bones, skulls and dead a battle, a siege, a famine or a burned town leaves on the ground.

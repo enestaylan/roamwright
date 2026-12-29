@@ -5,7 +5,12 @@
  * foot. Both write into a geometry builder with the colours `createIceMaterial` reads (`[white skin, dirt, stain]`). Pure
  * geometry, worker-safe.
  *
+ * ```js
+ * iceGlaze(into, { minX: 0, maxX: 8, minZ: 0, maxZ: 8, ground: (x, z) => Math.sin(x) * Math.cos(z) * 0.2, level: 0, seed: 4 });
+ * ```
+ *
  * @level part
+ * @need frozen puddles between the stones of a floor, or ice that ran down a wall
  * @module
  */
 import { createNoise } from '../../math/numbers/noise.js';

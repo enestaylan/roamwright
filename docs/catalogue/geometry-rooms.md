@@ -49,6 +49,20 @@ console.log(cave.solids.length, cave.roofAt(-3, -20)); // circles that bar the w
 
 **Gives back:** Its skins; `base`, the ground's height at its middle; the circles that bar the way round it, open at the split; and how high its vault is over the floor at a place, or null where there is none.
 
+## A cellar, a tomb or a cell of rough-hewn stone with an arch
+
+`createRoomStonework` of `geometry/rooms/room-stonework.js` ([Parts](part.md)). Heavy stone cut by hand inside a room: rough-hewn sheets for its walls, floors and roofs, walls of great blocks with a round-headed arch through them, plates with worn signs etched in them, and heaps of dust and rubble. Each builds into a room started with `startRoom`, in its frame. It stands apart from the room kit, so that only a room that wants it loads it.
+
+```js
+import { createRoomStonework } from 'roamwright/geometry/rooms/room-stonework.js';
+
+const { archedWall, dustHeap } = createRoomStonework({ stone: 0xc8b090 });
+archedWall(room, { x: 0, z: 0, yaw: 0, width: 2, height: 3, past: 3, top: 4.5, thick: 0.6 });
+dustHeap(room, { x: 1, z: 1, r: 0.8, high: 0.3, seed: 4 });
+```
+
+**Gives back:** `stoneTone(x, y, z, dust, gain)`: the stone's linear colour at a point. `stoneSheet(room, across, up, at, options)`: a rough sheet through the points `at` gives. `archedWall(room, wall)`: a wall of blocks with an arch. `etchedPlate(room, plate)`: a smoothed plate with signs in it. `dustHeap(room, heap)`: a low mound.
+
 ## A hall or a cave hewn out of columns of rock
 
 `hewnHall` of `geometry/rooms/hewn-hall.js` ([Parts](part.md)). A hall hewn out of rock that stands in columns: wherever `openAt` says there is room over the floor the columns are cut away, their ends broken overhead and worn level underfoot. `createRoomHewn` cuts a passage out of plain rock instead.
@@ -383,6 +397,43 @@ const cells = [
 cellShell(house, kit, cells, [{ x: 0.2, z: 0, w: 1, h: 2 }]);
 ```
 
+## Someone who walks up a winding stair and does not hit the turn above
+
+`createSpiralWalk` of `geometry/rooms/room-spiral-walk.js` ([Parts](part.md)). Walking a stair that winds round a newel (the room kit's `spiralStair`): the height of the tread under a point and the headroom over it, on the turn nearest the walker's feet, since every turn stands over the same ground in plan. The stair rises clockwise seen from above (bearings growing from +x towards +z), as `spiralStair` lays it. Worker-safe.
+
+```js
+import { createSpiralWalk } from 'roamwright/geometry/rooms/room-spiral-walk.js';
+
+const stair = createSpiralWalk({ start: 0, rise: 4, turns: 3 });
+const tread = stair.floor(1.4, 0.6, 4.2), // under feet that are 4.2 m up
+  above = stair.overhead(1.4, 0.6, 4.2);
+```
+
+**Gives back:** `head`, `along`, `floor`, `overhead`.
+
+## The inside of a tent, to walk into
+
+`createRoomTent` of `geometry/rooms/room-tent.js` ([Groups and places](place.md)). The inside of a tent as a room: a square marquee of canvas (the pavilion of `prop-tents.js`) with its door open to +z, poles at its corners and in the middle, ropes from them up to the peak, trodden earth that runs on outside the door, a rug and two hanging lamps. It is pitched in a room just started (`startRoom` of `room-frame.js`) and hands back what the room's finish asks of a shell, so that a world only lays the furniture. It stands apart from the room kit, so that only a room that is a tent loads it.
+
+```js
+import { createUnitShapes } from 'roamwright/geometry/builder/primitives.js';
+import { createProps } from 'roamwright/geometry/props/props.js';
+import { createRoomKit } from 'roamwright/geometry/rooms/room-kit.js';
+import { createRoomTent } from 'roamwright/geometry/rooms/room-tent.js';
+import { createHouseKit } from 'roamwright/geometry/towns/house-kit.js';
+import { createNoise } from 'roamwright/math/numbers/noise.js';
+import { createHash, mulberry32 } from 'roamwright/math/numbers/random.js';
+
+const shapes = createUnitShapes(),
+  houses = createHouseKit({ shapes }),
+  kit = createRoomKit(),
+  { propPavilion: pavilion } = createProps({ houseKit: houses, shapes, vnoise: createNoise(1).vnoise, hash: createHash(1) });
+const { pitchTent } = createRoomTent({ kit, houses, pavilion });
+const inside = pitchTent(kit.startRoom('tent', { x: 0, z: 0 }), mulberry32(3), { side: 9, depth: 8 });
+```
+
+**Gives back:** `pitchTent`.
+
 ## The small rooms down both sides of a hallway, one behind each door
 
 `hallwayRooms` of `geometry/rooms/hallway-rooms.js` ([Groups and places](place.md)). The rooms down both sides of a hallway, as in an inn's upper floor, a tenement, a barracks or a prison: from where the doors are, how far each room runs, and the shell of each with its window in the outer wall. The hallway's own walls close them on the near side.
@@ -433,7 +484,4 @@ heightAt(-4, 1); // how high the floor is there, for whoever walks on it
 - `geometry/rooms/curtain-sheets.js`: Pure geometry array builders for concentric cylindrical dust curtains and atmospheric veil sheets.
 - `geometry/rooms/portal-veil.js`: Pure typed-array geometry of a gateway's veil (`portalVeilArrays`): a flat round-headed arch, the shape of the opening between two jambs under a semicircular head, laid out as rows of quads from its foot to its crown with uvs across it.
 - `geometry/rooms/room-cells.js`: A building's walkable plan laid out as boxes: rooms and corridors with flat floors, and ramps where a stair climbs from one floor to the next.
-- `geometry/rooms/room-spiral-walk.js`: Walking a stair that winds round a newel (the room kit's `spiralStair`): the height of the tread under a point and the headroom over it, on the turn nearest the walker's feet, since every turn stands over the same ground in plan.
-- `geometry/rooms/room-stonework.js`: Heavy stone cut by hand inside a room: rough-hewn sheets for its walls, floors and roofs, walls of great blocks with a round-headed arch through them, plates with worn signs etched in them, and heaps of dust and rubble.
-- `geometry/rooms/room-tent.js`: The inside of a tent as a room: a square marquee of canvas (the pavilion of `prop-tents.js`) with its door open to +z, poles at its corners and in the middle, ropes from them up to the peak, trodden earth that runs on outside the door, a rug and two hanging lamps.
 - `geometry/rooms/solid-tops.js`: Finds where the things that are no boards have their tops: a fallen trunk, a boulder, a sack, a heap of rubble.

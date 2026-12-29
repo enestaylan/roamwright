@@ -36,7 +36,7 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 ## A barrow, the crater of a blast, a pit that burned, a low hill with a flat top
 
-`domeRows` of `geometry/land/round-earth.js`: [its smallest example](geometry-land.md#a-barrow-the-crater-of-a-blast-a-pit-that-burned-a-low-hill-with-a-flat-top).
+`domeRows` of `geometry/land/round-earth.js`: [its smallest example](geometry-land-m-r.md#a-barrow-the-crater-of-a-blast-a-pit-that-burned-a-low-hill-with-a-flat-top).
 
 ## A basement's front court, a light well or the way down to a door under the street
 
@@ -60,7 +60,7 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 ## A beach of small stones, a river's gravel bar
 
-`planShingle` of `geometry/land/shingle.js`: [its smallest example](geometry-land.md#a-beach-of-small-stones-a-rivers-gravel-bar).
+`planShingle` of `geometry/land/shingle.js`: [its smallest example](geometry-land-s-z.md#a-beach-of-small-stones-a-rivers-gravel-bar).
 
 ## A bear skin or a fur over a bed, a bench or a floor
 
@@ -160,7 +160,7 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 ## A box canyon, a dead-end ravine, the walls of a quarry on a land with a hollow in it
 
-`gorgeWalls` of `geometry/land/blind-gorge.js`: [its smallest example](geometry-land.md#a-box-canyon-a-dead-end-ravine-the-walls-of-a-quarry-on-a-land-with-a-hollow-in-it).
+`gorgeWalls` of `geometry/land/blind-gorge.js`: [its smallest example](geometry-land-a-f.md#a-box-canyon-a-dead-end-ravine-the-walls-of-a-quarry-on-a-land-with-a-hollow-in-it).
 
 ## A box of boards with a lid and iron on it, whose lid is a shape of its own that opens
 
@@ -262,6 +262,14 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 `cleftCavern` of `geometry/rooms/cleft-cavern.js`: [its smallest example](geometry-rooms.md#a-cave-one-walks-into-through-a-split-in-the-rock-standing-out-of-a-hillside).
 
+## A cave to walk about in, with walls and a roof of rock and crystals
+
+`buildRockWall` of `geometry/land/cavern-rock.js`: [its smallest example](geometry-land-a-f.md#a-cave-to-walk-about-in-with-walls-and-a-roof-of-rock-and-crystals).
+
+## A cave's mouth or a doorway in a cliff of the land itself
+
+`faceOpening` of `geometry/land/face-opening.js`: [its smallest example](geometry-land-a-f.md#a-caves-mouth-or-a-doorway-in-a-cliff-of-the-land-itself).
+
 ## A cave's mouth or a gate that has to be found, marked by light
 
 `createGateLight` of `rendering/light/gate-light.js`: [its smallest example](rendering-light.md#a-caves-mouth-or-a-gate-that-has-to-be-found-marked-by-light).
@@ -273,6 +281,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 ## A ceiling of tiles, boards or slats, level or sloping, with places for its lamps and roof lights
 
 `tileCeiling` of `geometry/props/ceiling-parts.js`: [its smallest example](geometry-props-a-f.md#a-ceiling-of-tiles-boards-or-slats-level-or-sloping-with-places-for-its-lamps-and-roof-lights).
+
+## A cellar, a tomb or a cell of rough-hewn stone with an arch
+
+`createRoomStonework` of `geometry/rooms/room-stonework.js`: [its smallest example](geometry-rooms.md#a-cellar-a-tomb-or-a-cell-of-rough-hewn-stone-with-an-arch).
 
 ## A chain between two things that both move
 
@@ -328,7 +340,7 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 ## A cliff or a mine that has come down, and the way dug into it
 
-`rockSlide` of `geometry/land/rock-slide.js`: [its smallest example](geometry-land.md#a-cliff-or-a-mine-that-has-come-down-and-the-way-dug-into-it).
+`rockSlide` of `geometry/land/rock-slide.js`: [its smallest example](geometry-land-m-r.md#a-cliff-or-a-mine-that-has-come-down-and-the-way-dug-into-it).
 
 ## A cliff over a lake, wet where water runs down it, with pale flowstone in its channels
 
@@ -340,7 +352,7 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 ## A cliff with a town or a shore below it, seen from its lip
 
-`raiseLipCliff` of `geometry/land/lip-cliff.js`: [its smallest example](geometry-land.md#a-cliff-with-a-town-or-a-shore-below-it-seen-from-its-lip).
+`raiseLipCliff` of `geometry/land/lip-cliff.js`: [its smallest example](geometry-land-g-l.md#a-cliff-with-a-town-or-a-shore-below-it-seen-from-its-lip).
 
 ## A clipped hedge along a path, a bush in flower or ivy up a wall
 
@@ -432,7 +444,7 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 ## A crust, silt or a pond that keeps out of the ravines cut through its ground
 
-`levelGround` of `geometry/land/level-ground.js`: [its smallest example](geometry-land.md#a-crust-silt-or-a-pond-that-keeps-out-of-the-ravines-cut-through-its-ground).
+`levelGround` of `geometry/land/level-ground.js`: [its smallest example](geometry-land-g-l.md#a-crust-silt-or-a-pond-that-keeps-out-of-the-ravines-cut-through-its-ground).
 
 ## A curtain, a banner, a flag or an awning's poles for a thing of my own
 
@@ -473,6 +485,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 ## A deck, a castle or bulwarks on a hull of my own
 
 `deck` of `geometry/ships/ship-decks.js`: [its smallest example](geometry-ships.md#a-deck-a-castle-or-bulwarks-on-a-hull-of-my-own).
+
+## A deep crack through a glacier, with bridges of ice over it
+
+`buildIceCrevasse` of `geometry/land/ice-crevasse.js`: [its smallest example](geometry-land-g-l.md#a-deep-crack-through-a-glacier-with-bridges-of-ice-over-it).
 
 ## A desk on end panels, a steel case with drawers or doors, shelves on steel uprights
 
@@ -556,7 +572,7 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 ## A drawn shore that strays into headlands, bays and coves
 
-`createCoastWander` of `geometry/land/coast-wander.js`: [its smallest example](geometry-land.md#a-drawn-shore-that-strays-into-headlands-bays-and-coves).
+`createCoastWander` of `geometry/land/coast-wander.js`: [its smallest example](geometry-land-a-f.md#a-drawn-shore-that-strays-into-headlands-bays-and-coves).
 
 ## A drinking fountain in a wall at a street corner, or a long trough under spouts for beasts
 
@@ -570,6 +586,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 `headFn` of `geometry/people/head-shape.js`: [its smallest example](geometry-people.md#a-face-sculpted-from-its-features).
 
+## A face, a niche or a relief cut into living rock
+
+`carvedOutcrop` of `geometry/land/carved-outcrop.js`: [its smallest example](geometry-land-a-f.md#a-face-a-niche-or-a-relief-cut-into-living-rock).
+
 ## A face, in any skin and of any cast
 
 `face` of `geometry/people/face-part.js`: [its smallest example](geometry-people.md#a-face-in-any-skin-and-of-any-cast).
@@ -577,6 +597,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 ## A farm or a house in ruins, its roof fallen in
 
 `fallenRoof` of `geometry/towns/fallen-roof.js`: [its smallest example](geometry-towns-a-f.md#a-farm-or-a-house-in-ruins-its-roof-fallen-in).
+
+## A few boulders and outcrops to copy all over a land
+
+`createRockShapes` of `geometry/land/strata-rocks.js`: [its smallest example](geometry-land-s-z.md#a-few-boulders-and-outcrops-to-copy-all-over-a-land).
 
 ## A fiddle, a viol or the bow either is played with
 
@@ -640,7 +664,7 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 ## A floating mountain or island of rock, torn out of the ground, that is seen from every side
 
-`createTornRockShape` of `geometry/land/torn-rock-shape.js`: [its smallest example](geometry-land.md#a-floating-mountain-or-island-of-rock-torn-out-of-the-ground-that-is-seen-from-every-side).
+`createTornRockShape` of `geometry/land/torn-rock-shape.js`: [its smallest example](geometry-land-s-z.md#a-floating-mountain-or-island-of-rock-torn-out-of-the-ground-that-is-seen-from-every-side).
 
 ## A flood that comes over a plain, a burst dam, a great wave running up a shore
 
@@ -684,7 +708,7 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 ## A footpath that fades on rock, in a bog and at the water
 
-`createTrailWear` of `geometry/land/trail-wear.js`: [its smallest example](geometry-land.md#a-footpath-that-fades-on-rock-in-a-bog-and-at-the-water).
+`createTrailWear` of `geometry/land/trail-wear.js`: [its smallest example](geometry-land-s-z.md#a-footpath-that-fades-on-rock-in-a-bog-and-at-the-water).
 
 ## A frame of posts and braces, boards for a wall, a floor or a lean-to, a ladder, a wreck's splinters
 
@@ -705,6 +729,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 ## A gallery with battlements or a railing round the head of a tower
 
 `galleryRing` of `geometry/towns/tower-head-parts.js`: [its smallest example](geometry-towns-s-z.md#a-gallery-with-battlements-or-a-railing-round-the-head-of-a-tower).
+
+## A galley's oars that pull together, trail or lie shipped
+
+`oarMatrix` of `geometry/ships/ship-oars.js`: [its smallest example](geometry-ships.md#a-galleys-oars-that-pull-together-trail-or-lie-shipped).
 
 ## A gardener, a guard, a cook, a sweeper or a teacher dressed for their work
 
@@ -746,6 +774,14 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 `graveMound` of `geometry/props/grave-parts.js`: [its smallest example](geometry-props-g-l.md#a-grave-or-a-barrow-of-my-own-shape).
 
+## A great cliff in beds of stone, with ledges to stand on and a stair up it
+
+`createBeddedButte` of `geometry/land/cliff-sheets.js`: [its smallest example](geometry-land-a-f.md#a-great-cliff-in-beds-of-stone-with-ledges-to-stand-on-and-a-stair-up-it).
+
+## A great cross of lashed timbers with the spike that is driven through it
+
+`boundCross` of `geometry/props/bound-cross.js`: [its smallest example](geometry-props-a-f.md#a-great-cross-of-lashed-timbers-with-the-spike-that-is-driven-through-it).
+
 ## A great flat head that is all mouth, for a monster of my own
 
 `shieldHead` of `geometry/animals/shield-head.js`: [its smallest example](geometry-animals.md#a-great-flat-head-that-is-all-mouth-for-a-monster-of-my-own).
@@ -768,7 +804,7 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 ## A great wave that rises out of a sea or a lake: a flood, a tidal bore, a spirit of the water
 
-`comber` of `geometry/land/comber.js`: [its smallest example](geometry-land.md#a-great-wave-that-rises-out-of-a-sea-or-a-lake-a-flood-a-tidal-bore-a-spirit-of-the-water).
+`comber` of `geometry/land/comber.js`: [its smallest example](geometry-land-a-f.md#a-great-wave-that-rises-out-of-a-sea-or-a-lake-a-flood-a-tidal-bore-a-spirit-of-the-water).
 
 ## A green wall of living plants, in a hall or on a house
 
@@ -836,7 +872,7 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 ## A heap of fallen rock, a wrecked tower's stones, a wall of crags round a hollow, the stone lip of a trench
 
-`heapRocks` of `geometry/land/rock-heaps.js`: [its smallest example](geometry-land.md#a-heap-of-fallen-rock-a-wrecked-towers-stones-a-wall-of-crags-round-a-hollow-the-stone-lip-of-a-trench).
+`heapRocks` of `geometry/land/rock-heaps.js`: [its smallest example](geometry-land-m-r.md#a-heap-of-fallen-rock-a-wrecked-towers-stones-a-wall-of-crags-round-a-hollow-the-stone-lip-of-a-trench).
 
 ## A heap of rubbish in an alley, behind a kitchen or under a window
 
@@ -858,9 +894,13 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 `visoredHelm` of `geometry/props/harness-parts.js`: [its smallest example](geometry-props-g-l.md#a-helm-with-a-mail-visor-greaves-vambraces-gauntlets-a-quilted-gambeson-folded-on-a-stool).
 
+## A hill of bare rock that stands alone out of a plain or a dry sea
+
+`knollRings` of `geometry/land/knoll.js`: [its smallest example](geometry-land-g-l.md#a-hill-of-bare-rock-that-stands-alone-out-of-a-plain-or-a-dry-sea).
+
 ## A hill, a keep or a great block of obsidian, jet or ice, broken in curving planes
 
-`glassMount` of `geometry/land/glass-mount.js`: [its smallest example](geometry-land.md#a-hill-a-keep-or-a-great-block-of-obsidian-jet-or-ice-broken-in-curving-planes).
+`glassMount` of `geometry/land/glass-mount.js`: [its smallest example](geometry-land-g-l.md#a-hill-a-keep-or-a-great-block-of-obsidian-jet-or-ice-broken-in-curving-planes).
 
 ## A hole broken through a wall, with its bricks lying before it
 
@@ -880,7 +920,7 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 ## A hollow with a ridge at its back, to camp or to build in
 
-`createRidgedHollow` of `geometry/land/ridged-hollow.js`: [its smallest example](geometry-land.md#a-hollow-with-a-ridge-at-its-back-to-camp-or-to-build-in).
+`createRidgedHollow` of `geometry/land/ridged-hollow.js`: [its smallest example](geometry-land-m-r.md#a-hollow-with-a-ridge-at-its-back-to-camp-or-to-build-in).
 
 ## A hoop, a net, wall bars, a table for table tennis, weights or a treadmill
 
@@ -897,6 +937,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 ## A house among others of which only the entrance hall is worth walking into
 
 `hallOnlyPlan` of `geometry/premises/hall-only-plan.js`: [its smallest example](geometry-premises.md#a-house-among-others-of-which-only-the-entrance-hall-is-worth-walking-into).
+
+## A house or a tower sunk and leaning, after it was built upright
+
+`settleBuilder` of `geometry/land/subsidence.js`: [its smallest example](geometry-land-s-z.md#a-house-or-a-tower-sunk-and-leaning-after-it-was-built-upright).
 
 ## A house raised while somebody walks by, with no frame lost to it
 
@@ -940,7 +984,7 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 ## A lake's shore that changes from shingle to mud to bare bank along its length
 
-`createShoreSediment` of `geometry/land/shore-sediment.js`: [its smallest example](geometry-land.md#a-lakes-shore-that-changes-from-shingle-to-mud-to-bare-bank-along-its-length).
+`createShoreSediment` of `geometry/land/shore-sediment.js`: [its smallest example](geometry-land-s-z.md#a-lakes-shore-that-changes-from-shingle-to-mud-to-bare-bank-along-its-length).
 
 ## A lamp beside somebody lights their face by night from its own side, and costs the rest of the scene nothing
 
@@ -965,6 +1009,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 ## A land's ground read from its sheet: desert or green country with towns, tels, fields, rock, a shore and what lies past its edge
 
 `createSheetGround` of `rendering/land/sheet-ground.js`: [its smallest example](rendering-land.md#a-lands-ground-read-from-its-sheet-desert-or-green-country-with-towns-tels-fields-rock-a-shore-and-what-lies-past-its-edge).
+
+## A landing stage on piles, or a track of logs over a bog
+
+`buildTimberDeck` of `geometry/props/timber-deck.js`: [its smallest example](geometry-props-s-z.md#a-landing-stage-on-piles-or-a-track-of-logs-over-a-bog).
 
 ## A large mesh sent to the graphics card over several frames
 
@@ -1120,7 +1168,7 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 ## A mound of old settlements, a barrow, a banked road or a quarry on a land's ground
 
-`createEarthworks` of `geometry/land/land-earthworks.js`: [its smallest example](geometry-land.md#a-mound-of-old-settlements-a-barrow-a-banked-road-or-a-quarry-on-a-lands-ground).
+`createEarthworks` of `geometry/land/land-earthworks.js`: [its smallest example](geometry-land-g-l.md#a-mound-of-old-settlements-a-barrow-a-banked-road-or-a-quarry-on-a-lands-ground).
 
 ## A musician who plays a fiddle, a viol or a rebec under the chin
 
@@ -1132,7 +1180,7 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 ## A narrow way split through rock, partly roofed, and a hewn wall across it
 
-`rockCleft` of `geometry/land/rock-cleft.js`: [its smallest example](geometry-land.md#a-narrow-way-split-through-rock-partly-roofed-and-a-hewn-wall-across-it).
+`rockCleft` of `geometry/land/rock-cleft.js`: [its smallest example](geometry-land-m-r.md#a-narrow-way-split-through-rock-partly-roofed-and-a-hewn-wall-across-it).
 
 ## A nest of silk in a tree's forks
 
@@ -1236,7 +1284,7 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 ## A pilaster, a cornice or a beam seated in a cliff's face
 
-`wallSeat` of `geometry/land/wall-seat.js`: [its smallest example](geometry-land.md#a-pilaster-a-cornice-or-a-beam-seated-in-a-cliffs-face).
+`wallSeat` of `geometry/land/wall-seat.js`: [its smallest example](geometry-land-s-z.md#a-pilaster-a-cornice-or-a-beam-seated-in-a-cliffs-face).
 
 ## A pillar of light over a place the visitor may go to
 
@@ -1286,9 +1334,13 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 `buildCardEmblem` of `geometry/props/card-emblem.js`: [its smallest example](geometry-props-a-f.md#a-playing-card-or-a-tarot-card-with-a-sigil-on-it).
 
+## A plough to stand in a field, with or without its yoke
+
+`buildPlough` of `geometry/props/prop-plough.js`: [its smallest example](geometry-props-m-r.md#a-plough-to-stand-in-a-field-with-or-without-its-yoke).
+
 ## A ploughed field or a kitchen garden close by, with its ridges
 
-`tilledBed` of `geometry/land/tilled-bed.js`: [its smallest example](geometry-land.md#a-ploughed-field-or-a-kitchen-garden-close-by-with-its-ridges).
+`tilledBed` of `geometry/land/tilled-bed.js`: [its smallest example](geometry-land-s-z.md#a-ploughed-field-or-a-kitchen-garden-close-by-with-its-ridges).
 
 ## A point so far along a street and so far to its side, with the height of the ground there
 
@@ -1392,7 +1444,7 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 ## A ramp of heaped earth down from a height, a landslide one can walk
 
-`slumpedRampRows` of `geometry/land/slumped-ramp.js`: [its smallest example](geometry-land.md#a-ramp-of-heaped-earth-down-from-a-height-a-landslide-one-can-walk).
+`slumpedRampRows` of `geometry/land/slumped-ramp.js`: [its smallest example](geometry-land-s-z.md#a-ramp-of-heaped-earth-down-from-a-height-a-landslide-one-can-walk).
 
 ## A ramp or a gangway that can be walked up
 
@@ -1416,19 +1468,19 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 ## A river along a line
 
-`streamGeometry` of `geometry/land/stream.js`: [its smallest example](geometry-land.md#a-river-along-a-line).
+`streamGeometry` of `geometry/land/stream.js`: [its smallest example](geometry-land-s-z.md#a-river-along-a-line).
 
 ## A river that goes on past the edge of the ground it was drawn for
 
-`runRiverOn` of `geometry/land/river-run.js`: [its smallest example](geometry-land.md#a-river-that-goes-on-past-the-edge-of-the-ground-it-was-drawn-for).
+`runRiverOn` of `geometry/land/river-run.js`: [its smallest example](geometry-land-m-r.md#a-river-that-goes-on-past-the-edge-of-the-ground-it-was-drawn-for).
 
 ## A river's banks kept fine from further off than the open country
 
-`heldAlong` of `geometry/land/held-lines.js`: [its smallest example](geometry-land.md#a-rivers-banks-kept-fine-from-further-off-than-the-open-country).
+`heldAlong` of `geometry/land/held-lines.js`: [its smallest example](geometry-land-g-l.md#a-rivers-banks-kept-fine-from-further-off-than-the-open-country).
 
 ## A road's bank and ditches with sides that hold, where the land's mesh is too coarse
 
-`createDitchedGround` of `geometry/land/land-ditches.js`: [its smallest example](geometry-land.md#a-roads-bank-and-ditches-with-sides-that-hold-where-the-lands-mesh-is-too-coarse).
+`createDitchedGround` of `geometry/land/land-ditches.js`: [its smallest example](geometry-land-g-l.md#a-roads-bank-and-ditches-with-sides-that-hold-where-the-lands-mesh-is-too-coarse).
 
 ## A rock, a boulder or a cave of my own shape in the same layered stone as the cliffs
 
@@ -1456,7 +1508,7 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 ## A room or a cavern in living rock, with ways out of it, and what of it stops a visitor
 
-`rockChamber` of `geometry/land/rock-chamber.js`: [its smallest example](geometry-land.md#a-room-or-a-cavern-in-living-rock-with-ways-out-of-it-and-what-of-it-stops-a-visitor).
+`rockChamber` of `geometry/land/rock-chamber.js`: [its smallest example](geometry-land-m-r.md#a-room-or-a-cavern-in-living-rock-with-ways-out-of-it-and-what-of-it-stops-a-visitor).
 
 ## A rope that hangs between two places, or lies coiled down
 
@@ -1514,6 +1566,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 `flatScreen` of `geometry/props/screen-parts.js`: [its smallest example](geometry-props-s-z.md#a-screen-a-keyboard-a-laptop-a-telephone-a-projector-and-its-sheet-for-an-office-a-school-a-shop-or-a-control-room).
 
+## A sea cliff all along a high coast, down into the water
+
+`buildShoreCliff` of `geometry/land/shore-cliff.js`: [its smallest example](geometry-land-s-z.md#a-sea-cliff-all-along-a-high-coast-down-into-the-water).
+
 ## A sea serpent, a giant worm or a centipede as long as a ship, whose body follows the way its head has gone
 
 `createTrailingBeast` of `rendering/animals/trailing-beast.js`: [its smallest example](rendering-animals.md#a-sea-serpent-a-giant-worm-or-a-centipede-as-long-as-a-ship-whose-body-follows-the-way-its-head-has-gone).
@@ -1570,6 +1626,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 `boundCloth` of `geometry/props/bound-cloth.js`: [its smallest example](geometry-props-a-f.md#a-shrouded-body-a-bundle-a-bedroll-a-cloth-over-something).
 
+## A siege ramp, a rampart, a barrow or a dune laid out on a land
+
+`rampRows` of `geometry/land/earth-rows.js`: [its smallest example](geometry-land-a-f.md#a-siege-ramp-a-rampart-a-barrow-or-a-dune-laid-out-on-a-land).
+
 ## A sign over a door, a round of rings on a wall, or cloth hung down a front
 
 `hangingSign` of `geometry/towns/sign-parts.js`: [its smallest example](geometry-towns-s-z.md#a-sign-over-a-door-a-round-of-rings-on-a-wall-or-cloth-hung-down-a-front).
@@ -1612,7 +1672,7 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 ## A smooth face of rock before a land's own steep wall
 
-`rolledWall` of `geometry/land/kept-wall.js`: [its smallest example](geometry-land.md#a-smooth-face-of-rock-before-a-lands-own-steep-wall).
+`rolledWall` of `geometry/land/kept-wall.js`: [its smallest example](geometry-land-g-l.md#a-smooth-face-of-rock-before-a-lands-own-steep-wall).
 
 ## A spider's web across a street, a gorge or a ruined tower, seen from below or from far off
 
@@ -1625,6 +1685,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 ## A sprig of juniper, a branch in a jug, green on a grave
 
 `sprig` of `geometry/props/sprig-part.js`: [its smallest example](geometry-props-s-z.md#a-sprig-of-juniper-a-branch-in-a-jug-green-on-a-grave).
+
+## A spring where a stream comes out of the hill, with wet ground and stones about it
+
+`planSprings` of `geometry/land/stream-springs.js`: [its smallest example](geometry-land-s-z.md#a-spring-where-a-stream-comes-out-of-the-hill-with-wet-ground-and-stones-about-it).
 
 ## A square lit by its screens and advertisements, by day, at dusk and by night
 
@@ -1718,9 +1782,17 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 `createSwarmActing` of `motion/acting/swarm-acting.js`: [its smallest example](motion-acting.md#a-swarm-that-settles-rises-and-follows-in-a-film).
 
+## A sword or a knife of my own, with its hilt and the sheath that fits it
+
+`bladeKind` of `geometry/props/blade-kind.js`: [its smallest example](geometry-props-a-f.md#a-sword-or-a-knife-of-my-own-with-its-hilt-and-the-sheath-that-fits-it).
+
 ## A table for a meeting, a padded bench along a wall, a desk where guests are received, or a till
 
 `shapedTable` of `geometry/props/meeting-parts.js`: [its smallest example](geometry-props-m-r.md#a-table-for-a-meeting-a-padded-bench-along-a-wall-a-desk-where-guests-are-received-or-a-till).
+
+## A table mountain in layers of stone, with its flat top
+
+`buildMesaCap` of `geometry/land/strata-mesa.js`: [its smallest example](geometry-land-s-z.md#a-table-mountain-in-layers-of-stone-with-its-flat-top).
 
 ## A table, a seat or a bed of my own, joined from legs, a back, arms and cushions
 
@@ -1768,7 +1840,7 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 ## A thing with a broad foot on a slope
 
-`lieOnGround` of `geometry/land/ground-lie.js`: [its smallest example](geometry-land.md#a-thing-with-a-broad-foot-on-a-slope).
+`lieOnGround` of `geometry/land/ground-lie.js`: [its smallest example](geometry-land-g-l.md#a-thing-with-a-broad-foot-on-a-slope).
 
 ## A throne or a seat made of bones, for a goddess, a necromancer or a chief
 
@@ -1777,6 +1849,14 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 ## A timber hall, a roof of shingles or bark, or shields and bones under its eaves
 
 `timberHall` of `geometry/towns/longhouse-parts.js`: [its smallest example](geometry-towns-g-l.md#a-timber-hall-a-roof-of-shingles-or-bark-or-shields-and-bones-under-its-eaves).
+
+## A tip of ore or of spoil beside a mine
+
+`createQuarryOre` of `geometry/land/quarry-ore.js`: [its smallest example](geometry-land-m-r.md#a-tip-of-ore-or-of-spoil-beside-a-mine).
+
+## A tor, a butte or a sea stack worn by the wind
+
+`buildOutcrop` of `geometry/land/rock-sheets.js`: [its smallest example](geometry-land-m-r.md#a-tor-a-butte-or-a-sea-stack-worn-by-the-wind).
 
 ## A tor, a stack or a stretch of cliff that stands by itself
 
@@ -1842,6 +1922,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 `tussockGeometry` of `geometry/plants/plant-tussock.js`: [its smallest example](geometry-plants.md#a-tuft-of-a-plains-or-a-dry-lands-grass-near-and-far).
 
+## A tunnel driven into the wall of a quarry
+
+`createQuarryDriftRoof` of `geometry/land/quarry-drift.js`: [its smallest example](geometry-land-m-r.md#a-tunnel-driven-into-the-wall-of-a-quarry).
+
 ## A turban, a tall felt cap, a beret, a brimmed hat or a fur cap on somebody's head
 
 `crownOfOld` of `geometry/people/headwear-of-old.js`: [its smallest example](geometry-people.md#a-turban-a-tall-felt-cap-a-beret-a-brimmed-hat-or-a-fur-cap-on-somebodys-head).
@@ -1882,13 +1966,17 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 `courseWall` of `geometry/towns/masonry-parts.js`: [its smallest example](geometry-towns-m-r.md#a-wall-of-dressed-stone-a-buttress-a-round-tower-an-arched-gateway-a-long-stair-a-paved-floor-a-parapet-with-merlons-spikes-on-a-wall-against-climbers).
 
+## A wall of glacier ice, clear in places, with a hollow behind it
+
+`createIceCliffField` of `geometry/land/ice-cliff.js`: [its smallest example](geometry-land-g-l.md#a-wall-of-glacier-ice-clear-in-places-with-a-hollow-behind-it).
+
 ## A wall of moving light on a front, round a corner or round a drum
 
 `arcLine` of `geometry/towns/screen-walls.js`: [its smallest example](geometry-towns-s-z.md#a-wall-of-moving-light-on-a-front-round-a-corner-or-round-a-drum).
 
 ## A wall of obsidian or black glass in a cliff, with shapes that move inside it
 
-`glassCut` of `geometry/land/glass-cut.js`: [its smallest example](geometry-land.md#a-wall-of-obsidian-or-black-glass-in-a-cliff-with-shapes-that-move-inside-it).
+`glassCut` of `geometry/land/glass-cut.js`: [its smallest example](geometry-land-g-l.md#a-wall-of-obsidian-or-black-glass-in-a-cliff-with-shapes-that-move-inside-it).
 
 ## A wall of sorcery or energy that stands up across a road or before an army
 
@@ -2128,7 +2216,7 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 ## Beasts or soldiers lying where they fell at the foot of a cliff
 
-`fallenDrift` of `geometry/land/fallen-drift.js`: [its smallest example](geometry-land.md#beasts-or-soldiers-lying-where-they-fell-at-the-foot-of-a-cliff).
+`fallenDrift` of `geometry/land/fallen-drift.js`: [its smallest example](geometry-land-a-f.md#beasts-or-soldiers-lying-where-they-fell-at-the-foot-of-a-cliff).
 
 ## Birds that sit in the crown of a tree
 
@@ -2140,7 +2228,7 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 ## Blood, paint or mud sprayed over the walls and the ceiling of a room or a cave
 
-`createSprayStain` of `geometry/land/spray-stain.js`: [its smallest example](geometry-land.md#blood-paint-or-mud-sprayed-over-the-walls-and-the-ceiling-of-a-room-or-a-cave).
+`createSprayStain` of `geometry/land/spray-stain.js`: [its smallest example](geometry-land-s-z.md#blood-paint-or-mud-sprayed-over-the-walls-and-the-ceiling-of-a-room-or-a-cave).
 
 ## Blood, water or oil that drips from a hand, a blade or a roof's edge
 
@@ -2157,6 +2245,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 ## Books on a shelf of my own, a scroll, papers, a bunch of feathers
 
 `bookRow` of `geometry/props/book-parts.js`: [its smallest example](geometry-props-a-f.md#books-on-a-shelf-of-my-own-a-scroll-papers-a-bunch-of-feathers).
+
+## Boulders in a mountain torrent and driftwood along a slow river
+
+`planStreamBanks` of `geometry/land/stream-banks.js`: [its smallest example](geometry-land-s-z.md#boulders-in-a-mountain-torrent-and-driftwood-along-a-slow-river).
 
 ## Boulders that lie in the slope they stand on, none tilted off the ground
 
@@ -2236,7 +2328,7 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 ## Country past a land's own sheet, so that no horizon is empty
 
-`landEdgeGrid` of `geometry/land/land-edge.js`: [its smallest example](geometry-land.md#country-past-a-lands-own-sheet-so-that-no-horizon-is-empty).
+`landEdgeGrid` of `geometry/land/land-edge.js`: [its smallest example](geometry-land-g-l.md#country-past-a-lands-own-sheet-so-that-no-horizon-is-empty).
 
 ## Crabs, shore birds, lizards or mice that stand, dart and keep out of one's way
 
@@ -2284,15 +2376,15 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 ## Dry stream beds and the trails of herds over a plain
 
-`createLandTrails` of `geometry/land/land-trails.js`: [its smallest example](geometry-land.md#dry-stream-beds-and-the-trails-of-herds-over-a-plain).
+`createLandTrails` of `geometry/land/land-trails.js`: [its smallest example](geometry-land-g-l.md#dry-stream-beds-and-the-trails-of-herds-over-a-plain).
 
 ## Dunes laid by one wind, in a sand sea or thinly over a plain
 
-`createDuneField` of `geometry/land/land-dunes.js`: [its smallest example](geometry-land.md#dunes-laid-by-one-wind-in-a-sand-sea-or-thinly-over-a-plain).
+`createDuneField` of `geometry/land/land-dunes.js`: [its smallest example](geometry-land-g-l.md#dunes-laid-by-one-wind-in-a-sand-sea-or-thinly-over-a-plain).
 
 ## Dust and mud thrown up in the colour of the ground they come from
 
-`createGroundAlbedo` of `geometry/land/ground-albedo.js`: [its smallest example](geometry-land.md#dust-and-mud-thrown-up-in-the-colour-of-the-ground-they-come-from).
+`createGroundAlbedo` of `geometry/land/ground-albedo.js`: [its smallest example](geometry-land-g-l.md#dust-and-mud-thrown-up-in-the-colour-of-the-ground-they-come-from).
 
 ## Edges without stairs on whoever walks close by
 
@@ -2320,15 +2412,23 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 ## Everything a land bakes once and then reads, in one square grid
 
-`createLandSheet` of `geometry/land/land-sheet.js`: [its smallest example](geometry-land.md#everything-a-land-bakes-once-and-then-reads-in-one-square-grid).
+`createLandSheet` of `geometry/land/land-sheet.js`: [its smallest example](geometry-land-g-l.md#everything-a-land-bakes-once-and-then-reads-in-one-square-grid).
+
+## Fallen blocks of ice, a ridge the ice has pushed up, or a figure frozen in it
+
+`buildFallenIceBlocks` of `geometry/land/ice-shards.js`: [its smallest example](geometry-land-g-l.md#fallen-blocks-of-ice-a-ridge-the-ice-has-pushed-up-or-a-figure-frozen-in-it).
 
 ## Fallen leaves, weeds in the joints of a kerb, chewing gum, cigarette ends, scraps and stains on a square, a pavement or a platform
 
 `strewPaving` of `geometry/ground/strewn-paving.js`: [its smallest example](geometry-ground.md#fallen-leaves-weeds-in-the-joints-of-a-kerb-chewing-gum-cigarette-ends-scraps-and-stains-on-a-square-a-pavement-or-a-platform).
 
+## Fallen stones on the slopes of a land, thick under its cliffs
+
+`planTalusStones` of `geometry/land/strata-talus.js`: [its smallest example](geometry-land-s-z.md#fallen-stones-on-the-slopes-of-a-land-thick-under-its-cliffs).
+
 ## Far fields, some green and some ripe, as the colours of a plain
 
-`fieldPatchwork` of `geometry/land/field-patchwork.js`: [its smallest example](geometry-land.md#far-fields-some-green-and-some-ripe-as-the-colours-of-a-plain).
+`fieldPatchwork` of `geometry/land/field-patchwork.js`: [its smallest example](geometry-land-a-f.md#far-fields-some-green-and-some-ripe-as-the-colours-of-a-plain).
 
 ## Far trees drawn as pictures of themselves, one atlas for all who plant the same kinds
 
@@ -2344,11 +2444,11 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 ## Fields that keep to the ground a farmer could work
 
-`createWorkedGround` of `geometry/land/worked-ground.js`: [its smallest example](geometry-land.md#fields-that-keep-to-the-ground-a-farmer-could-work).
+`createWorkedGround` of `geometry/land/worked-ground.js`: [its smallest example](geometry-land-s-z.md#fields-that-keep-to-the-ground-a-farmer-could-work).
 
 ## Fields, plots of young wood and lone trees in open country round a place
 
-`countryPatches` of `geometry/land/country-patches.js`: [its smallest example](geometry-land.md#fields-plots-of-young-wood-and-lone-trees-in-open-country-round-a-place).
+`countryPatches` of `geometry/land/country-patches.js`: [its smallest example](geometry-land-a-f.md#fields-plots-of-young-wood-and-lone-trees-in-open-country-round-a-place).
 
 ## Fire on something that is carried, thrown or put down
 
@@ -2368,11 +2468,15 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 ## Footprints, a great beast's clawed tracks or a horse's hoofprints in dust, ash or snow; grit and cinders over a plain; the broken edge of a hole
 
-`strewGrit` of `geometry/land/ground-litter.js`: [its smallest example](geometry-land.md#footprints-a-great-beasts-clawed-tracks-or-a-horses-hoofprints-in-dust-ash-or-snow-grit-and-cinders-over-a-plain-the-broken-edge-of-a-hole).
+`strewGrit` of `geometry/land/ground-litter.js`: [its smallest example](geometry-land-g-l.md#footprints-a-great-beasts-clawed-tracks-or-a-horses-hoofprints-in-dust-ash-or-snow-grit-and-cinders-over-a-plain-the-broken-edge-of-a-hole).
 
 ## Footprints, scorched and bloodied earth
 
 `createGroundMarks` of `rendering/land/ground-marks.js`: [its smallest example](rendering-land.md#footprints-scorched-and-bloodied-earth).
+
+## Frozen puddles between the stones of a floor, or ice that ran down a wall
+
+`iceGlaze` of `geometry/land/ice-glaze.js`: [its smallest example](geometry-land-g-l.md#frozen-puddles-between-the-stones-of-a-floor-or-ice-that-ran-down-a-wall).
 
 ## Fruit, eggs, shot or shellfish piled up
 
@@ -2422,6 +2526,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 `createHair` of `rendering/people/hair.js`: [its smallest example](rendering-people.md#hair-a-beard-brows-and-lashes-on-any-head).
 
+## Hands and people that find the table beside them, and keep out of it
+
+`furnitureTop` of `geometry/props/furniture-tops.js`: [its smallest example](geometry-props-a-f.md#hands-and-people-that-find-the-table-beside-them-and-keep-out-of-it).
+
 ## Hands that hold a book, a cup, a telephone, a ring of bread, a pen
 
 `fingersAbout` of `motion/people/pastime-grasps.js`: [its smallest example](motion-people.md#hands-that-hold-a-book-a-cup-a-telephone-a-ring-of-bread-a-pen).
@@ -2433,6 +2541,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 ## Hands that open or close by themselves, a giant's or a statue's, many at one draw
 
 `createOpeningHands` of `rendering/effects/opening-hands.js`: [its smallest example](rendering-effects.md#hands-that-open-or-close-by-themselves-a-giants-or-a-statues-many-at-one-draw).
+
+## Heaped earth to look at: a ramp, a dam, a barrow or a drift of sand
+
+`layEarthRows` of `geometry/land/earth-forms.js`: [its smallest example](geometry-land-a-f.md#heaped-earth-to-look-at-a-ramp-a-dam-a-barrow-or-a-drift-of-sand).
 
 ## Herd trails and dry stream beds drawn on a ground finer than its mesh
 
@@ -2452,7 +2564,11 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 ## How far each place lies from what people built, for what wears or roughens the ground
 
-`wildness` of `geometry/land/land-wildness.js`: [its smallest example](geometry-land.md#how-far-each-place-lies-from-what-people-built-for-what-wears-or-roughens-the-ground).
+`wildness` of `geometry/land/land-wildness.js`: [its smallest example](geometry-land-g-l.md#how-far-each-place-lies-from-what-people-built-for-what-wears-or-roughens-the-ground).
+
+## How high a ship's deck stands and how broad she is, anywhere along her
+
+`shipLines` of `geometry/ships/ship-lines.js`: [its smallest example](geometry-ships.md#how-high-a-ships-deck-stands-and-how-broad-she-is-anywhere-along-her).
 
 ## How high whatever stands at a place reaches, read off the graphics card
 
@@ -2540,7 +2656,7 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 ## Mesas and benches of level rock over a plain, their rims worn and their walls clear of roads
 
-`createLandBenches` of `geometry/land/land-benches.js`: [its smallest example](geometry-land.md#mesas-and-benches-of-level-rock-over-a-plain-their-rims-worn-and-their-walls-clear-of-roads).
+`createLandBenches` of `geometry/land/land-benches.js`: [its smallest example](geometry-land-g-l.md#mesas-and-benches-of-level-rock-over-a-plain-their-rims-worn-and-their-walls-clear-of-roads).
 
 ## Metal, hide or wet stone in a cellar, a cave or a hall, lit by its lamps
 
@@ -2572,7 +2688,7 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 ## Nests and perches for ravens, eagles or gulls on a crag
 
-`rockRoosts` of `geometry/land/rock-roosts.js`: [its smallest example](geometry-land.md#nests-and-perches-for-ravens-eagles-or-gulls-on-a-crag).
+`rockRoosts` of `geometry/land/rock-roosts.js`: [its smallest example](geometry-land-m-r.md#nests-and-perches-for-ravens-eagles-or-gulls-on-a-crag).
 
 ## No shader is made in the middle of a world's first picture
 
@@ -2624,7 +2740,7 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 ## Outcrops and fallen rock along the uphill side of a mountain road
 
-`trailCuttings` of `geometry/land/trail-cuttings.js`: [its smallest example](geometry-land.md#outcrops-and-fallen-rock-along-the-uphill-side-of-a-mountain-road).
+`trailCuttings` of `geometry/land/trail-cuttings.js`: [its smallest example](geometry-land-s-z.md#outcrops-and-fallen-rock-along-the-uphill-side-of-a-mountain-road).
 
 ## Paint, tattoos or a pattern on the skin of a body
 
@@ -2688,7 +2804,7 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 ## Places a land keeps as they are, off which its fields and its rain stay
 
-`createClearings` of `geometry/land/land-clearings.js`: [its smallest example](geometry-land.md#places-a-land-keeps-as-they-are-off-which-its-fields-and-its-rain-stay).
+`createClearings` of `geometry/land/land-clearings.js`: [its smallest example](geometry-land-g-l.md#places-a-land-keeps-as-they-are-off-which-its-fields-and-its-rain-stay).
 
 ## Places for people to sit in a ring, on a step, on a wall, about a lawn
 
@@ -2724,7 +2840,7 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 ## Rivers in valleys of their own and lakes in basins, cut into a land
 
-`createLandWaters` of `geometry/land/land-waters.js`: [its smallest example](geometry-land.md#rivers-in-valleys-of-their-own-and-lakes-in-basins-cut-into-a-land).
+`createLandWaters` of `geometry/land/land-waters.js`: [its smallest example](geometry-land-g-l.md#rivers-in-valleys-of-their-own-and-lakes-in-basins-cut-into-a-land).
 
 ## Roots that run over the ground from the foot of a tree
 
@@ -2840,7 +2956,7 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 ## Small farms in open country, their fields ending in no straight edge and their yards left free
 
-`createFarmPlots` of `geometry/land/farm-plots.js`: [its smallest example](geometry-land.md#small-farms-in-open-country-their-fields-ending-in-no-straight-edge-and-their-yards-left-free).
+`createFarmPlots` of `geometry/land/farm-plots.js`: [its smallest example](geometry-land-a-f.md#small-farms-in-open-country-their-fields-ending-in-no-straight-edge-and-their-yards-left-free).
 
 ## Small steps of quality all the way from High to Low
 
@@ -2858,6 +2974,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 `burstSteps` of `runtime/films/burst-steps.js`: [its smallest example](runtime-films.md#smoke-sparks-or-spray-that-goes-on-through-a-film-at-many-places-or-along-a-front-that-moves-without-a-loop).
 
+## Snow on the heights, bare scree under it and peat in the hollows
+
+`mountainGround` of `geometry/land/mountain-climate.js`: [its smallest example](geometry-land-m-r.md#snow-on-the-heights-bare-scree-under-it-and-peat-in-the-hollows).
+
 ## Snow, grit or spores that drift past the camera
 
 `createSpecks` of `rendering/effects/blown-specks.js`: [its smallest example](rendering-effects.md#snow-grit-or-spores-that-drift-past-the-camera).
@@ -2873,6 +2993,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 ## Somebody who stands or paces about a camp
 
 `inCamp` of `geometry/towns/camp-primitives.js`: [its smallest example](geometry-towns-a-f.md#somebody-who-stands-or-paces-about-a-camp).
+
+## Someone who walks up a winding stair and does not hit the turn above
+
+`createSpiralWalk` of `geometry/rooms/room-spiral-walk.js`: [its smallest example](geometry-rooms.md#someone-who-walks-up-a-winding-stair-and-does-not-hit-the-turn-above).
 
 ## Something laid over the ground that is fine up close and costs little far off, without a jump between the two
 
@@ -2950,6 +3074,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 `createSurfaceMaterialFactory` of `rendering/materials/surface-material.js`: [its smallest example](rendering-materials.md#stone-plaster-brick-wood-roofs-and-peoples-clothes-all-of-one-family).
 
+## Stones fallen to the foot of a cliff, the great ones furthest out
+
+`footScree` of `geometry/land/foot-scree.js`: [its smallest example](geometry-land-a-f.md#stones-fallen-to-the-foot-of-a-cliff-the-great-ones-furthest-out).
+
 ## Stones that rain out of the sky, slowly and without end
 
 `createFallingStones` of `rendering/effects/falling-stones.js`: [its smallest example](rendering-effects.md#stones-that-rain-out-of-the-sky-slowly-and-without-end).
@@ -2980,7 +3108,7 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 ## The bed of a dried sea, its old shorelines, salt pans and dunes
 
-`createDryBasin` of `geometry/land/land-dry-basin.js`: [its smallest example](geometry-land.md#the-bed-of-a-dried-sea-its-old-shorelines-salt-pans-and-dunes).
+`createDryBasin` of `geometry/land/land-dry-basin.js`: [its smallest example](geometry-land-g-l.md#the-bed-of-a-dried-sea-its-old-shorelines-salt-pans-and-dunes).
 
 ## The blade of a scythe or a sickle; the pegs on a scythe's shaft
 
@@ -2996,7 +3124,7 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 ## The broken, piled-up ice of a glacier's back or a frozen sea
 
-`layPressureRidges` of `geometry/land/pressure-ridges.js`: [its smallest example](geometry-land.md#the-broken-piled-up-ice-of-a-glaciers-back-or-a-frozen-sea).
+`layPressureRidges` of `geometry/land/pressure-ridges.js`: [its smallest example](geometry-land-m-r.md#the-broken-piled-up-ice-of-a-glaciers-back-or-a-frozen-sea).
 
 ## The cabin of a lift and its plate of buttons
 
@@ -3012,11 +3140,11 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 ## The colour of a bank, of a ramp worn by feet, of an old reef's rock
 
-`mottledEarth` of `geometry/land/earth-tones.js`: [its smallest example](geometry-land.md#the-colour-of-a-bank-of-a-ramp-worn-by-feet-of-an-old-reefs-rock).
+`mottledEarth` of `geometry/land/earth-tones.js`: [its smallest example](geometry-land-a-f.md#the-colour-of-a-bank-of-a-ramp-worn-by-feet-of-an-old-reefs-rock).
 
 ## The colours of crops, stubble, gardens and groves for the ground and for what grows on it
 
-`createFieldPaint` of `geometry/land/land-paint-fields.js`: [its smallest example](geometry-land.md#the-colours-of-crops-stubble-gardens-and-groves-for-the-ground-and-for-what-grows-on-it).
+`createFieldPaint` of `geometry/land/land-paint-fields.js`: [its smallest example](geometry-land-g-l.md#the-colours-of-crops-stubble-gardens-and-groves-for-the-ground-and-for-what-grows-on-it).
 
 ## The corners of a block, a lawn or a plaza rounded off
 
@@ -3088,7 +3216,7 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 ## The foot of a cliff, the way a slope falls, the first spot on a way that is as I want it
 
-`fallOfGround` of `geometry/land/ground-march.js`: [its smallest example](geometry-land.md#the-foot-of-a-cliff-the-way-a-slope-falls-the-first-spot-on-a-way-that-is-as-i-want-it).
+`fallOfGround` of `geometry/land/ground-march.js`: [its smallest example](geometry-land-g-l.md#the-foot-of-a-cliff-the-way-a-slope-falls-the-first-spot-on-a-way-that-is-as-i-want-it).
 
 ## The foundations of a house or low walls laid bare on uneven ground, an old floor of heaved flagstones
 
@@ -3116,7 +3244,7 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 ## The ground a visitor stands on, its cover, colour and water, asked of a baked land
 
-`createLandReaders` of `geometry/land/land-readers.js`: [its smallest example](geometry-land.md#the-ground-a-visitor-stands-on-its-cover-colour-and-water-asked-of-a-baked-land).
+`createLandReaders` of `geometry/land/land-readers.js`: [its smallest example](geometry-land-g-l.md#the-ground-a-visitor-stands-on-its-cover-colour-and-water-asked-of-a-baked-land).
 
 ## The ground of a walled town: its streets' level, its quay, its gates' aprons
 
@@ -3148,7 +3276,7 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 ## The inside of a cave, with its mouth, that people walk and sit in
 
-`boulderCave` of `geometry/land/boulder-cave.js`: [its smallest example](geometry-land.md#the-inside-of-a-cave-with-its-mouth-that-people-walk-and-sit-in).
+`boulderCave` of `geometry/land/boulder-cave.js`: [its smallest example](geometry-land-a-f.md#the-inside-of-a-cave-with-its-mouth-that-people-walk-and-sit-in).
 
 ## The keys and the stick a visitor walks and flies by
 
@@ -3200,7 +3328,7 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 ## The outline of a lake or a sea that goes on to the horizon from a wandering shore
 
-`openShore` of `geometry/land/open-shore.js`: [its smallest example](geometry-land.md#the-outline-of-a-lake-or-a-sea-that-goes-on-to-the-horizon-from-a-wandering-shore).
+`openShore` of `geometry/land/open-shore.js`: [its smallest example](geometry-land-m-r.md#the-outline-of-a-lake-or-a-sea-that-goes-on-to-the-horizon-from-a-wandering-shore).
 
 ## The outline of a mesa, a cliff's edge or a shore that wanders, or a fan of scree, from a few points
 
@@ -3232,7 +3360,7 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 ## The ragged outline of a reef, a tel or a butte, by its bearing
 
-`lobedOutline` of `geometry/land/lobed-outline.js`: [its smallest example](geometry-land.md#the-ragged-outline-of-a-reef-a-tel-or-a-butte-by-its-bearing).
+`lobedOutline` of `geometry/land/lobed-outline.js`: [its smallest example](geometry-land-g-l.md#the-ragged-outline-of-a-reef-a-tel-or-a-butte-by-its-bearing).
 
 ## The rails of a stair and of the floor's edge over it, in one piece round its turns
 
@@ -3244,7 +3372,7 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 ## The record a land of my own notes down each place in, for its colours, its rain and its fields to read
 
-`createLandSite` of `geometry/land/land-site.js`: [its smallest example](geometry-land.md#the-record-a-land-of-my-own-notes-down-each-place-in-for-its-colours-its-rain-and-its-fields-to-read).
+`createLandSite` of `geometry/land/land-site.js`: [its smallest example](geometry-land-g-l.md#the-record-a-land-of-my-own-notes-down-each-place-in-for-its-colours-its-rain-and-its-fields-to-read).
 
 ## The ropes a ship, a boat or a balloon is tied up by, which follow it as it rides
 
@@ -3252,7 +3380,7 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 ## The ropes, plates and cooling cracks of a lava field
 
-`layLavaFlow` of `geometry/land/lava-flow.js`: [its smallest example](geometry-land.md#the-ropes-plates-and-cooling-cracks-of-a-lava-field).
+`layLavaFlow` of `geometry/land/lava-flow.js`: [its smallest example](geometry-land-g-l.md#the-ropes-plates-and-cooling-cracks-of-a-lava-field).
 
 ## The ruins of a burned house: corners of its walls and the rafters of its roof
 
@@ -3260,7 +3388,7 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 ## The runnelled cliff face of a mound, finer than the land's mesh can hold it
 
-`createMoundFaces` of `geometry/land/land-mound-faces.js`: [its smallest example](geometry-land.md#the-runnelled-cliff-face-of-a-mound-finer-than-the-lands-mesh-can-hold-it).
+`createMoundFaces` of `geometry/land/land-mound-faces.js`: [its smallest example](geometry-land-g-l.md#the-runnelled-cliff-face-of-a-mound-finer-than-the-lands-mesh-can-hold-it).
 
 ## The sails of a windmill, or the wheel of a watermill
 
@@ -3320,7 +3448,7 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 ## The two sides of a gully, a riverbank, a low ridge beside a road, a line that is not ruled
 
-`besideLine` of `geometry/land/heaped-ridges.js`: [its smallest example](geometry-land.md#the-two-sides-of-a-gully-a-riverbank-a-low-ridge-beside-a-road-a-line-that-is-not-ruled).
+`besideLine` of `geometry/land/heaped-ridges.js`: [its smallest example](geometry-land-g-l.md#the-two-sides-of-a-gully-a-riverbank-a-low-ridge-beside-a-road-a-line-that-is-not-ruled).
 
 ## The wall round a round court or an arena, with bays and pilasters
 
@@ -3373,6 +3501,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 ## Things strewn at random that must not lie on each other
 
 `placesApart` of `math/plane/apart.js`: [its smallest example](math-plane.md#things-strewn-at-random-that-must-not-lie-on-each-other).
+
+## Thousands of bones and skulls on the ground, drawn cheaply
+
+`createRemains` of `geometry/props/remains.js`: [its smallest example](geometry-props-m-r.md#thousands-of-bones-and-skulls-on-the-ground-drawn-cheaply).
 
 ## Thousands of soldiers or people on the horizon, far too many to draw as people
 
@@ -3433,6 +3565,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 ## To walk many figures of my own skeleton, told how fast each goes and where in its stride it is
 
 `walkManner` of `motion/walking/body-walk.js`: [its smallest example](motion-walking.md#to-walk-many-figures-of-my-own-skeleton-told-how-fast-each-goes-and-where-in-its-stride-it-is).
+
+## To walk on a bank, a ramp or a ridge of heaped earth
+
+`fileRidgeDecks` of `geometry/land/earth-decks.js`: [its smallest example](geometry-land-a-f.md#to-walk-on-a-bank-a-ramp-or-a-ridge-of-heaped-earth).
 
 ## Tongs, a staff or a rope that reaches from one moving thing to another
 
@@ -3512,7 +3648,7 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 ## Where scree and old snow lie on a mountain
 
-`createMountainCover` of `geometry/land/mountain-cover.js`: [its smallest example](geometry-land.md#where-scree-and-old-snow-lie-on-a-mountain).
+`createMountainCover` of `geometry/land/mountain-cover.js`: [its smallest example](geometry-land-m-r.md#where-scree-and-old-snow-lie-on-a-mountain).
 
 ## Where to stand many things by chance, or in rows, with the way between them kept free
 
@@ -3556,8 +3692,12 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 ## Woods and meadows with ragged edges, that leave farms and hamlets free
 
-`createLandGrowth` of `geometry/land/land-growth.js`: [its smallest example](geometry-land.md#woods-and-meadows-with-ragged-edges-that-leave-farms-and-hamlets-free).
+`createLandGrowth` of `geometry/land/land-growth.js`: [its smallest example](geometry-land-g-l.md#woods-and-meadows-with-ragged-edges-that-leave-farms-and-hamlets-free).
 
 ## Wreckage, leaves or bones that a whirlwind carries up
 
 `createRisingCoils` of `rendering/effects/rising-coils.js`: [its smallest example](rendering-effects.md#wreckage-leaves-or-bones-that-a-whirlwind-carries-up).
+
+## Yards braced round to the wind, as a crew would trim them
+
+`braceFor` of `geometry/ships/ship-trim.js`: [its smallest example](geometry-ships.md#yards-braced-round-to-the-wind-as-a-crew-would-trim-them).

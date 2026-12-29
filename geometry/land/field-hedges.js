@@ -17,6 +17,7 @@
  * hedges([9000, 9200, 9000, 9200], (kind, x, z, size) => bushes.push([kind, x, z, size]));
  * ```
  * @level place
+ * @need hedges between my fields, the same bushes from either side
  * @module
  */
 

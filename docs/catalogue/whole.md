@@ -42,6 +42,10 @@ Level 3 of 6; made of: [Parts](part.md); goes into: [Groups and places](place.md
 
 `gabledHall` of `geometry/towns/gabled-hall.js`: [its smallest example](geometry-towns-g-l.md#a-church-with-a-gabled-roof-and-a-bell-over-its-door-a-barn-a-school-or-a-guildhall).
 
+## A cog, a rowing boat, a longboat, a galley or a three-master to begin from
+
+`SHIP_PRESETS` of `geometry/ships/ship-presets.js`: [its smallest example](geometry-ships.md#a-cog-a-rowing-boat-a-longboat-a-galley-or-a-three-master-to-begin-from).
+
 ## A crane, a gate, a drawbridge, a lift or an engine of war, of the engine or of my own parts
 
 `buildMachine` of `geometry/machines/machine-kinds.js`: [its smallest example](geometry-machines.md#a-crane-a-gate-a-drawbridge-a-lift-or-an-engine-of-war-of-the-engine-or-of-my-own-parts).
@@ -76,7 +80,7 @@ Level 3 of 6; made of: [Parts](part.md); goes into: [Groups and places](place.md
 
 ## A floating mountain of basalt columns that a visitor flies round and lands on
 
-`createTornRock` of `geometry/land/torn-rock.js`: [its smallest example](geometry-land.md#a-floating-mountain-of-basalt-columns-that-a-visitor-flies-round-and-lands-on).
+`createTornRock` of `geometry/land/torn-rock.js`: [its smallest example](geometry-land-s-z.md#a-floating-mountain-of-basalt-columns-that-a-visitor-flies-round-and-lands-on).
 
 ## A food cart, a baker's or a fruit seller's barrow, an ice cream chest, a coffee wagon in a street
 
@@ -178,6 +182,10 @@ Level 3 of 6; made of: [Parts](part.md); goes into: [Groups and places](place.md
 
 `buildRoadBridge` of `geometry/towns/landmark-road-bridge.js`: [its smallest example](geometry-towns-g-l.md#a-road-bridge-over-a-harbour-or-a-broad-river-of-today).
 
+## A saddle off its horse, or a bit, to lie about or be held
+
+`looseSaddle` of `geometry/props/hand-props.js`: [its smallest example](geometry-props-g-l.md#a-saddle-off-its-horse-or-a-bit-to-lie-about-or-be-held).
+
 ## A scaffold, a gallows or a stage of planks that is kicked away and falls over
 
 `createDroppingScaffold` of `rendering/props/dropping-scaffold.js`: [its smallest example](rendering-props.md#a-scaffold-a-gallows-or-a-stage-of-planks-that-is-kicked-away-and-falls-over).
@@ -193,6 +201,10 @@ Level 3 of 6; made of: [Parts](part.md); goes into: [Groups and places](place.md
 ## A ship or a boat of my own, built from parts
 
 `buildShip` of `geometry/ships/ship-kinds.js`: [its smallest example](geometry-ships.md#a-ship-or-a-boat-of-my-own-built-from-parts).
+
+## A ship or a boat, plank by plank from near and light from afar
+
+`createShipKit` of `geometry/ships/ship-kit.js`: [its smallest example](geometry-ships.md#a-ship-or-a-boat-plank-by-plank-from-near-and-light-from-afar).
 
 ## A ship with her rigging and her sails
 
@@ -414,6 +426,10 @@ Level 3 of 6; made of: [Parts](part.md); goes into: [Groups and places](place.md
 
 `buildGroup` of `geometry/props/thing-group.js`: [its smallest example](geometry-props-s-z.md#several-things-as-one-an-armful-a-load-on-a-back-a-laid-table-a-hoard).
 
+## Sheaves stood together to dry in a cut cornfield
+
+`createStook` of `geometry/props/prop-stook.js`: [its smallest example](geometry-props-m-r.md#sheaves-stood-together-to-dry-in-a-cut-cornfield).
+
 ## Smoke out of a town's chimneys, or a camp's fires, with nothing else set up
 
 `createSiteEffects` of `rendering/effects/site-effects.js`: [its smallest example](rendering-effects.md#smoke-out-of-a-towns-chimneys-or-a-camps-fires-with-nothing-else-set-up).
@@ -489,6 +505,10 @@ Level 3 of 6; made of: [Parts](part.md); goes into: [Groups and places](place.md
 ## The kinds of tree in a town of today, grown without holding the page
 
 `streetTreeJobs` of `geometry/plants/street-tree-kinds.js`: [its smallest example](geometry-plants.md#the-kinds-of-tree-in-a-town-of-today-grown-without-holding-the-page).
+
+## The list of all swords, axes, spears, bows and other things a hand can hold
+
+`TOOLS` of `geometry/props/tool-kinds.js`: [its smallest example](geometry-props-s-z.md#the-list-of-all-swords-axes-spears-bows-and-other-things-a-hand-can-hold).
 
 ## The looks a crowd's people are picked from, by their kind
 
