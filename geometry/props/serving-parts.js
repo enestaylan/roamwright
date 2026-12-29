@@ -133,6 +133,17 @@ function heapOf(builder, { x0, x1, z0, z1, level, heap, lumps, chance, detail },
   writeShared(builder, corners, triangles, color);
 }
 
+// Pieces of the same food on its heap, each a little lighter or darker than it.
+function lieOn(builder, { x, half: [across, down], level, heap, many, bit, chance }, color) {
+  for (let i = 0; i < many; i++) {
+    const [u, v] = [chance() * 1.8 - 0.9, chance() * 1.8 - 0.9],
+      size = bit * (0.4 + 0.3 * chance()),
+      bright = 0.8 + 0.7 * chance(),
+      y = level + heap * (1 - u ** 4) * (1 - v ** 4) - size * 0.3;
+    turned(builder, [[size, 0, 0.7], [size * 0.8, size * 0.9], [0, size * 1.2]], { sides: 6, flat: 0.6 + 0.4 * chance(), at: [x + u * across, y, v * down] }, color.map(value => Math.min(0.95, value * bright))); // prettier-ignore
+  }
+}
+
 /**
  * Pans of food sunk side by side into an opening, or standing in a tray of ice: each with a rim, its food heaped in it and a spoon. It stands
  * on a counter's `opening`. Joints: `pans`, each one's middle at the height of its food, and `spoons`.
@@ -147,11 +158,13 @@ export const sunkPans = definePart(
     full: [0.75, 0, 1.2],
     lumps: [0.012, 0, 0.1, 'm'], // how uneven what is in them lies
     spoons: [true],
+    bits: [[0, 16, 26, 20, 0, 14]], // pieces lying on what is in each, from the left, and again: beans, meat, cut vegetables
+    bit: [0.017, 0.002, 0.2, 'm'], // how large one is
     food: [[0xc9b48a, 0x8a3d22, 0x5f7a3a, 0xb8692e, 0xd8cfae, 0x7a4a2c]], // from the left, and again
     color: [STEEL],
   },
   (into, own) => {
-    const { fits, sunk, full, lumps, spoons, food, color, detail } = own,
+    const { fits, sunk, full, lumps, spoons, bits, bit, food, color, detail } = own,
       wide = own.wide ?? fits?.wide ?? 1.6,
       deep = own.deep ?? fits?.deep ?? 0.5,
       count = own.pans ?? Math.max(1, Math.round(wide / 0.35)),
@@ -164,15 +177,25 @@ export const sunkPans = definePart(
       for (let i = 0; i < count; i++) {
         const x0 = -wide / 2 + i * each,
           x1 = x0 + each;
-        for (const [
-          low,
-          high,
-        ] of [
-          [[x0, -sunk, -half], [x0 + rim, 0.006, half]],
-          [[x1 - rim, -sunk, -half], [x1, 0.006, half]],
-          [[x0 + rim, -sunk, -half], [x1 - rim, 0.006, -half + rim]],
-          [[x0 + rim, -sunk, half - rim], [x1 - rim, 0.006, half]],
-        ]) // prettier-ignore
+        for (const [low, high] of [
+          [
+            [x0, -sunk, -half],
+            [x0 + rim, 0.006, half],
+          ],
+          [
+            [x1 - rim, -sunk, -half],
+            [x1, 0.006, half],
+          ],
+          [
+            [x0 + rim, -sunk, -half],
+            [x1 - rim, 0.006, -half + rim],
+          ],
+          [
+            [x0 + rim, -sunk, half - rim],
+            [x1 - rim, 0.006, half],
+          ],
+        ])
+          // prettier-ignore
           casing(low, high, { against: UNDER });
         if (full < 0.05 || detail)
           casing([x0 + rim, -sunk, -half + rim], [x1 - rim, -sunk + PLATE, half - rim], { tone: 0.7, against: UNDER });
@@ -207,6 +230,7 @@ export const sunkPans = definePart(
             },
             C(food[i % food.length]),
           );
+          if (!detail) lieOn(builder, { x: x0 + each / 2, half: [each / 2 - rim, half - rim], level: level - lumps, heap: sunk * 0.2, many: bits[i % bits.length], bit, chance }, C(food[i % food.length])); // prettier-ignore
         }
       });
     const middles = Array.from({ length: count }, (_, i) => -wide / 2 + (i + 0.5) * each);
