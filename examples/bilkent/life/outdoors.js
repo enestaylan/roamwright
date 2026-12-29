@@ -16,7 +16,7 @@ import { BOWL } from '../square.js';
 import { STOPS } from '../stops.js';
 import { BENCHES, ROUNDED } from '../things.js';
 import { entrances } from './entrances.js';
-import { OUT, STAY } from './hours.js';
+import { OUT, SQUARE_OUT, STAY } from './hours.js';
 import { waitForBus } from './shuttle.js';
 
 /** What hands are at on a bench or a rim, and on the steps. */
@@ -226,7 +226,7 @@ export function campusOutdoors(groundAt, shuttle) {
       ],
       heightAt: isSquare ? (x, z) => shuttle.floorAt(x, z) ?? groundAt(x, z) : groundAt,
       isFree: (x, z) => !barred.some(area => isInside(area, x, z)),
-      day: { out: OUT, stay: STAY },
+      day: { out: isSquare ? SQUARE_OUT : OUT, stay: STAY },
       ...{ count, seed: 40 + i },
     };
   });

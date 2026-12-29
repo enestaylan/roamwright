@@ -315,6 +315,21 @@ const people = {
 };
 ```
 
+A dog stays in one of five ways: `sniff`, `sit`, `lie` upright with its head up, turning its ears to what it hears, and asleep on its `side` or in a `curl`; a cat can `sit` and `lie`. A town whose street dogs are of a build of their own, each with the plate of the town's vet in its ear, gives them a row:
+
+```js
+import { STREET_BEAST_KINDS } from 'roamwright/motion/herds/crowd-beasts.js';
+import { defineKind } from 'roamwright/runtime/kinds/kinds.js';
+
+const { dog } = STREET_BEAST_KINDS;
+defineKind('creature', 'harbour dog', {
+  title: 'Harbour dog',
+  street: { ...dog, look: { ...dog.look, girth: 1.17, depth: 1.12, fur: 0.3, earTag: 0xf2b81a } },
+});
+```
+
+The bus of a line shows the `says` and the `plates` that `createLineBuses` is given: a country's plates have their own order of letters and figures (`plates: ['06 ZWK 41']`).
+
 People whose places a worker finds while the page is open already, those in the rooms of a house say, are `createLatePeople` (`motion/towns/late-people.js`).
 
 `test/place-people.html` is such a square, and `test/place-people.html?poses` shows every way of resting beside every thing hands do there. No two who sit side by side sit alike: each has a way of their own out of `REST_WAYS` (`motion/people/rest-ways.js`: a leg over the other, back on the hands, the elbows on the knees), which a world adds rows to; a skirt lies on the thighs, and a laptop on the lap as it slopes. In a building's rooms the same people sit at its own desks: [Whoever is in it](walk-in-buildings.md#whoever-is-in-it).

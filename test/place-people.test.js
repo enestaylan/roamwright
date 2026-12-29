@@ -59,6 +59,27 @@ test('as the hour empties a place those too many get up and go in, one after ano
   assert.ok(most < 0.15 * full, `${most} were gone within a second`);
 });
 
+test('as the hour calls them out a place is full in seconds, and as it ends who walks turns in by the nearest door', () => {
+  const people = square({ day: { out: [[12, 0.1], [12.01, 1], [12.1, 1], [12.11, 0.05]], stay: 0.5 } }), // prettier-ignore
+    out = () => people.told().out,
+    run = (seconds, hour) => {
+      for (let i = 0; i < 30 * seconds; i++) people.update(1 / 30, hour);
+    };
+  run(5, 12);
+  const few = out();
+  run(20, 12.05);
+  const many = out();
+  assert.ok(few < 20 && many > 80, `${few}, and 20 seconds later ${many}`);
+  const before = people.figures.map(({ ax, az }) => [ax, az]);
+  people.update(1 / 30, 12.15);
+  assert.ok(
+    people.figures.every(({ ax, az }, i) => Math.hypot(ax - before[i][0], az - before[i][1]) < 0.2 || people.figures[i].out === 0),
+    'nobody jumps as they turn',
+  );
+  run(35, 12.15);
+  assert.ok(out() < 0.25 * many, `${out()} of ${many} are left`);
+});
+
 test('people come, stay and go by the hour, and nobody jumps or walks through another', () => {
   const people = square(),
     was = people.figures.map(({ ax, az }) => [ax, az, 0]);

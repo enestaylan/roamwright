@@ -23,6 +23,7 @@ const restingManner = () => ({
   flip: 0,
   hips: 0,
   chest: 0,
+  bend: 0, // to a side, the forehand and the quarters each: a beast curled up
   legs: [0, 1, 2, 3].map(() => ({ y: 0, z: 0, a3: 0, a4: 0, out: 0, w: 0 })),
 });
 

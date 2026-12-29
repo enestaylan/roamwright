@@ -161,8 +161,8 @@ const bindHerd = arrays =>
 
 const herdMaterials = (base, { table, rows, feet }) =>
   poseTableMaterials(base, table, feet && { walk: rows.walk, poses: posesOf(rows), high: feet.high });
-const posesOf = ({ walk, rests, shut }) =>
-  Math.max(...[walk, ...rests].map(([first, count]) => first + count), ...(shut ?? []).map(twin => twin + 1));
+const posesOf = ({ walk, rests, shut, hears }) =>
+  Math.max(...[walk, ...rests].map(([first, count]) => first + count), ...[...(shut ?? []), ...(hears ?? [])].map(twin => twin + 1));
 
 /**
  * Creates a page-scoped registry of herd beast looks, ordering their posed geometries from a

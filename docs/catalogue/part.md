@@ -10869,7 +10869,7 @@ import { defineKind } from 'roamwright/runtime/kinds/kinds.js';
 defineKind('tool', 'sledge', { title: 'Sledge', recipe: { ...TOOLS.hammer.recipe, head: { ...TOOLS.hammer.recipe.head, size: 1.6 } } });
 ```
 
-**Shown by:** [scenes-movement.js](../../examples/scenes-movement.js), [scenes-room.js](../../examples/scenes-room.js).
+**Shown by:** [bilkent/life/staff.js](../../examples/bilkent/life/staff.js), [scenes-movement.js](../../examples/scenes-movement.js).
 
 ## To walk many figures of my own skeleton, told how fast each goes and where in its stride it is
 

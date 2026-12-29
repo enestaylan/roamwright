@@ -336,6 +336,7 @@ function stepRig(rig, placement, deltaSeconds, pose = _free) {
     hindRise = girdleRise(rig.gait, 1, rig.ph) * legLength * lively + rig.ground[1],
     pitch = -Math.atan2(foreRise - hindRise, rig.span) + pose.pitch,
     bank = rig.bank + (pose.roll || 0),
+    bend = pose.bend || 0,
     banked = Math.abs(bank) > 1e-7,
     sinBank = banked ? Math.sin(bank) : 0,
     cosBank = banked ? Math.cos(bank) : 1,
@@ -363,8 +364,8 @@ function stepRig(rig, placement, deltaSeconds, pose = _free) {
   const { trunk } = rig,
     sinPitch = Math.sin(pitch),
     cosPitch = Math.cos(pitch);
-  bones[BONE.chest].rotation.set(chest, trunk.chestYaw, trunk.chestRoll);
-  bones[BONE.hips].rotation.set(hips, trunk.hipsYaw, trunk.hipsRoll);
+  bones[BONE.chest].rotation.set(chest, trunk.chestYaw + bend, trunk.chestRoll);
+  bones[BONE.hips].rotation.set(hips, trunk.hipsYaw - bend, trunk.hipsRoll);
   const tall = legLength * scale,
     quickest =
       jumped || !deltaSeconds // set down, or asked for a pose in no time: the legs are where it has them

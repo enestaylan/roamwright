@@ -48,6 +48,22 @@ test('its sign says what it is told, and no more than there is room for', () => 
   assert.throws(() => told('TO THE STATION'), /at most 10/);
 });
 
+test('its plates say what they are told, each in the middle of it, and no more than there is room for', () => {
+  const told = plates => {
+    const shader = { uniforms: {}, vertexShader: '', fragmentShader: '#include <common>' };
+    createVehicleMaterial(uniforms, { plates }).onBeforeCompile(shader);
+    return [
+      ...(shader.fragmentShader.match(/signs\[\d+\] = vec2\[\d+\]\((.*)\);/)?.[1] ?? '').matchAll(/vec2\(([-\d.]+), ([\d.]+)\)/g),
+    ].map(([, sign, at]) => [+sign, +at]);
+  };
+  assert.deepEqual(told(null), []);
+  const signs = told(['06 ZWK 41', '7 AB']);
+  assert.equal(signs.length, 18);
+  assert.deepEqual(signs.slice(0, 3), [[LETTERS.indexOf('0'), 0], [LETTERS.indexOf('6'), 1], [LETTERS.indexOf('Z'), 2.5]]); // prettier-ignore
+  assert.deepEqual(signs.slice(9, 13).map(([, at]) => at), [2.3, 3.8, 4.8, 0]); // prettier-ignore
+  assert.throws(() => told(['06 ZWKX 412']), /at most 9/);
+});
+
 test('a bus at its stop has holes where its doors are', () => {
   const [shut] = vehicleForms('bus'),
     [open] = vehicleForms('busAtStop'),

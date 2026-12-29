@@ -68,6 +68,7 @@ function leafGeometry() {
  * @param {object | null} [o.workers=null] A pool that does `vehicleJobs`; else the page makes them.
  * @param {number} [o.crew=11] How many sit in one.
  * @param {string | null} [o.says=null] What the sign over the windscreen says, at most ten letters; else a number and a place.
+ * @param {string[] | null} [o.plates=null] What their number plates say, one after another, at most nine letters, figures and spaces each; else drawn for each.
  * @returns {{ ready: Promise<void>, update: (camera: THREE.Camera, seconds: number, light?: { night?: boolean }) => void, dispose: () => void }}
  */
 export function createLineBuses({
@@ -80,11 +81,18 @@ export function createLineBuses({
   workers = null,
   crew = 11,
   says = null,
+  plates = null,
 }) {
   const { r, g, b } = new THREE.Color(paint),
     looks = buses.map((_, i) => ({
       ...{ r, g, b, metal: -1, roll: 0, steer: 0, lights: 0, signals: 0 },
-      ...{ seed: (i * 0.618 + 0.21) % 1, crew: crew - (i % 3) * 3, dive: 0, lean: 0, led: true },
+      ...{
+        seed: plates ? ((i % plates.length) + 0.21 + 0.09 * (i % 7)) / plates.length : (i * 0.618 + 0.21) % 1,
+        crew: crew - (i % 3) * 3,
+        dive: 0,
+        lean: 0,
+        led: true,
+      },
     })),
     paces = buses.map(({ v }) => v),
     leaves = body.doors.flatMap(([from, to]) =>
@@ -111,7 +119,7 @@ export function createLineBuses({
           forms: Object.fromEntries(names.map(name => [name, vehicleForms(name)])),
         }),
     ready = made.then(all => {
-      fleet = createVehicleFleet({ group, uniforms, ...all, capacity: Math.max(4, buses.length), says });
+      fleet = createVehicleFleet({ group, uniforms, ...all, capacity: Math.max(4, buses.length), says, plates });
     });
 
   function hang({ x, y, z, yaw, pitch, open }) {

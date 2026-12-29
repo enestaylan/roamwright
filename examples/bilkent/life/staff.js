@@ -3,6 +3,8 @@
  * @module
  */
 import { readBuilding } from 'roamwright/geometry/premises/building-plan.js';
+import { STREET_BEAST_KINDS } from 'roamwright/motion/herds/crowd-beasts.js';
+import { defineKind } from 'roamwright/runtime/kinds/kinds.js';
 import { BUILDINGS } from '../buildings.js';
 import { entrances } from './entrances.js';
 import { HOUSES_WITH_PEOPLE } from './indoors.js';
@@ -54,11 +56,36 @@ export const COUNTER_POSTS = HOUSES_WITH_PEOPLE.flatMap(({ file, staff }) => {
   }));
 });
 
-/** The cats and dogs of the campus, for `beasts` of a world's people: a cat under the copper maples of the terrace, one by the pool and one that goes about the library's steps, two dogs asleep in the sun. */
+// The street dogs of the city: broad in the chest and short in the coat, tawny or cream, with the plate in the ear that says the town has seen to them.
+const STREET_DOG = 'dog of the campus',
+  { dog: DOG } = STREET_BEAST_KINDS;
+defineKind('creature', STREET_DOG, {
+  title: 'Street dog',
+  street: {
+    ...DOG,
+    size: [0.35, 0.04],
+    look: {
+      ...DOG.look,
+      ...{ girth: 1.3, depth: 1.14, bone: 1.22, tuck: 0.35, long: 0.93 },
+      ...{ head: 1.08, skull: 1.14, muzzle: 0.84, neck: [0.86, 1.4, 0.42], tail: [0.95, 0.45, 0.9] },
+      ...{ fur: 0.3, earTag: 0xf2b81a },
+    },
+    coats: [
+      { body: [0xb08c5e, 0xa07a4c, 0xbd9a6c], white: [0, 0.3], points: [0.5, 0.9], pale: [0.5, 1], often: 3 },
+      { body: [0xcbb99a, 0xd8cbb0], points: [0.1, 0.5], pale: [0.4, 0.8] },
+    ],
+  },
+});
+
+/**
+ * The cats and dogs of the campus, for `beasts` of a world's people: a cat under the copper maples of the terrace, one by the pool and one that goes about the
+ * library's steps; two dogs on the lawn beside the square, one awake and one stretched out in the sun, and one curled up under a bench.
+ */
 export const BEASTS = [
   { kind: 'cat', coat: 0xe0a060, places: [{ x: -38.9, z: 52.8, yaw: 1.9, rest: 'lie', seconds: 240 }, { x: -37.6, z: 48.2, yaw: 0.4, rest: 'sit', seconds: 80 }] },
   { kind: 'cat', coat: 0x9a9a9a, places: [{ x: -49.4, z: 36.4, yaw: 1.3, rest: 'sit', seconds: 90 }, { x: -48.6, z: 40.8, yaw: 2.2, rest: 'lie', seconds: 200 }] },
   { kind: 'cat', coat: 0xf4eee4, places: [{ x: 40.4, z: -98.2, yaw: 2.6, rest: 'lie', seconds: 150 }, { x: 42.8, z: -95.4, yaw: 0.6, rest: 'sit', seconds: 60 }] },
-  { kind: 'dog', places: [{ x: -53.2, z: 17.2, yaw: 0.9, rest: 'lie' }] },
-  { kind: 'dog', places: [{ x: -52.4, z: 19, yaw: 2.4, rest: 'lie' }] },
+  { kind: STREET_DOG, places: [{ x: -53.9, z: 21.4, yaw: 1.35, rest: 'lie' }] },
+  { kind: STREET_DOG, places: [{ x: -55.3, z: 24.3, yaw: 2.5, rest: 'side' }] },
+  { kind: STREET_DOG, places: [{ x: -38.5, z: 4.1, yaw: 0.2, rest: 'curl' }] },
 ]; // prettier-ignore

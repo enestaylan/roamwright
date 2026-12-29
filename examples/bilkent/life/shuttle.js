@@ -8,6 +8,7 @@ import { RING, STOPS, waitingAt } from '../stops.js';
 
 const WHITE = 0xe4e5e0,
   AT_STOP = { chat: 3, phone: 5, read: 1, drink: 1 },
+  PLATES = ['06 ZWK 41', '06 YXV 73'], // the city's number first; no plate of the country has a W or an X, so these are nobody's
   TWOS = 2; // so many sit or stand together at most
 
 /**
@@ -28,7 +29,7 @@ export const startShuttle = (groundAt, onFoot) =>
  * @returns {ReturnType<typeof createLineBuses>}
  */
 export const showShuttle = ({ worldGroup: group, workers }, uniforms, { buses }) =>
-  createLineBuses({ group, uniforms, buses, paint: WHITE, says: 'RING', workers });
+  createLineBuses({ group, uniforms, buses, paint: WHITE, says: 'RING', plates: PLATES, workers });
 
 /**
  * Who waits at a stop, for `stays` of `createPlacePeople`.

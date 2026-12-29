@@ -37,7 +37,9 @@ export const STREET_BEAST_KINDS = Object.freeze({
     rests: [
       ['sniff', 0.45, [3, 10]],
       ['sit', 0.25, [12, 40]],
-      ['lie', 0.3, [40, 150]],
+      ['lie', 0.14, [40, 150]],
+      ['side', 0.09, [60, 240]],
+      ['curl', 0.07, [60, 240]],
     ],
     span: 32,
     side: 0.7,

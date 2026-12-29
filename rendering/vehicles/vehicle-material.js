@@ -43,9 +43,45 @@ function signOf(says) {
   float which = float(word[i - ${first}]);`;
 }
 
+// What a plate says: one of the world's own, by the copy's number, or two letters, two figures and three letters; `i` is the place on it from its left and
+// `from` where that begins, in signs, a space being half a sign.
+const PLATE = 9; // signs and spaces a plate has room for
+function plateOf(plates) {
+  const signs = /* glsl */ `
+  float x = (at.x - 0.075) / 0.85`;
+  if (!plates?.length)
+    return /* glsl */ `${signs} * 8.0, i = -1.0, from = 0.0;
+  if (x >= 0.0 && x < 2.0) { i = floor(x); from = i; }
+  else if (x >= 2.5 && x < 4.5) { from = floor(x - 2.5); i = from + 2.0; from += 2.5; }
+  else if (x >= 5.0 && x < 8.0) { from = floor(x); i = from - 1.0; }
+  if (i < 0.0) return 0.0;
+  float pick = hash21(vec2(i + 1.0, vMore.x * 917.0));
+  float which = i > 1.5 && i < 3.5 ? floor(pick * 10.0) : 10.0 + floor(pick * 26.0);`;
+  // each sign as its letter and where it begins, -1 past the last
+  const cells = plates.flatMap(plate => {
+    const word = plate.toUpperCase();
+    if (word.length > PLATE || [...word].some(sign => sign !== ' ' && !LETTERS.includes(sign)))
+      throw new RangeError(`A plate says at most ${PLATE} letters of ${LETTERS} and spaces, not "${plate}"`);
+    let at = 0;
+    const own = [...word].flatMap(sign => {
+        const cell = sign === ' ' ? [] : [[LETTERS.indexOf(sign), at]];
+        at += sign === ' ' ? 0.5 : 1;
+        return cell;
+      }),
+      left = (PLATE_SIGNS - at) / 2; // in the middle of it
+    return Array.from({ length: PLATE }, (_, i) => (own[i] ? [own[i][0], own[i][1] + left] : [-1, 0]));
+  });
+  return /* glsl */ `${signs} * ${PLATE_SIGNS.toFixed(1)}, from = -1.0, which = 0.0;
+  const vec2 signs[${cells.length}] = vec2[${cells.length}](${cells.map(([sign, at]) => `vec2(${sign.toFixed(1)}, ${at.toFixed(1)})`).join(', ')});
+  int own = int(floor(fract(vMore.x) * ${plates.length.toFixed(1)})) * ${PLATE};
+  for (int i = 0; i < ${PLATE}; i++) { vec2 one = signs[own + i]; if (one.x >= 0.0 && x >= one.y && x < one.y + 1.0) { from = one.y; which = one.x; } }
+  if (from < 0.0) return 0.0;`;
+}
+const PLATE_SIGNS = 8; // the breadth of a plate, in signs
+
 const GAP = 0.0024; // metres: half the breadth of the gap between two panels
 
-const declarationsOf = says => /* glsl */ `
+const declarationsOf = (says, plates) => /* glsl */ `
 ${vehicleFragment}
 ${vehicleRoom}
 float coatShare, coatRough, insideShare; vec3 bumped; bool within;
@@ -54,16 +90,8 @@ float lit(float level) { return step(level, vState.z); }
 // 1 where a lamp for turning burns on this side
 float turning() { float turn = floor(vState.w * 0.5 + 0.01); return turn > 0.5 && (turn > 2.5 || (turn < 1.5) == (vPlace.x > 0.0)) ? 1.0 : 0.0; }
 float braking() { return mod(floor(vState.w + 0.01), 2.0); }
-// a plate's letters, seven of a copy's own
-float plateLetters(vec2 at) {
-  // two letters, two figures and three letters, with a space between the groups
-  float x = (at.x - 0.075) / 0.85 * 8.0, i = -1.0, from = 0.0;
-  if (x >= 0.0 && x < 2.0) { i = floor(x); from = i; }
-  else if (x >= 2.5 && x < 4.5) { from = floor(x - 2.5); i = from + 2.0; from += 2.5; }
-  else if (x >= 5.0 && x < 8.0) { from = floor(x); i = from - 1.0; }
-  if (i < 0.0) return 0.0;
-  float pick = hash21(vec2(i + 1.0, vMore.x * 917.0));
-  float which = i > 1.5 && i < 3.5 ? floor(pick * 10.0) : 10.0 + floor(pick * 26.0);
+// a plate's letters
+float plateLetters(vec2 at) {${plateOf(plates)}
   return letter(vec2(x - from, (at.y - 0.16) / 0.68), which);
 }
 // what a sign says: a taxi's word, or the number of a line and one of three places it goes to
@@ -262,10 +290,12 @@ function placed(shader, uniforms) {
  * @param {object} uniforms What the town's windows share (`cityGlassUniforms`): the sky, the light of the houses, the lamps, the night and the rain.
  * @param {object} [o]
  * @param {string | null} [o.says=null] What the signs of its buses and trams say, at most ten letters, figures and spaces; else each a number and a place of its own.
+ * @param {string[] | null} [o.plates=null] What the number plates say, one of them for each copy by its own number, at most nine letters, figures and spaces: a country's
+ *   own order of them. Else two letters, two figures and three letters drawn for each.
  * @returns {THREE.MeshStandardMaterial} For `InstancedMesh`es.
  */
-export function createVehicleMaterial(uniforms, { says = null } = {}) {
-  const declarations = declarationsOf(says);
+export function createVehicleMaterial(uniforms, { says = null, plates = null } = {}) {
+  const declarations = declarationsOf(says, plates);
   const material = new THREE.MeshStandardMaterial({ side: THREE.DoubleSide, shadowSide: THREE.FrontSide });
   material.onBeforeCompile = shader => {
     placed(shader, uniforms);
@@ -278,7 +308,7 @@ export function createVehicleMaterial(uniforms, { says = null } = {}) {
       .replace('#include <emissivemap_fragment>', 'totalEmissiveRadiance += glow;')
       .replace('#include <lights_fragment_end>', light);
   };
-  material.customProgramCacheKey = () => `vehicle ${says ?? ''}`;
+  material.customProgramCacheKey = () => `vehicle ${says ?? ''} ${plates ?? ''}`;
   return material;
 }
 
