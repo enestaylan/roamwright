@@ -3923,13 +3923,14 @@ playing.set(seconds, { left: 1, high: 1.43 }); // his left is +x here, and his s
 
 ## A name over a door, a room's number, a word on a sign, a shop or a plinth
 
-`letterRow` of `geometry/props/stroke-letters.js`. Letters made of strokes: a name over a door, the number of a room, a word on a plinth. Painted flat or standing out as solid letters, in capitals with figures, marks and the accents of many tongues; the breadth of the stroke, the space between letters and how broad they run are told. Up close they are true edges, with no picture to blur.
+`letterRow` of `geometry/props/stroke-letters.js`. Letters made of strokes: a name over a door, the number of a room, a word on a plinth. Painted flat or standing out as solid letters, in mixed case or capitals with figures, marks and the accents of many tongues; the breadth of the stroke, the space between letters and how broad they run are told. Up close they are true edges, with no picture to blur.
 
 ```js
 import { GeometryBuilder } from 'roamwright';
 import { letterRow } from 'roamwright/geometry/props/stroke-letters.js';
 
 letterRow(new GeometryBuilder(), { text: 'LIBRARY', high: 0.4, out: 0.04, of: 'iron', color: 0x2b2d30 }); // solid, on a wall
+letterRow(new GeometryBuilder(), { text: 'Studio', capitals: false, high: 0.25 });
 letterRow(new GeometryBuilder(), { text: 'B-204', high: 0.05, stroke: 0.12, color: 0x1d3557 }); // painted, on a door's plate
 ```
 

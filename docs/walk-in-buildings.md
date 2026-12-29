@@ -150,6 +150,8 @@ A shop that says no `wide` shares what the others leave. `walk.dress` changes th
 
 ## Closed houses
 
+Use a storey’s own `outline` for a setback or overhang. The inner lining follows it and `houses` gives a separate collision solid for each change of outline, so a flyer can land on the terrace.
+
 What nobody goes into can be told as the same kind of plan and stood as its outside alone: `standClosedHouses({ plans, kit, parent, spaces })`, with the same `kit` as the buildings one enters. Houses near one another are one mesh, so a whole district is a few draws, and their walls bar the way. Its door is `barred`. A house gets its rooms later by moving its plan from one list to the other.
 
 Give a closed plan the same `around` as a house one enters, and call `closed.update(camera, level.reach)` each frame on the result of `standClosedHouses`. The barred leaves, lettering, canopy and roof equipment are built on approach, sharing the kit’s frame budget. They leave with their collisions a quarter beyond `reach` (160 m by default) scaled by the level’s reach for houses. On Ultra this is `Infinity`, keeping every fitting. The walls and painted windows stay in the batch. Lay the steps and paving with `groundAround` as usual. Before a still, `await closed.settled()` waits for those details too.

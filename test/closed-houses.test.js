@@ -46,6 +46,26 @@ test('who stands inside a closed house sees dark walls, not the backs of its win
     }
 });
 
+test('a closed house leaves the terrace outside its upper storey clear', () => {
+  const kit = { outside: new THREE.MeshBasicMaterial(), painted: new THREE.MeshBasicMaterial() },
+    plan = shed('Tower', 0, 0);
+  plan.storeys.push({ height: 3, rooms: { name: 'work' } });
+  plan.storeys.push({ height: 4, outline: [[2, 2], [2, 6], [10, 6], [10, 2]], rooms: { name: 'loft' } }); // prettier-ignore
+  const { houses, group, dispose } = standClosedHouses({ plans: [plan], kit, parent: new THREE.Group() });
+  assert.deepEqual(
+    houses.map(({ y0, y1 }) => [y0, y1]),
+    [
+      [0, 6.4],
+      [6.4, 10.4],
+    ],
+  );
+  assert.equal(Math.min(...houses[1].points.map(([x]) => x)), 2);
+  group.updateMatrixWorld(true);
+  const out = new THREE.Raycaster(new THREE.Vector3(1, 8, 4), new THREE.Vector3(-1, 0, 0));
+  assert.equal(out.intersectObject(group, true).length, 0);
+  dispose();
+});
+
 test('the dark walls of a house with an inward corner meet there', () => {
   const kit = { outside: new THREE.MeshBasicMaterial(), painted: new THREE.MeshBasicMaterial() },
     bent = { ...shed('L', 0, 0, [4, 16]), outline: [[0, 0], [0, 16], [8, 16], [8, 8], [12, 8], [12, 0]] }, // prettier-ignore

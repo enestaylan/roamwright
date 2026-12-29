@@ -94,21 +94,37 @@ function joined(bodies) {
 
 function closedHouse(plan) {
   const building = readBuilding(plan),
-    { name, at, y, turn, outline, base, top } = building,
+    { name, at, y, turn, storeys } = building,
     { faces, painted } = buildOutside(building),
-    [cos, sin] = [Math.cos(turn), Math.sin(turn)];
-  line(faces, building);
+    [cos, sin] = [Math.cos(turn), Math.sin(turn)],
+    houses = [];
+  // Neither the dark lining nor the solid below a terrace may continue up through the air.
+  for (let first = 0; first < storeys.length; ) {
+    const { outline, y: base } = storeys[first];
+    let end = first + 1;
+    while (end < storeys.length && storeys[end].outline === outline) end++;
+    const last = storeys[end - 1],
+      top = last.y + last.height;
+    line(faces, { outline, base, top });
+    houses.push({
+      name,
+      points: outline.map(([x, z]) => [at[0] + x * cos + z * sin, at[1] - x * sin + z * cos]),
+      y0: y + base,
+      y1: y + top,
+    });
+    first = end;
+  }
   return {
     walls: setDown(faces.parts(), building),
     panes: painted.faces ? setDown(painted.parts(), building) : null,
-    house: { name, points: outline.map(([x, z]) => [at[0] + x * cos + z * sin, at[1] - x * sin + z * cos]), y0: y + base, y1: y + top },
+    houses,
   };
 }
 
 function plainHouse({ name, plain }) {
   const [walls, panes] = [new CityFaces(), new CityFaces()],
     solid = buildPlainHouse({ walls, panes }, plain);
-  return { walls: walls.parts(), panes: panes.faces ? panes.parts() : null, house: { name, ...solid } };
+  return { walls: walls.parts(), panes: panes.faces ? panes.parts() : null, houses: [{ name, ...solid }] };
 }
 
 // The plans by the square each stands in, always in the same order.
@@ -142,7 +158,7 @@ export function closedSquares(plans, { cell = CLOSED_CELL, share = 0, of = 1 } =
       return {
         walls: joined(built.map(({ walls }) => walls)),
         panes: joined(built.flatMap(({ panes }) => panes ?? [])),
-        houses: built.map(({ house }) => house),
+        houses: built.flatMap(({ houses }) => houses),
       };
     });
 }

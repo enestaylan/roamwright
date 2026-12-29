@@ -622,7 +622,7 @@ letterRow(into, { at: front.top.at, text: 'WINTER GARDEN', high: 0.35, out: 0.04
 - A leaf is flush, with a small pane (`peep`) or slats (`grille`) in it, or framed: `panes: [2, 3]` with `fill: 'glass'` or `'panel'`. Its `handle` is a `'lever'`, a `'pull'`, a `'push'` bar or a `'knob'`, on both faces.
 - `planGlazedFront` says where the panes and doors of a front are, in metres along it and up, with nothing built: for the hole in the wall, for what stops a walker, or for panes drawn in another way (`glass: null` leaves them out).
 - A door of another make goes into a front with `leaves: 0`: the joint `ways` says how wide and high the way is.
-- `letterRow` writes capitals, figures and accents as strokes, painted or, with `out`, as solid letters; `fit` keeps a long name to its plate. `wallPlate` (`geometry/props/wall-fittings.js`) has the joints `name` and `under` for two lines.
+- `letterRow` writes capitals, figures, accents and ® as strokes, painted or, with `out`, as solid letters; `fit` keeps a long name to its plate. Use `letterRow(into, { text: 'Studio', capitals: false })` to keep the written case. `wallPlate` (`geometry/props/wall-fittings.js`) has the joints `name` and `under` for two lines.
 
 ## A room by its use
 
