@@ -42,3 +42,19 @@ test('the outer edge of a kerb is rounded off by its nose, and stands no higher 
   }
   assert.equal(isOnCorner, false);
 });
+
+test('the caps of an isolated kerb meet every facet of its rounded lip', () => {
+  const faces = new CityFaces().use(SURFACE.granite, [0.5, 0.5, 0.5]);
+  const beams = beamsAlong({ line: [[0, 0], [1, 0]], closed: false, width: 0.2, beyond: () => 'road', levels: () => [0, 0.15] }); // prettier-ignore
+  for (const beam of beams) buildBeam(faces, beam, 0.03);
+  const { position } = faces.parts();
+  for (const end of [0, 1]) {
+    const rim = new Map();
+    for (let i = 0; i < position.length; i += 3) {
+      const [x, y, z] = position.slice(i, i + 3);
+      if (x === end && y > 0.1) rim.set(z, (rim.get(z) ?? 0) + 1);
+    }
+    // At either end the four upper corners are shared by the lengthwise faces and their cap.
+    assert.deepEqual([...rim.values()].sort(), [3, 3, 4, 4]);
+  }
+});

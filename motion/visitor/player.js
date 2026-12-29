@@ -16,7 +16,7 @@
  * @module
  */
 
-import { slackenAtBorder } from './soft-border.js';
+import { keepInBorder, slackenAtBorder } from './soft-border.js';
 import { clamp, lerp } from '../../math/numbers/scalar.js';
 import { BODY_TERMINAL, GRAVITY } from '../physics/free-fall.js';
 import { resolveFlightCeiling, resolveFlightEnvelope } from '../solids/spaces.js';
@@ -164,6 +164,10 @@ export function createPlayer(spatial, options = {}) {
   const border = { cx: 0, cz: 0, bx: 0, bz: 0, round: false };
   function slacken(space, pace) {
     if (!space.softBorder) return;
+    if (space.border) {
+      slackenAtBorder(player, space.border, space.softBorder, pace);
+      return;
+    }
     border.cx = space.cx;
     border.cz = space.cz;
     border.bx = space.bx ?? space.bound;
@@ -173,7 +177,8 @@ export function createPlayer(spatial, options = {}) {
   }
 
   function keepWithin(space) {
-    if (space.round) {
+    if (space.border) keepInBorder(player, space.border);
+    else if (space.round) {
       const rx = player.x - space.cx,
         rz = player.z - space.cz,
         radialDistance = Math.hypot(rx, rz);
@@ -206,7 +211,7 @@ export function createPlayer(spatial, options = {}) {
     player.vx += (wantX - player.vx) * ease;
     player.vy += (wantY - player.vy) * ease;
     player.vz += (wantZ - player.vz) * ease;
-    slackenAtBorder(player, env, space.softBorder, speed);
+    slackenAtBorder(player, space.border ?? env, space.softBorder, speed);
     const previousFeet = player.y - eye;
     from.x = player.x;
     from.y = player.y;
@@ -214,8 +219,11 @@ export function createPlayer(spatial, options = {}) {
     player.x += player.vx * deltaSeconds;
     player.y += player.vy * deltaSeconds;
     player.z += player.vz * deltaSeconds;
-    player.x = clamp(player.x, env.cx - env.bx, env.cx + env.bx);
-    player.z = clamp(player.z, env.cz - env.bz, env.cz + env.bz);
+    if (space.border) keepInBorder(player, space.border);
+    else {
+      player.x = clamp(player.x, env.cx - env.bx, env.cx + env.bx);
+      player.z = clamp(player.z, env.cz - env.bz, env.cz + env.bz);
+    }
     if (solids) {
       sweeping.seconds = deltaSeconds;
       sweeping.clearance = lerp(solidClearance, Math.min(solidClearance, INDOORS), player.close);

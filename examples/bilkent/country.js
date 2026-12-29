@@ -1,0 +1,60 @@
+/**
+ * What lies round the campus as far as its own land goes: dry steppe in patches with fields and planted plots on it, and the map's roads, woods and houses (`outskirts.js`). The patches are
+ * made up after what one sees from the campus. All that lies farther out is `around/country.js`.
+ * @module
+ */
+import { countryPatches, countryTrees } from 'roamwright/geometry/land/country-patches.js';
+import { readMapLine } from 'roamwright/geometry/maps/map-features.js';
+import { insidePolygon } from 'roamwright/math/plane/polygon.js';
+import { COUNTRY } from './around/hold.js';
+import { HOUSES } from './data/houses.js';
+import { FAR_ROADS, PLAIN, ROUND_ROADS, cityAreas, farWoods } from './outskirts.js';
+
+/** The campus's own land, metres: laid finely, down to past the dormitories. */
+export const LAND = { x0: -416, z0: -416, x1: 416, z1: 736 };
+const INNER = 416, // where the country begins
+  OUTER = 2064, // how far out something may lie
+  { hole } = COUNTRY,
+  isHere = ([x, z]) => x > hole.x0 && x < hole.x1 && z > hole.z0 && z < hole.z1,
+  // straw, thin green after rain, bare clay, stubble, stony ground, young pines set in rows
+  GROUNDS = [
+    { surface: 'grass', colour: 0xa3966a, wear: 0.7 },
+    { surface: 'grass', colour: 0x86855a, wear: 0.6 },
+    { surface: 'soil', colour: 0x8f7859, wear: 0.5 },
+    { surface: 'grass', colour: 0xb3a272, wear: 0.4 },
+    { surface: 'unpaved', colour: 0x9b8f7a, wear: 0.6 },
+    { surface: 'grass', colour: 0x5f6a42, wear: 0.6 },
+  ];
+
+const roads = [...ROUND_ROADS, ...FAR_ROADS],
+  isOut = ([x, z], spare = 0) => Math.max(Math.abs(x), z - (LAND.z1 - INNER), -z) > INNER + spare;
+
+const patches = countryPatches({ seed: 61, count: 150, near: INNER + 60, far: OUTER, grounds: GROUNDS }).filter(({ points }) =>
+  points.every(isHere),
+);
+
+/** @param {number[]} point `[x, z]` @returns {boolean} Whether it lies past the campus's own land. */
+export const isBeyond = point => isOut(point);
+
+/** @returns {object[]} The areas of the country round the campus's own land, as `round` of `createLaidLand` takes them. */
+export const countryAreas = () => [...patches, ...cityAreas()];
+
+let around = null;
+/** @returns {object[]} Trees that stand out there, as `countryTrees` gives them: in the planted plots, along the avenue, and here and there one alone. */
+export const treesAround = () => (around ??= standAround());
+function standAround() {
+  const outlines = [...HOUSES.map(({ line }) => readMapLine(line)), ...PLAIN.map(({ points }) => points)].map(points => ({
+    points,
+    x: points[0][0],
+    z: points[0][1],
+    long: Math.max(...points.map(([x, z]) => Math.hypot(x - points[0][0], z - points[0][1]))) + 3,
+  }));
+  return countryTrees({
+    ...{ seed: 17, reach: OUTER, roads, alone: 420 },
+    planted: [...patches.filter(({ colour }) => colour === GROUNDS.at(-1).colour), ...farWoods().map(points => ({ points }))],
+    inside: (x, z) =>
+      !isHere([x, z]) ||
+      !isOut([x, z], 10) ||
+      outlines.some(house => Math.hypot(x - house.x, z - house.z) < house.long && insidePolygon(house.points, x, z)),
+  });
+}

@@ -36,7 +36,7 @@ const TIERS = [1050, 3200],
  * @property {number} [colour] The finer land's at the hole's edge, `0xrrggbb`.
  * @property {Record<string, number[][][]>} [covers] @property {object[]} [roads] As `landCoverPicture` takes them; a road with `lamps`, metres from one to the next, is lit by them, and one with `cars`, so many on a kilometre, has traffic.
  * @property {object} [land] @property {object} [kinds] What lies between the outlines and how each kind looks, where it is not as `OPEN_LAND` and `LAND_COVERS` say.
- * @property {{ boxes?: object[], outlines?: object[], squares?: object[] }} [houses] As `buildFarHouses` takes them. @property {(x: number, z: number) => boolean} [isFree] Whether a house or a tree may stand there.
+ * @property {{ boxes?: object[], outlines?: object[], squares?: object[] }} [houses] As `buildFarHouses` takes them. @property {(x: number, z: number) => boolean} [isFree] Whether a house, a lamp or a tree may stand there; none ever does in the hole.
  * @property {number[]} [tiers=TIERS] Distances at which one file of houses and trees ends and the next begins: within the first a tree is drawn more finely, and what lies past the last is given up first by a slow device.
  * @property {{ from: number, slopes: number[] }[]} [crests] The hills behind it all, the nearest first: metres to their line, and its height over the middle as a share of that, all round from the east by the south.
  * @property {number} [eye=0] The height for which these shares hold, metres. @property {object} [woods] More for `planFarWoods`. @property {number} [seed=0]
@@ -81,7 +81,7 @@ function crestWalls({ hole, crests = [], eye = 0 }) {
 }
 
 // Lamps on both sides of the roads that have them.
-function lampsAlong({ roads = [], heightAt, hole, isFree = () => true }) {
+function lampsAlong({ roads = [], heightAt, isFree }) {
   const at = [];
   for (const { lines, width, lamps } of roads)
     if (lamps)
@@ -93,12 +93,11 @@ function lampsAlong({ roads = [], heightAt, hole, isFree = () => true }) {
             long = Math.hypot(bx - ax, bz - az) || 1;
           for (; left < long; left += lamps) {
             const [x, z] = [
-                ax + ((bx - ax) * left - (bz - az) * side * width * 0.55) / long,
-                az + ((bz - az) * left + (bx - ax) * side * width * 0.55) / long,
-              ],
-              isInside = x > hole.x0 && x < hole.x1 && z > hole.z0 && z < hole.z1;
+              ax + ((bx - ax) * left - (bz - az) * side * width * 0.55) / long,
+              az + ((bz - az) * left + (bx - ax) * side * width * 0.55) / long,
+            ];
             side = -side;
-            if (!isInside && isFree(x, z)) at.push(x, heightAt(x, z) + 8, z);
+            if (isFree(x, z)) at.push(x, heightAt(x, z) + 8, z);
           }
           left -= long;
         }
@@ -113,11 +112,16 @@ function lampsAlong({ roads = [], heightAt, hole, isFree = () => true }) {
  */
 export function farCountryJobs(told) {
   let country, houses, picture;
-  const read = () => (country ??= told()),
+  // of whatever stands in the hole somebody else takes care
+  function readOnce() {
+    const given = told(),
+      { hole, isFree = () => true } = given;
+    return { ...given, isFree: (x, z) => (x < hole.x0 || x > hole.x1 || z < hole.z0 || z > hole.z1) && isFree(x, z) };
+  }
+  const read = () => (country ??= readOnce()),
     builtHouses = () => {
-      const { houses: of = {}, heightAt, isFree, hole, seed = 0 } = read(),
-        isNear = (x, z) => x > hole.x0 && x < hole.x1 && z > hole.z0 && z < hole.z1;
-      return (houses ??= buildFarHouses({ ...of, heightAt, isFree, isNear, seed, fileOf: farFiles(read()) }));
+      const { houses: of = {}, heightAt, isFree, seed = 0 } = read();
+      return (houses ??= buildFarHouses({ ...of, heightAt, isFree, seed, fileOf: farFiles(read()) }));
     },
     pictureOf = (size, stands = []) => {
       const { reach, hole, heightAt, covers, roads, colour, land, kinds, seed = 0 } = read(),
@@ -134,9 +138,9 @@ export function farCountryJobs(told) {
       }, // prettier-ignore
       picture: ({ size, from, to }) => ({ dots: pictureOf(size, builtHouses().stands).paint(from, to) }),
       houses() {
-        const { copies, walls, bodies } = builtHouses();
+        const { copies, walls } = builtHouses();
         houses = { stands: houses.stands }; // the rest leaves this worker
-        return { copies, walls, bodies };
+        return { copies, walls };
       },
       woods() {
         const { heightAt, hole, reach, woods = {}, isFree, seed = 0 } = read(),
