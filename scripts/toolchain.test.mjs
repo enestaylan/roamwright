@@ -179,6 +179,14 @@ test('dev-engine.py writes only the files that differ from the installed package
   ]);
   assert.equal(readFileSync(join(held, 'lib/b.js'), 'utf8'), 'two');
   assert.match(make(), /: 0 of its 4 files are new/);
+  // an engine that is only linked in keeps every file of its checkout
+  const checkout = join(tree, 'checkout');
+  put(checkout, { 'package.json': said('1'), 'a.js': 'old', 'test/own.js': '' });
+  rmSync(held, { recursive: true });
+  symlinkSync(checkout, held);
+  assert.match(make(), /: 3 of its 4 files are new/);
+  assert.deepEqual([readFileSync(join(checkout, 'a.js'), 'utf8'), existsSync(join(checkout, 'test/own.js'))], ['old', true]);
+  assert.equal(readFileSync(join(held, 'a.js'), 'utf8'), 'one');
   // An engine kept in git names its commit, and one that has not changed since is not laid again. A stand-in answers for git, which a machine
   // that runs the tests from plain copies does not have.
   mkdirSync(join(engine, '.git'));

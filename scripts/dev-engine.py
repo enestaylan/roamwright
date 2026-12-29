@@ -89,6 +89,17 @@ def lay_over(source, files, installed):
     return wrote
 
 
+def unlink_package(package):
+    """A folder of its own for an engine that is only linked in: laid over, its checkout would lose every file the package lacks."""
+    if not package.is_symlink():
+        return
+    said = (package / "package.json").read_text() if (package / "package.json").is_file() else None
+    package.unlink()
+    if said:
+        package.mkdir()
+        (package / "package.json").write_text(said)
+
+
 def main():
     selection = os.environ["ROAMWRIGHT"]
     with tempfile.TemporaryDirectory(prefix="roamwright-dev-") as directory:
@@ -106,6 +117,7 @@ def main():
         if modules.is_symlink():
             modules.unlink()
             subprocess.run(["npm", "ci", "--include=dev", "--ignore-scripts", "--no-audit", "--no-fund"], cwd=ROOT, check=True)
+        unlink_package(modules / "roamwright")
         # Invalidate the locked-release stamp before overlaying node_modules/roamwright so a plain `make build`
         # in checkouts without `./roamwright/` restores package-lock.json cleanly.
         (ROOT / "node_modules/.roamwright-installed").unlink(missing_ok=True)
