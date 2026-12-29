@@ -25,6 +25,7 @@ const MIDDLE = 1.9,
   }),
   onPiers = far => PIERS.map(({ out: [x, z], yaw }) => [x * far, MIDDLE + z * far, yaw]);
 
+/** What stands under the dome: the folded piers, the ring chandelier, the niche, the steps of the speaker and what those who pray use. */
 export const HALL = [
   at('foldedPier', onPiers(11.15), { wide: 1.7, deep: 0.62, high: 8, folds: 5, fold: 0.15, course: 1.33, color: 0xa8763f }),
   at('ringChandelier', [[0, MIDDLE, Math.PI / 24]], { y: 19.2, wide: 10, rings: 3, apart: 0.95, narrows: 0.22, drop: 12.9, gather: 0.42, hangers: 8, color: 0x8f9294 }), // prettier-ignore
@@ -86,6 +87,7 @@ export const HALL = [
   ),
 ];
 
+/** The rear of the hall under the gallery: seats, books, shoes, and screens that fold. */
 export const BACK = [
   // seats along the rear wall, shelves between them
   at(
@@ -147,6 +149,7 @@ export const BACK = [
 const SLANT = Math.atan2(4.95, 4.5), // the walls of the entrance that come together towards the hall
   slanted = (share, off) => both([[6 + 4.5 * share - 0.74 * off, -24 - 4.95 * share - 0.673 * off, SLANT - Math.PI]]);
 
+/** The room behind the main door, where shoes come off. */
 export const ENTRY = [
   at(
     'shoeRack',
@@ -189,6 +192,7 @@ export const ENTRY = [
   at('radiator', both([[5.6, -28.45]]), { wide: 1.2, high: 0.45, color: CREAM }),
 ];
 
+/** The women's gallery over the rear of the hall, behind its lattice. */
 export const GALLERY = [
   // the lattice before the hall, in leaves that fold: open a hand's breadth at each pier
   at('frettedScreen', [[-4.9, -10.75], [-1.65, -10.75], [1.65, -10.75], [4.9, -10.75], [8.15, -10.75], [11.4, -10.75]], { wide: 3.1, high: 2.05, leaves: 5, fold: 0.26, wood: CARVED }), // prettier-ignore
@@ -258,6 +262,7 @@ export const GALLERY = [
   ),
 ];
 
+/** The women's room before their gallery: shoes, scarves to borrow, a corner for children. */
 export const WOMEN = [
   at(
     'shoeRack',
@@ -295,7 +300,12 @@ export const WOMEN = [
   ),
 ];
 
-/** The washing wing: `wing(along, across)` puts a place of its own frame into the plan's. */
+/**
+ * The washing wing.
+ *
+ * @param {(along: number, across: number) => number[]} wing puts a place of the wing's own frame into the plan's, metres
+ * @returns {object[]} its things
+ */
 export const ablutions = wing => {
   const IN = Math.atan2(-0.72487, -0.68888), // from its outer wall towards the court
     OUT = IN + Math.PI,
@@ -349,10 +359,16 @@ export const TOWER = [
   at('radiator', [[9.95, -19.02, NORTH]], { wide: 0.9, high: 0.5, color: CREAM }),
   at('wasteBin', [[7.2, -19.35]]),
 ];
-/** The same for the tower on the other side: what is told by its places alone. */
+/**
+ * The same things on the other side of the axis; for what is told by its places alone.
+ *
+ * @param {object[]} things rows as above
+ * @returns {object[]} the mirrored rows
+ */
 export const mirroredThings = things =>
   things.map(({ places, ...told }) => ({ ...told, places: places.map(([x, z, yaw = 0]) => [-x, z, -yaw]) }));
 
+/** The way from the north portal into the court. */
 export const PASSAGE = [
   at(
     'bench',
@@ -494,6 +510,7 @@ export const CHURCH = [
   at('extinguisher', [[4.08, -57.4, EAST]]),
 ];
 
+/** The floor over that passage, between the seminar rooms. */
 export const LANDING = [
   at(
     'bench',
