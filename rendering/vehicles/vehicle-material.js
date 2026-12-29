@@ -25,11 +25,21 @@ const any = (...names) => names.map(is).join(' || ');
 
 const spell = word => [...word].map(sign => LETTERS.indexOf(sign)).join(', ');
 
+/** How a plate is lettered: two letters, two figures and three letters; or three letters and four figures, cabs with a number of their own there and on the roof. */
+export const PLATE_FORMS = Object.freeze({ grouped: 0, threeFour: 1 });
+
+/**
+ * @typedef {object} VehicleHabits What the vehicles of one town have of their own.
+ * @property {keyof typeof PLATE_FORMS} [plates='grouped'] How their plates are lettered; every number is made up.
+ * @property {number} [dirt=0] How dirty they are beyond a little dust low down, 0 to 1: 1 for a town where it rains and nobody washes them.
+ */
+
 const GAP = 0.0024; // metres: half the breadth of the gap between two panels
 
 const declarations = /* glsl */ `
 ${vehicleFragment}
 ${vehicleRoom}
+uniform float uPlates, uDirt;
 float coatShare, coatRough, insideShare; vec3 bumped; bool within;
 const float NIGHT = 1.5; // the lights' state from which they burn as by night
 float lit(float level) { return step(level, vState.z); }
@@ -37,21 +47,29 @@ float lit(float level) { return step(level, vState.z); }
 float turning() { float turn = floor(vState.w * 0.5 + 0.01); return turn > 0.5 && (turn > 2.5 || (turn < 1.5) == (vPlace.x > 0.0)) ? 1.0 : 0.0; }
 float braking() { return mod(floor(vState.w + 0.01), 2.0); }
 // a plate's letters, seven of a copy's own
-float plateLetters(vec2 at) {
+// a cab's own number: a figure, a letter and two figures
+float cabNumber(float i) { float pick = hash21(vec2(i + 1.0, vMore.x * 613.0)); return i == 1.0 ? 10.0 + floor(pick * 26.0) : 1.0 + floor(pick * 9.0); }
+float plateLetters(vec2 at, bool hired) {
+  float x = (at.x - 0.075) / 0.85 * 8.0, i = -1.0, from = 0.0, y = (at.y - 0.16) / 0.68;
+  if (uPlates > 0.5) {
+    // three letters and four figures; a cab's is the number on its roof, set wide
+    if (hired) { x = (x - 1.3) / 1.35; i = floor(x); return i < 0.0 || i > 3.0 ? 0.0 : letter(vec2((x - i) * 1.2 - 0.1, y), cabNumber(i)); }
+    x -= 0.2; from = x < 3.3 ? floor(x) : floor(x - 3.6) + 3.6; i = x < 3.3 ? from : from - 0.6; if (i < 0.0 || i > 6.5 || (x >= 3.0 && x < 3.6)) return 0.0;
+    float pick = hash21(vec2(i + 1.0, vMore.x * 917.0)); return letter(vec2(x - from, y), i < 2.5 ? 10.0 + floor(pick * 26.0) : floor(pick * 10.0));
+  }
   // two letters, two figures and three letters, with a space between the groups
-  float x = (at.x - 0.075) / 0.85 * 8.0, i = -1.0, from = 0.0;
   if (x >= 0.0 && x < 2.0) { i = floor(x); from = i; }
   else if (x >= 2.5 && x < 4.5) { from = floor(x - 2.5); i = from + 2.0; from += 2.5; }
   else if (x >= 5.0 && x < 8.0) { from = floor(x); i = from - 1.0; }
   if (i < 0.0) return 0.0;
   float pick = hash21(vec2(i + 1.0, vMore.x * 917.0));
   float which = i > 1.5 && i < 3.5 ? floor(pick * 10.0) : 10.0 + floor(pick * 26.0);
-  return letter(vec2(x - from, (at.y - 0.16) / 0.68), which);
+  return letter(vec2(x - from, y), which);
 }
 // what a sign says: a taxi's word, or the number of a line and one of three places it goes to
 float signInk(vec3 mark) {
   if (mark.x < 9.5) return 0.0;
-  if (mark.x < 10.5) { const int taxi[4] = int[4](${spell('TAXI')}); float x = mark.y * 4.0; int i = int(clamp(x, 0.0, 3.0)); return letter(vec2(x - float(i), mark.z), float(taxi[i])); }
+  if (mark.x < 10.5) { const int taxi[4] = int[4](${spell('TAXI')}); float x = mark.y * 4.0; int i = int(clamp(x, 0.0, 3.0)); return letter(vec2(x - float(i), mark.z), uPlates > 0.5 ? cabNumber(float(i)) : float(taxi[i])); }
   const int places[21] = int[21](${spell('HARBOURSTATIONGARDENS')});
   float x = mark.y * 11.0 - 0.5, y = (mark.z - 0.12) / 0.76; int i = int(floor(x));
   if (i < 0 || i > 9 || i == 2) return 0.0;
@@ -90,6 +108,8 @@ const surface = /* glsl */ `
     // dust gathers low down and behind the wheels, and is washed off by the rain
     float cloud = softNoise(vPlace.zy * 3.1 + seed * 71.0) * 0.6 + softNoise(vPlace.zy * 13.0 + seed * 9.0) * 0.4;
     float dust = (smoothstep(0.62, 0.16, vPlace.y + cloud * 0.22) * 0.5 + 0.045 * cloud) * mix(0.25, 1.15, years) * (1.0 - 0.75 * uWet);
+    // a car that is out in every weather: a film all over, runs down its sides, and what its wheels have thrown up behind them
+    float run = softNoise(vec2(vPlace.z * 17.0 + seed * 40.0, vPlace.y * 1.6)) * smoothstep(1.25, 0.35, vPlace.y); dust = clamp(dust * (1.0 + 0.7 * uDirt) + uDirt * (0.1 + 0.22 * years) * (0.4 + 0.6 * cloud) + uDirt * 0.6 * run * run * mix(0.4, 1.0, years), 0.0, 0.86);
     diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.14, 0.125, 0.105), dust); coatShare *= 1.0 - dust; bodyMetal *= 1.0 - dust;
   } else if (${is('trim')}) { diffuseColor.rgb = vec3(0.017, 0.017, 0.018); bodyRough = 0.62; diffuseColor.rgb += 0.012 * smoothstep(0.5, 0.15, vPlace.y); }
   else if (${is('dark')}) { diffuseColor.rgb = vec3(0.008); bodyRough = 0.95; insideShare = 0.3; }
@@ -130,7 +150,7 @@ const surface = /* glsl */ `
     diffuseColor.rgb = mix(vec3(0.009), mix(vec3(0.003), vec3(0.03) + 0.05 * smoothstep(0.32, 0.46, slat), face), seen); bodyRough = 0.4; insideShare = 0.55;
   } else if (${is('plate')}) {
     vec2 at = vMark.yz; float rim = min(min(at.x, 1.0 - at.x) * 0.52, min(at.y, 1.0 - at.y) * 0.112), w = max(fwidth(rim), 1e-5);
-    float ink = max(plateLetters(at), smoothstep(0.0045 + w, 0.0045, rim) * smoothstep(0.0018, 0.0018 + w, rim));
+    float ink = max(plateLetters(at, vMark.x > 9.5), smoothstep(0.0045 + w, 0.0045, rim) * smoothstep(0.0018, 0.0018 + w, rim));
     diffuseColor.rgb = mix(vec3(0.62, 0.62, 0.59), vec3(0.012), ink); bodyRough = 0.42; coatShare = 0.4; coatRough = 0.2;
     glow = vec3(0.5, 0.47, 0.4) * (1.0 - ink) * lit(NIGHT) * step(vPlace.z, 0.0) * 0.5;
   } else if (${is('bowl')}) { diffuseColor.rgb = vec3(0.2, 0.205, 0.215); bodyRough = 0.3; bodyMetal = 0.8; insideShare = 0.7; glow = vec3(1.0, 0.93, 0.8) * lit(NIGHT) * 0.12 * step(0.0, vPlace.z); }
@@ -244,12 +264,15 @@ function placed(shader, uniforms) {
  * leans to its left on its springs.
  *
  * @param {object} uniforms What the town's windows share (`cityGlassUniforms`): the sky, the light of the houses, the lamps, the night and the rain.
+ * @param {VehicleHabits} [habits] What the cars of this town have of their own.
  * @returns {THREE.MeshStandardMaterial} For `InstancedMesh`es.
  */
-export function createVehicleMaterial(uniforms) {
+export function createVehicleMaterial(uniforms, { plates = 'grouped', dirt = 0 } = {}) {
+  if (!(plates in PLATE_FORMS)) throw new RangeError(`No plates "${plates}": ${Object.keys(PLATE_FORMS).join(', ')}`);
   const material = new THREE.MeshStandardMaterial({ side: THREE.DoubleSide, shadowSide: THREE.FrontSide });
   material.onBeforeCompile = shader => {
     placed(shader, uniforms);
+    Object.assign(shader.uniforms, { uPlates: { value: PLATE_FORMS[plates] }, uDirt: { value: dirt } });
     shader.fragmentShader = shader.fragmentShader
       .replace('#include <common>', `#include <common>\n${declarations}`)
       .replace('#include <map_fragment>', surface)

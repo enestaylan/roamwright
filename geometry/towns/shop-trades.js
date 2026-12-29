@@ -66,6 +66,7 @@ export const SHOP_PLACES = Object.freeze('OLD NEW PARK RIVER NORTH MARKET CORNER
 
 const APART = 45; // metres within which no two shops sell the same, where there are trades enough
 const SHINING = 0.6; // of the shops whose trade has words for it, so many have them in tubes in the window
+const TRIES = 12; // so often a shop looks for another sign where one like it hangs already
 const PLACED = 0.55; // the share of signs with a word before the trade
 
 /**
@@ -101,7 +102,7 @@ export function nameShop({ goods, words, window }, random, places = SHOP_PLACES)
 }
 
 /**
- * Deals trades out to the shops of a town: each gets one that nobody near it has, or the one whose nearest shop is farthest.
+ * Deals trades out to the shops of a town: each gets one that nobody near it has, or the one whose nearest shop is farthest, and a sign of its own as far as the words go.
  *
  * @param {readonly { x: number, z: number }[]} shops Where they are, metres.
  * @param {() => number} random Gives the next number from 0 to 1.
@@ -113,7 +114,15 @@ export function nameShop({ goods, words, window }, random, places = SHOP_PLACES)
  * @returns {ShopDeal[]} One for each, in their order.
  */
 export function dealTrades(shops, random, { trades = SHOP_TRADES, places = SHOP_PLACES, apart = APART, known = [] } = {}) {
-  const dealt = [];
+  const dealt = [],
+    signs = new Set();
+  // no sign hangs twice in a town as long as there are other words for it
+  function name(trade) {
+    let deal = nameShop(trade, random, places);
+    for (let i = 0; i < TRIES && signs.has(deal.sign); i++) deal = nameShop(trade, random, places);
+    signs.add(deal.sign);
+    return deal;
+  }
   return shops.map(({ x, z }) => {
     const street = known.find(({ line, reach = 12 }) => isBeside(line, reach, x, z));
     if (street && random() < (street.share ?? 0.75)) {
@@ -123,13 +132,13 @@ export function dealTrades(shops, random, { trades = SHOP_TRADES, places = SHOP_
           `A street is known for "${street.goods}", which no trade sells: ${trades.map(({ goods }) => goods).join(', ')}`,
         );
       dealt.push({ x, z, trade: kept });
-      return nameShop(trades[kept], random, places);
+      return name(trades[kept]);
     }
     const nearest = trades.map(() => Infinity);
     for (const other of dealt) nearest[other.trade] = Math.min(nearest[other.trade], Math.hypot(other.x - x, other.z - z));
     const free = nearest.flatMap((away, trade) => (away > apart ? [trade] : [])),
       trade = free.length ? free[Math.floor(random() * free.length)] : nearest.indexOf(Math.max(...nearest));
     dealt.push({ x, z, trade });
-    return nameShop(trades[trade], random, places);
+    return name(trades[trade]);
   });
 }

@@ -1,10 +1,11 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
+import { carrierBox } from '../geometry/vehicles/bicycle.js';
 import { cabBench, pedalFrame } from '../geometry/vehicles/pedal-cab.js';
 import { upperDeck } from '../geometry/vehicles/upper-deck.js';
 import { buildVehicle } from '../geometry/vehicles/vehicle-build.js';
 import { defineCityVehicles, drivenKinds, vehicleKind } from '../geometry/vehicles/vehicle-kinds.js';
-import { VEHICLE_FACE, VEHICLE_LEVELS, VehicleMesh } from '../geometry/vehicles/vehicle-mesh.js';
+import { VEHICLE_FACE, VEHICLE_LEVELS, VEHICLE_PLATE, VehicleMesh } from '../geometry/vehicles/vehicle-mesh.js';
 import { createKindList } from '../runtime/kinds/kinds.js';
 
 const levels = VEHICLE_LEVELS.map((_, level) => level),
@@ -84,4 +85,20 @@ test('by night the lamps of a bus light the seats under its roof, and none on a 
   assert.equal(openSeats([0, 9]), 0);
   const some = openSeats([0.3, 3.4]);
   assert.ok(some > 0.5 && some < 1, `${some} of its seats are under the sky`);
+});
+
+test('a city gives its bicycles a box on the rack, and only its own', () => {
+  const list = createKindList();
+  defineCityVehicles({ bicycle: { adds: { box: { part: carrierBox, on: 'chassis.inside' } } } }, list);
+  const corners = kind => buildVehicle(kind, 0).position.length;
+  assert.ok(corners(vehicleKind('bicycle', list)) > corners(vehicleKind('bicycle')));
+});
+
+test('a cab carries the plates of a car for hire, any other its own', () => {
+  const plateOf = name => {
+    const { face, mark } = buildVehicle(vehicleKind(name), 0);
+    return new Set([...face].flatMap((n, i) => (Math.round(n) === VEHICLE_FACE.plate ? [mark[i * 3]] : [])));
+  };
+  assert.deepEqual([...plateOf('taxi')], [VEHICLE_PLATE.hired]);
+  assert.deepEqual([...plateOf('saloon')], [VEHICLE_PLATE.own]);
 });

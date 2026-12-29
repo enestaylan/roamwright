@@ -27,9 +27,9 @@ const TABLES = [
 const { tables, parasols } = tableGroups(TABLES, { turn: 0.49, set: CHAIRS, parasol: { colours: RED, sides: 8, reach: 1.5 } });
 
 const CARTS = [
-  { x: 7, z: -73.6, yaw: -0.49, form: 'grill' },
-  { x: 41.2, z: -95.2, yaw: -2.07, form: { base: 'rings', name: 'PRETZELS', paint: 0x24508c, trim: 0xf0d9a0 } },
-  { x: -27.4, z: 92.4, yaw: -0.49, form: { base: 'grill', name: 'HALAL FOOD', roof: { high: 2.12, over: 0.3, paint: 0xd9c23a, hangs: 0.26, stripes: 14, second: 0x2f7d4a, posts: true } } }, // prettier-ignore
+  { x: 7, z: -73.6, yaw: -0.49, queue: 4, form: 'grill' },
+  { x: 41.2, z: -95.2, yaw: -2.07, queue: 3, form: { base: 'rings', name: 'PRETZELS', paint: 0x24508c, trim: 0xf0d9a0 } },
+  { x: -27.4, z: 92.4, yaw: -0.49, queue: 6, form: { base: 'grill', name: 'HALAL FOOD', roof: { high: 2.12, over: 0.3, paint: 0xd9c23a, hangs: 0.26, stripes: 14, second: 0x2f7d4a, posts: true } } }, // prettier-ignore
   { x: 1.4, z: 23.4, yaw: -0.49, form: { base: 'roaster', name: 'HOT NUTS' } },
   { x: -48.6, z: 32.6, yaw: 1.05, form: 'grill' },
   { x: -68, z: 163.4, yaw: 0.5, form: { base: 'wagon', name: 'COFFEE' } },
@@ -47,7 +47,7 @@ export const things = [
   ...goods,
   ...tables,
   ...parasols,
-  ...CARTS.map(cart => ({ kind: 'cart', ...cart })),
+  ...CARTS.map(({ queue: _queue, ...cart }) => ({ kind: 'cart', ...cart })),
   ...bollards,
   ...BINS.map(([x, z]) => ({ kind: 'bin', x, z })),
 ];
@@ -103,7 +103,7 @@ export const staying = heightAt => [
   ...redSteps.seats({ taken: 0.42, seed: 5 }),
   ...tableGuests(tables, { heightAt, taken: 0.6 }),
   ...waitingLine(LINE),
-  ...CARTS.flatMap(({ isBooth, ...cart }, seed) => atCart(cart, { seed, ...(isBooth && { buyers: [] }) })),
+  ...CARTS.flatMap(({ isBooth, queue, ...cart }, seed) => atCart(cart, { seed, queue, ...(isBooth && { buyers: [] }) })),
   ...PLAYERS,
   ...atWork,
 ];

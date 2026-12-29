@@ -97,6 +97,7 @@ function drawPlainer(mesh, own, plainer) {
  * @param {typeof FLEET_REACH} [o.reach] How far each level reaches.
  * @param {(mesh: THREE.InstancedMesh, tinted: boolean) => Promise<unknown>} [o.warm] Readies the card for panes one sees through and for who sits
  *   behind them (`createFirstDraws`): until it is ready a vehicle near by is drawn in the form of one farther off, whose windows are shut.
+ * @param {import('./vehicle-material.js').VehicleHabits} [o.habits] How their plates are lettered and how dirty they are.
  * @returns {{ kinds: object, shapeOf: (name: string) => import('../../geometry/vehicles/vehicle-build.js').VehicleShape, begin: (camera: THREE.Camera) => void, put: Function, end: () => void, setReach: (scale: number) => void,
  *   meshes: THREE.InstancedMesh[], dispose: () => void }} `shapeOf` tells where a kind's axles and seats are. Each frame `begin`, then `put(name, x, y, z, yaw, pitch, look)` for each, then `end`. `look`: `{ r, g, b, metal,
  *   roll, steer, lights, signals, seed, crew, dive, lean }` as `createVehicleMaterial` reads them, the last four 0 if not said; `led: false` leaves
@@ -111,8 +112,9 @@ export function createVehicleFleet({
   capacity = 260,
   reach = FLEET_REACH,
   warm = null,
+  habits,
 }) {
-  const material = createVehicleMaterial(uniforms),
+  const material = createVehicleMaterial(uniforms, habits),
     glazing = createVehicleGlass(uniforms),
     meshOf = (geometry, look, name) => {
       const mesh = new THREE.InstancedMesh(geometry, look, capacity);

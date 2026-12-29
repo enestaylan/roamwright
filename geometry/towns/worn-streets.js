@@ -47,7 +47,7 @@ const kerbsOf = (pavements, isRoad) =>
  * @param {number} [o.litter=5.5] Metres of a kerb to one scatter of what people drop; 0 for none.
  * @param {object} [o.every] Metres from one piece of iron to the next, as `strewIron` takes them.
  * @param {number} [o.seed=0] The same seed gives the same.
- * @returns {{ areas: object[], things: object[], kerbs: number[][][] }} `areas` go before what is painted on the road; `kerbs` are the sides of the pavements along which a road runs.
+ * @returns {{ areas: object[], things: object[], kerbs: number[][][] }} `areas` go before the pavements, under whose edges one half of them lies, and before what is painted on the road; `kerbs` are the sides of the pavements along which a road runs.
  */
 export function wornStreets({
   pavements,

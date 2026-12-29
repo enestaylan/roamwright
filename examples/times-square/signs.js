@@ -4,14 +4,15 @@
  * @module
  */
 import { arcLine } from 'roamwright/geometry/towns/screen-walls.js';
+import { frontFlags } from 'roamwright/geometry/towns/front-flags.js';
 import { tallSigns } from 'roamwright/geometry/towns/tall-sign.js';
 import { HOUSES } from './map.js';
 import { houses } from './towers.js';
 
-const GLIDES = ['city', 'thing', 'sea', 'flight', 'land', 'stage'],
-  THINGS = ['thing', 'bottle', 'words', 'silk'],
-  UPRIGHT = ['thing', 'words', 'bottle', 'land', 'lights'],
-  LARGE = ['city', 'thing', 'flight', 'words', 'sea', 'land'],
+const GLIDES = ['city', 'thing', 'sea', 'flight', 'shoal', 'stage', 'rise'],
+  THINGS = ['thing', 'pour', 'words', 'land', 'roll', 'sparks'],
+  UPRIGHT = ['thing', 'pour', 'land', 'shoal', 'roll'],
+  LARGE = ['city', 'thing', 'shoal', 'words', 'sparks', 'flight', 'rise'],
   NEWS = { run: 3.2, colours: 6 };
 
 // The front of a house from one corner of its outline to another, and past the last to the first again.
@@ -41,7 +42,7 @@ export const screens = [
 
   // the clock tower keeps its stone: two low ones only
   { line: front('brick', 1, 1), span: [4, 24], up: [6.2, 13], cells: [2, 1], show: { shots: ['words', 'thing'], hold: 7 } },
-  { line: front('brick', 1, 1), span: [38, 57], up: [6.2, 16], show: { shots: ['stage', 'land', 'bottle'] } },
+  { line: front('brick', 1, 1), span: [38, 57], up: [6.2, 16], show: { shots: ['stage', 'land', 'pour'] } },
 
   // the pale tower: a band, and a tall one round the corner of 45th Street
   { line: front('fins', 5, 5), out: 0.8, span: [1, 30], up: [8.5, 19], cells: [3, 1], show: { shots: THINGS, hold: 7 } },
@@ -49,15 +50,15 @@ export const screens = [
   { line: CORNER, span: [1, 65], up: [6.7, 7.8], out: 1, show: NEWS },
 
   // the hotel: the longest, in one bowed sheet, and a row of small ones under it
-  { line: front('hotel', 2, 10), span: [5, -0.5], out: 1.3, up: [12, 32], show: { shots: ['city', 'words', 'sea', 'thing', 'flight'], hold: 12 } },
+  { line: front('hotel', 2, 10), span: [5, -0.5], out: 1.3, up: [12, 32], show: { shots: ['city', 'roll', 'sea', 'thing', 'sparks'], hold: 12 } },
   { line: front('hotel', 2, 10), span: [5, -0.5], out: 1.3, up: [5.4, 10.8], cells: [8, 1], show: { shots: THINGS, hold: 6 } },
 
   // the old houses behind their boards, and a frame of steel over the corner of 46th Street
-  { line: front('old1', 0, 0), span: [-15, -0.6], up: [6, 17], show: { shots: ['stage', 'thing', 'bottle'] } },
+  { line: front('old1', 0, 0), span: [-15, -0.6], up: [6, 17], show: { shots: ['stage', 'thing', 'shoal'] } },
   { line: front('old1', 1, 1), out: 0.9, up: [5.6, 18.5], show: { shots: ['land', 'silk', 'thing'] } },
   { line: front('old1', 0, 1), span: [-24, -5], up: [21, 46], cells: [1, 2], lattice: 19.5, show: { shots: GLIDES } },
-  { line: front('old2', 0, 0), out: 0.9, up: [5.6, 18], show: { shots: ['thing', 'bottle'], hold: 6 } },
-  { line: front('old3', 0, 0), out: 0.9, up: [5.2, 17], cells: [2, 2], show: { room: [0, 0.8], shots: ['bottle', 'stage', 'thing', 'words'], hold: 0 } },
+  { line: front('old2', 0, 0), out: 0.9, up: [5.6, 18], show: { shots: ['thing', 'rise', 'roll'], hold: 6 } },
+  { line: front('old3', 0, 0), out: 0.9, up: [5.2, 17], cells: [2, 2], show: { room: [0, 0.8], shots: ['bottle', 'stage', 'thing', 'words'], hold: 9 } },
   { line: front('old4', 0, 0), up: [5.2, 15], show: { shots: ['stage', 'bars'], hold: 5 } },
   { line: front('slim', 5, 5), up: [6, 29], show: { shots: UPRIGHT } },
 
@@ -73,10 +74,10 @@ export const screens = [
   // the east side, from 47th Street down
   { line: front('beige', 3, 3), span: [1, 16.5], up: [13, 37], show: { room: [0.28, 1], shots: UPRIGHT } },
   { line: front('stack', 3, 0), span: [3.5, 21], up: [18.2, 48], cells: [1, 3], gap: 0.6, lattice: 17, show: { shots: THINGS } },
-  { line: front('stack', 3, 0), span: [1, 26], up: [5.4, 15.6], show: { shots: ['thing', 'words', 'flight'] } },
-  { line: front('gifts', 0, 1), span: [14, 38.6], up: [5.4, 15], cells: [2, 1], show: { shots: ['stage', 'shapes', 'thing'], hold: 6 } },
+  { line: front('stack', 3, 0), span: [1, 26], up: [5.4, 15.6], show: { shots: ['thing', 'roll', 'flight', 'pour'] } },
+  { line: front('gifts', 0, 1), span: [14, 38.6], up: [5.4, 15], cells: [2, 1], show: { shots: ['stage', 'shapes', 'thing', 'sparks'], hold: 6 } },
   { line: front('mast', 7, 7), span: [1, 53], up: [6.5, 18.6], cells: [6, 1], gap: 0.8, show: { shots: THINGS } },
-  { line: front('long', 1, 1), span: [1, 51], up: [6.2, 17.5], cells: [4, 1], show: { shots: ['thing', 'land', 'stage', 'bottle'], hold: 7 } },
+  { line: front('long', 1, 1), span: [1, 51], up: [6.2, 17.5], cells: [4, 1], show: { shots: ['thing', 'land', 'stage', 'pour', 'shoal'], hold: 7 } },
   { line: front('black', 5, 0), span: [22, 66], up: [8.4, 21], show: { shots: LARGE, hold: 10 } },
   { line: front('black', 5, 0), span: [22, 98], up: [5.6, 6.9], out: 0.6, show: NEWS },
   { line: front('black', 0, 0), span: [30, 59], up: [8.4, 21], cells: [2, 1], show: { shots: THINGS } },
@@ -90,6 +91,29 @@ export const words = [
   ...['OROLO', 'Tansy & Finch', 'QUILLON', 'Brindlecup', 'PEPPERKITE', 'Marlowhite', 'SOLVANNE', 'Mosswick', 'COBALT HARE'],
   ...['Ondelay', 'The Last Ferry', 'MIDNIGHT ORCHARD', 'Paper Moons', 'HALLORAY', 'Zephyrette', 'LUMENADE', 'Fig & Ferrow'],
   ...['TALL ORDER', 'Saltmarsh', 'NINE BRIDGES', 'Wrenfield', 'KESTRALE', 'Honeygate', 'BIG SMALL HOURS', 'Velouria Bay', 'DUNMORROW'],
+  ...[
+    'Almond & Ash',
+    'VANTERRE',
+    'Pocketful',
+    'THE GLASS ORCHARD',
+    'Merrivane',
+    'OKTAVELLE',
+    'Sunday Tailors',
+    'HARROWGATE',
+    'Plum Season',
+  ],
+  ...['NORTHLING', 'Bellwillow', 'CINDERWICK', 'Juniper Row', 'A NIGHT IN TEAL', 'Larkhouse', 'ZEPPALINE', 'Copper Wren', 'TIDEMARROW'],
+  ...[
+    'Moth & Lantern',
+    'VOLARE NINE',
+    'Gingerly',
+    'THE UNDERSTUDY',
+    'Pellegrove',
+    'SUNDRY & ROOK',
+    'Hazelwick',
+    'ELEVEN SWANS',
+    'Kitefellow',
+  ],
 ];
 
 /** What runs round the houses. */
@@ -104,6 +128,32 @@ export const lines = [
 
 /** Tall signs in glass tubes between the screens, rows for `placeThings`. */
 export const tall = tallSigns(houses, {
-  names: 'JAZZ DINER ARCADE HOTEL HATS REVUE TAILOR LOUNGE CAFE BILLIARDS RECORDS THEATRE GRILL PIANO BOWLING NOODLES'.split(' '),
+  names:
+    'JAZZ DINER ARCADE HOTEL HATS REVUE TAILOR LOUNGE CAFE BILLIARDS RECORDS THEATRE GRILL PIANO BOWLING NOODLES COMEDY OYSTERS BALLROOM TOBACCO DANCE CHOPS MAGIC PIES'.split(
+      ' ',
+    ),
   ...{ every: 28, seed: 4, beside: screens },
 });
+
+/** Flags on the fronts that no screen covers: the country's, and those of theatres and hotels nobody owns. */
+export const flags = {
+  rows: frontFlags(houses, {
+    ...{
+      every: 26,
+      kinds: ['striped', 'disc', 'striped', 'halves'],
+      seed: 6,
+      beside: [
+        ...screens,
+        ...tall.map(({ x, z, ax, az, high }) => ({
+          line: [
+            [x, z],
+            [x + ax * 1.6, z + az * 1.6],
+          ],
+          up: [2, 6 + high],
+        })),
+      ],
+    },
+    colours: [[0x9c1c28, 0xe9e5da, 0x20305c], [0x14523f, 0xe8d9a8, 0xb98a2e], [0x9c1c28, 0xe9e5da, 0x20305c], [0x2a1d4a, 0xd8a63a, 0xe9e5da]], // prettier-ignore
+  }),
+  wind: [-1.2, 1.7],
+};

@@ -43,17 +43,20 @@ export function waitingLine(line, { apart = 0.72, talking = 0.35, phoning = 0.4,
  * @param {{ x: number, z: number, yaw: number }} cart The cart, as `placeThings` stands it.
  * @param {object} [o]
  * @param {number[]} [o.buyers=[0.3, -0.5]] How far aside of its middle each stands who buys, metres, one behind the other.
+ * @param {number} [o.queue=0] Metres of a line of people behind them, along the kerb the cart stands at.
  * @param {number} [o.seed=0] How they stand.
  * @returns {{ x: number, z: number, yaw: number, role: string }[]} The seller first.
  */
-export function atCart({ x, z, yaw }, { buyers = [0.3, -0.5], seed = 0 } = {}) {
+export function atCart({ x, z, yaw }, { buyers = [0.3, -0.5], queue = 0, seed = 0 } = {}) {
   const hash = createHash(seed + 41),
-    [sin, cos] = [Math.sin(yaw), Math.cos(yaw)];
+    [sin, cos] = [Math.sin(yaw), Math.cos(yaw)],
+    at = (aside, out) => [x + sin * out + cos * aside, z + cos * out - sin * aside];
   return [
     { x: x - sin * 0.95, z: z - cos * 0.95, yaw, role: 'sell' },
     ...buyers.map((aside, i) => ({
       ...{ x: x + sin * (1.15 + i * 0.4) + cos * aside, z: z + cos * (1.15 + i * 0.4) - sin * aside },
       ...{ yaw: yaw + Math.PI + 0.2 * (hash(i, 3) - 0.5), role: 'buy' },
     })),
+    ...(queue ? waitingLine([at(-1.3, 1.6), at(-1.3 - queue, 2 + queue * 0.12)], { seed }) : []),
   ];
 }

@@ -134,7 +134,7 @@ export function bowls(faces, { pick }) {
   for (let k = 0; k < 9; k++) faces.drum([0.15 + (chance(k, 4) - 0.5) * 0.4, 0, (chance(k, 5) - 0.5) * 0.36], 0.008, [0.008, 0.006], 5);
 }
 
-/** Demijohns of drinking water that wait to be fetched, full or empty. @param {import('../builder/city-surface.js').CityFaces} faces @param {{ pick: number, count?: number }} row `count` of them, 3 unless told. */
+/** Demijohns of drinking water that wait to be fetched, full or empty. @param {import('../builder/city-surface.js').CityFaces} faces @param {{ pick: number, count?: number, size?: number }} row `count` of them, 3 unless told; `size` times as large as a kitchen's. */
 export function demijohns(faces, { pick, count = 3 }) {
   const chance = chanceOf(pick);
   for (let i = 0; i < count; i++) {
@@ -148,12 +148,12 @@ export function demijohns(faces, { pick, count = 3 }) {
 }
 
 /** Tied bags of refuse, put out for the evening's round. @param {import('../builder/city-surface.js').CityFaces} faces @param {{ pick: number, count?: number }} row `count` of them, 3 unless told. */
-export function bags(faces, { pick, count = 3 }) {
+export function bags(faces, { pick, count = 3, size: large = 1 }) {
   const chance = chanceOf(pick);
   for (let i = 0; i < count; i++) {
-    const size = 0.17 + 0.09 * chance(i, 1),
-      u = (i - (count - 1) / 2) * 0.36 + (chance(i, 2) - 0.5) * 0.1,
-      out = (chance(i, 3) - 0.5) * 0.26,
+    const size = (0.17 + 0.09 * chance(i, 1)) * large,
+      u = ((i - (count - 1) / 2) * 0.36 + (chance(i, 2) - 0.5) * 0.1) * large,
+      out = (chance(i, 3) - 0.5) * 0.26 * large,
       lean = (chance(i, 4) - 0.5) * 0.12;
     faces.use(SURFACE.cloth, SACK[Math.floor(chance(i, 5) * SACK.length)], 0.1);
     const ring = (up, wide, k) => ({ at: [u + lean * up, size * up, out], wide: size * wide * (0.94 + 0.12 * chance(i, k, 6)), high: size * wide * (0.94 + 0.12 * chance(i, k, 7)), tilt: Math.PI / 2, square: 0.12 }); // prettier-ignore

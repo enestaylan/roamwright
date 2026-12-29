@@ -121,18 +121,39 @@ export function beamOutline(beam) {
  *
  * @param {import('../builder/city-surface.js').CityFaces} faces What they are added to, its stuff set.
  * @param {Beam} beam
+ * @param {number} [nose=0] How far its upper outer edge is rounded off, metres: a kerb that wheels have gone over.
  */
-export function buildBeam(faces, beam) {
+export function buildBeam(faces, beam, nose = 0) {
   const { from, to, length, width, low, top, inset, starts } = beam,
     { frame } = wallFrame(from, to, 0),
     [i0, i1] = inset,
     along = corners => corners.map(([u, v, out]) => [u + starts, Math.abs(corners[0][1] - corners[2][1]) < 0.02 ? out : v]);
   faces.place(frame, faces.view);
   const add = corners => faces.face(corners, along(corners));
-  add([[0, low[0], 0], [length, low[1], 0], [0, top[0], 0], [length, top[1], 0]]); // prettier-ignore
+  const round = Math.min(nose, width / 2),
+    [r0, r1] = [i0, i1].map(inset => (inset * round) / (width || 1));
+  add([[0, low[0], 0], [length, low[1], 0], [0, top[0] - round, 0], [length, top[1] - round, 0]]); // prettier-ignore
   if (!width) return;
+  if (round) {
+    // two faces shaded as one bend
+    const bent = round * (1 - Math.SQRT1_2),
+      rows = [
+        [0, round, 0, 1],
+        [bent, bent, 1, 1],
+        [round, 0, 1, 0],
+      ]; // `[in, down, how far it looks up, out]` // prettier-ignore
+    for (let k = 0; k < 2; k++) {
+      const [[in0, down0, up0, out0], [in1, down1, up1, out1]] = [rows[k], rows[k + 1]],
+        point = (isFar, inward, down) => {
+          const drawn = ((isFar ? r1 : r0) * inward) / round;
+          return [isFar ? length - drawn : drawn, top[isFar ? 1 : 0] - down, -inward];
+        },
+        corners = [point(false, in0, down0), point(true, in0, down0), point(false, in1, down1), point(true, in1, down1)];
+      faces.face(corners, corners.map(([u, v, out]) => [u + starts, v + out]), [[0, up0, out0], [0, up0, out0], [0, up1, out1], [0, up1, out1]]); // prettier-ignore
+    }
+  }
   add([[length - i1, low[1], -width], [i0, low[0], -width], [length - i1, top[1], -width], [i0, top[0], -width]]); // prettier-ignore
-  add([[0, top[0], 0], [length, top[1], 0], [i0, top[0], -width], [length - i1, top[1], -width]]); // prettier-ignore
+  add([[r0, top[0], -round], [length - r1, top[1], -round], [i0, top[0], -width], [length - i1, top[1], -width]]); // prettier-ignore
 }
 
 /**

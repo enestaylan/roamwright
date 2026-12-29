@@ -4,12 +4,14 @@
  * @module
  */
 import { stairHole, stairSolid } from 'roamwright/geometry/towns/avenue-things.js';
+import { strewBeside } from 'roamwright/geometry/towns/beside-line.js';
 import { wornStreets } from 'roamwright/geometry/towns/worn-streets.js';
 import { rowAlong, seatsOf } from 'roamwright/motion/towns/place-spots.js';
 
 const KERB = 0.15, // metres the pavements lie over the roadways
   EAST = 1.12, // the way one looks over the avenue from its west side, radians; WEST from its east
   WEST = -2.02,
+  REFUSE = [0.55, 0.8], // metres in from the kerb the bags lie that the night's round takes
   RESTING = { phone: 3, chat: 3, eat: 1, drink: 2, listen: 1 },
   NAMES = { news: 'NEWS  CANDY  SNACKS', stair: '42 ST  SUBWAY' };
 
@@ -28,8 +30,11 @@ export const goods = [
   ...at('paperBoxes', BOXES),
   ...at('callPillar', PILLARS),
   ...at('crowdFence', [[31.6, -131.4, 1.25, { count: 8 }], [37.8, -129.4, 1.25, { count: 7 }], [27.4, -79.6, -0.5], [-1.4, -76.2, -0.5]], { count: 2 }), // prettier-ignore
-  ...at('pavementShed', [[57.4, -83.4, WEST]], { size: [17, 3.8] }),
-  ...at('steamStack', [[1.7, -22.6]]),
+  ...at('pavementShed', [[57.4, -83.4, WEST], [-2.7, 44.3, -1.909, { size: [22, 3.4] }], [-118.6, 130.1, 2.64, { size: [24, 3.6] }], [87.2, -27.5, 2.65, { size: [20, 3.4], paint: 0x31445c }]], { size: [17, 3.8] }), // prettier-ignore
+  ...at('steamStack', [
+    [1.7, -22.6],
+    [-34, 61.8, EAST, { high: 2.6 }],
+  ]),
 ];
 const stair = { ...STAIR, ax: Math.cos(STAIR.yaw), az: -Math.sin(STAIR.yaw) };
 /** Where the ground is open under a stair: for `createLaidLand`. */
@@ -62,6 +67,25 @@ export const atWork = [
     return seatsOf(rowAlong({ line, perch, y: perch.map(high => KERB + high), back: 0.28, rest: 'ground', at: RESTING, between: 1, seed: i }), { taken: 0.75, seed: i }); // prettier-ignore
   }),
 ];
+
+/**
+ * Bags of refuse put out by the kerb, in heaps before one house in a few.
+ * @param {number[][][]} kerbs Outlines of the pavements, metres. @param {(x: number, z: number) => boolean} isFree Whether one may lie at a place.
+ */
+export const refuseAt = (kerbs, isFree) =>
+  kerbs
+    .flatMap((kerb, seed) =>
+      strewBeside([...kerb, kerb[0]], {
+        kind: 'bags',
+        every: 11,
+        back: REFUSE,
+        taken: 0.3,
+        turns: 0.15,
+        seed,
+        more: own => ({ count: 2 + Math.floor(own(1) * 5), size: 1.2 + 0.5 * own(2) }),
+      }),
+    ) // prettier-ignore
+    .filter(({ x, z }) => isFree(x, z));
 
 /** What nobody walks through. */
 export const standing = [
