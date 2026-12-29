@@ -23,6 +23,7 @@ import { insetPolygon, polygonArea } from '../../math/plane/polygon.js';
 import { CityFaces, SURFACE, wallFrame } from '../builder/city-surface.js';
 import { C } from '../builder/primitives.js';
 import { buildPlainHouse } from '../towns/plain-house.js';
+import { buildFitting } from '../towns/street-fittings.js';
 import { buildOutside } from './building-outside.js';
 import { readBuilding } from './building-plan.js';
 import { buildShutDoor } from './shut-doors.js';
@@ -36,12 +37,19 @@ export const CLOSED_CELL = 160;
 
 // Dark walls that look inward, behind the panes: a picture taken from inside such a house, or as one passes its corner, never shows its window frames
 // hanging in the air before the world outside.
-function line(faces, { outline, base, top }) {
+function line(faces, { outline, base, top, fronts }) {
   const isOutward = polygonArea(outline) > 0,
     moved = insetPolygon(outline, isOutward ? LINED.off : -LINED.off),
     behind = moved ?? outline; // a house too narrow for it has them right at its walls
   faces.use(SURFACE.paint, C(LINED.colour), 0);
+  // not behind a loggia, which goes deeper than they stand and would lie in their shadow
+  const isCutInto = (from, to) =>
+    fronts.some(
+      ({ holes, from: [ax, az], to: [bx, bz] }) =>
+        holes.some(({ kind }) => kind === 'loggia') && Math.hypot((ax + bx - from[0] - to[0]) / 2, (az + bz - from[1] - to[1]) / 2) < 0.1,
+    );
   behind.forEach((from, i) => {
+    if (isCutInto(outline[i], outline[(i + 1) % outline.length])) return;
     const { frame, length } = wallFrame(behind[(i + 1) % behind.length], from, 0);
     faces.place(frame);
     faces.panel(0, base, length, top);
@@ -115,8 +123,17 @@ function closedHouse(plan) {
   return {
     walls: setDown(faces.parts(), building),
     panes: painted.faces ? setDown(painted.parts(), building) : null,
+    more: fittingsOf(plan),
     house: { name, points: outline.map(([x, z]) => [at[0] + x * cos + z * sin, at[1] - x * sin + z * cos]), y0: y + base, y1: y + top },
   };
+}
+
+// What the plan says hangs on its walls and stands at its door, each where it is in the world.
+function fittingsOf({ fittings }) {
+  if (!fittings?.length) return null;
+  const faces = new CityFaces();
+  for (const row of fittings) buildFitting(faces, row);
+  return faces.parts();
 }
 
 function plainHouse({ name, plain }) {
@@ -140,7 +157,8 @@ function bySquare(plans, cell) {
 /**
  * Builds them.
  *
- * @param {object[]} plans Each as `readBuilding` takes it, with a door to the open, which stays shut; or, for one that is only seen from afar, its `name`, where it is `at`, and as `plain`
+ * @param {object[]} plans Each as `readBuilding` takes it, with a door to the open, which stays shut, and with `fittings`, rows of `buildFitting` in the world: its number, the porch over its door,
+ *   its rain pipes; or, for one that is only seen from afar, its `name`, where it is `at`, and as `plain`
  *   what `buildPlainHouse` takes. One with a `cell` of its own lies in squares of that size: large ones for what is far off, so that it is few draws.
  * @param {object} [o]
  * @param {number} [o.cell=160] The side of a square, metres.
@@ -154,7 +172,7 @@ export function closedSquares(plans, { cell = CLOSED_CELL, share = 0, of = 1 } =
     .map(square => {
       const built = square.map(plan => (plan.plain ? plainHouse(plan) : closedHouse(plan)));
       return {
-        walls: joined(built.map(({ walls }) => walls)),
+        walls: joined(built.flatMap(({ walls, more }) => (more ? [walls, more] : walls))),
         panes: joined(built.flatMap(({ panes }) => panes ?? [])),
         houses: built.map(({ house }) => house),
       };

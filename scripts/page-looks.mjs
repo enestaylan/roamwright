@@ -2,13 +2,14 @@
  * Looks at a page of `examples/` from given places and saves a still of each, with what the page logged and how it ran.
  *
  *   node scripts/page-looks.mjs <page> [look ...] [--out=looks] [--phone] [--size=1600x900] [--wait=4] [--frames[=free]] [--why]
- *     [--press=KeyM,Equal] [--tap=0.5,0.6] [--holds] [--profile] [--layers] [--load=90]
+ *     [--press=KeyM,Equal] [--tap=0.5,0.6] [--holds] [--profile] [--layers] [--draws] [--load=90]
  *
  * A look is what stands behind `#` or `?` of the page's address (`#view=park`, `?wet`), or, for a world of `createWorld`, a place
  * to stand and one to look at: `name:x,y,z>x,y,z@hour`, where `y` counts from the ground. `--frames` counts the frames of three seconds at
  * each look, and `--frames=free` does so without waiting for the screen, which tells what a frame costs, with the megabytes the page's scripts and
  * its shapes hold; `--why` beside it names the functions the longest of them was spent in. `--holds` tells each frame that took over 50 ms since the page opened, and which scripts in it did,
  * `--load` is how many seconds it may take to stand, which on a busy Mac is long; `--layers` leaves out one after another of what the scene holds and tells what a frame costs less without it, the dearest first,
+ * `--draws` counts what is drawn in one frame, the calls and the triangles of things of one name together, the shadows apart, which is the same on a busy Mac as on a quiet one,
  * and `--profile` which functions the page's time went to until it stood and then at each look, those they call among them. `--phone` is a phone held upright. `--press` presses keys once the page stands, by their codes, and `--tap` taps (or clicks) at a
  * share of its width and height; the still is taken a second after.
  */
@@ -39,6 +40,45 @@ const site = spawn('python3', ['-u', 'scripts/serve.py', '0'], {
 });
 const told = new Set();
 let browser;
+
+// In the page: what each kind of thing adds to one frame, by the name of the nearest it lies under that has one.
+async function drawnInFrame(most = 45) {
+  const { renderer } = window.world,
+    draw = renderer.renderBufferDirect,
+    rows = new Map(),
+    frame = () => new Promise(done => requestAnimationFrame(done));
+  await frame();
+  renderer.renderBufferDirect = function (camera, scene, geometry, material, object, group) {
+    const { calls, triangles } = renderer.info.render;
+    draw.call(this, camera, scene, geometry, material, object, group);
+    let named = object;
+    while (named && !named.name) named = named.parent;
+    const isShadow = /Depth|Distance/.test(material.type) || camera.isOrthographicCamera === true,
+      key = `${isShadow ? 'shadow' : 'seen'}  ${named?.name ?? '-'}, ${object.type} of ${material.name || material.type}`,
+      row = rows.get(key) ?? { calls: 0, triangles: 0 };
+    row.calls += renderer.info.render.calls - calls;
+    row.triangles += renderer.info.render.triangles - triangles;
+    rows.set(key, row);
+  };
+  await frame();
+  await frame();
+  renderer.renderBufferDirect = draw;
+  const all = [...rows].map(([key, row]) => ({ key, ...row })),
+    sum = kind =>
+      all
+        .filter(({ key }) => key.startsWith(kind))
+        .reduce((so, row) => [so[0] + row.calls, so[1] + row.triangles], [0, 0])
+        .join(' calls, ');
+  return [
+    `seen ${sum('seen')} triangles; shadow ${sum('shadow')} triangles`,
+    ...all
+      .sort((a, b) => b.calls * 3000 + b.triangles - a.calls * 3000 - a.triangles)
+      .slice(0, most)
+      .map(
+        ({ key, calls, triangles }) => `  ${String(calls).padStart(4)} calls ${(triangles / 1000).toFixed(0).padStart(6)} thousand  ${key}`,
+      ),
+  ];
+}
 
 // In the page: what a frame costs without each thing of the scene, things of one name together. Between two of them it is measured whole, for a card's clock wanders.
 async function costOfLayers(least = 0.15) {
@@ -254,6 +294,7 @@ try {
         return `, scripts hold ${inMegabytes(performance.memory.usedJSHeapSize)} MB, shapes ${inMegabytes(held)} MB`;
       });
     writeFileSync(`${out}/${name}${isPhone ? '-phone' : ''}.jpg`, await page.screenshot({ type: 'jpeg', quality: 86 }));
+    if ('draws' in flags) console.log([`${name}:`, ...(await page.evaluate(drawnInFrame))].join('\n'));
     if ('layers' in flags) {
       console.log([`${name}:`, ...(await page.evaluate(costOfLayers))].join('\n'));
     }

@@ -16,6 +16,8 @@
  */
 import { OPEN_SKY, SIDE, SURFACE, wallFrame } from '../builder/city-surface.js';
 import { C } from '../builder/primitives.js';
+import { buildFrontBalconies } from './front-balconies.js';
+import { buildLoggia } from './front-loggias.js';
 import { isInnerCorner, layMitred, neighbourOf } from './front-corners.js';
 import { FRONT_DEFAULTS } from './front-plan.js';
 import { wallRound } from './wall-round.js';
@@ -42,11 +44,12 @@ const paintedWith = (faces, { surface = 'render', colour = 0xcfc8ba, wear = 0.35
  * @param {number} floor The height of the floor it stands over, metres: no stain runs further down.
  */
 function buildWindow(faces, hole, wall, seed, floor) {
-  const { u0, u1, v0, v1, sunk = 0.18, panes = [2, 1], bar = 0.05, frame = 0x4a4642, hood, ledge, stain = 0, under } = hole;
-  faces.shade = IN_SHADE;
+  const { u0, u1, v0, v1, sunk = 0.18, panes = [2, 1], bar = 0.05, frame = 0x4a4642, hood, ledge, stain = 0, under } = hole,
+    { shade } = faces;
+  faces.shade = shade * IN_SHADE;
   paintedWith(faces, wall, seed);
   faces.recess([u0, u1], [v0, v1], [-sunk, 0]);
-  faces.shade = 1;
+  faces.shade = shade;
   if (bar > 0) {
     paintedWith(faces, { surface: 'paint', colour: frame, wear: 0.2 }, seed);
     const deep = [-sunk - 0.03, -sunk + 0.04],
@@ -91,14 +94,17 @@ function buildWindow(faces, hole, wall, seed, floor) {
  *   `bands`: `{ low, high, surface, colour, out, storeys, under }`, one along each floor, from `low` to `high` metres over it, and along `under` of the cellars where the land falls away from them;
  *   `piers`: `{ every, width, out, surface, colour, from, to, ends }`, upright, from storey `from` to `to`; `fins` the same, thin;
  *   `lean`: radians, how far it leans outward as it rises (`leaning-fronts.js`);
+ *   `entrance`: a barred door with a glazed frame, its `panes`, `bar` and `frame` as for a window;
+ *   `balconies`: `FrontBalconies` (`front-balconies.js`); `loggias`: `FrontLoggias` (`front-loggias.js`);
  *   `crown`: `{ kind: 'parapet' | 'eave' | 'none', high, out, surface, colour }`.
  * @param {object} o
  * @param {number} o.foot How far down it goes, metres.
  * @param {number} [o.pierTop] Where its piers and fins end at the highest, metres: the underside of an eave over them. The wall's top unless given.
  * @param {object[]} [o.fronts] All of the building's, so that what runs along them goes round their corners in one.
  * @param {boolean} [o.crowned=true] Whether it has its crown: a wall under a pitched roof has none.
+ * @param {import('../builder/city-surface.js').CityFaces} [o.painted] Where the panes go of balconies that are glazed in, its frame set by this.
  */
-export function buildFront(faces, front, { foot, crowned = true, pierTop = Infinity, fronts = [] }) {
+export function buildFront(faces, front, { foot, crowned = true, pierTop = Infinity, fronts = [], painted = null }) {
   const { from, to, levels, lowest = 0, holes, words, number = 0 } = front,
     { frame, length } = wallFrame(from, to, 0),
     wall = { ...FRONT_DEFAULTS.wall, ...words.wall },
@@ -118,6 +124,16 @@ export function buildFront(faces, front, { foot, crowned = true, pierTop = Infin
     if (!k && !isFree) for (const { from: left, to: right } of free) wallRound(faces, { across: [left, right], up: [foot, levels[0]] });
   });
   for (const hole of holes) {
+    // A closed house has only the painted lobby behind its door. Frame it where that pane stands.
+    if (hole.door?.barred && words.entrance) {
+      buildWindow(faces, { ...words.entrance, ...hole, sunk: words.thick }, wall, own, levels[hole.storey]);
+      continue;
+    }
+    if (hole.kind === 'loggia') {
+      const stuff = { ...wall, ...front.own?.[hole.storey]?.wall };
+      buildLoggia(faces, hole, stuff, own, inner => buildWindow(faces, inner, stuff, own, levels[hole.storey]));
+      continue;
+    }
     if (hole.kind !== 'window') {
       if (hole.door?.kind === 'open') continue; // the room behind goes on through the whole of it (`buildCell`)
       faces.shade = IN_SHADE;
@@ -233,6 +249,10 @@ export function buildFront(faces, front, { foot, crowned = true, pierTop = Infin
       }
       put(u0, left, begins, rim);
     }
+  }
+  if (words.balconies) {
+    painted?.place(frame, OPEN_SKY);
+    buildFrontBalconies(faces, painted, front, wall);
   }
   if (crowned) for (const stretch of stretchesOf(front)) buildCrown(faces, front, stretch, { top, wall, own, fronts });
 }

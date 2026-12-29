@@ -21,6 +21,7 @@
  * @module
  */
 import * as THREE from 'three';
+import { releaseArray } from '../../geometry/meshes/geometry-view.js';
 import { CLOSED_CELL, closedSquares } from '../../geometry/premises/closed-squares.js';
 import { addHouses } from '../../motion/solids/house-solids.js';
 import { cityMesh } from '../towns/city-mesh.js';
@@ -53,7 +54,10 @@ export function standClosedHouses({ plans, kit, parent, spaces = null, cell = CL
         [panes, kit.painted],
       ]) {
         if (!parts) continue;
-        const mesh = cityMesh(parts, material);
+        const mesh = cityMesh(parts, material),
+          { attributes, index } = mesh.geometry;
+        // they never change: the card alone holds them
+        for (const each of [...Object.values(attributes), index]) each.onUpload(releaseArray);
         mesh.castShadow = parts === walls;
         mesh.matrixAutoUpdate = false;
         group.add(mesh);

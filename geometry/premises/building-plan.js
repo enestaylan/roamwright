@@ -44,7 +44,7 @@ const ROOF = Object.freeze({ kind: 'flat', slope: 0.5, eave: 0.5, surface: 'felt
 /**
  * Reads a plan.
  *
- * @param {object} plan As docs/walk-in-buildings.md has it: `name`, `at`, `y`, `turn`, `outline`, `cellars`, `grounded`, `storeys`, `lifts`, `front`, `fronts`, `roof`, `style`.
+ * @param {object} plan As docs/walk-in-buildings.md has it: `name`, `at`, `y`, `turn`, `outline`, `cellars`, `grounded`, `storeys`, `lifts`, `front`, `fronts`, `roof`, `style`; `landAt`, the height of the land by place in its own frame, for a house in a slope.
  * @returns {{ name: string, at: number[], y: number, turn: number, outline: number[][], storeys: object[], rooms: object[], cells: object[], walls: object[], doors: object[],
  *   fronts: object[], stairs: object[], lifts: object[], roof: object, base: number, top: number, grounded: boolean }} All in the plan's own frame, metres, heights counted from its ground floor. A `room` has its `parts`,
  *   its `round`, `y` and `height`, its stuffs and the `cell` it belongs to: rooms with no floor between them are one cell. A `wall` has its two rooms `a` and `b` (null: out of doors),
@@ -65,7 +65,7 @@ export function readBuilding(plan) {
     // over the storey that is on top
     over = {
       ...{ ...ROOF, ...roof },
-      ...(roof.parts === 'wings' && { parts: wingsOf(cleanOutline(plan.storeys.at(-1).outline ?? plan.outline)) }),
+      ...(roof.parts === 'wings' && { parts: wingsOf(cleanOutline(plan.storeys.at(-1).outline ?? plan.outline), { least: roof.least }) }),
       ...(isSloped && readSlopes(roof, who)),
     };
   let level = 0;
@@ -145,7 +145,7 @@ export function readBuilding(plan) {
   if (roof.kind === 'gabled' && storeys.at(-1).outline.length !== 4)
     throw new TypeError(`${who}: a gabled roof goes over four corners, and its top storey has ${storeys.at(-1).outline.length}`);
   const outside = frontsOf({ storeys, front, fronts, cellars }),
-    { walls, doors } = wallsOf({ storeys, style, fronts: outside, who });
+    { walls, doors } = wallsOf({ storeys, style, fronts: outside, landAt: plan.landAt, who });
   const stairs = storeys.flatMap(storey =>
     (storey.told.stairs ?? []).map(told => {
       const { where } = storey,

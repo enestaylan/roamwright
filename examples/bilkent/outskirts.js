@@ -14,6 +14,7 @@ import { insidePolygon } from 'roamwright/math/plane/polygon.js';
 import { CITY_PARKING, CITY_ROADS, CITY_WOODS, LAKES, PITCHES, SWIMMING, TRACKS } from './data/beyond.js';
 import { PARKING, ROADS } from './data/map.js';
 import { WAYS_HERE } from './coffee-house/grounds.js';
+import { lojmanPlan } from './lojmans/houses.js';
 import { CAMPUS_HOUSES, CITY_HOUSES } from './data/plain-houses.js';
 import { KERBS } from './data/worked.js';
 import { isTennis } from './lojmans/courts.js';
@@ -91,20 +92,24 @@ const RED = { form: 'hipped', colour: 0xa65b41 },
  * @param {(x: number, z: number) => number} groundAt
  * @returns {object[]} The plans of the plain houses, as `closedSquares` takes them.
  */
-export const plainPlans = groundAt =>
-  PLAIN.map(({ way, name = '', storeys, kind, roof, points, isFar }) => {
-    const { colours, ...look } = LOOKS[kind],
-      [x, z] = points.reduce((sum, point) => [sum[0] + point[0] / points.length, sum[1] + point[1] / points.length], [0, 0]);
-    return {
-      ...{ name, at: [x, z], cell: isFar ? 640 : 220 },
-      plain: {
-        ...{ ...look, points, storeys, y: groundAt(x, z), seed: way % 251 },
-        colour: BRICK.test(name) ? 0xa5624c : WHITE.test(name) ? 0xe2dfd6 : colours[way % colours.length],
-        roof: roof === 'red' ? { ...RED, eave: isFar ? 0 : 0.6 } : {},
-        door: !isFar,
-      },
-    };
-  });
+export const plainPlans = groundAt => {
+  const outlines = PLAIN.map(({ points }) => points);
+  return PLAIN.map(row => lojmanPlan(row, groundAt, outlines) ?? plainPlan(row, groundAt));
+};
+
+function plainPlan({ way, name = '', storeys, kind, roof, points, isFar }, groundAt) {
+  const { colours, ...look } = LOOKS[kind],
+    [x, z] = points.reduce((sum, point) => [sum[0] + point[0] / points.length, sum[1] + point[1] / points.length], [0, 0]);
+  return {
+    ...{ name, at: [x, z], cell: isFar ? 640 : 220 },
+    plain: {
+      ...{ ...look, points, storeys, y: groundAt(x, z), seed: way % 251 },
+      colour: BRICK.test(name) ? 0xa5624c : WHITE.test(name) ? 0xe2dfd6 : colours[way % colours.length],
+      roof: roof === 'red' ? { ...RED, eave: isFar ? 0 : 0.6 } : {},
+      door: !isFar,
+    },
+  };
+}
 
 const STRIP = { surface: 'asphalt', wear: 0.55, seed: 0 },
   COURTS = {
