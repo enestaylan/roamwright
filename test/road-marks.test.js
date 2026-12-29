@@ -91,3 +91,71 @@ test('tactile ribs turn with a pavement and the warning plates have studs instea
   }
   assert.equal(legs.size, 2);
 });
+
+test('a speed hump lies on a sloping road, including its rounded tips and the vertices seen from a car', () => {
+  const slope = (x, z) => x * 0.07 - z * 0.05,
+    kerb = 0.13,
+    line = [
+      [-3, 1],
+      [3, 1],
+    ],
+    look = { line, colour: 0x303033, rise: -kerb, hump: { high: 0.06, deep: 0.5, panel: 0.55, alternate: 0xa8a074 } },
+    areas = roadMarks([look]),
+    ground = layGround({
+      heightAt: slope,
+      rect: { x0: -8, z0: -8, x1: 8, z1: 8 },
+      cell: 8,
+      areas: [
+        {
+          ...road,
+          line: [
+            [0, -8],
+            [0, 8],
+          ],
+          width: 7,
+          rise: -kerb,
+          group: 'marks',
+        },
+        ...areas,
+      ],
+    }),
+    lift = (x, z) => ground.heightAt(x, z) - slope(x, z) + kerb;
+  for (const [x, z, expected] of [
+    [0, 1, 0.06],
+    [0, 1.125, 0.045],
+    [0, 1.25, 0],
+    [2.75, 1, 0.06],
+    [2.875, 1, 0.045],
+    [-3, 1, 0],
+    [3.05, 1, 0],
+  ]) {
+    assert.ok(Math.abs(lift(x, z) - expected) < 1e-6, [x, z, lift(x, z)].join());
+  }
+  assert.equal(ground.areaAt(-2.5, 1).colour, look.colour);
+  assert.equal(ground.areaAt(-1.95, 1).colour, look.hump.alternate);
+  let peak = 0,
+    slopes = 0;
+  for (const { faces } of ground.tiles()) {
+    for (let i = 0; i < faces.faces * 4; i++) {
+      if (faces.kind[4 * i] !== SURFACE.marking) continue;
+      const [x, y, z] = faces.position.subarray(i * 3, i * 3 + 3);
+      assert.ok(Math.abs(y - ground.heightAt(x, z)) < 0.002, [x, y, z].join());
+      peak = Math.max(peak, y - slope(x, z) + kerb);
+      if (Math.abs(faces.normal[i * 4 + 2]) > 24) slopes++;
+    }
+  }
+  assert.ok(Math.abs(peak - 0.06) < 1e-5 && slopes > 0);
+  assert.throws(
+    () =>
+      roadMarks([
+        {
+          ...look,
+          line: [
+            [0, 0],
+            [0, 0.2],
+          ],
+        },
+      ]),
+    RangeError,
+  );
+});

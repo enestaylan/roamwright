@@ -254,6 +254,8 @@ On such ground stands **a true square of a town of today**: `roadMarks` (`geomet
 
 On asphalt, `wear` sets how far cracks and their tar repairs have spread. Try `{ surface: 'asphalt', wear: 0.15 }` for a fresh walk and `wear: 0.8` for an old road. Both still show the aggregate and differences between batches.
 
+For a speed hump, lay `roadMarks([{ line: [[0, 0], [6, 0]], colour: 0x393b3e, hump: { high: 0.055, deep: 0.46, panel: 0.44, alternate: 0x77705e } }])` last, across the lane. Use the road’s `rise` or `y`. The two ends include the round tips. Leave out `alternate` for one colour. A crown on a ground area (`[x, z, dx, dz, length, radius, height]`, unit direction along the crest) lifts its vertices and its walking height together. The hump supplies the cuts to show that curve on a coarse grid.
+
 For a strip of tactile paving along a walk, use `roadMarks([{ line: [[0, 0], [0, 9], [2, 12]], width: 0.3, surface: 'tactile', seed: 6, colour: 0xd4b880 }])`. Each 30 cm square has six raised ribs along the way. Choose one to eight ribs with `seed`, or zero for warning studs, as on a crossing's `plates`. On a line, `follows: true` turns the surface with each bend and counts metres along the way. This is the default for tactile paving.
 
 For lights between two carriageways, `medianFittings` in `geometry/towns/quarter-things.js` spaces posts along the first and faces each pair of arms across the gap. `from` sets the first station in metres. Use `isFree(x, z)` to leave out turns. Pass the rows to `placeThings`, then the items to `buildFitting` and `lightStreets`. The latter casts one pool from each lens. It uses a single channel on streets lit in one colour, with the same resolution as a full colour map.

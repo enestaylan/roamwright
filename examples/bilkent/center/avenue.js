@@ -3,6 +3,8 @@
  * @module
  */
 import { roundOutline } from 'roamwright/geometry/ground/basin.js';
+import { ironCover } from 'roamwright/geometry/ground/drains.js';
+import { nearestOnLine } from 'roamwright/math/plane/along-line.js';
 import { roadMarks } from 'roamwright/geometry/ground/road-marks.js';
 
 const WALK = { surface: 'asphalt', colour: 0xada9a8, wear: 0.19 },
@@ -10,6 +12,33 @@ const WALK = { surface: 'asphalt', colour: 0xada9a8, wear: 0.19 },
   GUIDE = { surface: 'tactile', colour: 0xd2c8bb, wear: 0.56, seed: 6 },
   PAINT = { colour: 0xe0b857, width: 0.15, wear: 0.13 },
   WHITE = { colour: 0xdad9d4, width: 0.12, wear: 0.24 };
+
+// Inbound, just before the main gate. The cover is abreast of the rubber strip, on the outer walk.
+const HUMP = { high: 0.055, deep: 0.46, panel: 0.44, alternate: 0x77705e };
+
+/**
+ * @param {number[][]} line The carriageway going towards the campus.
+ * @returns {object} The crest on the lane line and its right-hand normal.
+ */
+export const gateHump = line => nearestOnLine(line, 550.1, -1339.2);
+
+function gateApproach({ line, width }, rise) {
+  const {
+      x,
+      z,
+      aside: [ax, az],
+    } = gateHump(line),
+    kerb = width / 2,
+    at = d => [x + ax * d, z + az * d],
+    [u, v] = at(kerb + 0.78);
+  return [
+    ...roadMarks([{ line: [at(0.5 - kerb), at(kerb - 0.5)], rise, colour: 0x393b3e, wear: 0.26, hump: HUMP }]).map(row => ({
+      ...row,
+      group: 'road',
+    })),
+    ...ironCover(u, v, { round: 0.32, frame: 0.03, group: 'paving' }),
+  ];
+}
 
 /**
  * At the bends where a new street name starts, the outside kerb sweeps round the two square ends.
@@ -54,7 +83,7 @@ export function avenueWalks(roads) {
 export function avenuePaint(roads, rise) {
   // Leave the median breaks and the slip road free of paint.
   const joins = new Set(roads.filter(({ leg }) => !leg || leg === 'slip').flatMap(({ line }) => [line[0].join(), line.at(-1).join()]));
-  return roads.flatMap(({ leg, line, width }) => {
+  const lines = roads.flatMap(({ leg, line, width }) => {
     if (leg !== 'out' && leg !== 'back') return [];
     const inset = width / 2 - 0.34,
       breaks = line.flatMap((point, i) => (!i || i === line.length - 1 || joins.has(point.join()) ? [i] : []));
@@ -66,4 +95,6 @@ export function avenuePaint(roads, rise) {
       ]).map(row => ({ ...row, group: 'road' }));
     });
   });
+  const back = roads.find(road => road.leg === 'back');
+  return [...lines, ...gateApproach(back, rise)];
 }

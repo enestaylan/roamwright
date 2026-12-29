@@ -50,9 +50,20 @@ export const GROUND_FIELDS = Object.freeze({
   'about?': 'number[]', // or it runs round a place: [x, z], and the metres from it at which its stones have their own breadth
   'y?': 'number', // its own height
   'rise?': 'number', // or how much higher than the land it lies
+  'crown?': 'number[]', // a rounded ridge over the surface: [x, z, dx, dz, length, radius, height], unit direction along the crest
   'group?': 'text', // no edge between two of one group
   'edge?': 'edge', // { width, rise, y, surface, colour, wear, nose }: the stone along it, `rise` metres over the higher side or its top at `y`; `nose` metres of its exposed edge rounded off; without one, a bare step
 });
+
+// Square distance to the nearest point of the crest, for a strip and its two round ends.
+function crownHeight(crown, x, z) {
+  const u = x - crown[0],
+    v = z - crown[1],
+    along = Math.max(0, Math.min(crown[4], u * crown[2] + v * crown[3])),
+    dx = u - crown[2] * along,
+    dz = v - crown[3] * along;
+  return crown[6] * Math.max(0, 1 - (dx * dx + dz * dz) / (crown[5] * crown[5]));
+}
 
 const boxOf = points => {
   let [x0, z0, x1, z1] = [Infinity, Infinity, -Infinity, -Infinity];
@@ -166,7 +177,11 @@ export function layGround({
     return (node(i, j) * (1 - a) + node(i + 1, j) * a) * (1 - b) + (node(i, j + 1) * (1 - a) + node(i + 1, j + 1) * a) * b;
   }
   const areaAt = (x, z) => at(pieces, x, z)?.area ?? null,
-    heightOf = (area, x, z) => (area ? (area.stepAt?.(x, z) ?? area.y ?? drawnLand(x, z) + (area.rise ?? 0)) : drawnLand(x, z)),
+    heightOf = (area, x, z) => {
+      if (!area) return drawnLand(x, z);
+      const floor = area.stepAt?.(x, z) ?? area.y ?? drawnLand(x, z) + (area.rise ?? 0);
+      return area.crown ? floor + crownHeight(area.crown, x, z) : floor;
+    },
     heightAt = (x, z) => at(rims, x, z)?.topAt(x, z) ?? heightOf(areaAt(x, z), x, z);
 
   // ── What is laid ──
@@ -268,6 +283,13 @@ export function layGround({
 
   // ── The land, square by square ──
   function lieOf(x, z, area) {
+    if (area?.crown) {
+      const d = area.crown[5] / 100,
+        dx = heightOf(area, x + d, z) - heightOf(area, x - d, z),
+        dz = heightOf(area, x, z + d) - heightOf(area, x, z - d),
+        long = Math.hypot(dx, 2 * d, dz);
+      return [-dx / long, (2 * d) / long, -dz / long];
+    }
     if (area?.y !== undefined) return [0, 1, 0];
     const dx = (drawnLand(x + SLOPE, z) - drawnLand(x - SLOPE, z)) / (2 * SLOPE),
       dz = (drawnLand(x, z + SLOPE) - drawnLand(x, z - SLOPE)) / (2 * SLOPE),

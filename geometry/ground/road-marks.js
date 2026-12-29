@@ -1,6 +1,6 @@
 /**
- * What is painted on a road, as areas for a laid ground: broad bars where people cross, with studded plates at both kerbs, lines whole or
- * dashed between the lanes, a strip of colour for bicycles, a line to stop at. Each row follows a line of its own, bent as it may be. Worker-safe.
+ * What lies on a road, as areas for a laid ground: broad bars where people cross, with studded plates at both kerbs, lines whole or
+ * dashed between the lanes, a strip of colour for bicycles, a line to stop at, a speed hump. A hump is straight, other marks can bend. Worker-safe.
  *
  * ```js
  * import { layGround } from 'roamwright/geometry/ground/laid-ground.js';
@@ -8,6 +8,7 @@
  *
  * const marks = roadMarks([
  *   { line: [[0, 0], [14, 0]], bars: { long: 3.4, wide: 0.6, gap: 0.6 }, plates: { colour: 0xd8a51f, rise: 0.15, group: 'pavement' } }, // a crossing
+ *   { line: [[0, 12], [6, 12]], hump: { high: 0.06, deep: 0.5, panel: 0.45, alternate: 0xb59a4e }, colour: 0x38393b }, // over the lane
  *   { line: [[7, 4], [7, 90]], at: [-3.3, 0, 3.3], width: 0.12, dash: [3, 9] }, // four lanes
  *   { line: [[7, 4], [9, 50], [7, 90]], at: [6.2], width: 1.8, colour: 0x3f7f58 }, // a green strip for bicycles
  * ]);
@@ -33,6 +34,8 @@ const PLATE = { inset: 0.45, deep: 0.6, wide: 1.5, colour: 0xd9a520, surface: 't
  * @property {number} [width] How broad each is. @property {number[]} [dash] Metres painted and metres left out; whole if not given.
  * @property {number[]} [ends=[0, 0]] Metres left out at its two ends.
  * @property {{ long: number, wide: number, gap: number }} [bars] A crossing in place of lines: bars `long` metres across the way of those who cross, each `wide`, with `gap` between.
+ * @property {{ high: number, deep: number, panel?: number, alternate?: number }} [hump] A raised strip between two points across the road. Metres high and deep,
+ *   including round ends. With `alternate`, every second panel (about `panel` metres, default 0.5) has this colour.
  * @property {Partial<typeof PLATE> & { rise?: number, group?: string }} [plates] The studded plates beyond both its ends, which are felt underfoot, `inset` metres from the kerb; `rise` and `group` are the pavement's, on which they lie.
  * @property {number} [seed] Pattern of the surface. For `tactile`, zero gives studs and 1 to 8 gives that many ribs to a tile, along the line.
  * @property {boolean} [follows] Turn the pattern with the line. On by default for tactile strips.
@@ -109,6 +112,48 @@ function crossing({ line, bars, plates }, look) {
   return areas;
 }
 
+// The wheel runs over a parabola. Cut the same profile into the ground so that even a coarse patch has vertices on its crest.
+function speedHump(line, { high, deep, panel = 0.5, alternate }, look) {
+  const length = lengthOf(line);
+  if (line.length !== 2 || !(length > deep && deep > 0 && high > 0 && panel > 0))
+    throw new RangeError('roadMarks: a hump needs two ends further apart than its depth, and positive dimensions');
+  const [[x, z], [bx, bz]] = line,
+    dx = (bx - x) / length,
+    dz = (bz - z) / length,
+    radius = deep / 2,
+    span = length - deep,
+    point = (u, v) => [x + dx * (radius + u) - dz * v, z + dz * (radius + u) + dx * v],
+    crown = [...point(0, 0), dx, dz, span, radius, high],
+    count = alternate === undefined ? 1 : Math.max(1, Math.round(span / panel)),
+    bands = 5, // at most 1% of the height between a chord and the curve
+    areas = [];
+  function lay(points, colour) {
+    areas.push({ ...look, points, colour, crown });
+  }
+  for (let i = 0; i < count; i++) {
+    const a = (span * i) / count,
+      b = (span * (i + 1)) / count;
+    for (let j = -bands; j < bands; j++) {
+      const v = (radius * j) / bands,
+        w = (radius * (j + 1)) / bands;
+      lay([point(a, v), point(a, w), point(b, w), point(b, v)], i % 2 ? alternate : look.colour);
+    }
+  }
+  // Round off both ends into the gutter. Ring boundaries meet the long strips at the same heights.
+  const steps = 12;
+  for (const side of [-1, 1]) {
+    const end = side < 0 ? 0 : span;
+    function tip(i, j) {
+      const a = (Math.PI * i) / steps,
+        r = (radius * j) / bands;
+      return point(end + side * Math.sin(a) * r, Math.cos(a) * r);
+    }
+    for (let i = 0; i < steps; i++)
+      for (let j = 0; j < bands; j++) lay([tip(i, j), tip(i, j + 1), tip(i + 1, j + 1), tip(i + 1, j)], look.colour);
+  }
+  return areas;
+}
+
 /**
  * Marks for a laid ground.
  *
@@ -116,9 +161,10 @@ function crossing({ line, bars, plates }, look) {
  * @returns {object[]} Areas for `layGround`; they come after the road's and the pavement's own, which they lie on.
  */
 export function roadMarks(rows) {
-  return rows.flatMap(({ line, at = [0], width = ROAD_MARK.width, dash = null, ends = [0, 0], bars, plates, rise, ...more }) => {
+  return rows.flatMap(({ line, at = [0], width = ROAD_MARK.width, dash = null, ends = [0, 0], bars, plates, hump, rise, ...more }) => {
     const { surface, colour, wear, y, seed, follows = surface === 'tactile' } = { ...ROAD_MARK, ...more },
       look = { surface, colour, wear, group: 'marks', ...(y !== undefined && { y }), ...(rise !== undefined && { rise }) };
+    if (hump) return speedHump(line, hump, look);
     if (bars) return crossing({ line, bars, plates }, look);
     return at.flatMap(by => {
       const own = aside(line, by),

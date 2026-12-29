@@ -8600,7 +8600,7 @@ spread(shelf, { things: [THINGS.jug, THINGS.cup], lay: 'row', wide: 1.4, deep: 0
 
 ## Marks on a road: crossings, lines between lanes, a strip for bicycles
 
-`roadMarks` of `geometry/ground/road-marks.js`. What is painted on a road, as areas for a laid ground: broad bars where people cross, with studded plates at both kerbs, lines whole or dashed between the lanes, a strip of colour for bicycles, a line to stop at. Each row follows a line of its own, bent as it may be. Worker-safe.
+`roadMarks` of `geometry/ground/road-marks.js`. What lies on a road, as areas for a laid ground: broad bars where people cross, with studded plates at both kerbs, lines whole or dashed between the lanes, a strip of colour for bicycles, a line to stop at, a speed hump. A hump is straight, other marks can bend. Worker-safe.
 
 ```js
 import { layGround } from 'roamwright/geometry/ground/laid-ground.js';
@@ -8608,6 +8608,7 @@ import { roadMarks } from 'roamwright/geometry/ground/road-marks.js';
 
 const marks = roadMarks([
   { line: [[0, 0], [14, 0]], bars: { long: 3.4, wide: 0.6, gap: 0.6 }, plates: { colour: 0xd8a51f, rise: 0.15, group: 'pavement' } }, // a crossing
+  { line: [[0, 12], [6, 12]], hump: { high: 0.06, deep: 0.5, panel: 0.45, alternate: 0xb59a4e }, colour: 0x38393b }, // over the lane
   { line: [[7, 4], [7, 90]], at: [-3.3, 0, 3.3], width: 0.12, dash: [3, 9] }, // four lanes
   { line: [[7, 4], [9, 50], [7, 90]], at: [6.2], width: 1.8, colour: 0x3f7f58 }, // a green strip for bicycles
 ]);

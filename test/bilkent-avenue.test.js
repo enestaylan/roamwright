@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
 import { plans } from '../examples/bilkent/buildings.js';
+import { gateHump } from '../examples/bilkent/center/avenue.js';
 import { avenueLamps } from '../examples/bilkent/center/lamps.js';
 import { AVENUE } from '../examples/bilkent/data/avenue.js';
 import { campusGround } from '../examples/bilkent/ground.js';
@@ -168,4 +169,24 @@ test('paired lights stand on the median clear of the turns, from Engineering to 
       [x, z].join(),
     );
   }
+});
+
+test('the inbound hump finishes before both yellow lines with the iron cover in the walk', () => {
+  const {
+      x,
+      z,
+      aside: [ax, az],
+    } = gateHump(legs.back),
+    across = d => [x + ax * d, z + az * d],
+    height = d => land.heightAt(...across(d));
+  for (const d of [-2.95, 0, 2.95]) assert.ok(land.areaAt(...across(d)).crown);
+  for (const d of [-3.16, 3.16]) {
+    const stripe = land.areaAt(...across(d));
+    assert.equal(stripe.surface, 'marking');
+    assert.ok(!stripe.crown);
+  }
+  assert.equal(land.surfaceAt(...across(4.28)), 'metal');
+  assert.ok(
+    Math.abs(height(0) - (land.heightAt(x + az * 0.4, z - ax * 0.4) + land.heightAt(x - az * 0.4, z + ax * 0.4)) / 2 - 0.055) < 0.002,
+  );
 });
