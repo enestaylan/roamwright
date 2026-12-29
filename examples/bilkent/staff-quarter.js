@@ -100,7 +100,7 @@ export const HOUSE_STEPS = {
 const FASCIA = [
   { off: -1.44, wide: 1.4, lines: ['Milli Komite', 'Evi'] },
   { off: -0.08, wide: 1.32, lines: ['unicef'], colour: 0x68ccfb, ink: 0xf6fafc, size: 0.276 },
-  { off: 1.36, wide: 1.56, lines: ['National Committee', 'House'] },
+  { off: 1.36, wide: 1.56, lines: ['National Committees', 'House'] },
 ];
 
 // The names on boards by the gates.
