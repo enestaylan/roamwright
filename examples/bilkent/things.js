@@ -9,6 +9,7 @@ import { readMapLine } from 'roamwright/geometry/maps/map-features.js';
 import { POINTS, WATERS } from './data/map.js';
 import { LEVELS } from './levels.js';
 import { BOOMS, LOT_LAMPS } from './roads.js';
+import { STAFF_LAMPS } from './staff-quarter.js';
 import { STATUE } from './square.js';
 
 const TRAVERTINE = 0xcdbfa4,
@@ -108,6 +109,11 @@ export function buildThings(faces, groundAt) {
   for (const [x, z] of LOT_LAMPS) {
     const y = groundAt(x, z);
     buildFitting(faces, { kind: 'globe', globes: 2, colour: 0x8d9091, up: 5.2, x, y, z, pick: pickOf(), ax: 1, az: 0 });
+    lamps.push({ kind: 'lantern', x, y, z, ax: 1, az: 0 });
+  }
+  for (const [x, z, ax, az] of STAFF_LAMPS) {
+    const y = groundAt(x, z);
+    buildFitting(faces, { kind: 'globe', colour: 0x5d6563, up: 4.4, x, y, z, pick: pickOf(), ax, az });
     lamps.push({ kind: 'lantern', x, y, z, ax: 1, az: 0 });
   }
   for (const { x, z, looks } of BENCHES)

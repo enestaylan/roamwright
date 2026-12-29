@@ -2332,6 +2332,22 @@ const further = shoulder.add(new FollowingBone(figure.armL)); // what hangs from
 const lean = armOut(0); // radians out from the body, where its shoulder is a further arm's
 ```
 
+## A gabled porch before a shop, a station or a village hall
+
+`layGablePorch` of `geometry/premises/gable-porch.js`. A porch under a gable: two slopes of sheet or tiles on a frame of square box beams, its front open but for the two sloping beams, the one across under them, and the bars that fill the triangle between. Worker-safe.
+
+```js
+import { CityFaces } from 'roamwright/geometry/builder/city-surface.js';
+import { layGablePorch } from 'roamwright/geometry/premises/gable-porch.js';
+
+const faces = new CityFaces(),
+  porch = layGablePorch({ from: [4, 11], to: [4, 0], deep: 4, under: 3, rise: 1.8, colour: 0xe0a91f });
+porch.build(faces);
+porch.name; // the middle of the beam across, where letters stand
+```
+
+**Gives back:** `name` is `[x, y, z]`.
+
 ## A gallery with battlements or a railing round the head of a tower
 
 `galleryRing` of `geometry/towns/tower-head-parts.js`. What stands on a great round tower: a gallery thrust out on corbels, behind merlons, a plain parapet or an iron rail; a tall cone of lead or copper sheets with standing seams, dormers and a finial; and a stair that climbs round the tower's foot to a door above the ground. Each takes its breadth from what it stands on, or is told it. Worker-safe.
@@ -2881,6 +2897,19 @@ glassMount(glass, { wide: 40, high: 18, deep: 42, seed: 3 }); // its weathered f
 ```
 
 **Gives back:** The middle of the face's foot, or of its front where it has none.
+
+## A hipped roof of tiles over any convex outline, with caps on its hips and chimneys
+
+`pitchRoof` of `geometry/premises/pitched-roof.js`. The roof of a building that slopes in from every side of its outline, with its edge, what is seen from under it, the capping tiles along its hips and its ridge, and its chimneys. Worker-safe.
+
+```js
+import { buildChimneys, pitchRoof } from 'roamwright/geometry/premises/pitched-roof.js';
+
+const roof = { kind: 'pitched', slope: 0.5, eave: 0.6, surface: 'pantiles', colour: 0xa9573c, chimneys: 2 },
+  outline = [[0, 0], [0, 9], [16, 9], [16, 0]];
+pitchRoof(faces, outline, { top: 6, roof, within: outline });
+buildChimneys(faces, outline, { top: 6, roof, pieces: [outline] });
+```
 
 ## A hole broken through a wall, with its bricks lying before it
 
@@ -4326,7 +4355,7 @@ const round = basinArea({ points: roundOutline(0, 0, 4), y: 0, rise: 0.45, jets:
 // layGround({ areas: [round.area, long.area, deep.area], ... }), createBasinWater({ basins: [round, long, deep] })
 ```
 
-**Shown by:** [bilkent/square.js](../../examples/bilkent/square.js), [bilkent/things.js](../../examples/bilkent/things.js).
+**Shown by:** [bilkent/square.js](../../examples/bilkent/square.js), [bilkent/staff-quarter.js](../../examples/bilkent/staff-quarter.js).
 
 ## A pool, a basin or a fountain's trough in a court or a garden
 
@@ -6921,7 +6950,7 @@ buildIronFence(faces, { ...IRON_FENCES.park, line: [[0, 20], [30, 20]], open: [[
 buildIronFence(faces, { ...IRON_FENCES.hoops, line: [[0, 40], [14, 40]], heightAt: x => x * 0.06 }); // bent hoops along a lawn, up a slope
 ```
 
-**Gives back:** What one cannot walk through, for `addHouses`. **Shown by:** [istanbul-today/garden.js](../../examples/istanbul-today/garden.js).
+**Gives back:** What one cannot walk through, for `addHouses`. **Shown by:** [bilkent/staff-quarter.js](../../examples/bilkent/staff-quarter.js), [istanbul-today/garden.js](../../examples/istanbul-today/garden.js).
 
 ## An obelisk, a needle of stone or a tall pyramid, whole or withered on all sides but one
 
@@ -7068,6 +7097,20 @@ const bends = { left: -1, right: -1, bones: BONES }; // no fingers of theirs ben
 putParts(other, { parts }, { detail: 1, seed: 7, skin: [0.6, 0.4, 0.3], bends, hand: { count: 4 }, larger: 1 });
 console.log(other.joints.head.crown);
 ```
+
+## Balconies and loggias on the front of a house of flats told as data, some glazed in, lived in
+
+`balconyPlaces` of `geometry/premises/front-balconies.js`. The balconies of a building told by its plan: where they are along a front, the glass doors that lead onto them, and what stands out of the wall there: the slab, its parapet or rail, cheeks to both sides that make a shaded loggia of it, and what those who live there keep on it. The make of a rail and the things on it are the town's (`buildBalcony`). Worker-safe.
+
+```js
+import { balconyPlaces } from 'roamwright/geometry/premises/front-balconies.js';
+
+// one storey over another from the first floor up, as `balconies` of a front (`planFront`, `buildFront`) has them
+const balconies = { every: 8, wide: 5, kinds: 'solid', things: { washing: 0.4, plants: 0.5 } };
+balconyPlaces(balconies, { length: 24, levels: [0, 3, 6, 9] }).length; // 4
+```
+
+**Gives back:** `storey` is counted from the lowest cellar, as in a hole.
 
 ## Balconies of iron, stone or glass on a house front, with flowers, washing and air conditioners
 
@@ -10722,6 +10765,23 @@ console.log(radius(0), radius(Math.PI / 2));
 ```
 
 **Gives back:** Its radius at an angle, radians from +x towards +z.
+
+## The real houses of a town round a place, by their outlines, seen from there and from the air
+
+`buildPlainHouse` of `geometry/towns/plain-house.js`. A house that is only looked at, from its outline and its storeys: every wall one face, whose windows the panes' shader divides (`frontKind`) and lights by night, on a blind foot; a flat roof behind a parapet with its plant, or a hipped one with eaves; and a door that is shut, under a canopy. A few dozen faces, so that a real town of a thousand can stand by the map's outlines. Solid from its foot to its roof. Worker-safe; `closedSquares` (closed-squares.js) takes such houses among its plans.
+
+```js
+import { CityFaces } from 'roamwright/geometry/builder/city-surface.js';
+import { buildPlainHouse } from 'roamwright/geometry/towns/plain-house.js';
+
+const walls = new CityFaces(),
+  panes = new CityFaces();
+buildPlainHouse({ walls, panes }, { points: [[0, 0], [0, 12], [20, 12], [20, 0]], y: 0, storeys: 6 });
+buildPlainHouse({ walls, panes }, { points: [[40, 0], [40, 9], [60, 9], [60, 0]], y: 0, storeys: 2, roof: { form: 'hipped', colour: 0xa85f45 }, door: true });
+console.log(walls.faces, panes.faces);
+```
+
+**Gives back:** The house as a solid, for `addHouses`.
 
 ## The record a land of my own notes down each place in, for its colours, its rain and its fields to read
 

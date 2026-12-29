@@ -3,9 +3,11 @@
  * rail, cheeks to both sides that make a shaded loggia of it, and what those who live there keep on it. The make of a rail and the things on it are the town's (`buildBalcony`). Worker-safe.
  *
  * ```js
- * const front = { from: [0, 0], to: [24, 0], levels: [0, 3, 6, 9], words: { windows: { every: 3 }, balconies: { every: 8, wide: 5, kinds: 'solid', things: { washing: 0.4, plants: 0.5 } } } };
- * front.holes = planFront(front.words, { length: 24, levels: front.levels }); // their doors are among the holes
- * buildFront(faces, front, { foot: -1, painted });
+ * import { balconyPlaces } from 'roamwright/geometry/premises/front-balconies.js';
+ *
+ * // one storey over another from the first floor up, as `balconies` of a front (`planFront`, `buildFront`) has them
+ * const balconies = { every: 8, wide: 5, kinds: 'solid', things: { washing: 0.4, plants: 0.5 } };
+ * balconyPlaces(balconies, { length: 24, levels: [0, 3, 6, 9] }).length; // 4
  * ```
  *
  * @level part

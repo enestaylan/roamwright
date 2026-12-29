@@ -9,7 +9,6 @@
  * ```
  *
  * @level part
- * @need a playground of today, a line of washing in the yard of a block of flats
  * @module
  */
 import { mulberry32 } from '../../math/numbers/random.js';

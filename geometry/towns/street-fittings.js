@@ -13,7 +13,7 @@
  * ```
  *
  * @level place
- * @need a street lamp, a globe lamp, a bench, a bin, a bollard, a hydrant, a floodlight at a monument, a flagpole, a pillar of posters or a glazed notice board, for a street, a square, a park or a campus
+ * @need a street lamp, a globe lamp, a bench, a bin, a bollard, a hydrant, a floodlight at a monument, a flagpole, a pillar of posters a glazed notice board, swings and a slide or a line of washing, for a street, a yard, a square, a park or a campus
  * @module
  */
 

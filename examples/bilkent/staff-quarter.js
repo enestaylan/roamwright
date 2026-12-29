@@ -81,11 +81,23 @@ const BOARDS = [
   { at: '125.2,-497.6', to: [125, -489], lines: ['5 LOJMAN'], colour: 0x3c4a42, ink: 0xf2efe4, wide: 0.9 },
 ];
 
+// How far a point is from a line, metres.
+const awayFrom = (line, x, z) =>
+    Math.min(
+      ...line.slice(1).map(([bx, bz], i) => {
+        const [ax, az] = line[i],
+          [dx, dz] = [bx - ax, bz - az],
+          share = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz || 1)));
+        return Math.hypot(x - ax - dx * share, z - az - dz * share);
+      }),
+    ),
+  isInQuarter = (x, z) => x > QUARTER[0] && z > QUARTER[1] && x < QUARTER[2] && z < QUARTER[3];
+
 // The roads of the quarter with a pavement of grey blocks to both sides, laid under them from edge to edge.
 const BESIDE = 1.6, // metres
   PAVEMENTS = ROADS.filter(({ isLane }) => !isLane)
     .map(({ line, width }) => ({ line: readMapLine(line), width: width + BESIDE * 2 }))
-    .filter(({ line }) => line.some(([x, z]) => x > QUARTER[0] && z > QUARTER[1] && x < QUARTER[2] && z < QUARTER[3]));
+    .filter(({ line }) => line.some(at => isInQuarter(...at)));
 
 /** @returns {object[]} The paths to the doors, the pavements, the ground of the playground and the slabs under what stands there, as areas of `layGround`. */
 export const staffAreas = () => [
@@ -202,15 +214,7 @@ const walls = [...STAFF_ROWS, ...corner].map(({ line }) => readMapLine(line)),
     return near;
   },
   fromHouse = (x, z) => Math.min(...ALL.map(points => (Math.hypot(points[0][0] - x, points[0][1] - z) > 60 ? 60 : offWalls(points, x, z)))), // prettier-ignore
-  isOnWay = (x, z, spare) =>
-    WAYS.some(line =>
-      line.slice(1).some(([bx, bz], i) => {
-        const [ax, az] = line[i],
-          [dx, dz] = [bx - ax, bz - az],
-          share = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz || 1)));
-        return Math.hypot(x - ax - dx * share, z - az - dz * share) < spare;
-      }),
-    ),
+  isOnWay = (x, z, spare) => WAYS.some(line => awayFrom(line, x, z) < spare),
   KINDS = [['maple', 4], ['ash', 4], ['blackPine', 3], ['cedar', 1.5], ['blueSpruce', 1.5], ['copper', 0.6]], // prettier-ignore
   APART = 8.4; // metres between two trees of a garden
 
@@ -266,21 +270,41 @@ export function gardenShrubs(groundAt, isOpen) {
 }
 
 // ── Who goes about there ──
-/** The pavements and paths of the quarter as ways for `createPlacePeople`, and its doors. */
+// One of its two pavements, to the left of the road's line or to the right, as far out as `out` metres from its kerb's outer edge.
+const pavementOf = ({ line, width }, side, out = BESIDE / 2) =>
+  line.map(([x, z], i) => {
+    const [[ax, az], [bx, bz]] = [line[Math.max(0, i - 1)], line[Math.min(line.length - 1, i + 1)]],
+      long = Math.hypot(bx - ax, bz - az) || 1,
+      off = side * (width / 2 - out);
+    return [x - ((bz - az) / long) * off, z + ((bx - ax) / long) * off];
+  });
+
+/** The pavements and paths of the quarter as ways for `createPlacePeople`. */
 export const staffWays = [
   ...WAYS.map(line => ({ line, width: 1.5 })),
-  ...PAVEMENTS.flatMap(({ line, width }) =>
-    [-1, 1].map(side => ({
-      width: BESIDE,
-      line: line.map(([x, z], i) => {
-        const [[ax, az], [bx, bz]] = [line[Math.max(0, i - 1)], line[Math.min(line.length - 1, i + 1)]],
-          long = Math.hypot(bx - ax, bz - az) || 1,
-          off = (side * (width - BESIDE)) / 2;
-        return [x - ((bz - az) / long) * off, z + ((bx - ax) / long) * off];
-      }),
-    })),
-  ),
+  ...PAVEMENTS.flatMap(road => [-1, 1].map(side => ({ width: BESIDE, line: pavementOf(road, side) }))),
 ];
+/** Its street lamps, `[x, z, ax, az]` with the way of the road there: one in every so many metres, at the back of the left pavement. */
+export const STAFF_LAMPS = PAVEMENTS.flatMap(road => {
+  const line = pavementOf(road, -1, 0.25),
+    lamps = [];
+  let left = 9;
+  line.slice(1).forEach(([bx, bz], i) => {
+    const [ax, az] = line[i],
+      long = Math.hypot(bx - ax, bz - az);
+    for (; left < long; left += 27)
+      lamps.push([ax + ((bx - ax) * left) / long, az + ((bz - az) * left) / long, (bx - ax) / long, (bz - az) / long]);
+    left -= long;
+  });
+  return lamps.filter(
+    ([x, z]) =>
+      isInQuarter(x, z) &&
+      !isOnWay(x, z, 1.2) &&
+      fromHouse(x, z) > 1 &&
+      !PAVEMENTS.some(({ line: other, width: wide }) => awayFrom(other, x, z) < wide / 2 - BESIDE),
+  );
+});
+/** Its doors for the same, where each path meets its house. */
 export const staffDoors = WAYS.map(([[x, z], [outX, outZ]]) => ({ x: (x + outX) / 2, z: (z + outZ) / 2, busy: 1 }));
 /** Where children play and their elders stand by, `x,z` each. */
 export const yardStays = {
