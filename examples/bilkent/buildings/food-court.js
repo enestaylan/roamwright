@@ -979,6 +979,7 @@ export const views = [
     { name: 'terrace', eye: [46.9, 0.7, 44.4], look: [48.6, 0.6, 32] },
     { name: 'lane', eye: [-7, 0.9, 70], look: [0, 2, 42] },
     { name: 'hall', eye: [39.6, 1.7, 36], look: [22, 1.4, 26] },
+    { name: 'green wall', eye: [27, 1.7, 21.4], look: [30.4, 1.7, 18.2] },
     { name: 'servery', eye: [21, 1.7, 40], look: [16, 1.3, 26] },
     { name: 'red hall', eye: [28, 1.7, 45], look: [24, 1.6, 58] },
     { name: "students' centre", eye: [20.6, 1.7, 16.6], look: [9, 1.2, 8] },

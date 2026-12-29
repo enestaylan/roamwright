@@ -667,7 +667,18 @@ furnish(corridor, 'doorCanopy', { z: 6, wide: 7, deep: 3, high: 3.1, posts: 3, s
 
 ## Rooms for sport, craft, trade and prayer
 
-Whole rooms by their use, for `furnishRoom` and a plan's `use`: `drawingStudio`, `paintingStudio`, `workshop`, `pottery`, `photoStudio`, `gallery`, `studyCorridor`, `gym`, `exerciseStudio`, `clubRoom`, `changingRoom`, `shop`, `bookshop`, `cafe` and `shoePorch` (`geometry/rooms/gathering-uses.js`); the shops of a mall are `clothesShop`, `shoeShop`, `chemistShop`, `jewelShop`, `spectacleShop`, `phoneShop`, `toyShop`, `homeShop`, `hairdresser`, `foodCounter` and `eatingPlace` (`geometry/rooms/mall-uses.js`). The larger the room, the more of each.
+Whole rooms by their use, for `furnishRoom` and a plan's `use`: `drawingStudio`, `modelShop`, `paintingStudio`, `sculptureStudio`, `printShop`, `textileStudio`, `pottery`, `workshop`, `photoStudio`, `darkroom` and `supplyRoom` (`geometry/rooms/atelier-uses.js`), `gallery`, `studyCorridor`, `gym`, `exerciseStudio`, `clubRoom`, `changingRoom`, `shop`, `bookshop`, `cafe` and `shoePorch` (`geometry/rooms/gathering-uses.js`); the shops of a mall are `clothesShop`, `shoeShop`, `chemistShop`, `jewelShop`, `spectacleShop`, `phoneShop`, `toyShop`, `homeShop`, `hairdresser`, `foodCounter` and `eatingPlace` (`geometry/rooms/mall-uses.js`). The larger the room, the more of each.
+
+What lies about in the studios are things like any other: `cuttingMat`, `pencilPot`, `brushPot`, `clayTools`, `paintKit` and `modelInMaking` for a table, `toolBoard` and `pinUpWall` for a wall, `drawingPlace` (a drafting table with its `armLamp`), `planChest`, `lightTable`, `widePrinter`, `laserCutter`; `floorLoom`, `sewingMachine`, `tailorsForm`, `drapedForm`, `clothRolls` and `yarnCones`; `etchingPress`, `screenTable`, `dryingRack` and `enlarger`; and in plaster `plasterHead`, `plasterHand`, `plasterSolids` and `castOnPlinth`, which a world with people may have cast from life (`castsFromLife`, `geometry/people/life-casts.js`).
+
+```js
+import { GeometryBuilder } from 'roamwright';
+import { buildThing } from 'roamwright/geometry/props/thing-kinds.js';
+
+const into = new GeometryBuilder();
+buildThing(into, 'toolBoard', { wide: 2.4, gone: 0.3, seed: 8 }); // a third of its tools are in use: their outlines are left
+buildThing(into, 'floorLoom', { warp: 0x8d8a80, wefts: [0x8a3b2a, 0xd2a23a] });
+```
 
 What such a room has is told by its size and its use; each thing gives the joints that people and goods go on.
 
@@ -693,17 +704,17 @@ furnish(room, 'tapRow', { x: -8, z: 20, taps: 5, stools: true });
 - A kiln, a showcase or a locker stands `open` or `ajar` as told; what is within has a joint.
 - `rowedCarpet` lays a row for each line of people, with a `places` woven for each if told; `wallNiche` is `pointed`, `round` or `flat`, down to the floor or `up` a wall for a lamp or a statue.
 
-| What for                  | Names                                                                                                                                                                                                                                                                        |
-| ------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| To draw, make and show in | `draftingTable`, `frameEasel`, `easelWithCanvas`, `backdrop`, `softLight`, `workBench`, `viceBench`, `columnDrill`, `bandSaw`, `kiln`, `topKiln`, `throwingWheel`, `plinth`, `glassCase`, `showcase`, `framedPicture`, `displayScreen`, `spotRail`                           |
-| To play and train at      | `courtLines`, `wallHoop`, `postHoop`, `volleyballNet`, `tennisNet`, `wallBars`, `tableTennis`, `weightRack`, `pressBench`, `runningBelt`, `pedalBike`, `pullTower` (`seat: 0` to stand at), `matPile`, `layMat`, `wallMirror` (`panes`, `frame`; hang it with `y`), `wonCup` |
-| To change and wash at     | `lockers`, `changingBench`, `showerRow`, `tapRow`, `shoeRack`                                                                                                                                                                                                                |
-| In a shop or a café       | `shopCounter`, `cakeCounter`, `coffeeCounter`, `displayShelves`, `bookDisplay`, `menuBoard`, `queueRail`, `footTable`, `highTable`, `tubChair`, `sortingBins`                                                                                                                |
-| In a supermarket          | `longShelves`, `coolShelves`, `coolDoors`, `coolChest`, `fruitStand`, `breadStand`, `fishCounter`, `freshCounter`, `meatCounter`, `checkout`, `shoppingTrolley`, `trolleyRow`, `handBaskets`, `watchedWay`, `palletPile`, `aisleBoard`                                       |
-| In a hall of shops        | `shopFront`, `patchPanels`, `gridCeiling`, `glowBox`, `clothesRail`, `dressForm`                                                                                                                                                                                             |
-| In a hall of prayer       | `rowedCarpet`, `wallNiche`, `speakingSteps`                                                                                                                                                                                                                                  |
-| By a door of today        | `doormat`, `coolingBox`, `extinguisher`                                                                                                                                                                                                                                      |
-| In every room of today    | `windowBlind`, `smokeDetector`, `domeCamera`, `radioPoint`, `ceilingGrille`, `hungProjector`, `wireDuct`, `airUnit`, `cardReader`, `wallSheet`, `wasteBin`                                                                                                                   |
+| What for                  | Names                                                                                                                                                                                                                                                                            |
+| ------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| To draw, make and show in | `draftingTable`, `frameEasel`, `easelWithCanvas`, `backdrop`, `softLight`, `workBench`, `viceBench`, `columnDrill`, `bandSaw`, `kiln`, `topKiln`, `throwingWheel`, `plinth`, `glassCase`, `cardModel`, `modelOnPlinth`, `showcase`, `framedPicture`, `displayScreen`, `spotRail` |
+| To play and train at      | `courtLines`, `wallHoop`, `postHoop`, `volleyballNet`, `tennisNet`, `wallBars`, `tableTennis`, `weightRack`, `pressBench`, `runningBelt`, `pedalBike`, `pullTower` (`seat: 0` to stand at), `matPile`, `layMat`, `wallMirror` (`panes`, `frame`; hang it with `y`), `wonCup`     |
+| To change and wash at     | `lockers`, `changingBench`, `showerRow`, `tapRow`, `shoeRack`                                                                                                                                                                                                                    |
+| In a shop or a café       | `shopCounter`, `cakeCounter`, `coffeeCounter`, `displayShelves`, `bookDisplay`, `menuBoard`, `queueRail`, `footTable`, `highTable`, `tubChair`, `sortingBins`                                                                                                                    |
+| In a supermarket          | `longShelves`, `coolShelves`, `coolDoors`, `coolChest`, `fruitStand`, `breadStand`, `fishCounter`, `freshCounter`, `meatCounter`, `checkout`, `shoppingTrolley`, `trolleyRow`, `handBaskets`, `watchedWay`, `palletPile`, `aisleBoard`                                           |
+| In a hall of shops        | `shopFront`, `patchPanels`, `gridCeiling`, `glowBox`, `clothesRail`, `dressForm`                                                                                                                                                                                                 |
+| In a hall of prayer       | `rowedCarpet`, `wallNiche`, `speakingSteps`                                                                                                                                                                                                                                      |
+| By a door of today        | `doormat`, `coolingBox`, `extinguisher`                                                                                                                                                                                                                                          |
+| In every room of today    | `windowBlind`, `smokeDetector`, `domeCamera`, `radioPoint`, `ceilingGrille`, `hungProjector`, `wireDuct`, `airUnit`, `cardReader`, `wallSheet`, `wasteBin`                                                                                                                       |
 
 Their parts, for things of your own:
 
@@ -712,6 +723,7 @@ Their parts, for things of your own:
 | `geometry/props/studio-parts.js`   | `draftingTable`, `frameEasel`, `backdropSweep`, `softLight`                                |
 | `geometry/props/workshop-parts.js` | `workBench`, `benchVice`, `columnDrill`, `bandSaw`, `kiln`, `throwingWheel`                |
 | `geometry/props/exhibit-parts.js`  | `plinth`, `vitrine`, `framedPicture`, `displayScreen`, `spotRail`                          |
+| `geometry/props/card-models.js`    | `cardModel`: a model of a `house` or of a `quarter`, cut from card                         |
 | `geometry/props/court-lines.js`    | `courtLines`                                                                               |
 | `geometry/props/sport-parts.js`    | `ballHoop`, `courtNet`, `wallBars`, `playTable`, `weightRack`, `pressBench`, `runningBelt` |
 | `geometry/props/gym-parts.js`      | `pedalBike`, `pullTower`, `pileOfMats`, `wallMirror`, `wonCup`                             |
@@ -959,6 +971,11 @@ A kind of yours whose first part has no `wide` and `deep` that are its whole flo
 | `geometry/props/shield-parts.js`          | `shield`                                                                                                                                       |
 | `geometry/props/spread.js`                | `spread` sets any things out on a joint: in a `row`, `strewn`, `heaped` or in `courses`; `gone` leaves places empty                            |
 | `geometry/props/folding-parts.js`         | `crossedLegs`, `slungCloth`                                                                                                                    |
+| `geometry/props/atelier-parts.js`         | `toolBoard`, `planChest`, `cuttingSheet`, `pencilPot`, `paintKit`, `lightTable`, `armLamp`                                                     |
+| `geometry/props/print-parts.js`           | `etchingPress`, `screenTable`, `dryingRack`, `widePrinter`, `laserCutter`, `enlarger`                                                          |
+| `geometry/props/textile-parts.js`         | `floorLoom`, `tailorsForm`, `sewingMachine`, `clothRolls`, `yarnCones`                                                                         |
+| `geometry/props/plaster-parts.js`         | `plasterCast`: a head, a hand or solids to draw after                                                                                          |
+| `geometry/people/life-casts.js`           | `lifeCast`: a head or a hand taken from life; `castsFromLife` for `defineKind`                                                                 |
 | `geometry/props/writing-parts.js`         | `clayTablet`, `rodBundle`                                                                                                                      |
 | `geometry/props/meal-parts.js`            | `fish`, `roastFowl`, `slicedMeat`, `meatOnBone`, `drumstick`, `driedMeat`, `clayCrust`, `inside`, `meatFork`                                   |
 | `geometry/props/game-parts.js`            | `pitBoard`, `counters`, `card`, `cardSpill`, `knucklebone`                                                                                     |
@@ -991,7 +1008,7 @@ A kind of yours whose first part has no `wide` and `deep` that are its whole flo
 
 `buildThing` brings every recipe with it. A module of a page's first load takes `buildFrom(recipes, into, name, options)` (`geometry/props/barrel-kind.js`) with only the recipes it needs: the house kit its `BARREL`, the builders of towns and camps the short list `STREET` (`geometry/props/street-kinds.js`: casks, crates, a stall and its goods, sacks, tents, a cookfire, a brazier). `standFrom(recipes, kit, name, options)` (`geometry/props/stand-from.js`) is `standOnGround` with such a list. The rest is fetched with the first place that has any.
 
-A kind may say two things more of itself: `flame`, how large its flame is, how brightly it shines and in what `tint` (`{ size, light, siteLight, lift, tint, lit }`), and `bars: false` for one that nobody walks round, whatever its size. `shades: false` is for one so close to a wall that its shade would only stain it.
+A kind may say two things more of itself: `flame`, how large its flame is, how brightly it shines and in what `tint` (`{ size, light, siteLight, lift, tint, lit }`), and `bars: false` for one that nobody walks round, whatever its size. `thins: true` is for a thing of thousands of leaves: in a room it is a mesh of its own, of which less is drawn the farther one stands from it (`thinWithDistance`, `rendering/premises/thin-with-distance.js`); its part lays its leaves so that every first part of them is spread over the whole. `shades: false` is for one so close to a wall that its shade would only stain it.
 
 Each part's own table of parameters says what it takes, with its default, its least and its most: `plankTop.takes`.
 
