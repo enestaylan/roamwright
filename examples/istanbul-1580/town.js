@@ -1,6 +1,7 @@
 /** What stands on the hill: the tower, the wall with its towers and gates, and the houses along the lanes. */
 import { Matrix4 } from 'three';
 import { createHouseKit, createUnitShapes } from 'roamwright';
+import { facesSince } from 'roamwright/geometry/builder/faces-since.js';
 import { standingGround } from 'roamwright/geometry/ground/standing-ground.js';
 import { plankBridge } from 'roamwright/geometry/towns/bridge-parts.js';
 import { standOnGround } from 'roamwright/geometry/props/on-ground.js';
@@ -20,6 +21,7 @@ import { townWall } from 'roamwright/geometry/towns/town-wall.js';
 import { wallFountain } from 'roamwright/geometry/towns/wall-fountain.js';
 import { mulberry32, pickR } from 'roamwright/math/numbers/random.js';
 import { nearestOnLine } from 'roamwright/math/plane/along-line.js';
+import { addDrawn } from 'roamwright/motion/solids/drawn-solids.js';
 import { addHouses } from 'roamwright/motion/solids/house-solids.js';
 import { createWorldGarden } from 'roamwright/rendering/world/world-garden.js';
 import { createHouseKitMeshes } from 'roamwright/rendering/towns/house-kit-meshes.js';
@@ -110,14 +112,23 @@ export function raiseTown(world) {
     roofed = [], // the houses as they stop who flies
     flues = [],
     garden = createWorldGarden({ parent: world.worldGroup, frame: houses.kitFrame, wind: world.sky?.wind, seed }),
-    siteAt = (x, z) => {
+    kitAt = (x, z) => {
       const cell = `${Math.floor(x / CELL)},${Math.floor(z / CELL)}`;
       if (!kits.has(cell)) kits.set(cell, houses.kitNew());
-      return houses.site({ ...kits.get(cell), groundAt: ground, plant: garden.plant }, { seed });
+      return kits.get(cell);
     },
-    stand = made => solids.push(...standingGround(made).solids);
+    siteAt = (x, z) => houses.site({ ...kitAt(x, z), groundAt: ground, plant: garden.plant }, { seed }),
+    stand = made => solids.push(...standingGround(made).solids),
+    // what is great and stands alone stops who flies as it is drawn, its arches open
+    standGreat = (x, z, build) => {
+      const since = facesSince(kitAt(x, z));
+      stand(build(siteAt(x, z)));
+      addDrawn(world.spaces, since());
+    };
 
-  stand(greatTower(siteAt(TOWER.x, TOWER.z), { at: new Matrix4().makeTranslation(TOWER.x, TOWER.foot, TOWER.z), seed, ...TOWER_1580 }));
+  standGreat(TOWER.x, TOWER.z, into =>
+    greatTower(into, { at: new Matrix4().makeTranslation(TOWER.x, TOWER.foot, TOWER.z), seed, ...TOWER_1580 }),
+  );
 
   const gates = GATES.map(({ at, wide, high }) => ({ at: nearestOnLine(WALL.line, ...at).along, wide, high, ...GATEHOUSE })),
     { long } = nearestOnLine(WALL.line, 0, 0),
@@ -125,12 +136,15 @@ export function raiseTown(world) {
   for (let at = 20, k = 0; at < long - 10; at += 33, k++)
     if (gates.every(gate => Math.abs(gate.at - at) > 10))
       towers.push({ at, wide: 7.5, high: WALL.high + 3, ...(k % 3 === 1 ? { form: 'half', roof: 'cone', rise: 6 } : { form: 'square' }) });
-  stand(
-    townWall(siteAt(0, 0), { line: WALL.line, high: WALL.high, thick: WALL.thick, wall: WALL.stone, courses: { from: 2.6, every: 2.9 }, gates, towers, roof: 0x5f666b, seed }), // prettier-ignore
+  standGreat(0, 0, into =>
+    townWall(into, {
+      ...{ line: WALL.line, high: WALL.high, thick: WALL.thick, wall: WALL.stone, courses: { from: 2.6, every: 2.9 } },
+      ...{ gates, towers, roof: 0x5f666b, seed },
+    }),
   );
 
-  stand(
-    townWall(siteAt(0, 380), {
+  standGreat(0, 380, into =>
+    townWall(into, {
       ...{ ...SEA_WALL, wall: WALL.stone, courses: { from: 2.2, every: 2.6 }, seed: seed + 1 },
       gates: SEA_WALL.gates.map(point => ({ at: nearestOnLine(SEA_WALL.line, ...point).along, wide: 3, high: 3.8, over: 1.6, ajar: 1.3 })),
       towers: Array.from({ length: 15 }, (_, i) => ({ at: 60 + i * 62, wide: 6.5, high: SEA_WALL.high + 2.4, form: 'square' })),
@@ -191,8 +205,8 @@ export function raiseTown(world) {
     form,
     ...words
   } of HALLS)
-    stand(
-      (form === 'gabled' ? gabledHall : domedHall)(siteAt(x, z), {
+    standGreat(x, z, into =>
+      (form === 'gabled' ? gabledHall : domedHall)(into, {
         at: new Matrix4().makeRotationY(turn).setPosition(x, ground(x, z), z),
         seed,
         ...words,
@@ -230,11 +244,12 @@ export function raiseTown(world) {
     if (house.flue) flues.push(house.flue.at.elements.slice(12, 15));
   }
 
-  const { solids: walls, trees } = standYards(YARDS, siteAt, { groundAt: ground, words: yardOf, seed });
+  const { solids: walls, trees, roofs } = standYards(YARDS, siteAt, { groundAt: ground, words: yardOf, seed });
   solids.push(...standingGround({ solids: walls }).solids);
   garden.stand();
 
-  for (const stage of standLandings(STAGES, siteAt, { detail: 1, seed })) stand(stage);
+  for (const [i, stage] of STAGES.entries())
+    standGreat(stage.x, stage.z, into => standLandings([stage], () => into, { detail: 1, seed: seed + i, ashore: 3 + (i % 3) })[0]);
 
   const drawn = createHouseKitMeshes({ materials: world.stuffs.materials });
   for (const kit of kits.values()) drawn.kitStatic(kit, world.worldGroup);
@@ -244,6 +259,6 @@ export function raiseTown(world) {
       round ? { x, z, r: halfWide } : { x, z, hx: halfWide, hz: halfDeep, rot: turn },
     ),
   );
-  addHouses(world.spaces, roofed);
+  addHouses(world.spaces, [...roofed, ...roofs]);
   return { flues, garden, trees };
 }

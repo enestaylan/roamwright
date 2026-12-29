@@ -592,6 +592,22 @@ spaces.space.ground(10, 20); // metres
 
 **Shown by:** [camps-and-villages.js](../../examples/camps-and-villages.js), [small-world.js](../../examples/small-world.js).
 
+## Halls, towers and walls that nobody flies through and that one can land on
+
+`addDrawn` of `motion/solids/drawn-solids.js`. Great buildings that stop who flies with the very faces they are drawn of, and carry who comes down on them: a hall with its domes and its porch, a tower, a town's wall, a landing stage. Their arches, gates and porches stay open. For the many houses of a town a few plain shapes each are the lighter way (`addHouses`).
+
+```js
+import { addDrawn } from 'roamwright/motion/solids/drawn-solids.js';
+import { createSpaces } from 'roamwright/motion/solids/spaces.js';
+
+const spaces = createSpaces({ id: 'harbour', flyable: true, ground: () => 0 }),
+  roof = new Float32Array([0, 6, 0, 0, 6, 9, 9, 6, 0]); // three corners to a face
+const takeAway = addDrawn(spaces, [{ position: roof }]);
+spaces.overhead.ground(2, 2, 50); // 6: one stands on it
+```
+
+**Gives back:** Takes them away again. **Shown by:** [istanbul-1580/town.js](../../examples/istanbul-1580/town.js).
+
 ## Haze in the low ground and over the rim of the land
 
 `installHeightHaze` of `rendering/sky/height-haze.js`. Haze that lies in the low ground and thins with height, takes the sun's colour towards the sun and closes over the rim of the land. It takes the place of the fog of Three.js in every material.
