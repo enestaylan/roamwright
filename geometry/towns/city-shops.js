@@ -14,7 +14,7 @@ import { pierceWall, useWall } from './city-walling.js';
 import { buildBase, climbTo, floorOf, groundOver, onFloor, pierceStrips, stripsUnder, wallFoot, windowsUnder } from './city-footing.js';
 import { ROOM, SIDE, SURFACE, wallFrame, wearPart } from '../builder/city-surface.js';
 import { LEVEL, addPane, buildWindow, frontSides } from './city-window.js';
-import { GOODS, SHOP_TRADES, nameShop } from './shop-trades.js';
+import { SHOP_TRADES, nameShop, windowNumber } from './shop-trades.js';
 import { layWriting, textWidth } from './sign-letters.js';
 import { layTag } from './wall-tags.js';
 
@@ -37,6 +37,9 @@ const SIGN_LIGHTS = [
   { colour: [0.07, 0.8, 0.42], glow: GLOW.cool },
   { colour: [0.12, 0.42, 1], glow: GLOW.cool },
 ];
+
+// What the tubes in a window shine in, linear.
+const TUBES = [[1, 0.08, 0.06], [0.1, 0.5, 1], [1, 0.2, 0.5], [0.15, 1, 0.45], [1, 0.5, 0.08]]; // prettier-ignore
 
 /** What the shops of a house sell, for each of its walls from its left end to its right. @typedef {import('./shop-trades.js').ShopDeal[][]} ShopDeals */
 
@@ -116,6 +119,23 @@ function writeSign(work, { u0, u1, unit, sign, light, deal }, [v0, v1], out) {
   if (sign === 'tubes') Object.assign(place, { pen: 0.075, out: out + 0.03 });
   if (sign === 'letters') place.out = out + 0.02;
   layWriting(walls, deal.sign, place);
+}
+
+// A word in glass tubes behind a stretch of the panes, with a line of tube round it for every other one; it hangs before the glass, for that shows its room by itself.
+function writeWindow(work, { unit, deal: { window } }, [from, to], low) {
+  const { walls, level, chance } = work,
+    high = Math.min(0.3, ((to - from) * 0.8) / textWidth(window)),
+    long = textWidth(window) * high,
+    [u, v] = [from + (to - from - long) * (0.2 + 0.6 * chance(unit, 15, 41)), low + 0.95 + 0.5 * chance(unit, 16, 41)],
+    [name, line] = [0, 7].map(more => TUBES[(Math.floor(chance(unit, 17, 41) * TUBES.length) + more) % TUBES.length]);
+  if (to - from < 0.7) return;
+  walls.use(SURFACE.signal, name, 0);
+  layWriting(walls, window, { u, v, high, out: -0.1, pen: 0.09, steps: level === LEVEL.near ? 8 : 4 });
+  if (chance(unit, 18, 41) < 0.5) return;
+  const [u0, u1, v0, v1, thick] = [u - high * 0.5, u + long + high * 0.5, v - high * 0.5, v + high * 1.5, 0.014];
+  walls.use(SURFACE.signal, line, 0);
+  for (const at of [v0, v1]) walls.slab([u0, u1], [at - thick, at + thick], [-0.11, -0.095], SIDE.front);
+  for (const at of [u0, u1]) walls.slab([at - thick, at + thick], [v0, v1], [-0.11, -0.095], SIDE.front);
 }
 
 // A sign on a bracket that stands out over the pavement, seen by who walks along it.
@@ -225,8 +245,7 @@ function buildShop(work, shop, top, least = 0) {
     [left, right] = [u0 + PILASTER, u1 - PILASTER],
     doorAt = doorPlace(chance, shop),
     seed = Math.floor(chance(unit, 3, 54) * 256),
-    // the shader reads the goods in the number's last sixteenth and the rest as the shop's own
-    goods = GOODS[deal.goods] + (seed & 0xf0),
+    goods = windowNumber(deal.goods, seed / 256),
     room = {
       kind: ROOM.shop,
       u: u0,
@@ -289,6 +308,7 @@ function buildShop(work, shop, top, least = 0) {
     walls.slab([left, right], [across, across + 0.05], [-0.14, -0.05], SIDE.front + SIDE.top + SIDE.bottom);
     walls.slab([left, right], [low, low + 0.06], [-0.14, -0.04], SIDE.front + SIDE.top);
     buildShopDoor(work, doorAt, low, room);
+    if (deal.window) writeWindow(work, shop, left > doorAt - 0.2 ? [doorAt + DOOR.width, right] : [left, doorAt], low);
   }
   writeSign(work, shop, fascia, 0.12);
   if (blade && !shut) buildBlade(work, shop, Math.max(2.45, fascia[0] - 0.1));
