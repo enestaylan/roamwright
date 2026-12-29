@@ -107,7 +107,7 @@ const lift = sinTurn(seconds * 0.5); // half a turn a second
 ```js
 import { isInReach } from 'roamwright/math/numbers/kept-in-reach.js';
 
-mesh.visible = isInReach(mesh.visible, camera.position.distanceTo(mesh.position), 60);
+barrier.visible = isInReach(barrier.visible, camera.position.distanceTo(barrier.position), 60);
 ```
 
 ## The short way round from one angle, hour or phase to another
