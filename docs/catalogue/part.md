@@ -339,22 +339,6 @@ const into = { mesh: new VehicleMesh(), glass: new VehicleMesh(), level: 0 }; //
 spokedWheel(into, { radius: 0.3, spokes: 12 }); // it stands on the ground, by itself
 ```
 
-## A bird that follows whoever steers it, as a visitor in flight
-
-`createSteeredBird` of `motion/animals/steered-bird.js`. A bird that somebody else steers, as a visitor who flies: open wings that lie on the air, turned the way they look. It is there to show what one is and how fast one goes, not to be watched: it keeps its place, leans a little into a turn, and beats softly now and then while it climbs or goes along. Nothing in it jumps, whatever is asked.
-
-```js
-import { birdFrame } from 'roamwright/geometry/animals/bird-frame.js';
-import { birdKind } from 'roamwright/geometry/animals/bird-breeds.js';
-
-const bird = createSteeredBird(birdFrame(birdKind('eagle')));
-// each frame: which way its visitor goes and looks, and how much room there is
-bird.update(1 / 60, { vx: 0, vy: 0, vz: -20, yaw: 0, pitch: 0 }, { room: 40 });
-bird.pose; // for `poseBird`
-```
-
-**Gives back:** The bird: `pose`, for `poseBird`, about the middle of its shoulders; `yaw`, the way its nose points, as a visitor's (0 is -z, growing to the left); `roll`, over 0 where its left side is up; `beating`, 0 to 1, how hard; `strokes`, how many there have been; `update(seconds, way, about)`: `way` is `{ vx, vy, vz, yaw, pitch }`, `about` what is round it: `room` metres to the nearest thing, before which it draws its wings in; and `settle()`: it has been put somewhere else.
-
 ## A blade along a line of my own
 
 `forgeBlade` of `geometry/props/forged-blade.js`. A blade forged along a line: ridged down the middle and ground to an edge on either side. A sword, straight or curved, a spear's head, an axe's bit; and whatever else is thin and runs along a line, a feather's vane or a pennon.
@@ -779,22 +763,7 @@ import { createInstanceSight } from 'roamwright/motion/solids/instance-sight.js'
 const sight = createInstanceSight();
 ```
 
-**Gives back:** `add` a mesh, `obstructed` for a line of sight, `around` for a camera's own place, `crowns` for the eye behind a visitor who flies (`createVisitorBird`'s `spaces.crowns`), told a function that gives the space's id, and `clear` for a place that is left.
-
-## A camera that follows from behind and never stands in a wall
-
-`createFollowingEye` of `motion/visitor/following-eye.js`. The eye behind a visitor who is seen from outside, as one who flies as a bird is: behind and above what it follows, and looking the same way. It never moves of itself: no swing, no lean, no drawing back with speed. It only comes nearer along its own line where a wall, a roof, the ground or the leaves of a tree are behind it, looks about without turning the visitor, and is brought nearer or further. It moves a camera that already stands at the visitor's own eyes, so that none of it is seen in one who walks.
-
-```js
-import { createFollowingEye } from 'roamwright/motion/visitor/following-eye.js';
-
-const eye = createFollowingEye(),
-  camera = { position: { x: 0, y: 9, z: 0 }, rotation: { x: 0, y: 0, z: 0 } };
-eye.update(1 / 60, { share: 1 });
-eye.applyTo(camera); // it now stands behind and above (0, 9, 0), and looks the same way
-```
-
-**Gives back:** `update` takes how far it is out, `share`: 0 at the visitor's own eyes, 1 behind; how many metres `under` their place hangs what it follows, for before a wall the eye comes nearer to that and keeps it in the picture; and how `close` the walls about are, 0 to 1. `applyTo` moves a camera (its `position`, and its `rotation` in the order YXZ) from their eyes and gives the metres it is away. `look` turns it about, radians, till `letGo`. `zoom` brings it nearer, under 1, or further; `settle` puts it where it goes at once.
+**Gives back:** `add` a mesh, `obstructed` for a line of sight, `around` for a camera's own place, and `clear` for a place that is left.
 
 ## A camp's fire, a chimney's smoke, mist over a marsh
 
@@ -3885,24 +3854,6 @@ const leather = new GeometryBuilder();
 const { top } = marchPack(leather, { wide: 0.4, high: 0.42, pouches: 'right' });
 ```
 
-## A page with a player of its own that flies as a bird
-
-`createBirdReins` of `motion/visitor/bird-reins.js`. What a visitor's hands ask of the bird they are in flight, for a page with a player of its own: a key held looks about while the bird flies on, the wheel brings the eye nearer and takes it away. The bird may come later than the player, as when its feathers wait for the page's materials: until then all of this asks nobody.
-
-```js
-import { createPlayer } from 'roamwright/motion/visitor/player.js';
-import { createSpaces } from 'roamwright/motion/solids/spaces.js';
-
-const { player, look } = createPlayer(createSpaces({ id: 'yard', flyable: true, bound: 200 })),
-  keys = new Set(), // held down, by their codes
-  reins = createBirdReins({ make: () => null, keys, isFlying: () => true, turn: look });
-// in each frame, after the player has moved and once the camera stands at their eyes:
-reins.update(1 / 60);
-reins.applyTo({ position: { x: player.x, y: player.y, z: player.z }, rotation: { x: 0, y: 0, z: 0 } });
-```
-
-**Gives back:** `look` takes the drag in the place of `turn`; `wheel` the event of the canvas. The others are the bird's own.
-
 ## A painted picture of food on a board, a sign or a menu
 
 `layFoodPicture` of `geometry/towns/food-pictures.js`. Pictures of food as a sign painter does them, flat on a board: each thing its shade, itself and the light on it, in coats a hair apart. For the boards of a cart, a shop's sign, a menu by a door. Worker-safe.
@@ -4530,6 +4481,22 @@ const into = new GeometryBuilder();
 shackles(into, { ankles: false, iron: 0x7a4a2c }); // on a person at rest
 ```
 
+## A profile with a natural nose, lips and chin, of one's own
+
+`toProfile` of `geometry/people/face-profile.js`. The line of a face seen from the side, in measures: how far forehead, brow, root and tip of the nose, lips and chin stand before or behind the foot of the nose, for a man, a woman and a child, with what people differ by. `toProfile` gives a head's traits (head-traits.js) those of one person and leaves the measures it has from before (face-measures.js) as they are.
+
+```js
+import { toProfile } from 'roamwright/geometry/people/face-profile.js';
+import { headWarp } from 'roamwright/geometry/people/head-traits.js';
+
+const plain = toProfile({}, 'men'), // the middle one
+  fleeing = toProfile({}, 'women', { told: { chin: -9, forehead: -18 } }), // a chin that flees, under a forehead that does
+  snub = toProfile({}, 'children', { told: { tipUp: 13 } });
+[plain, fleeing, snub].map(traits => headWarp(traits)([0, -105, 95], [0, 0, 0])); // where each has the chin
+```
+
+**Gives back:** The same traits.
+
 ## A puddle, or something spilt on the ground
 
 `puddle` of `geometry/props/puddle-parts.js`. Something wet that lies on the ground: rain in a hollow, spilt oil, blood, what thaws out of a carcass. Its edge is ragged and it stands no higher than a finger.
@@ -4579,11 +4546,12 @@ import { atCart, waitingLine } from 'roamwright/geometry/towns/who-waits.js';
 
 const staying = [
   ...waitingLine([[0, 0], [0, 12], [2, 12], [2, 0]]), // before a ticket booth at 0, 0, once round
+  ...waitingLine([[20, 0], [20, 3], [24, 7]], { count: 9, pairs: 0.4, wander: 0.5, thins: 0.6 }), // at a kiosk nobody has put ropes before
   ...atCart({ x: 8, z: 3, yaw: 0.4 }),
 ];
 ```
 
-**Gives back:** `x`, `z`, `yaw`, `role`. **Shown by:** [times-square/crowd.js](../../examples/times-square/crowd.js).
+**Gives back:** The first first. Of a queue that thins the last are only there when the day is full (`home`). **Shown by:** [istanbul-today/quay.js](../../examples/istanbul-today/quay.js), [times-square/crowd.js](../../examples/times-square/crowd.js).
 
 ## A quiver with arrows in it, leaning on a rock, on a peg or on a back
 
@@ -8043,7 +8011,7 @@ const coins = createShinyMaterial('struck'),
 import { createFigureBuilder } from 'roamwright/geometry/people/figure-body.js';
 import { createRareGear } from 'roamwright/geometry/people/rare-gear.js';
 
-export const gear = createRareGear({ words: ['tattoo', 'crown'], load: () => import('../../motion/solids/crowns.js') });
+export const gear = createRareGear({ words: ['tattoo', 'crown'], load: () => import('./crowns.js') });
 export const { buildBody } = createFigureBuilder({ paints: gear.paints, worn: gear.worn, finish: gear.finish });
 
 // crowns.js, which only the crowned wait for
@@ -8888,6 +8856,22 @@ palms.at(2.5, 1); // two and a half seconds after it struck
 
 **Gives back:** `at` sets them `run` seconds after the strike (before it, less than 0), waving with `wind`, 0 to 1. They go down towards +z of the group.
 
+## People in the same clothes who are not each other's doubles
+
+`personsOf` of `geometry/people/persons-today.js`. The persons one look of today is worn by: the same clothes on up to four people, each with a face, an age, a cut of hair and a beard of their own, so that nobody stands beside their double. They are the look's choices (`either`, crowd-either.js): one body for the graphics card, of which each person's row says whose head it wears, near and far.
+
+```js
+import { TODAY_CUTS, personsOf, wornBy } from 'roamwright/geometry/people/persons-today.js';
+
+const student = { name: 'student', hairStyle: 'curls', age: 0.1, wears: [], does: ['walk'] };
+personsOf(student, 7); // four of them: { faceSeed, hairStyle, beard, stubble, has, person }, the first as the look has it
+personsOf(student, 7, { count: 2, cuts: { ...TODAY_CUTS, man: { young: ['crew', 'fade'] } } }); // two, shorn as a barber near by does it
+personsOf(student, 7, { cuts: null }); // four faces and ages, all with the hair and the beard the look says, as in another time
+wornBy({ ...student, hairStyle: 'bald' }, 7); // the look with its choices: under a headscarf no hair is told, only four faces and ages
+```
+
+**Gives back:** What each has over the look: `faceSeed` (person-of.js), `hairStyle`, `beard`, `stubble`, `has`, and as `person` how old the face is and how broad its neck, which is one for all of them: the same collar goes round it.
+
 ## People round a fire who talk with one another, without a crowd or a film
 
 `settleToTalk` of `motion/people/fireside-talk.js`. People who sit in a round and talk: each looks from one to another, nods, and raises a hand when it is their turn. For figures that sit there already and do nothing else, as those far off round a camp's hearth; one that a crowd or a film moves has its own ways.
@@ -9044,7 +9028,7 @@ placesAlong([[0, 0], [0, 8]], 1.6).length; // 6: both ends and what lies between
 placesAlong([[0, 0], [3, 0], [3, 3]], i => 1 + i * 0.1)[1]; // { x: 1, z: 0, yaw: ... }: the way back along the line
 ```
 
-**Gives back:** Each place, and the way to look, radians from +z towards +x, for whoever faces the line's beginning. **Shown by:** [times-square/crowd.js](../../examples/times-square/crowd.js).
+**Gives back:** Each place, and the way to look, radians from +z towards +x, for whoever faces the line's beginning. **Shown by:** [istanbul-1580/plots.js](../../examples/istanbul-1580/plots.js), [istanbul-1580/town.js](../../examples/istanbul-1580/town.js).
 
 ## Quality for phone and desk that fits itself to the device
 
@@ -11625,6 +11609,27 @@ const into = new GeometryBuilder(),
   { places } = cubicles(into, { across: 4, ajar: 0.5 });
 for (const place of places) closet(into, { at: place.at });
 basinRow(into, { basins: 1, stand: 'column', mirror: 0 }); // one alone, on its foot
+```
+
+## Washing, a solar water heater, a table under a cloth and pots of plants on a flat roof
+
+`washingLine` of `geometry/towns/roof-life.js`. What people keep on a flat roof they live under: a line of washing between two posts, the sun's own boiler with its tank and panels, a table with chairs under a cloth, pots of plants, and the patches where its covering was mended. Each stands round the origin of a frame on the roof; `buildRoofThing` (city-roof-things.js) takes them by name, and a style's `onRoof` says how often a house has each. Worker-safe.
+
+```js
+import { CityFaces } from 'roamwright/geometry/builder/city-surface.js';
+import { buildHouse } from 'roamwright/geometry/towns/city-building.js';
+import { LEVEL } from 'roamwright/geometry/towns/city-window.js';
+import { washingLine } from 'roamwright/geometry/towns/roof-life.js';
+
+const footprint = [[0, 0], [14, 0], [14, -16], [0, -16]],
+  lived = { like: 'slab', onRoof: [['washing', 2], ['sunBoiler', 1], ['seats', 1], ['pots', 1]] },
+  bare = { like: 'slab' };
+const [full, empty] = [lived, bare].map(style => buildHouse({ footprint, height: 15, seed: 3, age: 50, style }));
+console.log(full.walls.position.length > empty.walls.position.length); // true
+
+// or one by itself, in a yard
+const walls = new CityFaces().place({ x: 0, y: 0, z: 5, ax: 1, az: 0, nx: 0, nz: 1 });
+washingLine({ walls, dress: { seed: 1 }, level: LEVEL.near }, 0.6);
 ```
 
 ## Water in turmoil over one spot of a pond or a mere: something sinks, drowns or rises there

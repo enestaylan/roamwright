@@ -10,6 +10,7 @@ import { clamp, lerp, sstep } from '../../math/numbers/scalar.js';
 import { mixInto } from '../../math/numbers/vectors.js';
 import { beastHeadPlace } from './beast-skull.js';
 import { clawedHair } from './coat-lengths.js';
+import { pawedWhite } from './coat-shares.js';
 import { COAT_FAR, LONG_COAT_FAR, coatTag } from './coat-tags.js';
 
 /** Linear colours of a beast's bare parts: `HIDE` the skin where no hair grows; the others the lips, the mouth and the tongue. */
@@ -324,11 +325,32 @@ function beastHide({ coat, A: landmarks, p: build, T: headTable, tail, detail, m
     at.part = 0;
     return at.within;
   };
+  // for a skin of shares (coat-shares.js), its head's own lengths made a canine's
+  const reachOf = (x, y, z, up) => {
+    find(x, y, z);
+    return pawedWhite({
+      y,
+      z,
+      up,
+      shoulder: landmarks.fore,
+      tail: at.tail,
+      face: at.face,
+      across: 0.35 * at.across,
+      along: 0.35 * at.along,
+    });
+  };
+  const partOf = (x, y, z) => {
+    find(x, y, z);
+    if (at.face) return -at.face * clamp(at.along, 0, 1);
+    return at.tail ? 0 : clamp(1 - y / (landmarks.elbow[0] - 0.02), 0, 1);
+  };
   return {
     at: paint,
     lay,
     grow,
     colour,
+    partOf,
+    reachOf,
     parted: parted && near ? { beside: (...of) => void side(-1, ...of), within: (...of) => side(1, ...of) } : null,
   };
 }

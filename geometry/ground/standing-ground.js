@@ -56,3 +56,26 @@ export function standingGround(made) {
   else Object.values(made).forEach(gather);
   return { solids, treads };
 }
+
+/**
+ * The block under or over a level rectangle, as `addHouses` and `solidUnder` (motion/solids) take one: a storey over its foot, a chimney under its mouth.
+ *
+ * @param {{ at: import('three').Matrix4, wide: number, deep?: number }} joint The rectangle.
+ * @param {number[]} up From where to where it goes, metres over the joint.
+ * @returns {{ points: number[][], y0: number, y1: number }}
+ */
+export function standingBlock(joint, [from, to]) {
+  const { x, y, z, halfWide, halfDeep, turn } = standing(joint),
+    [sin, cos] = [Math.sin(turn), Math.cos(turn)],
+    corners = [
+      [-1, -1],
+      [1, -1],
+      [1, 1],
+      [-1, 1],
+    ];
+  return {
+    points: corners.map(([u, v]) => [x + cos * u * halfWide + sin * v * halfDeep, z - sin * u * halfWide + cos * v * halfDeep]),
+    y0: y + from,
+    y1: y + to,
+  };
+}

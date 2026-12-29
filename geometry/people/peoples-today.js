@@ -20,14 +20,14 @@ export const TODAY_TONES = Object.freeze([
  */
 export const TODAY_PEOPLES = Object.freeze([
   {
-    skins: [0xd9ab8e, 0xd3a285, 0xcf9d80],
+    skins: [0xd8ac92, 0xd2a48a, 0xcd9e84],
     hair: [0x3f2a1b, 0x5a3c22, 0x8a6238, 0xa07c48, 0x6e3a22, 0x2b1d15],
     met: { american: 4, turkish: 2 },
   },
-  { skins: [0xc99a7b, 0xc08d6b, 0xb8835f], hair: [0x2d2420, 0x34261d, 0x3a291f, 0x452f20], met: { american: 2, turkish: 7 } },
-  { skins: [0xc79c72, 0xbd9068], hair: [0x2a2422, 0x302825], met: { american: 1.3, turkish: 0.2 } },
-  { skins: [0xad7855, 0x935f40], hair: [0x2a2321, 0x312722], met: { american: 1.6, turkish: 0.8 } },
-  { skins: [0x7a5038, 0x5f3d2a, 0x4a2f20], hair: [0x272120, 0x2c2523], met: { american: 2, turkish: 0.15 } },
+  { skins: [0xc99c80, 0xbf8f72, 0xb48669], hair: [0x2d2420, 0x34261d, 0x3a291f, 0x452f20], met: { american: 2, turkish: 7 } },
+  { skins: [0xc59d78, 0xba906e], hair: [0x2a2422, 0x302825], met: { american: 1.3, turkish: 0.2 } },
+  { skins: [0xa87c62, 0x8a634e], hair: [0x2a2321, 0x312722], met: { american: 1.6, turkish: 0.8 } },
+  { skins: [0x705142, 0x584036, 0x44332c], hair: [0x272120, 0x2c2523], met: { american: 2, turkish: 0.15 } },
 ]);
 
 /** What a look that is `grey` takes in place of its people's own colours: silver to iron, linear 0xrrggbb. */

@@ -24,7 +24,13 @@ import { addPageStyle } from '../../runtime/pages/page-theme.js';
 import { createCompassStrip } from '../../runtime/visitor/compass-strip.js';
 import { HUD_CSS, HUD_OVER_HTML, hudHtml } from '../../runtime/visitor/hud-markup.js';
 import { createQualityLines } from '../../runtime/visitor/quality-lines.js';
-import { createDaySwitch, createFlySwitch } from '../../runtime/visitor/visitor-switches.js';
+import {
+  createBoxSwitch,
+  createDaySwitch,
+  createFlySwitch,
+  createScreenSwitch,
+  createSoundSwitch,
+} from '../../runtime/visitor/visitor-switches.js';
 
 const EYES = 1.7, // metres from a visitor's feet
   HIGH_UP = 4; // metres over whatever is beneath: from there one stays on the wing
@@ -73,13 +79,15 @@ export function layWorldEdges({ doc, mount, buttons, words = {} }) {
  * @param {object | null} [options.sky=null] A `createWorldSky`.
  * @param {object | null} [options.quality=null] A `createWorldQuality`.
  * @param {object | null} [options.sound=null] A `createWorldSound`.
+ * @param {object | null} [options.frame=null] A `createStageFrame`, which can fill the screen.
  * @param {() => object} [options.measureMemory] Bytes, for the box of numbers (`estimateMemory`).
  * @param {() => number} [options.workerCount] How many workers there are, for the same.
  * @param {(isShown: boolean) => void} [options.onNumbers] The box was shown or hidden.
- * @param {{ fly?: object, day?: object, quality?: object }} [options.words={}] Over `FLY_WORDS`, `DAY_SWITCH_WORDS` and `QUALITY_LINES`.
+ * @param {{ fly?: object, day?: object, full?: object, quality?: object }} [options.words={}] Over `FLY_WORDS`, `DAY_SWITCH_WORDS`, `SCREEN_SWITCH_WORDS` and `QUALITY_LINES`.
  * @param {object} [options.host=globalThis]
  * @returns {{ update: (seconds: number) => void, say: (words: string, seconds?: number) => void, fly: { toggle: () => boolean, show: () => void }, day:
- *   { toggle: () => boolean } | null, toggleNumbers: () => void, hasNumbers: () => boolean, toggleSound: () => void, readOut: (sample: object) => void, tellQuality: (level: string) => void,
+ *   { toggle: () => boolean } | null, numbers: { toggle: () => void, isShown: () => boolean }, sound: { toggle: () => void } | null, full:
+ *   { toggle: () => void, show: (isFull: boolean) => void } | null, readOut: (sample: object) => void, tellQuality: (level: string) => void,
  *   dispose: () => void }} `readOut` hands the box what a frame loop reads (`onReadout`); `tellQuality` writes the lines of the quality anew.
  */
 export function joinWorldEdges(
@@ -93,6 +101,7 @@ export function joinWorldEdges(
     sky = null,
     quality = null,
     sound = null,
+    frame: stageFrame = null,
     measureMemory = () => null,
     workerCount = () => 0,
     onNumbers = () => {},
@@ -162,29 +171,18 @@ export function joinWorldEdges(
     box = createPerfBox({ canvas: () => null, textElement: () => at('debug-t'), measureMemory, workerCount, page: host }),
     writeQuality = quality?.recommendedQuality ? createQualityLines({ at, quality, words: words.quality }) : null;
   at('quality').hidden = !writeQuality;
-  let hasNumbers = false;
-
-  const show = () => sound && at('b-sound')?.classList.toggle('muted', sound.muted);
-  show();
+  const numbers = createBoxSwitch({ box: at('debug'), button: at('b-metrics'), onTurn: onNumbers });
   return {
     fly,
     day,
+    numbers,
+    sound: sound && createSoundSwitch({ sound, button: at('b-sound') }),
+    full: stageFrame && createScreenSwitch({ frame: stageFrame, tell: frame.toast, button: at('b-full'), words: words.full }),
     say: frame.toast,
     update: frame.update,
-    toggleNumbers() {
-      hasNumbers = !hasNumbers;
-      at('debug').hidden = !hasNumbers;
-      at('b-metrics')?.classList.toggle('on', hasNumbers);
-      onNumbers(hasNumbers);
-    },
-    toggleSound() {
-      sound.mute(!sound.muted);
-      show();
-    },
-    hasNumbers: () => hasNumbers,
     readOut(sample) {
       if (sky) at('b-time')?.classList.toggle('night', sky.env.day < 0.5);
-      if (hasNumbers) box.show(sample);
+      if (numbers.isShown()) box.show(sample);
     },
     tellQuality: level => writeQuality?.(level),
     dispose: box.dispose,

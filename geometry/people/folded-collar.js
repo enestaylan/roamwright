@@ -12,7 +12,7 @@ import { armShare } from './body-build.js';
 import { neckLine } from './neck-line.js';
 import { garmentTag, KIND } from '../bodies/garment-tags.js';
 import { addSheet } from './laid-sheet.js';
-import { liesOver } from './lies-over.js';
+import { layDown, liesOver, roundLaid } from './lies-over.js';
 import { PART } from './sewn-lines.js';
 
 const FREE = 32000,
@@ -250,15 +250,23 @@ export function addFoldedCollar(
   };
   const [left, right] = [side(-1), side(1)],
     lines = [...left.toReversed(), ...right.slice(1)],
-    deep = lines[0].row.length,
-    [a, b] = [lines[2].row, lines[3].row];
+    deep = lines[0].row.length;
   evenRound(lines);
+  roundLaid(
+    wearer,
+    lines.map(({ row }) => row),
+  ).forEach((row, i) => (lines[i].row = row));
+  const [a, b] = [lines[2].row, lines[3].row];
   // lines follow one another to the right of the way their points run
   if (dot(cross(minus(b[5], a[5]), minus(a[6], a[5])), cloth(a[5]).faces) < 0) lines.reverse();
   liesOver(
     wearer,
     lines.flatMap(({ row }) => row.slice(4)),
     fem,
+  );
+  layDown(
+    wearer,
+    lines.map(({ row }) => row.slice(3, -1)),
   );
   addSheet(body, build, {
     rows: lines.map(({ row }) => row),

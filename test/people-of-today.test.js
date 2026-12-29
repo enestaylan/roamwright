@@ -1,11 +1,13 @@
 import assert from 'node:assert/strict';
 import { before, test } from 'node:test';
 import { crowdHead } from '../geometry/people/crowd-head.js';
-import { buildTodaysLook, todaysBodies, todaysCrowd } from '../geometry/people/crowd-today.js';
+import { acrossEar } from '../geometry/people/ear-form.js';
+import { buildTodaysLook, todaysBodies, todaysCrowd, todaysHead } from '../geometry/people/crowd-today.js';
 import { CROWD_CHEST } from '../geometry/people/crowd-weld.js';
-import { pressedBy, underCloth } from '../geometry/people/headwear-today.js';
+import { clearOfFace, pressedBy, underCloth } from '../geometry/people/headwear-today.js';
 import { STUDENT_LOOKS } from '../geometry/people/looks-students.js';
 import { TODAY_LOOKS } from '../geometry/people/looks-today.js';
+import { VEIL } from '../geometry/people/scarves-today.js';
 import { peoplesOf, wardrobeOf } from '../geometry/people/peoples-today.js';
 import { habitAt } from '../motion/people/crowd-idle.js';
 import { personToday } from './posed-people.js';
@@ -13,6 +15,7 @@ import { crowdFaceAt, crowdFace } from '../motion/crowds/crowd-face.js';
 import { FORE_L, HEAD, LEG_L, LEG_R, ROOT, SHIN_L, SHIN_R, SHOULDERS } from '../geometry/bodies/figure-bones.js';
 
 const CAP_TOP = 1.812, // metres
+  MIDDLE = 1.665, // the height of the middle of the sculpted head
   SKIN = 2, // the weld's palette: what is dyed as skin
   [LEFT, RIGHT] = [13, 14]; // the hands' bones
 
@@ -132,11 +135,17 @@ test('shoes stand on the ground', () => {
     }
 });
 
+// How many of a figure's triangles the first of its look's people is drawn with: what only others wear is hidden (crowd-either.js).
+const seenOf = ({ index, aPalette }) => index.filter((v, i) => i % 3 === 0 && !((aPalette[v] >> 3) & 1)).length;
+
 test('people are drawn in fewer triangles the farther off they are', () => {
   for (const name of ['tee', 'overcoat', 'aunt']) {
-    const [near, middling, far] = figuresOf(name).map(({ index }) => index.length / 3);
+    const [near, middling, far] = figuresOf(name).map(seenOf);
     // (a coat with its folded collar and a wound scarf over a shirt with another is the most there is)
     assert.ok(near < 42000 && middling < 6500 && far < 3300, `${name}: ${near}, ${middling}, ${far}`);
+    // and what the four who wear it choose among is their heads: the clothes are there once
+    const [all, , afar] = figuresOf(name).map(({ index }) => index.length / 3);
+    assert.ok(all < near + 3 * 9500 && afar < far + 3 * 1350, `${name}: ${all} for ${near}, ${afar} for ${far}`);
   }
 });
 
@@ -325,4 +334,55 @@ test('so many of a town have an umbrella with them as it is told, and nobody who
     assert.ok(!child);
     assert.ok(!has.some(([thing]) => ['cup', 'phone', 'stick', 'pram'].includes(thing)), `${has}`);
   }
+});
+
+test('the rims of glasses stand clear of a face’s own brow and cheeks', () => {
+  for (const seed of [1, 4, 9]) {
+    const { parts, eyeP } = buildBody({ person: {}, garb: 'tunic', wears: [], c1: 0, skin: 0xc99a7b, hair: 0x2d2420 }, seed, 3),
+      [x, y, z] = clearOfFace(parts.position, eyeP);
+    assert.deepEqual([x, y], [eyeP[0], eyeP[1]]);
+    assert.ok(z > eyeP[2] + 0.001 && z < eyeP[2] + 0.0125, `${z - eyeP[2]} m further forward`);
+  }
+});
+
+test('under a headscarf the head lies inside the cloth behind its edge, for every face, and the chin over it', () => {
+  const { either, ...look } = looks.get('veiled');
+  for (const person of either[0]) {
+    const { flesh } = todaysHead(buildBody, { ...look, ...person }, 5),
+      { position } = flesh,
+      [, y0, z0] = VEIL.middle;
+    let chin = Infinity;
+    for (let i = 0; i < position.length; i += 3) {
+      const [x, y, z] = [position[i], position[i + 1] - y0, position[i + 2] - z0];
+      if (z > 0.075 && Math.abs(x) < 0.01) chin = Math.min(chin, y + y0);
+      if (y > 0 && z < 0) assert.ok(Math.hypot(x / VEIL.half[0], y / VEIL.half[1], z / VEIL.half[2]) < 0.9, `${[x, y, z]}`);
+    }
+    assert.ok(chin < 1.58 && chin > 1.53, `${chin}`);
+  }
+});
+
+test('the cloth of a headscarf keeps its place on the body too, over the head that is pressed under it', () => {
+  const [{ position, aTag }] = figuresOf('veiled'),
+    [, y0, z0] = VEIL.middle,
+    // how far out the points on the back of the crown lie, 1 on the scarf's own form: of the head, and of what is worn (tagged below nothing)
+    [head, cloth] = [[], []];
+  for (let i = 0; i < aTag.length; i++) {
+    const [x, y, z] = [position[i * 3], position[i * 3 + 1] - y0, position[i * 3 + 2] - z0];
+    if (y > 0.05 && z < -0.02) (aTag[i] < 0 ? cloth : head).push(Math.hypot(x / VEIL.half[0], y / VEIL.half[1], z / VEIL.half[2]));
+  }
+  assert.ok(cloth.length > 20 && head.length > 20, `${cloth.length} points of cloth, ${head.length} of the head`);
+  assert.ok(Math.min(...cloth) > Math.max(...head) + 0.04, `cloth from ${Math.min(...cloth)}, the head to ${Math.max(...head)}`);
+});
+
+test('hair cut round the ears leaves them free, and hair that hangs over them does not', () => {
+  const across = hairStyle => {
+    const { hair } = todaysHead(buildBody, { person: {}, garb: 'tunic', wears: [], c1: 0, skin: 0xc99a7b, hair: 0x2d2420, hairStyle }, 5),
+      { position } = hair;
+    let many = 0;
+    for (let i = 0; i < position.length; i += 3)
+      if (acrossEar([position[i] * 1000, (position[i + 1] - MIDDLE) * 1000, position[i + 2] * 1000])) many++;
+    return many / (position.length / 3);
+  };
+  assert.ok(across('crew') < 0.01, `${across('crew')}`);
+  assert.ok(across('lob') > 0.02, `${across('lob')}`);
 });

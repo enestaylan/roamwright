@@ -9,8 +9,11 @@
 import { lerp, sstep } from '../../math/numbers/scalar.js';
 import { along, wayThrough } from '../../math/plane/ways.js';
 
-/** How she goes: metres a second at her fastest, seconds she lies, and how far along the river her way leads her out, metres. */
-export const FERRY_RUN = Object.freeze({ pace: 4.6, lies: 45, sweep: 46, points: 40 });
+/**
+ * How she goes: metres a second at her fastest, seconds she lies, how far along the river her way leads her out, and how far to the right of it she keeps in the middle, metres, so that two on one
+ * line, half a round apart, pass each other.
+ */
+export const FERRY_RUN = Object.freeze({ pace: 4.6, lies: 45, sweep: 46, points: 40, aside: 0 });
 
 /**
  * Sets a ferry's run.
@@ -24,7 +27,7 @@ export const FERRY_RUN = Object.freeze({ pace: 4.6, lies: 45, sweep: 46, points:
  *   across; `at` writes where she is: `{ x, z, yaw, pace }`, her length along `yaw` (0 looks along +z), `pace` in metres a second.
  */
 export function createFerryRun({ from, to, stream, run = {} }) {
-  const { pace, lies, sweep, points } = { ...FERRY_RUN, ...run },
+  const { pace, lies, sweep, points, aside } = { ...FERRY_RUN, ...run },
     // she leaves along the stream and comes in along it: a cubic between the two, and the way it goes at each of its points
     bend = ([k0, k1, k2, k3]) =>
       ['x', 'z'].map(
@@ -61,11 +64,38 @@ export function createFerryRun({ from, to, stream, run = {} }) {
       const [here, next] = [headings[place.i], headings[place.i + 1]],
         // she is the same at both ends, and goes back stern first as she came
         slip = back ? -1 : 1;
-      out.x = place.x;
-      out.z = place.z;
-      out.yaw = Math.atan2(lerp(here[0], next[0], place.t), lerp(here[1], next[1], place.t));
+      // the way of the line there, and how far to the right of who goes along it
+      const wayX = lerp(here[0], next[0], place.t),
+        wayZ = lerp(here[1], next[1], place.t),
+        off = slip * aside * Math.sin((Math.PI * s) / line.length) ** 2;
+      out.x = place.x - wayZ * off;
+      out.z = place.z + wayX * off;
+      out.yaw = Math.atan2(wayX, wayZ);
       out.pace = slip * pace * sstep(0, 0.3, t) * sstep(1, 0.7, t);
       return out;
     },
   };
+}
+
+/**
+ * The boats that keep one line: evenly apart, so that one goes as another comes, and in step with a line whose way crosses theirs.
+ *
+ * @template {{ from: { x: number, z: number }, to: { x: number, z: number }, stream: number[], run?: Partial<typeof FERRY_RUN> }} Line
+ * @param {Line} line As {@link createFerryRun} takes it; what else it says goes with each boat.
+ * @param {object} [options]
+ * @param {number} [options.boats=1] How many keep it.
+ * @param {number} [options.late=0] How many seconds the first is ahead of the clock.
+ * @param {Line} [options.inStep] Another line: these lie so much longer at each end that they go a whole number of rounds to one of that line, and who does not meet its boats once never does.
+ * @returns {(Line & { late: number })[]} A row for each boat: she is at `createFerryRun(row).at(seconds + row.late, out)`.
+ */
+export function boatsOnLine(line, { boats = 1, late = 0, inStep } = {}) {
+  let run = line.run ?? {},
+    { round } = createFerryRun(line);
+  if (inStep) {
+    const other = createFerryRun(inStep).round,
+      own = other / Math.max(1, Math.floor(other / round));
+    run = { ...run, lies: (run.lies ?? FERRY_RUN.lies) + Math.max(0, own - round) / 2 };
+    round = Math.max(own, round);
+  }
+  return Array.from({ length: boats }, (_, i) => ({ ...line, run, late: late + (i / boats) * round }));
 }

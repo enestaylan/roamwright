@@ -142,6 +142,16 @@ const COLOUR = /* glsl */ `
       }
       if (part == ${float(PART.trunk)} && !spans) {
         float low = vCut.w * 10.0;
+        if (sewnHas(${float(SEWN.quilted)})) {
+          float row = abs(fract(along / 74.0) - 0.5) * 2.0;
+          tall += 11.0 * sleeved * sqrt(max(0.0, 1.0 - row * row * row));
+          dark += 0.3 * sleeved * smoothstep(0.9, 1.0, row);
+        }
+        // (what is fastened or laid on before runs straight on the cloth as it hangs, whose points lie a little aside of where they were sewn)
+        if (vLiesOut.z > -0.2 && lies.z > 0.0) {
+          across = lies.x;
+          along = lies.y;
+        }
         if (strip) {
           tall += 1.1 * smoothstep(0.0, 1.2, beside) - 1.1 * smoothstep(32.0, 33.5, beside);
           dark += 0.12 * ridge(beside - 33.0, 1.0);
@@ -178,11 +188,6 @@ const COLOUR = /* glsl */ `
           tall += 1.1 * smoothstep(1.0, -1.0, flap);
           dark += 0.42 * ridge(flap, 1.3);
           thread += stitched(flap + 5.0, across + along);
-        }
-        if (sewnHas(${float(SEWN.quilted)})) {
-          float row = abs(fract(along / 74.0) - 0.5) * 2.0;
-          tall += 11.0 * sleeved * sqrt(max(0.0, 1.0 - row * row * row));
-          dark += 0.3 * sleeved * smoothstep(0.9, 1.0, row);
         }
       }
       if (FINE && part == ${float(PART.sleeve)} && sewnHas(${float(SEWN.buttoned)}) && along > 400.0) {

@@ -23,10 +23,10 @@ const loop = createFrameLoop({
   render: () => renderer.render(scene, camera),
   requestFrame: () => {},
 });
-loop.frame(0); // or requestAnimationFrame(loop.frame)
+loop.frame(0); // one frame by hand; `loop.start()` lets them follow the screen
 ```
 
-**Gives back:** `readings`: `fps`, `ms` (a frame), `scriptMs` (the script's part of a frame), and the `seconds` and `frames` they were read over. `rest()` forgets when the last frame was, so the next only marks the time; `readOutSoon()` reads out at the next frame; `uncap()` draws at every refresh, for a tool that times frames, until `uncap(false)`.
+**Gives back:** `start` has the first frame drawn at the screen's next refresh, and the others after it. `readings`: `fps`, `ms` (a frame), `scriptMs` (the script's part of a frame), and the `seconds` and `frames` they were read over. `rest()` forgets when the last frame was, so the next only marks the time; `readOutSoon()` reads out at the next frame; `uncap()` draws at every refresh, for a tool that times frames, until `uncap(false)`.
 
 ## A cloud drawn over the sky for one scene
 
@@ -347,16 +347,16 @@ shadows.begin(); // each frame, before anything is drawn
 
 **Gives back:** `moves` tells of a mesh that moves; `begin`, once a frame before anything is drawn, has the moving shadows drawn anew with the next picture; `cloud`, when the hour changes, tells whether the sun stands behind closed cloud: it then casts no shadow, and none is drawn or read. No program is built anew for it. **Ends:** `dispose()`.
 
-## A visitor who flies as a bird, seen from behind
+## A visitor who flies as a bird and sees a little of it
 
-`createVisitorBird` of `rendering/animals/visitor-bird.js`. The bird a visitor is while they fly, there to show what one is and how large the world about one is: `createPlayer` steers as ever, and a small bird of prey hangs on open wings under and before the view (`motion/animals/steered-bird.js`), seen by an eye that keeps out of walls (`motion/visitor/following-eye.js`). It goes where the visitor goes and never by itself, and at their lowest glides a hand's breadth over the ground. On foot, in a room, and in a film that has taken the camera there is no bird, and the camera is left where it is.
+`createVisitorBird` of `rendering/animals/visitor-bird.js`. The bird a visitor is while they fly: they look out of its eyes, as they do on foot, and of itself they see only the small head with its bill, at the foot of the picture. The camera is `createPlayer`'s and is never touched. The head lies still in the view whichever way one looks, and does nothing by itself. On foot, in a room, and in a film that has taken the camera there is none.
 
 ```js
 import { createPlayer } from 'roamwright/motion/visitor/player.js';
 import { createVisitorBird } from 'roamwright/rendering/animals/visitor-bird.js';
 
 const { player, input, update, applyCamera } = createPlayer(spaces, { fly: 24, flyFast: 70 }),
-  bird = createVisitorBird({ parent: scene, spaces, player, input });
+  bird = createVisitorBird({ parent: scene, spaces, input });
 // each frame
 update(1 / 60);
 bird.update(1 / 60);
@@ -365,7 +365,7 @@ bird.applyTo(camera);
 bird.carriedIn(temporalAA.carryHistory); // the smoothed picture is told that it goes along
 ```
 
-**Gives back:** `update` once a frame, after the visitor has moved; `applyTo` once the camera stands at their eyes; `look` turns the eye about the bird till `letGo`; `zoom` brings the eye nearer (under 1) or further, and says whether anybody flies; `hide` takes the bird out of the picture until `applyTo` is called again, as for a film; `rest` ends the flight at once; `settle` has it on the wing at once, where the visitor has been put. **Ends:** `dispose()`.
+**Gives back:** `update` once a frame, and `applyTo` once the camera stands at the visitor's eyes; `carriedIn` tells a smoothed picture (`carryHistory`) what goes along with it; `hide` takes it out of the picture until `applyTo` is called again, as for a film; `rest` ends the flight at once; `settle` has it in its place at once, where the visitor has been put. **Ends:** `dispose()`.
 
 ## A visitor who is handed to a film and set down again after it
 
@@ -606,17 +606,19 @@ const haze = installHeightHaze(); // before any material with fog is compiled
 
 ## Houses that nobody walks or flies through
 
-`addHouses` of `motion/solids/house-solids.js`. Houses that hold whoever goes about among them, from their footprints alone: a flyer is stopped at their walls and set on their roofs, and a walker walks round them, or over the roof they came down on.
+`addHouses` of `motion/solids/house-solids.js`. Houses that hold whoever goes about among them, from their footprints and a few plain shapes over them: a flyer is stopped at their walls, roofs and chimneys and set on them, and a walker walks round them, or over the roof they came down on.
 
 ```js
 import { addHouses } from 'roamwright/motion/solids/house-solids.js';
 import { createSpaces } from 'roamwright/motion/solids/spaces.js';
 
 const spaces = createSpaces({ id: 'valley' });
-const takeAway = addHouses(spaces, [{ points: [[0, 0], [8, 0], [8, 6], [0, 6]], y0: 0, y1: 7 }]);
+const points = [[0, 0], [8, 0], [8, 6], [0, 6]],
+  ridge = { points, y0: 7, slopes: [[0, 0.5, 7], [0, -0.5, 10]] }; // up from both long sides, half a metre to a metre
+const takeAway = addHouses(spaces, [{ points, y0: 0, y1: 7, over: [ridge] }]);
 ```
 
-**Gives back:** Takes them all away again. **Shown by:** [bilkent/world.js](../../examples/bilkent/world.js), [istanbul-today/world.js](../../examples/istanbul-today/world.js).
+**Gives back:** Takes them all away again. **Shown by:** [bilkent/world.js](../../examples/bilkent/world.js), [istanbul-1580/town.js](../../examples/istanbul-1580/town.js).
 
 ## One look for everything that stands round the world
 
@@ -832,7 +834,7 @@ const loop = createWorldLoop({
   render: seconds => told.push('the picture'),
   requestFrame: () => {},
 });
-loop.frame(0); // or requestAnimationFrame(loop.frame)
+loop.frame(0); // one frame by hand; `loop.start()` lets them follow the screen
 loop.update(1 / 60); // one step by hand, for a check
 ```
 
