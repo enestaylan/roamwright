@@ -67,6 +67,7 @@ export const WORKROOM = {
     },
   },
   bulbHoop: {
+    takesRoom: ({ wide = 1.4, high = 0.03 }) => ({ wide: wide + 0.1, deep: wide + 0.1, high }), // its bulbs stand out past it
     title: 'Hoop with small bulbs',
     hangs: true,
     bars: false,
