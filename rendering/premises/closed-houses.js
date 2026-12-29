@@ -91,8 +91,8 @@ function detailOf(plan, group, kit, spaces, list) {
  * @param {number} [o.cell=160] The side of the squares whose houses are one mesh, metres.
  * @param {ReturnType<import('../../geometry/premises/closed-squares.js').beginClosedHouses>} [o.begun] What the page's workers have begun to build of the same plans, in the same squares: the
  *   page then builds only what none of them could. All is made here, at once, unless given.
- * @returns {{ group: THREE.Group, houses: { name: string, points: number[][], y0: number, y1: number }[], ready: Promise<void>, update: (camera: THREE.Camera) => void, settled: () => Promise<void>, dispose: () => void }} `houses` as `addHouses` takes them, their
- *   outlines in the world; `ready` once the shells stand. Call `update(camera)` each frame. Await `settled()` for a still with the current fittings.
+ * @returns {{ group: THREE.Group, houses: { name: string, points: number[][], y0: number, y1: number }[], ready: Promise<void>, update: (camera: THREE.Camera, scale?: number) => void, settled: () => Promise<void>, dispose: () => void }} `houses` as `addHouses` takes them, their
+ *   outlines in the world; `ready` once the shells stand. Call `update(camera, level.reach)` each frame. Infinity keeps every fitting. Await `settled()` for a still.
  */
 export function standClosedHouses({ plans, kit, parent, spaces = null, cell = CLOSED_CELL, begun = null, reach = 160, list }) {
   const group = new THREE.Group(),
@@ -130,11 +130,11 @@ export function standClosedHouses({ plans, kit, parent, spaces = null, cell = CL
   else stand(closedSquares(plans, { cell }));
   return {
     ...{ group, houses, ready },
-    update(camera) {
+    update(camera, scale = kit.whole ? Infinity : 1) {
       if (isGone || !details.length) return;
       eye.setFromMatrixPosition(camera.matrixWorld);
       for (let i = 0; i < details.length; i++) {
-        const work = details[i].update(eye, reach);
+        const work = details[i].update(eye, reach * scale);
         if (work) {
           const done = work.finally(() => pending.delete(done));
           pending.add(done);

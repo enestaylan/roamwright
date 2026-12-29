@@ -105,10 +105,10 @@ test('a closed house brings its barred door and fittings into reach and takes th
     },
     row = standClosedHouses({ plans: [plan], kit, parent, spaces, reach: 40 }),
     walls = row.group.children.slice(),
-    visit = x => {
+    visit = (x, scale) => {
       camera.position.set(x, 4, 14);
       camera.updateMatrixWorld();
-      row.update(camera);
+      row.update(camera, scale);
     };
   visit(200);
   await row.settled();
@@ -130,6 +130,11 @@ test('a closed house brings its barred door and fittings into reach and takes th
   });
   visit(200);
   assert.ok(freed);
+  assert.deepEqual(row.group.children, walls);
+  visit(200, Infinity);
+  await row.settled();
+  assert.ok(row.group.getObjectByName('around Shop')?.children.length);
+  visit(200, 1);
   assert.deepEqual(row.group.children, walls);
   visit(41);
   await row.settled();
