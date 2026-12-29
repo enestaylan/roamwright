@@ -302,6 +302,7 @@ What a whole is put together from: a hand, a garment, a wall, a floor, a wheel. 
 - [a great reptile that fights, carries and flies in a film](part.md#a-great-reptile-that-fights-carries-and-flies-in-a-film): `createSaurianActing`
 - [a great round tower with windows let deep into its wall, bands of brick and an uneven face](part.md#a-great-round-tower-with-windows-let-deep-into-its-wall-bands-of-brick-and-an-uneven-face): `piercedDrum`
 - [a great wave that rises out of a sea or a lake: a flood, a tidal bore, a spirit of the water](part.md#a-great-wave-that-rises-out-of-a-sea-or-a-lake-a-flood-a-tidal-bore-a-spirit-of-the-water): `comber`
+- [a green wall of living plants, in a hall or on a house](part.md#a-green-wall-of-living-plants-in-a-hall-or-on-a-house): `plantWall`
 - [a grenade of clay, a bone whistle, an eel or a small child in somebody's arms](part.md#a-grenade-of-clay-a-bone-whistle-an-eel-or-a-small-child-in-somebodys-arms): `clayBomb`
 - [a grove of old trees by a town, or a nursery of young ones in rows; palms leaning over a beach](part.md#a-grove-of-old-trees-by-a-town-or-a-nursery-of-young-ones-in-rows-palms-leaning-over-a-beach): `growTownGroves`
 - [a haircut with clipped sides, a parting and a front line of one's own](part.md#a-haircut-with-clipped-sides-a-parting-and-a-front-line-of-ones-own): `cutOf`

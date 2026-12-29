@@ -2413,6 +2413,17 @@ comber(water, { ribs: COMBER_RIBS, long: 224, taper: 43, seed: 6 }); // one metr
 console.log(water.count / 3); // corners
 ```
 
+## A green wall of living plants, in a hall or on a house
+
+`plantWall` of `geometry/props/plant-wall.js`. A wall grown over with plants in pockets: broad leaves, ferns, grasses and what trails down, each kind in drifts that run into the next, dark in its depth and light at its tips. It stands with its back at the joint, its front to +z, and goes up from there.
+
+```js
+import { GeometryBuilder } from 'roamwright';
+import { plantWall } from 'roamwright/geometry/props/plant-wall.js';
+
+plantWall(new GeometryBuilder(), { wide: 6, high: 3, kinds: ['fern', 'broad'], full: 0.8 });
+```
+
 ## A grenade of clay, a bone whistle, an eel or a small child in somebody's arms
 
 `clayBomb` of `geometry/props/carried-parts.js`. Small things that change hands in a film: a clay bomb with its wax plug, two of them lashed over their spikes, a whistle cut from a bone, an eel that hangs from a fist, a child in the crook of an arm and one in its wrappings. Each has its middle or the place it is held by at its joint.

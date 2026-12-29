@@ -41,6 +41,8 @@ const table = (rows, chairs, across = 0.5, down = 0.5, many = 0.7) => ({
   ...{ askew: 0.8, strewn: 0.7, joined: 0.3, fewer: 0.08, left: { many, of: ON_TABLES }, down: { many: 0.22, of: BAGS } },
 });
 
+// a lamp of one clean band of metal, the light inside it
+const RING = { hoop: { strips: 1, strip: 0.07, thick: 0.02, loose: 0, of: 'iron' }, color: 0x2a2c2f };
 const SLATS = { ceiling: { surface: 'wood', colour: 0xb58a5c, high: 3.8 } },
   SEATS = { footTable: { wide: 0.95, top: 0x26221f } };
 
@@ -197,6 +199,7 @@ const foodCourt = {
                     things: [
                       {
                         thing: 'hoopLamp',
+                        ...RING,
                         y: 3.8,
                         wide: 1.3,
                         places: [
@@ -439,33 +442,12 @@ const foodCourt = {
                     name: 'plants',
                     ...SLATS,
                     sides: { hall: 'open' },
-                    walls: [20, 30].map(x => ({ near: [x, 17.8], surface: 'render', colour: 0x2f4a28, dado: null })), // the wall of plants, hung in rows one over the other
-                    things: [3.5, 2.75, 2, 1.25].flatMap((y, i) => [
-                      {
-                        thing: 'hangingIvy',
-                        y,
-                        wide: 10,
-                        long: 0.95,
-                        stems: 90,
-                        leafLong: 0.13,
-                        close: 0.09,
-                        out: 0.1,
-                        seed: 4 + i,
-                        places: [[23.9, 17.98, 0]],
-                      },
-                      {
-                        thing: 'hangingIvy',
-                        y,
-                        wide: 6.4,
-                        long: 0.95,
-                        stems: 60,
-                        leafLong: 0.13,
-                        close: 0.09,
-                        out: 0.1,
-                        seed: 14 + i,
-                        places: [[34.4, 17.98, 0]],
-                      },
-                    ]),
+                    walls: [20, 30].map(x => ({ near: [x, 17.8], surface: 'paint', colour: 0x2f4a28, wear: 0, dado: null })),
+                    // the wall of plants, on both sides of the door to the students
+                    things: [
+                      { thing: 'plantWall', wide: 7.7, high: 3.7, seed: 4, places: [[24.95, 17.93, 0]] },
+                      { thing: 'plantWall', wide: 6.2, high: 3.7, seed: 9, places: [[34.3, 17.93, 0]] },
+                    ],
                     use: [
                       table([8, 1], 'tubChair', 0.5, 0.75),
                       { thing: 'pottedPlant', against: 'right', along: 0.1 },
@@ -500,6 +482,7 @@ const foodCourt = {
                       },
                       {
                         thing: 'hoopLamp',
+                        ...RING,
                         y: 3.8,
                         wide: 1.5,
                         places: [
@@ -566,7 +549,7 @@ const foodCourt = {
                 doors: [{ to: 'corner', at: [28, 43.8], wide: 3, high: 2.8, kind: 'open', sign: 'RESTORAN' }],
                 things: [
                   {
-                    thing: 'candleHoop',
+                    thing: 'bulbHoop',
                     y: 4.2,
                     places: [
                       [20, 48.5, 0],

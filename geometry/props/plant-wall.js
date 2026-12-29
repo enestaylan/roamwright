@@ -1,0 +1,120 @@
+/**
+ * A wall grown over with plants in pockets: broad leaves, ferns, grasses and what trails down, each kind in drifts that run into the next, dark in its depth and
+ * light at its tips. It stands with its back at the joint, its front to +z, and goes up from there.
+ *
+ * ```js
+ * import { GeometryBuilder } from 'roamwright';
+ * import { plantWall } from 'roamwright/geometry/props/plant-wall.js';
+ *
+ * plantWall(new GeometryBuilder(), { wide: 6, high: 3, kinds: ['fern', 'broad'], full: 0.8 });
+ * ```
+ *
+ * @level part
+ * @need a green wall of living plants, in a hall or on a house
+ * @module
+ */
+import { dim } from '../../math/numbers/color.js';
+import { mulberry32, pickR } from '../../math/numbers/random.js';
+import { definePart } from '../builder/assemble.js';
+import { C } from '../builder/primitives.js';
+import { standAt, within } from './craft.js';
+import { metalBench } from './sheet-metal.js';
+
+// How each kind grows out of its pocket: how many leaves, how long (metres), half a leaf's breadth against that, how far they spread to the sides (radians), how far they
+// rise at first and how far they hang at their ends, both against their length.
+const HABITS = Object.freeze({
+    broad: { leaves: 5, long: 0.2, half: 0.34, spread: 1.25, rise: 0.35, hang: 0.55, tones: [0x3f6d33, 0x4f7f3c, 0x33592c] },
+    fern: { leaves: 8, long: 0.27, half: 0.12, spread: 1.4, rise: 0.4, hang: 0.75, tones: [0x5d8a3f, 0x6c9948, 0x4b7836] },
+    grass: { leaves: 9, long: 0.3, half: 0.05, spread: 1, rise: 0.6, hang: 0.8, tones: [0x7f9c4e, 0x6b8a42, 0x93a963] },
+    trailing: { leaves: 6, long: 0.18, half: 0.26, spread: 0.9, rise: 0, hang: 1.35, tones: [0x2f5230, 0x3b6338, 0x45703f] },
+  }),
+  ALONG = [
+    [0, 0.25],
+    [0.45, 1],
+    [1, 0],
+  ], // a leaf's outline: how far along it, and its breadth there
+  APART = [0.15, 0.24, 0.4]; // metres from pocket to pocket: near, across a room, far
+
+/** The plants before a dark board. Joint: `middle`, of its front. */
+export const plantWall = definePart(
+  'plantWall',
+  {
+    wide: [3, 0.3, 60, 'm'],
+    high: [2.4, 0.3, 30, 'm'],
+    kinds: [Object.keys(HABITS)],
+    drift: [1.3, 0.2, 20, 'm'], // how broad a patch of one kind is, about
+    full: [1, 0.05, 1], // in what share of the pockets something grows
+    grown: [1, 0.3, 3, 'times'], // how long its leaves are beside what they are usually
+    tones: [null], // colours for all kinds; null for each kind's own
+    board: [0x1c2318],
+  },
+  (into, own) => {
+    const { wide, high, kinds, drift, full, grown, tones, board, detail, seed } = own,
+      chance = mulberry32(seed),
+      apart = APART[detail] ?? APART[2],
+      [across, up] = [Math.max(1, Math.round(wide / apart)), Math.max(1, Math.round(high / apart))],
+      phases = Array.from({ length: 4 }, () => chance() * Math.PI * 2),
+      wave = Math.PI / drift;
+    for (const kind of kinds)
+      if (!HABITS[kind]) throw new RangeError(`plantWall: there is no plant "${kind}". It is one of ${Object.keys(HABITS).join(', ')}.`);
+    // drifts: the plane is cut by two slow waves, so that patches of one kind lean and end nowhere in a line
+    const kindAt = (x, y) => {
+      const height = Math.sin(x * wave + phases[0] + 1.3 * Math.sin(y * wave * 0.8 + phases[1])) + Math.sin(y * wave * 1.2 + phases[2] + Math.sin(x * wave * 0.6 + phases[3])); // prettier-ignore
+      return kinds[Math.min(kinds.length - 1, Math.floor(((height + 2) / 4) * kinds.length))];
+    };
+    within(into, 'cloth', own, builder => metalBench(builder, own, board).casing([-wide / 2, 0, 0], [wide / 2, high, 0.03]));
+    within(into, 'leaf', own, builder => {
+      for (let row = 0; row < up; row++)
+        for (let column = 0; column < across; column++) {
+          const x = ((column + 0.5 + (row % 2 ? 0.25 : -0.25)) / across - 0.5) * wide + (chance() - 0.5) * apart * 0.5,
+            y = ((row + 0.5) / up) * high + (chance() - 0.5) * apart * 0.4;
+          if (chance() > full) continue;
+          const habit = HABITS[kindAt(x + (chance() - 0.5) * drift * 0.25, y)],
+            vigour = grown * (0.75 + 0.5 * chance()) * (detail ? apart / APART[0] : 1) ** 0.7,
+            count = detail ? Math.ceil(habit.leaves / 2) : habit.leaves,
+            tone = pickR(chance, tones ? [tones].flat() : habit.tones);
+          for (let i = 0; i < count; i++) {
+            const long = habit.long * vigour * (0.75 + 0.5 * chance()),
+              aside = ((i + 0.5) / count - 0.5) * 2 * habit.spread + (chance() - 0.5) * 0.4,
+              lift = habit.rise * (0.5 + 0.7 * chance()),
+              [sin, cos] = [Math.sin(aside), Math.cos(aside)],
+              // out of the board and to its side, up at first and down at its end; within the wall's sides
+              spine = ALONG.map(([share]) => [
+                Math.min(wide / 2, Math.max(-wide / 2, x + sin * long * share)),
+                Math.max(0.01, y + long * (lift * Math.sin(share * 2.4) - habit.hang * share * share * 0.7)),
+                0.03 + (0.25 + 0.75 * cos) * long * share * 0.8,
+              ]);
+            leaf(builder, spine, [cos, 0, -sin * 0.4], long * habit.half, C(tone, 0.14, chance));
+          }
+        }
+    });
+    return { middle: standAt(own, [0, high / 2, 0.15], wide, 0.3) };
+  },
+);
+
+// A leaf of two pieces, seen from before: dark where it comes out of the others, light at its tip; it faces out and a little up, as what the light falls on.
+function leaf(builder, spine, across, half, tone) {
+  const sides = spine.map((point, i) => [-1, 1].map(side => point.map((value, k) => value + side * across[k] * half * ALONG[i][1])));
+  for (let i = 0; i + 1 < sides.length; i++) {
+    const [[lowLeft, lowRight], [tipLeft, tipRight]] = [sides[i], sides[i + 1]],
+      rise = spine[i + 1].map((value, k) => value - spine[i][k]),
+      facing = [
+        across[1] * rise[2] - across[2] * rise[1],
+        across[2] * rise[0] - across[0] * rise[2],
+        across[0] * rise[1] - across[1] * rise[0],
+      ],
+      turned = facing[2] < 0 ? -1 : 1,
+      long = Math.hypot(...facing) || 1,
+      out = facing.map((value, k) => (value * turned) / long + [0, 0.35, 0.5][k]),
+      size = Math.hypot(...out),
+      normal = out.map(value => value / size),
+      [low, tip] = [dim(tone, i ? 0.95 : 0.42), dim(tone, i ? 1.2 : 0.95)],
+      corners = [
+        [lowLeft, low],
+        [lowRight, low],
+        [tipRight, tip],
+        [tipLeft, tip],
+      ];
+    for (const k of [0, 1, 2, 0, 2, 3, 0, 2, 1, 0, 3, 2]) builder.raw(...corners[k][0], ...normal, ...corners[k][1]);
+  }
+}
