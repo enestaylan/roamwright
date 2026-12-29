@@ -454,6 +454,7 @@ What everything is made of and moved by: skin, stone, cloth, wood, water, light;
 - [thousands of still things whose places are worked out once](motion-bodies.md#thousands-of-still-things-whose-places-are-worked-out-once): `trackWorldMatrices`
 - [to add, turn and cross points held as three numbers in a row, without Three.js](math-numbers.md#to-add-turn-and-cross-points-held-as-three-numbers-in-a-row-without-threejs): `cross`
 - [to be told what is wrong in a film I wrote as data](runtime-films.md#to-be-told-what-is-wrong-in-a-film-i-wrote-as-data): `filmLength`
+- [to be told which shape's numbers are gone from the page, and how they are kept, instead of an error about null](geometry-meshes.md#to-be-told-which-shapes-numbers-are-gone-from-the-page-and-how-they-are-kept-instead-of-an-error-about-null): `numbersOf`
 - [to find what stands near a place without looking at everything](math-plane.md#to-find-what-stands-near-a-place-without-looking-at-everything): `cellKey`
 - [to find where a coast or a field's edge runs dead straight and looks drawn by hand](geometry-ground.md#to-find-where-a-coast-or-a-fields-edge-runs-dead-straight-and-looks-drawn-by-hand): `traceZero`
 - [to free the memory of a place that the visitor has left](rendering-gpu.md#to-free-the-memory-of-a-place-that-the-visitor-has-left): `markSharedGeometry`
@@ -2734,7 +2735,7 @@ What stands round the world on the screen: its keys, its search, its panels.
 - [geometry/land, m-r](geometry-land-m-r.md): 22 components, 0 other modules
 - [geometry/machines](geometry-machines.md): 7 components, 4 other modules
 - [geometry/maps](geometry-maps.md): 11 components, 5 other modules
-- [geometry/meshes](geometry-meshes.md): 23 components, 0 other modules
+- [geometry/meshes](geometry-meshes.md): 24 components, 0 other modules
 - [geometry/people, a-f](geometry-people-a-f.md): 40 components, 67 other modules
 - [geometry/people, s-z](geometry-people-s-z.md): 18 components, 18 other modules
 - [geometry/people, g-l](geometry-people-g-l.md): 33 components, 38 other modules
