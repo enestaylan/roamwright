@@ -4,6 +4,7 @@ export { computeInstancedBox, computeInstancedSphere } from './instanced-bounds.
 export { TILE_POINTS, TILE_TRIANGLES } from '../../geometry/meshes/triangle-tiles.js';
 export { tileGeometry, tiledMesh, tileInstances, tileMeshes, tileMeshesPaced } from './frustum-tiles.js';
 export { scatterInstances, scatterTreeGrove, scatterTrees, scatterTussocks } from './scatter-instances.js';
+export { createTreeImpostorBatch, createTreeImpostorMaterial } from './tree-impostor.js';
 export { bakeTreeImpostorRow } from './tree-impostor-row.js';
 export { createTreeImpostorAtlas, treeImpostorAtlasBakedBy, treeImpostorAtlasOfRows } from './tree-impostor-atlas.js';
 export { batchCells, reserveCellBatch } from './cell-batch.js';

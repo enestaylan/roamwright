@@ -11889,7 +11889,7 @@ isFree(0, 8); // false: on the road
 isFree(-40, 60); // true
 ```
 
-**Gives back:** Whether a place is clear. **Shown by:** [times-square/towers.js](../../examples/times-square/towers.js).
+**Gives back:** Whether a place is clear. **Shown by:** [bilkent/around/country.js](../../examples/bilkent/around/country.js), [times-square/towers.js](../../examples/times-square/towers.js).
 
 ## To move the parts of a machine or a vehicle that I draw myself
 
