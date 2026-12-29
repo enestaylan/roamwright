@@ -18,7 +18,7 @@ const KERB = 0.15, // metres the pavements lie over the roadways
 
 const at = (kind, rows, more) => rows.map(([x, z, yaw = EAST, own]) => ({ kind, x, z, yaw, ...more, ...own }));
 
-const BENCHES = at('wedgeBench', [[0, -27.8], [13, -56.6, EAST, { long: 11 }], [-20.6, 62, EAST, { long: 12 }], [-48, 107], [-32.6, 101, EAST, { long: 8 }], [53.4, -117.2, EAST, { long: 8 }], [45, -110.6, EAST, { long: 9 }], [37.4, -114.6, EAST, { long: 8 }]]), // prettier-ignore
+const BENCHES = at('wedgeBench', [[0, -27.8], [13, -56.6, EAST, { long: 11 }], [7.6, -61.2, EAST, { long: 9 }], [-20.6, 62, EAST, { long: 12 }], [-48, 107, EAST, { long: 13 }], [-32.6, 101, EAST, { long: 9 }], [53.4, -117.2, EAST, { long: 8 }], [45, -110.6, EAST, { long: 9 }], [37.4, -114.6, EAST, { long: 8 }]], { paint: 0x57514f }), // prettier-ignore
   STAIR = { kind: 'subwayStair', x: -62.4, z: 93, y: KERB, yaw: EAST, name: NAMES.stair },
   BOXES = [[28.6, -81.4, -0.5], [15.2, -71, 2.6], [-55.4, 79.6, WEST], [-66.8, 142.6, -0.5], [49.6, -69.6, WEST], [41.4, -56, WEST], [11, 1, WEST], [-12.4, -10.6, 2.6]], // prettier-ignore
   PILLARS = [[34.6, -83.8], [21.6, -66], [-5.4, -12.4], [-3.4, 19.6], [-29.6, 65.4], [-41.6, 88.2], [-79, 122, WEST], [58, -84, WEST]]; // prettier-ignore

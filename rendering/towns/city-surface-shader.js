@@ -230,7 +230,7 @@ const grounds = /* glsl */ `
     float strip = floor(q.x / 0.305), begun = cityHash(vec2(strip, seed + 5.0));
     vec2 size = vec2(0.305, 1.07 + 0.76 * step(0.5, fract(begun * 7.0))), c = vec2(q.x / size.x, q.y / size.y + begun * 3.0), id = floor(c), f = fract(c);
     float joint = cityJoints(f, size, 0.0035, pixel), h = cityHash(id + seed), far = smoothstep(0.3, 1.0, pixel / size.x);
-    tone *= mix((h < 0.44 ? 0.56 : 1.0) * (0.9 + 0.22 * fract(h * 13.0)), 0.8, far) * (0.8 + 0.36 * broad.r) * (0.86 + 0.26 * mid.r) * (0.9 + 0.2 * fine.g) * (1.0 - 0.6 * joint);
+    tone *= mix((h < 0.44 ? 0.78 : 1.0) * (0.94 + 0.12 * fract(h * 13.0)), 0.9, far) * (0.8 + 0.36 * broad.r) * (0.86 + 0.26 * mid.r) * (0.9 + 0.2 * fine.g) * (1.0 - 0.6 * joint);
     float coin = step(0.8, fract(h * 29.0)) * (1.0 - smoothstep(0.02, 0.021 + pixel, length((f - vec2(0.5, 0.15 + 0.7 * fract(h * 41.0))) * size))) * (1.0 - far);
     body = mix(body * tone, vec3(0.17, 0.168, 0.164) * (0.7 + 0.5 * fract(h * 53.0)), coin * 0.85); tone = vec3(1.0); cityMetal = coin * 0.45; relief = (1.0 - joint) * (0.9 + 0.1 * fine.g); cityRough = mix(0.8, 0.62, coin); cityStands = 0.005;
   } else if (${is('grate')}) {

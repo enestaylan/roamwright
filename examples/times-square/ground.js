@@ -10,7 +10,7 @@ import { isOnFoot } from './streets.js';
 import { houses } from './towers.js';
 
 const RISE = 0.15, // metres of a kerb
-  ALONG = -0.506, // radians: the way the city's grid is turned
+  ALONG = 0.506, // across the avenue, east and south, so the long joints follow it
   PAVEMENT = { rise: RISE, group: 'pavement', wear: 0.6, turn: ALONG },
   CORNER = 6, // metres over which a kerb goes round a corner
   NOSE = 0.03, // metres its edge has been rounded off by wheels and feet
@@ -134,7 +134,7 @@ export const ground = {
       ...PAVEMENT,
       points: kerbOf(line),
       surface: 'precast',
-      colour: 0x7a7a78,
+      colour: 0x827f79,
       edge: { width: 0.18, colour: 0x8f8d88, nose: NOSE },
     })),
     ...roadMarks([
