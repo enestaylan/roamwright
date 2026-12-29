@@ -176,7 +176,23 @@ const midOf = ([[ax, az], [bx, bz]]) => [(ax + bx) / 2, (az + bz) / 2],
 function coatsOf(room, stuff, foot, top) {
   const dado = room.over ? null : stuff.dado,
     band = dado ? Math.min(top, room.y + (dado.high ?? 1.1)) : foot;
-  return { dado, band, coats: [...(dado ? [{ ...stuff, ...dado, up: [foot, band] }] : []), { ...stuff, up: [band, top] }] };
+  const coats = [];
+  // Cut the seams into the finish itself so they follow the returns and never fight a second face.
+  const finish = (coat, low, high) => {
+    const { joints } = coat;
+    if (joints) {
+      const { every = 0.6, high: width = 0.012 } = joints;
+      if (!(every > width && width >= 0.002)) throw new RangeError('Wall joints need a gap of at least 2 mm, less than their spacing');
+      for (let y = low + every; y < high; y += every) {
+        coats.push({ ...coat, up: [low, y - width] }, { ...coat, ...joints, up: [y - width, y] });
+        low = y;
+      }
+    }
+    coats.push({ ...coat, up: [low, high] });
+  };
+  if (dado) finish({ ...stuff, ...dado }, foot, band);
+  finish(stuff, band, top);
+  return { dado, band, coats };
 }
 
 // Where two plain walls of a room meet and stand out into it, with nothing let into them there: the edge, and how the left and the right of them look.

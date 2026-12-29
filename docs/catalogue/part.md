@@ -10941,8 +10941,11 @@ update(1 / 60);
 
 ```js
 import { GeometryBuilder } from 'roamwright';
-import { lightCase } from 'roamwright/geometry/props/electric-parts.js';
+import { cordShade, lightCase } from 'roamwright/geometry/props/electric-parts.js';
 
+cordShade(new GeometryBuilder(), { shape: 'drum', wide: 0.92, high: 0.18, twin: true, diffuser: true }); // a gallery
+cordShade(new GeometryBuilder(), { shape: 'cone', drop: 0.4 }); // over a kitchen table
+cordShade(new GeometryBuilder(), { shape: 'bell', wide: 0.26, color: 0x586b5b, drop: 1.6 }); // a reading booth
 lightCase(new GeometryBuilder(), { wide: 0.6, deep: 0.6, front: 'slats' }); // an office's
 lightCase(new GeometryBuilder(), { wide: 0.18, deep: 1.5, front: 'tubes', tubes: 1, drop: 0.6 }); // a workshop's, on two wires
 ```

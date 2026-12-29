@@ -101,3 +101,18 @@ test('what is fixed to a wall keeps before it', () => {
       );
   }
 });
+
+test('a drum shade hangs by both rods and casts light at its diffuser', () => {
+  const options = { shape: 'drum', wide: 1, high: 0.2, drop: 1.3, twin: true, diffuser: true, y: 4, lit: true };
+  const { room, joints } = lit('shadeLamp', options);
+  const [[, height]] = flamesOf(joints);
+  near(height, 2.506);
+  const top = [];
+  for (const builder of Object.values(room.B)) {
+    for (let i = 0; i < builder.count; i += 3) if (builder.positions[i + 1] > 3.99) top.push(builder.positions[i] - 40);
+  }
+  for (const side of [-1, 1]) assert.ok(top.some(x => Math.abs(x - side * 0.1) < 0.01));
+  assert.ok(top.every(x => Math.abs(x) > 0.05));
+  assert.equal(lit('shadeLamp', { ...options, lit: false }).room.lamps.length, 0);
+  assert.throws(() => lit('shadeLamp', { ...options, shape: 'cone' }), /drum/);
+});

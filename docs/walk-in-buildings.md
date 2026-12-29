@@ -265,6 +265,8 @@ const storeys = [
 
 ## The small things of every room
 
+For level seams in a wall of boards, use `wall: { surface: 'wood', colour: 0xd3a16e, joints: { every: 0.6, high: 0.012, colour: 0x745132 } }`. Each joint takes the last `high` metres of a course. The courses begin at the floor and start again above a dado. Set `joints: null` on a plain dado. The narrow strips follow corners and stop at openings.
+
 A room that has only its tables and chairs looks like a model of itself. `style: { dressing: 'today' }` gives every room of a house what nobody tells of each: a switch beside its door, a plate with its number on the corridor's side, blinds of different lengths in its windows, radiators under them, sockets along its walls, a bin, a projector over the desks of a classroom, detectors, grilles and cameras under the ceilings, exit signs over the ways out, extinguishers and alarm boxes along the corridors. They go where the room's own doors, windows, walls, lamps and furniture leave room, the same each time.
 
 `'today'` is a list of rules (`DRESSINGS` in `geometry/premises/room-dressing.js`), and `'old'` another, with torches and curtains. A world gives its own list, or adds to one:
