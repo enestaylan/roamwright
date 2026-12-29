@@ -76,7 +76,7 @@ export default {
               { thing: 'openShelves', wide: 1.8, high: 1.3, places: [[4.4, 14.3, 0]] },
               { thing: 'books', y: 1.3, places: [[4, 14.32, 0], [4.8, 14.32, 0.2]] }, // prettier-ignore
               { thing: 'stool', high: 0.4, places: [[12.6, 14.6, 0], [13.2, 14.7, 0.4]] }, // prettier-ignore
-              { thing: 'wallClock', wide: 0.45, y: 2.2, places: [[14.95, 20, -Math.PI / 2]] },
+              { thing: 'wallClock', wide: 0.45, y: 2.2, places: [[14.846, 18.9, -Math.PI / 2]] },
               { thing: 'radiator', places: [[14.75, 24, -Math.PI / 2], [0.45, 22, Math.PI / 2], [0.45, 29, Math.PI / 2]] }, // prettier-ignore
               { thing: 'extinguisher', y: 0.45, places: [[1.4, 14.1, 0]] },
               { thing: 'rowedCarpet', places: [[7.6, 24.4, Math.PI + QIBLA]], wide: 9.4, deep: 16.8, cloth: GREEN },

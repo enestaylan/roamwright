@@ -2108,6 +2108,21 @@ earth.at(3); // the water stands three metres high
 
 **Gives back:** `take`, `mesh`, `ridges`, `at`.
 
+## A floor a few steps up within a room, with a low wall along its edge
+
+`readRaised` of `geometry/premises/raised-floor.js`. A part of a room that lies a few steps higher than the rest: a café behind a low wall, a dais, the front of a shop. Its top is of boards, its steps go up before its edge, and where the edge stands free a low wall or none runs along it, open at the steps. Worker-safe.
+
+```js
+import { raisedFloor, readRaised } from 'roamwright/geometry/premises/raised-floor.js';
+import { startRoom } from 'roamwright/geometry/rooms/room-frame.js';
+
+const room = startRoom('cafe', { x: 0, z: 0 }, { surfaces: ['wood', 'polished'] }),
+  told = readRaised({ area: [1.2, 0, 8, 6], steps: [{ at: [1.2, 3], wide: 1.8 }] }),
+  { floors, walls } = raisedFloor(room, told, [[[0, 0], [0, 6], [8, 6], [8, 0]]]);
+```
+
+**Gives back:** The same with each step's `from`, `out` and `many` worked out.
+
 ## A floor in stripes of two colours
 
 `stripedFloor` of `geometry/premises/floor-stripes.js`. A floor laid in bands of two stuffs by turns, stone or boards: which of its parts are of the one, and which of the other. The bands are counted from the plan's own middle, so that they run on from room to room. Worker-safe.
@@ -5300,7 +5315,7 @@ const court = bandedPaving({ at: [2, -10], bays: [4, 2], bay: [6, 5], band: 0.5,
 export const around = { aprons: court.aprons, things: [{ thing: 'column', y: -0.5, places: court.middles }] };
 ```
 
-**Gives back:** `middles` of the squares and `crossings` of the bands as `[x, z, 0]`, row by row; `size` is the whole's.
+**Gives back:** `middles` of the squares and `crossings` of the bands as `[x, z, 0]`, row by row; `size` is the whole's. **Shown by:** [bilkent/buildings/fc.js](../../examples/bilkent/buildings/fc.js).
 
 ## A square, a court or a walk on a slope, paved from steps to steps in level terraces
 
@@ -8878,7 +8893,7 @@ export const storeys = [
 ];
 ```
 
-**Gives back:** The same cuts with the rooms' own words. **Shown by:** [bilkent/buildings/ff.js](../../examples/bilkent/buildings/ff.js).
+**Gives back:** The same cuts with the rooms' own words. **Shown by:** [bilkent/buildings/fa.js](../../examples/bilkent/buildings/fa.js), [bilkent/buildings/fb.js](../../examples/bilkent/buildings/fb.js).
 
 ## Shaders all built behind the loading bar, and a few at a time after it
 

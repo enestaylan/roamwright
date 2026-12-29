@@ -3,7 +3,9 @@
  * @module
  */
 
-const { PI } = Math,
+const NORTH = Math.PI, // which way somebody looks
+  EAST = Math.PI / 2,
+  WEST = -Math.PI / 2,
   /** Open from one hour to another, people coming and going by little and little. */
   open = (from, to, share = 1) => [[from, 0], [from + 0.3, share], [to - 0.4, share], [to, 0]], // prettier-ignore
   /** A studio class before noon and one after it, with a few who stay between. */
@@ -15,9 +17,12 @@ const { PI } = Math,
   /** A canteen. */
   MEALS = [[8.5, 0], [9, 0.12], [11.3, 0.2], [12, 1], [13.4, 1], [14.2, 0.25], [17.2, 0.2], [18, 0.7], [19.4, 0.7], [20.2, 0.2], [22, 0]], // prettier-ignore
   QUEUES = [[8.4, 0], [8.6, 1], [20, 1], [20.6, 0]], // prettier-ignore
-  OFFICES = [[8.2, 0], [8.8, 1], [17.2, 1], [18, 0]], // prettier-ignore
   studio = (storey, room, share, hours = CLASS) => ({ storey, room, does: 'draw', seats: ['highStool'], share, hours });
 
+/**
+ * By house, and in a list of lists where a file holds two: classes at their tables and easels, coffee houses and canteens with their queues, exhibitions, games, whoever waits.
+ * @type {Object<string, object[] | object[][]>}
+ */
 export const SOUTH_INDOORS = {
   ff: [
     { storey: 1, room: 'hall', does: 'work', many: 1, seats: ['swivelChair'], hours: open(8, 23) },
@@ -64,7 +69,7 @@ export const SOUTH_INDOORS = {
     },
     { room: 'large', does: 'doze', seats: ['tubChair'], hours: open(12, 20) },
     { room: 'large', line: [[35.95, -25.3], [32, -25.3]], serves: 22, many: 6, hours: QUEUES }, // prettier-ignore
-    { room: 'large', does: 'make', spots: [[37.8, -25.3, -PI / 2], [37.8, -28, -PI / 2]], many: 2, hours: open(8, 20.8), busy: 20, minutes: [90, 240] }, // prettier-ignore
+    { room: 'large', does: 'make', spots: [[37.8, -25.3, WEST], [37.8, -28, WEST]], many: 2, hours: open(8, 20.8), busy: 20, minutes: [90, 240] }, // prettier-ignore
     { room: 'hall', does: 'wait', share: 0.6, hours: open(8.3, 21.5) },
     { room: 'court', does: 'look', share: 0.4, hours: open(9.5, 19) },
     { room: 'north1', does: 'make', share: 0.8, hours: CLASS },
@@ -155,19 +160,19 @@ export const SOUTH_INDOORS = {
       { room: 'servery', line: [[17.55, 36.2], [17.55, 40.4]], serves: 18, many: 5, hours: COFFEE }, // prettier-ignore
       {
         ...{ room: 'servery', does: 'make', many: 5, busy: 20, minutes: [90, 240], hours: open(8, 21) },
-        spots: [20.6, 23.2, 25.6, 27.8, 36.2].map(z => [15.75, z, PI / 2]),
+        spots: [20.6, 23.2, 25.6, 27.8, 36.2].map(z => [15.75, z, EAST]),
       },
       { does: 'pass', many: 26 },
     ],
     [
-      { room: 'books', does: 'look', many: 7, hours: open(9, 18.4), spots: [[25.6, 1.25, PI], [26.3, 1.3, PI], [32.8, 1.25, PI], [23.4, 7.2, -PI / 2], [23.4, 12.1, -PI / 2], [25.1, 12.6, PI], [32.7, 4.3, 0], [27.4, 6.4, PI], [30, 4.9, PI], [35.6, 16.5, 0]] }, // prettier-ignore
-      { room: 'books', does: 'make', many: 1, busy: 20, minutes: [90, 240], hours: open(8.8, 18.6), spots: [[38.55, 13.6, -PI / 2]] },
+      { room: 'books', does: 'look', many: 7, hours: open(9, 18.4), spots: [[25.6, 1.25, NORTH], [26.3, 1.3, NORTH], [32.8, 1.25, NORTH], [23.4, 7.2, WEST], [23.4, 12.1, WEST], [25.1, 12.6, NORTH], [32.7, 4.3, 0], [27.4, 6.4, NORTH], [30, 4.9, NORTH], [35.6, 16.5, 0]] }, // prettier-ignore
+      { room: 'books', does: 'make', many: 1, busy: 20, minutes: [90, 240], hours: open(8.8, 18.6), spots: [[38.55, 13.6, WEST]] },
       { room: 'books', line: [[36.75, 13.6], [35.6, 12.2]], serves: 30, many: 2, hours: open(9, 18.2) }, // prettier-ignore
       { does: 'pass', many: 4 },
     ],
   ],
   'sports-hall': [
-    { game: { court: { x: 13, z: 20.6, yaw: -PI / 2 }, many: 5, seed: 4, hours: [[9.6, 0], [9.7, 1], [12.4, 1], [12.5, 0], [13.6, 0], [13.7, 1], [21.4, 1], [21.5, 0]] } }, // prettier-ignore
+    { game: { court: { x: 13, z: 20.6, yaw: WEST }, many: 5, seed: 4, hours: [[9.6, 0], [9.7, 1], [12.4, 1], [12.5, 0], [13.6, 0], [13.7, 1], [21.4, 1], [21.5, 0]] } }, // prettier-ignore
     { room: 'court', does: { chat: 4, phone: 2, listen: 6 }, minutes: [10, 60], share: 0.14, hours: open(11, 21.4) },
     { room: 'entrance', does: 'work', many: 1, seats: ['swivelChair'], hours: open(8, 22) },
     { room: 'entrance', does: 'wait', share: 0.4, seats: ['paddedBench', 'tubChair'], hours: open(8.3, 21.6) },

@@ -45,6 +45,7 @@ const FRESH = 0.02, // metres a prism may rise over what is found and still be o
   DESK = { ahead: 0.45, low: 0.6, high: 1, near: 0.15 }, // metres before a seat its table is looked for, and between which heights
   BEFORE = 0.6, // metres kept free before a thing that stands where the plan has it
   IN_WALL = 0.4, // metres: how deep inside a wall a place may be told that is meant for the wall's face
+  OPEN_WAY = 3, // metres of a room's open side that stay free
   HANGS = 0.3, // metres over the floor from which a thing hangs and does not stand
   HAND = 0.1, // metres before and behind a wall that are its opening's
   LEAST = 1.2; // metres: in less nothing is furnished
@@ -129,6 +130,12 @@ function boxUpon({ area: [x0, z0, x1, z1], high, steps }, { yaw, y }) {
 const wayOf = ({ x, z, nx, nz, wide }) =>
   [[-1, -1], [-1, 1], [1, 1], [1, -1]].map(([u, v]) => [x + (v * nz * wide) / 2 + u * nx * STRIDE, z - (v * nx * wide) / 2 + u * nz * STRIDE]); // prettier-ignore
 
+// The way over an open side of a room, as that through a wide door in its middle.
+const overOpen = ({ from: [ax, az], to: [bx, bz] }) => {
+  const long = Math.hypot(bx - ax, bz - az) || 1;
+  return wayOf({ x: (ax + bx) / 2, z: (az + bz) / 2, nx: (bz - az) / long, nz: (ax - bx) / long, wide: Math.min(long, OPEN_WAY) });
+};
+
 // The floor under the things a plan has put down itself, and what whoever comes to them stands on.
 function* putDown({ things = [] }, list) {
   for (const { thing, places = [], y = 0, ...told } of things) {
@@ -144,11 +151,12 @@ function* putDown({ things = [] }, list) {
   }
 }
 
-// What of a room's floor is to stay free: its stairs, its columns, the way in at each door and the things that have their own places, as boxes of the frame it
+// What of a room's floor is to stay free: its stairs, its columns, the way in at each door and over each open side, and the things that have their own places, as boxes of the frame it
 // is furnished in.
-function takenIn({ doors }, room, { x, z, yaw }, list) {
+function takenIn({ doors, walls }, room, { x, z, yaw }, list) {
   const [cos, sin] = [Math.cos(yaw), Math.sin(yaw)],
-    ways = doors.filter(({ a, b }) => a === room.id || b === room.id).map(wayOf);
+    isOwn = ({ a, b }) => a === room.id || b === room.id,
+    ways = [...doors.filter(isOwn).map(wayOf), ...walls.filter(each => each.kind === 'open' && !each.falls && isOwn(each)).map(overOpen)];
   return [...room.taken, ...columnsOf(room).map(({ points }) => points), ...ways, ...putDown(room.told, list)].map(outline => {
     const corners = outline.map(([px, pz]) => [(px - x) * cos - (pz - z) * sin, (px - x) * sin + (pz - z) * cos]),
       [us, vs] = [corners.map(([u]) => u), corners.map(([, v]) => v)],

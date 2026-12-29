@@ -285,7 +285,7 @@ b.box(0, 2.4, 0, 4.4, 0.2, 3.4, [0.16, 0.1, 0.07]);
 const hut = b.mesh(new THREE.MeshStandardMaterial({ vertexColors: true }), scene);
 ```
 
-**Shown by:** [camps-and-villages.js](../../examples/camps-and-villages.js), [camps-longhouse.js](../../examples/camps-longhouse.js).
+**Shown by:** [bilkent/building.js](../../examples/bilkent/building.js), [camps-and-villages.js](../../examples/camps-and-villages.js).
 
 ## A name that is read near by and fades far off
 

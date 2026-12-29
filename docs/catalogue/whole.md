@@ -846,7 +846,7 @@ buildThing(into, 'table', { wide: 1.6, wood: 0x6b4a2c, legs: { shape: 'turned' }
 const table = into.build();
 ```
 
-**Gives back:** The joints of its parts, by which more can be set on it. **Shown by:** [camps-shelters.js](../../examples/camps-shelters.js), [istanbul-1580/plots.js](../../examples/istanbul-1580/plots.js).
+**Gives back:** The joints of its parts, by which more can be set on it. **Shown by:** [bilkent/building.js](../../examples/bilkent/building.js), [camps-shelters.js](../../examples/camps-shelters.js).
 
 ## A thing built from a few recipes, in a page that is not to load all of them
 
