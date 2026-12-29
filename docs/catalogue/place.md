@@ -2653,6 +2653,26 @@ crew.near; // some 3,000 triangles each; crew.far, forty
 
 **Gives back:** Arrays for `geometryOf`, in the boat's frame, her bow to -z, with the colours at their corners. **Shown by:** [istanbul-1580/worker.js](../../examples/istanbul-1580/worker.js).
 
+## Rows of trees, a belt of wood, a hedge or a rough verge along a road, a drive or a path
+
+`plantWays` of `geometry/plants/planted-ways.js`. What a road or a walk is planted with, set out by rule: rows of trees at a gardener's distance, deep belts of many kinds behind them, hedges, shrubs and unmown grass along the kerb. A row keeps to one kind for as long as it was planted at one time (`run`), a gap stands where a tree died, and no two trunks come nearer than either needs. It says only what stands where: `standPlaceTrees` (`rendering/plants/place-trees.js`) stands the trees, `createPlantBeds` (`rendering/plants/plant-beds.js`) the rest. Worker-safe.
+
+```js
+import { plantWays } from 'roamwright/geometry/plants/planted-ways.js';
+
+const plants = plantWays({
+  ways: [{ line: [[0, 0], [160, 0]], width: 7, plants: [
+    { kinds: ['lime', 'ash'], every: 6, run: 60, back: 3.4 }, // a row on either side
+    { kinds: ['blackPine', 'cedar', 'poplar'], every: 5, back: 9, deep: 14, side: 1, loose: 0.8 }, // a belt behind it
+    { kinds: ['clipped'], every: 1, back: 2.2, side: -1, isHedge: true, needs: 0.4 },
+  ] }],
+  seed: 5,
+});
+plants[0]; // { x, z, kind: 'lime', size, turn }
+```
+
+**Gives back:** `turn` about the vertical, for a hedge that of the way. **Shown by:** [bilkent/planting.js](../../examples/bilkent/planting.js).
+
 ## Seas, lakes, rivers and harbours that mirror what stands over them
 
 `createMirroredWaters` of `rendering/mirrors/mirrored-waters.js`. The waters a planar reflection is offered, of a whole land or of a single coast: how each is sampled (`planar-water-bodies.js`), from how far and how high its reflection still counts, and what it is weighed by against the others in view. Hand it the reflection's own `registerWater`; from then on the mirror belongs, frame by frame, to the water that fills most of the view.

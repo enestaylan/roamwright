@@ -25,6 +25,7 @@ import { carsInBays, solidsOfCars } from 'roamwright/rendering/vehicles/street-t
 import { standPerson } from 'roamwright/rendering/people/standing-person.js';
 import { createStatue } from 'roamwright/rendering/people/statue.js';
 import { awakeAt } from 'roamwright/rendering/towns/city-glass.js';
+import { putUnderLamps } from 'roamwright/rendering/light/lamp-light.js';
 import { laySlopingStreets } from 'roamwright/rendering/towns/street-heights.js';
 import { lightStreets } from 'roamwright/rendering/towns/street-light-map.js';
 import { createBasinMirror } from 'roamwright/rendering/water/basin-mirror.js';
@@ -114,12 +115,18 @@ function build(world) {
   quarters.castShadow = false; // a kilometre off
   group.add(quarters);
   group.add(createFlowerBeds(flowersAt(land.groundAt)).mesh);
-  group.add(createStrewnPaving({ ...strewnThere(), groundAt: land.groundAt, isOpen: isTrodden(land) }).group);
+  const byLamps = material => putUnderLamps(material, kit.uniforms);
+  group.add(createStrewnPaving({ ...strewnThere(), lit: byLamps, groundAt: land.groundAt, isOpen: isTrodden(land) }).group);
   group.add(
-    createStrewnPaving({ ...strewnByRoads(), ...BY_ROADS, groundAt: land.groundAt, isOpen: (x, z) => land.surfaceAt(x, z) === 'asphalt' })
-      .group,
+    createStrewnPaving({
+      ...strewnByRoads(),
+      ...BY_ROADS,
+      lit: byLamps,
+      groundAt: land.groundAt,
+      isOpen: (x, z) => land.surfaceAt(x, z) === 'asphalt',
+    }).group,
   );
-  group.add(createStrewnPaving({ ...weedsByRoads(), ...BY_ROADS, groundAt: land.groundAt }).group);
+  group.add(createStrewnPaving({ ...weedsByRoads(), ...BY_ROADS, lit: byLamps, groundAt: land.groundAt }).group);
   // the pool's leaves lie on its water
   const pool = ground.basins[0],
     inPool = readMapLine(WATERS.square);

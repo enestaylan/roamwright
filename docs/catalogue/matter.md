@@ -802,7 +802,7 @@ const groundAt = (x, z) => 30 * fbm(x / 100, z / 100, 4, 7);
 const grainAt = (u, v) => tfbm(u, v, 8, 3, 11);
 ```
 
-**Shown by:** [galata-ground/ground.js](../../examples/galata-ground/ground.js), [stage.js](../../examples/stage.js).
+**Shown by:** [bilkent/planting.js](../../examples/bilkent/planting.js), [galata-ground/ground.js](../../examples/galata-ground/ground.js).
 
 ## How a vehicle lies on its way, on slopes and round bends
 
@@ -1709,6 +1709,8 @@ const trees = [{ x: 3, z: 1, r: 0.4 }, { x: 40, z: 9, r: 0.6 }],
 near.some(2, 1, 1, () => true); // whether one stands within a metre
 ```
 
+**Shown by:** [bilkent/planting.js](../../examples/bilkent/planting.js).
+
 ## Whether a place lies in any of a town's houses, blocks or squares, asked thousands of times
 
 `createOutlineField` of `math/plane/outline-field.js`. Which of many outlines a place lies in: the houses of a town, the blocks and squares of a map. Asked of each outline in turn, a town of two hundred houses takes a crowd's planning most of a second; here only those near by are asked.
@@ -1721,7 +1723,7 @@ over(5, 5); // 0: the first of them
 over(20, 5); // -1: none
 ```
 
-**Gives back:** The number of the first outline that the place lies in, -1 for none. **Shown by:** [times-square/ground.js](../../examples/times-square/ground.js), [times-square/horizon.js](../../examples/times-square/horizon.js).
+**Gives back:** The number of the first outline that the place lies in, -1 for none. **Shown by:** [bilkent/planting.js](../../examples/bilkent/planting.js), [times-square/ground.js](../../examples/times-square/ground.js).
 
 ## Whether the page is on a phone, asked once
 

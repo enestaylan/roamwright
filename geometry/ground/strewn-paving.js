@@ -123,8 +123,8 @@ export function strewPaving({ groundAt, isOpen = () => true, leaves = [], kerbs 
         [bend, end] = [long * sin(lean) * 0.4, long * sin(lean)],
         [knee, top] = [long * cos(lean * 0.55) * 0.62, long * cos(lean)],
         light = 0.75 + 0.5 * random(),
-        root = own.map(value => value * light * 0.5),
-        tip = own.map(value => value * light * 1.15),
+        root = own.map(value => value * light * 0.75),
+        tip = own.map(value => value * light * 1.55),
         at = (out, side, up) => [x + u * out - w * side, y + up, z + w * out + u * side];
       things.lay(
         [at(0.004, -broad, 0), at(0.004, broad, 0), at(bend, -broad, knee), at(bend, broad, knee), at(end, 0, top)],

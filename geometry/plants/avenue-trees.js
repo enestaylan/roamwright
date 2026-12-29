@@ -11,7 +11,6 @@
  * ```
  *
  * @level whole
- * @need poplars, limes, chestnuts and plum trees along a road, a drive or a field's edge
  * @module
  */
 import { BARKS } from './bark-atlas.js';

@@ -319,12 +319,12 @@ In `createWorld`, each by its name: `false` for none, an object of these options
 
 `growGrass` of `rendering/plants/grass-about.js`.
 
-| Option    | What it is                                                                                                                    |
-| --------- | ----------------------------------------------------------------------------------------------------------------------------- |
-| `flowers` | What flowers where it is `damp`, `fair` and `dry`, by the names of `HERBS`; null for none; what the country has unless given. |
-| `reach`   | How many times as far as usual each ring of it stands, from the inmost.                                                       |
-| `clearAt` | Where grass may stand: not on a road that was laid, nor in a house.                                                           |
-| `seed`    | Other grass; the world's own unless given.                                                                                    |
+| Option    | What it is                                                                                                                                   |
+| --------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| `flowers` | What flowers where it is `damp`, `fair`, `dry` and `left` unmown, by the names of `HERBS`; null for none; what the country has unless given. |
+| `reach`   | How many times as far as usual each ring of it stands, from the inmost.                                                                      |
+| `clearAt` | Where grass may stand: not on a road that was laid, nor in a house.                                                                          |
+| `seed`    | Other grass; the world's own unless given.                                                                                                   |
 
 ### people
 

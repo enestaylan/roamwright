@@ -37,9 +37,11 @@ const padded = color => {
  * @param {object} o As `strewPaving` takes it, or `strewn`, what it gave back (a worker may have made it).
  * @param {number} [o.square=0] Metres of the squares it is drawn in, for what lies over a wide place; 0 draws it as one.
  * @param {number} [o.seenTo=Infinity] And how far off such a square is still drawn, metres from its middle.
+ * @param {(material: THREE.Material) => THREE.Material} [o.lit] What puts its things under the lamps of a street, so that they are not black there by night: `putUnderLamps`
+ *   (rendering/light/lamp-light.js) with the town's uniforms.
  * @returns {{ group: THREE.Group, count: number, dispose: () => void }} `count` is how many things lie there.
  */
-export function createStrewnPaving({ strewn, square = 0, seenTo = Infinity, ...o }) {
+export function createStrewnPaving({ strewn, square = 0, seenTo = Infinity, lit = material => material, ...o }) {
   const { things, films, count } = strewn ?? strewPaving(o),
     group = new THREE.Group(),
     held = [];
@@ -51,7 +53,7 @@ export function createStrewnPaving({ strewn, square = 0, seenTo = Infinity, ...o
     held.push(mesh);
   }
   if (things.index.length) {
-    const material = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.85, side: THREE.DoubleSide });
+    const material = lit(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.85, side: THREE.DoubleSide }));
     for (const { x = 0, z = 0, ...part } of square ? inSquares(things, square) : [things]) {
       const mesh = new THREE.Mesh(shapeOf(part, 3), material);
       mesh.receiveShadow = true;
