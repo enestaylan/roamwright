@@ -97,6 +97,16 @@ export const TITLE_CSS = `
   object-fit: cover;
   object-position: var(--tt-picture-at, 50% 50%);
 }
+/* an upright page with a picture of its own: the words stand in its sky, and what it is of stands whole under them */
+@media (max-aspect-ratio: 3/4) {
+  body:not(.turned) .tt-page:has(.tt-picture source) {
+    --tt-pad: 9vh;
+    justify-content: flex-start;
+  }
+  body:not(.turned) .tt-picture source + img {
+    object-position: var(--tt-picture-at-tall, 50% 100%);
+  }
+}
 .tt-picture::after {
   content: '';
   position: absolute;
