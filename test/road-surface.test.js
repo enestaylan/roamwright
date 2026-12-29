@@ -37,6 +37,18 @@ test('a road bends as it is driven, no further from its line than it may, and ke
   assert.ok(bendOf({ width: 8 }) > bendOf({ width: 3 }) && bendOf({ width: 3, bend: 4 }) === 4);
 });
 
+test('an island between two carriageways stays, also where roads cross it at both its ends', () => {
+  const lane = z => ({ line: [[-70, z], [70, z]], width: 7, isOneWay: true }), // prettier-ignore
+    over = x => ({ line: [[x, 0], [x, 9.1]], width: 7 }), // prettier-ignore
+    { kerbs } = roadSurface({ roads: [lane(0), lane(9.1), over(-50), over(50)] }),
+    isOnRoad = coveredBy(kerbs),
+    islands = kerbs.filter(kerb => polygonArea(kerb) < 0),
+    long = Math.max(...islands.map(kerb => Math.max(...kerb.map(([x]) => x)) - Math.min(...kerb.map(([x]) => x))));
+  for (const x of [-40, 0, 40]) assert.ok(!isOnRoad(x, 4.55), `asphalt in place of the island at ${x}`);
+  assert.ok(long > 86, `only ${long.toFixed(1)} m of it are left`);
+  assert.ok(isOnRoad(-50, 4.55) && isOnRoad(50, 4.55), 'one drives across at both ends');
+});
+
 test('roads that go on in one another are one chain, and a side road is another', () => {
   const chains = chainRoads([
     { line: [[0, 0], [10, 0]] }, // prettier-ignore
