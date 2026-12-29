@@ -91,7 +91,6 @@ test('what puts its points in the world itself says where, so that the lamps kno
     read = shader.vertexShader.indexOf('vStands = STANDS_IN_WORLD;');
   assert.ok(said > shader.vertexShader.indexOf('vec3 impWorldPos ='), 'said where it is known');
   assert.ok(read > said, 'and read after that');
-  assert.match(shader.vertexShader, /vTurned = TURNED_IN_WORLD;[^}]*\}\s*$/, 'at the end of the shader');
 });
 
 test('a world has lamps where it asks for them, dark by day and lit by night, and nobody walks through a post', async () => {

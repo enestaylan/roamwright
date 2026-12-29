@@ -107,20 +107,18 @@ export function standUnderLamps(
     ...(amongShops && { uGlowColours, uSpill }),
     ...(uScreenLight && { uScreenLight, uScreenLightRect, uScreenLightGrid }),
   });
-  // Last of all, as a shader may put its points in the world itself and leave out what others do on the way. It then says where, as
-  // STANDS_IN_WORLD and TURNED_IN_WORLD (tree-impostor.js): with neither, no light is known, not even that there is none.
+  // A shader that puts its points in the world itself says where, as STANDS_IN_WORLD and TURNED_IN_WORLD, and keeps the place of the line
+  // below (tree-impostor.js): with neither, no light is known, not even that there is none.
   shader.vertexShader = shader.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vStands, vTurned;').replace(
-    /\}\s*$/,
-    /* glsl */ `
+    /#include <project_vertex>|\/\/ stands in the world/,
+    /* glsl */ `$&
 #ifdef STANDS_IN_WORLD
-  vStands = STANDS_IN_WORLD;
-  vTurned = TURNED_IN_WORLD;
+        vStands = STANDS_IN_WORLD;
+        vTurned = TURNED_IN_WORLD;
 #else
-  vStands = (${world} * vec4(transformed, 1.0)).xyz;
-  vTurned = mat3(${world}) * objectNormal;
-#endif
-}
-`,
+        vStands = (${world} * vec4(transformed, 1.0)).xyz;
+        vTurned = mat3(${world}) * objectNormal;
+#endif`,
   );
   const night = /uniform[^;]*\buNight\b/.test(shader.fragmentShader) ? '' : ' uniform float uNight;';
   shader.fragmentShader = shader.fragmentShader

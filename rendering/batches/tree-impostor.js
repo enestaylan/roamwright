@@ -196,7 +196,9 @@ export function createTreeImpostorMaterial(atlas, options = {}) {
           gl_Position = vec4(2.0, 2.0, 2.0, 1.0);
         }
 #define STANDS_IN_WORLD impWorldPos
-#define TURNED_IN_WORLD worldFwd`,
+#define TURNED_IN_WORLD worldFwd
+// stands in the world
+`,
       )
       .replace(
         '#include <worldpos_vertex>',

@@ -83,9 +83,10 @@ export function heightAt(x, z) {
 }
 
 /**
- * Lays what lies beyond the near land: Pera, the old city, and Asia in the haze.
+ * Lays what lies beyond the near land: Pera, the old city, and Asia in the haze. It lies under the near land but for the last cell of it, so that the two
+ * meet at the edge and nothing of it shows on the quay.
  *
  * @param {import('three').Object3D} parent
  * @returns {import('three').Mesh}
  */
-export const layFarLands = parent => layFarLand({ parent, heightAt: landAt, near: SIZE / 2 - 40, ...FAR, seed });
+export const layFarLands = parent => layFarLand({ parent, heightAt: landAt, near: SIZE / 2 - FAR.size / FAR.cells, ...FAR, seed });
