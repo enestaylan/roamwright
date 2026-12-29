@@ -1,6 +1,6 @@
 /**
- * The graduate's place beside the statue, and what he looks at from there while nobody is near: the stairs to the library, the ways that come in from either side,
- * and the fronts over them.
+ * The graduate's place beside the statue, and what he looks at from there while nobody is near: where people come across the square to him, and the fronts of
+ * the faculties beyond it. All of it lies before him, since nobody looks round behind them.
  * @module
  */
 import { createGraduate } from './graduate.js';
@@ -12,15 +12,16 @@ export const graduateStands = {
   make: bodies => createGraduate({}, { bodies }),
   at: spots['statue-man'],
   high: 1.95,
+  lamps: { beside: [{ x: -26, y: 3.6, z: 24.2, light: 16 }] }, // the bowl on its post at his left
   heeds: {
     seed: 0.37,
     near: 4,
-    smile: 0.6,
+    smile: 0.85,
     sights: [
-      { x: -28, y: 2.2, z: -8 },
-      { x: -47, y: 1.6, z: 12 },
-      { x: -14, y: 1.6, z: 15 },
-      { x: -30, y: 9, z: -30 },
+      { x: -13, y: 1.6, z: 28 },
+      { x: -22, y: 1.6, z: 48 },
+      { x: 8, y: 8, z: 90 },
+      { x: 58, y: 9, z: 58 },
     ],
   },
 };
