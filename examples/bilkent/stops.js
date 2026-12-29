@@ -6,10 +6,11 @@ import { readMapLine } from 'roamwright/geometry/maps/map-features.js';
 import { STOP_FORM, buildStop, stopPlaces } from 'roamwright/geometry/towns/street-stop.js';
 import { ROADS } from './data/map.js';
 
-const lineOf = i => readMapLine(ROADS[i].line);
-
 /** The way the shuttle goes round, `[x, z]`: down past the library, round by the rectorate and back up past the car parks. */
-export const RING = [...lineOf(52), ...lineOf(50), [-12.7, -259.1], ...lineOf(6), ...lineOf(53)];
+export const RING = ROADS.filter(road => road.ring)
+  .sort((a, b) => a.ring - b.ring)
+  .flatMap(road => readMapLine(road.line))
+  .filter(([x, z], i, line) => !i || x !== line[i - 1][0] || z !== line[i - 1][1]);
 
 const TUNUS = '-64.4,-44.1',
   STOPS_ON_RING = `${TUNUS} -128.2,-34.1 2.4,-223.6 -17.7,-223.6 -186.6,-48.8 -2.3,-153.9`,

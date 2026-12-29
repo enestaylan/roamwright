@@ -19,7 +19,7 @@ export const CREDITS = [
   },
 ];
 
-/** Roads; `isLane` for a service lane, `isOneWay` for one of two carriageways. */
+/** Roads; `isLane` for a service lane, `isOneWay` for one of two carriageways, `ring` for the order of the shuttle circuit. */
 export const ROADS = [
   ...AVENUE.map(road => ({ ...road, isAvenue: true })),
   {
@@ -42,6 +42,7 @@ export const ROADS = [
     name: 'Prof. Dr. İlber Ortaylı Caddesi',
     width: 7,
     isOneWay: true,
+    ring: 3,
     line: '-12.7,-259.1 -12.9,-199.5 -13.8,-139.3 -18.5,-119 -21.5,-110.9',
   },
   {
@@ -144,18 +145,20 @@ export const ROADS = [
   { width: 6, line: '13.9,-262.5 10.9,-260.2 6.9,-259 -3.4,-259.3' },
   { name: '1609. Sokak', width: 6, isOneWay: true, line: '-0.8,-409.4 -3.6,-413.7 -4.6,-418.5 -3,-424' },
   { width: 6, isOneWay: true, line: '-10.3,-413.4 -3,-424 3.2,-432.1' },
-  { name: 'Prof. Dr. İlber Ortaylı Caddesi', width: 7, isOneWay: true, line: '-5.2,-119.5 -3.9,-199.6 -3.4,-259.3' },
+  { name: 'Prof. Dr. İlber Ortaylı Caddesi', width: 7, isOneWay: true, ring: 2, line: '-5.2,-119.5 -3.9,-199.6 -3.4,-259.3' },
   { name: '1609. Sokak', width: 6, isOneWay: true, line: '-10.3,-413.4 -0.8,-409.4' },
   {
     name: 'Prof. Dr. İlber Ortaylı Caddesi',
     width: 7,
     isOneWay: true,
+    ring: 1,
     line: '-166.9,337.9 -171.2,326.8 -176.4,310 -189.7,209.6 -191.9,194.1 -200.9,131.9 -206.9,90.3 -220.2,-2.1 -219.8,-13.5 -217.2,-21.8 -212.7,-27.1 -205.8,-31.6 -198.2,-33.4 -118.7,-38.4 -107.5,-40 -101.5,-41.1 -82.7,-47.4 -62.5,-52.8 -46.5,-58.6 -36.4,-64.4 -28.9,-71 -24.8,-74.7 -20.4,-79.5 -17,-83.5 -11.2,-93.5 -7.7,-104.3 -5.2,-119.5',
   },
   {
     name: 'Prof. Dr. İlber Ortaylı Caddesi',
     width: 7,
     isOneWay: true,
+    ring: 4,
     line: '-21.5,-110.9 -27.7,-98.4 -33.6,-90.9 -38.5,-84.7 -40.7,-82.5 -48.7,-74.5 -61.8,-66 -75.8,-59.8 -91.4,-55.3 -112.7,-50.6 -133.9,-47.7 -191.3,-42.1 -204.4,-39.4 -215.2,-35.2 -221.1,-31.1 -226,-24.5 -228.7,-17.9 -229.6,-10.8 -228.9,-1.9 -182.1,328.5 -179.5,344.4',
   },
   { name: 'Prof. Dr. İlber Ortaylı Caddesi', width: 7, isOneWay: true, line: '-23.3,-412.6 -19.2,-395.7 -15.7,-362.4 -12.7,-259.1' },

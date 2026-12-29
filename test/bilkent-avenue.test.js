@@ -5,9 +5,10 @@ import { test } from 'node:test';
 import { plans } from '../examples/bilkent/buildings.js';
 import { AVENUE } from '../examples/bilkent/data/avenue.js';
 import { campusGround } from '../examples/bilkent/ground.js';
+import { RING, STOPS } from '../examples/bilkent/stops.js';
 import { layCountry } from '../geometry/ground/laid-country.js';
 import { readMapLine } from '../geometry/maps/map-features.js';
-import { placesAlong } from '../math/plane/along-line.js';
+import { nearestOnLine, placesAlong } from '../math/plane/along-line.js';
 
 const ground = campusGround(plans),
   land = layCountry(ground),
@@ -57,4 +58,21 @@ test('the two approaches above Engineering carry straight over the change of ter
       for (const dz of [-0.001, 0.001]) assert.equal(land.surfaceAt(x, z + dz), 'asphalt');
       assert.ok(Math.abs(land.heightAt(x, z - 0.001) - land.heightAt(x, z + 0.001)) < 0.001);
     }
+});
+
+test('the campus shuttle still runs past the library and turns back at the north car parks', () => {
+  assert.deepEqual(RING[0], [-166.9, 337.9]);
+  assert.deepEqual(RING.at(-1), [-179.5, 344.4]);
+  assert.ok(RING.some(atPoint([-62.5, -52.8])));
+  assert.ok(RING.some(atPoint([-12.7, -259.1])));
+  assert.ok(RING.every(([x, z]) => Math.max(Math.abs(x), Math.abs(z)) < ground.size / 2));
+  const roads = ground.roads.filter(road => !road.isPath);
+  for (const { x, z } of placesAlong(RING, 1))
+    assert.ok(
+      roads.some(({ line }) => nearestOnLine(line, x, z).away < 0.001),
+      [x, z].join(),
+    );
+  assert.equal(STOPS.length, 6);
+  for (const { x, z } of STOPS) assert.ok(Math.abs(nearestOnLine(RING, x, z).away - 3.9) < 0.1);
+  assert.ok(Math.hypot(STOPS[0].x + 64.4, STOPS[0].z + 44.1) < 7);
 });
