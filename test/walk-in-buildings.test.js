@@ -2,8 +2,10 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { Matrix4, PerspectiveCamera } from 'three';
 
+import { CityFaces } from '../geometry/builder/city-surface.js';
 import { groundUnder, readBuilding } from '../geometry/premises/building-plan.js';
 import { buildingSolids } from '../geometry/premises/building-solids.js';
+import { buildFront } from '../geometry/premises/front-faces.js';
 import { planFront } from '../geometry/premises/front-plan.js';
 import { hangDoor } from '../geometry/premises/hung-ways.js';
 import { buildCell } from '../geometry/premises/room-faces.js';
@@ -334,6 +336,53 @@ test('where a wall goes on as an open side, the end of the wall that comes in be
     };
   assert.ok(half > 0.02);
   assert.ok(has(4 - half, 6 + half) && has(4, 6 + half), 'the step goes round the end of the wall');
+});
+
+test('the sill of a window stands out of the wall, and the rain has run down under it, never past the floor', () => {
+  const built = more => {
+    const words = { wall: { surface: 'render', colour: 0xc9c2b2 }, thick: 0.35, windows: { every: 4, width: 1.2, sill: 0.9, head: 2.4, ...more } }, // prettier-ignore
+      levels = [0, 3.4],
+      faces = new CityFaces();
+    // a wall along x that looks to +z
+    buildFront(
+      faces,
+      { from: [0, 0], to: [8, 0], levels, holes: planFront(words, { length: 8, levels }), words },
+      { foot: 0, crowned: false },
+    );
+    return Array.from({ length: faces.faces * 4 }, (_, i) => ({
+      up: faces.position[i * 3 + 1],
+      out: faces.position[i * 3 + 2],
+      drip: faces.kind[i * 4 + 2],
+    }));
+  };
+  const plain = built({}),
+    sills = built({ ledge: { out: 0.12, high: 0.05 } }).filter(({ up }) => up > 0.84 && up < 0.91),
+    dirtOf = corners => corners.filter(({ up }) => up < 0.9).reduce((most, { drip }) => Math.max(most, drip), 0);
+  assert.ok(Math.abs(Math.max(...sills.map(({ out }) => out)) - 0.12) < 1e-6);
+  const stained = built({ stain: 1 });
+  assert.ok(stained.length > plain.length);
+  assert.ok(dirtOf(stained) > dirtOf(plain) + 40, `${dirtOf(stained)} under a stained sill, ${dirtOf(plain)} under a clean one`);
+  assert.ok(Math.min(...stained.map(({ up }) => up)) >= 0);
+});
+
+test('a band goes on along as many cellars as it is told, and no further down', () => {
+  const rowsOf = under => {
+    const words = {
+        wall: { surface: 'render', colour: 0xc9c2b2 },
+        thick: 0.35,
+        windows: null,
+        bands: [{ low: 0, high: 0.4, out: 0.2, under }],
+      },
+      levels = [-6, -3, 0, 3, 6],
+      faces = new CityFaces();
+    buildFront(faces, { from: [0, 0], to: [8, 0], levels, lowest: 2, holes: [], words }, { foot: -6, crowned: false });
+    const ups = new Set();
+    for (let i = 0; i < faces.faces * 4; i++) if (faces.position[i * 3 + 2] > 0.19) ups.add(Math.round(faces.position[i * 3 + 1]));
+    return [...ups].sort((a, b) => a - b);
+  };
+  assert.deepEqual(rowsOf(0), [0, 3, 6]);
+  assert.deepEqual(rowsOf(1), [-3, 0, 3, 6]);
+  assert.deepEqual(rowsOf(9), [-6, -3, 0, 3, 6]);
 });
 
 test('over a ceiling that hangs low nobody looks through the house: a high hall has its walls past it, a high window a board behind its top', () => {

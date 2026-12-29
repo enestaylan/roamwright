@@ -2,6 +2,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import * as THREE from 'three';
+import { beginClosedHouses, closedJobs } from '../geometry/premises/closed-squares.js';
 import { createSpaces } from '../motion/solids/spaces.js';
 import { standClosedHouses } from '../rendering/premises/closed-houses.js';
 
@@ -55,4 +56,37 @@ test('the dark walls of a house with an inward corner meet there', () => {
     return !new THREE.Raycaster(new THREE.Vector3(4, 0.5, 4), way).intersectObject(group, true).length;
   });
   assert.deepEqual(misses, []);
+});
+
+test('the same houses stand whether the page builds them, its workers do, or some of those fail', async () => {
+  const kit = { outside: new THREE.MeshBasicMaterial(), painted: new THREE.MeshBasicMaterial() },
+    plans = [shed('A', 10, 10), { ...shed('B', 40, 10), turn: 0.4 }, shed('C', 900, 10), shed('D', -700, 40)],
+    jobs = closedJobs(() => plans),
+    pool = failing => ({ run: async (name, how) => (failing(how) ? Promise.reject(new Error('gone')) : jobs[name](how)) }),
+    told = async begun => {
+      const { group, houses, ready } = standClosedHouses({ plans, kit, parent: new THREE.Group(), begun });
+      await ready;
+      const corners = group.children.map(({ geometry }) => geometry.attributes.position.array.reduce((sum, value) => sum + value, 0));
+      return [houses.map(({ name }) => name).sort(), corners.map(Math.round).sort((a, b) => a - b)];
+    },
+    here = await told();
+  assert.equal(here[0].length, 4);
+  assert.deepEqual(
+    await told(
+      beginClosedHouses(
+        pool(() => false),
+        3,
+      ),
+    ),
+    here,
+  );
+  assert.deepEqual(
+    await told(
+      beginClosedHouses(
+        pool(({ share }) => share === 1),
+        3,
+      ),
+    ),
+    here,
+  );
 });
