@@ -112,12 +112,12 @@ const SEED = 11, // the world's own: the trees stand by it
 const HEART = [-56, 8, -4, 68], // the square about the pool, where nobody finds a bench free by day
   benchStays = within =>
     BENCHES.filter(({ x, z }) => isIn(within, x, z)).map(({ x, z, looks }) => ({
-      ...onBench({ x, z, yaw: looks, at: ON_A_BENCH, minutes: [3, 14] }),
+      ...onBench({ x, z, yaw: looks, at: ON_A_BENCH, minutes: [5, 24] }),
       busy: isIn(HEART, x, z) ? 6 : 2,
     }));
 
 // On the rim of the main pool, all round but for the arc at the terrace, and on the bowl of the science fountain.
-const RIM = { y: 0.42 - 0.45, rest: 'sit', back: 0.2, at: ON_A_BENCH, minutes: [2, 9], busy: 5 }; // as high as its stone, less what the seat of whoever sits is over the ground
+const RIM = { y: 0.42 - 0.45, rest: 'sit', back: 0.2, at: ON_A_BENCH, minutes: [4, 18], busy: 7 }; // as high as its stone, less what the seat of whoever sits is over the ground
 const rimStays = () =>
   ['-36.4,28.1 -44.2,27.8', '-15,29.1 -26.6,28.6', '-44.5,29 -45.2,47', '-15.8,48.6 -15,30'].flatMap((line, i) =>
     rowAlong({ ...RIM, line: readMapLine(line), between: 1.5, seed: i }),
@@ -131,7 +131,7 @@ function bowlStays() {
         const turn = (0.2 + (0.9 * i) / 12) * Math.PI;
         return [x + Math.cos(turn) * r, z + Math.sin(turn) * r];
       });
-    return rowAlong({ line, y: y + row * high, perch: high, rest: 'ground', at: ON_STEPS, minutes: [3, 15], between: 4.5, seed: row });
+    return rowAlong({ line, y: y + row * high, perch: high, rest: 'ground', at: ON_STEPS, minutes: [4, 20], between: 4.5, seed: row });
   });
 }
 const BROAD = 4.5; // metres from which a flight has room for whoever sits on it
@@ -142,10 +142,10 @@ const flightStays = (within, groundAt) =>
     const long = Math.hypot(to[0] - from[0], to[1] - from[1]),
       [ux, uz] = [(to[0] - from[0]) / long, (to[1] - from[1]) / long],
       [y0, y1] = [groundAt(from[0] - ux * 0.5, from[1] - uz * 0.5), groundAt(to[0] + ux * 0.5, to[1] + uz * 0.5)];
-    return onFlight({ from, to, y0, y1, steps: count, width, count: width > 6 ? 6 : 3, seed: i, at: ON_STEPS, minutes: [2, 10], busy: 2 });
+    return onFlight({ from, to, y0, y1, steps: count, width, count: width > 6 ? 6 : 3, seed: i, at: ON_STEPS, minutes: [3, 14], busy: 2 });
   });
 const ringStays = rings =>
-  readMapLine(rings).map(([x, z], i) => ringOf({ x, z, count: 2 + (i % 2), wide: 0.55, turn: i * 1.9, rest: 'talk', minutes: [1.5, 6] }));
+  readMapLine(rings).map(([x, z], i) => ringOf({ x, z, count: 2 + (i % 2), wide: 0.55, turn: i * 1.9, rest: 'talk', minutes: [2, 8] }));
 
 // Over the lawns, clear of the trees, the paths, the walls and the steep: in rings, on their backs with a book, asleep.
 const STEEP = 0.16, // metres in a metre

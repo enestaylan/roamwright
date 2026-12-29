@@ -229,7 +229,7 @@ export function restingBeast(preset, { places, size: told, coat }, random) {
     own = { s: size, ph: random() * 60, ...(coat !== undefined && { coat }) };
   if (places.length === 1)
     return {
-      ...{ ax: x, az: z, bx: x, bz: z, sp: 0, yaw, graze: true, rest: restAt(places[0]) },
+      ...{ ax: x, az: z, bx: x, bz: z, sp: 0, yaw, graze: true, steady: true, rest: restAt(places[0]) }, // (used to people: it does not get up for them)
       ...own,
       ...(y !== undefined && { ground: y }),
     };

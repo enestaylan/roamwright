@@ -19,6 +19,7 @@ import * as THREE from 'three';
 import { TODAY_JOBS } from '../../geometry/people/crowd-today-jobs.js';
 import { todaysCrowd } from '../../geometry/people/crowd-today.js';
 import { createBodyOrders } from '../../runtime/workers/figure-orders.js';
+import { createBeastMaterial } from '../materials/beast-coat.js';
 import { drawClothes } from '../materials/clothes-surface.js';
 import { paintPersonTexturesBy, personTexturesPainted } from '../materials/person-textures.js';
 import { createSurfaceMaterialFactory } from '../materials/surface-material.js';
@@ -77,6 +78,7 @@ export function dressedPeople({ looks, characters = [], city, skins, hair, secon
     const crowd = createCrowdSystem({
         createColourMaterial: () => clothMaterial(),
         createFarMaterial: () => clothMaterial({ far: true }),
+        herdMaterial: createBeastMaterial,
         ...(seconds && { seconds }),
         ...options,
         ...dressed,
