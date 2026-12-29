@@ -735,7 +735,7 @@ import { createInstanceSight } from 'roamwright/motion/solids/instance-sight.js'
 const sight = createInstanceSight();
 ```
 
-**Gives back:** `add` a mesh, `obstructed` for a line of sight, `around` for a camera's own place, `crowns` for the eye behind a visitor who flies (`createVisitorBird`'s `spaces.crowns`), told a function that gives the space's id, and `clear` for a place that is left.
+**Gives back:** `add` a mesh, `obstructed` for a line of sight, `around` for a camera's own place, and `clear` for a place that is left.
 
 ## A camp's fire, a chimney's smoke, mist over a marsh
 
@@ -7919,7 +7919,7 @@ const coins = createShinyMaterial('struck'),
 import { createFigureBuilder } from 'roamwright/geometry/people/figure-body.js';
 import { createRareGear } from 'roamwright/geometry/people/rare-gear.js';
 
-export const gear = createRareGear({ words: ['tattoo', 'crown'], load: () => import('../../motion/solids/crowns.js') });
+export const gear = createRareGear({ words: ['tattoo', 'crown'], load: () => import('./crowns.js') });
 export const { buildBody } = createFigureBuilder({ paints: gear.paints, worn: gear.worn, finish: gear.finish });
 
 // crowns.js, which only the crowned wait for

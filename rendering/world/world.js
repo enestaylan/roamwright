@@ -320,7 +320,7 @@ export async function createWorld(options = {}) {
     if (makes.trees) {
       await begin('trees');
       const lot = { groundAt: land.groundAt, size: land.size, openAt: isOpen, clearAt: isOpen };
-      world.trees = makes.trees({ ...shared, ...lot, crowns: spaces.crowns });
+      world.trees = makes.trees({ ...shared, ...lot });
     }
     if (makes.sky) {
       await begin('sky');
