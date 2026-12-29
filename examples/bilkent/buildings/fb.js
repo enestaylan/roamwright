@@ -8,7 +8,7 @@
 import { roomsTold } from 'roamwright/geometry/premises/rooms-told.js';
 import { STUDIOS } from '../dress.js';
 
-const CREAM = 0xd8cdb2,
+const CREAM = 0xdedaca,
   DARK = 0x26262a,
   PLUM = 0x5a2a3a;
 
@@ -228,7 +228,7 @@ export default {
     rail: { high: 1, colour: DARK, hand: DARK },
   },
   front: {
-    wall: { surface: 'render', colour: CREAM, wear: 0.25 },
+    wall: { surface: 'render', colour: CREAM, wear: 0.08 },
     windows: { every: 2.9, width: 0.85, group: 2, gap: 0.2, sill: 0.7, head: 2.9, panes: [1, 2], frame: DARK },
     base: { high: 0.8, out: 0.05, surface: 'stone', colour: 0xa79c88 },
     crown: { high: 0.4, out: 0.7, surface: 'metal', colour: 0x4d4038, kind: 'eave' },

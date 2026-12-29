@@ -10,7 +10,7 @@ import { porterDesk } from 'roamwright/geometry/rooms/furniture-groups.js';
 import { LECTURES } from '../dress.js';
 
 const STONE = 0xb9a08d,
-  CREAM = 0xe2d8c2,
+  CREAM = 0xe2dfd2,
   OAK = 0xc48e51,
   DARK = 0x2b2a28;
 
@@ -182,7 +182,7 @@ export default {
     rail: { high: 1, colour: 0x1d1d1d, hand: 0x1d1d1d },
   },
   front: {
-    wall: { surface: 'render', colour: CREAM, wear: 0.3 },
+    wall: { surface: 'render', colour: CREAM, wear: 0.08 },
     thick: 0.4,
     windows: { band: true, every: 3.2, sill: 1.1, head: 2.6, panes: [2, 1], frame: DARK },
     bands: { low: -0.25, high: 0.15, out: 0.04, surface: 'stone', colour: STONE },

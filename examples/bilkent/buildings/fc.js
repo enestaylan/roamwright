@@ -9,7 +9,7 @@ import { bandedPaving } from 'roamwright/geometry/ground/banded-paving.js';
 import { roomsTold } from 'roamwright/geometry/premises/rooms-told.js';
 import { GLAZED_STUDIOS, PAIRED_DESKS } from '../dress.js';
 
-const CREAM = 0xe4dab9,
+const CREAM = 0xe5e2d4,
   DARK = 0x232323,
   LILAC = 0xb9a3cf;
 
@@ -165,7 +165,7 @@ export default {
     rail: { high: 1, colour: DARK, hand: 0x8a5c36 },
   },
   front: {
-    wall: { surface: 'render', colour: CREAM, wear: 0.25 },
+    wall: { surface: 'render', colour: CREAM, wear: 0.08 },
     windows: { every: 2.9, width: 0.85, group: 2, gap: 0.2, sill: 0.7, head: 2.9, panes: [1, 2], frame: DARK },
     base: { high: 0.6, out: 0.05, surface: 'stone', colour: 0xb3a68f },
     crown: { high: 0.5, out: 0.8, surface: 'wood', colour: 0x6b5138, kind: 'eave' },

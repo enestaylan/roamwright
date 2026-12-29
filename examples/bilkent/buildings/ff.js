@@ -26,7 +26,7 @@ const LEFT = Math.PI / 2,
   BLUE = 0x2f5f9a,
   PILLAR = 0xb9cdb4,
   STEEL = 0x1d1e20,
-  BEIGE = 0xd3c5a6,
+  BEIGE = 0xdcd3bf,
   GREEN = 0x2f6b4a;
 
 const TERRAZZO = { surface: 'granite', colour: 0x66676a, wear: 0.15 },
@@ -203,6 +203,13 @@ const HALL = { ceiling: ROUGH, ...COLUMNS },
     places: [10.6, 11.6, 12.6].map(z => [8.86, z, RIGHT]),
   };
 
+// The road rises almost a storey above the entrance. Only the two upper floors look onto it.
+// The gutter bottom sits 35 cm below the roof spring. The middle downpipe stands on the projecting pier.
+const DOWNPIPE = { thing: 'drainpipe', color: 0xf2f2ee, y: 2.1, high: 9.86, spills: false },
+  SOUTH_END = [-14.6, 64.3],
+  STAIR_END = [-3, 60.5],
+  PAIR = { at: [5.1, 8.6], group: 1, width: 1.58, panes: [2, 2], frame: STEEL };
+
 const OUTLINE = [
   [0, 0],
   [0, 5.4],
@@ -262,8 +269,9 @@ export default {
     lamps: { every: 3.4, power: 0.95 },
   },
   front: {
-    wall: { surface: 'render', colour: BEIGE, wear: 0.3 },
+    wall: { surface: 'render', colour: BEIGE, wear: 0.08 },
     windows: { every: 3.1, width: 0.8, group: 2, gap: 0.25, sill: 0.8, head: 3, panes: [1, 2], frame: STEEL },
+    bands: { low: -0.03, high: 0, out: 0.012, surface: 'render', colour: 0xa49b8b, storeys: [1, 2] },
     base: { high: 0.6, out: 0.05, surface: 'stone', colour: 0x8a8175 },
     crown: { high: 0.5, out: 0.7, surface: 'metal', colour: 0x4b3b30, kind: 'eave' },
   },
@@ -271,7 +279,17 @@ export default {
   roof: { kind: 'pitched', slope: 0.3, eave: 0.7, surface: 'pantiles', colour: 0xa4553c, parts: 'wings', gutter: true },
   fronts: [
     { near: [-29.3, 40], storeys: [1], windows: null }, // blind panels to the hill
-    { near: [-14.6, 64.3], windows: null },
+    // South-middle 117 looks north at the two ends, past the plain return between them.
+    { near: SOUTH_END, windows: null, piers: { every: 6.85, width: 0.46, out: 0.12, ends: false, wear: 0.08 } },
+    { near: SOUTH_END, storeys: [2], windows: { ...PAIR, sill: 0.98, head: 2.73 } },
+    { near: SOUTH_END, storeys: [3], windows: { ...PAIR, sill: 1.23, head: 1.96, panes: [2, 1] } },
+    { near: [-7.8, 62], windows: null },
+    { near: STAIR_END, windows: null },
+    {
+      near: STAIR_END,
+      storeys: [2, 3],
+      windows: { at: [4.7], group: 1, width: 1.52, sill: 0.06, head: 3.92, panes: [2, 5], frame: STEEL },
+    },
     { near: [0.6, 55], glazed: { across: 6, up: 2, frame: STEEL } }, // the tall strip of the south stair
   ],
   storeys: [
@@ -541,8 +559,8 @@ const loggia = roundLoggia(
 export const around = {
   ...loggia,
   porches: [...loggia.porches, ...terrace.porches],
-  // zinc down the beige walls from the gutters, none of it under the round roof
-  services: { pipes: 13, boxes: 0.05, bare: [[1.3, 11], [-4, 17.3]], seed: 3 }, // prettier-ignore
+  // Keep the automatic pipes off the loggia and the two ends with surveyed downpipes.
+  services: { pipes: 13, boxes: 0.05, bare: [[1.3, 11], [-4, 17.3], SOUTH_END, [-7.8, 62], STAIR_END], seed: 3 }, // prettier-ignore
   // the landing of the east door, which stands free of the lawn
   decks: [
     ...loggia.decks,
@@ -571,6 +589,15 @@ export const around = {
     },
   ],
   things: [
+    { ...DOWNPIPE, reach: 0.55, places: [[-14.65, 64.42, 0]] },
+    {
+      ...DOWNPIPE,
+      reach: 0.67,
+      places: [
+        [-8.22, 64.3, 0],
+        [-1.91, 60.5, 0],
+      ],
+    },
     {
       thing: 'wallName',
       text: 'GÜZEL SANATLAR, TASARIM VE MİMARLIK FAKÜLTESİ',

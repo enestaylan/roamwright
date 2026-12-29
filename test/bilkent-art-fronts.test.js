@@ -5,6 +5,9 @@ import * as fa from '../examples/bilkent/buildings/fa.js';
 import * as fb from '../examples/bilkent/buildings/fb.js';
 import * as fc from '../examples/bilkent/buildings/fc.js';
 import * as fd from '../examples/bilkent/buildings/fd.js';
+import * as ff from '../examples/bilkent/buildings/ff.js';
+import { layAround, groundAround } from '../geometry/premises/around-house.js';
+import { insidePolygon } from '../math/plane/polygon.js';
 import { layFlight } from '../geometry/ground/outdoor-flight.js';
 import { readBuilding } from '../geometry/premises/building-plan.js';
 
@@ -45,5 +48,61 @@ test('each flight at the four art blocks has a handrail with a solid beside the 
     }
     for (const deck of around.decks ?? []) assert.ok(deck.rail, plan.name);
     for (const storey of plan.storeys) for (const stair of storey.stairs ?? []) assert.ok(stair.rail, plan.name);
+  }
+});
+
+test('the FD lawn leaves a paved path along the gallery and a gap at the end of the wall', () => {
+  const { at, turn, y } = fd.default,
+    { areas } = groundAround(fd.default, fd.around),
+    areaAt = (x, z) =>
+      areas.findLast(
+        ({ points }) =>
+          points && insidePolygon(points, at[0] + x * Math.cos(turn) + z * Math.sin(turn), at[1] - x * Math.sin(turn) + z * Math.cos(turn)),
+      ),
+    wall = fd.around.things.find(t => t.thing === 'lowWall'),
+    trees = fd.around.things.find(t => t.thing === 'leafTree'),
+    [[wx, wz]] = wall.places;
+  assert.ok(trees.places.length >= 6);
+  for (const { x, z } of trees.places) {
+    const turf = areaAt(x, z);
+    assert.equal(turf.surface, 'grass');
+    assert.equal(turf.y, y + trees.y);
+    assert.ok(x > wx + wall.deep && x < 0);
+  }
+  for (const z of [13, 15, 17, 21]) {
+    assert.equal(areaAt(1, z).surface, 'flags');
+    assert.equal(areaAt(-1, z).surface, 'grass');
+  }
+  assert.ok(Math.abs(wall.y + wall.high - trees.y - 0.6) < 0.001);
+  assert.ok(wz - wall.wide / 2 > 9.5 && wz + wall.wide / 2 < 22);
+});
+
+test('the FF south stair looks through a tall grid beside the paired lights on the hill', () => {
+  const building = readBuilding(ff.default),
+    end = z => building.fronts.find(f => Math.abs(f.from[1] - z) < 0.01 && Math.abs(f.to[1] - z) < 0.01),
+    stairs = end(60.5),
+    wing = end(64.3),
+    pipes = layAround(building, ff.around)
+      .things.filter(t => t.thing === 'drainpipe' && t.color !== undefined)
+      .flatMap(t => t.places.map(([x, z]) => ({ x, z, pipe: t })));
+  assert.deepEqual(
+    stairs.holes.map(h => h.storey),
+    [2, 3],
+  );
+  for (const hole of stairs.holes) {
+    assert.ok(stairs.from[0] + hole.u0 > -4.8 && hole.v1 - hole.v0 > 3.7);
+    assert.deepEqual(hole.panes, [2, 5]);
+  }
+  assert.ok(stairs.holes[1].v0 - stairs.holes[0].v1 < 0.3);
+  assert.equal(wing.holes.length, 4);
+  assert.ok(wing.holes.every(h => h.storey >= 2 && h.panes[0] === 2));
+  assert.ok(pipes.length >= 3);
+  for (const { x, z, pipe } of pipes) {
+    const front = z > 64 ? wing : stairs;
+    const u = x - front.from[0];
+    const lip = building.top - building.roof.slope * building.roof.eave;
+    assert.ok(pipe.y + pipe.high > lip - 0.14 && pipe.y + pipe.high < lip);
+    assert.ok(Math.abs(z + 0.1 + pipe.reach - front.from[1] - building.roof.eave - 0.07) < 0.01);
+    assert.ok(front.holes.every(h => u < h.u0 - 0.1 || u > h.u1 + 0.1));
   }
 });

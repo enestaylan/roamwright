@@ -9,7 +9,7 @@ import { roomsTold } from 'roamwright/geometry/premises/rooms-told.js';
 import { underStairs } from 'roamwright/geometry/premises/art-school-dressing.js';
 import { STUDIOS, STUDIO_PASSAGE } from '../dress.js';
 
-const CREAM = 0xdccfa6,
+const CREAM = 0xe3dfcf,
   BLACK = 0x1c1c1e,
   STEEL = { color: BLACK, panes: true };
 
@@ -177,7 +177,7 @@ export default {
     rail: { high: 1, colour: BLACK, hand: 0x9a6b3e },
   },
   front: {
-    wall: { surface: 'render', colour: CREAM, wear: 0.25 },
+    wall: { surface: 'render', colour: CREAM, wear: 0.08 },
     windows: { every: 2.9, width: 0.85, group: 2, gap: 0.2, sill: 0.7, head: 2.9, panes: [1, 2], frame: BLACK },
     bands: { low: -0.03, high: 0, out: 0.012, surface: 'render', colour: 0xaaa285, storeys: [1, 2, 3] },
     crown: { high: 0.5, out: 0.8, surface: 'metal', colour: 0x54463c, kind: 'eave' },
@@ -327,6 +327,10 @@ export default {
   ],
 };
 
+// The clipped lawn stops short of the paved way along the glass (south-middle 29).
+const TURF = -0.12,
+  LEAVES = { leaf: [0x7d9044, 0x98a950, 0x697f39, 0xa2af65], long: 0.19, full: 0.52, mottled: 0.19 };
+
 const STEPS = { surface: 'concrete', colour: 0xb7b2a6 };
 const WEST_RECESS = [
   [2.2, 12.7],
@@ -339,6 +343,31 @@ const WEST_RECESS = [
 export const around = {
   services: { pipes: 14, boxes: 0.04, seed: 14 },
   aprons: [
+    {
+      outline: [
+        [-6.6, 7.1],
+        [0.15, 7.1],
+        [0.15, 21.8],
+        [-6.6, 21.8],
+      ],
+      y: TURF,
+      surface: 'grass',
+      colour: 0x647447,
+      wear: 0.25,
+    },
+    {
+      outline: [
+        [0.15, 12.7],
+        [2.2, 12.7],
+        [2.2, 16.9],
+        [2.5, 16.9],
+        [2.5, 22],
+        [0.15, 22],
+      ],
+      y: 0,
+      surface: 'flags',
+      colour: 0xcac7be,
+    },
     {
       outline: WEST_RECESS,
       y: 0,
@@ -491,7 +520,42 @@ export const around = {
       },
     },
   ],
-  things: [{ thing: 'wallName', text: 'FD', high: 0.62, y: 6.74, places: [[8.6, 1.86, Math.PI]], color: BLACK }],
+  things: [
+    { thing: 'wallName', text: 'FD', high: 0.62, y: 6.74, places: [[8.6, 1.86, Math.PI]], color: BLACK },
+    {
+      thing: 'lowWall',
+      of: 'stone',
+      color: 0xbcb7b4,
+      kick: 0,
+      coping: 0,
+      ease: 0.032,
+      wide: 11.6,
+      deep: 0.24,
+      high: 0.92,
+      y: TURF - 0.32,
+      places: [[-6.6, 15.9, Math.PI / 2]],
+    },
+    {
+      thing: 'leafTree',
+      y: TURF,
+      clear: 0.53,
+      reach: 0.94,
+      roots: 2,
+      trunk: { bends: 0.22, bark: 0x776e60 },
+      limbs: { forks: 2, bends: 0.48 },
+      leaves: { ...LEAVES, on: 'limbs.tips', wide: 1.12, high: 0.84 },
+      crown: { ...LEAVES, wide: 1.36 },
+      places: [
+        { x: -1.85, z: 8.15, high: 5.7, thick: 0.14, boughs: 9 },
+        { x: -4.93, z: 10.28, high: 4.9, thick: 0.09, boughs: 7 },
+        { x: -2.85, z: 11.89, high: 6.1, thick: 0.19, boughs: 11 },
+        { x: -5.48, z: 14.71, high: 4.7, thick: 0.1, boughs: 6 },
+        { x: -3.55, z: 16.52, high: 6.5, thick: 0.21, boughs: 12 },
+        { x: -1.94, z: 19.12, high: 5.9, thick: 0.15, boughs: 10 },
+        { x: -5.24, z: 20.4, high: 5.3, thick: 0.12, boughs: 8 },
+      ],
+    },
+  ],
 };
 
 /** Where one sees it best: `eye` and `look` as `[x, height over its ground floor, z]` in the plan's frame. */
@@ -524,6 +588,7 @@ export const known = [
 export const guessed = [
   'the walls within and what most rooms are',
   'the yards before the sunk doors, the steps up to the upper doors',
+  'the species and positions of the young trees on the west lawn',
   'the windows on the yards and the extent of the glazing under the west overhang',
 ];
 /** Who is where at which hours of a working day in term: `{ storey, room, does, hours, people }`, `people` at the fullest; `outside` is what stands around the house. */
