@@ -270,3 +270,22 @@ test('a single gap wraps the mitre of an offset mark and carries back to the cen
     [],
   );
 });
+
+test('a short leg inside a bend leaves no loop in the offset walk or gap at its mitre', () => {
+  const line = [
+      [-6, 0.6],
+      [0, 0],
+      [0.05, 0],
+      [6.05, 0.6],
+    ],
+    walk = roadMarks([{ line, at: [2] }])[0].line;
+  assert.equal(walk.length, 3);
+  assert.ok(Math.abs(walk[1][0] - 0.025) < 1e-6);
+  const gaps = roadGaps(line, 2, x => Math.abs(x) < 1);
+  assert.equal(gaps.length, 1);
+  const [before, after] = roadMarks([{ line, at: [2], gaps }]);
+  // Half-metre samples narrowed by five bisections.
+  const tolerance = 0.5 / 32;
+  assert.ok(Math.abs(before.line.at(-1)[0] + 1) < tolerance);
+  assert.ok(Math.abs(after.line[0][0] - 1) < tolerance);
+});
