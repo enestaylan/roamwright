@@ -21,7 +21,7 @@ const GRANITE = 0xb9b5ab,
 const KEPT_FROM = {
   hydrant: 0.4,
   noticeBoard: 0.9,
-  wordPanel: 0.5,
+  roadSign: 0.35,
   bicycles: 1.4,
   globe: 0.45,
   bandLamp: 0.45,
@@ -65,15 +65,8 @@ const STANDING = [
   { kind: 'hydrant', x: 91.4, z: -167.9, pick: 0.2, ...wrap(0) },
   { kind: 'noticeBoard', x: 105.4, z: -147.4, wide: 1.5, papers: 7, ...wrap(2.6) },
   { kind: 'bicycles', x: 112.2, z: -178.4, ...wrap(Math.PI / 2 - 0.07) },
-  // small black boards on one post, by the ways
-  ...[
-    { x: 101.6, z: -101.6, turn: Math.PI / 2, text: 'Kütüphane', under: 'Library' },
-    { x: 81.4, z: -207.6, turn: 0, text: 'Rektörlük', under: 'Rectorate' },
-    { x: 110.8, z: -194.4, turn: Math.PI / 2, text: 'Marmara', under: 'Restaurant' },
-  ].map(({ x, z, turn, text, under }) => ({
-    ...{ kind: 'wordPanel', x, z, wide: 0.62, foot: 0.7, posts: 1, colour: 0x17191a, ink: 0xe6e4dc, postColour: 0x17191a },
-    ...{ lines: [{ text, high: 0.075 }, { text: under, high: 0.05 }], ...wrap(turn) }, // prettier-ignore
-  })),
+  // The back of one round sign shows above the kerb on 1609. Sokak.
+  { kind: 'roadSign', x: 101.6, z: -101.6, up: 1.8, colour: CAST, face: 'noParking', ...wrap(-0.13) },
   // hoses the gardeners leave on the lawn
   ...[
     [91.8, -109.4],

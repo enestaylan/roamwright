@@ -571,7 +571,7 @@ const cashpoint = { thing: 'cashMachine', sign: 'ATM', band: 0x1f4e8c, y: -0.12,
 
 // The terrace over the valley, a storey above the land: slate, a rail of glass, cream parasols in a row at its edge, tables of cane chairs, two flat white roofs along the wall.
 const TERRACE = [[21.47, 5.3], [28.7, 5.3], [28.7, -25.6], [26.2, -25.6], [26.2, -39.8], [21.9, -39.8]], // prettier-ignore
-  PARASOLS = [-22.7, -19.1, -15.8, -12.3, -9, -5.2, -1.6, 2].map((z, i) => [26.9, z, Math.PI / 4 + 0.05 * Math.sin(i * 7)]),
+  PARASOLS = [-22.7, -19.1, -15.8, -12.3, -9, -5.2, -1.6, 2].map((z, i) => [28.05, z, Math.PI / 4 + 0.05 * Math.sin(i * 7)]),
   DARK = { surface: 'metal', colour: 0x474c50 },
   flatRoof = (from, to) => ({
     ...{ outline: [[22.1, from], [22.1, to], [25.5, to], [25.5, from]], under: 3.35, thick: 0.2, surface: 'paint', colour: 0xdedcd4, wear: 0.4 }, // prettier-ignore
@@ -583,7 +583,8 @@ const TERRACE = [[21.47, 5.3], [28.7, 5.3], [28.7, -25.6], [26.2, -25.6], [26.2,
     },
   }),
   TABLES_THERE = [
-    ...PARASOLS.map(([x, z]) => [x - 0.15, z + 0.75]),
+    // The poles stand outboard of the chairs, clear of their backs.
+    ...PARASOLS.map(([x, z]) => [x - 1.38, z]),
     ...[-11.6, -8.6, -5.6, -2.6, -28.4, -31.6, -34.8].map(z => [23.55, z]),
   ],
   onTerrace = cafeTables({
@@ -611,6 +612,16 @@ export const around = {
     { thing: 'wallBanner', y: 3.1, wide: 0.55, long: 1.8, cloth: PURPLE, places: [-16.1, -20.5, -24.8, -29.3].map(z => [(z + 2.85) * -0.0662 - 1.86, z, -Math.PI / 2 - 0.066]) }, // prettier-ignore
     { thing: 'featherFlag', flag: { cloth: 0x4b2a63 }, y: -0.7, places: [[-3.6, -50.6, 1.9]] },
     { thing: 'featherFlag', flag: { cloth: 0x4b2a63 }, places: [[-3.4, 1.6, 2.4]] },
+    // bags put down beside the tables, out of the aisle
+    {
+      thing: 'dayPack',
+      color: 0x30425a,
+      places: [
+        [27.5, -18.1, 0.65],
+        [22.55, -7.6, -1.25],
+      ],
+    },
+    { thing: 'clothBag', places: [[27.7, -6.2, -0.32]] },
     // what the cats are fed from, behind the trough
     {
       thing: 'bowl',
@@ -649,7 +660,16 @@ export const around = {
   services: { pipes: 11, boxes: 0, units: 0, hoods: 0, colour: 0x4a5054 },
   // the last one climbs the bank from the slate to the campus's footpath
   flights: [
-    { from: [-1.7, -43], to: [0.3, -43.13], y0: -0.8, y1: 0, width: 7, steps: 5, colour: 0x4a4b4d },
+    {
+      from: [-1.7, -43],
+      to: [0.3, -43.13],
+      y0: -0.8,
+      y1: 0,
+      width: 7,
+      steps: 5,
+      colour: 0x4a4b4d,
+      rail: { at: [0, 1], high: 0.9, bars: 1, surface: 'metal', colour: 0x55595c },
+    },
     {
       from: [-6.45, 1],
       to: [-11.4, 1],
