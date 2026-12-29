@@ -74,7 +74,7 @@ import { createWorldWorkers } from './world-workers.js';
 
 const LAST_STEPS = ['page', 'waiting', 'picture', 'first'], // of making a world, whatever its parts
   EYES = 1.7, // metres
-  FLIGHT = 12, // over the ground, where one begins on the wing
+  HOVER = 0.1, // over a walker's eyes, where one begins on the wing
   FIRST_FRAMES = 3; // drawn behind the title, so that all is on the card when it opens
 
 const STILL_AIR = { day: 1, rain: 0 };
@@ -111,7 +111,7 @@ const breath = () => new Promise(done => setTimeout(done)); // the page draws an
  *   rows and a `count` of how many more. Twenty unless given, where there are roads.
  * @param {{ name: string, x: number, z: number, kind?: string, desc?: string, aliases?: string[], approach?: { eye: number[], look: number[] } }[]} [options.places=[]] What has a name, for the map and the search. An `approach` frames it on arrival as a view would, both heights above the land.
  * @param {{ x: number, z: number, up?: number, look?: number[], fly?: boolean }} [options.start] Where the visitor begins, looking at
- *   `look` (`[x, z]`): on foot, or with `fly` on the wing, `up` metres over the ground. At the first road's end, looking along it, unless given.
+ *   `look` (`[x, z]`): on the wing just over the ground, or `up` metres over it, and with `fly: false` on foot. At the first road's end, looking along it, unless given.
  * @param {object | false | Function} [options.sky] For `createWorldSky`: `hour`, `dayMinutes`, `weather` ... Without a sky `build` brings the light, and
  *   there is neither `picture` nor `quality`.
  * @param {object | false | Function} [options.picture] For `createWorldPicture`; without it the scene is drawn as it is.
@@ -332,7 +332,7 @@ export async function createWorld(options = {}) {
     if (makes.trees) {
       await begin('trees');
       const lot = { groundAt: land.groundAt, size: land.size, openAt: isOpen, clearAt: isOpen };
-      world.trees = makes.trees({ ...shared, ...lot });
+      world.trees = makes.trees({ ...shared, ...lot, wind: () => world.sky?.wind }); // which blows once there is a sky
     }
     if (makes.sky) {
       await begin('sky');
@@ -459,7 +459,7 @@ export async function createWorld(options = {}) {
   }
   // ── Who is there, and the page ──
   function stand(groundAt) {
-    camera.position.set(start.x, groundAt(start.x, start.z) + (start.up ?? (start.fly ? FLIGHT : EYES)), start.z);
+    camera.position.set(start.x, groundAt(start.x, start.z) + (start.up ?? (start.fly ? EYES + HOVER : EYES)), start.z);
     const [x, z] = start.look;
     camera.lookAt(x, groundAt(x, z) + EYES, z);
   }

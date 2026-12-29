@@ -19,7 +19,8 @@ const TYPES = {
     '.json': 'application/json',
     '.svg': 'image/svg+xml',
   },
-  STANDS_WITHIN = 100000, // milliseconds, on a busy Mac with every world opening at once
+  STANDS_WITHIN = 300000, // milliseconds: a world that is at fault says so at once, a slow one only shares a busy Mac
+  AT_ONCE = 3, // each has workers for every core: more together only wait for each other
   AFTER = 2000; // and as long again for what a world only asks for once it stands
 
 /** Serves a folder as the public host does: a folder's address gives its page, and what is not there is a 404. */
@@ -45,7 +46,7 @@ async function openWorld(browser, address) {
     }),
   );
   page.on('response', response => response.status() >= 400 && faults.add(`${response.status()} ${new URL(response.url()).pathname}`));
-  await page.goto(address);
+  await page.goto(address, { waitUntil: 'commit', timeout: STANDS_WITHIN });
   const stands = page
     .waitForFunction(() => window.world?.camera, null, { timeout: STANDS_WITHIN })
     .catch(() => faults.add(`does not stand after ${STANDS_WITHIN / 1000} s`));
@@ -76,7 +77,14 @@ try {
     if (times) console.log(JSON.stringify(took));
   };
   if (times) for (let i = 0; i < times * worlds.length; i++) await open(worlds[i % worlds.length]);
-  else await Promise.all(worlds.map(open));
+  else {
+    const waiting = worlds.values();
+    await Promise.all(
+      Array.from({ length: AT_ONCE }, async () => {
+        for (const world of waiting) await open(world);
+      }),
+    );
+  }
 } finally {
   await browser?.close();
   server?.close();

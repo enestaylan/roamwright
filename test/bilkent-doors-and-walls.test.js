@@ -10,6 +10,7 @@ import { layGround } from '../geometry/ground/laid-ground.js';
 import { groundAround, layAround } from '../geometry/premises/around-house.js';
 import { buildOutside } from '../geometry/premises/building-outside.js';
 import { groundUnder, readBuilding } from '../geometry/premises/building-plan.js';
+import { doorsOut } from '../geometry/premises/doors-out.js';
 import { DOOR_STUFFS, hangDoor } from '../geometry/premises/hung-ways.js';
 import { buildCell } from '../geometry/premises/room-faces.js';
 import { furnishRows } from '../geometry/rooms/furnish.js';
@@ -55,6 +56,9 @@ for (const file of readdirSync(FOLDER).filter(name => name.endsWith('.js'))) {
       assert.ok(outside.faces.faces > 0 && ground.tiles().some(tile => tile.faces.faces > 0));
       for (const cell of building.cells) if (!cell.isSky) assert.ok(buildCell(building, cell).floors.size > 0);
       for (const door of building.doors) assert.ok(hangDoor(door, building));
+      for (const door of doorsOut(plan))
+        for (const { x, z, wide, high } of door.leaves)
+          assert.ok([x, z, wide, high].every(Number.isFinite), 'entrance lights have a position and size');
     });
 
     test(`${plan.name}: one goes in and out by every door, walking and flying`, () => {

@@ -15,7 +15,7 @@ export const views = [
   { name: 'court', eye: [24, 1.7, 283], look: [4, 3, 268], hour: 13 },
   { name: 'lawn', eye: [206, 1.7, 150], look: [120, 12, -40], hour: 15 },
   // without a key of their own, for the pages that tell of these places (pages.js)
-  { name: 'statue-near', eye: [-24.2, 1.5, 28.2], look: [-30.2, 2.3, 26.8], hour: 9.5 },
+  { name: 'statue-near', eye: [-25.4, 1.5, 25.2], look: [-30.2, 2.3, 27.3], hour: 9.5 },
   { name: 'library-door', eye: [44.09, 1.7, -120.01], look: [45.92, 3.1, -127.76], hour: 9.5 },
   { name: 'law', eye: [-43, 1.7, 14], look: [-74, 6, 34], hour: 9.5 },
   { name: 'science', eye: [-22, 1.7, 112], look: [-60, 5, 152], hour: 9 },
