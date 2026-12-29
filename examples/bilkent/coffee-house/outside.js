@@ -108,7 +108,7 @@ export const around = {
     // soft posts along the kerb of the drive, a bin, and the yellow sign at the foot of the ramp
     { thing: 'bendingPost', y: LOW - 0.12, places: [[9.6, -20.3], [6.2, -19.1], [2.7, -17.7]] }, // prettier-ignore
     { thing: 'wheeledBin', color: 0x2f62a8, y: LOW, places: [[-3.2, -13.9, 2.6]] },
-    { thing: 'wetFloorSign', text: null, warns: true, y: LOW, places: [[11.2, -16.9, 0.6]] },
+    { thing: 'wetFloorSign', text: '', warns: true, y: LOW, places: [[11.2, -16.9, 0.6]] },
   ],
   parasols: [
     { ...PARASOL, places: OPEN, says: { text: 'STARBUCKS COFFEE', high: 0.12, color: letters } },

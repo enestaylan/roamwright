@@ -3,6 +3,7 @@
  * @module
  */
 import { insidePolygon } from 'roamwright/math/plane/polygon.js';
+import { PLACE_PEOPLE } from 'roamwright/motion/towns/place-people.js';
 import { CATS, GUESTS, LINE, STAFF, WAYS } from '../data/coffee-house.js';
 import { BEHIND, QUEUE } from './inside.js';
 import { outsideTables, walked } from './outside.js';
@@ -19,7 +20,7 @@ const along = [
 export const rows = [
   {
     room: 'hall',
-    does: { drink: 5, chat: 5, type: 3, read: 2, phone: 3 },
+    does: { drink: 5, chat: 5, eat: 2, type: 3, read: 2, phone: 3 },
     share: 0.62,
     minutes: [10, 60],
     seats: ['chair', 'sofa'],
@@ -72,7 +73,13 @@ export function guestsOutside(groundAt, { onMap, FLOOR } = groundOf) {
             const [sx, sz] = onMap(px - Math.sin(yaw) * SITS_BACK, pz - Math.cos(yaw) * SITS_BACK);
             return { x: sx, z: sz, y: FLOOR + y, yaw, table: TABLE, aside: 0.45 };
           }),
-          ...{ rest: 'sit', at: { drink: 5, chat: 5, phone: 3, read: 1, type: 1 }, minutes: [8, 45], roofed: y === 0, hours: GUESTS },
+          ...{
+            rest: 'sit',
+            at: { drink: 5, chat: 5, eat: 2, phone: 3, read: 1, type: 1 },
+            minutes: [8, 45],
+            roofed: y === 0,
+            hours: GUESTS,
+          },
           by: [onMap(...nearestWay(x, z))],
         })),
     ),
@@ -87,7 +94,9 @@ export function guestsOutside(groundAt, { onMap, FLOOR } = groundOf) {
         aside = Math.abs((u - ax) * dz - (v - az) * dx) / long;
       return aside < 0.8 && along > 0 && along < long + 0.6 ? FLOOR + groundOf.LEVEL * (1 - Math.min(1, along / long)) : groundAt(x, z);
     },
-    day: { out: GUESTS, stay: 0.8 },
+    // The ramp fits a pair abreast and the tables have places for one or two together.
+    manners: { ...PLACE_PEOPLE, together: [0.6, 0.4, 0], settlers: 0.85 },
+    day: { out: GUESTS, stay: 0.88 },
     ...{ count: 22, seed: 91 },
   };
 }

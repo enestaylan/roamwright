@@ -141,7 +141,7 @@ const FRONT = 1.95, // metres from the outer face of the wall to the middle of t
     { thing: 'spotRail', wide: 2.8, every: 0.7, y: 2.72, places: [on(wallNW, CASE_AT + 1.6, 1.42, Math.PI)] },
     { thing: 'spotRail', wide: 1.5, every: 0.7, y: 2.72, places: [on(wallW, 1.3, 1.42, Math.PI)] },
     { thing: 'hangingGlobe', wide: 0.17, y: 1.95, places: [on(wallW, 1.95, 2.1), on(wallW, 2.06, 1.95)] },
-    { thing: 'wetFloorSign', text: null, warns: true, places: [on(wallNW, 0.55, 1.6, 0.5)] },
+    { thing: 'wetFloorSign', text: '', warns: true, places: [on(wallNW, 0.55, 1.6, 0.5)] },
     {
       thing: 'standingCard',
       y: 1.36,

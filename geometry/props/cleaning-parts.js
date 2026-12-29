@@ -171,7 +171,7 @@ export const foldedSign = definePart(
     wide: [0.3, 0.1, 1.5, 'm'],
     high: [0.62, 0.15, 2, 'm'],
     lean: [0.24, 0.05, 0.7, 'radians'],
-    text: ['WET\nFLOOR'], // null for none
+    text: ['WET\nFLOOR'], // an empty string for none
     warns: [false],
     of: ['cloth'],
     color: [YELLOW],

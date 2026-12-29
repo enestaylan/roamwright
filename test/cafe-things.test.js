@@ -91,3 +91,11 @@ test('a soft body has no sharp edge', () => {
   const corner = array.some((_, i) => i % 3 === 0 && Math.abs(array[i]) > 0.34 && Math.abs(array[i + 2]) > 0.29);
   assert.ok(!corner, 'its corners are round');
 });
+
+test('the warning triangle can stand alone on a sign without lettering', () => {
+  const bare = built('wetFloorSign', { text: '' }),
+    symbol = built('wetFloorSign', { text: '', warns: true }),
+    both = built('wetFloorSign', { warns: true });
+  assert.ok(bare.position.length < symbol.position.length);
+  assert.ok(symbol.position.length < both.position.length);
+});
