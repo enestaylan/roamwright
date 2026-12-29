@@ -30,6 +30,7 @@ import { overFrames } from '../../runtime/frames/in-steps.js';
 import { createStreetPeople, paintStreetPeople, sendForStreetPeople } from './street-people.js';
 import { createFirstDraws } from '../loading/unseen-draws.js';
 
+const EARLY = 0.25; // the part of a crowd in which all who stay in one place are, first to be shown
 const WARMED = 300, // steps the walkers have gone before anyone sees them, of
   STEP = 0.1, // seconds
   TALL = 2.6; // metres over the ground up to which the eye is somebody's who stands there
@@ -59,6 +60,15 @@ export function dressStreetLife(pool, { city, season, quarter, ages, umbrellas, 
   return painted;
 }
 
+// Those who stay lie in the first `EARLY` of the ranks, the others in all of them: the first half of a crowd has all who stay while they are not too many, and some who walk.
+function placedFirst(numbers, stays) {
+  const ranked = [true, false].flatMap(still => {
+    const alike = numbers.filter(i => stays(i) === still);
+    return alike.map((i, k) => [i, (k / alike.length) * (still ? EARLY : 1)]);
+  });
+  return ranked.sort(([, one], [, other]) => one - other).map(([i]) => i);
+}
+
 /**
  * Adds one list of figures to a crowd whose people are of several kinds. A crowd is of one kind and puts its own records in the places of its list:
  * they are put back in the list that was given too, for whoever moves the figures moves those.
@@ -67,15 +77,18 @@ export function dressStreetLife(pool, { city, season, quarter, ages, umbrellas, 
  * @param {object[]} figures Everybody, whose places the crowd's records take.
  * @param {(i: number) => string} kindOf What people one is of, by the number in the list.
  * @param {object} told What `addCrowd` is told of them all, but for their `kind`.
+ * @param {(i: number) => boolean} [stays] Who has a place of their own: at a stall, at a table, in a queue. A slower level of quality shows only the first part of a
+ *   crowd, and these are among the first, so that it leaves out who walks by before it empties the tables.
  */
-export function addPeoples(addCrowd, figures, kindOf, told) {
+export function addPeoples(addCrowd, figures, kindOf, told, stays = () => false) {
   const byKind = new Map();
   figures.forEach((_figure, i) => {
     const kind = kindOf(i);
     byKind.set(kind, [...(byKind.get(kind) ?? []), i]);
   });
-  for (const [kind, numbers] of byKind) {
-    const theirs = numbers.map(i => figures[i]);
+  for (const [kind, all] of byKind) {
+    const numbers = placedFirst(all, stays),
+      theirs = numbers.map(i => figures[i]);
     addCrowd(theirs, { ...told, kind });
     numbers.forEach((i, k) => (figures[i] = theirs[k]));
   }
@@ -215,8 +228,10 @@ export function createStreetLife({
     middle = places.reduce((sum, { x, z }) => [sum[0] + x / places.length, sum[1] + z / places.length], [0, 0]);
   const shares = typeof people === 'string' ? { [people]: 1 } : people,
     kindOf = drawnBy(shares, createHash(seed));
-  for (const { figures } of [walkers, riders])
-    addPeoples(crowd.addCrowd, figures, kindOf, { tones: TODAY_TONES, x: middle[0], z: middle[1], range });
+  const told = { tones: TODAY_TONES, x: middle[0], z: middle[1], range },
+    onTheirWay = new Set(walkers.walkers.flatMap(({ n, friend }) => (friend ? [n, friend.n] : [n])));
+  addPeoples(crowd.addCrowd, walkers.figures, kindOf, told, i => !onTheirWay.has(i));
+  addPeoples(crowd.addCrowd, riders.figures, kindOf, told);
   crowd.beastsLed('dog', dogs.figures, middle[0], middle[1], range);
   const straying = mulberry32(seed + 8011);
   for (const { kind, spots } of beasts) crowd.beastsAbout(kind, spots, straying, middle[0], middle[1], range);
