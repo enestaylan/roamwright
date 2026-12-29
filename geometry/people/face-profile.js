@@ -44,11 +44,13 @@ const ALL = { ...MEASURES, ...PROFILE },
   NAMES = Object.keys(PROFILE),
   // what no profile goes past, however its chances fall: one place against another, millimetres
   BETWEEN = [
-    ['root', 'brow', -8, -2.5],
+    ['root', 'brow', -6.2, -2.5],
     ['lowerLip', 'upperLip', -3.6, -0.6],
     ['hollow', 'lowerLip', -10, -4.5],
     ['chin', 'hollow', 0.8, 6.5],
   ],
+  // nor does a nose of a crowd go past these shares of a deviation: two of them at once are a caricature
+  NOSES = { noseLong: 1, noseOut: 0.9, nose: 1.4 },
   // A child's face under the skull that is nearly grown: longer than face-measures.js has it, where chin and nose are so short that the cheek
   // is folded over the jaw
   CHILD = { noseLong: 43.5, chinLong: 39, lipLong: 17.2, noseOut: 13.4, jaw: 100 },
@@ -77,6 +79,10 @@ export function toProfile(traits, kind, { off = () => 0, told = {} } = {}) {
   for (const [name, beside, least, most] of BETWEEN)
     wanted[name] = Math.min(wanted[beside] + most, Math.max(wanted[beside] + least, wanted[name]));
   const has = measuresOf(traits);
+  for (const [name, most] of Object.entries(NOSES)) {
+    const [middle, off] = MEASURES[name][kind];
+    has[name] = clamp(has[name], middle - most * off, middle + most * off);
+  }
   if (kind === 'children') {
     for (const [name, middle] of Object.entries(CHILD)) has[name] += middle - MEASURES[name].children[0];
     for (const name of GROWN_WAY) traits[name] = NEUTRAL[name];

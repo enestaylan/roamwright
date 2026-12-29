@@ -206,6 +206,24 @@ With workers that also do `todayJobs()` ([a world's own worker](make-a-world.md)
 
 `createStreetLife` (`rendering/towns/street-life.js`) takes them as `people`: a name for all, or how many of each there are beside the others, as `{ city: 4, weavers: 1 }`. They wear the clothes of the town. The example town shows it: `examples/modern-town/?meet=weavers`, whose people are told in `examples/modern-town/peoples.js`.
 
+## Faces, hair and hands of their own
+
+One look is worn by up to four people. Each has a face, an age, a cut of hair and a beard of their own, and some of them wear glasses, so nobody stands beside their double. `personsOf` (`geometry/people/persons-today.js`) tells who they are, `persons: 1` keeps to one, and `cuts` gives the barber of a place his own list. Rows that belong to no wardrobe of today keep their own hair and beard: there only faces and ages differ.
+
+```js
+import { TODAY_CUTS, personsOf } from 'roamwright/geometry/people/persons-today.js';
+import { dressedPeople } from 'roamwright/rendering/world/dressed-people.js';
+import { STUDENT_LOOKS } from 'roamwright/geometry/people/looks-students.js';
+
+const cuts = { ...TODAY_CUTS, man: { young: ['crew', 'fade', 'curls'] } };
+personsOf(STUDENT_LOOKS[0], 7, { cuts }).map(({ hairStyle, beard, person }) => [hairStyle, beard, person.age]);
+const people = { count: 40, createCrowds: dressedPeople({ looks: STUDENT_LOOKS, city: 'turkish', cuts }) };
+```
+
+A figure builder with `profile: true` gives every face a natural line from the side: forehead, brow, root and tip of the nose, lips and chin, in millimetres before the foot of the nose, spread as they are among men, women and children (`PROFILE`, `geometry/people/face-profile.js`). A look may say its own, as `profile: { chin: -9, tipUp: 12 }`. Without the option a face is as it was.
+
+Cuts of hair of today are in `geometry/people/hair-today.js`. `blunt` cuts hair to one line at its `level`, `stout` makes a tail, a plait or a bun thicker, and `curtain` keeps long hair round the cheeks when it is seen from farther off. Hands close on what somebody `has`: a `phone`, a `cup`, an `umbrella`, a `book` by its edge, the `strap` of the pack on their back.
+
 ## In a film
 
 An actor is of a people by the same word in their look, and all a film can have somebody do, they do. The further arms follow the first two.

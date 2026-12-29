@@ -260,8 +260,8 @@ const PHONE = [0.0085, 0.068, 0.142]; // a telephone: thick, wide and long, metr
  * `drapes`: the fingers lie along it at their ease and do not close on it.
  */
 const CRADLED = Object.freeze({
-    at: [0.0205, -0.7355, 0.026],
-    lean: 0.12,
+    at: [0.0219, -0.7195, 0.026],
+    lean: 0.1,
     turn: 0,
     size: PHONE,
     thumb: { across: [0.03, 0.056, 0.062], ball: 0.95, goes: AT_EASE },
