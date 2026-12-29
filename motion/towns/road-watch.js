@@ -109,7 +109,7 @@ export function createRoadWatch({ onFoot = () => [], vehicles = () => [], forese
       for (const { x: mx, z: mz, yaw, length, width, v = 0, open = 0 } of vehicles()) {
         if (open) continue; // one gets into it
         const [dx, dz] = [x - mx, z - mz],
-          [sin, cos] = [Math.sin(yaw), Math.cos(yaw)],
+          [s, c] = [Math.sin(yaw), Math.cos(yaw)],
           along = dx * s + dz * c;
         if (
           Math.abs(dx * c - dz * s) < width / 2 + BESIDE &&
