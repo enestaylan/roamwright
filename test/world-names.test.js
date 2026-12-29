@@ -6,7 +6,7 @@ import { createSpaces } from '../motion/solids/spaces.js';
 import { createWorldNames } from '../rendering/world/world-names.js';
 
 // A square with a tower of 40 m behind a long wall, as `createWorld` hands them over.
-function square({ wall = false, roof = false, places, ...more } = {}) {
+function square({ wall = false, roof = false, high = 60, places, ...more } = {}) {
   const context = new Proxy(
       { measureText: text => ({ width: text.length * 18 }) },
       { get: (own, key) => own[key] ?? (() => {}), set: () => true },
@@ -21,7 +21,7 @@ function square({ wall = false, roof = false, places, ...more } = {}) {
   });
   addHouses(spaces, [
     block(-200, 5, 5, 40),
-    ...(wall ? [block(-40, 60, 1, wall === true ? 60 : wall)] : []),
+    ...(wall ? [block(-40, 60, 1, high)] : []),
     ...(roof
       ? [
           { ...block(0, 6, 6, 5), y0: 4 },
@@ -64,9 +64,11 @@ test('a wall between hides the name, and what stands higher than the wall does n
   );
 });
 
-test('a name does not stand over a nearer house that hides its own', () => {
-  assert.deepEqual(square({ wall: 9.5 }).after(2), [], 'the wall hides the roof, and only the name would look over it');
-  assert.deepEqual(square({ wall: 8.5 }).after(2), ['The tower'], 'the top of the tower is seen');
+test('a name that stands higher than all roofs is not read over the wall that hides its place', () => {
+  const places = [{ name: 'The square', x: 60, z: -200, h: 90 }];
+  assert.deepEqual(square({ places }).after(2), ['The square']);
+  assert.deepEqual(square({ places, wall: true, high: 20 }).after(2), []);
+  assert.deepEqual(square({ wall: true, high: 5 }).after(2), ['The tower'], 'its head stands over the wall');
 });
 
 test('within a house a name does not show through the wall, however far the place it names reaches', () => {
