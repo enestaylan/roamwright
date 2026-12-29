@@ -5,6 +5,7 @@ import { openWay } from '../math/plane/open-way.js';
 import { drivenKinds } from '../geometry/vehicles/vehicle-kinds.js';
 import { createRoadLife } from '../motion/towns/road-life.js';
 import { createRoadWatch } from '../motion/towns/road-watch.js';
+import { SIGNAL, createSignals } from '../motion/towns/signal-phases.js';
 import { streetLanes } from '../motion/towns/street-lanes.js';
 
 // A carriageway each way that the map has in pieces, joined by a scrap of road, a side road off it, a blind alley, and all of it longer than the ground.
@@ -120,4 +121,57 @@ test('who is on a roundabout goes first, and a ring that no road comes to is lef
   assert.ok(legs.every(({ line }) => line[0][0] < 200));
   assert.deepEqual([...new Set(legs.filter(({ oneWay }) => oneWay).map(({ rank }) => rank))], [2.5]);
   assert.deepEqual([...new Set(legs.filter(({ oneWay }) => !oneWay).map(({ rank }) => rank))], [2]);
+});
+
+test('cars stop at the lines painted before surveyed lights, and the lamps can be asked for the same second', () => {
+  const lines = [
+      { x: 0, z: -14, light: [7, 0] },
+      { x: -12, z: 0, light: [9, 0] },
+    ],
+    plan = planRoads({
+      roads: [
+        { line: [[0, -200], [0, 0], [0, 200]], width: 7, isOneWay: true },
+        { line: [[-200, 0], [0, 0], [200, 0]], width: 7, isOneWay: true },
+      ],
+      within: box,
+      lines: [...lines, { x: 90, z: 90, light: [3, 0] }], // the last lies on no road
+    }), // prettier-ignore
+    signals = createSignals({ nodes: [{ x: 0, z: 0, phases: [{ ends: [[7, 0]], green: 15 }, { ends: [[9, 0]], green: 10 }] }] }), // prettier-ignore
+    life = createRoadLife({ roads: plan, signals, count: 16, heightAt: () => 0, seed: 4 }),
+    { vehicles } = life.traffic;
+  assert.deepEqual(plan.legs.flatMap(leg => leg.lines.filter(Boolean).map(({ light }) => light[0])).sort(), [7, 9]);
+  assert.ok(signals.holds(7, 0) && !signals.holds(7, 1));
+  const before = vehicles.map(() => null);
+  let [over, waited] = [0, 0];
+  for (let i = 0; i < 20 * 240; i++) {
+    life.update(1 / 20);
+    vehicles.forEach((vehicle, n) => {
+      const { piece, s, v } = vehicle,
+        last = before[n];
+      if (piece.light && v < 0.1 && piece.stop - s < 1) waited++;
+      if (last?.piece === piece && piece.light && last.s <= piece.stop + 1 && s > piece.stop + 1) {
+        over++;
+        assert.notEqual(signals.at(...piece.light, life.seconds), SIGNAL.stop);
+      }
+      before[n] = { piece, s };
+    });
+  }
+  assert.ok(over > 10 && waited > 100, `${over} went, ${waited}`);
+});
+
+test('the halves of a road that a map leaves short of where they part are joined, and lie as far aside as is said', () => {
+  const near = { width: 6, isOneWay: true, joins: 3, aside: 0.5 },
+    plan = planRoads({
+      roads: [
+        { line: [[0, -200], [0, 0]], width: 7 },
+        { line: [[-2, 0.5], [-6, 100], [-6, 200]], ...near },
+        { line: [[6, 200], [6, 100], [2, 0.5]], ...near },
+      ],
+      within: box,
+    }); // prettier-ignore
+  assert.equal(plan.legs.length, 3);
+  assert.equal(plan.nodes.filter(node => node.legs.length === 3).length, 1);
+  const { lanes } = streetLanes(plan, { through: true }),
+    down = lanes.find(({ leg, index }) => plan.legs[leg].line.at(-1)[0] < 0 && index === 0);
+  assert.ok(Math.abs(down.way.pts.at(-1)[0] + 5) < 0.05); // half a lane to the left of the middle at -6, and 0.5 to the right
 });

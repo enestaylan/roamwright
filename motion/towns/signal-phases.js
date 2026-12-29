@@ -44,8 +44,8 @@ function elapsed({ shift, round }, seconds) {
  *   A street plan, or mapped junctions. Each phase gives the pairs [leg, end] that go together and their green time in seconds. A divided road can use one pair for both sides of its crossing.
  * @param {object} [options]
  * @param {typeof SIGNAL_TIMES} [options.times] How long they last.
- * @returns {{ has: (node: number) => boolean, at: (leg: number, end: number, seconds: number) => number, walk: (leg: number, end: number,
- *   seconds: number) => boolean, left: (leg: number, end: number, seconds: number) => number }} `has`: whether a junction has lights.
+ * @returns {{ has: (node: number) => boolean, holds: (leg: number, end: number) => boolean, at: (leg: number, end: number, seconds: number) => number, walk: (leg: number, end: number,
+ *   seconds: number) => boolean, left: (leg: number, end: number, seconds: number) => number }} `has`: whether a junction has lights, `holds` whether a street has at that end.
  *   `at`: what those before a junction show to who comes along a street, `end` 0 at the street's first junction and 1 at its last ({@link SIGNAL}; always `go` where there are
  *   none). `walk`: whether people may begin to cross that street there; `left`: seconds until its own traffic goes.
  */
@@ -67,6 +67,7 @@ export function createSignals(plan, { times = SIGNAL_TIMES } = {}) {
     });
   return {
     has: node => junctions[node] === true,
+    holds: (leg, end) => phaseOf.has(leg * 2 + end),
     at(leg, end, seconds) {
       const phase = phaseOf.get(leg * 2 + end);
       if (!phase) return SIGNAL.go;

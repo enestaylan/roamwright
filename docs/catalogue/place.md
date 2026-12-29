@@ -1748,7 +1748,7 @@ life.traffic; // for `createLineRoad({ traffic, ... })`, which draws it
 life.isDriven(4, 1.7); // for `waitsFor` of `createPlacePeople`
 ```
 
-**Gives back:** With `line` also all that `createBusLine` gives: its `buses`, `doors`, `doorAt` and `floorAt`. `update` drives all of them on; `seconds` is the time the lights go by. **Shown by:** [bilkent/life/roads.js](../../examples/bilkent/life/roads.js).
+**Gives back:** With `line` also all that `createBusLine` gives: its `buses`, `doors`, `doorAt` and `floorAt`. `update` drives all of them on; `seconds` is the time the lights go by, also to be read, for the lamps that show them (`createSignalLamps`). **Shown by:** [bilkent/life/roads.js](../../examples/bilkent/life/roads.js).
 
 ## Cars on the roads of a real map, one-way carriageways and scraps of road among them
 
@@ -1768,7 +1768,7 @@ const plan = planRoads({ roads, slows: [{ x: 0, z: 90, pace: 5 }], leadsOn: ([x,
 plan.nodes.length; // 4: one junction and three ends
 ```
 
-**Gives back:** For `streetLanes`; each of `legs` with its `slows`, `{ from, to, pace }` in metres along it. **Shown by:** [bilkent/life/roads.js](../../examples/bilkent/life/roads.js).
+**Gives back:** For `streetLanes`; each of `legs` with its `slows`, `{ from, to, pace }` in metres along it, and in `lines` the light at either end, `{ s, light }`, or null. **Shown by:** [bilkent/life/roads.js](../../examples/bilkent/life/roads.js).
 
 ## Cars that drive about a town, keep their distance and stop at the lights
 
@@ -3488,7 +3488,7 @@ const stops = stopsOn(net, round, ROUND_KINDS.bus.length);
 // `createStreetTraffic({ rounds: [{ kind: ROUND_KINDS.bus, count: 3, round, stops }] })` sends three of them round
 ```
 
-**Gives back:** The junctions' numbers. **Shown by:** [modern-town/world.js](../../examples/modern-town/world.js).
+**Gives back:** The junctions' numbers. **Shown by:** [bilkent/life/roads.js](../../examples/bilkent/life/roads.js), [modern-town/world.js](../../examples/modern-town/world.js).
 
 ## The same face for somebody in all their clothes and years, and faces for everybody else
 

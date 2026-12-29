@@ -5,8 +5,9 @@
  */
 import { roundOutline } from 'roamwright/geometry/ground/basin.js';
 import { junctionKerbs, trafficIslands } from 'roamwright/geometry/ground/junction-kerbs.js';
+import { acrossRoad } from 'roamwright/geometry/ground/road-marks.js';
 import { nearestOnLine } from 'roamwright/math/plane/along-line.js';
-import { MIDDLES } from '../data/avenue.js';
+import { APPROACHES, AT_LIGHTS, MIDDLES } from '../data/avenue.js';
 
 const PAVED = { surface: 'asphalt', colour: 0xa09d9a, wear: 0.24, group: 'paving' },
   LIGHTS = [
@@ -22,16 +23,6 @@ const PAVED = { surface: 'asphalt', colour: 0xa09d9a, wear: 0.24, group: 'paving
   ],
   ISLAND = 9; // metres from kerb to middle: a deeper piece of land is a lawn
 
-// Each number identifies a controlled approach, including the other half of its crossing.
-// The free turns have their own yield lines. Durations are estimates.
-const GATE = 0,
-  CENTER = 1,
-  SHOPS = 2,
-  PARK = 3,
-  WEST = 4,
-  NORTH = 5,
-  EAST = 6,
-  MOSQUE = 7;
 const pair = (a, b, green) => ({
   ends: [
     [a, 0],
@@ -39,6 +30,8 @@ const pair = (a, b, green) => ({
   ],
   green,
 });
+
+const { GATE, CENTER, SHOPS, PARK, WEST, NORTH, EAST, MOSQUE } = APPROACHES;
 
 /** The two lights in order from the gate, for createSignals. */
 export const avenueSignals = {
@@ -48,40 +41,29 @@ export const avenueSignals = {
   ],
 };
 
-// Where one crosses, on which carriageway, and how far before it the cars stop. `bare` is a line to stop at with no crossing.
-const CROSSINGS = [
-  { light: GATE, on: 'back', at: [734.3, -1426] },
-  { light: GATE, on: 'out', at: [738.1, -1419.3], stop: -2.5 },
-  { light: CENTER, on: 'back', at: [761.2, -1440.2], bare: true },
-  { light: SHOPS, on: 'lights in', at: [742.3, -1438.4], stop: -2.6 },
-  { light: SHOPS, on: 'lights out', at: [750.6, -1443.8] },
-  { on: 'lights from east', at: [756.3, -1451.3], stop: -2.5 },
-  { on: 'lights to west', at: [727.4, -1434.9] },
-  { light: PARK, on: 'park out', at: [755.4, -1418.2], stop: -2.2 },
-  { on: 'park out', at: [755.8, -1412.2], bare: true },
-  { on: 'park out', at: [756.2, -1410.2] },
-  { light: WEST, on: 'out', at: [1014.4, -1664.9], stop: -2.6 },
-  { light: WEST, on: 'back', at: [1006.1, -1672.7] },
-  { light: EAST, on: 'south', at: [1034.3, -1662.2] },
-  { light: EAST, on: 'north', at: [1047, -1677.4], stop: -2.6 },
-  { on: 'south right', at: [1057, -1683.8], stop: -2.5 },
-  { on: 'slip', at: [1023.5, -1647], stop: -2.5 },
-  { light: NORTH, on: 'north in', at: [1032.9, -1706.2], bare: true },
-  { light: MOSQUE, on: 'west in', at: [1007.6, -1692], bare: true },
-];
-
 /**
  * @param {object} road One carriageway or slip lane, with its `leg` or `arm` and its line.
  * @returns {object[]} The crossings with lights on it, as `avenueCrossings` gives the others; `bare` for a line to stop at alone.
  */
 export const signalCrossings = ({ leg, arm, line }) =>
-  CROSSINGS.filter(({ on }) => on === (arm ?? leg)).map(({ at, light, stop = 0, bare = false }) => ({
+  AT_LIGHTS.filter(({ on }) => on === (arm ?? leg)).map(({ at, light, stop = 0, bare = false }) => ({
     light,
     ...nearestOnLine(line, ...at),
     stop,
     bare,
     hump: 0,
   }));
+
+/**
+ * @param {object[]} roads Every row of the avenue, as driven.
+ * @returns {{ x: number, z: number, light: number[] }[]} The lines painted before the lights, for `lines` of `planRoads`.
+ */
+export const linesAtLights = roads =>
+  roads
+    .flatMap(road => signalCrossings(road))
+    .filter(({ light, stop, bare }) => light !== undefined && (stop || bare))
+    .map(crossing => ({ at: acrossRoad(crossing, 0, crossing.stop)[0], light: [crossing.light, 0] }))
+    .map(({ at: [x, z], light }) => ({ x, z, light }));
 
 /**
  * @param {object[]} roads Every row of the avenue, as laid.

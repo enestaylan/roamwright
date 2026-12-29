@@ -59,6 +59,20 @@ function within(line, box) {
   return pieces.filter(({ length }) => length > 1);
 }
 
+// Each end of a road that `joins` moved onto the end of another so near.
+function reaching(roads) {
+  const ends = roads.map(({ line }) => [line[0], line.at(-1)]),
+    onto = (point, own, reach) => {
+      const all = ends.flatMap((two, i) => (i === own ? [] : two)).filter(end => apart(end, point) < reach);
+      return all.length ? all.reduce((best, end) => (apart(end, point) < apart(best, point) ? end : best)) : point;
+    };
+  return roads.map((road, i) =>
+    road.joins
+      ? { ...road, line: [onto(road.line[0], i, road.joins), ...road.line.slice(1, -1), onto(road.line.at(-1), i, road.joins)] }
+      : road,
+  );
+}
+
 // Points every two metres along a line, its corners rounded, its ends where they were.
 function eased(line) {
   const way = wayThrough(line),
@@ -212,6 +226,8 @@ function bendPace(pts, i) {
  * @property {number} width Metres. @property {boolean} [isOneWay=false]
  * @property {number} [lanes] How many in all; by its width if not said. @property {number} [pace] Metres a second; by its lanes if not said.
  * @property {number} [rank] Who gives way at a junction: the lower. By its width if not said.
+ * @property {number} [aside] Metres its lanes lie to the right of the line: where the two halves of a road touch.
+ * @property {number} [joins] Metres within which each of its ends is the nearest end of another road: a map may leave the halves of a divided road that far from where they part.
  */
 
 /**
@@ -220,26 +236,30 @@ function bendPace(pts, i) {
  * @param {number[]} [o.within] `[x0, z0, x1, z1]`, the ground there is: a road is driven as far as its edge and leads on there.
  * @param {(end: number[]) => boolean} [o.leadsOn] Whether a road that ends at `[x, z]` goes on out of sight; one that does not is nobody's way.
  * @param {{ x: number, z: number, pace: number, long?: number }[]} [o.slows=[]] Where one slows down: a hump, a crossing, a gate; `long`, metres of it (2).
+ * @param {{ x: number, z: number, light: number[] }[]} [o.lines=[]] The lines painted before a light, each on the road it lies nearest to, and the `[leg, end]` by which `createSignals` knows that light.
+ *   On a road of both ways it is for those who drive to the nearer end.
  * @param {number} [o.near=1.2] Metres within which two ends are one place. @param {number} [o.scrap=26] Metres of road up to which its two ends are one junction.
  * @returns {{ nodes: { x: number, z: number, legs: { leg: number, reversed: boolean }[] }[], legs: object[] }} For `streetLanes`; each of `legs` with its `slows`, `{ from, to, pace }` in
- *   metres along it.
+ *   metres along it, and in `lines` the light at either end, `{ s, light }`, or null.
  */
-export function planRoads({ roads, within: box, leadsOn = () => false, slows = [], near = 1.2, scrap = 26 }) {
+export function planRoads({ roads, within: box, leadsOn = () => false, slows = [], lines = [], near = 1.2, scrap = 26 }) {
   const isAtEdge = ([x, z]) => box && Math.min(x - box[0], z - box[1], box[2] - x, box[3] - z) < 0.5,
-    inside = roads.flatMap(road => within(road.line, box).map(line => ({ ...road, line }))),
+    inside = reaching(roads).flatMap(road => within(road.line, box).map(line => ({ ...road, line }))),
     whole = drawnTogether(
       joined(brokenAtEnds(inside, near), near, end => isAtEdge(end) || leadsOn(end)),
       scrap,
     ),
     numbers = [...new Set(whole.flatMap(({ from, to }) => [from, to]))],
     nodes = numbers.map(() => ({ x: 0, z: 0, legs: [] })),
-    legs = whole.map(({ line, from, to, width, isOneWay = false, lanes, pace, rank }) => {
-      const each = Math.max(isOneWay ? 1 : 2, lanes ?? Math.round(width / LANE)),
+    legs = whole.map(({ line, from, to, width, isOneWay = false, lanes, pace, rank, aside }) => {
+      const way = wayThrough(eased(line)),
+        isLoop = isOneWay && from === to && way.length <= ROUND, // too tight for two abreast
+        each = Math.max(isOneWay ? 1 : 2, isLoop ? 1 : (lanes ?? Math.round(width / LANE))),
         many = isOneWay ? each : each - (each % 2);
       return {
-        ...{ line, way: wayThrough(eased(line)), from: numbers.indexOf(from), to: numbers.indexOf(to), width, oneWay: isOneWay },
+        ...{ line, way, from: numbers.indexOf(from), to: numbers.indexOf(to), width, oneWay: isOneWay },
         ...{ lanes: many, laneWidth: width / many, half: width / 2, kind: 'street', crossings: [null, null] },
-        ...{ pace: pace ?? (many > (isOneWay ? 1 : 2) ? 11 : 8), rank: rank ?? Math.round(width) },
+        ...{ pace: pace ?? (many > (isOneWay ? 1 : 2) ? 11 : 8), rank: rank ?? Math.round(width), ...(aside && { aside }) },
       };
     });
   legs.forEach((leg, number) => {
@@ -283,6 +303,20 @@ export function planRoads({ roads, within: box, leadsOn = () => false, slows = [
   nodes.forEach(node => {
     for (const end of node.legs) (legs[end.leg].cut ??= [0, 0])[end.reversed ? 1 : 0] = clearOf(end);
   });
+  for (const leg of legs) leg.lines = [null, null];
+  for (const { x, z, light } of lines) {
+    let [least, own] = [Infinity, null];
+    for (const leg of legs) {
+      const s = nearestAlong(leg.way, x, z),
+        at = {};
+      along(leg.way, s, at);
+      const away = Math.hypot(at.x - x, at.z - z);
+      if (away < least) [least, own] = [away, { leg, s }];
+    }
+    if (!own || least > own.leg.half) continue; // on a road that is not driven
+    const { leg, s } = own;
+    leg.lines[leg.oneWay || s > leg.way.length / 2 ? 1 : 0] = { s, light };
+  }
   for (const leg of legs) {
     const { way, cut } = leg,
       [from, to] = [cut[0], way.length - cut[1]],
