@@ -73,9 +73,9 @@ const COATS = {
   ],
   // the cats of a street: their bars are on the skin, as dark as a coat's points are, so that one of black or white shows none
   cat: [
-    { body: [0x8c8478, 0x7d746a, 0x948a7a], points: [0.85, 1], pale: [0.3, 0.8], often: 2.2 }, // grey, barred with black
-    { body: [0x8f7552, 0x7e6748], points: [0.8, 1], pale: [0.5, 1], often: 1.4 }, // brown, barred
-    { body: [0x8c8478, 0x8f7552], white: [0.4, 0.58], points: [0.85, 1], pale: [0.5, 1], often: 1.6 }, // barred, with white
+    { body: [0x8c8478, 0x7d746a, 0x948a7a], points: [0.42, 0.62], pale: [0.3, 0.8], often: 2.2 }, // grey, barred with black
+    { body: [0x8f7552, 0x7e6748], points: [0.4, 0.6], pale: [0.5, 1], often: 1.4 }, // brown, barred
+    { body: [0x8c8478, 0x8f7552], white: [0.4, 0.58], points: [0.42, 0.62], pale: [0.5, 1], often: 1.6 }, // barred, with white
     { body: [0xc98544, 0xd49a5c, 0xbd763a], points: [0, 0.12], pale: [0.5, 1], often: 1.6 }, // ginger, its bars its own colour a little deeper
     { body: [0xcf9050], white: [0.42, 0.62], points: [0, 0.1], pale: [0.6, 1], often: 1 },
     { body: [0x2a2624, 0x332e2b], points: [1, 1], often: 1.4 }, // black
