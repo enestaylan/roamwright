@@ -4,9 +4,9 @@
  */
 import { ironCover, slotDrain } from 'roamwright/geometry/ground/drains.js';
 import { roundOutline } from 'roamwright/geometry/ground/basin.js';
+import { offBrink } from 'roamwright/geometry/ground/off-brink.js';
 import { buildFitting } from 'roamwright/geometry/towns/street-fittings.js';
 import { readMapLine } from 'roamwright/geometry/maps/map-features.js';
-import { insidePolygon } from 'roamwright/math/plane/polygon.js';
 import { POINTS, WATERS } from './data/map.js';
 import { LEVELS } from './levels.js';
 import { BOOMS, LOT_LAMPS } from './roads.js';
@@ -73,23 +73,13 @@ const POOL = [-30.5, 38];
 const toPool = (x, z) => (Math.abs(x + 30) < 22 && z > 14 && z < 56 ? facing(x, z, POOL) : { ax: 1, az: 0 });
 
 // Whoever sits on a bench at the edge of the terrace has it under their feet, and the bench under all its legs.
-const BEFORE = 1.1, // metres before a bench's middle that the feet are at most
-  HALF = 0.9; // and to its ends
-function offBrink(x, z, looks) {
-  const { points } = level('terrace'),
-    [ax, az] = [Math.sin(looks), Math.cos(looks)],
-    isOver = back =>
-      [-HALF, 0, HALF].some(u => !insidePolygon(points, x + ax * (BEFORE - back) + az * u, z + az * (BEFORE - back) - ax * u));
-  let back = 0;
-  if (insidePolygon(points, x, z)) while (isOver(back) && back < 3) back += 0.2;
-  return { x: x - ax * back, z: z - az * back };
-}
+const AT_BENCH = { before: 1.1, half: 0.9 }; // metres: the feet at most, and its ends
 
 /** The benches: where each stands and `looks`, radians, 0 to the south: to the pool or to the walk before it. */
 export const BENCHES = readMapLine(POINTS.benches).map(([x, z]) => {
   const isByPool = Math.abs(x + 30) < 14 && z > 20 && z < 56;
   const looks = isByPool ? Math.atan2(POOL[0] - x, POOL[1] - z) : Math.PI / 2;
-  return { ...offBrink(x, z, looks), looks };
+  return { ...offBrink(level('terrace').points, { x, z, yaw: looks }, AT_BENCH), looks };
 });
 
 // how far from the middle of a thing people keep, metres

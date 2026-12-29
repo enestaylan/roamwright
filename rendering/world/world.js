@@ -44,6 +44,7 @@ import { createViewportSizer } from '../gpu/viewport.js';
 import { GRASS_WHOLE, growGrass } from '../plants/grass-about.js';
 import { createNewcomers } from '../loading/newcomers.js';
 import { createShaderWarmup } from '../loading/shader-warmup.js';
+import { viewInAddress } from '../../runtime/visitor/named-views.js';
 import { freeBefore, offRoads, openGround } from './open-ground.js';
 import { worldContract } from './world-contract.js';
 import { createWorldFilms, raiseWorldStage } from './world-films.js';
@@ -250,7 +251,7 @@ export async function createWorld(options = {}) {
   }
   host.ROAMWRIGHT = worldContract(world, { page, isShown: () => hasEntered && drawn >= FIRST_FRAMES, draw: drawPicture });
   undo.push(() => delete host.ROAMWRIGHT);
-  world.free = freeBefore(given.views, { start, host });
+  world.free = freeBefore(given.views, { start, named: viewInAddress(host) });
   const standing = make();
   world.title =
     makes.title?.({

@@ -6,7 +6,6 @@
  */
 import { keptBefore } from '../../motion/towns/kept-free.js';
 import { nearestOnRoads } from '../../geometry/towns/home-rows.js';
-import { viewInAddress } from '../../runtime/visitor/named-views.js';
 
 const SHORE = 1.5, // metres over the sea from which trees grow
   VERGE = 7, // metres from the middle of a road
@@ -66,10 +65,10 @@ export const offRoads = (roads, usual) => (x, z) => !roads.some(road => nearestO
  *
  * @param {{ views?: object[] } | false} views The world's named views: it opens at the one its address names, else at the first, whose own `free` says what is unlike
  *   `KEPT_FREE` (motion/towns/kept-free.js), or `{ seconds: 0 }` that nothing is.
- * @param {{ start: { x: number, z: number, up?: number, look: number[] }, host?: object, named?: ?string }} o Where the visitor begins in a world without views, the browser's window, and the view the address in it names (`viewInAddress`).
+ * @param {{ start: { x: number, z: number, up?: number, look: number[] }, named?: ?string }} o Where the visitor begins in a world without views, and the view the page's address names (`viewInAddress`).
  * @returns {?ReturnType<typeof keptBefore>} Null where the world opens high over people's heads.
  */
-export function freeBefore(views, { start, host = null, named = host && viewInAddress(host) }) {
+export function freeBefore(views, { start, named = null }) {
   const rows = views?.views ?? [],
     { x, z, up = EYE, look } = start,
     { free, ...opening } = rows.find(({ name }) => name === named) ?? rows[0] ?? { eye: [x, up, z], look: [look[0], 0, look[1]] };

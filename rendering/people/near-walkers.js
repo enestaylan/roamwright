@@ -7,7 +7,7 @@
  *
  * const near = createNearWalkers();
  * near.begin(); // each frame, before the crowd is laid
- * near.note(member, { x: 2, y: 0, z: 3, scale: 1, distanceSquared: 13 }); // whoever walks and is drawn
+ * near.note({ name: 'whoever comes by' }, { x: 2, y: 0, z: 3, scale: 1, distanceSquared: 13 }); // whoever walks and is drawn
  * console.log(near.list.length); // 1
  * ```
  *

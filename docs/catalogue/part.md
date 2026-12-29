@@ -328,6 +328,19 @@ buildTool(into, 'hammer', { at: belt.leftHung.at });
 
 **Gives back:** The joints of each part by its name. **Shown by:** [scenes-tailor.js](../../examples/scenes-tailor.js).
 
+## A bench at the edge of a terrace, with its feet and yours on the ground
+
+`offBrink` of `geometry/ground/off-brink.js`. A bench, a stall or a pair of binoculars at the edge of a terrace, moved back until it stands on it whole, with room for the feet of whoever uses it.
+
+```js
+import { offBrink } from 'roamwright/geometry/ground/off-brink.js';
+
+const terrace = [[0, 0], [10, 0], [10, 6], [0, 6]];
+console.log(offBrink(terrace, { x: 5, z: 5.5, yaw: 0 }, { before: 1.1, half: 0.9 })); // { x: 5, z: 4.7 }: it looks out over the edge at z 6
+```
+
+**Gives back:** `x`, `z`. **Shown by:** [bilkent/things.js](../../examples/bilkent/things.js).
+
 ## A bicycle, or a thin wheel with spokes for a light vehicle
 
 `spokedWheel` of `geometry/vehicles/bicycle.js`. The parts of a bicycle: `spokedWheel`, a thin tyre with wires to its hub, `carrierBox`, in which a cook's dishes are carried, and `cycleFrame`, the tubes, fork, bars, saddle and cranks between two of them. Worker-safe.
@@ -7981,7 +7994,7 @@ import { createNearWalkers } from 'roamwright/rendering/people/near-walkers.js';
 
 const near = createNearWalkers();
 near.begin(); // each frame, before the crowd is laid
-near.note(member, { x: 2, y: 0, z: 3, scale: 1, distanceSquared: 13 }); // whoever walks and is drawn
+near.note({ name: 'whoever comes by' }, { x: 2, y: 0, z: 3, scale: 1, distanceSquared: 13 }); // whoever walks and is drawn
 console.log(near.list.length); // 1
 ```
 
