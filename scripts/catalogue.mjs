@@ -212,7 +212,7 @@ function usersOf(component, examples) {
 const anchor = need =>
   need
     .toLowerCase()
-    .replace(/[^\w\- ]/g, '')
+    .replace(/[^\p{L}\p{N}\s_-]/gu, '')
     .replaceAll(' ', '-');
 // the page's name in the API pages' list, then its heading
 const headed = (title, short = title) => [`---\ntitle: ${short}\n---`, `# ${title}`];

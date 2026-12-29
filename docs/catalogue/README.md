@@ -244,7 +244,7 @@ What a whole is put together from: a hand, a garment, a wall, a floor, a wheel. 
 - [a cloth spread on the ground, a banner pinned to it](part.md#a-cloth-spread-on-the-ground-a-banner-pinned-to-it): `laidCloth`
 - [a coach body with panels, windows and a roof, to make a carriage or a caravan of my own](part.md#a-coach-body-with-panels-windows-and-a-roof-to-make-a-carriage-or-a-caravan-of-my-own): `coachBody`
 - [a coat on a peg, a jacket over the back of a chair](part.md#a-coat-on-a-peg-a-jacket-over-the-back-of-a-chair): `hungCoat`
-- [a coffee counter, a pastry case, stacks of paper cups, a low café table, an air conditioner in a ceiling](part.md#a-coffee-counter-a-pastry-case-stacks-of-paper-cups-a-low-caf-table-an-air-conditioner-in-a-ceiling): `barCounter`
+- [a coffee counter, a pastry case, stacks of paper cups, a low café table, an air conditioner in a ceiling](part.md#a-coffee-counter-a-pastry-case-stacks-of-paper-cups-a-low-café-table-an-air-conditioner-in-a-ceiling): `barCounter`
 - [a coffee house, a hall or a shop that is heard from within: talk by its hours, cups, a machine](part.md#a-coffee-house-a-hall-or-a-shop-that-is-heard-from-within-talk-by-its-hours-cups-a-machine): `createHouseSounds`
 - [a coffee to carry away: a cup, its sleeve and its lid, and how a hand holds them](part.md#a-coffee-to-carry-away-a-cup-its-sleeve-and-its-lid-and-how-a-hand-holds-them): `cupHeld`
 - [a coffin or a tomb of stone, open or shut](part.md#a-coffin-or-a-tomb-of-stone-open-or-shut): `stoneCoffin`
