@@ -1358,9 +1358,9 @@ Level 1 of 6; goes into: [Parts](part.md). [All needs](README.md).
 
 `trackWorldMatrices` of `motion/bodies/world-matrices.js`: [its smallest example](motion-bodies.md#thousands-of-still-things-whose-places-are-worked-out-once).
 
-## To add, turn and cross points held as [x, y, z] without Three.js
+## To add, turn and cross points held as three numbers in a row, without Three.js
 
-`cross` of `math/numbers/vectors.js`: [its smallest example](math-numbers.md#to-add-turn-and-cross-points-held-as-x-y-z-without-threejs).
+`cross` of `math/numbers/vectors.js`: [its smallest example](math-numbers.md#to-add-turn-and-cross-points-held-as-three-numbers-in-a-row-without-threejs).
 
 ## To be told what is wrong in a film I wrote as data
 
