@@ -78,11 +78,14 @@ export const oldTownHouse = placedPart(
       throw new Error(`There is no old house "${kind}", only: ${Object.keys(OVERHUNG_HOUSES).join(', ')}`);
     const { ground, ...over } = OVERHUNG_HOUSES[kind].recipe,
       made = assemble(into, { ground: { ...ground, wide, deep }, ...over }, { at, bone, seed, detail, ...own.parts });
+    const ridge = made.roof?.ridge ?? made.ground.eaves,
+      // as high as the middle of its roof, for what stands behind it
+      high = (ridge.at.elements[13] + (made.roof?.eaves ?? made.upper?.eaves ?? made.ground.eaves).at.elements[13]) / 2;
     return {
       front: made.ground.front,
-      ridge: made.roof?.ridge ?? made.ground.eaves,
+      ridge,
       flue: made.stack?.top ?? null,
-      solids: made.ground.solids,
+      solids: made.ground.solids.map(joint => ({ ...joint, high: high - joint.at.elements[13] })),
       stands: standsOf(made),
     };
   },

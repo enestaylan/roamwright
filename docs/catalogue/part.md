@@ -119,15 +119,16 @@ dug.build(new CityFaces());
 dug.solids.length; // the walls and the rails on them
 ```
 
-## A basket, a jug or a porter's load for somebody of a crowd in another time
+## A basket, a jug, a mallet, a water seller's skin or a porter's load for somebody of a crowd in another time
 
-`carriedNumbers` of `geometry/people/carried-of-old.js`. What people carried before there were bags from shops: a basket or a jug in the left hand, a corded load on a porter's back. Each takes other numbers, so that a basket is a fisher's creel or a flower girl's, and a load a pedlar's pack or a hay carrier's bale. They are named among a person's things as those of today (carried-today.js) and dressed people have them by a row (rendering/world/dressed-people.js).
+`carriedNumbers` of `geometry/people/carried-of-old.js`. What people carried before there were bags from shops: a basket or a jug in the left hand, a mallet in the right, a load on a porter's back: a corded bale, a cask, a sack or a skin of water. Each takes other numbers, so that a basket is a fisher's creel or a flower girl's, and a load a pedlar's pack or a hay carrier's bale. They are named among a person's things as those of today (carried-today.js) and dressed people have them by a row (rendering/world/dressed-people.js).
 
 ```js
 import { carriedNumbers } from 'roamwright/geometry/people/carried-of-old.js';
 import { carriedToday } from 'roamwright/geometry/people/carried-today.js';
 
 const has = [['back load', 0x8a7a5e, { wide: 0.34, high: 0.8 }], ['hand basket', 0x9a7d4e]];
+const sellsWater = [['back load', 0x3a2618, { of: 'skin', high: 0.7 }]];
 carriedToday(has, 0.2); // parts for `crowdArrays`
 carriedNumbers('jug', { high: 0.4 }); // all of a taller one
 ```
@@ -556,7 +557,7 @@ bandRound(into, points, { down: 0.6, wide: 0.012, thick: 0.002, colour: { color:
 
 ## A bracket on a wall, a lantern, a fire basket, a wick, a glowing globe, a ring of gas jets, or a flame that stands still, for a lamp of my own
 
-`bracket` of `geometry/props/light-parts.js`. What lamps and lanterns are put together from: a bracket on a wall, a lantern's body, a basket for a fire and a wick; a globe that glows with no fire in it, and a ring of jets. Splayed legs, chains, coals and torches are in `fire-parts.js`; bowls, shafts and cups are `vessel` (vessel-parts.js). What burns gives back the joint `flame`, where its fire is: `lamp` (geometry/rooms/room-flames.js) lights a room from there, and any other fire or light can stand on it.
+`bracket` of `geometry/props/light-parts.js`. What lamps and lanterns are put together from: a bracket on a wall, a post with an arm, a lantern's body, a basket for a fire and a wick; a globe that glows with no fire in it, and a ring of jets. Splayed legs, chains, coals and torches are in `fire-parts.js`; bowls, shafts and cups are `vessel` (vessel-parts.js). What burns gives back the joint `flame`, where its fire is: `lamp` (geometry/rooms/room-flames.js) lights a room from there, and any other fire or light can stand on it.
 
 ```js
 import { GeometryBuilder } from 'roamwright';
@@ -8958,6 +8959,19 @@ palms.at(2.5, 1); // two and a half seconds after it struck
 
 **Gives back:** `at` sets them `run` seconds after the strike (before it, less than 0), waving with `wind`, 0 to 1. They go down towards +z of the group.
 
+## People at work with their hands: hammering at a boat, mending a net, stirring a pot
+
+`tellTrades` of `motion/people/trade-movements.js`. What people do at their work with their hands, kneeling, sitting on the ground or standing: a caulker who drives oakum into a seam, a fisherman who mends his net, one who stirs a pot. A world tells of them once, and then any row of its people `does` them by name.
+
+```js
+import { tellTrades } from 'roamwright/motion/people/trade-movements.js';
+
+tellTrades(); // before `createWorld`
+// people: { list: [{ x: 4, z: 2, rot: 1.6, does: 'caulk' }, { x: 9, z: 2, does: 'mend' }] }
+```
+
+**Shown by:** [istanbul-1580/world.js](../../examples/istanbul-1580/world.js).
+
 ## People in the same clothes who are not each other's doubles
 
 `personsOf` of `geometry/people/persons-today.js`. The persons one look of today is worn by: the same clothes on up to four people, each with a face, an age, a cut of hair and a beard of their own, so that nobody stands beside their double. They are the look's choices (`either`, crowd-either.js): one body for the graphics card, of which each person's row says whose head it wears, near and far.
@@ -10061,6 +10075,18 @@ treading.stand(); // the film is over
 
 **Gives back:** `watch` presses it under those of the `cast` on stage and before the lens that looks at `look`, each frame anew; `stand` lets it rise again. `walk`, once a frame before anyone is moved, lets what was trodden rise a little and treads it under a `walker`; `tread` for all others.
 
+## The arches of a porch, a cloister or a bridge whose curve is seen from near by
+
+`archWall` of `geometry/towns/arch-wall.js`. The wall over an arch struck from two centres: its two faces and its soffit follow the curve, and a ring of cut stones stands a little proud of it. With `rise` half the opening it is a round arch; with more, a pointed one (less it cannot be). It is laid in the frame the builder stands in, the wall along x and its thickness about z = 0, the middle of the opening at x = 0. Worker-safe.
+
+```js
+import { archWall } from 'roamwright/geometry/towns/arch-wall.js';
+
+archWall(kit.stone, { clear: 2.4, rise: 1.7, spring: 2.2, half: 1.5, top: 4.4, thick: 0.46 }, [0.6, 0.55, 0.45]);
+```
+
+**Costs:** some 520 triangles with 9 stones
+
 ## The back and the roof of a large house that do not look new from the box
 
 `serviceRows` of `geometry/premises/front-services.js`. What a house of today carries outside because it is in use, set where its windows and doors leave room: drainpipes down the walls, boxes of air conditioners under some windows, ventilation units and hoods on a flat roof. A house has it by the word `services` of what stands `around` it. Worker-safe.
@@ -10280,6 +10306,19 @@ const building = readBuilding({
 ```
 
 **Gives back:** `still` in the building's frame; each of `moving` built about its own hinge, which stands at `x`, `y`, `z` in that frame turned by `yaw`; `motion` is what `createDoorSwing`, `createDoorSliding` or `createDoorRevolving` takes, in the world; `plate`, of a lift's door, the joints of the plate it is called by.
+
+## The dress of a place or a time, used by many looks
+
+`tailor` of `geometry/people/tailor.js`. The clothes of a people under their own names: each a garment of the engine or of the world's with the numbers it is always cut to there, so that a look names it with its colour alone.
+
+```js
+import { tailor } from 'roamwright/geometry/people/tailor.js';
+
+const { gown, sash } = tailor({ gown: { cut: 'robe', hem: 0.16, belted: 0.1 }, sash: { cut: 'sash', wide: 0.1 } });
+const looks = [{ name: 'townsman', does: ['walk'], wears: [gown(0x713229), sash(0xa9843c, { end: 0 })] }];
+```
+
+**Gives back:** For each a function that gives a row of a look's `wears`, in that colour, with numbers of its own in place of the usual ones. **Shown by:** [istanbul-1580/people.js](../../examples/istanbul-1580/people.js).
 
 ## The dried dead in a net, on a gallows or along a desert road, seen from some way off
 
