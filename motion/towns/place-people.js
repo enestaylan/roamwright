@@ -64,7 +64,7 @@ const HOURS = { out: 1, stay: 0.5 },
   CALLED = 4, // seconds in the mean until who waits for a door goes to it as it opens
   ONE_BY_ONE = 1.3, // seconds between two who get off
   ABOARD = 14, // one party in so many is on a bus as it all begins
-  LINGERS = 12, // seconds after which who has stood at the end of a way in full view turns round
+  LINGERS = 6, // seconds in the mean after which who stands at the open end of a way in full view turns round
   HOLDS = 1.2, // metres before a place that is kept free at which one waits who finds no way round
   THINK = 0.4, // seconds between two looks at how many are about
   GET_UP = 0.1, // the share of those too many who get up at each of them,
@@ -294,7 +294,7 @@ export function createPlacePeople({
   // (two do not go through a door in one another)
   const aside = ([x, z], { told: { yaw = 0 } }, by) => [x + Math.cos(yaw) * by * 0.6, z - Math.sin(yaw) * by * 0.6];
 
-  // Behind a door one is gone at once. At the open end of a way one stands until nobody looks: the crowd takes away who is at home, and only out of view (crowd-update.js).
+  // Behind a door one is gone at once. At the open end of a way one stands a moment: the crowd takes away who is at home, and only out of view (crowd-update.js); whoever is looked at turns round (`turnsBack`).
   function show(party, isOut) {
     const isHidden = party.at?.told.yaw !== undefined || isPlacing;
     party.isIn = !isOut;
@@ -307,8 +307,7 @@ export function createPlacePeople({
     }
   }
   function goIn(party) {
-    party.at = party.goal;
-    party.state = INSIDE;
+    Object.assign(party, { at: party.goal, state: INSIDE, turns: now + LINGERS * (0.5 + random()) });
     party.until = now + lerp(...manners.within, random() ** 1.6);
     show(party, false);
     const { leadsTo } = party.at.told,
@@ -326,10 +325,12 @@ export function createPlacePeople({
   function comeOut(party) {
     party.at ??= doorFor(party);
     const { told, by } = party.at,
-      [x, z] = by.at(-1) ?? [told.x, told.z];
+      [x, z] = by.at(-1) ?? [told.x, told.z],
+      isWatched = isAtOpenEnd(party) && isSeen(party);
     party.members.forEach(({ n }, i) => {
-      const figure = figures[n],
-        [ax, az] = aside([x, z], party.at, [0, -1, 1][i] * manners.beside);
+      const figure = figures[n];
+      if (isWatched) return; // they turn where they are
+      const [ax, az] = aside([x, z], party.at, [0, -1, 1][i] * manners.beside);
       Object.assign(figure, { ax, az, ground: heightAt(ax, az), yaw: told.yaw ?? random() * 6 });
       figure.dir = figure.yaw;
       onSill(figure, party.at);
@@ -513,7 +514,8 @@ export function createPlacePeople({
     }
   }
 
-  const isSeen = ({ members }) => members.some(({ n }) => figures[n].out === 1);
+  const isSeen = ({ members }) => members.some(({ n }) => figures[n].out === 1),
+    isAtOpenEnd = ({ isIn, at }) => !!isIn && !!at && at.told.yaw === undefined;
   function think() {
     isWet = !!isRaining();
     const wanted = allowed();
@@ -541,8 +543,13 @@ export function createPlacePeople({
     // and as the hour calls them out they come at once, party after party through each door
     let called = Math.floor((wanted - out) * COME_OUT);
     for (const party of parties) {
+      // (nobody gathers at an open end while it is looked at, however many are about)
+      if (isAtOpenEnd(party) && isSeen(party)) {
+        if (now >= party.turns && !kept(party)) comeOut(party);
+        continue;
+      }
       if (out >= wanted && !party.at?.told.isOpen) continue; // (who has come by bus gets off, however many are about)
-      if (!party.isIn || isShut(party.at) || kept(party) || (isSeen(party) && now < party.until + LINGERS)) continue;
+      if (!party.isIn || isShut(party.at) || kept(party)) continue;
       const { at } = party,
         isDue = now >= party.until;
       if ((!isDue && (called <= 0 || at.told.isOpen)) || now < (at.free ?? 0)) continue;
