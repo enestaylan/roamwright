@@ -6,7 +6,7 @@
  */
 
 import { checkWholeRows } from '../../runtime/kinds/check-rows.js';
-import { checkViews } from '../../runtime/visitor/named-views.js';
+import { checkViews } from '../../runtime/visitor/view-rows.js';
 
 /** The kinds a place may be of, with what the card and the list call them. `region` and `district` are written across the ground. */
 export const PLACE_KINDS = Object.freeze({ city: 'Town', landmark: 'Landmark', district: 'Quarter', region: 'Country' });

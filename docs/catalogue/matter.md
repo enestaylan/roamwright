@@ -622,6 +622,10 @@ Level 1 of 6; goes into: [Parts](part.md). [All needs](README.md).
 
 `trackWorldMatrices` of `motion/bodies/world-matrices.js`: [its smallest example](motion-bodies.md#thousands-of-still-things-whose-places-are-worked-out-once).
 
+## To check a camera position and target before opening a world
+
+`checkViews` of `runtime/visitor/view-rows.js`: [its smallest example](runtime-visitor.md#to-check-a-camera-position-and-target-before-opening-a-world).
+
 ## To know who speaks, who is spoken to and who laughs in a group of people at any moment
 
 `createTurns` of `motion/people/talk-turns.js`: [its smallest example](motion-people.md#to-know-who-speaks-who-is-spoken-to-and-who-laughs-in-a-group-of-people-at-any-moment).

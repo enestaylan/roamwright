@@ -6,7 +6,7 @@
  */
 import { checkHomes } from '../../geometry/towns/home-rows.js';
 import { checkPeople } from '../../motion/towns/people-rows.js';
-import { checkViews } from '../../runtime/visitor/named-views.js';
+import { checkViews } from '../../runtime/visitor/view-rows.js';
 import { checkRows, checkWholeRows } from '../../runtime/kinds/check-rows.js';
 import { checkOptions } from '../../runtime/kinds/check-options.js';
 import { MACHINE_FIELDS } from '../machines/machine-fields.js';

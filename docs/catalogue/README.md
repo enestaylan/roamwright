@@ -265,6 +265,7 @@ What everything is made of and moved by: skin, stone, cloth, wood, water, light;
 - [the walls round a house or a yard from its corners, with a gap for its door](math-plane.md#the-walls-round-a-house-or-a-yard-from-its-corners-with-a-gap-for-its-door): `outlineWalls`
 - [the wings of an outline with many corners, for a roof over each](math-plane.md#the-wings-of-an-outline-with-many-corners-for-a-roof-over-each): `wingsOf`
 - [thousands of still things whose places are worked out once](motion-bodies.md#thousands-of-still-things-whose-places-are-worked-out-once): `trackWorldMatrices`
+- [to check a camera position and target before opening a world](runtime-visitor.md#to-check-a-camera-position-and-target-before-opening-a-world): `checkViews`
 - [to know who speaks, who is spoken to and who laughs in a group of people at any moment](motion-people.md#to-know-who-speaks-who-is-spoken-to-and-who-laughs-in-a-group-of-people-at-any-moment): `createTurns`
 - [to lay a thing along a line, one side of it turned as you want](geometry-builder.md#to-lay-a-thing-along-a-line-one-side-of-it-turned-as-you-want): `aimedFrame`
 - [to mark the squares of a grid, one bit for each, as where grass may grow](geometry-ground.md#to-mark-the-squares-of-a-grid-one-bit-for-each-as-where-grass-may-grow): `packCellMask`
@@ -1974,6 +1975,6 @@ What stands round the world on the screen: its keys, its search, its panels.
 - [runtime/search](runtime-search.md): 8 components, 2 other modules
 - [runtime/sound](runtime-sound.md): 7 components, 8 other modules
 - [runtime/towns](runtime-towns.md): 1 component, 5 other modules
-- [runtime/visitor](runtime-visitor.md): 18 components, 4 other modules
+- [runtime/visitor](runtime-visitor.md): 19 components, 4 other modules
 - [runtime/wiki](runtime-wiki.md): 8 components, 4 other modules
 - [runtime/workers](runtime-workers.md): 8 components, 6 other modules

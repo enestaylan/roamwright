@@ -229,6 +229,18 @@ const { html, css } = worldDocument({
 
 **Gives back:** `html`, `css`.
 
+## To check a camera position and target before opening a world
+
+`checkViews` of `runtime/visitor/view-rows.js` ([Matter and motion](matter.md)). The eye and target of a view are triples in metres. Map approaches and named views use the same coordinates and optional settings.
+
+```js
+import { checkViews } from 'roamwright/runtime/visitor/view-rows.js';
+
+checkViews('myWorld', [{ name: 'gate', eye: [0, 2, 8], look: [0, 2, 0] }]);
+```
+
+**Gives back:** The views, all right.
+
 ## To show the level of quality that is drawn, and whether it follows the device
 
 `createQualityLines` of `runtime/visitor/quality-lines.js` ([A page](page.md)). The two lines at the edge of the view that tell the quality: the level that is drawn, and which of the two is on, Automatic or a level chosen by hand.
