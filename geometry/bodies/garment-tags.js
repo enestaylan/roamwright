@@ -10,7 +10,7 @@
  * @module
  */
 
-// A negative tag selects a garment type and interpolates between smooth and gathered cloth.
+/** A negative tag selects a garment's kind and, by how far it lies between `PLAIN` and `CREASED`, smooth or gathered cloth. */
 const PLAIN = 0.1,
   CREASED = 0.9,
   HANGS = 0.5; // how creased cloth is that hangs in folds, uncrumpled
@@ -42,7 +42,7 @@ const KIND = defineGarmentKinds([
   'boiled',
   'polished',
 ]);
-// Optional integer attributes store this many steps per unit.
+/** Optional integer attributes store this many steps per unit. */
 const TAG_STEPS = 16;
 /**
  * The tag of a garment of a kind, creased by so much (0 to 1).

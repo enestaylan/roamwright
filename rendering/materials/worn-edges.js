@@ -6,6 +6,13 @@
  * A material takes three texts from here: the vertex shader's, the declarations, and `wearEdges(...)` among the statements of its colour, with
  * `wornNormal` after its relief.
  *
+ * ```js
+ * const vertex = wornEdgeVertex;
+ * const assign = wornEdgeAssign(marksInNormal);
+ * const color = rubbedEdges(0.006);
+ * ```
+ *
+ * @need shader code to soften the edges marked in a mesh’s normals
  * @level matter
  * @module
  */

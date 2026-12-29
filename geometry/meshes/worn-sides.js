@@ -10,6 +10,7 @@
  *
  * A face's corners go as `fillQuadIndices` draws them: 0 and 1 along its foot, 2 over 0, 3 over 1. Worker-safe.
  *
+ * @need the exposed edges of adjoining four-cornered faces
  * @level matter
  * @module
  */

@@ -67,7 +67,10 @@ const SPRAWLER = {
   hide: { part: hide, back: 0x4d4a34, belly: 0x8f8560, mark: 0x26241a, eye: 0xb07a20, marked: 0.7, wet: 0.15 },
 };
 
-/** @type {Object<string, import('./creature-kinds.js').CreatureRow>} The reptiles the engine has, the winged and the legless among them. */
+/**
+ * The reptiles the engine has, the winged and the legless among them.
+ * @type {Object<string, import('./creature-kinds.js').CreatureRow>}
+ */
 export const REPTILES = {
   theropod: { title: 'great hunter on two legs', build: THEROPOD, moves: SAURIAN_MANNERS.theropod },
   wingedHunter: { title: 'winged hunter', build: WINGED_SAURIAN, moves: SAURIAN_MANNERS.winged },

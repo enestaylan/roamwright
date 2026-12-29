@@ -70,9 +70,11 @@ function nearFall(patch, rings, { colour, salt, hash, laid = false }) {
   );
 }
 
-// Lays out the long hair of a figure that lies on its back (a look's `laid`), as the far fall is laid (figure-hair-far.js laidAt):
-// every point of the patch from point `first` on that lies below the fall's top (fallen: nearFallRings's) is turned up past
-// the crown and pressed onto the ground under the back of the head, its outside up. Its normals turn with it.
+/**
+ * Lays out the long hair of a figure that lies on its back (a look's `laid`), as the far fall is laid (figure-hair-far.js laidAt):
+ * every point of the patch from point `first` on that lies below the fall's top (fallen: nearFallRings's) is turned up past
+ * the crown and pressed onto the ground under the back of the head, its outside up. Its normals turn with it.
+ */
 function layFall(patch, first, fallen) {
   const { points } = patch,
     [top, , rz, cz] = fallen.rings[0],

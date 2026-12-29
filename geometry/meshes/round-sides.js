@@ -2,6 +2,11 @@
  * How many flat faces stand for a round one: a wine cask, a lamp post, a bough of a tree. All that is made round asks here, so that nothing near the
  * eye shows corners and nothing far off costs more than is seen of it.
  *
+ * ```js
+ * const sides = sidesFor(0.25, 0);
+ * ```
+ *
+ * @need the number of sides for a round object at a given radius and detail
  * @level matter
  * @module
  */

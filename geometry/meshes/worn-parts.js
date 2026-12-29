@@ -6,6 +6,7 @@
  * const geometry = geometryOf(wornParts(kit.wood.parts(true, true)));
  * ```
  *
+ * @need edge marks packed into the normals of a builder’s mesh
  * @level matter
  * @module
  */

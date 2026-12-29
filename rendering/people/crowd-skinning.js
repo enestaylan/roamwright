@@ -416,8 +416,10 @@ export function flushCrowdBatch(batch, depthFirst = true, mirror = true) {
   }
 }
 
-// One frame of a faraway figure's walk: each vertex bent by the walker's bones as posed now (row 0 of the pose texture), with its
-// normal packed, appended to the walk's texels.
+/**
+ * One frame of a faraway figure's walk: each vertex bent by the walker's bones as posed now (row 0 of the pose texture), with its
+ * normal packed, appended to the walk's texels.
+ */
 export function bakeCrowdFrame(walk, bones) {
   const { position, normal, aJoints, aWeight } = walk.geo.attributes,
     vertices = walk.vertices;
