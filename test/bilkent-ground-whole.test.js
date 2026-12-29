@@ -113,7 +113,8 @@ test('the bays in the recess of the student deans lie level, and their driveway 
   }
   for (let x = 92; x < 124; x++) {
     const slope = Math.abs(land.heightAt(x + 1, -360) - land.heightAt(x, -360));
-    assert.ok(slope < 0.13, `the driveway at ${x} has a slope of ${slope}`);
+    // steeper only where it leaves the crown of the street it comes from
+    assert.ok(slope < (x < 98 ? 0.2 : 0.09), `the driveway at ${x} has a slope of ${slope}`);
   }
 });
 
