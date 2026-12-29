@@ -78,24 +78,24 @@ export function bollardSize({ form = 'post', wide, high, surface, colour } = {})
 function buildBollard(faces, row) {
   const { form = 'post', wear = 0.5 } = row,
     { high, wide, surface, colour } = bollardSize(row),
-    r = wide / 2;
+    radius = wide / 2;
   faces.use(SURFACE[surface], C(colour), wear);
   if (form === 'post') {
     const neck = high * (82 / 91);
-    faces.drum([0, 0, 0], neck, [r * (13 / 15), r * (10 / 15)], 8);
-    faces.drum([0, neck, 0], high - neck, [r, r * 0.4], 8);
+    faces.drum([0, 0, 0], neck, [radius * (13 / 15), radius * (10 / 15)], 8);
+    faces.drum([0, neck, 0], high - neck, [radius, radius * 0.4], 8);
     return;
   }
   let profile;
   if (form === 'ball') {
     // Leave room for the plinth even when the ball is pressed low.
-    const rise = Math.min(r, high / 2);
-    profile = [[r * 0.62, 0], [r * 0.62, high - rise * 1.86], ...ball(1, 12).filter(([, up]) => up > -0.8).map(([out, up]) => [r * out, high - rise + up * rise])]; // prettier-ignore
+    const rise = Math.min(radius, high / 2);
+    profile = [[radius * 0.62, 0], [radius * 0.62, high - rise * 1.86], ...ball(1, 12).filter(([, up]) => up > -0.8).map(([out, up]) => [radius * out, high - rise + up * rise])]; // prettier-ignore
   } else if (form === 'dome') {
-    profile = [[r * 0.94, 0], ...Array.from({ length: 7 }, (_, i) => [r * Math.cos(i * Math.PI / 12), high * (0.3 + 0.7 * Math.sin(i * Math.PI / 12))])]; // prettier-ignore
+    profile = [[radius * 0.94, 0], ...Array.from({ length: 7 }, (_, i) => [radius * Math.cos(i * Math.PI / 12), high * (0.3 + 0.7 * Math.sin(i * Math.PI / 12))])]; // prettier-ignore
   } else {
-    const round = Math.min(r, high);
-    profile = [[r, 0], [r, high - round * 0.5], [r * 0.86, high - round * 0.18], [r * 0.5, high], [0, high]]; // prettier-ignore
+    const round = Math.min(radius, high);
+    profile = [[radius, 0], [radius, high - round * 0.5], [radius * 0.86, high - round * 0.18], [radius * 0.5, high], [0, high]]; // prettier-ignore
   }
   faces.turned([0, 0, 0], profile, { sides: 20 });
 }
