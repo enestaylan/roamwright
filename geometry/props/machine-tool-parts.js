@@ -66,9 +66,9 @@ export const turningLathe = definePart(
     within(into, 'iron', own, builder => {
       const [cast, steel, dark] = benchesOf(builder, own);
       cast.casing([-x, 0, -z * 0.7], [-x + wide * 0.24, bed - 0.12, z * 0.7]);
-      cast.casing([x - wide * 0.17, 0, -z * 0.6], [x, bed - 0.12, z * 0.6]);
+      cast.casing([x - wide * 0.17, 0, -z * 0.6], [x - 0.01, bed - 0.12, z * 0.6]);
       dark.casing([-x + wide * 0.2, bed - 0.2, -z], [x, bed - 0.12, z], { tone: 1.6 });
-      steel.casing([-x + 0.02, bed - 0.12, -z * 0.42], [x, bed, z * 0.42], { tone: 0.72 });
+      steel.casing([-x + 0.02, bed - 0.12, -z * 0.42], [x - 0.01, bed, z * 0.42], { tone: 0.72 });
       cast.casing([-x, bed, -z * 0.68], [head, high, z * 0.62], { ease: detail ? 0 : 0.02 });
       steel.tube([[head, axis, 0], [head + 0.05, axis, 0]], { thick: high * 0.17 }); // prettier-ignore
       steel.tube([[head + 0.05, axis, 0], [head + 0.12, axis, 0]], { thick: high * 0.14, tone: 0.8 }); // prettier-ignore
