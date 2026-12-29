@@ -116,13 +116,10 @@ export const glowBar = definePart(
       for (const s of [-1, 1]) plate(from(-wide / 2, s * 0.06, 0.005), from(wide / 2, s * 0.06, 0.005), 0.01, 0.03, lies());
       if (drop) for (const s of [-1, 1]) tube([[s * wide * 0.38, 0, 0], [s * wide * 0.38, -drop - 0.02, 0]], { thick: 0.014 }); // prettier-ignore
     });
-    within(
-      into,
-      lit ? 'glow' : 'iron',
-      own,
-      builder =>
-      timber(builder, from(-wide / 2 + 0.03, 0, 0.006), from(wide / 2 - 0.03, 0, 0.006), { wide: 0.055, thick: 0.01, across, ease: 0.003, step: Infinity, end: 1 }, C(lit ? glow : own.cold)), // prettier-ignore
-    );
+    within(into, lit ? 'glow' : 'iron', own, builder => {
+      const { plate } = metalBench(builder, own, lit ? glow : own.cold);
+      plate(from(-wide / 2 + 0.03, 0, 0.006), from(wide / 2 - 0.03, 0, 0.006), 0.055, 0.01, { across, ease: 0.003 });
+    });
     return { flame: lit ? standAt(own, from(0, 0, 0.1)) : undefined };
   },
 );

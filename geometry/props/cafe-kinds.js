@@ -57,6 +57,7 @@ export const CAFE = {
   ceilingCassette: {
     takesRoom: ({ wide = 1.2, deep = 0.62, thick = 0.035 }) => ({ wide, deep, high: thick + 0.02 }),
     title: 'Air conditioner in a ceiling',
+    hangs: true,
     bars: false,
     recipe: { panel: { part: ceilingCassette } },
   },
@@ -93,6 +94,7 @@ export const CAFE = {
   glowBar: {
     takesRoom: ({ wide = 0.9, drop = 0.12 }) => ({ wide, deep: 0.16, high: drop + 0.1 }),
     title: 'Heater under a roof',
+    hangs: true,
     bars: false,
     flame: { size: 0.01, light: 0.3, tint: [1, 0.46, 0.22] },
     recipe: { bar: { part: glowBar } },

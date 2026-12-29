@@ -21,7 +21,9 @@ const TURNS = [4, 2, 1], // pieces of a quarter turn, by how far off it is seen
 
 // The rim `inset` metres within its own: `[x, z, nx, nz]`, turning from +z to +x.
 function rimOf(wide, deep, round, inset, turns) {
-  const bend = Math.max(0.001, round - inset * 0.7);
+  // On a narrow arm or back the two corner arcs must still fit side by side at the crown.
+  const room = Math.min(wide, deep) / 2 - inset,
+    bend = Math.min(Math.max(0.001, round - inset * 0.7), room * 0.99);
   return [0, 1, 2, 3].flatMap(quarter =>
     Array.from({ length: turns + 1 }, (_, i) => {
       const angle = ((quarter + i / turns) * Math.PI) / 2,
@@ -55,7 +57,7 @@ export function softBox(
 ) {
   const turns = TURNS[detail] ?? 1,
     corner = Math.min(round, wide / 2 - 0.001, deep / 2 - 0.001),
-    edge = Math.min(soft, high * 0.6, wide / 2.2, deep / 2.2),
+    edge = Math.min(soft, high / 2, wide / 2.2, deep / 2.2),
     under = Math.min(edge / 2, high * 0.3),
     quarter = Array.from({ length: turns + 1 }, (_, i) => (i / turns) * (Math.PI / 2)),
     // from its foot to its middle: metres in from its rim, its height, how the way it looks rises
