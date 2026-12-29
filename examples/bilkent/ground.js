@@ -25,6 +25,8 @@ import { thingsInPaving } from './things.js';
 const BASALT = { sett: 0.095, joint: 0.005, dark: 0.53, relief: 0.004, spread: 0.52, moss: 0.6 },
   ASPHALT = { surface: 'asphalt', rise: -KERB, wear: 0.55, group: 'road' },
   KERBSTONE = { width: 0.18, surface: 'granite', colour: 0x9b978f, wear: 0.4 },
+  STEPPE = { surface: 'grass', colour: 0x93866f, wear: 0.65, seed: 4 }, // brown earth through dry grass, measured in photographs from the boulevard
+  SLOPE = 2, // which of the map's greens is no lawn but the dry hills to the south-east, set with pines
   LAWN = { surface: 'grass', colour: 0x7f8351, wear: 0.45, seed: 3 },
   BED = {
     surface: 'grass',
@@ -118,7 +120,7 @@ const grassOfCampus = () =>
   createNaturalCover({
     ...{ country: 'lawn', seed: 7, held: CELL, tones: { grass: 0x6a7343, straw: 0x94895c } },
     areas: [
-      ...DRY.map(line => ({ points: readMapLine(line), soft: 18, dry: 0.95, damp: 0, worn: 0.6 })),
+      ...DRY.map(line => ({ points: readMapLine(line), soft: 18, dry: 0.95, damp: 0, worn: 0.42 })),
       ...WOODS.map(line => ({ points: readMapLine(line), soft: 2.5, dry: 0.62, damp: 0.05, worn: 0.3 })),
     ],
     ways: PATHS.map(({ line, width }) => ({ line: readMapLine(line), width: width + 0.24, worn: width < 3 ? 0.74 : 0.52 })),
@@ -205,8 +207,9 @@ export function campusGround(plans) {
     base: { surface: 'grass', colour: 0x7c8250, wear: 0.5, seed: 4 },
     grades,
     areas: [
+      ...each([DRY[0], LAWNS[SLOPE]], { ...STEPPE, colour: 0x8b8878 }), // a little cooler than out there, for its cover (`grassOfCampus`) warms it; up to the road, whose verge is mown: elsewhere the green goes over into it by the cover alone
       ...each(WOODS, { surface: 'grass', colour: 0x757c49, wear: 0.55, seed: 4 }), // near to the lawns' own colour: where a wood ends the grass changes by its cover, softly
-      ...each(LAWNS, LAWN),
+      ...each(LAWNS.toSpliced(SLOPE, 1), LAWN),
       ...courts(),
       ...ways,
       ...slabs.filter(slab => !isInSquare(slab)),
@@ -237,7 +240,7 @@ export function campusGround(plans) {
       later: 900,
       cell: 16,
       fine: 4,
-      base: { surface: 'grass', colour: 0x93866f, wear: 0.65, seed: 4 },
+      base: STEPPE,
       areas: [
         ...countryAreas(),
         ...each(

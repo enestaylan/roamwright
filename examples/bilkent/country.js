@@ -34,8 +34,10 @@ export const DRY = [
   '-460,-460 -375,-460 -380,790 -460,790',
 ];
 
-// The slopes east of the boulevard, as far as one comes: young pines on brown earth, from the traffic lights to the gate of the east campus.
-const VALLEY = '1200,-1330 1236,-1275 1268,-1168 1264,-850 1412,-190 1560,-190 1430,-850 1420,-1200 1330,-1420';
+// Slopes set with young pines, some of them on the campus's own land: the hill behind the Mayfest lawn, and the valley east of the boulevard, as far as one comes, from the traffic lights to the
+// gate of the east campus.
+const HILL = readMapLine('416,55 470,-15 570,60 570,700 122,700 130,690 215,560 282,385 276,205 318,158 354,122 378,90'),
+  VALLEY = readMapLine('1200,-1330 1236,-1275 1268,-1168 1264,-850 1412,-190 1560,-190 1430,-850 1420,-1200 1330,-1420');
 
 const roads = [...ROUND_ROADS, ...FAR_ROADS],
   isOut = ([x, z], spare = 0) => Math.max(Math.abs(x), z - (LAND.z1 - INNER), -z) > INNER + spare;
@@ -64,11 +66,11 @@ function standAround() {
     ...{ seed: 17, reach: OUTER, roads, alone: 420 },
     planted: [
       ...patches.filter(({ colour }) => colour === GROUNDS.at(-1).colour),
-      ...[...farWoods(), readMapLine(VALLEY)].map(points => ({ points })),
+      ...[...farWoods(), HILL, VALLEY].map(points => ({ points })),
     ],
     inside: (x, z) =>
       !isHere([x, z]) ||
-      !isOut([x, z], 10) ||
+      (!isOut([x, z], 10) && !insidePolygon(HILL, x, z)) ||
       outlines.some(house => Math.hypot(x - house.x, z - house.z) < house.long && insidePolygon(house.points, x, z)),
   });
 }
