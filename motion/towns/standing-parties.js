@@ -13,7 +13,7 @@
  * lookAbout(party[0], 12.5, 0.016); // once a frame for each
  * ```
  *
- * @level part
+ * @level place
  * @need a crowd that stands before a sight in small parties, not in rows that all face it
  * @module
  */

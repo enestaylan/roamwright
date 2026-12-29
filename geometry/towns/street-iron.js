@@ -80,7 +80,7 @@ export const STREET_IRON = Object.freeze({
   roadPlate(faces, { size: [long, deep] = [1.55, 2.9], count = 2, pick }) {
     const whole = count * long;
     faces.use(SURFACE.asphalt, TAR, 0.9);
-    for (const [a, b] of [
+    for (const [across, along] of [
       [-1, 0],
       [1, 0],
       [0, -1],
@@ -89,8 +89,8 @@ export const STREET_IRON = Object.freeze({
       // prettier-ignore
       const [u, out] = [whole / 2, deep / 2],
         rim = 0.22;
-      if (a) faces.face([[a * u + (a < 0 ? -rim : 0), a < 0 ? 0.004 : 0.024, out], [a * u + (a < 0 ? 0 : rim), a < 0 ? 0.024 : 0.004, out], [a * u + (a < 0 ? -rim : 0), a < 0 ? 0.004 : 0.024, -out], [a * u + (a < 0 ? 0 : rim), a < 0 ? 0.024 : 0.004, -out]]); // prettier-ignore
-      else faces.face([[-u - rim * 0.6, b < 0 ? 0.024 : 0.004, b * out + (b < 0 ? 0 : rim)], [u + rim * 0.6, b < 0 ? 0.024 : 0.004, b * out + (b < 0 ? 0 : rim)], [-u - rim * 0.6, b < 0 ? 0.004 : 0.024, b * out - (b < 0 ? rim : 0)], [u + rim * 0.6, b < 0 ? 0.004 : 0.024, b * out - (b < 0 ? rim : 0)]]); // prettier-ignore
+      if (across) faces.face([[across * u + (across < 0 ? -rim : 0), across < 0 ? 0.004 : 0.024, out], [across * u + (across < 0 ? 0 : rim), across < 0 ? 0.024 : 0.004, out], [across * u + (across < 0 ? -rim : 0), across < 0 ? 0.004 : 0.024, -out], [across * u + (across < 0 ? 0 : rim), across < 0 ? 0.024 : 0.004, -out]]); // prettier-ignore
+      else faces.face([[-u - rim * 0.6, along < 0 ? 0.024 : 0.004, along * out + (along < 0 ? 0 : rim)], [u + rim * 0.6, along < 0 ? 0.024 : 0.004, along * out + (along < 0 ? 0 : rim)], [-u - rim * 0.6, along < 0 ? 0.004 : 0.024, along * out - (along < 0 ? rim : 0)], [u + rim * 0.6, along < 0 ? 0.004 : 0.024, along * out - (along < 0 ? rim : 0)]]); // prettier-ignore
     }
     for (let i = 0; i < count; i++) {
       const from = -whole / 2 + i * long;

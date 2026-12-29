@@ -33,7 +33,10 @@ export const goods = [
 /** Where the ground is open under a stair: for `createLaidLand`. */
 export const holes = [stairHole({ ...STAIR, ax: Math.cos(STAIR.yaw), az: -Math.sin(STAIR.yaw) })];
 
-/** The wear of the streets for `wornStreets`: silt along the kerbs, iron in the pavements and the road. */
+/**
+ * The wear of the streets: silt along the kerbs, iron in the pavements and the road.
+ * @param {object} given What `wornStreets` asks of the place: `pavements`, `roads`, `isPavement`, `isRoad`.
+ */
 export const wearOf = given => wornStreets({ ...given, every: { roadPlate: 70 }, seed: 11 });
 
 // Two of the police stand together at a corner; sellers of tickets in red go up to whoever passes.
