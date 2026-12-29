@@ -719,7 +719,8 @@ test('parked cars leave the library kerb, bus door and running lanes clear', () 
 
 test('the two uphill flags and the crossing sign stand clear of the walk with a solid post on their own grade', () => {
   const flags = STOPS.filter(stop => stop.flag),
-    sign = ROUNDED.find(({ x, z }) => x === 2.4 && z === -229.6),
+    trees = treePlaces((x, z) => !builtAt(x, z) && ['grass', 'soil', 'unpaved'].includes(land.surfaceAt(x, z)), 11),
+    sign = ROUNDED.find(({ x, z }) => x === 2.4 && z === -230.8),
     { solids } = buildThings(new CityFaces(), land.heightAt);
   assert.equal(flags.length, 2);
   assert.ok(sign && sign.r >= 0.4);
@@ -736,6 +737,10 @@ test('the two uphill flags and the crossing sign stand clear of the walk with a 
       post = solids.find(({ points }) => insidePolygon(points, x, z));
     assert.equal(land.surfaceAt(x, z), 'grass', `${x},${z}`);
     assert.ok(post && post.y0 < y);
+    for (let i = 0; i < trees.length; i += 5) {
+      const distance = Math.hypot(x - trees[i], z - trees[i + 2]);
+      assert.ok(distance > 2.8, `tree ${distance} m from ${x},${z}`);
+    }
     assert.ok(Math.abs(post.y1 - y - (form?.postHeight ?? 2.4)) < 1e-5);
     assert.ok(!isOnRoad(x, z));
   }
