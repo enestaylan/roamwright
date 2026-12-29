@@ -307,7 +307,28 @@ const storeys = [
 | `hall`       | the words of `tieredHall`, for a room that rises in rows, with `foot: [x, z]` the middle of its stage and `yaw` the way its seats look. The room rises over its own floor: give it a high storey, or an `over` above. `seats: 300` asks for as many rows as so many people fill, as far as there is room; without `foot` its stage is at the wall across from the door                                                                                                                                                                                                                                                                          |
 | `raised`     | a part of the room some steps higher, which its `use` then furnishes in place of the rest: `{ area: [x0, z0, x1, z1], high: 0.5, steps: [{ at: [x, z], wide, many }], wall: { high, thick, color, top }, wood, side }`. `at` is a place on its edge, `wall` what runs along the free edges (`null` for nothing). Things told with their own `y` stand on it as on any floor (`geometry/premises/raised-floor.js`)                                                                                                                                                                                                                               | the floor is level   |
 
-`surface` is one of the town's (`SURFACE` of `city-surface.js`): `paint`, `render`, `concrete`, `brick`, `stone`, `granite`, `flags`, `tile`, `wood`, `panel`, `metal`, `cloth` (a carpet), `felt`.
+`surface` is one of the town's (`SURFACE` of `city-surface.js`): `paint`, `render`, `concrete`, `brick`, `stone`, `granite`, `flags`, `tile`, `wood`, `veneer` (sheets of thin wood, varnished), `panel`, `metal`, `cloth` (a carpet), `felt`. A floor of `flags` with a `seed` of 10 or more is laid in squares of stoneware that many centimetres a side.
+
+## The green about a house
+
+Hedges, thujas and bushes come from rows, planted by the garden the world stands: a hedge has real leaves near by, a cheap crown far off, and is walked round like a wall.
+
+```js
+import { Matrix4 } from 'three';
+import { plantOut } from 'roamwright/geometry/plants/plant-ways.js';
+import { addHouses } from 'roamwright/motion/solids/house-solids.js';
+import { createWorldGarden } from 'roamwright/rendering/world/world-garden.js';
+
+const garden = createWorldGarden({ parent: world.worldGroup, frame: new Matrix4() });
+const rows = [
+  { hedge: [[0, 0], [8, 0], [9, 5]], wide: 0.85, tall: 1.75, leaf: 0x3a4a2b },
+  { shrub: 'thuja', leaf: 0x66753c, places: [[-2, 1, 1.4, 2.7]] },
+];
+addHouses(world.spaces, plantOut(garden.plant, rows, { ground: land.groundAt }), { room: 0.2 });
+garden.stand(); // and `garden.update(seconds)` each frame, for the wind
+```
+
+What is clipped to a shape no plant grows in, a ball on its stem or a cone in a tub, is a thing: `clippedBush` ([make a thing](make-a-thing.md)).
 
 ## The small things of every room
 
