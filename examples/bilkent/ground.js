@@ -169,7 +169,7 @@ export function campusGround(plans) {
       ...LEVELS.map(({ points, y }) => ({ points, y, blend: 3 })),
       ...doors.flat().map(door => placeBefore(door)),
       ...rounds.flatMap(({ grades }) => grades),
-      ...estateCourts().grades,
+      ...estateCourts(bareLand).grades,
     ],
     around = [...graded(roads, 1, 7).map(road => ({ ...road, first: true })), ...graded(legs, 0.6, 5)],
     grades = [
@@ -250,7 +250,7 @@ export function campusGround(plans) {
         ...pathAreas(),
         ...pondAreas(),
         ...clubAreas(),
-        ...estateCourts().areas,
+        ...estateCourts(bareLand).areas,
         ...streetAreas(),
       ],
       cover: createNaturalCover({

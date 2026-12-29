@@ -8,7 +8,6 @@ import { courtOnOutline } from 'roamwright/geometry/towns/court-on-outline.js';
 import { buildMeshFence } from 'roamwright/geometry/towns/mesh-fence.js';
 import { buildPlayCourt, playCourt } from 'roamwright/geometry/towns/play-court.js';
 import { hullOf } from 'roamwright/math/plane/taut-line.js';
-import { bareLand } from '../levels.js';
 import { COURTS } from './paths.js';
 
 const TENNIS = { floor: 0x64639a, surround: 0x6b9474, wear: 0.4, masts: 0, benches: 1 },
@@ -33,25 +32,24 @@ const groups = [
   return { line, high, at: [x, z], courts: outlines.map(points => playCourt({ ...courtOnOutline(points, game), ...look, fence: null })) };
 });
 
-const heightOf = ({ at }) => bareLand(...at);
-
 /** @param {number[]} point `[x, z]` @returns {boolean} Whether an outline of the map that begins there is one of these. */
 export const isOwnCourt = ([x, z]) => groups.some(({ at }) => at[0] > 1100 && Math.hypot(at[0] - x, at[1] - z) < 45);
 
-/** @returns {{ grades: object[], areas: object[] }} The level each group lies on, and its floors and lines as areas of the ground. */
-export const estateCourts = () => ({
-  grades: groups.flatMap(group => group.courts.map(({ grade }) => ({ ...grade, y: heightOf(group) }))),
+/** @param {(x: number, z: number) => number} heightAt The bare land. @returns {{ grades: object[], areas: object[] }} The level each group lies on, and its floors and lines as areas of the ground. */
+export const estateCourts = heightAt => ({
+  grades: groups.flatMap(group => group.courts.map(({ grade }) => ({ ...grade, y: heightAt(...group.at) }))),
   areas: groups.flatMap(({ courts }) => courts.flatMap(({ areas }) => areas)),
 });
 
 /**
  * What stands on them.
  * @param {import('roamwright/geometry/builder/city-surface.js').CityFaces} faces What it is added to.
+ * @param {(x: number, z: number) => number} heightAt The bare land.
  * @returns {{ panels: object[], nets: object[], solids: object[] }} The mesh of the fences and the nets, for `createWireMesh`, and what one cannot walk through.
  */
-export function buildEstateCourts(faces) {
+export function buildEstateCourts(faces, heightAt) {
   const built = groups.map(group => {
-    const y = heightOf(group),
+    const y = heightAt(...group.at),
       fence = buildMeshFence(faces, { line: group.line, closed: true, high: group.high, colour: GREEN, gates: [{ at: 3, open: 1.1 }], heightAt: () => y }), // prettier-ignore
       stands = group.courts.map(court => buildPlayCourt(faces, court, { y }));
     return { panels: fence.panels, nets: stands.flatMap(({ nets }) => nets), solids: [fence, ...stands].flatMap(({ solids }) => solids) };

@@ -40,7 +40,7 @@ export function clubHalls() {
       [half, broad] = [long / 2, wide / 2];
     solids.push({ points: [at(-half, -broad), at(half, -broad), at(half, broad), at(-half, broad)], y0: y - 2, y1: y + 6 });
   }
-  const courts = buildEstateCourts(built);
+  const courts = buildEstateCourts(built, bareLand);
   solids.push(...courts.solids);
   const parasols = clubParasols();
   for (const place of parasols) {
