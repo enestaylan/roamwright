@@ -177,7 +177,7 @@ const inRing = [
   {
     thing: 'hoodedStove',
     stone: 0x94836c,
-    trim: 0x6b6153,
+    trim: 0x9a9284,
     wide: 1.1,
     high: 1.25,
     hood: 0.8,
@@ -316,7 +316,7 @@ const hall = {
   ceiling: {
     ...{ follows: 'roof', high: SOFFIT, surface: 'paint', colour: white },
     boards: {
-      ...{ wide: 0.16, gap: 0.018, colour: boards, wear: 0.12, level: false },
+      ...{ wide: 0.2, gap: 0.02, colour: boards, wear: 0.12, level: false },
       // the wing's is of plaster, and a field for the air before three of the beams
       leave: [[[1, 0.4], [15, 7.3], [15, -2.3]], ...[22.5, 157.5, 247.5].map(field)], // prettier-ignore
     },
