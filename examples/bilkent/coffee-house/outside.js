@@ -95,7 +95,7 @@ const outOf = (from, to) => {
 const yard = outOf(NORTH_WEST, WEST),
   back = outOf(SOUTH_WEST, SOUTH);
 
-const LETTERS = { thing: 'wallName', text: 'STARBUCKS COFFEE', stroke: 0.24, broad: 1.02, of: 'cloth', color: letters },
+const LETTERS = { thing: 'wallName', text: 'STARBUCKS COFFEE', stroke: 0.24, broad: 1.02, of: 'glow', color: 0xe2e0da },
   PARASOL = { y: LOW, reach: 2.1, sides: 4, height: 2.42, rise: 0.6, hem: 0.24, colours: [green], pole: 'metal' };
 
 /** All of it, for the plan's `around`. */
@@ -103,7 +103,7 @@ export const around = {
   decks: [
     {
       outline: walked.veranda.toReversed(),
-      ...{ y: 0, thick: 0.6, surface: 'tile', colour: 0xb5b3ac, wear: 0.3 },
+      ...{ y: 0, thick: 0.6, surface: 'flags', seed: 60, colour: 0xc6c4bd, wear: 0.22 }, // squares of 60 cm
       rail: { high: 1, colour: black, hand: 0x7a5634, upright: true },
       open: [front.at(WIDE - 1.6, 0.45), [2.7, -6.5], [7.6, -3.4]],
     },

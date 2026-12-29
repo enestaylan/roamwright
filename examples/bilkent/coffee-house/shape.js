@@ -3,7 +3,7 @@
  * veranda. Metres from the middle of the lantern, x to the east, z to the south. Read off the satellite's picture and the photographs of its front and inside.
  * @module
  */
-import { ceilingUnder, readSlopes, roundOpening, roundSlopes } from 'roamwright/geometry/premises/sloped-roof.js';
+import { ceilingUnder, overSlopes, readSlopes, roundOpening, roundSlopes } from 'roamwright/geometry/premises/sloped-roof.js';
 
 /** How high its eaves lie over the floor. */
 export const EAVES = 3.15;
@@ -51,7 +51,17 @@ export const NORTH = [0, -7.7],
 export const OUTLINE = [NORTH, NORTH_WEST, WEST, SOUTH_WEST, SOUTH, SOUTH_EAST, WING_SOUTH, WING_EAST, WING_NORTH, NORTH_EAST];
 
 const eaves = [[0.4, -8.6], [-6.1, -5.9], [-8.35, 0.1], [-5.5, 6], [0.4, 8.3], [7.11, 3.32], [11.05, 5.16], [12.3, 1], [10.5, -1.7], [9.8, -10.1], [4.5, -12.2], [0.9, -8.8]], // prettier-ignore
-  opening = roundOpening({ far: 1.7 });
+  opening = roundOpening({ far: 1.7 }),
+  TOP = 5.8;
+
+// Along the wing's south edge, where its roof ends over the lower one, a narrow slope of tiles falls to the south, broader the farther out: the satellite's pictures show it lit.
+const strip = (() => {
+  const [bx, bz] = eaves[6],
+    far = Math.hypot(bx, bz),
+    [ux, uz] = [bx / far, bz / far],
+    at = (along, off) => [ux * along - uz * off, TOP + ((EAVES - TOP) * along) / far - 0.36 * off, uz * along + ux * off];
+  return [at(2.2, 0), at(2.2, 0.35), at(far, 1.9), at(far, 0)];
+})();
 
 /** The front corners of the roof: the veranda's, over the ramp to the west and the garden to the east. */
 export const FRONT = [
@@ -62,7 +72,8 @@ export const FRONT = [
 /** The roof as the plan of a building tells it: twelve slopes of tiles, white bands at its eaves, the lantern on top. */
 export const roof = {
   ...{ kind: 'sloped', surface: 'pantiles', colour: TONES.tile, wear: 0.55, thick: 0.3 },
-  slopes: roundSlopes({ top: 5.8, low: EAVES, eaves, opening }),
+  slopes: overSlopes(roundSlopes({ top: TOP, low: EAVES, eaves, opening }), [strip]),
+  step: { surface: 'render', colour: TONES.render, wear: 0.2 },
   edge: { high: 0.26, colour: 0xe9e6dc, wear: 0.4 },
   gutter: { colour: 0xe3e0d6 },
   caps: { colour: 0x9a6546 },

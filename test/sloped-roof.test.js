@@ -8,7 +8,7 @@ import { buildingSolids } from '../geometry/premises/building-solids.js';
 import { layBeams, layBoards } from '../geometry/premises/hung-ceiling.js';
 import { buildCell } from '../geometry/premises/room-faces.js';
 import { createRoomSight } from '../geometry/premises/room-sight.js';
-import { roofHeight, roundOpening, roundSlopes } from '../geometry/premises/sloped-roof.js';
+import { overSlopes, readSlopes, roofHeight, roundOpening, roundSlopes } from '../geometry/premises/sloped-roof.js';
 import { insidePolygon } from '../math/plane/polygon.js';
 
 const OPENING = [[-1, -1], [-1, 1], [1, 1], [1, -1]], // prettier-ignore
@@ -32,6 +32,22 @@ test('its slopes rise from the eaves to the opening, flatter where they reach fa
   assert.equal(roofHeight(roof, 0, 5.4), null, 'past the eaves');
   assert.equal(roundSlopes({ top: 5, low: 3, eaves: [...EAVES.slice(0, 3), [6, 6], [6, -6]] }).length, 4, 'a step has no slope of its own');
   assert.throws(() => readBuilding(planOf({ slopes: [[[0, 3, 0], [0, 3, 5], [5, 4, 5], [5, 3, 0]]] })), /no plane/); // prettier-ignore
+});
+
+test('a slope laid over others takes their place, and the face of the step to them stands before its line', () => {
+  const laid = [[2, 5, -3], [2, 4.6, -1], [4, 4.6, -1], [4, 5, -3]], // prettier-ignore
+    slopes = overSlopes(roundSlopes({ top: 5.5, low: 3, eaves: EAVES, opening: OPENING }), [laid]),
+    roof = readSlopes({ slopes }, 'It'),
+    own = readSlopes(planOf().roof, 'It');
+  assert.ok(Math.abs(roofHeight(roof, 3, -2) - 4.8) < 1e-6);
+  assert.ok(Math.abs(roofHeight(roof, -3, 2) - roofHeight(own, -3, 2)) < 1e-6);
+  const over = roof.slopes.filter(({ plan }) => insidePolygon(plan, 3, -2)).length;
+  assert.equal(over, 1, 'nothing is left under it');
+  const { faces } = buildOutside(readBuilding(planOf({ slopes })));
+  assert.ok(
+    cornersOf(faces).some(([x, y, z]) => Math.abs(z + 0.97) < 1e-6 && x > 1.9 && x < 4.1 && y < 4.5),
+    'a hand before the line, towards the lower slope',
+  );
 });
 
 test('no wall stands through it, outside or in', () => {

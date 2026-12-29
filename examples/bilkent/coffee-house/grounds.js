@@ -29,7 +29,7 @@ export const WAYS_HERE = [28229252, 308891198];
 
 const PAVING = { surface: 'flags', colour: 0xa9a59c, seed: 3, wear: 0.5, edge: { width: 0.1, colour: 0x8d8981 } },
   GRAVEL = { surface: 'gravel', colour: 0xd6d2c8, wear: 0.3 },
-  TURF = { surface: 'grass', colour: 0x657548, wear: 0.55, seed: 6 },
+  TURF = { surface: 'grass', colour: 0x6b7650, wear: 0.6, seed: 6 },
   NEEDLES = { surface: 'grass', colour: 0x6d6a45, wear: 0.62, seed: 5 };
 
 const BANK = {
@@ -46,9 +46,9 @@ const soft = outline => softCorners(outline, 1.6);
 const TURFS = [[12.2, -12.4, 2.2, 3, 0.4], [17.2, -10.4, 2, 2.6, 1.2], [13.1, -6.3, 1.5, 2.4, 0.2], [17.6, -5.8, 1.8, 3.2, 0.1], [14.6, -0.6, 3.6, 1.6, 0.2], [-4.2, 9.9, 1.9, 2.6, 0.3], [-0.6, 14.4, 3.2, 1.8, 0.1], [4.6, 13.6, 2.8, 1.9, 2.8], [8.8, 9.6, 2.4, 2, 0.8], [2.6, 9, 1.8, 1.1, 0.4]]; // prettier-ignore
 function ragged(x, z, wide, deep, turn) {
   const [cos, sin] = [Math.cos(turn), Math.sin(turn)];
-  return Array.from({ length: 22 }, (_, i) => {
-    const angle = -(i / 22) * Math.PI * 2,
-      far = 1 + 0.16 * Math.sin(angle * 3 + x * 5) + 0.09 * Math.sin(angle * 5 + z * 3) + 0.06 * Math.sin(angle * 9 + x + z),
+  return Array.from({ length: 48 }, (_, i) => {
+    const angle = -(i / 48) * Math.PI * 2,
+      far = 1 + 0.16 * Math.sin(angle * 3 + x * 5) + 0.09 * Math.sin(angle * 5 + z * 3) + 0.05 * Math.sin(angle * 8 + x + z),
       [u, v] = [(Math.cos(angle) * wide * far) / 2, (Math.sin(angle) * deep * far) / 2];
     return [x + u * cos + v * sin, z - u * sin + v * cos];
   });
@@ -102,6 +102,8 @@ const GREENS = [
   { shrub: 'thuja', leaf: 0x66753c, places: [[10.7, -10.9, 1.5, 2.7, 0.3], [11.6, -9.6, 1.2, 2.2, 1.3]] }, // prettier-ignore
   { shrub: 'thuja', leaf: 0x55683a, places: [[-7.2, 6.6, 1.3, 2.4, 0.8], [12.6, 11.2, 1.4, 3, 2.1]] }, // prettier-ignore
   { shrub: 'bush', leaf: 0x73713a, places: [[4.3, -15.6, 1.15, 0.8, 0], [2.4, -15.6, 0.95, 0.7, 2]] }, // prettier-ignore
+  // along the wall behind
+  { shrub: 'bush', leaf: 0x50602f, places: [[-4.6, 7.2, 1, 0.8, 0], [-3.2, 7.6, 1.1, 0.95, 1], [-1.4, 7.8, 0.9, 0.7, 2], [1.6, 7.9, 1.1, 0.9, 3], [2.9, 7, 0.95, 0.75, 4], [4.4, 5.9, 1.15, 1, 5], [5.8, 4.9, 0.9, 0.7, 0], [8.2, 4.9, 1.1, 0.85, 1], [9.8, 5.6, 1, 0.8, 2]] }, // prettier-ignore
   { shrub: 'bush', leaf: 0x4c5c30, places: [[1.2, -13.1, 0.8, 0.55, 0], [-1.9, -12, 0.8, 0.6, 1], [-3, -10.9, 0.7, 0.5, 2], [0.2, -14.6, 0.75, 0.5, 4]] }, // prettier-ignore
 ];
 
@@ -121,7 +123,7 @@ export function groundsAt({ onMap, FLOOR } = groundOf) {
     // before the ramp and beside it, up to the drive
     area([[3.2, -18.7], [4.9, -16.9], [5.3, -14.2], [4.9, -12.2], [10.6, -10], [12.2, -15.4], [13.2, -20.6]], PAVING), // prettier-ignore
     // a walk along the drive before it
-    area([[5, -18.6], [5, -16.6], [2.3, -16.3], [-1, -14.8], [-4.3, -11.5], [-8.6, -8.9], [-9.8, -10.9], [-5.4, -13.8], [-1.8, -16.6], [2.2, -18.3]], PAVING), // prettier-ignore
+    area([[5, -18.6], [5, -16.6], [2.3, -16.3], [-1, -14.8], [-4.4, -11.2], [-6.5, -7.5], [-8.9, -6.6], [-8.2, -9], [-5.4, -13.2], [-1.8, -16.6], [2.2, -18.3]], PAVING), // prettier-ignore
     // the bank to the right of the steps, held by stones
     area(softCorners([[4.8, -16.3], [4.9, -13], [3.6, -12.4], [0.6, -12.2], [-3.4, -10.4], [-4, -11.4], [-0.9, -14.6], [2.2, -16.1]], 0.9), BANK), // prettier-ignore
     // the garden in front, under the parasols, and the one behind: white pebbles with turf grown into them

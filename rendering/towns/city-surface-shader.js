@@ -222,7 +222,7 @@ const walls = /* glsl */ `
     // cut from one trunk and laid sheet by sheet: a wide quiet figure along the grain, fine pores, a hair between two sheets, a coat of satin varnish
     float c = q.x / 1.22, joint = cityJoint(min(fract(c), 1.0 - fract(c)) * 1.22, 0.0016, pixel);
     vec4 grain = texture2D(uDetail, vec2(q.x * 2.3, q.y * 0.16) + own), figure = texture2D(uDetail, vec2(q.x * 0.5, q.y * 0.045) + own);
-    tone *= (0.95 + 0.1 * cityHash(vec2(floor(c), seed))) * (0.87 + 0.26 * grain.g) * (0.88 + 0.24 * figure.r) * (1.0 - 0.5 * joint) * (1.0 - 0.12 * wear * mid.r);
+    tone *= (0.95 + 0.1 * cityHash(vec2(floor(c), seed))) * (0.93 + 0.14 * grain.g) * (0.91 + 0.18 * figure.r) * (1.0 - 0.5 * joint) * (1.0 - 0.12 * wear * mid.r);
     relief = 1.0 - joint; cityRough = 0.46 + 0.2 * wear; cityStands = 0.001;
   } else if (${is('quay')}) {
     // great blocks in courses, their height counted from the water: slime under it, weed at its edge, a dark band as high as the waves wet

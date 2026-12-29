@@ -42,6 +42,7 @@ export const SLOPED = Object.freeze({
 
 const FLAT = 0.02, // metres a corner may lie off the plane of its slope
   BAND = 0.35, // metres of height between two layers of what bears whoever stands on it
+  STEP = 0.03, // metres the face of a step stands before the line the two slopes meet in
   LEVEL = 0.03, // the steepness under which an edge is level, and has a gutter
   LEVEL_FRAME = wallFrame([0, 0], [1, 0], 0).frame;
 
@@ -72,6 +73,27 @@ export function roundSlopes({ middle: [mx, mz] = [0, 0], top, low, eaves, openin
       .filter(piece => polygonArea(piece) > 1e-3)
       .map(piece => piece.map(([x, z]) => [x, a * x + b * z + c, z]));
   });
+}
+
+/**
+ * Slopes with others laid over them: a lean-to against a taller part, a strip of tiles along a step, a dormer's own roof. What lies under the new ones is cut away.
+ *
+ * @param {number[][][]} slopes Each `[[x, y, z], ...]`, as `roundSlopes` gives them. @param {number[][][]} laid Told alike, convex and flat.
+ * @returns {number[][][]} All of them, none over another.
+ */
+export function overSlopes(slopes, laid) {
+  let own = slopes;
+  for (const over of laid) {
+    const plan = cleanOutline(over.map(([x, , z]) => [x, z]));
+    own = own.flatMap(points => {
+      const under = points.map(([x, , z]) => [x, z]),
+        { inside, outside } = cutBy(under, plan);
+      if (!inside || polygonArea(inside) < 1e-3) return [points];
+      const { a, b, c } = planeOf(points, 'A slope');
+      return outside.filter(piece => polygonArea(piece) > 1e-3).map(piece => piece.map(([x, z]) => [x, a * x + b * z + c, z]));
+    });
+  }
+  return [...own, ...laid];
 }
 
 /**
@@ -110,7 +132,8 @@ function planeOf(points, where) {
  * Reads the slopes of a roof.
  *
  * @param {object} told `slopes`: each `[[x, y, z], ...]`, convex and flat, counter-clockwise from above, `y` metres over the ground floor. `thick`, metres, and `edge`, `under`, `gutter`,
- *   `caps`: {@link SLOPED}; `gutter: null` and `caps: null` leave them out, `under` may have `boards` (`hung-ceiling.js`). `lantern`: `roof-lantern.js`.
+ *   `caps`: {@link SLOPED}; `gutter: null` and `caps: null` leave them out, `under` may have `boards` (`hung-ceiling.js`), `step` is the stuff of the faces
+ *   between a slope and a lower one, that of `under` unless told. `lantern`: `roof-lantern.js`.
  * @param {string} where Whose it is, for what is refused.
  * @returns {object} The same with what is not told filled in, and each slope with its `plan`, `[x, z]` points, and its `plane`, `{ a, b, c }`.
  */
@@ -231,7 +254,7 @@ function layTiled(faces, piece, { a, b, c }) {
  * @param {number[][][]} within The house under it, as convex pieces: there it has its rooms' ceilings for an underside.
  */
 export function buildSlopes(faces, roof, within) {
-  const { slopes, thick, edge, under, gutter, caps, lantern } = roof;
+  const { slopes, thick, edge, under, step, gutter, caps, lantern } = roof;
   faces.place(LEVEL_FRAME, OPEN_SKY);
   use(faces, roof);
   for (const { plan, plane } of slopes) layTiled(faces, plan, plane);
@@ -264,9 +287,15 @@ export function buildSlopes(faces, roof, within) {
       isStep = other && Math.max(from[1] - low, to[1] - high) > SAME;
     faces.place(frame, OPEN_SKY);
     if (!other || isStep) {
-      use(faces, isStep ? under : edge);
+      if (isStep) {
+        // it stands a little before its line, for within the house the ceiling's own step may stand in that, and ends in a lip under the tiles above it
+        use(faces, step ?? under);
+        faces.face([[0, low - STEP * 2, STEP], [long, high - STEP * 2, STEP], [0, from[1], STEP], [long, to[1], STEP]]); // prettier-ignore
+        faces.face([[0, from[1], STEP], [long, to[1], STEP], [0, from[1], -STEP], [long, to[1], -STEP]]); // prettier-ignore
+        continue;
+      }
+      use(faces, edge);
       faces.face([[0, low, 0], [long, high, 0], [0, from[1], 0], [long, to[1], 0]]); // prettier-ignore
-      if (isStep) continue;
       // the board stands out a little, and a gutter hangs along a level one
       const board = [[0, from[1] - edge.high], [long, to[1] - edge.high], [0, from[1] + 0.015], [long, to[1] + 0.015]]; // prettier-ignore
       faces.face(board.map(([u, v]) => [u, v, 0.022]));

@@ -72,7 +72,7 @@ export function buildParasol(
 
   faces.use(POLES[pole][0], POLES[pole][1], wear);
   bar([0, 0, 0], [0, bend, 0], 0.024);
-  bar([0, bend, 0], [0, top + 0.1, 0], 0.02);
+  bar([0, bend, 0], [0, top + (open < 0.5 ? 0.03 : 0.1), 0], 0.02);
   if (!isPlain) {
     faces.use(SURFACE.concrete, [0.3, 0.3, 0.29], wear);
     faces.slab([-0.27, 0.27], [0, 0.08], [-0.27, 0.27], SIDE.all);
@@ -162,7 +162,11 @@ export function buildParasol(
   if (isPlain) return;
   if (share < 0.5) {
     // the strap it is tied with
-    faces.use(SURFACE.cloth, [0.2, 0.18, 0.15], wear);
+    faces.use(
+      SURFACE.cloth,
+      colours[0].map(value => value * 0.7),
+      wear,
+    );
     const tied = TIED + (rim - TIED) * 0.5;
     faces.drum([0, low + (top - low) * 0.52, 0], 0.05, [tied * 0.9, tied * 0.82], 12, false);
     return;

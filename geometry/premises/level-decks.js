@@ -26,7 +26,8 @@ const LOOK = Object.freeze({ surface: 'concrete', colour: 0xb0aa9d, wear: 0.35 }
   PARAPET = Object.freeze({ high: 0.95, thick: 0.18 }),
   ROUND = 20; // sides of a round pier
 
-const use = (faces, { surface = LOOK.surface, colour = LOOK.colour, wear = LOOK.wear }) => faces.use(SURFACE[surface], C(colour), wear, 17);
+const use = (faces, { surface = LOOK.surface, colour = LOOK.colour, wear = LOOK.wear, seed = 17 }) =>
+  faces.use(SURFACE[surface], C(colour), wear, seed);
 
 function pierOutline([x, z], { size: [wide, deep] = [0.5, 0.5], round = false }) {
   const corners = round
