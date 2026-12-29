@@ -4,6 +4,9 @@
  *
  * @module
  */
+/** The entry and prayer rooms stand three risers above the court. The dome and its fittings stay at their roof height. */
+export const RISE = 0.36;
+
 const OAK = 0x9c6b3c,
   CARVED = 0x8a5a30,
   LIGHT_OAK = 0xb58a58,
@@ -26,8 +29,8 @@ const MIDDLE = 1.9,
 
 /** What stands under the dome: the folded piers, the ring chandelier, the niche, the steps of the speaker and what those who pray use. */
 export const HALL = [
-  at('foldedPier', onPiers(11.15), { wide: 1.7, deep: 0.62, high: 8, folds: 5, fold: 0.15, course: 1.33, color: 0xa8763f }),
-  at('ringChandelier', [[0, MIDDLE, Math.PI / 24]], { y: 19.2, wide: 10, rings: 3, apart: 0.95, narrows: 0.22, drop: 12.9, gather: 0.42, hangers: 8, color: 0x45474b, light: 12, siteLight: 2.6 }), // prettier-ignore
+  at('foldedPier', onPiers(11.15), { wide: 1.7, deep: 0.62, high: 8 - RISE, folds: 5, fold: 0.15, course: 1.33, color: 0xa8763f }),
+  at('ringChandelier', [[0, MIDDLE, Math.PI / 24]], { y: 19.2 - RISE, wide: 10, rings: 3, apart: 0.95, narrows: 0.22, drop: 12.9, gather: 0.42, hangers: 8, color: 0x45474b, light: 12, siteLight: 2.6 }), // prettier-ignore
   at('wallSconce', onPiers(10.72), { y: 2.7, color: GILT, light: 1.4 }),
   // the niche: a tall frame of stone, and in it one of wood that narrows upwards, its head of small cells
   at('wallNiche', [[0, 13.6, NORTH]], { wide: 2.3, high: 4.7, hollow: 0.2, margin: 0.45, arch: 'flat', of: 'stone', color: TRAVERTINE, inner: 0xcbbd9f, band: 0xc6b48c }), // prettier-ignore
@@ -125,7 +128,7 @@ export const BACK = [
     'exitSign',
     [
       [0, -18.95, SOUTH],
-      [13.58, -16, WEST],
+      [13.58, -17.15, WEST],
     ],
     { y: 2.95 },
   ),
@@ -139,10 +142,10 @@ export const BACK = [
     { wide: 1.4, high: 0.5, color: CREAM },
   ),
   at('foldedCloth', both([[7, -18.75]]), { y: 2.11, wide: 0.44, deep: 0.28, colors: [0x6e2a2a, 0x31503f, 0x8b7446] }),
-  at('doormat', [[13, -16, EAST]], { wide: 1.5, deep: 0.8 }),
+  at('doormat', [[13, -17.15, EAST]], { wide: 1.5, deep: 0.8 }),
   at('shoeRack', [[13.6, -14.1, WEST]], { across: 4, down: 4 }),
   at('beadRow', [[-7.23, -10.9, EAST]], { y: 1.5, wood: OAK }),
-  at('extinguisher', [[13.6, -18.2, WEST]]),
+  at('extinguisher', [[13.6, -18.55, WEST]]),
 ];
 
 const SLANT = Math.atan2(4.95, 4.5), // the walls of the entrance that come together towards the hall
