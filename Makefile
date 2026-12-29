@@ -2,7 +2,7 @@
 
 PORT ?= 8780
 
-.PHONY: help deps format lint test runner-tests browser-test package-test docs docs-check test-and-docs check check-all release release-commit release-push serve clean
+.PHONY: help deps format lint test runner-tests browser-test open-pages package-test docs docs-check test-and-docs check check-all release release-commit release-push serve clean
 
 help:
 	@echo "make deps          install locked npm and Python (.venv via uv) dependencies and configure .githooks"
@@ -11,6 +11,7 @@ help:
 	@echo "make test          run Node unit tests (npm test)"
 	@echo "make runner-tests  test the tools that queue, send and end runs, once for the files they read (a release does too)"
 	@echo "make browser-test  run Chromium rendering tests (npm run test:browser; BROWSER_TEST_SINCE=<rev> runs only the pages a change reaches)"
+	@echo "make open-pages    open every small world as it is published, bundled, and fail on any error (a release runs it)"
 	@echo "make package-test  verify packed tarball exports in a clean consumer (npm run test:package)"
 	@echo "make docs          generate TypeDoc API reference into build/docs"
 	@echo "make docs-check    refuse a warning about it, once for the files it reads (make check does too)"
@@ -48,6 +49,9 @@ runner-tests: deps
 
 browser-test: deps
 	@sh scripts/once.sh browser-test npm run test:browser
+
+open-pages: deps
+	@sh scripts/once.sh open-pages node scripts/open-pages.mjs
 
 package-test: deps
 	@sh scripts/once.sh package-test npm run test:package

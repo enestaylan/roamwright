@@ -835,7 +835,7 @@ looseTool(into, { tool: 'sword', leans: 1.2, down: 'head' }); // on its point
 
 ## A table, a chest, a jug: any furniture or small thing, as it is or with a part changed
 
-`buildThing` of `geometry/props/thing-kinds.js`. The engine's things by name, and the one call that builds one of them, or a world's own. Their recipes are in furniture-kinds.js, gathering-kinds.js, vessel-kinds.js, small-kinds.js, goods-kinds.js, light-kinds.js, camp-kinds.js, carried-kinds.js, cookshop-kinds.js, hall-kinds.js, street-kinds.js, cloth-kinds.js, remains-kinds.js, ruin-kinds.js, rock-kinds.js, growth-kinds.js, tube-kinds.js, desk-kinds.js, door-kinds.js, corridor-kinds.js, lab-kinds.js, sickroom-kinds.js, hall-room-kinds.js and premises-kinds.js, made of the parts in the `-parts.js` modules beside them.
+`buildThing` of `geometry/props/thing-kinds.js`. The engine's things by name, and the one call that builds one of them, or a world's own. Their recipes are in furniture-kinds.js, gathering-kinds.js, vessel-kinds.js, small-kinds.js, goods-kinds.js, light-kinds.js, camp-kinds.js, carried-kinds.js, cookshop-kinds.js, hall-kinds.js, street-kinds.js, cloth-kinds.js, remains-kinds.js, ruin-kinds.js, rock-kinds.js, growth-kinds.js, tube-kinds.js, desk-kinds.js, door-kinds.js, corridor-kinds.js, service-kinds.js, lab-kinds.js, sickroom-kinds.js, hall-room-kinds.js and premises-kinds.js, made of the parts in the `-parts.js` modules beside them.
 
 ```js
 import { GeometryBuilder } from 'roamwright/geometry/builder/builder.js';
@@ -924,6 +924,19 @@ update(seconds);
 ```
 
 **Gives back:** `group`, `update`.
+
+## A whole city on the horizon in one mesh
+
+`buildPlainHouse` of `geometry/towns/city-plain.js`. The houses of a city a kilometre off and farther: each part of a house is four fronts of one face, a roof and what is largest on it, so that ten thousand of them are one mesh. They have the same colours, set-backs and windows as `buildHouse` gives them near by. Worker-safe.
+
+```js
+import { CityFaces } from 'roamwright/geometry/builder/city-surface.js';
+import { buildPlainHouse } from 'roamwright/geometry/towns/city-plain.js';
+import { planSkyline } from 'roamwright/geometry/towns/skyline.js';
+
+const walls = new CityFaces(), glass = new CityFaces();
+for (const house of planSkyline({ seed: 2, reach: 900 })) buildPlainHouse(house, { walls, glass });
+```
 
 ## A windmill or a watermill
 
@@ -1166,6 +1179,19 @@ statureOf({ kind: 'heron', h: 1.2 }, createCastKinds()).height; // 1.14
 
 **Gives back:** Metres to its crown, and what its body is scaled by.
 
+## Many tables outside a cafe or in a square, with people at them
+
+`tableGroups` of `geometry/towns/table-groups.js`. Groups of tables in a square or before a cafe: rows that people have pushed out of line, a parasol over some, and who sits at them. Rows for `placeThings` and places for `fillCityStreets`. Worker-safe.
+
+```js
+import { tableGroups, tableGuests } from 'roamwright/geometry/towns/table-groups.js';
+
+const { tables, parasols } = tableGroups([{ x: 0, z: 0, wide: 7, deep: 11, count: 15, shade: 5 }], { turn: 0.4, set: { chair: 'slats', colour: 0xc01f24 } }),
+  guests = tableGuests(tables, { taken: 0.6, heightAt: () => 0 }); // where they sit, and the way they look
+```
+
+**Gives back:** Things for `placeThings`. **Shown by:** [times-square/crowd.js](../../examples/times-square/crowd.js).
+
 ## One cart, coach or machine of my own that moves by its parts
 
 `createMovingWhole` of `rendering/vehicles/moving-whole.js`. One vehicle or machine that moves, drawn by itself: each of its moving parts a node under the one it stands on, so that a scene can hang its own things on them, light them and take a wheel away. For many of one kind, `createVehicleTrains` (rendering/vehicles/vehicle-train.js) draws them all together.
@@ -1358,6 +1384,19 @@ const { buildBody } = createFigureBuilder({
   },
 });
 ```
+
+## The bodies of a city's houses, for a shadow or a small model
+
+`prismsOf` of `geometry/towns/city-prisms.js`. The houses of a town as bare bodies: every part of each as its walls and its flat top, nothing more. For a shadow of a whole city, or a picture of it so small that nobody sees a window. Worker-safe.
+
+```js
+import { prismsOf } from 'roamwright/geometry/towns/city-prisms.js';
+
+const corners = prismsOf([{ footprint: [[0, 0], [20, 0], [20, -20], [0, -20]], height: 90, age: 90, seed: 4 }]);
+corners.length / 9; // triangles, three corners of x, y and z each
+```
+
+**Gives back:** Triangles, `x, y, z` of each corner, metres; they look outward.
 
 ## The bodies of who is on a screen are built on a worker
 

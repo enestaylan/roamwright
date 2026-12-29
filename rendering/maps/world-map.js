@@ -202,7 +202,7 @@ const namesOver = ({ low }) => (low && (low[0] + low[1] + low[2]) / 3 > PALE ? D
  * @param {() => object[]} [options.groups] The list's groups (`rendering/maps/map-list.js`), in place of those by `group` or kind.
  * @param {object} [options.listWords] Over `PLACE_LIST_WORDS`.
  * @param {Partial<typeof WORLD_MAP_WORDS>} [options.words] What the map says, in the world's language.
- * @param {object} [options.sheet] More for {@link rendering/maps/map-land-sheet!paintLandSheet | paintLandSheet}: marks, figures, works.
+ * @param {object} [options.sheet] More for {@link rendering/maps/map-land-sheet!paintLandSheet | paintLandSheet}: marks, figures, works, the floor one stands on.
  * @param {object} [options.hooks] Rules of `createMapPanel` in place of the map's own (`spot`, `selectionOf`, `go`, `hereLand` ...); `goTo`
  *   and `show` likewise for a row of the list.
  * @param {Function} [options.drawGlyph] Draws a glyph by its name, for a world with some of its own.
@@ -358,6 +358,7 @@ export function createWorldMap({
     visitor: where,
     visitorOnLand: where,
     miniShown: () => where() !== null,
+    miniReach: () => asked.floor?.(state.land)?.reach, // in a house, its rooms
     spot: (view, at, x, z) =>
       view !== 'world' && isOnLand(at, x, z)
         ? formatSpotCard({ land: at, x, z, at: { x, z, land: at.id }, namedPlaces: at.locations.filter(isNamedSpot) })

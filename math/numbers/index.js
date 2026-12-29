@@ -6,3 +6,4 @@ export { luminanceOf } from './color.js';
 export { angleDiff } from './scalar.js';
 export { drawsBetween, hashNumber, mulberry32 } from './random.js';
 export { betweenMarks } from './between.js';
+export { createSpring } from './spring.js';

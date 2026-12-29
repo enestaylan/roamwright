@@ -31,7 +31,7 @@ const RED = 0xb3261e,
   AHEAD = new Matrix4().makeRotationX(Math.PI / 2); // what is turned about y is turned about z
 
 // What is on a small box, by its front.
-const INKS = { switch: 0xf8f8f5, socket: 0x4a4b4d, button: 0xf2f2ee, dial: 0x55585b, slots: 0x4b4d50 };
+const INKS = { switch: 0xf8f8f5, socket: 0x4a4b4d, button: 0xf2f2ee, dial: 0x55585b, slots: 0x4b4d50, reader: 0x52a8d8 };
 
 const ahead = (x, y, z) => AHEAD.clone().setPosition(x, y, z);
 
@@ -201,7 +201,7 @@ export const wallBox = definePart(
     thick: [0.012, 0.002, 0.6, 'm'],
     from: [1.05, 0, 8, 'm'], // its middle over the floor
     fields: [1, 1, 12], // side by side
-    front: ['switch'], // or 'socket', 'button', 'dial', 'slots', 'plain'
+    front: ['switch'], // or 'socket', 'button', 'dial', 'slots', 'reader' for a card, 'plain'
     of: ['polished'],
     color: [WHITE],
     ink: [null], // of what is on it; darker or lighter than the box if not said
@@ -211,7 +211,8 @@ export const wallBox = definePart(
       ink = own.ink ?? { ...INKS, plain: color }[front],
       long = wide * fields,
       small = Math.min(wide, high);
-    if (ink === undefined) throw new Error(`wallBox has no front "${front}". It is one of switch, socket, button, dial, slots, plain.`);
+    if (ink === undefined)
+      throw new Error(`wallBox has no front "${front}". It is one of switch, socket, button, dial, slots, reader, plain.`);
     within(into, of, own, builder => {
       const { casing } = metalBench(builder, own, color),
         marks = metalBench(builder, own, ink).casing;
@@ -222,7 +223,10 @@ export const wallBox = definePart(
           box = (w, h, y = 0, out = 0.003) => marks([x - (w * wide) / 2, from + y * high - (h * high) / 2, thick], [x + (w * wide) / 2, from + y * high + (h * high) / 2, thick + out], { against: BEHIND }); // prettier-ignore
         if (front === 'switch') box(0.7, 0.7, 0, 0.005);
         else if (front === 'slots') for (const y of [-0.24, -0.08, 0.08, 0.24]) box(0.66, 0.06, y);
-        else if (front === 'button' || front === 'dial') {
+        else if (front === 'reader') {
+          box(0.5, 0.04, 0.3); // the line that lights when a card is held to it
+          for (const y of [-0.05, -0.16, -0.27]) box(0.24, 0.02, y, 0.0015);
+        } else if (front === 'button' || front === 'dial') {
           const round = small * (front === 'dial' ? 0.32 : 0.2);
           if (front === 'button') box(0.72, 0.6, 0, 0.002);
           turnedAt(builder, ahead(x, from, thick), [[round, 0], [round, 0.012], [round * 0.85, 0.016], [0, 0.017]], { sides: 14 }, front === 'dial' ? C(ink) : C(KNOB)); // prettier-ignore
