@@ -1,5 +1,5 @@
 /**
- * A car park as its outline has it: rows of bays at right angles to the aisles one drives in by, painted as lines on the ground, and where in them a car stands. The aisles are
+ * A car park as its outline has it: rows of straight or slanted bays beside the aisles, painted as lines on the ground, and where in them a car stands. The aisles are
  * the map's where it has them; a lot without any gets its own, along its longer side, as many as it holds. Worker-safe.
  *
  * ```js
@@ -7,7 +7,7 @@
  * import { layGround } from 'roamwright/geometry/ground/laid-ground.js';
  *
  * const lot = [[0, 0], [40, 0], [40, 17], [0, 17]],
- *   { bays, marks } = carPark({ points: lot });
+ *   { bays, marks } = carPark({ points: lot, slant: Math.PI / 8 });
  * console.log(bays.length); // a car may stand at the `x`, `z` of each, turned by its `yaw`
  * const ground = layGround({ heightAt: () => 0, rect: { x0: -8, z0: -8, x1: 48, z1: 32 }, areas: [{ points: lot, surface: 'asphalt', colour: 0x55565a }, ...marks] });
  * ```
@@ -23,6 +23,7 @@ import { ROAD_PAINT, disabledBay, roadArrow } from './road-symbols.js';
 /** What a car park has that does not say. */
 export const CAR_PARK = Object.freeze({
   bay: Object.freeze([2.5, 5]), // metres, its breadth and its depth
+  slant: 0, // radians from square towards the direction of travel
   aisle: 6, // metres, how broad one is that the lot lays itself
   paint: 0.1, // metres, the breadth of a line
   colour: 0xd9d7cf, // sRGB
@@ -110,19 +111,27 @@ function arrowsAlong({ line, isOneWay }, { points, every, ...look }) {
  * @param {number[][]} o.points The lot's outline, metres.
  * @param {{ line: number[][], width: number, isOneWay?: boolean }[]} [o.aisles] What is driven in, over the lot and past it; its own unless given. An arrow in one that is driven both ways points either way by turns.
  * @param {(x: number, z: number) => boolean} [o.isFree] Whether a bay may lie there: not on a road, under a house or in a bed.
+ * @param {number} [o.slant=0] Radians from perpendicular towards the end of the aisle, strictly between -π/2 and π/2. Narrow roadside strips stay parallel.
  * @param {number[]} [o.bay] @param {number} [o.aisle] @param {number} [o.paint] @param {number} [o.colour] @param {number} [o.wear] @param {number} [o.arrows] @param {number} [o.arrowColour] As {@link CAR_PARK}.
  * @param {number} [o.under] How bright the asphalt under the paint is, as `roadMarks` takes it. @param {(bay: { x: number, z: number }) => boolean} [o.isKept] Whether a bay is kept for the disabled, painted blue. @param {number} [o.rise] How much higher than the land the lot lies, metres, so that its lines lie on it. @param {string} [o.fits] What it gave as `fits` of the same lot before: nothing is asked again then.
  * @returns {{ bays: { x: number, z: number, yaw: number, way: number[], isKept?: true }[], fits: string, marks: object[] }} `bays`: the middle of each, `way` how one drives into it and `yaw` the turn
  *   of a car that did, its nose along +z at 0; `marks`: the lines between them, areas for `layGround` that come after the lot's own; `fits`: whether there is room for each bay that was tried, a 0 or a 1.
  */
 export function carPark({ points, aisles, isFree = () => true, rise, under, isKept = () => false, fits: told = null, ...more }) {
-  const { bay: asked, aisle, paint, colour, wear, arrows, arrowColour } = { ...CAR_PARK, ...more },
+  const { bay: asked, aisle, slant, paint, colour, wear, arrows, arrowColour } = { ...CAR_PARK, ...more },
     strip = aisles?.length ? null : stripOf(points, asked[1]),
     bay = strip ?? asked, // in a strip beside a road the cars stand one behind another
     [wide, deep] = bay,
-    ways = aisles?.length ? aisles : ownAisles(points, bay, aisle),
+    // A slant lengthens the interval along the kerb. The corner of the first and last car must still clear the ends.
+    lean = strip ? 0 : Math.sin(slant),
+    square = strip ? 1 : Math.cos(slant),
+    pitch = wide / square,
+    span = pitch + deep * Math.abs(lean),
+    depth = deep * square + wide * Math.abs(lean),
+    ways = aisles?.length ? aisles : ownAisles(points, [wide, depth], aisle),
     bays = [],
     lines = [];
+  if (!(Math.abs(slant) < Math.PI / 2)) throw new RangeError('Parking slant must be less than a right angle from square');
   let noted = '';
   const holds = spot =>
     cornersOf(spot, bay, 0.15).every(
@@ -139,25 +148,37 @@ export function carPark({ points, aisles, isFree = () => true, rise, under, isKe
       const [a, b] = [line[leg], line[leg + 1]],
         long = lengthOf(a, b),
         [ux, uz] = [(b[0] - a[0]) / long, (b[1] - a[1]) / long],
-        count = Math.floor(long / wide),
-        first = (long - count * wide) / 2;
+        count = lean ? Math.max(0, 1 + Math.floor((long - span) / pitch)) : Math.floor(long / wide),
+        first = (long - count * pitch) / 2;
       for (const side of [1, -1]) {
-        const way = [-uz * side, ux * side],
-          off = width / 2 + deep / 2,
-          edge = u => [a[0] + ux * u + way[0] * (width / 2), a[1] + uz * u + way[1] * (width / 2)],
-          divide = u => lines.push({ line: [edge(u), [edge(u)[0] + way[0] * deep, edge(u)[1] + way[1] * deep]] });
+        const normal = [-uz * side, ux * side],
+          way = [normal[0] * square + ux * lean, normal[1] * square + uz * lean],
+          off = width / 2 + depth / 2,
+          at = u => [a[0] + ux * u + normal[0] * off, a[1] + uz * u + normal[1] * off],
+          divide = u => {
+            const [x, z] = at(u),
+              dx = way[0] * deep * 0.5,
+              dz = way[1] * deep * 0.5;
+            lines.push({
+              line: [
+                [x - dx, z - dz],
+                [x + dx, z + dz],
+              ],
+            });
+          };
         let isOpen = false;
         for (let i = 0; i < count; i++) {
-          const u = first + (i + 0.5) * wide,
-            spot = { x: a[0] + ux * u + way[0] * off, z: a[1] + uz * u + way[1] * off, way };
+          const u = first + (i + 0.5) * pitch,
+            [x, z] = at(u),
+            spot = { x, z, way };
           const fits = told ? told[noted.length] === '1' : holds(spot);
           noted += +fits;
           if (fits)
             bays.push({ ...spot, yaw: Math.atan2(way[0], way[1]) + (strip ? Math.PI / 2 : 0), ...(isKept(spot) && { isKept: true }) });
-          if (fits || isOpen) divide(u - wide / 2);
+          if (fits || isOpen) divide(u - pitch / 2);
           isOpen = fits;
         }
-        if (isOpen) divide(first + count * wide);
+        if (isOpen) divide(first + count * pitch);
       }
     }
   const look = { wear, rise, under };

@@ -69,3 +69,51 @@ test('gullies lie at both kerbs of a road, never outside it', () => {
   const sides = new Set(iron.filter(({ points }) => points.length === 4).map(({ points }) => Math.sign(points[0][1])));
   assert.equal(sides.size, 2);
 });
+
+test('slanted rows keep the full width across a car, with its corners clear of the aisle and the lot ends', () => {
+  const points = lot(40, 18),
+    aisles = [
+      {
+        line: [
+          [0, 9],
+          [40, 9],
+        ],
+        width: 6,
+      },
+    ];
+  for (const slant of [-Math.PI / 6, Math.PI / 8]) {
+    const row = carPark({ points, aisles, slant }),
+      { bays, marks } = row;
+    assert.ok(bays.length > 20);
+    assert.equal(marks.length, bays.length + 2);
+    assert.deepEqual(carPark({ points, aisles, slant, fits: row.fits }), row);
+    for (const {
+      x,
+      z,
+      way: [dx, dz],
+      yaw,
+    } of bays) {
+      assert.ok(Math.abs(Math.sin(yaw) - Math.sin(slant)) < 1e-9);
+      assert.ok((z - 9) * dz > 0);
+      for (const side of [-1, 1])
+        for (const end of [-1, 1]) {
+          const u = x + dx * 2.5 * end - dz * 1.25 * side,
+            v = z + dz * 2.5 * end + dx * 1.25 * side;
+          assert.ok(u >= 0 && u <= 40 && Math.abs(v - 9) >= 3 - 1e-9 && Math.abs(v - 9) <= 9);
+        }
+      const edges = marks.filter(({ line: [a, b] }) => {
+        const along = (a[0] - x) * dx + (a[1] - z) * dz,
+          across = (a[0] - x) * dz - (a[1] - z) * dx;
+        return (
+          Math.abs(along + 2.5) < 1e-8 &&
+          Math.abs(Math.abs(across) - 1.25) < 1e-8 &&
+          Math.abs((b[0] - a[0]) * dz - (b[1] - a[1]) * dx) < 1e-8
+        );
+      });
+      assert.equal(edges.length, 2);
+    }
+  }
+  const strip = lot(40, 2.4);
+  assert.deepEqual(carPark({ points: strip, slant: 0.32 }), carPark({ points: strip }));
+  assert.throws(() => carPark({ points, slant: Math.PI / 2 }), RangeError);
+});

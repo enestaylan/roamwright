@@ -251,7 +251,9 @@ await createWorld({
 });
 ```
 
-`bentOutline` makes the bends of an outline round that a map tells by a point every few metres, and leaves its corners sharp. What else lies in the ground is laid as more areas: `carPark` paints a lot's bays and says where in them a car stands, `kerbIron` sets gullies along a road, `ironCover` and `slotDrain` go into paving.
+`bentOutline` makes the bends of an outline round that a map tells by a point every few metres, and leaves its corners sharp. What else lies in the ground is laid as more areas: `carPark` paints a lot's bays and says where in them a car stands. Use `carPark({ points, slant: Math.PI / 8 })` to angle them 22.5° towards the end of the aisle. The cars keep their full width between the lines. A narrow strip beside a road parks cars end to end.
+
+`kerbIron` sets gullies along a road, `ironCover` and `slotDrain` go into paving.
 
 **The streets of a town** need no areas of your own: `pavedWays` lays each along its line with what belongs to its make, `street`, `lane`, `alley`, `road`, `path` or `steps`: setts or slabs that follow every bend, gutters, kerbs, pavements, a stair that climbs as the hill does. `pavedSquare` rings a square's middle with bands of another stone. `round` lays the country beyond in broad squares, and `sea` draws the water at `seaLevel`.
 

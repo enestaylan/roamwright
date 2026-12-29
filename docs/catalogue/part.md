@@ -808,14 +808,14 @@ flicker(hearth, 3.2); // how bright it is just then
 
 ## A car park: bays painted in rows, and where the cars stand in them
 
-`carPark` of `geometry/ground/car-park.js`. A car park as its outline has it: rows of bays at right angles to the aisles one drives in by, painted as lines on the ground, and where in them a car stands. The aisles are the map's where it has them; a lot without any gets its own, along its longer side, as many as it holds. Worker-safe.
+`carPark` of `geometry/ground/car-park.js`. A car park as its outline has it: rows of straight or slanted bays beside the aisles, painted as lines on the ground, and where in them a car stands. The aisles are the map's where it has them; a lot without any gets its own, along its longer side, as many as it holds. Worker-safe.
 
 ```js
 import { carPark } from 'roamwright/geometry/ground/car-park.js';
 import { layGround } from 'roamwright/geometry/ground/laid-ground.js';
 
 const lot = [[0, 0], [40, 0], [40, 17], [0, 17]],
-  { bays, marks } = carPark({ points: lot });
+  { bays, marks } = carPark({ points: lot, slant: Math.PI / 8 });
 console.log(bays.length); // a car may stand at the `x`, `z` of each, turned by its `yaw`
 const ground = layGround({ heightAt: () => 0, rect: { x0: -8, z0: -8, x1: 48, z1: 32 }, areas: [{ points: lot, surface: 'asphalt', colour: 0x55565a }, ...marks] });
 ```
