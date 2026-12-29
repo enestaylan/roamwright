@@ -669,6 +669,20 @@ building.doors[0].b; // null: it leads out of doors
 
 **Gives back:** All in the plan's own frame, metres, heights counted from its ground floor. A `room` has its `parts`, its `round`, `y` and `height`, its stuffs and the `cell` it belongs to: rooms with no floor between them are one cell. A `wall` has its two rooms `a` and `b` (null: out of doors), the line `from` `to` with b to its right, its `kind` ('wall', 'open', 'glass' or 'outer'), and its `holes`. A `lift` has its shaft and its `stops` (`stopsOf`). **Shown by:** [bilkent/building.js](../../examples/bilkent/building.js), [bilkent/ground.js](../../examples/bilkent/ground.js).
 
+## A bus shelter or a sign behind the kerb of the nearest road, the nearest spot on a road, room for something near a place
+
+`besideWay` of `geometry/towns/way-places.js`. Places beside roads and paths, for what stands there one by one: the nearest spot of any way, a spot behind its kerb that looks at whoever passes, and the nearest free one round a place a map or a photograph gives only roughly. Rows that go on along a way are set out by `furnishWays` (furnished-ways.js). Worker-safe.
+
+```js
+import { besideWay, roomNear } from 'roamwright/geometry/towns/way-places.js';
+
+const ways = [{ line: [[0, 0], [80, 0]], width: 7 }],
+  stop = besideWay(ways, [30, 9], { back: 3 }), // 3 m behind the kerb, looking at the road
+  [x, z] = roomNear([50, 2], (px, pz) => Math.abs(pz) > 4); // the nearest place off the road
+```
+
+**Gives back:** As `buildFitting` takes it, looking at the way; null where there is none, or no kerb. **Shown by:** [bilkent/furnished.js](../../examples/bilkent/furnished.js), [bilkent/road-looks.js](../../examples/bilkent/road-looks.js).
+
 ## A bust or a cast hand as true as a living one
 
 `lifeCast` of `geometry/people/life-casts.js`. Casts in plaster taken from life, for a school of art, a museum or a sculptor's yard: a head on its neck and block, with the face the people of the world have, and a hand that stands up from its wrist. `castsFromLife` makes the engine's plaster kinds so: a world with people hands them to `defineKind`, and every room that has a cast has one from life.
@@ -5852,6 +5866,26 @@ const into = new GeometryBuilder(),
 burners(into, { at: top.at, fits: top, across: 4 }); // where pots stand: its `rings`
 ```
 
+## A street lamp with one arm or two, a mast on a median, a lamp for a car park or a path
+
+`roadLampLights` of `geometry/towns/road-lamps.js`. The lamps of roads and car parks: a mast with one arm or two, straight or bent over like a neck, each with a flat head; a low post under a dish; a post with a coloured band and a lit head, as new squares have them. Kinds of `buildFitting` (street-fittings.js). Worker-safe.
+
+```js
+import { CityFaces } from 'roamwright/geometry/builder/city-surface.js';
+import { roadLampLights } from 'roamwright/geometry/towns/road-lamps.js';
+import { buildFitting } from 'roamwright/geometry/towns/street-fittings.js';
+
+const faces = new CityFaces(),
+  here = { y: 0, z: 0, ax: 1, az: 0, pick: 0.4 };
+buildFitting(faces, { ...here, kind: 'roadLamp', x: 0 }); // one bent arm out over the road
+buildFitting(faces, { ...here, kind: 'roadLamp', x: 10, arms: 2, up: 10, bend: 'straight' }); // on a median
+buildFitting(faces, { ...here, kind: 'dishLamp', x: 20 });
+buildFitting(faces, { ...here, kind: 'bandLamp', x: 30, colour: 0xa8322c });
+const [light] = roadLampLights({ ...here, kind: 'roadLamp', x: 0 }); // where it shines from, over the lane
+```
+
+**Gives back:** One place for each head, metres.
+
 ## A street or a lane of an old town that climbs in long low steps with worn stones at their edges
 
 `steppedStreet` of `geometry/towns/stepped-street.js`. A street that climbs its hill in long low steps: paved treads, each held at its front by a row of dressed stones that feet have rounded. A tread is level along the street and leans across it as the hill does, so the doors on both sides stay at its height. Worker-safe.
@@ -6290,6 +6324,28 @@ farWall(faces, { line: [[-80, -700], [90, -720]], height: 10 }, { heightAt: () =
 ```
 
 **Gives back:** Its place, the way along its front and the way out of it.
+
+## A traffic sign, a no-parking sign, a direction board, a notice with words, the sign of a car park, a street's name on a post
+
+`signFace` of `geometry/towns/road-signs.js`. The signs of a road of today: round, three-sided, eight-sided and square ones on a post, each with its face; boards that say which way to go, a plank to a place; panels with lines of words on posts; the board of a car park with its name; a stone with a name in it; the plate with a street's name. Kinds of `buildFitting` (street-fittings.js). A sign looks out of its frame, towards whoever is to read it, and says what its row says, in capitals and small letters. Worker-safe.
+
+```js
+import { CityFaces } from 'roamwright/geometry/builder/city-surface.js';
+import { signFace } from 'roamwright/geometry/towns/road-signs.js';
+import { buildFitting } from 'roamwright/geometry/towns/street-fittings.js';
+
+const faces = new CityFaces(),
+  here = { y: 0, z: 0, ax: 1, az: 0, pick: 0.4 };
+buildFitting(faces, { ...here, kind: 'roadSign', face: 'giveWay', x: 0 });
+buildFitting(faces, { ...here, kind: 'roadSign', face: ['hump', 'keepRight'], plate: 'SLOW', x: 2 }); // one over the other
+buildFitting(faces, { ...here, kind: 'roadSign', drawing: signFace('stop', { text: 'HALT' }), x: 3.5 }); // a face of the world's own
+buildFitting(faces, { ...here, kind: 'wayBoard', x: 5, rows: [{ text: 'Library', arrow: 'left' }, { text: 'Garden Market', arrow: 'ahead', colour: 0x2c7a52 }] });
+buildFitting(faces, { ...here, kind: 'wordPanel', x: 9, lines: [{ text: 'STOP', high: 0.2, colour: 0xb02a2a, boxed: true }, { text: 'People on foot go first.' }] });
+buildFitting(faces, { ...here, kind: 'lotBoard', x: 12, name: 'B2', over: 'CAR PARK', words: ['IN AN EMERGENCY', '555 0100'] });
+buildFitting(faces, { ...here, kind: 'streetPlate', x: 15, text: '14. STREET', under: 'HILLSIDE' });
+```
+
+**Gives back:** For a `roadSign`'s `drawing`.
 
 ## A travois, a drag sledge of poles for a wounded or a sleeping person
 
@@ -7054,6 +7110,25 @@ assemble(into, { arm: { part: arm, bend: 0.6 }, hand: { part: hand, on: 'arm.wri
 ```
 
 **Shown by:** [scenes-bench.js](../../examples/scenes-bench.js).
+
+## An arrow on a road, a speed hump's paint, a disabled parking bay, yellow hatching
+
+`roadArrow` of `geometry/ground/road-symbols.js`. What is painted on a road besides lines: arrows, humps in two colours, a bay for the disabled with its wheelchair, a hatched corner where nobody may stop. Each is told where it lies and which way it is read, and is given as areas for a laid ground. Worker-safe.
+
+```js
+import { roadArrow, roadHump, disabledBay, hatchedCorner } from 'roamwright/geometry/ground/road-symbols.js';
+
+const areas = [
+  ...roadArrow({ at: [0, 20], way: [0, -1] }), // straight on
+  ...roadArrow({ at: [3, 20], way: [0, -1], turn: 1 }), // to the right
+  ...roadHump({ from: [-3.5, 0], to: [3.5, 0] }), // rows of dashes from kerb to kerb
+  ...roadHump({ from: [-3.5, -30], to: [3.5, -30], form: 'stripes', deep: 4 }), // a table with stripes along the way one drives
+  ...disabledBay({ x: 10, z: 0, way: [0, 1] }),
+  ...hatchedCorner({ points: [[12.5, -2.5], [12.5, 2.5], [14, 2.5], [14, -2.5]] }),
+];
+```
+
+**Gives back:** Areas for `layGround`. **Shown by:** [bilkent/road-looks.js](../../examples/bilkent/road-looks.js).
 
 ## An awning over a shop or a window
 
@@ -8043,9 +8118,9 @@ bakeSheetRows(sheet, 0, 129, (land, k, x, z) => (land.heights[k] = 8 + 4 * Math.
 bakeSheetNormals(sheet);
 ```
 
-## Fallen leaves, chewing gum, cigarette ends, scraps and stains on a square, a pavement or a platform
+## Fallen leaves, weeds in the joints of a kerb, chewing gum, cigarette ends, scraps and stains on a square, a pavement or a platform
 
-`strewPaving` of `geometry/ground/strewn-paving.js`. What lies on paving that people use: leaves under the trees and blown together along kerbs and steps, chewing gum trodden flat, cigarette ends, a ticket or a cup, and the stains of years, darker where things drip and stand. Numbers for two meshes; `createStrewnPaving` (rendering/land/strewn-paving.js) draws them.
+`strewPaving` of `geometry/ground/strewn-paving.js`. What lies on paving that people use: leaves under the trees and blown together along kerbs and steps, weeds that came up in the joints there, chewing gum trodden flat, cigarette ends, a ticket or a cup, and the stains of years, darker where things drip and stand. Numbers for two meshes; `createStrewnPaving` (rendering/land/strewn-paving.js) draws them.
 
 ```js
 import { strewPaving } from 'roamwright/geometry/ground/strewn-paving.js';
@@ -8054,6 +8129,7 @@ const { things, films } = strewPaving({
   groundAt: () => 0,
   leaves: [{ x: 4, z: 2, reach: 5, count: 200, colours: [0x7a3325, 0x9a5a2c] }], // under a tree
   kerbs: [{ line: [[-20, 9], [20, 9]], each: 6, reach: 0.5 }], // leaves blown against it, so many a metre
+  weeds: [{ line: [[-20, 9], [20, 9]], each: 0.3 }], // and what grows at its foot
   trodden: [{ points: [[-20, -9], [20, -9], [20, 9], [-20, 9]], gum: 0.5, ends: 0.05, papers: 0.004, stains: 0.03 }], // so many a square metre
 });
 ```
@@ -8689,6 +8765,25 @@ cut.mesh.position.set(0, 2.6, 0); // the middle of the crystal
 
 **Gives back:** `mesh`, `dispose`. **Ends:** `dispose()`.
 
+## Lines along the edge of a road, a yellow kerb line, a pavement beside a road, a paved median or traffic island
+
+`dressKerbs` of `geometry/ground/kerb-side.js`. What follows a kerb: the lines painted along it, the pavement behind it, the paving of the islands it goes round. A kerb is one closed line round all roads and yards (`roadSurface`); here each stretch of it is told by the road it borders and the side it is on, so that a line and a pavement go round every corner and island as the kerb does. Worker-safe.
+
+```js
+import { dressKerbs } from 'roamwright/geometry/ground/kerb-side.js';
+import { roadSurface } from 'roamwright/geometry/ground/road-surface.js';
+
+const roads = [{ line: [[-60, 0], [60, 0]], width: 7 }, { line: [[0, 0], [0, 50]], width: 6 }],
+  { kerbs } = roadSurface({ roads }),
+  { marks, walks } = dressKerbs({
+    kerbs, roads, rise: -0.13,
+    lookOf: (road, side) => ({ paint: { width: 0.15 }, ...(side > 0 && { walk: { width: 1.8, surface: 'flags', colour: 0x9a948b } }) }),
+  });
+// for `layGround`: `walks` before the road's own areas, `marks` after them
+```
+
+**Gives back:** Areas for `layGround`: `walks` and `islands` before those of the roads, `marks` after them; `sides` are the stretches themselves, what lies behind the kerb to their right. **Shown by:** [bilkent/ground.js](../../examples/bilkent/ground.js), [bilkent/road-looks.js](../../examples/bilkent/road-looks.js).
+
 ## Lines painted on a floor, a board or a page: a court's, a car park's, a drawing's
 
 `arcOf` of `geometry/props/painted-line.js`. Flat lines of an even breadth written into a builder: the lines of a playing court, a marker's words on a board, the plan on a drawing table, a border on a carpet. Corners are mitred, so a rectangle has whole ones.
@@ -8796,7 +8891,7 @@ const marks = roadMarks([
 const ground = layGround({ heightAt: () => 0, rect: { x0: -8, z0: -8, x1: 24, z1: 96 }, areas: marks, base: { surface: 'asphalt', colour: 0x4a4a4c } });
 ```
 
-**Gives back:** Areas for `layGround`; they come after the road's and the pavement's own, which they lie on. **Shown by:** [bilkent/ground.js](../../examples/bilkent/ground.js), [bilkent/roads.js](../../examples/bilkent/roads.js).
+**Gives back:** Areas for `layGround`; they come after the road's and the pavement's own, which they lie on. **Shown by:** [bilkent/ground.js](../../examples/bilkent/ground.js), [bilkent/road-looks.js](../../examples/bilkent/road-looks.js).
 
 ## Meat for many, cooked over an open fire
 
@@ -10251,7 +10346,7 @@ movedOffRoads([[0, 0, 0], [0, 1, 6]], isOnRoad); // the same steps, begun behind
 wholeBeside([12, 2.8], [0, 1], { isOn: isOnRoad, half: 0.6 }); // a tree's bed, moved on until it clears the kerb
 ```
 
-**Gives back:** `isLast` where a road begins or ends right beside it. **Shown by:** [bilkent/levels.js](../../examples/bilkent/levels.js), [bilkent/roads.js](../../examples/bilkent/roads.js).
+**Gives back:** `isLast` where a road begins or ends right beside it. **Shown by:** [bilkent/levels.js](../../examples/bilkent/levels.js), [bilkent/road-looks.js](../../examples/bilkent/road-looks.js).
 
 ## Stocks or a pillory on a square, in a court or before a gaol
 

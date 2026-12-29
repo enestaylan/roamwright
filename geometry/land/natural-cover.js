@@ -63,6 +63,15 @@ export const WAY_FIELDS = Object.freeze({
   'worn?': 'number', // 0 to 1: 1 unless given
 });
 
+/** What a row of `unmown` may hold: a strip of grass that nobody cuts, along a road, a fence, a wall or a stream. */
+export const UNMOWN_FIELDS = Object.freeze({
+  'name?': 'text', // for whoever reads the data
+  line: 'line', // its middle, points in order, metres
+  'width?': 'number', // metres: 1.1 unless given
+  'soft?': 'number', // metres over which it gets shorter to either side: 0.9 unless given
+  'tall?': 'number', // 0 to 1: 1 unless given
+});
+
 const SHARES = ['dry', 'damp', 'stony', 'worn'],
   AREA_SOFT = 3,
   WAY = { width: 1.1, soft: 0.9, worn: 1 },
@@ -110,38 +119,11 @@ function inSquare(row, x0, z0) {
   return row.isIn?.(x, z) ? [{ ...row, isWhole: true }] : [];
 }
 
-/**
- * @param {object} [options] All of it plain data, so that a worker can be handed the same.
- * @param {keyof typeof COUNTRIES} [options.country='meadow'] What lies where no row says otherwise.
- * @param {object[]} [options.areas=[]] Rows of {@link AREA_FIELDS}, each over those before it.
- * @param {object[]} [options.ways=[]] Rows of {@link WAY_FIELDS}, over all areas.
- * @param {Partial<typeof COUNTRIES.meadow.tones>} [options.tones] Over the country's, sRGB hex.
- * @param {number} [options.seed=0] Another seed strays another way.
- * @param {number} [options.held=0] Metres between the points at which it will be held, as the corners of a land's squares: borders are then no finer than that, or they would show the squares
- *   as teeth. What draws them may roughen them again.
- * @returns {{ at: (x: number, z: number, out: number[]) => number[], colorAt: (x: number, z: number, out: number[]) => number[], tones: object, grass: string }}
- *   `at` writes `[dry, damp, stony, worn]`; `colorAt` the ground's tone there, sRGB, 0 to 255; `grass`, the sward that grows there.
- * @throws {TypeError} In one line, for a row that is wrong or a country there is not.
- */
-export function createNaturalCover({ country: named = 'meadow', areas = [], ways = [], tones = {}, seed = 0, held: apart = 0 } = {}) {
-  if (!Object.hasOwn(COUNTRIES, named))
-    throw new TypeError(`createNaturalCover: there is no country "${named}", only: ${Object.keys(COUNTRIES).join(', ')}`);
-  checkRows('createNaturalCover', 'areas', areas, AREA_FIELDS);
-  checkRows('createNaturalCover', 'ways', ways, WAY_FIELDS);
-  const land = COUNTRIES[named],
-    usual = SHARES.map(share => land[share]),
-    softer = row => ({ ...row, soft: Math.max(row.soft ?? 0, apart * HELD_SOFT) }),
-    rows = [
-      ...areas.map((row, i) => areaOf(apart ? softer({ soft: AREA_SOFT, ...row }) : row, i)),
-      ...ways.map(row => wayOf(apart ? softer({ soft: WAY.soft, ...row }) : row)),
-    ],
-    { vnoise } = createNoise(seed + 53),
-    colours = { ...land.tones, ...tones },
-    bytes = Object.fromEntries(Object.entries(colours).map(([name, hex]) => [name, [hex >> 16, (hex >> 8) & 255, hex & 255]])),
-    held = [0, 0, 0, 0],
-    cells = new Map(); // the rows that say something in each, found as it is first asked for
+// Rows by the squares they say something in, each square's found as it is first asked for.
+function bySquares(rows) {
+  const cells = new Map();
   let cell = null;
-  function rowsAt(x, z) {
+  return (x, z) => {
     const [cx, cz] = [Math.floor(x / CELL), Math.floor(z / CELL)];
     if (cell?.cx === cx && cell.cz === cz) return cell.rows;
     const key = `${cx},${cz}`;
@@ -157,7 +139,50 @@ export function createNaturalCover({ country: named = 'meadow', areas = [], ways
     }
     cell = cells.get(key);
     return cell.rows;
-  }
+  };
+}
+
+/**
+ * @param {object} [options] All of it plain data, so that a worker can be handed the same.
+ * @param {keyof typeof COUNTRIES} [options.country='meadow'] What lies where no row says otherwise.
+ * @param {object[]} [options.areas=[]] Rows of {@link AREA_FIELDS}, each over those before it.
+ * @param {object[]} [options.ways=[]] Rows of {@link WAY_FIELDS}, over all areas.
+ * @param {object[]} [options.unmown=[]] Rows of {@link UNMOWN_FIELDS}: where a lawn is left to grow, as `growGrass` does.
+ * @param {Partial<typeof COUNTRIES.meadow.tones>} [options.tones] Over the country's, sRGB hex.
+ * @param {number} [options.seed=0] Another seed strays another way.
+ * @param {number} [options.held=0] Metres between the points at which it will be held, as the corners of a land's squares: borders are then no finer than that, or they would show the squares
+ *   as teeth. What draws them may roughen them again.
+ * @returns {{ at: (x: number, z: number, out: number[]) => number[], colorAt: (x: number, z: number, out: number[]) => number[], unmownAt: (x: number, z: number) => number, tones: object, grass: string }}
+ *   `at` writes `[dry, damp, stony, worn]`; `unmownAt` says how far the grass is left to grow there, 0 to 1; `colorAt` the ground's tone there, sRGB, 0 to 255; `grass`, the sward that grows there.
+ * @throws {TypeError} In one line, for a row that is wrong or a country there is not.
+ */
+export function createNaturalCover({
+  country: named = 'meadow',
+  areas = [],
+  ways = [],
+  unmown = [],
+  tones = {},
+  seed = 0,
+  held: apart = 0,
+} = {}) {
+  if (!Object.hasOwn(COUNTRIES, named))
+    throw new TypeError(`createNaturalCover: there is no country "${named}", only: ${Object.keys(COUNTRIES).join(', ')}`);
+  checkRows('createNaturalCover', 'areas', areas, AREA_FIELDS);
+  checkRows('createNaturalCover', 'ways', ways, WAY_FIELDS);
+  checkRows('createNaturalCover', 'unmown', unmown, UNMOWN_FIELDS);
+  const land = COUNTRIES[named],
+    usual = SHARES.map(share => land[share]),
+    softer = row => ({ ...row, soft: Math.max(row.soft ?? 0, apart * HELD_SOFT) }),
+    rows = [
+      ...areas.map((row, i) => areaOf(apart ? softer({ soft: AREA_SOFT, ...row }) : row, i)),
+      ...ways.map(row => wayOf(apart ? softer({ soft: WAY.soft, ...row }) : row)),
+    ],
+    { vnoise } = createNoise(seed + 53),
+    colours = { ...land.tones, ...tones },
+    bytes = Object.fromEntries(Object.entries(colours).map(([name, hex]) => [name, [hex >> 16, (hex >> 8) & 255, hex & 255]])),
+    held = [0, 0, 0, 0],
+    rowsAt = bySquares(rows),
+    leftAt = bySquares(unmown.map(({ tall = 1, ...row }) => wayOf({ ...row, worn: tall })));
 
   function at(x, z, out) {
     const broad = vnoise(x / 47, z / 47, 1) - 0.5,
@@ -177,6 +202,15 @@ export function createNaturalCover({ country: named = 'meadow', areas = [], ways
     }
     return out;
   }
+  // as far as the strip that says most
+  function unmownAt(x, z) {
+    let most = 0;
+    if (!unmown.length) return most;
+    const near = (vnoise(x / 1.7, z / 1.7, 5) - 0.5) * STRAY;
+    for (const { soft, says, isWhole, ...row } of leftAt(x, z))
+      most = Math.max(most, says[3] * (isWhole ? 1 : 1 - sstep(-soft * 0.35, soft, outside(row, x, z) + near * soft)));
+    return most;
+  }
   function colorAt(x, z, out) {
     const [dry, damp, stony, worn] = at(x, z, held),
       straw = sstep(0.2, 0.8, dry - 0.4 * damp),
@@ -186,7 +220,7 @@ export function createNaturalCover({ country: named = 'meadow', areas = [], ways
       out[i] = Math.round(lerp(lerp(bytes.grass[i], bytes.straw[i], straw), lerp(bytes.earth[i], bytes.stones[i], stones), bare)); // tables are read by it
     return out;
   }
-  return { at, colorAt, tones: colours, grass: land.grass };
+  return { at, colorAt, unmownAt, tones: colours, grass: land.grass };
 }
 
 /**
