@@ -36,7 +36,8 @@ const GLASSES = {
 export const person = {
   seed: 7,
   age: 37,
-  size: 2.015 / 1.8,
+  size: 2.013 / 1.8, // two metres from his soles to the top of his hair as he stands
+  ...{ grip: true, leftGrip: true }, // fingers that bend
   build: 1.06,
   skin: 0xdba587,
   hair: BLACK,
@@ -251,16 +252,6 @@ export const person = {
 /** What his clothes are cut by. */
 export const people = { kinds: todaysGarments() };
 
-// What he does with his hands while he stands: both hang close and loose, now the one and now the other a little forward, and at times
-// the right comes up in front of the pocket, with room for his shoulders to turn toward a visitor.
-const LEFT = [0.13, 0.05, 0.23, -0.3, 0.03, 0, 0],
-  RIGHT = [0, 0.04, 0.22, -0.38, 0.05, 0, -0.03],
-  AT_EASE = [
-    [LEFT, RIGHT],
-    [RIGHT, LEFT],
-    [LEFT, [0.41, -0.51, 0.45, -1.2, 0.58, 0.63, -0.02]],
-  ];
-
 /**
  * Makes him, with what he wears.
  * @param {object} [words] More words for `createPerson`, laid over his own; `bare` leaves out what he wears on his head and hands.
@@ -269,7 +260,6 @@ const LEFT = [0.13, 0.05, 0.23, -0.3, 0.03, 0, 0],
  */
 export function createGraduate({ bare = false, ...words } = {}, options = {}) {
   const him = createPerson({ ...person, ...words }, { ...people, material: sewnClothes(), ...options });
-  him.move('stand', { habits: AT_EASE, rests: 1.45, feet: { ahead: 0.07, apart: 0.008, out: 0.2 } });
   if (!bare) wearGlasses(him, GLASSES);
   return him;
 }
