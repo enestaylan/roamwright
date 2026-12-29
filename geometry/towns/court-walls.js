@@ -7,7 +7,7 @@
  */
 
 import { dim } from '../../math/numbers/color.js';
-import { CITY_WALL } from './fort-parts.js';
+import { CITY_WALL, COURSE_LAP, LAP, SUNK } from './fort-parts.js';
 
 /** How thick a court's wall and its parapet are, metres. */
 export const { courtThickness: COURT_T, parapetThickness: PARAPET_T } = CITY_WALL;
@@ -54,7 +54,8 @@ export function courtRun(kit, { a, b, top, foot, col, from, to, seed }) {
   for (let i = 0; i < bays; i++) {
     const pieceStart = from + i * step;
     const pieceMiddle = pieceStart + step / 2;
-    const pieceLength = step + 0.02;
+    const pieceLength = step + LAP,
+      courseLength = step + COURSE_LAP;
     const k = (i * 7 + seed * 3) % 5;
     const tone = dim(col, 0.9 + 0.035 * k);
     const sampleGround = o => Math.min(Math.max(kit.Y(...at(pieceMiddle, o)), foot), walk - 3);
@@ -66,24 +67,24 @@ export function courtRun(kit, { a, b, top, foot, col, from, to, seed }) {
       [face, gOut],
       [-face, gIn],
     ]) {
-      box(pieceMiddle, o, foot, pieceLength, g + PLINTH - foot, 0.8, dim(col, 0.8));
-      box(pieceMiddle, o, g + PLINTH, pieceLength, 0.22, 0.42, dim(col, 0.86));
+      box(pieceMiddle, o, foot, courseLength, g + PLINTH - foot, 0.8, dim(col, 0.8));
+      box(pieceMiddle, o, g + PLINTH, courseLength, 0.22, 0.42, dim(col, 0.86));
     }
     // Wall built in masonry lifts with putlog scaffolding holes along each lift seam
     LIFTS.forEach((share, j) => {
       const y0 = j ? base + (walk - base) * share : foot;
-      const y1 = j + 1 < LIFTS.length ? base + (walk - base) * LIFTS[j + 1] : walk;
+      const y1 = j + 1 < LIFTS.length ? base + (walk - base) * LIFTS[j + 1] : walk - SUNK;
       if (y1 <= y0) return;
       box(pieceMiddle, 0, y0, pieceLength, y1 - y0, COURT_T, dim(tone, 0.93 + 0.07 * ((k + j * 3) % 3)));
       if (j)
         for (const p of [-0.26, 0.26]) for (const o of [-face, face]) box(pieceMiddle + p * step, o, y0 + 0.35, PUTLOG, PUTLOG, 0.04, SOOT);
     });
-    box(pieceMiddle, 0, walk - 0.26, pieceLength, 0.26, COURT_T + 0.24, dim(col, 1.05)); // string course under wall-walk
+    box(pieceMiddle, 0, walk - 0.26, courseLength, 0.26, COURT_T + 0.24, dim(col, 1.05)); // string course under wall-walk
     box(pieceMiddle, edge, walk, pieceLength, COURT_WALK - CRENEL_SILL, PARAPET_T, tone);
-    box(pieceMiddle, edge, top - CRENEL_SILL, pieceLength, 0.08, PARAPET_T + 0.08, dim(col, 1.08));
+    box(pieceMiddle, edge, top - CRENEL_SILL, courseLength, 0.08, PARAPET_T + 0.08, dim(col, 1.08));
     for (let q = 0; q < merlons; q++) {
       const sm = pieceStart + ((q + 0.5) * step) / merlons;
-      box(sm, edge, top - CRENEL_SILL, MERLON, CRENEL_SILL - 0.1, PARAPET_T, tone);
+      box(sm, edge, top - CRENEL_SILL + SUNK, MERLON, CRENEL_SILL - 0.1 - SUNK, PARAPET_T, tone); // from within the sill
       box(sm, edge, top - 0.1, MERLON + 0.1, 0.12, PARAPET_T + 0.1, dim(col, 1.08));
     }
     if (i + 1 < bays) {

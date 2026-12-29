@@ -12,6 +12,7 @@ import { createHash } from '../../math/numbers/random.js';
 import { lerp } from '../../math/numbers/scalar.js';
 import { C as defaultColor } from '../builder/primitives.js';
 import { sampleSurface } from '../shapes/sampled-surface.js';
+import { SUNK } from './fort-parts.js';
 
 const defaultHash2 = createHash(0);
 
@@ -272,7 +273,7 @@ export function createTerraceGates({
     builders.stone.tv = topY;
     for (const sg of [-1, 1]) {
       const lz = sg * (passageHalf + towerWidth / 2);
-      wallBox(builders.stone, frame, depth / 2, topY - 0.3, lz, depth, towerHeight + 0.3, towerWidth, dim(stone, 1.02));
+      wallBox(builders.stone, frame, depth / 2, topY - 0.3, lz, depth, towerHeight + 0.3 - SUNK, towerWidth, dim(stone, 1.02));
       wallCollider(space, frame, depth / 2, lz, depth / 2, towerWidth / 2);
       wallBox(builders.stone, frame, depth / 2, topY - 0.3, lz, depth + 0.2, 0.9, towerWidth + 0.2, dim(stone, 0.86));
       wallBox(builders.stone, frame, depth / 2, topY + towerHeight - 0.4, lz, depth + 0.3, 0.4, towerWidth + 0.3, cope);
