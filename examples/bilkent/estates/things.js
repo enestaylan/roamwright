@@ -68,8 +68,44 @@ function alongWalk(walk, number) {
   ];
 }
 
-/** @returns {object[]} Lamps, bins and benches as `planMappedQuarter` takes its `things`. */
-export const estateThings = () => [...STREETS.flatMap(alongStreet), ...PATHS.flatMap(alongWalk)];
+/**
+ * The gates: the street's number, `at` metres along it from its first point or, below nought, from its last; the `hut` beside it on the left (-1) or the right (1), with `booms` across the way
+ * and the `wall` with the estate's name.
+ */
+const GATES = [
+  { way: 28229252, at: 16, hut: 1, booms: true },
+  { way: 213088806, at: -14, hut: -1, booms: true },
+  { way: 308891198, at: -12, hut: 1, booms: true },
+  { way: 975620592, at: 24, hut: 1, wall: { side: -1, text: 'ÇAMLIK SİTESİ', badge: 'fir', long: 6.4 } },
+  { way: 225524293, at: -5, hut: -1 },
+];
+
+function atGate({ way, at, hut, booms, wall }) {
+  const { line, width } = STREETS.find(row => row.way === way),
+    ordered = at < 0 ? [...line].reverse() : line;
+  let left = Math.abs(at),
+    i = 1;
+  const longOf = k => Math.hypot(ordered[k][0] - ordered[k - 1][0], ordered[k][1] - ordered[k - 1][1]);
+  while (i < ordered.length - 1 && left > longOf(i)) left -= longOf(i++);
+  const [[ax, az], [bx, bz]] = [ordered[i - 1], ordered[i]],
+    [ux, uz] = [(bx - ax) / longOf(i), (bz - az) / longOf(i)],
+    beside = (side, out, on = 0) => ({ x: ax + ux * (left + on) - uz * side * out, z: az + uz * (left + on) + ux * side * out }),
+    inward = side => Math.atan2(-uz, ux) + (side > 0 ? Math.PI : 0);
+  return [
+    { kind: 'porterHut', ...beside(hut, width / 2 + BROAD + 0.7, 2.6), yaw: inward(hut) },
+    ...(booms ? [-1, 1] : []).map(side => ({
+      kind: 'boom',
+      long: width / 2 - 0.35,
+      open: side === hut ? 0 : 1.2,
+      ...beside(side, width / 2 + 0.3),
+      yaw: Math.atan2(side * ux, side * uz),
+    })),
+    ...(wall ? [{ kind: 'nameWall', ...wall, ...beside(wall.side, width / 2 + BROAD + 0.9), yaw: inward(wall.side) }] : []),
+  ];
+}
+
+/** @returns {object[]} Lamps, bins, benches and gates as `planMappedQuarter` takes its `things`. */
+export const estateThings = () => [...STREETS.flatMap(alongStreet), ...PATHS.flatMap(alongWalk), ...GATES.flatMap(atGate)];
 
 /** @returns {{ x: number, z: number, size: number, turn: number, shade: number }[]} Lengths of clipped hedge, each about 2.2 metres. */
 export function estateHedges() {

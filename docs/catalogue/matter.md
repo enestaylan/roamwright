@@ -689,7 +689,7 @@ const random = mulberry32(7);
 random(); // from 0 to 1; the next call gives the next number, and seed 7 always the same run
 ```
 
-**Shown by:** [bilkent/planting.js](../../examples/bilkent/planting.js), [camps-and-villages.js](../../examples/camps-and-villages.js).
+**Shown by:** [bilkent/estates/streets.js](../../examples/bilkent/estates/streets.js), [bilkent/estates/things.js](../../examples/bilkent/estates/things.js).
 
 ## Copies with no tint drawn by the program of tinted ones
 
@@ -1158,7 +1158,7 @@ const [road] = smoothRoads([{ line: [[0, 0], [40, 0], [70, 25]], width: 7 }]);
 console.log(road.line.length); // the corner is an arc now
 ```
 
-**Gives back:** The same rows, each line with more points; two that go on in one another meet on one curve. **Shown by:** [bilkent/levels.js](../../examples/bilkent/levels.js), [bilkent/outskirts.js](../../examples/bilkent/outskirts.js).
+**Gives back:** The same rows, each line with more points; two that go on in one another meet on one curve. **Shown by:** [bilkent/estates/paths.js](../../examples/bilkent/estates/paths.js), [bilkent/estates/streets.js](../../examples/bilkent/estates/streets.js).
 
 ## Roads that meet with round corners, and one unbroken kerb along them all
 
@@ -1347,7 +1347,7 @@ import { box, createUnitShapes } from 'roamwright/geometry/builder/primitives.js
 const { box, cyl } = createUnitShapes(); // each one metre across, to be stretched
 ```
 
-**Gives back:** The shapes by name. `rock` is one stone of a family: a builder and the instanced placers lay, at each place, the one that belongs there. **Shown by:** [camps-and-villages.js](../../examples/camps-and-villages.js), [camps-longhouse.js](../../examples/camps-longhouse.js).
+**Gives back:** The shapes by name. `rock` is one stone of a family: a builder and the instanced placers lay, at each place, the one that belongs there. **Shown by:** [bilkent/estates/walls.js](../../examples/bilkent/estates/walls.js), [camps-and-villages.js](../../examples/camps-and-villages.js).
 
 ## The faces of a town of today as a mesh of their own
 
@@ -1364,7 +1364,7 @@ buildFitting(faces, { kind: 'bench', x: 0, y: 0, z: 0, yaw: 0, pick: 0.4 });
 scene.add(cityMesh(faces, createCityMaterial(cityUniforms())));
 ```
 
-**Gives back:** The mesh. **Shown by:** [bilkent/world.js](../../examples/bilkent/world.js), [istanbul-1580/world.js](../../examples/istanbul-1580/world.js).
+**Gives back:** The mesh. **Shown by:** [bilkent/estates/stand.js](../../examples/bilkent/estates/stand.js), [bilkent/world.js](../../examples/bilkent/world.js).
 
 ## The faces of one building out of a kit that holds a whole street
 
@@ -1599,6 +1599,19 @@ const { position, normal, paint, index } = formShape(STOCK_FORMS.bottle); // one
 ```
 
 **Gives back:** `paint` is, for each corner, where on the label it lies (across, up) and what covers it.
+
+## The slopes, hips, valleys and ridges of a roof over any outline
+
+`roofOver` of `math/plane/roof-over.js`. A hipped roof as a plan: which side of an outline each piece of it drains to, and how far that lies from its eaves. Any outline that does not cross itself, hollow corners, wings and crosses too: at a corner that juts out two slopes meet in a hip, in a hollow one in a valley, over the middle in a ridge. Pure arithmetic, worker-safe.
+
+```js
+import { roofOver } from 'roamwright/math/plane/roof-over.js';
+
+const { slopes, ridges } = roofOver([[0, 0], [0, 20], [8, 20], [8, 8], [20, 8], [20, 0]]); // an L
+slopes[0]; // { side, points: [[x, z, metres in from the eaves], ...] }; times the slope, how high
+```
+
+**Gives back:** Convex pieces, counter-clockwise, which together cover the outline once: a side may have several, all in one plane. A point is `[x, z, in]`, `in` its metres in from the eaves of its side. `flat` is what lies deeper than `deepest`; `ridges` the lines, two such points each, from which it falls to both hands: hips and ridges, and no valley.
 
 ## The texture of a soft round light
 

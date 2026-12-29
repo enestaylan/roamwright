@@ -9,11 +9,12 @@
  *
  * const faces = new CityFaces();
  * buildFitting(faces, { kind: 'globe', globes: 2, up: 4, x: 0, y: 0, z: 0, ax: 1, az: 0, pick: 0.3 });
+ * buildFitting(faces, { kind: 'nameWall', text: 'PARK EVLERİ', badge: 'fir', long: 6, x: 9, y: 0, z: 0, ax: 1, az: 0, pick: 0.2 }); // by an estate's gate
  * buildFitting(faces, { kind: 'pillar', posters: 12, colour: 0x8e3b2e, x: 4, y: 0, z: 0, ax: 1, az: 0, pick: 0.7 });
  * ```
  *
  * @level place
- * @need a street lamp, a globe lamp, a bench, a bin, a bollard, a hydrant, a floodlight at a monument, a flagpole, a pillar of posters or a glazed notice board, for a street, a square, a park or a campus
+ * @need a street lamp, a globe lamp, a bench, a bin, a bollard, a hydrant, a floodlight at a monument, a flagpole, a pillar of posters, a glazed notice board, a porter's hut or a wall with an estate's name at its gate, for a street, a square, a park or a campus
  * @module
  */
 
@@ -31,6 +32,7 @@ import { buildParasol } from './parasol.js';
 import { SQUARE_FITTINGS } from './square-fittings.js';
 import { STREET_IRON } from './street-iron.js';
 import { AVENUE_THINGS } from './avenue-things.js';
+import { ESTATE_GATE } from './estate-gate.js';
 import { buildStop, STOP_FORM } from './street-stop.js';
 import { buildTableSet } from './pavement-tables.js';
 import { buildTallSign } from './tall-sign.js';
@@ -56,7 +58,8 @@ const LAMP = { post: 8.2, arm: 1.7, low: 4.4, bracket: 3.9, reach: 0.75 };
  *   `bicycles` or `pit` (a tree's); and, where a world puts one: `cart` with its `form` ({@link geometry/towns/cart-forms!CART_FORMS}), `bracket`
  *   (a lantern on an arm out of a wall `up` metres over the street), `tables`, `parasol`, `stop` or `tallSign`, with what `buildTableSet`, `buildParasol`, `buildStop`
  *   or `buildTallSign` take besides; and what stands in a square (square-fittings.js): `globe`, `bowl`, `postBin`, `floodlight`, `flagpole`, `pillar`, `noticeBoard` or `planter`;
- *   on an avenue ({@link geometry/towns/avenue-things!AVENUE_THINGS}) and flat in its ground ({@link geometry/towns/street-iron!STREET_IRON}) what those tables name.
+ *   on an avenue ({@link geometry/towns/avenue-things!AVENUE_THINGS}) and flat in its ground ({@link geometry/towns/street-iron!STREET_IRON}) what those tables name;
+ *   at an estate's gate {@link geometry/towns/estate-gate!ESTATE_GATE}.
  * @property {number} x Where it stands, metres; `y` its foot, `z` with `x`.
  * @property {number} ax The way along the street with the road before it; `az` with it, of length one.
  * @property {number} leg The number of its street in the plan.
@@ -402,6 +405,7 @@ const BUILDERS = {
   ...SQUARE_FITTINGS,
   ...STREET_IRON,
   ...AVENUE_THINGS,
+  ...ESTATE_GATE,
   lid,
   gully,
   litter,

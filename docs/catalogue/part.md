@@ -806,7 +806,7 @@ console.log(bays.length); // a car may stand at the `x`, `z` of each, turned by 
 const ground = layGround({ heightAt: () => 0, rect: { x0: -8, z0: -8, x1: 48, z1: 32 }, areas: [{ points: lot, surface: 'asphalt', colour: 0x55565a }, ...marks] });
 ```
 
-**Gives back:** `bays`: the middle of each, `way` how one drives into it and `yaw` the turn of a car that did, its nose along +z at 0; `marks`: the lines between them, areas for `layGround` that come after the lot's own; `fits`: whether there is room for each bay that was tried, a 0 or a 1. **Shown by:** [bilkent/roads.js](../../examples/bilkent/roads.js).
+**Gives back:** `bays`: the middle of each, `way` how one drives into it and `yaw` the turn of a car that did, its nose along +z at 0; `marks`: the lines between them, areas for `layGround` that come after the lot's own; `fits`: whether there is room for each bay that was tried, a 0 or a 1. **Shown by:** [bilkent/estates/streets.js](../../examples/bilkent/estates/streets.js), [bilkent/roads.js](../../examples/bilkent/roads.js).
 
 ## A card of a fortune teller's or a gambler's pack, with a sign of my own on it
 
@@ -6195,7 +6195,7 @@ import { createPieceBatch } from 'roamwright/rendering/batches/piece-batch.js';
 const PieceBatch = createPieceBatch({ renderer, camera });
 ```
 
-**Gives back:** A mesh constructor. Create one instance per batch material. **Shown by:** [from-map-town.js](../../examples/from-map-town.js), [from-map.js](../../examples/from-map.js).
+**Gives back:** A mesh constructor. Create one instance per batch material. **Shown by:** [bilkent/estates/stand.js](../../examples/bilkent/estates/stand.js), [from-map-town.js](../../examples/from-map-town.js).
 
 ## A town's or a castle's wall along a line of my own, over falling ground, with a walk and merlons
 
@@ -6908,6 +6908,26 @@ const oak = { geometry: tree, silhouette: 'round', crownColor: [0.1, 0.16, 0.05]
 
 **Gives back:** `rgba`: the row's texels, `headings * tileSize` wide and `tileSize` tall, each channel as the atlas's; `species`: what the material reads of the tree (as `createTreeImpostorAtlas` gives it, its crown and trunk colours as `[r, g, b]`). **Shown by:** [bilkent/worker.js](../../examples/bilkent/worker.js).
 
+## A wood, a grove, a planted slope or undergrowth within an outline
+
+`standWoods` of `geometry/plants/wood-stands.js`. The trees and shrubs of woods that are given by their outlines: which kinds mix in what shares, how close they stand, by chance or in the rows they were planted in. Kinds keep together in small groups, as they do where they have sown themselves, and no two stems are too near each other, also where two stands overlap. Worker-safe.
+
+```js
+import { standWoods } from 'roamwright/geometry/plants/wood-stands.js';
+
+const hill = [[0, 0], [60, 0], [60, 40], [0, 40]],
+  plants = standWoods(
+    [
+      { points: hill, kinds: { blackPine: 4, ash: 1 }, apart: 5, size: [0.8, 1.2] },
+      { points: hill, kinds: { bush: 1 }, apart: 2.4, size: [0.5, 1], kept: 0.4 }, // its undergrowth, between the stems of what is told before it
+    ],
+    { isOpen: (x, z) => x > 6, seed: 3 },
+  );
+plants[0]; // { kind: 'blackPine', x, z, size, stand: 0 }
+```
+
+**Gives back:** Each plant; `stand` is the number of its row. **Shown by:** [bilkent/estates/wood.js](../../examples/bilkent/estates/wood.js).
+
 ## A wooden jetty or a pier on piles, sound or broken off
 
 `timberJetty` of `geometry/towns/timber-jetty.js`. A jetty of timber on piles, sound or wrecked: bays of planks between two rows of mooring piles, and past the last sound one, where a storm or a fire has had the rest, splintered boards that hang down, leaning piles broken off over the water and planks that drift.
@@ -7157,7 +7177,7 @@ buildIronFence(faces, { ...IRON_FENCES.park, line: [[0, 20], [30, 20]], open: [[
 buildIronFence(faces, { ...IRON_FENCES.hoops, line: [[0, 40], [14, 40]], heightAt: x => x * 0.06 }); // bent hoops along a lawn, up a slope
 ```
 
-**Gives back:** What one cannot walk through, for `addHouses`. **Shown by:** [istanbul-today/garden.js](../../examples/istanbul-today/garden.js).
+**Gives back:** What one cannot walk through, for `addHouses`. **Shown by:** [bilkent/estates/walls.js](../../examples/bilkent/estates/walls.js), [istanbul-today/garden.js](../../examples/istanbul-today/garden.js).
 
 ## An obelisk, a needle of stone or a tall pyramid, whole or withered on all sides but one
 
@@ -8735,7 +8755,7 @@ const marks = roadMarks([
 const ground = layGround({ heightAt: () => 0, rect: { x0: -8, z0: -8, x1: 24, z1: 96 }, areas: marks, base: { surface: 'asphalt', colour: 0x4a4a4c } });
 ```
 
-**Gives back:** Areas for `layGround`; they come after the road's and the pavement's own, which they lie on. **Shown by:** [bilkent/ground.js](../../examples/bilkent/ground.js), [bilkent/roads.js](../../examples/bilkent/roads.js).
+**Gives back:** Areas for `layGround`; they come after the road's and the pavement's own, which they lie on. **Shown by:** [bilkent/estates/streets.js](../../examples/bilkent/estates/streets.js), [bilkent/ground.js](../../examples/bilkent/ground.js).
 
 ## Meat for many, cooked over an open fire
 
@@ -11909,7 +11929,7 @@ isFree(0, 8); // false: on the road
 isFree(-40, 60); // true
 ```
 
-**Gives back:** Whether a place is clear. **Shown by:** [times-square/towers.js](../../examples/times-square/towers.js).
+**Gives back:** Whether a place is clear. **Shown by:** [bilkent/estates/wood.js](../../examples/bilkent/estates/wood.js), [times-square/towers.js](../../examples/times-square/towers.js).
 
 ## To move the parts of a machine or a vehicle that I draw myself
 

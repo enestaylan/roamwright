@@ -475,7 +475,7 @@ const [slab, crown] = [[[1, -2], [9, -2], [9, -12], [1, -12]], [[1, -2], [5, -2]
 buildHouse({ footprint, height: 12, style: 'ribbon', tiers: [{ top: 12 }, { outline: slab, top: 60, style: 'glass' }, { outline: crown, top: 74, style: 'glass' }] });
 ```
 
-**Gives back:** Its faces as arrays, the panes apart from all else, and the name of its row. **Shown by:** [times-square/towers.js](../../examples/times-square/towers.js).
+**Gives back:** Its faces as arrays, the panes apart from all else, and the name of its row. **Shown by:** [bilkent/estates/work.js](../../examples/bilkent/estates/work.js), [times-square/towers.js](../../examples/times-square/towers.js).
 
 ## A kind of house of my own, from our walls and roofs
 
@@ -960,7 +960,7 @@ const pool = createPool({ createWorker: () => new Worker(new URL('./worker.js', 
 const makeHouse = orderCityHouses(pool); // the `makeHouse` of `createCityQuarterView`; without workers the page builds them itself
 ```
 
-**Gives back:** The job by its name, for `attachWorker`. **Shown by:** [istanbul-today/worker.js](../../examples/istanbul-today/worker.js), [istanbul-today/world.js](../../examples/istanbul-today/world.js).
+**Gives back:** The job by its name, for `attachWorker`. **Shown by:** [bilkent/estates/stand.js](../../examples/bilkent/estates/stand.js), [bilkent/worker.js](../../examples/bilkent/worker.js).
 
 ## A town's vehicles, my own among them, made without holding up the page
 
