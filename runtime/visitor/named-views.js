@@ -32,6 +32,7 @@ export const VIEW_FIELDS = Object.freeze({
   'fov?': 'number',
   'drift?': 'number',
   'fly?': 'boolean',
+  'begins?': 'boolean',
 });
 
 /**
@@ -75,7 +76,8 @@ export function checkViews(call, views) {
  * @param {object[]} options.views The views, rows of {@link VIEW_FIELDS}: the first nine have the keys 1 to 9. `level` is the height that `up` counts
  *   from, for a view in a house, whose cellar lies in a pit of the land; from the ground there if it does not say. `hour` turns the day there, `rain`
  *   (0 to 1) lets it rain at once, or keeps it dry with 0, `fov` is the camera's angle, `drift` how much of the usual it drifts (0 holds it
- *   still), and `fly` whether one sets off on the wing; by the height of the eye if it does not say.
+ *   still), `fly` whether one sets off on the wing; by the height of the eye if it does not say; and `begins` that one sets off at once,
+ *   with no camera that drifts before.
  * @param {import('three').PerspectiveCamera} options.camera
  * @param {(x: number, z: number) => number} options.groundAt The ground's height, metres.
  * @param {{ distance: (x: number, y: number, z: number, reach?: number) => number }} [options.solids] What stands there (`createSpaces().solids`): the drift
@@ -151,6 +153,7 @@ export function createNamedViews({
     if (view.hour !== undefined) setHour(view.hour);
     rainAs(view.rain);
     onView(view);
+    if (view.begins) take();
     return true;
   }
   function named() {

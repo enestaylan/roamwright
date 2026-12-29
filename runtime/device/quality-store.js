@@ -75,6 +75,7 @@ const TOO_MUCH_MS = 7 * 24 * 60 * 60 * 1000; // how long a preset a page was los
  * @param {string[]} [options.levels=LEVELS] The levels it may keep, the lowest first: the presets, and a ladder's between them (`names` of
  *   {@link runtime/device/quality-ladder!createQualityLadder | createQualityLadder}).
  * @param {readonly string[]} [options.byHand=BY_HAND] The presets above them that only the visitor's own choice opens a page with.
+ * @param {string | null} [options.first=null] The preset chosen until the visitor chooses, Automatic among the choices; not on a performance-aimed device.
  * @param {object} [options.storage=globalThis] Host exposing `localStorage` and `sessionStorage`.
  * @returns {{ keepChoice: (name: string | null) => void, keepFit: (name: string | null) => void, keepOnce: (name: string) => void,
  *   keepScale: (name: string, scale: number) => void, keptChoice: () => string | null, keptFit: () => string | null,
@@ -96,6 +97,7 @@ export function createQualityStore(
     queryParam = 'q',
     levels = LEVELS,
     byHand = BY_HAND,
+    first = null,
     storage = globalThis,
   } = {},
 ) {
@@ -152,8 +154,14 @@ export function createQualityStore(
       return null;
     }
   }
-  const keepChoice = name => write(CHOSEN, name),
-    keptChoice = () => read(CHOSEN, [...levels, ...byHand]);
+  // Where a world opens on a preset of its own, that is a choice as good as the visitor's, until they make one: Automatic is then one too.
+  const FOLLOWS = 'auto',
+    opensWith = first && device?.aim !== 'performance' ? first : null,
+    keepChoice = name => write(CHOSEN, name ?? (opensWith && FOLLOWS));
+  function keptChoice() {
+    const kept = read(CHOSEN, [...levels, ...byHand, FOLLOWS]);
+    return kept === FOLLOWS ? null : (kept ?? opensWith);
+  }
   const opensAt = device?.aim === 'performance' ? levels.indexOf(performanceDefault) : -1, // no page opens below it by itself
     keptFit = () => (opensAt < 0 ? read(FITTED) : levels[Math.max(opensAt, levels.indexOf(read(FITTED)))]),
     keepFit = name => write(FITTED, name);

@@ -22,6 +22,7 @@ import { createWholeLadder } from './whole-ladder.js';
 /**
  * @param {object} options
  * @param {string} options.name Under which the visitor's choice is kept in the browser.
+ * @param {string | null} [options.opens=null] The level it opens on at a desk until the visitor chooses another, or Automatic; a phone opens on what suits it.
  * @param {object} options.desk The parts of the picture on a desk and a tablet, each with its settings from High's to Low's, as
  *   {@link runtime/device/whole-ladder!createWholeLadder | createWholeLadder} takes them (`steps`, `medium`, `frame`, `order` ...).
  * @param {object} [options.phone] The same on a phone, whose settings lie over the desk's; the desk's parts unless given.
@@ -43,6 +44,7 @@ import { createWholeLadder } from './whole-ladder.js';
  */
 export function createQualityLevels({
   name,
+  opens = null,
   desk,
   phone = desk,
   whole,
@@ -69,7 +71,7 @@ export function createQualityLevels({
     ),
     presets = resolveDevicePresets(table, device, overs),
     ladder = inSteps ? parts : null,
-    store = createQualityStore(name, { device, query, levels: ladder?.names, byHand: Object.keys(whole) });
+    store = createQualityStore(name, { device, query, levels: ladder?.names, byHand: Object.keys(whole), first: opens });
 
   // A phone that ran short while the world was raised lost its page, and so may any device that holds nothing back.
   const lost = isPhone || store.keptChoice() in whole ? lostPages() : 0;

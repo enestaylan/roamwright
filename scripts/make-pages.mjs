@@ -29,6 +29,7 @@ const IMPORT_MAP = /\s*<script type="importmap">([\s\S]*?)<\/script>/,
   STYLESHEET = /(<link rel="stylesheet" href=")(\.[^"]+)"/g,
   NAMED_FILE = /\s(?:src|href)="(?![a-z]+:|\/|#)([^"?#]+)["?#]/g, // what a page names beside it: a picture, an icon
   PAGE_LINK = /(<a\s[^>]*?\bhref=")(?![a-z]+:|\/|#)([^"?#]+\.html)/g,
+  TITLE_PICTURE = /(\ssrc=")(\.[^"]+)"/g, // the pictures in a title's own markup
   WORKER = /\bnew URL\(\s*(['"])(\.[^'"]+\.js)\1,\s*import\.meta\.url/g,
   SHADER_MARK = '/* glsl */',
   ELSEWHERE = /^(?:data|https?):/,
@@ -242,7 +243,19 @@ const linked = ({ file, html, place }, places) =>
     return to ? `${before}${path.posix.relative(path.posix.dirname(place), to)}` : all;
   });
 
-function pageOnSite({ file, place, html, title }, { folder, outputs, opening }) {
+// The pictures that a page's title shows, by the names they are written with, each to go by one that changes with what it shows: with the
+// scripts it is kept for a year.
+function picturesOf(root, { file, title }) {
+  const pictures = new Map();
+  for (const [, , name] of title?.body.matchAll(TITLE_PICTURE) ?? []) {
+    const bytes = readFileSync(path.join(root, path.dirname(file), name)),
+      mark = createHash('sha256').update(bytes).digest('hex').slice(0, 8);
+    pictures.set(name, { name: `${nameOf(name)}-${mark}${path.extname(name)}`, bytes });
+  }
+  return pictures;
+}
+
+function pageOnSite({ file, place, html, title, pictures }, { folder, outputs, opening }) {
   const to = `${path.posix.relative(path.posix.dirname(place), folder)}/`,
     opened = () => {
       const files = [...neededBy(outputs, `${entryOf(file)}.js`)];
@@ -258,7 +271,7 @@ function pageOnSite({ file, place, html, title }, { folder, outputs, opening }) 
     html
       .replace(IMPORT_MAP, '')
       .replace('</head>', () => (title ? `${title.head}\n</head>` : '</head>'))
-      .replace(TITLE_SCRIPT, () => title.body)
+      .replace(TITLE_SCRIPT, () => title.body.replace(TITLE_PICTURE, (all, before, name) => `${before}${to}${pictures.get(name).name}"`))
       .replace(title ? PLAIN_HEADING : '', '')
       .replace(STYLESHEET, (all, before, href) => `${before}${to}${styleOf(href)}.css"`)
       .replace(MODULE_SCRIPT, opened),
@@ -301,9 +314,13 @@ export async function makePages({
     hash = createHash('sha256'),
     { outputs } = made.metafile;
   for (const [name, bytes] of contents) hash.update(name).update(bytes);
+  for (const page of pages) page.pictures = picturesOf(root, page);
+  for (const { name, bytes } of pages.flatMap(({ pictures }) => [...pictures.values()])) hash.update(name).update(bytes);
   const folder = `made-${hash.digest('hex').slice(0, 12)}`;
   mkdirSync(path.join(site, folder), { recursive: true });
   for (const [name, bytes] of contents) writeFileSync(path.join(site, folder, name), bytes);
+  for (const { name, bytes } of pages.flatMap(({ pictures }) => [...pictures.values()]))
+    writeFileSync(path.join(site, folder, name), bytes);
   for (const page of pages) {
     const from = path.posix.dirname(page.file),
       stands = path.posix.dirname(page.place);
@@ -318,7 +335,13 @@ export async function makePages({
   }
   if (compress) await precompressAssets(site, name => name.startsWith(`${folder}/`) || [...places.values()].includes(name));
   const first = page => (page.script ? [...neededBy(outputs, `${entryOf(page.file)}.js`)] : []);
-  return { folder, files: contents.map(([name]) => name), used: files, first: new Map(pages.map(page => [page.file, first(page)])) };
+  const shown = pages.flatMap(({ pictures }) => [...pictures.values()].map(({ name }) => name));
+  return {
+    folder,
+    files: [...contents.map(([name]) => name), ...shown],
+    used: files,
+    first: new Map(pages.map(page => [page.file, first(page)])),
+  };
 }
 
 /**

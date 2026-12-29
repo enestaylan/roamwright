@@ -297,6 +297,7 @@ const PARTS = {
  * @param {(share: number) => void} [options.resize] Sizes the picture again, at this share of each side of the device's limit.
  * @param {string} [options.name='world'] Under which the visitor's choice is kept in the browser.
  * @param {string} [options.level] The level it holds, whatever the device; without it the level fits itself.
+ * @param {string} [options.opens] The level it opens on at a desk until the visitor chooses another, or Automatic; a phone opens on what suits it.
  * @param {Record<string, object>} [options.levels] Over {@link QUALITY_LEVELS}, level by level.
  * @param {Record<string, object>} [options.phone] The same on a phone, over what its ladder gives ({@link PHONE_STEPS}).
  * @param {{ steps?: object[], medium?: Record<string, number>, order?: string[], pin?: Record<string, number>, opensWithin?: number } | false} [options.ladder] How
@@ -326,6 +327,7 @@ export function createWorldQuality({
   resize = () => {},
   name = 'world',
   level,
+  opens,
   levels: own = {},
   phone = {},
   ladder = {},
@@ -338,7 +340,7 @@ export function createWorldQuality({
   onChange = () => {},
 }) {
   const names = Object.keys(QUALITY_LEVELS);
-  for (const given of [...(level ? [level] : []), ...Object.keys(own), ...Object.keys(phone)])
+  for (const given of [level, opens, ...Object.keys(own), ...Object.keys(phone)].filter(Boolean))
     if (!names.includes(given)) throw new TypeError(`createWorldQuality: there is no level "${given}", only: ${names.join(', ')}`);
   const { steps: more = [], ...rest } = ladder || {},
     aimed = PARTS[device.aim],
@@ -354,7 +356,7 @@ export function createWorldQuality({
     // a part of the world's own that has no word on the level taken by hand is there at its fullest
     whole = { ultra: Object.assign({}, ...more.map(({ settings }) => settings[0]), QUALITY_LEVELS.ultra) };
   const levels = createQualityLevels({
-    ...{ name, device, whole, levels: own, onPhone: phone, inSteps: !!ladder },
+    ...{ name, device, opens, whole, levels: own, onPhone: phone, inSteps: !!ladder },
     ...(device.aim === 'performance' ? { desk: PARTS.quality, phone: parts } : { desk: parts }),
   });
 
