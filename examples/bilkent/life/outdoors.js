@@ -177,16 +177,6 @@ const flightStays = (within, flights) =>
     if (!isBroad || !isIn(within, (from[0] + to[0]) / 2, (from[1] + to[1]) / 2)) return [];
     return onFlight({ ...flight, count: width > 6 ? 6 : 3, seed: i, at: ON_STEPS, minutes: [3, 14], busy: 2 });
   });
-// Two or three who stand and talk close by the graduate's places, always.
-const withHim = within =>
-  Object.values(spots).flatMap(({ x, z, students = [] }, i) =>
-    isIn(within, x, z)
-      ? students.map(([ax, az], n) => ({
-          ...ringOf({ x: x + ax, z: z + az, count: 2 + ((i + n) % 2), wide: 0.55, turn: n * 2.1 + i, rest: 'talk', minutes: [4, 12] }),
-          busy: 60,
-        }))
-      : [],
-  );
 const ringStays = rings =>
   readMapLine(rings).map(([x, z], i) => ringOf({ x, z, count: 2 + (i % 2), wide: 0.55, turn: i * 1.9, rest: 'talk', minutes: [2, 8] }));
 
@@ -290,7 +280,6 @@ export function campusOutdoors(landAt, shuttle, flights, standing) {
         ...benchStays(within, groundAt),
         ...flightStays(within, flights),
         ...ringStays(rings),
-        ...withHim(within),
         ...lawnStays(lawns, standing, groundAt),
         ...(isSquare
           ? [

@@ -8,6 +8,7 @@
 import { FITTED } from './craft.js';
 import { counterCase, glassGuard, heatLamps, sunkPans, trayRail } from './serving-parts.js';
 import { cutlery, looseCutlery, tray, trayTrolley } from './tray-parts.js';
+import { PAPER_CUP } from './paper-cup.js';
 import { roundFood } from './round-food.js';
 import { vessel } from './vessel-parts.js';
 
@@ -39,14 +40,6 @@ const DEEP_PLATE = [
     [0.76, 0.52],
     [0.84, 0.8],
     [1, 1],
-  ],
-  BEAKER = [
-    [0.72, 0],
-    [1, 1],
-  ],
-  SLEEVE = [
-    [0.75, 0],
-    [0.935, 1],
   ],
   LID = [
     [1, 0],
@@ -161,15 +154,7 @@ export const SERVING = {
       spoon: { part: looseCutlery, on: 'saucer.inside', wide: 0.03, deep: 0.1, of: 'spoon', long: 0.11, count: 1 },
     },
   },
-  paperCup: {
-    title: 'Paper cup with its lid',
-    usual: { wide: 0.088, high: 0.115, color: 0xefebe2 },
-    recipe: {
-      cup: { part: vessel, outline: BEAKER, thick: 0.002, wear: 0, closed: true },
-      sleeve: { part: vessel, outline: SLEEVE, wide: 0.089, high: 0.075, thick: 0.001, wear: 0.05, color: 0xa87c4f, closed: true },
-      lid: { part: vessel, on: 'cup.rim', outline: LID, wide: 0.092, high: 0.012, thick: 0.002, wear: 0, closed: true, color: 0x2a2624 },
-    },
-  },
+  paperCup: PAPER_CUP,
   waterBottle: {
     title: 'Bottle of water',
     usual: { wide: 0.065, high: 0.215 },

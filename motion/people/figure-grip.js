@@ -12,7 +12,7 @@ import * as THREE from 'three';
 import { FOREARM, UPPER_ARM } from '../../geometry/bodies/figure-bones.js';
 import { HAND_LIES, handOf, jointsOf, laidPose, pointPose, slackPose } from './figure-fingers.js';
 import { chainCount, chainOf } from '../../geometry/people/hand-bones.js';
-import { gripMiddle, shutPose } from './hand-grasp.js';
+import { cradlePose, gripMiddle, shutPose } from './hand-grasp.js';
 
 const CLOSES = 0.2, // how long a hand takes to close on something, and to open
   OPENS = 0.3,
@@ -152,6 +152,23 @@ function gripShape(grip, shape, draw = 0) {
   grip.eased = 0;
 }
 /**
+ * Has a hand close about a flat thing that lies in it, over a moment: a telephone.
+ *
+ * @param {object} grip The hand's grip.
+ * @param {object} lies How it lies there (hand-grasp.js: `CRADLED`, `EARED`, `BOOKED`).
+ */
+function gripFlat(grip, lies) {
+  if (grip.shape === lies) return;
+  const { bones, hand } = grip;
+  for (let k = 0; k < bones.length; k++) bones[k].quaternion.toArray(grip.from, k * 4);
+  turnsOf(grip, cradlePose(hand, lies, hand.shut), grip.to);
+  grip.shape = lies;
+  grip.r = -1; // (a thing of any radius is closed on anew)
+  grip.points = false;
+  grip.takes = CLOSES;
+  grip.eased = 0;
+}
+/**
  * Has an empty hand point (the first finger out, the rest a fist), or go back to lying open: over a moment.
  *
  * @param {object} grip The hand's grip.
@@ -189,4 +206,4 @@ function gripPlace(grip, wrist, r, out) {
   return out.set(-grip.s * at[0], at[1] - WRIST, at[2]).applyMatrix4(wrist.matrixWorld);
 }
 
-export { easeGrip, gripOn, gripPlace, gripPoint, gripShape, hangFingers, newGrip, turnsOf };
+export { easeGrip, gripFlat, gripOn, gripPlace, gripPoint, gripShape, hangFingers, newGrip, turnsOf };
