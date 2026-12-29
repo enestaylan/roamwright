@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import * as THREE from 'three';
 
+import { doorsOut } from '../geometry/premises/doors-out.js';
 import { createSpaces } from '../motion/solids/spaces.js';
 import { createPlayer } from '../motion/visitor/player.js';
 import { standWorldPremises } from '../rendering/world/world-premises.js';
@@ -71,4 +72,26 @@ test('its door opens before the visitor, who walks in', () => {
   walker.applyCamera(world.camera);
   assert.equal(premises.floor(), null);
   premises.dispose();
+});
+
+test('it is left at a key: the visitor stands before the door they came in by, the house behind them', () => {
+  const world = worldBy(12, 1),
+    premises = standWorldPremises(world, { plans: [{ ...HUT, at: [10, 20], turn: 0.6 }] }),
+    { walker } = world.visitor;
+  world.visitor.stand = to => Object.assign(walker.player, to);
+  assert.equal(world.premises, premises);
+  const [door] = doorsOut({ ...HUT, at: [10, 20], turn: 0.6 }),
+    at = far => [door.x + door.nx * far, door.z + door.nz * far];
+  walker.place(...at(3), 0);
+  premises.update(1 / 60);
+  assert.deepEqual([premises.isIn(), premises.leave()], [false, false], 'out of doors there is nothing to leave');
+  walker.place(...at(-3), 0);
+  premises.update(1 / 60);
+  assert.deepEqual([premises.isIn(), premises.leave(), premises.isIn()], [true, true, false]);
+  const { x, y, z, yaw } = walker.player,
+    out = (x - door.x) * door.nx + (z - door.z) * door.nz;
+  assert.ok(out > 2 && out < 3 && Math.abs(y - 1.7) < 0.01, `${out.toFixed(1)} m before the door, eyes at ${y}`);
+  assert.ok(-Math.sin(yaw) * door.nx - Math.cos(yaw) * door.nz > 0.99, 'and looks away from it');
+  premises.dispose();
+  assert.equal(world.premises, null);
 });

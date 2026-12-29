@@ -22,7 +22,7 @@
  * @module
  */
 import { OPEN_SKY, ROOM, SIDE, SURFACE, wallFrame } from '../builder/city-surface.js';
-import { createHash } from '../../math/numbers/random.js';
+import { createHash, drawnOf } from '../../math/numbers/random.js';
 import { paint } from '../builder/stuff.js';
 import { addPane } from './city-window.js';
 
@@ -36,6 +36,8 @@ const NOSE = { width: 0.05, surface: 'metal', colour: 0xb9bcbd, wear: 0.3 },
   CLEAR = 0.02, // how far a pane is off the ends of the treads
   THICK = 0.35,
   SITS = { apart: 0.62, edge: 0.3, party: 3 }, // metres between two who sit on a step, and to its edge; and how many come together
+  SEATED = Object.freeze({ ground: 5, cross: 1.4 }), // how those who sit there sit (rest-ways.js), each way against the others
+  DOING = Object.freeze({ '': 5, phone: 4, chat: 4, eat: 1, drink: 1.6, read: 0.4, listen: 0.6 }), // and what they do meanwhile (pastimes.js)
   RUN = 2; // steps one piece of a side goes over
 
 /** How the sides of a stand may be. */
@@ -55,9 +57,10 @@ export const STAND_SIDES = Object.freeze(['glass', 'wall', 'none']);
  * @param {{ width?: number, surface?: string, colour?: number, wear?: number } | null} [o.nose=null] The edge of every step, `width` metres of its tread and the whole of its riser, of another colour or stuff, by which one tells them apart.
  * @param {{ high?: number, surface?: string, colour?: number, wear?: number } | null} [o.strip=null] A strip of metal along the front of every step, `high` metres, a finger before it: steps of one colour are told apart by it from far off, and glass has its frame.
  * @param {'glass' | 'wall' | 'none'} [o.sides='glass'] What stands beside them. @param {{ surface?: string, colour?: number, wear?: number }} [o.wall] What walls and frames are of.
- * @returns {{ areas: object[], outline: number[][], solids: object[], seats: (o?: { taken?: number, seed?: number, from?: number }) => object[], build: (walls: import('../builder/city-surface.js').CityFaces, glass: import('../builder/city-surface.js').CityFaces) => void }}
+ * @returns {{ areas: object[], outline: number[][], solids: object[], seats: (o?: { taken?: number, seed?: number, from?: number, ways?: Record<string, number>, doing?: Record<string, number> }) => object[], build: (walls: import('../builder/city-surface.js').CityFaces, glass: import('../builder/city-surface.js').CityFaces) => void }}
  *   `areas` for `layGround`, after those it stands on; `outline` its ground plan; `solids` what holds a walker at its sides and its back, for `addHouses`; `build` adds the sides and the back;
- *   `seats({ taken, seed, from })` tells who sits on its steps, for `createOpenWalkers`: the share of its places taken, by parties, from which step up.
+ *   `seats({ taken, seed, from, ways, doing })` tells who sits on its steps, for `createOpenWalkers`: the share of its places taken, by parties, from which step up; how often each
+ *   way to sit is met (`ground`, `cross`) and what they do there (`phone`, `chat`, `eat`, `drink` ..., '' for nothing).
  */
 export function stepStand({
   x,
@@ -120,7 +123,7 @@ export function stepStand({
   return {
     areas,
     outline,
-    seats({ taken = 0.4, seed = 1, from: lowest = 2 } = {}) {
+    seats({ taken = 0.4, seed = 1, from: lowest = 2, ways = SEATED, doing = DOING } = {}) {
       const rolled = createHash(seed),
         hash = (which, salt) => rolled(which, salt, 0),
         sat = [];
@@ -137,8 +140,10 @@ export function stepStand({
             x: sx,
             y: y + rise * (step + 1),
             z: sz,
-            yaw: yaw + (hash(step * 211 + i, 11) - 0.5) * 0.5,
-            role: 'ground',
+            // those of a party turn to one another, others look where they like
+            yaw: yaw + (hash(step * 211 + i, 11) - 0.5) * (hash(party, 13) < 0.5 ? 1.3 : 0.6),
+            role: drawnOf(ways, hash(step * 211 + i, 15)),
+            at: drawnOf(doing, hash(step * 211 + i, 17)),
             perch: rise,
           });
         }
