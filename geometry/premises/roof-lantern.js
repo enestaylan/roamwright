@@ -84,7 +84,7 @@ const upright = (faces, outline, [low, high], looksIn) =>
   });
 
 /**
- * One seen from its room.
+ * Inside the room, `lining` colours the shaft from the ceiling to the curb.
  *
  * @param {import('../builder/city-surface.js').CityFaces} faces @param {import('../builder/city-surface.js').CityFaces} panes @param {object} lantern Of {@link readLantern}.
  * @param {number} ceiling How high the ceiling round it is, metres.
@@ -101,7 +101,7 @@ export function buildLanternShaft(faces, panes, lantern, ceiling) {
 }
 
 /**
- * One seen from out of doors: its curb and its bars.
+ * Outside, `colour` sets the finish of the metal curb and bars.
  *
  * @param {import('../builder/city-surface.js').CityFaces} faces @param {import('../builder/city-surface.js').CityFaces} lids Its dark panes, for as long as its room is not there. @param {object} lantern
  */

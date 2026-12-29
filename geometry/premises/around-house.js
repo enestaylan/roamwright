@@ -36,14 +36,14 @@ function namesOnHems({ says, places, y, reach = 1.5, sides = 8, height = 2.35, h
   if (!says || open <= 0.5 || !hem) return [];
   const { text, ...look } = typeof says === 'string' ? { text: says } : says,
     out = reach * Math.cos(Math.PI / sides) + 0.004,
-    { high = hem * 0.5 } = look,
+    { high = hem * 0.5, color = 0xf4f3ee } = look,
     spots = places.flatMap(([x, z, turn = 0]) =>
       Array.from({ length: sides }, (_, i) => {
         const yaw = turn + (i / sides) * Math.PI * 2;
         return [x + Math.sin(yaw) * out, z + Math.cos(yaw) * out, yaw];
       }),
     );
-  return [{ thing: 'wallName', of: 'cloth', color: 0xf4f3ee, stroke: 0.2, out: 0, high, ...look, text, y: y + height - hem / 2 - high / 2, places: spots }]; // prettier-ignore
+  return [{ thing: 'wallName', of: 'cloth', stroke: 0.2, out: 0, ...look, high, color, text, y: y + height - hem / 2 - high / 2, places: spots }]; // prettier-ignore
 }
 
 // Parasols of one kind, each with the solid of its pole, turned as whatever else stands there.

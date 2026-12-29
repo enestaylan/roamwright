@@ -71,6 +71,7 @@ export const patioHeater = definePart(
     lit: [false],
     metal: [0x3c4040],
     glow: [0xff7a35],
+    cold: [0x565a5a], // unlit element
   },
   (into, own) => {
     const { high, hat, lit, metal, glow, detail } = own,
@@ -85,7 +86,7 @@ export const patioHeater = definePart(
       lit ? 'glow' : 'iron',
       own,
       builder =>
-      turned(builder, [[0.09, neck + 0.06], [0.075, high - 0.12]], { sides: detail ? 8 : 16 }, C(lit ? glow : 0x565a5a)), // prettier-ignore
+      turned(builder, [[0.09, neck + 0.06], [0.075, high - 0.12]], { sides: detail ? 8 : 16 }, C(lit ? glow : own.cold)), // prettier-ignore
     );
     return { flame: lit ? standAt(own, [0, neck + 0.18, 0]) : undefined };
   },
@@ -101,6 +102,7 @@ export const glowBar = definePart(
     lit: [true],
     metal: [0x2b2d2f],
     glow: [0xff6a2a],
+    cold: [0x8a8d8c], // unlit element
   },
   (into, own) => {
     const { wide, drop, tilt, lit, metal, glow } = own,
@@ -119,7 +121,7 @@ export const glowBar = definePart(
       lit ? 'glow' : 'iron',
       own,
       builder =>
-      timber(builder, from(-wide / 2 + 0.03, 0, 0.006), from(wide / 2 - 0.03, 0, 0.006), { wide: 0.055, thick: 0.01, across, ease: 0.003, step: Infinity, end: 1 }, C(lit ? glow : 0x8a8d8c)), // prettier-ignore
+      timber(builder, from(-wide / 2 + 0.03, 0, 0.006), from(wide / 2 - 0.03, 0, 0.006), { wide: 0.055, thick: 0.01, across, ease: 0.003, step: Infinity, end: 1 }, C(lit ? glow : own.cold)), // prettier-ignore
     );
     return { flame: lit ? standAt(own, from(0, 0, 0.1)) : undefined };
   },

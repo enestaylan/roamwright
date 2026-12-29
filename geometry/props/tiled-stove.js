@@ -29,7 +29,7 @@ const mixed = (a, b, share) => a.map((value, i) => value + (b[i] - value) * shar
  * Clads a four-cornered face, even or drawing in, with slabs that stand out a little from their joints.
  *
  * @param {import('../builder/builder.js').GB} builder
- * @param {number[][]} corners Low left, low right, top left, top right as seen from before it, `[x, y, z]`.
+ * @param {number[][]} corners `[lowLeft, lowRight, topLeft, topRight]` as seen from the front, each an `[x, y, z]` point.
  * @param {object} o
  * @param {number} o.slab Metres of one, about. @param {number} o.joint Metres between two. @param {number} [o.out=0.008] How far they stand out.
  * @param {() => number} o.chance @param {number} [o.varies=0.16] How far their tones lie apart.
@@ -92,6 +92,11 @@ export const hoodedStove = definePart(
     trim: [0xb9b6ae], // of its edges
     kerb: [0xd9d6cd],
     metal: [0x1d1e1f],
+    logs: [0x6a4a30], // unlit wood
+    charred: [0x2c1d13], // wood in the fire
+    ember: [0xd8481a],
+    spark: [0xff9a3c],
+    glass: [0xc9d2d0],
   },
   (into, own) => {
     const { wide, high, hood, neck, rise, flue, pipe, hearth, open, mouth, lit, stone, trim, kerb, metal, detail, seed } = own,
@@ -186,7 +191,7 @@ export const hoodedStove = definePart(
       if (open === 1) casing([-boxWide / 2, low, -0.04], [boxWide / 2, low + glassHigh, 0]);
     });
     within(into, 'wood', own, builder => {
-      const bark = C(lit ? 0x2c1d13 : 0x6a4a30);
+      const bark = C(lit ? own.charred : own.logs);
       for (let i = 0; i < 5; i++) {
         const [x, z] = [(chance() - 0.5) * glassWide * 0.5, (chance() - 0.5) * 0.2],
           turn = (chance() - 0.5) * 0.9,
@@ -198,11 +203,12 @@ export const hoodedStove = definePart(
     if (lit)
       within(into, 'glow', own, builder => {
         for (let i = 0; i < 26; i++) {
-          const hue = C(chance() < 0.4 ? 0xff9a3c : 0xd8481a);
+          const hue = C(chance() < 0.4 ? own.spark : own.ember);
           builder.box((chance() - 0.5) * glassWide * 0.7, low + 0.004 + chance() * 0.05, (chance() - 0.5) * 0.3, 0.02 + chance() * 0.03, 0.014, 0.02 + chance() * 0.03, hue, chance() * 3); // prettier-ignore
         }
       });
     within(into, 'clear', own, builder => {
+      const glass = C(own.glass);
       for (const [, depth, right, out] of sides.slice(0, open)) {
         const p = (u, y) => at(right, out, u, y, depth / 2 - 0.004),
           first = builder.count / 3;
@@ -212,7 +218,7 @@ export const hoodedStove = definePart(
           p(-glassWide / 2, low + glassHigh),
           p(glassWide / 2, low + glassHigh),
         ])
-          builder.raw(...point, out[0], 0, out[1], ...C(0xc9d2d0));
+          builder.raw(...point, out[0], 0, out[1], ...glass);
         builder.triangles(first, [0, 1, 2, 2, 1, 3]);
       }
     });

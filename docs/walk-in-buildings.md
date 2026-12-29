@@ -311,7 +311,7 @@ const storeys = [
 
 ## The green about a house
 
-Hedges, thujas and bushes come from rows, planted by the garden the world stands: a hedge has real leaves near by, a cheap crown far off, and is walked round like a wall.
+Plant hedges, thujas and bushes in rows. A hedge has leaves up close and a simpler crown in the distance. Add its footprint to the same `spaces` registry the player uses so walkers go round it.
 
 ```js
 import { Matrix4 } from 'three';
@@ -324,7 +324,7 @@ const rows = [
   { hedge: [[0, 0], [8, 0], [9, 5]], wide: 0.85, tall: 1.75, leaf: 0x3a4a2b },
   { shrub: 'thuja', leaf: 0x66753c, places: [[-2, 1, 1.4, 2.7]] },
 ];
-addHouses(world.spaces, plantOut(garden.plant, rows, { ground: land.groundAt }), { room: 0.2 });
+addHouses(spaces, plantOut(garden.plant, rows, { ground: world.land.groundAt }), { room: 0.2 });
 garden.stand(); // and `garden.update(seconds)` each frame, for the wind
 ```
 

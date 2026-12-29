@@ -81,7 +81,8 @@ export function edgesOf({ slopes }) {
 /**
  * Where the underside of a roof bends or steps, seen from above.
  *
- * @param {object} roof Of `readSlopes`. @param {number} [high=Infinity] How high a level ceiling cuts it off, metres: its outline is among them.
+ * @param {object} roof The `slopes` from `readSlopes` and their vertical thickness `thick` in metres.
+ * @param {number} [high=Infinity] How high a level ceiling cuts it off, metres: its outline is among them.
  * @returns {number[][][]} Lines, each `[[x, z], [x, z]]`.
  */
 export function seamsOf(roof, high = Infinity) {
@@ -116,7 +117,8 @@ function shareWithin(plan, [ax, az], [bx, bz]) {
 /**
  * The upright faces that close a ceiling where it steps from under one slope to under a lower one.
  *
- * @param {object} roof Of `readSlopes`. @param {number} high No higher than this, metres. @param {number[][][]} parts Convex pieces of the plan that have this ceiling.
+ * @param {object} roof The `slopes` from `readSlopes` and their vertical thickness `thick` in metres.
+ * @param {number} high No higher than this, metres. @param {number[][][]} parts Convex pieces of the plan that have this ceiling.
  * @returns {{ from: number[], to: number[], low: number[], top: number[] }[]} Each along `[x, z]` points, seen with its outside to the right by `wallFrame(from, to, 0)`, with its foot and its top at the two.
  */
 export function stepsUnder(roof, high, parts) {

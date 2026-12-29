@@ -5,7 +5,9 @@
  * ```js
  * import { shareAt } from 'roamwright/motion/towns/place-hours.js';
  * import { createHouseSounds } from 'roamwright/runtime/sound/house-sounds.js';
+ * import { createSoundscape } from 'roamwright/runtime/sound/soundscape.js';
  *
+ * const sound = createSoundscape({ listenerAt: () => camera.position });
  * const house = createHouseSounds({
  *   ...{ outline: [[0, 0], [0, 8], [10, 8], [10, 0]], floor: 0.4, ears: camera.position },
  *   talk: hour => shareAt([[7, 0], [12, 1], [22, 0.3]], hour),

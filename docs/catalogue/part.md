@@ -1287,7 +1287,9 @@ cupStacks(into, { stacks: 5 });
 ```js
 import { shareAt } from 'roamwright/motion/towns/place-hours.js';
 import { createHouseSounds } from 'roamwright/runtime/sound/house-sounds.js';
+import { createSoundscape } from 'roamwright/runtime/sound/soundscape.js';
 
+const sound = createSoundscape({ listenerAt: () => camera.position });
 const house = createHouseSounds({
   ...{ outline: [[0, 0], [0, 8], [10, 8], [10, 0]], floor: 0.4, ears: camera.position },
   talk: hour => shareAt([[7, 0], [12, 1], [22, 0.3]], hour),
@@ -1776,7 +1778,7 @@ plankLeaf(new GeometryBuilder(), { split: 0.4, hangs: 0.06 }); // broken in, and
 `doormat` of `geometry/props/doorside-parts.js`. What lies and hangs by a door and along a corridor of today: a mat, the box of an air conditioner on an outside wall with its pipe, a fire extinguisher under its sign; and the soft post that keeps cars off the kerb before it.
 
 ```js
-import { coolingBox, doormat, extinguisher } from 'roamwright/geometry/props/doorside-parts.js';
+import { bendingPost, coolingBox, doormat, extinguisher } from 'roamwright/geometry/props/doorside-parts.js';
 
 doormat(into, { wide: 1.8, deep: 0.9 });
 coolingBox(into, { pipe: 3 }); // on a wall, its joint under the box

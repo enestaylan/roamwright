@@ -3,7 +3,7 @@
  * under its sign; and the soft post that keeps cars off the kerb before it.
  *
  * ```js
- * import { coolingBox, doormat, extinguisher } from 'roamwright/geometry/props/doorside-parts.js';
+ * import { bendingPost, coolingBox, doormat, extinguisher } from 'roamwright/geometry/props/doorside-parts.js';
  *
  * doormat(into, { wide: 1.8, deep: 0.9 });
  * coolingBox(into, { pipe: 3 }); // on a wall, its joint under the box
