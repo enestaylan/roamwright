@@ -9,6 +9,10 @@
 import { wallFrame } from '../builder/city-surface.js';
 
 const OUTWARD = 0.05, // metres past an edge at which is asked what lies there
+  NEAR_CORNER = 0.4, // metres from a corner within which a hair's breadth past it is asked instead: so far inside a sharp one may be outside again
+  SAG = 0.03, // metres a beam may lie off the ground it follows, and how short it is cut for that
+  SHORTEST = 0.5,
+  HAIR = 0.004,
   ASKED = 0.5, // metres along an edge between two such questions
   HALVED = 5, // times the place where the answer changes is halved in on
   STRETCH = 2, // metres of an edge laid at once
@@ -20,6 +24,7 @@ const OUTWARD = 0.05, // metres past an edge at which is asked what lies there
  * @property {number} length Metres. @property {number} width How broad it is, into the area; 0 for a bare step.
  * @property {number[]} low How low it goes at both ends, metres. @property {number[]} top How high it stands there.
  * @property {number[]} inset How far its inner side is drawn in at both ends, so that two meet at a corner on one line.
+ * @property {boolean[]} open Whether nothing goes on at each of its ends, so that one sees the end itself.
  * @property {number} starts How far along its edge it begins, metres. @property {*} there What lies beside it.
  */
 
@@ -55,6 +60,19 @@ export function stretchesOf(long, ask) {
   return runs;
 }
 
+function evenly(from, to) {
+  const count = Math.max(1, Math.round((to - from) / STRETCH));
+  return Array.from({ length: count + 1 }, (_, n) => from + ((to - from) * n) / count);
+}
+
+// where between two places a beam laid straight would lie off what it follows: land falls crookedly within a square of its own
+function sagsIn(from, to, topAt) {
+  if (to - from < SHORTEST) return [];
+  const middle = (from + to) / 2,
+    off = topAt(middle) - (topAt(from) + topAt(to)) / 2;
+  return Math.abs(off) < SAG ? [] : [...sagsIn(from, middle, topAt), middle, ...sagsIn(middle, to, topAt)];
+}
+
 /**
  * The beams along one line of an area, which lies to its left.
  *
@@ -62,10 +80,14 @@ export function stretchesOf(long, ask) {
  * @param {number[][]} o.line `[x, z]` points. @param {boolean} o.closed Whether its last point goes on to the first.
  * @param {number} o.width How broad the beam is, into the area.
  * @param {(x: number, z: number) => *} o.beyond What lies at a place outside, or null where nothing is to be laid; asked just past the edge.
- * @param {(there: *, x: number, z: number) => number[]} o.levels `[low, top]` of the beam at a place of the edge, beside what lies there.
+ * @param {(there: *, x: number, z: number, inX: number, inZ: number) => number[]} o.levels `[low, top]` of the beam at a place of the edge, beside what lies there; `inX`, `inZ` is its other side.
+ * @param {(from: number[], to: number[]) => number[]} [o.bends] Where the land under a straight line changes its slope, metres along it: a beam that ended elsewhere would leave the land
+ *   standing over it between its two ends.
+ * @param {number} [o.first=0] The piece of the line, from one point to the next, from which on beams are wanted, and @param {number} [o.end] that before which they end: a long line is
+ *   worked out a part at a time, and its parts together are the whole.
  * @returns {Beam[]}
  */
-export function beamsAlong({ line, closed, width, beyond, levels }) {
+export function beamsAlong({ line, closed, width, beyond, levels, bends, first = 0, end = Infinity }) {
   const beams = [],
     many = closed ? line.length : line.length - 1,
     wayOf = i => {
@@ -78,29 +100,59 @@ export function beamsAlong({ line, closed, width, beyond, levels }) {
       const turn = wayOf(i - 1) - wayOf(i);
       return width * Math.max(-3, Math.min(3, Math.tan(Math.atan2(Math.sin(turn), Math.cos(turn)) / 2)));
     };
-  for (let i = 0; i < many; i++) {
-    const [a, b] = [line[i], line[(i + 1) % line.length]],
+  // the pieces right before and after a part are laid too, to see whether it goes on there
+  const last = Math.min(end, many),
+    isPart = first > 0 || last < many,
+    since = isPart && (closed || first > 0) ? first - 1 : first,
+    until = isPart && (closed || last < many) ? last + 1 : last;
+  let [own, past] = [0, Infinity];
+  for (let n = since; n < until; n++) {
+    if (n === first) own = beams.length;
+    if (n === last) past = beams.length;
+    const i = (n + many) % many,
+      [a, b] = [line[i], line[(i + 1) % line.length]],
       { frame, length } = wallFrame(a, b, 0);
     if (length < 1e-3) continue;
     const at = (along, out) => [a[0] + frame.ax * along + frame.nx * out, a[1] + frame.az * along + frame.nz * out],
       ends = [insetAt(i), insetAt(i + 1)].map(inset => Math.min(inset, length * 0.49));
-    for (const { from, to, there } of stretchesOf(length, along => beyond(...at(along, OUTWARD), ...at(along, -OUTWARD)))) {
+    const turns = bends?.(a, b) ?? [],
+      asked = (along, off) => beyond(...at(along, off), ...at(along, -off)),
+      beside = along => asked(along, OUTWARD) ?? (Math.min(along, length - along) < NEAR_CORNER ? asked(along, HAIR) : null);
+    for (const { from, to, there } of stretchesOf(length, beside)) {
       if (there === null || to - from < 0.01) continue;
-      const count = Math.max(1, Math.round((to - from) / STRETCH));
-      for (let k = 0; k < count; k++) {
-        const [u0, u1] = [k, k + 1].map(n => from + ((to - from) * n) / count),
+      const topAt = along => levels(there, ...at(along, 0), ...at(along, -width))[1],
+        stops = (turns.length ? [from, ...turns.filter(u => u > from + 0.05 && u < to - 0.05), to] : evenly(from, to)).flatMap(
+          (stop, k, all) => (k ? [...sagsIn(all[k - 1], stop, topAt), stop] : [stop]),
+        );
+      for (let k = 0; k + 1 < stops.length; k++) {
+        const [u0, u1] = [stops[k], stops[k + 1]],
           [p0, p1] = [at(u0, 0), at(u1, 0)],
-          [[low0, top0], [low1, top1]] = [levels(there, ...p0), levels(there, ...p1)];
+          [[low0, top0], [low1, top1]] = [u0, u1].map(u => levels(there, ...at(u, 0), ...at(u, -width)));
         beams.push({
           ...{ from: p0, to: p1, length: u1 - u0, width, there },
           ...{ low: [low0 - FOOT, low1 - FOOT], top: [top0, top1] },
           inset: [u0 === 0 ? ends[0] : 0, u1 === length ? ends[1] : 0],
+          open: [true, true],
           starts: u0,
         });
+        meet(beams.at(-2), beams.at(-1));
       }
     }
   }
+  if (isPart) return beams.slice(own, past);
+  if (closed && beams.length > 1) meet(beams.at(-1), beams[0]);
   return beams;
+}
+
+// Where one beam goes on from another as high, no end is seen of either.
+function meet(before, next) {
+  if (
+    !before ||
+    Math.hypot(before.to[0] - next.from[0], before.to[1] - next.from[1]) > HAIR ||
+    Math.abs(before.top[1] - next.top[0]) > HAIR
+  )
+    return;
+  before.open[1] = next.open[0] = false;
 }
 
 /**
@@ -125,12 +177,13 @@ export function beamOutline(beam) {
  * @param {boolean} [inside=false] Round the lip facing into the area, as on a road below its pavement.
  */
 export function buildBeam(faces, beam, nose = 0, inside = false) {
-  const { from, to, length, width, low, top, inset, starts } = beam,
+  const { from, to, length, width, low, top, inset, starts, open } = beam,
     { frame } = wallFrame(from, to, 0),
     along = corners => corners.map(([u, v, out]) => [u + starts, Math.abs(corners[0][1] - corners[2][1]) < 0.02 ? out : v]);
   faces.place(frame, faces.view);
   const add = corners => faces.face(corners, along(corners));
   const round = Math.min(nose, width / 2),
+    bent = round * (1 - Math.SQRT1_2),
     outer = inside ? 0 : round,
     inner = inside ? round : 0;
   add([[0, low[0], 0], [length, low[1], 0], [0, top[0] - outer, 0], [length, top[1] - outer, 0]]); // prettier-ignore
@@ -141,12 +194,11 @@ export function buildBeam(faces, beam, nose = 0, inside = false) {
     return [end ? length - drawn : drawn, top[end] - down, -depth];
   };
   if (round) {
-    const bent = round * (1 - Math.SQRT1_2),
-      rows = [
-        [0, round, 0, 1],
-        [bent, bent, 1, 1],
-        [round, 0, 1, 0],
-      ]; // `[in, down, how far it looks up, out]` // prettier-ignore
+    const rows = [
+      [0, round, 0, 1],
+      [bent, bent, 1, 1],
+      [round, 0, 1, 0],
+    ]; // `[in, down, how far it looks up, out]` // prettier-ignore
     const first = inside ? 1 : 0,
       sign = inside ? -1 : 1;
     for (let k = 0; k < 2; k++) {
@@ -165,6 +217,34 @@ export function buildBeam(faces, beam, nose = 0, inside = false) {
   }
   add([[length - inset[1], low[1], -width], [inset[0], low[0], -width], point(1,width,inner), point(0,width,inner)]); // prettier-ignore
   add([point(0, outer, 0), point(1, outer, 0), point(0, width - inner, 0), point(1, width - inner, 0)]);
+  // Close only exposed ends. Their upper outline follows the same two facets as the worn lip.
+  for (let end = 0; end < 2; end++) {
+    if (!open?.[end]) continue;
+    const at = (depth, y) => {
+      const drawn = (inset[end] * depth) / width;
+      return [end ? length - drawn : drawn, y, -depth];
+    };
+    const cap = (outer, inner, down0, down1) => {
+      const a = at(outer, low[end]),
+        b = at(inner, low[end]),
+        c = at(outer, top[end] - down0),
+        d = at(inner, top[end] - down1);
+      const corners = end ? [a, b, c, d] : [b, a, d, c];
+      faces.face(
+        corners,
+        corners.map(([, y, out]) => [end ? -out : width + out, y]),
+      );
+    };
+    if (outer) {
+      cap(0, bent, round, bent);
+      cap(bent, round, bent, 0);
+    }
+    cap(outer, width - inner, 0, 0);
+    if (inner) {
+      cap(width - round, width - bent, 0, bent);
+      cap(width - bent, width, bent, round);
+    }
+  }
 }
 
 /**

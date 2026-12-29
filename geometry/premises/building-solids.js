@@ -176,11 +176,11 @@ function pitchedSolids(outline, { slope, y }, add) {
 /**
  * All that stands, as prisms.
  *
- * @param {ReturnType<import('./building-plan.js').readBuilding>} building Of it are read `rooms`, `walls`, `stairs`, `doors`, `fronts`, `storeys` and `base` (the height of its lowest floor), and where it stands: `at`, `y`, `turn`.
+ * @param {ReturnType<import('./building-plan.js').readBuilding>} building With `grounded`, each wing has a footing at its own lowest floor. Of it are read `rooms`, `walls`, `stairs`, `doors`, `fronts`, `storeys` and `base` (the height of its lowest floor), and where it stands: `at`, `y`, `turn`.
  * @returns {{ points: number[][], y0: number, y1: number, floor?: boolean }[]} In the world.
  */
 export function buildingSolids(building) {
-  const { rooms, walls, stairs, doors, fronts, storeys, roof, base, at, y, turn } = building,
+  const { rooms, walls, stairs, doors, fronts, storeys, roof, base, grounded, at, y, turn } = building,
     [cos, sin] = [Math.cos(turn), Math.sin(turn)],
     solids = [],
     add = ({ points, y0, y1, ...more }) =>
@@ -208,7 +208,7 @@ export function buildingSolids(building) {
           }),
         ),
       ways = [...doorways, ...wall.holes.filter(hole => hole.kind === 'way')].sort((a, b) => a.u0 - b.u0),
-      isLowest = wall.kind === 'outer' && wall.y === base,
+      isLowest = wall.kind === 'outer' && (wall.y === base || (grounded && wall.y === storeys[wall.front.storeys[0]].y)),
       [low, high] = [wall.y - (isLowest ? FOOTING : wall.kind === 'outer' ? SLAB : 0), wall.y + wall.height];
     let left = -end;
     for (const { u0, u1, v0 = wall.y, v1 } of ways) {

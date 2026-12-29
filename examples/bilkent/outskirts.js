@@ -1,0 +1,174 @@
+/**
+ * What stands and lies round the campus's main buildings, plain and true to the map: staff housing, dormitories and works, the quarter before the gate, the city beyond, each house by its
+ * outline and storeys, all of them shut; roads, car parks, woods, lakes and courts. A place that another file builds in full is taken out here by the map's number for it.
+ *
+ * To build one in full, add its `way` to {@link MADE}, and its houses' plans to `plans` (`buildings.js`) or to `closedPlans` (`bodies.js`). To have the ground of a place laid finely, with
+ * kerbs and graded roads, add its outline to {@link FINE}.
+ * @module
+ */
+import { coveredBy, roadAreas, roadSurface } from 'roamwright/geometry/ground/road-surface.js';
+import { smoothRoads } from 'roamwright/geometry/ground/smooth-roads.js';
+import { readMapLine } from 'roamwright/geometry/maps/map-features.js';
+import { readPackedLines } from 'roamwright/math/plane/packed-lines.js';
+import { insidePolygon } from 'roamwright/math/plane/polygon.js';
+import { CITY_PARKING, CITY_ROADS, CITY_WOODS, LAKES, PITCHES, SWIMMING, TRACKS } from './data/beyond.js';
+import { roundOutline } from 'roamwright/geometry/ground/basin.js';
+import { MIDDLES } from './data/avenue.js';
+import { PARKING, ROADS } from './data/map.js';
+import { CAMPUS_HOUSES, CITY_HOUSES } from './data/plain-houses.js';
+import { KERBS } from './data/worked.js';
+
+/** Houses, car parks and roads of the map that something else builds: the number of each. */
+export const MADE = new Set([
+  // The divided road from the gate to the eastern drive, and the links across it.
+  204495341, 1537412234, 89872645, 90064701, 89872629, 19790698, 1092054027, 1092054029, 225759966, 225759965, 848617129, 53904661,
+  848617144, 1017341630, 225525383, 227268474, 227268415, 67817920, 89872638, 53904988, 1092054028, 1147410982, 227268473, 227268466,
+  // The drives either side of the guardhouse.
+  1499306836, 217931048, 848617140, 1537464251, 204495301, 204495336,
+  // The arms of both junctions.
+  172496982, 53904754, 172496973, 208807787, 213088652, 970895204, 974771796, 974974109, 974974110, 974974111, 974974112, 974974113,
+  19790700, 227268506, 227268509, 974771794, 1537412233,
+]);
+
+/** Outlines, `x,z x,z ...`, in which the roads are laid as finely as the campus's own. */
+export const FINE = [];
+
+const SEEN = 470, // metres from the square, within which one walks beside the kerbs
+  SOUTH = 320; // and so much farther to the south
+const fine = FINE.map(readMapLine),
+  // those that the campus's own roads run into, too: no kerb goes across their mouths
+  met = new Set([
+    ...[722199556, 1296414797, 1537464255, 226055870, 208811971, 975620598, 975620599, 1181199101, 1181199102],
+    ...[1181199103, 1181199104, 814086198, 975620597, 208807789, 848617134, 195649410, 195649412, 195649404, 195649409, 423118854],
+  ]),
+  isFine = ({ way, line }) => met.has(way) || line.some(([x, z]) => fine.some(outline => insidePolygon(outline, x, z))),
+  read = rows => rows.filter(({ way }) => !MADE.has(way)).map(row => ({ ...row, line: readMapLine(row.line) })),
+  cityRoads = read(CITY_ROADS);
+
+/** The roads that are graded and have kerbs: the campus's own, and those of a place in {@link FINE}. Rows as `ROADS` has them. */
+export const NEAR_ROADS = [...ROADS, ...CITY_ROADS.filter(({ way, line }) => !MADE.has(way) && isFine({ way, line: readMapLine(line) }))];
+
+/** The same as they are driven, bent and not cornered: rows as {@link NEAR_ROADS}, `line` as `[x, z]` points. */
+export const ROUND_ROADS = smoothRoads(NEAR_ROADS.map(({ line, ...row }) => ({ ...row, line: readMapLine(line) })));
+
+/**
+ * @param {(road:object)=>number} order The place of a stretch on the route, counting from one. Ignore the rest.
+ * @returns {number[][]} The route in driving order, on the bends laid for the roads.
+ */
+export const campusRoute = order =>
+  ROUND_ROADS.filter(road => order(road) > 0)
+    .sort((a, b) => order(a) - order(b))
+    .flatMap(({ line }, i) => (i ? line.slice(1) : line));
+
+const SHEET = {
+  roads: ROUND_ROADS,
+  lots: [...PARKING.map(line => readMapLine(line)), ...MIDDLES.map(({ line: [[x, z]], width }) => roundOutline(x, z, width / 2))],
+};
+let sheet = null;
+/**
+ * Roads and car parks as the one sheet of asphalt they are, with one kerb round it.
+ *
+ * @returns {{ areas: object[], kerbs: number[][][], isOnRoad: (x: number, z: number) => boolean }} As `roadSurface` gives them, and whether a place lies on it. The kerbs are written down (`worked.js`).
+ */
+export function roadSheet() {
+  if (!sheet) {
+    const kerbs = readPackedLines(KERBS);
+    sheet = { areas: roadAreas(SHEET), kerbs, isOnRoad: coveredBy(kerbs) };
+  }
+  return sheet;
+}
+/** @returns {number[][][]} The kerbs worked out anew, which takes a second: for `worked.js`. */
+export const workKerbs = () => roadSurface({ ...SHEET, isFine: (x, z) => Math.abs(x) < SEEN && z > -SEEN && z < SEEN + SOUTH }).kerbs;
+
+/** The others, `line` read: strips of asphalt on the land. */
+export const FAR_ROADS = cityRoads.filter(road => !isFine(road));
+
+/** The outlines of all plain houses, `[x, z]` points. */
+export const PLAIN = [...read(CAMPUS_HOUSES), ...read(CITY_HOUSES).map(row => ({ ...row, isFar: true }))].map(({ line, ...row }) => ({
+  ...row,
+  points: line,
+}));
+
+const RED = { form: 'hipped', colour: 0xa65b41 },
+  // how a house of each kind looks: its walls in turn, its windows as shares of bay and storey, how high a storey is
+  LOOKS = {
+    dormitory: { colours: [0xddd0b2, 0xe2dfd6, 0xd6c5a2], window: [0.42, 0.48], bay: 3.2 },
+    flats: { colours: [0xdccdb0, 0xd3c19c, 0xe0d8c6, 0xcfb79a], window: [0.5, 0.5], bay: 3.6 },
+    office: { colours: [0xcfc6b4, 0xc7c8c4, 0xd9d6cc, 0xb8b0a2], window: [1, 0.5], bay: 3.2, storey: 3.5, isOffice: true },
+    plaza: { colours: [0xe8e6e0], window: [1, 0.48], bay: 3.2, storey: 3.5, isOffice: true },
+    school: { colours: [0xd9c9a4, 0xcfc3a5, 0xd8d2c4], window: [0.7, 0.5], bay: 3.6, storey: 3.6, isOffice: true },
+    works: { colours: [0xb9bcbc, 0xc9c6bd, 0xaeb4b8], window: [0.6, 0.24], bay: 5, storey: 4.4, isOffice: true },
+    hall: { colours: [0xe2dfd6], window: [0.8, 0.6], bay: 4, storey: 4.8, isOffice: true },
+    mall: { colours: [0xd9d4c8], window: [0.7, 0.3], bay: 6, storey: 5, isOffice: true },
+    mosque: { colours: [0xe6e2d8], window: [0.3, 0.5], bay: 4, storey: 5 },
+  },
+  BRICK = /^(5\d|6[0-4])\. Yurt/, // the old dormitories behind the south gate are of red brick
+  WHITE = /^(77|8[12])\. Yurt/;
+
+/**
+ * @param {(x: number, z: number) => number} groundAt
+ * @returns {object[]} The plans of the plain houses, as `closedSquares` takes them.
+ */
+export const plainPlans = groundAt =>
+  PLAIN.map(({ way, name = '', storeys, kind, roof, points, isFar }) => {
+    const { colours, ...look } = LOOKS[kind],
+      [x, z] = points.reduce((sum, point) => [sum[0] + point[0] / points.length, sum[1] + point[1] / points.length], [0, 0]);
+    return {
+      ...{ name, at: [x, z], cell: isFar ? 640 : 220 },
+      plain: {
+        ...{ ...look, points, storeys, y: groundAt(x, z), seed: way % 251 },
+        colour: BRICK.test(name) ? 0xa5624c : WHITE.test(name) ? 0xe2dfd6 : colours[way % colours.length],
+        roof: roof === 'red' ? { ...RED, eave: isFar ? 0 : 0.6 } : {},
+        door: !isFar,
+      },
+    };
+  });
+
+const STRIP = { surface: 'asphalt', wear: 0.55, seed: 0 },
+  COURTS = {
+    tennis: { surface: 'paint', colour: 0x5a7f94, wear: 0.4 },
+    basketball: { surface: 'paint', colour: 0x9a6a58, wear: 0.5 },
+    soccer: { surface: 'grass', colour: 0x5f7f3e, wear: 0.15 },
+    american_football: { surface: 'grass', colour: 0x5a7a3a, wear: 0.15 },
+  },
+  WOOD = { surface: 'grass', colour: 0x6e7547, wear: 0.55, seed: 4 };
+
+/** @returns {object[]} The woods, tracks, car parks and roads past the campus, as areas; the later lie over the earlier. */
+export const cityAreas = () => [
+  ...CITY_WOODS.map(line => ({ ...WOOD, points: readMapLine(line) })),
+  ...TRACKS.map(line => ({ surface: 'unpaved', colour: 0xa99a7e, wear: 0.5, line: readMapLine(line), width: 3 })),
+  ...read(CITY_PARKING).map(({ line }) => ({ ...STRIP, colour: 0x6a6a69, points: line })),
+  ...FAR_ROADS.map(({ line, width }) => ({ ...STRIP, colour: 0x5a5b5d, line, width })),
+];
+
+/** @returns {object[]} Courts and pitches, as areas that want a fine ground. */
+export const courts = () => PITCHES.map(({ game, line }) => ({ ...COURTS[game], points: readMapLine(line) }));
+
+/**
+ * @param {(x: number, z: number) => number} heightAt The bare land.
+ * @returns {{ grades: object[], basins: object[] }} The lakes and the pools in the open: the land made level round each, and its water.
+ */
+export function lakes(heightAt) {
+  const sheets = [
+    ...LAKES.map(({ line }) => ({
+      line,
+      blend: 16,
+      rise: 0,
+      depth: 1.6,
+      full: 0.8,
+      floor: { surface: 'soil', colour: 0x4c5138 },
+      rim: { width: 0.8, surface: 'soil', colour: 0x7d745a },
+    })),
+    ...SWIMMING.map(line => ({ line, blend: 4, rise: 0.1, depth: 1.5, full: 0.9, floor: { surface: 'tile', colour: 0x5fa9bd, seed: 20 } })),
+  ].map(({ line, blend, ...basin }) => {
+    const points = readMapLine(line);
+    return { points, blend, basin, y: Math.min(...points.map(([x, z]) => heightAt(x, z))) };
+  });
+  return {
+    grades: sheets.map(({ points, blend, y }) => ({ points, blend, y })),
+    basins: sheets.map(({ points, basin, y }) => ({ ...basin, points, y })),
+  };
+}
+
+/** The woods past the campus, outlines read, for whoever plants them. */
+export const farWoods = () => CITY_WOODS.map(readMapLine);

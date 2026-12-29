@@ -191,6 +191,47 @@ export function curvedLine(line, { bend = 0.09, least = 1 } = {}) {
 }
 
 /**
+ * An outline drawn with few points, as a map has it, with its bends made round: a smooth curve runs through the points between two corners, and a corner
+ * stays as sharp as it is. The edge of a pool, a terrace or a flower bed that was told by a point every few metres.
+ *
+ * ```js
+ * bentOutline([[0, 0], [8, 0], [8, 4], [6, 6.4], [3, 7], [0, 6]]); // the far side a curve, its two near corners square
+ * ```
+ *
+ * @param {number[][]} points The outline, `[x, z]`, its last point joined to its first.
+ * @param {object} [o]
+ * @param {number} [o.corner=0.96] How far the outline turns at a point for that to be a corner, radians.
+ * @param {number} [o.spacing=0.5] Metres between two points of a curve, about.
+ * @param {number} [o.straight=6] Metres from which a side between two points is a straight one, which a curve ends at.
+ * @returns {number[][]} The outline, which goes through every point it was given.
+ */
+export function bentOutline(points, { corner = 0.96, spacing = 0.5, straight = 6 } = {}) {
+  const count = points.length,
+    at = i => points[(i + count) % count],
+    way = i => Math.atan2(at(i + 1)[1] - at(i)[1], at(i + 1)[0] - at(i)[0]),
+    long = i => Math.hypot(at(i + 1)[0] - at(i)[0], at(i + 1)[1] - at(i)[1]),
+    turnAt = i => Math.abs(Math.atan2(Math.sin(way(i) - way(i - 1)), Math.cos(way(i) - way(i - 1)))),
+    ends = points.flatMap((_, i) => (turnAt(i) >= corner || long(i) >= straight || long(i - 1) >= straight ? [i] : []));
+  if (!ends.length) {
+    // round all the way: walked past its seam at both ends, so that the curve comes into its first point as it leaves it
+    const round = spacedCurve([at(-2), at(-1), ...points, at(0), at(1), at(2)], spacing),
+      nearest = ([x, z], from, to) => {
+        let best = from;
+        for (let i = from; i < to; i++)
+          if (Math.hypot(round[i][0] - x, round[i][1] - z) < Math.hypot(round[best][0] - x, round[best][1] - z)) best = i;
+        return best;
+      },
+      half = round.length >> 1;
+    return round.slice(nearest(at(0), 0, half), nearest(at(0), half, round.length));
+  }
+  return ends.flatMap((from, k) => {
+    const to = k + 1 < ends.length ? ends[k + 1] : ends[0] + count;
+    if (to - from === 1) return [at(from)];
+    return spacedCurve(Array.from({ length: to - from + 1 }, (_, i) => at(from + i)), spacing).slice(0, -1); // prettier-ignore
+  });
+}
+
+/**
  * Samples the central span of a uniform Catmull-Rom curve at t in [0, 1].
  *
  * @param {number} a The value before the span.

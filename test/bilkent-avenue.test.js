@@ -8,6 +8,7 @@ import { avenueSignals, signalCrossings } from '../examples/bilkent/center/junct
 import { avenueLamps, gateWarning, junctionPosts } from '../examples/bilkent/center/roadside.js';
 import { AVENUE } from '../examples/bilkent/data/avenue.js';
 import { campusGround } from '../examples/bilkent/ground.js';
+import { ROUND_ROADS, roadSheet } from '../examples/bilkent/outskirts.js';
 import { RING, STOPS } from '../examples/bilkent/stops.js';
 import { layCountry } from '../geometry/ground/laid-country.js';
 import { readMapLine } from '../geometry/maps/map-features.js';
@@ -18,25 +19,27 @@ import { nearestOnLine, placesAlong } from '../math/plane/along-line.js';
 
 const ground = campusGround(plans),
   land = layCountry(ground),
-  legs = Object.fromEntries(AVENUE.filter(({ leg }) => leg).map(({ leg, line }) => [leg, readMapLine(line)])),
-  atPoint =
-    ([x, z]) =>
-    ([u, v]) =>
-      x === u && z === v,
-  end = leg => legs[leg].at(-1),
-  start = leg => legs[leg][0];
-
+  roads = ROUND_ROADS.filter(road => road.isAvenue),
+  legs = Object.fromEntries(roads.filter(({ leg }) => leg).map(({ leg, line }) => [leg, line])),
+  { isOnRoad } = roadSheet();
 test('both carriageways connect the west road, main gate and two lights to the east gate and its return turn', () => {
+  const mapped = Object.fromEntries(AVENUE.filter(({ leg }) => leg).map(({ leg, line }) => [leg, readMapLine(line)])),
+    atPoint =
+      ([x, z]) =>
+      ([u, v]) =>
+        x === u && z === v,
+    end = leg => mapped[leg].at(-1),
+    start = leg => mapped[leg][0];
   assert.deepEqual(end('out'), start('south'));
   assert.deepEqual(end('south'), start('entry'));
   assert.deepEqual(end('entry'), start('circle'));
   assert.deepEqual(end('circle'), start('circle'));
-  assert.ok(legs.circle.some(atPoint(start('exit'))));
+  assert.ok(mapped.circle.some(atPoint(start('exit'))));
   assert.deepEqual(end('exit'), start('north'));
   assert.deepEqual(end('north'), start('back'));
-  assert.ok(legs.south.some(([x, z]) => x === 1060.4 && z === -1605.5));
-  for (const point of [start('out'), end('back')])
-    assert.ok(ground.roads.some(({ line }) => line.some(([, z]) => z > -416) && line.some(atPoint(point))));
+  assert.ok(mapped.south.some(([x, z]) => x === 1060.4 && z === -1605.5));
+  for (const point of [legs.out[0], legs.back.at(-1)])
+    assert.ok(ROUND_ROADS.some(({ line }) => line.some(([, z]) => z > ground.rect.z0) && line.some(atPoint(point))));
   // the arms beyond the lights go on into the haze
   for (const { leg, line } of AVENUE)
     for (const [x, z] of leg ? readMapLine(line) : []) assert.ok(Math.hypot(x, z) < ground.bound, 'inside the flight limit');
@@ -44,8 +47,7 @@ test('both carriageways connect the west road, main gate and two lights to the e
 
 test('no earth, missing road or kerb across either lane, including on the outer ground', () => {
   const gaps = [];
-  for (const { line, width } of AVENUE) {
-    const points = readMapLine(line);
+  for (const { line: points, width } of roads) {
     for (const { x, z, yaw } of placesAlong(points, 0.5)) {
       for (const side of [-1, 0, 1]) {
         const px = x + ((side * width) / 4) * Math.cos(yaw),
@@ -61,24 +63,31 @@ test('no earth, missing road or kerb across either lane, including on the outer 
 test('the two approaches above Engineering carry straight over the change of terrain grid', () => {
   for (const centre of [-10.3, -24.2])
     for (const x of [centre - 1.75, centre, centre + 1.75]) {
-      const z = -ground.size / 2;
-      for (const dz of [-0.001, 0.001]) assert.equal(land.surfaceAt(x, z + dz), 'asphalt');
+      const z = ground.rect.z0;
+      for (const dz of [-0.001, 0.001]) assert.ok(['asphalt', 'marking'].includes(land.surfaceAt(x, z + dz)));
       assert.ok(Math.abs(land.heightAt(x, z - 0.001) - land.heightAt(x, z + 0.001)) < 0.001);
     }
 });
 
 test('the campus shuttle still runs past the library and turns back at the north car parks', () => {
-  assert.deepEqual(RING[0], [-166.9, 337.9]);
-  assert.deepEqual(RING.at(-1), [-179.5, 344.4]);
-  assert.ok(RING.some(atPoint([-62.5, -52.8])));
-  assert.ok(RING.some(atPoint([-12.7, -259.1])));
-  assert.ok(RING.every(([x, z]) => Math.max(Math.abs(x), Math.abs(z)) < ground.size / 2));
-  const roads = ground.roads.filter(road => !road.isPath);
-  for (const { x, z } of placesAlong(RING, 1))
+  const circuit = ROUND_ROADS.filter(road => road.ring);
+  assert.deepEqual(RING[0], circuit.find(road => road.ring === 1).line[0]);
+  assert.deepEqual(RING.at(-1), circuit.find(road => road.ring === 5).line.at(-1));
+  for (const point of [
+    [-166.9, 337.9],
+    [-62.5, -52.8],
+    [-12.7, -259.1],
+    [-179.5, 344.4],
+  ])
+    assert.ok(nearestOnLine(RING, ...point).away < 0.25, point.join());
+  assert.ok(RING.every(([x, z]) => x > ground.rect.x0 && x < ground.rect.x1 && z > ground.rect.z0 && z < ground.rect.z1));
+  for (const { x, z } of placesAlong(RING, 1)) {
+    assert.ok(isOnRoad(x, z), [x, z].join());
     assert.ok(
-      roads.some(({ line }) => nearestOnLine(line, x, z).away < 0.001),
+      circuit.some(({ line }) => nearestOnLine(line, x, z).away < 0.03),
       [x, z].join(),
     );
+  }
   assert.equal(STOPS.length, 6);
   for (const { x, z } of STOPS) assert.ok(Math.abs(nearestOnLine(RING, x, z).away - 3.9) < 0.1);
   assert.ok(Math.hypot(STOPS[0].x + 64.4, STOPS[0].z + 44.1) < 7);
@@ -107,7 +116,7 @@ test('the east walk has flags on either side of a ribbed strip and the gate has 
     ['north', [1253, -1105]],
     ['south', [1246, -1105]],
     ['back', [596, -1361]],
-    ['out', [595, -1350]],
+    ['out', [565, -1337]],
   ]) {
     const { x, z, aside } = nearestOnLine(legs[leg], ...stand),
       half = AVENUE.find(road => road.leg === leg).width / 2;
@@ -116,9 +125,19 @@ test('the east walk has flags on either side of a ribbed strip and the gate has 
       [0.2, 0.6, 1.15].map(across),
       ['north', 'south'].includes(leg) ? ['flags', 'tactile', 'flags'] : ['asphalt', 'asphalt', 'asphalt'],
     );
-    // Measure across the joint itself so the crossfall of the underlying ground cancels out.
-    const height = offset => land.heightAt(x + aside[0] * (half + offset), z + aside[1] * (half + offset));
-    assert.ok(Math.abs(height(0.001) - height(-0.001) - 0.13) < 0.001);
+    // Locate the laid kerb. A rounded corner can move it a few centimetres from the mapped line.
+    const at = d => [x + aside[0] * (half + d), z + aside[1] * (half + d)],
+      height = d => land.bareAt(...at(d));
+    let lo = -0.1,
+      hi = 0.1;
+    assert.ok(isOnRoad(...at(lo)) && !isOnRoad(...at(hi)), leg);
+    while (hi - lo > 0.0001) {
+      const mid = (lo + hi) / 2;
+      if (isOnRoad(...at(mid))) lo = mid;
+      else hi = mid;
+    }
+    assert.ok(Math.abs(height(hi) - height(lo) - 0.13) < 0.001, leg);
+    assert.ok(Math.abs(height(0.55) - height(-0.55) - 0.13) / 1.1 < 0.02, leg);
   }
 });
 
@@ -151,18 +170,18 @@ test('the two flag courses meet the guide at full joints and only the carriagewa
 });
 
 test('paired lights stand on the median clear of the turns, from Engineering to the east gate', () => {
-  const lamps = avenueLamps(land.heightAt),
-    roads = AVENUE.map(({ line, width }) => ({ line: readMapLine(line), width }));
+  const lamps = avenueLamps(land.heightAt);
   assert.ok(lamps.some(({ x, z, bow }) => bow && Math.abs(x - 1253) < 6 && z < -1119 && z > -1128));
   for (const { x, y, z, twin, ax, az } of lamps) {
     assert.ok(twin);
+    assert.ok(!isOnRoad(x, z), [x, z].join());
     assert.equal(y, land.heightAt(x, z));
     assert.ok(Math.abs(Math.hypot(ax, az) - 1) < 1e-6);
     assert.ok(
       roads.every(({ line, width }) => nearestOnLine(line, x, z).away >= width / 2 + 0.25),
       [x, z].join(),
     );
-    assert.equal(land.surfaceAt(x, z), 'grass', [x, z].join());
+    assert.equal(land.surfaceAt(x, z), x < 300 ? 'setts' : 'grass', [x, z].join());
   }
   for (const [x, z, swept] of [
     [46, -847, false],
@@ -268,7 +287,7 @@ test('the paired east crossings meet on paved refuges without a lamp in the way'
 });
 
 test('at both sets of lights people cross by paved islands and every arm that enters has a line to stop at', () => {
-  const rows = AVENUE.map(road => ({ ...road, line: readMapLine(road.line) })),
+  const rows = roads,
     entering = ['out', 'back', 'north', 'lights in', 'lights from east', 'west in', 'north in', 'south right'];
   assert.ok(
     signalCrossings(rows.find(road => road.leg === 'south')).every(({ stop, bare }) => !stop && !bare),
@@ -308,12 +327,12 @@ test('the lights stand beside the zebras and turn with the same clock on both si
   const posts = junctionPosts(land.heightAt),
     faces = new CityFaces(),
     signals = createSignals(avenueSignals),
-    roads = AVENUE.map(r => ({ ...r, line: readMapLine(r.line) })),
     seen = new Set();
   for (const post of posts) {
     const { x, y, z, leg, end, kind } = post,
       where = [kind, x, z].join();
     assert.equal(y, land.heightAt(x, z));
+    assert.ok(!isOnRoad(x, z), where);
     assert.equal(land.areaAt(x, z)?.group, 'paving', where);
     assert.notEqual(land.surfaceAt(x, z), 'tactile', where);
     assert.ok(

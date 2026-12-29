@@ -22,6 +22,7 @@ import { wallRound } from './wall-round.js';
 const PARAPET = { high: 0.9, thick: 0.25, cap: 0.08 }, // metres
   IN_SHADE = 0.62; // the share of the sky that the sides of a hole see
 
+const STAINED = 0.004; // metres before the wall
 const paintedWith = (faces, { surface = 'render', colour = 0xcfc8ba, wear = 0.35 }, seed) =>
   faces.use(SURFACE[surface], C(colour), wear, seed);
 
@@ -32,9 +33,10 @@ const paintedWith = (faces, { surface = 'render', colour = 0xcfc8ba, wear = 0.35
  * @param {object} hole As `planFront` gives it.
  * @param {object} wall The wall's stuff.
  * @param {number} seed
+ * @param {number} floor The height of the floor it stands over, metres: no stain runs further down.
  */
-function buildWindow(faces, hole, wall, seed) {
-  const { u0, u1, v0, v1, sunk = 0.18, panes = [2, 1], bar = 0.05, frame = 0x4a4642, hood } = hole;
+function buildWindow(faces, hole, wall, seed, floor) {
+  const { u0, u1, v0, v1, sunk = 0.18, panes = [2, 1], bar = 0.05, frame = 0x4a4642, hood, ledge, stain = 0, under } = hole;
   faces.shade = IN_SHADE;
   paintedWith(faces, wall, seed);
   faces.recess([u0, u1], [v0, v1], [-sunk, 0]);
@@ -53,6 +55,20 @@ function buildWindow(faces, hole, wall, seed) {
     for (let i = 1; i < panes[0]; i++) post(u0 + ((u1 - u0) * i) / panes[0] - half, u0 + ((u1 - u0) * i) / panes[0] + half);
     for (let i = 1; i < panes[1]; i++) rail(v0 + ((v1 - v0) * i) / panes[1] - half, v0 + ((v1 - v0) * i) / panes[1] + half);
   }
+  // what the rain has washed off the sill: darker at its two ends, where it runs over
+  if (stain && !under) {
+    paintedWith(faces, { ...wall, wear: Math.min(1, (wall.wear ?? 0.35) + 0.25) }, seed);
+    const own = (Math.sin(u0 * 12.9 + v0 * 78.2 + seed) * 43758.5) % 1,
+      dark = stain * (0.45 + 0.55 * Math.abs(own));
+    faces.drip = dark;
+    faces.panel(u0 - 0.06, Math.max(floor + 0.02, v0 - 2.2 * dark), u1 + 0.06, v0, STAINED);
+    faces.drip = 0;
+  }
+  if (ledge) {
+    const { out = 0.08, high = 0.06, colour = 0xb7b1a5 } = ledge;
+    paintedWith(faces, { surface: 'concrete', colour, wear: 0.5 }, seed);
+    faces.slab([u0 - 0.05, u1 + 0.05], [v0 - high, v0], [-sunk + 0.04, out], SIDE.noBack);
+  }
   if (hood) {
     paintedWith(faces, { surface: 'concrete', colour: hood.colour ?? wall.colour, wear: 0.4 }, seed);
     faces.slab([u0 - 0.1, u1 + 0.1], [v1, v1 + (hood.high ?? 0.12)], [0, hood.out ?? 0.3], SIDE.noBack);
@@ -66,7 +82,7 @@ function buildWindow(faces, hole, wall, seed) {
  * @param {object} front Of `readBuilding`: its line `from` `to` (outside to its right), its `levels`, how many of its storeys are cellars (`lowest`), its `holes`,
  *   what each of its storeys has for a wall (`own`), the stretches of its top that are `bare` (`{ from, to }` metres, the whole of it if not said), its `number`, and `words`: what `planFront` takes, and
  *   `base`: `{ high, surface, colour, out }`, its foot, counted from the first floor over the cellars;
- *   `bands`: `{ low, high, surface, colour, out, storeys }`, one along each floor, from `low` to `high` metres over it;
+ *   `bands`: `{ low, high, surface, colour, out, storeys, under }`, one along each floor, from `low` to `high` metres over it, and along `under` of the cellars where the land falls away from them;
  *   `piers`: `{ every, width, out, surface, colour, from, to, ends }`, upright, from storey `from` to `to`; `fins` the same, thin;
  *   `lean`: radians, how far it leans outward as it rises (`leaning-fronts.js`);
  *   `crown`: `{ kind: 'parapet' | 'eave' | 'none', high, out, surface, colour }`.
@@ -97,7 +113,7 @@ export function buildFront(faces, front, { foot, crowned = true, pierTop = Infin
       faces.shade = 1;
       continue;
     }
-    buildWindow(faces, hole, wall, own);
+    buildWindow(faces, hole, wall, own, levels[hole.storey]);
     for (const [panel, low, high] of [
       [hole.under, levels[hole.storey] + 0.02, hole.v0],
       [hole.over, hole.v1, levels[hole.storey + 1] - 0.02],
@@ -123,9 +139,9 @@ export function buildFront(faces, front, { foot, crowned = true, pierTop = Infin
   upright(words.piers, SIDE.noBack);
   upright(words.fins && { width: 0.12, every: 1.5, ...words.fins }, SIDE.front + SIDE.left + SIDE.right + SIDE.top);
   for (const band of words.bands ? [].concat(words.bands) : []) {
-    const { low = -0.3, high = 0, out = 0.06, storeys = null, surface = 'concrete', colour, wear } = band;
+    const { low = -0.3, high = 0, out = 0.06, storeys = null, under = 0, surface = 'concrete', colour, wear } = band;
     paintedWith(faces, { surface, colour, wear }, own);
-    for (let k = lowest; k < levels.length; k++) {
+    for (let k = Math.max(0, lowest - under); k < levels.length; k++) {
       if (storeys && !storeys.includes(k - lowest)) continue;
       const cut = holes.filter(hole => hole.v0 < levels[k] + high && hole.v1 > levels[k] + low).sort((a, b) => a.u0 - b.u0);
       let left = 0;
