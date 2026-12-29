@@ -8,7 +8,7 @@
  * const { position, normal, paint, index } = formShape(STOCK_FORMS.bottle); // one metre wide, high and deep, its foot at the origin
  * ```
  *
- * @level part
+ * @level matter
  * @need the shape of a tin, a jar, a bottle, a bag or a fruit as goods on a shelf have it, or one of my own
  * @module
  */

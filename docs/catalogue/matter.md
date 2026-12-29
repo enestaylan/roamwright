@@ -1466,6 +1466,18 @@ const random = mulberry32(7),
   shards = strewShards({ count: 200, reach: [4, 5], random, tint: () => [0.4, 0.38, 0.33] });
 ```
 
+## The shape of a tin, a jar, a bottle, a bag or a fruit as goods on a shelf have it, or one of my own
+
+`formShape` of `geometry/props/stock-forms.js`. The shapes goods come in, each told once as an outline from foot to lid. From one outline are made the goods one could take in the hand, and the painted front that stands for a whole row of them farther off (`rendering/props/stock-material.js`), so that nothing changes its shape as one comes near.
+
+```js
+import { formShape, STOCK_FORMS } from 'roamwright/geometry/props/stock-forms.js';
+
+const { position, normal, paint, index } = formShape(STOCK_FORMS.bottle); // one metre wide, high and deep, its foot at the origin
+```
+
+**Gives back:** `paint` is, for each corner, where on the label it lies (across, up) and what covers it.
+
 ## The texture of a soft round light
 
 `createLightPoolTexture` of `rendering/light/light-pool-texture.js`. The picture of a soft round light: white, and clearer from its middle out to its edge. For a pool of lamplight on the ground, a glow in the air, or whatever else is brightest in the middle.

@@ -988,7 +988,7 @@ assert.deepEqual(levelFaults({ levels, fuller: { trees: 'more', shadowEvery: 'le
 import { beltCounter, laneSign, trolleys } from 'roamwright/geometry/props/checkout-parts.js';
 
 const { mast, belt } = beltCounter(into, { wide: 3.4 }); // the buyers pass at its front, +z
-laneSign(into, { at: mast.at, text: '4', isOpen: true });
+laneSign(into, { at: mast.at, isOpen: true }); // its joints `faces` take the number: `letterRow`
 trolleys(into, { count: 9 }); // one pushed into the other, the first at the joint
 ```
 
@@ -5544,6 +5544,8 @@ hewnPassage(room, { stations }); // a stair of fourteen steps, three metres down
 ```js
 import { layGoods, leaningBeds } from 'roamwright/geometry/props/laid-goods.js';
 
+const LEMONS = { form: 'ball', wide: 0.062, high: 0.07, deep: 0.058, color: 0xe6c02f },
+  APPLES = { form: 'ball', wide: 0.075, high: 0.073, deep: 0.07, color: 0xb3261e };
 const { beds } = leaningBeds(into, { wide: 2.4, rows: 2 });
 beds.forEach((bed, i) => layGoods(into, { at: bed.at, fits: bed, goods: [LEMONS, APPLES], seed: i }));
 ```
@@ -8388,10 +8390,12 @@ layBodies({
 `gatherStock` of `geometry/props/stock-rows.js`. Goods told and not drawn: a shelf that is asked for its goods by a room that has a painter for them (`rendering/props/goods-stock.js`) says what stands in each of its rows, and the painter draws all rows of the room at once. Without a painter a shelf draws its goods itself, as anything else is drawn.
 
 ```js
+import { Matrix4 } from 'three';
+import { GeometryBuilder } from 'roamwright';
 import { gatherStock, tellRow } from 'roamwright/geometry/props/stock-rows.js';
 
 const builders = gatherStock({ wood: new GeometryBuilder(), metal: new GeometryBuilder() });
-tellRow(builders, { at: standing(0, 1.2, 0) }, { form: 'jar', label: 'honey', size: [0.08, 0.12, 0.08], count: [9, 1, 3] });
+tellRow(builders, { at: new Matrix4().makeTranslation(0, 1.2, 0) }, { form: 'jar', label: 'honey', size: [0.08, 0.12, 0.08], count: [9, 1, 3] });
 builders.stock; // one row of nine jars, three deep
 ```
 
@@ -10879,18 +10883,6 @@ const line = new Mesh(drawnLine(strokes, { thick: 0.02, color: [0.2, 0.13, 0.06]
 ```
 
 **Gives back:** With places, normals and colours.
-
-## The shape of a tin, a jar, a bottle, a bag or a fruit as goods on a shelf have it, or one of my own
-
-`formShape` of `geometry/props/stock-forms.js`. The shapes goods come in, each told once as an outline from foot to lid. From one outline are made the goods one could take in the hand, and the painted front that stands for a whole row of them farther off (`rendering/props/stock-material.js`), so that nothing changes its shape as one comes near.
-
-```js
-import { formShape, STOCK_FORMS } from 'roamwright/geometry/props/stock-forms.js';
-
-const { position, normal, paint, index } = formShape(STOCK_FORMS.bottle); // one metre wide, high and deep, its foot at the origin
-```
-
-**Gives back:** `paint` is, for each corner, where on the label it lies (across, up) and what covers it.
 
 ## The shortest way on foot through the lanes of a map, a line of their own for each who walks
 

@@ -25,6 +25,8 @@ export const ARCADE = Object.freeze({
   ceiling: 0.4, // how far the open grid hangs under the slab
   grid: 0.3, // from blade to blade; 0 for no grid
   lights: 6.4, // from one box of light to the next; 0 for none
+  shopFloor: Object.freeze({ surface: 'wood', colour: 0xa98e6c }), // of a shop that names none
+  shopCeiling: Object.freeze({ surface: 'paint', colour: 0xe2e2de }),
   lit: Object.freeze([0xffb07a, 0xff9a94, 0xffd08a, 0xffa58a]),
   seats: 16, // from one bench with its plants to the next; 0 for none
   bins: 40,
@@ -52,13 +54,13 @@ export function shareOut(shops, long) {
 }
 
 // One shop as a room of the plan, open to the walk.
-function roomOf(shop, side, walk, height) {
+function roomOf(shop, walk, height, own) {
   const { name, use, floor, wall, ceiling, style, lamps, room = {} } = shop;
   return {
     ...{ name, use, sides: { [walk]: 'open' }, sign: null },
     ...{
-      floor: floor ?? { surface: 'wood', colour: 0xa98e6c },
-      ceiling: { surface: 'paint', colour: 0xe2e2de, high: Math.min(height - 0.5, shop.high ?? ARCADE.front), ...ceiling },
+      floor: floor ?? own.shopFloor,
+      ceiling: { ...own.shopCeiling, high: Math.min(height - 0.5, shop.high ?? own.front), ...ceiling },
     },
     ...(wall && { wall }),
     ...{ style, lamps: lamps ?? { every: 2.6, power: 1.1 }, dressing: null },
@@ -127,7 +129,7 @@ export function shopArcade({
         });
       if (dress && own.panels && height - own.ceiling - tall > 0.5)
         fronts.push({ thing: 'patchPanels', wide, high: height - own.ceiling - tall, y: tall, places: [[...put(u, line), yaws[side]]] });
-      return { ...roomOf({ ...shop, name }, side, walkName, height), towards: towards[side] };
+      return { ...roomOf({ ...shop, name }, walkName, height, own), towards: towards[side] };
     });
     return parts.length === 1 ? parts[0] : { cut: isX ? 'x' : 'z', at: cuts, parts };
   };

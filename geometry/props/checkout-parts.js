@@ -6,7 +6,7 @@
  * import { beltCounter, laneSign, trolleys } from 'roamwright/geometry/props/checkout-parts.js';
  *
  * const { mast, belt } = beltCounter(into, { wide: 3.4 }); // the buyers pass at its front, +z
- * laneSign(into, { at: mast.at, text: '4', isOpen: true });
+ * laneSign(into, { at: mast.at, isOpen: true }); // its joints `faces` take the number: `letterRow`
  * trolleys(into, { count: 9 }); // one pushed into the other, the first at the joint
  * ```
  *
@@ -38,9 +38,11 @@ export const beltCounter = definePart(
     color: [0xd9dbd8],
     trim: [0xb3262b],
     top: [STEEL],
+    glass: [0x16181a], // of the reader, and the red light under it
+    beam: [0x5a1514],
   },
   (into, own) => {
-    const { wide, deep, high, belt, rest, wing, guard, color, trim, top } = own,
+    const { wide, deep, high, belt, rest, wing, guard, color, trim, top, glass, beam } = own,
       [x, z] = [wide / 2, deep / 2],
       beltTo = -x + wide * belt,
       wellFrom = x - wide * rest,
@@ -86,8 +88,8 @@ export const beltCounter = definePart(
       ),
     );
     within(into, 'polished', own, builder => {
-      builder.box(middle, high + 0.004, 0, 0.32, 0.004, 0.36, C(0x16181a));
-      builder.box(middle, high + 0.008, 0, 0.16, 0.002, 0.16, C(0x5a1514));
+      builder.box(middle, high + 0.004, 0, 0.32, 0.004, 0.36, C(glass));
+      builder.box(middle, high + 0.008, 0, 0.16, 0.002, 0.16, C(beam));
     });
     return {
       belt: standAt(own, [(-x + 0.05 + beltTo) / 2, high, 0], beltTo + x - 0.12, deep - 0.2, { high: 0.35 }),
