@@ -28,7 +28,7 @@ const FOOT = 4, // metres its walls go down into the ground
   PLANT = 220; // square metres of flat roof from which on something stands on it
 
 /** What a roof is unless a house says otherwise: `slope` is its rise over its run, `eave` how far it stands out, metres; a flat one has a `parapet`. */
-export const PLAIN_ROOF = Object.freeze({ form: 'flat', colour: 0x9c968b, slope: 0.42, eave: 0.6, parapet: 0.9 });
+export const PLAIN_ROOF = Object.freeze({ form: 'flat', colour: 0x9c968b, slope: 0.42, eave: 0.6, parapet: 0.9, plantColour: 0xa8a9a6 });
 
 function lid(faces, points, y) {
   for (const part of convexParts(points))
@@ -75,7 +75,7 @@ function hipped(faces, points, y, { slope, eave }, round) {
  * @param {number} [house.colour] Its walls, 0xrrggbb. @param {number[]} [house.window=[0.55, 0.5]] The share of its bay and of its storey that a window takes; 1 across is a band of glass, 1 and
  *   1 a wall of it.
  * @param {number} [house.bay=3.4] How broad a bay is. @param {boolean} [house.isOffice=false] Lit by storeys till evening, not by rooms.
- * @param {Partial<typeof PLAIN_ROOF>} [house.roof] `form` 'flat' or 'hipped'.
+ * @param {Partial<typeof PLAIN_ROOF>} [house.roof] `form` 'flat' or 'hipped'. `plantColour` sets the colour of the rooftop equipment.
  * @param {boolean} [house.door=false] A shut door in the middle of its longest wall. @param {number} [house.seed=1]
  * @returns {{ points: number[][], y0: number, y1: number }} The house as a solid, for `addHouses`.
  */
@@ -131,7 +131,7 @@ export function buildPlainHouse(
       const { frame, length } = longest,
         middle = length * (0.3 + 0.05 * (seed % 8));
       walls.place(frame, OPEN_SKY);
-      walls.use(SURFACE.metal, C(0xa8a9a6), 0.5, seed & 7);
+      walls.use(SURFACE.metal, C(roof.plantColour), 0.5, seed & 7);
       walls.slab([middle - 2.4, middle + 2.4], [top - 0.4, top + 1.6], [-7, -3.6]);
     }
   } else {

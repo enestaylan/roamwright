@@ -133,7 +133,7 @@ export function workedHeights({ heightAt, grades, cell = 0 }) {
  * The same heights as a laid ground draws them: held at points `cell` metres apart, even between them. What must fit the ground that is seen asks this.
  *
  * @param {(x: number, z: number) => number} heightAt Metres, as `workedHeights` gives it. @param {number} [cell=2] As `layGround` is told.
- * @param {number[]} [first=[0, 0]] Any corner of its squares, `[x, z]`.
+ * @param {number[]} [first=[0, 0]] Any corner of its squares, `[x0, z0]`.
  * @returns {(x: number, z: number) => number}
  */
 export function heldHeights(heightAt, cell = 2, [x0, z0] = [0, 0]) {

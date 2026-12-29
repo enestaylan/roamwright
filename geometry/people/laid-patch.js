@@ -23,7 +23,7 @@ const DOWN = -0.0015, // metres its border lies in the cloth under it
 /**
  * Lays it.
  *
- * @param {object} on What a pattern's trims are given (person-dress.js).
+ * @param {object} on The trim receives the measurements `made`, the wearer's `build`, `bones` and `body`, and the garment `kind`. At `far` distance it adds nothing.
  * @param {object} o
  * @param {number} o.x Its middle, metres to the wearer's right. @param {number} o.y And its height.
  * @param {number} o.wide @param {number} o.high Metres.

@@ -27,7 +27,7 @@ const REACH = 1.6, // metres a window's light goes out for each it is high over 
   MERGED = 1.4; // metres between two windows that shine as one
 
 /**
- * @param {ReturnType<typeof import('./building-plan.js').readBuilding>} building As it stands in the world (`at`, `y`, `turn`).
+ * @param {ReturnType<typeof import('./building-plan.js').readBuilding>} building Its `fronts` and doors as placed in the world (`at`, `y`, `turn`).
  * @param {object} [o]
  * @param {(x: number, z: number) => number} [o.groundAt] The height of the ground, metres; level with the building unless given.
  * @param {number} [o.windows=0.32] How bright the ground is right before a window, 0 to 1. @param {number} [o.doors=0.85] And before a door.

@@ -57,8 +57,8 @@ function boltedPlate(faces, radius) {
 
 /** Their makers by name, each told `faces`, its frame set, and the row it was asked for by. */
 export const SQUARE_FITTINGS = Object.freeze({
-  /** The boom before a car park, down across the way: `long` metres from its box, lifted by `open` radians, in bands of white and `colour`; `box` is the colour of what it turns on. */
-  boom(faces, { long = 4.2, open = 0, colour = 0xb23428, box = 0xd9a92e }) {
+  /** The boom before a car park, down across the way: `long` metres from its box, lifted by `open` radians, in bands of `stripeColour` and `colour`. `box` is the colour of what it turns on. */
+  boom(faces, { long = 4.2, open = 0, colour = 0xb23428, stripeColour = 0xe8e6e0, box = 0xd9a92e }) {
     const at = 0.92, // metres over the ground
       along = s => [0.24 + s * Math.cos(open), at + s * Math.sin(open), 0],
       bands = Math.max(2, Math.round(long / 0.5));
@@ -68,7 +68,7 @@ export const SQUARE_FITTINGS = Object.freeze({
     faces.slab([-0.2, 0.2], [1.08, 1.12], [-0.17, 0.17], SIDE.all);
     faces.bar([-0.5, at - 0.26 * Math.sin(open), 0], along(0), 0.05); // the weight at its short end
     for (let i = 0; i < bands; i++) {
-      faces.use(SURFACE.metal, C(i % 2 ? colour : 0xe8e6e0), 0.3, GLOSS);
+      faces.use(SURFACE.metal, C(i % 2 ? colour : stripeColour), 0.3, GLOSS);
       faces.bar(along((i * long) / bands), along(((i + 1) * long) / bands), 0.035);
     }
     if (open) return;

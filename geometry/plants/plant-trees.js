@@ -8,6 +8,7 @@
 
 import { createBroadleaf } from './plant-broadleaf.js';
 import { growFallen, growStump } from './tree-deadwood.js';
+import { TREE_KINDS } from './tree-kinds.js';
 import { growTree } from './tree-grow.js';
 import {
   ACACIA,
@@ -25,7 +26,6 @@ import {
   SPRUCE_FORMS,
   THORN,
   THORN_FORMS,
-  TREE_KINDS,
   WILLOW,
 } from './tree-species.js';
 

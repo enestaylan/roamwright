@@ -3,7 +3,6 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { growKind } from '../geometry/plants/plant-trees.js';
 import { partsGeometry } from '../geometry/plants/foliage.js';
-import { TREE_KINDS } from '../geometry/plants/tree-species.js';
 
 const highOf = parts => {
   const geometry = partsGeometry(parts);
@@ -12,7 +11,7 @@ const highOf = parts => {
 };
 
 test('the street and lawn trees grow near and far, as high as one another', () => {
-  for (const name of ['maple', 'ash', 'blackPine', 'blueSpruce'].filter(name => TREE_KINDS[name])) {
+  for (const name of ['maple', 'ash', 'blackPine', 'blueSpruce']) {
     const { near, far } = growKind(name),
       [one, other] = [highOf(near), highOf(far)];
     assert.ok(one > 2, `${name}: ${one} m`);

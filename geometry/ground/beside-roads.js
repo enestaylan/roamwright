@@ -91,7 +91,7 @@ export function movedOffRoads(line, isOn, most = 4) {
  * Where a small square thing, a tree's bed or a lamp's foot, lies wholly on a road or yard or wholly beside it.
  *
  * @param {number[]} at `[x, z]` it is wished at.
- * @param {number[]} way `[x, z]`, one long, the way it may be moved.
+ * @param {number[]} way `[wx, wz]`, one long, the way it may be moved.
  * @param {object} o
  * @param {(x: number, z: number) => boolean} o.isOn Whether a place is on a road.
  * @param {number} o.half Half its side, metres. @param {number} [o.kerb=0.35] Metres kept from the edge. @param {number} [o.most=1.6] Metres it is moved at the most.
