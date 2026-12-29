@@ -465,9 +465,12 @@ export const cityColour = /* glsl */ `
       float porous = 1.0 - cityMetal, up = clamp(vLN.y, 0.0, 1.0);
       cityWetness = rained * mix(0.45 + 0.4 * smoothstep(0.35, 0.65, streak.r), 1.0, up);
       diffuseColor.rgb *= 1.0 - mix(0.3, 0.5, up) * cityWetness * porous * (${is('marking')} ? 0.4 : 1.0);
-      cityRough = mix(cityRough, 0.3 + 0.22 * mid.r, cityWetness * 0.8);
+      // rain lies in a film on what is hard; between blades and crumbs it sinks in, and they stay rough
+      bool drinks = ${is('grass')} || ${is('soil')} || ${is('gravel')};
+      cityRough = mix(cityRough, 0.3 + 0.22 * mid.r, cityWetness * (drinks ? 0.15 : 0.8));
       float low = broad.b * 0.62 + mid.r * 0.24 + (1.0 - relief) * 0.12;
-      cityPool = up * up * smoothstep(0.585, 0.66, low + (kind == ${SURFACE.asphalt} ? 0.02 : -0.02)) * rained;
+      // it stands only where it cannot run off: not on a slope nor on a roof
+      cityPool = smoothstep(0.985, 0.998, up) * (${is('grass')} ? 0.0 : drinks ? 0.4 : 1.0) * smoothstep(0.585, 0.66, low + (kind == ${SURFACE.asphalt} ? 0.02 : -0.02)) * rained;
       cityRough = mix(cityRough, 0.05, cityPool); diffuseColor.rgb *= 1.0 - 0.45 * cityPool;
     }
   }`;
