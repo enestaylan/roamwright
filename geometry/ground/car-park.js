@@ -18,6 +18,7 @@
  */
 import { insidePolygon } from '../../math/plane/polygon.js';
 import { roadMarks } from './road-marks.js';
+import { ROAD_PAINT, disabledBay, roadArrow } from './road-symbols.js';
 
 /** What a car park has that does not say. */
 export const CAR_PARK = Object.freeze({
@@ -26,6 +27,8 @@ export const CAR_PARK = Object.freeze({
   paint: 0.1, // metres, the breadth of a line
   colour: 0xd9d7cf, // sRGB
   wear: 0.5, // of the lines, 0 to 1
+  arrows: 0, // metres from one arrow in an aisle to the next; 0 for none
+  arrowColour: ROAD_PAINT.yellow,
 });
 
 const lengthOf = ([ax, az], [bx, bz]) => Math.hypot(bx - ax, bz - az);
@@ -81,19 +84,39 @@ function ownAisles(points, [, deep], aisle) {
   return [{ line: line(v1 - v0 >= deep + aisle ? v0 + aisle / 2 : v0 - aisle / 2), width: aisle }];
 }
 
+// Arrows along an aisle where it lies within the lot.
+function arrowsAlong({ line, isOneWay }, { points, every, ...look }) {
+  const areas = [];
+  let left = every / 2;
+  line.slice(1).forEach((b, i) => {
+    const a = line[i],
+      long = lengthOf(a, b),
+      way = [(b[0] - a[0]) / long, (b[1] - a[1]) / long];
+    for (; left < long; left += every) {
+      const at = [a[0] + way[0] * left, a[1] + way[1] * left],
+        isBack = !isOneWay && areas.length % 2;
+      if (insidePolygon(points, ...at))
+        areas.push(...roadArrow({ ...look, at, way: isBack ? [-way[0], -way[1]] : way, long: 1.9, wide: 0.6 }));
+    }
+    left -= long;
+  });
+  return areas;
+}
+
 /**
  * Lays one out.
  *
  * @param {object} o
  * @param {number[][]} o.points The lot's outline, metres.
- * @param {{ line: number[][], width: number }[]} [o.aisles] What is driven in, over the lot and past it; its own unless given.
+ * @param {{ line: number[][], width: number, isOneWay?: boolean }[]} [o.aisles] What is driven in, over the lot and past it; its own unless given. An arrow in one that is driven both ways points either way by turns.
  * @param {(x: number, z: number) => boolean} [o.isFree] Whether a bay may lie there: not on a road, under a house or in a bed.
- * @param {number[]} [o.bay] @param {number} [o.aisle] @param {number} [o.paint] @param {number} [o.colour] @param {number} [o.wear] As {@link CAR_PARK}. @param {number} [o.rise] How much higher than the land the lot lies, metres, so that its lines lie on it. @param {string} [o.fits] What it gave as `fits` of the same lot before: nothing is asked again then.
- * @returns {{ bays: { x: number, z: number, yaw: number, way: number[] }[], fits: string, marks: object[] }} `bays`: the middle of each, `way` how one drives into it and `yaw` the turn
+ * @param {number[]} [o.bay] @param {number} [o.aisle] @param {number} [o.paint] @param {number} [o.colour] @param {number} [o.wear] @param {number} [o.arrows] @param {number} [o.arrowColour] As {@link CAR_PARK}.
+ * @param {number} [o.under] How bright the asphalt under the paint is, as `roadMarks` takes it. @param {(bay: { x: number, z: number }) => boolean} [o.isKept] Whether a bay is kept for the disabled, painted blue. @param {number} [o.rise] How much higher than the land the lot lies, metres, so that its lines lie on it. @param {string} [o.fits] What it gave as `fits` of the same lot before: nothing is asked again then.
+ * @returns {{ bays: { x: number, z: number, yaw: number, way: number[], isKept?: true }[], fits: string, marks: object[] }} `bays`: the middle of each, `way` how one drives into it and `yaw` the turn
  *   of a car that did, its nose along +z at 0; `marks`: the lines between them, areas for `layGround` that come after the lot's own; `fits`: whether there is room for each bay that was tried, a 0 or a 1.
  */
-export function carPark({ points, aisles, isFree = () => true, rise, fits: told = null, ...more }) {
-  const { bay: asked, aisle, paint, colour, wear } = { ...CAR_PARK, ...more },
+export function carPark({ points, aisles, isFree = () => true, rise, under, isKept = () => false, fits: told = null, ...more }) {
+  const { bay: asked, aisle, paint, colour, wear, arrows, arrowColour } = { ...CAR_PARK, ...more },
     strip = aisles?.length ? null : stripOf(points, asked[1]),
     bay = strip ?? asked, // in a strip beside a road the cars stand one behind another
     [wide, deep] = bay,
@@ -129,12 +152,21 @@ export function carPark({ points, aisles, isFree = () => true, rise, fits: told 
             spot = { x: a[0] + ux * u + way[0] * off, z: a[1] + uz * u + way[1] * off, way };
           const fits = told ? told[noted.length] === '1' : holds(spot);
           noted += +fits;
-          if (fits) bays.push({ ...spot, yaw: Math.atan2(way[0], way[1]) + (strip ? Math.PI / 2 : 0) });
+          if (fits)
+            bays.push({ ...spot, yaw: Math.atan2(way[0], way[1]) + (strip ? Math.PI / 2 : 0), ...(isKept(spot) && { isKept: true }) });
           if (fits || isOpen) divide(u - wide / 2);
           isOpen = fits;
         }
         if (isOpen) divide(first + count * wide);
       }
     }
-  return { bays, fits: noted, marks: roadMarks(lines.map(row => ({ ...row, width: paint, colour, wear, rise }))) };
+  const look = { wear, rise, under };
+  return {
+    ...{ bays, fits: noted },
+    marks: [
+      ...bays.filter(each => each.isKept).flatMap(({ x, z, way }) => disabledBay({ x, z, way, bay, ...look })),
+      ...roadMarks(lines.map(row => ({ ...row, ...look, width: paint, colour }))),
+      ...(arrows ? ways.flatMap(way => arrowsAlong(way, { points, every: arrows, ...look, colour: arrowColour })) : []),
+    ],
+  };
 }

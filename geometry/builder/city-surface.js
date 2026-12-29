@@ -26,7 +26,7 @@ export const SURFACE = Object.freeze({
   flags: 7, // slabs of stone in rows; from a seed of ten on square ones, as many centimetres a side, a floor's stoneware in dark joints
   setts: 8, // in rows; small cubes in arcs where the seed is 2, in plain rows where it is 3, in configurable patterns where it is 4 to 7 (`SETT_FANS`)
   granite: 9,
-  marking: 10,
+  marking: 10, // paint on a road; its seed says how bright the road under it is (`markSeed`)
   felt: 11,
   slate: 12,
   wood: 13,
@@ -78,6 +78,9 @@ export const SIDE = Object.freeze({ front: 1, back: 2, left: 4, right: 8, top: 1
 const FIRST_FACES = 128;
 const CORNERS = 4;
 const DRIP_FADES = 2.2; // metres under a ledge over which the dirt washed off it fades out
+
+/** The seed of `granite` that is laid as kerbs: single stones with open joints, some chipped, and no soot at their foot. */
+export const KERB_STONES = 250;
 
 /** The share of the sky an open place sees. */
 export const OPEN_SKY = Object.freeze({ gap: 1, rise: -1e3 });

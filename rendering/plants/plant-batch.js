@@ -16,6 +16,7 @@ const { ROW, HEAD, LEVEL_AT } = PLANT_LIST,
   SWAY = 0.45, // metres the wind may lean a plant and a far blade's least breadth add to what it spreads
   THINNED = 0.6180339887, // a plant's number times this, its whole part left off, is its lot when plants are thinned
   PLAIN_LENS = 1.48, // one over the tangent of half the view's height, at a field of 68 degrees
+  MANY_CHANGED = 64, // squares filled since the last picture, over which all are sent as one
   LEVELS = 4; // the most a batch may have: one number for all, so that all batches draw by one program
 /** How a plant comes and goes at the edges of its level's reach: from this share of a radius on, and how much more height counts. */
 export const PLANT_FADE = Object.freeze({ from: 0.7, lift: 1.48 });
@@ -363,6 +364,8 @@ export function createPlantBatch({ models, levels, farAs = null, material, depth
     for (; top.visible && top.parent; top = top.parent);
     if (top !== scene) return;
     choose(viewer);
+    // each changed square is a call of its own: as a wood opens thousands have changed, and the whole list goes in one
+    if (plants.updateRanges.length > MANY_CHANGED) plants.clearUpdateRanges();
     renderer.initTexture(plants);
     renderer.initTexture(seenList.texture);
     ready = viewer;
