@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { Matrix4, MeshBasicMaterial, PerspectiveCamera } from 'three';
 
-import { CityFaces } from '../geometry/builder/city-surface.js';
+import { CityFaces, SURFACE } from '../geometry/builder/city-surface.js';
 import { workedHeights } from '../geometry/ground/ground-heights.js';
 import { layGround } from '../geometry/ground/laid-ground.js';
 import { drawAround } from '../rendering/premises/drawn-around.js';
@@ -261,4 +261,38 @@ test('what stands outside a house is built as it is told, also where the house d
   await drawn.stands(solids => (bars = solids));
   assert.ok(drawn.group.children.length > 0 && bars.length > 0);
   drawn.dispose();
+});
+
+test('a parasol takes one painted finish on the metal pole and all its ribs', () => {
+  const faces = new CityFaces();
+  layAround({ outline: [] }, { parasols: [{ places: [[0, 0]], pole: 'metal', poleColour: 0xff0000, vented: true }] }).build(faces);
+  let low = false,
+    high = false;
+  for (let i = 0; i < faces.faces * 4; i++) {
+    if (faces.kind[i * 4] !== SURFACE.metal) continue;
+    assert.deepEqual(Array.from(faces.paint.subarray(i * 4, i * 4 + 3)), [255, 0, 0]);
+    if (faces.position[i * 3 + 1] < 0.5) low = true;
+    if (faces.position[i * 3 + 1] > 2 && Math.abs(faces.position[i * 3]) > 0.5) high = true;
+  }
+  assert.ok(low && high);
+});
+
+test('an apron can carry the pattern of the square through a turned doorway', () => {
+  const paving = { surface: 'setts', seed: 5, group: 'square', turn: 0.12, edge: false },
+    row = {
+      ...paving,
+      outline: [
+        [0, 0],
+        [0, 2],
+        [3, 2],
+        [3, 0],
+      ],
+      y: 0.2,
+    },
+    {
+      areas: [area],
+    } = groundAround({ outline: [], turn: Math.PI / 2, y: 3 }, { aprons: [row] });
+  for (const [key, value] of Object.entries(paving)) assert.equal(area[key], value);
+  assert.equal(area.y, 3.2);
+  assert.ok(Math.abs(area.points[2][0] - 2) < 1e-6 && Math.abs(area.points[2][1] + 3) < 1e-6);
 });

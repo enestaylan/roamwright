@@ -4,7 +4,7 @@
  *
  * ```js
  * const faces = new CityFaces();
- * buildParasol(faces, { x: 2, y: 0, z: 1, sides: 4, reach: 1.9 }); // square, over a table of a tea garden
+ * buildParasol(faces, { x: 2, y: 0, z: 1, sides: 4, reach: 1.9, pole: 'metal', poleColour: [0.9, 0.9, 0.85] }); // square, over a table of a tea garden
  * buildParasol(faces, { x: 6, y: 0, z: 1, sides: 8, reach: 1.2, colours: [[0.5, 0.06, 0.05], [0.8, 0.78, 0.7]], lean: 0.2 }); // a street seller's
  * buildParasol(faces, { x: 9, y: 0, z: 1, sides: 6, reach: 1.5, open: 0 }); // folded up and tied
  * ```

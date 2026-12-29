@@ -25,6 +25,7 @@
 import { mulberry32 } from '../../math/numbers/random.js';
 import { CityFaces } from '../builder/city-surface.js';
 import { chainRoads } from '../ground/smooth-roads.js';
+import { bollardSize } from './square-fittings.js';
 import { buildFitting, cabinetSize } from './street-fittings.js';
 import { STOP_FORM } from './street-stop.js';
 
@@ -179,6 +180,10 @@ export function buildInSquares(rows, { heightAt, square = 130 }) {
 
 // What nobody walks through, where it is broader than a post: its breadth along its front, its depth and its height, metres, and how far behind its middle that lies.
 const BULKS = {
+  bollard: row => {
+    const { wide, high } = bollardSize(row);
+    return wide > 0.2 ? { wide, deep: wide, high, behind: 0 } : null;
+  },
   cabinet: row => ({ ...cabinetSize(row), behind: 0 }),
   stop: ({ long = STOP_FORM.long, deep = STOP_FORM.deep }) =>
     long > 0 ? { wide: long, deep: 0.5, high: 2.3, behind: deep / 2 - 0.2 } : null,
@@ -187,7 +192,7 @@ const BULKS = {
 };
 
 /**
- * What of these rows bars the way of whoever walks: cabinets, shelters and boards on two posts. A post is no wall.
+ * What of these rows bars the way of whoever walks: cabinets, shelters, bollards wider than 20 cm and boards on two posts. A post is no wall.
  *
  * @param {object[]} rows As {@link buildInSquares} takes them.
  * @param {object} o

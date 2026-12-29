@@ -756,6 +756,10 @@ const squares = buildInSquares(rows, ground);
 const solids = solidsOfRows(rows, ground);
 ```
 
+**Pavement markers and lights** use the same rows. A `bollard` is a thin capped `post` by default. Set `form` to `ball`, `dome` or `drum` for a broader one. `bollardSize(row)` from `geometry/towns/square-fittings.js` gives its `wide` (diameter) and `high` in metres, `surface` and sRGB `colour`. Override any of them or set `wear`. Above 20 cm across, `solidsOfRows` keeps walkers clear.
+
+A `floodlight` looks towards the road. Its `wide` is the width of one head in metres. Set `lamps` for several on a shared foot, `apart` for the distance between pivots in metres, `lean` to tip them back and `spread` for the turn between adjacent heads, both in radians. Use zero spread to light a distant wall, positive to fan the beams out or negative to converge on a sign. The lenses use the lamp surface. The world supplies any light cast on the surroundings.
+
 **A square people use** has more than paving. What stands in it is a row each of `buildFitting` (`globe`, `bowl`, `postBin`, `floodlight`, `flagpole`, `pillar`, `board`, `planter`, `boom`, beside the `bench`, the `bicycles` and the rest of a street); what lies flush in it are areas (`slotDrain`, `ironCover`); what falls and is trodden there is `createStrewnPaving`: leaves under their trees and against kerbs, gum, cigarette ends, scraps and stains. Along whole streets it takes `weeds` (tufts in the joints of a kerb), leaves of a `plain` shape, and `square` with `seenTo`, so that only what lies near is drawn; `lit` puts it under the street's lamps. `flowerBed` fills a tree's foot. `fillGap` makes steps as broad as the place between two beds, and `leadToWays` leads a path from every door to the nearest way.
 
 ```js

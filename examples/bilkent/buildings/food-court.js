@@ -6,6 +6,18 @@
  *
  * @module
  */
+import {
+  FOOD_SITE as LIES,
+  COURT_FLOOR,
+  SHOP_FLOOR,
+  STREET,
+  outsideTables,
+  terrace,
+  shades,
+  shopSteps,
+  streetPaving,
+} from '../data/food-terrace.js';
+
 const CREAM = 0xe9e3d2,
   BEIGE = 0xc3b394,
   WHITE = 0xebeae5,
@@ -61,8 +73,7 @@ const CARPET = { surface: 'cloth', colour: 0x6b6f74, wear: 0.2 },
 
 const STUDY = [9.5, 10.8, 13.7, 15]; // metres down the students' hall: the desks along the clubs' glass
 
-const LIES = { at: [-88.2, 303.7], turn: -0.0602 },
-  FRONT = {
+const FRONT = {
     wall: { surface: 'render', colour: CREAM, wear: 0.1 },
     windows: null,
     base: { high: 0.4, out: 0.04, surface: 'concrete', colour: 0x9c968a },
@@ -74,7 +85,7 @@ const LIES = { at: [-88.2, 303.7], turn: -0.0602 },
 const foodCourt = {
   name: 'Yemek alanı',
   ...LIES,
-  y: 15,
+  y: COURT_FLOOR,
   outline: [
     [0, 0],
     [0, 17.8],
@@ -638,7 +649,7 @@ const NEW_BOOKS = [2.9, 5.3, 11.7, 14.1]; // where its tables stand, metres down
 const bookshop = {
   name: 'Kitabevi',
   ...LIES,
-  y: 13.2,
+  y: SHOP_FLOOR,
   outline: [
     [22, 0],
     [22, 17.8],
@@ -784,26 +795,11 @@ const bookshop = {
 /** The two houses as plans, wall to wall. */
 export default [foodCourt, bookshop];
 
-const TABLES = [24.2, 28.6, 33, 37.4, 41.8]; // before the front, each under its parasol
-const STREET = -0.8; // the paved street and its terrace, under the food court's floor
-
 const aroundFoodCourt = {
-  aprons: [
-    {
-      outline: [
-        [41.6, 22.4],
-        [51, 22.4],
-        [51, 45],
-        [41.6, 45],
-      ],
-      y: STREET,
-      surface: 'flags',
-      colour: 0xb7b2a8,
-      wear: 0.15,
-    },
-  ],
+  aprons: terrace,
   // the wide grey steps under the roof, to a landing before the doors
   decks: [
+    shopSteps.lip,
     {
       outline: [
         [41.6, 22.4],
@@ -818,6 +814,7 @@ const aroundFoodCourt = {
     },
   ],
   flights: [
+    shopSteps.flight,
     {
       from: [44.9, 30.7],
       to: [43.1, 30.7],
@@ -848,8 +845,9 @@ const aroundFoodCourt = {
       piers: { places: [22.7, 26.7, 30.7, 34.7, 38.7].map(z => [45.1, z]), size: [0.16, 0.16], surface: 'paint', colour: WHITE },
     },
   ],
-  parasols: [{ places: TABLES.map(z => [48.65, z]), y: STREET, reach: 1.9, sides: 8, height: 2.4, colours: [0xa3283a], pole: 'metal' }],
+  parasols: shades,
   things: [
+    ...outsideTables,
     {
       thing: 'roofUnit',
       y: 5.02, // over the plane of the roof's edge, past which its duct goes
@@ -896,28 +894,26 @@ const aroundFoodCourt = {
         [32, 34, 0],
       ],
     },
-    {
-      thing: 'drainpipe',
-      high: 4.95,
-      reach: 0.65,
-      places: [
-        [0, 1, RIGHT],
-        [0, 16.8, RIGHT],
-        [0, 44.8, RIGHT],
-        [0, 59.4, RIGHT],
-      ],
-    },
-    {
-      thing: 'drainpipe',
-      square: true,
-      high: 4.95,
-      reach: 0.65,
-      color: WHITE,
-      places: [
-        [41.6, 45.6, LEFT],
-        [41.6, 59.6, LEFT],
-      ],
-    },
+    // The drains go into the ground, which climbs over two metres along the west wall.
+    ...[
+      [0, 1, 13.91],
+      [0, 16.8, 14.2],
+      [0, 44.8, 14.43],
+      [0, 59.4, 16.03],
+      [41.6, 45.6, 15.34],
+      [41.6, 59.6, 16.05],
+    ].map(([x, z, grade]) => {
+      const y = grade - COURT_FLOOR - 0.08;
+      return {
+        thing: 'drainpipe',
+        y,
+        high: 4.95 - y,
+        reach: 0.65,
+        spills: false,
+        ...(x && { square: true, color: WHITE }),
+        places: [[x, z, x ? LEFT : RIGHT]],
+      };
+    }),
     {
       thing: 'coolingBox',
       y: 2.4,
@@ -928,47 +924,11 @@ const aroundFoodCourt = {
       ],
     },
     { thing: 'sortingBins', y: STREET, places: [[46.6, 23, 0]] },
-    {
-      thing: 'teaGlass',
-      y: STREET + 0.74,
-      places: [
-        [48.1, 24.4, 0],
-        [48.4, 28.4, 1],
-        [48.0, 33.1, 0],
-        [48.3, 42, 0],
-      ],
-    },
-    { thing: 'usedTray', y: STREET + 0.74, places: [[48.2, 37.2, 0.1]] },
-    { thing: 'footTable', y: STREET, top: 0xb9b6ad, places: TABLES.map(z => [48.2, z, 0]) },
-    {
-      thing: 'shellChair',
-      y: STREET,
-      shell: 0xe8e6de,
-      places: TABLES.flatMap((z, i) => [
-        [48.2 + 0.1 * (i % 2), z - 0.95, 0.2 * (i % 3)],
-        [48.2, z + 0.95, Math.PI - 0.15 * i],
-      ]),
-    },
-    { thing: 'bench', y: STREET, wood: 0xe4e1d6, places: [26.4, 35.2, 39.6, 43.9].map(z => [50.3, z, RIGHT]) },
-    { thing: 'dayPack', y: STREET, color: 0x23252a, places: [[47.4, 33.9, 0.6]] },
   ],
 };
 
 const aroundBookshop = {
-  aprons: [
-    {
-      outline: [
-        [40.5, 1],
-        [45.5, 1],
-        [45.5, 15],
-        [40.5, 15],
-      ],
-      y: 0,
-      surface: 'flags',
-      colour: 0xb7b2a8,
-      wear: 0.15,
-    },
-  ],
+  aprons: streetPaving,
   things: [
     {
       thing: 'shopSign',
@@ -1072,7 +1032,7 @@ export const guessed = [
   'the walls between the rooms',
   'the kitchen and the grill',
   'the second row of tables in green',
-  'how many posts and parasols; how much lower the bookshop lies, 1.8 m by the steps and the land',
+  'how many posts and parasols; the landings and the terrace lawn, 1.9 m from the shop to the terrace by the steps and the land',
 ];
 
 /**

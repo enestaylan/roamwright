@@ -1165,6 +1165,14 @@ const kerb = { kind: 'cabinet', x: 0, y: 0, z: 2, ax: 1, az: 0, pick: 0.4 };
 buildFitting(faces, kerb);
 buildFitting(faces, { ...kerb, x: 3, wide: 0.85, deep: 0.42, high: 1, colour: 0xd6dadc });
 buildFitting(faces, { ...kerb, x: 6, wide: 1.6, deep: 0.8, high: 2.1, colour: 0x35546b });
+const marker = { ...kerb, kind: 'bollard', z: 5 };
+buildFitting(faces, { ...marker, form: 'ball' });
+buildFitting(faces, { ...marker, x: 2, form: 'dome', wide: 0.65 });
+buildFitting(faces, { ...marker, x: 4, form: 'drum', surface: 'metal', high: 1 });
+const light = { ...kerb, kind: 'floodlight', z: 7 };
+buildFitting(faces, light);
+buildFitting(faces, { ...light, x: 2, lamps: 2, spread: 0.32 });
+buildFitting(faces, { ...light, x: 5, lamps: 4, wide: 0.22, apart: 0.42, lean: 1 });
 buildFitting(faces, { kind: 'globe', globes: 2, up: 4, x: 0, y: 0, z: 0, ax: 1, az: 0, pick: 0.3 });
 buildFitting(faces, { kind: 'pillar', posters: 12, colour: 0x8e3b2e, x: 4, y: 0, z: 0, ax: 1, az: 0, pick: 0.7 });
 ```

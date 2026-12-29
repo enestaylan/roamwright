@@ -55,45 +55,77 @@ function boltedPlate(faces, radius) {
   }
 }
 
-// The outline of each form of bollard, from its foot up, `[radius, height]`, and what it is where a row does not say.
+// Outside dimensions also set the ground that a broad bollard takes up.
 const BOLLARDS = {
-  post: {
-    ...{ high: 0.91, wide: 0.15, surface: 'metal', colour: 0x2b2f31 },
-    outline: (h, r) => [[r * 0.87, 0], [r * 0.67, h * 0.9], [r, h * 0.901], [r * 0.4, h], [0, h]], // prettier-ignore
-  },
-  ball: {
-    ...{ high: 0.5, wide: 0.42, surface: 'concrete', colour: 0xd9d5c8 },
-    outline: (h, r) => [[r * 0.62, 0], [r * 0.62, h - r * 1.86], ...ball(r).filter(([, up]) => up > -r * 0.8).map(([out, up]) => [out, h - r + up])], // prettier-ignore
-  },
-  dome: {
-    ...{ high: 0.36, wide: 0.5, surface: 'stone', colour: 0xddd6be },
-    outline: (h, r) => [[r * 0.94, 0], ...Array.from({ length: 6 }, (_, i) => [r * Math.cos((i / 5) * Math.PI * 0.5), h * (0.3 + 0.7 * Math.sin((i / 5) * Math.PI * 0.5))])], // prettier-ignore
-  },
-  drum: {
-    ...{ high: 0.75, wide: 0.24, surface: 'stone', colour: 0xb9b4a8 },
-    outline: (h, r) => [[r, 0], [r, h - r * 0.5], [r * 0.86, h - r * 0.18], [r * 0.5, h], [0, h]], // prettier-ignore
-  },
+  post: { high: 0.91, wide: 0.15, surface: 'metal', colour: 0x2b2f31 },
+  ball: { high: 0.48, wide: 0.42, surface: 'concrete', colour: 0xd9d5c8 },
+  dome: { high: 0.36, wide: 0.5, surface: 'stone', colour: 0xddd6be },
+  drum: { high: 0.75, wide: 0.24, surface: 'stone', colour: 0xb9b4a8 },
 };
 
-// One floodlight, `u` metres along its rail and turned `aside`.
-function floodlamp(faces, { wide = 0.34, lean = 0.55, colour = IRON, u: middle = 0, aside = 0 }) {
+/**
+ * A bollard's dimensions and finish, with the defaults of its form.
+ * @param {{ form?: 'post' | 'ball' | 'dome' | 'drum', wide?: number, high?: number, surface?: string, colour?: number }} [row] Metres, a surface and an sRGB colour.
+ * @returns {{ wide: number, high: number, surface: string, colour: number }}
+ */
+export function bollardSize({ form = 'post', wide, high, surface, colour } = {}) {
+  if (!Object.hasOwn(BOLLARDS, form)) throw new Error(`A bollard has no form "${form}". It is one of ${Object.keys(BOLLARDS).join(', ')}.`);
+  const own = BOLLARDS[form];
+  return { wide: wide ?? own.wide, high: high ?? own.high, surface: surface ?? own.surface, colour: colour ?? own.colour };
+}
+
+// The pole's two drums leave a sharp lip under its cap. The others are turned from one piece.
+function buildBollard(faces, row) {
+  const { form = 'post', wear = 0.5 } = row,
+    { high, wide, surface, colour } = bollardSize(row),
+    r = wide / 2;
+  faces.use(SURFACE[surface], C(colour), wear);
+  if (form === 'post') {
+    const neck = high * (82 / 91);
+    faces.drum([0, 0, 0], neck, [r * (13 / 15), r * (10 / 15)], 8);
+    faces.drum([0, neck, 0], high - neck, [r, r * 0.4], 8);
+    return;
+  }
+  let profile;
+  if (form === 'ball') {
+    // Leave room for the plinth even when the ball is pressed low.
+    const rise = Math.min(r, high / 2);
+    profile = [[r * 0.62, 0], [r * 0.62, high - rise * 1.86], ...ball(1, 12).filter(([, up]) => up > -0.8).map(([out, up]) => [r * out, high - rise + up * rise])]; // prettier-ignore
+  } else if (form === 'dome') {
+    profile = [[r * 0.94, 0], ...Array.from({ length: 7 }, (_, i) => [r * Math.cos(i * Math.PI / 12), high * (0.3 + 0.7 * Math.sin(i * Math.PI / 12))])]; // prettier-ignore
+  } else {
+    const round = Math.min(r, high);
+    profile = [[r, 0], [r, high - round * 0.5], [r * 0.86, high - round * 0.18], [r * 0.5, high], [0, high]]; // prettier-ignore
+  }
+  faces.turned([0, 0, 0], profile, { sides: 20 });
+}
+
+// The yoke turns with its lamp. Its pivot runs through the middle of the casing.
+function floodlamp(faces, { wide, lean, colour }, middle, aside, base) {
   const [cos, sin] = [Math.cos(aside), Math.sin(aside)],
-    set = (u, v, out) => [middle + u * cos + out * sin, v, out * cos - u * sin],
-    [back, tall, thick] = [Math.sin(lean), Math.cos(lean), 0.11],
-    at = (u, up, out) => set(u, 0.09 + up * tall + out * back, up * -back + out * tall),
+    set = (u, v, out) => [middle + u * cos + out * sin, base + v, out * cos - u * sin],
+    [back, tall, thick] = [Math.sin(lean), Math.cos(lean), wide * 0.32],
     half = wide / 2,
     high = wide * 0.72,
-    side = (a, b, c, d) => faces.face([a, b, c, d]);
+    pivot = wide * 0.56,
+    at = (u, up, out) =>
+      set(u, pivot + (up - high / 2) * tall + (out + thick / 2) * back, (out + thick / 2) * tall - (up - high / 2) * back),
+    side = (a, b, c, d) => faces.face([a, b, c, d]),
+    arm = half + 0.012;
   faces.use(SURFACE.metal, C(colour), 0.5);
-  if (!aside) faces.slab([middle - wide * 0.4, middle + wide * 0.4], [0, 0.02], [-0.09, 0.09], SIDE.all);
-  for (const u of [-half - 0.012, half + 0.012]) faces.bar(set(u, 0.01, 0), set(u, 0.2, 0), 0.011);
+  faces.bar(set(-arm, 0.01, 0), set(arm, 0.01, 0), 0.012);
+  for (const u of [-arm, arm]) {
+    faces.bar(set(u, 0.01, 0), set(u, pivot, 0), 0.011);
+    faces.bar(set(u, pivot, 0), set(u * 0.8, pivot, 0), 0.014);
+  }
+  side(at(-half, 0, -thick), at(half, 0, -thick), at(-half, 0, 0), at(half, 0, 0));
   side(at(half, 0, -thick), at(-half, 0, -thick), at(half, high, -thick), at(-half, high, -thick));
   side(at(-half, 0, -thick), at(-half, 0, 0), at(-half, high, -thick), at(-half, high, 0));
   side(at(half, 0, 0), at(half, 0, -thick), at(half, high, 0), at(half, high, -thick));
   side(at(-half, high, 0), at(half, high, 0), at(-half, high, -thick), at(half, high, -thick));
   side(at(-half, 0, 0), at(half, 0, 0), at(-half, high, 0), at(half, high, 0));
   faces.use(SURFACE.lamp, LIT, 0);
-  const rim = 0.02;
+  const rim = wide * 0.06;
   side(at(-half + rim, rim, 0.003), at(half - rim, rim, 0.003), at(-half + rim, high - rim, 0.003), at(half - rim, high - rim, 0.003)); // prettier-ignore
 }
 
@@ -176,27 +208,19 @@ export const SQUARE_FITTINGS = Object.freeze({
    * What keeps wheels off a pavement, by its `form`: a `post` of iron with a cap, a `ball` on a low foot, a `dome` that sits on the ground, or a straight `drum` with
    * a rounded top. `high` and `wide` metres; `surface` a word of `SURFACE`.
    */
-  bollard(faces, { form = 'post', ...told }) {
-    const own = BOLLARDS[form];
-    if (!own) throw new Error(`A bollard has no form "${form}". It is one of ${Object.keys(BOLLARDS).join(', ')}.`);
-    const { high, wide, surface, colour, wear = 0.5 } = { ...own, ...Object.fromEntries(Object.entries(told).filter(([, value]) => value !== undefined)) }, // prettier-ignore
-      sides = wide > 0.2 ? 16 : 8;
-    faces.use(SURFACE[surface], C(colour), wear);
-    faces.turned([0, 0, 0], own.outline(high, wide / 2), { sides });
-  },
+  bollard: buildBollard,
   /**
-   * A lamp on the ground whose face leans back, to light what stands before it: it looks out of its frame. `lamps` of them stand side by side on one rail, each turned
-   * aside by `spread` radians.
+   * One or several floodlights on a common foot. The heads lean back by `lean` radians. Each successive head
+   * turns `spread` radians farther round the vertical. Their pivots stand `apart` metres apart.
    */
-  floodlight(faces, { lamps = 1, spread = 0, apart, ...told }) {
-    const { wide = 0.34 } = told,
-      step = apart ?? wide * 1.35;
-    if (lamps === 1) return floodlamp(faces, told);
-    faces.use(SURFACE.metal, C(told.colour ?? IRON), 0.5);
-    faces.slab([(-step * lamps) / 2, (step * lamps) / 2], [0, 0.03], [-0.025, 0.025], SIDE.all);
+  floodlight(faces, { wide = 0.34, lean = 0.55, colour = IRON, lamps = 1, spread = 0, apart = wide * 1.35 }) {
+    const half = (apart * (lamps - 1)) / 2;
+    faces.use(SURFACE.metal, C(colour), 0.5);
+    faces.slab([-wide * 0.4, wide * 0.4], [0, 0.02], [-0.09, 0.09], SIDE.all);
+    if (lamps > 1) faces.slab([-half - 0.03, half + 0.03], [0.019, 0.05], [-0.025, 0.025], SIDE.all);
     for (let i = 0; i < lamps; i++) {
       const place = i - (lamps - 1) / 2;
-      floodlamp(faces, { ...told, u: place * step, aside: place * spread });
+      floodlamp(faces, { wide, lean, colour }, place * apart, place * spread, lamps > 1 ? 0.05 : 0.02);
     }
   },
   /** A bare pole with its ball and its line, of `lineColour`. */

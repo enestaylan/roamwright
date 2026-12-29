@@ -39,6 +39,7 @@ import {
 } from './data/planting.js';
 import { PRECINCT } from './levels.js';
 import { ROUND_ROADS } from './outskirts.js';
+import { TERRACE_PLANTS } from './data/food-terrace.js';
 import { views } from './place.js';
 import { classOf } from './road-looks.js';
 import { LOT_TREES } from './roads.js';
@@ -129,7 +130,7 @@ export function treePlaces(isOpen, seed, clear = []) {
     { vnoise } = createNoise(seed + 71),
     hash = createHash(seed + 5),
     numbers = [],
-    set = (name, x, z, size) => numbers.push(x, 0, z, size, formOf(name, random())),
+    set = (name, x, z, size, form = random()) => numbers.push(x, 0, z, size, formOf(name, form)),
     sized = size => sizedBy(random, size),
     standing = firstPlaces(isOpen, seed),
     isOffWalls = isClearOf(createOutlineField(outlines)),
@@ -142,6 +143,9 @@ export function treePlaces(isOpen, seed, clear = []) {
       return kinds[Math.floor(random() * kinds.length)];
     };
   for (const { name, x, z, size } of standing) set(name, x, z, size);
+  // The terrace planting has fixed forms, so it spends none of the draws for the woods.
+  for (const { name, x, z, size, form } of TERRACE_PLANTS) set(name, x, z, size, form);
+  standing.push(...TERRACE_PLANTS);
   const along = plantWays({
     ways: [
       ...roads.map(road => ({ ...road, plants: TREES_BY_ROADS[classOf(road)] })),
@@ -195,7 +199,10 @@ export function lowPlaces(isOpen, seed, clear = []) {
       const away = LOW[kind].room ?? 0.7;
       return isOpen(x, z) && ROUND.every(([dx, dz], i) => i % 2 || isOpen(x + dx * away, z + dz * away)) && inHouse(x, z) < 0;
     },
-    ...{ seed: seed + 1, clear: [...clear.map(({ x, z, r }) => ({ x, z, r: Math.max(0.6, r - 1.2) })), ...LINES, ...bushes] },
+    ...{
+      seed: seed + 1,
+      clear: [...clear.map(({ x, z, r }) => ({ x, z, r: Math.max(0.6, r - 1.2) })), ...LINES, ...bushes, ...TERRACE_PLANTS],
+    },
   });
 }
 

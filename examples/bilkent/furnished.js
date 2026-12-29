@@ -9,6 +9,7 @@ import { readMapLine } from 'roamwright/geometry/maps/map-features.js';
 import { insidePolygon } from 'roamwright/math/plane/polygon.js';
 import { PATHS } from './data/map.js';
 import { PRECINCT } from './levels.js';
+import { TERRACE_FITTINGS } from './data/food-terrace.js';
 import { COURT_FITTINGS } from './data/sports-garden.js';
 import { BY_ROADS, BY_WALKS, LOT_LAMP, MASTS_AT_KERB, SHELTER } from './data/furniture.js';
 import { ROUND_ROADS, roadSheet } from './outskirts.js';
@@ -44,7 +45,7 @@ export function furniture({ standing, crossings, isFree }) {
       return spot && isFree(spot.x, spot.z) ? [{ kind: 'stop', pick: 0.5, ...SHELTER, ...spot }] : [];
     }),
     known = campusSigns({ isFree, isOnRoad, crossings }),
-    placed = [...lots, ...stops, ...known, ...COURT_FITTINGS],
+    placed = [...lots, ...stops, ...known, ...COURT_FITTINGS, ...TERRACE_FITTINGS],
     clear = [...crossings.map(({ x, z }) => ({ x, z, r: 6 })), ...stops.map(({ x, z }) => ({ x, z, r: 5 }))],
     roads = ROUND_ROADS.filter(road => classOf(road) && isNear(road.line)),
     byRoads = furnishWays({

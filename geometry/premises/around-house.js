@@ -35,12 +35,9 @@ import { nearestSide } from './level-faces.js';
 const layParasols = ({ places, y = 0, colours, poleColour, ...told }) => ({
   solids: places.map(([x, z]) => ({ points: [[-1, -1], [-1, 1], [1, 1], [1, -1]].map(([u, w]) => [x + u * POLE, z + w * POLE]), y0: y, y1: y + (told.height ?? 2.35) })), // prettier-ignore
   build(faces) {
-    for (const [x, z, turn = 0] of places)
-      buildParasol(faces, {
-        ...{ ...told, x, y, z, turn },
-        ...(colours && { colours: colours.map(colour => paint(faces, colour)) }),
-        ...(poleColour !== undefined && { poleColour: paint(faces, poleColour) }),
-      });
+    const cloth = colours?.map(colour => paint(faces, colour)),
+      finish = poleColour === undefined ? undefined : paint(faces, poleColour);
+    for (const [x, z, turn = 0] of places) buildParasol(faces, { ...told, x, y, z, turn, colours: cloth, poleColour: finish });
   },
 });
 
@@ -175,9 +172,29 @@ export function groundAround(plan, around) {
         return flight;
       },
     );
-  for (const { outline: points, y: high = 0, surface = 'flags', colour = 0xa39c8f, wear = 0.4, edge } of aprons) {
+  for (const {
+    outline: points,
+    y: high = 0,
+    surface = 'flags',
+    colour = 0xa39c8f,
+    wear = 0.4,
+    edge,
+    seed,
+    turn: across,
+    group,
+  } of aprons) {
     const paved = points.map(toWorld);
-    areas.push({ points: paved, y: high + y, surface, colour, wear, ...(edge && { edge }) });
+    areas.push({
+      points: paved,
+      y: high + y,
+      surface,
+      colour,
+      wear,
+      ...(edge !== undefined && { edge }),
+      ...(seed !== undefined && { seed }),
+      ...(across !== undefined && { turn: across }),
+      ...(group !== undefined && { group }),
+    });
     level(cleanOutline(paved), high + y);
   }
   // a way follows the land from a door to the street, and lies under what is laid level
