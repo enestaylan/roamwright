@@ -25,7 +25,7 @@ import { paint } from '../builder/stuff.js';
 import { facePut, ROUND_TOWER } from './house-kit-frame.js';
 import { roundTowerOpenings, towerOpenings } from './drum-openings.js';
 
-/** Colors (sRGB) where neither the part, the place nor the style says. */
+/** The colors (sRGB) of a wall and a roof where neither the part, the place nor the style says. */
 export const PLAIN_WALL = 0xcabfa6,
   PLAIN_ROOF = 0x7a4a38;
 /** Metres a far wall goes on under the floor, so that no slope shows beneath it. */

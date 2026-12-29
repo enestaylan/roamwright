@@ -8,7 +8,14 @@
  * Ship's frame: bow to -z, starboard +x. Blade geometry lies along +x with thin thickness in y and wide blade face in z, so
  * intrinsic `'YZX'` Euler `(feather, ry, -dip)` feathers flat at `feather = 0` and squares vertical at `feather = pi/2`.
  *
+ * ```js
+ * const spec = SHIP_PRESETS.galley,
+ *   [port] = oarPorts(spec, shipLines(spec));
+ * const place = oarMatrix(port, oarPose(port, 1.2)); // of that oar, at a moment of the stroke
+ * ```
+ *
  * @level part
+ * @need a galley's oars that pull together, trail or lie shipped
  * @module
  */
 import * as THREE from 'three';

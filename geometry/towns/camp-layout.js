@@ -4,7 +4,16 @@
  * Re-exports all camp primitives (`buildTentLines`, `buildWagonLine`, `buildCampRampart`, etc.) so consumers
  * import every camp builder from this module. Worker-safe (no Three.js imports).
  *
+ * ```js
+ * const tents = [];
+ * await buildScatterCamp({
+ *   ...{ grounds: [{ x: 0, z: 0, rx: 30, rz: 20, n: 18 }], random: mulberry32(31), looks: 3 },
+ *   onShelter: (x, z, yaw, look) => tents.push({ x, z, yaw, look }), // which of three looks each has
+ * });
+ * ```
+ *
  * @level place
+ * @need a camp's tents laid out: a ring, an army's rows or a scattered crowd of shelters
  * @module
  */
 

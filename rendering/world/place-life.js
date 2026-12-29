@@ -55,8 +55,12 @@ export function createPlaceLife({ hour = 12, crowds, outdoors, houses = [], post
       createPlacePeople({ free, waitsFor: line?.isDriven, isRaining, ...options, hour }),
     );
     const behind = housePosts(houses),
-      working = [...posts, ...(behind.length ? [{ posts: behind, seed: 5, seen: HOUSE_SEEN }] : [])].map(
-        ({ seen = POSTS_SEEN, ...told }) => ({ ...createPosts({ heightAt: groundAt, free, hour, ...told }), seen }),
+      working = [...posts, ...(behind.length ? [{ posts: behind, seed: 5, seen: HOUSE_SEEN, inRooms: true }] : [])].map(
+        ({ seen = POSTS_SEEN, inRooms = false, ...told }) => ({
+          ...createPosts({ heightAt: groundAt, free, hour, ...told }),
+          seen,
+          inRooms,
+        }), // (the rooms' lamps light who is behind a counter)
       );
     return [
       ...everybody,

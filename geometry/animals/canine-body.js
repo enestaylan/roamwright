@@ -2,7 +2,13 @@
  * A canine (rendering/animals/animal-canine-figure.js puts it on its skeleton): its body sculpted as one skin from its build (canine-anatomy.js), and what
  * is laid on it: its eyes, ears, teeth and claws, and the locks of a long coat. Arithmetic only, so a pool's workers can build it ahead of need.
  *
+ * ```js
+ * const [far, near] = atOnce(canineWork({ breed: 'hound', c1: 0x8a6a48 }));
+ * const shape = geometryOf(near);
+ * ```
+ *
  * @level part
+ * @need the body of a dog, a wolf or a fox made on a worker, near and far
  * @module
  */
 

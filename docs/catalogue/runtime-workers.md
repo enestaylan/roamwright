@@ -1,0 +1,120 @@
+---
+title: runtime/workers
+---
+
+# runtime/workers
+
+<!-- Made from the comments of the modules by scripts/catalogue.mjs (`make docs`): change it there. -->
+
+Every module of `runtime/workers/`, each once: what a world can take, with its smallest example and the parts that only it is made of; then the others. [All needs](README.md).
+
+## A land of a million points baked in seconds, with its wear, its horizon and its woods each on a core of its own
+
+`bakeLandInOrder` of `runtime/workers/land-shaping.js` ([Groups and places](place.md)). The order a land's ground is baked in, so that every core has work from the first row to the last: its rows and those of its further sheet on all workers, then the wear of its hills on one while the others let their rows go, then the horizon's angles on one and its open country on another while the page works out the normals. Each stage is a job of a pool's worker, or done here where there is no pool or the job is refused (`land-bake.js`); the land says what each of them is.
+
+```js
+import { bakeLandInOrder } from 'roamwright/runtime/workers/land-shaping.js';
+
+const heights = new Float32Array(64 * 64),
+  onPage = { rowsOnPool: async () => false, rowsOnPage: async (rows, bake) => bake(0, rows), stage: async (job, input, here) => here() };
+await bakeLandInOrder(onPage, {
+  rows: [{ job: 'rows', input: {}, rows: 64, grids: [heights], bake: (from, to) => heights.fill(12, from * 64, to * 64) }],
+  wear: { job: 'wear', input: { heights }, here: () => heights, into: heights },
+});
+```
+
+**Gives back:** Once every grid is whole and the workers have let go.
+
+## A land's ground baked on every core
+
+`createLandBake` of `runtime/workers/land-bake.js` ([Parts](part.md)). Baking a land's ground on every core. A bake is rows of arithmetic over noise, each row worked out from the land's layout alone: the rows are handed to a pool's workers a band at a time, whichever worker is free taking the next, and each band is put in its place as it comes back (`grid-rows.js`). The numbers are the same to the last bit whoever works them out, so where there are no workers, or one fails, the page bakes the rows itself, a few between two frames. Whole-grid stages that follow the rows (rain's wear, horizon angles) go to one worker the same way, and the finished grids are kept between visits (`grid-cache.js`).
+
+```js
+import { createLandBake } from 'roamwright/runtime/workers/land-bake.js';
+
+const bake = createLandBake({ pool, yieldFrame: () => new Promise(requestAnimationFrame) });
+```
+
+## A large mesh sent to the graphics card over several frames
+
+`createHandOver` of `runtime/workers/hand-over.js` ([Parts](part.md)). Hands buffers to the graphics card a part at a time, so that a large mesh that has just been built does not hold the frame that first draws it.
+
+```js
+import { createHandOver } from 'roamwright/runtime/workers/hand-over.js';
+
+const handOver = createHandOver({ painted: () => new Promise(requestAnimationFrame), frameShare: () => 2e6 });
+```
+
+**Gives back:** The share, in bytes: `frameShare()` is all of it, `shareLeft()` what is left, `frameFull()` whether none is; `countHanded(bytes)` takes from it, `nextShare(paint)` promises the next frame's, and `frameDrawn()`, after each frame, gives it. The work: `handToCard(roots, signal)` promises when all of `roots` is on the card; `paced(steps, signal)` runs a generator that yields the bytes it wrote at each step, a share a frame, and `drain(steps, signal)` runs one to its end at once. `heldBytes(geometry)` is what a geometry has still to hand over, `hasPending()` whether any work waits, `anyFrameDrawn()` whether a frame has been drawn yet, and `framesDrawn()` how many, for work worth doing once a drawn frame and not at every step of the world. **Shown by:** [from-map.js](../../examples/from-map.js).
+
+## A worker that does named jobs for the page
+
+`attachWorker` of `runtime/workers/worker.js` ([Matter and motion](matter.md)). Handle named jobs on the worker side of the Roamwright pool protocol.
+
+```js
+import { attachWorker } from 'roamwright/runtime/workers/worker.js';
+
+attachWorker({ port: self, jobs: { double: ({ value }) => value * 2 } });
+```
+
+**Shown by:** [bilkent/worker.js](../../examples/bilkent/worker.js), [istanbul-1580/worker.js](../../examples/istanbul-1580/worker.js).
+
+## Rows of a grid baked on a worker and put back in their place
+
+`cutRows` of `runtime/workers/grid-rows.js` ([Matter and motion](matter.md)). Rows of baked grids, cut out to be sent from a worker and put back in their place on the page. A grid is a typed array of `rows` rows, with any number of values to a row (a height, three of a normal, four of a cover).
+
+```js
+import { cutRows, pasteRows } from 'roamwright/runtime/workers/grid-rows.js';
+
+const heights = new Float32Array(65 * 65),
+  band = cutRows([heights], 65, 0, 8); // on the worker
+pasteRows([heights], 65, 0, band); // on the page
+```
+
+## Slow sums kept in the browser between visits
+
+`createGridCache` of `runtime/workers/grid-cache.js` ([A page](page.md)). Keeps grids of numbers that take long to work out (heights, wear, shade) in the browser between visits, and throws them away when the code that made them changes.
+
+```js
+import { createGridCache } from 'roamwright/runtime/workers/grid-cache.js';
+
+const grids = createGridCache({ database: 'haven', store: 'grids', revisions: { heights: 'a1' }, hintPrefix: 'haven:grid:' });
+console.log(grids.hasKept('heights')); // false on a first visit: work them out, then `keep` them
+```
+
+**Gives back:** `hasKept(name)` answers at once; `takeKept(name, arrays)` fills the arrays and tells whether it could; `keep` stores them. None of them throws where the browser refuses storage.
+
+## Something slow made only once, whoever asks
+
+`createOnceEach` of `runtime/workers/once-each.js` ([Parts](part.md)). What takes long to make, made once for each thing it is asked of, however many ask: the skins of a kind, a carved block, a map.
+
+```js
+import { createOnceEach } from 'roamwright/runtime/workers/once-each.js';
+
+const skinsOf = createOnceEach(async kind => [kind, 'made in a worker']);
+skinsOf('moth') === skinsOf('moth'); // true: one order, one promise
+```
+
+**Gives back:** Gives what was made. What is asked for is a word, or a row of plain values: two rows that hold the same are one.
+
+## Work done on other threads, so that the picture never waits
+
+`createPool` of `runtime/workers/pool.js` ([A world](world.md)). Schedule jobs across workers, prepare per-worker data and release idle workers.
+
+```js
+import { createPool } from 'roamwright/runtime/workers/pool.js';
+
+const pool = createPool({ createWorker: () => new Worker(new URL('./worker.js', import.meta.url), { type: 'module' }) });
+// const { positions } = await pool.run('hill', { seed: 7 });
+```
+
+**Shown by:** [from-map.js](../../examples/from-map.js).
+
+## Public, without an example yet
+
+- `runtime/workers/figure-orders.js`: People's bodies ordered from a worker pool ahead of need: building one is pure arithmetic (geometry/people/figure-body.js), the largest a page would do in a frame when someone first comes into sight.
+- `runtime/workers/region-pass-lay.js`: The page's side of the places whose builders run whole as one pass (`createRegionPass`): it asks a pool for a pass, on a worker where there are workers and on the page where none answers, and lays what comes back.
+- `runtime/workers/region-pass.js`: A place's builders run whole as one pass, on a worker of a pool or on the page, and what they make is handed back as plain data (structured-clone safe) for the page to lay (`createRegionPasses`).
+- `runtime/workers/run-here.js`: Work that a pool of workers would do, done on the page.
+- `runtime/workers/withdrawable-task.js`: One long piece of work shared by everybody who asks for it while it runs, which can be called off when nobody wants it any more.
+- `runtime/workers/worker-imports.js`: Lets the workers of a page without a bundler load modules that name others as the page's import map does (`three`), since the map does not reach into a worker, and lets them all start at once, whatever they are made of.

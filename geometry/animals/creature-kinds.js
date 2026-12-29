@@ -47,7 +47,10 @@ const GRAZER = {
   coat: { part: coat },
 };
 
-/** @type {Object<string, CreatureRow>} The kinds the engine has. */
+/**
+ * The kinds the engine has.
+ * @type {Object<string, CreatureRow>}
+ */
 export const CREATURES = Object.freeze({
   grazer: { title: 'horned grazer', recipe: { ...GRAZER, horns: { part: horns, on: 'head.brow', long: 0.42 } } },
   prowler: { title: 'prowler', build: PROWLER, moves: LIMBED_MANNERS.prowler },

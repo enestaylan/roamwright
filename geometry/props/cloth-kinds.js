@@ -22,7 +22,10 @@ const LINE = { part: rope, on: 'poles.tops.0', joins: 'poles.tops.1' },
   ],
   GEAR = [0x7a2f28, 0x3f5a6a, 0xb08d4a, 0x5a6a44];
 
-/** @type {Object<string, { title: string, usual?: object, recipe: object }>} Banners, flags, curtains, lines, canopies, nets, ropes and what is wrapped, by name. */
+/**
+ * Banners, flags, curtains, lines, canopies, nets, ropes and what is wrapped, by name.
+ * @type {Object<string, { title: string, usual?: object, recipe: object }>}
+ */
 export const CLOTH = {
   tassel: { title: 'Tassel', recipe: { hair: { part: tassel } } },
   banner: {

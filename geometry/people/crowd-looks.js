@@ -2,7 +2,13 @@
  * How the people of a crowd look, as rows a world adds its own to: their clothes, what they wear and carry over them, and the skins
  * and hair they are dyed with. Which kind of crowd wears which look is in motion/crowds/crowd-kinds.js.
  *
+ * ```js
+ * const [[, walker]] = DEFAULT_CROWD_LOOKS;
+ * const looks = [...DEFAULT_CROWD_LOOKS, ['smoker', { ...walker, item: 'pipe' }]]; // a row of a world's own beside the engine's
+ * ```
+ *
  * @level whole
+ * @need the clothes, skins and hair a crowd is made of, to add my own to
  * @module
  */
 

@@ -3,7 +3,12 @@
  * (rendering/bodies/crowd-motion.js `serpentMotion`), or laid along a path of its own that never moves. Rows of overlapping scales on its back,
  * one wide shield after another under it, a head of large plates with its jaw line, and a forked tongue.
  *
+ * ```js
+ * const cobra = geometryOf(serpentBody(SNAKES.cobra)); // one long; its size is how long it is drawn
+ * ```
+ *
  * @level whole
+ * @need a cobra, a viper or a slim quick snake that lies along any path
  * @module
  */
 

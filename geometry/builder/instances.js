@@ -2,7 +2,20 @@
  * Copies of one model: the arrays that say where each stands and its tint, filled on a worker of the pool or on the page
  * (instanceArrays, putInstance), and the instanced meshes the page draws from them (instancedMesh, instancedTwin).
  *
+ * ```js
+ * const stones = placeInstances({
+ *   geometry,
+ *   material,
+ *   capacity: 1000,
+ *   place: put => {
+ *     for (let i = 0; i < 1000; i++) put(new THREE.Matrix4().makeTranslation(i % 40, 0, Math.floor(i / 40)), 0x9a948a);
+ *   },
+ * });
+ * scene.add(stones);
+ * ```
+ *
  * @level matter
+ * @need a thousand copies of one model in a single draw
  * @module
  */
 
@@ -187,9 +200,11 @@ function* drawAsFamilyWork(mesh) {
   return mesh;
 }
 
-// Copies of one unit shape gathered as a builder gathers its parts (add(shape, colour, matrix), as GB's add, at the builder's origin
-// ox, oy, oz), then drawn as one instanced mesh: thousands of small stones that would be one mesh of their own vertices are one
-// shape and a matrix and a colour to each, a fortieth of the bytes to hand to the card, and as many triangles drawn.
+/**
+ * Copies of one unit shape gathered as a builder gathers its parts (add(shape, colour, matrix), as GB's add, at the builder's origin
+ * ox, oy, oz), then drawn as one instanced mesh: thousands of small stones that would be one mesh of their own vertices are one
+ * shape and a matrix and a colour to each, a fortieth of the bytes to hand to the card, and as many triangles drawn.
+ */
 class Copies {
   constructor(shape) {
     this.shape = shape;

@@ -105,6 +105,7 @@ function buildFarHead(body, look, hair, set, lod) {
       // where no hair is left it is the face itself; a crowd's hair and skin are mixed as they are drawn (rendering/people/crowd-own-shader.js)
       colourAt: (i, lock, cover) => (look.dyed && cover ? lock : tint[i].map((v, k) => lerp(v, lock[k], cover))),
       bonesAt: twoBones,
+      skinWay: i => facingAt(net, out, i, _n),
     });
   }
   for (const side of [1, -1]) {
