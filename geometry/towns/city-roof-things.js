@@ -58,7 +58,7 @@ function cooler(work, pick) {
   if (level !== LEVEL.near) return;
   walls.use(SURFACE.paint, BLACK, 0.5, dress.seed);
   for (let i = 0; i < 7; i++)
-    walls.panel(-half + 0.08, 0.3 + (i * (high - 0.2)) / 7, half - 0.08, 0.3 + ((i + 0.55) * (high - 0.2)) / 7, deep + 0.004);
+    walls.panel(-half + 0.08, 0.3 + (i * (high - 0.2)) / 7, half - 0.08, 0.3 + ((i + 0.55) * (high - 0.2)) / 7, deep + 0.012);
   const fans = half > 1 ? [-half / 2, half / 2] : [0];
   for (const u of fans) {
     walls.use(SURFACE.metal, GREY, 0.6, dress.seed);

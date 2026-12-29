@@ -77,7 +77,7 @@ function stairFoot(faces, { from, u, out, down, band, below }) {
       sheet(-down, up);
       if (!isBanded) return;
       faces.use(SURFACE.tile, band, wear, 5);
-      sheet(...stripe, 0.004);
+      sheet(...stripe, 0.012);
     };
   faces.use(SURFACE.concrete, CONCRETE, 0.6);
   faces.slab([from, end], [-down - 0.02, -down], [-out, out], SIDE.top);

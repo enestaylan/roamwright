@@ -266,7 +266,7 @@ export const showerRow = definePart(
         dark = metalBench(builder, own, drain);
       for (let i = 0; i <= showers; i++) {
         const x = -wide / 2 + i * each;
-        plate([x, 0, deep - 0.02], [x, high, deep - 0.02], 0.045, 0.045);
+        plate([x, 0, deep - 0.02], [x, high + 0.008, deep - 0.02], 0.045, 0.045); // a little over the wall it holds
       }
       for (const x of spots) {
         tube(
