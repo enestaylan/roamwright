@@ -29,7 +29,7 @@ const EAST = Math.PI / 2,
     [17.8, 51.7],
   ],
   HUMANITIES = ['FACULTY OF HUMANITIES\nAND LETTERS', 'İNSANİ BİLİMLER\nVE EDEBİYAT FAKÜLTESİ'],
-  ECONOMICS = ['FACULTY OF ECONOMICS,\nADMINISTRATIVE AND SOCIAL SCIENCES', 'İKTİSADİ, İDARİ VE SOSYAL BİLİMLER\nFAKÜLTESİ'];
+  ECONOMICS = ['FACULTY OF ECONOMICS\nADMINISTRATIVE AND SOCIAL SCIENCES', 'İKTİSADİ, İDARİ VE SOSYAL BİLİMLER\nFAKÜLTESİ'];
 
 // The terrace has the same pair one above the other on the splayed wall, both in brass.
 const faculty = ([english, turkish], place, y, wide, high, metal, color) => {
@@ -53,8 +53,8 @@ export const entrances = {
     ...atDoor([34.2, -22.7, 0], { lamps: false }),
     ...atDoor([22.1, 53.05, 0], { wide: 5, y: 3.9, lamps: false }),
     ...atDoor([82.7, 43.1, EAST], { wide: 2.5, y: 3.9, lamps: false }),
-    faculty(HUMANITIES, [-3.35, -35.65, WEST], 3.83, 3.25, 1.05, 0xc5c5c8, 0x494949),
-    faculty(ECONOMICS, [-3.35, -30.93, WEST], 3.83, 3.64, 1.05, 0x84909c, 0xffffff),
+    faculty(HUMANITIES, [-3.35, -35.65, WEST], 3.83, 3, 1, 0x857e76, BRASS),
+    faculty(ECONOMICS, [-3.35, -30.93, WEST], 3.83, 3, 1, 0x817d79, 0xffffff),
     { thing: 'wallName', letters: { text: 'H', high: 0.34, out: 0.025, color: INK }, y: 3.66, places: [[-3.35, -37.7, WEST]] },
     { thing: 'wallName', letters: { text: 'A', high: 0.34, out: 0.025, color: SILVER }, y: 3.66, places: [[-3.35, -28.6, WEST]] },
     faculty(ECONOMICS, TERRACE, 2.95, 2.97, 0.96, 0x726c65, BRASS),
@@ -63,7 +63,7 @@ export const entrances = {
     { thing: 'wallName', letters: { text: 'H', high: 0.26, out: 0.02, color: BRASS }, y: 2.52, places: [[35.86, -22.22, 0]] },
     {
       thing: 'roomSign',
-      plate: { from: 0, wide: 5.26, high: 0.96, thick: 0.14, band: 0.5, color: 0x7a7b7d, second: 0x7a7b7d },
+      plate: { from: 0, wide: 5, high: 1, thick: 0.14, band: 0.5, color: 0x7a7b7d, second: 0x7a7b7d },
       name: { text: 'İŞLETME FAKÜLTESİ', high: 0.18, color: SILVER },
       under: { text: 'FACULTY OF BUSINESS ADMINISTRATION', high: 0.18, fit: 4.94, color: SILVER },
       y: 6.81,
@@ -136,7 +136,9 @@ export const entrances = {
     {
       outline: [
         [-20, -31.4],
-        [-8.15, -31.4],
+        [-9.38, -31.4],
+        [-9.38, -38],
+        [-8.15, -38],
         [-8.15, -26],
         [-20, -26],
       ],
@@ -157,7 +159,62 @@ export const entrances = {
       surface: 'flags',
       colour: 0xa3a4a6,
     },
+    {
+      outline: [
+        [30.4, -17.4],
+        [38, -17.4],
+        [38, -15.9],
+        [30.4, -15.9],
+      ],
+      y: -0.42,
+      surface: 'flags',
+      colour: 0xa3a4a6,
+    },
+    {
+      outline: [
+        [85.9, 40.4],
+        [86.4, 40.4],
+        [86.4, 45.8],
+        [85.9, 45.8],
+      ],
+      y: 3.6,
+      surface: 'flags',
+      colour: 0xb6b4b5,
+    },
     { outline: SOUTH, y: 3.9, ...STEP },
+    {
+      outline: [
+        [10.2, 53.25],
+        [12, 53.25],
+        [12, 57.8],
+        [10.2, 57.8],
+      ],
+      y: 3.48,
+      surface: 'flags',
+      colour: 0xd9dadd,
+    },
+    {
+      outline: [
+        [82.4, 51],
+        [85, 51],
+        [85, 52.8],
+        [82.4, 52.8],
+      ],
+      y: 3.6,
+      surface: 'flags',
+      colour: 0xb6b4b5,
+    },
+    {
+      outline: [
+        [82.4, 46.02],
+        [82.73, 45.65],
+        [85.1, 45.65],
+        [85.1, 46.6],
+        [82.4, 46.6],
+      ],
+      y: 3.9,
+      ...STEP,
+    },
     {
       outline: [
         [15, 56.95],
@@ -169,6 +226,11 @@ export const entrances = {
       surface: 'flags',
       colour: 0xd9dadd,
     },
+  ],
+  // The access guide records both ramps. The lengths and the exact turns at their feet are inferred.
+  ramps: [
+    { from: [12, 54.1], to: [17.8, 54.1], width: 1.6, y0: 3.48, y1: 3.9, rail: { colour: 0x77787a }, ...STEP },
+    { from: [83.25, 51], to: [83.25, 46.6], width: 1.6, y0: 3.6, y1: 3.9, rail: { colour: 0xc3c3c4 }, ...STEP },
   ],
   flights: [
     {

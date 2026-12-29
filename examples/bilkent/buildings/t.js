@@ -340,11 +340,11 @@ const beds = [-59, -56.7, -54.4],
                 wall: GREY,
                 columns: { at: [[-13.6, -47.3], [-8.4, -47.3], [-3.4, -47.3]], wide: 0.45, round: true, surface: 'concrete', colour: 0xb5b2aa }, // prettier-ignore
                 doors: [
-                  { at: [-12.5, -38.2], wide: 1.5, high: 2.4, leaves: 2, name: 'west main', glazed: { wide: 9, high: 3.4, across: [1, 1.5, 1, 1.5, 1, 1.5, 1], up: [2.4, 1], doors: [0.206, 0.5, 0.794] } }, // prettier-ignore
+                  { at: [-13.6, -38.2], wide: 1.5, high: 2.4, leaves: 2, name: 'west main', glazed: { wide: 8, high: 3.4, across: [0.875, 1.5, 0.875, 1.5, 0.875, 1.5, 0.875], up: [2.4, 1], doors: [0.203125, 0.5, 0.796875] } }, // prettier-ignore
                   { at: [0.5, -43], wide: 3.2, high: 2.8, kind: 'open', name: 'into A' },
                 ],
                 things: [
-                  { thing: 'doormat', wide: 7.4, deep: 1.3, places: [[-12.5, -39.4]] },
+                  { thing: 'doormat', wide: 7.4, deep: 1.3, places: [[-13.6, -39.4]] },
                   ...studyTables(SEAT_BLUE, [-5.6, -40.6], [-2.6, -40.6]),
                   { thing: 'roundTable', wide: 0.9, high: 0.45, places: [[-16.4, -45.4], [-6, -44.8]] }, // prettier-ignore
                   ...[[-16.4, -45.4], [-6, -44.8]].map(middle => seatedRound('tubChair', middle, 3, 1.05, { cloth: 0x8b8f92 })), // prettier-ignore
@@ -436,7 +436,7 @@ export const around = {
     { thing: 'climber', wide: 5.6, high: 9.6, top: 0.55, y: -2.05, places: [[-25.5, -41, -QUARTER]] },
     { thing: 'climber', wide: 2.9, high: 8.6, top: 0.3, y: -3.1, seed: 4, places: [[-27.9, -71.8, -QUARTER]] },
     ...atDoor([-27.9, -64.2, -QUARTER], { y: -3, lamps: false }),
-    ...atDoor([-12.5, -38.2, 0], { wide: 7, lamps: false }),
+    ...atDoor([-13.6, -38.2, 0], { wide: 7, lamps: false }),
     // the porch of the health centre, white, with its name in red
     {
       thing: 'doorCanopy',
@@ -479,7 +479,7 @@ export const around = {
     // the deep dark roof over the door in the corner of T and A
     {
       thing: 'doorCanopy',
-      wide: 9.4,
+      wide: 8.4,
       deep: 2,
       high: 3.6,
       thick: 0.55,
@@ -488,17 +488,17 @@ export const around = {
       broad: 0.45,
       lamps: 6,
       color: 0x4b4640,
-      places: [[-12.5, -38.2, 0]],
+      places: [[-13.6, -38.2, 0]],
     },
   ],
   // paved before the café, under its lean-to, and before the health centre
   aprons: [
     {
       outline: [
-        [-17.2, -38.2],
-        [-7.8, -38.2],
-        [-7.8, -36.2],
-        [-17.2, -36.2],
+        [-17.8, -38.2],
+        [-9.4, -38.2],
+        [-9.4, -36.2],
+        [-17.8, -36.2],
       ],
       y: 0,
       surface: 'granite',
@@ -528,8 +528,8 @@ export const around = {
   flights: [
     { from: [-33.2, -48.4], to: [-31.8, -48.4], y0: -2.2, y1: -3, width: 8, steps: 5, colour: 0x9b978f }, // the square lies higher than the café
     {
-      from: [-12.5, -31.4],
-      to: [-12.5, -36.2],
+      from: [-13.6, -31.4],
+      to: [-13.6, -36.2],
       y0: -2.24,
       y1: 0,
       width: 6,

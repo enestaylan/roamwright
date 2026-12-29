@@ -14,13 +14,16 @@ import { EYE, goTo, visit } from './visit-building.js';
 test('the four faculty approaches and the return to T meet their treads at both ends', () => {
   const ground = campusGround(plans),
     land = layCountry(ground),
+    faults = [],
     near = (x, z, y) => {
       const actual = land.heightAt(x, z);
-      assert.ok(Math.abs(y - actual) < 0.06, `at ${x}, ${z} expected ${y}, got ${actual}`);
+      if (!(Math.abs(y - actual) < 0.06)) faults.push({ x, z, y, actual });
     },
-    fronts = groundAround(plan, around).flights,
+    approaches = groundAround(plan, around).flights,
+    fronts = approaches.filter(f => !f.isRamp),
     west = fronts.find(f => f.steps === 16);
   assert.equal(fronts.length, 4);
+  assert.equal(approaches.length, 6);
   assert.ok(fronts.every(flight => flight.rail && flight.cheeks));
   assert.equal(west.width, 10);
   assert.deepEqual(west.rail.at, [0.5]);
@@ -31,7 +34,8 @@ test('the four faculty approaches and the return to T meet their treads at both 
     y0,
     y1,
     steps,
-  } of [...fronts, corner]) {
+    isRamp,
+  } of [...approaches, corner]) {
     const length = Math.hypot(a - x, b - z),
       dx = (a - x) / length,
       dz = (b - z) / length;
@@ -42,7 +46,8 @@ test('the four faculty approaches and the return to T meet their treads at both 
     for (const side of [-0.75, 0.75]) {
       const sample = (d, y) => near(x + dx * d - dz * side, z + dz * d + dx * side, y);
       sample(-0.22, y0);
-      for (let step = 1; step <= steps; step++) sample(((step - 0.5) * length) / steps, y0 + ((y1 - y0) * step) / steps);
+      if (isRamp) for (const u of [0.1, 0.5, 0.9]) sample(length * u, y0 + (y1 - y0) * u);
+      else for (let step = 1; step <= steps; step++) sample(((step - 0.5) * length) / steps, y0 + ((y1 - y0) * step) / steps);
       sample(length + 0.22, y1);
     }
   }
@@ -52,6 +57,7 @@ test('the four faculty approaches and the return to T meet their treads at both 
     [11.8, 120.2],
   ])
     near(x, z, west.y0);
+  assert.deepEqual(faults, []);
 });
 
 test('the landings have room to walk under each porch and back through its moving leaves', () => {
