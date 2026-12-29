@@ -69,7 +69,7 @@ import { createUpscale, sizeUpscale } from './post-upscale.js';
  * @typedef {object} PostGrade
  * @property {{ value: number }} uVig - The vignette's strength.
  * @property {{ value: number }} uSat - The saturation.
- * @property {{ value: number }} uOpen - How many times over the deepest shade is lifted.
+ * @property {{ value: number }} [uOpen] - How many times over the deepest shade is lifted, for grades with daylight lift.
  * @property {{ value: number }} uTime - Seconds, for the grade's dither.
  * @property {{ value: number }} uGraded - 1 while post-processing is on: the names are then graded here as the picture is;
  *   else as the canvas does.

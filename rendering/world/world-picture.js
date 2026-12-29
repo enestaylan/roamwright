@@ -138,7 +138,7 @@ export function createWorldPicture({
     },
     draw(seconds) {
       if (post.final) post.final.uniforms.uAO.value = corners;
-      pipeline.grade.uOpen.value = (look.open ?? 0) * env.day; // the night stays dark
+      if (pipeline.grade.uOpen) pipeline.grade.uOpen.value = look.open * env.day; // the night stays dark
       page.frame++;
       page.elapsed += seconds;
       drawFrame(seconds);

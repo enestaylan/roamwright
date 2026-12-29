@@ -26,11 +26,16 @@ export function createGrade(look) {
   return {
     uVig: { value: look.vignette },
     uSat: { value: look.saturation },
-    uOpen: { value: look.open ?? 0 },
+    ...(look.open && { uOpen: { value: look.open } }),
     uTime: { value: 0 },
     uGraded: { value: 0 },
     uScreenPx: { value: new THREE.Vector2(1, 1) },
   };
+}
+
+// The passes share the grade with the labels, apart from the labels’ screen size and on/off switch.
+function passGrade({ uVig, uSat, uOpen, uTime }) {
+  return { uVig, uSat, ...(uOpen && { uOpen }), uTime };
 }
 
 /**
@@ -51,10 +56,7 @@ export function createPresentMaterial(shaders, grade, { upscale = false } = {}) 
       tDepth: { value: null },
       uPx: { value: new THREE.Vector2(1, 1) },
       uSharp: { value: upscale ? FAST_UPSCALE_SHARPEN : STEADY_SHARPEN },
-      uVig: grade.uVig,
-      uSat: grade.uSat,
-      uOpen: grade.uOpen,
-      uTime: grade.uTime,
+      ...passGrade(grade),
     },
   });
 }
@@ -112,10 +114,7 @@ function createFinalMaterial(chain, taa) {
       tDof: { value: dof.target.texture },
       uDof: dof.material.uniforms.uDof,
       uEye: { value: new THREE.Vector3(chain.referenceLogLuminance, chain.adaptationStrength, chain.maxExposureStops) },
-      uVig: grade.uVig,
-      uSat: grade.uSat,
-      uOpen: grade.uOpen,
-      uTime: grade.uTime,
+      ...passGrade(grade),
       ...chain.temporalAA.taaUniforms,
     },
   });

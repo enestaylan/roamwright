@@ -111,6 +111,13 @@ function drawFrame({ pipeline, recorder }) {
   return recorder.log.filter(entry => entry !== '?' && entry !== '>?');
 }
 
+test('the default grade omits the daylight control from labels and post passes', () => {
+  const { pipeline } = makeChain();
+  pipeline.setPost(true, 0, true);
+  assert.ok(!('uOpen' in pipeline.grade));
+  for (const [material] of pipeline.postMaterials()) assert.ok(!('uOpen' in material.uniforms));
+});
+
 test('the daylight lift follows one control when the picture changes quality', () => {
   const { pipeline } = makeChain({ grade: { open: 1.8 } });
   pipeline.setPost(true, 0, false);
