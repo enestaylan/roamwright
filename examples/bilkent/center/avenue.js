@@ -14,6 +14,7 @@ import { signalCrossings } from './junctions.js';
 const WALK = { surface: 'asphalt', colour: 0xada9a8, wear: 0.19 },
   HILL = { surface: 'flags', colour: 0xf7f6ef, wear: 0.54, seed: 5 },
   LIP = { side: 'right', width: 0.12, rise: 0.09, colour: 0xbebcb5, nose: 0.018, wear: 0.48 },
+  WALL = { ...LIP, width: 0.24, rise: 0.22, colour: 0xf4f3ed, nose: 0.035 },
   STONE = { kerbColour: 0xc6c3bb, kerbNose: 0.025, edge: LIP },
   ASPHALT = { colour: 0xc3c1bc, wear: 0.47 },
   SLABS = { surface: 'flags', colour: 0xb5b3b2, wear: 0.45, seed: 1 },
@@ -139,6 +140,17 @@ function avenueSurface(roads, asphalt) {
   ];
 }
 
+// The white wall above the wooded slope stops short of the zebra and starts again beyond the bus stop.
+function hillWalk(line, kerb, west, inMiddle) {
+  const offset = kerb + 1,
+    strip = { line, at: [offset], width: 2 + 2 * LIP.width, ...HILL },
+    edgeAt = z => (z < -340 || z > -155 ? LIP : z < -239 || z > -216 ? WALL : null);
+  return (west ? [LIP, WALL, null] : [LIP]).flatMap(edge => {
+    const gaps = roadGaps(line, offset, (x, z) => (west && edgeAt(z) !== edge) || inMiddle(x, z));
+    return roadMarks([{ ...strip, gaps }]).map(row => ({ ...row, ...STONE, edge, group: 'paving', follows: true }));
+  });
+}
+
 /**
  * @param {object[]} roads The roads on the map, as laid.
  * @returns {object[]} The paving outside the two campuses.
@@ -159,22 +171,20 @@ function avenueWalks(roads) {
   const walks = roads.flatMap(road => {
     const { leg, arm, name, isOneWay, line, width } = road;
     if ((!leg && !arm && !name) || leg === 'circle') return [];
+    if (road.hill) return hillWalk(line, width / 2, leg === 'back', inMiddle);
     // East of the lights one row of flags lies between the kerb and the ribs, two beyond them.
     const east = leg === 'south' || leg === 'north',
       kerb = width / 2,
-      rows = road.hill
-        ? // Four full flags between stones. The road has its own kerb.
-          [{ line, at: [kerb + 1], width: 2 + 2 * LIP.width, ...HILL }]
-        : east
-          ? [
-              // The flag bond starts at the strip centre. The road cuts off the inward half of the first pair.
-              { line, at: [kerb, kerb + 1.2], width: 0.9, ...SLABS },
-              { line, at: [kerb + 0.6], width: 0.3, ...GUIDE },
-              { line, at: [kerb + 1.7], width: 0.1, surface: 'granite', colour: 0xa8a5a3, wear: 0.5 },
-            ]
-          : [{ line, at: isOneWay ? [kerb + 1] : [kerb + 1, -kerb - 1], width: 2.08, ...WALK }],
+      rows = east
+        ? [
+            // The flag bond starts at the strip centre. The road cuts off the inward half of the first pair.
+            { line, at: [kerb, kerb + 1.2], width: 0.9, ...SLABS },
+            { line, at: [kerb + 0.6], width: 0.3, ...GUIDE },
+            { line, at: [kerb + 1.7], width: 0.1, surface: 'granite', colour: 0xa8a5a3, wear: 0.5 },
+          ]
+        : [{ line, at: isOneWay ? [kerb + 1] : [kerb + 1, -kerb - 1], width: 2.08, ...WALK }],
       gaps = roadGaps(line, kerb + 1, inMiddle);
-    return roadMarks(rows.map(row => ({ ...row, gaps }))).map(row => ({ ...row, ...(road.hill && STONE), group: 'paving', follows: true }));
+    return roadMarks(rows.map(row => ({ ...row, gaps }))).map(row => ({ ...row, group: 'paving', follows: true }));
   });
   // The zebras carry on across the reservation. Leave the noses long enough for the two posts beside each one.
   const islands = [
