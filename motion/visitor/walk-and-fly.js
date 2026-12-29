@@ -47,6 +47,8 @@ export const VISITOR_PACE = Object.freeze({
   run: 7,
   fly: 24,
   flyFast: 70,
+  flyRoom: 4.5, // within a building, and at its door
+  flyRoomFast: 8,
   flightCeiling: 620,
   gravity: 24,
   jumpSpeed: 7.2,
@@ -71,17 +73,19 @@ export const VISITOR_PACE = Object.freeze({
  * @param {object} [options.pace] Settings for `createPlayer` over {@link VISITOR_PACE}.
  * @param {(going: 'fly' | 'walk' | null) => void} [options.onChange] Told whenever the visitor sets off, changes between flying and walking, or ends.
  * @param {(event: KeyboardEvent) => boolean | void} [options.onKey] The page's own keys, heard first; `true` for one it has dealt with.
- * @param {(isTaken: boolean) => void} [options.onMouse] The mouse was taken by the view, or is free again.
+ * @param {(isTaken: boolean, isByBrowser: boolean) => void} [options.onMouse] The mouse was taken by the view, or is free again: `isByBrowser` where
+ *   the browser freed it, which it does at Esc without telling the key, or as its window lost the keyboard.
  * @param {ReturnType<typeof import('../../runtime/pages/stage-view.js').createStageView>} [options.stage] The page as it is seen, on a phone that turns it on its side.
- * @param {((about: { player: object, input: object, spaces: object, eyeHeight: number, fastest: number, host: object }) => object) | null} [options.bird=null] Makes the bird the
- *   visitor is while they fly: `about => createVisitorBird({ ...about, parent: scene })`. V then goes into its head and out, the wheel brings the eye nearer, and X, held, looks about.
+ * @param {((about: { player: object, input: object, spaces: object, eyeHeight: number }) => object) | null} [options.bird=null] Makes the bird the
+ *   visitor is while they fly: `about => createVisitorBird({ ...about, parent: scene })`. The wheel then brings the eye nearer, and X, held, looks about.
  * @param {HTMLElement} [options.root] Where the stick and the buttons are put; the page's body unless given.
  * @param {object} [options.host=globalThis] The browser: its `document`, its window's events and its clock.
  * @returns {{ player: object, bird: object | null, going: () => 'fly' | 'walk' | null, begin: (fly?: boolean) => void, end: () => void,
- *   letGo: () => void, touch: HTMLElement[], arrive: (place: { x: number, z: number }) => void, where: () => { x: number, y: number, z: number, yaw: number },
+ *   letGo: () => void, touch: HTMLElement[], arrive: (place: { x: number, z: number }) => void,
+ *   stand: (place: { x: number, y: number, z: number, yaw?: number, pitch?: number }) => void, where: () => { x: number, y: number, z: number, yaw: number },
  *   update: (seconds: number) => void, dispose: () => void }} `update` moves the visitor and the camera, once a frame; `begin` sets
  *   off from where the camera is, on the wing unless told `false`; `arrive` sets them down in flight before a place, facing it, over
- *   what stands in between; `letGo` drops every key and finger, when the page turns under them; `touch`: the stick and the buttons, for a page that puts
+ *   what stands in between; `stand` puts them on their feet at a place, `y` at their eyes; `letGo` drops every key and finger, when the page turns under them; `touch`: the stick and the buttons, for a page that puts
  *   them among its own; `where` is the visitor, or the camera while nobody goes about.
  */
 export function createWalkAndFly({
@@ -102,9 +106,8 @@ export function createWalkAndFly({
   const { player, input, update, applyCamera, look, liftOff } = createPlayer(spaces, { ...VISITOR_PACE, ...pace });
   const bird =
     makeBird?.({
-      ...{ player, input, spaces, host },
+      ...{ player, input, spaces },
       eyeHeight: pace.eye ?? VISITOR_PACE.eye,
-      fastest: pace.flyFast ?? VISITOR_PACE.flyFast,
     }) ?? null;
   const keys = new Set(),
     reins = createBirdReins({ make: () => bird, keys, isFlying: () => input.fly && going !== null, turn: look });
@@ -184,8 +187,18 @@ export function createWalkAndFly({
     else player.vy = Math.min(0, player.vy);
     become(fly ? 'fly' : 'walk');
   }
+  // On their feet at a place, whatever they were at before.
+  function stand({ x, y, z, yaw = player.yaw, pitch = 0 }) {
+    if (!going) begin(false);
+    else change(false);
+    Object.assign(player, { x, y, z, vx: 0, vy: 0, vz: 0, yaw, pitch, grounded: false });
+    applyCamera(camera);
+  }
+  let isOurs = false; // the mouse was given back here, and not by a press of Esc
   function freeMouse() {
-    if (doc.pointerLockElement === canvas) doc.exitPointerLock();
+    if (doc.pointerLockElement !== canvas) return;
+    isOurs = true;
+    doc.exitPointerLock();
   }
   function end() {
     if (!going) return;
@@ -216,13 +229,15 @@ export function createWalkAndFly({
       const written = event.target?.closest?.('input, textarea, select') || event.ctrlKey || event.metaKey || event.altKey;
       if (written || onKey(event) === true) return true;
       if (event.code === 'KeyF' && !event.repeat) begin(!input.fly);
-      else if (reins.press(event.code)) return true;
       else if (!going && SETS_OFF.has(event.code)) begin();
       return !going;
     },
     joystick: { container: stick, knob, hint },
     flyButtons: { up: rise, down: sink },
-    onPointerLockChange: onMouse,
+    onPointerLockChange(isTaken) {
+      onMouse(isTaken, !isTaken && !isOurs);
+      isOurs = false;
+    },
     ...(stage && { pointerPoint: stage.pointOf, viewportSize: () => ({ width: stage.width(), height: stage.height() }) }),
     host,
   });
@@ -234,6 +249,7 @@ export function createWalkAndFly({
     begin,
     end,
     arrive,
+    stand,
     where,
     touch: [hint, stick, lift],
     letGo() {
