@@ -174,3 +174,12 @@ test('the apron grades into the actual walk across its width and round both corn
   }
   assert.ok(graded > 0);
 });
+
+test('a free-standing stop flag fits the plate to the pole and keeps its collision at the same height', () => {
+  const form = { long: 0, postHeight: 2.64, plateSize: [0.31, 0.4] },
+    { low, high } = built(form),
+    [pole] = stopSolids({ x: 4, z: 3, y: -2, ax: 0, az: 1, nx: -1, nz: 0 }, form);
+  assert.ok(Math.abs(low[2] + 0.31) < 1e-5);
+  assert.ok(Math.abs(high[1] - 2.64) < 1e-5);
+  assert.ok(Math.abs(high[1] - 2 - pole.y1) < 1e-5);
+});

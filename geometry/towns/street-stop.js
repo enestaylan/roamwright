@@ -17,7 +17,7 @@
  * faces.place({ ...frame, y: pad.y });
  * buildStop(faces, form);
  * const solids = stopSolids({ ...frame, y: pad.y }, form);
- * buildStop(faces, { long: 0 }); // a post with a plate
+ * buildStop(faces, { long: 0, postHeight: 2.6, plateSize: [0.3, 0.4] }); // a post with a plate
  * ```
  *
  * @level part
@@ -45,6 +45,8 @@ import { GLOSS, SIDE, SURFACE } from '../builder/city-surface.js';
  * @property {number[]} [paint] The colour of its frame, linear.
  * @property {number[] | null} [cover=null] The colour of its roof, linear, where that is not the frame's.
  * @property {boolean} [post=true] Whether a post with a plate stands at its end: of several shelters in a row only one has it.
+ * @property {number} [postHeight=2.9] Metres from the foot to the cap.
+ * @property {number[]} [plateSize] Width and height of the plate in metres, by default 0.42 by 0.54.
  * @property {number[]} [plate] The colour of the plate on its post, linear.
  */
 
@@ -61,6 +63,8 @@ export const STOP_FORM = Object.freeze({
   paint: Object.freeze([0.03, 0.035, 0.038]),
   cover: null,
   post: true,
+  postHeight: 2.9,
+  plateSize: Object.freeze([0.42, 0.54]),
   plate: Object.freeze([0.03, 0.11, 0.32]),
 });
 
@@ -87,7 +91,7 @@ const PALE = [0.78, 0.78, 0.74],
   ],
   PAD = { surface: 'concrete', colour: 0xb6b3a8, wear: 0.45 },
   BENCH = { high: 0.46, deep: 0.36, from: 0.12, span: 0.58 }, // metres: how high one sits, how deep, and how far from the back
-  POST = { high: 2.9, before: 0.32 }; // how high the post is, and how far before the shelter's end it stands
+  POST_GAP = 0.32; // metres beyond the shelter’s end
 
 /**
  * Where people wait at a stop, in its own frame: along it, and out of its middle to the road, metres.
@@ -277,12 +281,23 @@ export function buildStop(faces, form = {}) {
     { long, deep, high, bench, plate } = whole,
     [end, front] = postOf(whole);
   if (whole.post || !long) {
+    const {
+        postHeight,
+        plateSize: [width, height],
+      } = whole,
+      top = postHeight - 0.08;
     faces.use(SURFACE.metal, whole.paint, 0.35, GLOSS);
-    faces.drum([end, 0, front], POST.high, [0.031, 0.026], 10);
+    faces.drum([end, 0, front], postHeight, [0.031, 0.026], 10);
+    // The turned lip of the plate meets the shaft.
     faces.use(SURFACE.paint, plate, 0.2, seed);
-    faces.slab([end - 0.02, end + 0.02], [POST.high - 0.62, POST.high - 0.08], [front - 0.46, front - 0.04], SIDE.all);
+    faces.slab([end - 0.02, end + 0.02], [top - height, top], [front - width, front - 0.016], SIDE.all);
     faces.use(SURFACE.paint, PALE, 0.2);
-    faces.slab([end - 0.024, end + 0.024], [POST.high - 0.44, POST.high - 0.26], [front - 0.36, front - 0.14], SIDE.all);
+    faces.slab(
+      [end - 0.024, end + 0.024],
+      [top - (height * 2) / 3, top - height / 3],
+      [front - width * 0.78, front - width * 0.26],
+      SIDE.all,
+    );
   }
   if (!(long > 0)) return;
   faces.seed = GLOSS;
@@ -379,7 +394,7 @@ export function stopPaving(
   return areas;
 }
 
-const postOf = ({ long, deep }) => [long / 2 + (long ? POST.before : 0), long ? deep / 2 - 0.05 : 0];
+const postOf = ({ long, deep }) => [long / 2 + (long ? POST_GAP : 0), long ? deep / 2 - 0.05 : 0];
 
 /**
  * What blocks a walker: screen, bench, end panels and sign.
@@ -397,7 +412,7 @@ export function stopSolids(frame, form = {}) {
     solids = [];
   if (post || !long) {
     const [u, v] = postOf(whole);
-    solids.push(block(u - 0.04, u + 0.04, v - 0.04, v + 0.04, POST.high));
+    solids.push(block(u - 0.04, u + 0.04, v - 0.04, v + 0.04, whole.postHeight));
   }
   if (!long) return solids;
   if (back) solids.push(block(-half, half, rear - 0.03, rear + 0.03, high));

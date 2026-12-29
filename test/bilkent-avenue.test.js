@@ -12,6 +12,7 @@ import { AVENUE } from '../examples/bilkent/data/avenue.js';
 import { campusGround } from '../examples/bilkent/ground.js';
 import { LIBRARY_DRIVE, ROUND_ROADS, roadSheet } from '../examples/bilkent/outskirts.js';
 import { BAYS, PARKED_SHARE } from '../examples/bilkent/roads.js';
+import { buildThings, ROUNDED } from '../examples/bilkent/things.js';
 import { RING, STOPS } from '../examples/bilkent/stops.js';
 import { layCountry } from '../geometry/ground/laid-country.js';
 import { distanceToRectangle } from '../math/plane/rectangles.js';
@@ -713,5 +714,29 @@ test('parked cars leave the library kerb, bus door and running lanes clear', () 
       if (land.surfaceAt(x, z + i) === 'marking') dashes++;
     }
     assert.ok(dashes > 0 && dashes < 11, `dashes ${z}`);
+  }
+});
+
+test('the two uphill flags and the crossing sign stand clear of the walk with a solid post on their own grade', () => {
+  const flags = STOPS.filter(stop => stop.flag),
+    sign = ROUNDED.find(({ x, z }) => x === 2.4 && z === -229.6),
+    { solids } = buildThings(new CityFaces(), land.heightAt);
+  assert.equal(flags.length, 2);
+  assert.ok(sign && sign.r >= 0.4);
+  for (const {
+    flag,
+    shelters: [frame],
+  } of flags) {
+    assert.equal(frame.form.post, false);
+    assert.ok(flag.ax * frame.ax + flag.az * frame.az > 0.98);
+    assert.ok(Math.hypot(flag.x - frame.x, flag.z - frame.z) > frame.form.long / 2 + 1);
+  }
+  for (const { x, z, form } of [sign, ...flags.map(stop => stop.flag)]) {
+    const y = land.heightAt(x, z),
+      post = solids.find(({ points }) => insidePolygon(points, x, z));
+    assert.equal(land.surfaceAt(x, z), 'grass', `${x},${z}`);
+    assert.ok(post && post.y0 < y);
+    assert.ok(Math.abs(post.y1 - y - (form?.postHeight ?? 2.4)) < 1e-5);
+    assert.ok(!isOnRoad(x, z));
   }
 });
