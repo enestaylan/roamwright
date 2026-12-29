@@ -403,7 +403,7 @@ const hoop = bentPath([[0, 0, 0], [0, 0.9, 0], [0.6, 0.9, 0], [0.6, 0, 0]], { ra
 
 ## A round bar that bends without a kink: a handrail round a turn, a pipe, a bent frame
 
-`roundLine` of `geometry/builder/city-tube.js`. Round bars that bend: a handrail that runs on round the turn of a stair, a pipe, the frame of a chair; and the line one follows, its corners rounded. Worker-safe.
+`roundLine` of `geometry/builder/city-tube.js`. Round bars that bend: a handrail that runs on round the turn of a stair, a pipe, the frame of a chair; boards with rounded edges, straight or along a bend; and the line one follows, its corners rounded. Worker-safe.
 
 ```js
 import { CityFaces, SURFACE } from 'roamwright/geometry/builder/city-surface.js';

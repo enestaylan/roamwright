@@ -105,7 +105,7 @@ const NORTH = {
           parts: [
             { name: 'stairNorth', ...MARBLED, doors: [open('foyer')] },
             {
-              ...{ name: 'northHall', ...MARBLED },
+              ...{ name: 'northHall', ...MARBLED, sides: { hall: 'open' } },
               things: [
                 picture([5.63, -28.4, QUARTER], [5.63, -26.2, QUARTER], [5.63, -24, QUARTER]),
                 board(TRADE, [17.89, -26.4, -QUARTER]),

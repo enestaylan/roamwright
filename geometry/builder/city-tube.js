@@ -1,5 +1,6 @@
 /**
- * Round bars that bend: a handrail that runs on round the turn of a stair, a pipe, the frame of a chair; and the line one follows, its corners rounded. Worker-safe.
+ * Round bars that bend: a handrail that runs on round the turn of a stair, a pipe, the frame of a chair; boards with rounded edges, straight or along a bend; and the line one follows, its
+ * corners rounded. Worker-safe.
  *
  * ```js
  * import { CityFaces, SURFACE } from 'roamwright/geometry/builder/city-surface.js';
@@ -23,7 +24,7 @@ const less = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]],
  * A line with its corners rounded.
  *
  * @param {number[][]} points `[x, y, z]`, two or more.
- * @param {number} [reach=0.12] Metres before and behind a corner at which it begins to bend; less where its sides are short.
+ * @param {number | ((turned: number) => number)} [reach=0.12] Metres before and behind a corner at which it begins to bend, less where its sides are short; or a function of how far it turns there, radians.
  * @param {number} [bend=0.22] Radians between two points of a bend, about.
  * @returns {number[][]}
  */
@@ -34,7 +35,7 @@ export function roundLine(points, reach = 0.12, bend = 0.22) {
     const [before, at, after] = [line[i - 1], line[i], line[i + 1]],
       [there, on] = [unit(less(before, at)), unit(less(after, at))],
       turned = Math.PI - Math.acos(Math.max(-1, Math.min(1, there[0] * on[0] + there[1] * on[1] + there[2] * on[2]))),
-      short = Math.min(reach, farFrom(before, at) / 2, farFrom(after, at) / 2),
+      short = Math.min(typeof reach === 'function' ? reach(turned) : reach, farFrom(before, at) / 2, farFrom(after, at) / 2),
       many = Math.ceil(turned / bend);
     if (many < 2) {
       round.push(at);
@@ -100,6 +101,27 @@ export function layTube(faces, line, radius, { sides = 8, closed = true } = {}) 
   }
 }
 
+// The outline of a board cut across, as points with the way each looks and how far round it is: from the lower front edge up, over its top to the back and under it.
+function edgeOf([v0, v1], [back, front], round, steps) {
+  const radius = Math.min(round, (v1 - v0) / 2, (front - back) / 2),
+    corners = [[front - radius, v0 + radius, -1], [front - radius, v1 - radius, 0], [back + radius, v1 - radius, 1], [back + radius, v0 + radius, 2]]; // prettier-ignore
+  const ring = corners.flatMap(([away, high, quarter]) =>
+    Array.from({ length: steps + 1 }, (_, i) => {
+      const angle = ((quarter + i / steps) * Math.PI) / 2,
+        look = [Math.sin(angle), Math.cos(angle)];
+      return { at: [high + look[0] * radius, away + look[1] * radius], look };
+    }),
+  );
+  let far = 0;
+  const sides = ring.map((point, i) => {
+    const next = ring[(i + 1) % ring.length],
+      from = far;
+    far += Math.hypot(next.at[0] - point.at[0], next.at[1] - point.at[1]);
+    return { ...point, next, from, to: far };
+  });
+  return sides.filter(({ from, to }) => to - from > 1e-6); // half a round follows on another where it is no thicker than its two edges
+}
+
 /**
  * A board that lies along the frame, its four long edges rounded as a hand or a plane leaves them: the hand of a parapet, a bench's slat, a shelf's lip.
  *
@@ -108,24 +130,76 @@ export function layTube(faces, line, radius, { sides = 8, closed = true } = {}) 
  * @param {number[]} up Its foot and top. @param {number[]} deep Its back and front.
  * @param {{ round?: number, steps?: number }} [o] The radius of its edges, metres, half as much as it is thick at the most; in how many faces each bends.
  */
-export function layBoard(faces, [u0, u1], [v0, v1], [back, front], { round = 0.012, steps = 3 } = {}) {
-  const radius = Math.min(round, (v1 - v0) / 2, (front - back) / 2),
-    // round it from the lower front edge up, over its top to the back and under it
-    ring = [[front - radius, v0 + radius, -1], [front - radius, v1 - radius, 0], [back + radius, v1 - radius, 1], [back + radius, v0 + radius, 2]] // prettier-ignore
-      .flatMap(([w, v, quarter]) => Array.from({ length: steps + 1 }, (_, i) => {
-        const angle = ((quarter + i / steps) * Math.PI) / 2,
-          look = [0, Math.sin(angle), Math.cos(angle)];
-        return { at: [v + look[1] * radius, w + look[2] * radius], look };
-      })); // prettier-ignore
-  ring.forEach(({ at: [v, w], look }, i) => {
-    const { at, look: on } = ring[(i + 1) % ring.length];
-    faces.face([[u0, v, w], [u1, v, w], [u0, at[0], at[1]], [u1, at[0], at[1]]], null, [look, look, on, on]); // prettier-ignore
+export const layBoard = (faces, [u0, u1], up, deep, o) => layBentBoard(faces, [[u0, 0, 0], [u1, 0, 0]], up, deep, o); // prettier-ignore
+
+// Where a line that lies level is cut across: at a corner between two sides on the line that halves the angle between them, so much wider.
+function cutsOf(line) {
+  const ways = line.slice(1).map((to, i) => unit(less(to, line[i]))),
+    isClosed = line.length > 3 && farFrom(line[0], line.at(-1)) < 1e-4;
+  const cuts = line.map((at, i) => {
+    const before = ways[i - 1] ?? (isClosed ? ways.at(-1) : ways[i]),
+      after = ways[i] ?? (isClosed ? ways[0] : before),
+      way = unit([before[0] + after[0], 0, before[2] + after[2]]);
+    return { at, side: [-way[2], way[0]], wide: 1 / Math.max(0.3, way[0] * after[0] + way[2] * after[2]) };
   });
+  return { cuts, isClosed };
+}
+
+const placeOn = ({ at: [u, v, out], side, wide }, [high, away]) => [u + side[0] * wide * away, v + high, out + side[1] * wide * away],
+  lookOn = ({ side }, [high, away]) => [side[0] * away, high, side[1] * away];
+
+/**
+ * A sheet along a line that lies level and may bend: the one face of a parapet, of a counter's front, of a kerb. Light runs round its bends as over one face.
+ *
+ * @param {import('./city-surface.js').CityFaces} faces What it is added to, in its frame and of what it was last told to use.
+ * @param {number[][]} line `[u, v, out]`, two points or more, all at one height, of `roundLine` where it is to bend softly; back at its first point where it goes all round.
+ * @param {number[][]} edges Its two edges, `[up, away]` metres off the line, `away` as `out` is on a line along the frame. Of a sheet that looks that way the lower one is told first.
+ */
+export function laySheet(faces, line, [first, last]) {
+  const { cuts } = cutsOf(line),
+    long = Math.hypot(last[0] - first[0], last[1] - first[1]),
+    looks = [(first[1] - last[1]) / long, (last[0] - first[0]) / long];
+  let far = 0;
+  for (let i = 0; i + 1 < cuts.length; i++) {
+    const [near, on] = [cuts[i], cuts[i + 1]],
+      next = far + farFrom(near.at, on.at);
+    faces.face(
+      [placeOn(near, first), placeOn(on, first), placeOn(near, last), placeOn(on, last)],
+      [[far, first[0]], [next, first[0]], [far, first[0] + long], [next, first[0] + long]], // prettier-ignore
+      [near, on, near, on].map(cut => lookOn(cut, looks)),
+    );
+    far = next;
+  }
+}
+
+/**
+ * The same board along a line that bends in the level: the hand of a parapet round a gallery's corner or a round stair's well, in one piece. The grain of wood runs along it.
+ *
+ * @param {import('./city-surface.js').CityFaces} faces What it is added to, in its frame and of what it was last told to use.
+ * @param {number[][]} line `[u, v, out]`, two points or more, all at one height, of `roundLine` where it is to bend softly; back at its first point where it goes all round.
+ * @param {number[]} up Its foot and top over the line. @param {number[]} deep Its back and front, as `out` is on a line along the frame.
+ * @param {{ round?: number, steps?: number }} [o] As `layBoard` takes them.
+ */
+export function layBentBoard(faces, line, up, deep, { round = 0.012, steps = 3 } = {}) {
+  const ring = edgeOf(up, deep, round, steps),
+    { cuts, isClosed } = cutsOf(line);
+  let far = 0;
+  for (let i = 0; i + 1 < cuts.length; i++) {
+    const [near, on] = [cuts[i], cuts[i + 1]],
+      next = far + farFrom(near.at, on.at);
+    for (const { at, look: looks, next: beside, from, to } of ring)
+      faces.face(
+        [placeOn(near, at), placeOn(on, at), placeOn(near, beside.at), placeOn(on, beside.at)],
+        [[from, far], [from, next], [to, far], [to, next]], // prettier-ignore
+        [lookOn(near, looks), lookOn(on, looks), lookOn(near, beside.look), lookOn(on, beside.look)],
+      );
+    far = next;
+  }
+  if (isClosed) return;
   // its ends, each a fan about its middle
-  const middle = [(v0 + v1) / 2, (back + front) / 2];
-  for (let i = 0; i < ring.length; i++) {
-    const [a, b] = [ring[i].at, ring[(i + 1) % ring.length].at];
-    faces.face([[u1, ...a], [u1, ...middle], [u1, ...b], [u1, ...b]].map(([u, v, w]) => [u, v, w])); // prettier-ignore
-    faces.face([[u0, ...middle], [u0, ...a], [u0, ...b], [u0, ...b]]); // prettier-ignore
+  const middle = [(up[0] + up[1]) / 2, (deep[0] + deep[1]) / 2];
+  for (const { at, next } of ring) {
+    faces.face([at, middle, next.at, next.at].map(point => placeOn(cuts.at(-1), point)));
+    faces.face([middle, at, next.at, next.at].map(point => placeOn(cuts[0], point)));
   }
 }

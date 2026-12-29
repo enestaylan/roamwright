@@ -7,6 +7,7 @@ import { CityFaces } from '../geometry/builder/city-surface.js';
 import { layBoard, layTube, roundLine } from '../geometry/builder/city-tube.js';
 import { readBuilding } from '../geometry/premises/building-plan.js';
 import { dressRoom } from '../geometry/premises/room-dressing.js';
+import { buildRail, joinRails } from '../geometry/premises/level-faces.js';
 import { buildCell } from '../geometry/premises/room-faces.js';
 import { railsOfStairs } from '../geometry/premises/stair-rails.js';
 import { fallsIn } from './falls-in.js';
@@ -98,6 +99,18 @@ test('a closed parapet and panes in place of bars', () => {
   assert.ok(glass[1] > bars[1]);
 });
 
+// That each face looks the way its corners tell, so that nothing is seen from within.
+function looksOutwards(faces, what) {
+  for (let i = 0; i < faces.faces; i++) {
+    const at = k => [...faces.position.subarray((i * 4 + k) * 3, (i * 4 + k) * 3 + 3)],
+      [a, b, c, d] = [0, 1, 2, 3].map(at),
+      [e, f] = [d, c].map((v, k) => v.map((value, axis) => value - [a, b][k][axis])),
+      flat = [e[1] * f[2] - e[2] * f[1], e[2] * f[0] - e[0] * f[2], e[0] * f[1] - e[1] * f[0]],
+      told = [...faces.normal.subarray(i * 16, i * 16 + 3)];
+    assert.ok(flat[0] * told[0] + flat[1] * told[1] + flat[2] * told[2] > 0, `${what}: face ${i} looks inwards`);
+  }
+}
+
 test('a line with round corners, and a tube along it and a board that look outwards everywhere', () => {
   const line = roundLine([[0, 0, 0], [2, 1, 0], [2, 1, 0.3], [0, 2, 0.3]], 0.15), // prettier-ignore
     faces = new CityFaces();
@@ -105,14 +118,27 @@ test('a line with round corners, and a tube along it and a board that look outwa
   assert.deepEqual([line[0], line.at(-1)], [[0, 0, 0], [0, 2, 0.3]]); // prettier-ignore
   layTube(faces, line, 0.03);
   layBoard(faces, [0, 1], [0, 0.05], [0, 0.07]);
-  for (let i = 0; i < faces.faces; i++) {
-    const at = k => [...faces.position.subarray((i * 4 + k) * 3, (i * 4 + k) * 3 + 3)],
-      [a, b, c, d] = [0, 1, 2, 3].map(at),
-      [e, f] = [d, c].map((v, k) => v.map((value, axis) => value - [a, b][k][axis])),
-      flat = [e[1] * f[2] - e[2] * f[1], e[2] * f[0] - e[0] * f[2], e[0] * f[1] - e[1] * f[0]],
-      told = [...faces.normal.subarray(i * 16, i * 16 + 3)];
-    assert.ok(flat[0] * told[0] + flat[1] * told[1] + flat[2] * told[2] > 0, `face ${i} looks inwards`);
-  }
+  looksOutwards(faces, 'tube and board');
+});
+
+test('the rail of a gallery goes round its corners in one piece, and along a round hole as a curve', () => {
+  const side = (from, to) => ({ from, to, y: 3 }),
+    [joined, ...others] = joinRails([side([4, 0], [4, 3]), side([9, 9], [9, 12]), side([0, 0], [4, 0]), side([4, 3], [8, 3])]); // prettier-ignore
+  assert.equal(others.length, 1);
+  assert.equal(Math.max(joined.line.length, others[0].line.length), 4);
+  const edge = { line: Array.from({ length: 9 }, (_, i) => [Math.cos(i * 0.3) * 2, Math.sin(i * 0.3) * 2]), y: 3 };
+  for (const [name, look] of Object.entries({ bars: {}, filled: { filled: true } }))
+    for (const { line, y } of [joined, edge]) {
+      const faces = new CityFaces();
+      buildRail(faces, { line, y }, { high: 1, colour: 0xffffff, hand: 0x6b4a30, ...look });
+      looksOutwards(faces, `${name} of ${line.length}`);
+      const up = Array.from({ length: faces.faces * 4 }, (_, i) => faces.position[i * 3 + 1]);
+      assert.ok(Math.abs(Math.max(...up) - 4.03) < 1e-3);
+      if (line !== edge.line) continue;
+      // its hand is as far from the middle all along
+      const far = Array.from({ length: faces.faces * 4 }, (_, i) => i).filter(i => up[i] > 4.02).map(i => Math.hypot(faces.position[i * 3], faces.position[i * 3 + 2])); // prettier-ignore
+      assert.ok(Math.max(...far) - Math.min(...far) < 0.19, `${Math.min(...far)} to ${Math.max(...far)}`);
+    }
 });
 
 test('where a room narrows to less than its wall, a doorway into it stands beside, and no look goes out of the house', () => {

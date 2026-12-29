@@ -26,7 +26,7 @@ import { SLAB, ceilingOf } from './plan-rooms.js';
 import { columnsOf, floorOf, railsOf } from './building-solids.js';
 import { stripedFloor } from './floor-stripes.js';
 import { innerWalls, stepBetween } from './inner-walls.js';
-import { buildBlock, buildRail } from './level-faces.js';
+import { buildBlock, buildRail, joinRails } from './level-faces.js';
 import { buildRoofLightShaft, roundRoofLights } from './roof-lights.js';
 import { archesIn } from './plan-walls.js';
 import { buildStairRail } from './stair-rail-faces.js';
@@ -385,12 +385,16 @@ export function buildCell(building, cell, { bars = 0x33363a } = {}) {
     buildBlock(faces, points, [y - 0.2, y]);
   }
   for (const rail of railsOfStairs(building)) if (rail.cell === cell.id) buildStairRail(faces, rail, { panes });
-  for (const rail of railsOf(building)) {
-    const [isWithin, isBefore] = [rail.room, rail.before].map(id => rooms[id]?.cell === cell.id);
-    if (isWithin) buildRail(faces, rail, building.style.rail, { front: isBefore || rail.before === undefined, panes });
+  const isHere = id => rooms[id]?.cell === cell.id,
+    rails = railsOf(building),
+    isWhole = ({ before }) => before === undefined || isHere(before);
+  for (const [some, seen] of [
+    [rails.filter(rail => isHere(rail.room) && isWhole(rail)), { panes }],
+    [rails.filter(rail => isHere(rail.room) && !isWhole(rail)), { front: false, panes }],
     // the closed side of a balcony is lit by what it hangs in
-    else if (isBefore && building.style.rail.filled) buildRail(faces, rail, building.style.rail, { back: false });
-  }
+    [building.style.rail.filled ? rails.filter(rail => !isHere(rail.room) && isHere(rail.before)) : [], { back: false }],
+  ])
+    for (const each of joinRails(some)) buildRail(faces, each, building.style.rail, seen);
   return { faces, panes, windows, lamps, occluders, bounds: box, floors };
 }
 

@@ -1,12 +1,15 @@
 // Where somebody who walks through a building could fall: every place they come to on foot from its doors, on every storey, and beside it a floor that lies much lower with
 // neither a wall nor a rail between.
+import { insidePolygon } from '../math/plane/polygon.js';
 import { buildingSolids } from '../geometry/premises/building-solids.js';
+import { facesRound, wallFrom } from '../geometry/premises/stair-well.js';
 import { createPrismField } from '../motion/solids/prism-field.js';
 
 const GRID = 0.2, // metres between two places that are tried
   BROAD = 0.24, // half as wide as who walks there, a slender one
   CLIMB = 0.4,
-  FALL = 0.45; // metres: farther down is a fall
+  FALL = 0.45, // metres: farther down is a fall
+  FREE = 0.8; // metres before the head of a stair, at the least
 
 /**
  * @param {ReturnType<import('../geometry/premises/building-plan.js').readBuilding>} building
@@ -59,3 +62,25 @@ export function fallsIn(building) {
 }
 
 const mean = (points, axis) => points.reduce((sum, point) => sum + point[axis], 0) / points.length;
+
+/**
+ * The stairs whose head stands against a wall, or over no floor: nobody could go on from them.
+ *
+ * @param {ReturnType<import('../geometry/premises/building-plan.js').readBuilding>} building
+ * @returns {string[]} Where each arrives, and how far it is free there.
+ */
+export function blindStairs(building) {
+  const { rooms, storeys, stairs } = building;
+  return stairs
+    .filter(({ frame }) => frame)
+    .flatMap(({ above, flights }) => {
+      const { from, to } = flights.at(-1),
+        long = Math.hypot(to[0] - from[0], to[1] - from[1]),
+        way = [0, 1].map(axis => (to[axis] - from[axis]) / long),
+        on = ahead => to.map((value, axis) => value + way[axis] * ahead),
+        here = storeys[rooms[above].storey].rooms,
+        free = wallFrom(here.flatMap(room => facesRound(building, room)), on(-0.1), way) - 0.1, // prettier-ignore
+        hasFloor = here.some(({ over, parts }) => !over && parts.some(part => insidePolygon(part, ...on(0.5))));
+      return free < FREE || !hasFloor ? [`${rooms[above].name}, ${to.map(value => value.toFixed(1))}: ${free.toFixed(2)} m`] : [];
+    });
+}

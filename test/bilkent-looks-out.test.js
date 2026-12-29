@@ -1,12 +1,13 @@
 // The buildings of the campus from within: from every room and through each of its doors a look ends on a wall, a floor, a ceiling, a door or a pane, never in a hole to the
-// outdoors; and nobody who walks there can fall, for every edge over a drop has a wall or a rail.
+// outdoors; and nobody who walks there can fall, for every edge over a drop has a wall or a rail,
+// and every stair leads to a floor one goes on over.
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
 import { plans } from '../examples/bilkent/buildings.js';
 import { readBuilding } from '../geometry/premises/building-plan.js';
 import { leadsOn } from '../geometry/premises/doors-out.js';
-import { fallsIn } from './falls-in.js';
+import { blindStairs, fallsIn } from './falls-in.js';
 import { looksOut } from './looks-out.js';
 
 const told = ({ room, storey, from, at, what }) =>
@@ -22,5 +23,6 @@ for (const plan of plans.filter(({ storeys }) => storeys)) {
     const { places, falls } = fallsIn(building);
     assert.ok(places > 500, `one comes to ${places} places`);
     assert.deepEqual(falls, []);
+    assert.deepEqual(blindStairs(building), [], 'a stair leads to a wall');
   });
 }
