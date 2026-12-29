@@ -72,8 +72,26 @@ test('who works in the laboratory looks at the board, and the board hangs in the
     board = placed.find(({ thing }) => thing === 'whiteboard');
   assert.ok(Math.abs(board.x) < 0.01 && board.z < -5);
   const stools = placed.filter(({ thing }) => thing === 'highStool');
-  assert.ok(stools.length > 12 && stools.every(({ yaw }) => Math.cos(yaw) < -0.99));
-  assert.equal(count(placed, 'oscilloscope') * 2, stools.length);
+  assert.ok(
+    stools.length > 12 && stools.every(({ yaw }) => Math.cos(yaw) < -0.9),
+    'pushed back a little askew, and still before the board',
+  );
+  assert.equal(count(placed, 'oscilloscope') * 2 + count(placed, 'solderStation') * 2, stools.length);
+});
+
+test('a shop of machines has room to walk about each of them, and nothing stands in another', () => {
+  for (const [wide, deep, lathes] of [
+    [7, 6, 1],
+    [14, 9, 4],
+  ]) {
+    const placed = furnished('machineShop', wide, deep, { doors: [[0, deep / 2]] });
+    assert.ok(count(placed, 'turningLathe') >= lathes, `${count(placed, 'turningLathe')} lathes in ${wide} m by ${deep}`);
+    assert.ok(count(placed, 'uprightMill') >= 1 && count(placed, 'viceBench') >= 1);
+    const heavy = placed.filter(({ thing }) => ['turningLathe', 'uprightMill', 'bandSaw', 'columnDrill', 'postGrinder'].includes(thing));
+    for (const [i, one] of heavy.entries())
+      for (const other of heavy.slice(i + 1))
+        assert.ok(Math.hypot(one.x - other.x, one.z - other.z) > 0.7, `${one.thing} and ${other.thing}`);
+  }
 });
 
 test('what a desk bears stands on the desk, and not on the drawers under it', () => {

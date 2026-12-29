@@ -3241,6 +3241,19 @@ import { plankTop } from 'roamwright/geometry/props/plank-top.js';
 plankTop(new GeometryBuilder(), { wide: 1.2, deep: 0.8, thick: 0.03, planks: 5, ends: true }); // the lid of a crate
 ```
 
+## A lift door, an elevator, its call button, the number of the floor over it
+
+`liftFront` of `geometry/props/lift-parts.js`. What of a lift is seen from the floor: its opening with the leaves that slide, the plate with its buttons, the lamp that tells where it is. All have the wall behind them at z = 0 and the floor at y = 0. The leaves stand as far open as they are told; behind them is the car.
+
+```js
+import { GeometryBuilder } from 'roamwright';
+import { liftButtons, liftFront } from 'roamwright/geometry/props/lift-parts.js';
+
+const into = new GeometryBuilder(),
+  { plate, head } = liftFront(into, { wide: 1.1, open: 0.4 });
+liftButtons(into, { at: plate.at, ways: 2, lit: [0] });
+```
+
 ## A light in the sky over the horizon, to one side of the world
 
 `createLightCurtain` of `rendering/sky/light-curtain.js`. A light that stands over the horizon and flickers in curtains, brightest at its foot, with a bolt in it now and then: a storm that is not of this world, or the lights of the far north.
@@ -5429,6 +5442,17 @@ sling(into, { at: slung.at, fits: slung });
 const { neck } = underBlanket(into, { at: slung.at, cloth: 0x6d6654 }); // where a head goes, its face up
 ```
 
+## A strip of pebbles, a bed of gravel or a heap of small stones
+
+`pebbleBed` of `geometry/props/pebble-bed.js`. A bed of loose stones on the ground, in a kerb or without: white pebbles along a wall, gravel round a post, a heap of coal.
+
+```js
+import { GeometryBuilder } from 'roamwright';
+import { pebbleBed } from 'roamwright/geometry/props/pebble-bed.js';
+
+pebbleBed(new GeometryBuilder(), { wide: 6, deep: 0.8 });
+```
+
 ## A studio: a drafting table, a painter's easel, a photographer's backdrop and lights
 
 `draftingTable` of `geometry/props/studio-parts.js`. What a studio of drawing, painting or photography is fitted with: a table whose board tilts under a rule, an easel on a frame that rolls, a wide paper that comes down a wall and runs out over the floor, lamps in soft boxes on their stands.
@@ -6306,6 +6330,17 @@ const { uniforms, packedShadowGLSL } = createCloudField(),
 ```
 
 **Gives back:** The ground's plain material; `bed`, for the bottom of a lake; `materialFor({ fields, trails, camp })`, the material of a piece that reaches those parts; `past()`, the materials of the plain past the border, near and far; and `patch(step, key)`, which adds a step to the shader of the ground and of all its variants (`patchLandMaterial`).
+
+## A wicker or rattan chair for a garden, a court or a terrace
+
+`wovenChair` of `geometry/props/woven-seat.js`. An armchair woven of cane, straw or plastic: its back and its arms are one wall round whoever sits in it, each strand before one upright and behind the next.
+
+```js
+import { GeometryBuilder } from 'roamwright';
+import { wovenChair } from 'roamwright/geometry/props/woven-seat.js';
+
+wovenChair(new GeometryBuilder(), { cane: 0x7a5836, cushion: 0xd8cfb8 });
+```
 
 ## A windlass, a rope, a hook with its load or a counterweight for a machine of my own
 
@@ -11212,6 +11247,17 @@ scene.add(ships.buildShip(SHIP_PRESETS.cog).group);
 ```
 
 **Gives back:** The material; its `uTex` texture is its own. **Shown by:** [istanbul-1580/harbour.js](../../examples/istanbul-1580/harbour.js), [small-world-life.js](../../examples/small-world-life.js).
+
+## Wooden slats on a wall, a screen or a fence of slats, a lining of battens
+
+`slatPanel` of `geometry/props/slat-parts.js`. Slats of wood in a row, on a wall, before a window or by themselves to part a room: narrow or broad, upright or lying.
+
+```js
+import { GeometryBuilder } from 'roamwright';
+import { slatPanel } from 'roamwright/geometry/props/slat-parts.js';
+
+slatPanel(new GeometryBuilder(), { wide: 4, high: 2.6, wood: 0xb07a45 }); // before a dark board, on the wall behind it
+```
 
 ## Woods and meadows with ragged edges, that leave farms and hamlets free
 

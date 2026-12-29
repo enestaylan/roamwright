@@ -6,6 +6,8 @@
  * @module
  */
 import { circuitBoard, magnifierLamp, multicopter, smallDrawers, solderStation, wheeledRobot } from './electronics-parts.js';
+import { plinth, vitrine } from './exhibit-parts.js';
+import { instrumentCase } from './instrument-parts.js';
 import { postGrinder, turningLathe, uprightMill } from './machine-tool-parts.js';
 
 /** @type {Object<string, { title: string, usual?: object, recipe: object }>} By name, as `buildThing` takes them. */
@@ -69,5 +71,25 @@ export const MAKERS = {
     takesRoom: ({ wide = 0.52, high = 1.12, wheel = 0.2 }) => ({ wide, deep: 0.36, high: high + wheel / 2 + 0.03 }),
     title: 'Grinder on its post',
     recipe: { grinder: { part: postGrinder } },
+  },
+  instrumentCabinet: {
+    title: 'Glass case of instruments',
+    usual: { wide: 1.1, deep: 0.5 },
+    recipe: {
+      block: { part: plinth, high: 0.42 },
+      glass: { part: vitrine, on: 'block.top', high: 1.55, shelves: 2, edge: 0.02, wide: null, deep: null },
+      below: { part: instrumentCase, on: 'glass.inside', wide: 0.6, high: 0.34, deep: 0.36, color: 0x5d6258 },
+      above: {
+        part: instrumentCase,
+        on: 'glass.shelves',
+        wide: 0.42,
+        high: 0.26,
+        deep: 0.3,
+        shows: 'figures',
+        screen: 0.4,
+        knobs: [3, 2],
+        color: 0x8a7a5a,
+      },
+    },
   },
 };

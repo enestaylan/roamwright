@@ -1,7 +1,7 @@
 /**
  * What houses of today have where many people come: counters and a large kitchen with all that lies about in it, the doors that turn at their gates and the planters before them, tables to meet at, the
  * instruments of a laboratory and a studio, what things are built and cut with, a washroom, low walls that
- * part a hall, and what it is cleaned with, all by their names. A kind that `hangs` has its origin where it is hung and not at its foot.
+ * part a hall, lifts, what a court or a lobby is made pleasant with, and what it is cleaned with, all by their names. A kind that `hangs` has its origin where it is hung and not at its foot.
  *
  * @level whole
  * @module
@@ -9,6 +9,8 @@
 import { CLEANING, COOKWARE, DIVIDERS } from './cookware-kinds.js';
 import { DOORWAYS } from './doorway-kinds.js';
 import { KITCHEN } from './kitchen-kinds.js';
+import { LIFTS } from './lift-kinds.js';
+import { LOUNGE } from './lounge-kinds.js';
 import { MAKERS } from './maker-kinds.js';
 import { PLANTED } from './planter-kinds.js';
 import { RESTROOM } from './restroom-kinds.js';
@@ -22,6 +24,8 @@ export const PREMISES = {
   ...DOORWAYS,
   ...WORKROOM,
   ...MAKERS,
+  ...LIFTS,
+  ...LOUNGE,
   ...RESTROOM,
   ...PLANTED,
   ...COOKWARE,
