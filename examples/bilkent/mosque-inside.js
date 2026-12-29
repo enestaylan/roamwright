@@ -14,7 +14,6 @@ const OAK = 0x9c6b3c,
   [SOUTH, NORTH, EAST, WEST] = [0, Math.PI, Math.PI / 2, -Math.PI / 2]; // the way a thing looks
 
 const both = places => places.flatMap(([x, z, turn = 0]) => [[x, z, turn], [-x, z, -turn]]), // prettier-ignore
-  row = (from, to, count) => Array.from({ length: count }, (_, i) => from + ((to - from) * i) / Math.max(1, count - 1)),
   at = (thing, places, told = {}) => ({ thing, ...told, places });
 
 /** The middle of the hall, under its dome, and the eight piers that carry the ring of beams over it. */
@@ -542,8 +541,9 @@ export const LANDING = [
   at('exitSign', both([[4, -51.1, WEST]]), { y: 2.35 }),
 ];
 
-/** The court side of the piers carries the seats. The western walk also has a wall facing them. */
+/** The clear eastern walk leads through to the garden. */
 export const WALK = [at('wasteBin', [[13.6, -29.6]], { wide: 0.34, high: 0.6, color: STEEL })];
+/** The wall of the western walk faces the gallery piers and opens in the middle. */
 export const WEST_WALK = [
   ...mirroredThings(WALK),
   at('stoneBench', [[-13.28, -34.3, EAST], [-13.28, -42.9, EAST]], { wide: 2.64, deep: 0.42, stone: 0xbec9d3 }), // prettier-ignore
