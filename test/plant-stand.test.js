@@ -182,3 +182,23 @@ test('its list is made and sent before the picture is begun, and not again in it
   scene.onBeforeRender(renderer, scene, camera, null);
   assert.equal(sent.length, 0);
 });
+
+test('a few squares that changed are sent each for itself, thousands as one', () => {
+  const { group, camera, batch } = makeStand(),
+    scene = new THREE.Scene().add(group),
+    left = [], // the ranges each picture sends the plants in
+    renderer = { initTexture: ({ updateRanges }) => left.push(updateRanges.length) };
+  batch.mesh.onBeforeRender(renderer, scene, camera);
+  const sentWith = many => {
+    let texture = null;
+    scene.onBeforeRender({ initTexture: one => (texture ??= one) }, scene, camera, null);
+    texture.clearUpdateRanges();
+    for (let i = 0; i < many; i++) texture.addUpdateRange(i * 8, 8);
+    left.length = 0;
+    scene.onBeforeRender(renderer, scene, camera, null);
+    return left[0];
+  };
+  assert.equal(sentWith(3), 3);
+  assert.equal(sentWith(4000), 0, 'no range: the whole of it');
+  batch.dispose();
+});

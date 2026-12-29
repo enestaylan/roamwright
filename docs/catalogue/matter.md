@@ -169,6 +169,19 @@ staff.cup.held; // 0.83 metres up it. On a mesh's `userData`, `createSceneProps`
 
 **Gives back:** What `createSceneProps` reads from an object's `userData`.
 
+## A kerb, a bed's edge or a path's border that runs round its corners as stones are laid
+
+`easedKerb` of `geometry/ground/eased-kerb.js`. A closed edge as a mason lays a kerb along it: every corner eased, a tip too sharp for a stone drawn back until it is round, a narrow island left its nose, and then in pieces long on a straight and short in a bend. Worker-safe.
+
+```js
+import { easedKerb } from 'roamwright/geometry/ground/eased-kerb.js';
+
+const corner = [[0, 0], [30, 0], [30, 20], [0, 20]];
+const kerb = easedKerb(corner); // `[x, z]` points, its four corners round
+```
+
+**Gives back:** The kerb's own points, or null where too little of an island is left to stand.
+
 ## A lake, a snowfield or a patch of ice whose edge is not drawn with compasses
 
 `lakeReach` of `geometry/land/ragged-outline.js`. Ragged outlines for the soft shapes a world lays on its ground as ellipses: a lake's shore, a patch of snow, a field of ice. `warps an ellipse's edge into lobes and inlets at several scales, partly in and out and partly sideways, so lobes lean and inlets hook and no shape reads as drawn with compasses. {@link createRaggedPatches` lays snow or ice on a set of such shapes: a whole body inside, a band at its edge where the snow thins, dirties and breaks into patches over the ground, and broken bits lying off the body beyond it. Pure arithmetic over a value noise the world passes in: worker-safe, deterministic for a seed.
@@ -194,6 +207,18 @@ import { stillCastersFor } from 'roamwright/rendering/materials/still-casters.js
 const table = new THREE.Mesh(new THREE.BoxGeometry(), new THREE.MeshStandardMaterial());
 stillCastersFor(renderer).markStill(table); // a cached lamp's shadow keeps it
 ```
+
+## A line or an outline with fewer points
+
+`leanLine` of `math/plane/lean-line.js`. A line with the points it can do without: what is drawn along a finely cut curve seldom needs every point of it.
+
+```js
+import { leanLine } from 'roamwright/math/plane/lean-line.js';
+
+leanLine([[0, 0], [5, 0.01], [10, 0]], 0.02); // [[0, 0], [10, 0]]
+```
+
+**Gives back:** Points of the line, its two ends among them.
 
 ## A lit window or a lamp's glass, for next to nothing
 
@@ -790,7 +815,7 @@ const groundAt = (x, z) => 30 * fbm(x / 100, z / 100, 4, 7);
 const grainAt = (u, v) => tfbm(u, v, 8, 3, 11);
 ```
 
-**Shown by:** [galata-ground/ground.js](../../examples/galata-ground/ground.js), [stage.js](../../examples/stage.js).
+**Shown by:** [bilkent/planting.js](../../examples/bilkent/planting.js), [galata-ground/ground.js](../../examples/galata-ground/ground.js).
 
 ## How a vehicle lies on its way, on slopes and round bends
 
@@ -1731,7 +1756,7 @@ over(5, 5); // 0: the first of them
 over(20, 5); // -1: none
 ```
 
-**Gives back:** The number of the first outline that the place lies in, -1 for none. **Shown by:** [times-square/ground.js](../../examples/times-square/ground.js), [times-square/horizon.js](../../examples/times-square/horizon.js).
+**Gives back:** The number of the first outline that the place lies in, -1 for none. **Shown by:** [bilkent/planting.js](../../examples/bilkent/planting.js), [bilkent/road-looks.js](../../examples/bilkent/road-looks.js).
 
 ## Whether the page is on a phone, asked once
 

@@ -22,6 +22,7 @@
  */
 import { insidePolygon, polygonArea } from '../../math/plane/polygon.js';
 import { squaresWithin } from '../../math/plane/polygon-cut.js';
+import { easedKerb } from './eased-kerb.js';
 import { chainRoads, roundCorners } from './smooth-roads.js';
 
 const CELL = 4, // metres, of the squares in which stretches are filed
@@ -31,19 +32,7 @@ const CELL = 4, // metres, of the squares in which stretches are filed
   TAPER = 9, // metres either side of where a road grows broader
   STEP = 0.6, // metres between two places at which it is asked how far the roads are
   LOOKED = 2.5, // metres along a road between two looks for its edge
-  EASE = 0.4, // metres between the points an edge is eased by
-  NOSE = 0.26, // metres between samples on a narrow island
-  EASED = 5, // times, before they are laid evenly again
-  SHARP = 0.5, // radians from one of them to the next at which a tip is not yet round
-  ABOUT = 12, // points either side of one that go in with it
-  DRAWN = 200, // rounds of that at the most, for the longest thin tip
-  TIPS = 12, // times at the most that it is eased again
-  LONGEST = 16, // metres of a kerb's piece on a straight
-  TURN = 0.075, // radians from one to the next
-  ISLAND = 2.5, // square metres: a smaller one is no island
-  UNDER = 0.4, // metres a road reaches on under its kerb
-  NEAR = { sag: 0.004, turn: TURN }, // how far a kerb's pieces lie off its bend, metres, and how much one turns from the last, radians
-  AFAR = { sag: 0.012, turn: 0.14 }; // and where one only comes by
+  UNDER = 0.4; // metres a road reaches on under its kerb
 
 /**
  * The radius of the corner a road makes with another; between two the lesser holds.
@@ -371,150 +360,6 @@ function edgesOf(field, rays) {
   return edges;
 }
 
-const turnAt = (a, b, c) =>
-  Math.atan2((b[0] - a[0]) * (c[1] - b[1]) - (b[1] - a[1]) * (c[0] - b[0]), (b[0] - a[0]) * (c[0] - b[0]) + (b[1] - a[1]) * (c[1] - b[1]));
-
-// A closed line returns to its first point at the same spacing.
-function evenly(line, closed = true, spacing = EASE) {
-  const last = line.length - (closed ? 0 : 1),
-    longs = new Float64Array(last);
-  let whole = 0;
-  for (let i = 0; i < last; i++) {
-    const [a, b] = [line[i], line[i + 1 === line.length ? 0 : i + 1]];
-    whole += longs[i] = Math.hypot(b[0] - a[0], b[1] - a[1]);
-  }
-  const each = whole / Math.max(1, Math.round(whole / spacing)),
-    out = [];
-  let left = 0;
-  for (let i = 0; i < last; i++) {
-    const [a, b] = [line[i], line[i + 1 === line.length ? 0 : i + 1]];
-    for (; left < longs[i] - 1e-6; left += each) {
-      const share = left / longs[i];
-      out.push([a[0] + (b[0] - a[0]) * share, a[1] + (b[1] - a[1]) * share]);
-    }
-    left -= longs[i];
-  }
-  if (!closed) out.push(line.at(-1));
-  return out;
-}
-
-// Every point drawn half way to the middle between its two; the ends of an open line stay.
-function drawnIn(line, closed = true) {
-  const count = line.length;
-  return line.map((point, i) => {
-    if (!closed && (!i || i === count - 1)) return point;
-    const [a, b] = [line[i ? i - 1 : count - 1], line[i + 1 === count ? 0 : i + 1]];
-    return [point[0] / 2 + (a[0] + b[0]) / 4, point[1] / 2 + (a[1] + b[1]) / 4];
-  });
-}
-
-const isSharp = (line, i) => Math.abs(turnAt(line.at(i - 1), line[i], line[(i + 1) % line.length])) > SHARP;
-
-// The tips that are still sharp, until they are round.
-function blunted(line, spacing) {
-  const count = line.length,
-    near = new Uint8Array(count);
-  for (let i = 0; i < count; i++) if (isSharp(line, i)) for (let n = -ABOUT; n <= ABOUT; n++) near[(i + n + count * ABOUT) % count] = 1;
-  const first = near.indexOf(0);
-  if (first < 0) {
-    // a small island is all tip
-    let round = line;
-    for (let pass = 0; pass < EASED; pass++) round = drawnIn(round);
-    return round;
-  }
-  const out = [];
-  for (let k = 0; k < count; ) {
-    let run = [];
-    for (; k < count && near[(first + k) % count]; k++) run.push(line[(first + k) % count]);
-    for (let n = 0; n < TIPS && run.length > 3 && run.some((_, i) => i && i < run.length - 1 && isSharp(run, i)); n++) {
-      for (let pass = 0; pass < EASED; pass++) run = drawnIn(run, false);
-      run = evenly(run, false, spacing);
-    }
-    out.push(...run);
-    if (k < count) out.push(line[(first + k++) % count]);
-  }
-  return out;
-}
-
-// An edge as a kerb is laid: every corner of it eased, then in pieces that are long on a straight and short in a bend.
-function eased(edge) {
-  let points = edge;
-  for (let k = 0; k < 3; k++) {
-    points = evenly(points);
-    if (points.length < 6) return null;
-    for (let n = 0; n < EASED; n++) points = drawnIn(points);
-  }
-  const area = polygonArea(points);
-  if (Math.abs(area) < ISLAND) return null;
-  points = evenly(points);
-  // A tight semicircle can still turn too far between samples. On a narrow island smoothing it again at the same spacing eats the whole median.
-  let spacing = EASE;
-  for (let k = 0; k < DRAWN && points.some((_, i) => isSharp(points, i)); k++) {
-    const next = evenly(blunted(points, spacing), true, spacing);
-    if (!k && area < 0 && next.some((_, i) => isSharp(next, i))) {
-      spacing = NOSE;
-      points = evenly(points, true, spacing);
-    } else points = next;
-  }
-  if (Math.abs(polygonArea(points)) < ISLAND) return null;
-  const total = points.length,
-    line = [];
-  let [turned, since] = [0, 0];
-  points.forEach((point, i) => {
-    const before = points[(i + total - 1) % total],
-      next = points[(i + 1) % total],
-      turn = turnAt(before, point, next);
-    since += spacing;
-    if (line.length && turned + Math.abs(turn) < TURN && since < LONGEST) {
-      turned += Math.abs(turn);
-      return;
-    }
-    [turned, since] = [Math.abs(turn) / 2, 0];
-    line.push(point);
-    const parts = Math.min(6, Math.ceil(Math.abs(turn) / TURN));
-    for (let k = 1; k < parts; k++) line.push(through(before, point, next, points[(i + 2) % total], k / parts));
-  });
-  return line;
-}
-
-// Between b and c, on the curve through all four.
-const through = (a, b, c, d, t) =>
-  [0, 1].map(
-    axis =>
-      b[axis] +
-      (t *
-        (c[axis] - a[axis] + t * (2 * a[axis] - 5 * b[axis] + 4 * c[axis] - d[axis] + t * (3 * (b[axis] - c[axis]) + d[axis] - a[axis])))) /
-        2,
-  );
-
-// The same closed line with no more points than its bends ask for: a straight whose points stagger by a hair is one piece.
-function thinned(line, isFine) {
-  const count = line.length,
-    at = i => line[i % count],
-    wayOf = (a, b) => Math.atan2(b[1] - a[1], b[0] - a[0]),
-    out = [];
-  for (let i = 0, next; i < count; i = next) {
-    const from = at(i),
-      first = wayOf(from, at(i + 1)),
-      { sag, turn } = isFine(...from) ? NEAR : AFAR;
-    out.push(from);
-    next = i + 1;
-    for (let k = i + 2; k <= count; k++) {
-      const to = at(k),
-        [dx, dz] = [to[0] - from[0], to[1] - from[1]],
-        long = Math.hypot(dx, dz),
-        bent = wayOf(at(k - 1), to) - first;
-      if (long > LONGEST || Math.abs(Math.atan2(Math.sin(bent), Math.cos(bent))) > turn) break;
-      let isStraight = true;
-      for (let n = i + 1; n < k && isStraight; n++)
-        isStraight = Math.abs((at(n)[0] - from[0]) * dz - (at(n)[1] - from[1]) * dx) < sag * long;
-      if (!isStraight) break;
-      next = k;
-    }
-  }
-  return out;
-}
-
 /**
  * @typedef {object} SurfaceRoad
  * @property {number[][]} line `[x, z]` or `[x, y, z]`, already bent as it is driven (`smoothRoads`). @property {number} [width=6] Metres.
@@ -573,9 +418,8 @@ export function roadSurface({ roads, lots: told = [], lotCorner = 4, lotRound = 
   return {
     areas: areasOf(roads, lots),
     kerbs: edgesOf(fieldOf(stretches, butts, lots), rays)
-      .map(eased)
-      .filter(Boolean)
-      .map(line => thinned(line, isFine)),
+      .map(edge => easedKerb(edge, isFine))
+      .filter(Boolean),
   };
 }
 

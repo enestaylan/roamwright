@@ -10,6 +10,7 @@ import { readBuilding } from 'roamwright/geometry/premises/building-plan.js';
 import { beginClosedHouses } from 'roamwright/geometry/premises/closed-squares.js';
 import { frontGlows } from 'roamwright/geometry/premises/front-glows.js';
 import { sstep } from 'roamwright/math/numbers/scalar.js';
+import { buildInSquares, solidsOfRows } from 'roamwright/geometry/towns/furnished-ways.js';
 import { insidePolygon } from 'roamwright/math/plane/polygon.js';
 import { createSignals } from 'roamwright/motion/towns/signal-phases.js';
 import { createSignalLamps } from 'roamwright/rendering/light/signal-lamps.js';
@@ -27,6 +28,7 @@ import { carsInBays, solidsOfCars } from 'roamwright/rendering/vehicles/street-t
 import { standPerson } from 'roamwright/rendering/people/standing-person.js';
 import { createStatue } from 'roamwright/rendering/people/statue.js';
 import { awakeAt } from 'roamwright/rendering/towns/city-glass.js';
+import { putUnderLamps } from 'roamwright/rendering/light/lamp-light.js';
 import { laySlopingStreets } from 'roamwright/rendering/towns/street-heights.js';
 import { lightStreets } from 'roamwright/rendering/towns/street-light-map.js';
 import { createBasinMirror } from 'roamwright/rendering/water/basin-mirror.js';
@@ -38,13 +40,14 @@ import { BUILDINGS, plans } from './buildings.js';
 import { buildQuarters, builtAt, outlines } from './country.js';
 import { CREDITS, WATERS } from './data/map.js';
 import { graduateStands } from './graduate-stands.js';
-import { campusGround } from './ground.js';
+import { furniture } from './furnished.js';
+import { campusGround, crossings, doorsOfCampus } from './ground.js';
 import { places, views } from './place.js';
 import { plantCampus } from './planting.js';
 import { campusLife } from './life/people.js';
-import { BAYS, PARKED_SHARE, avenue, strewnByRoads } from './roads.js';
+import { BAYS, BY_ROADS, avenue, strewnByRoads, PARKED_SHARE, weedsByRoads } from './roads.js';
 import { founder } from './statue.js';
-import { FILLING, FLOODS, buildThings, floatingThere, flowersAt, strewnThere } from './things.js';
+import { FILLING, FLOODS, ROUNDED, buildThings, floatingThere, flowersAt, strewnThere } from './things.js';
 
 const OPEN_SKY = [1.18, 1.06, 0.93]; // what the light of the sky is multiplied by on walls and paving: no narrow street warms it
 const ground = campusGround(plans),
@@ -64,7 +67,7 @@ const drawMap = given =>
     credits: CREDITS,
   });
 
-const isHard = new Set(['asphalt', 'marking', 'tactile', 'flags', 'setts', 'granite', 'concrete', 'tile', 'drain']);
+const isHard = new Set(['gravel', 'asphalt', 'marking', 'tactile', 'flags', 'setts', 'granite', 'concrete', 'tile', 'drain']);
 const DUSK = 0.3; // of a day's light in the rooms, below which the buses' lamps are lit
 // What people walk on in the square: leaves lie there, but not in the water.
 const isTrodden = land => {
@@ -72,6 +75,10 @@ const isTrodden = land => {
   return (x, z) =>
     ['setts', 'granite', 'concrete', 'flags'].includes(land.surfaceAt(x, z)) && !waters.some(points => insidePolygon(points, x, z));
 };
+// a globe's light is a lantern's to the map of lights
+const lampOf = item => (item.kind === 'globe' ? { ...item, kind: 'lantern' } : item);
+// of Ankara, nearly all of them; `?` and `#` are each car's own
+const PLATES = ['06 ?? ###', '06 ??? ##', '06 ?? ###', '06 ??? ##', '06 ? ####', '06 ?? ###', '06 ??? ##', '06 ?? ####'];
 const isOutside = (x, z) => !builtAt(x, z);
 const SLOPES = { x: -470, z: -470, width: 940, depth: 940, step: 6 }; // the ground of the houses, whose height their lamps hang over
 let begun = null, // the houses nobody walks into, in the workers' hands
@@ -95,19 +102,36 @@ function build(world) {
     signals = createSignals(avenueSignals),
     lights = createSignalLamps({ items: junctions, signals }),
     outskirts = new CityFaces(),
-    trees = plantCampus(world, (x, z) => !isHard.has(land.surfaceAt(x, z)) && isOutside(x, z));
+    isOpen = (x, z) => isOutside(x, z) && !isHard.has(land.surfaceAt(x, z)),
+    furnished = furniture({ standing: [...ROUNDED, ...lamps, ...junctions], crossings: crossings(), isFree: isOpen }),
+    kept = [
+      ...[...furnished, ...ROUNDED, ...lamps, ...junctions].map(({ x, z }) => ({ x, z, r: 2 })),
+      ...crossings().map(({ x, z }) => ({ x, z, r: 7 })),
+      ...doorsOfCampus().map(({ x, z, nx, nz }) => ({ x: x + nx * 2.2, z: z + nz * 2.2, r: 3.6 })),
+    ],
+    trees = plantCampus(world, isOpen, kept);
   const shut = standClosedHouses({ plans: closedPlans(Object.keys(BUILDINGS)), begun, kit, parent: group, spaces });
   lights.update(0);
   group.add(lights.mesh, cityMesh(faces, kit.outside));
+  for (const square of buildInSquares(furnished, { heightAt: land.groundAt }))
+    group.add(Object.assign(cityMesh(square, kit.outside), { name: 'furniture' }));
   buildQuarters(outskirts, land.groundAt);
   const quarters = cityMesh(outskirts, kit.outside);
   quarters.castShadow = false; // a kilometre off
   group.add(quarters);
   group.add(createFlowerBeds(flowersAt(land.groundAt)).mesh);
-  group.add(createStrewnPaving({ ...strewnThere(), groundAt: land.groundAt, isOpen: isTrodden(land) }).group);
+  const byLamps = material => putUnderLamps(material, kit.uniforms);
+  group.add(createStrewnPaving({ ...strewnThere(), lit: byLamps, groundAt: land.groundAt, isOpen: isTrodden(land) }).group);
   group.add(
-    createStrewnPaving({ ...strewnByRoads(), groundAt: land.groundAt, isOpen: (x, z) => land.surfaceAt(x, z) === 'asphalt' }).group,
+    createStrewnPaving({
+      ...strewnByRoads(),
+      ...BY_ROADS,
+      lit: byLamps,
+      groundAt: land.groundAt,
+      isOpen: (x, z) => land.surfaceAt(x, z) === 'asphalt',
+    }).group,
   );
+  group.add(createStrewnPaving({ ...weedsByRoads(), ...BY_ROADS, lit: byLamps, groundAt: land.groundAt }).group);
   // the pool's leaves lie on its water
   const pool = ground.basins[0],
     inPool = readMapLine(WATERS.square);
@@ -125,20 +149,20 @@ function build(world) {
     shape: world.workers.run('statue shape', { name: 'founder' }),
   });
   group.add(statue.group);
-  addHouses(spaces, [...solids, ...statue.solids], { room: 0.2 });
-  // the campus lies on a hill: its lamps and its doors light the ground where it is
-  laySlopingStreets(kit.uniforms, { heightAt: land.groundAt, ...SLOPES });
+  addHouses(spaces, [...solids, ...statue.solids, ...solidsOfRows(furnished, { heightAt: land.groundAt })], { room: 0.2 });
   // the library is not walked into yet, but it is lit till late
   const lit = [...plans, ...closedPlans(Object.keys(BUILDINGS)).filter(({ name }) => name.startsWith('Kütüphane'))],
     fronts = lit.flatMap(plan => frontGlows(readBuilding(plan), { groundAt: land.groundAt })),
     // and the lamps on its walls and in its courts
     hung = plans.flatMap(plan => glowsOutside(plan)).filter(({ height }) => height !== undefined);
-  lightStreets(kit.uniforms, { items: lamps, houses: [], more: [...fronts, ...hung], strength: 2.6 });
+  // the campus lies on a hill: its lamps and its doors light the ground where it is
+  laySlopingStreets(kit.uniforms, { heightAt: land.groundAt, ...SLOPES });
+  lightStreets(kit.uniforms, { items: [...lamps, ...furnished.map(lampOf)], houses: [], more: [...fronts, ...hung], strength: 2.6 });
   // what the lamps lay on the paving comes back up on the walls beside it
   kit.uniforms.uSpill.value = 1.3;
   const cars = carsInBays(BAYS, { heightAt: land.groundAt, seed: 5, taken: PARKED_SHARE }),
     { renderer, scene, camera, workers } = world,
-    parked = createLineRoad({ lines: avenue(), standing: cars, heightAt: land.groundAt, group, uniforms: kit.uniforms, glassUniforms: kit.glass, pool: workers, renderer, scene, camera }); // prettier-ignore
+    parked = createLineRoad({ lines: avenue(), standing: cars, heightAt: land.groundAt, plates: PLATES, group, uniforms: kit.uniforms, glassUniforms: kit.glass, pool: workers, renderer, scene, camera }); // prettier-ignore
   addHouses(spaces, solidsOfCars(cars), { room: 0.2 });
   const mirror = createBasinMirror({ renderer, scene, camera, basins: land.pools, material: land.water.mesh.material });
   const graduate = standPerson(world, { ...graduateStands, lamps: { ...graduateStands.lamps, uniforms: kit.uniforms } }),
