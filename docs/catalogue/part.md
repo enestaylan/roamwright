@@ -3422,11 +3422,13 @@ thatchSlope(into, { up: 2.6, wide: 12, deep: 4.5, rise: 0.8 }); // its low side 
 `neighbourOf` of `geometry/premises/front-corners.js`. What runs along the walls of a house and stands out of them (a base, a band, an eave, a parapet's cap) goes round its corners in one: each wall's piece is cut off on the line where the two meet. Else their ends lie over each other in one plane at every corner, and flicker. Worker-safe.
 
 ```js
-import { wallFrame } from 'roamwright/geometry/builder/city-surface.js';
+import { CityFaces, wallFrame } from 'roamwright/geometry/builder/city-surface.js';
 import { readBuilding } from 'roamwright/geometry/premises/building-plan.js';
 import { layMitred, neighbourOf } from 'roamwright/geometry/premises/front-corners.js';
 
-const { fronts } = readBuilding(plan),
+const faces = new CityFaces(),
+  outline = [[0, 0], [0, 8], [12, 8], [12, 0]],
+  { fronts } = readBuilding({ name: 'House', outline, storeys: [{ height: 3, rooms: { name: 'hall', doors: [{ at: [4, 0] }] } }] }),
   [front] = fronts,
   { at } = neighbourOf(front, fronts, 0, false);
 faces.place(wallFrame(front.from, front.to, 0).frame);
