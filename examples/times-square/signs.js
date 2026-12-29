@@ -15,6 +15,9 @@ const GLIDES = ['city', 'lights', 'sea', 'flight', 'shoal', 'shapes', 'rise'],
   THINGS = ['thing', 'pour', 'words', 'stage', 'roll', 'sparks'],
   UPRIGHT = ['thing', 'pour', 'land', 'stage', 'roll'],
   LARGE = ['city', 'thing', 'shoal', 'words', 'sparks', 'flight', 'rise'],
+  // At the crossing these two rows fill the same view. The theatre bills face the drinks and window displays.
+  BILLS = ['stage', 'roll', 'words', 'silk', 'bars', 'lights'],
+  DISPLAYS = ['thing', 'land', 'bottle', 'pour', 'sparks'],
   NEWS = { run: 3.2, colours: 6 };
 
 // The front of a house from one corner of its outline to another, and past the last to the first again.
@@ -47,7 +50,7 @@ export const screens = [
   { line: front('brick', 1, 1), span: [38, 57], up: [6.2, 16], show: { shots: ['stage', 'land', 'pour'] } },
 
   // the pale tower: a band, and a tall one round the corner of 45th Street
-  { line: front('fins', 5, 5), out: 0.8, span: [1, 30], up: [8.5, 19], cells: [3, 1], show: { shots: THINGS, hold: 7 } },
+  { line: front('fins', 5, 5), out: 0.8, span: [1, 30], up: [8.5, 19], cells: [3, 1], show: { shots: BILLS, hold: 7 } },
   { line: CORNER, span: [32, 65], out: 0.8, up: [8, 24], show: { shots: LARGE, hold: 11 } },
   { line: CORNER, span: [1, 65], up: [6.7, 7.8], out: 1, show: NEWS },
 
@@ -79,7 +82,7 @@ export const screens = [
   { line: front('stack', 3, 0), span: [1, 26], up: [5.4, 15.6], show: { shots: ['thing', 'roll', 'flight', 'pour'] } },
   { line: front('gifts', 0, 1), span: [14, 38.6], up: [5.4, 15], cells: [2, 1], show: { shots: ['stage', 'shapes', 'thing', 'sparks'], hold: 6 } },
   { line: front('mast', 7, 7), span: [1, 53], up: [6.5, 18.6], cells: [6, 1], gap: 0.8, show: { shots: [...THINGS, 'city'] } },
-  { line: front('long', 1, 1), span: [1, 51], up: [6.2, 17.5], cells: [4, 1], show: { shots: ['thing', 'land', 'stage', 'pour', 'sparks'], hold: 7 } },
+  { line: front('long', 1, 1), span: [1, 51], up: [6.2, 17.5], cells: [4, 1], show: { shots: DISPLAYS, hold: 7 } },
   { line: front('black', 5, 0), span: [22, 66], up: [8.4, 21], show: { shots: LARGE, hold: 10 } },
   { line: front('black', 5, 0), span: [22, 98], up: [5.6, 6.9], out: 0.6, show: NEWS },
   { line: front('black', 0, 0), span: [30, 59], up: [8.4, 21], cells: [2, 1], show: { shots: THINGS } },

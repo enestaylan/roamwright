@@ -251,8 +251,8 @@ export function createPostProcessing({
       if (presentUpscale) list.push([presentUpscale, null]);
       list.push([present, upscale.low]);
     }
-    for (const l of post.bloom.levels) list.push([l.hMat, l.h], [l.vMat, l.v]);
-    list.push([post.bloom.combineMat, post.bloom.levels[1].h]);
+    for (const { h, v, hMat, vMat } of post.bloom.levels) list.push(...(hMat ? [[hMat, h]] : []), [vMat, v]);
+    list.push([post.bloom.combineMat, post.bloom.wide]);
     list.push(...eyeMaterials());
     list.push([dof.material, dof.target]);
     if (post.fxCompMat) list.push([post.fxCompMat, post.sceneRT]);

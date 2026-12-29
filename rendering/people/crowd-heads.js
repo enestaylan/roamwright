@@ -136,6 +136,8 @@ export function createCrowdHeads({
       group.add(root);
       return { g: null, kept: null, hands: null, root, skins, skeleton, face: crowdFace(), isUp: false, turns: -1, sent: 0 };
     },
+    // Body selection runs before ranking. Carry just the winners and anyone still fading into the next frame.
+    fitted = [],
     flagged = [];
   group.name = 'Crowd near heads';
   scene.add(group);
@@ -410,18 +412,20 @@ export function createCrowdHeads({
     }
     for (let i = 1; i < n; i++)
       for (let k = i; k > 0 && near[k].rank < near[k - 1].rank; k--) [near[k], near[k - 1]] = [near[k - 1], near[k]];
+    fitted.length = 0;
     let up = 0,
       sending = false;
     for (let i = 0; i < n; i++) {
       const seen = near[i],
         held = seen.slot,
-        wanted = seen.wears && up < most && seen.rank < reach * reach;
-      if (most && i < most + 2) headFor(seen, data); // ordered while they come nearer
-      if (wanted) up++;
+        chosen = up < most && seen.rank <= reach * reach,
+        wanted = seen.wears && chosen,
+        kept = !held && most && i < most + 2 ? headFor(seen, data) : null;
+      if (chosen) up++;
+      if (chosen || held) fitted.push(seen.g);
       if (held) held.wanted = wanted;
       else if (wanted) {
-        const kept = headFor(seen, data),
-          free = kept?.head ? freeSlot() : null;
+        const free = kept?.head ? freeSlot() : null;
         if (free && !asked && !ready) askReady(free, kept);
         if (free && ready) {
           free.g = seen.g;
@@ -482,6 +486,7 @@ export function createCrowdHeads({
 
   return {
     consider,
+    needsBody: member => fitted.includes(member),
     settle,
     warm,
     dispose,
@@ -503,7 +508,7 @@ export function createCrowdHeads({
  * Near heads that are made with the first crowd that is drawn, for a world whose materials are there only after its scripts are read.
  * @param {Parameters<typeof createCrowdHeads>[0] & { first: [look: object, seed: number] }} options What they are made with, and whose head the
  *   card is made ready with (`warm`).
- * @returns {Pick<CrowdHeads, 'consider' | 'settle' | 'shown'> & { standIn: () => Promise<void> }} For a crowd's updater, which asks for no
+ * @returns {Pick<CrowdHeads, 'consider' | 'needsBody' | 'settle' | 'shown'> & { standIn: () => Promise<void> }} For a crowd's updater, which asks for no
  *   more; and `standIn`, for the page to call as its loading begins and to wait for before it links and draws its scene behind the bar: else
  *   the first crowd's first frames in play link and fit two large programs, most of a second on a first visit.
  */
@@ -520,6 +525,7 @@ export function crowdHeadsAtFirst({ first, ...options }) {
       if (!heads) raise(true);
       return hung;
     },
+    needsBody: member => heads?.needsBody(member) ?? false,
     consider: (...one) => heads?.consider(...one),
     settle: (t, data) => (heads ?? raise()).settle(t, data),
     get shown() {

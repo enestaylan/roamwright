@@ -8,7 +8,13 @@ import { VEHICLE_KINDS } from '../geometry/vehicles/vehicle-kinds.js';
 import { CREASE_TILE, creasePixels } from '../math/textures/cloth-textures.js';
 import { cityGlassUniforms } from '../rendering/towns/city-glass.js';
 import { cityUniforms } from '../rendering/towns/city-material.js';
+import { tradesOf } from '../geometry/people/street-trades.js';
+import { todaysCrowd } from '../geometry/people/crowd-today.js';
+import { wardrobeOf } from '../geometry/people/peoples-today.js';
+import { looksAsked } from '../rendering/people/crowd-batches.js';
+import { dressStreetLife } from '../rendering/towns/street-life.js';
 import { paintStreetPeople } from '../rendering/towns/street-people.js';
+import { createBodyOrders } from '../runtime/workers/figure-orders.js';
 import { creaseTile } from '../rendering/materials/sewn-clothes.js';
 import { createVehicleFleet } from '../rendering/vehicles/vehicle-fleet.js';
 
@@ -24,7 +30,8 @@ test("a town's vehicles and who sits in them come from workers, and are drawn as
       },
     },
     made = await orderVehicles(pool, { names: ['saloon', 'bicycle'] });
-  assert.equal(asked.length, 2 + RIDERS);
+  assert.equal(asked.length, 2 + 2, 'two workers make all the riders between them');
+  assert.equal(made.seated.length, RIDERS);
   assert.deepEqual(made.forms.saloon[0], buildVehicle(VEHICLE_KINDS.saloon, 0));
   assert.deepEqual(made.seated[3], vehicleRider(3));
   const group = new THREE.Group(),
@@ -48,4 +55,31 @@ test("the creases in a crowd's clothes are painted by a worker", async () => {
   const { image } = creaseTile();
   assert.deepEqual([image.width, image.height], [CREASE_TILE.size, CREASE_TILE.size]);
   assert.ok(Buffer.from(image.data).equals(Buffer.from(creasePixels())));
+});
+
+test('the bodies of those who will be about are sent for before there is a crowd, half the workers full at most, and none twice', async () => {
+  const asked = [],
+    pool = {
+      pooled: () => true,
+      mostWorkers: () => 6,
+      run: (job, input) => new Promise(done => job === TODAY_JOBS.look && asked.push({ input: JSON.stringify(input), done })),
+    },
+    who = { city: 'turkish', season: 'warm', quarter: 'shops', characters: tradesOf() },
+    { city, characters, ...worn } = who,
+    table = looksAsked(todaysCrowd({ looks: wardrobeOf({ city, ...worn }), characters, city }).looks);
+  dressStreetLife(pool, who);
+  assert.equal(asked.length, 3);
+  const { orderCrowdLook } = createBodyOrders(pool, { lookJob: TODAY_JOBS.look }),
+    orders = [table[0], table.at(-1)].map(one => orderCrowdLook(...one));
+  assert.equal(asked.length, 4, 'the first was under way; the last goes at once');
+  for (let i = 0; i < asked.length; i++) {
+    asked[i].done('a body');
+    await new Promise(setImmediate);
+  }
+  assert.equal(asked.length, table.length);
+  assert.equal(new Set(asked.map(({ input }) => input)).size, table.length);
+  assert.deepEqual(
+    orders.map(({ bodies }) => bodies),
+    ['a body', 'a body'],
+  );
 });

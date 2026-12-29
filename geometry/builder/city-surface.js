@@ -506,6 +506,36 @@ export class CityFaces {
   }
 }
 
+const PER_FACE = { position: 12, normal: 16, paint: 16, along: 8, kind: 16 };
+
+/**
+ * Takes faces apart into those of the kinds asked for and the others, for what is drawn with a material of its own: a street's shop windows and its
+ * other panes, the plaster and the brick.
+ *
+ * @param {ReturnType<CityFaces['parts']>} parts The faces.
+ * @param {number[]} kinds Numbers of `SURFACE`, or of `ROOM` for panes.
+ * @returns {ReturnType<CityFaces['parts']>[]} `[those, the others]`, each with the sphere of all; `parts` itself where all are of one side.
+ */
+export function facesApart(parts, kinds) {
+  const isAsked = Array.from({ length: parts.faces }, (_, i) => kinds.includes(parts.kind[i * PER_FACE.kind])),
+    asked = isAsked.filter(Boolean).length;
+  return [true, false].map(side => {
+    const faces = side ? asked : parts.faces - asked;
+    if (faces === parts.faces) return parts;
+    const taken = { sphere: parts.sphere, faces };
+    for (const [name, size] of Object.entries(PER_FACE)) {
+      const to = (taken[name] = new parts[name].constructor(faces * size));
+      let at = 0;
+      for (let i = 0; i < parts.faces && at < to.length; i++) {
+        if (isAsked[i] !== side) continue;
+        to.set(parts[name].subarray(i * size, (i + 1) * size), at);
+        at += size;
+      }
+    }
+    return taken;
+  });
+}
+
 /**
  * Lays what follows in a part of a house's dress: its stuff, its colour and its wear.
  *
