@@ -314,6 +314,16 @@ const oak = new THREE.MeshStandardMaterial({ vertexColors: true }),
 
 **Gives back:** The copy; the same one for the same material, distance, side and band.
 
+## A neck of my own on a person, slight or a wrestler's, smooth or corded, young or old
+
+`neckNumbers` of `geometry/people/neck-form.js`. The neck of every person, near or far, by numbers: the column that leans from the shoulders to the skull, the two bands from behind the ears to the pit of the throat, the cords of the nape with the furrow between them, the slopes to the shoulders, the voice box, the hollows over the collarbones and the last vertebra. The sculpted head (head-form.js) and the sculpted body (body-form.js) are both made with a middling one, so that they are one there; what a person's own differs by is neck-shape.js's to put on their body, their clothes and the skin of their head.
+
+```js
+import { neckNumbers, neckParts } from 'roamwright/geometry/people/neck-form.js';
+
+const wrestler = neckParts(neckNumbers({ w: 1.15, proportions: { neck: 1.2, muscle: 1.2 } }, 0)); // parts for createCreatureField
+```
+
 ## A painting on a wall, flat or bent to a round one
 
 `paintedPanels` of `rendering/rooms/painted-panels.js`. Paintings laid on the walls of a room or a court, as one mesh: frescoes, painted tiles, hangings drawn flat. Each is a flat panel, or one that follows a round wall, and shows the whole of one picture or a part of a sheet of several.

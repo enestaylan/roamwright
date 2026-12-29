@@ -135,7 +135,9 @@ function draw(person, cell, wide, high) {
     { figure, group } = person;
   // (`eye`: how far off the person is told the eye is, for a look at the body they would have there)
   person.update?.(cell.seconds ?? 0, eyeAt.set(0, 1.7, cell.eye ?? 0));
-  if (cell.seconds === undefined) figure.head.rotation.set(0, 0, 0);
+  // (`pose`: how far the head is turned to its left, nodded and leaned, radians)
+  const [turned, nodded, leaned] = cell.pose ?? [0, 0, 0];
+  if (cell.pose || cell.seconds === undefined) figure.head.rotation.set(nodded, turned, leaned, 'YXZ');
   group.updateMatrixWorld(true);
   if (on) {
     const [name, joint] = on.split('.'),

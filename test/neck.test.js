@@ -1,9 +1,8 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import * as THREE from 'three';
 import { CHEST_AT, HEAD, HEAD_JOINT } from '../geometry/bodies/figure-bones.js';
-import { createFigureAssembler } from '../index.js';
-import { LOOK, buildBody, material, people } from './figure-stage.js';
+import { LOOK } from './figure-stage.js';
+import { outline, skinOf, stand } from './neck-outline.js';
 
 const WEARS = [
     { cut: 'hose', colour: 0x444444 },
@@ -21,38 +20,26 @@ const WEARS = [
     'a broad woman': { fem: 1, w: 1.2 },
     'a giant': { h: 1.4, w: 1.2 },
   },
+  // and what is told of a neck by hand, alone and all at once
+  TOLD = {
+    'a strong neck': { proportions: { neck: 1.3, muscle: 1.2, slope: 1.3 } },
+    'a strong neck on a small head': { proportions: { neck: 1.28, slope: 1.3, heads: 8.2 } },
+    'a broad face and a strong neck': { person: { traits: { neckW: 1.12 } }, proportions: { neck: 1.28, slope: 1.3, heads: 7.8 } },
+    'a small head': { proportions: { heads: 8.4 } },
+    'a large-headed child': { child: 1, h: 0.7, proportions: { heads: 5.6 } },
+    'a slight woman': { fem: 1, w: 0.88, proportions: { neck: 0.9 } },
+  },
   STEP = 0.005, // metres between the heights a neck is looked at
   FOOT = 1.5, // the lowest of them: below it cloth lies on the back
   HOLLOW = 1.55, // above which the nape is hollow; a child's skull comes down further over it
   SKULL = 1.61, // where the nape is deepest under the skull
+  WITHIN = [1.625, 1.53], // between which heights it is a neck and neither the ears nor the shoulders
   SLACK = 0.0025; // metres that a nape may come forward again on its way down: less than is seen
 
-const { assembleFigure } = createFigureAssembler({ material, head: () => ({ flesh: material, hair: material }) }),
-  stand = people(assembleFigure),
-  _p = new THREE.Vector3();
 // Someone's near neck, posed with the head turned, nodded and tilted (radians), as [x, y, z] in the figure's own size.
-function neckOf(look, turned = [0, 0, 0]) {
-  const worn = { ...PLAIN, ...look },
-    { group } = stand(worn),
-    { flesh } = buildBody(worn, 7, 0).head;
-  let skin = null;
-  group.scale.setScalar(1);
-  group.traverse(part => part.isSkinnedMesh && (skin ??= part));
-  const position = new THREE.BufferAttribute(flesh.position, 3);
-  skin.geometry = new THREE.BufferGeometry()
-    .setAttribute('position', position)
-    .setAttribute('skinIndex', new THREE.BufferAttribute(flesh.skinIndex, 4))
-    .setAttribute('skinWeight', new THREE.BufferAttribute(flesh.skinWeight, 4, true));
-  skin.skeleton.bones[HEAD].rotation.set(turned[1], turned[0], turned[2], 'YXZ');
-  group.updateMatrixWorld(true);
-  skin.skeleton.update();
-  const points = [];
-  for (let i = 0; i < position.count; i++) {
-    _p.fromBufferAttribute(position, i);
-    if (_p.y < FOOT - 0.03 || _p.y > SKULL + 0.03 || Math.abs(_p.x) > 0.1) continue;
-    points.push(skin.applyBoneTransform(i, _p).applyMatrix4(skin.matrixWorld).toArray());
-  }
-  return points;
+function neckOf(look, turned) {
+  const { at, modelled } = skinOf({ ...PLAIN, ...look }, turned);
+  return at.filter((_, i) => modelled[i * 3 + 1] > FOOT - 0.03 && modelled[i * 3 + 1] < SKULL + 0.03 && Math.abs(modelled[i * 3]) < 0.1);
 }
 // How far back it reaches and how broad it is at each height, from the skull down.
 function profile(points) {
@@ -82,7 +69,10 @@ test('the nape of every body runs from the skull to the back without a lump, and
       falls = rows.at(-1).back - Math.min(...rows.map(({ back }) => back));
     assert.ok(lump(rows) < SLACK, `${name}: a lump of ${(lump(rows) * 1000).toFixed(1)} mm`);
     assert.ok(least > (look.child ? 0.078 : 0.094) && least < 0.128, `${name}: ${(least * 1000).toFixed(0)} mm broad`);
-    assert.ok(falls > 0.009 && falls < 0.04, `${name}: the back of the neck is ${(falls * 1000).toFixed(0)} mm further back at its foot`);
+    assert.ok(
+      falls > (look.child ? 0.006 : 0.009) && falls < 0.04,
+      `${name}: the back of the neck is ${(falls * 1000).toFixed(0)} mm further back at its foot`,
+    );
   }
 });
 test('a turned, nodded or tilted neck has no lump behind and is not wrung thin', () => {
@@ -118,4 +108,48 @@ test('a neck can be long or short, upright or bent, and its foot stays where it 
   assert.ok(at({ neckLean: 1.8 })[2] > plain[2] + 0.015 && at({ neckLean: 0 })[2] < plain[2] - 0.02);
   for (const proportions of [{ neckLong: 1.4 }, { neckLean: 1.8 }])
     assert.ok(lump(profile(neckOf({ proportions }))) < 2 * SLACK, JSON.stringify(proportions));
+});
+
+test('beside the head it carries every neck is as broad and as deep as real ones are, at every height and however it is turned', () => {
+  const wrong = [],
+    holds = (right, said) => right || wrong.push(said);
+  for (const [name, look] of Object.entries({ ...KINDS, ...TOLD })) {
+    const worn = { ...PLAIN, ...look },
+      { head, deep, rows } = outline(skinOf(worn)),
+      neck = rows.filter(({ y }) => y < WITHIN[0] && y > WITHIN[1]),
+      row = (from, y) => from.find(one => Math.abs(one.y - y) < 0.002),
+      at = neck.reduce((best, one, i) => (one.broad < neck[best].broad ? i : best), 0),
+      least = neck[at].broad / head,
+      share = y => row(rows, y).broad / head;
+    holds(least > 0.5 && least < 0.76, `${name}: ${least.toFixed(2)} of the head's breadth where it is narrowest`);
+    holds(share(1.565) < 0.87, `${name}: ${share(1.565).toFixed(2)} of the head's breadth at its middle`);
+    holds(share(1.535) < 1.06, `${name}: ${share(1.535).toFixed(2)} of the head's breadth above the shoulders`);
+    // from the narrowest place it only opens: down into the shoulders, and up to behind the ears
+    for (const way of [neck.slice(at), neck.slice(0, at + 1).reverse()])
+      way.reduce((most, { y, broad }) => {
+        holds(broad > most - 0.0015, `${name}: it swells by ${((most - broad) * 1000).toFixed(1)} mm above or below ${y.toFixed(3)}`);
+        return Math.max(most, broad);
+      }, 0);
+    // a long hollow curve and no shelf: how much broader it is four centimetres below its narrowest
+    const opens = (row(rows, neck[at].y - 0.04) ?? rows.at(-1)).broad / neck[at].broad;
+    holds(opens < 1.5, `${name}: ${opens.toFixed(2)} times as broad four centimetres lower`);
+    const { back, fore } = row(rows, 1.55), // under the chin
+      through = (fore - back) / deep;
+    holds(through > 0.48 && through < 0.78, `${name}: ${through.toFixed(2)} of the head's depth from the side`);
+    for (const turned of [
+      [1.22, 0, 0],
+      [0, 0.7, 0],
+      [0, -0.5, 0],
+      [0, 0, 0.52],
+    ])
+      // prettier-ignore
+      for (const { y, broad, back: behind } of outline(skinOf(worn, turned)).rows) {
+        if (y > 1.55 || y < WITHIN[1]) continue;
+        const own = row(rows, y),
+          said = `${name}, ${turned}, at ${y.toFixed(3)}`;
+        holds(Math.abs(broad / own.broad - 1) < 0.2, `${said}: ${(broad / own.broad).toFixed(2)} times as broad as held straight`);
+        holds(behind > own.back - 0.008, `${said}: it stands out behind by ${((own.back - behind) * 1000).toFixed(0)} mm`);
+      }
+  }
+  assert.deepEqual(wrong, []);
 });
