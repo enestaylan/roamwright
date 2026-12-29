@@ -17,6 +17,7 @@ import { LAND, countryAreas, isBeyond } from './country.js';
 import { BEDS, LAWNS, PATHS, POINTS, WALLS, WOODS } from './data/map.js';
 import { LEVELS, PRECINCT, bareLand, gradeCampus } from './levels.js';
 import { FAR_ROADS, ROUND_ROADS, courts, lakes, roadSheet } from './outskirts.js';
+import { pathAreas } from './estates/paths.js';
 import { PAVED, STREETS, streetAreas } from './estates/streets.js';
 import { estateCover } from './estates/wood.js';
 import { KERB, onRoads } from './roads.js';
@@ -244,7 +245,7 @@ export function campusGround(plans) {
           { surface: 'grass', colour: 0x606646, wear: 0.55, seed: 4 },
         ),
       ],
-      ways: [...[...courts(), ...ways, ...asphalt].filter(isOver), ...streetAreas()],
+      ways: [...[...courts(), ...ways, ...asphalt].filter(isOver), ...pathAreas(), ...streetAreas()],
       cover: createNaturalCover({
         ...{ country: 'steppe', seed: 7, held: 6, tones: { straw: 0x979064, grass: 0x86855a } },
         areas: estateCover(),

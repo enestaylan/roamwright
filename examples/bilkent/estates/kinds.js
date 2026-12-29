@@ -28,10 +28,10 @@ export const KINDS = {
     age: 26,
     style: {
       like: 'estateSlab',
-      walls: [['render', [0x8b9466, 0x86905f]]],
+      walls: [['render', [0x868a6d, 0x81866a]]],
       trim: ['render', [0xe6dfc2]],
       frames: BROWN,
-      bays: field([0xdacb96, 0xd4c58e]),
+      bays: field([0xdccfa6, 0xd6c89d]),
     },
   },
   rose: {

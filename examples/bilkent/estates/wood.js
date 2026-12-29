@@ -8,21 +8,22 @@ import { standWoods } from 'roamwright/geometry/plants/wood-stands.js';
 import { clearGround } from 'roamwright/geometry/towns/clear-ground.js';
 import { insidePolygon } from 'roamwright/math/plane/polygon.js';
 import { ESTATE_HOUSES } from './houses.js';
+import { PATHS, WELLS } from './paths.js';
 import { STREETS, onLots } from './streets.js';
 
 const read = readMapLine,
-  WOOD = { blackPine: 6.4, blueSpruce: 2.6, cedar: 1.6, ash: 2.4, maple: 1.3, birch: 0.5, poplar: 0.5, crimson: 0.2 },
+  WOOD = { blackPine: 7.5, blueSpruce: 1.3, cedar: 1.6, ash: 2, maple: 1.2, birch: 0.5, poplar: 0.4, crimson: 0.15 },
   GARDEN = {
-    ash: 2.8,
+    ash: 2.4,
     maple: 2.2,
     linden: 1.2,
-    blueSpruce: 2.6,
-    blackPine: 3,
-    cedar: 1.8,
+    blueSpruce: 1.6,
+    blackPine: 4,
+    cedar: 1.6,
     birch: 0.8,
-    plum: 0.7,
-    crimson: 0.4,
-    poplar: 0.4,
+    plum: 0.5,
+    crimson: 0.3,
+    poplar: 0.3,
   },
   PINES = { blackPine: 12, cedar: 1 },
   BROAD = { ash: 3.4, maple: 2.4, linden: 0.6, poplar: 1.1, plane: 0.6, blackPine: 2.4, cedar: 0.8 };
@@ -38,9 +39,9 @@ export const GLADES = [
   '838,-1330 850,-1351 872,-1366 893,-1369 897,-1362 884,-1345 862,-1318 853,-1311 838,-1322',
   '846,-1322 858,-1340 866,-1334 854,-1316',
   // the pitch, the round one, the court by the wood and the small yards between the towers
-  '1044,-1397 1064,-1397 1064,-1364 1044,-1364',
-  '924,-1306 950,-1306 951,-1284 924,-1284',
-  '871,-1204 894,-1204 894,-1172 871,-1172',
+  '1046,-1400 1070,-1400 1070,-1363 1046,-1363',
+  '926,-1307 952,-1307 953,-1281 926,-1281',
+  '868,-1207 892,-1207 892,-1171 868,-1171',
   '874,-1178 904,-1178 904,-1150 880,-1150',
   '902,-1192 918,-1196 918,-1183 902,-1182',
   // the lawn west of the second chain, a clearing by the pumps
@@ -50,7 +51,7 @@ export const GLADES = [
 /** Each part of the wood, as `standWoods` takes it, with how its ground lies as `cover`; `terraced` where it was planted along the slope. */
 export const PARTS = [
   {
-    ...{ name: 'Bilkent Park', kinds: WOOD, apart: 5, size: [0.55, 1.02], kept: 0.93, holes: GLADES, cover: 'litter' },
+    ...{ name: 'Bilkent Park', kinds: WOOD, apart: 5.9, size: [0.6, 1.12], kept: 0.9, holes: GLADES, cover: 'litter' },
     points: read('752,-1396 862,-1420 912,-1472 1048,-1588 1072,-1590 1104,-1516 1152,-1412 1162,-1342 1128,-1298 1052,-1186 978,-1098 846,-1072 776,-1060 722,-1090 716,-1160 736,-1292 744,-1330'), // prettier-ignore
   },
   {
@@ -118,7 +119,7 @@ export const PARTS = [
     points: read('204,-1420 270,-1458 316,-1496 350,-1500 356,-1400 368,-1330 326,-1330 268,-1280 236,-1290 160,-1342 152,-1366'),
   },
   {
-    ...{ name: 'round the towers', kinds: WOOD, apart: 5.4, size: [0.55, 1], kept: 0.82, cover: 'garden' },
+    ...{ name: 'round the towers', kinds: WOOD, apart: 5.9, size: [0.6, 1.1], kept: 0.82, cover: 'garden' },
     points: read('-98,-1332 -46,-1424 20,-1402 54,-1410 150,-1488 206,-1418 158,-1344 180,-1300 236,-1240 240,-1214 146,-1158 92,-1184 28,-1230 -56,-1294'), // prettier-ignore
   },
   {
@@ -141,9 +142,9 @@ export const PARTS = [
 
 // how the ground lies under each: metres over which it goes over into what is beside it, how dry and how bare, and its own tones
 const LIES = {
-  litter: { soft: 7, dry: 0.45, damp: 0.12, worn: 0.3, stony: 0.05, tones: { grass: 0x55603a, straw: 0x81734c, earth: 0x74644c } },
-  needles: { soft: 6, dry: 0.8, damp: 0.02, worn: 0.3, stony: 0.05, tones: { grass: 0x5a5f3a, straw: 0x826a4b, earth: 0x776049 } },
-  garden: { soft: 6, dry: 0.3, damp: 0.2, worn: 0.14, tones: { grass: 0x647339, straw: 0x8c8453, earth: 0x7f6e52 } },
+  litter: { soft: 7, dry: 0.45, damp: 0.12, worn: 0.3, stony: 0.05, tones: { grass: 0x48522f, straw: 0x6b5f40, earth: 0x605240 } },
+  needles: { soft: 6, dry: 0.8, damp: 0.02, worn: 0.3, stony: 0.05, tones: { grass: 0x494f2f, straw: 0x6a573d, earth: 0x604d3b } },
+  garden: { soft: 6, dry: 0.3, damp: 0.2, worn: 0.14, tones: { grass: 0x566433, straw: 0x7a7348, earth: 0x6d5e47 } },
   dry: { soft: 9, dry: 0.76, damp: 0.02, worn: 0.3, stony: 0.16, tones: { grass: 0x6c7043, straw: 0x988a5d, earth: 0x8d7a5b } },
   terraces: { soft: 9, dry: 0.7, damp: 0, worn: 0.38, stony: 0.2, tones: { grass: 0x66703f, straw: 0x918458, earth: 0x887358 } },
   dark: {
@@ -169,6 +170,15 @@ export const estateGround = () => ({ surface: 'grass', colour: 0x8a8259, wear: 0
 /** @param {number[]} point `[x, z]` @returns {boolean} Whether a place is told of here, and nothing else is to be planted or laid there. */
 export const isInEstates = ([x, z]) => insidePolygon(ESTATES, x, z);
 
+// Bushes over the rims of the beds on the decks, and one slight tree in each.
+const inWells = () =>
+  WELLS.flatMap(([a, b, c, d], number) =>
+    [0.15, 0.4, 0.62, 0.85].map((along, i) => {
+      const [x, z] = [0, 1].map(axis => (a[axis] + d[axis]) / 2 + ((b[axis] + c[axis] - a[axis] - d[axis]) / 2) * along);
+      return { kind: i === 1 + (number % 2) ? 'plum' : 'juniper', x, z, size: i === 1 + (number % 2) ? 0.8 : 0.9 + 0.1 * i, stand: 0 };
+    }),
+  );
+
 // Trees planted by terraces stand on lines of one height, `step` metres one over the other: each is moved up or down the slope to the nearest of them.
 function onTerrace({ x, z }, step, heightAt) {
   for (let turn = 0; turn < 3; turn++) {
@@ -192,13 +202,13 @@ function onTerrace({ x, z }, step, heightAt) {
  */
 export function estateTrees({ heightAt, roads }) {
   const houses = ESTATE_HOUSES.map(({ outline }) => ({ footprint: outline })),
-    isClear = clearGround({ roads: [...STREETS, ...roads], houses, verge: 2.7, apart: 3.1 }),
+    isClear = clearGround({ roads: [...STREETS, ...PATHS, ...roads], houses, verge: 2.7, apart: 3.1 }),
     stood = standWoods(
       PARTS.map(({ cover, terraced, ...row }) => row),
       { isOpen: (x, z) => isClear(x, z) && !onLots(x, z, 1.2), seed: 23 },
     ),
     near = new Set();
-  return stood.flatMap(tree => {
+  const placed = stood.flatMap(tree => {
     const { terraced } = PARTS[tree.stand];
     if (!terraced) return [tree];
     const at = onTerrace(tree, terraced, heightAt);
@@ -209,4 +219,5 @@ export function estateTrees({ heightAt, roads }) {
     near.add(key);
     return [{ ...tree, x: at[0], z: at[1] }];
   });
+  return [...placed, ...inWells()];
 }

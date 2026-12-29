@@ -73,7 +73,7 @@ const LAY = {
     // pale paving stones of cement that hold each other, laid across the way
     park: { road: { surface: 'setts', colour: 0xa39b8f, wear: 0.55, seed: PAVING }, edge: 0xcaa552 },
   },
-  WALK = { surface: 'flags', colour: 0xa8a49b, wear: 0.55, seed: 9, rise: 0.12, group: 'pavement' },
+  WALK = { surface: 'flags', colour: 0xada096, wear: 0.55, seed: 9, rise: 0.12, group: 'pavement' },
   KERBSTONE = { surface: 'concrete', colour: 0xb0aca2, wear: 0.5, seed: 3, rise: 0.12, group: 'pavement' },
   CAR = 5.9; // metres of kerb that a car takes
 
