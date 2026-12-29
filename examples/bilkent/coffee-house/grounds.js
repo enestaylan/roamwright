@@ -95,12 +95,22 @@ const TREES = [
   ['maple', 0.6, [[-19.6, -3.6], [-23.4, 1.6], [-16.4, -7.4], [-27.6, 6], [18.6, 8.8]]], // prettier-ignore
   ['cedar', 0.75, [[-18.4, 3], [21.4, 19]]], // prettier-ignore
 ];
+/** The hedges round the garden behind and between the one in front and the avenue, thujas at the corners, and low bushes on the bank; as `plantOut` takes them. */
+const GREENS = [
+  { hedge: [[-6.1, 8.6], [-6.4, 13.2], [-5.6, 16.6], [1.4, 17.4], [8.6, 16.9], [11.9, 12.4]], tall: 1.75, wide: 0.85, leaf: 0x3a4a2b }, // prettier-ignore
+  { hedge: [[18.8, -14.6], [19.7, -8], [19.4, -0.4], [17.4, 2.6]], tall: 1.5, leaf: 0x40532b }, // prettier-ignore
+  { shrub: 'thuja', leaf: 0x66753c, places: [[10.7, -10.9, 1.5, 2.7, 0.3], [11.6, -9.6, 1.2, 2.2, 1.3]] }, // prettier-ignore
+  { shrub: 'thuja', leaf: 0x55683a, places: [[-7.2, 6.6, 1.3, 2.4, 0.8], [12.6, 11.2, 1.4, 3, 2.1]] }, // prettier-ignore
+  { shrub: 'bush', leaf: 0x73713a, places: [[4.3, -15.6, 1.15, 0.8, 0], [2.4, -15.6, 0.95, 0.7, 2]] }, // prettier-ignore
+  { shrub: 'bush', leaf: 0x4c5c30, places: [[1.2, -13.1, 0.8, 0.55, 0], [-1.9, -12, 0.8, 0.6, 1], [-3, -10.9, 0.7, 0.5, 2], [0.2, -14.6, 0.75, 0.5, 4]] }, // prettier-ignore
+];
+
 /**
  * The land of it, where it stands.
  *
  * @param {{ onMap: (x: number, z: number) => number[], FLOOR: number }} [where] A place of the house's own frame on the map, and the height of its floor, metres; as `./place.js` has them.
- * @returns {{ areas: object[], grades: object[], bays: { x: number, z: number, yaw: number }[], trees: { kind: string, x: number, z: number, size: number }[] }} The `areas` for `round.ways` of a
- *   laid land, the later over the earlier; the `grades` it is worked to; where cars stand, and every tree, by a kind of `../planting.js`.
+ * @returns {{ areas: object[], grades: object[], bays: { x: number, z: number, yaw: number }[], trees: { kind: string, x: number, z: number, size: number }[], greens: object[] }} The `areas` for `round.ways` of a
+ *   laid land, the later over the earlier; the `grades` it is worked to; where cars stand, and every tree, by a kind of `../planting.js`; the hedges and shrubs as `greens`, rows of `plantOut`.
  */
 export function groundsAt({ onMap, FLOOR } = groundOf) {
   const flat = line => line.map(([x, , z]) => onMap(x, z)),
@@ -110,8 +120,10 @@ export function groundsAt({ onMap, FLOOR } = groundOf) {
     area([[-30, -12], [-34, 6], [-20, 14], [-8, 17.5], [2, 18], [13, 21], [22, 24], [29, 4], [20, -23], [4, -17.6], [-10, -11.4]], NEEDLES), // prettier-ignore
     // before the ramp and beside it, up to the drive
     area([[3.2, -18.7], [4.9, -16.9], [5.3, -14.2], [4.9, -12.2], [10.6, -10], [12.2, -15.4], [13.2, -20.6]], PAVING), // prettier-ignore
+    // a walk along the drive before it
+    area([[5, -18.6], [5, -16.6], [2.3, -16.3], [-1, -14.8], [-4.3, -11.5], [-8.6, -8.9], [-9.8, -10.9], [-5.4, -13.8], [-1.8, -16.6], [2.2, -18.3]], PAVING), // prettier-ignore
     // the bank to the right of the steps, held by stones
-    area(softCorners([[4.8, -17.1], [4.9, -13], [3.6, -12.4], [0.6, -12.2], [-3.6, -10.8], [-4.4, -12.3], [-0.6, -16.2], [2.4, -17.6]], 0.9), BANK), // prettier-ignore
+    area(softCorners([[4.8, -16.3], [4.9, -13], [3.6, -12.4], [0.6, -12.2], [-3.4, -10.4], [-4, -11.4], [-0.9, -14.6], [2.2, -16.1]], 0.9), BANK), // prettier-ignore
     // the garden in front, under the parasols, and the one behind: white pebbles with turf grown into them
     area(soft([[10.9, -14.6], [10.4, -10.6], [10.6, -2.4], [12.2, 1.4], [16.6, 1.8], [18.7, -1.6], [19, -8], [18, -14], [14.4, -16.4]]), GRAVEL), // prettier-ignore
     area(soft([[-5.6, 8.4], [-5.8, 13], [-5, 16], [1.6, 16.8], [8.2, 16.2], [11.2, 12], [10.4, 8], [6.2, 5.4], [0.4, 8.6]]), GRAVEL), // prettier-ignore
@@ -139,6 +151,9 @@ export function groundsAt({ onMap, FLOOR } = groundOf) {
   };
   return {
     ...{ areas, grades, bays: [...ON_DRIVE, ...ON_LANE].map(standing) },
+    greens: GREENS.map(({ hedge, places, ...own }) =>
+      hedge ? { ...own, hedge: put(hedge) } : { ...own, places: places.map(([x, z, ...size]) => [...onMap(x, z), ...size]) },
+    ),
     trees: TREES.flatMap(([kind, size, spots]) =>
       spots.map(([x, z], i) => standing({ kind, x, z, size: size * (0.88 + 0.24 * ((i * 0.618) % 1)) })),
     ),

@@ -20,8 +20,8 @@ export const TONES = {
     oakDark: 0xa9673a,
     tile: 0xa7704f,
   },
-  ...{ veneer: 0xc4924c, golden: 0xb67b33, carpet: 0x514f4e, floorboards: 0x74402a, foot: 0x74685f, fascia: 0x35353a },
-  ...{ boards: 0x8c4d22, black: 0x1b1c1e, slate: 0x8b8984, green: 0x0b4f3c, dark: 0x39342f, letters: 0xf4f3ee },
+  ...{ veneer: 0xc4924c, golden: 0xc2832f, carpet: 0x615c56, floorboards: 0x74402a, foot: 0x857a70, fascia: 0x35353a },
+  ...{ boards: 0x8c4d22, black: 0x1b1c1e, slate: 0x918b80, green: 0x0b4f3c, dark: 0x39342f, letters: 0xf4f3ee },
 };
 
 /**
@@ -66,7 +66,7 @@ export const roof = {
   edge: { high: 0.26, colour: 0xe9e6dc, wear: 0.4 },
   gutter: { colour: 0xe3e0d6 },
   caps: { colour: 0x9a6546 },
-  under: { colour: TONES.white, boards: { wide: 0.2, gap: 0.02, colour: 0x7d431e, wear: 0.2 } },
+  under: { colour: TONES.white, boards: { wide: 0.16, gap: 0.018, colour: 0x7d431e, wear: 0.2 } },
   lantern: { outline: opening, foot: 5, curb: 0.72, rise: 0.5, colour: 0xd9d8d2, lining: 0xf6f4ee },
 };
 

@@ -201,6 +201,28 @@ export const shelfGoods = definePart(
 
 const NAMED = { high: 0.17, thick: 0.02, tall: 0.062 }; // metres of the board over a stretch of shelves, and of its letters
 
+// Cupboards of pale wood on a dark kick: a body, and before it two doors to each stretch, a hair apart.
+function closeUnder(into, own, { high, uprights, ways }) {
+  const { wide, deep, doors, detail } = own,
+    kick = 0.09,
+    count = uprights * 2,
+    each = (wide - 0.04) / count;
+  within(into, 'wood', own, builder => {
+    const { casing } = metalBench(builder, own, doors);
+    for (const way of ways) {
+      const face = way * deep * 1.02,
+        between = (low, top, back, front, from, to, more) =>
+          casing([from, low, Math.min(back, front)], [to, top, Math.max(back, front)], more);
+      between(0, kick, 0, face * 0.9, -wide / 2 + 0.03, wide / 2 - 0.03, { tone: 0.28 });
+      between(kick, high, 0, face - way * 0.02, -wide / 2 + 0.01, wide / 2 - 0.01, { tone: 0.7 });
+      for (let i = 0; i < (detail > 1 ? 0 : count); i++) {
+        const from = -wide / 2 + 0.02 + i * each;
+        between(kick + 0.012, high - 0.012, face - way * 0.02, face, from + 0.003, from + each - 0.003);
+      }
+    }
+  });
+}
+
 // The boards over the stretches of shelves with what each holds, at the front edge, on both uprights.
 function nameBays(into, own, says, { wide, high, deep, sign, ink, uprights }) {
   const broad = wide / uprights,
@@ -237,18 +259,21 @@ export const displayShelves = definePart(
     goods: ['boxes'], // as `shelfGoods` takes them; null for bare shelves
     colors: [null],
     tickets: [null], // as `shelfGoods` takes them
+    cupboards: [null, 0.2, 2, 'm'], // closed ones under the lowest shelf, this high, a pair of doors between two uprights; null for none
     bays: [null, 0.3, 4, 'm'], // from one upright to the next, at most; null for those at its ends alone
     metal: [0xd8d9d6],
+    doors: [0xcfb07a], // the colour of those cupboards
     edge: [0x7d8488], // the strip the prices are on
     says: [null], // a name on a board over each stretch between two uprights, `['TEA', 'COFFEE']`; null for none
     sign: [0x23262a], // the colour of those boards
     ink: [0xf0ece0], // and of what is written on them
   },
   (into, own) => {
-    const { wide, high, deep, shelves, sides, goods, colors, tickets, bays, metal, edge, says, sign, ink, detail, seed } = own,
+    const { wide, high, deep, shelves, sides, goods, colors, tickets, cupboards, bays, metal, doors, edge, says, sign, ink, detail, seed } =
+        own,
       uprights = bays ? Math.max(1, Math.round(wide / bays)) : 1,
       ways = sides === 2 ? [1, -1] : [1],
-      foot = 0.12,
+      foot = cupboards ?? 0.12,
       each = (high - foot) / shelves,
       boards = [];
     within(into, 'iron', own, builder => {
@@ -270,7 +295,7 @@ export const displayShelves = definePart(
             strip.plate([-wide / 2 + 0.01, y - 0.012, out + way * 0.003], [wide / 2 - 0.01, y - 0.012, out + way * 0.003], 0.034, 0.005, {
               across: [0, 1, 0],
             });
-          if (!i)
+          if (!i && !cupboards)
             casing([-wide / 2 + 0.02, 0, Math.min(0, out * 0.92)], [wide / 2 - 0.02, y - 0.02, Math.max(0, out * 0.92)], { tone: 0.45 });
           boards.push(
             standAt(own, [0, y, out / 2], wide - 0.06, Math.abs(out) - 0.02, {
@@ -280,6 +305,7 @@ export const displayShelves = definePart(
           );
         }
     });
+    if (cupboards) closeUnder(into, own, { high: foot - 0.02, uprights, ways });
     if (says) nameBays(into, own, says, { wide, high, deep, sign, ink, uprights });
     if (goods)
       boards.forEach((board, i) =>

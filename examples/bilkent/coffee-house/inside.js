@@ -65,7 +65,7 @@ const table = ([x, z], { wide = 0.8, chairs = 3, turn = 0, cups = 1 } = {}) => [
   },
   ...(cups ? [{ thing: 'paperCup', y: 0.74, places: [[x + 0.16, z - 0.12]] }] : []),
 ];
-const sofa = (seats, places, more = {}) => ({ thing: 'sofa', seats, tufted: 2, cloth: 0xa8834f, wood: 0x3c2417, places, ...more }),
+const sofa = (seats, places, more = {}) => ({ thing: 'sofa', seats, tufted: 2, cloth: 0xb48f5c, wood: 0x3c2417, places, ...more }),
   PURPLE = { seats: 1, each: 0.66, arms: 0, back: 0.5, cloth: 0x3f2a35, marks: [0xc9a35a, 0xb9b2ae, 0x8a5a78], tufted: 0 },
   OLIVE = { seats: 1, each: 0.68, arms: 0, back: 0.46, cloth: 0x2f4a33, wood: 0xa9814f, tufted: 0 };
 
@@ -170,11 +170,22 @@ const GIFTS = [
     'boxes',
   ],
   shelves = [
-    { thing: 'displayShelves', wide: 1.7, high: 2.25, deep: 0.34, shelves: 5, bays: 0.85, goods: GIFTS, metal: 0x8f5a33, edge: 0x7d4b2a, says: ['HER ZAMAN YANINIZDA', 'EVİNİZDE SİZİNLE'], sign: 0x26302b, ink: 0xf2eee2, colors: [0xf1ede4, 0xf1ede4, 0x9c2f26, 0x1f5a45, 0x23262a, 0xc6532c, 0xb9bcbc], places: [on(wallN, 5.0, WALL + 0.02)] }, // prettier-ignore
+    { thing: 'displayShelves', wide: 1.7, high: 2.25, deep: 0.34, shelves: 5, cupboards: 0.74, bays: 0.85, goods: GIFTS, metal: 0x8f5a33, edge: 0x7d4b2a, says: ['Her Zaman Yanınızda', 'Evinizde Sizinle'], sign: 0x4a4f4c, ink: 0xf2eee2, colors: [0xf1ede4, 0xf1ede4, 0x9c2f26, 0x1f5a45, 0x23262a, 0xc6532c, 0xb9bcbc], places: [on(wallN, 5.0, WALL + 0.02)] }, // prettier-ignore
   ];
 
 const inRing = [
-  { thing: 'hoodedStove', wide: 1.1, high: 1.25, hood: 0.8, neck: 0.5, rise: 0.4, flue: 3.6, places: [[0, 0, -Math.PI / 8]] },
+  {
+    thing: 'hoodedStove',
+    stone: 0x94836c,
+    trim: 0x6b6153,
+    wide: 1.1,
+    high: 1.25,
+    hood: 0.8,
+    neck: 0.5,
+    rise: 0.4,
+    flue: 3.6,
+    places: [[0, 0, -Math.PI / 8]],
+  },
   sofa(2, [[0.75, 1.95, Math.PI + 0.1], [1.95, -0.55, -Math.PI / 2 + 0.12]]), // prettier-ignore
   sofa(1, [[-1.15, 1.75, 2.75], [-1.95, -0.35, 1.45]], { each: 0.64 }), // prettier-ignore
   { thing: 'sofa', ...PURPLE, places: [[-0.75, -1.95, 0.35]] },
@@ -305,7 +316,7 @@ const hall = {
   ceiling: {
     ...{ follows: 'roof', high: SOFFIT, surface: 'paint', colour: white },
     boards: {
-      ...{ wide: 0.27, gap: 0.024, colour: boards, wear: 0.12, level: false },
+      ...{ wide: 0.16, gap: 0.018, colour: boards, wear: 0.12, level: false },
       // the wing's is of plaster, and a field for the air before three of the beams
       leave: [[[1, 0.4], [15, 7.3], [15, -2.3]], ...[22.5, 157.5, 247.5].map(field)], // prettier-ignore
     },

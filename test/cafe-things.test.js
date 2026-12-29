@@ -73,6 +73,15 @@ test('shelves bear a name over each stretch, and only then stand higher', () => 
   assert.ok(count(['TEA', 'COFFEE']) > count(['TEA', null]) && count(['TEA', null]) > count(null));
 });
 
+test('shelves stand on cupboards where they are told to, and nothing of them reaches out of their place', () => {
+  const { position } = built('displayShelves', { wide: 1.8, high: 2.2, deep: 0.36, cupboards: 0.8, bays: 0.9, goods: null }),
+    bare = built('displayShelves', { wide: 1.8, high: 2.2, deep: 0.36, bays: 0.9, goods: null }).position,
+    of = (list, axis) => list.filter((_, i) => i % 3 === axis);
+  assert.ok(position.length > bare.length);
+  assert.ok(Math.max(...of(position, 2)) < 0.4 && Math.min(...of(position, 1)) > -1e-6);
+  assert.ok(Math.abs(Math.max(...of(position, 1)) - Math.max(...of(bare, 1))) < 1e-6);
+});
+
 test('a soft body has no sharp edge', () => {
   const into = new GeometryBuilder();
   softBox(into, [0, 0, 0], [0.7, 0.2, 0.6], { crown: 0.03 }, C(0x808080));

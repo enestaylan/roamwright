@@ -9,11 +9,6 @@ import { clippedPlant, planter } from './planter-parts.js';
 /** @type {Object<string, { title: string, usual?: object, recipe: object }>} By name, as `buildThing` takes them. */
 export const PLANTED = {
   clippedBush: { title: 'Clipped bush in the ground', recipe: { plant: { part: clippedPlant } } },
-  clippedHedge: {
-    title: 'Length of a clipped hedge',
-    usual: { shape: 'box', wide: 2, deep: 0.7, high: 1.2, stem: 0, long: 0.07, shaggy: 0.09 },
-    recipe: { plant: { part: clippedPlant } },
-  },
   planter: {
     title: 'Stone planter with a clipped spiral',
     usual: { wide: 0.9, high: 0.7 },

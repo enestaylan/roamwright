@@ -44,8 +44,8 @@ export const street = LEVEL;
 export const views = [
   { name: 'front', eye: [9.6, 1.1, -24], look: [5, 1.4, -8] },
   { name: 'ramp', eye: [11.4, 1.35, -20.5], look: [5.6, 1.35, -8.6] },
-  { name: 'garden', eye: [20.5, 1.2, -13.5], look: [9, 1.2, -5] },
-  { name: 'back', eye: [3, 1.2, 19], look: [1, 1.6, 0] },
+  { name: 'garden', eye: [17.6, 1.2, -13.4], look: [9, 1.2, -5], fov: 62 },
+  { name: 'back', eye: [7.4, 1.2, 15.2], look: [-1.4, 1.2, 5], fov: 68 },
   { name: 'above', eye: [18, 14, -20], look: [2, 1, -2] },
   { name: 'veranda', eye: [3.6, 1.65, -8.2], look: [10, 1.2, -4], fov: 68 },
   { name: 'entrance', eye: [1.5, 1.65, -6.2], look: [-1, 1.5, 2], fov: 72 },
@@ -54,5 +54,9 @@ export const views = [
   { name: 'wing', eye: [5.2, 1.65, 0.2], look: [4.6, 1.7, -8], fov: 72 },
   { name: 'windows', eye: [2.6, 1.65, -2.2], look: [-3, 1.5, -6.6], fov: 72 },
   { name: 'south', eye: [-1.2, 1.65, -3.4], look: [0.6, 1.7, 6], fov: 72 },
-  { name: 'lantern', eye: [-2.2, 1.4, -2.2], look: [0.4, 5.2, 0.6], fov: 80 },
+  { name: 'lantern', eye: [-2.3, 1.4, -0.95], look: [0.4, 5.2, 0.5], fov: 80 },
+  { name: 'columns', eye: [-1, 1.3, 1.5], look: [-2.2, 1.55, -7], fov: 62 },
+  { name: 'lounge', eye: [-1.5, 1.25, -0.7], look: [3.5, 1.35, 5], fov: 62 },
+  { name: 'shelves', eye: [-1.4, 1.6, -2.6], look: [-3, 1.5, -6.6], fov: 62 },
+  { name: 'walk', eye: [3, 1.6, -21.5], look: [2.6, 1.4, -8], fov: 62 },
 ];

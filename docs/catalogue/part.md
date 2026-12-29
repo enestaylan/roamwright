@@ -11058,7 +11058,7 @@ const plan = {
 const grades = doorsOut(plan).map(door => placeBefore(door));
 ```
 
-**Gives back:** Those that open: their middles, halfway through the wall, and sills in the world, the way out of them, and how broad a way to them is. **Shown by:** [bilkent/ground.js](../../examples/bilkent/ground.js).
+**Gives back:** Those that open: their middles, halfway through the wall, and sills in the world, the way out of them, and how broad a way to them is; `ways` are the doorways one goes through, one of a common door, as many as a glazed front has. **Shown by:** [bilkent/ground.js](../../examples/bilkent/ground.js).
 
 ## The largest box in a room of any outline, and its bays
 

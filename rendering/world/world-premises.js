@@ -82,7 +82,8 @@ function lightDoors({ worldGroup: parent, camera, spaces }, plans, look) {
           (best, door) => (!best || door.wide > best.wide + 0.1 || (door.wide > best.wide - 0.1 && door.y < best.y) ? door : best),
           null,
         );
-      return own.map(door => ({ ...door, isMain: door === main }));
+      // of a glazed front the doorways alone, for the glass beside them is no way in
+      return own.flatMap(door => door.ways.map((way, i) => ({ ...door, ...way, isMain: door === main && i === 0 })));
     });
   return createDoorLights({ parent, camera, doors, topAt, groundAt: (x, z) => spaces.space.ground(x, z), look });
 }

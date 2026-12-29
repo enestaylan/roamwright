@@ -3,11 +3,13 @@
  * `buildings/`); all that is built of it is the engine's.
  * @module
  */
+import { Matrix4 } from 'three';
 import { createWorld } from 'roamwright';
 import { CityFaces } from 'roamwright/geometry/builder/city-surface.js';
 import { readMapLine } from 'roamwright/geometry/maps/map-features.js';
 import { readBuilding } from 'roamwright/geometry/premises/building-plan.js';
 import { beginClosedHouses } from 'roamwright/geometry/premises/closed-squares.js';
+import { plantOut } from 'roamwright/geometry/plants/plant-ways.js';
 import { frontGlows } from 'roamwright/geometry/premises/front-glows.js';
 import { sstep } from 'roamwright/math/numbers/scalar.js';
 import { insidePolygon } from 'roamwright/math/plane/polygon.js';
@@ -29,6 +31,7 @@ import { lightStreets } from 'roamwright/rendering/towns/street-light-map.js';
 import { createBasinMirror } from 'roamwright/rendering/water/basin-mirror.js';
 import { createLaidLand } from 'roamwright/rendering/world/laid-land.js';
 import { glowsOutside } from 'roamwright/geometry/premises/glows-outside.js';
+import { createWorldGarden } from 'roamwright/rendering/world/world-garden.js';
 import { standWorldPremises } from 'roamwright/rendering/world/world-premises.js';
 import { groundsAt } from './coffee-house/grounds.js';
 import { closedPlans } from './bodies.js';
@@ -93,6 +96,10 @@ function build(world) {
     { lamps, solids } = buildThings(faces, land.groundAt),
     outskirts = new CityFaces(),
     trees = plantCampus(world, (x, z) => !isHard.has(land.surfaceAt(x, z)) && !outlines.some(points => insidePolygon(points, x, z)));
+  // hedges and low shrubs
+  const garden = createWorldGarden({ parent: group, frame: new Matrix4(), wind: world.sky?.wind, seed: world.seed });
+  addHouses(spaces, plantOut(garden.plant, groundsAt().greens, { ground: land.groundAt }), { room: 0.2 });
+  garden.stand();
   const shut = standClosedHouses({ plans: closedPlans(Object.keys(BUILDINGS)), begun, kit, parent: group, spaces });
   group.add(cityMesh(faces, kit.outside));
   buildQuarters(outskirts, land.groundAt);
@@ -149,6 +156,7 @@ function build(world) {
     graduate.update(seconds, others);
     ball.follow(people?.movers, seconds);
     trees.update();
+    garden.update(clock);
     parked.update(seconds, (clock += seconds), kit.uniforms.uNight.value > 0.5);
     // before all stands nobody sees the pool, but its picture is begun, or the first look would wait for it
     if (stands || !(drawn % 12)) mirror.draw(drawn);

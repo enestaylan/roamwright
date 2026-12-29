@@ -695,7 +695,7 @@ const points = [[0, 0], [8, 0], [8, 6], [0, 6]],
 const takeAway = addHouses(spaces, [{ points, y0: 0, y1: 7, over: [ridge] }]);
 ```
 
-**Gives back:** Takes them all away again. **Shown by:** [bilkent/world.js](../../examples/bilkent/world.js), [istanbul-today/world.js](../../examples/istanbul-today/world.js).
+**Gives back:** Takes them all away again. **Shown by:** [bilkent/building.js](../../examples/bilkent/building.js), [bilkent/world.js](../../examples/bilkent/world.js).
 
 ## Many houses that stay shut, built away from the page
 
