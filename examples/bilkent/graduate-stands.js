@@ -5,6 +5,7 @@
  */
 import { createGraduate } from './graduate.js';
 import { spots } from './place.js';
+import { BOWL_LIGHTS } from './things.js';
 
 // what one sees from beside the statue: whoever comes in over the square, the way down to the library, the fronts at its sides
 const BY_STATUE = [
@@ -31,7 +32,7 @@ export const graduateStands = {
     { ...spots['man-rectorate'], heeds: { sights: ahead(spots['man-rectorate']) } },
   ],
   high: 2,
-  lamps: { beside: [{ x: -26, y: 3.6, z: 24.2, light: 16 }] }, // the bowl on its post at his left
+  lamps: { beside: [{ ...BOWL_LIGHTS[1], light: 16 }] }, // the bowl on its post at his left
   heeds: {
     seed: 0.37,
     near: 4,
