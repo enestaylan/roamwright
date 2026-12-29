@@ -41,6 +41,7 @@ const FIELD = 1.3, // metres: the longest side of a face that carries light
   POST = 0.05, // the bars of a glass wall
   PANE_WIDE = 1.5,
   PANES_IN = 0.0405, // metres from the face of a glass wall's bars to its panes, and a hair: more, and the walls of the two rooms would lie over each other behind them
+  BEHIND = 0.06, // metres behind the pane of a window that goes up past the ceiling the board stands that closes it
   LAMP = [1.2, 0.3], // metres of a flat lamp
   LAMP_LOW = 0.3, // metres under the ceiling at which its light is reckoned
   LAMP_REACH = 9,
@@ -438,7 +439,8 @@ export function buildCell(building, cell, { bars = 0x33363a } = {}) {
     if (!behind.length) return;
     faces.place(wallFrame(line.from, line.to, 0).frame, OPEN_SKY);
     use(faces, room.ceiling ?? room.wall);
-    for (const { u0, u1, v1 } of behind) faces.panel(length - u1, top, length - u0, Math.min(v1, room.y + room.height), -offset);
+    for (const { u0, u1, v1, sunk = 0 } of behind)
+      faces.panel(length - u1, top, length - u0, Math.min(v1, room.y + room.height), -Math.max(offset, sunk + BEHIND));
   }
   function hangLamps(room, covered, lid) {
     const { colour, power } = room.lamps,

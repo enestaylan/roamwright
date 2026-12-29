@@ -32,6 +32,7 @@ const FELT = 0x77736b,
   FAR_ROOM = 3.2, // metres a painted room is broad at the least
   CURTAIN = 0x8f8a80,
   EDGE = 0.16, // metres the edge of a pitched roof is high
+  SHORT = 0.01, // metres a gutter ends before a wall
   GUTTER = 0.14, // metres it is wide and deep
   ZINC = 0x8f959a,
   HALL = 120, // square metres from which a room whose use tells nothing is lit as a hall
@@ -57,6 +58,24 @@ function under(points, measure) {
     if (a * b < 0) kept.push([point[0] + ((next[0] - point[0]) * a) / (a - b), point[1] + ((next[1] - point[1]) * a) / (a - b)]);
   });
   return kept.length > 2 ? kept : null;
+}
+
+// The stretches of a line that lie out of an outline, each `[from, to]` metres along it. `out`: how far to its right it is looked at.
+function outOf(within, from, to, out) {
+  const { frame, length } = wallFrame(from, to, 0),
+    placed = ([x, z]) => [(x - from[0]) * frame.ax + (z - from[1]) * frame.az, (x - from[0]) * frame.nx + (z - from[1]) * frame.nz - out],
+    cuts = [0, length];
+  within.forEach((point, i) => {
+    const [[u0, v0], [u1, v1]] = [placed(point), placed(within[(i + 1) % within.length])];
+    if (v0 * v1 < 0) cuts.push(Math.min(length, Math.max(0, u0 + ((u1 - u0) * v0) / (v0 - v1))));
+  });
+  cuts.sort((a, b) => a - b);
+  return cuts.slice(1).flatMap((end, i) => {
+    const start = cuts[i],
+      u = (start + end) / 2,
+      isIn = insidePolygon(within, from[0] + frame.ax * u + frame.nx * out, from[1] + frame.az * u + frame.nz * out);
+    return end - start > 0.05 && !isIn ? [[start, end]] : [];
+  });
 }
 
 // A roof that slopes in from every side of a convex outline.
@@ -85,20 +104,25 @@ function pitch(faces, outline, { top, roof, within }) {
   // its edge, and what is seen from under it
   out.forEach((from, i) => {
     if (!isEave[i]) return;
-    const { frame, length } = wallFrame(from, out[(i + 1) % out.length], 0);
-    faces.place(frame, OPEN_SKY);
-    faces.panel(0, low - EDGE, length, low);
+    const to = out[(i + 1) % out.length];
+    faces.place(wallFrame(from, to, 0).frame, OPEN_SKY);
+    for (const [u0, u1] of outOf(within, from, to, 0.01)) faces.panel(u0, low - EDGE, u1, low);
   });
   if (roof.gutter) {
     use(faces, { surface: 'metal', colour: ZINC, wear: 0.35, ...roof.gutter });
     out.forEach((from, i) => {
       if (!isEave[i]) return;
-      const { frame, length } = wallFrame(from, out[(i + 1) % out.length], 0),
-        [begins, ends] = [isEave.at(i - 1) ? -GUTTER : 0, length + (isEave[(i + 1) % out.length] ? GUTTER : 0)];
+      const to = out[(i + 1) % out.length],
+        { frame, length } = wallFrame(from, to, 0);
       faces.place(frame, OPEN_SKY);
-      faces.slab([begins, ends], [low - GUTTER, low - GUTTER + 0.015], [0, GUTTER], SIDE.bottom + SIDE.top);
-      faces.slab([begins, ends], [low - GUTTER, low - 0.015], [GUTTER - 0.012, GUTTER], SIDE.all);
-      for (const u of [begins, ends - 0.012]) faces.slab([u, u + 0.012], [low - GUTTER, low - 0.015], [0, GUTTER], SIDE.all);
+      for (const [u0, u1] of outOf(within, from, to, GUTTER / 2)) {
+        // round the corner of the roof; and short of a wall it comes to, not in its plane
+        const begins = u0 > 0 || !isEave.at(i - 1) ? u0 + SHORT : -GUTTER,
+          ends = u1 < length || !isEave[(i + 1) % out.length] ? u1 - SHORT : length + GUTTER;
+        faces.slab([begins, ends], [low - GUTTER, low - GUTTER + 0.015], [0, GUTTER], SIDE.bottom + SIDE.top);
+        faces.slab([begins, ends], [low - GUTTER, low - 0.015], [GUTTER - 0.012, GUTTER], SIDE.all);
+        for (const u of [begins, ends - 0.012]) faces.slab([u, u + 0.012], [low - GUTTER, low - 0.015], [0, GUTTER], SIDE.all);
+      }
     });
   }
   // also where the house steps back under it

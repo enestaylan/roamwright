@@ -53,6 +53,14 @@ export function neighbourOf(front, fronts, storey, isEnd) {
   return other ? { at: cornerOf(front, other), front: other } : null;
 }
 
+/**
+ * Whether the walls of an inner corner look at each other there, as seen from the beginning of the one that `cornerOf` was asked of.
+ *
+ * @param {{ cos: number, sin: number }} at
+ * @returns {boolean}
+ */
+export const isInnerCorner = at => meets(at, 1, 1) > 0;
+
 // How far along a wall the line runs, `out` before it, that ends where the other wall's own line, `itsOut` before that, crosses it: from the corner on.
 const meets = ({ cos, sin }, out, itsOut) => (out * cos - itsOut) / sin;
 
@@ -74,16 +82,19 @@ export function layMitred(faces, { across: [u0, u1], up: [v0, v1], deep: [rear, 
       const both = [meets(end.at, rear, end.deep[0]), meets(end.at, front, end.deep[1])];
       return both.every(value => Math.abs(value) <= Math.max(far, 0.01)) ? both : null;
     }),
-    [[l0, l1], [r0, r1]] = [u0, u1].map((u, i) => (cut[i] ?? [0, 0]).map(value => u + value));
-  if (!(r1 - l1 > 0.01)) return;
+    [lefts, rights] = [u0, u1].map((u, i) => (cut[i] ?? [0, 0]).map(value => u + value)),
+    [backs, fronts] = [0, 1].map(i => [lefts[i], rights[i]]);
+  if (!(fronts[1] - fronts[0] > 0.01)) return;
   const has = side => sides & side;
-  if (has(SIDE.front)) faces.panel(l1, v0, r1, v1, front);
+  if (has(SIDE.front)) faces.panel(fronts[0], v0, fronts[1], v1, front);
   const { drip } = faces;
   faces.drip = 0;
   if (has(SIDE.left) && !cut[0]) faces.slab([u0, u1], [v0, v1], [rear, front], SIDE.left);
   if (has(SIDE.right) && !cut[1]) faces.slab([u0, u1], [v0, v1], [rear, front], SIDE.right);
-  if (has(SIDE.top)) faces.face([[l1, v1, front], [r1, v1, front], [l0, v1, rear], [r0, v1, rear]]); // prettier-ignore
-  if (has(SIDE.bottom)) faces.face([[l0, v0, rear], [r0, v0, rear], [l1, v0, front], [r1, v0, front]]); // prettier-ignore
-  if (has(SIDE.back)) faces.face([[r0, v0, rear], [l0, v0, rear], [r0, v1, rear], [l0, v1, rear]]); // prettier-ignore
+  // a row of two corners, from left to right
+  const row = (ends, up, out) => ends.map(u => [u, up, out]);
+  if (has(SIDE.top)) faces.face([...row(fronts, v1, front), ...row(backs, v1, rear)]);
+  if (has(SIDE.bottom)) faces.face([...row(backs, v0, rear), ...row(fronts, v0, front)]);
+  if (has(SIDE.back)) faces.face([...row([...backs].reverse(), v0, rear), ...row([...backs].reverse(), v1, rear)]);
   faces.drip = drip;
 }
