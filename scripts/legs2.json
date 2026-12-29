@@ -1,0 +1,12 @@
+[
+  { "name": "street", "put": [-58, 4, 1, -1.5708], "keys": ["KeyW"], "s": 3, "every": 12 },
+  { "name": "streetturn", "put": [-20, 3.5, 1, -1.5708], "s": 3, "every": 12, "yaw": 2.2 },
+  { "name": "bigdive", "put": [-200, 120, 60, -1.4, 0], "keys": ["KeyW", "ShiftLeft"], "s": 2.6, "every": 8, "pitch": -0.75 },
+  { "name": "pullout", "keys": ["KeyW"], "s": 1.6, "every": 8, "pitch": 0.1 },
+  { "name": "fallland", "put": [-70, 14, 6, -1.3, -0.1], "s": 0.5, "hide": 1 },
+  { "name": "land14", "press": ["KeyF"], "s": 2.6, "every": 6 },
+  { "name": "circle", "put": [-90, 60, 30, -1.2, -0.1], "s": 14, "every": 42 },
+  { "name": "head", "press": ["KeyV"], "s": 1.5, "every": 9 },
+  { "name": "out", "press": ["KeyV"], "s": 1.5, "every": 9 },
+  { "name": "dusk", "hour": 19.2, "put": [-120, 20, 20, -1.3, 0], "keys": ["KeyW"], "s": 2.4, "every": 14 }
+]

@@ -1,0 +1,8 @@
+[
+  { "name": "viewF", "press": ["KeyF"], "s": 1.6, "every": 12 },
+  { "name": "slope0", "foot": [-104, -62], "at": [-60, -60], "s": 0.4, "hide": 1 },
+  { "name": "slope", "press": ["KeyF"], "keys": ["KeyW"], "s": 2.4, "every": 12 },
+  { "name": "campus", "hour": 10, "put": [-120, 38, -60], "at": [-30, 28], "keys": ["KeyW"], "s": 2.2, "pitch": -0.12, "big": 1 },
+  { "name": "turnb", "keys": ["KeyW"], "s": 1.6, "every": 8, "yaw": -0.6 },
+  { "name": "trees", "put": [-150, 5, -60], "at": [-60, -50], "keys": ["KeyW"], "s": 2, "every": 10 }
+]

@@ -1,0 +1,15 @@
+[
+  { "name": "walk", "s": 0.5, "hide": 1 },
+  { "name": "takeoff", "press": ["KeyF"], "s": 1.6, "every": 5 },
+  { "name": "go", "keys": ["KeyW"], "s": 2.2, "every": 7, "pitch": 0.15 },
+  { "name": "glide", "keys": ["KeyW"], "s": 2, "every": 12, "pitch": 0 },
+  { "name": "turn", "keys": ["KeyW"], "s": 2, "every": 6, "yaw": 0.9 },
+  { "name": "climb", "keys": ["KeyW"], "s": 1.5, "every": 6, "pitch": 0.6 },
+  { "name": "dive", "keys": ["KeyW", "ShiftLeft"], "s": 1.4, "every": 5, "pitch": -0.8 },
+  { "name": "stop", "s": 1.6, "every": 5, "pitch": 0 },
+  { "name": "strafe", "keys": ["KeyD"], "s": 1.5, "every": 6 },
+  { "name": "back", "keys": ["KeyS"], "s": 1.5, "every": 6 },
+  { "name": "hover", "s": 1.0, "every": 4 },
+  { "name": "free", "keys": ["KeyW", "KeyX"], "free": 2.5, "s": 1.5, "every": 6 },
+  { "name": "land", "press": ["KeyF"], "s": 3.2, "every": 10 }
+]

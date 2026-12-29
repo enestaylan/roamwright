@@ -1,0 +1,4 @@
+[
+  { "name": "square", "hour": 10, "put": [-120, 38, -60], "at": [-30, 28], "keys": ["KeyW"], "s": 2.2, "pitch": -0.12, "big": 1 },
+  { "name": "claws", "keys": ["KeyW"], "s": 2.5, "pitch": 0, "cam": [1.5, -0.55, 0.9], "big": 1 }
+]

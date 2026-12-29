@@ -1,0 +1,7 @@
+[
+  { "name": "takeoff", "put": [-70, 3, 6, 1.2], "s": 0.2, "hide": 1 },
+  { "name": "bigdive", "put": [-200, 120, 60, -1.4, 0], "keys": ["KeyW", "ShiftLeft"], "s": 2.6, "every": 12, "pitch": -0.75 },
+  { "name": "circle", "put": [-90, 60, 30, -1.2, -0.1], "s": 15, "every": 45 },
+  { "name": "street", "put": [-58, 4, 1, -1.5708], "keys": ["KeyW"], "s": 1.6, "every": 8 },
+  { "name": "turn", "put": [-160, 24, 30, -1.2, -0.1], "keys": ["KeyW"], "s": 2, "every": 10, "yaw": 0.8 }
+]

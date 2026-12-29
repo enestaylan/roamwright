@@ -1,0 +1,6 @@
+[
+  { "name": "canyon", "s": 0.5, "hide": 1 },
+  { "name": "go", "press": ["KeyF"], "s": 3, "every": 18, "keys": ["KeyW"], "pitch": 0.35 },
+  { "name": "above", "keys": ["KeyW"], "s": 2, "pitch": 0.0, "big": 1 },
+  { "name": "turnt", "keys": ["KeyW"], "s": 1.3, "yaw": 0.7, "big": 1 }
+]

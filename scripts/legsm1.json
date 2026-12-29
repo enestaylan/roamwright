@@ -1,0 +1,7 @@
+[
+  { "name": "go", "hour": 0.4, "put": [245, 15, 455, -1.242], "pitch": -0.07, "keys": ["KeyW"], "s": 2, "every": 0 },
+  { "name": "turn", "keys": ["KeyW"], "yaw": 0.7, "s": 1.2 },
+  { "name": "above", "put": [245, 40, 455, -1.242], "pitch": 0, "keys": ["KeyW"], "s": 1.5, "cam": [1.2, 1.5, 0.7] },
+  { "name": "rise", "put": [245, 1.7, 455, -1.242], "walk": true, "wait": 500, "fly": true, "keys": ["KeyW"], "s": 2.2, "every": 12 },
+  { "name": "dusk", "hour": 0.74, "put": [245, 30, 455, -1.242], "pitch": -0.1, "keys": ["KeyW"], "s": 2 }
+]
