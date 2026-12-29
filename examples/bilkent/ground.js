@@ -6,6 +6,7 @@ import { groundAround } from 'roamwright/geometry/premises/around-house.js';
 import { groundUnder, readBuilding } from 'roamwright/geometry/premises/building-plan.js';
 import { roadMarks } from 'roamwright/geometry/ground/road-marks.js';
 import { readMapLine } from 'roamwright/geometry/maps/map-features.js';
+import { insidePolygon } from 'roamwright/math/plane/polygon.js';
 import { BEDS, LAWNS, PARKING, PATHS, POINTS, ROADS, WALLS, WOODS } from './data/map.js';
 import { LEVELS, bareLand, gradeCampus } from './levels.js';
 import { squareAreas, squareBasins } from './square.js';
@@ -60,12 +61,17 @@ function zebras() {
 
 // A level place before every door that leads out, for the land to come up to it where nothing is told to stand round that side of the house.
 const PLACE = { half: 1.8, deep: 2.6, blend: 5 };
-function doorPlaces(plan) {
+function doorPlaces(plan, sunk) {
+  const decks = (plan.around?.decks ?? []).map(({ outline }) => outline);
   const { doors, at, y, turn } = readBuilding(plan),
     [cos, sin] = [Math.cos(turn), Math.sin(turn)],
     put = (x, z) => [at[0] + x * cos + z * sin, at[1] - x * sin + z * cos];
   return doors
     .filter(({ isOuter, barred, b }) => isOuter && !barred && b === null)
+    .filter(
+      ({ x, z, nx, nz }) =>
+        !decks.some(points => insidePolygon(points, x + nx, z + nz)) && !sunk.some(points => insidePolygon(points, ...put(x + nx, z + nz))),
+    ) // on a deck of the house's own, or dug down to
     .map(({ x, z, nx, nz, y: over }) => ({
       points: [
         [-PLACE.half, 0],
@@ -93,7 +99,7 @@ export function campusGround(plans) {
       ...graded(paths, 0.6, 6),
       ...graded(steps, 0, 3),
       ...LEVELS.map(({ points, y }) => ({ points, y, blend: 3 })),
-      ...plans.flatMap(doorPlaces),
+      ...plans.flatMap((plan, i) => doorPlaces(plan, rounds[i].sunk)),
       ...rounds.flatMap(({ grades }) => grades),
     ],
     areas: [

@@ -12,6 +12,7 @@ import { streetLanes } from '../motion/towns/street-lanes.js';
 import { createStreetRiders } from '../motion/towns/street-riders.js';
 import { createStreetTraffic } from '../motion/towns/street-traffic.js';
 import { createStreetWalkers } from '../motion/towns/street-walkers.js';
+import { addPeoples } from '../rendering/towns/street-life.js';
 import { createStreetBeastMaterial } from '../rendering/towns/street-people-material.js';
 import { ShaderLib } from 'three';
 
@@ -175,4 +176,16 @@ test('a dog on a lead is painted the coat its instance holds packed', () => {
   assert.match(shader.vertexShader, /vCoatTint = instanceColor/, 'a packed coat taken for a colour shines');
   assert.match(shader.fragmentShader, /coatPainted\(/);
   assert.match(shader.fragmentShader, /uLampMap/);
+});
+
+test('people of several kinds keep their places in the list that moves them, each a record of the crowd', () => {
+  const figures = Array.from({ length: 9 }, (_, i) => ({ ax: i })),
+    crowds = [],
+    addCrowd = (list, { kind }) => {
+      crowds.push(kind);
+      list.forEach((figure, i) => (list[i] = { ...figure, kind, isCrowds: true }));
+    };
+  addPeoples(addCrowd, figures, i => (i % 3 ? 'city' : 'weavers'), {});
+  assert.deepEqual(crowds, ['weavers', 'city']);
+  figures.forEach((figure, i) => assert.deepEqual(figure, { ax: i, kind: i % 3 ? 'city' : 'weavers', isCrowds: true }));
 });

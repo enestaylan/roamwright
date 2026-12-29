@@ -203,3 +203,44 @@ test("around a house: the steps, the ramp and the paving are the ground's, the r
   assert.ok(!go([-6, 7, 0.1], [[-6, 12]]).came, 'and not over its parapet');
   assert.throws(() => layAround(house, { porch: {} }), /no "porch"/);
 });
+
+test('parasols before a café: each over its own table, high enough to stand under, its pole in the way', () => {
+  const plan = { name: 'Café', outline: [[0, 0], [0, 6], [8, 6], [8, 0]], storeys: [{ height: 3, rooms: { name: 'room', doors: [{ at: [4, 6] }] } }] }, // prettier-ignore
+    { solids, build } = layAround(readBuilding(plan), {
+      parasols: [{ places: [[2, 9, 0], [6, 9, 1]], reach: 1.6, height: 2.3, colours: [0xa3283a, 0xf2efe6] }], // prettier-ignore
+    }),
+    faces = new CityFaces();
+  build(faces);
+  const over = Array.from({ length: faces.faces * 4 }, (_, i) => Array.from(faces.position.subarray(i * 3, i * 3 + 3))).filter(
+    ([, y]) => y > 1.9,
+  );
+  assert.equal(solids.length, 2);
+  assert.ok(insidePolygon(solids[0].points, 2, 9) && solids[0].y0 === 0 && solids[0].y1 >= 2.3);
+  assert.ok(over.every(([x, , z]) => Math.min(Math.hypot(x - 2, z - 9), Math.hypot(x - 6, z - 9)) < 1.9));
+  assert.ok(over.some(([x]) => x > 6.9) && over.some(([x]) => x < 1.1));
+});
+
+test('a court dug down along a house: the land stays, walls hold it, and one goes down by the steps to the lower door', () => {
+  const outline = [[0, 0], [0, 10], [14, 10], [14, 0]], // prettier-ignore
+    plan = { name: 'Below the street', outline, storeys: [{ height: 3, rooms: { name: 'hall', doors: [{ at: [10, 10], wide: 1.4 }] } }] },
+    areaway = { outline: [[3, 10], [3, 12], [13, 12], [13, 10]], y: 0, top: 2.1, open: [[3, 11]], rail: { colour: 0x222222 } }, // prettier-ignore
+    around = { areaways: [areaway], flights: [{ from: [3, 11], to: [7.4, 11], y0: 2.1, y1: 0, width: 1.9, steps: 14 }] },
+    { areas, flights, grades, sunk } = groundAround(plan, around),
+    ground = layGround({
+      heightAt: workedHeights({ heightAt: () => 2.1, grades }),
+      rect: { x0: -20, z0: -20, x1: 40, z1: 40 },
+      ...{ areas, flights, holes: [groundUnder(plan)] },
+    }),
+    { solids, build } = layAround(readBuilding(plan), around);
+  assert.equal(sunk.length, 1);
+  assert.ok(Math.abs(ground.heightAt(10, 11)) < 0.01, 'before the door it is dug down');
+  for (const [x, z] of [[10, 13], [1, 11], [15, 11]]) assert.ok(Math.abs(ground.heightAt(x, z) - 2.1) < 0.02, `the land at ${x}, ${z}`); // prettier-ignore
+  assert.ok(ground.heightAt(5, 11) > 0.5 && ground.heightAt(5, 11) < 1.6, 'steps between them');
+  const inWay = (x, z, y) => solids.some(({ points, y0, y1 }) => y > y0 && y < y1 && insidePolygon(points, x, z));
+  assert.ok(inWay(10, 12.1, 1) && inWay(13.1, 11, 1), 'its walls hold the land');
+  assert.ok(inWay(10, 12.05, 2.9), 'and a rail stands on them');
+  assert.ok(!inWay(2.9, 11, 2.5), 'none where the steps lead down');
+  const faces = new CityFaces();
+  build(faces, new CityFaces());
+  assert.ok(faces.faces > 10);
+});

@@ -126,7 +126,8 @@ runtime/loading-steps.js runtime/loading/loading-steps.js
 runtime/module-preload.js runtime/loading/module-preload.js
 runtime/page-first.js runtime/loading/page-first.js
 runtime/space-keeper.js runtime/loading/space-keeper.js
-runtime/title-page.js runtime/loading/title-page.js
+runtime/title-page.js rendering/world/world-title.js
+runtime/loading/title-page.js rendering/world/world-title.js
 runtime/call-places.js runtime/sound/call-places.js
 runtime/foley-script.js runtime/sound/foley-script.js
 runtime/foley-strides.js runtime/sound/foley-strides.js

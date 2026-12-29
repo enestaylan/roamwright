@@ -67,7 +67,8 @@ const surface = /* glsl */ `
   bool painted = ${any('paint', 'second')};
   // a sliver of a triangle can turn its back at a bend of the skin: only what truly looks away is the inside
   within = !gl_FrontFacing && dot(vNormal, vViewPosition) < -0.12 * length(vViewPosition);
-  if (within) { diffuseColor.rgb = vec3(0.028, 0.027, 0.026); bodyRough = 0.85; insideShare = 0.3; }
+  if (within) { diffuseColor.rgb = vPaint.a < -0.5 ? vec3(0.3, 0.295, 0.28) : vec3(0.028, 0.027, 0.026); // a bus and a tram are lined with something pale
+    bodyRough = 0.85; insideShare = 0.3; }
   else if (painted || ${is('gloss')}) {
     diffuseColor.rgb = ${is('gloss')} ? vec3(0.006) : ${is('second')} ? mix(vec3(0.72, 0.72, 0.7), vPaint.rgb, step(vPaint.a, -0.5)) : vPaint.rgb;
     float metal = painted ? clamp(vPaint.a, 0.0, 1.0) : 0.0;
@@ -139,22 +140,30 @@ const surface = /* glsl */ `
     glow = vec3(1.0, 0.95, 0.86) * lit(NIGHT) * mix(26.0, 6.0, smoothstep(0.1, 0.9, r));
   } else if (${is('daylight')}) { diffuseColor.rgb = vec3(0.62, 0.64, 0.66); bodyRough = 0.3; glow = mix(vec3(1.0, 0.98, 0.95) * lit(0.5) * mix(5.0, 2.2, lit(NIGHT)), vec3(1.0, 0.36, 0.02) * 4.5, turning()); }
   else if (${is('turn')}) { diffuseColor.rgb = vec3(0.4, 0.16, 0.02); bodyRough = 0.35; glow = vec3(1.0, 0.34, 0.015) * 6.0 * turning(); }
-  else if (${is('tail')}) { diffuseColor.rgb = vec3(0.3, 0.008, 0.01); bodyRough = 0.35; glow = vec3(1.0, 0.006, 0.008) * (lit(NIGHT) * 1.5 + braking() * 1.6); }
-  else if (${is('brake')}) { diffuseColor.rgb = vec3(0.3, 0.008, 0.01); bodyRough = 0.35; glow = vec3(1.0, 0.008, 0.01) * (lit(NIGHT) * 0.25 + braking() * 4.2); }
+  else if (${is('tail')}) { diffuseColor.rgb = vec3(0.3, 0.008, 0.01); bodyRough = 0.35; glow = vec3(1.0, 0.006, 0.008) * (lit(NIGHT) * 4.5 + braking() * 4.0); }
+  else if (${is('brake')}) { diffuseColor.rgb = vec3(0.3, 0.008, 0.01); bodyRough = 0.35; glow = vec3(1.0, 0.008, 0.01) * (lit(NIGHT) * 0.6 + braking() * 6.0); }
   else if (${is('reverse')}) { diffuseColor.rgb = vec3(0.5); bodyRough = 0.35; }
   else if (${is('headlamp')}) {
     // the whole lamp in one: a bright floor with dark lenses in it
     float lens = 0.7 * smoothstep(0.35, 0.65, softNoise(vec2(vPlace.x * 14.0 + 4.0, vPlace.z * 6.0)));
     diffuseColor.rgb = mix(vec3(0.26, 0.27, 0.285), vec3(0.05, 0.055, 0.06), lens); bodyRough = 0.3; bodyMetal = 0.4; coatShare = 1.0; coatRough = 0.01;
-    glow = vec3(1.0, 0.95, 0.86) * (lit(NIGHT) * mix(1.6, 9.0, lens) + lit(0.5) * 0.7) + vec3(1.0, 0.36, 0.02) * 4.0 * turning() * smoothstep(0.55, 0.75, abs(vPlace.x));
+    glow = vec3(1.0, 0.95, 0.86) * (lit(NIGHT) * mix(3.0, 18.0, lens) + lit(0.5) * 0.7) + vec3(1.0, 0.36, 0.02) * 4.0 * turning() * smoothstep(0.55, 0.75, abs(vPlace.x));
   } else if (${is('taillamp')}) {
     diffuseColor.rgb = vec3(0.09, 0.002, 0.003) * (0.75 + 0.5 * step(0.5, fract(vPlace.x * 55.0)) * (1.0 - smoothstep(0.3, 0.8, fwidth(vPlace.x * 55.0)))); bodyRough = 0.3; coatShare = 1.0; coatRough = 0.02;
-    glow = vec3(1.0, 0.006, 0.008) * (lit(NIGHT) * 0.7 + braking() * 2.2) + vec3(1.0, 0.34, 0.02) * 2.5 * turning() * smoothstep(0.6, 0.72, abs(vPlace.x));
+    glow = vec3(1.0, 0.006, 0.008) * (lit(NIGHT) * 3.4 + braking() * 4.0) + vec3(1.0, 0.34, 0.02) * 2.5 * turning() * smoothstep(0.6, 0.72, abs(vPlace.x));
   } else if (${is('pane')}) {
     // a dark room with what is seen through it
     diffuseColor.rgb = vec3(0.011, 0.012, 0.013); bodyRough = 0.5; coatShare = 1.15; coatRough = 0.004;
     if (vMark.y > 0.0) glow = roomSeen(vPlace, vMark, normalize(vStands - cameraPosition), vMore.y);
-    if (vPaint.a < -0.5) glow = vec3(1.0, 0.86, 0.62) * lit(NIGHT) * mix(0.05, 0.3, smoothstep(vMark.y - 0.5, vMark.y + 0.6, vPlace.y)) * (0.55 + 0.7 * softNoise(vPlace.zy * vec2(2.6, 1.1)));
+    if (vPaint.a < -0.5) {
+      // who rides sits dark before the lit saloon, two and two; the driver's cab at both ends is dark but for what light comes through its door
+      vec2 row = vec2(vPlace.z / 0.82, vPlace.y - vMark.y + 0.1); float who = fract(sin(floor(row.x) * 12.99 + seed * 78.2 + step(0.0, vPlace.x) * 3.7) * 4375.5);
+      row.x = (fract(row.x) - 0.35 - 0.3 * who) * 0.82; float soft_ = max(0.02, fwidth(vPlace.z) + fwidth(vPlace.y));
+      float head = smoothstep(soft_, -soft_, length(row / vec2(0.8, 1.0)) - 0.13), body_ = smoothstep(soft_, -soft_, length((row + vec2(0.0, 0.46)) / vec2(0.72, 1.0)) - 0.33);
+      float ends = abs(dot(inverseTransformDirection(normalize(vNormal), viewMatrix).xz, vAhead));
+      glow = vec3(1.0, 0.86, 0.62) * lit(NIGHT) * mix(0.3, 0.8, smoothstep(vMark.y - 0.5, vMark.y + 0.6, vPlace.y)) * (0.8 + 0.4 * softNoise(vPlace.zy * vec2(2.6, 1.1)));
+      glow *= mix(1.0 - 0.88 * max(head, body_) * step(0.45, who), 0.1, smoothstep(0.5, 0.85, ends));
+    }
   } else if (${is('cloth')}) { diffuseColor.rgb = vPaint.a < -0.5 ? (fract(seed * 3.3) < 0.5 ? vec3(0.03, 0.06, 0.16) : vec3(0.16, 0.02, 0.025)) * (0.75 + 0.5 * softNoise(vPlace.xy * 23.0)) : fract(seed * 3.3) < 0.7 ? vec3(0.034, 0.034, 0.036) : fract(seed * 23.0) < 0.5 ? vec3(0.15, 0.12, 0.085) : vec3(0.09, 0.09, 0.092); bodyRough = 0.88; insideShare = 0.42; }
   else if (${is('board')}) { diffuseColor.rgb = vec3(0.022); bodyRough = 0.7; insideShare = 0.5; }
   else if (${is('dial')}) { diffuseColor.rgb = vec3(0.004); bodyRough = 0.15; glow = vec3(0.16, 0.3, 0.42) * lit(0.5) * 0.35 * step(0.4, softNoise(vPlace.xy * 60.0)); }
@@ -164,7 +173,7 @@ const surface = /* glsl */ `
     else { diffuseColor.rgb = mix(vec3(0.78, 0.6, 0.14), vec3(0.012), ink); bodyRough = 0.4; coatShare = 0.7; coatRough = 0.05; glow = vec3(1.0, 0.72, 0.24) * lit(NIGHT) * 1.6 * (1.0 - ink); }
   }
   // a bus and a tram are lit within by night, but for a deck under the sky
-  if (vPaint.a < -0.5 && !(vMark.x > 8.5 && vMark.y > 0.5) && (${any('cloth', 'board', 'steel')} || within || (${is('bright')} && vMark.x != 5.0))) glow += (diffuseColor.rgb + 0.01) * vec3(1.0, 0.88, 0.66) * lit(NIGHT) * 0.55;
+  if (vPaint.a < -0.5 && !(vMark.x > 8.5 && vMark.y > 0.5) && (${any('cloth', 'board', 'steel')} || within || (${is('bright')} && vMark.x != 5.0))) glow += (diffuseColor.rgb + 0.12) * vec3(1.0, 0.88, 0.68) * lit(NIGHT) * mix(0.9, 1.6, smoothstep(0.6, 2.6, vPlace.y));
   // the gap to the next panel: dark, its edges rolled in, as broad from every side; farther off a line of shade a pixel broad
   vec3 dx = dFdx(-vViewPosition), dy = dFdy(-vViewPosition), plain = normalize(vNormal);
   vec2 slope = vec2(dFdx(vMark.x), dFdy(vMark.x));

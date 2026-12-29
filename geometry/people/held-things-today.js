@@ -129,14 +129,14 @@ export const HELD_TODAY = {
     }
     made.bone = 0;
   },
-  /** An umbrella held up over the head. */
-  umbrella({ made, low, canvas }, sx, colour) {
-    const into = inFist('umbrella', sx),
+  /** An umbrella held up over the head, on a bone of its own that opens and closes it. */
+  umbrella({ made, low, canvas }, _sx, colour) {
+    const into = new THREE.Matrix4(),
       { over, wide, deep, ribs } = CANOPY,
       parts = low ? 1 : 4, // between two ribs
       rings = low ? 2 : 6,
       rows = [];
-    made.bone = HAND_R;
+    made.bone = THING;
     rod(made, into, [0, -0.1, 0], [0, 0.05, 0], 0.013, WOOD);
     rod(made, into, [0, 0.05, 0], [0, over + 0.035, 0], 0.0055, STEEL);
     const round = (a, t, sunk) => {

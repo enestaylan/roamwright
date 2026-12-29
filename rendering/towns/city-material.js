@@ -82,6 +82,8 @@ export function createCityDetail(seed = 5) {
   return onCardOnly(texture);
 }
 
+const LAMPS = [3.8, 3.15, 2.35]; // the colour and strength of street lamps, linear, unless a town has its own: head lamps are as bright beside them
+
 /**
  * A map of light, or a mirror's picture, with nothing in it: what a material reads that no lamp shines on.
  *
@@ -98,9 +100,10 @@ export function darkMap() {
  *
  * @param {object} [o]
  * @param {THREE.Texture} [o.detail] The texture of {@link createCityDetail}; made if not given.
- * @returns {{ uDetail: object, uLampMap: object, uLampRect: object, uLampColour: object, uGlowColours: object, uBeamMap: object, uBeamRect: object, uWet: object, uNight: object, uStreet: object, uStreetMap: object, uStreetRect: object,
+ * @returns {{ uDetail: object, uLampMap: object, uLampRect: object, uLampColour: object, uGlowColours: object, uBeamMap: object, uBeamRect: object, uWet: object, uNight: object, uSpill: object, uGleam: object, uStreet: object, uStreetMap: object, uStreetRect: object,
  *   uMirror: object, uMirrorAt: object, uMirrorOn: object, uPolish: object, uPlain: object }} `uWet`: 0 dry
- *   to 1 in the rain; `uNight`: 0 by day to 1; `uLampMap` and `uLampRect`: the lamps' light over the ground (`lampTexels`,
+ *   to 1 in the rain; `uNight`: 0 by day to 1; `uSpill`: the share of its lamps' light that a street throws back (`lampSpillRead`, lamp-light.js), none unless set; `uGleam`: how many times as
+ *   strongly a wet street mirrors by night, for a lamp is brighter by far than a picture holds, 1 unless set; `uLampMap` and `uLampRect`: the lamps' light over the ground (`lampTexels`,
  *   `lampMapTexture`), its red the street lamps' in the colour `uLampColour`, linear, its green, blue and alpha that of shop windows and
  *   of signs in the columns of `uGlowColours` (`glowTexels`); `uBeamMap` and `uBeamRect`: the lamps of what drives by
  *   (`street-beams.js`); `uStreet`: the height of
@@ -116,12 +119,14 @@ export function cityUniforms({ detail = createCityDetail() } = {}) {
     uDetail: { value: detail },
     uLampMap: { value: dark },
     uLampRect: { value: new THREE.Vector4(0, 0, 0, 0) },
-    uLampColour: { value: new THREE.Vector3(3.8, 3.15, 2.35) },
+    uLampColour: { value: new THREE.Vector3(...LAMPS) },
     uGlowColours: { value: new THREE.Matrix3().set(...GLOW_COLOURS) },
     uBeamMap: { value: dark },
     uBeamRect: { value: new THREE.Vector3(0, 0, 0) },
     uWet: { value: 0 },
     uNight: { value: 0 },
+    uSpill: { value: 0 },
+    uGleam: { value: 1 },
     ...streetHeightUniforms(),
     uMirror: { value: dark },
     uMirrorAt: { value: new THREE.Matrix4() },
@@ -161,10 +166,10 @@ const lightOf = floods => /* glsl */ `
     reflectedLight.indirectSpecular *= mix(0.2, 1.0, citySky * citySky) * (vLN.y > 0.9 ? mix(0.4, 1.0, cityWetness) : 1.0) * mix(0.3, 1.0, smoothstep(0.03, 0.5, abs(mirroredUp) + citySky - 0.75));
     if (uMirrorOn > 0.0 && vLN.y > 0.9 && max(cityWetness, uPolish) > 0.05) {
       // what stands along the street, drawn out downward by the film of water, clear in a puddle
-      vec4 at = uMirrorAt * vec4(vL, 1.0); vec2 spot = at.xy / at.w; float away = length(vViewPosition), film = 1.0 - cityPool;
+      vec4 at = uMirrorAt * vec4(vL, 1.0); vec2 spot = at.xy / at.w; float away = length(vViewPosition), film = 1.0 - cityPool, gleam = mix(1.0, uGleam, uNight);
       vec2 ripple = (texture2D(uDetail, vL.xz * 0.9).rg - 0.5) * mix(${glslOf(RIPPLE.puddle)}, ${glslOf(RIPPLE.film)}, film) / (1.0 + away * ${glslOf(RIPPLE.calms)}); vec3 seen = vec3(0.0);
       for (int i = 0; i < ${READS}; i++) seen += min(texture2D(uMirror, clamp(spot + ripple * (1.0 + float(i) * ${glslOf(RIPPLE.spread)}) + vec2(0.0, (float(i) - ${glslOf((READS - 1) / 2)}) * ${glslOf(APART)} * film), 0.002, 0.998)).rgb, vec3(6.0));
-      float facing = clamp(dot(normalize(vViewPosition), normal), 0.0, 1.0), share = mix(0.035, 1.0, pow(1.0 - facing, 5.0));
+      float facing = clamp(dot(normalize(vViewPosition), normal), 0.0, 1.0), share = min(1.0, gleam * mix(0.035, 1.0, pow(1.0 - facing, 5.0)));
       reflectedLight.indirectSpecular = mix(reflectedLight.indirectSpecular, seen / ${glslOf(READS)} * share * mix(0.5, 1.0, cityPool), max(cityWetness, uPolish) * uMirrorOn);
     }
     {
@@ -186,12 +191,12 @@ const lightOf = floods => /* glsl */ `
         if (abs(spot.x - 0.5) < 0.5 && abs(spot.y - 0.5) < 0.5) {
           vec4 beam = texture2D(uBeamMap, spot); float ends = smoothstep(0.5, 0.44, max(abs(spot.x - 0.5), abs(spot.y - 0.5)));
           shone *= 1.0 - min(beam.a, 0.9) * up * ends;
-          shone += (vec3(1.5, 1.44, 1.3) * beam.r + vec3(2.6, 0.09, 0.05) * beam.g + vec3(2.4, 0.9, 0.06) * beam.b) * exp(-height * 0.9) * mix(0.7, 1.0, up) * ends;
+          shone += (vec3(2.6, 2.5, 2.25) * beam.r + vec3(3.4, 0.11, 0.06) * beam.g + vec3(2.4, 0.9, 0.06) * beam.b) * uLampColour.g * ${glslOf(1 / LAMPS[1])} * exp(-height * 0.9) * mix(0.7, 1.0, up) * ends;
         }
       }
       ${floods ? `shone += ${floods.light('vL', 'way')};` : ''}
       shone *= uNight;
-      reflectedLight.directDiffuse += diffuseColor.rgb * RECIPROCAL_PI * (1.0 - 0.7 * cityPool) * (1.0 - 0.35 * cityWetness) * (shone + vec3(0.13, 0.14, 0.2) * uNight * mix(0.5, 1.0, citySky));
+      reflectedLight.directDiffuse += diffuseColor.rgb * RECIPROCAL_PI * (1.0 - 0.7 * cityPool) * (1.0 - 0.35 * cityWetness) * (shone + (vec3(0.13, 0.14, 0.2) * mix(0.5, 1.0, citySky) + lampSpillAt(vL, height, way)) * uNight);
       reflectedLight.directSpecular += shone * 0.012 * (1.0 - roughnessFactor);
     }
   }`;

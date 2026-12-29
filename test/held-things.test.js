@@ -7,7 +7,7 @@ import { handOf, reachTo } from '../motion/people/arm-to-place.js';
 import { ON_LEAD, createDogsOnLeads, leadTo } from '../motion/towns/dogs-on-leads.js';
 import { CrowdFigure } from '../motion/crowds/crowd-figure.js';
 import { HAND_L, HAND_R, HEAD } from '../geometry/bodies/figure-bones.js';
-import { THING, THING_GRIPS, THING_SIZES, sipAt } from '../motion/crowds/held-things.js';
+import { THING, THING_GRIPS, THING_SIZES, sipAt, umbrellaAt } from '../motion/crowds/held-things.js';
 import { personToday } from './posed-people.js';
 
 const buildBody = todaysBodies(),
@@ -186,4 +186,19 @@ test('an angler holds his rod out before him with both hands, and it is lifted n
     }
     assert.ok(Math.max(...tips) - Math.min(...tips) > 0.25, 'it moves');
   }
+});
+
+test('umbrellas go up one after another as it begins to rain, and all are away when it is dry', () => {
+  const owns = Array.from({ length: 40 }, (_, i) => i * 2.4),
+    up = rain => owns.filter(own => umbrellaAt(rain, own) > 0.5).length;
+  assert.equal(up(0), 0);
+  assert.ok(up(0.3) > 5 && up(0.3) < 35, `${up(0.3)} of 40 at the first drops`);
+  assert.equal(up(1), 40);
+  const person = personToday(buildBody, 'in the rain');
+  const spread = rain => {
+    const cloth = pointsOn(person, person.pose({ rain }), THING);
+    return { wide: Math.max(...cloth.map(([x]) => x)) - Math.min(...cloth.map(([x]) => x)), high: Math.max(...cloth.map(([, y]) => y)) };
+  };
+  assert.ok(spread(1).wide > 0.9 && spread(1).high > 1.8, 'open over the head');
+  assert.ok(spread(0).wide < 0.02, 'gone when it is dry');
 });

@@ -42,6 +42,9 @@ const RIGHT = [1, 0, 0],
   SIP = { every: 17, up: 1.1, stay: 1.7 }, // seconds
   STEPS = { down: 0.42, ahead: 0.3, stride: 1.32, lift: 0.05, stands: 0.14, aside: 0.05 }, // the stick's: the share of a stride it is on the ground, how far ahead it
   //   comes down, the stride where none is told, how high it is lifted between, and where it stands at rest
+  SHAFT = [-0.14, 0.99, 0.02], // the way an umbrella's shaft goes from the hand
+  OPENS = 0.25, // the share of a shower over which one goes up: the hand first, and then the cloth
+  LAST = 0.6, // of a shower, at which the last of them has put theirs up
   LEAN = 0.07, // radians the back is bent over a stick
   TURNS = 0.15, // the share that is left of the head's turns while a telephone is at the ear: more would draw the ear away from it
   SWING = 0.09; // radians the arm with a stick, a cup or a lead still swings
@@ -143,6 +146,18 @@ export function holdsOf({ has = [], h: tall = 1 }, breadth, eye) {
   return holds.name || holds.ear ? holds : null;
 }
 
+/**
+ * How far an umbrella is up: some put theirs up at the first drops, others only when it pours.
+ *
+ * @param {number} rain How hard it rains, 0 to 1.
+ * @param {number} own The figure's own phase.
+ * @returns {number} 0, put away, to 1, open over the head.
+ */
+export function umbrellaAt(rain, own) {
+  const from = LAST * ((Math.abs(own) * 0.731) % 1);
+  return sstep(from, from + OPENS, rain);
+}
+
 function setArm(limb, row, k, swing) {
   const s = limb.side,
     arm = limb.upper.rotation,
@@ -171,16 +186,17 @@ export function sipAt(t, own) {
  *
  * @param {import('../../geometry/bodies/skeleton.js').Body} body Its arms are set, `left` and `right`.
  * @param {object} holds `holdsOf`'s.
- * @param {{ t: number, own: number, phase: number, walking: number, calling: number }} now The clock, their own phase, the share of a stride they are in,
- *   how much they walk, and how far the telephone is at the ear, 0 to 1.
+ * @param {{ t: number, own: number, phase: number, walking: number, calling: number, rain?: number }} now The clock, their own phase, the share of a stride they are in,
+ *   how much they walk, how far the telephone is at the ear, 0 to 1, and how hard it rains, 0 to 1 (1): an umbrella is up in the rain alone.
  */
 export function holdThings(body, holds, now) {
   const { left, right } = body,
     { name, rows, swings, mouth, ear } = holds,
-    { t, own, phase, walking, calling } = now;
+    { t, own, phase, walking, calling, rain = 1 } = now,
+    up = name === 'umbrella' ? umbrellaAt(rain, own) : 1;
   const swing = SWING * swings * walking * Math.cos(TAU * phase);
   if (rows[0]) setArm(left, rows[0], 1, swing);
-  if (rows[1]) setArm(right, rows[1], 1, -swing);
+  if (rows[1]) setArm(right, rows[1], up, -swing);
   const head = body.head.rotation;
   if (name === 'lute') {
     // a run of strokes, now quicker, now slower, and a look now and then at the hand on the neck
@@ -240,8 +256,9 @@ function gripIn(world, rig, bone, grip, out) {
   for (let k = 0; k < 3; k++) out[k] = world[m + k] * x + world[m + 3 + k] * y + world[m + 6 + k] * z + world[m + 9 + k];
 }
 
-// Puts the thing's bone so that what is modelled about the origin stands at `at`, its up along `up` and `long` times as long, looking ahead.
-function put(world, rig, at, up, long) {
+// Puts the thing's bone so that what is modelled about the origin stands at `at`, its up along `up` and `long` times as long, looking ahead, and
+// `wide` times as wide.
+function put(world, rig, at, up, long, wide = 1) {
   const first = THING * 12,
     bind = rig.boneInverses[THING].elements,
     across = 1 / (Math.hypot(up[1], up[0]) || 1),
@@ -253,6 +270,11 @@ function put(world, rig, at, up, long) {
   world[first + 6] = xy * up[2];
   world[first + 7] = -xx * up[2];
   world[first + 8] = xx * up[1] - xy * up[0];
+  if (wide !== 1)
+    for (let k = 0; k < 3; k++) {
+      world[first + k] *= wide;
+      world[first + 6 + k] *= wide;
+    }
   for (let k = 0; k < 3; k++)
     world[first + 9 + k] = at[k] - world[first + k] * bind[12] - world[first + 3 + k] * bind[13] - world[first + 6 + k] * bind[14];
 }
@@ -263,13 +285,13 @@ function put(world, rig, at, up, long) {
  * @param {Float64Array} world The bones' places as `walkBones` (crowd-bones.js) writes them, twelve numbers each: the thing's are written.
  * @param {object} rig The rig (rendering/people/crowd-rig.js).
  * @param {object} holds `holdsOf`'s.
- * @param {{ phase: number, walking: number, stride: number }} now The share of a stride they are in, how much they walk, and how far a stride
- *   takes them, metres in the figure.
+ * @param {{ phase: number, walking: number, stride: number, own?: number, rain?: number }} now The share of a stride they are in, how much they walk, and how far a stride
+ *   takes them, metres in the figure; `own` and `rain` as `holdThings` takes them.
  * @param {?number[]} [to] Where the far end of a lead is, in the figure as it is modelled.
  */
 export function placeThing(world, rig, holds, now, to) {
   const { name, grips } = holds,
-    { phase, walking, stride } = now;
+    { phase, walking, stride, own = 0, rain = 1 } = now;
   if (name === 'stick') {
     const hand = _hand[1],
       { down, ahead, lift, stands, aside } = STEPS;
@@ -294,6 +316,10 @@ export function placeThing(world, rig, holds, now, to) {
     _up[0] = _up[2] = 0;
     _up[1] = 1;
     put(world, rig, _tip, _up, 1);
+  } else if (name === 'umbrella') {
+    const up = umbrellaAt(rain, own);
+    gripIn(world, rig, HAND_R, grips[1], _hand[1]);
+    put(world, rig, _hand[1], SHAFT, sstep(0, 0.5, up), sstep(0.4, 1, up));
   } else if (name === 'lute') put(world, rig, LUTE.at, LUTE.neck, 1);
   else if (name === 'fishing rod') {
     gripIn(world, rig, HAND_L, grips[0], _hand[0]);

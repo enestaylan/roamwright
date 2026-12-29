@@ -315,3 +315,29 @@ test('a line at a wall: what stands next to a thing has its back level with it, 
     backOf = ({ thing, z }, told) => z - (roomOf(THINGS[thing], told).back ?? roomOf(THINGS[thing], told).deep / 2);
   assert.ok(Math.abs(backOf(stove, { wide: 2.4 }) - backOf(table)) < 0.001 && table.x > stove.x);
 });
+
+test('a name on a wall reads what it is told, by a word of its own or of its letters', () => {
+  const widthOf = told => {
+    const room = startRoom('name', { x: 0, z: 0 });
+    furnish(room, 'wallName', told);
+    const [[left, right]] = extentOf(room);
+    return right - left;
+  };
+  const [short, long] = [widthOf({ text: 'EA', high: 0.7 }), widthOf({ text: 'SPOR SALONU', high: 0.7 })];
+  assert.ok(long > short * 3, `${short} and ${long} m`);
+  assert.ok(Math.abs(widthOf({ letters: { text: 'EA', high: 0.7 } }) - short) < 1e-6);
+});
+
+test('what tells and airs a house: a clock at its hour, points as they stand, a pipe out to its gutter, as many fans as told', () => {
+  const extent = (thing, told) => {
+    const room = startRoom(thing, { x: 0, z: 0 });
+    furnish(room, thing, told);
+    return { reach: extentOf(room), count: Object.values(room.B).reduce((sum, stuff) => sum + (stuff?.count ?? 0), 0) };
+  };
+  assert.notDeepEqual(extent('pointsBoard', { home: 1, away: 1 }), extent('pointsBoard', { home: 88, away: 1 }));
+  assert.ok(extent('drainpipe', { high: 8, reach: 0.9 }).reach[1][1] > 0.9, 'its head is under the eave');
+  assert.ok(extent('drainpipe', { high: 8 }).reach[1][1] < 0.35);
+  assert.ok(extent('roofUnit', { fans: 3 }).count > extent('roofUnit', { fans: 1 }).count);
+  assert.ok(extent('wayBoard', { posts: 0, rows: ['EXIT >'] }).count < extent('wayBoard', { rows: ['EXIT >', '< HALL'] }).count);
+  assert.ok(extent('ballRack', { across: 8 }).reach[0][1] > extent('ballRack', { across: 4 }).reach[0][1] * 1.7);
+});

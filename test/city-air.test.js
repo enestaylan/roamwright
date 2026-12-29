@@ -2,8 +2,9 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import * as THREE from 'three';
-import { createCityAir } from '../rendering/towns/city-air.js';
+import { CITY_AIR, GLOW_OVER_TOWN, createCityAir } from '../rendering/towns/city-air.js';
 import { awakeAt, cityGlassUniforms } from '../rendering/towns/city-glass.js';
+import { resolveSkyPalette } from '../rendering/sky/day-cycle-defaults.js';
 import { cityUniforms } from '../rendering/towns/city-material.js';
 
 const picture = new THREE.Texture();
@@ -98,4 +99,26 @@ test('a town has habits, lamps and colours of its own, and one without windows i
   createCityAir({ sky, uniforms: walls }).update();
   assert.equal(walls.uNight.value, 1);
   assert.deepEqual(sky.asked, [], 'and nobody paints a sky that nothing mirrors');
+});
+
+test('a town says how bright its night is, and one that says nothing keeps the plain figures', () => {
+  const plain = townUnder(NIGHT).uniforms,
+    bright = townUnder(NIGHT, { light: { spill: 1.8, gleam: 3, rooms: 2.4, lampColour: [8, 6, 4] } }).uniforms;
+  assert.deepEqual([plain.uSpill.value, plain.uGleam.value, plain.uRooms.value], [CITY_AIR.spill, CITY_AIR.gleam, CITY_AIR.rooms]);
+  assert.deepEqual([bright.uSpill.value, bright.uGleam.value, bright.uRooms.value], [1.8, 3, 2.4]);
+  assert.deepEqual(bright.uLampColour.value.toArray(), [8, 6, 4]);
+  assert.equal(cityUniforms().uSpill.value, 0, 'where no air is, nothing comes back up from the street');
+});
+
+test('over a town the night is brighter low down and under cloud than over open land', () => {
+  const [plain, town] = [resolveSkyPalette({}), resolveSkyPalette(GLOW_OVER_TOWN)];
+  for (const name of ['nightHor', 'ovNight']) assert.ok(sum(town[name].toArray()) > sum(plain[name].toArray()), name);
+  assert.deepEqual(town.nightZen.toArray(), plain.nightZen.toArray());
+});
+
+test('a town that does not sleep has rooms alight at four in the morning, and by day no more than another', () => {
+  const alight = (hour, late) => townUnder({ ...NIGHT, hour }, { late }).uniforms.uAwake.value;
+  assert.ok(Math.max(...alight(4, 0)) < 0.2);
+  assert.ok(Math.min(...alight(4, 0.42)) >= 0.42);
+  assert.deepEqual([...alight(12, 0.42)], [...alight(12, 0)]);
 });
