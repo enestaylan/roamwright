@@ -36,9 +36,9 @@ function kinks(line, closed) {
 }
 
 test('the first 48 ground tiles stay within the opening geometry budget', () => {
-  // The measured opening used 117,216 faces around the square. Count faces rather than time a busy machine.
+  // The measured opening used 117,216 faces around the square, and the plaza's strips and lawns beside it 3,300 more. Count faces rather than time a busy machine.
   const tiles = 48,
-    budget = 120000;
+    budget = 122000;
   assert.ok(land.first >= tiles);
   let faces = 0;
   for (let i = 0; i < tiles; i++) faces += land.buildTile(i).faces;

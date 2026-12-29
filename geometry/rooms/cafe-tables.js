@@ -22,6 +22,7 @@ const SHORT = 0.3, // in what share of the places at a table no chair stands
  * @param {number[][]} o.places Where the tables stand, `[x, z]`, metres.
  * @param {number} [o.y=0] The floor's height. @param {string} [o.table='roundTable'] @param {number} [o.wide=0.8] The table's breadth. @param {number} [o.high=0.76] Its top's height.
  * @param {string} [o.chair='chair'] @param {number[]} [o.paints] The chairs' colours, dealt out; without them, the chair's own.
+ * @param {number} [o.off=0.16] Metres from the table's edge to the middle of a chair drawn up to it: 0.4 for a deep one with arms.
  * @param {number} [o.each=4] How many chairs a table has at most; two at least.
  * @param {[string, number, object?][]} [o.bears=[]] What stands on the tables: a thing, how many of it a table has on the average, and its words.
  * @param {number} [o.seed=1]
@@ -35,6 +36,7 @@ export function cafeTables({
   high = 0.76,
   chair = 'chair',
   paints = [null],
+  off: least = 0.16,
   each = 4,
   bears = [],
   seed = 1,
@@ -45,7 +47,7 @@ export function cafeTables({
       return Array.from({ length: each }, (_, i) => first + (i * Math.PI * 2) / each)
         .filter((_, i) => i < 2 || chance() > SHORT)
         .map(turn => {
-          const off = wide / 2 + 0.16 + 0.14 * chance(); // drawn up to it, or left as one rose
+          const off = wide / 2 + least + 0.14 * chance(); // drawn up to it, or left as one rose
           return {
             paint: paints[Math.floor(chance() * paints.length)],
             place: [x - Math.sin(turn) * off, z - Math.cos(turn) * off, turn + (chance() - 0.5) * 2 * ASKEW],

@@ -262,3 +262,18 @@ test('what stands outside a house is built as it is told, also where the house d
   assert.ok(drawn.group.children.length > 0 && bars.length > 0);
   drawn.dispose();
 });
+
+test('a terrace with a rail of glass puts its panes among the clear ones, and a parasol over it has the hem it is told', () => {
+  const built = around => {
+    const [faces, panes] = [new CityFaces(), new CityFaces()];
+    layAround(house, around).build(faces, panes);
+    return { faces, panes };
+  };
+  const deck = rail => ({ decks: [{ outline: [[20, 0], [20, 6], [28, 6], [28, 0]], y: 1, rail, open: [[20, 3]] }] }), // prettier-ignore
+    [barred, glazed] = [built(deck({})), built(deck({ glass: true }))];
+  assert.equal(barred.panes.faces, 0);
+  assert.ok(glazed.panes.faces >= 6);
+  const parasol = more => built({ parasols: [{ places: [[24, 3, 0.3]], y: 1, sides: 4, colours: [0xffffff], ...more }] }).faces.parts();
+  assert.ok(parasol({ words: { text: 'CAFE', colour: 0xffffff } }).faces > parasol({}).faces);
+  assert.notDeepEqual([...parasol({ hemColour: 0x003300 }).paint], [...parasol({}).paint]);
+});
