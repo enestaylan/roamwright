@@ -778,7 +778,7 @@ const stock = createGoodsStock({ labels }),
 // each frame, after the buildings: stock.update(camera). `standWorldPremises(world, { plans: [plan], kit: { stock } })` does it by itself
 ```
 
-- A `form` is one of `STOCK_FORMS` (`geometry/props/stock-forms.js`): `carton`, `brick`, `tin`, `jar`, `bottle`, `jug`, `tub`, `tray`, `bag`, `pack`, `book`, `garment`, `shoe`, `ball`, `loaf`, `fish`, `head`. The far front and the near shape come from its one outline.
+- A `form` is one of `STOCK_FORMS` (`geometry/props/stock-forms.js`): `carton`, `brick`, `tin`, `jar`, `bottle`, `jug`, `tub`, `mug`, `tumbler`, `tray`, `bag`, `pack`, `book`, `garment`, `shoe`, `ball`, `loaf`, `fish`, `head`. The far front and the near shape come from its one outline.
 - A label is words and colours, in a `style` of `band`, `oval`, `halves` or `stripes`, with one of `LABEL_PICTURES`; a `skin` is what fruit and bread have, `fish: [back, belly, fins]` a fish on its side; a `price` is the ticket on a shelf's edge.
 - `createGoodsStock({ reach: { near: 3, most: 1400, sides: 8 } })` is for a phone: how near goods are shapes, how many, how round.
 - Your own part tells a row with `tellRow` (`geometry/props/stock-rows.js`) where `into.stock` is there, and draws it otherwise.

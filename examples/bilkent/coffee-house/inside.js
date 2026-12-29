@@ -155,7 +155,7 @@ const FRONT = 1.95, // metres from the outer face of the wall to the middle of t
     { thing: 'spotRail', wide: 2.8, every: 0.7, y: 2.72, places: [on(wallNW, CASE_AT + 1.6, 1.42, Math.PI)] },
     { thing: 'spotRail', wide: 1.5, every: 0.7, y: 2.72, places: [on(wallW, 1.3, 1.42, Math.PI)] },
     { thing: 'hangingGlobe', wide: 0.17, y: 1.95, places: [on(wallW, 1.95, 2.1), on(wallW, 2.06, 1.95)] },
-    { thing: 'wetFloorSign', places: [on(wallNW, 0.55, 1.6, 0.5)] },
+    { thing: 'wetFloorSign', text: null, warns: true, places: [on(wallNW, 0.55, 1.6, 0.5)] },
     {
       thing: 'standingCard',
       y: 1.36,
@@ -164,13 +164,17 @@ const FRONT = 1.95, // metres from the outer face of the wall to the middle of t
   ];
 
 // What is sold to take home: two bays of oak shelves on cupboards at the counter's end, a rack of coffee and its baskets beside a column.
-const GIFTS = [
-    'tins',
-    { form: 'tin', wide: [0.075, 0.09], high: [0.1, 0.12], deep: 0.085, gap: 0.012, stuff: 'polished', round: true, run: 5 },
+// Mugs and cups with the dark one sees into, tumblers of steel with their lids, presses of glass, and boxes between them.
+const MUG = { form: 'mug', wide: [0.085, 0.095], high: [0.1, 0.12], deep: 0.095, gap: 0.022, stuff: 'polished', lid: 0x2a2522, run: 4 },
+  FLASK = { form: 'tumbler', wide: 0.075, high: [0.18, 0.21], deep: 0.075, gap: 0.016, stuff: 'polished', run: 5 },
+  GIFTS = [
+    ...[0xf3efe6, 0xf3efe6, 0xc8452c, 0x23262a, 0xe9e2d2].map(color => ({ ...MUG, color })),
+    ...[0x2f6d6a, 0x9aa0a3, 0x5a3f63, 0x1f5a45, 0xc23a5e].map(color => ({ ...FLASK, color, lid: 0x26292b })),
+    { form: 'jar', wide: 0.1, high: [0.17, 0.2], deep: 0.1, gap: 0.03, stuff: 'polished', color: 0x8f9a9c, lid: 0x1d1f20, run: 3 },
     'boxes',
   ],
   shelves = [
-    { thing: 'displayShelves', wide: 1.7, high: 2.25, deep: 0.34, shelves: 5, cupboards: 0.74, bays: 0.85, goods: GIFTS, metal: 0x8f5a33, edge: 0x7d4b2a, says: ['Her Zaman Yanınızda', 'Evinizde Sizinle'], sign: 0x4a4f4c, ink: 0xf2eee2, colors: [0xf1ede4, 0xf1ede4, 0x9c2f26, 0x1f5a45, 0x23262a, 0xc6532c, 0xb9bcbc], places: [on(wallN, 5.0, WALL + 0.02)] }, // prettier-ignore
+    { thing: 'displayShelves', wide: 1.7, high: 2.25, deep: 0.34, shelves: 5, cupboards: 0.74, bays: 0.85, goods: GIFTS, metal: 0xb06a38, edge: 0x9a5a30, doors: 0xd9b973, says: ['Her Zaman Yanınızda', 'Evinizde Sizinle'], sign: 0x4a4f4c, ink: 0xf2eee2, colors: [0xf1ede4, 0xf1ede4, 0x9c2f26, 0x1f5a45, 0x23262a, 0xc6532c, 0xb9bcbc], places: [on(wallN, 5.0, WALL + 0.02)] }, // prettier-ignore
   ];
 
 const inRing = [
