@@ -1,6 +1,6 @@
 /**
- * Writing on signs: the Latin capitals drawn with one pen, as wide and as fine as a sign wants them, with the marks over and under them
- * that many tongues write (Ç, Ğ, İ, Ö, É, Ñ, Å ...). Worker-safe.
+ * Writing on signs: the Latin capitals and the digits drawn with one pen, as wide and as fine as a sign wants them, with the marks over and
+ * under the letters that many tongues write (Ç, Ğ, İ, Ö, É, Ñ, Å ...). Worker-safe.
  *
  * @level matter
  * @module
@@ -61,6 +61,20 @@ const LETTERS = [
   { wide: 0.56, strokes: [line([0, 1], [0.56, 1], [0, 0], [0.56, 0])] },
 ];
 
+// The digits from 0 to 9, in the same way.
+const DIGITS = [
+  { wide: 0.58, strokes: [bend(0.29, 0.5, 0.5, 0, 1, 0.29)] },
+  { wide: 0.3, strokes: [line([0, 0.78], [0.26, 1], [0.26, 0])] },
+  { wide: 0.54, strokes: [joined(bend(0.27, 0.72, 0.28, 0.46, -0.08, 0.26), line([0, 0], [0.54, 0]))] },
+  { wide: 0.54, strokes: [joined(bend(0.25, 0.76, 0.24, 0.42, -0.25, 0.24), bend(0.26, 0.26, 0.26, 0.25, -0.42, 0.28))] },
+  { wide: 0.6, strokes: [line([0.45, 0], [0.45, 1], [0, 0.28], [0.6, 0.28])] },
+  { wide: 0.54, strokes: [joined(line([0.5, 1], [0.08, 1], [0.03, 0.54]), bend(0.24, 0.31, 0.31, 0.34, -0.42, 0.3))] },
+  { wide: 0.56, strokes: [line([0.45, 1], [0.05, 0.44]), bend(0.28, 0.3, 0.3, 0, 1, 0.28)] },
+  { wide: 0.52, strokes: [line([0, 1], [0.52, 1], [0.16, 0])] },
+  { wide: 0.56, strokes: [bend(0.28, 0.77, 0.23, 0, 1, 0.24), bend(0.28, 0.27, 0.27, 0, 1, 0.28)] },
+  { wide: 0.56, strokes: [line([0.11, 0], [0.51, 0.56]), bend(0.28, 0.7, 0.3, 0, 1, 0.28)] },
+];
+
 // The marks that stand over or under a letter, by their sign in Unicode, drawn about the middle of the letter.
 const dot = (x, y) => line([x - 0.045, y], [x + 0.045, y]);
 const MARKS = {
@@ -79,9 +93,9 @@ const MARKS = {
 // A letter with its marks: "\u00c7" is C and a cedilla.
 function shapeOf(sign) {
   const [letter, ...marks] = sign.normalize('NFD'),
-    shape = LETTERS[letter.charCodeAt(0) - 65];
+    shape = LETTERS[letter.charCodeAt(0) - 65] ?? DIGITS[letter.charCodeAt(0) - 48];
   if (!shape || marks.some(mark => !MARKS[mark]))
-    throw new RangeError(`No letter "${sign}": a sign is written in Latin capitals, with or without a mark`);
+    throw new RangeError(`No letter "${sign}": a sign is written in Latin capitals, with or without a mark, and digits`);
   if (!marks.length) return shape;
   const middle = shape.wide / 2,
     laid = marks.flatMap(mark => MARKS[mark].map(stroke => steps => stroke(steps).map(([x, y]) => [x + middle, y])));
@@ -97,7 +111,7 @@ const shapesOf = text => text.split(' ').map(word => [...word.normalize('NFC')].
 /**
  * How broad a text is when written.
  *
- * @param {string} text Latin capitals, a blank between two words.
+ * @param {string} text Latin capitals and digits, a blank between two words.
  * @returns {number} In heights of a letter.
  */
 export const textWidth = text => {
@@ -108,7 +122,7 @@ export const textWidth = text => {
 /**
  * Writes a text as the lines a pen draws.
  *
- * @param {string} text Latin capitals, a blank between two words.
+ * @param {string} text Latin capitals and digits, a blank between two words.
  * @param {number} [steps=8] Straight pieces to half a circle: fewer for what is seen from afar.
  * @returns {number[][][]} The strokes, each a line of points `[x, y]` in heights of a letter, from the text's lower left.
  */
@@ -129,7 +143,7 @@ export function writeText(text, steps = 8) {
  * Lays a line of writing on a wall as flat strokes.
  *
  * @param {import('../builder/city-surface.js').CityFaces} faces What it is added to, its frame and material set.
- * @param {string} text Latin capitals, a blank between two words.
+ * @param {string} text Latin capitals and digits, a blank between two words.
  * @param {object} o
  * @param {number} o.u Its left edge, metres along the wall.
  * @param {number} o.v Its foot, metres up.

@@ -22,7 +22,7 @@ import { carDrawing } from './vehicle-drawings.js';
 import { VEHICLE_FACE } from './vehicle-mesh.js';
 import { addBar, addBox, addPad } from './vehicle-parts.js';
 
-const { dark, trim, bright, window: clear, lens, redLens, headlamp, taillamp, bowl, pane } = VEHICLE_FACE;
+const { paint, dark, trim, bright, window: clear, lens, redLens, headlamp, taillamp, bowl, pane } = VEHICLE_FACE;
 
 const NONE = 9, // metres: no gap near
   EDGE = 0.045, // metres by which wheels and wells stand in from the skin, both sides together for the wheels
@@ -164,10 +164,53 @@ function layEdges(mesh, { x, from, wide, low, high, long }) {
   }
 }
 
+// What shuts the two doors of a box: a pair of rods on each from its sill to its roof, held in keepers, with a lever; hinges down both posts.
+function layRods(mesh, { x, back, wide, low, high }) {
+  const half = wide / 2 - 0.06,
+    [foot, top] = [low + 0.08, high - 0.05];
+  for (const side of [1, -1]) {
+    for (const share of [0.16, 0.62]) {
+      const at = x + side * half * share,
+        lever = low + 0.34 * (high - low);
+      addBar(mesh, [at, foot, back - 0.028], [at, top, back - 0.028], { thick: 0.014, face: bright, round: 5 });
+      for (const v of [foot + 0.03, foot + (top - foot) * 0.36, foot + (top - foot) * 0.68, top - 0.05])
+        addBox(mesh, [at - 0.035, v, back - 0.046], [at + 0.035, v + 0.05, back + 0.004], bright);
+      addBar(mesh, [at, lever, back - 0.045], [at + side * 0.3, lever + 0.03, back - 0.045], { thick: 0.012, face: trim, round: 5 });
+    }
+    for (let k = 0; k < 4; k++) {
+      const v = foot + 0.12 + ((top - foot - 0.3) * k) / 3;
+      addBox(mesh, [x + side * half - 0.07, v, back - 0.018], [x + side * half + 0.05, v + 0.07, back + 0.004], trim);
+    }
+  }
+}
+
+// What its firm has painted on a box, in the colour of the cab: a band round it, two bars that lean and a disc on each flank, a band and a disc on the doors.
+function layLivery(mesh, { x, from, wide, low, high, long }) {
+  const off = 0.004,
+    v = share => low + (high - low) * share,
+    flank = (side, corners) => {
+      const [a, b, c, d] = corners.map(([behind, up]) => [x + side * (wide / 2 + off), v(up), from - long * behind]);
+      mesh.grid(side > 0 ? [[c, d], [a, b]] : [[a, b], [c, d]], () => paint); // prettier-ignore
+    },
+    disc = (place, size, flip) => {
+      const round = Array.from({ length: 19 }, (_, i) => (i / 18) * Math.PI * 2);
+      mesh.grid([round.map(() => place(0, 0)), round.map(turn => place(Math.cos(turn) * size, Math.sin(turn) * size))], () => paint, flip); // prettier-ignore
+    },
+    back = from - long - off;
+  for (const side of [1, -1]) {
+    flank(side, [[0.985, 0.13], [0.985, 0.24], [0.015, 0.13], [0.015, 0.24]]); // prettier-ignore
+    for (const at of [0.62, 0.71]) flank(side, [[at + 0.055, 0.24], [at + 0.175, 0.94], [at, 0.24], [at + 0.12, 0.94]]); // prettier-ignore
+    disc((along, up) => [x + side * (wide / 2 + off), v(0.6) + up, from - long * 0.3 + along], (high - low) * 0.21, side > 0);
+    const [near, far] = [0.05, wide / 2 - 0.13].map(across => x + side * across);
+    mesh.grid(side > 0 ? [[[far, v(0.24), back], [near, v(0.24), back]], [[far, v(0.13), back], [near, v(0.13), back]]] : [[[near, v(0.24), back], [far, v(0.24), back]], [[near, v(0.13), back], [far, v(0.13), back]]], () => paint); // prettier-ignore
+  }
+  disc((along, up) => [x + wide * 0.235 + along, v(0.62) + up, back], (high - low) * 0.13, true);
+}
+
 /**
  * A closed box to carry goods in, on a frame: a lorry's load, or a carrier's. It stands on the `front` of a body or of a chassis, `from` metres
  * behind it. `low` is the height of its floor over the road and `high` that of its roof. `axles` are metres behind that front, `guards` the
- * rails, tanks and bar that keep people from under a heavy one.
+ * rails, tanks and bar that keep people from under a heavy one, with the rods that shut its doors. `livery` paints a firm's band and disc on it, in the colour of the cab.
  *
  * Its joints: `wheels`, `skin`, `roof` and `back`.
  */
@@ -181,9 +224,10 @@ export const cargoBox = definePart(
     high: [1.8, 0.3, 6, 'm'],
     axles: [[]],
     guards: [false],
+    livery: [false],
   },
   ({ mesh, glass, level }, told) => {
-    const { from: gap, long, wide, low, high, axles, guards, at } = told,
+    const { from: gap, long, wide, low, high, axles, guards, livery, at } = told,
       flat = {
         face: [[0, 0]],
         bow: 0,
@@ -227,14 +271,17 @@ export const cargoBox = definePart(
       skin = { at: mesh.frame, body: shell, cabin: null, lay, front: from, form, drawn };
       layShell(mesh, glass, shell, boxDrawing({ form, drawn }, bodyCurves(form)).body, lay, plain);
       addBox(mesh, [x - under[0], y + low - under[1], from - long + 0.25], [x + under[0], y + low, Math.max(from, front - 0.9)], dark);
+      const box = { x, from, back: from - long, wide, low: y + low, high: y + high, long };
+      if (livery && level < 4) layLivery(mesh, box);
       if (level > 1) return;
+      if (guards) layRods(mesh, box);
       if (guards)
         for (const side of [1, -1]) {
           const out = side * (wide / 2 - 0.06);
           for (const h of [0.5, 0.78]) addBox(mesh, [out - 0.015, h, from - 2.55], [out + 0.015, h + 0.09, from - 0.55], trim);
           addPad(mesh, { at: [side * 0.72, 0.74, from - 1.1], size: [0.5, 0.48, 1], round: 0.06, face: dark, few: true });
         }
-      layEdges(mesh, { x, from, wide, low: y + low, high: y + high, long });
+      layEdges(mesh, box);
       if (guards) addBox(mesh, [-1.05, 0.42, from - long + 0.1], [1.05, 0.54, from - long + 0.16], trim);
     });
     return {

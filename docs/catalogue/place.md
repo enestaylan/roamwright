@@ -125,7 +125,7 @@ const grid = { x: 0, z: 0, turn: 0.5, block: [240, 60], streets: [28, 20] },
 horizon.update(seconds, camera.position.y); // once a frame
 ```
 
-**Gives back:** `ready` once all its houses stand; `update` moves its cars, and told the height of the eye, metres, leaves out by the street what is seen from the roofs alone. **Ends:** `dispose()`. **Shown by:** [times-square/world.js](../../examples/times-square/world.js).
+**Gives back:** `ready` once all its houses stand; `update` moves its cars, and told the height of the eye, metres, leaves out by the street what is seen from the roofs alone. **Ends:** `dispose()`.
 
 ## A copse in a meadow, or the palms and scrub that ring a desert's water
 
@@ -158,6 +158,22 @@ const { addCrowd, build } = createStreetPeople({
 ```
 
 **Gives back:** Kept when their clothes may be drawn; their skins are waited for with their heads. What no worker could paint the page does. **Shown by:** [istanbul-today/life.js](../../examples/istanbul-today/life.js).
+
+## A crowd that stands before a sight in small parties, not in rows that all face it
+
+`standingParty` of `motion/towns/standing-parties.js`. Who stands about before something to see, as they came: one alone, friends side by side of whom one takes a picture, a few in a ring who talk and have their backs to it, two heads together before a raised telephone, somebody lost in theirs. No row of people who all look one way. Each keeps looking about: at the sight, at whoever they are with, down the street.
+
+```js
+import { mulberry32 } from 'roamwright/math/numbers/random.js';
+import { lookAbout, standingParty } from 'roamwright/motion/towns/standing-parties.js';
+
+const random = mulberry32(3),
+  party = standingParty({ x: 0, z: 0, sight: { x: 0, z: 60, up: 40 } }, { random }), // places and roles, for `createOpenWalkers`' figures
+  onlyTalk = standingParty({ x: 8, z: 0, sight: { x: 0, z: 60, up: 40 } }, { random, parties: [{ share: 1, many: [2, 4], stand: 'ring', roles: { talk: 1 } }] });
+lookAbout(party[0], 12.5, 0.016); // once a frame for each
+```
+
+**Gives back:** Each one's place, the way they face and what they do; `looks` is what they look at by turns, `[yaw, pitch]` from where they face, for `lookAbout`; `home` is one for them all, so that they go home together.
 
 ## A crowd: many people, drawn for what a few would cost
 
@@ -348,6 +364,28 @@ const river = { fine: [[40, -30], [40, 0], [40, 30]] },
 if (shore) driveToWater(herd, { cx: 0, cz: 0, wx: shore.x, wz: shore.z, seed: 7 });
 console.log(herd[0].lead, herd[0].trips); // when it sets out, and how often in a day
 ```
+
+## A key that takes the visitor out of a building
+
+`createWayOut` of `rendering/world/way-out.js`. The way out of the buildings of a world one walks into: which of them the visitor is in, by which door they came, and where they stand once they have left it at a key, before that door with the house behind them.
+
+```js
+import { readBuilding } from 'roamwright/geometry/premises/building-plan.js';
+import { createWayOut } from 'roamwright/rendering/world/way-out.js';
+
+const school = {
+  name: 'School',
+  at: [0, 0],
+  outline: [[0, 0], [0, 8], [12, 8], [12, 0]],
+  storeys: [{ height: 3.4, rooms: { name: 'class', use: 'classroom', doors: [{ at: [6, 8], wide: 1.2 }] } }],
+};
+const out = createWayOut([{ plan: school, building: readBuilding(school) }]);
+out.follow([6, 0, 7]); // each frame: where the visitor's feet are
+out.isIn(); // true
+out.spot().z > 8; // true: out of doors, before the door
+```
+
+**Gives back:** `spot` is the place to stand at, `y` at its sill, and the way one looks there, away from the house; null for a visitor who is in none.
 
 ## A laid-out land with country round it, its tiles built in any order or by several workers
 
@@ -967,7 +1005,7 @@ buildFitting(faces, { kind: 'globe', globes: 2, up: 4, x: 0, y: 0, z: 0, ax: 1, 
 buildFitting(faces, { kind: 'pillar', posters: 12, colour: 0x8e3b2e, x: 4, y: 0, z: 0, ax: 1, az: 0, pick: 0.7 });
 ```
 
-**Shown by:** [bilkent/things.js](../../examples/bilkent/things.js), [times-square/world.js](../../examples/times-square/world.js).
+**Shown by:** [bilkent/things.js](../../examples/bilkent/things.js).
 
 ## A swarm of lights that gathers from many places and goes out in one
 
@@ -1425,7 +1463,7 @@ await createWorld({
 });
 ```
 
-**Gives back:** `update` once a frame, with whoever else may come to a door (`{ x, y, z, vx, vz, radius }`, `y` at their feet); `floor` is the floor the visitor stands on, null out of doors, for the world's map: `map: { sheet: { floor: () => premises?.floor() } }`. **Ends:** `dispose()`. **Shown by:** [bilkent/building.js](../../examples/bilkent/building.js), [bilkent/world.js](../../examples/bilkent/world.js).
+**Gives back:** `update` once a frame, with whoever else may come to a door (`{ x, y, z, vx, vz, radius }`, `y` at their feet); `floor` is the floor the visitor stands on, null out of doors, for the world's map: `map: { sheet: { floor: () => premises?.floor() } }`; `isIn` says whether the visitor is in one of them, and `leave` sets them before the door they came in by, and says whether there was any to leave: Esc and the button of the world's page ask for it, for the world keeps this as `world.premises`. **Ends:** `dispose()`. **Shown by:** [bilkent/building.js](../../examples/bilkent/building.js), [bilkent/world.js](../../examples/bilkent/world.js).
 
 ## Buildings of my own kinds on a stage, from a list, with what stops a visitor
 
@@ -2263,6 +2301,21 @@ piers[0].footprint; // four corners, the first side along the shore
 
 **Gives back:** The decks, and the sheds on them. **Shown by:** [times-square/horizon.js](../../examples/times-square/horizon.js).
 
+## Pigeons in a square that fly up when somebody walks through them
+
+`createStandingFlocks` of `rendering/animals/standing-flocks.js`. Birds that stand about where people leave crumbs, pigeons in a square or sparrows by the tables: each flock pecks round its place until someone comes too near, goes up all together, turns once or twice over the roofs' foot and comes down again. By night most of them are at roost.
+
+```js
+import { mulberry32 } from 'roamwright/math/numbers/random.js';
+import { createStandingFlocks } from 'roamwright/rendering/animals/standing-flocks.js';
+
+const flocks = createStandingFlocks([{ x: 4, z: 12, count: 24, reach: 5 }], { heightAt: () => 0, lens: camera, random: mulberry32(7) });
+scene.add(flocks.group);
+flocks.update(1 / 60, 1); // each frame: its seconds, and how much of a day it is
+```
+
+**Gives back:** `update` once a frame: its seconds, and `day`, 0 by night to 1.
+
 ## Rock faces on the steep walls of a land's mesas, with its roads and rivers left as they run
 
 `createLandCliffs` of `geometry/land/land-cliffs.js`. The cliffs of a land's benches, and of the mesas in its dry basin, as rock: which walls are too steep for the points of its sheet, and where each of them is given a face (`cliff-faces.js`). What people cut or built keeps its ground: no rim is worked where a road climbs the wall or a river falls over it, a wall's foot is left where a road runs along it, and so is every wall the land names.
@@ -2769,6 +2822,21 @@ kit.update(dt, daylight); // once a frame: the sky's light now, as `updateRoomLi
 ```
 
 **Gives back:** `inside.city` for what is built of `CityFaces`, the others for `GeometryBuilder`s; `glass` the uniforms of the painted panes; `turns` and `bakeWorker` are for who builds rooms with it. **Ends:** `dispose()`.
+
+## The noise of a city's streets: horns, a siren far off, cups at the tables
+
+`streetSounds` of `runtime/sound/street-sounds.js`. What is heard in the streets of a large town of today, as rows for `createSoundPlaces`: horns out of the traffic, each from the car that sounds it, a siren that goes by behind the houses, cups at the tables outside.
+
+```js
+import { createSoundPlaces } from 'roamwright/runtime/sound/sound-places.js';
+import { createSoundscape } from 'roamwright/runtime/sound/soundscape.js';
+import { streetSounds } from 'roamwright/runtime/sound/street-sounds.js';
+
+const sound = createSoundscape({ host: {}, listenerAt: () => camera.position }),
+  streets = { traffic: null }; // a `createStreetTraffic`, once it is there
+const places = createSoundPlaces(streetSounds({ traffic: () => streets.traffic, heightAt: () => 0, sirens: [[90, 3, -30]], tables: [[4, 0.8, 9]] }));
+places.play(sound, 18.5); // as `also` of `createWorldSound`
+```
 
 ## The pools of street lamps, shop windows and signs on a town's ground by night
 

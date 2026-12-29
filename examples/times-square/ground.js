@@ -2,11 +2,15 @@
 import { readMapLine } from 'roamwright/geometry/maps/map-features.js';
 import { roadMarks } from 'roamwright/geometry/ground/road-marks.js';
 import { stepStand } from 'roamwright/geometry/towns/step-stand.js';
+import { createOutlineField } from 'roamwright/math/plane/outline-field.js';
 import { BLOCKS, CROSSINGS, PLAZAS, STREETS } from './map.js';
+import { holes, stairRoom, wearOf } from './pavement.js';
+import { isOnFoot } from './streets.js';
+import { houses } from './towers.js';
 
 const RISE = 0.15, // metres of a kerb
   ALONG = -0.506, // radians: the way the city's grid is turned
-  PAVEMENT = { rise: RISE, group: 'pavement', surface: 'flags', wear: 0.55, turn: ALONG },
+  PAVEMENT = { rise: RISE, group: 'pavement', wear: 0.6, turn: ALONG },
   LANE = 3.15,
   BICYCLES = 1.9; // metres of the green strip at the avenue's east kerb
 
@@ -80,6 +84,20 @@ function lampRows() {
   return rows.map((row, leg) => ({ kind: 'lamp', y: RISE, pick: 0.9, leg, ...row }));
 }
 
+// What years of use have left on it, near where one walks.
+const NEAR = 260,
+  builtAt = createOutlineField(houses.map(({ footprint }) => footprint)),
+  openAt = createOutlineField([stairRoom]),
+  isNear = ([x, z]) => Math.hypot(x, z) < NEAR,
+  worn = wearOf({
+    pavements: [...BLOCKS, ...PLAZAS].map(readMapLine).filter(points => points.some(isNear)),
+    roads: STREETS.map(({ line, width }) => ({ line: readMapLine(line), width: width * 0.7 })),
+    isPavement: (x, z) => isNear([x, z]) && isOnFoot(x, z) && builtAt(x, z) < 0 && openAt(x, z) < 0,
+    isRoad: (x, z) => isNear([x, z]) && !isOnFoot(x, z),
+  });
+/** The iron and the litter of the streets, rows for `placeThings` that are made as one comes near. */
+export const { things: strewn } = worn;
+
 /** What `createLaidLand` lays. */
 export const ground = {
   size: 1296,
@@ -87,10 +105,19 @@ export const ground = {
   round: { size: 12960, cell: 648, isDrawn: false },
   cell: 8,
   bound: 560,
+  holes,
   base: { surface: 'asphalt', colour: 0x6a6a6c, wear: 0.6, seed: 2 },
   areas: [
-    ...BLOCKS.map(line => ({ ...PAVEMENT, points: readMapLine(line), colour: 0xa3a19c, seed: 2, edge: { width: 0.18, colour: 0xaaa69e } })),
-    ...PLAZAS.map(line => ({ ...PAVEMENT, points: readMapLine(line), colour: 0x828284, seed: 1 })),
+    ...BLOCKS.map(line => ({
+      ...PAVEMENT,
+      points: readMapLine(line),
+      surface: 'flags',
+      colour: 0x86857f,
+      seed: 4,
+      edge: { width: 0.18, colour: 0xaaa69e },
+    })),
+    ...PLAZAS.map(line => ({ ...PAVEMENT, points: readMapLine(line), surface: 'precast', colour: 0x7a7a78 })),
+    ...worn.areas,
     ...roadMarks([
       ...crossings.map(line => ({
         line,

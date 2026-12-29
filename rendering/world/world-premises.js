@@ -29,6 +29,7 @@ import { lampsAt } from '../light/lamp-light.js';
 import { createWalkInBuilding } from '../premises/walk-in-building.js';
 import { createWalkInKit } from '../premises/walk-in-kit.js';
 import { awakeAt } from '../towns/city-glass.js';
+import { createWayOut } from './way-out.js';
 
 const OVERHEAD = new THREE.Vector3(0, 1, 0),
   PLAIN = new THREE.Color(1, 1, 1); // the sun of a sky that does not tell where it stands
@@ -76,9 +77,10 @@ function createMirroredSky() {
  * @param {object} [o.kit] More for `createWalkInKit`: `stuffs`, and other than here `through`, `dayWindow`, `sunBounce`, `dayLamp` ... Its `uniforms` are the land's, if that has any.
  * @param {object} [o.list] The world's own kinds of things. @param {object} [o.reach] As `createWalkInBuilding` takes it.
  * @param {number} [o.eye=1.7] How high the visitor's eye is over their feet, metres.
- * @returns {{ kit: ReturnType<typeof createWalkInKit>, buildings: ReturnType<typeof createWalkInBuilding>[], update: (seconds: number, bodies?: object[]) => void, floor: () => object | null, dispose: () => void }} `update` once a frame, with
+ * @returns {{ kit: ReturnType<typeof createWalkInKit>, buildings: ReturnType<typeof createWalkInBuilding>[], update: (seconds: number, bodies?: object[]) => void, floor: () => object | null, leave: () => boolean, isIn: () => boolean, dispose: () => void }} `update` once a frame, with
  *   whoever else may come to a door (`{ x, y, z, vx, vz, radius }`, `y` at their feet); `floor` is the floor the visitor stands on, null out of doors, for the world's
- *   map: `map: { sheet: { floor: () => premises?.floor() } }`.
+ *   map: `map: { sheet: { floor: () => premises?.floor() } }`; `isIn` says whether the visitor is in one of them, and `leave` sets them before the door they came in by, and
+ *   says whether there was any to leave: Esc and the button of the world's page ask for it, for the world keeps this as `world.premises`.
  */
 export function standWorldPremises(world, { plans, kit: more = {}, list, reach, eye = 1.7 }) {
   const { worldGroup: parent, spaces, camera, land, visitor } = world,
@@ -91,6 +93,7 @@ export function standWorldPremises(world, { plans, kit: more = {}, list, reach, 
       ...more,
     }),
     buildings = plans.map(plan => createWalkInBuilding({ plan, kit, parent, spaces, list, reach })),
+    out = createWayOut(buildings.map(({ building }, i) => ({ plan: plans[i], building }))),
     body = { x: 0, y: 0, z: 0, vx: 0, vz: 0, radius: 0.3, visitor: true },
     light = { day: 1, dusk: 0, wet: 0, dust: 0, nightSky: 1, time: 0 };
   let corners = 1;
@@ -109,6 +112,7 @@ export function standWorldPremises(world, { plans, kit: more = {}, list, reach, 
     const isAfoot = visitor?.going?.() === 'walk',
       player = visitor?.player;
     light.time += seconds;
+    if (player && visitor.going?.()) out.follow([player.x, player.y - eye, player.z]);
     const wished = buildings.some(({ told }) => told.within) ? CORNERS : 1;
     corners += (wished - corners) * Math.min(1, seconds * 3);
     world.picture?.shade?.(corners);
@@ -137,12 +141,23 @@ export function standWorldPremises(world, { plans, kit: more = {}, list, reach, 
     }
     return null;
   }
-  return {
-    ...{ kit, buildings, update, floor },
+  // out of the house and before the door they came in by, on their feet
+  function leave() {
+    const to = visitor?.going?.() ? out.spot() : null;
+    if (!to) return false;
+    visitor.stand({ ...to, y: to.y + eye });
+    out.follow([to.x, to.y, to.z]);
+    return true;
+  }
+  const premises = {
+    ...{ kit, buildings, update, floor, leave, isIn: out.isIn },
     dispose() {
+      if (world.premises === premises) world.premises = null;
       for (const each of buildings) each.dispose();
       kit.dispose();
       mirrored.texture.dispose();
     },
   };
+  world.premises = premises; // the page's Esc and its button to leave ask it
+  return premises;
 }

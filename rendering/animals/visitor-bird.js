@@ -280,12 +280,12 @@ export function createVisitorBird({
       stoops.towards(isLow ? 1 : 0, 5, seconds);
       seen.yaw = player.yaw;
       seen.pitch = player.pitch;
-      seen.roll = bird.isCircling ? 0 : bird.roll; // it is watched then, not followed
+      seen.roll = bird.roll;
       seen.haste = sstep(8, fastest, bird.speed);
       seen.stoop = bird.stooping;
       seen.share = mayShow() ? drawn : 0;
       eye.update(seconds, seen);
-      group.position.set(player.x + bird.x, player.y + bird.y * size, player.z + bird.z);
+      group.position.set(player.x, player.y + bird.y * size, player.z);
       group.rotation.y = bird.yaw + Math.PI;
       poseBird(frame, bird.pose, skeleton.matrices);
       skeleton.sent();

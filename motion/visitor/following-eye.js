@@ -19,10 +19,10 @@ import { createSpring } from '../../math/numbers/spring.js';
 
 /** Where the eye stands unless told otherwise: metres and radians; a `rate` is how quickly it follows, a second. */
 export const FOLLOWING_EYE = Object.freeze({
-  back: 2.5, // behind what it follows,
-  up: 0.86, // above it, square to where it looks,
+  back: 6.2, // behind what it follows,
+  up: 2.55, // above it, square to where it looks,
   side: 0, // and to its right
-  over: 0.55, // how much higher it stands over one that stoops, so that its back is seen,
+  over: 1.2, // how much higher it stands over one that stoops, so that its back is seen,
   bows: 0.2, // and radians it looks further down then, which keeps that in the picture
   haste: 0.42, // how much further back it is at full speed, as a share
   hasteRate: 1.4,
@@ -38,8 +38,9 @@ export const FOLLOWING_EYE = Object.freeze({
   slips: 4, // and how quickly it goes round what it follows, out of the leaves of a tree
 });
 
-// The ways the eye may stand round what it follows, radians up and to the side, the least first: where leaves are in one, it takes the next that is free of them.
-const WAYS = [[0, 0], [0.35, 0], [0, 0.45], [0, -0.45], [0.6, 0], [0.4, 0.7], [0.4, -0.7], [0.85, 0]], // prettier-ignore
+// The ways the eye may stand round what it follows, radians up and to the side and the share of its distance, the least first: where leaves are in one, it takes
+// the next that is free of them.
+const WAYS = [[0, 0, 1], [0, 0, 0.5], [0.35, 0, 1], [0, 0.45, 0.8], [0, -0.45, 0.8], [0.6, 0, 0.7], [0.4, 0.7, 0.5], [0.4, -0.7, 0.5], [0.85, 0, 0.5]], // prettier-ignore
   OPEN = 0.5, // metres it keeps from leaves
   SOON = [0, 0.2, 0.4, 0.6], // seconds ahead at which it is asked,
   FAST = 200, // metres a second at the most: one who goes further has been put somewhere else
@@ -70,11 +71,13 @@ export function createFollowingEye({ room = (x, y, z, dx, dy, dz, far) => far, l
     above = createSpring(),
     lifts = createSpring(),
     slides = createSpring(),
+    nearing = createSpring(1),
     was = { x: NaN, y: 0, z: 0 }; // where what it follows was
   let size = 1,
     isHead = false,
     isFree = false,
     lastYaw = NaN,
+    turning = 0, // radians a second the visitor comes round at
     share = 0,
     lost = 0, // metres it is nearer than it wants to be, for a wall behind it
     seconds = 0, // since `applyTo` was last called
@@ -98,12 +101,13 @@ export function createFollowingEye({ room = (x, y, z, dx, dy, dz, far) => far, l
       let best = -1;
       for (const one of WAYS) {
         const down = clamp(pitch - one[0], -1.5, 1.5),
-          from = yaw + one[1],
-          back = (Math.cos(down) * how.back + Math.sin(down) * how.up) * far,
-          high = (Math.cos(down) * how.up - Math.sin(down) * how.back) * far;
+          back = (Math.cos(down) * how.back + Math.sin(down) * how.up) * far * one[2],
+          high = (Math.cos(down) * how.up - Math.sin(down) * how.back) * far * one[2];
         let open = 0;
-        for (const t of SOON)
+        for (const t of SOON) {
+          const from = yaw + one[1] + turning * t;
           open += Math.min(OPEN, leaves(x + vx * t + Math.sin(from) * back, y + vy * t + high, z + vz * t + Math.cos(from) * back));
+        }
         if (open <= best + 1e-3) continue;
         best = open;
         if (one !== way) held = KEEPS;
@@ -113,6 +117,7 @@ export function createFollowingEye({ room = (x, y, z, dx, dy, dz, far) => far, l
     }
     lifts.towards(way[0], how.slips, seconds);
     slides.towards(way[1], how.slips, seconds);
+    nearing.towards(way[2], how.slips, seconds);
   }
   function zoom(by) {
     if (isHead) {
@@ -129,6 +134,7 @@ export function createFollowingEye({ room = (x, y, z, dx, dy, dz, far) => far, l
       seconds += passed;
       share = about.share;
       const turned = passed > 0 && lastYaw === lastYaw ? angleDiff(about.yaw, lastYaw) / passed : 0;
+      turning += (turned - turning) * (1 - Math.exp(-10 * passed));
       lastYaw = about.yaw;
       hastens.towards(about.haste, how.hasteRate, passed);
       swings.towards(clamp(turned * 0.09, -how.swing, how.swing), how.swingRate, passed);
@@ -157,9 +163,10 @@ export function createFollowingEye({ room = (x, y, z, dx, dy, dz, far) => far, l
         cosYaw = Math.cos(from),
         sinPitch = Math.sin(pitch),
         cosPitch = Math.cos(pitch),
-        back = how.back * far,
-        up = (how.up + how.over * dives.at) * far,
-        side = how.side * far,
+        off = far * nearing.at,
+        back = how.back * off,
+        up = (how.up + how.over * dives.at) * off,
+        side = how.side * off,
         // back from where it looks, up and to the right of it
         dx = sinYaw * cosPitch * back + sinYaw * sinPitch * up + cosYaw * side,
         dy = -sinPitch * back + cosPitch * up,
@@ -199,6 +206,7 @@ export function createFollowingEye({ room = (x, y, z, dx, dy, dz, far) => far, l
       swings.set(0);
       lifts.set(0);
       slides.set(0);
+      nearing.set(1);
       way = WAYS[0];
       held = 0;
       lastYaw = NaN;

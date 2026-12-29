@@ -120,3 +120,15 @@ export function sineHashOfThree(a, b, c) {
   const steep = Math.sin(a * 127.1 + b * 311.7 + c * 74.7) * 43758.5453123;
   return steep - Math.floor(steep);
 }
+
+/**
+ * One of several things, each as often as it is told.
+ *
+ * @param {Record<string, number>} often By name, against the others. @param {number} chance 0 to 1.
+ * @returns {string} Its name; '' where there are none.
+ */
+export function drawnOf(often, chance) {
+  const rows = Object.entries(often);
+  let left = chance * rows.reduce((sum, [, weight]) => sum + weight, 0);
+  return (rows.find(([, weight]) => (left -= weight) <= 0) ?? rows[0] ?? [''])[0];
+}
