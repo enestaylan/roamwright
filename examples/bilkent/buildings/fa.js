@@ -10,7 +10,8 @@ import { roomsTold } from 'roamwright/geometry/premises/rooms-told.js';
 import { underStairs } from 'roamwright/geometry/premises/art-school-dressing.js';
 import { STUDIOS } from '../dress.js';
 
-const CREAM = 0xf4f2ec,
+const CREAM = 0xe5e6e8,
+  GLASS = 0x23322c,
   SPANDREL = { surface: 'metal', colour: 0x39383e },
   DARK = 0x2a2a2c,
   GREEN = 0x3f6b4a;
@@ -92,6 +93,9 @@ const drawing = { use: 'drawingStudio' },
     wall: { surface: 'tile', colour: 0xe4e4e0, dado: null, skirting: null },
   },
   OFFICES = { inner1: WASHROOM, inner2: office, inner3: office, inner4: office, inner5: office, inner6: office };
+
+/** The foot of the steps, relative to the entrance floor. */
+export const street = -0.85;
 
 /** The house as a plan. */
 export default {
@@ -180,7 +184,7 @@ export default {
     {
       near: [55.2, 24.4],
       windows: { every: 4.65, width: 0.67, gap: 0.43, sill: 0.48, head: 3.07, under: SPANDREL, over: SPANDREL },
-      base: { high: 0.19, out: 0.04, surface: 'stone', colour: 0xb9b6b1 },
+      base: { high: street + 0.21, out: 0.04, surface: 'stone', colour: 0xb9b6b1 },
     },
   ],
   storeys: [
@@ -205,11 +209,19 @@ export default {
             doors: [
               {
                 at: [55.2, 24.4],
-                glazed: { wide: 7, high: 3, across: 7, up: [2.3, 0.7], frame: 0x19191b, doors: [0.21, 0.36, 0.5, 0.64, 0.79] },
+                glazed: {
+                  wide: 7,
+                  high: 3,
+                  across: 7,
+                  up: [1.18, 1.12, 0.7],
+                  frame: 0x19191b,
+                  coat: GLASS,
+                  doors: [0.21, 0.36, 0.5, 0.64, 0.79],
+                },
                 wide: 1,
                 high: 2.3,
                 leaves: 1,
-                look: { color: DARK, panes: true },
+                look: { color: 0x19191b, panes: [1, 2], bar: 0.077, coat: GLASS, closer: true },
                 name: 'main',
               },
             ],
@@ -316,16 +328,13 @@ export default {
   ],
 };
 
-/** The foot of the steps, relative to the entrance floor. */
-export const street = -0.85;
-
 const paving = {
     y: street,
     band: 0.18,
     slab: { surface: 'flags', colour: 0xd7d8da, wear: 0.17 },
     strip: { surface: 'flags', colour: 0x988483, wear: 0.23 },
   },
-  plum = { leaf: [0x713549, 0x592b40, 0x814856], long: 0.16, full: 0.9 };
+  plum = { leaf: [0xb05f70, 0x975264, 0xc07f8d, 0x85435d], long: 0.135, full: 0.57, mottled: 0.2 };
 
 /** The west approach, south-middle 28 and 63. */
 export const around = {
@@ -366,11 +375,12 @@ export const around = {
       high: 3.16,
       thick: 0.48,
       of: 'iron',
-      color: 0xa4a7b0,
-      metal: 0xc0c0c4,
+      color: 0x686b73,
+      metal: 0x82848a,
       panels: 9,
       under: 0xeee6d1,
       soffit: 'slats',
+      slatPitch: 0.48,
       posts: 0,
       lamps: 0,
       places: [[55.2, 24.4, -Math.PI / 2]],
@@ -380,13 +390,15 @@ export const around = {
       y: street,
       seed: 28,
       high: 5.6,
-      thick: 0.33,
-      boughs: 12,
-      clear: 0.3,
-      reach: 1.19,
+      thick: 0.27,
+      boughs: 13,
+      clear: 0.19,
+      reach: 1.08,
+      trunk: { bends: 0.48, towards: -1.55, lean: 0.13 },
+      limbs: { bends: 0.92, forks: 2, rise: 0.22 },
       roots: 0,
-      leaves: { ...plum, wide: 2.3 },
-      crown: { ...plum, wide: 2.1 },
+      leaves: { ...plum, on: 'limbs.tips', wide: 1.35, high: 1.03 },
+      crown: { ...plum, wide: 1.58 },
       places: [[52.9, 31.4, 0]],
     },
     {

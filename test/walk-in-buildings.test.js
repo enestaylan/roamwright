@@ -17,6 +17,20 @@ import { createSpaces } from '../motion/solids/spaces.js';
 import { createPlayer } from '../motion/visitor/player.js';
 import { COURT_HOUSE, SMALL_HOUSE } from './walk-in-plan.js';
 
+test('a door can have coated moving panes independently of its fixed lights', () => {
+  const building = readBuilding(COURT_HOUSE),
+    door = building.doors.find(row => row.glazed);
+  for (const coat of [null, 0x344e52]) {
+    const { still, moving } = hangDoor({ ...door, look: { ...door.look, panes: [1, 2], coat } }, building);
+    assert.ok(still.clear.count && !still.tinted.count);
+    assert.equal(moving.length, 8);
+    for (const { parts } of moving) {
+      assert.equal(parts.clear.count > 0, coat === null);
+      assert.equal(parts.tinted.count > 0, coat !== null);
+    }
+  }
+});
+
 const EYE = 1.7,
   TICK = 1 / 60;
 

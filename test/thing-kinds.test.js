@@ -144,6 +144,18 @@ test('slats rest on their stone feet and carry the top joint with them', () => {
   assert.equal(seat.joints.board.top.at.elements[13].toFixed(2), '0.45');
 });
 
+test('the slats under a canopy fit its depth even when a single slat spans it', () => {
+  const canopy = slatPitch => madeOf('doorCanopy', { deep: 0.8, posts: 0, lamps: 0, soffit: 'slats', slatPitch });
+  const one = canopy(2),
+    four = canopy(0.2);
+  assert.ok(four.position.length > one.position.length);
+  for (const roof of [one, four]) {
+    const { low, high } = measured(roof);
+    assert.ok(low[2] > -0.001 && high[2] < 0.801);
+    assert.ok(low[1] < 2.8);
+  }
+});
+
 test('the fascia of a panelled canopy has raised seams only at close range', () => {
   const face = (panels, detail) => measured(madeOf('doorCanopy', { posts: 0, lamps: 0, deep: 3, panels, detail })).high[2];
   assert.ok(face(4, 0) > face(1, 0));

@@ -65,6 +65,7 @@ export const entranceCanopy = definePart(
     every: [0.9, 0.2, 10, 'm'], // from one rib to the next
     panels: [1, 1, 200], // pieces of the fascia, joined by standing seams
     soffit: ['plain'], // or 'slats', 'coffers'
+    slatPitch: [0.12, 0.04, 2, 'm'], // centre to centre, fitted to a whole number across the depth
     of: ['stone'], // or 'iron', 'wood', 'cloth'
     color: [0xc9c6bf],
     under: [null], // the colour of its underside; null, its own, in shade
@@ -215,7 +216,8 @@ export const entranceCanopy = definePart(
     if (soffit !== 'plain' && !glazed && !detail)
       within(into, soffit === 'slats' ? 'wood' : of, own, builder => {
         if (soffit === 'slats') {
-          const slats = Math.round(deep / 0.12);
+          const slats = Math.max(1, Math.round(deep / own.slatPitch)),
+            breadth = Math.min((deep / slats) * 0.9, own.slatPitch * (0.085 / 0.12));
           for (let i = 0; i < slats; i++) {
             const v = (i + 0.5) / slats;
             for (let a = 0; a < across; a++)
@@ -223,7 +225,7 @@ export const entranceCanopy = definePart(
                 builder,
                 [(shareX(a) * wide) / 2 + 0.02, height(shareX(a), v) - 0.02, v * deep],
                 [(shareX(a + 1) * wide) / 2 - 0.02, height(shareX(a + 1), v) - 0.02, v * deep],
-                0.085,
+                breadth,
                 0.035,
                 shaded,
                 { across: [0, 0, 1] },
