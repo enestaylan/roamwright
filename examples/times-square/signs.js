@@ -10,8 +10,8 @@ import { HOUSES } from './map.js';
 import { houses } from './towers.js';
 
 const GLIDES = ['city', 'thing', 'sea', 'flight', 'shoal', 'stage', 'rise'],
-  THINGS = ['thing', 'pour', 'words', 'land', 'roll', 'sparks'],
-  UPRIGHT = ['thing', 'pour', 'land', 'shoal', 'roll'],
+  THINGS = ['thing', 'pour', 'words', 'stage', 'roll', 'sparks'],
+  UPRIGHT = ['thing', 'pour', 'land', 'stage', 'roll'],
   LARGE = ['city', 'thing', 'shoal', 'words', 'sparks', 'flight', 'rise'],
   NEWS = { run: 3.2, colours: 6 };
 
@@ -54,7 +54,7 @@ export const screens = [
   { line: front('hotel', 2, 10), span: [5, -0.5], out: 1.3, up: [5.4, 10.8], cells: [8, 1], show: { shots: THINGS, hold: 6 } },
 
   // the old houses behind their boards, and a frame of steel over the corner of 46th Street
-  { line: front('old1', 0, 0), span: [-15, -0.6], up: [6, 17], show: { shots: ['stage', 'thing', 'shoal'] } },
+  { line: front('old1', 0, 0), span: [-15, -0.6], up: [6, 17], show: { shots: ['stage', 'thing', 'rise'] } },
   { line: front('old1', 1, 1), out: 0.9, up: [5.6, 18.5], show: { shots: ['land', 'silk', 'thing'] } },
   { line: front('old1', 0, 1), span: [-24, -5], up: [21, 46], cells: [1, 2], lattice: 19.5, show: { shots: GLIDES } },
   { line: front('old2', 0, 0), out: 0.9, up: [5.6, 18], show: { shots: ['thing', 'rise', 'roll'], hold: 6 } },
@@ -77,7 +77,7 @@ export const screens = [
   { line: front('stack', 3, 0), span: [1, 26], up: [5.4, 15.6], show: { shots: ['thing', 'roll', 'flight', 'pour'] } },
   { line: front('gifts', 0, 1), span: [14, 38.6], up: [5.4, 15], cells: [2, 1], show: { shots: ['stage', 'shapes', 'thing', 'sparks'], hold: 6 } },
   { line: front('mast', 7, 7), span: [1, 53], up: [6.5, 18.6], cells: [6, 1], gap: 0.8, show: { shots: THINGS } },
-  { line: front('long', 1, 1), span: [1, 51], up: [6.2, 17.5], cells: [4, 1], show: { shots: ['thing', 'land', 'stage', 'pour', 'shoal'], hold: 7 } },
+  { line: front('long', 1, 1), span: [1, 51], up: [6.2, 17.5], cells: [4, 1], show: { shots: ['thing', 'land', 'stage', 'pour', 'sparks'], hold: 7 } },
   { line: front('black', 5, 0), span: [22, 66], up: [8.4, 21], show: { shots: LARGE, hold: 10 } },
   { line: front('black', 5, 0), span: [22, 98], up: [5.6, 6.9], out: 0.6, show: NEWS },
   { line: front('black', 0, 0), span: [30, 59], up: [8.4, 21], cells: [2, 1], show: { shots: THINGS } },
