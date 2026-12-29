@@ -9,6 +9,7 @@ import { cornerOf, coveredBy, roadSurface } from '../geometry/ground/road-surfac
 import { bendOf, chainRoads, roundCorners, smoothRoads } from '../geometry/ground/smooth-roads.js';
 import { partsWithin, squaresWithin } from '../math/plane/polygon-cut.js';
 import { polygonArea } from '../math/plane/polygon.js';
+import { easedKerb } from '../geometry/ground/eased-kerb.js';
 
 const near = (a, b, by = 1e-6) => assert.ok(Math.abs(a - b) <= by, `${a} is not ${b}`),
   sum = parts => parts.reduce((whole, part) => whole + polygonArea(part), 0),
@@ -181,4 +182,14 @@ test('a path stops at a kerb, steps over a road are cut there or moved, and a be
   assert.deepEqual(wholeBeside([5, 0], [0, 1], { isOn, half: 0.6 }), [5, 0]);
   assert.ok(wholeBeside([5, 2.9], [0, 1], { isOn, half: 0.6 })[1] > 3.9);
   assert.equal(wholeBeside([5, 2.9], [1, 0], { isOn, half: 0.6 }), null);
+});
+
+test('a kerb runs round the corners of its edge, and nothing too small has one', () => {
+  const kerb = easedKerb([[0, 0], [30, 0], [30, 20], [0, 20]]); // prettier-ignore
+  kerb.forEach((point, i) => {
+    const [before, next] = [kerb.at(i - 1), kerb[(i + 1) % kerb.length]],
+      turn = Math.atan2(next[1] - point[1], next[0] - point[0]) - Math.atan2(point[1] - before[1], point[0] - before[0]);
+    assert.ok(Math.abs(Math.atan2(Math.sin(turn), Math.cos(turn))) <= 0.3, `a corner at ${point}`);
+  });
+  assert.equal(easedKerb([[0, 0], [0, 1], [1, 1], [1, 0]]), null); // prettier-ignore
 });
