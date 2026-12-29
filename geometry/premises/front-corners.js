@@ -74,23 +74,36 @@ const meets = ({ cos, sin }, out, itsOut) => (out * cos - itsOut) / sin;
  * @param {number[]} o.deep Its back and front, metres out of the wall.
  * @param {({ at: { cos: number, sin: number }, deep: number[] } | null)[]} [o.ends] What it meets at its left and its right: the turn (`cornerOf`), and the back and the front of the other. Null: it ends square, and closed.
  * @param {number} [o.sides] Which faces it has (`SIDE`); all but the back if not given.
+ * @param {number[]} [o.tips] How far the front edge extends at each free end in metres. Mitres take precedence.
  */
-export function layMitred(faces, { across: [u0, u1], up: [v0, v1], deep: [rear, front], ends = [null, null], sides = SIDE.noBack }) {
+export function layMitred(faces, { across: [u0, u1], up: [v0, v1], deep: [rear, front], ends = [null, null], sides = SIDE.noBack, tips }) {
   const far = Math.max(Math.abs(rear), Math.abs(front)) * FARTHEST,
     cut = ends.map(end => {
       if (!end) return null;
       const both = [meets(end.at, rear, end.deep[0]), meets(end.at, front, end.deep[1])];
       return both.every(value => Math.abs(value) <= Math.max(far, 0.01)) ? both : null;
     }),
-    [lefts, rights] = [u0, u1].map((u, i) => (cut[i] ?? [0, 0]).map(value => u + value)),
+    [lefts, rights] = [u0, u1].map((u, i) => (cut[i] ?? [0, (i ? 1 : -1) * (tips?.[i] ?? 0)]).map(value => u + value)),
     [backs, fronts] = [0, 1].map(i => [lefts[i], rights[i]]);
   if (!(fronts[1] - fronts[0] > 0.01)) return;
   const has = side => sides & side;
   if (has(SIDE.front)) faces.panel(fronts[0], v0, fronts[1], v1, front);
   const { drip } = faces;
   faces.drip = 0;
-  if (has(SIDE.left) && !cut[0]) faces.slab([u0, u1], [v0, v1], [rear, front], SIDE.left);
-  if (has(SIDE.right) && !cut[1]) faces.slab([u0, u1], [v0, v1], [rear, front], SIDE.right);
+  if (has(SIDE.left) && !cut[0])
+    faces.face([
+      [u0, v0, rear],
+      [fronts[0], v0, front],
+      [u0, v1, rear],
+      [fronts[0], v1, front],
+    ]);
+  if (has(SIDE.right) && !cut[1])
+    faces.face([
+      [fronts[1], v0, front],
+      [u1, v0, rear],
+      [fronts[1], v1, front],
+      [u1, v1, rear],
+    ]);
   // a row of two corners, from left to right
   const row = (ends, up, out) => ends.map(u => [u, up, out]);
   if (has(SIDE.top)) faces.face([...row(fronts, v1, front), ...row(backs, v1, rear)]);

@@ -38,9 +38,10 @@ export const SERVICES = {
     recipe: { speaker: { part: roundSpeaker } },
   },
   domeCamera: {
-    title: 'Camera under a ceiling',
+    title: 'Dome camera',
     bars: false,
-    takesRoom: underCeiling,
+    takesRoom: ({ onWall, wide, drop, dome }) =>
+      onWall ? { wide, deep: drop + dome, high: wide, back: 0 } : { wide, deep: wide, high: drop + dome },
     usual: { wide: 0.13, drop: 0.045, dome: 0.045 },
     recipe: { head: { part: ceilingHead } },
   },

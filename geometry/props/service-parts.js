@@ -8,6 +8,7 @@
  *
  * ceilingHead(new GeometryBuilder(), {}); // it warns of smoke
  * ceilingHead(new GeometryBuilder(), { wide: 0.14, drop: 0.05, dome: 0.045, eye: 0x101214 }); // a camera
+ * ceilingHead(new GeometryBuilder(), { onWall: true, dome: 0.045 }); // its centre on the wall, looking out
  * airGrille(new GeometryBuilder(), { wide: 0.6, deep: 0.6, make: 'rings' });
  * airGrille(new GeometryBuilder(), { make: 'swirl' }); // a round ceiling diffuser
  * wireDuct(new GeometryBuilder(), { wide: 3, sockets: 1.2 });
@@ -39,11 +40,12 @@ const WHITE = 0xeeeeea,
 const hung = (x, y, z) => FLIPPED.clone().setPosition(x, y, z),
   ahead = (x, y, z) => AHEAD.clone().setPosition(x, y, z);
 
-/** A round head under a ceiling: a base, a head that hangs out of it and what is set in it, a slotted cage or a dome. Its joint is on the ceiling. Joint: `foot`, its lowest place. */
+/** A round head with a slotted cage or a dome, centred on a ceiling or wall. Joint: `foot` at its tip. */
 export const ceilingHead = definePart(
   'ceilingHead',
   {
     wide: [0.105, 0.02, 2, 'm'],
+    onWall: [false], // face +z instead of down
     drop: [0.045, 0.005, 1, 'm'],
     dome: [0, 0, 0.9, 'm'], // the radius of a ball let into its foot, as a camera has; 0 for the slots that smoke goes in by
     light: [null], // the colour of a small lamp in its rim
@@ -52,6 +54,10 @@ export const ceilingHead = definePart(
     color: [WHITE],
   },
   (into, own) => {
+    if (own.onWall) {
+      const turn = new Matrix4().makeRotationX(-Math.PI / 2);
+      own = { ...own, at: own.at ? own.at.clone().multiply(turn) : turn };
+    }
     const { wide, drop, dome, light, eye, of, color, detail } = own,
       radius = wide / 2,
       sides = detail ? 9 : 18,

@@ -9,6 +9,7 @@
  * downPipe(new GeometryBuilder(), { high: 6, square: true, color: 0x3a3c3e, spills: false }); // flat, into the drain
  * roofUnit(new GeometryBuilder(), { wide: 4.2, fans: 3, duct: 2.5 });
  * ventHood(new GeometryBuilder(), { wide: 0.5, high: 0.9 });
+ * ventHood(new GeometryBuilder(), { hood: false, wide: 1.2, high: 16, neck: 0.8, seam: 3 });
  * ```
  *
  * @level part
@@ -20,7 +21,7 @@ import { definePart } from '../builder/assemble.js';
 import { C } from '../builder/primitives.js';
 import { BEHIND, standAt, within } from './craft.js';
 import { metalBench } from './sheet-metal.js';
-import { turnedAt } from './turned.js';
+import { sidesFor, turnedAt } from './turned.js';
 
 const ZINC = 0x8d9395,
   SHADOW = 0x24272a; // between two slats
@@ -117,27 +118,50 @@ export const roofUnit = definePart(
   },
 );
 
-/** The hood over a shaft that airs a house: a short pipe out of the roof with a hat that keeps the rain off. Joint: `top`. */
+/** A vent under a rain hood, or an open flue with a flange at its foot. Joint: `top` at the cap or mouth. */
 export const ventHood = definePart(
   'ventHood',
   {
-    wide: [0.45, 0.05, 4, 'm'], // of its hat
-    high: [0.7, 0.1, 6, 'm'],
-    neck: [0.6, 0.2, 1], // how broad the pipe is beside it
+    wide: [0.45, 0.05, 4, 'm'], // over the hood, or over the flange of an open flue
+    high: [0.7, 0.1, 80, 'm'],
+    neck: [0.6, 0.2, 1], // pipe diameter as a share of wide
+    hood: [true],
+    seam: [0, 0, 80, 'm'], // spacing of rolled joints on an open flue, zero for a seamless pipe
     of: ['iron'],
     color: [ZINC],
   },
   (into, own) => {
-    const { wide, high, neck, of, color, detail } = own,
+    const { wide, high, neck, of, color, detail, hood, seam } = own,
       r = wide / 2,
       hat = Math.min(high * 0.4, wide * 0.45),
       pipe = r * neck;
     within(into, of, own, builder => {
-      const sides = [16, 10, 6][detail],
-        foot = new Matrix4();
+      const foot = new Matrix4();
+      if (!hood) {
+        const lip = Math.min(pipe * 0.06, high * 0.04, 0.024),
+          depth = Math.min(high * 0.7, pipe * 2),
+          profile = [
+            [r, 0],
+            [r, lip * 2],
+            [pipe, lip * 3],
+            [pipe, lip * 3],
+          ];
+        // Keep both sides of each raised seam in the same skin, so none of the pipe lies under it.
+        if (seam && detail === 0) {
+          const pitch = Math.max(0.25, seam),
+            bead = Math.min(lip * 0.5, r - pipe);
+          if (bead > 0)
+            for (let y = pitch; y < high - lip * 2; y += pitch) profile.push([pipe, y - bead], [pipe + bead, y], [pipe, y + bead]);
+        }
+        profile.push([pipe, high - lip], [pipe, high], [pipe - lip, high], [pipe - lip, high - depth, 0.08], [0, high - depth, 0.02]);
+        turnedAt(builder, foot, profile, { sides: sidesFor(r, detail) }, C(color));
+        return;
+      }
+      const sides = [16, 10, 6][detail];
       turnedAt(builder, foot, [[pipe * 1.5, 0], [pipe * 1.5, 0.02], [pipe, 0.05], [pipe, high - hat * 0.8]], { sides }, C(color)); // prettier-ignore
       turnedAt(builder, foot, [[r * 0.94, high - hat], [r, high - hat], [r * 0.7, high - hat * 0.3], [0, high]], { sides }, C(color)); // prettier-ignore
     });
-    return { top: standAt(own, [0, high, 0], wide, wide) };
+    const diameter = hood ? wide : pipe * 2;
+    return { top: standAt(own, [0, high, 0], diameter, diameter) };
   },
 );

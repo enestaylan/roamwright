@@ -88,7 +88,7 @@ function buildWindow(faces, hole, wall, seed, floor) {
  * @param {object} front Of `readBuilding`: its line `from` `to` (outside to its right), its `levels`, how many of its storeys are cellars (`lowest`), its `holes`,
  *   what each of its storeys has for a wall (`own`), the stretches of its top that are `bare` (`{ from, to }` metres, the whole of it if not said), its `number`, and `words`: what `planFront` takes, and
  *   `base`: `{ high, surface, colour, out }`, its foot, counted from the first floor over the cellars;
- *   `bands`: `{ low, high, surface, colour, out, storeys, under }`, one along each floor, from `low` to `high` metres over it, and along `under` of the cellars where the land falls away from them;
+ *   `bands`: `{ low, high, surface, colour, out, storeys, under, tip }`, one along each floor, from `low` to `high` metres over it, and along `under` of the cellars where the land falls away from them. `tip` splays the front edge past the wall at free ends, in metres.
  *   `piers`: `{ every, width, out, surface, colour, from, to, ends }`, upright, from storey `from` to `to`; `fins` the same, thin;
  *   `lean`: radians, how far it leans outward as it rises (`leaning-fronts.js`);
  *   `crown`: `{ kind: 'parapet' | 'eave' | 'none', high, out, surface, colour }`.
@@ -164,9 +164,10 @@ export function buildFront(faces, front, { foot, crowned = true, pierTop = Infin
     // what stands before the wall at these heights at least as far as this: what runs along it ends there
     before = (low, high, out) => piers.filter(pier => pier.out >= out && pier.v0 <= low + 2 * LIFTED && pier.v1 >= high - 2 * LIFTED),
     // a piece of what runs along the wall, round the corner in one with the wall that meets it there; `alike` finds what that one has
-    run = ([u0, u1], up, out, storey, alike) =>
+    run = ([u0, u1], up, out, storey, alike, tip = 0) =>
       layMitred(faces, {
         ...{ across: [u0, u1], up, deep: [0, out] },
+        tips: tip ? [u0 < NEAR ? tip : 0, u1 > length - NEAR ? tip : 0] : undefined,
         ends: [u0 < NEAR, u1 > length - NEAR].map((isThere, i) => {
           const met = isThere && neighbourOf(front, fronts, storey, i === 1),
             its = met && met.at && alike(met.front);
@@ -204,7 +205,7 @@ export function buildFront(faces, front, { foot, crowned = true, pierTop = Infin
         };
       let left = 0;
       for (const each of [...cut, { u0: length, u1: length }]) {
-        if (each.u0 - left > 0.05) run([left, each.u0], [v0, v1], out, storey, alike);
+        if (each.u0 - left > 0.05) run([left, each.u0], [v0, v1], out, storey, alike, band.tip);
         left = Math.max(left, each.u1);
       }
     }

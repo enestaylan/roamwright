@@ -1857,6 +1857,7 @@ downPipe(new GeometryBuilder(), { high: 9, hopper: true }); // of zinc, from a b
 downPipe(new GeometryBuilder(), { high: 6, square: true, color: 0x3a3c3e, spills: false }); // flat, into the drain
 roofUnit(new GeometryBuilder(), { wide: 4.2, fans: 3, duct: 2.5 });
 ventHood(new GeometryBuilder(), { wide: 0.5, high: 0.9 });
+ventHood(new GeometryBuilder(), { hood: false, wide: 1.2, high: 16, neck: 0.8, seam: 3 });
 ```
 
 ## A drawing, a plan, a poster, a painting or a page of print for a wall, a table or a board, each another
@@ -3119,7 +3120,7 @@ const plan = hallOnlyPlan({
 }); // as `readBuilding` takes it
 ```
 
-**Gives back:** A plan, as `readBuilding` takes it. **Shown by:** [bilkent/buildings/ab.js](../../examples/bilkent/buildings/ab.js), [bilkent/buildings/nanotam.js](../../examples/bilkent/buildings/nanotam.js).
+**Gives back:** A plan, as `readBuilding` takes it. **Shown by:** [bilkent/buildings/ab.js](../../examples/bilkent/buildings/ab.js), [bilkent/buildings/sn-sl.js](../../examples/bilkent/buildings/sn-sl.js).
 
 ## A house raised while somebody walks by, with no frame lost to it
 
@@ -5615,6 +5616,7 @@ import { airGrille, airUnit, ceilingHead, wasteBin, wireDuct } from 'roamwright/
 
 ceilingHead(new GeometryBuilder(), {}); // it warns of smoke
 ceilingHead(new GeometryBuilder(), { wide: 0.14, drop: 0.05, dome: 0.045, eye: 0x101214 }); // a camera
+ceilingHead(new GeometryBuilder(), { onWall: true, dome: 0.045 }); // its centre on the wall, looking out
 airGrille(new GeometryBuilder(), { wide: 0.6, deep: 0.6, make: 'rings' });
 airGrille(new GeometryBuilder(), { make: 'swirl' }); // a round ceiling diffuser
 wireDuct(new GeometryBuilder(), { wide: 3, sockets: 1.2 });
@@ -12621,13 +12623,14 @@ scene.add(ships.buildShip(SHIP_PRESETS.cog).group);
 
 ## Wooden slats on a wall, a screen or a fence of slats, a lining of battens
 
-`slatPanel` of `geometry/props/slat-parts.js`. Slats of wood in a row, on a wall, before a window or by themselves to part a room: narrow or broad, upright or lying.
+`slatPanel` of `geometry/props/slat-parts.js`. Slats of wood or metal on a wall, before a window or by themselves to part a room: narrow or broad, upright or lying.
 
 ```js
 import { GeometryBuilder } from 'roamwright';
 import { slatPanel } from 'roamwright/geometry/props/slat-parts.js';
 
 slatPanel(new GeometryBuilder(), { wide: 4, high: 2.6, wood: 0xb07a45 }); // before a dark board, on the wall behind it
+slatPanel(new GeometryBuilder(), { wide: 2, high: 1, lying: true, metal: 0x8e9293 }); // ventilation louvres
 ```
 
 ## Woods and meadows with ragged edges, that leave farms and hamlets free
