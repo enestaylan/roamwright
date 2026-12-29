@@ -639,7 +639,20 @@ const { flames } = furnishRoom(room, 'tavern', {
 });
 ```
 
-The uses are `study`, `bedchamber`, `diningHall`, `tavern`, `store` and `barracks`, and of today `office`, `computerRoom`, `classroom`, `seminarRoom`, `laboratory`, `waitingRoom` and `examinationRoom` (`geometry/rooms/workplace-uses.js`), whose back wall has the board and whose front the door, and `refectory`, `servery`, `kitchen`, `scullery`, `meetingRoom`, `electronicsLab`, `machineShop` (lathes in rows, mills, drill and saw at the walls), `soundStudio` and `washroom` (`geometry/rooms/premises-uses.js`). What finds no room is left out, the least needed first. `style` is told to every thing that takes the word, and a kind's name in it changes that kind alone. `flames` are the places where candles burn, for your lamps.
+The uses are `study`, `bedchamber`, `diningHall`, `tavern`, `store` and `barracks`, and of today `office`, `computerRoom`, `classroom`, `deskClassroom`, `seminarRoom`, `laboratory`, `waitingRoom` and `examinationRoom` (`geometry/rooms/workplace-uses.js`), whose back wall has the board and whose front the door, and `refectory`, `servery`, `kitchen`, `scullery`, `meetingRoom`, `electronicsLab`, `machineShop` (lathes in rows, mills, drill and saw at the walls), `soundStudio` and `washroom` (`geometry/rooms/premises-uses.js`). What finds no room is left out, the least needed first. `style` is told to every thing that takes the word, and a kind's name in it changes that kind alone. `flames` are the places where candles burn, for your lamps.
+
+For a flat floor, `classroom` has chairs with writing arms. In `deskClassroom` two people share a desk. Both face the same board and screen. A plan can use `{ name: 'east', use: 'deskClassroom', serves: 'classroom', towards: '-x' }` to keep the classroom doors and fittings and put the board on the west wall.
+
+```js
+import { startRoom } from 'roamwright/geometry/rooms/room-frame.js';
+import { furnishRoom, ROOM_USES } from 'roamwright/geometry/rooms/room-uses.js';
+
+const size = { wide: 9, deep: 8 };
+furnishRoom(startRoom('pairs', { x: 0, z: 0 }), 'deskClassroom', size);
+const [desks, ...equipment] = ROOM_USES.deskClassroom;
+const exam = [{ ...desks, many: 1, told: { wide: 0.8, deep: 0.6 } }, ...equipment];
+furnishRoom(startRoom('exam', { x: 12, z: 0 }), exam, size);
+```
 
 ## A hall whose seats rise, and its door
 

@@ -55,6 +55,24 @@ test('who sits in a class or at the computers faces the board', () => {
   }
 });
 
+test('a deskClassroom seats pairs looking at the board with a clear aisle', () => {
+  const { placed } = furnishRoom(startRoom('pairs', { x: 0, z: 0 }), 'deskClassroom', { wide: 9, deep: 8, doors: [[3.5, 4]] }),
+    seats = placed.filter(item => item.thing === 'shellChair'),
+    desks = placed.filter(item => item.thing === 'tubeTable' && item.z > -2.5);
+  assert.ok(desks.length >= 6);
+  assert.equal(seats.length, desks.length * 2);
+  for (const seat of seats) {
+    assert.ok(Math.cos(seat.yaw) < -0.95);
+    assert.ok(desks.some(d => Math.abs(seat.x - d.x) < 0.66 && seat.z > d.z && seat.z - d.z < 0.8));
+    assert.ok(seat.x < 3.6);
+  }
+  for (const thing of ['whiteboard', 'rollScreen'])
+    assert.ok(
+      placed.some(item => item.thing === thing && item.z < -3.5),
+      thing,
+    );
+});
+
 test('what people left on tables and how they left their chairs: by chance, no two tables alike, within the tops', () => {
   const furnished = (more, seed = 1) =>
       furnishRoom(

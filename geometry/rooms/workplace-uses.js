@@ -21,6 +21,15 @@
 // What lies on a desk of today when whoever sat there has gone.
 const DESK = [['papers'], ['cup'], ['book'], ['openBook'], ['mug']];
 
+// The teacher's end is the same with desks or with writing arms.
+const TEACHING_WALL = [
+  { thing: 'whiteboard', against: 'back', anyway: true, along: 0.6, off: 0, up: 0.9, told: { written: 0.7 } }, // the last lecture's
+  { thing: 'tubeTable', against: 'back', along: 0.75, off: 0.8, left: { many: 1.2, of: DESK } },
+  { thing: 'rollScreen', against: 'back', along: 0.12, off: 0 },
+  { thing: 'standingBoard', against: 'back', along: 0.95, off: 0.9, told: { written: 0.5 }, least: 70 },
+  { thing: 'lectern', against: 'back', along: 0.36, off: 1.1, least: 70 },
+];
+
 /**
  * What stands in each such room and where, what matters most first; `ROOM_USES` has them all, and a world changes a copy.
  *
@@ -99,11 +108,24 @@ export const WORKPLACES = {
   ],
   classroom: [
     { thing: 'tabletChair', along: [0.5, 0.7], rows: [8, 7], yaw: Math.PI, beside: 0.08, aisle: 0.34, askew: 0.45 },
-    { thing: 'whiteboard', against: 'back', anyway: true, along: 0.6, off: 0, up: 0.9, told: { written: 0.7 } }, // the last lecture's
-    { thing: 'tubeTable', against: 'back', along: 0.75, off: 0.8, left: { many: 1.2, of: DESK } },
-    { thing: 'rollScreen', against: 'back', along: 0.12, off: 0 },
-    { thing: 'standingBoard', against: 'back', along: 0.95, off: 0.9, told: { written: 0.5 }, least: 70 },
-    { thing: 'lectern', against: 'back', along: 0.36, off: 1.1, least: 70 },
+    ...TEACHING_WALL,
+  ],
+  deskClassroom: [
+    {
+      thing: 'tubeTable',
+      told: { wide: 1.32, deep: 0.52 },
+      along: [0.5, 0.6],
+      rows: [4, 6],
+      beside: 0.22,
+      way: 0.85,
+      aisle: 0.83,
+      seats: 'shellChair',
+      sides: 1,
+      many: 2,
+      askew: 0.35,
+      left: { many: 0.42, of: DESK },
+    },
+    ...TEACHING_WALL,
   ],
   seminarRoom: [
     {
