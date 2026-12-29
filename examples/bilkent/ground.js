@@ -6,7 +6,7 @@ import { groundAround } from 'roamwright/geometry/premises/around-house.js';
 import { groundUnder } from 'roamwright/geometry/premises/building-plan.js';
 import { doorsOut, laidBefore, placeBefore } from 'roamwright/geometry/premises/doors-out.js';
 import { steppedPaving } from 'roamwright/geometry/ground/stepped-paving.js';
-import { footOfDoor, landingSlabs, landingsOf, pastSteps } from 'roamwright/geometry/ground/fitted-ways.js';
+import { footOfDoor, landingSlabs, landingsOf, pastSteps, stairAprons } from 'roamwright/geometry/ground/fitted-ways.js';
 import { roadMarks } from 'roamwright/geometry/ground/road-marks.js';
 import { flightsBeside } from 'roamwright/geometry/ground/outdoor-flight.js';
 import { heldHeights, workedHeights } from 'roamwright/geometry/ground/ground-heights.js';
@@ -178,6 +178,7 @@ export function campusGround(plans) {
       ...open.grades,
     ],
     laid = heldHeights(workedHeights({ heightAt: bareLand, grades, cell: CELL }), CELL),
+    aprons = stairAprons(flights, isOnRoad).map(area => ({ ...LANDING, ...area })),
     slabs = landingSlabs(flights, { heightAt: laid }).map(slab => ({
       ...slab,
       ...LANDING,
@@ -203,6 +204,7 @@ export function campusGround(plans) {
       ...each(WOODS, { surface: 'grass', colour: 0x757c49, wear: 0.55, seed: 4 }), // near to the lawns' own colour: where a wood ends the grass changes by its cover, softly
       ...each(LAWNS, LAWN),
       ...courts(),
+      ...aprons,
       ...ways,
       ...slabs.filter(slab => !isInSquare(slab)),
       { ...PANELS, points: PRECINCT, edge: { width: 0.12, colour: 0x8d8981 } },
@@ -240,7 +242,7 @@ export function campusGround(plans) {
           { surface: 'grass', colour: 0x757c49, wear: 0.55, seed: 4 },
         ),
       ],
-      ways: [...courts(), ...ways, ...slabs, ...asphalt].filter(isOver),
+      ways: [...courts(), ...aprons, ...ways, ...slabs, ...asphalt].filter(isOver),
       hem: 5,
     },
     roads: [

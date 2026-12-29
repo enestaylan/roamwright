@@ -252,3 +252,26 @@ test('the west stair above the car park has level turns clear of both roads', ()
     }
   }
 });
+
+test('both ends of the stair from the west road to the car park are paved all the way to the kerb', () => {
+  const flight = ground.flights.find(({ from: [x, z] }) => Math.hypot(x + 172, z - 306) < 1);
+  assert.ok(flight);
+  const { from, to, width } = flight,
+    run = Math.hypot(from[0] - to[0], from[1] - to[1]),
+    along = (to[0] - from[0]) / run,
+    across = (to[1] - from[1]) / run;
+  for (const side of [-1, 1]) {
+    const [x, z] = side < 0 ? from : to;
+    for (const off of [-0.45, 0, 0.45]) {
+      let met = false;
+      for (let d = 0.05; d < 3; d += 0.1) {
+        const px = x + side * d * along - off * width * across,
+          pz = z + side * d * across + off * width * along;
+        const road = isOnRoad(px, pz);
+        met ||= road;
+        assert.equal(land.surfaceAt(px, pz), road ? 'asphalt' : 'granite', told([px, pz]));
+      }
+      assert.ok(met, told([x, z]));
+    }
+  }
+});

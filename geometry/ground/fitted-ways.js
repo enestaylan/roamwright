@@ -218,12 +218,12 @@ export const landingsOf = (flights, { long = 0.8, spare = 0.3, blend = 2.5, cell
   });
 
 // The two edges of a flight, each with the way out of it.
-const endsOf = ({ from, to, width, y0, y1, turnFrom, turnTo }) => {
+const endsOf = ({ from, to, width, widthTo = width, y0, y1, turnFrom, turnTo }) => {
   const run = Math.hypot(to[0] - from[0], to[1] - from[1]) || 1,
     [ux, uz] = [(to[0] - from[0]) / run, (to[1] - from[1]) / run];
   return [
     { at: from, turn: turnFrom, y: y0, out: [-ux, -uz], width },
-    { at: to, turn: turnTo, y: y1, out: [ux, uz], width },
+    { at: to, turn: turnTo, y: y1, out: [ux, uz], width: widthTo },
   ];
 };
 // A point of such an edge: `share` of the width from its middle, `far` metres before it.
@@ -231,6 +231,33 @@ const pointOf = ({ at: [x, z], out: [ox, oz], width }, share, far) => [
   x - oz * width * share + ox * far,
   z + ox * width * share + oz * far,
 ];
+
+const apron = (end, reach) => [pointOf(end, -0.5, 0), pointOf(end, -0.5, reach), pointOf(end, 0.5, reach), pointOf(end, 0.5, 0)];
+
+/**
+ * Pave the last strip of verge between steps and a nearby kerb. The paving follows the ground, under the other paths and roads.
+ * Only carry it out where the whole width meets the road, so a road alongside the steps never attracts a path.
+ *
+ * @param {object[]} flights As for `landingSlabs`, after fitting them clear of the roads.
+ * @param {(x: number, z: number) => boolean} isOnRoad The surface that will cover the far edge.
+ * @param {number} [reach=3] Farthest a kerb may be, in metres.
+ * @returns {{ points: number[][] }[]} Areas for `layGround`, before other paving. Give them the finish of the landings.
+ */
+export function stairAprons(flights, isOnRoad, reach = 3) {
+  const areas = [];
+  for (const end of flights.flatMap(endsOf)) {
+    if (end.turn || !isOnRoad(...pointOf(end, 0, reach))) continue;
+    const count = Math.ceil(end.width / STRIDE);
+    let across = true;
+    for (let i = 0; i <= count; i++) {
+      if (isOnRoad(...pointOf(end, i / count - 0.5, reach))) continue;
+      across = false;
+      break;
+    }
+    if (across) areas.push({ points: apron(end, reach) });
+  }
+  return areas;
+}
 
 /**
  * Landings of stone where the land cannot make one: between two flights that meet at an angle, whose edges leave a wedge open, and before an end that the ground
@@ -265,7 +292,7 @@ export function landingSlabs(flights, { heightAt, long = 1, off = 0.05 }) {
   });
   ends.forEach((end, i) => {
     if (met.has(i) || ![-0.4, 0, 0.4].some(share => Math.abs(heightAt(...pointOf(end, share, 0.15)) - end.y) > off)) return;
-    slabs.push({ points: [pointOf(end, -0.5, 0), pointOf(end, -0.5, long), pointOf(end, 0.5, long), pointOf(end, 0.5, 0)], y: end.y });
+    slabs.push({ points: apron(end, long), y: end.y });
   });
   return slabs;
 }

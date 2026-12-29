@@ -9,6 +9,7 @@ import {
   landingsOf,
   leadToWays,
   pastSteps,
+  stairAprons,
 } from '../geometry/ground/fitted-ways.js';
 import { steppedPaving } from '../geometry/ground/stepped-paving.js';
 import { doorsOut, placeBefore } from '../geometry/premises/doors-out.js';
@@ -224,4 +225,15 @@ test('a way to a door begins past the steps its house brings beside it, and neve
   assert.equal(pastSteps(foot, [back]), foot);
   assert.equal(pastSteps(foot, [{ ...on, y0: -9, y1: -7 }]), foot); // they begin on another level
   assert.equal(pastSteps({ ...foot, y: undefined }, [on]).x, 0);
+});
+
+test('paving reaches a skew kerb across the whole stair but stays away from a side road and a turn', () => {
+  const flight = { from: [0, 0], to: [0, 5], width: 3, widthTo: 2, turnFrom: [0, -2] },
+    road = (x, z) => z < -1 || z > 7 + x / 2,
+    areas = stairAprons([flight], road);
+  assert.equal(areas.length, 1);
+  assert.ok(insidePolygon(areas[0].points, 0.99, 7.45));
+  assert.ok(!insidePolygon(areas[0].points, 1.1, 5.2));
+  assert.equal(stairAprons([flight], road, 2).length, 0);
+  assert.equal(stairAprons([flight], (x, z) => x > -0.2 && z > 5).length, 0);
 });
