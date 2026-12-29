@@ -202,7 +202,11 @@ export const pileOfMats = definePart(
         );
       }
     });
-    return { top: standAt(own, [0, many * thick, 0], wide, deep) };
+    // on one that lies by itself somebody stretches
+    return {
+      top: standAt(own, [0, many * thick, 0], wide, deep),
+      ...(many === 1 && { station: standAt(own, [0, thick, -deep * 0.14]) }),
+    };
   },
 );
 

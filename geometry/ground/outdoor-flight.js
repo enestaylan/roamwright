@@ -28,6 +28,8 @@ import { paint } from '../builder/stuff.js';
 const FOOT = 0.4, // metres it goes down under its lowest step
   NOSE = 0.02, // metres a tread stands out over its riser
   SLAB = 0.05, // how thick that lip is
+  WORN = 0.012, // metres its edge is rounded over by all who have stepped on it
+  OFF = 0.015, // metres a straight step of a round flight lies within its bend at the most
   RISER = 0.16,
   TREAD = 0.32,
   STEEL = 0x8b8e90;
@@ -136,11 +138,12 @@ export function layFlight(flight) {
         faces.panel(-near, y - riser - (i || thick !== null ? 0 : FOOT), near, y - SLAB, -begins[i]);
         faces.shade = 1;
         if (ends[0] === ends[1])
-          faces.slab([-near, near], [y - SLAB, y], [-begins[i + 1], -begins[i] + NOSE], SIDE.top + SIDE.front + SIDE.left + SIDE.right);
-        else {
-          const [front, back] = [-begins[i] + NOSE, -begins[i + 1]];
-          faces.panel(-near, y - SLAB, near, y, front);
-          faces.face([[-near, y, front], [near, y, front], [-far, y, back], [far, y, back]]); // prettier-ignore
+          faces.slab([-near, near], [y - SLAB, y], [-begins[i + 1], -begins[i] + NOSE - WORN], SIDE.top + SIDE.left + SIDE.right);
+        const [front, back] = [-begins[i] + NOSE, -begins[i + 1]];
+        faces.panel(-near, y - SLAB, near, y - WORN, front);
+        faces.face([[-near, y - WORN, front], [near, y - WORN, front], [-near, y, front - WORN], [near, y, front - WORN]], null, [[0, 0, 1], [0, 0, 1], [0, 1, 0], [0, 1, 0]]); // prettier-ignore
+        if (ends[0] !== ends[1]) {
+          faces.face([[-near, y, front - WORN], [near, y, front - WORN], [-far, y, back], [far, y, back]]); // prettier-ignore
           for (const side of [-1, 1]) {
             const [[u0, w0], [u1, w1]] = side < 0 ? [[-far, back], [-near, front]] : [[near, front], [far, back]]; // prettier-ignore
             faces.face([[u0, y - SLAB, w0], [u1, y - SLAB, w1], [u0, y, w0], [u1, y, w1]]); // prettier-ignore
@@ -249,10 +252,10 @@ export function flightsAlong(line, { riser = RISER, tread = TREAD, together = 12
  * @param {number} [o.width] Not read: `spread` says how broad it is.
  * @returns {OutdoorFlight[]}
  */
-export function flightsRound({ round: [x, z], from, to, spread, bend = 0.14, rail = null, cheeks = null, width: _, ...rest }) {
+export function flightsRound({ round: [x, z], from, to, spread, bend, rail = null, cheeks = null, width: _, ...rest }) {
   const middle = Math.atan2(from[1] - z, from[0] - x),
     radii = [from, to].map(([px, pz]) => Math.hypot(px - x, pz - z)),
-    many = Math.max(1, Math.round(spread / bend)),
+    many = Math.max(1, Math.round(spread / (bend ?? Math.min(0.14, 2 * Math.acos(1 - OFF / Math.max(...radii)))))),
     each = spread / many,
     mirrored = radii[1] < radii[0] !== (rest.y1 ?? 0) >= (rest.y0 ?? 0) ? 1 : -1, // whether the left of who climbs is where the angle begins
     [width, widthTo] = radii.map(radius => 2 * radius * Math.tan(each / 2)),
