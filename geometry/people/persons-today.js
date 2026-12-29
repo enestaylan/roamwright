@@ -50,7 +50,7 @@ const BEARDS = {
 };
 const SHAVEN = 0.12, // the shade of a chin shaven this morning, and of one some days ago (person-of.js, `stubble`)
   DAYS = 1,
-  LIPS = { fem: [0, 0.38], other: [0, 0.16] }, // how red the lips are, by person (person-of.js, `lipRed`), a woman's and a man's or a boy's,
+  LIPS = { fem: [-0.35, 0.14], other: [-0.3, 0.05] }, // how red the lips are, by person (person-of.js, `lipRed`), a woman's and a man's or a boy's,
   WHITES = 0.8, //   and how bright the whites of their eyes are: under a street's own light any more would glow
   AGES = [0, 0.16, -0.1, 0.3], // how much older or younger than the look says the others are, of the span from young to old (18 to 80 years),
   WITHIN = { young: [0, 0.45], grown: [0.2, 0.72], old: [0.68, 1] }, //   and what they stay within, for the clothes to suit them

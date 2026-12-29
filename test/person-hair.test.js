@@ -4,6 +4,7 @@ import { finerAlong } from '../geometry/people/head-finer.js';
 import { headMesh } from '../geometry/people/head-mesh.js';
 import { headWarp } from '../geometry/people/head-traits.js';
 import { CUTS } from '../geometry/people/hair-cuts.js';
+import { HAIR_TODAY } from '../geometry/people/hair-today.js';
 import { rootsOf } from '../geometry/people/hair-shade.js';
 import { STRAND } from '../geometry/people/hair-ribbon.js';
 import { growPersonHair } from '../geometry/people/person-hair.js';
@@ -148,4 +149,17 @@ test('the skin under a feathered line is divided finer where the hair thins out,
   }
   assert.ok(steepest < 0.75, `a step of ${steepest}`);
   assert.equal(finerAlong(mesh, () => 0.5).at.length, mesh.at.length);
+});
+
+test('short hair of today is as long on one half of the head as on the other, before the ears and behind them', () => {
+  for (const name of ['short', 'crew', 'fade', 'combed', 'pushed back', 'receding'])
+    for (const [y, z] of [
+      [82, 20],
+      [70, -40],
+      [40, -80],
+    ]) {
+      const { long } = HAIR_TODAY[name],
+        [left, right] = [long(-50, y, z), long(50, y, z)];
+      assert.ok(Math.min(left, right) > 0.7 * Math.max(left, right), `${name} at ${y}, ${z}: ${left} and ${right} mm`);
+    }
 });

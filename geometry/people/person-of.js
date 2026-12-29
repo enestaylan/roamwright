@@ -225,7 +225,7 @@ function asLives(skin) {
   return luminance > 1e-4 ? hexOf(rgb(skin).map(v => v * more)) : 0x2d2a2c;
 }
 
-/** The colour of someone's lips, of their skin: `more`, how much more blood is in them than in a sculpture's, 0 to 1. */
+/** The colour of someone's lips, of their skin: `more`, how much more blood is in them than in a sculpture's, to 1; below 0 less. */
 function lipsOf(skin, dark, woman, more = 0) {
   const { under, tone, more: pale } = LIP_ON_BLACK,
     black = 1 - sstep(...under, light(skin));

@@ -42,6 +42,14 @@ const WHORL = [0, 104, -38],
     out[1] = lerp(out[1], 8, brow);
     out[2] = lerp(out[2], 12, brow);
   };
+// Parted at the side as far as the crown; behind it the hair falls as it grows.
+const partedToCrown = (place, out) => {
+  const behind = sstep(-22, -52, place[2]),
+    grows = [0, 0, 0];
+  grown(place, grows);
+  parted.flow(place, out);
+  for (let k = 0; k < 3; k++) out[k] = lerp(out[k], grows[k], behind);
+};
 // Hair as a barber leaves it: a close cap of fine locks that lie along the head as they grow, and run out in the skin over the ears, at the
 // temples and at the nape (`fade`: hair-choice.js, Fade).
 const CAP = {
@@ -60,9 +68,10 @@ const CAP = {
     edge: 21,
   },
   EARS = { at: 102, wide: 10, lower: 11 }, // the bearing over the ear, and how much closer to it than the common line the hair is left (millimetres)
+  // (the top keeps its length on both sides of a parting, and no edge runs down the back of the head)
   barbered = (cut, fade) => ({
     ...cut,
-    ...faded(cut, fade),
+    ...faded({ ...cut, part: undefined }, fade),
     line: at => (cut.line?.(at) ?? 0) - EARS.lower * bell(Math.abs(at) - EARS.at, EARS.wide),
   });
 // Parted off the middle, `at` so many millimetres to the person's left.
@@ -103,9 +112,9 @@ const CUT = {
   combed: barbered(
     {
       ...{ ...parted, whorl: undefined, offEars: true, like: 'parted', long: (_x, y) => 40 + 26 * sstep(30, 80, y), lift: 0.24, bend: 0.4 },
-      ...{ full: 9, roots: 4.7, wide: 1.6, segments: 4 },
+      ...{ full: 9, roots: 5, wide: 1.7, segments: 4, flow: partedToCrown },
     },
-    { from: 66, to: -46, least: 1.6, sides: 9, bend: 0.8, behind: 10, topBehind: 0 },
+    { from: 70, to: -50, least: 1.6, bend: 1.1, behind: 8 },
   ),
   // the same clipped sides, the top long enough to be pushed back off the brow, where it stands
   'pushed back': barbered(
