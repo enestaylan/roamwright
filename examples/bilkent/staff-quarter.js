@@ -10,6 +10,7 @@ import { roundOutline } from 'roamwright/geometry/ground/basin.js';
 import { mulberry32 } from 'roamwright/math/numbers/random.js';
 import { insidePolygon } from 'roamwright/math/plane/polygon.js';
 import { HOUSES } from './data/houses.js';
+import { ROADS } from './data/map.js';
 import { STAFF_ROWS } from './data/staff-houses.js';
 import { bareLand } from './levels.js';
 
@@ -35,19 +36,20 @@ export const STAFF_HOUSES = STAFF_ROWS.map(({ storeys, ...row }, i) => ({
   roof: { ...TILES, chimneys: storeys > 3 ? 4 : 2 },
 }));
 
-const corner = HOUSES.filter(({ isInCorner }) => isInCorner), // the houses by the market
+const QUARTER = [22, -662, 262, -352], // x and z it lies between
+  corner = HOUSES.filter(({ isInCorner }) => isInCorner), // the houses by the market
   WAYS = STAFF_ROWS.map(({ path }) => readMapLine(path)),
   PAVED = { surface: 'flags', colour: 0x9d978c, seed: 2, wear: 0.6, group: 'paving', edge: { width: 0.1, colour: 0x8d8981 } };
 
 // along the pavements before the gardens
 const FENCES = [
     '109.5,-484.5 120.2,-465.7 126,-456.9 136,-444.6 148.9,-434.9',
-    '201,-459.5 195.5,-447.5 184.6,-422.5',
-    '116.8,-558 91.6,-521.5 97.5,-508.5 105,-495.8',
-    '142,-560.1 198.5,-560',
-    '127,-614 163,-613.4',
-    '115.2,-613 115,-584',
-    '92.2,-411 91.8,-390',
+    '200.6,-459.6 195.2,-447.4 184.1,-422.4',
+    '118,-557.2 92.9,-520.8 97.5,-508.5 105,-495.8',
+    '142,-559.8 198.3,-559.3',
+    '127,-613.8 163,-612.8',
+    '115,-613 114.6,-584',
+    '92.2,-411 92.6,-390',
   ],
   FENCE = { high: 1.15, post: 2.2, bar: 0.12, colour: 0x2a2320, wall: { high: 0.4, thick: 0.24, stuff: ['concrete', 0xb3aea2, 0.6] } },
   GAP = 1.1, // metres left open to each side of a path
@@ -64,7 +66,7 @@ const FENCES = [
     carpetBeam: '152.6,-457.2,0 134.6,-500,2 190,-527,0 160.8,-484.6,1',
     container: '152.4,-440.6,3 154,-441.8,3 118.8,-496.6,0 196.4,-455.4,6 206.2,-503.4,2 164.6,-568.6,0 98.4,-552,2',
     bicycles: '126.8,-463,2 189.2,-506.6,2 170.6,-558,0',
-    postBin: '123.4,-459.8,0 199.4,-449.6,0 102.4,-500.4,0 187.2,-412.8,0 163.6,-428.4,0',
+    postBin: '123.4,-459.8,0 196.3,-447.6,0 102.4,-500.4,0 182.4,-410.6,0 163.6,-428.4,0',
     bench: '107.6,-526.6,0 115.6,-532,2 158,-488.6,0 124.8,-430.6,1',
   },
   MORE = { carpetBeam: [{ carpet: 0x7a2a2c }, {}, { carpet: 0x8a6a4a }, {}], swings: [{ seats: 3 }] };
@@ -79,8 +81,15 @@ const BOARDS = [
   { at: '125.2,-497.6', to: [125, -489], lines: ['5 LOJMAN'], colour: 0x3c4a42, ink: 0xf2efe4, wide: 0.9 },
 ];
 
-/** @returns {object[]} The paths to the doors, the ground of the playground and the slabs under what stands there, as areas of `layGround`. */
+// The roads of the quarter with a pavement of grey blocks to both sides, laid under them from edge to edge.
+const BESIDE = 1.6, // metres
+  PAVEMENTS = ROADS.filter(({ isLane }) => !isLane)
+    .map(({ line, width }) => ({ line: readMapLine(line), width: width + BESIDE * 2 }))
+    .filter(({ line }) => line.some(([x, z]) => x > QUARTER[0] && z > QUARTER[1] && x < QUARTER[2] && z < QUARTER[3]));
+
+/** @returns {object[]} The paths to the doors, the pavements, the ground of the playground and the slabs under what stands there, as areas of `layGround`. */
 export const staffAreas = () => [
+  ...PAVEMENTS.map(row => ({ ...PAVED, surface: 'setts', colour: 0x96938c, edge: null, ...row })),
   ...WAYS.map(line => ({ ...PAVED, line, width: 1.5 })),
   {
     points: roundOutline(...PLAY, 1).map(([x, z]) => [
@@ -202,7 +211,6 @@ const walls = [...STAFF_ROWS, ...corner].map(({ line }) => readMapLine(line)),
         return Math.hypot(x - ax - dx * share, z - az - dz * share) < spare;
       }),
     ),
-  QUARTER = [22, -662, 262, -352], // x and z it lies between
   KINDS = [['maple', 4], ['ash', 4], ['blackPine', 3], ['cedar', 1.5], ['blueSpruce', 1.5], ['copper', 0.6]], // prettier-ignore
   APART = 8.4; // metres between two trees of a garden
 
@@ -256,3 +264,27 @@ export function gardenShrubs(groundAt, isOpen) {
     { names: ['blossom', 'blossom'], rows: blossoms },
   ];
 }
+
+// ── Who goes about there ──
+/** The pavements and paths of the quarter as ways for `createPlacePeople`, and its doors. */
+export const staffWays = [
+  ...WAYS.map(line => ({ line, width: 1.5 })),
+  ...PAVEMENTS.flatMap(({ line, width }) =>
+    [-1, 1].map(side => ({
+      width: BESIDE,
+      line: line.map(([x, z], i) => {
+        const [[ax, az], [bx, bz]] = [line[Math.max(0, i - 1)], line[Math.min(line.length - 1, i + 1)]],
+          long = Math.hypot(bx - ax, bz - az) || 1,
+          off = (side * (width - BESIDE)) / 2;
+        return [x - ((bz - az) / long) * off, z + ((bx - ax) / long) * off];
+      }),
+    })),
+  ),
+];
+export const staffDoors = WAYS.map(([[x, z], [outX, outZ]]) => ({ x: (x + outX) / 2, z: (z + outZ) / 2, busy: 1 }));
+/** Where children play and their elders stand by, `x,z` each. */
+export const yardStays = {
+  benches: YARD.bench,
+  rings: '104.4,-533.6 112.4,-528 156.6,-486.6 131.6,-478.4 189.6,-472.4 176.4,-413.6',
+  play: '110.6,-534 106.8,-532.6 109.6,-528.6',
+};

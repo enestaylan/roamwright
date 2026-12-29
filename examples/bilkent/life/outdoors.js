@@ -13,6 +13,7 @@ import { LEVELS } from '../levels.js';
 import { spots } from '../place.js';
 import { BOWL } from '../square.js';
 import { BENCHES, ROUNDED } from '../things.js';
+import { STAFF_HOUSES, staffDoors, staffWays, yardStays } from '../staff-quarter.js';
 import { entrances } from './entrances.js';
 import { OUT, STAY } from './hours.js';
 
@@ -41,16 +42,18 @@ const PARTS = [
     ...{ name: 'arts', within: [-118, 186, 116, 348], count: 120 },
     rings: '-40,300 -36,306 -33.6,280 -8,281 14,280.6 26,298 -24,200.4 -29,240 47.6,322 14,331',
   },
+  // the staff's quarter and the market: a few on their way, somebody on a bench, children in the yard with whoever minds them
+  { ...{ name: 'quarter', within: [22, -660, 262, -330], count: 64 }, rings: `${yardStays.rings} ${yardStays.play}`, benches: yardStays.benches, doors: staffDoors },
 ]; // prettier-ignore
 
 const areaOf = line => readMapLine(line),
   boxOf = points => [0, 1].map(axis => points.map(point => point[axis])).flatMap(values => [Math.min(...values), Math.max(...values)]),
   isInside = ({ points, box: [x0, x1, z0, z1] }, x, z) => x > x0 && x < x1 && z > z0 && z < z1 && insidePolygon(points, x, z),
-  walls = HOUSES.map(({ line }) => areaOf(line)),
+  walls = [...HOUSES, ...STAFF_HOUSES].map(({ line }) => areaOf(line)),
   waters = [WATERS.square, WATERS.bubble, WATERS.channel].map(areaOf),
   barred = [...walls, ...waters].map(points => ({ points, box: boxOf(points) })),
   isIn = ([x0, z0, x1, z1], x, z) => x >= x0 && x <= x1 && z >= z0 && z <= z1,
-  ways = joinWays([...PATHS, ...STEPS, ...OVER_PAVING].map(({ line, width }) => ({ line: readMapLine(line), width })));
+  ways = joinWays([...[...PATHS, ...STEPS, ...OVER_PAVING].map(({ line, width }) => ({ line: readMapLine(line), width })), ...staffWays]);
 
 // The pieces of the ways that lie within a part.
 const waysWithin = within =>
@@ -84,6 +87,25 @@ const HEART = [-56, 8, -4, 68], // the square about the pool, where nobody finds
       ...onBench({ x, z, yaw: looks, at: ON_A_BENCH, minutes: [3, 14] }),
       busy: isIn(HEART, x, z) ? 6 : 2,
     }));
+
+// The benches in a yard, `x,z,turn` as `staff-quarter.js` sets them: turned by eighths of a circle, one looks away from their backs.
+const yardBenches = benches =>
+  benches
+    .split(' ')
+    .filter(Boolean)
+    .map(place => {
+      const [x, z, turn] = place.split(',').map(Number);
+      return {
+        ...onBench({
+          x,
+          z,
+          yaw: Math.atan2(-Math.sin((turn * Math.PI) / 4), Math.cos((turn * Math.PI) / 4)),
+          at: ON_A_BENCH,
+          minutes: [4, 18],
+        }),
+        busy: 3,
+      };
+    });
 
 // On the rim of the main pool, all round but for the arc at the terrace, and on the bowl of the science fountain.
 const RIM = { y: 0.42 - 0.45, rest: 'sit', back: 0.2, at: ON_A_BENCH, minutes: [2, 9], busy: 5 }; // as high as its stone, less what the seat of whoever sits is over the ground
@@ -135,14 +157,15 @@ const stopStays = () =>
 export function campusOutdoors(groundAt) {
   const { x: ownX, z: ownZ, free } = spots['statue-man'],
     kept = { x: ownX, z: ownZ, r: free + 0.3 };
-  return PARTS.map(({ name, within, count, rings }, i) => {
+  return PARTS.map(({ name, within, count, rings, benches = '', doors = [] }, i) => {
     const own = waysWithin(within),
       isSquare = name === 'square';
     return {
       ways: own,
-      doors: [...entrances.filter(({ x, z }) => isIn(within, x, z)), ...openEnds(own)],
+      doors: [...doors, ...entrances.filter(({ x, z }) => isIn(within, x, z)), ...openEnds(own)],
       stays: [
         ...benchStays(within),
+        ...yardBenches(benches),
         ...flightStays(within, groundAt),
         ...ringStays(rings),
         ...(isSquare ? [...rimStays(), ...bowlStays(), ...stopStays()] : []),
