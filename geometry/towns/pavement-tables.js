@@ -22,6 +22,7 @@ import { paint } from '../builder/stuff.js';
 const TOP = 0.03, // how thick a table's top is, metres
   SEAT = 0.45, // the height of a chair's seat
   LOW = 0.34, // and of a stool's
+  LEANS = 0.27, // metres by which one who sits so low has the hips before the place they are set down at
   LEG = 0.014,
   IRON = 0x2c2e2f,
   CHINA = 0xe6e2d8,
@@ -62,11 +63,19 @@ function chairsOf({ x, z, turn, pick, size, seats, chair }) {
  * Where people sit at a set, facing it, for a crowd's `sit` (`createOpenWalkers`' `seats`).
  *
  * @param {TableSet} set As it is built.
- * @returns {{ x: number, y: number, z: number, yaw: number }[]} One a chair; none at a stool, which is too low for the pose.
+ * @returns {{ x: number, y: number, z: number, yaw: number, role?: string, perch?: number }[]} One a chair. At a low stool one sits as on a step (`role: 'ground'`), the feet `perch` metres
+ *   lower than the stool.
  */
 export function tableSeats(set) {
-  const whole = { ...DEFAULTS, ...set };
-  return whole.chair === 'stool' ? [] : chairsOf(whole).map(({ x, z, yaw }) => ({ x, y: whole.y + 0.03, z, yaw }));
+  const whole = { ...DEFAULTS, ...set },
+    low = whole.chair === 'stool';
+  return chairsOf(whole).map(({ x, z, yaw }) => ({
+    x: x - (low ? Math.sin(yaw) * LEANS : 0),
+    y: whole.y + (low ? LOW : 0.03),
+    z: z - (low ? Math.cos(yaw) * LEANS : 0),
+    yaw,
+    ...(low && { role: 'ground', perch: LOW }),
+  }));
 }
 
 // The frame of a thing that stands somewhere and faces `yaw`: `out` is the way it faces.

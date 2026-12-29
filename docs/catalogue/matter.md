@@ -739,7 +739,7 @@ const heightAt = workedHeights({
 });
 ```
 
-**Shown by:** [bilkent/ground.js](../../examples/bilkent/ground.js).
+**Shown by:** [bilkent/ground.js](../../examples/bilkent/ground.js), [istanbul-today/land.js](../../examples/istanbul-today/land.js).
 
 ## Hills that throw their shadow over a wide land when the sun is low
 

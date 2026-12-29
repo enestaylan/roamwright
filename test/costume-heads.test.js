@@ -6,7 +6,7 @@ import { PERSON_SKELETON, bindBody } from '../geometry/bodies/skeleton.js';
 import { carriedToday } from '../geometry/people/carried-today.js';
 import { CROWD_BONE_OF, CROWD_CHEST } from '../geometry/people/crowd-weld.js';
 import { todaysCrowd } from '../geometry/people/crowd-today.js';
-import { snapPose } from '../motion/crowds/crowd-today-poses.js';
+import { SNAP_MANNERS, snapPose } from '../motion/crowds/crowd-today-poses.js';
 import { CRADLED, sidesOf } from '../motion/people/hand-grasp.js';
 
 const boundsOf = things => {
@@ -63,6 +63,8 @@ test('who takes a picture has the telephone before the eyes, upright and facing 
       bindBody(PERSON_SKELETON, name => bones[CROWD_BONE_OF[name]]),
       t,
       2,
+      0,
+      'eyes',
     );
     arm.updateMatrixWorld(true);
     const { at } = CRADLED,
@@ -73,4 +75,15 @@ test('who takes a picture has the telephone before the eyes, upright and facing 
     assert.ok(toEyes.length() < 0.5 && toEyes.normalize().dot(turned(through)) > 0.9 && turned(along).y > 0.9);
   }
   assert.ok(aimed > 80, `${aimed} of 160`);
+});
+
+test('no two who take a picture hold still in one pose, and one may do it from a knee', () => {
+  const poseOf = (own, manner) => {
+    const bones = Array.from({ length: Math.max(17, CROWD_CHEST + 1) }, () => new Bone()),
+      body = bindBody(PERSON_SKELETON, name => bones[CROWD_BONE_OF[name]]);
+    snapPose(body, 9, own, 0.4, manner);
+    return bones.map(({ rotation }) => [rotation.x, rotation.y, rotation.z].map(n => n.toFixed(2)).join()).join(';');
+  };
+  assert.equal(new Set([1, 2, 3, 4, 5, 6].map(own => poseOf(own))).size, 6);
+  assert.equal(new Set(SNAP_MANNERS.filter(manner => manner !== 'knee').map(manner => poseOf(2, manner))).size, SNAP_MANNERS.length - 1);
 });

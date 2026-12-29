@@ -137,7 +137,7 @@ export const SQUARE_FITTINGS = Object.freeze({
     );
   },
   /** Papers behind glass on two posts under a narrow roof; `wide` and `papers`, `feltColour` of what they are pinned to. */
-  board(faces, { pick, wide = 1.6, papers = 9, colour = 0x5f6468, feltColour = 0x4d5a48 }) {
+  noticeBoard(faces, { pick, wide = 1.6, papers = 9, colour = 0x5f6468, feltColour = 0x4d5a48 }) {
     const half = wide / 2,
       random = mulberry32(Math.floor(pick * 9973) + 7);
     faces.use(SURFACE.metal, C(colour), 0.4);

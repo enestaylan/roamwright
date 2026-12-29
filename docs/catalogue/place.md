@@ -136,7 +136,7 @@ const { addCrowd, build } = createStreetPeople({
 // `addCrowd(people, { x, z, range })` for each crowd, then `build()`
 ```
 
-**Gives back:** Kept when their clothes may be drawn; their skins are waited for with their heads. What no worker could paint the page does. **Shown by:** [istanbul-today/world.js](../../examples/istanbul-today/world.js), [modern-town/world.js](../../examples/modern-town/world.js).
+**Gives back:** Kept when their clothes may be drawn; their skins are waited for with their heads. What no worker could paint the page does. **Shown by:** [istanbul-today/life.js](../../examples/istanbul-today/life.js), [modern-town/world.js](../../examples/modern-town/world.js).
 
 ## A crowd: many people, drawn for what a few would cost
 
@@ -193,7 +193,7 @@ import { createCityFerry } from 'roamwright/rendering/towns/city-ferry.js';
 import { cityUniforms } from 'roamwright/rendering/towns/city-material.js';
 
 const ferry = createCityFerry({ group: scene, uniforms: cityUniforms(), x: 20, river }); // `river` as `createCityRiver` gives it
-ferry.update(1 / 60, seconds, camera); // each frame
+ferry.update(1 / 60, seconds); // each frame
 // a harbour's steamer from one quay to another, already under way
 createCityFerry({
   group: scene, uniforms, form: FERRY_FORMS.harbour, late: 90,
@@ -340,7 +340,7 @@ country.heightAt(300, 0);
 country.tiles.forEach((tile, i) => country.buildTile(i)); // `CityFaces`, each when it is wanted
 ```
 
-**Gives back:** `worked` is the bare land with what is graded, `half` and `whole` how far the land and the country go from the origin; `tiles` the squares they are built in, the land's own first and the nearest to the origin first of each. **Shown by:** [bilkent/worker.js](../../examples/bilkent/worker.js).
+**Gives back:** `worked` is the bare land with what is graded, `half` and `whole` how far the land and the country go from the origin at most; `tiles` the squares they are built in, the land's own first and the nearest to the origin first of each. **Shown by:** [bilkent/worker.js](../../examples/bilkent/worker.js), [istanbul-today/worker.js](../../examples/istanbul-today/worker.js).
 
 ## A land of a million points baked in seconds, with its wear, its horizon and its woods each on a core of its own
 
@@ -506,6 +506,15 @@ const quarter = planMappedQuarter({
   heightAt: (x, z) => -0.06 * x,
 });
 quarter.houses[0].falls[0]; // how the street falls along its front, metres over its foot
+
+// streets are known, houses are not: rows round a yard, and one hall that fills its block
+planMappedQuarter({
+  blocks: [
+    { outline: [[0, 0], [60, 0], [60, 44], [0, 44]] },
+    { outline: [[70, 0], [100, 0], [100, 44], [70, 44]], whole: true, kinds: [{ use: 'office', style: 'bank', storeys: [4, 4] }] },
+  ],
+  streets: [{ line: [[-10, -5], [110, -5]], width: 10 }, { line: [[65, -10], [65, 50]], width: 9 }],
+});
 ```
 
 **Gives back:** As `planQuarter` gives it, without streets of its own: the ground is the world's. `houses`: descriptions for `buildHouse` with their middle `x`, `z`, in the order given; `houseAt` is the number of the one that stands at a place, -1 for none. **Shown by:** [istanbul-today/town.js](../../examples/istanbul-today/town.js).
@@ -532,6 +541,27 @@ const burnt = houses.filter(house => house.burnt),
   beds = burnt.map(house => guttedHouse(stone, house, { random })), // for `emberBeds`
   fires = fireOver(burnt, { random }); // rows: { type, x, y, z, rate, size, ... }
 ```
+
+## A quay with bollards and tyres, a ferry's landing before it and the walls behind it
+
+`createQuayside` of `rendering/towns/quayside.js`. A town's edge on the water, drawn: the quay's wall with what boats lie at, walls of ramps and terraces behind it, and a landing hall with its floats before it. What it is built of are `buildQuay` and `buildFerryHall`; this puts them in the world and says where one can walk.
+
+```js
+import { FERRY_HALLS } from 'roamwright/geometry/towns/ferry-hall.js';
+import { cityGlassUniforms, createCityGlass } from 'roamwright/rendering/towns/city-glass.js';
+import { cityUniforms, createCityMaterial } from 'roamwright/rendering/towns/city-material.js';
+import { createQuayside } from 'roamwright/rendering/towns/quayside.js';
+
+const uniforms = cityUniforms(),
+  drawn = { group: scene, material: createCityMaterial(uniforms), glass: createCityGlass(cityGlassUniforms(uniforms, null)) },
+  line = [[-60, 0], [60, 0]], // the land to the left of who walks along it
+  at = { x: 0, y: 0, z: 2.4, up: 1.1, ax: 1, az: 0, nx: 0, nz: 1 };
+const { decks } = createQuayside({ ...drawn, quay: { line, y: 1.1 } }); // a bare quay
+createQuayside({ ...drawn, quay: { line, y: 1.1, tyres: 4.5 }, landing: { at, form: FERRY_HALLS.hall, gap: 2.4 } }); // boats and a hall
+createQuayside({ ...drawn, walls: [{ line: [[60, 0], [60, -40]], y: 6, foot: 1.1, open: [[4, 9]] }] }); // the wall of a ramp
+```
+
+**Gives back:** `decks`: floors one can stand on, for a space's `decks`. **Shown by:** [istanbul-today/world.js](../../examples/istanbul-today/world.js).
 
 ## A range of mountains
 
@@ -1008,7 +1038,7 @@ view.update(camera, seconds, false); // each frame, after the traffic's own
 ```js
 import { CityFaces } from 'roamwright/geometry/builder/city-surface.js';
 import { planQuarter } from 'roamwright/geometry/towns/city-quarter.js';
-import { layTramLine } from 'roamwright/geometry/towns/tram-line.js';
+import { layTramLine, layTramTrack } from 'roamwright/geometry/towns/tram-line.js';
 import { streetLanes } from 'roamwright/motion/towns/street-lanes.js';
 import { junctionsAlong, wideRound } from 'roamwright/motion/towns/street-rounds.js';
 
@@ -1017,7 +1047,13 @@ const { plan, heightAt } = planQuarter({ seed: 7 }),
   round = wideRound(net, junctionsAlong(plan, plan.legs[0].line)),
   [rails, wires] = [new CityFaces(), new CityFaces()];
 layTramLine(rails, wires, { plan, net, round, heightAt });
+// along any line of a map, two tracks side by side, the wires over both held by posts out at the kerbs
+layTramTrack(rails, wires, { line: [[0, 0], [60, 10], [90, 60]], heightAt, tracks: [-1.7, 1.7], posts: 7 });
+// a single track whose wire hangs from what is there
+layTramTrack(rails, wires, { line: [[0, 80], [120, 80]], heightAt });
 ```
+
+**Shown by:** [istanbul-today/quay.js](../../examples/istanbul-today/quay.js).
 
 ## A valley, an island or a land of your own height function, with its roads
 
@@ -1252,7 +1288,7 @@ scene.add(gulls.mesh);
 gulls.update(0, 26, 0, 40, 8, seconds, 9); // round (0, 26, 0), 40 m wide and 8 m deep, at 9 m a second
 ```
 
-**Shown by:** [istanbul-1580/life.js](../../examples/istanbul-1580/life.js), [istanbul-today/life.js](../../examples/istanbul-today/life.js).
+**Shown by:** [istanbul-1580/life.js](../../examples/istanbul-1580/life.js), [istanbul-today/birds.js](../../examples/istanbul-today/birds.js).
 
 ## Boats that put out from their berths, sail a lake or a bay, and come home
 
@@ -1404,6 +1440,55 @@ traffic.update(1 / 60, seconds); // each frame
 ```
 
 **Gives back:** `update` drives everything on; `onCrossing` tells how many vehicles are on a crossing or let through to it; `behind` gives the place `{ x, z, dx, dz }` on its way so many metres behind a vehicle's front; `near` the seconds until the next vehicle that has not been stopped can reach a crossing.
+
+## Cars, buses and a tram on a road or a bridge of a map, without a street plan
+
+`createLineRoad` of `rendering/vehicles/line-road.js`. Vehicles that drive along lines of a map, and all that is drawn of them: cars and buses over a bridge, a tram on its rails with the wire over it, their lamps on the road by night. For a road without a plan of streets; `createCityTraffic` is for a planned quarter.
+
+```js
+import { cityGlassUniforms } from 'roamwright/rendering/towns/city-glass.js';
+import { cityUniforms } from 'roamwright/rendering/towns/city-material.js';
+import { createLineRoad } from 'roamwright/rendering/vehicles/line-road.js';
+
+const uniforms = cityUniforms(),
+  glassUniforms = cityGlassUniforms(uniforms, null),
+  over = [[0, 0], [400, 30]],
+  back = [...over].reverse(),
+  road = createLineRoad({
+    group: scene, uniforms, glassUniforms, pool, renderer, scene, camera, heightAt,
+    lines: [
+      { line: over, out: 6, kinds: ['saloon', 'taxi', 'van'], every: 6, pace: 9 },
+      { line: back, out: 6, kinds: ['saloon', 'hatch', 'bus'], every: 7, pace: 9 },
+      ...[over, back].map(line => ({ line, out: 1.7, kinds: ['tram'], every: 80, stops: [120] })),
+    ],
+    rails: [{ line: over, tracks: [-1.7, 1.7], posts: 9 }],
+  });
+road.update(1 / 60, seconds, false); // each frame; `true` once it is dark
+```
+
+**Gives back:** `ready` once they are drawn; `update`, once a frame, moves and draws them. **Shown by:** [istanbul-today/life.js](../../examples/istanbul-today/life.js).
+
+## Cars, buses or trams that drive along a road, a bridge or a quay of a map, without a street plan
+
+`createLineTraffic` of `motion/towns/line-traffic.js`. Vehicles that go along lines of a map, one way each, and come again from its beginning: over a bridge, along a quay or a road seen from afar, a tram with its stops. No plan of streets, lanes or lights is asked for; `createStreetTrafficView` draws them as it does a town's traffic. Whoever goes along one line goes as the one ahead of him does, so none runs into another, and where all are is worked out from the time alone.
+
+```js
+import { createLineTraffic } from 'roamwright/motion/towns/line-traffic.js';
+
+const over = [[0, 0], [400, 30]],
+  traffic = createLineTraffic({
+    lines: [
+      { line: over, out: 2, kinds: ['tram'], every: 90, stops: [60, 340] },
+      { line: over, out: 6, kinds: ['saloon', 'taxi', 'van'], every: 5, pace: 9 }, // the lane beside it
+      { line: [...over].reverse(), out: 6, kinds: ['saloon', 'taxi'], every: 6, pace: 9 }, // and the one that comes back
+    ],
+    seed: 4,
+  });
+traffic.update(1 / 60, 12.5); // each frame, the seconds that have passed
+traffic.vehicles.length; // for `createStreetTrafficView({ fleet, traffic, heightAt })`
+```
+
+**Gives back:** What `createStreetTrafficView` asks of a traffic: `vehicles` as `createStreetTraffic` has them, `behind` a place on the way of one, so many metres behind its front; and `names`, the kinds a fleet needs for them (`orderVehicles`).
 
 ## Carts and wagons that roll along a road
 
@@ -2386,6 +2471,20 @@ deep.motes.rotation.y = 0.1; // they drift as the world says
 
 **Gives back:** `dark`, `motes`, `dispose`. **Ends:** `dispose()`.
 
+## The edge of a river or a harbour of today: its wall, its railing or its bollards and tyres
+
+`buildEmbankment` of `geometry/towns/city-embankment.js`. The wall of a river or a dock through a town of today: great blocks down into the water, a string-course and a coping over them, an iron railing, and what keepers and boats need along it: stairs down to a landing, ladders in their recesses, mooring rings, fenders and the mouths of drains. A quay where boats are worked has bollards and tyres in the place of the railing. Worker-safe.
+
+```js
+import { CityFaces } from 'roamwright/geometry/builder/city-surface.js';
+import { buildEmbankment, buildQuay } from 'roamwright/geometry/towns/city-embankment.js';
+
+const faces = new CityFaces();
+buildEmbankment(faces, [0, 0], [60, 0], { level: -4, stairs: [20] }); // a river's wall, with its railing
+// a harbour's quay along its shore, low, with boats at it, and open where a bridge begins
+buildQuay(faces, [[0, 40], [70, 46], [110, 30]], { level: -1.5, railed: false, bollards: 9, tyres: 4.5, y: 1.5, open: [[30, 52]] });
+```
+
 ## The furniture of a room told in a plan
 
 `fitRoom` of `geometry/premises/room-fittings.js`. What stands in a room of a plan: its use (`furnishRoom`), things of its own, a hall's rising rows (`tieredHall`), built in the building's frame, with what of it stops a walker and what is walked on. Worker-safe.
@@ -2527,6 +2626,24 @@ createLightPoints({ ...city, ...looks, intensity: { value: 1 } }); // 0 by day
 ```
 
 **Gives back:** Three numbers and one for each, as `createLightPoints` takes them. **Shown by:** [istanbul-today/far.js](../../examples/istanbul-today/far.js).
+
+## The lights of a town, a shore or a road over the water at night
+
+`createShoreLights` of `rendering/towns/shore-lights.js`. The lights of far towns, roads and quays by night, as points that keep their size in every window: rows of `farLights` drawn, each in its colour. They shine as the town's own lamps do.
+
+```js
+import { farLights } from 'roamwright/geometry/towns/far-lights.js';
+import { cityUniforms } from 'roamwright/rendering/towns/city-material.js';
+import { createShoreLights } from 'roamwright/rendering/towns/shore-lights.js';
+
+const uniforms = cityUniforms(),
+  outline = [[0, 0], [400, 0], [400, 200], [0, 200]],
+  lights = createShoreLights({ group: scene, uniforms, rows: [farLights({ outline, every: 20, heightAt })] });
+lights.update(canvas, camera); // once a frame
+createShoreLights({ group: scene, uniforms, rows: [{ ...farLights({ line: [[0, 0], [400, 0]], every: 30 }), colour: [1, 0.8, 0.52], halo: 13 }] }); // the lamps of a road
+```
+
+**Gives back:** `points`, `update`, `dispose`. **Ends:** `dispose()`. **Shown by:** [istanbul-today/world.js](../../examples/istanbul-today/world.js).
 
 ## The lit and paved streets of several towns drawn by one ground
 

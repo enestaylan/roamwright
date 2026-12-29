@@ -2561,6 +2561,25 @@ const { top } = haft(into, { ahead: 0.6, wood: 0x8a6a44 }); // where a head stan
 
 **Shown by:** [scenes.js](../../examples/scenes.js).
 
+## A harbour's horns, a tram's bell, a lute, and singing from far off
+
+`noteOver` of `runtime/sound/sound-town.js`. The sounds of a town and its harbour: a ship's horn, a tram's or a church's bell, a car's horn, a glass set down, a plucked string with whole phrases for it, and a voice that sings without words, heard from far. Each is made of oscillators and noise as it is asked for; no recording is played.
+
+```js
+import { noteOver } from 'roamwright/runtime/sound/sound-town.js';
+import { createSoundscape } from 'roamwright/runtime/sound/soundscape.js';
+
+const sound = createSoundscape({ host: {}, listenerAt: () => camera.position });
+sound.placed(120, 9, 400, () => sound.shipHorn(1, { pitch: 118, blasts: [1.6, 0.5] }), 900);
+sound.bell(1, { pitch: 1050, strokes: 2, every: 0.16 }); // a tram that asks for the way
+sound.bell(1, { pitch: 262, strokes: 6, every: 1.9, rings: 5 }); // a church's
+sound.bell(0.7, { pitch: noteOver(262, 7), strokes: 5, every: 2.3, rings: 5 }); // and one a fifth higher
+sound.lute(1, { root: 147, notes: [0, 1.5, 3, 5, 3, 1.5, 0], pace: 0.21 });
+sound.farSong(1, { root: 196, line: [[0, 1.2], [5, 2.4], [7, 3], [5, 1]] });
+```
+
+**Gives back:** Hertz.
+
 ## A harness, a sling, reins or a belt laid where I say; an iron crook, a hook, a stay or a rail
 
 `strapThrough` of `geometry/props/strap-part.js`. What is laid through places: a strap, as of a harness over a chest, a sling, reins, a belt that lies where it was dropped, flat on what it goes round, broad side outwards, worn paler at its edges, sound or torn at its ends; and a rod, as of a crook, a hook, a rail or a stay.
@@ -2817,6 +2836,26 @@ courtNet(into, { wide: 9.5, high: 2.43, deep: 1 }); // volleyball's
 courtNet(into, { wide: 10, high: 1.1, deep: 1.05, broad: 0.2 }); // stretched across a stream to catch what comes down it
 wallBars(into, { bays: 6 });
 ```
+
+## A horn heard from the landing, a bell from the tram, music from who plays it
+
+`createSoundPlaces` of `runtime/sound/sound-places.js`. What sounds where in a place, how often and at which hours: a ship's horn at its landing, a bell at its stop, a player on his stool, glasses at the café tables. Each is a row of data; one that moves gives its place anew each time.
+
+```js
+import { createSoundPlaces } from 'roamwright/runtime/sound/sound-places.js';
+import { createSoundscape } from 'roamwright/runtime/sound/soundscape.js';
+
+const sound = createSoundscape({ host: {}, listenerAt: () => camera.position }),
+  tram = { position: [4, 2, 9], speed: 3 };
+const places = createSoundPlaces([
+  { voice: 'shipHorn', with: { pitch: 120 }, at: [104, 8, 452], every: [70, 140], heard: 900 }, // one place
+  { voice: 'gull', at: [[-40, 6, 420], [60, 8, 440]], every: [3, 9], hours: [6, 20] }, // any one of several, by day
+  { voice: 'bell', at: () => tram.position, every: [20, 40], when: () => tram.speed > 0 }, // where it is just now
+]);
+places.play(sound, sky.getHour()); // each frame, or as `also` of `createWorldSound`
+```
+
+**Gives back:** `play`, a few times a second while the soundscape sounds. **Shown by:** [istanbul-today/sounds.js](../../examples/istanbul-today/sounds.js).
 
 ## A horse's tail, a tassel or a plume of hair that hangs from something
 
@@ -3831,7 +3870,7 @@ const viewport = createViewportSizer({ renderer, width: () => innerWidth, height
 viewport.resize();
 ```
 
-**Gives back:** `drawnSize` gives the picture's size, pixels. **Shown by:** [istanbul-today/world.js](../../examples/istanbul-today/world.js).
+**Gives back:** `drawnSize` gives the picture's size, pixels.
 
 ## A picture that keeps its frame rate on every device
 
@@ -5788,9 +5827,9 @@ console.log(way.down > 1); // true: half a second into its fall
 
 **Gives back:** `at`: how far it has gone out over the edge, how far down, and how far it has turned over, so long after it is let go; `falls`: when it leaves the edge.
 
-## A waiter with a tray, a street seller or a street musician among a town's people
+## A waiter with a tray, a street seller, a street musician or an angler among a town's people
 
-`tradesOf` of `geometry/people/street-trades.js`. Those whose work is in the streets of today, as looks beside the everyday ones (looks-today.js): a waiter with a tray, sellers in their aprons' colours, a player with a long-necked lute, one in a cap and one in a scarf. They are met only where a world puts them, by the part they have there: a seat whose `role` is `serve`, `sell` or `play` (`createOpenWalkers`' `seats`).
+`tradesOf` of `geometry/people/street-trades.js`. Those whose work is in the streets of today, as looks beside the everyday ones (looks-today.js): a waiter with a tray, sellers in their aprons' colours, a player with a long-necked lute, one in a cap and one in a scarf, and anglers with their rods. They are met only where a world puts them, by the part they have there: a seat whose `role` is `serve`, `sell`, `play` or `fish` (`createOpenWalkers`' `seats`).
 
 ```js
 import { tradesOf } from 'roamwright/geometry/people/street-trades.js';
@@ -7854,7 +7893,7 @@ const marks = roadMarks([
 const ground = layGround({ heightAt: () => 0, rect: { x0: -8, z0: -8, x1: 24, z1: 96 }, areas: marks, base: { surface: 'asphalt', colour: 0x4a4a4c } });
 ```
 
-**Gives back:** Areas for `layGround`; they come after the road's and the pavement's own, which they lie on. **Shown by:** [bilkent/ground.js](../../examples/bilkent/ground.js), [times-square/ground.js](../../examples/times-square/ground.js).
+**Gives back:** Areas for `layGround`; they come after the road's and the pavement's own, which they lie on. **Shown by:** [bilkent/ground.js](../../examples/bilkent/ground.js), [istanbul-today/streets.js](../../examples/istanbul-today/streets.js).
 
 ## Meat for many, cooked over an open fire
 
@@ -8455,6 +8494,21 @@ import { GeometryBuilder } from 'roamwright';
 import { pairOfScales } from 'roamwright/geometry/props/scales-part.js';
 
 const { pans } = pairOfScales(new GeometryBuilder(), { high: 0.5, tips: 0.12, metal: 0xb49658 }); // `pans[0]` is the lower one
+```
+
+## Scooters and motorbikes parked along a street
+
+`layScooter` of `geometry/towns/scooter.js`. Small motorcycles as they stand at every kerb of a southern town: a scooter with its shield, a courier's with his box, a motorbike. One is a form of a few numbers, built about its frame's origin with its nose along the frame, leaning on its stand. Worker-safe.
+
+```js
+import { CityFaces } from 'roamwright/geometry/builder/city-surface.js';
+import { SCOOTERS, layScooter } from 'roamwright/geometry/towns/scooter.js';
+
+const faces = new CityFaces();
+faces.place({ x: 4, y: 0, z: 2, ax: 1, az: 0, nx: 0, nz: 1 });
+layScooter(faces, SCOOTERS.scooter);
+layScooter(faces, { ...SCOOTERS.courier, paint: 0x2f6f9a });
+layScooter(faces, SCOOTERS.motorbike);
 ```
 
 ## Scree, grit and pebbles on a rock, seen from near by only
@@ -9110,7 +9164,7 @@ buildGarland(faces, { ...span, hangs: 'none', sag: 0.15, thick: 0.012 }); // a w
 buildGarland(faces, { from: [0, 0.95, 4], to: [2, 0.95, 4], hangs: 'none', sag: 0.22, thick: 0.022, line: 0x7a1f28, posts: 0.95 }); // a rope for a queue
 ```
 
-**Shown by:** [istanbul-today/square.js](../../examples/istanbul-today/square.js), [istanbul-today/world.js](../../examples/istanbul-today/world.js).
+**Shown by:** [istanbul-today/quay.js](../../examples/istanbul-today/quay.js), [istanbul-today/square.js](../../examples/istanbul-today/square.js).
 
 ## Tables and chairs of a cafe on a pavement, a terrace or a square
 
@@ -9127,7 +9181,7 @@ buildTableSet(faces, { x: 6, y: 0, z: 0, size: 0.55, height: 0.46, seats: 3, cha
 const seats = tableSeats({ x: 0, y: 0, z: 0 }); // [{ x, y, z, yaw }, ...]
 ```
 
-**Gives back:** One a chair; none at a stool, which is too low for the pose. **Shown by:** [istanbul-today/square.js](../../examples/istanbul-today/square.js), [times-square/crowd.js](../../examples/times-square/crowd.js).
+**Gives back:** One a chair. At a low stool one sits as on a step (`role: 'ground'`), the feet `perch` metres lower than the stool. **Shown by:** [istanbul-today/quay.js](../../examples/istanbul-today/quay.js), [istanbul-today/square.js](../../examples/istanbul-today/square.js).
 
 ## Tall grass that does not hide a film's people
 
@@ -10338,6 +10392,21 @@ ride(); // each frame, after her matrix was set
 
 **Gives back:** The group to fill, and what says that the matrix is another.
 
+## Things set or strewn along a quay, a road or a wall
+
+`placesBeside` of `geometry/towns/beside-line.js`. Places beside a line: along a quay, a road or a wall, one every so many metres, each looking over the line; and things strewn there by chance. For `things` of a planned quarter, birds on an edge, lamps, boats. Worker-safe.
+
+```js
+import { placesBeside, strewBeside } from 'roamwright/geometry/towns/beside-line.js';
+
+const kerb = [[0, 9], [40, 9], [60, 14]];
+placesBeside([[0, 0], [60, 0]], 3, 9); // seats every 9 m, 3 m behind a quay's edge
+strewBeside([[0, 0], [60, 0]], { kind: 'nets', every: 10, back: [1.4, 4.5], seed: 3 }); // rows for `planMappedQuarter({ things })`
+strewBeside(kerb, { kind: 'bags', every: 14, back: [0.4, 0.6], turns: 0.2, taken: 0.4, seed: 8 });
+```
+
+**Gives back:** `[x, z, yaw]` of each: it looks over the line. **Shown by:** [istanbul-today/birds.js](../../examples/istanbul-today/birds.js), [istanbul-today/quay.js](../../examples/istanbul-today/quay.js).
+
 ## Things strewn at random that must not lie on each other
 
 `placesApart` of `math/plane/apart.js`. Places by chance over a rectangle, none nearer another than it is told: wrecks over a battlefield, tents about a well, trees of an orchard gone wild.
@@ -10834,7 +10903,7 @@ const glassUniforms = cityGlassUniforms(cityUniforms(), texture), // the sky the
 glassUniforms.uAwake.value = awakeAt(21.5); // how many rooms are alight at half past nine
 ```
 
-**Gives back:** The share of rooms alight at home, then in offices, 0 to 1: homes fill towards evening and go to bed round midnight, offices empty as they do, but for who works late and who cleans; before the sun is up the first are at breakfast, and the offices fill after them. **Shown by:** [istanbul-today/air.js](../../examples/istanbul-today/air.js), [istanbul-today/world.js](../../examples/istanbul-today/world.js).
+**Gives back:** The share of rooms alight at home, then in offices, 0 to 1: homes fill towards evening and go to bed round midnight, offices empty as they do, but for who works late and who cleans; before the sun is up the first are at breakfast, and the offices fill after them. **Shown by:** [istanbul-today/world.js](../../examples/istanbul-today/world.js), [modern-town/world.js](../../examples/modern-town/world.js).
 
 ## Winged monkeys, or an ape with a bat's wings
 

@@ -22,8 +22,8 @@ const STANDING = [
   { kind: 'floodlight', to: [STATUE.x, STATUE.z], at: '-31.7,26.9 -28.9,26.9 -31.7,29.6 -28.9,29.6' },
   { kind: 'planter', poles: 2, balls: 3, colour: TRAVERTINE, solid: [1.7, 0.8, 1.1], at: '-45.3,52.6 -16.6,53.4' },
   { kind: 'postBin', to: 'pool', at: '-38.4,25.6 -19.4,26.3 -48.2,31.4 -41.2,43.6 -21,43.4 -48.6,45.4 -35.2,73.8 -29.8,88 -13.2,194.6 -36.2,2.6' },
-  { kind: 'board', to: [-40, 22], papers: 11, at: '-51.2,19.4' },
-  { kind: 'board', to: [-20, 70], papers: 7, wide: 1.2, at: '-13.6,62.6' },
+  { kind: 'noticeBoard', to: [-40, 22], papers: 11, at: '-51.2,19.4' },
+  { kind: 'noticeBoard', to: [-20, 70], papers: 7, wide: 1.2, at: '-13.6,62.6' },
   { kind: 'pillar', posters: 16, at: '-12.2,17.6', solid: [0.6, 0.6, 3] },
   { kind: 'bicycles', at: '-12.6,22.6 -51.4,38.6' },
   { kind: 'bollard', at: '-46,12.6 -43,12.5 -18,12.2 -15,12.2' },
@@ -51,7 +51,7 @@ export const BENCHES = readMapLine(POINTS.benches).map(([x, z]) => {
 });
 
 // how far from the middle of a thing people keep, metres
-const KEPT_FROM = { globe: 0.45, bowl: 0.45, floodlight: 0.45, planter: 2.1, postBin: 0.6, board: 1, pillar: 0.9, bicycles: 1.4, bollard: 0.4, hydrant: 0.5, cabinet: 0.9 }; // prettier-ignore
+const KEPT_FROM = { globe: 0.45, bowl: 0.45, floodlight: 0.45, planter: 2.1, postBin: 0.6, noticeBoard: 1, pillar: 0.9, bicycles: 1.4, bollard: 0.4, hydrant: 0.5, cabinet: 0.9 }; // prettier-ignore
 /** What stands on the paving that people walk round: `r` metres about each. */
 export const ROUNDED = [
   ...STANDING.flatMap(({ kind, at }) => readMapLine(at).map(([x, z]) => ({ x, z, r: KEPT_FROM[kind] }))),
