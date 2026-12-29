@@ -1,5 +1,6 @@
 /** Where one can stand and what is in the way: floors, decks, walls and houses as solids, and ways round them: what `roamwright` gives of them. @module */
 
+export { addDrawn } from './drawn-solids.js';
 export { floodFloor } from './floor-flood.js';
 export { belongsInAir, createSpaces, isFlyableSpace, resolveFlightCeiling, resolveFlightEnvelope, spaceFlightExtent } from './spaces.js';
 export { RELIEF_CELL, createReliefField } from './flight-relief.js';
