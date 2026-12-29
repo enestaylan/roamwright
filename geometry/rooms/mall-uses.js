@@ -24,7 +24,16 @@ const STEP = 1.95, // metres from one wall shelf to the next
   wallRun = (told, more) => [along('displayShelves', 'left', told, more), along('displayShelves', 'right', told, more)],
   tall = { high: 2.2, shelves: 6, wide: 1.8, deep: 0.32 },
   pay = (at = 0.5, off = 1) => ({ thing: 'shopCounter', against: 'back', along: at, off }),
-  plant = { thing: 'pottedPlant', against: 'back', along: 0.03 };
+  plant = { thing: 'pottedPlant', against: 'back', along: 0.03 },
+  // large pictures over what stands along a wall
+  pictures = (against, up = 2.45, every = 3.6) => ({
+    thing: 'framedPicture',
+    against,
+    along: 0.5,
+    every,
+    up,
+    told: { wide: 1.6, high: 1.05 },
+  });
 
 /**
  * What stands in each kind of shop, what matters most first: the counter one pays at, what covers the walls, what stands free in the middle.
@@ -41,19 +50,24 @@ export const MALL_USES = {
     { thing: 'dressForm', against: 'front', along: 0.88, off: 0.5, told: { coat: 0x8a3a34 } },
     along('clothesRail', 'left', { wide: 1.7, wall: true, high: 1.7 }, { every: 1.9 }),
     along('clothesRail', 'right', { wide: 1.7, wall: true, high: 1.7 }, { every: 1.9 }),
-    { thing: 'clothesRail', along: [0.5, 0.5], rows: [3, 3], beside: 0.9, aisle: 1.3 },
+    along('displayShelves', 'back', { ...tall, high: 2, goods: 'folded' }),
+    ...['left', 'right', 'back'].map(side => pictures(side)),
+    { thing: 'table', along: [0.5, 0.78], rows: [3, 1], beside: 2.2, told: { wide: 1.5, deep: 0.8, high: 0.7, wood: 0xc9a77a }, bears: [['foldedCloth', -0.5, 0], ['foldedCloth', 0.1, 0.2], ['foldedCloth', 0.6, -0.1]] }, // prettier-ignore
+    { thing: 'clothesRail', along: [0.5, 0.42], rows: [5, 4], beside: 0.9, aisle: 1.3 },
   ],
   shoeShop: [
     pay(0.15),
     ...wallRun({ ...tall, goods: 'shoes' }),
     along('displayShelves', 'back', { ...tall, goods: 'shoes' }),
-    { thing: 'paddedBench', along: [0.5, 0.42], rows: [1, 2], aisle: 2.2 },
+    ...['left', 'right'].map(side => pictures(side)),
+    { thing: 'paddedBench', along: [0.5, 0.42], rows: [2, 2], beside: 2.4, aisle: 2.2 },
     { thing: 'displayShelves', along: [0.5, 0.85], told: { sides: 2, high: 1.1, shelves: 3, wide: 1.6, goods: 'shoes' } },
   ],
   chemistShop: [
     { thing: 'shopCounter', against: 'back', along: 0.5, off: 1.3, told: { wide: 2.6 } },
     along('displayShelves', 'back', { ...tall, goods: ['boxes', 'bottles'] }),
     ...wallRun({ ...tall, goods: ['boxes', 'bottles'] }),
+    pictures('back'),
     {
       thing: 'displayShelves',
       along: [0.5, 0.75],
@@ -66,7 +80,8 @@ export const MALL_USES = {
     { thing: 'shopCounter', against: 'back', along: 0.5, off: 1 },
     along('showcase', 'left', undefined, { every: 1.7 }),
     along('showcase', 'right', undefined, { every: 1.7 }),
-    { thing: 'glassCase', along: [0.5, 0.6], rows: [2, 2], beside: 1.2, aisle: 1.3 },
+    ...['left', 'right', 'back'].map(side => pictures(side)),
+    { thing: 'glassCase', along: [0.5, 0.55], rows: [2, 3], beside: 1.2, aisle: 1.3 },
   ],
   spectacleShop: [
     { thing: 'officeDesk', against: 'back', along: 0.5, off: 1, seats: 'swivelChair', sides: 1, bears: [['monitor', -0.4, 0]] },
@@ -92,6 +107,7 @@ export const MALL_USES = {
     },
     ...wallRun({ ...tall, goods: 'boxes' }),
     { thing: 'wallScreen', against: 'back', along: 0.5, up: 1.7 },
+    ...['left', 'right'].map(side => pictures(side)),
   ],
   toyShop: [
     pay(0.15),
@@ -105,6 +121,7 @@ export const MALL_USES = {
       aisle: 1.4,
       told: { sides: 2, high: 1.35, shelves: 4, wide: 1.8, goods: ['boxes', 'books'] },
     },
+    ...['left', 'right', 'back'].map(side => pictures(side)),
   ],
   homeShop: [
     pay(0.12),
@@ -119,6 +136,7 @@ export const MALL_USES = {
       told: { wide: 1.6, deep: 0.9 },
       left: { many: 4, of: [['bowl'], ['jug'], ['dish'], ['cup'], ['decanter']] },
     },
+    ...['left', 'right', 'back'].map(side => pictures(side)),
   ],
   hairdresser: [
     along('wallMirror', 'left', { wide: 1, high: 1.3 }, { every: 1.6, up: 0.8 }),
@@ -128,7 +146,6 @@ export const MALL_USES = {
     { thing: 'shopCounter', against: 'right', along: 0.25, off: 0.9 },
     plant,
   ],
-  // sold over a counter that closes the front, eaten elsewhere
   // a whole storey of clothes: rails in two fields, folded and hung goods along every wall
   departmentStore: [
     pay(0.5, 0.9),
@@ -139,6 +156,7 @@ export const MALL_USES = {
     along('displayShelves', 'left', { ...tall, goods: 'folded' }),
     along('displayShelves', 'right', { ...tall, goods: ['folded', 'shoes'] }),
     along('displayShelves', 'back', { ...tall, goods: 'folded' }),
+    ...['left', 'right', 'back'].map(side => pictures(side, 2.6, 4)),
   ],
   // tables laid as at home, beds in rows, cases and chests along the walls
   furnitureShop: [
@@ -151,23 +169,28 @@ export const MALL_USES = {
     { thing: 'bookcase', against: 'left', along: 0.5, every: 2.2 },
     { thing: 'chestOfDrawers', against: 'right', along: 0.5, every: 1.9 },
     { thing: 'tubChair', against: 'back', along: 0.5, every: 1.4 },
+    ...['left', 'right', 'back'].map(side => pictures(side, 2.2, 3)),
   ],
   // the tables before a row of food counters, somewhat askew, a tray left here and there
   foodCourt: [
     {
       ...{
-        thing: 'table',
-        along: [0.5, 0.5],
-        rows: [4, 6],
-        beside: 2.1,
+        thing: 'footTable',
+        along: [0.5, 0.45],
+        rows: [7, 9],
+        beside: 1.9,
         aisle: 1.5,
         askew: 0.35,
-        told: { wide: 1.3, deep: 0.75, wood: 0xcdb28a },
+        joined: 0.5,
+        told: { wide: 0.85, round: false },
       },
-      ...{ seats: ['chair', { wood: 0x3a3634 }], sides: 2, laid: 0.3 },
-      bears: [['mealTray', -0.45, 0.3], ['mealTray', 0.45, -0.3, { yaw: Math.PI }], ['napkinBox', 0, 0]], // prettier-ignore
+      ...{ seats: 'shellChair', sides: 2, laid: 0.3 },
+      bears: [['mealTray', 0, 0.45], ['mealTray', 0, -0.45, { yaw: Math.PI }], ['napkinBox', 0, 0]], // prettier-ignore
     },
+    ...['left', 'right', 'back', 'front'].map(side => pictures(side, 1.7, 3.4)),
+    ...['left', 'right'].map(side => ({ thing: 'plantedWall', against: side, along: 0.5, every: 5.2 })),
   ],
+  // sold over a counter that closes the front, eaten elsewhere
   foodCounter: [
     { thing: 'warmCounter', against: 'front', along: 0.3, off: 0.45 },
     { thing: 'coldCounter', against: 'front', next: 0 },

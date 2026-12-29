@@ -86,7 +86,7 @@ const west = [
     band: { band: 0x5a3a8a },
     words: { text: 'EV  OYUNCAK' },
   },
-  { thing: 'displayShelves', wide: 1.8, high: 2.2, shelves: 6, places: [34.4, 36.3, 38.2, 40.1, 42].map(z => [26.55, z, EAST]), goods: [WARES.home.boxes, WARES.toys.boxes, WARES.home.bottles] }, // prettier-ignore
+  { thing: 'displayShelves', wide: 1.8, high: 2.2, shelves: 6, places: [34.4, 36.3, 38.2, 40.1, 42].map(z => [26.55, z, EAST]), goods: [WARES.home.boxes, WARES.toys.boxes, WARES.home.bottles].flat() }, // prettier-ignore
   ...[
     [31, 35.2, PILED.biscuits],
     [35.2, 35.2, PILED.tea],
@@ -95,7 +95,7 @@ const west = [
     [31, 43.4, PILED.crisps],
     [43.6, 43.4, PILED.paper],
   ].map(([x, z, goods]) => ({ thing: 'palletPile', places: [[x, z, 0]], goods: { goods } })),
-  { thing: 'displayShelves', wide: 1.8, high: 1.5, sides: 2, places: [[31, 39.4, 0], [35.2, 39.4, 0], [39.4, 39.4, 0], [43.6, 39.4, 0]], goods: [WARES.toys.boxes, WARES.home.boxes] }, // prettier-ignore
+  { thing: 'displayShelves', wide: 1.8, high: 1.5, sides: 2, places: [[31, 39.4, 0], [35.2, 39.4, 0], [39.4, 39.4, 0], [43.6, 39.4, 0]], goods: [WARES.toys.boxes, WARES.home.boxes].flat() }, // prettier-ignore
   { thing: 'clothesRail', places: [[35.2, 43.4, 0], [39.4, 43.4, 0]] }, // prettier-ignore
   poster(31, 22.5, 'ELMA', '34,90'),
   poster(35.2, 22.5, 'DOMATES', '29,90'),
@@ -115,9 +115,39 @@ const front = [
   { thing: 'trolleyRow', places: [[28.2, 61, EAST], [28.2, 63.4, EAST], [28.2, 65.8, EAST]] }, // prettier-ignore
   { thing: 'handBaskets', places: [[39.8, 58.6, 0], [40.6, 58.6, 0]] }, // prettier-ignore
   { thing: 'receptionDesk', places: [[104.4, 65, WEST]] },
-  { thing: 'palletPile', places: [[44, 60, 0]], goods: { goods: PILED.water } },
-  { thing: 'palletPile', places: [[46.4, 60, 0]], goods: { goods: PILED.tea } },
-  { thing: 'table', wide: 1.8, deep: 0.7, places: [58, 74, 82].map(x => [x, 60.6, 0]) },
+  { thing: 'steelTable', wide: 1.8, deep: 0.6, places: [55.7, 71.3, 86.9].map(x => [x, 60.2, 0]) },
+  // before the glass towards the hall: benches between plants, bins, and what is left of an offer
+  { thing: 'paddedBench', wide: 1.8, places: [55, 59, 72, 76, 81, 85, 98].map(x => [x, 66.6, 0]) },
+  { thing: 'pottedPlant', places: [53.4, 57, 60.6, 70.4, 74, 77.6, 83, 86.8, 96.4, 99.6].map(x => [x, 66.8]) },
+  { thing: 'sortingBins', places: [62.4, 88.8].map(x => [x, 66.8, Math.PI]) },
+  { thing: 'coolingBox', places: [[79, 66.9, Math.PI]] },
+  { thing: 'palletPile', places: [44, 73].map(x => [x, 63.9, 0]), goods: { goods: PILED.water } },
+  { thing: 'palletPile', places: [46.4, 84].map(x => [x, 63.9, 0]), goods: { goods: PILED.tea } },
+  // on the way in: plants for sale, and the week's offers
+  {
+    thing: 'departmentBand',
+    y: 3.1,
+    wide: 8,
+    places: [[WALL.west + 0.02, 52.4, EAST]],
+    band: { band: 0x3f7a3a },
+    words: { text: 'ÇİÇEK' },
+  },
+  {
+    thing: 'pottedPlant',
+    places: [27.2, 28.2, 29.2].flatMap((x, i) => [49.8, 51, 52.2, 53.4, 54.6].map(z => [x + (z % 1) * 0.2, z + i * 0.14])),
+  },
+  { thing: 'plantTub', places: [50.4, 52.4, 54.4].map(z => [30.4, z]) },
+  ...[
+    [37.4, 50.6, PILED.powder],
+    [40.4, 50.6, PILED.biscuits],
+    [43.4, 50.6, PILED.paper],
+    [46.4, 50.6, PILED.crisps],
+    [37.4, 53.8, PILED.water],
+    [43.4, 53.8, PILED.tea],
+  ].map(([x, z, goods]) => ({ thing: 'palletPile', places: [[x, z, 0]], goods: { goods } })),
+  { thing: 'displayShelves', wide: 1.8, high: 1.5, sides: 2, places: [[40.4, 53.8, 0], [46.4, 53.8, 0]], goods: [WARES.home.boxes, WARES.toys.boxes].flat() }, // prettier-ignore
+  poster(37.4, 50.6, 'DETERJAN', '149,00'),
+  poster(43.4, 50.6, 'HAVLU KAĞIT', '99,90'),
   { thing: 'aisleBoard', y: 6, drop: 2.4, wide: 3, places: [[75.5, 51.4, 0]], words: { text: 'KASALAR' }, board: { color: 0xb3262b } },
   { thing: 'aisleBoard', y: 6, drop: 2.4, wide: 3, places: [[33.4, 58, 0]], words: { text: 'GİRİŞ' }, board: { color: GREEN } },
 ];
@@ -128,12 +158,13 @@ const THINGS = [...shelves.things, ...counters, ...cold, ...west, ...tills.thing
 export const market = openHall({
   ...{ name: 'market', x: [48.65, 79.65], z: [30.75, 49.2], things: THINGS },
   floor: { surface: 'tile', colour: 0xd6d5cf, wear: 0.25 },
-  wall: { surface: 'paint', colour: 0xe4e4de, wear: 0.15, dado: { high: 1.1, surface: 'paint', colour: 0xb9c4bb, wear: 0.3 } },
+  wall: { surface: 'paint', colour: 0xe4e4de, wear: 0.15, dado: { high: 1.1, surface: 'tile', colour: 0xb9c4bb, wear: 0.05 } },
   ceiling: { surface: 'paint', colour: 0xd2d3d0 },
   lamps: { every: 4.6, power: 1 },
   columns: [
-    ...[14.4, 47.3].flatMap(z => [48.65, 64.15, 79.65, 95.15].map(x => [x, z])),
-    ...[58.4].flatMap(z => [64.6, 80.2, 95.8].map(x => [x, z])),
+    // in the lines of the shelves, at their ends, and behind the tills between two of them
+    ...[15.9, 45.6].flatMap(z => [0, 5, 10, 14].map(i => [FIRST + PITCH * i, z])),
+    ...[63.8, 79.4, 95].map(x => [x, 58.4]),
   ],
   column: { wide: 0.5, colour: 0xd9dad6 },
 });

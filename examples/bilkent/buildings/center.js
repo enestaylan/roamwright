@@ -21,11 +21,11 @@ const HEIGHT = 6,
   [STORES, MARKET_END, STATION] = [26.4, 106, 176];
 
 const CREAM = { surface: 'granite', colour: 0xd8cfc0, wear: 0.2 },
-  BANDS = { ...CREAM, stripes: { surface: 'granite', colour: 0x54575a, wide: [1.1, 1.1], along: 'z' } },
+  BANDS = { ...CREAM, stripes: { surface: 'granite', colour: 0x8f8b84, wide: [2.1, 0.7], along: 'z' } },
   // cream and grey bands across the way one walks, light panels, and a dark slab behind the open ceiling
   WALK = {
     ...{ floor: BANDS, wall: { surface: 'paint', colour: 0xd9d9d5, wear: 0.15 } },
-    ...{ ceiling: { surface: 'paint', colour: 0x3a3c3e }, lamps: { every: 4.8, power: 0.65 }, dressing: null },
+    ...{ ceiling: { surface: 'paint', colour: 0x3a3c3e }, lamps: { every: 4.2, power: 0.95 }, dressing: null },
   },
   store = (name, more) => ({ name, dressing: null, lamps: null, ...more }),
   between = (at, parts) => ({ cut: 'x', at, parts });
@@ -217,11 +217,11 @@ export const middle = [115, 77];
 
 /** Where to stand for a look at each part of the house, for its page (`building.html?name=center`). */
 export const views = [
-  { name: 'tills', eye: [73, eye, 66], look: [66, 1.2, 50] },
+  { name: 'tills', eye: [70.5, eye, 62.6], look: [58, 1.1, 53] },
   { name: 'market', eye: [34, eye, 62], look: [38, 1.4, 30] },
   { name: 'fruit', eye: [29.4, eye, 31.6], look: [36, 0.8, 21] },
   { name: 'aisle', eye: [57.95, eye, 46.6], look: [57.95, 1.3, 30] },
-  { name: 'counters', eye: [50, eye, 15.4], look: [36, 1.2, 10.4] },
+  { name: 'counters', eye: [47, eye, 14.6], look: [34, 1.2, 10] },
   { name: 'cold', eye: [66, eye, 13], look: [84, 1.1, 8.6] },
   { name: 'freezers', eye: [102.4, eye, 45], look: [103, 1, 24] },
   { name: 'street', eye: [110, eye, 74.4], look: [80, 2, 72.4] },
@@ -229,6 +229,9 @@ export const views = [
   { name: 'food', eye: [30, eye, 81], look: [8, 1.4, 98] },
   { name: 'new walk', eye: [112, eye, 41.6], look: [150, 2, 40] },
   { name: 'glass walk', eye: [66, eye, 99.6], look: [96, 2.2, 99] },
+  { name: 'coat shop', eye: [110, eye, 35.2], look: [124, 1.5, 24] },
+  { name: 'toy shop', eye: [101, eye, 80], look: [96, 1.3, 91] },
+  { name: 'bookshop', eye: [88, eye, 80], look: [82, 1.3, 91] },
   { name: 'cafe', eye: [76, eye, 104], look: [90, 1.2, 118] },
   { name: 'department store', eye: [51, eye, 113.4], look: [24, 1.2, 128] },
   { name: 'way in', eye: [57.6, eye, 113], look: [57.6, 2, 84] },

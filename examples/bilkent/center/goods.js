@@ -77,6 +77,9 @@ export const LABELS = {
   cream: say('NİLÜFER', 'el kremi', 0xf8f0ea, 0x8a4a5a, 0xd89aa8, 'drop', 'band'),
   toy: say('FIRFIR', '3+ yaş', 0xf2c21e, 0xb0201c, 0x2a7ac0, 'star', 'halves'),
   puzzle: say('FIRFIR', '500 parça', 0x3a9ac0, 0xffffff, 0xf0a81e, 'hill', 'halves'),
+  blocks: say('TAKTAK', '120 parça', 0xc4261d, 0xffffff, 0xf2c21e, 'round', 'oval'),
+  bear: say('Ponpon', 'yumuşacık', 0xf6d6dc, 0x7a2a4a, 0xc85a7a, 'round', 'band'),
+  train: say('RAYLI', 'tren takımı', 0x2f6a4a, 0xfff3d6, 0xe0a83a, 'star', 'halves'),
   phone: say('TELLİ', 'S-7', 0xf4f4f4, 0x1c1c20, 0x8a8f98, 'round', 'band'),
   // fresh
   bream: { fish: [0x5f6d78, 0xdfe4e4, 0x3c4850] },
@@ -187,7 +190,13 @@ export const FRESH = {
 /** What stands in the shops in place of the engine's plain boxes, bottles and clothes (`stockedWith`). */
 export const WARES = {
   chemist: { boxes: on('carton', [0.06, 0.11], [0.09, 0.14], 0.05, ['pills', 'cream', 'paste2'], { gloss: 0.4 }), bottles: bottles(['shampoo', 'cologne'], 0xe4dcec, 0xffffff, 0.19) }, // prettier-ignore
-  toys: { boxes: boxes('toy', 'puzzle') },
+  toys: {
+    boxes: [
+      boxes('toy', 'blocks', 'train'),
+      on('carton', [0.24, 0.34], [0.2, 0.27], 0.12, ['bear', 'puzzle', 'blocks'], { gloss: 0.4 }),
+      boxes('puzzle', 'bear'),
+    ],
+  },
   phones: { boxes: on('carton', 0.09, 0.17, 0.05, ['phone'], { gloss: 0.4 }) },
   home: { boxes: boxes('powder', 'towel'), bottles: bottles(['cologne', 'dishes'], 0xd8dc9a, 0xffffff, 0.22) },
 };
