@@ -44,7 +44,7 @@ export function todayJobs() {
   };
 }
 
-const FIRST = 4, // how many of the next the first body or head on a worker costs
+const FIRST = 6, // how many of the next the first body or head on a worker costs
   STAY = 2; // how many workers that have made people stay when the pool rests: whoever comes near a visitor who stood a while is not met by the first of a new one
 
 /**
