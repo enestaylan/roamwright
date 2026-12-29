@@ -256,6 +256,28 @@ test('the papers of a notice board stay within its frame, and more of them hang 
   );
 });
 
+test('charcoal, still life and architectural studies stay on the paper in either orientation', () => {
+  for (const shows of ['figure', 'stillLife', 'elevation', 'axonometric', 'plan']) {
+    const drawings = new Set();
+    for (let seed = 0; seed < 12; seed++) {
+      const into = new GB(),
+        lies = seed % 2 === 1,
+        wide = lies ? 0.84 : 0.42,
+        high = lies ? 0.59 : 0.6;
+      drawnSheet(into, { shows, wide, high, lies, seed, inks: [0x303032], curls: 0 });
+      const { low, high: top } = boundsOf(into);
+      assert.ok(low[0] >= -wide / 2 - 1e-5 && top[0] <= wide / 2 + 1e-5, shows);
+      const along = lies ? 2 : 1,
+        out = lies ? 1 : 2,
+        foot = lies ? -high / 2 : 0;
+      assert.ok(low[along] >= foot - 1e-5 && top[along] <= foot + high + 1e-5, shows);
+      assert.ok(top[out] > 0.002 && top[out] < 0.0075, shows);
+      drawings.add(into.build().getAttribute('position').array.join());
+    }
+    assert.equal(drawings.size, 12, shows);
+  }
+});
+
 test('each kind of sheet draws something, none past its paper', () => {
   for (const shows of SHEET_SHOWS)
     for (const seed of [1, 2, 3]) {

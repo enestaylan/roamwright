@@ -1903,6 +1903,9 @@ import { drawnSheet } from 'roamwright/geometry/props/drawn-sheet.js';
 
 drawnSheet(into, { wide: 0.84, high: 0.59, shows: 'plan' }); // pinned to a wall, its lower edge at the joint
 drawnSheet(into, { wide: 0.6, high: 0.8, shows: 'fields', paper: 0xd8c7a0, inks: [0x8a3b2a, 0x274a5e, 0xd09a3a], lies: true });
+drawnSheet(into, { shows: 'figure', artSeed: 7, inks: [0x4b4040] }); // a charcoal study
+drawnSheet(into, { wide: 0.9, high: 0.6, shows: ['elevation', 'axonometric'], lies: true }); // at a drawing office
+drawnSheet(into, { shows: 'stillLife', paper: 0xe2d7c3, inks: [0x503a29, 0xc88a4c, 0x887459] }); // a kitchen print
 drawnSheet(into, { text: 'Chess club\nThursday 17.30\nroom 104', paper: 0xf2e39a }); // a notice, its first row the largest
 ```
 

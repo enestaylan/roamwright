@@ -248,6 +248,7 @@ export default {
   ],
   style: {
     ...STUDIOS,
+    things: { artSeed: 2 },
     floor: LINO,
     wall: {
       surface: 'paint',

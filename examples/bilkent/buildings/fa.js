@@ -162,6 +162,7 @@ export default {
   ],
   style: {
     ...GLAZED_STUDIOS,
+    things: { artSeed: 1 },
     floor: LINO,
     wall: {
       surface: 'paint',

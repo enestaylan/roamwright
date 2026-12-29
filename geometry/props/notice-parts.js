@@ -100,6 +100,7 @@ export const noticeBoard = definePart(
         [0.42, 0.594],
       ],
     ], // of the sheets, metres
+    artSeed: drawnSheet.takes.artSeed,
     shows: [['words', 'words', 'poster', 'fields', 'plan']],
     texts: [[]], // notices to be read, rows parted by \n, each on a sheet of its own; the other sheets show something
     papers: [[0xf3f0e6, 0xf3f0e6, 0xf2e39a, 0xbfd9e6, 0xf0c3b4]],
@@ -186,6 +187,7 @@ export const noticeBoard = definePart(
             .makeRotationZ((chance() - 0.5) * 2 * ASKEW),
         );
         const { face } = drawnSheet(into, {
+          artSeed: own.artSeed,
           ...size,
           at: turned,
           bone: own.bone,

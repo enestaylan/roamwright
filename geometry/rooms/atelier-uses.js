@@ -28,10 +28,10 @@ const hung = (shows, wide, high, told = {}) => ({
 const PINNED = [{ thing: 'pinUpWall', off: 0, up: 0.85 }, hung('plan', 0.84, 1.18, SHEET), { thing: 'pinUpWall', off: 0, up: 0.85, told: { wide: 1.6 } }, hung('sketch', 0.6, 0.84, SHEET), hung('poster', 0.7, 1, SHEET)], // prettier-ignore
   PAINTED = [
     hung('fields', 0.9, 1.1, CANVAS),
-    hung('land', 0.8, 0.6, CANVAS),
+    hung(['land', 'stillLife'], 0.8, 0.6, CANVAS),
     hung('fields', 0.5, 0.5, CANVAS),
-    hung('sketch', 0.42, 0.6, SHEET),
-    hung('land', 1.1, 0.8, CANVAS),
+    hung(['sketch', 'figure'], 0.42, 0.6, SHEET),
+    hung(['land', 'stillLife', 'fields'], 1.1, 0.8, CANVAS),
   ],
   // what somebody at work has beside them, and leaves when they go
   MADE = [['modelInMaking'], ['cuttingMat'], ['pencilPot'], ['paperCup'], ['cardModel'], ['papers'], ['clayTools']],

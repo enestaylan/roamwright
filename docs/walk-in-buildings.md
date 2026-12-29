@@ -362,6 +362,11 @@ const style = {
 
 Through a closed door with a `peep` one sees only what the strip shows, so a corridor with forty of them costs little more than one with none.
 
+Give two buildings with the same plan different collections with `style.things: { artSeed: 7 }`. This varies the work in
+a `framedPicture`, on an `easelWithCanvas`, a `draftingTable` or a `drawingPlace`, and on a `noticeBoard` or `pinUpWall`.
+The stands, pins and seats stay put. Give `shows` a subject such as `'figure'` or `'stillLife'`, or a list to choose from
+such as `['plan', 'elevation', 'axonometric']`. For a loose sheet, pass the same options to `drawnSheet`.
+
 For a room lit by its fittings, set `lamps: null` and give the fitting its own light. A row in `things` such as
 `{ thing: 'spotRail', places: [[2, 3, Math.PI / 2]], y: 3, wide: 4, bakedLight: { power: 1.6, range: 7 } }`
 lights the room from each lamp on the track. `bakedLight` takes a joint name (`joint: 'lamps'` by default), a

@@ -257,6 +257,7 @@ export default {
   cellars: 1,
   style: {
     ...GLAZED_STUDIOS,
+    things: { artSeed: 5 },
     floor: BARE,
     // white as everywhere in the house, and grey at the height of elbows, bags and rolled drawings
     wall: {

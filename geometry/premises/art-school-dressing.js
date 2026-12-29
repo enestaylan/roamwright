@@ -60,7 +60,7 @@ export const artSchoolDressing = ({ texts = [], work = true, waiting } = {}) =>
         ]),
     pinned(2.4, { in: 'ways', every: 6 }),
     picture('poster', 0.7, 1, { in: 'ways', every: 6, chance: 0.8, told: SHEET }),
-    picture('land', 0.9, 0.65, { in: 'ways', every: 6.5, chance: 0.8 }),
+    picture(['land', 'stillLife'], 0.9, 0.65, { in: 'ways', every: 6.5, chance: 0.8 }),
     { thing: 'pottedPlant', at: 'corner', in: 'ways', lies: true, beside: 0.02, most: 2, chance: 0.6, told: { wide: 0.5 } },
     { thing: 'wallClock', at: 'wall', in: 'ways', most: 1, up: 2.3, chance: waiting ? 1 : 0.6 },
     // rooms of desks: shelves and what hangs over them
@@ -70,17 +70,17 @@ export const artSchoolDressing = ({ texts = [], work = true, waiting } = {}) =>
     { thing: 'pottedPlant', at: 'corner', in: [...DESKS, ...TAUGHT], lies: true, beside: 0.02, most: 1, chance: 0.6, told: { wide: 0.4 } },
     { thing: 'pegRail', at: 'corner', in: [...DESKS, ...TAUGHT], beside: 0.25, up: 1.65, most: 1, told: { wide: 0.6 } },
     pinned(2, { in: [...DESKS, ...TAUGHT], every: 5, most: 3 }),
-    picture('plan', 0.84, 0.6, { in: [...DESKS, ...TAUGHT], every: 4, chance: 0.7 }),
+    picture(['plan', 'elevation', 'axonometric'], 0.84, 0.6, { in: [...DESKS, ...TAUGHT], every: 4, chance: 0.7 }),
     ...today
       .slice(FIRST)
       .filter(
         ({ bare, thing, in: where }) => !bare && !(waiting && where === 'ways' && (thing === 'extinguisher' || thing === 'wallSocket')),
       ),
     // and wherever a wall is still bare; on the way sooner than in a room
-    picture('sketch', 0.5, 0.7, { in: 'ways', bare: 1.3, chance: 0.6, told: SHEET }),
+    picture(['sketch', 'figure'], 0.5, 0.7, { in: 'ways', bare: 1.3, chance: 0.6, told: SHEET }),
     picture('fields', 0.5, 0.5, { in: 'ways', bare: 1.3 }),
     pinned(1.8, { bare: 3, chance: 0.45 }),
-    picture('sketch', 0.6, 0.84, { bare: 2, chance: 0.5, told: SHEET }),
+    picture(['sketch', 'figure'], 0.6, 0.84, { bare: 2, chance: 0.5, told: SHEET }),
     picture('fields', 0.7, 0.7, { bare: 2 }),
   ].filter(({ thing }) => work || !WORK.includes(thing));
 

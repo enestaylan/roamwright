@@ -27,7 +27,10 @@ export const ATELIER = {
     takesRoom: onWall(2.4, 0.04, 1.4),
     usual: {
       ...{ wide: 2.4, high: 1.4, rim: 0, surface: 0xd5d1c6, full: 0.9, sizes: SHEETS },
-      ...{ shows: ['plan', 'plan', 'sketch', 'fields', 'land', 'poster', 'words'], papers: [0xf5f3ec, 0xf5f3ec, 0xf1ead8, 0xe6e2d6] },
+      ...{
+        shows: ['plan', 'elevation', 'axonometric', 'sketch', 'fields', 'stillLife', 'poster', 'words'],
+        papers: [0xf5f3ec, 0xf5f3ec, 0xf1ead8, 0xe6e2d6],
+      },
     },
     recipe: { board: { part: noticeBoard } },
   },
@@ -47,7 +50,10 @@ export const ATELIER = {
   drawingPlace: {
     title: 'Drafting table with its lamp',
     takesRoom: ({ wide = 1.2, deep = 0.8, high = 0.86 }) => ({ wide, deep, high: high + 0.55 }),
-    recipe: { table: { part: draftingTable }, lamp: { part: armLamp, on: 'table.corner', reach: 0.5, high: 0.42 } },
+    recipe: {
+      table: { part: draftingTable, shows: ['plan', 'elevation', 'axonometric'] },
+      lamp: { part: armLamp, on: 'table.corner', reach: 0.5, high: 0.42 },
+    },
   },
   floorLoom: { title: 'Floor loom', recipe: { loom: { part: floorLoom } } },
   tailorsForm: { title: "Tailor's form", takesRoom: () => ({ wide: 0.5, deep: 0.5, high: 1.8 }), recipe: { form: { part: tailorsForm } } },

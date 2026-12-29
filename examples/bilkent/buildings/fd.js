@@ -163,6 +163,7 @@ export default {
   ],
   style: {
     ...STUDIOS,
+    things: { artSeed: 4 },
     floor: WOOD,
     wall: {
       surface: 'paint',

@@ -13,6 +13,15 @@ import { drawnSheet } from './drawn-sheet.js';
 import { bandSaw, benchVice, columnDrill, kiln, throwingWheel, workBench } from './workshop-parts.js';
 import { onWall } from './spread.js';
 
+// Warm earths, cool glazes and charcoal. The ground of an unfinished painting is still the paper.
+const PAINTS = [
+  [0x53433c, 0xa25b38, 0x7b8070, 0xd4ac73],
+  [0x393a40, 0x925044, 0x566476, 0xcaa475],
+  [0x586171, 0xb38459, 0x394e48, 0xdbc6a2],
+  [0x453e41, 0x967565, 0x6f7160, 0xccb08a],
+  [0x635249, 0xbe943d, 0x4e6671, 0x84a194],
+];
+
 /** @type {Object<string, { title: string, usual?: object, hangs?: boolean, recipe: object }>} By name, as `buildThing` takes them. */
 export const STUDIO = {
   draftingTable: { title: 'Drafting table', recipe: { table: { part: draftingTable } } },
@@ -26,7 +35,15 @@ export const STUDIO = {
     title: 'Studio easel with a canvas',
     recipe: {
       frame: { part: frameEasel },
-      canvas: { part: drawnSheet, on: 'frame.ledge', wide: 0.7, high: 0.88, shows: ['land', 'fields', 'sketch'], curls: 0 },
+      canvas: {
+        part: drawnSheet,
+        on: 'frame.ledge',
+        wide: 0.7,
+        high: 0.88,
+        shows: ['figure', 'stillLife', 'sketch', 'fields', 'figure', 'stillLife', 'land'],
+        inks: PAINTS,
+        curls: 0,
+      },
     },
   },
   backdrop: {

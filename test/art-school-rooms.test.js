@@ -48,6 +48,26 @@ test('its seed makes another of each: no two boards of tools, casts or racks ali
   }
 });
 
+test('an art collection changes the work on a stand, desk, pin board and wall without moving the supports', () => {
+  for (const [thing, joint] of [
+    ['easelWithCanvas', 'frame'],
+    ['drawingPlace', 'table'],
+    ['pinUpWall', 'board'],
+    ['framedPicture', 'picture'],
+  ]) {
+    const show = artSeed => {
+      const into = new GeometryBuilder();
+      const made = buildThing(into, thing, { seed: 43, artSeed });
+      return { where: made[joint], points: into.build().getAttribute('position').array };
+    };
+    const first = show(1),
+      next = show(2);
+    assert.deepEqual(first, show(1), thing);
+    assert.deepEqual(first.where, next.where, thing);
+    assert.notDeepEqual(first.points, next.points, thing);
+  }
+});
+
 test('each studio, small or large, is full, and its seats and tops stand in it', () => {
   for (const use of Object.keys(ATELIER_USES))
     for (const [wide, deep] of [

@@ -43,6 +43,7 @@ export const draftingTable = definePart(
     high: [0.86, 0.3, 1.4, 'm'], // of the board's middle
     tilt: [0.28, 0, 1.4, 'radians'],
     rule: [true],
+    artSeed: drawnSheet.takes.artSeed,
     shows: [['plan']], // what is drawn on its sheet, as `drawnSheet` takes it; null for none
     paper: [0xf4f2ea],
     of: ['iron'], // its frame's stuff; 'wood', trestles of the same shape
@@ -78,6 +79,7 @@ export const draftingTable = definePart(
     const sheet = { wide: Math.min(wide * 0.7, 0.9), high: Math.min(deep * 0.78, 0.62) };
     if (shows)
       drawnSheet(into, {
+        artSeed: own.artSeed,
         ...sheet,
         // it lies on the board: its foot towards whoever draws
         at: face.clone().multiply(new Matrix4().makeRotationX(-Math.PI / 2).setPosition(0, 0.001, sheet.high / 2 - 0.02)),

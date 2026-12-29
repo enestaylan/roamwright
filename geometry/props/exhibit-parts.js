@@ -130,7 +130,8 @@ export const framedPicture = definePart(
     wireDrop: [0, 0, 10, 'm'], // from a rail down to the top of the frame
     wireColor: [0x88847f],
     mount: [0.07, 0, 0.5, 'm'], // the card round the picture
-    shows: [['fields', 'sketch', 'land', 'poster']],
+    artSeed: drawnSheet.takes.artSeed,
+    shows: [['fields', 'sketch', 'land', 'poster', 'stillLife', 'figure']],
     paper: [0xf3f0e6],
     inks: [PALETTES], // the colours of one, or several lists of them of which its seed picks one
   },
@@ -174,6 +175,7 @@ export const framedPicture = definePart(
     const inner = (broad + mount) * 2,
       sheet = { wide: Math.max(0.03, wide - inner), high: Math.max(0.03, high - inner) };
     drawnSheet(into, {
+      artSeed: own.artSeed,
       ...sheet,
       at: standAt(own, [0, -sheet.high / 2, thick * 0.66]).at,
       bone: own.bone,
