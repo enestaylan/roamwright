@@ -7,6 +7,7 @@
  */
 import { barrelSkylight, edgeRail, piercedWall } from './hall-parts.js';
 import { archingLeaves, hangingStems } from './house-plant.js';
+import { wallCreeper } from './wall-creeper.js';
 import { roundStair } from './round-stair.js';
 import { vessel } from './vessel-parts.js';
 
@@ -53,4 +54,5 @@ export const HALL_SHAPES = {
     },
   },
   hangingIvy: { title: 'Ivy over an edge', hangs: true, bars: false, recipe: { ivy: { part: hangingStems } } },
+  climber: { title: 'Creeper up a wall', hangs: true, bars: false, recipe: { green: { part: wallCreeper } } },
 };

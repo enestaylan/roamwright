@@ -201,7 +201,7 @@ style: {
 
 Through a closed door with a `peep` one sees only what the strip shows, so a corridor with forty of them costs little more than one with none.
 
-**Things that belong together** are set down as one by `geometry/rooms/furniture-groups.js`: `lounge`, `studyTables`, `seatedRound`, `porterDesk`, and `coffeeHouse` as a use. Benches along a wall leave a passage to the wall opposite; a potted plant bars the way only by its pot.
+**Things that belong together** are set down as one by `geometry/rooms/furniture-groups.js`: `lounge`, `studyTables`, `seatedRound`, `porterDesk`, and `coffeeHouse` as a use; `terrace` gives tables under parasols before a house, as rows for its `things` and its `parasols`. Benches along a wall leave a passage to the wall opposite; a potted plant bars the way only by its pot.
 
 **A lamp's `light` is a strength** (a small flame's is 0.3), its colour is `tint`: a strength over 200 is refused as a colour set in the wrong place, for it would burn the whole hall white. By day the lamps of a room where no window's light reaches burn on, the others are out.
 

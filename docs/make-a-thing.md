@@ -816,6 +816,7 @@ A kind of yours whose first part has no `wide` and `deep` that are its whole flo
 | `geometry/props/hall-parts.js`       | `piercedWall`, `barrelSkylight`, `edgeRail`                                                                                                    |
 | `geometry/props/round-stair.js`      | `roundStair` (`stepOfRoundStair` tells how high its steps are)                                                                                 |
 | `geometry/props/house-plant.js`      | `archingLeaves`, `hangingStems`                                                                                                                |
+| `geometry/props/wall-creeper.js`     | `wallCreeper`                                                                                                                                  |
 | `geometry/props/screen-parts.js`     | `flatScreen`, `keyPad`, `mouseOnPad`, `laptopBody`, `towerCase`, `deskTelephone`, `projectorBody`, `rollSheet`                                 |
 | `geometry/props/electric-parts.js`   | `lightCase`, `spotCan`, `cordShade`, `litSign`                                                                                                 |
 | `geometry/props/casework-parts.js`   | `doors`, `drawers`                                                                                                                             |

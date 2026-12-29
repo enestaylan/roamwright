@@ -8,7 +8,7 @@
  * ```
  *
  * @level part
- * @need an entrance hall, a foyer or a café furnished with groups of things and not with single ones
+ * @need an entrance hall, a foyer or a coffee house furnished with groups of things and not with single ones
  * @module
  */
 const OAK = 0x9a6b3c,
@@ -59,6 +59,30 @@ export const lounge = (color, ...middles) => [
   { thing: 'cup', y: LOW, places: middles.map(([x, z]) => [x - 0.16, z + 0.14]) },
   ...middles.map(middle => seatedRound('tubChair', middle, 3, 1.02, { cloth: color })),
 ];
+
+/**
+ * Sets tables out of doors before a coffee house, each under a parasol with chairs round it, cups on some of them.
+ *
+ * @param {number[][]} middles The tables' `[x, z]`, metres.
+ * @param {object} [told]
+ * @param {number} [told.y=0] How high the land is there.
+ * @param {number} [told.color] The chairs' colour.
+ * @param {number[]} [told.cloth] The parasols' colours, which go round by panels.
+ * @param {number} [told.reach=1.5] From a parasol's pole to its rim, metres.
+ * @returns {{ things: object[], parasols: object }} Rows for the `things` and for the `parasols` of what stands around a house.
+ */
+export const terrace = (middles, { y = 0, color = 0x6a5a48, cloth = [0xd9692a], reach = 1.5 } = {}) => ({
+  things: [
+    { thing: 'roundTable', wide: 0.9, y, places: middles },
+    {
+      thing: 'cup',
+      y: y + DESK_TOP,
+      places: middles.filter((_, i) => i % 3 !== 1).map(([x, z], i) => [x + (i % 2 ? 0.24 : -0.26), z + 0.16]),
+    },
+    ...middles.map((middle, i) => seatedRound('shellChair', middle, i % 3 === 2 ? 3 : 4, 0.84, { color, y })),
+  ],
+  parasols: { places: middles, y, reach, sides: 8, height: 2.5, colours: cloth },
+});
 
 // A place told along and out from another, `[x, z, yaw]`, in the frame that one is told in.
 const placedFrom =

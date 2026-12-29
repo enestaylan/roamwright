@@ -9,7 +9,7 @@
  * @module
  */
 import { storeyRooms } from 'roamwright/geometry/premises/storey-pattern.js';
-import { atDoor, seatedRound, studyTables } from 'roamwright/geometry/rooms/furniture-groups.js';
+import { atDoor, seatedRound, studyTables, terrace } from 'roamwright/geometry/rooms/furniture-groups.js';
 import { DRESSED, board, hose, picture, pots, seats, standing } from '../dress.js';
 import { forUse } from '../house-uses.js';
 import { CHANGES, DAY, EVENING, LECTURES, OFFICE } from '../hours.js';
@@ -387,11 +387,19 @@ export default {
   storeys: [health, ground, top],
 };
 
+// The café's tables on the square, which lies higher than its floor.
+const TABLES = terrace([[-35, -50.6], [-35.4, -47.2], [-35, -43.8], [-38.4, -48.9], [-38.6, -45.4]], { y: -2.2, color: 0x3d4a44, cloth: [ORANGE] }); // prettier-ignore
+
 /** What stands outside it, in the plan's frame, heights over its ground floor: `things` as a room has them, `flights` as `layFlight` takes them (each foot is the
  *  land's level there), `colonnades` and `bridges` as the questions on the form of a plan have them. */
 export const around = {
   services: { pipes: 11, boxes: 0.12, colour: 0x8f8d87, bare: [[0.5, -43], [3, -48.6]], seed: 7 }, // prettier-ignore
+  parasols: [TABLES.parasols],
   things: [
+    ...TABLES.things,
+    // creepers over the blind end walls, up to the eaves
+    { thing: 'climber', wide: 5.6, high: 9.6, top: 0.55, y: -2.05, places: [[-25.5, -41, -QUARTER]] },
+    { thing: 'climber', wide: 2.9, high: 8.6, top: 0.3, y: -3.1, seed: 4, places: [[-27.9, -71.8, -QUARTER]] },
     ...atDoor([-27.9, -64.2, -QUARTER], { y: -3, lamps: false }),
     ...atDoor([-12.5, -38.2, 0], { wide: 7, lamps: false }),
     // the porch of the health centre, white, with its name in red

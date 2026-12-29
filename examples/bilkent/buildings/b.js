@@ -9,7 +9,7 @@
  * @module
  */
 import { storeyRooms } from 'roamwright/geometry/premises/storey-pattern.js';
-import { atDoor, lounge, studyTables } from 'roamwright/geometry/rooms/furniture-groups.js';
+import { atDoor, lounge, studyTables, terrace } from 'roamwright/geometry/rooms/furniture-groups.js';
 import { DRESSED, board, hose, picture, pots, seats, standing } from '../dress.js';
 import { USES, forUse } from '../house-uses.js';
 import { CHANGES, DAY, EVENING, LECTURES, OFFICE } from '../hours.js';
@@ -286,11 +286,16 @@ export default {
   },
 };
 
+// The café's tables at the foot of the half round.
+const TABLES = terrace([[10.8, -32.4], [8.6, -35.4], [5.4, -37.2], [2, -38.6], [12, -36.4]], { y: -2.24, color: 0x8a6a48, cloth: [0xe9e2d2, 0x5c2f2c] }); // prettier-ignore
+
 /** What stands outside it, in the plan's frame, heights over its ground floor: `things` as a room has them, `flights` as `layFlight` takes them (each foot is the
  *  land's level there), `colonnades` and `bridges` as the questions on the form of a plan have them. */
 export const around = {
   services: { pipes: 14, boxes: 0.05, colour: 0x6d4148, seed: 3 },
+  parasols: [TABLES.parasols],
   things: [
+    ...TABLES.things,
     ...atDoor([0, 0.02, 0], { bins: 3.4 }),
     // fields of nine small holes on the piers of the front to the road
     {
