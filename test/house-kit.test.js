@@ -931,3 +931,37 @@ test('a board that lies is tagged by the way it runs, so that its grain runs alo
   assert.deepEqual([...tagOf([2, 0.05, 0.3], Math.PI / 2)], [1], 'along x of a frame turned a quarter');
   assert.deepEqual([...tagOf([0.1, 2, 0.1], 0)], [0], 'a post stands');
 });
+
+test('near mouldings keep the opening and the joint at the wall, with a rounded lip on the street side', () => {
+  const houses = createHouseKit({ shapes });
+  const lay = lean => {
+    const kit = houses.kitNew(lean);
+    const colour = [0.3, 0.2, 0.1];
+    const put = facePut(0, 2, 2);
+    houses.kitWindow(kit, put, 0, 1, 1, 1.2, { frame: colour, sill: colour, lintel: colour, dry: true, bare: true });
+    houses.kitDoor(kit, { st: { material: 'stone' }, trim: colour, plinth: colour }, put, 1.5, { w: 1, colour, canopy: false });
+    return kit;
+  };
+  const near = lay(false),
+    middle = lay(true);
+  assert.deepEqual(near.glass.parts(true), middle.glass.parts(true));
+  for (const [kind, members] of [
+    ['stone', 5],
+    ['trim', 3],
+  ]) {
+    assert.equal(near[kind].count - middle[kind].count, members * 4 * 6 * 3);
+  }
+  for (const shape of [shapes.jamb, shapes.lintel, shapes.sill]) {
+    const { position, normal } = shape.attributes;
+    const rim = new Set();
+    for (let i = 0; i < position.count; i++) {
+      const x = Math.abs(position.getX(i)),
+        y = position.getY(i),
+        z = position.getZ(i);
+      if (z === -0.5) assert.ok(x === 0.5 && (y === 0 || y === 1));
+      else if (z === 0.5) assert.ok(x < 0.5 && y > 0 && y < 1 && normal.getZ(i) === 1);
+      rim.add(z);
+    }
+    assert.equal(rim.size, 3);
+  }
+});
