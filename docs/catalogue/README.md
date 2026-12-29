@@ -653,6 +653,7 @@ What a whole is put together from: a hand, a garment, a wall, a floor, a wheel. 
 - [ground trodden by a camp, burnt by a siege or rutted by carts](part.md#ground-trodden-by-a-camp-burnt-by-a-siege-or-rutted-by-carts): `createCampWear`
 - [hair or a beard on a head made of parts](part.md#hair-or-a-beard-on-a-head-made-of-parts): `hair`
 - [hair, a beard, brows and lashes on any head](part.md#hair-a-beard-brows-and-lashes-on-any-head): `createHair`
+- [hands that hold a book, a cup, a telephone, a ring of bread, a pen](part.md#hands-that-hold-a-book-a-cup-a-telephone-a-ring-of-bread-a-pen): `fingersAbout`
 - [hands that open or close by themselves, a giant's or a statue's, many at one draw](part.md#hands-that-open-or-close-by-themselves-a-giants-or-a-statues-many-at-one-draw): `createOpeningHands`
 - [herd trails and dry stream beds drawn on a ground finer than its mesh](part.md#herd-trails-and-dry-stream-beds-drawn-on-a-ground-finer-than-its-mesh): `createTrailMarks`
 - [horns, ears, a mane, a coat of hair or a hide of scales for a beast](part.md#horns-ears-a-mane-a-coat-of-hair-or-a-hide-of-scales-for-a-beast): `horns`

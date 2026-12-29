@@ -1,6 +1,7 @@
 /**
  * The bones of a crowd's near hands (geometry/people/crowd-hands.js): from what somebody does, how each of their fingers lies in this frame. A hand
- * hangs slack and never quite still, opens as its owner speaks with it, types on a telephone's glass, or holds what it holds.
+ * hangs slack and never quite still, opens as its owner speaks with it, types on a telephone's glass, holds what it holds, or closes about the book, the cup or
+ * the pen its owner passes the time with (motion/people/pastime-grasps.js).
  *
  * @level place
  * @module
@@ -11,6 +12,8 @@ import { BONES, HAND_L, HAND_R } from '../../geometry/bodies/figure-bones.js';
 import { handOf, slackPose, tapPose } from '../../motion/people/figure-fingers.js';
 import { EARED, cradlePose, shutPose } from '../../motion/people/hand-grasp.js';
 import { FINGERS, chainCount, chainOf } from '../../geometry/people/hand-bones.js';
+import { GRASPS, fingersAbout } from '../../motion/people/pastime-grasps.js';
+import { graspOf } from '../../motion/people/pastimes.js';
 import { turnsOf } from '../../motion/people/figure-grip.js';
 import { speechAt } from '../../motion/people/crowd-idle.js';
 import { tapsAt } from '../../motion/crowds/crowd-today-poses.js';
@@ -39,6 +42,8 @@ function waysOf(hand, s, holds, own) {
   }
   return {
     held: null,
+    about: new Map(), // by the grasp of what they pass their time with, as it is first held
+    of: grasp => turned(fingersAbout(hand, GRASPS[grasp], own)),
     slack: turned(slackPose(hand, own)),
     other: turned(slackPose(hand, (own + 0.43) % 1)),
     open: turned(hand.open),
@@ -82,6 +87,12 @@ function crowdHandsState(hands, variant, phase) {
   };
 }
 
+function aboutOf(ways, grasp) {
+  let turns = ways.about.get(grasp);
+  if (!turns) ways.about.set(grasp, (turns = ways.of(grasp)));
+  return turns;
+}
+
 /**
  * Writes the matrices of a near hand's bones.
  * @param {ReturnType<typeof crowdHandsState>} state
@@ -91,6 +102,7 @@ function crowdHandsState(hands, variant, phase) {
 function poseCrowdHands(state, matrices, { g, focus, t }) {
   const speech = focus === 'talk' ? speechAt(g, t) : null,
     stirs = 0.5 + 0.5 * Math.sin(t * STIRS + g.ph * 2.3),
+    busy = g.at ? sstep(0.15, 0.85, g.doing ?? 0) : 0,
     taps = state.phone && focus === 'phone' ? tapsAt(t, g.ph) : 0;
   for (const { s: side, first, at, roots, ways, turns } of state.arms) {
     const which = side < 0 ? 0 : RIGHT,
@@ -103,6 +115,11 @@ function poseCrowdHands(state, matrices, { g, focus, t }) {
         mixInto(turns, ways.other, k, stirs);
         mixInto(turns, ways.open, k, open);
         if (which !== RIGHT) mixInto(turns, ways.taps, k, sstep(0, 0.6, taps));
+      }
+      const grasp = busy > 0 ? graspOf(g.at, focus, g.table > 0, which === RIGHT) : null;
+      if (grasp) {
+        const about = aboutOf(ways, grasp);
+        for (let k = 0; k < turns.length; k += 4) mixInto(turns, about, k, busy);
       }
     }
     for (let k = 0; k < count; k++) {

@@ -1,5 +1,5 @@
 /**
- * What people have in their hands and laps as they rest (motion/people/pastimes.js), as small light bodies of which a crowd has many: a book that lies open, a notebook with
+ * What people have in their hands and laps as they rest (motion/people/pastimes.js), as small light bodies of which a crowd has many: a book that lies open, a notebook and
  * a pen, a laptop, a ring of bread, a paper cup, a meal on its tray, a bag set down on the ground. Each lies with its middle in the origin, its reader at -z.
  *
  * ```js
@@ -13,6 +13,7 @@
  */
 import { BufferAttribute, BufferGeometry, Color } from 'three';
 import { TAU } from '../../math/numbers/scalar.js';
+import { HELD_OPEN } from '../../motion/people/pastime-grasps.js';
 
 /** What their other parts are made of, whatever a thing's own colours, sRGB hex. */
 export const THING_PARTS = Object.freeze({
@@ -23,10 +24,13 @@ export const THING_PARTS = Object.freeze({
   ...{ china: 0xeeece6, glass: 0xcfe0e6, foods: [0xa84f22, 0xc9973c, 0x6f8b3a] }, // the three bowls, the largest first
 });
 
+const COVERS = [[0x8c2f2a], [0x1f4a6b], [0x3c6b4a], [0xd0a02c]];
 /** What each kind is told to be made of, a row of colours for each of its forms: covers, cases, cloth. */
 export const THING_COLOURS = Object.freeze({
-  book: [[0x8c2f2a], [0x1f4a6b], [0x3c6b4a], [0xd0a02c]],
+  ...{ book: COVERS, bookInHand: COVERS }, // that lies open, and that is held open in two hands
   notes: [[0x23262e], [0x2f6fa8], [0xb8483c]],
+  pen: [[0x24262b], [0x2b4a8c], [0xb03a32]],
+  fork: [[0xa9adb2]],
   laptop: [[0xb9bcc0], [0x35373c]],
   phone: [[0x17181b], [0x2b3a55]],
   bread: [[0xa9642a]],
@@ -87,8 +91,13 @@ function sink() {
 }
 
 // Two halves of pages, each risen towards the fold, with lines of print; the covers under them lie open a little.
-function openPages(into, cover, of, { wide, long, thick, lines, colour }) {
+// `fold`: how far each half is raised, radians.
+function openPages(flat, cover, of, { wide, long, thick, lines, colour, fold = 0 }) {
+  const [c, s] = [Math.cos(fold), Math.sin(fold)];
   for (const side of [-1, 1]) {
+    const raised = ([x, y, z]) => [x * c - side * y * s, y * c + side * x * s, z],
+      into = { face: (corners, of) => flat.face(corners.map(raised), of), box: (at, half, of) => flat.box(at, half, of, raised) };
+
     const from = Math.min(0, side),
       to = Math.max(0, side),
       at = (u, y, z) => [u * wide, y, z],
@@ -114,14 +123,20 @@ function openPages(into, cover, of, { wide, long, thick, lines, colour }) {
   }
 }
 
+const BOOK = { wide: 0.142, long: 0.215, thick: 0.011, lines: 13 };
 const MAKERS = {
-  book: (into, [cover], of) => openPages(into, cover, of, { wide: 0.142, long: 0.215, thick: 0.011, lines: 13, colour: of.print }),
-  notes(into, [cover], of) {
-    openPages(into, cover, of, { wide: 0.15, long: 0.21, thick: 0.004, lines: 12, colour: of.ruled });
-    // the pen, in the hand that writes, which is at -x (people are drawn mirrored: motion/crowds/crowd-pose.js)
-    const nib = [-0.045, 0.006, 0.02],
-      lean = ([x, y, z]) => [nib[0] + x - 0.45 * y, nib[1] + y * 0.8, nib[2] + z - 0.4 * y];
-    into.box([0, 0.07, 0], [0.0038, 0.07, 0.0038], of.ink, lean);
+  book: (into, [cover], of) => openPages(into, cover, of, { ...BOOK, colour: of.print }),
+  bookInHand: (into, [cover], of) => openPages(into, cover, of, { ...BOOK, colour: of.print, fold: HELD_OPEN }),
+  notes: (into, [cover], of) => openPages(into, cover, of, { wide: 0.15, long: 0.21, thick: 0.004, lines: 12, colour: of.ruled }),
+  // both stand on their end, as a hand has them
+  pen(into, [barrel], of) {
+    into.round([0, 0], [[0.0004, 0], [0.0036, 0.013]], of.steel, 6); // prettier-ignore
+    into.round([0, 0], [[0.0036, 0.013], [0.0042, 0.05], [0.0042, 0.142], [0, 0.142]], barrel, 6); // prettier-ignore
+  },
+  fork(into, [steel]) {
+    for (const x of [-0.009, -0.003, 0.003, 0.009]) into.box([x, 0.018, 0.004], [0.0011, 0.018, 0.0008], steel);
+    into.box([0, 0.044, 0.003], [0.0105, 0.01, 0.0009], steel);
+    into.box([0, 0.115, 0], [0.0035, 0.065, 0.0012], steel);
   },
   laptop(into, [shell], of) {
     const HALF = [0.158, 0.112],
