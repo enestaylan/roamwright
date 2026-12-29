@@ -18,7 +18,7 @@ const RED = [[0.5, 0.02, 0.025]],
 // Where groups of tables stand: the middle, how far they reach, how many, and one in so many under a parasol.
 const TABLES = [
   { x: 19, z: -106, wide: 7, deep: 11, count: 15, shade: 5 },
-  { x: 2, z: -56, wide: 5, deep: 8, count: 9, shade: 4 },
+  { x: -0.5, z: -57.3, wide: 5, deep: 8, count: 9, shade: 4 },
   { x: -8, z: 52, wide: 4, deep: 10, count: 9, shade: 4 },
   { x: -36, z: 112, wide: 6, deep: 10, count: 12, shade: 4 },
   { x: -61, z: 196, wide: 3, deep: 8, count: 6, shade: 3 },
