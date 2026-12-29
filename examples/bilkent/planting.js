@@ -4,7 +4,7 @@
  * @module
  */
 import { geometryOfParts } from 'roamwright/geometry/plants/foliage.js';
-import { PARK_TREES } from 'roamwright/geometry/plants/park-tree-kinds.js';
+import { PARK_TREES, treeForms } from 'roamwright/geometry/plants/park-tree-kinds.js';
 import { orderStreetTrees } from 'roamwright/geometry/plants/street-tree-kinds.js';
 import { readMapLine } from 'roamwright/geometry/maps/map-features.js';
 import { mulberry32 } from 'roamwright/math/numbers/random.js';
@@ -14,7 +14,7 @@ import { createTreeMaterial } from 'roamwright/rendering/plants/tree-material.js
 import { BEDS, WOODS } from './data/map.js';
 
 /** Every tree that stands here: each form of each kind, in the order their places are dealt by. */
-const FORMS = Object.entries(PARK_TREES).flatMap(([name, { forms }]) => forms.map((_, i) => ({ name, i }))),
+const { forms: FORMS, pick: formOf } = treeForms(),
   APART = 5.6, // metres between the trees of a wood
   FAR = 500; // metres from the middle past which no tree is set by itself
 
@@ -72,8 +72,7 @@ export function treePlaces(isOpen, seed) {
     pick = mulberry32(seed * 11 + 5), // which they are
     numbers = [],
     set = (name, x, z, size) => {
-      const forms = FORMS.flatMap((form, i) => (form.name === name ? [i] : []));
-      numbers.push(x, 0, z, size, (forms[Math.floor(pick() * forms.length)] + 0.5) / FORMS.length);
+      numbers.push(x, 0, z, size, formOf(name, pick()));
     },
     beds = BEDS.map(readMapLine).map(points => ({ points, middle: middleOf(points) }));
   for (const { beds: wanted, kinds, apart, size } of STANDS)
@@ -99,15 +98,8 @@ export function treePlaces(isOpen, seed) {
  * @param {(x: number, z: number) => boolean} isOpen Whether a tree may stand there.
  * @returns {{ update: (seconds: number) => void, ready: Promise<number> }}
  */
-export function plantCampus({ worldGroup: parent, camera, land, workers, sky, seed }, isOpen) {
-  const { material, update } = createTreeMaterial({ wind: sky.wind }),
-    picture = far => {
-      const { position, normal, color, aLeaf } = far.attributes,
-        arrays = Object.fromEntries(
-          Object.entries({ position, normal, color, aLeaf }).flatMap(([name, held]) => (held ? [[name, held.array]] : [])),
-        );
-      return workers.run('tree picture', { geometry: { ...arrays, index: far.index?.array ?? null } });
-    };
+export function plantCampus({ worldGroup: parent, camera, land, workers, sky, seed, followLevel }, isOpen) {
+  const { material, update } = createTreeMaterial({ wind: sky.wind });
   let standing = null;
   async function stand() {
     const grown = await orderStreetTrees(workers, { species: Object.keys(PARK_TREES), kinds: PARK_TREES, seed });
@@ -115,14 +107,15 @@ export function plantCampus({ worldGroup: parent, camera, land, workers, sky, se
       { heightAt: land.groundAt, trees: [], tiles: [{ index: 0 }], treesOf: async () => treePlaces(isOpen, seed) },
       {
         ...{ parent, camera, seed, material },
-        kinds: FORMS.map(({ name, i }) => () => {
-          const { near, far } = grown[name][i];
+        kinds: FORMS.map(({ name, index }) => () => {
+          const { near, far } = grown[name][index];
           return { near: geometryOfParts(near), far: geometryOfParts(far) };
         }),
         reach: { whole: 60, light: 150 },
-        ...(workers?.pooled() && { bakeRow: picture }),
+        workers,
       },
     );
+    followLevel({}, ({ reach }) => standing.setReach(reach));
     return standing.ready;
   }
   return {

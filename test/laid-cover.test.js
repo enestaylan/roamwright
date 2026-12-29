@@ -47,3 +47,14 @@ test('a lawn is uneven: more of it is dry and bald where it is much used, and it
   assert.equal(tell(0.8, { bald: 0 }).bald, 0);
   assert.deepEqual(tell(0.8), used);
 });
+
+test('a lawn with no bare patches still has a finite colour and no wear', () => {
+  for (const [wear, bald] of [
+    [0, 0.5],
+    [0.7, 0],
+  ]) {
+    const cover = createLaidCover({ laidAt: () => ({ ...LAWN, wear }), turf: { bald } });
+    assert.equal(cover.at(0, 0, [])[3], 0);
+    assert.ok(cover.colorAt(0, 0, []).every(Number.isFinite));
+  }
+});

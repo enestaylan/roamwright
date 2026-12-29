@@ -1,7 +1,7 @@
 // The trees of a park: each kind stands in its own habit, and none is a weight on the page.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { PARK_TREES } from '../geometry/plants/park-tree-kinds.js';
+import { PARK_TREES, treeForms } from '../geometry/plants/park-tree-kinds.js';
 import { growStreetTrees } from '../geometry/plants/street-tree-kinds.js';
 
 const grown = growStreetTrees(Object.keys(PARK_TREES), { kinds: PARK_TREES, seed: 3 });
@@ -36,4 +36,13 @@ test('a kind has forms unlike each other, and a lighter tree for the distance', 
       assert.ok(far.index.length < near.index.length * 0.5, name);
     }
   }
+});
+
+test('a named tree keeps its form through a single-precision placement', () => {
+  const { forms, pick } = treeForms();
+  for (const form of forms) {
+    const share = form.index / PARK_TREES[form.name].forms.length;
+    assert.equal(forms[Math.floor(Math.fround(pick(form.name, share)) * forms.length)], form);
+  }
+  assert.throws(() => pick('missing', 0.5), RangeError);
 });

@@ -3,11 +3,13 @@
  * habit, bark and green. They are told as the trees of a street are, so that the same work grows them on a page or on its workers (`growStreetTrees`, `orderStreetTrees`).
  *
  * ```js
- * import { PARK_TREES } from 'roamwright/geometry/plants/park-tree-kinds.js';
+ * import { PARK_TREES, treeForms } from 'roamwright/geometry/plants/park-tree-kinds.js';
  * import { growStreetTrees } from 'roamwright/geometry/plants/street-tree-kinds.js';
  *
+ * const { forms, pick } = treeForms();
+ * const form = forms[Math.floor(pick('linden', 0.6) * forms.length)]; // name and index within the kind
  * const { linden } = growStreetTrees(['linden'], { kinds: PARK_TREES, seed: 7 });
- * const { near, far } = linden[0]; // for `geometryOfParts`
+ * const { near, far } = linden[form.index]; // for `geometryOfParts`
  * ```
  *
  * The colours are a leaf's own in even light: the sun through it is the material's (`createTreeMaterial`).
@@ -150,3 +152,25 @@ export const PARK_TREES = Object.freeze({
   juniper: { species: JUNIPER, forms: [{}, form(JUNIPER, {}, { top: 0.85, reach: 2.1, lobes: 19 })] },
   privet: { species: PRIVET, forms: [{}] },
 });
+
+/**
+ * Give named trees a place in the list that `standPlaceTrees` draws. Each form occupies one equal interval. Picking its middle keeps it in that interval when stored as a float.
+ * @param {Record<string, { forms: readonly object[] }>} [kinds=PARK_TREES] The kinds in planting order.
+ * @returns {{ forms: { name: string, index: number }[], pick: (name: string, share: number) => number }} `forms` in drawing order and `pick(name, share)` for the fifth number of a tree, given a share from 0 up to 1.
+ */
+export function treeForms(kinds = PARK_TREES) {
+  const forms = [],
+    ranges = new Map();
+  for (const [name, kind] of Object.entries(kinds)) {
+    const count = kind.forms.length;
+    if (!count) throw new RangeError(`No forms for tree "${name}"`);
+    ranges.set(name, { first: forms.length, count });
+    for (let index = 0; index < count; index++) forms.push({ name, index });
+  }
+  function pick(name, share) {
+    const range = ranges.get(name);
+    if (!range) throw new RangeError(`Unknown tree "${name}"`);
+    return (range.first + Math.min(range.count - 1, Math.floor(share * range.count)) + 0.5) / forms.length;
+  }
+  return { forms, pick };
+}

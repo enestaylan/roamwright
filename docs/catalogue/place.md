@@ -586,7 +586,7 @@ const groves = standGroves({
     { points: [[-400, 0], [-200, 0], [-200, 200], [-400, 200]], count: 120, kinds: ['fruitTree'] },
   ],
 });
-groves.update(); // each frame
+groves.update(seconds); // each frame
 ```
 
 **Gives back:** `update`, once a frame; `follow`, for `world.followLevel`, takes a level of quality; `ready`, with how many stand; `places`, where. **Shown by:** [istanbul-1580/world.js](../../examples/istanbul-1580/world.js).
@@ -1046,7 +1046,7 @@ ground.heightAt(0, 0);
 for (const tile of ground.tiles()) scene.add(cityMesh(tile.faces, material));
 ```
 
-**Gives back:** `heightAt(x, z)` is where one stands, on a step and a rim too; `surfaceAt(x, z)` the name of what one stands on; `areaAt(x, z)` its row, or null; `tiles()` goes through `{ x, z, faces }`, and `boxes()` with `buildBox(box)` builds them one by one in any order; `solids` are the flights' rails, as `createSpaces().addSolids` takes them.
+**Gives back:** `heightAt(x, z)` is where one stands, on a step and a rim too; `surfaceAt(x, z)` the name of what one stands on; `areaAt(x, z)` its row, or null; `laidAt(x, z)` the same, but the bare land's where no area lies and null on the stones of an edge; `tiles()` goes through `{ x, z, faces }`, and `boxes()` with `buildBox(box)` builds them one by one in any order; `solids` are the flights' rails, as `createSpaces().addSolids` takes them.
 
 ## A stream of things that fall, drift or are drawn through the air from one place to another, for ever
 
@@ -1399,7 +1399,7 @@ await createWorld({
 });
 ```
 
-**Gives back:** What `createWorldLand` gives, and `solids`, the steps' rails for `spaces.addSolids`; `strikes`, where the fountains fall, for their sound. **Shown by:** [bilkent/building.js](../../examples/bilkent/building.js), [bilkent/world.js](../../examples/bilkent/world.js).
+**Gives back:** What `createWorldLand` gives, and `solids`, the steps' rails for `spaces.addSolids`; `cover`, what grows on it (`createLaidCover`), for `growGrass`; `strikes`, where the fountains fall, for their sound. **Shown by:** [bilkent/building.js](../../examples/bilkent/building.js), [bilkent/world.js](../../examples/bilkent/world.js).
 
 ## An army or a herd of great beasts, hundreds of them
 
@@ -1998,6 +1998,21 @@ meadow.update(); // each frame
 ```
 
 **Gives back:** `tuftPatch(home, ground, place, rings)`, which returns a patch. **Shown by:** [from-map-meadow.js](../../examples/from-map-meadow.js).
+
+## Grass on the lawns and in the woods of a square, a campus, a park or streets
+
+`createLaidCover` of `geometry/ground/laid-cover.js`. What grows on a land laid out in areas (`layGround`): the turf of its lawns, beds and woods, told as `createNaturalCover` tells an open country's, so that the same grass stands on both (`growGrass`). An area of `grass` is mown turf of its own colour, thicker or thinner by its `wear`; it is never even, but has dry places, trodden ones and bald ones; and it keeps off the stones of its edge.
+
+```js
+import { createLaidCover } from 'roamwright/geometry/ground/laid-cover.js';
+
+const lawn = { surface: 'grass', colour: 0x7f8649, wear: 0.4 },
+  cover = createLaidCover({ laidAt: x => (x > 0 ? lawn : { surface: 'asphalt', colour: 0x515255 }) });
+cover.at(5, 0, [])[3] < 0.3; // grass stands there
+cover.at(-5, 0, [])[3]; // 1: none
+```
+
+**Gives back:** `at` writes `[dry, damp, stony, worn]`, `worn` 1 where nothing grows; `colorAt` the turf's tone there, sRGB, 0 to 255; `grass`, the sward that grows there.
 
 ## Grass over the open country of a world that has no fields there
 
@@ -3367,7 +3382,7 @@ import { groundAt } from 'roamwright/geometry/towns/city-footing.js';
 import { standWorldTrees } from 'roamwright/rendering/world/world-trees.js';
 
 const trees = standWorldTrees({ parent: worldGroup, camera, groundAt, size: 900, count: 500 });
-trees.update(); // each frame
+trees.update(seconds); // each frame
 ```
 
 **Gives back:** `update`, once a frame; `follow` takes a level of `createWorldQuality`; `ready`, with how many stand; `places`, where. **Shown by:** [istanbul-1580/world.js](../../examples/istanbul-1580/world.js).

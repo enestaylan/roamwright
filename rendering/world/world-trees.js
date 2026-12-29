@@ -91,28 +91,20 @@ export function standWorldTrees({
       Math.min(0.999, 0.7 * sstep(0.3, 0.7, noise.vnoise(x * 0.008, z * 0.008, 9)) + 0.3 * random()),
     );
   }
-  // The picture of a kind, for where it is only a few points of the screen, is a twentieth of a second's work.
-  const asked = far => {
-      const { position, normal, color, aLeaf } = far.attributes,
-        arrays = Object.fromEntries(
-          Object.entries({ position, normal, color, aLeaf }).flatMap(([name, held]) => (held ? [[name, held.array]] : [])),
-        );
-      return workers.run('tree picture', { geometry: { ...arrays, index: far.index?.array ?? null } });
+  const standing = standPlaceTrees(
+    { heightAt: groundAt, trees: [], tiles: [{ index: 0 }], treesOf: async () => Float32Array.from(numbers) },
+    {
+      parent,
+      camera,
+      kinds: kinds.map(kind => () => {
+        const { near, far } = trees[kind](0);
+        return { near: partsGeometry(near), far: partsGeometry(far) };
+      }),
+      material,
+      seed,
+      workers,
     },
-    standing = standPlaceTrees(
-      { heightAt: groundAt, trees: [], tiles: [{ index: 0 }], treesOf: async () => Float32Array.from(numbers) },
-      {
-        parent,
-        camera,
-        kinds: kinds.map(kind => () => {
-          const { near, far } = trees[kind](0);
-          return { near: partsGeometry(near), far: partsGeometry(far) };
-        }),
-        material,
-        seed,
-        ...(workers?.pooled() && { bakeRow: asked }),
-      },
-    );
+  );
   return {
     update(seconds = 0) {
       update(seconds);

@@ -72,7 +72,11 @@ export function createLaidCover({ laidAt, turf = {}, seed = 0 }) {
     shares[1] = clamp(0.55 - wear * 0.5 - (stand - 0.5) * 1.1, 0, 1);
     shares[2] = 0;
     // it is bald where it is dry already, and feet go over it
-    const mark = bald > 0 && wear > 0 ? markOver(clamp((bald * wear) / FAIR, 0.001, 0.9)) : Infinity;
+    if (bald <= 0 || wear <= 0) {
+      shares[3] = 0;
+      return;
+    }
+    const mark = markOver(clamp((bald * wear) / FAIR, 0.001, 0.9));
     shares[3] = Math.min(0.9, sstep(mark - 0.07, mark + 0.09, 0.62 * small + 0.5 * stand));
   }
   function toneOf({ colour }) {
