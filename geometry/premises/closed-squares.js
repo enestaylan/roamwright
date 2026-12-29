@@ -1,0 +1,172 @@
+/**
+ * The outsides of houses nobody goes into, as arrays: all that lie in one square of the land joined to one body of walls and one of panes. A page makes them itself, or has
+ * its workers do it while it lays its land. Worker-safe.
+ *
+ * ```js
+ * import { closedSquares } from 'roamwright/geometry/premises/closed-squares.js';
+ *
+ * const shed = {
+ *   name: 'Shed',
+ *   at: [30, -12],
+ *   outline: [[0, 0], [0, 8], [12, 8], [12, 0]],
+ *   storeys: [{ height: 3.4, rooms: { name: 'store', doors: [{ at: [6, 8], wide: 1.8, barred: true }] } }],
+ * };
+ * const [{ walls, panes, houses }] = closedSquares([shed]);
+ * console.log(walls.faces, panes.faces, houses[0].y1);
+ * ```
+ *
+ * @level world
+ * @need many houses that stay shut, built away from the page
+ * @module
+ */
+import { insetPolygon, polygonArea } from '../../math/plane/polygon.js';
+import { CityFaces, SURFACE, wallFrame } from '../builder/city-surface.js';
+import { C } from '../builder/primitives.js';
+import { buildPlainHouse } from '../towns/plain-house.js';
+import { buildOutside } from './building-outside.js';
+import { readBuilding } from './building-plan.js';
+
+const LINED = { off: 0.35, colour: 0x17181a }, // metres behind the face of the walls
+  JOB = 'closed houses',
+  SIZES = { position: 3, normal: 4, paint: 4, along: 2, kind: 4 }; // numbers a corner
+
+/** The side of the squares whose houses are one body, metres. */
+export const CLOSED_CELL = 160;
+
+// Dark walls that look inward, behind the panes: a picture taken from inside such a house, or as one passes its corner, never shows its window frames
+// hanging in the air before the world outside.
+function line(faces, { outline, base, top }) {
+  const isOutward = polygonArea(outline) > 0,
+    moved = insetPolygon(outline, isOutward ? LINED.off : -LINED.off),
+    behind = moved ?? outline; // a house too narrow for it has them right at its walls
+  faces.use(SURFACE.paint, C(LINED.colour), 0);
+  behind.forEach((from, i) => {
+    const { frame, length } = wallFrame(behind[(i + 1) % behind.length], from, 0);
+    faces.place(frame);
+    faces.panel(0, base, length, top);
+  });
+}
+
+// Sets a house's faces where it stands in the world.
+function setDown({ position, normal, ...rest }, { at: [x, z], y, turn }) {
+  const [cos, sin] = [Math.cos(turn), Math.sin(turn)];
+  for (let i = 0; i < position.length; i += 3) {
+    const [u, w] = [position[i], position[i + 2]];
+    position[i] = x + u * cos + w * sin;
+    position[i + 1] += y;
+    position[i + 2] = z - u * sin + w * cos;
+  }
+  if (turn)
+    for (let i = 0; i < normal.length; i += 4) {
+      const [u, w] = [normal[i], normal[i + 2]];
+      normal[i] = Math.round(u * cos + w * sin);
+      normal[i + 2] = Math.round(w * cos - u * sin);
+    }
+  return { position, normal, ...rest };
+}
+
+function sphereOf(position) {
+  const low = [Infinity, Infinity, Infinity],
+    high = [-Infinity, -Infinity, -Infinity];
+  position.forEach((value, i) => {
+    low[i % 3] = Math.min(low[i % 3], value);
+    high[i % 3] = Math.max(high[i % 3], value);
+  });
+  return [...low.map((value, i) => (value + high[i]) / 2), Math.hypot(...low.map((value, i) => high[i] - value)) / 2];
+}
+
+function joined(bodies) {
+  const faces = bodies.reduce((sum, body) => sum + body.faces, 0);
+  if (!faces) return null;
+  const all = Object.fromEntries(
+    Object.entries(SIZES).map(([name, size]) => {
+      const into = new bodies[0][name].constructor(faces * 4 * size);
+      let at = 0;
+      for (const body of bodies) {
+        into.set(body[name], at);
+        at += body[name].length;
+      }
+      return [name, into];
+    }),
+  );
+  return { ...all, faces, sphere: sphereOf(all.position) };
+}
+
+function closedHouse(plan) {
+  const building = readBuilding(plan),
+    { name, at, y, turn, outline, base, top } = building,
+    { faces, painted } = buildOutside(building),
+    [cos, sin] = [Math.cos(turn), Math.sin(turn)];
+  line(faces, building);
+  return {
+    walls: setDown(faces.parts(), building),
+    panes: painted.faces ? setDown(painted.parts(), building) : null,
+    house: { name, points: outline.map(([x, z]) => [at[0] + x * cos + z * sin, at[1] - x * sin + z * cos]), y0: y + base, y1: y + top },
+  };
+}
+
+function plainHouse({ name, plain }) {
+  const [walls, panes] = [new CityFaces(), new CityFaces()],
+    solid = buildPlainHouse({ walls, panes }, plain);
+  return { walls: walls.parts(), panes: panes.faces ? panes.parts() : null, house: { name, ...solid } };
+}
+
+// The plans by the square each stands in, always in the same order.
+function bySquare(plans, cell) {
+  const squares = new Map();
+  for (const plan of plans) {
+    const side = plan.cell ?? cell,
+      key = [side, ...plan.at.map(value => Math.floor(value / side))].join();
+    if (!squares.has(key)) squares.set(key, []);
+    squares.get(key).push(plan);
+  }
+  return [...squares.values()];
+}
+
+/**
+ * Builds them.
+ *
+ * @param {object[]} plans Each as `readBuilding` takes it, with a door to the open, which stays shut; or, for one that is only seen from afar, its `name`, where it is `at`, and as `plain`
+ *   what `buildPlainHouse` takes. One with a `cell` of its own lies in squares of that size: large ones for what is far off, so that it is few draws.
+ * @param {object} [o]
+ * @param {number} [o.cell=160] The side of a square, metres.
+ * @param {number} [o.share=0] Which of the squares: this one and every `of`th after it. @param {number} [o.of=1]
+ * @returns {{ walls: object, panes: object | null, houses: { name: string, points: number[][], y0: number, y1: number }[] }[]} For each square its two bodies, as `cityMesh` takes
+ *   them, and its houses as `addHouses` does, all in the world.
+ */
+export function closedSquares(plans, { cell = CLOSED_CELL, share = 0, of = 1 } = {}) {
+  return bySquare(plans, cell)
+    .filter((_, i) => i % of === share)
+    .map(square => {
+      const built = square.map(plan => (plan.plain ? plainHouse(plan) : closedHouse(plan)));
+      return {
+        walls: joined(built.map(({ walls }) => walls)),
+        panes: joined(built.flatMap(({ panes }) => panes ?? [])),
+        houses: built.map(({ house }) => house),
+      };
+    });
+}
+
+/**
+ * The same as work for a page's workers.
+ *
+ * @param {() => object[]} plans Gives the plans, the same as the page's, in the worker; asked once, when the first are wanted.
+ * @returns {Record<string, Function>} The job by its name, for `attachWorker`.
+ */
+export function closedJobs(plans) {
+  let list = null;
+  return { [JOB]: how => closedSquares((list ??= plans()), how) };
+}
+
+/**
+ * Has workers begin on them; `standClosedHouses` takes what this gives as `begun`.
+ *
+ * @param {object} pool A `createPool` whose workers do {@link closedJobs}.
+ * @param {number} [of=6] In how many shares.
+ * @param {number} [cell=160] As {@link closedSquares} has it.
+ * @returns {{ cell: number, shares: Promise<object[] | null>[] }} Null for a share that no worker could build.
+ */
+export const beginClosedHouses = (pool, of = 6, cell = CLOSED_CELL) => ({
+  cell,
+  shares: Array.from({ length: of }, (_, share) => pool.run(JOB, { share, of, cell }).catch(() => null)),
+});

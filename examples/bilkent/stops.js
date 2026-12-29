@@ -37,9 +37,11 @@ function at(s, off) {
 }
 function nearestOnRing([x, z]) {
   let [best, least] = [0, Infinity];
-  for (let s = 1; s < gone.at(-1); s += 0.5) {
-    const point = at(s, 0),
-      off = Math.hypot(point.x - x, point.z - z);
+  for (let s = 1, i = 1; s < gone.at(-1); s += 0.5) {
+    while (gone[i] < s) i++;
+    const [[ax, az], [bx, bz]] = [RING[i - 1], RING[i]],
+      share = (s - gone[i - 1]) / (gone[i] - gone[i - 1]),
+      off = Math.hypot(ax + (bx - ax) * share - x, az + (bz - az) * share - z);
     if (off < least) [best, least] = [s, off];
   }
   return best;

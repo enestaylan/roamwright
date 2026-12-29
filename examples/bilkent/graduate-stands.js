@@ -36,8 +36,8 @@ export const graduateStands = {
   // the bowls on their posts, at the pool's edge on his left and beyond the statue
   lamps: {
     beside: [
-      { x: -22.3, y: 3.6, z: 28.2, light: 44, reach: 18 },
-      { x: -34.6, y: 3.6, z: 24.4, light: 20, reach: 14 },
+      { x: -26.3, y: 3.6, z: 28.1, light: 18 },
+      { x: -34.3, y: 3.6, z: 27.7, light: 20, reach: 14 },
     ],
   },
   heeds: {

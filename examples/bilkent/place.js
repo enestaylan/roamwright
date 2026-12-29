@@ -2,6 +2,7 @@
 import { readMapLine } from 'roamwright/geometry/maps/map-features.js';
 import { BUILDINGS } from './buildings.js';
 import { HOUSES } from './data/houses.js';
+import { PLAIN } from './outskirts.js';
 
 /** Where one stands and what one looks at, `[x, metres over the ground there, z]`; the keys 1 to 9 lead there. The visit opens at the first. */
 export const views = [
@@ -46,17 +47,18 @@ const middleOf = points => points.reduce(([x, z], point) => [x + point[0] / poin
 const AROUND = { are: /^(Cyber|\d+\. (Lojman|Yurt)|Meteksan$)/, far: 130 };
 
 // a house by its letters and its name: as its row says, once; what the file of one that is walked into tells of itself goes before it
-const buildings = HOUSES.filter(({ name }) => name).map(({ name, letter, line, file }) => {
-  const points = readMapLine(line),
-    [x, z] = middleOf(points);
-  return {
-    ...{ name: letter && !name.includes(letter) ? `${letter} · ${name}` : name, x: round(x), z: round(z) },
-    kind: 'landmark',
-    reach: Math.round(Math.max(...points.map(([px, pz]) => Math.hypot(px - x, pz - z))) * 0.8),
-    ...(AROUND.are.test(name) && { far: AROUND.far }),
-    ...BUILDINGS[file]?.place,
-  };
-});
+const buildings = [...HOUSES, ...PLAIN]
+  .filter(({ name }) => name)
+  .map(({ name, letter, line, file, points = readMapLine(line) }) => {
+    const [x, z] = middleOf(points);
+    return {
+      ...{ name: letter && !name.includes(letter) ? `${letter} · ${name}` : name, x: round(x), z: round(z) },
+      kind: 'landmark',
+      reach: Math.round(Math.max(...points.map(([px, pz]) => Math.hypot(px - x, pz - z))) * 0.8),
+      ...(AROUND.are.test(name) && { far: AROUND.far }),
+      ...BUILDINGS[file]?.place,
+    };
+  });
 
 /** What the map names and a tap or a long look tells of. */
 export const places = [
