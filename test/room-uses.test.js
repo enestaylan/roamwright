@@ -6,12 +6,14 @@ import { startRoom } from '../geometry/rooms/room-frame.js';
 import { ROOM_USES, furnishRoom } from '../geometry/rooms/room-uses.js';
 import { createKindList, defineKind } from '../runtime/kinds/kinds.js';
 
-const ROOM = { wide: 6, deep: 5, doors: [[0, 2.5]] };
+const ROOM = { wide: 6, deep: 5, doors: [[0, 2.5]] },
+  BEHIND = new Set(['foodCounter']); // what sells over a counter along its whole front is entered from the back
 
 for (const use of Object.keys(ROOM_USES))
   test(`a ${use} has its things inside its walls, none in the doorway`, () => {
     const room = startRoom(use, { x: 40, z: -8 }),
-      { placed } = furnishRoom(room, use, ROOM);
+      door = BEHIND.has(use) ? [1, -2.5] : ROOM.doors[0],
+      { placed } = furnishRoom(room, use, { ...ROOM, doors: [door] });
     assert.ok(placed.length >= 5);
     assert.equal(placed[0].thing, ROOM_USES[use][0].thing, 'what matters most is there');
     for (const { x, z, hx = 0, hz = 0, r, rot = 0 } of room.solid) {
@@ -19,7 +21,7 @@ for (const use of Object.keys(ROOM_USES))
         reachX = r ?? hx * cos + hz * sin,
         reachZ = r ?? hx * sin + hz * cos;
       assert.ok(Math.abs(x - 40) + reachX < 3.02 && Math.abs(z + 8) + reachZ < 2.52, `${x - 40}, ${z + 8} reaches through a wall`);
-      assert.ok(Math.hypot(x - 40, z + 8 - 2.5) > 0.7, 'the doorway is free');
+      assert.ok(Math.hypot(x - 40 - door[0], z + 8 - door[1]) > 0.7, 'the doorway is free');
     }
   });
 

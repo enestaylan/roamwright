@@ -46,8 +46,9 @@ import { BAYS, PARKED_SHARE, avenue, strewnByRoads } from './roads.js';
 import { founder } from './statue.js';
 import { FILLING, FLOODS, buildThings, floatingThere, flowersAt, strewnThere } from './things.js';
 
+const OPEN_SKY = [1.18, 1.06, 0.93]; // what the light of the sky is multiplied by on walls and paving: no narrow street warms it
 const ground = campusGround(plans),
-  light = cityUniforms({ fans: ground.fans }), // of the ground, the houses, and whoever and whatever stands under the lamps
+  light = cityUniforms({ skylight: OPEN_SKY, fans: ground.fans }), // of the ground, the houses, and whoever and whatever stands under the lamps
   life = campusLife(views[0].hour, light);
 
 const MAP_COLOURS = { low: [150, 166, 118], high: [186, 182, 140], house: [150, 118, 98], road: '#f7f4ea', street: '#fffdf6' };
@@ -71,6 +72,7 @@ const isTrodden = land => {
   return (x, z) =>
     ['setts', 'granite', 'concrete', 'flags'].includes(land.surfaceAt(x, z)) && !waters.some(points => insidePolygon(points, x, z));
 };
+const isOutside = (x, z) => !builtAt(x, z);
 const SLOPES = { x: -470, z: -470, width: 940, depth: 940, step: 6 }; // the ground of the houses, whose height their lamps hang over
 let begun = null, // the houses nobody walks into, in the workers' hands
   frame = () => {},
@@ -93,7 +95,7 @@ function build(world) {
     signals = createSignals(avenueSignals),
     lights = createSignalLamps({ items: junctions, signals }),
     outskirts = new CityFaces(),
-    trees = plantCampus(world, (x, z) => !isHard.has(land.surfaceAt(x, z)) && !builtAt(x, z));
+    trees = plantCampus(world, (x, z) => !isHard.has(land.surfaceAt(x, z)) && isOutside(x, z));
   const shut = standClosedHouses({ plans: closedPlans(Object.keys(BUILDINGS)), begun, kit, parent: group, spaces });
   lights.update(0);
   group.add(lights.mesh, cityMesh(faces, kit.outside));
@@ -150,8 +152,8 @@ function build(world) {
     premises.update(seconds, others);
     graduate.update(seconds, others);
     ball.follow(people?.movers, seconds);
-    trees.update();
-    parked.update(seconds, (clock += seconds), kit.uniforms.uNight.value > 0.5);
+    trees.update((clock += seconds));
+    parked.update(seconds, clock, kit.uniforms.uNight.value > 0.5);
     lights.update(clock);
     // before all stands nobody sees the pool, but its picture is begun, or the first look would wait for it
     if (stands || !(drawn % 12)) mirror.draw(drawn);
@@ -170,8 +172,10 @@ window.world = await createWorld({
     return createLaidLand({ ...given, ...ground, uniforms: light, builders: given.workers });
   },
   map: drawMap,
+  grass: { clearAt: isOutside },
   // (a lecture is over three minutes long and the change after it forty seconds: time enough for those who walk between them)
-  sky: { hour: views[0].hour, dayMinutes: 96, ...NIGHT },
+  sky: { hour: views[0].hour, dayMinutes: 96, ...NIGHT, fill: 3 },
+  picture: { grade: { open: 1.8, contrast: 0.06, vignette: 0.16 } },
   quality: { opens: 'high' },
   workers: { script: new URL('./worker.js', import.meta.url) },
   context: { near: 0.18, far: 4200 }, // near enough that no wall is cut away before whoever leans on it and looks askew

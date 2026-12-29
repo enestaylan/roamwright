@@ -239,6 +239,12 @@ test('a city, a season and a quarter have their own wardrobe', () => {
   for (const city of [undefined, 'american', 'turkish']) assert.ok(Math.abs(peoplesOf(city).at(-1).share - 1) < 1e-9);
 });
 
+test('a place says how many of each people it has', () => {
+  const [blond, fair, olive, , , last] = peoplesOf({ blond: 1, fair: 2, olive: 1 }).map(({ share }) => share);
+  assert.deepEqual([blond, fair, olive, last], [0.25, 0.75, 1, 1]);
+  assert.equal(peoplesOf('turkish')[0].share, 0); // a city's own people stay as they are
+});
+
 // A figure's phase at which they have a habit of the hands at clock t (crowd-idle.js), and are not on their way to another.
 function phaseOf(habit, t) {
   for (let ph = 0; ph < 200; ph += 0.37) {
