@@ -150,36 +150,13 @@ function parkingWalks() {
   // The two drives interrupt the yellow stripe. The returns use the kerb as laid, including the bends where the parking narrows.
   const east = roadSheet().kerbs.find(line => line.some(([x, z]) => x > 0 && x < 2 && z < -280 && z > -320)),
     turn = (south, north) => east.filter(([x, z]) => x > -6 && x < 5 && z <= south && z >= north),
-    lines = [
-      [
-        [-1.65, SOUTH_WALK],
-        [-1.55, -130.2],
-        [-1.3, -131.6],
-        [-0.7, -132.35],
-        [0.4, -132.85],
-        ...turn(-133, -197).filter(([x, z]) => z < -137 || x >= 1.6),
-      ],
-      turn(-202, -256),
-      [...turn(-262, -384), [-5.08, NORTH_WALK]],
-    ];
-  // The road doubles back on itself at the library crossing. Pave the little tongue between its two edges.
-  const tongue = [
-    [-2, -132],
-    [-2, -137],
-    [2, -137],
-    [2, -134],
-    [3.5, -132],
-    [-0.3, -130],
-  ];
-  return [
-    { points: tongue, ...WALK },
-    ...roadMarks(
-      lines.flatMap(line => [
-        { line, at: [0.9], width: 2.35, ...WALK },
-        { line, at: [0.32], ...PAINT, width: 0.14 },
-      ]),
-    ),
-  ].map(row => ({ ...row, ...STONE, edge: false, group: 'paving', follows: true }));
+    lines = [[[-1.65, SOUTH_WALK], ...turn(-130, -197)], turn(-202, -256), [...turn(-262, -384), [-5.08, NORTH_WALK]]];
+  return roadMarks(
+    lines.flatMap(line => [
+      { line, at: [0.9], width: 2.35, ...WALK },
+      { line, at: [0.28], ...PAINT, width: 0.14 },
+    ]),
+  ).map(row => ({ ...row, ...STONE, edge: false, group: 'paving', follows: true }));
 }
 
 // The white wall above the wooded slope stops short of the zebra and starts again beyond the bus stop.
