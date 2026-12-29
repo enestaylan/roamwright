@@ -224,6 +224,7 @@ export { OLD_WALLS, buildOldWall } from './landmark-old-wall.js';
 export { buildIvy } from './wall-ivy.js';
 export { FOUNTAINS, buildFountain } from './landmark-fountain.js';
 export { IRON_FENCES, buildIronFence } from './iron-fence.js';
+export { createFarWalls, domeOf, mosqueParts, raiseFarBody } from './far-bodies.js';
 export { FAR_LOOKS, buildFarHouses, farHouseBody } from './far-houses.js';
 export { WAY_POINTS, planFarTraffic } from './far-traffic.js';
 export { farCountryJobs, farFiles } from './far-country.js';

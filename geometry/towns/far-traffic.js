@@ -19,6 +19,7 @@ export const WAY_POINTS = 64;
 const LONG = 3200, // metres at which a way is long enough
   SHORT = 160, // and under which nobody drives on it
   PAINTS = [0xe9e9e6, 0xe9e9e6, 0xd8dadb, 0xb5b9bc, 0x8b9094, 0x4b4f54, 0x2a2c30, 0x7c2b26, 0x2f4a6b, 0xc7bda8], // most are white and grey
+  LORRIES = [0xe9e9e6, 0xdfe1e0, 0xc9cccd, 0xd9d3c4, 0x5b7f9c, 0xa8483a], // buses, and the canvas and boxes of lorries: pale, so that none is a dark hole in a slope
   LARGE = 0.09, // the share of buses and lorries
   key = ([x, z]) => `${Math.round(x)},${Math.round(z)}`,
   lengthOf = line => line.slice(1).reduce((sum, [x, z], i) => sum + Math.hypot(x - line[i][0], z - line[i][1]), 0);
@@ -109,10 +110,12 @@ export function planFarTraffic({ roads, heightAt, hole, reach = 7000, seed = 0 }
         ways.push(x, heightAt(x, z), z, long);
       }
       for (let k = 0, many = Math.floor((long / 1000) * each + random()); k < many; k++) {
-        const paint = PAINTS[Math.floor(random() * PAINTS.length)],
+        const isLarge = random() < LARGE,
+          paints = isLarge ? LORRIES : PAINTS,
+          paint = paints[Math.floor(random() * paints.length)],
           lanes = Math.max(1, Math.floor(width / 7));
         cars.push(count, random(), (8 + Math.min(14, width * 0.6) * (0.7 + random() * 0.5)) * (random() < 0.5 ? -1 : 1), 1.9 + Math.floor(random() * lanes) * 3.3);
-        looks.push(paint >> 16, (paint >> 8) & 255, paint & 255, random() < LARGE ? 255 : 0);
+        looks.push(paint >> 16, (paint >> 8) & 255, paint & 255, isLarge ? 255 : 0);
       } // prettier-ignore
       count++;
     }

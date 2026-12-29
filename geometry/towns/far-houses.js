@@ -37,6 +37,7 @@ export const FAR_LOOKS = Object.freeze({
 
 const FOOT = 5, // metres a wall goes down into the ground, which slopes
   STAIN = 9, // metres of a roof to one of its stains
+  WIDE = 5000, // square metres, past which a roof is flat and grey
   STAIR = 3.2, // metres: the head of the stairs and the lifts on a flat roof
   LEAD = 0x838b91, // the domes of mosques
   MARKS = '0/marks',
@@ -69,16 +70,47 @@ export function farHouseBody() {
   ])
     face([[ax, 0, az], [bx, 0, bz], [bx, 1, bz], [ax, 1, az]], [nx, 0, nz], [[0, isLong], [1, isLong], [1, isLong], [0, isLong]]); // prettier-ignore
   // the slopes: y over 1 is the ridge, which the shader sets as deep into the length as the roof is steep; their normals it works out
-  for (const [
-    corners,
-    nx,
-    nz,
-  ] of [
-    [[[-half, 1, half], [half, 1, half], [half, 2, 0], [-half, 2, 0]], 0, 1],
-    [[[half, 1, half], [half, 1, -half], [half, 2, 0]], 1, 0],
-    [[[half, 1, -half], [-half, 1, -half], [-half, 2, 0], [half, 2, 0]], 0, -1],
-    [[[-half, 1, -half], [-half, 1, half], [-half, 2, 0]], -1, 0],
-  ]) // prettier-ignore
+  for (const [corners, nx, nz] of [
+    [
+      [
+        [-half, 1, half],
+        [half, 1, half],
+        [half, 2, 0],
+        [-half, 2, 0],
+      ],
+      0,
+      1,
+    ],
+    [
+      [
+        [half, 1, half],
+        [half, 1, -half],
+        [half, 2, 0],
+      ],
+      1,
+      0,
+    ],
+    [
+      [
+        [half, 1, -half],
+        [-half, 1, -half],
+        [-half, 2, 0],
+        [half, 2, 0],
+      ],
+      0,
+      -1,
+    ],
+    [
+      [
+        [-half, 1, -half],
+        [-half, 1, half],
+        [-half, 2, 0],
+      ],
+      -1,
+      0,
+    ],
+  ])
+    // prettier-ignore
     face(
       corners,
       [nx, 1, nz],
@@ -198,7 +230,9 @@ export function buildFarHouses({
       high = storeys * storey + 0.8,
       own = Math.floor(random() * 256),
       wall = [...rgb(pick(hues)).map(value => Math.round(value * (0.94 + random() * 0.08))), kind],
-      tiles = [...rgb(pick(storeys > 6 ? FAR_LOOKS.tower.roofs : roofs)), PLAIN.roof],
+      // neither a high house nor one as wide as a hospital has tiles on it
+      isWide = polygonArea(points) > WIDE,
+      tiles = [...rgb(pick(storeys > 6 || isWide ? FAR_LOOKS.tower.roofs : roofs)), PLAIN.roof],
       // the ridge runs along the longest way through the house
       far = points.reduce((best, p) => (Math.hypot(p[0] - x, p[1] - z) > Math.hypot(best[0] - x, best[1] - z) ? p : best), points[0]),
       long = Math.hypot(far[0] - x, far[1] - z) || 1,
@@ -211,7 +245,7 @@ export function buildFarHouses({
       },
       // slopes up to one ridge fit a house without a deep corner; any other lies flat
       isPlain = points.every((point, i) => polygonArea([point, points[(i + 1) % points.length], onRidge(point)]) > 0),
-      rise = storeys > 6 || points.length > 14 || !isPlain ? 0 : across * roof * 0.8;
+      rise = storeys > 6 || isWide || points.length > 14 || !isPlain ? 0 : across * roof * 0.8;
     points.forEach(([ax, az], i) => {
       const [bx, bz] = points[(i + 1) % points.length],
         side = Math.hypot(bx - ax, bz - az),

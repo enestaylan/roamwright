@@ -3127,6 +3127,23 @@ town.update(); // each frame
 
 **Gives back:** `update`, for each frame; `ready`, when every tile stands, with how many buildings. **Shown by:** [from-map-town.js](../../examples/from-map-town.js).
 
+## The landmarks of a skyline: what one knows a city by from far off
+
+`createFarWalls` of `geometry/towns/far-bodies.js`. Bodies with a shape of their own among far houses: a tower with a head, a great mosque, a silo, a stadium. Each is told by its parts, bodies turned round an upright line and blocks that stand on an outline, and becomes walls for the material of `createFarHouses` (rendering/towns/far-houses.js), so that however many there are they cost no draw of their own. Worker-safe: arrays only.
+
+```js
+import { createFarWalls, raiseFarBody } from 'roamwright/geometry/towns/far-bodies.js';
+
+const walls = createFarWalls();
+raiseFarBody(walls, 'all', { x: 9000, y: 40, z: 0, parts: [
+  { turned: [[6, 0], [4, 80], [14, 86], [14, 94], [0, 104]], wall: 0xd9d5c9, isLit: true },
+  { block: [60, 40], from: 0, to: 12, wall: 0xe2ddd0, roof: 0x9b9890, windows: { kind: 2, bay: 3.2, storey: 3.7 } },
+] });
+walls.close(); // files for `createFarHouses`
+```
+
+**Gives back:** `face` takes three or four corners, `look` as red, green, blue and the kind, 0 to 255 each, and for each corner how many bays along its wall and how many storeys up it lies. **Shown by:** [bilkent/around/landmarks.js](../../examples/bilkent/around/landmarks.js).
+
 ## The lanes of a town's streets, and which leads into which
 
 `streetLanes` of `motion/towns/street-lanes.js`. The lanes of a street plan as ways to drive along: one for each lane of each street, and at every junction the links from each lane to those it may be left for, with what each link crosses. Pure arithmetic on `planStreets`' plan; nothing drives here (`street-traffic.js`).
@@ -3813,6 +3830,21 @@ const { wood, lush } = open.at(120, -80, {}); // plant a tree where `wood` is hi
 ```
 
 **Gives back:** The plan, plain data: two bytes to a point, how far it is a wood's ground and how lush it lies, each about the middle of its range. **Costs:** Some 20 to 50 ms for a land 4 km across (161 points a side), once, and a worker may do it; two bytes to a point of a coarse grid. Reading a place costs two noises.
+
+## Woods and planted slopes that one sees from a few hundred metres
+
+`createFarTrees` of `rendering/plants/far-trees.js`. Draws the nearer trees of `planFarWoods` as pictures of grown trees, seen from eight sides: from a few hundred metres one still makes out boughs and gaps, which the plain crowns of `createFarCrowns` have not. Two triangles to a tree, one material for all.
+
+```js
+import { planFarWoods } from 'roamwright/geometry/plants/far-woods.js';
+import { createFarTrees } from 'roamwright/rendering/plants/far-trees.js';
+
+const { row } = await workers.run('grown tree', { name: 'blackPine' }), // `worldJobs`
+  trees = createFarTrees({ parent: worldGroup, conifers: [row], leafy: [row] });
+planFarWoods({ kindAt: () => 'wood', heightAt: () => 0, from: 400, to: 900 }).forEach(trees.add);
+```
+
+**Gives back:** As `createFarCrowns`. **Ends:** `dispose()`.
 
 ## Woods on the hills round a place
 
