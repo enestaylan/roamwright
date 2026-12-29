@@ -1,3 +1,4 @@
+import { createTierChoice, crowdView } from '../rendering/people/crowd-tiers.js';
 import assert from 'node:assert/strict';
 import { before, beforeEach, test } from 'node:test';
 import * as THREE from 'three';
@@ -315,4 +316,35 @@ test('behind a loading bar the first head hangs in the scene, to be linked and d
   assert.deepEqual([ordered, prepared, up()], [1, 0, 2]);
   for (let i = 0; i < 6; i++) ahead.settle((clock += 0.05), data);
   assert.deepEqual([ordered, prepared, up()], [1, 0, 0]);
+});
+
+test('a detailed face keeps its matching wrists through ten metres, within the nearest slots only', async () => {
+  heads = createCrowdHeads({
+    scene,
+    count: 2,
+    within: 10,
+    createMaterials: () => ({ flesh: new THREE.MeshBasicMaterial(), hair: new THREE.MeshBasicMaterial() }),
+    order: async () => head,
+  });
+  const choose = createTierChoice({ batches: {} }, { ...crowdView(), maxLod: 3 }, heads),
+    look = { ...variant, lod: ['near', 'medium', 'light'] },
+    draw = (row, distance) => {
+      const person = figures[row];
+      const batch = choose(person, look, 0, false, distance ** 2, true);
+      heads.consider(person, look, row, distance ** 2, undefined, PLACE, 0, batch === 'near');
+      return batch;
+    };
+  for (let i = 0; i < 25; i++) {
+    draw(0, 9.9);
+    draw(1, 9.5);
+    draw(2, 10);
+    await pass(1);
+  }
+  assert.equal(heads.shown, 2);
+  assert.equal(draw(0, 9.9), 'near');
+  assert.equal(draw(1, 9.5), 'near');
+  assert.equal(draw(2, 10), 'medium');
+  assert.equal(come(0), 1);
+  await pass(2);
+  assert.equal(draw(0, 14), 'medium');
 });
