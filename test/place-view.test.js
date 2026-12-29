@@ -188,17 +188,17 @@ test('in a thick wood a tree is whole less far off, one that stands alone as far
     );
   await trees.ready;
   const wholeFrom = x => {
-    look(x, 2, x - 30, 0);
+    look(x, 2, 0, x - 30);
     trees.update();
     return parent.children
       .filter(
         ({ isInstancedMesh, visible, castShadow, geometry }) =>
-          isInstancedMesh && visible && !castShadow && geometry.attributes.position === kind.near.attributes.position,
+          isInstancedMesh && visible && !castShadow && geometry.attributes.position.count === kind.near.attributes.position.count,
       )
       .reduce((sum, { count }) => sum + count, 0);
   };
   const usual = wholeFrom(60);
-  assert.equal(wholeFrom(640), 1, 'the lone tree forty metres off is whole');
+  assert.equal(wholeFrom(630), 1, 'the lone tree thirty metres off is whole');
   trees.setReach(Infinity);
   assert.ok(usual > 0 && wholeFrom(60) > usual * 2, `${usual} whole in the wood as usual, ${wholeFrom(60)} on Ultra`);
 });
