@@ -72,12 +72,12 @@ function leftCar(parked, { which, shade, own, turned }, list) {
 /**
  * Decides which cars stand in a car park, or in any row of bays.
  *
- * @param {{ x: number, z: number, yaw: number }[]} bays The middle of each and the turn of a car that drove into it (`carPark`, geometry/ground/car-park.js).
+ * @param {{ x: number, z: number, yaw: number, directed?: boolean }[]} bays The middle of each and the turn of a car that drove into it (`carPark`, geometry/ground/car-park.js).
  * @param {object} options
  * @param {(x: number, z: number) => number} options.heightAt The ground's height, metres.
  * @param {number} [options.seed=0] The same seed fills the same bays.
  * @param {number | ((bay: object) => number)} [options.taken=0.7] The share of the bays that are taken, or how likely each is: more by the doors.
- * @param {number} [options.backed=0.18] The share that backed in.
+ * @param {number} [options.backed=0.18] The share that backed in. A directed bay always keeps its heading.
  * @param {import('../../runtime/kinds/kinds.js').KindList} [options.list] The world's own list of kinds, where a page has more than one world.
  * @returns {ReturnType<typeof standingCars>} The cars, `standing` for `createLineRoad` or `createStreetTrafficView`.
  */
@@ -91,7 +91,7 @@ export function carsInBays(bays, { heightAt, seed = 0, taken = 0.7, backed = 0.1
     const nose = [Math.sin(bay.yaw), Math.cos(bay.yaw)],
       [on, aside] = [(slip - 0.5) * 0.7, (skew - 0.5) * 0.24],
       [x, z] = [bay.x + nose[0] * on - nose[1] * aside, bay.z + nose[1] * on + nose[0] * aside];
-    return [{ ...leftCar(parked, { which, shade, own, turned }, list), x, y: heightAt(x, z), z, yaw: bay.yaw + (way < backed ? Math.PI : 0) + (skew + turned - 1) * 0.05 }]; // prettier-ignore
+    return [{ ...leftCar(parked, { which, shade, own, turned }, list), x, y: heightAt(x, z), z, yaw: bay.yaw + (!bay.directed && way < backed ? Math.PI : 0) + (skew + turned - 1) * 0.05 }]; // prettier-ignore
   });
 }
 
