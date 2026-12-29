@@ -17,6 +17,8 @@ import { kitStain } from './house-kit-marks.js';
 
 const IRON = [0.035, 0.032, 0.03];
 const ARCH_STONES = 9, // the voussoirs of an arch head
+  KEY_OUT = 0.03, // metres that the keystone is thicker than the others, for they go into each other
+  DOOR_OUT = 0.1, // metres before the wall at which a door's leaves stand: before the plinth, which is 0.12 thick
   SHOP_GLOW = 0.4, // a lit shop's opening is a wide pane: dimmer than a window's
   RING = 0.26, // the depth of an arch's ring of stones, from its soffit to its back
   SPANDREL_STEPS = 5;
@@ -91,21 +93,21 @@ export function createCourtyardParts({ U: shapes, palette }) {
   // A ring of short boxes along a round or pointed arch of half-width r whose springing line is at y; `pointed` lifts its crown.
   // `geo`: a whole box where the arch is seen from behind too; `stones`: how many, an odd number so one is the keystone.
   function archRing(builder, put, col, u, y, radius, out, thick, depth, pointed = 0, geo = shapes.boxF, stones = ARCH_STONES) {
-    for (let q = 0; q < stones; q++) {
-      const a = (Math.PI * (q + 0.5)) / stones,
+    for (let stone = 0; stone < stones; stone++) {
+      const a = (Math.PI * (stone + 0.5)) / stones,
         lift = pointed * Math.sin(a) * (1 - Math.abs(Math.cos(a))) * radius,
         x = u + radius * Math.cos(a),
         yy = y + radius * Math.sin(a) + lift;
       put(
         builder,
         geo,
-        q === (stones - 1) / 2 ? dim(col, 1.08) : col,
+        stone === (stones - 1) / 2 ? dim(col, 1.08) : col,
         x,
         yy - thick / 2,
         out,
         ((radius + thick) * Math.PI) / stones + 0.04,
         thick,
-        depth,
+        depth + (stone === (stones - 1) / 2 ? KEY_OUT : 0),
         a - Math.PI / 2,
       );
     }
@@ -136,7 +138,7 @@ export function createCourtyardParts({ U: shapes, palette }) {
           depth - 0.04,
         );
     }
-    put(builder, shapes.box, col, u, crown - 0.3, out, 2 * half + 0.02, top - crown + 0.3, depth);
+    put(builder, shapes.box, col, u, crown - 0.3, out, 2 * half + 0.02, top - crown + 0.3, depth - 0.04); // behind the ring's face, as the spandrels
   }
 
   // A short rod standing out of a wall from `out`, `len` long and `d` thick, tilted out of the wall by rx, with no end in the wall:
@@ -151,7 +153,8 @@ export function createCourtyardParts({ U: shapes, palette }) {
   function courtyardWindow(kit, put, u, y, width, height, options) {
     const col = options.render,
       lit = options.lit;
-    put(kit.glass, shapes.quad, lit || BLACK, u, y, 0.03, width, height, 1);
+    const dark = lit ? height * 0.35 : 0; // the lit room is darker below the sill line, so its pane is in two
+    put(kit.glass, shapes.quad, lit || BLACK, u, y + dark, 0.03, width, height - dark, 1);
     if (lit)
       put(
         kit.glass,
@@ -159,11 +162,11 @@ export function createCourtyardParts({ U: shapes, palette }) {
         lit.map(c => c * 0.35),
         u,
         y,
-        0.034,
+        0.03,
         width,
-        height * 0.35,
+        dark,
         1,
-      ); // the lit room is darker below the sill line
+      );
     for (const sg of [-1, 1])
       put(kit.wall, shapes.boxF, dim(col, 0.97), u + sg * (width / 2 + 0.08), y - 0.06, 0.1, 0.16, height + 0.12, 0.2);
     put(kit.wood, shapes.boxF, options.timber, u, y + height, 0.08, width + 0.56, 0.15, 0.17); // the lintel, a palm trunk split and laid in the wall
@@ -248,7 +251,7 @@ export function createCourtyardParts({ U: shapes, palette }) {
     put(kit.glass, shapes.quad, BLACK, u, 0, 0.02, doorWidth + 0.1, doorHeight + 0.25, 1); // the dark of the arch above the leaves
     for (const side of [-1, 1]) {
       const leafU = u + (side * doorWidth) / 4;
-      put(kit.trim, shapes.boxF, dim(doorColour, 0.94 + 0.08 * side), leafU, 0.04, 0.05, doorWidth / 2 - 0.02, spring + 0.1, 0.07);
+      put(kit.trim, shapes.boxF, dim(doorColour, 0.94 + 0.08 * side), leafU, 0.04, DOOR_OUT, doorWidth / 2 - 0.02, spring + 0.1, 0.07);
       for (let k = 0; k < 3; k++)
         put(
           kit.trim,
@@ -256,15 +259,37 @@ export function createCourtyardParts({ U: shapes, palette }) {
           dim(doorColour, 0.78),
           leafU,
           0.32 + k * (spring - 0.3) * 0.33,
-          0.1,
+          DOOR_OUT + 0.05,
           doorWidth / 2 - 0.22,
           (spring - 0.6) * 0.26,
           0.03,
         ); // panels
       for (let a = 0; a < 3; a++)
         for (let b = 0; b < 4; b++)
-          put(kit.cloth, shapes.boxF, IRON, leafU + (a - 1) * doorWidth * 0.14, 0.25 + b * spring * 0.27, 0.115, 0.045, 0.045, 0.03); // studs
-      put(kit.cloth, shapes.cyl6, [0.3, 0.24, 0.1], leafU - side * doorWidth * 0.16, spring * 0.55, 0.14, 0.09, 0.09, 0.05, 0, Math.PI / 2); // a ring to knock with
+          put(
+            kit.cloth,
+            shapes.boxF,
+            IRON,
+            leafU + (a - 1) * doorWidth * 0.14,
+            0.25 + b * spring * 0.27,
+            DOOR_OUT + 0.065,
+            0.045,
+            0.045,
+            0.03,
+          ); // studs
+      put(
+        kit.cloth,
+        shapes.cyl6,
+        [0.3, 0.24, 0.1],
+        leafU - side * doorWidth * 0.16,
+        spring * 0.55,
+        DOOR_OUT + 0.09,
+        0.09,
+        0.09,
+        0.05,
+        0,
+        Math.PI / 2,
+      ); // a ring to knock with
     }
     for (const sg of [-1, 1]) put(kit.wall, shapes.boxF, col, u + sg * (radius + 0.2), 0, 0.17, 0.4, spring + 0.02, 0.34); // the piers, deep as the wall is thick
     archRing(kit.stone, put, frame, u, spring, radius, 0.2, 0.26, 0.38, pointed, shapes.boxF, kit.lean ? LEAN_ARCH_STONES : ARCH_STONES);
@@ -284,7 +309,7 @@ export function createCourtyardParts({ U: shapes, palette }) {
       ); // its carved band
     put(kit.stone, shapes.box, dim(options.sill, 0.92), u, -0.6, 0.35, doorWidth + 0.9, 0.78, 0.7); // the step
     if (options.benches)
-      for (const sg of [-1, 1]) put(kit.wall, shapes.box, dim(col, 0.95), u + sg * (radius + 1.2), -0.3, 0.28, 1.4, 0.75, 0.56);
+      for (const sg of [-1, 1]) put(kit.wall, shapes.box, dim(col, 0.95), u + sg * (radius + 1.2), -0.3, 0.28, 1.4, 0.78, 0.56);
     if (options.lamp) lantern(kit, put, u + radius + 0.6, spring + 0.4, options.lamp);
   }
 

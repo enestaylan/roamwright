@@ -30,7 +30,8 @@ export const PLAIN_WALL = 0xcabfa6,
   PLAIN_ROOF = 0x7a4a38;
 /** Metres a far wall goes on under the floor, so that no slope shows beneath it. */
 export const SUNK = 1.8;
-const DOME_RISE = 0.9, // a dome's height, a share of its radius
+const PROUD = 0.03, // metres that what crowns a wall stands higher than its top
+  DOME_RISE = 0.9, // a dome's height, a share of its radius
   SUNK_FOOT = 2.4; // metres the foot of a drum goes down under the floor
 
 /**
@@ -212,7 +213,7 @@ export const drumWall = definePart(
         stone.add(shapes.cyl16, house.trim, TRS(0, y, 0, across, tall, across));
       };
       if (band) for (let i = 1; i < storeys; i++) ring(i * storeyHigh - band / 2, band, own.bandOut);
-      if (cornice) ring(high - cornice, cornice, 0.25);
+      if (cornice) ring(high - cornice, cornice + PROUD, 0.25);
       if (own.openings) {
         const drum = { storeys, storeyHigh, radius, lamplight: into.tools.lamplight };
         for (const opening of own.openings(house, drum)) drawOpening(opening);
@@ -254,7 +255,7 @@ export const corbelledHead = definePart(
       inFrame(into, own, () => {
         const { stone } = into,
           count = Math.max(3, Math.round(wide / own.gap));
-        stone.box(0, -high, 0, wide + out * 2, high, deep + out * 2, color);
+        stone.box(0, -high, 0, wide + out * 2, high + PROUD, deep + out * 2, color);
         for (let k = 0; k <= count; k++)
           for (const side of [-1, 1]) {
             stone.box((k / count - 0.5) * wide, -high - 0.35, side * (deep / 2 + 0.1), 0.24, 0.36, 0.3, color);
