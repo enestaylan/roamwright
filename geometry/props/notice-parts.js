@@ -21,7 +21,9 @@ import { standAt, within } from './craft.js';
 import { drawnSheet } from './drawn-sheet.js';
 import { timber } from './timber.js';
 
-const BACK = 0.018, // metres of the board itself
+const OVER = 0.0075, // metres one sheet hangs over the next, with all that is drawn on that
+  CROSS = 0.012, // metres apart at which two that hang askew may cross
+  BACK = 0.018, // metres of the board itself
   LEAST_NOTICE = 0.05, // square metres of a sheet that is written on to be read
   ASKEW = 0.035; // radians a sheet may hang from upright
 
@@ -50,6 +52,24 @@ function pinned(wide, high, full, sizes, chance) {
     x += (broad || 0.2) + gap * (0.4 + chance());
   }
   return places;
+}
+
+// Which sheets hang over others that they cross, turned a little as they are: each on the lowest level that none of those has.
+function heaped(sheets) {
+  const done = [];
+  for (const sheet of sheets) {
+    const isNear = (at, long, other, itsLong) => at < other + itsLong + CROSS && other < at + long + CROSS,
+      taken = done
+        .filter(
+          ({ x, y, wide, high }) =>
+            isNear(x - wide / 2, wide, sheet.x - sheet.wide / 2, sheet.wide) && isNear(y, high, sheet.y, sheet.high),
+        )
+        .map(({ level }) => level);
+    let level = 0;
+    while (taken.includes(level)) level++;
+    done.push({ ...sheet, level });
+  }
+  return done;
 }
 
 /** The board. On a wall its joint is under its lower edge, the wall behind it; on posts, on the ground. Joints: `face`, the middle of its surface, `sheets`, the middle of each paper. */
@@ -155,9 +175,9 @@ export const noticeBoard = definePart(
     const sheets = [],
       unread = [...texts];
     for (const side of detail > 1 ? [] : both ? [1, -1] : [1])
-      for (const { x, y, ...size } of pinned(inWide, inHigh, full, sizes, chance)) {
+      for (const { x, y, level, ...size } of heaped(pinned(inWide, inHigh, full, sizes, chance))) {
         const text = size.wide * size.high >= LEAST_NOTICE ? (unread.splice(Math.floor(chance() * unread.length), 1)[0] ?? null) : null;
-        const off = BACK / 2 + 0.001 + 0.004 * chance(),
+        const off = BACK / 2 + 0.001 + OVER * level,
           turned = standAt(own, [side * x, up + rim + y, z + side * off], undefined, undefined, { turn: side < 0 ? Math.PI : 0 }).at;
         turned.multiply(
           turned

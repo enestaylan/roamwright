@@ -23,6 +23,7 @@ import { leavesIn } from './hung-doors.js';
 import { metalBench } from './sheet-metal.js';
 
 const PANE = 0.01, // metres of glass
+  WITHIN = 0.003, // metres the ends of its rails lie within the bars at its sides
   SNAPS = 0.25; // metres: a door this near to a rail reaches to it, so that no sliver of glass is left
 
 /**
@@ -138,22 +139,27 @@ export const glazedFront = definePart(
         const { casing } = metalBench(builder, { ...own, seed: own.seed + i }, color);
         for (const v of new Set([...rows, ...heads])) {
           if (barred(middle, v)) continue;
-          const [low, tall] = v === 0 ? [0, edge] : v === high ? [high - edge, edge] : [v - bar / 2, bar];
-          casing([-half, low, (-deep / 2) * 0.96], [half, low + tall, (deep / 2) * 0.96]);
+          const [low, tall] = v === 0 ? [0, edge] : v === high ? [high - edge, edge - WITHIN] : [v - bar / 2, bar];
+          // the first and the last end within the outermost bars
+          casing(
+            [i ? -half : WITHIN - half, low, (-deep / 2) * 0.96],
+            [i < stretches.length - 1 ? half : half - WITHIN, low + tall, (deep / 2) * 0.96],
+          );
         }
       });
     }
     // what fills them
-    const fill = (stuff, pane, shade, thick) => {
-      const each = stretches[pane.column];
-      within(
-        into,
-        stuff,
-        { ...own, at: frameOf(each).at },
-        builder =>
-        metalBench(builder, { seed: own.seed + pane.row, detail: 2 }, shade).casing([-each.long / 2, pane.v0, -thick / 2], [each.long / 2, pane.v1, thick / 2]), // prettier-ignore
-      );
-    };
+    const inset = Math.min(bar, edge) / 4, // each pane ends within the bars round it, not in the plane of their outer sides
+      fill = (stuff, pane, shade, thick) => {
+        const each = stretches[pane.column];
+        within(
+          into,
+          stuff,
+          { ...own, at: frameOf(each).at },
+          builder =>
+        metalBench(builder, { seed: own.seed + pane.row, detail: 2 }, shade).casing([inset - each.long / 2, pane.v0 + inset, -thick / 2], [each.long / 2 - inset, pane.v1 - inset, thick / 2]), // prettier-ignore
+        );
+      };
     for (const pane of panes) {
       if (blind.includes(pane.row)) fill(of, pane, board ?? color, deep * 0.4);
       else if (glass !== null) fill(coat === null ? 'clear' : 'tinted', pane, coat ?? glass, PANE);
