@@ -183,6 +183,24 @@ horizon.update(seconds, camera.position.y); // once a frame
 
 **Gives back:** `ready` once all its houses stand; `update` moves its cars, and told the height of the eye, metres, leaves out by the street what is seen from the roofs alone. **Ends:** `dispose()`.
 
+## A clean room with a gowning room, a wet laboratory or an office kitchenette
+
+`researchFittings` of `geometry/rooms/research-uses.js`. Rooms in a research building, as lists for `furnishRoom`. A gowning room has a change of clothes and a place for shoes. In the clean room, inspection takes the middle and the cabinets stand along the walls. The wet laboratory keeps the gas cylinders at a wall too. The kitchenette is for the break between shifts.
+
+```js
+import { startRoom } from 'roamwright/geometry/rooms/room-frame.js';
+import { furnishRoom } from 'roamwright/geometry/rooms/room-uses.js';
+import { RESEARCH, researchFittings } from 'roamwright/geometry/rooms/research-uses.js';
+
+const room = startRoom('inspection', { x: 0, z: 0 });
+furnishRoom(room, 'cleanRoom', { wide: 8, deep: 6, doors: [[0, 3]] });
+const benches = RESEARCH.wetLab.filter(row => row.thing !== 'gasBottle');
+const style = { dressing: researchFittings({ every: 2 }) };
+console.log(benches.length, style.dressing.length);
+```
+
+**Gives back:** Rules for the room dressing.
+
 ## A copse in a meadow, or the palms and scrub that ring a desert's water
 
 `plantCopse` of `geometry/plants/plant-clumps.js`. Knots of plants set out together, as they grow: a copse of trees in open grass with scrub round its eaves, and the groves about a lake or a spring in a dry land. They say only what stands where; what draws it is the caller's (`rendering/plants/plant-cover.js`).

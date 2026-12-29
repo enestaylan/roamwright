@@ -9,6 +9,7 @@
  * ceilingHead(new GeometryBuilder(), {}); // it warns of smoke
  * ceilingHead(new GeometryBuilder(), { wide: 0.14, drop: 0.05, dome: 0.045, eye: 0x101214 }); // a camera
  * airGrille(new GeometryBuilder(), { wide: 0.6, deep: 0.6, make: 'rings' });
+ * airGrille(new GeometryBuilder(), { make: 'swirl' }); // a round ceiling diffuser
  * wireDuct(new GeometryBuilder(), { wide: 3, sockets: 1.2 });
  * airUnit(new GeometryBuilder(), {});
  * wasteBin(new GeometryBuilder(), { square: true, lid: 'swing', high: 0.62 });
@@ -82,7 +83,7 @@ export const airGrille = definePart(
     deep: [0.6, 0.05, 8, 'm'],
     thick: [0.02, 0.004, 0.3, 'm'],
     rim: [0.035, 0.005, 0.5, 'm'],
-    make: ['slats'], // or 'rings', square ones one in another; or 'grid'
+    make: ['slats'], // or 'rings', square ones one in another; 'grid' or a round 'swirl'
     each: [0.045, 0.01, 0.5, 'm'], // from one bar to the next
     of: ['polished'],
     color: [WHITE],
@@ -90,7 +91,8 @@ export const airGrille = definePart(
   (into, own) => {
     const { wide, deep, thick, rim, make, each, of, color, detail } = own,
       [x, z] = [wide / 2, deep / 2];
-    if (!['slats', 'rings', 'grid'].includes(make)) throw new Error(`airGrille has no make "${make}". It is one of slats, rings, grid.`);
+    if (!['slats', 'rings', 'grid', 'swirl'].includes(make))
+      throw new Error(`airGrille has no make "${make}". It is one of slats, rings, grid, swirl.`);
     within(into, of, own, builder => {
       const { casing } = metalBench(builder, { ...own, detail: 2 }, color),
         frame = (a, b, broad, low = -thick) => {
@@ -99,6 +101,41 @@ export const airGrille = definePart(
             casing([-a + broad, low, s > 0 ? b - broad : -b], [a - broad, 0, s > 0 ? b : -b + broad], { against: OVER });
           }
         };
+      if (make === 'swirl') {
+        const radius = Math.min(x, z),
+          slots = Math.max(8, Math.round((Math.PI * radius) / each));
+        turnedAt(
+          builder,
+          [0, 0, 0],
+          [
+            [0, -thick],
+            [radius * 0.98, -thick],
+            [radius, -thick * 0.8],
+            [radius, 0],
+          ],
+          { sides: detail ? 16 : 32 },
+          C(color),
+        );
+        // The dark slots are flush with the face. Paired rows of short slots take the same slant.
+        const at = (angle, r) => [radius * r * Math.cos(angle), -thick - 0.001, radius * r * Math.sin(angle)];
+        for (let i = 0; i < slots; i++) {
+          const a = (i * 2 * Math.PI) / slots,
+            width = (Math.PI * 0.42) / slots;
+          for (const [inner, outer] of [
+            [0.18, 0.47],
+            [0.57, 0.91],
+          ]) {
+            const b = a + width * 1.6;
+            writeSheet(
+              builder,
+              [at(a - width, inner), at(b - width, outer), at(b + width, outer), at(a + width, inner)],
+              [0, -1, 0],
+              C(DARK),
+            );
+          }
+        }
+        return;
+      }
       metalBench(builder, { ...own, detail: 2 }, DARK).casing([-x + rim, -0.002, -z + rim], [x - rim, 0, z - rim], { against: OVER });
       frame(x, z, rim);
       const apart = detail ? each * 2 : each;

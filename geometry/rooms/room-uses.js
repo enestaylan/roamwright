@@ -21,6 +21,7 @@ import { ATELIER_USES } from './atelier-uses.js';
 import { GATHERING_USES } from './gathering-uses.js';
 import { MALL_USES } from './mall-uses.js';
 import { PREMISES_USES } from './premises-uses.js';
+import { RESEARCH } from './research-uses.js';
 import { WORKPLACES } from './workplace-uses.js';
 
 /**
@@ -70,6 +71,7 @@ const SETTING = [
 /** @type {Object<string, Placed[]>} The engine's uses, those of today from workplace-uses.js, premises-uses.js, gathering-uses.js, atelier-uses.js and mall-uses.js. What does not fit is left out, so what matters most comes first. */
 export const ROOM_USES = {
   ...WORKPLACES,
+  ...RESEARCH,
   ...GATHERING_USES,
   ...ATELIER_USES,
   ...PREMISES_USES,

@@ -4632,6 +4632,19 @@ wallNiche(into, { wide: 0.6, high: 1.2, up: 0.9, arch: 'round', of: 'stone' }); 
 speakingSteps(into, { steps: 7 });
 ```
 
+## A pressure regulator, a round inspection window or a chamber with supply lines
+
+`regulator` of `geometry/props/process-parts.js`. Fittings for a laboratory or workshop. A regulator stands on the neck of a bottle. A vacuum chamber stands on a cabinet and carries a controller on its top. Its sight glass, with a bolted flange, can be fitted to a tank or door on its own.
+
+```js
+import { GeometryBuilder } from 'roamwright';
+import { regulator, sightGlass, vacuumChamber } from 'roamwright/geometry/props/process-parts.js';
+
+regulator(new GeometryBuilder(), { reading: 0.8 });
+sightGlass(new GeometryBuilder(), { wide: 0.32, bolts: 12 });
+vacuumChamber(new GeometryBuilder(), { wide: 1, lines: 4 });
+```
+
 ## A print shop's machines: etching press, screen printing table, drying rack, plotter, laser cutter
 
 `etchingPress` of `geometry/props/print-parts.js`. What prints are pulled with: a press with its great wheel, bed and felts, a table with a screen on hinges, a rack of wire shelves where wet sheets dry, a printer as wide as a drawing, a cutter that works by light under its lid, and the enlarger of a dark room.
@@ -4792,10 +4805,11 @@ cuirass(into, { at: standing(2, 0, 0), straps: 2 }); // on its back, its straps 
 
 ```js
 import { GeometryBuilder } from 'roamwright';
-import { radiatorBody, wallCase } from 'roamwright/geometry/props/wall-fittings.js';
+import { radiatorBody, wallCase, wallPlate } from 'roamwright/geometry/props/wall-fittings.js';
 
 radiatorBody(new GeometryBuilder(), { wide: 1.4, high: 0.6 });
 wallCase(new GeometryBuilder(), { color: 0xb3261e, holds: 'hose', open: 1.2 });
+wallPlate(new GeometryBuilder(), { wide: 0.24, high: 0.24, band: 0, sign: 'warning', color: 0xf1c237 });
 ```
 
 ## A rail of clothes, a mannequin in a shop's window
@@ -5601,6 +5615,7 @@ import { airGrille, airUnit, ceilingHead, wasteBin, wireDuct } from 'roamwright/
 ceilingHead(new GeometryBuilder(), {}); // it warns of smoke
 ceilingHead(new GeometryBuilder(), { wide: 0.14, drop: 0.05, dome: 0.045, eye: 0x101214 }); // a camera
 airGrille(new GeometryBuilder(), { wide: 0.6, deep: 0.6, make: 'rings' });
+airGrille(new GeometryBuilder(), { make: 'swirl' }); // a round ceiling diffuser
 wireDuct(new GeometryBuilder(), { wide: 3, sockets: 1.2 });
 airUnit(new GeometryBuilder(), {});
 wasteBin(new GeometryBuilder(), { square: true, lid: 'swing', high: 0.62 });

@@ -51,6 +51,13 @@ export const CORRIDOR = {
     bars: false,
     recipe: { clock: { part: clockFace } },
   },
+  warningPlate: {
+    title: 'Warning sign',
+    bars: false,
+    usual: { wide: 0.24, high: 0.24, color: 0xf1c237 },
+    takesRoom: ({ wide, high, thick = 0.006, off = 0 }) => ({ wide, high, deep: off + thick + 0.005, back: 0 }),
+    recipe: { plate: { part: wallPlate, sign: 'warning', band: 0, from: 0 } },
+  },
   roomSign: {
     title: 'Room’s plate',
     bars: false,

@@ -1,0 +1,159 @@
+/**
+ * Rooms in a research building, as lists for `furnishRoom`. A gowning room has a change of clothes and a place for shoes.
+ * In the clean room, inspection takes the middle and the cabinets stand along the walls. The wet laboratory keeps the gas
+ * cylinders at a wall too. The kitchenette is for the break between shifts.
+ *
+ * ```js
+ * import { startRoom } from 'roamwright/geometry/rooms/room-frame.js';
+ * import { furnishRoom } from 'roamwright/geometry/rooms/room-uses.js';
+ * import { RESEARCH, researchFittings } from 'roamwright/geometry/rooms/research-uses.js';
+ *
+ * const room = startRoom('inspection', { x: 0, z: 0 });
+ * furnishRoom(room, 'cleanRoom', { wide: 8, deep: 6, doors: [[0, 3]] });
+ * const benches = RESEARCH.wetLab.filter(row => row.thing !== 'gasBottle');
+ * const style = { dressing: researchFittings({ every: 2 }) };
+ * console.log(benches.length, style.dressing.length);
+ * ```
+ *
+ * @level place
+ * @need a clean room with a gowning room, a wet laboratory or an office kitchenette
+ * @module
+ */
+
+const cylinders = [
+  { thing: 'gasBottle', against: ['back', 'left', 'right'], along: 0.08, off: 0 },
+  { thing: 'gasBottle', next: 0.09, told: { color: 0x627262, high: 1.33, valve: 0xa04037, reading: 0.32 } },
+];
+
+const inspection = {
+  thing: 'steelTable',
+  told: { wide: 2.2, deep: 0.95 },
+  seats: 'highStool',
+  sides: 1,
+  many: 2,
+  tuck: -0.14,
+  bears: [
+    ['inspectionStation', 0, 0],
+    ['microscope', -0.7, 0.08],
+    ['tubeRack', 0.7, 0.1],
+  ],
+};
+
+/** Choices for the rooms of a building plan. A copy of a list serves a room of one's own.
+ * @type {Object<string, import('./room-uses.js').Placed[]>}
+ */
+export const RESEARCH = {
+  cleanRoom: [
+    { ...inspection, along: [0.5, 0.52] },
+    { thing: 'wetBench', against: ['back', 'left', 'right'], along: 0.23 },
+    { thing: 'processTool', against: ['right', 'back', 'left'], along: 0.47 },
+    ...cylinders,
+    { thing: 'labSink', against: ['left', 'back'], along: 0.85 },
+    { thing: 'processTool', against: 'right', along: 0.84, least: 30, told: { lines: 5, panel: { shows: 'trace' } } },
+    {
+      thing: 'steelTable',
+      against: 'left',
+      along: 0.35,
+      bears: [
+        ['microscope', 0, 0],
+        ['beaker', -0.6, 0.1],
+        ['measuringGlass', 0.65, 0.2],
+      ],
+    },
+    { thing: 'equipmentRack', against: 'back', along: 0.95, least: 35 },
+    { thing: 'wetBench', against: 'back', along: 0.67, least: 52 },
+    {
+      ...inspection,
+      along: [0.5, 0.23],
+      least: 72,
+      bears: [
+        ['microscope', 0.45, 0.12],
+        ['oscilloscope', -0.3, 0],
+      ],
+    },
+    { thing: 'drenchShower', against: 'front', along: 0.1, off: 0.1 },
+  ],
+  gowningRoom: [
+    { thing: 'lockers', against: ['left', 'back', 'right'], along: 0.38, told: { across: 5 } },
+    {
+      thing: 'coatRail',
+      against: ['right', 'back', 'left'],
+      along: 0.5,
+      off: 0,
+      up: 1.72,
+      told: { wide: 1.8, long: 1.16, rail: { count: 3 }, coats: { cloth: [0xf2f3ef, 0xe6e9ea], there: 1 } },
+    },
+    { thing: 'shoeRack', against: ['front', 'back', 'left'], along: 0.9, told: { across: 4, down: 3 } },
+    { thing: 'changingBench', against: ['back', 'right', 'left'], along: 0.58, told: { wide: 1.5 } },
+    { thing: 'steelSink', against: 'left', along: 0.91, told: { wide: 1.1, sink: { basins: 1 } }, least: 14 },
+    { thing: 'towelBox', against: 'left', along: 0.5, up: 1.1, off: 0, told: { up: 0 } },
+    { thing: 'wasteBin', against: 'front', along: 0.05 },
+  ],
+  wetLab: [
+    { thing: 'wetBench', against: ['back', 'right', 'left'], along: 0.6 },
+    ...cylinders,
+    {
+      thing: 'labBench',
+      against: ['left', 'right'],
+      along: 0.4,
+      seats: 'highStool',
+      sides: 1,
+      many: 2,
+      bears: [
+        ['microscope', -0.55, 0.3],
+        ['tubeRack', 0.1, 0.4],
+        ['beaker', 0.45, 0.56],
+      ],
+    },
+    { thing: 'labSink', against: ['right', 'back'], along: 0.85 },
+    { thing: 'processTool', against: ['right', 'left'], along: 0.28 },
+    {
+      thing: 'labIsland',
+      along: [0.5, 0.55],
+      least: 42,
+      seats: 'highStool',
+      sides: 2,
+      many: 2,
+      bears: [
+        ['tubeRack', 0.18, 0.55],
+        ['microscope', -0.35, 0.52],
+        ['conicalFlask', 0.52, -0.64],
+        ['beaker', -0.6, -0.63],
+      ],
+    },
+    { thing: 'glassCabinet', against: 'front', along: 0.94 },
+    { thing: 'drenchShower', against: 'front', along: 0.04, off: 0.1 },
+  ],
+  kitchenette: [
+    {
+      thing: 'steelTable',
+      against: ['back', 'left'],
+      along: 0.3,
+      told: { wide: 1.4 },
+      bears: [
+        ['teaUrn', 0, 0],
+        ['mug', -0.7, 0.35],
+        ['cup', 0.68, 0.07],
+      ],
+    },
+    { thing: 'steelSink', against: ['back', 'right', 'left'], along: 0.9, told: { wide: 1.1, sink: { basins: 1 } } },
+    { thing: 'refrigerator', against: ['left', 'right', 'back'], along: 0.54 },
+    { thing: 'wasteBin', against: 'front', along: 0.95 },
+    { thing: 'towelBox', against: 'right', along: 0.4, up: 1.2, off: 0, told: { up: 0 } },
+    { thing: 'footTable', along: [0.58, 0.6], seats: 'shellChair', sides: 2, many: 1, askew: 0.5, least: 12, bears: [['mug', 0.3, 0.2]] },
+  ],
+};
+
+/**
+ * Add to a plan's `style.dressing` for ceiling diffusers, access readers and emergency supplies.
+ *
+ * @param {object} [options] How the rooms are fitted out.
+ * @param {number} [options.every=1.8] Metres between diffusers, where lamps leave room.
+ * @param {string[]} [options.ventilated] Uses that have diffusers.
+ * @returns {object[]} Rules for the room dressing.
+ */
+export const researchFittings = ({ every = 1.8, ventilated = ['cleanRoom', 'wetLab'] } = {}) => [
+  { thing: 'ceilingGrille', at: 'ceiling', in: ventilated, every, told: { make: 'swirl', wide: 0.48, deep: 0.48 } },
+  { thing: 'cardReader', at: 'door', in: ['cleanRoom', 'gowningRoom'], up: 1.18, beside: 0.34, joint: 'middle', told: { from: 0 } },
+  { thing: 'firstAidCase', at: 'wall', in: ['wetLab', 'gowningRoom', 'cleanRoom'], up: 1.12, most: 1, told: { case: { from: 0 } } },
+];

@@ -1,6 +1,16 @@
 /**
- * The recipes of a laboratory: benches with their cases, shelf and taps, a bench with a basin, the cabinet whose air is drawn off, a table for optics with what
- * stands on it, a microscope, glassware and the shower beside the door.
+ * Benches with cases, shelves, taps and basins, fume cupboards, optical tables, microscopes, glassware and a safety shower.
+ * Gas cylinders mount against a wall. Put an inspection station on a table and stand the process cabinet and wet bench on the floor.
+ *
+ * ```js
+ * import { GeometryBuilder } from 'roamwright';
+ * import { buildThing } from 'roamwright/geometry/props/thing-kinds.js';
+ *
+ * buildThing(new GeometryBuilder(), 'gasBottle', { high: 1.5, reading: 0.8 });
+ * buildThing(new GeometryBuilder(), 'processTool', { lines: 4 });
+ * buildThing(new GeometryBuilder(), 'inspectionStation', { color: 0x984035 });
+ * buildThing(new GeometryBuilder(), 'wetBench', { wide: 2 });
+ * ```
  *
  * @level whole
  * @module
@@ -8,6 +18,8 @@
 import { FITTED } from './craft.js';
 import { steelCase } from './desk-parts.js';
 import { sinkTop } from './kitchen-parts.js';
+import { instrumentCase } from './instrument-parts.js';
+import { bottleBands, regulator, sightGlass, vacuumChamber } from './process-parts.js';
 import { drawnCabinet, drenchShower, serviceShelf, serviceTaps, tubeRack } from './lab-parts.js';
 import { holedSlab, microscopeBody, rodMount, stoutLegs } from './optics-parts.js';
 import { sheetTop } from './tube-parts.js';
@@ -61,6 +73,86 @@ export const LABORATORY = {
     recipe: {
       cases: { ...cases, rows: 0, across: 1, doors: 2, high: 0.88 },
       cabinet: { part: drawnCabinet, on: 'cases.top', ...FITTED, high: 1.45 },
+    },
+  },
+  gasBottle: {
+    title: 'Gas cylinder with gauge and wall brackets',
+    usual: { wide: 0.25, high: 1.42, color: 0x415865, gap: 0.035 },
+    takesRoom: ({ wide, high, gap }) => ({
+      wide: Math.max(wide + 0.012, 0.23),
+      deep: wide + gap + 0.006,
+      back: wide / 2 + gap,
+      high: high + 0.176,
+    }),
+    recipe: {
+      body: {
+        part: vessel,
+        closed: true,
+        of: 'iron',
+        wear: 0,
+        outline: [
+          [0.93, 0],
+          [1, 0.008],
+          [1, 0.08], // keep the side straight as the foot and shoulder round off
+          [1, 0.82],
+          [1, 0.895],
+          [0.98, 0.92],
+          [0.85, 0.944],
+          [0.62, 0.963],
+          [0.29, 0.98],
+          [0.29, 1],
+        ],
+      },
+      straps: { part: bottleBands, on: 'body.wall' },
+      head: { part: regulator, on: 'body.rim' },
+    },
+  },
+  processTool: {
+    title: 'Vacuum process cabinet',
+    usual: { wide: 0.88, deep: 0.74, color: 0xe7e7e1 },
+    takesRoom: ({ wide, deep }) => ({ wide, deep: deep + 0.03, back: deep / 2, high: 1.81 }),
+    recipe: {
+      base: { ...cases, high: 0.86, doors: 2, across: 2, labels: true },
+      chamber: { part: vacuumChamber, on: 'base.top', ...FITTED, high: 0.68 },
+      window: { part: sightGlass, on: 'chamber.port', wide: 0.26 },
+      panel: { part: instrumentCase, on: 'chamber.top', wide: 0.56, deep: 0.36, high: 0.25, shows: 'figures', handle: false, screen: 0.62 },
+    },
+  },
+  wetBench: {
+    title: 'Enclosed wet bench with service taps',
+    usual: { wide: 1.8, deep: 0.85, color: 0xeaece7 },
+    takesRoom: ({ wide, deep }) => ({ wide, deep: deep + 0.03, back: deep / 2, high: 2.26 }),
+    recipe: {
+      base: { ...cases, high: 0.86, rows: 0 },
+      hood: { part: drawnCabinet, on: 'base.top', ...FITTED, high: 1.4, duct: 0, open: 0.64, floor: 0xb7c2c4 },
+      taps: { ...taps, on: 'hood.floor', jets: [0x4576a1, 0x589170] },
+    },
+  },
+  inspectionStation: {
+    title: 'Optical inspection station',
+    usual: { wide: 0.82, deep: 0.51, color: 0x984035 },
+    takesRoom: ({ wide, deep }) => ({ wide, deep, high: 0.505 }),
+    recipe: {
+      base: {
+        part: sheetTop,
+        thick: 0.045,
+        places: [
+          [-0.19, 0],
+          [0.18, -0.04],
+        ],
+      },
+      scope: { part: microscopeBody, on: 'base.places.0', high: 0.46, color: 0xe3e3dd },
+      controls: {
+        part: instrumentCase,
+        on: 'base.places.1',
+        wide: 0.36,
+        deep: 0.31,
+        high: 0.32,
+        shows: 'bars',
+        screen: 0.45,
+        handle: false,
+        color: 0xe0dfd4,
+      },
     },
   },
   opticalTable: {
