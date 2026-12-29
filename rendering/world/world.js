@@ -484,7 +484,7 @@ export async function createWorld(options = {}) {
         spaces,
         host,
         stage: stage.view,
-        bird: makes.bird && birdIn(world, makes.bird, { parent: worldGroup, name: id }),
+        bird: makes.bird && birdIn(world, makes.bird, { parent: worldGroup }),
         onKey: event => world.views?.press?.(event) || press(event),
         onChange: () => world.page?.edges.fly?.show(),
         onMouse(isTaken, isByBrowser) {

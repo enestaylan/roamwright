@@ -3,11 +3,11 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { birdIn, flyerIn, flyerKeys } from '../rendering/world/world-flyer.js';
 
-test('a world gives its bird a place, a name and its own sound, which may come later', () => {
+test('a world gives its bird a place and its own sound, which may come later', () => {
   const heard = [],
     world = { sound: null, bird: null, visitor: null },
-    given = birdIn(world, about => about, { parent: 'group', name: 'valley' })({ fastest: 70 });
-  assert.deepEqual([given.fastest, given.parent, given.name], [70, 'group', 'valley']);
+    given = birdIn(world, about => about, { parent: 'group' })({ eyeHeight: 1.7 });
+  assert.deepEqual([given.eyeHeight, given.parent], [1.7, 'group']);
   given.onStroke(0.5);
   given.onCall();
   world.sound = { wing: strength => heard.push(['wing', strength]), yelp: strength => heard.push(['yelp', strength]) };
