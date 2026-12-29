@@ -71,6 +71,17 @@ const guest = createPerson({ wears: [{ cut: 'jeans', colour: 0x2f3d55 }, shirt] 
 
 `curved` gives it round tails, `lined` draws its inner side so far above the hem, `ironed` leaves it only the long soft folds a body makes and those of wearing it (from the armpit over the breast, at the elbow, above the cuff, the slack over the belt), `cuffs` buttons its cuffs, `pocket` sews one on its breast, `open` says how far it is undone, and `collar` how its collar lies (`addFoldedCollar`; `sharp` gives it two straight pointed ends, `clear` keeps it so far over cloth that rises under it, as a `crisp` open shirt's does by itself). `lap` lays the strip of its buttonholes over the other side, as wide as it says, and `crisp` keeps the edges of an open one straight, as a pressed strip does; without them it opens in the middle and gapes softly. `armhole` says where a sleeve is sewn on: 0.5 at the arm's joint, 0.8 at the shoulder's end. Trousers with `taut` near 1 hang straight to the hem, `heel` leads them out over the heel of a shoe, and `breaks` near 1 gives them the fold that cloth a little longer than the leg lies in over the shoe.
 
+Somebody between eighteen and twenty-five who is seen from near by is told by what is their own alone; `youngToday` (`geometry/people/young-today.js`) lays what the young share under it: soft cheeks, clear skin, hair that grows low at the brow, fingers that bend.
+
+```js
+import { shoes, wear } from 'roamwright/geometry/people/looks-today.js';
+import { todaysPeople, youngToday } from 'roamwright/geometry/people/young-today.js';
+import { createPerson } from 'roamwright/rendering/people/person.js';
+
+const wears = [shoes('sneaker', 0xd9d8d2), wear('jeans', 0x5f7896), wear('jersey', 0x7d2f34)],
+  student = createPerson(youngToday({ seed: 31, fem: true, tall: 1.68, age: 21, hairStyle: 'wavy', wears }), todaysPeople());
+```
+
 Shoes are one kind too, by their `kind` (`geometry/people/shoes-today.js`): `runner` is a low cloth shoe on a pale sole, with crossed laces of their own.
 
 A folded collar goes round the one under it: a jacket's lies over a shirt's points and lets none of them through, whatever the body (`roundLaid`, `geometry/people/lies-over.js`).
