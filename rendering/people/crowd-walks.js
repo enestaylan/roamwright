@@ -1,7 +1,13 @@
 /**
  * The walk of a far crowd, posed once and kept as rows of a texture.
  *
+ * ```js
+ * const pose = () => {}; // a crowd's own is `crowdPose`
+ * const [walk] = bakeCrowdWalks([farCrowdFigure('distant')], { tall: 1 }, pose); // a texture to each far body
+ * ```
+ *
  * @level place
+ * @need far people who walk though nobody works out their steps
  * @module
  */
 

@@ -2,7 +2,12 @@
  * What tells the wind how a piece of cloth moves: one number to a vertex, its tag, which says what the piece hangs from and how far off
  * (motion/weather/cloth-wind.js moves it). A tag of 0 is a thing that does not move.
  *
+ * ```js
+ * const tag = clothTag(CLOTH_HOLD.flown, 0.8); // a corner of a flag 0.8 m from its pole
+ * ```
+ *
  * @level matter
+ * @need a flag, a curtain or a tent's cloth of my own that the wind moves
  * @module
  */
 

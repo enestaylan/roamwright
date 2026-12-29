@@ -115,12 +115,12 @@ const world = await createWorld({
     grown = garden;
     goods = lots;
     orchard = standWorldTrees({
-      ...{ parent: made.worldGroup, camera, workers: made.workers, groundAt: ground, count: 0, at: trees },
+      ...{ parent: made.worldGroup, camera, workers: made.workers, sun: () => sky.sun, groundAt: ground, count: 0, at: trees },
       ...{ kinds: ['fruitTree', 'olive', 'broadleaf'], seed: seed + 21 },
     });
     fly = bringLife(made);
     groves = standGroves({
-      ...{ parent: made.worldGroup, camera, workers: made.workers, groundAt: landAt },
+      ...{ parent: made.worldGroup, camera, workers: made.workers, sun: () => sky.sun, groundAt: landAt },
       groves: OLD_CITY.groves,
       clearAt: (x, z) => shoreAt(x, z) > 26,
       seed: seed + 9,

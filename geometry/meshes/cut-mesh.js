@@ -2,7 +2,13 @@
  * Cuts a mesh's triangles across, slab by slab, for a thing that breaks: each piece keeps every number of its corners (colour, place in a
  * texture), and tells what box it fills and how wide the breaks at its two ends are. No Three.js.
  *
+ * ```js
+ * const position = { array: new THREE.CylinderGeometry(0.2, 0.2, 1).toNonIndexed().attributes.position.array, size: 3 };
+ * const slabs = cutMesh({ position }, [[0, 1, 0, -0.1], [0, 1, 0, 0.2]]);
+ * ```
+ *
  * @level matter
+ * @need a jar, a wall or a column to fall apart in slabs
  * @module
  */
 

@@ -10,7 +10,12 @@
  *   Lewis, *Principles of Naval Architecture* (SNAME, Vol. III, Ch. 8);
  *   Faltinsen, *Sea Loads on Ships and Offshore Structures* (§3.2).
  *
+ * ```js
+ * const { rollPeriod } = hullPeriods(hullDimensions({ L: 12, beam: 3, draught: 1.6 })); // seconds
+ * ```
+ *
  * @level matter
+ * @need how slowly a ship of a given length and weight rolls and pitches
  * @module
  */
 import { clamp, TAU } from '../../math/numbers/scalar.js';

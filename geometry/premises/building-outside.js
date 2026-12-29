@@ -19,8 +19,9 @@
 import { CityFaces, OPEN_SKY, ROOM, SIDE, SURFACE, wallFrame } from '../builder/city-surface.js';
 import { C } from '../builder/primitives.js';
 import { addPane } from '../towns/city-window.js';
-import { convexParts, cutBy } from '../../math/plane/polygon-cut.js';
+import { cleanOutline, convexParts, cutBy } from '../../math/plane/polygon-cut.js';
 import { insetPolygon, insidePolygon } from '../../math/plane/polygon.js';
+import { gabledRoof } from './gabled-roof.js';
 import { FOOTING, SLAB } from './plan-rooms.js';
 import { openTop } from './building-solids.js';
 import { buildFront } from './front-faces.js';
@@ -147,7 +148,7 @@ export function buildOutside(building) {
     painted = new CityFaces(),
     panes = [],
     last = storeys.length - 1,
-    isPitched = roof.kind === 'pitched',
+    isPitched = ['pitched', 'gabled'].includes(roof.kind),
     isSloped = roof.kind === 'sloped',
     // a wall ends at the underside of the slope over it
     underRoof = (x, z) => {
@@ -238,7 +239,10 @@ export function buildOutside(building) {
       below = storeys[i - 1],
       lights = roofLightsOver(storey);
     const pitches = i === last && isPitched ? (roof.parts ?? [storey.outline]).flatMap(convexParts) : [];
-    for (const piece of pitches) pitch(faces, piece, { top, roof, within: storey.outline });
+    if (pitches.length && roof.kind === 'gabled') {
+      gabledRoof(faces, cleanOutline(storey.outline), { top, roof: { ...roof, gable: { ...fronts[0].words.wall, ...roof.gable } } });
+      faces.place(wallFrame([0, 0], [1, 0], 0).frame, OPEN_SKY);
+    } else for (const piece of pitches) pitch(faces, piece, { top, roof, within: storey.outline });
     // flat felt over the rest, but where a room says its ceiling is open
     use(faces, roof.kind === 'flat' ? roof : { surface: 'felt' });
     for (const piece of pitches.reduce(

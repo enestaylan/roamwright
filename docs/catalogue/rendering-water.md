@@ -38,6 +38,26 @@ front.at(-40, { clock: 1.5, high: 9 }); // its lip has come to z = -40
 
 **Gives back:** `at` lays it with its lip at that z, `high` metres over the land, wavering with `clock`, seconds; the water behind the lip lies no higher than `top`, level, as it fills a basin. `fade` is how much of it one sees.
 
+## A green lake, a brook and another land's sea from the one water I have
+
+`tintedWater` of `rendering/water/water-variants.js` ([Parts](part.md)). One water made into another without a program of its own where that can be: a sea of another tint, a stream with its ripples, and the water of a second land, which shares with the first all that is the page's and has a level, a depth and a shore of its own.
+
+```js
+import * as THREE from 'three';
+import { seaParameters } from 'roamwright/rendering/water/sea-shaders.js';
+import { createWakes } from 'roamwright/rendering/water/wakes.js';
+import { createWaterMaterials } from 'roamwright/rendering/water/water-material.js';
+import { rippledStream, tintedWater } from 'roamwright/rendering/water/water-variants.js';
+
+const { waterMat, streamMat } = createWaterMaterials({ depthRect: new THREE.Vector4(0, 0, 0.01, 0.01), level: 3, seaParameters: seaParameters({ moleCount: 0, quayCount: 0, moleReach: 1, moleWidth: 6 }), wakes: createWakes() });
+const lake = tintedWater(waterMat, [0.8, 1.3, 0.9]); // greener
+const brook = rippledStream(streamMat, { speed: 1.5, rapidSpeed: 3 });
+```
+
+**Made of:**
+
+- `rendering/water/water-turbidity.js`: Optional inland water turbidity specialization for open-water shader variants.
+
 ## A lake or a pool in a cavern with a light under it
 
 `createLitLake` of `rendering/water/lit-lake.js` ([Parts](part.md)). A lake lit from below: still as glass, in a cavern or under a keep, a light welling up through it unevenly and as slowly as breath. Seen aslant it is dark, from above one looks into it.
@@ -137,6 +157,16 @@ addStillPool(court, { y: 0.4, radius: 4.2, segments: 48, material: createStarWat
 
 **Gives back:** Unlit, and no fog lies on it.
 
+## A ring that spreads on the water where something fell in
+
+`createRippleRingMaterial` of `rendering/water/ripple-ring.js` ([Matter and motion](matter.md)). The stuff of one ring that spreads on water: a dark trough behind a bright crest, growing and fading by itself from the moment written with it.
+
+```js
+import { createRippleRingMaterial } from 'roamwright/rendering/water/ripple-ring.js';
+
+const ring = createRippleRingMaterial({ time: { value: 0 } });
+```
+
 ## A sea, a lake or a stream one can see into
 
 `createWaterMaterials` of `rendering/water/water-material.js` ([Parts](part.md)). Shader materials and vertex attributes for open water and flowing streams.
@@ -161,6 +191,19 @@ const walls = seaParameters({ moleCount: 0, quayCount: 0, moleReach: 0, moleWidt
 - `rendering/water/rain-rings.js`: The rings that raindrops make on open water, as text for the water's shader: more of them the harder it rains, and none beyond forty metres, where nobody could see them.
 - `rendering/water/stream-flow.js`: Running water: ripples that travel downstream, and the white water of a steep reach.
 - `rendering/water/water-reflection-taps.js`: How the water's shader reads its mirror: one look for smooth water, a few spread up and down for rough.
+
+## A sheet of water that fills a shore I drew
+
+`waterShape` of `rendering/water/water-shape.js` ([Groups and places](place.md)). Open water filling a closed shoreline.
+
+```js
+import * as THREE from 'three';
+import { waterShape } from 'roamwright/rendering/water/water-shape.js';
+
+const lake = new THREE.Mesh(waterShape([[0, 0], [30, 4], [24, 28], [-6, 20]]), material);
+```
+
+**Gives back:** One flat sheet at y = 0, every face looking up.
 
 ## A sheet of water, clear at its edge and dark where it is deep
 
@@ -188,6 +231,24 @@ const collars = createHullWater({ scene, camera, elapsed: () => performance.now(
 
 **Gives back:** `update` each frame, once the world matrices are worked out; `forget` lets go of what was listed (a place was left).
 
+## A spring at the head of a stream, with wet earth and stones about it
+
+`meshSprings` of `rendering/water/stream-springs.js` ([Groups and places](place.md)). Where a stream comes out of the ground: the water and the wet earth round it.
+
+```js
+import { planSprings } from 'roamwright/geometry/land/stream-springs.js';
+import { groundAt } from 'roamwright/geometry/towns/city-footing.js';
+import { createNoise } from 'roamwright/math/numbers/noise.js';
+import { mulberry32 } from 'roamwright/math/numbers/random.js';
+import { meshSprings } from 'roamwright/rendering/water/stream-springs.js';
+
+const stream = { fine: Array.from({ length: 16 }, (_, i) => [0, i * 4]), level: new Float32Array(16).fill(0.2), w: 5 };
+const plans = planSprings({ rivers: [stream], ground: groundAt, noise: createNoise(3).vnoise, random: mulberry32(11) });
+meshSprings({ plans, parent: scene });
+```
+
+**Gives back:** Added meshes, in spring order.
+
 ## A waterfall
 
 `createRiverFalls` of `rendering/water/river-falls.js` ([Groups and places](place.md)). The falls of a world's rivers, from their lines: the falling water, its wet rock and mist (`rendering/water/falling-water`), and the boulders beside it, all the falls that run by one clock in one set of materials.
@@ -207,6 +268,37 @@ console.log(falls.length); // 1
 ```
 
 **Gives back:** Puts the falls of rivers that are seen together into `parent`, one mesh of each kind for them all, and returns the reaches where each river falls, for its ribbon to give way there: `rivers` as `createWaterfalls` takes them (a river may give its water's `surface` at a share of its line, 0 to 1, in place of `levels`, and need give no `seed`), `ground` the rock's height at a place, `clock` the uniform with the water's time, and `shape` changes to the shape of the falls.
+
+## A waterfall in a river, with its white water, wet rock and mist
+
+`createWaterfalls` of `rendering/water/falling-water.js` ([Parts](part.md)). Falling water: rivers' falls over their rock (`and the sheets a fountain's bowls let down ({@link createFallingWaterSheets`), in one material. Its marks are carried down by the water itself: each place knows how many seconds ago its water left the lip, so they start close together, are drawn out as it gains speed, and never repeat.
+
+```js
+import { createWaterfalls } from 'roamwright/rendering/water/falling-water.js';
+
+const falls = createWaterfalls({
+  ...{ parent: scene, ground: (x, z) => (x < 0 ? 4 : 0) },
+  rivers: [{ points: Array.from({ length: 20 }, (_, i) => [i - 10, 0]), levels: Array.from({ length: 20 }, (_, i) => (i < 10 ? 5 : 0.6)), width: 3 }],
+});
+```
+
+**Gives back:** `reaches`: the falls of each river; `stones`: the boulders of all, as rows for `meshStreamBanks`. **Ends:** `dispose()`.
+
+## Boulders and driftwood along a stream
+
+`meshStreamBanks` of `rendering/water/stream-banks.js` ([Groups and places](place.md)). Stones and driftwood along a stream's edge.
+
+```js
+import * as THREE from 'three';
+import { planStreamBanks } from 'roamwright/geometry/land/stream-banks.js';
+import { mulberry32 } from 'roamwright/math/numbers/random.js';
+import { meshStreamBanks } from 'roamwright/rendering/water/stream-banks.js';
+
+const level = Float32Array.from({ length: 40 }, (_, i) => 30 - i * 0.6);
+const river = { fine: Array.from({ length: 40 }, (_, i) => [0, i * 3]), bed: level.map(y => y - 0.4), level, w: 6 };
+const plans = planStreamBanks({ rivers: [river], waterLevel: 0, ground: (x, z) => 28 - z * 0.2 + Math.abs(x) * 0.25, random: mulberry32(3) });
+meshStreamBanks({ plans, stone: { geometry: new THREE.DodecahedronGeometry(1), material }, log: { geometry: new THREE.CylinderGeometry(1, 1, 1, 7), material }, parent: scene });
+```
 
 ## Breakers over a reef or a bar at a river's mouth
 
@@ -248,6 +340,21 @@ rings.update(1 / 60); // every frame
 ```
 
 **Gives back:** `spread` begins one, metres in the parent's frame; `clear` stills the water at once.
+
+## Splashes: drops that an oar, a wave or a leap throws up
+
+`createThrownWater` of `rendering/water/thrown-water.js` ([Parts](part.md)). Drops thrown up by a breaking wave, an oar or a leap, each on its own arc.
+
+```js
+import { createThrownWater } from 'roamwright/rendering/water/thrown-water.js';
+
+const drops = createThrownWater({ count: 40 });
+scene.add(drops.mesh);
+drops.throwUp({ x: 1, y: 0, z: 3, count: 12, up: 2, out: 0.5, time: seconds });
+drops.update(seconds + 0.1); // each frame
+```
+
+**Gives back:** `mesh`, `throwUp`, `update`.
 
 ## Still pools lying about on ice, rock or mud
 
@@ -403,17 +510,6 @@ surf.breakers(bay, [[-200, -20], [20, 200]]); // none before the quay between th
 ```
 
 **Gives back:** `beachAt` is how much of the shore a point so many metres inland is, for the ground's `aBeach`; `sand` lays the swash into the ground's standard material (a plain one of vertex colours, if none is given), before anything else patches it; `breakers(parent, [[from, to], ...], dress)` lays the white water along those stretches of the shore, its material handed to `dress` first.
-
-## Public, without an example yet
-
-- `rendering/water/falling-water.js`: Falling water: rivers' falls over their rock (`and the sheets a fountain's bowls let down ({@link createFallingWaterSheets`), in one material.
-- `rendering/water/ripple-ring.js`: The stuff of one ring that spreads on water: a dark trough behind a bright crest, growing and fading by itself from the moment written with it.
-- `rendering/water/stream-banks.js`: Stones and driftwood along a stream's edge.
-- `rendering/water/stream-springs.js`: Where a stream comes out of the ground: the water and the wet earth round it.
-- `rendering/water/thrown-water.js`: Drops thrown up by a breaking wave, an oar or a leap, each on its own arc.
-- `rendering/water/water-shape.js`: Open water filling a closed shoreline.
-- `rendering/water/water-variants.js`: One water made into another without a program of its own where that can be: a sea of another tint, a stream with its ripples, and the water of a second land, which shares with the first all that is the page's and has a level, a depth and a shore of its own.
-  - `rendering/water/water-turbidity.js`: Optional inland water turbidity specialization for open-water shader variants.
 
 ## Inner parts that several share
 

@@ -2,7 +2,13 @@
  * One bird near the visitor (a hawk on a glove, a crow on a sill), with a bearing and a voice of its own; a flock is
  * `rendering/animals/flocks.js`.
  *
+ * ```js
+ * const raven = createBirdFigure({ kind: 'raven', height: 0.6, material });
+ * scene.add(raven.group);
+ * ```
+ *
  * @level whole
+ * @need one bird close by: a raven on a sill, a hawk on a glove
  * @module
  */
 

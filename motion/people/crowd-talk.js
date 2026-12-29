@@ -3,7 +3,14 @@
  * round. A talk is a plain record on each who shares it (`talk`), and whose turn it is follows from the clock and the talk's own
  * number, so no one keeps track of anybody else.
  *
+ * ```js
+ * const folk = [{ x: 0, z: 0 }, { x: 1.2, z: 0 }].map(at => ({ ...at, talk: null }));
+ * shareTalk(folk, [{ x: 0, z: 0, yaw: Math.PI / 2 }, { x: 1.2, z: 0, yaw: -Math.PI / 2 }]);
+ * const isSpeaking = speakerAt(folk[0].talk, seconds);
+ * ```
+ *
  * @level part
+ * @need groups in a crowd who talk in turns and look at who speaks
  * @module
  */
 import { fraction, lerp, sstep } from '../../math/numbers/scalar.js';

@@ -2,7 +2,12 @@
  * What a canine has beside its skin (canine-body.js): the eyes in the sockets its skull leaves for them, the ears, the teeth within the lips and
  * the claws.
  *
+ * ```js
+ * const isBlind = canineEyeLost({ eyeLost: 1 }, 1);
+ * ```
+ *
  * @level part
+ * @need eyes, ears, teeth and claws of a wolf or a dog; one with a scarred eye
  * @module
  */
 

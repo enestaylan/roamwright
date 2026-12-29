@@ -4,7 +4,14 @@
  * runs from the shoulders to wherever the head is, and each leg from its hip to wherever its foot is, so that a head can be held still in the air, and a foot on
  * the ground, while the trunk moves. Arithmetic only, with nothing allocated in a frame.
  *
+ * ```js
+ * const frame = birdFrame(birdKind('raven')),
+ *   pose = standPose(frame, new Float32Array(POSE.count));
+ * poseBird(frame, pose, new Float32Array(BIRD_BONES * 16)); // a matrix to each bone
+ * ```
+ *
  * @level part
+ * @need to set the wings, neck and legs of a bird myself
  * @module
  */
 

@@ -9,6 +9,7 @@
 export const KINDS = {
   blackPine: { park: 'blackPine' },
   cedar: { park: 'cedar' },
+  greenCedar: { park: 'greenCedar' },
   spruce: { tree: 'spruce', forms: 1 },
   blueSpruce: { park: 'blueSpruce' },
   juniper: { park: 'juniper' }, // a bush that lies over the rim of its bed
@@ -37,6 +38,8 @@ export const BUSHES = { creepingJuniper: 1, juniper: 1.6, privet: 0.9 };
 
 /** What is no tree, by a name of its own: the engine's plant, how large, and its colours, linear, one of which each takes. */
 export const LOW = {
+  // what grows by itself between the trees of the staff's quarter; linear colours
+  underwood: { plant: 'bush', size: 1, tones: [[0.075, 0.115, 0.04], [0.1, 0.13, 0.05], [0.065, 0.095, 0.055], [0.13, 0.13, 0.06]] }, // prettier-ignore
   privet: { plant: 'clipped', size: 0.95, tones: [[0.075, 0.13, 0.04], [0.085, 0.14, 0.045], [0.07, 0.12, 0.042]] }, // prettier-ignore
   barberry: { plant: 'bush', size: 1.15, tones: [[0.19, 0.045, 0.05], [0.16, 0.05, 0.045]] }, // prettier-ignore
   lowJuniper: { plant: 'bush', size: 1.35, tones: [[0.07, 0.115, 0.07], [0.08, 0.125, 0.085], [0.06, 0.1, 0.058]] }, // prettier-ignore

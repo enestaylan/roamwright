@@ -2,7 +2,13 @@
  * Architectural fittings and light decals for ruins and courtyards: additive radial ground
  * light pools, small flames and iron wall lanterns. A dark still pool is `addStillPool` (rendering/water/still-pool.js).
  *
+ * ```js
+ * addLightPool(scene, { x: 1, y: 0, z: 2, radius: 4 });
+ * const { site } = addFlame(scene, { x: 0, y: 2.2, z: 4, size: 0.5 }); // `site` is what a page's own fire effects take
+ * ```
+ *
  * @level whole
+ * @need a lantern on a wall with its light on the ground, a still pool, a small flame
  * @module
  */
 

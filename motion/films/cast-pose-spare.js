@@ -2,7 +2,12 @@
  * Spares the posing of a cast's actors that the camera does not see: one wholly outside the view is posed one frame in several,
  * and given at once the time of the frames it was not posed, so it moves as far as if it had been posed each frame.
  *
+ * ```js
+ * const spare = createPoseSpare(4); // one frame in four for whoever is not seen
+ * ```
+ *
  * @level world
+ * @need a film with a large cast that does not pose who is out of the picture
  * @module
  */
 import * as THREE from 'three';

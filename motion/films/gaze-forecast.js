@@ -3,7 +3,14 @@
  * as the cast's gaze has it (figure-gaze.js). The glances and startles that depend on a clock are no part of it.
  * Metres, radians and seconds.
  *
+ * ```js
+ * const log = createStageLog();
+ * log.heed('keeper', 4); // the keeper does something at the fourth second
+ * const { who } = log.at(6);
+ * ```
+ *
  * @level world
+ * @need to know before a scene is played who will be looking at whom
  * @module
  */
 import { TAU, clamp } from '../../math/numbers/scalar.js';

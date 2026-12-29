@@ -4,7 +4,21 @@
  * and on the green. What a world's village has of its own (a landmark inn, boats drawn up on a shore) it lays through hooks.
  * Worker-safe: it fills a house kit's builders, a town's far parts and a quarter's specs, and makes no meshes.
  *
+ * ```js
+ * const kit = createHouseKit({ shapes: createUnitShapes() }),
+ *   shapes = createUnitShapes(),
+ *   road = { w: 6, fine: Array.from({ length: 61 }, (_, i) => [i * 3 - 90, 0]) };
+ * const { homes } = layVillage({
+ *   ...{ centre: { x: 0, z: 0, r: 60, houses: 12 }, roads: [road], ground: groundAt, roadDistance: (x, z) => Math.abs(z), riverDistance: () => 99, waterLevel: -5 },
+ *   ...{ random: mulberry32(1), crossRandom: mulberry32(2), yardRandom: mulberry32(3), noise: () => 0.5 },
+ *   ...{ town: { add: () => 0, gableRoof: () => [] }, quarter: { add() {} }, space: {}, addBox() {}, kit, builder: kit.kitNew(), shapes, transform: TRS, color: hex => new THREE.Color(hex).toArray() },
+ *   ...{ dress: () => ({ style: 'any', col: [0.7, 0.6, 0.5], rc: [0.4, 0.2, 0.1], rise: 2 }), woodpile() {}, landmarks() {}, shore() {} },
+ *   shade: { random: mulberry32(4), plant() {} },
+ * });
+ * ```
+ *
  * @level place
+ * @need a village strung along its road, with yards, carts and shade trees
  * @module
  */
 

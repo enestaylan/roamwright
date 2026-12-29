@@ -2,7 +2,13 @@
  * Non-blocking WebGL2 GPU command fence tracker: lets paced uploaders detect when the GPU
  * is still draining a prior shader compile or heavy buffer upload without stalling the CPU.
  *
+ * ```js
+ * const fence = createGpuFence(renderer);
+ * fence.mark(); // after a heavy frame; `fence.busy()` until the card is through
+ * ```
+ *
  * @level matter
+ * @need to know when the card has done what I gave it, and not wait for it
  * @module
  */
 

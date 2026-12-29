@@ -2,7 +2,17 @@
  * Small lizards that bask on sunny walls and dash off a little way, all drawn at once. They are there by day and near the visitor
  * only, on the perches found by `geometry/animals/wall-lizard-perches.js`.
  *
+ * ```js
+ * const lizards = createWallLizards(
+ *   { bodies: { near: lizardBody() }, perches: new Float32Array([0, 1, 0, 1, 0, 0, 0.18, 0.4, 0, 0]) }, // a place on the wall, the way out of it, a length, a dash
+ *   () => new THREE.MeshStandardMaterial(),
+ * );
+ * scene.add(lizards.mesh);
+ * lizards.update(eye, 1, seconds);
+ * ```
+ *
  * @level place
+ * @need lizards on a sunny wall that dart away
  * @module
  */
 

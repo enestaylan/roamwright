@@ -20,6 +20,18 @@ const names = createLabelRange(30, 60);
 
 **Gives back:** `opacity(distance, limit)`, 0 to 1; and `selection()`, which finds the nearest member of a group in view each frame. **Shown by:** [scenes.js](../../examples/scenes.js).
 
+## A name with a smaller line under it, painted for a sign over a place
+
+`renderNameplateCanvas` of `rendering/marks/nameplate-canvas.js` ([A world](world.md)). Two-tier nameplate canvas rendering and balanced subtitle wrapping. Shared by `nameplates.js` and headless canvas tests.
+
+```js
+import { renderNameplateCanvas } from 'roamwright/rendering/marks/nameplate-canvas.js';
+
+const { canvas: plate, plateH } = renderNameplateCanvas('Old Harbour', 'where the salt ships land', '#d8c49a');
+```
+
+**Gives back:** `canvas`, `plateH`, `plateWide`.
+
 ## A pillar of light over a place the visitor may go to
 
 `createWaypointBeacons` of `rendering/marks/waypoint-beacons.js` ([Parts](part.md)). Waypoint beacons: pillars of coloured light standing on the places a visitor may go to, seen from afar over roofs and trees. Each finds its own height: in the open it rises over what stands about it (read back by `heightProbe`) and over the rim of a basin it stands in, so that it shows from outside; under a roof it is as tall as it is given. Near the eye they give the place room: a beacon close by stands short, rising to its height with distance, and of those in the open near the eye only a few, apart from one another on the screen, are drawn at once, the rest narrowing away until the view moves (beacons far off, as from the air, are all drawn). A beacon may be given a look of its own, one that goes out altogether with distance and as the eye rises over its foot, so that from the air a skyline of them reads as the town.
@@ -31,6 +43,54 @@ const beacons = createWaypointBeacons({ camera, ground: () => 0, heightProbe: as
 ```
 
 **Gives back:** `favour` names the beacon drawn first however crowded (the one the visitor is led to), or none. **Shown by:** [scenes.js](../../examples/scenes.js).
+
+## Names that float over people's heads and never lie over one another
+
+`createNameplates` of `rendering/marks/nameplates.js` ([A world](world.md)). Distance-faded, collision-free floating nameplates for cast actors and named crowd groups: wraps long subtitles onto two lines, renders crisp canvas textures at a paced per-frame budget, defers `renderer.initTexture` uploads by one frame to avoid GPU stalls, avoids HUD regions and neighbouring labels (with shoulder fallback), and smoothly fades opacity.
+
+```js
+import { createLabelRange } from 'roamwright/rendering/marks/label-range.js';
+import { createNameplates } from 'roamwright/rendering/marks/nameplates.js';
+
+const names = createNameplates({
+  ...{ camera, renderer, labelRange: createLabelRange(5, 60), actors: [actor], getFrame: () => frame },
+  ...{ getViewportWidth: () => innerWidth, getViewportHeight: () => innerHeight },
+});
+```
+
+**Gives back:** `onPlates`, `updatePlates`.
+
+**Made of:**
+
+- `rendering/marks/label-layout.js`: Keeps names and marks on the screen from lying over each other: the first placed keeps its room, a later one is told to try elsewhere.
+
+## One name over a troop, a crowd or a flock, held by its nearest member
+
+`createNameplateGroups` of `rendering/marks/nameplate-groups.js` ([A world](world.md)). Shared nameplate anchors for crowds, formations, or flocks: each named group attaches one anchor record and offers its members each frame so the nearest visible standing member carries the group's single nameplate.
+
+```js
+import { createLabelRange } from 'roamwright/rendering/marks/label-range.js';
+import { createNameplateGroups } from 'roamwright/rendering/marks/nameplate-groups.js';
+
+const plates = createNameplateGroups({ labelRange: createLabelRange(5, 60), getCamera: () => camera, getFrame: () => frame });
+const watch = plates.attachGroup({}, { name: 'Harbour Watch', sub: 'Third Company', color: '#88d0ff' });
+```
+
+**Gives back:** `groupList`, `attachGroup`, `considerMember`, `releaseGroup`, `clearGroups`.
+
+## Shafts of light that show where something is to be seen
+
+`projectWaypoint` of `rendering/marks/scene-markers.js` ([A world](world.md)). Marks a visitor can walk up to: a shaft of light with a ring on the ground and a title.
+
+```js
+import { createSceneMarkers, projectWaypoint } from 'roamwright/rendering/marks/scene-markers.js';
+
+const labelRange = { far: 80, opacity: metres => 1 - metres / 80 };
+const marks = createSceneMarkers({ camera, defaultParent: scene, labelRange, getViewport: () => ({ width: 1280, height: 720 }) });
+const arrow = projectWaypoint({ x: 40, y: 0, z: -80 }, camera, { width: 1280, height: 720 }); // where on the screen it points
+```
+
+**Gives back:** `x`, `y`, `off`, `behind`.
 
 ## The films of a world to be found by walking up to them
 
@@ -101,11 +161,3 @@ tap(5, 5); // "nobody"
 ```
 
 **Gives back:** Takes the tap, from the stage's left and top, and gives what it met.
-
-## Public, without an example yet
-
-- `rendering/marks/nameplate-canvas.js`: Two-tier nameplate canvas rendering and balanced subtitle wrapping.
-- `rendering/marks/nameplate-groups.js`: Shared nameplate anchors for crowds, formations, or flocks: each named group attaches one anchor record and offers its members each frame so the nearest visible standing member carries the group's single nameplate.
-- `rendering/marks/nameplates.js`: Distance-faded, collision-free floating nameplates for cast actors and named crowd groups: wraps long subtitles onto two lines, renders crisp canvas textures at a paced per-frame budget, defers `renderer.initTexture` uploads by one frame to avoid GPU stalls, avoids HUD regions and neighbouring labels (with shoulder fallback), and smoothly fades opacity.
-  - `rendering/marks/label-layout.js`: Keeps names and marks on the screen from lying over each other: the first placed keeps its room, a later one is told to try elsewhere.
-- `rendering/marks/scene-markers.js`: Marks a visitor can walk up to: a shaft of light with a ring on the ground and a title.

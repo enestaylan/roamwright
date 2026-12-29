@@ -1,7 +1,12 @@
 /**
  * Lower-body support while a figure works with its hands.
  *
+ * ```js
+ * const stays = supportFor('sit', 'write'); // null where the whole body has to change
+ * ```
+ *
  * @level matter
+ * @need somebody who stays seated or kneeling while the hands do something
  * @module
  */
 

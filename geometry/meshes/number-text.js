@@ -2,7 +2,13 @@
  * Whole numbers as text: each a character, those near nought the shortest ones, so that measures written as small differences can be
  * kept in a script and squeeze well on their way to the page.
  *
+ * ```js
+ * const text = numbersAsText([0, -3, 12, 400]);
+ * const numbers = textAsNumbers(text);
+ * ```
+ *
  * @level matter
+ * @need a table of whole numbers small enough to keep in a script
  * @module
  */
 const FIRST = 35, // the character nought is written as: past the quotation mark

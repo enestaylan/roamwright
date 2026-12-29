@@ -1,7 +1,13 @@
 /**
  * The land beyond the edge of a world's own map: hills, plains or mountains that go on from it to the horizon.
  *
+ * ```js
+ * const country = createFarTerrain({ centerX: 0, centerZ: 0, size: 1000, heightAt: groundAt, tint: () => [120, 110, 80] }, { kind: 'plain' });
+ * const height = country.heightAt(1800, 300);
+ * ```
+ *
  * @level matter
+ * @need hills or mountains beyond the edge of my map, to the horizon
  * @module
  */
 

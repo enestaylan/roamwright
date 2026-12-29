@@ -31,6 +31,7 @@ const LANE = 3.3, // metres a lane takes, about
   PRESSES = 1.5, // metres a second each second: how hard one is pressed aside in a bend
   SLOWEST = 2.6, // metres a second in the sharpest of them
   ROUND = 170, // metres: a ring of one way no longer than that is a roundabout, and who is on it goes first
+  TURNING = 1.5, // metres more than half its breadth that a road's end keeps for turning back
   LOOKS = 3; // points to each side by which a bend is measured
 
 const apart = ([ax, az], [bx, bz]) => Math.hypot(ax - bx, az - bz);
@@ -279,10 +280,11 @@ export function planRoads({ roads, within: box, leadsOn = () => false, slows = [
   const clearOf = ({ leg, reversed }) => {
     const { way, half } = legs[leg],
       here = nodes[reversed ? legs[leg].to : legs[leg].from].legs,
-      heads = headingFrom(legs[leg], reversed);
-    if (here.length < 2) return 0;
-    const most = Math.min(way.length * LONGEST_CUT, Math.max(0, way.length - LEAST) / 2, broad * 2 + 20),
-      others = here.filter(end => end.leg !== leg && Math.PI - turned(heads, headingFrom(legs[end.leg], end.reversed)) > STRAIGHT),
+      heads = headingFrom(legs[leg], reversed),
+      most = Math.min(way.length * LONGEST_CUT, Math.max(0, way.length - LEAST) / 2, broad * 2 + 20);
+    // whoever turns back at an end does so before it, on the road
+    if (here.length < 2) return legs[leg].oneWay ? 0 : Math.min(most, half + TURNING);
+    const others = here.filter(end => end.leg !== leg && Math.PI - turned(heads, headingFrom(legs[end.leg], end.reversed)) > STRAIGHT),
       // what is driven between the other roads there goes by it as well
       ends = here.filter(end => end.leg !== leg).map(end => ({ point: endOf(end), half: legs[end.leg].half })),
       ways = ends.flatMap((one, i) =>

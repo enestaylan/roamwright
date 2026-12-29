@@ -11,7 +11,7 @@ import { ROUND_KINDS } from 'roamwright/motion/towns/street-rounds.js';
 import { avenueSignals, linesAtLights } from '../center/junctions.js';
 import { POINTS } from '../data/map.js';
 import { ROUND_ROADS, roadSheet } from '../outskirts.js';
-import { RING, STOPS } from '../stops.js';
+import { CIRCUIT, STOPS } from '../stops.js';
 
 const SEEN = [-560, -1990, 1412, 730], // to the far ends of the avenue and its arms
   WEST = /^1606/, // whose cars turn off behind the trees at its end, before the small ring there
@@ -91,7 +91,7 @@ export const startRoads = (heightAt, onFoot) =>
     isRoad: ([x, z]) => roadSheet().isOnRoad(x, z),
     count: 120,
     kinds,
-    line: { line: RING, stops: STOPS, count: 3, right: 1.85 },
+    line: { line: CIRCUIT, stops: STOPS, count: 3, right: 1.85 },
     heightAt,
     onFoot,
     seed: 4,

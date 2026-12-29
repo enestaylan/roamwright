@@ -3,7 +3,13 @@
  * goes for them to touch and not to pass into each other. A hand is told by balls here, in its flesh from the wrist to the fingers' ends, as
  * it hangs slack.
  *
+ * ```js
+ * const arm = side => ({ side, elbow: [0.3 * side, 1.1, 0], wrist: [0.05 * side, 1, 0.2], hand: [[1, 0, 0], [0, 1, 0], [0, 0, 1]], large: 1 });
+ * const over = outerHand([arm(-1), arm(1)], false); // 1: the right hand lies on the left
+ * ```
+ *
  * @level part
+ * @need hands clasped before the belt or behind the back that touch and do not go into each other
  * @module
  */
 import { lerp } from '../../math/numbers/scalar.js';

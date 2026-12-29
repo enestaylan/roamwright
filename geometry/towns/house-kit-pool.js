@@ -4,7 +4,16 @@
  * meanwhile; `mesh` then makes the kit's meshes with every house in its place, and its lit windows in theirs, as the page alone would
  * have built them.
  *
+ * ```js
+ * const houseKit = createHouseKit({ shapes: createUnitShapes() }),
+ *   pool = { pooled: () => false, ready() {}, runOrHere() {} }; // a page's own is `createWorkerPool`'s
+ * const PooledKit = createPooledKit({ houseKit, pool, kitMeshes: createHouseKitMeshes().kitMeshes });
+ * const pooled = new PooledKit();
+ * houseKit.genHouse(pooled.kit, { x: 0, y: 0, z: 0, w: 8, d: 7, h: 6, rot: 0, form: 'gable', rise: 2, col: [0.6, 0.5, 0.4], rc: [0.3, 0.1, 0.05], seed: 4 });
+ * ```
+ *
  * @level whole
+ * @need the houses of a town built on other cores while the page goes on
  * @module
  */
 

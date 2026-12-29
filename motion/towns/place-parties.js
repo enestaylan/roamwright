@@ -9,6 +9,7 @@
  * @level place
  * @module
  */
+import { drawnOf, mulberry32 } from '../../math/numbers/random.js';
 import { lerp } from '../../math/numbers/scalar.js';
 import { footWay } from './pavement-ways.js';
 import { KEPT } from './place-settling.js';
@@ -46,9 +47,11 @@ export function ownNumber(nth, covers, random) {
  * @param {object[]} [o.visits] For short trips out and back, one party per stay, one to three people as its spots allow.
  * @param {object[]} [o.figures=[]] The figures to make them of, where a crowd has some already: `count` or more; else new ones. Who of them is `dressedFor`
  *   something is given to those who come for it.
+ * @param {{ walks: Record<string, number>, stays?: Record<string, number>, children?: Record<string, number>, withChild?: number }} [o.who] Who they are, by the names of their looks, each with how
+ *   often: those on their way, those who sit down (`walks` unless told), and the children who go along with somebody in `withChild` (0.4) of the parties of two or three. Any of the crowd's unless given.
  * @returns {{ figures: object[], parties: object[] }} `figures` for a crowd, friends one after another; `parties` who goes together.
  */
-export function partiesOf({ count, from, manners, random, visits, figures = [] }) {
+export function partiesOf({ count, from, manners, random, visits, figures = [], who }) {
   const total = visits ? visits.reduce((sum, stay) => sum + stay.spots.length, 0) : count,
     parties = [],
     carriedBy = chance => {
@@ -65,6 +68,10 @@ export function partiesOf({ count, from, manners, random, visits, figures = [] }
     made = [],
     fits = kit => free.findIndex(({ dressedFor }) => dressedFor === kit),
     taken = kit => (free.length ? free.splice(Math.max(0, fits(kit)), 1)[0] : {});
+  // one's own draw, so that a crowd with nobody named is as it was
+  const drawn = who && mulberry32(total * 7919 + 17),
+    lookOf = ({ settles, members, isFamily }) =>
+      drawnOf(members.length && isFamily ? who.children : settles ? (who.stays ?? who.walks) : who.walks, drawn());
   function join(party, first, covers) {
     const isSettler = party.settles,
       isPhoning = visits?.[parties.length].rest === 'phone' || (!isSettler && party.size === 1 && random() < manners.phones);
@@ -76,6 +83,7 @@ export function partiesOf({ count, from, manners, random, visits, figures = [] }
           s: 0.945 + random() * 0.1,
         },
         ...(party.dressedFor && { dressedFor: party.dressedFor }),
+        ...(who && !party.dressedFor && { look: lookOf(party) }),
         ...{ kin: parties.length + 1, home: -1, out: 0, steady: false, bag: false },
       },
       n = made.length;
@@ -98,6 +106,7 @@ export function partiesOf({ count, from, manners, random, visits, figures = [] }
     const { dressed } = manners;
     if (dressed && party.settles && size === 1 && random() < dressed.share && (!free.length || fits(dressed.for) >= 0))
       party.dressedFor = dressed.for;
+    if (who?.children && size > 1) party.isFamily = drawn() < (who.withChild ?? 0.4);
     for (let i = 0; i < size; i++) join(party, first, covers);
     parties.push(party);
     left -= size;

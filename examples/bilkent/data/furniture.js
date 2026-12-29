@@ -34,6 +34,11 @@ export const BY_ROADS = {
     { kind: 'postBin', colour: 0x2f5a3c, every: 85, loose: 0.35, side: -1, back: 2.2 },
     { kind: 'roadSign', face: 'noStopping', every: 95, loose: 0.3, looks: 'traffic', back: 0.5 },
   ],
+  staff: [
+    { kind: 'roadLamp', colour: 0xaaa69b, every: 29, back: 2.2, up: 8.4 },
+    { kind: 'postBin', colour: 0x3f6a4a, every: 60, loose: 0.35, back: 2.2, side: -1 },
+  ],
+  staffLane: [{ kind: 'roadLamp', colour: 0xaaa69b, every: 33, back: 0.7, up: 8.4 }],
   homes: [
     { kind: 'roadLamp', colour: 0xa6a29a, every: 30, back: 2.4 },
     { kind: 'postBin', colour: 0x2f5a3c, every: 60, loose: 0.35, back: 2.4, side: -1 },

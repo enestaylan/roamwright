@@ -2,7 +2,14 @@
  * One water made into another without a program of its own where that can be: a sea of another tint, a stream with its ripples, and the
  * water of a second land, which shares with the first all that is the page's and has a level, a depth and a shore of its own.
  *
+ * ```js
+ * const { waterMat, streamMat } = createWaterMaterials({ depthRect: new THREE.Vector4(0, 0, 0.01, 0.01), level: 3, seaParameters: seaParameters({ moleCount: 0, quayCount: 0, moleReach: 1, moleWidth: 6 }), wakes: createWakes() });
+ * const lake = tintedWater(waterMat, [0.8, 1.3, 0.9]); // greener
+ * const brook = rippledStream(streamMat, { speed: 1.5, rapidSpeed: 3 });
+ * ```
+ *
  * @level part
+ * @need a green lake, a brook and another land's sea from the one water I have
  * @module
  */
 import * as THREE from 'three';

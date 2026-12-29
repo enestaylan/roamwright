@@ -8,6 +8,17 @@ title: geometry/rooms
 
 Every module of `geometry/rooms/`, each once: what a world can take, with its smallest example and the parts that only it is made of; then the others. [All needs](README.md).
 
+## A board game on a table, with its pieces, or spilled on the floor
+
+`buildGameBoard` of `geometry/rooms/board-game.js` ([Wholes](whole.md)). A game played on the ground or a table top: a long wooden board with two rows of hollows, the small pieces lying in them, and the same pieces spilled. Metres, the foot of the board and the ground under the pieces at the origin. Worker-safe.
+
+```js
+import { buildGameBoard, buildSpilledPieces } from 'roamwright/geometry/rooms/board-game.js';
+
+buildGameBoard(into, { hollows: 6 });
+buildSpilledPieces(into, { pieces: 12 });
+```
+
 ## A cabin or a hold inside a ship, with ribs, a ladder, cargo and stern windows
 
 `createRoomShipboard` of `geometry/rooms/room-shipboard.js` ([Groups and places](place.md)). What makes a room the inside of a ship: the ribs of the hull and the knees that carry the deck over them, the ladder up to a hatch, cargo stowed in the hold, windows across the stern and round portlights in the side. Each is laid in a room's frame (`startRoom` of `room-frame.js`), the hull running along z with its stern at the greater z. They stand apart from the room kit, so that only a room aboard loads them.
@@ -239,6 +250,18 @@ walls[3]; // `from`, `to` and `holes`, for whatever builds a wall between two co
 
 **Gives back:** Its walls in order.
 
+## A shimmering veil in an arch, to step through
+
+`portalVeilArrays` of `geometry/rooms/portal-veil.js` ([Parts](part.md)). Pure typed-array geometry of a gateway's veil (`portalVeilArrays`): a flat round-headed arch, the shape of the opening between two jambs under a semicircular head, laid out as rows of quads from its foot to its crown with uvs across it. Worker-safe and free of Three.js.
+
+```js
+import { portalVeilArrays } from 'roamwright/geometry/rooms/portal-veil.js';
+
+const veil = portalVeilArrays({ width: 2.2, height: 3.4 });
+```
+
+**Gives back:** uv: u 0 to 1 across the opening, v 0 at the threshold to 1 at the crown.
+
 ## A shop of a mall with the goods and labels of my own world on its shelves
 
 `stockedWith` of `geometry/rooms/mall-uses.js` ([Groups and places](place.md)). How the shops of a mall are fitted out, each a list as `ROOM_USES` has them: clothes, shoes, a chemist's, jewels, spectacles, telephones, toys, things for the home, a hairdresser, a department store, a furniture shop, a counter that sells food and the tables before it, an eating place. They look to their open front: a room of a plan says `towards` the way in: into the shop, away from that side.
@@ -328,6 +351,18 @@ furnish(room, 'jug', { on: board.top, x: 0.3 });
 
 **Gives back:** The joints of its parts, for `on`. Where one can sit on it is noted in the room's `seats`: `{ thing, x, y, z, yaw, board, tipped, rail? }` (`isStation` where one stands, runs or lies: a running belt, a mat), `rail` the drop from a stool seat to its footrest and the distance ahead of its centre (metres), `tipped` where it is folded up, `y` the height of the seat and `board` that of the arm to write on it has, or 0. Where one stands before it, or behind it to serve, is noted in its `stands` (`standsOf`, stands.js), if its kind tells of that.
 
+## A wall of dust or mist that stands round a place
+
+`dustCurtainArrays` of `geometry/rooms/curtain-sheets.js` ([Parts](part.md)). Pure geometry array builders for concentric cylindrical dust curtains and atmospheric veil sheets. Worker-safe (no Three.js or DOM imports).
+
+```js
+import { dustCurtainArrays } from 'roamwright/geometry/rooms/curtain-sheets.js';
+
+const { position, index } = dustCurtainArrays();
+```
+
+**Gives back:** `position`, `uv`, `index`.
+
 ## An altar with candles, a painting on a wall or a bar with its shelves
 
 `createRoomChamber` of `geometry/rooms/room-chamber.js` ([Groups and places](place.md)). What stands in a hall, a temple or a tavern beside its tables and beds: an altar with its candles, a painted panel on a wall and a bar with the shelves behind it. Each is laid in a room's frame (`startRoom` of `room-frame.js`) and, but for the painting, bars the way as far as it reaches. They stand apart from the room kit, so that only a room that wants one loads it.
@@ -395,6 +430,22 @@ readTops(tops, worldGroup, { groundAt }); // each flat face at a table's height
 
 **Gives back:** How many were found.
 
+## Rooms, corridors and stairs one can walk through, told as boxes
+
+`createCellPlan` of `geometry/rooms/room-cells.js` ([Groups and places](place.md)). A building's walkable plan laid out as boxes: rooms and corridors with flat floors, and ramps where a stair climbs from one floor to the next. Each box knows its floor under a point and the ceiling over it, so a space's `ground` and `ceiling` can be read from the plan. Boxes on different storeys must not overlap in plan: a space's colliders stand on the plan alone. Worker-safe.
+
+```js
+import { createCellPlan } from 'roamwright/geometry/rooms/room-cells.js';
+
+const plan = createCellPlan([
+  { x0: 0, x1: 6, z0: 0, z1: 5, y: 0, top: 3 },
+  { x0: 6, x1: 9, z0: 1, z1: 3, y: 0, head: 2.4, ramp: { along: 'x', from: 6, to: 9, rise: 1.5 } },
+]);
+const height = plan.ground(7, 2); // on the ramp
+```
+
+**Gives back:** `at`, `ground`, `ceiling`, `headroom`.
+
 ## Several rooms in one building, laid out as a plan with doors between them
 
 `cellShell` of `geometry/rooms/room-cell-walls.js` ([Groups and places](place.md)). The walls of a building laid out as a cell plan (room-cells.js): each cell walled round from its lowest floor to its highest ceiling, open wherever another cell touches it, holed by the doors set between cells that stand a partition apart, and with a lintel over every open joint where one cell's ceiling stands higher than its neighbour's.
@@ -449,6 +500,18 @@ const inside = pitchTent(kit.startRoom('tent', { x: 0, z: 0 }), mulberry32(3), {
 
 **Gives back:** `pitchTent`.
 
+## The page to use less memory once a shape is on the graphics card
+
+`cardOnly` of `geometry/rooms/card-only.js` ([Matter and motion](matter.md)). Lets the page forget a shape once the graphics card has it.
+
+```js
+import { cardOnly } from 'roamwright/geometry/rooms/card-only.js';
+
+cardOnly(geometry); // for a shape that nobody reads or changes again
+```
+
+**Gives back:** the same geometry.
+
 ## The small rooms down both sides of a hallway, one behind each door
 
 `hallwayRooms` of `geometry/rooms/hallway-rooms.js` ([Groups and places](place.md)). The rooms down both sides of a hallway, as in an inn's upper floor, a tenement, a barracks or a prison: from where the doors are, how far each room runs, and the shell of each with its window in the outer wall. The hallway's own walls close them on the near side.
@@ -492,6 +555,19 @@ heightAt(-4, 1); // how high the floor is there, for whoever walks on it
 
 **Gives back:** How high the tiers stand over a point of the room, 0 beside them.
 
+## To stand or sit on a boulder, a trunk or a heap of rubble in a room
+
+`solidsInTriangles` of `geometry/rooms/solid-tops.js` ([Parts](part.md)). Finds where the things that are no boards have their tops: a fallen trunk, a boulder, a sack, a heap of rubble. Each piece that hangs together is told of as rectangles that follow it, one for each stretch of its length, so that people lean on it, crouch behind it and lay a hand on it without going into it (geometry/props/furniture-tops.js). What is flat is geometry/rooms/board-tops.js's.
+
+```js
+import * as THREE from 'three';
+import { solidsInTriangles } from 'roamwright/geometry/rooms/solid-tops.js';
+import { atOnce } from 'roamwright/runtime/frames/in-steps.js';
+
+const box = new THREE.BoxGeometry(1, 1, 1).toNonIndexed().translate(0, 0.5, 0);
+const tops = atOnce(solidsInTriangles(box.attributes.position.array, () => 0));
+```
+
 ## Where shoppers stand before shelves, where a seller stands behind a counter, where a line forms at a till
 
 `standsOf` of `geometry/rooms/stands.js` ([Wholes](whole.md)). Where people stand before a thing and what they do there: before a shelf to choose, before a counter to be served and behind it to serve, in a line along a till's belt. A kind of thing says it by its sides (`stands`, beside its `recipe`), and it is worked out for each thing from how large that one is.
@@ -506,12 +582,3 @@ spots.length; // 7, each `{ thing, x, y, z, yaw, does, side }`, looking at the s
 ```
 
 **Gives back:** `{ thing, x, y, z, yaw, side, reach, does, staff, line, through }`: `yaw` the way they look, `reach` how many metres the thing goes on to their right and to their left, `line` and `through` as `[x, z]` points, the first of a line where one is served.
-
-## Public, without an example yet
-
-- `geometry/rooms/board-game.js`: A game played on the ground or a table top: a long wooden board with two rows of hollows, the small pieces lying in them, and the same pieces spilled.
-- `geometry/rooms/card-only.js`: Lets the page forget a shape once the graphics card has it.
-- `geometry/rooms/curtain-sheets.js`: Pure geometry array builders for concentric cylindrical dust curtains and atmospheric veil sheets.
-- `geometry/rooms/portal-veil.js`: Pure typed-array geometry of a gateway's veil (`portalVeilArrays`): a flat round-headed arch, the shape of the opening between two jambs under a semicircular head, laid out as rows of quads from its foot to its crown with uvs across it.
-- `geometry/rooms/room-cells.js`: A building's walkable plan laid out as boxes: rooms and corridors with flat floors, and ramps where a stair climbs from one floor to the next.
-- `geometry/rooms/solid-tops.js`: Finds where the things that are no boards have their tops: a fallen trunk, a boulder, a sack, a heap of rubble.

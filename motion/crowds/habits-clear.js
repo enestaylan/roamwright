@@ -3,7 +3,13 @@
  * behind a slim one. Where a body or what it wears stands out farther, the hands are moved clear of it here, once, when the look is made: the wrist
  * is put off its surface and the arm bent anew to reach it, its elbow kept to the side it was on.
  *
+ * ```js
+ * const padded = { position: [-0.3, 0.8, 0, 0.3, 0.8, 0], aJoints: [0, 0, 0, 0] }; // a body's points and bones
+ * const [left, right] = armsOut(padded, 0.2); // how far out each arm hangs
+ * ```
+ *
  * @level part
+ * @need hands of a stout or heavily dressed person that do not go through the clothes
  * @module
  */
 import { clamp } from '../../math/numbers/scalar.js';

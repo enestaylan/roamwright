@@ -5,7 +5,12 @@
  *
  * Worked out from the clock and the person alone: nothing is kept between frames, and no two people nod together.
  *
+ * ```js
+ * const down = nodAt(seconds, 0.4); // radians
+ * ```
+ *
  * @level part
+ * @need somebody who nods now and then while another talks
  * @module
  */
 import { drawOf } from '../bodies/wander.js';

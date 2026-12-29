@@ -3,7 +3,15 @@
  * heights lens and aim keep over the ground, and room over a head seen close. The live shots (scene-shots.js) and their
  * forecast (shot-sight-moments.js) both go by these, so what is foretold is what is seen. Metres, degrees and seconds.
  *
+ * ```js
+ * const lens = { x: 0, y: 0.2, z: 6 },
+ *   aim = { x: 0, y: 1.4, z: 0 };
+ * swayMaster(lens, seconds);
+ * keepOverGround(lens, aim, { lens: 1.45, aim: 0.9 }, groundAt);
+ * ```
+ *
  * @level world
+ * @need a film's camera that sways a little and never dips into the ground
  * @module
  */
 import { sstep } from '../../math/numbers/scalar.js';

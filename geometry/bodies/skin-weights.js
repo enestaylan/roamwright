@@ -3,7 +3,14 @@
  * skin from point to neighbour, so that at a shoulder, a hip or the root of a neck the skin gives over a hand's breadth and nowhere folds
  * at a line.
  *
+ * ```js
+ * const field = { eachNear: (x, y, z, visit) => visit({ bone: [0, 1] }, 0, y) }; // the parts of the body near a point
+ * const skin = { position: new Float64Array([0, 0, 0, 1, 0, 0, 0, 1, 0]), index: new Uint32Array([0, 1, 2]) };
+ * const { bones, shares } = atOnce(skinWeights({ field, bones: 2, supple: () => 0.1 }, skin));
+ * ```
+ *
  * @level matter
+ * @need skin that bends softly at a joint and does not fold
  * @module
  */
 

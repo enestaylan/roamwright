@@ -3,7 +3,13 @@
  * a host of hundreds can be drawn as instances of a few frames with no bones to move. Works for any skinned mesh, whatever made its
  * skeleton (a jointed creature, an assembled figure).
  *
+ * ```js
+ * const dog = buildCanineAtOnce({ breed: 'wolf' }, material);
+ * const statue = posedSkinGeometry(dog.hi);
+ * ```
+ *
  * @level part
+ * @need a figure on bones frozen in its pose as plain geometry
  * @module
  */
 

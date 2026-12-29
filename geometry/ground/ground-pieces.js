@@ -7,6 +7,7 @@
  */
 import { SURFACE } from '../builder/city-surface.js';
 import { paint } from '../builder/stuff.js';
+import { SRGB2LIN } from '../../math/numbers/color.js';
 
 /** Metres the four corners of a square of the land may lie off one plane before it is laid in two halves and its pieces are fitted to each other. */
 export const CROOKED = 0.02;
@@ -36,7 +37,7 @@ function patternOf({ turn = 0, about }, lies, near) {
  * @param {object} options
  * @param {object} options.base Surface and colour wherever no area was laid.
  * @param {number} options.cell Side of a square in metres.
- * @param {object} [options.cover] Wear in the grass from createNaturalCover.
+ * @param {object} [options.cover] Wear in the grass from createNaturalCover, and the colour of whatever grass is `covered`.
  * @param {(x: number, z: number) => number} options.drawnLand Height of the sampled surface.
  * @param {(area: object, x: number, z: number) => number} options.heightOf Height including the area's own rise.
  * @returns {Function} Call with CityFaces, the cut pieces, the edge stones and the square's minimum x and z.
@@ -56,9 +57,17 @@ export function groundPieces({ base, cell, cover, drawnLand, heightOf }) {
       long = Math.hypot(dx, 1, dz);
     return [-dx / long, 1 / long, -dz / long];
   }
-  const lain = [0, 0, 0, 0];
+  const lain = [0, 0, 0, 0],
+    tone = [0, 0, 0];
+  // the ground's own colour at a place, linear
+  function toneAt(x, z) {
+    const seen = cover.colorAt(x, z, lain);
+    for (let i = 0; i < 3; i++) tone[i] = SRGB2LIN[seen[i]];
+    return tone;
+  }
   function layPiece(faces, { part, area, lies }, points = part) {
-    const { surface, colour, wear = 0.4, seed = 0 } = area ?? base,
+    const { surface, colour, wear = 0.4, seed = 0, covered } = area ?? base,
+      isToned = covered && cover && surface === 'grass',
       wornAt = cover && surface === 'grass' ? (x, z) => cover.at(x, z, lain)[3] : () => 0,
       placed = patternOf(area ?? base, lies, part[0]),
       corners = points.map(([x, z]) => [[x, heightOf(area, x, z), z], lieOf(x, z, area), placed(x, z), [wornAt(x, z), 1]]);
@@ -66,9 +75,10 @@ export function groundPieces({ base, cell, cover, drawnLand, heightOf }) {
     // two triangles at a time, round its first corner
     for (let i = 1; i + 1 < corners.length; i += 2) {
       const start = faces.claim();
-      [corners[0], corners[i], corners[Math.min(i + 2, corners.length - 1)], corners[i + 1]].forEach(([point, lie, along, seen], k) =>
-        faces.corner(start + k, point, lie, along, seen),
-      );
+      [corners[0], corners[i], corners[Math.min(i + 2, corners.length - 1)], corners[i + 1]].forEach(([point, lie, along, seen], k) => {
+        if (isToned) faces.colour = toneAt(point[0], point[2]);
+        faces.corner(start + k, point, lie, along, seen);
+      });
     }
   }
   // Where the land of a square is crooked, two pieces, or one and the stones along its edge, meet in no straight line: each has the other's corners there too, or there is a slit between them.

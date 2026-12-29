@@ -2,7 +2,13 @@
  * Ways something moves along, sampled by distance (roads through their points, smooth closed courses, passages between two
  * places), the point and heading at so many metres along one, places by turns on either side of a line, and a line read as a graph. Pure arithmetic in metres on the ground plane, [x, z].
  *
+ * ```js
+ * const road = wayThrough([[0, 0], [40, 5], [90, -10]]);
+ * const strip = stripBeside([[0, 0], [40, 5], [90, -10]], 3); // the ground along its right side
+ * ```
+ *
  * @level matter
+ * @need a point so many metres along a road, and which way the road goes there
  * @module
  */
 import { lerp } from '../numbers/scalar.js';

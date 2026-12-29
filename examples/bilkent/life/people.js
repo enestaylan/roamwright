@@ -7,6 +7,7 @@ import { STUDENT_LOOKS, STUDENT_SECONDS } from 'roamwright/geometry/people/looks
 import { TODAY_CUTS } from 'roamwright/geometry/people/persons-today.js';
 import { wardrobeOf } from 'roamwright/geometry/people/peoples-today.js';
 import { createPlaceLife } from 'roamwright/rendering/world/place-life.js';
+import { HOME_LOOKS, childrenAtPlay } from '../lojmans/people.js';
 import { HEADSCARVES, campusOutdoors } from './outdoors.js';
 import { startRoads } from './roads.js';
 import { showShuttle } from './shuttle.js';
@@ -41,8 +42,10 @@ export const campusLife = (hour, flights, standing, lamps) =>
   createPlaceLife({
     ...{
       hour,
-      crowds: { ...CAMPUS_DRESS, lamps, clothes: CLOTHES },
+      // whoever lives in the staff's houses is met out of doors alone
+      crowds: { ...CAMPUS_DRESS, characters: [...STAFF_LOOKS, ...HOME_LOOKS], lamps, clothes: CLOTHES },
       outdoors: (groundAt, shuttle) => campusOutdoors(groundAt, shuttle, flights, standing()),
+      games: childrenAtPlay,
       houses: HOUSES_READ,
       beasts: BEASTS,
     },

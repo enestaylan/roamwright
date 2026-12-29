@@ -3,7 +3,14 @@
  * caches shared distant/remote walk geometries, bakes their walk textures when the walker rig is
  * ready, and rebuilds instanced batches whenever the registered crowd count changes.
  *
+ * ```js
+ * const crowds = [];
+ * const { addCrowd } = createCrowdLifecycle({ crowds, groundAt, batchManager: createCrowdBatches({ scene, buildFigure() {}, buildCrowdLook() {}, crowdPose }) });
+ * addCrowd([{ ax: 0, az: 0, bx: 20, bz: 0, sp: 1.1, ph: 0.2, s: 1 }], { kind: 'city', tones: [0x667788], x: 10, z: 0, range: 120 }); // one who walks between two places
+ * ```
+ *
  * @level place
+ * @need to add a crowd to a place that is already being shown
  * @module
  */
 

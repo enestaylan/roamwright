@@ -4,7 +4,13 @@
  * hangs a bone at each joint (rendering/people/figure-skeleton.js) and the grip turns them (figure-grip.js). Plain arithmetic, for the pool's
  * workers and the page alike. Lengths and the frame are hand-bones.js's.
  *
+ * ```js
+ * const hand = handOf();
+ * const open = flatPose(hand);
+ * ```
+ *
  * @level part
+ * @need an open, a pointing or a spread hand
  * @module
  */
 import { clamp, lerp } from '../../math/numbers/scalar.js';

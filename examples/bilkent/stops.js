@@ -6,11 +6,16 @@ import { readMapLine } from 'roamwright/geometry/maps/map-features.js';
 import { buildStop, stopPaving, stopPlaces, stopSolids } from 'roamwright/geometry/towns/street-stop.js';
 import { nearestOnLine } from 'roamwright/math/plane/along-line.js';
 import { AVENUE_WALK } from './data/avenue.js';
-import { ENGINEERING, LIBRARY, STOPS_ON_RING } from './data/stops.js';
+import { ENGINEERING, LIBRARY, STOPS_ON_RING, TURNS } from './data/stops.js';
 import { campusRoute } from './outskirts.js';
 
 /** The way the shuttle goes round, `[x, z]`: down past the library, round by the rectorate and back up past the car parks. */
 export const RING = campusRoute(road => road.ring);
+
+const turn = readMapLine(TURNS),
+  SOUTH = Math.min(...turn.map(([, z]) => z)); // from where on it turns
+/** The same as it is driven, a closed line: its two ends joined by the turn at the south end. */
+export const CIRCUIT = [...RING.filter(([, z]) => z < SOUTH), ...turn];
 
 const HALF = 3.5, // of the road, metres
   PAD = { width: 5.4, over: 2.5, off: HALF + 2.75 },

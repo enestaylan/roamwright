@@ -3,7 +3,14 @@
  * standers, and people of the town walk along its two footways, out through a gate and back. Plain data in metres, worked out once
  * when a crowd is planned: nobody is watched for on the way.
  *
+ * ```js
+ * const street = cartway([[-200, 0], [0, 0], [200, 0]]);
+ * const folk = [stander(50, -0.4, 0, mulberry32(2))];
+ * const gone = keepOffCartway(folk, street, (x, z) => Math.abs(z) < 5.7); // set aside; who found no room is given back
+ * ```
+ *
  * @level place
+ * @need people who keep to the footway when carts go down the street
  * @module
  */
 import { spacedCurve } from '../../math/plane/curve.js';

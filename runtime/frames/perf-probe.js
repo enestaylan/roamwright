@@ -2,7 +2,12 @@
  * A page that measures itself: what a route is flown over, how a feature is switched off and on by turns, and how the frame times that
  * come of it are summed up in words. `rendering/measure/perf-probe.js` runs it.
  *
+ * ```js
+ * const told = formatTurnsResult([58, 60, 59], [52, 51, 53]); // without it, and with it
+ * ```
+ *
  * @level world
+ * @need to measure what a feature costs by switching it off and on by turns
  * @module
  */
 

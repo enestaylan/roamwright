@@ -11,8 +11,13 @@
  * treeRows([{ line, aside: 6, apart: 5, kinds: ['ash', 'poplar'] }]); // on the right, round the bend
  * ```
  *
+ * ```js
+ * const trees = mapTrees({ square: { x0: 0, z0: 0, size: 200 }, noise: createNoise(4), isOpen: () => true, heightAt: () => 30 }); // x, y, z, size and kind of each
+ * ```
+ *
  * @level place
  * @need plant rows of trees and shrubs along a road through existing woods
+ * @need trees on the open ground of a map that knows only houses and streets
  * @module
  */
 

@@ -4,7 +4,12 @@
  * standing and at the moments of its walk, from the skin of detail q (0 the far one, 1 the
  * middle one, 2 the near one, whose poses are packed into one texture).
  *
+ * ```js
+ * const cast = atOnce(troopWork({ beast: 'horse', q: 0, paces: [[1.6, 2]] }));
+ * ```
+ *
  * @level place
+ * @need saddled horses for a column of riders baked into the moments of their paces
  * @module
  */
 

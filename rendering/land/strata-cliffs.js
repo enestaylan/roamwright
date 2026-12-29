@@ -1,7 +1,18 @@
 /**
  * Cliffs of bedded rock over a whole land, tile by tile, finer near the eye.
  *
+ * ```js
+ * const [cells, spacing] = [32, 4];
+ * const field = createStrataField({ seed: 11, cells, spacing });
+ * const cliffs = createStrataCliffs({
+ *   ...{ field, tiles: createStrataTiles({ size: cells * spacing, ...field }), half: (cells * spacing) / 2, terrain: groundAt, camera, parent: scene },
+ *   heights: { data: new Float32Array((cells + 1) ** 2), side: cells, spacing }, // the land's own ground
+ *   material: () => ({ material, depth: new THREE.MeshDepthMaterial() }),
+ * });
+ * ```
+ *
  * @level place
+ * @need cliffs of layered rock over a whole land, with overhangs and ledges
  * @module
  */
 

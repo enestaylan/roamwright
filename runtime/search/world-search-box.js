@@ -4,7 +4,14 @@
  *
  * Uses no backdrop blur or blend modes over the 3D scene and injects its own scoped stylesheet once
  * on first open. Worker-safe: DOM nodes and host enter through parameters.
+ *
+ * ```js
+ * const places = [{ name: 'Harbour' }];
+ * const box = createWorldSearchBox({ mount: document.body, search: text => places.filter(({ name }) => name.includes(text)), onPick() {} });
+ * ```
+ *
  * @level page
+ * @need a search box over my world that leads to a place by its name
  * @module
  */
 

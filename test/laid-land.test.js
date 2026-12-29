@@ -105,6 +105,43 @@ test('no edge of the country round a land stands up within the land', () => {
   });
 });
 
+test('where broad squares meet the finer ones of a road, neither stands over the other', () => {
+  const heightAt = (x, z) => 6 * Math.sin(x / 23) + 5 * Math.cos(z / 17),
+    road = { line: [[-240, -250], [-90, 40], [30, 250]], width: 6, surface: 'asphalt', colour: 0x555555 }, // prettier-ignore
+    country = layCountry({ size: 64, heightAt, round: { size: 512, cell: 16, fine: 4, ways: [road] } });
+  let most = 0,
+    seams = 0;
+  for (let line = -240; line <= 240; line += 16)
+    for (let at = -254; at < 254; at += 1)
+      for (const [dx, dz] of [
+        [1e-4, 0],
+        [0, 1e-4],
+      ]) {
+        const [x, z] = dx ? [line, at] : [at, line];
+        if (Math.max(Math.abs(x), Math.abs(z)) < 40) continue; // the land's own border
+        const [a, b] = [country.heightAt(x - dx, z - dz), country.heightAt(x + dx, z + dz)];
+        most = Math.max(most, Math.abs(a - b));
+        seams++;
+      }
+  assert.ok(seams > 1000);
+  assert.ok(most < 0.01, `${most} m`);
+});
+
+test('grass that is covered has the colour of its cover, from place to place', () => {
+  const cover = createNaturalCover({ country: 'lawn', areas: [{ x: 0, z: 0, radius: 8, soft: 5, dry: 1, damp: 0, tones: { straw: 0xa04020 } }] }), // prettier-ignore
+    redsOf = base => {
+      const country = layCountry({ size: 64, cover, base: { surface: 'grass', colour: 0x5c7a3a, ...base } }),
+        reds = new Set();
+      country.tiles.forEach((_, i) => {
+        const { faces, paint } = country.buildTile(i);
+        for (let corner = 0; corner < faces * 4; corner++) reds.add(paint[corner * 4]);
+      });
+      return reds;
+    };
+  assert.equal(redsOf({}).size, 1);
+  assert.ok(redsOf({ covered: true }).size > 12, 'no edge between the two');
+});
+
 test('a land whose tiles workers build is the same land, and the page builds what no worker could', async () => {
   const options = { size: 128, heightAt: (x, z) => x * 0.03 + z * 0.01, round: { size: 512, cell: 16 } },
     jobs = landJobs(() => options),

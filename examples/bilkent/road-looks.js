@@ -43,6 +43,10 @@ const PAVERS = { surface: 'setts', seed: 8, colour: 0xb3aea3, wear: 0.6, group: 
   // grit and dust that the rain leaves at the kerb's foot
   GUTTER = { width: 0.19, colour: 0xc2b69d, wear: 0.66 };
 
+/** @param {number[]} at `[x, z]`, metres. @returns {boolean} Whether it lies among the houses of the staff in the north. */
+export const isOfStaff = ([x, z]) => x > -60 && x < 330 && z < -555 && z > -960;
+const STAFF_STREETS = ['1,-623', '60,-681', '161,-693']; // where the two that have pavements begin on the map, and the one behind the school
+
 const DASHES = { width: 0.13, dash: [2.4, 4.2], wear: 0.36 },
   YELLOW_DASHES = { width: 0.15, dash: [2.2, 3.1], colour: YELLOW, wear: 0.2 },
   /** What each kind of road has: `right` and `left` at its kerbs as its line runs, `middle` between its lanes. */
@@ -58,6 +62,9 @@ const DASHES = { width: 0.13, dash: [2.4, 4.2], wear: 0.36 },
       left: { paint: WHITE_EDGE, walk: WALKS.dark },
       middle: YELLOW_DASHES,
     },
+    // among the staff's houses in the north: the street with a pavement to both sides, and the narrow lanes without lines or pavements
+    staff: { right: { paint: WHITE_EDGE, walk: WALKS.dark }, left: { paint: WHITE_EDGE, walk: WALKS.slabs }, middle: DASHES },
+    staffLane: { right: {}, left: {}, middle: null },
     homes: { right: { paint: WHITE_EDGE, walk: WALKS.slabs }, left: { paint: WHITE_EDGE, walk: WALKS.slabs }, middle: null },
     inner: { right: { paint: YELLOW_BAND, walk: WALKS.dark }, left: { paint: WHITE_EDGE }, middle: YELLOW_DASHES }, // prettier-ignore
     outer: {
@@ -81,6 +88,7 @@ export function classOf(road) {
   if (name === '1608. Cadde' || (width === 7 && x > 90)) return 'eighth';
   if (name === '1609. Sokak') return z < -362 ? 'grove' : 'ridge';
   if (name === '1610. Sokak') return 'homes';
+  if (line.every(isOfStaff)) return STAFF_STREETS.includes(`${Math.round(line[0][0])},${Math.round(line[0][1])}`) ? 'staff' : 'staffLane';
   return x > 80 && z < 160 && z > -640 ? 'inner' : 'outer';
 }
 
@@ -136,7 +144,10 @@ export const kerbSides = heightAt =>
 export const roadAt = (x, z, reach = 6) => nearestOnWays(through, [x, z], reach);
 
 /** Humps, `x,z`: rows of dashes in white and yellow, and tables with yellow stripes. */
-export const HUMPS = { dashes: '61,-385 -7,-300 -18,-300 118,250 107,250', stripes: '113,-292 111,-560 150,-458 -140,20 -128,20' };
+export const HUMPS = {
+  dashes: '61,-385 -7,-300 -18,-300 118,250 107,250',
+  stripes: '113,-292 111,-560 150,-458 -140,20 -128,20 90,-667 97,-727',
+};
 const humps = () =>
   Object.entries(HUMPS).flatMap(([form, places]) =>
     readMapLine(places).flatMap(([x, z]) => {

@@ -18,7 +18,7 @@ import { createPlacePeople } from '../motion/towns/place-people.js';
 
 const told = campusGround(plans),
   campus = layCountry(told),
-  standing = standingOn({ surfaceAt: campus.surfaceAt, groundAt: campus.heightAt });
+  standing = standingOn({ surfaceAt: campus.surfaceAt, groundAt: campus.heightAt }, told.roads);
 
 test('every look with a headscarf is one of those that nobody has by chance', () => {
   const worn = [...STUDENT_LOOKS, ...STAFF_LOOKS]
@@ -26,7 +26,7 @@ test('every look with a headscarf is one of those that nobody has by chance', ()
     .map(({ name }) => name);
   assert.deepEqual(worn, [...HEADSCARVES]);
   const { people } = campusLife(12, told.flights, () => standing.blocks);
-  for (const { without } of people.movers({ groundAt: campus.heightAt })) assert.deepEqual(without, HEADSCARVES);
+  for (const { without } of people.movers({ groundAt: campus.heightAt }, told.roads)) assert.deepEqual(without, HEADSCARVES);
   for (const { without } of peopleOf(
     'sa',
     plans.find(({ name }) => name.includes('(SA)')),

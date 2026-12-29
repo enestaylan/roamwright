@@ -102,6 +102,7 @@ const INSIDE = 0,
  * @param {string[]} [o.wears=[]] Looks, by name, that some of them have, one each and each in other company: they are about whenever a few are. The others are dressed by chance.
  * @param {string[]} [o.without=[]] Looks, by name, that nobody else of them has: what is not worn there.
  * @param {object[]} [o.figures] As `partiesOf` takes them: for people who are told of after their crowd was made (late-people.js).
+ * @param {object} [o.who] Who they are, by the names of their looks, as `partiesOf` takes it: the families of a quarter where people live, say.
  * @returns {{ figures: object[], walkers: object[], bodies: { x: number, y: number, z: number, vx: number, vz: number, radius: number }[], middle: { x: number, z: number }, reach: number, on: () => number,
  *   told: () => { out: number, staying: number, queueing: number }, update: (dt: number, hour?: number) => void }} `figures` for a crowd; `bodies` those before a door, for whatever opens it
  *   (`standWorldPremises`); `middle` and `reach` the ground they are on.
@@ -124,6 +125,7 @@ export function createPlacePeople({
   seed = 0,
   manners = PLACE_PEOPLE,
   figures: given,
+  who,
   wears = [],
   without = [],
   free = null,
@@ -147,7 +149,7 @@ export function createPlacePeople({
       manners,
     }),
     visits = roundTrips ? stayPlaces.map(place => place.told) : undefined,
-    { figures, parties } = partiesOf({ count, visits, from: doors[0], manners, random, figures: given }),
+    { figures, parties } = partiesOf({ count, visits, from: doors[0], manners, random, figures: given, who }),
     bodies = [],
     _ahead = { x: 0, y: 0, z: 0 },
     footing = (x, z) => heightAt(x, z),

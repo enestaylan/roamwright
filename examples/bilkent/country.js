@@ -10,8 +10,8 @@ import { insideFootprints } from 'roamwright/geometry/ground/point-buckets.js';
 import { HOUSES } from './data/houses.js';
 import { FAR_ROADS, PLAIN, ROUND_ROADS, cityAreas, farWoods } from './outskirts.js';
 
-/** The campus's own land, metres: laid finely, down to past the dormitories. */
-export const LAND = { x0: -416, z0: -416, x1: 416, z1: 736 };
+/** The campus's own land, metres: laid finely, from over the staff's quarter down to past the dormitories. */
+export const LAND = { x0: -416, z0: -960, x1: 416, z1: 736 };
 const INNER = 416, // where the country begins
   OUTER = 2340, // how far out something may lie
   // straw, thin green after rain, bare clay, stubble, stony ground, young pines set in rows
@@ -26,7 +26,7 @@ const INNER = 416, // where the country begins
   PLANTED = GROUNDS.length - 1;
 
 const roads = [...ROUND_ROADS, ...FAR_ROADS],
-  isOut = ([x, z], spare = 0) => Math.max(Math.abs(x), z - (LAND.z1 - INNER), -z) > INNER + spare;
+  isOut = ([x, z], spare = 0) => Math.max(Math.abs(x), z - (LAND.z1 - INNER), LAND.z0 + INNER - z) > INNER + spare;
 
 const patches = countryPatches({ seed: 61, count: 150, near: INNER + 60, far: OUTER - 200, grounds: GROUNDS });
 
