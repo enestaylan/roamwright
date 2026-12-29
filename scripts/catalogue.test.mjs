@@ -93,18 +93,18 @@ test('a list of kinds is a component too: its example shows the list in use', ()
 /** The stuffs there are. */
 export const STUFF = Object.freeze({ brick: 1, slate: 2 });
 `,
-    component = readComponent('geometry/stuff.js', list);
+    component = readComponent('geometry/builder/stuff.js', list);
   assert.deepEqual([component.wrong, component.shown, component.kinds], [[], 'STUFF', [['STUFF', ['brick', 'slate']]]]);
   assert.deepEqual(kindsOf("export const WAYS = Object.freeze(['walk', 'run']);", 'WAYS'), ['walk', 'run']);
   assert.equal(kindsOf('export const ROUND = 1;', 'ROUND'), null);
   const measure = list.replace(/export const[^\n]*/, 'export const STUFF = 2;');
-  assert.equal(readComponent('geometry/stuff.js', measure).shown, 'STUFF', 'a module of measures alone');
+  assert.equal(readComponent('geometry/builder/stuff.js', measure).shown, 'STUFF', 'a module of measures alone');
   const several = list.replace(
     /export const[^\n]*/,
     'export const WOOD = 1,\n  STUFF = 2;\nexport const NAMES = Object.keys({ WOOD }).map(name => name);',
   );
-  assert.deepEqual(readComponent('geometry/stuff.js', several).exported, ['WOOD', 'STUFF', 'NAMES'], 'each name of one statement');
-  assert.equal(readComponent('geometry/stuff.js', several).shown, 'STUFF', 'a list worked out once is a measure too');
+  assert.deepEqual(readComponent('geometry/builder/stuff.js', several).exported, ['WOOD', 'STUFF', 'NAMES'], 'each name of one statement');
+  assert.equal(readComponent('geometry/builder/stuff.js', several).shown, 'STUFF', 'a list worked out once is a measure too');
 });
 
 const inner = (path, about, takes = '') => readComponent(path, `/**\n * ${about}\n * @level matter\n * @module\n */\n${takes}`);
@@ -165,7 +165,7 @@ test('a module is public when a face names it, another folder or an example take
       inner('geometry/carts/face.js', 'Named.'),
       inner('geometry/carts/taken.js', 'Taken from outside.'),
       inner('geometry/carts/shown.js', 'Taken by an example.'),
-      inner('geometry/carts/kinds.js', 'Its kinds are an option.'),
+      inner('runtime/kinds/kinds.js', 'Its kinds are an option.'),
       inner('geometry/carts/inside.js', 'Nobody else’s.', "import './face.js';"),
       inner(
         'motion/carts/roll.js',

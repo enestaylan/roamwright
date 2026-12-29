@@ -188,7 +188,7 @@ Level 6 of 6; made of: [A world](world.md). [All needs](README.md).
 
 ## A page for each place of a world, for readers and for search engines
 
-`placePageHtml` of `runtime/pages/place-page.js`: [its smallest example](runtime-pages.md#a-page-for-each-place-of-a-world-for-readers-and-for-search-engines).
+`placePage` of `runtime/pages/place-page.js`: [its smallest example](runtime-pages.md#a-page-for-each-place-of-a-world-for-readers-and-for-search-engines).
 
 ## A page of its own for every place, scene and person of a world
 
@@ -358,6 +358,10 @@ Level 6 of 6; made of: [A world](world.md). [All needs](README.md).
 
 `openTitle` of `rendering/pages/open-title.js`: [its smallest example](rendering-pages.md#a-worlds-title-and-its-drawn-background-there-before-the-worlds-script).
 
+## Addresses of a world's own beside its places: scenes, panels, articles, and the old ones that lead on
+
+`createAddressKinds` of `runtime/pages/address-kinds.js`: [its smallest example](runtime-pages.md#addresses-of-a-worlds-own-beside-its-places-scenes-panels-articles-and-the-old-ones-that-lead-on).
+
 ## An arrival whose first view is whole when the dark lifts
 
 `stageArrival` of `runtime/loading/arrival-stage.js`: [its smallest example](runtime-loading.md#an-arrival-whose-first-view-is-whole-when-the-dark-lifts).
@@ -517,10 +521,6 @@ Level 6 of 6; made of: [A world](world.md). [All needs](README.md).
 ## Something that the next page of the tab, or this one loaded again, still knows
 
 `createTabNote` of `runtime/pages/tab-note.js`: [its smallest example](runtime-pages.md#something-that-the-next-page-of-the-tab-or-this-one-loaded-again-still-knows).
-
-## The browser's Back closing a panel instead of leaving the world
-
-`createPanelHistory` of `runtime/pages/panel-history.js`: [its smallest example](runtime-pages.md#the-browsers-back-closing-a-panel-instead-of-leaving-the-world).
 
 ## The compass, the name of the place, the quality, the numbers and a message round the view of a world
 
