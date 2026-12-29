@@ -39,12 +39,13 @@ import { createVehicleFleet } from './vehicle-fleet.js';
  * Sets them going.
  *
  * @param {object} o
- * @param {readonly import('../../motion/towns/line-traffic.js').TrafficLine[]} o.lines The lanes, and what drives along each.
+ * @param {readonly import('../../motion/towns/line-traffic.js').TrafficLine[]} [o.lines=[]] The lanes, and what drives along each.
+ * @param {ReturnType<typeof import('../../motion/towns/street-traffic.js').createStreetTraffic>} [o.traffic] What drives there in place of `lines`: that of `createRoadLife`, which whoever made it updates.
  * @param {object[]} [o.rails=[]] Rows for `layTramTrack` (geometry/towns/tram-line.js), without `heightAt`.
  * @param {object[]} [o.standing=[]] What stands parked, as `standingCars` gives it.
  * @param {(x: number, z: number) => number} o.heightAt How high the road lies, metres.
  * @param {number} [o.seed=0] The same seed gives the same traffic.
- * @param {string[] | null} [o.plates=null] What their number plates say, one of them for each by its own number, at most nine letters, figures and spaces, with `?` a letter and `#` a figure drawn for each (`'12 ?? ###'`); else all is drawn.
+ * @param {import('./vehicle-material.js').VehicleHabits} [o.habits] What their signs and plates say and how dirty they are.
  * @param {number} [o.reach=1] How far the vehicles' finer forms reach, in shares of the usual.
  * @param {import('../../runtime/kinds/kinds.js').KindList} [o.list] The world's own list of kinds, where a page has more than one world.
  * @param {THREE.Object3D} o.group Where it is added.
@@ -58,13 +59,14 @@ import { createVehicleFleet } from './vehicle-fleet.js';
  *   `ready` once they are drawn; `update`, once a frame, moves and draws them.
  */
 export function createLineRoad({
-  lines,
+  lines = [],
+  traffic: given,
   rails = [],
   standing = [],
   heightAt,
   seed = 0,
-  plates = null,
   reach = 1,
+  habits,
   list,
   group,
   uniforms,
@@ -74,7 +76,7 @@ export function createLineRoad({
   scene,
   camera,
 }) {
-  const traffic = createLineTraffic({ lines, seed, list }),
+  const traffic = given ?? createLineTraffic({ lines, seed, list }),
     beams = createStreetBeams({ renderer, uniforms }),
     first = createFirstDraws({ renderer, scene, camera, parent: group });
   if (rails.length) {
@@ -89,9 +91,9 @@ export function createLineRoad({
   }
   let fleet = null,
     view = null;
-  const names = [...new Set([...traffic.names, ...standing.map(({ name }) => name)])],
+  const names = [...new Set([...(traffic.names ?? traffic.vehicles.map(({ kind }) => kind.name)), ...standing.map(({ name }) => name)])],
     ready = orderVehicles(pool, { list, names }).then(async made => {
-      fleet = createVehicleFleet({ group, uniforms: glassUniforms, ...made, plates, warm: first.draw });
+      fleet = createVehicleFleet({ group, uniforms: glassUniforms, ...made, ...habits, warm: first.draw });
       fleet.setReach(reach);
       await first.compiled(fleet.meshes[0]); // all of them are drawn with one material: the card has it ready before the first car comes
       view = createStreetTrafficView({ fleet, traffic, standing, heightAt, beams, seed });
@@ -101,7 +103,7 @@ export function createLineRoad({
     meshes: () => fleet?.meshes ?? [],
     update(dt, seconds, night) {
       first.step();
-      traffic.update(dt, seconds);
+      if (!given) traffic.update(dt, seconds);
       if (!view) return;
       view.update(camera, seconds, night);
       beams.draw(night);

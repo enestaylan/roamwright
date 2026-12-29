@@ -69,6 +69,7 @@ export function buildOutside(building) {
       isUnder = isPitched && front.storeys.includes(last),
       glazed = painted.faces;
     buildFront(faces, front, {
+      fronts,
       foot: first ? storeys[first].y - (grounded ? FOOTING : SLAB) : base - FOOTING,
       crowned: !isUnder,
       pierTop: isUnder ? storeys[last].y + storeys[last].height - roof.slope * roof.eave - EDGE : undefined,

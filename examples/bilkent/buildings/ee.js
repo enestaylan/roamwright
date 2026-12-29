@@ -369,7 +369,7 @@ export default {
                   seats([43.4, -7.14, Math.PI], [45.6, -7.14, Math.PI], [36.6, -15.86, 0], [44, -15.86, 0]),
                   ...lounge(BLUE, [41.4, -9.7]),
                   { thing: 'drinksCabinet', places: [[33.6, -15.75, 0]] },
-                  { thing: 'sortingBins', places: [[34.9, -15.98, 0]] },
+                  { thing: 'sortingBins', places: [[35.1, -15.98, 0]] },
                   { thing: 'doormat', wide: 1.8, deep: 1.2, places: [[47, -12.3, -Math.PI / 2]] },
                   pots([47.4, -7.4], [47.4, -15.6]),
                 ],

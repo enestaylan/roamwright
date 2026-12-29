@@ -305,11 +305,8 @@ export default {
                   { thing: 'swivelChair', places: [[37, 39.6, Math.PI]] },
                   { thing: 'paddedBench', places: [[31.5, 40.6, Math.PI]] },
                   {
-                    thing: 'glassRefrigerator',
-                    places: [
-                      [34, 40.571, Math.PI],
-                      [34.8, 40.571, Math.PI],
-                    ],
+                    ...{ thing: 'glassRefrigerator', wide: 2, doors: 3 },
+                    places: [[34.4, 40.571, Math.PI]],
                   },
                   { thing: 'wallScreen', y: 1.5, screen: { shows: 'chart' }, places: [[39.4, 40.946, Math.PI]] },
                   { thing: 'wallClock', wide: 0.4, y: 2.5, places: [[37, 40.946, Math.PI]] },

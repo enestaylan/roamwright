@@ -7,7 +7,7 @@ import { STAFF_HOUSES } from './staff-quarter.js';
 
 /** Where one stands and what one looks at, `[x, metres over the ground there, z]`; the keys 1 to 9 lead there. The visit opens at the first. */
 export const views = [
-  { name: 'statue', eye: [-26.5, 2.3, 15.7], look: [-29.9, 1, 25], hour: 10, fly: true, begins: true },
+  { name: 'statue', eye: [-26.5, 2.3, 15.7], look: [-29.9, 1, 25], hour: 10, fly: true, begins: true, free: { wide: 6 } },
   { name: 'terrace', eye: [-32.5, 1.7, 53.5], look: [-29, 2.6, 0], hour: 10.5 },
   { name: 'aerial', eye: [-145, 78, -133], look: [-41.5, 23, 90], hour: 10, fly: true },
   { name: 'fountain', eye: [-20.5, 1.7, 129], look: [-60, 3.5, 141], hour: 11 },
