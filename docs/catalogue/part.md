@@ -362,6 +362,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 `createBoundChains` of `rendering/props/bound-chains.js`: [its smallest example](rendering-props.md#a-chain-to-a-collar-or-a-wrist-of-somebody-who-walks-about-a-hound-on-its-chain-captives-before-a-wagon).
 
+## A chain-link fence or a mesh cage round a court, a playground, a yard or bins
+
+`buildMeshFence` of `geometry/towns/mesh-fence.js`: [its smallest example](geometry-towns-m-r.md#a-chain-link-fence-or-a-mesh-cage-round-a-court-a-playground-a-yard-or-bins).
+
 ## A chair, a stool or a table of bent steel tube, with a moulded shell, an arm to write on or a coated top
 
 `tubeFrame` of `geometry/props/tube-parts.js`: [its smallest example](geometry-props-s-z.md#a-chair-a-stool-or-a-table-of-bent-steel-tube-with-a-moulded-shell-an-arm-to-write-on-or-a-coated-top).
@@ -413,6 +417,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 ## A cliff with a town or a shore below it, seen from its lip
 
 `raiseLipCliff` of `geometry/land/lip-cliff.js`: [its smallest example](geometry-land-g-l.md#a-cliff-with-a-town-or-a-shore-below-it-seen-from-its-lip).
+
+## A climbing frame, a playground's tower with its net, ladder and slide, or a toy house
+
+`buildPlayFrame` of `geometry/towns/play-frame.js`: [its smallest example](geometry-towns-m-r.md#a-climbing-frame-a-playgrounds-tower-with-its-net-ladder-and-slide-or-a-toy-house).
 
 ## A clipped hedge along a path, a bush in flower or ivy up a wall
 
@@ -970,6 +978,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 `glazedFront` of `geometry/props/glazed-front.js`: [its smallest example](geometry-props-g-l.md#a-glass-front-with-doors-in-it-straight-or-curved-for-a-hall-a-shop-or-a-station).
 
+## A glasshouse, a greenhouse, a hothouse or a nursery one sees into
+
+`buildGlasshouse` of `geometry/towns/glasshouse.js`: [its smallest example](geometry-towns-g-l.md#a-glasshouse-a-greenhouse-a-hothouse-or-a-nursery-one-sees-into).
+
 ## A glow in the air, holy or uncanny, that gathers and lights what is round it
 
 `createGlowCloud` of `rendering/light/glow-cloud.js`: [its smallest example](rendering-light.md#a-glow-in-the-air-holy-or-uncanny-that-gathers-and-lights-what-is-round-it).
@@ -1334,6 +1346,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 `createDepthOfField` of `rendering/picture/dof.js`: [its smallest example](rendering-picture.md#a-lens-that-is-sharp-on-one-face-and-soft-behind-it).
 
+## A lettered board over a door, or round lamps in the underside of a porch
+
+`layFascia` of `geometry/premises/porch-fittings.js`: [its smallest example](geometry-premises.md#a-lettered-board-over-a-door-or-round-lamps-in-the-underside-of-a-porch).
+
 ## A lid, a shelf, a board or a table's top of planks
 
 `plankTop` of `geometry/props/plank-top.js`: [its smallest example](geometry-props-m-r.md#a-lid-a-shelf-a-board-or-a-tables-top-of-planks).
@@ -1553,6 +1569,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 ## A newsstand, newspaper boxes, crowd barriers, a subway entrance, a sidewalk shed, a steam stack
 
 `stairHole` of `geometry/towns/avenue-things.js`: [its smallest example](geometry-towns-a-f.md#a-newsstand-newspaper-boxes-crowd-barriers-a-subway-entrance-a-sidewalk-shed-a-steam-stack).
+
+## A niche for bins, a roof over parked cars or a kiosk at the edge of a quiet street, and any of a street's things turned to a place
+
+`lookingAt` of `geometry/towns/lane-fittings.js`: [its smallest example](geometry-towns-g-l.md#a-niche-for-bins-a-roof-over-parked-cars-or-a-kiosk-at-the-edge-of-a-quiet-street-and-any-of-a-streets-things-turned-to-a-place).
 
 ## A notice board with its papers, in a corridor, at a gate, a harbour or a village green
 
@@ -1937,6 +1957,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 ## A roof whose tiles are seen one by one, whole or with a hole in it
 
 `tiledSlope` of `geometry/towns/tiled-slope.js`: [its smallest example](geometry-towns-s-z.md#a-roof-whose-tiles-are-seen-one-by-one-whole-or-with-a-hole-in-it).
+
+## A roof with a gable at both ends over a school, a hall or a shed, of tiles or of sheet with seams
+
+`gabledRoof` of `geometry/premises/gabled-roof.js`: [its smallest example](geometry-premises.md#a-roof-with-a-gable-at-both-ends-over-a-school-a-hall-or-a-shed-of-tiles-or-of-sheet-with-seams).
 
 ## A roof, a floor or a bridge that gives way under someone
 
@@ -2686,6 +2710,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 `bakeTreeImpostorRow` of `rendering/batches/tree-impostor-row.js`: [its smallest example](rendering-batches.md#a-wood-seen-from-afar-each-tree-one-picture-of-itself).
 
+## A wood, a grove, a planted slope or undergrowth within an outline
+
+`standWoods` of `geometry/plants/wood-stands.js`: [its smallest example](geometry-plants.md#a-wood-a-grove-a-planted-slope-or-undergrowth-within-an-outline).
+
 ## A wooden jetty or a pier on piles, sound or broken off
 
 `timberJetty` of `geometry/towns/timber-jetty.js`: [its smallest example](geometry-towns-s-z.md#a-wooden-jetty-or-a-pier-on-piles-sound-or-broken-off).
@@ -2789,6 +2817,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 ## An old paved road on a bank through a desert or a marsh, half its slabs heaved or gone
 
 `causewayHeights` of `geometry/towns/paved-causeway.js`: [its smallest example](geometry-towns-m-r.md#an-old-paved-road-on-a-bank-through-a-desert-or-a-marsh-half-its-slabs-heaved-or-gone).
+
+## An old street whose asphalt was dug up and patched
+
+`roadMends` of `geometry/ground/road-mends.js`: [its smallest example](geometry-ground.md#an-old-street-whose-asphalt-was-dug-up-and-patched).
 
 ## An old water channel on piers, run dry
 
@@ -4090,6 +4122,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 `farFormArrays` of `geometry/builder/far-forms.js`: [its smallest example](geometry-builder.md#tents-huts-or-beasts-of-a-few-triangles-where-they-are-far-away).
 
+## Terraces, banks and cuttings that a coarse height file has smoothed away
+
+`holdHeights` of `geometry/maps/held-heights.js`: [its smallest example](geometry-maps.md#terraces-banks-and-cuttings-that-a-coarse-height-file-has-smoothed-away).
+
 ## The arches of a porch, a cloister or a bridge whose curve is seen from near by
 
 `archWall` of `geometry/towns/arch-wall.js`: [its smallest example](geometry-towns-a-f.md#the-arches-of-a-porch-a-cloister-or-a-bridge-whose-curve-is-seen-from-near-by).
@@ -4470,6 +4506,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 `footNet` of `motion/towns/foot-net.js`: [its smallest example](motion-towns.md#the-shortest-way-on-foot-through-the-lanes-of-a-map-a-line-of-their-own-for-each-who-walks).
 
+## The shut glass door of a house nobody goes into, with its frame and its leaves
+
+`buildShutDoor` of `geometry/premises/shut-doors.js`: [its smallest example](geometry-premises.md#the-shut-glass-door-of-a-house-nobody-goes-into-with-its-frame-and-its-leaves).
+
 ## The skeleton of a great beast or a dragon, standing
 
 `standingBones` of `geometry/props/standing-bones.js`: [its smallest example](geometry-props-s-z.md#the-skeleton-of-a-great-beast-or-a-dragon-standing).
@@ -4501,6 +4541,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 ## The tracks of something dragged through the dust: a body, a boat, a log
 
 `groundFurrowArrays` of `geometry/land/ground-furrows.js`: [its smallest example](geometry-land-g-l.md#the-tracks-of-something-dragged-through-the-dust-a-body-a-boat-a-log).
+
+## The trees and shrubs of a quarter that stands in a wood, or of a park between streets
+
+`standWoodsAmong` of `geometry/towns/wood-among-houses.js`: [its smallest example](geometry-towns-s-z.md#the-trees-and-shrubs-of-a-quarter-that-stands-in-a-wood-or-of-a-park-between-streets).
 
 ## The trees, palms, scrub and stones of a whole land raised from where they were planned to stand, near and far
 

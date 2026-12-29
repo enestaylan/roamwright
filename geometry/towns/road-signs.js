@@ -36,6 +36,7 @@ const RED = 0xb02a2a,
   INK = 0x2b3a5c,
   WHITE = 0xe9e8e2,
   BLACK = 0x1d1e20,
+  YELLOW = 0xe2b626,
   STEEL = 0x9b9e9e,
   ROUND = 24; // corners of a disc
 
@@ -84,6 +85,8 @@ export const SIGN_FACES = Object.freeze({
     ],
   },
   aheadOrRight: { shape: 'disc', size: 0.3, ground: WHITE, layers: [{ colour: BLUE, share: 0.94 }, { colour: WHITE, pieces: [...arrowTo(Math.PI / 2, 0.66, 0.1).map(piece => piece.map(([x, y]) => [x - 0.16, y])), ...arrowTo(0, 0.5, 0.1).map(piece => piece.map(([x, y]) => [Math.max(-0.12, x + 0.1), y - 0.16]))] }] }, // prettier-ignore
+  eitherSide: { shape: 'disc', size: 0.3, ground: WHITE, layers: [{ colour: BLUE, share: 0.94 }, { colour: WHITE, pieces: [bar(0, -0.66, 0, 0.1, 0.1), ...[0, Math.PI].flatMap(way => arrowTo(way, 0.36, 0.09).map(piece => piece.map(([x, y]) => [x + Math.cos(way) * 0.3, y + 0.14])))] }] }, // prettier-ignore
+  chevrons: { shape: 'square', size: 0.42, ground: YELLOW, layers: [{ colour: BLACK, pieces: [-0.5, -0.02, 0.46].flatMap(up => [bar(-0.7, up - 0.3, 0, up + 0.12, 0.1), bar(0, up + 0.12, 0.7, up - 0.3, 0.1)]) }] }, // prettier-ignore
   sideRoad: { shape: 'triangle', size: 0.44, ground: RED, layers: [{ colour: WHITE, share: 0.72 }, { colour: BLACK, pieces: [bar(0, -0.3, 0, 0.3, 0.06), bar(0, -0.08, -0.2, 0.08, 0.035)] }] }, // prettier-ignore
   giveWay: { shape: 'triangleDown', size: 0.44, ground: RED, layers: [{ colour: WHITE, share: 0.66 }] },
   stop: { shape: 'octagon', size: 0.36, ground: WHITE, layers: [{ colour: RED, share: 0.93 }], ink: WHITE, high: 0.42, text: 'STOP' },
@@ -106,7 +109,7 @@ const sized = (outline, size, [x, y], share = 1) => outline.map(([u, v]) => [x +
 
 function post(faces, u, up, colour, out = -0.035) {
   faces.use(SURFACE.paint, C(colour), 0.45);
-  faces.drum([u, 0, out], up, [0.03, 0.03], 8);
+  faces.drum([u, 0, out], up, [0.03, 0.03]);
 }
 
 // Words in the middle of a field, as large as it lets them be; `layer` metres before its face.
@@ -295,7 +298,7 @@ export const ROAD_SIGNS = Object.freeze({
     faces.use(SURFACE.paint, C(DARK), 0.4);
     faces.turned([0, 0, 0], [[0.1, 0], [0.095, 0.03], [0.045, 0.045]], { sides: 12 }); // prettier-ignore
     if (head) {
-      faces.drum([0, 0.03, 0], 0.22, [0.045, 0.04], 10);
+      faces.drum([0, 0.03, 0], 0.22, [0.045, 0.04]);
       faces.use(SURFACE.paint, C(colour), 0.3);
       faces.slab([-0.075, 0.075], [0.25, up], [-0.018, 0.018], SIDE.all);
       return;
@@ -303,7 +306,7 @@ export const ROAD_SIGNS = Object.freeze({
     const bands = [[0.04, up * 0.55, colour], [up * 0.55, up * 0.68, bandColour], [up * 0.68, up * 0.78, colour], [up * 0.78, up * 0.91, bandColour], [up * 0.91, up, colour]]; // prettier-ignore
     for (const [from, to, tone] of bands) {
       faces.use(SURFACE.paint, C(tone), 0.3);
-      faces.drum([0, from, 0], to - from, [0.04, 0.04], 10);
+      faces.drum([0, from, 0], to - from, [0.04, 0.04]);
     }
   },
 });

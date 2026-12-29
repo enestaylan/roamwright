@@ -244,6 +244,19 @@ const areas = [
 
 **Gives back:** Areas for `layGround`. **Shown by:** [bilkent/road-looks.js](../../examples/bilkent/road-looks.js).
 
+## An old street whose asphalt was dug up and patched
+
+`roadMends` of `geometry/ground/road-mends.js` ([Parts](part.md)). Where a road was dug up and mended, as areas for a laid ground: squares and short lengths of newer or older asphalt, and now and then a narrow trench from kerb to kerb where a pipe was laid. They lie on the road's own area and under its marks. Worker-safe.
+
+```js
+import { roadMends } from 'roamwright/geometry/ground/road-mends.js';
+
+const mends = roadMends({ line: [[0, 0], [80, 0]], width: 7 }, { seed: 4 }); // after the road's own area in `layGround`, before `roadMarks`
+console.log(mends.length > 3, mends[0].surface); // true 'asphalt'
+```
+
+**Gives back:** Areas for `layGround`. **Shown by:** [bilkent/roads.js](../../examples/bilkent/roads.js).
+
 ## Fallen leaves, weeds in the joints of a kerb, chewing gum, cigarette ends, scraps and stains on a square, a pavement or a platform
 
 `strewPaving` of `geometry/ground/strewn-paving.js` ([Parts](part.md)). What lies on paving that people use: leaves under the trees and blown together along kerbs and steps, weeds that came up in the joints there, chewing gum trodden flat, cigarette ends, a ticket or a cup, and the stains of years, darker where things drip and stand. Numbers for two meshes; `createStrewnPaving` (rendering/land/strewn-paving.js) draws them.
@@ -624,7 +637,7 @@ const trees = [{ x: 3, z: 1, r: 0.4 }, { x: 40, z: 9, r: 0.6 }],
 near.some(2, 1, 1, () => true); // whether one stands within a metre
 ```
 
-**Shown by:** [bilkent/planting.js](../../examples/bilkent/planting.js).
+**Shown by:** [bilkent/life/outdoors.js](../../examples/bilkent/life/outdoors.js), [bilkent/planting-places.js](../../examples/bilkent/planting-places.js).
 
 ## Where to stand many things by chance, or in rows, with the way between them kept free
 

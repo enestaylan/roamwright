@@ -196,7 +196,7 @@ const pool = createPool({ createWorker: () => new Worker(new URL('./worker.js', 
 const place = await openMapPlace({ data, seed, pool, yieldFrame: nextFrame });
 ```
 
-What stands far off is drawn simply: the ground in coarser chunks, a tile of houses as one mesh, then as plain houses with painted windows, and in detail near by; trees as pictures of themselves. `PLACE_TOWN_REACH` and `PLACE_TREE_REACH` say from where.
+What stands far off is drawn simply: the ground in coarser chunks, a tile of houses as one mesh, then as plain houses with painted windows, and in detail near by; trees as pictures of themselves. `PLACE_TOWN_REACH` and `PLACE_TREE_REACH` say from where. In a thick wood, where each tree hides the next, a tree is whole less far off (`most`, not on Ultra). Give `standPlaceTrees` the light, `sun: () => sky.sun`: only the trees that stand in its shadow map are then drawn into it.
 
 A made-up place of 10 km², with a height every 30 m, a coast, two rivers, 34 streets and 4,000 houses, took this long on one core of an M1 Max that was busy with other work (the middle of 7 runs):
 

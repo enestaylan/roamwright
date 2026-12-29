@@ -87,7 +87,7 @@ const looks = { flats: { windows: { every: 3.6, width: 1.5, sill: 0.9, head: 2.3
 readBuilding(plan); // as `standClosedHouses` builds it
 ```
 
-**Gives back:** A plan for `readBuilding`. **Shown by:** [bilkent/bodies.js](../../examples/bilkent/bodies.js).
+**Gives back:** A plan for `readBuilding`. **Shown by:** [bilkent/bodies.js](../../examples/bilkent/bodies.js), [bilkent/lojmans/school.js](../../examples/bilkent/lojmans/school.js).
 
 ## A covered bridge between two houses, storey to storey
 
@@ -182,6 +182,21 @@ layMitred(faces, { across: [0, front.length], up: [3, 3.2], deep: [0, 0.3], ends
 
 **Gives back:** `at` as `cornerOf` gives it, null where it goes on in one line. Null: none meets it there.
 
+## A lettered board over a door, or round lamps in the underside of a porch
+
+`layFascia` of `geometry/premises/porch-fittings.js` ([Parts](part.md)). What a porch over a door carries: a board along one of its brims with raised letters, and round lamps flush under it. `layPorch` fits both where it is told a `fascia` or `lamps`; each serves alone on any wall or under any ceiling. Worker-safe.
+
+```js
+import { CityFaces } from 'roamwright/geometry/builder/city-surface.js';
+import { layFascia, layFlushLamps } from 'roamwright/geometry/premises/porch-fittings.js';
+
+const faces = new CityFaces();
+layFascia(faces, { from: [0, 4], to: [6, 4], low: 2.6, high: 3.4, lines: ['CONCERT HALL', 'ENTRANCE'], letter: 0.22 });
+layFlushLamps(faces, { places: [[1.5, 3], [4.5, 3]], y: 2.6 });
+```
+
+**Gives back:** The height its letters have. **Shown by:** [bilkent/lojmans/school.js](../../examples/bilkent/lojmans/school.js).
+
 ## A porch on piers over a door, or a terrace that stands free of the ground
 
 `layPorch` of `geometry/premises/level-decks.js` ([Parts](part.md)). Level slabs in the open beside a house: a porch, which is a roof on piers one walks under, and a deck, which is a way one walks over with a rail or a parapet round it. Worker-safe.
@@ -196,7 +211,7 @@ const porch = layPorch({ outline: [[0, 0], [0, 4], [8, 4], [8, 0]], under: 3.2, 
 for (const made of [porch, deck]) made.build(faces);
 ```
 
-**Gives back:** `solids`, `build`.
+**Gives back:** `solids`, `build`. **Shown by:** [bilkent/lojmans/school.js](../../examples/bilkent/lojmans/school.js).
 
 ## A portico, a colonnade or a curved screen of columns
 
@@ -233,6 +248,21 @@ const { faces } = buildOutside(readBuilding(plan));
 ```
 
 **Gives back:** Convex, each `[[x, y, z], ...]`. **Shown by:** [bilkent/coffee-house/shape.js](../../examples/bilkent/coffee-house/shape.js).
+
+## A roof with a gable at both ends over a school, a hall or a shed, of tiles or of sheet with seams
+
+`gabledRoof` of `geometry/premises/gabled-roof.js` ([Parts](part.md)). A roof with two slopes and a gable at each end, over a long plain part of a building: a school, a hall, a barn, a shed. Its ridge runs the longer way; it may be of sheet with raised seams, each of its slopes in a colour of its own. Worker-safe.
+
+```js
+import { CityFaces } from 'roamwright/geometry/builder/city-surface.js';
+import { gabledRoof } from 'roamwright/geometry/premises/gabled-roof.js';
+
+const faces = new CityFaces(),
+  roof = { slope: 0.3, eave: 0.6, surface: 'metal', colour: [0xc3bcb2, 0xe7d9c9], seams: 0.5, gable: { surface: 'render', colour: 0xe4ddcf } };
+gabledRoof(faces, [[0, 0], [34, 0], [34, -13], [0, -13]], { top: 6, roof }); // its corners counter-clockwise from above
+```
+
+**Gives back:** The height of its ridge.
 
 ## A round porch, a rotunda before a door, a bandstand, or steps that bend round a corner
 
@@ -757,6 +787,19 @@ stairRails(building).map(({ byWall, line }) => [byWall, line.length]); // each a
 ```
 
 **Gives back:** In the plan's frame; none of a round stair, whose strings are its rail (that of the hole over it is among `railsOf`), nor of one told without a rail.
+
+## The shut glass door of a house nobody goes into, with its frame and its leaves
+
+`buildShutDoor` of `geometry/premises/shut-doors.js` ([Parts](part.md)). A door that stays shut, as it is seen from outside: the sides of its hole as deep as the glass lies, a case, and leaves of glass in stiles and rails with a pull on each. `closedSquares` gives one to every shut door of its houses. Worker-safe.
+
+```js
+import { CityFaces, wallFrame } from 'roamwright/geometry/builder/city-surface.js';
+import { buildShutDoor } from 'roamwright/geometry/premises/shut-doors.js';
+
+const faces = new CityFaces();
+faces.place(wallFrame([0, 0], [12, 0], 0).frame);
+buildShutDoor(faces, { u0: 5, u1: 6.8, v0: 0, v1: 2.2 }, { thick: 0.35, leaves: 2, look: { frame: 0xe9e7e0 } });
+```
 
 ## The switches, sockets, blinds, radiators, signs and detectors of every room of a house, without naming their places
 

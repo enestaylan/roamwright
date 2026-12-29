@@ -693,7 +693,7 @@ glow.build(walls, glass);
 
 **Gives back:** `areas` for `layGround`, after those it stands on; `outline` its ground plan; `solids` what holds a walker at its sides and its back, for `addHouses`; `build` adds the sides and the back; `seats({ taken, seed, from, ways, doing })` tells who sits on its steps, for `createOpenWalkers`: the share of its places taken, by parties, from which step up; how often each way to sit is met (`ground`, `cross`) and what they do there (`phone`, `chat`, `eat`, `drink` ..., '' for nothing). **Shown by:** [times-square/ground.js](../../examples/times-square/ground.js).
 
-## A street lamp, a globe lamp, a road sign, a direction board, a bench, a bin, a bollard, a hydrant, a floodlight at a monument, a flagpole, a pillar of posters or a glazed notice board, for a street, a square, a park or a campus
+## A street lamp, a globe lamp, a road sign, a direction board, a bench, a bin, a bollard, a hydrant, a floodlight at a monument, a flagpole, a pillar of posters, a glazed notice board, a niche for a house's bins or a roof over parked cars, for a street, a square, a park or a campus
 
 `buildFitting` of `geometry/towns/street-fittings.js` ([Groups and places](place.md)). What stands on the pavements of a town of today: lamps, traffic lights, trees in their pits, signs, bins, benches, bollards, hydrants, letter boxes, cabinets, stands for bicycles, and the stops of trams and buses. `says what stands where, {@link buildFitting` makes it of faces. Worker-safe.
 
@@ -706,13 +706,13 @@ buildFitting(faces, { kind: 'globe', globes: 2, up: 4, x: 0, y: 0, z: 0, ax: 1, 
 buildFitting(faces, { kind: 'pillar', posters: 12, colour: 0x8e3b2e, x: 4, y: 0, z: 0, ax: 1, az: 0, pick: 0.7 });
 ```
 
-**Shown by:** [bilkent/things.js](../../examples/bilkent/things.js).
+**Shown by:** [bilkent/planting.js](../../examples/bilkent/planting.js), [bilkent/things.js](../../examples/bilkent/things.js).
 
 **Made of:**
 
 - `geometry/towns/doorstep-things.js`: The small things that stand before the houses of a lived-in street: plants in pots and old oil tins, bowls put out for the cats, demijohns of water, tied bags, a board with the day's dishes, a rack of cards, a container on wheels, a scooter, cones, a stool with a glass of tea.
 - `geometry/towns/quay-things.js`: What lies about on a quay where boats are worked: stacks of crates, some with fish on ice, heaps of net with their floats, coils of rope, drums and the rings boats are made fast to.
-- `geometry/towns/square-fittings.js`: What stands in a square, a park and on a campus: globe lamps with one globe or two, bowls that light the trees over them, bins on a post, floodlights, bare flagpoles, a pillar pasted with posters, a glazed notice board, a stone box of clipped balls, the boom before a car park.
+- `geometry/towns/square-fittings.js`: What stands in a square, a park and on a campus: globe lamps with one globe or two, bowls that light the trees over them, bins on a post, floodlights on the ground and on masts, bare flagpoles, a pillar pasted with posters, a glazed notice board, a stone box of clipped balls, the boom before a car park.
 
 ## A street or a lane of an old town that climbs in long low steps with worn stones at their edges
 
@@ -1365,6 +1365,25 @@ const quiet = wornStreets({ pavements: [square], every: { grating: 0, roadPlate:
 
 **Gives back:** `areas` go before the pavements, under whose edges one half of them lies, and before what is painted on the road; `kerbs` are the sides of the pavements along which a road runs. **Shown by:** [times-square/pavement.js](../../examples/times-square/pavement.js).
 
+## The trees and shrubs of a quarter that stands in a wood, or of a park between streets
+
+`standWoodsAmong` of `geometry/towns/wood-among-houses.js` ([Parts](part.md)). A wood among houses and ways: the stands of `standWoods` with the trees kept off walls and kerbs, and the shrubs between them closer in. Worker-safe.
+
+```js
+import { standWoodsAmong } from 'roamwright/geometry/towns/wood-among-houses.js';
+
+const quarter = [[-10, -40], [100, -40], [100, 60], [-10, 60]]; // its outline
+const { trees, shrubs } = standWoodsAmong({
+  trees: [{ points: quarter, kinds: { ash: 3, blackPine: 2 }, apart: 5.3, size: [0.5, 1] }],
+  shrubs: [{ points: quarter, kinds: { bush: 1 }, apart: 3, size: [0.5, 1.2], kept: 0.4 }],
+  roads: [{ width: 6, line: [[0, 0], [90, 0]] }],
+  houses: [[[20, 10], [34, 10], [34, 22], [20, 22]]],
+  isSoft: (x, z) => Math.hypot(x - 60, z - 40) > 9, // a pond: nothing grows in it
+});
+```
+
+**Gives back:** As `standWoods` gives them. **Shown by:** [bilkent/lojmans/wood.js](../../examples/bilkent/lojmans/wood.js).
+
 ## The wreck of a ship or a boat: a keel, bare ribs and what is left of her planks
 
 `shipBones` of `geometry/towns/ship-bones.js` ([Parts](part.md)). What time leaves of a ship on a shore or on the bed of a sea that has gone: her keel and posts, her ribs, bare or broken off, and the strakes that still hold to them. The ribs follow the same lines a whole hull is planked on, so a wreck and a ship of one size are one ship.
@@ -1486,9 +1505,21 @@ const roll = dressRoll(key, 0, 1, 2, DRESS_SALT.skip); // the front's first floo
 
 **In `DRESS_SALT`:** `skip`, `sideSkip`, `woodSkip`, `width`, `height`, `lit`, `warm`, `screen`, `bars`, `shut`, `curtain`, `curtainWidth`, `cloth`, `inner`, `innerSide`, `litPick`, `door`, `shop`, `board`.
 
+## Words on a sign, a fascia or a wall, in the letters of many tongues
+
+`textWidth` of `geometry/towns/sign-letters.js` ([Matter and motion](matter.md)). Writing on signs: Latin letters, capital and small, digits and stops drawn with one pen, as wide and as fine as a sign wants them, with the marks over and under the letters that many tongues write (Ç, Ğ, İ, Ö, É, Ñ, Å ...). Worker-safe.
+
+```js
+import { writeText, textWidth } from 'roamwright/geometry/towns/sign-letters.js';
+
+const strokes = writeText('Ankara Garı'); // lines of `[x, y]` points, in heights of a letter
+textWidth('Ankara Garı'); // how broad it is, in the same measure
+```
+
+**Gives back:** In heights of a letter.
+
 ## Inner parts that several share
 
-- `geometry/towns/sign-letters.js`: Writing on signs: Latin letters, capital and small, digits and stops drawn with one pen, as wide and as fine as a sign wants them, with the marks over and under the letters that many tongues write (Ç, Ğ, İ, Ö, É, Ñ, Å ...).
 - `geometry/towns/town-interior.js`: Which cells of a town's plan lie inside its walls.
 - `geometry/towns/underfoot-things.js`: What lies in the ground of a town of today and on it: iron lids over what runs below, gratings where the rain goes, and what people and trees let fall.
 - `geometry/towns/wall-tags.js`: What is sprayed by night on the shutters and walls of a town: a name written in one breath with a single can, or swollen letters filled with a pale colour inside a dark line.

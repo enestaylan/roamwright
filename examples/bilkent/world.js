@@ -41,6 +41,7 @@ import { standWorldPremises } from 'roamwright/rendering/world/world-premises.js
 import { closedPlans } from './bodies.js';
 import { BUILDINGS, plans } from './buildings.js';
 import { buildQuarters } from './country.js';
+import { showQuarter } from './lojmans/show.js';
 import { CREDITS, WATERS } from './data/map.js';
 import { graduateStands } from './graduate-stands.js';
 import { campusGround } from './ground.js';
@@ -81,7 +82,7 @@ const isTrodden = land => {
 };
 // a globe's light is a lantern's to the map of lights
 const lampOf = item => (item.kind === 'globe' ? { ...item, kind: 'lantern' } : item);
-const SLOPES = { x: -470, z: -470, width: 940, depth: 940, step: 6 }; // the ground of the houses, whose height their lamps hang over
+const SLOPES = { x: -470, z: -960, width: 940, depth: 1430, step: 6 }; // the ground of the houses, whose height their lamps hang over
 let begun = null, // the houses nobody walks into, in the workers' hands
   frame = () => {},
   clock = 0;
@@ -102,7 +103,8 @@ function build(world) {
     { lamps, solids } = buildThings(faces, land.groundAt),
     outskirts = new CityFaces(),
     { furnished } = standing,
-    trees = plantCampus(world, standing);
+    quarter = showQuarter(world, { faces, uniforms: kit.uniforms }),
+    trees = plantCampus(world, standing, kit.outside);
   // hedges and low shrubs
   const garden = createWorldGarden({ parent: group, frame: new Matrix4(), wind: world.sky?.wind, seed: world.seed });
   addHouses(spaces, plantOut(garden.plant, coffeeGrounds.greens, { ground: land.groundAt }), { room: 0.2 });
@@ -145,7 +147,7 @@ function build(world) {
     shape: world.workers.run('statue shape', { name: 'founder' }),
   });
   group.add(statue.group);
-  addHouses(spaces, [...solids, ...statue.solids, ...standing.solids], { room: 0.2 });
+  addHouses(spaces, [...solids, ...quarter.solids, ...statue.solids, ...standing.solids], { room: 0.2 });
   // the library is not walked into yet, but it is lit till late
   const lit = [...plans, ...closedPlans(Object.keys(BUILDINGS)).filter(({ name }) => name.startsWith('Kütüphane'))],
     fronts = lit.flatMap(plan => frontGlows(readBuilding(plan), { groundAt: land.groundAt })),
@@ -153,7 +155,12 @@ function build(world) {
     hung = plans.flatMap(plan => glowsOutside(plan)).filter(({ height }) => height !== undefined);
   // the campus lies on a hill: its lamps and its doors light the ground where it is
   laySlopingStreets(kit.uniforms, { heightAt: land.groundAt, ...SLOPES });
-  lightStreets(kit.uniforms, { items: [...lamps, ...furnished.map(lampOf)], houses: [], more: [...fronts, ...hung], strength: 2.6 });
+  lightStreets(kit.uniforms, {
+    items: [...lamps, ...furnished.map(lampOf)],
+    houses: [],
+    more: [...fronts, ...hung, ...quarter.glows],
+    strength: 2.6,
+  });
   // what the lamps lay on the paving comes back up on the walls beside it
   kit.uniforms.uSpill.value = 1.3;
   const buses = life.show(world, kit.glass),
@@ -194,8 +201,14 @@ window.world = await createWorld({
   people: life.people,
   async land(given) {
     begun = beginClosedHouses(given.workers);
-    laid = await createLaidLand({ ...given, ...ground, uniforms: light, builders: given.workers });
-    standing = standingOn(laid);
+    const laying = createLaidLand({ ...given, ...ground, uniforms: light, builders: given.workers }),
+      // behind the first of the ground's tiles, so that a worker does it while the others lay the rest
+      told = given.workers.runOrHere(
+        'campus standing',
+        () => null,
+        async () => standingOn(await laying, ground.roads),
+      );
+    [laid] = await Promise.all([laying, told.then(all => (standing = all))]);
     return laid;
   },
   sound(given) {
