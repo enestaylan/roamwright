@@ -18,6 +18,8 @@
 
 import * as THREE from 'three';
 import { mulberry32 } from '../../math/numbers/random.js';
+import { shapeOf } from '../../geometry/vehicles/vehicle-build.js';
+import { tyresOf } from './vehicle-ground.js';
 import { TRAM, VEHICLE_PAINTS, drivenKinds, vehicleKind } from '../../geometry/vehicles/vehicle-kinds.js';
 import { STREET_LEVELS } from '../../geometry/towns/street-kinds.js';
 import { bicycleStands } from '../../geometry/towns/street-fittings.js';
@@ -92,6 +94,23 @@ function sharesOf(bays, [low, high], seed) {
   };
 }
 
+// A rigid chassis follows the plane nearest to its four contact points. The centre need not be halfway between the axles.
+function parkedGrade(heightAt, x, z, yaw, [front, ahead, rear, behind]) {
+  if (front < 0 || ahead === behind) return { y: heightAt(x, z), pitch: 0, bank: 0 };
+  const sin = Math.sin(yaw),
+    cos = Math.cos(yaw),
+    at = (along, across) => heightAt(x + sin * along + cos * across, z + cos * along - sin * across),
+    fl = at(ahead, -front),
+    fr = at(ahead, front),
+    rl = at(behind, -rear),
+    rr = at(behind, rear),
+    grade = (fl + fr - rl - rr) / (2 * (ahead - behind)),
+    across = (front * (fr - fl) + rear * (rr - rl)) / (2 * (front * front + rear * rear) || 1),
+    pitch = Math.atan(grade);
+  // Bank is about the already tilted forward axis.
+  return { y: (fl + fr) / 2 - grade * ahead, pitch, bank: Math.atan(across * Math.cos(pitch)) };
+}
+
 /**
  * Decides which cars stand in a car park, or in any row of bays.
  *
@@ -103,10 +122,11 @@ function sharesOf(bays, [low, high], seed) {
  *   fractions bounding the number taken in each `lot` (all unlabelled bays form one lot). Where no whole count fits, round the lower bound up.
  * @param {number} [options.backed=0.18] The share that backed in. A directed bay always keeps its heading.
  * @param {import('../../runtime/kinds/kinds.js').KindList} [options.list] The world's own list of kinds, where a page has more than one world.
- * @returns {ReturnType<typeof standingCars>} The cars, `standing` for `createLineRoad` or `createStreetTrafficView`.
+ * @returns {Array<{ name: string, x: number, y: number, z: number, yaw: number, pitch: number, bank: number, look: object }>} The cars, tilted to the ground under their tyres (pitch uphill, bank up on the right, radians), `standing` for `createLineRoad` or `createStreetTrafficView`.
  */
 export function carsInBays(bays, { heightAt, seed = 0, taken = 0.7, backed = 0.18, list }) {
   const parked = drivenKinds(list).filter(({ parks }) => parks),
+    footprints = new Map(),
     random = mulberry32(seed + 71993),
     chosen = Array.isArray(taken) ? sharesOf(bays, taken, seed) : null;
   return bays.flatMap(bay => {
@@ -116,7 +136,10 @@ export function carsInBays(bays, { heightAt, seed = 0, taken = 0.7, backed = 0.1
     const nose = [Math.sin(bay.yaw), Math.cos(bay.yaw)],
       [on, aside] = [(slip - 0.5) * 0.7, (skew - 0.5) * 0.24],
       [x, z] = [bay.x + nose[0] * on - nose[1] * aside, bay.z + nose[1] * on + nose[0] * aside];
-    return [{ ...leftCar(parked, { which, shade, own, turned }, list), x, y: heightAt(x, z), z, yaw: bay.yaw + (!bay.directed && way < backed ? Math.PI : 0) + (skew + turned - 1) * 0.05 }]; // prettier-ignore
+    const car = leftCar(parked, { which, shade, own, turned }, list),
+      yaw = bay.yaw + (!bay.directed && way < backed ? Math.PI : 0) + (skew + turned - 1) * 0.05;
+    if (!footprints.has(car.name)) footprints.set(car.name, tyresOf(shapeOf(car.name, { list })));
+    return [{ ...car, x, z, yaw, ...parkedGrade(heightAt, x, z, yaw, footprints.get(car.name)) }];
   });
 }
 
@@ -280,7 +303,7 @@ export function createStreetTrafficView({ fleet, traffic, standing = [], heightA
         share = 1 - Math.exp(-SETTLES * dt);
       clock = seconds;
       fleet.begin(camera);
-      for (const { name, x, y, z, yaw, look } of standing) fleet.put(name, x, y, z, yaw, 0, look);
+      for (const { name, x, y, z, yaw, pitch = 0, bank = 0, look } of standing) fleet.put(name, x, y, z, yaw, pitch, look, bank);
       for (const vehicle of traffic.vehicles) {
         const { kind, turning, travelled, braking, id } = vehicle,
           look = looks[id],
