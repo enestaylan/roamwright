@@ -397,3 +397,38 @@ test('what hangs is set on the face of a wall when it is told inside it, and wha
   const around = { name: 'around', id: -1, y: 0, told: { things: [{ ...picture, places: [[5, -0.05, Math.PI]] }] } };
   assert.equal(fitRoom({ ...building, stairs: [], walls: [] }, around, []).fits.length, 1, 'what hangs outside has no room to hang in');
 });
+
+test('a street arcade is open at grade and has a parapet above, leaving its neighbours enclosed', () => {
+  const { building, field } = visitorAt({
+    name: 'Arcade',
+    outline: [
+      [0, 0],
+      [0, 10],
+      [12, 10],
+      [12, 0],
+    ],
+    style: { rail: { filled: true } },
+    storeys: [0, 1].map(level => ({
+      height: 3.5,
+      rooms: {
+        cut: 'z',
+        at: [6],
+        parts: [
+          { name: 'shop', doors: level ? [] : [{ at: [6, 0] }] },
+          { name: 'walk', openFront: true },
+        ],
+      },
+    })),
+  });
+  for (const y of [0, 3.5]) {
+    const walk = building.rooms.find(room => room.name === 'walk' && room.y === y);
+    const ways = building.walls.filter(wall => wall.a === walk.id && wall.b === null).flatMap(wall => wall.holes);
+    assert.equal(ways.length, 3);
+    assert.ok(ways.every(hole => hole.kind === 'way' && hole.v0 === (y ? y + 1 : 0)));
+    assert.ok(!field.clear(5, 6, y, 0.2));
+    assert.equal(field.clear(5, 9.95, y, 0.2), y === 0);
+    assert.ok(field.clear(5, 9.95, y + 1.1, 0.2));
+    const cell = building.cells.find(each => each.id === walk.cell);
+    assert.ok(buildCell(building, cell).faces.faces > 0);
+  }
+});

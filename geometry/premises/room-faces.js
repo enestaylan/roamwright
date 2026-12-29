@@ -462,8 +462,8 @@ export function buildCell(building, cell, { bars = 0x33363a } = {}) {
   for (const rail of railsOfStairs(building)) if (rail.cell === cell.id) buildStairRail(faces, rail, { panes });
   const isHere = id => rooms[id]?.cell === cell.id,
     rails = railsOf(building),
-    // Open courts have no room faces. The gallery carries both faces of its parapet there.
-    isWhole = ({ before }) => before === undefined || rooms[before]?.isSky || isHere(before);
+    // The street and open courts have no room faces. The gallery carries both faces of its parapet there.
+    isWhole = ({ before }) => before == null || rooms[before]?.isSky || isHere(before);
   for (const [some, seen] of [
     [rails.filter(rail => isHere(rail.room) && isWhole(rail)), { panes }],
     [rails.filter(rail => isHere(rail.room) && !isWhole(rail)), { front: false, panes }],

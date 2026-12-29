@@ -182,7 +182,11 @@ function wallsIn(storey, { style, fronts }) {
             } else if (a.id < b.id) add(from, to, { b: b.id, ...between(a, b, style) });
           }
       }
-      for (const { from, to } of leftOf(0, long, taken)) add(from, to, { kind: 'outer' });
+      for (const { from, to } of leftOf(0, long, taken)) {
+        // Only the stretches facing the street. A courtyard still has its own side.
+        const open = a.told.openFront;
+        add(from, to, open ? { kind: 'outer', side: 'open', falls: storey.y > 0 && !a.over } : { kind: 'outer' });
+      }
     }
   }
   for (const wall of walls) {
@@ -293,8 +297,8 @@ function readDoor(told, room, { storey, walls, style }) {
   return door;
 }
 
-// Where a room is open to a court, or parted from it by glass alone, its wall is one hole beside its doors.
-function courtSide(wall, front) {
+// Where a room is open to the street or a court, or parted from it by glass alone, its wall is one hole beside its doors.
+function outerSide(wall, front) {
   const { side, u0, length, y, height, doors, falls, storey } = wall;
   if (side !== 'open' && side !== 'glass') return [];
   const taken = doors.map(({ u, opening }) => ({ from: u - opening.wide / 2 - JAMB, to: u + opening.wide / 2 + JAMB })),
@@ -380,7 +384,7 @@ export function wallsOf({ storeys, style, fronts, who }) {
           high: door.opening.high,
         })),
       );
-    const sides = own.flatMap(wall => courtSide(wall, front)),
+    const sides = own.flatMap(wall => outerSide(wall, front)),
       isFree = hole => !sides.some(side => side.u0 < hole.u1 && side.u1 > hole.u0 && side.v0 < hole.v1 && side.v1 > hole.v0),
       // a room told `blind` has no window, whatever the front has in a row
       blind = own.filter(wall => storeys[wall.storey].rooms.some(room => room.id === wall.a && room.told.blind)),
