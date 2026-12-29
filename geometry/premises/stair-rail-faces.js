@@ -15,6 +15,7 @@ const HAND = 0.024, // half as thick as a hand is, metres
   BARS = 5,
   LOWEST = 0.1, // metres over the steps of the lowest bar, and the foot of a pane
   SHEET = 0.05, // half as thick as a closed one is
+  PAST = 0.003, // metres its two ends are closed past the end of its line
   UNDER = 0.42; // metres a closed one goes down past the front of the steps, over their side
 
 /**
@@ -73,7 +74,14 @@ function sheet(faces, line, [low, top], half) {
     faces.face([at(from, -half, low), at(to, -half, low), at(from, half, low), at(to, half, low)]);
   }
   if (!half) return;
-  const [first, last] = [sides[0], sides.at(-1)];
+  // a hair past its line, whose end lies in the plane of the landing's edge
+  const [first, last] = [
+    [sides[0], sides[1]],
+    [sides.at(-1), sides.at(-2)],
+  ].map(([end, before]) => {
+    const long = Math.hypot(end.x - before.x, end.z - before.z) || 1;
+    return { ...end, x: end.x + ((end.x - before.x) / long) * PAST, z: end.z + ((end.z - before.z) / long) * PAST };
+  });
   faces.face([at(first, -half, low), at(first, half, low), at(first, -half, top), at(first, half, top)]);
   faces.face([at(last, half, low), at(last, -half, low), at(last, half, top), at(last, -half, top)]);
 }
