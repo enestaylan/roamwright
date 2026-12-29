@@ -522,6 +522,8 @@ test('horns come from the cars that drive, and a street without tables or sirens
     streetSounds({ sirens: [[0, 3, 0]], tables: [[1, 1, 1]] }).map(({ voice }) => voice),
     ['carHorn', 'siren', 'glass'],
   );
+});
+
 test('a sound the visitor has already touched the page for waits for the first picture, and never begins in a world that has gone', async () => {
   const muted = [],
     sound = { mute: is => muted.push(is) },

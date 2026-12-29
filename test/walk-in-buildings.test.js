@@ -351,6 +351,8 @@ test('over a ceiling that hangs low nobody looks through the house: a high hall 
   const boards = facesOf('side').filter(({ out, x, y }) => out > 0.9 && x[0] > 11 && y[1] > 3);
   assert.ok(boards.length > 0, 'one looks in over the ceiling');
   for (const { y } of boards) assert.ok(Math.abs(y[0] - 2.6) < 0.01 && y[1] <= 4);
+});
+
 test('the sill of a window stands out of the wall, and the rain has run down under it, never past the floor', () => {
   const built = more => {
     const words = { wall: { surface: 'render', colour: 0xc9c2b2 }, thick: 0.35, windows: { every: 4, width: 1.2, sill: 0.9, head: 2.4, ...more } }, // prettier-ignore
