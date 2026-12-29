@@ -19,6 +19,12 @@ import { heldHeights, workedHeights } from '../geometry/ground/ground-heights.js
 import { lineDistance } from '../geometry/ground/path-field.js';
 import { carsInBays, solidsOfCars } from '../rendering/vehicles/street-traffic-view.js';
 import { RESEARCH } from '../examples/bilkent/data/research.js';
+import { HOUSES } from '../examples/bilkent/data/houses.js';
+import { PAGES } from '../examples/bilkent/pages.js';
+import { places, views } from '../examples/bilkent/place.js';
+import { researchVisitors } from '../examples/bilkent/life/research.js';
+import { footNet, islandsOf } from '../motion/towns/foot-net.js';
+import { createPlacePeople } from '../motion/towns/place-people.js';
 import { entrances } from '../examples/bilkent/life/entrances.js';
 import { readBuilding } from '../geometry/premises/building-plan.js';
 import { groundAround, layAround } from '../geometry/premises/around-house.js';
@@ -280,5 +286,56 @@ test('the research verges carry the ash trees, low lights and flower beds clear 
     const [[x, z]] = line;
     if (x < -191 || x > -179 || z < 169 || z > 215) continue;
     for (const point of line) assert.ok(isOnRoad(...point), String(point));
+  }
+});
+
+test('research visitors stay on their own side of the building, clear of parked cars and closed entrances', () => {
+  const { isOnRoad } = roadSheet(),
+    wings = Object.values(RESEARCH).map(({ name }) => readMapLine(HOUSES.find(house => house.name === name).line)),
+    cars = solidsOfCars(
+      carsInBays(
+        BAYS.filter(({ parking }) => parking),
+        { heightAt: () => 0, seed: 5, taken: takenAt },
+      ),
+    ),
+    groups = researchVisitors(() => 0);
+  assert.equal(groups.length, 2);
+  for (const options of groups) {
+    assert.equal(new Set(islandsOf(footNet(options.ways)).of).size, 1);
+    for (const { x, z, yaw } of options.doors) {
+      assert.equal(yaw, undefined);
+      assert.ok(!isOnRoad(x, z), String([x, z]));
+    }
+    for (const { spots } of options.stays) for (const { x, z } of spots) assert.ok(!isOnRoad(x, z), String([x, z]));
+    const people = createPlacePeople({ ...options, hour: 10 });
+    assert.ok(people.told().staying > 0 && people.told().out > people.told().staying);
+    for (let tick = 0; tick < 240; tick++) {
+      people.update(0.1, 10);
+      for (const { ax: x, az: z } of people.figures) {
+        assert.ok(!wings.some(points => insidePolygon(points, x, z)), `in a research building at ${x},${z}`);
+        assert.ok(!cars.some(({ points }) => insidePolygon(points, x, z)), `in a parked car at ${x},${z}`);
+      }
+    }
+  }
+});
+
+test('both research pages look towards their own entrance from clear of the buildings and pedestrian routes', () => {
+  for (const [file, slug] of [
+    ['nanotam', 'nanotam'],
+    ['su', 'unam-su'],
+  ]) {
+    const { name } = RESEARCH[file],
+      page = PAGES.places.find(row => row.slug === slug),
+      place = places.find(row => row.name === name),
+      view = views.find(row => row.place === name),
+      entry = entrances.find(row => row.house.file === file),
+      [x, , z] = view.eye;
+    assert.equal(page.name, place.name);
+    assert.equal(view.name, page.view);
+    assert.deepEqual(page.at, [place.x, place.z]);
+    assert.ok(view.fly && Math.hypot(view.look[0] - entry.x, view.look[2] - entry.z) < 2.5);
+    assert.ok(!HOUSES.some(({ line }) => insidePolygon(readMapLine(line), x, z)));
+    for (const { ways } of researchVisitors(() => 0))
+      for (const { line, width } of ways) assert.ok(lineDistance(line, x, z) > width / 2 + 2);
   }
 });

@@ -19,6 +19,8 @@ export const views = [
   { name: 'library-door', eye: [27, 1.7, -72], look: [40, 6, -118], hour: 9.5 },
   { name: 'law', eye: [-43, 1.7, 14], look: [-74, 6, 34], hour: 9.5 },
   { name: 'science', eye: [-22, 1.7, 112], look: [-60, 5, 152], hour: 9 },
+  { name: 'nanotam', place: 'NANOTAM', eye: [-189, 2.35, 197], look: [-174.3, 5, 184.5], hour: 15, fly: true },
+  { name: 'unam', place: 'UNAM (SU)', eye: [-116, 2.7, 119], look: [-105.2, 6.5, 130.8], hour: 10, fly: true },
   { name: 'economics', eye: [126, 1.7, 214], look: [96, 7, 190], hour: 9.5 },
   { name: 'education', eye: [14, 1.7, 14], look: [42, 5, 38], hour: 16.5 },
   { name: 'engineering', eye: [109, 1.7, -331], look: [126, 7, -316], hour: 16 },

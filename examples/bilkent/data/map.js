@@ -603,8 +603,8 @@ export const ROADS = [
   { name: '1608. Cadde', width: 7, isOneWay: true, line: '-54.4,434.6 -52.6,435.8 -49.6,436.2 -46.7,436.2 -41.2,435.5 -36.2,434.5' },
 ];
 
-/** The pale slab walks on both sides of the research garden. */
-export const RESEARCH_PATHS = [
+/** The pavement along the west side of NANOTAM. */
+export const WEST_WALKS = [
   // The walk skirts the pylon, then follows the lawn between the west parking bays and the wall.
   {
     width: 2.1,
@@ -616,6 +616,10 @@ export const RESEARCH_PATHS = [
     surface: 'flags',
     line: '-181.2,185 -179.9,184.8 -179.1,183.9 -178,177.9 -177,175.7 -176.95,173.5 -179.3,153.6 -179.5,151.6',
   },
+];
+
+/** From the glass wall through the garden to UNAM and the science walk. */
+export const GARDEN_WALKS = [
   // Both garden crossings have level approaches before the kerb. Leave a landing before the first stair.
   {
     width: 2.1,
@@ -631,6 +635,19 @@ export const RESEARCH_PATHS = [
   { width: 1.8, surface: 'flags', line: '-160.4,158.6 -158.6,179.8' },
   { width: 2.4, surface: 'flags', line: '-104.6,178 -103.5,176.2 -102.3,176.1 -101.5,177 -98.2,183.7' },
 ];
+
+/** The flight between the lower garden path and the science walk. */
+export const GARDEN_STAIR = {
+  width: 2.4,
+  count: 7,
+  climbs: -1,
+  rail: { bars: 2, high: 0.96, colour: 0x919396 },
+  cheeks: { width: 0.19, rise: 0.09, colour: 0xb4aea3 },
+  line: '-105.8,180 -104.6,178',
+};
+
+/** The slab walks on both sides of NANOTAM. */
+export const RESEARCH_PATHS = [...WEST_WALKS, ...GARDEN_WALKS];
 
 /** Paths, `width` over all. */
 export const PATHS = [
@@ -931,14 +948,7 @@ export const STEPS = [
     climbs: 1,
     line: '-91.7,232.5 -99.5,233.5 -99.2,236.1 -103.5,236.3 -103.3,238.7 -106.7,238.8 -106.4,241.8 -109.9,241.9 -109.6,244.5 -112.7,244.8 -112.4,247.5 -116.3,247.9 -117.2,250.9 -124.2,252.8',
   },
-  {
-    width: 2.4,
-    count: 7,
-    climbs: -1,
-    rail: { bars: 2, high: 0.96, colour: 0x919396 },
-    cheeks: { width: 0.19, rise: 0.09, colour: 0xb4aea3 },
-    line: '-105.8,180 -104.6,178',
-  },
+  GARDEN_STAIR,
   { count: 17, width: 2.4, line: '90.3,-224.9 85,-228' },
   { width: 2.4, line: '16,-71.3 26.8,-65.4 36.1,-37.6' },
   {

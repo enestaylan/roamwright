@@ -72,6 +72,32 @@ const PLACES = [
     ],
   },
   {
+    ...{ slug: 'nanotam', view: 'nanotam', at: [-169.2, 171.7] },
+    name: 'NANOTAM',
+    native: 'Nanoteknoloji Araştırma Merkezi',
+    title: 'NANOTAM at Bilkent University in 3D',
+    description:
+      'See Bilkent’s Nanotechnology Research Center from the west entrance, then follow the garden path below its red window bands.',
+    text: [
+      'The red letters of NANOTAM run down a cream tower beside the west entrance. Six steps lead up from the lavender beds to a glass door. Above it, a narrow strip of glass rises almost to the roof.',
+      'The hillside hides two floors from the road. From the garden on the other side you can count all five. Red sunshades project over long rows of windows between the tiled towers.',
+      'The doors stay closed in the 3D campus. For a closer look at the lower floors, take the garden walk from UNAM.',
+    ],
+  },
+  {
+    ...{ slug: 'unam-su', view: 'unam', at: [-113.7, 147.5] },
+    name: 'UNAM (SU)',
+    native: 'Ulusal Nanoteknoloji Araştırma Merkezi',
+    title: 'UNAM, the SU building at Bilkent University in 3D',
+    description:
+      'Find the terracotta stair tower, the covered walk and the garden paths around Bilkent’s National Nanotechnology Research Center.',
+    text: [
+      'From the car park, look for the red letters on the low canopy. They mark the entrance to UNAM, the SU building on Bilkent’s main campus. A pair of small windows on each landing gives away the staircase in the terracotta tower beside it.',
+      'Narrow tiled piers divide the long rows of windows. The white top floor projects beyond them and casts a shadow across the wall.',
+      'In the 3D campus you can follow the covered walk past the tower or cross the garden towards NANOTAM. The research building itself is closed to visitors.',
+    ],
+  },
+  {
     ...{ slug: 'faculty-of-law', view: 'law', at: [-93, 35] },
     name: 'Faculty of Law',
     native: 'Hukuk Fakültesi (B)',

@@ -8,7 +8,8 @@ import { insidePolygon } from 'roamwright/math/plane/polygon.js';
 import { joinWays } from 'roamwright/motion/towns/foot-net.js';
 import { onBench, onFlight, ringOf, rowAlong, strewn } from 'roamwright/motion/towns/place-spots.js';
 import { HOUSES } from '../data/houses.js';
-import { PATHS, ROADS, STEPS, WATERS } from '../data/map.js';
+import { GARDEN_STAIR, PATHS, RESEARCH_PATHS, ROADS, STEPS, WATERS } from '../data/map.js';
+import { RESEARCH } from '../data/research.js';
 import { LEVELS } from '../levels.js';
 import { spots, views } from '../place.js';
 import { treePlaces } from '../planting.js';
@@ -17,6 +18,7 @@ import { STOPS } from '../stops.js';
 import { BENCHES, ROUNDED } from '../things.js';
 import { entrances } from './entrances.js';
 import { OUT, SQUARE_OUT, STAY } from './hours.js';
+import { researchVisitors } from './research.js';
 import { waitForBus } from './shuttle.js';
 
 /** What hands are at on a bench or a rim, and on the steps. */
@@ -92,7 +94,11 @@ const areaOf = line => readMapLine(line),
   isIn = ([x0, z0, x1, z1], x, z) => x >= x0 && x <= x1 && z >= z0 && z <= z1,
   lanes = [...PATHS, ...STEPS, ...ROADS].map(({ line, width }) => ({ line: readMapLine(line), half: width / 2 })),
   roads = ROADS.map(({ line, width }) => ({ line: readMapLine(line), half: width / 2 })),
-  ways = joinWays([...PATHS, ...STEPS, ...OVER_PAVING].map(({ line, width }) => ({ line: readMapLine(line), width })));
+  ways = joinWays(
+    [...PATHS, ...STEPS, ...OVER_PAVING]
+      .filter(path => path !== GARDEN_STAIR && !RESEARCH_PATHS.includes(path))
+      .map(({ line, width }) => ({ line: readMapLine(line), width })),
+  );
 
 // The pieces of the ways that lie within a part.
 const waysWithin = within =>
@@ -214,10 +220,10 @@ export function campusOutdoors(groundAt, shuttle) {
     ],
     trees = treesHere(),
     [boarding, alighting] = shuttle.doors;
-  return PARTS.map(({ name, within, count, rings, crowded, lawns }, i) => {
+  const parts = PARTS.map(({ name, within, count, rings, crowded, lawns }, i) => {
     const own = waysWithin(within),
       isSquare = name === 'square',
-      doors = [...entrances.filter(({ x, z }) => isIn(within, x, z)), ...openEnds(own)];
+      doors = [...entrances.filter(({ x, z, house }) => !RESEARCH[house.file] && isIn(within, x, z)), ...openEnds(own)];
     return {
       ways: own,
       doors: isSquare ? [...doors, boarding, alighting] : doors,
@@ -242,4 +248,5 @@ export function campusOutdoors(groundAt, shuttle) {
       ...{ count, seed: 40 + i },
     };
   });
+  return [...parts, ...researchVisitors(groundAt)];
 }
