@@ -13,7 +13,14 @@
  *   the plant is, in `LIMBER_STEPS`ths of a blade of grass: it bends as one from its root, so that what touches moves together. The
  *   fraction is how far the vertex swings by itself about the foot of its own part, in `LOOSE_MOST`s of a metre: nothing at the foot.
  *
+ * ```js
+ * const plant = createPlantShape();
+ * plant.stalk([[0, 0, 0], [0.02, 0.3, 0], [0.06, 0.55, 0]], [0.012, 0.01, 0.004], { colour: [0.08, 0.16, 0.04] });
+ * const shape = plant.geometry(0.55); // by the height of its tallest
+ * ```
+ *
  * @level matter
+ * @need a small plant of my own, made of blades, stalks and leaves
  * @module
  */
 import * as THREE from 'three';

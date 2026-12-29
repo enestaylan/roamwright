@@ -13,10 +13,12 @@
 import { Material, ShaderChunk } from 'three';
 import { litFrom } from '../materials/lit-from.js';
 
-// Skip dark point and spot lights whole, direct-light evaluation beyond a light's reach, and point shadow reads for
-// back-facing surfaces. Call before warming or drawing materials. The optional chunks object can be used for independent
-// shader builds. skipDarkPointShadows also passes over the point shadow read of a light whose shadow intensity is zero (a fire
-// by day): it changes every lit program, so a build opts in (a phone does; a desk's programs keep their bytes).
+/**
+ * Skip dark point and spot lights whole, direct-light evaluation beyond a light's reach, and point shadow reads for
+ * back-facing surfaces. Call before warming or drawing materials. The optional chunks object can be used for independent
+ * shader builds. skipDarkPointShadows also passes over the point shadow read of a light whose shadow intensity is zero (a fire
+ * by day): it changes every lit program, so a build opts in (a phone does; a desk's programs keep their bytes).
+ */
 export function installLocalLightCulling(chunks = ShaderChunk, { skipDarkPointShadows = false } = {}) {
   if (chunks.lights_fragment_begin.includes('if ( directLight.visible ) RE_Direct(')) return;
   const CALL =

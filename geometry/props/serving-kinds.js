@@ -73,7 +73,10 @@ const line = { case: { part: counterCase, opened: 0.68 }, pans: { part: sunkPans
     color: CHINA,
   });
 
-/** @type {Object<string, { title: string, usual?: object, recipe: object }>} By name, as `buildThing` takes them. */
+/**
+ * The recipes of a serving line and of what is carried away from it, by name, as `buildThing` takes them.
+ * @type {Object<string, { title: string, usual?: object, recipe: object }>}
+ */
 export const SERVING = {
   warmCounter: {
     takesRoom: ({ wide = 2.4, deep = 0.8, high = 0.9 }) => ({ wide, deep: deep + 0.35, high, back: deep / 2 + 0.02 }),

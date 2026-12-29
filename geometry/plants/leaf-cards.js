@@ -4,7 +4,14 @@
  * sky between them. Every card faces both ways and shades as the whole crown does, so a crown reads as one soft mass of leaves and
  * never as faceted lumps. Worker-safe: plain arithmetic, no DOM or WebGL.
  *
+ * ```js
+ * const parts = shapeParts(),
+ *   tips = [{ at: new THREE.Matrix4().makeTranslation(1, 4, 0) }, { at: new THREE.Matrix4().makeTranslation(-1, 4.5, 1) }];
+ * addTipSprays(parts, { tips }, (x, y, z, out) => out.splice(0, 3, 0.1, 0.17, 0.05), { wide: 1.4 });
+ * ```
+ *
  * @level matter
+ * @need leaves or fine twigs on the ends of a bare tree's boughs
  * @module
  */
 

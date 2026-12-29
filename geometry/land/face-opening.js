@@ -6,7 +6,13 @@
  * gully, it keeps the depth of the opening's middle); its normals turn in toward the middle, so its floor catches
  * the light from above, its walls the light from the side and its crown none, as a recess's would. Worker-safe.
  *
+ * ```js
+ * const cliff = x => Math.min(60, Math.max(0, -x * 5)); // it rises 60 m, facing +x
+ * faceOpening(into, cliff, { x: 0, z: 0, y: 6, nx: 1, nz: 0, w: 4, h: 5, tones: [[0.6, 0.4, 0.3], [0.02, 0.02, 0.02]] });
+ * ```
+ *
  * @level part
+ * @need a cave's mouth or a doorway in a cliff of the land itself
  * @module
  */
 

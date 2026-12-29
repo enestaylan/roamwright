@@ -4,7 +4,7 @@ title: Make a world
 
 # Make a world
 
-From an empty folder to a small place that is walked and flown through: a green valley, a street of ten houses, twenty people about their day, a sky with day, night and weather, a map, a search and a title page. One command lays it as a few short files. From there you change what is yours, and need no file of the engine's source.
+From an empty folder to a small place that is walked and flown through: a green valley, a street of ten houses, twenty people about their day, a sky with day, night and weather, a map, a search and a title page. A world is a thin wrapper around the engine, which gives all the building blocks, so one command lays it as a few short files. From there you change what is yours, and need no file of the engine's source.
 
 The files below are the ones that command lays, and every other piece of code here is run by the engine's tests, so what you read works.
 
@@ -899,7 +899,7 @@ It makes `site/`: every page with all it loads, minified, the shaders too, and e
 ## Where to go from here
 
 - **What the data may hold:** [every field, option and name](catalogue/lists.md), in lists.
-- **More of what is there:** the catalogue by level: [matter and motion](catalogue/matter.md), [parts](catalogue/part.md), [wholes](catalogue/whole.md), [groups and places](catalogue/place.md), [a world](catalogue/world.md), [a page](catalogue/page.md). Each line begins with what you need it for.
+- **More of what is there:** the catalogue by level: [matter and motion](catalogue/matter.md), [parts](catalogue/part.md), [wholes](catalogue/whole.md), [groups and places](catalogue/place.md), [a world](catalogue/world.md), [a page](catalogue/page.md). Each line begins with what you need it for. Each need leads to its example on the page of its folder, where the parts it is made of stand under it; [all folders](catalogue/README.md#by-folder).
 - **What is told of it:** [Make a wiki](make-a-wiki.md): its people, places and things as articles that link to each other and lead to their place. [Draw a graph](draw-a-graph.md): what is between them, to walk through, and family trees, timelines, charts and small maps of the same.
 - **Kinds of your own:** [Make a new kind](make-a-new-kind.md), [Make a new people](make-a-new-people.md), and "Levels, and how a component is used" and "How to extend a kit" in [How Roamwright is put together](architecture.md).
 - **Tests of your own page:** `fakePage` (`roamwright/tools/fake-page.mjs`) is a page that stands in for the browser's in Node: give it to a component as its `host`, press its buttons and read what stands there.

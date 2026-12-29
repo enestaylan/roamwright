@@ -1,7 +1,14 @@
 /**
  * Timber boarding ramps between a quay and a vessel.
  *
+ * ```js
+ * const frame = { world: (u, v) => [u, -v] },
+ *   decks = []; // what one walks on, for the place's own
+ * buildGangway(into, frame, decks, { x: 2, width: 2.1, profile: [[0, 2], [8, 4], [11, 3]], boards: [0.4, 0.3, 0.2], rail: [0.2, 0.2, 0.2] });
+ * ```
+ *
  * @level part
+ * @need a gangway from a quay up to a ship, to walk over
  * @module
  */
 import { dim } from '../../math/numbers/color.js';

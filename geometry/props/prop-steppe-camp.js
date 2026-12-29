@@ -3,7 +3,14 @@
  * standard hung with skulls and hides, and a ring of hearth stones round a fire's charred sticks. Built like any prop into a
  * kit's builders (`wood`, `cloth`, `trim`, `stone`) about its own origin, from a stream (`R`) in a fixed order. Worker-safe.
  *
+ * ```js
+ * const camp = createSteppeCampProps({ shapes: { ...createUnitShapes(), ...createFigureUnitShapes() } }),
+ *   parts = { wood: new GB(), stone: new GB(), cloth: new GB(), trim: new GB() };
+ * camp.yurt(parts, mulberry32(4), 3, 0x7a634a); // three metres from its middle to its wall
+ * ```
+ *
  * @level place
+ * @need a yurt of hides, a clan's standard and a hearth on the steppe
  * @module
  */
 

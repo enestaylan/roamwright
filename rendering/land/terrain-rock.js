@@ -5,25 +5,27 @@
  * @module
  */
 
-// World-space rock for a heightfield, in the beds it was laid in. The horizontal components of the surface normal weight two
-// fixed upright projections; the normal changes a coordinate only by which way the slope looks, and that where it has no weight.
-//
-// No two beds are of one thickness, and each swells and thins along the wall. Neighbours are much alike, so that the pile falls into
-// hard groups, whose beds have mostly grown together, stand sheer, are cut by joints into blocks and stained from above, and soft
-// ones that have crumbled back into a slope and show their laminae. Faults have slipped the pile up and down, and clefts run down
-// through many beds. Whatever nears a pixel is let go in its order (laminae, joints, partings, beds), so that a far wall keeps its
-// broad build and nothing crawls.
-//
-// What the rock is made of is read from `grain` where it can be: a reading costs a fraction of the arithmetic of a lot or a wave.
-//
-// `grain` is a ground's grain, lying close about ROCK_GRAIN_MEAN. Both kinds of rock return the colour and, last, a relief height
-// for terrainReliefNormal, which lies about ROCK_RELIEF (ground beside it whose relief lies about another height would stand at its
-// edge as a step), and set gRockLean: what to add to the world's normal so that the sun lights the ledges' tops, the
-// joints' lips and the soft beds' slopes at any distance.
-//
-// ROCK_ACROSS(place) and ROCK_DOWN(place) are how far the place moves to the pixel beside it and to the one under it. Far from the
-// world's origin a place is known to millimetres only and its own steps jitter: a land that lies there defines both before this,
-// taken from the view position, which is exact near the eye.
+/**
+ * World-space rock for a heightfield, in the beds it was laid in. The horizontal components of the surface normal weight two
+ * fixed upright projections; the normal changes a coordinate only by which way the slope looks, and that where it has no weight.
+ *
+ * No two beds are of one thickness, and each swells and thins along the wall. Neighbours are much alike, so that the pile falls into
+ * hard groups, whose beds have mostly grown together, stand sheer, are cut by joints into blocks and stained from above, and soft
+ * ones that have crumbled back into a slope and show their laminae. Faults have slipped the pile up and down, and clefts run down
+ * through many beds. Whatever nears a pixel is let go in its order (laminae, joints, partings, beds), so that a far wall keeps its
+ * broad build and nothing crawls.
+ *
+ * What the rock is made of is read from `grain` where it can be: a reading costs a fraction of the arithmetic of a lot or a wave.
+ *
+ * `grain` is a ground's grain, lying close about ROCK_GRAIN_MEAN. Both kinds of rock return the colour and, last, a relief height
+ * for terrainReliefNormal, which lies about ROCK_RELIEF (ground beside it whose relief lies about another height would stand at its
+ * edge as a step), and set gRockLean: what to add to the world's normal so that the sun lights the ledges' tops, the
+ * joints' lips and the soft beds' slopes at any distance.
+ *
+ * ROCK_ACROSS(place) and ROCK_DOWN(place) are how far the place moves to the pixel beside it and to the one under it. Far from the
+ * world's origin a place is known to millimetres only and its own steps jitter: a land that lies there defines both before this,
+ * taken from the view position, which is exact near the eye.
+ */
 export const terrainRockGLSL = /* glsl */ `
 #ifndef ROCK_ACROSS
 #define ROCK_ACROSS(place) dFdx(place)
@@ -174,14 +176,16 @@ vec4 terrainRock(sampler2D grain, vec3 worldPosition, vec3 normal, vec3 darkBed,
   return rockLaid(grain, worldPosition, normal, darkBed, lightBed, iron, lime, 3.0, 1.0);
 }`;
 
-// Level-bedded rock for the sheer faces of mesas and buttes, whose beds lie as they were laid; terrainRockGLSL must come first.
-// `bedMetres` is a bed's mean thickness. Returns and sets what terrainRock does.
+/**
+ * Level-bedded rock for the sheer faces of mesas and buttes, whose beds lie as they were laid; terrainRockGLSL must come first.
+ * `bedMetres` is a bed's mean thickness. Returns and sets what terrainRock does.
+ */
 export const terrainBedsGLSL = /* glsl */ `
 vec4 beddedRock(sampler2D grain, vec3 worldPosition, vec3 normal, vec3 darkBed, vec3 lightBed, vec3 iron, vec3 lime, float bedMetres) {
   return rockLaid(grain, worldPosition, normal, darkBed, lightBed, iron, lime, bedMetres, 0.0);
 }`;
 
-// Fragment normal for a scalar height. Derivatives are evaluated across the entire quad before the grazing-angle test.
+/** Fragment normal for a scalar height. Derivatives are evaluated across the entire quad before the grazing-angle test. */
 export const terrainReliefGLSL = /* glsl */ `
 vec3 terrainReliefNormal(vec3 viewToEye, vec3 normal, float height, float strength, vec2 fadeMetres) {
   vec3 sx = dFdx(-viewToEye), sy = dFdy(-viewToEye);

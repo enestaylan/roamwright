@@ -3,7 +3,14 @@
  * tide wrack. The patch's rings have cells of their own, so what stands by the cell changes from ring to ring, which grass can and a
  * plant known by itself cannot; these places are the same in every ring, one to a cell of the coarsest. Worker-safe.
  *
+ * ```js
+ * const inCell = createSetOut({ hash: createHash(3) }),
+ *   spot = { x: 0, z: 0, own: 0, turn: 0 };
+ * if (inCell(12, -4, 0.45, spot)) into.box(spot.x, groundAt(spot.x, spot.z), spot.z, 0.2, 0.1, 0.2, [0.1, 0.2, 0.05]);
+ * ```
+ *
  * @level place
+ * @need a place for each fern, cushion of moss or length of seaweed about the walker
  * @module
  */
 import { SWARD_RINGS } from './sward.js';

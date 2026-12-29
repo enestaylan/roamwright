@@ -5,11 +5,12 @@
  *
  * ```js
  * const roads = [{ name: 'The street', line: [[-50, 0], [50, 0]], width: 6 }];
- * planHomes({ houses: 10, roads, ground, seed: 7 }); // ten along the street
- * planHomes({ houses: [{ x: 4, z: 12 }, { x: 20, z: 12, storeys: 3, style: 'stone', roof: 0x5c686a }], roads, ground, seed: 7 });
+ * const row = planHomes({ houses: 10, roads, ground: groundAt, seed: 7 }), // ten along the street
+ *   two = planHomes({ houses: [{ x: 4, z: 12 }, { x: 20, z: 12, storeys: 3, style: 'stone', roof: 0x5c686a }], roads, ground: groundAt, seed: 7 });
  * ```
  *
  * @level place
+ * @need houses along my roads without saying where each stands
  * @module
  */
 import { nearestOnLine } from '../../math/plane/along-line.js';
