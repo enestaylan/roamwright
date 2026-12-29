@@ -480,7 +480,7 @@ out.isIn(); // true
 out.spot().z > 8; // true: out of doors, before the door
 ```
 
-**Gives back:** `spot` is the place to stand at, `y` at its sill, and the way one looks there, away from the house; null for a visitor who is in none.
+**Gives back:** `spot` is the place to stand at, `y` at its sill or on the court steps below, and the way one looks there, away from the house; null for a visitor who is in none.
 
 ## A laid-out land with country round it, its tiles built in any order or by several workers
 

@@ -245,6 +245,17 @@ test('piers of slanting section stand in a colonnade, and a house takes tower an
   assert.equal(laid.solids.length, 2);
 });
 
+test('a projecting beam spans the whole walk with the paired supports set back at both ends', () => {
+  const row = { line: [[0, 0], [0, 18]], every: 6, pair: 1, column: { broad: 0.6 } }; // prettier-ignore
+  const { columns, solids } = layColonnade({ ...row, overhang: 3 });
+  assert.deepEqual(
+    columns.map(({ z }) => Number(z.toFixed(1))),
+    [3.3, 4.3, 8.5, 9.5, 13.7, 14.7],
+  );
+  assert.deepEqual(solids.at(-1), layColonnade(row).solids.at(-1));
+  assert.throws(() => layColonnade({ ...row, overhang: 8 }), /overhang/);
+});
+
 test('the colours between the ribs belong to the inner glass alone', () => {
   const hall = panes => readBuilding(plan({ ...FORMS.mosque, dome: { ribs: 12, rings: 3, panes } })),
     clear = hall(null),

@@ -1,13 +1,13 @@
 /**
  * A row of columns under a beam along any line, bent as it likes: before the front of a house with a roof back to its wall, or free in a square as a screen. Columns
- * stand one by one or in pairs, and others, slender, may stand at a gap before a door. Worker-safe.
+ * stand one by one or in pairs, and others, slender, may stand at a gap before a door. The beam may project beyond the end columns. Worker-safe.
  *
  * ```js
  * import { CityFaces } from 'roamwright/geometry/builder/city-surface.js';
  * import { layColonnade } from 'roamwright/geometry/premises/colonnade.js';
  *
  * const faces = new CityFaces();
- * const made = layColonnade({ line: [[0, 0], [8, 1], [14, 5]], high: 4.6, every: 4, pair: 0.85, column: { kind: 'square', broad: 0.55 } });
+ * const made = layColonnade({ line: [[0, 0], [8, 1], [14, 5]], high: 4.6, every: 4, overhang: 1, pair: 0.85, column: { kind: 'square', broad: 0.55 } });
  * made.build(faces);
  * ```
  *
@@ -50,6 +50,7 @@ function outlineOf({ x, z, kind, broad, ax, az, deep = broad, slant = Math.PI / 
  * @param {number[][]} row.line `[[x, z], ...]`, the middle of the columns.
  * @param {number} [row.foot=0] The height they stand on, metres. @param {number} [row.high=4] From there to the beam's underside.
  * @param {number} [row.every=4] Metres from one, or from one pair, to the next.
+ * @param {number} [row.overhang=0] Metres of beam beyond the end columns at either end, measured along its centre line.
  * @param {number} [row.pair=0] How far the two of a pair stand apart along the line; 0 for single columns.
  * @param {{ kind?: 'square' | 'round' | 'fluted' | 'slant', broad?: number, deep?: number, slant?: number }} [row.column] A `slant` one is a pier `broad` along the line and `deep` across it, turned
  *   aside by `slant` radians.
@@ -62,7 +63,7 @@ function outlineOf({ x, z, kind, broad, ax, az, deep = broad, slant = Math.PI / 
  *   `x`, `z`, `kind` and `broad`.
  */
 export function layColonnade(row) {
-  const { line, foot = 0, high = 4, every = 4, pair = 0, roof = null, gap = null, wallAt = () => null } = row,
+  const { line, foot = 0, high = 4, every = 4, pair = 0, overhang = 0, roof = null, gap = null, wallAt = () => null } = row,
     column = { ...COLUMN, ...row.column },
     beam = { high: 0.7, deep: column.broad * 1.4, ...row.beam },
     long = [0];
@@ -70,7 +71,10 @@ export function layColonnade(row) {
     if (kind && !KINDS.includes(kind)) throw new TypeError(`A column is ${KINDS.join(', ')} (it is "${kind}")`);
   for (let i = 1; i < line.length; i++) long.push(long[i - 1] + farFrom(line[i - 1], line[i]));
   const whole = long.at(-1),
-    at = u => {
+    span = whole - 2 * overhang;
+  if (overhang < 0 || (overhang && span < 2 * (pair + column.broad)))
+    throw new RangeError('The overhang must leave room for both end supports');
+  const at = u => {
       let i = 1;
       while (i + 1 < line.length && u > long[i]) i++;
       const [a, b] = [line[i - 1], line[i]],
@@ -78,7 +82,7 @@ export function layColonnade(row) {
         [ax, az] = [(b[0] - a[0]) / (long[i] - long[i - 1]), (b[1] - a[1]) / (long[i] - long[i - 1])];
       return { x: a[0] + (b[0] - a[0]) * share, z: a[1] + (b[1] - a[1]) * share, ax, az };
     },
-    count = Math.max(1, Math.round(whole / every)),
+    count = Math.max(1, Math.round(span / every)),
     middleOfGap = gap && line.slice(1).reduce((best, _, i) => {
       const [a, b] = [line[i], line[i + 1]],
         length = long[i + 1] - long[i],
@@ -88,7 +92,7 @@ export function layColonnade(row) {
       return !best || off < best.off ? { off, u: long[i] + u } : best;
     }, null)?.u, // prettier-ignore
     half = (gap?.wide ?? 4) / 2,
-    inset = pair / 2 + column.broad / 2,
+    inset = overhang + pair / 2 + column.broad / 2,
     places = Array.from({ length: count + 1 }, (_, i) => inset + ((whole - inset * 2) * i) / count)
       .flatMap(u => (pair ? [u - pair / 2, u + pair / 2] : [u]))
       .filter(u => middleOfGap === null || Math.abs(u - middleOfGap) > half),

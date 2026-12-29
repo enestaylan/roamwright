@@ -223,6 +223,22 @@ test('a court is open through all storeys, its sides glass, open or walls with w
   }
 });
 
+test('a closed gallery parapet shows both faces even when the court below draws no room', () => {
+  const building = readBuilding({ ...COURT_HOUSE, style: { rail: { filled: true } } }),
+    walk = building.cells.find(cell => cell.rooms.some(room => room.name === 'way' && room.y > 0)),
+    { position, normal } = buildCell(building, walk).faces.parts();
+  // Across the open bay at z = 16, between the upper floor and its handrail.
+  const sides = new Set();
+  for (let i = 0; i < position.length; i += 12) {
+    const x = position[i],
+      z = position[i + 2];
+    if (x < 5 || x > 15 || Math.abs(z - 16) > 0.11) continue;
+    const heights = [1, 4, 7, 10].map(offset => position[i + offset]);
+    if (Math.min(...heights) < 3.9 && Math.max(...heights) > 3.9) sides.add(Math.sign(normal[(i / 12) * 16 + 2]));
+  }
+  assert.ok(sides.has(1) && sides.has(-1));
+});
+
 test('nothing stands on a stair nor before it, and a room has a style of its own', () => {
   const building = readBuilding(COURT_HOUSE),
     room = building.rooms.find(({ name }) => name === 'canteen'),
