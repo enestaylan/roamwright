@@ -10,7 +10,6 @@ import { avenue } from '../roads.js';
 import { STOPS } from '../stops.js';
 
 const PINE = ['blackPine', 'blackPine', 'blackPine', 'cedar', 'ash'],
-  POPLARS = ['poplar', 'poplar', 'ash', 'poplar', 'maple'],
   verge = { apart: 4.8, loose: 0.38, clear: 1.9, size: [0.85, 1.1] },
   scrub = { apart: 2.15, loose: 0.38, clear: 0.95, size: [0.76, 1.25], kinds: ['juniper'] },
   pines = { apart: 6.4, loose: 2.1, clear: 3.2, size: [0.87, 1.31], kinds: PINE };
@@ -25,22 +24,24 @@ const [east, west] = avenue().map(({ line }) =>
   above = line => line.filter(([, z]) => z < -444),
   willows = east.filter(([, z]) => z < -730),
   below = east.filter(([, z]) => z >= -730),
+  // Across from the tallest poplars, the dry bank shows through between the willows and the higher pine wood.
+  eastWood = east.filter(([, z]) => z > -770 && z < -444),
   westWood = west.filter(([, z]) => z > -800 && z < -466),
   rows = [
-    { line: west, ...verge, aside: 6.65, kinds: POPLARS },
-    { line: below, ...verge, aside: 8.1, kinds: ['maple', 'ash', 'maple'], apart: 6 },
-    { line: willows, ...verge, aside: 8.65, kinds: ['willow', 'ash', 'willow', 'maple'], apart: 5.45 },
-    { line: west, ...verge, aside: 9.4, kinds: ['maple', 'ash', 'poplar'], apart: 5.6, loose: 1.06, size: [0.46, 0.86] },
-    { line: above(west), ...pines, aside: 14 },
+    { line: west, ...verge, aside: 6.85, loose: 0.65, kinds: ['poplar'], kept: 0.84 },
+    { line: below, ...verge, aside: 10.4, kinds: ['maple', 'ash', 'maple'], apart: 6 },
+    { line: willows, ...verge, aside: 10.9, kinds: ['willow', 'ash', 'willow', 'maple'], apart: 5.45, kept: 0.82 },
+    { line: west, ...verge, aside: 10.5, kinds: ['maple', 'ash', 'poplar'], apart: 5.6, loose: 0.82, size: [0.46, 0.79] },
+    { line: above(west), ...pines, aside: 16.3, kept: 0.8 },
     { line: westWood, ...pines, aside: 20.4 },
     { line: westWood, ...pines, aside: 27.2 },
     { line: westWood, ...pines, aside: 33.6 },
-    { line: above(east), ...pines, aside: 14 },
-    { line: above(east), ...pines, aside: 20.4, kept: 0.78 },
+    { line: eastWood, ...pines, aside: 14 },
+    { line: eastWood, ...pines, aside: 20.4, kept: 0.78 },
     { line: above(east), ...pines, aside: 27.2 },
     { line: above(east), ...pines, aside: 33.6 },
     { line: west, ...scrub, aside: 7.8, kept: 0.8 },
-    { line: willows, ...scrub, aside: 7.2 },
+    { line: willows, ...scrub, aside: 7.95 },
   ];
 
 /**

@@ -13,7 +13,8 @@ import { signalCrossings } from './junctions.js';
 
 const WALK = { surface: 'asphalt', colour: 0xada9a8, wear: 0.19 },
   HILL = { surface: 'flags', colour: 0xf7f6ef, wear: 0.54, seed: 5 },
-  STONE = { kerbColour: 0xc6c3bb, kerbNose: 0.025 },
+  LIP = { side: 'right', width: 0.12, rise: 0.09, colour: 0xbebcb5, nose: 0.018, wear: 0.48 },
+  STONE = { kerbColour: 0xc6c3bb, kerbNose: 0.025, edge: LIP },
   ASPHALT = { colour: 0xc3c1bc, wear: 0.47 },
   SLABS = { surface: 'flags', colour: 0xb5b3b2, wear: 0.45, seed: 1 },
   GUIDE = { surface: 'tactile', colour: 0xd2c8bb, wear: 0.56, seed: 6 },
@@ -162,7 +163,8 @@ function avenueWalks(roads) {
     const east = leg === 'south' || leg === 'north',
       kerb = width / 2,
       rows = road.hill
-        ? [{ line, at: [kerb + 1], width: 2, ...HILL }]
+        ? // Four full flags between stones. The road has its own kerb.
+          [{ line, at: [kerb + 1], width: 2 + 2 * LIP.width, ...HILL }]
         : east
           ? [
               // The flag bond starts at the strip centre. The road cuts off the inward half of the first pair.

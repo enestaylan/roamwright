@@ -471,6 +471,10 @@ test('the hill has four rows of pale flags, a white edge, yellow beside the hexa
       assert.equal(slab.seed, 5);
       assert.ok(slab.kerbNose > 0);
     }
+    const lip = d => land.heightAt(x + ax * d, z + az * d) - land.bareAt(x + ax * d, z + az * d);
+    assert.ok(lip(5.56) > 0.07 && lip(5.56) < 0.12);
+    assert.equal(lip(3.58), 0);
+    assert.equal(lip(5.4), 0);
     assert.equal(across(3.16).colour, 0xf5f4f1);
     assert.equal(across(-3.16).colour, 0xe0b857);
     const stone = across(-4.15);
@@ -529,5 +533,8 @@ test('both banks screen the housing and leave the walks, side mouths and stops o
     const front = along.filter(({ z, off }) => z < -780 && z > -950 && off < 11);
     assert.ok(front.some(({ kind }) => kind === (leg === 'back' ? 'poplar' : 'willow')));
     assert.ok(front.some(({ kind }) => kind === 'juniper'));
+    const closest = front.filter(({ off, kind }) => off < 8 && kind !== 'juniper');
+    if (leg === 'back') assert.ok(closest.length >= 15 && closest.every(({ kind }) => kind === 'poplar'));
+    else assert.equal(closest.length, 0);
   }
 });
