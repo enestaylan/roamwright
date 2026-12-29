@@ -497,6 +497,7 @@ heightAt(-4, 1); // how high the floor is there, for whoever walks on it
 
 ```js
 import { Matrix4 } from 'three';
+import { standsOf } from 'roamwright/geometry/rooms/stands.js';
 
 const bulk = { low: { x: -3, z: -0.45 }, high: { x: 3, z: 0.45 } }; // of shelves of six metres
 const spots = standsOf([{ side: 'front', does: { choose: 1 } }], { thing: 'longShelves', bulk, at: new Matrix4() });

@@ -4,6 +4,7 @@
  *
  * ```js
  * import { Matrix4 } from 'three';
+ * import { standsOf } from 'roamwright/geometry/rooms/stands.js';
  *
  * const bulk = { low: { x: -3, z: -0.45 }, high: { x: 3, z: 0.45 } }; // of shelves of six metres
  * const spots = standsOf([{ side: 'front', does: { choose: 1 } }], { thing: 'longShelves', bulk, at: new Matrix4() });
