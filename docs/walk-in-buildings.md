@@ -59,7 +59,9 @@ Give a world with rooms `context: { near: 0.18 }`. A visitor's eye comes to 0.35
 
 `peopleIndoors` (`motion/towns/people-indoors.js`) puts people into its rooms from rows of data. It finds the chairs, benches and stools the rooms are furnished with by themselves, and the ways from door to door, up to the stairs; `createPlacePeople` sends people along them, who sit down to write, read, type, eat or talk, by the hours each row is told, and leave again. One storey after another: ask only for those that are seen.
 
-Not every room needs its row: `restOfHouse(building, rows, usual)` (`motion/towns/rest-of-house.js`, and `usual` of `houseMovers`) gives the rooms without one people by their use, a class here, two who work on there, nobody in the next.
+Not every room needs its row: `restOfHouse(building, rows, usual)` (`motion/towns/rest-of-house.js`, and `usual` of `houseMovers`) gives the rooms without one people by their use, a class here, two who work on there, nobody in the next. A list of rows is dealt out among the rooms of that use, so a lesson, two who read, a lesson and nobody make a lesson in half of them.
+
+A row with a `teacher`, the name of a look, has somebody before those who sit: `{ room: 'one', does: 'lecture', share: 0.4, teacher: 'teacher in a shirt' }`. They talk to the class with their hands, go a step, and write on the board the seats look at (`beforeClass`, `motion/towns/before-class.js`, finds both places from the seats, in a hall as in a small room). `TEACHERS` (`geometry/people/looks-staff.js`) are four of them; in a house of `createHousePeople` say how many by its `teachers`: `{ 'teacher in a shirt': 6 }`.
 
 ```js
 import { STUDENT_LOOKS } from 'roamwright/geometry/people/looks-students.js';
@@ -108,7 +110,7 @@ A game goes on beside them: `createCourtGame({ court: { x, z, yaw, y, long, wide
 
 Those who come together sit together, across a table or side by side, and as many come alone, in twos and in threes as the room has places for. At a table one sits as near as the table needs: on a deep armchair one comes forward to eat, for each seat says how far off the edge of its table is (`edge`, `geometry/premises/room-fittings.js`).
 
-A large house takes some tenths of a second to read. Let a worker do it: `houseJobs` of the houses is a job among those of your worker, and `createHousePeople` (`motion/towns/house-people.js`) holds the figures until it comes, so that the page opens no later for them. `housePosts` of the same houses has those behind their counters. The lamps of the rooms light them (`inRooms`), and a look that says `onlyOutside` is on none of them. Who runs, stretches or plays ball there is `dressedFor` sport and wears one of the looks that name `sport` in their `does`. People whose places come later from anywhere else are `createLatePeople` (`motion/towns/late-people.js`).
+A large house takes some tenths of a second to read. Let a worker do it: `houseJobs` of the houses is a job among those of your worker, and `createHousePeople` (`motion/towns/house-people.js`) holds the figures until it comes. A house is read once somebody comes near it, so that the page opens no later however many there are; `usual` of a house is that of `houseMovers`. `housePosts` of the same houses has those behind their counters. The lamps of the rooms light them (`inRooms`), and a look that says `onlyOutside` is on none of them. Who runs, stretches or plays ball there is `dressedFor` sport and wears one of the looks that name `sport` in their `does`. People whose places come later from anywhere else are `createLatePeople` (`motion/towns/late-people.js`).
 
 ```js
 import { createPosts } from 'roamwright/motion/towns/at-posts.js';
