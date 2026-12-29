@@ -8646,9 +8646,14 @@ const { distance } = createSolidField(rock.field), // of its solid: how far any 
 import { createShaderWarmup } from 'roamwright/rendering/loading/shader-warmup.js';
 import { createWorldWarmup } from 'roamwright/rendering/world/world-warmup.js';
 
-const programs = createWorldWarmup({ renderer, scene, camera, make: createShaderWarmup }),
-  begun = programs.all(); // and meanwhile wait for the textures
-await Promise.all([begun, programs.all()]);
+const options = { renderer, scene, camera, make: createShaderWarmup };
+const plain = createWorldWarmup(options);
+await plain.all(); // a landscape drawn straight to the screen
+plain.dispose();
+const lit = createWorldWarmup({ ...options, picture }); // a street with shafts of light and names over the shops
+await lit.all();
+await lit.link(scene.children[0]); // a single object added to the scene later
+lit.dispose();
 ```
 
 **Gives back:** `link` has the programs of some things linked, with their shadows; `all` those of everything there is. Both promise when the card has done so. **Ends:** `dispose()`.
@@ -10227,8 +10232,15 @@ const sites = [fireOnCoals({ x: 0, y: 0.6, z: 0 })],
 import * as THREE from 'three';
 import { drawAhead } from 'roamwright/rendering/loading/draw-ahead.js';
 
-const windows = new THREE.Mesh(new THREE.BoxGeometry(), new THREE.MeshPhysicalMaterial({ clearcoat: 1 }));
-const isMade = drawAhead({ renderer, scene, camera, things: [windows] }); // and now build the houses
+const slab = material => new THREE.Mesh(new THREE.PlaneGeometry(), material);
+const wall = new THREE.MeshStandardMaterial();
+const glass = new THREE.MeshPhysicalMaterial({ transparent: true, opacity: 0.7 });
+const lacquer = new THREE.MeshPhysicalMaterial({ clearcoat: 1 });
+// A plain wall, a shop window in the same target as its street, or a vehicle that might already be in view.
+await drawAhead({ renderer, scene, camera, things: [slab(wall)] });
+await drawAhead({ renderer, scene, camera, things: [slab(glass)], into: renderer.getRenderTarget() });
+const before = renderer.info.render.frame;
+await drawAhead({ renderer, scene, camera, things: [slab(lacquer)], isLate: () => renderer.info.render.frame !== before });
 ```
 
 **Gives back:** How many draws the card was given, once it has done them; 0 where it was too late.

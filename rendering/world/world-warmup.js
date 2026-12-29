@@ -4,9 +4,14 @@
  * are still on their way from the workers, and again when they are there; what is linked by then costs nothing the second time.
  *
  * ```js
- * const programs = createWorldWarmup({ renderer, scene, camera, make: createShaderWarmup }),
- *   begun = programs.all(); // and meanwhile wait for the textures
- * await Promise.all([begun, programs.all()]);
+ * const options = { renderer, scene, camera, make: createShaderWarmup };
+ * const plain = createWorldWarmup(options);
+ * await plain.all(); // a landscape drawn straight to the screen
+ * plain.dispose();
+ * const lit = createWorldWarmup({ ...options, picture }); // a street with shafts of light and names over the shops
+ * await lit.all();
+ * await lit.link(scene.children[0]); // a single object added to the scene later
+ * lit.dispose();
  * ```
  *
  * @level part

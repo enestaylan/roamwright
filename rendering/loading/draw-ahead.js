@@ -4,8 +4,15 @@
  * page's own work. So a material that is known before its things are is best sent ahead on a stand-in: one triangle with the same kinds of corners.
  *
  * ```js
- * const windows = new THREE.Mesh(new THREE.BoxGeometry(), new THREE.MeshPhysicalMaterial({ clearcoat: 1 }));
- * const isMade = drawAhead({ renderer, scene, camera, things: [windows] }); // and now build the houses
+ * const slab = material => new THREE.Mesh(new THREE.PlaneGeometry(), material);
+ * const wall = new THREE.MeshStandardMaterial();
+ * const glass = new THREE.MeshPhysicalMaterial({ transparent: true, opacity: 0.7 });
+ * const lacquer = new THREE.MeshPhysicalMaterial({ clearcoat: 1 });
+ * // A plain wall, a shop window in the same target as its street, or a vehicle that might already be in view.
+ * await drawAhead({ renderer, scene, camera, things: [slab(wall)] });
+ * await drawAhead({ renderer, scene, camera, things: [slab(glass)], into: renderer.getRenderTarget() });
+ * const before = renderer.info.render.frame;
+ * await drawAhead({ renderer, scene, camera, things: [slab(lacquer)], isLate: () => renderer.info.render.frame !== before });
  * ```
  *
  * @level part
