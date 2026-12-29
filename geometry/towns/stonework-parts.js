@@ -65,7 +65,7 @@ export const solidsOf = (own, wide, deep, joint = {}) => {
   if (!own.solid) return [];
   const more = typeof own.solid === 'number' ? own.solid * 2 : 0,
     [across, along] = Array.isArray(own.solid) ? own.solid : [wide + more, deep + more];
-  return [uprightJoint(own, [0, 0, 0], { wide: across, deep: along, ...joint })];
+  return [uprightJoint(own, [0, 0, 0], { wide: across, deep: along, high: own.high, ...joint })];
 };
 /**
  * The color of a mass: what its row says, or its house's, or a plain one's where the house has none.

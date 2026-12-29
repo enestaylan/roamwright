@@ -5,6 +5,7 @@ export { TOOLS } from './tool-kinds.js';
 export { bladeKind } from './blade-kind.js';
 export { buildSheath, buildTool, lyingFlat, toolOf } from './build-tool.js';
 export { STONE_BIT, hookedKind, stoneAxeKind, sweptKind, warHammerKind, woundGrip } from './weapon-kinds.js';
+export { MARKET_GOODS } from './stall-kinds.js';
 export { createStageProps } from './stage-props.js';
 export { MINE_PROPS_DEFAULTS, createMineProps } from './prop-mine.js';
 export { STOOK, createStook } from './prop-stook.js';

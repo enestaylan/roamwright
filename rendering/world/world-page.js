@@ -102,6 +102,8 @@ export const PAGE_WORDS = Object.freeze({
  * @param {import('three').PerspectiveCamera} options.camera The visitor's: the compass turns with it.
  * @param {string} [options.id='world'] Under which the browser keeps what the visitor set.
  * @param {boolean | object | Function} [options.map] For `createWorldMap`.
+ * @param {object | null} [options.title=null] The title that stands over it (`createWorldTitle`): the search opens over that too, and what is found there
+ *   is gone to once the page is shown.
  * @param {boolean | object | Function} [options.search] For `createWorldSearch`; its `entries` are found besides the places.
  * @param {object | Function} [options.wiki] For `createWorldWiki`: `kinds` and `articles`, and what else `createWiki` takes. None unless given.
  * @param {boolean | object | Function} [options.settings] For `createSettings`; its `rows` stand under the engine's own.
@@ -139,6 +141,7 @@ export function createWorldPage({
   indoors = () => null,
   camera,
   stage = null,
+  title = null,
   numbers = {},
   id = 'world',
   keys = [],
@@ -171,6 +174,7 @@ export function createWorldPage({
         kind,
         spotsOf: called => rows.filter(row => row[word] === called).map(({ x, z }) => ({ x, z })),
       }).filter(({ spots }) => spots.length);
+  let isShown = false;
   element.hidden = true;
   mount.append(element);
 
@@ -267,17 +271,27 @@ export function createWorldPage({
     if (to.entry.isArticle) return void wiki.open(to.name) ?? false;
     return films && to.entry.kind === say.film ? void films.play(to.name) : way(to);
   }
+  // What was found while the title still stood is gone to when the visitor is in.
+  let cameIn;
+  const isIn = new Promise(resolve => (cameIn = resolve)),
+    onArrival = async to => {
+      if (!isShown) await isIn;
+      return travel(to, parts.search?.travel);
+    };
   const search =
     (there.search &&
-      own('search', given => createWorldSearch({ ...given, entries, travel: to => travel(to, parts.search?.travel) }))?.({
+      own('search', given => createWorldSearch({ ...given, entries, travel: onArrival }))?.({
         ...onPage,
-        mayOpen,
+        mayOpen: () => mayOpen() || !!title?.over(),
+        over: () => title?.over() ?? null,
+        onClose: () => title?.searchClosed(),
         entries,
         visitor,
         button: at('b-search') ?? false,
         travel: to => travel(to),
       })) ||
     null;
+  title?.joinSearch(search);
 
   const settings =
     hasSettings && own('settings', given => createSettings({ ...given, rows }))?.({ ...onPage, mayOpen, key: 'KeyO', world: id, rows });
@@ -342,7 +356,6 @@ export function createWorldPage({
   const heard = event => void keysOfPage.press(event);
   if (!visitor) host.addEventListener('keydown', heard); // else the visitor's controls ask `press` first
 
-  let isShown = false;
   return {
     element,
     keys: told,
@@ -358,6 +371,7 @@ export function createWorldPage({
       element.hidden = laid.element.hidden = false;
       if (!isShown) wiki?.openAddress?.();
       isShown = true;
+      cameIn();
     },
     hide() {
       element.hidden = true;
