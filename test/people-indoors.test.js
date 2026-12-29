@@ -5,6 +5,7 @@ import { furnish } from '../geometry/rooms/furnish.js';
 import { startRoom } from '../geometry/rooms/room-frame.js';
 import { peopleIndoors } from '../motion/towns/people-indoors.js';
 import { createPlacePeople } from '../motion/towns/place-people.js';
+import { inRows } from '../motion/towns/place-spots.js';
 
 const building = readBuilding({
     name: 'School',
@@ -117,4 +118,44 @@ test('one sits on whatever has a seat: on the high stool of a bench and on a cha
     const [{ x, y, z, yaw }] = room.seats;
     assert.ok(Math.hypot(x - 2, z - 1) < 0.2 && y > 0.3 && y < 0.8 && Math.abs(yaw - 0.5) < 1e-6, thing);
   }
+});
+
+test('a hall whose people rest on its floor: they come round what stands there, and nobody goes through their midst', () => {
+  const studio = readBuilding({
+      ...{ name: 'Studio', at: [30, 4], turn: 0.8, y: 1.5, outline: [[0, 0], [0, 12], [10, 12], [10, 0]] }, // prettier-ignore
+      storeys: [{ height: 4, rooms: { name: 'hall', doors: [{ at: [5, 12], wide: 1.4 }] } }],
+    }),
+    rows = inRows({ x: 5, z: 2.5, yaw: Math.PI, wide: 20, rows: 4, rest: 'heels', rite: { name: 'bows' } }),
+    [storey] = peopleIndoors(
+      studio,
+      [
+        {
+          room: 'hall',
+          stays: rows,
+          minutes: [30, 60],
+          hours: [
+            [8, 0],
+            [9, 1],
+            [20, 0],
+          ],
+        },
+      ],
+      { seed: 1 },
+    ),
+    spots = storey.stays.flatMap(({ spots: own }) => own),
+    inHouse = ([x, z]) => {
+      const [dx, dz] = [x - 30, z - 4];
+      return [dx * Math.cos(0.8) - dz * Math.sin(0.8), dx * Math.sin(0.8) + dz * Math.cos(0.8)];
+    };
+  assert.equal(storey.count, spots.length);
+  assert.ok(spots.length > 30 && spots.length < rows.flatMap(({ spots: own }) => own).length, `${spots.length} have room`);
+  for (const { x, z, y, yaw } of spots) {
+    const [px, pz] = inHouse([x, z]);
+    assert.ok(px > 0 && px < 10 && pz > 0 && pz < 12, `${px.toFixed(1)}, ${pz.toFixed(1)}`);
+    assert.ok(Math.abs(y - 1.5) < 1e-9 && Math.abs(yaw - Math.PI - 0.8) < 1e-9);
+  }
+  for (const { rest, rite, by } of storey.stays) assert.ok(rest === 'heels' && rite.name === 'bows' && by.length === 2);
+  // the way that others walk stays by the wall of the door
+  for (const { line } of storey.ways.filter(({ width }) => width >= 0.8))
+    for (const point of line) assert.ok(inHouse(point)[1] > 9, `${inHouse(point)}`);
 });

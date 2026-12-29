@@ -385,8 +385,8 @@ export const around = {
     { outline: [[-14.05, -84], [-14.05, -69.85], [14.05, -69.85], [14.05, -84]], y: 0, surface: 'flags', colour: 0xa19d92 }, // prettier-ignore
   ],
   things: [
-    { thing: 'starRoundel', wide: 1.35, points: 12, skip: 5, of: 'metal', color: 0xb8923e, figure: 0x5c431c, y: 2.35, places: both([[2.75, COURT.south - 0.02, Math.PI]]) }, // prettier-ignore
-    { thing: 'starRoundel', wide: 1.2, points: 12, skip: 5, of: 'metal', color: 0xb8923e, figure: 0x5c431c, y: 3.1, places: both([[4.55, -72.72, Math.PI]]) }, // prettier-ignore
+    { thing: 'starRoundel', wide: 1.35, points: 12, skip: 5, of: 'iron', color: 0xb8923e, figure: 0x5c431c, y: 2.35, places: both([[2.75, COURT.south - 0.02, Math.PI]]) }, // prettier-ignore
+    { thing: 'starRoundel', wide: 1.2, points: 12, skip: 5, of: 'iron', color: 0xb8923e, figure: 0x5c431c, y: 3.1, places: both([[4.55, -72.72, Math.PI]]) }, // prettier-ignore
     { thing: 'planter', wide: 2.3, high: 0.5, wall: 0.16, of: 'polished', color: BLACK, plant: { shape: 'box', wide: 1.9, deep: 1.9, high: 0.3, stem: 0, shaggy: 0.2, leaf: 0x46593a }, places: both([[5.4, -33.4], [5.4, -43.8]]) }, // prettier-ignore
     { thing: 'leafTree', high: 5.6, thick: 0.24, y: 0.4, leaves: { long: 0.11, wide: 1.9 }, crown: { long: 0.11, wide: 2 }, places: both([[5.4, -33.4, 0.4], [5.4, -43.8, 2.1]]) }, // prettier-ignore
     { thing: 'brimBasin', wide: 1.5, deep: 6.6, high: 0.36, color: BLACK, places: both([[5.4, -38.6]]) },

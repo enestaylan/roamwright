@@ -1,6 +1,7 @@
 /**
  * The people of a house told by a plan (geometry/premises/building-plan.js): who sits in which room, at what, and at which hours, and who goes along its corridors. From rows of data it finds the
- * seats in the rooms' own furniture, the ways from door to door and the doors and stairs people come by, one storey after another, for `createPlacePeople`.
+ * seats in the rooms' own furniture, the ways from door to door and the doors and stairs people come by, one storey after another, for `createPlacePeople`. Where nobody sits on a chair, a hall
+ * with a carpet, a studio with mats, a row tells the places on its floor itself (`stays`, as place-spots.js lays them).
  *
  * ```js
  * const rooms = { cut: 'z', at: [9], parts: [
@@ -11,12 +12,14 @@
  * const rows = [
  *   { room: 'class', does: 'lecture', share: 0.7, hours: [[8.4, 0], [8.5, 1], [12.3, 1], [12.4, 0]] },
  *   { does: 'pass', many: 12 }, // along the corridor
+ *   // a yoga lesson would be: { room: 'studio', stays: inRows({ x: 4, z: 7, yaw: Math.PI, wide: 6, rows: 3, deep: 2, rest: 'heels' }), hours: [[18, 0], [18.2, 1], [19, 1], [19.1, 0]] }
  * ];
  * const storeys = peopleIndoors(building, rows, { seed: 3 }).map(options => createPlacePeople(options));
  * ```
  *
  * @level place
  * @need students in the rooms of a building, people in an office, a waiting room, a canteen
+ * @need a hall whose people kneel, sit or stand on its floor: a mosque, a temple, a studio, a gymnasium
  * @module
  */
 import { mulberry32 } from '../../math/numbers/random.js';
@@ -48,6 +51,10 @@ const SEAT_BACK = 0.1, // metres behind the middle of a seat that somebody is pu
   HIGH = 1.9, // how high what one walks under
   TABLE = 0.75, // metres ahead of a seat to the middle of its table,
   SAME_SPOT = 0.62, // and how near one another the spots two look at are, at one table
+  BODY = 1.2, // how high whoever rests on the floor reaches, metres,
+  FLAT = 0.04, // how thick what they rest on may be: a carpet, a mat,
+  BESIDE = 0.3, // and how near they are to what stands there
+  BEHIND = 0.55, // metres behind a row that one comes along it
   DOORWAY = 0.7, // metres inside a door at which one has come in
   KEPT_OUT = new Set(['toilet', 'squatToilet', 'urinal', 'pressBench']);
 
@@ -77,6 +84,17 @@ function parties(seats, random) {
   }
   return found;
 }
+
+// Whether nothing stands where one would rest.
+function isClear({ x, z }, solids, floor) {
+  const stands = ({ points, y0, y1, floor: isFloor }) => !isFloor && y0 < floor + BODY && y1 > floor + FLAT;
+  const near = ([ax, az], [cx, cz]) => {
+    const [dx, dz] = [cx - ax, cz - az],
+      t = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz || 1)));
+    return Math.hypot(ax + dx * t - x, az + dz * t - z) < BESIDE;
+  };
+  return !solids.some(one => stands(one) && (insidePolygon(one.points, x, z) || one.points.some((point, i) => near(point, one.points[(i + 1) % one.points.length]))));
+} // prettier-ignore
 
 const middleOf = points => [
   points.reduce((sum, [x]) => sum + x, 0) / points.length,
@@ -135,9 +153,10 @@ function dayOf(seated, passing) {
  * Finds where people are in a house, as plain data that a worker can hand over: reading its rooms takes some tenths of a second, which no page that is drawn has the time for.
  *
  * @param {ReturnType<typeof import('../../geometry/premises/building-plan.js').readBuilding>} building
- * @param {{ storey?: number, room?: string, does: string | Record<string, number>, share?: number, many?: number, minutes?: number[], hours?: number | [number, number][], seats?: string[] }[]} rows Each a `room` by its name on a
+ * @param {{ storey?: number, room?: string, does?: string | Record<string, number>, stays?: import('./place-spots.js').Stay[], share?: number, many?: number, minutes?: number[], hours?: number | [number, number][], seats?: string[] }[]} rows Each a `room` by its name on a
  *   `storey` (0, the ground floor, unless told), what they do there, a word of `INDOORS` or its own weights, and what `share` of the seats is taken or how `many` people there are; `hours` when,
- *   as `shareAt` reads them; `seats` only on these things. A row that `does: 'pass'` tells how many go along the corridors.
+ *   as `shareAt` reads them; `seats` only on these things. With `stays` nobody is on the seats, but on these spots, in the building's own frame and `y` over the room's floor: those in what stands there are left out, and
+ *   a stay keeps what it tells itself of its `rest`, `at`, `minutes`, `hours` and `rite`; `share` is of all of them then. A row that `does: 'pass'` tells how many go along the corridors.
  * @param {object} [o]
  * @param {number} [o.seed=0] The same seed gives the same people.
  * @param {typeof INDOORS} [o.doings=INDOORS]
@@ -175,7 +194,8 @@ export function readIndoors(building, rows, { seed = 0, doings = INDOORS, kinds 
       if (row.room && !rooms.some(({ name }) => name === row.room))
         throw new Error(`peopleIndoors: storey ${storey} has no room "${row.room}"`);
     for (const room of rooms) {
-      const isPassage = !room.told.use && !room.told.hall && !stairs.has(room.id);
+      const rests = here.some(({ room: name, stays: own }) => own && name === room.name),
+        isPassage = !room.told.use && !room.told.hall && !stairs.has(room.id) && !rests; // (nobody goes through the midst of those who rest there)
       if (!isPassage && !told.has(room.name)) continue;
       const within = floorOf(room),
         boxes = boxesOfRoom(building, room, within),
@@ -200,8 +220,31 @@ export function readIndoors(building, rows, { seed = 0, doings = INDOORS, kinds 
         else walls.push(points.map(([px, pz]) => put(px, pz)));
       }
       for (const row of here.filter(({ room: name }) => name === room.name)) {
-        const own = typeof row.does === 'string' ? doings[row.does] : { at: row.does, minutes: [5, 20] };
+        const own = typeof row.does === 'string' ? doings[row.does] : { at: row.does ?? {}, minutes: [5, 20] };
         if (!own) throw new Error(`peopleIndoors: nobody knows how to "${row.does}"; there are ${Object.keys(doings).join(', ')}`);
+        if (row.stays) {
+          const laid = row.stays
+              .map(stay => ({ ...stay, spots: stay.spots.filter(spot => within.some(piece => insidePolygon(piece, spot.x, spot.z)) && isClear(spot, fitted.solids, y)) }))
+              .filter(({ spots }) => spots.length),
+            all = laid.reduce((sum, { spots }) => sum + spots.length, 0),
+            many = Math.min(all, row.many ?? Math.round(all * (row.share ?? 1)));
+          count += many;
+          seated.push({ many, hours: row.hours });
+          for (const { spots, by = [], ...stay } of laid) {
+            sizes[Math.min(3, spots.length) - 1]++;
+            const [mx, mz] = middleOf(spots.map(({ x, z }) => [x, z])),
+              { yaw = 0 } = spots[0];
+            stays.push({
+              ...{ rest: 'sit', at: own.at, minutes: row.minutes ?? own.minutes, hours: row.hours, roofed: true, ...stay },
+              spots: spots.map(spot => {
+                const [x, z] = put(spot.x, spot.z);
+                return { ...spot, x, z, y: building.y + y + (spot.y ?? 0), yaw: (spot.yaw ?? 0) + building.turn };
+              }),
+              by: (by.length ? by : lines[0].into(mx - Math.sin(yaw) * BEHIND, mz - Math.cos(yaw) * BEHIND)).map(point => put(...point)),
+            });
+          }
+          continue;
+        } // prettier-ignore
         const seats = fitted.seats.filter(({ thing }) => !KEPT_OUT.has(thing) && (!row.seats || row.seats.includes(thing))),
           wanted = Math.min(seats.length, row.many ?? Math.round(seats.length * (row.share ?? 0.5))),
           [frame] = lines;

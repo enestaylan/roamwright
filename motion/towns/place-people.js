@@ -266,6 +266,7 @@ export function createPlacePeople({
       figure.at = member.carries;
       figure.doing = 1;
       figure.bag = false;
+      figure.rite = '';
       figure.talk = null;
       figure.settled = 1;
       figure.perch = figure.table = 0;
@@ -410,11 +411,12 @@ export function createPlacePeople({
       for (const member of party.members) all = settle(member, rest, dt) && all;
       if (all) arrive(party);
     } else if (state === STAY) {
-      for (const member of party.members) passTime(party, member, rest, { now, dt });
+      for (const member of party.members) passTime(party, member, rest, { now, dt, hour });
       const door = place.told.door === undefined ? null : doorOf(place),
-        isCalled = !!door && !isShut(door) && random() < dt / CALLED;
+        isCalled = !!door && !isShut(door) && random() < dt / CALLED,
+        keeps = party.members.some(({ n }) => figures[n].rite); // (nobody gets up in the midst of what they all do)
       if (isCalled) party.next = door;
-      if (isCalled || now >= party.until || !isDry(place) || share(place.told.hours, hour) <= 0) {
+      if (!keeps && (isCalled || now >= party.until || !isDry(place) || share(place.told.hours, hour) <= 0)) {
         party.state = RISE;
         party.until = Math.min(party.until, now);
         party.members.forEach((member, i) => (member.until = now + 0.7 * i * random()));
@@ -462,6 +464,8 @@ export function createPlacePeople({
       }
       arrive(party);
       party.until = now + (party.until - now) * random() + 4;
+      if (goal.told.rite)
+        for (const member of party.members) passTime(party, member, goal.told.rest ?? 'sit', { now, dt: 0, hour, isPut: true });
     });
     isPlacing = false;
   }

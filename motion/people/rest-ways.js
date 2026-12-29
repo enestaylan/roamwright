@@ -93,11 +93,18 @@ export const REST_WAYS = {
   ],
   // on hands and knees, on the way down to the front: nobody stays so
   fours: [{ hips: [0.5, -0.12], lean: 1.2, chest: 0.05, head: -0.5, arms: null, skirt: true, legs: [leg([0.02, 0.09, -0.4], FORWARD, 1.1), leg([0.02, 0.09, -0.4], FORWARD, 1.1)] }],
+  // what a gathering does on its way from one to the next (rites.js): on their feet, the hands on the knees, the forehead to the ground
+  upright: [{ hips: [0.93, 0], lean: 0, chest: 0.02, head: 0.22, arms: 'before', skirt: true, legs: [leg([0.01, DOWN, 0.02], FORWARD), leg([0.01, DOWN, 0.02], FORWARD)] }],
+  bow: [{ hips: [0.9, -0.12], lean: 1.25, chest: 0.12, head: -0.1, arms: 'onKnees', skirt: true, legs: [leg([0.01, DOWN, 0.14], FORWARD), leg([0.01, DOWN, 0.14], FORWARD)] }],
+  low: [{ hips: [0.49, 0.25], lean: 1.98, chest: 0.12, head: 0.2, arms: 'beside', skirt: true, legs: [leg([0.02, 0.07, -0.2], AHEAD_LOW, 1.35), leg([0.02, 0.07, -0.2], AHEAD_LOW, 1.35)] }],
   lean: [
     { ...wall, skirt: true, legs: [leg([0.02, DOWN, 0.2], FORWARD), leg([-0.12, DOWN, 0.27], FORWARD)] },
     { ...wall, legs: [leg([0, DOWN, 0.2], FORWARD), leg([0.02, 0.42, -0.1], FORWARD, 0.5)] },
   ],
 }; // prettier-ignore
+
+/** Those of them that lead from one to another, or that only a rite has: nobody stays so for long. */
+export const ON_THE_WAY = new Set(['fours', 'upright', 'bow', 'low']);
 
 const IN_LAP = new Set(['read', 'write', 'type', 'play']);
 

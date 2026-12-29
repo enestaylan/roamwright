@@ -42,6 +42,7 @@ import {
 import { turnForearm, walkBones } from './crowd-bones.js';
 import { poseMoreArms } from './crowd-more-arms.js';
 import { AT_REST } from '../people/pastimes.js';
+import { ritePose } from '../people/rites.js';
 import { settlePose } from '../people/settling-down.js';
 import { layThing, passTime } from './crowd-pastimes.js';
 import { foldSkirt } from '../people/seated-skirt.js';
@@ -313,7 +314,8 @@ export function createCrowdPoser({
       _rest.skirt = variant.look?.skirt > 0;
       _rest.at = member.at;
       _rest.share = member.doing ?? 1;
-      settlePose(body, focus, member.settled ?? 1, _rest);
+      if (member.rite) ritePose(body, member.rite, member.riteAt, _rest);
+      else settlePose(body, focus, member.settled ?? 1, _rest);
       if (cloak) cloak.rotation.set(CLOAK_BACK[focus], 0, 0);
     }
     const doing = member.at ? passTime(body, member, focus, _rest, !carrying && !variant.look?.phone) : null;

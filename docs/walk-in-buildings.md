@@ -92,6 +92,20 @@ const people = {
 | `minutes` | how long one stays, `[from, to]`                                                                                                          | that of `does`        |
 | `hours`   | how full it is by the hour, `[[hour, share], ...]`                                                                                        | always                |
 | `seats`   | only on these things, by their names (`['swivelChair']`)                                                                                  | on any                |
+| `stays`   | places on the floor itself instead of its seats, in the building's frame: `inRows({ ... })`                                               | its seats             |
+
+A hall whose people rest on its floor tells its places by `inRows` (`motion/towns/place-spots.js`): so many rows, one behind the other, all facing one way, the front ones filled first. What they do there together, at one time, is a `rite` (`motion/people/rites.js`: `prostrations`, `congregation`, `bows`, or your own steps in `RITES`), and when they gather is `gatheringHours` (`motion/towns/place-hours.js`). The same three words make a mosque at its prayers, a church on a Sunday, a temple or a class of yoga:
+
+```js
+import { gatheringHours } from 'roamwright/motion/towns/place-hours.js';
+import { inRows } from 'roamwright/motion/towns/place-spots.js';
+
+const hours = gatheringHours([4.5, 12, 15.4, 18.1, 19.5], { long: 0.35, quiet: 0.04 }),
+  rite = { name: 'prostrations', hours };
+const rows = [{ room: 'hall', stays: inRows({ x: 0, z: 9, yaw: 0, wide: 16, rows: 5, deep: 1.2, rest: 'heels', rite }), hours }]; // prettier-ignore
+```
+
+The hours of the five prayers, for any place and day, are `prayerHours` (`math/light/sun-hours.js`). Nobody comes, joins or leaves in the midst of a rite: they wait until all are at rest.
 
 `premises.update(seconds, people.movers.flatMap(({ bodies }) => bodies))` lets the doors open before them.
 

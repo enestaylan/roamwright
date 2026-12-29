@@ -1,10 +1,10 @@
 /**
  * How somebody of a place (place-people.js) comes to rest on a spot, passes the time there and gets up: the last steps, the turn, down; one thing at a time in their hands, put away
- * before the next is taken out.
+ * before the next is taken out. Where a stay has a `rite`, all who rest there keep it together at its hours (people/rites.js), and nobody joins or leaves it but while they are at rest.
  *
  * ```js
  * const { settle, passTime, getUp } = createSettling({ figures, steps, heightAt, manners: PLACE_PEOPLE, random });
- * if (settle(member, 'cross', dt)) passTime(party, member, 'cross', { now, dt });
+ * if (settle(member, 'cross', dt)) passTime(party, member, 'cross', { now, dt, hour: 14 });
  * ```
  *
  * @level place
@@ -13,8 +13,10 @@
 import { wrapRadians } from '../../math/numbers/periodic.js';
 import { clamp, lerp } from '../../math/numbers/scalar.js';
 import { drawnOf } from '../../math/numbers/random.js';
+import { restsInRite } from '../people/rites.js';
 import { settlesIn, standsBefore } from '../people/settling-down.js';
 import { footWay } from './pavement-ways.js';
+import { shareAt } from './place-hours.js';
 import { leadGaze, lookBeside } from './street-gaze.js';
 
 /** The ways to stay somewhere on one's feet. */
@@ -65,8 +67,9 @@ const ALIKE = 0.12; // how much less often one takes up what a friend beside the
  * @param {typeof import('./place-people.js').PLACE_PEOPLE} o.manners
  * @param {() => number} o.random
  * @returns {{ comesTo: (member: object) => number[], restAt: (member: object, rest: string) => void, settle: (member: object, rest: string, dt: number) => boolean,
- *   passTime: (party: object, member: object, rest: string, clock: { now: number, dt: number }) => void, getUp: (member: object, rest: string, dt: number) => boolean }} `comesTo` is where a member stands before
+ *   passTime: (party: object, member: object, rest: string, clock: { now: number, dt: number, hour?: number, isPut?: boolean }) => void, getUp: (member: object, rest: string, dt: number) => boolean }} `comesTo` is where a member stands before
  *   they come to rest, `restAt` puts them there at once; `settle` and `getUp` bring them there and back, a step at a time, and are true once done.
+ *   `passTime` has the seconds since the place began, the hour, for a rite, and `isPut` for one who is only now put there: they are in the midst of it.
  */
 export function createSettling({ figures, steps, heightAt, manners, random }) {
   const comesTo = ({ spot, stands }) => (stands ? [spot.x + stands[0], spot.z + stands[1]] : [spot.x, spot.z]);
@@ -114,7 +117,20 @@ export function createSettling({ figures, steps, heightAt, manners, random }) {
     figure.ax = spot.x + stands[0] * left * left * (3 - 2 * left);
     figure.az = spot.z + stands[1] * left * left * (3 - 2 * left);
   }
-  function passTime(party, member, rest, { now, dt }) {
+  // Whether they are at what all do there just now. Before it one puts away what one has in hand; into it and out of it one goes only while they are all at rest.
+  function keepsRite(figure, { rite, hours }, { now, dt, hour, isPut }) {
+    const isHeld = !!rite && shareAt(rite.hours ?? 1, hour) >= 0.5 && shareAt(hours ?? 1, hour) > 0;
+    if (!isHeld && !figure.rite) return false;
+    if (isPut) figure.at = '';
+    if (figure.at) {
+      figure.doing = Math.max(0, figure.doing - dt / manners.takesUp);
+      if (figure.doing <= 0) figure.at = '';
+    } else if (isPut || restsInRite(rite.name, now)) figure.rite = isHeld ? rite.name : '';
+    figure.riteAt = now;
+    return isHeld || !!figure.rite;
+  }
+  function passTime(party, member, rest, clock) {
+    const { now, dt } = clock;
     const figure = figures[member.n],
       { at: own } = member.spot,
       at = own ?? party.at.told.at ?? {},
@@ -127,6 +143,7 @@ export function createSettling({ figures, steps, heightAt, manners, random }) {
       return;
     }
     figure.bag = member.setsDown && !table && rest !== 'sit' && rest !== 'lean';
+    if (keepsRite(figure, party.at.told, clock)) return leadGaze(figure.gaze, 0, 0, 0, dt);
     const isDue = now >= member.until && now < party.until - 3;
     if (isDue || figure.at === undefined) {
       const { chat = 0, ...alone } = at,
@@ -149,6 +166,7 @@ export function createSettling({ figures, steps, heightAt, manners, random }) {
     const figure = figures[member.n];
     figure.at = '';
     figure.bag = false;
+    figure.rite = '';
     member.settled = Math.max(0, member.settled - dt / settlesIn(rest));
     figure.settled = Math.max(1e-3, member.settled);
     if (member.spot.table) slide(figure, member);

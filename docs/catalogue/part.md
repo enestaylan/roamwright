@@ -4254,13 +4254,15 @@ fist.add(new THREE.Mesh(geometry)); // held, and turned with the hand
 
 ## A place that is busy at the change of a lesson, at noon and when offices close
 
-`shareAt` of `motion/towns/place-hours.js`. The hours a place keeps: how much of something there is by the clock, as a table of hours and shares, and such a table for a place that is run by a timetable of lessons or shifts, whose ways fill when one ends and the next begins.
+`shareAt` of `motion/towns/place-hours.js`. The hours a place keeps: how much of something there is by the clock, as a table of hours and shares; such a table for a place that is run by a timetable of lessons or shifts, whose ways fill when one ends and the next begins; and one for a hall where people gather at set hours, a prayer, a service or a concert, and that is quiet between.
 
 ```js
-import { lessonHours, shareAt } from 'roamwright/motion/towns/place-hours.js';
+import { gatheringHours, lessonHours, shareAt } from 'roamwright/motion/towns/place-hours.js';
 
 const out = lessonHours({ first: 8.5, long: 5 / 6, gap: 1 / 6, count: 9, during: 0.4, between: 1 });
 shareAt(out, 9.4); // 1: a lesson has just ended
+const sung = gatheringHours([{ at: 9, long: 0.5, share: 0.3 }, 11], { long: 1.2 }); // two services on a Sunday
+shareAt(sung, 10.8); // a third of them are there already
 ```
 
 **Shown by:** [bilkent/life/hours.js](../../examples/bilkent/life/hours.js).
@@ -8851,6 +8853,20 @@ palms.at(2.5, 1); // two and a half seconds after it struck
 
 **Gives back:** `at` sets them `run` seconds after the strike (before it, less than 0), waving with `wind`, 0 to 1. They go down towards +z of the group.
 
+## People at prayer, a congregation, a class that bows together
+
+`restsInRite` of `motion/people/rites.js`. What a gathering does together, all at the same moment: the rounds of a prayer, a congregation that stands to sing and sits to hear, a class that bows. Each rite is a round of ways of holding oneself, so many seconds of each; who keeps it goes from one to the next by the ways between them, up over the feet and down onto the knees, with no jump. Everybody has the time from one clock, and is a breath early or late by a draw of their own.
+
+```js
+import { bindBody } from 'roamwright/geometry/bodies/skeleton.js';
+import { ritePose, restsInRite } from 'roamwright/motion/people/rites.js';
+
+const body = bindBody(),
+  now = { t: 40, own: 0.4, rest: 0, shift: 0 };
+ritePose(body, 'prostrations', 40, now); // forty seconds into it
+restsInRite('prostrations', 40); // whether one may join or leave without a jump just then
+```
+
 ## People round a fire who talk with one another, without a crowd or a film
 
 `settleToTalk` of `motion/people/fireside-talk.js`. People who sit in a round and talk: each looks from one to another, nods, and raises a hand when it is their turn. For figures that sit there already and do nothing else, as those far off round a camp's hearth; one that a crowd or a film moves has its own ways.
@@ -8895,7 +8911,7 @@ poseHands(body, 'prone', 'read', now);
 
 ## People who sit down, lie down and get up again
 
-`standsBefore` of `motion/people/settling-down.js`. Sitting down and getting up again: on a seat, on the ground or a step, onto the back, onto the front over hands and knees, against a wall. A body goes from how it stands to how it rests (pastimes.js) and back, its feet staying where they are until its weight is off them.
+`standsBefore` of `motion/people/settling-down.js`. Sitting down and getting up again: on a seat, on the ground or a step, back on the heels, onto the back, onto the front over hands and knees, against a wall. A body goes from how it stands to how it rests (pastimes.js) and back, its feet staying where they are until its weight is off them.
 
 ```js
 import { bindBody } from 'roamwright/geometry/bodies/skeleton.js';
@@ -8957,10 +8973,10 @@ clearings.clearOf(70, 0); // half way back to what covers the land
 
 ## Places for people to sit in a ring, on a step, on a wall, about a lawn
 
-`ringOf` of `motion/towns/place-spots.js`. Where people come to rest about a place, as groups of spots for `createPlacePeople`: a ring on a lawn or on a square, a row along a step, a wall or a kerb, the places round a bench that is told, people strewn over a lawn.
+`ringOf` of `motion/towns/place-spots.js`. Where people come to rest about a place, as groups of spots for `createPlacePeople`: a ring on a lawn or on a square, a row along a step, a wall or a kerb, the places round a bench that is told, people strewn over a lawn, rows that face one way on the floor of a hall.
 
 ```js
-import { onFlight, ringOf, rowAlong, seatsOf, strewn } from 'roamwright/motion/towns/place-spots.js';
+import { inRows, onFlight, ringOf, rowAlong, seatsOf, strewn } from 'roamwright/motion/towns/place-spots.js';
 
 const stays = [
   ringOf({ x: 4, z: 8, count: 4, wide: 0.9, rest: 'cross' }), // four on the grass
@@ -8968,6 +8984,7 @@ const stays = [
   ...rowAlong({ line: [[0, 0], [9, 0]], y: 0.48, perch: 0.48, rest: 'ground' }), // on a low wall, their feet on the ground
   ...onFlight({ from: [0, -4], to: [0, -7], y0: 0, y1: 1.5, steps: 10, width: 9, count: 5 }), // at the sides of a stair, where nobody walks
   ...strewn({ area: [[10, 10], [30, 10], [30, 30], [10, 30]], count: 8, seed: 3 }),
+  ...inRows({ x: 0, z: 40, yaw: 0, wide: 12, rows: 4, rest: 'heels' }), // side by side on a carpet, the front row the first to fill
 ];
 const seats = seatsOf(stays, { taken: 0.6, seed: 5 }); // or, of the same places, who is there all day, for `createOpenWalkers`
 ```

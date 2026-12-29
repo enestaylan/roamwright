@@ -1,6 +1,6 @@
 /**
  * Where people come to rest about a place, as groups of spots for `createPlacePeople`: a ring on a lawn or on a square, a row along a step, a wall or a kerb, the
- * places round a bench that is told, people strewn over a lawn.
+ * places round a bench that is told, people strewn over a lawn, rows that face one way on the floor of a hall.
  *
  * ```js
  * const stays = [
@@ -9,12 +9,14 @@
  *   ...rowAlong({ line: [[0, 0], [9, 0]], y: 0.48, perch: 0.48, rest: 'ground' }), // on a low wall, their feet on the ground
  *   ...onFlight({ from: [0, -4], to: [0, -7], y0: 0, y1: 1.5, steps: 10, width: 9, count: 5 }), // at the sides of a stair, where nobody walks
  *   ...strewn({ area: [[10, 10], [30, 10], [30, 30], [10, 30]], count: 8, seed: 3 }),
+ *   ...inRows({ x: 0, z: 40, yaw: 0, wide: 12, rows: 4, rest: 'heels' }), // side by side on a carpet, the front row the first to fill
  * ];
  * const seats = seatsOf(stays, { taken: 0.6, seed: 5 }); // or, of the same places, who is there all day, for `createOpenWalkers`
  * ```
  *
  * @level part
  * @need places for people to sit in a ring, on a step, on a wall, about a lawn
+ * @need rows of people who face one way on the floor: at prayer, at a class, before a stage in a park
  * @module
  */
 import { nearestSide } from '../../geometry/premises/level-faces.js';
@@ -38,6 +40,8 @@ const HIPS_AHEAD = 0.27, // metres before their spot whoever sits on the ground 
  * @property {number | [number, number][]} [hours=1] How often it is chosen by the hour, 0 to 1 (`shareAt`, place-hours.js).
  * @property {number[][]} [by] `[x, z]` they go by from the ways to it.
  * @property {boolean} [roofed=false] Whether it is dry there in the rain.
+ * @property {{ name: string, hours?: number | [number, number][] }} [rite] What all who rest here do together (people/rites.js), and when, where that is less than the `hours`: half of it or more.
+ * @property {number} [busy=1] How often it is chosen beside the others, whatever the hour.
  * @property {number} [door] The number of the door, one that `isOpen` at times, that they wait for there: a bus's.
  */
 
@@ -109,6 +113,41 @@ export function rowAlong({ line, y, perch = 0, apart = 0.62, between = 1.5, back
       at += between * lerp(0.6, 1.4, random());
     }
   } // prettier-ignore
+  return stays;
+}
+
+/**
+ * People in rows on a floor or a lawn who all face one way, in ones, twos and threes that sit side by side: a hall at prayer, a class on its mats, whoever sits before an open-air stage.
+ * The front rows fill first, from their middle.
+ *
+ * @param {object} o What a `Stay` has, and besides
+ * @param {number} o.x The middle of the front row. @param {number} o.z
+ * @param {number} [o.yaw=0] The way they face, radians, 0 to +z.
+ * @param {number} o.wide How long a row is, metres. @param {number} o.rows How many there are, each behind the one before.
+ * @param {number} [o.beside=0.72] Metres from one to the next. @param {number} [o.deep=1.2] And from row to row.
+ * @param {number} [o.fills=0.55] How much less often a row is chosen than the one before it, 0 to 1; 1: all as often, as where nobody minds.
+ * @param {number} [o.y] The height they rest on, metres; the ground's if left out.
+ * @param {number} [o.loose=0] How far one may be off their place, metres: on a lawn nobody sits in line.
+ * @param {number} [o.seed=0]
+ * @returns {Stay[]} One for each group, `busy` by its row.
+ */
+export function inRows({ x, z, yaw = 0, wide, rows, beside = 0.72, deep = 1.2, fills = 0.55, y, loose = 0, seed = 0, ...stay }) {
+  const random = mulberry32(seed + 7219),
+    [ux, uz, bx, bz] = [Math.cos(yaw), -Math.sin(yaw), -Math.sin(yaw), -Math.cos(yaw)], // along a row, and back from it
+    many = Math.max(1, Math.floor(wide / beside)),
+    off = () => (loose ? (random() * 2 - 1) * loose : 0),
+    stays = [];
+  for (let row = 0; row < rows; row++)
+    for (let n = 0; n < many; ) {
+      const size = Math.min(many - n, 1 + Math.floor(random() ** 1.4 * 3)),
+        middle = Math.abs(n + (size - many) / 2) / many, // 0 in the middle of the row to a half at its ends
+        spots = Array.from({ length: size }, (_, i) => {
+          const [along, back] = [(n + i - (many - 1) / 2) * beside + off(), row * deep + off()];
+          return { x: x + ux * along + bx * back, z: z + uz * along + bz * back, yaw, ...(y !== undefined && { y }) };
+        });
+      stays.push({ spots, busy: size * fills ** row * (1.5 - middle * (fills < 1 ? 1 : 0)), ...stay });
+      n += size;
+    }
   return stays;
 }
 

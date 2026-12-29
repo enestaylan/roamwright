@@ -9,6 +9,7 @@
 /** How a hand is held, for the right one: the way its thumb points and the way its back looks. */
 export const HELD = {
   flat: [[-0.96, 0, -0.28], [0, 1, 0]], // on a table, on a page, on a key
+  ahead: [[-0.98, 0, 0.2], [0, 1, 0]], // flat on the ground, the fingers ahead
   rests: [[-0.75, 0.1, -0.65], [0.1, 0.98, 0.1]], // laid down, the fingers across
   props: [[-0.75, 0, 0.6], [0, 1, 0]], // on the ground behind, the fingers outward
   under: [[0.96, 0.1, 0.24], [0.05, -0.86, 0.5]], // what lies on it is held from beneath, the thumb along its edge
@@ -53,6 +54,10 @@ export const HANDS = {
       right: { trunk: [-0.14, 1.19, 0.24], held: 'across' },
     },
   },
+  // at a rite: the right over the left before the body, on the knees of one who bows, flat on the ground beside the head
+  before: { upright: { left: { trunk: [0.03, 1.07, 0.17], held: 'across' }, right: { trunk: [0.01, 1.1, 0.2], held: 'across' } } },
+  onKnees: { bow: same({ place: [0.13, 0.52, 0.13], held: 'rests' }) },
+  beside: { low: same({ place: [0.2, 0.03, 0.75], held: 'ahead' }) },
   read: {
     // held up off the lap by its edges
     lap: { ...both('page'), onLap: 0.33, thing: { kind: 'bookInHand', lap: [0, 0.13, 0.03], tilt: 0.6 } },
