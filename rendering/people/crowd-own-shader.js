@@ -18,15 +18,18 @@ const SHOWN = `((int(aPalette) >> ${PAINT_AT}) & 255)`, // how much of their ski
   FULL_HAIR = Math.round(HAIR_FAR * TAG_STEPS), // a point's tag as a crowd carries it, in whole steps
   NO_HAIR = Math.round(HAIR_THIN * TAG_STEPS),
   SKIN_SHADE = 0.7, // the skin at the root of the hair lies in its shadow
+  SKIN_LIT = '1.0', // and in none where the hair has run out
   CUFF_AT = ELBOW_AT - FOREARM + 0.02; // the skin above a wrist, where an arm has come back to the hand that ends it, which no breadth moves
 
 /**
  * Declares `crowdSlot()`, the palette's slot of a point; `crowdShort()`, how short its hair is; `crowdWorn()`, whether this person wears it; and `crowdDye(vec3)`, its colour. Needs
  * `aPalette`, `crowdTexel` and `uCrowdPose` (crowd-skinning.js).
  * @param {number} paletteOffset Where a person's colours start in its row.
+ * @param {boolean} [softHairline=false] Whether the skin is lighter the less hair is over it, up to its own colour where that has run out; else it is as dark as
+ *   under full hair until there, and an edge is seen.
  * @returns {string}
  */
-export const ownColours = paletteOffset => `/* glsl */
+export const ownColours = (paletteOffset, softHairline = false) => `/* glsl */
     vec4 crowdOwn() { return texelFetch(uCrowdPose, crowdTexel(${paletteOffset + OWN_AT / 4}, int(aCrowdRows.y)), 0); }
     int crowdSlot() { return int(aPalette) & 7; }
     float crowdShort() { return crowdSlot() == ${PAINTED_SKIN} ? 0.0 : float(${SHOWN}) / 255.0; }
@@ -52,8 +55,9 @@ export const ownColours = paletteOffset => `/* glsl */
     // hair that thins out shows the skin it grows from
     vec3 crowdThinned(vec3 colour, float tag) {
       if (crowdSlot() != 3 || tag <= ${FULL_HAIR}.0 || tag > ${NO_HAIR}.0) return colour;
-      vec3 skin = ${SKIN_SHADE} * texelFetch(uCrowdPose, crowdTexel(${paletteOffset} + 1, int(aCrowdRows.y)), 0).rgb;
-      return mix(colour, skin, (tag - ${FULL_HAIR}.0) / ${NO_HAIR - FULL_HAIR}.0);
+      float bare = (tag - ${FULL_HAIR}.0) / ${NO_HAIR - FULL_HAIR}.0;
+      vec3 skin = ${softHairline ? `mix(${SKIN_SHADE}, ${SKIN_LIT}, bare)` : SKIN_SHADE} * texelFetch(uCrowdPose, crowdTexel(${paletteOffset} + 1, int(aCrowdRows.y)), 0).rgb;
+      return mix(colour, skin, bare);
     }
     // road dust and wear, from the hem up
     vec3 crowdDust(vec3 colour, float height) {

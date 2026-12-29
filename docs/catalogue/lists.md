@@ -397,16 +397,14 @@ In `createWorld`, each by its name: `false` for none, an object of these options
 
 `createVisitorBird` of `rendering/animals/visitor-bird.js`.
 
-| Option     | What it is                                                                                                               |
-| ---------- | ------------------------------------------------------------------------------------------------------------------------ |
-| `kind`     | What bird: a name of bird-breeds.js, a world's own, or a row like one. `eagle` is the golden eagle, `bonelli` Bonelli's. |
-| `look`     | Its own colours over its kind's.                                                                                         |
-| `size`     | How many times as large as its kind it is: small, for it stands near the eye and shows only what one is.                 |
-| `material` | A material for skinned figures that reads the corners' colours; `featherMaterial` if not given.                          |
-| `eye`      | Changes to `FOLLOWING_EYE`: how far behind, how high.                                                                    |
-| `flight`   | Changes to `STEERED_FLIGHT`.                                                                                             |
-| `onStroke` | Told of each stroke of its wings, 0 to 1: how hard.                                                                      |
-| `onCall`   | Told when it calls, which is seldom.                                                                                     |
+| Option     | What it is                                                                                                                                                  |
+| ---------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `kind`     | What bird: a name of bird-breeds.js, a world's own, or a row like one. `eagle` is the golden eagle, `bonelli` Bonelli's.                                    |
+| `look`     | Its own colours over its kind's.                                                                                                                            |
+| `size`     | How many times as large as its kind it is made, at as many times its distance: the picture of it is the same, and small it is in no wall one stands before. |
+| `material` | A material for skinned figures that reads the corners' colours; `featherMaterial` if not given.                                                             |
+| `worn`     | Changes to `WORN_BIRD`: how much of it is seen.                                                                                                             |
+| `onCall`   | Told when it calls, which is seldom.                                                                                                                        |
 
 ### views
 

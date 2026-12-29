@@ -1,6 +1,6 @@
 /**
- * What a visitor turns by a key or a button: flying or walking, day or night. Each knows when it may not be turned and says why in a few
- * words, and shows on its button how it stands.
+ * What a visitor turns by a key or a button: flying or walking, day or night, the numbers, the sound, the whole screen. Each knows when it may
+ * not be turned and says why in a few words, and shows on its button how it stands.
  *
  * ```js
  * const day = createDaySwitch({ hourOf: () => 0.5, turnTo: hour => console.log(hour), tell: words => console.log(words) });
@@ -8,7 +8,7 @@
  * ```
  *
  * @level page
- * @need a key and a button for flying or walking, and for day or night
+ * @need a key and a button for flying or walking, for day or night, for the numbers, the sound and the whole screen
  * @module
  */
 
@@ -121,4 +121,65 @@ export function createDaySwitch({ hourOf, turnTo, fixed = () => false, tell = ()
   button?.addEventListener('click', toggle);
   show();
   return { toggle, show };
+}
+
+/**
+ * Makes the switch of a box that is shown or hidden, as the numbers of how the page runs.
+ *
+ * @param {object} options
+ * @param {HTMLElement} options.box Hidden and shown.
+ * @param {HTMLElement | null} [options.button] It has the class `on` while the box is shown.
+ * @param {(isShown: boolean) => void} [options.onTurn] Told each time.
+ * @returns {{ toggle: () => void, isShown: () => boolean }}
+ */
+export function createBoxSwitch({ box, button = null, onTurn = () => {} }) {
+  let isShown = false;
+  function toggle() {
+    isShown = !isShown;
+    box.hidden = !isShown;
+    button?.classList.toggle('on', isShown);
+    onTurn(isShown);
+  }
+  button?.addEventListener('click', toggle);
+  return { toggle, isShown: () => isShown };
+}
+
+/**
+ * Makes the switch of the sound.
+ *
+ * @param {object} options
+ * @param {{ readonly muted: boolean, mute: (on: boolean) => void }} options.sound A `createWorldSound`, or the world's own.
+ * @param {HTMLElement | null} [options.button] It has the class `muted` while nothing is heard.
+ * @returns {{ toggle: () => void }}
+ */
+export function createSoundSwitch({ sound, button = null }) {
+  const show = () => button?.classList.toggle('muted', sound.muted);
+  function toggle() {
+    sound.mute(!sound.muted);
+    show();
+  }
+  button?.addEventListener('click', toggle);
+  show();
+  return { toggle };
+}
+
+/** What {@link createScreenSwitch} tells the visitor, to be replaced by a world's own. */
+export const SCREEN_SWITCH_WORDS = Object.freeze({ none: 'Full screen is not available in this browser.' });
+
+/**
+ * Makes the switch that fills the screen with the world.
+ *
+ * @param {object} options
+ * @param {{ toggleFullScreen: (onFail: () => void) => void }} options.frame A `createStageFrame`.
+ * @param {(words: string) => void} [options.tell] Shows a line to the visitor.
+ * @param {HTMLElement | null} [options.button] It has the class `on` while the world fills the screen.
+ * @param {Partial<typeof SCREEN_SWITCH_WORDS>} [options.words]
+ * @returns {{ toggle: () => void, show: (isFull: boolean) => void }} `show` is for the frame's `onFullScreenChange`, since the browser leaves the
+ *   full screen by itself too.
+ */
+export function createScreenSwitch({ frame, tell = () => {}, button = null, words = {} }) {
+  const say = { ...SCREEN_SWITCH_WORDS, ...words },
+    toggle = () => frame.toggleFullScreen(() => tell(say.none));
+  button?.addEventListener('click', toggle);
+  return { toggle, show: isFull => void button?.classList.toggle('on', isFull) };
 }

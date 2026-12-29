@@ -373,7 +373,7 @@ export function createCrowdUpdater({
       if (member.lod && (member.lays || member.bag)) things?.show(member, place);
       batch.rows.array[batch.count * 2] = poseRow;
       batch.rows.array[batch.count * 2 + 1] = member.row;
-      if (nearHeads && !variant.ownParts && member.lod === NEAREST && inCamera && !press && !member.fall)
+      if (nearHeads && !variant.ownParts && member.lod && inCamera && !press && !member.fall)
         // (as near as the lens shows them)
         nearHeads.consider(
           member,
@@ -383,6 +383,7 @@ export function createCrowdUpdater({
           minds(variant, focus, speed),
           batch.mesh.instanceMatrix.array,
           batch.count * 16,
+          member.lod === NEAREST,
         );
       batch.count++;
       boundCrowdBatch(batch, x, y, z, radius, 2.2 * scale);

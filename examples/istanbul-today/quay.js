@@ -14,7 +14,9 @@ import { buildStreetCart } from 'roamwright/geometry/towns/street-cart.js';
 import { zigzagOver } from 'roamwright/geometry/towns/street-garlands.js';
 import { trackLine } from 'roamwright/geometry/towns/tram-line.js';
 import { FERRY_FORMS } from 'roamwright/geometry/vehicles/ferry.js';
-import { sellingBoat, sellingFolk, sellingGlows } from 'roamwright/geometry/vehicles/selling-boat.js';
+import { beforeHer, sellingBoat, sellingFolk, sellingGlows, sellingQueue } from 'roamwright/geometry/vehicles/selling-boat.js';
+import { waitingLine } from 'roamwright/geometry/towns/who-waits.js';
+import { boatsOnLine } from 'roamwright/motion/ships/ferry-run.js';
 import { boatsAlong } from 'roamwright/rendering/vehicles/moored-boats.js';
 import { BRIDGES } from '../galata-ground/map.js';
 import { CAUSEWAY, LEVELS, QUAY_LINE, byBridge } from './karakoy.js';
@@ -133,14 +135,21 @@ function asPlace([x, z]) {
 }
 const beside = offLanding(0, GAP + LANDING.form.width + 0.35 + FERRY_FORMS.harbour.beam / 2);
 // The steamers go at ten knots and more, the launches at nine, and leave white water behind them.
-const STEAMING = { pace: 6.2 },
-  CROSSING = { pace: 5, sweep: 40 };
-/** From where to where the ferries go: those of Karaköy lie at its hall, the launches along the mole and the quay. */
+const STEAMING = { pace: 6.2, aside: 16 },
+  CROSSING = { pace: 5, sweep: 40, aside: 9 };
+const LINES = {
+  // from Karaköy's hall and from Eminönü down to the strait, and over the Horn on either side of the bridge
+  hall: { from: asPlace(beside), to: { x: 1600, z: 1100 }, stream: [ax, az], run: STEAMING, form: 'harbour' },
+  south: { from: { x: 250, z: 877 }, to: { x: 1700, z: 850 }, stream: [0.99, -0.08], run: STEAMING, form: 'harbour' },
+  horn: { from: { x: -228, z: 410.4 }, to: { x: -377, z: 650 }, stream: [1, 0], run: CROSSING, form: 'launch' },
+  mole: { from: { x: 236.4, z: 485 }, to: { x: 150, z: 880 }, stream: [0.234, 0.972], run: { ...CROSSING, sweep: 90 }, form: 'launch' },
+};
+/** From where to where the ferries go and how far ahead of the clock each is: those of Karaköy lie at its hall, the launches along the mole and the quay. */
 export const FERRY_LINES = [
-  { from: asPlace(beside), to: { x: 1600, z: 1200 }, stream: [ax, az], run: STEAMING, form: 'harbour', late: 5 },
-  { from: { x: 250, z: 877 }, to: { x: 1750, z: 640 }, stream: [0.99, -0.08], run: STEAMING, form: 'harbour', late: 160 },
-  { from: { x: -228, z: 410.4 }, to: { x: -377, z: 650 }, stream: [1, 0], run: CROSSING, form: 'launch', late: 20 },
-  { from: { x: 236.4, z: 485 }, to: { x: 150, z: 880 }, stream: [0.234, 0.972], run: { ...CROSSING, sweep: 90 }, form: 'launch', late: 60 },
+  ...boatsOnLine(LINES.hall, { boats: 2, late: 5 }),
+  ...boatsOnLine(LINES.south, { late: 150, inStep: LINES.hall }),
+  ...boatsOnLine(LINES.horn, { boats: 2, late: 20 }),
+  ...boatsOnLine(LINES.mole, { late: 120, inStep: LINES.hall }),
 ];
 
 // ── The boats ──
@@ -226,6 +235,11 @@ export const quayThings = [
     },
     ...{ yaw: hash(i, 83), pick: hash(i, 84) },
   })),
+  // and beside each boat that cooks, for who eats there
+  ...COOK_BOATS.flatMap(
+    (boat, b) =>
+    [[2.4, -4.6], [4.2, -3.6], [4, -6], [2.2, -6.6], [5.9, -4.9]].map(([out, ahead], i) => ({ ...STOOL_TABLE, ...beforeHer(boat, out, ahead), colour: STOOLS[(i + b) % 3], yaw: hash(i, 85, b), pick: hash(i, 86, b) })), // prettier-ignore
+  ),
   ...[-29.6, -24.4, -19.2].map((x, i) => ({
     kind: 'parasol',
     x,
@@ -280,20 +294,9 @@ export const quayThings = [
   ...GROVE.map(([x, z], i) => ({ kind: 'bench', x: x + 1.6, z: z + 1.4, yaw: hash(i, 141) * 6.3 })),
   ...[[78, 398], [90, 380]].map(([x, z]) => ({ kind: 'bin', x, z })), // prettier-ignore
 ];
+const BULBS = [[[-76, 411], [-38, 410.6]], [[-33, 411.4], [-13, 411.2]]]; // prettier-ignore
 /** Strings of bulbs in a zigzag over the fish stalls and the low tables, on posts, for `buildGarland`. */
-export const quayGarlands = [
-  [
-    [-76, 411],
-    [-38, 410.6],
-  ],
-  [
-    [-33, 411.4],
-    [-13, 411.2],
-  ],
-].flatMap(line =>
-  // prettier-ignore
-  zigzagOver({ line, wide: 8, y: LEVELS.quay, more: { every: 0.75 } }),
-);
+export const quayGarlands = BULBS.flatMap(line => zigzagOver({ line, wide: 8, y: LEVELS.quay, more: { every: 0.75 } }));
 /** Trees on the square and before the hall. */
 export const quayTrees = TREES.map((at, i) => ({ ...asPlace(at), species: ['plane', 'plane', 'locust', 'plane', 'heaven'][i % 5] }));
 
@@ -339,7 +342,10 @@ export const quayStaying = heightAt => [
   }),
   ...STALLS.map(({ x, z, yaw }) => ({ x: x + 0.3, z: z - 1.05, yaw, role: 'sell', home: 1 })),
   // two behind the counter of each boat, and on the quay those who wait for theirs or eat it standing
-  ...COOK_BOATS.flatMap(boat => sellingFolk(boat)),
+  ...COOK_BOATS.flatMap(boat => [
+    ...sellingFolk(boat),
+    ...waitingLine(sellingQueue(boat), { count: 8, apart: 0.8, wander: 0.45, pairs: 0.3, thins: 0.5, talking: 0.2, seed: boat.seed }),
+  ]),
   // who looks at the fish, and who eats at the low tables
   ...STALLS.flatMap(({ x, z, yaw }, i) =>
     [-0.8, 0.1, 0.9].slice(i % 2).map((aside, k) => ({

@@ -326,6 +326,23 @@ const page = createGraphPage({
 page.choose('lantern');
 ```
 
+## A house, a camp or a bridge that stands only at some chapters of a story, with its fires, floors, walls and people
+
+`keepToStory` of `runtime/films/story-stand.js`. What of a place comes and goes with its story. The moment a place shows is that of the film being played there, and none in the free world, which holds the whole story at once (`story-time.js`); what has an era is shown, lit, walked on and in the way only while it stands.
+
+```js
+import { keepToStory } from 'roamwright/runtime/films/story-stand.js';
+
+const heard = { begin: [], end: [] },
+  films = { onBegin: act => heard.begin.push(act), onEnd: act => heard.end.push(act) },
+  bridge = { visible: true };
+keepToStory({ era: { until: { book: 1, chapter: 9 } }, films, group: bridge }); // it burns in the ninth chapter
+heard.begin.forEach(act => act({ id: 'the-ford', book: 1, chapter: 12 }));
+console.log(bridge.visible); // false
+heard.end.forEach(act => act({ id: 'the-ford' }));
+console.log(bridge.visible); // true
+```
+
 ## A journey that ends face to face with someone, wherever they stand
 
 `beforeSomeone` of `runtime/visitor/before-someone.js`. A visitor taken to someone: the spot a few paces before them, and, once there, the look at them, from the air where they stand on a roof or a ledge that nobody can walk to.
@@ -358,11 +375,11 @@ const journey = journeys.take('haven', 40, -20); // on the page that comes after
 if (journey?.aim) journeys.arrive(journey.aim);
 ```
 
-**Gives back:** `arrive` gives back what its kind's act returned: a promise, where the place is not ready until it is kept.
+**Gives back:** `arrive` gives back what its kind's act returned: a promise, where the place is not ready until it is kept. `isFor` says whether a journey of that aim is still on its way, so that a page fetches ahead what its end will need.
 
-## A key and a button for flying or walking, and for day or night
+## A key and a button for flying or walking, for day or night, for the numbers, the sound and the whole screen
 
-`createDaySwitch` of `runtime/visitor/visitor-switches.js`. What a visitor turns by a key or a button: flying or walking, day or night. Each knows when it may not be turned and says why in a few words, and shows on its button how it stands.
+`createDaySwitch` of `runtime/visitor/visitor-switches.js`. What a visitor turns by a key or a button: flying or walking, day or night, the numbers, the sound, the whole screen. Each knows when it may not be turned and says why in a few words, and shows on its button how it stands.
 
 ```js
 import { createDaySwitch } from 'roamwright/runtime/visitor/visitor-switches.js';
@@ -1584,17 +1601,34 @@ console.log(grids.hasKept('heights')); // false on a first visit: work them out,
 
 ## Small birds and people that see the visitor as a bird of prey
 
-`birdIn` of `rendering/world/world-flyer.js`. The bird a world's visitor is while they fly: its wings and its call are heard in the world's own sound, whoever is near sees it, and the page tells its keys.
+`birdIn` of `rendering/world/world-flyer.js`. The bird a world's visitor is while they fly: its call is heard in the world's own sound, and whoever is near sees it.
 
 ```js
 import { birdIn, flyerIn } from 'roamwright/rendering/world/world-flyer.js';
 
 const world = { sound: null, bird: null, visitor: null };
-birdIn(world, about => about, { parent: 'group' })({ eyeHeight: 1.7 }).parent; // 'group': what `createVisitorBird` would be given
+birdIn(world, about => about, { parent: 'group' })({ input: { fly: true } }).parent; // 'group': what `createVisitorBird` would be given
 flyerIn(world); // null: nobody flies
 ```
 
 **Gives back:** The `bird` of `createWalkAndFly`. **Shown by:** [istanbul-1580/life.js](../../examples/istanbul-1580/life.js), [istanbul-today/life.js](../../examples/istanbul-today/life.js).
+
+## Something that the next page of the tab, or this one loaded again, still knows
+
+`createTabNote` of `runtime/pages/tab-note.js`. One thing a page keeps for its tab: for the page that comes after it, or for itself when it is loaded again. It is gone with the tab, and a browser that refuses storage only means that nothing was kept.
+
+```js
+import { createTabNote } from 'roamwright/runtime/pages/tab-note.js';
+
+const kept = new Map(),
+  store = { getItem: key => kept.get(key) ?? null, setItem: (key, text) => kept.set(key, text), removeItem: key => kept.delete(key) },
+  sought = createTabNote({ key: 'haven:sought', getStorage: () => store });
+sought.keep({ name: 'the mill', room: 'loft' }); // before the page is left
+console.log(sought.take(({ room }) => room === 'cellar')); // null: it is for another room, and stays
+console.log(sought.take(({ room }) => room === 'loft').name, sought.read()); // the mill null
+```
+
+**Gives back:** `keep` keeps what JSON can write, in the stead of what was there; `read` gives it and leaves it; `take` gives it and forgets it, but leaves what is not meant for the asker; `drop` forgets it.
 
 ## The browser's Back closing a panel instead of leaving the world
 

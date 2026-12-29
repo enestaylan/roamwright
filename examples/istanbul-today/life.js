@@ -31,10 +31,10 @@ const BEASTS = [
 
 /**
  * @param {object} o What `createWorld` made (`world`), the town's `uniforms` and its windows' (`glassUniforms`), its `water`, the workers' `pool` and the numbers of the ground's `streets`,
- *   the `fittings` of the town as it is planned, `houseAt`, which house stands at a place, and the `seed` of who goes where.
+ *   the `fittings` of the town as it is planned, its `houses`, `houseAt`, which house stands at a place, and the `seed` of who goes where.
  * @returns {{ update: (seconds: number, dt: number) => boolean, raised: () => number, ferries: object[], traffic: object }} `update` once a frame gives whether all of them are there, `raised` how much of them, 0 to 1; the others for their sounds.
  */
-export function bringLife({ world, uniforms, glassUniforms, water, pool, streets, fittings, houseAt, seed }) {
+export function bringLife({ world, uniforms, glassUniforms, water, pool, streets, fittings, houses, houseAt, seed }) {
   const { worldGroup: group, scene, renderer, camera, sky, ground } = world,
     random = mulberry32(seed),
     drawn = { group, uniforms, scene, renderer, camera },
@@ -47,7 +47,7 @@ export function bringLife({ world, uniforms, glassUniforms, water, pool, streets
       [...boats.smoke, ...quayGrills()].map(([x, y, z]) => ({ x, y, z, ...SMOKE })),
       { uniforms, wind: [0.5, -0.25] },
     ),
-    fly = letBirdsFly({ group, camera, random, heightAt: ground, ferries, feared: () => flyerIn(world) }),
+    fly = letBirdsFly({ group, camera, random, heightAt: ground, ferries, houses, feared: () => flyerIn(world) }),
     road = createLineRoad({ ...drawn, lines: LANES, rails: RAILS, heightAt: ground, seed, glassUniforms, pool });
   group.add(smoke.mesh);
   let life = null;

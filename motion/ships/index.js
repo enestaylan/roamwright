@@ -4,4 +4,4 @@ export { hullPeriods, hullDimensions } from './hull-hydrostatics.js';
 export { createWaterRide } from './water-ride.js';
 export { solveHullMotion } from './vessel-motion.js';
 export { createShipHanging } from './ship-hanging.js';
-export { createFerryRun } from './ferry-run.js';
+export { boatsOnLine, createFerryRun } from './ferry-run.js';

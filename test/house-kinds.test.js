@@ -184,7 +184,14 @@ test('a part of a world’s own that knows nothing of houses stands in one, and 
     house = { ...at, ...COLORS, form: 'lighthouse', w: 5, d: 5, h: 6 };
   assert.ok(Math.abs(boxOf(kit.housesFromSpecs([house]).kits).high[1] - (at.y + 16.5)) < 0.01);
   const block = blocksOf(house, kit).at(-1);
-  for (const [found, right] of [[block.y, at.y + 14], [block.high, 2.5], [block.wide, 1], [block.x, at.x], [block.color[0], 0.5]]) // prettier-ignore
+  for (const [found, right] of [
+    [block.y, at.y + 14],
+    [block.high, 2.5],
+    [block.wide, 1],
+    [block.x, at.x],
+    [block.color[0], 0.5],
+  ])
+    // prettier-ignore
     assert.ok(Math.abs(found - right) < 0.02, `${found} for ${right}`);
 });
 

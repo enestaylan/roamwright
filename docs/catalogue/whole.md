@@ -32,7 +32,7 @@ scene.add(captive.group);
 `sellingBoat` of `geometry/vehicles/selling-boat.js`. Boats that lie at a quay and sell from their decks: a broad hull with a counter towards the land, a roof over it and strings of bulbs from bow to stern. One that fries fish, one heaped with fruit, one with flowers; any goods, colours and name. A row of `sellingBoat` is one of `createMooredBoats`.
 
 ```js
-import { SELLING_BOATS, sellingBoat, sellingFolk, sellingGlows } from 'roamwright/geometry/vehicles/selling-boat.js';
+import { SELLING_BOATS, sellingBoat, sellingFolk, sellingGlows, sellingQueue } from 'roamwright/geometry/vehicles/selling-boat.js';
 
 const quay = [[0, 0], [60, 4]]; // its edge, the water to the right of it
 const boats = [
@@ -41,7 +41,8 @@ const boats = [
   sellingBoat({ ...SELLING_BOATS.flowers, long: 6 }, { on: quay, at: 40, paint: 0x8a3a5a }),
 ];
 const glows = boats.flatMap(boat => sellingGlows(boat)); // her light on the paving, for `lightStreets`
-const folk = boats.flatMap(boat => sellingFolk(boat, { buyers: 5 })); // who sells and who waits, for `createStreetLife`'s `stayers`
+const folk = boats.flatMap(boat => sellingFolk(boat, { buyers: 5 })); // who sells, who is served and who eats, for `createStreetLife`'s `stayers`
+const queues = boats.map(boat => sellingQueue(boat)); // the lines of who queues, for `waitingLine` (geometry/towns/who-waits.js)
 ```
 
 **Shown by:** [istanbul-today/quay.js](../../examples/istanbul-today/quay.js).
@@ -1308,6 +1309,20 @@ scene.add(beds.mesh);
 
 **Gives back:** `count` plants. **Ends:** `dispose()`. **Shown by:** [bilkent/world.js](../../examples/bilkent/world.js).
 
+## Gulls, pigeons or crows that stand on the roofs of a town
+
+`perchesOnRoofs` of `geometry/towns/roof-perches.js`. Where birds stand on the roofs of a town: along the edge of a flat one, on the ridge and the chimneys of a pitched one, as places for the `perches` of `createBirdFlock` (rendering/animals/bird-flock.js). Worker-safe.
+
+```js
+import { perchesOnRoofs } from 'roamwright/geometry/towns/roof-perches.js';
+
+const house = { footprint: [[0, 0], [12, 0], [12, -14], [0, -14]], height: 13, seed: 7, style: { like: 'apartment', roof: 'hip' } },
+  places = perchesOnRoofs([house], { often: 1, together: 4 });
+console.log(places.length, places.every(({ y }) => y > 13)); // 4 true: on the ridge
+```
+
+**Gives back:** Metres in the world, and the way each looks, radians from +z towards +x: most out over the street. **Shown by:** [istanbul-today/birds.js](../../examples/istanbul-today/birds.js).
+
 ## How high a creature of my own stands in a film, how far it is seen and how fast it goes
 
 `statureOf` of `motion/bodies/cast-kinds.js`. What a cast has to know of a kind of creature to place it, move it and draw it: how high it stands, from how far it is seen, what shade it throws, how fast it goes. All of it is words of the kind's one row, beside those its body is made from, so a creature told once stands in a film, is seen, shaded and paced there with nothing said again. Its body and its motions are fetched when one of it is first wanted (rendering/animals/cast-creatures.js).
@@ -1713,6 +1728,24 @@ looks[place][1].gear; // ['torch']
 ```
 
 **Gives back:** `looks` is the table, a seed after the look of each that joined it; `dress` gives what a crowd is dressed by, and is asked before a crowd's rows are planned. A crowd with a `uniform` wears the looks of the people so named, and stays its own people in the words of its row's `look`. Of the looks named in `without` nobody in it is given one by chance; whose row names one has it still.
+
+## The pitched roofs and chimneys of a town that nobody flies through
+
+`solidsOfHouse` of `geometry/towns/city-solids.js`. The houses of a town of today as they stop who flies: their walls up to the eaves, and over them every slope, chimney, parapet, dormer and tank as one plain shape, told by the same roof builders that draw them. A dozen shapes to a house, no triangle among them. Worker-safe.
+
+```js
+import { addHouses } from 'roamwright/motion/solids/house-solids.js';
+import { createSpaces } from 'roamwright/motion/solids/spaces.js';
+import { standingHouse } from 'roamwright/geometry/towns/city-solids.js';
+
+const spaces = createSpaces({ id: 'town', flyable: true, ground: () => 0, bound: 200 }),
+  footprint = [[0, 0], [12, 0], [12, -14], [0, -14]],
+  house = { footprint, height: 13, seed: 7, style: { like: 'apartment', roof: 'hip' } };
+addHouses(spaces, [standingHouse(house)]); // worked out when somebody first comes near; `solidsOfHouse(house)` tells it at once
+console.log(spaces.overhead.ground(6, -7, 40) > 13); // true: the ridge, over the walls
+```
+
+**Gives back:** Its parts one over another, for `addHouses`: the outline of each, the foot and the top of its walls in the world, and `over`: what stands on them, for `solidUnder`. **Shown by:** [istanbul-today/world.js](../../examples/istanbul-today/world.js).
 
 ## The severed head of a person of my own
 

@@ -4,7 +4,7 @@ import { roomOf } from 'roamwright/geometry/props/spread.js';
 import { planBackYards } from 'roamwright/geometry/towns/back-yards.js';
 import { planBeforeDoors, planDoorLanterns } from 'roamwright/geometry/towns/before-doors.js';
 import { planCloseRows } from 'roamwright/geometry/towns/close-rows.js';
-import { nearestOnLine } from 'roamwright/geometry/ground/path-field.js';
+import { nearestOnLine } from 'roamwright/math/plane/along-line.js';
 import { nearestOnRoads } from 'roamwright/geometry/towns/home-rows.js';
 import { TOWER } from '../galata-ground/tower.js';
 import { isInTown, outsideWall, shoreAt } from './ground.js';
