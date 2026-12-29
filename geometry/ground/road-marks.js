@@ -25,8 +25,16 @@ import { stretchCrossing } from '../../math/plane/polygon.js';
 import { stretchesOf } from './area-edges.js';
 import { luminanceOf, SRGB2LIN } from '../../math/numbers/color.js';
 
-/** What a mark is where its row does not say: white paint, well trodden. */
+/** What a mark is where its row does not say: white paint, well trodden. `under` is how bright the road shows where the paint is worn off, 0 to 1; as a new, dark one unless given. */
 export const ROAD_MARK = Object.freeze({ surface: 'marking', colour: 0xe4e2da, wear: 0.35, width: 0.12 });
+
+/**
+ * What the surface `marking` takes as its seed for the road that shows through it.
+ *
+ * @param {number} under How bright that road is, 0 to 1, linear.
+ * @returns {number} 1 to 250.
+ */
+export const markSeed = under => Math.max(1, Math.min(250, Math.round(under * 250)));
 
 const PLATE = { inset: 0.45, deep: 0.6, wide: 1.5, colour: 0xd9a520, surface: 'tactile', wear: 0.5, seed: 0 },
   APRON = { surface: 'concrete', colour: 0xbcb8b1, group: 'paving' },
@@ -44,10 +52,9 @@ const PLATE = { inset: 0.45, deep: 0.6, wide: 1.5, colour: 0xd9a520, surface: 't
  * @property {{ high: number, deep: number, panel?: number, alternate?: number }} [hump] A raised strip between two points across the road. Metres high and deep,
  *   including round ends. With `alternate`, every second panel (about `panel` metres, default 0.5) has this colour.
  * @property {Partial<typeof PLATE> & { rise?: number, group?: string }} [plates] The studded plates beyond both its ends, which are felt underfoot, `inset` metres from the kerb; `rise` and `group` are the pavement's, on which they lie.
- * @property {number} [roadColour] Asphalt beneath the paint, sRGB. Worn markings reveal its brightness. Omit for dark asphalt.
  * @property {number} [seed] Pattern of the surface. For `tactile`, zero gives studs and 1 to 8 gives that many ribs to a tile, along the line.
  * @property {boolean} [follows] Turn the pattern with the line. On by default for tactile strips.
- * @property {string} [surface] @property {number} [colour] sRGB. @property {number} [wear] @property {number} [y] The height they lie at, where the road under them has one of its own. @property {number} [rise] Or how much higher than the land, as the road has it.
+ * @property {string} [surface] @property {number} [colour] sRGB. @property {number} [wear] @property {number} [under] As {@link ROAD_MARK}'s. @property {number} [y] The height they lie at, where the road under them has one of its own. @property {number} [rise] Or how much higher than the land, as the road has it.
  */
 
 /**
@@ -61,10 +68,13 @@ export function acrossRoad({ x, z, aside: [ax, az] }, width, ahead = 0) {
   return [-width / 2, width / 2].map(d => [x + ax * d + az * ahead, z + az * d - ax * ahead]);
 }
 
-// One byte on a painted face holds the lightness of the exposed asphalt. Leave zero for the standard dark mix.
-function asphaltSeed(colour) {
-  const light = luminanceOf({ r: SRGB2LIN[(colour >> 16) & 255], g: SRGB2LIN[(colour >> 8) & 255], b: SRGB2LIN[colour & 255] });
-  return 1 + Math.round(254 * light);
+/**
+ * Match the asphalt exposed under worn paint to a road colour.
+ * @param {number} colour Road colour in sRGB, for example 0xa4a5a3.
+ * @returns {number} Linear brightness for `under` on lines, symbols and parking bays.
+ */
+export function roadBrightness(colour) {
+  return luminanceOf({ r: SRGB2LIN[(colour >> 16) & 255], g: SRGB2LIN[(colour >> 8) & 255], b: SRGB2LIN[colour & 255] });
 }
 
 // The point so many metres along a line, and the way it runs there.
@@ -255,9 +265,10 @@ function onOffset(line, own, distance) {
 export function roadMarks(rows) {
   return rows.flatMap(
     ({ line, at = [0], width = ROAD_MARK.width, dash = null, ends = [0, 0], gaps = [], bars, plates, hump, rise, ...more }) => {
-      const { surface, colour, wear, y, roadColour, seed, follows = surface === 'tactile' } = { ...ROAD_MARK, ...more },
+      const { surface, colour, wear, y, under, seed, follows = surface === 'tactile' } = { ...ROAD_MARK, ...more },
         look = { surface, colour, wear, group: 'marks', ...(y !== undefined && { y }), ...(rise !== undefined && { rise }) };
-      if (surface === 'marking' && roadColour !== undefined) look.seed = asphaltSeed(roadColour);
+      if (surface === 'marking' && under !== undefined) look.seed = markSeed(under);
+      if (!hump) look.edge = false;
       if (hump) return speedHump(line, hump, look);
       if (bars) return crossing({ line, bars, plates }, look);
       const breaks = gaps.slice().sort((a, b) => a[0] - b[0]);

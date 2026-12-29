@@ -1,6 +1,6 @@
 /**
- * What lies on paving that people use: leaves under the trees and blown together along kerbs and steps, chewing gum trodden flat, cigarette ends, a ticket or
- * a cup, and the stains of years, darker where things drip and stand. Numbers for two meshes; `createStrewnPaving` (rendering/land/strewn-paving.js) draws them.
+ * What lies on paving that people use: leaves under the trees and blown together along kerbs and steps, weeds that came up in the joints there, chewing gum trodden flat, cigarette
+ * ends, a ticket or a cup, and the stains of years, darker where things drip and stand. Numbers for two meshes; `createStrewnPaving` (rendering/land/strewn-paving.js) draws them.
  *
  * ```js
  * import { strewPaving } from 'roamwright/geometry/ground/strewn-paving.js';
@@ -9,12 +9,13 @@
  *   groundAt: () => 0,
  *   leaves: [{ x: 4, z: 2, reach: 5, count: 200, colours: [0x7a3325, 0x9a5a2c] }], // under a tree
  *   kerbs: [{ line: [[-20, 9], [20, 9]], each: 6, reach: 0.5 }], // leaves blown against it, so many a metre
+ *   weeds: [{ line: [[-20, 9], [20, 9]], each: 0.3 }], // and what grows at its foot
  *   trodden: [{ points: [[-20, -9], [20, -9], [20, 9], [-20, 9]], gum: 0.5, ends: 0.05, papers: 0.004, stains: 0.03 }], // so many a square metre
  * });
  * ```
  *
  * @level part
- * @need fallen leaves, chewing gum, cigarette ends, scraps and stains on a square, a pavement or a platform
+ * @need fallen leaves, weeds in the joints of a kerb, chewing gum, cigarette ends, scraps and stains on a square, a pavement or a platform
  * @module
  */
 import { mulberry32 } from '../../math/numbers/random.js';
@@ -26,10 +27,12 @@ const LYING = 0.004, // metres over the paving
   // half a leaf of five points, from its stalk to its tip, by its own length
   LEAF = [[0, 0], [0.16, 0.02], [0.42, 0.1], [0.3, 0.26], [0.5, 0.52], [0.24, 0.56], [0.12, 0.72], [0, 1]], // prettier-ignore
   OVAL = [[0, 0], [0.14, 0.12], [0.24, 0.36], [0.22, 0.62], [0.1, 0.86], [0, 1]], // prettier-ignore
-  SHAPES = { lobed: LEAF, oval: OVAL },
+  PLAIN = [[0, 0], [0.26, 0.45], [0, 1]], // prettier-ignore
+  SHAPES = { lobed: LEAF, oval: OVAL, plain: PLAIN },
   PAPERS = [0xe8e6de, 0xd8d3c4, 0xc7d3da, 0xd9c7a2],
   GREYS = [0x4d4b48, 0x5c5955, 0x77736b, 0xa39d92], // of gum, the older the darker
   SPOTS = { oil: 0x2f2c28, pale: 0x8f8a80 },
+  WEEDS = [0x6f7f3a, 0x7f8a48, 0x5e7034, 0xa39a5c, 0xb3a46a], // green where the rain stands, straw where it does not
   CIGARETTE = { filter: 0xb9803f, paper: 0xdedacd };
 
 function sheet() {
@@ -53,17 +56,19 @@ function sheet() {
  * @param {object} o
  * @param {(x: number, z: number) => number} o.groundAt How high the paving lies.
  * @param {(x: number, z: number) => boolean} [o.isOpen] Whether something may lie there: nothing does in a pool or on a road.
- * @param {{ x: number, z: number, reach: number, count: number, colours?: number[], long?: number, shape?: 'lobed' | 'oval' }[]} [o.leaves=[]] Trees: `count` leaves, most of them near
- *   the trunk, few past `reach` metres. `long` is the length of one, 0.1 m if not said.
+ * @param {{ x: number, z: number, reach: number, count: number, colours?: number[], long?: number, shape?: 'lobed' | 'oval' | 'plain' }[]} [o.leaves=[]] Trees: `count` leaves, most of them near
+ *   the trunk, few past `reach` metres. `long` is the length of one, 0.1 m if not said; `plain` ones have four faces, for the many of a long road.
  * @param {{ line: number[][], each: number, reach?: number, colours?: number[], long?: number, shape?: string }[]} [o.kerbs=[]] Lines that leaves are blown against, `each` a metre,
  *   on both sides within `reach` (0.4 m), and gathered in heaps.
+ * @param {{ line: number[][], each: number, reach?: number, tall?: number, colours?: number[] }[]} [o.weeds=[]] Lines, joints or the foot of a kerb, where small weeds and grass came up: `each`
+ *   a metre in patches, within `reach` metres on both sides (0.06 m), the tallest `tall` metres (0.16 m).
  * @param {{ points: number[][], gum?: number, ends?: number, papers?: number, stains?: number }[]} [o.trodden=[]] Ground people use, and how many of each lie on a square metre of it.
  * @param {{ x: number, z: number, reach: number, dark?: number, colour?: number }[]} [o.stains=[]] Single stains: under a bin, a bench, a spout; `dark` 0 to 1.
  * @param {number} [o.seed=1]
  * @returns {{ things: { position: Float32Array, color: Float32Array, index: Uint32Array }, films: { position: Float32Array, color: Float32Array, index: Uint32Array }, count: number }} `things` lie on the
  *   paving, their colours linear; `films` are in it, their colours with a fourth number, how much they cover.
  */
-export function strewPaving({ groundAt, isOpen = () => true, leaves = [], kerbs = [], trodden = [], stains = [], seed = 1 }) {
+export function strewPaving({ groundAt, isOpen = () => true, leaves = [], kerbs = [], weeds = [], trodden = [], stains = [], seed = 1 }) {
   const random = mulberry32(seed * 131 + 17),
     things = sheet(),
     films = sheet(),
@@ -101,6 +106,32 @@ export function strewPaving({ groundAt, isOpen = () => true, leaves = [], kerbs 
     }
     corners.push(last - 3, last, last - 2, last - 2, last, last - 1);
     things.lay(points, tones, corners);
+    count++;
+  };
+  // a tuft of blades that lean out of one crack, some of them lying nearly flat
+  const weed = (x, z, { tall = 0.16, colours = WEEDS }) => {
+    if (!isOpen(x, z)) return;
+    const own = C(pick(colours)),
+      high = tall * (0.3 + 0.7 * random() ** 2),
+      y = groundAt(x, z);
+    for (let blades = 4 + floor(random() * 6); blades > 0; blades--) {
+      const turn = random() * TAU,
+        [u, w] = [cos(turn), sin(turn)],
+        long = high * (0.55 + 0.6 * random()),
+        lean = 0.25 + 1.05 * random(),
+        broad = 0.004 + 0.007 * random(),
+        [bend, end] = [long * sin(lean) * 0.4, long * sin(lean)],
+        [knee, top] = [long * cos(lean * 0.55) * 0.62, long * cos(lean)],
+        light = 0.75 + 0.5 * random(),
+        root = own.map(value => value * light * 0.75),
+        tip = own.map(value => value * light * 1.55),
+        at = (out, side, up) => [x + u * out - w * side, y + up, z + w * out + u * side];
+      things.lay(
+        [at(0.004, -broad, 0), at(0.004, broad, 0), at(bend, -broad, knee), at(bend, broad, knee), at(end, 0, top)],
+        [root, root, tip, tip, tip],
+        [0, 1, 2, 1, 3, 2, 2, 3, 4],
+      );
+    }
     count++;
   };
   const blot = (x, z, reach, tone, dark, rough = 0.35) => {
@@ -142,18 +173,23 @@ export function strewPaving({ groundAt, isOpen = () => true, leaves = [], kerbs 
       const [u, w] = [stray() * tree.reach * 0.5, stray() * tree.reach * 0.5];
       leaf(tree.x + u, tree.z + w, tree);
     }
-  for (const { line, each, reach = 0.4, ...kind } of kerbs)
+  // so many a metre of a line, most of them gathered in a few places of each stretch
+  const along = ({ line, each, reach }, lay) => {
     for (let i = 0; i + 1 < line.length; i++) {
       const [[ax, az], [bx, bz]] = [line[i], line[i + 1]],
         long = hypot(bx - ax, bz - az),
         heaps = Array.from({ length: max(1, floor(long / 2.5)) }, () => [random(), 0.15 + 0.5 * random()]);
-      for (let n = 0; n < long * each; n++) {
+      // (a short stretch has its share too)
+      for (let n = random(); n < long * each; n++) {
         const [at, broad] = pick(heaps),
           t = random() < 0.65 ? min(1, max(0, at + (stray() * broad) / long)) : random(),
           off = stray() * reach * 0.5;
-        leaf(ax + (bx - ax) * t + ((bz - az) / long) * off, az + (bz - az) * t - ((bx - ax) / long) * off, kind);
+        lay(ax + (bx - ax) * t + ((bz - az) / long) * off, az + (bz - az) * t - ((bx - ax) / long) * off);
       }
     }
+  };
+  for (const { line, each, reach = 0.4, ...kind } of kerbs) along({ line, each, reach }, (x, z) => leaf(x, z, kind));
+  for (const { line, each, reach = 0.06, ...kind } of weeds) along({ line, each, reach }, (x, z) => weed(x, z, kind));
   for (const { points, gum = 0, ends = 0, papers = 0, stains: spots = 0 } of trodden) {
     const [xs, zs] = [points.map(([x]) => x), points.map(([, z]) => z)],
       [x0, x1, z0, z1] = [min(...xs), max(...xs), min(...zs), max(...zs)],
@@ -188,4 +224,48 @@ export function strewPaving({ groundAt, isOpen = () => true, leaves = [], kerbs 
   }
   for (const { x, z, reach, dark = 0.3, colour = 0x2b2824 } of stains) blot(x, z, reach, C(colour), dark);
   return { things: things.arrays(), films: films.arrays(), count };
+}
+
+/**
+ * Numbers for a mesh in the squares its faces begin in, so that what lies far off, or behind whoever looks, is not drawn.
+ *
+ * @param {{ position: Float32Array, color: Float32Array, index: Uint32Array }} sheet As `strewPaving` gives them, three numbers a corner each.
+ * @param {number} size Metres of a square's side.
+ * @returns {{ x: number, z: number, position: Float32Array, color: Float32Array, index: Uint32Array }[]} `x, z` the middle of each square, which its corners are told from.
+ */
+export function inSquares({ position, color, index }, size) {
+  const squares = new Map(),
+    { floor } = Math,
+    COLUMNS = 1e5;
+  for (let i = 0; i < index.length; i += 3) {
+    const at = index[i] * 3,
+      [k, j] = [floor(position[at] / size), floor(position[at + 2] / size)],
+      key = k * COLUMNS + j;
+    let square = squares.get(key);
+    if (!square) squares.set(key, (square = { x: (k + 0.5) * size, z: (j + 0.5) * size, from: [] }));
+    square.from.push(index[i], index[i + 1], index[i + 2]);
+  }
+  const own = new Uint32Array(position.length / 3), // which corner of its square each is
+    held = new Uint32Array(own.length); // and of which square, from 1
+  let order = 0;
+  return [...squares.values()].map(({ x, z, from }) => {
+    const corners = [],
+      faces = new Uint32Array(from.length);
+    order++;
+    from.forEach((corner, i) => {
+      if (held[corner] !== order) {
+        held[corner] = order;
+        own[corner] = corners.push(corner) - 1;
+      }
+      faces[i] = own[corner];
+    });
+    const [places, tones] = [new Float32Array(corners.length * 3), new Float32Array(corners.length * 3)];
+    corners.forEach((corner, i) => {
+      for (let axis = 0; axis < 3; axis++) {
+        places[i * 3 + axis] = position[corner * 3 + axis] - (axis ? (axis > 1 ? z : 0) : x);
+        tones[i * 3 + axis] = color[corner * 3 + axis];
+      }
+    });
+    return { x, z, position: places, color: tones, index: faces };
+  });
 }

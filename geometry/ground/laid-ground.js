@@ -48,7 +48,7 @@ export const GROUND_FIELDS = Object.freeze({
   surface: Object.keys(SURFACE),
   colour: 'colour',
   'wear?': 'number',
-  'seed?': 'number', // what the surface makes of it: lanes on a road; `flags` of seeds 1 to 4 in four sizes, 5 as paired half-metre squares; `setts` of 2 in arcs, of 3 as cubes in rows, of 4 to 7 in configurable patterns (`SETT_FANS`)
+  'seed?': 'number', // what the surface makes of it: lanes on a road; `flags` of seeds 1 to 4 in four sizes, 5 as mixed grey slabs, 6 as paired half-metre squares; `setts` of 2 in arcs, of 3 as cubes in rows, of 4 to 8 in configurable patterns (`SETT_FANS`)
   'kerbColour?': 'colour', // colour of a separate kerb where it borders this area
   'kerbNose?': 'number', // rounding in metres along that part of the kerb
   'turn?': 'number', // radians its pattern is turned by
@@ -59,7 +59,7 @@ export const GROUND_FIELDS = Object.freeze({
   'rise?': 'number', // or how much higher than the land it lies
   'crown?': 'number[]', // a rounded ridge over the surface: [x, z, dx, dz, length, radius, height], unit direction along the crest
   'group?': 'text', // no edge between two of one group
-  'edge?': 'edge', // `false` where separate kerbs run along it, or { width, rise, y, surface, colour, wear, nose, side }: the stone along it, `rise` metres over the higher side or its top at `y`; `nose` metres of its exposed edge rounded off; without one, a bare step
+  'edge?': 'edge', // `false` where separate kerbs run along it, or { width, rise, y, surface, colour, wear, seed, nose, side }: the stone along it, its `seed` `KERB_STONES` (city-surface.js) for single stones with open joints, `rise` metres over the higher side or its top at `y`; `nose` metres of its exposed edge rounded off; without one, a bare step
 });
 
 // Square distance to the nearest point of the crest, for a strip and its two round ends.
@@ -454,7 +454,7 @@ export function layGround({
             beside = area.isKerb ? beam.there : null,
             nose = beside?.kerbNose ?? edge.nose ?? 0,
             colour = beside?.kerbColour ?? edge.colour ?? 0x8f8c86;
-          faces.use(SURFACE[surface], paint(faces, colour), wear, (area.seed ?? 0) & 255);
+          faces.use(SURFACE[surface], paint(faces, colour), wear, (edge.seed ?? area.seed ?? 0) & 255);
           // The edge belongs to the area, which may be either the high walk or the sunken road beside it.
           const inside = nose > 0 && heightOf(heldSide(area), x, z) < heightOf(beam.there === base ? null : beam.there, x, z);
           buildBeam(faces, beam, nose, inside);

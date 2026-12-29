@@ -92,11 +92,11 @@ export const SQUARE_FITTINGS = Object.freeze({
     for (const side of globes > 1 ? [-1, 1] : [0]) faces.turned([side * reach, up, 0], ball(round, 9), { sides: 16 });
   },
   /**
-   * A post with a bowl that throws its light up: `up` metres to its rim, `round` the bowl's radius; with `flutes` its shaft is a cast one, so many ribs round it, with
+   * A post with a bowl that throws its light up: `up` metres to its rim, `round` the bowl's radius, `deep` how deep it is against a round one (a flat dish at 0.35); with `flutes` its shaft is a cast one, so many ribs round it, with
    * rings where its lengths meet. It stands on a plate with four bolts, and a lens of milk glass lies in its bowl.
    */
-  bowl(faces, { up = 3.5, round = 0.36, flutes = 0, colour = IRON }) {
-    const neck = up - round * 1.35;
+  bowl(faces, { up = 3.5, round = 0.36, deep = 1, flutes = 0, colour = IRON }) {
+    const neck = up - round * 1.35 * deep;
     faces.use(SURFACE.metal, C(colour), 0.35, GLOSS);
     boltedPlate(faces, 0.21);
     faces.turned([0, 0, 0], BOWL_FOOT, { sides: 28 });
@@ -109,14 +109,14 @@ export const SQUARE_FITTINGS = Object.freeze({
     for (const v of flutes ? [1.05, neck - 0.05] : [neck - 0.05]) faces.turned([0, v, 0], COLLAR, { sides: 24 });
     // the bowl is cast thin, with a bead under its rim
     faces.turned(
-      [0, up - round * 1.3, 0],
-      BOWL_SHELL.map(([r, v]) => [Math.max(0.045, r * round), v * round]),
+      [0, up - round * 1.3 * deep, 0],
+      BOWL_SHELL.map(([r, v]) => [Math.max(0.045, r * round), v * round * deep]),
       { sides: 40 },
     );
     faces.use(SURFACE.lamp, LIT, 0);
     faces.turned(
       [0, up - round * 0.02, 0],
-      BOWL_LENS.map(([r, v]) => [r * round, v * round]),
+      BOWL_LENS.map(([r, v]) => [r * round, v * round * deep]),
       { sides: 32 },
     );
   },

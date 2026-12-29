@@ -9,7 +9,7 @@ import { dripLines, stakeTree } from 'roamwright/geometry/towns/tree-care.js';
 export const LIBRARY_BED = {
   surface: 'gravel',
   group: 'paving',
-  colour: 0x947957,
+  colour: 0x725131,
   wear: 0.68,
   seed: 15,
   kerbColour: 0xaca08a,
@@ -32,7 +32,7 @@ export const SAPLINGS = [
   [-9.21,-149.75,0.25,0.3],[-9.38,-145.68,0.27,1.6],[-9.54,-141.33,0.24,2.6],[-9.86,-137.14,0.255,4.8],
   [-10.6,-128.48,0.28,6.7],[-11.7,-120.67,0.275,7.9],[-12.98,-116.41,0.245,9],[-13.6,-112.5,0.27,11],
   [-14.81,-108.22,0.29,13.1],[-16.2,-104.2,0.255,15],[-17.7,-100.53,0.28,16.2],[-19.51,-96.41,0.26,17.5],
-].map(([x,z,size,turn])=>({x,z,size,kind:'poplar',turn})); // prettier-ignore
+].map(([x,z,size,turn])=>({x,z,size,kind:'whitePoplar',turn})); // prettier-ignore
 
 // The laterals stop short of the kerbs and start again beyond the dark path.
 const WATER = [

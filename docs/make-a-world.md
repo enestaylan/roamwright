@@ -236,7 +236,7 @@ For a two-tone walk use `{ surface: 'flags', seed: 5, follows: true }` on a stri
 
 For six-sided setts use `{ surface: 'setts', seed: 4 }` and pass `fans: [{ pattern: 'hexagons', sett: 0.14, joint: 0.008 }]` to `createLaidLand`. The width is measured between opposite flats, including the joint.
 
-**Small stones laid by hand** are the surface `setts`, and an area's `seed` says how: 2 in arcs, 3 as cubes in plain rows, 4 to 7 in flat fans that lie over one another as scales. Each of these four is a pattern of your own: `fans` of `createLaidLand` takes a row for each, which changes only what it names of `SETT_FANS` (`rendering/towns/city-material.js`): the breadth of a fan (`wide`), of a stone (`sett`) and of a joint, how flat the arcs lie (`low`), how `dark` the joints are, how the stones differ (`spread`, `hues`), and smooth bands both ways round square panels (`panel`, `band`, `pale`, `rosy`).
+**Small stones laid by hand** are the surface `setts`, and an area's `seed` says how: 2 in arcs, 3 as cubes in plain rows, 4 to 8 in flat fans that lie over one another as scales. Each of these five is a pattern of your own: `fans` of `createLaidLand` takes a row for each, which changes only what it names of `SETT_FANS` (`rendering/towns/city-material.js`): the breadth of a fan (`wide`), of a stone (`sett`) and of a joint, how flat the arcs lie (`low`), how `dark` the joints are, how the stones differ (`spread`, `hues`), and smooth bands both ways round square panels (`panel`, `band`, `pale`, `rosy`).
 
 ![Three strips of small stones between pale slabs: on the left in arcs, in the middle in small flat fans, on the right in broad fans of dark stone](https://raw.githubusercontent.com/enestaylan/roamwright/main/docs/setts-fans.jpg)
 
@@ -291,7 +291,7 @@ On such ground stands **a true square of a town of today**: `roadMarks` (`geomet
 
 On asphalt, `wear` sets how far cracks and their tar repairs have spread. Try `{ surface: 'asphalt', wear: 0.15 }` for a fresh walk and `wear: 0.8` for an old road. Both still show the aggregate and differences between batches.
 
-On pale asphalt give the markings the road’s own sRGB colour as `roadColour`, for example `roadMarks([{ line: [[0, 0], [0, 20]], roadColour: 0xa4a5a3, wear: 0.2 }])`. Where paint wears through, the exposed grey matches the road’s brightness. The default is dark asphalt.
+On pale asphalt give the markings the road’s own sRGB colour through `roadBrightness`, for example `roadMarks([{ line: [[0, 0], [0, 20]], under: roadBrightness(0xa4a5a3), wear: 0.2 }])`. Where paint wears through, the exposed grey matches the road’s brightness. The default is dark asphalt.
 
 Where roads meet, `junctionKerbs(roads, { x0, z0, size })` (`geometry/ground/junction-kerbs.js`) gives each corner the sweep of a kerb. `corner` is its radius on open land and `nose` the radius at the tips of islands and medians. Lay the `points` in the asphalt and `group` of the road, and paint the edge line beside the `kerb` of each. `trafficIslands` finds the land that slip lanes enclose, to be paved before the roads are laid. Pass the lines of a map through `curvedLine` (`math/plane/curve.js`) first, so that no bend has a corner: every point stays, so roads that met still do.
 
@@ -737,7 +737,7 @@ await createWorld({
 
 People, animals, tools, ships, carts and houses to add are in the [catalogue](catalogue/whole.md).
 
-**A square people use** has more than paving. What stands in it is a row each of `buildFitting` (`globe`, `bowl`, `postBin`, `floodlight`, `flagpole`, `pillar`, `board`, `planter`, `boom`, beside the `bench`, the `bicycles` and the rest of a street); what lies flush in it are areas (`slotDrain`, `ironCover`); what falls and is trodden there is `createStrewnPaving`: leaves under their trees and against kerbs, gum, cigarette ends, scraps and stains. `flowerBed` fills a tree's foot. `fillGap` makes steps as broad as the place between two beds, and `leadToWays` leads a path from every door to the nearest way.
+**A square people use** has more than paving. What stands in it is a row each of `buildFitting` (`globe`, `bowl`, `postBin`, `floodlight`, `flagpole`, `pillar`, `board`, `planter`, `boom`, beside the `bench`, the `bicycles` and the rest of a street); what lies flush in it are areas (`slotDrain`, `ironCover`); what falls and is trodden there is `createStrewnPaving`: leaves under their trees and against kerbs, gum, cigarette ends, scraps and stains. Along whole streets it takes `weeds` (tufts in the joints of a kerb), leaves of a `plain` shape, and `square` with `seenTo`, so that only what lies near is drawn; `lit` puts it under the street's lamps. `flowerBed` fills a tree's foot. `fillGap` makes steps as broad as the place between two beds, and `leadToWays` leads a path from every door to the nearest way.
 
 ```js
 import { createStrewnPaving } from 'roamwright/rendering/land/strewn-paving.js';

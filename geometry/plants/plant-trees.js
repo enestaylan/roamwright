@@ -2,14 +2,14 @@
  * Trees of the plant kit, each returning `{ near, far }` parts for `partsGeometry`, with its foot at the origin: the broadleaf,
  * conifer, burnt tree, thorn tree, park acacia and cedar. Worker-safe.
  *
- * Grow a tree by name with `growKind`: `poplar` for a tall narrow crown with pale bark, `juniper` for a low spreading shrub,
+ * Grow a tree by name with `growKind`: `whitePoplar` for a tall narrow crown with pale bark, `creepingJuniper` for a low spreading shrub,
  * `maple`, `ash`, `blackPine`, `blueSpruce`, `oak`, `spruce`, `cedar`, `pine`, `willow` or `cypress`.
  *
  * ```js
  * import { growKind } from 'roamwright/geometry/plants/plant-trees.js';
  *
- * growKind('poplar', { form: 1, seed: 8 }); // an older tree with a broader crown
- * growKind('juniper'); // a shrub about a metre high
+ * growKind('whitePoplar', { form: 1, seed: 8 }); // an older tree with a broader crown
+ * growKind('creepingJuniper'); // a shrub about a metre high
  * ```
  *
  * @level whole

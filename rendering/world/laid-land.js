@@ -54,7 +54,7 @@ const BOUND = 0.445; // of the side: how far from the middle one gets
  * @param {number | null} [o.seaLevel=null] The height of a sea, metres. @param {object | null} [o.sea] Draws it (`createSimpleWater`), over all the land there is; if
  *   not given, the water at `seaLevel` is another's to draw.
  * @param {ReturnType<typeof cityUniforms>} [o.uniforms] The light its stuffs share with the houses': night, wet. @param {THREE.Material} [o.material] What the ground is drawn with.
- * @param {object[]} [o.fans] How to lay the `setts` whose seed is 4 to 7: a row for each of them (`SETT_FANS`, city-material.js).
+ * @param {object[]} [o.fans] How to lay the `setts` whose seed is 4 to 8: a row for each of them (`SETT_FANS`, city-material.js).
  * @param {object} [o.water] Changes to the pools' water (`createBasinWater`).
  * @param {object | false} [o.turf] Changes to `LAID_TURF`, how the grass of its areas of `grass` stands (`createLaidCover`), which a world with a sky grows about the visitor; false for none.
  * @param {number} [o.seed=0] Other patches in it; the world's own unless given.

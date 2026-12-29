@@ -11,14 +11,15 @@ import { avenueSignals, signalCrossings } from '../examples/bilkent/center/junct
 import { avenueLamps, gateWarning, junctionPosts } from '../examples/bilkent/center/roadside.js';
 import { AVENUE } from '../examples/bilkent/data/avenue.js';
 import { campusGround } from '../examples/bilkent/ground.js';
-import { LIBRARY_DRIVE, ROUND_ROADS, roadSheet } from '../examples/bilkent/outskirts.js';
+import { classOf, roadAt } from '../examples/bilkent/road-looks.js';
+import { byLibrary, LIBRARY_DRIVE, ROUND_ROADS, roadSheet } from '../examples/bilkent/outskirts.js';
 import { BAYS, PARKED_SHARE } from '../examples/bilkent/roads.js';
 import { buildThings, ROUNDED } from '../examples/bilkent/things.js';
 import { RING, STOPS } from '../examples/bilkent/stops.js';
 import { layCountry } from '../geometry/ground/laid-country.js';
 import { distanceToRectangle } from '../math/plane/rectangles.js';
-import { treePlaces } from '../examples/bilkent/planting.js';
-import { PARK_TREES, treeForms } from '../geometry/plants/park-tree-kinds.js';
+import { FORMS, treePlaces } from '../examples/bilkent/planting.js';
+import { KINDS } from '../examples/bilkent/data/planting.js';
 import { readMapLine } from '../geometry/maps/map-features.js';
 import { CityFaces, SURFACE } from '../geometry/builder/city-surface.js';
 import { buildFitting, signalLenses } from '../geometry/towns/street-fittings.js';
@@ -32,6 +33,28 @@ const ground = campusGround(plans),
   roads = ROUND_ROADS.filter(road => road.isAvenue),
   legs = Object.fromEntries(roads.filter(({ leg }) => leg).map(({ leg, line }) => [leg, line])),
   { isOnRoad } = roadSheet();
+test('campus furniture and kerb paint leave the avenue clear while both mapped library humps remain', () => {
+  for (const road of ROUND_ROADS.filter(road => road.isAvenue || byLibrary(road))) assert.equal(classOf(road), null);
+  // The two mapped humps still belong to opposite carriageways.
+  const humps = [-7, -18].map(x => roadAt(x, -300, 12));
+  assert.ok(humps.every(here => byLibrary(here.road)));
+  assert.ok(humps[0].road.drive * humps[1].road.drive < 0);
+  for (const {
+    x,
+    z,
+    way: [ux, uz],
+    over: [ox, oz],
+  } of humps) {
+    const bands = [-0.825, -0.275, 0.275, 0.825].map(d => land.areaAt(x + ox + ux * d, z + oz + uz * d).colour);
+    assert.deepEqual([...new Set(bands)].sort(), [0xe2dfd4, 0xf0ca5e]);
+    assert.ok(bands.slice(1).every((colour, i) => colour !== bands[i]));
+  }
+  const street = ROUND_ROADS.find(road => road.name === '1609. Sokak' && !road.isLane);
+  assert.ok(classOf(street));
+  const [x, z] = street.line[street.line.length >> 1];
+  assert.equal(roadAt(x, z).road.name, street.name);
+});
+
 test('both carriageways connect the west road, main gate and two lights to the east gate and its return turn', () => {
   const mapped = Object.fromEntries(AVENUE.filter(({ leg }) => leg).map(({ leg, line }) => [leg, readMapLine(line)])),
     atPoint =
@@ -86,7 +109,7 @@ test('the surface, walk and island run through Engineering onto the other grid',
     const at = dz => land.areaAt(x, boundary + dz);
     for (const dz of [-0.001, 0.001]) {
       const area = at(dz);
-      if (x === -28.6) assert.equal(area.seed, 5);
+      if (x === -28.6) assert.equal(area.seed, 6);
       else if (x === -17.2) assert.equal(area.surface, 'grass');
       else assert.equal(area.colour, pale);
     }
@@ -159,7 +182,14 @@ test('the planted library median leaves the crossing and lamps clear to the nose
     assert.ok(insidePolygon(solids[i].points, x, z));
     assert.ok(lamps.every(p => Math.hypot(x - p.x, z - p.z) > 1.4));
     assert.ok(
-      trees.some((u, j) => j % 5 === 0 && u === Math.fround(x) && trees[j + 2] === Math.fround(z) && trees[j + 3] === Math.fround(size)),
+      trees.some(
+        (u, j) =>
+          j % 5 === 0 &&
+          u === Math.fround(x) &&
+          trees[j + 2] === Math.fround(z) &&
+          trees[j + 3] === Math.fround(size) &&
+          FORMS[Math.floor(trees[j + 4] * FORMS.length)].name === SAPLINGS[i].kind,
+      ),
     );
     assert.equal(land.heightAt(x, z), land.bareAt(x, z));
   }
@@ -553,7 +583,7 @@ test('the hill has four rows of pale flags, a white edge, yellow beside the hexa
     for (const d of [3.75, 4.25, 4.75, 5.25]) {
       const slab = across(d);
       assert.equal(slab.surface, 'flags');
-      assert.equal(slab.seed, 5);
+      assert.equal(slab.seed, 6);
       assert.ok(slab.kerbNose > 0);
     }
     const lip = d => land.heightAt(x + ax * d, z + az * d) - land.bareAt(x + ax * d, z + az * d);
@@ -608,7 +638,7 @@ test('no edge line or paving crosses a drive or a break in the hill median', () 
 
 test('both banks screen the housing and leave the walks, side mouths and stops open', () => {
   const trees = hillTrees([], (x, z) => !builtAt(x, z) && ['grass', 'soil', 'unpaved'].includes(land.surfaceAt(x, z)));
-  for (const { kind } of trees) assert.ok(PARK_TREES[kind], kind);
+  for (const { kind } of trees) assert.ok(KINDS[kind], kind);
   for (const { x, z } of trees) {
     assert.ok(!isOnRoad(x, z));
     assert.ok(STOPS.every(stop => Math.hypot(x - stop.x, z - stop.z) >= 5));
@@ -625,10 +655,10 @@ test('both banks screen the housing and leave the walks, side mouths and stops o
       assert.ok(behind.length >= 10, `${leg} bank at ${south} has ${behind.length} trees`);
     }
     const front = along.filter(({ z, off }) => z < -780 && z > -950 && off < 11);
-    assert.ok(front.some(({ kind }) => kind === (leg === 'back' ? 'poplar' : 'willow')));
-    assert.ok(front.some(({ kind }) => kind === 'juniper'));
-    const closest = front.filter(({ off, kind }) => off < 8 && kind !== 'juniper');
-    if (leg === 'back') assert.ok(closest.length >= 15 && closest.every(({ kind }) => kind === 'poplar'));
+    assert.ok(front.some(({ kind }) => kind === (leg === 'back' ? 'whitePoplar' : 'willow')));
+    assert.ok(front.some(({ kind }) => kind === 'creepingJuniper'));
+    const closest = front.filter(({ off, kind }) => off < 8 && kind !== 'creepingJuniper');
+    if (leg === 'back') assert.ok(closest.length >= 15 && closest.every(({ kind }) => kind === 'whitePoplar'));
     else assert.equal(closest.length, 0);
   }
 });
@@ -648,10 +678,9 @@ test('the low white wall on the library hill leaves the crossing and the boardin
 });
 
 test('the low branches of the woods keep clear of every shelter', () => {
-  const trees = treePlaces((x, z) => !builtAt(x, z) && ['grass', 'soil', 'unpaved'].includes(land.surfaceAt(x, z)), 11),
-    { forms } = treeForms();
+  const trees = treePlaces((x, z) => !builtAt(x, z) && ['grass', 'soil', 'unpaved'].includes(land.surfaceAt(x, z)), 11);
   for (let i = 0; i < trees.length; i += 5) {
-    const { name } = forms[Math.floor(trees[i + 4] * forms.length)];
+    const { name } = FORMS[Math.floor(trees[i + 4] * FORMS.length)];
     if (!['blackPine', 'cedar', 'blueSpruce', 'maple'].includes(name)) continue;
     for (const { shelters } of STOPS)
       for (const { x, z, nx, nz, form } of shelters)

@@ -9,6 +9,7 @@ import { cornerOf, coveredBy, roadSurface } from '../geometry/ground/road-surfac
 import { bendOf, chainRoads, roundCorners, smoothRoads } from '../geometry/ground/smooth-roads.js';
 import { partsWithin, squaresWithin } from '../math/plane/polygon-cut.js';
 import { polygonArea } from '../math/plane/polygon.js';
+import { easedKerb } from '../geometry/ground/eased-kerb.js';
 
 const near = (a, b, by = 1e-6) => assert.ok(Math.abs(a - b) <= by, `${a} is not ${b}`),
   sum = parts => parts.reduce((whole, part) => whole + polygonArea(part), 0),
@@ -35,6 +36,18 @@ test('a road bends as it is driven, no further from its line than it may, and ke
   const [{ line: round }] = smoothRoads([{ line: [[0, 0], [40, 0], [40, 40]], width: 5 }]); // prettier-ignore
   assert.ok(Math.min(...round.map(([x, z]) => Math.hypot(x - 40, z))) <= 1.2, 'it left its corner');
   assert.ok(bendOf({ width: 8 }) > bendOf({ width: 3 }) && bendOf({ width: 3, bend: 4 }) === 4);
+});
+
+test('an island between two carriageways stays, also where roads cross it at both its ends', () => {
+  const lane = z => ({ line: [[-70, z], [70, z]], width: 7, isOneWay: true }), // prettier-ignore
+    over = x => ({ line: [[x, 0], [x, 9.1]], width: 7 }), // prettier-ignore
+    { kerbs } = roadSurface({ roads: [lane(0), lane(9.1), over(-50), over(50)] }),
+    isOnRoad = coveredBy(kerbs),
+    islands = kerbs.filter(kerb => polygonArea(kerb) < 0),
+    long = Math.max(...islands.map(kerb => Math.max(...kerb.map(([x]) => x)) - Math.min(...kerb.map(([x]) => x))));
+  for (const x of [-40, 0, 40]) assert.ok(!isOnRoad(x, 4.55), `asphalt in place of the island at ${x}`);
+  assert.ok(long > 86, `only ${long.toFixed(1)} m of it are left`);
+  assert.ok(isOnRoad(-50, 4.55) && isOnRoad(50, 4.55), 'one drives across at both ends');
 });
 
 test('roads that go on in one another are one chain, and a side road is another', () => {
@@ -198,4 +211,14 @@ test('a path stops at a kerb, steps over a road are cut there or moved, and a be
   assert.deepEqual(wholeBeside([5, 0], [0, 1], { isOn, half: 0.6 }), [5, 0]);
   assert.ok(wholeBeside([5, 2.9], [0, 1], { isOn, half: 0.6 })[1] > 3.9);
   assert.equal(wholeBeside([5, 2.9], [1, 0], { isOn, half: 0.6 }), null);
+});
+
+test('a kerb runs round the corners of its edge, and nothing too small has one', () => {
+  const kerb = easedKerb([[0, 0], [30, 0], [30, 20], [0, 20]]); // prettier-ignore
+  kerb.forEach((point, i) => {
+    const [before, next] = [kerb.at(i - 1), kerb[(i + 1) % kerb.length]],
+      turn = Math.atan2(next[1] - point[1], next[0] - point[0]) - Math.atan2(point[1] - before[1], point[0] - before[0]);
+    assert.ok(Math.abs(Math.atan2(Math.sin(turn), Math.cos(turn))) <= 0.3, `a corner at ${point}`);
+  });
+  assert.equal(easedKerb([[0, 0], [0, 1], [1, 1], [1, 0]]), null); // prettier-ignore
 });

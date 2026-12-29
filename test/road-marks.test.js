@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { SURFACE } from '../geometry/builder/city-surface.js';
 import { layGround } from '../geometry/ground/laid-ground.js';
-import { acrossRoad, crossingApron, roadGaps, roadMarks } from '../geometry/ground/road-marks.js';
+import { roadBrightness, acrossRoad, crossingApron, roadGaps, roadMarks } from '../geometry/ground/road-marks.js';
 
 const road = { surface: 'asphalt', colour: 0x4a4a4c },
   groundOf = (areas, before = []) =>
@@ -251,19 +251,19 @@ test('worn paint exposes the brightness of the road under lines and crossing bar
   const line = [[0, 0], [0, 9]], bars = { long: 3, wide: 0.5, gap: 0.5 }; // prettier-ignore
   for (const [roadColour, expected] of [
     [0, 1],
-    [0x808080, 56],
-    [0xffffff, 255],
-    [0xff0000, 55],
+    [0x808080, 54],
+    [0xffffff, 250],
+    [0xff0000, 53],
   ]) {
     const marks = roadMarks([
-      { line, roadColour, bars },
-      { line, roadColour },
+      { line, under: roadBrightness(roadColour), bars },
+      { line, under: roadBrightness(roadColour) },
     ]);
     assert.ok(marks.length > 1 && marks.every(mark => mark.seed === expected));
   }
   const ground = groundOf(
     roadMarks([
-      { line, roadColour: 0x808080 },
+      { line, under: roadBrightness(0x808080) },
       { line, at: [4] },
     ]),
   );
@@ -273,7 +273,7 @@ test('worn paint exposes the brightness of the road under lines and crossing bar
       if (faces.kind[4 * i] === SURFACE.marking) seeds.add(faces.kind[4 * i + 1]);
     }
   }
-  assert.deepEqual(seeds, new Set([0, 56]));
+  assert.deepEqual(seeds, new Set([0, 54]));
 });
 
 test('marks lie as much lower than the land as their road does, the bars of a crossing too', () => {

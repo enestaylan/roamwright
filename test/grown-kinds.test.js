@@ -41,9 +41,9 @@ test('leaves of another colour are asked for by their greens, and a tree nobody 
 
 test('the poplars rise well above their spread and the juniper covers the ground, near and far', () => {
   for (const [name, form] of [
-    ['poplar', 0],
-    ['poplar', 1],
-    ['juniper', 0],
+    ['whitePoplar', 0],
+    ['whitePoplar', 1],
+    ['creepingJuniper', 0],
   ]) {
     const { near, far } = growKind(name, { form, seed: 11 });
     for (const parts of [near, far]) {
@@ -52,7 +52,7 @@ test('the poplars rise well above their spread and the juniper covers the ground
       const { min, max } = geometry.boundingBox,
         span = Math.max(max.x - min.x, max.z - min.z);
       assert.ok(min.y < 0, 'foot in the ground');
-      if (name === 'poplar') {
+      if (name === 'whitePoplar') {
         assert.ok(max.y > 13 && max.y > span * 1.9, `${max.y} high by ${span}`);
         let firstLeaf = Infinity,
           left = Infinity,
