@@ -10,6 +10,7 @@ import { POINTS, WATERS } from './data/map.js';
 import { LEVELS } from './levels.js';
 import { BOOMS, LOT_LAMPS } from './roads.js';
 import { STATUE } from './square.js';
+import { tendLibraryBed } from './center/library-bed.js';
 import { avenueLamps, gateWarning, junctionPosts } from './center/roadside.js';
 import { buildStops } from './stops.js';
 
@@ -98,6 +99,7 @@ export function buildThings(faces, groundAt) {
   const lamps = avenueLamps(groundAt),
     junctions = junctionPosts(groundAt),
     solids = buildStops(faces, groundAt);
+  solids.push(...tendLibraryBed(faces, groundAt));
   for (const post of [...lamps, ...junctions, gateWarning(groundAt)]) {
     buildFitting(faces, post);
     const { x, y, z, up } = post;

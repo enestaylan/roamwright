@@ -51,3 +51,21 @@ test('drip hoses follow a narrowing bed and return underground at both ends', ()
   assert.equal(tops.size, 6);
   assert.throws(() => dripLines(faces, ground, { ...bed, apart: 0 }), RangeError);
 });
+
+test('a hose pressed halfway into coarse soil puts its centre on the ground', () => {
+  const faces = new CityFaces();
+  dripLines(faces, () => 0, {
+    from: [
+      [0, 0],
+      [1, 0],
+    ],
+    to: [
+      [0, 1],
+      [1, 1],
+    ],
+    buried: 1,
+    radius: 0.015,
+  });
+  const corners = faces.position.slice(0, faces.faces * 12);
+  assert.ok(Math.abs(Math.max(...corners.filter((_, i) => i % 3 === 1)) - 0.015) < 0.001);
+});

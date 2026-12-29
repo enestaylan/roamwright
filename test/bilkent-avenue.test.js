@@ -4,6 +4,7 @@ import { test } from 'node:test';
 
 import { plans } from '../examples/bilkent/buildings.js';
 import { avenueCrossings, gateHump } from '../examples/bilkent/center/avenue.js';
+import { SAPLINGS, tendLibraryBed } from '../examples/bilkent/center/library-bed.js';
 import { hillTrees } from '../examples/bilkent/center/hill-trees.js';
 import { builtAt } from '../examples/bilkent/country.js';
 import { avenueSignals, signalCrossings } from '../examples/bilkent/center/junctions.js';
@@ -19,7 +20,7 @@ import { distanceToRectangle } from '../math/plane/rectangles.js';
 import { treePlaces } from '../examples/bilkent/planting.js';
 import { PARK_TREES, treeForms } from '../geometry/plants/park-tree-kinds.js';
 import { readMapLine } from '../geometry/maps/map-features.js';
-import { CityFaces } from '../geometry/builder/city-surface.js';
+import { CityFaces, SURFACE } from '../geometry/builder/city-surface.js';
 import { buildFitting, signalLenses } from '../geometry/towns/street-fittings.js';
 import { carsInBays, solidsOfCars } from '../rendering/vehicles/street-traffic-view.js';
 import { createSignals, SIGNAL } from '../motion/towns/signal-phases.js';
@@ -148,6 +149,59 @@ test('the three narrow medians by the library carry lamps and leave the crossing
   }
 });
 
+test('the planted library median leaves the crossing and lamps clear to the nose', () => {
+  const faces = new CityFaces(),
+    solids = tendLibraryBed(faces, land.heightAt),
+    lamps = avenueLamps(land.heightAt),
+    trees = treePlaces(() => false, 11);
+  assert.equal(solids.length, SAPLINGS.length);
+  for (const [i, { x, z, size }] of SAPLINGS.entries()) {
+    assert.ok(insidePolygon(solids[i].points, x, z));
+    assert.ok(lamps.every(p => Math.hypot(x - p.x, z - p.z) > 1.4));
+    assert.ok(
+      trees.some((u, j) => j % 5 === 0 && u === Math.fround(x) && trees[j + 2] === Math.fround(z) && trees[j + 3] === Math.fround(size)),
+    );
+    assert.equal(land.heightAt(x, z), land.bareAt(x, z));
+  }
+  const obstacles = [
+    ...lamps.filter(({ x, z }) => x < 0 && z > -160).map(({ x, z }) => ({ x, z, r: 0.15 })),
+    ...SAPLINGS.map(({ x, z }) => ({ x, z, r: 0.08 })),
+  ];
+  for (let i = 0; i < faces.faces * 4; i++) {
+    const [x, y, z] = faces.position.subarray(i * 3, i * 3 + 3);
+    if (faces.kind[i * 4] === SURFACE.wood && y < land.heightAt(x, z)) obstacles.push({ x, z, r: 0.01 });
+  }
+  for (let i = 0; i < faces.faces * 4; i++) {
+    const x = faces.position[i * 3],
+      z = faces.position[i * 3 + 2];
+    assert.equal(land.surfaceAt(x, z), 'gravel', [x, z].join());
+    // The braces lean in from the soil. Check the whole length of each hose against their feet, even on the wide end of the island.
+    if (faces.kind[4 * i] !== SURFACE.paint || i % 4 > 1) continue;
+    const u = faces.position[i * 3 + 6],
+      v = faces.position[i * 3 + 8];
+    for (const p of obstacles) {
+      if (Math.abs(p.z - z) > 0.5) continue;
+      assert.ok(
+        nearestOnLine(
+          [
+            [x, z],
+            [u, v],
+          ],
+          p.x,
+          p.z,
+        ).away > p.r,
+      );
+    }
+  }
+  for (const [x, z] of [
+    [-10, -135.6],
+    [-11, -129.1],
+    [-15, -115],
+    [-19, -92],
+  ])
+    assert.equal(land.surfaceAt(x, z), 'gravel');
+});
+
 test('the two zebras below Engineering are step free across both kerbs of each lane and the full skew of the refuge', () => {
   for (const [leg, line] of Object.entries(LIBRARY_DRIVE)) {
     for (const {
@@ -170,7 +224,7 @@ test('the two zebras below Engineering are step free across both kerbs of each l
     }
   }
   assert.equal(land.surfaceAt(-10, -132.5), 'asphalt');
-  assert.equal(land.surfaceAt(-10, -137), 'setts');
+  assert.equal(land.surfaceAt(-10, -137), 'gravel');
 });
 
 test('a change of paving below the gate leaves no gap across the bend', () => {
@@ -298,7 +352,7 @@ test('paired lights stand on the median clear of the turns, from Engineering to 
       roads.every(({ line, width }) => nearestOnLine(line, x, z).away >= width / 2 + 0.25),
       [x, z].join(),
     );
-    assert.equal(land.surfaceAt(x, z), x < 300 ? 'setts' : 'grass', [x, z].join());
+    assert.equal(land.surfaceAt(x, z), x >= 300 ? 'grass' : z > -152 ? 'gravel' : 'setts', [x, z].join());
   }
   for (const [x, z, swept] of [
     [46, -847, false],

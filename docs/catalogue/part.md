@@ -12088,7 +12088,7 @@ stakeTree(faces, ground, { x: 3, z: 2, count: 2, spread: 0.26, high: 0.8 });
 dripLines(faces, ground, { from: [[0, 1], [0, 3]], to: [[4, 1.5], [4, 2.5]] });
 ```
 
-**Gives back:** Solid for the stays, for `addHouses`.
+**Gives back:** Solid for the stays, for `addHouses`. **Shown by:** [bilkent/center/library-bed.js](../../examples/bilkent/center/library-bed.js).
 
 ## Trees that change to their far versions as the visitor moves, turns or looks through a long lens
 

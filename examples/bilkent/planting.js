@@ -16,6 +16,7 @@ import { createTreeMaterial } from 'roamwright/rendering/plants/tree-material.js
 import { putPlantsUnderLamps } from 'roamwright/rendering/light/lamp-light.js';
 import { leafCardTexture, paintPlantTexturesBy, plantTexturesPainted } from 'roamwright/rendering/materials/plant-textures.js';
 import { STOPS } from './stops.js';
+import { SAPLINGS } from './center/library-bed.js';
 import { hillTrees } from './center/hill-trees.js';
 import { treesAround } from './country.js';
 import { LOT_TREES } from './roads.js';
@@ -115,6 +116,7 @@ export function treePlaces(isOpen, seed) {
   set('ash', 5.15, -228.4, 0.84);
   set('ash', 5.4, -219.55, 0.79);
   for (const { kind, x, z, size } of hillTrees(numbers, isOpen)) set(kind, x, z, size);
+  for (const { kind, x, z, size } of SAPLINGS) set(kind, x, z, size);
   return Float32Array.from(numbers);
 }
 
