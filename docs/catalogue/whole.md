@@ -526,6 +526,10 @@ Level 3 of 6; made of: [Parts](part.md); goes into: [Groups and places](place.md
 
 `boatsAlong` of `rendering/vehicles/moored-boats.js`: [its smallest example](rendering-vehicles.md#boats-moored-along-a-quay-rocked-by-the-water).
 
+## Crabs, snakes or small fish by the hundred that crawl and swim in one draw
+
+`createMovingCrowd` of `rendering/animals/moving-crowd.js`: [its smallest example](rendering-animals.md#crabs-snakes-or-small-fish-by-the-hundred-that-crawl-and-swim-in-one-draw).
+
 ## Dead fish or other small animals that lie where they were put
 
 `layFish` of `rendering/animals/laid-beasts.js`: [its smallest example](rendering-animals.md#dead-fish-or-other-small-animals-that-lie-where-they-were-put).

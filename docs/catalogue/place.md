@@ -526,6 +526,10 @@ Level 4 of 6; made of: [Wholes](whole.md); goes into: [A world](world.md). [All 
 
 `buildFitting` of `geometry/towns/street-fittings.js`: [its smallest example](geometry-towns-s-z.md#a-street-lamp-a-globe-lamp-a-road-sign-a-direction-board-a-bench-a-bin-a-bollard-a-hydrant-a-floodlight-at-a-monument-a-flagpole-a-pillar-of-posters-or-a-glazed-notice-board-for-a-street-a-square-a-park-or-a-campus).
 
+## A street that climbs a hill in steps
+
+`laySteppedStreets` of `rendering/land/stepped-streets.js`: [its smallest example](rendering-land.md#a-street-that-climbs-a-hill-in-steps).
+
 ## A swarm of lights that gathers from many places and goes out in one
 
 `createDrawnLights` of `rendering/light/drawn-lights.js`: [its smallest example](rendering-light.md#a-swarm-of-lights-that-gathers-from-many-places-and-goes-out-in-one).
@@ -685,6 +689,10 @@ Level 4 of 6; made of: [Wholes](whole.md); goes into: [A world](world.md). [All 
 ## An army or a herd of great beasts, hundreds of them
 
 `createStrideHerd` of `rendering/animals/stride-herd.js`: [its smallest example](rendering-animals.md#an-army-or-a-herd-of-great-beasts-hundreds-of-them).
+
+## An army's camels or oxen by the hundred, from one body posed a few times
+
+`createFrameBeasts` of `rendering/animals/frame-beasts.js`: [its smallest example](rendering-animals.md#an-armys-camels-or-oxen-by-the-hundred-from-one-body-posed-a-few-times).
 
 ## An army's camp with its lines of tents, its cookfires and its rampart, in props of my own
 
@@ -1002,6 +1010,10 @@ Level 4 of 6; made of: [Wholes](whole.md); goes into: [A world](world.md). [All 
 
 `birdRows` of `motion/animals/bird-rows.js`: [its smallest example](motion-animals.md#hundreds-of-birds-that-each-flap-soar-or-sit-on-their-own).
 
+## Hundreds of horses that walk and gallop, fine near by and plain far off
+
+`createPoseBeasts` of `rendering/animals/pose-beasts.js`: [its smallest example](rendering-animals.md#hundreds-of-horses-that-walk-and-gallop-fine-near-by-and-plain-far-off).
+
 ## Lamps, signs, bins and benches along a road, a path, an avenue or a campus
 
 `furnishWays` of `geometry/towns/furnished-ways.js`: [its smallest example](geometry-towns-a-f.md#lamps-signs-bins-and-benches-along-a-road-a-path-an-avenue-or-a-campus).
@@ -1029,6 +1041,10 @@ Level 4 of 6; made of: [Wholes](whole.md); goes into: [A world](world.md). [All 
 ## Loose stones and bushes on a slope, a pasture or waste ground
 
 `strewGround` of `geometry/towns/strewn-ground.js`: [its smallest example](geometry-towns-s-z.md#loose-stones-and-bushes-on-a-slope-a-pasture-or-waste-ground).
+
+## Low bushes over a whole landscape seen from the air
+
+`landscapeCover` of `rendering/land/landscape-cover.js`: [its smallest example](rendering-land.md#low-bushes-over-a-whole-landscape-seen-from-the-air).
 
 ## Many beetles or crabs whose legs step true wherever I move them
 
@@ -1133,6 +1149,10 @@ Level 4 of 6; made of: [Wholes](whole.md); goes into: [A world](world.md). [All 
 ## People of a crowd who make way for one another and look up as one passes
 
 `peopleNear` of `rendering/people/crowd-minding.js`: [its smallest example](rendering-people.md#people-of-a-crowd-who-make-way-for-one-another-and-look-up-as-one-passes).
+
+## People of a film who do not reach through the table beside them
+
+`createStageTops` of `rendering/camera/stage-tops.js`: [its smallest example](rendering-camera.md#people-of-a-film-who-do-not-reach-through-the-table-beside-them).
 
 ## People of a town who keep to the pavement and wait at the kerb
 
@@ -1389,6 +1409,10 @@ Level 4 of 6; made of: [Wholes](whole.md); goes into: [A world](world.md). [All 
 ## The furniture of a room told in a plan
 
 `fitRoom` of `geometry/premises/room-fittings.js`: [its smallest example](geometry-premises.md#the-furniture-of-a-room-told-in-a-plan).
+
+## The glow on the ground round a camp fire where no real light is to spare
+
+`createFirePools` of `rendering/light/fire-pools.js`: [its smallest example](rendering-light.md#the-glow-on-the-ground-round-a-camp-fire-where-no-real-light-is-to-spare).
 
 ## The ground of a real place, with its coast, rivers, streets and quays cut into it
 

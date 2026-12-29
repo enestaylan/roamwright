@@ -14,6 +14,14 @@ Level 5 of 6; made of: [Groups and places](place.md); goes into: [A page](page.m
 
 `createSceneCoverage` of `rendering/camera/scene-coverage.js`: [its smallest example](rendering-camera.md#a-camera-that-finds-its-own-clear-close-ups-of-the-people-who-speak).
 
+## A camera that flies along points I wrote down, and shakes at a blow
+
+`createCameraImpulse` of `rendering/camera/camera-track.js`: [its smallest example](rendering-camera.md#a-camera-that-flies-along-points-i-wrote-down-and-shakes-at-a-blow).
+
+## A camera turned round one thing with the mouse, a finger or the arrow keys
+
+`bindKeyboardOrbit` of `rendering/camera/orbit-camera.js`: [its smallest example](rendering-camera.md#a-camera-turned-round-one-thing-with-the-mouse-a-finger-or-the-arrow-keys).
+
 ## A clock for each frame that never jumps and rests while the page is hidden
 
 `createFrameLoop` of `runtime/frames/frame-loop.js`: [its smallest example](runtime-frames.md#a-clock-for-each-frame-that-never-jumps-and-rests-while-the-page-is-hidden).
@@ -49,6 +57,14 @@ Level 5 of 6; made of: [Groups and places](place.md); goes into: [A page](page.m
 ## A film's camera that follows the shots I wrote for a scene
 
 `createSceneShots` of `rendering/camera/scene-shots.js`: [its smallest example](rendering-camera.md#a-films-camera-that-follows-the-shots-i-wrote-for-a-scene).
+
+## A film's camera that moves aside before somebody is hidden from it
+
+`createShotSight` of `rendering/camera/shot-sight.js`: [its smallest example](rendering-camera.md#a-films-camera-that-moves-aside-before-somebody-is-hidden-from-it).
+
+## A film's camera that sways a little and never dips into the ground
+
+`swayMaster` of `rendering/camera/master-framing.js`: [its smallest example](rendering-camera.md#a-films-camera-that-sways-a-little-and-never-dips-into-the-ground).
 
 ## A film's caption that never lies over a face
 
@@ -105,6 +121,10 @@ Level 5 of 6; made of: [Groups and places](place.md); goes into: [A page](page.m
 ## A script's steps carried out: walk there, take the cup, turn round, say this
 
 `createScenePerformer` of `motion/films/scene-performer.js`: [its smallest example](motion-films.md#a-scripts-steps-carried-out-walk-there-take-the-cup-turn-round-say-this).
+
+## A shot of a film that finds a clear view by itself when a wall stands in it
+
+`solveShotSight` of `rendering/camera/shot-sight-solver.js`: [its smallest example](rendering-camera.md#a-shot-of-a-film-that-finds-a-clear-view-by-itself-when-a-wall-stands-in-it).
 
 ## A sky with clouds, a sun and far ridges
 
@@ -350,6 +370,10 @@ Level 5 of 6; made of: [Groups and places](place.md); goes into: [A page](page.m
 
 `laterSelf` of `runtime/films/later-self.js`: [its smallest example](runtime-films.md#the-same-person-older-wounded-or-in-other-clothes-beside-who-they-were).
 
+## The small steps aside a camera may try, the least first
+
+`applyShotAdjustment` of `rendering/camera/shot-sight-moves.js`: [its smallest example](rendering-camera.md#the-small-steps-aside-a-camera-may-try-the-least-first).
+
 ## The sound and the dust of a film's people without placing any
 
 `createSceneFoley` of `motion/films/scene-foley.js`: [its smallest example](motion-films.md#the-sound-and-the-dust-of-a-films-people-without-placing-any).
@@ -445,6 +469,10 @@ Level 5 of 6; made of: [Groups and places](place.md); goes into: [A page](page.m
 ## Where everybody of a film will stand at any second, for the camera
 
 `createSceneForecast` of `motion/films/scene-forecast.js`: [its smallest example](motion-films.md#where-everybody-of-a-film-will-stand-at-any-second-for-the-camera).
+
+## Whether a pole or a jug somebody holds hides the face in the picture
+
+`createPropSightline` of `rendering/camera/prop-sightline.js`: [its smallest example](rendering-camera.md#whether-a-pole-or-a-jug-somebody-holds-hides-the-face-in-the-picture).
 
 ## Which parts of a frame cost what
 

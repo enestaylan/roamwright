@@ -22,6 +22,10 @@ Level 1 of 6; goes into: [Parts](part.md). [All needs](README.md).
 
 `createPropRoll` of `motion/physics/prop-roll.js`: [its smallest example](motion-physics.md#a-barrel-that-rolls-down-to-where-i-want-it).
 
+## A batch's buffers made small again after much was taken out of it
+
+`packRoom` of `rendering/batches/piece-batch-pack.js`: [its smallest example](rendering-batches.md#a-batchs-buffers-made-small-again-after-much-was-taken-out-of-it).
+
 ## A beast's coat with white socks, a dark back and patches, at any spot of it
 
 `paintCoat` of `geometry/animals/coat-paint.js`: [its smallest example](geometry-animals.md#a-beasts-coat-with-white-socks-a-dark-back-and-patches-at-any-spot-of-it).
@@ -97,6 +101,10 @@ Level 1 of 6; goes into: [Parts](part.md). [All needs](README.md).
 ## A creature of my own in scales, plates or wet skin, built part by part
 
 `HideBuilder` of `geometry/animals/hide-builder.js`: [its smallest example](geometry-animals.md#a-creature-of-my-own-in-scales-plates-or-wet-skin-built-part-by-part).
+
+## A crowd drawn from poses that are stored on the card, each body in its own
+
+`bindPoseTable` of `rendering/bodies/pose-table.js`: [its smallest example](rendering-bodies.md#a-crowd-drawn-from-poses-that-are-stored-on-the-card-each-body-in-its-own).
 
 ## A cut block with its corners struck off, as old stones have
 
@@ -214,6 +222,14 @@ Level 1 of 6; goes into: [Parts](part.md). [All needs](README.md).
 
 `stillCastersFor` of `rendering/materials/still-casters.js`: [its smallest example](rendering-materials.md#a-lamps-shadow-of-what-never-moves-drawn-once).
 
+## A land seen from above without the pattern of a repeated tile
+
+`panelAtlasGLSL` of `rendering/land/landscape-grain.js`: [its smallest example](rendering-land.md#a-land-seen-from-above-without-the-pattern-of-a-repeated-tile).
+
+## A land that goes on past the edge of its map, and does not end in streaks
+
+`outerCountryGLSL` of `rendering/land/sheet-edge.js`: [its smallest example](rendering-land.md#a-land-that-goes-on-past-the-edge-of-its-map-and-does-not-end-in-streaks).
+
 ## A large stretch of ground worked out in a worker, with land about it to the horizon
 
 `groundSquareArrays` of `geometry/land/ground-square-arrays.js`: [its smallest example](geometry-land-g-l.md#a-large-stretch-of-ground-worked-out-in-a-worker-with-land-about-it-to-the-horizon).
@@ -250,6 +266,10 @@ Level 1 of 6; goes into: [Parts](part.md). [All needs](README.md).
 
 `linkCharts` of `runtime/maps/chart-links.js`: [its smallest example](runtime-maps.md#a-mark-on-the-worlds-map-that-opens-a-map-of-its-own-or-takes-the-visitor-there).
 
+## A material made ready before it is first seen, by a draw of one pixel
+
+`createPixelDrawer` of `rendering/gpu/pixel-draw.js`: [its smallest example](rendering-gpu.md#a-material-made-ready-before-it-is-first-seen-by-a-draw-of-one-pixel).
+
 ## A material of one's own under the light of screens
 
 `screenLightUniforms` of `rendering/light/screen-light-read.js`: [its smallest example](rendering-light.md#a-material-of-ones-own-under-the-light-of-screens).
@@ -261,6 +281,10 @@ Level 1 of 6; goes into: [Parts](part.md). [All needs](README.md).
 ## A mesh made smaller by keeping each point that is used twice only once
 
 `indexParts` of `geometry/meshes/index-parts.js`: [its smallest example](geometry-meshes.md#a-mesh-made-smaller-by-keeping-each-point-that-is-used-twice-only-once).
+
+## A mesh of a million points sent to the card over several frames
+
+`uploadSources` of `rendering/gpu/upload-ranges.js`: [its smallest example](rendering-gpu.md#a-mesh-of-a-million-points-sent-to-the-card-over-several-frames).
 
 ## A mesh of far fewer triangles that keeps its shape
 
@@ -297,6 +321,10 @@ Level 1 of 6; goes into: [Parts](part.md). [All needs](README.md).
 ## A neck of my own on a person, slight or a wrestler's, smooth or corded, young or old
 
 `neckNumbers` of `geometry/people/neck-form.js`: [its smallest example](geometry-people-m-r.md#a-neck-of-my-own-on-a-person-slight-or-a-wrestlers-smooth-or-corded-young-or-old).
+
+## A number or a colour of mine written into a shader's text
+
+`glslFloat` of `rendering/gpu/glsl-literal.js`: [its smallest example](rendering-gpu.md#a-number-or-a-colour-of-mine-written-into-a-shaders-text).
 
 ## A painting on a wall, flat or bent to a round one
 
@@ -365,6 +393,14 @@ Level 1 of 6; goes into: [Parts](part.md). [All needs](README.md).
 ## A rutted cart track or a foot trail over the ground
 
 `createCartTrackMaterial` of `rendering/land/cart-track.js`: [its smallest example](rendering-land.md#a-rutted-cart-track-or-a-foot-trail-over-the-ground).
+
+## A scene with a large cast that sends all its bones to the card at once
+
+`createBoneAtlas` of `rendering/bodies/bone-atlas.js`: [its smallest example](rendering-bodies.md#a-scene-with-a-large-cast-that-sends-all-its-bones-to-the-card-at-once).
+
+## A second picture to draw into that has the same format as the first
+
+`createMatchingRenderTarget` of `rendering/gpu/target-format.js`: [its smallest example](rendering-gpu.md#a-second-picture-to-draw-into-that-has-the-same-format-as-the-first).
 
 ## A shape that no box or tube gives: a gourd, a statue's cloak, a hide
 
@@ -446,6 +482,10 @@ Level 1 of 6; goes into: [Parts](part.md). [All needs](README.md).
 
 `cutKit` of `geometry/towns/house-kit-cut.js`: [its smallest example](geometry-towns-g-l.md#a-towns-houses-cut-into-squares-of-the-ground-for-each-to-be-drawn-by-itself).
 
+## A town's paving of small stones, with footways along the houses
+
+`avenueUniforms` of `rendering/land/street-setts.js`: [its smallest example](rendering-land.md#a-towns-paving-of-small-stones-with-footways-along-the-houses).
+
 ## A tunic that does not look like bare skin from across the street
 
 `apartFromSkin` of `geometry/people/cloth-colour.js`: [its smallest example](geometry-people-a-f.md#a-tunic-that-does-not-look-like-bare-skin-from-across-the-street).
@@ -481,6 +521,10 @@ Level 1 of 6; goes into: [Parts](part.md). [All needs](README.md).
 ## A whole town's stone drawn in one call, the houses out of sight left out
 
 `batchCells` of `rendering/batches/cell-batch.js`: [its smallest example](rendering-batches.md#a-whole-towns-stone-drawn-in-one-call-the-houses-out-of-sight-left-out).
+
+## A wide ground whose texture does not repeat before the eye
+
+`groundGrainGLSL` of `rendering/land/ground-grain.js`: [its smallest example](rendering-land.md#a-wide-ground-whose-texture-does-not-repeat-before-the-eye).
 
 ## A wide place cut into squares, so that what lies behind the visitor is not drawn
 
@@ -574,6 +618,10 @@ Level 1 of 6; goes into: [Parts](part.md). [All needs](README.md).
 
 `loft` of `geometry/people/figure-sculpt.js`: [its smallest example](geometry-people-a-f.md#cloth-leather-or-armour-of-my-own-shaped-round-somebodys-body).
 
+## Cobbles, field stones or a rutted earth track for a village's roads
+
+`createStreetSurfaces` of `rendering/land/street-surfaces.js`: [its smallest example](rendering-land.md#cobbles-field-stones-or-a-rutted-earth-track-for-a-villages-roads).
+
 ## Copies with no tint drawn by the program of tinted ones
 
 `whiteInstanceColor` of `geometry/builder/instance-color.js`: [its smallest example](geometry-builder.md#copies-with-no-tint-drawn-by-the-program-of-tinted-ones).
@@ -589,6 +637,10 @@ Level 1 of 6; goes into: [Parts](part.md). [All needs](README.md).
 ## Feet that stay put on the ground for a machine or a creature on two legs
 
 `createPlantedGait` of `motion/animals/planted-limb.js`: [its smallest example](motion-animals.md#feet-that-stay-put-on-the-ground-for-a-machine-or-a-creature-on-two-legs).
+
+## Flagstones and beaten earth in a town's streets, light under its lanterns
+
+`nearestTownGLSL` of `rendering/land/town-streets.js`: [its smallest example](rendering-land.md#flagstones-and-beaten-earth-in-a-towns-streets-light-under-its-lanterns).
 
 ## Freshly broken rock, with flat faces, ledges and cracks
 
@@ -650,6 +702,10 @@ Level 1 of 6; goes into: [Parts](part.md). [All needs](README.md).
 
 `rectFooting` of `geometry/ground/footing.js`: [its smallest example](geometry-ground.md#how-deep-a-foundation-goes-and-how-high-a-floor-lies-for-a-building-on-a-slope).
 
+## How far a film's camera may step aside to see past a post
+
+`SHOT_SIGHT_BOUNDS` of `rendering/camera/shot-sight-bounds.js`: [its smallest example](rendering-camera.md#how-far-a-films-camera-may-step-aside-to-see-past-a-post).
+
 ## How far a place lies from a road, or a road laid into a grid of the ground
 
 `nearestPathPoint` of `geometry/ground/path-field.js`: [its smallest example](geometry-ground.md#how-far-a-place-lies-from-a-road-or-a-road-laid-into-a-grid-of-the-ground).
@@ -690,6 +746,14 @@ Level 1 of 6; goes into: [Parts](part.md). [All needs](README.md).
 
 `crowdStride` of `motion/walking/crowd-stride.js`: [its smallest example](motion-walking.md#how-long-the-step-of-somebody-of-a-crowd-is-at-a-speed).
 
+## How much room many copies of one thing take together
+
+`computeInstancedBox` of `rendering/batches/instanced-bounds.js`: [its smallest example](rendering-batches.md#how-much-room-many-copies-of-one-thing-take-together).
+
+## How near a camera goes to one who sits, kneels or lies
+
+`DEFAULT_POSE_SHOTS` of `rendering/camera/coverage-poses.js`: [its smallest example](rendering-camera.md#how-near-a-camera-goes-to-one-who-sits-kneels-or-lies).
+
 ## How slowly a ship of a given length and weight rolls and pitches
 
 `hullDimensions` of `motion/ships/hull-hydrostatics.js`: [its smallest example](motion-ships.md#how-slowly-a-ship-of-a-given-length-and-weight-rolls-and-pitches).
@@ -722,6 +786,10 @@ Level 1 of 6; goes into: [Parts](part.md). [All needs](README.md).
 
 `plantPixels` of `geometry/plants/plant-pixels.js`: [its smallest example](geometry-plants.md#leaves-and-bark-painted-on-a-worker).
 
+## Leaves and grass that do not grow thin far away
+
+`buildCoveragePreservingMipmaps` of `rendering/gpu/alpha-mips.js`: [its smallest example](rendering-gpu.md#leaves-and-grass-that-do-not-grow-thin-far-away).
+
 ## Leaves for a tree's twigs without an image file
 
 `leafCardAtlas` of `geometry/plants/leaf-atlas.js`: [its smallest example](geometry-plants.md#leaves-for-a-trees-twigs-without-an-image-file).
@@ -737,6 +805,10 @@ Level 1 of 6; goes into: [Parts](part.md). [All needs](README.md).
 ## Leaves, sails and tents that the sun shines through, and streets that gleam in the rain
 
 `patchGroundPhotographicLight` of `rendering/materials/surface-light.js`: [its smallest example](rendering-materials.md#leaves-sails-and-tents-that-the-sun-shines-through-and-streets-that-gleam-in-the-rain).
+
+## Legs that step, wings that beat or a snake that winds, moved by the shader alone
+
+`legsMotion` of `rendering/bodies/crowd-motion.js`: [its smallest example](rendering-bodies.md#legs-that-step-wings-that-beat-or-a-snake-that-winds-moved-by-the-shader-alone).
 
 ## Lines worked out beforehand kept in a data file
 
@@ -790,6 +862,10 @@ Level 1 of 6; goes into: [Parts](part.md). [All needs](README.md).
 
 `letterTexels` of `math/textures/letter-texels.js`: [its smallest example](math-textures.md#number-plates-house-numbers-and-line-numbers-without-a-font).
 
+## Numbers fetched back from the graphics card without a stutter
+
+`readBack` of `rendering/gpu/buffer-read-back.js`: [its smallest example](rendering-gpu.md#numbers-fetched-back-from-the-graphics-card-without-a-stutter).
+
 ## Old blue ice with cracks inside it and snow on top
 
 `createIceSheetTexture` of `rendering/land/ice-material.js`: [its smallest example](rendering-land.md#old-blue-ice-with-cracks-inside-it-and-snow-on-top).
@@ -821,6 +897,10 @@ Level 1 of 6; goes into: [Parts](part.md). [All needs](README.md).
 ## Open country in one mesh: turf, bare ground and rock, near by and from the air
 
 `createCountryGroundMaterial` of `rendering/land/country-ground-material.js`: [its smallest example](rendering-land.md#open-country-in-one-mesh-turf-bare-ground-and-rock-near-by-and-from-the-air).
+
+## Open ground in the colours I gave its points, with a little grain
+
+`createOpenGroundMaterial` of `rendering/land/open-ground.js`: [its smallest example](rendering-land.md#open-ground-in-the-colours-i-gave-its-points-with-a-little-grain).
 
 ## Parts of a house of my own placed on its walls, one builder for each material
 
@@ -882,6 +962,10 @@ Level 1 of 6; goes into: [Parts](part.md). [All needs](README.md).
 
 `createCrystalMaterial` of `rendering/land/rock-materials.js`: [its smallest example](rendering-land.md#rock-that-glitters-crystal-dark-volcanic-glass-wet-stone-in-a-cave).
 
+## Rock that shows on the steep sides of my hills
+
+`bareRockGLSL` of `rendering/land/bare-rock.js`: [its smallest example](rendering-land.md#rock-that-shows-on-the-steep-sides-of-my-hills).
+
 ## Roofs, chimneys and wedges that nobody flies through, cheaper than their faces
 
 `solidUnder` of `motion/solids/sloped-solid.js`: [its smallest example](motion-solids.md#roofs-chimneys-and-wedges-that-nobody-flies-through-cheaper-than-their-faces).
@@ -893,6 +977,14 @@ Level 1 of 6; goes into: [Parts](part.md). [All needs](README.md).
 ## Rows of data checked as they are given, so that a slip is named with its row
 
 `checkRows` of `runtime/kinds/check-rows.js`: [its smallest example](runtime-kinds.md#rows-of-data-checked-as-they-are-given-so-that-a-slip-is-named-with-its-row).
+
+## Rubble on the steep sides of a town's mound
+
+`MOUND_FLANKS` of `rendering/land/mound-flanks.js`: [its smallest example](rendering-land.md#rubble-on-the-steep-sides-of-a-towns-mound).
+
+## Sand with the wind's ripples, dust and dry pans on a wide ground
+
+`sheetGrainGLSL` of `rendering/land/sheet-surface.js`: [its smallest example](rendering-land.md#sand-with-the-winds-ripples-dust-and-dry-pans-on-a-wide-ground).
 
 ## Scales on the skin of a dragon, a crocodile or a snake
 
@@ -938,6 +1030,14 @@ Level 1 of 6; goes into: [Parts](part.md). [All needs](README.md).
 
 `createFrameBudget` of `runtime/frames/frame-budget.js`: [its smallest example](runtime-frames.md#small-jobs-done-in-what-a-frame-has-to-spare).
 
+## Small stones pressed into bare earth, seen at my feet
+
+`groundGritGLSL` of `rendering/land/ground-grit.js`: [its smallest example](rendering-land.md#small-stones-pressed-into-bare-earth-seen-at-my-feet).
+
+## Small things that tremble far from the middle of a great world, held still
+
+`createEyeOrigin` of `rendering/batches/eye-origin.js`: [its smallest example](rendering-batches.md#small-things-that-tremble-far-from-the-middle-of-a-great-world-held-still).
+
 ## Smoke, dust or a swarm that the wind carries off at once
 
 `createBlownOff` of `rendering/effects/blown-off.js`: [its smallest example](rendering-effects.md#smoke-dust-or-a-swarm-that-the-wind-carries-off-at-once).
@@ -953,6 +1053,10 @@ Level 1 of 6; goes into: [Parts](part.md). [All needs](README.md).
 ## Somebody who stays seated or kneeling while the hands do something
 
 `supportFor` of `motion/bodies/figure-support.js`: [its smallest example](motion-bodies.md#somebody-who-stays-seated-or-kneeling-while-the-hands-do-something).
+
+## Something that moves on the screens of a town of today
+
+`SCREEN_SHOTS` of `rendering/light/screen-pictures.js`: [its smallest example](rendering-light.md#something-that-moves-on-the-screens-of-a-town-of-today).
 
 ## Soot, rain runs and trodden earth over a wall or a yard
 
@@ -1218,6 +1322,10 @@ Level 1 of 6; goes into: [Parts](part.md). [All needs](README.md).
 
 `createViewerRest` of `motion/visitor/viewer-rest.js`: [its smallest example](motion-visitor.md#to-know-that-the-visitor-has-stopped-before-heavy-work-is-done).
 
+## To know when the card has done what I gave it, and not wait for it
+
+`createGpuFence` of `rendering/gpu/gpu-fence.js`: [its smallest example](rendering-gpu.md#to-know-when-the-card-has-done-what-i-gave-it-and-not-wait-for-it).
+
 ## To know where a line of sight meets a body, a box or a triangle
 
 `createSightRay` of `math/light/sight-rays.js`: [its smallest example](math-light.md#to-know-where-a-line-of-sight-meets-a-body-a-box-or-a-triangle).
@@ -1282,9 +1390,17 @@ Level 1 of 6; goes into: [Parts](part.md). [All needs](README.md).
 
 `delaunay` of `math/plane/delaunay.js`: [its smallest example](math-plane.md#triangles-between-scattered-points-a-net-a-ground-a-map).
 
+## Triangles moved about within the card's memory
+
+`createIndexOffsetter` of `rendering/gpu/index-buffer.js`: [its smallest example](rendering-gpu.md#triangles-moved-about-within-the-cards-memory).
+
 ## Triangles over a shape I only know as a distance, finer in some places than in others
 
 `creatureNet` of `geometry/bodies/creature-net.js`: [its smallest example](geometry-bodies.md#triangles-over-a-shape-i-only-know-as-a-distance-finer-in-some-places-than-in-others).
+
+## Tufts, grit and small plants on the ground near by, drawn by the shader
+
+`groundCoverGLSL` of `rendering/land/ground-cover.js`: [its smallest example](rendering-land.md#tufts-grit-and-small-plants-on-the-ground-near-by-drawn-by-the-shader).
 
 ## Uneven shades and rough edges on what I build, with no noise of my own
 
@@ -1293,6 +1409,10 @@ Level 1 of 6; goes into: [Parts](part.md). [All needs](README.md).
 ## Walls and boxes that take a third less of the graphics card's memory
 
 `quadIndices` of `geometry/meshes/quad-parts.js`: [its smallest example](geometry-meshes.md#walls-and-boxes-that-take-a-third-less-of-the-graphics-cards-memory).
+
+## Walls and signs of four corners that share one list of triangles
+
+`checkQuadGeometry` of `rendering/gpu/quad-index.js`: [its smallest example](rendering-gpu.md#walls-and-signs-of-four-corners-that-share-one-list-of-triangles).
 
 ## War paint, a tattoo or a scar across a face
 
@@ -1322,6 +1442,10 @@ Level 1 of 6; goes into: [Parts](part.md). [All needs](README.md).
 
 `createOutlineField` of `math/plane/outline-field.js`: [its smallest example](math-plane.md#whether-a-place-lies-in-any-of-a-towns-houses-blocks-or-squares-asked-thousands-of-times).
 
+## Whether a thing in the scene is to be seen at all, with all it hangs under
+
+`standsInScene` of `rendering/gpu/stands.js`: [its smallest example](rendering-gpu.md#whether-a-thing-in-the-scene-is-to-be-seen-at-all-with-all-it-hangs-under).
+
 ## Whether anything built flickers because two faces lie in one plane
 
 `createPlaneFinder` of `geometry/meshes/one-plane.js`: [its smallest example](geometry-meshes.md#whether-anything-built-flickers-because-two-faces-lie-in-one-plane).
@@ -1333,6 +1457,10 @@ Level 1 of 6; goes into: [Parts](part.md). [All needs](README.md).
 ## Whether the page is on a phone, asked once
 
 `readDevice` of `runtime/device/device.js`: [its smallest example](runtime-device.md#whether-the-page-is-on-a-phone-asked-once).
+
+## Which colours and manners a beam of power can have
+
+`DEFAULT_BEAM_COLORS` of `rendering/films/beam-styles.js`: [its smallest example](rendering-films.md#which-colours-and-manners-a-beam-of-power-can-have).
 
 ## Which corner of the picture is free of faces
 

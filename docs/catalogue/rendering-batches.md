@@ -8,6 +8,16 @@ title: rendering/batches
 
 Every module of `rendering/batches/`, each once: what a world can take, with its smallest example and the parts that only it is made of; then the others. [All needs](README.md).
 
+## A batch's buffers made small again after much was taken out of it
+
+`packRoom` of `rendering/batches/piece-batch-pack.js` ([Matter and motion](matter.md)). The figures and the layout a `rendering/batches/piece-batch` packs its buffers by.
+
+```js
+import { packRoom } from 'roamwright/rendering/batches/piece-batch-pack.js';
+
+const room = packRoom({ tended: false, fit: { room: 1.1 } }); // how much larger than what it holds
+```
+
 ## A forest or a field of rocks that is detailed near and light far away
 
 `createCellLod` of `rendering/batches/cell-lod.js` ([Parts](part.md)). Level of detail for scattered things laid out in cells (trees, scrub, rocks, reeds). Each cell has a detailed instanced mesh for near and, most of them, a low-detail instanced copy for far (plus optional 8-heading billboard impostors beyond the far mesh). Hundreds of far cells hold a handful of instances each, and each would be a draw call in every pass, so the far copies are batched: one instanced mesh per kind and square of ground.
@@ -131,6 +141,21 @@ const oak = { geometry: tree, silhouette: 'round', crownColor: [0.1, 0.16, 0.05]
 
 **Gives back:** `rgba`: the row's texels, `headings * tileSize` wide and `tileSize` tall, each channel as the atlas's; `species`: what the material reads of the tree (as `createTreeImpostorAtlas` gives it, its crown and trunk colours as `[r, g, b]`). **Shown by:** [bilkent/worker.js](../../examples/bilkent/worker.js).
 
+## How much room many copies of one thing take together
+
+`computeInstancedBox` of `rendering/batches/instanced-bounds.js` ([Matter and motion](matter.md)). The bounds of an instanced mesh, read straight from its instance matrices: the same box and sphere, to the bit, as Three.js's `InstancedMesh.computeBoundingBox` and `computeBoundingSphere`, without copying each instance's matrix into a `Matrix4` and each corner into a `Vector3` (a far batch of tens of thousands of copies held its builder's task 10-20 ms over Three's loops).
+
+```js
+import * as THREE from 'three';
+import { computeInstancedBox } from 'roamwright/rendering/batches/instanced-bounds.js';
+
+const stones = new THREE.InstancedMesh(geometry, material, 2);
+for (const i of [0, 1]) stones.setMatrixAt(i, new THREE.Matrix4().setPosition(6 * i, 0, 0));
+const { min, max } = computeInstancedBox(stones);
+```
+
+**Gives back:** `mesh.boundingBox`.
+
 ## Hundreds of tents drawn in full only near the eye, and as light shapes past it
 
 `createInstanceWindow` of `rendering/batches/instance-window.js` ([Parts](part.md)). A window of instances round the eye: things stood many times alike over a wide ground (a camp's tents, a horde's shelters, the stones strewn over trodden earth) drawn in full only within `range` of the eye, and beyond it as their far forms (geometry/builder/far-forms.js), a few triangles each, or not at all. Each look's instanced meshes are filled once with every instance; the window keeps those matrices and writes into the meshes only the instances near the eye, and the rest into one instanced far mesh for each far form, rewritten whenever the eye has moved `step` metres, without allocating. Given the view, only the far forms its frame takes in (padded) are written, and rewritten when it turns or moves: a camp's far tents behind the eye, past the frame's sides or over a camera looking down at a few metres of ground cost the card no vertices. The near instances are all drawn still: their shadows fall into the frame from anywhere, and a far shadow map drawn seldom keeps what it was drawn with.
@@ -171,6 +196,32 @@ import { tiledMesh } from 'roamwright/rendering/batches/frustum-tiles.js';
 
 const plain = tiledMesh(new THREE.PlaneGeometry(900, 900, 200, 200), new THREE.MeshStandardMaterial());
 ```
+
+## Only the copies that are near packed into one draw
+
+`packedMesh` of `rendering/batches/instance-pack.js` ([Parts](part.md)). Packing chosen copies into one instanced mesh, as the batches of scattered things do (`cell-lod.js`, `packed-wood.js`): room for them, their upload, the bounds a planar mirror judges them by, and the three ways the passes other than the eye's draw them: the shade that falls into view, a mirror that draws only what its water shows, and the coarse passes that see a batch in another form.
+
+```js
+import * as THREE from 'three';
+import { copiesOf, copyInstance, packedMesh } from 'roamwright/rendering/batches/instance-pack.js';
+
+const near = packedMesh(geometry, material, 200, true); // room for 200, each with a colour
+copyInstance(copiesOf(near), 0, { matrices: new THREE.Matrix4().toArray(), colours: [1, 0.9, 0.8] }, 0);
+```
+
+**Gives back:** The mesh, in no scene yet.
+
+## Small things that tremble far from the middle of a great world, held still
+
+`createEyeOrigin` of `rendering/batches/eye-origin.js` ([Matter and motion](matter.md)). Meshes that stand by the eye. A crowd of small bodies is one instanced mesh, and each body's place is a number of 32 bits: tens of kilometres from the world's origin such a number steps by two to four millimetres, which tears a body a hand wide into shreds and makes a wing tremble. So the mesh itself is moved to where the eye is, and each body is put down from there. The mesh's own place reaches the graphics card already taken from the camera's, worked out in 64 bits, so nothing is lost.
+
+```js
+import { createEyeOrigin } from 'roamwright/rendering/batches/eye-origin.js';
+
+const origin = createEyeOrigin(); // the crowd's bodies are put down from it
+```
+
+**Gives back:** `stand(frame, eye, meshes)`: called each time before the bodies are put down, it moves `meshes` by the eye (given in the world); `frame` is the object they hang in, or null for the world itself. After it `base` is where they stand in the frame: a body at (x, y, z) of the frame is written as (x - base.x, y - base.y, z - base.z); and `eye` is the eye in the frame. Before it both are the frame's own origin.
 
 ## Something laid over the ground that is fine up close and costs little far off, without a jump between the two
 
@@ -255,13 +306,6 @@ cover.fitOnTurn(); // each frame
 ```
 
 **Gives back:** `batch` makes the far copies, and until then nothing is fitted; `refit` fits all of them whatever the shot; `flush` draws the pictures asked for so far.
-
-## Public, without an example yet
-
-- `rendering/batches/eye-origin.js`: Meshes that stand by the eye.
-- `rendering/batches/instance-pack.js`: Packing chosen copies into one instanced mesh, as the batches of scattered things do (`cell-lod.js`, `packed-wood.js`): room for them, their upload, the bounds a planar mirror judges them by, and the three ways the passes other than the eye's draw them: the shade that falls into view, a mirror that draws only what its water shows, and the coarse passes that see a batch in another form.
-- `rendering/batches/instanced-bounds.js`: The bounds of an instanced mesh, read straight from its instance matrices: the same box and sphere, to the bit, as Three.js's `InstancedMesh.computeBoundingBox` and `computeBoundingSphere`, without copying each instance's matrix into a `Matrix4` and each corner into a `Vector3` (a far batch of tens of thousands of copies held its builder's task 10-20 ms over Three's loops).
-- `rendering/batches/piece-batch-pack.js`: The figures and the layout a `rendering/batches/piece-batch` packs its buffers by.
 
 ## Inner parts that several share
 

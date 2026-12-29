@@ -222,6 +222,19 @@ const material = createCityMaterial(cityUniforms(), { floods: round });
 
 **Shown by:** [istanbul-today/tower.js](../../examples/istanbul-today/tower.js), [istanbul-today/world.js](../../examples/istanbul-today/world.js).
 
+## A wall of light round the foot of a house or a ring
+
+`glowShell` of `rendering/light/glow-shell.js` ([Parts](part.md)). A thin glowing wall round the foot of a building, bright along its rim: what a glowing outline (`rendering/light/glow-lines`) looks like when the light also stands in the air.
+
+```js
+import { glowShell } from 'roamwright/rendering/light/glow-shell.js';
+
+const wall = glowShell([0, 1, 0, 4, 1, 0, 4, 1, 0, 4, 1, 3], () => 0, [0.2, 0.6, 1]); // two edges, a metre up
+scene.add(wall);
+```
+
+**Gives back:** One mesh for all the sheets.
+
 ## A word in the log where a broken light would draw the world black
 
 `createLightWatch` of `rendering/light/light-watch.js` ([A page](page.md)). A light left NaN draws every lit surface black, with no error of its own: this says so, once, so that a page's checks fail on it rather than ship a black world.
@@ -418,6 +431,38 @@ wall.onBeforeCompile = shader => shade.patch(shader); // its map is `createSkyOc
 
 **Gives back:** Call `patch` in a material's `onBeforeCompile`; `more` is shader text put before the light is dimmed.
 
+## Something that moves on the screens of a town of today
+
+`SCREEN_SHOTS` of `rendering/light/screen-pictures.js` ([Matter and motion](matter.md)). What moves on a screen, as shader text: pictures made up on the spot from colours, light and words (silk, a landscape, a bottle that turns, an eye, lights out of focus, shapes, great letters, a name on a lit stage, the sea, a city by night, a flight over clouds, a drink that is poured, a shoal, balloons, fireworks, a name that rolls by, and with those filmed by `screen-cast.js` a face, a play, clothes and a thing for sale), each held for some seconds and then cut to the next, and a line of letters that runs. One function gives the colour of a place of a picture at a time; the screens draw with it (`screens.js`), and the light they throw is reckoned with it (`screen-light.js`), so both always show the same.
+
+```js
+import { SCREEN_SHOTS } from 'roamwright/rendering/light/screen-pictures.js';
+
+const { length } = SCREEN_SHOTS;
+```
+
+**In `SCREEN_SHOTS`:** `silk`, `words`, `land`, `bottle`, `shapes`, `eye`, `lights`, `stage`, `bars`, `sea`, `city`, `flight`, `face`, `show`, `walk`, `thing`, `pour`, `shoal`, `rise`, `sparks`, `roll`.
+
+**Made of:**
+
+- `rendering/light/screen-moving-shots.js`: More pictures that move, as shader text for `screen-pictures.js`, whose helpers they use: a drink that is poured and fizzes, a shoal of fish in lit water, balloons that rise, fireworks over a dark shore, and a name that rolls by in bands.
+
+## The glow on the ground round a camp fire where no real light is to spare
+
+`createFirePools` of `rendering/light/fire-pools.js` ([Groups and places](place.md)). The light a fire throws on the ground round it, where the scene has no real light to spare for it.
+
+```js
+import { groundAt } from 'roamwright/geometry/towns/city-footing.js';
+import { createFirePools } from 'roamwright/rendering/light/fire-pools.js';
+import { createFlameSources } from 'roamwright/rendering/light/flame-sources.js';
+
+const pools = createFirePools({ parent: scene, flicker: () => 1 });
+pools.build();
+pools.lay([createFlameSources().sourceOf({ x: 2, y: 0.3, z: 3, size: 0.6 }, 'fire', 1.1)], groundAt); // each frame
+```
+
+**Gives back:** `build`, `lay`, `shade`.
+
 ## The light of lamps on a town's walls by night
 
 `createLampWashMaterial` of `rendering/light/lamp-wash.js` ([Parts](part.md)). Lamp light on walls, drawn: the fans of `lampWashArrays` added to what is drawn there, so they brighten the stone round each lamp, and only by night.
@@ -511,13 +556,6 @@ lamps.update(seconds); // each frame
 ```
 
 **Gives back:** `update`, once a frame, changes the lenses that have to. **Ends:** `dispose()`.
-
-## Public, without an example yet
-
-- `rendering/light/fire-pools.js`: The light a fire throws on the ground round it, where the scene has no real light to spare for it.
-- `rendering/light/glow-shell.js`: A thin glowing wall round the foot of a building, bright along its rim: what a glowing outline (`rendering/light/glow-lines`) looks like when the light also stands in the air.
-- `rendering/light/screen-pictures.js`: What moves on a screen, as shader text: pictures made up on the spot from colours, light and words (silk, a landscape, a bottle that turns, an eye, lights out of focus, shapes, great letters, a name on a lit stage, the sea, a city by night, a flight over clouds, a drink that is poured, a shoal, balloons, fireworks, a name that rolls by, and with those filmed by `screen-cast.js` a face, a play, clothes and a thing for sale), each held for some seconds and then cut to the next, and a line of letters that runs.
-  - `rendering/light/screen-moving-shots.js`: More pictures that move, as shader text for `screen-pictures.js`, whose helpers they use: a drink that is poured and fizzes, a shoal of fish in lit water, balloons that rise, fireworks over a dark shore, and a name that rolls by in bands.
 
 ## Inner parts that several share
 

@@ -533,6 +533,20 @@ const herdOf800 = herd.make(new THREE.Group(), 800); // rendering/animals/frame-
 
 **Gives back:** `ready` bakes it, once, a step at a time, with `breathe` between them; `make` then puts `count` of them into a group and gives what moves each.
 
+## An army's camels or oxen by the hundred, from one body posed a few times
+
+`createFrameBeasts` of `rendering/animals/frame-beasts.js` ([Groups and places](place.md)). Beasts of a host baked standing and at the moments of one stride (`bakeStrideFrames` of rendering/bodies/posed-skin.js), drawn from a table of those poses by rendering/animals/pose-beasts.js: any skinned creature, by the hundred, in a few draws.
+
+```js
+import { createFrameBeasts } from 'roamwright/rendering/animals/frame-beasts.js';
+
+const makeBeasts = createFrameBeasts({
+  ...{ camera, material: () => material },
+  levels: [{ stand: geometry, walk: [], stride: 2, from: 0 }], // nearest first
+});
+const herd = makeBeasts(scene, 60); // room for sixty
+```
+
 ## An owl or a hawk that stoops on a mouse and carries it off
 
 `createHuntingBird` of `rendering/animals/hunting-bird.js` ([Wholes](whole.md)). A bird of prey that hunts across a picture once: it leaves its perch on a few beats, glides down without a sound, strikes with its feet before it, and climbs away with what it caught.
@@ -647,6 +661,22 @@ onFrame(seconds => step(seconds));
 
 **Gives back:** Draws them as they are at the second `t`; called once a frame. It allocates nothing.
 
+## Crabs, snakes or small fish by the hundred that crawl and swim in one draw
+
+`createMovingCrowd` of `rendering/animals/moving-crowd.js` ([Wholes](whole.md)). A crowd of small animals that move their own bodies (rendering/bodies/crowd-motion.js): the near ones drawn from the full skin, the far ones from a light one, the farthest from a speck, each kind one draw. Every frame the caller begins, puts down each animal that is to be seen, and ends.
+
+```js
+import { smallFish } from 'roamwright/geometry/animals/fish-body.js';
+import { fishKind } from 'roamwright/geometry/animals/fish-kinds.js';
+import { SWIMS } from 'roamwright/motion/animals/fish-swim.js';
+import { createMovingCrowd } from 'roamwright/rendering/animals/moving-crowd.js';
+import { swimMotion } from 'roamwright/rendering/bodies/crowd-motion.js';
+
+const motion = swimMotion(SWIMS.tail),
+  { form, colours } = fishKind('herring');
+const fish = createMovingCrowd({ bodies: { near: smallFish(form, false, colours) }, material, motion, values: { aSwim: 4 }, count: 80 });
+```
+
 ## Dead fish or other small animals that lie where they were put
 
 `layFish` of `rendering/animals/laid-beasts.js` ([Wholes](whole.md)). Small animals that do not move: a catch of fish on a bank, spiders hung to dry, a dead toad. Many of a kind are one draw.
@@ -710,6 +740,22 @@ line.update(); // each frame
 ```
 
 **Gives back:** `group`, `update`, `dispose`, `nearCount`. **Ends:** `dispose()`.
+
+## Hundreds of horses that walk and gallop, fine near by and plain far off
+
+`createPoseBeasts` of `rendering/animals/pose-beasts.js` ([Groups and places](place.md)). Many beasts of a kind (a host's horses, its oxen, a brood) drawn from tables of poses, one draw a level of detail: the few nearest in the finest skin, the rest in ever lighter ones, each beast going between its poses in every frame (motion/herds/pace-step.js).
+
+```js
+import { createPoseBeasts } from 'roamwright/rendering/animals/pose-beasts.js';
+
+const level = { from: 0, material: () => material, cast: () => null }; // null while its body is being made
+const horses = createPoseBeasts({
+  ...{ group: worldGroup, room: 200, name: 'horses', levels: [level], camera, warmShaders: async () => {} },
+  ...{ upTo: [2, 5, Infinity], still: 0.1, bound: [2, 2.5] }, // it walks to 2 m a second, trots to 5
+});
+```
+
+**Gives back:** `back` is how the back of the beast placed last stands and where in its stride it is, for its rider.
 
 ## Lizards on a sunny wall that dart away
 
@@ -1003,12 +1049,6 @@ const shape = atOnce(limbedFlier(DRAKE, { manner: DRAKE_MANNER })); // for a flo
 ```
 
 **Gives back:** Gives at its end what a flock's look takes as its `shape`: the arrays, as wide across the wings as every bird of a flock, and how far out its shoulders and its wrists are. A worker may hand them over.
-
-## Public, without an example yet
-
-- `rendering/animals/frame-beasts.js`: Beasts of a host baked standing and at the moments of one stride (`bakeStrideFrames` of rendering/bodies/posed-skin.js), drawn from a table of those poses by rendering/animals/pose-beasts.js: any skinned creature, by the hundred, in a few draws.
-- `rendering/animals/moving-crowd.js`: A crowd of small animals that move their own bodies (rendering/bodies/crowd-motion.js): the near ones drawn from the full skin, the far ones from a light one, the farthest from a speck, each kind one draw.
-- `rendering/animals/pose-beasts.js`: Many beasts of a kind (a host's horses, its oxen, a brood) drawn from tables of poses, one draw a level of detail: the few nearest in the finest skin, the rest in ever lighter ones, each beast going between its poses in every frame (motion/herds/pace-step.js).
 
 ## Inner parts that several share
 

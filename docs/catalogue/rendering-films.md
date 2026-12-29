@@ -164,6 +164,14 @@ beams.update(dt);
 
 **Gives back:** `start`, `update`, `clear`, `dispose`, `beams`, `ribbons`. **Ends:** `dispose()`. **Shown by:** [scenes.js](../../examples/scenes.js).
 
-## Public, without an example yet
+## Which colours and manners a beam of power can have
 
-- `rendering/films/beam-styles.js`: How beams of power look: a few manners of writhing and burning, and the colours they come in.
+`DEFAULT_BEAM_COLORS` of `rendering/films/beam-styles.js` ([Matter and motion](matter.md)). How beams of power look: a few manners of writhing and burning, and the colours they come in. A world adds manners and colours of its own beside them (`createEnergyBeams`).
+
+```js
+import { DEFAULT_BEAM_COLORS } from 'roamwright/rendering/films/beam-styles.js';
+
+const { fire, ice } = DEFAULT_BEAM_COLORS;
+```
+
+**In `DEFAULT_BEAM_COLORS`:** `white`, `fire`, `ice`, `dark`, `violet`, `gold`, `shadow`, `earth`.

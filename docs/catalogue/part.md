@@ -506,6 +506,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 `buildCraterBowl` of `geometry/towns/ruins-crater.js`: [its smallest example](geometry-towns-m-r.md#a-crater-in-the-ground-or-a-boulder-that-fell-and-burst).
 
+## A creature or a machine of my own on bones, from a table of its joints
+
+`createJointedFigure` of `rendering/bodies/jointed-figure.js`: [its smallest example](rendering-bodies.md#a-creature-or-a-machine-of-my-own-on-bones-from-a-table-of-its-joints).
+
 ## A cross or a rack that a giant or a dragon hangs on, with its spikes and chains
 
 `nailingTimber` of `geometry/props/nailed-cross.js`: [its smallest example](geometry-props-m-r.md#a-cross-or-a-rack-that-a-giant-or-a-dragon-hangs-on-with-its-spikes-and-chains).
@@ -741,6 +745,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 ## A figure or a line of boulders laid out on the ground: a stone serpent, an alignment, the edge of a plot; a rough wall against the wind; a vein of quartz over rock
 
 `stoneLine` of `geometry/props/laid-stones.js`: [its smallest example](geometry-props-g-l.md#a-figure-or-a-line-of-boulders-laid-out-on-the-ground-a-stone-serpent-an-alignment-the-edge-of-a-plot-a-rough-wall-against-the-wind-a-vein-of-quartz-over-rock).
+
+## A figure that does not vanish at the picture's edge as it stretches out
+
+`fitPosedBounds` of `rendering/bodies/posed-bounds.js`: [its smallest example](rendering-bodies.md#a-figure-that-does-not-vanish-at-the-pictures-edge-as-it-stretches-out).
 
 ## A figure, a mark or a stain painted on a tree, a post or a column
 
@@ -2462,6 +2470,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 `createIceCliffField` of `geometry/land/ice-cliff.js`: [its smallest example](geometry-land-g-l.md#a-wall-of-glacier-ice-clear-in-places-with-a-hollow-behind-it).
 
+## A wall of light round the foot of a house or a ring
+
+`glowShell` of `rendering/light/glow-shell.js`: [its smallest example](rendering-light.md#a-wall-of-light-round-the-foot-of-a-house-or-a-ring).
+
 ## A wall of loose field stones along a field or a road
 
 `drystoneStone` of `geometry/towns/drystone-wall.js`: [its smallest example](geometry-towns-a-f.md#a-wall-of-loose-field-stones-along-a-field-or-a-road).
@@ -3438,6 +3450,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 `tiledMesh` of `rendering/batches/frustum-tiles.js`: [its smallest example](rendering-batches.md#one-wide-still-mesh-of-which-only-what-is-in-view-is-drawn).
 
+## Only the copies that are near packed into one draw
+
+`packedMesh` of `rendering/batches/instance-pack.js`: [its smallest example](rendering-batches.md#only-the-copies-that-are-near-packed-into-one-draw).
+
 ## Only the rooms drawn that can be seen, through doors and windows
 
 `createRoomSight` of `geometry/premises/room-sight.js`: [its smallest example](geometry-premises.md#only-the-rooms-drawn-that-can-be-seen-through-doors-and-windows).
@@ -4153,6 +4169,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 ## The ground shaking under a blow or a blast, felt by the camera
 
 `sceneImpulse` of `motion/physics/scene-impulse.js`: [its smallest example](motion-physics.md#the-ground-shaking-under-a-blow-or-a-blast-felt-by-the-camera).
+
+## The ground that splits open and glows
+
+`createGroundCracks` of `rendering/land/ground-cracks.js`: [its smallest example](rendering-land.md#the-ground-that-splits-open-and-glows).
 
 ## The ground's chunks drawn as one mesh, late in the frame where houses and trees cover much of it
 
