@@ -181,6 +181,9 @@ const BACKS = { back: 0, left: Math.PI / 2, front: Math.PI, right: -Math.PI / 2 
     [1, -1],
   ], // prettier-ignore of a table, in the order they are taken: where who sits at it leaves a thing
   PULLED_OUT = 0.12, // metres from a table's edge to the front of its chairs
+  FLAT = 0.05, // metres: what is lower lies flat, as papers and books do
+  OVER_FLAT = 0.01, // metres that such a thing is high, if it does not say
+  CLEAR_OF = 0.0015, // metres between it and what is laid on it
   CLEAR = 0.75, // metres kept free round each door
   NEAR = 40, // places tried for one of many, where the others are out of line
   STRAYS = [0.3, 0.35]; // metres, and radians, the most that one of many is moved out of its line and turned
@@ -277,14 +280,16 @@ export function* furnishingSteps(room, use, options) {
     lower = low.map(each => ({ ...each, x: each.x - x, z: each.z - z })),
     holes = openings.map(each => ({ ...each, x: each.x - x, z: each.z - z })),
     placed = [],
+    hung = [], // what lies flat on its walls, from how high to how high
     sizeOf = (thing, told) => roomOf(kindOf('thing', thing, { builtIn: THINGS, list }), { ...styled(thing, style, list), ...told }),
     within = ({ x: u, z: v, hx, hz }) => Math.abs(u) + hx <= wide / 2 + 0.001 && Math.abs(v) + hz <= deep / 2 + 0.001,
     free = (areas, but) => areas.every(area => within(area) && !taken.some(other => other !== but && meet(area, other))),
     stand = (thing, place, more) => {
-      const joints = furnish(room, thing, { seed: seed + placed.length * 131, ...styled(thing, style, list), ...place, ...more }, list);
+      const joints = furnish(room, thing, { seed: seed + stood++ * 131, ...styled(thing, style, list), ...place, ...more }, list);
       placed.push({ thing, x: place.x, z: place.z, yaw: place.yaw ?? 0, joints });
       return joints;
     };
+  let stood = 0; // how many things the room was given, those that found no place among them
   const inRoom = (place, up = 0) => ({ x: x + place.x, y: y + up, z: z + place.z, yaw: place.yaw });
   const later = []; // what lies on the floor finds its place when all the rest stands
   const chance = mulberry32(seed * 7919 + 3);
@@ -302,7 +307,13 @@ export function* furnishingSteps(room, use, options) {
       bare = hangs && holes.length ? wished.filter(isBare) : wished,
       at = (row.anyway && bare !== wished ? [...bare, ...wished] : bare).find(place => {
         const areas = [footprint({ ...place, ...size }), ...seats.map(each => footprint({ ...beside(place, each), ...seat }))];
-        if (row.flat) return within(areas[0]);
+        if (row.flat) {
+          // what lies flat on a wall takes no floor, but its piece of the wall
+          const [low, high] = [row.up ?? 0, (row.up ?? 0) + size.high];
+          if (!within(areas[0]) || hung.some(each => each.low < high && low < each.high && meet(areas[0], each.area))) return false;
+          hung.push({ area: areas[0], low, high });
+          return true;
+        }
         if (!free(areas, isNext ? last.area : null)) return false;
         if ((row.up ?? 0) === 0 && lower.some(each => size.high > each.under && meet(areas[0], each))) return false;
         taken.push(...areas);
@@ -317,7 +328,7 @@ export function* furnishingSteps(room, use, options) {
         .map(joint => joint.top)
         .filter(each => each?.wide)
         .reduce((most, each) => (most && most.wide > each.wide ? most : each), null); // the desk's, and not that of the drawers under it
-    const own = mulberry32(seed * 977 + placed.length * 131), // its own, so that what one table has changes no other
+    const own = mulberry32(seed * 977 + stood * 131), // its own, so that what one table has changes no other
       askew = row.askew ?? 0;
     for (const [u, v, turn] of seats) {
       if (row.fewer && own() < row.fewer) continue;
@@ -327,12 +338,31 @@ export function* furnishingSteps(room, use, options) {
       if (row.down) later.push(() => putDown(at, [u, v, turn], seat, row.down, own));
     }
     if (row.down && !seats.length) later.push(() => putDown(at, [0, 0, 0], size, row.down, own));
-    if (top)
-      for (const [thing, u, v, told, share = row.laid] of row.bears ?? []) {
-        if (share !== undefined && chance() >= share) continue;
-        stand(thing, { on: top, x: (u * top.wide) / 2, z: (v * top.deep) / 2, yaw: u - v }, told);
+    if (!top) return at;
+    const lying = [], // what is on it: its floor, and how high something lies that is laid on it; Infinity for what bears nothing
+      lay = (thing, place, told) => {
+        const { high, ...size } = sizeOf(thing, told),
+          area = footprint({ ...place, ...size }),
+          y = Math.max(0, ...lying.filter(each => each.over < Infinity && meet(area, each.area)).map(({ over }) => over)),
+          joints = stand(thing, { ...place, y }, told),
+          up = joints.top?.at && joints.top.at.elements[13] - top.at.elements[13];
+        lying.push({ area, over: high >= FLAT ? Infinity : (up < FLAT ? up : y + OVER_FLAT) + CLEAR_OF });
+      };
+    for (const [thing, u, v, told, share = row.laid] of row.bears ?? []) {
+      if (share !== undefined && chance() >= share) continue;
+      lay(thing, { on: top, x: (u * top.wide) / 2, z: (v * top.deep) / 2, yaw: u - v }, told);
+    }
+    if (row.left)
+      for (const [thing, place, told] of leftOn(top, row.left, own)) {
+        // where a lamp or a screen stands, it was left in another corner
+        const isIn = spot => {
+            const area = footprint({ ...spot, ...sizeOf(thing, told) });
+            return lying.some(({ over, area: its }) => over === Infinity && meet(area, its));
+          },
+          spot = [[1, 1], [1, -1], [-1, 1], [-1, -1]].map(([a, b]) => ({ ...place, x: place.x * a, z: place.z * b })).find(each => !isIn(each)); // prettier-ignore
+        if (spot) lay(thing, spot, told);
+        else stood++;
       }
-    if (top && row.left) for (const [thing, place, told] of leftOn(top, row.left, own)) stand(thing, place, told);
     return at;
   };
   // By one side of a seat, never out of the room or in what is there.

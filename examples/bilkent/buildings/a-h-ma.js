@@ -618,7 +618,7 @@ export default {
   storeys: [
     {
       height: 3.9,
-      outline: [...ALL, [0.5, 35.2], ...WEST],
+      outline: [...ALL, [0.5305, 35.2], ...WEST], // on the line of the wall over it
       rooms: rooms(
         LOWEST,
         {

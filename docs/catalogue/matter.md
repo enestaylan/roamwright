@@ -602,6 +602,20 @@ attachWorker({ port: self, jobs: { double: ({ value }) => value * 2 } });
 
 **Shown by:** [bilkent/worker.js](../../examples/bilkent/worker.js), [istanbul-1580/worker.js](../../examples/istanbul-1580/worker.js).
 
+## An arm that never jumps nor stops short when it is told to do something else
+
+`createArmTravel` of `motion/people/arm-travels.js`. An arm that goes from one thing it does to the next: the angles of its joints leave with the speed they have, whatever they were at, and come to rest at the new ones, the elbow a little after the shoulder and the wrist after the elbow. What it goes to may itself move, as an arm does that hangs.
+
+```js
+import { createArmTravel } from 'roamwright/motion/people/arm-travels.js';
+
+const arm = createArmTravel([0, 0, 0.1, -0.2, 0, 0, 0]); // the row it hangs by
+arm.goTo([-0.3, -0.2, 0.2, -1.5, 0, 0, 0], 0.7);
+arm.step(1 / 60); // arm.row: its angles now
+```
+
+**Gives back:** `goTo` sets it on its way, `step` moves it on and gives its row, `put` has it there at once; `left` are the seconds until it is there.
+
 ## An outline cut into convex pieces, or by another outline
 
 `convexParts` of `math/plane/polygon-cut.js`. Polygons cut by one another into convex pieces: a floor round a stair's hole, a square of ground along the edge of a path. Points are `[x, z]`, metres, and every outline given back runs counter-clockwise seen from above, as `polygon.js` has it. Pure arithmetic, worker-safe.
@@ -1703,6 +1717,20 @@ trackWorldMatrices(scene);
 
 **Gives back:** Call it once a frame before drawing.
 
+## To know who speaks, who is spoken to and who laughs in a group of people at any moment
+
+`createTurns` of `motion/people/talk-turns.js`. How the word goes round among two to five who stand together: who speaks, for how long, to whom, what is asked of somebody and then answered by them, and what is laughed at. No turn is as long as the last, whoever speaks may go on, and nothing comes round again. It is worked out from the clock and a seed alone, so it can be asked for any moment and be wound back.
+
+```js
+import { createTurns } from 'roamwright/motion/people/talk-turns.js';
+
+const turns = createTurns(3, { seed: 0.4, shares: [2, 1, 1] }), // the first of them talks as much as the other two
+  now = turns.at(12.5); // { speaker: 1, to: 0, voice: 1, since: 2.1, … }
+turns.laughs(2, 12.5); // how far the third is into a laugh, 0 to 1
+```
+
+**Gives back:** `at`, `laughs`.
+
 ## To lay a thing along a line, one side of it turned as you want
 
 `aimedFrame` of `geometry/builder/aimed-frame.js`. A frame that points along something: a blade by the way it hangs, a crest by the way it stands.
@@ -1755,6 +1783,21 @@ over(20, 5); // -1: none
 ```
 
 **Gives back:** The number of the first outline that the place lies in, -1 for none. **Shown by:** [bilkent/planting.js](../../examples/bilkent/planting.js), [bilkent/road-looks.js](../../examples/bilkent/road-looks.js).
+
+## Whether anything built flickers because two faces lie in one plane
+
+`createPlaneFinder` of `geometry/meshes/one-plane.js`. Faces that lie over each other in one plane, or nearer to each other than the card's depth can tell from where they are seen: there each pixel is now of the one and now of the other, and the place flickers as one moves. Bodies go in as triangles, pairs of faces come out with their place and size. Worker-safe.
+
+```js
+import { createPlaneFinder } from 'roamwright/geometry/meshes/one-plane.js';
+
+const finder = createPlaneFinder({ reach: 60 });
+finder.add({ name: 'table', position: tableCorners, look: 0x8a5a33 });
+finder.add({ name: 'cloth', position: clothCorners, look: 0xffffff });
+for (const { bodies, at, area, gap } of finder.find()) console.log(bodies.join(' and '), at, area, gap);
+```
+
+**Gives back:** `add` takes a body: its `name`; its `position`, three numbers a corner, and its `index`, if it has one; `matrix`, sixteen numbers that lay it, if any; `look`, the colour of its faces as one number, or `lookAt(corner)` that gives the colour at one; `stuff`, what it is of, and `light`, by what it is lit: two faces of one stuff, colour and light may lie over each other unseen; `isDouble`, seen from both sides; `lift`, how many steps of the depth buffer it is drawn nearer than it lies (a material's `polygonOffset`); `group`, bodies of one group are not held against each other. `find` gives the pairs, the largest first: `{ bodies, stuffs, lights, colours, at, from, to, wide, area, gap, normal, places }`, `at` a point of the largest shared piece, `from` and `to` the corners of the box round all of them, `gap` the least distance in metres, `area` all they share in square metres, `places` how many pieces it is in.
 
 ## Whether the page is on a phone, asked once
 

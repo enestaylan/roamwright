@@ -3,7 +3,7 @@
 // where it has a `pages.js`, one for each place that tells of (`places/<slug>.webp`) and one for all of them (`places/index.webp`), from their named
 // views. It stands the camera at a view (`eye` and `look`, metres over the ground there, `hour`, `fov`), waits until everybody and everything
 // there has come, and writes the picture small enough to be there with the page's first words. `without: ['keeper']` leaves out whoever stands
-// there by that name (`standPerson`).
+// there by that name (`standPerson`), and their company with them.
 //   node scripts/world-pictures.mjs examples/<world> [title | title-tall | <slug>] [...]     # all of them, or those named
 import { spawn } from 'node:child_process';
 import { once } from 'node:events';

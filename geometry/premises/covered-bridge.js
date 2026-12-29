@@ -23,6 +23,7 @@ import { wallRound } from './wall-round.js';
 const FLOOR = 0.35, // metres its floor is thick
   ROOF = 0.25,
   WALL = 0.14,
+  UNDER = 0.01, // metres its floor lies lower than that of the rooms into which its two ends reach
   LOOK = Object.freeze({ surface: 'concrete', colour: 0xb9b4a8, wear: 0.35 }),
   OUTER = Object.freeze({ surface: 'render', colour: 0xcfc8ba }),
   INNER = Object.freeze({ surface: 'paint', colour: 0xdedad0, wear: 0.05 }),
@@ -118,7 +119,7 @@ export function layBridge({
     ],
     build(faces, panes) {
       faces.use(SURFACE[look.surface], C(look.colour), look.wear, 23);
-      buildBlock(faces, strip(-half, half), [low, y]);
+      buildBlock(faces, strip(-half, half), [low, y - UNDER]);
       if (open) {
         for (const line of sides) buildRail(faces, { line, y }, { ...RAIL, colour: frame, high: Math.max(1, high) });
         return;

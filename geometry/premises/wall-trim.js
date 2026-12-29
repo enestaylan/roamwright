@@ -55,7 +55,7 @@ export const trimsAlong = ({ wall, skirting, line }) => [
  * @param {import('../builder/city-surface.js').CityFaces} faces
  * @param {object} o
  * @param {number[]} o.across `[u0, u1]`, metres along the wall. @param {number} o.foot The height of the floor before it.
- * @param {{ u0: number, u1: number, v0: number, v1: number, kind?: string }[]} [o.holes=[]] Those of `kind: 'window'` have no casing.
+ * @param {{ u0: number, u1: number, v0: number, v1: number, kind?: string, goesUp?: boolean }[]} [o.holes=[]] Those of `kind: 'window'` have no casing, and one that `goesUp` none over it.
  * @param {number} [o.out=0] How far out of the frame the wall's face stands, metres.
  * @param {number} [o.step=Infinity] The longest piece of one, metres, for a light that is told by the corner.
  * @param {object} [o.wall] What the wall is of, `{ surface, colour, wear }`: a skirting that does not say otherwise is of the same.
@@ -84,11 +84,12 @@ export function trimWall(faces, { across, foot, holes = [], out = 0, step = Infi
   if (!frame) return;
   stuff(frame);
   const deep = [out, out + frame.out];
-  for (const { u0, u1, v0, v1, kind } of holes) {
+  for (const { u0, u1, v0, v1, kind, goesUp } of holes) {
     if (kind === 'window' || v0 > foot + LEAST || u1 <= across[0] || u0 >= across[1]) continue;
     const top = v1 + frame.wide;
     faces.slab([u0 - frame.wide, u0], [foot, v1], deep, ENDS);
     faces.slab([u1, u1 + frame.wide], [foot, v1], deep, ENDS);
+    if (goesUp) continue; // through the storey over it
     faces.slab([u0 - frame.wide, u1 + frame.wide], [v1, top], deep, SIDE.all);
   }
 }

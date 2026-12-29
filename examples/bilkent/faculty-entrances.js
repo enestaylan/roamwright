@@ -101,7 +101,7 @@ export const entrances = {
     {
       outline: SOUTH,
       y: 3.9,
-      under: 2.9,
+      under: 2.92, // clear the underside of the ledge behind it
       thick: 1.14,
       surface: 'render',
       colour: 0x98989a,
@@ -124,7 +124,7 @@ export const entrances = {
         [82.7, 46],
       ],
       y: 3.9,
-      under: 6.4,
+      under: 6.38,
       thick: 0.94,
       surface: 'render',
       colour: 0x948e85,
