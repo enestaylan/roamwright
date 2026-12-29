@@ -59,9 +59,9 @@ const hasQuay = ({ plan }) => !!plan?.legs?.some(({ kind }) => kind === 'quay');
  * @param {object | null} [o.shade={}] More for `createCitySunShade`, the long shadows of its houses: how far they go (`reach`), other `houses` that throw one; null for the
  *   world's own shadow alone, which ends a hundred metres off.
  * @param {boolean} [o.isSolid=true] Whether its houses are walls to whoever walks and flies; false where the world has them from its own `houses`.
- * @returns {{ uniforms: object, glassUniforms: object, view: object, air: object, update: () => boolean, raised: () => number, dispose: () => void }} `update`, once a frame before the
+ * @returns {{ uniforms: object, glassUniforms: object, view: object, air: object, update: () => boolean, raised: () => { all: number, inSight: number }, dispose: () => void }} `update`, once a frame before the
  *   picture; true once every house in reach stands in the form it is due. `air` tells `isDark()` and the light on the `water`.
- *   `raised()`: how much of it all stands, from 0 to 1, for `world.tellRaised`.
+ *   `raised()`: how much of it `all` stands, from 0 to 1, and how much of what is `inSight`, for `world.tellRaised`.
  */
 export function standCityQuarter({
   world,
@@ -80,7 +80,7 @@ export function standCityQuarter({
   const { worldGroup: group, renderer, scene, camera, spaces, sky, workers, seed } = world,
     { houses, landmarks = [], fittings, heightAt = () => 0 } = quarter,
     view = createCityQuarterView({
-      ...{ group, quarter, uniforms, glassUniforms, beyond },
+      ...{ camera, group, quarter, uniforms, glassUniforms, beyond },
       ...(workers && { makeHouse: orderCityHouses(workers) }),
       Batch: createPieceBatch({ renderer, camera }),
     }),

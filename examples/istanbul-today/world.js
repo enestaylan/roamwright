@@ -29,6 +29,7 @@ import { createSmallPlants } from 'roamwright/rendering/plants/plant-material.js
 import { orderStreetTrees } from 'roamwright/geometry/plants/street-tree-kinds.js';
 import { createStreetTrees } from 'roamwright/rendering/towns/street-trees.js';
 import { laySlopingStreets } from 'roamwright/rendering/towns/street-heights.js';
+import { paintStreetPeople } from 'roamwright/rendering/towns/street-people.js';
 import { addHouses } from 'roamwright/motion/solids/house-solids.js';
 import { standingHouse } from 'roamwright/geometry/towns/city-solids.js';
 import { roundOutline } from 'roamwright/geometry/ground/basin.js';
@@ -96,6 +97,7 @@ const drawMap = given =>
 let quarter = null,
   plain = [], // its houses' plainest forms, once the workers have made them
   grown = null, // and its trees
+  dressed = null, // what the people wear, once a worker has painted it
   live = null, // who is about
   frame = () => {};
 
@@ -104,6 +106,7 @@ async function layLand(given) {
   const land = await createLaidLand({ ...given, ...landOptions(), uniforms, material: solid, bound: 1200, builders: given.workers });
   quarter = planTown({ ...hill, heightAt: land.groundAt });
   plain = orderPlainHouses(given.workers, quarter.houses);
+  dressed = paintStreetPeople(given.workers);
   grown = orderStreetTrees(given.workers, { species: quarter.fittings.trees.map(({ species }) => species), seed: SEED });
   return land;
 }
@@ -111,7 +114,7 @@ async function layLand(given) {
 async function build(world) {
   const { worldGroup: group, renderer, scene, camera, workers, seed } = world,
     view = createCityQuarterView({
-      ...{ group, quarter, uniforms, glassUniforms, makeHouse: orderCityHouses(workers), plain: await plain },
+      ...{ camera, group, quarter, uniforms, glassUniforms, makeHouse: orderCityHouses(workers), plain: await plain },
       Batch: createPieceBatch({ renderer, camera }),
     }),
     air = createCityAir({ sky: world.sky, uniforms: glassUniforms, late: 0.42 }), // the quarter goes to bed late
@@ -173,6 +176,7 @@ async function build(world) {
     glassUniforms,
     water,
     pool: workers,
+    dressed,
     streets: hill.map.streets,
     houses: quarter.houses,
     fittings: quarter.fittings,

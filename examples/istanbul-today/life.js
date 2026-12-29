@@ -8,7 +8,6 @@ import { createCityFerry } from 'roamwright/rendering/towns/city-ferry.js';
 import { createLineRoad } from 'roamwright/rendering/vehicles/line-road.js';
 import { createMooredBoats } from 'roamwright/rendering/vehicles/moored-boats.js';
 import { createStreetLife } from 'roamwright/rendering/towns/street-life.js';
-import { paintStreetPeople } from 'roamwright/rendering/towns/street-people.js';
 import { flyerIn } from 'roamwright/rendering/world/world-flyer.js';
 import { TOWER } from '../galata-ground/tower.js';
 import { letBirdsFly } from './birds.js';
@@ -31,10 +30,10 @@ const BEASTS = [
 
 /**
  * @param {object} o What `createWorld` made (`world`), the town's `uniforms` and its windows' (`glassUniforms`), its `water`, the workers' `pool` and the numbers of the ground's `streets`,
- *   the `fittings` of the town as it is planned, its `houses`, `houseAt`, which house stands at a place, and the `seed` of who goes where.
+ *   the `fittings` of the town as it is planned, its `houses`, `houseAt`, which house stands at a place, `dressed`, kept once a worker has painted what the people wear (`paintStreetPeople`), and the `seed` of who goes where.
  * @returns {{ update: (seconds: number, dt: number) => boolean, raised: () => { all: number, inSight: number }, ferries: object[], traffic: object }} `update` once a frame gives whether all of them are there, `raised` how much of them all and of whoever is in sight, 0 to 1; the others for their sounds.
  */
-export function bringLife({ world, uniforms, glassUniforms, water, pool, streets, fittings, houses, houseAt, seed }) {
+export function bringLife({ world, uniforms, glassUniforms, water, pool, streets, fittings, houses, houseAt, dressed, seed }) {
   const { worldGroup: group, scene, renderer, camera, sky, ground } = world,
     random = mulberry32(seed),
     drawn = { group, uniforms, scene, renderer, camera },
@@ -75,8 +74,7 @@ export function bringLife({ world, uniforms, glassUniforms, water, pool, streets
         count: 380,
         seed,
       });
-  // the people, once a worker has painted what they wear
-  paintStreetPeople(pool).then(() => {
+  dressed.then(() => {
     life = createStreetLife({
       ...{
         walkers: walkersOf(),

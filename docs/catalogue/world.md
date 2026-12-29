@@ -255,7 +255,7 @@ await createWorld({
 });
 ```
 
-**Gives back:** `update`, once a frame before the picture; true once every house in reach stands in the form it is due. `air` tells `isDark()` and the light on the `water`. `raised()`: how much of it all stands, from 0 to 1, for `world.tellRaised`. **Ends:** `dispose()`. **Shown by:** [modern-town/world.js](../../examples/modern-town/world.js).
+**Gives back:** `update`, once a frame before the picture; true once every house in reach stands in the form it is due. `air` tells `isDark()` and the light on the `water`. `raised()`: how much of it `all` stands, from 0 to 1, and how much of what is `inSight`, for `world.tellRaised`. **Ends:** `dispose()`. **Shown by:** [modern-town/world.js](../../examples/modern-town/world.js).
 
 ## A reflection on misty water that stays sharp, and does not jump between two waters in a held shot
 
@@ -878,7 +878,7 @@ const life = createStreetLife({
 life.update(dt, seconds, false); // each frame, after the traffic's; false by day
 ```
 
-**Gives back:** `walkers.on` tells the traffic who is on a crossing. `update`, once a frame after the traffic's, moves and draws them, and is true once every one of their bodies is made and the card is ready for their heads and their dogs. `raised()`: how much of it all stands, from 0 to 1, for `world.tellRaised`. **Shown by:** [istanbul-today/life.js](../../examples/istanbul-today/life.js).
+**Gives back:** `walkers.on` tells the traffic who is on a crossing. `update`, once a frame after the traffic's, moves and draws them, and is true once every one of their bodies is made and the card is ready for their heads and their dogs. `raised()`: how much of it `all` stands, from 0 to 1, and how much of whoever is `inSight`, for `world.tellRaised`. **Shown by:** [istanbul-today/life.js](../../examples/istanbul-today/life.js).
 
 ## The people of one place in the cast, what they share told once, and a list of them for the page of who is who
 
@@ -1019,7 +1019,7 @@ await createWorld({
 });
 ```
 
-**Gives back:** `update`, once a frame after the city's: moves and draws all of them; true once every one of them is there. `life` is null until then. `raised()`: how much of it all stands, from 0 to 1, for `world.tellRaised`. **Shown by:** [modern-town/world.js](../../examples/modern-town/world.js).
+**Gives back:** `update`, once a frame after the city's: moves and draws all of them; true once every one of them is there. `life` is null until then. `raised()`: how much of it `all` stands, from 0 to 1, and how much of whoever is `inSight`, for `world.tellRaised`. **Shown by:** [modern-town/world.js](../../examples/modern-town/world.js).
 
 ## The traffic of a town of today: cars, buses, trams, bicycles, parked cars and lights
 

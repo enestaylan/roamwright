@@ -3380,7 +3380,7 @@ progress.show({ show: (step, steps, text, { full, until }) => console.log(`${ste
 progress.tell();
 ```
 
-**Gives back:** `show(bar)`: where it is told, as `createLoadingBar` makes one; `begin(step)`, a promise; `tell(text)`: other words for the step it is at; `clock(step)`: the time goes to that one from here; `everyOne(parts)`: waits for them all, by name; `raised(parts)`: how much stands of what the world goes on raising, by the words for each, true once all does; `isRaising()`: whether that is still waited for; `end()`: all stands, and the bar is full; `took`: the times.
+**Gives back:** `show(bar)`: where it is told, as `createLoadingBar` makes one; `begin(step)`, a promise; `tell(text)`: other words for the step it is at; `clock(step)`: the time goes to that one from here; `everyOne(parts)`: waits for them all, by name; `raised(parts)`: how much stands of what the world goes on raising, by the words for each, 0 to 1 or `{ all, inSight }`, true once all does; `isRaising()`: whether what is in sight is still waited for, as it is while more of it comes; `end()`: all stands, and the bar is full; `took`: the times.
 
 ## A long beard with an outline of my own, or a moustache over it
 

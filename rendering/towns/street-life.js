@@ -216,13 +216,19 @@ export function createStreetLife({
     await Promise.all([crowd.batches.walkerOrdered(), overFrames(goneAbout())]);
     crowd.build();
     variants = crowd.batches.batches.variants;
-    for (const variant of variants) if (variant) crowd.batches.wantLook(variant);
     // nobody is seen before the card has linked what they are drawn with: linked in the frame that first shows them it holds that one
     await first.compiled(folk).catch(() => {});
     folk.visible = true;
   }
   folk.visible = false;
   raise();
+  // Whoever comes near before the camera asks for a body of their own; once all of those stand, the others have theirs made too.
+  let areAllWanted = false;
+  function wantTheOthers() {
+    if (areAllWanted || !folk.visible || crowd.inSight() < 1) return;
+    areAllWanted = true;
+    for (const variant of variants) if (variant && !variant.lod) crowd.batches.wantLook(variant);
+  }
 
   return {
     folk,
@@ -248,6 +254,7 @@ export function createStreetLife({
       riders.update();
       toSun.copy(sun.position).sub(sun.target.position).normalize();
       crowd.updateCrowds();
+      wantTheOthers();
       const headsReady = crowd.heads?.ready ?? true;
       if (first.step() || !headsReady) renderer.shadowMap.needsUpdate = true;
       return folk.visible && dogsReady && headsReady && variants.every(variant => !variant || variant.lod);

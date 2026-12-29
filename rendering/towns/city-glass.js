@@ -296,15 +296,27 @@ export function cityGlassUniforms(shared, sky) {
   };
 }
 
+// The text with what is known of its panes said outright, so that the card's program holds nothing of the rooms that never come.
+const knowing = (text, rooms) => {
+  const kinds = rooms.map(name => ROOM[name]);
+  return text.replace(/\bkind (==|>=) (\d+)/g, (asked, sign, number) => {
+    if (!kinds.includes(Math.min(Number(number), ROOM.front))) return 'false';
+    return kinds.length === 1 && (sign === '>=' || Number(number) < ROOM.front) ? 'true' : asked;
+  });
+};
+
 /**
  * Makes the material of a town's windows.
  *
  * @param {ReturnType<typeof cityGlassUniforms>} uniforms What it reads.
  * @param {object} [options]
  * @param {boolean} [options.over=false] For panes laid on a wall without a hole, far off: drawn a hair nearer to the eye.
+ * @param {(keyof typeof ROOM)[] | null} [options.rooms] The kinds of room behind these panes, by their names in `ROOM`, where no other ever comes: a program
+ *   that knows the shelves of a shop is slow for every other window too, so a street's shops and its other panes are the quicker drawn apart
+ *   (`facesApart`). All of them unless given.
  * @returns {import('three').MeshStandardMaterial} The material, for geometry with `aPaint`, `aAlong` and `aKind`.
  */
-export function createCityGlass(uniforms, { over = false } = {}) {
+export function createCityGlass(uniforms, { over = false, rooms = null } = {}) {
   const parameters = { roughness: 0.07, metalness: 0 };
   if (over) Object.assign(parameters, { polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 });
   const room = mappedRoom({
@@ -313,7 +325,7 @@ export function createCityGlass(uniforms, { over = false } = {}) {
     shade,
   });
   return createProjectedMaterial(parameters, {
-    cacheKey: 'city-glass',
+    cacheKey: ['city-glass', ...(rooms ?? [])].join(' '),
     uniforms,
     vertex: cityVertex,
     declarations: projectedVaryings + declarations + screenLightRead,
@@ -328,6 +340,7 @@ export function createCityGlass(uniforms, { over = false } = {}) {
           `#include <lights_fragment_end>\nreflectedLight.indirectSpecular = vec3(0.0); ${layTownShade('vL', 'normalize(vLN)')} ${backLight('vSeen.y')}`,
         )
         .replace('#include <emissivemap_fragment>', 'totalEmissiveRadiance += mix(paneLight, paneMirror, paneShare);');
+      if (rooms) shader.fragmentShader = knowing(shader.fragmentShader, rooms);
     },
   });
 }

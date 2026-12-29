@@ -142,7 +142,7 @@ test('whoever comes nearer sees one form of a house give way to the next, and ne
       glassUniforms: cityGlassUniforms(uniforms, null),
       now: () => seconds,
     }),
-    walls = group.children.filter(({ castShadow }) => castShadow),
+    walls = group.children.filter(({ castShadow }) => castShadow).slice(0, -1), // the last of them holds panes
     told = [];
   let seconds = 0,
     cameIn = 0;
@@ -193,7 +193,7 @@ test('a house is put in when its batch has room for it, and not before', async (
       quarter: { ...quarter, houses: [house], pieces: [], landmarks: [] },
       makeHouse: async (spec, level) => buildHouse(spec, { level }),
     }),
-    walls = group.children.filter(({ castShadow }) => castShadow),
+    walls = group.children.filter(({ castShadow }) => castShadow).slice(0, -1), // the last of them holds panes
     held = () => walls.reduce((sum, { pieces }) => sum + pieces.size, 0),
     eye = { x: house.x, y: 1.7, z: house.z + 30 },
     before = held();
@@ -208,5 +208,29 @@ test('a house is put in when its batch has room for it, and not before', async (
   for (const batch of walls) batch.isFull = false;
   view.update(eye, 1);
   assert.equal(held(), before + 1);
+  view.dispose();
+});
+
+test('the houses before the camera are made first, and are told of by themselves', () => {
+  const quarter = planQuarter({ seed: 7 }),
+    uniforms = cityUniforms(),
+    camera = new THREE.PerspectiveCamera(50, 1.6, 0.1, 3000),
+    view = createCityQuarterView({
+      ...{ Batch, camera, now: () => seconds, group: new THREE.Group(), uniforms, glassUniforms: cityGlassUniforms(uniforms, null) },
+      quarter: { ...quarter, houses: quarter.houses.slice(0, 60), pieces: [], landmarks: [] },
+    });
+  const [first] = quarter.houses;
+  camera.position.set(first.x, 1.7, first.z + 40);
+  let hasAllInSight = false,
+    seconds = 0;
+  for (let frame = 0; frame < 900; frame++) {
+    seconds += 0.1;
+    const isWhole = view.update(camera.position, 0),
+      { all, inSight } = view.raised();
+    if (inSight === 1 && all < 1) hasAllInSight = true;
+    if (isWhole) break;
+  }
+  assert.ok(hasAllInSight, 'what is in sight stands before the rest does');
+  assert.deepEqual(view.raised(), { all: 1, inSight: 1 });
   view.dispose();
 });
