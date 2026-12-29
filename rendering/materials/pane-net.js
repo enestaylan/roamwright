@@ -6,7 +6,7 @@
  * import * as THREE from 'three';
  * import { createPaneNet } from 'roamwright/rendering/materials/pane-net.js';
  *
- * const curtain = new THREE.Mesh(new THREE.PlaneGeometry(20, 8), createPaneNet({ pane: 0.75, scene })); // its uv scaled to metres by its maker
+ * const curtain = new THREE.Mesh(new THREE.PlaneGeometry(20, 8), createPaneNet({ pane: 0.75 })); // its uv scaled to metres by its maker
  * ```
  *
  * @level matter
