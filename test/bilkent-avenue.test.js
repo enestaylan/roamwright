@@ -547,6 +547,20 @@ test('both banks screen the housing and leave the walks, side mouths and stops o
   }
 });
 
+test('the low white wall on the library hill leaves the crossing and the boarding pad clear', () => {
+  for (const north of [-300, -254, -236, -224, -186]) {
+    const {
+      x,
+      z,
+      aside: [ax, az],
+    } = nearestOnLine(LIBRARY_DRIVE.back, -12, north);
+    const rise = d => land.heightAt(x + ax * d, z + az * d) - land.bareAt(x + ax * d, z + az * d);
+    assert.equal(rise(4.5), 0);
+    if (north === -236 || north === -224) assert.equal(rise(5.55), 0);
+    else assert.ok(rise(5.55) > 0.2 && rise(5.55) < 0.25, `wall at ${north}`);
+  }
+});
+
 test('every ring shelter and its bench stand level beside a walk graded to the bus', () => {
   for (const { shelters } of STOPS)
     for (const { x, z, ax, az, nx, nz, form } of shelters) {

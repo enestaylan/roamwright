@@ -48,17 +48,17 @@ function nearestOnRing([x, z]) {
 }
 
 const stops = readMapLine(STOPS_ON_RING).map((point, i) => {
-  const s = nearestOnRing(point),
+  const station = nearestOnRing(point),
     // At the library a strip of parallel parking separates the walk from the through lane.
     parking = point.join() === LIBRARY ? 2.95 : 0,
     half = i ? 2.1 : 11.7,
-    front = at(s + FORWARD, HALF + 0.4),
+    front = at(station + FORWARD, HALF + 0.4),
     strip = off => {
       const many = Math.ceil((2 * (half + PAD.over)) / EVERY);
-      return Array.from({ length: many + 1 }, (_, n) => at(s - half - PAD.over + (2 * (half + PAD.over) * n) / many, off)).map(({ x, z }) => [x, z]);
+      return Array.from({ length: many + 1 }, (_, n) => at(station - half - PAD.over + (2 * (half + PAD.over) * n) / many, off)).map(({ x, z }) => [x, z]);
     },
     shelters = (i ? [0] : [-7.8, 0, 7.8]).map((along, index) => {
-      const { x, z, ux, uz } = at(s + along, SHELTER + parking);
+      const { x, z, ux, uz } = at(station + along, SHELTER + parking);
       return { x, z, ax: ux * -1, az: uz * -1, nx: uz, nz: -ux, form: { ...FORM, ...(i ? SHORT : { long: 7.4 }), post: index === 0 } };
     });
   return { x: front.x, z: front.z, pad: strip(PAD.off + parking), walk: strip(WALK + parking), shelters };
