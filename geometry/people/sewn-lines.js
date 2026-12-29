@@ -42,10 +42,11 @@ const whole = metres => Math.max(-FURTHEST, Math.min(FURTHEST, Math.round(metres
 export function linesOf(cut, fem, legs) {
   return (x, y, z) => {
     const arm = armShare(x, y, fem),
+      hole = cut.armhole ?? 0.5,
       edge = cut.edge ? cut.edge(x, y, z) : Math.max(0, cut.keep(x, y, z));
-    if (arm > 0.5) {
+    if (arm > hole) {
       const s = downArm(x, y, fem);
-      return { lines: [edge, (0.5 - arm) / ARMHOLE, z, s].map(whole), part: PART.sleeve };
+      return { lines: [edge, (hole - arm) / ARMHOLE, z, s].map(whole), part: PART.sleeve };
     }
     const side = x < 0 ? -1 : 1;
     if (legs)
@@ -54,7 +55,7 @@ export function linesOf(cut, fem, legs) {
         part: PART.leg,
       };
     return {
-      lines: [edge, (0.5 - arm) / ARMHOLE, z > 0 ? x : side * (ROUND - Math.abs(x)), y].map(whole),
+      lines: [edge, (hole - arm) / ARMHOLE, z > 0 ? x : side * (ROUND - Math.abs(x)), y].map(whole),
       part: PART.trunk,
     };
   };

@@ -86,6 +86,23 @@ test('a sideburn joins a beard to the hair of the temple only where it is asked 
   assert.ok(beard(...beside, { burns: 1 }) > beard(...beside, {}) + 0.3);
 });
 
+test("a barber's line runs evenly over the cheek, and does not hang through", () => {
+  // how high the beard is half as thick as it gets, along the cheek
+  const lineOf = parts =>
+      Array.from({ length: 21 }, (_, i) => {
+        const at = ((36 + i * 1.4) * Math.PI) / 180;
+        let y = 0;
+        while (y > -90 && beard(80 * Math.sin(at), y, 80 * Math.cos(at), parts) < 0.5) y -= 0.25;
+        return y;
+      }),
+    // how much its steps differ from one to the next
+    unrest = line => line.slice(2).reduce((sum, y, i) => sum + Math.abs(y - 2 * line[i + 1] + line[i]), 0),
+    grown = lineOf({}),
+    cut = lineOf({ even: 1, sag: 0 });
+  assert.ok(unrest(cut) < unrest(grown) * 0.6, `${unrest(cut)} against ${unrest(grown)}`);
+  assert.ok(cut[10] > grown[10] + 3, 'it stands higher in the middle of the cheek');
+});
+
 test('what a beard is behind the ear is told apart from its front', () => {
   const ear = [60, -70, 4],
     endOf = behind => beardOutline(100, { swell: 1.1, jaw: 80, behind }).endOf(ear, 0.4, []).slice(),
