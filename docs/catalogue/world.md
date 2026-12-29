@@ -273,7 +273,7 @@ await createWorld({
 });
 ```
 
-**Gives back:** `update`, once a frame before the picture; true once every house in reach stands in the form it is due. `air` tells `isDark()` and the light on the `water`. `raised()`: how much of it all stands, from 0 to 1, for `world.tellRaised`. **Ends:** `dispose()`. **Shown by:** [modern-town/world.js](../../examples/modern-town/world.js).
+**Gives back:** `update`, once a frame before the picture; true once every house in reach stands in the form it is due. `air` tells `isDark()` and the light on the `water`. `raised()`: how much of it `all` stands, from 0 to 1, and how much of what is `inSight`, for `world.tellRaised`. **Ends:** `dispose()`. **Shown by:** [modern-town/world.js](../../examples/modern-town/world.js).
 
 ## A real country round a world, out to the horizon
 
@@ -413,7 +413,7 @@ await createWorld({
 await overFrames(goods); // the first picture need not wait for the cargo
 ```
 
-**Gives back:** `siteAt`, the kit's site for a part there; `stand`, keeps what a part tells it stands on, including its exact roof and chimney where it gives `stands` for `addHouses`; `stop`, more of the kind, `{ x, z, halfWide, halfDeep, turn, round, y, high }`; `done` hands over all there is since the last time; `later`, the steps of building more, for `overFrames`. **Shown by:** [istanbul-1580/town.js](../../examples/istanbul-1580/town.js).
+**Gives back:** `siteAt`, the kit's site for a part there; `stand`, keeps what a part tells it stands on, including its exact roof and chimney where it gives `stands` for `addHouses`, and its sheds where it gives `roofs`; `standDrawn`, the same of what is great or has domes and arches: `build` is given the site for that place, and what it draws there stops who flies and carries who lands, face by face; `stop`, more of the kind, `{ x, z, halfWide, halfDeep, turn, round, y, high }`; `done` hands over all there is since the last time; `later`, the steps of building more, for `overFrames`. **Shown by:** [istanbul-1580/town.js](../../examples/istanbul-1580/town.js).
 
 ## A visitor who flies as a bird and sees a little of it
 
@@ -689,6 +689,22 @@ spaces.space.ground(10, 20); // metres
 
 **Shown by:** [camps-and-villages.js](../../examples/camps-and-villages.js), [small-world.js](../../examples/small-world.js).
 
+## Halls, towers and walls that nobody flies through and that one can land on
+
+`addDrawn` of `motion/solids/drawn-solids.js`. Great buildings that stop who flies with the very faces they are drawn of, and carry who comes down on them: a hall with its domes and its porch, a tower, a town's wall, a landing stage. Their arches, gates and porches stay open. For the many houses of a town a few plain shapes each are the lighter way (`addHouses`).
+
+```js
+import { addDrawn } from 'roamwright/motion/solids/drawn-solids.js';
+import { createSpaces } from 'roamwright/motion/solids/spaces.js';
+
+const spaces = createSpaces({ id: 'harbour', flyable: true, ground: () => 0 }),
+  roof = new Float32Array([0, 6, 0, 0, 6, 9, 9, 6, 0]); // three corners to a face
+const takeAway = addDrawn(spaces, [{ position: roof }]);
+spaces.overhead.ground(2, 2, 50); // 6: one stands on it
+```
+
+**Gives back:** Takes them away again.
+
 ## Haze in the low ground and over the rim of the land
 
 `installHeightHaze` of `rendering/sky/height-haze.js`. Haze that lies in the low ground and thins with height, takes the sun's colour towards the sun and closes over the rim of the land. It takes the place of the fog of Three.js in every material.
@@ -958,7 +974,7 @@ loop.update(1 / 60); // one step by hand, for a check
 
 ## The people of a town of today: they walk, shop, wait, cross, sit and talk
 
-`createStreetLife` of `rendering/towns/street-life.js`. All who are about on foot and on bicycles in a town of today, as one call: people who walk, alone and with a friend, shop, wait, cross, sit and talk, the riders of what is ridden, and the dogs some go out with. The town gives its plan, its traffic and whose city it is.
+`dressStreetLife` of `rendering/towns/street-life.js`. All who are about on foot and on bicycles in a town of today, as one call: people who walk, alone and with a friend, shop, wait, cross, sit and talk, the riders of what is ridden, and the dogs some go out with. The town gives its plan, its traffic and whose city it is.
 
 ```js
 import { planQuarter } from 'roamwright/geometry/towns/city-quarter.js';
@@ -966,19 +982,20 @@ import { createSignals } from 'roamwright/motion/towns/signal-phases.js';
 import { streetLanes } from 'roamwright/motion/towns/street-lanes.js';
 import { createStreetTraffic } from 'roamwright/motion/towns/street-traffic.js';
 import { cityUniforms } from 'roamwright/rendering/towns/city-material.js';
-import { createStreetLife } from 'roamwright/rendering/towns/street-life.js';
+import { createStreetLife, dressStreetLife } from 'roamwright/rendering/towns/street-life.js';
 
 const { plan, heightAt, fittings } = planQuarter({ seed: 7 }),
   signals = createSignals(plan),
   traffic = createStreetTraffic({ net: streetLanes(plan), signals, count: 4, seed: 7 });
+// `await dressStreetLife(pool, { city: 'turkish', season: 'warm' })` first, as early as may be
 const life = createStreetLife({
   ...{ plan, heightAt, items: fittings.items, signals, traffic, poseOf: () => null, count: 40, seed: 7 }, // `poseOf` as `createStreetTrafficView` gives it
-  ...{ city: 'turkish', season: 'warm', pool, uniforms: cityUniforms(), group: scene, scene, renderer, camera, sun },
+  ...{ city: 'turkish', season: 'warm', headDistance: 10, pool, uniforms: cityUniforms(), group: scene, scene, renderer, camera, sun },
 });
 life.update(dt, seconds, false); // each frame, after the traffic's; false by day
 ```
 
-**Gives back:** `walkers.on` tells the traffic who is on a crossing. `update`, once a frame after the traffic's, moves and draws them, and is true once every one of their bodies is made and the card is ready for their heads and their dogs. `raised()`: how much of it all stands, from 0 to 1, for `world.tellRaised`. **Shown by:** [istanbul-today/life.js](../../examples/istanbul-today/life.js).
+**Gives back:** Kept when their clothes are painted: `createStreetLife` may then be called. **Shown by:** [istanbul-today/life.js](../../examples/istanbul-today/life.js), [istanbul-today/world.js](../../examples/istanbul-today/world.js).
 
 ## The people of one place in the cast, what they share told once, and a list of them for the page of who is who
 
@@ -1119,7 +1136,7 @@ await createWorld({
 });
 ```
 
-**Gives back:** `update`, once a frame after the city's: moves and draws all of them; true once every one of them is there. `life` is null until then. `raised()`: how much of it all stands, from 0 to 1, for `world.tellRaised`. **Shown by:** [modern-town/world.js](../../examples/modern-town/world.js).
+**Gives back:** `update`, once a frame after the city's: moves and draws all of them; true once every one of them is there. `life` is null until then. `raised()`: how much of it `all` stands, from 0 to 1, and how much of whoever is `inSight`, for `world.tellRaised`. **Shown by:** [modern-town/world.js](../../examples/modern-town/world.js).
 
 ## The traffic of a town of today: cars, buses, trams, bicycles, parked cars and lights
 
