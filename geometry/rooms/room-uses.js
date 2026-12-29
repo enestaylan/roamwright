@@ -8,7 +8,7 @@
  * ```
  *
  * @level place
- * @need a room furnished by its use, in a style of my own: a study, a tavern, an office, a class, a waiting room, a canteen, a large kitchen, a laboratory
+ * @need a room furnished by its use, in a style of my own: a study, a tavern, an office, a class, a waiting room, a canteen, a large kitchen, a laboratory, a shop of a mall
  * @module
  */
 import { mulberry32 } from '../../math/numbers/random.js';
@@ -18,6 +18,7 @@ import { roomOf } from '../props/spread.js';
 import { THINGS, styled } from '../props/thing-kinds.js';
 import { furnish } from './furnish.js';
 import { GATHERING_USES } from './gathering-uses.js';
+import { MALL_USES } from './mall-uses.js';
 import { PREMISES_USES } from './premises-uses.js';
 import { WORKPLACES } from './workplace-uses.js';
 
@@ -63,11 +64,12 @@ const SETTING = [
   ['dish', 0.62, -0.45],
 ];
 
-/** @type {Object<string, Placed[]>} The engine's uses, those of today from workplace-uses.js, premises-uses.js and gathering-uses.js. What does not fit is left out, so what matters most comes first. */
+/** @type {Object<string, Placed[]>} The engine's uses, those of today from workplace-uses.js, premises-uses.js, gathering-uses.js and mall-uses.js. What does not fit is left out, so what matters most comes first. */
 export const ROOM_USES = {
   ...WORKPLACES,
   ...GATHERING_USES,
   ...PREMISES_USES,
+  ...MALL_USES,
   study: [
     {
       thing: 'desk',

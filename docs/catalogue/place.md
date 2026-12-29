@@ -664,7 +664,7 @@ const river = { line: [[0, -200], [0, -100], [0, 0], [0, 100]], width: 14, mouth
 
 **Gives back:** Each arch as `{ x, z, dx, dz, len, hw }`, and the floors one walks on.
 
-## A room furnished by its use, in a style of my own: a study, a tavern, an office, a class, a waiting room, a canteen, a large kitchen, a laboratory
+## A room furnished by its use, in a style of my own: a study, a tavern, an office, a class, a waiting room, a canteen, a large kitchen, a laboratory, a shop of a mall
 
 `furnishRoom` of `geometry/rooms/room-uses.js`. A room furnished by its use: a study, a bedchamber, a hall to eat in. A use is a list of what stands in such a room and where, and a style is told to all of it at once. A world gives a use of its own as a list like these, with its own kinds in it.
 
@@ -827,6 +827,24 @@ raiseTownYards(
   mulberry32(3),
 );
 ```
+
+## A shopping mall, an arcade, a station with a row of shops, out of a list of names
+
+`shopArcade` of `geometry/premises/shop-arcade.js`. A hall of shops by rule: a walk with a row of shops to one side or to both, as the rooms of a plan. Each shop is told by a short row, its name, what it sells and how broad it is; the walk's own dressing, the fronts of the shops, the light, the benches, follows from its length. Worker-safe.
+
+```js
+import { shopArcade } from 'roamwright/geometry/premises/shop-arcade.js';
+
+const { rooms } = shopArcade({
+  area: [0, 0, 48, 24], // x and z of two corners
+  walk: { wide: 8, name: 'walk' },
+  back: { deep: 8, shops: [{ sign: 'PAPATYA', use: 'clothesShop', wide: 12 }, { sign: 'NAR', use: 'bookshop' }, { sign: 'ADA', use: 'cafe', wide: 9 }] },
+  front: { deep: 8, shops: [{ sign: 'KOZA', use: 'shoeShop' }, { sign: 'LODOS', use: 'chemistShop' }] },
+});
+const plan = { name: 'Arcade', outline: [[0, 0], [0, 24], [48, 24], [48, 0]], storeys: [{ height: 6, rooms }] };
+```
+
+**Gives back:** `rooms` for a storey, or for a part of one; of each shop the `middle` of its front, the way it looks and its size.
 
 ## A sky, a storm on the horizon, a bank of cloud or a gateway of a realm unlike the land
 

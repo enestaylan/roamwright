@@ -1,0 +1,143 @@
+/**
+ * How the shops of a mall are fitted out, each a list as `ROOM_USES` has them: clothes, shoes, a chemist's, jewels, spectacles, telephones, toys, things for the home, a hairdresser, a counter that sells food, an eating place. They look
+ * to their open front: a room of a plan says `towards` which side that is.
+ *
+ * ```js
+ * import { MALL_USES } from 'roamwright/geometry/rooms/mall-uses.js';
+ *
+ * const mine = [...MALL_USES.shoeShop, { thing: 'pottedPlant', against: 'front', along: 0.95 }]; // one with something more in it
+ * const room = { name: 'corner', use: 'clothesShop', towards: '+z', sides: { walk: 'open' }, style: { clothesRail: { goods: { goods: MY_COATS } } } };
+ * ```
+ *
+ * @level place
+ * @module
+ */
+
+const STEP = 1.95, // metres from one wall shelf to the next
+  along = (thing, against, told, more) => ({ thing, against, along: 0.5, every: STEP, told, ...more }),
+  wallRun = (told, more) => [along('displayShelves', 'left', told, more), along('displayShelves', 'right', told, more)],
+  tall = { high: 2.2, shelves: 6, wide: 1.8, deep: 0.32 },
+  pay = (at = 0.5, off = 1) => ({ thing: 'shopCounter', against: 'back', along: at, off }),
+  plant = { thing: 'pottedPlant', against: 'back', along: 0.03 };
+
+/** @type {Object<string, import('./room-uses.js').Placed[]>} */
+export const MALL_USES = {
+  clothesShop: [
+    pay(0.5, 0.9),
+    { thing: 'wallMirror', against: 'back', along: 0.12, up: 0.2, told: { wide: 0.9, high: 1.9 } },
+    { thing: 'wallMirror', against: 'back', along: 0.88, up: 0.2, told: { wide: 0.9, high: 1.9 } },
+    { thing: 'dressForm', against: 'front', along: 0.12, off: 0.5 },
+    { thing: 'dressForm', against: 'front', next: 0.4, told: { coat: 0xb9a58a, skirt: 0x3a3f44 } },
+    { thing: 'dressForm', against: 'front', along: 0.88, off: 0.5, told: { coat: 0x8a3a34 } },
+    along('clothesRail', 'left', { wide: 1.7, wall: true, high: 1.7 }, { every: 1.9 }),
+    along('clothesRail', 'right', { wide: 1.7, wall: true, high: 1.7 }, { every: 1.9 }),
+    { thing: 'clothesRail', along: [0.5, 0.5], rows: [3, 3], beside: 0.9, aisle: 1.3 },
+  ],
+  shoeShop: [
+    pay(0.15),
+    ...wallRun({ ...tall, goods: 'shoes' }),
+    along('displayShelves', 'back', { ...tall, goods: 'shoes' }),
+    { thing: 'paddedBench', along: [0.5, 0.42], rows: [1, 2], aisle: 2.2 },
+    { thing: 'displayShelves', along: [0.5, 0.85], told: { sides: 2, high: 1.1, shelves: 3, wide: 1.6, goods: 'shoes' } },
+  ],
+  chemistShop: [
+    { thing: 'shopCounter', against: 'back', along: 0.5, off: 1.3, told: { wide: 2.6 } },
+    along('displayShelves', 'back', { ...tall, goods: ['boxes', 'bottles'] }),
+    ...wallRun({ ...tall, goods: ['boxes', 'bottles'] }),
+    {
+      thing: 'displayShelves',
+      along: [0.5, 0.75],
+      rows: [2, 1],
+      beside: 1.4,
+      told: { sides: 2, high: 1.35, shelves: 4, wide: 1.5, goods: ['bottles', 'boxes'] },
+    },
+  ],
+  jewelShop: [
+    { thing: 'shopCounter', against: 'back', along: 0.5, off: 1 },
+    along('showcase', 'left', undefined, { every: 1.7 }),
+    along('showcase', 'right', undefined, { every: 1.7 }),
+    { thing: 'glassCase', along: [0.5, 0.6], rows: [2, 2], beside: 1.2, aisle: 1.3 },
+  ],
+  spectacleShop: [
+    { thing: 'officeDesk', against: 'back', along: 0.5, off: 1, seats: 'swivelChair', sides: 1, bears: [['monitor', -0.4, 0]] },
+    ...wallRun({
+      ...tall,
+      deep: 0.22,
+      shelves: 8,
+      goods: { form: 'pack', wide: 0.13, high: 0.045, deep: 0.05, gap: 0.05, stuff: 'polished', run: 2, gloss: 0.9 },
+    }),
+    { thing: 'wallMirror', against: 'back', along: 0.12, up: 0.7, told: { wide: 0.6, high: 1 } },
+    { thing: 'glassCase', along: [0.5, 0.55], rows: [1, 2], aisle: 1.5 },
+  ],
+  phoneShop: [
+    pay(0.5),
+    {
+      thing: 'table',
+      along: [0.5, 0.5],
+      rows: [2, 2],
+      beside: 1.3,
+      aisle: 1.5,
+      told: { wide: 1.8, deep: 0.8, high: 0.92, wood: 0xc9a77a },
+      left: { many: 3, of: [['laptop'], ['cardReader']] },
+    },
+    ...wallRun({ ...tall, goods: 'boxes' }),
+    { thing: 'wallScreen', against: 'back', along: 0.5, up: 1.7 },
+  ],
+  toyShop: [
+    pay(0.15),
+    ...wallRun({ ...tall, goods: ['boxes', 'books'] }),
+    along('displayShelves', 'back', { ...tall, goods: 'boxes' }),
+    {
+      thing: 'displayShelves',
+      along: [0.5, 0.5],
+      rows: [2, 3],
+      beside: 1.2,
+      aisle: 1.4,
+      told: { sides: 2, high: 1.35, shelves: 4, wide: 1.8, goods: ['boxes', 'books'] },
+    },
+  ],
+  homeShop: [
+    pay(0.12),
+    ...wallRun({ ...tall, goods: ['boxes', 'bottles', 'folded'] }),
+    along('displayShelves', 'back', { ...tall, goods: 'folded' }),
+    {
+      thing: 'table',
+      along: [0.5, 0.55],
+      rows: [2, 3],
+      beside: 1.3,
+      aisle: 1.4,
+      told: { wide: 1.6, deep: 0.9 },
+      left: { many: 4, of: [['bowl'], ['jug'], ['dish'], ['cup'], ['decanter']] },
+    },
+  ],
+  hairdresser: [
+    along('wallMirror', 'left', { wide: 1, high: 1.3 }, { every: 1.6, up: 0.8 }),
+    along('swivelChair', 'left', undefined, { every: 1.6, off: 0.7 }),
+    { thing: 'washbasins', against: 'back', along: 0.6 },
+    { thing: 'paddedBench', against: 'right', along: 0.75 },
+    { thing: 'shopCounter', against: 'right', along: 0.25, off: 0.9 },
+    plant,
+  ],
+  // sold over a counter that closes the front, eaten elsewhere
+  foodCounter: [
+    { thing: 'warmCounter', against: 'front', along: 0.3, off: 0.45 },
+    { thing: 'coldCounter', against: 'front', next: 0 },
+    { thing: 'menuBoard', against: 'back', anyway: true, along: 0.5, off: 0, up: 2, told: { lit: true, pictures: 0.6 } },
+    { thing: 'stove', against: 'back', along: 0.3 },
+    { thing: 'steelTable', against: 'back', next: 0 },
+    { thing: 'refrigerator', against: 'back', along: 0.94 },
+    { thing: 'glassRefrigerator', against: 'right', along: 0.8 },
+  ],
+  eatingPlace: [
+    { thing: 'shopCounter', against: 'back', along: 0.2, off: 1 },
+    { thing: 'coffeeCounter', against: 'back', next: 0 },
+    { thing: 'menuBoard', against: 'back', anyway: true, along: 0.6, off: 0, up: 1.9 },
+    { thing: 'drinksCabinet', against: 'back', along: 0.95 },
+    {
+      ...{ thing: 'table', along: [0.5, 0.75], rows: [6, 6], beside: 1.1, aisle: 1.25, askew: 0.3 },
+      told: { wide: 0.95, deep: 0.75 },
+      ...{ seats: 'chair', sides: 2, bears: [['teaGlass', -0.4, 0.4], ['napkinBox', 0.1, 0], ['dish', 0.3, -0.4]], laid: 0.4 }, // prettier-ignore
+    },
+    plant,
+  ],
+};

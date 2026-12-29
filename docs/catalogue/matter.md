@@ -906,6 +906,23 @@ await cardDone();
 
 **Gives back:** `cardBlocks`, `cardDone`, `cardWork`, `timeCard`.
 
+## Labels for goods, tins, jars and boxes, without a picture file
+
+`createLabelSheet` of `rendering/props/label-sheet.js`. The labels of a shop's goods, drawn by code from words and colours on one sheet: made-up brands, prices on a shelf's edge, the skin of a fruit.
+
+```js
+import { createLabelSheet } from 'roamwright/rendering/props/label-sheet.js';
+
+const sheet = createLabelSheet({
+  honey: { title: 'Dere', words: 'Çam balı', ground: 0xf2c14e, ink: 0x3b2412, picture: 'drop' },
+  apple: { skin: [0xb3261e, 0xe0a83a] },
+  price: { price: '24,90' },
+});
+sheet.indexOf('honey'); // 1: the first of a sheet is plain
+```
+
+**Gives back:** The sheet is `across` cells wide and high; cell 0 is plain. **Ends:** `dispose()`.
+
 ## Lamp light on walls as geometry
 
 `lampWashArrays` of `geometry/towns/lamp-wash.js`. Lamp light on walls, as geometry: each spot a fan of triangles on a wall's face, brightest at the lamp and none at its edge, in rings that fall off fast and then slowly. Drawn added to what is there (`createLampWashMaterial`). Worker-safe.
@@ -1117,6 +1134,20 @@ const relief = createNearRelief({ vnoise: createNoise(7).vnoise, hash2: createHa
 ```
 
 **Gives back:** The relief at a place over ground of baked height `height`, in metres. `mask` holds how much relief each grid point has (0 to 255) and `normals` three numbers to a point; nought where the ground is not wild or the mask is empty.
+
+## Shelves full of goods in a supermarket or a shop at sixty frames a second
+
+`createGoodsStock` of `rendering/props/goods-stock.js`. The goods of a shop, thousands of them, for a handful of draws. The rows a room's shelves tell (`geometry/props/stock-rows.js`) are blocks whose fronts are painted with goods, all of one room in one draw; within an arm's few lengths of the eye the first of each row stand there as shapes, with a block of the others behind them. Both come from one outline and one sheet of labels, so that nothing changes as one comes near.
+
+```js
+import { createWalkInKit } from 'roamwright/rendering/premises/walk-in-kit.js';
+import { createGoodsStock } from 'roamwright/rendering/props/goods-stock.js';
+
+const stock = createGoodsStock({ labels: { honey: { title: 'Dere', words: 'Çam balı', ground: 0xf2c14e } } }),
+  kit = createWalkInKit({ mirrored: skyTexture, stock }); // the rooms of its buildings are now filled by it
+```
+
+**Gives back:** `dress` is told those materials once a kit has made them read a room's light. `stand` gives a set of rows: its `mesh`, drawn in the frame `matrix` leaves them in; `corners`, where and how their light is asked; `light(sky, lamp)`, told what came of it; `dispose`. `near` is the group of the shapes, in the world's frame, and `world` leads there from the frame of the mesh. **Ends:** `dispose()`.
 
 ## Small jobs done in what a frame has to spare
 

@@ -143,11 +143,12 @@ export function createWalkInBuilding({ plan, around = plan.around, kit, parent, 
     const removals = [],
       cell = cells.find(each => each.id === id),
       drawn = drawCell({
-        ...{ building, cell, materials: kit.inside, list, yieldFrame },
+        ...{ building, cell, materials: kit.inside, stock: kit.stock, frame: stands.matrix, list, yieldFrame },
         onSolids(solids) {
           if (solids.length) hold(prismsOf(solids), removals);
         },
       });
+    if (kit.stock && !kit.stock.near.parent) parent.add(kit.stock.near);
     drawn.group.visible = false;
     stands.add(drawn.group);
     built.set(id, { ...drawn, removals });
