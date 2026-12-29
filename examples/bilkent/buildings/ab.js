@@ -5,6 +5,7 @@
  * @module
  */
 import { hallOnlyPlan } from 'roamwright/geometry/premises/hall-only-plan.js';
+import { atDoor } from 'roamwright/geometry/rooms/furniture-groups.js';
 import { PLAIN_HOUSE } from '../dress.js';
 import { OFFICE } from '../hours.js';
 
@@ -31,7 +32,9 @@ export default hallOnlyPlan({
 /** What stands outside it, in the plan's frame, heights over its ground floor: `things` as a room has them, `flights` as `layFlight` takes them (each foot is the
  *  land's level there), `colonnades` and `bridges` as the questions on the form of a plan have them. */
 export const around = {
+  services: { pipes: 14, boxes: 0.06, units: 4, hoods: 6, seed: 29 },
   things: [
+    ...atDoor([0.02, 0, Math.PI / 2], { lamps: false }),
     { thing: 'wallName', letters: { text: 'AB', high: 0.6, out: 0.05, color: 0x4a4642 }, y: 3.2, places: [[0.03, 3.4, Math.PI / 2]] },
     { thing: 'doorCanopy', wide: 3.8, deep: 1.8, high: 2.8, thick: 0.22, posts: 0, lamps: 2, color: STONE, places: [[0, 0, Math.PI / 2]] },
   ],

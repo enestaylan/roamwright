@@ -8,8 +8,8 @@
  * @module
  */
 import { storeyRooms } from 'roamwright/geometry/premises/storey-pattern.js';
-import { coffeeHouse, lounge, porterDesk, seatedRound } from 'roamwright/geometry/rooms/furniture-groups.js';
-import { DRESSED, board, hose, picture, pots, seats } from '../dress.js';
+import { atDoor, coffeeHouse, lounge, porterDesk, seatedRound } from 'roamwright/geometry/rooms/furniture-groups.js';
+import { DRESSED, board, hose, picture, pots, seats, standing } from '../dress.js';
 import { USES } from '../house-uses.js';
 import { CHANGES, DAY, EVENING, LECTURES, OFFICE } from '../hours.js';
 import { TEACHING } from '../notices.js';
@@ -186,11 +186,11 @@ const leaves = { wide: 1.7, high: 2.3, leaves: 2, look: { panes: true, color: DA
         hose([22.7, -25.4, -Math.PI / 2]),
         seats([22.4, -28.4, -Math.PI / 2]),
         pots([14, -30.6], [22.2, -30.6], [14, -24.6], [22.2, -26.5]),
-        { thing: 'standingNotices', places: [[20.9, -24.7, 0.35]] },
+        standing(TEACHING, [20.9, -24.7, Math.PI + 0.35]),
         { thing: 'doormat', wide: 3, deep: 1.6, places: [[18.1, -30, 0]] },
         ...lounge(ORANGE, [15.1, -29]),
         picture([13.43, -28.2, Math.PI / 2], [13.43, -29.6, Math.PI / 2]),
-        { thing: 'displayScreen', y: 1.6, places: [[13.42, -26.2, Math.PI / 2]] },
+        { thing: 'wallScreen', y: 1.6, places: [[13.42, -26.2, Math.PI / 2]] },
         { thing: 'sortingBins', places: [[19.6, -30.9, 0]] },
       ],
     },
@@ -211,9 +211,9 @@ const leaves = { wide: 1.7, high: 2.3, leaves: 2, look: { panes: true, color: DA
     ],
     hallEast: {
       doors: [{ ...leaves, at: [95.65, -7], name: 'east' }],
-      things: [{ thing: 'beamSeats', count: 4, places: [[80.6, -2, Math.PI]] }, { thing: 'standingNotices', places: [[88, -8, Math.PI / 2]] }, board(TEACHING, [89.4, -14.89]), pots([94.8, -3], [94.8, -12.6])], // prettier-ignore
+      things: [{ thing: 'beamSeats', count: 4, places: [[80.6, -2, Math.PI]] }, standing(TEACHING, [88, -8, Math.PI / 2]), board(TEACHING, [89.4, -14.89]), pots([94.8, -3], [94.8, -12.6])], // prettier-ignore
     },
-    lobbyEast: { doors: [{ at: [101.2, 3], wide: 1.8, high: 2.4, leaves: 2, name: 'avenue', glazed: { wide: 5, high: 2.9, across: 5, up: [2.4, 0.5], frame: DARK } }], things: [{ thing: 'doormat', wide: 3, deep: 1.6, places: [[100, 3, Math.PI / 2]] }, pots([100.6, -0.7], [100.8, 8.9]), board(TEACHING, [94, 9.49, Math.PI]), { thing: 'standingNotices', places: [[96.6, 0.2, 0]] }, ...porterDesk([93.2, 7.4, Math.PI], { color: 0x8a5c38 }), ...lounge(ORANGE, [90.4, 1.6], [98.4, 7])] }, // prettier-ignore
+    lobbyEast: { doors: [{ at: [101.2, 3], wide: 1.8, high: 2.4, leaves: 2, name: 'avenue', glazed: { wide: 5, high: 2.9, across: 5, up: [2.4, 0.5], frame: DARK } }], things: [{ thing: 'doormat', wide: 3, deep: 1.6, places: [[100, 3, Math.PI / 2]] }, pots([100.6, -0.7], [100.8, 8.9]), board(TEACHING, [94, 9.49, Math.PI]), standing(TEACHING, [96.6, 0.2, 0]), ...porterDesk([93.2, 7.4, Math.PI], { color: 0x8a5c38 }), ...lounge(ORANGE, [90.4, 1.6], [98.4, 7])] }, // prettier-ignore
   };
 
 /** The house as `readBuilding` takes it: a basement and three storeys, whole inside. */
@@ -367,7 +367,15 @@ export default {
 /** What stands outside it, in the plan's frame, heights over its ground floor: `things` as a room has them, `flights` as `layFlight` takes them (each foot is the
  *  land's level there), `colonnades` and `bridges` as the questions on the form of a plan have them. */
 export const around = {
+  services: { pipes: 18, boxes: 0.14, colour: TOWER, seed: 13 },
   things: [
+    ...atDoor([101.2, 3, Math.PI / 2], { wide: 4.4, lamps: false, bins: 3.6 }),
+    ...atDoor([18.1, -31.25, Math.PI], { wide: 6, lamps: false }),
+    ...[
+      [95.6, -7, Math.PI / 2],
+      [68.16, 6, -Math.PI / 2],
+      [15.4, -12.5, 0],
+    ].flatMap(place => atDoor(place)),
     // the recess of the door to the avenue, its underside in coffers
     {
       thing: 'doorCanopy',

@@ -16,6 +16,8 @@ import { outlineRound } from '../../math/plane/shared-edges.js';
 
 /** The thickness of a floor with the ceiling's slab under it, metres. */
 export const SLAB = 0.3;
+/** How far a house's outer walls go down under its lowest floor, metres: the land beside may lie lower, on a slope by a storey. */
+export const FOOTING = 6;
 
 const FAR = 1e4, // metres: a cut runs past everything
   LEAST_ROOM = 0.3; // square metres

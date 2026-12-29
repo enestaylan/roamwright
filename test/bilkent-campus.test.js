@@ -14,6 +14,7 @@ import { spots, views } from '../examples/bilkent/place.js';
 import { layCountry } from '../geometry/ground/laid-country.js';
 import { readMapLine } from '../geometry/maps/map-features.js';
 import { readBuilding } from '../geometry/premises/building-plan.js';
+import { FOOTING } from '../geometry/premises/plan-rooms.js';
 import { insidePolygon } from '../math/plane/polygon.js';
 
 const campus = layCountry(campusGround(plans));
@@ -51,6 +52,17 @@ test('the ground comes up to the doors of the buildings one walks into', () => {
     }
   }
   assert.deepEqual(off, []);
+});
+
+test('the walls of every house reach down into the land beside them', () => {
+  for (const plan of plans) {
+    const { outline, at, y, turn = 0, base, name } = readBuilding(plan),
+      [cos, sin] = [Math.cos(turn), Math.sin(turn)];
+    for (const [x, z] of outline) {
+      const ground = campus.heightAt(at[0] + x * cos + z * sin, at[1] - x * sin + z * cos);
+      assert.ok(ground - y - base > 0.5 - FOOTING, `${name}: one sees under it at ${x}, ${z}`);
+    }
+  }
 });
 
 test('no steps of the map run through those a house brings with it', () => {

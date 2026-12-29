@@ -365,6 +365,7 @@ export default {
 /** What stands outside it, in the plan's frame, heights over its ground floor: `things` as a room has them, `flights` as `layFlight` takes them (each foot is the
  *  land's level there), `colonnades` and `bridges` as the questions on the form of a plan have them. */
 export const around = {
+  services: { pipes: 14, boxes: 0.06, units: 0, hoods: 0, colour: RENDER, seed: 41 }, // its roof is a skylight's
   things: [
     // the rounded skylight over the open hall
     {

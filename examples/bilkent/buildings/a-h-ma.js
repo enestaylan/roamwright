@@ -11,8 +11,8 @@
  * @module
  */
 import { storeyRooms } from 'roamwright/geometry/premises/storey-pattern.js';
-import { lounge, seatedRound, studyTables } from 'roamwright/geometry/rooms/furniture-groups.js';
-import { DRESSED, board, hose, picture, pots, seats } from '../dress.js';
+import { atDoor, lounge, seatedRound, studyTables } from 'roamwright/geometry/rooms/furniture-groups.js';
+import { DRESSED, board, hose, picture, pots, seats, standing } from '../dress.js';
 import { forUse } from '../house-uses.js';
 import { CHANGES, DAY, EVENING, LECTURES, OFFICE } from '../hours.js';
 import { TRADE } from '../notices.js';
@@ -96,7 +96,7 @@ const NORTH = {
             ...studyTables(BLUE, [22.6, -32.6], [26, -32.6]),
             ...lounge(BRICK_RED, [9.4, -33.6], [13.4, -33.6]),
             { thing: 'sortingBins', places: [[8.5, -37.8, 0]] },
-            { thing: 'standingNotices', places: [[18.6, -32.6, QUARTER]] },
+            standing(TRADE, [18.6, -32.6, QUARTER]),
             pots([29.5, -31.4]),
           ],
         },
@@ -363,7 +363,7 @@ const FIRST = {
     doors: [{ at: [82.7, 43.1], wide: 1.8, high: 2.4, leaves: 2, name: 'east main', glazed: { wide: 5, high: 3.3, across: 5, up: [2.4, 0.9], frame: DARK } }], // prettier-ignore
     things: [
       { thing: 'doormat', wide: 2.4, deep: 1.4, places: [[81.5, 43.1, QUARTER]] },
-      { thing: 'standingNotices', places: [[83.6, 39.2, Math.PI]] },
+      standing(TRADE, [83.6, 39.2, Math.PI]),
       ...EASY_MA,
     ],
   },
@@ -650,7 +650,7 @@ export default {
               ...studyTables(BLUE, [9.9, -8.6], [13.7, -8.6], [9.9, -0.2], [13.7, -0.2]),
               ...easy('tubChair', BRICK_RED, [10, -4.4], [13.6, -4.4]),
               pots([8.8, 4], [14.8, 4], [8.8, -11.8], [14.8, -11.8]),
-              { thing: 'standingNotices', places: [[11.8, 3.6, Math.PI]] },
+              standing(TRADE, [11.8, 3.6, Math.PI]),
             ],
           },
         },
@@ -683,7 +683,12 @@ export default {
 /** What stands outside it, in the plan's frame, heights over its ground floor: `things` as a room has them, `flights` as `layFlight` takes them (each foot is the
  *  land's level there), `colonnades` and `bridges` as the questions on the form of a plan have them. */
 export const around = {
+  services: { pipes: 15, boxes: 0.1, colour: 0x5b554c, bare: [[0.5, -43]], seed: 11 }, // T stands against its west end
   things: [
+    ...atDoor([0.6, -34.9, -Math.PI / 2], { lamps: false, bins: 2.6 }),
+    ...atDoor([34.2, -22.7, 0], { lamps: false }),
+    ...atDoor([22.1, 53.05, 0], { wide: 5, y: 3.9, lamps: false }),
+    ...atDoor([82.7, 43.1, Math.PI / 2], { wide: 4.4, y: 3.9, lamps: false }),
     // A's south-west door: five leaves of black steel, set back under a low lip on three round columns
     {
       thing: 'doorCanopy',
@@ -737,6 +742,8 @@ export const around = {
     },
     { thing: 'doorCanopy', wide: 2.6, deep: 1.5, high: 2.6, thick: 0.3, posts: 0, lamps: 1, color: 0x4b4640, places: [[34.2, -22.7, 0]] },
   ],
+  // the narrow court between T and A is level at its door
+  aprons: [{ outline: [[0.5, -38.2], [-7.6, -38.2], [-7.6, -31.2], [0.5, -31.2]], y: 0 }], // prettier-ignore
   ways: [
     {
       line: [

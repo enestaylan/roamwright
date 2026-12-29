@@ -6224,7 +6224,7 @@ throwingArm(camp, { at: skein.at, fits: skein, cup: true });
 
 ## An entrance hall, a foyer or a café furnished with groups of things and not with single ones
 
-`studyTables` of `geometry/rooms/furniture-groups.js`. Things that belong together, set down as one: chairs round a table, tables to study at, a corner to wait in, a porter's desk with all that is on it, a coffee house. Each gives rows of data, as a room's `things` or as a use. Worker-safe.
+`studyTables` of `geometry/rooms/furniture-groups.js`. Things that belong together, set down as one: chairs round a table, tables to study at, a corner to wait in, a porter's desk with all that is on it, what is before an outer door, a coffee house. Each gives rows of data, as a room's `things` or as a use. Worker-safe.
 
 ```js
 import { lounge, porterDesk, studyTables } from 'roamwright/geometry/rooms/furniture-groups.js';
@@ -6233,7 +6233,7 @@ const things = [...porterDesk([2, 1.4, 0], { color: 0x8a5c38 }), ...lounge(0xd87
 const plan = { name: 'house', storeys: [{ height: 3.4, rooms: { name: 'hall', things, doors: [{ at: [4, 0], wide: 1.8 }] } }] };
 ```
 
-**Gives back:** Rows for a room's `things`. **Shown by:** [bilkent/buildings/a-h-ma.js](../../examples/bilkent/buildings/a-h-ma.js), [bilkent/buildings/b.js](../../examples/bilkent/buildings/b.js).
+**Gives back:** Rows for a room's `things`. **Shown by:** [bilkent/buildings/a-h-ma.js](../../examples/bilkent/buildings/a-h-ma.js), [bilkent/buildings/ab.js](../../examples/bilkent/buildings/ab.js).
 
 ## An exhibition, a museum or a showroom: plinths, glass cases, screens, framed pictures and the lamps on them
 
@@ -8953,6 +8953,20 @@ treading.stand(); // the film is over
 ```
 
 **Gives back:** `watch` presses it under those of the `cast` on stage and before the lens that looks at `look`, each frame anew; `stand` lets it rise again. `walk`, once a frame before anyone is moved, lets what was trodden rise a little and treads it under a `walker`; `tread` for all others.
+
+## The back and the roof of a large house that do not look new from the box
+
+`serviceRows` of `geometry/premises/front-services.js`. What a house of today carries outside because it is in use, set where its windows and doors leave room: drainpipes down the walls, boxes of air conditioners under some windows, ventilation units and hoods on a flat roof. A house has it by the word `services` of what stands `around` it. Worker-safe.
+
+```js
+import { readBuilding } from 'roamwright/geometry/premises/building-plan.js';
+import { serviceRows } from 'roamwright/geometry/premises/front-services.js';
+
+const plan = { name: 'house', outline: [[0, 0], [0, 12], [30, 12], [30, 0]], storeys: [{ height: 3.4, rooms: { name: 'hall', doors: [{ at: [9, 0] }] } }] };
+const rows = serviceRows(readBuilding(plan), { pipes: 12, boxes: 0.2, units: 2, hoods: 3 }); // as a room's `things`
+```
+
+**Gives back:** Rows as a room's `things`, heights over the ground floor.
 
 ## The bed of a dried sea, its old shorelines, salt pans and dunes
 

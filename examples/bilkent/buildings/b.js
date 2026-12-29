@@ -9,8 +9,8 @@
  * @module
  */
 import { storeyRooms } from 'roamwright/geometry/premises/storey-pattern.js';
-import { studyTables } from 'roamwright/geometry/rooms/furniture-groups.js';
-import { DRESSED, board, hose, pots, seats } from '../dress.js';
+import { atDoor, lounge, studyTables } from 'roamwright/geometry/rooms/furniture-groups.js';
+import { DRESSED, board, hose, picture, pots, seats, standing } from '../dress.js';
 import { USES, forUse } from '../house-uses.js';
 import { CHANGES, DAY, EVENING, LECTURES, OFFICE } from '../hours.js';
 import { COMPUTING, LAW } from '../notices.js';
@@ -35,7 +35,7 @@ const box = (x0, z0, x1, z1) => [[x0, z0], [x0, z1], [x1, z1], [x1, z0]]; // pre
 // Where one sits between two lectures, in the middle of the hall of each upper floor.
 const BETWEEN_LECTURES = [
   ...studyTables(0x5d7a66, [-2.6, -6.9], [-2.6, -3.3]),
-  { thing: 'standingNotices', places: [[0.5, -8.4, 0]] },
+  standing(LAW, [0.5, -8.4, 0]),
   { thing: 'sortingBins', places: [[-4.95, -0.9, Math.PI / 2]] },
 ];
 
@@ -217,7 +217,10 @@ export default {
             board(LAW, [-5.39, -5, Math.PI / 2]),
             seats([-5.16, -2, Math.PI / 2]),
             pots([-4.9, -0.7, 0], [2, -0.8, 3]),
-            { thing: 'standingNotices', places: [[-3, -7.6, Math.PI / 2]] },
+            standing(LAW, [-3, -7.6, 0]),
+            ...lounge(0xa8602c, [-1.6, -4.6]),
+            picture([-5.47, -7.4, Math.PI / 2]),
+            { thing: 'doormat', wide: 2.2, deep: 1.4, places: [[0, -1.1, 0]] },
           ],
         },
       }),
@@ -286,7 +289,9 @@ export default {
 /** What stands outside it, in the plan's frame, heights over its ground floor: `things` as a room has them, `flights` as `layFlight` takes them (each foot is the
  *  land's level there), `colonnades` and `bridges` as the questions on the form of a plan have them. */
 export const around = {
+  services: { pipes: 14, boxes: 0.05, colour: 0x6d4148, seed: 3 },
   things: [
+    ...atDoor([0, 0.02, 0], { bins: 3.4 }),
     // fields of nine small holes on the piers of the front to the road
     {
       thing: 'piercedWall',
@@ -347,7 +352,7 @@ export const people = [
 
 /** Where one sees it best: `eye` and `look` as `[x, height over its ground floor, z]` in the plan's frame. */
 export const views = [
-  { name: 'front', eye: [26.6, 2.2, 12.4], look: [-2, 5, -6] },
+  { name: 'front', eye: [21.6, 2.2, 9.2], look: [-2, 5, -6] },
   { name: 'round', eye: [24, -0.6, -48], look: [0, 5, -20] },
   { name: 'hall', eye: [-3.7, 1.7, -0.9], look: [3, 1.5, -9], fov: 68 },
   { name: 'well', eye: [-2.6, 5.3, -14.3], look: [-9, 4, -21.5], fov: 68 },

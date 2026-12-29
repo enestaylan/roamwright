@@ -18,7 +18,7 @@
  * @module
  */
 import { convexParts, cutBy } from '../../math/plane/polygon-cut.js';
-import { SLAB } from './plan-rooms.js';
+import { FOOTING, SLAB } from './plan-rooms.js';
 import { leaningSolids } from './leaning-fronts.js';
 import { archesIn } from './plan-walls.js';
 import { drumWalls } from '../props/revolving-parts.js';
@@ -172,7 +172,7 @@ function pitchedSolids(outline, { slope, y }, add) {
  * @returns {{ points: number[][], y0: number, y1: number, floor?: boolean }[]} In the world.
  */
 export function buildingSolids(building) {
-  const { rooms, walls, stairs, doors, fronts, storeys, roof, at, y, turn } = building,
+  const { rooms, walls, stairs, doors, fronts, storeys, roof, base, at, y, turn } = building,
     [cos, sin] = [Math.cos(turn), Math.sin(turn)],
     solids = [],
     add = ({ points, y0, y1, ...more }) =>
@@ -200,12 +200,13 @@ export function buildingSolids(building) {
           }),
         ),
       ways = [...doorways, ...wall.holes.filter(hole => hole.kind === 'way')].sort((a, b) => a.u0 - b.u0),
-      [low, high] = [wall.y - (wall.kind === 'outer' ? SLAB : 0), wall.y + wall.height];
+      isLowest = wall.kind === 'outer' && wall.y === base,
+      [low, high] = [wall.y - (isLowest ? FOOTING : wall.kind === 'outer' ? SLAB : 0), wall.y + wall.height];
     let left = -end;
     for (const { u0, u1, v0 = wall.y, v1 } of ways) {
       if (u0 > left) add({ points: strip(wall, left, u0, inner, outer), y0: low, y1: high });
       add({ points: strip(wall, u0, u1, inner, outer), y0: v1, y1: high });
-      if (v0 > wall.y + 0.05) add({ points: strip(wall, u0, u1, inner, outer), y0: low, y1: v0 });
+      if (v0 > wall.y + 0.05 || isLowest) add({ points: strip(wall, u0, u1, inner, outer), y0: low, y1: v0 });
       left = u1;
     }
     add({ points: strip(wall, left, wall.length + end, inner, outer), y0: low, y1: high });

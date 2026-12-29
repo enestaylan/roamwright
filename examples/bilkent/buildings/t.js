@@ -9,8 +9,8 @@
  * @module
  */
 import { storeyRooms } from 'roamwright/geometry/premises/storey-pattern.js';
-import { seatedRound, studyTables } from 'roamwright/geometry/rooms/furniture-groups.js';
-import { DRESSED, board, hose, picture, pots, seats } from '../dress.js';
+import { atDoor, seatedRound, studyTables } from 'roamwright/geometry/rooms/furniture-groups.js';
+import { DRESSED, board, hose, picture, pots, seats, standing } from '../dress.js';
 import { forUse } from '../house-uses.js';
 import { CHANGES, DAY, EVENING, LECTURES, OFFICE } from '../hours.js';
 import { HEALTH, SCIENCE } from '../notices.js';
@@ -18,7 +18,7 @@ import { HEALTH, SCIENCE } from '../notices.js';
 const CONCRETE = 0xc9c6bd,
   GREEN = 0x1f6a5e,
   DARK = 0x2a2c2e,
-  MARBLE = 0xd8d4ca,
+  MARBLE = 0xb9b2a4,
   MAROON = 0x6e1f2c,
   ORANGE = 0xd9692a,
   SEAT_BLUE = 0x2c5f9e,
@@ -29,6 +29,13 @@ const CONCRETE = 0xc9c6bd,
 const room = (name, use, corridor, more) => ({ name, use, doors: [{ to: corridor, along: 0.3 }], ...more }),
   // it stands clear of the ways through its room, by the window in the east wall
   STAIR = { area: [1.9, -58.8, 5.2, -52.2], up: '-z', turns: 1, surface: 'granite', colour: 0x8f8a80 };
+
+// The hall is panelled to its ceiling, which is dark, so that one looks at the stage; its lamps are warm.
+const PANELLED = {
+  wall: { surface: 'wood', colour: WOOD, wear: 0.1 },
+  ceiling: { surface: 'paint', colour: 0x77716a },
+  lamps: { every: 3.4, power: 0.85, colour: 0xffe9c8 },
+};
 
 // Concrete as it came out of its boards runs round the ways of this house, as high as a shoulder.
 const GREY = { surface: 'paint', colour: 0xeceae3, wear: 0.08, dado: { high: 1.3, surface: 'concrete', colour: 0xaaa79f } },
@@ -66,7 +73,7 @@ const BAR = [
     { thing: 'filingCabinet', against: 'back', along: 0.66 },
     { thing: 'filingCabinet', next: 0.02 },
     { thing: 'beamSeats', along: [0.5, 0.78], rows: [2, 2], beside: 0.7, aisle: 1.5, told: { count: 4, color: GREEN } },
-    { thing: 'displayScreen', against: 'left', along: 0.8, off: 0, up: 1.7 },
+    { thing: 'wallScreen', against: 'left', along: 0.8, off: 0, up: 1.7 },
     { thing: 'tubeTable', against: 'right', along: 0.1, told: { wide: 0.7, deep: 0.6 }, bears: [['papers', 0, 0]] },
   ],
   MEDICINES = [
@@ -268,7 +275,7 @@ const beds = [-59, -56.7, -54.4],
       west: [['T162', 'classroom', [-21.9, -71.8]], ['T163', 'classroom', [-21.9, -64.4]], ['T164', 'classroom', [-21.9, -57.1]]], // prettier-ignore
       corner: [['T165', 'classroom', [-0.8, -60]]],
       amfi: {
-        ...{ name: 'amfi', wall: { surface: 'wood', colour: WOOD, wear: 0.1 }, floor: { surface: 'granite', colour: 0x5a5c5f } },
+        ...{ name: 'amfi', ...PANELLED, floor: { surface: 'granite', colour: 0x5a5c5f } },
         hall: { foot: [-11, -53.4], yaw: 0, rows: 14, rise: 0.24, wide: 16 },
         sign: 'C BLOK AMFİ',
         doors: [-18.3, -3.7].map(x => ({ at: [x, -51], to: 'gallery', wide: 1.6, leaves: 2, high: 2.3, look: { color: WOOD } })),
@@ -282,7 +289,7 @@ const beds = [-59, -56.7, -54.4],
             sides: { foyer: 'open' },
             things: [
               board(SCIENCE, [-14.4, -50.89], [-7.6, -50.89]),
-              { thing: 'displayScreen', y: 1.6, places: [[-11, -50.95]] },
+              { thing: 'wallScreen', y: 1.6, places: [[-11, -50.95]] },
               hose([-5.6, -50.89]),
               seats([-24.6, -50.66], [3.4, -48.94, Math.PI]),
             ],
@@ -308,7 +315,7 @@ const beds = [-59, -56.7, -54.4],
                   ...studyTables(SEAT_BLUE, [-5.6, -40.6], [-2.6, -40.6]),
                   { thing: 'roundTable', wide: 0.9, high: 0.45, places: [[-16.4, -45.4], [-6, -44.8]] }, // prettier-ignore
                   ...[[-16.4, -45.4], [-6, -44.8]].map(middle => seatedRound('tubChair', middle, 3, 1.05, { cloth: 0x8b8f92 })), // prettier-ignore
-                  { thing: 'standingNotices', places: [[-10.8, -44.6, 0]] },
+                  standing(SCIENCE, [-10.8, -44.6, 0]),
                   pots([-17.9, -38.9], [-7.4, -38.9], [-0.1, -38.9]),
                 ],
               },
@@ -323,7 +330,7 @@ const beds = [-59, -56.7, -54.4],
     rooms: upper('foyer', {
       west: [['T266', 'classroom', [-21.9, -71.8]], ['T267', 'classroom', [-21.9, -64.4]], ['T268', 'classroom', [-21.9, -57.1]]], // prettier-ignore
       corner: [['T269', 'classroom', [-0.8, -60]]],
-      amfi: { name: 'amfi', over: 'amfi' },
+      amfi: { name: 'amfi', over: 'amfi', ...PANELLED },
       south: {
         ...{ cut: 'z', at: [-48.6] },
         parts: [
@@ -383,7 +390,10 @@ export default {
 /** What stands outside it, in the plan's frame, heights over its ground floor: `things` as a room has them, `flights` as `layFlight` takes them (each foot is the
  *  land's level there), `colonnades` and `bridges` as the questions on the form of a plan have them. */
 export const around = {
+  services: { pipes: 11, boxes: 0.12, colour: 0x8f8d87, bare: [[0.5, -43], [3, -48.6]], seed: 7 }, // prettier-ignore
   things: [
+    ...atDoor([-27.9, -64.2, -QUARTER], { y: -3, lamps: false }),
+    ...atDoor([-12.5, -38.2, 0], { wide: 7, lamps: false }),
     // the porch of the health centre, white, with its name in red
     {
       thing: 'doorCanopy',

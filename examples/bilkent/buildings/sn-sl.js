@@ -4,6 +4,7 @@
  *
  * @module
  */
+import { atDoor } from 'roamwright/geometry/rooms/furniture-groups.js';
 import { hallOnlyPlan } from 'roamwright/geometry/premises/hall-only-plan.js';
 import { PLAIN_HOUSE } from '../dress.js';
 import { OFFICE } from '../hours.js';
@@ -71,7 +72,9 @@ const LAID = {
  *  land's level there), `colonnades` and `bridges` as the questions on the form of a plan have them. */
 export const around = ['SN', 'SL'].map(text => ({
   ...LAID[text],
+  services: { pipes: 14, boxes: 0.08, units: 3, hoods: 5, seed: text === 'SN' ? 31 : 37 },
   things: [
+    ...atDoor([0, -0.02, Math.PI], { lamps: false, bins: 3 }),
     { thing: 'wallName', letters: { text, high: 0.5, out: 0.04, color: 0x4a4642 }, y: 2.6, places: [[-2.2, -0.02, Math.PI]] },
     { thing: 'doorCanopy', wide: 3, deep: 1.4, high: 2.6, thick: 0.18, posts: 0, lamps: 1, color: RENDER, places: [[0, 0, Math.PI]] },
   ],

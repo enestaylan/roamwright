@@ -28,6 +28,7 @@ import { layAreaway } from './areaway.js';
 import { layColonnade } from './colonnade.js';
 import { layBridge } from './covered-bridge.js';
 import { layDeck, layPorch } from './level-decks.js';
+import { serviceRows } from './front-services.js';
 import { nearestSide } from './level-faces.js';
 
 // Parasols of one kind, each with the solid of its pole.
@@ -48,7 +49,7 @@ const STANDING = {
     areaways: layAreaway,
   },
   LAID = ['flights', 'ramps', 'aprons', 'ways'],
-  WORDS = ['things', ...LAID, ...Object.keys(STANDING)],
+  WORDS = ['things', 'services', ...LAID, ...Object.keys(STANDING)],
   POLE = 0.06, // metres, half the breadth of what stands in one's way of a parasol
   TO_DOOR = 6, // metres from the top of steps to the house within which the ground between is level
   AT_DECK = 0.4, // metres
@@ -64,18 +65,19 @@ function checked(around, name) {
 /**
  * Lays what a house brings with it.
  *
- * @param {ReturnType<import('./building-plan.js').readBuilding>} building Of it are read its `name` and its `outline`, to whose walls roofs go back.
- * @param {object} around Its `porches`, `decks`, `colonnades`, `bridges` and `things`; the other words are the ground's.
+ * @param {ReturnType<import('./building-plan.js').readBuilding>} building To its walls roofs go back.
+ * @param {object} around Its `porches`, `decks`, `colonnades`, `bridges`, `things` and `services` (`serviceRows`); the other words are the ground's.
  * @returns {{ solids: { points: number[][], y0: number, y1: number, floor?: boolean }[], things: object[], build: (faces: import('../builder/city-surface.js').CityFaces, panes: import('../builder/city-surface.js').CityFaces) => void }}
  *   All in the plan's frame; `things` are rows as `furnishRows` takes them; the glass goes into `panes`.
  */
-export function layAround({ name, outline }, around) {
-  checked(around, name);
+export function layAround(building, around) {
+  const { outline } = building;
+  checked(around, building.name);
   const wallAt = point => nearestSide(outline, point).at,
     made = Object.entries(STANDING).flatMap(([word, lay]) => (around[word] ?? []).map(row => lay({ ...row, wallAt, house: outline })));
   return {
     solids: made.flatMap(({ solids }) => solids),
-    things: around.things ?? [],
+    things: [...(around.things ?? []), ...(around.services ? serviceRows(building, around.services) : [])],
     build(faces, panes) {
       for (const each of made) each.build(faces, panes);
     },

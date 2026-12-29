@@ -7,6 +7,7 @@
  * @module
  */
 import { storeyRooms } from 'roamwright/geometry/premises/storey-pattern.js';
+import { atDoor } from 'roamwright/geometry/rooms/furniture-groups.js';
 import { DRESSED, board, pots } from '../dress.js';
 import { CHANGES, DAY, LECTURES, OFFICE } from '../hours.js';
 import { TONGUES } from '../notices.js';
@@ -145,7 +146,9 @@ const COOLED = [
 /** What stands outside it, in the plan's frame, heights over its ground floor: `things` as a room has them, `flights` as `layFlight` takes them (each foot is the
  *  land's level there), `colonnades` and `bridges` as the questions on the form of a plan have them. */
 export const around = {
+  services: { pipes: 12, boxes: 0, colour: 0xe6e2d8, units: 2, hoods: 6, seed: 17 },
   things: [
+    ...atDoor([0.4, -0.1, 0], { wide: 4, lamps: false }),
     { thing: 'wallName', letters: { text: 'L', high: 0.55, out: 0.05, color: 0x4a4642 }, y: 3, places: [[4.4, -0.14, 0]] },
     // the air conditioners, on brackets under the windows as their rooms got them
     ...COOLED.map(([y, ...places]) => ({ thing: 'coolingBox', y, places })),

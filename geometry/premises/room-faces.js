@@ -19,8 +19,9 @@
 import { CityFaces, OPEN_SKY, SIDE, SURFACE, wallFrame } from '../builder/city-surface.js';
 import { C } from '../builder/primitives.js';
 import { layFlight } from '../ground/outdoor-flight.js';
+import { lampsOnLevel } from '../../math/light/interior-bake.js';
 import { convexParts, cutBy, splitByLine } from '../../math/plane/polygon-cut.js';
-import { lineCrossing, polygonArea } from '../../math/plane/polygon.js';
+import { lineCrossing, polygonArea, polygonCentre } from '../../math/plane/polygon.js';
 import { overlapsOf } from '../../math/plane/shared-edges.js';
 import { SLAB } from './plan-rooms.js';
 import { columnsOf, floorOf, railsOf } from './building-solids.js';
@@ -35,9 +36,12 @@ const FIELD = 1.3, // metres: the longest side of a face that carries light
   POST = 0.05, // the bars of a glass wall
   PANE_WIDE = 1.5,
   LAMP = [1.2, 0.3], // metres of a flat lamp
-  LAMP_LOW = 0.6, // metres under the ceiling at which its light is reckoned, so that the ceiling round it is lit evenly
+  LAMP_LOW = 0.3, // metres under the ceiling at which its light is reckoned
   LAMP_REACH = 9,
-  LAMP_HANGS = 3.4, // metres over the floor up to which a lamp needs no more light and reach than it has; one of a high hall is given more
+  DOWN = 0.85, // of the light of a lamp in a ceiling, what goes down only
+  LEVEL = 1, // how bright the lamps of a room make its tables in the mean, whatever its height and however many they are: some 400 lux
+  STRONGEST = 10, // and no lamp gives more than this for it: a deep shaft with one lamp is dim at its foot
+  WORKTOP = 0.8, // metres over the floor
   LAMP_CASE = 0xdadad6,
   SILL = Object.freeze({ surface: 'paint', colour: 0xd9d5ca, wear: 0.2 });
 
@@ -225,6 +229,20 @@ function buildGlassWall(faces, { across: [u0, u1], up: [v0, v1], holes, colour, 
 }
 
 // How high the floor lies that a room's lamps shine on: its own, or that of the room it is over.
+// How bright lamps make a room at the height of its tables, in the mean over what lies under its ceiling.
+function levelUnder(lamps, covered, y) {
+  let [sum, many] = [0, 0];
+  for (const part of covered) {
+    const [x, z] = polygonCentre(part);
+    for (const [ax, az] of part)
+      for (const share of [0.15, 0.45, 0.75]) {
+        sum += ((lampsOnLevel(lamps, x + (ax - x) * share, y, z + (az - z) * share) * polygonArea(part)) / part.length) * share;
+        many += (polygonArea(part) / part.length) * share;
+      }
+  }
+  return Math.max(1e-3, sum / (many || 1));
+}
+
 const lowestUnder = room => (room.under ? lowestUnder(room.under) : room.y);
 
 const stuffAt = (room, middle) => {
@@ -412,24 +430,18 @@ export function buildCell(building, cell, { bars = 0x33363a } = {}) {
   function hangLamps(room, covered, lid) {
     const { colour, power } = room.lamps,
       shine = C(colour),
-      stronger = Math.max(1, (lid - lowestUnder(room)) / LAMP_HANGS);
-    for (const { x, z, long, wide } of lampPlaces(room, covered)) {
+      places = lampPlaces(room, covered),
+      deep = lid - lowestUnder(room),
+      lit = places.map(({ x, z }) => ({ x, y: lid - LAMP_LOW, z, power: 1, range: Math.max(LAMP_REACH, deep * 2.2), down: DOWN })),
+      strength = power * Math.min(STRONGEST, LEVEL / levelUnder(lit, covered, lid - deep + WORKTOP));
+    for (const { x, z, long, wide } of places) {
       faces.place({ x, y: 0, z, ax: 1, az: 0, nx: 0, nz: 1 }, OPEN_SKY);
       faces.use(SURFACE.metal, C(LAMP_CASE), 0.05, 0);
       faces.slab([-long / 2 - 0.03, long / 2 + 0.03], [lid - 0.05, lid], [-wide / 2 - 0.03, wide / 2 + 0.03], SIDE.all - SIDE.top - SIDE.bottom); // prettier-ignore
       faces.use(SURFACE.signal, shine, 0, 0);
       faces.slab([-long / 2 - 0.03, long / 2 + 0.03], [lid - 0.05, lid], [-wide / 2 - 0.03, wide / 2 + 0.03], SIDE.bottom);
-      lamps.push({
-        x,
-        y: lid - LAMP_LOW * Math.sqrt(stronger),
-        z,
-        r: shine[0],
-        g: shine[1],
-        b: shine[2],
-        power: 1.6 * power * Math.sqrt(stronger),
-        range: LAMP_REACH * Math.min(2, stronger),
-      });
     }
+    for (const lamp of lit) lamps.push({ ...lamp, r: shine[0], g: shine[1], b: shine[2], power: strength });
   }
 
   for (const stair of stairs) {

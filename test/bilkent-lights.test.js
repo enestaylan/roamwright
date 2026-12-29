@@ -9,7 +9,7 @@ import { buildCell } from '../geometry/premises/room-faces.js';
 import { fitRoom, isFitted } from '../geometry/premises/room-fittings.js';
 import { bakeInteriorLightBuffers } from '../math/light/interior-bake.js';
 
-const BRIGHTEST = 8, // the light of its lamps on a wall right beside one, of which a room shows a third by day
+const BRIGHTEST = 5, // the light of its lamps on a wall right beside one, where 1 is a lit table; a room shows a third of it by day
   EVERY = 9; // of the corners of the walls, so many apart are tried
 
 test('the brightest wall of a hall, with every lamp in it lit, does not burn out to white', () => {

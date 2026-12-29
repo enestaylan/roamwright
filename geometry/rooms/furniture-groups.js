@@ -1,6 +1,6 @@
 /**
- * Things that belong together, set down as one: chairs round a table, tables to study at, a corner to wait in, a porter's desk with all that is on it, a coffee
- * house. Each gives rows of data, as a room's `things` or as a use. Worker-safe.
+ * Things that belong together, set down as one: chairs round a table, tables to study at, a corner to wait in, a porter's desk with all that is on it, what is
+ * before an outer door, a coffee house. Each gives rows of data, as a room's `things` or as a use. Worker-safe.
  *
  * ```js
  * const things = [...porterDesk([2, 1.4, 0], { color: 0x8a5c38 }), ...lounge(0xd8702a, [6, 3]), ...studyTables(0x3b5a78, [6, 8], [9, 8])];
@@ -60,6 +60,31 @@ export const lounge = (color, ...middles) => [
   ...middles.map(middle => seatedRound('tubChair', middle, 3, 1.02, { cloth: color })),
 ];
 
+// A place told along and out from another, `[x, z, yaw]`, in the frame that one is told in.
+const placedFrom =
+  ([x, z, yaw]) =>
+  (u, v, turn = 0) => [x + u * Math.cos(yaw) + v * Math.sin(yaw), z - u * Math.sin(yaw) + v * Math.cos(yaw), yaw + turn];
+
+/**
+ * Sets what is found before the outer door of a house: a mat, a lamp on the wall to either side, and the bins for sorting beside it.
+ *
+ * @param {number[]} place `[x, z, yaw]`: the middle of the door in the face of the wall, and the way out.
+ * @param {object} [told]
+ * @param {number} [told.wide=1.8] How broad the door is, metres.
+ * @param {number} [told.y=0] The height of its sill.
+ * @param {boolean} [told.lamps=true] Whether it has lamps: none under a canopy that has its own.
+ * @param {number | null} [told.bins=null] How far to the side of the door's middle the bins stand, metres; none unless given, for the ground must be level there.
+ * @returns {object[]} Rows as `things` around a house take them.
+ */
+export const atDoor = (place, { wide = 1.8, y = 0, lamps = true, bins = null } = {}) => {
+  const at = placedFrom(place);
+  return [
+    { thing: 'doormat', wide: Math.max(1.2, wide), deep: 0.9, y, places: [at(0, 0.62)] },
+    lamps && { thing: 'wallGlobe', y: y + 2.1, places: [at(-wide / 2 - 0.5, 0.02), at(wide / 2 + 0.5, 0.02)] },
+    bins !== null && { thing: 'sortingBins', y, places: [at(bins, 0.36)] },
+  ].filter(Boolean);
+};
+
 /**
  * Sets the porter's desk of an entrance hall with what is on it and behind it: a screen, a telephone, papers and a cup, a chair, a cabinet for the keys.
  *
@@ -67,8 +92,8 @@ export const lounge = (color, ...middles) => [
  * @param {object} [look={}] The desk's own words, as `color` and `wide`.
  * @returns {object[]} Rows for a room's `things`.
  */
-export const porterDesk = ([x, z, yaw], look = {}) => {
-  const at = (u, v, turn = 0) => [x + u * Math.cos(yaw) + v * Math.sin(yaw), z - u * Math.sin(yaw) + v * Math.cos(yaw), yaw + turn];
+export const porterDesk = (place, look = {}) => {
+  const at = placedFrom(place);
   return [
     { thing: 'receptionDesk', ...look, places: [at(0, 0)] },
     { thing: 'monitor', y: DESK_TOP, places: [at(-0.45, 0.02, Math.PI - 0.2)] },

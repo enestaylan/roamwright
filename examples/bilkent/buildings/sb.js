@@ -9,7 +9,7 @@
  * @module
  */
 import { storeyRooms } from 'roamwright/geometry/premises/storey-pattern.js';
-import { seatedRound, studyTables } from 'roamwright/geometry/rooms/furniture-groups.js';
+import { atDoor, seatedRound, studyTables } from 'roamwright/geometry/rooms/furniture-groups.js';
 import { DRESSED, board, hose, picture, pots, seats } from '../dress.js';
 import { USES } from '../house-uses.js';
 import { CHANGES, DAY, EVENING, LECTURES, OFFICE } from '../hours.js';
@@ -194,7 +194,9 @@ export default {
  *  land's level there), `colonnades` and `bridges` as the questions on the form of a plan have them. */
 export const around = {
   // nine broad steps in the deep porch, up to the two doors
-  flights: [{ from: [4.95, 2.7], to: [1.6, 2.7], y0: -1.6, y1: 0, width: 6.4, steps: 10, surface: 'stone', colour: TRAVERTINE, cheeks: { width: 0.5, rise: 0.3, surface: 'stone', colour: TRAVERTINE } }], // prettier-ignore
+  flights: [{ from: [4.95, 2.7], to: [1.6, 2.7], y0: -1.8, y1: 0, width: 6.4, steps: 11, surface: 'stone', colour: TRAVERTINE, cheeks: { width: 0.5, rise: 0.3, surface: 'stone', colour: TRAVERTINE } }], // prettier-ignore
+  // one level under the canopy and before the steps
+  aprons: [{ outline: [[0.1, -5.2], [0.1, -1], [5, -1], [5, 6.2], [7.6, 6.2], [11, 2.4], [13.6, -2], [13.8, -8.4], [8, -6.6]], y: -1.8 }], // prettier-ignore
   // the canopy that flies in a curve towards the square, as a bridge would, on double square columns
   colonnades: [
     {
@@ -204,12 +206,14 @@ export const around = {
         [9.2, -4.2],
         [13, -7.4],
       ],
-      ...{ foot: -1.44, high: 7.4, every: 4.6, pair: 0.9, beam: { high: 0.8, deep: 3.4 } },
+      ...{ foot: -1.8, high: 7.76, every: 4.6, pair: 0.9, beam: { high: 0.8, deep: 3.4 } },
       column: { kind: 'square', broad: 0.6 },
       ...{ surface: 'stone', colour: TRAVERTINE },
     },
   ],
+  services: { pipes: 13, boxes: 0.08, units: 4, hoods: 7, colour: RENDER, seed: 5 },
   things: [
+    ...[1.2, 4.2].flatMap(z => atDoor([0.05, z, Math.PI / 2], { lamps: false })),
     { thing: 'wallName', letters: { text: 'SB', high: 0.55, out: 0.05, color: 0x4a4642 }, y: 3.1, places: [[0.02, -6.5, Math.PI / 2]] },
     {
       thing: 'doorCanopy',

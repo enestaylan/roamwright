@@ -20,6 +20,7 @@ const CORRIDORS = [
   { thing: 'pottedPlant', at: 'corner', in: ['office', 'meetingRoom', 'seminarRoom'], lies: true, beside: 0.02, most: 1, chance: 0.5, told: { wide: 0.4 } }, // prettier-ignore
 ];
 
+const STEEL_FRAME = { roofed: false, of: 'iron', frame: 0x8b9094, surface: 0xb08a5c, full: 0.85 };
 const STRIP = { peep: [0.14, 0.95, 1.4], kick: 0.26, closer: true };
 
 /** What a house's `style` says so that its rooms have what every room of a university has: switches, sockets, blinds, radiators, plates, detectors, signs. The
@@ -81,6 +82,21 @@ export const seats = (...places) => ({ thing: 'beamSeats', count: 3, places });
  * @returns {object} A row for a room's `things`.
  */
 export const pots = (...places) => ({ thing: 'pottedPlant', wide: 0.55, places });
+/**
+ * Stands boards of notices in a hall, on two posts of steel.
+ *
+ * @param {string[]} texts The house's own notices.
+ * @param {...number[]} places Each `[x, z, yaw]`, metres and radians.
+ * @returns {object} A row for a room's `things`.
+ */
+export const standing = (texts, ...places) => ({
+  thing: 'standingNotices',
+  wide: 1.9,
+  high: 1.1,
+  ...STEEL_FRAME,
+  texts: [...texts, ...COMMON],
+  places,
+});
 /**
  * Hangs up tall framed pictures at the height of the eyes, each 0.03 m off its wall.
  *
