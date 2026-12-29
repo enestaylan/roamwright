@@ -2,6 +2,7 @@
 import { readMapLine } from 'roamwright/geometry/maps/map-features.js';
 import { BUILDINGS } from './buildings.js';
 import { HOUSES } from './data/houses.js';
+import { estatePlaces } from './estates/places.js';
 import { PLAIN } from './outskirts.js';
 
 /** Where one stands and what one looks at, `[x, metres over the ground there, z]`; the keys 1 to 9 lead there. The visit opens at the first. */
@@ -82,5 +83,6 @@ export const places = [
   { name: 'Şenlik Çim Alanı', x: 261, z: 86, reach: 40, kind: 'district', desc: 'The lawn of the Mayfest.' },
   { name: 'Akademik Otopark', x: 156, z: 92, reach: 25, kind: 'district' },
   { name: 'Mescit Otoparkı', x: 191, z: 233, reach: 50, kind: 'district' },
+  ...estatePlaces,
   ...buildings,
 ];

@@ -4,7 +4,6 @@
  *
  * ```js
  * import { CityFaces } from 'roamwright/geometry/builder/city-surface.js';
- * import { FABRIC_ROOFS } from 'roamwright/geometry/towns/fabric-roofs.js';
  * import { buildFitting } from 'roamwright/geometry/towns/street-fittings.js';
  *
  * const faces = new CityFaces(),
@@ -12,12 +11,9 @@
  * buildFitting(faces, { ...here, kind: 'fabricHall', x: 0, z: 0, long: 36, wide: 17.5 }); // over one court
  * buildFitting(faces, { ...here, kind: 'fabricHall', x: 60, z: 0, wide: 34, high: 11, arches: 7 }); // over two
  * buildFitting(faces, { ...here, kind: 'sunRoof', x: 0, z: 24, long: 40 }); // over a row of cars
- * faces.place({ x: 0, y: 0, z: 50, ax: 1, az: 0, nx: 0, nz: 1 });
- * FABRIC_ROOFS.sunRoof(faces, { deep: 9.6, upper: 3.9 }); // by itself, over two rows nose to nose
  * ```
  *
  * @level part
- * @need a hall of stretched fabric over a tennis court, a pool or a market, a roof of solar panels over a row of parked cars
  * @module
  */
 import { GLOSS, SIDE, SURFACE } from '../builder/city-surface.js';

@@ -1152,7 +1152,7 @@ scene.add(propDig(mulberry32(5)));
 
 **Gives back:** `propDig(R)`: the dig as a THREE.Group of its earth, stone and woodwork.
 
-## A street lamp, a globe lamp, a road sign, a direction board, a bench, a bin, a bollard, a hydrant, a floodlight at a monument, a flagpole, a pillar of posters, a glazed notice board, a porter's hut or a wall with an estate's name at its gate, for a street, a square, a park or a campus
+## A street lamp, a globe lamp, a road sign, a direction board, a bench, a bin, a bollard, a hydrant, a floodlight at a monument, a flagpole, a pillar of posters, a glazed notice board, a porter's hut or a wall with an estate's name at its gate, a hall of stretched fabric over a tennis court, a roof of solar panels over a row of parked cars, for a street, a square, a park or a campus
 
 `buildFitting` of `geometry/towns/street-fittings.js`. What stands on the pavements of a town of today: lamps, traffic lights, trees in their pits, signs, bins, benches, bollards, hydrants, letter boxes, cabinets, stands for bicycles, and the stops of trams and buses. `says what stands where, {@link buildFitting` makes it of faces. Worker-safe.
 
@@ -1166,7 +1166,7 @@ buildFitting(faces, { kind: 'nameWall', text: 'PARK EVLERİ', badge: 'fir', long
 buildFitting(faces, { kind: 'pillar', posters: 12, colour: 0x8e3b2e, x: 4, y: 0, z: 0, ax: 1, az: 0, pick: 0.7 });
 ```
 
-**Shown by:** [bilkent/things.js](../../examples/bilkent/things.js).
+**Shown by:** [bilkent/estates/club-halls.js](../../examples/bilkent/estates/club-halls.js), [bilkent/things.js](../../examples/bilkent/things.js).
 
 ## A swarm of lights that gathers from many places and goes out in one
 
