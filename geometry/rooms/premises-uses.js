@@ -150,7 +150,7 @@ export const PREMISES_USES = {
       along: [0.5, 0.5],
       rows: [9, 9],
       beside: 2.4,
-      aisle: 4.3,
+      aisle: 3.6,
       least: 160,
       told: { wide: 2.4 },
       bears: [['extractHood', 0, 0, { wide: 2.8, under: 1.15 }]],
@@ -160,7 +160,7 @@ export const PREMISES_USES = {
       along: [0.5, 0.71],
       rows: [12, 9],
       beside: 0.9,
-      aisle: 4.5,
+      aisle: 3.8,
       least: 160,
       bears: [
         ['basin', -0.55, 0, STEEL],
@@ -195,18 +195,18 @@ export const PREMISES_USES = {
         ['stockPot', 0.55, -0.4, { wide: 0.3, high: 0.26 }],
       ],
     },
-    {
+    // where the full trays wait, along the wall and beside its doors
+    ...[0.3, 0.5, 0.7].map(along => ({
       thing: 'steelTable',
-      along: [0.5, 0.92],
-      rows: [3, 1],
-      beside: 0.9,
+      against: 'front',
+      along,
       least: 60,
       bears: [
         ['trayPile', -0.5, 0],
         ['platePile', 0.1, 0],
         ['pan', 0.6, 0],
       ],
-    },
+    })),
     { thing: 'refrigerator', against: 'right', along: 0.1 },
     { thing: 'refrigerator', next: 0.03 },
     { thing: 'potShelves', against: 'right', along: 0.9 },
