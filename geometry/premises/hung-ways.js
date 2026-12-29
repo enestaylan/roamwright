@@ -72,7 +72,8 @@ export function isSeenThrough(door) {
 /**
  * Hangs one.
  *
- * @param {object} door Of `readBuilding`: where it stands (`x`, `z`), the way it faces (`nx`, `nz`), its `opening`, its `wall`, its `kind`, whether it is `barred`, and its `ways`; its `look` is told to its leaves and its case (`hungLeaf`, `doorCase`, `doorDrum`).
+ * @param {object} door Of `readBuilding`: where it stands (`x`, `z`), the way it faces (`nx`, `nz`), its `opening`, its `wall`, its `kind`, whether it is `barred`, and its `ways`; its `look` is told to its leaves and its case (`hungLeaf`, `doorCase`, `doorDrum`),
+ *   and `look.case` to its case alone.
  * @param {{ at: number[], y: number, turn: number }} building Where it stands.
  * @returns {{ still: Record<string, GB>, moving: { x: number, y: number, z: number, yaw: number, hand: number, parts: Record<string, GB>, motion: object }[], kind: string, plate?: object }} `still`
  *   in the building's frame; each of `moving` built about its own hinge, which stands at `x`, `y`, `z` in that frame turned by `yaw`; `motion` is what
@@ -129,7 +130,7 @@ export function hangDoor(door, { at, y: base, turn }) {
   } else {
     const deep = door.isOuter ? wall.thick : wall.kind === 'glass' ? 0.1 : wall.thick,
       face = door.swings === 'both' || kind === 'sliding' ? 0 : 1;
-    joints = doorCase(still, { at: placed, wide: opening.wide, high: opening.high, deep, leaves, hand, face, ...kept(look, ['of', 'color', 'metal', 'glass', 'jamb', 'trim', 'light']) }).leaves; // prettier-ignore
+    joints = doorCase(still, { at: placed, wide: opening.wide, high: opening.high, deep, leaves, hand, face, ...kept({ ...look, ...look.case }, ['of', 'color', 'metal', 'glass', 'jamb', 'trim', 'light']) }).leaves; // prettier-ignore
   }
   const plate = door.lift ? landing(still, door, { yaw, wide: opening.wide }) : null;
   for (const joint of joints) {

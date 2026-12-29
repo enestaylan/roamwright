@@ -221,6 +221,7 @@ export default {
     // its round tower: brown-grey, with one narrow window to a storey
     ...[[-26.4, 19.6], [-27.9, 22.4], [-27.4, 25.7], [-24.4, 27.9], [-20.6, 27.8]].map((near, i) => ({ near, wall: { surface: 'render', colour: FLOORS, wear: 0.1 }, windows: i % 2 ? { every: 9, width: 0.8, sill: 1, head: 2.4, panes: [1, 2], band: false, hood: undefined } : null })), // prettier-ignore
   ],
+  lifts: [{ area: [2.75, 15.9, 5, 18.2], door: '+z', cabin: { wood: OAK, walls: 'wood' } }], // where the corridor begins
   storeys: [
     {
       ...storey(STOREYS[0], {

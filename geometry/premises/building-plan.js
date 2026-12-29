@@ -61,7 +61,9 @@ export function readBuilding(plan) {
   for (let i = 0; i < cellars; i++) level -= plan.storeys[i].height;
   const base = level,
     names = plan.storeys.map((told, index) => String(told.name ?? index - cellars)),
-    shafts = (plan.lifts ?? []).map((told, index) => readLift(told, { index, names, who })),
+    shafts = (plan.lifts ?? []).map((told, index) =>
+      readLift(told, { index, names, who, outline, thick: style.thick, outer: plan.front?.thick }),
+    ),
     rooms = [],
     storeys = plan.storeys.map((told, index) => {
       const own = told.outline ? cleanOutline(told.outline) : outline,

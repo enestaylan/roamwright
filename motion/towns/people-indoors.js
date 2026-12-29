@@ -105,18 +105,20 @@ const shortest = (one, other) =>
 const lengthOf = ([[ax, az], [bx, bz]]) => Math.hypot(ax - bx, az - bz);
 
 // How many of all are there by the hour, and how many of those sit: as full as the rooms are, and those who pass.
-function dayOf(seated, passing) {
+function dayOf(seated, passes) {
   const whole = Math.max(
       1,
-      seated.reduce((sum, { many }) => sum + many, passing),
+      [...seated, ...passes].reduce((sum, { many }) => sum + many, 0),
     ),
-    times = [...new Set([0, ...seated.flatMap(({ hours }) => (Array.isArray(hours) ? hours.map(([hour]) => hour) : []))])].sort(
-      (a, b) => a - b,
-    ),
-    sitting = times.map(hour => seated.reduce((sum, { many, hours = 1 }) => sum + many * shareAt(hours, hour), 0));
+    times = [
+      ...new Set([0, ...[...seated, ...passes].flatMap(({ hours }) => (Array.isArray(hours) ? hours.map(([hour]) => hour) : []))]),
+    ].sort((a, b) => a - b),
+    [sitting, going] = [seated, passes].map(rows =>
+      times.map(hour => rows.reduce((sum, { many, hours = 1 }) => sum + many * shareAt(hours, hour), 0)),
+    );
   return {
-    out: times.map((hour, i) => [hour, (sitting[i] + passing) / whole]),
-    stay: times.map((hour, i) => [hour, sitting[i] / Math.max(1, sitting[i] + passing)]),
+    out: times.map((hour, i) => [hour, (sitting[i] + going[i]) / whole]),
+    stay: times.map((hour, i) => [hour, sitting[i] / Math.max(1, sitting[i] + going[i])]),
   };
 }
 
@@ -124,7 +126,7 @@ function dayOf(seated, passing) {
  * @param {ReturnType<typeof import('../../geometry/premises/building-plan.js').readBuilding>} building
  * @param {{ storey?: number, room?: string, does: string | Record<string, number>, share?: number, many?: number, minutes?: number[], hours?: number | [number, number][], seats?: string[] }[]} rows Each a `room` by its name on a
  *   `storey` (0, the ground floor, unless told), what they do there, a word of `INDOORS` or its own weights, and what `share` of the seats is taken or how `many` people there are; `hours` when,
- *   as `shareAt` reads them; `seats` only on these things. A row that `does: 'pass'` tells how many go along the corridors.
+ *   as `shareAt` reads them; `seats` only on these things. A row that `does: 'pass'` tells how many go along the corridors, at its `hours` too.
  * @param {object} [o]
  * @param {number} [o.seed=0] The same seed gives the same people.
  * @param {typeof INDOORS} [o.doings=INDOORS]
@@ -139,7 +141,7 @@ export function peopleIndoors(building, rows, { seed = 0, doings = INDOORS, kind
     random = mulberry32(seed + 5077),
     floors = new Map();
   const floorOf = room => {
-    if (!floors.has(room.id)) for (const [id, floor] of buildCell(building, building.cells[room.cell] ?? building.cells.find(({ rooms }) => rooms?.includes(room.id))).floors) floors.set(id, floor); // prettier-ignore
+    if (!floors.has(room.id)) for (const [id, floor] of buildCell(building, building.cells.find(({ id }) => id === room.cell)).floors) floors.set(id, floor); // prettier-ignore
     return floors.get(room.id);
   };
   const storeys = [...new Set(rows.map(({ storey = 0 }) => storey))];
@@ -147,7 +149,7 @@ export function peopleIndoors(building, rows, { seed = 0, doings = INDOORS, kind
     const here = rows.filter(row => (row.storey ?? 0) === storey),
       rooms = building.rooms.filter(room => room.storey === storey),
       { y } = rooms[0],
-      stairs = new Set(building.stairs.map(({ room }) => room)),
+      stairs = new Set(building.stairs.flatMap(({ room, above }) => [room, above])),
       told = new Set(here.map(({ room }) => room)),
       ways = [],
       doors = [],
@@ -155,8 +157,7 @@ export function peopleIndoors(building, rows, { seed = 0, doings = INDOORS, kind
       blocks = [],
       walls = [];
     const seated = [];
-    let count = 0,
-      passing = 0;
+    let count = 0;
     for (const row of here)
       if (row.room && !rooms.some(({ name }) => name === row.room))
         throw new Error(`peopleIndoors: storey ${storey} has no room "${row.room}"`);
@@ -202,7 +203,8 @@ export function peopleIndoors(building, rows, { seed = 0, doings = INDOORS, kind
         } // prettier-ignore
       }
     }
-    for (const row of here) if (row.does === 'pass') passing += row.many ?? 12;
+    const passes = here.filter(({ does }) => does === 'pass').map(({ many = 12, hours }) => ({ many, hours })),
+      passing = passes.reduce((sum, { many }) => sum + many, 0);
     for (const { a, b, x, z, nx, nz, isOuter, storey: on } of building.doors) {
       if (on !== storey || !isOuter) continue;
       const side = a === null ? 1 : b === null ? -1 : 0,
@@ -210,9 +212,10 @@ export function peopleIndoors(building, rows, { seed = 0, doings = INDOORS, kind
         [px, pz] = put(x, z);
       if (side) doors.push({ x: px, z: pz, yaw: yaw + building.turn, behind: -DOORWAY, busy: 2 });
     }
-    for (const { room, mouth, storey: on } of building.stairs) {
-      if (on !== storey) continue;
-      const own = rooms.find(({ id }) => id === room),
+    // up the stairs of this storey, and down those that come up to it
+    for (const { room, above, mouth, storey: on } of building.stairs) {
+      if (on !== storey && on !== storey - 1) continue;
+      const own = rooms.find(({ id }) => id === (on === storey ? room : above)),
         [mx, mz] = Array.isArray(mouth) && typeof mouth[0] === 'number' ? mouth : middleOf((Array.isArray(mouth?.[0]) ? mouth : floorOf(own)[0]) ?? [[0, 0]]),
         [x, z] = put(mx, mz);
       doors.push({ x, z, busy: 1 });
@@ -221,7 +224,7 @@ export function peopleIndoors(building, rows, { seed = 0, doings = INDOORS, kind
       ...{ ways: joinWays(ways), doors, stays, blocks, seed: seed + storey, count: count + passing },
       heightAt: () => building.y + y,
       isFree: (x, z) => !walls.some(points => insidePolygon(points, x, z)),
-      day: dayOf(seated, passing),
+      day: dayOf(seated, passes),
       manners: { ...PLACE_PEOPLE, settlers: count / Math.max(1, count + passing) },
       seen: 60,
     };

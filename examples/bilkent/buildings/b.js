@@ -187,6 +187,8 @@ export default {
   },
   // the half round: tall windows between flat piers
   fronts: [[9.5, -16.5], [7.4, -22.2], [3.3, -27.4], [-2.3, -30.8], [-7.2, -32.6]].map(near => ({ near, windows: { every: 1.9, width: 1.1, sill: 0.5, head: 2.9, panes: [1, 3], frame: DARK }, piers: { every: 1.9, width: 0.5, out: 0.1, surface: 'render', colour: RENDER } })), // prettier-ignore
+  // of steel, in a surround of oak, beside the round well
+  lifts: [{ area: [-14.5, -22, -12.3, -19.8], door: '+x', look: { case: { of: 'wood', color: OAK, trim: 0.12 } } }],
   storeys: [
     {
       ...{ height: 3.4, stairs: STAIRS, front: { wall: SMOOTH, windows: { group: 2, sill: 1.6, head: 2.6, panes: [1, 1] } } },

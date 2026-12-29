@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { readBuilding } from '../geometry/premises/building-plan.js';
 import { peopleIndoors } from '../motion/towns/people-indoors.js';
+import { shareAt } from '../motion/towns/place-hours.js';
 import { createPlacePeople } from '../motion/towns/place-people.js';
 
 const building = readBuilding({
@@ -52,6 +53,21 @@ test('they sit in the room while it is their hour and leave it after, and walk i
       if (out === 1 && speed > 0.2) assert.ok(options.isFree(ax, az), `${ax.toFixed(1)}, ${az.toFixed(1)}`);
   }
   assert.equal(people.told().staying, 0);
+});
+
+test('between two lessons more go along the corridors, and to an upper storey they come by its stairs', () => {
+  const upper = readBuilding({
+      name: 'School',
+      outline: [[0, 0], [0, 6], [18, 6], [18, 0]], // prettier-ignore
+      storeys: [
+        { height: 3.4, rooms: { name: 'hall', doors: [{ at: [0, 3], wide: 1.4 }] }, stairs: [{ area: [6, 1.5, 11, 3], up: '+x' }] },
+        { height: 3.4, rooms: { name: 'landing' } },
+      ],
+    }),
+    [there] = peopleIndoors(upper, [{ storey: 1, does: 'pass', many: 20, hours: [[9, 0.2], [9.8, 0.2], [9.9, 1], [10, 0.2]] }]); // prettier-ignore
+  assert.equal(there.count, 20);
+  assert.ok(there.doors.length >= 1, 'nobody can come up');
+  assert.ok(Math.abs(shareAt(there.day.out, 9.5) - 0.2) < 1e-6 && Math.abs(shareAt(there.day.out, 9.9) - 1) < 1e-6);
 });
 
 test('a row that names no room, or nothing anybody does, is told of', () => {

@@ -609,6 +609,7 @@ export default {
       ],
     ],
   },
+  lifts: [{ area: [18, 5, 20.2, 7.2], door: '-x' }], // off the gallery on the east side of the hall
   storeys: [
     {
       height: 3.9,

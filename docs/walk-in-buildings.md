@@ -75,7 +75,7 @@ const plan = {
 };
 const rows = [
   { room: 'class', does: 'lecture', share: 0.7, hours: [[8.4, 0], [8.5, 1], [10.3, 1], [10.4, 0]] }, // prettier-ignore
-  { does: 'pass', many: 12 }, // along the corridor
+  { does: 'pass', many: 12 }, // along the corridor; with `hours`, more of them when a lesson ends
 ];
 const people = {
   createCrowds: dressedPeople({ looks: wardrobeOf({ season: 'cool', looks: STUDENT_LOOKS }) }),
@@ -189,6 +189,7 @@ const storeys = [
 | `floor`      | `{ surface, colour, wear, stripes: { colour, wide: [0.9, 0.45], along: 'x' } }`: `stripes` lays every other band of another stuff, `wide` of the floor's own and of that                                                                                                                                                                                                                                                                                                      |
 | `wall`       | `{ surface, colour, wear, dado: { high, surface, colour }, skirting: { high: 0.1, surface, colour } }`; `walls: [{ near: [x, z], ... }]` for one that is otherwise                                                                                                                                                                                                                                                                                                            |
 | `ceiling`    | `{ surface, colour, high }`: `high` where it hangs lower than the storey; `null` for the bare slab; `'open'` for none at all and no roof over it either: a skylight stands there, as a thing of `around`                                                                                                                                                                                                                                                                      |
+| `blind`      | `true`: no window, whatever its front has in a row there                                                                                                                                                                                                                                                                                                                                                                                                                      |
 | `rooflights` | `[[x, z, wide, deep], ...]`, glass let into the flat roof over a room of any storey that has none above it there: ceiling and roof are cut, the shaft is lined and the day falls in. Or `{ at: [...], high: 0.25, frame: 0.1, colour, lining, glass }`: how far it stands out of the roof, its frame, and the colours of the frame, the shaft and the glass as it looks from afar                                                                                             |
 | `lamps`      | `{ every: 3, colour, power, kind }`, a grid of flat lamps; `null` for none. They shine down, and together they make the tables of any room equally bright, however many there are and however high they hang (some 400 lux); `power: 0.5` is half of that                                                                                                                                                                                                                     |
 | `columns`    | `{ every: [6, 6], at?: [[x, z], ...], wide: 0.45, round: false, surface, colour }`                                                                                                                                                                                                                                                                                                                                                                                            |
@@ -224,10 +225,12 @@ const style = {
 };
 ```
 
-`at` is `'door'`, `'window'`, `'wall'`, `'corner'` or `'ceiling'`, and `in` says which rooms: `'rooms'` (that have a `use`), `'ways'` (that have none) or a list of uses. The rest of the words are told beside `Dressing` in the module.
+What people leave behind is told the same way: `{ thing: 'coatOver', at: 'seat', of: ['shellChair'], over: true, chance: 0.12 }` hangs a jacket over one chair in eight, `oneOf: { text: [...] }` gives each notice or poster one of a list of texts, and `joint: 'top'` hangs a thing by its top instead of standing it on its foot.
+
+`at` is `'door'`, `'window'`, `'wall'`, `'corner'`, `'ceiling'` or `'seat'`, and `in` says which rooms: `'rooms'` (that have a `use`), `'ways'` (that have none) or a list of uses. The rest of the words are told beside `Dressing` in the module.
 
 The walls themselves are used too: `wear` in a room's `wall` says how much chairs have rubbed them at the height of their backs and shoes have kicked their foot (0.12 is a school in term, 0.4 one
-that waits for its painter). No rain runs down them and no street splashes them, as outside. They are darker where two meet.
+that waits for its painter). A floor's `wear` shows where most feet go: from door to door, to the stairs, along the middle of a corridor (`walkedLines`). No rain runs down them and no street splashes them, as outside. They are darker where two meet.
 
 How chairs were left and what lies on the tables is told in a `use`, by `askew`, `left` and `down` (`Placed` in `geometry/rooms/room-uses.js`).
 
@@ -288,6 +291,17 @@ const doors = [
 A round one: `{ round: [x, z], well: 0.6, wide: 1.2, turn: 4.7, from: 0, steps }`, and the words of `roundStair`: `well` is the radius left free in its middle, `turn` the radians it goes round (more than 5.8 would come up under itself), `from` where it begins, 0 to the south and on towards the east. The floor above has a round hole for it but for the slice the stair leaves out, on which one arrives.
 
 Where a stair arrives at the open edge of a gallery, the rail leaves its breadth free by itself.
+
+## Lifts
+
+`lifts: [{ area: [x0, z0, x1, z1], door: '+x' }]` on the plan itself. A shaft is cut out of whatever rooms stand there, through all storeys or `from: 'Z', to: '3'` by their names, and each room keeps what is left of it; `door` is the side one goes in by.
+
+- **It works by itself.** Whoever comes up to its doors calls it, or waits before them; the doors draw apart where the cabin stands and nowhere else. Within, one looks at a button and is taken there, or looks at none and rides on to the next storey. Its place shows over the buttons, inside and beside each landing's doors.
+- `area` counts the walls to their middle; one of the house's own outer walls lies whole within it. Two metres and a fifth each way hold a cabin for six; 1.2 is the least. `wide` and `high` are its doors'.
+- `look: { case: { of: 'wood', color: 0xa9753f } }` gives its landings another surround than their steel leaves (`case` does so for any door).
+- `cabin` takes the words of `liftCabin`: `walls: 'wood'` or `'glass'`, `mirror`, `rail`, `plated: true` for goods, `glow`, `lamps`.
+
+The parts are to be had by themselves: `liftCabin` and `buttonPlate` (`geometry/props/lift-parts.js`), how one runs (`createLiftRun`), who calls it (`createLiftCallers`), a floor that rises with whoever stands on it (`liftedField`).
 
 ## The front
 

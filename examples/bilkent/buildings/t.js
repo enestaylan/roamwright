@@ -120,7 +120,7 @@ const FLOOR = {
             {
               ...{ name: 'stair', wall: GREY },
               doors: [{ to: '{way}', at: [-0.8, -51], kind: 'open', wide: 1.8, high: 2.5 }],
-              things: [picture([-2.47, -55, QUARTER], [-2.47, -57.4, QUARTER])],
+              things: [picture([-2.47, -53.4, QUARTER], [-2.47, -55.4, QUARTER])],
             },
           ],
         },
@@ -273,7 +273,7 @@ const beds = [-59, -56.7, -54.4],
     stairs: [STAIR],
     rooms: upper('gallery', {
       west: [['T162', 'classroom', [-21.9, -71.8]], ['T163', 'classroom', [-21.9, -64.4]], ['T164', 'classroom', [-21.9, -57.1]]], // prettier-ignore
-      corner: [['T165', 'classroom', [-0.8, -60]]],
+      corner: [['T165', 'classroom', [1.1, -60]]],
       amfi: {
         ...{ name: 'amfi', ...PANELLED, floor: { surface: 'granite', colour: 0x5a5c5f } },
         hall: { foot: [-11, -53.4], yaw: 0, rows: 14, rise: 0.24, wide: 16 },
@@ -329,7 +329,7 @@ const beds = [-59, -56.7, -54.4],
     height: 4.2,
     rooms: upper('foyer', {
       west: [['T266', 'classroom', [-21.9, -71.8]], ['T267', 'classroom', [-21.9, -64.4]], ['T268', 'classroom', [-21.9, -57.1]]], // prettier-ignore
-      corner: [['T269', 'classroom', [-0.8, -60]]],
+      corner: [['T269', 'classroom', [1.1, -60]]],
       amfi: { name: 'amfi', over: 'amfi', ...PANELLED },
       south: {
         ...{ cut: 'z', at: [-48.6] },
@@ -385,6 +385,7 @@ export default {
     },
   ],
   roof: { kind: 'pitched', slope: 0.26, eave: 0.7, surface: 'tile', colour: 0xb0573a, parts: [[[-27.9, -73.1], [-27.9, -38.2], [5.6, -38.2], [5.6, -73.1]]] }, // prettier-ignore
+  lifts: [{ area: [-2.5, -60, -0.3, -57.8], door: '+x' }],
   storeys: [health, ground, top],
 };
 

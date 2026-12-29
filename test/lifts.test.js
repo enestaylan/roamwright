@@ -45,6 +45,19 @@ test('a plan with lifts has a shaft through its storeys and a door to each', () 
   assert.throws(() => readBuilding(withLift({ area: [12.8, 0, 15, 2.2] })), /stands out of the rooms/);
 });
 
+test('a shaft beside an outer wall keeps clear of it, and no window opens into it', () => {
+  const { lifts, rooms, walls } = readBuilding(LIFT_HOUSE),
+    shafts = new Set(rooms.filter(({ name }) => lifts.some(lift => lift.name === name)).map(({ id }) => id));
+  for (const { outline, cabin, sill, middle, way } of lifts) {
+    const back = Math.min(...outline.map(([, z]) => z));
+    assert.deepEqual(way, [0, 1]);
+    assert.ok(middle[1] + cabin.back - cabin.deep / 2 - back > 0.35, 'its back stands in the outer wall');
+    assert.ok(cabin.back + cabin.deep / 2 < sill, 'it stands in the wall of its doors');
+  }
+  assert.ok(walls.some(({ a, kind }) => shafts.has(a) && kind === 'outer'));
+  for (const { a, holes } of walls) if (shafts.has(a)) assert.ok(!holes.some(({ kind }) => kind === 'window'));
+});
+
 test('a lift comes when called, waits, and goes on by itself with somebody in it', () => {
   const run = createLiftRun({ stops: [0, 3.4, 6.8] });
   run.call(2);

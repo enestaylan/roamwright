@@ -30,7 +30,8 @@ const UNLIT = ['clear', 'flame'],
   STEEL = 0xb4b8ba,
   DIGIT = { high: 0.032, color: 0xff7a3a },
   RING = { color: 0xffb45e, wide: 0.0195 },
-  LIGHT = { range: 5, down: 0.55, power: 1.15 }, // of the lamp in its ceiling
+  LIGHT = { range: 6, down: 0.35, power: 2.9 }, // of the lamp in its ceiling
+  BACK = { range: 5, power: 0.9, y: 0.35 }, // and what floor and walls throw back, without which its ceiling is black
   CORNERS = { aoRadius: 0.5, aoStrength: 0.35, aoMin: 0.55 };
 
 const box = (x0, z0, x1, z1) => [[x0, z0], [x0, z1], [x1, z1], [x1, z0]]; // prettier-ignore
@@ -72,7 +73,7 @@ export function drawLift({ lift, materials, base, toWorld }) {
       bounds: { x0: -cabin.wide / 2, x1: cabin.wide / 2, z0: -cabin.deep / 2, z1: cabin.deep / 2 + 0.1, y0: 0, y1: cabin.high },
       windows: [],
       occluders: [],
-      lamps: [{ x: 0, y: cabin.high - 0.15, z: 0, r: glow[0], g: glow[1], b: glow[2], ...LIGHT }],
+      lamps: [{ ...LIGHT, y: cabin.high - 0.3 }, BACK].map(lamp => ({ x: 0, z: 0, r: glow[0], g: glow[1], b: glow[2], ...lamp })),
     };
   function meshesOf(parts, parent, off = [0, 0, 0]) {
     for (const [stuff, builder] of Object.entries(parts)) {

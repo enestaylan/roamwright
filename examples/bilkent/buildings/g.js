@@ -346,6 +346,7 @@ export default {
       ],
     ],
   },
+  lifts: [{ area: [81.8, -17.3, 84, -15], door: '+z', wide: 0.95 }], // where both wings meet
   storeys: [
     {
       ...{ height: 3.2, stairs: STAIRS, rooms: floorOf('B') },

@@ -355,10 +355,17 @@ export function wallsOf({ storeys, style, fronts, who }) {
       );
     const sides = own.flatMap(wall => courtSide(wall, front)),
       isFree = hole => !sides.some(side => side.u0 < hole.u1 && side.u1 > hole.u0 && side.v0 < hole.v1 && side.v1 > hole.v0),
+      // a room told `blind` has no window, whatever the front has in a row
+      blind = own.filter(wall => storeys[wall.storey].rooms.some(room => room.id === wall.a && room.told.blind)),
+      isBlind = ({ kind, u0, u1, v0 }) =>
+        kind === 'window' &&
+        blind.some(
+          wall => (u0 + u1) / 2 > wall.u0 && (u0 + u1) / 2 < wall.u0 + wall.length && v0 >= wall.y - 0.01 && v0 < wall.y + wall.height,
+        ),
       planned = planFront({ ...front.words, storeys: front.own }, { length: front.length, levels: front.levels, doors: told });
-    front.holes = [...partedBy([...planned.filter(hole => hole.kind === 'door' || isFree(hole)), ...sides], own, style.thick)].sort(
-      (a, b) => a.u0 - b.u0 || a.v0 - b.v0,
-    );
+    front.holes = [...partedBy([...planned.filter(hole => hole.kind === 'door' || isFree(hole)), ...sides], own, style.thick)]
+      .filter(hole => !isBlind(hole))
+      .sort((a, b) => a.u0 - b.u0 || a.v0 - b.v0);
     // each wall has what of a hole lies in it
     for (const wall of own)
       for (const hole of front.holes) {
