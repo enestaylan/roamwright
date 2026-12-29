@@ -78,5 +78,10 @@ export function workedStone(builder, [x, y, z], size, { ease = EASE, uneven = UN
       corners.push([x + across * cosine + out * sine, y + half[1] + up, z - across * sine + out * cosine, nx * cosine + nz * sine, ny, nz * cosine - nx * sine, 1]); // prettier-ignore
     }
   }
+  // of wood it is a beam: where it lies, its grain runs along it, as a plain box's does
+  const [wide, high, deep] = size,
+    own = builder.tv;
+  if (Math.max(wide, deep) > high * 1.5) builder.tv = builder.tagAlong?.(wide >= deep ? [cosine, 0, -sine] : [sine, 0, cosine]) ?? own;
   writeShared(builder, corners, TRIANGLES, color);
+  builder.tv = own;
 }

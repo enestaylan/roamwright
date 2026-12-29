@@ -3,6 +3,7 @@ import test from 'node:test';
 import { GB } from '../geometry/builder/builder.js';
 import { bentTimber } from '../geometry/props/timber.js';
 import { workedStone } from '../geometry/props/worked-stone.js';
+import { createKitFrame } from '../geometry/towns/house-kit-frame.js';
 import { mulberry32 } from '../math/numbers/random.js';
 
 // Six times the volume a shape shuts in: right only if it has no hole and every triangle is seen from outside; and whether its light goes out with it.
@@ -56,4 +57,20 @@ test('a bent timber is whole, as thick as told all along', () => {
   assert.equal(open, 0);
   assert.equal(lit, triangles);
   assert.ok(Math.abs(volume - 0.012 * (Math.PI / 2)) < 0.0005, `${volume}`);
+});
+
+test('a worn beam has its grain along it whatever way it lies, as a plain one has', () => {
+  for (const [size, turn] of [
+    [[4, 0.16, 0.15], 0],
+    [[4, 0.16, 0.15], Math.PI / 2],
+    [[0.15, 0.16, 4], 0],
+    [[0.15, 3, 0.15], 0],
+  ]) {
+    const { wood } = createKitFrame().kitNew(),
+      white = [1, 1, 1];
+    wood.box(0, 0, 0, ...size, white, turn);
+    const plain = wood.tg.at(-1);
+    workedStone(wood, [0, 0, 0], size, { turn }, white);
+    assert.equal(wood.tg.at(-1), plain, `${size} turned by ${turn}`);
+  }
 });
