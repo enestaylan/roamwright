@@ -39,6 +39,7 @@ const FOOT = 5, // metres a wall goes down into the ground, which slopes
   STAIN = 9, // metres of a roof to one of its stains
   WIDE = 5000, // square metres, past which a roof is flat and grey
   STAIR = 3.2, // metres: the head of the stairs and the lifts on a flat roof
+  TAR = 0x8f8d86, // on the heads of stairs
   LEAD = 0x838b91, // the domes of mosques
   MARKS = '0/marks',
   rgb = hex => [hex >> 16, (hex >> 8) & 255, hex & 255];
@@ -177,7 +178,7 @@ export function buildFarHouses({
     copies = createCopies(),
     walls = createFarWalls(),
     stands = [],
-    grey = rgb(0x8f8d86);
+    grey = rgb(TAR);
   function stand({ x, z, long, deep, turn, storeys, look }, isPlain = false) {
     const { kind, storey, roof, walls: hues, roofs } = looks[look],
       file = fileOf(x, z),

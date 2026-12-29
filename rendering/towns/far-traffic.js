@@ -2,8 +2,9 @@
  * Draws the traffic of `planFarTraffic`: by day small bodies that drive along the far roads, at night their lamps, white coming and red going. Two draws and no script a frame but the clock.
  *
  * ```js
- * const traffic = createFarTraffic({ parent: worldGroup, ...planFarTraffic({ roads, heightAt }), uniforms: { uNight }, pointScale });
- * traffic.update(seconds);
+ * const plan = planFarTraffic({ roads: [{ width: 11, cars: 20, lines: [[[700, 0], [3000, 200]]] }], heightAt: () => 0 }),
+ *   traffic = createFarTraffic({ parent: worldGroup, ...plan, uniforms: { uNight: { value: 0 } }, pointScale: { value: 900 } });
+ * traffic.update(1 / 60); // every frame
  * ```
  *
  * @level place

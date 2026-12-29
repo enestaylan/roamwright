@@ -798,17 +798,16 @@ const looseRock = mountains.surface.scree;
 
 ```js
 import { farCountryJobs } from 'roamwright/geometry/towns/far-country.js';
-import { worldJobs } from 'roamwright/rendering/world/world-jobs.js';
-import { attachWorker } from 'roamwright/runtime/workers/worker.js';
 
-// the worker's script:
-attachWorker({ jobs: { ...worldJobs(), ...farCountryJobs(() => ({
+const jobs = farCountryJobs(() => ({
   hole: { x0: -600, z0: -600, x1: 600, z1: 600 },
   reach: 12000,
   heightAt: (x, z) => Math.sin(x / 900) * 40,
   covers: { wood: [[[900, 0], [2500, 200], [900, 2400]]] },
   houses: { boxes: [{ x: 900, z: -300, long: 24, deep: 14, turn: 0.4, storeys: 8, look: 'flats' }] },
-})) } });
+}));
+// in the worker's script they stand among its jobs: `attachWorker({ port: self, jobs: { ...worldJobs(), ...jobs } })`
+jobs['far country']({ part: 'houses' }).copies; // one file with one house
 ```
 
 **Gives back:** The job `far country` for `attachWorker`. Its parts: `land`, the rows `from` to `to` of its `picture` of `size` dots, `houses`, `woods`, `lamps`, `traffic` and `crests`. **Shown by:** [bilkent/around/country.js](../../examples/bilkent/around/country.js), [bilkent/worker.js](../../examples/bilkent/worker.js).
@@ -3553,6 +3552,7 @@ const set = createSetFrame({ space: { ground: groundAt }, origin: { x: 0, z: 0 }
 `createFarHouses` of `rendering/towns/far-houses.js`. Draws the houses of `buildFarHouses`: quarters by the thousand in a few draws, with rows of windows and balconies that melt into the colour of the wall as they grow smaller than a dot, and windows alight at night, more of them in the evening than toward morning.
 
 ```js
+import * as THREE from 'three';
 import { buildFarHouses } from 'roamwright/geometry/towns/far-houses.js';
 import { createFarHouses } from 'roamwright/rendering/towns/far-houses.js';
 
@@ -3655,8 +3655,9 @@ people.update(1 / 60, 9); // each frame, at nine in the morning
 import { planFarTraffic } from 'roamwright/geometry/towns/far-traffic.js';
 import { createFarTraffic } from 'roamwright/rendering/towns/far-traffic.js';
 
-const traffic = createFarTraffic({ parent: worldGroup, ...planFarTraffic({ roads, heightAt }), uniforms: { uNight }, pointScale });
-traffic.update(seconds);
+const plan = planFarTraffic({ roads: [{ width: 11, cars: 20, lines: [[[700, 0], [3000, 200]]] }], heightAt: () => 0 }),
+  traffic = createFarTraffic({ parent: worldGroup, ...plan, uniforms: { uNight: { value: 0 } }, pointScale: { value: 900 } });
+traffic.update(1 / 60); // every frame
 ```
 
 **Gives back:** `group`, `update`, `dispose`. **Ends:** `dispose()`.
@@ -3838,8 +3839,9 @@ const { wood, lush } = open.at(120, -80, {}); // plant a tree where `wood` is hi
 ```js
 import { planFarWoods } from 'roamwright/geometry/plants/far-woods.js';
 import { createFarTrees } from 'roamwright/rendering/plants/far-trees.js';
+import { worldJobs } from 'roamwright/rendering/world/world-jobs.js';
 
-const { row } = await workers.run('grown tree', { name: 'blackPine' }), // `worldJobs`
+const { row } = worldJobs()['grown tree']({ name: 'blackPine' }), // or by a worker: `workers.run('grown tree', { name })`
   trees = createFarTrees({ parent: worldGroup, conifers: [row], leafy: [row] });
 planFarWoods({ kindAt: () => 'wood', heightAt: () => 0, from: 400, to: 900 }).forEach(trees.add);
 ```

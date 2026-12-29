@@ -3,7 +3,7 @@
  * `createFarCrowns` have not. Two triangles to a tree, one material for all.
  *
  * ```js
- * const { row } = await workers.run('grown tree', { name: 'blackPine' }), // `worldJobs`
+ * const { row } = worldJobs()['grown tree']({ name: 'blackPine' }), // or by a worker: `workers.run('grown tree', { name })`
  *   trees = createFarTrees({ parent: worldGroup, conifers: [row], leafy: [row] });
  * planFarWoods({ kindAt: () => 'wood', heightAt: () => 0, from: 400, to: 900 }).forEach(trees.add);
  * ```

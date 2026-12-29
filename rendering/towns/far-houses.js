@@ -3,6 +3,7 @@
  * windows alight at night, more of them in the evening than toward morning.
  *
  * ```js
+ * import * as THREE from 'three';
  * import { buildFarHouses } from 'roamwright/geometry/towns/far-houses.js';
  * import { createFarHouses } from 'roamwright/rendering/towns/far-houses.js';
  *
