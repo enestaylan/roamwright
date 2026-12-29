@@ -138,6 +138,18 @@ for (const name of [
     assert.ok(high[0] - low[0] > size.wide * 0.93 && high[0] - low[0] < size.wide * 1.45, `wide ${high[0] - low[0]}`);
   });
 
+test('slats rest on their stone feet and carry the top joint with them', () => {
+  const seat = madeOf('slattedBench', { high: 0.38, board: { thick: 0.07, planks: 6 } });
+  assert.equal(measured(seat).high[1].toFixed(2), '0.45');
+  assert.equal(seat.joints.board.top.at.elements[13].toFixed(2), '0.45');
+});
+
+test('the fascia of a panelled canopy has raised seams only at close range', () => {
+  const face = (panels, detail) => measured(madeOf('doorCanopy', { posts: 0, lamps: 0, deep: 3, panels, detail })).high[2];
+  assert.ok(face(4, 0) > face(1, 0));
+  assert.equal(face(4, 1), face(1, 1));
+});
+
 test('a word goes to every part that takes it, and a size to the whole', () => {
   const { low, high } = measured(madeOf('table', { wide: 2, deep: 1, high: 0.5 }));
   assert.deepEqual(

@@ -899,6 +899,7 @@ import { buildThing } from 'roamwright/geometry/props/thing-kinds.js';
 const into = new GeometryBuilder();
 buildThing(into, 'table', { wide: 1.6, wood: 0x6b4a2c, legs: { shape: 'turned' } });
 const table = into.build();
+buildThing(new GeometryBuilder(), 'slattedBench', { wide: 2, stone: 0xbfbcb2, board: { wood: 0x845233, planks: 6 } });
 ```
 
 **Gives back:** The joints of its parts, by which more can be set on it. **Shown by:** [bilkent/dress.js](../../examples/bilkent/dress.js), [camps-shelters.js](../../examples/camps-shelters.js).

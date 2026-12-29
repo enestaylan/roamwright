@@ -5,11 +5,13 @@
  *
  * @module
  */
+import { bandedPaving } from 'roamwright/geometry/ground/banded-paving.js';
 import { roomsTold } from 'roamwright/geometry/premises/rooms-told.js';
 import { underStairs } from 'roamwright/geometry/premises/art-school-dressing.js';
 import { STUDIOS } from '../dress.js';
 
-const CREAM = 0xdccfa6,
+const CREAM = 0xf4f2ec,
+  SPANDREL = { surface: 'metal', colour: 0x39383e },
   DARK = 0x2a2a2c,
   GREEN = 0x3f6b4a;
 
@@ -164,16 +166,21 @@ export default {
     rail: { high: 1, colour: GREEN, hand: GREEN },
   },
   front: {
-    wall: { surface: 'render', colour: CREAM, wear: 0.25 },
+    wall: { surface: 'render', colour: CREAM, wear: 0.08 },
     windows: { every: 2.9, width: 0.85, group: 2, gap: 0.2, sill: 0.7, head: 2.9, panes: [1, 2], frame: DARK },
     base: { high: 0.6, out: 0.05, surface: 'stone', colour: 0xb3a68f },
     crown: { high: 0.5, out: 0.8, surface: 'metal', colour: 0x54463c, kind: 'eave' },
   },
   roof: { kind: 'pitched', parts: 'wings', slope: 0.28, eave: 0.7, surface: 'pantiles', colour: 0xa4553c, gutter: true },
   fronts: [
-    [58.5, 6.5],
-    [56.9, 12.5],
-  ].map(near => ({ near, windows: null })), // against FB
+    { near: [58.5, 6.5], windows: null }, // against FB
+    { near: [56.9, 12.5], windows: null },
+    {
+      near: [55.2, 24.4],
+      windows: { every: 4.65, width: 0.67, gap: 0.43, sill: 0.48, head: 3.07, under: SPANDREL, over: SPANDREL },
+      base: { high: 0.19, out: 0.04, surface: 'stone', colour: 0xb9b6b1 },
+    },
+  ],
   storeys: [
     {
       ...STOREY,
@@ -196,10 +203,10 @@ export default {
             doors: [
               {
                 at: [55.2, 24.4],
-                glazed: { wide: 7, high: 3, across: 7, up: [2.3, 0.7], frame: DARK, doors: [0.22, 0.5, 0.78] },
-                wide: 1.6,
+                glazed: { wide: 7, high: 3, across: 7, up: [2.3, 0.7], frame: 0x19191b, doors: [0.21, 0.36, 0.5, 0.64, 0.79] },
+                wide: 1,
                 high: 2.3,
-                leaves: 2,
+                leaves: 1,
                 look: { color: DARK, panes: true },
                 name: 'main',
               },
@@ -307,61 +314,101 @@ export default {
   ],
 };
 
-/** What stands outside it: five broad pale steps with a green rail in the middle, a landing, a flat grey roof over the row of doors. */
+/** The foot of the steps, relative to the entrance floor. */
+export const street = -0.85;
+
+const paving = {
+    y: street,
+    band: 0.18,
+    slab: { surface: 'flags', colour: 0xd7d8da, wear: 0.17 },
+    strip: { surface: 'flags', colour: 0x988483, wear: 0.23 },
+  },
+  plum = { leaf: [0x713549, 0x592b40, 0x814856], long: 0.16, full: 0.9 };
+
+/** The west approach, south-middle 28 and 63. */
 export const around = {
   services: { pipes: 13, boxes: 0.04, seed: 13 },
   aprons: [
     {
       outline: [
-        [52.4, 19],
-        [55.2, 19],
-        [55.2, 29.8],
-        [52.4, 29.8],
+        [52.4, 20.2],
+        [55.2, 20.2],
+        [55.2, 28.6],
+        [52.4, 28.6],
       ],
       y: 0,
-      surface: 'stone',
-      colour: 0xd6cebd,
+      surface: 'granite',
+      colour: 0xc8cad1,
     },
-    {
-      outline: [
-        [43.4, 15],
-        [50.4, 15],
-        [50.4, 33.8],
-        [43.4, 33.8],
-      ],
-      y: -0.85,
-      surface: 'flags',
-      colour: 0xd0ccc2,
-    },
+    ...bandedPaving({ ...paving, at: [43.42, 15.1], bays: [2, 6], bay: [3.4, 3.1] }).aprons,
+    ...bandedPaving({ ...paving, at: [50.4, 28.6], bays: [2, 2], bay: [2.31, 3.1] }).aprons,
   ],
   flights: [
     {
       from: [50.4, 24.4],
       to: [52.4, 24.4],
-      y0: -0.85,
+      y0: street,
       y1: 0,
-      width: 10.8,
+      width: 8.4,
       steps: 5,
-      surface: 'stone',
-      colour: 0xd6cebd,
-      rail: { at: [0.5], colour: GREEN },
+      surface: 'granite',
+      colour: 0xc8cad1,
+      rail: { at: [0.5], colour: 0x355355, bars: 1, thick: 0.052 },
     },
   ],
   things: [
     {
       thing: 'doorCanopy',
-      wide: 8.4,
-      deep: 2.7,
-      high: 3.3,
-      thick: 0.3,
+      wide: 9,
+      deep: 3.4,
+      high: 3.16,
+      thick: 0.48,
       of: 'iron',
-      color: 0x9da2a3,
+      color: 0xa4a7b0,
+      metal: 0xc0c0c4,
+      panels: 9,
+      under: 0xeee6d1,
+      soffit: 'slats',
       posts: 0,
-      lamps: 4,
+      lamps: 0,
       places: [[55.2, 24.4, -Math.PI / 2]],
     },
-    { thing: 'wallName', text: 'FA', high: 0.6, y: 3.64, places: [[52.62, 27.6, -Math.PI / 2]], color: GREEN },
-    { thing: 'bench', places: [[54.6, 18, -Math.PI / 2]] },
+    {
+      thing: 'leafTree',
+      y: street,
+      seed: 28,
+      high: 5.6,
+      thick: 0.33,
+      boughs: 12,
+      clear: 0.3,
+      reach: 1.19,
+      roots: 0,
+      leaves: { ...plum, wide: 2.3 },
+      crown: { ...plum, wide: 2.1 },
+      places: [[52.9, 31.4, 0]],
+    },
+    {
+      thing: 'slattedBench',
+      y: street,
+      wood: 0x986649,
+      stone: 0xddd7c9,
+      places: [
+        [51.65, 30.95, -Math.PI / 2],
+        [51.65, 32.97, -Math.PI / 2],
+      ],
+    },
+    {
+      thing: 'wheeledBin',
+      y: street,
+      wide: 0.49,
+      deep: 0.47,
+      high: 0.72,
+      bin: { wheels: false, lid: false, color: 0x425158 },
+      places: [
+        [53.35, 29.2, -Math.PI / 2],
+        [53.65, 32.4, -Math.PI / 2],
+      ],
+    },
   ],
 };
 
@@ -388,11 +435,15 @@ export const place = {
 /** What the map and the pictures tell of it. */
 export const known = [
   'outline (map)',
-  'five broad pale steps with a green rail in the middle, a landing, a row of dark-framed glass doors 7 m wide under a flat canopy of grey metal; a yard of white slabs with brown bands',
+  'five broad pale steps with a green rail in the middle, a landing, a row of dark-framed glass doors 7 m wide under a flat canopy of grey metal; paired window strips, a yard of white slabs with brown bands, two benches under a dark red tree',
   'two doors on the east for need only (map)',
 ];
 /** What no source shows and is made up here. */
-export const guessed = ['the walls within and what most rooms are', 'the windows of the other sides', 'the bench'];
+export const guessed = [
+  'the walls within and what most rooms are',
+  'the windows of the other sides',
+  'the species of the tree and the sizes of the benches',
+];
 /** Who is where at which hours of a working day in term: `{ storey, room, does, hours, people }`, `people` at the fullest; `outside` is what stands around the house. */
 export const life = [
   { storey: 0, room: 'hall', does: 'they come and go, two sit over a drink, one reads the notices', hours: [[8.3, 22]], people: 8 },

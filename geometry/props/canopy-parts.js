@@ -63,6 +63,7 @@ export const entranceCanopy = definePart(
     thick: [0.22, 0.01, 4, 'm'], // of its edge
     glazed: [false], // panes on ribs in place of a solid roof
     every: [0.9, 0.2, 10, 'm'], // from one rib to the next
+    panels: [1, 1, 200], // pieces of the fascia, joined by standing seams
     soffit: ['plain'], // or 'slats', 'coffers'
     of: ['stone'], // or 'iron', 'wood', 'cloth'
     color: [0xc9c6bf],
@@ -165,6 +166,15 @@ export const entranceCanopy = definePart(
       ribs = Math.max(1, Math.round(wide / every)),
       bar = (builder, from, to, breadth, depth, tint = steel, more) =>
         timber(builder, from, to, { wide: breadth, thick: depth, ease: detail ? 0 : 0.003, step: Infinity, end: 1, ...more }, tint);
+    if (own.panels > 1 && !detail && !glazed)
+      within(into, of, own, builder => {
+        for (let i = 1; i < own.panels; i++) {
+          const u = (2 * i) / own.panels - 1,
+            x = (u * wide) / 2,
+            y = height(u, 1);
+          bar(builder, [x, y, deep], [x, y + body, deep], 0.024, 0.018, steel);
+        }
+      });
     if (glazed)
       within(into, 'iron', own, builder => {
         for (let i = 0; i <= ribs; i++) {

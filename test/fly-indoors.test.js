@@ -72,6 +72,8 @@ test('the doors have their glow and the main one its pillar, and none is shown t
   lights.update(FRAME, { night: 0.5 });
   const [group] = parent.children;
   assert.ok(group.visible && group.children.length === 2 && group.children[0].geometry.instanceCount === 1);
+  const { closeGlow, spans } = group.children[0].material.uniforms;
+  assert.ok(closeGlow.value > 0 && closeGlow.value < 0.15 && spans.value.x >= 5);
   lights.update(FRAME, { isShown: false });
   assert.equal(group.visible, false);
   lights.dispose();
