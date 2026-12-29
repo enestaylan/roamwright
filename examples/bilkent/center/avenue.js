@@ -123,10 +123,11 @@ export function avenueWalks(roads) {
 
 /**
  * @param {object[]} roads The roads on the map, as laid.
- * @param {object} asphalt The level and colour of the asphalt.
+ * @param {{rise: number, colour: number}} asphalt Height offset in metres and sRGB colour of the road.
  * @returns {object[]} Lane markings, stop lines and crossings on the two divided roads.
  */
-export function avenuePaint(roads, { rise, colour: roadColour }) {
+export function avenuePaint(roads, asphalt) {
+  const { rise, colour: roadColour } = asphalt;
   // Leave the median breaks and the slip road free of paint.
   const joins = new Set(roads.filter(({ leg }) => !leg || leg === 'slip').flatMap(({ line }) => [line[0].join(), line.at(-1).join()]));
   const lines = roads.flatMap(road => {
