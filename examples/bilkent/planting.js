@@ -10,6 +10,7 @@ import { putPlantsUnderLamps } from 'roamwright/rendering/light/lamp-light.js';
 import { leafCardCutout } from 'roamwright/rendering/materials/leaf-card-texture.js';
 import { leafCardTexture, paintPlantTexturesBy, plantTexturesPainted } from 'roamwright/rendering/materials/plant-textures.js';
 import { grownTreeKind, standPlaceTrees } from 'roamwright/rendering/plants/place-trees.js';
+import { hillTrees } from './center/hill-trees.js';
 import { treesAround } from './country.js';
 import { BEDS, WOODS } from './data/map.js';
 import { LOT_TREES } from './roads.js';
@@ -23,11 +24,15 @@ const KINDS = {
     ash: { forms: 3 },
     maple: { forms: 3 },
     copper: { tree: 'maple', forms: 3, greens: [0x7d3034, 0x853536, 0x752c31, 0x883a37, 0x702a30] },
+    poplar: { forms: 2 },
+    willow: { forms: 1 },
+    juniper: { forms: 1 },
   },
   // each form of each kind is grown once and stands many times
   GROWN = Object.entries(KINDS).flatMap(([name, { tree = name, forms, greens }]) =>
     Array.from({ length: forms }, (_, form) => ({ name, tree, form, greens })),
   ),
+  formsByKind = Object.fromEntries(Object.keys(KINDS).map(name => [name, GROWN.flatMap((kind, i) => (kind.name === name ? [i] : []))])),
   APART = 6.2, // metres between the trees of a wood
   FAR = 500; // metres from the middle past which no tree is set by itself
 
@@ -75,7 +80,7 @@ export function treePlaces(isOpen, seed) {
   const random = mulberry32(seed * 7 + 3),
     numbers = [],
     set = (name, x, z, size) => {
-      const own = GROWN.flatMap((kind, i) => (kind.name === name ? [i] : []));
+      const own = formsByKind[name];
       numbers.push(x, 0, z, size, (own[Math.floor(random() * own.length)] + 0.5) / GROWN.length);
     },
     beds = BEDS.map(readMapLine).map(points => ({ points, middle: middleOf(points) }));
@@ -94,6 +99,7 @@ export function treePlaces(isOpen, seed) {
     for (const [x, z] of readMapLine(line)) set(name, x, z, size * (0.9 + 0.2 * random()));
   for (const { x, z } of LOT_TREES) set(random() < 0.6 ? 'maple' : 'ash', x, z, 0.42 + 0.16 * random());
   for (const { x, z, isPlanted, size } of treesAround()) set(isPlanted ? 'blackPine' : random() < 0.7 ? 'ash' : 'maple', x, z, size);
+  for (const { kind, x, z, size } of hillTrees(numbers, isOpen)) set(kind, x, z, size);
   return Float32Array.from(numbers);
 }
 
