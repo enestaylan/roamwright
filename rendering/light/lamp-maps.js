@@ -3,7 +3,12 @@
  * viewer is in. Towns lie kilometres apart, so the map changes hands far from both. Each town's points of light in the distance are
  * shown by night while the viewer is near enough to see them.
  *
+ * ```js
+ * const lamplight = createCityLamplight({ camera, map: { value: null }, rect: { value: new THREE.Vector4() }, night: { value: 1 }, land: () => 'world', pointScale: { value: 600 } });
+ * ```
+ *
  * @level place
+ * @need several towns with their lamps lit at night, near and on the horizon
  * @module
  */
 

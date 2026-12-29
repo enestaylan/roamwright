@@ -3,7 +3,13 @@
  * at first, gathers speed as it leans, and strikes at the speed its height gives it: nobody says how long that takes.
  * No Three.js; metres, seconds and radians.
  *
+ * ```js
+ * const statue = createTopple({ height: 4 });
+ * const lean = statue.at(1.5);
+ * ```
+ *
  * @level matter
+ * @need a statue, a tower or a gate that tips over
  * @module
  */
 import { lerp } from '../../math/numbers/scalar.js';

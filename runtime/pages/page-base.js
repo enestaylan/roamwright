@@ -4,15 +4,15 @@
  * told as `--st`, `--sr`, `--sb` and `--sl`. The classes of the body it answers to (`turned`, `framed`, `side-clear`) are those of
  * `createStageFrame`.
  *
- * ```js
- * import { PAGE_BASE_CSS } from 'roamwright/runtime/pages/page-base.js';
- * import { addPageStyle } from 'roamwright/runtime/pages/page-theme.js';
+ * @module
  *
- * addPageStyle(document, 'pg-style', PAGE_BASE_CSS);
+ * ```js
+ * const style = document.createElement('style');
+ * style.textContent = PAGE_BASE_CSS + PAGE_BUTTON_CSS;
  * ```
  *
- * @module
  * @level page
+ * @need a page that the picture fills, with nothing that scrolls
  */
 import { themed } from './page-theme.js';
 

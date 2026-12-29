@@ -3,7 +3,15 @@
  * included (query it in the solid's own frame). Faces are sorted into floors and cliffs by how steeply they stand, kept
  * packed ten numbers each, and listed by the cells of a square grid they cover, so a query reads only the faces near it.
  *
+ * ```js
+ * const deck = createTriangleHeightField();
+ * deck.add([0, 2, 0, 0, 2, 10, 10, 2, 0, 10, 2, 0, 0, 2, 10, 10, 2, 10]); // the corners of its triangles
+ * deck.seal();
+ * const floor = deck.at(5, 5, 3); // what is under a foot three metres up
+ * ```
+ *
  * @level matter
+ * @need to walk on a mesh as it is: a bridge, a ruin, a ship's deck
  * @module
  */
 

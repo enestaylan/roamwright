@@ -4,7 +4,12 @@
  * and the shoulders rise with each breath, harder after a run or a fight. Both steps read the frame's work record
  * (figure-pose.js). Angles are radians, lengths figure units.
  *
+ * ```js
+ * const { face, head } = createFigureHead({ lookOf: () => ({ yaw: 0, pitch: 0 }) });
+ * ```
+ *
  * @level part
+ * @need a face that smiles, fears, blinks and moves its lips as it speaks
  * @module
  */
 import { clamp } from '../../math/numbers/scalar.js';

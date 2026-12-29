@@ -4,7 +4,17 @@
  * when `lean` is set. Plain houses run on workers (`isPlain`), custom houses build on the page, and all blocks of a kind share one
  * `PieceBatch` draw call.
  *
+ * ```js
+ * const { Quarter, updateQuarters } = createQuarterStream({
+ *   ...{ camera, ground: groundAt, houseKit: createHouseKit({ shapes: createUnitShapes() }), materials: createHouseKitMaterials() },
+ *   ...{ arriving: { value: 1 }, PieceBatch: createPieceBatch({ renderer, camera }), reach: { near: 80, far: null } },
+ *   handOver: { anyFrameDrawn: () => true, countHanded() {}, frameFull: () => false, shareLeft: () => Infinity },
+ * });
+ * updateQuarters(); // each frame
+ * ```
+ *
  * @level place
+ * @need the houses round me in full, block by block, while the rest of the town stays light
  * @module
  */
 

@@ -1,7 +1,16 @@
 /**
  * Earth roads and foot trails as strips laid over the ground.
  *
+ * ```js
+ * const road = { w: 4, pts: [[-30, 0], [0, 5], [30, -4]] };
+ * const [mesh] = layRoads({
+ *   ...{ roads: [road], parent: scene, ground: groundAt, material: () => material },
+ *   ...{ soil: () => ({ r: 0.3, g: 0.24, b: 0.17 }), verge: () => ({ r: 0.2, g: 0.25, b: 0.1 }) },
+ * });
+ * ```
+ *
  * @level place
+ * @need earth roads and foot trails that follow the ground from place to place
  * @module
  */
 

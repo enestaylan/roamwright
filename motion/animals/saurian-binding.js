@@ -1,7 +1,14 @@
 /**
  * What a saurian is measured for before it can move (saurian-pose.js): its legs, its tail, its jaws and how high it stands.
  *
+ * ```js
+ * const manner = Object.values(SAURIAN_MANNERS)[0];
+ * const beast = createSaurianFigure({ build: THEROPOD, manner, material });
+ * const state = bindSaurian(beast, saurianJoints(THEROPOD), { ...manner, stride: 1.1 }, THEROPOD.hip); // for `saurianPose`
+ * ```
+ *
  * @level part
+ * @need a dinosaur or a dragon of my own measured so that it can walk
  * @module
  */
 

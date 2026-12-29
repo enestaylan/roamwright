@@ -3,7 +3,13 @@
  * in full on approach, repeated props (tents, shelters, wagons, horses) drawn via an instanced near/far window
  * (`createInstanceWindow`), instanced rampart stakes, and era/visibility switching with fire-site management.
  *
+ * ```js
+ * const stakes = [[0, 0, 0], [0.2, 1.4, 0], 0.05, 0.9, [2, 0, 0], [2.1, 1.3, 0.1], 0.05, 0.8]; // each its foot, its tip, how thick and how pale
+ * stakeInstances(part, stakes, new THREE.Group(), { material });
+ * ```
+ *
  * @level place
+ * @need a camp of hundreds of tents that is light from far off and full of things near by
  * @module
  */
 

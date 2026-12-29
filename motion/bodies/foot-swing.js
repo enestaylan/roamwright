@@ -2,7 +2,13 @@
  * How a foot goes through the air from where it stood to where it will stand: it leaves the ground and comes down to it still, in its way as in
  * its height, so that no joint over it changes its speed at a corner. Worker-safe.
  *
+ * ```js
+ * const height = footHeight(0.5);
+ * const along = footOnward(0.25);
+ * ```
+ *
  * @level matter
+ * @need a step that leaves the ground and comes down without a jolt
  * @module
  */
 import { sstep } from '../../math/numbers/scalar.js';

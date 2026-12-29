@@ -3,7 +3,14 @@
  * stretches through it, sits, lies down, lies dead, is thrown on its back; its head goes to what holds its attention; its jaw pants,
  * snarls and bites; its ears, hackles and tail say the rest.
  *
+ * ```js
+ * const dog = buildCanineAtOnce({ breed: 'wolf', h: 0.7 }, material);
+ * const wolf = { rig: dog.rig, group: dog.group, x: 0, y: 0, z: 0, yaw: 0, seed: 0.4, pose: 'sit', fixY: 0, cur: null };
+ * caninePose(wolf, dt, seconds, null); // each frame
+ * ```
+ *
  * @level part
+ * @need a dog that sits, lies down, pants, looks at people and springs
  * @module
  */
 

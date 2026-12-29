@@ -5,7 +5,14 @@
  * An outline is a list of `[x, z]` points in metres, not closed by repeating the first. It runs counter-clockwise seen from above
  * (x to the right, z towards you), so that walking along it the outside lies to the right.
  *
+ * ```js
+ * const field = [[0, 0], [0, 20], [30, 20], [30, 0]];
+ * const isInside = insidePolygon(field, 12, 5);
+ * const inner = insetPolygon(field, 1); // told the other way round, it is drawn out
+ * ```
+ *
  * @level matter
+ * @need to know whether a point lies in a field, how large it is, or its outline drawn in by a metre
  * @module
  */
 

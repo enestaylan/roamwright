@@ -3,7 +3,12 @@
  * each share of the way up. Lengths are in figure units (a person 1.8 m tall), angles in radians. The times of single parts are
  * estimates; no measured course of somebody getting up was at hand.
  *
+ * ```js
+ * const ways = Object.keys(GROUND_WAYS);
+ * ```
+ *
  * @level matter
+ * @need in which ways a person can get up, from the back or the front
  * @module
  */
 /** In a table, in place of a value: as the body lies. */

@@ -8,6 +8,17 @@ title: geometry/animals
 
 Every module of `geometry/animals/`, each once: what a world can take, with its smallest example and the parts that only it is made of; then the others. [All needs](README.md).
 
+## A ball, a cone or a rod for an eye, a hoof or a horn of a beast I build
+
+`SHAPES` of `geometry/animals/animal-shapes.js` ([Matter and motion](matter.md)). The unit shapes an animal's small parts are laid with, made once for every beast on the page.
+
+```js
+import { SHAPES } from 'roamwright/geometry/animals/animal-shapes.js';
+import { TRS } from 'roamwright/geometry/builder/primitives.js';
+
+into.add(SHAPES.sph, [0.02, 0.015, 0.01], TRS(0, 0.4, 0.2, 0.04)); // an eye
+```
+
 ## A bat, or a dragon no longer than a hand
 
 `skinFlier` of `geometry/animals/skin-flier.js` ([Parts](part.md)). Small animals that fly on wings of skin: a bat, and a lizard winged like one. One long from snout to vent, head to +z, wings spread level at y = 0. The skin is stretched between an arm, a hand of long curved fingers, the flank and the hind leg, hanging in curved scallops between the fingertips with folds fanning from the elbow and a closed seam tucked into the shoulder. A form gives the bones of its right wing as [out, ahead] of the shoulder and how the wings beat (`wingsMotion`). A bat's proportions are estimated from photographs; the lizard's are its world's.
@@ -65,6 +76,34 @@ import { meldBlade } from 'roamwright/geometry/animals/saurian-gear.js';
 const skin = saurianAtOnce(THEROPOD, { level: 1, dress: (builder, body) => ['L', 'R'].forEach(side => meldBlade(builder, body, side)) });
 ```
 
+## A beast's coat with white socks, a dark back and patches, at any spot of it
+
+`paintCoat` of `geometry/animals/coat-paint.js` ([Matter and motion](matter.md)). A coat painted from its shares (coat-shares.js): the colours of its parts, its white and its marks at a point of a beast. `COAT_PAINT` are its numbers, which the shader of a herd's beasts paints by too (rendering/materials/coat-marks.js), pixel by pixel; `paintCoat` is the same sum for a beast drawn alone, whose corners it colours once.
+
+```js
+import { COATS, coatBySeed } from 'roamwright/geometry/animals/coat-breeds.js';
+import { paintCoat } from 'roamwright/geometry/animals/coat-paint.js';
+
+const hair = [0.8, 0.8, 0.8]; // a share of its colour, as the skin has it at this point
+paintCoat(hair, coatBySeed(COATS.ox, 7), [0.1, 0.9, 0.3, 0], [0, 0, 0]); // now the coat's own colour there
+```
+
+**Gives back:** How far within the white it is (`keepPatch`), -1 on a beast with none.
+
+## A beetle or an ant on the ground, seen close to
+
+`beetleBody` of `geometry/animals/insect-body.js` ([Parts](part.md)). Insects that go on foot, one body long: a dung beetle under its grooved wing cases and an ant with its elbowed feelers. Three legs step while the other three stand. Proportions are estimated from photographs.
+
+```js
+import { antBody, beetleBody } from 'roamwright/geometry/animals/insect-body.js';
+import { geometryOf } from 'roamwright/geometry/meshes/geometry-view.js';
+
+const beetle = geometryOf(beetleBody()); // one long, its head to +z
+const ant = geometryOf(antBody({ far: true }));
+```
+
+**Gives back:** Its arrays, for `geometryOf`.
+
 ## A body in rings, as a beetle, a centipede or a shrimp has it
 
 `platedBody` of `geometry/animals/plated-body.js` ([Parts](part.md)). A body in rings, as an insect's hind body, a centipede or a prawn has: a row of plates along a path, each a shell of its own whose hinder rim stands over the root of the next, so that light and shadow fall between them and the body can bend.
@@ -80,6 +119,19 @@ platedBody(skin, path, { plates: 9, color: (plate, a, t) => [0.1 * plateShade(t)
 ```
 
 **Gives back:** Where each plate begins, a station of the path, and its share of the path.
+
+## A breed of horse, dog or bird told as what differs from one that is there
+
+`breedKind` of `geometry/animals/breeds.js` ([Wholes](whole.md)). What a creature told as a breed comes to: numbers over a body that was measured in life, so that a new one says only how it differs from one that is there. Which bodies there are, and what each may be told, is in the modules of the families (creature-families.js).
+
+```js
+import { HOOFED } from 'roamwright/geometry/animals/breed-families.js';
+import { breedKind } from 'roamwright/geometry/animals/breeds.js';
+
+const { family, high, coat } = breedKind('cow', { high: 1.2 }, undefined, HOOFED);
+```
+
+**Gives back:** `family`, its name in `families`; its `numbers`, whole; and what its family's `body` makes of them.
 
 ## A cobra, a viper or a slim quick snake that lies along any path
 
@@ -117,6 +169,27 @@ const builder = new HideBuilder();
 builder.loft([[0, 0.1, -0.5, 0.02, 0.02], [0, 0.12, 0, 0.12, 0.1], [0, 0.1, 0.4, 0.05, 0.04]], { color: () => [0.1, 0.14, 0.05], hide: (t, a) => [t * 40, a * 9, HIDE.scales, 0.3] });
 const shape = geometryOf(builder.parts({ skinned: false }));
 ```
+
+## A creature of my own world made of parts: a trunk, a neck, legs, wings, horns
+
+`creatureBuild` of `geometry/animals/creature-kinds.js` ([Wholes](whole.md)). Whole creatures by name: each a recipe of the parts in creature-parts.js and creature-wear.js and how it moves, or a breed (breeds.js). A world tells its own with `defineKind('creature', name, row)`; whatever takes a creature's name takes those too.
+
+```js
+import { creatureBuild, creatureManner } from 'roamwright/geometry/animals/creature-kinds.js';
+
+const build = creatureBuild('grazer'); // the numbers its parts come to
+const manner = creatureManner('grazer', build);
+```
+
+**Gives back:** The build (`buildOfShape`).
+
+**Made of:**
+
+- `geometry/animals/bare-dress.js`: What a creature without hair wears and is shod with: horns, blades and hooves drawn into a skin of bare hide (geometry/animals/hide-builder.js).
+- `geometry/animals/coated-body.js`: The skin of a creature in a coat of hair: the body every limbed beast is sculpted as (geometry/animals/limbed-body.js), painted and grown over with hair, and what is set in it and on it: eyes, ears, teeth, claws, horns and locks.
+- `geometry/animals/creature-coat.js`: The coat of a creature put together from parts: its colours and the pattern laid on them, how long its hair is at each place, and which way it lies.
+- `geometry/animals/creature-shape.js`: What the parts of a creature write into, as the parts of a tool write into a `GeometryBuilder`: a creature is not put together from finished surfaces but sculpted as one skin, so each part leaves its bones, its flesh and what lies on its skin here, and the whole is melted together afterwards (geometry/animals/limbed-body.js for a hide, coated-body.js for a coat of hair).
+- `geometry/animals/reptile-kinds.js`: Dragons, snakes and other reptiles as creatures of parts (creature-kinds.js): recipes of the same trunk, neck, head, legs and tail as a beast with a coat, in scales, with wings of skin where they have them.
 
 ## A dinosaur or a reptile on two legs, sculpted from numbers
 
@@ -214,6 +287,20 @@ const { rig, group } = createFishFigure(fishKind('silt whiskerer'), creatureMate
 
 **Gives back:** Its form, as fish-body.js draws it; metres from the snout to the tail's tips; its colours over the form's; and whether it is one of a shoal, which has no jaw to open and is bent as it is drawn.
 
+## A fly, a wasp or a dragonfly with clear veined wings
+
+`dragonflyBody` of `geometry/animals/winged-insects.js` ([Parts](part.md)). Insects with clear, veined wings, their wings spread: a fly, a wasp and a dragonfly; and every flier's body by its kind.
+
+```js
+import { FLIER_BODIES, dragonflyBody } from 'roamwright/geometry/animals/winged-insects.js';
+import { geometryOf } from 'roamwright/geometry/meshes/geometry-view.js';
+
+const dragonfly = geometryOf(dragonflyBody());
+const fly = geometryOf(FLIER_BODIES.fly({ far: true }));
+```
+
+**Gives back:** Its arrays, for `geometryOf`.
+
 ## A four-legged hunter or a six-handed climber to make a monster from
 
 `SIX_HANDED` of `geometry/animals/limbed-builds.js` ([Wholes](whole.md)). Limbed beasts to begin from: a heavy hunter on four legs that has hands before and a scaled hide, and a climber with three pairs of hands under a hump. A world's own are rows of the same numbers, or these with some of them changed.
@@ -254,6 +341,18 @@ ringedTail(builder, { from: [0, 0.3, 0], to: [0, 0.5, -2], thick: [0.2, 0.05], r
 for (const side of [-1, 1])
   insectLimb(builder, { joints: [[side * 0.2, 0.3, 0], [side * 0.5, 0.7, 0.2], [side * 0.6, 0, 0.3]], thick: [0.05, 0.03, 0.01], colour: 0x22342c });
 const geometry = geometryOf(builder.parts({ skinned: false }));
+```
+
+## A horn, a spine or a tusk that tapers along a bent line
+
+`taper` of `geometry/animals/horny-taper.js` ([Parts](part.md)). A tapering piece of horn along a line, closed to a point: a horn, a blade of a crest, a spine.
+
+```js
+import { HORN, taper } from 'roamwright/geometry/animals/horny-taper.js';
+import { GB } from 'roamwright/geometry/builder/builder.js';
+
+const skin = new GB();
+taper(skin, { line: [[0, 0, 0], [0, 0.2, 0.05], [0, 0.3, 0.2]], rows: 6, sides: 6, thick: t => 0.03 * (1 - t), color: () => [0.4, 0.35, 0.3], tag: HORN, bone: 5 });
 ```
 
 ## A horn, an ear or a hoof by itself
@@ -325,6 +424,30 @@ const wingspan = birdKind('ledge crow').span; // metres
 
 **Gives back:** The row; the same one for the same name. It is shared: do not change it.
 
+## A kind of bird the engine does not have, from what a bird book says of its size
+
+`wingbeat` of `geometry/animals/bird-kinds.js` ([Parts](part.md)). Kinds of bird as rows of measurements of the living animal, in metres and kilograms. Everything a bird is drawn and flown by comes of its row: the frame (bird-frame.js), the skin and feathers (bird-body.js), the poses (motion/animals/bird-pose.js) and the beat of its wings.
+
+```js
+import { wingbeat } from 'roamwright/geometry/animals/bird-kinds.js';
+
+const beats = wingbeat({ mass: 1.1, span: 1.2, area: 0.23 }); // to the second, of kilograms and metres
+```
+
+**Gives back:** Beats a second.
+
+## A leg, a neck or a trunk of a beast as a tube with muscles in it
+
+`facet` of `geometry/animals/animal-skin.js` ([Matter and motion](matter.md)). The skin of a beast (a dog, a horse): tubes lofted along a path in the body's upright plane, each ring with its own width, rise and fall, so a ribcage, a tucked belly, a thigh or a muzzle is a list of stations; and the locks of a coat. Everything goes into a GB as weighted vertices (GB.raw): x is the beast's side, y up, z its nose.
+
+```js
+import { facet } from 'roamwright/geometry/animals/animal-skin.js';
+import { GB } from 'roamwright/geometry/builder/builder.js';
+
+const builder = new GB();
+facet(builder, [0, 0, 0, 0, 1, 0, 1, 1, 1], [0, 0, 1, 0, 1, 0, 1, 1, 1], [1, 0, 1, 0, 1, 0, 1, 1, 1], [1, 0, 0, 0, 1, 0, 1, 1, 1], 0);
+```
+
 ## A monster like one there is, but heavier, leaner or with more arms
 
 `reshapeTrunk` of `geometry/animals/limbed-reshape.js` ([Parts](part.md)). One limbed beast made from the numbers of another (limbed-body.js): its trunk and flesh broader or deeper, a limb heavier, moved, or built a second time elsewhere.
@@ -361,6 +484,20 @@ const shape = geometryOf(far);
 - `geometry/animals/limbed-anatomy.js`: A limbed beast's build as the parts of a field (creature-field.js): the trunk in one from the tail to the skull, over it each limb with the muscles that carry it (the mass that roots it in the body, the two sides of the upper length, a belly below the elbow that runs out into cords), and at its end a palm with its digits, knuckle by knuckle.
 - `geometry/animals/limbed-hair.js`: The hair of a great beast (limbed-body.js): a mane that falls round its neck in tufts, and stiff bristles over its back.
 
+## A moth or a butterfly with its wings spread
+
+`mothBody` of `geometry/animals/scale-winged.js` ([Parts](part.md)). Insects whose wings are covered in scales, their wings spread: a thick furred moth and a slim butterfly.
+
+```js
+import { butterflyBody, mothBody } from 'roamwright/geometry/animals/scale-winged.js';
+import { geometryOf } from 'roamwright/geometry/meshes/geometry-view.js';
+
+const wings = geometryOf(butterflyBody());
+const small = geometryOf(mothBody({ far: true }));
+```
+
+**Gives back:** Its arrays, for `geometryOf`.
+
 ## A pony, a draught horse, a mule or an ass, or a breed of my own between them
 
 `horseBuild` of `geometry/animals/horse-breeds.js` ([Parts](part.md)). The breeds of horses, mules and asses, as numbers on one skeleton (animal-horse-body.js).
@@ -386,6 +523,21 @@ const builder = new HideBuilder(),
 shellPad(builder, { at: [0, 0.54, 0.4], long: 0.36, wide: 0.33, ...hues });
 shellCowl(builder, { at: [0, 0.42, -0.1], ...hues });
 ```
+
+## A saddle, a bridle, stirrups or a warhorse's armour on a horse of my own build
+
+`ironsOf` of `geometry/animals/animal-horse-tack.js` ([Parts](part.md)). A horse's tack, laid on its own skin (animal-horse-body.js, creature-drape.js): the saddle cloth and the saddle over the back, the girth round the barrel behind the elbows, the stirrups hanging from their leathers, the bridle on the head, the reins from the bit back to the rider's hands; and a warhorse's plates.
+
+```js
+import { ironsOf } from 'roamwright/geometry/animals/animal-horse-tack.js';
+import { horseBuild } from 'roamwright/geometry/animals/horse-breeds.js';
+
+const { x, y, z } = ironsOf(horseBuild('horse')); // where its stirrups hang, in withers heights
+```
+
+**Made of:**
+
+- `geometry/animals/animal-horse-bridle.js`: A horse's bridle, laid on the skin of its head: one strap from the bit's ring up the cheek, over the poll behind the ears and down the other cheek to the other ring; a browband across the forehead in front of the ears; a noseband round the face below the cheekbones; and the bit's two rings at the corners of the mouth, where the reins are buckled.
 
 ## A scorpion, of a hand's length or as large as a dog
 
@@ -417,6 +569,16 @@ const shape = geometryOf(near);
 **Made of:**
 
 - `geometry/animals/fish-sculpt.js`: A great fish's trunk, head and jaw as one skin (creature-field.js): the trunk in sections from tail to snout, the lower jaw hung open on its hinge so that lips and mouth are a true opening its bone can shut, the hollow of the throat behind, sockets and gill slits.
+
+## A shark, a catfish or a shoal's small fish, or numbers for a fish of my own
+
+`SHOALER` of `geometry/animals/fish-breeds.js` ([Parts](part.md)). Fishes of this earth as rows of numbers. Lengths are in halves of the whole length (the snout at z = 1, the tail's tips at -1); a world gives them their size and may give them other colours.
+
+```js
+import { SHOALER } from 'roamwright/geometry/animals/fish-breeds.js';
+
+const pike = { ...SHOALER, id: 'pike' }; // the snout at z = 1, the tips of the tail at -1
+```
 
 ## A small lizard on a wall or a stone
 
@@ -473,6 +635,18 @@ import { geometryOf } from 'roamwright/geometry/meshes/geometry-view.js';
 
 const small = { ...THEROPOD, hip: 0.8 }; // as high at the hip as a child
 const shape = geometryOf(saurianAtOnce(small, { level: REMOTE }));
+```
+
+## A thin sheet with two faces: a bat's wing, a fin, a sail
+
+`membrane` of `geometry/animals/membrane.js` ([Matter and motion](matter.md)). Thin sheets with two faces: a sail, a wing, a tent's cloth.
+
+```js
+import { membrane } from 'roamwright/geometry/animals/membrane.js';
+import { GB } from 'roamwright/geometry/builder/builder.js';
+
+const blocks = new GB();
+membrane(blocks, [[[0, 0, 0], [1, 0.1, 0]], [[0, 0, 1], [1, 0, 1]]], [0.4, 0.2, 0.15], [0.3, 0.15, 0.12]);
 ```
 
 ## A thing set on a beast's head, by the head's own lengths
@@ -560,6 +734,25 @@ const swarm = createInsectSwarm({ ...insectCrowd('fen hornet'), count: 30, manne
 
 **Gives back:** Its skins; its length and how near one has its full skin, metres; and how it moves.
 
+## Any beast by its name, only its own family's code loaded
+
+`creatureOf` of `geometry/animals/creature-families.js` ([Wholes](whole.md)). The bodies creatures are made on, by family, each loaded when one of it is first asked for: a page that shows a horse loads no fish.
+
+```js
+import { creatureOf } from 'roamwright/geometry/animals/creature-families.js';
+
+const { family, breed } = await creatureOf('horse');
+```
+
+**Gives back:** `family`, as `familyOf` names it; `breed`, what it comes to (`breedKind` of breeds.js, or for one of parts `partsOf` of creature-kinds.js); `skins`, the work of making its far and its near skin.
+
+**Made of:**
+
+- `geometry/animals/family-bird.js`: Birds as kinds of creature: numbers over the birds of bird-kinds.js and bird-breeds.js.
+- `geometry/animals/family-fish.js`: Fishes as kinds of creature: numbers over the forms of fish-kinds.js.
+- `geometry/animals/family-insect.js`: Insects, spiders and crabs as kinds of creature: numbers over the bodies of insect-kinds.js.
+- `geometry/animals/family-saurian.js`: Reptiles on two legs whose body is told whole, as numbers (saurian-builds.js), as kinds of creature.
+
 ## Barnacles on a beast, a hull or a rock
 
 `barnacle` of `geometry/animals/barnacles.js` ([Parts](part.md)). Barnacles: small craters of pale plates grown on whatever lives or lies in the sea, singly or in clusters.
@@ -584,6 +777,42 @@ const colour = new THREE.Color(1, 1, 1), // white: it goes in a coat of its kind
   coats = { rows: COATS.cattle, body: null };
 wearCoat(colour, coats, 7); // the coat of the seventh, packed in the colour of its copy
 ```
+
+## Crabs that run sideways on a beach
+
+`crabBody` of `geometry/animals/crab-body.js` ([Parts](part.md)). A shore crab: a shell one wide with teeth along its fore edge, eyes on stalks, two claws folded before it and four pairs of legs. It runs to its side, so its side is what heads to +z and its face looks to +x. Proportions are estimated from photographs of Carcinus.
+
+```js
+import { crabBody } from 'roamwright/geometry/animals/crab-body.js';
+import { geometryOf } from 'roamwright/geometry/meshes/geometry-view.js';
+
+const near = geometryOf(crabBody());
+const far = geometryOf(crabBody({ far: true, colours: { shell: 0x8a4a2a } }));
+```
+
+**Gives back:** Its arrays, for `geometryOf`.
+
+## Eyes, ears, teeth and claws of a wolf or a dog; one with a scarred eye
+
+`canineEyeLost` of `geometry/animals/canine-face.js` ([Parts](part.md)). What a canine has beside its skin (canine-body.js): the eyes in the sockets its skull leaves for them, the ears, the teeth within the lips and the claws.
+
+```js
+import { canineEyeLost } from 'roamwright/geometry/animals/canine-face.js';
+
+const isBlind = canineEyeLost({ eyeLost: 1 }, 1);
+```
+
+## Hair that lies along the body, wool that stands, or a tuft at the tail's end
+
+`COAT_CODE` of `geometry/animals/coat-tags.js` ([Matter and motion](matter.md)). The tag of a coat of hair (rendering/materials/coat-hairs.js draws it), one number at each corner of a skin. It says which way the hair lies there, as an angle in the body's upright plane (0 lies back along the body, a half straight down, 1 forward), and how long it is: short hair is drawn fine and sleek, long hair in broad locks, and a coat that grows longer from one part to the next passes over with no edge. A tuft of hair that stands off the skin (geometry/animals/creature-locks.js) says besides which corner of the tuft it is, so that its sheet can be cut into hairs. A sheep's fleece has a tag of its own. A figure's own material alone reads all this; a crowd's bodies, whose tags are whole steps, are too far to show a coat's hairs and carry its smoothness, `COAT_FAR`, instead.
+
+```js
+import { COAT_CODE } from 'roamwright/geometry/animals/coat-tags.js';
+
+const code = COAT_CODE.longest; // metres: no hair of a tag is longer
+```
+
+**In `COAT_CODE`:** `lies`, `shortest`, `longest`, `full`, `lengths`, `rows`, `kinds`.
 
 ## Horns, ears, a mane, a coat of hair or a hide of scales for a beast
 
@@ -617,6 +846,21 @@ const [bay] = [horseCoats(0x6a4630)],
 
 **Gives back:** The coats.
 
+## How finely horses and cattle are built, and the cloth under a saddle nobody chose
+
+`breedSkins` of `geometry/animals/family-hoofed.js` ([Wholes](whole.md)). Horses, and cattle in the old sense of the word, as kinds of creature: their skins from the numbers of breed-families.js.
+
+```js
+import { HOOFED } from 'roamwright/geometry/animals/breed-families.js';
+import { breedKind } from 'roamwright/geometry/animals/breeds.js';
+import { breedSkins } from 'roamwright/geometry/animals/family-hoofed.js';
+import { atOnce } from 'roamwright/runtime/frames/in-steps.js';
+
+const [far, near] = atOnce(breedSkins(breedKind('cow', { high: 1.2 }, undefined, HOOFED)));
+```
+
+**Gives back:** [far, near], as arrays for `geometryOf`.
+
 ## Lizards that bask on the walls of a fort
 
 `wallLizardPerches` of `geometry/animals/wall-lizard-perches.js` ([Groups and places](place.md)). Finds warm places for lizards on the walls of a fort while it is built.
@@ -628,6 +872,16 @@ import { groundAt } from 'roamwright/geometry/towns/city-footing.js';
 const perches = wallLizardPerches({ patches: [{ u: 4, v: 0, side: 1, count: 2, spread: 1 }], world: (u, v) => [u, v], ground: groundAt, seed: 51 });
 perches.curtain(0, 0, 10, 0, 3); // each stretch of wall as it is built: from, to and how thick
 const places = perches.finish();
+```
+
+## One skin for a whole herd whose beasts are all of other colours
+
+`isHair` of `geometry/animals/coat-shares.js` ([Matter and motion](matter.md)). What part of a coat each corner of a beast's skin is, for a skin that many beasts of many colours wear. In place of a colour a hair corner has three shares: how light it is, whether it belongs to the dark points or to the pale parts, and how soon it turns white on a beast with white on it; beside them, for the pattern to lie still on a body that moves, where the corner was before the beast was posed. Bare skin, horn and eyes keep their colours.
+
+```js
+import { isHair } from 'roamwright/geometry/animals/coat-shares.js';
+
+const hair = isHair(0.4); // whether a corner's tag is of its coat, and so takes each beast's own colour
 ```
 
 ## Pricked, hanging or folded ears for a breed of dog of my own
@@ -653,6 +907,19 @@ import { geometryOf } from 'roamwright/geometry/meshes/geometry-view.js';
 const [far, near] = sealAtOnce({ kind: 'walrus', lift: 0.1, tusks: 0.12 });
 const shape = geometryOf(near);
 ```
+
+## The beasts of my world shaded by its own noise, or its own breeds given to a builder
+
+`animalNoise` of `geometry/animals/animal-options.js` ([Parts](part.md)). What a world may change in the kit's animals: their noise, their coats and what stands for a breed that is not known. Its own breeds are kinds of creature (`defineKind('creature', …)`).
+
+```js
+import { animalNoise } from 'roamwright/geometry/animals/animal-options.js';
+
+const { vnoise } = animalNoise({ seed: 7 });
+const share = vnoise(1.5, 2.5, 3); // 0 to 1
+```
+
+**Gives back:** `fbm`, `vnoise`.
 
 ## The body of a cow, a sheep, a goat or a camel made on a worker, near and far
 
@@ -730,6 +997,20 @@ const [near, far] = screenHorseJobs()['screen horse']({ hex: 0x5a3420 });
 
 **Gives back:** The job by name, for `attachWorker`: `'screen horse'` gives the two skins of `{ hex }`.
 
+## The bones of a beast with as many legs or arms as I like
+
+`limbedBones` of `geometry/animals/limbed-landmarks.js` ([Parts](part.md)). The skeleton of a limbed beast: one trunk with as many jointed limbs as its build says, in pairs or single in the middle, on the ground or hanging. A cat of four legs is one, and so is an animal of six hands, one that goes on three legs, or a heavy one that walks upright with its arms free. Lengths are in hip heights, feet at y = 0 and nose to +z, as every other creature is sculpted. The bones of the middle are the saurian's, in the same order, so that its skull, eyes, fangs and ridge serve both.
+
+```js
+import { PROWLER } from 'roamwright/geometry/animals/limbed-builds.js';
+import { limbedBones, limbedLandmarks } from 'roamwright/geometry/animals/limbed-landmarks.js';
+
+const names = limbedBones(PROWLER); // of its trunk, its head and every limb
+const places = limbedLandmarks(PROWLER); // where each begins
+```
+
+**Gives back:** Their names.
+
 ## The legs, feelers, eyes and hairs of an animal in a shell
 
 `chain` of `geometry/animals/arthropod-parts.js` ([Parts](part.md)). What animals in a shell are made of: legs in three links that a foot can hold to the ground, plates, eyes, feelers and hairs, laid down by a HideBuilder with both ways of moving them (`limb` for a crowd's shader, `bone` for a skeleton of its own).
@@ -755,6 +1036,35 @@ blend(dark, pale, mottle(0.1 * 9, 0.4 * 9, 0.2 * 9)); // the colour at a place o
 ```
 
 **Gives back:** A new colour.
+
+## The shape of an eagle, an owl or a sparrow with every feather, to draw it myself
+
+`birdBody` of `geometry/animals/bird-body.js` ([Wholes](whole.md)). A bird whole, at a level of detail, as arrays for a geometry with an index: one skin from the bill to the tail under its feathers, the wings both folded and open (the pose shows one or the other: motion/animals/bird-pose.js), tail and legs, each point following its bones.
+
+```js
+import { birdBody } from 'roamwright/geometry/animals/bird-body.js';
+import { geometryOf } from 'roamwright/geometry/meshes/geometry-view.js';
+
+const raven = birdBody('raven', 1); // 2 near, 1 middle, 0 far
+const geometry = geometryOf(raven);
+```
+
+## The skin drawn over a creature's muscles and bones, ready to bend
+
+`skinFrom` of `geometry/animals/creature-skin.js` ([Matter and motion](matter.md)). A creature's skin made ready to move: its net (creature-net.js) thinned to each level of detail, every point following up to four bones (skin-weights.js).
+
+```js
+import { skinFrom, skinNet } from 'roamwright/geometry/animals/creature-skin.js';
+import { createCreatureField } from 'roamwright/geometry/bodies/creature-field.js';
+import { atOnce } from 'roamwright/runtime/frames/in-steps.js';
+
+const field = createCreatureField([{ ball: [0, 0.6, 0], r: [0.2, 0.25, 0.4], bone: 0 }, { ball: [0, 0.8, 0.45], r: [0.12, 0.12, 0.15], bone: 1, k: 0.05 }]);
+const even = { x: () => 0.04, y: () => 0.04, z: () => 0.04 };
+const plan = { field, spacing: even, bones: 2, mirror: bone => bone, fine: () => 0.02, supple: () => 0.05 };
+const { position, index, skinWeight } = atOnce(skinFrom(plan, 1200, atOnce(skinNet(plan)))); // 1200 triangles
+```
+
+**Gives back:** In the creature's own lengths; `open` is how open to the light each point is, and `half` the side it was mirrored from.
 
 ## Thousands of small animals far off, a few triangles each
 
@@ -784,6 +1094,34 @@ const { head } = saurianJoints(THEROPOD); // and where that joint is, at rest
 
 **Gives back:** Every name of `SAURIAN_BONES` in its order: where the bone begins, [x, y, z] in metres in the body's own frame, and the name of the bone it hangs from (null for the hips). A bone the build has no use for lies on the one it hangs from.
 
+## To fold a bird's wing, open its bill or hang something from its feet
+
+`birdFrame` of `geometry/animals/bird-frame.js` ([Parts](part.md)). The frame of a bird: its bones, where each stands as the bird is modelled and every length its skin and its poses share, worked out from its row of measurements (bird-kinds.js). It is modelled in flight, level, its neck and wings held straight out and its legs straight down: nose to +z, the middle of its shoulders at the origin, in metres. Every flight feather and every feather of the tail has a bone of its own, so that a wing opens and shuts as a fan does.
+
+```js
+import { birdKind } from 'roamwright/geometry/animals/bird-breeds.js';
+import { BIRD_BONE, birdFrame } from 'roamwright/geometry/animals/bird-frame.js';
+
+const frame = birdFrame(birdKind('raven'));
+const head = BIRD_BONE.head; // the number of a bone of it
+```
+
+**Gives back:** The frame: every measure of the bird, metres. It is shared: do not change it.
+
+**In `BIRD_BONE`:** `trunk`, `neck`, `head`, `jaw`, `rump`, `tail`, `shank`, `tarsus`, `toes`, `folded`, `humerus`, `forearm`, `hand`, `arm`, `primary`.
+
+## To know whether a name is a horse, a cow or a dog, and how tall it is
+
+`breedIn` of `geometry/animals/breed-families.js` ([Parts](part.md)). The families of beasts that are bred from numbers on one body, and what a breed of one comes to: horses (horse-breeds.js) and cattle in the old sense of the word, sheep, goats and camels with them (cattle-breeds.js). Dogs and their kin are a third (breeds.js), apart so that a page with a herd of cows need not load them.
+
+```js
+import { HOOFED, breedIn } from 'roamwright/geometry/animals/breed-families.js';
+
+const { family, high } = breedIn(HOOFED, 'horse');
+```
+
+**Gives back:** `family`, its name; `build`, what the kit's builders take: the name itself where nothing is told over it; `numbers`, whole; null if it is of none of these families. Throws at a word its family does not know.
+
 ## To say which part of a creature is scales, horn, wet skin or an eye
 
 `folded` of `geometry/animals/hide-tags.js` ([Matter and motion](matter.md)). What a point of a bare hide is made of, for the surface that draws it (rendering/materials/creature-hide.js). Every point of an animal without hair carries `aHide`: two numbers of its chart, its kind, and how it takes the light.
@@ -796,6 +1134,56 @@ const scaled = (round, along) => [round * 24, along * 40, HIDE.scales, 0.3], // 
 ```
 
 **Gives back:** The third number of `aHide`.
+
+## What a fly, a wasp, a dragonfly, a moth or a butterfly looks like, to alter one
+
+`coloured` of `geometry/animals/flier-rows.js` ([Parts](part.md)). What insects on the wing are made of: a row to each kind, and the wings and legs they share. The bodies are one long, head to +z, feet on y = 0. Proportions are estimated from photographs.
+
+```js
+import { FLIERS, coloured, legLook } from 'roamwright/geometry/animals/flier-rows.js';
+
+const colours = coloured(FLIERS.dragonfly, { belly: 0xa02818 }); // a red one
+const legs = legLook(false, [0.02, 0.02, 0.02], 1, 8);
+```
+
+## Where a horse's knee, eye, back or tail is, to put a rider or a rope there
+
+`horseLandmarks` of `geometry/animals/horse-landmarks.js` ([Parts](part.md)). Where the joints, the eye, the poll and the dock of a horse's build are, as a riding horse's are measured: as long from the point of the shoulder to the buttock as it is high, the chest nearly half its height deep, the elbow at the breastbone's level, the hock's point under the buttock and above the knee, the head two fifths of its height long. In withers heights, hooves at y = 0, nose to +z.
+
+```js
+import { horseBuild } from 'roamwright/geometry/animals/horse-breeds.js';
+import { horseLandmarks } from 'roamwright/geometry/animals/horse-landmarks.js';
+
+const { knee, hoof, shoulder } = horseLandmarks(horseBuild('horse')); // metres forward and up, of one a metre high
+```
+
+## Which cattle there are: cows, buffaloes, goats, camels, reindeer and their like
+
+`cattleBuild` of `geometry/animals/cattle-breeds.js` ([Parts](part.md)). The builds of cattle, in the old sense of the word: the cloven-footed beasts that are herded, milked, shorn and loaded. Each row stands on one of the kinds of geometry/animals/cattle-kinds.js and says how it differs from it.
+
+```js
+import { CATTLE_BUILDS, cattleBuild } from 'roamwright/geometry/animals/cattle-breeds.js';
+
+const names = Object.keys(CATTLE_BUILDS);
+const { kind, size } = cattleBuild('buffalo', {});
+```
+
+**Gives back:** The numbers, a new object.
+
+## Which dogs, cats and bears the engine can make
+
+`breedSkins` of `geometry/animals/family-canine.js` ([Wholes](whole.md)). Dogs and their kin, cats and bears with them, as kinds of creature: numbers over the bodies of animal-canine-breeds.js.
+
+```js
+import { breedKind } from 'roamwright/geometry/animals/breeds.js';
+import { BREEDS, breedSkins } from 'roamwright/geometry/animals/family-canine.js';
+import { atOnce } from 'roamwright/runtime/frames/in-steps.js';
+
+const families = Object.keys(BREEDS);
+const [far, near] = atOnce(breedSkins(breedKind('wolf', undefined, undefined, BREEDS)));
+```
+
+**Gives back:** [far, near], as arrays for `geometryOf`.
 
 ## Which kind of body a creature's name stands for
 
@@ -823,48 +1211,19 @@ const { shoulders } = trunk(shape, { high: 2 });
 wings(shape, { at: shoulders.at, fits: shoulders, span: 14, fingers: 5 }); // a pair
 ```
 
-## Public, without an example yet
+## Wings on a beast that also has its four legs
 
-- `geometry/animals/animal-horse-tack.js`: A horse's tack, laid on its own skin (animal-horse-body.js, creature-drape.js): the saddle cloth and the saddle over the back, the girth round the barrel behind the elbows, the stirrups hanging from their leathers, the bridle on the head, the reins from the bit back to the rider's hands; and a warhorse's plates.
-  - `geometry/animals/animal-horse-bridle.js`: A horse's bridle, laid on the skin of its head: one strap from the bit's ring up the cheek, over the poll behind the ears and down the other cheek to the other ring; a browband across the forehead in front of the ears; a noseband round the face below the cheekbones; and the bit's two rings at the corners of the mouth, where the reins are buckled.
-- `geometry/animals/animal-options.js`: What a world may change in the kit's animals: their noise, their coats and what stands for a breed that is not known.
-- `geometry/animals/animal-shapes.js`: The unit shapes an animal's small parts are laid with, made once for every beast on the page.
-- `geometry/animals/animal-skin.js`: The skin of a beast (a dog, a horse): tubes lofted along a path in the body's upright plane, each ring with its own width, rise and fall, so a ribcage, a tucked belly, a thigh or a muzzle is a list of stations; and the locks of a coat.
-- `geometry/animals/bird-body.js`: A bird whole, at a level of detail, as arrays for a geometry with an index: one skin from the bill to the tail under its feathers, the wings both folded and open (the pose shows one or the other: motion/animals/bird-pose.js), tail and legs, each point following its bones.
-- `geometry/animals/bird-frame.js`: The frame of a bird: its bones, where each stands as the bird is modelled and every length its skin and its poses share, worked out from its row of measurements (bird-kinds.js).
-- `geometry/animals/bird-kinds.js`: Kinds of bird as rows of measurements of the living animal, in metres and kilograms.
-- `geometry/animals/breed-families.js`: The families of beasts that are bred from numbers on one body, and what a breed of one comes to: horses (horse-breeds.js) and cattle in the old sense of the word, sheep, goats and camels with them (cattle-breeds.js).
-- `geometry/animals/breeds.js`: What a creature told as a breed comes to: numbers over a body that was measured in life, so that a new one says only how it differs from one that is there.
-- `geometry/animals/canine-face.js`: What a canine has beside its skin (canine-body.js): the eyes in the sockets its skull leaves for them, the ears, the teeth within the lips and the claws.
-- `geometry/animals/cattle-breeds.js`: The builds of cattle, in the old sense of the word: the cloven-footed beasts that are herded, milked, shorn and loaded.
-- `geometry/animals/coat-paint.js`: A coat painted from its shares (coat-shares.js): the colours of its parts, its white and its marks at a point of a beast.
-- `geometry/animals/coat-shares.js`: What part of a coat each corner of a beast's skin is, for a skin that many beasts of many colours wear.
-- `geometry/animals/coat-tags.js`: The tag of a coat of hair (rendering/materials/coat-hairs.js draws it), one number at each corner of a skin.
-- `geometry/animals/crab-body.js`: A shore crab: a shell one wide with teeth along its fore edge, eyes on stalks, two claws folded before it and four pairs of legs.
-- `geometry/animals/creature-families.js`: The bodies creatures are made on, by family, each loaded when one of it is first asked for: a page that shows a horse loads no fish.
-  - `geometry/animals/family-bird.js`: Birds as kinds of creature: numbers over the birds of bird-kinds.js and bird-breeds.js.
-  - `geometry/animals/family-fish.js`: Fishes as kinds of creature: numbers over the forms of fish-kinds.js.
-  - `geometry/animals/family-insect.js`: Insects, spiders and crabs as kinds of creature: numbers over the bodies of insect-kinds.js.
-  - `geometry/animals/family-saurian.js`: Reptiles on two legs whose body is told whole, as numbers (saurian-builds.js), as kinds of creature.
-- `geometry/animals/creature-kinds.js`: Whole creatures by name: each a recipe of the parts in creature-parts.js and creature-wear.js and how it moves, or a breed (breeds.js).
-  - `geometry/animals/bare-dress.js`: What a creature without hair wears and is shod with: horns, blades and hooves drawn into a skin of bare hide (geometry/animals/hide-builder.js).
-  - `geometry/animals/coated-body.js`: The skin of a creature in a coat of hair: the body every limbed beast is sculpted as (geometry/animals/limbed-body.js), painted and grown over with hair, and what is set in it and on it: eyes, ears, teeth, claws, horns and locks.
-  - `geometry/animals/creature-coat.js`: The coat of a creature put together from parts: its colours and the pattern laid on them, how long its hair is at each place, and which way it lies.
-  - `geometry/animals/creature-shape.js`: What the parts of a creature write into, as the parts of a tool write into a `GeometryBuilder`: a creature is not put together from finished surfaces but sculpted as one skin, so each part leaves its bones, its flesh and what lies on its skin here, and the whole is melted together afterwards (geometry/animals/limbed-body.js for a hide, coated-body.js for a coat of hair).
-  - `geometry/animals/reptile-kinds.js`: Dragons, snakes and other reptiles as creatures of parts (creature-kinds.js): recipes of the same trunk, neck, head, legs and tail as a beast with a coat, in scales, with wings of skin where they have them.
-- `geometry/animals/creature-skin.js`: A creature's skin made ready to move: its net (creature-net.js) thinned to each level of detail, every point following up to four bones (skin-weights.js).
-- `geometry/animals/family-canine.js`: Dogs and their kin, cats and bears with them, as kinds of creature: numbers over the bodies of animal-canine-breeds.js.
-- `geometry/animals/family-hoofed.js`: Horses, and cattle in the old sense of the word, as kinds of creature: their skins from the numbers of breed-families.js.
-- `geometry/animals/fish-breeds.js`: Fishes of this earth as rows of numbers.
-- `geometry/animals/flier-rows.js`: What insects on the wing are made of: a row to each kind, and the wings and legs they share.
-- `geometry/animals/horny-taper.js`: A tapering piece of horn along a line, closed to a point: a horn, a blade of a crest, a spine.
-- `geometry/animals/horse-landmarks.js`: Where the joints, the eye, the poll and the dock of a horse's build are, as a riding horse's are measured: as long from the point of the shoulder to the buttock as it is high, the chest nearly half its height deep, the elbow at the breastbone's level, the hock's point under the buttock and above the knee, the head two fifths of its height long.
-- `geometry/animals/insect-body.js`: Insects that go on foot, one body long: a dung beetle under its grooved wing cases and an ant with its elbowed feelers.
-- `geometry/animals/limbed-landmarks.js`: The skeleton of a limbed beast: one trunk with as many jointed limbs as its build says, in pairs or single in the middle, on the ground or hanging.
-- `geometry/animals/limbed-wing.js`: A wing as a limbed beast carries it, beside its limbs and not in place of one: an arm rooted behind the shoulder, with flesh on it as on any other limb, whose fingers have grown out into struts with sheets of skin between them (saurian-wing.js draws those).
-- `geometry/animals/membrane.js`: Thin sheets with two faces: a sail, a wing, a tent's cloth.
-- `geometry/animals/scale-winged.js`: Insects whose wings are covered in scales, their wings spread: a thick furred moth and a slim butterfly.
-- `geometry/animals/winged-insects.js`: Insects with clear, veined wings, their wings spread: a fly, a wasp and a dragonfly; and every flier's body by its kind.
+`wingBones` of `geometry/animals/limbed-wing.js` ([Parts](part.md)). A wing as a limbed beast carries it, beside its limbs and not in place of one: an arm rooted behind the shoulder, with flesh on it as on any other limb, whose fingers have grown out into struts with sheets of skin between them (saurian-wing.js draws those).
+
+```js
+import { DRAKE } from 'roamwright/geometry/animals/drake-build.js';
+import { wingBones } from 'roamwright/geometry/animals/limbed-wing.js';
+
+const [wing] = DRAKE.wings;
+const bones = wingBones(wing, 0); // the names of the first pair's bones
+```
+
+**Gives back:** By `arm`, `fore`, `hand`, `grip`, and `wing1` and on for its fingers; without their side.
 
 ## Inner parts that several share
 

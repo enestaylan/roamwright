@@ -2,7 +2,15 @@
  * A house kit's arrays as meshes: one mesh to a kind, instanced copies of them, or the cells of a cut kit as batches that cull cell by
  * cell and are written to the graphics card a frame's share at a time.
  *
+ * ```js
+ * const { kitNew, genHouse } = createHouseKit({ shapes: createUnitShapes() });
+ * const kit = kitNew();
+ * genHouse(kit, { x: 0, y: 0, z: 0, w: 8, d: 7, h: 6, rot: 0, form: 'gable', rise: 2, col: [0.6, 0.5, 0.4], rc: [0.3, 0.1, 0.05], seed: 4 });
+ * createHouseKitMeshes().kitStatic(kit, scene);
+ * ```
+ *
  * @level part
+ * @need to see on the page the houses I have built with the house kit
  * @module
  */
 

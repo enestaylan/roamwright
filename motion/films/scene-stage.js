@@ -3,7 +3,15 @@
  * its end clears (everything its steps changed in the world). The director begins and ends scenes with them; the scene player's
  * seek rewinds with both, so a scene taken back to its start stands as it stood when it began.
  *
+ * ```js
+ * const lamp = new THREE.Mesh(geometry, material);
+ * const putBack = rememberPlace(lamp);
+ * lamp.position.set(4, 0, 0); // a scene moves it
+ * putBack();
+ * ```
+ *
  * @level world
+ * @need everything back in its place after a film
  * @module
  */
 import { sstep } from '../../math/numbers/scalar.js';

@@ -1,7 +1,13 @@
 /**
  * One long piece of work shared by everybody who asks for it while it runs, which can be called off when nobody wants it any more.
  *
+ * ```js
+ * const task = createWithdrawableTask(async (place, signal) => 'built ' + place);
+ * const built = await task.request('the mill', true);
+ * ```
+ *
  * @level matter
+ * @need one long piece of work that several ask for and nobody has to finish
  * @module
  */
 

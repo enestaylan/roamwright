@@ -25,11 +25,11 @@ const NEAR = 0.05, // of the depth of the picture: what is nearer to the eye's p
 /**
  * The openings between the cells of a building and out of doors.
  *
- * @param {ReturnType<import('./building-plan.js').readBuilding>} building Of it are read `walls`, `rooms` and `stairs`.
+ * @param {ReturnType<import('./building-plan.js').readBuilding>} building Of it are read `walls`, `rooms`, `stairs`, `storeys` and `roof`.
  * @returns {{ a: number, b: number | null, court: number | null, corners: number[][], n: number[], door: object | null, isWide?: boolean }[]} `corners` round the opening, `n` the way from a to b, `isWide` a whole side that is open or of glass. One that leads out
  *   of doors has no `b`, and the cell of the court it leads into, if it is one, as `court`.
  */
-export function openingsOf({ walls, rooms, stairs }) {
+export function openingsOf({ walls, rooms, stairs, storeys, roof }) {
   const openings = [];
   for (const wall of walls) {
     const { from, to, length, kind, y, height, holes } = wall,
@@ -62,6 +62,17 @@ export function openingsOf({ walls, rooms, stairs }) {
   for (const { rooflights, cell, y, height } of rooms)
     for (const { hole, high } of rooflights)
       openings.push({ a: cell, b: null, court: null, n: [0, 1, 0], door: null, corners: hole.map(([x, z]) => [x, y + height + high, z]) });
+  // by the lantern of a sloped roof
+  if (roof.lantern) {
+    const { outline, middle, edge } = roof.lantern,
+      room = rooms
+        .filter(({ storey }) => storey === storeys.length - 1)
+        .find(({ parts }) => parts.some(part => insidePolygon(part, ...middle)));
+    if (room) {
+      const [[x0, x1], [z0, z1]] = [0, 1].map(axis => [Math.min, Math.max].map(most => most(...outline.map(point => point[axis]))));
+      openings.push({ a: room.cell, b: null, court: null, n: [0, 1, 0], door: null, corners: [[x0, edge, z0], [x1, edge, z0], [x1, edge, z1], [x0, edge, z1]] }); // prettier-ignore
+    }
+  }
   // by the hole in a roof one sees in from above
   for (const room of rooms) {
     if (!room.isOpenAbove) continue;

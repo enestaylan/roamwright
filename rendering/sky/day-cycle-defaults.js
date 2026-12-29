@@ -2,7 +2,12 @@
  * Default palettes and physical tuning for `createDayCycle`.
  * Worlds override any subset with their own latitude, sky hues, clock rate, cloud cover, and fog density.
  *
+ * ```js
+ * const palette = resolveSkyPalette({ dayZen: 0x3a6ea8 });
+ * ```
+ *
  * @level world
+ * @need which colours, hours and clouds a day has, to change some
  * @module
  */
 

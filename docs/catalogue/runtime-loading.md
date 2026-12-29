@@ -43,6 +43,19 @@ start.times; // [['Laying the land', 412], …], and `ready`, the whole wait
 
 **Gives back:** `raise` resolves false where the land could not be raised; the wait is told from `since` on.
 
+## A loading bar that says what is being made now
+
+`runLoadingSteps` of `runtime/loading/loading-steps.js` ([A page](page.md)). Runs the named steps of a long job in turn, the loading bar saying which one runs.
+
+```js
+import { runLoadingSteps } from 'roamwright/runtime/loading/loading-steps.js';
+
+const steps = [['Raising the hills', () => {}], ['Building the town', () => {}]];
+await runLoadingSteps(steps, { progress: (step, words) => {}, drawn: async () => {} });
+```
+
+**Gives back:** Rejects with the first step that fails; those after it do not run.
+
 ## A page of text or a map that opens at once, with the world raised only when it is needed
 
 `createPageFirst` of `runtime/loading/page-first.js` ([A page](page.md)). Lets a page of text, a map or a list open at once, while the world behind it waits to be built until something asks for it.
@@ -106,6 +119,32 @@ const openWiki = () => wiki.use(page => page.open()); // for a button
 
 **Gives back:** `isHere`: whether the part has come. `use`: does something with it, at once when it is here.
 
+## A set that is built only when the visitor comes near, a slice to a frame
+
+`createSetFrame` of `runtime/loading/lazy-sets.js` ([Groups and places](place.md)). Pieces of a place that are not built until somebody comes near or a scene needs them, and then in slices, so that no frame waits for them.
+
+```js
+import { groundAt } from 'roamwright/geometry/towns/city-footing.js';
+import { createSetFrame } from 'roamwright/runtime/loading/lazy-sets.js';
+
+const set = createSetFrame({ space: { ground: groundAt }, origin: { x: 100, z: 40 } }); // its own metres begin there
+const height = set.Y(2, 3); // of the ground, 2 m along and 3 on
+```
+
+**Gives back:** `floor` lays a deck in `decks`, a step or a floor that carries a visitor, in the set's own metres as `block` takes a collider. `build` within a `build` draws in the same frame: what is told a set may stand rows on it (`raiseHouses`, `standThings`) while it is built. `drawnBy` gives the same set drawn by another chance: what is built with it neither moves what comes after nor is moved by what came before. `finishPaced` is `finish` for a set raised in a world that is being drawn: a breath (`createBreather`) between the kit's kinds, the rock and the colliders, where the whole set's meshes made at once would hold a frame.
+
+## A title in dark letters on a day's sky, or bright ones on a night's
+
+`titleLight` of `runtime/loading/title-lights.js` ([A page](page.md)). The two lights a title is read in: dark letters on a day's sky, and bright ones on an evening's or a night's. Each is the letters' colours, the halo that keeps them clear of what is drawn behind them, and the soft light or dark laid round them on the picture.
+
+```js
+import { titleLight } from 'roamwright/runtime/loading/title-lights.js';
+
+const { theme, look } = titleLight('night');
+```
+
+**Gives back:** `theme`, `look`, `backdrop`.
+
 ## A title of the page's own markup that leads into the world
 
 `createTitleWays` of `runtime/loading/title-ways.js` ([A page](page.md)). The ways into a world from a title that stands in the page's own markup (`titleHtml`), where it is seen before any script has run: its buttons, the bar that shows the world being made once one is pressed, and the title's end. `createWorldTitle` makes a title and gives it these.
@@ -120,6 +159,16 @@ title.choose('Enter'); // what a click on the button does
 ```
 
 **Gives back:** `choose` takes a way by its name and resolves true once the visitor is in; `offer` puts other ways in place of these; `leave` fades the title away without one. Once it is out of the page its element hears `gone`. **Ends:** `dispose()`.
+
+## A title over the page while my world loads
+
+`layTitle` of `runtime/loading/lay-title.js` ([A page](page.md)). Lays a world's title over its page: the words, their style and the bar that tells how far the world has come. A build of the site writes the same into the page itself (`scripts/make-pages.mjs`), where it is seen with the page's first bytes; there `layTitle` only finds it.
+
+```js
+import { layTitle } from 'roamwright/runtime/loading/lay-title.js';
+
+const page = layTitle({ name: 'Harbour' });
+```
 
 ## A title page in the page's own markup, there before any script
 
@@ -263,6 +312,28 @@ progress.handOn(); // the next job takes the bar over, with no blank between
 
 **Gives back:** `show(step, steps, text, { over, isLast })` shows the bar or moves it on: the step under way, from 1, and how many the job has; `over` lays it over a panel that is about to open; `isLast` says that the visitor stands there once this job is done, and `showLast(step, steps, text)` says it for a journey or a scene made ready. `begin(text, land, { before, last })` shows the first step of a way, with all that are to come; without the two this is the last step on the page that is left, and a journey ends the way. `lift()` moves the bar out of a title that fades; `fail(text)` gives its place to a word that the job could not be done; `hide()` takes it away at once, `handOn()` ends a job that another may follow, `hideHanded()` takes it away where none did, and `hideOver()` where it stands over a panel that shuts. `waitOver(text)` gives a function that shows a wait over a panel, or hides it.
 
+## Rooms of a world that are built when entered and freed when left
+
+`createSpaceKeeper` of `runtime/loading/space-keeper.js` ([A page](page.md)). Keeps the spaces of a world of which a page holds one land: a room or a vision is built when it is first gone to and let go when it is left, one at a time and behind the loading bar, and another land is a crossing to another page (`runtime/visitor/crossing.js`).
+
+```js
+import { handOn } from 'roamwright/motion/people/figure-link-place.js';
+import { createSpaceKeeper } from 'roamwright/runtime/loading/space-keeper.js';
+
+const spaces = { north: { id: 'north' } },
+  built = new Set(['north']);
+const keeper = createSpaceKeeper({
+  registry: { spaces, current: () => spaces.north, isBuilt: id => built.has(id), markBuilt: id => built.add(id), markUnbuilt: id => built.delete(id) },
+  ...{ lands: ['north'], stepsOf: id => [['Building', () => (spaces[id] = { id })]], standsAlone: () => false, hostOf: () => 'north', cross() {} },
+  ...{ visitor: player, screen: { progress() {}, handOn() {}, done() {} } },
+  ...{ nextFrame: async () => {}, warm: async () => {} },
+});
+await keeper.ensure('hut'); // it stands now
+keeper.release('hut');
+```
+
+**Gives back:** - `begin(id)`: the page will hold this land, or this space alone. `alone()`: that space, on such a page. - `ensure(id, arrival)` resolves once the space stands. `arrival` (`{ kind, ... }`, by default `'spawn'`) says what to do on the far side when that is another page: then the promise is never settled, nor is it when the space fails, which `onFailed` tells. - `finish(id)`: its builders have run, so it stands. `release(id)`: lets it go once left; its next `ensure` builds it afresh. - `renew()`: loads the page afresh where the visitor is (a newer build is out).
+
 ## Shaders put to use a few at a time, so that none holds a frame
 
 `createFirstUse` of `runtime/loading/first-use.js` ([Parts](part.md)). Shader programs put to use before they are needed. A driver finishes a program only when it is first used, which can hold a frame for tens of milliseconds; here that happens a few at a time, behind other work.
@@ -289,12 +360,27 @@ preload(['./map.js', './map-sheets.js']); // once: asked for again, nothing is a
 
 **Gives back:** Asks for the files; one asked for before is not asked for again.
 
-## Public, without an example yet
+## The look of the title page, to write it into my own stylesheet
 
-- `runtime/loading/curtain.js`: The dark drawn over the page while the visitor is moved: faded in and out, or cut to at once.
-- `runtime/loading/lay-title.js`: Lays a world's title over its page: the words, their style and the bar that tells how far the world has come.
-- `runtime/loading/lazy-sets.js`: Pieces of a place that are not built until somebody comes near or a scene needs them, and then in slices, so that no frame waits for them.
-- `runtime/loading/loading-steps.js`: Runs the named steps of a long job in turn, the loading bar saying which one runs.
-- `runtime/loading/space-keeper.js`: Keeps the spaces of a world of which a page holds one land: a room or a vision is built when it is first gone to and let go when it is left, one at a time and behind the loading bar, and another land is a crossing to another page (`runtime/visitor/crossing.js`).
-- `runtime/loading/title-lights.js`: The two lights a title is read in: dark letters on a day's sky, and bright ones on an evening's or a night's.
-- `runtime/loading/title-style.js`: How the title page looks (`titleHtml` of `title-markup.js`), and the bar and the search on it: put into the page once, or written into its stylesheet by a build.
+`TITLE_CSS` of `runtime/loading/title-style.js` ([A page](page.md)). How the title page looks (`titleHtml` of `title-markup.js`), and the bar and the search on it: put into the page once, or written into its stylesheet by a build.
+
+```js
+import { TITLE_CSS } from 'roamwright/runtime/loading/title-style.js';
+
+const style = document.createElement('style');
+style.textContent = TITLE_CSS;
+```
+
+## To fade the page to black, move the visitor and fade in again
+
+`createCurtain` of `runtime/loading/curtain.js` ([A world](world.md)). The dark drawn over the page while the visitor is moved: faded in and out, or cut to at once.
+
+```js
+import { createCurtain } from 'roamwright/runtime/loading/curtain.js';
+
+const element = document.createElement('div'); // dark and as large as the page
+const curtain = createCurtain({ element: () => element });
+curtain.cutToBlack();
+```
+
+**Gives back:** `fadeTo(1)` darkens and `fadeTo(0)` lifts, resolved when done. `isDark()`: the screen is dark or going dark, so what begins now is not seen to begin. `isClear()`: nothing dark is over the view or still lifting from it. `isHeld()`: the dark was cut to, and whoever cut to it brings the screen back: a fade begun earlier does not lift it.

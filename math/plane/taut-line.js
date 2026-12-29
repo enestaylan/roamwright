@@ -1,7 +1,13 @@
 /**
  * A line drawn taut round points in a plane: what a belt, or cloth thrown over someone, first touches.
  *
+ * ```js
+ * const line = hullOf([[0, 0], [2, 0.2], [1, 1], [1, 0.4]]);
+ * const far = reachOut(line, [1, 0.5], [1, 0]);
+ * ```
+ *
  * @level matter
+ * @need the outline a belt, a rope or a cloth pulled tight makes round something
  * @module
  */
 /**

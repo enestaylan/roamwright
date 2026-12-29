@@ -111,7 +111,9 @@ for (const file of readdirSync(FOLDER).filter(name => name.endsWith('.js'))) {
         faults = [];
       for (const door of building.doors.filter(({ barred, lift }) => !barred && !lift)) {
         // (one rides a lift in lifts.test.js)
-        const { x, z, y, nx, nz, name, kind, a, b } = door,
+        const { y, nx, nz, name, kind, a, b } = door,
+          { off } = door.ways.reduce((best, way) => (Math.abs(way.off) < Math.abs(best.off) ? way : best)), // of a wide glass front, where its leaves are
+          [x, z] = [door.x + door.ax * off, door.z + door.az * off],
           [outer, inner] = [1, -1].map(side => [x + nx * BEFORE * side, z + nz * BEFORE * side]);
         land.y = door.isOuter ? y : DEEP;
         for (const fly of [false, true]) {

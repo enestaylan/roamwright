@@ -1,7 +1,12 @@
 /**
  * Shapes made by hand, as it were: rings lofted along a path, and a sphere pushed into any form.
  *
+ * ```js
+ * const { loft } = createSculptor();
+ * ```
+ *
  * @level matter
+ * @need a shape that no box or tube gives: a gourd, a statue's cloak, a hide
  * @module
  */
 

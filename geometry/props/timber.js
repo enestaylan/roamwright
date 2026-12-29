@@ -3,7 +3,12 @@
  * them, their cut ends are darker than their sides, and their tone runs a little unevenly from end to end. A forged iron strap and a dressed
  * stone slab are made the same way.
  *
+ * ```js
+ * timber(into, [0, 0, 0], [0, 2.4, 0], { wide: 0.14, thick: 0.14 }, [0.36, 0.25, 0.15]);
+ * ```
+ *
  * @level matter
+ * @need planks, posts and boards that look sawn, with darker ends
  * @module
  */
 import { writeShared } from './shared-corners.js';

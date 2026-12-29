@@ -2,7 +2,15 @@
  * Fire that runs along a held blade: a sorcerous sword alight in a fighter's hand, its burst kind thrown out at points along
  * the blade every frame for as long as it burns, so the flames go wherever the blade swings. Allocates nothing while it runs.
  *
+ * ```js
+ * const sparks = [];
+ * const blades = createBladeBurn({ burst: (kind, x, y, z, count) => sparks.push({ kind, x, y, z, count }), lengthOf: () => 1 }); // a page's own bursts, and how long each blade is
+ * blades.start(actor, 'darkFire', 2, { rate: 30 }); // for two seconds
+ * blades.update(dt); // each frame
+ * ```
+ *
  * @level part
+ * @need a sword that burns in a fighter's hand
  * @module
  */
 

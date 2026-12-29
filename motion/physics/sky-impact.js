@@ -1,6 +1,12 @@
 /** An absolute clock for a luminous descent and the wave it raises.
  *
+ * ```js
+ * const path = createImpactPath({ origin: [100, 100, -200], contact: [0, 0, 0], impact: 6 });
+ * const { x, y, z } = path.positionAt(5, {}); // a second before it strikes
+ * ```
+ *
  * @level part
+ * @need the way of a star that falls into the sea, and the wave after it
  * @module
  */
 import { clamp, sstep } from '../../math/numbers/scalar.js';

@@ -2,7 +2,13 @@
  * Draws a crowd's bodies: many people in one draw, each bent by its own row of bones in a texture, and lighter copies of them for the
  * distance and for shadows.
  *
+ * ```js
+ * const casting = [new THREE.MeshDepthMaterial(), new THREE.MeshDistanceMaterial()];
+ * const walkers = createCrowdBatch(scene, geometry, { name: 'walkers', capacity: 200, material, casting });
+ * ```
+ *
  * @level place
+ * @need thousands of people in one draw, each in a pose of its own
  * @module
  */
 

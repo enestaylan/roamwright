@@ -5,7 +5,14 @@
  * marks down at the speed the water has there, close together at the top and drawn out below.
  * Plain arrays, worker-safe.
  *
+ * ```js
+ * const points = Array.from({ length: 30 }, (_, i) => [i * 2, 0]),
+ *   levels = points.map((_, i) => (i < 15 ? 20 : 4));
+ * const [reach] = fallReaches(points, levels);
+ * ```
+ *
  * @level part
+ * @need a waterfall where my river goes over a cliff
  * @module
  */
 

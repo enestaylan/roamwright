@@ -2,7 +2,15 @@
  * How a beast without legs goes (limbed-pose.js hands it here): it winds, and every part of it passes where its neck has passed; it lies along the ground it is on,
  * coils up to rest, raises its neck to threaten and throws it out to strike, and rolls over dead. In the air its waves run down it and its wings, if it has any,
  * bear it. No Three.js: only the bones' own turns and the place of the hips' bone are written.
+ *
+ * ```js
+ * const joints = { hips: [0.1, 0], spine: [0.1, 0.3], chest: [0.1, 0.6], neck: [0.1, 0.8], neck2: [0.1, 0.9], poll: [0.1, 1] };
+ * const build = { legless: true, hip: 1, joints, trunk: [[0.1, -1], [0.1, 0.9]], head: { long: 0.1 } };
+ * const chain = bindLegless({}, build); // with the figure's bones by name
+ * ```
+ *
  * @level part
+ * @need a serpent or a worm that winds along the ground and coils up
  * @module
  */
 import { TAU, clamp, lerp, sstep } from '../../math/numbers/scalar.js';

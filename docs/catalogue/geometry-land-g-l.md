@@ -106,6 +106,17 @@ const { square, skirt } = groundSquareArrays({ ...land, heightAt, tint: () => [1
 
 **Gives back:** `square`, `skirt`.
 
+## A light copy of a heavy model, for when it is far away
+
+`gathered` of `geometry/land/grid-gather.js` ([Matter and motion](matter.md)). A light version of a geometry, with an index or without, for a beast seen from far off: each point moved to the middle of the points in its cell of a grid, and the triangles that close up on that dropped. The plan (which cell each point falls in, which triangles are kept) is made once from one shape and laid over any pose of the same skin, so that every pose of a light beast keeps the same triangles, and with them one set of colours. Arithmetic only, so a pool's workers can use it.
+
+```js
+import * as THREE from 'three';
+import { gathered } from 'roamwright/geometry/land/grid-gather.js';
+
+const far = gathered(new THREE.SphereGeometry(1, 48, 32), 0.3); // no detail smaller than 30 cm
+```
+
 ## A mound of old settlements, a barrow, a banked road or a quarry on a land's ground
 
 `createEarthworks` of `geometry/land/land-earthworks.js` ([Parts](part.md)). Ground that people raised or dug, laid over a land's own height: flat-topped mounds of old settlements (tels), which may have a cliff on one side; barrows, cones of heaped earth; the bank a road is carried on, with a ditch down each side and a flat-topped dyke beyond it; shallow hollows; and quarried pits cut in benches, with a ramp out and cuts driven into their walls. Plain arithmetic over seeded noise, the same on a page and in a worker.
@@ -119,6 +130,21 @@ const { fbm, vnoise } = createNoise(7),
 earthworks.layOut({ tels: [{ x: 0, z: 0, r: 90, h: 14 }] }, () => 20);
 earthworks.heightAt(0, 0, 20); // the ground of twenty metres with the mound on it
 ```
+
+## A patch of trodden earth, a stain or litter that lies on uneven ground
+
+`createGroundPatchData` of `geometry/land/ground-drape.js` ([Parts](part.md)). Ground-drape patch geometry and loose surface debris scatter: draped elliptical discs conforming to any height field with feathered ragged edges, trodden rim banking, per-vertex surface look attributes (`aLook`), scattered cobbles/pebbles and droppings, and faceted pebble geometry. Worker-safe.
+
+```js
+import { createGroundPatchData, drapeGroundPatch } from 'roamwright/geometry/land/ground-drape.js';
+import { groundAt } from 'roamwright/geometry/towns/city-footing.js';
+import { mulberry32 } from 'roamwright/math/numbers/random.js';
+
+const patches = createGroundPatchData();
+await drapeGroundPatch(patches, { x0: 0, z0: 0, Y: groundAt }, mulberry32(4), { x: 0, z: 0, rx: 4, rz: 3, color: [0.15, 0.11, 0.07] });
+```
+
+**Gives back:** `pos`, `colours`, `looks`, `index`, `bits`.
 
 ## A plain that rolls, and is level under its towns
 
@@ -244,6 +270,18 @@ console.log(point(0, 0, crest(0.5))); // the lip over its middle
 ```
 
 **Gives back:** `point` is the place so far behind the face, along it and up in the world; `crest` the height of its lip at a share of its length, 0 to 1; `half` half that length.
+
+## Bare rock, scree and old snow where a slope is too steep for grass
+
+`SLOPE_PAINT` of `geometry/land/land-paint-slope.js` ([Parts](part.md)). What a slope makes of a land's ground once its heights are finished: bare rock on steep ground, broken rock under a mountain's faces, old snow in its gullies, ice that lies on over a slope, and the crumbled brick a mound is heaped of. A part of `land-painter.js`, given to `createLand` as its `slope`.
+
+```js
+import { SLOPE_PAINT } from 'roamwright/geometry/land/land-paint-slope.js';
+
+const steep = SLOPE_PAINT.least; // the slope from which grass gives way
+```
+
+**In `SLOPE_PAINT`:** `least`, `sheer`, `bare`, `bedded`, `cliff`, `scree`, `drift`, `swept`, `seeds`.
 
 ## Country past a land's own sheet, so that no horizon is empty
 
@@ -408,6 +446,21 @@ const stride = 65,
 
 **Gives back:** One number to a grid point, 0 (tame) to 1 (wild).
 
+## How high the country beyond my map lies, to stand a far tree or a tower there
+
+`landEdgeHeightAt` of `geometry/land/land-edge-height.js` ([Parts](part.md)). How high the country past a land's edge lies as it is drawn: in which triangle of its grid (`landEdgeGrid`) a place falls, and the height there. What walks, stands or looks out there asks this, and not the land's own hills. Worker-safe.
+
+```js
+import { landEdgeHeightAt } from 'roamwright/geometry/land/land-edge-height.js';
+import { landEdgeGrid } from 'roamwright/geometry/land/land-edge.js';
+
+const sheet = { x0: -600, z0: -600, size: 1200, spacing: 12 };
+const grid = landEdgeGrid({ sheet, groundAt: x => (x < 100 ? 10 : -6), sea: 0 }); // the country round the land
+const height = landEdgeHeightAt(grid, -1500, 300);
+```
+
+**Gives back:** NaN off the grid, and within the sheet where the grid has no height.
+
 ## How high the ground stands between the points it was baked at
 
 `gridTriangleHeight` of `geometry/land/grid-sample.js` ([Matter and motion](matter.md)). Read a regular grid of values between its points: on the two triangles a mesh draws of each cell, so that what stands on a heightfield stands on what is drawn, or blended from a cell's four corners. Plain arithmetic on arrays, safe in a worker; nothing here allocates.
@@ -556,6 +609,18 @@ painter.paint(sheet, 0, 40, 20, 12, 1); // point 0, at (40, 20), 12 m up, clear 
 
 **Gives back:** `layOut` takes a land; `paint(sheet, k, x, z, height, land)` writes the colour and cover of point k, `land` 0 at the water's edge to 1 clear of it; `slope` is `createLand`'s; `townCover` the cover's town channel of the place in the record. The others say how far a place lies in the land's waste, blown sand, town grass, woods, or in zones of one's own (`growthCover(zones, x, z)`).
 
+## The colours of a desert, a salt pan or dry scrub on a land's ground
+
+`DRY_LAND_TONES` of `geometry/land/land-paint-dry.js` ([Parts](part.md)). The ground of a dry land, by what its height function noted of each place: stony plain in gravel terraces and salt pans, scrub, sand, a dry basin's floor, desert waste, trodden towns, worked fields and beaches. A part of `land-painter.js`, which lays the land's zones out for it.
+
+```js
+import { DRY_LAND_TONES } from 'roamwright/geometry/land/land-paint-dry.js';
+
+const [r, g, b] = DRY_LAND_TONES.sand; // 0 to 255; a land's `tones` change them
+```
+
+**In `DRY_LAND_TONES`:** `plain`, `ochre`, `scrub`, `sand`, `sandSea`, `pan`, `rock`, `redDust`, `green`, `wood`, `beach`, `town`, `bed`, `grass`, `turf`, `blown`, `debris`, `chalk`, `gravel`, `terrace`, `pavement`, `floodplain`, `silt`, `salt`, `redSand`, `rust`, `lime`, `ditch`, `scree`, `spoil`, `reedMud`, `oreSilt`, `lakeBed`, `canal`.
+
 ## The colours of crops, stubble, gardens and groves for the ground and for what grows on it
 
 `createFieldPaint` of `geometry/land/land-paint-fields.js` ([Parts](part.md)). The colours of a land's worked ground, laid over the plain's: each parcel by its use with a cast of its own, and the canals between the parcels. A part of `land-painter.js`, for the ground of a dry land and of a green one alike; the ground's shader and the crops that stand on it take the same uses.
@@ -569,6 +634,18 @@ paint(ground, 1); // now the gold of ripe grain; crop() says how thick it stands
 ```
 
 **Gives back:** `paint` lays the parcel's colour over `rgb`, `share` of the way, and its canals; `crop` says how much of the ground's tussocks its crop stands as.
+
+## The colours of meadows, heath, bog and the floor of woods on a land's ground
+
+`GREEN_LAND_TONES` of `geometry/land/land-paint-green.js` ([Parts](part.md)). The ground of a green land, by what its height function noted of each place: meadow and heath, woods and the dark floor of conifers, bogs, snow and glaciers on its mountains, reed beds, worked fields and a gravel shore. It writes the same covers as a dry land's, so both are drawn by one ground. A part of `land-painter.js`.
+
+```js
+import { GREEN_LAND_TONES } from 'roamwright/geometry/land/land-paint-green.js';
+
+const meadow = GREEN_LAND_TONES.meadow; // 0 to 255
+```
+
+**In `GREEN_LAND_TONES`:** `meadow`, `grass`, `heath`, `dryTurf`, `forest`, `needles`, `swale`, `reedBed`, `dirt`, `quarry`, `spoil`, `shoreMud`, `sand`, `shoreGravel`, `bed`, `seaBed`, `rock`, `scree`, `freshScree`.
 
 ## The country round a land running on to the horizon as the land's own ground does
 
@@ -625,6 +702,20 @@ readers.heightAt(100, 60); // 1
 ```
 
 **Gives back:** `heightAt` is the ground feet meet, `meshHeightAt` the triangles of its finest mesh alone. `sunkAt` says how many metres that mesh is drawn lower at point k, under finer ground or a cliff's face, at a level of detail. `ditchStrips` is the finer ground in pieces, for its meshes. `cliffMounds` lists the mounds that have a cliff side, and `layMoundFaces` lays their faces, on the page or in a worker. `coverAt` writes what covers a place (sand, scrub, hardpan, town), 0 to 1 each, `moundAt` how far it is a dead city's heap, `waterDepthAt` the metres of water over it, down to -2 where it stands clear, and `colourAt` its colour in sRGB bytes.
+
+## The ground cracked open round a blow, an impact or an earthquake
+
+`groundCrackArrays` of `geometry/land/ground-cracks.js` ([Parts](part.md)). The ground rent by cracks running out from a point (`groundCrackArrays`): each crack a walk outward that wanders and now and then forks, laid on the ground as a dark gash between two pale, lifted lips. Along each vertex run its metres from the point and its place across the crack (0 in the gash, 1 at a lip), so the material can draw the crack only as far as it has split and glow in its gash. Worker-safe.
+
+```js
+import { groundCrackArrays } from 'roamwright/geometry/land/ground-cracks.js';
+import { groundAt } from 'roamwright/geometry/towns/city-footing.js';
+import { mulberry32 } from 'roamwright/math/numbers/random.js';
+
+const cracks = groundCrackArrays({ centre: { x: 4, z: 2 }, ground: groundAt, random: mulberry32(3), reach: [4, 9] });
+```
+
+**Gives back:** Three vertices a triangle (`position` and `color` with three numbers each, `crack` with two), wound to face up.
 
 ## The ragged outline of a reef, a tel or a butte, by its bearing
 
@@ -694,6 +785,20 @@ const random = mulberry32(7),
   shards = strewShards({ count: 200, reach: [4, 5], random, tint: () => [0.4, 0.38, 0.33] });
 ```
 
+## The tracks of something dragged through the dust: a body, a boat, a log
+
+`groundFurrowArrays` of `geometry/land/ground-furrows.js` ([Parts](part.md)). Furrows scraped through the dust on the ground by something dragged along it (`groundFurrowArrays`): the twin tracks of a body's heels, a keel hauled up a beach, the runners of a sledge. Each furrow is a groove cut through to the ground beneath, between two low lips of the dust it pushed aside, laid along a path on the ground and broken now and then where what was dragged lifted or rolled. Its lips and groove are shaped across it, so they catch the light as low relief. Worker-safe.
+
+```js
+import { groundFurrowArrays } from 'roamwright/geometry/land/ground-furrows.js';
+import { groundAt } from 'roamwright/geometry/towns/city-footing.js';
+import { mulberry32 } from 'roamwright/math/numbers/random.js';
+
+const tracks = groundFurrowArrays({ path: [[0, 0], [3, 1], [7, 0]], ground: groundAt, random: mulberry32(6) });
+```
+
+**Gives back:** Three vertices a triangle, three numbers each, wound to face up.
+
 ## The two sides of a gully, a riverbank, a low ridge beside a road, a line that is not ruled
 
 `besideLine` of `geometry/land/heaped-ridges.js` ([Parts](part.md)). Rises that earth or sand has been left in along a line, given as rows of points (geometry/land/earth-forms.js lays them): a line that wanders off the straight, a line drawn beside another, and a ridge that comes up out of the plain, rises and falls, and dies into it at both its ends.
@@ -721,14 +826,3 @@ growth.cover([wood], 120, 40); // 1 in the wood, 0 out of it
 ```
 
 **Gives back:** `layOut` takes a land's data and holds growth back from what stands there; `cover` says how far a place lies in one of some zones, 0 to 1.
-
-## Public, without an example yet
-
-- `geometry/land/grid-gather.js`: A light version of a geometry, with an index or without, for a beast seen from far off: each point moved to the middle of the points in its cell of a grid, and the triangles that close up on that dropped.
-- `geometry/land/ground-cracks.js`: The ground rent by cracks running out from a point (`groundCrackArrays`): each crack a walk outward that wanders and now and then forks, laid on the ground as a dark gash between two pale, lifted lips.
-- `geometry/land/ground-drape.js`: Ground-drape patch geometry and loose surface debris scatter: draped elliptical discs conforming to any height field with feathered ragged edges, trodden rim banking, per-vertex surface look attributes (`aLook`), scattered cobbles/pebbles and droppings, and faceted pebble geometry.
-- `geometry/land/ground-furrows.js`: Furrows scraped through the dust on the ground by something dragged along it (`groundFurrowArrays`): the twin tracks of a body's heels, a keel hauled up a beach, the runners of a sledge.
-- `geometry/land/land-edge-height.js`: How high the country past a land's edge lies as it is drawn: in which triangle of its grid (`landEdgeGrid`) a place falls, and the height there.
-- `geometry/land/land-paint-dry.js`: The ground of a dry land, by what its height function noted of each place: stony plain in gravel terraces and salt pans, scrub, sand, a dry basin's floor, desert waste, trodden towns, worked fields and beaches.
-- `geometry/land/land-paint-green.js`: The ground of a green land, by what its height function noted of each place: meadow and heath, woods and the dark floor of conifers, bogs, snow and glaciers on its mountains, reed beds, worked fields and a gravel shore.
-- `geometry/land/land-paint-slope.js`: What a slope makes of a land's ground once its heights are finished: bare rock on steep ground, broken rock under a mountain's faces, old snow in its gullies, ice that lies on over a slope, and the crumbled brick a mound is heaped of.

@@ -3,7 +3,12 @@
  * of glowing tubes, an awning or a shutter; and the light all that throws on the pavement by night. What a sign says and what stands
  * behind the panes are one trade (`shop-trades.js`). Worker-safe.
  *
+ * ```js
+ * const { units } = divideShops({ dress: { seed: 4, has: { awnings: true } }, chance: () => 0.4, trades: [] }, 14, 0); // along a front of 14 m
+ * ```
+ *
  * @level part
+ * @need shops along a street of today, with lit signs, panes and awnings
  * @module
  */
 

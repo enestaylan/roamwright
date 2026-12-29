@@ -1,7 +1,16 @@
 /**
  * Articulated footing across a rolling sill.
  *
+ * ```js
+ * const shore = new THREE.Matrix4().makeRotationY(Math.PI).setPosition(7, 1.9, 9),
+ *   ship = new THREE.Matrix4().makeRotationY(Math.PI / 2).setPosition(-2, 1.18, 0);
+ * const look = { h: 1, w: 1, skin: 0xb98f6e, hair: 0x2a2018, c1: 0x445566, c2: 0x332211, garb: 'tunic', grip: true };
+ * const [far, near] = [0, 1].map(level => buildBody(look, 7, level)).map(body => ({ ...body, geo: geometryOf(body.parts) }));
+ * const pose = bindGangwayPassenger(assembleFigure(look, 'human', near, far), createMovingGangway({ shore, shoe: ship, length: 4 }));
+ * ```
+ *
  * @level whole
+ * @need somebody who steps from a rocking boat onto the quay
  * @module
  */
 import * as THREE from 'three';

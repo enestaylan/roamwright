@@ -1,7 +1,13 @@
 /**
  * What a bird is told to do, laid over how it bears itself (bird-bearing.js): it pecks about, settles on its belly, swims, strikes, turns its head to a point,
  * calls, flies, and falls dead on its side. It goes from one to another by itself.
+ *
+ * ```js
+ * const raven = { ...createBirdFigure({ kind: 'raven', height: 0.6, material }), seed: 0.3, ...birdActsState() };
+ * ```
+ *
  * @level part
+ * @need to tell a bird to fly, swim, peck, strike or look at somebody
  * @module
  */
 import { cycleDelta } from '../../math/numbers/periodic.js';

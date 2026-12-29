@@ -4,7 +4,16 @@
  * water sky reflections, cloud ambient, and particles evaluate the exact same radiance so distant
  * land melts into the sky behind it without horizon seams on any land or hour.
  *
+ * ```js
+ * const { dayZen: zenith, dayHor: horizon } = resolveSkyPalette();
+ * const haze = sampleAtmosphereHorizon(0, -1, {
+ *   ...{ sunDir: new THREE.Vector3(0.6, 0.7, 0.3), sunCol: new THREE.Color(1, 0.95, 0.85), zenith, horizon },
+ *   ...{ day: 1, low: 0, dusk: 0 },
+ * }, new THREE.Color());
+ * ```
+ *
  * @level matter
+ * @need the colour of the sky at the horizon, for water or haze
  * @module
  */
 

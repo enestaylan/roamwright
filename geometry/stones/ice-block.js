@@ -3,7 +3,12 @@
  * snow on what faces up; and what gathers at the foot of a large one, crumbs that fell from it and snow blown into its lee. Pure
  * arithmetic, worker-safe.
  *
+ * ```js
+ * const { position } = iceBody(2, 0.3); // two metres large, one metre as it is told
+ * ```
+ *
  * @level part
+ * @need blocks of ice fallen from a glacier, with snow blown up behind them
  * @module
  */
 

@@ -2,7 +2,14 @@
  * Scene flash controller: short-lived exposure pulse, glare/bloom boost, and optional world-space
  * point-light spill for scripted impacts, lightning, or sudden shadow dips.
  *
+ * ```js
+ * const flash = createSceneFlash({ renderer });
+ * flash.trigger(0xffcc88, 0.5);
+ * flash.update(dt);
+ * ```
+ *
  * @level world
+ * @need lightning or a blow that lights up a film's scene for a moment
  * @module
  */
 

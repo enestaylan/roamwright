@@ -23,8 +23,9 @@ import { paintedLine } from './painted-line.js';
 import { writeShared } from './shared-corners.js';
 import { STEEL, metalBench } from './sheet-metal.js';
 import { timber } from './timber.js';
-import { turned } from './turned.js';
+import { strokesOf } from './stroke-letters.js';
 import { sidesFor } from '../meshes/round-sides.js';
+import { turned } from './turned.js';
 
 const PLAIN = { ease: 0, step: Infinity, end: 1 };
 
@@ -41,10 +42,11 @@ export const menuBoard = definePart(
     head: [0xe0b04a], // of the titles, and of the prices
     frame: [0x3c3f42],
     pictures: [0.35, 0, 1], // the share of them with a picture in place of half the lines
+    says: [null], // for each panel its rows, `'A HEADING'` or `['Flat white', '165']`; null, lines that stand for them
     dishes: [[0xb5642f, 0x7a9a4a, 0xd9b36a, 0x8a3f2a]],
   },
   (into, own) => {
-    const { panels, each, high, lit, face, ink, head, frame, pictures, dishes, detail, seed } = own,
+    const { panels, each, high, lit, face, ink, head, frame, pictures, says, dishes, detail, seed } = own,
       wide = panels * each,
       chance = mulberry32(seed),
       joints = [];
@@ -72,6 +74,10 @@ export const menuBoard = definePart(
           broad = each - 0.12;
         joints.push(standAt(own, [left + broad / 2, high / 2, 0.04], broad, undefined, { high }));
         if (detail > 1) continue;
+        if (says) {
+          writeRows(builder, says[i] ?? [], { left, broad, high, over, white, gold });
+          continue;
+        }
         stroke(left, high - 0.08, broad * (0.35 + 0.25 * chance()), 0.034, gold);
         const shown = chance() < pictures,
           lines = Math.max(1, Math.floor((high * (shown ? 0.5 : 1) - 0.18) / 0.055));
@@ -104,6 +110,34 @@ export const menuBoard = definePart(
     return { panels: joints };
   },
 );
+
+// The rows of one panel, each heading over what is under it, prices at the right.
+function writeRows(builder, rows, { left, broad, high, over, white, gold }) {
+  const each =
+      (high - 0.05) /
+      Math.max(
+        1,
+        rows.reduce((sum, row) => sum + (typeof row === 'string' ? 1.5 : 1), 0),
+      ),
+    write = (text, tall, color, from) => {
+      const { strokes, wide } = strokesOf(text),
+        size = Math.min(tall, (broad * 0.74) / Math.max(wide, 0.1)),
+        x = from === 'right' ? left + broad - wide * size : left;
+      for (const points of strokes)
+        paintedLine(builder, points.map(([u, v]) => [x + u * size, y + v * size]), { wide: size * 0.15, closed: points.closed, over }, color); // prettier-ignore
+    };
+  let y = high - 0.03;
+  for (const row of rows) {
+    const isHeading = typeof row === 'string',
+      size = Math.min(isHeading ? each : each * 0.62, 0.045);
+    y -= isHeading ? each * 1.5 : each;
+    if (isHeading) write(row, size, gold);
+    else {
+      write(row[0], size, white);
+      if (row[1]) write(row[1], size, white, 'right');
+    }
+  }
+}
 
 /** Posts with a band or a rope between them, along a line told in points. Joints: `posts`. */
 export const queueRail = definePart(

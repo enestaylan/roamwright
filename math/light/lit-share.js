@@ -2,7 +2,12 @@
  * The share of a town's lit windows that are lit at an hour: more as dusk deepens, fewer once the town sleeps (from about half past
  * ten to two in the morning, down to under half), a few more again before dawn, when the early risers light theirs.
  *
+ * ```js
+ * const share = litShare(1, 2 / 24); // by night, at two in the morning
+ * ```
+ *
  * @level part
+ * @need the windows of a town to go dark one by one as people go to bed
  * @module
  */
 

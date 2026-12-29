@@ -2,7 +2,17 @@
  * Lays a texture over any shape by metres and not by its own coordinates, so that stones and planks keep their size, with relief and
  * dust at its foot.
  *
+ * ```js
+ * const stone = createProjectedMaterial({ roughness: 0.92 }, {
+ *   cacheKey: 'my-stone',
+ *   uniforms: { grain: { value: texture } },
+ *   declarations: projectedVaryings + '\nuniform sampler2D grain;',
+ *   color: triplanarColor({ texture: 'grain', scale: '0.5', gain: '1.0', height: '0.0' }),
+ * });
+ * ```
+ *
  * @level matter
+ * @need stone or planks laid over any shape at their true size
  * @module
  */
 

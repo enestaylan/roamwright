@@ -3,7 +3,13 @@
  * the standard-bearer's posed right fist while standing or riding, and toppled flat onto sloped
  * terrain when the bearer falls.
  *
+ * ```js
+ * const { kitNew, kitAt } = createHouseKit({ shapes: createUnitShapes() });
+ * const standards = createTroopStandards({ kitNew, kitAt, kitInstanced: () => [], propStandard() {}, standardOf: () => [0x6e2824, 0xd4c298] });
+ * ```
+ *
  * @level place
+ * @need flags and standards carried at the head of a marching troop
  * @module
  */
 

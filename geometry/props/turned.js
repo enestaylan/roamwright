@@ -2,7 +2,12 @@
  * What is made round: thrown on a wheel, turned on a lathe, blown, beaten, put together from staves. Each from a profile,
  * the outline of its side from the foot to the rim; and the bent rod of a handle.
  *
+ * ```js
+ * const wall = hollow([[0.1, 0, 0.8], [0.18, 0.15, 1], [0.12, 0.32, 1]], 0.01); // up the outside and down within
+ * ```
+ *
  * @level matter
+ * @need a jar, a bowl, a barrel or a table leg from its outline
  * @module
  */
 import { Matrix4 } from 'three';

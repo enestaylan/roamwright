@@ -1,7 +1,12 @@
 /**
  * The triangles of shapes built of four-cornered faces only.
  *
+ * ```js
+ * const index = quadIndices(2); // of two faces with four corners each
+ * ```
+ *
  * @level matter
+ * @need walls and boxes that take a third less of the graphics card's memory
  * @module
  */
 

@@ -2,7 +2,12 @@
  * Sine and cosine by a short series, for work done for thousands of things a frame: within 0.000005 of `Math.sin` and `Math.cos`, at a
  * fraction of their time. Angles are in whole turns (1 is once round), which is what a wave's phase mostly is already.
  *
+ * ```js
+ * const lift = sinTurn(seconds * 0.5); // half a turn a second
+ * ```
+ *
  * @level matter
+ * @need sine and cosine for thousands of beasts or leaves each frame
  * @module
  */
 

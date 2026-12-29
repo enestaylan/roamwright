@@ -2,7 +2,13 @@
  * Organic troop formations, staggered march timing, and line-on-line melee offsets. Pure scalar math with zero Three.js dependencies
  * and zero per-frame allocations (all callers pass a reusable output record).
  *
+ * ```js
+ * const place = { x: 0, z: 0 };
+ * formationSlot(17, 120, 12, 0.9, 1.1, 0.4, mulberry32(4), place);
+ * ```
+ *
  * @level place
+ * @need soldiers in ranks and files that are not a chessboard
  * @module
  */
 
