@@ -71,7 +71,7 @@ const STANDING = [
   ...[
     [91.8, -109.4],
     [73.6, -86.2],
-    [100.6, -162.4],
+    [98.15, -179.8],
   ].map(([x, z], i) => ({ kind: 'coil', isFlat: true, x, z, radius: 0.42, turns: 5, thick: 0.03, colour: 0x1d1f1e, ...wrap(i * 2) })),
   ...readMapLine(LIDS).map(([x, z], i) => ({ kind: 'lid', isFlat: true, x, z, ...wrap(TILT + i) })),
   ...readMapLine(GULLIES).map(([x, z]) => ({ kind: 'gully', isFlat: true, x, z, ...wrap(TILT) })),
