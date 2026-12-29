@@ -39,6 +39,8 @@ export const crowdView = () => ({
   castWithinSq: Infinity,
   pressFromSq: Infinity,
   massFromSq: Infinity,
+  met: 0, // how many near ones the camera has before it,
+  awaited: 0, // and how many of them have no body of their own yet
   standIns: true, // whether one who is near, and whose own body is not made yet, stands there in the body all have from afar
 });
 
@@ -60,7 +62,7 @@ export function remoteEdge(view) {
  * @param {object} batches The crowd's draws (`createCrowdBatches`).
  * @param {ReturnType<typeof crowdView>} view What the frame knows; read at each call.
  * @returns {(member: object, variant: object, press: number, casts: boolean, distanceSquared: number, inCamera: boolean) => object} The
- *   batch, or null for one who is not to be seen yet. It settles `member.lod` and `member.remote`, and asks for the near look of one who comes close.
+ *   batch, or null for one who is not to be seen yet. It settles `member.lod` and `member.remote`, counts who is `met` and who of them is `awaited` in the view, and asks for the near look of one who comes close.
  */
 export function createTierChoice(batches, view) {
   return function batchOf(member, variant, press, casts, distanceSquared, inCamera) {
@@ -86,6 +88,10 @@ export function createTierChoice(batches, view) {
     }
     if (!batch) {
       member.lod = view.maxLod ? Math.min(view.maxLod, crowdTier(distanceSquared * view.detailInvSq, member.lod, view.lens)) : 0;
+      if (inCamera && member.lod) {
+        view.met++;
+        if (!variant.lod) view.awaited++;
+      }
       if (!variant.lod) {
         if (view.maxLod && inCamera && (member.lod || distanceSquared < (LOOK_AHEAD * view.lens * view.detailMore) ** 2))
           batches.wantLook(variant, distanceSquared);

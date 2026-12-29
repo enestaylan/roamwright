@@ -148,7 +148,7 @@ await createWorld({
 });
 ```
 
-A world that goes on raising houses frame by frame, near ones first, tells how much of them stands, in words of its own. The title stays until all of it does, ten seconds at most, and its bar goes on meanwhile:
+A world that goes on raising houses frame by frame, near ones first, tells how much of them stands, in words of its own. The title stays until all of it does, and its bar goes on meanwhile; it goes too if nothing more comes to stand for twenty seconds:
 
 ```js
 let near = 40; // houses still to be raised
@@ -157,6 +157,8 @@ await createWorld({
   onFrame: (_, world) => world.tellRaised({ 'Raising the houses': 1 - Math.max(0, --near) / 40 }),
 });
 ```
+
+Whoever is near in the first view stands there before the title goes. The engine sees to it for the `people` of the world. People of another kind tell of themselves: `raised()` of `createStreetLife` gives `{ all, inSight }`, and `tellRaised` takes that in the place of a number. The title waits for what is `inSight`; the others come while the visitor is already there, and the canvas has `data-settled="true"` once all of them have.
 
 The words of the engine's own steps are the world's `words`, the names of `WORLD_WORDS`: `words: { build: 'Building the town' }`. If the world cannot be made, the bar says so and a button loads the page again.
 

@@ -83,7 +83,7 @@ export function sendAheadForPeople(workers, { crowds = {}, createCrowds, kinds }
  *   cats and dogs of the place, each with places of its own (`restingBeast`, motion/herds/crowd-beasts.js): asleep on a lawn, on a wall, or going from one to the next. A worker of the world's
  *   own that does `'herd poses'` (`herdWork`, rendering/animals/animal-herd-cast.js) makes them; else the page does.
  * @returns {{ people: object[], movers: object[], crowds: object, ready: Promise<void>, whole: Promise<void>, update: (seconds: number, lightDir: object, hour?: number, wind?: object) => void, follow: (level: {
- *   crowd: number, detail: number }) => void }} `ready` is kept once they stand, those near only as their own
+ *   crowd: number, detail: number }) => void, raised: () => { all: number, inSight: number } }} `raised`, how much of them stands, for the title of the world; `ready` is kept once they stand, those near only as their own
  *   bodies come from the workers, the nearest first, and `whole` once all have: until `ready` `update` does nothing; by its hour of the day most of
  *   those along the roads go in at night, and those of the list stay. `follow` takes a level of
  *   `createWorldQuality`: the share of the people shown, and how far out they keep their detail.
@@ -205,7 +205,15 @@ export function standWorldPeople({
     }
     stand = true;
   }
+  /** How much of `all` have a body of their own, and how much of whoever is near before the camera, 0 to 1. */
+  function raised() {
+    if (!stand || !frame) return { all: 0, inSight: 0 };
+    const worn = crowds.batches.batches.variants.filter(variant => variant?.size),
+      own = worn.filter(({ lod }) => lod).length;
+    return { all: worn.length ? own / worn.length : 1, inSight: crowds.inSight?.() ?? 1 };
+  }
   return {
+    raised,
     people: everybody(),
     movers: moved,
     crowds,
@@ -224,10 +232,12 @@ export function standWorldPeople({
       const gone = Math.abs(hour - (hourWas ?? hour));
       isTurned = Math.min(gone, 24 - gone) > TURNED * seconds;
       hourWas = hour;
-      const { x: eyeX, z: eyeZ } = camera.position;
       // (nobody is moved where nobody is drawn; once one comes near, they are as the hour has them)
       for (const mover of moved)
-        if (Math.hypot(mover.middle.x - eyeX, mover.middle.z - eyeZ) < mover.reach + (mover.seen ?? SEEN_WITHIN) + AHEAD)
+        if (
+          Math.hypot(mover.middle.x - camera.position.x, mover.middle.z - camera.position.z) <
+          mover.reach + (mover.seen ?? SEEN_WITHIN) + AHEAD
+        )
           mover.update(Math.min(seconds, LONGEST), hour);
       updater.updateCrowds();
       if (everyoneCame && !crowds.batches.looksWanted?.()) everyoneCame = everyoneCame();

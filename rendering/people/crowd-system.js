@@ -88,7 +88,7 @@ import { createFigureAssembler } from './figure-skeleton.js';
  * @param {Function} [config.createFarMaterial] Makes the material of those too far off for bones of their own, forwarded to `createCrowdBatches`.
  * @param {object | null} [config.nearHeads=null] Gives the few nearest the eye the head a known person has: `createMaterials` and `order`, and `count`,
  *   `whole` and `within` if others than usual are wanted (`createCrowdHeads`); everybody within `whole` metres while `getDetailScale` is over 1. Left out, everybody keeps their body's plain one.
- * @returns {object} Crowd system handle with `crowds`, `addCrowd`, `batches`, `poseTexture`, `herdSkins`, `herdRenderer`, `streetBeasts`, `beastsAbout`, `beastsLed`, `beastsAtRest`, `alarms`, `visibility`, `crowdPose`, `build`, `heads`, `createUpdater`, `updater`, `updateCrowds`, `orderLooksAround`, and `dispose`.
+ * @returns {object} Crowd system handle with `crowds`, `addCrowd`, `batches`, `poseTexture`, `herdSkins`, `herdRenderer`, `streetBeasts`, `beastsAbout`, `beastsLed`, `beastsAtRest`, `alarms`, `visibility`, `crowdPose`, `build`, `heads`, `createUpdater`, `updater`, `updateCrowds`, `inSight` (the share of those near before the camera in the last frame who stood there as themselves, 0 to 1), `orderLooksAround`, and `dispose`.
  */
 export function createCrowdSystem({
   scene,
@@ -253,6 +253,8 @@ export function createCrowdSystem({
     if (activeUpdater) activeUpdater.orderLooksAround(land, x, z);
   }
 
+  const inSight = () => activeUpdater?.inSight() ?? 1;
+
   function dispose() {
     heads?.dispose();
     things.dispose();
@@ -283,6 +285,7 @@ export function createCrowdSystem({
     },
     updateCrowds,
     orderLooksAround,
+    inSight,
     dispose,
   };
 }

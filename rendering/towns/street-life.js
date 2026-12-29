@@ -109,11 +109,11 @@ export function addPeoples(addCrowd, figures, kindOf, told) {
  * @param {THREE.WebGLRenderer} o.renderer
  * @param {THREE.Camera} o.camera
  * @param {THREE.DirectionalLight} o.sun
- * @returns {{ folk: THREE.Group, crowd: object, walkers: object, update: (dt: number, seconds: number, night: boolean) => boolean, raised: () => number,
+ * @returns {{ folk: THREE.Group, crowd: object, walkers: object, update: (dt: number, seconds: number, night: boolean) => boolean, raised: () => { all: number, inSight: number },
  *   follow: (level: { crowd?: number, detail?: number }) => void }} `walkers.on`
  *   tells the traffic who is on a crossing. `update`, once a frame after the traffic's, moves and draws them, and is true once every one of
  *   their bodies is made and the card is ready for their heads and their dogs.
- *   `raised()`: how much of it all stands, from 0 to 1, for `world.tellRaised`.
+ *   `raised()`: how much of it `all` stands, from 0 to 1, and how much of whoever is `inSight`, for `world.tellRaised`.
  */
 export function createStreetLife({
   plan,
@@ -232,9 +232,11 @@ export function createStreetLife({
       [about, fineness] = [share, detail];
     },
     raised() {
-      if (!variants) return 0;
-      const parts = [folk.visible, dogsReady, crowd.heads?.ready ?? true, ...variants.map(variant => !variant || !!variant.lod)];
-      return parts.filter(Boolean).length / parts.length;
+      if (!variants) return { all: 0, inSight: 0 };
+      const first = [folk.visible, dogsReady, crowd.heads?.ready ?? true],
+        looks = variants.map(variant => !variant || !!variant.lod),
+        share = parts => parts.reduce((sum, part) => sum + Number(part), 0) / parts.length;
+      return { all: share([...first, ...looks]), inSight: share([...first, crowd.inSight()]) };
     },
     update(dt, seconds, night) {
       clock = seconds;
