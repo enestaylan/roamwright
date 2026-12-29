@@ -258,6 +258,10 @@ Level 5 of 6; made of: [Groups and places](place.md); goes into: [A page](page.m
 
 `createSoundscape` of `runtime/sound/soundscape.js`: [its smallest example](runtime-sound.md#sound-wind-water-a-crowd-footsteps-with-no-recordings).
 
+## The edges of shadows not to crawl while I walk or the sun turns
+
+`createShadowSnap` of `rendering/shadows/shadow-alignment.js`: [its smallest example](rendering-shadows.md#the-edges-of-shadows-not-to-crawl-while-i-walk-or-the-sun-turns).
+
 ## The films of a world to be found by walking up to them
 
 `createStoryGuide` of `rendering/marks/story-guide.js`: [its smallest example](rendering-marks.md#the-films-of-a-world-to-be-found-by-walking-up-to-them).

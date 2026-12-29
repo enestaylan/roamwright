@@ -678,6 +678,10 @@ Level 1 of 6; goes into: [Parts](part.md). [All needs](README.md).
 
 `wingsOf` of `math/plane/wings.js`: [its smallest example](math-plane.md#the-wings-of-an-outline-with-many-corners-for-a-roof-over-each).
 
+## The wood, plaster, cloth, metal and window glass of a room, all under its own light
+
+`createRoomMaterials` of `rendering/rooms/room-materials.js`: [its smallest example](rendering-rooms.md#the-wood-plaster-cloth-metal-and-window-glass-of-a-room-all-under-its-own-light).
+
 ## Thousands of still things whose places are worked out once
 
 `trackWorldMatrices` of `motion/bodies/world-matrices.js`: [its smallest example](motion-bodies.md#thousands-of-still-things-whose-places-are-worked-out-once).

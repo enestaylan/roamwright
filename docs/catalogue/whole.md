@@ -118,6 +118,10 @@ Level 3 of 6; made of: [Parts](part.md); goes into: [Groups and places](place.md
 
 `SIX_HANDED` of `geometry/animals/limbed-builds.js`: [its smallest example](geometry-animals.md#a-four-legged-hunter-or-a-six-handed-climber-to-make-a-monster-from).
 
+## A gangway from the quay to a ship that rolls
+
+`createMovingGangway` of `rendering/ships/moving-gangway.js`: [its smallest example](rendering-ships.md#a-gangway-from-the-quay-to-a-ship-that-rolls).
+
 ## A giant shape seen for a moment in a storm of dust, with the ground cracking and glowing before it
 
 `createStormShape` of `rendering/world/storm-shape.js`: [its smallest example](rendering-world.md#a-giant-shape-seen-for-a-moment-in-a-storm-of-dust-with-the-ground-cracking-and-glowing-before-it).
@@ -189,6 +193,10 @@ Level 3 of 6; made of: [Parts](part.md); goes into: [Groups and places](place.md
 ## A kind of tree, stump or mushroom of my own, or one of the engine's on open ground
 
 `standGrown` of `geometry/props/growth-kinds.js`: [its smallest example](geometry-props-g-l.md#a-kind-of-tree-stump-or-mushroom-of-my-own-or-one-of-the-engines-on-open-ground).
+
+## A lantern on a wall with its light on the ground, a still pool, a small flame
+
+`addLightPool` of `rendering/towns/ruins-fittings.js`: [its smallest example](rendering-towns.md#a-lantern-on-a-wall-with-its-light-on-the-ground-a-still-pool-a-small-flame).
 
 ## A long tent of worn cloth over bent poles or whale ribs
 
@@ -313,6 +321,10 @@ Level 3 of 6; made of: [Parts](part.md); goes into: [Groups and places](place.md
 ## A statue of somebody or of a beast, in bronze, marble or stone, on its base with words
 
 `createStatue` of `rendering/people/statue.js`: [its smallest example](rendering-people.md#a-statue-of-somebody-or-of-a-beast-in-bronze-marble-or-stone-on-its-base-with-words).
+
+## A statue or a jar that breaks with dust and noise where the pieces land
+
+`createDustyBreaking` of `rendering/props/breaking-dust.js`: [its smallest example](rendering-props.md#a-statue-or-a-jar-that-breaks-with-dust-and-noise-where-the-pieces-land).
 
 ## A stepped tower with a mast in a town of today
 

@@ -76,6 +76,19 @@ const day = createDayCycle({ scene, camera });
 - `rendering/sky/fire-glow.js`: The glow of a great fire under the horizon: a light from its side of the sky that wavers as a fire does, and the red of it on the sky.
 - `rendering/sky/own-sky.js`: A space's own sky laid over the hour's (an otherworld's grey air, golden glare or green deep): `createDayCycle` reads it from a space's `env.sky` and blends each colour it names in by its share, so the hour still turns the light under it.
 
+## A heavy cloud that hangs over one mountain or one town
+
+`createCloudBank` of `rendering/sky/cloud-bank.js` ([Parts](part.md)). A heavy bank of cloud standing over one place: soft billows drawn as quads turned to the viewer (so no sheet is ever seen edge on), each a round mass torn at its rim by drifting noise, dark along the bank's underside and paler over its heaped top, lit from sky and sun by day or night, and thinned near the eye so a flight into it fogs over rather than filling the screen with one flat billow. One instanced draw, no texture.
+
+```js
+import { createCloudBank } from 'roamwright/rendering/sky/cloud-bank.js';
+
+const bank = createCloudBank({ parent: scene, count: 60, radius: 120, depth: 40, base: 160 });
+bank.update(seconds, 1); // and how much of the day there is
+```
+
+**Gives back:** `update(time, day)` each frame (no allocation): the drift of its rims and its light for the day's share of noon (`day` 0 night, 1 day); `setStrength(0..1)` raises or drops it at once. **Ends:** `dispose()`.
+
 ## A huge moon low over the land, or one that comes up out of the dark
 
 `createHungMoon` of `rendering/sky/hung-moon.js` ([Parts](part.md)). A moon hung in a scene, far too near: a pale disc with its darker seas, and rings of light about it. It is no body of the sky, as `createSkyBodies`' are, but a thing with a place, a size and a height, for the night a spell pulls it down over the hills, or for a painted heaven.
@@ -104,6 +117,19 @@ update(seconds);
 ```
 
 **Gives back:** The light, and what moves it, to be called each frame.
+
+## A sandstorm or a blizzard that comes over the horizon like a wall
+
+`createStormWall` of `rendering/sky/storm-wall.js` ([Parts](part.md)). Animated layered storm wall effect (sandstorm, dust wall, or blizzard curtain): concentric curved sheets displaced downwind and torn by multi-scale drifting tiling noise, lit from sky and sun by day or night, with an inside-wall dust-density readout for atmospheric thickening.
+
+```js
+import { createStormWall } from 'roamwright/rendering/sky/storm-wall.js';
+
+const storm = createStormWall({ parent: scene, x: -700, z: -400, radius: 800, height: 260 });
+storm.update(seconds, 1);
+```
+
+**Gives back:** Storm wall handle and zero-allocation per-frame updater returning inside-wall density in `[0, 1]` (`strength`, 0 to 1, is eased towards over about fifty updates; a wall eased to nothing is not drawn); `setStrength` sets the strength at once (a wall that stands or is gone in another moment of a story, not one that rises or falls before the eyes); `setTint` multiplies the light the wall is lit by with a linear RGB tint from the next update on (a wall that has changed its colour, as when a storm takes up a different earth), without a new program; `[1, 1, 1]`, or no argument, puts back its palette's own; `setRise` stands the wall to that share of its built `height` from the next frame on (1 as built, 2 twice as tall: a storm that towers up as it comes, eased by whoever calls it), its foot where it was. **Ends:** `dispose()`.
 
 ## A sky with clouds, a sun and far ridges
 
@@ -273,15 +299,36 @@ sunMoon(0.5, 3, 0, sun, moon); // noon of the third day: `sun` points up
 
 **Gives back:** `hour` is the share of the day that has gone, 0 to 1 from midnight; `days` the days before it; `moonTurn` turns the moon's path, radians. **Shown by:** [small-world.js](../../examples/small-world.js).
 
+## Two suns, a ringed planet or a huge moon in the sky by day
+
+`createSkyBodies` of `rendering/sky/sky-bodies.js` ([Parts](part.md)). Suns and worlds in a day's sky (`createSkyBodies`): the discs of a star sphere's bodies (`packSkyBodies`) drawn alone over whatever sky is already there, so a world can have two suns at noon, or moons by day, without giving up its own sky's light and haze. A sun adds its burning disc and halo to the sky behind it; a world covers it, lit on its side towards the first sun. Drawn at the far plane after the sky, so anything nearer hides them.
+
+```js
+import { createSkyBodies } from 'roamwright/rendering/sky/sky-bodies.js';
+
+const sky = createSkyBodies({ parent: scene, bodies: [{ direction: [0, 1, 0], size: 0.05, color: [1, 1, 1.4], glow: 1 }, { direction: [1, 0.2, 0], size: 0.08, color: [0.6, 0.3, 0.5] }] });
+```
+
+**Gives back:** `mesh`, `material`, `setBodies`, `setVeil`, `dispose`. **Ends:** `dispose()`.
+
+## Walls of dust that whirl round a place
+
+`createDustCurtain` of `rendering/sky/curtain-sheets.js` ([Parts](part.md)). Animated dust curtains: concentric rising billowing sheets (`dustCurtainGeometry`, `createDustCurtainMaterial`, `createDustCurtain`) shaded with 3D value-noise fBm, silhouette grazing fade, and directional near-side thinning.
+
+```js
+import { createDustCurtain } from 'roamwright/rendering/sky/curtain-sheets.js';
+
+const dust = createDustCurtain({ parent: scene, rings: [14], height: 12 });
+dust.update(seconds, 0.8, 0.9);
+```
+
+**Gives back:** `mesh`, `geometry`, `material`, `update`, `dispose`. **Ends:** `dispose()`.
+
 ## Public, without an example yet
 
 - `rendering/sky/atmosphere.js`: Shared atmospheric scattering and per-channel Rayleigh-like extinction model.
-- `rendering/sky/cloud-bank.js`: A heavy bank of cloud standing over one place: soft billows drawn as quads turned to the viewer (so no sheet is ever seen edge on), each a round mass torn at its rim by drifting noise, dark along the bank's underside and paler over its heaped top, lit from sky and sun by day or night, and thinned near the eye so a flight into it fogs over rather than filling the screen with one flat billow.
-- `rendering/sky/curtain-sheets.js`: Animated dust curtains: concentric rising billowing sheets (`dustCurtainGeometry`, `createDustCurtainMaterial`, `createDustCurtain`) shaded with 3D value-noise fBm, silhouette grazing fade, and directional near-side thinning.
 - `rendering/sky/day-cycle-defaults.js`: Default palettes and physical tuning for `createDayCycle`.
 - `rendering/sky/fog-far.js`: Fog seen from the air: how thick it may be so that the land below stays visible, and how near the far plane may be drawn once the fog hides what lies beyond.
-- `rendering/sky/sky-bodies.js`: Suns and worlds in a day's sky (`createSkyBodies`): the discs of a star sphere's bodies (`packSkyBodies`) drawn alone over whatever sky is already there, so a world can have two suns at noon, or moons by day, without giving up its own sky's light and haze.
 - `rendering/sky/star-sphere.js`: A sky of strange stars (`createStarSphere`): a sphere drawn round the viewer behind everything, with stars in two sizes, glowing swirls of nebula, and optional suns and worlds drawn as discs in the same pass (no mesh per body): the night of an alien world, a void between worlds, the sky seen through a hole in a warren.
 - `rendering/sky/storm-silhouette.js`: A shape looming in a storm (`createStormSilhouetteMaterial`): the shape drawn as darker dust where it stands, torn by the dust blowing across it, its grazing edges and its feet lost in the air.
-- `rendering/sky/storm-wall.js`: Animated layered storm wall effect (sandstorm, dust wall, or blizzard curtain): concentric curved sheets displaced downwind and torn by multi-scale drifting tiling noise, lit from sky and sun by day or night, with an inside-wall dust-density readout for atmospheric thickening.
 - `rendering/sky/twilight.js`: The sky between sunset and night, reckoned by how deep the sun has sunk: civil twilight to 6° under the horizon, nautical to 12°, astronomical to 18°.

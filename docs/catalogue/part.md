@@ -418,6 +418,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 `grownColumn` of `geometry/props/crystal-parts.js`: [its smallest example](geometry-props-a-f.md#a-column-of-salt-ice-or-dripstone-in-a-cave).
 
+## A column that crumbles to rubble where it stands
+
+`createCrumble` of `rendering/props/crumble.js`: [its smallest example](rendering-props.md#a-column-that-crumbles-to-rubble-where-it-stands).
+
 ## A comet's tail, a falling star's trail, or a haze about the moon
 
 `createSkyWisps` of `rendering/sky/sky-wisps.js`: [its smallest example](rendering-sky.md#a-comets-tail-a-falling-stars-trail-or-a-haze-about-the-moon).
@@ -862,6 +866,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 `comber` of `geometry/land/comber.js`: [its smallest example](geometry-land-a-f.md#a-great-wave-that-rises-out-of-a-sea-or-a-lake-a-flood-a-tidal-bore-a-spirit-of-the-water).
 
+## A green lake, a brook and another land's sea from the one water I have
+
+`tintedWater` of `rendering/water/water-variants.js`: [its smallest example](rendering-water.md#a-green-lake-a-brook-and-another-lands-sea-from-the-one-water-i-have).
+
 ## A green wall of living plants, in a hall or on a house
 
 `plantWall` of `geometry/props/plant-wall.js`: [its smallest example](geometry-props-m-r.md#a-green-wall-of-living-plants-in-a-hall-or-on-a-house).
@@ -949,6 +957,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 ## A hearth for the middle of a hall
 
 `buildLonghouseHearth` of `geometry/towns/longhouse-hearth.js`: [its smallest example](geometry-towns-g-l.md#a-hearth-for-the-middle-of-a-hall).
+
+## A heavy cloud that hangs over one mountain or one town
+
+`createCloudBank` of `rendering/sky/cloud-bank.js`: [its smallest example](rendering-sky.md#a-heavy-cloud-that-hangs-over-one-mountain-or-one-town).
 
 ## A hedge, a green wall or a heap of leaves that costs less from afar
 
@@ -1610,6 +1622,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 `beamRoof` of `geometry/towns/shed-parts.js`: [its smallest example](geometry-towns-s-z.md#a-roof-of-boards-over-an-open-shed-or-a-hall-with-no-ceiling-its-rafters-seen-from-within).
 
+## A roof or a wall that falls in, beam by beam and stone by stone
+
+`createLoosePieces` of `rendering/props/loose-pieces.js`: [its smallest example](rendering-props.md#a-roof-or-a-wall-that-falls-in-beam-by-beam-and-stone-by-stone).
+
 ## A roof over a door or an entrance: a flat, folded, arched or glass canopy, on posts or hung from the wall
 
 `entranceCanopy` of `geometry/props/canopy-parts.js`: [its smallest example](geometry-props-a-f.md#a-roof-over-a-door-or-an-entrance-a-flat-folded-arched-or-glass-canopy-on-posts-or-hung-from-the-wall).
@@ -1681,6 +1697,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 ## A saddle of shell or horn for a mount of my own
 
 `shellPad` of `geometry/animals/shell-saddle.js`: [its smallest example](geometry-animals.md#a-saddle-of-shell-or-horn-for-a-mount-of-my-own).
+
+## A sandstorm or a blizzard that comes over the horizon like a wall
+
+`createStormWall` of `rendering/sky/storm-wall.js`: [its smallest example](rendering-sky.md#a-sandstorm-or-a-blizzard-that-comes-over-the-horizon-like-a-wall).
 
 ## A scarecrow or an effigy on its stake, or a field of bound figures seen from far off
 
@@ -2194,6 +2214,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 `lidBin` of `geometry/props/cleaning-parts.js`: [its smallest example](geometry-props-a-f.md#a-waste-bin-with-a-lid-or-a-bag-a-wet-floor-sign-a-mop-and-bucket).
 
+## A waterfall in a river, with its white water, wet rock and mist
+
+`createWaterfalls` of `rendering/water/falling-water.js`: [its smallest example](rendering-water.md#a-waterfall-in-a-river-with-its-white-water-wet-rock-and-mist).
+
 ## A waterskin or a wineskin lying in a camp, in a boat or on a saddle, full or empty
 
 `waterskin` of `geometry/props/waterskin-part.js`: [its smallest example](geometry-props-s-z.md#a-waterskin-or-a-wineskin-lying-in-a-camp-in-a-boat-or-on-a-saddle-full-or-empty).
@@ -2629,6 +2653,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 ## Farmland parted into fields, each put to its use, with its yards and tracks
 
 `createFieldSurvey` of `geometry/towns/field-survey.js`: [its smallest example](geometry-towns-a-f.md#farmland-parted-into-fields-each-put-to-its-use-with-its-yards-and-tracks).
+
+## Feet, wheels and table legs that seem to float over the ground
+
+`createFootShadows` of `rendering/shadows/contact-shadows.js`: [its smallest example](rendering-shadows.md#feet-wheels-and-table-legs-that-seem-to-float-over-the-ground).
 
 ## Fibres or rags of bark hanging from a tree
 
@@ -3262,6 +3290,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 `createCrawlerScatterMotion` of `motion/animals/crawler-scatter.js`: [its smallest example](motion-animals.md#spiders-rats-or-beetles-that-burst-out-of-one-place-and-are-gone).
 
+## Splashes: drops that an oar, a wave or a leap throws up
+
+`createThrownWater` of `rendering/water/thrown-water.js`: [its smallest example](rendering-water.md#splashes-drops-that-an-oar-a-wave-or-a-leap-throws-up).
+
 ## Splinters, torn twigs or dry needles on the ground of a wood, under a felled tree, about a chopping block
 
 `woodLitter` of `geometry/props/litter-parts.js`: [its smallest example](geometry-props-g-l.md#splinters-torn-twigs-or-dry-needles-on-the-ground-of-a-wood-under-a-felled-tree-about-a-chopping-block).
@@ -3798,6 +3830,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 `tips` of `motion/machines/part-moves.js`: [its smallest example](motion-machines.md#to-move-the-parts-of-a-machine-or-a-vehicle-that-i-draw-myself).
 
+## To see on the page the houses I have built with the house kit
+
+`createHouseKitMeshes` of `rendering/towns/house-kit-meshes.js`: [its smallest example](rendering-towns.md#to-see-on-the-page-the-houses-i-have-built-with-the-house-kit).
+
 ## To stand on the bed of a river or a lake, with the water's surface overhead and silt in it
 
 `createWaterOverhead` of `rendering/effects/water-overhead.js`: [its smallest example](rendering-effects.md#to-stand-on-the-bed-of-a-river-or-a-lake-with-the-waters-surface-overhead-and-silt-in-it).
@@ -3838,9 +3874,17 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 `createTownFray` of `geometry/towns/town-fray.js`: [its smallest example](geometry-towns-s-z.md#trodden-ground-about-a-town-that-ends-in-tongues-and-not-in-a-square).
 
+## Two suns, a ringed planet or a huge moon in the sky by day
+
+`createSkyBodies` of `rendering/sky/sky-bodies.js`: [its smallest example](rendering-sky.md#two-suns-a-ringed-planet-or-a-huge-moon-in-the-sky-by-day).
+
 ## Umbrellas in a stand by a door on a day of rain
 
 `rolledUmbrella` of `geometry/props/umbrella-parts.js`: [its smallest example](geometry-props-s-z.md#umbrellas-in-a-stand-by-a-door-on-a-day-of-rain).
+
+## Walls of dust that whirl round a place
+
+`createDustCurtain` of `rendering/sky/curtain-sheets.js`: [its smallest example](rendering-sky.md#walls-of-dust-that-whirl-round-a-place).
 
 ## Walls that stop a visitor only while the camp or the barricade stands
 

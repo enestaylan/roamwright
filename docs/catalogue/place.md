@@ -42,6 +42,10 @@ Level 4 of 6; made of: [Wholes](whole.md); goes into: [A world](world.md). [All 
 
 `createRoomShipboard` of `geometry/rooms/room-shipboard.js`: [its smallest example](geometry-rooms.md#a-cabin-or-a-hold-inside-a-ship-with-ribs-a-ladder-cargo-and-stern-windows).
 
+## A camp of hundreds of tents that is light from far off and full of things near by
+
+`stakeInstances` of `rendering/props/camp-parts.js`: [its smallest example](rendering-props.md#a-camp-of-hundreds-of-tents-that-is-light-from-far-off-and-full-of-things-near-by).
+
 ## A camp of huts in rows with lanes between, for slaves, miners or soldiers
 
 `hutRanks` of `geometry/towns/hut-ranks.js`: [its smallest example](geometry-towns-g-l.md#a-camp-of-huts-in-rows-with-lanes-between-for-slaves-miners-or-soldiers).
@@ -170,6 +174,10 @@ Level 4 of 6; made of: [Wholes](whole.md); goes into: [A world](world.md). [All 
 
 `burnedPier` of `geometry/towns/burned-quay.js`: [its smallest example](geometry-towns-a-f.md#a-harbour-after-a-fire-with-charred-piles-and-wreckage-on-its-quay).
 
+## A harbour full of ships that ride at their moorings
+
+`mooredMatrix` of `rendering/ships/moored-fleet.js`: [its smallest example](rendering-ships.md#a-harbour-full-of-ships-that-ride-at-their-moorings).
+
 ## A harbour full of ships, boats along a shore, ferries that cross and coasters that pass
 
 `raiseShips` of `rendering/world/world-harbour.js`: [its smallest example](rendering-world.md#a-harbour-full-of-ships-boats-along-a-shore-ferries-that-cross-and-coasters-that-pass).
@@ -262,6 +270,10 @@ Level 4 of 6; made of: [Wholes](whole.md); goes into: [A world](world.md). [All 
 
 `standGroves` of `rendering/world/world-groves.js`: [its smallest example](rendering-world.md#a-park-a-wood-or-an-orchard-inside-an-outline-or-trees-among-a-far-towns-houses).
 
+## A paved highway with its milestones and an avenue of trees
+
+`layPavedRoad` of `rendering/towns/paved-road.js`: [its smallest example](rendering-towns.md#a-paved-highway-with-its-milestones-and-an-avenue-of-trees).
+
 ## A petrified forest, its trees whole, broken off or lying
 
 `createStoneTreeProps` of `geometry/props/prop-stone-trees.js`: [its smallest example](geometry-props-m-r.md#a-petrified-forest-its-trees-whole-broken-off-or-lying).
@@ -277,6 +289,10 @@ Level 4 of 6; made of: [Wholes](whole.md); goes into: [A world](world.md). [All 
 ## A planted bed: a garden's shrubs and flowers, a border behind a hedge, growth round the rim of anything
 
 `plantBed` of `geometry/plants/planted-bed.js`: [its smallest example](geometry-plants.md#a-planted-bed-a-gardens-shrubs-and-flowers-a-border-behind-a-hedge-growth-round-the-rim-of-anything).
+
+## A ploughman behind his two oxen in a field
+
+`createPloughTeam` of `rendering/props/farm-plough.js`: [its smallest example](rendering-props.md#a-ploughman-behind-his-two-oxen-in-a-field).
 
 ## A poor room that has been searched, its chest thrown open and its door kicked in
 
@@ -338,9 +354,17 @@ Level 4 of 6; made of: [Wholes](whole.md); goes into: [A world](world.md). [All 
 
 `barricade` of `geometry/rooms/room-wreck.js`: [its smallest example](geometry-rooms.md#a-room-or-a-hallway-that-was-fought-over-a-barricaded-door-splinters-blood-soaked-into-the-boards).
 
+## A room that can be walked into: its walls, lamps and light finished and ready
+
+`finishRoom` of `rendering/rooms/room-space.js`: [its smallest example](rendering-rooms.md#a-room-that-can-be-walked-into-its-walls-lamps-and-light-finished-and-ready).
+
 ## A room whose lamps go out, and are lit again
 
 `lampsCanGoOut` of `rendering/rooms/lamps-out.js`: [its smallest example](rendering-rooms.md#a-room-whose-lamps-go-out-and-are-lit-again).
+
+## A room whose light follows the hour outside, with dust that drifts in the sunbeams
+
+`createRoomLightRuntime` of `rendering/rooms/room-light.js`: [its smallest example](rendering-rooms.md#a-room-whose-light-follows-the-hour-outside-with-dust-that-drifts-in-the-sunbeams).
 
 ## A room's walls, windows, doors, panelling, floor, ceiling and hearth, told as rows of data
 
@@ -393,6 +417,10 @@ Level 4 of 6; made of: [Wholes](whole.md); goes into: [A world](world.md). [All 
 ## A sports hall, a playing field or a ring to fight in, with its lines, hoops, net and a stand
 
 `playingHall` of `geometry/rooms/playing-hall.js`: [its smallest example](geometry-rooms.md#a-sports-hall-a-playing-field-or-a-ring-to-fight-in-with-its-lines-hoops-net-and-a-stand).
+
+## A spring at the head of a stream, with wet earth and stones about it
+
+`meshSprings` of `rendering/water/stream-springs.js`: [its smallest example](rendering-water.md#a-spring-at-the-head-of-a-stream-with-wet-earth-and-stones-about-it).
 
 ## A square, a park or a campus: paving, lawns, roads, terraces, walls and steps cut exactly along their edges
 
@@ -458,9 +486,17 @@ Level 4 of 6; made of: [Wholes](whole.md); goes into: [A world](world.md). [All 
 
 `createDistrictFire` of `rendering/effects/district-fire.js`: [its smallest example](rendering-effects.md#a-town-that-burns-house-by-house-as-the-wind-carries-the-fire).
 
+## A town that is built in detail only when somebody heads for it
+
+`createSettlementApproach` of `rendering/towns/settlement-approach.js`: [its smallest example](rendering-towns.md#a-town-that-is-built-in-detail-only-when-somebody-heads-for-it).
+
 ## A town that keeps room for the films played in it
 
 `sceneClearing` of `runtime/films/scene-clearings.js`: [its smallest example](runtime-films.md#a-town-that-keeps-room-for-the-films-played-in-it).
+
+## A town that turns into one light mesh once I am far away
+
+`createSettlementSwitch` of `rendering/towns/settlement-switch.js`: [its smallest example](rendering-towns.md#a-town-that-turns-into-one-light-mesh-once-i-am-far-away).
 
 ## A town wall along any line, with corner towers and gates where the roads come in
 
@@ -517,6 +553,10 @@ Level 4 of 6; made of: [Wholes](whole.md); goes into: [A world](world.md). [All 
 ## A whole quarter of a walled port, with only its roofs drawn from afar
 
 `ordersOf` of `geometry/towns/town-quarter.js`: [its smallest example](geometry-towns-s-z.md#a-whole-quarter-of-a-walled-port-with-only-its-roofs-drawn-from-afar).
+
+## A whole town seen from far off, hundreds of buildings in a few draws
+
+`createTowns` of `rendering/towns/settlement-town.js`: [its smallest example](rendering-towns.md#a-whole-town-seen-from-far-off-hundreds-of-buildings-in-a-few-draws).
 
 ## A wood
 
@@ -594,6 +634,10 @@ Level 4 of 6; made of: [Wholes](whole.md); goes into: [A world](world.md). [All 
 
 `openWaterCourse` of `motion/ships/boat-sailing.js`: [its smallest example](motion-ships.md#boats-that-put-out-from-their-berths-sail-a-lake-or-a-bay-and-come-home).
 
+## Boulders and driftwood along a stream
+
+`meshStreamBanks` of `rendering/water/stream-banks.js`: [its smallest example](rendering-water.md#boulders-and-driftwood-along-a-stream).
+
 ## Boulders, dead trees, driftwood or scrub scattered over open country, each on the ground and off the road
 
 `strewThings` of `geometry/props/strewn-things.js`: [its smallest example](geometry-props-s-z.md#boulders-dead-trees-driftwood-or-scrub-scattered-over-open-country-each-on-the-ground-and-off-the-road).
@@ -658,6 +702,10 @@ Level 4 of 6; made of: [Wholes](whole.md); goes into: [A world](world.md). [All 
 
 `createVehicleTrains` of `rendering/vehicles/vehicle-train.js`: [its smallest example](rendering-vehicles.md#carts-and-wagons-that-roll-along-a-road).
 
+## Carts, riders and walkers who travel the roads between towns
+
+`createRoadTrafficRenderer` of `rendering/vehicles/road-traffic.js`: [its smallest example](rendering-vehicles.md#carts-riders-and-walkers-who-travel-the-roads-between-towns).
+
 ## City walls so thick that people walk along their tops, with great gatehouses
 
 `createGreatWalls` of `geometry/towns/fort-great-walls.js`: [its smallest example](geometry-towns-a-f.md#city-walls-so-thick-that-people-walk-along-their-tops-with-great-gatehouses).
@@ -694,6 +742,10 @@ Level 4 of 6; made of: [Wholes](whole.md); goes into: [A world](world.md). [All 
 
 `createFlock` of `rendering/animals/flocks.js`: [its smallest example](rendering-animals.md#dragons-or-winged-lizards-far-off-in-the-sky).
 
+## Draught beasts that have dropped along the road of an army or a caravan
+
+`placeFallenBeasts` of `rendering/props/camp-layout.js`: [its smallest example](rendering-props.md#draught-beasts-that-have-dropped-along-the-road-of-an-army-or-a-caravan).
+
 ## Draw what a town's builders order from a worker: trees, pools, lamplight on walls, plants, masonry
 
 `createSettlementOrders` of `rendering/towns/settlement-orders.js`: [its smallest example](rendering-towns.md#draw-what-a-towns-builders-order-from-a-worker-trees-pools-lamplight-on-walls-plants-masonry).
@@ -717,6 +769,10 @@ Level 4 of 6; made of: [Wholes](whole.md); goes into: [A world](world.md). [All 
 ## Farms scattered over a country, each at the end of a track of its own
 
 `planFarmsteads` of `geometry/towns/farmstead-plan.js`: [its smallest example](geometry-towns-a-f.md#farms-scattered-over-a-country-each-at-the-end-of-a-track-of-its-own).
+
+## Field walls, sheaves and haycocks set out over farmland
+
+`scatterFarmLots` of `rendering/towns/farm-cells.js`: [its smallest example](rendering-towns.md#field-walls-sheaves-and-haycocks-set-out-over-farmland).
 
 ## Fields at harvest, with stooks, haycocks, herds and a plough
 
@@ -842,6 +898,10 @@ Level 4 of 6; made of: [Wholes](whole.md); goes into: [A world](world.md). [All 
 
 `createVehicleFleet` of `rendering/vehicles/vehicle-fleet.js`: [its smallest example](rendering-vehicles.md#many-vehicles-drawn-at-once-plainer-the-farther-they-are).
 
+## Market stalls that are covered at night and opened in the morning
+
+`createMarketHours` of `rendering/props/market-hours.js`: [its smallest example](rendering-props.md#market-stalls-that-are-covered-at-night-and-opened-in-the-morning).
+
 ## Moles that close a harbour against the sea, with a light at the mouth
 
 `createSeawall` of `geometry/towns/fort-seawall.js`: [its smallest example](geometry-towns-a-f.md#moles-that-close-a-harbour-against-the-sea-with-a-light-at-the-mouth).
@@ -849,6 +909,10 @@ Level 4 of 6; made of: [Wholes](whole.md); goes into: [A world](world.md). [All 
 ## Monkeys on a roof, a cliff or a ship
 
 `createPrimateTroop` of `rendering/animals/primate-troop.js`: [its smallest example](rendering-animals.md#monkeys-on-a-roof-a-cliff-or-a-ship).
+
+## Mounds with buried walls that are built only when the visitor comes near
+
+`raiseMoundRuins` of `rendering/towns/ruins-mound.js`: [its smallest example](rendering-towns.md#mounds-with-buried-walls-that-are-built-only-when-the-visitor-comes-near).
 
 ## Mountains and hills worn by rain and weather, with the roads and places on them left as built
 
@@ -1010,6 +1074,10 @@ Level 4 of 6; made of: [Wholes](whole.md); goes into: [A world](world.md). [All 
 
 `standWorldLamps` of `rendering/world/world-lamps.js`: [its smallest example](rendering-world.md#street-lamps-at-night-whose-light-falls-on-what-is-about-them).
 
+## Street lamps by the hundred that light up at dusk
+
+`createStreetLamps` of `rendering/towns/street-lamps.js`: [its smallest example](rendering-towns.md#street-lamps-by-the-hundred-that-light-up-at-dusk).
+
 ## Streets with kerbs, gutters and pavements, sett lanes, stepped lanes and a banded square laid along their lines
 
 `pavedWays` of `geometry/ground/paved-ways.js`: [its smallest example](geometry-ground.md#streets-with-kerbs-gutters-and-pavements-sett-lanes-stepped-lanes-and-a-banded-square-laid-along-their-lines).
@@ -1109,6 +1177,10 @@ Level 4 of 6; made of: [Wholes](whole.md); goes into: [A world](world.md). [All 
 ## The houses of a place from its map, stood where the viewer goes
 
 `standPlaceTown` of `rendering/towns/place-town.js`: [its smallest example](rendering-towns.md#the-houses-of-a-place-from-its-map-stood-where-the-viewer-goes).
+
+## The houses round me in full, block by block, while the rest of the town stays light
+
+`createQuarterStream` of `rendering/towns/settlement-quarter.js`: [its smallest example](rendering-towns.md#the-houses-round-me-in-full-block-by-block-while-the-rest-of-the-town-stays-light).
 
 ## The inside of a tent, to walk into
 
@@ -1217,6 +1289,10 @@ Level 4 of 6; made of: [Wholes](whole.md); goes into: [A world](world.md). [All 
 ## Things and houses from rows of data in one group that is shown, hidden or moved as one
 
 `createStoodGroup` of `rendering/props/stood-group.js`: [its smallest example](rendering-props.md#things-and-houses-from-rows-of-data-in-one-group-that-is-shown-hidden-or-moved-as-one).
+
+## Thousands of bones and skulls on an old battlefield, in a few draws
+
+`remainsMeshes` of `rendering/props/remains.js`: [its smallest example](rendering-props.md#thousands-of-bones-and-skulls-on-an-old-battlefield-in-a-few-draws).
 
 ## Thousands of planned plants or stones turned into instanced batches, leaning and tinted
 

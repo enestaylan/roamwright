@@ -2,7 +2,13 @@
  * Camp and road-march rendering helpers: instanced fallen draught beasts rolled onto their sides
  * along a route or halt using {@link geometry/builder/instances!placeInstances | placeInstances}.
  *
+ * ```js
+ * const ox = await createLivestockCache().cattleGeometry(false, 0, 'ox', true);
+ * placeFallenBeasts({ geometry: ox, material, parent: scene, spot: { x0: 0, z0: 0, Y: groundAt }, spots: [[1, 2, 0.4], [9, 3, 2.1]] });
+ * ```
+ *
  * @level place
+ * @need draught beasts that have dropped along the road of an army or a caravan
  * @module
  */
 

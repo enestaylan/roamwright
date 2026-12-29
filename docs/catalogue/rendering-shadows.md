@@ -118,6 +118,21 @@ followShade(1 / 60); // each frame, once the camera and the light stand
 
 **Gives back:** Called once a frame.
 
+## Feet, wheels and table legs that seem to float over the ground
+
+`createFootShadows` of `rendering/shadows/contact-shadows.js` ([Parts](part.md)). The dark spot under whatever stands on the ground, in one draw for them all: without it a foot seems to float where the sun's shadow is too coarse to hold it down.
+
+```js
+import { createFootShadows } from 'roamwright/rendering/shadows/contact-shadows.js';
+
+const shades = createFootShadows({ scene });
+shades.begin(); // each frame
+shades.add(1, 0, 2, 0.5, 0, 1); // x, y, z, how broad, how far off squared, how dark
+shades.end();
+```
+
+**Gives back:** `add`, `begin`, `end`, `batch`, `mesh`, `dispose`. **Ends:** `dispose()`.
+
 ## Shadows of hills and woods a kilometre off
 
 `createFarShadow` of `rendering/shadows/far-shadow.js` ([A world](world.md)). A second, wider shadow map for the sun: hills, towns and woods far off throw shadows too, and the near map can stay sharp round the visitor.
@@ -128,9 +143,21 @@ import { createFarShadow } from 'roamwright/rendering/shadows/far-shadow.js';
 const far = createFarShadow({ scene, camera, direction, ground: () => 0, config: { half: 900, depth: 3000 }, mapSize: 1024 });
 ```
 
+## The edges of shadows not to crawl while I walk or the sun turns
+
+`createShadowSnap` of `rendering/shadows/shadow-alignment.js` ([A world](world.md)). Keeps the sun's shadow map still under a moving viewer and a turning sun, so that the edges of shadows do not crawl.
+
+```js
+import * as THREE from 'three';
+import { createShadowSnap } from 'roamwright/rendering/shadows/shadow-alignment.js';
+
+const snap = createShadowSnap();
+const middle = snap(new THREE.Vector3(), eye.x, eye.y, eye.z, new THREE.Vector3(0.3, 0.8, 0.5).normalize(), 0.05, 0.05); // the map's middle, on whole texels
+```
+
+**Gives back:** `(out, x, y, z, direction, texelWidth, texelHeight, anchor) => out`: writes the snapped centre to `out`; all lengths in metres. **Shown by:** [from-map.js](../../examples/from-map.js).
+
 ## Public, without an example yet
 
-- `rendering/shadows/contact-shadows.js`: The dark spot under whatever stands on the ground, in one draw for them all: without it a foot seems to float where the sun's shadow is too coarse to hold it down.
-- `rendering/shadows/shadow-alignment.js`: Keeps the sun's shadow map still under a moving viewer and a turning sun, so that the edges of shadows do not crawl.
 - `rendering/shadows/shadow-caster-bounds.js`: Leaves out of the sun's shadow map what cannot throw a shadow into it.
 - `rendering/shadows/shadow-filter.js`: Soft shadow edges without grain: every pixel reads the shadow map in the same pattern.
