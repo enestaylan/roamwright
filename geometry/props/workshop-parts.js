@@ -92,6 +92,7 @@ export const workBench = definePart(
       });
     return {
       top: standAt(own, [0, high, 0], wide, deep),
+      station: standAt(own, [wide * 0.12, 0, deep / 2 + 0.24], undefined, undefined, { turn: Math.PI }),
       edge: standAt(own, [-wide / 2 + 0.3, high, deep / 2 - 0.1]),
       ...(shelf ? { shelf: standAt(own, [0, shelf + 0.0125, 0], wide - leg * 3, deep - leg * 3, { high: under - shelf }) } : {}),
     };

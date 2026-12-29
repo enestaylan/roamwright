@@ -4,8 +4,15 @@
  *
  * @module
  */
+import { castsFromLife } from 'roamwright/geometry/people/life-casts.js';
+import { artSchoolDressing } from 'roamwright/geometry/premises/art-school-dressing.js';
 import { SCHOOL_DOORS, schoolDressing } from 'roamwright/geometry/premises/school-dressing.js';
+import { THINGS } from 'roamwright/geometry/props/thing-kinds.js';
+import { defineKind } from 'roamwright/runtime/kinds/kinds.js';
 import { COMMON, POSTERS } from './notices.js';
+
+// what the studios draw after is cast from life
+for (const [name, row] of Object.entries(castsFromLife(THINGS))) defineKind('thing', name, row, { replace: true });
 
 /** What a house's `style` says so that its rooms have what every room of a university has: switches, sockets, blinds, radiators, plates, detectors, signs. The
  *  plates say in the house's own language what a room is for. */
@@ -27,8 +34,28 @@ export const DRESSED = {
     plant: 'Teknik Servis',
     library: 'Kitaplık',
     kitchen: 'Mutfak',
+    drawingStudio: 'Tasarım Stüdyosu',
+    paintingStudio: 'Resim Atölyesi',
+    sculptureStudio: 'Heykel Atölyesi',
+    printShop: 'Baskı Atölyesi',
+    textileStudio: 'Tekstil Atölyesi',
+    modelShop: 'Maket Atölyesi',
+    pottery: 'Seramik Atölyesi',
+    photoStudio: 'Fotoğraf Stüdyosu',
+    darkroom: 'Karanlık Oda',
+    soundStudio: 'Ses Stüdyosu',
+    workshop: 'Atölye',
+    supplyRoom: 'Depo',
+    gallery: 'Sergi Salonu',
+    cafe: 'Kafe',
   },
 };
+
+/** The same for the houses of art, design and architecture: their corridors, halls and stairs hung with the students' work. */
+export const STUDIOS = { ...DRESSED, dressing: artSchoolDressing({ texts: COMMON }) };
+
+/** And for a house where one only hears lectures: the same without that work. */
+export const LECTURES = { ...DRESSED, dressing: artSchoolDressing({ texts: COMMON, work: false }) };
 
 /**
  * The same for a house of one department, with its own notices and what it shows in its cases.
