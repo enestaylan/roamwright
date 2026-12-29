@@ -57,7 +57,7 @@ const EYES = 1.67, // metres the eyes of a person of common size are up
  * @property {number} [says=1] How much they say, against the others.
  * @property {{ right?: object, left?: object }} [holds] What their hands hold, as `createStandingHands` takes it.
  * @property {string[]} [rests] How they rest free hands, and `watch`, `tells` and `hang` likewise (standing-hands.js).
- * @property {{ rests?: number, feet?: { ahead?: number, apart?: number, out?: number }, steps?: number }} [stands] How they stand: `rests` and `feet` of the movement `stand`, and how far their small steps go, times a common
+ * @property {{ rests?: number, feet?: { ahead?: number, apart?: number, over?: number, out?: number }, steps?: number }} [stands] How they stand: `rests` and `feet` of the movement `stand`, and how far their small steps go, times a common
  *   person's; 0 for none.
  * @property {number} [smiles=0.3] How much they smile while nothing is funny, 0 to 1.
  * @property {object} [heeds] How they mind a visitor: options of `createAttention`.

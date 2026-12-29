@@ -1,7 +1,8 @@
 /**
  * Both feet of somebody who stands kept flat where they stand, while the hips go from the one over to the other. The leg that bears them is as good as
  * straight and the other bends by as much as its hip has sunk, as a person's do; the crowd's quicker way eases the free knee and lifts its heel, which is seen
- * from a step away. No foot slides, for its place is the person's own and not the weight's.
+ * from a step away. No foot slides, for its place is the person's own and not the weight's; and the hips go along
+ * with feet that step, so that whoever stands is over them and never leans back on their heels.
  *
  * ```js
  * import { bindBody } from 'roamwright/geometry/bodies/skeleton.js';
@@ -19,6 +20,7 @@ import { TAU, clamp } from '../../math/numbers/scalar.js';
 
 const STRAIGHT = 0.9985, // the share of its length a bearing leg is long: nobody locks a knee
   TOES_OUT = 0.14, // radians each foot points out
+  OVER = 0.038, // how far before their ankles the hips of somebody who stands are, metres: the weight is over the middle of the foot
   TOES_HANG = 5, // and how far the toes of one that is lifted hang, for each metre
   STAYS = Object.freeze({ x: 0, z: 0, up: 0, turn: 0 });
 
@@ -53,19 +55,28 @@ function hipInWorld(root, leg) {
 }
 
 /**
- * Sets the legs of a body that was posed standing, and lifts or lowers its hips to them.
+ * Sets the legs of a body that was posed standing, and brings its hips over them.
  *
- * @param {import('../../geometry/bodies/skeleton.js').Body} body Posed: its root leans, turns and stands to a side as it will. Its legs' turns and the height of its root are
- *   written.
+ * @param {import('../../geometry/bodies/skeleton.js').Body} body Posed: its root leans, turns and stands to a side as it will. Its legs' turns are
+ *   written, and its root is moved over the feet.
  * @param {object} [how]
  * @param {number} [how.ahead=0] How far before the right foot the left one stands (metres, of a person of common size; under 0 behind it).
  * @param {number} [how.apart=0] How much further out than under its hip each foot stands.
+ * @param {number} [how.over=0.038] How far before the middle of both ankles the hips are kept. They go along with feet that are moved, or one would lean back over their heels.
  * @param {number} [how.out=0.14] How far each foot points out, radians.
  * @param {{ x: number, z: number, up: number, turn: number }[]} [how.moved] For each leg, in the body's order, how far its foot is from there: aside, forward and up in metres of a
  *   person of common size, and how far it is turned, radians. One who takes a small step has theirs lifted over (small-steps.js).
  */
-export function plantBothFeet(body, { ahead = 0, apart = 0, out = TOES_OUT, moved } = {}) {
+export function plantBothFeet(body, { ahead = 0, apart = 0, over = OVER, out = TOES_OUT, moved } = {}) {
   const { root, legs, size } = body;
+  let [aside, on] = [0, over];
+  for (let i = 0; i < legs.length; i++) {
+    const { x, z } = moved?.[i] ?? STAYS;
+    aside += x / legs.length;
+    on += z / legs.length;
+  }
+  root.position.x += aside * size;
+  root.position.z += on * size;
   turnsOf(root.rotation);
   let rise = Infinity;
   for (let i = 0; i < legs.length; i++) {
