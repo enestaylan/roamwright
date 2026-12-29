@@ -2,10 +2,12 @@
  * Tells the pixels a page is drawn with on every screen and level of quality, and the frames it shows, and fails where one passes the
  * engine's limits (`runtime/device/picture-limits.js`, `runtime/frames/frame-cap.js`).
  *
- *   node scripts/drawn-sizes.mjs examples/times-square/index.html [more pages ...] [--levels=high,ultra] [--short] [--choose=GOTM.chooseQuality]
+ *   node scripts/drawn-sizes.mjs examples/times-square/index.html [more pages ...] [--levels=high,ultra] [--short]
+ *     [--root=.] [--contract=GOTM] [--choose=chooseQuality] [--enter=#start]
  *
- * `--short` takes a small screen and the largest alone, for a world that is heavy to open. `--choose` names the page's own function that takes a level, for a world that has no `ROAMWRIGHT.world`. A page may stand on another server: give its
- * whole address. The browser is freed of its screen's pace, so the frames told are those the page itself holds back to.
+ * `--short` takes a small screen and the largest alone, for a world that is heavy to open. The last four are for a page that is
+ * not the engine's own: the folder it is served from, the name its handles have in the window, the one among them that takes a level, and what is
+ * pressed to come in. The browser is freed of its screen's pace, so the frames told are those the page itself holds back to.
  */
 import { spawn } from 'node:child_process';
 import { once } from 'node:events';
@@ -17,8 +19,11 @@ import { MOST_FRAMES } from '../runtime/frames/frame-cap.js';
 
 const words = process.argv.slice(2),
   pages = words.filter(word => !word.startsWith('--')),
-  choose = words.find(word => word.startsWith('--choose='))?.slice(9) ?? 'ROAMWRIGHT.world.quality.chooseQuality',
-  LEVELS = (words.find(word => word.startsWith('--levels='))?.slice(9) ?? 'low,medium,high,ultra').split(','),
+  flag = (name, usual) => words.find(word => word.startsWith(`--${name}=`))?.slice(name.length + 3) ?? usual,
+  contract = flag('contract', 'ROAMWRIGHT'),
+  choose = `${contract}.${flag('choose', 'world.quality.chooseQuality')}`,
+  enter = flag('enter', null),
+  LEVELS = flag('levels', 'low,medium,high,ultra').split(','),
   LOAD = 180000; // milliseconds a page may take to stand
 const isShort = words.includes('--short'),
   DESKS = [[1280, 720, 1], [1280, 720, 2], [1366, 768, 1], [1920, 1080, 1], [2560, 1440, 1], [3840, 2160, 1], [3008, 1692, 2]].filter(([wide], i, all) => !isShort || wide === 1366 || i === all.length - 1), // prettier-ignore
@@ -29,21 +34,27 @@ const isShort = words.includes('--short'),
     [800, 360, 2],
   ].filter((_, i) => !isShort || i % 2 === 0);
 
-const site = spawn('python3', ['-u', 'scripts/serve.py', '0'], {
-  cwd: fileURLToPath(new URL('../', import.meta.url)),
-  env: { ...process.env, SERVE_CERTIFICATE: '' },
-  stdio: ['ignore', 'pipe', 'ignore'],
-});
+const fileOf = path => fileURLToPath(new URL(path, import.meta.url)),
+  site = spawn('python3', ['-u', fileOf('serve.py'), '0'], {
+    cwd: flag('root', fileOf('../')),
+    env: { ...process.env, SERVE_CERTIFICATE: '' },
+    stdio: ['ignore', 'pipe', 'ignore'],
+  });
 const faults = [];
 let browser;
 
+/** The visitor is in, by the way in where the page waits for one. */
 const stands = page =>
-  page.waitForFunction(() => !window.isLeft && window.ROAMWRIGHT?.state.mode === 'play', null, { timeout: LOAD, polling: 200 });
+  page.waitForFunction(({ name, way }) => {
+      if (window.isLeft) return false; // the page that is on its way out
+      if (way && window[name]?.state.mode === 'choosing') document.querySelector(way)?.click();
+      return window[name]?.state.mode === 'play';
+    }, { name: contract, way: enter }, { timeout: LOAD, polling: 500 }); // prettier-ignore
 
 /** The picture's pixels and the frames in three seconds: drawn by the page, and offered by the browser. */
 const readPicture = page =>
-  page.evaluate(async () => {
-    const { info, domElement: canvas } = window.ROAMWRIGHT.renderer;
+  page.evaluate(async name => {
+    const { info, domElement: canvas } = window[name].renderer;
     dispatchEvent(new Event('resize')); // a tool that changes the density alone tells the page nothing
     await new Promise(done => setTimeout(done, 1500)); // a level that has just been taken
     const from = performance.now();
@@ -56,7 +67,7 @@ const readPicture = page =>
     }
     const spent = (performance.now() - from) / 1000;
     return { size: [canvas.width, canvas.height], frames: frames / spent, offered: offered / spent };
-  });
+  }, contract);
 
 async function readDevice(address, screens, isPhone) {
   const [wide, high, density] = screens[0],

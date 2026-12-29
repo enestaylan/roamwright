@@ -53,6 +53,8 @@ export async function checkKeptQuality(openPage, address) {
   await choose(page, 'high');
   assert.equal(await levelOf(page), 'high');
   assert.equal(await keptChoice(page), 'high');
+  await page.waitForFunction(() => /Suggested/.test(document.getElementById('q-own').textContent)); // the page says that it is a choice
+  assert.equal(await page.locator('#q-now').textContent(), 'Quality: High');
   await page.waitForTimeout(6000);
   assert.equal(await levelOf(page), 'high', 'a choice stands still, however slow it is');
   await page.reload();

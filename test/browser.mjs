@@ -6,6 +6,7 @@ import { createInterface } from 'node:readline';
 import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
 import { changedFiles, pagesToRun } from './browser-reach.mjs';
+import { checkPageEdges } from './page-edges.mjs';
 import { checkKeptQuality } from './kept-quality.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
@@ -98,8 +99,8 @@ try {
   // Fixtures and example pages run on several pages at once, each with its own context and its own error lists, so one
   // page's message is never charged to another. BROWSER_TEST_WORKERS sets how many (1 runs them one after another).
   const workers = Math.max(1, Number(process.env.BROWSER_TEST_WORKERS) || Math.min(4, Math.max(1, availableParallelism() >> 1)));
-  const openPage = async () => {
-    const context = await browser.newContext({ viewport: { width: 720, height: 405 } });
+  const openPage = async (options = { viewport: { width: 720, height: 405 } }) => {
+    const context = await browser.newContext(options);
     const page = await context.newPage();
     page.setDefaultTimeout(120000); // pages share the processor with the others running beside them
     page.errors = [];
@@ -230,6 +231,8 @@ try {
   if (chosen.has('examples/small-place/index.html')) {
     await checkKeptQuality(openPage, base + '/examples/small-place/index.html');
     console.log('quality: Automatic, and a choice that is kept, OK');
+    await checkPageEdges(openPage, base + '/examples/small-place/index.html');
+    console.log('the edges of the view, at a desk and on a phone, OK');
   }
 } finally {
   await browser?.close();
