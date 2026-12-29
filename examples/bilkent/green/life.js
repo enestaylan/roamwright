@@ -59,21 +59,24 @@ export function greenStays(isHere) {
   ].filter(({ spots: [{ x, z }] }) => isHere(x, z));
 }
 
-const [X, Z] = plan.at,
-  [doorX, doorZ] = [TERRACE_DOOR[0] + X, TERRACE_DOOR[1] + Z],
-  AISLE = 24.75 + X; // between the row under the roof and the one under the parasols
+const [ownX, ownZ] = plan.at, // of its plan on the campus
+  [doorX, doorZ] = [TERRACE_DOOR[0] + ownX, TERRACE_DOOR[1] + ownZ],
+  AISLE = 24.75 + ownX; // between the row under the roof and the one under the parasols
 
-/** Those who eat on the terrace of the refectory: out of its glass door, along the aisle, to a chair; options of `createPlacePeople`. */
+/**
+ * Those who eat on the terrace of the refectory.
+ * @returns {object} Options of `createPlacePeople`: out of its glass door, along the aisle, to a chair.
+ */
 export const terracePeople = () => ({
   ways: [
     { width: 1.2, line: [[doorX + 0.6, doorZ], [AISLE, doorZ]] }, // prettier-ignore
-    { width: 0.9, line: [[AISLE, doorZ], [AISLE, 3.4 + Z]] }, // prettier-ignore
-    { width: 0.9, line: [[AISLE, doorZ], [AISLE, -24.6 + Z], [AISLE + 0.1, -38.4 + Z]] }, // prettier-ignore
+    { width: 0.9, line: [[AISLE, doorZ], [AISLE, 3.4 + ownZ]] }, // prettier-ignore
+    { width: 0.9, line: [[AISLE, doorZ], [AISLE, -24.6 + ownZ], [AISLE + 0.1, -38.4 + ownZ]] }, // prettier-ignore
   ],
   doors: [-0.45, 0.45].map(aside => ({ x: doorX, z: doorZ + aside, yaw: Math.PI / 2 })),
   // everyone at a table is of one party
   stays: TERRACE_CHAIRS.map(chairs => ({
-    ...{ spots: chairs.map(([x, z, yaw]) => ({ x: x + X, z: z + Z, yaw, table: TABLE })), rest: 'sit' },
+    ...{ spots: chairs.map(([x, z, yaw]) => ({ x: x + ownX, z: z + ownZ, yaw, table: TABLE })), rest: 'sit' },
     ...{ at: AT_LUNCH, minutes: [9, 28], hours: LUNCH, busy: 2 },
   })),
   blocks: [],
