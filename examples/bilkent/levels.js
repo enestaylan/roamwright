@@ -9,6 +9,7 @@ import { flightsAlong } from 'roamwright/geometry/ground/outdoor-flight.js';
 import { readMapLine } from 'roamwright/geometry/maps/map-features.js';
 import { createRasterGround } from 'roamwright/geometry/maps/map-heights.js';
 import { sstep } from 'roamwright/math/numbers/scalar.js';
+import { bentOutline } from 'roamwright/math/plane/curve.js';
 import { insidePolygon } from 'roamwright/math/plane/polygon.js';
 import { CAMPUS, COUNTRY } from './data/heights.js';
 import { HOUSES } from './data/houses.js';
@@ -35,7 +36,9 @@ export const LEVELS = [
   {
     name: 'terrace',
     y: 1.24,
-    points: readMapLine('-54,56 -54,64.6 -12,66 -12,56 -19.5,56 -19.6,48.6 -22.4,42.6 -30,37.9 -38,41.2 -42.2,48.4 -42.6,56'),
+    points: bentOutline(readMapLine('-54,56 -54,64.6 -12,66 -12,56 -19.5,56 -19.6,48.6 -22.4,42.6 -30,37.9 -38,41.2 -42.2,48.4 -42.6,56'), {
+      straight: 9.5,
+    }),
   },
   { name: 'walk', y: 2.36, points: readMapLine('-36.6,67.8 -38,95 -28.6,95 -28,67.8') },
   { name: 'science', y: 3.5, points: readMapLine('-46.5,121 -20,121 -18.4,135 -20,150 -28,150 -46,143') },

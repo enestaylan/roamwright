@@ -513,7 +513,7 @@ export async function createWorld(options = {}) {
       homes,
       seaLevel: land.seaLevel,
     });
-    undo.push(soundFromFirstTouch(world.sound, host));
+    undo.push(soundFromFirstTouch(world.sound, host, { after: firstPicture }));
   }
   function makePage() {
     const { spaces, visitor, land, homes, sky, quality, sound, films, views } = world,

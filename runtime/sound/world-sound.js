@@ -89,21 +89,27 @@ export function createWorldSound({
 
 /**
  * Lets a sound begin with the visitor's first touch or key, since a browser lets no page sound before it; at once where that has been, as on the way in.
+ * To open the browser's sound can hold a page for a second and more, so a world that is still loading says what it is to come `after`.
  *
  * @param {{ mute?: (isMuted: boolean) => void, ctx?: AudioContext | null }} sound
  * @param {object} [host=globalThis] The browser's window.
+ * @param {{ after?: Promise<unknown> }} [when] What the sound waits for, even where the touch has been: a world's first picture.
  * @returns {() => void} Ends it: silent, and the browser's sound closed.
  */
-export function soundFromFirstTouch(sound, host = globalThis) {
+export function soundFromFirstTouch(sound, host = globalThis, { after = null } = {}) {
   const touches = ['click', 'pointerup', 'keydown'],
     still = () => touches.forEach(touch => host.removeEventListener(touch, wake, true));
+  let isOver = false;
+  const begin = () => isOver || sound.mute?.(false);
   function wake() {
     still();
-    sound.mute?.(false);
+    if (after) void after.then(begin);
+    else begin();
   }
-  if (host.navigator?.userActivation?.hasBeenActive) sound.mute?.(false);
+  if (host.navigator?.userActivation?.hasBeenActive) wake();
   else touches.forEach(touch => host.addEventListener(touch, wake, true));
   return () => {
+    isOver = true;
     still();
     sound.mute?.(true);
     void sound.ctx?.close?.();

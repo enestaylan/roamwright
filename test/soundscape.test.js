@@ -6,6 +6,7 @@ import { createStrideFoley } from '../runtime/sound/foley-strides.js';
 import { createSoundPlaces, isBetween } from '../runtime/sound/sound-places.js';
 import { SOUND_BEDS, createSoundscape } from '../runtime/sound/soundscape.js';
 import { placeListenerAt } from '../runtime/sound/spatial-audio.js';
+import { soundFromFirstTouch } from '../runtime/sound/world-sound.js';
 
 // A stand-in for the Web Audio API that keeps every node made, what it is connected to, and every value set or scheduled.
 function param(value) {
@@ -504,4 +505,22 @@ test('what sounds in a place sounds from there, at its hours, and never two at o
   isThere = false;
   assert.deepEqual(pass(10, 12), [4]);
   assert.ok(isBetween(23, [20, 4]) && isBetween(3, [20, 4]) && !isBetween(4, [20, 4]));
+});
+
+test('a sound the visitor has already touched the page for waits for the first picture, and never begins in a world that has gone', async () => {
+  const muted = [],
+    sound = { mute: is => muted.push(is) },
+    host = { navigator: { userActivation: { hasBeenActive: true } }, addEventListener() {}, removeEventListener() {} };
+  let shown;
+  const after = new Promise(resolve => (shown = resolve));
+  soundFromFirstTouch(sound, host, { after });
+  assert.deepEqual(muted, []);
+  const end = soundFromFirstTouch({ mute: is => muted.push(`gone ${is}`) }, host, { after });
+  end();
+  shown();
+  await after;
+  await null;
+  assert.deepEqual(muted, ['gone true', false]);
+  soundFromFirstTouch(sound, host);
+  assert.deepEqual(muted, ['gone true', false, false], 'at once where nothing is waited for');
 });

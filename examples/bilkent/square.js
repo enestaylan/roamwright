@@ -4,6 +4,7 @@
  */
 import { roundOutline } from 'roamwright/geometry/ground/basin.js';
 import { readMapLine } from 'roamwright/geometry/maps/map-features.js';
+import { bentOutline } from 'roamwright/math/plane/curve.js';
 import { WATERS } from './data/map.js';
 import { LEVELS } from './levels.js';
 
@@ -81,7 +82,7 @@ export function squareBasins() {
       });
   return [
     {
-      points: readMapLine(WATERS.square),
+      points: bentOutline(readMapLine(WATERS.square)),
       y: 0,
       rise: 0.42,
       depth: 0.6,
@@ -90,7 +91,7 @@ export function squareBasins() {
       floor: { surface: 'tile', colour: 0x6b8785, seed: 10, wear: 0.8 },
     },
     {
-      points: readMapLine(WATERS.bubble),
+      points: bentOutline(readMapLine(WATERS.bubble), { spacing: 0.25 }),
       y: level('terrace').y,
       rise: 0.4,
       depth: 0.5,

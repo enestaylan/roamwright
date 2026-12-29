@@ -20,7 +20,7 @@ export const FLOODS = readMapLine(BURNERS).map(([x, z]) => ({
   at: [x, STATUE.y + 0.15, z],
   to: [STATUE.x, STATUE.y + 3.1, STATUE.z],
   colour: 0xffdcae,
-  strength: z < STATUE.z ? 16 : 8,
+  strength: z < STATUE.z ? 5 : 2.6,
   spread: 0.75,
   reach: 5,
 }));
