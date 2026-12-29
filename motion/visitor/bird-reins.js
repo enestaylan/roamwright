@@ -28,7 +28,7 @@ const LOOKS_ABOUT = 'KeyX',
  * @param {Set<string>} options.keys The keys held down, by `KeyboardEvent.code`.
  * @param {() => boolean} options.isFlying Whether the visitor flies now.
  * @param {(dx: number, dy: number, sensitivity: number) => void} options.turn Turns the visitor's head by a drag, pixels and radians a pixel (`look` of `createPlayer`).
- * @returns {{ look: (dx: number, dy: number, sensitivity: number) => void, update: (seconds: number) => void, applyTo: (camera: object) => void,
+ * @returns {{ look: (dx: number, dy: number, sensitivity: number) => void, update: (seconds: number) => void, applyTo: (camera: object) => void, carriedIn: (carry: Function) => void,
  *   wheel: (event: WheelEvent) => void, isShown: () => boolean, settle: () => void, hide: () => void }} `look` takes the drag in the
  *   place of `turn`; `wheel` the event of the canvas. The others are the bird's own.
  */
@@ -45,6 +45,7 @@ export function createBirdReins({ make, keys, isFlying, turn }) {
       if (!looksAbout()) bird.letGo();
       bird.update(seconds);
     },
+    carriedIn: carry => bird?.carriedIn?.(carry),
     applyTo(camera) {
       bird ??= make();
       bird?.applyTo(camera);
