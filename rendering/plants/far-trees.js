@@ -16,13 +16,16 @@ import * as THREE from 'three';
 import { createTreeImpostorBatch, createTreeImpostorMaterial } from '../batches/tree-impostor.js';
 import { treeImpostorAtlasOfRows } from '../batches/tree-impostor-atlas.js';
 
+// They come dot by dot and not out of the haze's colour: before ground that stands already they would be pale ghosts.
+const COMING = 'if (fract(sin(dot(floor(gl_FragCoord.xy), vec2(12.9898, 78.233))) * 43758.5453) > uShown) discard;';
+
 const HIGH = 24 / 255; // metres to one step of a tree's height, as `planFarWoods` tells it
 
 /**
  * @param {object} o
  * @param {THREE.Object3D} o.parent
  * @param {object[]} o.conifers @param {object[]} o.leafy The pictures (`bakeTreeImpostorRow`) of the kinds that stand there, as often in the list as they are common.
- * @param {{ uShown?: { value: number } }} [o.uniforms] How far they have come out of the haze, 0 to 1.
+ * @param {{ uShown?: { value: number } }} [o.uniforms] How much of them is there yet, 0 to 1.
  * @param {number[]} [o.tint=[1, 1, 1]] Times their own colours.
  * @returns {{ group: THREE.Group, add: (file: { file: string, places: Float32Array, looks: Uint8Array }) => void, dispose: () => void }} As `createFarCrowns`.
  */
@@ -40,7 +43,7 @@ export function createFarTrees({ parent, conifers, leafy, uniforms: { uShown = {
     shader.uniforms.uShown = uShown;
     shader.fragmentShader = shader.fragmentShader
       .replace('#include <common>', 'uniform float uShown;\n#include <common>')
-      .replace('#include <fog_fragment>', '#include <fog_fragment>\ngl_FragColor.rgb = mix(fogColor, gl_FragColor.rgb, uShown);');
+      .replace('#include <clipping_planes_fragment>', `#include <clipping_planes_fragment>\n${COMING}`);
   };
   parent.add(group);
   return {
