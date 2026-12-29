@@ -84,7 +84,7 @@ export function washingLine(work, pick) {
 /**
  * The sun's own boiler: a tank lying on a frame over two dark panels that lean to the south, or to wherever its frame looks.
  *
- * @param {import('./city-window.js').HouseWork} work The house.
+ * @param {import('./city-window.js').HouseWork} work The house, with its `walls`, `dress` and `level`.
  * @param {number} pick 0 to 1: how many panels it has, and whether its tank is of steel or of plastic.
  */
 export function sunBoiler(work, pick) {
@@ -124,7 +124,7 @@ export function sunBoiler(work, pick) {
 /**
  * A table with chairs round it, on most roofs under a cloth on four posts.
  *
- * @param {import('./city-window.js').HouseWork} work The house.
+ * @param {import('./city-window.js').HouseWork} work The house, with its `walls`, `dress` and `level`.
  * @param {number} pick 0 to 1: whether it has its cloth, and the colours.
  */
 export function roofSeats(work, pick) {
@@ -162,7 +162,7 @@ export function roofSeats(work, pick) {
 /**
  * Pots and old tins with plants in them, in a loose row.
  *
- * @param {import('./city-window.js').HouseWork} work The house.
+ * @param {import('./city-window.js').HouseWork} work The house, with its `walls`, `dress` and `level`.
  * @param {number} pick 0 to 1: how many, and which.
  */
 export function roofPots(work, pick) {
@@ -186,7 +186,7 @@ export function roofPots(work, pick) {
 /**
  * Sheets of new felt over a leak, and the darker ones of years before.
  *
- * @param {import('./city-window.js').HouseWork} work The house.
+ * @param {import('./city-window.js').HouseWork} work The house, with its `walls`, `dress` and `level`.
  * @param {number} pick 0 to 1: how large, and how many.
  */
 export function mendedFelt(work, pick) {

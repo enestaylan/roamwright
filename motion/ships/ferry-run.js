@@ -76,3 +76,26 @@ export function createFerryRun({ from, to, stream, run = {} }) {
     },
   };
 }
+
+/**
+ * The boats that keep one line: evenly apart, so that one goes as another comes, and in step with a line whose way crosses theirs.
+ *
+ * @template {{ from: { x: number, z: number }, to: { x: number, z: number }, stream: number[], run?: Partial<typeof FERRY_RUN> }} Line
+ * @param {Line} line As {@link createFerryRun} takes it; what else it says goes with each boat.
+ * @param {object} [options]
+ * @param {number} [options.boats=1] How many keep it.
+ * @param {number} [options.late=0] How many seconds the first is ahead of the clock.
+ * @param {Line} [options.inStep] Another line: these lie so much longer at each end that they go a whole number of rounds to one of that line, and who does not meet its boats once never does.
+ * @returns {(Line & { late: number })[]} A row for each boat: she is at `createFerryRun(row).at(seconds + row.late, out)`.
+ */
+export function boatsOnLine(line, { boats = 1, late = 0, inStep } = {}) {
+  let run = line.run ?? {},
+    { round } = createFerryRun(line);
+  if (inStep) {
+    const other = createFerryRun(inStep).round,
+      own = other / Math.max(1, Math.floor(other / round));
+    run = { ...run, lies: (run.lies ?? FERRY_RUN.lies) + Math.max(0, own - round) / 2 };
+    round = Math.max(own, round);
+  }
+  return Array.from({ length: boats }, (_, i) => ({ ...line, run, late: late + (i / boats) * round }));
+}

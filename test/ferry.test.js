@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { CityFaces } from '../geometry/builder/city-surface.js';
 import { FERRY, LANDING, layFerry, layLanding } from '../geometry/vehicles/ferry.js';
-import { createFerryRun, FERRY_RUN } from '../motion/ships/ferry-run.js';
+import { boatsOnLine, createFerryRun, FERRY_RUN } from '../motion/ships/ferry-run.js';
 
 const FRAME = { x: 0, y: 0, z: 0, ax: 1, az: 0, nx: 0, nz: 1 };
 
@@ -68,4 +68,16 @@ test('two ferries on one line, half a round apart, pass each other where they ke
       return least;
     };
   assert.ok(apart(0) < 2 && apart(9) > 16);
+});
+
+test('the boats of a line go evenly apart, and in step with the line they cross', () => {
+  const long = { from: { x: 0, z: 0 }, to: { x: 900, z: 300 }, stream: [1, 0] },
+    short = { from: { x: 200, z: -80 }, to: { x: 200, z: 300 }, stream: [1, 0], run: { lies: 20 }, form: 'launch' },
+    two = boatsOnLine(short, { boats: 2, late: 30, inStep: long }),
+    { round } = createFerryRun(two[0]);
+  assert.ok(two.length === 2 && two.every(({ form }) => form === 'launch'));
+  assert.ok(Math.abs(two[1].late - two[0].late - round / 2) < 1e-6);
+  const rounds = createFerryRun(long).round / round;
+  assert.ok(Math.abs(rounds - Math.round(rounds)) < 1e-9 && rounds >= 1);
+  assert.equal(boatsOnLine(long)[0].late, 0);
 });
