@@ -89,7 +89,12 @@ async function picturesOf(world) {
   return wanted;
 }
 
-const site = spawn('python3', ['-u', 'scripts/serve.py', '0'], { cwd: root, stdio: ['ignore', 'pipe', 'ignore'] }),
+// The browser and the server share a machine. A host's certificate may belong to another checkout.
+const site = spawn('python3', ['-u', 'scripts/serve.py', '0'], {
+    cwd: root,
+    env: { ...process.env, SERVE_CERTIFICATE: '', SERVE_HOST: '127.0.0.1' },
+    stdio: ['ignore', 'pipe', 'ignore'],
+  }),
   [line] = await once(createInterface({ input: site.stdout }), 'line'),
   browser = await chromium.launch({ args: ['--mute-audio', '--use-angle=metal', '--enable-gpu', '--ignore-gpu-blocklist'] });
 try {
