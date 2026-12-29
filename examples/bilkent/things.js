@@ -16,7 +16,7 @@ const TRAVERTINE = 0xcdbfa4,
   CAST = 0x3d4143, // black iron as it looks by day
   level = name => LEVELS.find(each => each.name === name);
 
-const BOWLS = '-34.6,24.4 -26,24.2';
+const BOWLS = '-34.3,27.7 -26.3,28.1';
 const BURNERS = '-31.7,26.9 -28.9,26.9 -31.7,29.6 -28.9,29.6';
 /** What the four floodlights at the statue's foot throw on it by night. */
 export const FLOODS = readMapLine(BURNERS).map(([x, z]) => ({
