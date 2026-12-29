@@ -23,6 +23,7 @@ import { FORMS, treePlaces } from '../examples/bilkent/planting.js';
 import { KINDS } from '../examples/bilkent/data/planting.js';
 import { readMapLine } from '../geometry/maps/map-features.js';
 import { CityFaces, SURFACE } from '../geometry/builder/city-surface.js';
+import { stopPlaces } from '../geometry/towns/street-stop.js';
 import { buildFitting, signalLenses } from '../geometry/towns/street-fittings.js';
 import { createVehicleMaterial } from '../rendering/vehicles/vehicle-material.js';
 import { carsInBays, solidsOfCars } from '../rendering/vehicles/street-traffic-view.js';
@@ -723,24 +724,45 @@ test('at both library hill shelters the walk stays asphalt and the trees stand o
   }
 });
 
-test('every ring shelter and its bench stand level beside a walk graded to the bus', () => {
+test('every ring shelter has a level bench beside a walk graded to the bus', () => {
   for (const { shelters } of STOPS)
     for (const { x, z, ax, az, nx, nz, form } of shelters) {
       const at = (u, v) => land.heightAt(x + ax * u + nx * v, z + az * u + nz * v);
       const floor = at(0, 0);
-      for (const u of [-form.long / 2, 0, form.long / 2])
-        for (const v of [-form.deep / 2, 0, form.deep / 2])
-          assert.ok(Math.abs(at(u, v) - floor) < 0.001, `support at ${x},${z} off by ${at(u, v) - floor}`);
+      const hillside = shelters.length > 1;
+      for (const [u, v] of stopPlaces(form).sits) assert.equal(at(u, v), floor);
+      if (!hillside)
+        for (const u of [-form.long / 2, 0, form.long / 2])
+          for (const v of [-form.deep / 2, 0, form.deep / 2])
+            assert.ok(Math.abs(at(u, v) - floor) < 0.001, `support at ${x},${z} off by ${at(u, v) - floor}`);
       for (const u of [-form.long / 2, 0, form.long / 2]) {
         for (let i = 16; i < 57; i++) {
           const step = Math.abs(at(u, (i + 1) / 20) - at(u, i / 20));
           assert.ok(step < 0.013, `step of ${step} at ${x},${z} along ${u},${i / 20}`);
         }
       }
-      if (form.post) assert.ok(Math.abs(at(form.long / 2 + 0.32, form.deep / 2 - 0.05) - floor) < 0.001);
+      if (form.post && !hillside) assert.ok(Math.abs(at(form.long / 2 + 0.32, form.deep / 2 - 0.05) - floor) < 0.001);
       assert.ok(Math.abs(floor - at(0, 2)) < 0.04, `approach at ${x},${z}`);
       assert.ok(Math.abs(at(0, 2) - at(0, 4) - 0.13) < 0.06, `kerb at ${x},${z}`);
     }
+});
+
+test('the walk stays continuous along the row of shelters, including the joints between roofs', () => {
+  for (const { shelters } of STOPS) {
+    if (shelters.length < 2) continue;
+    for (const { x, z, ax, az, nx, nz, form } of shelters) {
+      for (const v of [-0.75, 0, 0.9, 1.2, 2, 2.5, 3]) {
+        const at = u => land.heightAt(x + ax * u + nx * v, z + az * u + nz * v);
+        const end = form.long / 2 + 1;
+        let y = at(-end);
+        for (let u = -end + 0.05; u < end; u += 0.05) {
+          const next = at(u);
+          assert.ok(Math.abs(next - y) < 0.011, `jump of ${next - y} at ${x},${z} along ${u},${v}`);
+          y = next;
+        }
+      }
+    }
+  }
 });
 
 test('the two strips of parallel parking leave room for the bus and for a walk beside the kerb', () => {

@@ -183,3 +183,36 @@ test('a free-standing stop flag fits the plate to the pole and keeps its collisi
   assert.ok(Math.abs(high[1] - 2.64) < 1e-5);
   assert.ok(Math.abs(high[1] - 2 - pole.y1) < 1e-5);
 });
+
+test('a long stop keeps its bench level and fits its posts to a steady grade at both ends', () => {
+  const frame = { x: 0, z: 0, ax: 0, az: 1, nx: -1, nz: 0, y: 2 },
+    form = { long: 8, deep: 1.5, frosted: [0.5, 0.5, 0.5], poster: false },
+    hill = (x, z) => 2 + z * 0.08,
+    areas = stopPaving(frame, form, hill, { ends: [-2, -2], sides: 2, rear: 2, approach: 2 }),
+    { heightAt } = layGround({ areas: structuredClone(areas), heightAt: hill, rect: { x0: -8, z0: -8, x1: 8, z1: 8 } }),
+    faces = new CityFaces();
+  for (const [u, v] of stopPlaces(form).sits) assert.equal(heightAt(-v, u), frame.y);
+  for (const side of [-1, 1])
+    for (let i = 0; i <= 20; i++) {
+      const t = i / 20,
+        z = side * (2 + 2 * t);
+      for (const x of [0, 1.25 + 2 * t, -1.25 - 2 * t]) assert.ok(Math.abs(heightAt(x, z) - frame.y - side * 0.32 * t) < 1e-6);
+    }
+  faces.place(frame);
+  buildStop(faces, form, heightAt);
+  const { position, kind } = faces.parts(),
+    [flag, wall] = stopSolids(frame, form, heightAt);
+  for (let i = 0; i < position.length; i += 3) {
+    const [x, y, z] = position.subarray(i, i + 3);
+    if (kind[(4 * i) / 3] === SURFACE.paint && x > 0.7) assert.ok(y > heightAt(x, z) + 0.12);
+  }
+  for (const z of [-4, 4])
+    for (const x of [-0.665, 0.75]) {
+      let foot = Infinity;
+      for (let i = 0; i < position.length; i += 3)
+        if (Math.abs(position[i] - x) < 0.04 && Math.abs(position[i + 2] - z) < 0.04) foot = Math.min(foot, position[i + 1]);
+      assert.ok(Math.abs(foot - hill(x, z)) < 0.007);
+      assert.ok(wall.y0 < foot);
+    }
+  assert.ok(Math.abs(flag.y1 - hill(0, 4.32) - STOP_FORM.postHeight) < 0.004);
+});
