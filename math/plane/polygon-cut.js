@@ -188,6 +188,86 @@ export function clipTo(points, by) {
   return left.length > 2 && Math.abs(polygonArea(left)) > HAIR ? cleanOutline(left) : [];
 }
 
+/**
+ * What closed lines go round, as convex pieces, square by square: a net of roads with its islands, however many holes it has.
+ *
+ * @param {number[][][]} loops Closed lines that do not cross; what is covered lies to the left of each, so that a hole runs the other way round.
+ * @param {number} [size=8] The side of a square, metres.
+ * @returns {number[][][]}
+ */
+export function partsWithin(loops, size = 8) {
+  const squares = new Map(), // the stretches of the lines in each
+    rows = new Map(), // and in each row of them
+    push = (into, key, value) => (into.has(key) ? into.get(key).push(value) : into.set(key, [value]));
+  for (const loop of loops)
+    loop.forEach((from, i) => {
+      const [a, b] = [from, loop[(i + 1) % loop.length]].sort((p, q) => p[0] - q[0] || p[1] - q[1]),
+        at = x => a[1] + ((b[1] - a[1]) * (x - a[0])) / (b[0] - a[0] || 1),
+        stretch = { a, b, at };
+      for (let j = Math.floor(Math.min(a[1], b[1]) / size); j <= Math.floor(Math.max(a[1], b[1]) / size); j++) {
+        push(rows, j, stretch);
+        for (let k = Math.floor(a[0] / size); k <= Math.floor(b[0] / size); k++) push(squares, `${k},${j}`, stretch);
+      }
+    });
+  const isIn = (x, z) => {
+      let is = false;
+      for (const { a, b } of rows.get(Math.floor(z / size)) ?? [])
+        if (a[1] > z !== b[1] > z && x < a[0] + ((b[0] - a[0]) * (z - a[1])) / (b[1] - a[1])) is = !is;
+      return is;
+    },
+    parts = [];
+  for (const [j, all] of rows) {
+    const [z0, z1] = [j * size, (j + 1) * size],
+      first = Math.floor(all.reduce((least, { a }) => Math.min(least, a[0]), Infinity) / size),
+      last = Math.floor(all.reduce((most, { b }) => Math.max(most, b[0]), -Infinity) / size);
+    let since = null; // whole squares beside one another are one piece
+    const whole = to => {
+      if (since !== null) parts.push([[since * size, z0], [to * size, z0], [to * size, z1], [since * size, z1]]); // prettier-ignore
+      since = null;
+    };
+    for (let k = first; k <= last; k++) {
+      const here = squares.get(`${k},${j}`);
+      if (!here) {
+        if (since === null && isIn((k + 0.5) * size, (z0 + z1) / 2)) since = k;
+        continue;
+      }
+      whole(k);
+      slices(here, k * size, (k + 1) * size, z0, z1, isIn, parts);
+    }
+    whole(last + 1);
+  }
+  return parts;
+}
+
+// One square of it: from each place where a line begins, ends, or leaves it to the next the lines lie one over the other.
+function slices(here, x0, x1, z0, z1, isIn, parts) {
+  const stops = [x0, x1];
+  for (const { a, b } of here) {
+    stops.push(a[0], b[0]);
+    if (Math.abs(b[1] - a[1]) > SAME) for (const z of [z0, z1]) stops.push(a[0] + ((b[0] - a[0]) * (z - a[1])) / (b[1] - a[1])); // prettier-ignore
+  }
+  const along = stops.filter(x => x >= x0 && x <= x1).sort((p, q) => p - q);
+  for (let i = 1; i < along.length; i++) {
+    const [from, to] = [along[i - 1], along[i]],
+      middle = (from + to) / 2;
+    if (to - from < SAME) continue;
+    const over = here
+      .filter(({ a, b, at }) => a[0] <= middle && b[0] > middle && at(middle) > z0 && at(middle) < z1)
+      .sort((p, q) => p.at(middle) - q.at(middle));
+    let is = isIn(middle, z0 + ((over[0]?.at(middle) ?? z1) - z0) * 0.4142);
+    [null, ...over].forEach((low, n) => {
+      const high = over[n];
+      if (is) {
+        const held = z => Math.max(z0, Math.min(z1, z)),
+          [l0, l1, h0, h1] = [low ? held(low.at(from)) : z0, low ? held(low.at(to)) : z0, high ? held(high.at(from)) : z1, high ? held(high.at(to)) : z1],
+          part = [[from, l0], [to, l1], [to, h1], [from, h0]].filter(([x, z], k, list) => { const [px, pz] = list[(k + 3) % 4]; return Math.hypot(x - px, z - pz) > SAME; }); // prettier-ignore
+        if (part.length > 2 && polygonArea(part) > HAIR) parts.push(part);
+      }
+      is = !is;
+    });
+  }
+}
+
 const ROUND = 0.6, // radians a way may bend before its outer side is rounded, not brought to a point
   STEP = 0.35; // radians of a rounded bend that are one straight piece
 

@@ -20,7 +20,7 @@
  * @need roads that meet with round corners, and one unbroken kerb along them all
  * @module
  */
-import { polygonArea } from '../../math/plane/polygon.js';
+import { insidePolygon, polygonArea } from '../../math/plane/polygon.js';
 import { chainRoads, roundCorners } from './smooth-roads.js';
 
 const CELL = 4, // metres, of the squares in which stretches are filed
@@ -28,24 +28,25 @@ const CELL = 4, // metres, of the squares in which stretches are filed
   LEAST = 1.2, // the radius by which two edges that face one another close: what is narrower than 0.6 of it goes
   APART = 8, // metres along a road between two parts of it that count as two roads
   TAPER = 9, // metres either side of where a road grows broader
-  LONGEST = 2.2, // metres of a kerb's piece on a straight
-  TURN = 0.07, // radians from one to the next
-  KINK = 0.45, // radians from which a bend in it is a corner to be rounded
-  CLOSE = 1.5e-3, // metres an edge is found to
-  MOST = 200000, // pieces of one edge
-  ROUNDS = [0.3, 0.6, 0.15, 1], // metres round a place in which its edge is felt for
-  FILL = 1, // metres between two rays by which a corner is filled
-  SQUARE = 0.5, // metres, of what fills the middle of one
+  STEP = 0.6, // metres between two places at which it is asked how far the roads are
+  LOOKED = 2.5, // metres along a road between two looks for its edge
+  EASE = 0.4, // metres between the points an edge is eased by
+  EASED = 5, // times, before they are laid evenly again
+  SHARP = 0.5, // radians from one of them to the next at which a tip is not yet round
+  ABOUT = 12, // points either side of one that go in with it
+  TIPS = 12, // times at the most that it is eased again
+  LONGEST = 2.4, // metres of a kerb's piece on a straight
+  TURN = 0.1, // radians from one to the next
   ISLAND = 2.5, // square metres: a smaller one is no island
-  TIP = 2.6, // metres of a tip of land that give way to its round nose
-  LAP = 0.12; // metres a filling goes in under what it fills beside
+  UNDER = 0.4; // metres a road reaches on under its kerb
 
 /** The radius of the corner a road makes with another unless its row says so (`corner`), metres, by how wide it is and whether one only drives on in
  * it; between two the lesser holds. */
 export const cornerOf = ({ width = 6, corner, isOneWay = false }) =>
   corner ?? (width >= 7 ? 9 : width >= 5.5 ? 7 : width >= 4.5 ? 5.5 : 4) * (isOneWay ? 0.5 : 1);
 
-const keyOf = (i, j) => i * 65536 + j;
+const keyOf = (i, j) => i * 65536 + j,
+  nodeKey = (i, j) => (i + 262144) * 524288 + j + 262144;
 
 // The roads as they go on in one another, each place with half its breadth there.
 const chainsOf = roads =>
@@ -87,6 +88,11 @@ function stretchesOf(chains, roads, lots, lotCorner) {
   return stretches;
 }
 
+const offStretch = ({ ax, az, dx, dz, long }, x, z) => {
+  const t = Math.max(0, Math.min(long, (x - ax) * dx + (z - az) * dz));
+  return { off: Math.hypot(x - ax - dx * t, z - az - dz * t), t };
+};
+
 // The two ends of every road: whether each lies in another road or a yard, and is cut off square there. One that comes into another aslant grows narrow, or its corner would stand
 // out at that road's far side.
 function cutEnds(chains, stretches, lots) {
@@ -99,7 +105,7 @@ function cutEnds(chains, stretches, lots) {
       [points.at(-1), points.at(-2), 1],
     ]) {
       const [dx, dz] = [(end.x - beside.x) / (Math.abs(end.u - beside.u) || 1), (end.z - beside.z) / (Math.abs(end.u - beside.u) || 1)];
-      let [isIn, most] = [lots.some(outline => insideOutline(outline, end.x, end.z)), 0];
+      let [isIn, most] = [lots.some(outline => insidePolygon(outline, end.x, end.z)), 0];
       for (const other of stretches) {
         if (other.lot !== undefined || (other.chain === chain && Math.abs(other.u0 - end.u) < APART)) continue;
         const { off, t } = offStretch(other, end.x, end.z),
@@ -176,7 +182,7 @@ function fieldOf(stretches, butts, lots) {
     const [xs, zs] = [0, 1].map(axis => points.map(point => point[axis]));
     for (let i = Math.floor(Math.min(...xs) / CELL); i <= Math.max(...xs) / CELL; i++)
       for (let j = Math.floor(Math.min(...zs) / CELL); j <= Math.max(...zs) / CELL; j++)
-        if (insideOutline(points, (i + 0.5) * CELL, (j + 0.5) * CELL)) within.set(keyOf(i, j), [...(within.get(keyOf(i, j)) ?? []), lot]);
+        if (insidePolygon(points, (i + 0.5) * CELL, (j + 0.5) * CELL)) within.set(keyOf(i, j), [...(within.get(keyOf(i, j)) ?? []), lot]);
   });
   stretches.forEach(stretch => {
     const { ax, az, dx, dz, long } = stretch,
@@ -240,8 +246,8 @@ function fieldOf(stretches, butts, lots) {
         const past = butt < 0 ? -along : along - long,
           aside = Math.abs(px * dz - pz * dx) - (butt < 0 ? stretch.h0 : stretch.h1);
         if (past > Math.min(0, aside)) {
-          side = aside > 0 && past > 0 ? aside / Math.hypot(aside, past) : 0;
-          d = side ? Math.hypot(aside, past) : Math.max(aside, past);
+          side = aside > 0 && past > 0 ? (aside / Math.hypot(aside, past)) * Math.max(0, 1 - past) : 0;
+          d = aside > 0 && past > 0 ? Math.hypot(aside, past) : Math.max(aside, past);
           if (!side) {
             gx = dx * butt;
             gz = dz * butt;
@@ -274,21 +280,6 @@ function fieldOf(stretches, butts, lots) {
       if (!found.some(other => other.lot === lot)) found.push({ d: -REACH, gx: 1, gz: 0, corner: 0, side: 0, lot });
     return found;
   }
-  // whether only one road and no yard is about, and no other part of itself: its edge then runs along its side
-  const alone = new Map();
-  function isAlone(x, z) {
-    const key = keyOf(Math.floor(x / CELL), Math.floor(z / CELL));
-    let is = alone.get(key);
-    if (is === undefined) {
-      const list = cells.get(key) ?? [];
-      is = list.every(
-        ({ chain, lot, u0 }, i) =>
-          lot === undefined && !butts.has(list[i]) && (!i || (chain === list[i - 1].chain && u0 - list[i - 1].u1 < 0.01)),
-      );
-      alone.set(key, is);
-    }
-    return is;
-  }
   function at(x, z) {
     const found = about(x, z);
     if (found.length > 1) found.sort((a, b) => a.d - b.d);
@@ -313,132 +304,175 @@ function fieldOf(stretches, butts, lots) {
       }
     return { d, gx, gz, least: found[0].d };
   }
-  return { at, isAlone };
+  return at;
 }
 
-// The edge from a place on, once round, what is covered to its left; null where there is none.
-function edgeFrom(field, x, z, passed) {
-  function settle(px, pz) {
-    let at = field(px, pz);
-    for (let k = 0; k < 8 && Math.abs(at.d) > CLOSE; k++) {
-      px -= at.gx * at.d;
-      pz -= at.gz * at.d;
-      at = field(px, pz);
-    }
-    return Math.abs(at.d) < 0.02 ? { x: px, z: pz, gx: at.gx, gz: at.gz } : null;
-  }
-  const first = settle(x, z);
-  if (!first) return { line: [], round: null };
-  // where the edge jumps, as at the end of a road that lies aslant in another: it is looked for all round, what is covered to the left
-  function feel({ x: hx, z: hz, gx, gz }, round) {
-    const at = angle => {
-        const [along, out] = [Math.cos(angle) * round, Math.sin(angle) * round];
-        return [hx + gz * along - gx * out, hz - gx * along - gz * out];
-      },
-      isOn = angle => field(...at(angle)).d < 0,
-      count = 18,
-      angles = Array.from({ length: count + 1 }, (_, k) => (k / count - 0.5) * 5.6),
-      on = angles.map(isOn);
-    let best = null;
-    for (let k = 0; k < count; k++)
-      if (!on[k] && on[k + 1] && (best === null || Math.abs(angles[k] + angles[k + 1]) < Math.abs(angles[best] + angles[best + 1])))
-        best = k;
-    if (best === null) return null;
-    let [low, high] = [angles[best], angles[best + 1]];
-    for (let k = 0; k < 9; k++) {
-      const middle = (low + high) / 2;
-      if (isOn(middle)) high = middle;
-      else low = middle;
-    }
-    const [nx, nz] = at(high);
-    return { x: nx, z: nz, gx: -(nz - hz) / round, gz: (nx - hx) / round, gone: round };
-  }
-  const line = [first],
-    been = new Map();
-  let [here, step] = [first, 0.6];
-  for (let n = 0; n < MOST; n++) {
-    let next = settle(here.x + here.gz * step, here.z - here.gx * step),
-      gone = next ? Math.hypot(next.x - here.x, next.z - here.z) * Math.sign((next.x - here.x) * here.gz - (next.z - here.z) * here.gx) : 0; // less than 0 back
-    const turn = next ? Math.abs(Math.atan2(here.gx * next.gz - here.gz * next.gx, here.gx * next.gx + here.gz * next.gz)) : 9;
-    if (!next || turn > TURN || gone > step * 1.5 || gone < step * 0.5) {
-      if (step > 0.1) {
-        step = Math.max(0.1, step / 2);
-        continue;
-      }
-      if (!next || turn > 0.5 || gone > step * 1.5 || gone < step * 0.5) {
-        // not to where it has just been
-        const lately = line.slice(-7, -1),
-          isNew = place => place && lately.every(been => Math.hypot(been.x - place.x, been.z - place.z) > 0.08);
-        next = ROUNDS.reduce((found, round) => {
-          if (found) return found;
-          const place = feel(here, round);
-          return isNew(place) ? place : null;
-        }, null);
-        gone = next?.gone ?? 0;
-      }
-    }
-    if (!next || gone < 1e-3) return { line, round: null };
-    // round again: back where it began, or, where the beginning lay off the round, where it came into it
-    const again = passedBy(been, here, next, line);
-    if (again >= 0) {
-      const round = line.slice(again);
-      if (Math.hypot(round[0].x - here.x, round[0].z - here.z) < 0.08) round.pop();
-      return { line, round: round.length > 5 ? round.map(({ x: px, z: pz }) => [px, pz]) : null };
-    }
-    const key = keyOf(Math.floor(here.x / 3), Math.floor(here.z / 3));
-    been.set(key, [...(been.get(key) ?? []), line.length - 1]);
-    // on an edge that was gone along before
-    if (passed.has(next.x, next.z, 0.12) && passed.has(here.x, here.z, 0.12)) return { line, round: null };
-    line.push(next);
-    here = next;
-    if (turn < TURN * 0.4) step = Math.min(LONGEST, step * 1.6);
-  }
-  return { line, round: null };
-}
-
-// Which of the points passed long ago lies on the way from here to the next; -1 for none.
-function passedBy(been, here, next, line) {
-  const long = Math.hypot(next.x - here.x, next.z - here.z),
-    [dx, dz] = [(next.x - here.x) / long, (next.z - here.z) / long],
-    [i, j] = [Math.floor(here.x / 3), Math.floor(here.z / 3)];
-  for (let a = i - 1; a <= i + 1; a++)
-    for (let b = j - 1; b <= j + 1; b++)
-      for (const at of been.get(keyOf(a, b)) ?? []) {
-        if (at > line.length - 6) continue;
-        const [px, pz] = [line[at].x - here.x, line[at].z - here.z],
-          along = px * dx + pz * dz;
-        if (along >= 0 && along <= long && Math.abs(px * dz - pz * dx) < 0.12 && line[at].gx * here.gx + line[at].gz * here.gz > 0.7)
-          return at;
-      }
-  return -1;
-}
-
-// A place that is asked for near many places.
-function marks(size) {
-  const cells = new Map();
-  return {
-    add(x, z) {
-      const key = keyOf(Math.floor(x / size), Math.floor(z / size));
-      if (!cells.has(key)) cells.set(key, []);
-      cells.get(key).push([x, z]);
+// The lines round all that is covered, what is covered to their left. The field is asked at the corners of small squares, and an edge goes from square to square until it is back:
+// it closes always, even where the field jumps.
+function edgesOf(field, rays) {
+  const depths = new Map(),
+    nodeOf = value => Math.round(value / STEP),
+    depth = (i, j) => {
+      const key = nodeKey(i, j);
+      let d = depths.get(key);
+      if (d === undefined) depths.set(key, (d = field(i * STEP, j * STEP).d));
+      return d;
     },
-    has(x, z, within) {
-      const [i, j] = [Math.floor(x / size), Math.floor(z / size)];
-      for (let a = i - 1; a <= i + 1; a++)
-        for (let b = j - 1; b <= j + 1; b++)
-          for (const [px, pz] of cells.get(keyOf(a, b)) ?? []) if (Math.hypot(px - x, pz - z) < within) return true;
-      return false;
-    },
-  };
+    gone = new Set(),
+    edges = [];
+  function goRound(li, lj, ri, rj) {
+    const line = [];
+    for (;;) {
+      const key = nodeKey(li, lj) * 4 + (ri === li ? (rj > lj ? 0 : 1) : ri > li ? 2 : 3);
+      if (gone.has(key)) return line;
+      gone.add(key);
+      const [d, e] = [depth(li, lj), depth(ri, rj)],
+        share = Math.max(0.02, Math.min(0.98, d / (d - e)));
+      line.push([(li + (ri - li) * share) * STEP, (lj + (rj - lj) * share) * STEP]);
+      const [ti, tj] = [rj - lj, li - ri]; // ahead
+      if (depth(li + ti, lj + tj) >= 0) [ri, rj] = [li + ti, lj + tj];
+      else if (depth(ri + ti, rj + tj) < 0) [li, lj] = [ri + ti, rj + tj];
+      else [li, lj, ri, rj] = [li + ti, lj + tj, ri + ti, rj + tj];
+    }
+  }
+  for (const [x, z, nx, nz, most] of rays) {
+    let [i, j] = [nodeOf(x), nodeOf(z)];
+    if (depth(i, j) >= 0) continue;
+    for (let out = STEP; out < most; out += STEP) {
+      const [a, b] = [nodeOf(x + nx * out), nodeOf(z + nz * out)];
+      // one square at a time, so that the two stand side by side
+      for (const [k, l] of [
+        [a, j],
+        [a, b],
+      ]) {
+        if (k === i && l === j) continue;
+        if (depth(k, l) >= 0) {
+          const line = goRound(i, j, k, l);
+          if (line.length > 3) edges.push(line);
+          out = Infinity;
+          break;
+        }
+        [i, j] = [k, l];
+      }
+    }
+  }
+  return edges;
 }
+
+const turnAt = (a, b, c) =>
+  Math.atan2((b[0] - a[0]) * (c[1] - b[1]) - (b[1] - a[1]) * (c[0] - b[0]), (b[0] - a[0]) * (c[0] - b[0]) + (b[1] - a[1]) * (c[1] - b[1]));
+
+// The same line with its points `EASE` apart; a closed one goes on to its first.
+function evenly(line, closed = true) {
+  const last = line.length - (closed ? 0 : 1),
+    longs = new Float64Array(last);
+  let whole = 0;
+  for (let i = 0; i < last; i++) {
+    const [a, b] = [line[i], line[i + 1 === line.length ? 0 : i + 1]];
+    whole += longs[i] = Math.hypot(b[0] - a[0], b[1] - a[1]);
+  }
+  const each = whole / Math.max(1, Math.round(whole / EASE)),
+    out = [];
+  let left = 0;
+  for (let i = 0; i < last; i++) {
+    const [a, b] = [line[i], line[i + 1 === line.length ? 0 : i + 1]];
+    for (; left < longs[i] - 1e-6; left += each) {
+      const share = left / longs[i];
+      out.push([a[0] + (b[0] - a[0]) * share, a[1] + (b[1] - a[1]) * share]);
+    }
+    left -= longs[i];
+  }
+  if (!closed) out.push(line.at(-1));
+  return out;
+}
+
+// Every point drawn half way to the middle between its two; the ends of an open line stay.
+function drawnIn(line, closed = true) {
+  const count = line.length;
+  return line.map((point, i) => {
+    if (!closed && (!i || i === count - 1)) return point;
+    const [a, b] = [line[i ? i - 1 : count - 1], line[i + 1 === count ? 0 : i + 1]];
+    return [point[0] / 2 + (a[0] + b[0]) / 4, point[1] / 2 + (a[1] + b[1]) / 4];
+  });
+}
+
+const isSharp = (line, i) => Math.abs(turnAt(line.at(i - 1), line[i], line[(i + 1) % line.length])) > SHARP;
+
+// The tips that are still sharp, until they are round.
+function blunted(line) {
+  const count = line.length,
+    near = new Uint8Array(count);
+  for (let i = 0; i < count; i++) if (isSharp(line, i)) for (let n = -ABOUT; n <= ABOUT; n++) near[(i + n + count * ABOUT) % count] = 1;
+  const first = near.indexOf(0);
+  if (first < 0) return line;
+  const out = [];
+  for (let k = 0; k < count; ) {
+    let run = [];
+    for (; k < count && near[(first + k) % count]; k++) run.push(line[(first + k) % count]);
+    for (let n = 0; n < TIPS && run.length > 3 && run.some((_, i) => i && i < run.length - 1 && isSharp(run, i)); n++) {
+      for (let pass = 0; pass < EASED; pass++) run = drawnIn(run, false);
+      run = evenly(run, false);
+    }
+    out.push(...run);
+    if (k < count) out.push(line[(first + k++) % count]);
+  }
+  return out;
+}
+
+// An edge as a kerb is laid: every corner of it eased, then in pieces that are long on a straight and short in a bend.
+function eased(edge) {
+  let points = edge;
+  for (let k = 0; k < 3; k++) {
+    points = evenly(points);
+    if (points.length < 6) return null;
+    for (let n = 0; n < EASED; n++) points = drawnIn(points);
+  }
+  if (Math.abs(polygonArea(points)) < ISLAND) return null;
+  points = evenly(points);
+  // a long thin tip draws back further than what goes in at once
+  for (let k = 0; k < 40 && points.some((_, i) => isSharp(points, i)); k++) points = evenly(blunted(points));
+  const total = points.length;
+  const line = [];
+  let [turned, since] = [0, 0];
+  points.forEach((b, i) => {
+    const [a, c, d] = [points[(i + total - 1) % total], points[(i + 1) % total], points[(i + 2) % total]],
+      turn = turnAt(a, b, c);
+    since += EASE;
+    if (line.length && turned + Math.abs(turn) < TURN && since < LONGEST) {
+      turned += Math.abs(turn);
+      return;
+    }
+    [turned, since] = [Math.abs(turn) / 2, 0];
+    line.push(b);
+    const parts = Math.min(6, Math.ceil(Math.abs(turn) / TURN));
+    for (let k = 1; k < parts; k++) line.push(through(a, b, c, d, k / parts));
+  });
+  return line;
+}
+
+// Between b and c, on the curve through all four.
+const through = (a, b, c, d, t) =>
+  [0, 1].map(
+    axis =>
+      b[axis] +
+      (t *
+        (c[axis] - a[axis] + t * (2 * a[axis] - 5 * b[axis] + 4 * c[axis] - d[axis] + t * (3 * (b[axis] - c[axis]) + d[axis] - a[axis])))) /
+        2,
+  );
+
+/**
+ * @typedef {object} SurfaceRoad
+ * @property {number[][]} line `[x, z]` or `[x, y, z]`, already bent as it is driven (`smoothRoads`). @property {number} [width=6] Metres.
+ * @property {number} [corner] The radius where it meets another (`cornerOf`). @property {boolean} [isOneWay]
+ */
 
 /**
  * @param {object} o
- * @param {{ line: number[][], width?: number, corner?: number }[]} o.roads As `smoothRoads` gives them; `corner` the radius of the corners it makes, metres ({@link cornerOf}).
- * @param {number[][][]} [o.lots=[]] Outlines of yards and car parks that lie as the roads do.
- * @param {number} [o.lotCorner=4] The radius where a road comes into one, metres. @param {number} [o.lotRound=1.5] And of its own corners.
- * @returns {{ areas: ({ line: number[][], width: number, road: number } | { points: number[][], road?: number, lot?: number })[], kerbs: number[][][] }} What is covered, for `layGround`, each with
- *   the row it is of; and its edge, closed lines of `[x, z]` with what is covered to the left as one goes along them.
+ * @param {SurfaceRoad[]} o.roads
+ * @param {number[][][]} [o.lots=[]] Yards and car parks, as outlines.
+ * @param {number} [o.lotCorner=4] The radius of the corner between a yard and a road, metres. @param {number} [o.lotRound=1.5] That of a yard's own corners.
+ * @returns {{ areas: object[], kerbs: number[][][] }} `areas`: `{ points, lot }` of a yard and `{ line, width, road }` of a road, the number of its row; they reach out under the kerb, to be
+ *   held within `kerbs` (`layGround` does so), which are closed lines with what is covered to their left, and give what fills the corners.
  */
 export function roadSurface({ roads, lots: told = [], lotCorner = 4, lotRound = 1.5 }) {
   const lots = told.map(points => {
@@ -447,253 +481,31 @@ export function roadSurface({ roads, lots: told = [], lotCorner = 4, lotRound = 
     }),
     chains = chainsOf(roads),
     cuts = cutEnds(chains, stretchesOf(chains, roads, [], lotCorner), lots),
-    areas = [], // what fills the corners; the yards and the roads lie over it
-    ends = [],
     butts = new Map();
-  for (const { chain, side, end, isIn, half } of cuts) {
-    if (!isIn)
-      ends.push({
-        points: Array.from({ length: 16 }, (_, k) => [
-          end.x + Math.cos((k / 8) * Math.PI) * end.half,
-          end.z + Math.sin((k / 8) * Math.PI) * end.half,
-        ]),
-        road: end.road,
-      });
+  for (const { chain, side, end, half } of cuts)
     if (half < end.half - 0.05) chains[chain].points = narrowed(chains[chain].points, side, half);
-  }
   const stretches = stretchesOf(chains, roads, lots, lotCorner);
   for (const { chain, side, isIn } of cuts)
     if (isIn) butts.set(side < 0 ? stretches.find(each => each.chain === chain) : stretches.findLast(each => each.chain === chain), side);
-  const { at: field, isAlone } = fieldOf(stretches, butts, lots),
-    passed = marks(1),
-    kerbs = [];
-  function follow(x, z) {
-    const at = field(x, z);
-    if (Math.abs(at.d) > 6) return;
-    let [px, pz] = [x, z];
-    let here = at;
-    for (let k = 0; k < 8 && Math.abs(here.d) > 0.01; k++) {
-      px -= here.gx * here.d;
-      pz -= here.gz * here.d;
-      here = field(px, pz);
-    }
-    if (Math.abs(here.d) > 0.02 || passed.has(px, pz, 0.45)) return;
-    const { line, round } = edgeFrom(field, px, pz, passed);
-    (round ? line : line.slice(0, 1)).forEach(({ x: ax, z: az }, i) => {
-      const { x: bx, z: bz } = line[Math.min(i + 1, line.length - 1)],
-        count = Math.ceil(Math.hypot(bx - ax, bz - az) / 0.2) || 1;
-      for (let k = 0; k < count; k++) passed.add(ax + ((bx - ax) * k) / count, az + ((bz - az) * k) / count);
-    });
-    if (!round) return;
-    const fill = points => {
-      const area = polygonArea(points);
-      if (Math.abs(area) > 0.01) areas.push({ points: area > 0 ? points : points.reverse(), road: 0 });
-    };
-    if (Math.abs(polygonArea(round)) < ISLAND) fill(round);
-    else kerbs.push(softened(round, fill));
-  }
-
-  // along both sides of every stretch: the edge is looked for there, and the corners are filled from there
-  const reachAt = (x, z, nx, nz) => {
-    if (isAlone(x, z)) return 0;
-    const beside = field(x + nx * 0.02, z + nz * 0.02);
-    if (beside.d >= 0 || beside.least < -0.01) return 0; // the edge itself, or another covers it
-    let last = 0;
-    for (let out = 0.25; out < REACH; out += 0.25) {
-      const { d, least } = field(x + nx * out, z + nz * out);
-      if (d >= 0) {
-        let [low, high] = [last, out];
-        for (let k = 0; k < 7; k++) {
-          const middle = (low + high) / 2;
-          if (field(x + nx * middle, z + nz * middle).d < 0) low = middle;
-          else high = middle;
-        }
-        return low;
-      }
-      if (least < -LAP) return out;
-      last = out;
-    }
-    return last;
+  const rays = stretches.flatMap(({ ax, az, dx, dz, long, h0, h1, lot }) => {
+    const [half, count] = [lot === undefined ? Math.max(h0, h1) : 0, Math.ceil(long / LOOKED)];
+    return Array.from({ length: count }, (_, k) => [ax + (dx * long * (k + 0.5)) / count, az + (dz * long * (k + 0.5)) / count]).flatMap(
+      ([x, z]) =>
+        lot === undefined
+          ? [
+              [x, z, dz, -dx, half + REACH],
+              [x, z, -dz, dx, half + REACH],
+            ]
+          : [[x + dz * STEP, z - dx * STEP, -dz, dx, REACH]],
+    );
+  });
+  return {
+    areas: [
+      ...lots.map((points, lot) => ({ points, lot })),
+      ...roads.map(({ line, width = 6 }, road) => ({ line: line.map(point => [point[0], point.at(-1)]), width: width + 2 * UNDER, road })),
+    ],
+    kerbs: edgesOf(fieldOf(stretches, butts, lots), rays)
+      .map(eased)
+      .filter(Boolean),
   };
-  // the middle of a wide corner, which the rays from its sides may miss
-  const asked = new Map();
-  function askAbout({ x, z, nx, nz, out }, row) {
-    for (let u = 0; u <= out; u += SQUARE) {
-      const [i, j] = [x + nx * u, z + nz * u].map(value => Math.floor(value / SQUARE));
-      for (let a = i - 1; a <= i + 1; a++)
-        for (let b = j - 1; b <= j + 1; b++) {
-          const key = keyOf(b, a);
-          if (!asked.has(key)) asked.set(key, { a, b, row });
-        }
-    }
-  }
-  function fillMiddle() {
-    const depths = new Map(),
-      depth = (i, j) => {
-        const key = keyOf(i, j);
-        if (!depths.has(key)) depths.set(key, field(i * SQUARE, j * SQUARE).d);
-        return depths.get(key);
-      },
-      isInside = ({ a, b }) => {
-        const { least } = field((a + 0.5) * SQUARE, (b + 0.5) * SQUARE);
-        return least > -0.72 * SQUARE && [0, 1].every(u => [0, 1].every(v => depth(a + u, b + v) < 0));
-      },
-      full = [...asked.values()].filter(isInside).sort((p, q) => p.b - q.b || p.a - q.a);
-    for (let i = 0; i < full.length; ) {
-      let k = i + 1;
-      while (k < full.length && full[k].b === full[i].b && full[k].a === full[k - 1].a + 1) k++;
-      const [x0, x1, z0, z1] = [full[i].a, full[k - 1].a + 1, full[i].b, full[i].b + 1].map(value => value * SQUARE);
-      areas.push({ points: [[x0, z0], [x0, z1], [x1, z1], [x1, z0]], ...full[i].row }); // prettier-ignore
-      i = k;
-    }
-  }
-  function side(rays, row) {
-    let run = [];
-    const lay = () => {
-      const points = [
-        ...run.map(({ x, z, nx, nz }) => [x - nx * LAP, z - nz * LAP]),
-        ...[...run].reverse().map(({ x, z, nx, nz, out }) => [x + nx * out, z + nz * out]),
-      ];
-      if (run.length > 1 && run.some(({ out }) => out)) {
-        const area = polygonArea(points);
-        if (Math.abs(area) > 1e-4) areas.push({ points: area > 0 ? points : points.reverse(), ...row });
-      }
-      run = [];
-    };
-    rays.forEach((ray, i) => {
-      if (ray.out > 0.5) askAbout(ray, row);
-      const isWanted = ray.out || rays[i - 1]?.out || rays[i + 1]?.out;
-      if (isWanted) run.push(ray);
-      if (!isWanted) lay();
-      else if (run.length > 5) {
-        lay();
-        run = [ray];
-      }
-    });
-    lay();
-  }
-  for (const { points } of chains)
-    for (const hand of [1, -1]) {
-      const rays = [];
-      points.forEach((point, i) => {
-        const [a, b] = [points[i - 1] ?? point, points[i + 1] ?? point],
-          long = Math.hypot(b.x - a.x, b.z - a.z) || 1,
-          own = { point, nx: (-(b.z - a.z) / long) * hand, nz: ((b.x - a.x) / long) * hand },
-          before = rays.at(-1)?.own;
-        const count = before ? Math.max(1, Math.ceil((point.u - before.point.u) / FILL)) : 1;
-        for (let k = before ? 1 : count; k <= count; k++) {
-          const share = k / count,
-            mix = (p, q) => (before ? p + (q - p) * share : q),
-            [cx, cz, half] = ['x', 'z', 'half'].map(name => mix(before?.point[name], point[name])),
-            [mx, mz] = [mix(before?.nx, own.nx), mix(before?.nz, own.nz)],
-            size = Math.hypot(mx, mz) || 1,
-            [nx, nz] = [mx / size, mz / size],
-            [x, z] = [cx + nx * half, cz + nz * half];
-          rays.push({ x, z, nx, nz, out: reachAt(x, z, nx, nz), road: point.road, own: k === count ? own : rays.at(-1)?.own });
-        }
-      });
-      side(rays, { road: points[0].road });
-      rays.forEach(({ x, z }, i) => i % 4 === 0 && follow(x, z));
-    }
-  lots.forEach((points, lot) => {
-    const rays = points.flatMap((from, i) => {
-      const to = points[(i + 1) % points.length],
-        long = Math.hypot(to[0] - from[0], to[1] - from[1]) || 1,
-        [nx, nz] = [-(to[1] - from[1]) / long, (to[0] - from[0]) / long],
-        count = Math.max(1, Math.ceil(long / FILL));
-      return Array.from({ length: count + 1 }, (_, k) => {
-        const [x, z] = [from[0] + ((to[0] - from[0]) * k) / count, from[1] + ((to[1] - from[1]) * k) / count];
-        return { x, z, nx, nz, out: reachAt(x, z, nx, nz) };
-      });
-    });
-    side(rays, { lot });
-    rays.forEach(({ x, z }, i) => i % 4 === 0 && follow(x, z));
-  });
-
-  fillMiddle();
-  areas.push(...lots.map((points, lot) => ({ points, lot })), ...ends);
-  // the strips themselves, broken where one row ends or the breadth changes; each goes in under the next, so that no wedge stays open between them
-  for (const { points } of chains) {
-    const isEven = i => i > 0 && i < points.length && Math.abs(points[i].half - points[i - 1].half) < 1e-6;
-    for (let i = 1; i < points.length; ) {
-      if (!isEven(i)) {
-        const quad = [out(points, i - 1, -1), out(points, i, -1), out(points, i, 1), out(points, i - 1, 1)];
-        areas.push({ points: polygonArea(quad) > 0 ? quad : quad.reverse(), road: points[i].road });
-        i++;
-        continue;
-      }
-      let to = i + 1;
-      while (isEven(to) && points[to].road === points[i].road) to++;
-      areas.push({
-        line: points.slice(isEven(i - 1) ? i - 2 : i - 1, isEven(to) ? to + 1 : to).map(({ x, z }) => [x, z]),
-        width: points[i].half * 2,
-        road: points[i].road,
-      });
-      i = to;
-    }
-  }
-  return { areas, kerbs };
-}
-
-// The side of a road at one of its places.
-function out(points, i, hand) {
-  const [a, b] = [points[Math.max(0, i - 1)], points[Math.min(points.length - 1, i + 1)]],
-    long = Math.hypot(b.x - a.x, b.z - a.z) || 1,
-    { x, z, half } = points[i];
-  return [x - ((b.z - a.z) / long) * half * hand, z + ((b.x - a.x) / long) * half * hand];
-}
-
-const offStretch = ({ ax, az, dx, dz, long }, x, z) => {
-  const t = Math.max(0, Math.min(long, (x - ax) * dx + (z - az) * dz));
-  return { t, off: Math.hypot(x - ax - dx * t, z - az - dz * t) };
-};
-
-const insideOutline = (points, x, z) => {
-  let isIn = false;
-  points.forEach(([ax, az], i) => {
-    const [bx, bz] = points[(i + 1) % points.length];
-    if (az > z !== bz > z && x < ((bx - ax) * (z - az)) / (bz - az) + ax) isIn = !isIn;
-  });
-  return isIn;
-};
-
-// The corners the edge has left are bent stones: a tip of the land between two roads goes, and is filled; where the road itself has one it is only just rounded.
-function softened(line, fill) {
-  const count = line.length,
-    turnAt = i => {
-      const [a, b, c] = [line[(i + count - 1) % count], line[i], line[(i + 1) % count]];
-      return Math.atan2(
-        (b[0] - a[0]) * (c[1] - b[1]) - (b[1] - a[1]) * (c[0] - b[0]),
-        (b[0] - a[0]) * (c[0] - b[0]) + (b[1] - a[1]) * (c[1] - b[1]),
-      );
-    },
-    gone = new Set(),
-    tips = new Map(),
-    turns = line.map((_, i) => turnAt(i));
-  for (let i = 0; i < count; i++) {
-    if (gone.has(i) || Math.abs(turns[i]) < KINK || Math.abs(turns[i]) < Math.abs(turns[(i + 1) % count])) continue;
-    const isTip = turns[i] > 0, // what is covered lies to the left, so there the land has its tip
-      most = isTip ? TIP : 0.5;
-    // so much on either side gives way to its arc
-    for (const way of [-1, 1])
-      for (let k = 1, far = 0; k < count / 6; k++) {
-        const [p, q] = [line[(i + way * (k - 1) + count * 2) % count], line[(i + way * k + count * 2) % count]];
-        far += Math.hypot(p[0] - q[0], p[1] - q[1]);
-        if (far > most) break;
-        gone.add((i + way * k + count * 2) % count);
-      }
-    gone.delete(i);
-    tips.set(i, isTip);
-  }
-  if (!tips.size) return line;
-  const left = line.flatMap((_, i) => (gone.has(i) ? [] : [i])),
-    { points, at, far } = roundCorners(left.map(i => line[i]), { radius: k => (tips.has(left[k]) ? 9 : 0), closed: true, aside: 1.2, share: left.some((i, k) => tips.has(i) && tips.has(left[(k + 1) % left.length])) ? 0.499 : 0.95 }); // prettier-ignore
-  left.forEach((i, k) => {
-    if (!tips.get(i)) return;
-    // what lay before the arc is road now
-    const [from, to] = [far[k] - TIP, far[k] + TIP],
-      arc = points.filter((_, n) => at[n] >= from && at[n] <= to);
-    if (arc.length > 2) fill([...arc, line[i]]);
-  });
-  return points.filter(([x, z], i) => !i || Math.hypot(x - points[i - 1][0], z - points[i - 1][1]) > 0.05);
 }

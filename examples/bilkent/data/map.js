@@ -575,6 +575,14 @@ export const ROADS = [
   },
   { name: '1607. Cadde', width: 5, isOneWay: true, line: '-620.4,383.8 -635.5,381 -655.8,378.5' },
   { width: 6, line: '-173.3,578.6 -176.6,622.3' },
+  // the short ones that close its junctions
+  { name: '1608. Cadde', width: 7, isOneWay: true, line: '-33.9,430.8 -35,427 -38.1,422.7 -40.2,419.9' },
+  { name: '1608. Cadde', width: 7, isOneWay: true, line: '-40.2,419.9 -46.7,420.2 -50.6,421.7' },
+  { name: '1608. Cadde', width: 7, isOneWay: true, line: '-36.2,434.5 -33.9,430.8' },
+  { name: 'Prof. Dr. İlber Ortaylı Caddesi', width: 7, isOneWay: true, line: '347.4,-1240 340.8,-1233.6' },
+  { width: 6, line: '405.6,-582.2 399,-582.6' },
+  { name: '1608. Cadde', width: 7, isOneWay: true, line: '-50.6,421.7 -52.9,425.6 -54.1,430.8 -54.4,434.6' },
+  { name: '1608. Cadde', width: 7, isOneWay: true, line: '-54.4,434.6 -52.6,435.8 -49.6,436.2 -46.7,436.2 -41.2,435.5 -36.2,434.5' },
 ];
 
 /** Paths, `width` over all. */

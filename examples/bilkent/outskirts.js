@@ -6,6 +6,7 @@
  * kerbs and graded roads, add its outline to {@link FINE}.
  * @module
  */
+import { smoothRoads } from 'roamwright/geometry/ground/smooth-roads.js';
 import { readMapLine } from 'roamwright/geometry/maps/map-features.js';
 import { insidePolygon } from 'roamwright/math/plane/polygon.js';
 import { CITY_PARKING, CITY_ROADS, CITY_WOODS, LAKES, PITCHES, SWIMMING, TRACKS } from './data/beyond.js';
@@ -19,15 +20,22 @@ export const MADE = new Set([]);
 export const FINE = [];
 
 const fine = FINE.map(readMapLine),
-  isFine = points => points.some(([x, z]) => fine.some(outline => insidePolygon(outline, x, z))),
+  // those that the campus's own roads run into, too: no kerb goes across their mouths
+  met = new Set([
+    ...[722199556, 1296414797, 1537464255, 226055870, 90064701, 204495341, 208811971, 975620598, 975620599, 1181199101, 1181199102],
+    ...[1181199103, 1181199104, 814086198, 975620597, 208807789, 848617134, 195649410, 195649412, 195649404, 195649409, 423118854],
+  ]),
+  isFine = ({ way, line }) => met.has(way) || line.some(([x, z]) => fine.some(outline => insidePolygon(outline, x, z))),
   read = rows => rows.filter(({ way }) => !MADE.has(way)).map(row => ({ ...row, line: readMapLine(row.line) })),
   cityRoads = read(CITY_ROADS);
 
 /** The roads that are graded and have kerbs: the campus's own, and those of a place in {@link FINE}. Rows as `ROADS` has them. */
-export const NEAR_ROADS = [...ROADS, ...CITY_ROADS.filter(({ way, line }) => !MADE.has(way) && isFine(readMapLine(line)))];
+export const NEAR_ROADS = [...ROADS, ...CITY_ROADS.filter(({ way, line }) => !MADE.has(way) && isFine({ way, line: readMapLine(line) }))];
 
+/** The same as they are driven, bent and not cornered: rows as {@link NEAR_ROADS}, `line` as `[x, z]` points. */
+export const ROUND_ROADS = smoothRoads(NEAR_ROADS.map(({ line, ...row }) => ({ ...row, line: readMapLine(line) })));
 /** The others, `line` read: strips of asphalt on the land. */
-export const FAR_ROADS = cityRoads.filter(({ line }) => !isFine(line));
+export const FAR_ROADS = cityRoads.filter(road => !isFine(road));
 
 /** The outlines of all plain houses, `[x, z]` points. */
 export const PLAIN = [...read(CAMPUS_HOUSES), ...read(CITY_HOUSES).map(row => ({ ...row, isFar: true }))].map(({ line, ...row }) => ({

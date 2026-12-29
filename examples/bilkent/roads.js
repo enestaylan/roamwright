@@ -5,10 +5,12 @@
 import { carPark } from 'roamwright/geometry/ground/car-park.js';
 import { kerbIron } from 'roamwright/geometry/ground/drains.js';
 import { roadMarks } from 'roamwright/geometry/ground/road-marks.js';
+import { smoothRoads } from 'roamwright/geometry/ground/smooth-roads.js';
 import { readMapLine } from 'roamwright/geometry/maps/map-features.js';
 import { insidePolygon, polygonArea } from 'roamwright/math/plane/polygon.js';
 import { HOUSES } from './data/houses.js';
 import { BEDS, PARKING, ROADS } from './data/map.js';
+import { ROUND_ROADS } from './outskirts.js';
 
 const HEART = [-30, 60],
   REACH = 330, // metres from the heart within which the roads are drawn in full
@@ -18,16 +20,20 @@ const HEART = [-30, 60],
 export const KERB = 0.13;
 
 const isNear = ([x, z], reach = REACH) => Math.hypot(x - HEART[0], z - HEART[1]) < reach,
-  roads = ROADS.map(({ line, ...row }) => ({ ...row, line: readMapLine(line) })).filter(({ line }) => line.some(point => isNear(point))),
+  roads = ROUND_ROADS.filter(({ line }) => line.some(point => isNear(point))),
+  streets = ROUND_ROADS.filter(({ isLane }) => !isLane),
   blocks = [...HOUSES.map(({ line }) => line), ...BEDS].map(readMapLine);
 
-const offLine = (line, x, z) =>
-  line.slice(1).reduce((near, [bx, bz], i) => {
-    const [ax, az] = line[i],
-      [dx, dz] = [bx - ax, bz - az],
-      along = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz || 1)));
-    return Math.min(near, Math.hypot(x - ax - dx * along, z - az - dz * along));
-  }, Infinity);
+function offLine(line, x, z) {
+  let near = Infinity;
+  for (let i = 1; i < line.length; i++) {
+    const [a, b] = [line[i - 1], line[i]],
+      [dx, dz] = [b[0] - a[0], b[1] - a[1]],
+      along = Math.max(0, Math.min(1, ((x - a[0]) * dx + (z - a[1]) * dz) / (dx * dx + dz * dz || 1)));
+    near = Math.min(near, Math.hypot(x - a[0] - dx * along, z - a[1] - dz * along));
+  }
+  return near;
+}
 
 const legsIn = (line, points) =>
   line.slice(1).some(([bx, bz], i) => {
@@ -112,8 +118,9 @@ export function avenue() {
         own = drives.find(each => same(each[0], from) && same(each.at(-1), to));
       return own ?? [from, to];
     });
+    const [{ line: round }] = smoothRoads([{ line: line.filter((point, k) => !k || !same(point, line[k - 1])), width: 7 }]);
     return {
-      line: line.filter((point, k) => !k || !same(point, line[k - 1])),
+      line: round,
       ...{ out: 1.6, kinds: ['saloon', 'hatch', 'saloon', 'van', 'hatch', 'bus'], every: 9 + 2 * i, pace: 11 },
     };
   });
@@ -128,26 +135,39 @@ export const takenAt = ({ x, z }) => 0.86 - 0.5 * Math.min(1, Math.hypot(x - HEA
 
 /** @returns {object[]} Areas over those of the roads: a line between two lanes, yellow along the kerbs where nobody may stop, bays, gullies and covers. */
 export function onRoads() {
-  const open = roads.filter(({ isLane }) => !isLane),
-    // no line runs across another road's mouth
-    isAlone = road => (x, z) => !open.some(other => other !== road && offLine(other.line, x, z) < other.width / 2 + 0.6);
+  // no line runs across another road's mouth, and what follows a kerb ends where that turns off
+  const boxes = new Map(
+      streets.map(road => {
+        const [xs, zs] = [0, 1].map(axis => road.line.map(point => point[axis]));
+        return [road, [Math.min(...xs) - 10, Math.max(...xs) + 10, Math.min(...zs) - 10, Math.max(...zs) + 10]];
+      }),
+    ),
+    isAlone = (road, spare) => (x, z) => {
+      for (const [other, [x0, x1, z0, z1]] of boxes)
+        if (other !== road && x > x0 && x < x1 && z > z0 && z < z1 && offLine(other.line, x, z) < other.width / 2 + spare) return false;
+      return true;
+    };
   return [
-    ...open.flatMap(road => {
+    ...streets.flatMap(road => {
       const { line, width, isOneWay } = road,
-        rows = roadMarks([
-          ...(width >= 6 ? [{ line, width: 0.12, dash: [3, 5], wear: 0.45, rise: -KERB }] : []),
-          ...(isOneWay ? [{ line, at: [-(width / 2 - 0.25)], width: 0.1, dash: [12, 0.01], colour: YELLOW, wear: 0.55, rise: -KERB }] : []),
-        ]);
-      return rows.filter(({ line: own }) => own.every(([x, z]) => isNear([x, z], REACH + 40) && isAlone(road)(x, z)));
+        own = (row, spare) => {
+          const isOpen = isAlone(road, spare);
+          return roadMarks([{ line, rise: -KERB, ...row }]).filter(mark => mark.line.every(([x, z]) => isOpen(x, z)));
+        };
+      return [
+        ...(width >= 6 ? own({ width: 0.12, dash: [3, 5], wear: 0.45 }, 0.6) : []),
+        ...(isOneWay ? own({ at: [-(width / 2 - 0.25)], width: 0.1, dash: [6, 0.01], colour: YELLOW, wear: 0.55 }, 4.5) : []),
+      ];
     }),
     ...lots.flatMap(({ marks }) => marks),
     ...LOT_TREES.map(({ x, z }) => ({
       ...{ points: [[x - 0.6, z - 0.6], [x - 0.6, z + 0.6], [x + 0.6, z + 0.6], [x + 0.6, z - 0.6]], surface: 'soil', colour: 0x5a4836, wear: 0.5, rise: -KERB + 0.02 }, // prettier-ignore
       edge: { width: 0.12, rise: 0.06, surface: 'granite', colour: 0x9b978f },
     })),
-    ...roads.flatMap((road, i) =>
-      kerbIron(road, { rise: -KERB, seed: i, every: road.isLane ? 34 : 22, isOpen: (x, z) => isNear([x, z], 220) && isAlone(road)(x, z) }),
-    ),
+    ...roads.flatMap((road, i) => {
+      const isOpen = isAlone(road, 4.5);
+      return kerbIron(road, { rise: -KERB, seed: i, every: road.isLane ? 34 : 22, isOpen: (x, z) => isNear([x, z], 220) && isOpen(x, z) });
+    }),
   ];
 }
 

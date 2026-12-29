@@ -1175,6 +1175,9 @@ export const CITY_ROADS = [
     line: '764.9,341.5 758.4,422.4 759.4,547.3 756.2,565.7 740.2,615.4 735.2,651.3 767.6,672.2 844.5,695.6 843.1,703.8',
   },
   { way: 1392210095, width: 3, line: '761.6,875.7 713.7,882.4 693.1,913 691.5,935.9 706.3,958.4' },
+  { way: 1296414797, name: 'Şehit Mustafa Tayyarcan Caddesi', width: 10, line: '-652.2,345 -651.5,337.8' },
+  { way: 722199556, name: 'Şehit Mustafa Tayyarcan Caddesi', width: 10, line: '-657.1,387.9 -655.8,378.5' },
+  { way: 1181199103, name: 'Şehit Mustafa Tayyarcan Caddesi', width: 7, isOneWay: true, line: '-486.2,-431.3 -484.2,-440' },
 ];
 
 /** Tracks over the fields. */

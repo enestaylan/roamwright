@@ -22,7 +22,7 @@
  * @module
  */
 import { insidePolygon } from '../../math/plane/polygon.js';
-import { cleanOutline, convexParts, cutBy, wayGround } from '../../math/plane/polygon-cut.js';
+import { cleanOutline, convexParts, cutBy, partsWithin, wayGround } from '../../math/plane/polygon-cut.js';
 import { CityFaces, OPEN_SKY, SURFACE, wallFrame } from '../builder/city-surface.js';
 import { paint } from '../builder/stuff.js';
 import { beamOutline, beamsAlong, buildBeam, buildStep } from './area-edges.js';
@@ -108,7 +108,8 @@ function patternOf({ turn = 0, about }, lies, near) {
  * @param {import('./outdoor-flight.js').OutdoorFlight[]} [options.flights=[]] Steps between two levels; one that says no `y0` or `y1` ends on what is laid there; one that says `isRamp` is a ramp (`layRamp`).
  * @param {GroundHole[]} [options.holes=[]] Where the ground is cut away.
  * @param {{ line: number[][], closed?: boolean, group: string, width?: number, rise?: number, surface?: string, colour?: number, wear?: number }[]} [options.kerbs=[]] Stones along lines that go
- *   round all the areas of one `group` together, which lies to their left (`roadSurface` gives them): unbroken where one area ends and the next begins.
+ *   round all the areas of one `group` together, which lies to their left (`roadSurface` gives them): unbroken where one area ends and the next begins. Closed ones hold the group: nothing of
+ *   it lies beyond them, and within them what no area covers is as the first of the group.
  * @param {number} [options.cell=2] The side of a square of the land, metres.
  * @param {{ x0: number, z0: number, x1: number, z1: number } | ((x: number, z: number) => boolean)} [options.within] What is laid elsewhere, and left out here: a rectangle, or whether a place is; its
  *   sides must fall on the lines of this ground's own squares.
@@ -134,6 +135,7 @@ export function layGround({
 }) {
   const pieces = new Map(), // what lies where, by squares
     rims = new Map(), // what stands on it
+    sheets = new Map(), // what kerbs go round
     beds = new Map(), // and where a rim lies flush in it, and no ground under that
     lines = new Map(); // of each area: the lines of its edge
   let filed = 0;
@@ -148,9 +150,9 @@ export function layGround({
         else into.set(key, [piece]);
       }
   }
-  function at(from, x, z) {
+  function at(from, x, z, isMeant = null) {
     const list = from.get(keyOf(Math.floor(x / FILED), Math.floor(z / FILED)));
-    if (list) for (let i = list.length - 1; i >= 0; i--) if (inConvex(list[i].part, x, z)) return list[i];
+    if (list) for (let i = list.length - 1; i >= 0; i--) if ((!isMeant || isMeant(list[i])) && inConvex(list[i].part, x, z)) return list[i];
     return null;
   }
 
@@ -171,11 +173,24 @@ export function layGround({
       b = v - j;
     return (node(i, j) * (1 - a) + node(i + 1, j) * a) * (1 - b) + (node(i, j + 1) * (1 - a) + node(i + 1, j + 1) * a) * b;
   }
-  const areaAt = (x, z) => at(pieces, x, z)?.area ?? null,
-    heightOf = (area, x, z) => (area ? (area.stepAt?.(x, z) ?? area.y ?? drawnLand(x, z) + (area.rise ?? 0)) : drawnLand(x, z)),
+  function areaAt(x, z) {
+    if (!held.size) return at(pieces, x, z)?.area ?? null;
+    const sheet = at(sheets, x, z);
+    return at(pieces, x, z, ({ area }) => !held.has(area.group) || area.group === sheet?.group)?.area ?? (sheet && held.get(sheet.group));
+  }
+  const heightOf = (area, x, z) => (area ? (area.stepAt?.(x, z) ?? area.y ?? drawnLand(x, z) + (area.rise ?? 0)) : drawnLand(x, z)),
     heightAt = (x, z) => at(rims, x, z)?.topAt(x, z) ?? heightOf(areaAt(x, z), x, z);
 
   // ── What is laid ──
+  const held = new Map(); // the groups with kerbs round them, and what each is where no area says it
+  for (const { group, closed = true } of kerbs)
+    if (closed && !held.has(group))
+      held.set(
+        group,
+        areas.find(area => area.group === group),
+      );
+  for (const group of held.keys())
+    for (const part of partsWithin(kerbs.filter(kerb => kerb.group === group).map(({ line }) => line), FILED)) file(sheets, part, { group }); // prettier-ignore
   for (const area of areas) {
     const { parts, sides, lies } = area.points ? { parts: convexParts(area.points) } : wayGround(area.line, area.width),
       cuts = (area.holes ?? []).map(hole => cleanOutline(hole));
@@ -226,13 +241,7 @@ export function layGround({
   const edged = [...areas.filter(({ edge }) => edge !== false), ...kerbed],
     spans = new Map(edged.map(area => [area, boxOf(lines.get(area).flatMap(({ line }) => line))]));
   const groupOf = area => area?.group ?? area,
-    inners = new Map(),
     beams = new Map();
-  // what a kerb goes round lies all at one height under the land
-  const innerOf = ({ group }) => {
-    if (!inners.has(group)) inners.set(group, areas.find(area => groupOf(area) === group) ?? null);
-    return inners.get(group);
-  };
   function beamsOf(area) {
     let list = beams.get(area);
     if (list) return list;
@@ -253,7 +262,7 @@ export function layGround({
           return isOne ? null : (there ?? base);
         },
         levels(there, x, z) {
-          const inner = heightOf(area.isKerb ? innerOf(area) : area, x, z),
+          const inner = heightOf(area.isKerb ? areas.find(({ group }) => group === area.group) : area, x, z),
             outer = heightOf(there === base ? null : there, x, z);
           return [Math.min(inner, outer), y ?? Math.max(inner, outer) + rise];
         },
@@ -342,7 +351,21 @@ export function layGround({
   function laySquare(faces, x, z) {
     let left = [[[x, z], [x, z + cell], [x + cell, z + cell], [x + cell, z]]]; // prettier-ignore
     for (const { part } of overSquare(beds, x, z)) left = left.flatMap(each => cutBy(each, part).outside);
-    for (const { part, area, lies } of [...overSquare(pieces, x, z)].sort((a, b) => b.order - a.order)) {
+    const over = [...overSquare(pieces, x, z)].sort((a, b) => b.order - a.order);
+    if (held.size)
+      for (const { part, group } of overSquare(sheets, x, z))
+        left = left.flatMap(each => {
+          const { inside, outside } = cutBy(each, part);
+          if (inside) layOver(faces, [inside], over, group);
+          return outside;
+        });
+    layOver(faces, left, over);
+  }
+  // pieces of a square, by what lies over them; what kerbs hold in only within its own
+  function layOver(faces, whole, over, group = null) {
+    let left = whole;
+    for (const { part, area, lies } of over) {
+      if (held.has(area.group) && area.group !== group) continue;
       left = left.flatMap(each => {
         const { inside, outside } = cutBy(each, part);
         if (inside && !area.isBare && !area.stepAt) layPiece(faces, inside, area, lies);
@@ -350,7 +373,7 @@ export function layGround({
       });
       if (!left.length) return;
     }
-    for (const each of left) layPiece(faces, each, null);
+    for (const each of left) layPiece(faces, each, held.get(group) ?? null);
   }
   // The sides of the pits, seen from within them: up to the ground beside, wherever that steps or falls. A flight cut into a slope is one too,
   // but for the sides where a wall of its own stands.
