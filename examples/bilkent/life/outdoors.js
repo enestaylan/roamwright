@@ -9,6 +9,7 @@ import { joinWays } from 'roamwright/motion/towns/foot-net.js';
 import { onBench, onFlight, ringOf, rowAlong, strewn } from 'roamwright/motion/towns/place-spots.js';
 import { HOUSES } from '../data/houses.js';
 import { PATHS, ROADS, STEPS, WATERS } from '../data/map.js';
+import { EXTRA_BLOCKS, extraStays } from '../extras/index.js';
 import { LEVELS } from '../levels.js';
 import { spots, views } from '../place.js';
 import { treePlaces } from '../planting.js';
@@ -235,6 +236,7 @@ export function campusOutdoors(groundAt, shuttle) {
         ...benchStays(within),
         ...flightStays(within, groundAt),
         ...ringStays(rings),
+        ...extraStays(within),
         ...withHim(within),
         ...lawnStays(lawns, trees, groundAt),
         ...(isSquare
@@ -243,6 +245,7 @@ export function campusOutdoors(groundAt, shuttle) {
       ],
       blocks: [
         ...ROUNDED,
+        ...EXTRA_BLOCKS,
         ...kept,
         ...BENCHES.map(({ x, z }) => ({ x, z, r: 1.1 })),
         ...trees.filter(({ x, z }) => lawns.some(({ area }) => isAbout(boxOf(readMapLine(area)), x, z))),

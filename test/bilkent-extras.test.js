@@ -1,0 +1,125 @@
+// What else stands about the campus (examples/bilkent/extras) leaves the campus as it was: on level ground, in no house, water, road, stair, door or other thing, before no named view.
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+
+import { plans } from '../examples/bilkent/buildings.js';
+import { HOUSES } from '../examples/bilkent/data/houses.js';
+import { STEPS, WATERS } from '../examples/bilkent/data/map.js';
+import { buildExtras, EXTRA_BLOCKS, EXTRA_POSTS, EXTRA_ROWS, extraStays } from '../examples/bilkent/extras/index.js';
+import { campusGround } from '../examples/bilkent/ground.js';
+import { entrances } from '../examples/bilkent/life/entrances.js';
+import { roadSheet } from '../examples/bilkent/outskirts.js';
+import { spots, views } from '../examples/bilkent/place.js';
+import { treePlaces } from '../examples/bilkent/planting.js';
+import { BENCHES, ROUNDED } from '../examples/bilkent/things.js';
+import { layCountry } from '../geometry/ground/laid-country.js';
+import { readMapLine } from '../geometry/maps/map-features.js';
+import { readBuilding } from '../geometry/premises/building-plan.js';
+import { insidePolygon } from '../math/plane/polygon.js';
+
+const AT_WALLS = new Set(['cashMachine', 'returnBox', 'vendingMachine', 'parcelLockers']),
+  EVERYWHERE = [-1e4, -1e4, 1e4, 1e4],
+  campus = layCountry(campusGround(plans)),
+  built = buildExtras((x, z) => campus.heightAt(x, z)),
+  named = place => `${place.kind ?? 'one of its people'} at ${place.x.toFixed(1)}, ${place.z.toFixed(1)}`;
+
+const nearLine = (line, x, z) =>
+  Math.min(
+    ...line.slice(1).map(([bx, bz], i) => {
+      const [ax, az] = line[i],
+        [dx, dz] = [bx - ax, bz - az],
+        share = Math.min(1, Math.max(0, ((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz || 1)));
+      return Math.hypot(x - ax - dx * share, z - az - dz * share);
+    }),
+  );
+
+const outlines = HOUSES.map(({ points, line, letter, name }) => ({ line: points ?? readMapLine(line), name: letter ?? name })),
+  waters = Object.values(WATERS).filter(water => typeof water === 'string').map(readMapLine), // prettier-ignore
+  stairs = STEPS.map(({ line, width }) => ({ line: readMapLine(line), width })),
+  trees = treePlaces(() => true, 11),
+  doors = [
+    ...entrances.map(({ x, z }) => [x, z]),
+    ...plans.flatMap(plan => {
+      const { doors: own, at, turn = 0 } = readBuilding(plan),
+        [cos, sin] = [Math.cos(turn), Math.sin(turn)];
+      return own
+        .filter(({ isOuter, barred }) => isOuter && !barred)
+        .map(({ x, z }) => [at[0] + x * cos + z * sin, at[1] - x * sin + z * cos]);
+    }),
+  ],
+  kept = [...ROUNDED, ...BENCHES.map(({ x, z }) => ({ x, z, r: 0.5 }))];
+
+// What is wrong with a round place on the ground, `r` metres about it; nothing if all is well.
+function wrongAt({ x, z }, r, { wall = false, person = false } = {}) {
+  const house = outlines.find(({ line }) => insidePolygon(line, x, z) || (!wall && nearLine([...line, line[0]], x, z) < r)),
+    tree = Array.from({ length: trees.length / 5 }, (_, i) => Math.hypot(trees[i * 5] - x, trees[i * 5 + 2] - z)).some(
+      far => far < r + (person ? 0.1 : 0.2),
+    ),
+    door = doors.find(([dx, dz]) => Math.hypot(dx - x, dz - z) < r + (wall ? 0.9 : 1.4));
+  return [
+    house && `in ${house.name}`,
+    waters.some(line => insidePolygon(line, x, z) || nearLine([...line, line[0]], x, z) < r) && 'in the water',
+    stairs.some(({ line, width }) => nearLine(line, x, z) < width / 2 + r) && 'on a stair',
+    roadSheet().isOnRoad(x, z) && 'on a road',
+    tree && 'in a tree',
+    door && !person && `before the door at ${door.map(n => n.toFixed(1))}`,
+    kept.some(thing => Math.hypot(thing.x - x, thing.z - z) < thing.r * 0.7 + r) && 'in another thing',
+  ].filter(Boolean);
+}
+
+test('nothing stands in a house, in water, on a road or a stair, before a door or in another thing', () => {
+  const off = built.placed.flatMap(({ row, blocks }) => {
+    const wall = AT_WALLS.has(row.kind);
+    return [...new Set(blocks.flatMap(block => wrongAt(block, Math.min(0.5, block.r * 0.7), { wall })))].map(
+      what => `${named(row)}: ${what}`,
+    );
+  });
+  assert.deepEqual(off, []);
+});
+
+test('the ground under each is level, so that none hangs in the air or sinks', () => {
+  const off = built.placed.flatMap(({ row, blocks }) => {
+    const heights = blocks.map(({ x, z }) => campus.heightAt(x, z)),
+      most = Math.max(...heights) - Math.min(...heights);
+    return most > 0.16 ? [`${named(row)}: ${most.toFixed(2)} m from end to end`] : [];
+  });
+  assert.deepEqual(off, []);
+});
+
+test('no two stand in one another', () => {
+  const off = built.placed.flatMap(({ row, blocks }, i) =>
+    built.placed
+      .slice(i + 1)
+      .flatMap(other =>
+        blocks.some(a => other.blocks.some(b => Math.hypot(a.x - b.x, a.z - b.z) < (a.r + b.r) * 0.8))
+          ? [`${named(row)} and ${named(other.row)}`]
+          : [],
+      ),
+  );
+  assert.deepEqual(off, []);
+});
+
+test('the named views and the places of the man are free of them', () => {
+  const off = [];
+  for (const { name, eye, look } of views) {
+    const way = Math.atan2(look[0] - eye[0], look[2] - eye[2]),
+      far = Math.hypot(look[0] - eye[0], look[2] - eye[2]);
+    for (const row of EXTRA_ROWS) {
+      const [dx, dz] = [row.x - eye[0], row.z - eye[2]],
+        aside = Math.abs(((Math.atan2(dx, dz) - way + Math.PI * 3) % (Math.PI * 2)) - Math.PI);
+      if (Math.hypot(dx, dz) < Math.min(far, 14) && aside < 0.35) off.push(`${named(row)} before ${name}`);
+    }
+  }
+  for (const [name, { x, z }] of Object.entries(spots))
+    for (const row of EXTRA_ROWS) if (Math.hypot(row.x - x, row.z - z) < 2.5) off.push(`${named(row)} at ${name}`);
+  assert.deepEqual(off, []);
+});
+
+test('whoever keeps a stand, sells, buys or stops there has ground to stand on', () => {
+  const people = [...EXTRA_POSTS, ...extraStays(EVERYWHERE)].flatMap(({ spots: places }) =>
+    places.map(place => (Array.isArray(place) ? { x: place[0], z: place[1] } : place)),
+  );
+  assert.ok(people.length > 12);
+  assert.deepEqual(people.flatMap(place => wrongAt(place, 0.2, { person: true }).map(what => `${named(place)}: ${what}`)), []); // prettier-ignore
+  assert.ok(EXTRA_BLOCKS.length >= EXTRA_ROWS.length);
+});

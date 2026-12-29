@@ -76,12 +76,12 @@ const RUBBER = C(0x17181a),
   RIM = C(0xa9adae),
   STEEL = C(0xb4b8b9),
   BLACK = C(0x202224),
-  WICKER = C(0x8d6a42),
   LENS = C(0xe8e6dc),
   RED = C(0x8e1a16);
 /** Of the bicycles in a stand: mostly dark and grey, some in a strong colour. */
 const PAINTS = [0x23262a, 0x27333f, 0x6f7477, 0xd9dad6, 0xb03226, 0x2f5f8a, 0x3f6b4a, 0x7f9fa0, 0x1f2023, 0xc9762c];
 
+const between3 = (a, b, share) => a.map((n, i) => n + (b[i] - n) * share);
 const between = ([ax, ay], [bx, by], share) => [ax + (bx - ax) * share, ay + (by - ay) * share];
 
 // Leans everything over to its left, about the line its wheels stand on, and turns what is steered about the head.
@@ -249,24 +249,32 @@ export function layBicycle(faces, form = {}, { plain = false } = {}) {
   // its red lamp: on the hind guard, else on the post of the saddle
   const tail = guards ? [hind - wheel * 0.62, wheel * 1.86] : [crank[0] + up[0] * (perch - 0.1) - 0.012, crank[1] + up[1] * (perch - 0.1)];
   pipe([...tail, 0], [tail[0] - 0.028, tail[1], 0], 0.022, 0.018);
-  faces.use(SURFACE.paint, LENS, 0.1);
-  turned([high[0] + 0.05, high[1] + 0.02, 0], [high[0] + 0.095, high[1] + 0.02, 0], 0.024, 0.03);
+  if (guards) {
+    // a small round lamp on its bracket before the bars
+    faces.use(SURFACE.steel, STEEL, 0.2);
+    turned([high[0] + 0.02, high[1] + 0.03, 0], [high[0] + 0.065, high[1] + 0.03, 0], 0.008, 0.026, 10);
+    turned([high[0] + 0.065, high[1] + 0.03, 0], [high[0] + 0.08, high[1] + 0.03, 0], 0.026, 0.026, 10);
+    faces.use(SURFACE.paint, LENS, 0.1);
+    turned([high[0] + 0.08, high[1] + 0.03, 0], [high[0] + 0.084, high[1] + 0.03, 0], 0.024, 0.001, 10);
+  }
   if (basket) {
     const [middle, floorAt] = [high[0] + 0.23, high[1] - 0.09],
       [wide, deep, tall] = [0.17, 0.13, 0.24],
       rim = (u, out, v) => steered([middle + u, v, out]),
       sides = [[1, 1], [1, -1], [-1, -1], [-1, 1]]; // prettier-ignore
-    faces.use(SURFACE.cloth, WICKER, 0.5);
-    sides.forEach(([u, out], i) => {
-      const [nu, nout] = sides[(i + 1) % 4],
-        foot = [rim(u * deep * 0.8, out * wide * 0.8, floorAt), rim(nu * deep * 0.8, nout * wide * 0.8, floorAt)],
-        lip = [rim(u * deep, out * wide, floorAt + tall), rim(nu * deep, nout * wide, floorAt + tall)];
-      faces.face([foot[1], foot[0], lip[1], lip[0]]);
-      faces.face([foot[0], foot[1], lip[0], lip[1]]);
-      turned([middle + u * deep, floorAt + tall, out * wide], [middle + nu * deep, floorAt + tall, nout * wide], 0.009, 0.009, 5);
+    faces.use(SURFACE.metal, BLACK, 0.3);
+    // of wires: rings one over another, uprights between them, a floor
+    const corner = ([u, out], share) => rim(u * deep * (0.78 + 0.22 * share), out * wide * (0.78 + 0.22 * share), floorAt + tall * share),
+      wires = plain ? 3 : 6;
+    sides.forEach((from, i) => {
+      const to = sides[(i + 1) % 4],
+        along = (share, up) => between3(corner(from, up), corner(to, up), share);
+      for (const up of plain ? [0, 0.5] : [0, 0.25, 0.5, 0.75]) faces.bar(along(0, up), along(1, up), 0.0018);
+      for (let k = 0; k < wires; k++) faces.bar(along(k / wires, 0), along(k / wires, 1), 0.0018);
+      const way = corner(to, 1).map((n, axis) => n - corner(from, 1)[axis]);
+      layRound(faces, corner(from, 1), way, [[0.005, 0], [0.005, Math.hypot(...way)]], 6); // prettier-ignore
     });
-    const floor = sides.map(([u, out]) => rim(u * deep * 0.8, out * wide * 0.8, floorAt));
-    faces.face([floor[3], floor[0], floor[2], floor[1]]);
+    for (let k = 1; k < wires; k++) faces.bar(between3(corner(sides[0], 0), corner(sides[1], 0), k / wires), between3(corner(sides[3], 0), corner(sides[2], 0), k / wires), 0.0018); // prettier-ignore
   }
   if (stand) {
     faces.use(SURFACE.metal, BLACK, 0.4);
@@ -305,7 +313,7 @@ export function layKickScooter(
       axle = place([u, wheel, 1]).map((n, i) => n - middle[i]);
     faces.use(SURFACE.paint, RUBBER, 0.6);
     layRing(faces, middle, axle, { radius: wheel - tyre, thick: tyre, round: 16, sides: 6 });
-    faces.use(SURFACE.metal, BLACK, 0.4);
+    faces.use(SURFACE.paint, C(0x3a3c3e), 0.3);
     layRound(faces, place([u, wheel, -0.03]), axle, [[1e-3, 0], [wheel - tyre * 1.7, 0.006], [wheel - tyre * 1.7, 0.054], [1e-3, 0.06]], 14); // prettier-ignore
   }
   // the board one stands on, its battery in it

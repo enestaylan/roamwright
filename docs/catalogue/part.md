@@ -4782,7 +4782,7 @@ const staying = [
 ];
 ```
 
-**Gives back:** The first first. Of a queue that thins the last are only there when the day is full (`home`). **Shown by:** [istanbul-today/quay.js](../../examples/istanbul-today/quay.js), [times-square/crowd.js](../../examples/times-square/crowd.js).
+**Gives back:** The first first. Of a queue that thins the last are only there when the day is full (`home`). **Shown by:** [bilkent/extras/index.js](../../examples/bilkent/extras/index.js), [istanbul-today/quay.js](../../examples/istanbul-today/quay.js).
 
 ## A quiver with arrows in it, leaning on a rock, on a peg or on a back
 

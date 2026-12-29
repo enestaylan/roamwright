@@ -35,6 +35,7 @@ import { BUILDINGS, plans } from './buildings.js';
 import { buildQuarters } from './country.js';
 import { HOUSES } from './data/houses.js';
 import { CREDITS, WATERS } from './data/map.js';
+import { buildExtras } from './extras/index.js';
 import { graduateStands } from './graduate-stands.js';
 import { campusGround } from './ground.js';
 import { PLAIN } from './outskirts.js';
@@ -97,10 +98,12 @@ function build(world) {
     { kit } = premises,
     faces = new CityFaces(),
     { lamps, solids } = buildThings(faces, land.groundAt),
+    extras = buildExtras(land.groundAt),
     outskirts = new CityFaces(),
     trees = plantCampus(world, (x, z) => !isHard.has(land.surfaceAt(x, z)) && isOutside(x, z));
   const shut = standClosedHouses({ plans: closedPlans(Object.keys(BUILDINGS)), begun, kit, parent: group, spaces });
   group.add(cityMesh(faces, kit.outside));
+  for (const square of extras.squares) group.add(cityMesh(square, kit.outside));
   buildQuarters(outskirts, land.groundAt);
   const quarters = cityMesh(outskirts, kit.outside);
   quarters.castShadow = false; // a kilometre off
@@ -127,7 +130,7 @@ function build(world) {
     shape: world.workers.run('statue shape', { name: 'founder' }),
   });
   group.add(statue.group);
-  addHouses(spaces, [...solids, ...statue.solids], { room: 0.2 });
+  addHouses(spaces, [...solids, ...extras.solids, ...statue.solids], { room: 0.2 });
   // the campus lies on a hill: its lamps and its doors light the ground where it is
   laySlopingStreets(kit.uniforms, { heightAt: land.groundAt, ...SLOPES });
   // the library is not walked into yet, but it is lit till late

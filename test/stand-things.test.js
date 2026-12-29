@@ -89,7 +89,7 @@ test('a club stand has a name, chairs for who keeps it and places before it for 
     { keepers, visitors, size } = buildClubStand(faces, { name: 'CHESS SOCIETY', chairs: 2, tent: {}, rollUps: [{}, {}] }, at);
   assert.equal(keepers.filter(({ seated }) => seated).length, 2);
   // it looks to the east: who asks stands there, who sits behind it
-  assert.ok(visitors.every(place => place.at[0] > at.x + 0.8) && keepers.slice(0, 2).every(place => place.at[0] < at.x));
+  assert.ok(visitors.every(place => place.x > at.x + 0.8) && keepers.slice(0, 2).every(place => place.x < at.x));
   assert.ok(size[0] > 3 && faces.faces > 800);
   assert.throws(() => thing({ kind: 'marketTent', walls: ['north'] }), /no wall "north"/);
 });

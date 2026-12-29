@@ -145,10 +145,10 @@ const { keepers, visitors } = buildClubStand(
   { name: 'CHESS SOCIETY', cloth: 0x1f3f2f, tent: null, rollUps: [{ print: { words: [{ text: 'PLAY', at: 0.7, high: 0.1 }] } }] },
   { x: 4, z: -2, turn: 0.3 },
 );
-keepers[0]; // { at: [x, y, z], turn, seated }
+keepers[0]; // { x, z, turn, seated }
 ```
 
-**Gives back:** In the world: where its people are, those who sit first, where people stop at it, and how much ground it takes, `[along, across]`.
+**Gives back:** Where its people are, and the rest. **Shown by:** [bilkent/extras/index.js](../../examples/bilkent/extras/index.js).
 
 ## A crane, a gate, a drawbridge, a lift or an engine of war, of the engine or of my own parts
 

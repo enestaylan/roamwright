@@ -8,6 +8,7 @@ import { wardrobeOf } from 'roamwright/geometry/people/peoples-today.js';
 import { houseMovers } from 'roamwright/motion/towns/house-movers.js';
 import { dressedPeople } from 'roamwright/rendering/world/dressed-people.js';
 import { createPlaceLife } from 'roamwright/rendering/world/place-life.js';
+import { EXTRA_POSTS } from '../extras/index.js';
 import { INDOORS_HERE } from './indoors.js';
 import { SOUTH_INDOORS, USUALLY } from './indoors-south.js';
 import { campusOutdoors } from './outdoors.js';
@@ -42,7 +43,7 @@ export const campusLife = (hour, lamps) =>
   createPlaceLife({
     ...{ hour, crowds: { ...DRESS, lamps, clothes: CLOTHES }, outdoors: campusOutdoors, houses: HOUSES_READ, beasts: BEASTS },
     ...{ startLine: startShuttle, showLine: showShuttle },
-    posts: [{ posts: OUTDOOR_POSTS, seed: 3 }],
+    posts: [{ posts: [...OUTDOOR_POSTS, ...EXTRA_POSTS], seed: 3 }],
   });
 
 /**
