@@ -366,41 +366,26 @@ export const mirroredThings = things =>
 
 /** The way from the north portal into the court. */
 export const PASSAGE = [
+  // Recessed lights wash the returns. The passage stays clear all the way through to the court.
+  at(
+    'uplight',
+    both([
+      [2.22, -49.6],
+      [3.64, -55],
+      [3.64, -62.1],
+    ]),
+    { wide: 0.14, light: 0.52 },
+  ),
   at(
     'bench',
     both([
-      [3.65, -54.6, WEST],
-      [3.65, -56.6, WEST],
-      [3.65, -61.5, WEST],
+      [3.58, -56.55, WEST],
+      [3.58, -60.85, WEST],
     ]),
     { wide: 1.8, wood: OAK },
   ),
-  at(
-    'framedPicture',
-    both([
-      [4, -54.7, WEST],
-      [4, -56.6, WEST],
-    ]),
-    { y: 1.65, wide: 1.1, high: 0.75, shows: 'sketch' },
-  ),
-  at(
-    'pottedPlant',
-    both([
-      [3.3, -63.3],
-      [3.3, -53],
-    ]),
-  ),
-  at('glassCase', both([[2.2, -55.3]]), { wide: 0.9 }),
-  at(
-    'hangingGlobe',
-    [-50.4, -53.4, -56.4, -59.4, -62.2].map(z => [0, z]),
-    { y: 2.8, long: 0.8, wide: 0.42 },
-  ),
-  at('doormat', [[0, -62.9]], { wide: 3, deep: 1.2 }),
-  at('radiator', both([[3.9, -49.3, WEST]]), { wide: 0.8, high: 0.5, color: CREAM }),
-  at('extinguisher', both([[3.92, -49.95, WEST]])),
-  at('exitSign', [[0, -63.9, SOUTH]], { y: 3.35 }),
-  at('wasteBin', both([[3.65, -60.4]])),
+  at('pottedPlant', both([[3.3, -63.2]])),
+  at('wasteBin', both([[3.65, -54.48]])),
 ];
 
 /** The room the synagogue has: benches towards the cupboard of the scrolls, the table they are read at in the midst of them. */

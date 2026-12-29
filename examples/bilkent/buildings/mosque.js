@@ -56,6 +56,9 @@ const TOWER = [[14.05, -18.95], [14.05, -28.95], [10.5, -28.95], [6, -24], [6, -
   NAVE = [[-14.05, HALL.north], [-14.05, HALL.south], [14.05, HALL.south], [14.05, HALL.north]], // prettier-ignore
   // the north block, its eastern half
   NORTH_STAIR = [[4, COURT.north], [14.05, COURT.north], [14.05, -49.45], [18.85, -53.95], [4, -53.95]], // prettier-ignore
+  // Only the passage below the seminar rooms flares out from the court. Its two cheeks are also the stair walls.
+  CHEEK = [[2.12, COURT.north], [2.28, -48.93], [2.62, -49.62], [3.13, -50.25], [3.76, -50.8], [4, -51.08]], // prettier-ignore
+  LOWER_STAIR = [...CHEEK.toReversed(), ...NORTH_STAIR.slice(1)],
   NORTH_ROOM = [[4, -53.95], [18.85, -53.95], [18.85, -63.9], [4, -63.9]], // prettier-ignore
   NORTH_FRONT = [[4, -63.9], [14.05, -63.9], [14.05, -69.85], [4, -69.85]], // prettier-ignore
   PASSAGE = [[-4, -63.9], [-4, COURT.north], [4, COURT.north], [4, -63.9]], // prettier-ignore
@@ -229,20 +232,22 @@ export default {
         },
         {
           name: 'passage',
-          outline: PASSAGE,
+          outline: [PASSAGE[0], ...mirrored(CHEEK), ...CHEEK, PASSAGE[3]],
           things: inside.PASSAGE,
-          ceiling: { surface: 'wood', colour: TIMBER, high: 3.6 },
+          floor: WALK_FLOOR,
+          lamps: null,
+          ceiling: { ...CONCRETE, high: 3.72 },
           doors: [
-            { to: 'court', wide: 3.6, high: 3.3, kind: 'open', name: 'court' },
-            { to: 'portal', wide: 3, high: 3.2, leaves: 2, look: { panes: true } },
+            { to: 'court', wide: 2.94, high: 3.5, kind: 'open', name: 'court' },
+            { to: 'portal', wide: 5, high: 3.7, kind: 'open' },
             { to: 'west north stairs', wide: 1.4, leaves: 2 },
             { to: 'east north stairs', wide: 1.4, leaves: 2 },
             { to: 'west room', wide: 1.6, leaves: 2 },
             { to: 'east room', wide: 1.6, leaves: 2 },
           ],
         },
-        { name: 'west north stairs', outline: mirrored(NORTH_STAIR) },
-        { name: 'east north stairs', outline: NORTH_STAIR },
+        { name: 'west north stairs', outline: mirrored(LOWER_STAIR) },
+        { name: 'east north stairs', outline: LOWER_STAIR },
         {
           name: 'west room',
           outline: mirrored(NORTH_ROOM),
@@ -256,7 +261,7 @@ export default {
         {
           name: 'portal',
           outline: PORTAL,
-          floor: PAVING,
+          floor: WALK_FLOOR,
           ceiling: { surface: 'wood', colour: TIMBER, high: 3.8 },
           doors: [{ at: [0, -69.85], wide: 5, high: 3.7, kind: 'open', name: 'north' }, 'west office', 'east office'],
         },
@@ -370,7 +375,7 @@ export default {
     { near: [0, 14.05], storeys: [0], windows: slots(4.6, 8.4, 19.7, 23.5) },
     { near: [-14.05, 2], storeys: [0], windows: slots(4, 8.4, 12.8, 17.2, 21.4) },
     { near: [14.05, 5], storeys: [0], windows: slots(4, 8.4, 12.8, 16) },
-    { near: [-18.85, -59], storeys: [0], windows: { ...slots(5), width: 2.1, sill: 1, head: 1.95, sunk: 0.43 } },
+    { near: [-18.85, -59], storeys: [0], windows: { ...slots(5), width: 2.1, sill: 0.78, head: 2.12, sunk: 0.43 } },
     { near: [18.85, -58], storeys: [0], windows: { ...slots(5), width: 2.1, sill: 1, head: 1.95, sunk: 0.43 } },
     { near: [-9, -69.85], windows: { ...slots(2.4, 5, 7.6, 20.5, 23.1, 25.7), sill: 0.8, head: 3, span: 1 } },
     // the court's own walls
@@ -425,8 +430,8 @@ export const around = {
     // the screen before the north front, its gate as deep as a porch
     {
       line: [[-14.05, -72.5], [14.05, -72.5]], // prettier-ignore
-      ...{ high: 7.45, thick: 0.4, ...STONE },
-      openings: [{ at: [0, -72.5], wide: 5, to: 4.2, frame: { broad: 0.25, deep: 1.55, high: 5.25, ...STONE } }],
+      ...{ high: 8.65, thick: 1.94, ...STONE },
+      openings: [{ at: [0, -72.5], wide: 5, to: 5.5 }],
     },
     // between the garden and the bier court
     { line: [wing(5.15, WING), [14.05, -30.35]], high: 2.7, ...STONE, openings: [{ at: [17.5, -31], wide: 1.6, to: 2.2 }] },
@@ -452,9 +457,11 @@ export const around = {
     { thing: 'doormat', wide: 2.22, deep: 1.56, cloth: BLACK, y: RISE, places: [[0, -30.23]] },
     { thing: 'starRoundel', wide: 1.82, points: 16, skip: 7, rings: 2, line: 0.035, of: 'stone', color: 0xf2ebdb, figure: 0xd6ac52, y: RISE + 1.92, places: both([[4.4, COURT.south - 0.7, Math.PI]]) }, // prettier-ignore
     { thing: 'frettedScreen', wide: 4.5, high: 0.94, frame: 0.048, foot: 0, each: 0.22, broad: 0.018, wood: 0xf1d389, y: RISE + 3.95, places: [[0, COURT.south - 0.715, Math.PI]] }, // prettier-ignore
-    { thing: 'starRoundel', wide: 1.58, points: 12, skip: 5, rings: 3, line: 0.045, of: 'stone', color: 0xe0d9c9, figure: 0x948970, y: 3.1, places: both([[4.55, -72.72, Math.PI]]) }, // prettier-ignore
-    { thing: 'planter', wide: 9.6, deep: 0.96, high: 0.2, color: 0xcec7b5, plant: { shape: 'box', wide: 9.42, deep: 0.82, high: 0.43, stem: 0, long: 0.06, shaggy: 0.15, leaf: 0x456334 }, places: both([[8.85, -73.27]]) }, // prettier-ignore
-    { thing: 'planter', wide: 1.94, high: 0.29, wall: 0.24, rim: 0.025, of: 'polished', color: BLACK, plant: null, places: both([[5.65, -34], [5.65, -43.2]]) }, // prettier-ignore
+    { thing: 'starRoundel', wide: 1.58, points: 12, skip: 5, rings: 3, line: 0.045, of: 'stone', color: 0xe0d9c9, figure: 0xb6afa0, y: 3.15, places: both([[4.55, -73.49, Math.PI]]) }, // prettier-ignore
+    { thing: 'planter', wide: 9.6, deep: 0.96, high: 0.2, color: 0xcec7b5, plant: { shape: 'box', wide: 9.42, deep: 0.82, high: 0.43, stem: 0, long: 0.06, shaggy: 0.15, leaf: 0x456334 }, places: both([[8.85, -74.02]]) }, // prettier-ignore
+    { thing: 'planter', wide: 1.94, high: 0.29, wall: 0.24, rim: 0.025, of: 'polished', color: BLACK,
+      plant: { shape: 'box', wide: 1.34, deep: 1.34, high: 0.16, stem: 0, long: 0.046, shaggy: 0.23, leaf: 0x576b37 },
+      places: both([[5.65, -34], [5.65, -43.2]]) }, // prettier-ignore
     // low lamps along the ways and before the walls
     { thing: 'pathLamp', places: [...both([[9.4, -80], [9.4, -75.4], [4.2, -80], [4.2, -75.4]]).map(([x, z]) => [x, z]), ...[-50, -44.6, -39.2, -33.8, -28.4].map(z => [-22.4, z])] }, // prettier-ignore
     {
@@ -498,10 +505,10 @@ function* scattered([x0, z0, x1, z1], apart, seed) {
     for (let z = z0; z < z1; z += apart) if (random() < 0.8) yield [x + random() * apart, z + random() * apart];
 }
 
-/** What grows there: four young planes in the court's black beds, pines towards the boulevard, the young trees of the park in the west. `[x, z]` in the plan's frame. */
+/** What grows there: four young ashes in the court's black beds, pines towards the boulevard, the young trees of the park in the west. `[x, z]` in the plan's frame. */
 export const trees = [
-  { kind: 'plane', size: 0.49, places: [[-5.65, -34], [5.65, -43.2]] }, // prettier-ignore
-  { kind: 'plane', size: 0.46, places: [[5.65, -34], [-5.65, -43.2]] }, // prettier-ignore
+  { kind: 'ash', size: 0.57, places: [[-5.65, -34], [5.65, -43.2]] }, // prettier-ignore
+  { kind: 'ash', size: 0.52, places: [[5.65, -34], [-5.65, -43.2]] }, // prettier-ignore
   { kind: 'pine', size: 0.95, places: [...scattered([-24, 46, 72, 84], 8, 3), ...scattered([60, -58, 88, 46], 8.5, 5)] },
   { kind: 'conifer', size: 0.7, places: [...scattered([-88, -20, -58, 44], 15, 7), ...scattered([-70, -112, 60, -98], 14, 9)] },
   { kind: 'broadleaf', size: 0.45, places: scattered([-86, -96, -52, 40], 12, 11) },
@@ -514,7 +521,7 @@ export const views = [
   { name: 'air', eye: [-46, 34, -78], look: [4, 4, -22] },
   { name: 'south', eye: [-34, 1.7, 40], look: [2, 9, -6] },
   { name: 'east', eye: [52, 6, -6], look: [10, 8, -20] },
-  { name: 'forecourt', eye: [-36, 1.7, -79], look: [-8, 6, -59] },
+  { name: 'forecourt', eye: [-35, 1.7, -90], look: [-8, 5.9, -58] },
   { name: 'court', eye: [-3.6, 1.7, -35.35], look: [1.25, 2.45 + RISE, -30] },
   // Between the basin and the paths across the middle of the court.
   { name: 'courtyard axis', eye: [-2.75, 1.7, -42.9], look: [0, 3.1 + RISE, -29.3] },
@@ -528,7 +535,8 @@ export const views = [
   { name: 'entrance', eye: [-5, 1.7 + RISE, -20], look: [4, 1.7 + RISE, -27] },
   { name: 'washing wing', eye: put(...wing(1.2, 1.6), 1.7), look: put(...wing(11, 5), 1.3) },
   { name: "women's room", eye: [-5, 5.9, -20.5], look: [4, 5.5, -26] },
-  { name: 'passage', eye: [0, 1.7, -62.5], look: [0, 1.9, -46] },
+  { name: 'from the steps', eye: [-2, 2.06, -30.7], look: [0, 2.4, -46] },
+  { name: 'passage', eye: [-1.5, 1.7, -54.3], look: [-0.55, 1.98, -48.3] },
   { name: 'west room', eye: [-5.2, 1.7, -55], look: [-16, 1.6, -61.5] },
   { name: 'east room', eye: [5.2, 1.7, -55], look: [16, 1.6, -61.5] },
 ];
@@ -545,6 +553,7 @@ export const guessed = [
   'the pier sections and spacing, bench lengths and depth of the garden fascia',
   'the tree species, planter depths and spacing of the pebble courses and drains',
   'the rise of the three entrance steps, rails, and the steps to the side garden and inside the stair towers',
+  'the curve of the passage, the screen thickness and the lights away from the court',
   'where the slots are, the rooms of the north block, the rooms beside the portal',
   'how the north rooms are furnished, and where each thing stands in every room but the hall',
 ];
