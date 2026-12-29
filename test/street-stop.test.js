@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { layGround } from '../geometry/ground/laid-ground.js';
-import { CityFaces } from '../geometry/builder/city-surface.js';
+import { CityFaces, GLOSS, SURFACE } from '../geometry/builder/city-surface.js';
 import { planQuarter } from '../geometry/towns/city-quarter.js';
 import { STOP_FORM, buildStop, stopPlaces, stopPaving, stopSolids } from '../geometry/towns/street-stop.js';
 import { quarterRounds, roundStops } from '../motion/towns/street-rounds.js';
@@ -47,6 +47,37 @@ test('its roof has the colour it is told, and it stands without its post where i
     covered = coloursOf({ cover: [1, 0, 0] });
   assert.ok([...covered].some(colour => !plain.has(colour)));
   assert.ok(built({ post: false }).faces < built({}).faces);
+});
+
+test('the barrel has smooth ribs, an attached light and untiled diffusing sheets', () => {
+  const faces = new CityFaces();
+  faces.place({ x: 0, y: 0, z: 0, ax: 1, az: 0, nx: 0, nz: 1 });
+  faces.seed = 9;
+  buildStop(faces, { deep: 1.5, roof: 'arched', ribs: 3, frosted: [1, 0.9, 0.8], fascia: 0.32, poster: false });
+  const { kind, paint, normal, position } = faces.parts(),
+    ribs = new Set(),
+    bends = new Set(),
+    tones = new Set();
+  let lamp = 0,
+    under = 0;
+  assert.equal(faces.seed, 9);
+  for (let i = 0; i < position.length / 3; i++) {
+    const [x, y, z] = position.subarray(i * 3, i * 3 + 3),
+      surface = kind[i * 4],
+      up = normal[i * 4 + 1];
+    assert.notEqual(surface, SURFACE.panel);
+    if (surface === SURFACE.paint && z < -0.72) tones.add(paint[i * 4]);
+    if (surface === SURFACE.lamp) lamp = Math.max(lamp, y);
+    if (surface !== SURFACE.metal || y < 2.5) continue;
+    assert.equal(kind[i * 4 + 1], GLOSS);
+    if (up < 0) under = Math.max(under, y);
+    if (up > 0) bends.add(normal[i * 4 + 2]);
+    if (y > 2.9) ribs.add(Math.round(x));
+  }
+  assert.deepEqual([...ribs].sort(), [-2, 0, 2]);
+  assert.ok(bends.size > 10 && tones.size >= 4);
+  assert.ok(lamp >= under && lamp - under < 0.01);
+  assert.ok(faces.faces < 380);
 });
 
 test('who waits has a seat or a place of their own under the roof or by it', () => {

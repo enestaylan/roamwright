@@ -10,7 +10,7 @@
  * faces.place({ x: 0, y: 0, z: 0, ax: 1, az: 0, nx: 0, nz: 1 });
  * buildStop(faces); // of glass and steel, with a poster at its end
  * buildStop(faces, { long: 3, back: 'boards', roof: 'arched', poster: false, paint: [0.02, 0.09, 0.05] }); // of timber, in a village
- * const form = { frosted: [0.42, 0.41, 0.36], fascia: 0.36, poster: false };
+ * const form = { roof: 'arched', ribs: 3, frosted: [0.42, 0.41, 0.36], fascia: 0.36, poster: false };
  * const frame = { x: 0, z: 0, ax: 1, az: 0, nx: 0, nz: 1 };
  * const areas = stopPaving(frame, form, (x, z) => x * 0.05); // for layGround
  * const [pad] = areas;
@@ -25,7 +25,7 @@
  * @module
  */
 
-import { SIDE, SURFACE } from '../builder/city-surface.js';
+import { GLOSS, SIDE, SURFACE } from '../builder/city-surface.js';
 
 /**
  * How a stop is made.
@@ -34,6 +34,7 @@ import { SIDE, SURFACE } from '../builder/city-surface.js';
  * @property {number} [deep=1.1] How deep, metres.
  * @property {number} [high=2.4] How high its roof hangs over the pavement, metres.
  * @property {'flat' | 'arched'} [roof='flat']
+ * @property {number} [ribs=0] Hoops over the arched roof including both ends. One puts a single hoop at the crown's middle.
  * @property {'panes' | 'boards' | null} [back='panes'] What is behind who waits: a frame of panes, boards, or nothing.
  * @property {number[]} [frosted] Linear colour of opaque diffusing sheets in the pane frames, also across each open end.
  * @property {number} [fascia=0] Depth in metres of the painted board under the front eave.
@@ -110,6 +111,38 @@ function uprights({ long, frosted }) {
   return Array.from({ length: bays + 1 }, (_, i) => -long / 2 + (long * i) / bays);
 }
 
+// The sheet scatters the light from the ground below and the shade behind the shelter.
+// Vary it continuously over the sheet, without a second view or a transparent draw.
+function screen(faces, colour, sill, top, a, b) {
+  const dx = b[0] - a[0],
+    dz = b[1] - a[1],
+    width = Math.hypot(dx, dz),
+    bands = [
+      [sill, 0.8],
+      [sill + 0.18 * (top - sill), 1],
+      [sill + 0.62 * (top - sill), 0.42],
+      [top, 0.58],
+    ];
+  for (const side of [1, -1]) {
+    const nx = (side * dz) / width,
+      nz = (-side * dx) / width,
+      { ax, az, nx: frontX, nz: frontZ } = faces.frame,
+      normal = [nx * ax + nz * frontX, 0, nx * az + nz * frontZ];
+    for (let i = 1; i < bands.length; i++) {
+      let corner = faces.claim();
+      for (const [y, share] of [bands[i - 1], bands[i]]) {
+        faces.use(
+          SURFACE.paint,
+          colour.map(c => c * share),
+          0.22,
+        );
+        for (const [x, z] of side > 0 ? [b, a] : [a, b])
+          faces.corner(corner++, faces.point(x + nx * 0.009, y, z + nz * 0.009), normal, [x + z, y], [0, 1]);
+      }
+    }
+  }
+}
+
 function shelterBack(faces, form) {
   const { long, deep, high, back, paint, frosted, poster } = form,
     half = long / 2,
@@ -130,9 +163,8 @@ function shelterBack(faces, form) {
       for (const u of ends)
         for (const v of [sill, top]) faces.slab([u - 0.025, u + 0.025], [v - 0.025, v + 0.025], [rear, front], SIDE.all);
       for (const v of [sill, top]) faces.slab([-half, half], [v - 0.025, v + 0.025], [rear - 0.025, rear + 0.025], SIDE.all);
-      faces.use(SURFACE.panel, frosted, 0.36);
-      faces.slab([-half, half], [sill, top], [rear - 0.009, rear + 0.009], SIDE.front | SIDE.back);
-      for (const u of ends) faces.slab([u - 0.009, u + 0.009], [sill, top], [rear, front], SIDE.right | SIDE.left);
+      screen(faces, frosted, sill, top, [-half, rear], [half, rear]);
+      for (const u of ends) screen(faces, frosted, sill, top, [u, rear], [u, front]);
       return;
     }
     // the glass itself is clear, and all one sees of it is its frame and the band of pale marks that keeps people from walking into it
@@ -142,32 +174,74 @@ function shelterBack(faces, form) {
   }
 }
 
-function shelterRoof(faces, { long, deep, high, roof, lit, paint, cover, fascia }) {
+// Circular section with radial normals. Return the edges over the cut ends even on a roof without hoops.
+function barrel(faces, half, rear, front, high, rise, ribs, paint) {
+  const depth = front - rear,
+    radius = (depth * depth) / (8 * rise) + rise / 2,
+    angle = Math.asin(depth / (2 * radius)),
+    pieces = 14,
+    curve = Array.from({ length: pieces + 1 }, (_, i) => {
+      const t = angle * (1 - (2 * i) / pieces);
+      return [0, Math.cos(t), Math.sin(t)];
+    }),
+    at = (u, i, offset) => {
+      const [, y, z] = curve[i];
+      return [u, high + rise - radius + y * (radius + offset), (front + rear) / 2 + z * (radius + offset)];
+    };
+  function span(left, right, offset) {
+    for (let i = 0; i < pieces; i++) {
+      const a = curve[i],
+        b = curve[i + 1],
+        normals = [a, a, b, b];
+      faces.face(
+        [at(left, i, offset), at(right, i, offset), at(left, i + 1, offset), at(right, i + 1, offset)],
+        null,
+        offset < 0 ? normals.map(n => n.map(v => -v)) : normals,
+      );
+    }
+  }
+  function edge(u, bottom, top, side) {
+    for (let i = 0; i < pieces; i++) {
+      const a = side > 0 ? i : i + 1,
+        b = side > 0 ? i + 1 : i;
+      faces.face([at(u, a, bottom), at(u, b, bottom), at(u, a, top), at(u, b, top)]);
+    }
+  }
+  span(-half, half, 0.025);
+  span(half, -half, -0.025);
+  faces.use(SURFACE.metal, paint, 0.24, GLOSS);
+  for (const side of [-1, 1]) edge(side * half, -0.025, 0.025, side);
+  const lip = 0.032;
+  for (let n = 0; n < ribs; n++) {
+    const u = ribs === 1 ? 0 : (half - lip) * ((2 * n) / (ribs - 1) - 1);
+    span(u - lip, u + lip, 0.095);
+    for (const side of [-1, 1]) edge(u + side * lip, 0.025, 0.095, side);
+    for (const i of [0, pieces]) {
+      const start = i ? lip : -lip;
+      faces.face([at(u + start, i, 0.025), at(u - start, i, 0.025), at(u + start, i, 0.095), at(u - start, i, 0.095)]);
+    }
+  }
+}
+
+function shelterRoof(faces, { long, deep, high, roof, lit, paint, cover, fascia, ribs = 0 }) {
   const half = long / 2 + 0.12,
     [rear, front] = [-deep / 2 - 0.08, deep / 2 + 0.16];
-  faces.use(SURFACE.metal, cover ?? paint, 0.35);
+  const rise = roof === 'arched' ? Math.min(0.43, (front - rear) * 0.26) : 0;
+  faces.use(SURFACE.metal, cover ?? paint, 0.22);
   if (roof === 'arched') {
-    const pieces = 6,
-      at = (i, over) => {
-        const share = i / pieces;
-        return [front + (rear - front) * share, high + 0.3 * Math.sin(Math.PI * share) + over];
-      };
-    for (let i = 0; i < pieces; i++) {
-      const [[o0, v0], [o1, v1]] = [at(i, 0.05), at(i + 1, 0.05)];
-      faces.face([[-half, v0, o0], [half, v0, o0], [-half, v1, o1], [half, v1, o1]]); // prettier-ignore
-      faces.face([[half, v0 - 0.05, o0], [-half, v0 - 0.05, o0], [half, v1 - 0.05, o1], [-half, v1 - 0.05, o1]]); // prettier-ignore
-    }
-    if (cover) faces.use(SURFACE.metal, paint, 0.35);
-    faces.slab([-half, half], [high - 0.03, high + 0.06], [front - 0.03, front], SIDE.all);
-    faces.slab([-half, half], [high - 0.03, high + 0.06], [rear, rear + 0.03], SIDE.all);
+    barrel(faces, half, rear, front, high, rise, ribs, paint);
+    if (!fascia) faces.slab([-half + 0.002, half - 0.002], [high - 0.05, high + 0.035], [front - 0.16, front + 0.035], SIDE.all);
+    faces.slab([-half + 0.002, half - 0.002], [high - 0.05, high + 0.035], [rear - 0.035, rear + 0.13], SIDE.all);
   } else faces.slab([-half, half], [high, high + 0.11], [rear, front], SIDE.all);
   if (fascia > 0) {
     faces.use(SURFACE.metal, paint, 0.28);
-    faces.slab([-half, half], [high - fascia, high + 0.065], [front - 0.25, front + 0.01], SIDE.all);
+    faces.slab([-half - 0.01, half + 0.01], [high - fascia, high + 0.065], [front - 0.25, front + 0.045], SIDE.all);
   }
   if (!lit) return;
   faces.use(SURFACE.lamp, WHITE, 0);
-  faces.slab([-half * 0.8, half * 0.8], [high - 0.025, high - 0.004], [-0.05, 0.05], SIDE.all - SIDE.top);
+  const mount = high + (rise ? rise - 0.025 : 0),
+    centre = (front + rear) / 2;
+  faces.slab([-half * 0.8, half * 0.8], [mount - 0.05, mount + 0.004], [centre - 0.05, centre + 0.05], SIDE.all - SIDE.top);
 }
 
 // A poster in its case, across the end of the shelter that one comes from, with a picture of a few shapes on both its sides.
@@ -197,22 +271,25 @@ function poster(faces, { long, deep, paint }) {
  * @param {StopForm} [form] How it is made; {@link STOP_FORM} for what is left out.
  */
 export function buildStop(faces, form = {}) {
-  const whole = { ...STOP_FORM, ...form },
+  const seed = faces.seed,
+    whole = { ...STOP_FORM, ...form },
     { long, deep, high, bench, plate } = whole,
     [end, front] = postOf(whole);
   if (whole.post || !long) {
-    faces.use(SURFACE.metal, whole.paint, 0.35);
-    faces.drum([end, 0, front], POST.high, [0.04, 0.035], 8);
-    faces.use(SURFACE.paint, plate, 0.2);
+    faces.use(SURFACE.metal, whole.paint, 0.35, GLOSS);
+    faces.drum([end, 0, front], POST.high, [0.031, 0.026], 10);
+    faces.use(SURFACE.paint, plate, 0.2, seed);
     faces.slab([end - 0.02, end + 0.02], [POST.high - 0.62, POST.high - 0.08], [front - 0.46, front - 0.04], SIDE.all);
     faces.use(SURFACE.paint, PALE, 0.2);
     faces.slab([end - 0.024, end + 0.024], [POST.high - 0.44, POST.high - 0.26], [front - 0.36, front - 0.14], SIDE.all);
   }
   if (!(long > 0)) return;
+  faces.seed = GLOSS;
   shelterBack(faces, whole);
   faces.use(SURFACE.metal, whole.paint, 0.3);
   for (const u of [-long / 2, long / 2]) faces.slab([u - 0.035, u + 0.035], [0, high], [deep / 2 - 0.12, deep / 2 - 0.05], SIDE.all);
   shelterRoof(faces, whole);
+  faces.seed = seed;
   if (whole.poster) poster(faces, whole);
   if (!bench) return;
   const rear = -deep / 2 + BENCH.from,
