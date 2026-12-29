@@ -16,6 +16,15 @@
  *   heightAt: (x, z) => -0.06 * x,
  * });
  * quarter.houses[0].falls[0]; // how the street falls along its front, metres over its foot
+ *
+ * // streets are known, houses are not: rows round a yard, and one hall that fills its block
+ * planMappedQuarter({
+ *   blocks: [
+ *     { outline: [[0, 0], [60, 0], [60, 44], [0, 44]] },
+ *     { outline: [[70, 0], [100, 0], [100, 44], [70, 44]], whole: true, kinds: [{ use: 'office', style: 'bank', storeys: [4, 4] }] },
+ *   ],
+ *   streets: [{ line: [[-10, -5], [110, -5]], width: 10 }, { line: [[65, -10], [65, 50]], width: 9 }],
+ * });
  * ```
  *
  * @level place
@@ -25,12 +34,14 @@
 
 import { mulberry32 } from '../../math/numbers/random.js';
 import { cleanOutline } from '../../math/plane/polygon-cut.js';
-import { insidePolygon, polygonCentre, polygonSides } from '../../math/plane/polygon.js';
+import { insidePolygon, polygonArea, polygonCentre, polygonSides } from '../../math/plane/polygon.js';
 import { houseLook } from './city-building.js';
 import { CROWN_HEIGHT } from './city-facade.js';
+import { divideBlock } from './city-lots.js';
 import { CITY_STYLES } from './city-styles.js';
 import { alike, dealShops } from './quarter-houses.js';
-import { placeThings, wallLanterns } from './quarter-things.js';
+import { doorsteps, placeThings, wallLanterns } from './quarter-things.js';
+import { strewUnderfoot } from './underfoot-things.js';
 
 const STEP = 1; // metres between the places at which a side is asked what stands before it
 const TOUCH = 0.7; // metres before a side at which a neighbour is one that it stands against
@@ -60,6 +71,15 @@ const OUTSIDE = 0.35; // metres before a side at which the ground is asked for
  *   Kinds of house, each with how often it comes, its use and way of building, and the least and most of its age and its storeys.
  */
 
+/**
+ * A block between streets of which the map knows no house: it is divided into plots along its sides (`divideBlock`).
+ * @typedef {object} MappedBlock
+ * @property {number[][]} outline `[x, z]`, metres, at the pavements' back edge, whichever way it runs, bulging outward everywhere.
+ * @property {number[]} [widths=[8, 15]] The least and the most breadth of a front, metres. @property {number} [depth=14] How deep its houses are, metres.
+ * @property {boolean} [whole=false] Whether one house stands on all of it. @property {number} [margin=0.2] How far that keeps from its edge, metres.
+ * @property {MappedDefaults['kinds']} [kinds] What its houses are, where they differ from the quarter's.
+ */
+
 const DEFAULTS = Object.freeze({
   kinds: [
     { weight: 5, use: 'home', style: 'apartment', ages: [95, 140], storeys: [4, 6] },
@@ -74,21 +94,28 @@ const boundsOf = outline => {
   return [Math.min(...xs), Math.min(...zs), Math.max(...xs), Math.max(...zs)];
 };
 
-// Finds the house, if any, that covers a point: a grid over the outlines, so that a quarter of hundreds is asked quickly.
-function houseFinder(outlines, cell = 16) {
+// A grid over boxes `[x0, z0, x1, z1]`: which of them may hold a point, in their order, so that a quarter of hundreds is asked quickly.
+function boxesAt(boxes, cell = 16) {
   const cells = new Map(),
-    bounds = outlines.map(boundsOf),
-    keyOf = (x, z) => Math.floor(x / cell) + ',' + Math.floor(z / cell);
-  bounds.forEach(([x0, z0, x1, z1], index) => {
-    for (let i = Math.floor(x0 / cell); i <= Math.floor(x1 / cell); i++)
-      for (let j = Math.floor(z0 / cell); j <= Math.floor(z1 / cell); j++) {
-        const key = i + ',' + j;
+    keyOf = (i, j) => i + ',' + j,
+    of = metres => Math.floor(metres / cell);
+  boxes.forEach(([x0, z0, x1, z1], index) => {
+    for (let i = of(x0); i <= of(x1); i++)
+      for (let j = of(z0); j <= of(z1); j++) {
+        const key = keyOf(i, j);
         if (!cells.has(key)) cells.set(key, []);
         cells.get(key).push(index);
       }
   });
+  return (x, z) => cells.get(keyOf(of(x), of(z))) ?? [];
+}
+
+// Finds the house, if any, that covers a point.
+function houseFinder(outlines) {
+  const bounds = outlines.map(boundsOf),
+    maybe = boxesAt(bounds);
   return (x, z, but = -1) => {
-    for (const index of cells.get(keyOf(x, z)) ?? []) {
+    for (const index of maybe(x, z)) {
       if (index === but) continue;
       const [x0, z0, x1, z1] = bounds[index];
       if (x >= x0 && x <= x1 && z >= z0 && z <= z1 && insidePolygon(outlines[index], x, z)) return index;
@@ -97,28 +124,43 @@ function houseFinder(outlines, cell = 16) {
   };
 }
 
-// The nearest way to a point: how far its edge is, and the point on its middle line.
-function nearestWay(ways, x, z) {
-  let best = { away: Infinity, at: null };
-  for (const { line, width } of ways)
-    for (let i = 0; i + 1 < line.length; i++) {
-      const [a, b] = [line[i], line[i + 1]],
+// Finds the nearest way to a point, if one has its edge within `reach` metres of it: the point on its middle line.
+function wayFinder(ways, reach) {
+  const parts = ways.flatMap(({ line, width }) => line.slice(1).map((b, i) => ({ a: line[i], b, half: width / 2 }))),
+    maybe = boxesAt(
+      parts.map(({ a, b, half }) => {
+        const [x0, z0, x1, z1] = boundsOf([a, b]),
+          out = half + reach;
+        return [x0 - out, z0 - out, x1 + out, z1 + out];
+      }),
+    );
+  return (x, z) => {
+    let nearest = reach,
+      at = null;
+    for (const index of maybe(x, z)) {
+      const { a, b, half } = parts[index],
         [dx, dz] = [b[0] - a[0], b[1] - a[1]],
         t = Math.max(0, Math.min(1, ((x - a[0]) * dx + (z - a[1]) * dz) / (dx * dx + dz * dz || 1))),
-        at = [a[0] + dx * t, a[1] + dz * t],
-        away = Math.hypot(x - at[0], z - at[1]) - width / 2;
-      if (away < best.away) best = { away, at };
+        on = [a[0] + dx * t, a[1] + dz * t],
+        away = Math.hypot(x - on[0], z - on[1]) - half;
+      if (at ? away < nearest : away <= nearest) [nearest, at] = [away, on];
     }
-  return best;
+    return at;
+  };
 }
 
 // What a place before a side is: against a neighbour, on a street or a square, or in a yard.
-function roleAt([x, z], out, own, { houseAt, streets, squares }) {
+function roleAt([x, z], out, own, { houseAt, wayBy, squares }) {
   if (houseAt(x + out[0] * TOUCH, z + out[1] * TOUCH, own) >= 0) return 'party';
   const [px, pz] = [x + out[0] * 1.5, z + out[1] * 1.5];
-  if (squares.some(square => insidePolygon(square, px, pz))) return 'street';
-  const { away, at } = nearestWay(streets, px, pz);
-  if (away > VERGE) return 'court';
+  // a square lies before it at once, or beyond a verge as broad as a street's may be
+  for (const away of [1.5, VERGE * 0.6, VERGE]) {
+    const [sx, sz] = [x + out[0] * away, z + out[1] * away];
+    if (houseAt(sx, sz, own) >= 0) break;
+    if (squares.some(square => insidePolygon(square, sx, sz))) return 'street';
+  }
+  const at = wayBy(px, pz);
+  if (!at) return 'court';
   // a street behind another house is none of this side's, nor one that lies behind its own back
   if ((at[0] - x) * out[0] + (at[1] - z) * out[1] < 0) return 'court';
   for (const share of [0.3, 0.6]) if (houseAt(px + (at[0] - px) * share, pz + (at[1] - pz) * share) >= 0) return 'court';
@@ -211,6 +253,13 @@ function drawHouse(told, plot, { random, kinds, styles, neighbours }) {
   }
 }
 
+// The houses of a block, each on its plot.
+function housesOf({ outline, widths, depth, whole = false, margin = 0.2, kinds }, random) {
+  const turned = polygonArea(outline) < 0 ? [...outline].reverse() : outline,
+    { lots } = divideBlock({ outline: turned, legs: turned.map(() => -1), outer: false }, { random, widths, depth, whole, margin });
+  return lots.map(({ footprint }) => ({ outline: footprint, kinds }));
+}
+
 // What stands opposite every side: how far off, and how high it rises over this house's foot.
 function setViews(houses, houseAt) {
   houses.forEach((house, own) => {
@@ -230,7 +279,8 @@ function setViews(houses, houseAt) {
  * Plans the houses of a quarter from its map.
  *
  * @param {object} options
- * @param {readonly MappedHouse[]} options.houses The houses, their outlines as the map has them.
+ * @param {readonly MappedHouse[]} [options.houses=[]] The houses, their outlines as the map has them.
+ * @param {readonly MappedBlock[]} [options.blocks=[]] Blocks of which no house is known; theirs come after `houses`.
  * @param {readonly { line: number[][], width: number }[]} [options.streets=[]] The middle lines of the ways and how broad they are, metres.
  * @param {readonly number[][][]} [options.squares=[]] Open grounds that houses front, as outlines.
  * @param {(x: number, z: number) => number} [options.heightAt] The ground's height, metres; 0 everywhere if not given.
@@ -242,13 +292,18 @@ function setViews(houses, houseAt) {
  *   `y`, `z`, `height`.
  * @param {object[]} [options.things=[]] What stands in its streets: `{ kind, x, z, yaw }` and more, kinds of `buildFitting` (street-fittings.js).
  * @param {{ every?: number, up?: number } | null} [options.lanterns=null] Lanterns on its walls: how many metres from one to the next, and how high.
+ * @param {{ every?: number, kinds?: object[], others?: object[], passage?: number } | null} [options.small=null] The small things people leave before their doors, as `doorsteps`
+ *   (quarter-things.js) takes them; `{}` for its own, none if not given.
+ * @param {{ lids?: number, gullies?: number, litter?: number } | null} [options.underfoot=null] What lies in its ways and squares, as `strewUnderfoot` (underfoot-things.js) takes it; `{}` for
+ *   the usual, none if not given.
  * @param {object[]} [options.trees=[]] Its trees, `{ x, z }`, for `createStreetTrees`.
  * @returns {{ houses: object[], landmarks: object[], pieces: object[], fittings: { items: object[], trees: object[] }, heightAt: Function,
  *   seed: number, houseAt: (x: number, z: number) => number }} As `planQuarter` gives it, without streets of its own: the ground is the world's. `houses`: descriptions for
  *   `buildHouse` with their middle `x`, `z`, in the order given; `houseAt` is the number of the one that stands at a place, -1 for none.
  */
 export function planMappedQuarter({
-  houses,
+  houses: known = [],
+  blocks = [],
   streets = [],
   squares = [],
   heightAt = () => 0,
@@ -259,24 +314,47 @@ export function planMappedQuarter({
   landmarks = [],
   things = [],
   lanterns = null,
+  small = null,
+  underfoot = null,
   trees = [],
 }) {
   const random = mulberry32(seed + 31),
     { kinds } = { ...DEFAULTS, ...defaults },
+    divided = mulberry32(seed + 409),
+    houses = [...known, ...blocks.flatMap(block => housesOf(block, divided))],
     outlines = houses.map(({ outline }) => cleanOutline(outline)),
     houseAt = houseFinder(outlines),
+    wayBy = wayFinder(streets, VERGE),
     planned = [];
   houses.forEach((told, own) => {
-    const parted = turnToFront(partSides(outlines[own], own, { houseAt, streets, squares })),
+    const parted = turnToFront(partSides(outlines[own], own, { houseAt, wayBy, squares })),
       [x, z] = polygonCentre(parted.footprint),
       plot = { ...parted, ...layFeet(parted, heightAt), x, z },
       beside = planned.filter(other => Math.hypot(other.x - x, other.z - z) < 24);
-    planned.push(drawHouse(told, plot, { random, kinds, styles, neighbours: beside }));
+    planned.push(drawHouse(told, plot, { random, kinds: told.kinds ?? kinds, styles, neighbours: beside }));
   });
   setViews(planned, houseAt);
   dealShops(planned, mulberry32(seed + 977), trade);
   const lit = lanterns ? wallLanterns(planned, { ...lanterns, heightAt }) : [],
-    { items, pieces } = placeThings([...things, ...lit], { heightAt, random: mulberry32(seed + 53) });
+    strewn = small
+      ? doorsteps(planned, {
+          isFree: (x, z) => houseAt(x, z) < 0,
+          random: mulberry32(seed + 211),
+          ...small,
+          others: [...things, ...trees, ...(small.others ?? [])],
+        })
+      : [],
+    isFree = (x, z) => houseAt(x, z) < 0,
+    lying = underfoot ? strewUnderfoot({ ways: streets, squares, heightAt, isFree, ...underfoot, seed: seed + 613 }) : [],
+    large = placeThings([...things, ...lit], { heightAt, random: mulberry32(seed + 53) }),
+    little = placeThings([...strewn, ...lying], {
+      heightAt,
+      random: mulberry32(seed + 59),
+      kind: 'small',
+      tile: 24,
+      first: large.pieces.length,
+    }),
+    [items, pieces] = ['items', 'pieces'].map(part => [...large[part], ...little[part]]);
   return {
     ...{ houses: planned, landmarks: [...landmarks], pieces, heightAt, seed, houseAt },
     fittings: { items, trees: trees.map(({ x, z, ...tree }, i) => ({ x, y: heightAt(x, z), z, pick: (i * 0.618) % 1, ...tree })) },

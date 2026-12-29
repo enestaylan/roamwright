@@ -16,6 +16,7 @@
  * @module
  */
 import { buildHouse } from './city-building.js';
+import { LEVEL } from './city-window.js';
 
 const HOUSE = 'city house';
 
@@ -27,3 +28,14 @@ export const cityHouseJobs = () => ({ [HOUSE]: ({ spec, level }) => buildHouse(s
  * @returns {(spec: object, level: number) => Promise<object>} The `makeHouse` of `createCityQuarterView`: what a worker cannot do the page does.
  */
 export const orderCityHouses = pool => (spec, level) => pool.run(HOUSE, { spec, level }).catch(() => buildHouse(spec, { level }));
+
+/**
+ * The plainest forms of a town's houses, made side by side on the workers before the town is shown.
+ * @param {ReturnType<typeof import('../../runtime/workers/pool.js').createPool>} pool Workers that do {@link cityHouseJobs}.
+ * @param {readonly object[]} houses The `houses` of a planned quarter.
+ * @returns {Promise<object[]>} In their order, for `plain` of `createCityQuarterView`.
+ */
+export function orderPlainHouses(pool, houses) {
+  const make = orderCityHouses(pool);
+  return Promise.all(houses.map(house => make(house, LEVEL.far)));
+}

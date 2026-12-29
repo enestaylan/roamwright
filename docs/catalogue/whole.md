@@ -191,7 +191,24 @@ layFerry(faces.place(frame), FERRY_FORMS.harbour); // a harbour's steamer: two s
 layFerry(faces.place(frame), { ...FERRY, length: 14, beam: 4.4, seats: 2, wheelhouses: 'fore', colours: { hull: 0xe6e2d6, house: 0x8a5a34 } });
 ```
 
-**Shown by:** [istanbul-today/life.js](../../examples/istanbul-today/life.js).
+**Shown by:** [istanbul-today/life.js](../../examples/istanbul-today/life.js), [istanbul-today/quay.js](../../examples/istanbul-today/quay.js).
+
+## A ferry terminal, a landing hall or a pier with a waiting room
+
+`buildFerryHall` of `geometry/towns/ferry-hall.js`. The hall one waits in for a ferry of today: a long low house on a landing of its own that floats before the quay or stands there on piles, glazed between slim posts, under a roof that reaches far over, with its name along the edge, the gates one goes aboard by and the bridges that lead to it. Worker-safe.
+
+```js
+import { CityFaces } from 'roamwright/geometry/builder/city-surface.js';
+import { FERRY_HALLS, buildFerryHall } from 'roamwright/geometry/towns/ferry-hall.js';
+
+const faces = new CityFaces(), glass = new CityFaces(),
+  quay = { x: 0, y: 0, z: 10, ax: 1, az: 0, nx: 0, nz: 1 }; // y the water's level, the quay behind it, open water before it
+buildFerryHall(faces, glass, { ...quay, up: 1.5 }, { ...FERRY_HALLS.hall, name: 'OLD QUAY' }); // hipped tiles and wood
+buildFerryHall(faces, glass, { ...quay, x: 60, up: 1.5 }, { ...FERRY_HALLS.pavilion, name: 'NORTH PIER', length: 24 }); // a flat roof and glass
+buildFerryHall(faces, glass, { ...quay, x: 110, up: 1.5 }, FERRY_HALLS.stop); // a roof on posts on a small float
+```
+
+**Gives back:** How high its floor is over the water, its outline on the map, `[x, z]`, and its floors and bridges as `createSpaces` takes them, for who walks on it. **Shown by:** [istanbul-today/quay.js](../../examples/istanbul-today/quay.js).
 
 ## A floating mountain of basalt columns that a visitor flies round and lands on
 
@@ -578,7 +595,7 @@ buildRoadBridge({ x: 0, y: 3, z: 0, size: [90, 11] }, { rise: 2.4, span: 15, pie
 buildRoadBridge({ x: 0, y: 6, z: 0, size: [300, 25] }, { span: 30, lampsAt: 'middle' });
 ```
 
-**Gives back:** Its faces, and the panes of its rooms. **Shown by:** [istanbul-today/world.js](../../examples/istanbul-today/world.js).
+**Gives back:** Its faces, and the panes of its rooms. **Shown by:** [istanbul-today/quay.js](../../examples/istanbul-today/quay.js), [istanbul-today/world.js](../../examples/istanbul-today/world.js).
 
 ## A scaffold, a gallows or a stage of planks that is kicked away and falls over
 
@@ -662,6 +679,21 @@ scene.add(cog.group);
 ```
 
 **Gives back:** buildShip(spec, options) a ship now, her `spec` the name of a kind, a row, or a kind with other words beside it (`Ship`, geometry/ships/ship-kinds.js); orderShip(spec, options) the promise of her, built by the pool; shipOf(spec, options, parts) one from her arrays; raiseOars(parent, spec, lines) her oars to pull. A ship is `{ group, set, setOther, furl, yard, stow, half, lines, ridingLight, deckAt? }`: her canvas set either way or furled (meshes, null where none), a lateen yard's two poses (groups), half(z) half her breadth, deckAt(x, z) a decked ship's deck height. Options: `far` (the light hull, which casts no shadow), `moving` (oars left out, to be rowed), `tacks` (lateen sails set on both sides), `yardApart` (the lateen yard built apart, hoisted or stowed), `riding` (the riding light, a group to take in when she puts out). `splitMast` builds a square mast above its break as `mast`, with a pivoted group and hull-connected stays that can be hidden. **Shown by:** [from-map-town.js](../../examples/from-map-town.js), [small-world-life.js](../../examples/small-world-life.js).
+
+## A small boat of today: a dinghy, a fishing boat, a launch with an awning
+
+`layWorkBoat` of `geometry/vehicles/work-boat.js`. A small boat of today that is worked or hired: an open dinghy, a fishing boat with her little wheelhouse, a launch with benches under an awning. Her hull is one round from the stem to the stern, sharp below at the bow, with her frames and boards inside; what lies about in her comes with her. By one form she is made broad or fine, sharp at both ends or cut off square.
+
+```js
+import { CityFaces } from 'roamwright/geometry/builder/city-surface.js';
+import { WORK_BOATS, layWorkBoat } from 'roamwright/geometry/vehicles/work-boat.js';
+
+const faces = new CityFaces();
+faces.place({ x: 0, y: 0, z: 0, ax: 0, az: 1, nx: -1, nz: 0 }); // her bow to +z, the water at y = 0
+layWorkBoat(faces, WORK_BOATS.fishing);
+layWorkBoat(faces.place({ x: 6, y: 0, z: 0, ax: 0, az: 1, nx: -1, nz: 0 }), WORK_BOATS.dinghy);
+layWorkBoat(faces.place({ x: 14, y: 0, z: 0, ax: 0, az: 1, nx: -1, nz: 0 }), { ...WORK_BOATS.launch, awning: 0x2f6a5a, colours: { hull: 0x1f3a5a } });
+```
 
 ## A small mosque with its porch and minaret, a domed church, a bathhouse or a tomb
 
@@ -819,7 +851,7 @@ const pool = createPool({ createWorker: () => new Worker(new URL('./worker.js', 
 const makeHouse = orderCityHouses(pool); // the `makeHouse` of `createCityQuarterView`; without workers the page builds them itself
 ```
 
-**Gives back:** The job by its name, for `attachWorker`. **Shown by:** [istanbul-today/world.js](../../examples/istanbul-today/world.js).
+**Gives back:** The job by its name, for `attachWorker`. **Shown by:** [istanbul-today/worker.js](../../examples/istanbul-today/worker.js), [istanbul-today/world.js](../../examples/istanbul-today/world.js).
 
 ## A town's vehicles, my own among them, made without holding up the page
 
@@ -836,7 +868,7 @@ const pool = { run: async (job, input) => jobs[job](input) };
 const made = await orderVehicles(pool, { names: ['taxi', 'bus'] });
 ```
 
-**Gives back:** The jobs by name, for `attachWorker`. **Shown by:** [times-square/actors.js](../../examples/times-square/actors.js).
+**Gives back:** The jobs by name, for `attachWorker`. **Shown by:** [istanbul-today/worker.js](../../examples/istanbul-today/worker.js), [times-square/actors.js](../../examples/times-square/actors.js).
 
 ## A wave of mist or magic that comes down a passage, or a gate of light adrift
 
@@ -950,6 +982,22 @@ partsGeometry(near);
 
 **Gives back:** `broadleaf(variant = 0)`: `{ near, far }` parts for `partsGeometry`, its foot at the origin; `broadleafArrays(variant = 0)`: the near tree as transferable arrays (`partsArrays`). Each variant grows from its own seed in one of the species' forms.
 
+## An old round tower among the houses of a town of today, with lit windows, a gallery and a stair to its door
+
+`buildRoundTower` of `geometry/towns/landmark-round-tower.js`. An old round tower in a town of today: a tapering shaft with bands, small openings and a door at the head of a stair that climbs round it, a gallery on corbels with its rail, a drum of windows behind which rooms are lit, and a roof of sheet metal with its seams and finial. The sister of `greatTower` (which is built with the house kit), made of a town's faces, so that it has panes with rooms, dirt, wet and lamps as the houses about it. Every part is told by numbers and can be left out. Worker-safe.
+
+```js
+import { ROUND_TOWERS, buildRoundTower } from 'roamwright/geometry/towns/landmark-round-tower.js';
+
+const { walls, glass } = buildRoundTower({ x: 0, y: 0, z: 0 }); // a town's old watchtower
+// a water tower of brick, its tank thrown out over the shaft, no stair
+buildRoundTower({ x: 60, y: 0, z: 0 }, { ...ROUND_TOWERS.water, shaft: { radius: 4.2, high: 24, stuff: ['brick', 0x8a4b37, 0.6] } });
+// a lighthouse: slender, white, with a lamp room of glass
+buildRoundTower({ x: 120, y: 0, z: 0 }, ROUND_TOWERS.light);
+```
+
+**Gives back:** Its faces, for `cityMesh`, and how high over its foot the gallery's floor, the foot of its roof and its highest point are. **Shown by:** [istanbul-today/tower.js](../../examples/istanbul-today/tower.js).
+
 ## An old town's houses of timber and stone, whose upper floors lean over the street
 
 `oldTownHouse` of `geometry/towns/overhung-houses.js`. The houses of an old hill town as kinds: timber floors thrust out over a stone ground floor, a tall narrow house of rubble and brick, and a low one of a single room. A world tells them to its kit under their names, or takes one's recipe for a kind of its own; `parts` in a house's row changes any of them by its name. Worker-safe.
@@ -984,6 +1032,28 @@ update(3.4); // seconds since it left; it goes along +z
 ```
 
 **Gives back:** The bird, what puts it where it is so long after it left, and whether it is out of the picture by then.
+
+## Boats moored along a quay, rocked by the water
+
+`boatsAlong` of `rendering/vehicles/moored-boats.js`. Boats that lie at a quay or at anchor and are rocked by the water, each in its own time: small ones quicker than large ones, all of them more in a wind. Any forms of `work-boat.js`, or any other faces built round a hull.
+
+```js
+import { cityUniforms } from 'roamwright/rendering/towns/city-material.js';
+import { boatsAlong, createMooredBoats } from 'roamwright/rendering/vehicles/moored-boats.js';
+
+const boats = createMooredBoats({
+  group: scene,
+  uniforms: cityUniforms(),
+  boats: [
+    { form: 'fishing', x: 0, z: 4, yaw: 1.57 },
+    { form: 'dinghy', x: 6, z: 3.4, yaw: 1.5, colours: { hull: 0x2f6a5a }, line: [6, 1.4, 1] }, // made fast to a post on the quay
+    ...boatsAlong([[10, 4], [60, 9]], { out: 2.4, forms: ['fishing', 'fishing', 'launch'], every: 13, seed: 3 }),
+  ],
+});
+boats.update(seconds); // each frame
+```
+
+**Shown by:** [istanbul-today/life.js](../../examples/istanbul-today/life.js), [istanbul-today/quay.js](../../examples/istanbul-today/quay.js).
 
 ## Dead fish or other small animals that lie where they were put
 

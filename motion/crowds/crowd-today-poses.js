@@ -22,7 +22,8 @@ const HEAD_DOWN = 0.42, // radians the head is bent over a telephone
   TAPS = [0.128, -0.492, 0.128, -2.223, 0.368, -0.556, -0.202, -0.322],
   TAPS_BROADER = [-1.826, -7.074, 2.624, 0.076, 2.953, -6.615, -0.99, 1.681],
   COMMON_BREADTH = 0.2, // metres from the middle to a shoulder
-  _taps = [];
+  _taps = [],
+  _leg = [0, 0];
 
 function armTo({ side: s, upper, fore, hand }, q, sway, share) {
   turnTo(upper.rotation, q[0] + sway, s * q[1], s * q[2], share);
@@ -64,20 +65,73 @@ export function phonePose({ head, left, right }, t, own, free, share = 1) {
   }
 }
 
+// The ways people take a picture: what the arm with the telephone adds to the one held up before the eyes (as `RAISED`), how far it is raised at all, how much of the other hand is at it,
+// how far the back leans, and whether they are down on a knee.
+const SNAPS = Object.freeze({
+  eyes: { more: [0, 0, 0, 0, 0, 0, 0, 0], raised: 1, both: 0, back: -0.03, share: 0.3 },
+  both: { more: [0.05, -0.03, 0, 0.06, 0, 0, 0, 0], raised: 1, both: 1, back: -0.06, share: 0.28 },
+  breast: { more: [0, 0, 0, 0, 0, 0, 0, 0], raised: 0.5, both: 0.8, back: 0.05, share: 0.2 },
+  high: { more: [-0.62, 0.1, 0, 0.5, 0.12, 0, 0, 0], raised: 1, both: 0, back: -0.12, share: 0.22 },
+  knee: { more: [0.03, -0.02, 0, 0.03, 0, 0, 0, 0], raised: 1, both: 1, back: 0.02, share: 0 }, // (only for who is told so: a walker does not drop to it at once)
+});
+
+/** The ways to take a picture, for `snapPose`: held to the `eyes`, in `both` hands, at the `breast`, `high` over the others, from a `knee`. */
+export const SNAP_MANNERS = Object.freeze(Object.keys(SNAPS));
+
+// Which way is a figure's own, by its phase.
+function mannerOf(own) {
+  let left = (Math.abs(own) * 0.618) % 1;
+  for (const name of SNAP_MANNERS) if ((left -= SNAPS[name].share) < 0) return name;
+  return 'eyes';
+}
+
+// Down on the right knee, the left foot flat before them.
+function kneelToAim({ root, legs, rig }) {
+  const hipY = rig.thigh + 0.07;
+  root.position.y = hipY - rig.hipHeight;
+  for (const { side, thigh, shin, foot } of legs) {
+    if (side > 0) {
+      thigh.rotation.set(0.06, 0, side * 0.1);
+      shin.rotation.x = 1.5;
+      foot.rotation.set(1.1, 0, 0);
+      continue;
+    }
+    solveTwoBone(_leg, rig.thigh, rig.shin, 0.34, rig.ankleHeight - hipY, 0.3, rig.thigh + rig.shin - 0.006, true);
+    thigh.rotation.set(-_leg[0], 0, side * 0.12);
+    shin.rotation.x = _leg[1];
+    foot.rotation.set(_leg[0] - _leg[1], 0, 0);
+  }
+}
+
 /**
- * Someone who takes a picture: the telephone in their right hand held up before their eyes, and now and then brought down to be looked at.
- * @param {import('../../geometry/bodies/skeleton.js').Body} body Of it `head` and `right` are turned.
+ * Someone who takes a picture: the telephone in their right hand held up, each in their own way, and now and then brought down to be looked at.
+ * @param {import('../../geometry/bodies/skeleton.js').Body} body Of it `head`, `chest`, `left` and `right` are turned; on a knee `root` and `legs` too.
  * @param {number} t Clock seconds.
  * @param {number} own The figure's phase.
  * @param {number} [up=0] Radians over level at which they aim.
+ * @param {string} [manner] One of `SNAP_MANNERS`; without it the figure's own.
  */
-export function snapPose({ head, right }, t, own, up = 0) {
-  const aims = sstep(-0.75, -0.6, Math.sin(t * 0.36 + own * 3.1)),
+export function snapPose(body, t, own, up = 0, manner = mannerOf(own)) {
+  const { head, chest, left, right } = body,
+    { more, raised, both, back } = SNAPS[manner] ?? SNAPS.eyes,
+    pace = 0.24 + 0.2 * ((Math.abs(own) * 0.377) % 1), // no two look at what they have at the same time
+    aims = sstep(-0.75, -0.6, Math.sin(t * pace + own * 3.1)),
     sway = Math.sin(t * 0.6 + own) * 0.02;
-  head.rotation.x = lerp(head.rotation.x, lerp(HEAD_DOWN, 0.02 - up * 0.5, aims), 1);
+  head.rotation.x = lerp(HEAD_DOWN, 0.02 - up * 0.5 + (1 - raised) * 0.3, aims);
   head.rotation.y = lerp(0.1, 0, aims);
-  for (let k = 0; k < RAISED.length; k++) _taps[k] = lerp(HOLDS[k], RAISED[k], aims);
-  armTo(right, _taps, sway - up * 0.4 * aims, 1);
+  if (chest) {
+    chest.rotation.x += (back - up * 0.12) * aims;
+    chest.rotation.y += 0.09 * Math.sin(own * 5.3);
+  }
+  for (let k = 0; k < RAISED.length; k++) _taps[k] = lerp(HOLDS[k], RAISED[k] + more[k], aims * raised);
+  armTo(right, _taps, sway - up * 0.4 * aims * raised, 1);
+  // the other hand at the telephone's far edge, a little under it
+  if (left && both) {
+    _taps[0] += 0.05;
+    _taps[1] -= 0.06;
+    armTo(left, _taps, sway - up * 0.4 * aims * raised, both * aims);
+  }
+  if (manner === 'knee') kneelToAim(body);
 }
 
 const WAVE = { every: 0.5, arm: [-0.35, 0, 2.35], fore: -0.5, swings: 0.42, pace: 6.2, sways: 0.09, dips: 0.035 }; // radians, metres, radians a second
@@ -115,8 +169,7 @@ const LEAN = [0.3, 0.16], // a rider's hips over their legs, and their back over
     PALM * Math.sin(GRASP.down) + GRASP.off * Math.cos(GRASP.down),
     GRASP.off * Math.sin(GRASP.down) - PALM * Math.cos(GRASP.down),
   ]; // the wrist from the bar, up and forward
-const _leg = [0, 0],
-  _arm = [0, 0];
+const _arm = [0, 0];
 
 /**
  * A rider on a bicycle whose middle is the figure's own place, the feet going round with the cranks.
