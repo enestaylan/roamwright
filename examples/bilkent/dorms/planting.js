@@ -22,7 +22,7 @@ const GROVES = [
   { area: '-26,492 -12,506 -14,512 -22,512', kinds: ['blueSpruce', 'cedar'], apart: 5, size: [0.5, 0.8] },
   { area: '-20,552 -4,562 -20,586', kinds: ['blueSpruce', 'maple', 'cedar'], apart: 5.6, size: [0.5, 0.85] },
   { area: '-48,440 -40,440 -46,466', kinds: ['blueSpruce', 'birch'], apart: 5, size: [0.5, 0.7] },
-  { area: '-182,404 -166,380 -90,428 -70,446 -76,486 -122,478 -178,472', kinds: ['plane', 'ash', 'maple', 'blueSpruce', 'poplar'], apart: 15, size: [0.6, 1], share: 0.55 }, // the great lawn
+  { area: '-182,440 -160,452 -120,462 -78,470 -76,486 -122,478 -178,472', kinds: ['ash', 'poplar', 'maple'], apart: 13, size: [0.4, 0.8], share: 0.6 }, // the upper edge of the great lawn, which itself is open grass
   { area: '-172,500 -126,506 -112,487 -80,492 -80,511 -100,500 -90,518 -176,516', kinds: ['linden', 'maple', 'ash', 'blueSpruce'], apart: 5.6, size: [0.5, 0.8] },
   { area: '-174,512 -80,530 -80,550 -174,540', kinds: ['poplar', 'ash', 'linden', 'blueSpruce', 'poplar'], apart: 6.4, size: [0.6, 1] },
   { area: '-172,552 -158,556 -140,576 -86,590 -84,612 -108,592 -170,574', kinds: MIXED, apart: 5.8, size: [0.55, 0.95] },
@@ -47,6 +47,9 @@ const GROVES = [
 const SINGLES = [
   { kind: 'blueSpruce', size: 0.62, at: '-311,620.2 -284.8,618.6' },
   { kind: 'maple', size: 0.4, at: '-159,613 -154.6,604.6 -138.6,605.4' },
+  { kind: 'plane', size: 0.95, at: '-128,480.6 -120.4,482 -139,476.4' }, // old ones at the edge of 76's terrace
+  { kind: 'blackPine', size: 0.6, at: '-97.4,480.4 -94.8,483' },
+  { kind: 'ash', size: 0.36, at: '-150,430 -112,444' }, // young, on the open lawn
 ];
 
 /** Clipped hedges of box and rows of junipers, along lines: the kind, metres from bush to bush, how large. */
