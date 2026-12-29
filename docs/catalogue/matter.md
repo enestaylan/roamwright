@@ -577,6 +577,17 @@ attachWorker({ port: self, jobs: { double: ({ value }) => value * 2 } });
 
 **Shown by:** [bilkent/worker.js](../../examples/bilkent/worker.js), [istanbul-1580/worker.js](../../examples/istanbul-1580/worker.js).
 
+## An end of the world without a wall
+
+`slackenAtBorder` of `motion/visitor/soft-border.js`. The end of a land that nobody runs against: whoever goes on toward it grows slower and slower and stands before it, walking or flying, and turns back as freely as ever.
+
+```js
+import { slackenAtBorder } from 'roamwright/motion/visitor/soft-border.js';
+
+const player = { x: 460, z: 0, vx: 5, vz: 1 };
+slackenAtBorder(player, { cx: 0, cz: 0, bx: 470, bz: 470 }, 40, 5); // vx is 1.25, vz as it was
+```
+
 ## An outline cut into convex pieces, or by another outline
 
 `convexParts` of `math/plane/polygon-cut.js`. Polygons cut by one another into convex pieces: a floor round a stair's hole, a square of ground along the edge of a path. Points are `[x, z]`, metres, and every outline given back runs counter-clockwise seen from above, as `polygon.js` has it. Pure arithmetic, worker-safe.
