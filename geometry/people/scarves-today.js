@@ -285,19 +285,21 @@ function drape(on, { before = 0.24, behind = 0.24, beside = 0.15 }) {
 }
 const PIN = [0.72, 0.66, 0.55]; // a pearl's
 
+const HANGS_OUT = 0.05, // metres below its knot at which a tie lies on the breast
+  BESIDE = 0.03; // and beside a place within which the cloth's points say how far before the body it is
 // A strip of cloth down the breast: `x` its middle at a height, `half` its breadth there, from the height `from` to `to`; `off` how far it lies off
-// what is worn there, or of a height; `lean` how far it comes in again under the fullest of the breast, metres to a metre.
-function strip({ body, build, wearer, colour, far }, { x, half, from, to, tag, off, thick = 0.004, fold = 0, lean = 0.35 }) {
+// what is worn there, of a height; `lean` how far it comes in again under the fullest of the breast, metres to a metre; `before` how far before the body it begins, of one that hangs from something.
+function strip({ body, build, upon, colour, far }, { x, half, from, to, tag, off, thick = 0.004, fold = 0, lean = 0.35, before }) {
   const steps = far ? 4 : 18,
     front = [];
-  for (let i = 0; i < wearer.body.off.length; i++) {
-    if (armShare(wearer.net.at[i * 3], wearer.net.at[i * 3 + 1], build.fem) > 0.5) continue;
-    const p = placeOf(wearer, i);
-    if (p[2] > 0) front.push(p);
-  }
+  // (the cloth of the garments themselves, and not how far off them the next is to go)
+  for (const { made } of upon)
+    for (let i = 0; i < made.at.length; i += 3)
+      if (made.at[i + 2] > 0 && Math.abs(made.at[i]) < 0.1 && armShare(made.base[i], made.base[i + 1], build.fem) < 0.5)
+        front.push([made.at[i], made.at[i + 1], made.at[i + 2]]);
   const depth = (px, y) => {
     let best = 0;
-    for (const p of front) if (Math.abs(p[0] - px) < 0.022 && Math.abs(p[1] - y) < 0.022) best = Math.max(best, p[2]);
+    for (const p of front) if (Math.abs(p[0] - px) < BESIDE && Math.abs(p[1] - y) < BESIDE) best = Math.max(best, p[2]);
     return best;
   };
   const heights = Array.from({ length: steps + 1 }, (_, s) => lerp(from, to, s / steps)),
@@ -309,11 +311,15 @@ function strip({ body, build, wearer, colour, far }, { x, half, from, to, tag, o
       const near = taut.slice(Math.max(0, s - 2), s + 3);
       return Math.max(taut[s] - 0.003, near.reduce((sum, v) => sum + v, 0) / near.length);
     }),
+    lies = heights.map((y, s) => {
+      const there = hung[s] + off(y);
+      return before === undefined ? there : lerp(before, there, sstep(from, from - HANGS_OUT, y));
+    }),
     rows = heights.map((y, s) =>
       [-1, -0.97, -0.4, 0.4, 0.97, 1].map((u, k) => [
         x(y) + u * half(y),
         y,
-        hung[s] + (typeof off === 'function' ? off(y) : off) + (k === 0 || k === 5 ? -0.001 : thick) + fold * Math.sin(u * 4 + y * 14),
+        lies[s] + (k === 0 || k === 5 ? -0.001 : thick) + fold * Math.sin(u * 4 + y * 14),
       ]),
     );
   addSheet(body, build, {
@@ -326,6 +332,66 @@ function strip({ body, build, wearer, colour, far }, { x, half, from, to, tag, o
   });
 }
 
+// A tie's knot: how high and how thick it is, half its breadth above and below, how far it goes in under the fold of the collar and how far
+// it stands off the collar's own ends, metres; and where across it its points lie, a share of half its breadth.
+const KNOT = {
+    ...{ high: 0.037, thick: 0.0125, broad: [0.0185, 0.0115], under: 0.012, off: 0.003, steps: 7 },
+    across: [-1, -0.92, -0.6, 0, 0.6, 0.92, 1],
+    ends: 0.024, // where the ends of a collar are, to either side of the middle,
+    evened: 0.012, // and over how much of their height they are evened
+    bare: { top: 1.483, face: 0.075 }, // for a neck without one
+  },
+  KNOTTED = 0.18; // how much a knot's middle stands out farther than its upper and its lower edge
+
+// The place of a tie's knot, up between the ends of the collar and against its fold: how high that is, and how far before the body at a height.
+function knotSeat({ laid = [] }) {
+  const ends = laid.filter(({ at: [x, , z] }) => Math.abs(x) < KNOT.ends && z > 0).map(({ at }) => at);
+  if (!ends.length) return { top: KNOT.bare.top, face: () => KNOT.bare.face };
+  const top = Math.max(...ends.map(p => p[1])),
+    folds = ends.filter(p => p[1] > top - KNOT.high);
+  return {
+    top,
+    // (evenly, and not from point to point of the collar)
+    face: y => {
+      let [all, sum] = [1e-12, 0];
+      for (const p of folds) {
+        const w = Math.exp(-(((p[1] - y) / KNOT.evened) ** 2));
+        all += w;
+        sum += p[2] * w;
+      }
+      return sum / all;
+    },
+  };
+}
+
+// The knot itself, which closes the collar: broad above and narrow below, and round.
+function knotted({ body, build, colour, clothing }, seat, tag) {
+  const { high, thick, broad, under, off, steps, across } = KNOT,
+    { up, within = 0 } = clothing,
+    top = up === undefined ? seat.top : KNOT.bare.top + up,
+    face = y => seat.face(y - (top - seat.top)) - within,
+    half = t => lerp(...broad, sstep(0, 1, t)),
+    shares = [0, 0, ...Array.from({ length: steps }, (_, i) => (i + 1) / steps), 1];
+  const rows = shares.map((t, i) =>
+    across.map(u => {
+      const y = top - high * t,
+        // over its upper edge and its lower one it goes back in, so that nothing is seen behind it
+        back = i === 0 || i === shares.length - 1 ? under : 0,
+        swell = Math.sqrt(Math.max(0, 1 - u * u)) * (1 - KNOTTED + KNOTTED * Math.sin(Math.PI * t));
+      return [u * half(t), y - (i === 0 ? 0.003 : 0), face(y) + off + thick * swell - back];
+    }),
+  );
+  addSheet(body, build, {
+    rows,
+    follows: () => [ROOT, 1],
+    colour: i => (i === 0 || i === shares.length - 1 ? colour.map(c => c * 0.5) : colour),
+    tag,
+    lines: (i, k) => [Math.round(half(shares[i]) * (1 - Math.abs(across[k])) * 1000), FREE, FREE, 0],
+    cut: [0, PART.collar, 0, 0],
+  });
+  return { from: top - high, before: face(top - high) };
+}
+
 /** Scarves and ties as patterns' `lay` (dressing.js). */
 export const SCARVES_TODAY = Object.freeze({
   /** A scarf wound round the neck, its ends down before; `ends` how many of them are seen. */
@@ -336,21 +402,22 @@ export const SCARVES_TODAY = Object.freeze({
     veil(on);
     underBand(on);
   },
-  /** A tie. */
+  /** A tie fitted to the collar. `up` sets the rise above the bare neck and `within` the inset into the fold, metres. */
   tie: on => {
-    const tag = garmentTag(0, KIND.silk);
+    const tag = garmentTag(0, KIND.silk),
+      knot = knotted(on, knotSeat(on.wearer), tag),
+      from = knot.from + 0.008; // (it comes out from within the knot)
     strip(on, {
+      before: knot.before,
       x: () => 0,
       // what is seen of it narrows with the opening of the jacket over it
-      half: y => Math.min(lerp(0.013, 0.032, sstep(1.44, 1.2, y)), lerp(0.007, 0.032, sstep(1.1, 1.22, y))),
-      from: 1.462,
+      half: y => Math.min(lerp(0.0105, 0.032, sstep(from, 1.2, y)), lerp(0.007, 0.032, sstep(1.1, 1.22, y))),
+      from,
       to: 1.07,
       tag,
       // the closed jacket holds it to the shirt
       lean: 0.6,
-      off: y => lerp(-0.014, 0.004, sstep(1.1, 1.2, y)),
+      off: y => lerp(-0.014, 0.006, sstep(1.1, 1.2, y)),
     });
-    // its knot fills the collar
-    strip(on, { x: () => 0, half: y => lerp(0.012, 0.022, sstep(1.434, 1.472, y)), from: 1.483, to: 1.43, tag, off: 0.015, thick: 0.011 });
   },
 });

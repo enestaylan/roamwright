@@ -283,6 +283,8 @@ export function readIndoors(building, rows, { seed = 0, doings = INDOORS, kinds 
         if (half < SMALL) blocks.push({ x, z, r: half + ROOM });
         else walls.push(points.map(([px, pz]) => put(px, pz)));
       }
+      // (what stands against a wall has a side nobody can come to)
+      const isInRoom = ({ x, z }) => within.some(points => insidePolygon(points, x, z));
       const kept = new Set(); // the seats of who sits apart from the others there
       for (const row of here.filter(({ room: name }) => name === room.name).sort((a, b) => isApart(b) - isApart(a))) {
         const own = typeof row.does === 'string' ? doings[row.does] : { at: row.does, minutes: [5, 20] };
@@ -295,7 +297,7 @@ export function readIndoors(building, rows, { seed = 0, doings = INDOORS, kinds 
           continue;
         }
         const rest = row.rest ?? own.rest ?? 'sit',
-          noted = row.spots?.map(([x, z, yaw = 0, up = 0]) => ({ x, z, yaw, y: y + up, isStation: true })) ?? fitted.seats,
+          noted = row.spots?.map(([x, z, yaw = 0, up = 0]) => ({ x, z, yaw, y: y + up, isStation: true })) ?? fitted.seats.filter(isInRoom),
           // (nobody sits down on a belt, nor runs on a chair)
           free = noted.filter(
             seat =>

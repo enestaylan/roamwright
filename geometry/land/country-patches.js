@@ -1,0 +1,122 @@
+/**
+ * What an open country is to the eye round a place that stands in it: ground in patches of a few kinds, long the way they are ploughed, young wood planted on some, trees along the
+ * roads and here and there one alone. The patches are areas for `layGround` or for `round` of `createLaidLand`.
+ *
+ * ```js
+ * const inside = (x, z) => Math.max(Math.abs(x), Math.abs(z)) < 400,
+ *   grounds = [{ surface: 'grass', colour: 0xa3966a }, { surface: 'soil', colour: 0x8f7859 }, { surface: 'grass', colour: 0x5f6a42 }],
+ *   patches = countryPatches({ seed: 61, count: 40, near: 460, far: 1400, grounds });
+ * countryTrees({ seed: 17, reach: 1600, inside, planted: patches.filter((_, i) => i % 3 === 2), roads: [] }); // [{ x, z, isPlanted, size }, ...]
+ * ```
+ *
+ * @level part
+ * @need fields, plots of young wood and lone trees in open country round a place
+ * @module
+ */
+import { mulberry32 } from '../../math/numbers/random.js';
+import { TAU } from '../../math/numbers/scalar.js';
+import { insidePolygon } from '../../math/plane/polygon.js';
+
+const CORNERS = 22, // points of a patch's edge
+  ROW = 15, // metres from tree to tree in a planted plot,
+  AVENUE = 17, // and along a road
+  VERGE = 4; // metres from a road's edge to its trees
+
+// An outline long one way, its edge bent as a plough or the land would have it.
+function patchAt(random, near, far) {
+  const turn = random() * TAU,
+    off = near + random() * (far - near),
+    [x, z] = [Math.sin(turn) * off * 1.15, Math.cos(turn) * off * 1.15],
+    [long, wide] = [70 + 130 * random(), 45 + 70 * random()],
+    lies = random() * Math.PI,
+    waves = random() * TAU,
+    squared = n => Math.sign(n) * Math.abs(n) ** 0.7;
+  return Array.from({ length: CORNERS }, (_, k) => {
+    const a = (k / CORNERS) * TAU,
+      r = 1 + 0.16 * Math.sin(a * 3 + waves) + 0.1 * Math.sin(a * 5 - waves * 2),
+      [u, v] = [squared(Math.cos(a)) * long * r, squared(Math.sin(a)) * wide * r];
+    return [x + u * Math.cos(lies) - v * Math.sin(lies), z + u * Math.sin(lies) + v * Math.cos(lies)];
+  });
+}
+
+/**
+ * @param {object} o
+ * @param {number} o.seed @param {number} o.count How many patches.
+ * @param {number} o.near Metres from the origin to the middle of the nearest, @param {number} o.far and of the farthest.
+ * @param {object[]} o.grounds What they are of, in turn: `surface`, `colour`, `wear` and whatever else an area has.
+ * @returns {object[]} Areas with their `points`; the later lie over the earlier.
+ */
+export function countryPatches({ seed, count, near, far, grounds }) {
+  const random = mulberry32(seed);
+  return Array.from({ length: count }, (_, i) => ({ seed: 4, ...grounds[i % grounds.length], points: patchAt(random, near, far) }));
+}
+
+// The stretches of roads that may lie within `CLEAR` metres of a place, filed by squares: a tree asks for those of its own square alone.
+const FILED = 40, // metres, the side of a square
+  CLEAR = 2; // metres kept free beside a road
+function stretchesNear(roads) {
+  const squares = new Map(),
+    keyOf = (i, j) => i * 65536 + j,
+    none = [];
+  for (const { line, width } of roads)
+    for (let i = 1; i < line.length; i++) {
+      const [[ax, az], [bx, bz]] = [line[i - 1], line[i]],
+        off = width / 2 + CLEAR,
+        stretch = { ax, az, dx: bx - ax, dz: bz - az, off },
+        [i0, i1] = [Math.min(ax, bx) - off, Math.max(ax, bx) + off].map(x => Math.floor(x / FILED)),
+        [j0, j1] = [Math.min(az, bz) - off, Math.max(az, bz) + off].map(z => Math.floor(z / FILED));
+      for (let a = i0; a <= i1; a++)
+        for (let b = j0; b <= j1; b++) {
+          const list = squares.get(keyOf(a, b));
+          if (list) list.push(stretch);
+          else squares.set(keyOf(a, b), [stretch]);
+        }
+    }
+  return (x, z) => squares.get(keyOf(Math.floor(x / FILED), Math.floor(z / FILED))) ?? none;
+}
+
+/**
+ * @param {object} o
+ * @param {number} o.seed @param {number} o.reach Metres from the origin, east and west, north and south, within which they stand.
+ * @param {(x: number, z: number) => boolean} o.inside What is the place itself, where none of these stand.
+ * @param {{ points: number[][] }[]} [o.planted=[]] Patches that are planted with young trees in rows.
+ * @param {{ line: number[][], width: number }[]} [o.roads=[]] No tree stands on these; `[x, z]` points. @param {number} [o.lined=7] The width from which on a road has a row of trees, metres.
+ * @param {number} [o.alone=260] How many stand by themselves.
+ * @returns {{ x: number, z: number, isPlanted: boolean, size: number }[]} `size` as a share of a grown one.
+ */
+export function countryTrees({ seed, reach, inside, planted = [], roads = [], lined = 7, alone = 260 }) {
+  const random = mulberry32(seed),
+    trees = [];
+  for (const { points } of planted) {
+    const [xs, zs] = [points.map(p => p[0]), points.map(p => p[1])];
+    for (let x = Math.min(...xs); x < Math.max(...xs); x += ROW)
+      for (let z = Math.min(...zs); z < Math.max(...zs); z += ROW)
+        if (insidePolygon(points, x, z) && random() < 0.8)
+          trees.push({ x: x + 3 * random(), z: z + 3 * random(), isPlanted: true, size: 0.4 + 0.4 * random() });
+  }
+  for (const { line, width } of roads)
+    for (let i = 1; width >= lined && i < line.length; i++) {
+      const [[ax, az], [bx, bz]] = [line[i - 1], line[i]],
+        long = Math.hypot(bx - ax, bz - az),
+        [ux, uz] = [(bx - ax) / long, (bz - az) / long];
+      for (let s = 8; s < long; s += AVENUE)
+        if (random() < 0.75)
+          trees.push({
+            x: ax + ux * s - uz * (width / 2 + VERGE),
+            z: az + uz * s + ux * (width / 2 + VERGE),
+            isPlanted: false,
+            size: 0.5 + 0.3 * random(),
+          });
+    }
+  for (let i = 0; i < alone; i++) {
+    const [x, z] = [0, 1].map(() => (random() * 2 - 1) * reach);
+    trees.push({ x, z, isPlanted: random() < 0.4, size: 0.35 + 0.4 * random() });
+  }
+  const byRoads = stretchesNear(roads),
+    isOnRoad = (x, z) =>
+      byRoads(x, z).some(({ ax, az, dx, dz, off }) => {
+        const t = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz || 1)));
+        return Math.hypot(x - ax - dx * t, z - az - dz * t) < off;
+      });
+  return trees.filter(({ x, z }) => Math.max(Math.abs(x), Math.abs(z)) < reach && !inside(x, z) && !isOnRoad(x, z));
+}

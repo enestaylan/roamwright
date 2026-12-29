@@ -100,3 +100,14 @@ test('grass stands on the country and not where it is worn or closed', () => {
   assert.equal(count({ cover: ground.cover }), 0);
   assert.equal(count({ cover: createNaturalGround().cover, clearAt: () => false }), 0);
 });
+
+test('cover held at points far apart has no border finer than they are', () => {
+  const steepest = held => {
+    const cover = createNaturalCover({ areas: [{ x: 0, z: 0, radius: 10, soft: 0.2, worn: 1 }], held });
+    let most = 0;
+    for (let x = 6; x < 14; x += 0.1) most = Math.max(most, Math.abs(cover.at(x + 0.1, 0, [])[3] - cover.at(x, 0, [])[3]) / 0.1);
+    return most;
+  };
+  assert.ok(steepest(2) < 1, 'over two metres it is never crossed between two points');
+  assert.ok(steepest(0) > steepest(2) * 1.5);
+});

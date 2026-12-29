@@ -2,14 +2,18 @@
  * The ring road, the stops of the campus shuttle on it, and the green shelters where people wait. "Tunus", below the main square, is the long one.
  * @module
  */
+import { smoothRoads } from 'roamwright/geometry/ground/smooth-roads.js';
 import { readMapLine } from 'roamwright/geometry/maps/map-features.js';
 import { STOP_FORM, buildStop, stopPlaces } from 'roamwright/geometry/towns/street-stop.js';
 import { ROADS } from './data/map.js';
 
 const lineOf = i => readMapLine(ROADS[i].line);
 
-/** The way the shuttle goes round, `[x, z]`: down past the library, round by the rectorate and back up past the car parks. */
-export const RING = [...lineOf(52), ...lineOf(50), [-12.7, -259.1], ...lineOf(6), ...lineOf(53)];
+const TURNS = '-180.7,336.5 -177.6,341.2 -172.5,341.4 -168.6,338.8', // where it comes back at the south end, before the island there
+  same = ([ax, az], [bx, bz]) => Math.hypot(ax - bx, az - bz) < 0.2,
+  around = [...lineOf(50), [-12.7, -259.1], ...lineOf(6), ...lineOf(53).slice(0, -1), ...readMapLine(TURNS), ...lineOf(52).slice(1)];
+/** The way the shuttle goes round, `[x, z]`, bent as the roads are: down past the library, round by the rectorate and back up past the car parks. */
+export const RING = smoothRoads([{ line: around.filter((point, i) => !i || !same(point, around[i - 1])), width: 7 }])[0].line;
 
 const TUNUS = '-64.4,-44.1',
   STOPS_ON_RING = `${TUNUS} -128.2,-34.1 2.4,-223.6 -17.7,-223.6 -186.6,-48.8 -2.3,-153.9`,
@@ -37,9 +41,11 @@ function at(s, off) {
 }
 function nearestOnRing([x, z]) {
   let [best, least] = [0, Infinity];
-  for (let s = 1; s < gone.at(-1); s += 0.5) {
-    const point = at(s, 0),
-      off = Math.hypot(point.x - x, point.z - z);
+  for (let s = 1, i = 1; s < gone.at(-1); s += 0.5) {
+    while (gone[i] < s) i++;
+    const [[ax, az], [bx, bz]] = [RING[i - 1], RING[i]],
+      share = (s - gone[i - 1]) / (gone[i] - gone[i - 1]),
+      off = Math.hypot(ax + (bx - ax) * share - x, az + (bz - az) * share - z);
     if (off < least) [best, least] = [s, off];
   }
   return best;

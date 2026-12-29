@@ -305,7 +305,7 @@ export function createStreetTraffic({
       next = piece.links ? vehicle.next : lanes[piece.to];
     vehicle.s -= piece.length;
     own.on.splice(own.on.indexOf(vehicle), 1);
-    own.left = vehicle;
+    own.left = next.isAway ? null : vehicle; // who drives out of the map stands in nobody's way there
     own.leftAt = vehicle.travelled - vehicle.s;
     for (let i = TRAIL - 1; i > 0; i--) vehicle.trail[i] = vehicle.trail[i - 1];
     vehicle.trail[0] = piece;

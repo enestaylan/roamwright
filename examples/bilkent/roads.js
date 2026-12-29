@@ -1,0 +1,192 @@
+/**
+ * What the roads and car parks of the campus carry: lines, bays, the iron of the drains, and leaves along their kerbs. The aisles of a car park are the lanes the map has in it.
+ * @module
+ */
+import { wholeBeside } from 'roamwright/geometry/ground/beside-roads.js';
+import { carPark } from 'roamwright/geometry/ground/car-park.js';
+import { kerbIron } from 'roamwright/geometry/ground/drains.js';
+import { lineDistance } from 'roamwright/geometry/ground/path-field.js';
+import { roadMarks } from 'roamwright/geometry/ground/road-marks.js';
+import { readMapLine } from 'roamwright/geometry/maps/map-features.js';
+import { insidePolygon, polygonArea } from 'roamwright/math/plane/polygon.js';
+import { HOUSES } from './data/houses.js';
+import { BEDS, PARKING } from './data/map.js';
+import { BAYS_FIT } from './data/worked.js';
+import { ROUND_ROADS, roadSheet } from './outskirts.js';
+
+const HEART = [-30, 60],
+  REACH = 330, // metres from the heart within which the roads are drawn in full
+  YELLOW = 0xc9a03a;
+
+/** Metres a kerb stands over the road; all roads and car parks lie so much lower than the land. */
+export const KERB = 0.13;
+
+const isNear = ([x, z], reach = REACH) => Math.hypot(x - HEART[0], z - HEART[1]) < reach,
+  roads = ROUND_ROADS.filter(({ line }) => line.some(point => isNear(point))),
+  streets = ROUND_ROADS.filter(({ isLane }) => !isLane),
+  blocks = [...HOUSES.map(({ line }) => line), ...BEDS].map(readMapLine);
+
+const legsIn = (line, points) =>
+  line.slice(1).some(([bx, bz], i) => {
+    const [ax, az] = line[i];
+    return [0.25, 0.5, 0.75].some(share => insidePolygon(points, ax + (bx - ax) * share, az + (bz - az) * share));
+  });
+
+// what a lot may reach under, or a road beside it
+const spanOf = (points, axis) => [Math.min(...points.map(point => point[axis])), Math.max(...points.map(point => point[axis]))],
+  isBy = (points, { line, width = 0 }) =>
+    [0, 1].every(axis => {
+      const [[a, b], [c, d]] = [spanOf(points, axis), spanOf(line, axis)];
+      return a < d + width / 2 && c - width / 2 < b;
+    }),
+  blocksBy = points => blocks.filter(line => isBy(points, { line }));
+
+const fitting = BAYS_FIT.split(' '); // which bays of each lot have room, by `worked.js`
+const layLots = isAnew =>
+  PARKING.map(readMapLine)
+    .filter(points => points.some(point => isNear(point)))
+    .map((points, i) => {
+      const aisles = roads.filter(({ isLane, line }) => isLane && legsIn(line, points)),
+        others = roads.filter(road => !aisles.includes(road) && isBy(points, road)),
+        near = blocksBy(points),
+        isFree = (x, z) =>
+          !near.some(block => insidePolygon(block, x, z)) && !others.some(({ line, width }) => lineDistance(line, x, z) < width / 2);
+      return carPark({ points, aisles, isFree, rise: -KERB, fits: isAnew ? null : fitting[i] });
+    });
+const lots = layLots(false);
+/** @returns {string} Which bays of each car park have room, worked out anew: for `worked.js`. */
+export const workBays = () =>
+  layLots(true)
+    .map(({ fits }) => fits)
+    .join(' ');
+
+const isAsphalt = (x, z) => roadSheet().isOnRoad(x, z),
+  CAR = [2.2, 0.9]; // half as long and as wide as one, metres
+/** Where a car may stand: the bays of all car parks, but for those the round corner of one cuts off. */
+export const BAYS = lots
+  .flatMap(({ bays }) => bays)
+  .filter(({ x, z, way: [wx, wz] }) =>
+    [-CAR[0], CAR[0]].every(u => [-CAR[1], CAR[1]].every(v => isAsphalt(x + wx * u - wz * v, z + wz * u + wx * v))),
+  );
+
+// Between the noses of the cars, every so many bays: a young tree in a square cut out of the asphalt, and every few of these a lamp in its place.
+const NOSE = 2.62, // metres from the middle of a bay to where its line ends
+  EVERY = 11; // metres from one to the next
+// A tree's bed lies whole within the asphalt or the tree stands on the grass beyond the kerb: where one so near the edge goes.
+const BED = 0.6; // metres from its middle to its side
+const between = [];
+for (const { x, z, way } of BAYS) {
+  if (!isNear([x, z], 420)) continue;
+  const at = [x + way[0] * NOSE + way[1] * 1.25, z + way[1] * NOSE - way[0] * 1.25];
+  if (between.some(other => Math.hypot(other[0] - at[0], other[1] - at[1]) < EVERY)) continue;
+  if (roads.some(({ line, width }) => lineDistance(line, ...at) < width / 2 + 1.2) || blocks.some(block => insidePolygon(block, ...at)))
+    continue;
+  const stood = wholeBeside(at, way, { isOn: isAsphalt, half: BED });
+  if (stood) between.push(stood);
+}
+const isLamp = i => i % 4 === 2;
+/** The young trees of the car parks, and the lamps that stand between them, `[x, z]`. */
+export const LOT_TREES = between.filter((_, i) => !isLamp(i)).map(([x, z]) => ({ x, z })),
+  LOT_LAMPS = between.filter((_, i) => isLamp(i));
+
+// Where a lane comes into a big car park, `[x, z]` and the way it runs there.
+function gateOf(points) {
+  for (const { line, isLane } of roads) {
+    if (!isLane) continue;
+    for (let i = 0; i + 1 < line.length; i++) {
+      const [a, b] = [line[i], line[i + 1]],
+        isIn = [a, b].map(point => insidePolygon(points, ...point));
+      if (isIn[0] === isIn[1]) continue;
+      let [out, within] = isIn[0] ? [b, a] : [a, b];
+      const long = Math.hypot(within[0] - out[0], within[1] - out[1]),
+        way = [(within[0] - out[0]) / long, (within[1] - out[1]) / long];
+      for (let k = 0; k < 12; k++) {
+        const middle = [(out[0] + within[0]) / 2, (out[1] + within[1]) / 2];
+        if (insidePolygon(points, ...middle)) within = middle;
+        else out = middle;
+      }
+      return { x: within[0] + way[0], z: within[1] + way[1], way };
+    }
+  }
+  return null;
+}
+/** The booms before the big car parks: where the box of each stands, and which way its bar lies over the lane. */
+export const BOOMS = PARKING.map(readMapLine)
+  .filter(points => points.some(point => isNear(point)) && Math.abs(polygonArea(points)) > 1800)
+  .map(gateOf)
+  .filter(Boolean)
+  .map(({ x, z, way: [wx, wz] }, i) => ({ x: x - wz * 2.6, z: z + wx * 2.6, ax: wz, az: -wx, open: i % 3 === 1 ? 1.35 : 0 }));
+
+/**
+ * How likely a bay is taken: nearly all by the faculties, few at the campus's edge.
+ * @param {{ x: number, z: number }} bay Metres. @param {number} bay.x East. @param {number} bay.z South.
+ * @returns {number} 0 to 1.
+ */
+export const takenAt = ({ x, z }) => 0.86 - 0.5 * Math.min(1, Math.hypot(x - HEART[0], z - HEART[1]) / REACH);
+
+/** @returns {object[]} Areas over those of the roads: a line between two lanes, yellow along the kerbs where nobody may stop, bays, gullies and covers. */
+export function onRoads() {
+  // no line runs across another road's mouth, and what follows a kerb ends where that turns off
+  const boxes = new Map(
+      streets.map(road => {
+        const [xs, zs] = [0, 1].map(axis => road.line.map(point => point[axis]));
+        return [road, [Math.min(...xs) - 10, Math.max(...xs) + 10, Math.min(...zs) - 10, Math.max(...zs) + 10]];
+      }),
+    ),
+    isAlone = (road, spare) => (x, z) => {
+      for (const [other, [x0, x1, z0, z1]] of boxes)
+        if (other !== road && x > x0 && x < x1 && z > z0 && z < z1 && lineDistance(other.line, x, z) < other.width / 2 + spare)
+          return false;
+      return true;
+    };
+  return [
+    ...streets.flatMap(road => {
+      const { line, width, isOneWay } = road,
+        own = (row, spare) => {
+          const isOpen = isAlone(road, spare);
+          return roadMarks([{ line, rise: -KERB, ...row }]).filter(mark => mark.line.every(([x, z]) => isOpen(x, z)));
+        };
+      return [
+        ...(width >= 6 ? own({ width: 0.12, dash: [3, 5], wear: 0.45 }, 0.6) : []),
+        ...(isOneWay ? own({ at: [-(width / 2 - 0.25)], width: 0.1, dash: [6, 0.01], colour: YELLOW, wear: 0.55 }, 4.5) : []),
+      ];
+    }),
+    // no line of a bay runs over the kerb where the corner of a car park is round
+    ...lots.flatMap(({ marks }) => marks).filter(({ line, points = line }) => points.every(([x, z]) => isAsphalt(x, z))),
+    ...LOT_TREES.filter(({ x, z }) => isAsphalt(x, z)).map(({ x, z }) => ({
+      ...{ points: [[x - BED, z - BED], [x - BED, z + BED], [x + BED, z + BED], [x + BED, z - BED]], surface: 'soil', colour: 0x5a4836, wear: 0.5, rise: -KERB + 0.02 }, // prettier-ignore
+      edge: { width: 0.12, rise: 0.06, surface: 'granite', colour: 0x9b978f },
+    })),
+    ...roads.flatMap((road, i) => {
+      const isOpen = isAlone(road, 4.5);
+      return kerbIron(road, { rise: -KERB, seed: i, every: road.isLane ? 34 : 22, isOpen: (x, z) => isNear([x, z], 220) && isOpen(x, z) });
+    }),
+  ];
+}
+
+/** @returns {object} What the wind has driven along the kerbs, as `strewPaving` takes it, and oil under the cars that are not there. */
+export const strewnByRoads = () => ({
+  kerbs: roads
+    .filter(({ line }) => line.some(point => isNear(point, 160)))
+    .flatMap(({ line, width }) =>
+      [-1, 1].map(side => ({
+        line: line
+          .filter(point => isNear(point, 200))
+          .map(([x, z], i, all) => {
+            const [[ax, az], [bx, bz]] = [all[Math.max(0, i - 1)], all[Math.min(all.length - 1, i + 1)]],
+              long = Math.hypot(bx - ax, bz - az) || 1,
+              off = side * (width / 2 - 0.3);
+            return [x - ((bz - az) / long) * off, z + ((bx - ax) / long) * off];
+          }),
+        ...{ each: 1.1, reach: 0.55, colours: [0x8a6a34, 0xa8863c, 0x6e5230, 0x7c7a3a] },
+      })),
+    )
+    .filter(({ line }) => line.length > 1),
+  stains: BAYS.filter((bay, i) => i % 3 === 0 && isNear([bay.x, bay.z], 200)).map(({ x, z, way }) => ({
+    x: x + way[0] * 1.2,
+    z: z + way[1] * 1.2,
+    reach: 0.5,
+    dark: 0.35,
+  })),
+  seed: 23,
+});

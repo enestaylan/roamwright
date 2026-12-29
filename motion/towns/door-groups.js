@@ -28,7 +28,8 @@ const SHOULDER = 0.34, // metres from the centre of the body to keep free
   ROOM = 1.35, // metres between people in different groups
   SILL = 0.4, // how far outside the door the ground must still meet it
   STEP = 0.25, // highest step on a way to a group
-  TRIES = 160;
+  TRIES = 160,
+  LANDING = [1.5, 4]; // metres from the door on a small landing, where there is no room farther off
 
 // Check the short walk from the landing too. A patch of level paving across a retaining wall is no use.
 function canReach([ax, az], spot, heightAt, clear) {
@@ -62,7 +63,7 @@ function inWay({ x, z, nx, nz, width = 2.4 }, spot, far) {
  * @param {import('./place-spots.js').Stay[]} [o.seats=[]] Unclaimed places on steps or walls (`onFlight`, `rowAlong`).
  * @param {number | number[][]} [o.hours=1] Share of groups outside by the hour (`shareAt`).
  * @param {number} [o.keeps=0] How many groups are always out at each door while the hour has that many, for a door that is never deserted: the others take turns to go in and come back.
- * @param {number[]} [o.range] Least and greatest distance from a door, metres (3 to 9).
+ * @param {number[]} [o.range] Least and greatest distance from a door, metres (3 to 9); two groups at the most stand nearer where only a small landing has room.
  * @param {number} [o.seed=0] Seed for placement and behaviour.
  * @returns {object[]} Options for `createPlacePeople`, one per door with room for a group. Doors with no ground at the sill are left out.
  */
@@ -79,10 +80,13 @@ export function doorGroups({
   range = [3, 9],
   seed = 0,
 }) {
-  const [near, far] = range,
-    taken = [];
-  return doors.flatMap((door, i) => {
-    const { x, z, nx, nz, y, groups = 3 } = door,
+  const taken = [];
+  return doors.flatMap((door, i) => groupsBy(door, i, range) ?? groupsBy(door, i, LANDING, 2) ?? []);
+
+  // The groups of one door so near and so far from it; null where none has room.
+  function groupsBy(door, i, [near, far], most = Infinity) {
+    const { x, z, nx, nz, y } = door,
+      groups = Math.min(most, door.groups ?? 3),
       at = d => [x + nx * d, z + nz * d],
       sill = heightAt(...at(SILL)),
       yaw = Math.atan2(nx, nz),
@@ -93,7 +97,7 @@ export function doorGroups({
       clear = (u, v) => !nearby.some(block => (block.x - u) ** 2 + (block.z - v) ** 2 < block.r ** 2) && isFree(u, v),
       random = mulberry32(seed + i * 173),
       stays = [];
-    if (Math.abs(sill - (y ?? sill)) > STEP || Math.abs(heightAt(...at(BEFORE_DOOR)) - sill) > 2 * STEP) return [];
+    if (Math.abs(sill - (y ?? sill)) > STEP || Math.abs(heightAt(...at(BEFORE_DOOR)) - sill) > 2 * STEP) return null;
     // Try the direct walk first, then the foot of the steps or the clear side of a landing.
     const front = at(BEFORE_DOOR);
     let bends;
@@ -174,7 +178,7 @@ export function doorGroups({
       stays.push(group);
       taken.push(...group.spots);
     }
-    if (!stays.length) return [];
+    if (!stays.length) return null;
     return [
       {
         ways: [{ line: [at(SILL), at(BEFORE_DOOR)], width: door.width }],
@@ -189,5 +193,5 @@ export function doorGroups({
         seed: seed + i,
       },
     ];
-  });
+  }
 }

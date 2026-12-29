@@ -195,6 +195,10 @@ await createWorld({
 });
 ```
 
+Water that mirrors its shore (`createCityWater`, `createCityRiver`) is best told what the scene is drawn into, `matchTarget: () => world.picture?.post.sceneRT ?? null`. The mirror then uses the scene’s target format. This lets the graphics card reuse the same programs for the shore and its reflection.
+
+When a worker builds a town, [`drawAhead`](catalogue/part.md#the-first-picture-comes-sooner-for-the-card-makes-its-largest-shaders-while-the-page-is-still-building) can prepare the wall and window materials while the houses take shape. Give it disposable meshes with the same vertex attributes as the finished buildings. Keep the materials for the buildings. `createWorld` uses [`createWorldWarmup`](catalogue/part.md#no-shader-is-made-in-the-middle-of-a-worlds-first-picture) to link the scene, shadows and picture passes while it waits for workers. It waits for lamps that change the shaders before starting.
+
 The kinds of trees, and all other options of each part, are in the [lists](catalogue/lists.md). Rivers, cliffs and coasts are cut into a height function by the modules under "ground" in the [catalogue](catalogue/place.md); [From map data to a world](map-data.md) begins with a real place's heights.
 
 **A square, a campus, a park or a town's streets** is a land of its own kind, `createLaidLand`: areas of paving, lawn or asphalt given by their outlines or as a way with a width, each cut exactly along its edge. An area lies on the land (`rise` higher or lower) or at a height of its own (`y`); where two levels meet, `edge` makes the kerb, the rim or the wall. `flights` are steps between two levels, `basins` pools with their jets, `holes` the room for houses with cellars.
@@ -220,7 +224,30 @@ await createWorld({
 });
 ```
 
-`gradeWays` works out the heights of a net of paths between counted steps, and `workedHeights` brings the land to them.
+`gradeWays` works out the heights of a net of paths between counted steps, and `workedHeights` brings the land to them. Roads for vehicles go first: `gradeRoads` lays them even along their length, two carriageways of one road at one height and two roads that run close by each other near enough in height for a bank between them, and `roadHeights` gives a path that comes up to one its height there; `roadRounds` closes the wedge between the square ends of two that go on into each other in a bend. Given to `workedHeights` as `first` ways with a `bank` (2: one in two), a road is level from kerb to kerb and the land comes to it no steeper than that; past the laid land, `round: { ways }` has the roads of the country on ground as fine as the land's.
+
+**Small stones laid by hand** are the surface `setts`, and an area's `seed` says how: 2 in arcs, 3 as cubes in plain rows, 4 to 7 in flat fans that lie over one another as scales. Each of these four is a pattern of your own: `fans` of `createLaidLand` takes a row for each, which changes only what it names of `SETT_FANS` (`rendering/towns/city-material.js`): the breadth of a fan (`wide`), of a stone (`sett`) and of a joint, how flat the arcs lie (`low`), how `dark` the joints are, how the stones differ (`spread`, `hues`), and smooth bands both ways round square panels (`panel`, `band`, `pale`, `rosy`).
+
+![Three strips of small stones between pale slabs: on the left in arcs, in the middle in small flat fans, on the right in broad fans of dark stone](https://raw.githubusercontent.com/enestaylan/roamwright/main/docs/setts-fans.jpg)
+
+```js
+import { bentOutline } from 'roamwright/math/plane/curve.js';
+import { createLaidLand } from 'roamwright/rendering/world/laid-land.js';
+
+const court = bentOutline([[-20, -12], [20, -12], [20, 8], [12, 14], [0, 17], [-12, 14], [-20, 8]]); // prettier-ignore
+await createWorld({
+  ...place,
+  land: given =>
+    createLaidLand({
+      ...given,
+      size: 96,
+      fans: [{ panel: 2.6, rosy: 0.6 }, { wide: 1.4, sett: 0.09, joint: 0.01, dark: 0.45 }], // seeds 4 and 5
+      areas: [{ points: court, y: 0, surface: 'setts', seed: 4, colour: 0x9c948b, edge: { width: 0.35 } }],
+    }),
+});
+```
+
+`bentOutline` makes the bends of an outline round that a map tells by a point every few metres, and leaves its corners sharp. What else lies in the ground is laid as more areas: `carPark` paints a lot's bays and says where in them a car stands, `kerbIron` sets gullies along a road, `ironCover` and `slotDrain` go into paving.
 
 **The streets of a town** need no areas of your own: `pavedWays` lays each along its line with what belongs to its make, `street`, `lane`, `alley`, `road`, `path` or `steps`: setts or slabs that follow every bend, gutters, kerbs, pavements, a stair that climbs as the hill does. `pavedSquare` rings a square's middle with bands of another stone. `round` lays the country beyond in broad squares, and `sea` draws the water at `seaLevel`.
 
@@ -330,7 +357,7 @@ const visitors = entrances.map(group => createPlacePeople({ ...group, hour: 10 }
 
 **Nobody before the eye as it opens.** The ground before a world's opening view is kept free of people for the first half minute: six metres about the eye, and between it and what it looks at. Whoever walks goes round it, on the side that is open, or waits before it; nobody stays, comes out or keeps a post in it. It is so in every world without a word, unless its eye stands high over people's heads. A view says what is unlike the usual by its `free`: `{ name: 'square', eye, look, free: { near: 4, wide: 6, seconds: 20 } }`, `wide` being metres across where it looks, and `{ seconds: 0 }` that nothing is kept. Movers of your own are given it as `free` (`keptBefore`, motion/towns/kept-free.js), and `createPlacePeople`, `createPosts` and the walkers of streets take it.
 
-**Cars on the roads of a map.** `planRoads` (`geometry/maps/road-plan.js`) makes of the roads a map gives, or of your own lines, a plan that is driven on: pieces of one road are one again, two carriageways joined by a few metres of road are one junction, blind ends are left out, and where the ground ends a road leads on. `createRoadLife` (`motion/towns/road-life.js`) drives cars on it, with the buses of a line among them if you give the words of `createBusLine`: they keep to their side and lane, slow down for bends, for each other and at the places you name (`slows`: a zebra, a hump), and stop for whoever is on foot. `createLineRoad` draws what drives (`traffic`) and what stands parked, with the plates of the country:
+**Cars on the roads of a map.** `planRoads` (`geometry/maps/road-plan.js`) makes of the roads a map gives, or of your own lines, a plan that is driven on: pieces of one road are one again, two carriageways joined by a few metres of road are one junction, blind ends are left out, and where the ground ends a road leads on. `createRoadLife` (`motion/towns/road-life.js`) drives cars on it, with the buses of a line among them if you give the words of `createBusLine`: they keep to their side and lane, slow down for bends, for each other and at the places you name (`slows`: a zebra, a hump), and stop for whoever is on foot. Who is on a roundabout goes first. Where the asphalt is an outline of its own, give `isRoad`, `([x, z]) => boolean`, and every turn goes round the islands (`openWay`, `math/plane/open-way.js`). `createLineRoad` draws what drives (`traffic`) and what stands parked, with the plates of the country:
 
 ```js
 import { planRoads } from 'roamwright/geometry/maps/road-plan.js';
@@ -712,7 +739,7 @@ await createWorld({
 
 People, animals, tools, ships, carts and houses to add are in the [catalogue](catalogue/whole.md).
 
-**A square people use** has more than paving. What stands in it is a row each of `buildFitting` (`globe`, `bowl`, `postBin`, `floodlight`, `flagpole`, `pillar`, `board`, `planter`, beside the `bench`, the `bicycles` and the rest of a street); what lies flush in it are areas (`slotDrain`, `ironCover`); what falls and is trodden there is `createStrewnPaving`: leaves under their trees and against kerbs, gum, cigarette ends, scraps and stains. `flowerBed` fills a tree's foot. `fillGap` makes steps as broad as the place between two beds, and `leadToWays` leads a path from every door to the nearest way.
+**A square people use** has more than paving. What stands in it is a row each of `buildFitting` (`globe`, `bowl`, `postBin`, `floodlight`, `flagpole`, `pillar`, `board`, `planter`, `boom`, beside the `bench`, the `bicycles` and the rest of a street); what lies flush in it are areas (`slotDrain`, `ironCover`); what falls and is trodden there is `createStrewnPaving`: leaves under their trees and against kerbs, gum, cigarette ends, scraps and stains. `flowerBed` fills a tree's foot. `fillGap` makes steps as broad as the place between two beds, and `leadToWays` leads a path from every door to the nearest way.
 
 ```js
 import { createStrewnPaving } from 'roamwright/rendering/land/strewn-paving.js';

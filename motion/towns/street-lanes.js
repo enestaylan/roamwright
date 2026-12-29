@@ -18,12 +18,14 @@
  * @module
  */
 
+import { openWay } from '../../math/plane/open-way.js';
 import { along, wayThrough } from '../../math/plane/ways.js';
 import { MARKINGS } from '../../geometry/towns/street-markings.js';
 import { beside } from '../../geometry/towns/street-plan.js';
 
 const STRAIGHT_ON = 0.6, // radians within which one goes straight on
   PIECES = 12, // of a link
+  ROUND = 4, // metres a second round an island
   APART = 2.5, // metres: two links nearer each other than that cannot be driven at once
   AWAY = 1, // metres of a link that leads out of the map
   BEFORE_LINE = 0.35, // metres a vehicle stops before a line
@@ -141,6 +143,13 @@ function linkWay(from, to) {
   return { way: wayThrough(points), bend, chord };
 }
 
+// The same where an island lies between: round it on the road.
+function linkRound(link, from, to, isRoad) {
+  const [a, b] = [from.way.pts.at(-1), to.way.pts[0]],
+    round = openWay({ from: a, to: b, isOpen: isRoad });
+  return round ? { ...link, way: wayThrough(round), isRound: true } : link;
+}
+
 // Left is positive: how far one turns from the end of one lane into another.
 function turnBetween(from, to) {
   const a = headingAt(from.way, true),
@@ -188,10 +197,11 @@ const near = (one, other) => {
  * @param {'right' | 'left'} [options.drive='right'] The side of the road vehicles keep to.
  * @param {boolean} [options.through=false] Whether what comes to the end of a street drives on out of the map and comes in at another end; it turns back
  *   there if not, and on a one-way street it always drives on.
+ * @param {(point: number[]) => boolean} [options.isRoad] Whether `[x, z]` is road: a turn over an island is not taken where a lane leads on otherwise, and goes round it where not.
  * @returns {{ lanes: Lane[], links: Link[], crossings: Map<number, { leg: number, end: number, node: number }> }} `crossings`: where
  *   people cross, by the numbers the lanes give; twice the street's number, one more at its far end.
  */
-export function streetLanes(plan, { drive = 'right', through = false } = {}) {
+export function streetLanes(plan, { drive = 'right', through = false, isRoad = () => true } = {}) {
   const lanes = [],
     links = [],
     crossings = new Map();
@@ -227,22 +237,26 @@ export function streetLanes(plan, { drive = 'right', through = false } = {}) {
       }
       const others = going.filter(to => to.leg !== from.leg),
         out = others.length ? choices(from, others, drive) : going.map(to => ({ to, turn: Math.PI }));
-      for (const { to, turn } of out) {
-        const { way, bend, chord } = linkWay(from, to),
-          link = {
-            id: links.length,
-            node,
-            from: from.id,
-            to: to.id,
-            turn: !others.length ? 'back' : Math.abs(turn) < STRAIGHT_ON ? 'on' : turn > 0 ? 'left' : 'right',
-            way,
-            length: way.length,
-            pace:
-              bend < 0.25
-                ? Math.min(from.pace, to.pace)
-                : Math.min(from.pace, Math.sqrt((2 * chord) / (2 * Math.sin(Math.min(bend, 3) / 2)))),
-            crosses: [],
-          };
+      const ways = out.map(each => ({ ...each, ...linkWay(from, each.to) })),
+        paved = ways.filter(({ way }) => way.pts.every(point => isRoad(point)));
+      for (const { to, turn, way, bend, chord, isRound } of paved.length
+        ? paved
+        : ways.map(each => linkRound(each, from, each.to, isRoad))) {
+        const link = {
+          id: links.length,
+          node,
+          from: from.id,
+          to: to.id,
+          turn: !others.length ? 'back' : Math.abs(turn) < STRAIGHT_ON ? 'on' : turn > 0 ? 'left' : 'right',
+          way,
+          length: way.length,
+          pace: isRound
+            ? ROUND
+            : bend < 0.25
+              ? Math.min(from.pace, to.pace)
+              : Math.min(from.pace, Math.sqrt((2 * chord) / (2 * Math.sin(Math.min(bend, 3) / 2)))),
+          crosses: [],
+        };
         links.push(link);
         from.links.push(link.id);
         here.push(link);

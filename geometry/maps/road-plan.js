@@ -30,6 +30,7 @@ const LANE = 3.3, // metres a lane takes, about
   STRAIGHT = 0.5, // radians within which two pieces that meet are one road going on
   PRESSES = 1.5, // metres a second each second: how hard one is pressed aside in a bend
   SLOWEST = 2.6, // metres a second in the sharpest of them
+  ROUND = 170, // metres: a ring of one way no longer than that is a roundabout, and who is on it goes first
   LOOKS = 3; // points to each side by which a bend is measured
 
 const apart = ([ax, az], [bx, bz]) => Math.hypot(ax - bx, az - bz);
@@ -173,10 +174,28 @@ function drawnTogether(roads, least) {
     if (isScrap && rootOf(road.from) !== rootOf(road.to)) same.set(rootOf(road.from), rootOf(road.to));
     return !isScrap;
   });
-  // and a turn by which one only comes back to it is no road
-  return kept
-    .map(road => ({ ...road, from: rootOf(road.from), to: rootOf(road.to) }))
-    .filter(({ line, from, to }) => from !== to || wayThrough(line).length > 2 * least);
+  // and a turn by which one only comes back to it is no road, nor a ring that no road comes to
+  const own = kept.map(road => ({ ...road, from: rootOf(road.from), to: rootOf(road.to) })),
+    met = new Set(own.filter(({ from, to }) => from !== to).flatMap(({ from, to }) => [from, to]));
+  return own.filter(({ line, from, to }) => from !== to || (met.has(from) && wayThrough(line).length > 2 * least));
+}
+
+// The shortest way of one-way roads from the end of one back to its beginning, itself with it; metres.
+function ringOf(leg, legs) {
+  const far = new Map([[leg.to, leg.way.length]]),
+    open = [leg.to];
+  while (open.length) {
+    open.sort((a, b) => far.get(b) - far.get(a));
+    const node = open.pop();
+    if (node === leg.from) return far.get(node);
+    for (const { from, to, oneWay, way } of legs) {
+      const length = far.get(node) + way.length;
+      if (!oneWay || from !== node || length > ROUND || length >= (far.get(to) ?? Infinity)) continue;
+      far.set(to, length);
+      open.push(to);
+    }
+  }
+  return Infinity;
 }
 
 // How sharply a way turns at a place of it: the pace that allows.
@@ -227,6 +246,8 @@ export function planRoads({ roads, within: box, leadsOn = () => false, slows = [
     nodes[leg.from].legs.push({ leg: number, reversed: false });
     nodes[leg.to].legs.push({ leg: number, reversed: true });
   });
+  const onRings = legs.filter(leg => leg.oneWay && ringOf(leg, legs) <= ROUND);
+  for (const leg of onRings) leg.rank += 0.5;
   const endOf = ({ leg, reversed }) => legs[leg].line.at(reversed ? -1 : 0),
     broad = Math.max(0, ...legs.map(({ half }) => half));
   for (const node of nodes) {

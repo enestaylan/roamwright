@@ -28,6 +28,7 @@ const WARMED = 300, // steps they have gone before anyone sees them, of
 /**
  * @param {object} o
  * @param {ReturnType<typeof import('../../geometry/maps/road-plan.js').planRoads>} o.roads The roads; or a town's plan (`planStreets`), with its lights.
+ * @param {(point: number[]) => boolean} [o.isRoad] Whether `[x, z]` is road, where the plan does not tell all: nobody turns over an island.
  * @param {number} [o.count=20] How many vehicles drive about at will.
  * @param {readonly import('./street-traffic.js').Driven[]} [o.kinds] What they are, each as `often` as it says; every kind that drives in a street if not said.
  * @param {object | null} [o.line=null] The words of `createBusLine`, without its `watch` and `heightAt`; null for no buses.
@@ -38,14 +39,14 @@ const WARMED = 300, // steps they have gone before anyone sees them, of
  * @returns {{ traffic: ReturnType<typeof createStreetTraffic>, isDriven: (x: number, z: number) => boolean, update: (dt: number, seconds?: number) => void }} With `line` also all that
  *   `createBusLine` gives: its `buses`, `doors`, `doorAt` and `floorAt`. `update` drives all of them on; `seconds` is the time the lights go by.
  */
-export function createRoadLife({ roads, count = 20, kinds, line = null, heightAt, onFoot = () => [], drive = 'right', seed = 0 }) {
+export function createRoadLife({ roads, isRoad, count = 20, kinds, line = null, heightAt, onFoot = () => [], drive = 'right', seed = 0 }) {
   let traffic = null,
     clock = 0;
   const shuttle =
       line && createBusLine({ seed, ...line, heightAt, watch: createRoadWatch({ onFoot, vehicles: () => traffic?.bodies ?? [] }) }),
     buses = shuttle?.buses ?? [];
   traffic = createStreetTraffic({
-    ...{ net: streetLanes(roads, { drive, through: true }), signals: createSignals(roads), count, seed, heightAt },
+    ...{ net: streetLanes(roads, { drive, through: true, isRoad }), signals: createSignals(roads), count, seed, heightAt },
     ...(kinds && { kinds }),
     watch: createRoadWatch({ onFoot, vehicles: () => buses, foresees: YIELDS }),
   });

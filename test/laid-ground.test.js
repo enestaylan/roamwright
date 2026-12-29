@@ -3,6 +3,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { Ray, Vector3 } from 'three';
+import { beamsAlong } from '../geometry/ground/area-edges.js';
 import { basinArea, roundOutline } from '../geometry/ground/basin.js';
 import { gradeWays } from '../geometry/ground/graded-ways.js';
 import { workedHeights } from '../geometry/ground/ground-heights.js';
@@ -162,6 +163,36 @@ test('nobody sees through the land where it is cut away, on a slope and beside a
   assert.ok(!house.some(({ faces }) => meets(faces, new Vector3(0, 6, 0), new Vector3(0, -1, 0))), 'a house closes its own');
 });
 
+test('pieces that meet on crooked land have their corners in common, so that no slit is left between them', () => {
+  const ground = layGround({
+      heightAt: (x, z) => x * z * 0.2,
+      rect: { x0: 0, z0: 0, x1: 4, z1: 4 },
+      cell: 4,
+      areas: [
+        { points: [[0, 0], [0, 4], [4, 0]], surface: 'flags', colour: 0xaaaaaa }, // prettier-ignore
+        { points: [[1, 1], [1, 5], [3, 5], [3, 1]], surface: 'setts', colour: 0x888888 }, // prettier-ignore
+      ],
+    }),
+    corners = [];
+  let edges = [];
+  for (const { faces } of ground.tiles())
+    for (let i = 0; i < faces.faces; i++) {
+      const [a, b, c, d] = [0, 1, 3, 2].map(k => [...faces.position.subarray((i * 4 + k) * 3, (i * 4 + k) * 3 + 3)]);
+      corners.push(a, b, c, d);
+      edges.push([a, b], [b, c], [c, d], [d, a]);
+    }
+  edges = edges.filter(([a, b]) => Math.hypot(a[0] - b[0], a[2] - b[2]) > 1e-3);
+  assert.ok(edges.length > 20);
+  for (const [a, b] of edges)
+    for (const p of corners) {
+      const [dx, dz] = [b[0] - a[0], b[2] - a[2]],
+        long = Math.hypot(dx, dz),
+        along = ((p[0] - a[0]) * dx + (p[2] - a[2]) * dz) / long / long,
+        off = Math.abs((p[0] - a[0]) * dz - (p[2] - a[2]) * dx) / long;
+      if (off < 1e-3 && along > 0.01 && along < 0.99) near(p[1], a[1] + (b[1] - a[1]) * along, 1e-3);
+    }
+});
+
 test('a flight cut into a slope has sides, and pavings of one kind a wall where one lies over the other', () => {
   const tilesOf = told => [...layGround({ rect: { x0: -12, z0: -12, x1: 12, z1: 12 }, ...told }).tiles()].map(({ faces }) => faces),
     sees = (tiles, eye, aim) => {
@@ -300,4 +331,51 @@ test('a flight has the steps it is told, level landings, and refuses more landin
   const lane = flightsAlong([[0, 0, 0], [0, 4, -20], [6, 4, -20], [6, 6, -24]], { width: 2 }); // prettier-ignore
   assert.deepEqual(lane.map(({ steps }) => steps), [25, 13]); // prettier-ignore
   assert.equal(lane[0].landings.length, 2);
+});
+
+test('an edge follows the land where it bends, and leaves no hole at a sharp corner', () => {
+  // land that falls away from the line x = 0 on both sides, and a terrace over it that ends in a sharp corner
+  const heightAt = x => -Math.abs(x) * 0.3,
+    rect = { x0: -16, z0: -16, x1: 16, z1: 16 },
+    points = [[-9, -6], [-9, -3], [9.5, -5.2]], // prettier-ignore
+    ground = layGround({
+      heightAt,
+      rect,
+      cell: 2,
+      base: { surface: 'grass', colour: 0x778855 },
+      areas: [{ points, surface: 'concrete', colour: 0xaaaaaa, y: 0.4 }],
+    }),
+    faces = [...ground.tiles()].map(tile => tile.faces);
+  points.forEach((from, i) => {
+    const to = points[(i + 1) % points.length],
+      length = Math.hypot(to[0] - from[0], to[1] - from[1]),
+      out = new Vector3(-(to[1] - from[1]) / length, 0, (to[0] - from[0]) / length);
+    for (let along = 0.06; along < length - 0.05; along += 0.31) {
+      const [x, z] = [from[0] + ((to[0] - from[0]) * along) / length, from[1] + ((to[1] - from[1]) * along) / length];
+      for (const up of [0.02, 0.5, 0.97]) {
+        const low = heightAt(x),
+          eye = new Vector3(x, low + (0.4 - low) * up, z).addScaledVector(out, 0.5);
+        assert.ok(faces.some(each => meets(each, eye, out.clone().negate())), `one sees in at ${x.toFixed(2)}, ${z.toFixed(2)}, ${up} up`); // prettier-ignore
+      }
+    }
+  });
+});
+
+test('a hem hangs down from the seam round what is laid finely elsewhere', () => {
+  const rect = { x0: -32, z0: -32, x1: 32, z1: 32 },
+    ground = layGround({ heightAt: () => 3, rect, cell: 16, areas: [], within: { x0: -16, z0: -16, x1: 16, z1: 16 }, skirt: 2 }),
+    faces = [...ground.tiles()].map(tile => tile.faces);
+  for (const [x, z] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) // prettier-ignore
+    assert.ok(faces.some(each => meets(each, new Vector3(3 * z, 2, 3 * x), new Vector3(x, 0, z))), `from within towards ${x}, ${z}`); // prettier-ignore
+});
+
+test('a kerb shows its end only where nothing goes on from it', () => {
+  const beams = beamsAlong({
+    ...{ line: [[0, 0], [10, 0], [20, 5]], closed: false, width: 0.2 }, // prettier-ignore
+    beyond: () => 'grass',
+    levels: (_, x) => (x > 9.9 ? [0.3, 0.42] : [0, 0.12]),
+  });
+  assert.ok(beams[0].open[0] && beams.at(-1).open[1]);
+  assert.equal(beams.filter(({ open }) => open[0]).length, 1);
+  assert.equal(beamsAlong({ line: [[0, 0], [9, 0], [9, 9], [0, 9]], closed: true, width: 0.2, beyond: () => 'grass', levels: () => [0, 0.12] }).filter(({ open }) => open[0] || open[1]).length, 0); // prettier-ignore
 });

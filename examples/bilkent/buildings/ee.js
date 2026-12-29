@@ -596,7 +596,8 @@ export const around = {
         [-9.9, -6.4],
         [-8.6, -6.4],
         [-8.6, 6.6],
-        [-9.9, 6.6],
+        [-9.2, 6.6],
+        [-9.9, 5],
       ],
       y: -0.02,
       surface: 'granite',
@@ -605,10 +606,10 @@ export const around = {
     // where the bicycles stand, beside the bridge
     {
       outline: [
-        [-9.9, 6.8],
+        [-8.6, 6.8],
         [-3.4, 6.8],
         [-3.4, 11.8],
-        [-9.9, 11.8],
+        [-8.2, 11.8],
       ],
       y: -0.02,
       surface: 'setts',
