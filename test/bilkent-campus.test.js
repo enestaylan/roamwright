@@ -7,10 +7,13 @@ import { test } from 'node:test';
 import { closedBody } from '../examples/bilkent/bodies.js';
 import { BUILDINGS, plans } from '../examples/bilkent/buildings.js';
 import { HOUSES } from '../examples/bilkent/data/houses.js';
+import { COMPANY } from '../examples/bilkent/graduate-company.js';
 import { campusGround } from '../examples/bilkent/ground.js';
 import { leadsOn } from '../geometry/premises/doors-out.js';
 import { LEVELS } from '../examples/bilkent/levels.js';
 import { spots, views } from '../examples/bilkent/place.js';
+import { STATUE } from '../examples/bilkent/square.js';
+import { ROUNDED } from '../examples/bilkent/things.js';
 import { layCountry } from '../geometry/ground/laid-country.js';
 import { layGround } from '../geometry/ground/laid-ground.js';
 import { readMapLine } from '../geometry/maps/map-features.js';
@@ -37,6 +40,49 @@ test('the square lies at nought, the terraces over it, and one stands on the gro
   for (const { name, eye, fly } of views) {
     const inside = HOUSES.find(({ line }) => insidePolygon(readMapLine(line), eye[0], eye[2]));
     assert.ok(fly || !inside, `${name} is seen from inside ${inside?.name}`);
+  }
+});
+
+// The graduate at each of his places, and the students about him: where each of them stands.
+const circles = Object.entries(COMPANY).map(([name, { with: students }]) => {
+  const { x, z, yaw } = spots[name],
+    [cos, sin] = [Math.cos(yaw), Math.sin(yaw)];
+  return { name, stand: [[x, z], ...students.map(({ at: [aside, on] }) => [x + aside * cos + on * sin, z - aside * sin + on * cos])] };
+});
+
+test('the graduate and his students stand on paving, both feet, wherever he is met', () => {
+  const off = [];
+  for (const { name, stand } of circles)
+    for (const [x, z] of stand)
+      for (const [a, b] of [
+        [0, 0],
+        [0.3, 0],
+        [-0.3, 0],
+        [0, 0.3],
+        [0, -0.3],
+      ]) {
+        const ground = campus.surfaceAt(x + a, z + b);
+        if (!['setts', 'flags', 'granite'].includes(ground)) off.push(`${name}: ${ground} at ${(x + a).toFixed(1)}, ${(z + b).toFixed(1)}`);
+        if (Math.abs(campus.heightAt(x + a, z + b) - campus.heightAt(x, z)) > 0.1)
+          off.push(`${name}: a step at ${x.toFixed(1)}, ${z.toFixed(1)}`);
+      }
+  assert.deepEqual(off, []);
+});
+
+test('nothing stands before the statue, the graduate or his students as the visit opens', () => {
+  const [ex, , ez] = views[0].eye,
+    seen = [...circles.find(({ name }) => name === 'statue-man').stand, [STATUE.x, STATUE.z]];
+  for (const [x, z] of seen) {
+    const far = Math.hypot(x - ex, z - ez),
+      [dx, dz] = [(x - ex) / far, (z - ez) / far];
+    for (const thing of ROUNDED) {
+      const along = (thing.x - ex) * dx + (thing.z - ez) * dz,
+        aside = Math.abs((thing.x - ex) * dz - (thing.z - ez) * dx);
+      assert.ok(
+        along < 0 || along > far - 0.5 || aside > 0.8,
+        `something at ${thing.x}, ${thing.z} before ${x.toFixed(1)}, ${z.toFixed(1)}`,
+      );
+    }
   }
 });
 

@@ -43,3 +43,28 @@ test('the leg that bears is as good as straight, and the other bends', () => {
   const knees = stood(0.08, 0, 0.04).map(({ knee }) => knee);
   assert.ok(Math.min(...knees) < 0.12 && Math.max(...knees) > 0.25, knees.join(' '));
 });
+
+test('a foot that is lifted over goes as far as it is told, while the other stays', () => {
+  const step = moved => {
+    const body = bindBody();
+    body.root.rotation.x = body.root.rotation.y = body.root.rotation.z = 0;
+    plantBothFeet(body, { moved });
+    return feetOf(body);
+  };
+  const still = { x: 0, z: 0, up: 0, turn: 0 },
+    [was, is] = [step([still, still]), step([{ x: 0.04, z: 0.06, up: 0.03, turn: 0.1 }, still])];
+  assert.deepEqual(is[0].at.clone().sub(was[0].at).toArray().map(v => +v.toFixed(6)), [0.04, 0.03, 0.06]); // prettier-ignore
+  assert.ok(is[1].at.distanceTo(was[1].at) < 1e-6);
+  assert.ok(is[0].up.y < 0.995 && is[1].up.y > 1 - 1e-5, 'its toes hang');
+});
+
+test('the hips are over the feet, wherever small steps have set these down', () => {
+  for (const z of [-0.08, 0, 0.08]) {
+    const body = bindBody();
+    body.root.position.x = body.root.position.z = 0;
+    plantBothFeet(body, { over: 0.04, moved: [z, z / 2].map(on => ({ x: 0.02, z: on, up: 0, turn: 0 })) });
+    const [one, other] = feetOf(body);
+    assert.ok(Math.abs(body.root.position.z - (one.at.z + other.at.z) / 2 - 0.04) < 1e-6, `${z}`);
+    assert.ok(Math.abs(body.root.position.x - (one.at.x + other.at.x) / 2) < 1e-6);
+  }
+});
