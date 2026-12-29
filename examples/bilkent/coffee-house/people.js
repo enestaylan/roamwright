@@ -36,12 +36,12 @@ export const staff = BEHIND.map(post => ({ look: 'barista', ...post, hours: STAF
 
 // ── Out of doors: from the main door over the veranda, down the ramp to the drive, to the garden in front and round the wing to the one behind ──
 const WAYS = [
-    [[1.75, -8.3], [3.1, -10.4], [5.75, -10.9]], // prettier-ignore
-    [[5.75, -10.9], [7.6, -10.55], [7.1, -7.9], [6.6, -5.6], [9.2, -2.9]], // prettier-ignore
-    [[5.75, -10.9], [8.55, -18]], // prettier-ignore
-    [[8.55, -18], [2, -17.4], [-9, -11.6]], // prettier-ignore
-    [[8.55, -18], [11.6, -15.6], [14.3, -10], [14.4, -6.4], [14.6, -2], [13.2, 3.4], [11.6, 7.4], [6.6, 8.2], [3.2, 10], [-0.4, 10.4]], // prettier-ignore
-    [[8.55, -18], [14.5, -21.4], [21, -23.4]], // prettier-ignore
+    [[1.75, -8.3], [3.4, -9.5], [6.6, -10.35]], // prettier-ignore
+    [[6.6, -10.35], [7.2, -9.3], [6.9, -7.2], [6.9, -5.3], [7.4, -4.8]], // prettier-ignore
+    [[6.6, -10.35], [7.09, -10.85], [9.73, -17.55], [10, -18.4]], // prettier-ignore
+    [[10, -18.4], [4.5, -17.6], [0, -16.4], [-9, -11.6]], // prettier-ignore
+    [[10, -18.4], [11.2, -15.6], [12.7, -10.8], [12.4, -6.4], [12.6, -2], [12.6, 3.4], [11.2, 7.4], [6.6, 8.2], [3.2, 10], [-0.4, 10.4]], // prettier-ignore
+    [[10, -18.4], [14.5, -21.4], [21, -23.4]], // prettier-ignore
   ],
   TABLE = 0.74, // metres high
   SITS_BACK = 0.1, // metres behind the middle of a chair that one sits

@@ -4,6 +4,7 @@
  * avenue is another's, and the drive ends at its kerb. Read off the satellite's picture and the photographs.
  * @module
  */
+import { softCorners } from 'roamwright/math/plane/soft-corners.js';
 import { groundOf } from './place.js';
 
 const { LEVEL } = groundOf,
@@ -28,11 +29,33 @@ export const WAYS_HERE = [28229252, 308891198];
 
 const PAVING = { surface: 'flags', colour: 0xa9a59c, seed: 3, wear: 0.5, edge: { width: 0.1, colour: 0x8d8981 } },
   GRAVEL = { surface: 'gravel', colour: 0xd6d2c8, wear: 0.3 },
-  TURF = { surface: 'grass', colour: 0x5f7a3c, wear: 0.3, seed: 6 },
+  TURF = { surface: 'grass', colour: 0x657548, wear: 0.55, seed: 6 },
   NEEDLES = { surface: 'grass', colour: 0x6d6a45, wear: 0.62, seed: 5 };
 
+const BANK = {
+  surface: 'soil',
+  colour: 0x6b5b47,
+  wear: 0.5,
+  seed: 4,
+  edge: { width: 0.24, surface: 'stone', colour: 0x9d9382, wear: 0.6 },
+};
+
+const soft = outline => softCorners(outline, 1.6);
+
+// Turf that has grown into the pebbles: `[x, z, wide, deep, turn]` of each patch, none with a straight edge.
+const TURFS = [[12.2, -12.4, 2.2, 3, 0.4], [17.2, -10.4, 2, 2.6, 1.2], [13.1, -6.3, 1.5, 2.4, 0.2], [17.6, -5.8, 1.8, 3.2, 0.1], [14.6, -0.6, 3.6, 1.6, 0.2], [-4.2, 9.9, 1.9, 2.6, 0.3], [-0.6, 14.4, 3.2, 1.8, 0.1], [4.6, 13.6, 2.8, 1.9, 2.8], [8.8, 9.6, 2.4, 2, 0.8], [2.6, 9, 1.8, 1.1, 0.4]]; // prettier-ignore
+function ragged(x, z, wide, deep, turn) {
+  const [cos, sin] = [Math.cos(turn), Math.sin(turn)];
+  return Array.from({ length: 22 }, (_, i) => {
+    const angle = -(i / 22) * Math.PI * 2,
+      far = 1 + 0.16 * Math.sin(angle * 3 + x * 5) + 0.09 * Math.sin(angle * 5 + z * 3) + 0.06 * Math.sin(angle * 9 + x + z),
+      [u, v] = [(Math.cos(angle) * wide * far) / 2, (Math.sin(angle) * deep * far) / 2];
+    return [x + u * cos + v * sin, z - u * sin + v * cos];
+  });
+}
+
 /** Where the house, its two gardens and its yard lie level. */
-const PLOT = [[-9.6, -6.5], [-9.6, 5], [-7, 9], [-6.4, 16.2], [8.6, 16.8], [13.5, 8.5], [18.5, 4], [18.8, -12.5], [12.6, -17.2], [2.6, -18.4], [-1.5, -11]]; // prettier-ignore
+const PLOT = [[-9.6, -6.5], [-9.6, 5], [-7.6, 9], [-7.4, 17.4], [9.4, 18], [14, 9.5], [19.2, 5], [20.4, -13.5], [12.6, -17.6], [2.6, -18.4], [-3.4, -14.4], [-5, -10.6]]; // prettier-ignore
 
 // Bays along a line: every `each` metres between two shares of it, `out` metres to its right, a car's nose `turned` from the way it runs.
 function baysAlong(line, { from, to, each, out, turned }) {
@@ -66,9 +89,9 @@ function bay({ x, z, yaw }) {
 /** The trees, as rows of a kind of `../planting.js`, `x,z` in the house's own frame, and how large. */
 const TREES = [
   ['cedar', 1.05, [[-0.6, -14.6]]], // prettier-ignore
-  ['blueSpruce', 0.62, [[2.4, -15.4], [20.4, -9]]], // prettier-ignore
-  ['ash', 0.8, [[11, -18.2], [19.6, -14.6], [14.4, -6.4], [20.6, -2.2]]], // prettier-ignore
-  ['blackPine', 0.92, [[-11.6, -8.6], [-12.4, 1.6], [-10.6, 8.4], [-3.4, 18.2], [4.4, 17.6], [11.2, 13.4], [13.6, 6.6], [24.6, 6], [26, 12.4], [22.4, 0.4], [-15, 7.6]]], // prettier-ignore
+  ['blueSpruce', 0.62, [[20.9, -9]]], // prettier-ignore
+  ['ash', 0.8, [[13.6, -18.6], [20.4, -15.6], [21.4, -2.2]]], // prettier-ignore
+  ['blackPine', 0.92, [[-11.6, -8.6], [-12.4, 1.6], [-10.6, 8.4], [-3.4, 19], [4.4, 19.2], [11.2, 13.4], [14.6, 7.6], [24.6, 6], [26, 12.4], [22.4, 0.4], [-15, 7.6]]], // prettier-ignore
   ['maple', 0.6, [[-19.6, -3.6], [-23.4, 1.6], [-16.4, -7.4], [-27.6, 6], [18.6, 8.8]]], // prettier-ignore
   ['cedar', 0.75, [[-18.4, 3], [21.4, 19]]], // prettier-ignore
 ];
@@ -86,14 +109,13 @@ export function groundsAt({ onMap, FLOOR } = groundOf) {
   const areas = [
     area([[-30, -12], [-34, 6], [-20, 14], [-8, 17.5], [2, 18], [13, 21], [22, 24], [29, 4], [20, -23], [4, -17.6], [-10, -11.4]], NEEDLES), // prettier-ignore
     // before the ramp and beside it, up to the drive
-    area([[3.2, -18.7], [3.4, -15.6], [4.4, -12.4], [10.6, -10], [12.2, -15.4], [13.2, -20.6]], PAVING), // prettier-ignore
-    // the garden in front, under the parasols
-    area([[10.3, -13.4], [10.3, -2.4], [12.4, 0.8], [17.6, 0.6], [18.2, -11.6], [15, -15.4]], GRAVEL), // prettier-ignore
-    area([[10.6, -15.8], [10.4, -11.4], [12.4, -11.2], [13, -14.6]], TURF), // prettier-ignore
-    // the garden behind: white pebbles with turf grown into them
-    area([[-4.8, 8.2], [-5.2, 15.6], [8, 16], [10.8, 9.4], [6.2, 5.4], [0.4, 8.6]], GRAVEL), // prettier-ignore
-    area([[-4.6, 9], [-4.8, 11.2], [-2.9, 10.4], [-3, 8.6]], TURF), // prettier-ignore
-    area([[2.2, 14.2], [3.4, 15.6], [6.6, 15.4], [6.2, 13.4]], TURF), // prettier-ignore
+    area([[3.2, -18.7], [4.9, -16.9], [5.3, -14.2], [4.9, -12.2], [10.6, -10], [12.2, -15.4], [13.2, -20.6]], PAVING), // prettier-ignore
+    // the bank to the right of the steps, held by stones
+    area(softCorners([[4.8, -17.1], [4.9, -13], [3.6, -12.4], [0.6, -12.2], [-3.6, -10.8], [-4.4, -12.3], [-0.6, -16.2], [2.4, -17.6]], 0.9), BANK), // prettier-ignore
+    // the garden in front, under the parasols, and the one behind: white pebbles with turf grown into them
+    area(soft([[10.9, -14.6], [10.4, -10.6], [10.6, -2.4], [12.2, 1.4], [16.6, 1.8], [18.7, -1.6], [19, -8], [18, -14], [14.4, -16.4]]), GRAVEL), // prettier-ignore
+    area(soft([[-5.6, 8.4], [-5.8, 13], [-5, 16], [1.6, 16.8], [8.2, 16.2], [11.2, 12], [10.4, 8], [6.2, 5.4], [0.4, 8.6]]), GRAVEL), // prettier-ignore
+    ...TURFS.map(([x, z, wide, deep, turn]) => area(ragged(x, z, wide, deep, turn), TURF)),
     // the yard by the staff's door
     area([[-9.3, -6], [-9.2, -1], [-7.9, -1], [-6, -5.9], [-6.6, -7.4]], { ...PAVING, surface: 'concrete', colour: 0x8f8c86, seed: 1 }), // prettier-ignore
     ...ways.toReversed().map(({ line, width }) => ({ ...COBBLES, line: flat(line), width })),

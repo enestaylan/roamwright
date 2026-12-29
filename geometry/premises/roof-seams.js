@@ -152,7 +152,14 @@ export function stepsUnder(roof, high, parts) {
 function splitFace(faces, face, share) {
   const start = faces.claim(),
     first = face * 4;
-  for (const [list, size] of [[faces.position, 3], [faces.normal, 4], [faces.paint, 4], [faces.along, 2], [faces.kind, 4]]) // prettier-ignore
+  for (const [list, size] of [
+    [faces.position, 3],
+    [faces.normal, 4],
+    [faces.paint, 4],
+    [faces.along, 2],
+    [faces.kind, 4],
+  ])
+    // prettier-ignore
     for (const row of [0, 2])
       for (let k = 0; k < size; k++) {
         const [left, right] = [(first + row) * size + k, (first + row + 1) * size + k],

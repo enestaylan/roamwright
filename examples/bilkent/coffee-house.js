@@ -17,10 +17,10 @@ export default {
   ...{ at: groundOf.at, y: groundOf.FLOOR, turn: 0, outline: OUTLINE },
   storeys: [{ height: 5.4, rooms }],
   front: {
-    wall: { surface: 'render', colour: TONES.render, wear: 0.35 },
+    wall: { surface: 'render', colour: TONES.render, wear: 0.16 },
     windows: null,
     crown: { kind: 'none' },
-    base: { high: 0.45, out: 0.01, surface: 'render', colour: 0x8d857a },
+    base: { high: 1.05, out: 0.006, surface: 'render', colour: TONES.foot, wear: 0.3 },
   },
   fronts: [
     { near: near(NORTH, NORTH_WEST), windows: { ...TALL, at: [1.25, 2.85] } },
@@ -43,7 +43,8 @@ export const street = LEVEL;
 /** Where one sees it best: `eye` and `look` as `[x, height over its floor, z]`. */
 export const views = [
   { name: 'front', eye: [9.6, 1.1, -24], look: [5, 1.4, -8] },
-  { name: 'garden', eye: [20, 1.2, -12], look: [8, 1.2, -5] },
+  { name: 'ramp', eye: [11.4, 1.35, -20.5], look: [5.6, 1.35, -8.6] },
+  { name: 'garden', eye: [20.5, 1.2, -13.5], look: [9, 1.2, -5] },
   { name: 'back', eye: [3, 1.2, 19], look: [1, 1.6, 0] },
   { name: 'above', eye: [18, 14, -20], look: [2, 1, -2] },
   { name: 'veranda', eye: [3.6, 1.65, -8.2], look: [10, 1.2, -4], fov: 68 },

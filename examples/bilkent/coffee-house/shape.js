@@ -11,7 +11,7 @@ export const EAVES = 3.15;
 /** The colours measured in the photographs. */
 export const TONES = {
   ...{
-    render: 0xe8e3d6,
+    render: 0xefebe1,
     cream: 0xe9dfc4,
     white: 0xf1eee6,
     charcoal: 0x4b484a,
@@ -20,7 +20,8 @@ export const TONES = {
     oakDark: 0xa9673a,
     tile: 0xa7704f,
   },
-  ...{ boards: 0x7b3e24, black: 0x1b1c1e, slate: 0x7d7f80, green: 0x0b4f3c, dark: 0x39342f, letters: 0xf4f3ee },
+  ...{ veneer: 0xc4924c, golden: 0xb67b33, carpet: 0x514f4e, floorboards: 0x74402a, foot: 0x74685f, fascia: 0x35353a },
+  ...{ boards: 0x8c4d22, black: 0x1b1c1e, slate: 0x8b8984, green: 0x0b4f3c, dark: 0x39342f, letters: 0xf4f3ee },
 };
 
 /**
@@ -65,7 +66,7 @@ export const roof = {
   edge: { high: 0.26, colour: 0xe9e6dc, wear: 0.4 },
   gutter: { colour: 0xe3e0d6 },
   caps: { colour: 0x9a6546 },
-  under: { colour: TONES.white, boards: { wide: 0.2, gap: 0.02, colour: 0x6d3a24, wear: 0.25 } },
+  under: { colour: TONES.white, boards: { wide: 0.2, gap: 0.02, colour: 0x7d431e, wear: 0.2 } },
   lantern: { outline: opening, foot: 5, curb: 0.72, rise: 0.5, colour: 0xd9d8d2, lining: 0xf6f4ee },
 };
 

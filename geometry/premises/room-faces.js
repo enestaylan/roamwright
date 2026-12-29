@@ -24,6 +24,7 @@ import { convexParts, cutBy, splitByLine } from '../../math/plane/polygon-cut.js
 import { insidePolygon, polygonArea, polygonCentre } from '../../math/plane/polygon.js';
 import { SLAB, ceilingOf } from './plan-rooms.js';
 import { columnsOf, floorOf, railsOf } from './building-solids.js';
+import { patchedFloor } from './floor-patches.js';
 import { stripedFloor } from './floor-stripes.js';
 import { innerWalls, stepBetween } from './inner-walls.js';
 import { buildBlock, buildRail, joinRails, lay } from './level-faces.js';
@@ -42,6 +43,7 @@ const FIELD = 1.3, // metres: the longest side of a face that carries light
   REACH = 5, // metres over its floor up to which a wall says how high it is: `INDOOR_REACH` of the material
   CORNER = { wide: 0.05, light: 0.62, top: 0.8 }, // the light that comes to where two walls meet, and to where a wall meets its ceiling, as a share
   POST = 0.05, // the bars of a glass wall
+  ROUND_SIDES = 32, // of a round column: one stands beside it
   PANE_WIDE = 1.5,
   PANES_IN = 0.045, // metres from the face of a glass wall's bars to its panes, and a hair
   LAMP = [1.2, 0.3], // metres of a flat lamp
@@ -232,12 +234,13 @@ export function buildCell(building, cell, { bars = 0x33363a } = {}) {
       Object.assign(box, { x0: Math.min(box.x0, x), x1: Math.max(box.x1, x), z0: Math.min(box.z0, z), z1: Math.max(box.z1, z) });
     faces.place(wallFrame([0, 0], [1, 0], 0).frame, OPEN_SKY);
     if (!room.over) {
-      const { stripes } = room.floor,
-        whole = floorOf(room, within),
+      const { stripes, patches = [] } = room.floor,
+        { own: whole, laid } = patchedFloor(floorOf(room, within), patches),
         { own, other } = stripes ? stripedFloor(whole, stripes) : { own: whole, other: [] };
       for (const [stuff, parts] of [
         [room.floor, own],
         [{ ...room.floor, ...stripes }, other],
+        ...laid.map(({ patch, parts }) => [{ seed: 0, ...patch }, parts]),
       ]) {
         // prettier-ignore
         use(faces, stuff);
@@ -305,7 +308,7 @@ export function buildCell(building, cell, { bars = 0x33363a } = {}) {
     for (const { x, z, wide, round, told } of columnsOf(room)) {
       faces.place({ x, y: 0, z, ax: 1, az: 0, nx: 0, nz: 1 }, OPEN_SKY);
       use(faces, { ...room.wall, ...told });
-      for (const [low, high] of [[room.y, (room.y + top) / 2], [(room.y + top) / 2, top]]) if (round) faces.drum([0, low, 0], high - low, [wide / 2, wide / 2], 20, false); else faces.slab([-wide / 2, wide / 2], [low, high], [-wide / 2, wide / 2], SIDE.all - SIDE.top - SIDE.bottom); // prettier-ignore
+      for (const [low, high] of [[room.y, (room.y + top) / 2], [(room.y + top) / 2, top]]) if (round) faces.turned([0, low, 0], [[wide / 2, 0], [wide / 2, high - low]], { sides: ROUND_SIDES }); else faces.slab([-wide / 2, wide / 2], [low, high], [-wide / 2, wide / 2], SIDE.all - SIDE.top - SIDE.bottom); // prettier-ignore
       // (what shades is a box: of a round one it lies within, or the column would stand in its own shadow at four of its sides)
       const half = (wide / 2) * (round ? 0.68 : 1);
       occluders.push({ x, y: (room.y + top) / 2, z, hx: half, hy: (top - room.y) / 2, hz: half });

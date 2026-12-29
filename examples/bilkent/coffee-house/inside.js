@@ -3,6 +3,7 @@
  * photographs of 2016 to 2026 show them.
  * @module
  */
+import { softCorners } from 'roamwright/math/plane/soft-corners.js';
 import {
   ceilingAt,
   COLUMNS,
@@ -23,7 +24,7 @@ import {
   wallOf,
 } from './shape.js';
 
-const { oak, oakDark, cream, white, charcoal, sage, slate, black, boards } = TONES,
+const { oak, cream, white, charcoal, sage, slate, black, boards, veneer, golden, carpet, floorboards } = TONES,
   // along the walls: the counter's two, the south ones, the wing's
   wallNW = wallOf(NORTH_WEST, WEST), // from the shelves to the bend of the counter
   wallW = wallOf(WEST, SOUTH_WEST), // from the bend to the dark wall
@@ -107,14 +108,14 @@ const FRONT = 1.95, // metres from the outer face of the wall to the middle of t
       high: 1.36,
       base: 0.52,
       tiers: 3,
-      color: oakDark,
+      color: golden,
       places: [on(wallNW, CASE_AT + 0.75, FRONT + 0.05)],
     },
     {
       thing: 'barCounter',
       wide: 1.25,
       deep: 0.65,
-      color: 0xb07c3e,
+      color: golden,
       top: 0x4a4744,
       of: 'polished',
       places: [on(wallNW, CASE_AT + 2.17, FRONT)],
@@ -123,7 +124,7 @@ const FRONT = 1.95, // metres from the outer face of the wall to the middle of t
       thing: 'barCounter',
       wide: 0.45,
       deep: 0.65,
-      color: 0xb07c3e,
+      color: golden,
       top: 0x9b6438,
       tongue: 0.4,
       side: -1,
@@ -284,8 +285,16 @@ const hall = {
     WING_NORTH,
     NORTH_EAST,
   ],
-  floor: { surface: 'flags', colour: slate, wear: 0.3 },
-  wall: { surface: 'paint', colour: cream, wear: 0.05, dado: { high: 1.1, surface: 'wood', colour: oak, wear: 0.15, line: { colour: 0x9a6a3c, high: 0.05 } } }, // prettier-ignore
+  floor: {
+    ...{ surface: 'flags', seed: 40, colour: slate, wear: 0.3 }, // squares of 40 cm
+    patches: [
+      // carpet along the glass and in the wing, boards within the ring and before the two tall windows
+      { outline: softCorners([[2.4, -6.6], [5.4, -5.4], [9.9, -1.4], [11.55, 1], [10.55, 4.8], [6.72, 3.1], [5.3, 0.9], [4.3, -1.7], [2.7, -4.3]], 0.6), surface: 'cloth', colour: carpet, wear: 0.35 }, // prettier-ignore
+      { outline: Array.from({ length: 8 }, (_, i) => round(i * 45, RING - 0.3)), surface: 'wood', colour: floorboards, wear: 0.3 },
+      { outline: [wallN.at(0.7, WALL), wallN.at(3.5, WALL), wallN.at(3.1, 1.9), wallN.at(1.2, 2.05)], surface: 'wood', colour: floorboards, wear: 0.3 }, // prettier-ignore
+    ],
+  },
+  wall: { surface: 'paint', colour: cream, wear: 0.05, dado: { high: 1.1, surface: 'veneer', colour: veneer, wear: 0.15, line: { colour: 0xa8743a, high: 0.05 } } }, // prettier-ignore
   walls: [
     { near: dark.at(1.6, 0), surface: 'paint', colour: charcoal, dado: null },
     { near: wallNW.at(NORTH_WEST_LONG / 2, 0), surface: 'paint', colour: 0x5d5a45, dado: null },
