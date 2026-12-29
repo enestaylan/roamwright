@@ -24,9 +24,9 @@ const GAP = 0.02, // metres between the back of a thing and the wall
  * @returns {object} The row, or one like it whose `places` are moved. What hangs, what one walks through and what stands out of doors is left where it is.
  */
 export function offWalls(building, room, row, list) {
-  const { thing, places, y = 0, ...told } = row,
+  const { thing, places, y = 0, bars, ...told } = row,
     kind = kindOf('thing', thing, { builtIn: THINGS, list });
-  if (!room.round || !places || y > STANDS || kind.hangs || kind.bars === false) return row;
+  if (!room.round || !places || y > STANDS || kind.hangs || (bars ?? kind.bars) === false) return row;
   const { wide, deep, back = deep / 2 } = roomOf(kind, told),
     walls = stretchesOf(building, room);
   return {

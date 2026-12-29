@@ -68,10 +68,12 @@ test('a bench a plan has put into a wall stands before it', () => {
   assert.ok(Math.abs(seatAt(2) - 2) < 0.02);
 });
 
-test('what stands out of doors, where there are no walls, stays where it is told', () => {
+test('what stands out of doors, and what is built into a wall, stays where it is told', () => {
   const building = hall(),
     row = { thing: 'beamSeats', places: [[3, -4, 0]] };
   assert.equal(offWalls(building, { id: null, told: {} }, row), row);
+  const built = { thing: 'piercedWall', bars: false, thick: 0.3, places: [[3, 0.3, 0]] }; // part of the house itself
+  assert.equal(offWalls(building, building.rooms[0], built), built);
 });
 
 test('a blind throws no shade on the wall it hangs before, a cupboard does', () => {
