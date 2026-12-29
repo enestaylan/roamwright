@@ -206,6 +206,22 @@ Noise in one view: 0.936 ms of the card, 0.75 ms of the script, 0.77 of loss. Ov
 - **A smaller picture is a bad bargain.** At 0.85 of each side it gains less than the glow alone and loses ten times as much.
 - **Clouds, the shadow map's size and the far houses are given up for memory** first of all (14, 24 and, before a great city, 48 MB), at Medium.
 
+### A street of shops
+
+`istanbul-today`, down its street of cafés at 3840 x 2160 (`node scripts/world-table.mjs istanbul-today --places=street --what=cost`), one run on a laptop with other work on it: a frame took the card 24.7 ms.
+
+| Step down                                | Card, ms (share of a frame) |
+| ---------------------------------------- | --------------------------- |
+| glow 0 to 1: every other frame           | 7.26 (29 %)                 |
+| corners 1 to 2: no shade in corners      | 5.29 (21 %)                 |
+| shadows of the sun, one step at a time   | 1.2 or nothing told         |
+| clouds, reflections, people, far houses  | 1.3 or nothing told         |
+| passes 0 to 1: no finishing passes, last | 15.04 (61 %)                |
+
+- **The glow wins the most here too, and is seen the least,** so it stays the first to go, and the passes the last.
+- **Passes cost more than their pixels.** The glow draws few pixels, but each pass must wait for the one before it, and on a busy card other pages' work comes in between. So its small levels are blurred both ways in one pass each: 7 passes where there were 11.
+- **A window's shader is as dear as the dearest room it knows.** Shop windows, with their shelves, are drawn apart from all other panes (`rooms` of `createCityGlass`, `facesApart`): the same picture for 2 to 3 ms less in a street of shops.
+
 ### What the small worlds lose
 
 The steps below Medium were measured in two example worlds, each from one view: the quay of `modern-town` before evening and the steps of `times-square`. Only what the eye loses was measured there; the milliseconds of these steps are estimates. A dash: not measured.

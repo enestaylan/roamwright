@@ -103,6 +103,7 @@ class Batch extends THREE.Object3D {
   count = 0;
   isFull = false;
   reserve() {}
+  expect() {}
   tend() {
     this.isFull = false; // a frame later there is more room
     return 0;

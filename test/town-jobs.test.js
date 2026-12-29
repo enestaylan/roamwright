@@ -8,7 +8,13 @@ import { VEHICLE_KINDS } from '../geometry/vehicles/vehicle-kinds.js';
 import { CREASE_TILE, creasePixels } from '../math/textures/cloth-textures.js';
 import { cityGlassUniforms } from '../rendering/towns/city-glass.js';
 import { cityUniforms } from '../rendering/towns/city-material.js';
+import { tradesOf } from '../geometry/people/street-trades.js';
+import { todaysCrowd } from '../geometry/people/crowd-today.js';
+import { wardrobeOf } from '../geometry/people/peoples-today.js';
+import { looksAsked } from '../rendering/people/crowd-batches.js';
+import { dressStreetLife } from '../rendering/towns/street-life.js';
 import { paintStreetPeople } from '../rendering/towns/street-people.js';
+import { createBodyOrders } from '../runtime/workers/figure-orders.js';
 import { creaseTile } from '../rendering/materials/sewn-clothes.js';
 import { createVehicleFleet } from '../rendering/vehicles/vehicle-fleet.js';
 
@@ -24,7 +30,8 @@ test("a town's vehicles and who sits in them come from workers, and are drawn as
       },
     },
     made = await orderVehicles(pool, { names: ['saloon', 'bicycle'] });
-  assert.equal(asked.length, 2 + RIDERS);
+  assert.equal(asked.length, 2 + 2, 'two workers make all the riders between them');
+  assert.equal(made.seated.length, RIDERS);
   assert.deepEqual(made.forms.saloon[0], buildVehicle(VEHICLE_KINDS.saloon, 0));
   assert.deepEqual(made.seated[3], vehicleRider(3));
   const group = new THREE.Group(),
@@ -48,4 +55,19 @@ test("the creases in a crowd's clothes are painted by a worker", async () => {
   const { image } = creaseTile();
   assert.deepEqual([image.width, image.height], [CREASE_TILE.size, CREASE_TILE.size]);
   assert.ok(Buffer.from(image.data).equals(Buffer.from(creasePixels())));
+});
+
+test('the bodies of those who will be about are sent for once, before there is a crowd', () => {
+  const asked = [],
+    pool = { pooled: () => true, run: (job, input) => (asked.push([job, JSON.stringify(input)]), new Promise(() => {})) },
+    who = { city: 'turkish', season: 'warm', quarter: 'shops', characters: tradesOf() };
+  dressStreetLife(pool, who);
+  const looks = asked.filter(([job]) => job === TODAY_JOBS.look),
+    { city, characters, ...worn } = who,
+    table = todaysCrowd({ looks: wardrobeOf({ city, ...worn }), characters, city }).looks;
+  assert.equal(looks.length, table.length);
+  assert.equal(new Set(looks.map(([, input]) => input)).size, table.length);
+  const { orderCrowdLook } = createBodyOrders(pool, { lookJob: TODAY_JOBS.look });
+  for (const one of looksAsked(table)) assert.ok(orderCrowdLook(...one), 'the crowd is given what is under way');
+  assert.equal(asked.filter(([job]) => job === TODAY_JOBS.look).length, table.length, 'and nothing is made twice');
 });

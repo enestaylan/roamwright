@@ -213,7 +213,7 @@ const { addCrowd, build } = createStreetPeople({
 // `addCrowd(people, { x, z, range })` for each crowd, then `build()`
 ```
 
-**Gives back:** Kept when their clothes may be drawn; their skins are waited for with their heads. What no worker could paint the page does. **Shown by:** [istanbul-today/world.js](../../examples/istanbul-today/world.js).
+**Gives back:** Kept when their clothes may be drawn; their skins are waited for with their heads. What no worker could paint the page does.
 
 ## A crowd that stands before a sight in small parties, not in rows that all face it
 

@@ -1348,7 +1348,7 @@ What holds for the whole of it: sky, weather, sound, the visitor who walks and f
 - [the light of a town of today under a world's own sky, at any hour and in any weather](world.md#the-light-of-a-town-of-today-under-a-worlds-own-sky-at-any-hour-and-in-any-weather): `createCityAir`
 - [the light of the sky on everything, without a stall as the hours pass](world.md#the-light-of-the-sky-on-everything-without-a-stall-as-the-hours-pass): `createSkyPMREM`
 - [the order of all that a world does in a frame, and what of it rests unseen](world.md#the-order-of-all-that-a-world-does-in-a-frame-and-what-of-it-rests-unseen): `createWorldLoop`
-- [the people of a town of today: they walk, shop, wait, cross, sit and talk](world.md#the-people-of-a-town-of-today-they-walk-shop-wait-cross-sit-and-talk): `createStreetLife`
+- [the people of a town of today: they walk, shop, wait, cross, sit and talk](world.md#the-people-of-a-town-of-today-they-walk-shop-wait-cross-sit-and-talk): `dressStreetLife`
 - [the people of one place in the cast, what they share told once, and a list of them for the page of who is who](world.md#the-people-of-one-place-in-the-cast-what-they-share-told-once-and-a-list-of-them-for-the-page-of-who-is-who): `personOf`
 - [the performance numbers of a whole world](world.md#the-performance-numbers-of-a-whole-world): `createWorldReadout`
 - [the picture's passes, fetched beside the page and not before it](world.md#the-pictures-passes-fetched-beside-the-page-and-not-before-it): `loadPostAddons`

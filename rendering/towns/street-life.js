@@ -6,6 +6,7 @@
  * const { plan, heightAt, fittings } = planQuarter({ seed: 7 }),
  *   signals = createSignals(plan),
  *   traffic = createStreetTraffic({ net: streetLanes(plan), signals, count: 4, seed: 7 });
+ * // `await dressStreetLife(pool, { city: 'turkish', season: 'warm' })` first, as early as may be
  * const life = createStreetLife({
  *   ...{ plan, heightAt, items: fittings.items, signals, traffic, poseOf: () => null, count: 40, seed: 7 }, // `poseOf` as `createStreetTrafficView` gives it
  *   ...{ city: 'turkish', season: 'warm', pool, uniforms: cityUniforms(), group: scene, scene, renderer, camera, sun },
@@ -26,7 +27,7 @@ import { createStreetWalkers } from '../../motion/towns/street-walkers.js';
 import { createSpaces } from '../../motion/solids/spaces.js';
 import { createHash, mulberry32 } from '../../math/numbers/random.js';
 import { overFrames } from '../../runtime/frames/in-steps.js';
-import { createStreetPeople } from './street-people.js';
+import { createStreetPeople, paintStreetPeople, sendForStreetPeople } from './street-people.js';
 import { createFirstDraws } from '../loading/unseen-draws.js';
 
 const WARMED = 300, // steps the walkers have gone before anyone sees them, of
@@ -43,6 +44,19 @@ function drawnBy(shares, hash) {
     let left = hash(i, 71) * all;
     return (kinds.find(([, share]) => (left -= share) < 0) ?? kinds.at(-1))[0];
   };
+}
+
+/**
+ * Has workers begin on those who will be about, as early as the page knows who they are: what they wear is painted, and their bodies are sent for.
+ *
+ * @param {ReturnType<typeof import('../../runtime/workers/pool.js').createPool>} pool The workers, those {@link createStreetLife} is given later.
+ * @param {object} [who] Whose city it is, as `createStreetLife` is told: `city`, `season`, `quarter`, `ages`, `umbrellas`, `characters`, `kinds`; the rest is not read.
+ * @returns {Promise<void>} Kept when their clothes are painted: `createStreetLife` may then be called.
+ */
+export function dressStreetLife(pool, { city, season, quarter, ages, umbrellas, characters, kinds } = {}) {
+  const painted = paintStreetPeople(pool);
+  sendForStreetPeople(pool, { looks: wardrobeOf({ city, season, quarter, ages, umbrellas }), characters, city, kinds });
+  return painted;
 }
 
 /**

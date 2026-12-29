@@ -29,7 +29,7 @@ import { createSmallPlants } from 'roamwright/rendering/plants/plant-material.js
 import { orderStreetTrees } from 'roamwright/geometry/plants/street-tree-kinds.js';
 import { createStreetTrees } from 'roamwright/rendering/towns/street-trees.js';
 import { laySlopingStreets } from 'roamwright/rendering/towns/street-heights.js';
-import { paintStreetPeople } from 'roamwright/rendering/towns/street-people.js';
+import { dressStreetLife } from 'roamwright/rendering/towns/street-life.js';
 import { addHouses } from 'roamwright/motion/solids/house-solids.js';
 import { standingHouse } from 'roamwright/geometry/towns/city-solids.js';
 import { roundOutline } from 'roamwright/geometry/ground/basin.js';
@@ -40,7 +40,7 @@ import { CREDITS } from '../galata-ground/map.js';
 import { HEAD_TODAY, TOWER } from '../galata-ground/tower.js';
 import { FAR, FLOODLIT, lightsOf, shrinesOf } from './far.js';
 import { buildGarden, planting } from './garden.js';
-import { bringLife } from './life.js';
+import { bringLife, WHO } from './life.js';
 import { HEAD_WALLS, LEVELS, NEAR, QUAY_LINE } from './karakoy.js';
 import { hill, landOptions } from './land.js';
 import { SHRINES } from './outlines.js';
@@ -106,7 +106,7 @@ async function layLand(given) {
   const land = await createLaidLand({ ...given, ...landOptions(), uniforms, material: solid, bound: 1200, builders: given.workers });
   quarter = planTown({ ...hill, heightAt: land.groundAt });
   plain = orderPlainHouses(given.workers, quarter.houses);
-  dressed = paintStreetPeople(given.workers);
+  dressed = dressStreetLife(given.workers, WHO);
   grown = orderStreetTrees(given.workers, { species: quarter.fittings.trees.map(({ species }) => species), seed: SEED });
   return land;
 }

@@ -19,6 +19,7 @@
 import { TODAY_JOBS, looksBesideHeads, readyForPeople } from '../../geometry/people/crowd-today-jobs.js';
 import { todaysCrowd } from '../../geometry/people/crowd-today.js';
 import { createBodyOrders } from '../../runtime/workers/figure-orders.js';
+import { looksAsked } from '../people/crowd-batches.js';
 import { createCrowdSystem } from '../people/crowd-system.js';
 import { createHerdSkins } from '../animals/crowd-herd.js';
 import { paintPersonTexturesBy, personTexturesPainted } from '../materials/person-textures.js';
@@ -39,6 +40,19 @@ export async function paintStreetPeople(pool) {
   if (!pool.pooled()) return;
   paintPersonTexturesBy(what => pool.run(TODAY_JOBS.skin, what));
   creaseTile(await pool.run(TODAY_JOBS.creases).catch(() => undefined));
+}
+
+/**
+ * Sends for the bodies of a town's people before there is a crowd of them, while the page still builds what they walk on: they are the slowest of all
+ * that a first view waits for.
+ *
+ * @param {ReturnType<typeof import('../../runtime/workers/pool.js').createPool>} pool Workers that do `todayJobs()`.
+ * @param {object} [who] Who they are, word for word as {@link createStreetPeople} will be told: `looks`, `characters`, `city`, `persons`, `kinds`.
+ */
+export function sendForStreetPeople(pool, { looks, characters, city, persons, kinds } = {}) {
+  if (!pool.pooled()) return;
+  const { orderAhead } = createBodyOrders(pool, { lookJob: TODAY_JOBS.look, needs: readyForPeople(pool) });
+  for (const asked of looksAsked(todaysCrowd({ looks, characters, city, persons, kinds }).looks, kinds)) orderAhead(...asked);
 }
 
 /**

@@ -58,6 +58,8 @@ const askedOf = ({ i, look }, looks, kinds) => [toBeSent(dyed(look), kinds), see
  * @returns {[look: object, seed: number]}
  */
 export const walkerAsked = (looks = DEFAULT_CROWD_LOOKS, kinds) => askedOf({ i: 0, look: looks[0][1] }, looks, kinds);
+/** The same for every look of the table, for a crowd all of whom are seen as soon as it is there: `[look, seed]` each, as {@link walkerAsked} takes it. */
+export const looksAsked = (looks = DEFAULT_CROWD_LOOKS, kinds) => looks.map(([, look], i) => askedOf({ i, look }, looks, kinds));
 
 // How those of a look hold themselves (motion/crowds/crowd-pose.js): what is on their back, how far out an arm hangs beside a bag, the habits of their hands.
 const ownWays = (look, near, breadth) => ({

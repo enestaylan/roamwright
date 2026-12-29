@@ -858,7 +858,7 @@ loop.update(1 / 60); // one step by hand, for a check
 
 ## The people of a town of today: they walk, shop, wait, cross, sit and talk
 
-`createStreetLife` of `rendering/towns/street-life.js`. All who are about on foot and on bicycles in a town of today, as one call: people who walk, alone and with a friend, shop, wait, cross, sit and talk, the riders of what is ridden, and the dogs some go out with. The town gives its plan, its traffic and whose city it is.
+`dressStreetLife` of `rendering/towns/street-life.js`. All who are about on foot and on bicycles in a town of today, as one call: people who walk, alone and with a friend, shop, wait, cross, sit and talk, the riders of what is ridden, and the dogs some go out with. The town gives its plan, its traffic and whose city it is.
 
 ```js
 import { planQuarter } from 'roamwright/geometry/towns/city-quarter.js';
@@ -866,11 +866,12 @@ import { createSignals } from 'roamwright/motion/towns/signal-phases.js';
 import { streetLanes } from 'roamwright/motion/towns/street-lanes.js';
 import { createStreetTraffic } from 'roamwright/motion/towns/street-traffic.js';
 import { cityUniforms } from 'roamwright/rendering/towns/city-material.js';
-import { createStreetLife } from 'roamwright/rendering/towns/street-life.js';
+import { createStreetLife, dressStreetLife } from 'roamwright/rendering/towns/street-life.js';
 
 const { plan, heightAt, fittings } = planQuarter({ seed: 7 }),
   signals = createSignals(plan),
   traffic = createStreetTraffic({ net: streetLanes(plan), signals, count: 4, seed: 7 });
+// `await dressStreetLife(pool, { city: 'turkish', season: 'warm' })` first, as early as may be
 const life = createStreetLife({
   ...{ plan, heightAt, items: fittings.items, signals, traffic, poseOf: () => null, count: 40, seed: 7 }, // `poseOf` as `createStreetTrafficView` gives it
   ...{ city: 'turkish', season: 'warm', pool, uniforms: cityUniforms(), group: scene, scene, renderer, camera, sun },
@@ -878,7 +879,7 @@ const life = createStreetLife({
 life.update(dt, seconds, false); // each frame, after the traffic's; false by day
 ```
 
-**Gives back:** `walkers.on` tells the traffic who is on a crossing. `update`, once a frame after the traffic's, moves and draws them, and is true once every one of their bodies is made and the card is ready for their heads and their dogs. `raised()`: how much of it `all` stands, from 0 to 1, and how much of whoever is `inSight`, for `world.tellRaised`. **Shown by:** [istanbul-today/life.js](../../examples/istanbul-today/life.js).
+**Gives back:** Kept when their clothes are painted: `createStreetLife` may then be called. **Shown by:** [istanbul-today/life.js](../../examples/istanbul-today/life.js), [istanbul-today/world.js](../../examples/istanbul-today/world.js).
 
 ## The people of one place in the cast, what they share told once, and a list of them for the page of who is who
 

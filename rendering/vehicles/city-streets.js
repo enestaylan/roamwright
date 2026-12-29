@@ -36,8 +36,7 @@ import { nextFrame } from '../../runtime/frames/frame-yield.js';
 import { createPool } from '../../runtime/workers/pool.js';
 import { herdWork } from '../animals/animal-herd-cast.js';
 import { createCityTraffic } from './city-traffic.js';
-import { createStreetLife } from '../towns/street-life.js';
-import { paintStreetPeople } from '../towns/street-people.js';
+import { createStreetLife, dressStreetLife } from '../towns/street-life.js';
 
 // What stands in for the workers of a world that has none: the page does each job itself.
 function pageAlone() {
@@ -81,7 +80,7 @@ export function fillCityStreets({ world, city, quarter, traffic: driving = {}, w
     return createOpenWalkers({ heightAt, seed, streets, isFree: (x, z) => houseAt(x, z) < 0, ...open });
   }
   async function begin() {
-    await Promise.all([traffic.ready, paintStreetPeople(pool)]);
+    await Promise.all([traffic.ready, dressStreetLife(pool, people)]);
     const { signals, traffic: driven, poseOf } = traffic;
     await nextFrame(); // the vehicles, who walks and what is seen of them, each in a frame of its own
     const walkers = open && openWalkers({ plan, signals, traffic: driven });

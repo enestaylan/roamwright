@@ -21,7 +21,7 @@
  */
 
 import { Frustum, Matrix4, Sphere } from 'three';
-import { facesApart, ROOM } from '../../geometry/builder/city-surface.js';
+import { CityFaces, facesApart, ROOM } from '../../geometry/builder/city-surface.js';
 import { buildHouse } from '../../geometry/towns/city-building.js';
 import { buildQuarterPiece } from '../../geometry/towns/city-quarter.js';
 import { LEVEL } from '../../geometry/towns/city-window.js';
@@ -108,7 +108,11 @@ export function createCityQuarterView({
     let left = STREAMED;
     for (const batch of Object.values(batches)) if (left > 0) left -= batch.tend(left);
   }
-  for (const [name, corners] of Object.entries(FIRST)) batches[name].reserve(corners);
+  const kind = cityGeometry(new CityFaces().parts());
+  for (const [name, corners] of Object.entries(FIRST)) {
+    batches[name].reserve(corners);
+    batches[name].expect(kind);
+  }
   // What a house is drawn with while one form of it gives way to the next: its finer form, its plainer one, and the finer one's share.
   const waysFrom = finer => {
       const last = finer === LEVEL.middle;

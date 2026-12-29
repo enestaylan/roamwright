@@ -28,9 +28,12 @@ const BEASTS = [
   { kind: 'dog', spots: [[-6, -24, 1, 4], [12, -22, 1, 3], [-6, 409, 1, 5], [92, 420, 1, 6]] }, // prettier-ignore
 ];
 
+/** Whose city it is, and who has a trade in it. */
+export const WHO = { city: 'turkish', season: 'warm', quarter: 'shops', characters: tradesOf() };
+
 /**
  * @param {object} o What `createWorld` made (`world`), the town's `uniforms` and its windows' (`glassUniforms`), its `water`, the workers' `pool` and the numbers of the ground's `streets`,
- *   the `fittings` of the town as it is planned, its `houses`, `houseAt`, which house stands at a place, `dressed`, kept once a worker has painted what the people wear (`paintStreetPeople`), and the `seed` of who goes where.
+ *   the `fittings` of the town as it is planned, its `houses`, `houseAt`, which house stands at a place, `dressed`, kept once a worker has painted what the people wear (`dressStreetLife`), and the `seed` of who goes where.
  * @returns {{ update: (seconds: number, dt: number) => boolean, raised: () => { all: number, inSight: number }, ferries: object[], traffic: object }} `update` once a frame gives whether all of them are there, `raised` how much of them all and of whoever is in sight, 0 to 1; the others for their sounds.
  */
 export function bringLife({ world, uniforms, glassUniforms, water, pool, streets, fittings, houses, houseAt, dressed, seed }) {
@@ -79,14 +82,11 @@ export function bringLife({ world, uniforms, glassUniforms, water, pool, streets
       ...{
         walkers: walkersOf(),
         heightAt: ground,
-        city: 'turkish',
-        season: 'warm',
-        quarter: 'shops',
+        ...WHO,
         seed,
         range: 480, // from the middle between the tower and the water
         beasts: BEASTS,
         away: 0.3, // they are out late here
-        characters: tradesOf(),
       },
       ...{ ...drawn, pool, sun: sky.sun },
     });
