@@ -1,5 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
+import { createWikiAddress } from '../runtime/wiki/wiki-address.js';
+import { createUrlRouter } from '../runtime/pages/url-router.js';
 import { createQualityStore, openedByHand, withAskedQuality } from '../runtime/device/quality-store.js';
 
 // A browser's storage, in memory.
@@ -72,4 +74,32 @@ test('an address of the same site keeps the level the page was opened with', () 
   assert.equal(withAskedQuality('/w/place/mill', location), '/w/place/mill?quality=low');
   assert.equal(withAskedQuality('/w/?a=1#b', location), '/w/?a=1&quality=low#b');
   assert.equal(withAskedQuality('/w/', { search: '?mute' }), '/w/');
+});
+
+test('the router and the wiki write the named level into the addresses they give, and nothing where none is named', () => {
+  for (const [search, end] of [
+    ['', ''],
+    ['?mute', ''],
+    ['?quality=low', '?quality=low'],
+  ]) {
+    const written = [],
+      host = {
+        location: { pathname: '/w/', hash: '', search },
+        history: { state: null, replaceState: (_, __, to) => written.push(to), pushState: (_, __, to) => written.push(to) },
+        addEventListener() {},
+      },
+      router = createUrlRouter({
+        basePath: '/w/',
+        isActive: () => true,
+        getCurrentPath: () => 'place/mill',
+        onNavigate() {},
+        getTitle: () => '',
+        host,
+      });
+    router.forgetAddress();
+    router.sync();
+    const wiki = createWikiAddress({ onMove() {}, owns: path => path === 'wiki/mill', base: '/w/', host });
+    wiki.shown('wiki/mill', true);
+    assert.deepEqual(written, [`/w/${end}`, `/w/place/mill${end}`, `/w/wiki/mill/${end}`]);
+  }
 });
