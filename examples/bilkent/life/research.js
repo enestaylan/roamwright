@@ -38,7 +38,12 @@ const FORECOURTS = [
   },
 ];
 
-/** Walks for the campus crowd, with open ends on the ways beyond the two entrances. */
+/**
+ * Walks for the campus crowd, with open ends on the ways beyond the two entrances.
+ *
+ * @param {(x: number, z: number) => number} heightAt Ground or stair tread height in metres.
+ * @returns {object[]} Options for `createPlacePeople`, one per connected walk.
+ */
 export const researchVisitors = heightAt =>
   FORECOURTS.map(({ paths, ends, ...group }) => ({
     ...group,
