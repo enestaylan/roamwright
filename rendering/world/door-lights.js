@@ -79,7 +79,7 @@ uniform vec4 spans; // near, near, far, far
 varying vec2 vAt, vHalf;
 varying float vLaid, vFar;
 void main() {
-  float light;
+  float light, glow = mix(closeGlow, 1.0, smoothstep(spans.x, spans.y, vFar));
   if (vLaid > 0.5) {
     float beside = max(0.0, abs(vAt.x) - vHalf.x * 0.8) / ${REACH.toFixed(2)}, out_ = vAt.y / ${BEFORE.toFixed(2)};
     light = 0.5 * exp(-3.5 * beside * beside) * (1.0 - out_) * (1.0 - out_) * (1.0 - smoothstep(0.75, 1.0, beside));
@@ -87,12 +87,13 @@ void main() {
     vec2 out2 = vec2(abs(vAt.x) - vHalf.x, vAt.y - vHalf.y);
     float past = max(out2.x, out2.y), // metres past the case, under 0 within it
       halo = length(max(out2, 0.0)),
-      line = exp(-pow(past / 0.07, 2.0)),
+      line = exp(-(past * past) / (0.07 * 0.07)),
       within = past < 0.0 ? 0.30 + 0.30 * exp(3.0 * past) + 0.12 * (1.0 - vAt.y / vHalf.y) : 0.0,
       round_ = past >= 0.0 ? 0.5 * exp(-3.2 * halo) * (1.0 - smoothstep(0.6, 1.0, halo / ${REACH.toFixed(2)})) : 0.0;
-    light = within + round_ + 0.9 * line;
+    // Let the centre fade first so a visitor can see through the glass while the case still shines.
+    light = within * glow + round_ + 0.9 * line;
   }
-  light *= strength * breath * mix(closeGlow, 1.0, smoothstep(spans.x, spans.y, vFar)) * (1.0 - smoothstep(spans.z, spans.w, vFar));
+  light *= strength * breath * glow * (1.0 - smoothstep(spans.z, spans.w, vFar));
   // by day a light that is only added is lost on a sunlit wall: there it covers some of what is under it too
   gl_FragColor = vec4(color * light * mix(1.5, 0.62, night), clamp(light * mix(0.62, 0.15, night), 0.0, 0.85));
 }`;

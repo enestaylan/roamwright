@@ -399,7 +399,7 @@ export const around = {
       roots: 0,
       leaves: { ...plum, on: 'limbs.tips', wide: 1.35, high: 1.03 },
       crown: { ...plum, wide: 1.58 },
-      places: [[52.9, 31.4, 0]],
+      places: [[52.9, 31.83, 0]],
     },
     {
       thing: 'slattedBench',
