@@ -392,6 +392,23 @@ test('a land made in parts does not wait for frames that show nothing', async ()
   world.dispose();
 });
 
+test('a world passes the colours and crown light of a courtyard tree to the stand', async () => {
+  const world = await createWorld({
+    ...small,
+    trees: {
+      count: 0,
+      kinds: ['ash'],
+      at: [{ x: 31, z: 18, kind: 'ash' }],
+      growth: { ash: { form: 1, greens: [0x879745], wood: 0xa39a85 } },
+      canopy: { light: { glow: 0.27 }, bark: true },
+    },
+  });
+  assert.deepEqual(world.trees.places, [{ x: 31, z: 18 }]);
+  const tree = world.worldGroup.children.find(mesh => mesh.geometry?.attributes.aBark);
+  assert.match(tree.material.customProgramCacheKey(), /"glow":0.27/);
+  world.dispose();
+});
+
 test('trees keep off what the visitor sees first, and the author’s rule adds to that', async () => {
   const world = await createWorld({
       ...street,
