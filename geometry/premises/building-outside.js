@@ -16,7 +16,7 @@
  * @need the outside of a building whose rooms are walked into
  * @module
  */
-import { CityFaces, OPEN_SKY, ROOM, SURFACE, wallFrame } from '../builder/city-surface.js';
+import { CityFaces, OPEN_SKY, ROOM, SIDE, SURFACE, wallFrame } from '../builder/city-surface.js';
 import { C } from '../builder/primitives.js';
 import { addPane } from '../towns/city-window.js';
 import { convexParts, cutBy } from '../../math/plane/polygon-cut.js';
@@ -32,6 +32,8 @@ const FELT = 0x77736b,
   FAR_ROOM = 3.2, // metres a painted room is broad at the least
   CURTAIN = 0x8f8a80,
   EDGE = 0.16, // metres the edge of a pitched roof is high
+  GUTTER = 0.14, // metres it is wide and deep
+  ZINC = 0x8f959a,
   HALL = 120, // square metres from which a room whose use tells nothing is lit as a hall
   GATHER = /hall|refectory|servery|kitchen|gym|studio|theatre|library/i, // uses of rooms full of light while the house is open
   UNDERSIDE = Object.freeze({ surface: 'render', colour: 0xd9d5ca, wear: 0.3 }); // of a storey that stands out over the one below
@@ -87,6 +89,18 @@ function pitch(faces, outline, { top, roof, within }) {
     faces.place(frame, OPEN_SKY);
     faces.panel(0, low - EDGE, length, low);
   });
+  if (roof.gutter) {
+    use(faces, { surface: 'metal', colour: ZINC, wear: 0.35, ...roof.gutter });
+    out.forEach((from, i) => {
+      if (!isEave[i]) return;
+      const { frame, length } = wallFrame(from, out[(i + 1) % out.length], 0),
+        [begins, ends] = [isEave.at(i - 1) ? -GUTTER : 0, length + (isEave[(i + 1) % out.length] ? GUTTER : 0)];
+      faces.place(frame, OPEN_SKY);
+      faces.slab([begins, ends], [low - GUTTER, low - GUTTER + 0.015], [0, GUTTER], SIDE.bottom + SIDE.top);
+      faces.slab([begins, ends], [low - GUTTER, low - 0.015], [GUTTER - 0.012, GUTTER], SIDE.all);
+      for (const u of [begins, ends - 0.012]) faces.slab([u, u + 0.012], [low - GUTTER, low - 0.015], [0, GUTTER], SIDE.all);
+    });
+  }
   // also where the house steps back under it
   const seen = convexParts(within).reduce((pieces, part) => pieces.flatMap(piece => cutBy(piece, part).outside), [out]);
   for (const piece of seen) lay(faces, piece, () => low - EDGE, -1);
@@ -95,13 +109,13 @@ function pitch(faces, outline, { top, roof, within }) {
 /**
  * Builds it.
  *
- * @param {ReturnType<import('./building-plan.js').readBuilding>} building Of it are read `fronts`, `storeys`, `walls`, `rooms`, `roof` and `base`, how deep it goes down.
+ * @param {ReturnType<import('./building-plan.js').readBuilding>} building With `grounded`, each wing has a footing at its own lowest floor. Of it are read `fronts`, `storeys`, `walls`, `rooms`, `roof` and `base`, how deep it goes down.
  * @returns {{ faces: CityFaces, painted: CityFaces, panes: { cells: number[], isDoor: boolean, first: number }[], lids: { cell: number, faces: CityFaces }[] }} In the plan's frame. `painted` has one face for each of
  *   `panes`, in their order, with a painted room behind it (`createCityGlass`); `cells` are the rooms that are really there, `isDoor` marks one that stands behind a door
  *   and is not of glass. `lids` are the roof lights as they look from above while the room under them, `cell`, is not there.
  */
 export function buildOutside(building) {
-  const { fronts, storeys, walls, rooms, roof, base } = building,
+  const { fronts, storeys, walls, rooms, roof, base, grounded } = building,
     faces = new CityFaces(),
     painted = new CityFaces(),
     panes = [],
@@ -116,7 +130,7 @@ export function buildOutside(building) {
       own = walls.filter(wall => wall.front === front),
       isUnder = isPitched && front.storeys.includes(last);
     buildFront(faces, front, {
-      foot: first ? storeys[first].y - SLAB : base - FOOTING,
+      foot: first ? storeys[first].y - (grounded ? FOOTING : SLAB) : base - FOOTING,
       crowned: !isUnder,
       pierTop: isUnder ? storeys[last].y + storeys[last].height - roof.slope * roof.eave - EDGE : undefined,
     });

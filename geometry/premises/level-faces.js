@@ -7,6 +7,7 @@
 import { OPEN_SKY, SIDE, SURFACE, wallFrame } from '../builder/city-surface.js';
 import { layBentBoard, laySheet, layTube, roundLine } from '../builder/city-tube.js';
 import { C } from '../builder/primitives.js';
+import { insetPolygon } from '../../math/plane/polygon.js';
 import { convexParts } from '../../math/plane/polygon-cut.js';
 import { SLAB } from './plan-rooms.js';
 
@@ -37,23 +38,86 @@ export function lay(faces, piece, heightAt, looks = 1) {
   }
 }
 
+/** Metres over which the edge of a slab, a step or a pier is rounded: worn, as nothing outside keeps a sharp one. */
+export const WORN = 0.015;
+
+const SMOOTH = Math.PI / 3, // radians two sides turn by at the most to be read as one bent one
+  MUCH_LONGER = 3; // times: beside a side so much longer a short one is its rounded corner
+
+// The way each side looks at its two ends: across the corner where it goes on in a bend, its own where it ends.
+function looksOf(outline) {
+  const sides = outline.map(([x, z], i) => {
+    const [nx, nz] = outline[(i + 1) % outline.length],
+      long = Math.hypot(nx - x, nz - z) || 1;
+    return { long, out: [-(nz - z) / long, (nx - x) / long] }; // to the right of who goes round it, turned below if that is within
+  });
+  const across = (one, other) => {
+    const cos = one.out[0] * other.out[0] + one.out[1] * other.out[1];
+    if (cos < Math.cos(SMOOTH)) return null;
+    if (one.long > other.long * MUCH_LONGER) return one.out;
+    if (other.long > one.long * MUCH_LONGER) return other.out;
+    const sum = [one.out[0] + other.out[0], one.out[1] + other.out[1]],
+      far = Math.hypot(...sum);
+    return sum.map(value => value / far);
+  };
+  return sides.map((side, i) => {
+    const [before, after] = [sides[(i + sides.length - 1) % sides.length], sides[(i + 1) % sides.length]];
+    return [across(before, side) ?? side.out, across(side, after) ?? side.out];
+  });
+}
+
 /**
- * A block over an outline: its top, its underside and its sides.
+ * A block over an outline: its top, its underside and its sides. A side that goes on in a bend is lit as one with the next, so that a round column has no facets.
  *
  * @param {import('../builder/city-surface.js').CityFaces} faces Its stuff set.
  * @param {number[][]} outline Counter-clockwise from above.
- * @param {number[]} high `[low, top]`, metres.
+ * @param {(number | ((x: number, z: number) => number))[]} high `[low, top]`, metres; `top` a function of the place where it slopes.
+ * @param {{ worn?: number, cuts?: Set<number>, about?: number[] | null }} [o] `worn`, over how many metres its upper edge is rounded (0: sharp; one that slopes stays so), but for the
+ *   sides whose numbers are `cuts`, where it goes on in another block; `about`, the middle of the round it is a piece of.
  */
-export function buildBlock(faces, outline, [low, top]) {
+export function buildBlock(faces, outline, [low, top], { worn = 0, cuts = new Set(), about = null } = {}) {
+  const slopes = typeof top === 'function',
+    topAt = slopes ? top : () => top,
+    round = slopes ? 0 : Math.min(worn, (top - low) / 2),
+    rim =
+      (round > 0 &&
+        insetPolygon(
+          outline,
+          outline.map((_, i) => (cuts.has(i) ? 0 : round)),
+        )) ||
+      outline,
+    down = rim === outline ? 0 : round,
+    looks = looksOf(outline);
   faces.place(wallFrame([0, 0], [1, 0], 0).frame, OPEN_SKY);
-  for (const piece of convexParts(outline)) {
-    lay(faces, piece, () => top);
-    lay(faces, piece, () => low, -1);
-  }
+  for (const piece of convexParts(rim)) lay(faces, piece, topAt);
+  for (const piece of convexParts(outline)) lay(faces, piece, () => low, -1);
   outline.forEach((from, i) => {
-    const { frame, length } = wallFrame(from, outline[(i + 1) % outline.length], 0);
+    const next = (i + 1) % outline.length,
+      to = outline[next],
+      { frame, length } = wallFrame(from, to, 0),
+      { ax, az, nx, nz } = frame,
+      isArc = about && Math.abs(Math.hypot(from[0] - about[0], from[1] - about[1]) - Math.hypot(to[0] - about[0], to[1] - about[1])) < 0.01,
+      // the way it looks at each end, in the wall's own frame `[along, up, out]`
+      ways = [from, to].map((point, end) => {
+        let [x, z] = looks[i][end];
+        if (isArc) {
+          const far = Math.hypot(point[0] - about[0], point[1] - about[1]) || 1;
+          [x, z] = [(point[0] - about[0]) / far, (point[1] - about[1]) / far];
+        }
+        const out = x * nx + z * nz,
+          turned = out < 0 ? -1 : 1; // the inner side of a ring looks at its middle
+        return [(x * ax + z * az) * turned, 0, Math.abs(out)];
+      }),
+      isBent = ways.some(([along]) => Math.abs(along) > 1e-3),
+      [lift, wide] = [topAt(...from) - down, topAt(...to) - down];
     faces.place(frame, OPEN_SKY);
-    faces.panel(0, low, length, top);
+    if (slopes || isBent)
+      faces.face([[0, low, 0], [length, low, 0], [0, lift, 0], [length, wide, 0]], [[0, low], [length, low], [0, lift], [length, wide]], isBent ? [ways[0], ways[1], ways[0], ways[1]] : null); // prettier-ignore
+    else faces.panel(0, low, length, lift);
+    if (!down || cuts.has(i)) return;
+    // its edge, worn: lit from the side's own way to straight up
+    const inFrame = ([x, z]) => [(x - from[0]) * ax + (z - from[1]) * az, top, (x - from[0]) * nx + (z - from[1]) * nz];
+    faces.face([[0, lift, 0], [length, wide, 0], inFrame(rim[i]), inFrame(rim[next])], null, [ways[0], ways[1], [0, 1, 0], [0, 1, 0]]); // prettier-ignore
   });
 }
 

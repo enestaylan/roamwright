@@ -29,6 +29,7 @@ import { glslFloat } from '../gpu/glsl-literal.js';
  * @property {number} farLeft - The share left beyond `far`.
  * @property {number} strength - Its brightness at full.
  * @property {number} night - The share it loses at night.
+ * @property {number} [edge] - How soft its sides are: 0 is a tube with an outline, 1 a shaft of light that is brightest in its middle and has none (0 by default).
  * @property {[number, number]} [gone] - From the eye: over this span it goes out altogether (none by default).
  * @property {[number, number]} [aloft] - The eye's height over its foot: over this span it goes out altogether (none by
  *   default), so it is found on foot and not seen from the air.
@@ -141,8 +142,8 @@ export function createWaypointBeacons({
           uniforms: { uCol: { value: color.clone() }, uTime: time, uNight: night },
           // vAxis: how far the viewer stands from the pillar's foot, on the ground; vAloft: how high over it
           // near the eye it stands only so tall (its own height is its y scale), rising to that height with distance
-          vertexShader: /* glsl */ `varying vec2 vUv; varying float vD, vAxis, vAloft;
-        void main(){ vUv = uv; float y = position.y;${
+          vertexShader: /* glsl */ `varying vec2 vUv; varying float vD, vAxis, vAloft; varying vec3 vOut, vEye;
+        void main(){ vUv = uv; vOut = normalMatrix * normal; float y = position.y;${
           short
             ? `
           float tall = max(length(modelMatrix[1].xyz), 1e-3), eye = distance(cameraPosition, modelMatrix[3].xyz);
@@ -150,13 +151,13 @@ export function createWaypointBeacons({
             : ''
         }
           float wide = max(1.0, length((modelViewMatrix * vec4(0.0, y, 0.0, 1.0)).xyz) / ${WIDEN_FROM.toFixed(1)});
-          vec4 mv = modelViewMatrix * vec4(position.x * wide, y, position.z * wide, 1.0); vD = length(mv.xyz);
+          vec4 mv = modelViewMatrix * vec4(position.x * wide, y, position.z * wide, 1.0); vD = length(mv.xyz); vEye = -mv.xyz;
           vAxis = distance(cameraPosition.xz, modelMatrix[3].xz); vAloft = cameraPosition.y - modelMatrix[3].y;
           gl_Position = projectionMatrix * mv; }`,
-          fragmentShader: /* glsl */ `uniform vec3 uCol; uniform float uTime, uNight; varying vec2 vUv; varying float vD, vAxis, vAloft;
+          fragmentShader: /* glsl */ `uniform vec3 uCol; uniform float uTime, uNight; varying vec2 vUv; varying float vD, vAxis, vAloft; varying vec3 vOut, vEye;
         void main(){ float a = pow(1.0 - vUv.y, 1.25) * (0.55 + 0.45 * sin(vUv.y * 16.0 - uTime * 2.6 + vUv.x * 6.283));
           a *= smoothstep(${glslFloat(look.near[0])}, ${glslFloat(look.near[1])}, vD) * smoothstep(${glslFloat(look.foot[0])}, ${glslFloat(look.foot[1])}, vAxis) * mix(1.0, ${glslFloat(look.farLeft)}, smoothstep(${glslFloat(look.far[0])}, ${glslFloat(look.far[1])}, vD)) * ${glslFloat(look.strength)} * (1.0 - ${glslFloat(look.night)} * uNight)${out.map(o => ` * ${o}`).join('')};
-          gl_FragColor = vec4(uCol * a, 1.0);
+${look.edge ? `          a *= mix(1.0, pow(abs(dot(normalize(vOut), normalize(vEye))), 1.6), ${glslFloat(look.edge)});\n` : ''}          gl_FragColor = vec4(uCol * a, 1.0);
           #include <tonemapping_fragment>
           #include <colorspace_fragment>
         }`,

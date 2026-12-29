@@ -7,6 +7,8 @@
  */
 import { roomsTold } from 'roamwright/geometry/premises/rooms-told.js';
 import { roundLoggia } from 'roamwright/geometry/premises/round-loggia.js';
+import { terrace } from '../around/ff-terrace.js';
+import { STUDIOS } from '../dress.js';
 
 const LEFT = Math.PI / 2,
   RIGHT = -LEFT,
@@ -39,7 +41,7 @@ const WALLS = {
           cut: 'x',
           at: [-17.7],
           parts: [
-            { name: 'store', doors: ['crossing'], use: [0.2, 0.8].map(along => ({ thing: 'steelShelves', against: 'back', along })) },
+            { name: 'store', doors: ['crossing'], use: 'supplyRoom' },
             { name: 'south1', doors: [{ to: 'corridorSouth', along: 0.3, wide: 1.1, sign: 31 }] },
           ],
         },
@@ -235,11 +237,12 @@ export default {
   outline: OUTLINE,
   cellars: 1,
   style: {
+    ...STUDIOS,
     floor: BARE,
     // white as everywhere in the house, and grey at the height of elbows, bags and rolled drawings
     wall: {
       ...{ surface: 'paint', colour: 0xe9e7df, wear: 0.25 },
-      dado: { high: 1.05, colour: 0xc9c8c1, wear: 0.8, line: { colour: 0x8d8f8e } },
+      dado: { high: 1.05, colour: 0xc9c8c1, wear: 0.25, line: { colour: 0x8d8f8e } },
       ...{ skirting: { colour: 0x3d3e40 }, casing: { colour: 0x33475c } },
     },
     ceiling: ROUGH,
@@ -254,7 +257,7 @@ export default {
     crown: { high: 0.5, out: 0.7, surface: 'metal', colour: 0x4b3b30, kind: 'eave' },
   },
   // red tiles, a hipped roof over each wing
-  roof: { kind: 'pitched', slope: 0.3, eave: 0.7, surface: 'pantiles', colour: 0xa4553c, parts: 'wings' },
+  roof: { kind: 'pitched', slope: 0.3, eave: 0.7, surface: 'pantiles', colour: 0xa4553c, parts: 'wings', gutter: true },
   fronts: [
     { near: [-29.3, 40], storeys: [1], windows: null }, // blind panels to the hill
     { near: [-14.6, 64.3], windows: null },
@@ -267,21 +270,21 @@ export default {
         WALLS,
         {
           north1: { use: 'pottery' },
-          north2: { use: 'store' },
+          north2: { use: 'supplyRoom' },
           north3: { use: 'workshop' },
-          north4: { use: 'workshop' },
+          north4: { use: 'modelShop' },
           film: { use: 'photoStudio', wall: { surface: 'paint', colour: 0x3a3a3c } },
-          cafe: { use: 'store', floor: BARE },
-          studio1: { use: 'paintingStudio' },
-          studio2: { use: 'paintingStudio' },
+          cafe: { use: 'supplyRoom', floor: BARE },
+          studio1: { use: 'sculptureStudio' },
+          studio2: { use: 'printShop' },
           studio3: { use: 'pottery' },
           south1: { use: 'photoStudio' },
           south2: { use: 'workshop' },
-          south3: { use: 'store' },
-          west: { use: 'workshop' },
+          south3: { use: 'supplyRoom' },
+          west: { use: 'modelShop' },
           east1: { use: 'computerRoom' },
           east2: { use: 'computerRoom' },
-          east3: { use: 'store' },
+          east3: { use: 'supplyRoom' },
           hall: { ...HALL, things: [...HUNG, PLANS, { thing: 'lockers', places: [[1.7, 11.5, Math.PI / 2]], across: 12, tiers: 2 }] },
         },
         { signs: 'FF-B' },
@@ -297,7 +300,19 @@ export default {
           north3: drawing,
           north4: seminar,
           film: { use: 'classroom' },
-          cafe: { sides: { hall: 'glass' } },
+          // a few steps up behind a low wall, as seen; its own door leads out to the terrace
+          cafe: {
+            sides: { hall: 'open' },
+            floor: TERRAZZO,
+            raised: {
+              area: [10.2, 9.9, 15.92, 21.6],
+              steps: [
+                { at: [10.2, 17.4], wide: 2 },
+                { at: [14.6, 21.6], wide: 1.6 },
+              ],
+            },
+            doors: [{ at: [15, 23.6], wide: 1.6, leaves: 2, look: { color: STEEL, panes: true }, name: 'terrace' }],
+          },
           studio1: drawing,
           studio2: drawing,
           studio3: { use: 'computerRoom' },
@@ -466,7 +481,7 @@ const SETTS = { surface: 'setts', colour: 0x6e6a66 },
   SLAB = { surface: 'render', colour: BEIGE },
   COLUMN = { broad: 0.42, surface: 'paint', colour: 0xded3bd };
 const loggia = roundLoggia(
-  { at: [1.3, 17.3], from: Math.PI, sweep: Math.PI / 2, pieces: 9, house: OUTLINE },
+  { at: [1.3, 17.3], from: Math.PI, sweep: Math.PI / 2, house: OUTLINE },
   {
     rings: [
       { outer: 8, y: 0, ...PAVED },
@@ -490,9 +505,13 @@ const loggia = roundLoggia(
 /** What stands outside it: the round loggia with a balcony in its midst and a roof on tall thin columns, its three rings of steps, the steps of the east door. */
 export const around = {
   ...loggia,
+  porches: [...loggia.porches, ...terrace.porches],
+  // zinc down the beige walls from the gutters, none of it under the round roof
+  services: { pipes: 13, boxes: 0.05, bare: [[1.3, 11], [-4, 17.3]], seed: 3 }, // prettier-ignore
   // the landing of the east door, which stands free of the lawn
   decks: [
     ...loggia.decks,
+    ...terrace.decks,
     {
       outline: [
         [46.6, 19.6],
@@ -526,6 +545,7 @@ export const around = {
       color: BLUE,
     },
     { thing: 'bench', places: [[-11.4, 13.4, 0]], y: -1.71 },
+    ...terrace.things,
   ],
 };
 
@@ -540,7 +560,9 @@ export const views = [
   { name: 'south', eye: [18, 3.6, 82], look: [-6, 7, 56] },
   { name: 'hall', eye: [-5.6, 1.7, 19], look: [6, 1.6, 17.5] },
   { name: 'balcony', eye: [0.2, 5.7, 7.6], look: [-9, 4.6, 14] },
-  { name: 'coffee house', eye: [15.2, 1.6, 9.4], look: [10.4, 1.1, 22] },
+  { name: 'coffee house', eye: [6.6, 1.6, 20.4], look: [13, 1.2, 14.6] },
+  { name: 'terrace', eye: [25.4, 1.8, 30], look: [15, 1.2, 40] },
+  { name: 'round roof', eye: [34, 1.4, 48], look: [20, 1.6, 34] },
   { name: 'pottery', eye: [8, -2.4, 4.4], look: [2, -3.2, -8] },
   { name: 'painting studio', eye: [2, 9.9, 4.4], look: [12, 9.1, -8] },
 ];
@@ -566,7 +588,7 @@ export const guessed = [
   'the walls between the rooms and what most of them are',
   'the door from the upper hall to the balcony',
   'how many columns, their height, how the roof of the loggia ends',
-  'the second roof of the map, on the south-east, is not made',
+  'that the coffee house opens on the round roof on the south-east, and what stands under it',
 ];
 /** Who is where at which hours of a working day in term: `{ storey, room, does, hours, people }`, `people` at the fullest; `outside` is what stands around the house. */
 export const life = [

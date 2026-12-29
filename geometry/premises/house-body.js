@@ -1,0 +1,113 @@
+/**
+ * The plan of a house nobody walks into, from what a map knows of it: its outline, its storeys and the kind of its fronts. It stands with its feet deep in a slope, may
+ * have cellars the slope leaves open, stretches of wall with a front of their own, and shut doors.
+ *
+ * ```js
+ * import { readBuilding } from 'roamwright/geometry/premises/building-plan.js';
+ * import { houseBody } from 'roamwright/geometry/premises/house-body.js';
+ *
+ * const looks = { flats: { windows: { every: 3.6, width: 1.5, sill: 0.9, head: 2.3 }, crown: { kind: 'parapet', high: 0.4 } } },
+ *   plan = houseBody({ points: [[0, 0], [0, 12], [30, 12], [30, 0]], storeys: [3, 3, 3], colour: 0xd8cfba, look: 'flats' }, { looks, groundAt: (x, z) => z * 0.05 });
+ * readBuilding(plan); // as `standClosedHouses` builds it
+ * ```
+ *
+ * @level part
+ * @need a closed house of today on its true outline, told in one row
+ * @module
+ */
+import { bentOutline } from '../../math/plane/curve.js';
+
+const FOOT = 5, // metres its walls go down under its lowest floor, unless told
+  LOW = 0.6, // where on a slope a floor lies that nobody has told, between the lowest corner of the house and the highest
+  AT_CORNER = 0.05, // metres within which a point is a corner of the outline
+  DOOR = { wide: 1.8, leaves: 2, barred: true };
+
+/**
+ * The height of a house's ground floor by the land under its corners.
+ *
+ * @param {number[][]} points Its outline, `[x, z]`. @param {(x: number, z: number) => number} groundAt The land.
+ * @returns {number} Metres.
+ */
+export function floorOnSlope(points, groundAt) {
+  const heights = points.map(([x, z]) => groundAt(x, z)),
+    [low, high] = [Math.min(...heights), Math.max(...heights)];
+  return low + (high - low) * LOW;
+}
+
+// A coat in the sun of a picture: lighter than the stone it was matched to, and a little warmer.
+const paler = colour =>
+  [16, 8, 0].reduce((all, at, i) => all | (Math.round(((colour >> at) & 255) * 0.86 + 255 * [0.14, 0.13, 0.11][i]) << at), 0);
+
+function middleOfLongest(outline) {
+  let best = { long: 0 };
+  outline.forEach(([bx, bz], i) => {
+    const [ax, az] = outline.at(i - 1),
+      long = Math.hypot(bx - ax, bz - az);
+    if (long > best.long) best = { long, at: [(ax + bx) / 2, (az + bz) / 2] };
+  });
+  return best.at;
+}
+
+// A stretch of its wall from one corner on to another, side by side, each as a row of a plan's `fronts`.
+function stretchOf({ from, to, look }, outline, looks, cellars) {
+  const [first, last] = [from, to].map(([x, z]) => outline.findIndex(([ox, oz]) => Math.hypot(ox - x, oz - z) < AT_CORNER)),
+    rows = [];
+  if (first < 0 || last < 0) throw new RangeError(`no corner of the house at ${first < 0 ? from : to}`);
+  const { windows, only, isBelow, ...words } = looks[look],
+    storeys = isBelow ? Array.from({ length: cellars }, (_, k) => k + 1) : only?.map(storey => cellars + 1 + storey);
+  for (let i = first; i !== last; i = (i + 1) % outline.length) {
+    const [a, b] = [outline[i], outline[(i + 1) % outline.length]],
+      near = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
+    rows.push({ near, ...words, windows: only ? null : windows });
+    if (storeys) rows.push({ near, storeys, windows });
+  }
+  return rows;
+}
+
+/**
+ * @param {object} house
+ * @param {number[][]} house.points Its outline in the world, `[x, z]`, metres. @param {string} [house.name='House'] What it is called.
+ * @param {number[]} house.storeys How high each is, from the lowest. @param {number} [house.cellars=0] How many of them lie under the ground floor: with windows, for a slope leaves them open.
+ * @param {number} house.colour Its walls. @param {object} [house.roof] As a plan's.
+ * @param {string} house.look Which of `looks` its fronts are of.
+ * @param {{ from: number[], to: number[], look: string }[]} [house.fronts=[]] Stretches of its wall, from one corner on to another in the order of its outline, that have a front of their own.
+ * @param {number} [house.bent] Metres between the points of its round walls, where its outline has too few.
+ * @param {number} [house.y] Its ground floor, metres; by the land under it (`floorOnSlope`) unless told.
+ * @param {number[][]} [house.doors] Where its shut doors are, in the world; one in the middle of its longest wall unless told.
+ * @param {object} o
+ * @param {Record<string, object>} o.looks The kinds of fronts there are, each as `front` of a plan has it, with `ground`, the front of the ground floor alone, if that is another. For a stretch
+ *   also: `only`, the storeys that have its windows, 0 the ground floor, and `isBelow`, whether they go on down into the cellars.
+ * @param {(x: number, z: number) => number} o.groundAt The land. @param {number} [o.foot=5] Metres its walls go down under its lowest floor.
+ * @returns {object} A plan for `readBuilding`.
+ */
+export function houseBody(
+  { points: told, name = 'House', storeys, cellars = 0, colour, roof, look, fronts = [], bent, y, doors },
+  { looks, groundAt, foot = FOOT },
+) {
+  const points = bent ? bentOutline(told, { spacing: bent, straight: 9, corner: 0.45 }) : told,
+    [x0, z0] = points[0],
+    here = ([x, z]) => [x - x0, z - z0],
+    outline = points.map(here),
+    { windows, wall, ground, ...front } = looks[look],
+    // a storey under the lowest, blind, for its feet in the slope
+    levels = [
+      { height: foot, front: null },
+      ...storeys.map((height, i) => ({
+        height,
+        ...(i < cellars && { front: { windows } }),
+        ...(i === cellars && ground && { front: ground }),
+      })),
+    ],
+    places = doors?.length ? doors.map(here) : [middleOfLongest(outline)];
+  return {
+    ...{ name, at: [x0, z0], y: y ?? floorOnSlope(told, groundAt), outline, cellars: cellars + 1, roof },
+    front: { ...front, windows, wall: { surface: 'render', wear: 0.12, ...wall, colour: paler(colour) } },
+    fronts: fronts.flatMap(({ from, to, ...stretch }) =>
+      stretchOf({ ...stretch, from: here(from), to: here(to) }, outline, looks, cellars),
+    ),
+    storeys: levels.map((level, i) => ({
+      ...level,
+      rooms: { name: 'rooms', ...(i === cellars + 1 && { doors: places.map(at => ({ ...DOOR, at })) }) },
+    })),
+  };
+}

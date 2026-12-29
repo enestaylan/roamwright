@@ -90,11 +90,12 @@ function lightDoors({ worldGroup: parent, camera, spaces }, plans, look) {
 /**
  * Stands them.
  *
- * @param {object} world What `createWorld` hands to its `build`: `worldGroup`, `spaces`, `camera`, `land`, `sky`, `visitor` and `workers` are read.
+ * @param {object} world What `createWorld` hands to its `build`: `worldGroup`, `spaces`, `camera`, `land`, `sky`, `visitor`, `workers` and `quality` are read.
  * @param {object} o
  * @param {object[]} o.plans Each as `readBuilding` takes it.
  * @param {object} [o.kit] More for `createWalkInKit`: `stuffs`, and other than here `through`, `dayWindow`, `sunBounce`, `dayLamp` ... Its `uniforms` are the land's, if that has any.
  * @param {object} [o.list] The world's own kinds of things. @param {object} [o.reach] As `createWalkInBuilding` takes it.
+ * @param {(hour: number) => number[]} [o.awake] The share of homes and of offices alight at an hour, as `awakeAt` (city-glass.js) gives it, which it is unless given: a place where one works late.
  * @param {object | false} [o.doorLights] The light that tells the doors one can go in by, on unless `false`: a `look` of its own for `createDoorLights`.
  * @param {number} [o.eye=1.7] How high the visitor's eye is over their feet, metres.
  * @returns {{ kit: ReturnType<typeof createWalkInKit>, buildings: ReturnType<typeof createWalkInBuilding>[], update: (seconds: number, bodies?: object[]) => void, floor: () => object | null, leave: () => boolean, isIn: () => boolean, dispose: () => void }} `update` once a frame, with
@@ -103,12 +104,13 @@ function lightDoors({ worldGroup: parent, camera, spaces }, plans, look) {
  *   says whether there was any to leave: Esc and the button of the world's page ask for it, for the world keeps this as `world.premises`. Whoever
  *   comes out, by a door or by `leave`, goes on in flight close over the ground, in a world whose visitor can fly.
  */
-export function standWorldPremises(world, { plans, kit: more = {}, list, reach, doorLights = {}, eye = 1.7 }) {
+export function standWorldPremises(world, { plans, kit: more = {}, list, reach, awake = awakeAt, doorLights = {}, eye = 1.7 }) {
   const { worldGroup: parent, spaces, camera, land, visitor } = world,
     mirrored = createMirroredSky(),
     kit = createWalkInKit({
       mirrored: mirrored.texture,
       workers: world.workers,
+      whole: world.quality?.getLevel?.().reach === Infinity,
       ...LIGHT,
       ...(land?.uniforms && { uniforms: land.uniforms }),
       ...more,
@@ -148,7 +150,7 @@ export function standWorldPremises(world, { plans, kit: more = {}, list, reach, 
     kit.glass.uDaylight.value = between(DAYLIGHT, day);
     kit.glass.uFacing.value = between(FACING, day);
     kit.glass.uHour.value = hour < SMALL_HOURS ? hour + 24 : hour;
-    kit.glass.uAwake.value = awakeAt(kit.glass.uHour.value);
+    kit.glass.uAwake.value = awake(kit.glass.uHour.value);
   }
   // whether a camera that is set down, with nobody walking, stands in a house: a view of a room
   function isSetIndoors() {
@@ -168,6 +170,7 @@ export function standWorldPremises(world, { plans, kit: more = {}, list, reach, 
     world.picture?.shade?.(corners);
     lightBy(world.sky);
     kit.update(seconds, light);
+    world.people?.lightRooms?.(kit.lampLight);
     camera.updateMatrixWorld();
     lights?.update?.(seconds, { night: kit.glass.uNight.value, isShown: !(visitor?.going?.() ? out.isIn() : isSetIndoors()) });
     if (!comesIn) for (const each of buildings) each.update(seconds, { camera, bodies });

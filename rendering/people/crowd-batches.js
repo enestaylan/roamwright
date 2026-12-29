@@ -38,6 +38,7 @@ import {
   sendPoseAppendPlan,
 } from './crowd-append.js';
 import { handSizeOf } from '../../geometry/people/figure-limbs.js';
+import { lightCrowdInRooms } from './crowd-room-light.js';
 import { onCardOnly } from '../gpu/textures.js';
 import { applyCrowdSkinning, flushCrowdBatch } from './crowd-skinning.js';
 import { buildFarCrowdBatches } from './crowd-far-batches.js';
@@ -108,6 +109,7 @@ const ownWays = (look, near, breadth) => ({
  * @param {((texture: THREE.Texture) => void) | null} [config.uploadTexture=null] Optional texture uploader for banded pose uploads.
  * @param {() => boolean} [config.warmWhile=() => false] Whether the frames drawn are unseen (a scene's curtain): `refreshWarm()` then draws
  *   the near stand-in for the shader compiler (`createCrowdWarmFigure`).
+ * @param {{ value: THREE.Color } | null} [config.roomLight=null] The light of the rooms those `inRoom` are in (crowd-room-light.js).
  * @param {boolean} [config.nearHeads=false] Whether the nearest are given heads of their own (crowd-heads.js), under which the bodies' plain ones are
  *   drawn in.
  * @param {number} [config.bandBytes] The most bytes of the pose texture sent to the graphics card in one step.
@@ -140,6 +142,7 @@ export function createCrowdBatches({
   bandBytes: defaultBandBytes = 4 << 20,
   warmWhile = () => false,
   nearHeads = false,
+  roomLight = null,
 }) {
   const pressForEveryone = () => (typeof farPress === 'function' ? farPress() : farPress);
   const massForEveryone = () => (typeof farMass === 'function' ? farMass() : farMass);
@@ -192,11 +195,13 @@ export function createCrowdBatches({
       (distant ? ':crowd-walk' : ':crowd-rig') +
       (depthOnly ? ':depth-first' : '') +
       (nearHeads && !walk ? ':near-heads' : '') +
-      (softHairline ? ':soft-hairline' : '');
+      (softHairline ? ':soft-hairline' : '') +
+      (roomLight && pass === 'colour' && !depthOnly ? ':in-rooms' : '');
     material.onBeforeCompile = (shader, r) => {
       compile.call(material, shader, r);
       const depth = pass !== 'colour' || depthOnly;
       applyCrowdSkinning(shader, { poseUniform: poseU, walk, depth, paletteOffset: CROWD_BONES * 3, softHairline });
+      if (roomLight && !depth) lightCrowdInRooms(shader, roomLight);
       if (nearHeads && !walk) drawHeadsIn(shader, { paletteOffset: CROWD_BONES * 3 });
     };
     return material;
