@@ -47,11 +47,19 @@ export function holdHeights(heightAt, known, { reach = 30 } = {}) {
     zs = spots.map(({ z }) => z),
     [x0, x1, z0, z1] = [Math.min(...xs) - reach, Math.max(...xs) + reach, Math.min(...zs) - reach, Math.max(...zs) + reach],
     rest = 0.25 / reach ** 2; // what the file's own height weighs against them
+  // for every square as wide as they reach, the spots felt in it
+  const columns = Math.ceil((x1 - x0) / reach),
+    felt = Array.from({ length: columns * Math.ceil((z1 - z0) / reach) }, () => []);
+  for (const spot of spots) {
+    const [column, row] = [Math.floor((spot.x - x0) / reach), Math.floor((spot.z - z0) / reach)];
+    for (const nextRow of [row - 1, row, row + 1])
+      for (const next of [column - 1, column, column + 1]) if (next >= 0 && next < columns) felt[nextRow * columns + next]?.push(spot);
+  }
   return (x, z) => {
     const y = heightAt(x, z);
     if (!(x > x0 && x < x1 && z > z0 && z < z1)) return y;
     let [sum, all] = [0, 0];
-    for (const spot of spots) {
+    for (const spot of felt[Math.floor((z - z0) / reach) * columns + Math.floor((x - x0) / reach)]) {
       const dx = spot.x - x,
         dz = spot.z - z,
         square = dx * dx + dz * dz;

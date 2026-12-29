@@ -21,6 +21,7 @@ import { HOUSES } from './data/houses.js';
 import { BEDS, LAWNS, PATHS, STEPS, WATERS } from './data/map.js';
 import { STREETS } from './data/worked.js';
 import { SLOPE_LEVELS } from './lojmans/slope-levels.js';
+import { STREET_LEVELS } from './lojmans/street-levels.js';
 import { NEAR_ROADS, roadSheet } from './outskirts.js';
 import { PADS } from './stops.js';
 
@@ -82,7 +83,7 @@ function fileHeight(x, z) {
  */
 export const bareLand = holdHeights(
   fileHeight,
-  SLOPE_LEVELS.map(({ line, y }) => ({ line: readMapLine(line), y })),
+  [...SLOPE_LEVELS, ...STREET_LEVELS].map(({ line, y }) => ({ line: readMapLine(line), y })),
   { reach: 40 },
 );
 
