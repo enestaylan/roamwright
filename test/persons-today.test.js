@@ -7,6 +7,7 @@ import { CUTS } from '../geometry/people/hair-cuts.js';
 import { TODAY_LOOKS } from '../geometry/people/looks-today.js';
 import { personOf } from '../geometry/people/person-of.js';
 import { TODAY_CUTS, personsOf, wornBy } from '../geometry/people/persons-today.js';
+import { youngToday } from '../geometry/people/young-today.js';
 
 const SEED = 481,
   named = name => TODAY_LOOKS.find(look => look.name === name);
@@ -67,4 +68,17 @@ test('people of another time keep the hair and beard of their look, and differ i
   assert.equal(persons.length, 4);
   assert.deepEqual([...new Set(persons.map(one => `${one.hairStyle} ${one.beard} ${one.has.length}`))], ['cropped full 0']);
   assert.equal(new Set(persons.map(one => one.faceSeed)).size, 4);
+});
+
+test('somebody young is told by what is their own, over what the young share', () => {
+  const she = youngToday({ seed: 3, fem: true, tall: 1.62, traits: { lips: 1.1 }, hairline: { peak: -5 } }),
+    he = youngToday({ seed: 4, tall: 1.8, traits: { full: 0.6 }, person: { weather: 0.1 } });
+  assert.equal(she.size, 0.9);
+  assert.ok(she.grip && she.leftGrip && he.grip && he.leftGrip, 'near by, their fingers bend');
+  assert.deepEqual(
+    [she.person.traits.lips, she.person.traits.hollow, she.person.hair.hairline.peak, she.person.hair.hairline.temples],
+    [1.1, 0, -5, -10],
+  );
+  assert.deepEqual(he.person, { eyeWhites: 0.8, weather: 0.1, traits: { full: 0.6 } });
+  assert.ok(![she, he].some(words => 'tall' in words || 'traits' in words || 'hairline' in words));
 });

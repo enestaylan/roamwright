@@ -44,6 +44,7 @@ import { createVehicleFleet } from './vehicle-fleet.js';
  * @param {object[]} [o.standing=[]] What stands parked, as `standingCars` gives it.
  * @param {(x: number, z: number) => number} o.heightAt How high the road lies, metres.
  * @param {number} [o.seed=0] The same seed gives the same traffic.
+ * @param {string[] | null} [o.plates=null] What their number plates say, one of them for each by its own number, at most nine letters, figures and spaces, with `?` a letter and `#` a figure drawn for each (`'12 ?? ###'`); else all is drawn.
  * @param {number} [o.reach=1] How far the vehicles' finer forms reach, in shares of the usual.
  * @param {import('../../runtime/kinds/kinds.js').KindList} [o.list] The world's own list of kinds, where a page has more than one world.
  * @param {THREE.Object3D} o.group Where it is added.
@@ -62,6 +63,7 @@ export function createLineRoad({
   standing = [],
   heightAt,
   seed = 0,
+  plates = null,
   reach = 1,
   list,
   group,
@@ -89,7 +91,7 @@ export function createLineRoad({
     view = null;
   const names = [...new Set([...traffic.names, ...standing.map(({ name }) => name)])],
     ready = orderVehicles(pool, { list, names }).then(async made => {
-      fleet = createVehicleFleet({ group, uniforms: glassUniforms, ...made, warm: first.draw });
+      fleet = createVehicleFleet({ group, uniforms: glassUniforms, ...made, plates, warm: first.draw });
       fleet.setReach(reach);
       await first.compiled(fleet.meshes[0]); // all of them are drawn with one material: the card has it ready before the first car comes
       view = createStreetTrafficView({ fleet, traffic, standing, heightAt, beams, seed });
