@@ -51,6 +51,30 @@ export function countryPatches({ seed, count, near, far, grounds }) {
   return Array.from({ length: count }, (_, i) => ({ seed: 4, ...grounds[i % grounds.length], points: patchAt(random, near, far) }));
 }
 
+// The stretches of roads that may lie within `CLEAR` metres of a place, filed by squares: a tree asks for those of its own square alone.
+const FILED = 40, // metres, the side of a square
+  CLEAR = 2; // metres kept free beside a road
+function stretchesNear(roads) {
+  const squares = new Map(),
+    keyOf = (i, j) => i * 65536 + j,
+    none = [];
+  for (const { line, width } of roads)
+    for (let i = 1; i < line.length; i++) {
+      const [[ax, az], [bx, bz]] = [line[i - 1], line[i]],
+        off = width / 2 + CLEAR,
+        stretch = { ax, az, dx: bx - ax, dz: bz - az, off },
+        [i0, i1] = [Math.min(ax, bx) - off, Math.max(ax, bx) + off].map(x => Math.floor(x / FILED)),
+        [j0, j1] = [Math.min(az, bz) - off, Math.max(az, bz) + off].map(z => Math.floor(z / FILED));
+      for (let a = i0; a <= i1; a++)
+        for (let b = j0; b <= j1; b++) {
+          const list = squares.get(keyOf(a, b));
+          if (list) list.push(stretch);
+          else squares.set(keyOf(a, b), [stretch]);
+        }
+    }
+  return (x, z) => squares.get(keyOf(Math.floor(x / FILED), Math.floor(z / FILED))) ?? none;
+}
+
 /**
  * @param {object} o
  * @param {number} o.seed @param {number} o.reach Metres from the origin, east and west, north and south, within which they stand.
@@ -88,14 +112,11 @@ export function countryTrees({ seed, reach, inside, planted = [], roads = [], li
     const [x, z] = [0, 1].map(() => (random() * 2 - 1) * reach);
     trees.push({ x, z, isPlanted: random() < 0.4, size: 0.35 + 0.4 * random() });
   }
-  const isOnRoad = (x, z) =>
-    roads.some(({ line, width }) =>
-      line.slice(1).some(([bx, bz], i) => {
-        const [ax, az] = line[i],
-          [dx, dz] = [bx - ax, bz - az],
-          t = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz || 1)));
-        return Math.hypot(x - ax - dx * t, z - az - dz * t) < width / 2 + 2;
-      }),
-    );
+  const byRoads = stretchesNear(roads),
+    isOnRoad = (x, z) =>
+      byRoads(x, z).some(({ ax, az, dx, dz, off }) => {
+        const t = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz || 1)));
+        return Math.hypot(x - ax - dx * t, z - az - dz * t) < off;
+      });
   return trees.filter(({ x, z }) => Math.max(Math.abs(x), Math.abs(z)) < reach && !inside(x, z) && !isOnRoad(x, z));
 }

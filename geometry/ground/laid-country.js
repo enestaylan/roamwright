@@ -156,7 +156,14 @@ export function layCountry({
     ],
     all = last < Infinity ? [...listed.filter(isNear), ...listed.filter(tile => !isNear(tile))] : listed;
   return {
-    ...{ heightAt: from('heightAt'), surfaceAt: from('surfaceAt'), areaAt: from('areaAt'), worked, solids: ground.solids },
+    ...{
+      heightAt: from('heightAt'),
+      bareAt: from('bareAt'),
+      surfaceAt: from('surfaceAt'),
+      areaAt: from('areaAt'),
+      worked,
+      solids: ground.solids,
+    },
     ...{ pools, half, whole: coarse?.half ?? half },
     tiles: all.map(({ box }) => box),
     first: last < Infinity ? listed.filter(isNear).length : all.length,
@@ -194,36 +201,68 @@ export function landJobs(options) {
 }
 
 /**
- * Has workers begin to build all tiles of a land; `takeLandTiles` waits for them.
+ * Has workers begin to build all tiles of a land; `takeLandTiles` waits for them. A worker is given the next share when it has built one, so that none waits behind another's work.
  *
  * @param {object} pool A `createPool` whose workers do {@link landJobs}.
- * @param {number} [workers=6] For how many workers the work is shared out.
- * @param {boolean} [isLater=false] Whether the tiles are meant that `round.later` puts off, and not the others.
- * @returns {Promise<object[] | null>[]} A share of the tiles each, null for one that no worker could build.
+ * @param {number} [workers] For how many workers the work is shared out; all but one of the pool's unless given.
+ * @param {boolean} [isLater=false] Whether the tiles are meant that `round.later` puts off, and not the others: these go to one worker after another, for by then others wait for the
+ *   workers too.
+ * @returns {{ of: number, isLater: boolean, takeLast: () => number | null, listen: (hear: (share: number, built: object[] | null) => void) => void }} `takeLast` takes the last share that no
+ *   worker has yet; `listen` hears of each that one has built, null where it could not.
  */
-export function beginLandTiles(pool, workers = 6, isLater = false) {
-  const of = isLater ? workers : workers * SHARES;
-  return Array.from({ length: of }, (_, share) => pool.run(TILES, { share, of, isLater }).catch(() => null));
+export function beginLandTiles(pool, workers = Math.max(1, (pool.mostWorkers?.() ?? 7) - 1), isLater = false) {
+  const of = workers * SHARES,
+    came = [];
+  let [next, end, hears] = [0, of, null];
+  const tell = (share, built) => (hears ? hears(share, built) : came.push([share, built]));
+  function give() {
+    if (next >= end) return;
+    const share = next++;
+    pool.run(TILES, { share, of, isLater }).then(
+      built => (give(), tell(share, built)),
+      () => (give(), tell(share, null)),
+    );
+  }
+  for (let k = isLater ? 1 : workers; k > 0; k--) give();
+  return {
+    ...{ of, isLater },
+    takeLast: () => (next < end ? --end : null),
+    listen(hear) {
+      hears = hear;
+      for (const each of came.splice(0)) hear(...each);
+    },
+  };
 }
 
 /**
- * Takes the tiles as they come, and builds here what no worker could.
+ * Takes the tiles as they come, and builds here what no worker could, and meanwhile what none has begun.
  *
- * @param {Promise<object[] | null>[]} shares What {@link beginLandTiles} gave.
+ * @param {ReturnType<typeof beginLandTiles>} work
  * @param {(faces: object) => void} take Given each tile, as `cityMesh` takes it.
  * @param {ReturnType<typeof layCountry>} country The page's own of the same options.
- * @param {boolean} [isLater=false] As {@link beginLandTiles} was told.
+ * @param {() => Promise<void>} [breathe] Waited for between two tiles that are built here.
  * @returns {Promise<void>} When all have come.
  */
-export async function takeLandTiles(shares, take, country, isLater = false) {
-  await Promise.all(
-    shares.map(async (work, share) => {
-      const built = await work;
-      if (built) return built.forEach(take);
-      for (const i of indicesOf(country, { share, of: shares.length, isLater })) {
-        const faces = country.buildTile(i);
-        if (faces.faces) take(faces);
-      }
-    }),
-  );
+export async function takeLandTiles(work, take, country, breathe = async () => {}) {
+  const { of, isLater } = work;
+  async function buildHere(share) {
+    for (const i of indicesOf(country, { share, of, isLater })) {
+      const faces = country.buildTile(i);
+      if (faces.faces) take(faces);
+      await breathe();
+    }
+  }
+  let missing = of;
+  await new Promise((keep, refuse) => {
+    const come = () => --missing || keep();
+    work.listen((share, built) => {
+      if (!built) return buildHere(share).then(come, refuse);
+      built.forEach(take);
+      come();
+    });
+    // while the first ones are waited for the page has nothing else to do
+    (async () => {
+      for (let share; !isLater && (share = work.takeLast()) !== null; come()) await buildHere(share);
+    })().catch(refuse);
+  });
 }

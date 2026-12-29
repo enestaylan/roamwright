@@ -104,14 +104,14 @@ export async function createLaidLand({
       await breathe();
     }
   }
-  if (started) await takeLandTiles(started, lay, laid);
+  if (started) await takeLandTiles(started, lay, laid, breathe);
   else await layHere(0, laid.first);
   // the far country comes while one already looks about
   const isPutOff = laid.first < laid.tiles.length,
     farther = !isPutOff
       ? Promise.resolve()
       : started
-        ? takeLandTiles(beginLandTiles(builders, undefined, true), faces => !isGone && lay(faces), laid, true)
+        ? takeLandTiles(beginLandTiles(builders, undefined, true), faces => !isGone && lay(faces), laid, breathe)
         : layHere(laid.first, laid.tiles.length);
   const { half, whole, worked, pools } = laid;
   const waves =
@@ -130,7 +130,15 @@ export async function createLaidLand({
     ...{ mesh, water, pools, uniforms, roads, seaLevel, farther },
     // the grass a world grows on it by itself: only where grass is laid
     ...(cover && { cover: () => cover, growsAt: (x, z) => laid.surfaceAt(x, z) === 'grass' }),
-    ...{ groundAt: laid.heightAt, surfaceAt: laid.surfaceAt, areaAt: laid.areaAt, solids: laid.solids, strikes: water.strikes },
+    map: { ground: laid.bareAt }, // a relief of a kilometre shows no kerb
+    ...{
+      bareAt: laid.bareAt,
+      groundAt: laid.heightAt,
+      surfaceAt: laid.surfaceAt,
+      areaAt: laid.areaAt,
+      solids: laid.solids,
+      strikes: water.strikes,
+    },
     ...{ size: whole * 2, bound: bound ?? Math.round(half * 2 * BOUND) },
     // the hour and the weather, where the world has a sky
     update(elapsed, air) {

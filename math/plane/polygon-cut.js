@@ -110,6 +110,22 @@ export function convexParts(points) {
   return parts;
 }
 
+// On which side of the line through a and b a piece lies whole: 1 left, -1 right, 0 where the line cuts it.
+function sideOf(piece, a, b) {
+  const [ax, az] = a,
+    [dx, dz] = [b[0] - ax, b[1] - az],
+    hair = SAME * (Math.hypot(dx, dz) || 1);
+  let [isLeft, isRight] = [true, true];
+  for (let i = 0; i < piece.length; i++) {
+    const p = piece[i],
+      off = dz * (p[0] - ax) - dx * (p[1] - az);
+    if (off < -hair) isLeft = false;
+    else if (off > hair) isRight = false;
+    if (!isLeft && !isRight) return 0;
+  }
+  return isLeft ? 1 : -1;
+}
+
 /**
  * What of a convex outline lies on either side of a line.
  *
@@ -121,11 +137,11 @@ export function convexParts(points) {
  */
 export function splitByLine(piece, a, b) {
   const long = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1,
-    off = piece.map(p => cross(a, b, p) / long),
+    side = sideOf(piece, a, b);
+  if (side) return side > 0 ? { left: piece, right: null } : { left: null, right: piece };
+  const off = piece.map(p => cross(a, b, p) / long),
     left = [],
     right = [];
-  if (off.every(d => d >= -SAME)) return { left: piece, right: null };
-  if (off.every(d => d <= SAME)) return { left: null, right: piece };
   for (let i = 0; i < piece.length; i++) {
     const k = (i + 1) % piece.length,
       [d, e] = [off[i], off[k]];
@@ -150,6 +166,8 @@ export function splitByLine(piece, a, b) {
  * @returns {{ inside: number[][] | null, outside: number[][][] }} Convex pieces that together are the whole.
  */
 export function cutBy(piece, by) {
+  // most of what is asked about lies wholly beside it
+  for (let i = 0; i < by.length; i++) if (sideOf(piece, by[i], by[(i + 1) % by.length]) < 0) return { inside: null, outside: [piece] };
   const outside = [];
   let inside = piece;
   for (let i = 0; i < by.length && inside; i++) {
@@ -188,14 +206,16 @@ export function clipTo(points, by) {
   return left.length > 2 && Math.abs(polygonArea(left)) > HAIR ? cleanOutline(left) : [];
 }
 
+const MIDDLE = 0.4871; // of a square, where its row is crossed: beside the round numbers that corners like to lie on
+
 /**
  * What closed lines go round, asked square by square, and cut only where it is asked for: a net of roads of a whole town costs no more than what one looks at.
  *
  * @param {number[][][]} loops Closed lines that do not cross; what is covered lies to the left of each, so that a hole runs the other way round.
  * @param {number} [size=8] The side of a square, metres.
- * @returns {{ size: number, partsAt: (k: number, j: number) => number[][][], runs: () => Generator<number[]> }} `partsAt` the convex pieces covered of the square that begins at
+ * @returns {{ size: number, isAt: (x: number, z: number) => boolean, partsAt: (k: number, j: number) => number[][][], runs: () => Generator<number[]> }} `partsAt` the convex pieces covered of the square that begins at
  *   `k * size`, `j * size`; `runs` goes through `[k, end, j]`, the squares that are covered in part or whole, side by side up to `end`, which is no more one of them, and
- *   `[k, end, j, true]` where they are covered whole.
+ *   `[k, end, j, true]` where they are covered whole; `isAt` says of a place whether it is covered, without cutting anything.
  */
 export function squaresWithin(loops, size = 8) {
   const squares = new Map(), // the stretches of the lines in each
@@ -211,15 +231,43 @@ export function squaresWithin(loops, size = 8) {
         for (let k = Math.floor(a[0] / size); k <= Math.floor(b[0] / size); k++) push(squares, keyOf(k, j), stretch);
       }
     });
+  // where the lines cross the middle of a row, one after another: whether a place of it is covered is told by how many lie before it
+  const crossed = new Map();
+  function crossings(j) {
+    let list = crossed.get(j);
+    if (list) return list;
+    const z = (j + MIDDLE) * size;
+    list = [];
+    for (const { a, b } of rows.get(j) ?? []) if (a[1] > z !== b[1] > z) list.push(a[0] + ((b[0] - a[0]) * (z - a[1])) / (b[1] - a[1]));
+    crossed.set(
+      j,
+      list.sort((p, q) => p - q),
+    );
+    return list;
+  }
   const isIn = (x, z) => {
-      let is = false;
-      for (const { a, b } of rows.get(Math.floor(z / size)) ?? [])
-        if (a[1] > z !== b[1] > z && x < a[0] + ((b[0] - a[0]) * (z - a[1])) / (b[1] - a[1])) is = !is;
+      const [k, j] = [Math.floor(x / size), Math.floor(z / size)],
+        list = crossings(j),
+        middle = (j + MIDDLE) * size;
+      let [low, high] = [0, list.length];
+      while (low < high) {
+        const half = (low + high) >> 1;
+        if (list[half] <= x) low = half + 1;
+        else high = half;
+      }
+      let is = low % 2 === 1;
+      // and from the middle of the row to the place itself only the lines of its own square lie
+      for (const one of squares.get(keyOf(k, j)) ?? [])
+        if (one.a[0] <= x && one.b[0] > x) {
+          const on = heightOn(one, x);
+          if (on > middle !== on > z) is = !is;
+        }
       return is;
     },
     isWhole = (k, j) => isIn((k + 0.5) * size, (j + 0.5) * size);
   return {
     size,
+    isAt: isIn,
     partsAt(k, j) {
       const [x0, x1, z0, z1] = [k * size, (k + 1) * size, j * size, (j + 1) * size],
         here = squares.get(keyOf(k, j));

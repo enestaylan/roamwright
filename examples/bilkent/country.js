@@ -37,7 +37,9 @@ export const isBeyond = point => isOut(point);
 export const countryAreas = () => [...patches, ...cityAreas()];
 
 /** @returns {object[]} Trees that stand out there, as `countryTrees` gives them: in the planted plots, along the avenue, and here and there one alone. */
-export const treesAround = () => {
+let around = null;
+export const treesAround = () => (around ??= standAround());
+function standAround() {
   const outlines = [...HOUSES.map(({ line }) => readMapLine(line)), ...PLAIN.map(({ points }) => points)].map(points => ({
     points,
     x: points[0][0],
@@ -50,7 +52,7 @@ export const treesAround = () => {
     inside: (x, z) =>
       !isOut([x, z], 10) || outlines.some(house => Math.hypot(x - house.x, z - house.z) < house.long && insidePolygon(house.points, x, z)),
   });
-};
+}
 
 // Quarters of flats on the rises about: the middle of each, how far it spreads, how many blocks, of how many storeys.
 const QUARTERS = [

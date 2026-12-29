@@ -109,7 +109,7 @@ export function plantCampus({ worldGroup: parent, camera, land, spaces, workers,
   leafCardTexture();
   const leaves = plantTexturesPainted();
   return standPlaceTrees(
-    { heightAt: land.groundAt, trees: [], tiles: [{ index: 0 }], treesOf: async () => (await leaves, treePlaces(isOpen, seed)) },
+    { heightAt: land.bareAt, trees: [], tiles: [{ index: 0 }], treesOf: async () => (await leaves, treePlaces(isOpen, seed)) },
     {
       ...{ parent, camera, seed, crowns: spaces.crowns },
       kinds: GROWN.map(({ tree, form, greens }) => grownTreeKind(workers, tree, { form, seed, ...(greens && { greens }) })),

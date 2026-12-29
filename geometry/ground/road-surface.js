@@ -40,7 +40,9 @@ const CELL = 4, // metres, of the squares in which stretches are filed
   LONGEST = 16, // metres of a kerb's piece on a straight
   TURN = 0.075, // radians from one to the next
   ISLAND = 2.5, // square metres: a smaller one is no island
-  UNDER = 0.4; // metres a road reaches on under its kerb
+  UNDER = 0.4, // metres a road reaches on under its kerb
+  NEAR = { sag: 0.004, turn: TURN }, // how far a kerb's pieces lie off its bend, metres, and how much one turns from the last, radians
+  AFAR = { sag: 0.012, turn: 0.14 }; // and where one only comes by
 
 /**
  * The radius of the corner a road makes with another; between two the lesser holds.
@@ -476,25 +478,69 @@ const through = (a, b, c, d, t) =>
         2,
   );
 
+// The same closed line with no more points than its bends ask for: a straight whose points stagger by a hair is one piece.
+function thinned(line, isFine) {
+  const count = line.length,
+    at = i => line[i % count],
+    wayOf = (a, b) => Math.atan2(b[1] - a[1], b[0] - a[0]),
+    out = [];
+  for (let i = 0, next; i < count; i = next) {
+    const from = at(i),
+      first = wayOf(from, at(i + 1)),
+      { sag, turn } = isFine(...from) ? NEAR : AFAR;
+    out.push(from);
+    next = i + 1;
+    for (let k = i + 2; k <= count; k++) {
+      const to = at(k),
+        [dx, dz] = [to[0] - from[0], to[1] - from[1]],
+        long = Math.hypot(dx, dz),
+        bent = wayOf(at(k - 1), to) - first;
+      if (long > LONGEST || Math.abs(Math.atan2(Math.sin(bent), Math.cos(bent))) > turn) break;
+      let isStraight = true;
+      for (let n = i + 1; n < k && isStraight; n++)
+        isStraight = Math.abs((at(n)[0] - from[0]) * dz - (at(n)[1] - from[1]) * dx) < sag * long;
+      if (!isStraight) break;
+      next = k;
+    }
+  }
+  return out;
+}
+
 /**
  * @typedef {object} SurfaceRoad
  * @property {number[][]} line `[x, z]` or `[x, y, z]`, already bent as it is driven (`smoothRoads`). @property {number} [width=6] Metres.
  * @property {number} [corner] The radius where it meets another (`cornerOf`). @property {boolean} [isOneWay]
  */
 
+const lotsRound = (told, lotRound) =>
+    told.map(points => {
+      const outline = polygonArea(points) > 0 ? points : [...points].reverse();
+      return lotRound ? roundCorners(outline, { radius: () => lotRound, closed: true }).points : outline;
+    }),
+  areasOf = (roads, lots) => [
+    ...lots.map((points, lot) => ({ points, lot })),
+    ...roads.map(({ line, width = 6 }, road) => ({ line: line.map(point => [point[0], point.at(-1)]), width: width + 2 * UNDER, road })),
+  ];
+
+/**
+ * The `areas` of {@link roadSurface} alone, for a place that has its kerbs written down: these cost next to nothing.
+ *
+ * @param {{ roads: SurfaceRoad[], lots?: number[][][], lotRound?: number }} o As `roadSurface` takes them.
+ * @returns {object[]}
+ */
+export const roadAreas = ({ roads, lots = [], lotRound = 1.5 }) => areasOf(roads, lotsRound(lots, lotRound));
+
 /**
  * @param {object} o
  * @param {SurfaceRoad[]} o.roads
  * @param {number[][][]} [o.lots=[]] Yards and car parks, as outlines.
  * @param {number} [o.lotCorner=4] The radius of the corner between a yard and a road, metres. @param {number} [o.lotRound=1.5] That of a yard's own corners.
+ * @param {(x: number, z: number) => boolean} [o.isFine] Where its kerbs are looked at closely: elsewhere their bends are cut in fewer pieces. Everywhere unless given.
  * @returns {{ areas: object[], kerbs: number[][][] }} `areas`: `{ points, lot }` of a yard and `{ line, width, road }` of a road, the number of its row; they reach out under the kerb, to be
  *   held within `kerbs` (`layGround` does so), which are closed lines with what is covered to their left, and give what fills the corners.
  */
-export function roadSurface({ roads, lots: told = [], lotCorner = 4, lotRound = 1.5 }) {
-  const lots = told.map(points => {
-      const outline = polygonArea(points) > 0 ? points : [...points].reverse();
-      return lotRound ? roundCorners(outline, { radius: () => lotRound, closed: true }).points : outline;
-    }),
+export function roadSurface({ roads, lots: told = [], lotCorner = 4, lotRound = 1.5, isFine = () => true }) {
+  const lots = lotsRound(told, lotRound),
     chains = chainsOf(roads),
     cuts = cutEnds(chains, stretchesOf(chains, roads, [], lotCorner), lots),
     butts = new Map();
@@ -516,13 +562,11 @@ export function roadSurface({ roads, lots: told = [], lotCorner = 4, lotRound = 
     );
   });
   return {
-    areas: [
-      ...lots.map((points, lot) => ({ points, lot })),
-      ...roads.map(({ line, width = 6 }, road) => ({ line: line.map(point => [point[0], point.at(-1)]), width: width + 2 * UNDER, road })),
-    ],
+    areas: areasOf(roads, lots),
     kerbs: edgesOf(fieldOf(stretches, butts, lots), rays)
       .map(eased)
-      .filter(Boolean),
+      .filter(Boolean)
+      .map(line => thinned(line, isFine)),
   };
 }
 
@@ -535,6 +579,5 @@ const SQUARE = 4; // metres, of the squares in which they are cut
  * @returns {(x: number, z: number) => boolean}
  */
 export function coveredBy(kerbs) {
-  const { partsAt } = squaresWithin(kerbs, SQUARE);
-  return (x, z) => partsAt(Math.floor(x / SQUARE), Math.floor(z / SQUARE)).some(part => insidePolygon(part, x, z));
+  return squaresWithin(kerbs, SQUARE).isAt;
 }

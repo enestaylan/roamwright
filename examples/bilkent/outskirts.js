@@ -6,13 +6,15 @@
  * kerbs and graded roads, add its outline to {@link FINE}.
  * @module
  */
-import { coveredBy, roadSurface } from 'roamwright/geometry/ground/road-surface.js';
+import { coveredBy, roadAreas, roadSurface } from 'roamwright/geometry/ground/road-surface.js';
 import { smoothRoads } from 'roamwright/geometry/ground/smooth-roads.js';
 import { readMapLine } from 'roamwright/geometry/maps/map-features.js';
+import { readPackedLines } from 'roamwright/math/plane/packed-lines.js';
 import { insidePolygon } from 'roamwright/math/plane/polygon.js';
 import { CITY_PARKING, CITY_ROADS, CITY_WOODS, LAKES, PITCHES, SWIMMING, TRACKS } from './data/beyond.js';
 import { PARKING, ROADS } from './data/map.js';
 import { CAMPUS_HOUSES, CITY_HOUSES } from './data/plain-houses.js';
+import { KERBS } from './data/worked.js';
 
 /** Houses, car parks and roads of the map that something else builds: the number of each. */
 export const MADE = new Set([]);
@@ -20,6 +22,8 @@ export const MADE = new Set([]);
 /** Outlines, `x,z x,z ...`, in which the roads are laid as finely as the campus's own. */
 export const FINE = [];
 
+const SEEN = 470, // metres from the square, within which one walks beside the kerbs
+  SOUTH = 320; // and so much farther to the south
 const fine = FINE.map(readMapLine),
   // those that the campus's own roads run into, too: no kerb goes across their mouths
   met = new Set([
@@ -36,19 +40,23 @@ export const NEAR_ROADS = [...ROADS, ...CITY_ROADS.filter(({ way, line }) => !MA
 /** The same as they are driven, bent and not cornered: rows as {@link NEAR_ROADS}, `line` as `[x, z]` points. */
 export const ROUND_ROADS = smoothRoads(NEAR_ROADS.map(({ line, ...row }) => ({ ...row, line: readMapLine(line) })));
 
+const SHEET = { roads: ROUND_ROADS, lots: PARKING.map(line => readMapLine(line)) };
 let sheet = null;
 /**
  * Roads and car parks as the one sheet of asphalt they are, with one kerb round it.
  *
- * @returns {{ areas: object[], kerbs: number[][][], isOnRoad: (x: number, z: number) => boolean }} As `roadSurface` gives them, and whether a place lies on it: worked out once, when it is first asked for.
+ * @returns {{ areas: object[], kerbs: number[][][], isOnRoad: (x: number, z: number) => boolean }} As `roadSurface` gives them, and whether a place lies on it. The kerbs are written down (`worked.js`).
  */
 export function roadSheet() {
   if (!sheet) {
-    const { areas, kerbs } = roadSurface({ roads: ROUND_ROADS, lots: PARKING.map(line => readMapLine(line)) });
-    sheet = { areas, kerbs, isOnRoad: coveredBy(kerbs) };
+    const kerbs = readPackedLines(KERBS);
+    sheet = { areas: roadAreas(SHEET), kerbs, isOnRoad: coveredBy(kerbs) };
   }
   return sheet;
 }
+/** @returns {number[][][]} The kerbs worked out anew, which takes a second: for `worked.js`. */
+export const workKerbs = () => roadSurface({ ...SHEET, isFine: (x, z) => Math.abs(x) < SEEN && z > -SEEN && z < SEEN + SOUTH }).kerbs;
+
 /** The others, `line` read: strips of asphalt on the land. */
 export const FAR_ROADS = cityRoads.filter(road => !isFine(road));
 

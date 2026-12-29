@@ -12,6 +12,7 @@ import { readMapLine } from 'roamwright/geometry/maps/map-features.js';
 import { insidePolygon, polygonArea } from 'roamwright/math/plane/polygon.js';
 import { HOUSES } from './data/houses.js';
 import { BEDS, PARKING, ROADS } from './data/map.js';
+import { BAYS_FIT } from './data/worked.js';
 import { ROUND_ROADS, roadSheet } from './outskirts.js';
 
 const HEART = [-30, 60],
@@ -32,17 +33,33 @@ const legsIn = (line, points) =>
     return [0.25, 0.5, 0.75].some(share => insidePolygon(points, ax + (bx - ax) * share, az + (bz - az) * share));
   });
 
-const lots = PARKING.map(readMapLine)
-  .filter(points => points.some(point => isNear(point)))
-  .map(points => {
-    const aisles = roads.filter(({ isLane, line }) => isLane && legsIn(line, points)),
-      others = roads.filter(
-        road => !aisles.includes(road) && road.line.some(([x, z]) => Math.hypot(x - points[0][0], z - points[0][1]) < 160),
-      ),
-      isFree = (x, z) =>
-        !others.some(({ line, width }) => lineDistance(line, x, z) < width / 2) && !blocks.some(block => insidePolygon(block, x, z));
-    return carPark({ points, aisles, isFree, rise: -KERB });
-  });
+// what a lot may reach under, or a road beside it
+const spanOf = (points, axis) => [Math.min(...points.map(point => point[axis])), Math.max(...points.map(point => point[axis]))],
+  isBy = (points, { line, width = 0 }) =>
+    [0, 1].every(axis => {
+      const [[a, b], [c, d]] = [spanOf(points, axis), spanOf(line, axis)];
+      return a < d + width / 2 && c - width / 2 < b;
+    }),
+  blocksBy = points => blocks.filter(line => isBy(points, { line }));
+
+const fitting = BAYS_FIT.split(' '); // which bays of each lot have room, by `worked.js`
+const layLots = isAnew =>
+  PARKING.map(readMapLine)
+    .filter(points => points.some(point => isNear(point)))
+    .map((points, i) => {
+      const aisles = roads.filter(({ isLane, line }) => isLane && legsIn(line, points)),
+        others = roads.filter(road => !aisles.includes(road) && isBy(points, road)),
+        near = blocksBy(points),
+        isFree = (x, z) =>
+          !near.some(block => insidePolygon(block, x, z)) && !others.some(({ line, width }) => lineDistance(line, x, z) < width / 2);
+      return carPark({ points, aisles, isFree, rise: -KERB, fits: isAnew ? null : fitting[i] });
+    });
+const lots = layLots(false);
+/** @returns {string} Which bays of each car park have room, worked out anew: for `worked.js`. */
+export const workBays = () =>
+  layLots(true)
+    .map(({ fits }) => fits)
+    .join(' ');
 
 const isAsphalt = (x, z) => roadSheet().isOnRoad(x, z),
   CAR = [2.2, 0.9]; // half as long and as wide as one, metres

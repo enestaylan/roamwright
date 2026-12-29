@@ -25,6 +25,7 @@ import { insidePolygon } from '../../math/plane/polygon.js';
 import { createPlanarReflection } from '../mirrors/planar-reflection.js';
 
 const CELL = 3, // metres a side of the squares the mirror asks whether the water shows in
+  ACROSS = 40, // and of these at most so many side by side, whatever a lake measures: they are gone through in every picture
   BENT = 0.05, // the most of the picture's breadth that waves bend a look-up by
   FADES = 0.7; // of the reach, from where on it gives way to the sky alone
 
@@ -33,10 +34,11 @@ function squaresOf(points) {
   const cells = [],
     [x0, x1] = [Math.min(...points.map(p => p[0])), Math.max(...points.map(p => p[0]))],
     [z0, z1] = [Math.min(...points.map(p => p[1])), Math.max(...points.map(p => p[1]))],
-    lies = (x, z) => [-0.5, 0, 0.5].some(a => [-0.5, 0, 0.5].some(b => insidePolygon(points, x + a * CELL, z + b * CELL)));
-  for (let x = x0 + CELL / 2; x < x1 + CELL / 2; x += CELL)
-    for (let z = z0 + CELL / 2; z < z1 + CELL / 2; z += CELL) if (lies(x, z)) cells.push(x, z);
-  return { x0, x1, z0, z1, cells };
+    cell = Math.max(CELL, Math.max(x1 - x0, z1 - z0) / ACROSS),
+    lies = (x, z) => [-0.5, 0, 0.5].some(a => [-0.5, 0, 0.5].some(b => insidePolygon(points, x + a * cell, z + b * cell)));
+  for (let x = x0 + cell / 2; x < x1 + cell / 2; x += cell)
+    for (let z = z0 + cell / 2; z < z1 + cell / 2; z += cell) if (lies(x, z)) cells.push(x, z);
+  return { x0, x1, z0, z1, cells: Float32Array.from(cells), cell };
 }
 
 /**
@@ -53,7 +55,6 @@ function squaresOf(points) {
 export function createBasinMirror({ renderer, scene, camera, basins, material, reach = 60, scale = 0.5, widest = 1100 }) {
   const uniforms = material.userData.uniforms,
     sheets = basins.flatMap(({ water }) => (water ? [{ y: water.y, ...squaresOf(water.points) }] : [])),
-    cells = sheets.flatMap(each => [...each.cells]), // the pass asks for them once, for whichever sheet it is laid on
     size = new THREE.Vector2();
   const pass = createPlanarReflection({
     ...{ renderer, scene, camera, scale, cellSize: CELL },
@@ -61,7 +62,6 @@ export function createBasinMirror({ renderer, scene, camera, basins, material, r
       renderer.getDrawingBufferSize(size);
       return size.multiplyScalar(Math.min(1, widest / (size.x * scale))).toArray();
     },
-    waterCells: () => cells,
     hideMaterials: [material],
     bendAt: away => BENT / 0.1 / (1 + away * 0.05),
     smear: 0.02,
@@ -76,7 +76,7 @@ export function createBasinMirror({ renderer, scene, camera, basins, material, r
         if (away < off) [sheet, off] = [each, away];
       }
       if (!sheet) uniforms.uReflOn.value = 0;
-      else pass.renderPlane(uniforms, sheet.y, sstep(reach, reach * FADES, off), false, frame);
+      else pass.renderPlane(uniforms, sheet.y, sstep(reach, reach * FADES, off), false, frame, sheet);
     },
     size: pass.sizeMirror,
     dispose: () => pass.dispose(),

@@ -29,7 +29,9 @@ import { beamOutline, beamsAlong, buildBeam, buildStep } from './area-edges.js';
 import { layFlight } from './outdoor-flight.js';
 import { layRamp } from './outdoor-ramp.js';
 
-const FILED = 8, // metres, of the squares the areas are filed in
+const LONG = 24, // metres that one part of an edge goes on at the most
+  MOST = 40, // and pieces of its line in it
+  FILED = 8, // metres, of the squares the areas are filed in
   STANDS = 0.02, // metres under which a rim is walked over, and a step between two areas left open
   BESIDE = 0.01, // metres off a pit at which the ground beside it is asked for
   SLOPE = 0.5, // metres either side at which the lie of the ground is read
@@ -140,6 +142,9 @@ export function layGround({
     beds = new Map(), // and where a rim lies flush in it, and no ground under that
     lines = new Map(); // of each area: the lines of its edge
   let filed = 0;
+  const side = Math.round(tile / cell) * cell,
+    tileX = x => Math.floor((x - rect.x0) / side),
+    tileZ = z => Math.floor((z - rect.z0) / side);
   function file(into, part, row) {
     const box = boxOf(part),
       piece = { ...row, part, box, order: filed++ };
@@ -153,17 +158,32 @@ export function layGround({
   }
   function at(from, x, z, isMeant = null) {
     const list = from.get(keyOf(Math.floor(x / FILED), Math.floor(z / FILED)));
-    if (list) for (let i = list.length - 1; i >= 0; i--) if ((!isMeant || isMeant(list[i])) && inConvex(list[i].part, x, z)) return list[i];
+    if (!list) return null;
+    for (let i = list.length - 1; i >= 0; i--) {
+      const { box, part } = list[i];
+      if (x < box.x0 || x > box.x1 || z < box.z0 || z > box.z1) continue;
+      if ((!isMeant || isMeant(list[i])) && inConvex(part, x, z)) return list[i];
+    }
     return null;
   }
 
   // The land is level across each of its squares, as it is drawn: two pieces of a square then meet without a gap.
-  const nodes = new Map();
+  // Its corners are held in blocks, for one asks for those of a neighbourhood again and again.
+  const blocks = new Map();
+  let block = null,
+    [blockI, blockJ] = [NaN, NaN];
   function node(i, j) {
-    const key = i * 65536 + j;
-    let y = nodes.get(key);
-    if (y === undefined) nodes.set(key, (y = land(rect.x0 + i * cell, rect.z0 + j * cell)));
-    return y;
+    const [bi, bj] = [i >> 5, j >> 5];
+    if (bi !== blockI || bj !== blockJ) {
+      [blockI, blockJ] = [bi, bj];
+      const key = bi * 65536 + bj;
+      block = blocks.get(key);
+      if (!block) blocks.set(key, (block = new Float64Array(1024).fill(NaN)));
+    }
+    const here = block,
+      k = ((i & 31) << 5) | (j & 31);
+    if (Number.isNaN(here[k])) here[k] = land(rect.x0 + i * cell, rect.z0 + j * cell);
+    return here[k];
   }
   function drawnLand(x, z) {
     const u = (x - rect.x0) / cell,
@@ -184,7 +204,10 @@ export function layGround({
     );
   }
   const heightOf = (area, x, z) => (area ? (area.stepAt?.(x, z) ?? area.y ?? drawnLand(x, z) + (area.rise ?? 0)) : drawnLand(x, z)),
-    heightAt = (x, z) => at(rims, x, z)?.topAt(x, z) ?? heightOf(areaAt(x, z), x, z);
+    heightAt = (x, z) => {
+      layEdges(tileX(x), tileZ(z));
+      return at(rims, x, z)?.topAt(x, z) ?? heightOf(areaAt(x, z), x, z);
+    };
 
   // ── What is laid ──
   const sheets = new Map(), // what kerbs go round, by their group
@@ -202,8 +225,7 @@ export function layGround({
     );
   // the group whose kerbs go round a place
   function sheetAt(x, z) {
-    for (const [group, { partsAt }] of sheets)
-      if (partsAt(Math.floor(x / cell), Math.floor(z / cell)).some(part => inConvex(part, x, z))) return group;
+    for (const [group, { isAt }] of sheets) if (isAt(x, z)) return group;
     return null;
   }
   // and what they hold of the square that begins here
@@ -272,51 +294,84 @@ export function layGround({
     lines.set(row, [{ line, closed }]);
     return row;
   });
-  const edged = [...areas.filter(({ edge }) => edge !== false), ...kerbed],
-    spans = new Map(edged.map(area => [area, boxOf(lines.get(area).flatMap(({ line }) => line))]));
-  const groupOf = area => area?.group ?? area,
-    beams = new Map();
-  function beamsOf(area) {
-    let list = beams.get(area);
-    if (list) return list;
-    const { edge = null } = area,
-      { width = 0.15, rise = 0, y } = edge ?? { width: 0 };
-    list = lines.get(area).flatMap(({ line, closed }) =>
-      beamsAlong({
-        ...{ line, closed, width },
-        beyond(x, z, inX, inZ) {
-          if (area.isKerb && !isHere(x, z)) return null;
-          const there = areaAt(x, z),
-            inner = areaAt(inX, inZ);
-          if (area.isKerb)
-            return !inner || groupOf(inner) !== area.group || there?.isHole || there?.stepAt || (there && groupOf(there) === area.group)
-              ? null
-              : (there ?? base);
-          if (inner !== area || there?.isHole || there?.stepAt) return null;
-          const isOne = there && groupOf(there) === groupOf(area) && Math.abs(heightOf(there, x, z) - heightOf(area, x, z)) < STANDS;
-          return isOne ? null : (there ?? base);
-        },
-        levels(there, x, z, inX, inZ) {
-          const own = area.isKerb ? (held.get(area.group) ?? areas.find(({ group }) => group === area.group)) : area,
-            inner = heightOf(own, x, z),
-            outer = heightOf(there === base ? null : there, x, z),
-            // a kerb on a bank stands no lower than what it holds
-            behind = area.isKerb ? heightOf(own, inX, inZ) : inner;
-          return [Math.min(inner, outer), y ?? Math.max(inner, outer, behind) + rise];
-        },
-        bends: crossings,
-      }),
-    );
-    beams.set(area, list);
-    return list;
-  }
+  const edged = [...areas.filter(({ edge }) => edge !== false), ...kerbed];
+  const groupOf = area => area?.group ?? area;
+  // An edge in parts, each laid when one first asks about its place: of a town's kerbs a tile needs a few.
+  const parts = new Map(), // by the tiles they lie in, so that who builds one tile lays little of another
+    seen = new Set(), // those squares whose edges are laid
+    partsOf = new Map();
+  let told = 0;
   for (const area of edged) {
-    if (!area.edge) continue;
-    if (!(area.edge.y !== undefined || area.edge.rise > STANDS)) {
-      for (const beam of beamsOf(area)) file(beds, beamOutline(beam), {});
-      continue;
+    const own = [];
+    partsOf.set(area, own);
+    for (const { line, closed } of lines.get(area)) {
+      const many = closed ? line.length : line.length - 1,
+        spare = (area.edge?.width ?? 0.15) + 0.1;
+      for (let first = 0, end; first < many; first = end) {
+        const box = boxOf([line[first]]);
+        for (end = first; end < many && end - first < MOST; end++) {
+          const [x, z] = line[(end + 1) % line.length];
+          if (end > first && Math.max(x - box.x0, box.x1 - x, z - box.z0, box.z1 - z) > LONG) break;
+          Object.assign(box, { x0: Math.min(box.x0, x), z0: Math.min(box.z0, z), x1: Math.max(box.x1, x), z1: Math.max(box.z1, z) });
+        }
+        const part = { area, line, closed, first, end, order: told++, beams: null, isLaid: false };
+        own.push(part);
+        for (let i = tileX(box.x0 - spare); i <= tileX(box.x1 + spare); i++)
+          for (let j = tileZ(box.z0 - spare); j <= tileZ(box.z1 + spare); j++) {
+            const key = keyOf(i, j),
+              list = parts.get(key);
+            if (list) list.push(part);
+            else parts.set(key, [part]);
+          }
+      }
     }
-    for (const beam of beamsOf(area)) {
+  }
+  function beamsOf(part) {
+    if (part.beams) return part.beams;
+    const { area, line, closed, first, end } = part,
+      { edge = null } = area,
+      { width = 0.15, rise = 0, y } = edge ?? { width: 0 };
+    return (part.beams = beamsAlong({
+      ...{ line, closed, width, first, end },
+      beyond(x, z, inX, inZ) {
+        if (area.isKerb && !isHere(x, z)) return null;
+        const there = areaAt(x, z),
+          inner = areaAt(inX, inZ);
+        if (area.isKerb)
+          return !inner || groupOf(inner) !== area.group || there?.isHole || there?.stepAt || (there && groupOf(there) === area.group)
+            ? null
+            : (there ?? base);
+        if (inner !== area || there?.isHole || there?.stepAt) return null;
+        const isOne = there && groupOf(there) === groupOf(area) && Math.abs(heightOf(there, x, z) - heightOf(area, x, z)) < STANDS;
+        return isOne ? null : (there ?? base);
+      },
+      levels(there, x, z, inX, inZ) {
+        const own = area.isKerb ? (held.get(area.group) ?? areas.find(({ group }) => group === area.group)) : area,
+          inner = heightOf(own, x, z),
+          outer = heightOf(there === base ? null : there, x, z),
+          // a kerb on a bank stands no lower than what it holds
+          behind = area.isKerb ? heightOf(own, inX, inZ) : inner;
+        return [Math.min(inner, outer), y ?? Math.max(inner, outer, behind) + rise];
+      },
+      bends: crossings,
+    }));
+  }
+  function layEdges(i, j) {
+    const key = keyOf(i, j);
+    if (seen.has(key)) return;
+    seen.add(key);
+    for (const part of parts.get(key) ?? []) if (!part.isLaid) layStones(part);
+  }
+  function layStones(part) {
+    part.isLaid = true;
+    const { edge } = part.area,
+      beams = beamsOf(part);
+    if (!edge) return;
+    if (!(edge.y !== undefined || edge.rise > STANDS)) {
+      for (const beam of beams) file(beds, beamOutline(beam), {});
+      return;
+    }
+    for (const beam of beams) {
       const { frame, length } = wallFrame(beam.from, beam.to, 0),
         [y0, y1] = beam.top;
       file(rims, beamOutline(beam), {
@@ -326,11 +381,16 @@ export function layGround({
     }
   }
   function buildEdges(faces, box) {
-    for (const area of edged) {
-      const { edge } = area,
-        own = spans.get(area);
-      if (own.x1 < box.x0 || own.x0 > box.x1 || own.z1 < box.z0 || own.z0 > box.z1) continue;
-      for (const beam of beamsOf(area)) {
+    const own = new Set();
+    for (let i = tileX(box.x0); i <= tileX(box.x1 - 1e-6); i++)
+      for (let j = tileZ(box.z0); j <= tileZ(box.z1 - 1e-6); j++) {
+        layEdges(i, j);
+        for (const part of parts.get(keyOf(i, j)) ?? []) own.add(part);
+      }
+    for (const part of [...own].sort((a, b) => a.order - b.order)) {
+      const { area } = part,
+        { edge } = area;
+      for (const beam of beamsOf(part)) {
         const x = (beam.from[0] + beam.to[0]) / 2,
           z = (beam.from[1] + beam.to[1]) / 2;
         if (x < box.x0 || x >= box.x1 || z < box.z0 || z >= box.z1 || isElsewhere(x, z)) continue;
@@ -374,20 +434,36 @@ export function layGround({
     }
   }
   // Where the land of a square is crooked, two pieces, or one and the stones along its edge, meet in no straight line: each has the other's corners there too, or there is a slit between them.
-  function layWelded(faces, laid, edges) {
-    const beside = [...laid, ...edges];
+  function layWelded(faces, laid, edges, x0, z0) {
+    // the corners in the square, from west to east
+    const beside = [];
+    for (const { part } of [...laid, ...edges])
+      for (const point of part)
+        if (point[0] > x0 - MET && point[0] < x0 + cell + MET && point[1] > z0 - MET && point[1] < z0 + cell + MET) beside.push(point);
+    beside.sort((a, b) => a[0] - b[0]);
+    const isPast = x => {
+      let [low, high] = [0, beside.length];
+      while (low < high) {
+        const half = (low + high) >> 1;
+        if (beside[half][0] < x) low = half + 1;
+        else high = half;
+      }
+      return low;
+    };
     for (const piece of laid) {
       const points = piece.part.flatMap((from, i) => {
         const [to, on] = [piece.part[(i + 1) % piece.part.length], []],
           [ax, az] = [to[0] - from[0], to[1] - from[1]],
           long = Math.hypot(ax, az) || 1;
-        for (const { part } of beside)
-          for (const [x, z] of part) {
-            const along = ((x - from[0]) * ax + (z - from[1]) * az) / long,
-              off = Math.abs((x - from[0]) * az - (z - from[1]) * ax) / long;
-            if (off < MET && along > MET && along < long - MET && !on.some(other => Math.abs(other.along - along) < MET))
-              on.push({ along, point: [x, z] });
-          }
+        const [west, east] = [Math.min(from[0], to[0]) - MET, Math.max(from[0], to[0]) + MET];
+        for (let k = isPast(west); k < beside.length && beside[k][0] <= east; k++) {
+          const [x, z] = beside[k],
+            off = Math.abs((x - from[0]) * az - (z - from[1]) * ax) / long;
+          if (off >= MET) continue;
+          const along = ((x - from[0]) * ax + (z - from[1]) * az) / long;
+          if (along > MET && along < long - MET && !on.some(other => Math.abs(other.along - along) < MET))
+            on.push({ along, point: [x, z] });
+        }
         return [from, ...on.sort((a, b) => a.along - b.along).map(({ point }) => point)];
       });
       if (points.length === piece.part.length) layPiece(faces, piece);
@@ -409,6 +485,7 @@ export function layGround({
   }
   function laySquare(faces, x, z) {
     let left = [[[x, z], [x, z + cell], [x + cell, z + cell], [x + cell, z]]]; // prettier-ignore
+    for (let i = tileX(x); i <= tileX(x + cell - 1e-6); i++) for (let j = tileZ(z); j <= tileZ(z + cell - 1e-6); j++) layEdges(i, j);
     const edges = [...overSquare(beds, x, z)];
     for (const { part } of edges) left = left.flatMap(each => cutBy(each, part).outside);
     const over = [...overSquare(pieces, x, z)].sort((a, b) => b.order - a.order),
@@ -422,7 +499,7 @@ export function layGround({
         });
     layOver(laid, left, over);
     const [a, b, c, d] = [drawnLand(x, z), drawnLand(x + cell, z), drawnLand(x, z + cell), drawnLand(x + cell, z + cell)];
-    if (laid.length + edges.length > 1 && Math.abs(a + d - b - c) > CROOKED) layWelded(faces, laid, edges);
+    if (laid.length + edges.length > 1 && Math.abs(a + d - b - c) > CROOKED) layWelded(faces, laid, edges, x, z);
     else for (const piece of laid) layPiece(faces, piece);
   }
   // pieces of a square, by what lies over them; what kerbs hold in only within its own
@@ -509,8 +586,7 @@ export function layGround({
 
   // ── A tile at a time ──
   function boxes() {
-    const side = Math.round(tile / cell) * cell,
-      list = [];
+    const list = [];
     for (let z0 = rect.z0; z0 < rect.z1 - 1e-6; z0 += side)
       for (let x0 = rect.x0; x0 < rect.x1 - 1e-6; x0 += side)
         list.push({ x0, z0, x1: Math.min(rect.x1, x0 + side), z1: Math.min(rect.z1, z0 + side) });
@@ -530,13 +606,14 @@ export function layGround({
 
   return {
     heightAt,
+    bareAt: (x, z) => heightOf(areaAt(x, z), x, z),
     areaAt,
     surfaceAt: (x, z) => areaAt(x, z)?.surface ?? base.surface,
     flights: stairs,
     solids: stairs.flatMap(({ solids }) => solids),
     edgesOf(row) {
       const area = kerbed[kerbs.indexOf(row)] ?? row;
-      return area.edge ? beamsOf(area) : [];
+      return area.edge ? partsOf.get(area).flatMap(beamsOf) : [];
     },
     boxes,
     buildBox,

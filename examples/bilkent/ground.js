@@ -123,23 +123,31 @@ const grassOfCampus = () =>
 const UP = 3; // metres over the land from which on a door is one to a roof or a balcony
 
 /**
+ * @param {object[]} plans As {@link campusGround} takes them.
+ * @returns {{ rounds: object[], doors: object[][], asked: object }} What the houses bring with them of the ground, their doors out, and what both ask of the ways (`gradeCampus`).
+ */
+export function askedOfWays(plans) {
+  const rounds = plans.map(plan => groundAround(plan, plan.around ?? {})),
+    doors = plans.map((plan, i) =>
+      doorsOut(plan, { leaveOut: rounds[i].sunk, onDecks: false, houses: plans }).filter(({ x, z, y }) => y - bareLand(x, z) < UP),
+    );
+  return {
+    ...{ rounds, doors },
+    asked: {
+      own: rounds.flatMap(round => round.flights),
+      level: rounds.flatMap(({ grades }) => grades.map(({ points }) => points)),
+      feet: doors.flatMap((each, i) => each.map(door => pastSteps(footOfDoor(door, laidBefore(rounds[i], door)), rounds[i].flights))),
+    },
+  };
+}
+
+/**
  * @param {object[]} plans The buildings that are walked into, each with what stands round it as `around`.
  * @returns {object} The options of `createLaidLand`.
  */
 export function campusGround(plans) {
-  const rounds = plans.map(plan => groundAround(plan, plan.around ?? {})),
-    doors = plans.map((plan, i) =>
-      doorsOut(plan, { leaveOut: rounds[i].sunk, onDecks: false, houses: plans }).filter(({ x, z, y }) => y - bareLand(x, z) < UP),
-    ),
-    {
-      roads,
-      paths,
-      flights: drawn,
-    } = gradeCampus({
-      own: rounds.flatMap(round => round.flights),
-      level: rounds.flatMap(({ grades }) => grades.map(({ points }) => points)),
-      feet: doors.flatMap((each, i) => each.map(door => pastSteps(footOfDoor(door, laidBefore(rounds[i], door)), rounds[i].flights))),
-    }),
+  const { rounds, doors, asked } = askedOfWays(plans),
+    { roads, paths, flights: drawn } = gradeCampus(asked),
     // roads and car parks are one sheet of asphalt with one kerb round it, and steps end beside it
     { areas: sheet, kerbs, isOnRoad } = roadSheet(),
     flights = flightsBeside(drawn, isOnRoad, { most: 2 }),

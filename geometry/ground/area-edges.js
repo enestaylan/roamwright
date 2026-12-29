@@ -83,9 +83,11 @@ function sagsIn(from, to, topAt) {
  * @param {(there: *, x: number, z: number, inX: number, inZ: number) => number[]} o.levels `[low, top]` of the beam at a place of the edge, beside what lies there; `inX`, `inZ` is its other side.
  * @param {(from: number[], to: number[]) => number[]} [o.bends] Where the land under a straight line changes its slope, metres along it: a beam that ended elsewhere would leave the land
  *   standing over it between its two ends.
+ * @param {number} [o.first=0] The piece of the line, from one point to the next, from which on beams are wanted, and @param {number} [o.end] that before which they end: a long line is
+ *   worked out a part at a time, and its parts together are the whole.
  * @returns {Beam[]}
  */
-export function beamsAlong({ line, closed, width, beyond, levels, bends }) {
+export function beamsAlong({ line, closed, width, beyond, levels, bends, first = 0, end = Infinity }) {
   const beams = [],
     many = closed ? line.length : line.length - 1,
     wayOf = i => {
@@ -98,8 +100,17 @@ export function beamsAlong({ line, closed, width, beyond, levels, bends }) {
       const turn = wayOf(i - 1) - wayOf(i);
       return width * Math.max(-3, Math.min(3, Math.tan(Math.atan2(Math.sin(turn), Math.cos(turn)) / 2)));
     };
-  for (let i = 0; i < many; i++) {
-    const [a, b] = [line[i], line[(i + 1) % line.length]],
+  // the pieces right before and after a part are laid too, to see whether it goes on there
+  const last = Math.min(end, many),
+    isPart = first > 0 || last < many,
+    since = isPart && (closed || first > 0) ? first - 1 : first,
+    until = isPart && (closed || last < many) ? last + 1 : last;
+  let [own, past] = [0, Infinity];
+  for (let n = since; n < until; n++) {
+    if (n === first) own = beams.length;
+    if (n === last) past = beams.length;
+    const i = (n + many) % many,
+      [a, b] = [line[i], line[(i + 1) % line.length]],
       { frame, length } = wallFrame(a, b, 0);
     if (length < 1e-3) continue;
     const at = (along, out) => [a[0] + frame.ax * along + frame.nx * out, a[1] + frame.az * along + frame.nz * out],
@@ -128,6 +139,7 @@ export function beamsAlong({ line, closed, width, beyond, levels, bends }) {
       }
     }
   }
+  if (isPart) return beams.slice(own, past);
   if (closed && beams.length > 1) meet(beams.at(-1), beams[0]);
   return beams;
 }

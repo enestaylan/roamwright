@@ -142,7 +142,9 @@ function build(world) {
     graduate.update(seconds, others);
     trees.update();
     parked.update(seconds, (clock += seconds), kit.uniforms.uNight.value > 0.5);
-    mirror.draw(drawn++);
+    // before all stands nobody sees the pool, but its picture is begun, or the first look would wait for it
+    if (stands || !(drawn % 12)) mirror.draw(drawn);
+    drawn++;
     life.update(world.camera, seconds, kit.glass.uDaylight.value[0] < DUSK);
     world.tellRaised({ 'Planting the trees': stands ? 1 : 0 });
   };
