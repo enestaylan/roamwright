@@ -32,6 +32,7 @@ const OVER = 2.5, // metres a name stands above its roof
   OWN = 1.4, // of its reach: a wall so near its middle is its own
   PARTS = Object.freeze([1, 0.55, 0.1]), // shares of its height at which one looks for the place itself
   EYES = 1.2, // metres above the ground from which on something of it may be seen
+  NO_ROOF = 0.4, // of the height of its name: how high a place is taken for that has nothing solid in its middle
   REACH = 10, // metres, where its row says none
   ROOF = 60, // metres over one's head up to which a ceiling is looked for
   ASKED = Object.freeze({ every: 0.3, apart: 0.037 }), // seconds between two looks at one name, and between two names
@@ -127,8 +128,9 @@ export function createWorldNames({
     if (now < last.next) return last.is;
     last.next = now + ASKED.every + looked.size * ASKED.apart;
     // out of doors it is the place that must be before the eyes, any part of it: its name over the roofs of others tells nobody anything
-    const ground = groundAt(x, z) ?? y,
-      roof = Math.max(ground + EYES, y - OVER);
+    const ground = groundAt(x, z) ?? y;
+    last.top ??= roofOver(place) || (y - ground) * NO_ROOF;
+    const roof = ground + Math.max(EYES, last.top);
     last.is = isUnderRoof()
       ? isHidden(place, x, y, z, false)
       : PARTS.every(share => isHidden(place, x, lerp(ground + EYES, roof, share), z, true));
