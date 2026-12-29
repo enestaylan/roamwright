@@ -1267,6 +1267,18 @@ const crossing = createCrossing({
 
 **Gives back:** `hold(land, arrival)`: leaves the note for this same page, which raises the land itself, should it be loaded again. `take()`: the note left for this page, with `tried`, how many pages began with it before. `arrived()`: the visitor stands in the world, and the note goes. `recall(note)`: remembers where the visitor stood on the lands they left. `stoodOn(land)`: that spot, if they have been there on this visit.
 
+## Know how many people come to a world, and from where
+
+`countVisits` of `runtime/pages/count-visits.js`. Counts who comes to a published page, with Google Analytics. Several worlds of one site share one measurement id: each visit says which world it was in, so that their figures stand apart in every report ("Content group").
+
+```js
+import { countVisits } from 'roamwright/runtime/pages/count-visits.js';
+
+countVisits({ id: 'G-0000000000', origin: 'https://example.com', world: 'Millbrook' }); // the script for the page's <head>
+```
+
+**Gives back:** The `<script>` element.
+
 ## Links that open over the page that shows, with an address of their own
 
 `openSiteLinks` of `runtime/pages/site-links.js`. Opens the links of a page to other pages of its site in place, without loading anything anew: a click on "Events" over a title opens the events there, and "back" returns to it.
