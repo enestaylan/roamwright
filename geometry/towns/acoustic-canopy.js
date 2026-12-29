@@ -39,6 +39,8 @@ export const ACOUSTIC_CANOPY = Object.freeze({
   board: 0.55,
   lamps: 0.42,
   battens: 0.36,
+  /** What its rings are laid with: `boards` of sawn wood, or smooth `sheets` with a thin seam between two. */
+  laid: 'boards',
   wood: 0xc79a58,
   rim: 0xb99a68,
   seams: 0x5c4426,
@@ -48,6 +50,7 @@ export const ACOUSTIC_CANOPY = Object.freeze({
 });
 
 const BOARD = 0.13, // metres the wood of a town's faces has to a board
+  SHEET = 0.9, // and its panels to a sheet
   FLAT = Object.freeze({ x: 0, y: 0, z: 0, ax: 1, az: 0, nx: 0, nz: 1 });
 
 /**
@@ -66,6 +69,10 @@ export function acousticCanopy(faces, options = {}) {
       const share = i / told.rings;
       return { x: cx + told.back * share, z: cz, y: foot - told.drop * share ** 0.9, radius: first * (1 - (1 - told.inner) * share) };
     }),
+    isSheets = told.laid === 'sheets',
+    skin = isSheets ? SURFACE.panel : SURFACE.wood,
+    seam = isSheets ? SHEET : BOARD,
+    laid = (across, along) => (isSheets ? [along, across] : [across, along]),
     leant = ([x, y, z]) => [x, y - (x - cx) * told.tilt, z],
     on = ({ x, y, z, radius }, turn, up = 0) => leant([x + Math.cos(turn) * radius, y + up, z + Math.sin(turn) * radius]),
     lamps = [];
@@ -74,10 +81,10 @@ export function acousticCanopy(faces, options = {}) {
   function sheet(low, high, looks, { upLow = 0, upHigh = 0, run = [0, 1] } = {}) {
     for (let i = 0; i < told.sides; i++) {
       const [a, b] = [i, i + 1].map(k => (k / told.sides) * Math.PI * 2),
-        u = angle => ((angle * told.radius) / told.board) * BOARD;
+        u = angle => ((angle * told.radius) / told.board) * seam;
       faces.face(
         [on(low, b, upLow), on(low, a, upLow), on(high, b, upHigh), on(high, a, upHigh)],
-        [[u(b), run[0]], [u(a), run[0]], [u(b), run[1]], [u(a), run[1]]], // prettier-ignore
+        [laid(u(b), run[0]), laid(u(a), run[0]), laid(u(b), run[1]), laid(u(a), run[1])],
         [b, a, b, a].map(looks),
       );
     }
@@ -91,12 +98,12 @@ export function acousticCanopy(faces, options = {}) {
     const [outer, inner] = [edges[i], edges[i + 1]],
       slope = (outer.y - inner.y) / Math.max(0.1, outer.radius - inner.radius);
     // the boards; the way they look goes down, and in towards the middle where they rise outward
-    faces.use(SURFACE.wood, C(told.wood), 0.22, 30 + i * 9);
+    faces.use(skin, C(told.wood), 0.22, 30 + i * 9);
     const raised = { ...inner, y: inner.y + told.step };
     sheet(raised, outer, angle => [Math.cos(angle) * slope * 0.5, -1, Math.sin(angle) * slope * 0.5], {
       run: [0, outer.radius - inner.radius],
     });
-    faces.use(SURFACE.wood, C(told.seams).map((value, k) => (value + C(told.wood)[k]) / 2), 0.3, 40); // prettier-ignore
+    faces.use(isSheets ? SURFACE.render : SURFACE.wood, C(told.seams).map((value, k) => (value + C(told.wood)[k]) / 2), 0.3, 40); // prettier-ignore
     sheet(inner, raised, outward(0), { run: [0, told.step] });
     // what is let into the ring and what stands on it
     const middle = { x: (outer.x + inner.x) / 2, z: cz, radius: (outer.radius + inner.radius) / 2 },
@@ -110,7 +117,7 @@ export function acousticCanopy(faces, options = {}) {
   }
   // the ceiling within the last ring
   const last = edges.at(-1);
-  faces.use(SURFACE.wood, C(told.wood), 0.2, 77);
+  faces.use(skin, C(told.wood), 0.2, 77);
   disc(last, last.y, last.radius);
   for (let row = -2; row <= 2; row++)
     for (let k = -2; k <= 2; k++) {
@@ -126,8 +133,8 @@ export function acousticCanopy(faces, options = {}) {
       const [a, b] = [i, i + 1].map(k => (k / parts) * Math.PI * 2),
         [p, q] = [a, b].map(angle => leant([x + Math.cos(angle) * radius, y, z + Math.sin(angle) * radius])),
         middle = leant([x, y, z]),
-        scale = BOARD / told.board;
-      faces.face([middle, p, middle, q], [middle, p, middle, q].map(([, , pz], n) => [pz * scale, [x, p[0], x, q[0]][n]]), Array(4).fill([0, -1, 0])); // prettier-ignore
+        scale = seam / told.board;
+      faces.face([middle, p, middle, q], [middle, p, middle, q].map(([, , pz], n) => laid(pz * scale, [x, p[0], x, q[0]][n])), Array(4).fill([0, -1, 0])); // prettier-ignore
     }
   }
   // a lamp's place is on the boards already: what is told of it is not leant again

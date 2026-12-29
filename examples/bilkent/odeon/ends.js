@@ -1,0 +1,98 @@
+/**
+ * The two ends of the front: the deck's last bays, open on fluted columns, the narrow stair up behind the rows, and the planted banks held by walls beside it.
+ * @module
+ */
+import { SURFACE } from 'roamwright/geometry/builder/city-surface.js';
+import { C } from 'roamwright/geometry/builder/primitives.js';
+import { layTube } from 'roamwright/geometry/builder/city-tube.js';
+import { AT, BANKS, HOUSE, LEVELS, STONE, bankTop } from './figures.js';
+import { rect } from './mason.js';
+
+const SIDES = [1, -1],
+  BASE = LEVELS.under,
+  WORN = { stuff: { ...STONE, wear: 0.5 } },
+  EARTH = { stuff: { surface: 'soil', colour: 0x575239, wear: 0.5 }, worn: 0 },
+  STEPS = 22,
+  FOOT = 11, // where the narrow stair begins,
+  HEAD = 3.7, // where it is up,
+  NEAR = 44.6, // and between which lines it climbs
+  FAR = 46.5,
+  RAIL = 0.022;
+
+/**
+ * @param {ReturnType<import('./mason.js').createMason>} mason What they are built into.
+ */
+export function buildEnds(mason) {
+  for (const mirror of SIDES) {
+    buildUndercroft(mason, mirror);
+    buildNarrowStair(mason, mirror);
+    buildBank(mason, mirror);
+  }
+}
+
+// Under the deck's end one walks in between columns; the wall over them leans in as it rises.
+function buildUndercroft({ box, column }, mirror) {
+  const { loggia, screen } = HOUSE,
+    { x0, x1, open, z1 } = loggia,
+    slab = [LEVELS.loggia - 0.85, LEVELS.loggia];
+  box(x0, x1, open * mirror, z1 * mirror, ...slab, WORN);
+  box(x0, x1 + 1.7, z1 * mirror, NEAR * mirror, ...slab, { worn: 0 });
+  box(screen.x - 0.3, x0, screen.z1 * mirror, NEAR * mirror, BASE, screen.top);
+  for (const x of [10.6, 13.5, 16.4]) column(x, 43.95 * mirror, 0.48, [LEVELS.plaza, slab[0]]);
+  for (const x of [12, 15]) column(x, 40.6 * mirror, 0.48, [LEVELS.plaza, slab[0]]);
+  // a door of steel in the wall behind
+  box(x0, x0 + 0.05, 39.1 * mirror, 40.4 * mirror, LEVELS.plaza, LEVELS.plaza + 2.15, {
+    stuff: { surface: 'metal', colour: 0x767b7d, wear: 0.4 },
+    worn: 0,
+  });
+}
+
+// Up between two walls to a landing at the rows' back, whence a way goes in behind them.
+function buildNarrowStair({ box, block, faces, use }, mirror) {
+  const tread = (FOOT - HEAD) / STEPS,
+    rise = (LEVELS.loggia - LEVELS.plaza) / STEPS,
+    { side, screen } = HOUSE;
+  for (let i = 0; i < STEPS - 1; i++)
+    box(FOOT - (i + 1) * tread, FOOT - i * tread, NEAR * mirror, FAR * mirror, BASE, LEVELS.plaza + (i + 1) * rise, { worn: 0.015 }); // prettier-ignore
+  box(1.3, HEAD + tread, 41.9 * mirror, FAR * mirror, BASE, LEVELS.loggia, WORN);
+  box(1, 1.3, 41.9 * mirror, (FAR + 0.4) * mirror, BASE, LEVELS.loggia + 1.1);
+  // the pier at the rows' end stands over the way in; from there the wall goes on beside the stair, falling as the rows do
+  for (const [z0, z1, y0] of [[41.8, 42.35, BASE], [44, NEAR, BASE], [42.35, 44, 2.6]]) // prettier-ignore
+    box(side.x - 0.25, side.x + 0.3, z0 * mirror, z1 * mirror, y0, screen.top, { worn: 0 });
+  box(side.x + 0.3, screen.x - 0.3, (NEAR - 0.35) * mirror, NEAR * mirror, BASE, 7.2);
+  // the wall that holds the bank: along the stair, then out and round to the forecourt's end
+  const wall = 0.4,
+    top = (x, z) => bankTop(x) + 0.14 + 0 * z;
+  for (const [a, b] of [[1, BANKS.bend], [BANKS.bend, FOOT]]) // prettier-ignore
+    block(rect(a, FAR * mirror, b, (FAR + wall) * mirror), [BASE, top]);
+  box(FOOT - wall, FOOT, (FAR + wall) * mirror, (BANKS.step + wall) * mirror, BASE, top(FOOT));
+  box(FOOT, BANKS.x1, BANKS.step * mirror, (BANKS.step + wall) * mirror, BASE, top(FOOT));
+  box(BANKS.x1 - wall, BANKS.x1, (BANKS.step + wall) * mirror, BANKS.z1 * mirror, BASE, top(FOOT));
+  for (const [a, b] of [[BANKS.x0, BANKS.bend], [BANKS.bend, BANKS.x1]]) // prettier-ignore
+    block(rect(a, (BANKS.z1 - wall) * mirror, b, BANKS.z1 * mirror), [BASE, top]);
+  // a rail on each side, bent level at both its ends
+  use();
+  faces.use(SURFACE.metal, C(0xa3a7a9), 0.3, 7);
+  for (const z of [NEAR + 0.09, FAR - 0.09]) {
+    const line = [[FOOT + 0.35, LEVELS.plaza + 0.9], [FOOT, LEVELS.plaza + 0.95], [HEAD + tread, LEVELS.loggia + 0.92], [HEAD - 0.3, LEVELS.loggia + 0.92]]; // prettier-ignore
+    layTube(faces, line.map(([x, y]) => [x, y, z * mirror]), RAIL, { sides: 8 }); // prettier-ignore
+  }
+}
+
+function buildBank({ block }, mirror) {
+  for (const { points } of bankPieces(mirror)) block(points, [BASE, x => bankTop(x)], EARTH);
+}
+
+// A bank in pieces that are each of one slope.
+function bankPieces(mirror) {
+  const { x0, x1, bend, step, z1 } = BANKS,
+    near = FAR + 0.4;
+  return [[x0, bend, near], [bend, FOOT - 0.4, near], [FOOT - 0.4, x1 - 0.4, step + 0.4]].map(([a, b, from]) => ({ points: rect(a, from * mirror, b, (z1 - 0.4) * mirror) })); // prettier-ignore
+}
+
+/** @returns {{ points: number[][], heightAt: (x: number, z: number) => number }[]} Both banks' earth, in the campus's metres. */
+export const banks = () =>
+  SIDES.flatMap(mirror => bankPieces(mirror)).map(({ points }) => ({
+    points: points.map(([x, z]) => [x + AT.x, z + AT.z]),
+    heightAt: x => AT.y + bankTop(x - AT.x),
+  }));

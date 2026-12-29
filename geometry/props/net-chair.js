@@ -17,6 +17,8 @@
  */
 import { CityFaces, SURFACE } from '../builder/city-surface.js';
 import { layTube, roundLine } from '../builder/city-tube.js';
+import { C } from '../builder/primitives.js';
+import { roofed } from '../builder/roofed-faces.js';
 
 /** What such a chair is that does not say; metres. */
 export const NET_CHAIR = Object.freeze({
@@ -28,6 +30,8 @@ export const NET_CHAIR = Object.freeze({
   hug: 0.12, // how far its sides come forward round whoever sits in it
   tube: 0.011,
   detail: 1, // 1 near, 0 far off
+  colour: 0xe0dfda, // of its painted tubes, sRGB
+  sky: 1, // the share of the sky they see: less under a roof
 });
 
 // The section from the lip to the top, at a share of its length: `[z, y]`.
@@ -117,15 +121,17 @@ function smoothNormals(position, across, down) {
 }
 
 // A tube round the shell's sides and top, two legs down to a foot plate.
-function frameOf({ tube, wide, high, deep }, place) {
-  const faces = new CityFaces().use(SURFACE.metal, [0.75, 0.74, 0.7], 0.3, 7),
+function frameOf({ tube, wide, high, deep, colour, sky }, place) {
+  const faces = new CityFaces().use(SURFACE.paint, C(colour), 0.1, 7),
     around = [
       ...Array.from({ length: 9 }, (_, k) => place(0, k / 8)),
       ...Array.from({ length: 3 }, (_, i) => place((i + 1) / 4, 1)),
       ...Array.from({ length: 9 }, (_, k) => place(1, 1 - k / 8)),
     ];
-  layTube(faces, around, tube, { sides: 5 });
-  for (const side of [-1, 1])
+  roofed(faces, sky, () => {
+    layTube(faces, around, tube, { sides: 5 });
+    for (const side of [-1, 1])
     layTube(faces, roundLine([[side * wide * 0.36, 0, -deep * 0.24], [side * wide * 0.36, high * 0.72, -deep * 0.06], [side * wide * 0.36, high - 0.02, deep * 0.36]], 0.08, 0.5), tube * 1.25, { sides: 5 }); // prettier-ignore
+  });
   return faces.parts();
 }

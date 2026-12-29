@@ -33,15 +33,15 @@ export const ROUND_THEATRE = Object.freeze({
   past: 1,
   /** From the lowest up: `rows`, each `deep` and `high`; `walk`, how broad a level way runs behind them, `parapet`, how high a low wall stands before that way; `step`, how much higher the first row is than the others. */
   banks: Object.freeze([Object.freeze({ rows: 12, deep: 0.85, high: 0.42 })]),
-  /** Where stairs run up through all rows, radians. */
+  /** Where stairs run up through all rows, radians; `{ at, rows: [first, last] }` for one that climbs only some. */
   stairs: Object.freeze([-1, -0.33, 0.33, 1]),
   stairWide: 1.2,
   /** Steps of a stair to each row. */
   steps: 3,
   stone: Object.freeze({ surface: 'stone', colour: 0xcfc4ae, wear: 0.5 }),
-  /** Handrails beside the first rows over a walk: how many rows, and their steel. `null` for none. */
-  rails: Object.freeze({ rows: 6, high: 0.92, colour: 0x8f9294 }),
-  /** Round the top: `deep` and `high` inside, a pair of columns, or of square piers, every `every` metres, the roof `thick`; `null` for none. */
+  /** Handrails beside the first rows over a walk: how many rows, and what they are of. `null` for none. */
+  rails: Object.freeze({ rows: 6, high: 0.92, surface: 'steel', colour: 0x8f9294 }),
+  /** Round the top: `deep` and `high` inside, a pair of columns, or of square piers, every `every` metres, the roof `thick`; its rear wall stands to `sill` and comes down from the roof by `lintel`, of the colour `inside`. `null` for none. */
   gallery: null,
   /** Metres from the middle of one seat to the next. */
   seat: 0.54,
@@ -58,9 +58,11 @@ const GALLERY = Object.freeze({
   thick: 0.55,
   out: 0.35,
   sill: 0.75,
+  lintel: 0,
   back: 0.45,
   foot: 2,
   colour: 0xb9a98c,
+  inside: 0xb9a98c,
 });
 
 const PIECE = 0.042, // radians of a ring to one face near the middle; a hand's breadth off the true round at the top
@@ -97,7 +99,8 @@ const turnedRight = points => (polygonArea(points) < 0 ? [...points].reverse() :
  */
 export function roundTheatre(options = {}) {
   const told = { ...ROUND_THEATRE, ...options },
-    { banks, stairs, stairWide, steps, past, seat, bare, open = [], seed = 3 } = told,
+    { banks, stairWide, steps, past, seat, bare, open = [], seed = 3 } = told,
+    stairs = told.stairs.map(stair => (typeof stair === 'number' ? { at: stair, rows: [0, Infinity] } : stair)),
     rails = told.rails && { ...ROUND_THEATRE.rails, ...told.rails },
     gallery = told.gallery && { ...GALLERY, ...told.gallery },
     rows = [],
@@ -113,7 +116,7 @@ export function roundTheatre(options = {}) {
       radius += deep;
     }
     if (!walk) return;
-    if (parapet) parapets.push({ inner: radius, outer: radius + 0.34, y0: y, y1: y + parapet });
+    if (parapet) parapets.push({ inner: radius, outer: radius + 0.34, y0: y, y1: y + parapet, row: rows.length - 1 });
     walks.push({ inner: radius, outer: radius + walk, y });
     radius += walk;
   });
@@ -122,11 +125,13 @@ export function roundTheatre(options = {}) {
     endAt = r => (past >= r ? Math.PI : Math.acos(-past / r)),
     halfStair = r => Math.asin(Math.min(1, stairWide / 2 / r));
 
+  const isAt = row => ({ rows: [low, high] }) => row >= low && row <= high; // prettier-ignore
+
   // the stretches of a ring between the stairs, the ends and what is left open, each as the angles of its two sides by the radius
   function stretches(row = -1, isCut = true) {
     const gaps = [
-        ...(isCut ? stairs.map(angle => [r => angle - halfStair(r), r => angle + halfStair(r)]) : []),
-        ...open.filter(({ rows: [low, high] }) => row >= low && row <= high).map(({ from, to }) => [() => from, () => to]),
+        ...(isCut ? stairs.filter(isAt(row)).map(({ at }) => [r => at - halfStair(r), r => at + halfStair(r)]) : []),
+        ...open.filter(isAt(row)).map(({ from, to }) => [() => from, () => to]),
       ].sort((a, b) => a[0](first) - b[0](first)),
       parts = [];
     let from = r => -endAt(r);
@@ -182,22 +187,23 @@ export function roundTheatre(options = {}) {
         y: row.y + (high * k) / many,
         under: row.under,
       });
-    return climb;
+    return climb.map(step => ({ ...step, row: index }));
   });
+  const flightsOf = ({ rows: [low, high] }) => flights.filter(({ row }) => row >= low && row <= high);
   rows.forEach(({ inner, outer, y: top, under }, i) => {
     const isLast = rows[i + 1]?.bank !== rows[i].bank;
     ringSolids(inner, outer + (isLast ? 0 : 0.2), Math.min(under, top - 0.4) - 0.4, top, stretches(i));
   });
   for (const { inner, outer, y: top } of walks) ringSolids(inner - 0.1, outer + 0.2, top - 0.6, top, stretches(-1, false));
-  for (const { inner, outer, y0, y1 } of parapets) ringSolids(inner, outer, y0, y1, stretches(), false);
-  for (const angle of stairs) for (const { r0, r1, y: top } of flights) solids.push({ points: stairPiece(angle, r0, r1 + 0.05), y0: top - 0.5, y1: top, floor: true }); // prettier-ignore
+  for (const { inner, outer, y0, y1, row } of parapets) ringSolids(inner, outer, y0, y1, stretches(row), false);
+  for (const stair of stairs) for (const { r0, r1, y: top } of flightsOf(stair)) solids.push({ points: stairPiece(stair.at, r0, r1 + 0.05), y0: top - 0.5, y1: top, floor: true }); // prettier-ignore
 
   /* ---- the gallery ---- */
   const floorY = lastRow + (gallery ? THRESHOLD : 0),
     outer = gallery ? radius + gallery.deep : radius,
     piers = [],
     blocks = [];
-  function ringBlocks(inner, rim, y0, y1, { parts = stretches(-1, false), isFloor = false, worn = WORN } = {}) {
+  function ringBlocks(inner, rim, y0, y1, { parts = stretches(-1, false), isFloor = false, worn = WORN, colour } = {}) {
     for (const [a, b] of parts) {
       const many = Math.max(1, Math.ceil(((b(rim) - a(rim)) * rim) / LONGEST));
       for (let i = 0; i < many; i++) {
@@ -207,6 +213,7 @@ export function roundTheatre(options = {}) {
           y0,
           y1,
           worn,
+          colour,
           isRound: true,
           ends: [i === 0, i === many - 1],
         });
@@ -215,13 +222,14 @@ export function roundTheatre(options = {}) {
     ringSolids(inner, rim, y0, y1, parts, isFloor);
   }
   if (gallery) {
-    const { high, every, pair, pier, thick, out, sill, back, foot, deep } = gallery,
+    const { high, every, pair, pier, thick, out, sill, lintel, inside, back, foot, deep } = gallery,
       end = endAt(radius),
       many = Math.round((2 * end * radius) / every),
       wall = radius + deep - back;
     ringSolids(radius - 0.05, outer, floorY - 0.6, floorY, stretches(-1, false));
-    ringBlocks(radius - out, outer + out, floorY + high, floorY + high + thick, { isFloor: true });
+    ringBlocks(radius - out, outer + out, floorY + high, floorY + high + thick, { isFloor: true, colour: gallery.colour });
     ringBlocks(wall, outer, floorY - foot, floorY + sill);
+    if (lintel) ringBlocks(wall, outer, floorY + high - lintel, floorY + high, { worn: 0, colour: inside });
     for (let i = 0; i <= many; i++) {
       const angle = -end + 0.02 + ((2 * end - 0.04) * i) / many;
       for (const side of [-1, 1])
@@ -322,20 +330,20 @@ export function roundTheatre(options = {}) {
       for (const part of stretches(-1, false))
         strip(section([[inner, level, ...UP], [(inner + end) / 2, level, ...UP], [end + UNDER, level, ...UP]]), part, 0.4); // prettier-ignore
     }
-    for (const { inner, outer: end, y0, y1 } of parapets) {
+    for (const { inner, outer: end, y0, y1, row } of parapets) {
       stuff(1.04);
       const around = section([[inner, y0, ...IN], [inner, y1 - EDGE, ...IN], [inner + EDGE, y1, ...UP], [end - EDGE, y1, ...UP], [end, y1 - EDGE, 1, 0], [end, y0, 1, 0]]); // prettier-ignore
-      for (const part of stretches()) {
+      for (const part of stretches(row)) {
         strip(around, part, 0.2);
         for (const [side, way] of [[part[0], 1], [part[1], -1]]) endOf(inner, end, y0, y1 - EDGE, side, way); // prettier-ignore
       }
     }
     // the stairs
-    for (const angle of stairs) {
-      const [ox, oz] = placeAt(angle, 1),
+    for (const stair of stairs) {
+      const [ox, oz] = placeAt(stair.at, 1),
         at = (r, off, level) => [ox * r + oz * off, level, oz * r - ox * off],
         half = stairWide / 2;
-      for (const { r0, r1, y: level, under } of flights) {
+      for (const { r0, r1, y: level, under } of flightsOf(stair)) {
         stuff(0.9 + random() * 0.08);
         faces.face([at(r0, half, under), at(r0, -half, under), at(r0, half, level - EDGE), at(r0, -half, level - EDGE)], [[0, under], [stairWide, under], [0, level], [stairWide, level]]); // prettier-ignore
         faces.face([at(r0, half, level - EDGE), at(r0, -half, level - EDGE), at(r0 + EDGE, half, level), at(r0 + EDGE, -half, level)], null, [[-ox, 0, -oz], [-ox, 0, -oz], [0, 1, 0], [0, 1, 0]]); // prettier-ignore
@@ -356,8 +364,8 @@ export function roundTheatre(options = {}) {
       stuff(0.98);
       const floor = section([[radius + UNDER, lastRow, ...IN], [radius + UNDER, floorY - EDGE, ...IN], [radius + UNDER + EDGE, floorY, ...UP], [outer, floorY, ...UP]]); // prettier-ignore
       for (const part of stretches(-1, false)) strip(floor, part, 0);
-      for (const { points, y0, y1, worn, ends } of blocks) {
-        if (y0 > floorY) faces.use(SURFACE.render, C(gallery.colour), 0.4, 4);
+      for (const { points, y0, y1, worn, ends, colour } of blocks) {
+        if (colour !== undefined) faces.use(SURFACE.render, C(colour), 0.4, 4);
         else stuff(0.97 + random() * 0.08);
         buildBlock(faces, points, [y0, y1], { worn, about: [0, 0], cuts: cutsOf(points, ends) });
       }
@@ -386,9 +394,12 @@ export function roundTheatre(options = {}) {
   }
   // a bent bar at each row beside the stair, as high as a hand
   function buildRails(faces) {
-    faces.use(SURFACE.steel, C(rails.colour), 0.45, 9);
-    for (const angle of stairs)
-      for (const { inner, outer: end, y: level, bank, number } of rows) {
+    faces.use(SURFACE[rails.surface], C(rails.colour), 0.45, 9);
+    for (const {
+      at: angle,
+      rows: [low, high],
+    } of stairs) // prettier-ignore
+      for (const { inner, outer: end, y: level, bank, number } of rows.slice(low, high + 1)) {
         if (number >= rails.rows || (bank === 0 && banks.length > 1 && number > 3)) continue;
         const [ox, oz] = placeAt(angle, 1),
           off = stairWide / 2 + 0.06,

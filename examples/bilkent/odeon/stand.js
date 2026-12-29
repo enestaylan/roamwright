@@ -13,9 +13,10 @@ import { createSailclothMaterial } from 'roamwright/rendering/ships/sailcloth-ma
 import { cityMesh } from 'roamwright/rendering/towns/city-mesh.js';
 import { createBasinWater } from 'roamwright/rendering/water/basin-water.js';
 import { AT } from './figures.js';
+import { banks } from './ends.js';
 import { planted } from './forecourt.js';
 
-const UNDER_ROOF = [0.82, 0.71, 0.56], // what is left of the sky's light on the chairs under the skin, red, green, blue
+const UNDER_ROOF = [0.98, 0.8, 0.6], // what is left of the sky's light on the chairs under the skin, red, green, blue
   BESIDE = 420, // metres from it within which whoever begins there waits for it
   CLOTH = 380, // from which its hung cloths are drawn,
   CHAIRS = 420, // its chairs,
@@ -53,7 +54,7 @@ function standCloth(parts, material, group) {
 
 // The chairs in pieces by where they stand, each whole or in few faces by how near one is.
 function standChairs(seats, { near, far }, group, frameMaterial) {
-  const shell = createPiercedSheet({ color: 0xcfcabb, sky: UNDER_ROOF }),
+  const shell = createPiercedSheet({ color: 0xdad4c4, sky: UNDER_ROOF }),
     shapes = [near, far].map(({ shell: part }) => arrays(part, [['position', 3], ['normal', 3], ['uv', 2]])), // prettier-ignore
     tubes = cityMesh(near.frame, frameMaterial).geometry,
     pieces = new Map(),

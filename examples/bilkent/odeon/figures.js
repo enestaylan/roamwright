@@ -10,7 +10,7 @@ import { insidePolygon, polygonArea } from 'roamwright/math/plane/polygon.js';
 export const AT = Object.freeze({ x: 265.5, y: -56, z: -712.6 });
 
 /** The travertine that nearly all of it is of: a stuff as the faces take it, its colour sRGB. */
-export const STONE = Object.freeze({ surface: 'stone', colour: 0xd8cbb3, wear: 0.42 });
+export const STONE = Object.freeze({ surface: 'travertine', colour: 0xdccfb8, wear: 0.3 });
 
 /** How high one stands: on the stage, on the upper and the lower forecourt, in the foyer and the loggias; `under`, how deep its walls go. */
 export const LEVELS = Object.freeze({ stage: 1, plaza: -3.8, court: -5, foyer: -2.3, loggia: 0, under: -5.4 });
@@ -23,7 +23,8 @@ export const HOUSE = Object.freeze({
   side: { x: 3.75, z0: 16.3, z1: 29.5, top: 8.1 }, // the wall beside the rows
   screen: { x: 9, z0: 14.5, z1: 44, top: 13.6 }, // and the one behind it, which looks to the wood
   // beside the tower, to `bay`, it stands open down to the forecourt; from there on it is a deck
-  loggia: { x0: 9.3, x1: 17.2, z1: 43.5, low: 9.5, top: 12.6, bay: 27 },
+  // and past `open` a deck on columns
+  loggia: { x0: 9.3, x1: 17.2, open: 38.5, z1: 43.5, low: 9.5, top: 12.6, bay: 27 },
   glass: { x: 13, top: 3.9 },
 });
 
@@ -35,8 +36,11 @@ export const PLACE = {
 /** Its main entrance: the doors between the towers, and the way out of them, over the forecourt to the fountain. */
 export const ENTRANCE = { x: AT.x + HOUSE.glass.x, z: AT.z, nx: 1, nz: 0 };
 
-/** Its stairs, radians from the axis: one up its middle and three to each side. */
-const STAIRS = [-1.36, -0.93, -0.36, 0, 0.36, 0.93, 1.36];
+/** Its stairs, radians from the axis: three to each side, and one up its middle that the booth of the sound parts in two. */
+const STAIRS = [-1.36, -0.93, -0.36, { at: 0, rows: [0, 2] }, { at: 0, rows: [11, 28] }, 0.36, 0.93, 1.36];
+
+/** The rows whose middle that booth takes up. */
+export const BOOTH = Object.freeze([5, 10]);
 
 /** The rows: three in front, eight over a wall, a cross aisle, eighteen above it and the gallery with its pairs of columns. */
 export const THEATRE = Object.freeze({
@@ -50,14 +54,25 @@ export const THEATRE = Object.freeze({
   stairs: STAIRS,
   stairWide: 1.3,
   stone: { ...STONE, colour: 0xcdc1ab, wear: 0.6 },
-  rails: { rows: 7, high: 0.9, colour: 0x9a9d9e },
-  gallery: { deep: 4.2, high: 2.35, every: 2.9, pair: 0.72, pier: 0.52, thick: 0.95, foot: 19.5, colour: 0xc6c0b4 },
+  rails: { rows: 7, high: 0.9, surface: 'paint', colour: 0xb4b7b6 },
+  gallery: {
+    deep: 4.2,
+    high: 2.35,
+    every: 2.9,
+    pair: 0.72,
+    pier: 0.52,
+    thick: 0.95,
+    foot: 19.5,
+    colour: 0xc6c0b4,
+    lintel: 0.85,
+    inside: 0xa98f6a,
+  },
   open: [
     ...[-1, 1].flatMap(side => [
       span(side, 1.38, 1.95, [0, 3]), // the ways in to the floor
       span(side, 0.64, 0.715, [19, 25]), // stairs that come up out of the bank
     ]),
-    { from: -0.15, to: 0.15, rows: [11, 16] }, // where the sound is mixed
+    { from: -0.195, to: 0.195, rows: BOOTH }, // where the sound is mixed
   ],
   seat: 0.569,
 });
@@ -142,6 +157,11 @@ export const shelfAt = x => {
   return AT.y + LEVELS.plaza - 0.03 + (LEVELS.court - LEVELS.plaza) * share;
 };
 
+/** The planted banks past both ends of its front, for the south: behind the rows from `x0`, out to `x1` beyond `step`; they fall from `bend` to the forecourt. */
+export const BANKS = Object.freeze({ x0: -4.5, x1: 14, bend: 3, step: 50, z1: 56 });
+/** @param {number} x In its own frame. @returns {number} How high their earth lies there. */
+export const bankTop = x => 0.8 - 1.3 * Math.min(1, Math.max(0, (x - BANKS.bend) / (11 - BANKS.bend)));
+
 const place = (x0, z0, x1, z1) => [[x0, z0], [x0, z1], [x1, z1], [x1, z0]].map(([x, z]) => [x + AT.x, z + AT.z]); // prettier-ignore
 /** Where ways of the map come up to its forecourt, and how high it lies there: they end on it. */
 export const APPROACHES = [
@@ -150,8 +170,10 @@ export const APPROACHES = [
   { name: 'odeon south', y: AT.y + LEVELS.plaza - 0.03, points: place(20, COURT.south - 6, 46, COURT.south + 10) },
 ];
 
-/** @param {number} x @param {number} z Of the campus. @returns {boolean} Whether it is the Odeon's ground. */
-export const isOdeon = (x, z) => insidePolygon(FOOTPRINT, x, z);
+/** @param {number} x @param {number} z Of the campus. @returns {boolean} Whether it is the Odeon's ground, its banks with it. */
+export const isOdeon = (x, z) =>
+  insidePolygon(FOOTPRINT, x, z) ||
+  (x - AT.x > BANKS.x0 && x - AT.x < BANKS.x1 && Math.abs(z - AT.z) > 44 && Math.abs(z - AT.z) < BANKS.z1);
 
 /**
  * How high the land lies under it, metres over the square: beneath all that is built, so that nothing of it is seen.
