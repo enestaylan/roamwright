@@ -28,7 +28,7 @@ export const startShuttle = (groundAt, onFoot) =>
  * @returns {ReturnType<typeof createLineBuses>}
  */
 export const showShuttle = ({ worldGroup: group, workers }, uniforms, { buses }) =>
-  createLineBuses({ group, uniforms, buses, paint: WHITE, workers });
+  createLineBuses({ group, uniforms, buses, paint: WHITE, says: 'RING', workers });
 
 /**
  * Who waits at a stop, for `stays` of `createPlacePeople`.

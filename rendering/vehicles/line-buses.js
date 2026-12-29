@@ -65,6 +65,7 @@ function leafGeometry() {
  * @param {{ shut: string, open: string }} [o.kinds] The kinds of vehicle they are drawn as, `open` with holes where its doors are.
  * @param {object | null} [o.workers=null] A pool that does `vehicleJobs`; else the page makes them.
  * @param {number} [o.crew=11] How many sit in one.
+ * @param {string | null} [o.says=null] What the sign over the windscreen says, at most ten letters; else a number and a place.
  * @returns {{ ready: Promise<void>, update: (camera: THREE.Camera, seconds: number, light?: { night?: boolean }) => void, dispose: () => void }}
  */
 export function createLineBuses({
@@ -76,6 +77,7 @@ export function createLineBuses({
   kinds = { shut: 'bus', open: 'busAtStop' },
   workers = null,
   crew = 11,
+  says = null,
 }) {
   const { r, g, b } = new THREE.Color(paint),
     looks = buses.map((_, i) => ({
@@ -107,7 +109,7 @@ export function createLineBuses({
           forms: Object.fromEntries(names.map(name => [name, vehicleForms(name)])),
         }),
     ready = made.then(all => {
-      fleet = createVehicleFleet({ group, uniforms, ...all, capacity: Math.max(4, buses.length) });
+      fleet = createVehicleFleet({ group, uniforms, ...all, capacity: Math.max(4, buses.length), says });
     });
 
   function hang({ x, y, z, yaw, pitch, open }) {

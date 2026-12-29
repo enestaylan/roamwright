@@ -3,7 +3,9 @@ import { test } from 'node:test';
 import * as THREE from 'three';
 import { vehicleForms } from '../geometry/vehicles/vehicle-jobs.js';
 import { BUS_BODY } from '../motion/towns/bus-line.js';
+import { LETTERS } from '../math/textures/letter-texels.js';
 import { createLineBuses } from '../rendering/vehicles/line-buses.js';
+import { createVehicleMaterial } from '../rendering/vehicles/vehicle-material.js';
 
 const uniforms = new Proxy({}, { get: (kept, name) => (kept[name] ??= { value: null }) }),
   bus = { x: 10, y: 2, z: 30, yaw: 0, pitch: 0, open: 0, v: 0, gone: 0, steer: 0, stop: 0 };
@@ -33,6 +35,17 @@ test('its leaves fill its doors as they begin to open, and leave them free once 
   assert.ok(Math.abs(filled(0.001) - doors) < 0.1);
   assert.ok(filled(1) < doors / 3);
   drawn.dispose();
+});
+
+test('its sign says what it is told, and no more than there is room for', () => {
+  const told = says => {
+    const shader = { uniforms: {}, vertexShader: '', fragmentShader: '#include <common>' };
+    createVehicleMaterial(uniforms, { says }).onBeforeCompile(shader);
+    return shader.fragmentShader.match(/word\[\d+\] = int\[\d+\]\(([^)]*)\)/)?.[1];
+  };
+  assert.equal(told(null), undefined);
+  assert.equal(told('ring'), [...'RING'].map(letter => LETTERS.indexOf(letter)).join(', '));
+  assert.throws(() => told('TO THE STATION'), /at most 10/);
 });
 
 test('a bus at its stop has holes where its doors are', () => {

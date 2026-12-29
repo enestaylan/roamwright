@@ -25,9 +25,27 @@ const any = (...names) => names.map(is).join(' || ');
 
 const spell = word => [...word].map(sign => LETTERS.indexOf(sign)).join(', ');
 
+const SIGN = 10; // letters a line's sign has room for
+// What the sign of a line says: a word of the place's own, in its middle, or the number of a line and one of three places it goes to.
+function signOf(says) {
+  if (!says)
+    return /* glsl */ `
+  const int places[21] = int[21](${spell('HARBOURSTATIONGARDENS')});
+  if (i < 0 || i > 9 || i == 2) return 0.0;
+  float which = i < 2 ? floor(hash21(vec2(float(i) + 3.0, vMore.x * 311.0)) * 9.0) + 1.0 : float(places[int(floor(fract(vMore.x * 41.0) * 3.0)) * 7 + i - 3]);`;
+  const word = says.toUpperCase();
+  if (word.length > SIGN || [...word].some(sign => sign !== ' ' && !LETTERS.includes(sign)))
+    throw new RangeError(`A line's sign says at most ${SIGN} letters of ${LETTERS} and spaces, not "${says}"`);
+  const first = Math.floor((SIGN - word.length) / 2);
+  return /* glsl */ `
+  const int word[${word.length}] = int[${word.length}](${spell(word)});
+  if (i < ${first} || i >= ${first + word.length} || word[i - ${first}] < 0) return 0.0;
+  float which = float(word[i - ${first}]);`;
+}
+
 const GAP = 0.0024; // metres: half the breadth of the gap between two panels
 
-const declarations = /* glsl */ `
+const declarationsOf = says => /* glsl */ `
 ${vehicleFragment}
 ${vehicleRoom}
 float coatShare, coatRough, insideShare; vec3 bumped; bool within;
@@ -52,10 +70,8 @@ float plateLetters(vec2 at) {
 float signInk(vec3 mark) {
   if (mark.x < 9.5) return 0.0;
   if (mark.x < 10.5) { const int taxi[4] = int[4](${spell('TAXI')}); float x = mark.y * 4.0; int i = int(clamp(x, 0.0, 3.0)); return letter(vec2(x - float(i), mark.z), float(taxi[i])); }
-  const int places[21] = int[21](${spell('HARBOURSTATIONGARDENS')});
   float x = mark.y * 11.0 - 0.5, y = (mark.z - 0.12) / 0.76; int i = int(floor(x));
-  if (i < 0 || i > 9 || i == 2) return 0.0;
-  float which = i < 2 ? floor(hash21(vec2(float(i) + 3.0, vMore.x * 311.0)) * 9.0) + 1.0 : float(places[int(floor(fract(vMore.x * 41.0) * 3.0)) * 7 + i - 3]);
+${signOf(says)}
   return letter(vec2(x - float(i), y), which);
 }
 `;
@@ -244,9 +260,12 @@ function placed(shader, uniforms) {
  * leans to its left on its springs.
  *
  * @param {object} uniforms What the town's windows share (`cityGlassUniforms`): the sky, the light of the houses, the lamps, the night and the rain.
+ * @param {object} [o]
+ * @param {string | null} [o.says=null] What the signs of its buses and trams say, at most ten letters, figures and spaces; else each a number and a place of its own.
  * @returns {THREE.MeshStandardMaterial} For `InstancedMesh`es.
  */
-export function createVehicleMaterial(uniforms) {
+export function createVehicleMaterial(uniforms, { says = null } = {}) {
+  const declarations = declarationsOf(says);
   const material = new THREE.MeshStandardMaterial({ side: THREE.DoubleSide, shadowSide: THREE.FrontSide });
   material.onBeforeCompile = shader => {
     placed(shader, uniforms);
@@ -259,7 +278,7 @@ export function createVehicleMaterial(uniforms) {
       .replace('#include <emissivemap_fragment>', 'totalEmissiveRadiance += glow;')
       .replace('#include <lights_fragment_end>', light);
   };
-  material.customProgramCacheKey = () => 'vehicle';
+  material.customProgramCacheKey = () => `vehicle ${says ?? ''}`;
   return material;
 }
 
