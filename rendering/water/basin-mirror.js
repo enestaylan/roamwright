@@ -3,13 +3,11 @@
  * viewer is nearest to and has in view; the others, and all of them from afar, mirror the sky alone as they do without it.
  *
  * ```js
- * import * as THREE from 'three';
  * import { basinArea, roundOutline } from 'roamwright/geometry/ground/basin.js';
  * import { createBasinMirror } from 'roamwright/rendering/water/basin-mirror.js';
  * import { createBasinWater } from 'roamwright/rendering/water/basin-water.js';
  *
- * const [renderer, scene, camera] = [new THREE.WebGLRenderer(), new THREE.Scene(), new THREE.PerspectiveCamera()],
- *   basins = [basinArea({ points: roundOutline(0, 0, 5), y: 0 })],
+ * const basins = [basinArea({ points: roundOutline(0, 0, 5), y: 0 })],
  *   water = createBasinWater({ parent: scene, basins }),
  *   mirror = createBasinMirror({ renderer, scene, camera, basins, material: water.mesh.material });
  * let frame = 0;

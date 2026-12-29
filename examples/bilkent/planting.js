@@ -6,10 +6,11 @@ import * as THREE from 'three';
 import { readMapLine } from 'roamwright/geometry/maps/map-features.js';
 import { mulberry32 } from 'roamwright/math/numbers/random.js';
 import { insidePolygon } from 'roamwright/math/plane/polygon.js';
+import { putPlantsUnderLamps } from 'roamwright/rendering/light/lamp-light.js';
 import { leafCardCutout } from 'roamwright/rendering/materials/leaf-card-texture.js';
 import { leafCardTexture, paintPlantTexturesBy, plantTexturesPainted } from 'roamwright/rendering/materials/plant-textures.js';
 import { grownTreeKind, standPlaceTrees } from 'roamwright/rendering/plants/place-trees.js';
-import { countryTrees } from './country.js';
+import { treesAround } from './country.js';
 import { BEDS, WOODS } from './data/map.js';
 import { LOT_TREES } from './roads.js';
 
@@ -86,7 +87,7 @@ function places(isOpen, seed) {
   for (const [name, [line, size]] of Object.entries(SINGLES))
     for (const [x, z] of readMapLine(line)) set(name, x, z, size * (0.9 + 0.2 * random()));
   for (const { x, z } of LOT_TREES) set(random() < 0.6 ? 'maple' : 'ash', x, z, 0.42 + 0.16 * random());
-  for (const { x, z, isPine, size } of countryTrees()) set(isPine ? 'blackPine' : random() < 0.7 ? 'ash' : 'maple', x, z, size);
+  for (const { x, z, isPlanted, size } of treesAround()) set(isPlanted ? 'blackPine' : random() < 0.7 ? 'ash' : 'maple', x, z, size);
   return Float32Array.from(numbers);
 }
 
@@ -106,10 +107,13 @@ export function plantCampus({ worldGroup: parent, camera, land, spaces, workers,
     {
       ...{ parent, camera, seed, crowns: spaces.crowns },
       kinds: GROWN.map(({ tree, form, greens }) => grownTreeKind(workers, tree, { form, seed, ...(greens && { greens }) })),
-      material: leafCardCutout(
-        new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.88, side: THREE.DoubleSide }),
-        { sky: 0.3, sun: 0.2, glow: 0.25 }, // held low, or needles against the sun go white
-        { bark: true, bias: -0.5 },
+      material: putPlantsUnderLamps(
+        leafCardCutout(
+          new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.88, side: THREE.DoubleSide }),
+          { sky: 0.3, sun: 0.2, glow: 0.25 }, // held low, or needles against the sun go white
+          { bark: true, bias: -0.5 },
+        ),
+        land.uniforms,
       ),
       reach: { whole: 60, light: 150 },
     },

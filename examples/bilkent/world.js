@@ -6,7 +6,9 @@
 import { BARE_PAGE, createWorld } from 'roamwright';
 import { CityFaces } from 'roamwright/geometry/builder/city-surface.js';
 import { readMapLine } from 'roamwright/geometry/maps/map-features.js';
+import { readBuilding } from 'roamwright/geometry/premises/building-plan.js';
 import { beginClosedHouses } from 'roamwright/geometry/premises/closed-squares.js';
+import { frontGlows } from 'roamwright/geometry/premises/front-glows.js';
 import { sstep } from 'roamwright/math/numbers/scalar.js';
 import { insidePolygon } from 'roamwright/math/plane/polygon.js';
 import { addHouses } from 'roamwright/motion/solids/house-solids.js';
@@ -15,6 +17,7 @@ import { createStrewnPaving } from 'roamwright/rendering/land/strewn-paving.js';
 import { createWorldMap } from 'roamwright/rendering/maps/world-map.js';
 import { standClosedHouses } from 'roamwright/rendering/premises/closed-houses.js';
 import { cityMesh } from 'roamwright/rendering/towns/city-mesh.js';
+import { cityUniforms } from 'roamwright/rendering/towns/city-material.js';
 import { createLineRoad } from 'roamwright/rendering/vehicles/line-road.js';
 import { carsInBays, solidsOfCars } from 'roamwright/rendering/vehicles/street-traffic-view.js';
 import { createStatue } from 'roamwright/rendering/people/statue.js';
@@ -37,6 +40,7 @@ import { founder } from './statue.js';
 import { FILLING, FLOODS, buildThings, floatingThere, flowersAt, strewnThere } from './things.js';
 
 const ground = campusGround(plans),
+  light = cityUniforms({ fans: ground.fans }), // of the ground, the houses, and whoever and whatever stands under the lamps
   outlines = HOUSES.map(({ line }) => readMapLine(line));
 
 const MAP_COLOURS = { low: [150, 166, 118], high: [186, 182, 140], house: [150, 118, 98], road: '#f7f4ea', street: '#fffdf6' };
@@ -67,8 +71,8 @@ let begun = null, // the houses nobody walks into, in the workers' hands
 const awake = hour => [awakeAt(hour)[0], Math.max(awakeAt(hour)[1], 0.78 * (1 - sstep(21, 24.5, hour)) * sstep(6, 8.5, hour))];
 // The nights of a hill beside a city of five million: the sky low down warm with its lamps, and a moon that does not whiten the walls.
 const NIGHT = {
-  palette: { nightHor: [0.036, 0.034, 0.045], moon: [0.78, 0.78, 0.84], ambNight: [0.2, 0.195, 0.225] },
-  day: { lighting: { moonStrength: 0.26 } },
+  palette: { nightHor: [0.036, 0.034, 0.045], moon: [0.78, 0.78, 0.84], ambNight: [0.25, 0.24, 0.27] },
+  day: { lighting: { moonStrength: 0.26, twilightFill: 2.1 } },
 };
 
 function build(world) {
@@ -108,9 +112,10 @@ function build(world) {
   });
   group.add(statue.group);
   addHouses(spaces, [...solids, ...statue.solids], { room: 0.2 });
-  lightStreets(kit.uniforms, { items: lamps, houses: [], strength: 1.7 });
+  const glows = plans.flatMap(plan => frontGlows(readBuilding(plan), { groundAt: land.groundAt }));
+  lightStreets(kit.uniforms, { items: lamps, houses: [], more: glows, strength: 2.6 });
   // what the lamps lay on the paving comes back up on the walls beside it
-  kit.uniforms.uSpill.value = 0.9;
+  kit.uniforms.uSpill.value = 1.3;
   const cars = carsInBays(BAYS, { heightAt: land.groundAt, seed: 5, taken: takenAt }),
     { renderer, scene, camera, workers } = world,
     parked = createLineRoad({ lines: avenue(), standing: cars, heightAt: land.groundAt, group, uniforms: kit.uniforms, glassUniforms: kit.glass, pool: workers, renderer, scene, camera }); // prettier-ignore
@@ -134,10 +139,10 @@ function build(world) {
 window.world = await createWorld({
   ...{ name: 'Bilkent University', seed: 11, places, views, build },
   onFrame: (seconds, { people }) => frame(seconds, people),
-  people: peopleOfCampus(views[0].hour),
+  people: peopleOfCampus(views[0].hour, light),
   land(given) {
     begun = beginClosedHouses(given.workers);
-    return createLaidLand({ ...given, ...ground, builders: given.workers });
+    return createLaidLand({ ...given, ...ground, uniforms: light, builders: given.workers });
   },
   map: drawMap,
   sky: { hour: views[0].hour, dayMinutes: 48, ...NIGHT },

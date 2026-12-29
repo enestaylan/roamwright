@@ -3,13 +3,10 @@
  * @module
  */
 import { readMapLine } from 'roamwright/geometry/maps/map-features.js';
-import { bentOutline } from 'roamwright/math/plane/curve.js';
+import { floorOnSlope, houseBody } from 'roamwright/geometry/premises/house-body.js';
 import { HOUSES } from './data/houses.js';
 import { bareLand } from './levels.js';
 import { entrances } from './life/entrances.js';
-
-const FOOT = 5, // metres its walls go down under its lowest floor: the campus lies on a slope
-  LOW = 0.6; // where on a slope a floor lies that nobody has told, between the lowest corner of the house and the highest
 
 const DARK = 0x3a4148,
   CREAM = 0xdfd5bd,
@@ -92,6 +89,7 @@ const STRETCHES = {
   ...LOOKS,
   // a drum's galleries, one over another: a deep ribbed parapet before a dark recess with glass between upright fins
   galleries: {
+    isBelow: true, // the slope leaves the cellars open
     windows: {
       band: true,
       every: 1.2,
@@ -114,7 +112,19 @@ const STRETCHES = {
     crown: { kind: 'eave', high: 2.1, out: 0.55, surface: 'render', colour: CREAM },
   },
   grid: {
-    windows: { every: 40, width: 3.5, sill: 0.95, head: 2.9, sunk: 0.45, panes: [4, 11], bar: 0.11, frame: 0xd8cfb8, room: 'hall' },
+    only: [0],
+    windows: {
+      every: 40,
+      width: 3.5,
+      sill: 0.95,
+      head: 2.9,
+      sunk: 0.45,
+      panes: [4, 11],
+      bar: 0.11,
+      frame: 0xd8cfb8,
+      room: 'hall',
+      span: 3,
+    },
     wall: { surface: 'stone', colour: 0xddd2b8 },
   },
   folded: {
@@ -144,91 +154,28 @@ const TILES = { kind: 'flat', surface: 'tiles', colour: 0xa9573c },
  * @param {(x: number, z: number) => number} groundAt The land.
  * @returns {number} The ground floor: its own, or by the land under its corners.
  */
-export function floorOf({ y, line }, groundAt) {
-  if (y !== undefined) return y;
-  const heights = readMapLine(line).map(([x, z]) => groundAt(x, z)),
-    [low, high] = [Math.min(...heights), Math.max(...heights)];
-  return low + (high - low) * LOW;
-}
+export const floorOf = ({ y, line }, groundAt) => y ?? floorOnSlope(readMapLine(line), groundAt);
 
-// A coat in the sun of a picture: lighter than the stone it was matched to, and a little warmer.
-const paler = colour =>
-  [16, 8, 0].reduce((all, at, i) => all | (Math.round(((colour >> at) & 255) * 0.86 + 255 * [0.14, 0.13, 0.11][i]) << at), 0);
-
-// Its doors are where the ways of the campus lead to it, shut; with none of them, in the middle of its longest wall.
-const DOOR = { wide: 1.8, leaves: 2, barred: true };
-function doorsOf(line, points) {
-  const own = entrances.filter(({ house }) => house.line === line);
-  if (own.length) return own.map(({ x, z }) => ({ ...DOOR, at: [x - points[0][0], z - points[0][1]] }));
-  let best = { long: 0 };
-  const outline = points.map(([x, z]) => [x - points[0][0], z - points[0][1]]);
-  outline.forEach(([bx, bz], i) => {
-    const [ax, az] = outline.at(i - 1),
-      long = Math.hypot(bx - ax, bz - az);
-    if (long > best.long) best = { long, at: [(ax + bx) / 2, (az + bz) / 2] };
-  });
-  return [{ ...DOOR, at: best.at }];
-}
-
-// A stretch of a house's wall from one corner of its outline on to another, side by side, each as a row of a plan's `fronts`.
-const SUNK_GRID = 3; // storeys a tower's grid of panes goes up through
-function stretchOf({ from, to, look }, outline, [x0, z0], cellars) {
-  const corner = text => {
-      const [[x, z]] = readMapLine(text);
-      return outline.findIndex(([ox, oz]) => Math.hypot(ox + x0 - x, oz + z0 - z) < 0.05);
-    },
-    [first, last] = [corner(from), corner(to)],
-    rows = [];
-  if (first < 0 || last < 0) throw new RangeError(`no corner of the house at ${first < 0 ? from : to}`);
-  for (let i = first; i !== last; i = (i + 1) % outline.length) {
-    const [a, b] = [outline[i], outline[(i + 1) % outline.length]],
-      near = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2],
-      { windows, ...words } = STRETCHES[look];
-    // a drum's galleries go down into the cellars, which the slope leaves open
-    if (look === 'galleries')
-      rows.push({ near, ...words, windows }, { near, storeys: Array.from({ length: cellars }, (_, k) => k + 1), windows });
-    else if (look !== 'grid') rows.push({ near, ...words, windows });
-    else rows.push({ near, ...words, windows: null }, { near, storeys: [cellars + 1], windows: { ...windows, span: SUNK_GRID } });
-  }
-  return rows;
-}
+const corner = text => readMapLine(text)[0];
 
 /**
- * @param {object} house A row of `HOUSES`, with what follows of it.
+ * @param {object} house A row of `HOUSES`, as `houseBody` takes it but for what follows.
  * @param {string} [house.name='Bina'] @param {string} [house.letter] What it is called, the letter before the name. @param {string} house.line Its outline, `x,z` by `x,z`.
- * @param {number[]} house.storeys How high each is, from the lowest. @param {number} [house.cellars=0] How many of them lie under the ground floor.
- * @param {number} house.colour Its walls. @param {string} [house.roof] `'tiles'`, or flat with gravel. @param {string} [house.look='faculty'] One of the kinds of front above.
+ * @param {string} [house.roof] `'tiles'`, or flat with gravel. @param {string} [house.look='faculty'] One of the kinds of front above.
  * @param {{ from: string, to: string, look: string }[]} [house.fronts] Stretches of its wall from one corner on to another that have a front of their own.
- * @param {number} [house.bent] Metres between the points of its round walls, where its outline has too few.
  * @param {(x: number, z: number) => number} groundAt The land.
  * @returns {object} A plan for `readBuilding`.
  */
-export function closedBody(
-  { name = 'Bina', letter, line, storeys, cellars = 0, colour, roof, look = 'faculty', fronts = [], bent, ...rest },
-  groundAt,
-) {
-  const told = readMapLine(line),
-    points = bent ? bentOutline(told, { spacing: bent, straight: 9, corner: 0.45 }) : told,
-    [x0, z0] = points[0],
-    outline = points.map(([x, z]) => [x - x0, z - z0]),
-    { windows, wall, ground, ...front } = LOOKS[look],
-    // a storey under the lowest, blind, for its feet in the slope
-    levels = [
-      { height: FOOT, front: null },
-      ...storeys.map((height, i) => ({
-        height,
-        ...(i < cellars && { front: { windows } }),
-        ...(i === cellars && ground && { front: ground }),
-      })),
-    ];
-  return {
-    ...{ name: letter ?? name, at: [x0, z0], y: floorOf({ ...rest, line }, groundAt), outline, cellars: cellars + 1 },
-    front: { ...front, windows, wall: { surface: 'render', wear: 0.12, ...wall, colour: paler(colour) } },
-    fronts: fronts.flatMap(stretch => stretchOf(stretch, outline, [x0, z0], cellars)),
-    storeys: levels.map((level, i) => ({ ...level, rooms: { name: 'rooms', ...(i === cellars + 1 && { doors: doorsOf(line, points) }) } })),
-    roof: roof === 'tiles' ? TILES : look === 'works' ? SHEET : FELT,
-  };
-}
+export const closedBody = ({ name = 'Bina', letter, line, roof, look = 'faculty', fronts = [], ...house }, groundAt) =>
+  houseBody(
+    {
+      ...{ ...house, name: letter ?? name, points: readMapLine(line), look },
+      fronts: fronts.map(({ from, to, ...row }) => ({ ...row, from: corner(from), to: corner(to) })),
+      doors: entrances.filter(door => door.house.line === line).map(({ x, z }) => [x, z]), // where the ways of the campus lead to it
+      roof: roof === 'tiles' ? TILES : look === 'works' ? SHEET : FELT,
+    },
+    { looks: STRETCHES, groundAt },
+  );
 
 /**
  * The plans of all houses that nobody walks into yet, the same here and in a worker.
