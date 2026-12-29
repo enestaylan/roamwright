@@ -98,6 +98,8 @@ const people = {
 | `looks`   | what they wear, by the names of the looks of the world's people: one of these each                                                        | as the crowd is       |
 | `rite`    | what they do there together and when, `{ name, hours }`: on the floor, or `congregation` on their seats                                   | each as they like     |
 
+When a small stairwell serves separate wings, people enter each wing by its own door to the stairs.
+
 A hall whose people rest on its floor tells its places by `inRows` (`motion/towns/place-spots.js`): so many rows, one behind the other, all facing one way, the front ones filled first. What they do there together, at one time, is a `rite` (`motion/people/rites.js`: `prostrations`, `congregation`, `bows`, or your own steps in `RITES`), and when they gather is `gatheringHours` (`motion/towns/place-hours.js`). The same three words make a mosque at its prayers, a church on a Sunday, a temple or a class of yoga:
 
 ```js

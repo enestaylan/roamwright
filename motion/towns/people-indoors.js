@@ -226,6 +226,8 @@ export function readIndoors(building, rows, { seed = 0, doings = INDOORS, kinds 
       rooms = building.rooms.filter(room => room.storey === storey),
       { y } = rooms[0],
       stairs = new Set(building.stairs.flatMap(({ room, above }) => [room, above])),
+      stairwells = new Set(),
+      routed = new Set(),
       told = new Set(here.map(({ room }) => room)),
       ways = [],
       doors = [],
@@ -246,7 +248,11 @@ export function readIndoors(building, rows, { seed = 0, doings = INDOORS, kinds 
       const within = floorOf(room),
         boxes = boxesOfRoom(building, room, within),
         isPassage = isPlain && !(stairs.has(room.id) && boxes[0].wide * boxes[0].deep < STAIRWELL);
-      if (!isPassage && !told.has(room.name)) continue;
+      if (!isPassage && !told.has(room.name)) {
+        stairwells.add(room.id);
+        continue;
+      }
+      routed.add(room.id);
       // where nothing but air is between two rooms, one goes over in the middle
       const open = building.walls
           .filter(({ a, b, kind, falls }) => kind === 'open' && !falls && (a === room.id || b === room.id))
@@ -305,17 +311,26 @@ export function readIndoors(building, rows, { seed = 0, doings = INDOORS, kinds 
       }
     }
     const passes = here.filter(({ does }) => does === 'pass').map(({ many = 12, hours }) => ({ many, hours }));
-    for (const { a, b, x, z, nx, nz, isOuter, storey: on } of building.doors) {
-      if (on !== storey || !isOuter) continue;
-      const side = a === null ? 1 : b === null ? -1 : 0,
+    // A small stairwell has no walking line of its own. Each wing opens onto it separately,
+    // so sending everyone to the door nearest the flight would leave the other wing empty.
+    const entered = new Set(),
+      fromStairs = (from, to) => stairwells.has(from) && routed.has(to);
+    for (const { a, b, x, z, nx, nz, storey: on } of building.doors) {
+      if (on !== storey) continue;
+      const side = a === null || fromStairs(a, b) ? 1 : b === null || fromStairs(b, a) ? -1 : 0,
         yaw = Math.atan2(nx * side, nz * side),
         [px, pz] = put(x, z);
-      if (side) doors.push({ x: px, z: pz, yaw: yaw + building.turn, behind: -DOORWAY, busy: 2 });
+      if (!side) continue;
+      const from = side === 1 ? a : b;
+      if (from !== null) entered.add(from);
+      doors.push({ x: px, z: pz, yaw: yaw + building.turn, behind: -DOORWAY, busy: from === null ? 2 : 1 });
     }
     // up the stairs of this storey, and down those that come up to it
     for (const { room, above, mouth, storey: on } of building.stairs) {
       if (on !== storey && on !== storey - 1) continue;
-      const own = rooms.find(({ id }) => id === (on === storey ? room : above)),
+      const end = on === storey ? room : above;
+      if (entered.has(end)) continue;
+      const own = rooms.find(({ id }) => id === end),
         [mx, mz] = Array.isArray(mouth) && typeof mouth[0] === 'number' ? mouth : middleOf((Array.isArray(mouth?.[0]) ? mouth : floorOf(own)[0]) ?? [[0, 0]]),
         [x, z] = put(mx, mz);
       doors.push({ x, z, busy: 1 });

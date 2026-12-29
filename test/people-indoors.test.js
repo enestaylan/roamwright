@@ -258,3 +258,36 @@ test('those on the seats of a room keep a rite as those on a floor do: a service
   }
   assert.ok(most > 5 && together > 500, `${most} at it, together for ${together / 10} s`);
 });
+
+test('both rooms off a small stairwell receive their own rows, even with the stair nearer one door', () => {
+  const house = readBuilding({
+    name: 'Two wings',
+    outline: [[0, 0], [0, 8], [20, 8], [20, 0]], // prettier-ignore
+    storeys: [
+      { height: 3.4, rooms: { name: 'hall', doors: [{ at: [0, 4] }] }, stairs: [{ area: [9, 1, 10.5, 6.5], up: '+z' }] },
+      {
+        height: 3.4,
+        rooms: {
+          cut: 'x',
+          at: [8, 12],
+          parts: [{ name: 'west', doors: ['stairs'] }, { name: 'stairs' }, { name: 'east', doors: ['stairs'] }],
+        },
+      },
+    ],
+  });
+  const wings = peopleIndoors(
+    house,
+    ['west', 'east'].map((room, i) => ({
+      storey: 1,
+      room,
+      looks: [room],
+      stays: [{ spots: [{ x: i ? 16 : 4, z: 4 }] }],
+    })),
+  );
+  assert.deepEqual(wings.map(({ looks }) => looks), [['west'], ['east']]); // prettier-ignore
+  for (const { doors, stays } of wings) {
+    assert.equal(stays.length, 1);
+    assert.equal(doors.length, 2);
+    for (const door of doors) assert.equal(door.x < 10, stays[0].spots[0].x < 10);
+  }
+});
