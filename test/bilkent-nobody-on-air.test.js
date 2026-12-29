@@ -5,6 +5,10 @@ import { BUILDINGS, plans } from '../examples/bilkent/buildings.js';
 import { HOUSES } from '../examples/bilkent/data/houses.js';
 import { campusGround } from '../examples/bilkent/ground.js';
 import { entrances } from '../examples/bilkent/life/entrances.js';
+import { PLAYGROUND } from '../examples/bilkent/lojmans/playground.js';
+import { buildSchool, schoolPlans } from '../examples/bilkent/lojmans/school.js';
+import { buildSlope, slopePlans } from '../examples/bilkent/lojmans/slope.js';
+import { bareLand } from '../examples/bilkent/levels.js';
 import { INDOORS_HERE } from '../examples/bilkent/life/indoors.js';
 import { campusOutdoors } from '../examples/bilkent/life/outdoors.js';
 import { startRoads } from '../examples/bilkent/life/roads.js';
@@ -21,6 +25,8 @@ import { readBuilding } from '../geometry/premises/building-plan.js';
 import { doorsOut } from '../geometry/premises/doors-out.js';
 import { buildCell } from '../geometry/premises/room-faces.js';
 import { fitRoom, fittingSteps, isFitted } from '../geometry/premises/room-fittings.js';
+import { buildInSquares } from '../geometry/towns/furnished-ways.js';
+import { buildPlayYard } from '../geometry/towns/play-yard.js';
 import { insidePolygon } from '../math/plane/polygon.js';
 import { housePosts } from '../motion/towns/house-people.js';
 import { peopleIndoors } from '../motion/towns/people-indoors.js';
@@ -29,8 +35,8 @@ import { spotsOnGround } from '../motion/towns/spots-on-ground.js';
 import { drawnSurfaces } from './drawn-surfaces.js';
 
 const OFF = 0.03, // metres a seat, a sole or whoever lies may be off what is drawn under them
-  // as far as anybody walks: the campus, and the coffee house by the traffic lights
-  WALKED = [{ x0: -430, z0: -480, x1: 340, z1: 450 }, { x0: 1000, z0: -1620, x1: 1080, z1: -1540 }], // prettier-ignore
+  // as far as anybody walks: the campus with the staff's quarter, and the coffee house by the traffic lights
+  WALKED = [{ x0: -430, z0: -960, x1: 340, z1: 450 }, { x0: 1000, z0: -1620, x1: 1080, z1: -1540 }], // prettier-ignore
   SEATED = { sit: 0.17, ground: 0.27, cross: 0.27, lie: 0.27, prone: 0.27 }, // how far before their spot the hips are
   RESTING = new Set([...Object.keys(SEATED), 'lean']);
 
@@ -111,7 +117,14 @@ function drawOutside() {
     if (WALKED.some(({ x0, z0, x1, z1 }) => tile.x1 > x0 && tile.x0 < x1 && tile.z1 > z0 && tile.z0 < z1))
       outside.add(campus.buildTile(i), 'ground');
   });
-  for (const plan of [...plans, ...HOUSES.filter(({ file }) => !BUILDINGS[file]).map(house => closedBody(house, campus.heightAt))]) {
+  for (const plan of [
+    ...plans,
+    ...HOUSES.filter(({ file, onSlope, ofSchool }) => !BUILDINGS[file] && !onSlope && !ofSchool).map(house =>
+      closedBody(house, campus.heightAt),
+    ),
+    ...slopePlans(bareLand),
+    ...schoolPlans(bareLand),
+  ]) {
     const building = readBuilding(plan),
       place = placeOf(building);
     outside.add(buildOutside(building).faces, 'house', place);
@@ -128,15 +141,19 @@ function drawOutside() {
   }
   const things = new CityFaces();
   buildThings(things, campus.heightAt);
+  buildSchool(things, campus.heightAt);
+  buildSlope(things, campus.heightAt);
+  buildPlayYard(things, PLAYGROUND, { groundAt: campus.heightAt, bareAt: campus.heightAt });
   outside.add(things, 'thing');
 
-  const standing = standingOn({ surfaceAt: campus.surfaceAt, groundAt: campus.heightAt }),
-    parts = campusOutdoors(
-      campus.heightAt,
-      startRoads(campus.heightAt, () => []),
-      told.flights,
-      standing.blocks,
-    );
+  const standing = standingOn({ surfaceAt: campus.surfaceAt, groundAt: campus.heightAt }, told.roads);
+  for (const square of buildInSquares(standing.furnished, { heightAt: campus.heightAt })) outside.add(square, 'thing');
+  const parts = campusOutdoors(
+    campus.heightAt,
+    startRoads(campus.heightAt, () => []),
+    told.flights,
+    standing.blocks,
+  );
 
   return { campus, outside, parts, standing: standing.blocks };
 }

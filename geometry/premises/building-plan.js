@@ -138,10 +138,12 @@ export function readBuilding(plan) {
     const over = storeys[i + 1]?.rooms.flatMap(room => room.parts) ?? [];
     for (const room of storey.rooms) {
       room.rooflights = readRoofLights(room.told.rooflights, room, over);
-      if (room.rooflights.length && roof.kind === 'pitched' && !storeys[i + 1])
+      if (room.rooflights.length && ['pitched', 'gabled'].includes(roof.kind) && !storeys[i + 1])
         throw new TypeError(`${room.where}: a roof light is for a flat roof`);
     }
   });
+  if (roof.kind === 'gabled' && storeys.at(-1).outline.length !== 4)
+    throw new TypeError(`${who}: a gabled roof goes over four corners, and its top storey has ${storeys.at(-1).outline.length}`);
   const outside = frontsOf({ storeys, front, fronts, cellars }),
     { walls, doors } = wallsOf({ storeys, style, fronts: outside, who });
   const stairs = storeys.flatMap(storey =>

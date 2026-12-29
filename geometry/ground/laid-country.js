@@ -50,6 +50,26 @@ function squaresUnder(ways, kerbs, cell) {
   return { squares, has: (x, z) => squares.has(keyOf(x, z)) };
 }
 
+// The side of a coarse square is one straight line from corner to corner. What is laid finer beside it follows that line there, or its own points between the corners would stand over it, a dark
+// sliver as long as the square.
+function alongSquares(heightAt, cell, isFiner) {
+  const isOn = value => Math.abs(value / cell - Math.round(value / cell)) < 1e-9,
+    between = (from, to, share) => from * (1 - share) + to * share;
+  return (x, z) => {
+    const [onX, onZ] = [isOn(x), isOn(z)];
+    if (onX === onZ) return heightAt(x, z); // a corner, or within a square
+    const at = onX ? z : x,
+      from = Math.floor(at / cell) * cell,
+      share = (at - from) / cell,
+      middle = from + cell / 2,
+      isSeam = onX
+        ? !isFiner(x - cell / 2, middle) || !isFiner(x + cell / 2, middle)
+        : !isFiner(middle, z - cell / 2) || !isFiner(middle, z + cell / 2);
+    if (!isSeam) return heightAt(x, z);
+    return onX ? between(heightAt(x, from), heightAt(x, from + cell), share) : between(heightAt(from, z), heightAt(from + cell, z), share);
+  };
+}
+
 // The coarser country round a land; its own squares end where the land's begin, and where its roads run.
 function roundOf({ size, cell = 16, fine, base, areas = [], ways = [], kerbs = [], flights = [], hem = 2 }, heightAt, inner) {
   const half = Math.ceil(size / 2 / cell) * cell,
@@ -64,6 +84,7 @@ function roundOf({ size, cell = 16, fine, base, areas = [], ways = [], kerbs = [
   const side = cell * 8,
     roads = layGround({
       ...laid,
+      heightAt: alongSquares(heightAt, cell, (x, z) => has(x, z) || isInner(x, z)),
       areas: [...areas, ...ways],
       kerbs,
       flights,
@@ -198,14 +219,18 @@ function* indicesOf({ tiles, first }, { share, of, isLater }) {
  * The tiles of a land as work for a page's workers.
  *
  * @param {() => object} options Gives the same options as the page gives `createLaidLand`, in the worker; asked once, when the first tiles are wanted.
- * @returns {Record<string, Function>} The job by its name, for `attachWorker`.
+ * @param {(land: () => ReturnType<typeof layCountry>) => Record<string, Function>} [others] A world's own jobs that ask the same land, which is laid once in a worker and takes a second of a
+ *   large one: where its trees stand, how high its walls. They are given `land`, to be called when a job runs.
+ * @returns {Record<string, Function>} The jobs by their names, for `attachWorker`.
  */
-export function landJobs(options) {
+export function landJobs(options, others = () => ({})) {
   let country = null;
+  const land = () => (country ??= layCountry(options()));
   return {
+    ...others(land),
     [TILES]({ share, of, isLater = false }) {
-      country ??= layCountry(options());
-      const built = [];
+      const country = land(),
+        built = [];
       for (const i of indicesOf(country, { share, of, isLater })) {
         const faces = country.buildTile(i);
         if (faces.faces) built.push(faces.parts());

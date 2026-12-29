@@ -10,7 +10,7 @@ import { POINTS } from '../data/map.js';
 import { ROUND_ROADS, roadSheet } from '../outskirts.js';
 import { RING, STOPS } from '../stops.js';
 
-const SEEN = [-560, -700, 640, 730], // as far as one sees a car from the campus
+const SEEN = [-560, -1130, 640, 730], // as far as one sees a car from the campus and from the staff's houses
   WEST = /^1606/, // whose cars turn off behind the trees at its end, before the small ring there
   DORMITORIES = /^160[78]/, // between which there is always something under way
   AVENUE = /Cadde/, // two lanes each way with a median between them
@@ -71,7 +71,7 @@ export const startRoads = (heightAt, onFoot) =>
   createRoadLife({
     roads: driven,
     isRoad: ([x, z]) => roadSheet().isOnRoad(x, z),
-    count: 74,
+    count: 82,
     kinds,
     line: { line: RING, stops: STOPS, count: 4, right: 1.85 },
     heightAt,
