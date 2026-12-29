@@ -403,22 +403,14 @@ export async function createWorld(options = {}) {
   function makePicture() {
     const { sky } = world;
     if (!sky || !makes.picture) return;
-    const picture = (world.picture = makes.picture({
-      renderer,
-      scene,
-      camera,
-      fxScene,
-      sky,
-      whole: isWhole,
-    }));
+    const view = { renderer, camera, sky };
+    const picture = (world.picture = makes.picture({ ...view, scene, fxScene, whole: isWhole }));
     if (world.people) levels.follow({ people: true, crowd: true }, level => world.people.follow?.(level));
     if (world.trees) levels.follow({}, level => world.trees.follow?.(level));
     if (world.grass) levels.follow({}, level => world.grass.follow?.(level));
     const quality = (world.quality = makes.quality({
-      renderer,
-      sky,
+      ...view,
       picture,
-      camera,
       name: id,
       renew: () => host.location.reload(), // behind the page's own loading, and not in the middle of a picture
       device,

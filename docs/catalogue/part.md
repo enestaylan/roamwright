@@ -11423,8 +11423,12 @@ ride(); // each frame, after her matrix was set
 `placesBeside` of `geometry/towns/beside-line.js`. Places beside a line: along a quay, a road or a wall, one every so many metres, each looking over the line; and things strewn there by chance. For `things` of a planned quarter, birds on an edge, lamps, boats. Worker-safe.
 
 ```js
-import { placesBeside, strewBeside } from 'roamwright/geometry/towns/beside-line.js';
+import { kerbBags, placesBeside, strewBeside } from 'roamwright/geometry/towns/beside-line.js';
 
+const block = [[0, 0], [0, 30], [60, 30], [60, 0]]; // prettier-ignore
+kerbBags([block]); // bags put out along a residential street
+kerbBags([block], { every: 8, count: [3, 7], size: [1.1, 1.5] }); // market after closing
+kerbBags([block], { back: [2, 3], colours: [0x556633], count: [1, 2] }); // garden waste
 const kerb = [[0, 9], [40, 9], [60, 14]];
 placesBeside([[0, 0], [60, 0]], 3, 9); // seats every 9 m, 3 m behind a quay's edge
 strewBeside([[0, 0], [60, 0]], { kind: 'nets', every: 10, back: [1.4, 4.5], seed: 3 }); // rows for `planMappedQuarter({ things })`

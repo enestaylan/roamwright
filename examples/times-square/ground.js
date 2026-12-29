@@ -1,11 +1,12 @@
 /** The ground of the square: blocks and plazas by their true kerbs on one sheet of asphalt, what is painted on it, and the red steps. @module */
 import { readMapLine } from 'roamwright/geometry/maps/map-features.js';
 import { roadMarks } from 'roamwright/geometry/ground/road-marks.js';
+import { kerbBags } from 'roamwright/geometry/towns/beside-line.js';
 import { stepStand } from 'roamwright/geometry/towns/step-stand.js';
 import { createOutlineField } from 'roamwright/math/plane/outline-field.js';
 import { softCorners } from 'roamwright/math/plane/soft-corners.js';
 import { BLOCKS, CROSSINGS, PLAZAS, STREETS } from './map.js';
-import { holes, refuseAt, stairRoom, wearOf } from './pavement.js';
+import { holes, refuse, stairRoom, wearOf } from './pavement.js';
 import { isOnFoot } from './streets.js';
 import { houses } from './towers.js';
 
@@ -104,10 +105,10 @@ const NEAR = 260,
 /** The iron and the litter of the streets, rows for `placeThings` that are made as one comes near. */
 export const strewn = [
   ...worn.things,
-  ...refuseAt(
-    pavements,
-    (x, z) => isOnFoot(x, z) && builtAt(x, z) < 0 && crossings.every(([[ax, az], [bx, bz]]) => Math.min(Math.hypot(x - ax, z - az), Math.hypot(x - bx, z - bz)) > 5), // prettier-ignore
-  ),
+  ...kerbBags(pavements, {
+    ...refuse,
+    isFree: (x, z) => isOnFoot(x, z) && builtAt(x, z) < 0 && crossings.every(([[ax, az], [bx, bz]]) => Math.min(Math.hypot(x - ax, z - az), Math.hypot(x - bx, z - bz)) > 5), // prettier-ignore
+  }),
 ];
 
 /** What `createLaidLand` lays. */
