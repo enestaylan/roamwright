@@ -62,10 +62,21 @@ export const slopePlans = groundAt =>
     });
 
 const middleOf = points => [0, 1].map(axis => (Math.min(...points.map(p => p[axis])) + Math.max(...points.map(p => p[axis]))) / 2),
+  GLASS = readMapLine(rows.find(({ onSlope }) => onSlope === 'glasshouse').line),
   YARD = readMapLine('254.6,-464.4 267.4,-464.4 267.4,-447.6 254.6,-447.6'); // beside the kindergarten's south end
 
-/** The green ground of the kindergarten's yard, for the land. */
-export const SLOPE_AREAS = [{ points: YARD, surface: 'grass', colour: 0x5f7d42, wear: 0.35 }];
+/**
+ * What this asks of the land and lays on it: the kindergarten's green yard and the plan of the glasshouse, both level.
+ * @param {(x: number, z: number) => number} heightAt The bare land, metres.
+ * @returns {{ grades: object[], areas: object[] }}
+ */
+export const slopeGround = heightAt => ({
+  grades: [YARD, GLASS].map(points => ({ points, y: heightAt(Math.max(...points.map(([x]) => x)), middleOf(points)[1]), blend: 3 })),
+  areas: [{ points: YARD, surface: 'grass', colour: 0x5f7a45, wear: 0.35 }],
+});
+
+/** Outlines beside the map's in which nothing grows. */
+export const SLOPE_SHEDS = [readMapLine('253.6,-430.4 258.8,-430.4 258.8,-405.6 253.6,-405.6')];
 
 /**
  * Builds what is no house: the glasshouse, the yard's fence with its violet canopy and red shed, and the strip shed.
@@ -73,9 +84,8 @@ export const SLOPE_AREAS = [{ points: YARD, surface: 'grass', colour: 0x5f7d42, 
  * @returns {{ panes: object[], panels: object[], solids: object[], beds: number[][] }} Its glass, its mesh, what bars the way, and where plants grow under the glass.
  */
 export function buildSlope(faces, groundAt) {
-  const outline = readMapLine(rows.find(({ onSlope }) => onSlope === 'glasshouse').line),
-    at = middleOf(outline),
-    glass = buildGlasshouse(faces, { at, turn: Math.PI / 2, y: groundAt(outline[1][0], at[1]), spans: 2, span: 6.3, long: 28.4 }),
+  const at = middleOf(GLASS),
+    glass = buildGlasshouse(faces, { at, turn: Math.PI / 2, y: groundAt(...at), spans: 2, span: 6.3, long: 28.4 }),
     { panels, solids } = buildMeshFence(faces, { line: YARD, closed: true, high: 1.3, post: 2.4, colour: 0x4f8a57, heightAt: groundAt, gates: [{ at: 21, width: 1.3, open: 1.3 }] }); // prettier-ignore
   const box = ([x, z], turn, [wide, high, deep], stuff, colour, wear, from = -0.3, sides = SIDE.all - SIDE.bottom) => {
     const [ax, az] = [Math.cos(turn), Math.sin(turn)],

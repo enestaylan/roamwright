@@ -18,7 +18,7 @@ import { BEDS, LAWNS, PATHS, POINTS, WALLS, WOODS } from './data/map.js';
 import { LEVELS, PRECINCT, bareLand, gradeCampus } from './levels.js';
 import { courtGround } from './lojmans/courts.js';
 import { coveredGround, quarterCover } from './lojmans/cover.js';
-import { SLOPE_AREAS } from './lojmans/slope.js';
+import { slopeGround } from './lojmans/slope.js';
 import { FAR_ROADS, ROUND_ROADS, courts, lakes, roadSheet } from './outskirts.js';
 import { KERB, onRoads } from './roads.js';
 import { PANELS, squareAreas, squareBasins } from './square.js';
@@ -162,6 +162,7 @@ export function campusGround(plans) {
       .filter(({ line: [a, b] }) => !apart.some(points => insidePolygon(points, (a[0] + b[0]) / 2, (a[2] + b[2]) / 2))),
     open = lakes(bareLand),
     tennis = courtGround(bareLand),
+    slope = slopeGround(bareLand),
     fixed = [
       ...LEVELS.map(({ points, y }) => ({ points, y, blend: 3 })),
       ...doors.flat().map(door => placeBefore(door)),
@@ -182,6 +183,7 @@ export function campusGround(plans) {
       ...fixed,
       ...open.grades,
       ...tennis.grades,
+      ...slope.grades,
     ],
     laid = heldHeights(workedHeights({ heightAt: bareLand, grades, cell: CELL }), CELL),
     slabs = landingSlabs(flights, { heightAt: laid }).map(slab => ({
@@ -209,7 +211,7 @@ export function campusGround(plans) {
       ...each(WOODS, { surface: 'grass', colour: 0x606646, wear: 0.55, seed: 4 }), // near to the lawns' own colour: where a wood ends the grass changes by its cover, softly
       ...each(LAWNS, LAWN),
       coveredGround(),
-      ...SLOPE_AREAS,
+      ...slope.areas,
       ...courts(),
       ...tennis.areas,
       ...ways,

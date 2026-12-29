@@ -7,7 +7,7 @@ import { buildPlayCourt, playCourt } from 'roamwright/geometry/towns/play-court.
 
 const TENNIS = playCourt({
   ...{ game: 'tennis', at: [145, -642.1], turn: 1.626, count: 2, between: 6, ends: 4.5, sides: 3.5 },
-  ...{ floor: 0xab6455, surround: 0x909a7c, wear: 0.75 },
+  ...{ floor: 0x9a6350, surround: 0x828266, wear: 0.75 },
   fence: { high: 3.6, colour: 0x3f5449, gates: [{ at: 1.2, width: 1.15, open: 0.95 }] },
   masts: 6,
   mast: 11,

@@ -1701,7 +1701,7 @@ scene.add(createBeastSkin(head, { sleepers: [0] }));
 
 ## The kinds of tree in a park, a campus or a garden, each told from the others
 
-`treeForms` of `geometry/plants/park-tree-kinds.js`. The trees of a park, a campus or a garden by name: plane, linden, maple, crimson maple, ash, birch, white poplar, purple plum, blue spruce, black pine and cedar, and two bushes, spreading juniper and privet, each with its own habit, bark and green. They are told as the trees of a street are, so that the same work grows them on a page or on its workers (`growStreetTrees`, `orderStreetTrees`).
+`treeForms` of `geometry/plants/park-tree-kinds.js`. The trees of a park, a campus or a garden by name: plane, linden, maple, crimson maple, ash, birch, white poplar, purple plum, blue spruce, black pine, a blue cedar and a green one, and two bushes, spreading juniper and privet, each with its own habit, bark and green. They are told as the trees of a street are, so that the same work grows them on a page or on its workers (`growStreetTrees`, `orderStreetTrees`).
 
 ```js
 import { PARK_TREES, treeForms } from 'roamwright/geometry/plants/park-tree-kinds.js';

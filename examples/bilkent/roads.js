@@ -153,12 +153,16 @@ export function avenue() {
 }
 
 /**
- * How likely a bay is taken: nearly all by the faculties, half of them where people live, next to none in the great car parks of the odeon, which fill when it plays.
+ * How likely a bay is taken: nearly all by the faculties and the staff's houses, half of them by other homes, next to none in the great car parks of the odeon, which fill when it plays.
  * @param {{ x: number, z: number }} bay Metres. @param {number} bay.x East. @param {number} bay.z South.
  * @returns {number} 0 to 1.
  */
 export const takenAt = ({ x, z }) =>
-  x > 262 && z < -350 ? 0.05 : Math.max(0.42, 0.86 - 0.5 * Math.min(1, Math.hypot(x - HEART[0], z - HEART[1]) / REACH));
+  x > 262 && z < -350
+    ? 0.05
+    : x > -30 && x < 262 && z < -480 && z > -960
+      ? 0.8
+      : Math.max(0.42, 0.86 - 0.5 * Math.min(1, Math.hypot(x - HEART[0], z - HEART[1]) / REACH));
 
 /** @returns {object[]} Areas over those of the roads: a line between two lanes, yellow along the kerbs where nobody may stop, bays, gullies and covers. */
 export function onRoads() {
