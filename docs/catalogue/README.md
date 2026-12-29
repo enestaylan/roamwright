@@ -427,7 +427,6 @@ What a whole is put together from: a hand, a garment, a wall, a floor, a wheel. 
 - [a nest of silk in a tree's forks](part.md#a-nest-of-silk-in-a-trees-forks): `silkNest`
 - [a net slung across a harbour, over a pit or under a high bridge](part.md#a-net-slung-across-a-harbour-over-a-pit-or-under-a-high-bridge): `createSlungNet`
 - [a net, a cage or a web of fire, thrown over somebody by a spell](part.md#a-net-a-cage-or-a-web-of-fire-thrown-over-somebody-by-a-spell): `createFireNet`
-- [a newsstand, newspaper boxes, crowd barriers, a subway entrance, a sidewalk shed, a steam stack](part.md#a-newsstand-newspaper-boxes-crowd-barriers-a-subway-entrance-a-sidewalk-shed-a-steam-stack): `stairHole`
 - [a notice board with its papers, in a corridor, at a gate, a harbour or a village green](part.md#a-notice-board-with-its-papers-in-a-corridor-at-a-gate-a-harbour-or-a-village-green): `noticeBoard`
 - [a pack on someone's back or on the ground by a fire](part.md#a-pack-on-someones-back-or-on-the-ground-by-a-fire): `marchPack`
 - [a padded wall, an acoustic panel, an upholstered headboard or door](part.md#a-padded-wall-an-acoustic-panel-an-upholstered-headboard-or-door): `paddedPanel`
@@ -783,6 +782,7 @@ What a whole is put together from: a hand, a garment, a wall, a floor, a wheel. 
 - [outcrops and fallen rock along the uphill side of a mountain road](part.md#outcrops-and-fallen-rock-along-the-uphill-side-of-a-mountain-road): `trailCuttings`
 - [paint, tattoos or a pattern on the skin of a body](part.md#paint-tattoos-or-a-pattern-on-the-skin-of-a-body): `mixSkin`
 - [palms a flood takes, a wood a blast lays flat](part.md#palms-a-flood-takes-a-wood-a-blast-lays-flat): `createFallingTrees`
+- [pedestrian crossing and speed hump signs, a newsstand, newspaper boxes, crowd barriers, a subway entrance, a sidewalk shed, a steam stack](part.md#pedestrian-crossing-and-speed-hump-signs-a-newsstand-newspaper-boxes-crowd-barriers-a-subway-entrance-a-sidewalk-shed-a-steam-stack): `stairHole`
 - [people at work with their hands: hammering at a boat, mending a net, stirring a pot](part.md#people-at-work-with-their-hands-hammering-at-a-boat-mending-a-net-stirring-a-pot): `tellTrades`
 - [people in the same clothes who are not each other's doubles](part.md#people-in-the-same-clothes-who-are-not-each-others-doubles): `personsOf`
 - [people round a fire who talk with one another, without a crowd or a film](part.md#people-round-a-fire-who-talk-with-one-another-without-a-crowd-or-a-film): `settleToTalk`

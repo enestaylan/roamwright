@@ -58,7 +58,7 @@ const STANDING = [
   { kind: 'hydrant', at: '-52.2,49.4' },
   { kind: 'cabinet', to: [-30, 30], at: '-8.8,47.6' },
   // Beside the uphill bus shelter, facing the two lanes below the Engineering crossing.
-  { kind: 'crossingSign', at: '2.4,-229.6', to: [-6,-224], wide: 0.66, foot: 1.74, plate: 0x192bea, solid: [0.05,0.05,2.4] },
+  { kind: 'crossingSign', at: '2.4,-230.8', to: [-6,-224], wide: 0.66, foot: 1.74, plate: 0x253fff, solid: [0.05,0.05,2.4] },
 ]; // prettier-ignore
 
 /** Single maples round the pool, `x,z`, whose leaves are dark red; flowers stand at their feet. */

@@ -112,8 +112,8 @@ export function treePlaces(isOpen, seed) {
   for (const { x, z } of LOT_TREES) set(pick() < 0.6 ? 'maple' : 'ash', x, z, 0.42 + 0.16 * pick());
   for (const { x, z, isPlanted, size } of treesAround()) set(isPlanted ? 'blackPine' : pick() < 0.7 ? 'ash' : 'maple', x, z, size);
   // Two ash trees shade the uphill stop, beyond the ends of the barrel roof.
-  set('ash', 3.9, -228.3, 0.84);
-  set('ash', 3.7, -218.9, 0.79);
+  set('ash', 5.15, -228.4, 0.84);
+  set('ash', 5.4, -219.55, 0.79);
   for (const { kind, x, z, size } of hillTrees(numbers, isOpen)) set(kind, x, z, size);
   return Float32Array.from(numbers);
 }
