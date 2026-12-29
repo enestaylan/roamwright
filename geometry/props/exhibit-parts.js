@@ -7,6 +7,8 @@
  *
  * const { top } = plinth(into, { wide: 0.4, high: 1.05 });
  * vitrine(into, { at: top.at, fits: top, high: 0.35 }); // glass over what lies there
+ * framedPicture(into, { wireDrop: 0.6, shows: 'plan', broad: 0 }); // on wires from a picture rail
+ * framedPicture(into, { wireDrop: 1.2, wide: 2, high: 1, shows: 'land' });
  * framedPicture(into, { wide: 0.7, high: 0.9, shows: 'fields', frame: 0x1c1b1a }); // on a wall, its middle at the joint
  * ```
  *
@@ -125,6 +127,8 @@ export const framedPicture = definePart(
     of: ['wood'], // its frame's stuff; 'iron'
     broad: [0.025, 0, 0.5, 'm'], // of the frame; 0 for a stretched canvas
     thick: [0.03, 0.004, 0.3, 'm'],
+    wireDrop: [0, 0, 10, 'm'], // from a rail down to the top of the frame
+    wireColor: [0x88847f],
     mount: [0.07, 0, 0.5, 'm'], // the card round the picture
     shows: [['fields', 'sketch', 'land', 'poster']],
     paper: [0xf3f0e6],
@@ -151,6 +155,21 @@ export const framedPicture = definePart(
             [0, 1, 0],
           );
         }
+      });
+    if (own.wireDrop)
+      within(into, 'iron', own, builder => {
+        const { plate, tube } = metalBench(builder, own, own.wireColor),
+          top = high / 2 + own.wireDrop,
+          out = thick / 2;
+        plate([-wide / 2, top, out], [wide / 2, top, out], 0.025, thick);
+        for (const x of [-wide * 0.38, wide * 0.38])
+          tube(
+            [
+              [x, high / 2, out],
+              [x, top, out],
+            ],
+            { thick: 0.004, sunk: true },
+          );
       });
     const inner = (broad + mount) * 2,
       sheet = { wide: Math.max(0.03, wide - inner), high: Math.max(0.03, high - inner) };

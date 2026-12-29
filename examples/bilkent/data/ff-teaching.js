@@ -2,9 +2,8 @@
  * FF's three basement halls, the gallery and the teaching spaces of the two wings. Their sizes are inferred from the envelope.
  * @module
  */
-import { GATHERING_USES } from 'roamwright/geometry/rooms/gathering-uses.js';
 import { WORKPLACES } from 'roamwright/geometry/rooms/workplace-uses.js';
-import { PAIRED_DESKS } from '../dress.js';
+import { GLAZED_STUDIOS, PAIRED_DESKS } from '../dress.js';
 
 // All three stages face south. The deep west room has the broad curved rows, the other two have the plum seats and timber ceilings.
 const CARPET = { surface: 'cloth', colour: 0x68666a };
@@ -71,27 +70,62 @@ export const SOUTH_AUDITORIUM = {
   ],
 };
 
-const [screens, ...exhibits] = GATHERING_USES.gallery;
 const LID = 3.6;
-/** Three tracks of spots over the partitions and the models in the entrance gallery. */
+const BASE = { color: 0x211f1e, high: 0.48, foot: 0.02, wide: 0.96, deep: 0.74 };
+const HOUSE = { told: BASE, bears: [['cardModel', 0, 0, { wide: 0.82, deep: 0.63 }]] };
+const QUARTER = {
+  told: { ...BASE, high: 0.39, wide: 1.23 },
+  bears: [['cardModel', 0, 0, { shows: 'quarter', wide: 1.12, deep: 0.68, accent: 0x58828a }]],
+};
+const CAST = { told: { ...BASE, high: 0.55, wide: 0.76 }, bears: [['plasterSolids', 0, 0]] };
+
+/** The student show. Small studies stand below the plans, with a clear walk from the doors to the end wall. */
 export const GALLERY = {
   serves: 'gallery',
-  use: [{ ...screens, rows: [2, 3], beside: 2.1, aisle: 2.45 }, ...exhibits],
-  floor: { surface: 'wood', colour: 0x926043 },
+  use: [
+    { thing: 'plinth', against: 'left', every: 2, off: 1.58, of: [HOUSE, QUARTER, CAST, HOUSE] },
+    { thing: 'plinth', against: 'right', every: 2.35, off: 1.75, of: [QUARTER, HOUSE, CAST] },
+    { thing: 'plinth', against: 'back', along: 0.66, off: 1.6, ...QUARTER },
+    { thing: 'plinth', against: 'back', along: 0.54, off: 1.6, ...HOUSE },
+  ],
+  floor: { surface: 'wood', colour: 0x865035, wear: 0.18 },
   ceiling: { high: LID, surface: 'paint', colour: 0xebe9e3 },
-  wall: { surface: 'paint', colour: 0xf1eee5, dado: null },
+  wall: { surface: 'paint', colour: 0xf1eee5, dado: null, skirting: { colour: 0x724429 } },
+  dressing: [
+    { thing: 'airUnit', at: 'wall', most: 1, below: 0.55 },
+    {
+      thing: 'framedPicture',
+      at: 'wall',
+      joint: 'middle',
+      up: 1.68,
+      every: 1.28,
+      told: {
+        shows: ['plan', 'sketch', 'plan', 'fields'],
+        paper: 0xe1c996,
+        high: 0.8,
+        wide: 0.94,
+        wireDrop: 0.72,
+        thick: 0.012,
+        broad: 0,
+        mount: 0.03,
+      },
+    },
+    ...GLAZED_STUDIOS.dressing,
+  ],
+  lamps: null,
   things: [
     {
       thing: 'spotRail',
-      wide: 12,
+      wide: 13.8,
       y: LID,
-      every: 1.25,
+      every: 1.4,
       drop: 0.08,
       metal: 0xd9d6cf,
+      bakedLight: { power: 2.5, range: 9 },
       places: [
-        [2, -2, Math.PI / 2],
-        [7, -2, Math.PI / 2],
-        [12, -2, -Math.PI / 2],
+        [2.7, -2.35, -Math.PI / 2],
+        [7, -2.35, Math.PI / 2],
+        [11.3, -2.35, Math.PI / 2],
       ],
     },
   ],

@@ -7279,6 +7279,8 @@ import { displayScreen, framedPicture, plinth, vitrine } from 'roamwright/geomet
 
 const { top } = plinth(into, { wide: 0.4, high: 1.05 });
 vitrine(into, { at: top.at, fits: top, high: 0.35 }); // glass over what lies there
+framedPicture(into, { wireDrop: 0.6, shows: 'plan', broad: 0 }); // on wires from a picture rail
+framedPicture(into, { wireDrop: 1.2, wide: 2, high: 1, shows: 'land' });
 framedPicture(into, { wide: 0.7, high: 0.9, shows: 'fields', frame: 0x1c1b1a }); // on a wall, its middle at the joint
 ```
 

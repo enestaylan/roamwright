@@ -1219,6 +1219,9 @@ import { startRoom } from 'roamwright/geometry/rooms/room-frame.js';
 const room = startRoom('study', { x: 0, z: 0 });
 const { board } = furnish(room, 'table', { x: 1, z: 0.5, yaw: 0.2, wide: 1.6 });
 furnish(room, 'jug', { on: board.top, x: 0.3 });
+furnish(room, 'spotRail', { y: 3, bakedLight: { power: 1.5 } });
+furnish(room, 'spotRail', { y: 6, wide: 8, every: 2, bakedLight: { power: 5, range: 14 } });
+furnish(room, 'softLight', { x: -2, bakedLight: { joint: 'light', colour: 0xddeaff, down: 0 } });
 ```
 
 **Gives back:** The joints of its parts, for `on`. Where one can sit on it is noted in the room's `seats`: `{ thing, x, y, z, yaw, board, tipped, rail? }` (`isStation` where one stands, runs or lies: a running belt, a mat), `rail` the drop from a stool seat to its footrest and the distance ahead of its centre (metres), `tipped` where it is folded up, `y` the height of the seat and `board` that of its writing arm or desk, or 0.

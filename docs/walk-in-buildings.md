@@ -345,6 +345,12 @@ const style = {
 
 Through a closed door with a `peep` one sees only what the strip shows, so a corridor with forty of them costs little more than one with none.
 
+For a room lit by its fittings, set `lamps: null` and give the fitting its own light. A row in `things` such as
+`{ thing: 'spotRail', places: [[2, 3, Math.PI / 2]], y: 3, wide: 4, bakedLight: { power: 1.6, range: 7 } }`
+lights the room from each lamp on the track. `bakedLight` takes a joint name (`joint: 'lamps'` by default), a
+`colour`, `power` per bulb, `range` in metres and the fraction shining `down` from 0 to 1. A joint can be a single
+place or a list. The lights go into the room bake when its fittings are built.
+
 **Things that belong together** are set down as one by `geometry/rooms/furniture-groups.js`: `lounge`, `studyTables`, `seatedRound`, `porterDesk`, and `coffeeHouse` as a use; `terrace` gives tables under parasols before a house, as rows for its `things` and its `parasols`. Benches along a wall leave a passage to the wall opposite; a potted plant bars the way only by its pot.
 
 **A lamp's `light` is a strength** (a small flame's is 0.3), its colour is `tint`: a strength over 200 is refused as a colour set in the wrong place, for it would burn the whole hall white. By day the lamps of a room where no window's light reaches burn on, the others are out.

@@ -266,6 +266,41 @@ test('FF has all 26 room numbers on the right floors, including the unusual pott
   assert.equal(building.rooms.filter(room => room.told.use === 'washroom').length, 3);
 });
 
+test('FF exhibits stand clear of visitors and the entrance under three lit tracks', () => {
+  const building = readBuilding(ff),
+    room = building.rooms.find(r => r.told.serves === 'gallery'),
+    door = building.doors.find(d => d.a === room.id || d.b === room.id),
+    floor = floorOf(building, room),
+    { fits, lamps, solids, seats } = fitRoom(building, room, floor, { isMarked: true }),
+    parts = fits.flatMap(fit => fit.marks),
+    count = name => parts.filter(part => part.name === name).length;
+  assert.equal(room.lamps, null);
+  assert.equal(count('spotRail'), 3);
+  assert.equal(lamps.length, 30);
+  assert.equal(new Set(lamps.map(light => light.x.toFixed(2))).size, 3);
+  assert.ok(lamps.every(({ x, y, z }) => y > 3 && y < room.ceiling.high && floor.some(part => insidePolygon(part, x, z))));
+  assert.ok(parts.filter(part => part.name === 'framedPicture' && part.told.wireDrop).length >= 12);
+  assert.equal(count('airUnit'), 1);
+  assert.ok(count('plinth') >= 12);
+  assert.equal(count('plinth'), count('cardModel') + count('plasterSolids'));
+  assert.equal(seats.length, count('plinth') * 2);
+  // The radiators under the end windows project 15 cm into the room.
+  const endWall = Math.min(...floor.flat().map(([, z]) => z));
+  for (const { points } of solids) {
+    if (points.every(([, z]) => z <= endWall + 0.16)) continue;
+    const xs = points.map(([x]) => x);
+    assert.ok(Math.max(...xs) < door.x - door.wide / 2 || Math.min(...xs) > door.x + door.wide / 2);
+  }
+  for (const { x, z, isStation } of seats) {
+    assert.ok(isStation);
+    for (const dx of [-0.25, 0.25])
+      for (const dz of [-0.25, 0.25]) {
+        assert.ok(floor.some(part => insidePolygon(part, x + dx, z + dz)));
+        assert.ok(!solids.some(({ points }) => insidePolygon(points, x + dx, z + dz)), `visitor at ${x}, ${z}`);
+      }
+  }
+});
+
 test('FF leaves the auditorium doors and rear rows clear and spreads work across the west wing', () => {
   const building = readBuilding(ff);
   for (const [id, sign] of signsOf(building)) {

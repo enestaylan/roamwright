@@ -145,6 +145,35 @@ test('what is shown stands on its plinth, hangs on its screen and is lit from it
   assert.ok(spotRail(new GB(), { wide: 3, every: 0.5 }).lamps.every(lamp => at(lamp).y < -0.1 && at(lamp).z > 0));
 });
 
+test('picture wires reach a rail above the sheet without shifting the picture', () => {
+  const bare = boundsOf(framedPicture, { high: 1, broad: 0 }),
+    wired = boundsOf(framedPicture, { high: 1, broad: 0, wireDrop: 0.7 });
+  assert.ok(near(bare.high[1], 0.5));
+  assert.ok(near(wired.high[1], 1.2, 0.02) && near(wired.low[1], bare.low[1]));
+  assert.deepEqual(at(wired.joints.face), at(bare.joints.face));
+});
+
+test('a fitting lights the room at its turned lamp joints only when asked', () => {
+  const room = startRoom('workroom', { x: 2, z: -3 }),
+    rail = { x: 1, y: 3, z: 1, yaw: Math.PI / 2, wide: 4, every: 1 };
+  furnish(room, 'spotRail', rail);
+  assert.equal(room.lamps.length, 0);
+  const {
+    rail: { lamps },
+  } = furnish(room, 'spotRail', { ...rail, bakedLight: { power: 2, range: 9, colour: 0xff0000 } });
+  assert.equal(room.lamps.length, 4);
+  for (const [i, lamp] of room.lamps.entries()) {
+    assert.deepEqual([lamp.x, lamp.y, lamp.z], at(lamps[i]).toArray());
+    assert.ok(lamp.x > 3 && lamp.y < 3 && near(lamp.z, -0.5 - i));
+    assert.deepEqual([lamp.power, lamp.range, lamp.r, lamp.g, lamp.b], [2, 9, 1, 0, 0]);
+  }
+  const { lamp } = furnish(room, 'softLight', { x: -2, bakedLight: { joint: 'light', down: 0 } });
+  assert.equal(room.lamps.length, 5);
+  const last = room.lamps.at(-1);
+  assert.equal(last.down, 0);
+  assert.deepEqual([last.x, last.y, last.z], at(lamp.light).toArray());
+});
+
 test('a tilted board turns its face to whoever draws, and an easel holds a canvas before its mast', () => {
   const { board } = draftingTable(new GB(), { tilt: 0.5 }),
     up = new Vector3(0, 1, 0).transformDirection(board.at);

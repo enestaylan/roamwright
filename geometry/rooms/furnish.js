@@ -7,6 +7,9 @@
  * const room = startRoom('study', { x: 0, z: 0 });
  * const { board } = furnish(room, 'table', { x: 1, z: 0.5, yaw: 0.2, wide: 1.6 });
  * furnish(room, 'jug', { on: board.top, x: 0.3 });
+ * furnish(room, 'spotRail', { y: 3, bakedLight: { power: 1.5 } });
+ * furnish(room, 'spotRail', { y: 6, wide: 8, every: 2, bakedLight: { power: 5, range: 14 } });
+ * furnish(room, 'softLight', { x: -2, bakedLight: { joint: 'light', colour: 0xddeaff, down: 0 } });
  * ```
  *
  * @level place
@@ -14,6 +17,7 @@
  * @module
  */
 import { Vector3 } from 'three';
+import { C } from '../builder/primitives.js';
 import { furnitureTop } from '../props/furniture-tops.js';
 import { standing } from '../props/craft.js';
 import { roomOf } from '../props/spread.js';
@@ -140,6 +144,20 @@ const barred = (room, x, z) =>
     return Math.abs(dx * c - dz * s) < it.hx && Math.abs(dx * s + dz * c) < it.hz;
   });
 
+// A bulb may be part of a larger fitting. Its joint follows the part through every turn and offset.
+const LAMP_WHITE = 0xfff4e2;
+function lightFrom(room, joints, { joint = 'lamps', colour = LAMP_WHITE, power = 1, range = 8, down = 0.85 }) {
+  const [r, g, b] = C(colour);
+  for (const part of Object.values(joints).flat()) {
+    const bulbs = part[joint];
+    if (!bulbs) continue;
+    for (const { at } of [bulbs].flat()) {
+      const { x, y, z } = corner.setFromMatrixPosition(at);
+      room.lamps.push({ x, y, z, r, g, b, power, range, down });
+    }
+  }
+}
+
 // How many corners each builder of a room holds.
 const countsOf = ({ B }) => Object.fromEntries(Object.entries(B).map(([surface, builder]) => [surface, builder.count / 3]));
 
@@ -157,12 +175,14 @@ const countsOf = ({ B }) => Object.fromEntries(Object.entries(B).map(([surface, 
  * @param {import('../builder/assemble.js').Joint} [options.on] What it stands on: a joint of another thing, `table.board.top`.
  * @param {(string | [string, object])[]} [options.holds] What stands on its shelves, or in it where it is a case: things by name, each with what it alone is told. They are taken by chance, and none
  *   is higher than its shelf.
+ * @param {{ joint?: string, colour?: number, power?: number, range?: number, down?: number }} [options.bakedLight] Light at every joint of this name on the parts
+ *   of the thing (default `lamps`). Warm white by default, power 1 per bulb, range 8 metres, share shining down 0.85.
  * @param {boolean} [options.bars] Whether it bars a walker's way. A thing large enough to does, if it stands on no other and does not hang.
  * @param {import('../../runtime/kinds/kinds.js').KindList} [list] The world's own list, where a page has more than one world.
  * @returns {object} The joints of its parts, for `on`. Where one can sit on it is noted in the room's `seats`: `{ thing, x, y, z, yaw, board, tipped, rail? }` (`isStation` where one stands, runs or lies: a running belt, a mat), `rail` the drop from a stool seat to its footrest and the distance ahead of its centre (metres), `tipped` where it is folded up, `y` the height of the seat and `board` that
  *   of its writing arm or desk, or 0.
  */
-export function furnish(room, name, { x = 0, y = 0, z = 0, yaw = 0, on, bars, holds, ...options } = {}, list) {
+export function furnish(room, name, { x = 0, y = 0, z = 0, yaw = 0, on, bars, holds, bakedLight, ...options } = {}, list) {
   const at = on ? on.at.clone().multiply(standing(x, y, z, yaw)) : standing(room.O.x + x, y, room.O.z + z, yaw),
     before = countsOf(room),
     joints = buildThing(
@@ -228,6 +248,7 @@ export function furnish(room, name, { x = 0, y = 0, z = 0, yaw = 0, on, bars, ho
       );
     }
   if (!kindOf('thing', name, { builtIn: THINGS, list }).hangs) room.seats?.push(...seatsOf(joints, name)); // (a hoop of candles calls their places seats too)
+  if (bakedLight) lightFrom(room, joints, bakedLight);
   room.marks?.push({ name, told: options, from: before, to: countsOf(room) });
   if (holds) fillShelves(room, joints, holds, options.seed ?? Math.round(x * 131 + z * 71), list);
   return joints;
