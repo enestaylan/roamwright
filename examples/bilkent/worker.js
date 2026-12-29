@@ -20,6 +20,7 @@ import { BUILDINGS, plans } from './buildings.js';
 import * as graduate from './graduate.js';
 import { campusGround } from './ground.js';
 import { HOUSES_READ } from './life/staff.js';
+import { odeonJobs } from './odeon/body.js';
 import { founder } from './statue.js';
 
 attachWorker({
@@ -37,5 +38,6 @@ attachWorker({
     },
     'herd poses': input => herdWork(input),
     ...houseJobs(HOUSES_READ),
+    ...odeonJobs(),
   },
 });

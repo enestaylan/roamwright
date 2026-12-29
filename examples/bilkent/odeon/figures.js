@@ -1,0 +1,133 @@
+/**
+ * The Odeon in figures, metres. Its own frame has the middle of its round for origin and the floor before its first row for 0: x to the east, to the stage and the front, z to the south.
+ * Measured on the map, from the air and by angle in the photographs; heights hold to some two metres.
+ * @module
+ */
+import { roundTheatre } from 'roamwright/geometry/towns/round-theatre.js';
+import { insidePolygon, polygonArea } from 'roamwright/math/plane/polygon.js';
+
+/** Where that origin lies in the campus: `y` over the main square. */
+export const AT = Object.freeze({ x: 265.5, y: -56, z: -712.6 });
+
+export const STONE = Object.freeze({ surface: 'stone', colour: 0xd8cbb3, wear: 0.42 });
+
+/** Levels. */
+export const Y = Object.freeze({ stage: 1, plaza: -3.8, court: -5, foyer: -2.3, loggia: 0, under: -5.4 });
+
+/** The front's houses; what is told for the south stands mirrored in the north. */
+export const HOUSE = Object.freeze({
+  stage: { radius: 11, apron: -8.6, plane: 4.5 }, // the apron before that x is of wood
+  recess: { back: 12, wide: 5.9, narrow: 5, high: 7.1 },
+  tower: { x0: 4.5, x1: 21.2, z0: 4.9, z1: 14.5, top: 13.8, beside: 6.7, aside: 12.6 }, // by the stage it stands farther from the axis, and ends nearer to it
+  side: { x: 3.75, z0: 16.3, z1: 29.5, top: 8.1 }, // the wall beside the rows
+  screen: { x: 9, z0: 14.5, z1: 44, top: 13.9 }, // and the one behind it, which looks to the wood
+  loggia: { x0: 9.3, x1: 17.2, z1: 43.5, low: 11.3, top: 12.9 },
+  glass: { x: 13, top: 3.9 },
+});
+
+/** Its stairs, radians from the axis: one up its middle and three to each side. */
+const STAIRS = [-1.35, -0.9, -0.45, 0, 0.45, 0.9, 1.35];
+
+/** The rows: three in front, eight over a wall, a cross aisle, eighteen above it and the gallery with its pairs of columns. */
+export const THEATRE = Object.freeze({
+  radius: 13,
+  past: 3.5,
+  banks: [
+    { rows: 3, deep: 0.93, high: 0.4 },
+    { rows: 8, deep: 0.93, high: 0.42, step: 0.48, walk: 2.2, parapet: 0.5 },
+    { rows: 18, deep: 0.91, high: 0.48 },
+  ],
+  stairs: STAIRS,
+  stairWide: 1.15,
+  stone: { ...STONE, colour: 0xcdc1ab, wear: 0.6 },
+  rails: { rows: 7, high: 0.9, colour: 0x9a9d9e },
+  gallery: { deep: 4.2, high: 2.35, every: 2.9, pair: 0.72, pier: 0.52, thick: 0.95, foot: 19.5, colour: 0xc9b99c },
+  open: [
+    ...[-1, 1].flatMap(side => [
+      span(side, 1.38, 1.95, [0, 3]), // the ways in to the floor
+      span(side, 0.64, 0.715, [19, 25]), // stairs that come up out of the bank
+    ]),
+    { from: -0.1, to: 0.1, rows: [11, 16] }, // where the sound is mixed
+  ],
+  seat: 0.56,
+});
+function span(side, near, far, rows) {
+  const [from, to] = side > 0 ? [near, far] : [-far, -near];
+  return { from, to, rows };
+}
+
+/** @returns {ReturnType<typeof roundTheatre>} The rows, made anew at each call. */
+export const rows = () => roundTheatre(THEATRE);
+
+const [LOW, MIDDLE, HIGH] = THEATRE.banks,
+  AISLE = THEATRE.radius + LOW.rows * LOW.deep + MIDDLE.rows * MIDDLE.deep,
+  /** The cross aisle's height. */
+  AISLE_Y = LOW.rows * LOW.high + MIDDLE.rows * MIDDLE.high + MIDDLE.step;
+/** The height of the rows, taken as a slope, at so many metres from the middle. */
+export function bankAt(radius) {
+  if (radius < THEATRE.radius) return 0;
+  if (radius < AISLE) return (AISLE_Y * (radius - THEATRE.radius)) / (AISLE - THEATRE.radius);
+  const over = radius - AISLE - MIDDLE.walk;
+  return AISLE_Y + Math.max(0, Math.min(HIGH.rows * HIGH.high, (over / HIGH.deep) * HIGH.high));
+}
+
+/** The great arch: its feet, its crown, and how high its upper chords stand over any place of its span. */
+export const ARCH = Object.freeze({ foot: 11.5, crown: 7, half: 59, y: -1.5, rise: 34, deep: 3.6, wide: 3.4 });
+export function archAt(z) {
+  const { half, rise, y, foot, crown } = ARCH,
+    radius = (half * half + rise * rise) / (2 * rise),
+    up = Math.sqrt(radius * radius - z * z) - (radius - rise);
+  return [foot + ((crown - foot) * up) / rise, y + up, z];
+}
+
+/** The feet of the ribs on the rear wall, `[x, z]`, from the south round to the north, and at which z each meets the arch. */
+export const RIBS = [
+  { foot: [-22.3, 44.3], meets: 36.1 },
+  { foot: [-36.3, 29], meets: 24.6 },
+  { foot: [-44.8, 10.7], meets: 11.2 },
+  { foot: [-45.4, -10.9], meets: -3.6 },
+  { foot: [-36, -29.3], meets: -17.6 },
+  { foot: [-21.2, -43.6], meets: -32 },
+];
+
+/** The forecourt: what is paved with small setts in squares, and what with large slabs, `[x0, z0, x1, z1]`, and its steps down. */
+export const COURT = Object.freeze({
+  east: 63,
+  north: -66,
+  south: 58,
+  setts: [
+    ...[[33.5, -66, 47, -26.5], [33.5, -26.5, 44.6, -8.8], [33.5, -8.8, 41.5, 8.8], [33.5, 8.8, 44.6, 26.5], [33.5, 26.5, 47, 32]], // prettier-ignore
+    ...[[9, -28, 33.5, 22], [9, -66, 33.5, -54], [41, 32, 47, 58]], // prettier-ignore
+  ],
+  slabs: [[9, -54, 33.5, -28], [9, 22, 33.5, 58], [33.5, 32, 41, 58]], // prettier-ignore
+  fountain: { x: 51.4, z: 0, radius: 7.3 },
+  planters: [[44.6, -26.5, 50.4, -8.8], [44.6, 8.8, 50.4, 26.5]], // prettier-ignore
+});
+
+const round = Array.from({ length: 25 }, (_, i) => {
+    const angle = -1.65 + (3.3 * i) / 24;
+    return [-Math.cos(angle) * 46.4, Math.sin(angle) * 46.4];
+  }),
+  /** All it stands on, `[x, z]` in its own frame. */
+  FOOT = [[COURT.east, COURT.north], [9, COURT.north], [9, -47], ...round, [9, 47], [9, COURT.south], [COURT.east, COURT.south]]; // prettier-ignore
+
+/** @type {number[][]} The same in the campus, counter-clockwise. */
+export const FOOTPRINT = (polygonArea(FOOT) < 0 ? [...FOOT].reverse() : FOOT).map(([x, z]) => [x + AT.x, z + AT.z]);
+
+/** @param {number} x @param {number} z Of the campus. @returns {boolean} Whether it is the Odeon's ground. */
+export const isOdeon = (x, z) => insidePolygon(FOOTPRINT, x, z);
+
+/**
+ * How high the land lies under it, metres over the square: beneath all that is built, so that nothing of it is seen.
+ *
+ * @param {number} x @param {number} z Of the campus.
+ */
+export function landUnder(x, z) {
+  const [px, pz] = [x - AT.x, z - AT.z];
+  if (px > 40) return AT.y + Y.court - 0.5;
+  if (px > 6) return AT.y + Y.plaza - 0.5;
+  // from the rows it falls before their ends, so that no bank comes through the walls there
+  const under = Y.plaza - 0.5 + Math.max(0, -3 - px) * 2.2,
+    radius = Math.hypot(px, pz);
+  return AT.y + Math.min(bankAt(radius) - 3.9, under);
+}

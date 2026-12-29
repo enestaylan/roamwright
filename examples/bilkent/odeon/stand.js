@@ -1,0 +1,151 @@
+/**
+ * Stands the Odeon in the campus. It is built by the workers once the campus stands, or before it does for who begins beside it; its chairs and its cloths are drawn from near by.
+ * @module
+ */
+import * as THREE from 'three';
+import { createPrismField } from 'roamwright/motion/solids/prism-field.js';
+import { plantBed } from 'roamwright/geometry/plants/planted-bed.js';
+import { createPlantBeds } from 'roamwright/rendering/plants/plant-beds.js';
+import { createSmallPlants } from 'roamwright/rendering/plants/plant-material.js';
+import { createPaneNet } from 'roamwright/rendering/materials/pane-net.js';
+import { createPiercedSheet } from 'roamwright/rendering/materials/pierced-sheet.js';
+import { createSailclothMaterial } from 'roamwright/rendering/ships/sailcloth-material.js';
+import { cityMesh } from 'roamwright/rendering/towns/city-mesh.js';
+import { createBasinWater } from 'roamwright/rendering/water/basin-water.js';
+import { AT } from './figures.js';
+import { planted } from './forecourt.js';
+
+const BESIDE = 420, // metres from it within which whoever begins there waits for it
+  CLOTH = 380, // from which its hung cloths are drawn,
+  CHAIRS = 420, // its chairs,
+  WHOLE = 20, // and those with their holes and tubes
+  WATER = 260,
+  WEDGES = 8, // the chairs are drawn in pieces: so many round it
+  RINGS = [0, 19.5, 25, 31, 36.5, 60]; // and so many out from its middle, metres
+
+// What grows in the planters: junipers that creep out over the stone.
+const JUNIPER = [
+  { names: ['thicket', 'bush', 'thicket'], every: 1.05, size: [0.6, 0.95], from: 0.1, leaf: [0x47543f, 0x52613f, 0x5d6a45] },
+  { names: ['bush'], every: 1.7, size: [0.75, 1.1], from: 0.7, share: 0.6, clump: 3, leaf: [0x4b5a40, 0x3f4d38] },
+];
+function plantJunipers(group, { wind, time }) {
+  const { shrubBatchMaterial: material, castMaterial: casts } = createSmallPlants({ seed: 21, uTime: time, ...wind });
+  createPlantBeds({ material, casts, seed: 21 }).standRows(
+    group,
+    planted().flatMap(({ points, y }, i) => plantBed(points, { layers: JUNIPER, heightAt: () => y, seed: 21 + i })),
+  );
+}
+
+const arrays = (geometry, names) => {
+  const made = new THREE.BufferGeometry();
+  for (const [name, size] of names) made.setAttribute(name, new THREE.BufferAttribute(geometry[name], size));
+  if (geometry.index) made.setIndex(new THREE.BufferAttribute(geometry.index, 1));
+  return made;
+};
+
+function standCloth(parts, material, group) {
+  const mesh = new THREE.Mesh(arrays(parts, [['position', 3], ['normal', 3], ['color', 3], ['aTag', 1]]), material); // prettier-ignore
+  mesh.castShadow = mesh.receiveShadow = true;
+  group.add(mesh);
+  return mesh;
+}
+
+// The chairs in pieces by where they stand, each whole or in few faces by how near one is.
+function standChairs(seats, { near, far }, group, frameMaterial) {
+  const shell = createPiercedSheet({ color: 0xcfcabb }),
+    shapes = [near, far].map(({ shell: part }) => arrays(part, [['position', 3], ['normal', 3], ['uv', 2]])), // prettier-ignore
+    tubes = cityMesh(near.frame, frameMaterial).geometry,
+    pieces = new Map(),
+    turn = new THREE.Object3D();
+  for (let i = 0; i < seats.length; i += 4) {
+    const [x, , z] = seats.subarray(i, i + 3),
+      ring = RINGS.findIndex((_, k) => Math.hypot(x, z) < RINGS[k + 1]),
+      key = ring * WEDGES + Math.min(WEDGES - 1, Math.max(0, Math.floor(((Math.atan2(z, -x) + 1.75) / 3.5) * WEDGES)));
+    if (!pieces.has(key)) pieces.set(key, []);
+    pieces.get(key).push(i);
+  }
+  const stood = [...pieces.values()].map(own => {
+    const meshes = [
+      new THREE.InstancedMesh(shapes[0], shell, own.length),
+      new THREE.InstancedMesh(tubes, frameMaterial, own.length),
+      new THREE.InstancedMesh(shapes[1], shell, own.length),
+    ];
+    own.forEach((i, k) => {
+      turn.position.set(seats[i], seats[i + 1], seats[i + 2]);
+      turn.rotation.y = seats[i + 3];
+      turn.updateMatrix();
+      for (const mesh of meshes) mesh.setMatrixAt(k, turn.matrix);
+    });
+    for (const mesh of meshes) {
+      mesh.receiveShadow = true;
+      mesh.computeBoundingSphere();
+      group.add(mesh);
+    }
+    meshes[2].castShadow = true;
+    return { meshes, ball: meshes[2].boundingSphere };
+  });
+  return function show(eye, isNear) {
+    for (const { meshes, ball } of stood) {
+      const isWhole = isNear && ball.center.distanceTo(eye) - ball.radius < WHOLE;
+      meshes[0].visible = meshes[1].visible = isWhole;
+      meshes[2].visible = isNear && !isWhole;
+    }
+  };
+}
+
+/**
+ * @param {object} world What `createWorld` hands to `build`.
+ * @param {object} o
+ * @param {object} o.kit The campus's materials (`premises.kit`). @param {Promise<unknown>} o.after When the campus stands.
+ * @returns {{ first: Promise<unknown> | null, ready: Promise<void>, update: (seconds: number) => void }} `first` is waited for as the world opens: by who begins beside it.
+ */
+export function standOdeon(world, { kit, after }) {
+  const { worldGroup, camera, workers, spaces, sky } = world,
+    group = new THREE.Group(),
+    time = { value: 0 },
+    eye = new THREE.Vector3(),
+    isBeside = Math.hypot(camera.position.x - AT.x, camera.position.z - AT.z) < BESIDE;
+  let show = () => {},
+    water = null,
+    sheets = null;
+  group.position.set(AT.x, AT.y, AT.z);
+  worldGroup.add(group);
+
+  async function raise() {
+    const [body, roof, chair] = await Promise.all(['odeon body', 'odeon roof', 'odeon chair'].map(job => workers.run(job)));
+    group.add(cityMesh(body.faces, kit.outside));
+    const panes = cityMesh(body.panes, kit.painted);
+    panes.castShadow = false;
+    group.add(panes);
+    const cloth = createSailclothMaterial({ seed: 9, wind: sky?.wind?.uniforms ?? null, time });
+    standCloth(roof.skin, cloth, group);
+    sheets = standCloth(roof.sheets, cloth, group);
+    const net = arrays(roof.net, [['position', 3], ['uv', 2]]); // prettier-ignore
+    net.computeVertexNormals();
+    const glass = new THREE.Mesh(net, createPaneNet());
+    glass.renderOrder = 2;
+    group.add(glass);
+    show = standChairs(body.seats, chair, group, kit.outside);
+    group.updateMatrixWorld(true);
+    const field = createPrismField(body.solids);
+    spaces.addOverhead(field);
+    spaces.solids.add(field);
+    if (sky?.wind) plantJunipers(worldGroup, { wind: sky.wind.uniforms, time });
+    water = createBasinWater({ parent: worldGroup, basins: body.basins, time, around: 0.25, foam: 0.6 });
+  }
+  const ready = isBeside ? raise() : after.then(raise);
+  return {
+    ...{ ready, first: isBeside ? ready : null },
+    update(seconds) {
+      time.value += seconds;
+      eye.copy(camera.position).sub(group.position);
+      const away = eye.length();
+      show(eye, away < CHAIRS);
+      if (sheets) sheets.visible = away < CLOTH;
+      if (!water) return;
+      const isSeen = away < WATER;
+      for (const mesh of [water.mesh, ...water.jets]) mesh.visible = isSeen;
+      if (isSeen) water.update(seconds);
+    },
+  };
+}

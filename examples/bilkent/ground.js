@@ -11,12 +11,13 @@ import { roadMarks } from 'roamwright/geometry/ground/road-marks.js';
 import { flightsBeside } from 'roamwright/geometry/ground/outdoor-flight.js';
 import { heldHeights, workedHeights } from 'roamwright/geometry/ground/ground-heights.js';
 import { createNaturalCover } from 'roamwright/geometry/land/natural-cover.js';
-import { insidePolygon } from 'roamwright/math/plane/polygon.js';
+import { insetPolygon, insidePolygon } from 'roamwright/math/plane/polygon.js';
 import { readMapLine } from 'roamwright/geometry/maps/map-features.js';
 import { LAND, countryAreas, isBeyond } from './country.js';
 import { BEDS, LAWNS, PATHS, POINTS, WALLS, WOODS } from './data/map.js';
 import { LEVELS, PRECINCT, bareLand, gradeCampus } from './levels.js';
 import { FAR_ROADS, ROUND_ROADS, courts, lakes, roadSheet } from './outskirts.js';
+import { FOOTPRINT, landUnder } from './odeon/figures.js';
 import { KERB, onRoads } from './roads.js';
 import { PANELS, squareAreas, squareBasins } from './square.js';
 import { thingsInPaving } from './things.js';
@@ -34,6 +35,7 @@ const BASALT = { sett: 0.095, joint: 0.005, dark: 0.53, relief: 0.004, spread: 0
   },
   NORTH = -60, // the footways over the northern lawns are slabs
   SLABS = { surface: 'flags', colour: 0xc6c5c4, seed: 3, wear: 0.55, group: 'paving' },
+  ODEON_LAND = { surface: 'grass', colour: 0x606646, wear: 0.55, seed: 4 }, // laid as finely as a road is
   LANDING = { surface: 'granite', colour: 0x9a958c, wear: 0.5, group: 'paving' },
   STONES = {
     sett: { surface: 'setts', colour: 0xb0afaa, seed: 4 },
@@ -177,6 +179,7 @@ export function campusGround(plans) {
       ...landingsOf(flights, { cell: CELL, blend: 5 }),
       ...fixed,
       ...open.grades,
+      { points: FOOTPRINT, y: landUnder, blend: 7, firm: true },
     ],
     laid = heldHeights(workedHeights({ heightAt: bareLand, grades, cell: CELL }), CELL),
     slabs = landingSlabs(flights, { heightAt: laid }).map(slab => ({
@@ -241,7 +244,7 @@ export function campusGround(plans) {
           { surface: 'grass', colour: 0x606646, wear: 0.55, seed: 4 },
         ),
       ],
-      ways: [...courts(), ...ways, ...asphalt].filter(isOver),
+      ways: [{ ...ODEON_LAND, points: insetPolygon(FOOTPRINT, -9) ?? FOOTPRINT }, ...[...courts(), ...ways, ...asphalt].filter(isOver)],
       hem: 5,
     },
     roads: [

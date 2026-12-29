@@ -52,6 +52,13 @@ const SINGLES = {
   linden: ['31,-91.5 70,-79 92,-84', 0.85],
   blueSpruce: ['-61,20 -60,29 52,-150 7,-107', 0.95],
 };
+/** By the Odeon: spruces like a dark wall over its forecourt's far edge, birches at its corner, and a purple plum at each end of its front. */
+const BY_ODEON = {
+  blueSpruce: ['332.5,-741 334,-735 332,-729.5 334.6,-724 333,-700 331.8,-694 334.2,-688.5 332.4,-683 333.6,-676 332,-670', 1.05],
+  cedar: ['336.5,-738 337,-727 336.8,-705 337.4,-691 336.2,-679.5', 1.05],
+  birch: ['331,-764.5 332.6,-768.5 330.4,-772 334,-761', 1],
+  plum: ['281.4,-762.4 281.2,-662.9', 1.05],
+};
 
 const middleOf = points => points.reduce(([x, z], point) => [x + point[0] / points.length, z + point[1] / points.length], [0, 0]);
 
@@ -91,7 +98,7 @@ export function treePlaces(isOpen, seed) {
     for (const [x, z] of spread(readMapLine(wood), APART, random))
       if (random() < 0.8 && isOpen(x, z))
         set(pick() < 0.7 ? 'blackPine' : pick() < 0.5 ? 'ash' : pick() < 0.6 ? 'poplar' : 'cedar', x, z, 0.65 + 0.4 * pick());
-  for (const [name, [line, size]] of Object.entries(SINGLES))
+  for (const [name, [line, size]] of [SINGLES, BY_ODEON].flatMap(Object.entries))
     for (const [x, z] of readMapLine(line)) set(name, x, z, size * (0.9 + 0.2 * pick()));
   for (const { x, z } of LOT_TREES) set(pick() < 0.6 ? 'maple' : 'ash', x, z, 0.42 + 0.16 * pick());
   for (const { x, z, isPlanted, size } of treesAround()) set(isPlanted ? 'blackPine' : pick() < 0.7 ? 'ash' : 'maple', x, z, size);

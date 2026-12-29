@@ -37,6 +37,8 @@ import { HOUSES } from './data/houses.js';
 import { CREDITS, WATERS } from './data/map.js';
 import { graduateStands } from './graduate-stands.js';
 import { campusGround } from './ground.js';
+import { isOdeon } from './odeon/figures.js';
+import { standOdeon } from './odeon/stand.js';
 import { PLAIN } from './outskirts.js';
 import { places, views } from './place.js';
 import { plantCampus } from './planting.js';
@@ -98,7 +100,7 @@ function build(world) {
     faces = new CityFaces(),
     { lamps, solids } = buildThings(faces, land.groundAt),
     outskirts = new CityFaces(),
-    trees = plantCampus(world, (x, z) => !isHard.has(land.surfaceAt(x, z)) && isOutside(x, z));
+    trees = plantCampus(world, (x, z) => !isHard.has(land.surfaceAt(x, z)) && !isOdeon(x, z) && isOutside(x, z));
   const shut = standClosedHouses({ plans: closedPlans(Object.keys(BUILDINGS)), begun, kit, parent: group, spaces });
   group.add(cityMesh(faces, kit.outside));
   buildQuarters(outskirts, land.groundAt);
@@ -146,15 +148,18 @@ function build(world) {
   const graduate = standPerson(world, { ...graduateStands, lamps: { ...graduateStands.lamps, uniforms: kit.uniforms } }),
     buses = life.show(world, kit.glass),
     ball = createGameBall(group, kit.inside.cloth);
+  const campusStands = Promise.all([shut.ready, trees.ready, statue.ready, parked.ready, graduate.ready, buses.ready]),
+    odeon = standOdeon(world, { kit, after: campusStands });
   let stands = false,
     drawn = 0;
-  Promise.all([shut.ready, trees.ready, statue.ready, parked.ready, graduate.ready, buses.ready]).then(() => (stands = true));
+  Promise.all([campusStands, odeon.first]).then(() => (stands = true));
   frame = (seconds, people) => {
     const others = people?.movers.flatMap(({ bodies }) => bodies);
     premises.update(seconds, others);
     graduate.update(seconds, others);
     ball.follow(people?.movers, seconds);
     trees.update((clock += seconds));
+    odeon.update(seconds);
     parked.update(seconds, clock, kit.uniforms.uNight.value > 0.5);
     // before all stands nobody sees the pool, but its picture is begun, or the first look would wait for it
     if (stands || !(drawn % 12)) mirror.draw(drawn);
