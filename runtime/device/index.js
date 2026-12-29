@@ -3,7 +3,17 @@
 export { describeDevice, hasOnlyFingers, readDevice } from './device.js';
 export { PICTURE_LIMITS, drawnRatio, pictureLimit } from './picture-limits.js';
 export { choosePostPipeline, createDeviceQuality, groundRenderOrder, resolveDevicePresets } from './device-quality.js';
-export { BY_HAND, CHOICES, LEVELS, createQualityStore, lowerQualityLevel, openedByHand, presetOf } from './quality-store.js';
+export {
+  BY_HAND,
+  CHOICES,
+  LEVELS,
+  askedQuality,
+  createQualityStore,
+  lowerQualityLevel,
+  openedByHand,
+  presetOf,
+  withAskedQuality,
+} from './quality-store.js';
 export { createQualityFit } from './quality-fit.js';
 export { offerFor } from './quality-offer.js';
 export { levelFaults } from './level-faults.js';

@@ -66,33 +66,32 @@ function clothBefore(upon, fem) {
   };
 }
 
-// The way a strap goes on from before the arm, round the side and back to the foot of the bag: `from` [height, angle from the front] to `to`.
-// It is drawn over the very cloth of the garments it is `upon`, which hang clear of the body there.
-function roundSide({ at, normal, body, net, build }, upon, side, from, to, count) {
-  const out = [],
-    cloth = [];
+// The way a strap goes on from before the arm, round the side and back to the foot of the bag, from the place `begins` to `ends`: drawn taut over
+// the very cloth of the garments it is `upon`, so that it lies on them and no arm beside the body is in it.
+function roundSide({ build }, upon, side, begins, ends, count) {
+  const flat = [],
+    turnOf = (x, z) => Math.atan2(x * side, z),
+    [first, last] = [begins, ends].map(([x, , z]) => turnOf(x, z));
   for (const { made } of upon)
-    for (let i = 0; i < made.at.length; i += 3)
-      if (made.at[i] * side > 0 && armShare(made.base[i], made.base[i + 1], build.fem) < 0.2)
-        cloth.push([made.at[i], made.at[i + 1], made.at[i + 2]]);
-  for (let i = 0; i <= count; i++) {
-    const t = i / count,
-      y = lerp(from[0], to[0], t),
-      a = lerp(from[1], to[1], t),
-      way = [side * Math.sin(a), Math.cos(a)];
-    let far = 0;
-    for (let k = 0; k < body.off.length; k++) {
-      const q = k * 3;
-      if (Math.abs(at[q + 1] - y) > BESIDE || armShare(net.at[q], net.at[q + 1], build.fem) > 0.2) continue;
-      const [x, z] = [at[q] + normal[q] * body.off[k], at[q + 2] + normal[q + 2] * body.off[k]],
-        along = x * way[0] + z * way[1];
-      if (Math.abs(x * way[1] - z * way[0]) < 0.03) far = Math.max(far, along);
+    for (let i = 0; i < made.at.length; i += 3) {
+      const [x, y, z] = made.at.subarray(i, i + 3);
+      if (x * side <= 0 || armShare(made.base[i], made.base[i + 1], build.fem) > 0.2) continue;
+      const share = (turnOf(x, z) - first) / (last - first);
+      if (share < 0 || share > 1 || Math.abs(y - lerp(begins[1], ends[1], share)) > BESIDE) continue;
+      const far = Math.hypot(x, z);
+      flat.push([x * side * (1 + OFF / far), z * (1 + OFF / far)]);
     }
-    for (const [x, high, z] of cloth)
-      if (Math.abs(high - y) < BESIDE && Math.abs(x * way[1] - z * way[0]) < 0.03) far = Math.max(far, x * way[0] + z * way[1]);
-    out.push({ at: [way[0] * (far + OFF), y, way[1] * (far + OFF)], way });
-  }
-  return out;
+  const [from, to] = [begins, ends].map(([x, , z]) => [x * side, z]),
+    hull = hullOf([...flat, from, to, [0, 0]]),
+    at = hull.findIndex(p => p[0] === 0 && p[1] === 0),
+    round = [...hull.slice(at + 1), ...hull.slice(0, at)],
+    way = turnOf(round[0][0] * side, round[0][1]) < turnOf(round.at(-1)[0] * side, round.at(-1)[1]) ? round : round.toReversed();
+  return evenly(way.length < 3 ? [from, from.map((v, k) => (v + to[k]) / 2), to] : way, count + 1).map(([x, z], i, line) => {
+    const [before, after] = [line[Math.max(0, i - 1)], line[Math.min(count, i + 1)]],
+      along = [after[0] - before[0], after[1] - before[1]],
+      long = Math.hypot(...along) || 1;
+    return { at: [side * x, lerp(begins[1], ends[1], i / count), z], way: [(side * -along[1]) / long, along[0] / long] };
+  });
 }
 
 // What is left of a line that goes up from its first point, from a height on.
@@ -145,7 +144,7 @@ export const BAGS_TODAY = Object.freeze({
     const { body, build, wearer, upon, colour, far } = on,
       cloth = dim(colour, 0.75);
     const before = clothBefore(upon, build.fem),
-      ends = {}; // where each strap ends before: how high, and how far round from the front
+      ends = {}; // where each strap ends before
     let behind = 0.1;
     for (const side of [-1, 1]) {
       // each edge lies on the shoulder where it runs, so that the strap slopes with it
@@ -168,11 +167,7 @@ export const BAGS_TODAY = Object.freeze({
                 l = Math.hypot(bz - az, by - ay) || 1;
               return [(by - ay) / l, -(bz - az) / l];
             });
-          if (!i)
-            ends[side] = [
-              Math.max(inner[0][1], outer[0][1]) + 0.012,
-              Math.atan2(Math.abs(mid), Math.max(outer[0][0], before(mid, outer[0][1]))),
-            ];
+          if (!i) ends[side] = [mid, Math.max(inner[0][1], outer[0][1]) + 0.012, Math.max(outer[0][0], before(mid, outer[0][1])) + 0.002];
           return [-1, -0.86, 0, 0.86, 1].map((u, j) => {
             const off = j === 0 || j === 4 ? -0.002 : 0.007,
               out = 1 - side * u, // how far toward the outer edge: 1 its middle, 2 the edge
@@ -195,7 +190,7 @@ export const BAGS_TODAY = Object.freeze({
     for (const side of [-1, 1]) {
       if (!ends[side]) continue;
       // the webbing that draws it in, thinner than the padded strap above
-      const [half, line] = [0.011, roundSide(wearer, upon, side, ends[side], [1.04, 2.5], far ? 3 : 14)],
+      const [half, line] = [0.011, roundSide(wearer, upon, side, ends[side], [side * 0.12, 1.04, -behind - 0.02], far ? 4 : 16)],
         rows = line.map(({ at: [x, y, z], way }) =>
           [-1, -0.8, 0.8, 1].map((u, j) => {
             const off = j === 0 || j === 3 ? -0.002 : 0.003;

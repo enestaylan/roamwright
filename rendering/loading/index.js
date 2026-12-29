@@ -9,6 +9,7 @@ export { createTableWarmer, drawTableOnce, standInGeometry, standInMaterial } fr
 export { createNewcomers, LINKED } from './newcomers.js';
 export { namesToWarm } from './name-warmup.js';
 export { createShaderWarmup } from './shader-warmup.js';
+export { drawAhead } from './draw-ahead.js';
 export { createFirstDraws } from './unseen-draws.js';
 export { createCompilationSchedule } from './compilation-schedule.js';
 export { createSceneCompiles } from './scene-compiles.js';

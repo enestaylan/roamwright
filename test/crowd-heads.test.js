@@ -98,17 +98,27 @@ test('only the few nearest have a head of their own, and nobody farther off than
   assert.equal(heads.shown, 0, 'somebody far off kept one');
 });
 
-test('a head is handed on: it goes grain by grain from one, and comes so to the next', async () => {
+test('a head is handed on at once, from one and to the next, and each time while their eyes are shut', async () => {
   await pass(30, [0, 2], [1, 3], [2, 4]);
-  await pass(1, [0, 2], [1, 3], [2, 12], [3, 2.5]);
-  const steps = [];
-  for (let i = 0; i < 30; i++) {
+  const lids = row => crowdFaceAt(figures[row], clock, {}, face).lids,
+    face = crowdFace(),
+    changed = [];
+  let was = [0, 0, 1, 0];
+  for (let i = 0; i < 40; i++) {
     await pass(1, [0, 2], [1, 3], [2, 8.5], [3, 2.5]);
-    steps.push(come(3));
+    for (const row of [2, 3]) {
+      assert.ok([0, 1].includes(come(row)), `two heads of one at once: ${come(row)}`);
+      if (come(row) !== was[row]) changed.push([row, lids(row)]);
+    }
+    was = [0, 1, 2, 3].map(come);
   }
-  assert.equal(steps.at(-1), 1);
-  assert.ok(steps.filter(share => share > 0 && share < 1).length >= 5, `it came in ${steps.map(v => v.toFixed(2)).join(' ')}`);
-  assert.equal(come(2), 0);
+  assert.deepEqual(
+    changed.map(([row]) => row),
+    [2, 3],
+    'each changed once',
+  );
+  for (const [row, shut] of changed) assert.ok(shut > 0.95, `${row} changed with lids ${shut.toFixed(2)} shut`);
+  assert.ok(lids(3) < 0.95, 'and they open again');
 });
 
 test('one skin at most goes to the card in a frame', async () => {
@@ -251,6 +261,11 @@ test('a body’s plain head is drawn in whether or not a build has squeezed the 
       for (const line of text.split('\n')) if (line.includes('#include')) assert.match(line, /^\s*#include/, 'three.js finds it');
       assert.ok(text.indexOf('vec3 ownHead(vec3 at);') < text.indexOf('ownHead(position)'), 'it is told of before it is asked');
       assert.equal(text.match(/vec3 ownHead\(vec3 at\)\s*\{/g).length, 1, 'and written once');
+      assert.doesNotMatch(
+        text.slice(text.lastIndexOf('vec3 ownHead(')),
+        /smoothstep|mix\(/,
+        'the body switches without blending two faces',
+      );
       assert.equal(text.match(/attribute float aPalette;/g).length, 1);
       assert.equal(
         text.match(/attribute float aTag;/g).length,
