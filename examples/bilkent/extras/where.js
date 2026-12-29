@@ -28,7 +28,7 @@ export const CLUB_STANDS = [
   {
     ...{ x: -24.4, z: 334.8, turn: -HALF, pick: 0.31 },
     stand: {
-      ...{ name: 'IEEE BILKENT', says: 'STUDENT BRANCH', tables: 2, cloth: NAVY, heaps: 3, tent: { colour: 0xe9e8e2 }, speaker: true },
+      ...{ name: 'IEEE BILKENT', says: 'STUDENT BRANCH', tables: 2, cloth: NAVY, heaps: 3, tent: { colour: 0xe9e8e2, rise: 0.2, rails: true }, speaker: true },
       rollUps: [rollUp(['IEEE', 'STUDENT BRANCH', 'BILKENT']), rollUp(['ROBOTS', 'WORKSHOP'], { disc: 0xd9dfe2 })],
     },
   },
@@ -117,7 +117,7 @@ const SERVICES = [
 
 /** At the walls of the houses: the backs of these are where they stand. */
 const AT_WALLS = [
-  { kind: 'cashMachine', x: 114.47, z: -149.49, turn: -1.64, size: [0.95, 0.3, 2.15], name: 'ATM' },
+  { kind: 'cashMachine', x: 114.47, z: -149.49, turn: -1.64, letIn: 0.72, colour: 0x27307c, name: 'ATM' },
   { kind: 'returnBox', x: 50.6, z: -101.2, turn: -0.51, name: 'BOOK RETURN' },
   { kind: 'vendingMachine', x: -44.16, z: 279.82, turn: 1.52, sells: 'cans', name: 'DRINKS', colour: 0x8f1f1f, pick: 0.3 },
   { kind: 'vendingMachine', x: -44.1, z: 278.62, turn: 1.52, sells: 'snacks', pick: 0.6 },

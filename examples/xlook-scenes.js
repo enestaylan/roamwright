@@ -108,7 +108,7 @@ export const SCENES = {
     to: [0, 1.05, 0],
     fov: 50,
     rows: [
-      { kind: 'cashMachine', x: -3, z: 0 },
+      { kind: 'cashMachine', x: -3, z: 0, letIn: 0.72, colour: 0x27307c },
       { kind: 'vendingMachine', x: -1.5, z: 0 },
       { kind: 'vendingMachine', x: -0.4, z: 0, sells: 'cans', name: 'DRINKS', colour: 0x8f1f1f },
       { kind: 'parcelLockers', x: 1.8, z: 0 },

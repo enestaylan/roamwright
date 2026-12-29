@@ -73,13 +73,68 @@ const writing = (faces, text, { u = 0, v, out, wide, high, letter, ground, ink }
   );
 };
 
+// The keys of a cash machine on its shelf, whose `t` runs from the back to the front.
+function layKeys(faces, shelf) {
+  for (let i = 0; i < 4; i++)
+    for (let k = 0; k < 4; k++) {
+      const [u, v, out] = shelf((i - 1.5) * 0.042 - 0.02, 0.22 + k * 0.2);
+      faces.use(SURFACE.metal, i === 3 ? C([0xb3262b, 0xd9a92a, 0x2f8a4a, 0x8d9294][k]) : C(0xd3d6d7), 0.2);
+      faces.slab([u - 0.016, u + 0.016], [v, v + 0.011], [out - 0.012, out + 0.012], SIDE.all - SIDE.bottom);
+    }
+}
+
+// The front of a cash machine let into a wall: a round-edged frame, the name over a dark hollow with the screen and the keys, a strip that tells which cards it takes.
+function layLetIn(faces, { wide, deep, high, foot, colour, trim, name }) {
+  const top = foot + high,
+    [low, head] = [foot + high * 0.28, top - high * 0.32],
+    side = wide * 0.13,
+    inner = wide / 2 - side;
+  faces.use(SURFACE.metal, C(trim), 0.35);
+  for (const s of [-1, 1])
+    softBox(faces, { wide: side, deep, from: foot, to: top, u: s * (inner + side / 2), out: deep / 2, round: 0.022, under: true });
+  for (const [from, to] of [[foot + 0.006, low], [head, top - 0.006]]) softBox(faces, { wide: inner * 2 + 0.05, deep: deep - 0.003, from, to, out: (deep - 0.003) / 2, round: 0.004, under: true }); // prettier-ignore
+  writing(faces, name, {
+    v: top - high * 0.16,
+    out: deep + 0.003,
+    wide: wide * 0.72,
+    high: high * 0.17,
+    letter: high * 0.09,
+    ground: colour,
+    ink: 0xffffff,
+  });
+  faces.use(SURFACE.metal, DARK, 0.4);
+  faces.panel(-inner, low - 0.01, inner, head + 0.01, 0.012);
+  layScreen(faces, { v: head - (head - low) * 0.36, out: 0.05, wide: inner * 1.7, high: (head - low) * 0.58, lean: 0.03 });
+  faces.use(SURFACE.metal, STEEL, 0.35);
+  const shelf = (u, t) => [u, low + 0.012 + 0.06 * (1 - t), 0.02 + (deep - 0.03) * t];
+  faces.face([shelf(-inner, 1), shelf(inner, 1), shelf(-inner, 0), shelf(inner, 0)]);
+  layKeys(faces, shelf);
+  layPrint(
+    faces,
+    {
+      ground: 0xe6e8e8,
+      shapes: [0x25508a, 0xb8452f, 0x2f7a55].map((tint, i) => ({
+        points: [
+          [0.09 + i * 0.3, 0.2],
+          [0.31 + i * 0.3, 0.2],
+          [0.31 + i * 0.3, 0.8],
+          [0.09 + i * 0.3, 0.8],
+        ],
+        colour: tint,
+      })),
+    },
+    { wide: wide * 0.68, high: high * 0.09, at: (x, y) => [x, foot + high * 0.13 + y, deep + 0.003], wear: 0.15 },
+  );
+}
+
 /** Their makers by name, each told `faces`, its frame set at the foot of the wall, and the row it was asked for by. */
 export const WALL_MACHINES = Object.freeze({
   /**
    * One that gives cash: a leaning screen with keys under it, slots for the card and the notes, a head with its `name`, a lamp over it. `size` `[wide, deep, high]`: as deep as told where it stands by
-   * itself, a hand deep where it is set in a wall; `colour` its surround, `trim` its body.
+   * itself; `colour` its surround, `trim` its body. `letIn` shows but its front, let into a wall, `letIn` metres above the ground, and `size` is then of that front.
    */
-  cashMachine(faces, { size: [wide, deep, high] = [0.95, 0.75, 2.15], colour = 0x1f5fa8, trim = WHITE, name = 'ATM' }) {
+  cashMachine(faces, { letIn = 0, size: [wide, deep, high] = letIn ? [0.72, 0.17, 1.26] : [0.95, 0.75, 2.15], colour = 0x1f5fa8, trim = WHITE, name = 'ATM' }) {
+    if (letIn) return void layLetIn(faces, { wide, deep, high, foot: letIn, colour, trim, name });
     const face = deep - 0.05,
       place = { out: deep / 2 };
     faces.use(SURFACE.metal, C(trim), 0.35);
@@ -99,12 +154,7 @@ export const WALL_MACHINES = Object.freeze({
     faces.use(SURFACE.metal, STEEL, 0.35);
     const shelf = (u, t) => [u, 0.868 + 0.09 * (1 - t), back + 0.02 + (face - back - 0.05) * t];
     faces.face([shelf(-wide * 0.38, 1), shelf(wide * 0.38, 1), shelf(-wide * 0.38, 0), shelf(wide * 0.38, 0)]); // prettier-ignore
-    for (let i = 0; i < 4; i++)
-      for (let k = 0; k < 4; k++) {
-        const [u, v, out] = shelf((i - 1.5) * 0.042 - 0.02, 0.22 + k * 0.2);
-        faces.use(SURFACE.metal, i === 3 ? C([0xb3262b, 0xd9a92a, 0x2f8a4a, 0x8d9294][k]) : C(0xd3d6d7), 0.2);
-        faces.slab([u - 0.016, u + 0.016], [v, v + 0.011], [out - 0.012, out + 0.012], SIDE.all - SIDE.bottom);
-      }
+    layKeys(faces, shelf);
     faces.use(SURFACE.lamp, [0.2, 0.75, 0.35], 0);
     softPad(faces, { u: wide * 0.36, v: 1.28, out: back + 0.03, wide: 0.075, high: 0.04, thick: 0.012, round: 0.01 });
     faces.use(SURFACE.metal, DARK, 0.2);
