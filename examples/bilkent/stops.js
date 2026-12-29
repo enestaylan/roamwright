@@ -2,6 +2,7 @@
  * The ring road, the stops of the campus shuttle on it, and the green shelters where people wait. "Tunus", below the main square, is the long one.
  * @module
  */
+import { besideLine } from 'roamwright/geometry/ground/kerb-side.js';
 import { smoothRoads } from 'roamwright/geometry/ground/smooth-roads.js';
 import { readMapLine } from 'roamwright/geometry/maps/map-features.js';
 import { STOP_FORM, buildStop, stopPlaces } from 'roamwright/geometry/towns/street-stop.js';
@@ -9,10 +10,20 @@ import { ROADS } from './data/map.js';
 
 const lineOf = i => readMapLine(ROADS[i].line);
 
-const TURNS = '-180.7,336.5 -177.6,341.2 -172.5,341.4 -168.6,338.8', // where it comes back at the south end, before the island there
-  same = ([ax, az], [bx, bz]) => Math.hypot(ax - bx, az - bz) < 0.2,
-  around = [...lineOf(50), [-12.7, -259.1], ...lineOf(6), ...lineOf(53).slice(0, -1), ...readMapLine(TURNS), ...lineOf(52).slice(1)];
-/** The way the shuttle goes round, `[x, z]`, bent as the roads are: down past the library, round by the rectorate and back up past the car parks. */
+// Buses keep a little to the right of the ring. A road narrower than most of it is driven nearer to its middle: there the ring lies so much to the left of the road's own line. Without its ends, which the next road has.
+const LEFT = { 5: -1.05, 6: -0.75 }, // metres, by the breadth of the road
+  narrow = (i, isBack) => {
+    const line = lineOf(i);
+    return besideLine(isBack ? line.reverse() : line, LEFT[ROADS[i].width]).slice(1, -1);
+  };
+const same = ([ax, az], [bx, bz]) => Math.hypot(ax - bx, az - bz) < 0.2,
+  // at the south end over the islands to the dormitories, round between them and back
+  dormitories = [
+    ...[...lineOf(153), ...lineOf(23), ...narrow(168), ...narrow(213, true), ...narrow(214, true), ...narrow(22, true)],
+    ...[...lineOf(151).filter(([x]) => x > -188), ...lineOf(148), ...lineOf(155)],
+  ],
+  around = [...lineOf(50), [-12.7, -259.1], ...lineOf(6), ...lineOf(53), ...dormitories, ...lineOf(52).slice(1)];
+/** The way the shuttle goes round, `[x, z]`, bent as the roads are: down past the library, round between the dormitories and by the rectorate, and back up past the car parks. */
 export const RING = smoothRoads([{ line: around.filter((point, i) => !i || !same(point, around[i - 1])), width: 7 }])[0].line;
 
 const TUNUS = '-64.4,-44.1',
