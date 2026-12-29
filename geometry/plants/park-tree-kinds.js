@@ -148,7 +148,16 @@ const PLANE = likeA(STREET_PLANE, {
     leaf: { tile: 'round', card: 0.24, shade: 0.55, greens: [0x64803a, 0x748f44, 0x567132, 0x849c50] },
     far: { tile: 'roundBough', card: 0.5, cell: 0.34 },
   }),
-  WHITE_BIRCH = likeA(BIRCH, { leaf: { greens: [0x768e48, 0x829a52, 0x6a823f, 0x8ea45c, 0x7a924b] } });
+  WHITE_BIRCH = likeA(BIRCH, { leaf: { greens: [0x768e48, 0x829a52, 0x6a823f, 0x8ea45c, 0x7a924b] } }),
+  // the same as it stands on a lawn for its first fifteen years: green almost to the grass, close with small leaves on hanging twigs
+  YOUNG_BIRCH = likeA(WHITE_BIRCH, {
+    bole: { height: 7, clear: 0.9, lean: 0.45, wander: 0.1 },
+    crown: { foot: 1.3, top: 8.6, reach: 1.7, lobes: 26, size: [0.6, 1.05], profile: [0.8, 1.1, 1, 0.72, 0.22], light: 3600 },
+    shoots: { step: 0.18, most: 4200 },
+    wood: { girth: 0.075, least: 0.006 },
+    leaf: { tile: 'round', card: 0.28, each: 5, hang: 0.55, greens: [0x65803d, 0x718c46, 0x587236, 0x7d9751, 0x6a8541] },
+    far: { tile: 'roundBough', card: 0.85 },
+  });
 
 /**
  * The kinds there are, by name: each a species as `growTree` takes it, and the forms its trees are dealt from, as `STREET_TREES` has them.
@@ -163,6 +172,7 @@ export const PARK_TREES = Object.freeze({
   rowMaple: { species: ROW_MAPLE, forms: [{}] },
   rowAsh: { species: ROW_ASH, forms: [{}] },
   birch: { species: WHITE_BIRCH, forms: [{}] },
+  youngBirch: { species: YOUNG_BIRCH, forms: [{}] },
   poplar: { species: POPLAR, forms: [{}] },
   plum: { species: PLUM, forms: [{}, form(PLUM, { height: 2 }, { foot: 1.1, top: 4.6, reach: 1.9, lobes: 14 })] },
   blueSpruce: { species: BLUE_SPRUCE, forms: [{}] },

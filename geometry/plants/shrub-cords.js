@@ -27,12 +27,27 @@ const evenly = share => (Math.acos(1 - share) * 2) / Math.PI;
  * @param {number[][]} o.greens - Linear colours.
  * @param {number[]} o.wood - Of a branch, linear.
  * @param {(heading: number, down: number, share: number) => [number[], number[]]} o.onCore - A point of the crown and the way it faces.
- * @param {(at: number[], outward: number[], size: number, light: number, colour: number[]) => void} o.spray - Lays a spray of leaves.
+ * @param {(at: number[], outward: number[], size: number, light: number, colour: number[], plume?: { way: number[], long: number }) => void} o.spray - Lays a spray of leaves.
  */
 export function growCords(spec, { seed, far, distant, shape, rng, greens, wood, onCore, spray }) {
-  const { coat, coatBloom, branches, along, long, shoot, width, spread, rise, inFlower } = spec.cords,
+  const {
+      coat,
+      coatBloom = 0,
+      branches,
+      along,
+      long,
+      shoot,
+      width,
+      spread,
+      rise,
+      bend = 0.22,
+      level = 0,
+      inFlower = 0,
+      plumes = 0,
+      tuft = [0.1, 0.19],
+    } = spec.cords,
     [wide, tall] = spec.crown;
-  const bloom = linear(spec.bloom.colour),
+  const bloom = linear(spec.bloom?.colour ?? 0),
     patches = mulberry32(seed + 3),
     drifts = [patches() * TAU, patches() * TAU],
     // how much of the crown is in flower about a heading and a height: more above, and not alike all round
@@ -52,9 +67,10 @@ export function growCords(spec, { seed, far, distant, shape, rng, greens, wood, 
     spray(
       at,
       unit([outward[0] + (own() - 0.5) * 0.5, outward[1] + 0.15 + (own() - 0.5) * 0.5, outward[2] + (own() - 0.5) * 0.5]),
-      wide * lerp(0.1, 0.19, own()) * (distant ? 1.7 : far ? 1.2 : 1),
+      wide * lerp(...tuft, own()) * (distant ? 1.7 : far ? 1.2 : 1),
       clamp(0.1 + 0.62 * high + 0.16 * own(), 0.05, 0.9),
       green.map((v, i) => lerp(v, bloom[i] * 0.85, share)),
+      plumes && { way: unit([outward[0], 0.1 + 0.5 * high * own(), outward[2]]), long: plumes * lerp(0.8, 1.25, own()) },
     );
   });
   eachPart(rng, branches, distant ? 0 : branches * (far ? 0.42 : 1), (k, own) => {
@@ -62,17 +78,17 @@ export function growCords(spec, { seed, far, distant, shape, rng, greens, wood, 
       [at, outward] = onCore(heading, evenly((k + own()) / branches) * 0.98, lerp(0.75, 1.05, own())),
       high = clamp(at[1] / tall, 0, 1),
       axis = unit([
-        outward[0] + (own() - 0.5) * 0.8,
-        outward[1] + rise * high ** 0.7 - 0.12 * (1 - high) + (own() - 0.5) * 0.35,
-        outward[2] + (own() - 0.5) * 0.8,
+        lerp(outward[0], Math.sin(heading), level) + (own() - 0.5) * 0.8,
+        outward[1] * (1 - level) + rise * high ** 0.7 - 0.12 * (1 - high) + (own() - 0.5) * 0.35,
+        lerp(outward[2], Math.cos(heading), level) + (own() - 0.5) * 0.8,
       ]),
       side = unit([axis[2] + 1e-3, 0, -axis[0]]),
       over = cross(axis, side),
       reach = long * lerp(0.5, 1.4, own() ** 1.2),
-      // it bends up toward the light as it goes
+      // it bends up toward the light as it goes, or arches over by its own weight
       point = t => {
         const p = moved(at, axis, reach * t);
-        p[1] = Math.max(0.012, p[1] + reach * 0.22 * t * t);
+        p[1] = Math.max(0.012, p[1] + reach * bend * t * t);
         return p;
       },
       flowering = own() < flowersAt(heading, high),

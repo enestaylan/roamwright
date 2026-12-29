@@ -24,6 +24,7 @@ test('each kind of tree has its own habit', () => {
   assert.ok(size.blueSpruce.low < 0.6, 'a blue spruce has boughs to the ground');
   assert.ok(size.plane.low > 1.3 && size.plane.broad > 6, 'one walks under a plane');
   assert.ok(size.plum.high < 7);
+  assert.ok(size.youngBirch.low < 1.4 && size.birch.low > 2, 'a young birch is green almost to the grass');
   assert.ok(size.juniper.high < 1.8 && size.juniper.broad > size.juniper.high * 2, 'a juniper lies over its bed');
   assert.ok(size.privet.high < 2.2 && size.privet.low < 0.4);
 });

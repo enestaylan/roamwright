@@ -339,7 +339,7 @@ const line = [
 if (nearestPathPoint(road, 100, 60, 80, near)) near.d; // metres from the road
 ```
 
-**Gives back:** True on a hit. A miss leaves the result intact. **Shown by:** [bilkent/roads.js](../../examples/bilkent/roads.js), [istanbul-1580/ground.js](../../examples/istanbul-1580/ground.js).
+**Gives back:** True on a hit. A miss leaves the result intact. **Shown by:** [bilkent/planting-places.js](../../examples/bilkent/planting-places.js), [bilkent/roads.js](../../examples/bilkent/roads.js).
 
 ## How far any place lies from a town's wall or a lake's shore
 
