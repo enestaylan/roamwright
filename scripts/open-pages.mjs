@@ -11,6 +11,7 @@ import { createServer } from 'node:http';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { chromium } from 'playwright';
+import fewCores from '../tools/few-cores.cjs';
 import { stagePages } from './stage-pages.mjs';
 
 const TYPES = {
@@ -21,8 +22,9 @@ const TYPES = {
     '.json': 'application/json',
     '.svg': 'image/svg+xml',
   },
+  ALL_CORES = 'times-square', // the one soonest there: with two workers none would be seen to stay too many
   STANDS_WITHIN = 300000, // milliseconds: a world that is at fault says so at once, a slow one only shares a busy Mac
-  AT_ONCE = 3, // each has workers for every core: more together only wait for each other
+  AT_ONCE = 2, // each builds with a third of the computer's cores (tools/few-cores.cjs)
   AFTER = 2000, // and as long again for what a world only asks for once it stands
   GOES_WITHIN = 10000, // milliseconds in which a title goes once all of the world stands
   RESTS_WITHIN = 90000, // milliseconds in which it has let go of what it was raised from, on a busy Mac too
@@ -59,7 +61,7 @@ async function heldBy(page) {
 }
 
 /** Opens one world and says what was wrong with it, nothing when the list is empty, and what its time went to until it stood, in milliseconds. */
-async function openWorld(browser, address) {
+async function openWorld(browser, address, hasAll) {
   const page = await browser.newPage({ viewport: { width: 960, height: 540 } }),
     faults = new Set();
   // a world whose script stopped will not stand any more: it is not waited for
@@ -70,6 +72,7 @@ async function openWorld(browser, address) {
     }),
   );
   page.on('response', response => response.status() >= 400 && faults.add(`${response.status()} ${new URL(response.url()).pathname}`));
+  if (!hasAll) await fewCores.tellCores(page, fewCores.fewOf());
   await page.goto(address, { waitUntil: 'commit', timeout: STANDS_WITHIN });
   const stands = page
     .waitForFunction(() => window.world?.camera, null, { timeout: STANDS_WITHIN })
@@ -114,7 +117,11 @@ try {
   server = await serve(site);
   browser = await chromium.launch({ args: ['--use-angle=metal', '--enable-gpu', '--ignore-gpu-blocklist', '--mute-audio'] });
   const open = async world => {
-    const { faults, took, held } = await openWorld(browser, `http://127.0.0.1:${server.address().port}/examples/${world}/`);
+    const { faults, took, held } = await openWorld(
+      browser,
+      `http://127.0.0.1:${server.address().port}/examples/${world}/`,
+      times || world === ALL_CORES,
+    );
     const mark = marks[world];
     if (held && isKeeping) marks[world] = held;
     else if (held && mark && held.megabytes > mark.megabytes * OVER.share + OVER.more)
