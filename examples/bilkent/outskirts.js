@@ -18,10 +18,11 @@ import { KERBS } from './data/worked.js';
 import { ESTATE_WAYS } from './estates/houses.js';
 import { STREET_WAYS } from './estates/streets.js';
 import { HALL_WAYS } from './estates/club.js';
+import { POND_WAYS } from './estates/pond.js';
 import { isInEstates } from './estates/wood.js';
 
 /** Houses, car parks and roads of the map that something else builds: the number of each. */
-export const MADE = new Set([...ESTATE_WAYS, ...STREET_WAYS, ...HALL_WAYS]);
+export const MADE = new Set([...ESTATE_WAYS, ...STREET_WAYS, ...HALL_WAYS, ...POND_WAYS]);
 
 /** Outlines, `x,z x,z ...`, in which the roads are laid as finely as the campus's own. */
 export const FINE = [];
@@ -33,7 +34,7 @@ const fine = FINE.map(readMapLine),
   // those that the campus's own roads run into, too: no kerb goes across their mouths
   met = new Set([
     ...[722199556, 1296414797, 1537464255, 226055870, 90064701, 204495341, 208811971, 975620598, 975620599, 1181199101, 1181199102],
-    ...[1181199103, 1181199104, 814086198, 975620597, 208807789, 848617134, 195649410, 195649412, 195649404, 195649409, 423118854],
+    ...[1181199103, 1181199104, 814086198, 975620597, 848617134, 195649410, 195649412, 195649404, 195649409, 423118854],
   ]),
   isFine = ({ way, line }) => met.has(way) || line.some(([x, z]) => fine.some(outline => insidePolygon(outline, x, z))),
   read = rows => rows.filter(({ way }) => !MADE.has(way)).map(row => ({ ...row, line: readMapLine(row.line) })),
