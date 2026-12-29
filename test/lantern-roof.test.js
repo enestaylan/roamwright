@@ -5,6 +5,7 @@ import { CityFaces } from '../geometry/builder/city-surface.js';
 import { layAround } from '../geometry/premises/around-house.js';
 import { buildOutside } from '../geometry/premises/building-outside.js';
 import { readBuilding } from '../geometry/premises/building-plan.js';
+import { railsOf } from '../geometry/premises/building-solids.js';
 import { layCladTower } from '../geometry/premises/clad-tower.js';
 import { layColonnade } from '../geometry/premises/colonnade.js';
 import { layRibbedEave } from '../geometry/premises/ribbed-eave.js';
@@ -82,6 +83,58 @@ test('the roof outside lies over the lining within', () => {
       );
     assert.ok(near.middle[1] > y - 0.5, `${near.middle[1]} over ${y}`);
   }
+});
+
+test('nothing of the roof outside comes through the lining', () => {
+  for (const [name, lantern] of Object.entries(FORMS)) {
+    const building = readBuilding(plan(lantern)),
+      { at, eye, ceiling, ring } = building.rooms[0].lantern,
+      lining = facesOf(buildCell(building, building.cells[0]).faces).filter(
+        ({ looks, middle, size }) => size > 1e-4 && looks[1] < -0.02 && middle[1] > ceiling + 0.05 && middle[1] < ring,
+      ),
+      lowest = (x, z) => {
+        const over = lining.filter(({ corners: [a, b, c, d] }) => {
+          const inside = [[a, b], [b, d], [d, c], [c, a]].map(([p, q]) => (q[0] - p[0]) * (z - p[2]) - (q[2] - p[2]) * (x - p[0])); // prettier-ignore
+          return inside.every(v => v >= -1e-6) || inside.every(v => v <= 1e-6);
+        });
+        return Math.min(...over.map(({ corners: [a], looks }) => a[1] - ((x - a[0]) * looks[0] + (z - a[2]) * looks[2]) / looks[1]));
+      };
+    let many = 0;
+    for (const { corners } of facesOf(buildOutside(building).faces))
+      for (const [x, y, z] of corners) {
+        const off = Math.hypot(x - at[0], z - at[1]);
+        if (off < eye || off > eye + 0.3 || y < ceiling || y > ring + 0.5) continue;
+        const under = lowest(x, z);
+        if (under === Infinity) continue;
+        many++;
+        assert.ok(
+          y > under - 0.02,
+          `${name}: at ${x.toFixed(1)}, ${z.toFixed(1)} the drum begins ${(under - y).toFixed(2)} m under the lining`,
+        );
+      }
+    assert.ok(many > 8, `${name}: ${many} corners measured`);
+  }
+});
+
+test('over a court a gallery has a rail, and a wall with its windows has none', () => {
+  const rooms = sides => [
+      { name: 'walk', outline: [[0, 0], [0, 4], [12, 4], [12, 0]], sides, doors: [{ at: [0, 2] }] },
+      { name: 'court', outline: [[0, 4], [0, 12], [12, 12], [12, 4]], sky: true },
+    ], // prettier-ignore
+    railed = sides =>
+      railsOf(
+        readBuilding({
+          name: 'Round a court',
+          outline: [[0, 0], [0, 12], [12, 12], [12, 0]],
+          storeys: [
+            { height: 3.5, rooms: rooms() },
+            { height: 3.5, rooms: rooms(sides).map(({ doors: _, ...room }) => (room.sky ? { ...room, over: 'court' } : room)) },
+          ],
+        }), // prettier-ignore
+      ).length;
+  assert.equal(railed({ court: 'open' }), 1);
+  assert.equal(railed(), 0);
+  assert.equal(railed({ court: 'glass' }), 0);
 });
 
 test('a lantern that cannot stand is refused by name', () => {

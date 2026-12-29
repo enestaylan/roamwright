@@ -28,8 +28,8 @@ const MIDDLE = 1.9,
 /** What stands under the dome: the folded piers, the ring chandelier, the niche, the steps of the speaker and what those who pray use. */
 export const HALL = [
   at('foldedPier', onPiers(11.15), { wide: 1.7, deep: 0.62, high: 8, folds: 5, fold: 0.15, course: 1.33, color: 0xa8763f }),
-  at('ringChandelier', [[0, MIDDLE, Math.PI / 24]], { y: 19.2, wide: 10, rings: 3, apart: 0.95, narrows: 0.22, drop: 12.9, gather: 0.42, hangers: 8, color: 0x8f9294 }), // prettier-ignore
-  at('wallSconce', onPiers(10.72), { y: 2.7, color: GILT }),
+  at('ringChandelier', [[0, MIDDLE, Math.PI / 24]], { y: 19.2, wide: 10, rings: 3, apart: 0.95, narrows: 0.22, drop: 12.9, gather: 0.42, hangers: 8, color: 0x8f9294, light: 12, siteLight: 2.6 }), // prettier-ignore
+  at('wallSconce', onPiers(10.72), { y: 2.7, color: GILT, light: 1.4 }),
   // the niche: a tall frame of stone, and in it one of wood that narrows upwards, its head of small cells
   at('wallNiche', [[0, 13.6, NORTH]], { wide: 2.3, high: 4.7, hollow: 0.2, margin: 0.45, arch: 'flat', of: 'stone', color: TRAVERTINE, inner: 0xcbbd9f, band: 0xc6b48c }), // prettier-ignore
   at('wallNiche', [[0, 13.6, NORTH]], { wide: 1.15, high: 3.2, hollow: 0.42, margin: 0.42, tiers: 6, taper: 0.14, of: 'wood', color: CARVED, inner: OAK, band: GILT }), // prettier-ignore

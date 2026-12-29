@@ -246,6 +246,13 @@ function levelUnder(lamps, covered, y) {
   return Math.max(1e-3, sum / (many || 1));
 }
 
+// The edge of a floor or a ceiling, in short lengths: light is baked at the corners, and those at its ends stand in the walls.
+function edgeAlong(faces, [u0, u1], v0, v1) {
+  const many = Math.max(1, Math.round((u1 - u0) / 1.4)),
+    at = k => u0 + ((u1 - u0) * k) / many;
+  for (let k = 0; k < many; k++) faces.panel(at(k), v0, at(k + 1), v1, 0);
+}
+
 const lowestUnder = room => (room.under ? lowestUnder(room.under) : room.y);
 
 const stuffAt = (room, middle) => {
@@ -369,7 +376,7 @@ export function buildCell(building, cell, { bars = 0x33363a } = {}) {
       // where it looks at the edge of a floor
       if (room.over && wall.falls && wall.kind === 'open') {
         use(faces, room.wall);
-        faces.panel(across[0], foot, across[1], room.y, 0);
+        edgeAlong(faces, across, foot, room.y);
       }
       if (wall.kind === 'arches' && !room.over) {
         // the floor goes on between its piers
@@ -382,7 +389,7 @@ export function buildCell(building, cell, { bars = 0x33363a } = {}) {
       if (wall.kind === 'open' && !other.isSky && !other.isOpenAbove && top - under > 0.02) {
         // or at the edge of its ceiling, which hangs lower
         use(faces, room.wall);
-        faces.panel(across[0], under, across[1], top, 0);
+        edgeAlong(faces, across, under, top);
       }
       if (other.cell !== cell.id)
         windows.push(lightFrom(frame, { u0: across[0], u1: across[1], v0: room.y + (wall.falls ? 0.2 : 0), v1: top }, 0, 0.45));
@@ -393,7 +400,7 @@ export function buildCell(building, cell, { bars = 0x33363a } = {}) {
     if (wall.kind === 'glass') {
       if (room.over) {
         use(faces, room.wall);
-        faces.panel(across[0], foot, across[1], room.y, 0);
+        edgeAlong(faces, across, foot, room.y);
       }
       panes.place(frame, OPEN_SKY);
       buildGlassWall(faces, { across, up: [room.y, top], holes, colour: bars, panes: isB ? null : panes });

@@ -70,14 +70,14 @@ export function buildRail(
   { high, colour, hand, filled, glass },
   { front = true, back = true, panes } = {},
 ) {
-  const { frame } = wallFrame(from, to, y);
+  const { frame } = wallFrame(from, to, y),
+    lengths = Math.max(1, Math.round(length / 1.4)), // light is baked at the corners, and those at its ends stand in the walls
+    pieces = Array.from({ length: lengths }, (_, i) => [i, i + 1].map(k => (length * k) / lengths));
   faces.place(frame, OPEN_SKY);
   if (filled) {
-    const sides = (front ? SIDE.front : 0) + (back ? SIDE.back : 0),
-      lengths = Math.max(1, Math.round(length / 1.4)); // light is baked at the corners, and those at its ends stand in the walls
+    const sides = (front ? SIDE.front : 0) + (back ? SIDE.back : 0);
     faces.use(SURFACE.paint, C(colour), 0.1, 0);
-    for (let i = 0; i < lengths; i++) {
-      const [u0, u1] = [i, i + 1].map(k => (length * k) / lengths);
+    for (const [u0, u1] of pieces) {
       // the lower one covers the edge of the floor to its underside: ending over it, it would throw a frayed shadow there
       faces.slab([u0, u1], [-SLAB, 0.08], [-0.1, 0.012], sides + (front ? SIDE.bottom : 0));
       faces.slab([u0, u1], [0.08, high - 0.02], [-0.1, 0.012], sides);
@@ -103,7 +103,14 @@ export function buildRail(
   }
   if (!back) return;
   faces.use(SURFACE.wood, C(hand), 0.2, 0);
-  faces.slab([0, length], [high - 0.02, high + 0.03], filled ? [-0.12, 0.032] : [-0.085, -0.015], SIDE.all);
+  pieces.forEach((piece, i) =>
+    faces.slab(
+      piece,
+      [high - 0.02, high + 0.03],
+      filled ? [-0.12, 0.032] : [-0.085, -0.015],
+      SIDE.all - (i ? SIDE.left : 0) - (i < lengths - 1 ? SIDE.right : 0),
+    ),
+  );
   if (filled) faces.drum([0, high - 0.021, -0.044], 0.05, [0.076, 0.076], 8, true);
 }
 

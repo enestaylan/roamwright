@@ -216,15 +216,18 @@ export function buildLanternOutside(faces, lantern) {
     reach = eye + 0.15,
     spring = ring + drum,
     // how far in from the gutter the drum stands, all round it: least where a side is nearest, most under the hips, which come up to the dome's spring
-    depths = Array.from({ length: 48 }, (_, k) => {
-      const [x, z] = [at[0] + Math.sin((k / 24) * Math.PI) * reach, at[1] + Math.cos((k / 24) * Math.PI) * reach];
+    round = Math.max(48, dome?.ribs ?? 24),
+    onDrum = k => [Math.sin((k / round) * Math.PI * 2) * reach, Math.cos((k / round) * Math.PI * 2) * reach],
+    depths = Array.from({ length: round }, (_, k) => {
+      const [x, z] = onDrum(k).map((v, axis) => v + at[axis]);
       return Math.min(...base.map(([ax, az], i) => {
         const [bx, bz] = base[(i + 1) % base.length];
         return Math.abs((bz - az) * (x - ax) - (bx - ax) * (z - az)) / Math.hypot(bx - ax, bz - az);
       })) - gutter; // prettier-ignore
     }),
-    near = Math.min(...depths),
-    slope = (spring - 0.2 - roofFoot) / Math.max(0.5, ...depths),
+    highest = spring - 0.2,
+    // up to the dome's spring where the hips come, and over the ring already where a side is nearest: the lining is under it there
+    slope = Math.max((highest - roofFoot) / Math.max(0.5, ...depths), (ring + 0.1 - roofFoot) / Math.max(0.5, Math.min(...depths))),
     isUnder = outline => outline.every(([x, z]) => Math.hypot(x - at[0], z - at[1]) < reach * 0.94);
   let outline = insetPolygon(base, gutter),
     up = roofFoot + 0.12;
@@ -249,15 +252,26 @@ export function buildLanternOutside(faces, lantern) {
   for (let i = 0; i < 60 && !isUnder(outline); i++) {
     const next = insetPolygon(outline, deep);
     if (!next) break;
-    edge(outline, next, up, up + deep * slope - LAP, deep);
-    edge(next, next, up + deep * slope - LAP, up + deep * slope);
-    up += deep * slope;
+    const over = Math.min(highest, up + deep * slope),
+      under = Math.max(up, over - LAP);
+    edge(outline, next, up, under, deep);
+    if (over > under) edge(next, next, under, over);
+    up = over;
     outline = next;
   }
   roundAt(faces, at);
   use(faces, steel);
-  const round = Math.max(32, dome?.ribs ?? 24);
-  banded(faces, 0, [[reach, roofFoot + near * slope * 0.8], [reach, spring - 0.1], [reach + 0.12, spring - 0.08], [reach + 0.12, spring + 0.06], [reach - 0.3, spring + 0.08]], round); // prettier-ignore
+  // its foot follows the roof it stands in: any deeper it would come through the lining, which the flat sides bring nearer than the corners
+  const footAt = k => Math.min(highest, roofFoot + depths[k % round] * slope) - 0.1;
+  for (let k = 0; k < round; k++) {
+    const [[ax, az], [bx, bz]] = [onDrum(k), onDrum(k + 1)],
+      [u0, u1] = [k, k + 1].map(i => (i / round) * Math.PI * 2 * reach);
+    faces.face(
+      [[ax, footAt(k), az], [bx, footAt(k + 1), bz], [ax, spring - 0.1, az], [bx, spring - 0.1, bz]],
+      [[u0, footAt(k)], [u1, footAt(k + 1)], [u0, spring - 0.1], [u1, spring - 0.1]],
+    ); // prettier-ignore
+  }
+  banded(faces, 0, [[reach, spring - 0.1], [reach + 0.12, spring - 0.08], [reach + 0.12, spring + 0.06], [reach - 0.3, spring + 0.08]], round); // prettier-ignore
   const glass = dome?.glass ?? LANTERN.dome.glass;
   faces.use(SURFACE.lamp, C(glass), 1 - (dome?.glow ?? LANTERN.dome.glow), 3);
   if (!dome) {

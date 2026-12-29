@@ -175,8 +175,10 @@ function wallsIn(storey, { style, fronts }) {
         for (const round of b.round)
           for (const { from, to } of overlapsOf(edge, round)) {
             taken.push({ from, to });
-            if (b.isSky) add(from, to, { b: b.id, kind: 'outer', side: sideOf(a, b), falls: Boolean(b.over) });
-            else if (a.id < b.id) add(from, to, { b: b.id, ...between(a, b, style) });
+            if (b.isSky) {
+              const side = sideOf(a, b);
+              add(from, to, { b: b.id, kind: 'outer', side, falls: Boolean(b.over) && side === 'open' }); // a wall with its windows needs no rail
+            } else if (a.id < b.id) add(from, to, { b: b.id, ...between(a, b, style) });
           }
       }
       for (const { from, to } of leftOf(0, long, taken)) add(from, to, { kind: 'outer' });
