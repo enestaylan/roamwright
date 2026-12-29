@@ -418,6 +418,20 @@ mirror.draw(0, true, 0); // before each frame: the road's height, whether it is 
 
 **Gives back:** `draw`, before each frame: `level`, the road's height in metres near the viewer; `on`, whether the ground is wet and the viewer near enough to see it. `size`, when the screen's size has changed. **Ends:** `dispose()`.
 
+## A whole town that hides what is behind it and that no flyer goes through
+
+`blockField` of `motion/solids/block-field.js`. A town's walls and houses for the eye and for whoever flies, as upright blocks: thousands of them make one solid that is asked in no time, because only the few about a point are looked at. The blocks are what `standingGround` tells of a building that says how `high` it is; walkers are stopped by the space's own colliders and feel nothing of these.
+
+```js
+import { createSpaces } from 'roamwright';
+import { blockField } from 'roamwright/motion/solids/block-field.js';
+
+const spaces = createSpaces({ id: 'town' });
+spaces.solids.add(blockField([{ x: 4, y: 0, z: -9, halfWide: 3, halfDeep: 4, turn: 0.3, high: 7 }]));
+```
+
+**Gives back:** A solid for `createKeepOut` (`spaces.solids`). Its distance is never more than the true one, and right within twelve metres. **Shown by:** [istanbul-1580/town.js](../../examples/istanbul-1580/town.js).
+
 ## A world whose steps of quality can be measured
 
 `createWorldTable` of `rendering/world/world-table.js`. What `tools/quality-table.cjs` asks of a world of `createWorld`: the steps of its quality, how to draw with any of them, who is near, and what the page holds in memory. A tool fetches it; a visitor never does.

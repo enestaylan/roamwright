@@ -57,7 +57,7 @@ export function standOpenFires(fires, siteAt, { groundAt }) {
     standOnGround(siteAt(x, z), thing, { x, y, z, yaw, ...words });
     return [
       fireOnCoals({ x, y: y + top, z, wide }),
-      ...(smoke ? [{ type: 'smoke', x, y: y + top + 0.5, z, size: smoke, rate: 5, dark: 1.3 }] : []),
+      ...(smoke ? [{ type: 'smoke', x, y: y + top + 0.5, z, size: smoke, rate: 7, dark: 1.3, thread: true }] : []),
     ];
   });
 }

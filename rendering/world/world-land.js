@@ -15,6 +15,7 @@
  */
 import * as THREE from 'three';
 import { createHeightfieldMesh, heightfieldSampler } from '../../geometry/land/heightfield.js';
+import { floorsOver } from '../../geometry/ground/floors-over.js';
 import { nearestOnRoads } from '../../geometry/towns/home-rows.js';
 import { createNoise } from '../../math/numbers/noise.js';
 import { sstep } from '../../math/numbers/scalar.js';
@@ -76,6 +77,7 @@ function outsideOf(points) {
  * @param {number} [options.rim=size/2] How far from the middle the haze closes over the land's end, metres; 0 where the world lays lands of its own beyond it.
  * @param {{ name?: string, line: number[][], width?: number, surface?: 'earth' | 'cobbles' | 'fieldstones' | 'ruts', riser?: number }[]} [options.roads=[]]
  *   Roads, `width` 5 m and of earth if they do not say; one with a `riser` climbs in steps about so high (`steppedStreet`).
+ * @param {import('../../geometry/ground/floors-over.js').FloorOver[]} [options.floors=[]] Level floors over the ground or the water that `groundAt` tells of: stages, decks, bridges.
  * @param {number} [options.seed=0] Decides what is left to chance; the world's own unless given.
  * @param {THREE.Material} [options.material] What the ground is drawn with instead.
  * @param {{ pooled: () => boolean, run: Function } | null} [options.workers=null] A pool (`createWorldWorkers`) that paints the ground's map.
@@ -104,6 +106,7 @@ export function createWorldLand({
   bound = Math.round(size * BOUND),
   rim = size / 2,
   roads = [],
+  floors = [],
   seed = 0,
   material,
   workers = null,
@@ -169,6 +172,7 @@ export function createWorldLand({
     });
     parent.add(water.mesh);
   }
+  groundAt = floorsOver(groundAt, floors);
   return {
     mesh,
     groundAt,

@@ -14,6 +14,7 @@ import {
   LANDED,
   ON_THE_SHORE,
   ON_THE_STRAND,
+  PASSERS,
   POLES,
   PORTERS,
   SEA_WALL,
@@ -24,10 +25,20 @@ import {
 export const STAGES = planLandings({ stages: HARBOUR.stages, shoreAt, heightAt, out: OUT_ON_THE_HORN, isNorth: true });
 /** The coasters that are unloaded there, and the planks up to them. */
 export const BERTHS = planBerths(STAGES);
+const along = away => shoreLine({ shoreAt, span: [-300, 240], away, out: OUT_ON_THE_HORN, isNorth: true, every: 18 });
+// Those who go from gate to gate, up and down the way there, each a stretch of his own.
+const PASSING = Array.from({ length: PASSERS.count }, (_, i) => {
+  const line = along(9.6 + (i % 4) * 0.9),
+    from = Math.floor(((i * 0.618) % 1) * (line.length - 6)),
+    walk = line.slice(from, from + 5);
+  if (i % 2) walk.reverse();
+  return { x: walk[0][0], z: walk[0][1], look: PASSERS.looks[i % PASSERS.looks.length], walk };
+});
 /** Who is on the quay, as rows for the world's people. */
 export const ON_THE_QUAY = [
   ...aboutLandings(STAGES, { gates: SEA_WALL.gates, porter: PORTERS, about: AT_A_STAGE, file: IN_A_FILE, seed }),
   ...AT_WORK_THERE,
+  ...PASSING,
 ];
 /** The shore itself, trodden bare from the arsenal to the last gate: a way of the land. */
 export const QUAY = Object.freeze({
@@ -36,7 +47,6 @@ export const QUAY = Object.freeze({
   soft: 5,
 });
 
-const along = away => shoreLine({ shoreAt, span: [-300, 240], away, out: OUT_ON_THE_HORN, isNorth: true, every: 18 });
 /** The beach, from the water up to the harbour wall's foot: an area of the land. */
 export const BEACH = Object.freeze({
   name: 'the beach',
@@ -74,7 +84,7 @@ export const isLeftFree = (x, z, wide = 0) => KEPT.every(one => Math.hypot(one.x
 const isFree = ({ x, z }) =>
     heightAt(x, z) > 0.35 &&
     isLeftFree(x, z, 1) &&
-    nearestOnRoads([...CAUSEWAYS, QUAY_ROAD], x, z).away > 2.6 &&
+    nearestOnRoads([...CAUSEWAYS, QUAY_ROAD], x, z).away > 2.4 &&
     STAGES.every(stage => Math.hypot(stage.x - x, stage.z - z) > stage.wide / 2 + 2.5) &&
     ON_THE_QUAY.every(one => Math.hypot(one.x - x, one.z - z) > 1.7),
   strewn = (rows, kindOf) => rows.flatMap((row, i) => strewBeside(EDGE, { kind: '', turns: 0.35, ...row, seed: seed + i * 7 }).filter(isFree).map(place => kindOf(place, row))); // prettier-ignore

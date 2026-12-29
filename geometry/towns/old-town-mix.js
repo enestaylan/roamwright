@@ -79,7 +79,7 @@ export function mixedTownHouse(chance, { bays = true, dye = chance, ...own } = {
       courses: pickR(chance, told.courses),
       leaf: pickR(dye, colours.doors),
       wood: pickR(dye, colours.timber),
-      ...(dye() < share.coated && { courses: null, coat: { from: within(dye, told.foot), color: pickR(dye, colours.plaster) } }),
+      ...(dye() < share.coated && { courses: { whole: 0 }, coat: { from: within(dye, told.foot), color: pickR(dye, colours.plaster) } }),
     },
     roof = { roof: pickR(chance, colours.tiles), patched: chance() * told.patched, moss: within(chance, told.moss) };
   if (isStone)

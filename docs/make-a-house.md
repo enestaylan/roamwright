@@ -186,7 +186,9 @@ Around them stand, each as one call that fits any place by its numbers:
 - `planCloseRows` (`close-rows.js`): the plots of houses that stand close along crooked lanes, and which of them are empty.
 - `planBackYards` and `standYards` (`back-yards.js`): the ground behind those houses parted into yards, and `houseYard` (`house-yard.js`) in each: a wall or a fence, a well, a vine, washing, beds of greens, firewood, hens. What grows there stands once `createWorldGarden` (`rendering/world/world-garden.js`) has drawn it.
 - `landingStage` (`landing-stage.js`): a jetty in use, with goods in lots (`cargoLot`) on it and on the shore. `planLandings` and `standLandings` (`landing-plan.js`) set a row of them along a shore, and `aboutLandings` sends porters between them and the gates.
-- `strewGround` (`strewn-ground.js`): loose stones and brush on open ground, off its ways.
+- `strewGround` (`strewn-ground.js`): loose stones, brush and litter such as straw on open ground, off its ways.
+- `planMarket` (`market-rows.js`): stalls in rows along lines of your own, each with its trade (`MARKET_GOODS`), sellers behind them and buyers before; it gives the things and the people as rows.
+- A stage with a `berth` has a vessel alongside: `planBerths` moors it and lays the planks, `standPlanks` stands them, and `aboutLandings({ file: 6 })` sends the porters over them one behind another.
 
 A house across the valley is the same house with `detail: 1`: a thousand of them are a million triangles.
 
@@ -206,6 +208,8 @@ for (const { x, z, wide, deep, turn, isEmpty } of plots)
   if (!isEmpty) oldTownHouse(site, { aside: x, ahead: z, turn, wide, deep, detail: 1 });
 standYards(planBackYards({ plots, lanes }), () => site, { groundAt: () => 0, words: () => ({ detail: 1 }), seed: 5 });
 ```
+
+Age shows in a wall by three words of `rampart`, `townWall` and its towers: `courses: { whole: 0.5 }` leaves half of the bands of brick, `mended: { color, share }` patches it with another stone, `joints: { grows: ['shieldFern'], every: 12 }` roots tufts in it. A house's lower floor may have plaster over a bare foot: `coat: { from: 0.8, color }`, or `share: { coated: 0.6 }` for a whole town of `mixedTownHouse`. Stones in rough rows are the tile `coursed rubble` (`stuffs: { looks: { rubble: { tex: 'coursed rubble' } } }`).
 
 The kit's kind `brick` holds the courses in such a wall and any wall of nothing but brick.
 

@@ -11,7 +11,7 @@ export const SIZE = 900;
 /** The outline of the town of Galata, along its walls. */
 export const TOWN = [...WALL.line, ...SEA_WALL.line.slice(1, -1).reverse()];
 const hill = createGalataGround({ keeps: () => false }),
-  BEACH = { out: -12, in: 13, deep: -3.2, drop: [-14, -90, 13] }, // metres from the water's edge, its depth out there, and how far beyond that the bed falls away
+  BEACH = { out: -12, in: 13, deep: -3.2, drop: [-10, -170, 17] }, // metres from the water's edge, its depth out there, and how far beyond that the bed falls away
   // the colours in linear RGB
   FAR = {
     ...{ size: 6400, middle: [650, 400], cells: 320, under: 6 },

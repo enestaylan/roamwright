@@ -21,6 +21,7 @@ import { mixedTownHouse } from 'roamwright/geometry/towns/old-town-mix.js';
 import { oldTownHouse } from 'roamwright/geometry/towns/overhung-houses.js';
 import { townWall } from 'roamwright/geometry/towns/town-wall.js';
 import { wallFountain } from 'roamwright/geometry/towns/wall-fountain.js';
+import { blockField } from 'roamwright/motion/solids/block-field.js';
 import { mulberry32, pickR } from 'roamwright/math/numbers/random.js';
 import { createWorldGarden } from 'roamwright/rendering/world/world-garden.js';
 import { createHouseKitMeshes } from 'roamwright/rendering/towns/house-kit-meshes.js';
@@ -68,7 +69,13 @@ const CELL = 70, // metres of the town drawn or left out together
   HOUSES = {
     share: { stone: 0.22, coated: 0.62, plaster: 0.45 },
     colours: COLOURS,
-    courses: [null, null, { from: 1, every: 1.05, high: 0.26 }, { from: 1.2, every: 1.7, high: 0.2 }, { from: 2.3, every: 3.1, high: 0.3 }],
+    courses: [
+      { whole: 0 },
+      { whole: 0 },
+      { from: 1, every: 1.05, high: 0.26 },
+      { from: 1.2, every: 1.7, high: 0.2 },
+      { from: 2.3, every: 3.1, high: 0.3 },
+    ],
   };
 
 /** The tower as it stood after the great earthquake of 1509: old work below, lighter new stone above, a prison for captives. */
@@ -177,7 +184,7 @@ export function raiseTown(world) {
     seed: seed + 4,
   });
   strewGround(siteAt, { litter: FALLEN, groundAt: ground, seed: seed + 8 });
-  const isPaved = (x, z) => outsideWall(x, z) < 2 || nearestOnRoads([...CAUSEWAYS, QUAY_ROAD], x, z).away < 1.7;
+  const isPaved = (x, z) => outsideWall(x, z) < 2 || nearestOnRoads([...CAUSEWAYS, QUAY_ROAD], x, z).away < 3.1;
   strewGround(siteAt, {
     ...SHORE,
     stones: { ...SHORE.stones, beside: { line: QUAY.line, side: 0, to: SHORE.stones.to } },
@@ -256,5 +263,6 @@ export function raiseTown(world) {
       round ? { x, z, r: halfWide } : { x, z, hx: halfWide, hz: halfDeep, rot: turn },
     ),
   );
+  world.spaces.solids.add(blockField(solids)); // for the eye: what a house hides has no name over it
   return { flues, garden, trees, fires };
 }

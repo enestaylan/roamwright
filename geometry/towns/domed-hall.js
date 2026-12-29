@@ -275,7 +275,7 @@ export const domedHall = placedPart(
     balconies: [[1]], // of its tower, each at a share of its height
     corners: [true], // a little dome over each corner that the drum leaves
     towerSide: ['right'], // or `left`, as one looks out of its door, or `both`
-    courses: [{ from: 1, every: 1.2, high: 0.26 }], // of brick in its walls; null for none
+    courses: [{ from: 1, every: 1.2, high: 0.26 }], // of brick in its walls; `{ whole: 0 }` for none
     wall: [null],
     roof: [null],
     stuff: ['rubble'],

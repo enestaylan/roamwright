@@ -1068,6 +1068,19 @@ const { uniforms, packedShadowGLSL } = createCloudField(),
   ground = createCountryGroundMaterial({ grain, clouds: { uniforms, shadeGLSL: packedShadowGLSL } });
 ```
 
+## People and a visitor who walk out on a jetty or a deck
+
+`floorsOver` of `geometry/ground/floors-over.js`. Level floors over a ground: a landing stage, a deck on posts, the planks of a bridge. Whoever asks how high the ground is gets the floor where there is one, so that people, beasts and the visitor walk out on it. `createWorldLand` takes them as its `floors`.
+
+```js
+import { floorsOver } from 'roamwright/geometry/ground/floors-over.js';
+
+const groundAt = floorsOver((x, z) => -0.1 * z, [{ x: 0, z: 4, y: 1.2, turn: 0, wide: 3, long: 16 }]);
+groundAt(1, 12); // 1.2, on the planks
+```
+
+**Gives back:** The higher of the ground and what floor lies there.
+
 ## Put a printed map's coast, roads and mountains into a land's metres
 
 `createMapWindow` of `math/plane/map-window.js`. A window of a map, laid out as a square of ground: what turns the map's own units into that land's metres, so that a coast, a road or a mountain is written down as it is read off the map. North is -z, and up on the map.

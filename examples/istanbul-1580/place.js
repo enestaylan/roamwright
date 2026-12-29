@@ -59,7 +59,7 @@ export const GRAVES = Object.freeze({
   facing: 0.55,
 });
 // The mosques are of fine cut stone, with slim columns under the pointed arches of their porch.
-const CUT_STONE = { stuff: 'stone', courses: null, parts: { porch: { column: 0.21, pointed: 0.62, pier: 0.4 } } };
+const CUT_STONE = { stuff: 'stone', courses: { whole: 0 }, parts: { porch: { column: 0.21, pointed: 0.62, pier: 0.4 } } };
 /** Houses of prayer, `[x, z, the way their doors look]` with the words of a domed hall, or of a `gabled` one. The little one by the tower is a guess; the others are known. */
 export const HALLS = Object.freeze([
   { name: 'The mosque on the steps', at: [40, 48, -1.2], wide: 8.5, porch: 3, tower: 16, wall: 0xb8ac98, ...CUT_STONE },
@@ -107,20 +107,20 @@ export const MARKET_PLACE = Object.freeze({
 /** What has fallen on its ground, and on the quay's. */
 export const FALLEN = Object.freeze([
   { thing: 'straw', count: 46, area: [14, -7, 47, 14], words: { bed: false, wide: 1.8, deep: 1.4, long: 0.2, stalks: 70 } },
-  { thing: 'straw', count: 5, area: [35, 9.5, 41, 13], words: { wide: 1.7, deep: 1.3, high: 0.04, long: 0.24, stalks: 60 } },
+  { thing: 'straw', count: 5, area: [35, 9.5, 41, 13], words: { round: true, wide: 1.3, deep: 1.2, high: 0.16, long: 0.24, stalks: 160 } },
 ]);
 
 /** Fires in the open: the guard's at the great gate, and on the shore the ones under the pitch, with a watchman's beside each. */
 export const FIRES = Object.freeze([
   { thing: 'brazier', x: -13.2, z: -13.4 }, { thing: 'brazier', x: 44.6, z: 5.6 },
-  { thing: 'cookfire', x: 21.4, z: 414.6, smoke: 0.9 }, { thing: 'cookfire', x: -76, z: 419.6, smoke: 0.9 }, { thing: 'cookfire', x: 79, z: 436.6, smoke: 0.9 },
+  { thing: 'cookfire', x: 21.4, z: 414.6, smoke: 0.6 }, { thing: 'cookfire', x: 5, z: 415.2, smoke: 0.8 }, { thing: 'cookfire', x: -76, z: 419.6, smoke: 0.8 }, { thing: 'cookfire', x: 79, z: 436.6, smoke: 0.8 },
   { thing: 'brazier', x: -33.4, z: 404.4 }, { thing: 'brazier', x: 95.6, z: 430.6 }, { thing: 'brazier', x: -103.6, z: 414.4 },
 ]); // prettier-ignore
 /** The lanterns on poles: along the quay every so many metres, on every stage at least so long, round the market and before the mosque. */
 export const POLES = Object.freeze({
-  every: 23,
+  every: 15,
   stages: 15,
-  points: [[17.6, 12, 0.9], [29.6, 6.4, 0], [41, 5.8, 0], [24.6, -3.2, 2.4], [33.4, 47.4, -1.2], [-12.4, 10.4, 2.2], [6.6, 14.6, 0.4], [61.6, 4.6, 1.5]],
+  points: [[17.6, 12, 0.9], [29.6, 6.4, 0], [41, 5.8, 0], [24.6, -3.2, 2.4], [27.6, 45.6, 1.2], [-12.4, 10.4, 2.2], [6.6, 14.6, 0.4], [61.6, 4.6, 1.5]],
 }); // prettier-ignore
 
 /** The lanterns that hang at the doors: at what share of the houses, and how high. A street had no other light. */
@@ -203,8 +203,8 @@ export const SHORE = Object.freeze({
 
 /** What lies along the shore, waiting for a ship or a porter: every so many metres, between how many from the water, how many places are taken, and of what. */
 export const LANDED = Object.freeze([
-  { every: 5, back: [4.6, 8.6], taken: 0.78, of: ['casks', 'sacks', 'bales', 'crates', 'jars', 'casks', 'wood', 'kegs'] },
-  { every: 6.5, back: [15.9, 16.6], taken: 0.66, of: ['wood', 'baskets', 'casks', 'crates', 'sacks'] },
+  { every: 3.6, back: [4.4, 9], taken: 0.85, of: ['casks', 'sacks', 'bales', 'crates', 'jars', 'casks', 'wood', 'kegs'] },
+  { every: 4.4, back: [15.4, 16.6], taken: 0.8, of: ['wood', 'baskets', 'casks', 'crates', 'sacks'] },
 ]);
 /** What the fishermen and the boatmen have there: a thing, every so many metres, between how many from the water. */
 export const ON_THE_STRAND = Object.freeze([
@@ -539,6 +539,8 @@ export const PORTERS = Object.freeze([
 ]);
 /** How many go one behind another from each stage. */
 export const IN_A_FILE = 7;
+/** Who goes along the quay from gate to gate: how many, and in what. */
+export const PASSERS = Object.freeze({ count: 34, looks: ['porter', 'merchant', 'greek of the harbour', 'porter going back', 'townsman', 'frank', 'young porter', 'woman in the street', 'captain', 'boy', 'porter of the harbour', 'greek', 'water seller'] }); // prettier-ignore
 /** What somebody has put down on the quay by hand, where one comes out of the harbour's gate: `[thing, x, z, the way it faces, its words]`. */
 export const ON_THE_SHORE = Object.freeze([
   ['tollTable', 28, 411.6, 0],
@@ -547,11 +549,12 @@ export const ON_THE_SHORE = Object.freeze([
   ['openSack', 26.4, 412, 0],
   ['bench', 15, 407.9, 0],
   ['bench', -46, 404.6, 0],
-  ['ladder', 13.4, 413.7, 0.1],
+  ['ladder', -6.1, 413.7, 0.1],
   ['barrel', 23, 413.4, 0],
   ['keg', 23.6, 414.2, 0],
-  ['choppingBlock', 8.2, 412.9, 0],
-  ['ropeCoil', 6.6, 413.2, 0],
+  ['choppingBlock', -11.3, 412.9, 0],
+  ['ropeCoil', -12.9, 413.2, 0],
+  ['barrel', 6.6, 413.6, 0],
   ['firewood', 22.8, 415.4, 0.6],
   ['netRack', 35.4, 420.4, 0.5],
   ['netRack', 38.9, 422.3, 0.6],
@@ -580,8 +583,8 @@ export const AT_WORK_THERE = Object.freeze([
   ...at('sit', [[28, 410.8, 0, 'customs man'], [14.6, 407.95, 0.1, 'greek of the harbour'], [15.4, 407.95, -0.2, 'townsman'], [-46.4, 404.65, 0, 'fisherman']]),
   ...at('talk', [[27.3, 413, 2.9, 'merchant'], [28.9, 413.1, -2.8, 'frank'], [24.6, 419.4, 0.8, 'captain'], [25.5, 420.2, -2.3, 'armenian']]),
   ...at('wait', [[30.4, 411.4, -0.5, 'janissary'], [19, 419, 1.2, 'young porter']]),
-  ...at('caulk', [[7.4, 413.9, 0, 'caulker'], [10.6, 413.8, 0.1, 'caulker'], [15.8, 414.1, -0.1, 'caulker'], [-65, 417.9, 0, 'caulker'], [-71.4, 418.2, 0, 'caulker']]),
-  ...at('stir', [[21.4, 413.8, 0, 'caulker'], [-76, 418.8, 0, 'caulker']]),
+  ...at('caulk', [[-12.1, 413.9, 0, 'caulker'], [-8.9, 413.8, 0.1, 'caulker'], [-3.7, 414.1, -0.1, 'caulker'], [-65, 417.9, 0, 'caulker'], [-71.4, 418.2, 0, 'caulker']]),
+  ...at('stir', [[21.4, 413.8, 0, 'porter going back'], [5, 414.4, 0, 'caulker'], [-76, 418.8, 0, 'caulker']]),
   ...at('mend', [[33.8, 417.7, 0.4, 'fisherman'], [36.8, 417.1, -0.3, 'fisherman'], [-50.6, 410.8, 0.2, 'fisherman'], [-52.2, 411.2, 0.6, 'greek of the harbour']]),
 ]); // prettier-ignore
 
@@ -593,7 +596,7 @@ export const HARBOUR = Object.freeze({
     ['lateenCoaster', 60, 497, 1.4], ['lateenCoaster', -150, 520, 1.8], ['lateenCoaster', 190, 470, 1.5], ['warGalley', -330, 470, 0.4],
     ['warGalley', -352, 455, 0.4], ['warGalley', -374, 440, 0.4], ['lateenCoaster', -120, 860, 1.5], ['threeMaster', -40, 830, 1.2],
     ['lateenCoaster', 90, 880, 1.7], ['lateenCoaster', -330, 800, 1.6], ['rowingBoat', 10, 470, 0.4], ['rowingBoat', -30, 476, 1.1],
-    ['lateenCoaster', 11, 417.4, 1.6, 'ashore'], ['lateenCoaster', -68, 421.4, 1.45, 'ashore'], // under repair
+    ['lateenCoaster', -8.5, 417.4, 1.6, 'ashore'], ['lateenCoaster', -68, 421.4, 1.45, 'ashore'], // under repair
   ],
   // Galata's landing stages, from the west: how far to the east of the tower, how long and how wide, and what is unloaded there
   // prettier-ignore

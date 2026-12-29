@@ -130,7 +130,7 @@ export const rampart = placedPart(
     uneven: [0.07, 0, 1, 'm'],
     mottled: [0.14, 0, 1],
     foot: [0.28, 0, 1], // how much darker it is where the damp climbs
-    courses: [null], // `COURSES` of brick; `{}` for the usual ones, null for none
+    courses: [null], // `COURSES` of brick; `{}` for the usual ones, null or `{ whole: 0 }` for none
     coat: [null], // of plaster: `{ from, color, stuff, whole }`, from so high up; `whole` is the share that has not come off. Null for bare stone
     mended: [null], // the stone it was patched with here and there, `{ color, share }`; null, it never was
     joints: [null], // what grows out of them: `{ grows, every, size }`, one every so many square metres; null for nothing
@@ -178,7 +178,7 @@ export const rampart = placedPart(
     const low = Math.min(...stations.map(({ base, ground }) => ground - base)) - sunk,
       // heights of its faces' rows, over the base: its rows, and the edges of its courses
       bands = [];
-    if (courses) for (let up = courses.from; up + courses.high < high; up += courses.every) bands.push([up, up + courses.high]);
+    if (courses?.whole > 0) for (let up = courses.from; up + courses.high < high; up += courses.every) bands.push([up, up + courses.high]);
     const rows = [low, 0, high, ...bands.flat(), ...(coat && coat.from < high ? [coat.from] : [])];
     for (let k = 1; k < Math.round(high / LIFT); k++) {
       const up = (k / Math.round(high / LIFT)) * high;
@@ -348,7 +348,7 @@ export const rampart = placedPart(
     for (let i = 0; i + 1 < count; i++) {
       const [s, t] = [stations[i], stations[i + 1]],
         long = Math.hypot(t.x - s.x, t.z - s.z);
-      stretches.push(uprightJoint(own, [(s.x + t.x) / 2, (s.base + s.stands + t.base + t.stands) / 2, (s.z + t.z) / 2], { wide: long, deep: thick }, Math.atan2(s.nx + t.nx, s.nz + t.nz))); // prettier-ignore
+      stretches.push(uprightJoint(own, [(s.x + t.x) / 2, (s.base + s.stands + t.base + t.stands) / 2, (s.z + t.z) / 2], { wide: long, deep: thick, high: parapetHigh, down: Math.max(s.stands, t.stands) + 1 }, Math.atan2(s.nx + t.nx, s.nz + t.nz))); // prettier-ignore
     }
     const endJoint = (s, way) => uprightJoint(own, [s.x, s.base, s.z], { wide: thick, high }, Math.atan2(way * s.nz, -way * s.nx));
     return {

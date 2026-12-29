@@ -19,7 +19,7 @@ import { DYES, HAIR, LOOKS, SKINS, STANDING } from './people.js';
 import { drawMap } from './map.js';
 import { EVENING, LANES, LANTERN_LIGHT, name, OLD_CITY, PLACES, seed, SQUARES, TRACKS, VIEWS } from './place.js';
 import { LIGHTS, openForTrees, STALLS } from './plots.js';
-import { BEACH, CAUSEWAYS, ON_THE_QUAY, QUAY, QUAY_ROAD } from './quay.js';
+import { BEACH, CAUSEWAYS, ON_THE_QUAY, QUAY, QUAY_ROAD, STAGES } from './quay.js';
 import { raiseTown } from './town.js';
 
 const WALKED = 150, // metres from the tower as far as one can go
@@ -65,6 +65,7 @@ const world = await createWorld({
     tones: { straw: 0xa39a66, earth: 0x86745a },
     bound: WALKED,
     rim: 0,
+    floors: STAGES, // the porters go out on them
     ways: [...TRACKS, QUAY, ...near.map(({ line, width }) => ({ line, width, soft: 0.6 }))],
     areas: [
       { name: 'the slope before the wall', x: -10, z: -140, radius: 120, soft: 60, dry: 0.62, stony: 0.3 },

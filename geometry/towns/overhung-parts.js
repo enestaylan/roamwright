@@ -74,7 +74,7 @@ export const rubbleStorey = placedPart(
     high: [3, 0.5, 100, 'm'],
     storeys: [1, 1, 20],
     sunk: [3, 0, 60, 'm'], // how far it goes down on falling ground
-    courses: [{ from: 1.1, every: 1.5, high: 0.28 }], // of brick (`rampart`); null for none
+    courses: [{ from: 1.1, every: 1.5, high: 0.28 }], // of brick (`rampart`); `{ whole: 0 }` for none
     coat: [null], // of plaster over its stone from a foot up: `{ from, color }` (`rampart`); null for bare stone
     apart: [2.3, 0.6, 30, 'm'], // from one window to the next, about
     windowWide: [0.7, 0.2, 6, 'm'],
@@ -101,7 +101,7 @@ export const rubbleStorey = placedPart(
       total = high * storeys,
       faces = facesOf(own, wide, deep),
       eaves = uprightJoint(own, [0, total, 0], { wide, deep }),
-      solids = own.solid ? [uprightJoint(own, [0, 0, 0], { wide, deep })] : [];
+      solids = own.solid ? [uprightJoint(own, [0, 0, 0], { wide, deep, high: total })] : [];
     if (own.detail === FAR && into.far) {
       inFrame(into, own, () =>
         into.far.add('box', {
