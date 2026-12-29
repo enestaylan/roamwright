@@ -15,7 +15,8 @@ const ANOTHER = 101, // what parts the seeds of two plants of one kind
 /**
  * A world's beds, bound to its material.
  * @param {object} options
- * @param {(uniforms: object) => THREE.Material} options.material - `createSmallPlants`'s `shrubBatchMaterial`.
+ * @param {(uniforms: object) => THREE.Material} options.material - `createSmallPlants`'s `shrubBatchMaterial`; for beds under street
+ *   lamps each put under them (`putUnderLamps`, rendering/light/lamp-light.js, its `world` `ANY_WORLD`).
  * @param {((uniforms: object) => THREE.Material) | null} [options.casts=null] - `createSmallPlants`'s `castMaterial`: what a garden's plants
  *   shade the ground with.
  * @param {number} [options.seed=5] - What its plants are grown from.

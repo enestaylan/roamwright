@@ -13,6 +13,7 @@ import { CityFaces } from 'roamwright/geometry/builder/city-surface.js';
 import { buildFarShore } from 'roamwright/geometry/towns/far-shore.js';
 import { bridgeGlows, buildRoadBridge } from 'roamwright/geometry/towns/landmark-road-bridge.js';
 import { createPieceBatch } from 'roamwright/rendering/batches/piece-batch.js';
+import { ANY_WORLD, putUnderLamps } from 'roamwright/rendering/light/lamp-light.js';
 import { floodsRound } from 'roamwright/rendering/light/flood-light.js';
 import { RENDER_LAYERS } from 'roamwright/rendering/gpu/context.js';
 import { createCityAir } from 'roamwright/rendering/towns/city-air.js';
@@ -146,7 +147,11 @@ async function build(world) {
   const garden = buildGarden(hill.heightAt),
     sway = { uTime: { value: 0 }, uWind: { value: WIND }, uWindAxis: { value: new Vector2(WIND.x, WIND.z).normalize() } };
   group.add(cityMesh(garden.walls, solid));
-  createPlantBeds({ material: createSmallPlants({ seed, ...sway }).shrubBatchMaterial, seed }).standRows(group, planting(hill.heightAt));
+  // the beds, by night under the lamps of the square
+  const { uNight, uLampMap, uLampRect, uLampColour } = uniforms,
+    { shrubBatchMaterial: leafy } = createSmallPlants({ seed, ...sway }),
+    material = batch => putUnderLamps(leafy(batch), { uNight, uLampMap, uLampRect, uLampColour }, ANY_WORLD);
+  createPlantBeds({ material, seed }).standRows(group, planting(hill.heightAt));
   const trees = createStreetTrees({ trees: quarter.fittings.trees, group, uniforms, models: await grown });
   lightStreets(uniforms, {
     items: quarter.fittings.items,
