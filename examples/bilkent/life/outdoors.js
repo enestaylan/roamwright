@@ -12,6 +12,7 @@ import { PATHS, ROADS, STEPS, WATERS } from '../data/map.js';
 import { LEVELS } from '../levels.js';
 import { spots, views } from '../place.js';
 import { treePlaces } from '../planting.js';
+import { QUARTER, quarterBenches, streetsOnFoot } from '../lojmans/people.js';
 import { BOWL } from '../square.js';
 import { STOPS } from '../stops.js';
 import { BENCHES, ROUNDED } from '../things.js';
@@ -81,6 +82,7 @@ const PARTS = [
     lawns: [{ count: 120, area: '194,100 212,92 250,88 290,86 300,100 276,118 250,130 224,138 204,130' }],
     rings: '208,130 244,121 270,99 222,104 200,106 214,98 216,120 231,95 236,110 228,130 247,96 256,106 262,116 280,92 288,99 278,110 240,132',
   },
+  QUARTER,
 ]; // prettier-ignore
 
 const areaOf = line => readMapLine(line),
@@ -92,7 +94,10 @@ const areaOf = line => readMapLine(line),
   isIn = ([x0, z0, x1, z1], x, z) => x >= x0 && x <= x1 && z >= z0 && z <= z1,
   lanes = [...PATHS, ...STEPS, ...ROADS].map(({ line, width }) => ({ line: readMapLine(line), half: width / 2 })),
   roads = ROADS.map(({ line, width }) => ({ line: readMapLine(line), half: width / 2 })),
-  ways = joinWays([...PATHS, ...STEPS, ...OVER_PAVING].map(({ line, width }) => ({ line: readMapLine(line), width })));
+  ways = joinWays([
+    ...[...PATHS, ...STEPS, ...OVER_PAVING].map(({ line, width }) => ({ line: readMapLine(line), width })),
+    ...streetsOnFoot,
+  ]);
 
 // The pieces of the ways that lie within a part.
 const waysWithin = within =>
@@ -129,10 +134,12 @@ const SEED = 11, // the world's own: the trees stand by it
   SITS_OUT = [[8.5, 0], [10, 0.6], [12, 1], [17.5, 1], [19.6, 0.4], [20.6, 0]]; // prettier-ignore
 const HEART = [-56, 8, -4, 68], // the square about the pool, where nobody finds a bench free by day
   benchStays = within =>
-    BENCHES.filter(({ x, z }) => isIn(within, x, z)).map(({ x, z, looks }) => ({
-      ...onBench({ x, z, yaw: looks, at: ON_A_BENCH, minutes: [5, 24] }),
-      busy: isIn(HEART, x, z) ? 6 : 2,
-    }));
+    [...BENCHES, ...quarterBenches]
+      .filter(({ x, z }) => isIn(within, x, z))
+      .map(({ x, z, looks }) => ({
+        ...onBench({ x, z, yaw: looks, at: ON_A_BENCH, minutes: [5, 24] }),
+        busy: isIn(HEART, x, z) ? 6 : 2,
+      }));
 
 // On the rim of the main pool, all round but for the arc at the terrace, and on the bowl of the science fountain.
 const RIM = { y: 0.42 - 0.45, rest: 'sit', back: 0.2, at: ON_A_BENCH, minutes: [4, 18], busy: 7 }; // as high as its stone, less what the seat of whoever sits is over the ground
@@ -214,7 +221,7 @@ export function campusOutdoors(groundAt, shuttle) {
     ],
     trees = treesHere(),
     [boarding, alighting] = shuttle.doors;
-  return PARTS.map(({ name, within, count, rings, crowded, lawns }, i) => {
+  return PARTS.map(({ name, within, count, rings, crowded, lawns = [], who, day }, i) => {
     const own = waysWithin(within),
       isSquare = name === 'square',
       doors = [...entrances.filter(({ x, z }) => isIn(within, x, z)), ...openEnds(own)];
@@ -238,8 +245,8 @@ export function campusOutdoors(groundAt, shuttle) {
       ],
       heightAt: isSquare ? (x, z) => shuttle.floorAt(x, z) ?? groundAt(x, z) : groundAt,
       isFree: (x, z) => !barred.some(area => isInside(area, x, z)),
-      day: { out: isSquare ? SQUARE_OUT : OUT, stay: STAY },
-      ...{ count, seed: 40 + i },
+      day: day ?? { out: isSquare ? SQUARE_OUT : OUT, stay: STAY },
+      ...{ who, count, seed: 40 + i },
     };
   });
 }

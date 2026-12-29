@@ -2,7 +2,9 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { createFootRoutes, footNet } from '../motion/towns/foot-net.js';
 import { lessonHours, shareAt } from '../motion/towns/place-hours.js';
-import { createPlacePeople } from '../motion/towns/place-people.js';
+import { mulberry32 } from '../math/numbers/random.js';
+import { PLACE_PEOPLE, createPlacePeople } from '../motion/towns/place-people.js';
+import { partiesOf } from '../motion/towns/place-parties.js';
 import { onBench, ringOf, rowAlong, strewn } from '../motion/towns/place-spots.js';
 
 const DAY = { out: lessonHours({ first: 8.5, long: 5 / 6, gap: 1 / 6, count: 9 }), stay: 0.6 },
@@ -165,4 +167,15 @@ test('those who sit on an edge that rises sit higher the farther along it they a
     assert.ok(Math.abs(y - (0.2 + x / 10)) < 0.02, `${x} ${y}`);
     assert.ok(Math.abs(perch - (0.4 + x / 50)) < 0.02);
   }
+});
+
+test('a crowd whose people are named has families with a child, and never a child alone', () => {
+  const { figures } = partiesOf({
+    ...{ count: 120, from: { x: 0, z: 0 }, manners: PLACE_PEOPLE, random: mulberry32(4) },
+    who: { walks: { parent: 1, uncle: 1 }, stays: { aunt: 1 }, children: { boy: 1, girl: 1 }, withChild: 0.6 },
+  });
+  const named = new Set(figures.map(({ look }) => look)),
+    kinOf = Map.groupBy(figures, ({ kin }) => kin);
+  assert.deepEqual([...named].sort(), ['aunt', 'boy', 'girl', 'parent', 'uncle']);
+  for (const [first] of kinOf.values()) assert.ok(!['boy', 'girl'].includes(first.look));
 });

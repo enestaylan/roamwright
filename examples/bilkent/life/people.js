@@ -10,6 +10,7 @@ import { dressedPeople } from 'roamwright/rendering/world/dressed-people.js';
 import { createPlaceLife } from 'roamwright/rendering/world/place-life.js';
 import { INDOORS_HERE } from './indoors.js';
 import { SOUTH_INDOORS, USUALLY } from './indoors-south.js';
+import { HOME_LOOKS, childrenAtPlay } from '../lojmans/people.js';
 import { campusOutdoors } from './outdoors.js';
 import { showShuttle, startShuttle } from './shuttle.js';
 import { BEASTS, HOUSES_READ, OUTDOOR_POSTS } from './staff.js';
@@ -29,7 +30,7 @@ const DRESS = {
     ...{ season: 'warm', city: 'turkish' },
     looks: STUDENT_LOOKS.map(look => (wearsHeadscarf(look) ? { ...look, onlyOutside: true } : look)),
   }),
-  ...{ characters: STAFF_LOOKS, city: PEOPLES, seconds: STUDENT_SECONDS },
+  ...{ characters: [...STAFF_LOOKS, ...HOME_LOOKS], city: PEOPLES, seconds: STUDENT_SECONDS },
 };
 
 /**
@@ -40,7 +41,14 @@ const DRESS = {
  */
 export const campusLife = (hour, lamps) =>
   createPlaceLife({
-    ...{ hour, crowds: { ...DRESS, lamps, clothes: CLOTHES }, outdoors: campusOutdoors, houses: HOUSES_READ, beasts: BEASTS },
+    ...{
+      hour,
+      crowds: { ...DRESS, lamps, clothes: CLOTHES },
+      outdoors: campusOutdoors,
+      games: childrenAtPlay,
+      houses: HOUSES_READ,
+      beasts: BEASTS,
+    },
     ...{ startLine: startShuttle, showLine: showShuttle },
     posts: [{ posts: OUTDOOR_POSTS, seed: 3 }],
   });

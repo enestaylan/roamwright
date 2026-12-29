@@ -1821,6 +1821,19 @@ train.end();
 
 **Gives back:** `makeVehicles(group, n, kind, R, options)`: up to n vehicles of a kind of `CARTS` or of the world's own into the group, `options` as `propVehicle` takes them. It gives `beasts`, where those that draw it stand, each `{ x, z }` in metres from its middle, `joint('pole', 'tip')`, where a joint of a part is, for `pointOnVehicle`, and what draws the vehicles in a frame: `begin()`, then for each `follow(placeAt, travel, casts)`, which lays it on its way (`layOnWay`) and returns how it lies, the same object each time, or `vehicle(x, y, z, yaw, travel, casts)` where it stands level, and `end()`. `travel` is the metres it has rolled, `casts: false` one outside the shadow's reach.
 
+## Children who run about and play in a yard, a park or a street
+
+`createTagGame` of `motion/towns/tag-game.js`. Children at tag: one is after the others, who run from them, stand and get their breath when nobody is near, and are after the rest themselves once they are caught. Figures for a crowd as `createPlacePeople` gives them.
+
+```js
+import { createTagGame } from 'roamwright/motion/towns/tag-game.js';
+
+const game = createTagGame({ area: [[0, 0], [14, 0], [14, 9], [0, 9]], count: 5, looks: ['boy', 'girl'], heightAt: () => 0 });
+game.update(1 / 60, 17); // each frame, at five in the afternoon
+```
+
+**Gives back:** One of the `movers` of `standWorldPeople`; `after` says which of them is after the others. **Shown by:** [bilkent/lojmans/people.js](../../examples/bilkent/lojmans/people.js).
+
 ## Cliffs of layered rock cut into tiles, near and far
 
 `createStrataTiles` of `geometry/land/strata-tiles.js`. Cuts cliffs of layered rock into square tiles at three levels of detail that pass into each other.

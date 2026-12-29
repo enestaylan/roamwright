@@ -30,6 +30,7 @@ test('a roof for cars is as wide as its cars and leaves room to stand under', ()
 test('what is told to look at a place does', () => {
   const { ax, az, to } = lookingAt({ kind: 'kiosk', x: 2, z: 3, to: [2, 9] });
   assert.ok(Math.abs(ax - 1) < 1e-9 && Math.abs(az) < 1e-9 && to === undefined); // south of it: its front is `[-az, ax]`
+  assert.ok(Math.abs(lookingAt({ kind: 'bench', x: 2, z: 3, to: [2, 9] }).ax + 1) < 1e-9); // its back is where others have their front
   const [, [y0, y1], [, z1]] = boundsOf({ kind: 'kiosk', high: 2 });
   assert.ok(y0 < 0 && y1 < 2.2 && z1 > 0.85);
 });

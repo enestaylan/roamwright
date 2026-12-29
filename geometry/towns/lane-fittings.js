@@ -13,12 +13,12 @@ const SUNK = 0.35, // metres under the ground
   { all: ALL, bottom: BOTTOM } = SIDE;
 
 /**
- * Turns a thing towards a place.
+ * Turns a thing towards a place: a bench so that whoever sits on it looks there, its back being where other things have their front.
  * @param {object & { x: number, z: number, to: number[] }} row As `buildFitting` takes it, but with what it looks at, `to`, `[x, z]`, in place of its way.
  * @returns {object} The row with its way, `ax` and `az`.
  */
 export function lookingAt({ to: [toX, toZ], ...row }) {
-  const far = Math.hypot(toX - row.x, toZ - row.z) || 1;
+  const far = (Math.hypot(toX - row.x, toZ - row.z) || 1) * (row.kind === 'bench' ? -1 : 1);
   return { ...row, ax: (toZ - row.z) / far, az: (row.x - toX) / far };
 }
 

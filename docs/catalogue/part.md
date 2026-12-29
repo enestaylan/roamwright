@@ -8208,7 +8208,7 @@ const wears = [shoes('sneaker', 0xd9d8d2), wear('jeans', 0x2f3d55), wear('crew t
 scene.add(createPerson({ wears }, { kinds: todaysGarments() }).group);
 ```
 
-**Gives back:** For a look's `wears`. **Shown by:** [bilkent/graduate-company.js](../../examples/bilkent/graduate-company.js).
+**Gives back:** For a look's `wears`. **Shown by:** [bilkent/graduate-company.js](../../examples/bilkent/graduate-company.js), [bilkent/lojmans/people.js](../../examples/bilkent/lojmans/people.js).
 
 ## Everything a land bakes once and then reads, in one square grid
 
