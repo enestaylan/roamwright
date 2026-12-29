@@ -7,6 +7,8 @@
  */
 import { storeyRooms } from 'roamwright/geometry/premises/storey-pattern.js';
 import { atDoor, studyTables } from 'roamwright/geometry/rooms/furniture-groups.js';
+import { RESEARCH } from 'roamwright/geometry/rooms/research-uses.js';
+import { WORKPLACES } from 'roamwright/geometry/rooms/workplace-uses.js';
 import { board, dressedAs, hose, pots, seats } from '../dress.js';
 import { SEMINAR, STAFF, USES } from '../house-uses.js';
 import { DAY, OFFICE } from '../hours.js';
@@ -27,13 +29,26 @@ const LESSONS = [
   { thing: 'coatRail', against: ['left', 'right'], along: 0.3, off: 0, up: 0.75, told: { wide: 2, coats: { there: 0.3 } } },
 ];
 
+// Along the walls of a laboratory: white coats by the door, what is announced, and the glass that is not in use.
+const COATS = { wide: 2, coats: { cloth: [0xecebe6, 0xe2e4e2, 0xf0eee8], there: 0.7 } },
+  BY_THE_WALLS = [
+    { thing: 'coatRail', against: ['left', 'right'], along: 0.62, off: 0, up: 0.75, told: COATS },
+    { thing: 'noticeBoard', against: ['right', 'left'], along: 0.5, off: 0, up: 1.1, told: { wide: 1.8, high: 1 } },
+    { thing: 'glassCabinet', against: ['left', 'right'], along: 0.15 },
+    { thing: 'glassCabinet', against: ['right', 'left'], along: 0.7 },
+  ],
+  // chemistry is taught at white tops
+  CHEMISTRY = WORKPLACES.laboratory.map(row =>
+    /^lab(Island|Bench)$/.test(row.thing) ? { ...row, told: { ...row.told, top: { color: 0xe6e6e2 } } } : row,
+  );
+
 // The boards are on the walls to the corridors, or on those between two rooms, and the windows are behind the class or beside it.
 const lab = { serves: 'laboratory', sign: 'Laboratuvar', towards: '-z', along: 0.12 },
   uses = {
     ...USES,
     ...STAFF,
-    laboratory: { ...lab, use: 'laboratory' },
-    wetLab: { ...lab, use: 'wetLab' },
+    laboratory: { ...lab, use: [...CHEMISTRY, ...BY_THE_WALLS] },
+    wetLab: { ...lab, use: [...RESEARCH.wetLab, ...BY_THE_WALLS] },
     physicsLab: { ...lab, use: 'physicsLab' },
     computerRoom: { ...USES.computerRoom, towards: '-z', along: 0.12 },
     seminar: { ...USES.seminarDesks, towards: '-z', along: 0.12 },
