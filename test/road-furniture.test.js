@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { CityFaces } from '../geometry/builder/city-surface.js';
-import { buildInSquares, furnishWays, joinedWays } from '../geometry/towns/furnished-ways.js';
+import { buildInSquares, furnishWays, joinedWays, solidsOfRows } from '../geometry/towns/furnished-ways.js';
 import { ROAD_LAMPS, roadLampLights } from '../geometry/towns/road-lamps.js';
 import { ROAD_SIGNS, SIGN_FACES } from '../geometry/towns/road-signs.js';
 import { layWriting, textWidth } from '../geometry/towns/sign-letters.js';
@@ -104,4 +104,13 @@ test('lamps set out along a way light the ground, though their rows know no heig
     lamps = lampsOf(rows);
   assert.ok(lamps.length > 2);
   assert.ok(lamps.every(({ high, z }) => high === 8 && Math.abs(z) < 3.5));
+});
+
+test('a shelter and a board on two posts bar the way, a lamp does not', () => {
+  const rows = ['stop', 'wayBoard', 'roadLamp'].map((kind, i) => ({ ...HERE, x: i * 20, kind, y: undefined, rows: [{ text: 'A' }] })),
+    solids = solidsOfRows(rows, { heightAt: () => 3 });
+  assert.equal(solids.length, 2);
+  assert.ok(solids.every(({ y0, y1 }) => y0 < 3 && y1 > 4));
+  // a shelter's back wall lies behind whoever waits in it
+  assert.ok(solids[0].points.every(([, z]) => z < 0));
 });

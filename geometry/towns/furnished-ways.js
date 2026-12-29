@@ -26,6 +26,7 @@ import { mulberry32 } from '../../math/numbers/random.js';
 import { CityFaces } from '../builder/city-surface.js';
 import { chainRoads } from '../ground/smooth-roads.js';
 import { buildFitting } from './street-fittings.js';
+import { STOP_FORM } from './street-stop.js';
 
 /**
  * One kind of thing along a way.
@@ -175,3 +176,30 @@ export function buildInSquares(rows, { heightAt, square = 130 }) {
   }
   return [...squares.values()];
 }
+
+// What nobody walks through, where it is broader than a post: its breadth along its front, its depth and its height, metres, and how far behind its middle that lies.
+const BULKS = {
+  stop: ({ long = STOP_FORM.long, deep = STOP_FORM.deep }) =>
+    long > 0 ? { wide: long, deep: 0.5, high: 2.3, behind: deep / 2 - 0.2 } : null,
+  wayBoard: ({ wide = 1.7 }) => ({ wide: wide + 0.12, deep: 0.12, high: 1.8, behind: 0 }),
+  wordPanel: ({ wide = 1, posts = 2 }) => (posts > 1 ? { wide, deep: 0.12, high: 1.8, behind: 0 } : null),
+};
+
+/**
+ * What of these rows bars the way of whoever walks: shelters and boards on two posts. A post is no wall.
+ *
+ * @param {object[]} rows As {@link buildInSquares} takes them.
+ * @param {object} o
+ * @param {(x: number, z: number) => number} o.heightAt The ground's height, metres.
+ * @returns {{ points: number[][], y0: number, y1: number }[]} For `addHouses` (house-solids.js).
+ */
+export const solidsOfRows = (rows, { heightAt }) =>
+  rows.flatMap(row => {
+    const bulk = BULKS[row.kind]?.(row);
+    if (!bulk) return [];
+    const { x, z, ax, az, y = heightAt(x, z) } = row,
+      { wide, deep, high, behind } = bulk,
+      at = (u, v) => [x + ax * u - az * v, z + az * u + ax * v],
+      [near, far] = [deep / 2 - behind, -deep / 2 - behind];
+    return [{ points: [at(-wide / 2, far), at(wide / 2, far), at(wide / 2, near), at(-wide / 2, near)], y0: y - 0.5, y1: y + high }]; // prettier-ignore
+  });
