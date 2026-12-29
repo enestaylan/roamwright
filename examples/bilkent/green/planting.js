@@ -32,7 +32,7 @@ const PLANTED = {
     WEEDS,
   ],
   lavender: [LAVENDER, WEEDS],
-  clipped: [{ names: ['clipped'], every: 0.5, size: [0.5, 0.58], from: 0.32, leaf: [...BOX, DARK_RED[1]] }],
+  clipped: [{ names: ['clipped'], every: 0.5, size: [0.5, 0.58], from: 0.36, row: true, leaf: BOX }],
   tub: [
     { names: ['clipped'], every: 0.62, size: [0.45, 0.52], from: 0.8, row: true, leaf: BOX },
     { names: ['bush'], every: 0.75, size: [0.7, 1], from: 1.1, leaf: DARK_RED },
@@ -52,7 +52,7 @@ const PLANTED = {
     { names: ['clover', 'daisy', 'clover', 'dandelion'], every: 0.3, share: 0.6, clump: 0.7, from: 0.12, size: [0.8, 1.2] },
     { names: ['plantain', 'yarrow'], every: 0.5, share: 0.3, from: 0.2, size: [0.6, 0.9] },
   ],
-  petunias: [{ names: ['petunia', 'petunia', 'pinkPetunia', 'petunia', 'whitePetunia'], every: 0.185, size: [0.8, 1.15], from: 0.02 }],
+  petunias: [{ names: ['petunia', 'petunia', 'pinkPetunia', 'petunia', 'whitePetunia'], every: 0.15, size: [0.55, 0.85], from: 0.02 }],
 };
 
 const LONG = 0.02; // metres
@@ -138,7 +138,16 @@ export function greenTrees() {
 
 /** @param {number} x @param {number} z @returns {boolean} Whether what grows there is told here, so that nothing else is planted. */
 export const isPlantedHere = (x, z) =>
-  [GREEN, GROVE, ...LAWNS_THERE, ...BEDS_THERE, ...STRIPS.map(({ points }) => points)].some(points => insidePolygon(points, x, z));
+  [
+    GREEN,
+    GROVE,
+    TUB,
+    SLOPE_BED,
+    ...SUNK.map(({ points }) => points),
+    ...LAWNS_THERE,
+    ...BEDS_THERE,
+    ...STRIPS.map(({ points }) => points),
+  ].some(points => insidePolygon(points, x, z));
 
 /**
  * Stands the shrubs and the flowers.

@@ -34,7 +34,7 @@ const PLANKS = { surface: 'precast', colour: 0xb6b4af, wear: 0.5, turn: Math.PI 
   STONE_RIM = { width: 0.16, rise: 0.07, surface: 'granite', colour: PALE, wear: 0.45 },
   EARTH = { surface: 'soil', colour: 0x574736, wear: 0.5, edge: STONE_RIM },
   LAWN = { surface: 'grass', colour: 0x586046, wear: 0.4, seed: 3 },
-  SLABS = { surface: 'flags', colour: 0x9f9d99, wear: 0.62, seed: 2, group: 'paving' },
+  SLABS = { surface: 'flags', colour: 0xa6a097, wear: 0.62, seed: 2, group: 'paving' },
   LEDGE = 0.02, // metres the crossing lies under the plaza
   FALL = 0.14; // metres the sunk lawns lie lower
 
@@ -72,7 +72,7 @@ const place = () => [
   ...ringBands({ round: EYE, every: 3.6, count: 11, width: 0.42, within: PLACE, colour: 0xd9d5ca, wear: 0.45, group: 'paving' }),
   // on the way north they lie straight across
   ...[-216, -211.2, -206.4, -201.6].map(z => ({ line: [[85, z], [91.7, z + 0.2]], width: 0.42, surface: 'granite', colour: 0xd9d5ca, wear: 0.45, group: 'paving' })), // prettier-ignore
-  { points: eyeOutline(EYE), surface: 'concrete', colour: 0xcfc0a9, wear: 0.35, seed: 5, group: 'paving' },
+  { points: eyeOutline(EYE, 0.6), surface: 'concrete', colour: 0xcfc0a9, wear: 0.35, seed: 5, group: 'paving' },
   ...eyeCourses(EYE, { shares: [0.42, 0.72, 1], width: 0.13, colour: 0x9c9080, group: 'paving' }),
   ...LAWNS_THERE.map(points => ({ ...LAWN, points, edge: { ...STONE_RIM, width: 0.14, rise: 0.05 } })),
   ...BEDS_THERE.map(points => ({ ...LAWN, points, edge: { ...STONE_RIM, width: 0.14, rise: 0.05 } })),
@@ -83,11 +83,12 @@ const place = () => [
 /** @returns {object[]} Paving, bands, beds and lawns as rows of `areas` (`GROUND_FIELDS`), but for the crossing (`greenTable`). */
 export const greenAreas = () => [...plaza(), ...green(), ...place()];
 
-/** @returns {object[]} Land made even for the walk along Marmara, as rows of `grades`: it falls with the wall's foot and climbs gently away from it. */
+/** @returns {object[]} Land made even, as rows of `grades`: the eye in one plane that tips toward Marmara, and the walk along Marmara, which falls with the wall's foot and climbs gently away from it. */
 export const greenLevels = () => {
   const { points, foot, climb } = WALL_WALK,
     [south, north] = [points.at(-1), points.at(-2)];
   return [
+    { points: eyeOutline(EYE), y: (x, z) => -7.62 + (z + 189) * 0.022 - Math.max(0, x - 100) * 0.034, blend: 4 },
     {
       ...{ points, blend: 5 },
       y: (x, z) => {
