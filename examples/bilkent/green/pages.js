@@ -3,7 +3,6 @@ import { GREEN_PLACES } from './places.js';
 
 const pages = {
   'Kütüphane Meydanı': {
-    name: 'Library Plaza',
     slug: 'library-plaza',
     title: 'Library Plaza at Bilkent University in 3D',
     description:
@@ -14,7 +13,6 @@ const pages = {
     ],
   },
   'Kütüphane Çimi': {
-    name: 'Library Green',
     slug: 'library-green',
     title: 'Library Green at Bilkent University in 3D',
     description: 'Walk beside the library at Bilkent, from the flower beds along the wall to the trees on the lawn overlooking the plaza.',
@@ -24,7 +22,6 @@ const pages = {
     ],
   },
   'Rektörlük Meydanı': {
-    name: 'Rectorate Square',
     slug: 'rectorate-square',
     title: 'Rectorate Square at Bilkent University in 3D',
     description:
@@ -35,7 +32,6 @@ const pages = {
     ],
   },
   'Meydan Kafe': {
-    name: 'Square Café',
     slug: 'square-cafe',
     title: 'The café on Rectorate Square at Bilkent in 3D',
     description: 'Step among the café tables under green parasols on the walk between the library and the Rectorate at Bilkent University.',
@@ -45,7 +41,6 @@ const pages = {
     ],
   },
   'Marmara Terası': {
-    name: 'Marmara Terrace',
     slug: 'marmara-terrace',
     title: 'Marmara Terrace at Bilkent University in 3D',
     description:
@@ -57,8 +52,5 @@ const pages = {
   },
 };
 
-/** Rows for pages.js, with a view of the same name as each page. */
-export const GREEN_PAGES = GREEN_PLACES.map(({ name: native, x, z }) => {
-  const page = pages[native];
-  return { ...page, native, at: [x, z], view: page.slug };
-});
+/** The words for each place's address. */
+export const GREEN_PAGES = GREEN_PLACES.map(({ name: native, called: name }) => ({ ...pages[native], native, name }));
