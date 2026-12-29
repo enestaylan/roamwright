@@ -297,7 +297,7 @@ const PARTS = {
  * @param {object} options.picture What `createWorldPicture` gave.
  * @param {(share: number) => void} [options.resize] Sizes the picture again, at this share of each side of the device's limit.
  * @param {string} [options.name='world'] Under which the visitor's choice is kept in the browser.
- * @param {string} [options.level] The level it holds, whatever the device; without it the level fits itself.
+ * @param {string} [options.level] The level it holds, whatever the device, unless the page's address names one (`?quality=`); without it the level fits itself.
  * @param {string} [options.opens] The level it opens on at a desk until the visitor chooses another, or Automatic; a phone opens on what suits it.
  * @param {Record<string, object>} [options.levels] Over {@link QUALITY_LEVELS}, level by level.
  * @param {Record<string, object>} [options.phone] The same on a phone, over what its ladder gives ({@link PHONE_STEPS}).
@@ -364,7 +364,8 @@ export function createWorldQuality({
     ...(device.aim === 'performance' ? { desk: PARTS.quality, phone: parts } : { desk: parts }),
   });
 
-  const state = { quality: level ?? 'medium' },
+  const held = levels.store.asked() ? undefined : level,
+    state = { quality: held ?? 'medium' },
     { sun, shadowCfg, fitShadowCamera, setFogFar } = sky.cycle,
     { post } = picture;
   let drawn = null, // the figures in use
@@ -384,7 +385,7 @@ export function createWorldQuality({
     },
   });
   const fit = createLevelFit({
-    ...{ levels, renderer, post, state, camera, warm, link, renew, held: level },
+    ...{ levels, renderer, post, state, camera, warm, link, renew, held },
     isAnother: (from, to) => programsOf(from) !== programsOf(to),
     idle: () => [...(sun.castShadow ? [] : ['shadow']), ...(idle?.() ?? [])],
     draw(figures, { name: preset }) {
@@ -400,7 +401,7 @@ export function createWorldQuality({
   return {
     start: fit.start,
     settle() {
-      if (!level) fit.settleQuality();
+      if (!held) fit.settleQuality();
     },
     rest: fit.rest,
     timing: fit.timing,

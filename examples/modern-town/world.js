@@ -32,8 +32,9 @@ const AWAKE = [1.25, 0.65],
   wideAwake = (hour, out) => awakeAt(hour, out).forEach((share, i) => (out[i] = share * AWAKE[i]));
 
 // The river before the quay, and the ferry that crosses it.
-function letRiverRun({ renderer, scene, camera, worldGroup: group }, uniforms) {
-  const half = bridge.size[1] / 2 + 1,
+function letRiverRun(world, uniforms) {
+  const { renderer, scene, camera, worldGroup: group } = world,
+    half = bridge.size[1] / 2 + 1,
     river = createCityRiver({
       ...{ renderer, scene, camera, group, ...RIVER },
       material: createCityMaterial(uniforms),
@@ -41,6 +42,7 @@ function letRiverRun({ renderer, scene, camera, worldGroup: group }, uniforms) {
       gaps: [[bridge.x - half, bridge.x + half]],
       stairs: STAIRS,
       fended: [[FERRY - 24, FERRY + 24]],
+      matchTarget: () => world.picture?.post.sceneRT ?? null, // (of one kind, so that the card builds each program once)
     }),
     ferry = createCityFerry({ group, uniforms, x: FERRY, river });
   return (dt, seconds, water) => {

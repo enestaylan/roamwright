@@ -37,7 +37,8 @@ const CELL = 0.03, // metres between two places the surface is known at
   HAND = [0, 0.06, 0.12, 0.17], // metres down a hand from the wrist where it is asked whether it is clear
   EDGES = [-0.035, 0, 0.035], // and across it, from its middle to either edge
   SLIM = 0.157, // half the breadth of the shoulders the rows were set down on
-  THICK = 0.034, // how far a hand's middle stays off what is worn, and a forearm's at the least
+  PALM = 0.024, // how far a hand's middle stays off what is worn,
+  THICK = 0.034, // and a forearm's at the least
   BESIDE = { low: 0.62, high: 0.9, half: 0.12, room: 0.035, down: 0.68, furthest: 0.34 }, // where a hanging hand is, and its room
   FURTHEST = 0.24, // metres a hand is moved at most
   LONGEST = UPPER_ARM + FOREARM - 0.004, // how far an arm reaches
@@ -46,10 +47,19 @@ const CELL = 0.03, // metres between two places the surface is known at
   TURNS = 8, // how often two hands that meet are laid on one another anew at the most,
   SETTLED = 0.001, // and by how little one goes, metres, that has settled
   SOFT = 0, // how far it may lie in what is worn
-  SWUNG = { by: 0.12, most: 0.75 }, // how an elbow is swung out for it, radians,
-  PUSHED = { by: 0.03, most: 0.18 }, // and the hand held farther off, metres
+  SWUNG = { by: 0.12, most: 0.75, costs: 0.03 }, // how an elbow is swung out for it, radians, and how many metres off a radian of that is worth,
+  PUSHED = { by: 0.01, most: 0.18 }, // and the hand held farther off, metres
+  WAYS = waysOut(),
   TRUNK = new Set([ROOT, LEG_L, SHIN_L, LEG_R, SHIN_R, CROWD_CHEST, BELT, PELVIS, CHEST]), // the bones that carry the trunk and the legs, a crowd's and a figure's,
   FOREARMS = new Set([FORE_L, FORE_R]); // and those of the forearms
+
+// The ways an arm is moved out, [elbow, hand]: the smallest first, so that it lies on the body and does not stand off it.
+function waysOut() {
+  const ways = [];
+  for (let push = 0; push <= PUSHED.most + 1e-9; push += PUSHED.by)
+    for (let swing = 0; swing <= SWUNG.most; swing += SWUNG.by) ways.push([swing, push]);
+  return ways.sort((a, b) => a[0] * SWUNG.costs + a[1] - b[0] * SWUNG.costs - b[1]);
+}
 
 /**
  * A crowd's body as `standsOut` takes it.
@@ -189,24 +199,23 @@ function reachTo(shoulder, goal, pole) {
 // whose forearm is clear of the body; or else the one that is least in it.
 function clearReach({ shoulder, goal, pole, side, behind }, body) {
   let best = null;
-  for (let push = 0; push <= PUSHED.most; push += PUSHED.by)
-    for (let swing = 0; swing <= SWUNG.most; swing += SWUNG.by) {
-      const to = [goal[0], goal[1], goal[2] + (behind ? -push : push)],
-        ahead = unit(to.map((v, k) => v - shoulder[k])),
-        square = unit(pole.map((v, k) => v - ahead[k] * dot(pole, ahead))),
-        across = cross(ahead, square),
-        // the way round that brings the elbow up and out from the side
-        round = Math.sign(across[0] * side + across[1]) || 1,
-        reach = reachTo(
-          shoulder,
-          to,
-          square.map((v, k) => v * Math.cos(swing) + across[k] * Math.sin(swing) * round),
-        ),
-        way = to.map((v, k) => v - reach.elbow[k]),
-        within = forearmMissing(body, reach.elbow, way, behind);
-      if (!best || within < best.within - 1e-3) best = { ...reach, within };
-      if (within <= SOFT) return best;
-    }
+  for (const [swing, push] of WAYS) {
+    const to = [goal[0], goal[1], goal[2] + (behind ? -push : push)],
+      ahead = unit(to.map((v, k) => v - shoulder[k])),
+      square = unit(pole.map((v, k) => v - ahead[k] * dot(pole, ahead))),
+      across = cross(ahead, square),
+      // the way round that brings the elbow up and out from the side
+      round = Math.sign(across[0] * side + across[1]) || 1,
+      reach = reachTo(
+        shoulder,
+        to,
+        square.map((v, k) => v * Math.cos(swing) + across[k] * Math.sin(swing) * round),
+      ),
+      way = to.map((v, k) => v - reach.elbow[k]),
+      within = forearmMissing(body, reach.elbow, way, behind);
+    if (!best || within < best.within - 1e-3) best = { ...reach, within };
+    if (within <= SOFT) return best;
+  }
   return best;
 }
 
@@ -293,14 +302,20 @@ function habitClear(habit, side, body, breadth) {
   const { large } = body,
     arm = armIn(habit, side, breadth, large),
     { elbow, wrist, hand, behind } = arm,
-    // (hands that meet before or behind a slim body meet there on a broad one too)
-    inward = -side * (breadth - SLIM),
+    // (hands that meet before or behind a slim body meet there on a broad one too; folded ones, past the middle, come half as far: arms are no longer)
+    broader = breadth - SLIM,
+    inward = -side * broader * (wrist[0] * side < broader ? 0.5 : 1),
     off = Math.min(
       FURTHEST,
       Math.max(
         ...HAND.flatMap(far =>
           EDGES.map(aside =>
-            missing(body, moved(moved([wrist[0] + inward, wrist[1], wrist[2]], hand[1], -far * large), hand[0], aside * large), behind),
+            missing(
+              body,
+              moved(moved([wrist[0] + inward, wrist[1], wrist[2]], hand[1], -far * large), hand[0], aside * large),
+              behind,
+              PALM,
+            ),
           ),
         ),
       ),
@@ -319,10 +334,10 @@ function laidTogether(rows, body, breadth) {
     forearm = body.forearms.map((thick, k) => [ALONG[k], thick]);
   const outer = outerHand(arms, behind),
     // lays one arm's hand on the other arm, and again as its wrist turns with it, until it lies there
-    lay = which => {
+    lay = (which, along) => {
       for (let turn = 0; turn < TURNS; turn++) {
         const arm = arms[which],
-          by = wayOnto(arm, arms[1 - which], forearm, behind);
+          by = wayOnto(arm, arms[1 - which], forearm, behind, along);
         if (!by || Math.hypot(...by) < SETTLED) return;
         const goal = arm.wrist.map((v, k) => v + by[k]);
         laid[which] = rowAt(goal, laid[which], arm, body);
@@ -331,7 +346,8 @@ function laidTogether(rows, body, breadth) {
       }
     };
   lay(outer);
-  if (!behind) for (const which of [1 - outer, outer]) lay(which); // folded arms lie each on the other; hands behind a back lie on the one against it
+  // folded arms lie each on the other, the lower one against the body all along; hands behind a back lie on the one against it
+  if (!behind) for (const which of [1 - outer, outer]) lay(which, which !== outer);
   return laid;
 }
 
