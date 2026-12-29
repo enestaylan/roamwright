@@ -543,13 +543,3 @@ export const LANDING = [
 
 /** The clear eastern walk leads through to the garden. */
 export const WALK = [at('wasteBin', [[13.6, -29.6]], { wide: 0.34, high: 0.6, color: STEEL })];
-/** The wall of the western walk faces the gallery piers and opens in the middle. */
-export const WEST_WALK = [
-  ...mirroredThings(WALK),
-  at('stoneBench', [[-13.28, -34.3, EAST], [-13.28, -42.9, EAST]], { wide: 2.64, deep: 0.42, stone: 0xbec9d3 }), // prettier-ignore
-  at(
-    'framedPicture',
-    [-31.2, -34.95, -42.45, -46.2].map(z => [-13.58, z, EAST]),
-    { y: 1.65, wide: 1.2, high: 0.8, shows: 'plan', frame: 0x3a3632 },
-  ),
-];

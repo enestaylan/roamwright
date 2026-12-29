@@ -37,6 +37,10 @@ const wing = (along, across) => [23.7 + 0.68888 * along - 0.72487 * across, -21.
   WING = 7.9,
   OUTER = wing(19.384, WING); // where the wing's wall towards the court comes to the building's edge
 
+// The ground walks are part of the open square. Only the doors behind them lead indoors.
+const WALK_FLOOR = { ...PAVING, stripes: null, colour: 0xbfc4c9, wear: 0.18 },
+  GALLERY = { openFront: true, sides: { court: 'open' }, ceiling: CONCRETE, lamps: null };
+
 const HALL = { x: 14.05, south: 14.05, north: -10.25 },
   REAR = -18.95, // the wall between the back of the hall and the entrance
   COURT = { x: 10.4, south: -28.95, north: -48.25 },
@@ -178,25 +182,8 @@ export default {
             rail: { colour: 0x716b5f, thick: 0.038, at: [0.065, 0.935] },
           },
         },
-        {
-          name: 'west walk',
-          outline: mirrored(WALK),
-          things: inside.WEST_WALK,
-          sides: { court: 'open' },
-          floor: { ...PAVING, stripes: null },
-          ceiling: CONCRETE,
-          lamps: { every: 3.2, power: 0.22 }, // half out of doors
-          doors: [{ at: [-14.05, -38.6], wide: 3.6, high: 3.3, kind: 'open', name: 'west' }],
-        },
-        {
-          name: 'east walk',
-          outline: WALK,
-          things: inside.WALK,
-          sides: { court: 'open', 'bier court': 'open' },
-          floor: { ...PAVING, stripes: null },
-          ceiling: CONCRETE,
-          lamps: { every: 3.2, power: 0.22 }, // half out of doors
-        },
+        { name: 'west walk', outline: mirrored(WALK), sky: true, floor: WALK_FLOOR, things: inside.mirroredThings(inside.WALK) },
+        { name: 'east walk', outline: WALK, sky: true, floor: WALK_FLOOR, things: inside.WALK },
         {
           name: 'garden',
           outline: [[14.05, -4.45], [26.9, -18.05], wing(0, 0), wing(0, WING), wing(5.15, WING), [14.05, -30.35]], // prettier-ignore
@@ -355,8 +342,8 @@ export default {
         },
         { name: 'upper east stairs', outline: TOWER, things: inside.TOWER, doors: [{ to: 'upper east walk', wide: 1.2 }] },
         { name: 'court', outline: OPEN_COURT, sky: true, over: 'court' },
-        { name: 'upper west walk', outline: mirrored(WALK), sides: { court: 'open' }, ceiling: { surface: 'wood', colour: TIMBER } },
-        { name: 'upper east walk', outline: WALK, sides: { court: 'open' }, ceiling: { surface: 'wood', colour: TIMBER } },
+        { name: 'upper west walk', outline: mirrored(WALK), ...GALLERY },
+        { name: 'upper east walk', outline: WALK, ...GALLERY },
         {
           name: 'landing',
           outline: PASSAGE,
@@ -416,6 +403,17 @@ export const around = {
     },
   ],
   eaves: [
+    // A deep travertine fascia with exposed ribs spans the garden side.
+    {
+      line: [[-HALL.x, COURT.north], [-HALL.x, COURT.south]], // prettier-ignore
+      y: 6.45,
+      out: 1.65,
+      fall: 0,
+      thick: 1.92,
+      ...STONE,
+      ribs: { every: 0.98, broad: 0.12, deep: 0.27, ...CONCRETE },
+      under: CONCRETE,
+    },
     {
       line: [[-10.4, -28.95], [-10.4, -48.25], [10.4, -48.25], [10.4, -28.95]], // prettier-ignore
       closed: true,
@@ -439,7 +437,10 @@ export const around = {
   ],
   colonnades: [0, 4.2].flatMap(foot =>
     // The centre is a passage from the garden. The upper piers stand behind the closed parapet.
-    both([[10.82, 0]]).map(([x]) => ({
+    both([
+      [10.82, 0],
+      [13.78, 0],
+    ]).map(([x]) => ({
       line: [[x, COURT.south], [x, COURT.north]], // prettier-ignore
       ...{ foot, high: foot ? 3.1 : 3.55, every: 11.4, overhang: 3.95 },
       column: { kind: 'slant', broad: 2.8, deep: foot ? 0.54 : 1.32, slant: Math.sign(x) * Math.atan(0.5) },
@@ -470,10 +471,16 @@ export const around = {
       ],
     },
     // The skew of each pier brings its courtyard face 33 cm towards the prayer hall.
-    { thing: 'stoneBench', wide: 2.64, deep: 0.42, stone: 0xbec9d3, places: both([[9.91, -33.97, -Math.PI / 2], [9.91, -42.57, -Math.PI / 2]]) }, // prettier-ignore
+    {
+      thing: 'stoneBench',
+      wide: 2.64,
+      deep: 0.42,
+      stone: 0xbec9d3,
+      places: both([9.91, 12.87].flatMap(x => [[x, -33.97, -Math.PI / 2], [x, -42.57, -Math.PI / 2]])), // prettier-ignore
+    },
     { thing: 'brimBasin', wide: 1.7, y: -DROP, deep: 7.25, high: 0.1, rim: 0.085, color: BLACK, places: both([[5.65, -38.6]]) },
-    { thing: 'drumSeat', wide: 0.34, y: -DROP, high: 0.49, of: 'polished', color: 0x565c62, places: both([-34.85, -36.35, -37.85, -39.35, -40.85, -42.35].map(z => [7.06, z])) }, // prettier-ignore
-    { thing: 'plinth', wide: 2.3, deep: 0.85, high: 0.95, of: 'stone', color: 0xc9c3b4, places: [[17.4, -36.2, 0], [17.4, -39.2, 0], [17.4, -42.2, 0]] }, // prettier-ignore
+    { thing: 'drumSeat', wide: 0.34, y: -DROP, high: 0.49, of: 'polished', color: 0x565c62, places: both([-34.85, -36.1, -37.35, -38.6, -39.85, -41.1, -42.35].map(z => [7.06, z])) }, // prettier-ignore
+    { thing: 'plinth', wide: 2.3, deep: 0.85, high: 0.95, of: 'polished', color: BLACK, places: [[17.4, -36.2, 0], [17.4, -39.2, 0], [17.4, -42.2, 0]] }, // prettier-ignore
     {
       thing: 'wallName',
       text: 'DOĞRAMACIZADE ALİ PAŞA CAMİİ',
@@ -538,7 +545,7 @@ export const known = [
 /** Nobody could look these up: mend them here when somebody has been there. */
 export const guessed = [
   'heights to half a metre: walls 8 m, dome 19.5 m, minaret 39.5 m; its floor at -95.6 m',
-  'the pier sections, bench lengths and the overhang of the galleries',
+  'the pier sections and spacing, bench lengths and depth of the garden fascia',
   'the tree species, planter depths and spacing of the pebble courses and drains',
   'the height of the three entrance steps, their returns round the court and the handrails at their ends',
   'where the slots are, the rooms of the north block, the rooms beside the portal',
