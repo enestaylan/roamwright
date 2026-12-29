@@ -1,7 +1,14 @@
 /**
  * The surface of earth laid in rows (geometry/land/earth-forms.js) filed as decks (motion/solids/spaces.js `deckTop`), so a body stands on what is drawn.
  *
+ * ```js
+ * const rows = ridgeRows({ line: [[0, 0], [30, 8]], ground: groundAt, height: 3, base: 6, across: 5 });
+ * const decks = [];
+ * fileRidgeDecks(rows, decks); // for a place's `decks`
+ * ```
+ *
  * @level part
+ * @need to walk on a bank, a ramp or a ridge of heaped earth
  * @module
  */
 

@@ -17,6 +17,7 @@
  * `createNaturalGround` (`rendering/land/natural-ground.js`) draws it and `growGrass` (`rendering/plants/grass-about.js`) plants it.
  *
  * @level matter
+ * @need ground that is damp in one place, stony in another and worn where people walk
  * @module
  */
 import { createNoise } from '../../math/numbers/noise.js';

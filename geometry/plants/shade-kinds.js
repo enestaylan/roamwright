@@ -1,7 +1,13 @@
 /**
  * What `geometry/plants/plant-shade.js` grows, each a row of numbers. A world adds its own beside them. Worker-safe.
  *
+ * ```js
+ * const { pick } = createDrifts({ drifts: SHADE_DRIFTS });
+ * const kind = pick(null, 12, 40, 0.3); // what grows there, or null
+ * ```
+ *
  * @level whole
+ * @need ferns, bracken, moss and fungi under trees, each where it grows
  * @module
  */
 

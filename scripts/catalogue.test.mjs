@@ -96,6 +96,8 @@ export const STUFF = Object.freeze({ brick: 1, slate: 2 });
   assert.deepEqual([component.wrong, component.shown, component.kinds], [[], 'STUFF', [['STUFF', ['brick', 'slate']]]]);
   assert.deepEqual(kindsOf("export const WAYS = Object.freeze(['walk', 'run']);", 'WAYS'), ['walk', 'run']);
   assert.equal(kindsOf('export const ROUND = 1;', 'ROUND'), null);
+  const measure = list.replace(/export const[^\n]*/, 'export const STUFF = 2;');
+  assert.equal(readComponent('geometry/stuff.js', measure).shown, 'STUFF', 'a module of measures alone');
 });
 
 const inner = (path, about, takes = '') => readComponent(path, `/**\n * ${about}\n * @level matter\n * @module\n */\n${takes}`);

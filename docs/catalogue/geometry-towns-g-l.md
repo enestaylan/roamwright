@@ -78,6 +78,18 @@ faces.walls.position; // plain arrays
 
 **Gives back:** Its faces; it has no panes. **Shown by:** [modern-town/place.js](../../examples/modern-town/place.js).
 
+## A gangway from a quay up to a ship, to walk over
+
+`buildGangway` of `geometry/towns/harbour-gangway.js` ([Parts](part.md)). Timber boarding ramps between a quay and a vessel.
+
+```js
+import { buildGangway } from 'roamwright/geometry/towns/harbour-gangway.js';
+
+const frame = { world: (u, v) => [u, -v] },
+  decks = []; // what one walks on, for the place's own
+buildGangway(into, frame, decks, { x: 2, width: 2.1, profile: [[0, 2], [8, 4], [11, 3]], boards: [0.4, 0.3, 0.2], rail: [0.2, 0.2, 0.2] });
+```
+
 ## A great domed hall in a town of today
 
 `buildDomedHall` of `geometry/towns/landmark-hall.js` ([Wholes](whole.md)). A great domed hall for a town of today: a square of tall windows, half domes leaning on it from four sides, a ring of small windows under the great dome, and four slender towers with galleries. A maker for `planQuarter({ landmarks })`. Worker-safe.
@@ -235,6 +247,23 @@ buildOldWall(faces, { ...OLD_WALLS.garden, line: [[0, 50], [24, 50]], heightAt: 
 
 **In `OLD_WALLS`:** `remnant`, `kept`, `garden`.
 
+## A poor or a shunned house, stained and damp, with a mark on its door
+
+`createHouseNeglect` of `geometry/towns/house-kit-neglect.js` ([Parts](part.md)). What years without care, and people who mean a house ill, leave on it: a cross daubed on its front, a faded canopy sagging over an upper window, a timber balcony that has dropped at one end, stains run down from its eaves and damp climbing from its foot; and a row of iron spikes driven into a wall. Extras for a house kit (`createHouseKit`'s `extras`): each is added to its house once built, in the house's own frame, and draws all its chances from the house's seed. Worker-safe.
+
+```js
+import { createUnitShapes } from 'roamwright/geometry/builder/primitives.js';
+import { createHouseNeglect } from 'roamwright/geometry/towns/house-kit-neglect.js';
+import { createHouseKit } from 'roamwright/geometry/towns/house-kit.js';
+
+const shapes = createUnitShapes(),
+  { neglect } = createHouseNeglect({ shapes });
+const shunned = (kit, house, spec) => neglect(kit, house, spec, { mark: true, stains: true, damp: true });
+const { genHouse, kitNew } = createHouseKit({ shapes, extras: { shunned } }); // a house's spec asks for it by `extra: 'shunned'`
+```
+
+**Gives back:** `neglect(kit, house, spec, { mark, board, canopy, balcony, stains, damp })`: the marks asked for, on the house's front. `ironSpikes(kit, house, spec, { face, n, down, out })`: a row of spikes in one of its walls.
+
 ## A road bridge over a harbour or a broad river of today
 
 `buildRoadBridge` of `geometry/towns/landmark-road-bridge.js` ([Wholes](whole.md)). A long low bridge for a street of today over broad water: a carriageway with its lanes and tram rails between two walks, on piers or columns, level or humped, with rails that people lean and fish from, lamps, a row of glazed rooms under the deck along both sides where it has them, and a stretch that can be lifted between four keepers' towers. A maker for `planQuarter({ landmarks })`. Worker-safe.
@@ -275,6 +304,21 @@ const { walls, glass } = buildSteppedTower({ x: 0, z: 0, size: [38, 34], height:
 ```
 
 **Gives back:** Its faces, the panes apart, as `buildHouse` gives a house's. **Shown by:** [modern-town/place.js](../../examples/modern-town/place.js).
+
+## A stone quay with bollards, piers, cranes and warehouses
+
+`createHarbourKit` of `geometry/towns/harbour-kit.js` ([Groups and places](place.md)). Procedural harbour works kit beside the ship kit and breakwater seawall: stone quayside aprons, coping, bollards, mooring rings and water stairs (`quayside`), straight waterfront walls with bollards (`quayWall`), walkable quay decks (`quayDeck`), timber piers on piles (`pier`), working harbour gear with cranes, cargo, drying nets and moored/anchored craft (`harbourGear`), waterfront warehouse and shop rows with passages and landed cargo stacks (`harbourStores`), quay approach furniture including gate, toll booth, standards, drying nets, carved stone loads and palms (`harbourLanding`), fortified naval fleet dockyards with moored warships, gangways, spare-spar ricks, outer anchorage and dividing yard wall (`navalYard`), plus curving breakwater moles and beacon lighthouses (`seawall`, `mole`, `moleLight` via `createSeawall`). Worker-safe.
+
+```js
+import { createUnitShapes } from 'roamwright/geometry/builder/primitives.js';
+import { createHarbourKit } from 'roamwright/geometry/towns/harbour-kit.js';
+import { mulberry32 } from 'roamwright/math/numbers/random.js';
+
+const { quayWall } = createHarbourKit({ shapes: createUnitShapes() });
+quayWall(into, mulberry32(31), { width: 120, level: () => 3, stone: 0xb7ae98, bollards: { half: 50, step: 10, at: 3.5 } });
+```
+
+**Gives back:** Harbour works builders.
 
 ## A timber hall, a roof of shingles or bark, or shields and bones under its eaves
 
@@ -429,6 +473,21 @@ buildFountain(faces, { x: 18, z: 0, yaw: 0 }, { ...FOUNTAINS.trough, spouts: 3 }
 **Gives back:** Where water may run from and where it stands, `[x, y, z]`, and what one cannot walk through, for `addHouses`. **Shown by:** [istanbul-today/garden.js](../../examples/istanbul-today/garden.js).
 
 **In `FOUNTAINS`:** `carved`, `plain`, `trough`.
+
+## Houses along my roads without saying where each stands
+
+`planHomes` of `geometry/towns/home-rows.js` ([Groups and places](place.md)). The houses of a small place from as little as its author cares to say: a number of them along the roads, or rows of data in which only the place is needed. What a row leaves out is drawn from the seed, and a house that is given no turn faces the nearest road. The rows made are what `createHouseKit` builds from. Worker-safe: it needs no Three.js.
+
+```js
+import { groundAt } from 'roamwright/geometry/towns/city-footing.js';
+import { planHomes } from 'roamwright/geometry/towns/home-rows.js';
+
+const roads = [{ name: 'The street', line: [[-50, 0], [50, 0]], width: 6 }];
+const row = planHomes({ houses: 10, roads, ground: groundAt, seed: 7 }), // ten along the street
+  two = planHomes({ houses: [{ x: 4, z: 12 }, { x: 20, z: 12, storeys: 3, style: 'stone', roof: 0x5c686a }], roads, ground: groundAt, seed: 7 });
+```
+
+**Gives back:** Specs for `housesFromSpecs` of the house kit. **Shown by:** [istanbul-1580/harbour.js](../../examples/istanbul-1580/harbour.js), [istanbul-1580/plots.js](../../examples/istanbul-1580/plots.js).
 
 ## Ivy up a wall, weeds by a path, reeds by the water, plants in tubs or in walled beds beside a house, a clipped hedge, weeds or flowers over a piece of ground
 
@@ -592,16 +651,24 @@ const { eaves } = deepWall(into, { wide: 12, deep: 9, high: 14, doorway: false, 
 crenellatedHead(into, { at: eaves.at, fits: eaves, broken: 0.2 }); // a fifth of its merlons have fallen
 ```
 
+## Where cranes, bollards and moored boats go along a quay
+
+`craneX` of `geometry/towns/harbour-front.js` ([Parts](part.md)). Where things stand along a harbour's front, as numbers alone: the edge of its quay, its cranes, its bollards, the rings in its wall and the deck one walks on. Worker-safe.
+
+```js
+import { bollardsAlong, craneX } from 'roamwright/geometry/towns/harbour-front.js';
+
+const bollards = bollardsAlong(90), // along a quay of 180 m
+  crane = craneX(22, 90); // the nearest place to 22 that no bollard is in the way of
+```
+
+**Gives back:** Snapped along-quay coordinate in metres.
+
 ## Public, without an example yet
 
-- `geometry/towns/harbour-front.js`: Where things stand along a harbour's front, as numbers alone: the edge of its quay, its cranes, its bollards, the rings in its wall and the deck one walks on.
-- `geometry/towns/harbour-gangway.js`: Timber boarding ramps between a quay and a vessel.
-- `geometry/towns/harbour-kit.js`: Procedural harbour works kit beside the ship kit and breakwater seawall: stone quayside aprons, coping, bollards, mooring rings and water stairs (`quayside`), straight waterfront walls with bollards (`quayWall`), walkable quay decks (`quayDeck`), timber piers on piles (`pier`), working harbour gear with cranes, cargo, drying nets and moored/anchored craft (`harbourGear`), waterfront warehouse and shop rows with passages and landed cargo stacks (`harbourStores`), quay approach furniture including gate, toll booth, standards, drying nets, carved stone loads and palms (`harbourLanding`), fortified naval fleet dockyards with moored warships, gangways, spare-spar ricks, outer anchorage and dividing yard wall (`navalYard`), plus curving breakwater moles and beacon lighthouses (`seawall`, `mole`, `moleLight` via `createSeawall`).
-- `geometry/towns/home-rows.js`: The houses of a small place from as little as its author cares to say: a number of them along the roads, or rows of data in which only the place is needed.
 - `geometry/towns/house-kit-charred.js`: What a fire leaves of a house.
 - `geometry/towns/house-kit-dome.js`: A house kit's dome over a building: its cap (the surface, and ribs from its foot to its crown where it has them), and the built dome a style asks for: a drum with lights under a collar, the cap laid in gores of sheet or stone or as one shell of glazed tile or limewashed plaster, and a lantern or finial at the crown.
 - `geometry/towns/house-kit-frame.js`: The house kit's builders, one per material, and the frame its parts are placed in: kitPush and kitPop move it, facePut places on a wall.
-- `geometry/towns/house-kit-neglect.js`: What years without care, and people who mean a house ill, leave on it: a cross daubed on its front, a faded canopy sagging over an upper window, a timber balcony that has dropped at one end, stains run down from its eaves and damp climbing from its foot; and a row of iron spikes driven into a wall.
 - `geometry/towns/house-kit-pool.js`: Houses of a house kit built by a pool of workers, for a builder that fills a kit and makes it meshes whole.
 - `geometry/towns/house-kit-towers.js`: A house kit's slender towers: a minaret or a spire tower (town-minaret.js) built in place of a house, so a town's quarter draws it in detail near the viewer and the caller's far parts stand in for it beyond.
 - `geometry/towns/house-plots.js`: The rule by which houses stand along roads that nobody planned: plots on both sides of each road, nearest the middle of the place first, each house with its front to its road, a little out of line with the next, and clear of its neighbours, the roads and the water.

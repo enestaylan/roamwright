@@ -1,7 +1,14 @@
 /**
  * The bones every person's figure is skinned to, numbered, and the lengths and heights its builders and poses share.
  *
+ * ```js
+ * const size = 0.96; // of this person, against one of full size
+ * const shoulder = SHOULDERS * size, // metres from the soles up
+ *   lintel = FIGURE_HEIGHT * size + 0.25; // a door to walk through upright
+ * ```
+ *
  * @level part
+ * @need how tall a grown person stands, and at what height the shoulders and hips are
  * @module
  */
 /**

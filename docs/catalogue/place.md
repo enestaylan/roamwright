@@ -10,9 +10,21 @@ Many together, and where they are: a crowd, a herd, a street, a quarter, a harbo
 
 Level 4 of 6; made of: [Wholes](whole.md); goes into: [A world](world.md). [All needs](README.md).
 
+## A barn's doors, a haystack or a heap of stones by a field
+
+`buildHaystacks` of `geometry/towns/farm-props.js`: [its smallest example](geometry-towns-a-f.md#a-barns-doors-a-haystack-or-a-heap-of-stones-by-a-field).
+
+## A bed of reeds along a pond, a river or a quiet shore
+
+`bankReeds` of `geometry/plants/shore-reeds.js`: [its smallest example](geometry-plants.md#a-bed-of-reeds-along-a-pond-a-river-or-a-quiet-shore).
+
 ## A boatman who rows his boat himself
 
 `createRower` of `rendering/people/rower.js`: [its smallest example](rendering-people.md#a-boatman-who-rows-his-boat-himself).
+
+## A boatyard, a timber yard, a tannery's racks or a raft of logs
+
+`createCraftYards` of `geometry/towns/craft-yards.js`: [its smallest example](geometry-towns-a-f.md#a-boatyard-a-timber-yard-a-tannerys-racks-or-a-raft-of-logs).
 
 ## A building one walks into through its own door, with rooms, stairs and furniture
 
@@ -26,6 +38,10 @@ Level 4 of 6; made of: [Wholes](whole.md); goes into: [A world](world.md). [All 
 
 `createLineBuses` of `rendering/vehicles/line-buses.js`: [its smallest example](rendering-vehicles.md#a-bus-that-opens-its-doors-at-a-stop-in-the-colours-of-its-line).
 
+## A cabin or a hold inside a ship, with ribs, a ladder, cargo and stern windows
+
+`createRoomShipboard` of `geometry/rooms/room-shipboard.js`: [its smallest example](geometry-rooms.md#a-cabin-or-a-hold-inside-a-ship-with-ribs-a-ladder-cargo-and-stern-windows).
+
 ## A camp of huts in rows with lanes between, for slaves, miners or soldiers
 
 `hutRanks` of `geometry/towns/hut-ranks.js`: [its smallest example](geometry-towns-g-l.md#a-camp-of-huts-in-rows-with-lanes-between-for-slaves-miners-or-soldiers).
@@ -33,6 +49,10 @@ Level 4 of 6; made of: [Wholes](whole.md); goes into: [A world](world.md). [All 
 ## A camp, whole: tents, a fire, seats and goods, on any ground
 
 `pitchCamp` of `geometry/props/camp.js`: [its smallest example](geometry-props-a-f.md#a-camp-whole-tents-a-fire-seats-and-goods-on-any-ground).
+
+## A camp's tents laid out: a ring, an army's rows or a scattered crowd of shelters
+
+`buildScatterCamp` of `geometry/towns/camp-layout.js`: [its smallest example](geometry-towns-a-f.md#a-camps-tents-laid-out-a-ring-an-armys-rows-or-a-scattered-crowd-of-shelters).
 
 ## A campus, a quarter or a harbour full of life: people out of doors and in the houses, those who work there, beasts and a bus
 
@@ -45,6 +65,14 @@ Level 4 of 6; made of: [Wholes](whole.md); goes into: [A world](world.md). [All 
 ## A caravans' camp with its herd, and a caravan that goes out along the road and comes back
 
 `caravanCamp` of `motion/herds/caravan-camp.js`: [its smallest example](motion-herds.md#a-caravans-camp-with-its-herd-and-a-caravan-that-goes-out-along-the-road-and-comes-back).
+
+## A castle on a cliff, with its keep and flared towers
+
+`buildKeepTowers` of `geometry/towns/fort-keep.js`: [its smallest example](geometry-towns-a-f.md#a-castle-on-a-cliff-with-its-keep-and-flared-towers).
+
+## A city that goes on to the horizon round the part I built
+
+`createCityRing` of `geometry/towns/city-ring.js`: [its smallest example](geometry-towns-a-f.md#a-city-that-goes-on-to-the-horizon-round-the-part-i-built).
 
 ## A city to the horizon, seen from the air: streets, cars, rivers, a park and thousands of houses
 
@@ -70,6 +98,14 @@ Level 4 of 6; made of: [Wholes](whole.md); goes into: [A world](world.md). [All 
 
 `buildFarShore` of `geometry/towns/far-shore.js`: [its smallest example](geometry-towns-a-f.md#a-far-shore-or-skyline-of-roofs-domes-and-towers).
 
+## A farmhouse and its barn about a walled yard
+
+`planFarmyard` of `geometry/towns/farmyard-plan.js`: [its smallest example](geometry-towns-a-f.md#a-farmhouse-and-its-barn-about-a-walled-yard).
+
+## A fence of tall sharpened logs round a village, with its gate
+
+`buildLogPalisade` of `geometry/towns/fort-palisade.js`: [its smallest example](geometry-towns-a-f.md#a-fence-of-tall-sharpened-logs-round-a-village-with-its-gate).
+
 ## A ferry that crosses the river of a town of today
 
 `createCityFerry` of `rendering/towns/city-ferry.js`: [its smallest example](rendering-towns.md#a-ferry-that-crosses-the-river-of-a-town-of-today).
@@ -77,6 +113,10 @@ Level 4 of 6; made of: [Wholes](whole.md); goes into: [A world](world.md). [All 
 ## A few houses of a town set down one by one from a list, to be seen from near and from afar
 
 `standHouses` of `geometry/towns/single-houses.js`: [its smallest example](geometry-towns-s-z.md#a-few-houses-of-a-town-set-down-one-by-one-from-a-list-to-be-seen-from-near-and-from-afar).
+
+## A field after a battle, with the fallen, javelins in the ground and shields
+
+`createBattlefieldProps` of `geometry/props/prop-battlefield.js`: [its smallest example](geometry-props-m-r.md#a-field-after-a-battle-with-the-fallen-javelins-in-the-ground-and-shields).
 
 ## A fire under a pot by a shore or a camp, a brazier at a gate, with its flames, smoke and light
 
@@ -94,9 +134,17 @@ Level 4 of 6; made of: [Wholes](whole.md); goes into: [A world](world.md). [All 
 
 `createPosts` of `motion/towns/at-posts.js`: [its smallest example](motion-towns.md#a-guard-a-gardener-a-cleaner-cooks-and-whoever-serves-at-their-work).
 
+## A harbour after a fire, with charred piles and wreckage on its quay
+
+`burnedPier` of `geometry/towns/burned-quay.js`: [its smallest example](geometry-towns-a-f.md#a-harbour-after-a-fire-with-charred-piles-and-wreckage-on-its-quay).
+
 ## A harbour full of ships, boats along a shore, ferries that cross and coasters that pass
 
 `raiseShips` of `rendering/world/world-harbour.js`: [its smallest example](rendering-world.md#a-harbour-full-of-ships-boats-along-a-shore-ferries-that-cross-and-coasters-that-pass).
+
+## A harbour in a cleft of the cliffs, with ledges, huts and nets over the water
+
+`buildCleftHarbour` of `geometry/towns/cleft-harbour.js`: [its smallest example](geometry-towns-a-f.md#a-harbour-in-a-cleft-of-the-cliffs-with-ledges-huts-and-nets-over-the-water).
 
 ## A herd at graze
 
@@ -132,7 +180,7 @@ Level 4 of 6; made of: [Wholes](whole.md); goes into: [A world](world.md). [All 
 
 ## A land's ground from two or three functions of your own
 
-`createLand` of `geometry/land/land.js`: [its smallest example](geometry-land.md#a-lands-ground-from-two-or-three-functions-of-your-own).
+`createLand` of `geometry/land/land.js`: [its smallest example](geometry-land-g-l.md#a-lands-ground-from-two-or-three-functions-of-your-own).
 
 ## A leaking dam, a failing dyke or spouts, moving and with their spray
 
@@ -146,6 +194,10 @@ Level 4 of 6; made of: [Wholes](whole.md); goes into: [A world](world.md). [All 
 
 `planMarket` of `geometry/towns/market-rows.js`: [its smallest example](geometry-towns-m-r.md#a-market-place-with-stalls-sellers-and-buyers-or-goods-laid-out-on-the-ground).
 
+## A mine's mouth with its timbers, its track and tub, and a watch-tower
+
+`createMineProps` of `geometry/props/prop-mine.js`: [its smallest example](geometry-props-m-r.md#a-mines-mouth-with-its-timbers-its-track-and-tub-and-a-watch-tower).
+
 ## A net of streets, with its crossings and building plots
 
 `planStreets` of `geometry/towns/street-plan.js`: [its smallest example](geometry-towns-s-z.md#a-net-of-streets-with-its-crossings-and-building-plots).
@@ -154,13 +206,25 @@ Level 4 of 6; made of: [Wholes](whole.md); goes into: [A world](world.md). [All 
 
 `standGroves` of `rendering/world/world-groves.js`: [its smallest example](rendering-world.md#a-park-a-wood-or-an-orchard-inside-an-outline-or-trees-among-a-far-towns-houses).
 
+## A petrified forest, its trees whole, broken off or lying
+
+`createStoneTreeProps` of `geometry/props/prop-stone-trees.js`: [its smallest example](geometry-props-m-r.md#a-petrified-forest-its-trees-whole-broken-off-or-lying).
+
 ## A picket line before a camp
 
 `buildPicketLine` of `geometry/towns/wagon-camp.js`: [its smallest example](geometry-towns-s-z.md#a-picket-line-before-a-camp).
 
+## A place for each fern, cushion of moss or length of seaweed about the walker
+
+`createSetOut` of `geometry/plants/plant-set-out.js`: [its smallest example](geometry-plants.md#a-place-for-each-fern-cushion-of-moss-or-length-of-seaweed-about-the-walker).
+
 ## A planted bed: a garden's shrubs and flowers, a border behind a hedge, growth round the rim of anything
 
 `plantBed` of `geometry/plants/planted-bed.js`: [its smallest example](geometry-plants.md#a-planted-bed-a-gardens-shrubs-and-flowers-a-border-behind-a-hedge-growth-round-the-rim-of-anything).
+
+## A poor room that has been searched, its chest thrown open and its door kicked in
+
+`createRoomRansacked` of `geometry/rooms/room-ransacked.js`: [its smallest example](geometry-rooms.md#a-poor-room-that-has-been-searched-its-chest-thrown-open-and-its-door-kicked-in).
 
 ## A port in a cleft of a cliff, or the sea cliff a whole town stands on
 
@@ -194,6 +258,10 @@ Level 4 of 6; made of: [Wholes](whole.md); goes into: [A world](world.md). [All 
 
 `openMapPlace` of `geometry/maps/map-place.js`: [its smallest example](geometry-maps.md#a-real-place-from-its-map-heights-shores-streets-house-plans).
 
+## A river or a bay full of drifting ice
+
+`planIceFloes` of `geometry/land/ice-floes.js`: [its smallest example](geometry-land-g-l.md#a-river-or-a-bay-full-of-drifting-ice).
+
 ## A river's gorge with walls of rock, drifting ice and a bridge from rim to rim
 
 `raiseGorge` of `rendering/land/gorge-works.js`: [its smallest example](rendering-land.md#a-rivers-gorge-with-walls-of-rock-drifting-ice-and-a-bridge-from-rim-to-rim).
@@ -201,6 +269,10 @@ Level 4 of 6; made of: [Wholes](whole.md); goes into: [A world](world.md). [All 
 ## A room furnished by its use, in a style of my own: a study, a tavern, an office, a class, a waiting room, a canteen, a large kitchen, a laboratory, a shop of a mall
 
 `furnishRoom` of `geometry/rooms/room-uses.js`: [its smallest example](geometry-rooms.md#a-room-furnished-by-its-use-in-a-style-of-my-own-a-study-a-tavern-an-office-a-class-a-waiting-room-a-canteen-a-large-kitchen-a-laboratory-a-shop-of-a-mall).
+
+## A room indoors with walls, a floor, a ceiling, lamps and furniture
+
+`createRoomKit` of `geometry/rooms/room-kit.js`: [its smallest example](geometry-rooms.md#a-room-indoors-with-walls-a-floor-a-ceiling-lamps-and-furniture).
 
 ## A room or a hallway that was fought over: a barricaded door, splinters, blood soaked into the boards
 
@@ -242,6 +314,10 @@ Level 4 of 6; made of: [Wholes](whole.md); goes into: [A world](world.md). [All 
 
 `createRealmAir` of `rendering/world/realm-air.js`: [its smallest example](rendering-world.md#a-sky-a-storm-on-the-horizon-a-bank-of-cloud-or-a-gateway-of-a-realm-unlike-the-land).
 
+## A small piece of ground of my own, shaped and coloured by a rule
+
+`groundSquareGeometry` of `geometry/land/ground-square.js`: [its smallest example](geometry-land-g-l.md#a-small-piece-of-ground-of-my-own-shaped-and-coloured-by-a-rule).
+
 ## A small world of its own: a square of ground, the land that runs on round it to the horizon, and its waters
 
 `createCountryside` of `rendering/world/countryside.js`: [its smallest example](rendering-world.md#a-small-world-of-its-own-a-square-of-ground-the-land-that-runs-on-round-it-to-the-horizon-and-its-waters).
@@ -254,9 +330,17 @@ Level 4 of 6; made of: [Wholes](whole.md); goes into: [A world](world.md). [All 
 
 `layGround` of `geometry/ground/laid-ground.js`: [its smallest example](geometry-ground.md#a-square-a-park-or-a-campus-paving-lawns-roads-terraces-walls-and-steps-cut-exactly-along-their-edges).
 
+## A stone quay with bollards, piers, cranes and warehouses
+
+`createHarbourKit` of `geometry/towns/harbour-kit.js`: [its smallest example](geometry-towns-g-l.md#a-stone-quay-with-bollards-piers-cranes-and-warehouses).
+
 ## A stream of things that fall, drift or are drawn through the air from one place to another, for ever
 
 `createTumblingStream` of `rendering/effects/tumbling-stream.js`: [its smallest example](rendering-effects.md#a-stream-of-things-that-fall-drift-or-are-drawn-through-the-air-from-one-place-to-another-for-ever).
+
+## A street barricaded with carts and barrels, or ladders against a wall
+
+`siegeLadder` of `geometry/props/prop-siege.js`: [its smallest example](geometry-props-m-r.md#a-street-barricaded-with-carts-and-barrels-or-ladders-against-a-wall).
 
 ## A street dug up for repair
 
@@ -294,6 +378,10 @@ Level 4 of 6; made of: [Wholes](whole.md); goes into: [A world](world.md). [All 
 
 `sceneClearing` of `runtime/films/scene-clearings.js`: [its smallest example](runtime-films.md#a-town-that-keeps-room-for-the-films-played-in-it).
 
+## A town wall along any line, with corner towers and gates where the roads come in
+
+`buildPolylineWall` of `geometry/towns/fort-polyline.js`: [its smallest example](geometry-towns-a-f.md#a-town-wall-along-any-line-with-corner-towers-and-gates-where-the-roads-come-in).
+
 ## A town's traffic and its parked cars, drawn
 
 `standingCars` of `rendering/vehicles/street-traffic-view.js`: [its smallest example](rendering-vehicles.md#a-towns-traffic-and-its-parked-cars-drawn).
@@ -305,6 +393,10 @@ Level 4 of 6; made of: [Wholes](whole.md); goes into: [A world](world.md). [All 
 ## A valley, an island or a land of your own height function, with its roads
 
 `createWorldLand` of `rendering/world/world-land.js`: [its smallest example](rendering-world.md#a-valley-an-island-or-a-land-of-your-own-height-function-with-its-roads).
+
+## A walled town with towers and gates all round
+
+`createCityFortification` of `geometry/towns/fort-city-walls.js`: [its smallest example](geometry-towns-a-f.md#a-walled-town-with-towers-and-gates-all-round).
 
 ## A walled town's or a castle's wall with towers and gates, over a hill
 
@@ -334,6 +426,18 @@ Level 4 of 6; made of: [Wholes](whole.md); goes into: [A world](world.md). [All 
 
 `createLaidLand` of `rendering/world/laid-land.js`: [its smallest example](rendering-world.md#a-world-whose-ground-is-a-square-a-campus-a-park-or-streets-with-levels-steps-and-pools).
 
+## A yurt of hides, a clan's standard and a hearth on the steppe
+
+`createSteppeCampProps` of `geometry/props/prop-steppe-camp.js`: [its smallest example](geometry-props-m-r.md#a-yurt-of-hides-a-clans-standard-and-a-hearth-on-the-steppe).
+
+## An altar with candles, a painting on a wall or a bar with its shelves
+
+`createRoomChamber` of `geometry/rooms/room-chamber.js`: [its smallest example](geometry-rooms.md#an-altar-with-candles-a-painting-on-a-wall-or-a-bar-with-its-shelves).
+
+## An arena with its rows of stone seats and gates
+
+`buildAmphitheatre` of `geometry/towns/amphitheatre.js`: [its smallest example](geometry-towns-a-f.md#an-arena-with-its-rows-of-stone-seats-and-gates).
+
 ## An army or a herd of great beasts, hundreds of them
 
 `createStrideHerd` of `rendering/animals/stride-herd.js`: [its smallest example](rendering-animals.md#an-army-or-a-herd-of-great-beasts-hundreds-of-them).
@@ -345,6 +449,14 @@ Level 4 of 6; made of: [Wholes](whole.md); goes into: [A world](world.md). [All 
 ## An old city over the water, with its great domes and thousands of roofs
 
 `buildFarCity` of `geometry/towns/far-city.js`: [its smallest example](geometry-towns-a-f.md#an-old-city-over-the-water-with-its-great-domes-and-thousands-of-roofs).
+
+## An open quarry, its walls cut down in steps
+
+`buildQuarryBenches` of `geometry/land/quarry-pit.js`: [its smallest example](geometry-land-m-r.md#an-open-quarry-its-walls-cut-down-in-steps).
+
+## An underground hall of stone with a vault, flagstones and doorways
+
+`createStoneHalls` of `geometry/rooms/room-halls.js`: [its smallest example](geometry-rooms.md#an-underground-hall-of-stone-with-a-vault-flagstones-and-doorways).
 
 ## Beasts grazing in pens and about a village
 
@@ -382,6 +494,14 @@ Level 4 of 6; made of: [Wholes](whole.md); goes into: [A world](world.md). [All 
 
 `createDoorwayLights` of `rendering/towns/doorway-lights.js`: [its smallest example](rendering-towns.md#buildings-one-can-enter-told-by-a-soft-light-on-their-edges).
 
+## Bunch grass of dry open land, in patches with bare ground between
+
+`gatherTussocks` of `geometry/plants/tussock-stand.js`: [its smallest example](geometry-plants.md#bunch-grass-of-dry-open-land-in-patches-with-bare-ground-between).
+
+## Canals through a town, with locks, bridges, stairs and boats
+
+`createCanalNetwork` of `geometry/towns/canal-network.js`: [its smallest example](geometry-towns-a-f.md#canals-through-a-town-with-locks-bridges-stairs-and-boats).
+
 ## Candles, lamps and torches in a room, and light from nowhere to be seen
 
 `lightReaching` of `geometry/rooms/room-flames.js`: [its smallest example](geometry-rooms.md#candles-lamps-and-torches-in-a-room-and-light-from-nowhere-to-be-seen).
@@ -410,13 +530,17 @@ Level 4 of 6; made of: [Wholes](whole.md); goes into: [A world](world.md). [All 
 
 `createVehicleTrains` of `rendering/vehicles/vehicle-train.js`: [its smallest example](rendering-vehicles.md#carts-and-wagons-that-roll-along-a-road).
 
+## City walls so thick that people walk along their tops, with great gatehouses
+
+`createGreatWalls` of `geometry/towns/fort-great-walls.js`: [its smallest example](geometry-towns-a-f.md#city-walls-so-thick-that-people-walk-along-their-tops-with-great-gatehouses).
+
 ## Cliffs of layered rock cut into tiles, near and far
 
-`createStrataTiles` of `geometry/land/strata-tiles.js`: [its smallest example](geometry-land.md#cliffs-of-layered-rock-cut-into-tiles-near-and-far).
+`createStrataTiles` of `geometry/land/strata-tiles.js`: [its smallest example](geometry-land-s-z.md#cliffs-of-layered-rock-cut-into-tiles-near-and-far).
 
 ## Cliffs that are rock and not a stretched slope
 
-`createCliffFaces` of `geometry/land/cliff-faces.js`: [its smallest example](geometry-land.md#cliffs-that-are-rock-and-not-a-stretched-slope).
+`createCliffFaces` of `geometry/land/cliff-faces.js`: [its smallest example](geometry-land-a-f.md#cliffs-that-are-rock-and-not-a-stretched-slope).
 
 ## Close-set houses along crooked lanes, without a gap and without two in one place
 
@@ -424,7 +548,7 @@ Level 4 of 6; made of: [Wholes](whole.md); goes into: [A world](world.md). [All 
 
 ## Country that runs on past my land, to the horizon
 
-`createWildCountry` of `geometry/land/wild-country.js`: [its smallest example](geometry-land.md#country-that-runs-on-past-my-land-to-the-horizon).
+`createWildCountry` of `geometry/land/wild-country.js`: [its smallest example](geometry-land-s-z.md#country-that-runs-on-past-my-land-to-the-horizon).
 
 ## Cranes, gates, bridges or engines that work by themselves in a place of my own
 
@@ -449,6 +573,10 @@ Level 4 of 6; made of: [Wholes](whole.md); goes into: [A world](world.md). [All 
 ## Farms scattered over a country, each at the end of a track of its own
 
 `planFarmsteads` of `geometry/towns/farmstead-plan.js`: [its smallest example](geometry-towns-a-f.md#farms-scattered-over-a-country-each-at-the-end-of-a-track-of-its-own).
+
+## Fields at harvest, with stooks, haycocks, herds and a plough
+
+`planFarmLife` of `geometry/towns/farm-life.js`: [its smallest example](geometry-towns-a-f.md#fields-at-harvest-with-stooks-haycocks-herds-and-a-plough).
 
 ## Find what holds a frame as it is built in a drawn world
 
@@ -478,13 +606,29 @@ Level 4 of 6; made of: [Wholes](whole.md); goes into: [A world](world.md). [All 
 
 `createOpenGrass` of `geometry/plants/open-grass.js`: [its smallest example](geometry-plants.md#grass-over-the-open-country-of-a-world-that-has-no-fields-there).
 
+## Grass that stands thick where it is damp, thin on stones and worn on a path
+
+`createSward` of `geometry/plants/sward.js`: [its smallest example](geometry-plants.md#grass-that-stands-thick-where-it-is-damp-thin-on-stones-and-worn-on-a-path).
+
 ## Ground from a function that gives its height
 
-`createHeightfieldMesh` of `geometry/land/heightfield.js`: [its smallest example](geometry-land.md#ground-from-a-function-that-gives-its-height).
+`createHeightfieldMesh` of `geometry/land/heightfield.js`: [its smallest example](geometry-land-g-l.md#ground-from-a-function-that-gives-its-height).
 
 ## Ground many kilometres wide, fine underfoot and coarse far off
 
-`terrainChunks` of `geometry/land/terrain-chunks.js`: [its smallest example](geometry-land.md#ground-many-kilometres-wide-fine-underfoot-and-coarse-far-off).
+`terrainChunks` of `geometry/land/terrain-chunks.js`: [its smallest example](geometry-land-s-z.md#ground-many-kilometres-wide-fine-underfoot-and-coarse-far-off).
+
+## Hedges between my fields, the same bushes from either side
+
+`createFieldHedges` of `geometry/land/field-hedges.js`: [its smallest example](geometry-land-a-f.md#hedges-between-my-fields-the-same-bushes-from-either-side).
+
+## Hedges, walls, ditches and orchards between the fields of a farm
+
+`planFieldBoundaries` of `geometry/towns/farm-boundaries.js`: [its smallest example](geometry-towns-a-f.md#hedges-walls-ditches-and-orchards-between-the-fields-of-a-farm).
+
+## Houses along my roads without saying where each stands
+
+`planHomes` of `geometry/towns/home-rows.js`: [its smallest example](geometry-towns-g-l.md#houses-along-my-roads-without-saying-where-each-stands).
 
 ## How far any place lies from a town's wall or a lake's shore
 
@@ -501,6 +645,10 @@ Level 4 of 6; made of: [Wholes](whole.md); goes into: [A world](world.md). [All 
 ## Lanterns on poles along a quay, on a landing stage or round a market place
 
 `planPoleLanterns` of `geometry/towns/pole-lanterns.js`: [its smallest example](geometry-towns-m-r.md#lanterns-on-poles-along-a-quay-on-a-landing-stage-or-round-a-market-place).
+
+## Lizards that bask on the walls of a fort
+
+`wallLizardPerches` of `geometry/animals/wall-lizard-perches.js`: [its smallest example](geometry-animals.md#lizards-that-bask-on-the-walls-of-a-fort).
 
 ## Long shadows of towers over a city seen from the air
 
@@ -532,11 +680,11 @@ Level 4 of 6; made of: [Wholes](whole.md); goes into: [A world](world.md). [All 
 
 ## Mountains and hills worn by rain and weather, with the roads and places on them left as built
 
-`weatherLand` of `geometry/land/weathered-land.js`: [its smallest example](geometry-land.md#mountains-and-hills-worn-by-rain-and-weather-with-the-roads-and-places-on-them-left-as-built).
+`weatherLand` of `geometry/land/weathered-land.js`: [its smallest example](geometry-land-s-z.md#mountains-and-hills-worn-by-rain-and-weather-with-the-roads-and-places-on-them-left-as-built).
 
 ## Mountains with gullies, broken crests and scree at their foot
 
-`carveFlanks` of `geometry/land/carved-flanks.js`: [its smallest example](geometry-land.md#mountains-with-gullies-broken-crests-and-scree-at-their-foot).
+`carveFlanks` of `geometry/land/carved-flanks.js`: [its smallest example](geometry-land-a-f.md#mountains-with-gullies-broken-crests-and-scree-at-their-foot).
 
 ## Old graves in the open: leaning headstones, sunken mounds, cairns
 
@@ -604,7 +752,7 @@ Level 4 of 6; made of: [Wholes](whole.md); goes into: [A world](world.md). [All 
 
 ## Rock faces on the steep walls of a land's mesas, with its roads and rivers left as they run
 
-`createLandCliffs` of `geometry/land/land-cliffs.js`: [its smallest example](geometry-land.md#rock-faces-on-the-steep-walls-of-a-lands-mesas-with-its-roads-and-rivers-left-as-they-run).
+`createLandCliffs` of `geometry/land/land-cliffs.js`: [its smallest example](geometry-land-g-l.md#rock-faces-on-the-steep-walls-of-a-lands-mesas-with-its-roads-and-rivers-left-as-they-run).
 
 ## Rocks and buildings that nobody flies into, for as long as their space stands
 
@@ -622,6 +770,10 @@ Level 4 of 6; made of: [Wholes](whole.md); goes into: [A world](world.md). [All 
 
 `createMirroredWaters` of `rendering/mirrors/mirrored-waters.js`: [its smallest example](rendering-mirrors.md#seas-lakes-rivers-and-harbours-that-mirror-what-stands-over-them).
 
+## Several rooms in one building, laid out as a plan with doors between them
+
+`cellShell` of `geometry/rooms/room-cell-walls.js`: [its smallest example](geometry-rooms.md#several-rooms-in-one-building-laid-out-as-a-plan-with-doors-between-them).
+
 ## Sheaves standing in rows on reaped fields, or the trees of a planted grove
 
 `createFieldOrchard` of `geometry/plants/field-rows.js`: [its smallest example](geometry-plants.md#sheaves-standing-in-rows-on-reaped-fields-or-the-trees-of-a-planted-grove).
@@ -629,6 +781,10 @@ Level 4 of 6; made of: [Wholes](whole.md); goes into: [A world](world.md). [All 
 ## Ships at their berths, told by a world's builders one by one
 
 `createMoorings` of `motion/ships/moorings.js`: [its smallest example](motion-ships.md#ships-at-their-berths-told-by-a-worlds-builders-one-by-one).
+
+## Smooth ground out of a coarse grid of measured heights
+
+`createRasterGround` of `geometry/maps/map-heights.js`: [its smallest example](geometry-maps.md#smooth-ground-out-of-a-coarse-grid-of-measured-heights).
 
 ## Still pools lying about on ice, rock or mud
 
@@ -641,6 +797,10 @@ Level 4 of 6; made of: [Wholes](whole.md); goes into: [A world](world.md). [All 
 ## Streets with kerbs, gutters and pavements, sett lanes, stepped lanes and a banded square laid along their lines
 
 `pavedWays` of `geometry/ground/paved-ways.js`: [its smallest example](geometry-ground.md#streets-with-kerbs-gutters-and-pavements-sett-lanes-stepped-lanes-and-a-banded-square-laid-along-their-lines).
+
+## Streets, rivers and houses out of a GeoJSON file of a real place
+
+`readMapLine` of `geometry/maps/map-features.js`: [its smallest example](geometry-maps.md#streets-rivers-and-houses-out-of-a-geojson-file-of-a-real-place).
 
 ## Students in the rooms of a building, people in an office, a waiting room, a canteen
 
@@ -660,11 +820,11 @@ Level 4 of 6; made of: [Wholes](whole.md); goes into: [A world](world.md). [All 
 
 ## The coast of a land from a few points set down by hand
 
-`createCoast` of `geometry/land/coastline.js`: [its smallest example](geometry-land.md#the-coast-of-a-land-from-a-few-points-set-down-by-hand).
+`createCoast` of `geometry/land/coastline.js`: [its smallest example](geometry-land-a-f.md#the-coast-of-a-land-from-a-few-points-set-down-by-hand).
 
 ## The colours and covers of a land's ground from its data: meadow, desert, woods, scree, snow
 
-`createLandPainter` of `geometry/land/land-painter.js`: [its smallest example](geometry-land.md#the-colours-and-covers-of-a-lands-ground-from-its-data-meadow-desert-woods-scree-snow).
+`createLandPainter` of `geometry/land/land-painter.js`: [its smallest example](geometry-land-g-l.md#the-colours-and-covers-of-a-lands-ground-from-its-data-meadow-desert-woods-scree-snow).
 
 ## The corridors, halls and stairs of a school of art hung with work, with no long bare wall in the house
 
@@ -676,7 +836,7 @@ Level 4 of 6; made of: [Wholes](whole.md); goes into: [A world](world.md). [All 
 
 ## The country round a land running on to the horizon as the land's own ground does
 
-`createLandPastEdge` of `geometry/land/land-past-edge.js`: [its smallest example](geometry-land.md#the-country-round-a-land-running-on-to-the-horizon-as-the-lands-own-ground-does).
+`createLandPastEdge` of `geometry/land/land-past-edge.js`: [its smallest example](geometry-land-g-l.md#the-country-round-a-land-running-on-to-the-horizon-as-the-lands-own-ground-does).
 
 ## The country round my land as the map has it, in the colours of its woods, fields and towns
 
@@ -694,9 +854,17 @@ Level 4 of 6; made of: [Wholes](whole.md); goes into: [A world](world.md). [All 
 
 `buildEmbankment` of `geometry/towns/city-embankment.js`: [its smallest example](geometry-towns-a-f.md#the-edge-of-a-river-or-a-harbour-of-today-its-wall-its-railing-or-its-bollards-and-tyres).
 
+## The faults of a real place's map data found and put right
+
+`mendMapData` of `geometry/maps/map-check.js`: [its smallest example](geometry-maps.md#the-faults-of-a-real-places-map-data-found-and-put-right).
+
 ## The furniture of a room told in a plan
 
 `fitRoom` of `geometry/premises/room-fittings.js`: [its smallest example](geometry-premises.md#the-furniture-of-a-room-told-in-a-plan).
+
+## The ground of a real place, with its coast, rivers, streets and quays cut into it
+
+`createMapGround` of `geometry/maps/map-ground.js`: [its smallest example](geometry-maps.md#the-ground-of-a-real-place-with-its-coast-rivers-streets-and-quays-cut-into-it).
 
 ## The ground plan of a buried town laid bare: streets, houses, canals, bridges
 
@@ -717,6 +885,10 @@ Level 4 of 6; made of: [Wholes](whole.md); goes into: [A world](world.md). [All 
 ## The houses of a place from its map, stood where the viewer goes
 
 `standPlaceTown` of `rendering/towns/place-town.js`: [its smallest example](rendering-towns.md#the-houses-of-a-place-from-its-map-stood-where-the-viewer-goes).
+
+## The inside of a tent, to walk into
+
+`createRoomTent` of `geometry/rooms/room-tent.js`: [its smallest example](geometry-rooms.md#the-inside-of-a-tent-to-walk-into).
 
 ## The lanes of a town's streets, and which leads into which
 
@@ -740,7 +912,7 @@ Level 4 of 6; made of: [Wholes](whole.md); goes into: [A world](world.md). [All 
 
 ## The lush, the parched and the shaded reaches of open country in the ground's own colours
 
-`colourOpenCountry` of `geometry/land/open-country-colour.js`: [its smallest example](geometry-land.md#the-lush-the-parched-and-the-shaded-reaches-of-open-country-in-the-grounds-own-colours).
+`colourOpenCountry` of `geometry/land/open-country-colour.js`: [its smallest example](geometry-land-m-r.md#the-lush-the-parched-and-the-shaded-reaches-of-open-country-in-the-grounds-own-colours).
 
 ## The materials of buildings one walks into, lit by their windows and lamps
 
@@ -812,7 +984,7 @@ Level 4 of 6; made of: [Wholes](whole.md); goes into: [A world](world.md). [All 
 
 ## Thousands of planned plants or stones turned into instanced batches, leaning and tinted
 
-`copiesInCells` of `geometry/land/cover-copies.js`: [its smallest example](geometry-land.md#thousands-of-planned-plants-or-stones-turned-into-instanced-batches-leaning-and-tinted).
+`copiesInCells` of `geometry/land/cover-copies.js`: [its smallest example](geometry-land-a-f.md#thousands-of-planned-plants-or-stones-turned-into-instanced-batches-leaning-and-tinted).
 
 ## Tiers of benches round a floor, for a council, a lecture or a play
 
@@ -852,7 +1024,7 @@ Level 4 of 6; made of: [Wholes](whole.md); goes into: [A world](world.md). [All 
 
 ## Water spouting out of a cracked dam, a leaking wall, a spout or a burst pipe
 
-`waterJetArrays` of `geometry/land/water-jet.js`: [its smallest example](geometry-land.md#water-spouting-out-of-a-cracked-dam-a-leaking-wall-a-spout-or-a-burst-pipe).
+`waterJetArrays` of `geometry/land/water-jet.js`: [its smallest example](geometry-land-s-z.md#water-spouting-out-of-a-cracked-dam-a-leaking-wall-a-spout-or-a-burst-pipe).
 
 ## Where a place of the data stands, and where one arrives at it
 
@@ -860,7 +1032,7 @@ Level 4 of 6; made of: [Wholes](whole.md); goes into: [A world](world.md). [All 
 
 ## Where cliffs of layered rock stand on a land, and their shape
 
-`createStrataField` of `geometry/land/strata-field.js`: [its smallest example](geometry-land.md#where-cliffs-of-layered-rock-stand-on-a-land-and-their-shape).
+`createStrataField` of `geometry/land/strata-field.js`: [its smallest example](geometry-land-s-z.md#where-cliffs-of-layered-rock-stand-on-a-land-and-their-shape).
 
 ## Wild country to the horizon at the price of one small map
 
@@ -872,7 +1044,7 @@ Level 4 of 6; made of: [Wholes](whole.md); goes into: [A world](world.md). [All 
 
 ## Woods and patches of lush or parched grass that follow my hills and streams
 
-`layOpenCountry` of `geometry/land/open-country.js`: [its smallest example](geometry-land.md#woods-and-patches-of-lush-or-parched-grass-that-follow-my-hills-and-streams).
+`layOpenCountry` of `geometry/land/open-country.js`: [its smallest example](geometry-land-m-r.md#woods-and-patches-of-lush-or-parched-grass-that-follow-my-hills-and-streams).
 
 ## Woods, farms or ice that run on past the edge of a land's map to the haze
 
