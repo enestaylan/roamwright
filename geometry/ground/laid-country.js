@@ -97,8 +97,8 @@ function roundOf({ size, cell = 16, fine, base, areas = [], ways = [], kerbs = [
  * @param {{ size: number, cell?: number, base?: object, areas?: object[], ways?: object[], fine?: number, hem?: number, isDrawn?: boolean, later?: number }} [o.round] The country round it, `ways` the
  *   areas of its roads (`line`, `width`) and of its yards and courts (`points`), which are laid in squares of `fine` metres, as finely as the land itself unless given; not drawn (`isDrawn: false`)
  *   where something else lies on it, as a city to the horizon does. What lies wholly farther than `later` metres from the origin is built when all else lies.
- * @returns {{ heightAt: Function, surfaceAt: Function, areaAt: Function, worked: Function, solids: object[], pools: object[], half: number, whole: number, tiles: object[],
- *   first: number, buildTile: (index: number) => import('../builder/city-surface.js').CityFaces }} `worked` is the bare land with what is graded, `half` and `whole` how far the land and
+ * @returns {{ heightAt: Function, bareAt: Function, surfaceAt: Function, areaAt: Function, worked: Function, solids: object[], pools: object[], half: number, whole: number, tiles: object[],
+ *   first: number, buildTile: (index: number) => import('../builder/city-surface.js').CityFaces }} `bareAt` omits raised rims, `worked` has only grades, `half` and `whole` how far the land and
  *   the country go from the origin at most; `tiles` the squares they are built in, the land's own first and the nearest to the origin first of each; the `first` of
  *   them are all but those `round.later` puts off.
  */
@@ -207,31 +207,19 @@ export function landJobs(options) {
  * @param {number} [workers] For how many workers the work is shared out; all but one of the pool's unless given.
  * @param {boolean} [isLater=false] Whether the tiles are meant that `round.later` puts off, and not the others: these go to one worker after another, for by then others wait for the
  *   workers too.
- * @returns {{ of: number, isLater: boolean, takeLast: () => number | null, listen: (hear: (share: number, built: object[] | null) => void) => void }} `takeLast` takes the last share that no
- *   worker has yet; `listen` hears of each that one has built, null where it could not.
+ * @returns {{ of: number, isLater: boolean, first: object[], ask: () => object | null, takeLast: () => number | null }} The first orders, a way to order
+ *   another, and a way for the page to take an unclaimed share from the other end.
  */
 export function beginLandTiles(pool, workers = Math.max(1, (pool.mostWorkers?.() ?? 7) - 1), isLater = false) {
-  const of = workers * SHARES,
-    came = [];
-  let [next, end, hears] = [0, of, null];
-  const tell = (share, built) => (hears ? hears(share, built) : came.push([share, built]));
-  function give() {
-    if (next >= end) return;
+  const of = workers * SHARES;
+  let next = 0,
+    end = of;
+  function ask() {
+    if (next >= end) return null;
     const share = next++;
-    pool.run(TILES, { share, of, isLater }).then(
-      built => (give(), tell(share, built)),
-      () => (give(), tell(share, null)),
-    );
+    return { share, tiles: pool.run(TILES, { share, of, isLater }).catch(() => null) };
   }
-  for (let k = isLater ? 1 : workers; k > 0; k--) give();
-  return {
-    ...{ of, isLater },
-    takeLast: () => (next < end ? --end : null),
-    listen(hear) {
-      hears = hear;
-      for (const each of came.splice(0)) hear(...each);
-    },
-  };
+  return { of, isLater, first: Array.from({ length: isLater ? 1 : workers }, ask), ask, takeLast: () => (next < end ? --end : null) };
 }
 
 /**
@@ -252,17 +240,19 @@ export async function takeLandTiles(work, take, country, breathe = async () => {
       await breathe();
     }
   }
-  let missing = of;
-  await new Promise((keep, refuse) => {
-    const come = () => --missing || keep();
-    work.listen((share, built) => {
-      if (!built) return buildHere(share).then(come, refuse);
-      built.forEach(take);
-      come();
-    });
-    // while the first ones are waited for the page has nothing else to do
-    (async () => {
-      for (let share; !isLater && (share = work.takeLast()) !== null; come()) await buildHere(share);
-    })().catch(refuse);
-  });
+  // Keep each delivery in the promise we await. An error while accepting a tile must reject the load too.
+  async function accept(order) {
+    while (order) {
+      const { share, tiles } = order,
+        built = await tiles;
+      order = work.ask();
+      if (built) built.forEach(take);
+      else await buildHere(share);
+    }
+  }
+  async function help() {
+    if (isLater) return;
+    for (let share; (share = work.takeLast()) !== null; ) await buildHere(share);
+  }
+  await Promise.all([...work.first.map(accept), help()]);
 }

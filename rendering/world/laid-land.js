@@ -56,10 +56,10 @@ const BOUND = 0.445; // of the side: how far from the middle one gets
  * @param {object} [o.water] Changes to the pools' water (`createBasinWater`).
  * @param {object | null} [o.builders] A pool whose workers do `landJobs` of these same options: a large land then stands in a share of the time. The page builds the tiles itself unless given.
  * @param {() => Promise<void>} [o.breathe] Waited for between two tiles of the ground, so that the page goes on.
- * @returns {Promise<{ mesh: THREE.Group, groundAt: Function, surfaceAt: Function, areaAt: Function, solids: object[], strikes: object[], seaLevel: number | null,
+ * @returns {Promise<{ mesh: THREE.Group, groundAt: Function, bareAt: Function, map: object, surfaceAt: Function, areaAt: Function, solids: object[], strikes: object[], seaLevel: number | null,
  *   size: number, bound: number, roads: object[], uniforms: object, water: object, pools: object[], farther: Promise<void>, update: (elapsed: number, air?: object) => void, dispose: () => void }>} What `createWorldLand` gives, and
  *   `solids`, the steps' rails for `spaces.addSolids`; `strikes`, where the fountains fall, for their sound; `pools`, its basins as `basinArea` gives them, for `createBasinMirror`;
- *   `farther` when what `round.later` puts off lies too.
+ *   `bareAt` and `map.ground` sample the surface without raised rims for the relief and plants; `farther` when what `round.later` puts off lies too.
  */
 export async function createLaidLand({
   parent,
