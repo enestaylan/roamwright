@@ -269,8 +269,7 @@ export const displayShelves = definePart(
     ink: [0xf0ece0], // and of what is written on them
   },
   (into, own) => {
-    const { wide, high, deep, shelves, sides, goods, colors, tickets, cupboards, bays, metal, doors, edge, says, sign, ink, detail, seed } =
-        own,
+    const { wide, high, deep, shelves, sides, goods, colors, tickets, cupboards, bays, metal, edge, says, sign, ink, detail, seed } = own,
       uprights = bays ? Math.max(1, Math.round(wide / bays)) : 1,
       ways = sides === 2 ? [1, -1] : [1],
       foot = cupboards ?? 0.12,
