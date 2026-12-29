@@ -70,3 +70,24 @@ test('a tree on a terrace bars the trunk and leaves the walk under its crown ope
   const log = room.solid[1];
   assert.ok(Math.abs(log.x - 12) < 0.001 && Math.abs(log.hx - 2) < 0.001 && log.top === 0.45);
 });
+
+test('a wall telephone backs onto the wall and its receiver can hang down from the cord', () => {
+  const mounted = off => {
+    const room = startRoom('phone', { x: 0, z: 0 });
+    furnish(room, 'deskPhone', { wall: true, off, wide: 0.32, y: 1.3, yaw: -Math.PI / 2 });
+    const vertices = Object.values(room.B).flatMap(({ positions, count }) =>
+      Array.from({ length: count / 3 }, (_, i) => positions.slice(i * 3, i * 3 + 3)),
+    );
+    assert.ok(vertices.length > 0);
+    for (const [x, y, z] of vertices) {
+      assert.ok(x <= 1e-6 && x >= -0.27 && Math.abs(z) < 0.161 && y > 0.45 && y < 1.55, [x, y, z].join(', '));
+    }
+    assert.ok(vertices.some(([x]) => Math.abs(x) < 1e-6));
+    assert.ok(vertices.some(([x]) => x < -0.24));
+    assert.equal(room.solid.length, 0);
+    return Math.min(...vertices.map(([, y]) => y));
+  };
+  const rest = mounted(false);
+  assert.ok(rest > 0.82 && rest < 0.86);
+  assert.ok(mounted(true) < rest - 0.25);
+});
