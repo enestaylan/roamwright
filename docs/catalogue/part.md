@@ -464,7 +464,7 @@ beastSkull(into, { at: neck.at, long: 0.5, horns: 0.35 });
 
 ## A book, a laptop, a sandwich or a tray for whoever sits there
 
-`pastimeThing` of `geometry/people/pastime-things.js`. What people have in their hands and laps as they rest (motion/people/pastimes.js), as small light bodies of which a crowd has many: a book that lies open, a notebook with a pen, a laptop, a ring of bread, a paper cup, a meal on its tray, a bag set down on the ground. Each lies with its middle in the origin, its reader at -z.
+`pastimeThing` of `geometry/people/pastime-things.js`. What people have in their hands and laps as they rest (motion/people/pastimes.js), as small light bodies of which a crowd has many: a book that lies open, a notebook and a pen, a laptop, a ring of bread, a paper cup, a meal on its tray, a bag set down on the ground. Each lies with its middle in the origin, its reader at -z.
 
 ```js
 import * as THREE from 'three';
@@ -5084,6 +5084,8 @@ buildStop(faces, { long: 3, back: 'boards', roof: 'arched', poster: false, paint
 buildStop(faces, { long: 0 }); // a post with a plate
 ```
 
+**Shown by:** [bilkent/stops.js](../../examples/bilkent/stops.js).
+
 ## A shield, to lean, lie or hang by itself
 
 `shield` of `geometry/props/shield-parts.js`. A shield by itself, to lean on a wall, lie on a table or hang in a hall: a board, round, oblong or drawn out to a point, bent a little about the arm behind it, in one colour or in the fields of a device, with its rim, its boss and the grip and strap at its back.
@@ -8042,6 +8044,19 @@ scene.add(hair.mesh);
 ```
 
 **Gives back:** The mesh, in the measure and from the origin of `head`, to be added beside it (without one: metres, from the middle of the head at the height of its pupils); `scalpAt` how thick hair stands over a point of the engine's head (millimetres); `shadeScalp` tints the colours of a head (three linear numbers a point) where hair stands on it, so that no bare skin shows between the locks; `dispose` lets its arrays go. **Ends:** `dispose()`.
+
+## Hands that hold a book, a cup, a telephone, a ring of bread, a pen
+
+`fingersAbout` of `motion/people/pastime-grasps.js`. How a hand holds what somebody reads, drinks or eats: told once for a kind of thing, it says where the arm brings the hand for the thing to be in its place, where the thing hangs on a hand that carries it away, and how each finger lies: a book's cover on the fingers and the thumb on its page, a telephone in the palm, a cup in the fist, the fingers' ends on the keys. So hand and thing are never told apart, and never come apart.
+
+```js
+import { GRASPS, fingersAbout } from 'roamwright/motion/people/pastime-grasps.js';
+import { handOf } from 'roamwright/motion/people/figure-fingers.js';
+
+const pose = fingersAbout(handOf(), GRASPS.page, 0.4); // the hand at the edge of an open book
+```
+
+**Gives back:** The pose.
 
 ## Hands that open or close by themselves, a giant's or a statue's, many at one draw
 
@@ -11290,7 +11305,7 @@ import { defineKind } from 'roamwright/runtime/kinds/kinds.js';
 defineKind('tool', 'sledge', { title: 'Sledge', recipe: { ...TOOLS.hammer.recipe, head: { ...TOOLS.hammer.recipe.head, size: 1.6 } } });
 ```
 
-**Shown by:** [scenes-movement.js](../../examples/scenes-movement.js), [scenes-room.js](../../examples/scenes-room.js).
+**Shown by:** [bilkent/life/staff.js](../../examples/bilkent/life/staff.js), [scenes-movement.js](../../examples/scenes-movement.js).
 
 ## To walk many figures of my own skeleton, told how fast each goes and where in its stride it is
 

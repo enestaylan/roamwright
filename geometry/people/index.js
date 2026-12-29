@@ -99,6 +99,7 @@ export { lidShare } from './person-eyes.js';
 export { growPersonHair } from './person-hair.js';
 export { rootsOf } from './hair-shade.js';
 export { hullOutline, hullCollar, hullCollarReach } from './hull-collar.js';
+export { STAFF_LOOKS } from './looks-staff.js';
 export { STUDENT_LOOKS } from './looks-students.js';
 export { TODAY_TONES, wardrobeOf } from './peoples-today.js';
 export { HAIR_TODAY } from './hair-today.js';

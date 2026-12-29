@@ -65,7 +65,8 @@ test('whoever has something in their hands has it drawn, and every thing told of
     for (const at of PASTIMES) {
       restPose(body, rest, STILL);
       if (at === 'chat' || !poseHands(body, rest, at, STILL)) continue;
-      const thing = thingOf(body, rest, at, STILL);
+      const { thing, also } = thingOf(body, rest, at, STILL);
+      if (also) assert.ok(PASTIME_THINGS.includes(also.kind), `${at}: ${also.kind}`);
       if (thing) assert.ok(PASTIME_THINGS.includes(thing.kind), `${at}: ${thing.kind}`);
     }
   for (const kind of PASTIME_THINGS)
