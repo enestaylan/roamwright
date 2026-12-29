@@ -631,7 +631,7 @@ test('the east footway follows both kerb returns and meets the two side drives',
 
 test('the light road surface reaches the kerbs of the bays and the rounded island ends', () => {
   const pale = land.areaAt(46, -847).colour;
-  for (const z of [-370, -320, -275, -266, -253, -252, -206, -193, -181, -145]) {
+  for (const z of [-370, -320, -275, -269, -268.75, -268.5, -268.25, -268, -266, -253, -252, -206, -193, -181, -145]) {
     for (let i = -160; i <= 30; i++) {
       const x = i / 10;
       if (!isOnRoad(x, z)) continue;
