@@ -109,7 +109,7 @@ export const LABELS = {
   offer: { price: '12,75', ink: 0xffffff, ground: 0xc4261d, words: 'İNDİRİM' },
 };
 
-/** The tickets of a shelf. */
+/** Which prices hang along a shelf, one after another: a red offer among the plain ones. */
 export const TICKETS = ['p1', 'p3', 'p2', 'p5', 'offer', 'p4', 'p1'];
 
 const on = (form, wide, high, deep, labels, more) => ({ form, wide, high, deep, labels, ...more });

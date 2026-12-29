@@ -83,19 +83,22 @@ const people = {
 };
 ```
 
-| Word      | What it is                                                                                                                                | If left out           |
-| --------- | ----------------------------------------------------------------------------------------------------------------------------------------- | --------------------- |
-| `storey`  | the storey, 0 the ground floor                                                                                                            | 0                     |
-| `room`    | the room's name in the plan                                                                                                               | needed but for `pass` |
-| `does`    | a word of `INDOORS` (`lecture`, `exam`, `study`, `work`, `meet`, `eat`, `wait`), weights of your own (`{ read: 3, phone: 1 }`), or `pass` | needed                |
-| `share`   | the share of the seats that is taken; or `many`, how many people                                                                          | 0.5                   |
-| `minutes` | how long one stays, `[from, to]`                                                                                                          | that of `does`        |
-| `hours`   | how full it is by the hour, `[[hour, share], ...]`                                                                                        | always                |
-| `seats`   | only on these things, by their names (`['swivelChair']`)                                                                                  | on any                |
+| Word      | What it is                                                                                                                                        | If left out           |
+| --------- | ------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------- |
+| `storey`  | the storey, 0 the ground floor                                                                                                                    | 0                     |
+| `room`    | the room's name in the plan                                                                                                                       | needed but for `pass` |
+| `does`    | a word of `INDOORS` (`lecture`, `exam`, `study`, `work`, `meet`, `eat`, `wait`, `shop`), weights of your own (`{ read: 3, phone: 1 }`), or `pass` | needed                |
+| `share`   | the share of the seats that is taken; or `many`, how many people                                                                                  | 0.5                   |
+| `minutes` | how long one stays, `[from, to]`                                                                                                                  | that of `does`        |
+| `hours`   | how full it is by the hour, `[[hour, share], ...]`                                                                                                | always                |
+| `seats`   | only on these things, by their names (`['swivelChair']`)                                                                                          | on any                |
+| `ways`    | the ways through the room, lines of `[x, z]` in the plan: the aisles of a market; `[]` where another row's ways lead through it                   | from door to door     |
 
 `premises.update(seconds, people.movers.flatMap(({ bodies }) => bodies))` lets the doors open before them.
 
 Those who come together sit together, across a table or side by side, and as many come alone, in twos and in threes as the room has places for. At a table one sits as near as the table needs: on a deep armchair one comes forward to eat, for each seat says how far off the edge of its table is (`edge`, `geometry/premises/room-fittings.js`).
+
+In a shop one stands before what it holds: `{ room: 'market', does: 'shop', share: 0.1, ways: [...] }`. Each thing with `stands` (shelves, counters, chests, tills) has places before it, wherever nothing is in the way. A party takes a trolley or a basket, or neither, goes from shelf to shelf, waits its turn at a till, pays and leaves with a bag; where a room has no till it only looks round. `staffOf(things)` (`geometry/rooms/stands.js`) finds those behind the counters and at the tills, as the `staff` of a house; a thing told `unmanned: true` has nobody.
 
 A large house takes some tenths of a second to read. Let a worker do it: `houseJobs` of the houses is a job among those of your worker, and `createHousePeople` (`motion/towns/house-people.js`) holds the figures until it comes, so that the page opens no later for them. `housePosts` of the same houses has those behind their counters. People whose places come later from anywhere else are `createLatePeople` (`motion/towns/late-people.js`).
 
@@ -135,7 +138,9 @@ const { rooms, shops } = shopArcade({
 const plan = { name: 'Arcade', outline: [[0, 0], [0, 24], [48, 24], [48, 0]], storeys: [{ height: 6, rooms }] };
 ```
 
-A shop that says no `wide` shares what the others leave. `walk.dress` changes the rule (`ARCADE`), or leaves it out with `null`; `shops` tells where each front is, for people and for signs. `rooms` may be one part of a larger cut.
+A shop that says no `wide` shares what the others leave. `walk.dress` changes the rule (`ARCADE`), or leaves it out with `null`; `shops` tells where each front is, for people and for signs. `rooms` may be one part of a larger cut, or `rows` has the walk and each row by itself, for a storey cut otherwise.
+
+A hall that is very large is cut into open parts, so that only what is near and in sight is drawn: `openHall({ name: 'market', x: [48, 80], z: [30], things, columns, ...words })` (`geometry/premises/open-hall.js`) tells it once, with everything by its place in the plan, and gives `rooms` for the storey and the `names` of its parts.
 
 ## Closed houses
 

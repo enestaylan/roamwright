@@ -324,6 +324,7 @@ export default {
 export const labels = LABELS;
 
 const eye = 1.65;
+/** Where to stand for a look at each part of the house, for its page (`building.html?name=center`). */
 export const views = [
   { name: 'tills', eye: [73, eye, 66], look: [66, 1.2, 50] },
   { name: 'market', eye: [34, eye, 62], look: [38, 1.4, 30] },
