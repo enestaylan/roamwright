@@ -6,7 +6,7 @@
  */
 
 import { dim } from '../../math/numbers/color.js';
-import { CITY_WALL } from './fort-parts.js';
+import { CITY_WALL, COURSE_LAP, LAP, SUNK } from './fort-parts.js';
 
 /**
  * Build a low enclosure with coping that follows the ground and towers flanking its gate. A town may build a gate's leaves and
@@ -46,8 +46,8 @@ export function enclosureSide(kit, { start, end, color, gate, wallSolid, doorLea
         v = start[1] + uv * along;
       const foot = kit.Y(u, v) - 0.65,
         top = foot + 0.65 + kit.p.lowWall;
-      kit.stone.box(u, foot, -v, width + 0.03, top - foot, 1.05, dim(color, 0.93 + (i % 4) * 0.024), turn);
-      kit.stone.box(u, top - 0.12, -v, width + 0.02, 0.12, 1.17, dim(color, 1.04), turn);
+      kit.stone.box(u, foot, -v, width + LAP, top - foot - SUNK, 1.05, dim(color, 0.93 + (i % 4) * 0.024), turn);
+      kit.stone.box(u, top - 0.12, -v, width + COURSE_LAP, 0.12, 1.17, dim(color, 1.04), turn);
       wallSolid(kit, u, v, width / 2, 0.53, turn);
     }
   }

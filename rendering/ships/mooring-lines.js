@@ -17,6 +17,7 @@
 import { Vector3 } from 'three';
 import { createTiedRope } from '../people/tied-rope.js';
 import { C } from '../../geometry/builder/primitives.js';
+import { isInReach } from '../../math/numbers/kept-in-reach.js';
 
 /**
  * @param {import('three').Object3D} parent What they are drawn in.
@@ -45,10 +46,11 @@ export function createMooringLines(
     return { rope, aboard: new Vector3(...to), end };
   });
   const [x, , z] = leads[0]?.from ?? [0, 0, 0];
+  let near = false;
   return {
     ropes: lines.map(line => line.rope),
     update(matrix, eye) {
-      const near = (eye.x - x) ** 2 + (eye.z - z) ** 2 < seen * seen;
+      near = isInReach(near, Math.hypot(eye.x - x, eye.z - z), seen);
       for (let i = 0; i < lines.length; i++) {
         const { rope, aboard, end } = lines[i];
         rope.visible = near;

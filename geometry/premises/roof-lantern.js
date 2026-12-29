@@ -94,7 +94,10 @@ export function buildLanternShaft(faces, panes, lantern, ceiling) {
   const { outline, edge, tip, lining, middle } = lantern;
   faces.use(SURFACE.paint, C(lining), 0.04, 0);
   upright(faces, outline, [ceiling, edge], true);
-  layBars(faces, lantern);
+  // the roof has the same bars: the room's are a little thinner and hang a little under them, so that each is seen from its own side
+  const { bar } = lantern,
+    under = bar * 0.3;
+  layBars(faces, { ...lantern, bar: bar * 0.9, edge: edge - under, tip: tip - under });
   for (const looks of [1, -1]) layPanes(panes, lantern, looks);
   const [w, h] = [0, 1].map(axis => Math.max(...outline.map(point => point[axis])) - Math.min(...outline.map(point => point[axis])));
   return { x: middle[0], y: Math.min(tip, edge), z: middle[1], w: w * 0.9, h: h * 0.9, nx: 0, ny: -1, nz: 0, weight: WEIGHT };
