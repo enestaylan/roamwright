@@ -10,6 +10,7 @@ const OLD = {
 /** Both banks of the river with the footbridge between: for `openTitle`, which draws `backdrop` behind the words. */
 export const TITLE = {
   name: 'A town',
+  icon: 'houses',
   over: 'A walk through',
   sub: 'Old streets, a river and an afternoon that turns to evening',
   theme: { accent: '#9a4a32' },

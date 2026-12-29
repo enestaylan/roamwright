@@ -83,7 +83,7 @@ const terrazzo = { floor: { surface: 'granite', colour: 0xc4b698, wear: 0.15 } }
 const WOODEN = { top: { color: OAK } },
   LECTURE = [
     { thing: 'tubeTable', told: { wide: 1.8, deep: 0.5, ...WOODEN }, along: [0.5, 0.7], rows: [4, 6], beside: 0.3, aisle: 0.85, seats: ['shellChair', { shell: 0x34506b }], sides: 1, many: 3 }, // prettier-ignore
-    { thing: 'whiteboard', against: 'back', along: 0.6, off: 0, up: 0.9 },
+    { thing: 'whiteboard', against: 'back', anyway: true, along: 0.6, off: 0, up: 0.9 },
     { thing: 'officeDesk', against: 'back', along: 0.8, off: 0.9 },
     { thing: 'rollScreen', against: 'back', along: 0.14, off: 0 },
   ],

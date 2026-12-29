@@ -3,7 +3,7 @@
  * (`kinds.js`, `peoples.js`); all that is built of it is the engine's.
  * @module
  */
-import { BARE_PAGE, createWorld } from 'roamwright';
+import { createWorld } from 'roamwright';
 import { planQuarter } from 'roamwright/geometry/towns/city-quarter.js';
 import { skylineHouses } from 'roamwright/geometry/towns/city-skyline.js';
 import { quarterLand } from 'roamwright/geometry/towns/quarter-land.js';
@@ -14,15 +14,12 @@ import { awakeAt } from 'roamwright/rendering/towns/city-glass.js';
 import { standCityQuarter } from 'roamwright/rendering/towns/city-in-world.js';
 import { createCityMaterial } from 'roamwright/rendering/towns/city-material.js';
 import { createCityRiver } from 'roamwright/rendering/towns/city-river.js';
-import { createStreetLife } from 'roamwright/rendering/towns/street-life.js';
-import { paintStreetPeople } from 'roamwright/rendering/towns/street-people.js';
-import { createCityTraffic } from 'roamwright/rendering/vehicles/city-traffic.js';
+import { fillCityStreets } from 'roamwright/rendering/vehicles/city-streets.js';
 import { metWith } from './peoples.js';
 import { FERRY, RIVER, SEED, STAIRS, landmarks, places, views } from './place.js';
 import './kinds.js';
 
 const quarter = planQuarter({ seed: SEED, landmarks, stands: roundStops }),
-  { plan, heightAt, fittings } = quarter,
   beyond = skylineHouses({ seed: SEED, bounds: quarterLand({ quarter }).bounds, wide: RIVER.wide }),
   land = quarterLand({ quarter, river: RIVER, beyond }),
   bridge = quarter.landmarks.at(-1),
@@ -54,33 +51,15 @@ function letRiverRun({ renderer, scene, camera, worldGroup: group }, uniforms) {
 }
 
 // What drives and who walks: made on the workers, and brought in once the town has been seen.
-function fillStreets(world, { uniforms, glassUniforms }) {
-  const { worldGroup: group, renderer, scene, camera, workers: pool, sky, seed } = world,
-    drawn = { group, renderer, scene, camera, uniforms, pool, seed },
-    traffic = createCityTraffic({ ...drawn, quarter, glassUniforms, count: 84 });
-  let life = null;
-  Promise.all([traffic.ready, paintStreetPeople(pool)]).then(() => {
-    life = createStreetLife({
-      ...{ ...drawn, plan, heightAt, items: fittings.items, sun: sky.sun },
-      ...{ signals: traffic.signals, traffic: traffic.traffic, poseOf: traffic.poseOf },
-      ...{
-        count: 640,
-        city: 'american',
-        season: 'cool',
-        people: metWith(asked.get('meet')),
-        away: 0.12,
-        umbrellas: 0.9,
-        getWind: () => sky.wind.wind,
-        getRain: () => sky.env.rain,
-      },
-    });
-    traffic.walkers.on = life.walkers.on;
+const fillStreets = (world, city) =>
+  fillCityStreets({
+    ...{ world, city, quarter },
+    traffic: { count: 84 },
+    people: {
+      ...{ count: 640, city: 'american', season: 'cool', people: metWith(asked.get('meet')), away: 0.12, umbrellas: 0.9 },
+      getRain: () => world.sky.env.rain,
+    },
   });
-  return (dt, night) => {
-    const seconds = traffic.update(dt, night);
-    return life?.update(dt, seconds, night) ?? false;
-  };
-}
 
 function build(world) {
   const city = standCityQuarter({
@@ -96,9 +75,9 @@ function build(world) {
     seconds += dt;
     const stands = city.update();
     runRiver(dt, seconds, city.air.water);
-    const isFilled = streets?.(dt, city.air.isDark()) ?? false;
+    const isFilled = streets?.update(dt) ?? false;
     streets ??= fillStreets(world, city);
-    world.canvas.dataset.settled = String(stands && isFilled);
+    world.tellRaised({ 'Raising the houses': stands ? 1 : city.raised(), 'Calling the people': isFilled ? 1 : streets.raised() });
   };
 }
 
@@ -109,7 +88,7 @@ function turnRain() {
 }
 
 const world = (window.world = await createWorld({
-  ...BARE_PAGE,
+  tells: true,
   ...{ name: 'A town', seed: SEED, places, views, build },
   onFrame: dt => frame(dt),
   keys: [['R', 'rain', turnRain]],

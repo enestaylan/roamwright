@@ -7,7 +7,7 @@
  * @module
  */
 import { CREASED, KIND, PLAIN, TAG_STEPS } from '../../geometry/bodies/garment-tags.js';
-import { IRONED, PART, SEWN } from '../../geometry/people/sewn-lines.js';
+import { IRONED, LAPS, PART, SEWN } from '../../geometry/people/sewn-lines.js';
 
 const CUFF = 62; // how deep a shirt's cuff is, millimetres
 const float = value => value.toFixed(4);
@@ -43,6 +43,22 @@ bool sewnHas(float bit) { return mod(floor(vCut.x / bit), 2.0) > 0.5; }
 float ridge(float at, float half_) { float wide = max(half_, gPixel * 0.75); return exp(-(at * at) / (wide * wide)) * half_ / wide; }
 // A row of stitches: beside a line, 3 mm long and a millimetre apart.
 float stitched(float off, float along) { return ridge(off, 0.55) * smoothstep(0.1, 0.3, abs(fract(along * 0.25) - 0.5) * 2.0); }
+// How high the folds of an ironed shirt stand that come of how it is worn, millimetres: from the armpit over the breast, on the sleeve at the elbow and above the cuff, and
+// the slack over the belt. "uneven" is a slow noise, 0 to 1, that keeps them from running alike.
+float wornFolds(float part, float across, float along, float ahead, vec2 uneven) {
+  if (part == ${float(PART.sleeve)}) {
+    // at the elbow they run round the arm and lean; over the cuff its fullness is gathered in short ones that run down
+    float elbow = exp(-pow((along - 325.0) / 62.0, 2.0)) * (0.35 + 0.65 * ahead), cuff = smoothstep(455.0, 515.0, along) * smoothstep(548.0, 530.0, along);
+    return elbow * (2.6 * pow(0.5 + 0.5 * sin((along + 0.55 * across) * 0.17 + 7.0 * uneven.x), 3.0) + 1.3 * pow(0.5 + 0.5 * sin((along - 0.8 * across) * 0.23 + 9.0 * uneven.y), 4.0))
+      + cuff * 1.5 * pow(0.5 + 0.5 * sin(across * 0.3 + 6.0 * uneven.y), 2.0);
+  }
+  vec2 pit = vec2(abs(across) - 168.0, along - 1285.0);
+  float far = length(pit), way = atan(pit.y, -pit.x);
+  // they fan out of the armpit, flat over the breast and steeper toward the flank
+  float fan = smoothstep(18.0, 48.0, far) * smoothstep(165.0, 60.0, far) * smoothstep(0.75, 0.2, way) * smoothstep(-1.5, -1.0, way),
+    slack = exp(-pow((along - 1010.0) / 48.0, 2.0)) * (0.35 + 0.65 * smoothstep(40.0, 120.0, abs(across)));
+  return fan * 2.6 * pow(0.5 + 0.5 * sin(way * 6.5 + 4.0 * uneven.x + 0.008 * far), 2.0) + slack * 2.8 * pow(0.5 + 0.5 * sin((along + 0.16 * abs(across)) * 0.105 + 8.0 * uneven.y), 2.0);
+}
 // The outline of a box: how far a point is from it, millimetres, less than 0 inside.
 float boxed(vec2 at, vec2 half_) { vec2 d = abs(at) - half_; return length(max(d, 0.0)) + min(max(d.x, d.y), 0.0); }`;
 
@@ -77,8 +93,8 @@ const COLOUR = /* glsl */ `
       vec2 long_ = vec2(0.0021, 0.0005);
       rumple = mix(texture2D(uCrumple, lies.zy * long_), texture2D(uCrumple, lies.xy * long_), ahead);
       fine = vec4(0.0);
-      bent *= part == ${float(PART.sleeve)} ? 0.3 : 0.1;
-      hung *= 0.6;
+      bent *= part == ${float(PART.sleeve)} ? 0.6 : 0.1;
+      hung *= 1.25;
     }
     float folds = bent * rumple.r + hung * rumple.g;
     // at the armhole a sleeve's numbers meet the trunk's, and mean nothing between the two: what is drawn by them ends short of it
@@ -86,6 +102,10 @@ const COLOUR = /* glsl */ `
     float sleeved = part < 2.5 ? (spans ? 0.0 : smoothstep(12.0, 34.0, abs(vSewn.y))) : 1.0;
     float sewnFlat = sleeved * (part < 3.5 ? smoothstep(2.0, 22.0, abs(side)) : 1.0); // cloth is held flat by its seams
     gClothHeight = crease * sewnFlat * (4.2 * folds + 0.12 * (fine.r + fine.g));
+    if (vCut.z >= ${float(IRONED)} && part < 2.5 && sewnHas(${float(SEWN.buttoned)})) {
+      vec2 slow = mix(texture2D(uCrumple, lies.zy * 0.0016 + 0.17), texture2D(uCrumple, lies.xy * 0.0016 + 0.17), ahead).rg;
+      gClothHeight += (1.0 - smoothstep(4.0, 11.0, size)) * sleeved * wornFolds(part, across, along, smoothstep(-20.0, 25.0, lies.z), slow) + 0.5 * sleeved * rumple.b;
+    }
     diffuseColor.rgb *= (0.92 + 0.16 * rumple.b) * (1.0 - 0.16 * bent * (1.0 - smoothstep(0.0, 0.3, folds)));
     float near_ = 1.0 - smoothstep(1.2, 4.5, size);
     if (near_ > 0.0 && part > 0.5) {
@@ -93,7 +113,16 @@ const COLOUR = /* glsl */ `
       bool denim = stuff == ${KIND.denim}, knit = stuff == ${KIND.knit}, jeans = sewnHas(${float(SEWN.jeans)});
       // a hem is turned in and sewn down
       float hem = mod(vCut.z, ${float(IRONED)});
-      if (hem > 0.5 && !sewnHas(${float(SEWN.ribbed)})) {
+      // a shirt's strip of buttonholes, which runs on up the one side of its opening
+      float above = along - mod(vCut.w, ${float(LAPS)}) * 10.0, beside = edge; // over the hem, and in from the strip's edge
+      bool lapped = part == ${float(PART.trunk)} && sewnHas(${float(SEWN.buttoned)}) && vCut.w >= ${float(LAPS)} && lies.z > 0.0;
+      if (lapped && above < 60.0 && abs(across) < 110.0) {
+        // near the hem a point's one distance is to whichever is nearer: there the strip is told by the way across, and the hem by its height
+        beside = 16.0 - across;
+        edge = above;
+      }
+      bool strip = lapped && !spans && above > hem && beside < 60.0 && across < 17.0 && across > -90.0;
+      if (hem > 0.5 && !sewnHas(${float(SEWN.ribbed)}) && !strip && !(lapped && above > 60.0 && (edge < 0.0 || (across > 16.0 && across < 64.0)))) {
         float off = edge - hem;
         tall += 0.5 * smoothstep(1.2, -1.2, off);
         dark += 0.22 * ridge(off, 1.2);
@@ -113,7 +142,13 @@ const COLOUR = /* glsl */ `
       }
       if (part == ${float(PART.trunk)} && !spans) {
         float low = vCut.w * 10.0;
-        if (sewnHas(${float(SEWN.buttoned)}) && abs(across) < 60.0) {
+        if (strip) {
+          tall += 1.1 * smoothstep(0.0, 1.2, beside) - 1.1 * smoothstep(32.0, 33.5, beside);
+          dark += 0.12 * ridge(beside - 33.0, 1.0);
+          thread += stitched(beside - 4.5, along) + stitched(beside - 28.5, along);
+        }
+        if (vCut.w >= ${float(LAPS)}) dark += lapped && above > hem && beside < 0.0 && across < 26.0 ? 0.6 * smoothstep(-4.5, 0.0, beside) : 0.0;
+        else if (sewnHas(${float(SEWN.buttoned)}) && abs(across) < 60.0) {
           tall += 0.5 * smoothstep(17.0, 15.5, abs(across));
           dark += 0.5 * ridge(across - 16.5, 0.8) + 0.12 * ridge(across + 16.5, 1.0);
           thread += stitched(abs(across) - 12.0, along);
@@ -132,8 +167,8 @@ const COLOUR = /* glsl */ `
         }
         if (sewnHas(${float(SEWN.pockets)}) && sewnHas(${float(SEWN.buttoned)}) && vLiesOut.z > -0.2) {
           // a shirt's one pocket, a patch on the left breast that ends in a blunt point
-          vec2 at = vec2(across + 88.0, along - 1262.0);
-          float patch_ = max(boxed(at, vec2(56.0, 66.0)), (abs(at.x) * 0.36 - at.y - 64.0) * 0.94);
+          vec2 at = vec2(across + 80.0, along - 1262.0);
+          float patch_ = max(boxed(at, vec2(51.0, 66.0)), (abs(at.x) * 0.36 - at.y - 64.0) * 0.94);
           tall += 0.9 * smoothstep(1.0, -1.0, patch_);
           dark += 0.3 * ridge(patch_, 1.2) + 0.2 * ridge(at.y - 45.0, 0.9) * step(patch_, 0.0);
           thread += stitched(patch_ + 4.0, along + across);

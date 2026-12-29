@@ -9,19 +9,29 @@
  *   boats: [
  *     { form: 'fishing', x: 0, z: 4, yaw: 1.57 },
  *     { form: 'dinghy', x: 6, z: 3.4, yaw: 1.5, colours: { hull: 0x2f6a5a }, line: [6, 1.4, 1] }, // made fast to a post on the quay
+ *     // one that sells from her deck, under strings of bulbs
+ *     {
+ *       ...{ form: { ...WORK_BOATS.launch, house: undefined, awning: undefined, deck: 0.7 }, x: 24, z: 6, yaw: 1.57 },
+ *       aboard: [{ form: { base: 'grill', wheels: { count: 0 }, clear: 0, name: 'FISH' }, y: 0.7, turn: Math.PI / 2 }],
+ *       strings: [{ from: [0, 3.4, -5], to: [0, 3.4, 5], posts: 2.7 }],
+ *     },
  *     ...boatsAlong([[10, 4], [60, 9]], { out: 2.4, forms: ['fishing', 'fishing', 'launch'], every: 13, seed: 3 }),
  *   ],
  * });
  * boats.update(seconds); // each frame
+ * boats.smoke; // [[x, y, z]]: over whose grills it rises, for `createSteam`
  * ```
  *
  * @level whole
  * @need boats moored along a quay, rocked by the water
+ * @need a boat that sells fish, fruit or flowers from her deck, lit by night
  * @module
  */
 
 import { CityFaces, SURFACE } from '../../geometry/builder/city-surface.js';
 import { C } from '../../geometry/builder/primitives.js';
+import { buildGarland } from '../../geometry/towns/street-garlands.js';
+import { buildStreetCart } from '../../geometry/towns/street-cart.js';
 import { WORK_BOATS, layWorkBoat } from '../../geometry/vehicles/work-boat.js';
 import { createHash } from '../../math/numbers/random.js';
 import { createCityMaterial } from '../towns/city-material.js';
@@ -40,6 +50,9 @@ const ROCKS = { roll: 0.045, pitch: 0.014, lift: 0.055, sway: 0.12 }, // radians
  * @property {object} [colours] Hers, over the form's. @property {number} [awning] And her awning's.
  * @property {number} [seed] What decides what lies about in her, and when she rocks.
  * @property {number[]} [line] `[x, y, z]` of the post she is made fast to.
+ * @property {{ form: string | object, x?: number, y?: number, z?: number, turn?: number }[]} [aboard] What is sold from her deck: carts, stalls and counters as `buildStreetCart` takes them,
+ *   about her middle, her bow to +z and the water at y = 0.
+ * @property {import('../../geometry/towns/street-garlands.js').Garland[]} [strings] Strings of bulbs, pennants or ropes over her, told so too.
  */
 
 /**
@@ -101,17 +114,20 @@ export function boatsAlong(line, { out, forms, every = 12, taken = 0.8, paints =
  * @param {number} [o.level=0] The water's height, metres.
  * @param {THREE.Material} [o.material] What they are drawn with, the town's own if not given.
  * @param {(faces: CityFaces, boat: MooredBoat) => void} [o.lay] Builds one about the origin, her bow to +z and the water at y = 0, where it is no work boat.
- * @returns {{ meshes: THREE.Mesh[], update: (seconds: number, eye?: THREE.Vector3, wind?: number) => void }} `update`, once a frame: the clock, the place one looks from,
- *   beyond 700 metres of which none is drawn, and how much it blows, 1 for a usual day.
+ * @returns {{ meshes: THREE.Mesh[], smoke: number[][], update: (seconds: number, eye?: THREE.Vector3, wind?: number) => void }} `update`, once a frame: the clock, the place one looks from,
+ *   beyond 700 metres of which none is drawn, and how much it blows, 1 for a usual day. `smoke`: where it rises from what is fried aboard, `[x, y, z]`.
  */
 export function createMooredBoats({ group, uniforms, boats, level = 0, material = createCityMaterial(uniforms), lay = layBoat }) {
   const ropes = new CityFaces(),
+    smoke = [],
     rows = boats.map((boat, i) => {
       const faces = new CityFaces(),
         form = typeof boat.form === 'string' ? WORK_BOATS[boat.form] : boat.form,
         { length = 8 } = form ?? {};
       faces.place({ x: 0, y: 0, z: 0, ax: 0, az: 1, nx: -1, nz: 0 });
       lay(faces, boat);
+      const [cos, sin] = [Math.cos(boat.yaw), Math.sin(boat.yaw)];
+      for (const [x, y, z] of fitOut(faces, boat, i)) smoke.push([boat.x + x * cos + z * sin, level + y, boat.z + z * cos - x * sin]);
       const mesh = cityMesh(faces, material);
       mesh.position.set(boat.x, level, boat.z);
       mesh.rotation.order = 'YXZ';
@@ -123,6 +139,7 @@ export function createMooredBoats({ group, uniforms, boats, level = 0, material 
   if (ropes.faces) group.add(cityMesh(ropes, material));
   return {
     meshes: rows.map(({ mesh }) => mesh),
+    smoke,
     update(seconds, eye, wind = 1) {
       for (const { mesh, boat, small, own } of rows) {
         mesh.visible = !eye || Math.hypot(eye.x - boat.x, eye.z - boat.z) < FAR;
@@ -147,6 +164,13 @@ function layBoat(faces, { form, colours, awning, seed = 0 }) {
   const own = typeof form === 'string' ? WORK_BOATS[form] : form;
   if (!own) throw new RangeError(`There is no work boat "${form}". Expected one of: ${Object.keys(WORK_BOATS).join(', ')}`);
   layWorkBoat(faces, { ...own, colours: { ...own.colours, ...colours }, ...(awning !== undefined && { awning }) }, { seed });
+}
+
+// What she carries to sell and what hangs over her; gives where smoke rises, about her middle.
+function fitOut(faces, { aboard = [], strings = [], seed }, i) {
+  const smoke = aboard.flatMap(({ form, ...at }, k) => buildStreetCart(faces, form, { ...at, seed: (seed ?? i) + k + 1 }).smoke);
+  for (const each of strings) buildGarland(faces, each);
+  return smoke;
 }
 
 // The rope from her nearer end to the post: it hangs slack, a little under a straight line.

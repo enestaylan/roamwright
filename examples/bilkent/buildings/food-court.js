@@ -10,7 +10,11 @@ const CREAM = 0xe9e3d2,
   BEIGE = 0xc3b394,
   WHITE = 0xebeae5,
   BROWN = { surface: 'tile', colour: 0x7a5a42, wear: 0.2 },
-  WALL = { surface: 'paint', colour: 0xebe5d8 };
+  WALL = {
+    ...{ surface: 'paint', colour: 0xe9e2d2, wear: 0.25 },
+    dado: { high: 1.15, colour: 0xb9a07c, wear: 0.6, line: { colour: 0x6d4f38 } },
+    ...{ skirting: { colour: 0x54402f }, casing: { colour: 0xe6e4de } },
+  };
 
 const LEFT = Math.PI / 2, // on a wall one has at one's left, looking north
   RIGHT = -Math.PI / 2;
@@ -34,17 +38,28 @@ const BAGS = [
 
 const table = (rows, chairs, across = 0.5, down = 0.5, many = 0.7) => ({
   ...{ thing: 'footTable', along: [across, down], rows, beside: 0.8, aisle: 1, seats: chairs, sides: 2, tuck: 0.1 },
-  ...{ askew: 0.7, left: { many, of: ON_TABLES }, down: { many: 0.22, of: BAGS } },
+  ...{ askew: 0.8, strewn: 0.7, joined: 0.3, fewer: 0.08, left: { many, of: ON_TABLES }, down: { many: 0.22, of: BAGS } },
 });
 
+// a lamp of one clean band of metal, the light inside it
+const RING = { hoop: { strips: 1, strip: 0.07, thick: 0.02, loose: 0, of: 'iron' }, color: 0x2a2c2f };
 const SLATS = { ceiling: { surface: 'wood', colour: 0xb58a5c, high: 3.8 } },
   SEATS = { footTable: { wide: 0.95, top: 0x26221f } };
 
 const toilets = (name, sign) => ({
   ...{ name, use: 'washroom', sign },
-  ...{ floor: { surface: 'tile', colour: 0xb9b6ae }, wall: { surface: 'tile', colour: 0xe4e4e0 } },
+  ...{
+    floor: { surface: 'tile', colour: 0xb9b6ae },
+    wall: { surface: 'tile', colour: 0xe4e4e0, dado: { high: 1.5, surface: 'tile', colour: 0xb08d72, wear: 0.4 }, skirting: null },
+  },
   doors: [{ to: 'redHall', along: 0.5, sign }],
 });
+
+const CARPET = { surface: 'cloth', colour: 0x6b6f74, wear: 0.2 },
+  // a poster as it comes off the press, with no frame
+  POSTER = { shows: 'poster', wide: 0.7, high: 1, broad: 0, mount: 0, y: 1.6 };
+
+const STUDY = [9.5, 10.8, 13.7, 15]; // metres down the students' hall: the desks along the clubs' glass
 
 const LIES = { at: [-88.2, 303.7], turn: -0.0602 },
   FRONT = {
@@ -95,119 +110,246 @@ const foodCourt = {
         cut: 'z',
         at: [17.8, 43.8],
         parts: [
+          // the students' centre: four societies behind glass, a room to play in, and the hall they all sit in
           {
-            name: 'students',
-            floor: { surface: 'felt', colour: 0x596b62 },
-            doors: [{ to: 'plants', at: [20, 17.8], wide: 1.6, leaves: 2, sign: 'Öğrenci Merkezi' }],
-            use: [
-              table([4, 2], 'tubChair', 0.62, 0.68),
-              table([2, 2], 'shellChair', 0.2, 0.7),
-              { thing: 'laptop', against: 'left', along: 0.3, off: 5, up: 0.74, flat: true },
-            ],
-            // each club has its shelf and its board; a corner to sit in, two tables to play at, a long one to paint banners on
-            things: [
+            cut: 'x',
+            at: [6.4],
+            parts: [
               {
-                thing: 'tableTennis',
-                places: [
-                  [4.2, 4.4, 0],
-                  [10.4, 4.4, 0],
-                ],
+                cut: 'z',
+                at: [4.4, 8.8, 13.2],
+                parts: ['Dağcılık', 'Tiyatro', 'Fotoğraf', 'Satranç'].map((sign, i) => ({
+                  ...{ name: `club${i + 1}`, use: 'clubRoom', sides: { students: 'glass', games: 'glass' } },
+                  ...{ floor: CARPET, walls: [{ near: [0, 2.2 + i * 4.4], colour: [0x8fb0b8, 0xb86a50, 0xd2b25e, 0x8aa27a][i] }] },
+                  ...{ towards: '-x', doors: [{ to: i ? 'students' : 'games', along: 0.2, look: { panes: true }, sign }] },
+                })),
               },
               {
-                thing: 'openShelves',
-                places: [
-                  [1.4, 0.32, 0],
-                  [2.7, 0.32, 0],
-                  [7.2, 0.32, 0],
+                cut: 'z',
+                at: [6],
+                parts: [
+                  {
+                    name: 'games',
+                    floor: { surface: 'wood', colour: 0xa88257, wear: 0.3 },
+                    sides: { students: 'open' },
+                    things: [
+                      {
+                        thing: 'tableTennis',
+                        places: [
+                          [9.8, 3.1, 0],
+                          [14.6, 3.1, 0],
+                        ],
+                      },
+                      {
+                        thing: 'bookcase',
+                        places: [
+                          [17.6, 0.5, 0],
+                          [18.9, 0.5, 0],
+                        ],
+                      },
+                      {
+                        thing: 'noticeBoard',
+                        y: 0.9,
+                        places: [
+                          [9, 0.35, 0],
+                          [15, 0.35, 0],
+                        ],
+                      },
+                      {
+                        thing: 'framedPicture',
+                        ...POSTER,
+                        places: [
+                          [11.4, 0.352, 0],
+                          [12.4, 0.352, 0],
+                          [13.4, 0.352, 0],
+                          [21.648, 2, RIGHT],
+                          [21.648, 3.1, RIGHT],
+                        ],
+                      },
+                      { thing: 'footTable', wide: 0.8, places: [[19.6, 3.4, 0]] },
+                      {
+                        thing: 'shellChair',
+                        places: [
+                          [19.6, 2.5, 0.1],
+                          [19.6, 4.3, 3],
+                          [20.5, 3.5, 4.6],
+                        ],
+                      },
+                      { thing: 'paddedBench', places: [[12.2, 0.72, 0]] },
+                      {
+                        thing: 'dayPack',
+                        places: [
+                          [13.4, 0.8, 0.4],
+                          [11, 0.75, 2],
+                        ],
+                      },
+                      { thing: 'waterBottle', places: [[13.1, 1.3, 0]] },
+                      { thing: 'playBall', places: [[18.2, 1.1, 0]] },
+                      { thing: 'extinguisher', y: 0.45, places: [[16.4, 0.354, 0]] },
+                    ],
+                  },
+                  {
+                    name: 'students',
+                    floor: { surface: 'cloth', colour: 0x5d7a6c, wear: 0.25 },
+                    doors: [{ to: 'plants', at: [20, 17.8], wide: 1.6, leaves: 2, sign: 'Öğrenci Merkezi' }],
+                    lamps: { every: 5, power: 0.7 },
+                    ...SLATS,
+                    // tables of several together in the middle
+                    use: [table([3, 2], 'tubChair', 0.38, 0.32, 1.4)],
+                    things: [
+                      {
+                        thing: 'hoopLamp',
+                        ...RING,
+                        y: 3.8,
+                        wide: 1.3,
+                        places: [
+                          [10, 9, 0],
+                          [14, 9, 0],
+                          [19.6, 10.2, 0],
+                        ],
+                      },
+                      // a row to work at along the clubs' glass
+                      { thing: 'desk', wide: 1.2, deep: 0.6, wood: 0xb08a5c, places: STUDY.map(z => [6.95, z, LEFT]) },
+                      {
+                        thing: 'shellChair',
+                        shell: 0x35424d,
+                        places: STUDY.map((z, i) => [7.6 + 0.1 * (i % 2), z + 0.06 * (i % 3), RIGHT + 0.25 * (i % 2)]),
+                      },
+                      {
+                        thing: 'laptop',
+                        y: 0.76,
+                        places: [
+                          [6.95, STUDY[0], LEFT],
+                          [6.95, STUDY[3], LEFT],
+                        ],
+                      },
+                      { thing: 'openBook', y: 0.76, places: [[6.95, STUDY[1], LEFT]] },
+                      {
+                        thing: 'dayPack',
+                        places: [
+                          [7.5, STUDY[0] + 0.72, 1.2],
+                          [7.6, STUDY[3] - 0.75, 2],
+                        ],
+                      },
+                      // low shelves and plants part off the corner with the rug, under the clubs' painted wall
+                      {
+                        thing: 'bookDisplay',
+                        high: 1.1,
+                        shelves: 3,
+                        metal: 0xb08a5c,
+                        edge: 0xb08a5c,
+                        places: [
+                          [16.7, 8.9, LEFT],
+                          [16.7, 11.5, LEFT],
+                        ],
+                      },
+                      {
+                        thing: 'pottedPlant',
+                        wide: 0.55,
+                        places: [
+                          [16.7, 7.5, 0],
+                          [16.7, 12.9, 1],
+                          [21.18, 6.6, 0],
+                          [21.101, 13.7, 1],
+                          [7, 6.7, 0],
+                        ],
+                      },
+                      {
+                        thing: 'rug',
+                        cloth: 0x8a3b32,
+                        border: 0xd8c9a4,
+                        bands: [0.12],
+                        fringe: 0,
+                        wide: 3.2,
+                        deep: 4.6,
+                        places: [[19.6, 10.2, 0]],
+                      },
+                      {
+                        thing: 'paddedBench',
+                        places: [
+                          [21.2, 9.2, RIGHT],
+                          [21.2, 11.3, RIGHT],
+                        ],
+                      },
+                      {
+                        thing: 'tubChair',
+                        places: [
+                          [18.4, 9.3, 1.7],
+                          [18.5, 11, 1.3],
+                          [19.7, 12.6, 3],
+                        ],
+                      },
+                      { thing: 'footTable', wide: 0.9, high: 0.45, top: 0xa9835a, places: [[20, 10.2, 0]] },
+                      {
+                        thing: 'teaGlass',
+                        y: 0.45,
+                        places: [
+                          [20.1, 10, 0],
+                          [19.8, 10.4, 1],
+                        ],
+                      },
+                      { thing: 'openBook', y: 0.45, places: [[20.2, 10.4, 0.4]] },
+                      {
+                        thing: 'framedPicture',
+                        shows: 'fields',
+                        wide: 5.4,
+                        high: 1.7,
+                        broad: 0,
+                        mount: 0,
+                        y: 2.45,
+                        places: [[21.648, 10.2, RIGHT]],
+                      },
+                      { thing: 'wallBanner', wide: 1.1, long: 2, y: 3.5, cloth: 0x2f5f9a, places: [[21.646, 14.2, RIGHT]] },
+                      { thing: 'wallBanner', wide: 1.1, long: 2, y: 3.5, cloth: 0xa3283a, places: [[21.646, 15.7, RIGHT]] },
+                      // the tea corner
+                      { thing: 'coffeeCounter', places: [[13.6, 15.8, Math.PI]] },
+                      { thing: 'cakeCounter', places: [[15.2, 15.8, Math.PI]] },
+                      { thing: 'glassRefrigerator', places: [[12.4, 17.3, Math.PI]] },
+                      { thing: 'canShelves', places: [[14.4, 17.471, Math.PI]] },
+                      { thing: 'menuBoard', y: 2.2, places: [[14.4, 17.67, Math.PI]] },
+                      { thing: 'highTable', places: [[11.4, 14.7, 0]] },
+                      {
+                        thing: 'highStool',
+                        places: [
+                          [10.8, 14.6, LEFT],
+                          [11.9, 15.1, RIGHT],
+                        ],
+                      },
+                      {
+                        thing: 'paperCup',
+                        y: 1.08,
+                        places: [
+                          [11.3, 14.6, 0],
+                          [11.55, 14.85, 0],
+                        ],
+                      },
+                      // what the societies pin up
+                      {
+                        thing: 'noticeBoard',
+                        y: 0.9,
+                        places: [
+                          [8.4, 17.67, Math.PI],
+                          [10.6, 17.67, Math.PI],
+                        ],
+                      },
+                      {
+                        thing: 'framedPicture',
+                        ...POSTER,
+                        places: [
+                          [16.6, 17.68, Math.PI],
+                          [17.5, 17.68, Math.PI],
+                        ],
+                      },
+                      { thing: 'standingNotices', board: { roofed: false, of: 'iron', frame: 0x8e9499 }, places: [[17.8, 15.4, 2.6]] },
+                      { thing: 'sortingBins', places: [[17, 17.45, Math.PI]] },
+                      { thing: 'wallClock', y: 2.7, places: [[18.8, 17.68, Math.PI]] },
+                      { thing: 'doormat', wide: 1.6, places: [[20, 16.9, 0]] },
+                      { thing: 'extinguisher', y: 0.45, places: [[18.9, 17.66, Math.PI]] },
+                      { thing: 'exitSign', y: 2.5, places: [[20, 17.66, Math.PI]] },
+                    ],
+                  },
                 ],
               },
-              {
-                thing: 'bookcase',
-                places: [
-                  [4.1, 0.34, 0],
-                  [5.5, 0.34, 0],
-                ],
-              },
-              {
-                thing: 'noticeBoard',
-                y: 0.9,
-                places: [
-                  [9, 0.13, 0],
-                  [11.4, 0.13, 0],
-                  [13.6, 0.13, 0],
-                  [5, 17.67, Math.PI],
-                  [8, 17.67, Math.PI],
-                  [11, 17.67, Math.PI],
-                ],
-              },
-              {
-                thing: 'framedPicture',
-                wide: 0.7,
-                high: 1,
-                y: 1.5,
-                places: [
-                  [3, 17.67, Math.PI],
-                  [13.2, 17.67, Math.PI],
-                  [14.4, 17.67, Math.PI],
-                  [0.13, 9, RIGHT],
-                  [21.87, 9, LEFT],
-                ],
-              },
-              { thing: 'rug', cloth: 0x8a3b32, border: 0xd8c9a4, bands: [], fringe: 0, wide: 4.4, deep: 3.4, places: [[18.2, 3.4, 0]] },
-              { thing: 'paddedBench', places: [[18.2, 0.6, 0]] },
-              { thing: 'paddedBench', places: [[21.4, 3.4, LEFT]] },
-              {
-                thing: 'tubChair',
-                places: [
-                  [16.3, 3, 1.4],
-                  [17.4, 5, 2.9],
-                  [19.2, 5.1, 3.4],
-                ],
-              },
-              { thing: 'footTable', wide: 0.9, high: 0.45, top: 0xa9835a, places: [[18.2, 3.1, 0]] },
-              {
-                thing: 'teaGlass',
-                y: 0.45,
-                places: [
-                  [18, 3, 0],
-                  [18.4, 3.3, 1],
-                ],
-              },
-              { thing: 'hungScreen', y: 1.4, places: [[15.9, 0.13, 0]] },
-              { thing: 'trestleTable', places: [[14.6, 7.6, 0]] },
-              {
-                thing: 'radiator',
-                places: [
-                  [0.16, 3, RIGHT],
-                  [0.16, 7, RIGHT],
-                  [0.16, 11, RIGHT],
-                  [0.16, 15, RIGHT],
-                ],
-              },
-              { thing: 'lockers', places: [[21.7, 12, LEFT]] },
-              {
-                thing: 'pottedPlant',
-                wide: 0.55,
-                places: [
-                  [21.3, 0.7, 0],
-                  [0.8, 17.1, 0],
-                ],
-              },
-              { thing: 'sortingBins', places: [[16.6, 17.5, Math.PI]] },
-              { thing: 'standingBoard', places: [[0.9, 13, RIGHT]] },
-              {
-                thing: 'dayPack',
-                places: [
-                  [1.2, 1.1, 0.4],
-                  [16, 0.5, 0.2],
-                  [13.2, 7.1, 1],
-                ],
-              },
-              { thing: 'playBall', places: [[7.4, 1.2, 0]] },
-              { thing: 'wallClock', y: 2.4, places: [[21.87, 7, LEFT]] },
-              { thing: 'doormat', wide: 1.6, places: [[20, 16.9, 0]] },
-              { thing: 'extinguisher', y: 0.45, places: [[18.2, 17.66, Math.PI]] },
-              { thing: 'exitSign', y: 2.5, places: [[20, 17.66, Math.PI]] },
             ],
           },
           {
@@ -225,7 +367,7 @@ const foodCourt = {
                   { thing: 'wireShelves', against: 'left', along: 0.1 },
                 ],
                 floor: { surface: 'tile', colour: 0xc9c5bc },
-                wall: { surface: 'tile', colour: 0xe9e8e4 },
+                wall: { surface: 'tile', colour: 0xe9e8e4, dado: null },
                 doors: [{ to: 'servery', wide: 1.2, leaves: 2 }],
               },
               {
@@ -233,7 +375,6 @@ const foodCourt = {
                 sides: { plants: 'open', hall: 'open', corner: 'open' },
                 floor: { surface: 'tile', colour: 0x5d4636 },
                 things: [
-                  { thing: 'cutleryStand', places: [[20.4, 19.2, LEFT]] },
                   { thing: 'plainCounter', wide: 1.2, places: [[16.6, 18.7, LEFT]] },
                   {
                     thing: 'trayPile',
@@ -277,9 +418,9 @@ const foodCourt = {
                   {
                     thing: 'menuBoard',
                     places: [
-                      [12.75, 23, Math.PI / 2],
-                      [12.75, 28, Math.PI / 2],
-                      [12.75, 36, Math.PI / 2],
+                      [12.53, 23, Math.PI / 2],
+                      [12.53, 28, Math.PI / 2],
+                      [12.53, 36, Math.PI / 2],
                     ],
                     y: 2.2,
                   },
@@ -300,33 +441,12 @@ const foodCourt = {
                     name: 'plants',
                     ...SLATS,
                     sides: { hall: 'open' },
-                    walls: [20, 30].map(x => ({ near: [x, 17.8], surface: 'render', colour: 0x2f4a28 })), // the wall of plants, hung in rows one over the other
-                    things: [3.5, 2.75, 2, 1.25].flatMap((y, i) => [
-                      {
-                        thing: 'hangingIvy',
-                        y,
-                        wide: 10,
-                        long: 0.95,
-                        stems: 90,
-                        leafLong: 0.13,
-                        close: 0.09,
-                        out: 0.1,
-                        seed: 4 + i,
-                        places: [[23.9, 17.98, 0]],
-                      },
-                      {
-                        thing: 'hangingIvy',
-                        y,
-                        wide: 6.4,
-                        long: 0.95,
-                        stems: 60,
-                        leafLong: 0.13,
-                        close: 0.09,
-                        out: 0.1,
-                        seed: 14 + i,
-                        places: [[34.4, 17.98, 0]],
-                      },
-                    ]),
+                    walls: [20, 30].map(x => ({ near: [x, 17.8], surface: 'paint', colour: 0x2f4a28, wear: 0, dado: null })),
+                    // the wall of plants, from the door to the students to the corner
+                    things: [
+                      { thing: 'cutleryStand', places: [[20.4, 19.2, LEFT]] },
+                      { thing: 'plantWall', wide: 16.4, high: 3.7, seed: 4, places: [[29.3, 18.154, 0]] },
+                    ],
                     use: [
                       table([8, 1], 'tubChair', 0.5, 0.75),
                       { thing: 'pottedPlant', against: 'right', along: 0.1 },
@@ -341,7 +461,7 @@ const foodCourt = {
                     use: [table([10, 6], 'tubChair', 0.42, 0.5)],
                     style: { ...SEATS, tubChair: { cloth: 0xa5382e } },
                     things: [
-                      { thing: 'sortingBins', places: [[41.2, 23.4, RIGHT]] },
+                      { thing: 'sortingBins', places: [[41.066, 23.502, RIGHT]] },
                       { thing: 'trayTrolley', places: [[40.9, 37.9, RIGHT]] },
                       {
                         thing: 'doormat',
@@ -355,12 +475,13 @@ const foodCourt = {
                         thing: 'pottedPlant',
                         wide: 0.55,
                         places: [
-                          [40.9, 25, 0],
-                          [40.9, 30.6, 1],
+                          [40.79, 25, 0],
+                          [40.66, 30.6, 1],
                         ],
                       },
                       {
                         thing: 'hoopLamp',
+                        ...RING,
                         y: 3.8,
                         wide: 1.5,
                         places: [
@@ -414,7 +535,7 @@ const foodCourt = {
                       { thing: 'steelSink', against: 'left', along: 0.6 },
                     ],
                     floor: { surface: 'tile', colour: 0xc9c5bc },
-                    wall: { surface: 'tile', colour: 0xe9e8e4 },
+                    wall: { surface: 'tile', colour: 0xe9e8e4, dado: null },
                     doors: [{ to: 'redHall', wide: 1.2, leaves: 2 }],
                   },
                   toilets('women', 'Kadın'),
@@ -427,7 +548,7 @@ const foodCourt = {
                 doors: [{ to: 'corner', at: [28, 43.8], wide: 3, high: 2.8, kind: 'open', sign: 'RESTORAN' }],
                 things: [
                   {
-                    thing: 'candleHoop',
+                    thing: 'bulbHoop',
                     y: 4.2,
                     places: [
                       [20, 48.5, 0],
@@ -444,9 +565,9 @@ const foodCourt = {
                     high: 0.8,
                     y: 1.5,
                     places: [
-                      [33, 44, 0],
-                      [35.2, 44, 0],
-                      [37.4, 44, 0],
+                      [33, 43.93, 0],
+                      [35.2, 43.93, 0],
+                      [37.4, 43.93, 0],
                       [12.56, 46, LEFT],
                     ],
                   },
@@ -484,6 +605,8 @@ const foodCourt = {
   ],
 };
 
+const NEW_BOOKS = [2.9, 5.3, 11.7, 14.1]; // where its tables stand, metres down the room
+
 // The bookshop at its north end lies as low as its own street, 1.8 metres under the food court's floor.
 const bookshop = {
   name: 'Kitabevi',
@@ -510,8 +633,21 @@ const bookshop = {
       rooms: {
         name: 'books',
         floor: { surface: 'tile', colour: 0xd9d6ce },
+        wall: { surface: 'paint', colour: 0xe9e6de, wear: 0.08, dado: null },
         style: { metal: 0xebebe8, wood: 0xe9e6de },
         things: [
+          // new books on low tables down the middle, some open, a card with each
+          { thing: 'table', wide: 1.6, deep: 0.9, places: NEW_BOOKS.map(z => [30, z, 0]) },
+          { thing: 'books', y: 0.76, places: NEW_BOOKS.flatMap(z => [-0.42, 0.42].map(x => [30 + x, z - 0.12, 0])) },
+          { thing: 'openBook', y: 0.76, places: NEW_BOOKS.map((z, i) => [29.7 + i * 0.2, z + 0.2, 0.2 - i * 0.15]) },
+          { thing: 'standingCard', y: 0.76, text: 'YENİ', places: NEW_BOOKS.map(z => [30.6, z + 0.2, -0.1]) },
+          // what stands where, in letters over the shelves
+          ...[
+            ['KİTAP', 31.25, 0.354, 0],
+            ['KÂĞIT', 22.354, 8.3, LEFT],
+            ['KIRTASİYE', 26.4, 17.446, Math.PI],
+            ['DERS KİTAPLARI', 36, 17.446, Math.PI],
+          ].map(([text, x, z, yaw]) => ({ thing: 'wallName', text, high: 0.26, y: 2.75, color: 0x2f5fa8, places: [[x, z, yaw]] })),
           // islands of white shelves on both sides of the way from the street to the hall
           {
             thing: 'bookDisplay',
@@ -552,26 +688,26 @@ const bookshop = {
               [24.6, 17.44, Math.PI],
               [26.45, 17.44, Math.PI],
               [28.3, 17.44, Math.PI],
-              [35.6, 17.44, Math.PI],
-              [37.45, 17.44, Math.PI],
+              [34.95, 17.44, Math.PI],
+              [36.74, 17.44, Math.PI],
             ],
           },
           { thing: 'shopCounter', places: [[37.7, 13.6, RIGHT]] },
-          { thing: 'globe', y: 0.95, places: [[38, 15.4, 0]] },
+          { thing: 'globe', y: 0.9, places: [[38, 15.4, 0]] },
           { thing: 'plainCounter', wide: 1.4, places: [[38, 15.4, RIGHT]] },
           { thing: 'standingBoard', places: [[38.2, 4.6, LEFT]] },
           { thing: 'doormat', wide: 1.8, places: [[39.6, 8.5, RIGHT]] },
-          { thing: 'wallClock', wide: 0.4, y: 2.8, places: [[33.6, 17.66, Math.PI]] },
-          { thing: 'exitSign', y: 2.5, places: [[30, 17.66, Math.PI]] },
-          { thing: 'extinguisher', y: 0.45, places: [[31.6, 17.66, Math.PI]] },
+          { thing: 'wallClock', wide: 0.4, y: 2.8, places: [[33.6, 17.446, Math.PI]] },
+          { thing: 'exitSign', y: 2.5, places: [[30, 17.446, Math.PI]] },
+          { thing: 'extinguisher', y: 0.45, places: [[31.6, 17.446, Math.PI]] },
           {
             thing: 'framedPicture',
             wide: 0.7,
             high: 1,
             y: 1.6,
             places: [
-              [32.6, 17.66, Math.PI],
-              [34, 17.66, Math.PI],
+              [32.6, 17.446, Math.PI],
+              [33.4, 17.446, Math.PI],
             ],
           },
           { thing: 'pottedPlant', wide: 0.55, places: [[39.6, 1.2, 0]] },
@@ -845,7 +981,7 @@ export const views = [
     { name: 'hall', eye: [39.6, 1.7, 36], look: [22, 1.4, 26] },
     { name: 'servery', eye: [21, 1.7, 40], look: [16, 1.3, 26] },
     { name: 'red hall', eye: [28, 1.7, 45], look: [24, 1.6, 58] },
-    { name: "students' centre", eye: [20.6, 1.7, 16.6], look: [6, 1.2, 6] },
+    { name: "students' centre", eye: [20.6, 1.7, 16.6], look: [9, 1.2, 8] },
     { name: 'out of the door', eye: [36, 1.7, 26.4], look: [52, 0.6, 30] },
   ],
   [

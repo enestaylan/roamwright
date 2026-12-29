@@ -37,7 +37,7 @@ const MEALS = [[8, 0.05], [9, 0.2], [11.4, 0.35], [12.2, 1], [13.4, 1], [14.2, 0
  */
 export const HOUSES_WITH_PEOPLE = [
   {
-    file: 'food-court',
+    name: 'food-court',
     ...{ most: 125, middle: [26, 30], reach: 24 },
     rows: [
       { room: 'hall', does: 'eat', share: 0.92, minutes: [14, 40], hours: MEALS },
@@ -52,7 +52,7 @@ export const HOUSES_WITH_PEOPLE = [
     ].map(post => ({ ...post, yaw: Math.PI / 2, hours: OPEN })),
   }, // prettier-ignore
   {
-    file: 'marmara',
+    name: 'marmara',
     ...{ most: 130, middle: [12, -24], reach: 40 },
     rows: [{ storey: 1, room: 'lowerHall', does: 'eat', share: 0.32, hours: MEALS }],
     staff: [
@@ -62,7 +62,7 @@ export const HOUSES_WITH_PEOPLE = [
     ].map(post => ({ ...post, storey: 1, yaw: Math.PI / 2, hours: OPEN })),
   }, // prettier-ignore
   {
-    file: 'saygun',
+    name: 'saygun',
     ...{ most: 40, middle: [14, 5], reach: 14 },
     rows: [{ storey: 1, room: 'cafe', does: { drink: 5, chat: 4, type: 3, read: 2, phone: 2 }, share: 0.3, hours: COFFEE }],
     staff: [{ look: 'barista', storey: 1, spots: [[13.4, 14.8], [11.8, 15.1]], yaw: Math.PI, hours: OPEN }],

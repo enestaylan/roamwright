@@ -23,6 +23,7 @@ const LOOK = {
   staggered: 2.4, //   how much later for each lock more a ribbon stands for: roots all in one row would show its end,
   shortest: 0.34, //   and where its first one ends
   heavy: { open: [0.12, 0.8], shortest: 0.76 }, // the same of a lock that hangs together by its weight (hair-ribbon.js, STRAND.heavy)
+  trimmed: 0.93, // where the first one ends of a lock that was trimmed (STRAND.trimmed): together they make the line a groomed beard closes in
   open: [0.03, 0.45], // between which parts of its length a lock opens into its strands,
   half: [0.3, 0.5], //   and half of a strand's breadth there, of its share of the lock
   ends: [0.45, 1.25], // and between what shares of a pixel's breadth it has come to its end, each at its own: ending all alike they would end the lock bluntly
@@ -45,6 +46,7 @@ varying vec4 vFace;
 varying float vFlesh;
 varying vec3 vRun;
 float gMany = 1.0; // how many locks a ribbon stands for
+float gTrimmed = 0.0; // whether its hairs end together
 float gAcross = 0.0; // how much of the ribbon's breadth a pixel covers
 float gHair = 0.0, gShade = 1.0, gBlend = 0.0; // gBlend: how far the hairs of a lock are lost in one pixel
 vec3 gAlong = vec3(0.0, 1.0, 0.0);
@@ -54,7 +56,7 @@ vec2 strandAt(float across, float along, float count, float seed) {
   float at = across * count + 0.4 * sin(along * 7.0 + seed) * along; // they do not run quite side by side
   float cell = clamp(floor(at), 0.0, count - 1.0), own = hairHash(vec2(cell, seed + count));
   if (along < hairHash(vec2(cell + 57.0, seed)) * ${literal(LOOK.begin)} * min(1.0 + ${literal(LOOK.staggered)} * (gMany - 1.0), 8.0)) return vec2(-1.0, own);
-  float heavy = step(vFlesh, -0.5), gone = clamp(along / mix(mix(${literal(LOOK.shortest)}, ${literal(LOOK.heavy.shortest)}, heavy), 1.0, hairHash(vec2(cell + 31.0, seed))), 0.0, 1.0);
+  float heavy = step(vFlesh, -0.5), gone = clamp(along / mix(mix(mix(${literal(LOOK.shortest)}, ${literal(LOOK.heavy.shortest)}, heavy), ${literal(LOOK.trimmed)}, gTrimmed), 1.0, hairHash(vec2(cell + 31.0, seed))), 0.0, 1.0);
   // the hairs of a lock lie close at its root, and part toward its end
   float broad = mix(0.62, mix(${LOOK.half.map(literal).join(', ')}, own), smoothstep(mix(${literal(LOOK.open[0])}, ${literal(LOOK.heavy.open[0])}, heavy), mix(${literal(LOOK.open[1])}, ${literal(LOOK.heavy.open[1])}, heavy), along)) * (1.0 - gone * gone * gone * mix(1.0, gone * gone * gone, heavy));
   // a strand is a pixel broad to its end, and has ended where it would be much finer: what lies between two pixels comes and goes as dots
@@ -81,7 +83,8 @@ const COLOUR = `/* glsl */
         // a hair by itself no broader than a pixel is seen as its mean as well: without this, grey hairs glint as white specks
         if (vFlesh >= 0.5) gBlend = smoothstep(0.3, 1.0, pixel);
         else {
-          float many = max(1.0, floor(0.5 - vFlesh));
+          gTrimmed = step(vFlesh, -100.5); // (hair-ribbon.js, STRAND.trimmed, less the locks it stands for)
+          float many = max(1.0, floor(0.5 - vFlesh - 100.0 * gTrimmed));
           gMany = many;
           float coarsest = ${literal(COARSEST)} + ceil(log2(many)); // (hair-ribbon.js, drawLock's \`many\`)
           float coarse = clamp(log2(max(pixel * ${literal(LOOK.strands[0] * LOOK.broad)} * many, 1e-4)), 0.0, coarsest),

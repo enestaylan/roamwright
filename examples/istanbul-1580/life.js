@@ -5,6 +5,7 @@ import { createBirdFlock } from 'roamwright/rendering/animals/bird-flock.js';
 import { creatureHerd } from 'roamwright/rendering/animals/creature-herd-cast.js';
 import { creatureMaterial } from 'roamwright/rendering/animals/creature-material.js';
 import { createHerdSkins } from 'roamwright/rendering/animals/crowd-herd.js';
+import { flyerIn } from 'roamwright/rendering/world/world-flyer.js';
 import { FLOCKS, GOATS, seed } from './place.js';
 
 /** What the world's crowds draw its beasts with (`people.crowds`). */
@@ -19,7 +20,7 @@ export const BEASTS = { herdMaterial: () => creatureMaterial(), herdSkins: creat
 export function bringLife(world) {
   const random = mulberry32(seed + 3),
     birds = FLOCKS.map(({ kind, count, at, reach, deep, pace }) => {
-      const flock = createBirdFlock({ kind, count, lens: world.camera, random, showNear: 900 });
+      const flock = createBirdFlock({ kind, count, lens: world.camera, random, showNear: 900, feared: () => flyerIn(world) });
       world.worldGroup.add(flock.mesh);
       return seconds => flock.update(at[0], at[1], at[2], reach, deep, seconds, pace);
     });

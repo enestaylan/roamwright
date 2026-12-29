@@ -268,6 +268,7 @@ async function runUncapped(driver, { dsfs = [2, 1], hour = 0.715, quality = 'hig
       async ([d, hr]) => {
         const app = window[d];
         app.holdQuality(true);
+        app.uncapFrames?.();
         app.env.flow = false;
         app.env.time = hr;
         app.state.mode = 'inspect';

@@ -9,6 +9,7 @@ import * as ab from './buildings/ab.js';
 import * as b from './buildings/b.js';
 import * as eb from './buildings/eb.js';
 import * as ee from './buildings/ee.js';
+import * as ff from './buildings/ff.js';
 import * as foodCourt from './buildings/food-court.js';
 import * as g from './buildings/g.js';
 import * as l from './buildings/l.js';
@@ -31,6 +32,7 @@ export const BUILDINGS = {
   b,
   eb,
   ee,
+  ff,
   'food-court': foodCourt,
   g,
   l,

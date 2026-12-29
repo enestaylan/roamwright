@@ -55,6 +55,7 @@ const occlusionShader = (
       vec3 px = vp(uv + vec2(uPx.x, 0.0), invPx) - P, mx = P - vp(uv - vec2(uPx.x, 0.0), invPx), py = vp(uv + vec2(0.0, uPx.y), invPx) - P, my = P - vp(uv - vec2(0.0, uPx.y), invPx);
       vec3 N = normalize(cross(abs(px.z) < abs(mx.z) ? px : mx, abs(py.z) < abs(my.z) ? py : my));
       float rad = 0.4 + 0.012 * dist, sr = clamp(rad / dist / (2.0 * uTan.y), 3.0 * ${smallDepth ? 'uFullPx' : 'uPx'}.y, 0.1), bias = 0.015 + 0.003 * dist, occ = 0.0;
+      float reach = sr * dist * 2.0 * uTan.y, near = min(rad, reach);      // how far the samples really reach in the world once the screen's cap has bitten (metres), and with it how far off a thing still shades: seen close, an arm a hand before the chest would smear it dark along its outline
       vec2 cell = mod(floor(gl_FragCoord.xy), 4.0);
       float b0 = mod(cell.x, 2.0) + 2.0 * mod(cell.y, 2.0);
       float b1 = floor(cell.x * 0.5) + 2.0 * floor(cell.y * 0.5);
@@ -76,7 +77,7 @@ const occlusionShader = (
           float len = sqrt(dot(d, d) + 1e-6);
           float sinH = (dot(N, d) - bias) / max(len, 0.04);
           float h = clamp((sinH - sinBias) * invNorm, 0.0, 1.0);
-          occ += h * rad / (len + 0.12 * rad) * (1.0 - smoothstep(rad, rad * 2.0, len));
+          occ += h * rad / (len + 0.12 * rad) * (1.0 - smoothstep(near, near * 2.0, len));
         }
         occ *= 0.125;
       } else {
@@ -89,11 +90,10 @@ const occlusionShader = (
           float len = sqrt(dot(d, d) + 1e-6);
           float sinH = (dot(N, d) - bias) / max(len, 0.04);
           float h = clamp((sinH - sinBias) * invNorm, 0.0, 1.0);
-          occ += h * rad / (len + 0.12 * rad) * (1.0 - smoothstep(rad, rad * 2.0, len));
+          occ += h * rad / (len + 0.12 * rad) * (1.0 - smoothstep(near, near * 2.0, len));
         }
         occ *= 0.25;
       }
-      float reach = sr * dist * 2.0 * uTan.y;             // how far the samples really reach in the world once the screen's cap has bitten (metres)
       ao = mix(clamp(1.0 - uAO * occ * 2.3, 0.0, 1.0), 1.0, max(smoothstep(120.0, ${glslFloat(OCCLUSION_REACH)}, dist), 1.0 - smoothstep(0.04, 0.12, reach)));   // under a hand's breadth it would shade a nose's own curve: a face seen close was smeared dark beside the nose
       // Four nearer samples resolve local contacts that can fall inside the first spiral tap.
       // Rotated with the Bayer cell phase so the bilateral blur smooths them across 64 directions, and horizon-biased against curved skin.

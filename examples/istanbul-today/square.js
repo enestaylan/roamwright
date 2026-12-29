@@ -79,29 +79,31 @@ export const things = [
   // the kerb of Büyük Hendek, where cars are to keep off the square
   ...line('bollard', [-19.6, -24.2], [-9.4, -8.4], 1.6),
   ...line('bollard', [-18.2, -26.2], [-8.6, -33.4], 1.6),
-  ...[[7.9, -24.6, 2.2], [9.4, -18.2, 1.8], [15.7, -4.6, 1.6], [16.6, 2.4, 1.5], [2.4, -30, 0], [9.6, -28.4, 2.9]].map(([x, z, yaw]) => ({ kind: 'bench', x, z, yaw: yaw + Math.PI })), // prettier-ignore
+  ...[[7.9, -24.6, 2.2], [9.4, -18.2, 1.8], [15.7, -4.6, 1.6], [15.2, 2.4, 1.5], [2.4, -30, 0], [9.6, -28.4, 2.9]].map(([x, z, yaw]) => ({ kind: 'bench', x, z, yaw: yaw + Math.PI })), // prettier-ignore
   ...[[-8.9, -12.8], [13.6, 11.4], [-13.2, -31.2], [5.9, -33.8]].map(([x, z]) => ({ kind: 'bin', x, z })), // prettier-ignore
   // the simit seller's red cart where Büyük Hendek opens on the square, and the chestnut roaster by the old wall
   { kind: 'cart', x: -11.6, z: -27.4, yaw: 2.2, form: { base: 'rings', name: 'SİMİT', paint: 0xa3161a, trim: 0xe0a91f } },
-  { kind: 'cart', x: 8.6, z: -21.4, yaw: -1.4, form: { base: 'roaster', name: 'KESTANE' } },
+  { kind: 'cart', x: 6.2, z: -27.2, yaw: -0.6, form: { base: 'roaster', name: 'KESTANE' } },
   { kind: 'lamp', x: 9.6, z: -15.2, yaw: -2.2 },
   { kind: 'lamp', x: 13.4, z: -33.6, yaw: 3.1 },
-  { kind: 'lamp', x: 17.4, z: 6.4, yaw: -1.7 },
+  { kind: 'lamp', x: 16.2, z: 6.9, yaw: -1.7 },
 ];
 
 /** The trees of the garden and along the old wall. */
 export const trees = [
-  [16, -24.4],
-  [22.6, -17.6],
-  [24, -4],
-  [22.4, 3.2],
-  [20.4, 9.6],
-  [12.4, -16.6],
-  [18.4, -13.8],
-  [29.6, -14.6],
-  [38.6, -11.4],
-  [40.4, 9.2], // prettier-ignore
-].map(([x, z]) => ({ x, z }));
+  [16, -24.4, 'heaven'],
+  [23.4, -19.4, 'cypress'],
+  [24, -4, 'locust'],
+  [22.4, 3.2, 'plane'],
+  [20.4, 9.6, 'locust'],
+  [12.6, -16.4, 'small'],
+  [18.4, -13.8, 'plane'],
+  [18.2, -5.6, 'small'],
+  [20.4, -18.6, 'small'],
+  [30.4, -14.6, 'heaven'],
+  [38.6, -11.4, 'plane'],
+  [40.4, 9.2, 'plane'],
+].map(([x, z, species]) => ({ x, z, species }));
 
 /** Two who play the lute before the tower, for whom people stop. */
 export const players = [

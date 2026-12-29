@@ -2,7 +2,6 @@
  * Those who keep the campus going, at their posts, and its cats and dogs.
  * @module
  */
-import { readBuilding } from 'roamwright/geometry/premises/building-plan.js';
 import { STREET_BEAST_KINDS } from 'roamwright/motion/herds/crowd-beasts.js';
 import { defineKind } from 'roamwright/runtime/kinds/kinds.js';
 import { BUILDINGS } from '../buildings.js';
@@ -37,24 +36,8 @@ function guards() {
 /** Those out of doors, for `createPosts`. */
 export const OUTDOOR_POSTS = [...OUTDOORS, guards()];
 
-/**
- * The plan of a file that has one house, or its first.
- * @param {string} file Its name in `../buildings/`.
- * @returns {object}
- */
-export const planOf = file => [BUILDINGS[file].default].flat()[0];
-
-/** Those behind the counters of the canteens and the café. */
-export const COUNTER_POSTS = HOUSES_WITH_PEOPLE.flatMap(({ file, staff }) => {
-  const building = readBuilding(planOf(file)),
-    { at, turn, y } = building,
-    [cos, sin] = [Math.cos(turn), Math.sin(turn)];
-  return staff.map(({ storey = 0, spots, yaw, ...post }) => ({
-    ...{ at: { serve: 5, '': 2 }, minutes: [0.4, 1.4], ...post },
-    y: y + building.rooms.find(room => room.storey === storey).y,
-    spots: spots.map(([x, z]) => [at[0] + x * cos + z * sin, at[1] - x * sin + z * cos, yaw + turn]),
-  }));
-});
+/** The houses of the campus with people in them and behind their counters, each with its plan: a file has one house, or this is its first. */
+export const HOUSES_READ = HOUSES_WITH_PEOPLE.map(house => ({ ...house, plan: [BUILDINGS[house.name].default].flat()[0] }));
 
 // The street dogs of the city: broad in the chest and short in the coat, tawny or cream, with the plate in the ear that says the town has seen to them.
 const STREET_DOG = 'dog of the campus',

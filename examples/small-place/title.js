@@ -3,6 +3,7 @@
 /** The words, and the picture behind them. Sizes are shares of the screen. */
 export const TITLE = {
   name: 'The valley',
+  icon: 'houses',
   sub: 'A street of ten houses between the hills',
   backdrop: {
     layers: [
