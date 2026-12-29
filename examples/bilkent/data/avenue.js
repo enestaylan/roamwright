@@ -81,6 +81,7 @@ const WAYS = [
   { name: NORTH, width: 8, line: '671.9,-1694.2 672.4,-1685.5 670.9,-1607.7' },
   {
     arm: 'lights in',
+    aside: 0.6, // for the two halves touch along here
     corner: 1,
     name: NORTH,
     width: 7,
@@ -89,6 +90,7 @@ const WAYS = [
   },
   {
     arm: 'lights out',
+    aside: 0.6,
     corner: 1,
     name: NORTH,
     width: 6.5,
@@ -193,3 +195,28 @@ export const HUMP_AT = [550.1, -1339.2];
 
 /** How far east the stone of the walks changes, on a straight below the gate. */
 export const STONE_CHANGES = 300;
+
+/** The approaches that have lights, each with the other half of its crossing. The free turns have yield lines of their own. */
+export const APPROACHES = { GATE: 0, CENTER: 1, SHOPS: 2, PARK: 3, WEST: 4, NORTH: 5, EAST: 6, MOSQUE: 7 };
+
+/** Where one crosses, on which carriageway, and how far before it the cars stop. `bare` is a line to stop at with no crossing. */
+export const AT_LIGHTS = [
+  { light: APPROACHES.GATE, on: 'back', at: [734.3, -1426] },
+  { light: APPROACHES.GATE, on: 'out', at: [738.1, -1419.3], stop: -2.5 },
+  { light: APPROACHES.CENTER, on: 'back', at: [761.2, -1440.2], bare: true },
+  { light: APPROACHES.SHOPS, on: 'lights in', at: [742.3, -1438.4], stop: -2.6 },
+  { light: APPROACHES.SHOPS, on: 'lights out', at: [750.6, -1443.8] },
+  { on: 'lights from east', at: [756.3, -1451.3], stop: -2.5 },
+  { on: 'lights to west', at: [727.4, -1434.9] },
+  { light: APPROACHES.PARK, on: 'park out', at: [755.4, -1418.2], stop: -2.2 },
+  { on: 'park out', at: [755.8, -1412.2], bare: true },
+  { on: 'park out', at: [756.2, -1410.2] },
+  { light: APPROACHES.WEST, on: 'out', at: [1014.4, -1664.9], stop: -2.6 },
+  { light: APPROACHES.WEST, on: 'back', at: [1006.1, -1672.7] },
+  { light: APPROACHES.EAST, on: 'south', at: [1034.3, -1662.2] },
+  { light: APPROACHES.EAST, on: 'north', at: [1047, -1677.4], stop: -2.6 },
+  { on: 'south right', at: [1057, -1683.8], stop: -2.5 },
+  { on: 'slip', at: [1023.5, -1647], stop: -2.5 },
+  { light: APPROACHES.NORTH, on: 'north in', at: [1032.9, -1706.2], bare: true },
+  { light: APPROACHES.MOSQUE, on: 'west in', at: [1007.6, -1692], bare: true },
+];

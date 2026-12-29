@@ -23,6 +23,7 @@ import { createTreeMaterial } from 'roamwright/rendering/plants/tree-material.js
 import { STOPS } from './stops.js';
 import { SAPLINGS } from './center/library-bed.js';
 import { hillTrees } from './center/hill-trees.js';
+import { medianWay } from './center/median.js';
 import { treesAround } from './country.js';
 import { HOUSES } from './data/houses.js';
 import { BEDS, LAWNS, PATHS, WOODS } from './data/map.js';
@@ -214,6 +215,7 @@ export function lowPlaces(isOpen, seed, clear = []) {
   return plantWays({
     ways: [
       ...round.map(way => ({ ...way, plants: BY_WALLS.low })),
+      medianWay,
       ...roads.map(road => ({ ...road, plants: LOW_BY_ROADS[classOf(road)] })),
       ...walks.map(walk => ({ ...walk, plants: LOW_BY_WALKS })),
     ],

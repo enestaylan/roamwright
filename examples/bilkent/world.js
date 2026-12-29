@@ -12,9 +12,7 @@ import { frontGlows } from 'roamwright/geometry/premises/front-glows.js';
 import { sstep } from 'roamwright/math/numbers/scalar.js';
 import { buildInSquares } from 'roamwright/geometry/towns/furnished-ways.js';
 import { insidePolygon } from 'roamwright/math/plane/polygon.js';
-import { createSignals } from 'roamwright/motion/towns/signal-phases.js';
 import { createSignalLamps } from 'roamwright/rendering/light/signal-lamps.js';
-import { avenueSignals } from './center/junctions.js';
 import { addHouses } from 'roamwright/motion/solids/house-solids.js';
 import { createFlowerBeds } from 'roamwright/rendering/plants/flower-beds.js';
 import { createStrewnPaving } from 'roamwright/rendering/land/strewn-paving.js';
@@ -44,7 +42,7 @@ import { campusGround } from './ground.js';
 import { places, views } from './place.js';
 import { plantCampus } from './planting.js';
 import { campusLife } from './life/people.js';
-import { HABITS } from './life/roads.js';
+import { HABITS, lights } from './life/roads.js';
 import { BAYS, BY_ROADS, PARKED_SHARE, strewnByRoads, weedsByRoads } from './roads.js';
 import { SEED, isOutside, standingOn } from './standing.js';
 import { founder } from './statue.js';
@@ -97,14 +95,13 @@ function build(world) {
     { kit } = premises,
     faces = new CityFaces(),
     { lamps, junctions, solids } = buildThings(faces, land.groundAt),
-    signals = createSignals(avenueSignals),
-    lights = createSignalLamps({ items: junctions, signals }),
+    lampsOfLights = createSignalLamps({ items: junctions, signals: lights }),
     outskirts = new CityFaces(),
     { furnished } = standing,
     trees = plantCampus(world, standing);
   const shut = standClosedHouses({ plans: closedPlans(Object.keys(BUILDINGS)), begun, kit, parent: group, spaces });
-  lights.update(0);
-  group.add(lights.mesh, cityMesh(faces, kit.outside));
+  lampsOfLights.update(0);
+  group.add(lampsOfLights.mesh, cityMesh(faces, kit.outside));
   for (const square of buildInSquares(furnished, { heightAt: land.groundAt }))
     group.add(Object.assign(cityMesh(square, kit.outside), { name: 'furniture' }));
   buildQuarters(outskirts, land.groundAt);
@@ -172,7 +169,7 @@ function build(world) {
     graduate.update(seconds, others);
     ball.follow(people?.movers, seconds);
     trees.update((clock += seconds));
-    lights.update(clock);
+    lampsOfLights.update(buses.line.seconds);
     // before all stands nobody sees the pool, but its picture is begun, or the first look would wait for it
     if (stands || !(drawn % 12)) mirror.draw(drawn);
     drawn++;
