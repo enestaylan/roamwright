@@ -700,6 +700,7 @@ What a whole is put together from: a hand, a garment, a wall, a floor, a wheel. 
 - [ground trodden by a camp, burnt by a siege or rutted by carts](part.md#ground-trodden-by-a-camp-burnt-by-a-siege-or-rutted-by-carts): `createCampWear`
 - [hair or a beard on a head made of parts](part.md#hair-or-a-beard-on-a-head-made-of-parts): `hair`
 - [hair, a beard, brows and lashes on any head](part.md#hair-a-beard-brows-and-lashes-on-any-head): `createHair`
+- [hands that hold a book, a cup, a telephone, a ring of bread, a pen](part.md#hands-that-hold-a-book-a-cup-a-telephone-a-ring-of-bread-a-pen): `fingersAbout`
 - [hands that open or close by themselves, a giant's or a statue's, many at one draw](part.md#hands-that-open-or-close-by-themselves-a-giants-or-a-statues-many-at-one-draw): `createOpeningHands`
 - [herd trails and dry stream beds drawn on a ground finer than its mesh](part.md#herd-trails-and-dry-stream-beds-drawn-on-a-ground-finer-than-its-mesh): `createTrailMarks`
 - [horns, ears, a mane, a coat of hair or a hide of scales for a beast](part.md#horns-ears-a-mane-a-coat-of-hair-or-a-hide-of-scales-for-a-beast): `horns`
@@ -1068,8 +1069,11 @@ Many together, and where they are: a crowd, a herd, a street, a quarter, a harbo
 
 - [a boatman who rows his boat himself](place.md#a-boatman-who-rows-his-boat-himself): `createRower`
 - [a building one walks into through its own door, with rooms, stairs and furniture](place.md#a-building-one-walks-into-through-its-own-door-with-rooms-stairs-and-furniture): `createWalkInBuilding`
+- [a bus that comes to its stop, and people who get on and off](place.md#a-bus-that-comes-to-its-stop-and-people-who-get-on-and-off): `createBusLine`
+- [a bus that opens its doors at a stop, in the colours of its line](place.md#a-bus-that-opens-its-doors-at-a-stop-in-the-colours-of-its-line): `createLineBuses`
 - [a camp of huts in rows with lanes between, for slaves, miners or soldiers](place.md#a-camp-of-huts-in-rows-with-lanes-between-for-slaves-miners-or-soldiers): `hutRanks`
 - [a camp, whole: tents, a fire, seats and goods, on any ground](place.md#a-camp-whole-tents-a-fire-seats-and-goods-on-any-ground): `pitchCamp`
+- [a campus, a quarter or a harbour full of life: people out of doors and in the houses, those who work there, beasts and a bus](place.md#a-campus-a-quarter-or-a-harbour-full-of-life-people-out-of-doors-and-in-the-houses-those-who-work-there-beasts-and-a-bus): `createPlaceLife`
 - [a car for an advertisement on a screen](place.md#a-car-for-an-advertisement-on-a-screen): `screenVehicle`
 - [a caravans' camp with its herd, and a caravan that goes out along the road and comes back](place.md#a-caravans-camp-with-its-herd-and-a-caravan-that-goes-out-along-the-road-and-comes-back): `caravanCamp`
 - [a city to the horizon, seen from the air: streets, cars, rivers, a park and thousands of houses](place.md#a-city-to-the-horizon-seen-from-the-air-streets-cars-rivers-a-park-and-thousands-of-houses): `createCityHorizon`
@@ -1081,6 +1085,7 @@ Many together, and where they are: a crowd, a herd, a street, a quarter, a harbo
 - [a ferry that crosses the river of a town of today](place.md#a-ferry-that-crosses-the-river-of-a-town-of-today): `createCityFerry`
 - [a few houses of a town set down one by one from a list, to be seen from near and from afar](place.md#a-few-houses-of-a-town-set-down-one-by-one-from-a-list-to-be-seen-from-near-and-from-afar): `standHouses`
 - [a gate, a row of columns or another piece of building inside a room](place.md#a-gate-a-row-of-columns-or-another-piece-of-building-inside-a-room): `raiseInRoom`
+- [a guard, a gardener, a cleaner, cooks and whoever serves, at their work](place.md#a-guard-a-gardener-a-cleaner-cooks-and-whoever-serves-at-their-work): `createPosts`
 - [a harbour full of ships, boats along a shore, ferries that cross and coasters that pass](place.md#a-harbour-full-of-ships-boats-along-a-shore-ferries-that-cross-and-coasters-that-pass): `raiseShips`
 - [a herd at graze](place.md#a-herd-at-graze): `grazeHerd`
 - [a herd killed at a cliff's foot, or beasts dead on a field](place.md#a-herd-killed-at-a-cliffs-foot-or-beasts-dead-on-a-field): `onItsSide`
@@ -1228,6 +1233,8 @@ Many together, and where they are: a crowd, a herd, a street, a quarter, a harbo
 - [the lush, the parched and the shaded reaches of open country in the ground's own colours](place.md#the-lush-the-parched-and-the-shaded-reaches-of-open-country-in-the-grounds-own-colours): `colourOpenCountry`
 - [the materials of buildings one walks into, lit by their windows and lamps](place.md#the-materials-of-buildings-one-walks-into-lit-by-their-windows-and-lamps): `createWalkInKit`
 - [the noise of a city's streets: horns, a siren far off, cups at the tables](place.md#the-noise-of-a-citys-streets-horns-a-siren-far-off-cups-at-the-tables): `streetSounds`
+- [the people in the houses of a place, by the plans of those houses](place.md#the-people-in-the-houses-of-a-place-by-the-plans-of-those-houses): `houseJobs`
+- [the people of a house made by a worker while the page is open](place.md#the-people-of-a-house-made-by-a-worker-while-the-page-is-open): `createLatePeople`
 - [the pools of street lamps, shop windows and signs on a town's ground by night](place.md#the-pools-of-street-lamps-shop-windows-and-signs-on-a-towns-ground-by-night): `lightStreets`
 - [the porch, the steps, the colonnade and the canopy of a house told beside its plan](place.md#the-porch-the-steps-the-colonnade-and-the-canopy-of-a-house-told-beside-its-plan): `layAround`
 - [the rest of a town of today, seen round its quarter and over its river](place.md#the-rest-of-a-town-of-today-seen-round-its-quarter-and-over-its-river): `quarterBounds`

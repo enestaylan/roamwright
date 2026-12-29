@@ -50,6 +50,7 @@ export const crowdsOf =
       return { list: people };
     },
     batches: { orderWalker() {}, walkerOrdered: () => null, wantLook() {}, raiseWantedLooks() {}, batches: { variants: [] } },
+    beastsAtRest() {},
     build() {},
     createUpdater: () => ({ updateCrowds() {} }),
     dispose() {},
