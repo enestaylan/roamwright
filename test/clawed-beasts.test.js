@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { canineBodies, canineRig, WITHERS } from '../geometry/animals/canine-body.js';
+import { isHair } from '../geometry/animals/coat-shares.js';
 import { buildCanineAtOnce } from '../rendering/animals/animal-canine-figure.js';
 import { caninePose } from '../motion/animals/animal-canine-bearing.js';
 import { beastHabit } from '../motion/animals/beast-habits.js';
@@ -182,4 +183,20 @@ test("an ape's arms are longer than its legs, and its hands do what is asked of 
   assert.ok(asked({ beckon: 1 })(hand)[1] > 0.5, 'beckoning, its hand is up before it');
   const lies = asked({ prone: 1 });
   assert.ok(lies(BONE.chest)[1] < 0.5 && lies(LEGS[2] + 2)[2] < lies(LEGS[2])[2] - 0.3, 'on its belly, its feet behind it');
+});
+
+test('a beast on paws has a skin of shares, which beasts of many colours wear: its feet and its breast turn white before its back', () => {
+  for (const breed of ['cat', 'tiger', 'bear', 'streetDog']) {
+    const { position, color, aTag, aRest } = canineBodies({ breed, c1: 'shared' })[1],
+      soon = [[], []];
+    assert.equal(aRest.length, (position.length / 3) * 4, breed);
+    for (let v = 0; v < aTag.length; v++) {
+      if (!isHair(aTag[v])) continue;
+      const [y, z] = [position[v * 3 + 1] / WITHERS, position[v * 3 + 2] / WITHERS];
+      if (y < 0.15) soon[0].push(color[v * 3 + 2]);
+      else if (y > 0.9 && Math.abs(z) < 0.2) soon[1].push(color[v * 3 + 2]);
+    }
+    const [feet, back] = soon.map(list => list.reduce((a, b) => a + b, 0) / list.length);
+    assert.ok(feet > back + 60, `${breed}: ${feet} at its feet, ${back} on its back`);
+  }
 });

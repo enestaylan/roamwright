@@ -12,6 +12,7 @@
  * @level place
  * @module
  */
+import { nearestOnLine } from '../../math/plane/along-line.js';
 import { SRGB2LIN } from '../../math/numbers/color.js';
 import { spacedCurve } from '../../math/plane/curve.js';
 import { mulberry32, pickR } from '../../math/numbers/random.js';
@@ -88,18 +89,11 @@ const linear = hex => [hex >> 16, (hex >> 8) & 255, hex & 255].map(part => SRGB2
  * @returns {{ x: number, z: number, away: number }} The point and how far away it is, metres: Infinity where there is no road.
  */
 export function nearestOnRoads(roads, x, z) {
-  const near = { x, z, away: Infinity };
-  for (const { line } of roads)
-    for (let i = 1; i < line.length; i++) {
-      const [ax, az] = line[i - 1],
-        dx = line[i][0] - ax,
-        dz = line[i][1] - az,
-        share = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz || 1))),
-        nx = ax + dx * share,
-        nz = az + dz * share,
-        away = Math.hypot(x - nx, z - nz);
-      if (away < near.away) Object.assign(near, { x: nx, z: nz, away });
-    }
+  let near = { x, z, away: Infinity };
+  for (const { line } of roads) {
+    const own = nearestOnLine(line, x, z);
+    if (own.away < near.away) near = { x: own.x, z: own.z, away: own.away };
+  }
   return near;
 }
 

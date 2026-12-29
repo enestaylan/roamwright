@@ -666,7 +666,7 @@ furnish(corridor, 'doorCanopy', { z: 6, wide: 7, deep: 3, high: 3.1, posts: 3, s
 
 ## Rooms for sport, craft, trade and prayer
 
-Whole rooms by their use, for `furnishRoom` and a plan's `use`: `drawingStudio`, `paintingStudio`, `workshop`, `pottery`, `photoStudio`, `gallery`, `studyCorridor`, `gym`, `exerciseStudio`, `clubRoom`, `changingRoom`, `shop`, `bookshop`, `cafe` and `shoePorch` (`geometry/rooms/gathering-uses.js`). The larger the room, the more of each.
+Whole rooms by their use, for `furnishRoom` and a plan's `use`: `drawingStudio`, `paintingStudio`, `workshop`, `pottery`, `photoStudio`, `gallery`, `studyCorridor`, `gym`, `exerciseStudio`, `clubRoom`, `changingRoom`, `shop`, `bookshop`, `cafe` and `shoePorch` (`geometry/rooms/gathering-uses.js`); the shops of a mall are `clothesShop`, `shoeShop`, `chemistShop`, `jewelShop`, `spectacleShop`, `phoneShop`, `toyShop`, `homeShop`, `hairdresser`, `foodCounter` and `eatingPlace` (`geometry/rooms/mall-uses.js`). The larger the room, the more of each.
 
 What such a room has is told by its size and its use; each thing gives the joints that people and goods go on.
 
@@ -688,7 +688,7 @@ furnish(room, 'tapRow', { x: -8, z: 20, taps: 5, stools: true });
 
 - `playingHall` (`geometry/rooms/playing-hall.js`) lays all of a sports hall at once: the lines of several `games`, `hoops`, a `net`, a `stand` one sits on, `bars` up a wall; and gives the `rings` and the `seats`.
 - A court is one of `COURTS` (`basketball`, `volleyball`, `badminton`, `tennis`, `handball`), or `{ long, wide, lines }` of your own: a ring to fight in, a yard for a game nobody else plays. `courtPlan` gives the same lines as points.
-- `shelfGoods` stands on any shelf's joint: `books`, `boxes`, `tins`, `bottles`, `cakes`, `folded` cloth, or a row of your own in the shape of `GOODS`.
+- `shelfGoods` stands on any shelf's joint: `books`, `boxes`, `tins`, `bottles`, `cakes`, `shoes`, `folded` cloth, clothes that are `hung`, or a row of your own in the shape of `GOODS`, or a list of these. `layGoods` (`geometry/props/laid-goods.js`) heaps them in a crate, on ice, in a chest. Told `each`, one bed has several kinds beside each other. A shop with thousands of them wants [a painter for its goods](#a-shop-full-of-goods).
 - A kiln, a showcase or a locker stands `open` or `ajar` as told; what is within has a joint.
 - `rowedCarpet` lays a row for each line of people, with a `places` woven for each if told; `wallNiche` is `pointed`, `round` or `flat`, down to the floor or `up` a wall for a lamp or a statue.
 
@@ -698,6 +698,8 @@ furnish(room, 'tapRow', { x: -8, z: 20, taps: 5, stools: true });
 | To play and train at      | `courtLines`, `wallHoop`, `postHoop`, `volleyballNet`, `tennisNet`, `wallBars`, `tableTennis`, `weightRack`, `pressBench`, `runningBelt`, `pedalBike`, `pullTower` (`seat: 0` to stand at), `matPile`, `layMat`, `wallMirror` (`panes`, `frame`; hang it with `y`), `wonCup` |
 | To change and wash at     | `lockers`, `changingBench`, `showerRow`, `tapRow`, `shoeRack`                                                                                                                                                                                                                |
 | In a shop or a café       | `shopCounter`, `cakeCounter`, `coffeeCounter`, `displayShelves`, `bookDisplay`, `menuBoard`, `queueRail`, `footTable`, `highTable`, `tubChair`, `sortingBins`                                                                                                                |
+| In a supermarket          | `longShelves`, `coolShelves`, `coolDoors`, `coolChest`, `fruitStand`, `breadStand`, `fishCounter`, `freshCounter`, `meatCounter`, `checkout`, `shoppingTrolley`, `trolleyRow`, `handBaskets`, `watchedWay`, `palletPile`, `aisleBoard`                                       |
+| In a hall of shops        | `shopFront`, `patchPanels`, `gridCeiling`, `glowBox`, `clothesRail`, `dressForm`                                                                                                                                                                                             |
 | In a hall of prayer       | `rowedCarpet`, `wallNiche`, `speakingSteps`, `frettedScreen`, `starRoundel`, `foldedPier`, `ringChandelier`, `bookRest`, `beadRow`                                                                                                                                           |
 | By a door of today        | `doormat`, `coolingBox`, `extinguisher`                                                                                                                                                                                                                                      |
 | In every room of today    | `windowBlind`, `smokeDetector`, `domeCamera`, `radioPoint`, `ceilingGrille`, `hungProjector`, `wireDuct`, `airUnit`, `cardReader`, `wallSheet`, `wasteBin`                                                                                                                   |
@@ -717,6 +719,11 @@ Their parts, for things of your own:
 | `geometry/props/restroom-parts.js` | `basinRow`, `closet`, `cubicles`, `wallDispenser`                                          |
 | `geometry/props/planter-parts.js`  | `planter`, `clippedPlant`                                                                  |
 | `geometry/props/goods-shelves.js`  | `shelfGoods`, `displayShelves`                                                             |
+| `geometry/props/laid-goods.js`     | `layGoods`, `leaningBeds`, `iceBed`, `pallet`                                              |
+| `geometry/props/cold-parts.js`     | `coolWall`, `coolChest`                                                                    |
+| `geometry/props/checkout-parts.js` | `beltCounter`, `laneSign`, `trolleys`, `handBaskets`, `watchedWay`                         |
+| `geometry/props/arcade-parts.js`   | `shopFront`, `patchPanels`, `gridCeiling`, `glowBox`, `hungBoard`                          |
+| `geometry/props/clothes-parts.js`  | `clothesRail`, `dressForm`                                                                 |
 | `geometry/props/shop-parts.js`     | `menuBoard`, `queueRail`, `footTable`, `tubChair`, `sortingBins`, `coffeeMachine`          |
 | `geometry/props/devotion-parts.js` | `rowedCarpet`, `wallNiche`, `speakingSteps`                                                |
 | `geometry/props/star-work.js`      | `frettedScreen`, `starRoundel`                                                             |
@@ -726,6 +733,41 @@ Their parts, for things of your own:
 | `geometry/props/doorside-parts.js` | `doormat`, `coolingBox`, `extinguisher`                                                    |
 | `geometry/props/window-blind.js`   | `windowBlind`                                                                              |
 | `geometry/props/service-parts.js`  | `ceilingHead`, `airGrille`, `wireDuct`, `airUnit`, `wasteBin`                              |
+
+## A shop full of goods
+
+A shelf draws its goods as it draws itself, which is right for one shelf in a room. A supermarket has thirty thousand. There a painter draws them: each shelf only tells its rows, a room's rows are one draw with their fronts painted, and within some metres of the eye the first goods of each row stand there as shapes.
+
+```js
+import { createWalkInKit } from 'roamwright/rendering/premises/walk-in-kit.js';
+import { createGoodsStock } from 'roamwright/rendering/props/goods-stock.js';
+
+const labels = {
+  honey: { title: 'Dere', words: 'pine honey', ground: 0xf2c14e, ink: 0x3b2412, band: 0x7a4a18, picture: 'drop', style: 'oval' },
+  apple: { skin: [0xb3261e, 0xd8492c, 0xe0a83a] }, // what has no label
+  price: { price: '24,90' },
+};
+const HONEY = { form: 'jar', wide: 0.08, high: 0.125, deep: 0.08, labels: ['honey'], color: 0xa8601c, lid: 0xd8b23a, layers: 2 },
+  APPLES = { form: 'ball', wide: 0.075, high: 0.075, deep: 0.068, labels: ['apple'] };
+const plan = {
+  name: 'Shop',
+  outline: [[0, 0], [0, 9], [14, 9], [14, 0]], // prettier-ignore
+  storeys: [{ height: 3.4, rooms: { name: 'shop', doors: [{ at: [7, 9] }], things: [
+    { thing: 'longShelves', wide: 8, places: [[7, 3]], shelves: { goods: [HONEY, 'tins'] }, tickets: ['price'] },
+    { thing: 'fruitStand', places: [[2, 6, Math.PI / 2]], goods: { goods: [APPLES] } },
+  ] } }], // prettier-ignore
+};
+const stock = createGoodsStock({ labels }),
+  kit = createWalkInKit({ mirrored: skyTexture, stock }); // the painter of every building of this kit
+// each frame, after the buildings: stock.update(camera). `standWorldPremises(world, { plans: [plan], kit: { stock } })` does it by itself
+```
+
+- A `form` is one of `STOCK_FORMS` (`geometry/props/stock-forms.js`): `carton`, `brick`, `tin`, `jar`, `bottle`, `jug`, `tub`, `tray`, `bag`, `pack`, `book`, `garment`, `shoe`, `ball`, `loaf`, `fish`, `head`. The far front and the near shape come from its one outline.
+- A label is words and colours, in a `style` of `band`, `oval`, `halves` or `stripes`, with one of `LABEL_PICTURES`; a `skin` is what fruit and bread have, `fish: [back, belly, fins]` a fish on its side; a `price` is the ticket on a shelf's edge.
+- `createGoodsStock({ reach: { near: 3, most: 1400, sides: 8 } })` is for a phone: how near goods are shapes, how many, how round.
+- Your own part tells a row with `tellRow` (`geometry/props/stock-rows.js`) where `into.stock` is there, and draws it otherwise.
+
+`test/market-hall.html` has a supermarket, a greengrocer's and a hall of shops.
 
 ## A hall of many storeys
 

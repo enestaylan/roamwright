@@ -135,6 +135,24 @@ const jobs = houseJobs(houses); // in the worker, beside `worldJobs()`
 const movers = [...createHousePeople(houses, { hour: 12 }), createPosts({ posts: housePosts(houses), heightAt: () => 0 })]; // of the world's people; with `workers`, the pool, they are read there
 ```
 
+## A hall of shops
+
+`shopArcade` (`geometry/premises/shop-arcade.js`) lays a walk with a row of shops to one side or to both out of a list of names. Each shop stands open to the walk behind its own front; the fronts, the panels over them, the open ceiling, its boxes of light and the benches follow from the length.
+
+```js
+import { shopArcade } from 'roamwright/geometry/premises/shop-arcade.js';
+
+const { rooms, shops } = shopArcade({
+  area: [0, 0, 48, 24],
+  walk: { doors: [{ at: [48, 12], kind: 'sliding', leaves: 2 }], floor: { surface: 'granite', colour: 0xd8cfc0 } },
+  back: { deep: 8, shops: [{ sign: 'PAPATYA', use: 'clothesShop', wide: 14 }, { sign: 'NAR', use: 'bookshop' }, { sign: 'ADA', use: 'cafe', wide: 10 }] },
+  front: { deep: 8, shops: [{ sign: 'KOZA', use: 'shoeShop' }, { sign: 'LODOS', use: 'chemistShop', shut: 1 }] },
+});
+const plan = { name: 'Arcade', outline: [[0, 0], [0, 24], [48, 24], [48, 0]], storeys: [{ height: 6, rooms }] };
+```
+
+A shop that says no `wide` shares what the others leave. `walk.dress` changes the rule (`ARCADE`), or leaves it out with `null`; `shops` tells where each front is, for people and for signs. `rooms` may be one part of a larger cut.
+
 ## Closed houses
 
 What nobody goes into can be told as the same kind of plan and stood as its outside alone: `standClosedHouses({ plans, kit, parent, spaces })`, with the same `kit` as the buildings one enters. Houses near one another are one mesh, so a whole district is a few draws, and their walls bar the way. Its door is `barred`. A house gets its rooms later by moving its plan from one list to the other.

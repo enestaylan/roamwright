@@ -30,6 +30,8 @@ import { SURFACE } from '../builder/city-surface.js';
  * @property {'heavy' | 'plain' | 'coping' | 'cap'} top How the wall ends.
  * @property {'flat' | 'mansard' | 'gable' | 'hip' | 'pyramid' | 'wedge' | 'lantern' | Array<[string, number]>} roof The roof, or several, each with how often.
  * @property {Array<[string, number[]]>} [roofs] What a flat roof is covered with, as `walls`; felt if not given.
+ * @property {Array<[string, number]>} [onRoof] What those who live below keep on a flat roof, names of `ROOF_THINGS` (city-roof-things.js), each with how often: washing, a boiler of the sun's, a table under
+ *   a cloth; no more than its machines if not given.
  * @property {number[]} [parapet] How high its walls rise over the topmost flat roof, metres, at least and at most: a screen round what stands there.
  * @property {number} [setbacks] How many times the house steps back on its way up, at most.
  * @property {import('./tower-masses.js').TowerMasses} [masses] How a tower's parts stand on each other, in place of `setbacks`.

@@ -96,7 +96,13 @@ function turnedOver({ combed, mirrored = false }, cut) {
  * @property {number} [behind=0] How much lower than at the sides it lies at the back of the head.
  * @property {number} [topBehind=behind] The same of where the hair of the top ends, with `sides`: less, and the back is clipped higher up.
  */
-// What a cut becomes with a fade: `long` by the height, and `faded`, how much of a place's hair is left, which its skin is shaded by.
+/**
+ * What a cut becomes with a fade.
+ *
+ * @param {object} cut A row like those of hair-cuts.js.
+ * @param {Fade} fade
+ * @returns {{ long: Function, faded: Function, least: number }} What the row has instead: `long` by the height, and `faded`, how much of a place's hair is left, which its skin is shaded by.
+ */
 function faded(cut, fade) {
   const { from = 58, to = 2, least = 0.8, bend = 1.6, behind = 0, topBehind = behind, over = STEP_DOWN, sides } = fade,
     // before the temple the hair of the front goes over into the side
@@ -151,4 +157,4 @@ function shortnessOf(look) {
   return sstep(SHORT_TO[1], SHORT_TO[0], long);
 }
 
-export { beardOf, cutOf, moustacheOf, shortnessOf };
+export { beardOf, cutOf, faded, moustacheOf, shortnessOf };

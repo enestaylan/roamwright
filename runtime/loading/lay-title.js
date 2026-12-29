@@ -15,15 +15,24 @@
 import { PAGE_BASE_CSS } from '../pages/page-base.js';
 import { addTabIcon, tabIcon } from '../pages/tab-icon.js';
 import { addPageStyle, themeRule } from '../pages/page-theme.js';
-import { PAGE_KEYS, WALK_AND_FLY_KEYS } from '../pages/key-guide.js';
+import { BIRD_KEYS, PAGE_KEYS, WALK_AND_FLY_KEYS } from '../pages/key-guide.js';
 import { titleLight } from './title-lights.js';
 import { titleHtml } from './title-markup.js';
 import { TITLE_CSS } from './title-style.js';
 
-/** What a title says unless its world does: the keys that lead about in it, the same rows as in the page's corner, and what stands on the bar first. */
+/** What a title says unless its world does: what stands on the bar first, and the keys that lead about in it, the rows of the page's corner in a world that
+ * leaves nothing out, so that the list does not grow under the visitor's eyes when the world tells its own. */
 export const TITLE_WORDS = Object.freeze({
   opening: 'Opening the page',
-  keys: Object.freeze([...WALK_AND_FLY_KEYS, PAGE_KEYS.map, PAGE_KEYS.search, PAGE_KEYS.settings]),
+  keys: Object.freeze([
+    ...WALK_AND_FLY_KEYS,
+    ...BIRD_KEYS,
+    PAGE_KEYS.day,
+    PAGE_KEYS.map,
+    PAGE_KEYS.search,
+    PAGE_KEYS.settings,
+    PAGE_KEYS.numbers,
+  ]),
 });
 
 /**

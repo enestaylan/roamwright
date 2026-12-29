@@ -12,6 +12,7 @@ import { clamp, lerp, sstep } from '../../math/numbers/scalar.js';
 import { FACE, GAPE, HINGE, STOP, canineHeadPlace, faceOf, tailLine } from './canine-landmarks.js';
 import { clawedHair } from './coat-lengths.js';
 
+import { pawedWhite } from './coat-shares.js';
 import { COAT_FAR, LONG_COAT_FAR, coatTag } from './coat-tags.js';
 
 import { NOSE, LIP, MOUTH, TONGUE, HIDE, WELT, WHITE, GREY, WET, BARE, SINEW, EMPTY } from './canine-colours.js';
@@ -131,7 +132,10 @@ function canineHide(coat, landmarks, build, near) {
     if (build.mottle)
       mix(col, dark, build.mottle * 0.85 * sstep(0.52, 0.62, fbm(z * 5.5 + x * 2.2 + 11, (y + side * 0.7) * 5.5, 3, coat.seed)));
     if (white && face < 1) {
-      const soon = Math.max(whiteAt(y, z, ny, brush), 0.75 * sstep(0.5, 0.7, fbm(z * 3.4 + 17, y * 3.4 + x * 2.6, 2, coat.seed + 9)));
+      const soon = Math.max(
+        pawedWhite({ y, z, up: ny, shoulder: landmarks.fore, tail: brush }),
+        0.75 * sstep(0.5, 0.7, fbm(z * 3.4 + 17, y * 3.4 + x * 2.6, 2, coat.seed + 9)),
+      );
       patch.within = (soon + 0.16 * ragged - 1 + white) / 0.18;
       mix(col, WHITE, whiteShare(patch.within, 0.2));
     }
@@ -338,26 +342,11 @@ function canineHide(coat, landmarks, build, near) {
     out[1] = -Math.sin(a) - (face ? 0.35 : 0);
     out[2] = -Math.cos(a);
   }
-  // How soon a place turns white on a beast with white on it: first the feet, the breast and the end of the tail, then the belly and the collar.
-  const whiteAt = (y, z, ny, brush) =>
-    Math.max(
-      sstep(0.34, 0.02, y),
-      0.86 * sstep(landmarks.fore + 0.02, landmarks.fore + 0.17, z) * sstep(0.5, -0.4, ny),
-      0.95 * sstep(0.72, 1, brush),
-      0.6 * sstep(0.9, 0.55, y) + 0.3 * sstep(0.5, 0.1, y), // a white leg is white from the foot to a line round it
-      0.5 * sstep(0.12, 0.03, Math.abs(z - landmarks.fore - 0.12)),
-    );
-  // the same for a skin of shares (geometry/animals/coat-shares.js), its head too: the blaze and the muzzle first; and what part of the body a point is of
+  // for a skin of shares (coat-shares.js): how soon a place turns white, its head too, and what part of the body a point is of
   function reachOf(x, y, z, ny) {
     onHead(x, y, z, place);
     const face = z > from - 0.1 ? faceAt(y, z) : 0;
-    if (face)
-      return lerp(
-        whiteAt(y, z, ny, 0),
-        0.26 + 0.24 * clamp(place[2] / 0.3, 0, 1) + 0.5 * sstep(0.03, 0.008, Math.abs(place[0]) - 0.02 * sstep(0.17, 0.21, place[2])),
-        face,
-      );
-    return whiteAt(y, z, ny, tailAt(y, z));
+    return pawedWhite({ y, z, up: ny, shoulder: landmarks.fore, tail: face ? 0 : tailAt(y, z), face, across: place[0], along: place[2] });
   }
   function partOf(x, y, z) {
     onHead(x, y, z, place);

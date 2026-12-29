@@ -7,11 +7,11 @@
 import { HAND_L, HAND_R, ITEM_L, ITEM_R, OPEN_L, OPEN_R } from '../bodies/figure-bones.js';
 import { bendingHands, slackPose } from '../../motion/people/figure-fingers.js';
 import { C } from '../builder/primitives.js';
-import { EARED, cradlePose, shutPose } from '../../motion/people/hand-grasp.js';
+import { BOOKED, EARED, cradlePose, shutPose } from '../../motion/people/hand-grasp.js';
 
 /**
  * The hands of a figure: for each its side, the bones it is on and how its fingers lie. A look may say how they lie where they never open
- * or shut (`hands.hold`, the left and the right): 'slack', 'cradle' with a telephone lying in it, 'listen' with one held to the ear, 'flat',
+ * or shut (`hands.hold`, the left and the right): 'slack', 'cradle' with a telephone lying in it, 'listen' with one held to the ear, 'book' with a book by its upper edge, 'flat',
  * or closed on something of a radius (metres). An empty hand hangs slack, in its own way.
  * @param {object} fig - The figure being built (figure-body.js): its look `L`, the row of the `tool` it carries, its `joints` and its `seed`.
  * @returns {Array<{ s: number, palm: number, first?: number, pose: object }>} As hand-skin.js, placedHand, takes them.
@@ -19,7 +19,12 @@ import { EARED, cradlePose, shutPose } from '../../motion/people/hand-grasp.js';
 function handsOf(fig) {
   const { L: look, tool, hand } = fig,
     hold = tool?.hold,
-    laid = { cradle: () => cradlePose(hand), listen: () => cradlePose(hand, EARED), flat: () => hand.flat },
+    laid = {
+      cradle: () => cradlePose(hand),
+      listen: () => cradlePose(hand, EARED),
+      book: () => cradlePose(hand, BOOKED),
+      flat: () => hand.flat,
+    },
     bends = bendingHands(look, hold, hand),
     out = [];
   for (const side of [-1, 1]) {
