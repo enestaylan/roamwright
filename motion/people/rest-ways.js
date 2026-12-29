@@ -1,5 +1,5 @@
 /**
- * The ways people rest: on a seat, on the ground or a step, cross-legged, on the back, on the front, leaning at a wall. Of each there are several, for no two
+ * The ways people rest: on a seat, on the ground or a step, cross-legged, back on the heels, on the back, on the front, leaning at a wall. Of each there are several, for no two
  * who sit side by side sit alike: both feet down, a leg over the other, a foot tucked under, leaning back, the elbows on the knees. The rows from which
  * pastimes.js works out the trunk and the legs of a body. A world changes a way here, or adds one.
  *
@@ -37,6 +37,8 @@ const leg = (ankle, knee, foot = null) => ({ ankle, knee, foot }),
   prone = { hips: [LYING, AHEAD], lean: FLAT, chest: -0.82, head: -0.12, arms: 'propped' },
   wall = { hips: [0.895, 0], lean: -0.1, chest: 0.02, head: 0.12, arms: 'folded' },
   LOW = [0, -1, 0],
+  AHEAD_LOW = [0.14, -0.3, 1],
+  heels = { hips: [0.225, 0], lean: 0.04, chest: 0.06, head: 0.08, arms: 'thighs', lap: true, skirt: true, level: true },
   FORWARD = [0.1, 0, 1];
 
 /** By name, the ways of each. The first of a seat is how one sits at a table. @type {Record<string, RestWay[]>} */
@@ -73,6 +75,11 @@ export const REST_WAYS = {
     { ...ground, lean: 0, arms: 'knee', legs: [leg([-0.12, 0.07, 0.3], [1, 0.2, 0.5], 0.5), leg([0.06, 0.09, 0.4], [0.25, 1, 0.3])] },
     // both to one side, as one sits in a skirt
     { ...ground, lean: 0.02, chest: 0.14, arms: 'lap', lap: true, skirt: 'only', legs: [leg([-0.36, 0.105, 0.24], [-0.7, 0.35, 1], 0.7), leg([0.3, 0.095, -0.02], [0.75, 0.2, 1], 0.8)] },
+  ],
+  // on the knees, back on the heels: on a carpet or a mat, at prayer, at a low table
+  heels: [
+    { ...heels, legs: [leg([0.02, 0.07, 0.05], AHEAD_LOW, 1.35), leg([0.02, 0.07, 0.05], AHEAD_LOW, 1.35)] },
+    { ...heels, chest: 0.12, head: 0.12, arms: 'lap', legs: [leg([-0.02, 0.07, 0.04], [0.08, -0.3, 1], 1.35), leg([-0.02, 0.07, 0.04], [0.08, -0.3, 1], 1.35)] },
   ],
   lie: [
     { ...lie, legs: [leg([0.04, 0.09, 0.4], [0.1, 1, 0]), leg([0.03, 0.075, 0.82], [0.3, 1, 0], 0.5)] },

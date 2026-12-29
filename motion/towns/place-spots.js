@@ -32,7 +32,7 @@ const HIPS_AHEAD = 0.27, // metres before their spot whoever sits on the ground 
  * @property {{ x: number, z: number, y?: number, yaw: number, perch?: number, table?: number, aside?: number, at?: Record<string, number> }[]} spots Each one's place and the way they face, radians, 0 to +z;
  *   `y` the height they rest on, metres (the ground's if left out), `perch` how much lower their feet stand; `table` how high the table before them is, and
  *   `aside` on which side of the chair they come to it, metres to their left; `at` what this one does, where the others do something else.
- * @property {string} [rest='sit'] `sit`, `ground`, `cross`, `lie`, `prone`, `lean`, or upright: `talk`, `wait`, `phone`.
+ * @property {string} [rest='sit'] `sit`, `ground`, `cross`, `heels`, `lie`, `prone`, `lean`, or upright: `talk`, `wait`, `phone`.
  * @property {Record<string, number>} [at] What they do there, each with how often (`PASTIMES`, people/pastimes.js).
  * @property {number[]} [minutes] How long they stay, from and to.
  * @property {number | [number, number][]} [hours=1] How often it is chosen by the hour, 0 to 1 (`shareAt`, place-hours.js).

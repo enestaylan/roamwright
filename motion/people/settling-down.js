@@ -1,5 +1,5 @@
 /**
- * Sitting down and getting up again: on a seat, on the ground or a step, onto the back, onto the front over hands and knees, against a wall. A body goes from how it
+ * Sitting down and getting up again: on a seat, on the ground or a step, back on the heels, onto the back, onto the front over hands and knees, against a wall. A body goes from how it
  * stands to how it rests (pastimes.js) and back, its feet staying where they are until its weight is off them.
  *
  * ```js
@@ -21,9 +21,9 @@ import { keepPose, mixFrom } from '../bodies/kept-pose.js';
 import { solveBipedLeg } from '../walking/biped-leg.js';
 import { restPose } from './pastimes.js';
 
-const STANDS = { sit: 0.6, ground: 0.62, fours: -0.5 }, // metres before the spot at which one stands who is about to sit there, or behind it who kneels down
-  BOWS = { sit: 0.62, ground: 0.95, fours: 0.1 }, // radians the trunk goes forward on the way, for the weight to stay over the feet
-  TOES = { sit: 0.2, ground: 0.12, fours: 0.24 }, // metres, by four, that a foot is lifted at the middle of the way, for its toes point down there
+const STANDS = { sit: 0.6, ground: 0.62, fours: -0.5, heels: 0.03 }, // metres before the spot at which one stands who is about to sit there, or behind it who kneels down
+  BOWS = { sit: 0.62, ground: 0.95, fours: 0.1, heels: 0.4 }, // radians the trunk goes forward on the way, for the weight to stay over the feet
+  TOES = { sit: 0.2, ground: 0.12, fours: 0.24, heels: 0.44 }, // metres, by four, that a foot is lifted at the middle of the way, for its toes point down there
   FEET = 0.4, // the least a foot stands before the spot while one goes down
   _leg = [0, 0],
   made = new WeakMap();
@@ -35,15 +35,16 @@ const STANDS = { sit: 0.6, ground: 0.62, fours: -0.5 }, // metres before the spo
  */
 export const standsBefore = rest => STANDS[firstOf(rest)] ?? 0;
 
+const ITSELF = new Set(['sit', 'lean', 'heels']);
 // By which way of resting one comes to another: onto the back from sitting, onto the front from hands and knees.
-const firstOf = name => (name === 'sit' || name === 'lean' ? name : name === 'prone' ? 'fours' : 'ground');
+const firstOf = name => (ITSELF.has(name) ? name : name === 'prone' ? 'fours' : 'ground');
 
 /**
  * How long it takes to come to rest so, or to get up.
  * @param {string} rest
  * @returns {number} Seconds.
  */
-export const settlesIn = rest => (rest === 'sit' ? 1.5 : rest === 'lean' ? 0.9 : rest === 'ground' ? 2.1 : 4.2);
+export const settlesIn = rest => (rest === 'sit' ? 1.5 : rest === 'lean' ? 0.9 : rest === 'ground' || rest === 'heels' ? 2.1 : 4.2);
 
 /**
  * Rests a body that is on its way down to the spot, or up from it: the feet stay where they stand, the trunk goes forward over them and the hips down, and from the
@@ -107,7 +108,7 @@ export function settlePose(body, name, settled, now) {
       hipY = root.position.y + high * Math.cos(lean),
       hipZ = root.position.z + high * Math.sin(lean),
       { ankle, turns } = ends[i],
-      footZ = lerp(at + 0.02, Math.max(ankle, FEET), share);
+      footZ = lerp(at + 0.02, first === 'heels' ? ankle : Math.max(ankle, FEET), share);
     solveBipedLeg(_leg, rig, footZ - hipZ - side * 0.02 * size, rig.ankleHeight - perch - hipY);
     thigh.rotation.set(lerp(_leg[0] - lean, turns[0] + leans - lean, lies), turns[1] * lies, turns[2] * lies);
     shin.rotation.x = lerp(_leg[1], turns[3], sinks);

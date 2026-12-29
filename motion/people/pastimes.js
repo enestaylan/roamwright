@@ -54,7 +54,8 @@ export const PASTIMES = Object.freeze([
   'chat',
 ]);
 
-const isSeat = name => name === 'sit' || name === 'ground' || name === 'cross',
+const SEATS = new Set(['sit', 'ground', 'cross', 'heels']),
+  isSeat = name => SEATS.has(name),
   wayFor = (at, rest, atTable) => {
     const ways = HANDS[at];
     if (!ways) return null;
@@ -269,7 +270,7 @@ function legsOf(body, rest, n, { perch = 0 }) {
 }
 
 /**
- * Rests a body: `sit`, `ground`, `cross`, `lie`, `prone` or `lean`, arms and head as they are when nothing is done.
+ * Rests a body: `sit`, `ground`, `cross`, `heels`, `lie`, `prone` or `lean`, arms and head as they are when nothing is done.
  *
  * @param {import('../../geometry/bodies/skeleton.js').Body} body All of it is set but the fingers.
  * @param {string} name Which.
@@ -294,7 +295,7 @@ function restIn(body, name, n, now) {
     way = REST_WAYS[name][n],
     { root, chest, head, legs } = body,
     { y, z } = rootOf(body, way),
-    seated = name === 'sit' || name === 'ground' || name === 'cross';
+    seated = isSeat(name);
   root.position.set(0, y, z);
   root.rotation.set(way.lean, 0, 0);
   // (whoever sits turns a little at the waist, to where they look)
