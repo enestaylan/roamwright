@@ -280,11 +280,11 @@ const CRADLED = Object.freeze({
   }),
   /** A book in the hand that hangs at the side: its upper edge in the palm, the fingers down along one cover, the thumb over the edge on the other. */
   BOOKED = Object.freeze({
-    at: [0.0275, -0.8095, 0.012],
+    at: [0.0275, -0.8, 0.012],
     lean: 0.04,
     turn: 0,
     size: [0.021, 0.215, 0.148],
-    thumb: { across: [0.03, 0.05, 0.05], ball: 0.95, goes: AT_EASE },
+    thumb: { across: [0.03, 0.05, 0.05], ball: 1.3, goes: THUMB_GOES },
     clear: 1,
     drapes: true,
   }),

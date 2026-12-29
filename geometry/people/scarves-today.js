@@ -95,7 +95,11 @@ const smoothed = rows =>
  */
 export const VEIL = { middle: [0, 1.68, -0.002], half: [0.0905, 0.119, 0.107], close: [0.079, 0.119, 0.097], under: 0.126, band: 0.11 };
 
-/** How far from straight ahead a headscarf's edge is (radians), by how far upward from the middle of the face one looks, 1 to -1: at the hairline, before the ears, under the chin. */
+/**
+ * Where a headscarf's edge is: at the hairline, before the ears, under the chin.
+ * @param {number} upward How far upward from the middle of the face one looks, 1 to -1.
+ * @returns {number} How far from straight ahead it is there, radians.
+ */
 export const veilEdge = upward => (upward > 0 ? lerp(1.2, 0.58, upward ** 1.2) : lerp(1.2, 1.24, -upward));
 
 function veil({ body, colour, far }) {
