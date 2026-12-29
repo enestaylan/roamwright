@@ -4,6 +4,8 @@
  *
  * @module
  */
+import * as inside from '../mosque-inside.js';
+
 const STONE = { surface: 'travertine', colour: 0xd8ccb4, wear: 0.3 },
   CONCRETE = { surface: 'concrete', colour: 0xa9a8a2, wear: 0.2 },
   BRONZE = 0x9a7f60,
@@ -78,6 +80,7 @@ export default {
         {
           name: 'hall',
           outline: NAVE,
+          things: inside.HALL,
           ceiling: 'open',
           floor: {
             surface: 'cloth',
@@ -89,6 +92,8 @@ export default {
         {
           name: 'back',
           outline: BACK,
+          things: inside.BACK,
+          columns: { at: [-4.2, 4.2, 9.2].map(x => [x, -10.5]), wide: 0.4, round: true },
           sides: { hall: 'open' },
           floor: {
             surface: 'cloth',
@@ -102,6 +107,7 @@ export default {
         {
           name: 'entry',
           outline: ENTRY,
+          things: inside.ENTRY,
           ceiling: { surface: 'wood', colour: TIMBER, high: 3.6 },
           doors: [
             { to: 'back', wide: 3, high: 2.7, leaves: 2 },
@@ -110,12 +116,18 @@ export default {
             { to: 'east stairs', at: [6, -21.4], wide: 1.4, leaves: 2 },
           ],
         },
-        { name: 'west stairs', outline: mirrored(TOWER), doors: [{ to: 'west walk', wide: 1.2 }] },
-        { name: 'east stairs', outline: TOWER, doors: [{ to: 'east walk', wide: 1.2 }] },
+        {
+          name: 'west stairs',
+          outline: mirrored(TOWER),
+          things: inside.mirroredThings(inside.TOWER),
+          doors: [{ to: 'west walk', wide: 1.2 }],
+        },
+        { name: 'east stairs', outline: TOWER, things: inside.TOWER, doors: [{ to: 'east walk', wide: 1.2 }] },
         { name: 'court', outline: OPEN_COURT, sky: true, floor: PAVING },
         {
           name: 'west walk',
           outline: mirrored(WALK),
+          things: inside.WEST_WALK,
           sides: { court: 'open' },
           floor: { ...PAVING, stripes: null },
           ceiling: CONCRETE,
@@ -124,6 +136,7 @@ export default {
         {
           name: 'east walk',
           outline: WALK,
+          things: inside.WALK,
           sides: { court: 'open', 'bier court': 'open' },
           floor: { ...PAVING, stripes: null },
           ceiling: CONCRETE,
@@ -142,6 +155,7 @@ export default {
         },
         {
           name: 'ablutions',
+          things: inside.ablutions(wing),
           outline: [wing(0, WING), wing(0, 0), wing(13, 0), wing(13, WING)], // prettier-ignore
           floor: { surface: 'flags', colour: 0x8f8f8b, wear: 0.2 },
           rooflights: { at: [[22.6, -25.4, 1.1, 1.1], [25.3, -28.3, 1.1, 1.1], [28, -31.1, 1.1, 1.1]], high: 0.4, frame: 0.12 }, // prettier-ignore
@@ -171,6 +185,7 @@ export default {
         {
           name: 'passage',
           outline: PASSAGE,
+          things: inside.PASSAGE,
           ceiling: { surface: 'wood', colour: TIMBER, high: 3.6 },
           doors: [
             { to: 'court', wide: 3.6, high: 3.3, kind: 'open', name: 'court' },
@@ -186,12 +201,12 @@ export default {
         {
           name: 'west room',
           outline: mirrored(NORTH_ROOM),
-          things: [{ thing: 'bench', wide: 3, places: [-8, -11, -14].flatMap(x => [-57, -61].map(z => [x, z, Math.PI / 2])) }],
+          things: inside.SYNAGOGUE,
         },
         {
           name: 'east room',
           outline: NORTH_ROOM,
-          things: [{ thing: 'bench', wide: 3, places: [8, 11, 14].flatMap(x => [-57, -61].map(z => [x, z, -Math.PI / 2])) }],
+          things: inside.CHURCH,
         },
         {
           name: 'portal',
@@ -204,8 +219,8 @@ export default {
         { name: 'east office', outline: NORTH_FRONT, use: 'office' },
       ],
       stairs: [
-        { area: [-13.3, -28.2, -10.7, -20.4], up: '-z', turns: 1, wide: 1.25, rail: { filled: true } },
-        { area: [10.7, -28.2, 13.3, -20.4], up: '-z', turns: 1, wide: 1.25, hand: -1, rail: { filled: true } },
+        { area: [-13.3, -27.5, -10.7, -19.7], up: '+z', turns: 1, wide: 1.25, rail: { filled: true } },
+        { area: [10.7, -27.5, 13.3, -19.7], up: '+z', turns: 1, wide: 1.25, hand: -1, rail: { filled: true } },
         { area: [6.4, -53, 13.6, -50.4], up: '+x', turns: 1, wide: 1.25, rail: { filled: true } },
       ],
     },
@@ -234,6 +249,7 @@ export default {
         {
           name: 'gallery',
           outline: BACK,
+          things: inside.GALLERY,
           sides: { 'high hall': 'open' },
           floor: { surface: 'cloth', colour: 0xa98c63, wear: 0.1 },
           ceiling: { surface: 'wood', colour: TIMBER },
@@ -241,6 +257,7 @@ export default {
         {
           name: "women's room",
           outline: ENTRY,
+          things: inside.WOMEN,
           floor: { surface: 'cloth', colour: 0xa98c63, wear: 0.1 },
           doors: [
             { to: 'gallery', wide: 2.4, leaves: 2 },
@@ -248,14 +265,20 @@ export default {
             { to: 'upper east stairs', at: [6, -21.4], wide: 1.2 },
           ],
         },
-        { name: 'upper west stairs', outline: mirrored(TOWER), doors: [{ to: 'upper west walk', wide: 1.2 }] },
-        { name: 'upper east stairs', outline: TOWER, doors: [{ to: 'upper east walk', wide: 1.2 }] },
+        {
+          name: 'upper west stairs',
+          outline: mirrored(TOWER),
+          things: inside.mirroredThings(inside.TOWER),
+          doors: [{ to: 'upper west walk', wide: 1.2 }],
+        },
+        { name: 'upper east stairs', outline: TOWER, things: inside.TOWER, doors: [{ to: 'upper east walk', wide: 1.2 }] },
         { name: 'court', outline: OPEN_COURT, sky: true, over: 'court' },
         { name: 'upper west walk', outline: mirrored(WALK), sides: { court: 'open' }, ceiling: { surface: 'wood', colour: TIMBER } },
         { name: 'upper east walk', outline: WALK, sides: { court: 'open' }, ceiling: { surface: 'wood', colour: TIMBER } },
         {
           name: 'landing',
           outline: PASSAGE,
+          things: inside.LANDING,
           doors: [
             'upper west north',
             'upper east north',
@@ -377,4 +400,5 @@ export const known = [
 export const guessed = [
   'heights to half a metre: walls 8 m, dome 19.5 m, minaret 39.5 m; its floor at -95.6 m',
   'where the slots are, the rooms of the north block, the rooms beside the portal',
+  'how the north rooms are furnished, and where each thing stands in every room but the hall',
 ];
