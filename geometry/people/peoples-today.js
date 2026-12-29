@@ -26,8 +26,8 @@ export const TODAY_PEOPLES = Object.freeze([
   },
   { skins: [0xc99c80, 0xbf8f72, 0xb48669], hair: [0x2d2420, 0x34261d, 0x3a291f, 0x452f20], met: { american: 2, turkish: 7 } },
   { skins: [0xc59d78, 0xba906e], hair: [0x2a2422, 0x302825], met: { american: 1.3, turkish: 0.2 } },
-  { skins: [0xa87c62, 0x8a634e], hair: [0x2a2321, 0x312722], met: { american: 1.6, turkish: 0.8 } },
-  { skins: [0x705142, 0x584036, 0x44332c], hair: [0x272120, 0x2c2523], met: { american: 2, turkish: 0.15 } },
+  { skins: [0xa87c62, 0x8a634e], hair: [0x2a2321, 0x312722], met: { american: 1.6, turkish: 0.15 } },
+  { skins: [0x705142, 0x584036, 0x44332c], hair: [0x272120, 0x2c2523], met: { american: 2, turkish: 0.05 } },
 ]);
 
 /** What a look that is `grey` takes in place of its people's own colours: silver to iron, linear 0xrrggbb. */
