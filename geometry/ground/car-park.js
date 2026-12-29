@@ -16,6 +16,7 @@
  * @need a car park: bays painted in rows, and where the cars stand in them
  * @module
  */
+import { mulberry32 } from '../../math/numbers/random.js';
 import { insidePolygon } from '../../math/plane/polygon.js';
 import { roadMarks } from './road-marks.js';
 import { ROAD_PAINT, disabledBay, roadArrow } from './road-symbols.js';
