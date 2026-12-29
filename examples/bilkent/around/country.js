@@ -6,11 +6,13 @@
 import { LAND_COVERS } from 'roamwright/geometry/land/land-cover-picture.js';
 import { nestedHeights } from 'roamwright/geometry/maps/nested-heights.js';
 import { FAR_GROWTH, FAR_PLANTED } from 'roamwright/geometry/plants/far-woods.js';
+import { clearGround } from 'roamwright/geometry/towns/clear-ground.js';
 import { sstep } from 'roamwright/math/numbers/scalar.js';
 import { readPackedLines } from 'roamwright/math/plane/packed-lines.js';
 import { BOXES, COVER, CRESTS, OUTLINES, RELIEF, ROADS, SQUARES } from '../data/around.js';
 import { bareLand } from '../levels.js';
-import { COUNTRY } from './hold.js';
+import { FAR_ROADS, PLAIN, ROUND_ROADS, courts, farWoods } from '../outskirts.js';
+import { BORDER, COUNTRY } from './hold.js';
 import { LANDMARKS } from './landmarks.js';
 
 const LOOKS = ['villa', 'flats', 'tower', 'office', 'public', 'works', 'mosque'], // as the data numbers them
@@ -22,10 +24,19 @@ const LOOKS = ['villa', 'flats', 'tower', 'office', 'public', 'works', 'mosque']
   // the map's greens round the campus are slopes planted with young pines, no lawns
   KINDS = { ...LAND_COVERS, green: { tones: [0x77785a, 0x858060, 0x6a7050], every: 45, ragged: 14, glow: 0 } },
   TIERS = [2600, 4500], // metres from the middle of the campus's land, whose corners lie 1900 m from it
+  NEAREST = 60, // metres: so far from whoever stands at the border a tree may be a picture of itself
   SEAM = 380; // metres over which the land goes from the campus's own heights to these
 
 const lines = (text, axes = 2, unit = 2) => readPackedLines(text, axes, 1).map(line => line.map(at => at.map(value => value * unit))),
   rows = (text, axes) => readPackedLines(text, axes, 1)[0];
+
+// Within the campus's own land, past where one can go: the open slopes among its roads and houses are planted too.
+function openSlopes() {
+  const { away, reach } = BORDER.border,
+    outlines = [...PLAIN, ...courts(), ...farWoods().map(points => ({ points }))],
+    isClear = clearGround({ roads: [...ROUND_ROADS, ...FAR_ROADS], houses: outlines.map(({ points }) => ({ footprint: points })) });
+  return (x, z, kind) => kind !== 'wood' && away(x, z) > reach + NEAREST && isClear(x, z);
+}
 
 /**
  * Reads the packed data and gives the hills, the ground's cover, the roads, the houses and the horizon, in metres from the main square.
@@ -64,8 +75,9 @@ export function aroundCampus() {
       })),
     },
     woods: {
+      inside: openSlopes(),
       growth: { ...FAR_GROWTH, green: 0.05 },
-      planted: { ...FAR_PLANTED, share: 0.62, on: ['scrub', 'green'] },
+      planted: { ...FAR_PLANTED, share: 0.62, from: 0, on: ['scrub', 'green'] },
     },
     crests: CRESTS.map(({ to, slopes }) => ({
       from: Math.min(13500 + to / 12, 18500),

@@ -40,7 +40,7 @@ const TIERS = [1050, 3200],
  * @property {{ boxes?: object[], outlines?: object[], squares?: object[] }} [houses] As `buildFarHouses` takes them. @property {(x: number, z: number) => boolean} [isFree] Whether a house, a lamp or a tree may stand there; none ever does in the hole.
  * @property {number[]} [tiers=TIERS] Distances at which one file of houses and trees ends and the next begins: within the first a tree is drawn more finely, and what lies past the last is given up first by a slow device.
  * @property {{ from: number, slopes: number[] }[]} [crests] The hills behind it all, the nearest first: metres to their line, and its height over the middle as a share of that, all round from the east by the south.
- * @property {number} [eye=0] The height for which these shares hold, metres. @property {object} [woods] More for `planFarWoods`. @property {number} [seed=0]
+ * @property {number} [eye=0] The height for which these shares hold, metres. @property {object} [woods] More for `planFarWoods`, and `inside(x, z, kind)`: where in the hole such trees may stand all the same, on open land that one sees and never comes near. @property {number} [seed=0]
  */
 
 /**
@@ -144,13 +144,14 @@ export function farCountryJobs(told) {
         return { copies, walls };
       },
       woods() {
-        const { heightAt, hole, reach, woods = {}, isFree, seed = 0 } = read(),
+        const { heightAt, hole, reach, woods: { inside = () => false, ...woods } = {}, isFree, seed = 0 } = read(),
+          isWithin = (x, z) => x >= hole.x0 && x <= hole.x1 && z >= hole.z0 && z <= hole.z1,
           { kindAt } = pictureOf(DRAWN),
           middle = [(hole.x0 + hole.x1) / 2, (hole.z0 + hole.z1) / 2],
           // a viewer comes to the edge of the hole
           from = Math.min(hole.x1 - hole.x0, hole.z1 - hole.z0) / 2;
         return {
-          files: planFarWoods({ kindAt, heightAt, from, near: from, to: Math.min(reach, 8000), middle, isFree, fileOf: farFiles(read()), seed, ...woods }),
+          files: planFarWoods({ kindAt, heightAt, from, near: from, to: Math.min(reach, 8000), middle, isFree: (x, z, kind) => (isWithin(x, z) ? inside(x, z, kind) : isFree(x, z)), fileOf: farFiles(read()), seed, ...woods }),
         };
       }, // prettier-ignore
       lamps: () => ({ positions: lampsAlong(read()) }),

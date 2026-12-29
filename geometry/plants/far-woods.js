@@ -18,7 +18,7 @@ import { sstep } from '../../math/numbers/scalar.js';
 /** How thick the trees of each kind of ground stand, 0 to 1. */
 export const FAR_GROWTH = Object.freeze({ wood: 1, scrub: 0.1, homes: 0.34, green: 0.2, paved: 0.05 });
 
-/** Young trees in rows on slopes: on what `share` of the open ones, `to` how many metres out, `every` so many metres in a row, `row` metres between two rows, and `on` which kinds of ground they stand nearly everywhere. */
+/** Young trees in rows on slopes: on what `share` of the open ones, `from` how many metres from the middle (where the woods begin unless given), `to` how many, `every` so many metres in a row, `row` metres between two rows, and `on` which kinds of ground they stand nearly everywhere. */
 export const FAR_PLANTED = Object.freeze({ share: 0.5, to: 2400, every: 5.5, row: 9, on: Object.freeze(['scrub']) });
 
 /**
@@ -80,7 +80,7 @@ export function planFarWoods({
     far += apart * 0.92;
   }
   // rows of young pines, set along the slope
-  const { share, to: end, every, row, on } = planted,
+  const { share, from: begin = from, to: end, every, row, on } = planted,
     side = 90;
   for (let i = Math.floor((mx - end) / side); i * side < mx + end; i++)
     for (let j = Math.floor((mz - end) / side); j * side < mz + end; j++) {
@@ -97,13 +97,17 @@ export function planFarWoods({
             [x, z] = [cx + pu * cos - pv * sin, cz + pu * sin + pv * cos];
           if (Math.floor(x / side) !== i || Math.floor(z / side) !== j) continue;
           const far = Math.hypot(x - mx, z - mz);
-          if (far < from || far > end) continue;
+          if (far < begin || far > end) continue;
           const kind = kindAt(x, z);
-          if ((kind && kind !== 'open' && !on.includes(kind)) || !isFree(x, z, kind)) continue;
+          if (kind && kind !== 'open' && !on.includes(kind)) continue;
           // the farther off, the fewer and the larger, for one crown then has to do for its neighbours
           const patch = vnoise(x / 230, z / 230, seed + 8) * 0.7 + vnoise(x / 60, z / 60, seed + 9) * 0.3 + (on.includes(kind) ? 0.3 : 0),
             stout = 1 + 1.3 * sstep(near + 700, Math.max(near + 701, end), far);
-          if (random() > (sstep(1 - share, 1.1 - share, patch) * 0.92 * sstep(from - 30, from + 90, far)) / stout ** 2) continue;
+          if (
+            random() > (sstep(1 - share, 1.1 - share, patch) * 0.92 * sstep(begin - 30, begin + 90, far)) / stout ** 2 ||
+            !isFree(x, z, kind)
+          )
+            continue;
           stand(x, z, (2 + random() * 1.7) * stout, (2.6 + random() * 2.8) * stout ** 0.5, random() < 0.05);
         }
     }

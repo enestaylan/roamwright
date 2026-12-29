@@ -9,7 +9,7 @@ import { borderBeside } from 'roamwright/motion/visitor/soft-border.js';
 export const COUNTRY = Object.freeze({
   hole: Object.freeze({ x0: -704, z0: -2064, x1: 1600, z1: 896 }), // the border and as much again past it, on the lines of the coarse ground
   reach: 12800,
-  colour: 0x99955a, // of the campus's own land at its edge
+  colour: 0x988962, // of the campus's own land at its edge
   rim: 24000, // where its haze closes: past the last hills
   sees: 13000, // metres, by a clear summer's day
 });
