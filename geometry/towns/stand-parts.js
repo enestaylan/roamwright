@@ -370,25 +370,16 @@ export const STAND_PARTS = Object.freeze({
     }
     for (const [v, out] of [[0.06, 0.175], [0.06, -0.2]]) pipe(faces, [-0.19, v, out], [0.19, v, out], 0.009, 0.009, 6); // prettier-ignore
     faces.use(SURFACE.paint, C(colour), 0.25);
-    const seat = (out, v, thick) => ({ at: [0, v, out], wide: thick, high: 0.2 });
-    const plate = rings => {
-      // across the chair, front to back, a little hollow
-      for (let i = 0; i + 1 < rings.length; i++) {
-        const [a, b] = [rings[i], rings[i + 1]];
-        for (const [lift, flip] of [[0.012, false], [-0.006, true]]) {
-          const row = ({ at: [, v, out] }, u) => [u, v + lift, out],
-            corners = [row(a, -0.2), row(a, 0.2), row(b, -0.2), row(b, 0.2)];
-          faces.face(flip ? [corners[1], corners[0], corners[3], corners[2]] : corners);
-        }
-      }
-    };
-    plate([seat(0.2, 0.44, 0), seat(0.12, 0.452, 0), seat(-0.06, 0.442, 0), seat(-0.17, 0.452, 0)]);
-    const rest = v => [v, -0.24 + (0.84 - v) * 0.52 - 0.012];
-    for (const [low, high] of [[0.62, 0.84]]) {
-      const [[v0, o0], [v1, o1]] = [rest(low), rest(high)];
-      faces.face([[-0.2, v0, o0 + 0.018], [0.2, v0, o0 + 0.018], [-0.2, v1, o1 + 0.018], [0.2, v1, o1 + 0.018]]); // prettier-ignore
-      faces.face([[0.2, v0, o0 + 0.006], [-0.2, v0, o0 + 0.006], [0.2, v1, o1 + 0.006], [-0.2, v1, o1 + 0.006]]); // prettier-ignore
-    }
+    // two sheets, each seen from both its sides: the seat, a little hollow from front to back, and the rest
+    const sheet = (rows, [over, under]) =>
+      rows.slice(1).forEach((to, i) => {
+        const at = (u, [v, out], [up, fore]) => [u, v + up, out + fore],
+          [a, b] = [rows[i], to];
+        faces.face([at(-0.2, a, over), at(0.2, a, over), at(-0.2, b, over), at(0.2, b, over)]);
+        faces.face([at(0.2, a, under), at(-0.2, a, under), at(0.2, b, under), at(-0.2, b, under)]);
+      });
+    sheet([[0.44, 0.2], [0.452, 0.12], [0.442, -0.06], [0.452, -0.17]], [[0.012, 0], [-0.006, 0]]); // prettier-ignore
+    sheet([0.62, 0.84].map(v => [v, -0.252 + (0.84 - v) * 0.52]), [[0, 0.018], [0, 0.006]]); // prettier-ignore
   },
   /** A loudspeaker on a tripod, its middle `up` metres over the ground, that sounds outwards. */
   speaker(faces, { up = 1.55, wide = 0.34, colour = 0x1f2123 }) {
