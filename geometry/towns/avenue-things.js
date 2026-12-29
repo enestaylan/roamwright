@@ -49,6 +49,75 @@ function write(faces, text, [u0, u1], [v0, v1], out, share = 0.62) {
   layWriting(faces, text, { u: (u0 + u1 - textWidth(text) * high) / 2, v: (v0 + v1 - high) / 2, high, out, pen: 0.14, steps: 6 });
 }
 
+const HALL = { long: 1.9, high: 2.3, aside: 3.4, wear: 0.16, tile: 15, band: [1.35, 1.65] }; // under the pavement beyond a stair's foot: how far on, how high, how far to the side it turns
+
+// The frame of a wall across a stair, looking back up it, at `u`; its own left to right run as the stair's `out`.
+const acrossAt = (faces, u) => {
+  const { ax, az, nx, nz } = faces.frame,
+    [x, y, z] = faces.point(u, 0, 0);
+  return { ...faces.frame, x, y, z, ax: nx, az: nz, nx: -ax, nz: -az };
+};
+
+// Where a stair arrives: tiled walls down both its sides, a hall under the pavement beyond the hole, and a way out of it round the corner, so that nobody sees an end.
+function stairFoot(faces, { from, u, out, down, band, below }) {
+  const { frame, view } = faces,
+    { long, high, aside, wear, tile } = HALL,
+    [end, top, side] = [u + long, high - down, out + aside],
+    stripe = HALL.band.map(up => up - down),
+    tiles = () => faces.use(SURFACE.tile, TILES, wear, tile),
+    // a wall from its left end to its right, `[u, out]` each, as seen from within, with the band round it
+    wall = ([u0, o0], [u1, o1], up, isBanded = true) => {
+      const sheet = (low, to, off = 0) => {
+        const far = Math.hypot(u1 - u0, o1 - o0),
+          [du, dv] = [(-(o1 - o0) / far) * off, ((u1 - u0) / far) * off];
+        faces.face([[u0 + du, low, o0 + dv], [u1 + du, low, o1 + dv], [u0 + du, to, o0 + dv], [u1 + du, to, o1 + dv]]); // prettier-ignore
+      };
+      tiles();
+      sheet(-down, up);
+      if (!isBanded) return;
+      faces.use(SURFACE.tile, band, wear, 5);
+      sheet(...stripe, 0.004);
+    };
+  faces.use(SURFACE.concrete, CONCRETE, 0.6);
+  faces.slab([from, end], [-down - 0.02, -down], [-out, out], SIDE.top);
+  faces.slab([u, end], [-down - 0.02, -down], [out, side], SIDE.top);
+  // beside the steps, up to the pavement
+  wall([-u, -out], [u, -out], 0, false);
+  wall([u, out], [-u, out], 0, false);
+  // the hall and its turn
+  wall([u, -out], [end, -out], top);
+  wall([end, -out], [end, side], top);
+  wall([end, side], [u, side], top);
+  wall([u, side], [u, out], top);
+  faces.use(SURFACE.paint, WHITE, 0.2);
+  faces.slab([u, end], [top, top + 0.12], [-out, side], SIDE.top + SIDE.bottom);
+  // a lamp along the middle and one round the corner
+  faces.use(SURFACE.signal, LIT, 0);
+  faces.slab([u + 0.3, end - 0.3], [top - 0.07, top - 0.01], [-0.07, 0.07], SIDE.all - SIDE.top);
+  faces.slab([u + long / 2 - 0.07, u + long / 2 + 0.07], [top - 0.07, top - 0.01], [out + 0.5, side - 0.5], SIDE.all - SIDE.top);
+  // the wall over the way in, and on the one behind it which way it goes
+  const across = acrossAt(faces, u);
+  faces.place(across, view);
+  tiles();
+  faces.panel(-out, top, out, 0, 0);
+  const board = [top + 0.2, top + 0.56],
+    signs = [-out + 0.12, out - 0.12];
+  faces.use(SURFACE.paint, DARK, 0.1);
+  faces.slab(signs, board, [0, 0.05], SIDE.noBack);
+  faces.use(SURFACE.paint, WHITE, 0.05);
+  write(faces, below, signs, board, 0.054);
+  const arrow = [stripe[1] + 0.08, stripe[1] + 0.36];
+  faces.use(SURFACE.paint, DARK, 0.1);
+  faces.slab([-0.55, 0.55], arrow, [-long, 0.03 - long], SIDE.noBack);
+  faces.use(SURFACE.paint, WHITE, 0.05);
+  const middle = (arrow[0] + arrow[1]) / 2,
+    off = 0.036 - long;
+  faces.panel(-0.4, middle - 0.02, 0.36, middle + 0.02, off);
+  faces.face([[0.36, middle, off], [0.42, middle, off], [0.22, middle + 0.13, off], [0.28, middle + 0.13, off]]); // prettier-ignore
+  faces.face([[0.22, middle - 0.13, off], [0.28, middle - 0.13, off], [0.36, middle, off], [0.42, middle, off]]); // prettier-ignore
+  faces.place(frame, view);
+}
+
 const STAIR = { long: 6, wide: 1.7, down: 3.2, rise: 0.17, rail: 1.05 };
 
 /**
@@ -160,26 +229,25 @@ export const AVENUE_THINGS = Object.freeze({
       }
     }
   },
-  /** A stair down to the underground railway, `long` and `wide`, metres, going `down` towards the end its row looks along: railings round it, a lit sign with its `name`, two globes. */
-  subwayStair(faces, { long = STAIR.long, wide = STAIR.wide, down = STAIR.down, name = 'SUBWAY', paint = 0x23493a, globes = 0x2f9a5c }) {
+  /**
+   * A stair down to the underground railway, `long` and `wide`, metres, going `down` towards the end its row looks along: railings round it, a lit sign with its `name`, two globes; at its foot
+   * a tiled hall with a band of the globes' colour, a lamp and a sign that says what is `below`, which turns off to one side.
+   */
+  subwayStair(
+    faces,
+    { long = STAIR.long, wide = STAIR.wide, down = STAIR.down, name = 'SUBWAY', below = 'TRAINS', paint = 0x23493a, globes = 0x2f9a5c },
+  ) {
     const [u, out] = [long / 2, wide / 2],
       steps = Math.ceil(down / STAIR.rise),
+      rise = down / steps,
       deep = Math.min(0.29, long / steps);
     faces.use(SURFACE.concrete, CONCRETE, 0.8);
     for (let k = 0; k < steps; k++) {
-      const [from, up] = [-u + k * deep, -(k + 1) * STAIR.rise];
+      const [from, up] = [-u + k * deep, -(k + 1) * rise];
       faces.slab([from, from + deep], [up - 0.02, up], [-out, out], SIDE.top);
-      faces.face([[from, up, out], [from, up, -out], [from, up + STAIR.rise, out], [from, up + STAIR.rise, -out]]); // prettier-ignore
+      faces.face([[from, up, out], [from, up, -out], [from, up + rise, out], [from, up + rise, -out]]); // prettier-ignore
     }
-    // the landing at its foot, on to the end
-    if (steps * deep < long) faces.slab([-u + steps * deep, u], [-down - 0.02, -down], [-out, out], SIDE.top);
-    faces.use(SURFACE.tile, TILES, 0.6, 15);
-    for (const side of [-1, 1]) {
-      const [a, b] = side < 0 ? [-u, u] : [u, -u];
-      faces.face([[a, -down, side * out], [b, -down, side * out], [a, 0, side * out], [b, 0, side * out]]); // prettier-ignore
-    }
-    faces.use(SURFACE.paint, DARK, 0);
-    faces.face([[u, -down, -out], [u, -down, out], [u, 0, -out], [u, 0, out]]); // prettier-ignore
+    stairFoot(faces, { from: -u + steps * deep, u, out, down, band: C(globes), below });
     // a kerb of stone, and the railing on it but where one goes in
     faces.use(SURFACE.granite, CURB, 0.6);
     for (const side of [-1, 1])

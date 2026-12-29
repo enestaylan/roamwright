@@ -1,6 +1,7 @@
 // What a street has underfoot and beside one who walks there: iron and dirt lie where they belong, each thing stands on the ground, and people sit and stand each in their way.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
+import * as THREE from 'three';
 import { CityFaces } from '../geometry/builder/city-surface.js';
 import { AVENUE_THINGS, stairHole } from '../geometry/towns/avenue-things.js';
 import { placeThings } from '../geometry/towns/quarter-things.js';
@@ -12,6 +13,7 @@ import { mulberry32 } from '../math/numbers/random.js';
 import { insidePolygon } from '../math/plane/polygon.js';
 import { rowAlong, seatsOf } from '../motion/towns/place-spots.js';
 import { standingParty } from '../motion/towns/standing-parties.js';
+import { cityMesh } from '../rendering/towns/city-mesh.js';
 
 const pavement = [[0, 0], [60, 0], [60, 12], [0, 12]], // prettier-ignore
   road = { line: [[-10, 20], [70, 20]], width: 14 }, // prettier-ignore
@@ -76,17 +78,20 @@ test('those who sit do several things, those of a party do not all look one way'
   assert.ok(turns.filter(turn => turn < 0).length > turns.length * 0.2, 'some have their backs to it');
 });
 
-test('who looks down a stair sees its end, and who comes up its risers: neither looks away', () => {
-  const faces = new CityFaces();
-  buildFitting(faces, { kind: 'subwayStair', x: 0, y: 0, z: 0, ax: 1, az: 0, pick: 0.4, long: 6 });
-  const { position, normal } = faces.parts(),
-    looks = { up: 0, end: 0 };
-  for (let i = 0; i < position.length / 3; i += 4) {
-    const corners = [0, 1, 2, 3].map(k => position[(i + k) * 3]);
-    if (position[i * 3 + 1] >= 0 || Math.abs(normal[i * 4]) < 100 || new Set(corners).size > 1) continue;
-    const isEnd = Math.abs(corners[0] - 3) < 1e-6;
-    assert.equal(Math.sign(normal[i * 4]), isEnd ? -1 : 1);
-    looks[isEnd ? 'end' : 'up']++;
+test('whoever looks down a stair to the trains sees steps, tiles and a lamp from wherever they stand, and never the sky', () => {
+  for (const shape of [{}, { long: 7.5, wide: 2.4, down: 3.6 }]) {
+    const faces = new CityFaces(),
+      { long = 6, wide = 1.7 } = shape;
+    buildFitting(faces, { kind: 'subwayStair', x: 0, y: 0, z: 0, ax: 1, az: 0, pick: 0.4, ...shape });
+    const mesh = cityMesh(faces, new THREE.MeshBasicMaterial()), // it is seen from its front alone, as in a world
+      ray = new THREE.Raycaster();
+    mesh.updateMatrixWorld();
+    for (const eye of [[-5, 1.7, 0], [-3.4, 1.6, 0.4], [-1, 1.9, -2.4], [1, 1.9, 2.4], [5.4, 1.8, 0.3], [-2, 0.4, 0]].map(at => new THREE.Vector3(...at))) // prettier-ignore
+      for (let u = -0.48; u < 0.49; u += 0.06)
+        for (let out = -0.47; out < 0.48; out += 0.1) {
+          const over = new THREE.Vector3(u * long, 0, out * wide);
+          ray.set(eye, over.sub(eye).normalize());
+          assert.ok(ray.intersectObject(mesh).length, `open to the sky from ${eye.toArray()} through ${u} ${out}`);
+        }
   }
-  assert.ok(looks.up > 12 && looks.end === 1, JSON.stringify(looks));
 });

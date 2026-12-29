@@ -2775,7 +2775,7 @@ import { createSoundscape } from 'roamwright/runtime/sound/soundscape.js';
 import { streetSounds } from 'roamwright/runtime/sound/street-sounds.js';
 
 const sound = createSoundscape({ host: {}, listenerAt: () => camera.position }),
-  streets = { traffic: null }; // `fillCityStreets`, once it is there
+  streets = { traffic: null }; // a `createStreetTraffic`, once it is there
 const places = createSoundPlaces(streetSounds({ traffic: () => streets.traffic, heightAt: () => 0, sirens: [[90, 3, -30]], tables: [[4, 0.8, 9]] }));
 places.play(sound, 18.5); // as `also` of `createWorldSound`
 ```
