@@ -115,6 +115,11 @@ test('a rail of glass has panes, and its painted windows are those of the rooms 
     plain = readBuilding({ ...plan, style: {} }),
     panesOf = (from, cell) => buildCell(from, from.cells[cell.id]).panes.faces;
   assert.ok(panesOf(building, upper) > 3);
+  // what a rail does not say is the usual one's: it stands, and as high
+  const { panes, faces } = buildCell(building, building.cells[upper.id]),
+    heights = Array.from({ length: panes.faces * 4 }, (_, i) => panes.position[i * 3 + 1]);
+  assert.ok(Math.abs(Math.max(...heights.filter(y => y < 4.7)) - 4.53) < 0.02, `${Math.max(...heights)}`);
+  for (const { position, faces: count } of [panes, faces]) assert.ok(position.subarray(0, count * 12).every(Number.isFinite));
   assert.equal(panesOf(plain, upper), 0);
   const { painted } = buildOutside(building),
     shown = Array.from({ length: painted.faces }, (_, i) => [painted.kind[i * 16], painted.position[i * 12 + 1]]);
