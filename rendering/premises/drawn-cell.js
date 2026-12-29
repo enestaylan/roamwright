@@ -20,6 +20,14 @@ const UNLIT = ['clear', 'tinted', 'flame']; // stuffs that take no light worked 
 const SLICE = 3; // milliseconds of a frame that furnishing may take
 const EVEN = { sky: [0.8, 0.06, 0, 0], lamp: [0.32, 0.3, 0.26] }; // what a room is lit by until its own light is worked out
 
+// What says of a thing that it stands in the open (`createInteriorLightUniforms`).
+function openTo(geometry) {
+  const { count } = geometry.getAttribute('position'),
+    open = new Int8Array(count * 4);
+  for (let i = 0; i < count; i++) open[i * 4 + 1] = -1;
+  return new THREE.BufferAttribute(open, 4);
+}
+
 // A court has no walls of its own: they are the building's outside.
 const courtOf = ({ rooms }) => ({
   faces: null,
@@ -113,15 +121,16 @@ export function drawCell({ building, cell, materials, stock = null, frame, list,
           builder.release();
           if (isBaked) {
             // what stands in a court has the light of the open sky, and that of the court's own lamps
-            if (cell.isSky)
+            if (cell.isSky) {
+              geometry.setAttribute('aInteriorSky', openTo(geometry));
               geometry.setAttribute(
                 'aInteriorLamp',
                 new THREE.BufferAttribute(new Float32Array(geometry.getAttribute('position').count * 3), 3),
               );
-            else lightEvenly(geometry);
+            } else lightEvenly(geometry);
             lit.push(cornersOf(geometry));
           }
-          add(new THREE.Mesh(geometry, materials[stuff]), isBaked);
+          add(new THREE.Mesh(geometry, materials[stuff === 'flame' && cell.isSky ? 'flameOpen' : stuff]), isBaked);
         }
     }
     await yieldFrame();
