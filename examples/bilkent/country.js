@@ -48,7 +48,7 @@ function standAround() {
     z: points[0][1],
     long: Math.max(...points.map(([x, z]) => Math.hypot(x - points[0][0], z - points[0][1]))) + 3,
   }));
-  const bare = [...openPlaces(), ...clubAreas().map(({ points }) => points)];
+  const bare = [...openPlaces(), ...clubAreas().flatMap(({ points }) => (points ? [points] : []))];
   return countryTrees({
     ...{ seed: 17, reach: OUTER, roads, alone: 420 },
     planted: [...patches.filter((_, i) => i % GROUNDS.length === PLANTED), ...farWoods().map(points => ({ points }))],

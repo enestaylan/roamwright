@@ -17,6 +17,9 @@ export const HALL_WAYS = [
 
 const LOT = '1079,-1654 1089,-1700 1100,-1716 1128,-1736 1150,-1705 1152,-1664 1193,-1667 1231,-1597 1186,-1580 1178,-1524 1196,-1504 1139,-1504 1120,-1525 1090,-1623', // prettier-ignore
   TERRACE = '1176,-1512 1190,-1520 1212,-1530 1224,-1534 1262,-1520 1266,-1500 1252,-1476 1236,-1470 1212,-1464 1198,-1470',
+  // the lot beside the courts and the ways between them
+  COURTS_LOT = '1170,-1430 1184,-1437 1198,-1402 1185,-1396',
+  BETWEEN_COURTS = ['1188,-1395 1270,-1428', '1220,-1450 1232.5,-1415', '1246.2,-1417 1261,-1382'],
   // the roofs over the cars, by the two ends of their middle lines, and how deep each is
   ROOFS = [
     { line: '1093,-1616 1124,-1531', deep: 5.6 },
@@ -34,9 +37,11 @@ const LOT = '1079,-1654 1089,-1700 1100,-1716 1128,-1736 1150,-1705 1152,-1664 1
   chance = createHash(83),
   middleOf = points => points.reduce(([x, z], point) => [x + point[0] / points.length, z + point[1] / points.length], [0, 0]);
 
-/** @returns {object[]} The lot and the terrace as areas of the ground, the later over the earlier. */
+/** @returns {object[]} The lot, the terrace and the ways between the courts as areas of the ground, the later over the earlier. */
 export const clubAreas = () => [
   { surface: 'asphalt', colour: 0xaaa79f, wear: 0.7, seed: 0, points: readMapLine(LOT), edge: { width: 0.3, colour: 0xb9b5aa } },
+  { surface: 'asphalt', colour: 0xbdb2a2, wear: 0.6, seed: 0, points: readMapLine(COURTS_LOT) },
+  ...BETWEEN_COURTS.map(line => ({ surface: 'flags', colour: 0xb9a88f, wear: 0.6, seed: 9, line: readMapLine(line), width: 3.4 })),
   { surface: 'flags', colour: 0xd9cbb0, wear: 0.35, seed: 9, points: readMapLine(TERRACE), edge: { width: 0.3, colour: 0xc9bda6 } },
 ];
 
