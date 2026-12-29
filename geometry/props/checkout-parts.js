@@ -157,35 +157,35 @@ function oneTrolley({ casing, plate, tube }, wheels, own, on, isLast) {
     topAt = z => top - 0.05 * (z / long),
     z0 = 0.1,
     z1 = long;
-  for (const s of [-1, 1]) {
-    plate([s * side(z0), topAt(z0), on + z0], [s * side(z1), topAt(z1), on + z1], 0.014, 0.014, thin);
-    plate([s * side(z0) * 0.94, floorAt(z0), on + z0], [s * side(z1) * 0.94, floorAt(z1), on + z1], 0.012, 0.012, thin);
+  for (const way of [-1, 1]) {
+    plate([way * side(z0), topAt(z0), on + z0], [way * side(z1), topAt(z1), on + z1], 0.014, 0.014, thin);
+    plate([way * side(z0) * 0.94, floorAt(z0), on + z0], [way * side(z1) * 0.94, floorAt(z1), on + z1], 0.012, 0.012, thin);
     if (detail < 2)
       for (let i = 0; i <= bars + 2; i++) {
         const z = z0 + ((z1 - z0) * i) / (bars + 2);
-        plate([s * side(z) * 0.94, floorAt(z), on + z], [s * side(z), topAt(z), on + z], 0.005, 0.005, { ...thin, tone: 0.95 });
+        plate([way * side(z) * 0.94, floorAt(z), on + z], [way * side(z), topAt(z), on + z], 0.005, 0.005, { ...thin, tone: 0.95 });
       }
     for (let i = 1; i < (detail ? 2 : 4); i++) {
       const up = i / (detail ? 2 : 4);
       plate(
-        [s * side(z0) * (0.94 + 0.06 * up), floorAt(z0) + (topAt(z0) - floorAt(z0)) * up, on + z0],
-        [s * side(z1) * (0.94 + 0.06 * up), floorAt(z1) + (topAt(z1) - floorAt(z1)) * up, on + z1],
+        [way * side(z0) * (0.94 + 0.06 * up), floorAt(z0) + (topAt(z0) - floorAt(z0)) * up, on + z0],
+        [way * side(z1) * (0.94 + 0.06 * up), floorAt(z1) + (topAt(z1) - floorAt(z1)) * up, on + z1],
         0.005,
         0.005,
         thin,
       );
     }
     // its frame: down from the handle, along the ground, up to the nose
-    tube([[s * x, high, on], [s * x, high * 0.86, on + 0.03], [s * x * 0.98, 0.16, on + 0.08], [s * side(long) * 0.95, 0.13, on + long * 0.92]], { thick: 0.022, bend: detail ? 0 : 0.05 }); // prettier-ignore
+    tube([[way * x, high, on], [way * x, high * 0.86, on + 0.03], [way * x * 0.98, 0.16, on + 0.08], [way * side(long) * 0.95, 0.13, on + long * 0.92]], { thick: 0.022, bend: detail ? 0 : 0.05 }); // prettier-ignore
     plate(
-      [s * side(long * 0.8) * 0.95, 0.13, on + long * 0.8],
-      [s * side(long * 0.8) * 0.94, floorAt(long * 0.8), on + long * 0.8],
+      [way * side(long * 0.8) * 0.95, 0.13, on + long * 0.8],
+      [way * side(long * 0.8) * 0.94, floorAt(long * 0.8), on + long * 0.8],
       0.02,
       0.02,
       thin,
     );
     for (const z of [0.1, long * 0.86]) {
-      wheels.casing([s * side(z) * 0.95 - 0.014, 0, on + z - 0.055], [s * side(z) * 0.95 + 0.014, 0.11, on + z + 0.055], {
+      wheels.casing([way * side(z) * 0.95 - 0.014, 0, on + z - 0.055], [way * side(z) * 0.95 + 0.014, 0.11, on + z + 0.055], {
         ease: detail ? 0 : 0.02,
       });
     }

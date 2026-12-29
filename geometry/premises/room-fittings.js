@@ -255,7 +255,7 @@ export function fitRoom(building, room, within, o) {
  * @param {ReturnType<import('./building-plan.js').readBuilding>} building
  * @param {object} room
  * @param {number[][][]} within
- * @param {{ list?: object, detail?: number }} [o] As `fitRoom` takes them.
+ * @param {{ list?: object, detail?: number, isStocked?: boolean }} [o] As `fitRoom` takes them: `isStocked` where somebody paints the goods.
  * @yields {void} After each thing.
  * @returns {Generator<void, ReturnType<typeof fitRoom>>} At its end what `fitRoom` returns.
  */

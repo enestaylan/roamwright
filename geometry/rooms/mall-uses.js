@@ -20,7 +20,11 @@ const STEP = 1.95, // metres from one wall shelf to the next
   pay = (at = 0.5, off = 1) => ({ thing: 'shopCounter', against: 'back', along: at, off }),
   plant = { thing: 'pottedPlant', against: 'back', along: 0.03 };
 
-/** @type {Object<string, import('./room-uses.js').Placed[]>} */
+/**
+ * What stands in each kind of shop, what matters most first: the counter one pays at, what covers the walls, what stands free in the middle.
+ *
+ * @type {Object<string, import('./room-uses.js').Placed[]>}
+ */
 export const MALL_USES = {
   clothesShop: [
     pay(0.5, 0.9),

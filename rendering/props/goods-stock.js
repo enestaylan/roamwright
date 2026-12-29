@@ -389,17 +389,17 @@ export function createGoodsStock({ labels, size, reach: more = {} }) {
     let laid = 0;
     for (let k = 0; k < count[1]; k++)
       for (let j = 0; j < count[0]; j++) {
-        const [there, a, b, c] = [chance(), chance() - 0.5, chance() - 0.5, chance() - 0.5];
+        const [there, aside, turned, ahead] = [chance(), chance() - 0.5, chance() - 0.5, chance() - 0.5];
         if (there > full && k === count[1] - 1) continue;
         const loose = isHeaped ? 0.5 : 0.06,
-          x = -row.whole[0] / 2 + room[0] * (j + 0.5 + (isHeaped && k % 2 ? 0.5 : 0) + a * (isHeaped ? 0.12 : 0.04));
+          x = -row.whole[0] / 2 + room[0] * (j + 0.5 + (isHeaped && k % 2 ? 0.5 : 0) + aside * (isHeaped ? 0.12 : 0.04));
         if (x + good[0] / 2 > row.whole[0] / 2 + room[0] * 0.1) continue;
-        turn.makeRotationY(b * loose);
+        turn.makeRotationY(turned * loose);
         turn.scale(spot.set(good[0], good[1] * (isHeaped ? 1.04 : 1), good[2]));
-        turn.setPosition(x, k * room[1], -room[2] / 2 + (isHeaped ? 0.18 * c * good[2] : 0.05 * c * good[2]));
+        turn.setPosition(x, k * room[1], -room[2] / 2 + (isHeaped ? 0.18 * ahead * good[2] : 0.05 * ahead * good[2]));
         turn.premultiply(inWorld);
         turn.toArray(shape.mesh.instanceMatrix.array, next * 16);
-        const bright = 0.95 + 0.1 * (c + 0.5),
+        const bright = 0.95 + 0.1 * (ahead + 0.5),
           { aBody, aLid, aInteriorSky, aInteriorLamp } = shape.attributes;
         aBody.array.set([body[0] * bright, body[1] * bright, body[2] * bright, gloss], next * 4);
         aLid.array.set([top[0], top[1], top[2], mark], next * 4);

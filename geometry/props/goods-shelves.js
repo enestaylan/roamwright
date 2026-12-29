@@ -63,9 +63,9 @@ function tellRuns(into, own, { kinds, wide, room, shelf }) {
   let x = -wide / 2,
     before = null;
   for (let run = 0; x < wide / 2 - 0.03 && run < 400; run++) {
-    let kind = pick(kinds),
-      label = kind.labels ? pick(kind.labels) : undefined;
-    if (label !== undefined && label === before) [kind, label] = [kind, pick(kind.labels)]; // not twice the same side by side
+    const kind = pick(kinds);
+    let label = kind.labels ? pick(kind.labels) : undefined;
+    if (label !== undefined && label === before) label = pick(kind.labels); // not twice the same side by side
     before = label ?? null;
     const size = [between(kind.wide), Math.min(room - 0.015, between(kind.high)), Math.min(shelf - 0.01, between(kind.deep))],
       gap = kind.gap ?? 0.008,
