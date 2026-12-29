@@ -11,7 +11,7 @@ import { HEAD } from '../bodies/figure-bones.js';
 import { crown, onCrown, onHead } from './headwear-crown.js';
 import { HEADWEAR_OF_OLD, crownOfOld } from './headwear-of-old.js';
 import { C, stick, TRS } from '../builder/primitives.js';
-import { VEIL } from './scarves-today.js';
+import { VEIL, veilEdge } from './scarves-today.js';
 import { PART } from './sewn-lines.js';
 
 const TAU = Math.PI * 2,
@@ -251,13 +251,22 @@ function spectacles({ made, low }, colour, eyes = [0.031, 1.66, 0.072], dark) {
   made.bone = 0;
 }
 
+const INSIDE = { edge: 0.975, deep: 0.86 }; // how far out toward a headscarf the head under it reaches: at its band, and behind, where the cloth lies in folds
+
 // Under a headscarf the ears lie close and all behind the face is inside it.
 const VEILED = (at, i) => {
-  const { middle, half, under } = VEIL,
+  const { middle, half, close, under, band } = VEIL,
     [x, y, z] = [at[i], at[i + 1] - middle[1], at[i + 2] - middle[2]];
-  if (y < -0.1 || z > 0.045) return;
-  const own = Math.hypot(x / half[0], y / (y > 0 ? half[1] : under), z / half[2]),
-    k = own > BARE.hold ? BARE.hold / own : 1;
+  if (y < -0.1) return;
+  // which way it lies, as the cloth is laid: round the face, and how far from straight ahead
+  const [u, v] = [x / half[0], y / (y > 0 ? half[1] : under)],
+    across = Math.hypot(u, v),
+    behind = Math.atan2(across, z / half[2]) - veilEdge(v / Math.max(across, 1e-6)) + (y > 0 ? band : 0);
+  if (behind < 0) return;
+  const back = sstep(0.1, 0.5, behind),
+    own = Math.hypot(x / lerp(close[0], half[0], back), v, z / lerp(close[2], half[2], back)),
+    hold = lerp(INSIDE.edge, INSIDE.deep, back),
+    k = own > hold ? lerp(1, hold / own, sstep(0, 0.03, behind)) : 1;
   at[i] = x * k;
   at[i + 1] = middle[1] + y * k;
   at[i + 2] = middle[2] + z * k;

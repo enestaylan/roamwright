@@ -14,7 +14,7 @@ import { growBrows, growLashes } from './face-hair.js';
 import { beard, scalp } from './hair-cuts.js';
 import { hangHair } from './hair-hangs.js';
 import { LIE, RISEN, SEEDS, STRAND, cutAcross, drawLock, hiddenIn, layLock, manyOf } from './hair-ribbon.js';
-import { underEar } from './ear-form.js';
+import { acrossEar, underEar } from './ear-form.js';
 import { headMesh } from './head-mesh.js';
 import { headNear } from './head-near.js';
 import { EDGE_HAIR, nextColour, rootsAlong, rootsOver, withNeck } from './hair-roots.js';
@@ -212,6 +212,7 @@ function growScalp(grown, head, look, cut) {
     if (cut.blunt && !cutAcross(path, cut.level - cut.blunt * chance())) continue;
     if (cut.together && strays(path, cut)) continue;
     if (solid && misplaced(path, cut)) continue;
+    if (cut.offEars && path.points.some((p, i) => i && acrossEar(p))) continue;
     if (path.points.some(beforeFace)) grown.before.add(grown.mesh.corners.length);
     drawLock(grown, path, {
       wide:
@@ -271,6 +272,7 @@ function growScalp(grown, head, look, cut) {
       });
       if (cut.blunt && !cutAcross(path, cut.level - cut.blunt * chance())) continue;
       if (cut.together && strays(path, cut)) continue;
+      if (cut.offEars && path.points.some((p, i) => i && acrossEar(p))) continue;
       if (path.points.some(p => p[1] > ASTRAY.over && headNear.distance(...p) > cut.full * volume + ASTRAY.off)) continue;
       // nor one that hangs alone before the throat or over a shoulder, which would be a wire there
       if (path.rests || path.points.some(([, y, z]) => y < ASTRAY.throat[0] && z > ASTRAY.throat[1])) continue;

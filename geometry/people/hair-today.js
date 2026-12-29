@@ -7,7 +7,7 @@
 import { sstep } from '../../math/numbers/scalar.js';
 import { CUTS } from './hair-cuts.js';
 
-const { short, parted, curly, bob, tail, wavy, bun, swept, long, plait, halfTied, fringe } = CUTS;
+const { short, parted, curly, bob, tail, wavy, bun, swept, long, plait, halfTied, fringe, receding, balding, cropped } = CUTS;
 
 // Close at the sides and behind, `top` millimetres long on the crown.
 const clipped =
@@ -26,14 +26,41 @@ const brow = (_x, y, z) => sstep(44, 56, z) * sstep(40, 50, y),
 
 /** The cuts by name. */
 export const HAIR_TODAY = Object.freeze({
+  // the kit's own short cuts, as a barber leaves them round the ears
+  short: { ...short, like: 'short', offEars: true },
+  cropped: { ...cropped, like: 'cropped', offEars: true },
+  receding: { ...receding, like: 'receding', offEars: true },
+  balding: { ...balding, like: 'balding', offEars: true },
   // clipped close at the sides, a hand's breadth of hair on top pushed off the brow
-  fade: { ...short, like: 'short', long: clipped(5, 38), lift: 0.55, bend: 0.4, full: 7, roots: 7.5, wide: 1.6 },
-  crew: { ...short, like: 'cropped', long: clipped(5, 15, 48, 78), lift: 0.8, bend: 0.1, full: 5, roots: 9, wide: 1.2, segments: 3 },
+  fade: { ...short, offEars: true, like: 'short', long: clipped(5, 38), lift: 0.55, bend: 0.4, full: 7, roots: 7.5, wide: 1.6 },
+  crew: {
+    ...short,
+    offEars: true,
+    like: 'cropped',
+    long: clipped(5, 15, 48, 78),
+    lift: 0.8,
+    bend: 0.1,
+    full: 5,
+    roots: 9,
+    wide: 1.2,
+    segments: 3,
+  },
   // parted at the side and combed over, short behind
-  combed: { ...parted, like: 'parted', long: clipped(14, 66, 30, 74), lift: 0.32, bend: 0.5, full: 9, roots: 6.5, wide: 1.8 },
+  combed: {
+    ...parted,
+    offEars: true,
+    like: 'parted',
+    long: clipped(14, 66, 30, 74),
+    lift: 0.32,
+    bend: 0.5,
+    full: 9,
+    roots: 6.5,
+    wide: 1.8,
+  },
   // the same clipped sides, the top long enough to be pushed back off the brow, where it stands
   'pushed back': {
     ...short,
+    offEars: true,
     like: 'short',
     flow: swept.flow,
     long: clipped(8, 62, 44, 80),
@@ -44,11 +71,12 @@ export const HAIR_TODAY = Object.freeze({
     wide: 1.8,
   },
   // cut round the head and combed forward, straight over the brow
-  'crop with a fringe': { ...fringe, like: 'fringe', long: clipped(9, 40, 44, 78), full: 7, roots: 7, wide: 1.7 },
+  'crop with a fringe': { ...fringe, offEars: true, like: 'fringe', long: clipped(9, 40, 44, 78), full: 7, roots: 7, wide: 1.7 },
   // a round head of close curls
   curls: { ...curly, like: 'curly', long: (_x, y) => 20 + 44 * sstep(0, 70, y), full: 17, roots: 5, coil: 4.2, pitch: 17 },
   'close curls': {
     ...curly,
+    offEars: true,
     like: 'cropped',
     long: clipped(9, 22, 40, 74),
     full: 5,
@@ -63,6 +91,7 @@ export const HAIR_TODAY = Object.freeze({
   // cut short like a boy's, longer over the brow
   pixie: {
     ...wavy,
+    offEars: true,
     like: 'short',
     long: (_x, y, z) => 30 + 34 * sstep(20, 80, y) + 14 * sstep(30, 70, z),
     full: 10,
@@ -131,7 +160,7 @@ export const HAIR_TODAY = Object.freeze({
   },
   plait: { ...plait, like: 'plait', tie: [0, 4, -104], stout: 1.55 },
   // combed back from the brow to the collar and no farther
-  'combed back': { ...swept, like: 'swept', long: (_x, y) => 96 + 0.5 * y, level: -84, blunt: 14 },
+  'combed back': { ...swept, offEars: true, like: 'swept', long: (_x, y) => 96 + 0.5 * y, level: -84, blunt: 14 },
   ponytail: { ...tail, like: 'tail', tie: [0, 58, -101], tail: 300, stout: 1.25 },
   bun: { ...bun, like: 'bun', tie: [0, 34, -104], stout: 1.35 },
   'high bun': { ...bun, like: 'bun', tie: [0, 82, -90], stout: 1.35 },

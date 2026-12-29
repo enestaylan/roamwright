@@ -1,10 +1,12 @@
 import assert from 'node:assert/strict';
 import { before, test } from 'node:test';
 import { crowdHead } from '../geometry/people/crowd-head.js';
-import { buildTodaysLook, todaysBodies, todaysCrowd } from '../geometry/people/crowd-today.js';
+import { acrossEar } from '../geometry/people/ear-form.js';
+import { buildTodaysLook, todaysBodies, todaysCrowd, todaysHead } from '../geometry/people/crowd-today.js';
 import { CROWD_CHEST } from '../geometry/people/crowd-weld.js';
 import { clearOfFace, pressedBy, underCloth } from '../geometry/people/headwear-today.js';
 import { TODAY_LOOKS } from '../geometry/people/looks-today.js';
+import { VEIL } from '../geometry/people/scarves-today.js';
 import { peoplesOf, wardrobeOf } from '../geometry/people/peoples-today.js';
 import { habitAt } from '../motion/people/crowd-idle.js';
 import { personToday } from './posed-people.js';
@@ -12,6 +14,7 @@ import { crowdFaceAt, crowdFace } from '../motion/crowds/crowd-face.js';
 import { FORE_L, HEAD, LEG_L, LEG_R, ROOT, SHIN_L, SHIN_R, SHOULDERS } from '../geometry/bodies/figure-bones.js';
 
 const CAP_TOP = 1.812, // metres
+  MIDDLE = 1.665, // the height of the middle of the sculpted head
   SKIN = 2, // the weld's palette: what is dyed as skin
   [LEFT, RIGHT] = [13, 14]; // the hands' bones
 
@@ -325,4 +328,33 @@ test('the rims of glasses stand clear of a face’s own brow and cheeks', () => 
     assert.deepEqual([x, y], [eyeP[0], eyeP[1]]);
     assert.ok(z > eyeP[2] + 0.001 && z < eyeP[2] + 0.0125, `${z - eyeP[2]} m further forward`);
   }
+});
+
+test('under a headscarf the head lies inside the cloth behind its edge, for every face, and the chin over it', () => {
+  const { either, ...look } = looks.get('veiled');
+  for (const person of either[0]) {
+    const { flesh } = todaysHead(buildBody, { ...look, ...person }, 5),
+      { position } = flesh,
+      [, y0, z0] = VEIL.middle;
+    let chin = Infinity;
+    for (let i = 0; i < position.length; i += 3) {
+      const [x, y, z] = [position[i], position[i + 1] - y0, position[i + 2] - z0];
+      if (z > 0.075 && Math.abs(x) < 0.01) chin = Math.min(chin, y + y0);
+      if (y > 0 && z < 0) assert.ok(Math.hypot(x / VEIL.half[0], y / VEIL.half[1], z / VEIL.half[2]) < 0.9, `${[x, y, z]}`);
+    }
+    assert.ok(chin < 1.58 && chin > 1.53, `${chin}`);
+  }
+});
+
+test('hair cut round the ears leaves them free, and hair that hangs over them does not', () => {
+  const across = hairStyle => {
+    const { hair } = todaysHead(buildBody, { person: {}, garb: 'tunic', wears: [], c1: 0, skin: 0xc99a7b, hair: 0x2d2420, hairStyle }, 5),
+      { position } = hair;
+    let many = 0;
+    for (let i = 0; i < position.length; i += 3)
+      if (acrossEar([position[i] * 1000, (position[i + 1] - MIDDLE) * 1000, position[i + 2] * 1000])) many++;
+    return many / (position.length / 3);
+  };
+  assert.ok(across('crew') < 0.01, `${across('crew')}`);
+  assert.ok(across('lob') > 0.02, `${across('lob')}`);
 });
