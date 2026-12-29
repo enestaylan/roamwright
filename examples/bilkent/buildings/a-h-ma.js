@@ -17,7 +17,7 @@ import { forUse } from '../house-uses.js';
 import { CHANGES, DAY, EVENING, LECTURES, OFFICE } from '../hours.js';
 import { TRADE } from '../notices.js';
 
-const ROUGHCAST = 0x6f664f,
+const ROUGHCAST = 0xa39b90,
   PALE = 0xc9c9c4,
   TRAVERTINE = 0xcdbfa4,
   TILES = 0xb0573a,

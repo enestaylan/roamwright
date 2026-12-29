@@ -22,6 +22,8 @@ import { lay } from './level-faces.js';
 export const EDGE = 0.16;
 
 const FELT = 0x77736b,
+  GUTTER = 0.14, // metres it is wide and deep
+  ZINC = 0x8f959a,
   CAP = 0.075, // metres, half the breadth of a capping tile
   STACK = Object.freeze({ wide: 0.62, deep: 0.5, high: 0.85, surface: 'render', colour: 0xd9d2c0 }), // of a chimney, over the roof beside it
   use = (faces, { surface = 'felt', colour = FELT, wear = 0.4, seed = 9 }) => faces.use(SURFACE[surface], C(colour), wear, seed);
@@ -42,7 +44,8 @@ function under(points, measure) {
  * @param {import('../builder/city-surface.js').CityFaces} faces
  * @param {number[][]} outline Convex, counter-clockwise from above.
  * @param {{ top: number, roof: object, within: number[][] }} o `top`, the height of the walls; `roof` as a plan has it; `within`, the outline of the storey under it: no eave where the roof meets
- *   another of the same house. Set `roof.soffit` to a separate finish (`surface`, `colour`, `wear`) for the edge and underside.
+ *   another of the same house. Set `roof.soffit` to a separate finish (`surface`, `colour`, `wear`) for the edge and underside; `roof.gutter` hangs a channel under
+ *   the eaves, of zinc unless it says `surface`, `colour`, `wear`.
  */
 export function pitchRoof(faces, outline, { top, roof, within }) {
   const { slope, eave } = roof,
@@ -84,9 +87,25 @@ export function pitchRoof(faces, outline, { top, roof, within }) {
     faces.place(frame, OPEN_SKY);
     faces.panel(0, low - EDGE, length, low);
   });
+  if (roof.gutter) hangGutter(faces, out, { isEave, low, told: roof.gutter });
+  if (roof.gutter) use(faces, roof.soffit ?? { ...roof, surface: isTiled ? 'render' : roof.surface });
   // also where the house steps back under it
   const seen = convexParts(within).reduce((pieces, part) => pieces.flatMap(piece => cutBy(piece, part).outside), [out]);
   for (const piece of seen) lay(faces, piece, () => low - EDGE, -1);
+}
+
+// A channel under each eave, closed at its ends.
+function hangGutter(faces, out, { isEave, low, told }) {
+  use(faces, { surface: 'metal', colour: ZINC, wear: 0.35, ...told });
+  out.forEach((from, i) => {
+    if (!isEave[i]) return;
+    const { frame, length } = wallFrame(from, out[(i + 1) % out.length], 0),
+      [begins, ends] = [isEave.at(i - 1) ? -GUTTER : 0, length + (isEave[(i + 1) % out.length] ? GUTTER : 0)];
+    faces.place(frame, OPEN_SKY);
+    faces.slab([begins, ends], [low - GUTTER, low - GUTTER + 0.015], [0, GUTTER], SIDE.bottom + SIDE.top);
+    faces.slab([begins, ends], [low - GUTTER, low - 0.015], [GUTTER - 0.012, GUTTER], SIDE.all);
+    for (const u of [begins, ends - 0.012]) faces.slab([u, u + 0.012], [low - GUTTER, low - 0.015], [0, GUTTER], SIDE.all);
+  });
 }
 
 // The edges of a slope at which it meets another: all but its eave.

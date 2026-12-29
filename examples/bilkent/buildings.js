@@ -9,11 +9,16 @@ import * as ab from './buildings/ab.js';
 import * as b from './buildings/b.js';
 import * as eb from './buildings/eb.js';
 import * as ee from './buildings/ee.js';
+import * as fa from './buildings/fa.js';
+import * as fb from './buildings/fb.js';
+import * as fc from './buildings/fc.js';
+import * as fd from './buildings/fd.js';
 import * as ff from './buildings/ff.js';
 import * as foodCourt from './buildings/food-court.js';
 import * as g from './buildings/g.js';
 import * as l from './buildings/l.js';
 import * as marmara from './buildings/marmara.js';
+import * as mescit from './buildings/mescit.js';
 import * as meteksan from './buildings/meteksan.js';
 import * as nanotam from './buildings/nanotam.js';
 import * as rectorate from './buildings/rectorate-ea.js';
@@ -33,11 +38,16 @@ export const BUILDINGS = {
   b,
   eb,
   ee,
+  fa,
+  fb,
+  fc,
+  fd,
   ff,
   'food-court': foodCourt,
   g,
   l,
   marmara,
+  mescit,
   meteksan,
   nanotam,
   'rectorate-ea': rectorate,

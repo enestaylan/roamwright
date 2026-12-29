@@ -83,7 +83,7 @@ const world = await createWorld({ ...place, sky: { hour: 9.5, dayMinutes: 33 } }
 window.world = world; // to try things from the browser's console: world.sky.setHour(21)
 ```
 
-`title.js` is what stands on the page while the rest is made: its words, and a picture behind them, drawn from this list. Once the world stands, a picture of itself is better: `picture: { src: './title.webp', from: { eye, look, hour } }` in the list's place, taken by the engine's `scripts/world-pictures.mjs`.
+`title.js` is what stands on the page while the rest is made: its words, and a picture behind them, drawn from this list. Once the world stands, a picture of itself is better: `picture: { src: './title.webp', from: { eye, look, hour } }` in the list's place, and in it `tall: { src, from }`, framed for a phone held upright, both taken by the engine's `scripts/world-pictures.mjs`.
 
 ```js
 /** Its title, which stands on the page before the rest is there. @module */

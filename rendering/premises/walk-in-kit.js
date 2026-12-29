@@ -35,6 +35,7 @@ const COATED = { day: 0.8, night: 0.32 }, // how much of itself coated glass sho
   BURNS = 3, // how bright a lamp's glass is, times white, and
   OUT = 0.62, // by day, when the lamp is out
   NO_STREET = -1e4, // the height of the street whose mud splashes a wall's foot: far under every room
+  LAMP_TINT = [1, 0.9, 0.76], // of the lamps of `ROOM_LAMPS`, linear
   NOWHERE = { x0: 0, x1: 1, y0: 0, y1: 1, z0: 0, z1: 1 };
 
 /**
@@ -44,19 +45,22 @@ const COATED = { day: 0.8, night: 0.32 }, // how much of itself coated glass sho
  * @param {THREE.Texture} o.mirrored The sky that windows seen from afar mirror (`cityGlassUniforms`).
  * @param {ReturnType<typeof cityUniforms>} [o.uniforms] Those a town's materials share already, so that rain and night fall on these buildings too.
  * @param {Record<string, THREE.Material>} [o.stuffs] A world's own materials for `wood`, `metal`, `cloth`, `stone`, `polished` and `mirror`, their colour in the vertices.
+ * @param {boolean} [o.whole=false] Draw all the leaves of a room, however far away, including their shadows.
  * @param {number} [o.outdoors=0.22] How much of the scene's open sky light is left under a roof, 0 to 1.
  * @param {number} [o.through=0.62] How much of the sun's own light their glass lets in, 0 to 1.
  * @param {number} [o.dayLamp=0.3] How bright the lamps are by day, 0 to 1.
  * @param {number} [o.dayWindow=2] How much light of the sky comes in by a window, and @param {number} [o.sunBounce=1] of the sun's: less than `ROOM_LIGHT` has for small windows.
  * @param {{ run: Function } | null} [o.workers] The world's workers, to work out the light of its rooms ('room light' of `worldJobs`); without them the page does it.
  * @param {ReturnType<import('../props/goods-stock.js').createGoodsStock>} [o.stock] Who paints the goods of its rooms' shelves; without one each shelf draws its own.
- * @returns {{ outside: THREE.Material, painted: THREE.Material, clear: THREE.Material, inside: Record<string, THREE.Material>, stock: object | null, glass: object, uniforms: object, update: (dt: number, sky: object) => void,
- *   dispose: () => void }} `inside.city` for what is built of `CityFaces`, the others for `GeometryBuilder`s; `glass` the uniforms of the painted panes; `turns` and `bakeWorker` are for who builds rooms with it.
+ * @returns {{ whole: boolean, outside: THREE.Material, painted: THREE.Material, clear: THREE.Material, inside: Record<string, THREE.Material>, stock: object | null, glass: object, uniforms: object, update: (dt: number, sky: object) => void,
+ *   dispose: () => void }} `inside.city` for what is built of `CityFaces`, the others for `GeometryBuilder`s; `glass` the uniforms of the painted panes; `lampLight` the colour of the rooms' lamps, as bright as they burn now.
+ *   `turns` and `bakeWorker` are for who builds rooms with it.
  */
 export function createWalkInKit({
   mirrored,
   uniforms = cityUniforms(),
   stuffs = {},
+  whole = false,
   outdoors = 0.22,
   through = 0.62,
   dayLamp = 0.3,
@@ -74,6 +78,7 @@ export function createWalkInKit({
       ]),
     ),
     share = { value: outdoors },
+    lampLight = new THREE.Color(0, 0, 0),
     mirror = stuffs.mirror ?? createRoomMirror(),
     indoors = createIndoorKit(
       { city: createCityMaterial(dry), ...own, mirror, ...stock?.materials },
@@ -95,12 +100,14 @@ export function createWalkInKit({
   dry.uStreet.value = NO_STREET;
   dry.uIndoors.value = 1;
   return {
-    ...{ outside, painted, clear, glass, uniforms, stock },
+    ...{ outside, painted, clear, glass, uniforms, stock, whole },
     turns: createSharedTurns(), // all rooms that are being built take of a frame together what one may
     bakeWorker: workers ? (input, transfer) => workers.run('room light', input, transfer) : undefined,
     inside: { ...indoors.materials, clear, tinted, flame, flameOpen, footShade },
+    lampLight,
     update(dt, sky) {
       updateRoomLight(light, dt, sky);
+      lampLight.setRGB(...LAMP_TINT).multiplyScalar(indoors.uniforms.uLampGlow.value);
       const lit = lampsOpen(sky.day);
       flameOpen.color.setScalar(OUT * sky.day + (BURNS - OUT * sky.day) * lit);
       tinted.opacity = COATED.night + (COATED.day - COATED.night) * sky.day;

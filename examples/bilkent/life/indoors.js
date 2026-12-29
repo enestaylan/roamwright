@@ -3,6 +3,7 @@
  * @module
  */
 import { heldAt, OUT } from './hours.js';
+import { SOUTH_INDOORS } from './indoors-south.js';
 
 const LECTURES = [0, 1, 2, 3, 5, 6, 7, 8],
   SEMINARS = [1, 2, 6, 7],
@@ -55,8 +56,8 @@ const before = ([x0, z0], [x1, z1], many, yaw) =>
 export const INDOORS_HERE = {
   meteksan: [
     {
-      ...{ room: 'hall', does: 'wait', share: 0.42, hours: SHOPPING },
-      stands: [
+      ...{ room: 'hall', does: 'wait', isAlone: true, share: 0.42, minutes: [0.5, 2.5], hours: SHOPPING },
+      spots: [
         ...before([-13.9, -7.4], [-13.9, 10], 7, -Math.PI / 2),
         ...[-5, -2.6, -0.2, 2.2, 4.6, 7].flatMap((z, i) => before([-12.4, z + 0.82], [-7, z + 0.82], 2 + (i % 2), Math.PI)),
         ...before([-11.6, -6.85], [-7.2, -6.85], 3, Math.PI),
@@ -76,12 +77,13 @@ export const INDOORS_HERE = {
       ],
     },
     // who sells
-    { room: 'hall', does: 'wait', share: 1, busy: 30, minutes: [20, 60], hours: MARKET_OPEN, stands: [[-3.05, 5.55, 0], [-3.05, 7.65, 0], [-10.6, -8.6, 0], [-7.8, -8.6, 0]] },
-    { room: 'hall', does: 'wait', rest: 'talk', share: 0.75, minutes: [1, 3], hours: SHOPPING, stands: [[-3.6, 6.95, Math.PI], [-4.3, 7, 1.9], [-3.4, 9.05, Math.PI], [-4.4, 9.1, 1.7]] },
+    { room: 'hall', does: 'wait', isAlone: true, share: 1, busy: 30, minutes: [20, 60], hours: MARKET_OPEN, spots: [[-3.05, 5.55, 0], [-3.05, 7.65, 0], [-10.6, -8.6, 0], [-7.8, -8.6, 0]] },
+    { room: 'hall', does: 'wait', rest: 'talk', share: 0.75, minutes: [1, 3], hours: SHOPPING, spots: [[-3.6, 6.95, Math.PI], [-4.3, 7, 1.9], [-3.4, 9.05, Math.PI], [-4.4, 9.1, 1.7]] },
     { room: 'cafe', does: { drink: 5, chat: 5, type: 2, read: 2, phone: 2 }, share: 0.55, minutes: [8, 40], hours: SHOPPING },
     { room: 'office', does: 'work', many: 1, hours: OFFICES },
     { does: 'pass', many: 7 },
   ], // prettier-ignore
+  ...SOUTH_INDOORS,
   sa: [
     ...lectures(['Z18', 'Z19', 'Z20', 'Z01', 'Z02', 'Z04']),
     { room: 'Z03', does: 'meet', share: 0.8, hours: heldAt(SEMINARS) },
@@ -206,6 +208,13 @@ const MEALS = [[8, 0.05], [9, 0.2], [11.4, 0.35], [12.2, 1], [13.4, 1], [14.2, 0
   COFFEE_TILL_LATE = [[8.4, 0], [9.5, 0.7], [12, 0.8], [15, 1], [18, 0.6], [21, 0.4], [22, 0]], // prettier-ignore
   OPEN = [[7.6, 0], [7.7, 1], [20.8, 1], [20.9, 0]]; // prettier-ignore
 
+// Of a house on the south those on the storeys one comes in on: with all its storeys the campus would have as many people indoors as out of doors.
+const comeInto = (name, { on = 0, ...house }) => ({
+  ...{ name, ...house },
+  rows: SOUTH_INDOORS[name].filter(({ storey = 0, game }) => !game && [on].flat().includes(storey)),
+  games: SOUTH_INDOORS[name].flatMap(({ game }) => game ?? []),
+});
+
 /**
  * The houses that have people in them on the campus itself, for `createLatePeople`: what `peopleIndoors` reads (`rows`), how many there are at most and how far from the house's own place they are,
  * and who works there, `[x, z, yaw]` in the house's own frame: behind the counters, at a desk.
@@ -220,10 +229,10 @@ export const HOUSES_WITH_PEOPLE = [
       { does: 'pass', many: 9 },
     ],
     staff: [
-      { look: 'cook', spots: [[15.75, 20.6], [15.75, 23]] },
-      { look: 'server', spots: [[15.75, 25.4], [15.75, 27.8]] },
-      { look: 'server', spots: [[15.75, 30.2]] },
-      { look: 'cook', spots: [[15.75, 34.4], [15.75, 36.2]] },
+      { look: 'cook', stands: [[15.75, 20.6], [15.75, 23]] },
+      { look: 'server', stands: [[15.75, 25.4], [15.75, 27.8]] },
+      { look: 'server', stands: [[15.75, 30.2]] },
+      { look: 'cook', stands: [[15.75, 34.4], [15.75, 36.2]] },
     ].map(post => ({ ...post, yaw: Math.PI / 2, hours: OPEN })),
   }, // prettier-ignore
   {
@@ -231,15 +240,22 @@ export const HOUSES_WITH_PEOPLE = [
     ...{ most: 130, middle: [12, -24], reach: 40 },
     rows: [{ storey: 1, room: 'lowerHall', does: 'eat', share: 0.32, hours: MEALS }],
     staff: [
-      { look: 'cook', spots: [[1.55, -26], [1.55, -28.4]] },
-      { look: 'server', spots: [[1.55, -23.2]] },
-      { look: 'server', spots: [[1.55, -22.2]] },
+      { look: 'cook', stands: [[1.55, -26], [1.55, -28.4]] },
+      { look: 'server', stands: [[1.55, -23.2]] },
+      { look: 'server', stands: [[1.55, -22.2]] },
     ].map(post => ({ ...post, storey: 1, yaw: Math.PI / 2, hours: OPEN })),
   }, // prettier-ignore
   {
     name: 'saygun',
     ...{ most: 40, middle: [14, 5], reach: 14 },
     rows: [{ storey: 1, room: 'cafe', does: { drink: 5, chat: 4, type: 3, read: 2, phone: 2 }, share: 0.3, hours: COFFEE_TILL_LATE }],
-    staff: [{ look: 'barista', storey: 1, spots: [[13.4, 14.8], [11.8, 15.1]], yaw: Math.PI, hours: OPEN }],
+    staff: [{ look: 'barista', storey: 1, stands: [[13.4, 14.8], [11.8, 15.1]], yaw: Math.PI, hours: OPEN }],
   }, // prettier-ignore
+  comeInto('ff', { on: [0, 1], most: 230, middle: [13, 26], reach: 45 }),
+  comeInto('fc', { most: 90, middle: [32, -35], reach: 30 }),
+  comeInto('fb', { most: 100, middle: [54, -7], reach: 29 }),
+  comeInto('fa', { most: 80, middle: [77, 20], reach: 33 }),
+  comeInto('fd', { most: 55, middle: [25, 32], reach: 35 }),
+  comeInto('v', { most: 170, middle: [20, 10], reach: 23 }),
+  comeInto('sports-hall', { on: [0, 1], most: 75, dressed: { sport: 18 }, middle: [22, 21], reach: 30 }),
 ];

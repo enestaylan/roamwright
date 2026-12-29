@@ -1,8 +1,9 @@
-// Takes the pictures a world's pages show out of the world itself: the one behind its title, where the title's data says `picture: { src, from }`, and,
+// Takes the pictures a world's pages show out of the world itself: the one behind its title, where the title's data says `picture: { src, from }`
+// (and with `tall: { src, from }` the one an upright phone shows in its place), and,
 // where it has a `pages.js`, one for each place that tells of (`places/<slug>.webp`) and one for all of them (`places/index.webp`), from their named
 // views. It stands the camera at a view (`eye` and `look`, metres over the ground there, `hour`, `fov`), waits until everybody and everything
 // there has come, and writes the picture small enough to be there with the page's first words.
-//   node scripts/world-pictures.mjs examples/<world> [title | <slug>] [...]     # all of them, or those named
+//   node scripts/world-pictures.mjs examples/<world> [title | title-tall | <slug>] [...]     # all of them, or those named
 import { spawn } from 'node:child_process';
 import { once } from 'node:events';
 import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
@@ -12,7 +13,8 @@ import { pathToFileURL } from 'node:url';
 import { chromium } from 'playwright';
 import { PLACE_PICTURE } from '../runtime/pages/place-page.js';
 
-const TITLE_PICTURE = { width: 1920, height: 1080 }, // a phone's page lies on its side too
+const TITLE_PICTURE = { width: 1920, height: 1080 },
+  TALL_PICTURE = { width: 1080, height: 2340 }, // a phone's page that stands upright
   MOST = { title: 260, place: 110 }, // kilobytes
   STANDS_WITHIN = 90000,
   root = path.resolve(import.meta.dirname, '..');
@@ -35,6 +37,7 @@ async function openWorld(browser, address) {
 
 /** Draws the world from a view, and gives the picture as WebP of a size and under a limit of kilobytes. */
 async function pictureOf(page, { eye, look, hour, fov }, size, most) {
+  await page.setViewportSize(size.height > size.width ? size : TITLE_PICTURE);
   await page.evaluate(
     async ({ eye, look, hour, fov }) => {
       const { camera, ground, sky, quality, people } = window.world,
@@ -78,6 +81,8 @@ async function picturesOf(world) {
     wanted = [];
   if (TITLE.picture?.from)
     wanted.push({ name: 'title', file: TITLE.picture.src, from: TITLE.picture.from, size: TITLE_PICTURE, most: MOST.title });
+  const tall = TITLE.picture?.tall;
+  if (tall?.from) wanted.push({ name: 'title-tall', file: tall.src, from: tall.from, size: TALL_PICTURE, most: MOST.title });
   if (existsSync(path.join(root, world, 'pages.js'))) {
     const [{ PAGES }, { views }] = await Promise.all([load('pages.js'), load('place.js')]);
     for (const [name, view] of [['index', PAGES.index.picture], ...PAGES.places.map(place => [place.slug, place.view])]) {

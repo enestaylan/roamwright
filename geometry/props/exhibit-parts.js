@@ -52,7 +52,11 @@ export const plinth = definePart(
       if (foot) block(0, foot, REVEAL, 0.35);
       block(foot, high, 0, 0.93);
     });
-    return { top: standAt(own, [0, high, 0], wide, deep) };
+    return {
+      top: standAt(own, [0, high, 0], wide, deep),
+      // of whoever looks at what is shown on it
+      stations: [-1, 1].map(s => standAt(own, [0.12 * s, 0, s * (deep / 2 + 0.75)], undefined, undefined, { turn: s > 0 ? Math.PI : 0 })),
+    };
   },
 );
 
@@ -177,7 +181,8 @@ export const displayScreen = definePart(
   (into, own) => {
     const { wide, high, leaves, folded, up, thick, face, metal } = own,
       faces = [],
-      backs = [];
+      backs = [],
+      stations = []; // before what hangs on them, on both sides
     let [x, z] = [(-Math.cos(folded / 2) * wide * leaves) / 2, 0];
     for (let i = 0; i < leaves; i++) {
       const turn = (i % 2 ? 1 : -1) * (folded / 2) * (leaves > 1 ? 1 : 0),
@@ -200,9 +205,11 @@ export const displayScreen = definePart(
         });
       faces.push(before);
       backs.push(behind);
+      for (const s of [-1, 1])
+        stations.push(standAt({ ...own, at: leaf }, [0.1, 0, s * 1.25], undefined, undefined, { turn: s > 0 ? Math.PI : 0 }));
       [x, z] = [x + dx, z + dz];
     }
-    return { faces, backs };
+    return { faces, backs, stations };
   },
 );
 

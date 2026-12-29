@@ -669,6 +669,22 @@ building.doors[0].b; // null: it leads out of doors
 
 **Gives back:** All in the plan's own frame, metres, heights counted from its ground floor. A `room` has its `parts`, its `round`, `y` and `height`, its stuffs and the `cell` it belongs to: rooms with no floor between them are one cell. A `wall` has its two rooms `a` and `b` (null: out of doors), the line `from` `to` with b to its right, its `kind` ('wall', 'open', 'glass' or 'outer'), and its `holes`. A `lift` has its shaft and its `stops` (`stopsOf`). **Shown by:** [bilkent/building.js](../../examples/bilkent/building.js), [bilkent/ground.js](../../examples/bilkent/ground.js).
 
+## A bust or a cast hand as true as a living one
+
+`lifeCast` of `geometry/people/life-casts.js`. Casts in plaster taken from life, for a school of art, a museum or a sculptor's yard: a head on its neck and block, with the face the people of the world have, and a hand that stands up from its wrist. `castsFromLife` makes the engine's plaster kinds so: a world with people hands them to `defineKind`, and every room that has a cast has one from life.
+
+```js
+import { castsFromLife, lifeCast } from 'roamwright/geometry/people/life-casts.js';
+import { GeometryBuilder } from 'roamwright/geometry/builder/builder.js';
+import { THINGS } from 'roamwright/geometry/props/thing-kinds.js';
+import { defineKind } from 'roamwright/runtime/kinds/kinds.js';
+
+lifeCast(new GeometryBuilder(), { shows: 'head', of: 'woman' });
+for (const [name, row] of Object.entries(castsFromLife(THINGS))) defineKind('thing', name, row, { replace: true });
+```
+
+**Shown by:** [bilkent/dress.js](../../examples/bilkent/dress.js).
+
 ## A cabin, a hold or an oar deck that one can go down into, under the decks of a ship
 
 `roomBelow` of `geometry/ships/ship-rooms.js`. What lies under a ship's decks: a room between two bulkheads, floored, lined and beamed out to her own sides, with the masts' heels coming down through it; and the bench a rower sits on. A room is told where it begins and ends and how high its floor lies; its breadth, its sides and what is over it come of her hull, so that it fits any ship.
@@ -712,6 +728,18 @@ const into = new GeometryBuilder();
 const { lead } = cableCheeks(into, { at: standing(4, 2.9, 0, Math.PI / 2) }); // out over +x
 cableBitt(into, { at: standing(3, 2, 0), from: [1.2, 1, 0] });
 ```
+
+## A cafe's terrace, a canteen or a garden with tables and chairs that somebody has sat at
+
+`cafeTables` of `geometry/rooms/cafe-tables.js`. The tables of a coffee house set out: chairs round each, not one as straight as the next and here and there one short, and on some of them what people left. As rows of things, for a room's `things`, for what stands `around` a house, or for `furnishRows`.
+
+```js
+import { cafeTables } from 'roamwright/geometry/rooms/cafe-tables.js';
+
+const things = cafeTables({ places: [[2, 1], [4.4, 1.3]], paints: [0xc8452f, 0x3f7f8c], bears: [['teaGlass', 2], ['laptop', 0.5]], seed: 3 });
+```
+
+**Gives back:** Rows of things. **Shown by:** [bilkent/around/ff-terrace.js](../../examples/bilkent/around/ff-terrace.js).
 
 ## A camera for a film that says none
 
@@ -2182,6 +2210,21 @@ earth.at(3); // the water stands three metres high
 
 **Gives back:** `take`, `mesh`, `ridges`, `at`.
 
+## A floor a few steps up within a room, with a low wall along its edge
+
+`readRaised` of `geometry/premises/raised-floor.js`. A part of a room that lies a few steps higher than the rest: a café behind a low wall, a dais, the front of a shop. Its top is of boards, its steps go up before its edge, and where the edge stands free a low wall or none runs along it, open at the steps. Worker-safe.
+
+```js
+import { raisedFloor, readRaised } from 'roamwright/geometry/premises/raised-floor.js';
+import { startRoom } from 'roamwright/geometry/rooms/room-frame.js';
+
+const room = startRoom('cafe', { x: 0, z: 0 }, { surfaces: ['wood', 'polished'] }),
+  told = readRaised({ area: [1.2, 0, 8, 6], steps: [{ at: [1.2, 3], wide: 1.8 }] }),
+  { floors, walls } = raisedFloor(room, told, [[[0, 0], [0, 6], [8, 6], [8, 0]]]);
+```
+
+**Gives back:** The same with each step's `from`, `out` and `many` worked out.
+
 ## A floor in stripes of two colours
 
 `stripedFloor` of `geometry/premises/floor-stripes.js`. A floor laid in bands of two stuffs by turns, stone or boards: which of its parts are of the one, and which of the other. The bands are counted from the plan's own middle, so that they run on from room to room. Worker-safe.
@@ -2884,6 +2927,20 @@ const { fireSite } = buildLonghouseHearth({ stone, wood }, { x: 2, z: -1 }); // 
 ```
 
 **Gives back:** `bounds`, `fireSite`. **Shown by:** [camps-longhouse.js](../../examples/camps-longhouse.js).
+
+## A hedge, a green wall or a heap of leaves that costs less from afar
+
+`thinWithDistance` of `rendering/premises/thin-with-distance.js`. Draws less of a thing made of many alike pieces the farther one stands from it: a wall of plants with half its leaves from across a hall. Its pieces must lie in the geometry so that every first part of them is spread over the whole, as `plantWall` lays its leaves.
+
+```js
+import { BoxGeometry, Mesh } from 'three';
+import { shareAt, thinWithDistance } from 'roamwright/rendering/premises/thin-with-distance.js';
+
+const leaves = new BoxGeometry(4, 3, 0.2, 40, 30); // in its place what `plantWall` lays
+thinWithDistance(new Mesh(leaves)); // all of it up to 6 m, a third of it from 30 m
+```
+
+**Gives back:** The same. A mirror or a second eye draws it by its own distance; its shadow is that of the least share.
 
 ## A helm with a mail visor, greaves, vambraces, gauntlets, a quilted gambeson folded on a stool
 
@@ -4369,6 +4426,19 @@ const into = new GeometryBuilder(),
 clippedPlant(into, { at: soil.at, shape: 'spiral', high: 1.4, wide: 0.7 });
 ```
 
+## A plaster bust, a cast hand or drawing solids for a studio, a museum or a study
+
+`plasterCast` of `geometry/props/plaster-parts.js`. What is drawn after in a school of art, cast in plaster: a head on its neck and block as an old sculptor cuts one, a hand that stands up from its wrist, and the plain solids every beginner draws first, a cube, a ball, a cone, a cylinder and a prism. Cast from a living head and hand they are in `geometry/people/life-casts.js`.
+
+```js
+import { GeometryBuilder } from 'roamwright/geometry/builder/builder.js';
+import { plasterCast } from 'roamwright/geometry/props/plaster-parts.js';
+
+const into = new GeometryBuilder();
+plasterCast(into, { shows: 'head' });
+plasterCast(into, { shows: 'solids', seed: 3 }); // set out for a class
+```
+
 ## A playing card or a tarot card with a sigil on it
 
 `buildCardEmblem` of `geometry/props/card-emblem.js`. Procedural playing, tarot and heraldic card-face geometry. Builds ornate bordered card faces, corner pips, title cartouches, and a central sigil purely from layered coloured triangles with zero external textures or Three.js dependencies. The sigil is drawn by a caller's function through the card's own drawing helpers (see `a few plain heraldic sigils come as presets in {@link CARD_SIGILS`.
@@ -4539,6 +4609,18 @@ rowedCarpet(into, { wide: 2, deep: 8, each: 8, places: 0, border: 0.18 }); // a 
 wallNiche(into, { wide: 1.1, high: 2.5, arch: 'pointed' });
 wallNiche(into, { wide: 0.6, high: 1.2, up: 0.9, arch: 'round', of: 'stone' }); // for a statue or a lamp
 speakingSteps(into, { steps: 7 });
+```
+
+## A print shop's machines: etching press, screen printing table, drying rack, plotter, laser cutter
+
+`etchingPress` of `geometry/props/print-parts.js`. What prints are pulled with: a press with its great wheel, bed and felts, a table with a screen on hinges, a rack of wire shelves where wet sheets dry, a printer as wide as a drawing, a cutter that works by light under its lid, and the enlarger of a dark room.
+
+```js
+import { dryingRack, etchingPress, laserCutter, screenTable, widePrinter } from 'roamwright/geometry/props/print-parts.js';
+
+etchingPress(into, { wide: 0.7, bed: 1.4 });
+screenTable(into, { open: 0.7, ink: 0xb3352a }); // its frame up, a sheet under it
+dryingRack(into, { shelves: 24, full: 0.6 });
 ```
 
 ## A prisoner grown into a wall, a statue that struggles out of the stone, or a beast held by roots
@@ -5596,7 +5678,7 @@ const court = bandedPaving({ at: [2, -10], bays: [4, 2], bay: [6, 5], band: 0.5,
 export const around = { aprons: court.aprons, things: [{ thing: 'column', y: -0.5, places: court.middles }] };
 ```
 
-**Gives back:** `middles` of the squares and `crossings` of the bands as `[x, z, 0]`, row by row; `size` is the whole's.
+**Gives back:** `middles` of the squares and `crossings` of the bands as `[x, z, 0]`, row by row; `size` is the whole's. **Shown by:** [bilkent/buildings/fc.js](../../examples/bilkent/buildings/fc.js).
 
 ## A square, a court or a walk on a slope, paved from steps to steps in level terraces
 
@@ -6664,6 +6746,18 @@ turn({ x: 3, y: 1 }, 12.5, 1 / 60); // each frame: the wind along x and z, the s
 ```
 
 **Gives back:** To be called each frame; `wind.y` is the wind along z.
+
+## A weaver's or a tailor's room: loom, dress form, sewing machine, cloth and yarn
+
+`floorLoom` of `geometry/props/textile-parts.js`. What cloth is woven, cut and sewn with: a loom that stands on the floor with its warp and what is woven of it, a dress form with a half-made garment pinned to it, a sewing machine, rolls of cloth on end, cones of yarn.
+
+```js
+import { clothRolls, tailorsForm, floorLoom, sewingMachine, yarnCones } from 'roamwright/geometry/props/textile-parts.js';
+
+floorLoom(into, { wide: 1.5, warp: 0xe5dcc8, wefts: [0x8a3b2a, 0x2f4f6a] });
+tailorsForm(into, { draped: 0xf0ece0 }); // a first fitting in plain cotton
+sewingMachine(into, { body: 0x2f3034 });
+```
 
 ## A well whose bucket goes up and down
 
@@ -8751,6 +8845,17 @@ const { skin } = plainBody(into, { long: 4.2, axles: [0.8, 3.4] });
 plates(into, { at: skin.at, fits: skin, front: 0.45, rear: 0.6 });
 ```
 
+## Models of houses in an architect's office or a school, on a table or under glass
+
+`cardModel` of `geometry/props/card-models.js`. A model of a house or of a whole quarter, cut from white card and glued on a board: what stands on the benches and plinths of a school of architecture.
+
+```js
+import { cardModel } from 'roamwright/geometry/props/card-models.js';
+
+cardModel(into, { shows: 'house', seed: 4 }); // storeys on posts, its roof lifted off beside it
+cardModel(into, { wide: 0.9, deep: 0.7, shows: 'quarter', seed: 9 }); // blocks between streets, trees of wire
+```
+
 ## Moonlight on a floor, a glow in a window, or one lit window far off, without a lamp
 
 `restless` of `rendering/light/light-patches.js`. Light seen on a surface, or in an opening, where nothing is lit: the moon through an arch on the floor of a dark temple, a storm's glare at two windows, one lit window far up in a fortress. Each patch is a pane with an even or a fading edge; together they are one draw.
@@ -9429,7 +9534,7 @@ loose.update(camera.position); // each frame: the camera's place in the group's 
 
 ## Screens and advertisements that move, lit walls, letters that run round a building
 
-`createScreens` of `rendering/light/screens.js`. Walls of moving light: any number of screens of any shape (`geometry/towns/screen-walls.js`), each with pictures of its own that move and are cut one to the next, letters that run along it, and near by the lamps it is made of; all in one draw. The light they throw on what is round them is `screen-light.js`'s.
+`createScreens` of `rendering/light/screens.js`. Walls of moving light: any number of screens of any shape (`geometry/towns/screen-walls.js`), each with pictures of its own that move and are cut one to the next, letters that run along it, and near by the lamps it is made of; all in one draw. The light they throw on what is round them is `screen-light.js`'s. In a grid of panels, give two kinds of picture for neighbours to alternate, three or more for staggered cuts, or one for all of them to play variations on the same theme.
 
 ```js
 import { createScreens } from 'roamwright/rendering/light/screens.js';
@@ -9544,7 +9649,7 @@ export const storeys = [
 ];
 ```
 
-**Gives back:** The same cuts with the rooms' own words. **Shown by:** [bilkent/buildings/ff.js](../../examples/bilkent/buildings/ff.js).
+**Gives back:** The same cuts with the rooms' own words. **Shown by:** [bilkent/buildings/fa.js](../../examples/bilkent/buildings/fa.js), [bilkent/buildings/fb.js](../../examples/bilkent/buildings/fb.js).
 
 ## Shader programs for a new quality level
 
@@ -11367,6 +11472,19 @@ beakedSkull(into, shapes, { x: 0, y: 0, z: 0, yaw: 0.6, tone, dark: [0.05, 0.04,
 fingerBones(into, shapes, { x: 1, z: 0, yaw: 0, tone, groundAt: () => 0 });
 ```
 
+## The small tools of a studio of drawing, model making or painting, on its tables and walls
+
+`toolBoard` of `geometry/props/atelier-parts.js`. What lies about where people draw, cut and paint: a board that keeps every tool in its outline, a chest of flat drawers for sheets, a mat with its knife and rule among the scraps, pots of pencils and of brushes, tubes round a palette, a table lit from under, a lamp on two arms clamped to a table's edge.
+
+```js
+import { armLamp, cuttingSheet, lightTable, paintKit, planChest, pencilPot, toolBoard } from 'roamwright/geometry/props/atelier-parts.js';
+
+toolBoard(into, { wide: 1.6, high: 1 }); // on a wall, its lower edge at the joint
+const { top } = planChest(into, { drawers: 7 });
+cuttingSheet(into, { at: top.at, seed: 3 });
+pencilPot(into, { holds: 'brushes', count: 9 });
+```
+
 ## The strips of a grid that lie in one outline and not in another
 
 `cellRuns` of `math/plane/cell-runs.js`. The ground between two outlines of one place, as rows of unit cells: what a town gained when its wall was moved, a field a river took. Each run is a strip one cell deep, so that a plan laid on a grid can keep those cells for something, or free of it.
@@ -11849,7 +11967,7 @@ import { defineKind } from 'roamwright/runtime/kinds/kinds.js';
 defineKind('tool', 'sledge', { title: 'Sledge', recipe: { ...TOOLS.hammer.recipe, head: { ...TOOLS.hammer.recipe.head, size: 1.6 } } });
 ```
 
-**Shown by:** [bilkent/life/staff.js](../../examples/bilkent/life/staff.js), [scenes-movement.js](../../examples/scenes-movement.js).
+**Shown by:** [bilkent/dress.js](../../examples/bilkent/dress.js), [bilkent/life/staff.js](../../examples/bilkent/life/staff.js).
 
 ## To walk many figures of my own skeleton, told how fast each goes and where in its stride it is
 
