@@ -75,6 +75,8 @@ Shoes are one kind too, by their `kind` (`geometry/people/shoes-today.js`): `run
 
 A folded collar goes round the one under it: a jacket's lies over a shirt's points and lets none of them through, whatever the body (`roundLaid`, `geometry/people/lies-over.js`).
 
+A tie closes the collar it is worn with: its knot sits in the gap between the two points, and its blade lies on the shirt, behind the lapels of a jacket (`geometry/people/scarves-today.js`). The webbing of a pack is drawn taut over the clothes from the shoulder to under the arm, close to the body, so that the forearm of a hand that holds it is free of it (`geometry/people/bags-today.js`).
+
 A watch, a bracelet and rings are `armBands` and `fingerRings` in the look (`geometry/people/worn-bands.js`).
 
 ## A pendant on a chain

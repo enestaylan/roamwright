@@ -747,7 +747,7 @@ const looseRock = mountains.surface.scree;
 
 ## A real face on whoever of a crowd stands near
 
-`createCrowdHeads` of `rendering/people/crowd-heads.js`. The near heads and hands of a crowd: the few people nearest the eye are drawn with the head and the hands a known person has (geometry/people/figure-person.js: skin, eyes, the strands of the hair, fingers that bend: crowd-hands.js), and everybody else with their body's plain ones. Each head stands on its body's own row of the poses, so that it goes with every step; it blinks, looks and speaks (motion/crowds/crowd-face.js). Heads are made elsewhere when somebody comes near (`order`), sent to the card one a frame, come in grain by grain while the plain head is drawn in under them (crowd-heads-shader.js), and are let go when others need the room.
+`createCrowdHeads` of `rendering/people/crowd-heads.js`. The near heads and hands of a crowd: the few people nearest the eye are drawn with the head and the hands a known person has (geometry/people/figure-person.js: skin, eyes, the strands of the hair, fingers that bend: crowd-hands.js), and everybody else with their body's plain ones. Each head stands on its body's own row of the poses, so that it goes with every step; it blinks, looks and speaks (motion/crowds/crowd-face.js). Heads are made elsewhere when somebody comes near (`order`) and sent to the card one a frame. One takes the plain head's place at once, the plain one drawn in under it (crowd-heads-shader.js), and does so behind a blink of its wearer's: two faces that are not quite alike are never seen through one another. Heads are let go when others need the room.
 
 ```js
 import { createCrowdHeads } from 'roamwright/rendering/people/crowd-heads.js';

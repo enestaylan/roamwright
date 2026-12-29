@@ -3,8 +3,8 @@
  * (geometry/people/figure-person.js: skin, eyes, the strands of the hair, fingers that bend: crowd-hands.js), and everybody else with their body's
  * plain ones. Each head stands on its body's own row of the poses,
  * so that it goes with every step; it blinks, looks and speaks (motion/crowds/crowd-face.js). Heads are made elsewhere when somebody comes near
- * (`order`), sent to the card one a frame, come in grain by grain while the plain head is drawn in under them (crowd-heads-shader.js),
- * and are let go when others need the room.
+ * (`order`) and sent to the card one a frame. One takes the plain head's place at once, the plain one drawn in under it (crowd-heads-shader.js), and
+ * does so behind a blink of its wearer's: two faces that are not quite alike are never seen through one another. Heads are let go when others need the room.
  *
  * ```js
  * const heads = createCrowdHeads({
@@ -25,10 +25,10 @@ import { CROWD_BONES, CROWD_CHEST, crowdJoint } from '../../geometry/people/crow
 import { HEAD_AT } from '../../geometry/people/head-form.js';
 import { BONES, BROW_L, BROW_R, EYE_L, EYE_R, HEAD, JAW, LIDS, MOUTH_L, MOUTH_R, NECK } from '../../geometry/bodies/figure-bones.js';
 import { neckBetween } from '../../motion/bodies/neck-turn.js';
-import { crowdFace, crowdFaceAt } from '../../motion/crowds/crowd-face.js';
+import { blinkNow, crowdFace, crowdFaceAt } from '../../motion/crowds/crowd-face.js';
 import { CROWD_POSE_WIDTH } from '../../geometry/people/crowd-own.js';
 import { HAND_BONES, crowdHandsState, poseCrowdHands } from './crowd-hands.js';
-import { comesIn, headAndArms } from './crowd-heads-shader.js';
+import { headAndArms } from './crowd-heads-shader.js';
 import { lookWith } from '../../geometry/people/crowd-either.js';
 import { OWN_AT, readOwn } from '../../geometry/people/crowd-own.js';
 import { NO_SKIN, hangHeadSkins, nearGeometry } from './figure-near-skins.js';
@@ -39,7 +39,6 @@ const COUNT = 6,
   KEPT = 1.2, // times as far, at which one that is up is taken down again,
   AHEAD = 3.5, //   and metres past that at which a head is ordered
   ORDERED = 12, // heads in the making at once, the nearest first
-  COMES = 0.4, // seconds it takes to come in, and to go
   SPARE = 3, // heads kept beside those that are up, for who comes back
   TINTS = CROWD_BONES * 3, // the texels of a row that hold its colours: cloth, skin, hair
   // the corner bones hang on the head's own joint
@@ -124,14 +123,14 @@ export function createCrowdHeads({
         materials = createMaterials(),
         // what a figure's near mesh is to its head's skins
         root = Object.assign(new THREE.Group(), { skeleton, bindMatrix: new THREE.Matrix4(), matrixAutoUpdate: false });
-      const skins = hangHeadSkins(root, { flesh: comesIn(materials.flesh), hair: comesIn(materials.hair) });
+      const skins = hangHeadSkins(root, materials);
       for (const skin of skins) {
         skin.bindMode = THREE.DetachedBindMode;
         skin.frustumCulled = false;
         skin.layers.set(0);
       }
       group.add(root);
-      return { g: null, kept: null, hands: null, root, skins, skeleton, face: crowdFace(), come: 0, sent: 0, seen: null };
+      return { g: null, kept: null, hands: null, root, skins, skeleton, face: crowdFace(), isUp: false, turns: -1, sent: 0 };
     },
     flagged = [];
   group.name = 'Crowd near heads';
@@ -139,7 +138,6 @@ export function createCrowdHeads({
   let n = 0,
     making = 0,
     most = getCount() ?? count,
-    clock = 0,
     frame = 0,
     ready = !prepare,
     asked = false,
@@ -248,7 +246,9 @@ export function createCrowdHeads({
 
   function takeDown(slot) {
     slot.g = slot.kept = slot.hands = null;
-    slot.come = slot.sent = 0;
+    slot.isUp = false;
+    slot.turns = -1;
+    slot.sent = 0;
     for (const skin of slot.skins) {
       skin.visible = false;
       skin.geometry = NO_SKIN;
@@ -289,13 +289,15 @@ export function createCrowdHeads({
     const kept = { head, geometry: null };
     for (const skin of slot.skins) skin.geometry = geometryFor(kept).userData.head[skin.name];
     if (prepare && !withScene) await prepare(slot.root).catch(() => {});
-    slot.root.matrix.makeScale(0, 0, 0);
-    slot.root.matrixWorldNeedsUpdate = true;
-    for (const skin of slot.skins) {
-      skin.visible = true;
-      skin.material.userData.uCome.value = 1;
-    }
+    hide(slot);
+    for (const skin of slot.skins) skin.visible = true;
     standIn = { slot, kept, left: WARMED };
+  }
+
+  // Draws a head with no size: the card has all of it, and nobody sees it.
+  function hide({ root }) {
+    root.matrix.makeScale(0, 0, 0);
+    root.matrixWorldNeedsUpdate = true;
   }
 
   function drawStandIn() {
@@ -377,9 +379,9 @@ export function createCrowdHeads({
     skeleton.boneTexture.needsUpdate = true;
   }
 
-  const flag = (data, row, come, from, out) => {
+  const flag = (data, row, isUp, from, out) => {
     const at = (row * CROWD_POSE_WIDTH + TINTS) * 4 + 3;
-    data[at] = come;
+    data[at] = isUp ? 1 : 0;
     data[at + 4] = from;
     data[at + 8] = out;
   };
@@ -390,10 +392,8 @@ export function createCrowdHeads({
    * @param {Float32Array} data The poses.
    */
   function settle(t, data) {
-    const dt = Math.min(0.1, Math.max(0, t - clock));
-    clock = t;
     frame++;
-    for (const row of flagged) flag(data, row, 0, 0, 0);
+    for (const row of flagged) flag(data, row, false, 0, 0);
     flagged.length = 0;
     if (standIn) drawStandIn();
     const cut = !seated,
@@ -424,7 +424,7 @@ export function createCrowdHeads({
           free.kept = kept;
           free.hands = kept.head.hands ? crowdHandsState(kept.head.hands, seen.variant, seen.g.ph) : null;
           free.wanted = true;
-          free.come = cut ? 1 : 0;
+          free.isUp = cut;
         }
       }
     }
@@ -440,18 +440,23 @@ export function createCrowdHeads({
         if (sending) continue;
         sending = true;
         send(slot);
-        pose(slot, seen, data, t);
-        for (const skin of slot.skins) skin.material.userData.uCome.value = 0;
+        hide(slot);
         continue;
       }
-      slot.come = Math.min(1, Math.max(0, slot.come + ((slot.wanted ? 1 : -1) * dt) / COMES));
-      if (!slot.wanted && !slot.come) {
-        takeDown(slot);
+      // from the one head to the other while the eyes are shut
+      if (slot.wanted === slot.isUp) slot.turns = -1;
+      else if (slot.turns < 0 || slot.turns > t + 1) slot.turns = blinkNow(slot.g, t);
+      else if (t >= slot.turns) {
+        slot.isUp = slot.wanted;
+        slot.turns = -1;
+      }
+      if (!slot.isUp) {
+        hide(slot);
+        if (!slot.wanted) takeDown(slot);
         continue;
       }
       pose(slot, seen, data, t);
-      for (const skin of slot.skins) skin.material.userData.uCome.value = slot.come;
-      flag(data, seen.row, slot.come, headAndArms(slot.kept.head.from, slot.kept.head.hands?.sx), slot.kept.head.out);
+      flag(data, seen.row, true, headAndArms(slot.kept.head.from, slot.kept.head.hands?.sx), slot.kept.head.out);
       flagged.push(seen.row);
     }
     n = 0;
@@ -481,7 +486,7 @@ export function createCrowdHeads({
     },
     /** How many are up, and how many are kept. */
     get shown() {
-      return slots.reduce((sum, slot) => sum + (slot.come > 0 ? 1 : 0), 0);
+      return slots.reduce((sum, slot) => sum + (slot.isUp && slot.sent > 1 ? 1 : 0), 0);
     },
     get kept() {
       return made.size;

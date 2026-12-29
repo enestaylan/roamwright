@@ -1,6 +1,6 @@
 /**
  * What a crowd's shaders do for its near heads (crowd-heads.js): a body whose own plain head is stood in for draws that head in under
- * the near one, and a near head comes in grain by grain. Which body it is and how far that has gone lie in the spare fourth numbers
+ * the near one. Which body it is and how far that has gone, all or nothing, lie in the spare fourth numbers
  * of the colours that end its row of the pose texture (crowd-skinning.js).
  *
  * @level place
@@ -12,7 +12,7 @@ import { TAG_STEPS } from '../../geometry/bodies/garment-tags.js';
 import { HAIR_FAR, HAIR_THIN } from '../../geometry/people/hair-tags.js';
 import { HAND_L, HAND_R, HEAD, SHOULDERS } from '../../geometry/bodies/figure-bones.js';
 
-const DRAWN_IN = [0.35, 1], // the parts of a near head's coming in over which the plain one is drawn in
+const DRAWN_IN = [0.35, 1], // the shares told of a near head's coming in over which the plain one is drawn in
   UNDER = [0.12, -0.03], // where to: metres above the height it is cut off at, and behind the middle of the neck
   SKIN = 2, // the slots of the palette that are the person's own (crowd-weld.js)
   HAIR = 3,
@@ -58,27 +58,4 @@ export function drawHeadsIn(shader, { paletteOffset }) {
       return mix(at, vec3(0.0, from + ${UNDER[0].toFixed(3)}, ${UNDER[1].toFixed(3)}), smoothstep(${DRAWN_IN.map(v => v.toFixed(2)).join(', ')}, come));
     }`;
   shader.vertexShader = `${vertex}\n${drawnIn}`;
-}
-
-/**
- * Lets a near head's material come in grain by grain.
- * @param {import('three').Material} material It is patched, and gets `userData.uCome`: how far it has come in, 0 to 1.
- * @returns {import('three').Material} `material`.
- */
-export function comesIn(material) {
-  const compile = material.onBeforeCompile,
-    key = material.customProgramCacheKey,
-    uCome = { value: 0 };
-  material.userData.uCome = uCome;
-  material.onBeforeCompile = (shader, renderer) => {
-    compile.call(material, shader, renderer);
-    shader.uniforms.uCome = uCome;
-    shader.fragmentShader = shader.fragmentShader.replace('#include <common>', '#include <common>\nuniform float uCome;').replace(
-      '#include <clipping_planes_fragment>',
-      `/* glsl */\n#include <clipping_planes_fragment>
-        if (uCome < 1.0 && fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715)))) >= uCome) discard;`,
-    );
-  };
-  material.customProgramCacheKey = () => key.call(material) + ':comes-in';
-  return material;
 }

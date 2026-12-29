@@ -134,10 +134,15 @@ function faceBreadth(y, z) {
 }
 
 // What a solid's surface is short of its measures, over a grid of cells two millimetres apart: each cell smoothed from those about it that
-// hold a measure, and read between them.
+// hold a measure, and read between them. It is worked out when it is first asked: that takes a fifth of a second, and a page whose heads are
+// made on workers never asks.
 const STEP = 2,
   MOST = 9; // no place is drawn further than this
-function shortfall({ wide, high, from, mirrored }, measure) {
+function shortfall(grid, measure) {
+  let read = null;
+  return (x, y) => (read ??= measured(grid, measure))(x, y);
+}
+function measured({ wide, high, from, mirrored }, measure) {
   const drawn = new Float64Array(wide * high),
     smoothed = new Float64Array(wide * high),
     held = new Uint8Array(wide * high);

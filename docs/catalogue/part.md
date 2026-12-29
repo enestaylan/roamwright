@@ -8598,6 +8598,21 @@ const { distance } = createSolidField(rock.field), // of its solid: how far any 
 
 **Gives back:** Each `[x, y, z, the way out in radians]`.
 
+## No shader is made in the middle of a world's first picture
+
+`createWorldWarmup` of `rendering/world/world-warmup.js`. All that a world's first picture is drawn with, linked before it is drawn: what stands in the scene, its shadows, the passes over the picture, the mask its shafts of light are cast from and the names over it. `createWorld` asks for it twice: as soon as all is built, while textures and trees are still on their way from the workers, and again when they are there; what is linked by then costs nothing the second time.
+
+```js
+import { createShaderWarmup } from 'roamwright/rendering/loading/shader-warmup.js';
+import { createWorldWarmup } from 'roamwright/rendering/world/world-warmup.js';
+
+const programs = createWorldWarmup({ renderer, scene, camera, make: createShaderWarmup }),
+  begun = programs.all(); // and meanwhile wait for the textures
+await Promise.all([begun, programs.all()]);
+```
+
+**Gives back:** `link` has the programs of some things linked, with their shadows; `all` those of everything there is. Both promise when the card has done so. **Ends:** `dispose()`.
+
 ## One ghost, wraith or spirit that floats before somebody
 
 `cowledShade` of `geometry/props/cowled-shade.js`. A cowled shade that hangs in the air upright: a narrow pointed cowl, open and hollow in front, gaunt shoulders, a shroud swept back that ends in rags, thin wisps streaming from it and two sleeves that reach ahead. A ghost, a wraith or a soul that circles somebody, where `shadeKnot` of torn-shade.js runs over the ground. It faces +z, its hem over the origin. Worker-safe.
@@ -10130,6 +10145,20 @@ const sites = [fireOnCoals({ x: 0, y: 0.6, z: 0 })],
 ```
 
 **Gives back:** The site, for the world's list. **Shown by:** [istanbul-1580/world.js](../../examples/istanbul-1580/world.js).
+
+## The first picture comes sooner, for the card makes its largest shaders while the page is still building
+
+`drawAhead` of `rendering/loading/draw-ahead.js`. What a first picture will be drawn with, made by the card while the page still builds what is drawn. A card links a program in some tenths of a second and then, as it first draws with it, fits it to what it draws into, which for a large shader takes as long again. Both go on beside the page's own work. So a material that is known before its things are is best sent ahead on a stand-in: one triangle with the same kinds of corners.
+
+```js
+import * as THREE from 'three';
+import { drawAhead } from 'roamwright/rendering/loading/draw-ahead.js';
+
+const windows = new THREE.Mesh(new THREE.BoxGeometry(), new THREE.MeshPhysicalMaterial({ clearcoat: 1 }));
+const isMade = drawAhead({ renderer, scene, camera, things: [windows] }); // and now build the houses
+```
+
+**Gives back:** How many draws the card was given, once it has done them; 0 where it was too late.
 
 ## The floor plan of the storey one stands on, for a map
 

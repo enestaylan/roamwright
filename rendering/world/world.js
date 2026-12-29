@@ -35,7 +35,6 @@ import { createWorldLoop } from '../../runtime/frames/world-loop.js';
 import { cardFinishes } from '../gpu/gpu-fence.js';
 import { createBreather } from '../../runtime/loading/lazy-sets.js';
 import { createLoadingBar } from '../../runtime/loading/loading-page.js';
-import { createFirstUse } from '../../runtime/loading/first-use.js';
 import { createNamedViews } from '../../runtime/visitor/named-views.js';
 import { createWorldSound, soundFromFirstTouch } from '../../runtime/sound/world-sound.js';
 import { createVisitorBird } from '../animals/visitor-bird.js';
@@ -56,6 +55,7 @@ import { ROAD_WIDTH, createWorldLand } from './world-land.js';
 import { standWorldMachines } from './world-machines.js';
 import { createWorldNames } from './world-names.js';
 import { createWorldTells } from './world-tells.js';
+import { createWorldWarmup } from './world-warmup.js';
 import { createWorldTitle } from './world-title.js';
 import { createWorldPage, layPageGround, newCanvas } from './world-page.js';
 import { PAGE_PARTS, WORLD_PARTS, WORLD_WORDS } from './world-parts.js';
@@ -358,6 +358,11 @@ export async function createWorld(options = {}) {
       tell(text);
       await painted();
     });
+    const programs = makes.warm && createWorldWarmup({ renderer, scene, camera, picture: world.picture, make: makes.warm });
+    if (programs) undo.push(programs.dispose);
+    // the card makes its shaders while the page waits for its workers; not yet where lamps are still to shine, which changes them
+    const begun = world.lamps?.shineOn ? null : programs?.all();
+    begun?.catch(() => {}); // (it is told of below)
     await begin('waiting');
     await progress.everyOne({
       ground: settled,
@@ -368,7 +373,11 @@ export async function createWorld(options = {}) {
     });
     world.lamps?.shineOn?.(worldGroup); // on whatever stands there by now, before any of it is drawn
     await begin('picture');
-    await warm();
+    if (programs) {
+      world.newcomers = createNewcomers({ root: scene, link: programs.link });
+      undo.push(world.newcomers.dispose);
+      await Promise.all([begun, programs.all()]);
+    }
     await begin('first');
     viewport.resize();
     host.requestAnimationFrame(world.loop.frame);
@@ -441,28 +450,6 @@ export async function createWorld(options = {}) {
       }).dispose,
     );
   }
-  async function warm() {
-    if (!makes.warm) return;
-    const { picture } = world,
-      // a program's first use asks the card for all its uniforms: as each has linked, not all in the first frame
-      { useProgram } = createFirstUse({ renderer }),
-      warmup = makes.warm({ renderer, scene, camera, useProgram, ...(picture && { postMaterials: picture.materials }) });
-    undo.push(warmup.dispose);
-    const link = those =>
-      Promise.all([
-        warmup.compiledPaced(those, camera, scene, picture?.post.on ? picture.post.sceneRT : null),
-        warmup.warmShadowPass(those),
-      ]);
-    world.newcomers = createNewcomers({ root: scene, link });
-    undo.push(world.newcomers.dispose);
-    await Promise.all([
-      link(scene),
-      picture && warmup.warmPostPasses(),
-      // the names over the picture are drawn last, straight to the page
-      picture?.pipeline?.overlay?.children.length && warmup.compiledPaced(picture.pipeline.overlay, camera, picture.pipeline.overlay, null),
-    ]);
-  }
-
   // ── Who is there, and the page ──
   function stand(groundAt) {
     camera.position.set(start.x, groundAt(start.x, start.z) + (start.up ?? (start.fly ? FLIGHT : EYES)), start.z);

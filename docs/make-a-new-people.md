@@ -231,6 +231,8 @@ const { surfaceMaterial } = createSurfaceMaterialFactory();
 surfaceMaterial({ kind: 'tri', vc: true, skin: true, person: 'flesh', freckled: 0.2, tex: null, folds: [null, null] }); // every fifth, over the nose and the cheeks
 ```
 
+Whoever comes near gets a head of their own, hair by hair (`createCrowdHeads`). It takes the plain one's place at once, while their eyes are shut: a figure is told to blink for it (`blinkNow`, `motion/crowds/crowd-face.js`), so that nobody is seen with two faces.
+
 Cuts of hair of today are in `geometry/people/hair-today.js`. `blunt` cuts hair to one line at its `level`, `stout` makes a tail, a plait or a bun thicker, and `curtain` says how far round from behind long hair hangs when it is seen from farther off, in degrees: over 100 it lies round the cheeks, under 80 it stays behind the ears. Hands close on what somebody `has`: a `phone`, a `cup`, an `umbrella`, a `book` by its edge, the `strap` of the pack on their back.
 
 ## In a film

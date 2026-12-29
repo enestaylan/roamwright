@@ -34,6 +34,7 @@ export class CrowdFigure {
     this.distance = src.distance ?? 0;
     this.walkSpeed = src.walkSpeed ?? 0;
     this.ph = src.ph ?? 0;
+    this.blinks = src.blinks ?? -1; // the clock's time at the middle of a blink that was asked for (crowd-face.js; below 0: none)
     // Those who go together (crowd-companions.js): the group's number (0: alone), their place on the way it shares, how far their
     // own line lies from it, how a child runs ahead, and how they stand and talk at its halts.
     this.group = src.group ?? 0;
