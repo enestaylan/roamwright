@@ -257,6 +257,9 @@ export function createHouseKitOpenings({ U: shapes, kitFrame, palette }) {
         lightsHeight * 0.3,
         1,
       );
+    // The sill rises 10 mm above the feet of the jambs. Close the remaining strip of plaster up to the glass,
+    // also in the shell. The jambs and the projecting sill hide all four ends of the bottom rail.
+    put(kit.wood, shapes.quad, frameColour, u, y - frameWidth + 0.01, options.lite ? 0.05 : BAR_STAND_IN, width, frameWidth - 0.01, 1);
     if (options.lite) {
       flatFrame({ put, kit, frameColour, u, width, frameWidth, y, lightsHeight });
     } else {

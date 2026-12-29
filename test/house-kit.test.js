@@ -945,6 +945,11 @@ test('near mouldings keep the opening and the joint at the wall, with a rounded 
   const near = lay(false),
     middle = lay(true);
   assert.deepEqual(near.glass.parts(true), middle.glass.parts(true));
+  for (const built of [near, middle]) {
+    const points = built.wood.parts(true).position,
+      bottom = Array.from(points.slice(0, 18)).filter((_, i) => i % 3 === 1);
+    assert.ok(Math.abs(Math.min(...bottom) - 0.92) < 1e-6 && Math.max(...bottom) === 1, 'bottom rail joins the sill to the glass');
+  }
   for (const [kind, members] of [
     ['stone', 5],
     ['trim', 3],
