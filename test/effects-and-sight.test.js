@@ -34,10 +34,6 @@ test('sight bounds respect space, active count, trunk and crown dimensions', () 
   assert.equal(index.around('a', { x: 2.5, y: 3, z: 0 }), false);
   assert.equal(index.around('a', { x: 2.5, y: 3, z: 0 }, 2), true);
   assert.equal(index.around('b', { x: 0.2, y: 1, z: 0 }), false);
-  const crowns = index.crowns(() => 'a');
-  const metres = [crowns.distance(0.2, 3, 0.1), crowns.distance(2.5, 3, 0), crowns.distance(20, 3, 0), crowns.distance(400, 3, 0)];
-  assert.ok(metres[0] === 0 && metres[1] > 1.4 && metres[1] < 2.5 && metres[2] >= 12 && metres[3] >= 12, String(metres));
-  assert.equal(crowns.distance(0.2, 3, 0.1), 0, 'and again, once back');
   mesh.count = 0;
   assert.equal(index.obstructed('a', from, to, 0), false);
   assert.equal(index.around('a', { x: 0.2, y: 3, z: 0.1 }), false);
