@@ -33,7 +33,29 @@ export const views = [
  * the square beside the north-east corner of the plinth, with the statue at his shoulder and the sun of the morning and of noon on his face; nobody walks nearer
  * to him than `free` metres.
  */
-export const spots = { 'statue-man': { place: 'statue-man', x: -27.9, z: 25.8, yaw: 2.65, free: 0.7 } };
+export const spots = {
+  'man-economics': {
+    x: 98.6,
+    z: 113.8,
+    yaw: 1.2,
+    free: 0.7,
+    students: [
+      [-1.6, 2.3],
+      [1.2, -2.6],
+    ],
+  }, // before the main door of A and H
+  'man-rectorate': {
+    x: 91.4,
+    z: -231.6,
+    yaw: 1.2,
+    free: 0.7,
+    students: [
+      [0.6, 2.6],
+      [-1.8, -2.2],
+    ],
+  }, // on the paving before the revolving doors of EA
+  'statue-man': { place: 'statue-man', x: -27.9, z: 25.8, yaw: 2.65, free: 0.7 },
+};
 
 const middleOf = points => points.reduce(([x, z], point) => [x + point[0] / points.length, z + point[1] / points.length], [0, 0]),
   round = value => Math.round(value * 10) / 10;

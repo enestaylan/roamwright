@@ -87,6 +87,31 @@ test('they turn to a visitor who comes near, and rest while nobody is within sig
   assert.ok(east > 0.3 && west < -0.3, `${east} and ${west}`);
 });
 
+test('with several places they are where the visitor comes to, and change it only while nobody sees', async () => {
+  const world = { ...worldOf(new THREE.Scene()), land: { groundAt: () => 0 } },
+    { camera } = world,
+    keeper = standPerson(world, {
+      name: 'keeper',
+      make: () => createPerson({ seed: 3 }, { detail: 1 }),
+      at: [{ x: 0, z: 0 }, { x: 60, z: 0, yaw: 2 }], // prettier-ignore
+    }),
+    { group } = await keeper.ready,
+    from = (x, z, [toX, toZ]) => {
+      camera.position.set(x, 1.7, z);
+      camera.lookAt(toX, 1.7, toZ);
+      for (let i = 0; i < 20; i++) keeper.update(0.1);
+      return group.position.x;
+    };
+  assert.equal(world.added.length, 2, 'nobody walks through either place');
+  assert.equal(from(20, 5, [0, 0]), 0);
+  assert.equal(from(35, 5, [0, 0]), 0, 'they are looked at');
+  assert.equal(from(35, 5, [60, 0]), 0, 'the other place is looked at');
+  assert.equal(from(35, 5, [35, 60]), 60, 'neither is');
+  assert.equal(group.rotation.y, 2);
+  assert.equal(from(20, 5, [60, 0]), 60, 'they are looked at there');
+  assert.equal(from(-60, 0, [0, 0]), 0, 'the visitor was set down there');
+});
+
 test('by night they are lit by the lamps they stand beside', async () => {
   const world = worldOf(new THREE.Scene()),
     uNight = { value: 0 },

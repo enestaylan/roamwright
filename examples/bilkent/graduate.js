@@ -36,7 +36,7 @@ const GLASSES = {
 export const person = {
   seed: 7,
   age: 37,
-  size: 1.965 / 1.8,
+  size: 2.015 / 1.8,
   build: 1.06,
   skin: 0xdba587,
   hair: BLACK,
