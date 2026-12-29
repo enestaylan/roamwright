@@ -40,12 +40,12 @@ function sumOf(parts) {
 }
 
 // Each near and far, as built from their rows alone; since then the one or two points where a hull closes have a true normal (sampled-surface.js),
-// and what is under a deck, and the grip of an oar, is out of the plane of what lies on it.
+// and what is under a deck, the grip of an oar and the irons of a rudder are out of the plane of what lies on them.
 const BEFORE = {
-  cog: 'e2aa1a8d73db d6bd2c869872',
-  rowingBoat: '1614f6d9267a 176f6850d990',
+  cog: '94e0792086f7 d6bd2c869872',
+  rowingBoat: '31fbe10bc98b 176f6850d990',
   longboat: '75671c26aa3d 7c88c2287829', // near, her oars lie between thole pins, where a galley's have ports
-  threeMaster: '1eceaddba24a 7e7c3bc2c28c',
+  threeMaster: 'e663dcbbc4d1 7e7c3bc2c28c',
   galley: 'f6b5a0f37c43 47e0a3eea172',
 };
 
