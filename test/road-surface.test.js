@@ -1,6 +1,7 @@
 // Roads as one sheet with round corners and one kerb round it, and what keeps off them.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { besideRoads, movedOffRoads, stopsAtKerbs, wholeBeside } from '../geometry/ground/beside-roads.js';
 import { layCountry } from '../geometry/ground/laid-country.js';
 import { layGround } from '../geometry/ground/laid-ground.js';
 import { flightsBeside } from '../geometry/ground/outdoor-flight.js';
@@ -143,4 +144,29 @@ test('steps are moved off a road whole and no further than need be, and left out
     flightsBeside([steps], () => true),
     [],
   );
+});
+
+test('a path stops at a kerb, steps over a road are cut there or moved, and a bed lies whole on one side', () => {
+  const isOn = (x, z) => Math.abs(z) < 3,
+    stops = stopsAtKerbs([[0, -10], [0, 10]], isOn); // prettier-ignore
+  assert.deepEqual(
+    stops.map(({ at }) => at[1]),
+    [-10, -3, 3, 10],
+  );
+  assert.deepEqual(
+    stops.map(({ isLast }) => isLast),
+    [false, true, true, false],
+  );
+  const parts = besideRoads([[0, -10], [0, 0], [0, 10]], isOn); // prettier-ignore
+  assert.equal(parts.length, 2);
+  assert.ok(parts.flat().every(([x, z]) => !isOn(x, z)));
+  assert.equal(besideRoads([[0, 4], [0, 9]], isOn), null); // prettier-ignore
+  const steps = [[0, 0, 1], [0, 1.2, 7]], // prettier-ignore
+    moved = movedOffRoads(steps, isOn);
+  assert.ok(moved[0][2] > 3 && moved[0][2] < 3.5);
+  near(moved[1][2] - moved[0][2], 6);
+  assert.equal(movedOffRoads([[0, 0, 5], [0, 1, 9]], isOn)[0][2], 5); // prettier-ignore
+  assert.deepEqual(wholeBeside([5, 0], [0, 1], { isOn, half: 0.6 }), [5, 0]);
+  assert.ok(wholeBeside([5, 2.9], [0, 1], { isOn, half: 0.6 })[1] > 3.9);
+  assert.equal(wholeBeside([5, 2.9], [1, 0], { isOn, half: 0.6 }), null);
 });

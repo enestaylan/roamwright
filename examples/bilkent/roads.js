@@ -2,8 +2,10 @@
  * What the roads and car parks of the campus carry: lines, bays, the iron of the drains, and leaves along their kerbs. The aisles of a car park are the lanes the map has in it.
  * @module
  */
+import { wholeBeside } from 'roamwright/geometry/ground/beside-roads.js';
 import { carPark } from 'roamwright/geometry/ground/car-park.js';
 import { kerbIron } from 'roamwright/geometry/ground/drains.js';
+import { lineDistance } from 'roamwright/geometry/ground/path-field.js';
 import { roadMarks } from 'roamwright/geometry/ground/road-marks.js';
 import { smoothRoads } from 'roamwright/geometry/ground/smooth-roads.js';
 import { readMapLine } from 'roamwright/geometry/maps/map-features.js';
@@ -24,17 +26,6 @@ const isNear = ([x, z], reach = REACH) => Math.hypot(x - HEART[0], z - HEART[1])
   streets = ROUND_ROADS.filter(({ isLane }) => !isLane),
   blocks = [...HOUSES.map(({ line }) => line), ...BEDS].map(readMapLine);
 
-function offLine(line, x, z) {
-  let near = Infinity;
-  for (let i = 1; i < line.length; i++) {
-    const [a, b] = [line[i - 1], line[i]],
-      [dx, dz] = [b[0] - a[0], b[1] - a[1]],
-      along = Math.max(0, Math.min(1, ((x - a[0]) * dx + (z - a[1]) * dz) / (dx * dx + dz * dz || 1)));
-    near = Math.min(near, Math.hypot(x - a[0] - dx * along, z - a[1] - dz * along));
-  }
-  return near;
-}
-
 const legsIn = (line, points) =>
   line.slice(1).some(([bx, bz], i) => {
     const [ax, az] = line[i];
@@ -49,7 +40,7 @@ const lots = PARKING.map(readMapLine)
         road => !aisles.includes(road) && road.line.some(([x, z]) => Math.hypot(x - points[0][0], z - points[0][1]) < 160),
       ),
       isFree = (x, z) =>
-        !others.some(({ line, width }) => offLine(line, x, z) < width / 2) && !blocks.some(block => insidePolygon(block, x, z));
+        !others.some(({ line, width }) => lineDistance(line, x, z) < width / 2) && !blocks.some(block => insidePolygon(block, x, z));
     return carPark({ points, aisles, isFree, rise: -KERB });
   });
 
@@ -62,23 +53,14 @@ const NOSE = 2.62, // metres from the middle of a bay to where its line ends
 // A tree's bed lies whole within the asphalt or the tree stands on the grass beyond the kerb: where one so near the edge goes.
 const BED = 0.6, // metres from its middle to its side
   isAsphalt = (x, z) => roadSheet().isOnRoad(x, z);
-function offKerb([x, z], [wx, wz]) {
-  for (const on of [0, 0.4, 0.8, 1.2, 1.6]) {
-    const at = [x + wx * on, z + wz * on],
-      far = BED + 0.35,
-      sides = [-far, 0, far].flatMap(a => [-far, 0, far].map(b => isAsphalt(at[0] + a, at[1] + b)));
-    if (sides.every(is => is === sides[0])) return at;
-  }
-  return null;
-}
 const between = [];
 for (const { x, z, way } of BAYS) {
   if (!isNear([x, z], 420)) continue;
   const at = [x + way[0] * NOSE + way[1] * 1.25, z + way[1] * NOSE - way[0] * 1.25];
   if (between.some(other => Math.hypot(other[0] - at[0], other[1] - at[1]) < EVERY)) continue;
-  if (roads.some(({ line, width }) => offLine(line, ...at) < width / 2 + 1.2) || blocks.some(block => insidePolygon(block, ...at)))
+  if (roads.some(({ line, width }) => lineDistance(line, ...at) < width / 2 + 1.2) || blocks.some(block => insidePolygon(block, ...at)))
     continue;
-  const stood = offKerb(at, way);
+  const stood = wholeBeside(at, way, { isOn: isAsphalt, half: BED });
   if (stood) between.push(stood);
 }
 const isLamp = i => i % 4 === 2;
@@ -157,7 +139,8 @@ export function onRoads() {
     ),
     isAlone = (road, spare) => (x, z) => {
       for (const [other, [x0, x1, z0, z1]] of boxes)
-        if (other !== road && x > x0 && x < x1 && z > z0 && z < z1 && offLine(other.line, x, z) < other.width / 2 + spare) return false;
+        if (other !== road && x > x0 && x < x1 && z > z0 && z < z1 && lineDistance(other.line, x, z) < other.width / 2 + spare)
+          return false;
       return true;
     };
   return [

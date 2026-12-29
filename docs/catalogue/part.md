@@ -9824,6 +9824,23 @@ for (const flight of flightsAlong([[20, 0, 20], [21, 2, 12], [24, 5, 0]], { widt
 
 **Gives back:** `stepAt` is how high one stands on it; `walls` are its cheeks; `solids` its rails as `createSpaces().addSolids` takes them; `build` adds its faces. **Shown by:** [bilkent/ground.js](../../examples/bilkent/ground.js), [bilkent/levels.js](../../examples/bilkent/levels.js).
 
+## Steps, paths and trees' beds that end at the kerb of a road and never lie on it
+
+`stopsAtKerbs` of `geometry/ground/beside-roads.js`. What keeps off the roads: a path stops at a kerb and goes on from the other, a flight of steps drawn over a road is cut there or moved off it whole, and a tree's bed lies wholly in a yard or not in it at all. Whether a place is on a road is asked of a function, as `coveredBy` (road-surface.js) makes one.
+
+```js
+import { coveredBy, roadSurface } from 'roamwright/geometry/ground/road-surface.js';
+import { besideRoads, movedOffRoads, stopsAtKerbs, wholeBeside } from 'roamwright/geometry/ground/beside-roads.js';
+
+const isOnRoad = coveredBy(roadSurface({ roads: [{ line: [[-30, 0], [30, 0]], width: 6 }] }).kerbs);
+stopsAtKerbs([[0, -10], [0, 10]], isOnRoad).map(({ at }) => at); // [[0, -10], [0, -3.5], [0, 3.5], [0, 10]]
+besideRoads([[0, -10], [0, 0], [0, 10]], isOnRoad).length; // 2: steps down to the road, and steps on from it
+movedOffRoads([[0, 0, 0], [0, 1, 6]], isOnRoad); // the same steps, begun behind the kerb
+wholeBeside([12, 2.8], [0, 1], { isOn: isOnRoad, half: 0.6 }); // a tree's bed, moved on until it clears the kerb
+```
+
+**Gives back:** `isLast` where a road begins or ends right beside it. **Shown by:** [bilkent/levels.js](../../examples/bilkent/levels.js), [bilkent/roads.js](../../examples/bilkent/roads.js).
+
 ## Stocks or a pillory on a square, in a court or before a gaol
 
 `stocks` of `geometry/props/stocks-part.js`. Stocks and a pillory: two posts with a board of two halves between them, closed round a neck and two wrists, or round ankles.

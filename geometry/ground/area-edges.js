@@ -165,17 +165,17 @@ export function beamOutline(beam) {
 export function buildBeam(faces, beam) {
   const { from, to, length, width, low, top, inset, starts, open } = beam,
     { frame } = wallFrame(from, to, 0),
-    [i0, i1] = inset,
+    [before, after] = inset,
     along = corners => corners.map(([u, v, out]) => [u + starts, Math.abs(corners[0][1] - corners[2][1]) < 0.02 ? out : v]);
   faces.place(frame, faces.view);
   const add = corners => faces.face(corners, along(corners));
   add([[0, low[0], 0], [length, low[1], 0], [0, top[0], 0], [length, top[1], 0]]); // prettier-ignore
   if (!width) return;
-  add([[length - i1, low[1], -width], [i0, low[0], -width], [length - i1, top[1], -width], [i0, top[0], -width]]); // prettier-ignore
-  add([[0, top[0], 0], [length, top[1], 0], [i0, top[0], -width], [length - i1, top[1], -width]]); // prettier-ignore
+  add([[length - after, low[1], -width], [before, low[0], -width], [length - after, top[1], -width], [before, top[0], -width]]); // prettier-ignore
+  add([[0, top[0], 0], [length, top[1], 0], [before, top[0], -width], [length - after, top[1], -width]]); // prettier-ignore
   const across = [0, width, 0, width];
-  if (open?.[0]) faces.face([[i0, low[0], -width], [0, low[0], 0], [i0, top[0], -width], [0, top[0], 0]], across.map((u, k) => [u, k > 1 ? top[0] : low[0]])); // prettier-ignore
-  if (open?.[1]) faces.face([[length, low[1], 0], [length - i1, low[1], -width], [length, top[1], 0], [length - i1, top[1], -width]], across.map((u, k) => [u, k > 1 ? top[1] : low[1]])); // prettier-ignore
+  if (open?.[0]) faces.face([[before, low[0], -width], [0, low[0], 0], [before, top[0], -width], [0, top[0], 0]], across.map((u, k) => [u, k > 1 ? top[0] : low[0]])); // prettier-ignore
+  if (open?.[1]) faces.face([[length, low[1], 0], [length - after, low[1], -width], [length, top[1], 0], [length - after, top[1], -width]], across.map((u, k) => [u, k > 1 ? top[1] : low[1]])); // prettier-ignore
 }
 
 /**
