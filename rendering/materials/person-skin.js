@@ -21,6 +21,7 @@ import { CHART_CODE } from '../../geometry/people/hand-skin.js';
 import { HAND_CHART } from '../../math/people/hand-chart.js';
 import { CHART, CHARTS, GRAIN } from '../../math/people/skin-textures.js';
 import { faceChartTexture, skinGrainTexture } from './person-textures.js';
+import { UNDER_HEAD, underHeadUniforms } from './under-head.js';
 
 /**
  * A face and hair are wiped and shaken clean of what lies on the clothes: `taken` of it stays.
@@ -76,10 +77,13 @@ const LOOK = {
   carried: [0.1, 0.06, 0.046], // how far past its edge the light is carried in each colour: evenly, for how round a form is can only be read triangle by triangle, and shows as patches
   from: -0.45, // how far past its edge any light is seen at all (carried, and in the down): there too it is asked whether something stands in the way (lit-from.js)
   fold: [0.2, 0.75], // how shut a place is where the light in it begins to take the skin's own colour, and has it whole: an open cheek keeps the light's
+  open: 0.8, // how open an even cheek and brow lie, which no skin is darker for: what is less open is a fold
+  under: 0.32, // how much of the light from all about comes from over the head
   wet: 0.3, // how much of what is about them the wet edges of the lids mirror, between the lashes and the ball
   film: { sharper: 0.62, share: 0.09, bounce: 0.55 }, // the second, sharper shine of the film, how much of it there is, and how much a face throws back at all beside a plain surface
   catch: { spot: 260, share: 1.25, least: 0.07 }, // the light an eye catches from about it: how small the spot is, how much of what falls on the face it throws back, and in the dark
-  bounded: [0.4, 0.27], // the brightness from which skin close to a strong lamp is held back, and how much more it can take on
+  bounded: [0.4, 0.27], // the brightness from which skin close to a strong lamp is held back by night, and how much more it can take on
+  sunlit: 1, // and that from which it is by day: the sun lies on a fair skin as on all else
 };
 const vec = v => `vec3(${v.map(literal).join(', ')})`;
 
@@ -113,6 +117,7 @@ float skinMark(vec2 at, float cell, float share, vec2 size, float own, float pix
   vec2 m = (c + 0.25 + 0.5 * vec2(skinHash(c + own + 11.3), skinHash(c + own + 23.9))) * cell;
   return has * (1.0 - smoothstep(r * 0.55 - pixel * 0.5, r + pixel, length(at - m))) * min(1.0, r * 1.6 / max(pixel, 1e-4));
 }
+vec3 gPlaced = vec3(0.0); // what the lights that have a place have given, and not the town's lamps or a room's
 vec3 gCarried = vec3(0.0), gForm = vec3(0.0, 0.0, 1.0);
 // Turns a surface's normal down a slope given along two coordinates of it (in the surface's own length for each of theirs).
 vec3 downSlope(vec3 n, vec2 slope, vec2 along, vec2 up) {
@@ -122,7 +127,7 @@ vec3 downSlope(vec3 n, vec2 slope, vec2 along, vec2 up) {
   float l = dot(turned, turned);
   return l > 1e-20 ? turned * inversesqrt(l) : n;
 }
-`;
+${UNDER_HEAD}`;
 
 // In the surface's colour, once the point's own colour is in it.
 const COLOUR = `/* glsl */
@@ -131,7 +136,7 @@ const COLOUR = `/* glsl */
         float lines = pow(fract(vFlesh + 0.0005), 1.4);
         float code = floor(vFace.z / 256.0), marks = mod(code, 16.0);
         gOil = floor(code / 16.0) / 7.0;
-        gOpen = clamp((vFace.z - 256.0 * code) / 255.0, 0.0, 1.0);
+        gOpen = clamp((vFace.z - 256.0 * code) / ${literal(255 * LOOK.open)}, 0.0, 1.0);
         vec2 at = vFace.xy, ax = dFdx(at), ay = dFdy(at);
         if (gKind < 0.5) {
           // a hand's places are told finer, and lie in a chart of their own beside the face's
@@ -319,10 +324,16 @@ void fleshLight(const in vec3 lamp, const in vec3 toLamp, const in vec3 facing, 
   }
 }
 #undef RE_Direct
-#define RE_Direct( lampA, placeA, facingA, eyeA, coatA, stuffA, sumA ) { RE_Direct_Physical( lampA, placeA, facingA, eyeA, coatA, stuffA, sumA ); fleshLight( lampA.color, lampA.direction, facingA, eyeA, stuffA, sumA ); }`;
+#define RE_Direct( lampA, placeA, facingA, eyeA, coatA, stuffA, sumA ) { if (gKind < 0.5) lampA.color *= underHead(lampA.direction); RE_Direct_Physical( lampA, placeA, facingA, eyeA, coatA, stuffA, sumA ); fleshLight( lampA.color, lampA.direction, facingA, eyeA, stuffA, sumA ); gPlaced = sumA.directDiffuse; }`;
 
 // Once all light is in: what the folds keep out, the warm rest of it in them, and the hold on a face close to a lamp.
 const CLOSED = `/* glsl */
+      if (gKind < 0.5) {
+        // the sky, and the lamps of a street and of a room, hang over people: a head takes its part of what they give, which comes from all sides
+        float over = mix(1.0, underHead(viewMatrix[1].xyz), ${literal(LOOK.under)});
+        reflectedLight.directDiffuse = gPlaced + (reflectedLight.directDiffuse - gPlaced) * over;
+        reflectedLight.indirectDiffuse *= over;
+      }
       { float shut = 1.0 - gOpen;
         // light that finds its way into a fold goes from one side of it to the other, and a pale skin gives most of it on (the usual fit
         // of that to how open a place is and what it is coloured)
@@ -362,9 +373,9 @@ const CLOSED = `/* glsl */
           float spot = pow(max(dot(normal, normalize(eye + normalize(vec3(-0.26, 0.42, 0.87)))), 0.0), ${literal(LOOK.catch.spot)});
           reflectedLight.directSpecular += spot * (${literal(LOOK.catch.least)} + ${literal(LOOK.catch.share)} * dot(come, vec3(0.3333)));
         }
-        float top = max(lit.r, max(lit.g, lit.b)), over = top - ${literal(LOOK.bounded[0])};
+        float top = max(lit.r, max(lit.g, lit.b)), from = mix(${literal(LOOK.sunlit)}, ${literal(LOOK.bounded[0])}, uNight), over = top - from;
         if (over > 0.0) {
-          float held = (${literal(LOOK.bounded[0])} + ${literal(LOOK.bounded[1])} * (1.0 - exp(-over / ${literal(LOOK.bounded[1])}))) / top;
+          float held = (from + ${literal(LOOK.bounded[1])} * (1.0 - exp(-over / ${literal(LOOK.bounded[1])}))) / top;
           reflectedLight.directDiffuse *= held;
           reflectedLight.indirectDiffuse *= held;
         } }`;
@@ -394,6 +405,7 @@ function personSkin({ wear, freckled = 0 }) {
       uFaceMarks: { value: null },
       uFacePaint: { value: new THREE.Vector4() },
       uIris: { value: new THREE.Vector4(0, 0, 0, 0) },
+      ...underHeadUniforms(),
     },
   };
 }
