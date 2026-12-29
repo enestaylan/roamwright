@@ -77,9 +77,10 @@ export function stakeTree(
  * @param {number[][]} o.from First cross section, two `[x,z]` points. @param {number[][]} o.to Last cross section.
  * @param {number} [o.apart=0.55] Approximate spacing at the centre, metres.
  * @param {number} [o.radius=0.012] Hose radius, metres. @param {number} [o.colour=0x24221e] Hose, sRGB.
+ * @param {number} [o.buried=0.38] Share of the radius pressed into the soil. Use 1 on coarse ground to seat the hose halfway.
  * @param {number} [o.seed=1] How the lines lie.
  */
-export function dripLines(faces, heightAt, { from, to, apart = 0.55, radius = 0.012, colour = RUBBER, seed = 1 }) {
+export function dripLines(faces, heightAt, { from, to, apart = 0.55, radius = 0.012, colour = RUBBER, buried = 0.38, seed = 1 }) {
   if (!(apart > 0)) throw new RangeError('dripLines: spacing must be positive');
   const random = mulberry32(seed),
     length = ([x, z], [u, v]) => Math.hypot(x - u, z - v),
@@ -104,7 +105,7 @@ export function dripLines(faces, heightAt, { from, to, apart = 0.55, radius = 0.
       },
       end = Math.min(0.2, (radius * 5) / wide),
       line = [point(0, -2 * radius)];
-    for (let j = 0; j <= steps; j++) line.push(point(end + ((1 - 2 * end) * j) / steps, radius * 0.62));
+    for (let j = 0; j <= steps; j++) line.push(point(end + ((1 - 2 * end) * j) / steps, radius * (1 - buried)));
     line.push(point(1, -2 * radius));
     layTube(faces, line, radius, { sides: 5, closed: false });
   }

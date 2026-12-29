@@ -9,6 +9,7 @@ import { acrossRoad, crossingApron, roadGaps, roadMarks } from 'roamwright/geome
 import { insidePolygon, polygonArea } from 'roamwright/math/plane/polygon.js';
 import { AVENUE_WALK as WALK, MIDDLES } from '../data/avenue.js';
 import { LIBRARY_BAYS, LIBRARY_DRIVE, roadSheet } from '../outskirts.js';
+import { LIBRARY_BED } from './library-bed.js';
 import { signalCrossings } from './junctions.js';
 
 const HILL = { surface: 'flags', colour: 0xf7f6ef, wear: 0.54, seed: 5 },
@@ -275,7 +276,7 @@ function avenueWalks(roads, rise) {
     { from: [-2.3, -133.24], to: [0.49, -132.5], paving: WALK },
     { from: [-13.2, -132.8], to: [-7.45, -132.23], width: 3.6, run: 0, paving: LIBRARY_PATH },
   ].flatMap(row => crossingApron({ ...row, rise }));
-  return [median, ...walks, ...parkingWalks(), circle, splitter, ...refuges, ...islands, ...paths, ...landings];
+  return [median, LIBRARY_BED, ...walks, ...parkingWalks(), circle, splitter, ...refuges, ...islands, ...paths, ...landings];
 }
 
 /**
