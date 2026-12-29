@@ -46,7 +46,7 @@ export const LOW = {
 const PINES = ['blackPine', 'blackPine', 'blackPine', 'cedar', 'spruce'],
   LEAFY = ['silverPoplar', 'birch', 'ash', 'plum', 'willow', 'lime', 'locust'];
 
-/** The trees along the roads. */
+/** By class of road: a first row close behind the pavement, then looser belts of other kinds that hide what lies behind. */
 export const TREES_BY_ROADS = {
   // a belt thirty metres deep: tall leafy trees hard by the walk, what sprang up under them, the pines of the planted hill behind
   west: [
@@ -220,7 +220,7 @@ export const TREES_BY_WALKS = [
     needs: 4,
   },
 ];
-/** What is low there. */
+/** Shrubs a visitor passes at arm's length, sparse enough that the lawns stay in sight. */
 export const LOW_BY_WALKS = [
   {
     kinds: ['ball', 'lowJuniper', 'lilac', 'barberry'],
