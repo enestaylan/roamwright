@@ -11,6 +11,10 @@ import { mulberry32 } from 'roamwright/math/numbers/random.js';
 import { insidePolygon } from 'roamwright/math/plane/polygon.js';
 import { standPlaceTrees } from 'roamwright/rendering/plants/place-trees.js';
 import { createTreeMaterial } from 'roamwright/rendering/plants/tree-material.js';
+import { putPlantsUnderLamps } from 'roamwright/rendering/light/lamp-light.js';
+import { leafCardTexture, paintPlantTexturesBy, plantTexturesPainted } from 'roamwright/rendering/materials/plant-textures.js';
+import { treesAround } from './country.js';
+import { LOT_TREES } from './roads.js';
 import { BEDS, WOODS } from './data/map.js';
 
 /** Every tree that stands here: each form of each kind, in the order their places are dealt by. */
@@ -89,6 +93,8 @@ export function treePlaces(isOpen, seed) {
         set(pick() < 0.7 ? 'blackPine' : pick() < 0.5 ? 'ash' : pick() < 0.6 ? 'poplar' : 'cedar', x, z, 0.65 + 0.4 * pick());
   for (const [name, [line, size]] of Object.entries(SINGLES))
     for (const [x, z] of readMapLine(line)) set(name, x, z, size * (0.9 + 0.2 * pick()));
+  for (const { x, z } of LOT_TREES) set(pick() < 0.6 ? 'maple' : 'ash', x, z, 0.42 + 0.16 * pick());
+  for (const { x, z, isPlanted, size } of treesAround()) set(isPlanted ? 'blackPine' : pick() < 0.7 ? 'ash' : 'maple', x, z, size);
   return Float32Array.from(numbers);
 }
 
@@ -99,14 +105,19 @@ export function treePlaces(isOpen, seed) {
  * @returns {{ update: (seconds: number) => void, ready: Promise<number> }}
  */
 export function plantCampus({ worldGroup: parent, camera, land, workers, sky, seed, followLevel }, isOpen) {
+  // the leaves are waited for; the bark is asked for as the first tree is drawn, and comes when nothing else is left to do
+  paintPlantTexturesBy(workers.pooled() ? what => workers.run('plant texture', what) : null, { fine: true, sharp: 8 });
+  leafCardTexture();
+  const leaves = plantTexturesPainted();
   const { material, update } = createTreeMaterial({ wind: sky.wind });
   let standing = null;
   async function stand() {
     const grown = await orderStreetTrees(workers, { species: Object.keys(PARK_TREES), kinds: PARK_TREES, seed, picture: true });
     standing = standPlaceTrees(
-      { heightAt: land.groundAt, trees: [], tiles: [{ index: 0 }], treesOf: async () => treePlaces(isOpen, seed) },
+      { heightAt: land.bareAt, trees: [], tiles: [{ index: 0 }], treesOf: async () => (await leaves, treePlaces(isOpen, seed)) },
       {
-        ...{ parent, camera, seed, material },
+        ...{ parent, camera, seed },
+        material: putPlantsUnderLamps(material, land.uniforms),
         kinds: FORMS.map(({ name, index }) => () => {
           const { near, far, row } = grown[name][index];
           return { near: geometryOfParts(near), far: geometryOfParts(far), row };

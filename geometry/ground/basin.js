@@ -46,8 +46,8 @@ export const roundOutline = (x, z, rx, rz = rx, parts = Math.max(64, Math.min(12
  * @param {number} [o.full=0.8] How high the water stands in it, of its depth; 0 for a dry one.
  * @param {{ width?: number, surface?: string, colour?: number, wear?: number }} [o.rim] Its stone.
  * @param {{ surface?: string, colour?: number, wear?: number, seed?: number }} [o.floor]
- * @param {{ x: number, z: number, high?: number, thick?: number, toX?: number, toZ?: number }[]} [o.jets=[]] Jets that rise `high` metres over the water; one with `toX` and `toZ`
- *   leaps to there in an arc.
+ * @param {{ x: number, z: number, high?: number, thick?: number, toX?: number, toZ?: number, drops?: number }[]} [o.jets=[]] Jets that rise `high` metres over the water; one with `toX` and `toZ`
+ *   leaps to there in an arc; one of so many `drops` is white water that breaks as it rises.
  * @returns {{ area: object, water: { points: number[][], y: number, depth: number } | null, jets: object[] }}
  */
 export function basinArea({ points, y, rise = 0.35, depth = 0.4, full = 0.8, rim = {}, floor = {}, jets = [] }) {

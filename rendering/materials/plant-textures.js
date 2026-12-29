@@ -24,7 +24,8 @@ const BARK_SIZE = 512, // texels to a side of a bark, painted by workers
 let leaves = null,
   bark = null,
   painter = null,
-  fineLeaves = false;
+  fineLeaves = false,
+  sharpness = 1;
 const painting = [];
 
 /**
@@ -34,17 +35,20 @@ const painting = [];
  *   (geometry/plants/plant-pixels.js) on a worker; null to paint here.
  * @param {object} [options]
  * @param {boolean} [options.fine=false] - Leaves painted twice as fine, for a large screen (11 MB on the card in place of 3).
+ * @param {number} [options.sharp=1] - How often a leaf card seen aslant is read (three's `anisotropy`): the level boughs of a cedar or a spruce, whose needles
+ *   run together into plates at 1, keep them at 8.
  */
-export function paintPlantTexturesBy(request, { fine = false } = {}) {
+export function paintPlantTexturesBy(request, { fine = false, sharp = 1 } = {}) {
   painter = request;
   fineLeaves = fine;
+  sharpness = sharp;
 }
 let askedFor = false;
 /**
  * Asks for the textures every plant wears, the leaves and the bark, once: off the page where there is a worker.
  * @param {((what: 'leaves' | 'fine leaves' | number) => Promise<any>) | null} request As {@link paintPlantTexturesBy} takes it.
  * @param {object} [options] The same.
- * @param {boolean} [options.fine=false] Leaves painted twice as fine.
+ * @param {boolean} [options.fine=false] Leaves painted twice as fine. @param {number} [options.sharp=1] How often one seen aslant is read.
  */
 export function askForPlantTextures(request, options) {
   if (askedFor) return;
@@ -74,6 +78,7 @@ export function leafCardTexture() {
   leaves.minFilter = THREE.LinearMipmapLinearFilter;
   leaves.magFilter = THREE.LinearFilter;
   leaves.wrapS = leaves.wrapT = THREE.ClampToEdgeWrapping;
+  leaves.anisotropy = sharpness;
   leaves.unpackAlignment = 1; // a row of the smallest mipmaps is two bytes
   leaves.colorSpace = THREE.NoColorSpace;
   paint(painter && fineLeaves ? 'fine leaves' : 'leaves', levels => {

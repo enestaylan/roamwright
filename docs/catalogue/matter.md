@@ -632,7 +632,8 @@ drawStonesWith(masonry, rock);
 ```js
 import { cityUniforms, createCityMaterial } from 'roamwright/rendering/towns/city-material.js';
 
-const uniforms = cityUniforms(),
+// Seeds 4, 5 and 6 of setts: a fan court, a cobbled lane and a circular mosaic in each panel.
+const uniforms = cityUniforms({ fans: [{ pattern: 'quarters', panel: 2 }, { pattern: 'rows', sett: 0.12 }, { pattern: 'rings', panel: 3, sett: 0.04 }] }),
   walls = createCityMaterial(uniforms),
   markings = createCityMaterial(uniforms, { over: true }); // paint, which lies over the road
 uniforms.uWet.value = 1; // it has rained
@@ -822,7 +823,7 @@ const line = [
 if (nearestPathPoint(road, 100, 60, 80, near)) near.d; // metres from the road
 ```
 
-**Gives back:** True on a hit. A miss leaves the result intact. **Shown by:** [bilkent/car-parks.js](../../examples/bilkent/car-parks.js), [istanbul-1580/ground.js](../../examples/istanbul-1580/ground.js).
+**Gives back:** True on a hit. A miss leaves the result intact. **Shown by:** [bilkent/roads.js](../../examples/bilkent/roads.js), [istanbul-1580/ground.js](../../examples/istanbul-1580/ground.js).
 
 ## How far a point is from a crag, a tower or a wall, for whatever must not fly into it
 
@@ -945,6 +946,8 @@ askForPlantTextures(what => pool.run('plant texture', what), { fine: true });
 await plantTexturesPainted();
 ```
 
+**Shown by:** [bilkent/planting.js](../../examples/bilkent/planting.js).
+
 ## Leaves and bark painted on a worker
 
 `plantPixels` of `geometry/plants/plant-pixels.js`. The pixels of the plant textures (rendering/materials/plant-textures.js) as work for a worker. Worker-safe: plain arithmetic.
@@ -955,6 +958,19 @@ import { plantPixels } from 'roamwright/geometry/plants/plant-pixels.js';
 const jobs = { 'plant texture': plantPixels }; // for `attachWorker`, asked for by `paintPlantTexturesBy`
 plantPixels(0); // the pixels of the first bark
 ```
+
+## Lines worked out beforehand kept in a data file
+
+`packLines` of `math/plane/packed-lines.js`. Lines written as short text, for what a place has worked out once and never changes: the way from each point to the next in whole steps, a figure or two for each number. A tenth of the same lines as numbers of a script, and read in no time. Pure arithmetic, worker-safe.
+
+```js
+import { packLines, readPackedLines } from 'roamwright/math/plane/packed-lines.js';
+
+const text = packLines([[[0, 0], [1.25, 0.5]]]); // two points, to the millimetre
+const [line] = readPackedLines(text); // [[0, 0], [1.25, 0.5]]
+```
+
+**Gives back:** The lines one after another, a space between them. **Shown by:** [bilkent/levels.js](../../examples/bilkent/levels.js), [bilkent/outskirts.js](../../examples/bilkent/outskirts.js).
 
 ## Long work that lets the page draw between its steps
 
@@ -1113,6 +1129,60 @@ const { at, anchor, path, metres } = createMapWindow({ x: 100, y: 40, span: 200 
 at(200, 140); // [0, 0], the middle
 metres(5); // 100
 ```
+
+## Roads of a map laid evenly over a slope, with both carriageways at one height
+
+`gradeRoads` of `geometry/ground/graded-roads.js`. The heights of a net of roads: even along their length, smooth over what the land does in short waves, and the two carriageways of one road side by side at one height. A road goes before all that joins it: the paths that come up to it are graded after it, with its heights as their pins (`gradeWays`).
+
+```js
+import { gradeRoads, roadHeights } from 'roamwright/geometry/ground/graded-roads.js';
+
+const roads = gradeRoads({
+  heightAt: (x, z) => x * 0.05 + Math.sin(z * 0.2),
+  roads: [{ line: [[0, 0], [0, 90]], isOneWay: true }, { line: [[10, 90], [10, 0]], isOneWay: true }],
+});
+roads[0].line; // [[0, y, 0], [0, y, 6], ...]
+roadHeights(roads)(1, 30); // the first one's there
+```
+
+**Gives back:** For each road its points as `[x, y, z]`, more of them than were given. **Shown by:** [bilkent/levels.js](../../examples/bilkent/levels.js).
+
+## Roads that bend in curves, though the map tells them by a few points
+
+`smoothRoads` of `geometry/ground/smooth-roads.js`. Roads as they are built, from lines as a map has them: a line's corners become arcs, wide ones on a wide road and tight ones in a yard, and go on so from one row to the next where a road is told in several. Worker-safe.
+
+```js
+import { smoothRoads } from 'roamwright/geometry/ground/smooth-roads.js';
+
+const [road] = smoothRoads([{ line: [[0, 0], [40, 0], [70, 25]], width: 7 }]);
+console.log(road.line.length); // the corner is an arc now
+```
+
+**Gives back:** The same rows, each line with more points; two that go on in one another meet on one curve. **Shown by:** [bilkent/levels.js](../../examples/bilkent/levels.js), [bilkent/outskirts.js](../../examples/bilkent/outskirts.js).
+
+## Roads that meet with round corners, and one unbroken kerb along them all
+
+`roadSurface` of `geometry/ground/road-surface.js`. What a net of roads covers, as it is built: strips along their lines, and wherever two of them, or a road and a yard, come together the corner between them rounded as a car turns, the nose of an island round, a strip too narrow to stand between two roads gone. Its edge comes as closed lines for one kerb that runs on without a gap. Worker-safe.
+
+```js
+import { layGround } from 'roamwright/geometry/ground/laid-ground.js';
+import { roadSurface } from 'roamwright/geometry/ground/road-surface.js';
+import { smoothRoads } from 'roamwright/geometry/ground/smooth-roads.js';
+
+const roads = smoothRoads([
+    { line: [[-60, 0], [60, 0]], width: 7 },
+    { line: [[0, 0], [0, 50]], width: 6 },
+  ]),
+  { areas, kerbs } = roadSurface({ roads });
+layGround({
+  heightAt: () => 0,
+  rect: { x0: -40, z0: -20, x1: 40, z1: 40 },
+  areas: areas.map(({ road, ...area }) => ({ ...area, surface: 'asphalt', colour: 0x515255, rise: -0.13, group: 'road', edge: false })),
+  kerbs: kerbs.map(line => ({ line, group: 'road', width: 0.18 })),
+});
+```
+
+**Gives back:** `areas`: `{ points, lot }` of a yard and `{ line, width, road }` of a road, the number of its row; they reach out under the kerb, to be held within `kerbs` (`layGround` does so), which are closed lines with what is covered to their left, and give what fills the corners. **Shown by:** [bilkent/outskirts.js](../../examples/bilkent/outskirts.js).
 
 ## Roofs, chimneys and wedges that nobody flies through, cheaper than their faces
 

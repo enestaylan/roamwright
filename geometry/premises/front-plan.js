@@ -28,10 +28,12 @@
  * @property {number} [sunk=0.18] How deep the pane lies in the wall.
  * @property {number[]} [panes=[2, 1]] Panes across and up.
  * @property {number} [bar=0.05] The breadth of the bars. @property {number} [frame=0x4a4642] Their colour.
- * @property {string} [room] What a window shows from afar (`ROOM`); if not said, by the use and the size of the room behind it a `'hall'` or an `'office'`.
+ * @property {string} [room] What a window shows from afar (`ROOM`); if not said, by the use and the size of the room behind it a `'hall'` or an `'office'`; `'school'` for a faculty's, with its blinds.
  * @property {{ surface?: string, colour: number }} [under] A panel under it, down to the floor or to the window below.
  * @property {{ surface?: string, colour: number }} [over] And one over it.
  * @property {{ out: number, high?: number, colour?: number }} [hood] A ledge over it.
+ * @property {{ out?: number, high?: number, colour?: number }} [ledge] The slab of its sill, that throws the rain off the wall.
+ * @property {number} [stain=0] How dark the rain has run down the wall under it, 0 to 1; no two alike.
  */
 
 /** What a front has that does not say. */
