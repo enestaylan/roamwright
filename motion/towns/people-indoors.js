@@ -80,6 +80,40 @@ function parties(seats, random) {
   return found;
 }
 
+function placesOf({ at: [bx, bz] = [0, 0], turn = 0 }) {
+  const [cos, sin] = [Math.cos(turn), Math.sin(turn)];
+  return (x, z) => [bx + x * cos + z * sin, bz - x * sin + z * cos];
+}
+
+function seatedAt(party, put, { y: base = 0, turn = 0 }, floor) {
+  return party.map(seat => {
+    const [x, z] = put(seat.x - Math.sin(seat.yaw) * SEAT_BACK, seat.z - Math.cos(seat.yaw) * SEAT_BACK);
+    return { x, z, y: base + seat.y - SEAT_HEIGHT, yaw: seat.yaw + turn, ...(seat.desk && { table: seat.desk + SEAT_HEIGHT - (seat.y - floor), aside: 0.45 }) };
+  }); // prettier-ignore
+}
+
+/**
+ * Puts parties on chairs already laid out around a house, without building a second copy of the furniture.
+ * Each row is one group of chairs, as returned by `seatedRound`. Heights are metres above that row's floor.
+ *
+ * @param {object[]} rows Chair rows with `places` as [x, z, yaw] and optional floor `y`.
+ * @param {object} [options]
+ * @param {{ at?: number[], y?: number, turn?: number }} [options.plan] The house's frame. Without it, places are in the world.
+ * @param {number} [options.height=0.45] Height of the seat.
+ * @param {number} [options.table] Height of the tabletop, where there is one.
+ * @param {number} [options.seed=0] For who sits together.
+ * @param {object} [options.stay] What they do, how often and when, as for `createPlacePeople`.
+ * @returns {object[]} The outdoor crowd's `stays`, in the world.
+ */
+export function atChairs(rows, { plan = {}, height = SEAT_HEIGHT, table, seed = 0, stay } = {}) {
+  const put = placesOf(plan),
+    random = mulberry32(seed);
+  return rows.flatMap(({ places, y = 0 }) => {
+    const seats = places.map(([x, z, yaw = 0]) => ({ x, z, yaw, y: y + height, desk: table }));
+    return parties(seats, random).map(party => ({ rest: 'sit', ...stay, spots: seatedAt(party, put, plan, y) }));
+  });
+}
+
 const middleOf = points => [
   points.reduce((sum, [x]) => sum + x, 0) / points.length,
   points.reduce((sum, [, z]) => sum + z, 0) / points.length,
@@ -177,9 +211,7 @@ function partsOf(ways, { doors, stays, seated, passes }) {
  * @throws {Error} Where a row names a room that is not there.
  */
 export function readIndoors(building, rows, { seed = 0, doings = INDOORS, kinds } = {}) {
-  const [bx, bz] = building.at,
-    [cos, sin] = [Math.cos(building.turn), Math.sin(building.turn)],
-    put = (x, z) => [bx + x * cos + z * sin, bz - x * sin + z * cos],
+  const put = placesOf(building),
     random = mulberry32(seed + 5077),
     floors = new Map();
   const floorOf = room => {
@@ -237,10 +269,7 @@ export function readIndoors(building, rows, { seed = 0, doings = INDOORS, kinds 
           [frame] = lines;
         seated.push({ many: wanted, hours: row.hours, at: put(...frame.line[0]) });
         for (const party of parties(seats, random)) {
-          const spots = party.map(seat => {
-            const [x, z] = put(seat.x - Math.sin(seat.yaw) * SEAT_BACK, seat.z - Math.cos(seat.yaw) * SEAT_BACK);
-            return { x, z, y: building.y + seat.y - SEAT_HEIGHT, yaw: seat.yaw + building.turn, ...(seat.desk && { table: seat.desk + SEAT_HEIGHT - (seat.y - y), aside: 0.45 }) };
-          }); // prettier-ignore
+          const spots = seatedAt(party, put, building, y);
           stays.push({ spots, rest: 'sit', at: own.at, minutes: row.minutes ?? own.minutes, hours: row.hours, roofed: true, by: frame.into(party[0].x, party[0].z).map(point => put(...point)) });
         } // prettier-ignore
       }

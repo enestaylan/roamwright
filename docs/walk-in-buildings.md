@@ -121,6 +121,28 @@ const jobs = houseJobs(houses); // in the worker, beside `worldJobs()`
 const movers = [...createHousePeople(houses, { hour: 12 }), createPosts({ posts: housePosts(houses), heightAt: () => 0 })]; // of the world's people; with `workers`, the pool, they are read there
 ```
 
+### Sitting outside
+
+Give `atChairs` the chair rows of the furniture you put outside. It returns `stays` for `createPlacePeople`, with each party at one table or in one row. The plan turns the seats with the building and adds its elevation to each row's floor. Omit the plan for chairs already in world coordinates.
+
+```js
+import { seatedRound, terrace } from 'roamwright/geometry/rooms/furniture-groups.js';
+import { atChairs } from 'roamwright/motion/towns/people-indoors.js';
+
+const plan = { at: [40, 5], y: 3, turn: Math.PI / 2 };
+const patio = terrace([[0, 0], [4, 0]], { y: -2 });
+const chairs = patio.things.filter(row => row.thing === 'shellChair');
+const stools = [{ places: [[1, 6], [1.8, 6]] }];
+const bar = seatedRound('stool', [5, 6], 5, 1);
+const stays = [
+  ...atChairs(chairs, { plan, table: 0.74, stay: { busy: 4 } }),
+  ...atChairs(stools, { plan, height: 0.35 }),
+  ...atChairs([bar], { plan, height: 0.7, table: 1.05 }),
+];
+```
+
+Measure both the seat (`height`, normally 0.45 m) and the tabletop (`table`) from the floor. Leave out `table` for a seat without one.
+
 ## A hall of shops
 
 `shopArcade` (`geometry/premises/shop-arcade.js`) lays a walk with a row of shops to one side or to both out of a list of names. Each shop stands open to the walk behind its own front; the fronts, the panels over them, the open ceiling, its boxes of light and the benches follow from the length.
