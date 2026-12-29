@@ -273,7 +273,7 @@ const people = {
         ...strewn({ area: [[8, 6], [8, 24], [30, 24], [30, 6]], count: 12, seed: 4 }), // prettier-ignore
       ],
       heightAt: groundAt,
-      day: { out: lessonHours({ first: 8.5, long: 5 / 6, gap: 1 / 6, count: 9 }), stay: 0.5 },
+      day: { out: lessonHours({ first: 8.5, long: 5 / 6, gap: 1 / 6, count: 9, noon: 4 }), stay: 0.5 },
       count: 80,
     }),
   ],

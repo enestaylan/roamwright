@@ -95,6 +95,28 @@ const people = {
 
 `premises.update(seconds, people.movers.flatMap(({ bodies }) => bodies))` lets the doors open before them.
 
+At a table one sits as near as the table needs: on a deep armchair one comes forward to eat, for each seat says how far off the edge of its table is (`edge`, `geometry/premises/room-fittings.js`).
+
+A large house takes some tenths of a second to read. Let a worker do it: `readIndoors` gives plain data, and `createLatePeople` (`motion/towns/late-people.js`) holds the figures until it comes, so that the page opens no later for them.
+
+```js
+import { readBuilding } from 'roamwright/geometry/premises/building-plan.js';
+import { createLatePeople } from 'roamwright/motion/towns/late-people.js';
+import { indoorsOf, readIndoors } from 'roamwright/motion/towns/people-indoors.js';
+
+const canteen = {
+  name: 'Canteen',
+  outline: [[0, 0], [0, 12], [18, 12], [18, 0]], // prettier-ignore
+  storeys: [{ height: 3.4, rooms: { name: 'hall', use: 'refectory', doors: [{ at: [0, 6], wide: 1.4 }] } }],
+};
+const inWorker = async () => readIndoors(readBuilding(canteen), [{ room: 'hall', does: 'eat', share: 0.8 }]); // a job of your worker
+const diners = createLatePeople({
+  most: 60,
+  ...{ middle: { x: 9, z: 6 }, reach: 12, seen: 45 },
+  told: inWorker().then(storeys => storeys.map(indoorsOf)),
+}); // one of the `movers` of the world's people
+```
+
 ## Closed houses
 
 What nobody goes into can be told as the same kind of plan and stood as its outside alone: `standClosedHouses({ plans, kit, parent, spaces })`, with the same `kit` as the buildings one enters. Houses near one another are one mesh, so a whole district is a few draws, and their walls bar the way. Its door is `barred`. A house gets its rooms later by moving its plan from one list to the other.
