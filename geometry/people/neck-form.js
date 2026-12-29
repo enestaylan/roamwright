@@ -203,7 +203,8 @@ function neckParts(numbers, shoulders = 1, slopes = true) {
   if (vertebra) parts.push({ swell: [0, 1.499, -0.104], r: [0.026, 0.022, 0.035], by: 0.0022 * vertebra });
   if (hollow) {
     parts.push({ swell: [0.05 * shoulders, 1.4835, 0.012], r: [0.032, 0.021, 0.04], by: -0.0065 * hollow }); // over the collarbone, beside the band
-    parts.push({ swell: [0, 1.485, 0.028], r: [0.0125, 0.019, 0.03], by: -0.006 * hollow }); // the pit of the throat
+    // the pit of the throat, a soft dip over the inner ends of the collarbones: it is gone where the trunk's skin takes over (1.476 m), or its lower edge is a nick
+    parts.push({ swell: [0, 1.489, 0.028], r: [0.02, 0.016, 0.03], by: -0.003 * hollow });
   }
   if (fat) {
     parts.push({
