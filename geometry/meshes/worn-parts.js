@@ -96,7 +96,7 @@ export function wornQuads(parts) {
 /**
  * The same for a mesh of its own, whose shapes may be round too: the faces with an edge get corners of their own, and the others share theirs as before.
  *
- * @param {object} parts Typed arrays by attribute, with an `index` or without. Normals that are not in bytes are left as they are.
+ * @param {object} parts Typed arrays by attribute, with or without an `index`. A supplied bounding `sphere` is left out of the repacked arrays. Normals that are not in bytes are left as they are.
  * @returns {object} New arrays with an index.
  */
 export function wornParts(parts) {

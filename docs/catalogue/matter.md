@@ -430,10 +430,12 @@ water.timeUniform.value = seconds; // once a frame
 `workedStone` of `geometry/props/worked-stone.js`. A block as a mason leaves it and as years wear it: its edges knocked off, no two of its corners quite alike. It has the corners of a plain box and stands where a box would, for whatever is near enough for its outline to be seen against something else: a door's jambs, a sill, a kerb, a step.
 
 ```js
+import { GB } from 'roamwright/geometry/builder/builder.js';
 import { workedStone } from 'roamwright/geometry/props/worked-stone.js';
 import { mulberry32 } from 'roamwright/math/numbers/random.js';
 
-workedStone(into.stone, [0, 0, 0], [0.5, 0.3, 0.25], { chance: mulberry32(4) }, C(0x9d937f));
+const blocks = new GB();
+workedStone(blocks, [0, 0, 0], [0.5, 0.3, 0.25], { chance: mulberry32(4) }, [0.34, 0.29, 0.21]);
 ```
 
 ## A small raised picture on a pendant, a brooch, a seal or a plaque
@@ -1288,7 +1290,7 @@ import { box, createUnitShapes } from 'roamwright/geometry/builder/primitives.js
 const { box, cyl } = createUnitShapes(); // each one metre across, to be stretched
 ```
 
-**Gives back:** The shapes by name. `rock` is one stone of a family: a builder and the instanced placers lay, at each place, the one that belongs there. **Shown by:** [camps-and-villages.js](../../examples/camps-and-villages.js), [camps-longhouse.js](../../examples/camps-longhouse.js).
+**Gives back:** The shapes by name. `rock` is one stone of a family: a builder and the instanced placers lay, at each place, the one that belongs there. `jamb`, `lintel` and `sill` stand against a wall like `boxF`, with a rounded lip. **Shown by:** [camps-and-villages.js](../../examples/camps-and-villages.js), [camps-longhouse.js](../../examples/camps-longhouse.js).
 
 ## The faces of a town of today as a mesh of their own
 

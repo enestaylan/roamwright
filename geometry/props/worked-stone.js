@@ -3,7 +3,8 @@
  * stands where a box would, for whatever is near enough for its outline to be seen against something else: a door's jambs, a sill, a kerb, a step.
  *
  * ```js
- * workedStone(into.stone, [0, 0, 0], [0.5, 0.3, 0.25], { chance: mulberry32(4) }, C(0x9d937f));
+ * const blocks = new GB();
+ * workedStone(blocks, [0, 0, 0], [0.5, 0.3, 0.25], { chance: mulberry32(4) }, [0.34, 0.29, 0.21]);
  * ```
  *
  * @level matter
