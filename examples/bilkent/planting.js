@@ -3,6 +3,8 @@
  * planes before A and crimson maples behind the pool.
  * @module
  */
+import { insideFootprints } from 'roamwright/geometry/ground/point-buckets.js';
+import { rectangleCorners } from 'roamwright/math/plane/rectangles.js';
 import { geometryOfParts } from 'roamwright/geometry/plants/foliage.js';
 import { PARK_TREES, treeForms } from 'roamwright/geometry/plants/park-tree-kinds.js';
 import { orderStreetTrees } from 'roamwright/geometry/plants/street-tree-kinds.js';
@@ -13,6 +15,7 @@ import { standPlaceTrees } from 'roamwright/rendering/plants/place-trees.js';
 import { createTreeMaterial } from 'roamwright/rendering/plants/tree-material.js';
 import { putPlantsUnderLamps } from 'roamwright/rendering/light/lamp-light.js';
 import { leafCardTexture, paintPlantTexturesBy, plantTexturesPainted } from 'roamwright/rendering/materials/plant-textures.js';
+import { STOPS } from './stops.js';
 import { hillTrees } from './center/hill-trees.js';
 import { treesAround } from './country.js';
 import { LOT_TREES } from './roads.js';
@@ -51,9 +54,19 @@ const SINGLES = {
   plane: ['-10.6,79 -10.8,86 -11,93 -12.4,104 -12.6,109', 0.8],
   maple: ['24,-88 60,-84 82,-81', 0.95],
   linden: ['31,-91.5 70,-79 92,-84', 0.85],
-  ash: ['3.6,-227.4 3.5,-220.2', 0.88],
   blueSpruce: ['-61,20 -60,29 52,-150 7,-107', 0.95],
 };
+
+// Allow for the low, spreading boughs of conifers on both sides of a shelter.
+const BOUGH_REACH = 2.8,
+  fullBoughs = new Set(['blackPine', 'cedar', 'blueSpruce']),
+  nearShelter = insideFootprints(
+    STOPS.flatMap(({ shelters }) =>
+      shelters.map(({ x, z, nx, nz, form }) =>
+        rectangleCorners(x, z, form.long + 2 * BOUGH_REACH, form.deep + 2 * BOUGH_REACH, Math.atan2(nx, nz)),
+      ),
+    ),
+  );
 
 const middleOf = points => points.reduce(([x, z], point) => [x + point[0] / points.length, z + point[1] / points.length], [0, 0]);
 
@@ -78,7 +91,8 @@ export function treePlaces(isOpen, seed) {
     pick = mulberry32(seed * 11 + 5), // which they are
     numbers = [],
     set = (name, x, z, size) => {
-      numbers.push(x, 0, z, size, formOf(name, pick()));
+      const form = formOf(name, pick());
+      if (!fullBoughs.has(name) || !nearShelter(x, z)) numbers.push(x, 0, z, size, form);
     },
     beds = BEDS.map(readMapLine).map(points => ({ points, middle: middleOf(points) }));
   for (const { beds: wanted, kinds, apart, size } of STANDS)
@@ -97,6 +111,9 @@ export function treePlaces(isOpen, seed) {
     for (const [x, z] of readMapLine(line)) set(name, x, z, size * (0.9 + 0.2 * pick()));
   for (const { x, z } of LOT_TREES) set(pick() < 0.6 ? 'maple' : 'ash', x, z, 0.42 + 0.16 * pick());
   for (const { x, z, isPlanted, size } of treesAround()) set(isPlanted ? 'blackPine' : pick() < 0.7 ? 'ash' : 'maple', x, z, size);
+  // Two ash trees shade the uphill stop, beyond the ends of the barrel roof.
+  set('ash', 3.9, -228.3, 0.84);
+  set('ash', 3.7, -218.9, 0.79);
   for (const { kind, x, z, size } of hillTrees(numbers, isOpen)) set(kind, x, z, size);
   return Float32Array.from(numbers);
 }
