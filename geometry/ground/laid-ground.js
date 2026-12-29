@@ -26,7 +26,7 @@ import { cleanOutline, convexParts, cutBy, squaresWithin, wayGround } from '../.
 import { CityFaces, OPEN_SKY, SURFACE, wallFrame } from '../builder/city-surface.js';
 import { paint } from '../builder/stuff.js';
 import { beamOutline, beamsAlong, buildBeam, buildStep } from './area-edges.js';
-import { CROOKED, groundPieces } from './ground-pieces.js';
+import { CROOKED, groundPieces, joinPieces } from './ground-pieces.js';
 import { layLandingRails } from './landing-rails.js';
 import { layFlight } from './outdoor-flight.js';
 import { layRamp } from './outdoor-ramp.js';
@@ -420,21 +420,25 @@ export function layGround({
   function laySquare(faces, x, z) {
     const [near, far, right, back] = [[x, z], [x + cell, z + cell], [x + cell, z], [x, z + cell]], // prettier-ignore
       twist = drawnLand(...near) + drawnLand(...far) - drawnLand(...right) - drawnLand(...back);
-    // (one that lies in its plane needs no halves)
-    let left = Math.abs(twist) > CROOKED ? [[near, back, right], [right, back, far]] : [[near, back, far, right]]; // prettier-ignore
+    // one that lies in its plane needs no halves
+    const halves = Math.abs(twist) > CROOKED ? [[near, back, right], [right, back, far]] : [[near, back, far, right]]; // prettier-ignore
     for (let i = tileX(x); i <= tileX(x + cell - 1e-6); i++) for (let j = tileZ(z); j <= tileZ(z + cell - 1e-6); j++) layEdges(i, j);
-    const edges = [...overSquare(beds, x, z)];
-    for (const { part } of edges) left = left.flatMap(each => cutBy(each, part).outside);
-    const over = [...overSquare(pieces, x, z)].sort((a, b) => b.order - a.order),
-      laid = [];
-    if (held.size)
-      for (const { part, group } of sheetsOver(x, z))
+    const edges = [...overSquare(beds, x, z)],
+      over = [...overSquare(pieces, x, z)].sort((a, b) => b.order - a.order),
+      sheeted = held.size ? [...sheetsOver(x, z)] : [];
+    const laid = halves.flatMap(half => {
+      const own = [];
+      let left = [half];
+      for (const { part } of edges) left = left.flatMap(each => cutBy(each, part).outside);
+      for (const { part, group } of sheeted)
         left = left.flatMap(each => {
           const { inside, outside } = cutBy(each, part);
-          if (inside) layOver(laid, [inside], over, group);
+          if (inside) layOver(own, [inside], over, group);
           return outside;
         });
-    layOver(laid, left, over);
+      layOver(own, left, over);
+      return joinPieces(own);
+    });
     drawPieces(faces, laid, edges, x, z);
   }
   // pieces of a square, by what lies over them; what kerbs hold in only within its own
