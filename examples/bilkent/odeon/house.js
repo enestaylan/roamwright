@@ -343,7 +343,7 @@ function buildStair(mason, mirror) {
   }
 }
 
-const arcWedge = (near, far) => [[-near, -2.75], [-near, 2.75], [-far, 3.3], [-far, -3.3]]; // prettier-ignore
+const arcWedge = (near, far) => [[-near, -3.5], [-near, 3.5], [-far, 4], [-far, -4]]; // prettier-ignore
 
 /**
  * Between the rows: the half-round booth of the sound, the glazed one at the top, and the two stairs that come up out of the bank.
@@ -356,18 +356,18 @@ export function buildBooths(mason, { rows, top }) {
     low = rows[11].inner,
     floor = rows[10].y;
   // its round side looks to the stage, its roof is a shell
-  const x = -(low + 2.75),
-    body = turned(arc(2.45, -Math.PI / 2, Math.PI / 2, 22).map(([px, pz]) => [x - px, pz]));
+  const x = -(low + 3.3),
+    body = turned(arc(3, -Math.PI / 2, Math.PI / 2, 22).map(([px, pz]) => [x - px, pz]));
   block(arcWedge(low, rows[16].outer), [floor - 1, floor + 0.01]);
-  block(body, [floor, floor + 1.15], { about: [x, 0], stuff: PALE });
+  block(body, [floor, floor + 1], { about: [x, 0], stuff: PALE });
   block(
     body.map(([px, pz]) => [x + (px - x) * 0.94, pz * 0.94]),
-    [floor + 1.15, floor + 1.85],
+    [floor + 1, floor + 1.75],
     { stuff: DARK, worn: 0 },
   );
   use({ ...STONE, colour: 0xb5ab98, wear: 0.6 });
-  faces.turned([x, floor + 1.8, 0], [[2.7, 0], [2.68, 0.12], [2.3, 0.42], [1.5, 0.72], [0.02, 0.86]], { sides: 32, arc: [0, 0.5] }); // prettier-ignore
-  box(x, -(rows[16].outer), -2.6, 2.6, floor, rows[16].y + 0.55, { stuff: { ...STONE, colour: 0xbdb3a0 } }); // prettier-ignore
+  faces.turned([x, floor + 1.72, 0], [[3.35, 0], [3.33, 0.13], [2.9, 0.5], [1.9, 0.86], [0.02, 1.04]], { sides: 32, arc: [0, 0.5] }); // prettier-ignore
+  box(x, -(rows[16].outer), -3.2, 3.2, floor, rows[16].y + 0.35, { stuff: { ...STONE, colour: 0xbdb3a0 } }); // prettier-ignore
   // the room of the lights, let into the gallery
   const r = top.radius - 4.4;
   box(-(r + 4), -r, -1.9, 1.9, top.y - 0.4, top.y + 2.6, { stuff: PALE });

@@ -28,7 +28,7 @@ export const HOUSE = Object.freeze({
 });
 
 /** Its stairs, radians from the axis: one up its middle and three to each side. */
-const STAIRS = [-1.35, -0.9, -0.45, 0, 0.45, 0.9, 1.35];
+const STAIRS = [-1.36, -0.93, -0.36, 0, 0.36, 0.93, 1.36];
 
 /** The rows: three in front, eight over a wall, a cross aisle, eighteen above it and the gallery with its pairs of columns. */
 export const THEATRE = Object.freeze({
@@ -40,7 +40,7 @@ export const THEATRE = Object.freeze({
     { rows: 18, deep: 0.91, high: 0.48 },
   ],
   stairs: STAIRS,
-  stairWide: 1.15,
+  stairWide: 1.3,
   stone: { ...STONE, colour: 0xcdc1ab, wear: 0.6 },
   rails: { rows: 7, high: 0.9, colour: 0x9a9d9e },
   gallery: { deep: 4.2, high: 2.35, every: 2.9, pair: 0.72, pier: 0.52, thick: 0.95, foot: 19.5, colour: 0xc9b99c },
@@ -49,9 +49,9 @@ export const THEATRE = Object.freeze({
       span(side, 1.38, 1.95, [0, 3]), // the ways in to the floor
       span(side, 0.64, 0.715, [19, 25]), // stairs that come up out of the bank
     ]),
-    { from: -0.1, to: 0.1, rows: [11, 16] }, // where the sound is mixed
+    { from: -0.15, to: 0.15, rows: [11, 16] }, // where the sound is mixed
   ],
-  seat: 0.56,
+  seat: 0.569,
 });
 function span(side, near, far, rows) {
   const [from, to] = side > 0 ? [near, far] : [-far, -near];
