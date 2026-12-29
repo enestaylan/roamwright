@@ -218,12 +218,12 @@ export const landingsOf = (flights, { long = 0.8, spare = 0.3, blend = 2.5, cell
   });
 
 // The two edges of a flight, each with the way out of it.
-const endsOf = ({ from, to, width, y0, y1 }) => {
+const endsOf = ({ from, to, width, y0, y1, turnFrom, turnTo }) => {
   const run = Math.hypot(to[0] - from[0], to[1] - from[1]) || 1,
     [ux, uz] = [(to[0] - from[0]) / run, (to[1] - from[1]) / run];
   return [
-    { at: from, y: y0, out: [-ux, -uz], width },
-    { at: to, y: y1, out: [ux, uz], width },
+    { at: from, turn: turnFrom, y: y0, out: [-ux, -uz], width },
+    { at: to, turn: turnTo, y: y1, out: [ux, uz], width },
   ];
 };
 // A point of such an edge: `share` of the width from its middle, `far` metres before it.
@@ -249,9 +249,17 @@ export function landingSlabs(flights, { heightAt, long = 1, off = 0.05 }) {
   ends.forEach((end, i) => {
     for (let j = i + 1; j < ends.length; j++) {
       const other = ends[j];
-      if (Math.hypot(end.at[0] - other.at[0], end.at[1] - other.at[1]) > MEETS || Math.abs(end.y - other.y) > MEETS / 2) continue;
+      const corner = end.turn && other.turn && apart(end.turn, other.turn) < MEETS;
+      if ((!corner && apart(end.at, other.at) > MEETS) || Math.abs(end.y - other.y) > MEETS / 2) continue;
       met.add(i).add(j);
-      const points = hullOf([end, other].flatMap(edge => [pointOf(edge, -0.5, 0), pointOf(edge, 0.5, 0)]));
+      const corners = [end, other].flatMap(edge => [pointOf(edge, -0.5, 0), pointOf(edge, 0.5, 0)]);
+      // Carry the outer corner of the landing past both mouths, rather than cutting the platform diagonally across the turn.
+      if (corner)
+        for (const edge of [end, other]) {
+          const far = apart(edge.at, edge.turn) + edge.width / 2;
+          corners.push(pointOf(edge, -0.5, far), pointOf(edge, 0.5, far));
+        }
+      const points = hullOf(corners);
       if (points.length > 2 && Math.abs(polygonArea(points)) > 0.02) slabs.push({ points, y: end.y });
     }
   });

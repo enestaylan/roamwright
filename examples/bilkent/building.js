@@ -9,6 +9,7 @@ import { createLaidLand } from 'roamwright/rendering/world/laid-land.js';
 import { glowsOutside } from 'roamwright/geometry/premises/glows-outside.js';
 import { lightStreets } from 'roamwright/rendering/towns/street-light-map.js';
 import { standWorldPremises } from 'roamwright/rendering/world/world-premises.js';
+import { approach } from './approach.js';
 import { peopleOf } from './life/people.js';
 
 const asked = new URLSearchParams(location.search),
@@ -17,7 +18,7 @@ const asked = new URLSearchParams(location.search),
   file = await import(`./buildings/${name}.js`),
   one = value => (Array.isArray(file.default) ? value?.[Number(asked.get('which') ?? 0)] : value),
   // its main door in the middle of the page's land, its ground floor on it, turned as it stands
-  around = one(file.around) ?? {},
+  around = approach(one(file.default).around ?? one(file.around) ?? {}),
   plan = { ...one(file.default), at: [0, 0], y: 0, around },
   { areas, flights, grades } = groundAround(plan, around),
   [cos, sin] = [Math.cos(plan.turn ?? 0), Math.sin(plan.turn ?? 0)],

@@ -407,6 +407,10 @@ The holes are true ones: whoever stands outside sees the room behind, whoever st
 
 ## Around a house
 
+For exposed steps use `guardFlight(flight, { wide: 5, width: 0.2, rise: 0.12 })` from `geometry/ground/outdoor-flight.js`. The cheeks are 20 cm thick and stand 12 cm above the steps. Both edges get a handrail. Over 5 m a middle rail joins them. Call it once on a round stair before dividing it with `flightsRound`. The arc of its outer edge determines the width.
+
+For a path with turns, `flightsAlong(line, { width: 2.6, landing: 3 })` leaves room for a three metre landing. Lay the polygons from `landingSlabs` between the runs. Beside a road `flightsBeside(flights, isOnRoad, { most: 2, trim: true })` can shorten an end by up to two metres if moving the whole run fails. It keeps all the steps. `layGround` supplies `layFlight` with `groundAt` to carry its footing below both sides of the slope.
+
 The land comes level to each open door by `doorsOut(plan, { houses, onDecks: false })` and `placeBefore(door)` (`geometry/premises/doors-out.js`), rows for the `grades` of the ground; a door that leads on to a bridge, a deck or into the house beside gets none.
 
 What stands outside a house and belongs to it is `around`, told to `createWalkInBuilding({ plan, around, ... })`, or a word of the plan itself. It is in the plan's own frame, `[x, z]` as in the plan, and **every height is told over the plan's ground floor**, as `y` in a room is told over the room's floor.
@@ -435,6 +439,7 @@ Porches, decks, colonnades, bridges and things come with the house. Steps, ramps
 ```js
 import { workedHeights } from 'roamwright/geometry/ground/ground-heights.js';
 import { layGround } from 'roamwright/geometry/ground/laid-ground.js';
+import { guardFlight } from 'roamwright/geometry/ground/outdoor-flight.js';
 import { groundAround } from 'roamwright/geometry/premises/around-house.js';
 import { groundUnder } from 'roamwright/geometry/premises/building-plan.js';
 
@@ -444,7 +449,7 @@ const plan = {
   storeys: [{ height: 3.4, rooms: { name: 'hall', doors: [{ at: [6, 8], wide: 1.8 }] } }],
 };
 const around = {
-  flights: [{ from: [6, 11], to: [6, 9.8], y0: -0.6, y1: 0, width: 3, steps: 4 }],
+  flights: [guardFlight({ from: [6, 11], to: [6, 9.8], y0: -0.6, y1: 0, width: 3, steps: 4 })],
   things: [{ thing: 'doorCanopy', wide: 3, places: [[6, 8, 0]] }],
 };
 const { areas, flights, grades } = groundAround(plan, around),

@@ -149,7 +149,7 @@ export function campusGround(plans) {
     { roads, paths, flights: drawn } = gradeCampus(asked),
     // roads and car parks are one sheet of asphalt with one kerb round it, and steps end beside it
     { areas: sheet, kerbs, isOnRoad } = roadSheet(),
-    flights = flightsBeside(drawn, isOnRoad, { most: 2 }),
+    flights = flightsBeside(drawn, isOnRoad, { most: 2, trim: true }),
     graded = (rows, spare, blend) => rows.map(({ line, width }) => ({ line, width: width + spare, blend, bank: 2 })),
     // the paths of the map end at the paving, over which the ground runs from step to step, and at a court dug down, whose floor is no land
     apart = [PRECINCT, ...rounds.flatMap(({ sunk }) => sunk)],
@@ -240,7 +240,7 @@ export function campusGround(plans) {
           { surface: 'grass', colour: 0x757c49, wear: 0.55, seed: 4 },
         ),
       ],
-      ways: [...courts(), ...ways, ...asphalt].filter(isOver),
+      ways: [...courts(), ...ways, ...slabs, ...asphalt].filter(isOver),
       hem: 5,
     },
     roads: [

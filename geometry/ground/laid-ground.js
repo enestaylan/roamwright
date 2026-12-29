@@ -233,11 +233,14 @@ export function layGround({
   }
   for (const group of held.keys()) if (!begins.has(group)) begins.set(group, filed);
   const stairs = flights.map(flight =>
-    (flight.isRamp ? layRamp : layFlight)({
-      ...flight,
-      y0: flight.y0 ?? heightOf(areaAt(...flight.from), ...flight.from),
-      y1: flight.y1 ?? heightOf(areaAt(...flight.to), ...flight.to),
-    }),
+    (flight.isRamp ? layRamp : layFlight)(
+      {
+        ...flight,
+        y0: flight.y0 ?? heightOf(areaAt(...flight.from), ...flight.from),
+        y1: flight.y1 ?? heightOf(areaAt(...flight.to), ...flight.to),
+      },
+      { groundAt: drawnLand },
+    ),
   );
   for (const flight of stairs) {
     file(pieces, flight.outline, { area: flight });
@@ -469,7 +472,7 @@ export function layGround({
         for (let k = 0; k + 1 < stops.length; k++) {
           const u = (stops[k] + stops[k + 1]) / 2,
             [x, z] = [from[0] + frame.ax * u, from[1] + frame.az * u];
-          if (x >= box.x0 && x < box.x1 && z >= box.z0 && z < box.z1) dig(stops[k], stops[k + 1]);
+          if (x >= box.x0 && x < box.x1 && z >= box.z0 && z < box.z1 && !isElsewhere(x, z)) dig(stops[k], stops[k + 1]);
         }
       });
     }
@@ -518,7 +521,8 @@ export function layGround({
     buildEdges(faces, box);
     digSides(faces, box);
     for (const { middle, build } of stairs)
-      if (middle.x >= box.x0 && middle.x < box.x1 && middle.z >= box.z0 && middle.z < box.z1) build(faces);
+      if (middle.x >= box.x0 && middle.x < box.x1 && middle.z >= box.z0 && middle.z < box.z1 && !isElsewhere(middle.x, middle.z))
+        build(faces);
     if (skirt) hang(faces, box);
     return faces;
   }

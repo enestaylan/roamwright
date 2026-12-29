@@ -211,3 +211,32 @@ test('the grid runs down the promenade and turns below the statue, with cast cov
     }
   }
 });
+
+test('every exposed campus stair has two cheeks and rails, with a middle rail over five metres', () => {
+  const stairs = ground.flights.filter(row => !row.isRamp && row.widthTo === undefined);
+  assert.ok(stairs.length > 100);
+  for (const flight of stairs) {
+    const label = told(flight.from);
+    assert.ok(flight.cheeks?.width > 0 && flight.cheeks.rise > 0, label);
+    assert.deepEqual(flight.cheeks.sides, [-1, 1], label);
+    for (const at of flight.width > 5 ? [0, 0.5, 1] : [0, 1]) assert.ok(flight.rail.at.includes(at), label);
+  }
+  for (const plan of plans)
+    for (const row of plan.around?.flights ?? [])
+      if (row.round) {
+        assert.deepEqual(row.rail.at, [0, 0.5, 1]);
+        assert.deepEqual(row.cheeks.sides, [-1, 1]);
+      }
+});
+
+test('the west stair above the car park has level turns clear of both roads', () => {
+  const west = ground.flights.filter(({ from: [x, z], isRamp }) => !isRamp && x < -94 && x > -120 && z > 230 && z < 254);
+  assert.ok(west.length >= 5);
+  for (const { from, to, turnFrom, y0 } of west) {
+    assert.ok(Math.abs(from[0] - to[0]) < 0.01 || Math.abs(from[1] - to[1]) < 0.01);
+    if (turnFrom) {
+      assert.ok(Math.abs(land.heightAt(...turnFrom) - y0) < 0.01, told(turnFrom));
+      assert.ok(!isOnRoad(...turnFrom));
+    }
+  }
+});

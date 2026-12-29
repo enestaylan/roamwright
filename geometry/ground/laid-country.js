@@ -49,19 +49,24 @@ function squaresUnder(ways, kerbs, cell) {
 }
 
 // The coarser country round a land; its own squares end where the land's begin, and where its roads run.
-function roundOf({ size, cell = 16, fine, base, areas = [], ways = [], kerbs = [], hem = 2 }, heightAt, inner) {
+function roundOf({ size, cell = 16, fine, base, areas = [], ways = [], kerbs = [], hem = 2 }, heightAt, inner, flights) {
   const half = Math.ceil(size / 2 / cell) * cell,
     rect = { x0: -half, z0: -half, x1: half, z1: half };
   for (const side of Object.values(inner))
     if (side % cell) throw new RangeError(`The land's side at ${side} m does not lie on the lines of the ${cell} m squares round it`);
-  const { squares, has } = squaresUnder(ways, kerbs, cell),
+  const runs = flights.map(({ from, to, width, widthTo = width, cheeks }) => ({
+      line: [from, to],
+      width: Math.max(width, widthTo) + 2 * (cheeks?.width ?? 0),
+    })),
+    { squares, has } = squaresUnder([...ways, ...runs], kerbs, cell),
     isInner = (x, z) => x >= inner.x0 && x < inner.x1 && z >= inner.z0 && z < inner.z1,
     laid = { heightAt, rect, base, skirt: hem },
     ground = layGround({ ...laid, areas, cell, within: (x, z) => isInner(x, z) || has(x, z), tile: cell * 32 });
-  if (!ways.length && !kerbs.length) return { half, ground };
+  if (!ways.length && !kerbs.length && !flights.length) return { half, ground };
   const side = cell * 8,
     roads = layGround({
       ...laid,
+      flights,
       areas: [...areas, ...ways],
       kerbs,
       cell: fine,
@@ -124,6 +129,11 @@ export function layCountry({
     half = Math.max(...Object.values(rect).map(Math.abs)),
     isInside = (x, z) => x >= rect.x0 && x <= rect.x1 && z >= rect.z0 && z <= rect.z1,
     isFar = ({ area }) => !!round && !area.points.some(([x, z]) => isInside(x, z)), // a lake out in the country
+    // A flight crossing the seam cuts both surfaces. Its middle decides which tile builds it.
+    outside = ({ from, to, width, widthTo = width, cheeks }) => {
+      const half = Math.max(width, widthTo) / 2 + (cheeks?.width ?? 0);
+      return [from, to].some(([x, z]) => !isInside(x - half, z - half) || !isInside(x + half, z + half));
+    },
     ground = layGround({
       ...{ base, flights, holes, kerbs, cell, rect, cover },
       heightAt: worked,
@@ -136,6 +146,7 @@ export function layCountry({
         { base, kerbs, fine: cell, ...round, areas: [...(round.areas ?? []), ...pools.filter(isFar).map(({ area }) => area)] },
         worked,
         rect,
+        flights.filter(outside),
       ),
     from = name =>
       coarse ? (x, z) => (isInside(x, z) ? ground : coarse.has?.(x, z) ? coarse.roads : coarse.ground)[name](x, z) : ground[name],

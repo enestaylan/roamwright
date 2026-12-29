@@ -881,10 +881,9 @@ export const PATHS = [
 /** Flights of steps: `count` risers where that is known; `climbs` 1 if they go up along the line and -1 if down, else the land says. */
 export const STEPS = [
   {
-    count: 58,
-    width: 2.4,
-    climbs: 1,
-    line: '-91.7,232.5 -99.5,233.5 -99.2,236.1 -103.5,236.3 -103.3,238.7 -106.7,238.8 -106.4,241.8 -109.9,241.9 -109.6,244.5 -112.7,244.8 -112.4,247.5 -116.3,247.9 -117.2,250.9 -124.2,252.8',
+    // At the sports hall the turns are level squares, the steps in straight runs between them.
+    width: 2.8,
+    line: '-91.7,232.5 -100.5,232.5 -100.5,237 -105.3,237 -105.3,241.5 -110.1,241.5 -110.1,246 -115,246 -115,251 -124.2,251',
   },
   { width: 2.4, line: '-111.8,192.1 -108.7,188.5 -105.3,185.5 -106.5,184.2 -103.9,182.6 -105.3,181.3 -102.5,179.1 -98.2,183.7' },
   { count: 17, width: 2.4, line: '90.3,-224.9 85,-228' },
