@@ -2638,9 +2638,9 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 `drumWall` of `geometry/towns/house-parts.js`: [its smallest example](geometry-towns-g-l.md#a-wall-a-roof-a-door-or-a-chimney-for-a-house-of-my-own-kind).
 
-## A waste bin with a lid or a bag, a wet floor sign, a mop and bucket
+## A waste bin with a lid or a bag, a wet floor sign, a mop and bucket, a cage for bags of rubbish
 
-`lidBin` of `geometry/props/cleaning-parts.js`: [its smallest example](geometry-props-a-f.md#a-waste-bin-with-a-lid-or-a-bag-a-wet-floor-sign-a-mop-and-bucket).
+`lidBin` of `geometry/props/cleaning-parts.js`: [its smallest example](geometry-props-a-f.md#a-waste-bin-with-a-lid-or-a-bag-a-wet-floor-sign-a-mop-and-bucket-a-cage-for-bags-of-rubbish).
 
 ## A waterfall in a river, with its white water, wet rock and mist
 

@@ -44,7 +44,7 @@ const at = joint => new Vector3().setFromMatrixPosition(joint.at),
       low[i % 3] = Math.min(low[i % 3], value);
       high[i % 3] = Math.max(high[i % 3], value);
     });
-    return { low, high, joints, drawn: into.drawn };
+    return { low, high, joints, position, drawn: into.drawn };
   };
 
 test('every court keeps its lines within its edge, and both its halves alike', () => {
@@ -127,12 +127,41 @@ test('a niche is hollow within its slab under each arch, and refuses one that is
   assert.throws(() => wallNiche(new GB(), { arch: 'onion' }), /A niche's arch/);
 });
 
+test('a niche turned aslant reaches its wall on both sides and passes through it on neither', () => {
+  for (const aslant of [0.33, -0.33]) {
+    const { position, low, joints } = boundsOf(wallNiche, { wide: 1.3, high: 2.5, aslant }),
+      facing = new Vector3(0, 0, 1).transformDirection(joints.face.at),
+      atWall = Array.from({ length: position.length / 3 }, (_, i) => position.slice(i * 3, i * 3 + 3)).flatMap(([x, , z]) =>
+        near(z, 0) ? [x] : [],
+      );
+    assert.ok(near(facing.x, Math.sin(aslant)) && near(facing.z, Math.cos(aslant)));
+    assert.ok(near(low[2], 0));
+    assert.ok(Math.min(...atWall) < -0.9 && Math.max(...atWall) > 0.9, `${atWall}`);
+  }
+});
+
 test('a carpet has a row for each line of people, and steps go up as high as they are told', () => {
   const { joints, high } = boundsOf(rowedCarpet, { wide: 9, deep: 7.2, places: 0.6 });
   assert.equal(joints.rows.length, 6);
   assert.ok(high[1] < 0.02);
   const { stand } = speakingSteps(new GB(), { steps: 5, rise: 0.22 });
   assert.ok(near(at(stand).y, 1.1));
+});
+
+test('rows that lie aslant keep within the edges of their carpet and face one way', () => {
+  const aslant = 0.33,
+    { joints, low, high } = boundsOf(rowedCarpet, { wide: 14, deep: 20, aslant, places: 0.6, border: 0.2 });
+  assert.ok(near(low[0], -7) && near(high[0], 7) && near(low[2], -10) && near(high[2], 10), `${low} to ${high}`);
+  assert.ok(joints.rows.length > 17);
+  for (const row of joints.rows) {
+    const { x, z } = at(row),
+      [ahead, along] = [new Vector3(0, 0, 1).transformDirection(row.at), new Vector3(1, 0, 0).transformDirection(row.at)];
+    assert.ok(near(ahead.x, -Math.sin(aslant)) && near(ahead.z, -Math.cos(aslant)));
+    for (const way of [-0.5, 0.5]) {
+      const [ex, ez] = [x + along.x * row.wide * way, z + along.z * row.wide * way];
+      assert.ok(Math.abs(ex) < 7 + 1e-6 && Math.abs(ez) < 10 + 1e-6, `${ex}, ${ez}`);
+    }
+  }
 });
 
 test('what is shown stands on its plinth, hangs on its screen and is lit from its rail', () => {

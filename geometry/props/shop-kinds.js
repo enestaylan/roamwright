@@ -124,7 +124,10 @@ export const SHOP = {
 export const DEVOTION = {
   rowedCarpet: { title: 'Carpet woven in rows', bars: false, recipe: { carpet: { part: rowedCarpet } } },
   wallNiche: {
-    takesRoom: ({ wide = 1.1, high = 2.6 }) => ({ wide: wide + 0.7, deep: 0.45, high, back: 0 }),
+    takesRoom: ({ wide = 1.1, high = 2.6, aslant = 0 }) => ({
+      ...{ wide: wide + 0.7, high, back: 0 },
+      deep: 0.45 + (wide + 0.7) * Math.sin(Math.abs(aslant)),
+    }),
     title: 'Niche in a wall',
     recipe: { niche: { part: wallNiche } },
   },

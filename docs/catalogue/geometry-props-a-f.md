@@ -511,8 +511,10 @@ import { rowedCarpet, speakingSteps, wallNiche } from 'roamwright/geometry/props
 
 rowedCarpet(into, { wide: 12, deep: 9.6, each: 1.2, places: 0.6 }); // rows with a place woven for each who stands there
 rowedCarpet(into, { wide: 2, deep: 8, each: 8, places: 0, border: 0.18 }); // a runner down a corridor
+rowedCarpet(into, { wide: 14.5, deep: 20.8, aslant: 0.33 }); // wall to wall in a house that was not built the way its people face
 wallNiche(into, { wide: 1.1, high: 2.5, arch: 'pointed' });
 wallNiche(into, { wide: 0.6, high: 1.2, up: 0.9, arch: 'round', of: 'stone' }); // for a statue or a lamp
+wallNiche(into, { wide: 1.3, aslant: 0.33 }); // on a wall that does not lie the way its people face
 speakingSteps(into, { steps: 7 });
 ```
 
@@ -688,17 +690,18 @@ beatenWay(new GeometryBuilder(), told);
 wayRags(new GeometryBuilder(), { ...told, side: -1 });
 ```
 
-## A waste bin with a lid or a bag, a wet floor sign, a mop and bucket
+## A waste bin with a lid or a bag, a wet floor sign, a mop and bucket, a cage for bags of rubbish
 
-`lidBin` of `geometry/props/cleaning-parts.js` ([Parts](part.md)). What a house is kept clean with: a bin with its lid, square on wheels or round with a bag in it, the folded sign that warns of a wet floor, a mop in its bucket. Each stands upright at its joint, x across and its front to +z.
+`lidBin` of `geometry/props/cleaning-parts.js` ([Parts](part.md)). What a house is kept clean with: a bin with its lid, square on wheels or round with a bag in it, the folded sign that warns of a wet floor, a mop in its bucket, and the cage of bars where the bags wait to be fetched. Each stands upright at its joint, x across and its front to +z.
 
 ```js
 import { GeometryBuilder } from 'roamwright';
-import { lidBin, mopBucket } from 'roamwright/geometry/props/cleaning-parts.js';
+import { barredCage, lidBin, mopBucket } from 'roamwright/geometry/props/cleaning-parts.js';
 
 const into = new GeometryBuilder();
 lidBin(into, { round: true, wide: 0.5, high: 0.7, opened: 0 });
 mopBucket(into, { color: 0x2f6fb0 });
+barredCage(into, { wide: 3, deep: 1.1, high: 1.5, every: 0.4 });
 ```
 
 ## A well, a drinking trough, a bale of straw, straw on a stable's floor, a plough left standing
