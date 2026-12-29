@@ -296,9 +296,8 @@ export async function createWorld(options = {}) {
         name, // where one stands, far from any place that has a name
         flyable: true,
         ground: land.groundAt,
-        bound: land.bound,
         rim: land.rim ?? land.size / 2,
-        ...{ border: land.border, softBorder: land.softBorder },
+        ...{ bound: land.bound, border: land.border, softBorder: land.softBorder },
         ...(land.border?.extent ?? land.extent), // of a land that does not lie round the origin
         waterLevel,
         water: waterLevel !== undefined, // which holds one who flies, and is not waded into over the knee
