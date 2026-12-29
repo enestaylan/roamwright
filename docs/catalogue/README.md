@@ -315,6 +315,7 @@ What a whole is put together from: a hand, a garment, a wall, a floor, a wheel. 
 - [a floor or a deck of planks that follows the ground under it](part.md#a-floor-or-a-deck-of-planks-that-follows-the-ground-under-it): `buildPlankedFloor`
 - [a floor that rises in rows, for a lecture hall, a cinema or a stand, with steps up its aisles](part.md#a-floor-that-rises-in-rows-for-a-lecture-hall-a-cinema-or-a-stand-with-steps-up-its-aisles): `rowsPlan`
 - [a floor with walls that carries whoever stands on it up and down](part.md#a-floor-with-walls-that-carries-whoever-stands-on-it-up-and-down): `liftedField`
+- [a floor, rows of seats, a stage, a market or a platform under a broad roof that are lit as if under it](part.md#a-floor-rows-of-seats-a-stage-a-market-or-a-platform-under-a-broad-roof-that-are-lit-as-if-under-it): `roofed`
 - [a folding stool or chair, or cloth slung between two rails](part.md#a-folding-stool-or-chair-or-cloth-slung-between-two-rails): `crossedLegs`
 - [a footpath that fades on rock, in a bog and at the water](part.md#a-footpath-that-fades-on-rock-in-a-bog-and-at-the-water): `createTrailWear`
 - [a frame of posts and braces, boards for a wall, a floor or a lean-to, a ladder, a wreck's splinters](part.md#a-frame-of-posts-and-braces-boards-for-a-wall-a-floor-or-a-lean-to-a-ladder-a-wrecks-splinters): `timberFrame`

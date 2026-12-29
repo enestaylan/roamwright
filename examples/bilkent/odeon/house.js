@@ -10,11 +10,11 @@ import { HOUSE, STONE, THEATRE, LEVELS, bankAt } from './figures.js';
 import { rect, turned } from './mason.js';
 
 const SIDES = [1, -1],
-  BLOND = { surface: 'wood', colour: 0xb9a483, wear: 0.45, seed: 14 },
+  BLOND = { surface: 'wood', colour: 0xcbb08a, wear: 0.4, seed: 14 },
   RED_WOOD = { surface: 'wood', colour: 0x8a5a3c, wear: 0.4, seed: 22 },
-  LINING = { surface: 'wood', colour: 0xa8957a, wear: 0.25, seed: 31 },
+  LINING = { surface: 'wood', colour: 0xb8905c, wear: 0.2, seed: 31 },
   PALE = { surface: 'render', colour: 0xcdc0a8, wear: 0.35 },
-  SHEET = { surface: 'metal', colour: 0x8f9aa6, wear: 0.25 },
+  SHEET = { surface: 'metal', colour: 0xb2b5b6, wear: 0.5 },
   DARK = { surface: 'metal', colour: 0x24272a, wear: 0.4 },
   WHITE = { surface: 'metal', colour: 0xd8dad6, wear: 0.3 },
   BASE = LEVELS.under; // how deep walls go
@@ -68,8 +68,8 @@ export function buildStage(mason) {
     back: 3.8,
     inner: 0.5,
     tilt: 0.07,
-    wood: 0xb98f55,
-    rim: 0xb5a27c,
+    wood: 0xd2a86c,
+    rim: 0xb99f6e,
   });
   mason.use(DARK);
   faces.turned([1.4, 13.05, 0], [[1.35, 0], [1.35, 0.9], [1.25, 1], [0.02, 1.02]], { sides: 22 }); // prettier-ignore

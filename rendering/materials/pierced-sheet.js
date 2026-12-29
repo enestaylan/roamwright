@@ -14,7 +14,7 @@
  * @module
  */
 import * as THREE from 'three';
-import { glslFloat } from '../gpu/glsl-literal.js';
+import { glslFloat, glslVec3 } from '../gpu/glsl-literal.js';
 
 /**
  * @param {object} [o]
@@ -22,9 +22,17 @@ import { glslFloat } from '../gpu/glsl-literal.js';
  * @param {number} [o.hole=0.008] Metres across a hole. @param {number} [o.pitch=0.0125] From one to the next.
  * @param {number} [o.roughness=0.55]
  * @param {number} [o.dusty=0.35] How uneven dust and rain have left it, 0 to 1.
+ * @param {number[]} [o.sky=[1, 1, 1]] What the light from all round it is multiplied by, red, green and blue: under a roof it is less and warmer than under the sky.
  * @returns {THREE.MeshStandardMaterial} Seen from both sides.
  */
-export function createPiercedSheet({ color = 0xdedbd0, hole = 0.008, pitch = 0.0125, roughness = 0.55, dusty = 0.35 } = {}) {
+export function createPiercedSheet({
+  color = 0xdedbd0,
+  hole = 0.008,
+  pitch = 0.0125,
+  roughness = 0.55,
+  dusty = 0.35,
+  sky = [1, 1, 1],
+} = {}) {
   const material = new THREE.MeshStandardMaterial({ color, roughness, side: THREE.DoubleSide }),
     open = (Math.PI * hole * hole) / 4 / (pitch * pitch * 0.866); // the share of it that is hole
   material.onBeforeCompile = shader => {
@@ -58,8 +66,12 @@ export function createPiercedSheet({ color = 0xdedbd0, hole = 0.008, pitch = 0.0
           float stain = 0.5 + 0.5 * sin(vSheet.x * 17.0 + vOwn * 40.0) * sin(vSheet.y * 11.0 + vOwn * 23.0);
           diffuseColor.rgb *= 1.0 - ${glslFloat(dusty)} * (0.12 * vOwn + 0.22 * stain * stain);
         }`,
+      )
+      .replace(
+        '#include <lights_fragment_end>',
+        `#include <lights_fragment_end>\n        reflectedLight.indirectDiffuse *= ${glslVec3(sky)};`,
       );
   };
-  material.customProgramCacheKey = () => `pierced ${hole} ${pitch} ${dusty}`;
+  material.customProgramCacheKey = () => `pierced ${hole} ${pitch} ${dusty} ${sky}`;
   return material;
 }

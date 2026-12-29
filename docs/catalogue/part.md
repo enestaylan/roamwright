@@ -2326,6 +2326,20 @@ console.log(cabin.ground(1, 1, 5)); // 3.2
 
 **Gives back:** For `spaces.addOverhead` and `spaces.solids.add`.
 
+## A floor, rows of seats, a stage, a market or a platform under a broad roof that are lit as if under it
+
+`roofed` of `geometry/builder/roofed-faces.js`. Faces that lie under a wide roof: they see less of the sky than faces in the open, so the light on them is that which comes back off what stands round them, warmer and dimmer. Worker-safe.
+
+```js
+import { CityFaces } from 'roamwright/geometry/builder/city-surface.js';
+import { roofed } from 'roamwright/geometry/builder/roofed-faces.js';
+
+const faces = new CityFaces();
+roofed(faces, 0.4, () => faces.ground([[0, 0, 0], [4, 0, 0], [0, 0, 4], [4, 0, 4]], [[0, 0], [4, 0], [0, 4], [4, 4]]));
+```
+
+**Gives back:** What `lay` returned. **Shown by:** [bilkent/odeon/body.js](../../examples/bilkent/odeon/body.js).
+
 ## A folding stool or chair, or cloth slung between two rails
 
 `crossedLegs` of `geometry/props/folding-parts.js`. What folding seats are joined from: two pairs of legs that cross on a pin, and the cloth slung between their rails. A stool takes the legs and a seat, a chair has them run on into a back.

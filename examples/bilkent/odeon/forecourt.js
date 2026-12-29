@@ -58,13 +58,19 @@ export function buildForecourt(mason) {
   }
   // a low kerb where it ends over the bank
   box(east, east + 0.4, north, south, LEVELS.court - 1.6, LEVELS.court + 0.42, { stuff: { ...STONE, wear: 0.6 } });
-  box(9, 47, north - 0.4, north, LEVELS.plaza - 1.6, LEVELS.plaza + 0.3, { stuff: { ...STONE, wear: 0.6 } });
+  // where the drives come in from the north and the south it ends flush
+  for (const z of [north, south]) box(9, east, z - 0.2, z + 0.2, LEVELS.court - 1.4, LEVELS.court + 0.004, { stuff: { ...STONE, wear: 0.6 } }); // prettier-ignore
   for (let i = 0; i < poles.count; i++) {
     const [x, z] = poles.from.map((value, k) => value + ((poles.to[k] - value) * i) / (poles.count - 1));
     mason.use(POLE);
     faces.turned([x, LEVELS.court, z], [[0.1, 0], [0.1, 0.12], [0.06, 0.13], [0.035, poles.high], [0.06, poles.high + 0.03], [0, poles.high + 0.1]], { sides: 8 }); // prettier-ignore
   }
-  const made = bowlFountain(faces, { at: [fountain.x, LEVELS.court, fountain.z], radius: fountain.radius });
+  const made = bowlFountain(faces, {
+    at: [fountain.x, LEVELS.court, fountain.z],
+    radius: fountain.radius,
+    rim: { colour: 0x76787a, cap: 0xa09fa1 },
+    drum: { colour: 0x94959a },
+  });
   solids.push(...made.solids);
   return made.basins.map(({ water, jets, ...rest }) => ({
     ...rest,

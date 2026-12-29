@@ -126,6 +126,14 @@ const round = Array.from({ length: 25 }, (_, i) => {
 /** @type {number[][]} The same in the campus, counter-clockwise. */
 export const FOOTPRINT = (polygonArea(FOOT) < 0 ? [...FOOT].reverse() : FOOT).map(([x, z]) => [x + AT.x, z + AT.z]);
 
+/** The ground that goes on level from the forecourt before it falls to the valley: the drives come in over it from the north and the south. */
+export const SHELF = [[14, COURT.north - 14], [14, COURT.south + 12], [COURT.east + 9, COURT.south + 12], [COURT.east + 9, COURT.north - 14]].map(([x, z]) => [x + AT.x, z + AT.z]); // prettier-ignore
+/** @param {number} x Of the campus. @returns {number} How high it lies there: with the upper forecourt, then with the lower. */
+export const shelfAt = x => {
+  const share = Math.min(1, Math.max(0, (x - AT.x - 44) / 8));
+  return AT.y + LEVELS.plaza - 0.03 + (LEVELS.court - LEVELS.plaza) * share;
+};
+
 /** @param {number} x @param {number} z Of the campus. @returns {boolean} Whether it is the Odeon's ground. */
 export const isOdeon = (x, z) => insidePolygon(FOOTPRINT, x, z);
 

@@ -83,7 +83,7 @@ export function acousticCanopy(faces, options = {}) {
     }
   }
   const outward = tilt => angle => [Math.cos(angle), tilt, Math.sin(angle)];
-  faces.use(SURFACE.wood, C(told.rim), 0.3, 21);
+  faces.use(SURFACE.render, C(told.rim), 0.25, 21); // smooth and painted
   sheet(edges[0], { x: cx, y: top, z: cz, radius: told.radius }, outward(-told.lean / told.band), { run: [0, told.band] });
   faces.use(SURFACE.metal, C(told.top), 0.5, 3);
   sheet({ x: cx, y: top, z: cz, radius: told.radius }, { x: cx, y: top + 0.12, z: cz, radius: 0.01 }, () => [0, 1, 0]);

@@ -8,6 +8,7 @@ import { netChair } from '../geometry/props/net-chair.js';
 import { acousticCanopy } from '../geometry/towns/acoustic-canopy.js';
 import { bowlFountain } from '../geometry/towns/bowl-fountain.js';
 import { archLine, layTruss } from '../geometry/towns/lattice-truss.js';
+import { roofed } from '../geometry/builder/roofed-faces.js';
 import { roundTheatre } from '../geometry/towns/round-theatre.js';
 import { polygonArea } from '../math/plane/polygon.js';
 import { createPrismField } from '../motion/solids/prism-field.js';
@@ -107,4 +108,30 @@ test('a ribbed roof hangs from its ribs, dips between them and carries the cloth
   assert.ok(skinAt(0, 0.5, 0.5)[1] < skinAt(0, 0, 0.5)[1] - 0.5);
   assert.ok(sheets > 30);
   assert.ok(cloth.parts().position.every(Number.isFinite));
+});
+
+test('what lies under a roof sees less of the sky, and what is laid before it does not', () => {
+  const faces = new CityFaces(),
+    lay = x =>
+      faces.ground(
+        [
+          [x, 0, 0],
+          [x + 1, 0, 0],
+          [x, 0, 1],
+          [x + 1, 0, 1],
+        ],
+        [
+          [0, 0],
+          [1, 0],
+          [0, 1],
+          [1, 1],
+        ],
+      );
+  lay(0);
+  assert.equal(
+    roofed(faces, 0.4, () => (lay(1), 'laid')),
+    'laid',
+  );
+  const { kind } = faces.parts();
+  assert.deepEqual([kind[3], kind[15], kind[19], kind[31]], [255, 255, 102, 102]);
 });

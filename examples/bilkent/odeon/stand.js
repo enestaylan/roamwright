@@ -15,7 +15,8 @@ import { createBasinWater } from 'roamwright/rendering/water/basin-water.js';
 import { AT } from './figures.js';
 import { planted } from './forecourt.js';
 
-const BESIDE = 420, // metres from it within which whoever begins there waits for it
+const UNDER_ROOF = [0.8, 0.72, 0.62], // what is left of the sky's light on the chairs under the skin, red, green, blue
+  BESIDE = 420, // metres from it within which whoever begins there waits for it
   CLOTH = 380, // from which its hung cloths are drawn,
   CHAIRS = 420, // its chairs,
   WHOLE = 20, // and those with their holes and tubes
@@ -52,7 +53,7 @@ function standCloth(parts, material, group) {
 
 // The chairs in pieces by where they stand, each whole or in few faces by how near one is.
 function standChairs(seats, { near, far }, group, frameMaterial) {
-  const shell = createPiercedSheet({ color: 0xcfcabb }),
+  const shell = createPiercedSheet({ color: 0xcfcabb, sky: UNDER_ROOF }),
     shapes = [near, far].map(({ shell: part }) => arrays(part, [['position', 3], ['normal', 3], ['uv', 2]])), // prettier-ignore
     tubes = cityMesh(near.frame, frameMaterial).geometry,
     pieces = new Map(),
@@ -122,7 +123,7 @@ export function standOdeon(world, { kit, after }) {
     sheets = standCloth(roof.sheets, cloth, group);
     const net = arrays(roof.net, [['position', 3], ['uv', 2]]); // prettier-ignore
     net.computeVertexNormals();
-    const glass = new THREE.Mesh(net, createPaneNet());
+    const glass = new THREE.Mesh(net, createPaneNet({ glass: 0xa3aaa4, solid: 0.42 }));
     glass.renderOrder = 2;
     group.add(glass);
     show = standChairs(body.seats, chair, group, kit.outside);

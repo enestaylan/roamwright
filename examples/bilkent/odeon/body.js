@@ -3,11 +3,14 @@
  * @module
  */
 import { netChair } from 'roamwright/geometry/props/net-chair.js';
+import { roofed } from 'roamwright/geometry/builder/roofed-faces.js';
 import { AT, rows } from './figures.js';
 import { buildForecourt } from './forecourt.js';
 import { buildBooths, buildFoyer, buildStage, buildTowers, buildWings } from './house.js';
 import { createMason } from './mason.js';
 import { buildCloth, buildStays, buildSteel, glassNet } from './roof.js';
+
+const ROOFED = 0.42; // the share of the sky that is left under the stretched skin
 
 /**
  * All of it that is stone, steel and wood.
@@ -18,13 +21,15 @@ import { buildCloth, buildStays, buildSteel, glassNet } from './roof.js';
 export function odeonBody() {
   const mason = createMason(),
     theatre = rows();
-  theatre.build(mason.faces);
+  roofed(mason.faces, ROOFED, () => {
+    theatre.build(mason.faces);
+    buildStage(mason);
+    buildBooths(mason, theatre);
+  });
   mason.solids.push(...theatre.solids);
-  buildStage(mason);
   buildTowers(mason);
   buildFoyer(mason);
   buildWings(mason);
-  buildBooths(mason, theatre);
   const basins = buildForecourt(mason);
   buildSteel(mason);
   buildStays(mason);

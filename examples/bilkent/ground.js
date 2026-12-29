@@ -17,7 +17,7 @@ import { LAND, countryAreas, isBeyond } from './country.js';
 import { BEDS, LAWNS, PATHS, POINTS, WALLS, WOODS } from './data/map.js';
 import { LEVELS, PRECINCT, bareLand, gradeCampus } from './levels.js';
 import { FAR_ROADS, ROUND_ROADS, courts, lakes, roadSheet } from './outskirts.js';
-import { FOOTPRINT, landUnder } from './odeon/figures.js';
+import { FOOTPRINT, SHELF, landUnder, shelfAt } from './odeon/figures.js';
 import { KERB, onRoads } from './roads.js';
 import { PANELS, squareAreas, squareBasins } from './square.js';
 import { thingsInPaving } from './things.js';
@@ -179,7 +179,8 @@ export function campusGround(plans) {
       ...landingsOf(flights, { cell: CELL, blend: 5 }),
       ...fixed,
       ...open.grades,
-      { points: FOOTPRINT, y: landUnder, blend: 7, firm: true },
+      { points: SHELF, y: shelfAt, blend: 26 },
+      { points: FOOTPRINT, y: landUnder, blend: 1.5, firm: true },
     ],
     laid = heldHeights(workedHeights({ heightAt: bareLand, grades, cell: CELL }), CELL),
     slabs = landingSlabs(flights, { heightAt: laid }).map(slab => ({
