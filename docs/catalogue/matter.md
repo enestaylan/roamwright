@@ -142,6 +142,19 @@ const frame = { x0: 0, z0: 0, spacing: 4, stride: 65 },
 
 **Gives back:** At each occupied cell, from the nearest tread: its level and how far the cell takes it; its cut or fill and how far the cell takes that; and how far the cell is a worn foot trail's (0 a graded shelf's).
 
+## A glass curtain on cables, a shingled glass roof, a net with panes in it
+
+`createPaneNet` of `rendering/materials/pane-net.js`. A net of cables that carries small square panes, each hung a little askew over the next like a shingle: a glass curtain over a stage, a conservatory's roof, a screen against rain. One sees through it, each pane mirrors the sky its own way, and far off its lines grow even. It reads the geometry's `uv` as metres.
+
+```js
+import * as THREE from 'three';
+import { createPaneNet } from 'roamwright/rendering/materials/pane-net.js';
+
+const curtain = new THREE.Mesh(new THREE.PlaneGeometry(20, 8), createPaneNet({ pane: 0.75, scene })); // its uv scaled to metres by its maker
+```
+
+**Gives back:** Transparent, seen from both sides; it writes no depth. **Shown by:** [bilkent/odeon/stand.js](../../examples/bilkent/odeon/stand.js).
+
 ## A ground's material built up in layers of your own GLSL
 
 `createLandMaterial` of `rendering/land/land-material.js`. A land's ground material: one standard material whose program a world builds up in layers, each laid in at a named hook of Three's shaders, so the ground reads the maps its sheets were baked into (`geometry/land/land.js`) and draws a world's own covers, rock, towns and weather. The engine assembles the program; every layer's GLSL and every uniform is the world's.
@@ -399,6 +412,8 @@ import { layTube, roundLine } from 'roamwright/geometry/builder/city-tube.js';
 const faces = new CityFaces().use(SURFACE.wood, [0.4, 0.2, 0.1]);
 layTube(faces, roundLine([[0, 0.9, 0], [3, 2.4, 0], [3, 2.4, 0.4], [6, 3.9, 0.4]], 0.15), 0.024);
 ```
+
+**Shown by:** [bilkent/odeon/roof.js](../../examples/bilkent/odeon/roof.js).
 
 ## A rutted cart track or a foot trail over the ground
 
@@ -1118,6 +1133,19 @@ groundAt(1, 12); // 1.2, on the planks
 
 **Gives back:** The higher of the ground and what floor lies there. **Shown by:** [istanbul-1580/quay.js](../../examples/istanbul-1580/quay.js).
 
+## Perforated metal, wire net or a fine grille one can see through
+
+`createPiercedSheet` of `rendering/materials/pierced-sheet.js`. Sheet metal with round holes punched in rows, seen through close by and grown even with distance: a stand's seats, a balustrade, a screen before a machine. It reads the geometry's `uv` as metres.
+
+```js
+import * as THREE from 'three';
+import { createPiercedSheet } from 'roamwright/rendering/materials/pierced-sheet.js';
+
+const plate = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), createPiercedSheet({ color: 0xe8e6de, hole: 0.008, pitch: 0.012 }));
+```
+
+**Gives back:** Seen from both sides. **Shown by:** [bilkent/odeon/stand.js](../../examples/bilkent/odeon/stand.js).
+
 ## Put a printed map's coast, roads and mountains into a land's metres
 
 `createMapWindow` of `math/plane/map-window.js`. A window of a map, laid out as a square of ground: what turns the map's own units into that land's metres, so that a coast, a road or a mountain is written down as it is read off the map. North is -z, and up on the map.
@@ -1347,7 +1375,7 @@ import { box, createUnitShapes } from 'roamwright/geometry/builder/primitives.js
 const { box, cyl } = createUnitShapes(); // each one metre across, to be stretched
 ```
 
-**Gives back:** The shapes by name. `rock` is one stone of a family: a builder and the instanced placers lay, at each place, the one that belongs there. **Shown by:** [camps-and-villages.js](../../examples/camps-and-villages.js), [camps-longhouse.js](../../examples/camps-longhouse.js).
+**Gives back:** The shapes by name. `rock` is one stone of a family: a builder and the instanced placers lay, at each place, the one that belongs there. **Shown by:** [bilkent/odeon/house.js](../../examples/bilkent/odeon/house.js), [bilkent/odeon/mason.js](../../examples/bilkent/odeon/mason.js).
 
 ## The faces of a town of today as a mesh of their own
 
@@ -1364,7 +1392,7 @@ buildFitting(faces, { kind: 'bench', x: 0, y: 0, z: 0, yaw: 0, pick: 0.4 });
 scene.add(cityMesh(faces, createCityMaterial(cityUniforms())));
 ```
 
-**Gives back:** The mesh. **Shown by:** [bilkent/world.js](../../examples/bilkent/world.js), [istanbul-1580/world.js](../../examples/istanbul-1580/world.js).
+**Gives back:** The mesh. **Shown by:** [bilkent/odeon/stand.js](../../examples/bilkent/odeon/stand.js), [bilkent/world.js](../../examples/bilkent/world.js).
 
 ## The faces of one building out of a kit that holds a whole street
 

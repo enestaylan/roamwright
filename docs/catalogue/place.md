@@ -553,6 +553,20 @@ import { createLand } from 'roamwright/geometry/land/land.js';
 const land = createLand({ point: (sheet, k, x, z) => (sheet.heights[k] = 10 + 6 * Math.sin(x / 120) * Math.cos(z / 90)) });
 ```
 
+## A large round fountain before a public building, with a bowl that runs over
+
+`bowlFountain` of `geometry/towns/bowl-fountain.js`. A round fountain in steps: a low ring of polished stone one may sit on, water in it, and out of that a sloping drum with a full bowl on top, which runs over; spouts sit round the drum and a jet stands in the bowl. Worker-safe.
+
+```js
+import { CityFaces } from 'roamwright/geometry/builder/city-surface.js';
+import { bowlFountain } from 'roamwright/geometry/towns/bowl-fountain.js';
+
+const faces = new CityFaces(),
+  { basins, solids } = bowlFountain(faces, { at: [0, 0, 0], radius: 5 }); // `basins` for `createBasinWater`
+```
+
+**Gives back:** The sheets of water and the jet, as `createBasinWater` takes them, and what bars the way. **Shown by:** [bilkent/odeon/forecourt.js](../../examples/bilkent/odeon/forecourt.js).
+
 ## A leaking dam, a failing dyke or spouts, moving and with their spray
 
 `createWaterJets` of `rendering/water/water-jets.js`. Jets of water out of a wall (`geometry/land/water-jet.js` says how each is thrown), with the mist where they strike, drawn in the materials of falling water, all of them in two draws.
@@ -669,7 +683,7 @@ plantBed(outline, { layers: PLANTINGS.border }); // flowers behind a clipped edg
 plantBed(outline, { layers: [{ names: ['reed', 'rush'], every: 0.4, to: 1.2 }] }); // reeds round a pond's rim
 ```
 
-**Gives back:** One for each layer: its plants, `[x, y, z, size, turn, shade]`, `shade` a linear colour where the layer has a `leaf`. **Shown by:** [istanbul-today/garden.js](../../examples/istanbul-today/garden.js).
+**Gives back:** One for each layer: its plants, `[x, y, z, size, turn, shade]`, `shade` a linear colour where the layer has a `leaf`. **Shown by:** [bilkent/odeon/stand.js](../../examples/bilkent/odeon/stand.js), [istanbul-today/garden.js](../../examples/istanbul-today/garden.js).
 
 ## A port in a cleft of a cliff, or the sea cliff a whole town stands on
 
@@ -1447,6 +1461,22 @@ await createWorld({
 ```
 
 **Gives back:** What `createWorldLand` gives, and `solids`, the steps' rails for `spaces.addSolids`; `strikes`, where the fountains fall, for their sound; `pools`, its basins as `basinArea` gives them, for `createBasinMirror`; `bareAt` and `map.ground` sample the surface without raised rims for the relief and plants; `farther` when what `round.later` puts off lies too. **Shown by:** [bilkent/building.js](../../examples/bilkent/building.js), [bilkent/world.js](../../examples/bilkent/world.js).
+
+## An amphitheatre, an odeon, a Greek or Roman theatre, a stand of rows in the round before a stage
+
+`roundTheatre` of `geometry/towns/round-theatre.js`. An open-air theatre in the round: banks of stone rows that rise from a floor about half a circle or more, cut by stairs, with walks between the banks, a parapet along them and a roofed gallery round the top. It gives the faces, what bears and bars a walker, and where each seat stands. Worker-safe.
+
+```js
+import { CityFaces } from 'roamwright/geometry/builder/city-surface.js';
+import { roundTheatre } from 'roamwright/geometry/towns/round-theatre.js';
+
+const theatre = roundTheatre({ radius: 6, banks: [{ rows: 8, deep: 0.8, high: 0.4 }], stairs: [-0.6, 0.6] }), // a small Greek one
+  faces = new CityFaces();
+theatre.build(faces);
+theatre.seats[0]; // { x, y, z, yaw }: where one sits, looking at the middle
+```
+
+**Gives back:** `rows` from the lowest up, `y` what one stands on; `top` where the highest thing ends outward and the level there; `solids` for `createPrismField`. **Shown by:** [bilkent/odeon/figures.js](../../examples/bilkent/odeon/figures.js).
 
 ## An army or a herd of great beasts, hundreds of them
 
@@ -3416,7 +3446,7 @@ const pool = basinArea({ points: roundOutline(0, 0, 5), y: 0, jets: [{ x: 0, z: 
 water.update(1 / 60); // each frame, the seconds since the last
 ```
 
-**Gives back:** `strikes`: where the jets fall in, for a sound there; `setJets` turns the fountain off and on. **Ends:** `dispose()`.
+**Gives back:** `strikes`: where the jets fall in, for a sound there; `setJets` turns the fountain off and on. **Ends:** `dispose()`. **Shown by:** [bilkent/odeon/stand.js](../../examples/bilkent/odeon/stand.js).
 
 ## The white water of a fountain, a hydrant or a burst main, as drops that fly and fall back
 

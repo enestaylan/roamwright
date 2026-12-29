@@ -649,7 +649,7 @@ const takeAway = spaces.addOverhead(field); // walkers
 spaces.solids.add(field); // flyers
 ```
 
-**Gives back:** `ground` and `push` as `spaces.addOverhead` takes them, `clear` whether a walker has room at a point; the rest a solid for `createKeepOut`.
+**Gives back:** `ground` and `push` as `spaces.addOverhead` takes them, `clear` whether a walker has room at a point; the rest a solid for `createKeepOut`. **Shown by:** [bilkent/odeon/stand.js](../../examples/bilkent/odeon/stand.js).
 
 ## A building of several storeys whose rooms one walks into, out of a plan as data
 
@@ -955,6 +955,19 @@ chains.bind(0, 3, 0.7, 2, { round: 0.14, tilt: 0.45 });
 ```
 
 **Gives back:** `bind(i, x, y, z, collar)` lays the chain `i` to a place in `parent`'s space, its ring there turned by `collar`: `{ round, yaw, tilt }`, times a link's size and radians. `free(i)` leaves of it only what runs on behind its hold. **Ends:** `dispose()`.
+
+## A chair of wire net or pierced steel, hundreds of light seats in the rows of a stand, a garden chair
+
+`netChair` of `geometry/props/net-chair.js`. The light chair of an open-air stand: a shell of pierced sheet or wire net, bent in one piece from the lip of the seat to the top of its back, on a frame of thin tube. Side by side they make the scalloped rows of a theatre. Worker-safe.
+
+```js
+import { netChair } from 'roamwright/geometry/props/net-chair.js';
+
+const { shell, frame } = netChair({ wide: 0.5 }); // arrays for a geometry each: `position`, `normal`, `uv` in metres, `index`
+const far = netChair({ detail: 0 }); // a few faces, for the rows across the round
+```
+
+**Gives back:** `shell` one sheet to be drawn from both sides; `frame` its tubes as faces of four corners, none far off. **Shown by:** [bilkent/odeon/body.js](../../examples/bilkent/odeon/body.js).
 
 ## A chair, a stool or a table of bent steel tube, with a moulded shell, an arm to write on or a coated top
 
@@ -2409,6 +2422,20 @@ seamedCone(into, { at: floor.at, wide: 8, rise: 7, dormers: [{ up: 1.2, count: 4
 stairAround(into, { round: 9, high: 3, from: 1.2, to: 0 }); // up to a door in its front
 ```
 
+## A garden wall with a gate, a screen of stone with square openings, a loggia's back wall
+
+`thickWall` of `geometry/premises/thick-wall.js`. A wall that stands free with holes one sees through and doors one goes through: both its faces, its top, its ends and the sides of its holes, and what of it bars the way. Worker-safe.
+
+```js
+import { CityFaces, SURFACE } from 'roamwright/geometry/builder/city-surface.js';
+import { thickWall } from 'roamwright/geometry/premises/thick-wall.js';
+
+const faces = new CityFaces().use(SURFACE.stone, [0.6, 0.55, 0.45], 0.4),
+  solids = thickWall(faces, { from: [0, 0], to: [12, 0], up: [0, 6], thick: 0.6, holes: [{ u0: 2, u1: 4, v0: 0, v1: 2.4 }, { u0: 6, u1: 7.5, v0: 3, v1: 4.2 }] });
+```
+
+**Gives back:** For `createPrismField`. **Shown by:** [bilkent/odeon/mason.js](../../examples/bilkent/odeon/mason.js).
+
 ## A gargoyle or a stone beast on a pillar; a statue of a robed figure; what is left of a fallen colossus; masks carved up a doorway; a coiled serpent carved on a wall; the arms and horns of a great idol; beasts carved round a door
 
 `grotesque` of `geometry/towns/carved-parts.js`. Carved stone on a front or in a square: a grotesque crouching on a capital or a gatepost, masks between curled leaves in a column of blocks, a worm or a serpent coiled in relief, a standing figure in a long robe, the feet of a colossus that is gone, a limb or a horn along a line of its own, and any shape a world has, a beast or a flower, as a border round a door. Worker-safe.
@@ -3357,6 +3384,20 @@ turningLathe(into, { wide: 2.4, metal: 0x4f6b5a }); // a long one, green
 uprightMill(into, { high: 1.9, table: 1.1 });
 postGrinder(into);
 ```
+
+## A lattice girder, a truss, a steel arch over a stage or a stand, a lattice mast, a beam for stage lamps
+
+`archLine` of `geometry/towns/lattice-truss.js`. A lattice of steel tubes along any line: two chords or three, laced to one another from bay to bay. Straight it is a beam that lamps hang from, bent an arch over a hall, upright a mast. Worker-safe.
+
+```js
+import { CityFaces } from 'roamwright/geometry/builder/city-surface.js';
+import { archLine, layTruss } from 'roamwright/geometry/towns/lattice-truss.js';
+
+const faces = new CityFaces();
+layTruss(faces, { line: archLine({ from: [-20, 0, 0], to: [20, 0, 0], rise: 9 }), wide: 1.6, deep: 1.8, bay: 2 });
+```
+
+**Gives back:** `parts + 1` points. **Shown by:** [bilkent/odeon/roof.js](../../examples/bilkent/odeon/roof.js).
 
 ## A lean-to or a porch roofed with thatch, reeds or palm leaves
 
@@ -5569,6 +5610,20 @@ wall(0.5, 3); // the height there with the rolled face over it
 
 **Gives back:** Its height with the wall's rolled face over it.
 
+## A sound shell, a canopy of wood over a stage or a bandstand, a ceiling in stepped rings with lamps
+
+`acousticCanopy` of `geometry/towns/acoustic-canopy.js`. The bowl that hangs over an open stage and throws the sound back to the rows: rings of boards one under the other, stepping down and back to the stage's opening, with lamps let into them, battens, and a broad band round its rim. Worker-safe.
+
+```js
+import { CityFaces } from 'roamwright/geometry/builder/city-surface.js';
+import { acousticCanopy } from 'roamwright/geometry/towns/acoustic-canopy.js';
+
+const faces = new CityFaces();
+acousticCanopy(faces, { at: [0, 9, 0], radius: 6 }); // its back is towards +x
+```
+
+**Gives back:** The edge of each ring from the rim's foot in, and `[x, y, z]` of each lamp. **Shown by:** [bilkent/odeon/house.js](../../examples/bilkent/odeon/house.js).
+
 ## A spider's web across a street, a gorge or a ruined tower, seen from below or from far off
 
 `buildHungWeb` of `geometry/animals/hung-web.js`. A great web hung between two high places: its rim slung from one to the other in two sagging lines, spokes to a hub that is off its middle, rings of thread that hang a little between the spokes, drops of rain on its lower rim, and by chance something wrapped up in it.
@@ -5846,6 +5901,21 @@ decks.length; // the treads, as `createDeckSurface` takes them: how high one sta
 ```
 
 **Gives back:** Triangles, three corners each: the paving with its sides, and the stones at the edges, `tone` how light each is; `decks` as `createDeckSurface` takes them. **Costs:** some 80 triangles a step of a street four metres wide
+
+## A stretched roof, a tent over a stand or a stage, sheets of cloth hung under a roof against sun and echo
+
+`ribbedRoof` of `geometry/cloth/ribbed-roof.js`. A roof of cloth over bent ribs, as over an open-air stage or a market: a skin that dips from rib to rib and is cut in a bow at its free edge, and sheets of cloth that hang under it from lines between the ribs. Built into a builder that keeps tags (`clothBuilder`), so that the sheets stir in the wind. Worker-safe.
+
+```js
+import { clothBuilder } from 'roamwright/geometry/cloth/hung-cloth.js';
+import { ribbedRoof } from 'roamwright/geometry/cloth/ribbed-roof.js';
+
+const rib = z => Array.from({ length: 9 }, (_, i) => [i * 2, 4 + Math.sin((i / 8) * Math.PI) * 3, z]);
+const cloth = clothBuilder();
+ribbedRoof(cloth, { ribs: [rib(-8), rib(0), rib(8)], sheets: { rows: 5 } });
+```
+
+**Gives back:** A place of the skin: the bay, how far from its first rib to its second and how far along them, 0 to 1; and how many sheets hang. **Shown by:** [bilkent/odeon/roof.js](../../examples/bilkent/odeon/roof.js).
 
 ## A stretcher, or somebody asleep or sick under a blanket
 
