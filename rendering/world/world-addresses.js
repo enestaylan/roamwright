@@ -4,12 +4,22 @@
  * browser's Back and Forward.
  *
  * ```js
- * const world = await createWorld({ name: 'The valley', places: [{ name: 'The old mill', x: 40, z: -12, reach: 8 }] });
- * world.addresses.list.pathOf(world.addresses.list.rows[0]); // 'location/the-old-mill'
- * world.addresses.goTo({ name: 'The old mill', x: 40, z: -12 }); // before it, just over the ground, and the bar says so
+ * const mill = { name: 'The old mill', x: 40, z: -12, reach: 8 },
+ *   spaces = createSpaces({ id: 'valley', flyable: true, ground: (x, z) => 0, bound: 400 }),
+ *   world = { spaces, visitor: { hover: ({ eye }) => console.log(eye) } }, // `createWorld` hands itself
+ *   addresses = createWorldAddresses(world, {
+ *     given: { places: [mill] },
+ *     name: 'The valley',
+ *     start: { x: 0, z: 0, look: [0, 1] },
+ *     isIn: () => true,
+ *     host: { location: { pathname: '/valley.html' } }, // the browser's window
+ *   });
+ * addresses.list.pathOf(addresses.list.rows[0]); // 'location/the-old-mill'
+ * addresses.goTo(mill); // before it, just over the ground, and the bar says so
  * ```
  *
  * @level world
+ * @need the address of every place of a `createWorld` world, and the way to a place from wherever it was asked for
  * @module
  */
 import { createPlaceStands } from '../../motion/visitor/place-stands.js';

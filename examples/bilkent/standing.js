@@ -48,8 +48,9 @@ export function standingOn({ surfaceAt, groundAt }) {
     trees = treePlaces(isOpen, SEED, clear),
     low = lowPlaces(isOpen, SEED, clear),
     solids = solidsOfRows(furnished, { heightAt: groundAt }),
-    trunks = Array.from({ length: trees.length / 5 }, (_, i) => ({ x: trees[i * 5], z: trees[i * 5 + 2], r: TRUNK })),
-    stems = new PointBuckets(trunks, 8);
+    trunks = Array.from({ length: trees.length / 5 }, (_, i) => ({ x: trees[i * 5], z: trees[i * 5 + 2], r: TRUNK }));
+  let stems = null; // sorted once somebody is led to a place
+  const stemsNow = () => (stems ??= new PointBuckets(trunks, 8));
   return {
     ...{ furnished, trees, low, solids },
     blocks: [
@@ -57,6 +58,6 @@ export function standingOn({ surfaceAt, groundAt }) {
       ...low.filter(({ kind }) => !GRASS.has(kind)).map(({ x, z }) => ({ x, z, r: BUSH })),
       ...blocksOf(solids, { heightAt: groundAt }),
     ],
-    isFree: (x, z, room) => isOutside(x, z) && !stems.some(x, z, room, stem => Math.hypot(stem.x - x, stem.z - z) < room),
+    isFree: (x, z, room) => isOutside(x, z) && !stemsNow().some(x, z, room, stem => Math.hypot(stem.x - x, stem.z - z) < room),
   };
 }

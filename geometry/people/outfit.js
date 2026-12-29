@@ -34,7 +34,7 @@ const kept = new Map();
  */
 const dressedNear = lod => lod === 0 || lod === 3;
 
-// What each point of a garment follows, by how its pattern goes.
+/** What each point of a garment follows, by how its pattern goes. */
 const FOLLOWS = {
   limbs:
     ({ fem }) =>

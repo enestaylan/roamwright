@@ -13,7 +13,10 @@ import { sheetTop, tubeFrame } from './tube-parts.js';
 
 const frame = { part: tubeFrame, tube: 0.032, splay: 0, inset: 0.04, thick: 0.02 };
 
-/** @type {Object<string, { title: string, usual?: object, recipe: object, bars?: boolean }>} By name, as `buildThing` takes them; a bed's head is to -z. */
+/**
+ * The recipes of a doctor's room and a ward, by name, as `buildThing` takes them; a bed's head is to -z.
+ * @type {Object<string, { title: string, usual?: object, recipe: object, bars?: boolean }>}
+ */
 export const SICKROOM = {
   examCouch: {
     title: 'Couch to be examined on',

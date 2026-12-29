@@ -18,7 +18,10 @@ const rowOf = ({ basins = 3, each = 0.8, deep = 0.52, high = 0.82, mirror = 1 })
     back: deep / 2,
   });
 
-/** @type {Object<string, { title: string, usual?: object, bars?: boolean, barsBy?: string | string[], takesRoom?: Function, recipe: object }>} By name, as `buildThing` takes them. */
+/**
+ * The recipes of a washroom, by name, as `buildThing` takes them.
+ * @type {Object<string, { title: string, usual?: object, bars?: boolean, barsBy?: string | string[], takesRoom?: Function, recipe: object }>}
+ */
 export const RESTROOM = {
   washbasins: { title: 'Washbasins under a mirror', takesRoom: rowOf, recipe: { row: { part: basinRow } } },
   washbasin: { title: 'Washbasin on its foot', takesRoom: told => rowOf({ basins: 1, each: 0.6, ...told }), usual: { basins: 1, each: 0.6 }, recipe: { row: { part: basinRow, stand: 'column', mirror: 0.6, single: false } } },

@@ -7,7 +7,10 @@
 import { downPipe, roofUnit, ventHood } from './facade-parts.js';
 import { wayBoard } from './telling-parts.js';
 
-/** @type {Object<string, { title: string, usual?: object, hangs?: boolean, bars?: boolean, recipe: object }>} By name, as `buildThing` takes them. */
+/**
+ * The recipes of what stands and hangs outside a house of today, by name, as `buildThing` takes them.
+ * @type {Object<string, { title: string, usual?: object, hangs?: boolean, bars?: boolean, recipe: object }>}
+ */
 export const FACADE = {
   drainpipe: {
     takesRoom: ({ wide = 0.1, high = 6, off = 0.05, reach = 0 }) => ({ wide: wide * 3.4, deep: off + wide * 2.6 + reach, high, back: 0 }),

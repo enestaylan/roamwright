@@ -59,7 +59,8 @@ test('each place of a world has the world itself at its address, found and told 
   const { pictures, site, read } = emptySite(t);
   assert.throws(() => writePlacePages({ world: WORLD, pictures, folder: site, address: ADDRESS }), /index\.webp is not there/);
   for (const name of ['index', 'mill', 'inn']) writeFileSync(path.join(pictures, `${name}.webp`), name);
-  const pages = writePlacePages({ world: WORLD, pictures, folder: site, address: ADDRESS });
+  const visits = '<script>count()</script>',
+    pages = writePlacePages({ world: WORLD, pictures, folder: site, address: ADDRESS, visits });
   assert.deepEqual(
     pages.map(({ path: at }) => at),
     ['places/', 'location/mill/', 'location/inn/', 'location/pond/', 'location/the-ferry/'],
@@ -68,6 +69,7 @@ test('each place of a world has the world itself at its address, found and told 
   writeFileSync(path.join(site, 'index.html'), openedAt(PAGE, { head: '<title>Millbrook</title><meta name="description" content="A town."><link rel="canonical" href="https://example.com/town/">', card: '<h1>Millbrook</h1>' }).replaceAll('../../', '')); // prettier-ignore
   assert.deepEqual(pageFaults(site), []);
 
+  for (const { path: at } of pages) assert.equal(read(at).split(`${visits}</head>`).length, 2, `${at} counts who comes`);
   const mill = read('location/mill');
   assert.equal(mill.match(/<title>/g).length, 1);
   assert.ok(mill.includes('<title>The mill of Millbrook</title>') && mill.includes(`rel="canonical" href="${ADDRESS}location/mill/"`));

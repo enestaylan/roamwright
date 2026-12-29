@@ -8,6 +8,7 @@
  * ```
  *
  * @level world
+ * @need one list of all that a world names, for its map, its search and its addresses
  * @module
  */
 import { lerp } from '../../math/numbers/scalar.js';

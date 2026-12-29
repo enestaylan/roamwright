@@ -71,11 +71,13 @@ function crumbs(seed = 907) {
   return height;
 }
 
-// Tileable surface textures worked out in code: masonry, plaster, roof tiles, rock, planks, foliage, ground, road, brick and ice.
-// Each maker returns fill(u, v, out): for the place (u, v) of the tile, 0 to 1 each way, it writes the texel's channels into
-// `out` as numbers from 0 to 255. The makers need nothing of the page, so a worker can fill them (fillPixels below).
-// noise: a seeded { tfbm, tnoise } of math/numbers/noise.js; hash2: a seeded hash of math/numbers/random.js. The same seeds give the same
-// textures every time.
+/**
+ * Tileable surface textures worked out in code: masonry, plaster, roof tiles, rock, planks, foliage, ground, road, brick and ice.
+ * Each maker returns fill(u, v, out): for the place (u, v) of the tile, 0 to 1 each way, it writes the texel's channels into
+ * `out` as numbers from 0 to 255. The makers need nothing of the page, so a worker can fill them (fillPixels below).
+ * noise: a seeded { tfbm, tnoise } of math/numbers/noise.js; hash2: a seeded hash of math/numbers/random.js. The same seeds give the same
+ * textures every time.
+ */
 export function createSurfaceTextures({ noise: { tfbm, tnoise }, hash2 }) {
   // Coursed ashlar: courses of uneven height, blocks of uneven length, thin joints, and each block its own tone.
   function ashlar({ seed = 611, courses = 10 } = {}) {
@@ -440,8 +442,10 @@ export function createSurfaceTextures({ noise: { tfbm, tnoise }, hash2 }) {
   };
 }
 
-// A fill's pixels, four bytes each, row by row from the fill's highest v down to its lowest. size: texels a side; make(): returns the fill(u, v, out, w); depth: for a block, its layers one after another, each
-// filled from its height w in the block. A fill that leaves the fourth channel alone gets 255 there.
+/**
+ * A fill's pixels, four bytes each, row by row from the fill's highest v down to its lowest. size: texels a side; make(): returns the fill(u, v, out, w); depth: for a block, its layers one after another, each
+ * filled from its height w in the block. A fill that leaves the fourth channel alone gets 255 there.
+ */
 export function fillPixels({ size, depth = 1, make }) {
   const fn = make(),
     layer = size * size * 4,

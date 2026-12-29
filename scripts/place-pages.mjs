@@ -143,10 +143,12 @@ export function openedAt(html, { head, card, picture = null }) {
  * @param {string} options.address Its address, with a slash at its end.
  * @param {string} [options.pictures] The folder of the pictures, for a world with an `index`: `<slug>.webp` of each place it tells of, and `index.webp`.
  * @param {object | null} [options.image=null] The picture of a place that has none, as `pageHead` takes it.
+ * @param {string} [options.visits] The script that counts who comes (`countVisits`), for the head of each page.
  * @returns {Array<{ path: string, words: unknown[] }>} The pages by their paths under the address, and what each tells, for `pageMark`.
  */
-export function writePlacePages({ world, folder, address, pictures, image = null }) {
+export function writePlacePages({ world, folder, address, pictures, image = null, visits = '' }) {
   const { places, index } = world,
+    counted = html => html.replace('</head>', () => `${visits}</head>`),
     bare = readFileSync(path.join(folder, 'index.html'), 'utf8'),
     written = [];
   for (const { title, description } of [...(index ? [index] : []), ...places.flatMap(({ page = [] }) => page)]) {
@@ -160,7 +162,7 @@ export function writePlacePages({ world, folder, address, pictures, image = null
     mkdirSync(path.join(folder, at), { recursive: true });
     writeFileSync(
       path.join(folder, at, 'index.html'),
-      openedAt(bare, { head, card, picture: index && place.page ? `../../places/${place.slug}.webp` : null }),
+      counted(openedAt(bare, { head, card, picture: index && place.page ? `../../places/${place.slug}.webp` : null })),
     );
     written.push({ path: at, words: [title, description, place.page?.text ?? place.desc ?? ''] });
   }
@@ -175,6 +177,6 @@ export function writePlacePages({ world, folder, address, pictures, image = null
     if (!existsSync(picture)) throw new Error(`${picture} is not there: node scripts/world-pictures.mjs <world> takes it`);
     copyFileSync(picture, path.join(into, `${name}.webp`));
   }
-  writeFileSync(path.join(into, 'index.html'), placesPageHtml(world, { address, box }));
+  writeFileSync(path.join(into, 'index.html'), counted(placesPageHtml(world, { address, box })));
   return [{ path: 'places/', words: [index, places.map(({ name }) => name)] }, ...written];
 }
