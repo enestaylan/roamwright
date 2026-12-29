@@ -5,7 +5,7 @@ import { readdirSync } from 'node:fs';
 import { test } from 'node:test';
 
 import { closedBody } from '../examples/bilkent/bodies.js';
-import { BUILDINGS, plans } from '../examples/bilkent/buildings.js';
+import { BUILDINGS, laidPlans, plans } from '../examples/bilkent/buildings.js';
 import { HOUSES } from '../examples/bilkent/data/houses.js';
 import { campusGround } from '../examples/bilkent/ground.js';
 import { leadsOn } from '../geometry/premises/doors-out.js';
@@ -18,7 +18,7 @@ import { readBuilding } from '../geometry/premises/building-plan.js';
 import { FOOTING } from '../geometry/premises/plan-rooms.js';
 import { insidePolygon } from '../math/plane/polygon.js';
 
-const campus = layCountry(campusGround(plans));
+const campus = layCountry(campusGround(laidPlans));
 
 test('every file of a building is on the campus, in place of a closed body', () => {
   const files = readdirSync(new URL('../examples/bilkent/buildings/', import.meta.url)).map(name => name.replace(/\.js$/, ''));
@@ -41,7 +41,7 @@ test('the square lies at nought, the terraces over it, and one stands on the gro
 });
 
 test('every road is level across, and its kerb stands in the ground on either side of it', () => {
-  const { areas, rect, cell, kerbs, roads, flights } = campusGround(plans),
+  const { areas, rect, cell, kerbs, roads, flights } = campusGround(laidPlans),
     ground = layGround({ heightAt: campus.worked, rect, areas, cell, kerbs, flights }),
     isLaid = ([x, z]) => x > rect.x0 + 2 && x < rect.x1 - 2 && z > rect.z0 + 2 && z < rect.z1 - 2,
     off = [];
@@ -125,7 +125,7 @@ test('the walls of every house reach down into the land beside them', () => {
 });
 
 test('no steps of the map run through those a house brings with it', () => {
-  const { flights } = campusGround(plans),
+  const { flights } = campusGround(laidPlans),
     middleOf = ({ from, to }) => [(from[0] + to[0]) / 2, (from[1] + to[1]) / 2];
   flights.forEach((flight, i) => {
     const [x, z] = middleOf(flight),
