@@ -14,6 +14,7 @@ import { kindsOf, toldKind } from '../../runtime/kinds/kinds.js';
 import { ARM_OUT, createBodyWalk, walkManner, walkNow } from '../walking/body-walk.js';
 import { sampleCrowdAttention } from './crowd-attention.js';
 import { turnToRegard } from './crowd-company.js';
+import { blinkOf } from './crowd-face.js';
 import { PEOPLES } from './crowd-kinds.js';
 import { BELT, CLOAK, FORE_L, FORE_R, HAND_L, HAND_R } from '../../geometry/bodies/figure-bones.js';
 import { fightPose, fightStance, readyPose, readyStance } from './crowd-guard.js';
@@ -150,7 +151,7 @@ export function createCrowdPoser({
   }
   const _world = new Float64Array(CROWD_BONES * 12),
     _now = { t: 0, own: 0, phase: 0, walking: 0, stride: 0, calling: 0 },
-    _ease = { t: 0, idle: 0, talking: false, handsFree: true, look: undefined },
+    _ease = { t: 0, idle: 0, talking: false, handsFree: true, holds: false, look: undefined },
     well = { stand: wellStand, arm: wellArm, crank: wellCrank };
   const _attnIn = {
     x: 0,
@@ -282,7 +283,7 @@ export function createCrowdPoser({
     _go.clear = Math.max(ARM_OUT, variant.clear);
     _go.beside = variant.own?.out ?? null;
     walk.go(body, _go, manner);
-    bones[11].rotation.x = -lidA * (1 - Math.max(0, 1 - Math.abs(((t + member.ph) % 4.3) - 3.8) / 0.12));
+    bones[11].rotation.x = -lidA * (1 - blinkOf(member, t));
     if (carrying) {
       const { upper, fore, hand } = body.left,
         swings = upper.rotation.x + dancing * 0.22;
@@ -295,6 +296,7 @@ export function createCrowdPoser({
       _ease.idle = idle;
       _ease.talking = focus === 'talk';
       _ease.handsFree = !carrying;
+      _ease.holds = !!holds;
       _ease.look = variant.own;
       idleLife(body, member, _ease);
     }

@@ -48,6 +48,7 @@ export const IDLE = Object.freeze({
 const HANG = null;
 /** The places in `HABITS` of hands that hang, are clasped behind or before, of folded arms and of a hand at the belt. */
 export const HABIT = Object.freeze({ hanging: 0, behind: 1, folded: 2, atBelt: 3, before: 4 });
+const WITH_BOTH = new Set([HABIT.behind, HABIT.folded, HABIT.before]); // those that take both hands: with something in the one, the other hangs
 /** The habits, by their number: for either arm its row. A body that stands out farther than a slim one has its own (habits-clear.js). */
 export const HABITS = [
   [HANG, HANG], // hands hanging at the sides
@@ -56,9 +57,9 @@ export const HABITS = [
     [0.61, -0.57, -0.05, -0.58, 0.3, 0.03, 0.04],
   ], // clasped behind the back: the back of one hand in the palm of the other
   [
-    [0.27, -1.12, 0.54, -1.62, -0.5, -0.51, 0.7],
-    [0.1, -1.07, 0.45, -1.7, -0.5, -0.44, 0.7],
-  ], // arms folded: each hand on the other arm, the right one over the left
+    [1.22, -1.32, 1.67, -1.5, -0.62, 0.13, 0.31],
+    [0.51, -1.21, 0.98, -1.92, -0.27, 0.16, 0.35],
+  ], // arms folded, both forearms along the body: the right hand on the left arm above its elbow, the left one under the right forearm
   [HANG, [0.6, -0.34, 0.5, -1.68, 0.5, 0.2, 0.17]], // a hand at the belt, elbow out
   [
     [0.52, -0.82, 0.65, -1.63, 0.55, 0.73, -0.62],
@@ -285,11 +286,12 @@ export function talkResting(body, person, t, handsFree, share = 1) {
  * @param {number} [now.rests=1] How far over onto one leg they rest, times what people do on the whole.
  * @param {boolean} now.talking Whether they are talking.
  * @param {boolean} now.handsFree Whether the hands are free (not carrying).
+ * @param {boolean} [now.holds=false] Whether one hand holds something of its own (motion/crowds/held-things.js): the other then hangs where both would be clasped or folded.
  * @param {{ laden?: boolean, habits?: (number[] | null)[][] }} [now.look] Of their look: whether something is on their back, behind which no hands are
  *   clasped, and the habits that keep clear of their body.
  */
 export function idleLife(body, person, now) {
-  const { t, idle, rests = 1, talking, handsFree } = now,
+  const { t, idle, rests = 1, talking, handsFree, holds = false } = now,
     { laden = false, habits = HABITS } = now.look ?? NOTHING;
   if (idle <= 0) return;
   const { root, chest, head, arms, legs } = body;
@@ -308,7 +310,10 @@ export function idleLife(body, person, now) {
   head.rotation.x += IDLE.nod * nod * idle;
   if (!handsFree) return;
   habitAt(t, phase, _habit);
-  if (laden) for (let i = 0; i < 2; i++) if (_habit[i] === HABIT.behind) _habit[i] = HABIT.before;
+  for (let i = 0; i < 2; i++) {
+    if (holds && WITH_BOTH.has(_habit[i])) _habit[i] = HABIT.hanging;
+    if (laden && _habit[i] === HABIT.behind) _habit[i] = HABIT.before;
+  }
   const from = habits[_habit[0] % habits.length],
     to = habits[_habit[1] % habits.length],
     k = _habit[2];
