@@ -614,7 +614,7 @@ export default {
   storeys: [
     {
       height: 3.9,
-      outline: [...ALL, [0.5, 35.2], ...WEST],
+      outline: [...ALL, [0.5305, 35.2], ...WEST], // on the line of the wall over it
       rooms: rooms(
         LOWEST,
         {
@@ -696,8 +696,8 @@ export const around = {
       thing: 'doorCanopy',
       wide: 8.4,
       deep: 2.6,
-      high: 2.9,
-      thick: 0.7,
+      high: 2.92, // its underside and its top in no plane of the house behind it
+      thick: 0.66,
       posts: 3,
       broad: 0.42,
       inset: 0.5,
@@ -711,7 +711,7 @@ export const around = {
       thing: 'doorCanopy',
       wide: 7.2,
       deep: 5,
-      high: 6.4,
+      high: 6.38, // a little under the ledge of the house
       thick: 0.9,
       posts: 1,
       broad: 0.75,
