@@ -1,6 +1,6 @@
 /**
  * How the people of a university of today are dressed: students in jeans and jerseys, some with a backpack on who are on their way, some who have put theirs down and
- * sit, and a few who teach or work there. For `wardrobeOf` or `dressedPeople` in place of the looks of a city (looks-today.js).
+ * sit, a few who teach or work there, and those in shorts and tights, worn only by a figure `dressedFor` sport. For `wardrobeOf` or `dressedPeople` in place of the looks of a city (looks-today.js).
  *
  * ```js
  * const people = { createCrowds: dressedPeople({ looks: wardrobeOf({ season: 'warm', looks: STUDENT_LOOKS }), city: 'turkish', seconds: STUDENT_SECONDS }) };
@@ -19,6 +19,7 @@ const BLACK = 0x1c1d21,
   NAVY = 0x222b3c,
   GREY = 0x7d8084,
   CHUNKY = { knee: 1.12, ankle: 1.2 },
+  SHORTS = { hem: 0.52, wide: 1.1, knee: 1.22, folds: 1.2 },
   UNDER = { hem: 0.97, sleeve: 0, wide: 1.02, hips: 1.01, deep: 0, stands: 0.006 }; // a tee under what is worn open
 
 /** The jeans, trousers and scarves among them, each one's own (`seconds` of `dressedPeople`): new denim and faded, black, grey, sand, olive. */
@@ -191,5 +192,22 @@ export const STUDENT_LOOKS = Object.freeze([
     ...{ name: 'lecturer in a scarf', ...SHE, does: ['walk', 'teach'], met: { warm: 0.2, cool: 0.5, cold: 0.6 }, hairStyle: 'lob', age: 0.55 },
     wears: [shoes('flat', BLACK), wear('trousers', BLACK), wear('jersey', DYE), wear('shoulder bag', 0x5b3b26)],
     has: [['glasses', BLACK]],
+  },
+  // in a hall or on a belt that runs
+  {
+    ...{ name: 'shorts and tee', ...HE, does: ['sport'], hairStyle: 'short', age: 0.07 },
+    wears: [shoes('sneaker', WHITE), wear('trousers', NAVY, SHORTS), wear('crew tee', DYE)],
+  },
+  {
+    ...{ name: 'black shorts', ...HE, does: ['sport'], hairStyle: 'fade', stubble: 1, age: 0.09, w: 1.03 },
+    wears: [shoes('sneaker', MAROON), wear('trousers', BLACK, SHORTS), wear('crew tee', DYE, { sleeve: 0.17 })],
+  },
+  {
+    ...{ name: 'shorts and ponytail', ...SHE, does: ['sport'], hairStyle: 'ponytail', age: 0.06 },
+    wears: [shoes('sneaker', WHITE), wear('trousers', BLACK, SHORTS), wear('crew tee', DYE)],
+  },
+  {
+    ...{ name: 'tights and high bun', ...SHE, does: ['sport'], hairStyle: 'high bun', age: 0.08 },
+    wears: [shoes('sneaker', GREY), wear('trousers', BLACK, { wide: 1.005, knee: 0.99, ankle: 0.99, folds: 0.3 }), wear('crew tee', DYE)],
   },
 ]); // prettier-ignore

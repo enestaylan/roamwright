@@ -6,10 +6,11 @@ import { STAFF_LOOKS } from 'roamwright/geometry/people/looks-staff.js';
 import { STUDENT_LOOKS, STUDENT_SECONDS } from 'roamwright/geometry/people/looks-students.js';
 import { TODAY_CUTS } from 'roamwright/geometry/people/persons-today.js';
 import { wardrobeOf } from 'roamwright/geometry/people/peoples-today.js';
-import { standHousePeople } from 'roamwright/motion/towns/house-people.js';
+import { houseMovers } from 'roamwright/motion/towns/house-movers.js';
 import { dressedPeople } from 'roamwright/rendering/world/dressed-people.js';
 import { createPlaceLife } from 'roamwright/rendering/world/place-life.js';
 import { INDOORS_HERE } from './indoors.js';
+import { SOUTH_INDOORS, USUALLY } from './indoors-south.js';
 import { HEADSCARVES, campusOutdoors } from './outdoors.js';
 import { showShuttle, startShuttle } from './shuttle.js';
 import { BEASTS, HOUSES_READ, OUTDOOR_POSTS } from './staff.js';
@@ -57,11 +58,20 @@ export const campusLife = (hour, flights) =>
 /**
  * Whoever is in one house, for the same.
  *
- * @param {string} name Its file's name. @param {object} plan Its plan, where it stands. @param {number} hour The hour the page begins at.
+ * @param {string} name Its file's name.
+ * @param {object} plan Its plan, where it stands.
+ * @param {number} hour The hour the page begins at.
+ * @param {number} [which=0] Which of a file's plans it is.
  * @returns {object | false} False where nobody is told of yet.
  */
-export const peopleOf = (name, plan, hour) =>
-  !!INDOORS_HERE[name] && {
-    ...{ clothes: CLOTHES, createCrowds: dressedPeople(CAMPUS_DRESS) },
-    movers: () => standHousePeople(plan, INDOORS_HERE[name], { hour }).map(mover => ({ ...mover, without: HEADSCARVES })),
-  };
+export function peopleOf(name, plan, hour, which = 0) {
+  const told = INDOORS_HERE[name],
+    rows = Array.isArray(told?.[0]) ? told[which] : told,
+    usual = name in SOUTH_INDOORS ? USUALLY : undefined;
+  return rows
+    ? {
+        ...{ clothes: CLOTHES, createCrowds: dressedPeople(CAMPUS_DRESS) },
+        movers: () => houseMovers({ plan, rows, usual, hour, seed: 7 }).map(mover => ({ ...mover, without: HEADSCARVES })),
+      }
+    : false;
+}

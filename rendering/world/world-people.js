@@ -18,6 +18,7 @@ import { planPeople } from '../../motion/towns/people-rows.js';
 import { planRoadWalkers } from '../../motion/towns/road-walkers.js';
 import { createBodyOrders } from '../../runtime/workers/figure-orders.js';
 import { walkerAsked } from '../people/crowd-batches.js';
+import { crowdRoomLight } from '../people/crowd-room-light.js';
 import { createHerdSkins } from '../animals/crowd-herd.js';
 import { createCrowdSystem } from '../people/crowd-system.js';
 
@@ -123,6 +124,8 @@ export function standWorldPeople({
     })),
     walkers = planRoadWalkers({ count, roads, random: mulberry32(seed * 13 + 5), doors, clearAt }),
     own = planPeople({ rows: list, random: mulberry32(seed * 17 + 3), clothes, looks: more.looks ?? createCrowds.looks, kind, kinds }),
+    moved = movers?.({ groundAt, spaces, seed, clearAt }) ?? [],
+    roomLight = moved.some(({ inRooms }) => inRooms) ? crowdRoomLight() : null, // nobody else's shaders know of it
     crowds = createCrowds({
       scene: parent,
       camera,
@@ -131,14 +134,17 @@ export function standWorldPeople({
       spaceKit: spaces,
       workers,
       ...(workers?.pooled() && { orderCrowdLook: createBodyOrders(workers).orderCrowdLook }),
+      ...(roomLight && { roomLight }),
       // (some tenths of a second's work for each kind of beast)
       ...(beasts && workers?.pooled() && { herdSkins: createHerdSkins({ run: (job, input) => workers.run(job, input) }) }),
       ...more,
       kinds: own.kinds,
     });
   const moved = movers?.({ groundAt, spaces, seed, clearAt, free }) ?? [];
-  for (const { figures, middle, reach, seen = SEEN_WITHIN, without } of moved)
+  for (const { figures, middle, reach, inRooms, seen = SEEN_WITHIN, without } of moved) {
+    if (inRooms) for (const figure of figures) figure.inRoom = true;
     crowds.addCrowd(figures, { tones: clothes, x: middle.x, z: middle.z, range: reach + seen, kind, without });
+  }
   const beastsHere = beasts?.({ groundAt, seed }) ?? [];
   if (beastsHere.length) {
     const spots = beastsHere.flatMap(({ places }) => places),
@@ -227,6 +233,10 @@ export function standWorldPeople({
     crowds,
     ready: raise(),
     whole,
+    /** Tells how bright the lamps of the rooms burn, for those of the movers who are `inRooms`. */
+    lightRooms(colour) {
+      roomLight?.value.copy(colour);
+    },
     follow(level) {
       ({ crowd: share, detail } = level);
     },

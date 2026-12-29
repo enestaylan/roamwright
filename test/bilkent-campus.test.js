@@ -54,14 +54,16 @@ test('the ground comes up to the doors of the buildings one walks into', () => {
   assert.deepEqual(off, []);
 });
 
-test('tables and chairs before the houses stand on the land', () => {
+test('tables and chairs before the houses stand on the land, or on the deck that bears them', () => {
   const off = [];
   let seen = 0;
   for (const { at, y, turn = 0, name, around } of plans)
     for (const { thing, y: over = 0, places = [] } of (around?.things ?? []).flat(3))
       for (const [u, w] of ['roundTable', 'shellChair'].includes(thing) ? places : []) {
         const [cos, sin] = [Math.cos(turn), Math.sin(turn)],
-          gap = y + over - campus.heightAt(at[0] + u * cos + w * sin, at[1] - u * sin + w * cos);
+          deck = around.decks?.find(({ outline }) => insidePolygon(outline, u, w)),
+          floor = deck ? y + (deck.y ?? 0) : campus.heightAt(at[0] + u * cos + w * sin, at[1] - u * sin + w * cos),
+          gap = y + over - floor;
         seen++;
         if (Math.abs(gap) > 0.07) off.push(`${name}: ${thing} ${u.toFixed(1)}, ${w.toFixed(1)}: ${gap.toFixed(2)}`);
       }
@@ -85,7 +87,9 @@ test('no steps of the map run through those a house brings with it', () => {
     middleOf = ({ from, to }) => [(from[0] + to[0]) / 2, (from[1] + to[1]) / 2];
   flights.forEach((flight, i) => {
     const [x, z] = middleOf(flight),
-      twin = flights.slice(i + 1).find(other => Math.hypot(middleOf(other)[0] - x, middleOf(other)[1] - z) < 1);
+      // (the narrow pieces of one round flight lie side by side, all of one height)
+      isPiece = other => other.y0 === flight.y0 && other.y1 === flight.y1 && other.widthTo !== undefined,
+      twin = flights.slice(i + 1).find(other => !isPiece(other) && Math.hypot(middleOf(other)[0] - x, middleOf(other)[1] - z) < 1);
     assert.equal(twin, undefined, `two flights at ${x.toFixed(1)}, ${z.toFixed(1)}`);
   });
 });

@@ -3,6 +3,7 @@ import test from 'node:test';
 import {
   CROWD_TINT_FLOATS,
   EITHER_GROUPS,
+  IN_ROOM,
   MIDDLE,
   NEIGHBOURS,
   OWN_AT,
@@ -12,6 +13,7 @@ import {
   crowdShift,
   ownShape,
   packColour,
+  readOwn,
   writeOwn,
 } from '../geometry/people/crowd-own.js';
 import { createHash } from '../math/numbers/random.js';
@@ -21,6 +23,10 @@ const bits = (n, at, size) => (n >> at) & ((1 << size) - 1);
 
 test("a person's own texel holds each of its numbers whole, in a 32-bit float", () => {
   const out = new Float32Array(CROWD_TINT_FLOATS);
+  const inside = new Float32Array(out.length);
+  writeOwn(inside, OWN_AT, { face: [0, 0, 0, 0, 0, 0], girth: 0, breadth: 1, hair: 0, wear: 1, inRoom: true }, [3, 2, 1], 0);
+  assert.ok(inside[OWN_AT + 3] & IN_ROOM);
+  assert.deepEqual([readOwn(inside, OWN_AT).breadth, readOwn(inside, OWN_AT).choices], [1, [3, 2, 1]]);
   writeOwn(out, OWN_AT, { face: [-1, 1, 0, 1, 0, 1], girth: 1, breadth: 1, hair: -1, wear: 1 }, [3, 2, 1], packColour(1, 0.25, 0));
   const [x, y, z, w] = out.subarray(OWN_AT);
   assert.deepEqual(

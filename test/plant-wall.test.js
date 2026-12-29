@@ -9,7 +9,7 @@ function grown(words) {
     { position, color } = builder.build().attributes,
     span = [0, 1, 2].map(axis => {
       const all = Array.from({ length: position.count }, (_, i) => position.array[i * 3 + axis]);
-      return [Math.min(...all), Math.max(...all)];
+      return [all.reduce((least, one) => Math.min(least, one)), all.reduce((most, one) => Math.max(most, one))];
     });
   return { joints, span, count: position.count, colors: color.array };
 }

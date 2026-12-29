@@ -494,6 +494,11 @@ export const runningBelt = definePart(
           C(shown),
         ),
       );
-    return { belt: standAt(own, [0, high, 0.05], wide - 0.26, long - 0.14), panel: standAt(own, [0, rail, z - 0.14], wide * 0.8) };
+    // where one runs, the face to its panel
+    return {
+      station: standAt(own, [0, high, 0.1], undefined, undefined, { turn: Math.PI }),
+      belt: standAt(own, [0, high, 0.05], wide - 0.26, long - 0.14),
+      panel: standAt(own, [0, rail, z - 0.14], wide * 0.8),
+    };
   },
 );

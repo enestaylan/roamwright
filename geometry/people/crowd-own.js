@@ -27,6 +27,9 @@ export const EITHER_GROUPS = 3;
 /** How many choices a group can have. */
 export const EITHER_CHOICES = 4;
 
+/** Added to the last number of a person's own where they are in a room, whose lamps light them (rendering/people/crowd-room-light.js). */
+export const IN_ROOM = 65536;
+
 /** The middle of a shape's six bits: the body as it was made. */
 export const MIDDLE = 31;
 
@@ -163,6 +166,7 @@ export function createDeal(hash, salt) {
  * @property {number} breadth How broad across the shoulders.
  * @property {number} hair How full the hair.
  * @property {number} wear How worn and dusty the clothes, 0..1.
+ * @property {boolean} [inRoom=false] Whether they are in a room, whose lamps light them.
  */
 
 /**
@@ -194,18 +198,19 @@ export function ownShape(hash, who, { girth = [-0.75, 0.75], wear = [0, 0.7] } =
  * @param {number[]} choices `choicesOf`.
  * @param {number} second Their second colour of cloth (`packColour`).
  */
-export function writeOwn(out, offset, { face, girth, breadth, hair, wear }, choices, second) {
+export function writeOwn(out, offset, { face, girth, breadth, hair, wear, inRoom = false }, choices, second) {
   out[offset] = packed(face[0], face[1], face[2], face[3]);
   out[offset + 1] = packed(face[4], face[5], girth, hair);
   out[offset + 2] = second;
-  out[offset + 3] = choices[0] + choices[1] * 4 + choices[2] * 16 + Math.round(wear * 15) * 64 + six(breadth) * 1024;
+  out[offset + 3] =
+    choices[0] + choices[1] * 4 + choices[2] * 16 + Math.round(wear * 15) * 64 + six(breadth) * 1024 + (inRoom ? IN_ROOM : 0);
 }
 
 /**
  * What `writeOwn` wrote into somebody's row, but for the second colour and the wear.
  * @param {ArrayLike<number>} data The pose texture's numbers.
  * @param {number} offset Where the texel begins.
- * @returns {Omit<OwnShape, 'wear'> & { choices: number[] }}
+ * @returns {Omit<OwnShape, 'wear' | 'inRoom'> & { choices: number[] }}
  */
 export function readOwn(data, offset) {
   const sixAt = (word, place) => ((word >> (place * 6)) & 63) / MIDDLE - 1,

@@ -42,12 +42,13 @@ const tucked = { hem: 0.97 },
  * @typedef {object} TodayLook
  * @property {string} name What it goes by.
  * @property {string[]} does What those who have it may be found doing: `walk`, `wait`, `phone`, `talk`, `shop`, `sit`, `cycle`, `dog` (goes out with one),
- *   `play` an instrument, `serve` or `sell` (street-trades.js).
+ *   `play` an instrument, `sport` (whoever is `dressedFor` it, as in `createCourtGame`), `serve` or `sell` (street-trades.js).
  *   Who is on the `phone` needs one among what they have; who is to `sit` can have no bag in the hand, which would stand out before them.
  * @property {object[]} wears Their clothes, the innermost first (wardrobe-today.js); the marker colour `CROWD_DYE` is each one's own.
  * @property {Array<[string, number]>} [has] What they have about them (`carried-today.js`), each with its colour.
  * @property {Record<string, number>} [met] How often such a one is met beside others, 1 if it does not say: by the city (`american`, `turkish`), the season
  *   (`warm`, `cool`, `cold`) and the quarter (`office`, `shops`, `homes`), multiplied.
+ * @property {boolean} [onlyOutside] Nobody who is in a room (`inRooms` of a world's movers) is dressed so.
  * @property {number} [skin] The colour of all of their skin, 0xrrggbb, in place of their people's: somebody painted from head to foot.
  * @property {[number, number]} [ageRange] Youngest and oldest of the other wearers of this look, on the same scale as `age` (0 at 18, 1 at 80).
  * @property {boolean} [fem] A woman; `child`, `hairStyle`, `beard`, `age`, `w`, `h`, `belly` and `waist` as any figure's look has them.

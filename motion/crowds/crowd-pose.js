@@ -44,6 +44,7 @@ import { poseMoreArms } from './crowd-more-arms.js';
 import { AT_REST } from '../people/pastimes.js';
 import { settlePose } from '../people/settling-down.js';
 import { layThing, passTime } from './crowd-pastimes.js';
+import { playPose } from './crowd-play-pose.js';
 import { foldSkirt } from '../people/seated-skirt.js';
 import { beckonPose, cyclePose, phonePose, snapPose } from './crowd-today-poses.js';
 
@@ -60,7 +61,7 @@ const VARIETY = { arms: 0.2, sway: 0.3, hips: 0.25, lift: 0.15, narrow: 0.3, elb
 const OWN = new Set([...AT_REST, 'walk', 'talk', 'wait', 'sell', 'buy', 'well', 'crank', 'kneel', 'ride', 'cycle', 'phone', 'snap', 'beckon', 'hang', 'writhe', 'fight', 'ready', 'guidePlough', 'pullPlough', 'driveWagon', 'play', 'serve']); // prettier-ignore
 const _rest = { t: 0, own: 0, rest: 0, shift: 0, perch: 0, table: false, skirt: false, at: null, share: 1 };
 const _told = { t: 0, own: 0, rest: 0, shift: 0, pace: 1, reach: 1, weight: 0 };
-const CLOAK_BACK = { sit: 0.5, kneels: 0.75, ground: 0.9, cross: 0.6, lie: 0.05, prone: 0.05, lean: 0.05 }; // radians a cloak lies back over what its wearer is on
+const CLOAK_BACK = { sit: 0.5, kneels: 0.75, ground: 0.9, cross: 0.6, lie: 0.05, prone: 0.05, lean: 0.05, stretch: 0.6 }; // radians a cloak lies back over what its wearer is on
 
 // how far hanging hair is blown back and to a side for each metre a second of wind, and in a gust, radians, as a figure's is (figure-sway.js); a cloak,
 // which is heavier, times so much; and the most of either
@@ -353,6 +354,7 @@ export function createCrowdPoser({
     else if (focus !== 'talk' && idle > 0 && variant.look?.phone) phonePose(body, t, member.ph, !carrying, idle);
     if (focus === 'snap') snapPose(body, t, member.ph, -(member.gaze?.pitch ?? 0), member.manner);
     else if (focus === 'beckon') beckonPose(body, t, member.ph);
+    if (member.play) playPose(body, member.play, 0.02 * rest);
     if (holds) {
       _now.t = t;
       _now.own = member.ph;

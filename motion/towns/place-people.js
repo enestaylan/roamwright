@@ -182,8 +182,8 @@ export function createPlacePeople({
     isDry = ({ told }) => !isWet || told.roofed;
   function stayFor(party) {
     const isFor = place => {
-      const { spots, rest = 'sit' } = place.told;
-      return place !== party.at && !place.taken && spots.length >= party.size && spots.length <= party.size + 2 && isDry(place) && (party.settles || STANDING.has(rest)) && (rest !== 'talk' || party.size > 1);
+      const { spots, rest = 'sit', dressedFor = party.dressedFor } = place.told;
+      return place !== party.at && !place.taken && dressedFor === party.dressedFor && spots.length >= party.size && spots.length <= party.size + 2 && isDry(place) && (party.settles || STANDING.has(rest)) && (rest !== 'talk' || party.size > 1);
     }; // prettier-ignore
     return drawn(stayPlaces, isFor);
   }
@@ -475,6 +475,7 @@ export function createPlacePeople({
   function rise(party, rest, dt) {
     let all = true;
     for (const member of party.members) {
+      if (figures[member.n].play) figures[member.n].play = null;
       if (member.settled <= 0 || STANDING.has(rest)) continue;
       all = now >= member.until && getUp(member, rest, dt) && all;
     }

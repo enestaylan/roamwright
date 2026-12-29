@@ -490,7 +490,7 @@ const uniforms = cityUniforms();
 laySlopingStreets(uniforms, { heightAt: (x, z) => 12 + x * 0.05, x: -200, z: -200, width: 400, depth: 400 });
 ```
 
-**Shown by:** [istanbul-today/world.js](../../examples/istanbul-today/world.js).
+**Shown by:** [bilkent/world.js](../../examples/bilkent/world.js), [istanbul-today/world.js](../../examples/istanbul-today/world.js).
 
 ## A town seen from far off, from a handful of numbers
 
