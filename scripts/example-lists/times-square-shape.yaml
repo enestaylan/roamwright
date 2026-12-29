@@ -3,4 +3,4 @@
 # `--lower` takes in what has fallen, `--moved <old> <new>...` a module that was renamed or split.
 actors.js: code 17
 towers.js: code 19
-world.js: shapes 1, code 32
+world.js: code 12
