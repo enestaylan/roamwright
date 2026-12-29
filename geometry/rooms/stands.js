@@ -12,9 +12,7 @@
  * @need where shoppers stand before shelves, where a seller stands behind a counter, where a line forms at a till
  * @module
  */
-import { Matrix4, Vector3 } from 'three';
-import { kindOf } from '../../runtime/kinds/kinds.js';
-import { THINGS } from '../props/thing-kinds.js';
+import { Vector3 } from 'three';
 
 const OFF = 0.5, // metres from a thing's face to the middle of whoever stands before it
   APART = 0.85, // from one to the next
@@ -67,27 +65,3 @@ export function standsOf(rows, { thing, bulk: { low, high }, at }) {
     });
   });
 }
-
-/**
- * Who works at the things of a room, as posts of `createPosts` and of a house's `staff` (motion/towns/house-people.js): behind each counter and at each till. Nothing is built for it, so a page may ask as it opens.
- *
- * @param {readonly { thing: string, places?: number[][], unmanned?: boolean }[]} things The rows of a room's `things`, each with its `places`, `[x, z, yaw]`; `unmanned` where nobody serves and nobody waits: a till that is shut.
- * @param {{ list?: object, looks?: Record<string, string>, more?: object }} [o] The world's own list of things; `looks`, another look by the name of a thing, `{ meatCounter: 'cook' }`; and what each post is told besides, its `hours`.
- * @returns {{ look: string, spots: number[][], at: Record<string, number> }[]} In the frame the things are told in.
- */
-export function staffOf(things, { list, looks = {}, more } = {}) {
-  return things.flatMap(({ thing, places = [], unmanned, ...told }) => {
-    const { stands: rows = [], takesRoom, usual } = kindOf('thing', thing, { builtIn: THINGS, list }),
-      own = rows.filter(({ staff }) => staff);
-    if (!own.length || unmanned) return [];
-    const { wide, deep, back } = takesRoom({ ...usual, ...told }),
-      bulk = { low: { x: -wide / 2, z: -back }, high: { x: wide / 2, z: deep - back } };
-    return places.flatMap(([x, z, yaw = 0]) =>
-      standsOf(own, { thing, bulk, at: placed.makeRotationY(yaw).setPosition(x, 0, z) }).map(stand => {
-        const { rest = 0, ...at } = stand.does;
-        return { look: looks[thing] ?? stand.staff, spots: [[stand.x, stand.z, stand.yaw]], at: { ...at, '': rest }, ...more };
-      }),
-    );
-  });
-}
-const placed = new Matrix4();

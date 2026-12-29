@@ -15,6 +15,7 @@
  * @module
  */
 import { readBuilding } from '../../geometry/premises/building-plan.js';
+import { createPosts } from './at-posts.js';
 import { createLatePeople } from './late-people.js';
 import { indoorsOf, peopleIndoors, readIndoors } from './people-indoors.js';
 import { createPlacePeople } from './place-people.js';
@@ -33,7 +34,7 @@ export const HOUSE_SEEN = 45;
  * @property {number} most How many are in it at most.
  * @property {[number, number]} middle The middle of the rooms they are in, `[x, z]` of the plan. @property {number} reach How far those go from there, metres.
  * @property {object[]} rows Who is in it (`peopleIndoors`).
- * @property {object[]} [staff] Who works behind its counters: posts of `createPosts` whose `spots` are `[x, z]` of the plan, with one `yaw` for all of them, or each `[x, z, yaw]`, in the plan too (`staffOf`, geometry/rooms/stands.js, finds those of its counters and tills), and the `storey` they are on (0).
+ * @property {object[]} [staff] Who works behind its counters: posts of `createPosts` whose `spots` are `[x, z]` of the plan, with one `yaw` for all of them, or each `[x, z, yaw]`, in the plan too, and the `storey` they are on (0).
  */
 
 /**
@@ -95,7 +96,10 @@ export function housePosts(houses) {
  *
  * @param {object} plan Its plan. @param {object[]} rows Who is in it (`peopleIndoors`).
  * @param {{ hour?: number, seed?: number }} [options]
- * @returns {object[]} `movers` of a world's people, one for each storey.
+ * @returns {object[]} `movers` of a world's people: for each storey those who come and go, and those who work at its counters and tills.
  */
 export const standHousePeople = (plan, rows, { hour = 12, seed = 7 } = {}) =>
-  peopleIndoors(readBuilding(plan), rows, { seed }).map(({ seen, ...options }) => ({ ...createPlacePeople({ ...options, hour }), seen }));
+  peopleIndoors(readBuilding(plan), rows, { seed }).flatMap(({ seen, posts, ...options }) => [
+    { ...createPlacePeople({ ...options, hour }), seen },
+    ...(posts.length ? [{ ...createPosts({ posts, heightAt: options.heightAt, hour, seed }), seen }] : []),
+  ]);

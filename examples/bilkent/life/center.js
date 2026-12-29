@@ -41,7 +41,7 @@ export const CENTER = [
 ];
 
 const DAY = [[9.4, 0], [9.6, 1], [22.2, 1], [22.4, 0]]; // prettier-ignore
-/** Those behind the counters and at the tills of the market, and behind those of the food hall. */
+/** Who works there beside those at the counters and tills: behind the counters of the food hall, guards, a cleaner, who fills the shelves. */
 export const CENTER_STAFF = [
   ...marketStaff,
   ...[0, 1, 2, 3, 4, 5].map(i => ({ look: i % 2 ? 'server' : 'cook', spots: [[4.6, 78 + (i + 0.35) * (32 / 6), Math.PI / 2], [4.6, 78 + (i + 0.6) * (32 / 6), Math.PI / 2]], at: { serve: 5, '': 2 } })), // prettier-ignore

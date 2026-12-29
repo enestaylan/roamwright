@@ -1848,4 +1848,4 @@ const spots = standsOf([{ side: 'front', does: { choose: 1 } }], { thing: 'longS
 spots.length; // 7, each `{ thing, x, y, z, yaw, does, side }`, looking at the shelves
 ```
 
-**Gives back:** `{ thing, x, y, z, yaw, side, reach, does, staff, line, through }`: `yaw` the way they look, `reach` how many metres the thing goes on to their right and to their left, `line` and `through` as `[x, z]` points, the first of a line where one is served. **Shown by:** [bilkent/center/market.js](../../examples/bilkent/center/market.js).
+**Gives back:** `{ thing, x, y, z, yaw, side, reach, does, staff, line, through }`: `yaw` the way they look, `reach` how many metres the thing goes on to their right and to their left, `line` and `through` as `[x, z]` points, the first of a line where one is served.

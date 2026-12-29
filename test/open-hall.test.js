@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import { readBuilding } from '../geometry/premises/building-plan.js';
 import { openHall } from '../geometry/premises/open-hall.js';
 import { shopArcade } from '../geometry/premises/shop-arcade.js';
-import { staffOf } from '../geometry/rooms/stands.js';
+import { peopleIndoors } from '../motion/towns/people-indoors.js';
 
 const outlineOf = (wide, long) => [[0, 0], [0, long], [wide, long], [wide, 0]]; // prettier-ignore
 const shelves = places => ({ thing: 'longShelves', wide: 4, places });
@@ -45,10 +45,21 @@ test('it says what it cannot do', () => {
   assert.throws(() => openHall({ name: 'hall', things: [{ thing: 'table' }] }), /needs its `places`/);
 });
 
-test('nobody is posted at a counter that is told so', () => {
-  const till = (x, more) => ({ thing: 'checkout', places: [[x, 5, 0]], ...more });
-  assert.equal(staffOf([till(2), till(6), till(9)]).length, 3);
-  assert.equal(staffOf([till(2), till(6, { unmanned: true }), till(9)]).length, 2);
+test('nobody works or waits at a till that is told so, nor in a room that keeps itself', () => {
+  const till = (x, more) => ({ thing: 'checkout', places: [[x, 5, 0]], ...more }),
+    at = (things, row) => {
+      const rooms = { name: 'shop', things, doors: [{ at: [0, 9] }] },
+        building = readBuilding({ name: 'Shop', outline: outlineOf(14, 12), storeys: [{ height: 4, rooms }] });
+      return peopleIndoors(building, [{ room: 'shop', does: 'shop', ...row }])[0];
+    };
+  for (const [middle, row, many, lines] of [
+    [{}, {}, 3, 3],
+    [{ unmanned: true }, {}, 2, 2],
+    [{}, { staff: false }, 0, 3],
+  ]) {
+    const { posts, queues } = at([till(2.5), till(7, middle), till(11.5)], row);
+    assert.deepEqual([posts.length, queues.length], [many, lines]);
+  }
 });
 
 test('the rows of an arcade stand in a cut of one’s own, and two of them in one storey share no name', () => {

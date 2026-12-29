@@ -118,7 +118,7 @@ export const MARKET = {
     title: 'Fish on ice',
     stands: [
       { side: 'front', does: WAITS },
-      { side: 'back', apart: 9, staff: 'server', does: SERVES },
+      { side: 'back', apart: 9, staff: 'butcher', does: SERVES },
     ],
     takesRoom: runOf({ wide: 2.4, deep: 1.05, high: 0.86 }),
     usual: { wide: 2.4, deep: 1.05, high: 0.86 },
@@ -157,7 +157,7 @@ export const MARKET = {
     title: 'Counter of meat',
     stands: [
       { side: 'front', does: WAITS },
-      { side: 'back', apart: 9, staff: 'server', does: SERVES },
+      { side: 'back', apart: 9, staff: 'butcher', does: SERVES },
     ],
     takesRoom: runOf({ wide: 2.4, deep: 0.95, high: 0.92 }),
     usual: { wide: 2.4, deep: 0.95, high: 0.92 },

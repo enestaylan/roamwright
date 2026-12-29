@@ -6,7 +6,6 @@
  */
 import { marketAisles, tillLine } from 'roamwright/geometry/premises/market-aisles.js';
 import { openHall } from 'roamwright/geometry/premises/open-hall.js';
-import { staffOf } from 'roamwright/geometry/rooms/stands.js';
 import { AISLES, COLD, FRESH, FRUIT, PILED, TICKETS, WARES } from './goods.js';
 
 const EAST = Math.PI / 2, // the way a thing looks
@@ -139,10 +138,8 @@ export const market = openHall({
   column: { wide: 0.5, colour: 0xd9dad6 },
 });
 
-/** Who keeps its counters and tills, `[x, z]` in the plan. */
+/** Who fills its shelves; those at the counters and tills come with these. */
 export const marketStaff = [
-  ...staffOf(THINGS, { looks: { meatCounter: 'butcher', fishCounter: 'butcher' } }),
-  // who fills the shelves, by the number of the shelf
   ...[
     [7, 25],
     [2, 36],

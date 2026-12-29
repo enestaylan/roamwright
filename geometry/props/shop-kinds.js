@@ -69,7 +69,10 @@ export const SHOP = {
   },
   shopCounter: {
     title: 'Counter to pay at',
-    stands: [{ side: 'front', apart: 1.1, does: { rest: 5, phone: 0.5 } }],
+    stands: [
+      { side: 'front', apart: 1.1, does: { rest: 5, phone: 0.5 } },
+      { side: 'back', off: 0.38, along: 0.35, staff: 'seller', does: { rest: 6, scan: 1, phone: 1 } },
+    ],
     usual: { wide: 1.6, deep: 0.65, high: 0.95 },
     recipe: { case: { part: counterCase }, till: { part: till, on: 'case.top', wide: 0.4, deep: 0.42, high: 0.44 } },
   },

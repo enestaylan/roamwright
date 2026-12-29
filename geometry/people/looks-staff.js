@@ -52,6 +52,10 @@ export const STAFF_LOOKS = Object.freeze([
     ...{ fem: true, waist: 0.015, h: 0.94, age: 0.45, hairStyle: 'ponytail' },
     wears: [shoes('sneaker', INK), wear('trousers', INK), wear('crew tee', 0x8c1f24)],
   }),
+  member('seller', {
+    ...{ fem: true, h: 0.96, age: 0.25, hairStyle: 'bob' },
+    wears: [shoes('sneaker', INK), wear('jeans', INK), wear('crew tee', SLATE)],
+  }),
   member('stocker', {
     ...{ age: 0.3, hairStyle: 'crew' },
     wears: [shoes('sneaker', INK), wear('trousers', SLATE), wear('crew tee', 0x8c1f24)],

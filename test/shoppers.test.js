@@ -1,7 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { readBuilding } from '../geometry/premises/building-plan.js';
-import { staffOf } from '../geometry/rooms/stands.js';
 import { STAFF_LOOKS } from '../geometry/people/looks-staff.js';
 import { PASTIMES } from '../motion/people/pastimes.js';
 import { peopleIndoors } from '../motion/towns/people-indoors.js';
@@ -64,12 +63,11 @@ test('a trolley stands along the shelf, away from a friend', () => {
 });
 
 test('each counter and till has somebody of its trade behind it', () => {
-  const { things } = market.storeys[0].rooms,
-    staff = staffOf(things, { looks: { meatCounter: 'butcher' } }),
+  const staff = options.posts,
     looks = staff.map(({ look }) => look),
     known = new Set(STAFF_LOOKS.map(({ name }) => name));
   assert.equal(looks.filter(look => look === 'cashier').length, 3);
-  assert.equal(looks.filter(look => look === 'butcher').length, 1);
+  assert.equal(looks.filter(look => look === 'butcher').length, 2, 'at the meat and at the fish');
   for (const { look, spots, at } of staff) {
     assert.ok(known.has(look), look);
     for (const does of Object.keys(at)) assert.ok(does === '' || PASTIMES.includes(does), does);

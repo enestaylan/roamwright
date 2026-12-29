@@ -146,10 +146,11 @@ function dayOf(seated, passing) {
  * Finds where people are in a house, as plain data that a worker can hand over: reading its rooms takes some tenths of a second, which no page that is drawn has the time for.
  *
  * @param {ReturnType<typeof import('../../geometry/premises/building-plan.js').readBuilding>} building
- * @param {{ storey?: number, room?: string, does: string | Record<string, number>, share?: number, many?: number, minutes?: number[], hours?: number | [number, number][], seats?: string[], ways?: number[][][] }[]} rows Each a `room` by its name on a
+ * @param {{ storey?: number, room?: string, does: string | Record<string, number>, share?: number, many?: number, minutes?: number[], hours?: number | [number, number][], seats?: string[], ways?: number[][][], staff?: boolean }[]} rows Each a `room` by its name on a
  *   `storey` (0, the ground floor, unless told), what they do there, a word of `INDOORS` or its own weights, and what `share` of the seats is taken or how `many` people there are; `hours` when,
  *   as `shareAt` reads them; `seats` only on these things. Who does `shop` stands before the shelves and counters of the room and waits at its tills (the `stands` of its things); `ways`, lines `[[x, z], ...]` in the plan's own metres, are where one walks in a room, in place of the
  *   way along its front: the aisles of a market. `[]` where the ways told with another room go on through this one. A row that `does: 'pass'` tells how many go along the corridors, and with a `room` and its `ways` only where one goes there.
+ *   Behind the counters and at the tills of each room so named somebody works, as long as anyone comes; not with `staff: false`.
  * @param {object} [o]
  * @param {number} [o.seed=0] The same seed gives the same people.
  * @param {typeof INDOORS} [o.doings=INDOORS]
@@ -178,6 +179,7 @@ export function readIndoors(building, rows, { seed = 0, doings = INDOORS, kinds 
       doors = [],
       stays = [],
       queues = [],
+      posts = [],
       blocks = [],
       walls = [];
     const seated = [],
@@ -217,6 +219,8 @@ export function readIndoors(building, rows, { seed = 0, doings = INDOORS, kinds 
         if (half < SMALL) blocks.push({ x, z, r: half + ROOM });
         else walls.push(points.map(([px, pz]) => put(px, pz)));
       }
+      const kept = here.find(({ room: name, does, staff }) => name === room.name && does !== 'pass' && staff !== false);
+      if (kept) posts.push(...postsOf(fitted.stands, kept));
       for (const row of here.filter(({ room: name, does }) => name === room.name && does !== 'pass')) {
         const own = typeof row.does === 'string' ? doings[row.does] : { at: row.does, minutes: [5, 20] };
         if (own && !own.at) {
@@ -239,6 +243,15 @@ export function readIndoors(building, rows, { seed = 0, doings = INDOORS, kinds 
           stays.push({ spots, busy, rest: 'sit', at: own.at, minutes: row.minutes ?? own.minutes, hours: row.hours, roofed: true, by: frame.into(party[0].x, party[0].z).map(point => put(...point)) });
         } // prettier-ignore
       }
+    }
+    // Who works behind the counters and at the tills of a room, as long as anyone comes there.
+    function postsOf(stands, { hours }) {
+      return stands
+        .filter(({ staff }) => staff)
+        .map(({ staff: look, x: px, z: pz, y: py, yaw, does: { rest = 0, ...at } }) => ({
+          ...{ look, at: { ...at, '': rest }, y: building.y + py, spots: [[...put(px, pz), yaw + building.turn]] },
+          ...(Array.isArray(hours) && { hours: hours.map(([hour, share]) => [hour, share > 0 ? 1 : 0]) }),
+        }));
     }
     // Who shops: before what the room holds, wherever nothing stands in the way, and in the lines at its tills.
     function shoppers({ row, own, fitted, y: level, within, frame }) {
@@ -293,7 +306,7 @@ export function readIndoors(building, rows, { seed = 0, doings = INDOORS, kinds 
     const found = sizes[0] + sizes[1] + sizes[2],
       together = found ? sizes.map(many => many / found) : PLACE_PEOPLE.together;
     return {
-      ...{ ways: joinWays(ways), doors, stays, queues, blocks, seed: seed + storey, count: count + passing },
+      ...{ ways: joinWays(ways), doors, stays, queues, posts, blocks, seed: seed + storey, count: count + passing },
       ...{ floor: building.y + y, walls },
       day: dayOf(seated, passing),
       manners: { ...PLACE_PEOPLE, ...(queues.length && { carries: SHOPPERS }), together, settlers: count / Math.max(1, count + passing) },
@@ -306,7 +319,7 @@ export function readIndoors(building, rows, { seed = 0, doings = INDOORS, kinds 
  * The options of `createPlacePeople` for one storey.
  *
  * @param {ReturnType<typeof readIndoors>[number]} storey Its `floor`, metres, the outlines of what is too large to go round (`walls`), and the rest of the options.
- * @returns {object} In the world: its `ways`, `doors`, `stays`, `queues`, `blocks`, `heightAt`, `day`, `count` and `seed`.
+ * @returns {object} In the world: its `ways`, `doors`, `stays`, `queues`, `blocks`, `heightAt`, `posts` (who works there, for `createPosts`), `day`, `count` and `seed`.
  */
 export const indoorsOf = ({ floor, walls, ...storey }) => ({
   ...storey,
