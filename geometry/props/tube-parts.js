@@ -188,8 +188,8 @@ export const shellSeat = definePart(
     thick: [0.008, 0.002, 0.06, 'm'],
     lean: [0.2, 0, 0.9, 'radians'],
     dished: [0.022, 0, 0.15, 'm'], // how much lower its middle is than its sides
-    waist: [0.1, 0, 0.6], // how much narrower it is at the turn
-    corners: [0.35, 0, 0.5], // how round its corners are: their radius, a share of its breadth
+    waist: [0.06, 0, 0.6], // how much narrower it is at the turn
+    corners: [0.22, 0, 0.5], // how round its corners are: their radius, a share of its breadth
     rolled: [0.03, 0, 0.15, 'm'], // how far its front edge falls
     parted: [false], // a seat and a back by themselves, with a gap between, as of plywood
     of: ['polished'],

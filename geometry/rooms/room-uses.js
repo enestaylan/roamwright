@@ -24,7 +24,8 @@ import { WORKPLACES } from './workplace-uses.js';
 /**
  * @typedef {object} Placed
  * @property {string} thing What stands there: a thing's name.
- * @property {'back' | 'left' | 'right' | 'front'} [against] The wall it stands with its back to; without one it stands out in the room.
+ * @property {'back' | 'left' | 'right' | 'front' | string[]} [against] The wall it stands with its back to, or a list of them of which it takes the first that has a free
+ *   place; without one it stands out in the room.
  * @property {number} [along=0.5] Where along that wall, 0 to 1 from the left as one faces it; or `[across, down]` in the room, likewise.
  * @property {number} [yaw=0] Its turn, out in the room.
  * @property {number} [off=0.03] Metres it stands off the wall.
@@ -379,7 +380,9 @@ function rowsIn({ rows: [across, down], yaw = 0, aisle = 0.7, beside: gap = 0.12
 }
 
 // The places a row may stand at, the one it asks for first and then ever further from it: along its wall, or about the room.
-function placeIn({ against, along = 0.5, yaw = 0, off = 0.03 }, size, wide, deep) {
+function placeIn(row, size, wide, deep) {
+  const { against, along = 0.5, yaw = 0, off = 0.03 } = row;
+  if (Array.isArray(against)) return against.flatMap(wall => placeIn({ ...row, against: wall }, size, wide, deep));
   if (!against) {
     const [across, down] = Array.isArray(along) ? along : [along, 0.5],
       { hx, hz } = footprint({ x: 0, z: 0, yaw, ...size }),

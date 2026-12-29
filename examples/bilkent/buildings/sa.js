@@ -190,7 +190,7 @@ export default {
     ...DRESSED,
     wall: { surface: 'paint', colour: WHITE, wear: 0.1, skirting: { colour: 0x8c8a84, surface: 'granite' } },
     floor: { surface: 'tile', colour: 0xc2beb4, wear: 0.2 },
-    rail: { high: 1.02, colour: WHITE, hand: OAK, filled: true },
+    rail: { high: 1.02, colour: 0xc2bdb1, hand: OAK, filled: true }, // white, of which daylight from above leaves enough
     door: { color: 0x8d6a45 },
   },
   front: {
@@ -522,8 +522,9 @@ export const views = [
   { name: 'rear', eye: [-46, 5.6, 42], look: [-26, 7, 18] },
   { name: 'hall', eye: [-3.9, 1.7, 6.7], look: [-18.4, 6, 18.4], fov: 68 },
   { name: 'stair', eye: [-9.5, 1.7, 8.5], look: [1, 4.5, 5.2], fov: 68 },
-  { name: 'gallery', eye: [-19.9, 9.5, 20.8], look: [-4.2, 4.6, 4.2], fov: 68 },
+  { name: 'gallery', eye: [-19.2, 9.6, 19.9], look: [-4.2, 3.4, 4.2], fov: 68 },
   { name: 'corridor', eye: [8.4, 1.7, 19.5], look: [22, 1.4, 19.2] },
+  { name: 'lift', eye: [6.6, 1.7, 21.2], look: [3.6, 1.35, 18], fov: 68 },
   { name: 'classroom', eye: [14.3, 1.7, 21.4], look: [6.5, 1.2, 26.5], fov: 68 },
   { name: 'laboratory', eye: [-3.1, 5.9, 21.9], look: [6, 5, 28], fov: 68 },
 ];

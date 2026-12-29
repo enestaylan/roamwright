@@ -159,12 +159,12 @@ export const WORKPLACES = {
         ['reagentBottle', -0.8, -0.5],
       ],
     },
-    { thing: 'fumeCupboard', against: 'back', along: 0.1 },
-    { thing: 'fumeCupboard', against: 'back', along: 0.35, least: 45 },
+    { thing: 'fumeCupboard', against: ['back', 'right', 'left'], along: 0.1 },
+    { thing: 'fumeCupboard', against: ['back', 'right', 'left'], along: 0.35, least: 45 },
     { thing: 'labSink', against: 'back', along: 0.9 },
     {
       thing: 'labBench',
-      against: 'left',
+      against: ['left', 'right'],
       along: 0.35,
       bears: [
         ['measuringGlass', -0.7, 0.3],

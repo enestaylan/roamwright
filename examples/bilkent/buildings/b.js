@@ -25,9 +25,9 @@ const TRAVERTINE = 0xcfc4ac,
   WELL = { x: -6.9, z: -18.75, radius: 2.7 };
 
 const round = (from, to) =>
-  Array.from({ length: 7 }, (_, i) => {
+  Array.from({ length: 13 }, (_, i) => {
     // prettier-ignore
-    const turn = from + ((to - from) * i) / 6;
+    const turn = from + ((to - from) * i) / 12;
     return [WELL.x + Math.sin(turn) * WELL.radius, WELL.z + Math.cos(turn) * WELL.radius];
   });
 const box = (x0, z0, x1, z1) => [[x0, z0], [x0, z1], [x1, z1], [x1, z0]]; // prettier-ignore
@@ -174,7 +174,7 @@ export default {
       skirting: { colour: 0x9a9184, surface: 'granite' },
     },
     floor: { surface: 'tile', colour: 0xc6beab, wear: 0.2 },
-    rail: { high: 1, colour: 0xbdb7aa, hand: OAK, filled: true },
+    rail: { high: 1, colour: 0xa9a499, hand: OAK, filled: true },
     door: { color: CREAM },
     things: { beamSeats: { shell: 0x7a4a2c }, shellChair: { shell: 0x5b3a2a } }, // brown, where nothing else is told
   },

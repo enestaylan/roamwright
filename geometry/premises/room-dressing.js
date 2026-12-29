@@ -376,7 +376,7 @@ export function dressRoom(building, room, within, { rules, taken = [], frame: bo
       for (const stretch of stretches) {
         if (!stretch.isSolid) continue;
         for (const { kind: hole, door, u0, u1, v1 } of stretch.holes) {
-          if (hole === 'window' || !door || door.barred) continue;
+          if (hole === 'window' || !door || door.barred || door.lift) continue; // (a lift is no way out)
           const other = door.isOuter ? null : building.rooms[door.a === room.id ? door.b : door.a],
             isRoom = Boolean(other?.told.use || other?.told.hall),
             leads = other ? (isRoom ? 'room' : 'way') : 'out';

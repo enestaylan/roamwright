@@ -36,6 +36,7 @@ export const LEFT = {
     takesRoom: ({ broad = 0.46, up = 0.42, behind = 0.22 }) => ({ wide: broad + 0.1, deep: 0.16, high: up + 0.03, back: behind + 0.08 }),
     title: 'Jacket over a chair',
     bars: false,
+    hangs: true,
     usual: { cloth: COATS },
     recipe: { coat: { part: coatOver } },
   },

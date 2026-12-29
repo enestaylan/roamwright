@@ -349,9 +349,10 @@ export function buildCell(building, cell, { bars = 0x33363a } = {}) {
     for (const { x, z, wide, round, told } of columnsOf(room)) {
       faces.place({ x, y: 0, z, ax: 1, az: 0, nx: 0, nz: 1 }, OPEN_SKY);
       use(faces, { ...room.wall, ...told });
-      if (round) faces.drum([0, room.y, 0], top - room.y, [wide / 2, wide / 2], 14, false);
-      else for (const [low, high] of [[room.y, (room.y + top) / 2], [(room.y + top) / 2, top]]) faces.slab([-wide / 2, wide / 2], [low, high], [-wide / 2, wide / 2], SIDE.all - SIDE.top - SIDE.bottom); // prettier-ignore
-      occluders.push({ x, y: (room.y + top) / 2, z, hx: wide / 2, hy: (top - room.y) / 2, hz: wide / 2 });
+      for (const [low, high] of [[room.y, (room.y + top) / 2], [(room.y + top) / 2, top]]) if (round) faces.drum([0, low, 0], high - low, [wide / 2, wide / 2], 20, false); else faces.slab([-wide / 2, wide / 2], [low, high], [-wide / 2, wide / 2], SIDE.all - SIDE.top - SIDE.bottom); // prettier-ignore
+      // (what shades is a box: of a round one it lies within, or the column would stand in its own shadow at four of its sides)
+      const half = (wide / 2) * (round ? 0.68 : 1);
+      occluders.push({ x, y: (room.y + top) / 2, z, hx: half, hy: (top - room.y) / 2, hz: half });
     }
     if (room.lamps) hangLamps(room, covered, lid); // under a gallery too, where a part of the room has a ceiling of its own
   }

@@ -171,7 +171,7 @@ export function furnish(room, name, { x = 0, y = 0, z = 0, yaw = 0, on, bars, ..
     broad = Math.max(wide, deep),
     closed = shut[0]?.[0] < STEPPED_OVER,
     stands = high.y > STEPPED_OVER && broad > (closed && high.y > HIP_HIGH ? SLIM : KICKED_ASIDE);
-  if (broad > KICKED_ASIDE)
+  if (broad > KICKED_ASIDE && kindOf('thing', name, { builtIn: THINGS, list }).shades !== false)
     for (const [from, to] of shut)
       room.occluders.push({
         x: middle.x,

@@ -53,6 +53,29 @@ const oval = (u, v, wide, high, points = 14) =>
     v + Math.sin((i / points) * Math.PI * 2) * high,
   ]);
 
+// What a poster has over its lines, on its one colour: a disc, bars, hills under a sun, rows of dots, or leaves that cross.
+const box = (u0, v0, u1, v1) => [[u0, v0], [u1, v0], [u1, v1], [u0, v1]]; // prettier-ignore
+const MOTIFS = [
+  (pen, one) => pen.patch(oval(0.5, 0.58, 0.28, 0.24, 22), one),
+  (pen, one) => {
+    for (let i = 0; i < 4; i++) pen.patch(box(0.12, 0.34 + i * 0.14, 0.88 - 0.16 * i, 0.42 + i * 0.14), one);
+  },
+  (pen, one, two, chance) => {
+    pen.patch(oval(0.3 + 0.4 * chance(), 0.74, 0.12, 0.09, 18), one);
+    const peak = 0.3 + 0.3 * chance();
+    pen.patch([[0, 0.3], [1, 0.3], [1, 0.42], [peak + 0.3, 0.6], [0, 0.36]], two); // prettier-ignore
+    pen.patch([[0, 0.28], [1, 0.28], [1, 0.34], [peak, 0.5], [0, 0.44]], one); // prettier-ignore
+  },
+  (pen, one, two, chance) => {
+    for (let row = 0; row < 5; row++)
+      for (let column = 0; column < 4; column++)
+        if (chance() < 0.8) pen.patch(oval(0.2 + column * 0.2, 0.36 + row * 0.12, 0.066, 0.044, 12), chance() < 0.25 ? two : one);
+  },
+  (pen, one, two) => {
+    for (let i = 0; i < 5; i++) pen.patch(oval(0.26 + i * 0.12, 0.44 + (i % 2) * 0.16 + i * 0.03, 0.055, 0.15, 14), i % 2 ? two : one);
+  },
+];
+
 /** @type {Object<string, (pen: object, inks: number[][], chance: () => number, shape: { ratio: number }) => void>} What a sheet can show. */
 const SHOWS = {
   // rooms cut out of an outline by walls, each with a door's swing
@@ -259,18 +282,8 @@ const SHOWS = {
       ],
       main,
     );
-    if (chance() < 0.5) pen.patch(oval(0.5, 0.58, 0.28, 0.24, 22), second);
-    else
-      for (let i = 0; i < 4; i++)
-        pen.patch(
-          [
-            [0.12, 0.34 + i * 0.14],
-            [0.88 - 0.16 * i, 0.34 + i * 0.14],
-            [0.88 - 0.16 * i, 0.42 + i * 0.14],
-            [0.12, 0.42 + i * 0.14],
-          ],
-          second,
-        );
+    const third = inks[(inks.indexOf(main) + 2) % inks.length];
+    MOTIFS[Math.floor(chance() * MOTIFS.length)](pen, second, third, chance);
     for (const [v, broad] of [
       [0.2, 0.02],
       [0.13, 0.006],
@@ -340,7 +353,7 @@ export const drawnSheet = definePart(
     shows: ['plan'], // or 'words', 'sketch', 'fields', 'land', 'poster', 'timetable', 'blank'; a list, and its seed picks
     text: [null], // what is written on it, rows parted by \n, in place of what it shows
     paper: [0xf3f0e6],
-    inks: [[0x23262b, 0x9c3b2c, 0x2d5570, 0xc9952f]],
+    inks: [[0x23262b, 0x9c3b2c, 0x2d5570, 0xc9952f]], // or several such lists, of which its seed picks one
     lies: [false],
     over: [0.0015, 0, 0.2, 'm'], // off what it is pinned to
     curls: [0.4, 0, 1], // how far its lower corners have come away
@@ -371,7 +384,7 @@ export const drawnSheet = definePart(
       );
       if (detail < 2) {
         const pen = penOver(builder, { wide, high, lies, over }),
-          colours = inks.map(ink => C(ink)),
+          colours = (Array.isArray(inks[0]) ? inks[seed % inks.length] : inks).map(ink => C(ink)),
           ratio = wide / high;
         if (text && !detail) writeNotice(pen, colours, chance, { text, ratio, high });
         else SHOWS[text ? 'words' : picked](pen, colours, chance, { ratio });

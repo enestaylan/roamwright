@@ -31,8 +31,11 @@ test('the corners of a moulded shell are round: its top edge is short, and its m
     points = Array.from({ length: count / 3 }, (_, i) => [...positions.slice(i * 3, i * 3 + 3)]),
     top = Math.max(...points.map(([, y]) => y)),
     broadAt = y => Math.max(...points.filter(point => Math.abs(point[1] - y) < 0.03).map(([x]) => Math.abs(x)));
-  assert.ok(broadAt(top) < 0.17, `${broadAt(top)} m to the side at its top`);
-  assert.ok(broadAt(top - 0.15) > 0.21);
+  assert.ok(broadAt(top) < 0.23, `${broadAt(top)} m to the side at its top`);
+  assert.ok(broadAt(top - 0.15) > 0.23);
+  // no horns: its corners lie well under the middle of its top edge
+  const corners = points.filter(([x, y]) => Math.abs(x) > 0.225 && y > top - 0.2);
+  assert.ok(corners.length && Math.max(...corners.map(([, y]) => y)) < top - 0.02);
 });
 
 test('nothing higher than a sill is set before a window by the use of a room', () => {
