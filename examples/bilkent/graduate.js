@@ -253,12 +253,12 @@ export const people = { kinds: todaysGarments() };
 
 // What he does with his hands while he stands: both hang close and loose, now the one and now the other a little forward, and at times
 // the thumb of the right one is hooked where the pocket is.
-const LEFT = [0.13, 0.05, 0.21, -0.3, 0.03, 0, 0],
-  RIGHT = [0, 0.04, 0.2, -0.38, 0.05, 0, -0.03],
+const LEFT = [0.13, 0.05, 0.22, -0.3, 0.03, 0, 0],
+  RIGHT = [0, 0.04, 0.21, -0.38, 0.05, 0, -0.03],
   AT_EASE = [
     [LEFT, RIGHT],
     [RIGHT, LEFT],
-    [LEFT, [0.48, -0.51, 0.45, -1.2, 0.58, 0.63, -0.02]],
+    [LEFT, [0.46, -0.51, 0.45, -1.2, 0.58, 0.63, -0.02]],
   ];
 
 /**
