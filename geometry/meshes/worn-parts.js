@@ -13,18 +13,43 @@ import { quadParts } from './quad-parts.js';
 import { UPRIGHT_SIDE, wornSides } from './worn-sides.js';
 
 /** By how much a corner's normal falls short of one for each number of {@link wornSides}: far more than what rounding to a byte takes. */
-export const SHORT = 0.06;
+export const SHORT = 0.08;
 
-const FEW = 65535; // corners a short index can tell apart
+const FEW = 65535, // corners a short index can tell apart
+  TRIES = 21, // lengths tried for one normal
+  SURE = 127 * SHORT * 0.43; // how far a length may lie from what it says and still be read right
+
+// Bytes that say a mark by their length and, taken back to a length of one and rounded, are still the normal they were (`exactNormal`): tiles are
+// laid along it from hundreds of metres off, and a hundredth of a degree would smear them. The same few normals come again and again.
+const known = new Map();
+function saying(x, y, z, mark) {
+  const key = (((x + 128) << 16) | ((y + 128) << 8) | (z + 128)) * 4 + mark;
+  if (known.has(key)) return known.get(key);
+  const long = 127 * (1 - SHORT * mark);
+  let found = null;
+  for (let step = 0; step < TRIES && !found; step++) {
+    // a little longer and a little shorter by turns
+    const share = (long + (step & 1 ? 1 : -1) * (step >> 1) * 0.5) / Math.hypot(x, y, z);
+    for (let near = 0; near < 27 && !found; near++) {
+      const at = [x, y, z].map((value, k) => Math.round(value * share) + ([0, 1, -1][Math.floor(near / 3 ** k) % 3] || 0)),
+        own = Math.hypot(...at);
+      if (Math.abs(own - long) < SURE && [x, y, z].every((value, k) => Math.abs((at[k] * 127) / own - value) < 0.48)) found = at;
+    }
+  }
+  // a few have no such bytes: an upright face has no tiles that would tell, and one on a slope stays as sharp as it was
+  if (!found && !y) found = [x, y, z].map(value => Math.round(value * (1 - SHORT * mark)));
+  known.set(key, found);
+  return found;
+}
 
 // Shortens the normals of four-cornered faces by what each corner says.
 function shorten(normal, marks) {
-  const size = normal.length / marks.length,
-    isBytes = normal instanceof Int8Array;
+  const size = normal.length / marks.length;
   for (let corner = 0; corner < marks.length; corner++) {
     if (!marks[corner]) continue;
-    const share = 1 - SHORT * marks[corner];
-    for (let k = corner * size; k < corner * size + 3; k++) normal[k] = isBytes ? Math.round(normal[k] * share) : normal[k] * share;
+    const at = corner * size,
+      told = saying(normal[at], normal[at + 1], normal[at + 2], marks[corner]);
+    if (told) normal.set(told, at);
   }
 }
 
@@ -44,25 +69,25 @@ function marksOf(parts) {
 /**
  * A triangle list packed into four-cornered faces (`quadParts`) that say where they are worn.
  *
- * @param {object} parts Typed arrays by attribute, without an index.
+ * @param {object} parts Typed arrays by attribute, without an index, their normals in bytes.
  * @returns {object} New arrays, four corners a face, to be drawn with `quadIndices`.
  */
 export function wornQuads(parts) {
   const packed = quadParts(parts);
-  if (packed.normal && packed !== parts) shorten(packed.normal, marksOf(packed));
+  if (packed.normal instanceof Int8Array && packed !== parts) shorten(packed.normal, marksOf(packed));
   return packed;
 }
 
 /**
  * The same for a mesh of its own, whose shapes may be round too: the faces with an edge get corners of their own, and the others share theirs as before.
  *
- * @param {object} parts Typed arrays by attribute, with an `index` or without.
+ * @param {object} parts Typed arrays by attribute, with an `index` or without. Normals that are not in bytes are left as they are.
  * @returns {object} New arrays with an index.
  */
 export function wornParts(parts) {
   const { index, sphere: _, ...attributes } = parts,
     vertices = parts.position.length / 3;
-  if (!vertices || !parts.normal) return parts;
+  if (!vertices || !(parts.normal instanceof Int8Array)) return parts;
   // every corner of every triangle apart, each knowing the vertex it was
   const apart = index ? { from: Uint32Array.from(index) } : attributes;
   if (index)

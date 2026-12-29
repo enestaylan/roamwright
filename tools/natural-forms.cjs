@@ -116,7 +116,7 @@ function formsInPage({ handle, eye: given, limits, most }) {
       marked = corner =>
         told === 'aKind'
           ? kinds[corner] >> 5
-          : Math.round((1 - Math.hypot(lights[corner * 3], lights[corner * 3 + 1], lights[corner * 3 + 2])) / 0.06),
+          : Math.round((1 - Math.hypot(lights[corner * 3], lights[corner * 3 + 1], lights[corner * 3 + 2])) / 0.08),
       along = (a, b) => (((a ^ b) & 3) === 1 ? 1 : ((a ^ b) & 3) === 2 ? 2 : 0), // a level side joins 0 and 1 or 2 and 3, an upright one 0 and 2 or 1 and 3
       isWorn = (a, b) => (marked(a) & marked(b) & along(a, b)) > 0,
       wornIn = (a, b, c) => (told ? isWorn(a, b) + 2 * isWorn(b, c) + 4 * isWorn(c, a) : 0);

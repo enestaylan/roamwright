@@ -33,6 +33,9 @@ export const wornEdgeAssign = marks => /* glsl */ `
 /** What a corner of a builder's shapes says (`wornParts`), for {@link wornEdgeAssign}. */
 export const marksInNormal = `int(max(1.0 - length(normal), 0.0) / ${SHORT.toFixed(2)} + 0.5)`;
 
+/** The normal such a corner had before it said anything, to the byte: what a pattern is laid along must not turn with what a corner says. */
+export const exactNormal = '(dot(normal, normal) > 0.94 ? normal : floor(normalize(normal) * 127.0 + 0.5) / 127.0)';
+
 /**
  * What the fragment shader declares. `wearEdges(radius)` finds how worn a spot is, 0 to 1 at the edge itself, over `radius` metres from it, and keeps how
  * the light turns there for {@link wornNormal}.

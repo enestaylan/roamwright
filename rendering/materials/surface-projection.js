@@ -8,6 +8,7 @@
 
 import { MeshLambertMaterial, MeshStandardMaterial } from 'three';
 import { glslVec3 } from '../gpu/glsl-literal.js';
+import { exactNormal } from './worn-edges.js';
 
 /**
  * What the fragment shader of a projected material must declare to read what the vertex shader hands it: the place and the normal in
@@ -29,7 +30,7 @@ function projectSurfaceVertex(shader, { declarations = '', deformInstance = '', 
         #else
           vL = position; vHalf = vec3(1000.0); vSeed = 0.0;
         #endif
-        vLN = normalize(normal);${assign}`,
+        vLN = ${exactNormal};${assign}`,
   );
   shader.vertexShader = shader.vertexShader.replace(
     '#include <project_vertex>',
