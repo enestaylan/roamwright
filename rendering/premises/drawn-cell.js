@@ -15,6 +15,7 @@ import { bakeInteriorLightAsync } from '../light/interior-bake.js';
 import { footShades, wornWays } from '../shadows/foot-shades.js';
 import { cityMesh } from '../towns/city-mesh.js';
 import { cornersOf, turnLight } from './late-light.js';
+import { thinWithDistance } from './thin-with-distance.js';
 
 const CORNERS = { aoRadius: 1.1, aoStrength: 0.4, aoMin: 0.5 }; // how the bare light walls of a room of today darken towards each other and round what hangs on them
 const WORN = { each: 0.8, least: 0.05, most: 0.26 }; // of a floor's wear: how much light its busiest path takes for it, from where on, and at the most
@@ -52,13 +53,25 @@ function lightEvenly(geometry) {
  * @param {object} o.cell One of its `cells`.
  * @param {Record<string, THREE.Material>} o.materials `inside` of `createWalkInKit`.
  * @param {ReturnType<import('../props/goods-stock.js').createGoodsStock>} [o.stock] Who paints the goods on its shelves, and @param {THREE.Matrix4} [o.frame] what leads from the building's frame to the world.
+ * @param {boolean} [o.whole=false] Keep the full detail of the leaves in this room at every distance.
  * @param {object} [o.list] The world's own kinds of things.
  * @param {(solids: object[]) => void} [o.onSolids] Told once what of its furniture stands in the way, as prisms of the building's frame.
  * @param {() => Promise<void>} [o.yieldFrame] Waits for the next frame, or its next turn of one.
  * @param {(input: object, transfer: ArrayBuffer[]) => Promise<{ sky: Float32Array, lamp: Float32Array }>} [o.bakeWorker] Works out its light off the page (`bakeInteriorLightAsync`); without one the page does it, a slice at a time.
  * @returns {{ group: THREE.Group, light: { context: object, bounds: object }, ready: Promise<void>, dispose: () => void }} `light` is what its baked light is worked out from.
  */
-export function drawCell({ building, cell, materials, stock = null, frame, list, onSolids, yieldFrame = nextFrameOrTurn, bakeWorker }) {
+export function drawCell({
+  building,
+  cell,
+  materials,
+  whole = false,
+  stock = null,
+  frame,
+  list,
+  onSolids,
+  yieldFrame = nextFrameOrTurn,
+  bakeWorker,
+}) {
   const group = new THREE.Group(),
     { faces, panes, windows, lamps, occluders, bounds, floors } = cell.isSky ? courtOf(cell) : buildCell(building, cell),
     light = { bounds, windows, lamps: [...lamps], occluders: [...occluders], ...CORNERS },
@@ -114,7 +127,7 @@ export function drawCell({ building, cell, materials, stock = null, frame, list,
         goods.push(set);
         add(set.mesh, false);
       }
-      for (const { builders, matrix } of fitted.fits)
+      for (const { builders, matrix, thins } of fitted.fits)
         for (const [stuff, builder] of Object.entries(builders)) {
           if (!builder.count) continue;
           const geometry = builder.build().applyMatrix4(matrix),
@@ -130,7 +143,8 @@ export function drawCell({ building, cell, materials, stock = null, frame, list,
             else lightEvenly(geometry);
             lit.push(cornersOf(geometry));
           }
-          add(new THREE.Mesh(geometry, materials[stuff]), isBaked);
+          const mesh = add(new THREE.Mesh(geometry, materials[stuff]), isBaked);
+          if (thins && stuff === 'leaf') thinWithDistance(mesh, { whole });
         }
     }
     await yieldFrame();

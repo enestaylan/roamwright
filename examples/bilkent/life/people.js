@@ -5,10 +5,11 @@
 import { STAFF_LOOKS } from 'roamwright/geometry/people/looks-staff.js';
 import { STUDENT_LOOKS, STUDENT_SECONDS } from 'roamwright/geometry/people/looks-students.js';
 import { wardrobeOf } from 'roamwright/geometry/people/peoples-today.js';
-import { standHousePeople } from 'roamwright/motion/towns/house-people.js';
+import { houseMovers } from 'roamwright/motion/towns/house-movers.js';
 import { dressedPeople } from 'roamwright/rendering/world/dressed-people.js';
 import { createPlaceLife } from 'roamwright/rendering/world/place-life.js';
 import { INDOORS_HERE } from './indoors.js';
+import { SOUTH_INDOORS, USUALLY } from './indoors-south.js';
 import { campusOutdoors } from './outdoors.js';
 import { showShuttle, startShuttle } from './shuttle.js';
 import { BEASTS, HOUSES_READ, OUTDOOR_POSTS } from './staff.js';
@@ -19,8 +20,13 @@ const CLOTHES = [
   ...[0x6f8aa8, 0xa7b7c9, 0xc9b7a0, 0xb5a78f, 0x7d2f34, 0x55705a, 0x4a5240, 0xb98a3a, 0x7a4b38, 0x5b4a63, 0xc99a9c, 0x3c7078],
 ];
 // (the whole page has one season)
+const wearsHeadscarf = ({ wears }) => wears.some(({ cut }) => cut === 'headscarf');
 const DRESS = {
-  looks: wardrobeOf({ season: 'warm', city: 'turkish', looks: STUDENT_LOOKS }),
+  // the few headscarves of the campus are out of doors
+  looks: wardrobeOf({
+    ...{ season: 'warm', city: 'turkish' },
+    looks: STUDENT_LOOKS.map(look => (wearsHeadscarf(look) ? { ...look, onlyOutside: true } : look)),
+  }),
   ...{ characters: STAFF_LOOKS, city: 'turkish', seconds: STUDENT_SECONDS },
 };
 
@@ -40,11 +46,19 @@ export const campusLife = (hour, lamps) =>
 /**
  * Whoever is in one house, for the same.
  *
- * @param {string} name Its file's name. @param {object} plan Its plan, where it stands. @param {number} hour The hour the page begins at.
+ * @param {string} name Its file's name.
+ * @param {object} plan Its plan, where it stands.
+ * @param {number} hour The hour the page begins at.
+ * @param {number} [which=0] Which of a file's plans it is.
  * @returns {object | false} False where nobody is told of yet.
  */
-export const peopleOf = (name, plan, hour) =>
-  !!INDOORS_HERE[name] && {
-    ...{ clothes: CLOTHES, createCrowds: dressedPeople(DRESS) },
-    movers: () => standHousePeople(plan, INDOORS_HERE[name], { hour }),
-  };
+export function peopleOf(name, plan, hour, which = 0) {
+  const told = INDOORS_HERE[name],
+    rows = Array.isArray(told?.[0]) ? told[which] : told;
+  return rows
+    ? {
+        ...{ clothes: CLOTHES, createCrowds: dressedPeople(DRESS) },
+        movers: () => houseMovers({ plan, rows, usual: name in SOUTH_INDOORS ? USUALLY : undefined, hour, seed: 7 }),
+      }
+    : false;
+}
