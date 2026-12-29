@@ -339,22 +339,6 @@ const into = { mesh: new VehicleMesh(), glass: new VehicleMesh(), level: 0 }; //
 spokedWheel(into, { radius: 0.3, spokes: 12 }); // it stands on the ground, by itself
 ```
 
-## A bird that follows whoever steers it, as a visitor in flight
-
-`createSteeredBird` of `motion/animals/steered-bird.js`. A bird that somebody else steers, as a visitor who flies: open wings that lie on the air, turned the way they look. It is there to show what one is and how fast one goes, not to be watched: it keeps its place, leans a little into a turn, and beats softly now and then while it climbs or goes along. Nothing in it jumps, whatever is asked.
-
-```js
-import { birdFrame } from 'roamwright/geometry/animals/bird-frame.js';
-import { birdKind } from 'roamwright/geometry/animals/bird-breeds.js';
-
-const bird = createSteeredBird(birdFrame(birdKind('eagle')));
-// each frame: which way its visitor goes and looks, and how much room there is
-bird.update(1 / 60, { vx: 0, vy: 0, vz: -20, yaw: 0, pitch: 0 }, { room: 40 });
-bird.pose; // for `poseBird`
-```
-
-**Gives back:** The bird: `pose`, for `poseBird`, about the middle of its shoulders; `yaw`, the way its nose points, as a visitor's (0 is -z, growing to the left); `roll`, over 0 where its left side is up; `beating`, 0 to 1, how hard; `strokes`, how many there have been; `update(seconds, way, about)`: `way` is `{ vx, vy, vz, yaw, pitch }`, `about` what is round it: `room` metres to the nearest thing, before which it draws its wings in; and `settle()`: it has been put somewhere else.
-
 ## A blade along a line of my own
 
 `forgeBlade` of `geometry/props/forged-blade.js`. A blade forged along a line: ridged down the middle and ground to an edge on either side. A sword, straight or curved, a spear's head, an axe's bit; and whatever else is thin and runs along a line, a feather's vane or a pennon.
@@ -752,21 +736,6 @@ const sight = createInstanceSight();
 ```
 
 **Gives back:** `add` a mesh, `obstructed` for a line of sight, `around` for a camera's own place, `crowns` for the eye behind a visitor who flies (`createVisitorBird`'s `spaces.crowns`), told a function that gives the space's id, and `clear` for a place that is left.
-
-## A camera that follows from behind and never stands in a wall
-
-`createFollowingEye` of `motion/visitor/following-eye.js`. The eye behind a visitor who is seen from outside, as one who flies as a bird is: behind and above what it follows, and looking the same way. It never moves of itself: no swing, no lean, no drawing back with speed. It only comes nearer along its own line where a wall, a roof, the ground or the leaves of a tree are behind it, looks about without turning the visitor, and is brought nearer or further. It moves a camera that already stands at the visitor's own eyes, so that none of it is seen in one who walks.
-
-```js
-import { createFollowingEye } from 'roamwright/motion/visitor/following-eye.js';
-
-const eye = createFollowingEye(),
-  camera = { position: { x: 0, y: 9, z: 0 }, rotation: { x: 0, y: 0, z: 0 } };
-eye.update(1 / 60, { share: 1 });
-eye.applyTo(camera); // it now stands behind and above (0, 9, 0), and looks the same way
-```
-
-**Gives back:** `update` takes how far it is out, `share`: 0 at the visitor's own eyes, 1 behind; how many metres `under` their place hangs what it follows, for before a wall the eye comes nearer to that and keeps it in the picture; and how `close` the walls about are, 0 to 1. `applyTo` moves a camera (its `position`, and its `rotation` in the order YXZ) from their eyes and gives the metres it is away. `look` turns it about, radians, till `letGo`. `zoom` brings it nearer, under 1, or further; `settle` puts it where it goes at once.
 
 ## A camp's fire, a chimney's smoke, mist over a marsh
 
@@ -3829,24 +3798,6 @@ import { marchPack } from 'roamwright/geometry/props/pack-parts.js';
 const leather = new GeometryBuilder();
 const { top } = marchPack(leather, { wide: 0.4, high: 0.42, pouches: 'right' });
 ```
-
-## A page with a player of its own that flies as a bird
-
-`createBirdReins` of `motion/visitor/bird-reins.js`. What a visitor's hands ask of the bird they are in flight, for a page with a player of its own: a key held looks about while the bird flies on, the wheel brings the eye nearer and takes it away. The bird may come later than the player, as when its feathers wait for the page's materials: until then all of this asks nobody.
-
-```js
-import { createPlayer } from 'roamwright/motion/visitor/player.js';
-import { createSpaces } from 'roamwright/motion/solids/spaces.js';
-
-const { player, look } = createPlayer(createSpaces({ id: 'yard', flyable: true, bound: 200 })),
-  keys = new Set(), // held down, by their codes
-  reins = createBirdReins({ make: () => null, keys, isFlying: () => true, turn: look });
-// in each frame, after the player has moved and once the camera stands at their eyes:
-reins.update(1 / 60);
-reins.applyTo({ position: { x: player.x, y: player.y, z: player.z }, rotation: { x: 0, y: 0, z: 0 } });
-```
-
-**Gives back:** `look` takes the drag in the place of `turn`; `wheel` the event of the canvas. The others are the bird's own.
 
 ## A painted picture of food on a board, a sign or a menu
 

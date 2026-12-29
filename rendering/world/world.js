@@ -49,7 +49,7 @@ import { offRoads, openGround } from './open-ground.js';
 import { worldContract } from './world-contract.js';
 import { createWorldFilms, raiseWorldStage } from './world-films.js';
 import { rowsOf, worldData } from './world-data.js';
-import { birdIn, flyerIn, flyerKeys } from './world-flyer.js';
+import { birdIn, flyerIn } from './world-flyer.js';
 import { raiseHouses } from './world-homes.js';
 import { standWorldLamps } from './world-lamps.js';
 import { ROAD_WIDTH, createWorldLand } from './world-land.js';
@@ -546,7 +546,6 @@ export async function createWorld(options = {}) {
       quality: makes.quality && given.quality !== false ? quality : null,
       keys: [
         ...(views?.views ? [[views.views.length > 1 ? `1 – ${Math.min(9, views.views.length)}` : '1', say.views]] : []),
-        ...flyerKeys(world),
         ...(sky?.turnTo ? [['N', say.day]] : []),
         ...keys.map(([key, does]) => [key, does]),
       ],

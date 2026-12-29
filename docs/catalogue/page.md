@@ -1601,13 +1601,13 @@ console.log(grids.hasKept('heights')); // false on a first visit: work them out,
 
 ## Small birds and people that see the visitor as a bird of prey
 
-`birdIn` of `rendering/world/world-flyer.js`. The bird a world's visitor is while they fly: its wings and its call are heard in the world's own sound, whoever is near sees it, and the page tells its keys.
+`birdIn` of `rendering/world/world-flyer.js`. The bird a world's visitor is while they fly: its call is heard in the world's own sound, and whoever is near sees it.
 
 ```js
 import { birdIn, flyerIn } from 'roamwright/rendering/world/world-flyer.js';
 
 const world = { sound: null, bird: null, visitor: null };
-birdIn(world, about => about, { parent: 'group' })({ eyeHeight: 1.7 }).parent; // 'group': what `createVisitorBird` would be given
+birdIn(world, about => about, { parent: 'group' })({ input: { fly: true } }).parent; // 'group': what `createVisitorBird` would be given
 flyerIn(world); // null: nobody flies
 ```
 
