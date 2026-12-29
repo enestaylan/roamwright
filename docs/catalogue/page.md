@@ -522,10 +522,6 @@ Level 6 of 6; made of: [A world](world.md). [All needs](README.md).
 
 `createTabNote` of `runtime/pages/tab-note.js`: [its smallest example](runtime-pages.md#something-that-the-next-page-of-the-tab-or-this-one-loaded-again-still-knows).
 
-## The browser's Back closing a panel instead of leaving the world
-
-`createPanelHistory` of `runtime/pages/panel-history.js`: [its smallest example](runtime-pages.md#the-browsers-back-closing-a-panel-instead-of-leaving-the-world).
-
 ## The compass, the name of the place, the quality, the numbers and a message round the view of a world
 
 `layWorldEdges` of `rendering/world/world-edges.js`: [its smallest example](rendering-world.md#the-compass-the-name-of-the-place-the-quality-the-numbers-and-a-message-round-the-view-of-a-world).
