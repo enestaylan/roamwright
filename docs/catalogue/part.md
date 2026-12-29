@@ -821,6 +821,20 @@ paintedCard(table, { sign: 'crescent', field: [0x2a2144, 0x0e0b1a], mark: 0xa99b
 cardDeck(table, { count: 30, back: 0x4a1c18 });
 ```
 
+## A carpet or a field of boards in a floor of tiles
+
+`patchedFloor` of `geometry/premises/floor-patches.js`. What is let into a floor flush with it: a carpet under the tables by the window, boards before a hearth, tiles inside a door. Worker-safe.
+
+```js
+import { patchedFloor } from 'roamwright/geometry/premises/floor-patches.js';
+
+const room = [[[0, 0], [0, 6], [8, 6], [8, 0]]],
+  { own, laid } = patchedFloor(room, [{ outline: [[1, 1], [1, 3], [4, 3], [4, 1]], surface: 'cloth', colour: 0x4e4e4d }]);
+laid[0].parts; // where the carpet lies; `own` is the floor round it
+```
+
+**Gives back:** Convex parts again.
+
 ## A carved pillar
 
 `incisedColumnArrays` of `geometry/towns/incised-column.js`. A round column of worked earth or soft stone with helical incisions cut round it (a burial post, a carved pillar, a twisted ritual shaft): one geometry, made once and drawn as many instances. The grooves are cut into the surface itself, the vertices of each sitting inside the column and their normals following its walls, so they catch the light as a cut does; the girth is irregular and a little swollen, the foot flared and darkened, and the top worn round or broken off. Plain typed arrays, worker-safe.
@@ -1703,9 +1717,9 @@ plankLeaf(new GeometryBuilder(), { wide: 1.1, high: 2.1 });
 plankLeaf(new GeometryBuilder(), { split: 0.4, hangs: 0.06 }); // broken in, and off its upper hinge
 ```
 
-## A door mat, an air conditioner's box on a wall, a fire extinguisher with its sign
+## A door mat, an air conditioner's box on a wall, a fire extinguisher with its sign, a post that bends when a car touches it
 
-`doormat` of `geometry/props/doorside-parts.js`. What lies and hangs by a door and along a corridor of today: a mat, the box of an air conditioner on an outside wall with its pipe, a fire extinguisher under its sign.
+`doormat` of `geometry/props/doorside-parts.js`. What lies and hangs by a door and along a corridor of today: a mat, the box of an air conditioner on an outside wall with its pipe, a fire extinguisher under its sign; and the soft post that keeps cars off the kerb before it.
 
 ```js
 import { coolingBox, doormat, extinguisher } from 'roamwright/geometry/props/doorside-parts.js';
@@ -1713,6 +1727,7 @@ import { coolingBox, doormat, extinguisher } from 'roamwright/geometry/props/doo
 doormat(into, { wide: 1.8, deep: 0.9 });
 coolingBox(into, { pipe: 3 }); // on a wall, its joint under the box
 extinguisher(into, {}); // on a wall, its joint on the floor
+bendingPost(into, {}); // on a road
 ```
 
 ## A door of today: flush, panelled or glazed, one leaf or two, with its case, handle and closer
@@ -10541,7 +10556,7 @@ const island = softCorners([[0, 0], [8, 0], [3, 5]], 0.7); // a traffic island
 const top = softCorners([[0, 0], [2, 0], [2, 1], [0, 1]], 0.05, { bend: 0.05 }); // a table top
 ```
 
-**Gives back:** The outline, going the same way round. Corners that hardly turn stay as they are. **Shown by:** [times-square/ground.js](../../examples/times-square/ground.js).
+**Gives back:** The outline, going the same way round. Corners that hardly turn stay as they are. **Shown by:** [bilkent/coffee-house/grounds.js](../../examples/bilkent/coffee-house/grounds.js), [bilkent/coffee-house/inside.js](../../examples/bilkent/coffee-house/inside.js).
 
 ## The country and the sea past a land's edge, as meshes
 

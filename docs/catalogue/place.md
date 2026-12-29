@@ -2750,7 +2750,7 @@ const rooms = { cut: 'z', at: [9], parts: [
 const rows = [
   { room: 'class', does: 'lecture', share: 0.7, hours: [[8.4, 0], [8.5, 1], [12.3, 1], [12.4, 0]] },
   { does: 'pass', many: 12 }, // along the corridor
-  // { room: 'cafe', does: 'queue', line: [[2, 4], [6, 4]], serves: 25 }, from its counter back
+  // { room: 'cafe', does: 'wait', line: [[2, 4], [6, 4]], serves: 25 }, a queue from its counter back
 ];
 const storeys = peopleIndoors(building, rows, { seed: 3 }).map(options => createPlacePeople(options));
 ```
@@ -3201,7 +3201,7 @@ const jobs = houseJobs(houses); // of the world's worker, beside `worldJobs()`
 const movers = createHousePeople(houses, { hour: 12 }); // among the `movers` of a world's people; with `workers`, the pool, they are read there
 ```
 
-**Shown by:** [bilkent/worker.js](../../examples/bilkent/worker.js).
+**Shown by:** [bilkent/life/people.js](../../examples/bilkent/life/people.js), [bilkent/worker.js](../../examples/bilkent/worker.js).
 
 ## The people of a house made by a worker while the page is open
 

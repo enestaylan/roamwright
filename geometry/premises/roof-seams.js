@@ -121,18 +121,18 @@ function shareWithin(plan, [ax, az], [bx, bz]) {
  */
 export function stepsUnder(roof, high, parts) {
   const { slopes, thick } = roof;
-  return edgesOf(roof).flatMap(({ a, b, own, beside }) => {
+  return edgesOf(roof).flatMap(({ a: begin, b: end, own, beside }) => {
     if (beside < 0) return [];
-    const under = (k, t) => heightOn(slopes[k].plane, ...between(a, b, t)) - thick,
+    const under = (k, t) => heightOn(slopes[k].plane, ...between(begin, end, t)) - thick,
       gap = t => Math.min(high, under(own, t)) - Math.min(high, under(beside, t));
     if (Math.max(gap(0), gap(0.5), gap(1)) < LEAST) return [];
     // where either goes past the level part it bends
     const bends = [own, beside].map(k => (high - under(k, 0)) / (under(k, 1) - under(k, 0) || 1e-9));
     return parts.flatMap(part => {
-      const share = shareWithin(part, a, b);
+      const share = shareWithin(part, begin, end);
       if (!share) return [];
       const [begins, ends] = share,
-        fields = Math.ceil(((ends - begins) * farFrom(a, b)) / FIELD),
+        fields = Math.ceil(((ends - begins) * farFrom(begin, end)) / FIELD),
         at = [
           ...Array.from({ length: fields + 1 }, (_, i) => begins + ((ends - begins) * i) / fields),
           ...bends.filter(t => t > begins && t < ends),
@@ -140,7 +140,7 @@ export function stepsUnder(roof, high, parts) {
       return at.slice(1).flatMap((t, i) => {
         const both = [t, at[i]]; // the other way round than the edge, for it is seen from under the higher slope
         if (Math.max(...both.map(gap)) < LEAST) return [];
-        const [from, to] = both.map(each => between(a, b, each)),
+        const [from, to] = both.map(each => between(begin, end, each)),
           [low, top] = [beside, own].map(k => both.map(each => Math.min(high, under(k, each))));
         return [{ from, to, low, top: top.map((y, k) => Math.max(y, low[k])) }];
       });
