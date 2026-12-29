@@ -222,7 +222,7 @@ const people = { count: 40, createCrowds: dressedPeople({ looks: STUDENT_LOOKS, 
 
 A figure builder with `profile: true` gives every face a natural line from the side: forehead, brow, root and tip of the nose, lips and chin, in millimetres before the foot of the nose, spread as they are among men, women and children (`PROFILE`, `geometry/people/face-profile.js`). A look may say its own, as `profile: { chin: -9, tipUp: 12 }`. Without the option a face is as it was.
 
-Cuts of hair of today are in `geometry/people/hair-today.js`. `blunt` cuts hair to one line at its `level`, `stout` makes a tail, a plait or a bun thicker, and `curtain` keeps long hair round the cheeks when it is seen from farther off. Hands close on what somebody `has`: a `phone`, a `cup`, an `umbrella`, a `book` by its edge, the `strap` of the pack on their back.
+Cuts of hair of today are in `geometry/people/hair-today.js`. `blunt` cuts hair to one line at its `level`, `stout` makes a tail, a plait or a bun thicker, and `curtain` says how far round from behind long hair hangs when it is seen from farther off, in degrees: over 100 it lies round the cheeks, under 80 it stays behind the ears. Hands close on what somebody `has`: a `phone`, a `cup`, an `umbrella`, a `book` by its edge, the `strap` of the pack on their back.
 
 ## In a film
 

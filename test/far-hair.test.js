@@ -41,6 +41,16 @@ test('hair cut to one line ends at it from farther off as well', () => {
   }
 });
 
+test('hair tied half up falls behind the ears from farther off as well', () => {
+  // how far forward the hair beside the neck comes, a hand's breadth under the crown of the ears
+  const foremost = (style, lod) => {
+    const hair = hairOf(style, lod),
+      crown = Math.max(...hair.map(p => p[1]));
+    return Math.max(...hair.filter(([, y]) => y < crown - 0.19).map(p => p[2]));
+  };
+  for (const lod of LEVELS) assert.ok(foremost('half up', lod) < foremost('lob', lod) - 0.03, `${lod}`);
+});
+
 test('a bun is seen from farther off', () => {
   for (const lod of LEVELS) assert.ok(least(hairOf('bun', lod), 2) < least(hairOf('pixie', lod), 2) - 0.008);
 });

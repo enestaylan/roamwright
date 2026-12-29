@@ -154,7 +154,7 @@ export const HAIR_TODAY = Object.freeze({
     full: 12,
     uneven: 0.2,
     taper: 0.45,
-    curtain: 104,
+    curtain: 72, // behind the ears
     within: notBound,
     also: halfTied.also.map(part => ({ ...part, within: bound, tail: 260, stout: 0.9 })),
   },
