@@ -16,6 +16,7 @@
 import { mulberry32 } from '../../math/numbers/random.js';
 import { clamp, lerp } from '../../math/numbers/scalar.js';
 import { along } from '../../math/plane/ways.js';
+import { createRoadWatch } from './road-watch.js';
 
 /**
  * How a bus goes: `pace` metres a second on the straight, how much it gains and loses a second, how hard it is pressed to a side in a bend at most (metres a second each second), how long it stands at a stop and how much longer for whoever
@@ -35,7 +36,8 @@ export const BUS_BODY = Object.freeze({
 const APART = 1, // metres between the points of its way
   EASED = 5, // how many of them a corner is rounded over, to each side
   INSIDE = 0.75, // how far in from the side of the bus whoever gets on is gone, metres
-  BESIDE = 0.35, // from its side to whoever it goes past, at least
+  SQUEEZED = 13, // seconds after which it goes past a car it has stood beside, and how many it has for that
+  PAST = 4,
   FAR = 45; // metres ahead one looks
 
 // A closed line `right` metres to the right of the one told, its corners rounded, by points a metre apart.
@@ -92,7 +94,7 @@ function pacesOf({ pts }, { pace, presses }) {
  * @param {number} [o.right=0] How far to the right of the line they keep, metres.
  * @param {typeof BUS_BODY} [o.body=BUS_BODY]
  * @param {Partial<typeof BUS_MANNERS>} [o.manners]
- * @param {() => Iterable<{ ax: number, az: number, ground: number, out: number }>} [o.onFoot] Whoever is about: it stops before those on the road.
+ * @param {ReturnType<typeof import('./road-watch.js').createRoadWatch>} [o.watch] Who else is on the road, on foot or in what something else drives: it stops before them.
  * @param {number} [o.seed=0]
  * @returns {{ buses: LineBus[], doors: object[], doorAt: (stop: number) => number, floorAt: (x: number, z: number) => number | null, update: (dt: number) => void, length: number }} `doors` for the `doors` of
  *   `createPlacePeople`, for each stop the front one, by which people get on, and the one they get off by; `doorAt` is which of these a stay at a stop is for (`door`); `floorAt` is the height of the floor
@@ -100,7 +102,7 @@ function pacesOf({ pts }, { pace, presses }) {
  *
  * @typedef {object} LineBus
  * @property {number} x The middle of its body, metres. @property {number} y @property {number} z
- * @property {number} yaw The way it goes, radians, 0 to +z. @property {number} pitch How far its front is raised. @property {number} steer How far its front wheels are turned, radians.
+ * @property {number} length @property {number} width Metres. @property {number} yaw The way it goes, radians, 0 to +z. @property {number} pitch How far its front is raised. @property {number} steer How far its front wheels are turned, radians.
  * @property {number} gone Metres it has gone. @property {number} v Metres a second. @property {boolean} brakes
  * @property {number} open How far its doors are open, 0 to 1. @property {number} stop Which stop it stands at, -1 for none.
  */
@@ -112,7 +114,7 @@ export function createBusLine({
   right = 0,
   body = BUS_BODY,
   manners: told,
-  onFoot = () => [],
+  watch = createRoadWatch(),
   seed = 0,
 }) {
   if (!(line?.length >= 3)) throw new RangeError('createBusLine: a `line` goes round; give three points or more');
@@ -154,7 +156,7 @@ export function createBusLine({
   }
 
   const buses = Array.from({ length: count }, (_, i) => {
-    const bus = { ...{ x: 0, y: 0, z: 0, yaw: 0, pitch: 0, steer: 0 }, ...{ s: round((way.length * i) / count + 20), v: manners.pace * 0.6, gone: 0 }, ...{ brakes: false, open: 0, stop: -1, until: 0, left: -1 } };
+    const bus = { ...{ x: 0, y: 0, z: 0, yaw: 0, pitch: 0, steer: 0, length: body.length, width: body.width }, ...{ s: round((way.length * i) / count + 20), v: manners.pace * 0.6, gone: 0 }, ...{ brakes: false, open: 0, stop: -1, until: 0, left: -1, stood: 0 } };
     lay(bus);
     return bus;
   }); // prettier-ignore
@@ -192,17 +194,14 @@ export function createBusLine({
   }
 
   // How far it is to whoever is on the road before it, to the bus ahead, and to its next stop.
+  let driven = null;
+  const wayAhead = (metres, out) => along(way, round(driven.s + metres), out),
+    looks = { y: 0, half: body.width / 2, sight: FAR, isSqueezed: false };
   function roomBefore(bus) {
-    const [s, c] = [Math.sin(bus.yaw), Math.cos(bus.yaw)],
-      half = body.width / 2 + BESIDE;
-    let room = Infinity;
-    for (const { ax, az, ground, out } of onFoot()) {
-      if (out !== 1) continue;
-      const [dx, dz] = [ax - bus.x, az - bus.z],
-        ahead = dx * s + dz * c - body.length / 2;
-      if (ahead < -0.5 || ahead > FAR || Math.abs(ground - bus.y) > 1.5) continue;
-      if (Math.abs(dx * c - dz * s) < half) room = Math.min(room, ahead - manners.keeps);
-    }
+    driven = bus;
+    looks.y = bus.y;
+    looks.isSqueezed = bus.stood < 0;
+    let room = watch.room(wayAhead, looks) - manners.keeps;
     for (const other of buses) if (other !== bus) room = Math.min(room, round(other.s - bus.s) - body.length - (other.stop < 0 ? 6 : 3));
     return Math.max(0, room);
   }
@@ -242,6 +241,8 @@ export function createBusLine({
     const was = bus.v;
     bus.v = clamp(most, Math.max(0, was - 3.5 * dt), was + manners.gains * dt);
     bus.brakes = bus.v < was - 0.15 * dt;
+    // under 0 while it goes past a car beside it, each having stood in the other's way
+    bus.stood = bus.stood > SQUEEZED ? -PAST : bus.stood < 0 || bus.v < 0.1 ? bus.stood + dt : 0;
     const step = Math.min(bus.v * dt, off);
     bus.s = round(bus.s + step);
     bus.gone += step;
@@ -250,6 +251,7 @@ export function createBusLine({
     ...{ buses, doors, floorAt, length: way.length },
     doorAt: stop => stop * body.doors.length,
     update(dt) {
+      watch.look();
       for (const bus of buses) {
         if (bus.stop < 0) go(bus, dt);
         else stand(bus, dt);

@@ -5,7 +5,7 @@
  * ```js
  * const title = createWorldTitle({ name: 'Haven', sub: 'A small town by the water', enter: 'Enter', go: async bar => bar.show(1, 1, 'Raising the houses') });
  * title.isOpen(); // true until the world stands
- * title.joinSearch(search); // its button opens the world's own search over it, and what is found there is gone to as the visitor comes in
+ * title.joinSearch(null); // there is none here; given that of `createWorldSearch` its button opens it over the title, and what is found there is gone to as the visitor comes in
  * ```
  *
  * @level page

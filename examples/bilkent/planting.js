@@ -122,10 +122,9 @@ function firstPlaces(isOpen, seed) {
  *
  * @param {(x: number, z: number) => boolean} isOpen Whether a tree may stand there. @param {number} seed
  * @param {{ x: number, z: number, r: number }[]} [clear=[]] What none grows near: lamps, signs, doors, crossings.
- * @param {object[]} [more=[]] Trees set elsewhere, `{ kind, x, z, size }`.
  * @returns {Float32Array} `x, 0, z`, the size and the kind's share, five numbers a tree.
  */
-export function treePlaces(isOpen, seed, clear = [], more = []) {
+export function treePlaces(isOpen, seed, clear = []) {
   const random = mulberry32(seed * 7 + 3),
     { vnoise } = createNoise(seed + 71),
     hash = createHash(seed + 5),
@@ -174,8 +173,13 @@ export function treePlaces(isOpen, seed, clear = [], more = []) {
     fill(x, z, isDry ? { ...GREENS, clumps: GREENS.dry } : GREENS, 6);
   }
   for (const { x, z, isPlanted, size } of treesAround()) set(isPlanted ? 'blackPine' : random() < 0.7 ? 'ash' : 'maple', x, z, size);
-  for (const { kind, x, z, size } of more) set(kind, x, z, size);
   return Float32Array.from(numbers);
+}
+
+// Trees set elsewhere, `{ kind, x, z, size }`, in the five numbers of `treePlaces`.
+function rowsOf(trees = [], seed) {
+  const random = mulberry32(seed * 13 + 3);
+  return trees.flatMap(({ kind, x, z, size }) => [x, 0, z, size, formOf(kind, random())]);
 }
 
 /**
@@ -225,14 +229,14 @@ function plantLow({ worldGroup: group, land, seed, sky }, places) {
 /**
  * @param {object} world What `createWorld` hands to `build`: the group the trees go into (`worldGroup`), who looks (`camera`), the ground they stand on (`land`),
  *   who takes their pictures (`workers`), the air they stand in (`sky`), the `seed` of it all, and `followLevel` to keep full trees farther away on Ultra.
- * @param {(x: number, z: number) => boolean} isOpen Whether a tree may stand there.
- * @param {{ x: number, z: number, r: number }[]} clear What nothing grows near.
+ * @param {object} places What grows where (`standing.js`).
+ * @param {Float32Array} places.trees @param {object[]} places.low As {@link treePlaces} and {@link lowPlaces} tell them.
  * @param {Promise<object[]>} [more] Trees that are set elsewhere, `{ kind, x, z, size }`.
  * @returns {{ update: (seconds: number) => void, ready: Promise<number> }}
  */
-export function plantCampus(world, isOpen, clear, more) {
+export function plantCampus(world, { trees: places, low }, more) {
   const { worldGroup: parent, camera, land, workers, sky, seed, followLevel } = world,
-    sway = plantLow(world, lowPlaces(isOpen, seed, clear)),
+    sway = plantLow(world, low),
     { material, update } = createTreeMaterial({ wind: sky.wind });
   // the leaves are waited for; the bark is asked for as the first tree is drawn, and comes when nothing else is left to do
   paintPlantTexturesBy(workers.pooled() ? what => workers.run('plant texture', what) : null, { fine: true, sharp: 8 });
@@ -246,10 +250,8 @@ export function plantCampus(world, isOpen, clear, more) {
     },
     trees = standPlaceTrees(
       {
-        heightAt: land.bareAt,
-        trees: [],
-        tiles: [{ index: 0 }],
-        treesOf: async () => (await leaves, treePlaces(isOpen, seed, clear, await more)),
+        ...{ heightAt: land.bareAt, trees: [], tiles: [{ index: 0 }] },
+        treesOf: async () => (await leaves, Float32Array.from([...places, ...rowsOf(await more, seed)])),
       },
       {
         ...{ parent, camera, seed, workers },

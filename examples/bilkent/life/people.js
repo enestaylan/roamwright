@@ -4,14 +4,16 @@
  */
 import { STAFF_LOOKS } from 'roamwright/geometry/people/looks-staff.js';
 import { STUDENT_LOOKS, STUDENT_SECONDS } from 'roamwright/geometry/people/looks-students.js';
+import { TODAY_CUTS } from 'roamwright/geometry/people/persons-today.js';
 import { wardrobeOf } from 'roamwright/geometry/people/peoples-today.js';
 import { houseMovers } from 'roamwright/motion/towns/house-movers.js';
 import { dressedPeople } from 'roamwright/rendering/world/dressed-people.js';
 import { createPlaceLife } from 'roamwright/rendering/world/place-life.js';
-import { INDOORS_HERE } from './indoors.js';
+import { INDOORS_HERE, USUALLY_TAUGHT } from './indoors.js';
 import { SOUTH_INDOORS, USUALLY } from './indoors-south.js';
-import { campusOutdoors } from './outdoors.js';
-import { showShuttle, startShuttle } from './shuttle.js';
+import { HEADSCARVES, campusOutdoors } from './outdoors.js';
+import { startRoads } from './roads.js';
+import { showShuttle } from './shuttle.js';
 import { BEASTS, HOUSES_READ, OUTDOOR_POSTS } from './staff.js';
 
 // mostly white, black, grey, navy and denim, as students are; a strong colour is on one of three
@@ -19,29 +21,37 @@ const CLOTHES = [
   ...[0xe2dfd6, 0xd8d4c8, 0xcfd2d4, 0x23262e, 0x1f2023, 0x2c2e33, 0x8b8f96, 0x5d6168, 0xa9abab, 0x26344d, 0x2f4a6d, 0x31405a],
   ...[0x6f8aa8, 0xa7b7c9, 0xc9b7a0, 0xb5a78f, 0x7d2f34, 0x55705a, 0x4a5240, 0xb98a3a, 0x7a4b38, 0x5b4a63, 0xc99a9c, 0x3c7078],
 ];
-// (the whole page has one season)
-const wearsHeadscarf = ({ wears }) => wears.some(({ cut }) => cut === 'headscarf');
 // most are fair and many of them blond; hardly anybody is dark
 const PEOPLES = { blond: 38, fair: 46, olive: 14, eastern: 0.6, brown: 0.7, black: 0.7 };
-const DRESS = {
-  // the few headscarves of the campus are out of doors
-  looks: wardrobeOf({
-    ...{ season: 'warm', city: 'turkish' },
-    looks: STUDENT_LOOKS.map(look => (wearsHeadscarf(look) ? { ...look, onlyOutside: true } : look)),
-  }),
+/** The same clothes and hair on the way to a lecture as in the hall. */
+export const CAMPUS_DRESS = {
+  cuts: {
+    ...TODAY_CUTS,
+    woman: { ...TODAY_CUTS.woman, young: ['long straight', 'ponytail', 'long curls', 'half up', 'high bun', 'plait'] },
+  },
+  looks: wardrobeOf({ season: 'warm', city: 'turkish', most: 34, looks: STUDENT_LOOKS }),
   ...{ characters: STAFF_LOOKS, city: PEOPLES, seconds: STUDENT_SECONDS },
 };
 
 /**
  * Whoever is about on the campus, in its canteens and on its shuttle.
  *
- * @param {number} hour The hour the page begins at. @param {object} [lamps] The light of the ground they walk on, by night on them too (`dressedPeople`).
+ * @param {number} hour The hour the page begins at. @param {object[]} flights The steps of its ground (`campusGround`).
+ * @param {() => { x: number, z: number, r: number }[]} standing What stands on that ground, once it is laid (`standing.js`).
+ * @param {object} [lamps] The light of the ground they walk on, by night on them too (`dressedPeople`).
  * @returns {ReturnType<typeof createPlaceLife>}
  */
-export const campusLife = (hour, lamps) =>
+export const campusLife = (hour, flights, standing, lamps) =>
   createPlaceLife({
-    ...{ hour, crowds: { ...DRESS, lamps, clothes: CLOTHES }, outdoors: campusOutdoors, houses: HOUSES_READ, beasts: BEASTS },
-    ...{ startLine: startShuttle, showLine: showShuttle },
+    ...{
+      hour,
+      crowds: { ...CAMPUS_DRESS, lamps, clothes: CLOTHES },
+      outdoors: (groundAt, shuttle) => campusOutdoors(groundAt, shuttle, flights, standing()),
+      houses: HOUSES_READ,
+      beasts: BEASTS,
+    },
+    without: HEADSCARVES,
+    ...{ startLine: startRoads, showLine: showShuttle },
     posts: [{ posts: OUTDOOR_POSTS, seed: 3 }],
   });
 
@@ -56,11 +66,12 @@ export const campusLife = (hour, lamps) =>
  */
 export function peopleOf(name, plan, hour, which = 0) {
   const told = INDOORS_HERE[name],
-    rows = Array.isArray(told?.[0]) ? told[which] : told;
+    rows = Array.isArray(told?.[0]) ? told[which] : told,
+    usual = name in SOUTH_INDOORS ? USUALLY : USUALLY_TAUGHT;
   return rows
     ? {
-        ...{ clothes: CLOTHES, createCrowds: dressedPeople(DRESS) },
-        movers: () => houseMovers({ plan, rows, usual: name in SOUTH_INDOORS ? USUALLY : undefined, hour, seed: 7 }),
+        ...{ clothes: CLOTHES, createCrowds: dressedPeople(CAMPUS_DRESS) },
+        movers: () => houseMovers({ plan, rows, usual, hour, seed: 7 }).map(mover => ({ ...mover, without: HEADSCARVES })),
       }
     : false;
 }
