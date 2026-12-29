@@ -2,14 +2,19 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { CityFaces } from '../geometry/builder/city-surface.js';
+import { lineDistance } from '../geometry/ground/path-field.js';
+import { readMapLine } from '../geometry/maps/map-features.js';
 import { layCountry } from '../geometry/ground/laid-country.js';
 import { layAround } from '../geometry/premises/around-house.js';
 import { buildOutside } from '../geometry/premises/building-outside.js';
 import { readBuilding } from '../geometry/premises/building-plan.js';
 import { closedSquares } from '../geometry/premises/closed-squares.js';
 import { insidePolygon } from '../math/plane/polygon.js';
-import { closedPlans } from '../examples/bilkent/bodies.js';
+import { closedBody, closedPlans } from '../examples/bilkent/bodies.js';
 import { BUILDINGS, plans } from '../examples/bilkent/buildings.js';
+import { HOUSES } from '../examples/bilkent/data/houses.js';
+import { bareLand } from '../examples/bilkent/levels.js';
+import { STAFF_HOUSES, staffAreas } from '../examples/bilkent/staff-quarter.js';
 import { campusGround } from '../examples/bilkent/ground.js';
 import { roadSheet, ROUND_ROADS } from '../examples/bilkent/outskirts.js';
 import { BAYS, avenue } from '../examples/bilkent/roads.js';
@@ -43,6 +48,44 @@ test('the first 48 ground tiles stay within the opening geometry budget', () => 
   let faces = 0;
   for (let i = 0; i < tiles; i++) faces += land.buildTile(i).faces;
   assert.ok(faces <= budget, `${faces} faces, budget ${budget}`);
+});
+
+test('the bank clears the ground floor glazing of the two houses by the market', () => {
+  for (const row of HOUSES.filter(house => house.isInCorner)) {
+    const plan = closedBody(row, bareLand),
+      building = readBuilding(plan);
+    let count = 0;
+    for (const { from, to, length, holes } of building.fronts) {
+      for (const { kind, u0, u1, v0, storey } of holes) {
+        if (kind !== 'window' || storey !== plan.cellars) continue;
+        for (const u of [u0, (u0 + u1) / 2, u1]) {
+          const x = plan.at[0] + from[0] + ((to[0] - from[0]) * u) / length,
+            z = plan.at[1] + from[1] + ((to[1] - from[1]) * u) / length,
+            clear = plan.y + v0 - land.heightAt(x, z);
+          assert.ok(clear > 0.05, plan.name + ' sill ' + told([x, z]) + ' clears the bank by ' + clear);
+          count++;
+        }
+      }
+    }
+    assert.ok(count > 0, plan.name);
+  }
+});
+
+test('the pavements of the staff quarter go clear of every house', () => {
+  const pavements = staffAreas().filter(area => area.surface === 'setts');
+  assert.ok(pavements.length);
+  for (const { line } of STAFF_HOUSES) {
+    const ring = readMapLine(line);
+    for (const [i, [x, z]] of ring.entries()) {
+      const [x0, z0] = ring.at(i - 1),
+        steps = Math.ceil(Math.hypot(x - x0, z - z0) * 2);
+      for (let k = 0; k < steps; k++) {
+        const a = x0 + ((x - x0) * k) / steps,
+          b = z0 + ((z - z0) * k) / steps;
+        for (const road of pavements) if (lineDistance(road.line, a, b) < road.width / 2) assert.fail('pavement at ' + told([a, b]));
+      }
+    }
+  }
 });
 
 test('the car park opposite the market holds the road level to its eastern edge', () => {

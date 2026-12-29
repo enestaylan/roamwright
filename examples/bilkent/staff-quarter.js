@@ -3,6 +3,7 @@
  * and what grows in the gardens. Outlines and roads are the map's; fences, playground and gardens are set after what one sees from the road, not measured.
  * @module
  */
+import { floorOnSlope } from 'roamwright/geometry/premises/house-body.js';
 import { readMapLine } from 'roamwright/geometry/maps/map-features.js';
 import { buildFitting } from 'roamwright/geometry/towns/street-fittings.js';
 import { buildIronFence } from 'roamwright/geometry/towns/iron-fence.js';
@@ -12,7 +13,7 @@ import { mulberry32 } from 'roamwright/math/numbers/random.js';
 import { insidePolygon } from 'roamwright/math/plane/polygon.js';
 import market from './buildings/meteksan.js';
 import { HOUSES } from './data/houses.js';
-import { ROADS } from './data/map.js';
+import { ROUND_ROADS } from './outskirts.js';
 import { STAFF_ROWS } from './data/staff-houses.js';
 import { bareLand } from './levels.js';
 
@@ -127,9 +128,8 @@ const nearestOn = ([ax, az], [bx, bz], x, z) => {
 
 // The roads of the quarter with a pavement of grey blocks to both sides, laid under them from edge to edge.
 const BESIDE = 1.6, // metres
-  PAVEMENTS = ROADS.filter(({ isLane }) => !isLane)
-    .map(({ line, width }) => ({ line: readMapLine(line), width: width + BESIDE * 2 }))
-    .filter(({ line }) => line.some(at => isInQuarter(...at)));
+  streets = ROUND_ROADS.filter(({ line }) => line.some(at => isInQuarter(...at))),
+  PAVEMENTS = streets.filter(({ isLane }) => !isLane).map(({ line, width }) => ({ line, width: width + BESIDE * 2 }));
 
 /** @param {{ line: number[][], isLane?: boolean }} road Its line `[x, y, z]` a point. @returns {number} How much broader than itself the land is level across it, metres: for its pavements, where it has them. */
 export const besideRoad = ({ line, isLane }) => (!isLane && line.some(([x, , z]) => isInQuarter(x, z)) ? BESIDE * 2 + 0.8 : 1);
@@ -149,25 +149,28 @@ export const staffAreas = () => [
   },
 ];
 
-// How far the slope above a house is dug away for it: to under its lowest sills, or where the hill is too high for that, to the floor over them.
-const dugTo = (y, x, z) => {
-  const land = bareLand(x, z);
-  return land > y ? Math.max(Math.min(land, y + 0.4), land - STOREY) : land;
-};
+// The dean's building stands on the same hillside as the staff houses.
+const dean = corner.find(({ letter }) => letter === 'U');
 
 /** @returns {object[]} The land as it was made for the houses: the slope dug away above each, and level before its door; as `grades` of `createLaidLand`. */
 export const staffGrades = () => [
   { points: readMapLine('125,-434.5 113.1,-424 115.6,-421.1 127.5,-431.6'), y: HOUSE_STEPS.y0, blend: 3, firm: true },
-  ...STAFF_HOUSES.map(({ line, y }) => {
+  ...[...STAFF_HOUSES, dean].map(({ line, y, letter }) => {
+    // The glazing of U runs down to the floor, lower than the sills of the flats.
     const points = readMapLine(line),
+      limit = letter === 'U' ? (y ?? floorOnSlope(points, bareLand)) - STEP : y + 0.4,
+      dugTo = (x, z) => {
+        const land = bareLand(x, z);
+        return Math.max(Math.min(land, limit), land - STOREY);
+      },
       walls = [...points, points[0]].flatMap(([bx, bz], i, all) => {
-        if (!i) return [[bx, dugTo(y, bx, bz), bz]];
+        if (!i) return [[bx, dugTo(bx, bz), bz]];
         const [ax, az] = all[i - 1],
           count = Math.ceil(Math.hypot(bx - ax, bz - az) / 2.5);
         return Array.from({ length: count }, (_, k) => {
           const share = (k + 1) / count,
             [x, z] = [ax + (bx - ax) * share, az + (bz - az) * share];
-          return [x, dugTo(y, x, z), z];
+          return [x, dugTo(x, z), z];
         });
       });
     return { line: walls, width: 3.4, blend: 4, bank: 1.6, first: true };
@@ -357,9 +360,7 @@ const MARKET_DOORS = [
 // Where people walk along the roads: both pavements, and the lanes, which have none.
 const ALONG = [
     ...PAVEMENTS.flatMap(road => [-1, 1].map(side => ({ width: BESIDE, line: pavementOf(road, side) }))),
-    ...ROADS.filter(({ isLane }) => isLane)
-      .map(({ line }) => ({ width: 3, line: readMapLine(line) }))
-      .filter(({ line }) => line.some(at => isInQuarter(...at))),
+    ...streets.filter(({ isLane }) => isLane).map(({ line }) => ({ width: 3, line })),
   ],
   // a path to a door, on to where people walk next to its end
   joined = way => {
