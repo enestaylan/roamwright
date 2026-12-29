@@ -11,6 +11,7 @@ import { smoothRoads } from 'roamwright/geometry/ground/smooth-roads.js';
 import { readMapLine } from 'roamwright/geometry/maps/map-features.js';
 import { readPackedLines } from 'roamwright/math/plane/packed-lines.js';
 import { insidePolygon } from 'roamwright/math/plane/polygon.js';
+import { isOfGround } from './dorms/sports-ground.js';
 import { CITY_PARKING, CITY_ROADS, CITY_WOODS, LAKES, PITCHES, SWIMMING, TRACKS } from './data/beyond.js';
 import { PARKING, ROADS } from './data/map.js';
 import { CAMPUS_HOUSES, CITY_HOUSES } from './data/plain-houses.js';
@@ -122,8 +123,9 @@ export const cityAreas = () => [
   ...FAR_ROADS.map(({ line, width }) => ({ ...STRIP, colour: 0x5a5b5d, line, width })),
 ];
 
-/** @returns {object[]} Courts and pitches, as areas that want a fine ground. */
-export const courts = () => PITCHES.map(({ game, line }) => ({ ...COURTS[game], points: readMapLine(line) }));
+/** @returns {object[]} Courts and pitches, as areas that want a fine ground; those by the dormitories are built in full (`dorms/sports-ground.js`). */
+export const courts = () =>
+  PITCHES.filter(row => !isOfGround(row)).map(({ game, line }) => ({ ...COURTS[game], points: readMapLine(line) }));
 
 /**
  * @param {(x: number, z: number) => number} heightAt The bare land.

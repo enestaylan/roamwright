@@ -18,6 +18,7 @@ import { readMapLine } from 'roamwright/geometry/maps/map-features.js';
 import { LAND, countryAreas, isBeyond } from './country.js';
 import { BEDS, LAWNS, PATHS, POINTS, WALLS, WOODS } from './data/map.js';
 import { VERGES } from './data/planting.js';
+import { LEVEL_HERE, groundsHere } from './dorms/sports-ground.js';
 import { LEVELS, PRECINCT, bareLand, gradeCampus } from './levels.js';
 import { FAR_ROADS, ROUND_ROADS, courts, lakes, roadSheet } from './outskirts.js';
 import { onRoads } from './roads.js';
@@ -161,6 +162,7 @@ export function campusGround(plans) {
     open = lakes(bareLand),
     fixed = [
       ...LEVELS.map(({ points, y }) => ({ points, y, blend: 3 })),
+      ...LEVEL_HERE.map(level => ({ ...level, blend: 7 })),
       ...doors.flat().map(door => placeBefore(door)),
       ...rounds.flatMap(({ grades }) => grades),
     ],
@@ -194,6 +196,7 @@ export function campusGround(plans) {
     })),
     beside = kerbSides(laid),
     marked = [...onRoads(crossings()), ...roadMarks(zebras())],
+    sports = groundsHere(),
     ofHouses = rounds.flatMap(({ areas }) => areas),
     isOver = ({ line, points = line }) => points.some(isBeyond),
     isInSquare = ({ points }) => insidePolygon(PRECINCT, ...points[0]);
@@ -205,6 +208,7 @@ export function campusGround(plans) {
       ...each(WOODS, { surface: 'grass', colour: 0x606646, wear: 0.55, seed: 4 }), // near to the lawns' own colour: where a wood ends the grass changes by its cover, softly
       ...each(LAWNS, LAWN),
       ...courts(),
+      ...sports,
       ...beside.walks,
       ...ways,
       ...slabs.filter(slab => !isInSquare(slab)),
@@ -244,7 +248,7 @@ export function campusGround(plans) {
           { surface: 'grass', colour: 0x606646, wear: 0.55, seed: 4 },
         ),
       ],
-      ways: [...courts(), ...beside.walks, ...ways, ...beside.islands, ...asphalt, ...marked].filter(isOver),
+      ways: [...courts(), ...sports, ...beside.walks, ...ways, ...beside.islands, ...asphalt, ...marked].filter(isOver),
       hem: 5,
     },
     roads: [

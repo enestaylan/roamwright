@@ -5844,7 +5844,7 @@ const walls = new CityFaces(), glass = new CityFaces();
 glow.build(walls, glass);
 ```
 
-**Gives back:** `areas` for `layGround`, after those it stands on; `outline` its ground plan; `solids` what holds a walker at its sides and its back, for `addHouses`; `build` adds the sides and the back; `seats({ taken, seed, from, ways, doing })` tells who sits on its steps, for `createOpenWalkers`: the share of its places taken, by parties, from which step up; how often each way to sit is met (`ground`, `cross`) and what they do there (`phone`, `chat`, `eat`, `drink` ..., '' for nothing). **Shown by:** [times-square/ground.js](../../examples/times-square/ground.js).
+**Gives back:** `areas` for `layGround`, after those it stands on; `outline` its ground plan; `solids` what holds a walker at its sides and its back, for `addHouses`; `build` adds the sides and the back; `seats({ taken, seed, from, ways, doing })` tells who sits on its steps, for `createOpenWalkers`: the share of its places taken, by parties, from which step up; how often each way to sit is met (`ground`, `cross`) and what they do there (`phone`, `chat`, `eat`, `drink` ..., '' for nothing). **Shown by:** [bilkent/dorms/sports-ground.js](../../examples/bilkent/dorms/sports-ground.js), [times-square/ground.js](../../examples/times-square/ground.js).
 
 ## A statue, a scarecrow, a doll or a body broken in pieces on the ground
 
@@ -8910,7 +8910,7 @@ const marks = roadMarks([
 const ground = layGround({ heightAt: () => 0, rect: { x0: -8, z0: -8, x1: 24, z1: 96 }, areas: marks, base: { surface: 'asphalt', colour: 0x4a4a4c } });
 ```
 
-**Gives back:** Areas for `layGround`; they come after the road's and the pavement's own, which they lie on. **Shown by:** [bilkent/ground.js](../../examples/bilkent/ground.js), [bilkent/road-looks.js](../../examples/bilkent/road-looks.js).
+**Gives back:** Areas for `layGround`; they come after the road's and the pavement's own, which they lie on. **Shown by:** [bilkent/dorms/sports-ground.js](../../examples/bilkent/dorms/sports-ground.js), [bilkent/ground.js](../../examples/bilkent/ground.js).
 
 ## Meat for many, cooked over an open fire
 

@@ -43,6 +43,7 @@ import { furniture } from './furnished.js';
 import { campusGround, crossings, doorsOfCampus } from './ground.js';
 import { PLAIN } from './outskirts.js';
 import { places, views } from './place.js';
+import { buildSportsGround, isPlayedOn } from './dorms/sports-ground.js';
 import { plantCampus } from './planting.js';
 import { campusLife } from './life/people.js';
 import { BAYS, BY_ROADS, avenue, strewnByRoads, takenAt, weedsByRoads } from './roads.js';
@@ -103,7 +104,9 @@ function build(world) {
     faces = new CityFaces(),
     { lamps, solids } = buildThings(faces, land.groundAt),
     outskirts = new CityFaces(),
-    isOpen = (x, z) => isOutside(x, z) && !isHard.has(land.surfaceAt(x, z)),
+    sports = new CityFaces(),
+    playing = buildSportsGround(sports, land.groundAt),
+    isOpen = (x, z) => isOutside(x, z) && !isPlayedOn(x, z) && !isHard.has(land.surfaceAt(x, z)),
     furnished = furniture({ standing: ROUNDED, crossings: crossings(), isFree: isOpen }),
     kept = [
       ...[...furnished, ...ROUNDED].map(({ x, z }) => ({ x, z, r: 2 })),
@@ -112,7 +115,7 @@ function build(world) {
     ],
     trees = plantCampus(world, isOpen, kept);
   const shut = standClosedHouses({ plans: closedPlans(Object.keys(BUILDINGS)), begun, kit, parent: group, spaces });
-  group.add(cityMesh(faces, kit.outside));
+  group.add(cityMesh(faces, kit.outside), Object.assign(cityMesh(sports, kit.outside), { name: 'sports ground' }));
   for (const square of buildInSquares(furnished, { heightAt: land.groundAt }))
     group.add(Object.assign(cityMesh(square, kit.outside), { name: 'furniture' }));
   buildQuarters(outskirts, land.groundAt);
@@ -149,7 +152,9 @@ function build(world) {
     shape: world.workers.run('statue shape', { name: 'founder' }),
   });
   group.add(statue.group);
-  addHouses(spaces, [...solids, ...statue.solids, ...solidsOfRows(furnished, { heightAt: land.groundAt })], { room: 0.2 });
+  addHouses(spaces, [...solids, ...playing.solids, ...statue.solids, ...solidsOfRows(furnished, { heightAt: land.groundAt })], {
+    room: 0.2,
+  });
   // the library is not walked into yet, but it is lit till late
   const lit = [...plans, ...closedPlans(Object.keys(BUILDINGS)).filter(({ name }) => name.startsWith('Kütüphane'))],
     fronts = lit.flatMap(plan => frontGlows(readBuilding(plan), { groundAt: land.groundAt })),
@@ -157,7 +162,12 @@ function build(world) {
     hung = plans.flatMap(plan => glowsOutside(plan)).filter(({ height }) => height !== undefined);
   // the campus lies on a hill: its lamps and its doors light the ground where it is
   laySlopingStreets(kit.uniforms, { heightAt: land.groundAt, ...SLOPES });
-  lightStreets(kit.uniforms, { items: [...lamps, ...furnished.map(lampOf)], houses: [], more: [...fronts, ...hung], strength: 2.6 });
+  lightStreets(kit.uniforms, {
+    items: [...lamps, ...playing.lamps, ...furnished.map(lampOf)],
+    houses: [],
+    more: [...fronts, ...hung],
+    strength: 2.6,
+  });
   // what the lamps lay on the paving comes back up on the walls beside it
   kit.uniforms.uSpill.value = 1.3;
   const cars = carsInBays(BAYS, { heightAt: land.groundAt, seed: 5, taken: takenAt }),

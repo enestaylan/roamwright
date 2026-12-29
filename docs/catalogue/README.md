@@ -1038,6 +1038,7 @@ One thing by itself: a person, a horse, a house, a ship, a tree. Take it as it i
 - [a ferry terminal, a landing hall or a pier with a waiting room](whole.md#a-ferry-terminal-a-landing-hall-or-a-pier-with-a-waiting-room): `buildFerryHall`
 - [a floating mountain of basalt columns that a visitor flies round and lands on](whole.md#a-floating-mountain-of-basalt-columns-that-a-visitor-flies-round-and-lands-on): `createTornRock`
 - [a food cart, a baker's or a fruit seller's barrow, an ice cream chest, a coffee wagon in a street](whole.md#a-food-cart-a-bakers-or-a-fruit-sellers-barrow-an-ice-cream-chest-a-coffee-wagon-in-a-street): `buildStreetCart`
+- [a football pitch, a tennis or a basketball court in the open, fenced and lit](whole.md#a-football-pitch-a-tennis-or-a-basketball-court-in-the-open-fenced-and-lit): `ballCourt`
 - [a footbridge that hangs over a river](whole.md#a-footbridge-that-hangs-over-a-river): `buildSuspensionBridge`
 - [a giant shape seen for a moment in a storm of dust, with the ground cracking and glowing before it](whole.md#a-giant-shape-seen-for-a-moment-in-a-storm-of-dust-with-the-ground-cracking-and-glowing-before-it): `createStormShape`
 - [a god's or a warren's storm, chains lashing the sea or a field out of the clouds](whole.md#a-gods-or-a-warrens-storm-chains-lashing-the-sea-or-a-field-out-of-the-clouds): `createChainStorm`
@@ -1084,6 +1085,7 @@ One thing by itself: a person, a horse, a house, a ship, a tree. Take it as it i
 - [a town's vehicles, my own among them, made without holding up the page](whole.md#a-towns-vehicles-my-own-among-them-made-without-holding-up-the-page): `vehicleJobs`
 - [a watch, scent, a shoe or a burger for an advertisement on a screen](whole.md#a-watch-scent-a-shoe-or-a-burger-for-an-advertisement-on-a-screen): `screenGood`
 - [a wave of mist or magic that comes down a passage, or a gate of light adrift](whole.md#a-wave-of-mist-or-magic-that-comes-down-a-passage-or-a-gate-of-light-adrift): `createVeilSheets`
+- [a white tent hall over courts, an ice rink or a store](whole.md#a-white-tent-hall-over-courts-an-ice-rink-or-a-store): `buildMembraneHall`
 - [a whole city on the horizon in one mesh](whole.md#a-whole-city-on-the-horizon-in-one-mesh): `buildPlainHouse`
 - [a windmill or a watermill](whole.md#a-windmill-or-a-watermill): `tellMills`
 - [a wooden landing stage with goods on it, a fishermen's jetty, a small harbour's pier in use](whole.md#a-wooden-landing-stage-with-goods-on-it-a-fishermens-jetty-a-small-harbours-pier-in-use): `landingStage`

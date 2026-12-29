@@ -266,6 +266,22 @@ smoke.length; // 1: where to let it rise
 
 **Gives back:** In the world: where who sells stands and who buys (`turn` as here), where smoke rises, where the pole of a parasol goes, where its lamp is, and how much ground it takes, `[along, across]`. **Shown by:** [istanbul-today/quay.js](../../examples/istanbul-today/quay.js).
 
+## A football pitch, a tennis or a basketball court in the open, fenced and lit
+
+`ballCourt` of `geometry/towns/ball-court.js`. A playing court or field in the open: its level floor and the lines of its game as areas of a laid ground (`layGround`), and what stands on it as a town's faces: goals with their nets, hoops on posts or a net across, a high wire fence with its gates, floodlights on masts. Worker-safe.
+
+```js
+import { CityFaces } from 'roamwright/geometry/builder/city-surface.js';
+import { ballCourt } from 'roamwright/geometry/towns/ball-court.js';
+
+const faces = new CityFaces();
+const pitch = ballCourt({ game: 'football', at: [0, 0], long: 42, wide: 24, lights: 4, fence: { gates: [[60, 63]] } }); // a small one of artificial turf
+const tennis = ballCourt({ game: 'tennis', at: [50, 0], turn: Math.PI / 2, y: 1.2, fence: {} });
+const { lamps, solids } = pitch.build(faces); // and pitch.level, pitch.areas for the ground
+```
+
+**Gives back:** `level`: the ground it wants flat; `areas`: its floor and lines, for a laid ground. `lamps` are where light comes from, `{ x, y, z }`. **Shown by:** [bilkent/dorms/sports-ground.js](../../examples/bilkent/dorms/sports-ground.js).
+
 ## A footbridge that hangs over a river
 
 `buildSuspensionBridge` of `geometry/towns/landmark-bridge.js`. A suspension bridge for who goes on foot, for a town of today: a slender deck that rises a little to its middle, hung by thin rods from two cables over a pair of towers that stand in the water. A maker for `planQuarter({ landmarks })`. Worker-safe.
@@ -1011,6 +1027,21 @@ update(seconds);
 ```
 
 **Gives back:** `group`, `update`.
+
+## A white tent hall over courts, an ice rink or a store
+
+`buildMembraneHall` of `geometry/towns/membrane-hall.js`. A hall of white cloth stretched over arches of steel, as a town puts up over courts for the winter: its arch, its two ends, the seams at its arches, the skirt it is held down by, and a door in an end. As a town's faces. Worker-safe.
+
+```js
+import { CityFaces } from 'roamwright/geometry/builder/city-surface.js';
+import { buildMembraneHall } from 'roamwright/geometry/towns/membrane-hall.js';
+
+const faces = new CityFaces();
+const { solids } = buildMembraneHall(faces, { x: 0, z: 0, wide: 36, long: 38, high: 9 });
+buildMembraneHall(faces, { x: 60, z: 0, turn: Math.PI / 2, wide: 18, long: 36, high: 8, bays: 6, cloth: 0xc9d6dc });
+```
+
+**Gives back:** What one cannot walk through. **Shown by:** [bilkent/dorms/sports-ground.js](../../examples/bilkent/dorms/sports-ground.js).
 
 ## A whole city on the horizon in one mesh
 

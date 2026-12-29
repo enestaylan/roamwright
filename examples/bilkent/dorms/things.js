@@ -51,6 +51,18 @@ const AT_HOUSES = [
   { house: '82. Yurt', kind: 'wedgeBench', long: 9, paint: 0xf0efeb, at: [[36, -27, Math.PI], [20, -29, Math.PI]] },
   { house: '81. Yurt', kind: 'wedgeBench', long: 10, paint: 0xf0efeb, at: [[6, 26, 0]] },
   { house: '81. Yurt', kind: 'postBin', at: [[20.9, 4.2, 0]] },
+  // what is thrown away, by kinds: paper blue, glass green, the rest grey
+  ...[['76. Yurt', -13.8], ['75. Yurt', -13.4]].flatMap(([house, z]) => [
+    { house, kind: 'container', colour: 0x2f5b8c, at: [[28.4, z, 0]] },
+    { house, kind: 'container', colour: 0x3b7a4b, at: [[26.8, z, 0]] },
+    { house, kind: 'container', at: [[25.2, z, 0]] },
+  ]),
+  { house: '78. Yurt', kind: 'scooters', count: 3, forms: ['scooter'], at: [[8.4, -5.4, 0]] },
+  { house: 'Yurt Kantini', kind: 'scooters', count: 2, forms: ['courier'], at: [[22.2, 7.8, 0]] },
+  { house: '82. Yurt', kind: 'scooters', count: 1, forms: ['courier'], at: [[51.4, 3.2, 0]] },
+  { house: '78. Yurt', kind: 'bowls', at: [[2.2, 11.6, 0]] },
+  { house: 'Yurt Kantini', kind: 'bowls', at: [[16.6, 9.2, 0]] },
+  { house: '76. Yurt', kind: 'bowls', at: [[23, -43.4, 0]] },
 ]; // prettier-ignore
 
 /** Benches and bins along the stairs and on the lawns, `[x, z, the way they look]`. */
@@ -88,7 +100,7 @@ export const STANDS_HERE = [
 /** The benches, as `BENCHES` of `things.js` has them. */
 export const BENCHES_HERE = STANDS_HERE.filter(({ kind }) => kind === 'bench').map(({ x, z, turn }) => ({ x, z, looks: turn }));
 
-const KEPT = { planter: 1.4, noticeBoard: 0.9, bicycles: 1.4, globe: 0.4, wedgeBench: 2, bench: 1.1 };
+const KEPT = { container: 1, scooters: 1.4, planter: 1.4, noticeBoard: 0.9, bicycles: 1.4, globe: 0.4, wedgeBench: 2, bench: 1.1 };
 /** What people walk round: `r` metres about each. */
 export const ROUNDED_HERE = STANDS_HERE.map(({ kind, x, z }) => ({ x, z, r: KEPT[kind] ?? 0.5 }));
 
