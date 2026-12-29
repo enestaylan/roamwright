@@ -5,13 +5,16 @@
  * @module
  */
 import { entranceCanopy } from './canopy-parts.js';
-import { coolingBox, doormat, extinguisher } from './doorside-parts.js';
+import { bendingPost, coolingBox, doormat, extinguisher } from './doorside-parts.js';
 import { noticeBoard } from './notice-parts.js';
 import { onWall } from './spread.js';
 
 const canopyRoom = ({ wide = 4, deep = 2.2, high = 2.7 }) => ({ wide, deep, high, back: 0 }); // out from its wall
 
-/** @type {Object<string, { title: string, usual?: object, hangs?: boolean, recipe: object }>} By name, as `buildThing` takes them. */
+/**
+ * The recipes of what stands at a public door and hangs beside it, by name, as `buildThing` takes them.
+ * @type {Object<string, { title: string, usual?: object, hangs?: boolean, recipe: object }>}
+ */
 export const ENTRANCE = {
   doorCanopy: {
     takesRoom: canopyRoom,
@@ -58,6 +61,7 @@ export const ENTRANCE = {
       board: { part: noticeBoard, stands: true, both: true, of: 'iron', frame: 0x8b9094, surface: 0xb08a5c, rim: 0.04, full: 0.8 },
     },
   },
+  bendingPost: { title: 'Post that bends', recipe: { post: { part: bendingPost } } },
   doormat: { title: 'Door mat', bars: false, recipe: { mat: { part: doormat } } },
   coolingBox: {
     takesRoom: ({ wide = 0.8, high = 0.55 }) => ({ wide: wide + 0.18, deep: 0.43, high, back: 0 }),

@@ -204,10 +204,12 @@ function knot(patch, place, at, { size, colour, rows, sides }) {
     }
 }
 
-// The fall of long hair down the back as a near head wears it: the distant fall's rings (fallShape: [height, half-
-// width, half-depth, middle]), but beginning on the mass of the hair itself, where the long locks leave the head, instead of
-// standing off it. crown: the ring of the mass there. Returns the rings, and at(y): the fall's half-width, half-depth and
-// middle at a height.
+/**
+ * The fall of long hair down the back as a near head wears it: the distant fall's rings (fallShape: [height, half-
+ * width, half-depth, middle]), but beginning on the mass of the hair itself, where the long locks leave the head, instead of
+ * standing off it. crown: the ring of the mass there. Returns the rings, and at(y): the fall's half-width, half-depth and
+ * middle at a height.
+ */
 function nearFallRings(rings, crown) {
   const fallen = [crown, ...rings.slice(1)],
     at = y => {

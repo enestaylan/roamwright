@@ -11,6 +11,7 @@
  * ```
  *
  * @level matter
+ * @need stone, plaster, planks and tiles for buildings, painted off the page
  * @module
  */
 import { createHash } from '../numbers/random.js';

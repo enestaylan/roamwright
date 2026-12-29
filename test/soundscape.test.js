@@ -1,3 +1,4 @@
+import { createHouseSounds } from '../runtime/sound/house-sounds.js';
 import { createCallPlaces } from '../runtime/sound/call-places.js';
 import assert from 'node:assert/strict';
 import test from 'node:test';
@@ -467,6 +468,9 @@ test('a town is heard by its horns, bells, strings and singing, each with its ow
     thrice = reeds(() => sound.bell(1, { pitch: 900, strokes: 3 }));
   assert.equal(thrice.length, once.length * 3);
   assert.ok(once.some(({ frequency }) => frequency.value === 900));
+  const before = host.made.length;
+  sound.steam(1, { long: 3 });
+  assert.equal(host.made.slice(before).filter(({ loop }) => loop).length, 1, 'steam is noise that runs on');
   const phrase = reeds(() => sound.lute(1, { root: 100, notes: [0, 12], pace: 0.2 }));
   assert.ok(
     phrase.some(({ frequency }) => Math.abs(frequency.value - 400) < 1e-6),
@@ -540,4 +544,20 @@ test('horns come from the cars that drive, and a street without tables or sirens
     streetSounds({ sirens: [[0, 3, 0]], tables: [[1, 1, 1]] }).map(({ voice }) => voice),
     ['carHorn', 'siren', 'glass'],
   );
+});
+
+test('a house is heard from within by its rows and its talk, its tables outside from without', () => {
+  const ears = { x: 5, y: 2, z: 4 },
+    told = [],
+    sound = { ready: () => true, ctx: { currentTime: 0 }, random: () => 0, placed: (x, y, z, voice) => voice(), steam: () => told.push('steam'), glass: () => told.push('glass'), bedTo: (name, level) => told.push([name, level]) }, // prettier-ignore
+    house = createHouseSounds({
+      ...{ outline: [[0, 0], [0, 8], [10, 8], [10, 0]], floor: 0.4, ears, talk: hour => hour / 24, loud: 0.1 }, // prettier-ignore
+      rows: [{ voice: 'steam', at: [2, 1, 3], every: [1, 1] }, { voice: 'glass', at: [12, 1, 4], every: [1, 1], isOutside: true }], // prettier-ignore
+    }),
+    heard = () => (house.play(sound), (sound.ctx.currentTime += 2), told.splice(0));
+  assert.deepEqual(heard(), ['steam', ['talk', 0.05]]);
+  ears.x = 20;
+  assert.deepEqual(heard(), ['glass', ['talk', 0]], 'the talk is given back silent, once');
+  assert.deepEqual(heard(), ['glass']);
+  assert.ok(house.isWithin(5, 4) && !house.isWithin(20, 4));
 });

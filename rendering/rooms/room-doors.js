@@ -5,7 +5,15 @@
  * are drawn as what lies before and after it, still, and the leaf on its hinge, all from the same buffers and with the same
  * materials: nothing is made on the card and no shader is compiled.
  *
+ * ```js
+ * const door = { x: 0, y: 0, z: 0, ux: 1, uz: 0, nx: 0, nz: 1, width: 1, height: 2, parts: {} }; // as `R.doors` holds them
+ * const here = { list: [], count: 0 }; // who is about: `{ x, y, z, vx, vz, radius }` each
+ * const doors = createRoomDoors({ doors: [door], meshes: {}, bodies: () => here });
+ * doors.step(dt); // each frame
+ * ```
+ *
  * @level part
+ * @need the doors of a room that open for whoever comes
  * @module
  */
 

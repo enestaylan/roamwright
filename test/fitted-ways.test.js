@@ -238,9 +238,23 @@ test('the doors out of a turned house stand in the world, a level place before e
   assert.equal(doorsOut(decked, { onDecks: false }).length, 0);
   assert.equal(doorsOut(plan, { onDecks: false }).length, 1);
   assert.equal(doorsOut(plan, { leaveOut: [box(48, 0, 52, 8)] }).length, 0);
+  assert.deepEqual(door.leaves, [{ x: door.x, z: door.z, wide: 1.8, high: door.high }]);
   const { points, y } = placeBefore(door, { half: 1, deep: 3 });
   assert.equal(y, 2);
   assert.ok(insidePolygon(points, 50, 4) && !insidePolygon(points, 47, 4) && !insidePolygon(points, 50, 5.5));
+});
+
+test('of a glazed front the way in is its doorway, not all its glass', () => {
+  const [door] = doorsOut({
+      ...{ name: 'shop', at: [40, 10], y: 0, turn: Math.PI / 2, outline: box(0, 0, 12, 8) },
+      storeys: [{ height: 3.4, rooms: { name: 'shop', doors: [{ at: [6, 8], wide: 1, high: 2.1, glazed: { wide: 5, high: 3, across: 5, doors: [0.1] } }] } }], // prettier-ignore
+    }),
+    [way, ...others] = door.leaves;
+  assert.equal(door.wide, 5);
+  assert.deepEqual([others.length, way.high], [0, 2.1]);
+  assert.ok(Math.abs(way.wide - 1) < 1e-6);
+  assert.ok(Math.abs(Math.hypot(way.x - door.x, way.z - door.z) - 2) < 1e-6, 'in the first of its five columns');
+  assert.ok(Math.abs((way.x - door.x) * door.nx + (way.z - door.z) * door.nz) < 1e-6, 'along the wall');
 });
 
 test('a way to a door begins past the steps its house brings beside it, and never goes back up those one has come by', () => {

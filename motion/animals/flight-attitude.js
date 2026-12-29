@@ -1,7 +1,13 @@
 /**
  * How a great flier holds itself in its path. No Three.js: only numbers on the actor are written.
  *
+ * ```js
+ * const dragon = { x: 0, y: 40, z: 0, yaw: 0, height: 4 };
+ * flightAttitude(dragon, dt, seconds, 1); // each frame, with how far it is off the ground
+ * ```
+ *
  * @level matter
+ * @need a dragon that banks into its turns and noses down as it falls
  * @module
  */
 

@@ -1,7 +1,14 @@
 /**
  * A swarm of insects, bats or other small fliers on their own wings: near ones with every leg, far ones a light body with four wings.
  *
+ * ```js
+ * const swarm = createInsectSwarm({ ...insectCrowd('wasp'), count: 20, manner: 'hover', anchors: [0, 1.5, 0], eye, material: () => new THREE.MeshStandardMaterial() });
+ * scene.add(swarm.mesh);
+ * swarm.update(seconds);
+ * ```
+ *
  * @level place
+ * @need bees, hornets or bats that hover and dart about a place
  * @module
  */
 

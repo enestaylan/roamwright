@@ -4,7 +4,15 @@
  * quay's apron. Built into a town pass (`wood`, `stone`) in its frame of `u` along the quay, `v` out from it, placed at
  * (u, y, -v) save the pier, which runs out along +z from the quay's face as a harbour's piers do. Worker-safe.
  *
+ * ```js
+ * const kit = { stone: into, wood: into, rock: into, Y: groundAt, solid() {} },
+ *   shapes = createUnitShapes();
+ * burnedPier(kit, mulberry32(4), shapes, { u: 0, reach: 20, sea: 0, top: 2.4, width: 5, pileStep: 3 });
+ * quayDebris(kit, mulberry32(5), shapes, { u0: -30, u1: 30, apron: 16, quay: 2.4 });
+ * ```
+ *
  * @level place
+ * @need a harbour after a fire, with charred piles and wreckage on its quay
  * @module
  */
 

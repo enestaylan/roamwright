@@ -10,7 +10,12 @@
  * when negative, its z swings it out from the side by `s` (-1 for the arm and leg at -x, 1 for those at +x); a forearm's x bends
  * the elbow when negative; a thigh's x swings the leg forward when negative and a shin's bends the knee when positive.
  *
+ * ```js
+ * const [from, to, share] = habitAt(seconds, 0.4, [0, 0, 0]); // from one of `HABITS` to another
+ * ```
+ *
  * @level part
+ * @need people of a crowd who shift their weight, fold their arms and laugh
  * @module
  */
 

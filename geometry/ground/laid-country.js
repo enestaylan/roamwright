@@ -50,8 +50,28 @@ function squaresUnder(ways, kerbs, cell) {
   return { squares, has: (x, z) => squares.has(keyOf(x, z)) };
 }
 
+// The side of a coarse square is one straight line from corner to corner. What is laid finer beside it follows that line there, or its own points between the corners would stand over it, a dark
+// sliver as long as the square.
+function alongSquares(heightAt, cell, isFiner) {
+  const isOn = value => Math.abs(value / cell - Math.round(value / cell)) < 1e-9,
+    between = (from, to, share) => from * (1 - share) + to * share;
+  return (x, z) => {
+    const [onX, onZ] = [isOn(x), isOn(z)];
+    if (onX === onZ) return heightAt(x, z); // a corner, or within a square
+    const at = onX ? z : x,
+      from = Math.floor(at / cell) * cell,
+      share = (at - from) / cell,
+      middle = from + cell / 2,
+      isSeam = onX
+        ? !isFiner(x - cell / 2, middle) || !isFiner(x + cell / 2, middle)
+        : !isFiner(middle, z - cell / 2) || !isFiner(middle, z + cell / 2);
+    if (!isSeam) return heightAt(x, z);
+    return onX ? between(heightAt(x, from), heightAt(x, from + cell), share) : between(heightAt(from, z), heightAt(from + cell, z), share);
+  };
+}
+
 // The coarser country round a land; its own squares end where the land's begin, and where its roads run.
-function roundOf({ size, cell = 16, fine, base, areas = [], ways = [], kerbs = [], hem = 2 }, heightAt, inner, flights) {
+function roundOf({ size, cell = 16, fine, base, areas = [], ways = [], kerbs = [], flights = [], hem = 2 }, heightAt, inner) {
   const half = Math.ceil(size / 2 / cell) * cell,
     rect = { x0: -half, z0: -half, x1: half, z1: half };
   for (const side of Object.values(inner))
@@ -68,9 +88,10 @@ function roundOf({ size, cell = 16, fine, base, areas = [], ways = [], kerbs = [
   const side = cell * 8,
     roads = layGround({
       ...laid,
-      flights,
+      heightAt: alongSquares(heightAt, cell, (x, z) => has(x, z) || isInner(x, z)),
       areas: [...areas, ...ways],
       kerbs,
+      flights,
       cell: fine,
       within: (x, z) => isInner(x, z) || !has(x, z),
       tile: side,
@@ -98,7 +119,7 @@ function roundOf({ size, cell = 16, fine, base, areas = [], ways = [], kerbs = [
  *   whole number of `cell`, and of the squares of `round`. In place of `size`.
  * @param {(x: number, z: number) => number} [o.heightAt] The bare land, metres; a plain unless given.
  * @param {object[]} [o.grades=[]] @param {object[]} [o.areas=[]] @param {object} [o.base] @param {object[]} [o.flights=[]] @param {object[]} [o.holes=[]] @param {object[]} [o.kerbs=[]] @param {number} [o.cell=2]
- *   As `workedHeights` and `layGround` take them.
+ *   As `workedHeights` and `layGround` take them; `flights` out in the country are laid there, as finely as its roads.
  * @param {object} [o.cover] How the grass is worn, as `layGround` takes it.
  * @param {object[]} [o.basins=[]] Pools, as `basinArea` takes them; they lie over all areas. One that lies wholly in the country is cut into its squares.
  * @param {{ size: number, cell?: number, base?: object, areas?: object[], ways?: object[], fine?: number, hem?: number, isDrawn?: boolean, later?: number }} [o.round] The country round it, `ways` the
@@ -131,13 +152,23 @@ export function layCountry({
     half = Math.max(...Object.values(rect).map(Math.abs)),
     isInside = (x, z) => x >= rect.x0 && x <= rect.x1 && z >= rect.z0 && z <= rect.z1,
     isFar = ({ area }) => !!round && !area.points.some(([x, z]) => isInside(x, z)), // a lake out in the country
-    // A flight crossing the seam cuts both surfaces. Its middle decides which tile builds it.
-    outside = ({ from, to, turnFrom, turnTo, width, widthTo = width, cheeks }) => {
-      const half = Math.max(width, widthTo) / 2 + (cheeks?.width ?? 0);
-      return [from, to, turnFrom, turnTo].filter(Boolean).some(([x, z]) => !isInside(x - half, z - half) || !isInside(x + half, z + half));
+    // Steps and ramps of a house that stands out in the country lie among its roads. One that crosses the seam cuts both surfaces, and its middle decides which of them builds it.
+    lies = ({ from, to, turnFrom, turnTo, width, widthTo = width, cheeks }) => {
+      const out = Math.max(width, widthTo) / 2 + (cheeks?.width ?? 0),
+        ends = [from, to, turnFrom, turnTo].filter(Boolean),
+        [xs, zs] = [0, 1].map(axis => ends.map(end => end[axis]));
+      return { x0: Math.min(...xs) - out, x1: Math.max(...xs) + out, z0: Math.min(...zs) - out, z1: Math.max(...zs) + out };
     },
+    near = flights.filter(flight => {
+      const { x0, x1, z0, z1 } = lies(flight);
+      return !round || (x1 > rect.x0 && x0 < rect.x1 && z1 > rect.z0 && z0 < rect.z1);
+    }),
+    far = flights.filter(flight => {
+      const { x0, x1, z0, z1 } = lies(flight);
+      return !!round && !(isInside(x0, z0) && isInside(x1, z1));
+    }),
     ground = layGround({
-      ...{ base, flights, holes, kerbs, cell, rect, cover },
+      ...{ base, flights: near, holes, kerbs, cell, rect, cover },
       heightAt: worked,
       areas: [...areas, ...pools.filter(pool => !isFar(pool)).map(({ area }) => area)],
       skirt: round ? (round.hem ?? 2) : 0,
@@ -145,10 +176,16 @@ export function layCountry({
     coarse =
       round &&
       roundOf(
-        { base, kerbs, fine: cell, ...round, areas: [...(round.areas ?? []), ...pools.filter(isFar).map(({ area }) => area)] },
+        {
+          base,
+          kerbs,
+          fine: cell,
+          flights: far,
+          ...round,
+          areas: [...(round.areas ?? []), ...pools.filter(isFar).map(({ area }) => area)],
+        },
         worked,
         rect,
-        flights.filter(outside),
       ),
     from = name =>
       coarse ? (x, z) => (isInside(x, z) ? ground : coarse.has?.(x, z) ? coarse.roads : coarse.ground)[name](x, z) : ground[name],
@@ -176,7 +213,7 @@ export function layCountry({
       areaAt: from('areaAt'),
       laidAt: from('laidAt'),
       worked,
-      solids: ground.solids,
+      solids: [...ground.solids, ...(coarse?.roads?.solids ?? [])],
     },
     ...{ pools, half, whole: coarse?.half ?? half },
     tiles: all.map(({ box }) => box),
@@ -197,14 +234,18 @@ function* indicesOf({ tiles, first }, { share, of, isLater }) {
  * The tiles of a land as work for a page's workers.
  *
  * @param {() => object} options Gives the same options as the page gives `createLaidLand`, in the worker; asked once, when the first tiles are wanted.
- * @returns {Record<string, Function>} The job by its name, for `attachWorker`.
+ * @param {(land: () => ReturnType<typeof layCountry>) => Record<string, Function>} [others] A world's own jobs that ask the same land, which is laid once in a worker and takes a second of a
+ *   large one: where its trees stand, how high its walls. They are given `land`, to be called when a job runs.
+ * @returns {Record<string, Function>} The jobs by their names, for `attachWorker`.
  */
-export function landJobs(options) {
+export function landJobs(options, others = () => ({})) {
   let country = null;
+  const land = () => (country ??= layCountry(options()));
   return {
+    ...others(land),
     [TILES]({ share, of, isLater = false }) {
-      country ??= layCountry(options());
-      const built = [];
+      const country = land(),
+        built = [];
       for (const i of indicesOf(country, { share, of, isLater })) {
         const faces = country.buildTile(i);
         if (faces.faces) built.push(faces.parts());

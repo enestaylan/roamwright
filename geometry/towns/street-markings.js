@@ -3,7 +3,15 @@
  * standing cars, gullies along the kerbs and manhole covers. Thin faces for a material that lifts them off the road
  * (`rendering/towns/city-material.js`, `decal`). Worker-safe.
  *
+ * ```js
+ * const { legs } = planStreets({ lines: [{ kind: 'street', points: [[-90, 0], [90, 0]] }] }),
+ *   faces = new CityFaces();
+ * markStreet(faces, legs[0], { heightAt: groundAt });
+ * const bays = parkingBays(legs[0]);
+ * ```
+ *
  * @level place
+ * @need white lines, crossings, parking bays and manholes on a street
  * @module
  */
 

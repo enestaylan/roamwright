@@ -3,7 +3,13 @@
  * continuous paving strips, roadside milestones, monumental spanning arches, and roadside cedar avenues
  * (near/far tree geometry, layout and trunk radius). Pure geometry and layout builders; worker-safe.
  *
+ * ```js
+ * const line = roadLine(groundAt, [[0, 0], [60, 10], [120, 0]]);
+ * buildRoadPaving(into, mulberry32(3), line, 6);
+ * ```
+ *
  * @level part
+ * @need an old paved highway with kerbs, milestones and cedars along it
  * @module
  */
 

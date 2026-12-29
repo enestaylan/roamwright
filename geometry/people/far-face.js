@@ -25,8 +25,11 @@ const NEAR = 3, // the level of detail of a crowd seen near by,
   LIGHT = 2, //   and the lightest, on which hair is a colour and an eye a dark place: on a light preset the one between is seen from four metres
   COARSE = [1, 2, 4, 1.6], // how coarse the net is, by the level of detail
   OVER_EDGE = 7, // millimetres by which hair covers more of the skin than it grows from: its locks lie out over their edge
-  SHUT = { open: 0.8, share: 0.8, least: 0.66 }, // how much of the sky a brow sees, how much darker a place is for each share less than that, and the
-  //   darkest: the sockets, the nose's sides and what lies under nose, lip and jaw keep their shade as they do up close (person-skin.js)
+  SHUT = { open: 0.8, share: 0.6, least: 0.75 }, // how much of the sky a brow sees, how much darker a place is for each share less than that, and the
+  //   darkest: the sockets, the nose's sides and what lies under nose, lip and jaw keep their shade as they do up close, where one side of a fold
+  //   lights the other (person-skin.js)
+  UNDER = { shade: 0.8, from: [-92, -112], to: [-185, -160] }, // how light the neck is under the head, which keeps the sky off it (under-head.js), and between
+  //   which heights it comes into that shade under the jaw and out of it on the way to the body (millimetres)
   SMOOTH = 15, // millimetres over which the way a face turns is read: its net is too coarse to tell
   THROAT = [-62, -50], // between which heights a near beard ends on the throat, falling off backward (millimetres): lower its single hairs would be patches
   FOOT = [-112, -148], // between which heights a near neck passes into the light of the body it stands on (millimetres)
@@ -195,7 +198,8 @@ function skinAt(net, i) {
     colour = [0, 0, 0];
   skinColour(x, y, z, person, colour);
   const shade = lerp(clamp(1 - SHUT.share * (SHUT.open - mesh.hollow[i]), SHUT.least, 1), 1, close ? sstep(...FOOT, y) : 0);
-  for (let k = 0; k < 3; k++) colour[k] *= shade;
+  const neck = close ? lerp(1, UNDER.shade, sstep(...UNDER.from, y) * sstep(...UNDER.to, y)) : 1; // (farther off the head's own shadow is enough)
+  for (let k = 0; k < 3; k++) colour[k] *= shade * neck;
   if (mesh.ring[i] === RING.upperLid) for (let k = 0; k < 3; k++) colour[k] *= LASHES;
   if (mesh.ring[i] === RING.upperSeam || mesh.ring[i] === RING.lowerSeam) {
     // at the corners both the red and the line run out into the skin

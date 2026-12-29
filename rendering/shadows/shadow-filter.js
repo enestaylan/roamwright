@@ -1,7 +1,12 @@
 /**
  * Soft shadow edges without grain: every pixel reads the shadow map in the same pattern.
  *
+ * ```js
+ * const chunk = steadyShadowFilter(THREE.ShaderChunk.shadowmap_pars_fragment);
+ * ```
+ *
  * @level matter
+ * @need soft shadows without grain
  * @module
  */
 

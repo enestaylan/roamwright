@@ -1,6 +1,12 @@
 /**
  * The breeds of horses, mules and asses, as numbers on one skeleton (animal-horse-body.js).
+ *
+ * ```js
+ * const cob = horseBuild({ like: 'draughtHorse', size: 0.9 });
+ * ```
+ *
  * @level part
+ * @need a pony, a draught horse, a mule or an ass, or a breed of my own between them
  * @module
  */
 import { NO_ANIMAL_OPTIONS, numbersOf } from './animal-options.js';

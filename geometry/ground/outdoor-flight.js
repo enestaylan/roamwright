@@ -77,8 +77,8 @@ export function guardFlight(flight, { wide = 5, width = 0.2, rise = 0.12 } = {})
  * @param {OutdoorFlight} flight
  * @param {object} [o]
  * @param {Function} [o.groundAt] Height at (x, z) before the steps are laid. Take the footing below the slope on both sides.
- * @returns {{ outline: number[][], middle: { x: number, z: number }, foot: number, top: number, stepAt: (x: number, z: number) => number,
- *   walls: { outline: number[][], topAt: Function }[], solids: object[], turns: object[] | null, build: (faces: import('../builder/city-surface.js').CityFaces) => void }} `stepAt` is how high one stands on it; `walls` are its cheeks; `solids`
+ * @returns {{ outline: number[][], middle: { x: number, z: number }, foot: number, top: number, begins: number[], stepAt: (x: number, z: number) => number,
+ *   walls: { outline: number[][], topAt: Function }[], solids: object[], turns: object[] | null, build: (faces: import('../builder/city-surface.js').CityFaces) => void }} `begins` is where each step begins, metres from the foot, and the end of the last; `stepAt` is how high one stands on it; `walls` are its cheeks; `solids`
  *   its rails as `createSpaces().addSolids` takes them; `turns` holds side posts for `layLandingRails`; `build` adds its faces.
  */
 export function layFlight(flight, { groundAt } = {}) {
@@ -176,7 +176,7 @@ export function layFlight(flight, { groundAt } = {}) {
     }
   }
   return {
-    ...{ outline: strip([-1, 0], [1, 0]), surface, colour, foot, top, run, width, steps, from, to },
+    ...{ outline: strip([-1, 0], [1, 0]), surface, colour, foot, top, run, width, steps, from, to, begins },
     middle: { x: (from[0] + to[0]) / 2, z: (from[1] + to[1]) / 2 },
     stepAt: (x, z) => levelOf(alongOf(x, z)),
     walls: sides.map(side => ({

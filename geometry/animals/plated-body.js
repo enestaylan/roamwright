@@ -2,7 +2,14 @@
  * A body in rings, as an insect's hind body, a centipede or a prawn has: a row of plates along a path, each a shell of its own whose hinder rim stands over
  * the root of the next, so that light and shadow fall between them and the body can bend.
  *
+ * ```js
+ * const skin = new HideBuilder(),
+ *   path = [[0, 0.1, 0.5, 0.05, 0.04, 0.03], [0, 0.12, 0, 0.12, 0.09, 0.06], [0, 0.1, -0.5, 0.04, 0.03, 0.02]];
+ * platedBody(skin, path, { plates: 9, color: (plate, a, t) => [0.1 * plateShade(t), 0.05, 0.03], hide: (plate, a, t) => [t, a, HIDE.chitin, 0.3] });
+ * ```
+ *
  * @level part
+ * @need a body in rings, as a beetle, a centipede or a shrimp has it
  * @module
  */
 import { clamp, lerp, sstep } from '../../math/numbers/scalar.js';

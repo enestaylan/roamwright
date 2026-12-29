@@ -17,7 +17,10 @@ import { clothRolls, tailorsForm, floorLoom, sewingMachine, yarnCones } from './
 
 const SHEETS = [[0.594, 0.42], [0.42, 0.594], [0.594, 0.841], [0.42, 0.297], [0.297, 0.42], [0.21, 0.148], [0.148, 0.148]]; // prettier-ignore
 
-/** @type {Object<string, { title: string, usual?: object, hangs?: boolean, recipe: object }>} By name, as `buildThing` takes them. */
+/**
+ * The recipes of what schools of art, design and building have in their rooms besides tables and easels, by name, as `buildThing` takes them.
+ * @type {Object<string, { title: string, usual?: object, hangs?: boolean, recipe: object }>}
+ */
 export const ATELIER = {
   toolBoard: { title: 'Board of tools', hangs: true, bars: false, takesRoom: onWall(1.6, 0.08, 1), recipe: { board: { part: toolBoard } } },
   pinUpWall: {

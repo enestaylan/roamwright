@@ -2,7 +2,14 @@
  * What is about to be shown is drawn a few frames with no size, in every pass. A program that is built and linked is not all a card
  * needs: it also fits it to what it draws into, and does so as it first draws, which holds that frame up for some tenths of a second.
  *
+ * ```js
+ * const unseen = createUnseenDraws(scene);
+ * const ready = unseen.draw(new THREE.InstancedMesh(geometry, material, 4)); // done after a few frames
+ * unseen.step(); // each frame, before it is drawn
+ * ```
+ *
  * @level part
+ * @need a thing that must not make the picture stutter the first time it is seen
  * @module
  */
 import * as THREE from 'three';

@@ -4,7 +4,13 @@
  * beyond its near ground and not millions. A form is unit-sized (x and z from -0.5 to 0.5, y from 0 to 1) and fitted to its
  * model's bounds and colour (`fitFarForm`, `farFormMatrix`). Pure arrays, no renderer.
  *
+ * ```js
+ * const fit = fitFarForm([{ position: [0, 0, 0, 3, 0, 0, 3, 2, 2, 0, 2, 2], vertices: 4 }]);
+ * const at = farFormMatrix(fit); // lays the form `farFormArrays('ridge')` over it
+ * ```
+ *
  * @level part
+ * @need tents, huts or beasts of a few triangles where they are far away
  * @module
  */
 

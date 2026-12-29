@@ -2,7 +2,12 @@
  * A rider on foot goes round their horse, never through it: before its head to the left side it is mounted from, or past whichever end
  * is nearer on the way to somewhere beyond it. What is left of the way waits meanwhile (figure-locomotion.js).
  *
+ * ```js
+ * const horse = horseByRider({ x: 0, z: 0, yaw: 0 }); // where it stands beside him
+ * ```
+ *
  * @level part
+ * @need a rider on foot who goes round the horse and not through it
  * @module
  */
 import { clamp } from '../../math/numbers/scalar.js';

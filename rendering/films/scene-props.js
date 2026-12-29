@@ -3,7 +3,13 @@
  * single- and two-handed actor grips, vessel palm orientation, timed contact handoffs, catch and
  * tumbling ballistic throws, tied multi-actor props, and camera sightline occlusion checks.
  *
+ * ```js
+ * const props = createSceneProps({ scene, groundAt, makers: { crate: () => new THREE.Mesh(geometry, material) } });
+ * props.show('crate', [2, 0, -1]);
+ * ```
+ *
  * @level world
+ * @need a cup, a chest or a map that a film shows, moves and puts in somebody's hand
  * @module
  */
 

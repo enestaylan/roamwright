@@ -3,7 +3,12 @@
  * be as coarse as the outlines are broad and still every edge is straight, for a few triangles each; what is lost is the rounding of their
  * corners. Worker-safe.
  *
+ * ```js
+ * const cuts = straightCuts([[[0, 0.4], [1.1, 0.4], [1.1, 1.2], [0, 1.2]]], { along: node => node.z, on: node => node.x > 0 });
+ * ```
+ *
  * @level matter
+ * @need doors and windows with sharp straight edges in a body of few triangles
  * @module
  */
 

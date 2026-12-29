@@ -5,7 +5,12 @@
  * its place from the back to the front (`depth`); a row changes what it likes. Lengths are shares of the picture: its width for what goes
  * across, its height for what goes down, and for the size of a thing its `unit`, the lesser of its width and 1.6 times its height.
  *
+ * ```js
+ * const kinds = Object.keys(TITLE_LAYERS);
+ * ```
+ *
  * @level page
+ * @need what a title's sky can hold: clouds, birds, mountains, a shore
  * @module
  */
 import {

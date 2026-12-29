@@ -2,7 +2,13 @@
  * Who rides the bicycles of a street's traffic: a figure of the crowd on each, moved with it. The crowd's poser gives them the `cycle` pose
  * (`crowd-today-poses.js`).
  *
+ * ```js
+ * const vehicles = [{ id: 0, kind: { name: 'bicycle' }, speed: 4 }]; // of a street's traffic
+ * const riders = createStreetRiders({ vehicles, poseOf: id => ({ x: 0, y: 0, z: 4, yaw: 0 }) }); // `riders.figures` go into the crowd
+ * ```
+ *
  * @level place
+ * @need people on the bicycles of a street
  * @module
  */
 

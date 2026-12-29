@@ -3,7 +3,12 @@
  * tone mapping and the grade, and the two halves of the upscale. The bloom's blur and the grade are written from the caller's options
  * (post.js), since they bake their figures in.
  *
+ * ```js
+ * const texts = postShaders({ bloom: { strength: 0.4 }, grade: { saturation: 1.05 } });
+ * ```
+ *
  * @level part
+ * @need the texts of the passes that give glow, soft corners and colour to the picture
  * @module
  */
 
@@ -245,8 +250,10 @@ ${look.open ? `    float foot = 1.0 + l / ${OPEN_TO}; float lift = 1.0 + uOpen /
 // A pixel's own noise of half a step of the 8-bit screen, against banding.
 const DITHER = '(fract(sin(dot(gl_FragCoord.xy + uTime, vec2(12.9898, 78.233))) * 43758.5453) - 0.5) / 255.0';
 
-// Depth of field (dof.js): the circle of confusion at view depth z, in pixels of the full picture, from uDof (focus distance,
-// the circle far behind it and the widest circle, both in pixels, and how far the effect is in); and what the final pass mixes in by it.
+/**
+ * Depth of field (dof.js): the circle of confusion at view depth z, in pixels of the full picture, from uDof (focus distance,
+ * the circle far behind it and the widest circle, both in pixels, and how far the effect is in); and what the final pass mixes in by it.
+ */
 const DOF_COC = `/* glsl */ float cocAt(float z){ return min(uDof.y * abs(z - uDof.x) / max(z, 0.05), uDof.z); }`;
 const DOF_MIX = `/* glsl */
     if (uDof.w > 0.0) { soft = texture2D(tDof, vUv).rgb; softShare = smoothstep(0.8, 2.5, cocAt(z)) * uDof.w; }`;
@@ -277,12 +284,16 @@ const STEADY = `/* glsl */
     y = toYCoCg(sane(texelFetch(tScene, ivec2(nbHi.x, fc.y), 0).rgb)); m1 += y; m2 += y * y;
     y = toYCoCg(sane(texelFetch(tScene, ivec2(fc.x, nbLo.y), 0).rgb)); m1 += y; m2 += y * y;
     y = toYCoCg(sane(texelFetch(tScene, ivec2(fc.x, nbHi.y), 0).rgb)); m1 += y; m2 += y * y;
-    y = toYCoCg(sane(texelFetch(tScene, nbLo, 0).rgb)); m1 += y; m2 += y * y;
-    y = toYCoCg(sane(texelFetch(tScene, nbHi, 0).rgb)); m1 += y; m2 += y * y;
-    y = toYCoCg(sane(texelFetch(tScene, ivec2(nbHi.x, nbLo.y), 0).rgb)); m1 += y; m2 += y * y;
-    y = toYCoCg(sane(texelFetch(tScene, ivec2(nbLo.x, nbHi.y), 0).rgb)); m1 += y; m2 += y * y;
+    // (the light of the four corners, squashed, tells how it rises over the pixel)
+    vec4 corner;
+    y = toYCoCg(sane(texelFetch(tScene, nbLo, 0).rgb)); m1 += y; m2 += y * y; corner.x = y.x;
+    y = toYCoCg(sane(texelFetch(tScene, nbHi, 0).rgb)); m1 += y; m2 += y * y; corner.y = y.x;
+    y = toYCoCg(sane(texelFetch(tScene, ivec2(nbHi.x, nbLo.y), 0).rgb)); m1 += y; m2 += y * y; corner.z = y.x;
+    y = toYCoCg(sane(texelFetch(tScene, ivec2(nbLo.x, nbHi.y), 0).rgb)); m1 += y; m2 += y * y; corner.w = y.x;
+    corner /= 1.0 + corner;
+    vec2 edge = vec2(corner.y + corner.z - corner.x - corner.w, corner.y + corner.w - corner.x - corner.z);
     vec3 mean = m1 / 9.0, spread = sqrt(max(m2 / 9.0 - mean * mean, 0.0));
-    gl_FragColor = vec4(steady(c * ex, mean * gain + lift, spread * gain, depth), depthKept(depth));`;
+    gl_FragColor = vec4(steady(c * ex, mean * gain + lift, spread * gain, depth, edge, gain), depthKept(depth));`;
 const STEADY_FAST = `/* glsl */
     float ex = uExposure * eyeEx / 0.6;
     if (uFresh > 0.5) { gl_FragColor = vec4(squash(c * ex), 1.0); return; }
@@ -294,7 +305,7 @@ const STEADY_FAST = `/* glsl */
     y = toYCoCg(sane(texelFetch(tScene, ivec2(fc.x, nbLo.y), 0).rgb)); m1 += y; m2 += y * y;
     y = toYCoCg(sane(texelFetch(tScene, ivec2(fc.x, nbHi.y), 0).rgb)); m1 += y; m2 += y * y;
     vec3 mean = m1 * 0.2, spread = sqrt(max(m2 * 0.2 - mean * mean, 0.0));
-    gl_FragColor = vec4(steady(c * ex, mean * gain + lift, spread * gain, depth), 1.0);`;
+    gl_FragColor = vec4(steady(c * ex, mean * gain + lift, spread * gain, depth, vec2(0.0), gain), 1.0);`;
 const finalFragment = (
   gradeText,
   taaText,
@@ -409,9 +420,11 @@ const presentUpscaleFragment =
     gl_FragColor = vec4(c + ${DITHER}, 1.0);
     gl_FragDepth = texture2D(tDepth, vUv).x; }`;
 
-// The upscale's first half, edge-adaptive (as FSR 1's EASU): twelve texels round the sample, weighted by a windowed Lanczos-2 that is
-// stretched along the edge the four nearest texels show and narrowed across it, then held within those four, so it neither blurs nor rings.
-// Works on the graded picture, where steps of light are as the eye sees them.
+/**
+ * The upscale's first half, edge-adaptive (as FSR 1's EASU): twelve texels round the sample, weighted by a windowed Lanczos-2 that is
+ * stretched along the edge the four nearest texels show and narrowed across it, then held within those four, so it neither blurs nor rings.
+ * Works on the graded picture, where steps of light are as the eye sees them.
+ */
 const EASU_FS = `/* glsl */ uniform sampler2D tSrc; uniform vec2 uSrcSize; varying vec2 vUv;
   vec3 tap(vec2 p){ return texture2D(tSrc, (p + 0.5) / uSrcSize).rgb; }
   float luma(vec3 color){ return color.g + 0.5 * (color.r + color.b); }

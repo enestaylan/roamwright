@@ -119,7 +119,12 @@ export function personsOf(look, seed, { count = EITHER_CHOICES, cuts = TODAY_CUT
       grows = kind === 'man' ? BEARDS[phase][(chin + i) % BEARDS[phase].length] : null,
       sees = chance() < GLASSES && !!cuts && !has.some(([thing]) => COVERS_EYES.includes(thing));
     const faceSeed = (seed + i * 7919) >>> 0,
-      years = look.child ? 0 : clamp(age + AGES[i], ...WITHIN[phase]);
+      // Draw from successive thirds of a narrow age range. Clamping the street's offsets would give almost everyone the same two ages.
+      years = look.child
+        ? 0
+        : look.ageRange
+          ? lerp(...look.ageRange, (i - 1 + mulberry32(faceSeed ^ DRAWN)()) / (EITHER_CHOICES - 1))
+          : clamp(age + AGES[i], ...WITHIN[phase]);
     persons.push({
       faceSeed,
       hairStyle: kept

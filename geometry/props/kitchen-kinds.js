@@ -26,7 +26,10 @@ const pot = (wide, high, color, closed = true) => ({
   POTS = [pot(0.36, 0.28, 0xb0b4b4), pot(0.4, 0.14, 0xa7abab, false), pot(0.3, 0.24, 0xb9bcbb), pot(0.32, 0.12, 0xc3c0b6, false), pot(0.24, 0.2, 0xa9acac)], // prettier-ignore
   CANS = [0xc8ccca, 0xb3372c, 0xd9d2bd, 0x3d6b45, 0xc99a3a, 0xb9bfc0];
 
-/** @type {Object<string, { title: string, usual?: object, recipe: object }>} By name, as `buildThing` takes them. */
+/**
+ * The recipes of a large kitchen's things, by name, as `buildThing` takes them.
+ * @type {Object<string, { title: string, usual?: object, recipe: object }>}
+ */
 export const KITCHEN = {
   stove: {
     takesRoom: ({ wide = 1.6, deep = 0.85, high = 0.88 }) => ({ wide, deep: deep + 0.07, high, back: deep / 2 }),

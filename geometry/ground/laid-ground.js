@@ -26,7 +26,7 @@ import { cleanOutline, convexParts, cutBy, squaresWithin, wayGround } from '../.
 import { CityFaces, OPEN_SKY, SURFACE, wallFrame } from '../builder/city-surface.js';
 import { paint } from '../builder/stuff.js';
 import { beamOutline, beamsAlong, buildBeam, buildStep } from './area-edges.js';
-import { groundPieces } from './ground-pieces.js';
+import { CROOKED, groundPieces } from './ground-pieces.js';
 import { layLandingRails } from './landing-rails.js';
 import { layFlight } from './outdoor-flight.js';
 import { layRamp } from './outdoor-ramp.js';
@@ -45,6 +45,7 @@ export const GROUND_FIELDS = Object.freeze({
   'holes?': 'outlines',
   surface: Object.keys(SURFACE),
   colour: 'colour',
+  'covered?': 'flag', // grass whose colour is that of the `cover` from place to place, in the place of `colour`: green, straw, needles and earth go over into each other without an edge
   'wear?': 'number',
   'seed?': 'number', // what the surface makes of it: lanes on a road; `flags` of 1, 2 or 3 of three sizes, of 5 pale and grey ones mixed; `setts` of 2 in arcs, of 3 as cubes in rows, of 4 to 7 in configurable patterns (`SETT_FANS`)
   'turn?': 'number', // radians its pattern is turned by
@@ -67,9 +68,10 @@ const boxOf = points => {
   return { x0, z0, x1, z1 };
 };
 
+const HAIR = 1e-9; // on the seam of two pieces one stands on both, not between them
 const inConvex = (part, x, z) => {
   for (let i = 0, j = part.length - 1; i < part.length; j = i++)
-    if ((part[i][1] - part[j][1]) * (x - part[j][0]) - (part[i][0] - part[j][0]) * (z - part[j][1]) < 0) return false;
+    if ((part[i][1] - part[j][1]) * (x - part[j][0]) - (part[i][0] - part[j][0]) * (z - part[j][1]) < -HAIR) return false;
   return true;
 };
 
@@ -91,7 +93,7 @@ const keyOf = (i, j) => i * 8192 + j;
  * @param {object[]} options.areas Rows of {@link GROUND_FIELDS}; a later one lies over the earlier.
  * @param {ReturnType<import('../land/natural-cover.js').createNaturalCover>} [options.cover] How its grass is worn, and where feet have trodden ways through it: the earth shows there. Give
  *   `growGrass` the same, and the blades stand where the ground is green.
- * @param {object} [options.base] What lies where no area does: `surface`, `colour`, `wear`. Grass unless given.
+ * @param {object} [options.base] What lies where no area does: `surface`, `colour`, `wear`, and `covered` as an area has it. Grass unless given.
  * @param {import('./outdoor-flight.js').OutdoorFlight[]} [options.flights=[]] Steps between two levels; one that says no `y0` or `y1` ends on what is laid there; one that says `isRamp` is a ramp (`layRamp`).
  * @param {GroundHole[]} [options.holes=[]] Where the ground is cut away.
  * @param {{ line: number[][], closed?: boolean, group: string, holds?: object, width?: number, rise?: number, surface?: string, colour?: number, wear?: number }[]} [options.kerbs=[]] Stones along lines that go
@@ -122,7 +124,7 @@ export function layGround({
 }) {
   const pieces = new Map(), // what lies where, by squares
     rims = new Map(), // what stands on it
-    beds = new Map(), // and where a rim lies flush in it, and no ground under that
+    beds = new Map(), // and where a rim lies in it, and no ground under that
     lines = new Map(); // of each area: the lines of its edge
   let filed = 0;
   const side = Math.round(tile / cell) * cell,
@@ -144,13 +146,13 @@ export function layGround({
     if (!list) return null;
     for (let i = list.length - 1; i >= 0; i--) {
       const { box, part } = list[i];
-      if (x < box.x0 || x > box.x1 || z < box.z0 || z > box.z1) continue;
+      if (x < box.x0 - HAIR || x > box.x1 + HAIR || z < box.z0 - HAIR || z > box.z1 + HAIR) continue;
       if ((!isMeant || isMeant(list[i])) && inConvex(part, x, z)) return list[i];
     }
     return null;
   }
 
-  // The land is level across each of its squares, as it is drawn: two pieces of a square then meet without a gap.
+  // Each square of the land is two level halves, as it is drawn: two pieces of a square then meet without a gap.
   // Its corners are held in blocks, for one asks for those of a neighbourhood again and again.
   const blocks = new Map();
   let block = null,
@@ -174,8 +176,10 @@ export function layGround({
       i = Math.floor(u),
       j = Math.floor(v),
       a = u - i,
-      b = v - j;
-    return (node(i, j) * (1 - a) + node(i + 1, j) * a) * (1 - b) + (node(i, j + 1) * (1 - a) + node(i + 1, j + 1) * a) * b;
+      b = v - j,
+      [right, far] = [node(i + 1, j), node(i, j + 1)];
+    if (a + b <= 1) return node(i, j) * (1 - a - b) + right * a + far * b;
+    return node(i + 1, j + 1) * (a + b - 1) + right * (1 - b) + far * (1 - a);
   }
   function areaAt(x, z) {
     if (!held.size) return at(pieces, x, z)?.area ?? null;
@@ -191,7 +195,7 @@ export function layGround({
       layEdges(tileX(x), tileZ(z));
       return at(rims, x, z);
     },
-    heightAt = (x, z) => rimAt(x, z)?.topAt(x, z) ?? heightOf(areaAt(x, z), x, z);
+    heightAt = (x, z) => (rimAt(x, z) ?? at(beds, x, z))?.topAt(x, z) ?? heightOf(areaAt(x, z), x, z);
 
   // ── What is laid ──
   const sheets = new Map(), // what kerbs go round, by their group
@@ -253,13 +257,18 @@ export function layGround({
   for (const { points, y, open = false, surface = 'gravel', colour = 0x75614a, wear = 0.6 } of holes)
     for (const part of convexParts(points)) file(pieces, part, { area: { y, surface, colour, wear, isHole: true, isBare: open } });
 
-  // where a line from place to place crosses the lines of the land's squares, metres along it: there alone its height bends
+  // where a line from place to place crosses the lines of the land's squares and those between their halves, metres along it: there alone its height bends
   function crossings(from, to) {
     const length = Math.hypot(to[0] - from[0], to[1] - from[1]),
       found = [];
-    for (const axis of [0, 1]) {
-      const [a, b] = [from[axis], to[axis]],
-        first = axis ? rect.z0 : rect.x0;
+    for (const [ofX, ofZ] of [
+      [1, 0],
+      [0, 1],
+      [1, 1],
+    ]) {
+      // prettier-ignore
+      const [a, b] = [from, to].map(([x, z]) => x * ofX + z * ofZ),
+        first = rect.x0 * ofX + rect.z0 * ofZ;
       if (Math.abs(b - a) < 1e-6) continue;
       for (let k = Math.ceil((Math.min(a, b) - first) / cell); first + k * cell < Math.max(a, b); k++)
         found.push(((first + k * cell - a) / (b - a)) * length);
@@ -356,14 +365,11 @@ export function layGround({
     const { edge } = part.area,
       beams = beamsOf(part);
     if (!edge) return;
-    if (!(edge.y !== undefined || edge.rise > STANDS)) {
-      for (const beam of beams) file(beds, beamOutline(beam), {});
-      return;
-    }
+    const stands = edge.y !== undefined || edge.rise > STANDS;
     for (const beam of beams) {
       const { frame, length } = wallFrame(beam.from, beam.to, 0),
         [y0, y1] = beam.top;
-      file(rims, beamOutline(beam), {
+      file(stands ? rims : beds, beamOutline(beam), {
         topAt: (x, z) =>
           y0 + (y1 - y0) * Math.max(0, Math.min(1, ((x - beam.from[0]) * frame.ax + (z - beam.from[1]) * frame.az) / length)),
       });
@@ -412,7 +418,10 @@ export function layGround({
     return over;
   }
   function laySquare(faces, x, z) {
-    let left = [[[x, z], [x, z + cell], [x + cell, z + cell], [x + cell, z]]]; // prettier-ignore
+    const [near, far, right, back] = [[x, z], [x + cell, z + cell], [x + cell, z], [x, z + cell]], // prettier-ignore
+      twist = drawnLand(...near) + drawnLand(...far) - drawnLand(...right) - drawnLand(...back);
+    // (one that lies in its plane needs no halves)
+    let left = Math.abs(twist) > CROOKED ? [[near, back, right], [right, back, far]] : [[near, back, far, right]]; // prettier-ignore
     for (let i = tileX(x); i <= tileX(x + cell - 1e-6); i++) for (let j = tileZ(z); j <= tileZ(z + cell - 1e-6); j++) layEdges(i, j);
     const edges = [...overSquare(beds, x, z)];
     for (const { part } of edges) left = left.flatMap(each => cutBy(each, part).outside);
@@ -527,15 +536,15 @@ export function layGround({
         list.push({ x0, z0, x1: Math.min(rect.x1, x0 + side), z1: Math.min(rect.z1, z0 + side) });
     return list;
   }
+  // a flight is built, and bars the way, where its middle lies: one that crosses into land laid elsewhere is told to both
+  const isBuiltIn = ({ x0, z0, x1, z1 }, { middle: { x, z } }) => x >= x0 && x < x1 && z >= z0 && z < z1 && !isElsewhere(x, z);
   function buildBox(box) {
     const faces = new CityFaces();
     for (let z = box.z0; z < box.z1 - 1e-6; z += cell)
       for (let x = box.x0; x < box.x1 - 1e-6; x += cell) if (!isElsewhere(x, z)) laySquare(faces, x, z);
     buildEdges(faces, box);
     digSides(faces, box);
-    for (const { middle, build } of built)
-      if (middle.x >= box.x0 && middle.x < box.x1 && middle.z >= box.z0 && middle.z < box.z1 && !isElsewhere(middle.x, middle.z))
-        build(faces);
+    for (const flight of built) if (isBuiltIn(box, flight)) flight.build(faces);
     if (skirt) hang(faces, box);
     return faces;
   }
@@ -547,7 +556,7 @@ export function layGround({
     laidAt: (x, z) => (rimAt(x, z) || at(beds, x, z) ? null : (areaAt(x, z) ?? base)),
     surfaceAt: (x, z) => areaAt(x, z)?.surface ?? base.surface,
     flights: stairs,
-    solids: built.flatMap(({ solids }) => solids),
+    solids: built.filter(flight => isBuiltIn(rect, flight)).flatMap(({ solids }) => solids),
     edgesOf(row) {
       const area = kerbed[kerbs.indexOf(row)] ?? row;
       return area.edge ? partsOf.get(area).flatMap(beamsOf) : [];

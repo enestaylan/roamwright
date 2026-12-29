@@ -3,7 +3,12 @@
  * faces, old snow in its gullies, ice that lies on over a slope, and the crumbled brick a mound is heaped of. A part of
  * `land-painter.js`, given to `createLand` as its `slope`.
  *
+ * ```js
+ * const steep = SLOPE_PAINT.least; // the slope from which grass gives way
+ * ```
+ *
  * @level part
+ * @need bare rock, scree and old snow where a slope is too steep for grass
  * @module
  */
 import { lerp, sstep } from '../../math/numbers/scalar.js';

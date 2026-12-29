@@ -2,7 +2,13 @@
  * Draws a crowd's bodies: many people in one draw, each bent by its own row of bones in a texture, and lighter copies of them for the
  * distance and for shadows.
  *
+ * ```js
+ * const casting = [new THREE.MeshDepthMaterial(), new THREE.MeshDistanceMaterial()];
+ * const walkers = createCrowdBatch(scene, geometry, { name: 'walkers', capacity: 200, material, casting });
+ * ```
+ *
  * @level place
+ * @need thousands of people in one draw, each in a pose of its own
  * @module
  */
 
@@ -415,8 +421,10 @@ export function flushCrowdBatch(batch, depthFirst = true, mirror = true) {
   }
 }
 
-// One frame of a faraway figure's walk: each vertex bent by the walker's bones as posed now (row 0 of the pose texture), with its
-// normal packed, appended to the walk's texels.
+/**
+ * One frame of a faraway figure's walk: each vertex bent by the walker's bones as posed now (row 0 of the pose texture), with its
+ * normal packed, appended to the walk's texels.
+ */
 export function bakeCrowdFrame(walk, bones) {
   const { position, normal, aJoints, aWeight } = walk.geo.attributes,
     vertices = walk.vertices;

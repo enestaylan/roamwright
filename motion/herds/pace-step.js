@@ -3,7 +3,12 @@
  * change of pace is no jump to another moment of a stride; walk, trot and gallop flow into each other, into a halt and into what it does on
  * the way (a buck, a fall). It says which of its kind's cast poses show at a moment (motion/bodies/pose-mix.js). Allocates nothing; worker-safe.
  *
+ * ```js
+ * const step = paceStep(); // kept by each of a host
+ * ```
+ *
  * @level place
+ * @need a rider's horse that changes from trot to gallop in the middle of a stride
  * @module
  */
 

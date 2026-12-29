@@ -12,7 +12,8 @@ import { closedPlans } from '../examples/bilkent/bodies.js';
 import { BUILDINGS, plans } from '../examples/bilkent/buildings.js';
 import { campusGround } from '../examples/bilkent/ground.js';
 import { roadSheet, ROUND_ROADS } from '../examples/bilkent/outskirts.js';
-import { BAYS, avenue } from '../examples/bilkent/roads.js';
+import { startRoads } from '../examples/bilkent/life/roads.js';
+import { BAYS } from '../examples/bilkent/roads.js';
 import { solidBox } from '../motion/solids/solid-field.js';
 import { createSight } from './seen-ground.js';
 
@@ -103,19 +104,28 @@ test('no steps, no path, no bed and no house lies on a road', () => {
 });
 
 test('whoever drives keeps on the asphalt, and no car stands on the grass', () => {
-  const off = [];
-  for (const { line, out } of avenue())
-    line.forEach(([bx, bz], i) => {
-      if (!i) return;
-      const [ax, az] = line[i - 1],
-        long = Math.hypot(bx - ax, bz - az) || 1,
-        [ux, uz] = [(bx - ax) / long, (bz - az) / long];
-      for (let along = 0; along < long; along += 1)
-        for (const side of [out - 0.9, out + 0.9]) {
-          const place = [ax + ux * along - uz * side, az + uz * along + ux * side];
-          if (!isOnRoad(...place)) off.push(told(place));
-        }
-    });
+  const off = [],
+    { traffic, buses, update } = startRoads(() => 0);
+  let [looks, over] = [0, 0];
+  for (let second = 0; second < 400; second++) {
+    for (let i = 0; i < 10; i++) update(0.1);
+    for (const { x, z, yaw, length, width } of [...traffic.bodies, ...buses]) {
+      if (!isOnRoad(x, z)) off.push(told([x, z]));
+      const [dx, dz] = [Math.sin(yaw), Math.cos(yaw)];
+      for (const [along, side] of [
+        [1, 1],
+        [1, -1],
+        [-1, 1],
+        [-1, -1],
+      ]) {
+        const [u, v] = [along * length * 0.35, side * width * 0.4];
+        looks++;
+        if (!isOnRoad(x + dx * u + dz * v, z + dz * u - dx * v)) over++;
+      }
+    }
+  }
+  // a wheel over the kerb in a tight turn now and then, no more
+  assert.ok(over < looks * 0.004, `${over} of ${looks} wheels`);
   for (const { x, z } of BAYS) if (!isOnRoad(x, z)) off.push(told([x, z]));
   assert.deepEqual(off, []);
 });
@@ -124,8 +134,11 @@ test('wherever one stands and looks down on the campus, something is there', () 
   const sight = createSight(),
     box = { x0: -520, x1: 620, z0: -560, z1: 480 },
     PAST = 10; // metres within its border: beyond that nothing is built here to look at
+  // a stair is built whole with the tile its middle lies in, which may be the next one
+  const REACH = 48;
   land.tiles.forEach((tile, i) => {
-    if (tile.x1 > box.x0 && tile.x0 < box.x1 && tile.z1 > box.z0 && tile.z0 < box.z1) sight.add(land.buildTile(i), 'the ground');
+    if (tile.x1 > box.x0 - REACH && tile.x0 < box.x1 + REACH && tile.z1 > box.z0 - REACH && tile.z0 < box.z1 + REACH)
+      sight.add(land.buildTile(i), 'the ground');
   });
   const doors = [];
   for (const plan of plans) {

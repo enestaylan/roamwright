@@ -1,7 +1,13 @@
 /**
  * Light on surfaces for less than the full price: thin things lit from behind, wet ground, ground and walls without shine.
  *
+ * ```js
+ * const ground = new THREE.MeshStandardMaterial();
+ * ground.onBeforeCompile = shader => patchGroundPhotographicLight(shader, { uGroundLift: { value: 0.1 } });
+ * ```
+ *
  * @level matter
+ * @need leaves, sails and tents that the sun shines through, and streets that gleam in the rain
  * @module
  */
 

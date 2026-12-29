@@ -3,7 +3,12 @@
  * clothes', skin's and hair's tints written into the pose array. Planned a slice at a time (a generator) so that the tens of
  * thousands of a land's hosts are planned over frames, and swapped into the batches at once (`crowd-batches.js`).
  *
+ * ```js
+ * const row = poseRowFor(7, true, 4); // where the next of a crowd, who has four arms, is written
+ * ```
+ *
  * @level place
+ * @need how a crowd's looks, paces and colours are laid out for the card
  * @module
  */
 
@@ -13,6 +18,7 @@ import {
   CROWD_TINT_FLOATS,
   DEFAULT_CROWD_SECOND,
   createApart,
+  createDeal,
   OWN_AT,
   createChooser,
   crowdShift,
@@ -84,7 +90,14 @@ export const poseRowFor = (posed, manyArmed, fold) => (manyArmed && posed % fold
  * @returns {Generator<number, CrowdRows, void>}
  */
 // The numbers a crowd's people are drawn by: `pick(i, salt, list)` for its member `i`.
-const pickOf = (hash, shift) => (i, salt, a) => a[(hash(i + shift, salt, 79) * a.length) | 0];
+const LOOK = 38; // the salt of a look, which is dealt (`createDeal`), as nobody is to have the clothes of three round them; all else is drawn
+function pickOf(hash, shift) {
+  const deal = createDeal(hash, LOOK + shift);
+  return (i, salt, a) => (salt === LOOK ? deal(i, a) : a[(hash(i + shift, salt, 79) * a.length) | 0]);
+}
+// What of a look is seen first: how the top is cut, over which only bags hang.
+const topOf = ({ wears }) => wears?.findLast(({ cut }) => cut && !HUNG.has(cut))?.cut;
+const HUNG = new Set(['backpack', 'cross bag', 'shoulder bag', 'scarf', 'headscarf', 'tie']);
 // What a crowd's members are drawn with, one for the crowd: who wears what, their numbers, and their choices apart from their neighbours'.
 function drawingOf(crowd, { dresser, hash }) {
   const shift = crowdShift(hash, crowd);
@@ -92,7 +105,7 @@ function drawingOf(crowd, { dresser, hash }) {
     shift,
     pick: pickOf(hash, shift),
     choose: createChooser(hash),
-    looksApart: createApart(),
+    looksApart: createApart(look => topOf(dresser.looks[look][1]) ?? look),
     secondsApart: createApart(),
     dress: dresser.dress(crowd),
   };

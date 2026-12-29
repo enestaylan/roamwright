@@ -3,7 +3,14 @@
  * it hangs, and the cloud of steam (or dust) that climbs from where it goes in. Every moment is worked out from the seconds
  * since it was first seen, so a scene may be sought or shown again.
  *
+ * ```js
+ * const meteor = createFallingFire({ from: [0, 100, 0], to: [50, 0, 0], seconds: 3 });
+ * scene.add(meteor.group);
+ * meteor.update(seconds); // since it was let go
+ * ```
+ *
  * @level part
+ * @need a meteor, or a ball of fire that falls out of the sky
  * @module
  */
 import * as THREE from 'three';

@@ -1,7 +1,16 @@
 /**
  * The broken stone at the foot of a cliff, copied from a few shapes.
  *
+ * ```js
+ * const stone = new THREE.DodecahedronGeometry(1),
+ *   shapes = { stone: [stone, stone], block: [stone, stone] }; // each near and far
+ * const cover = new Uint8Array(33 * 33).fill(200); // how deep the fan lies at each point of the land's grid
+ * const plan = planTalusStones({ size: 64, grid: { x0: -32, z0: -32, spacing: 2, stride: 33 }, cover, ground: groundAt, random: mulberry32(3) });
+ * meshTalusStones({ plan, shapes, material, parent: scene, cells: [], groundTint: (cell, out) => out.splice(0, 3, 120, 110, 100) });
+ * ```
+ *
  * @level place
+ * @need fallen stones and blocks at the foot of a cliff
  * @module
  */
 

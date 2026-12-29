@@ -2,7 +2,13 @@
  * What startles a crowd and what draws it: people run from an alarm, press towards a ring, turn to a stage, and go back to what they
  * did.
  *
+ * ```js
+ * const alarms = createCrowdAlarms({ steer: (x, z, way) => way });
+ * alarms.raise(0, 0, seconds, 20); // at (0, 0), felt for 20 m
+ * ```
+ *
  * @level place
+ * @need people who run from an explosion, or crowd round a fight
  * @module
  */
 

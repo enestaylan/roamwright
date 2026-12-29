@@ -2,7 +2,9 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { createFootRoutes, footNet } from '../motion/towns/foot-net.js';
 import { lessonHours, shareAt } from '../motion/towns/place-hours.js';
-import { createPlacePeople } from '../motion/towns/place-people.js';
+import { mulberry32 } from '../math/numbers/random.js';
+import { PLACE_PEOPLE, createPlacePeople } from '../motion/towns/place-people.js';
+import { partiesOf } from '../motion/towns/place-parties.js';
 import { onBench, ringOf, rowAlong, strewn } from '../motion/towns/place-spots.js';
 
 const DAY = { out: lessonHours({ first: 8.5, long: 5 / 6, gap: 1 / 6, count: 9 }), stay: 0.6 },
@@ -120,6 +122,31 @@ test('people come, stay and go by the hour, and nobody jumps or walks through an
   assert.ok(people.told().out < 20);
 });
 
+test('who comes to the open end of a way while somebody looks turns round there, and nobody gathers or leaps', () => {
+  const people = createPlacePeople({
+      ways: [{ line: [[-30, 0], [30, 0]], width: 5 }],
+      doors: [{ x: -30, z: 0 }, { x: 30, z: 0 }],
+      heightAt: () => 0,
+      ...{ count: 40, hour: 12, seed: 3 },
+    }), // prettier-ignore
+    at = people.figures.map(({ ax, az }) => [ax, az]);
+  let [most, turned] = [0, 0];
+  for (let i = 0; i < 3000; i++) {
+    const was = people.figures.map(({ out, home }) => out === 1 && home < 0);
+    people.update(0.1, 12); // `out` stays 1 at an open end as long as it is in view
+    let stand = 0;
+    people.figures.forEach(({ ax, az, out, home, speed }, n) => {
+      if (was[n]) assert.ok(Math.hypot(ax - at[n][0], az - at[n][1]) < 0.4, 'nobody leaps in view');
+      if (was[n] && home > 0) turned++;
+      if (out === 1 && !(speed > 0.05)) stand++;
+      at[n] = [ax, az];
+    });
+    if (i > 200) most = Math.max(most, stand);
+  }
+  assert.ok(turned > 40, `${turned} turned round`);
+  assert.ok(most <= 16, `${most} stand at the two ends`);
+});
+
 test('a clock turned from the busiest hour to a quiet one leaves some of them where they sit', () => {
   const people = square({ hour: 9.42 }); // between two lessons
   people.update(1 / 30, 9.42);
@@ -165,4 +192,15 @@ test('those who sit on an edge that rises sit higher the farther along it they a
     assert.ok(Math.abs(y - (0.2 + x / 10)) < 0.02, `${x} ${y}`);
     assert.ok(Math.abs(perch - (0.4 + x / 50)) < 0.02);
   }
+});
+
+test('a crowd whose people are named has families with a child, and never a child alone', () => {
+  const { figures } = partiesOf({
+    ...{ count: 120, from: { x: 0, z: 0 }, manners: PLACE_PEOPLE, random: mulberry32(4) },
+    who: { walks: { parent: 1, uncle: 1 }, stays: { aunt: 1 }, children: { boy: 1, girl: 1 }, withChild: 0.6 },
+  });
+  const named = new Set(figures.map(({ look }) => look)),
+    kinOf = Map.groupBy(figures, ({ kin }) => kin);
+  assert.deepEqual([...named].sort(), ['aunt', 'boy', 'girl', 'parent', 'uncle']);
+  for (const [first] of kinOf.values()) assert.ok(!['boy', 'girl'].includes(first.look));
 });

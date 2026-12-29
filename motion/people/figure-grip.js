@@ -5,7 +5,15 @@
  * closing or opening: a hand at rest costs a comparison a frame, and a figure whose fingers do not bend has none.
  * Lengths are figure units (a figure of full size stands 1.8 m), times seconds.
  *
+ * ```js
+ * const bones = Array.from({ length: 16 }, () => new THREE.Bone());
+ * const grip = newGrip(bones, 0, { side: 1, girth: 1, radius: 0 });
+ * gripOn(grip, 0.016); // round a hilt of 32 mm
+ * easeGrip(grip, dt); // each frame
+ * ```
+ *
  * @level part
+ * @need fingers that close round a sword, a rope or a telephone
  * @module
  */
 import * as THREE from 'three';
@@ -28,9 +36,11 @@ const CLOSES = 0.2, // how long a hand takes to close on something, and to open
   _middle = [0, 0, 0],
   _q = [0, 0, 0, 1];
 
-// Hangs a bone for each bone of the fingers and thumb of one hand from the hand's bone `wrist`, where the body's builder bound
-// them (geometry/people/figure-hands.js): `bone`: the skeleton's bones, which those from `first` on are; s: -1 the left hand, +1 the
-// right; `hand`: which hand it is (figure-fingers.js, handOf).
+/**
+ * Hangs a bone for each bone of the fingers and thumb of one hand from the hand's bone `wrist`, where the body's builder bound
+ * them (geometry/people/figure-hands.js): `bone`: the skeleton's bones, which those from `first` on are; s: -1 the left hand, +1 the
+ * right; `hand`: which hand it is (figure-fingers.js, handOf).
+ */
 function hangFingers(bone, wrist, first, s, hand) {
   for (let c = 0; c < chainCount(hand); c++) {
     const joints = jointsOf(hand, c),

@@ -1,7 +1,12 @@
 /**
  * How the crops of watered fields stand: which grid they are drawn on near the eye, and the look of each.
  *
+ * ```js
+ * const stands = { ...DEFAULT_CROP_STANDS, ripe: DEFAULT_CROP_STANDS.ripe.filter(({ plant }) => plant === 'barley') }; // no corn grows here
+ * ```
+ *
  * @level whole
+ * @need standing crops on fields: young, ripe, cut or gone over
  * @module
  */
 

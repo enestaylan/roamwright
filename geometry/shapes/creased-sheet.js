@@ -1,7 +1,14 @@
 /**
  * Rock, snow and cloth as one sheet with sharp edges where it folds and smooth light where it does not.
  *
+ * ```js
+ * const face = (u, v) => [u * 12, v * 7, Math.abs(Math.sin(u * 9)) * 1.4],
+ *   tone = (u, v) => [0.36 + 0.1 * v, 0.34 + 0.1 * v, 0.3 + 0.1 * v];
+ * sampleRockSheet(into, 24, 14, face, tone, { crease: 0.8 });
+ * ```
+ *
  * @level matter
+ * @need a face of rock, ice or stiff cloth, sharp where it folds and smooth between
  * @module
  */
 

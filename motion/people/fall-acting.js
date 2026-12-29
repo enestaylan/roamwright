@@ -3,7 +3,12 @@
  * ground. Fills the aims of motion/people/body-fall.js from the moment of the fall, by rules and not by clips, so a short fall and a
  * long one each act as long as they last. No Three.js; angles in radians, times in seconds.
  *
+ * ```js
+ * const starts = Object.keys(FALL_STARTS);
+ * ```
+ *
  * @level part
+ * @need a falling person who throws the arms out and tries to catch the balance
  * @module
  */
 import { clamp, sstep } from '../../math/numbers/scalar.js';

@@ -15,3 +15,4 @@ export { heldHeights, workedHeights } from './ground-heights.js';
 export { gradeWays } from './graded-ways.js';
 export { pavedSquare, pavedWays, WAY_MAKES, WAY_PARTS } from './paved-ways.js';
 export { ROAD_MARK, roadMarks } from './road-marks.js';
+export { roadMends } from './road-mends.js';

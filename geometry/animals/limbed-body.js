@@ -2,7 +2,13 @@
  * A limbed beast, whole: its body sculpted as one skin from its build (limbed-anatomy.js), and what is set in it and on it: eyes, fangs, claws, the blades
  * of its back, a mane of strands, bristles. Arithmetic only, so a pool's workers can build it; in steps (runtime/frames/in-steps.js), so a page is not held.
  *
+ * ```js
+ * const [far, near] = atOnce(limbedSkins(PROWLER, {}));
+ * const shape = geometryOf(far);
+ * ```
+ *
  * @level whole
+ * @need a monster on any number of legs and arms, sculpted from numbers
  * @module
  */
 import { lerp, sstep } from '../../math/numbers/scalar.js';

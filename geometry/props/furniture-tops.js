@@ -3,7 +3,14 @@
  * noted by whatever builds it, so that people keep their bodies out of it and lay their arms on it (figure-at-furniture.js).
  * Every length is metres in the world, `turn` radians about the vertical.
  *
+ * ```js
+ * const tops = [furnitureTop({ x: 2, z: 0, hx: 0.8, hz: 0.5, top: 0.76, under: 0.7 })], // a table 1.6 m by 1 m
+ *   beside = [];
+ * if (topsWithin(tops, { x: 1, z: 0, reach: 0.4, low: 0.5, high: 1.1 }, beside)) console.log(beside[0].top);
+ * ```
+ *
  * @level part
+ * @need hands and people that find the table beside them, and keep out of it
  * @module
  */
 

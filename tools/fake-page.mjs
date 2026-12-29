@@ -237,12 +237,41 @@ class FakeElement {
  * An element's `tell(type, given)` sends it an event with what is given and gives the event back, with `isKept` where someone prevented the
  * default; `heard` holds who listens, by the event's type.
  * @returns {object} Its window, which is what a component's `host` takes: `document` with a head and a body, a size of 1200 by 800, a clock
- *   that goes on a tenth of a second with each frame, and an address and a history that do nothing.
+ *   that goes on a tenth of a second with each frame, and an address and a history (`steps`, the whole of it) that go on with `pushState`
+ *   and back with `back()`, which tells of a `popstate`; what is to be done again and again (`setInterval`) is done by `tick()`.
  */
 export function fakePage() {
   const document = new FakeElement('document', null),
     window = new FakeElement('window', document),
     make = tag => new FakeElement(tag, document);
+  const location = { pathname: '/', search: '', hash: '', protocol: 'https:', href: 'https://page.test/' },
+    steps = [{ state: null, to: '/' }],
+    again = new Set();
+  let step = 0;
+  function show(to) {
+    const { pathname, search, hash, href } = new URL(to, location.href);
+    Object.assign(location, { pathname, search, hash, href });
+    return pathname + search + hash;
+  }
+  const history = {
+    steps,
+    get state() {
+      return steps[step].state;
+    },
+    pushState(state, _title, to) {
+      steps.splice(++step, Infinity, { state, to: show(to ?? steps[step - 1].to) });
+    },
+    replaceState(state, _title, to) {
+      steps[step] = { state, to: show(to ?? steps[step].to) };
+    },
+    go(by) {
+      if (!steps[step + by]) return;
+      show(steps[(step += by)].to);
+      window.tell('popstate', { state: steps[step].state });
+    },
+    back: () => history.go(-1),
+    forward: () => history.go(1),
+  };
   let now = 0; // a frame is drawn as soon as it is asked for, a tenth of a second after the last
   document.above = window;
   document.ownerDocument = document;
@@ -265,8 +294,11 @@ export function fakePage() {
       lineTo() {}
       closePath() {}
     },
-    location: { pathname: '/', search: '', hash: '' },
-    history: { state: null, pushState() {}, replaceState() {}, back() {} },
+    location,
+    history,
+    setInterval: work => (again.add(work), work),
+    clearInterval: work => void again.delete(work),
+    tick: () => again.forEach(work => work()),
     ImageData: class {
       constructor(data, width, height) {
         Object.assign(this, { data, width, height });

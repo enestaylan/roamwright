@@ -2,7 +2,13 @@
  * How a bird that is a figure of its own bears itself (rendering/animals/bird-figure.js): it stands and looks about in quick turns of its head, pecks or preens now and then, walks when it is
  * moved slowly and bounds when it is moved fast, springs up and comes down when its pose is changed to flight and back, beats and glides as it flies, and opens its bill as it speaks.
  *
+ * ```js
+ * const raven = createBirdFigure({ kind: 'raven', height: 0.6, material });
+ * birdBearing({ ...raven, pose: 'perch', seed: 0.3 }, {}, dt, seconds); // each frame
+ * ```
+ *
  * @level part
+ * @need a perched bird to look about, preen and call
  * @module
  */
 
