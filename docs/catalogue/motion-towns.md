@@ -85,6 +85,16 @@ const out = lessonHours({ first: 8.5, long: 5 / 6, gap: 1 / 6, count: 9, during:
 shareAt(out, 9.4); // 1: a lesson has just ended
 ```
 
+## A plough or a line of reapers that work a field row by row
+
+`fieldTeamAt` of `motion/towns/field-teams.js` ([Groups and places](place.md)). Teams that work a field row by row: a plough, a harrow, a line of reapers.
+
+```js
+import { fieldTeamAt } from 'roamwright/motion/towns/field-teams.js';
+
+const team = fieldTeamAt({ xW: 0, xE: 60, zA: 2, spacing: 2, pace: 1, ease: 2, turn: 4 }, seconds, {});
+```
+
 ## A teacher before a class
 
 `beforeClass` of `motion/towns/before-class.js` ([Parts](part.md)). Where one stands who teaches: before the first row of a room's seats with the face to them, and up at the board on the wall they look at. Found from the seats themselves, whatever the room.
@@ -172,6 +182,22 @@ traffic.vehicles.length; // for `createStreetTrafficView({ fleet, traffic, heigh
 ```
 
 **Gives back:** What `createStreetTrafficView` asks of a traffic: `vehicles` as `createStreetTraffic` has them, `behind` a place on the way of one, so many metres behind its front; and `names`, the kinds a fleet needs for them (`orderVehicles`).
+
+## Convoys and travellers on a road as if they had been on their way all day
+
+`createRoadTraffic` of `motion/towns/road-traffic.js` ([Groups and places](place.md)). People, carts and riders on a road, met and passed as if they had been on their way all day.
+
+```js
+import { groundAt } from 'roamwright/geometry/towns/city-footing.js';
+import { mulberry32 } from 'roamwright/math/numbers/random.js';
+import { createRoadTraffic } from 'roamwright/motion/towns/road-traffic.js';
+
+const traffic = createRoadTraffic();
+const road = traffic.road([[0, 0], [0, 300]], groundAt);
+const convoy = traffic.setOut(road, 1.2, { order: 0, count: 2, random: mulberry32(5) });
+```
+
+**Gives back:** `road`, `setOut`, `traveller`, `placeOn`, `keepingBack`, `goOn`.
 
 ## Nobody who walks or stands before the eye as a world opens
 
@@ -329,6 +355,21 @@ const heightAt = heightOnFloors(() => 0, [{ points: [[0, 5], [0, 8], [4, 8], [4,
 ```
 
 **Gives back:** One for a post, a row of them along what is longer, and along each side of what is broad. **Shown by:** [bilkent/life/outdoors.js](../../examples/bilkent/life/outdoors.js), [bilkent/standing.js](../../examples/bilkent/standing.js).
+
+## People who keep to the footway when carts go down the street
+
+`cartway` of `motion/towns/crowd-cartway.js` ([Groups and places](place.md)). People and carts on one street: the carriageway a road's convoys follow through a town is kept free of the town's walkers and standers, and people of the town walk along its two footways, out through a gate and back. Plain data in metres, worked out once when a crowd is planned: nobody is watched for on the way.
+
+```js
+import { mulberry32 } from 'roamwright/math/numbers/random.js';
+import { cartway, keepOffCartway } from 'roamwright/motion/towns/crowd-cartway.js';
+
+const street = cartway([[-200, 0], [0, 0], [200, 0]]);
+const folk = [stander(50, -0.4, 0, mulberry32(2))];
+const gone = keepOffCartway(folk, street, (x, z) => Math.abs(z) < 5.7); // set aside; who found no room is given back
+```
+
+**Gives back:** The way (`ways.js`), and what `nearest` tells of a place: its distance `d` from the road's middle, that distance signed (`side`, positive to the right of someone going along the points) and the unit vector (nx, nz) to that right; null beyond `reach`. The answer is a shared scratch, to be read before the next call.
 
 ## People who sit on uneven ground, on steps and at edges, and never on air
 
@@ -535,10 +576,7 @@ people.update(1 / 60, 9); // each frame, at nine in the morning
 
 ## Public, without an example yet
 
-- `motion/towns/crowd-cartway.js`: People and carts on one street: the carriageway a road's convoys follow through a town is kept free of the town's walkers and standers, and people of the town walk along its two footways, out through a gate and back.
 - `motion/towns/dogs-on-leads.js`: Dogs that go out on a lead: each keeps a little ahead of its owner on the side of the hand that holds it, runs on and hangs back within the length of the lead, and noses about or sits when they stop.
-- `motion/towns/field-teams.js`: Teams that work a field row by row: a plough, a harrow, a line of reapers.
-- `motion/towns/road-traffic.js`: People, carts and riders on a road, met and passed as if they had been on their way all day.
 - `motion/towns/road-walkers.js`: People about a small place, planned from its roads alone: most go along a road, some with a load, stop on their way or go in at a door, and come back; some stand and talk at the roadside.
 - `motion/towns/signal-phases.js`: Traffic lights by the clock: at each junction that has them the streets that face each other go together, one pair after another, and people cross a street while its own traffic waits.
 - `motion/towns/street-riders.js`: Who rides the bicycles of a street's traffic: a figure of the crowd on each, moved with it.

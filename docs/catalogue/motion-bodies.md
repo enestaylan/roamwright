@@ -35,6 +35,21 @@ const { turns, bend } = limbTo({ long: [0.46, 0.39], from: [-0.1, 0.13, 0], to: 
 
 **Gives back:** The first bone's turns about x, y and z (in the order XYZ, from hanging straight down), and the second's about x.
 
+## A limp body carried in somebody's arms, or hung by a rope
+
+`hangBody` of `motion/bodies/hung-body.js` ([Parts](part.md)). A limp body hanging from what holds it (`hangBody`): every joint, from the held part outwards, falls towards the ground as far as it can turn, and what hangs from it falls in its turn, so a neck lolls over, a tail hangs straight and a wing droops from its shoulder. For anything built on bones; the frame it is held in is set first.
+
+```js
+import * as THREE from 'three';
+import { hangBody } from 'roamwright/motion/bodies/hung-body.js';
+
+const [arm, hand] = [new THREE.Bone(), new THREE.Bone()];
+hand.position.z = 0.5;
+arm.add(hand);
+new THREE.Group().add(arm);
+hangBody([{ bone: arm, along: [0, 0, 1], limit: 1.2 }, { bone: hand, along: [0, 0, 1] }]); // from the held part outwards
+```
+
 ## How high a creature of my own stands in a film, how far it is seen and how fast it goes
 
 `statureOf` of `motion/bodies/cast-kinds.js` ([Wholes](whole.md)). What a cast has to know of a kind of creature to place it, move it and draw it: how high it stands, from how far it is seen, what shade it throws, how fast it goes. All of it is words of the kind's one row, beside those its body is made from, so a creature told once stands in a film, is seen, shaded and paced there with nothing said again. Its body and its motions are fetched when one of it is first wanted (rendering/animals/cast-creatures.js).
@@ -48,6 +63,18 @@ statureOf({ kind: 'heron', h: 1.2 }, createCastKinds()).height; // 1.14
 ```
 
 **Gives back:** Metres to its crown, and what its body is scaled by.
+
+## Left and right not to be mixed up when a body is mirrored or turned
+
+`armOn` of `motion/bodies/body-side.js` ([Parts](part.md)). Which hand a person's own is, and what that does to the frame their bones are posed in.
+
+```js
+import { armOn } from 'roamwright/motion/bodies/body-side.js';
+
+const { hand, left } = armOn(actor, -1); // the arm on the side of -x as the body faces +z
+```
+
+**Gives back:** its joints, and how it is named: `side` for an arm solver, `left` for the hands. One record to each side, written anew by the next call.
 
 ## Thousands of still things whose places are worked out once
 
@@ -65,11 +92,9 @@ trackWorldMatrices(scene);
 
 - `motion/bodies/action-dynamics.js`: Secondary biomechanical dynamics: multi-axis cloak/wind billow, anticipation and proximal-to-distal follow-through for actions and gestures, living equine head/ear/tail bearing, and knee-first asymmetric collapse mechanics.
 - `motion/bodies/arm-reach.js`: Bends an arm so that its hand comes to a place, the elbow kept where a person's goes.
-- `motion/bodies/body-side.js`: Which hand a person's own is, and what that does to the frame their bones are posed in.
 - `motion/bodies/figure-pose-table.js`: The poses a person's figure takes (a scene names one: `actor.pose`), as rows of nine targets, and the spring that eases a figure from one to the next (createFigurePose runs it each frame).
 - `motion/bodies/figure-support.js`: Lower-body support while a figure works with its hands.
 - `motion/bodies/foot-swing.js`: How a foot goes through the air from where it stood to where it will stand: it leaves the ground and comes down to it still, in its way as in its height, so that no joint over it changes its speed at a corner.
-- `motion/bodies/hung-body.js`: A limp body hanging from what holds it (`hangBody`): every joint, from the held part outwards, falls towards the ground as far as it can turn, and what hangs from it falls in its turn, so a neck lolls over, a tail hangs straight and a wing droops from its shoulder.
 - `motion/bodies/kept-pose.js`: A body's pose noted down, and a later one mixed with it: how somebody goes over from one way of holding themselves to another without a frame's jump.
 - `motion/bodies/limb-chain.js`: A limb of three lengths brought to a place in space: the root stays in the body, the palm goes where it is told, and the elbow bends in the plane it was sculpted in, however the body leans, rolls or rears.
 - `motion/bodies/limb-ease.js`: Limbs that ease from where they are.

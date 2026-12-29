@@ -2,7 +2,15 @@
  * Night-time insect swarms orbiting the nearest light points (street lamps, lanterns, torches) within reach of the viewer.
  * Worker-safe arithmetic only (no Three.js dependency) and zero per-frame allocations.
  *
+ * ```js
+ * const anchors = new Float32Array(12 * 3),
+ *   moths = { mesh: new THREE.Group(), update() {}, glow: new THREE.Color() }; // a page's own is `createSwarm`'s, given these anchors
+ * const tick = createLampSwarmFlight({ swarm: moths, anchors, points: [{ x: 0, y: 4, z: 0 }, { x: 18, y: 4, z: 2 }] });
+ * tick(eye.x, eye.y, eye.z, seconds, 1); // each frame, by night
+ * ```
+ *
  * @level place
+ * @need moths round the lamps at night
  * @module
  */
 

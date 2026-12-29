@@ -86,6 +86,10 @@ Level 5 of 6; made of: [Groups and places](place.md); goes into: [A page](page.m
 
 `withoutMist` of `rendering/mirrors/mirror-pass.js`: [its smallest example](rendering-mirrors.md#a-reflection-on-misty-water-that-stays-sharp-and-does-not-jump-between-two-waters-in-a-held-shot).
 
+## A script's steps carried out: walk there, take the cup, turn round, say this
+
+`createScenePerformer` of `motion/films/scene-performer.js`: [its smallest example](motion-films.md#a-scripts-steps-carried-out-walk-there-take-the-cup-turn-round-say-this).
+
 ## A sky with clouds, a sun and far ridges
 
 `createSky` of `rendering/sky/sky.js`: [its smallest example](rendering-sky.md#a-sky-with-clouds-a-sun-and-far-ridges).
@@ -174,6 +178,10 @@ Level 5 of 6; made of: [Groups and places](place.md); goes into: [A page](page.m
 
 `createCloudDome` of `rendering/sky/cloud-dome.js`: [its smallest example](rendering-sky.md#clouds-with-depth-for-a-few-thousand-pixels-a-frame).
 
+## Everything back in its place after a film
+
+`rememberPlace` of `motion/films/scene-stage.js`: [its smallest example](motion-films.md#everything-back-in-its-place-after-a-film).
+
 ## Faces that can be seen when a film's scene plays at night
 
 `createStageLights` of `rendering/camera/stage-lights.js`: [its smallest example](rendering-camera.md#faces-that-can-be-seen-when-a-films-scene-plays-at-night).
@@ -209,6 +217,10 @@ Level 5 of 6; made of: [Groups and places](place.md); goes into: [A page](page.m
 ## Many houses that stay shut, built away from the page
 
 `closedSquares` of `geometry/premises/closed-squares.js`: [its smallest example](geometry-premises.md#many-houses-that-stay-shut-built-away-from-the-page).
+
+## Named people, each with a home, who are at hand in every scene
+
+`createCastManager` of `motion/films/cast-manager.js`: [its smallest example](motion-films.md#named-people-each-with-a-home-who-are-at-hand-in-every-scene).
 
 ## Names that float over people's heads and never lie over one another
 

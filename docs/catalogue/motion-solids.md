@@ -52,6 +52,20 @@ console.log(cabin.ground(1, 1, 5)); // 3.2
 
 **Gives back:** For `spaces.addOverhead` and `spaces.solids.add`.
 
+## A flying visitor who rises in time before a cliff
+
+`createReliefField` of `motion/solids/flight-relief.js` ([Matter and motion](matter.md)). The highest ground within a reach of any point of a land's height grid, as a coarse field of maxima. A flyable space hands it to the flyer as `flight.relief` (`resolveFlightCeiling` in `motion/solids/spaces.js`), so down in a gorge the flight ceiling clears the gorge's walls and the place can be seen whole, while over open country far from high ground the ceiling stays where it was. Pure and worker-safe: plain arithmetic over typed arrays.
+
+```js
+import { createReliefField } from 'roamwright/motion/solids/flight-relief.js';
+
+const heights = Float32Array.from({ length: 21 * 21 }, (_, i) => (i % 21 > 14 ? 90 : 0));
+const relief = createReliefField({ heights, stride: 21, x0: -500, z0: -500, spacing: 50, reach: 200 });
+const highest = relief(100, 0); // within 200 m of there
+```
+
+**Gives back:** The highest ground within about `reach` of (x, z), in metres.
+
 ## A lying dragon, a wreck or a fallen tree that nobody walks through
 
 `bodySolids` of `motion/solids/body-solids.js` ([Parts](part.md)). What of a great shape stops a walker: a dragon asleep, a fallen tree, a wreck. It is read from the shape's own corners, a row of boxes at a time, so that one can walk between a leg and a wing and under a raised neck.
@@ -211,6 +225,21 @@ const heightAt = createDeckSurface(decks, groundAt, { x0: -20, z0: -20, size: 40
 heightAt(1, -2); // 3
 ```
 
+## To walk on a mesh as it is: a bridge, a ruin, a ship's deck
+
+`createTriangleHeightField` of `motion/solids/triangle-height-field.js` ([Matter and motion](matter.md)). A walkable height field over a triangle soup, for a solid the player can walk on and be stopped by, a moving one included (query it in the solid's own frame). Faces are sorted into floors and cliffs by how steeply they stand, kept packed ten numbers each, and listed by the cells of a square grid they cover, so a query reads only the faces near it.
+
+```js
+import { createTriangleHeightField } from 'roamwright/motion/solids/triangle-height-field.js';
+
+const deck = createTriangleHeightField();
+deck.add([0, 2, 0, 0, 2, 10, 10, 2, 0, 10, 2, 0, 0, 2, 10, 10, 2, 10]); // the corners of its triangles
+deck.seal();
+const floor = deck.at(5, 5, 3); // what is under a foot three metres up
+```
+
+**Gives back:** `add` takes non-indexed triangle positions (nine numbers a face) from `start`; `seal` lets go of unused room once every face is in; `at` is the highest floor under (x, z) no higher than `limit`, or -Infinity; `blocked` says whether a step from (x, z) to (toX, toZ) with the feet at `feet` runs into a cliff facing it.
+
 ## Walls that stop a visitor only while the camp or the barricade stands
 
 `createPassingSolids` of `motion/solids/passing-solids.js` ([Parts](part.md)). Walls that are there for a time only: of a camp that is struck, a barricade, a town before it burned. While they are not, nobody walks into them, and they stay in the space's list of what stops a visitor, so that nothing has to be looked for when they come back.
@@ -241,9 +270,7 @@ heard.stream; // 1, by the river at x 30
 
 ## Public, without an example yet
 
-- `motion/solids/flight-relief.js`: The highest ground within a reach of any point of a land's height grid, as a coarse field of maxima.
 - `motion/solids/floor-flood.js`: How much of a floor a walker comes to, by their own steps.
 - `motion/solids/keep-out.js`: Keeps what moves out of solids: a mountain, a tower, a floating mass that drifts and turns.
 - `motion/solids/town-solid.js`: The houses of a town as solids for whoever flies among them, from the parts the town is drawn of from afar (a wall, a roof, a dome: `createTowns`).
-- `motion/solids/triangle-height-field.js`: A walkable height field over a triangle soup, for a solid the player can walk on and be stopped by, a moving one included (query it in the solid's own frame).
 - `motion/solids/walk-grid.js`: Finds ways round what stands in a place, on a grid of cells one can walk on: for crowds that go to a gate, a well, a door.

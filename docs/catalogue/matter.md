@@ -58,6 +58,10 @@ Level 1 of 6; goes into: [Parts](part.md). [All needs](README.md).
 
 `sampleRockSheet` of `geometry/shapes/creased-sheet.js`: [its smallest example](geometry-shapes.md#a-face-of-rock-ice-or-stiff-cloth-sharp-where-it-folds-and-smooth-between).
 
+## A flying visitor who rises in time before a cliff
+
+`createReliefField` of `motion/solids/flight-relief.js`: [its smallest example](motion-solids.md#a-flying-visitor-who-rises-in-time-before-a-cliff).
+
 ## A footpath that is level across and climbs evenly
 
 `gradeTrailCells` of `geometry/land/trail-grade.js`: [its smallest example](geometry-land-s-z.md#a-footpath-that-is-level-across-and-climbs-evenly).
@@ -202,6 +206,10 @@ Level 1 of 6; goes into: [Parts](part.md). [All needs](README.md).
 
 `detailLens` of `runtime/frames/detail-range.js`: [its smallest example](runtime-frames.md#a-thing-drawn-finely-near-by-with-no-flicker-at-the-edge).
 
+## A thing or a person adrift in a spaceship
+
+`driftState` of `motion/physics/drift-path.js`: [its smallest example](motion-physics.md#a-thing-or-a-person-adrift-in-a-spaceship).
+
 ## A thousand copies of one model in a single draw
 
 `placeInstances` of `geometry/builder/instances.js`: [its smallest example](geometry-builder.md#a-thousand-copies-of-one-model-in-a-single-draw).
@@ -261,6 +269,10 @@ Level 1 of 6; goes into: [Parts](part.md). [All needs](README.md).
 ## An arm that never jumps nor stops short when it is told to do something else
 
 `createArmTravel` of `motion/people/arm-travels.js`: [its smallest example](motion-people.md#an-arm-that-never-jumps-nor-stops-short-when-it-is-told-to-do-something-else).
+
+## An arrow or a stone that flies in an arc and lands where I say
+
+`sampleBallisticFlight` of `motion/physics/ballistic-arc.js`: [its smallest example](motion-physics.md#an-arrow-or-a-stone-that-flies-in-an-arc-and-lands-where-i-say).
 
 ## An outline cut into convex pieces, or by another outline
 
@@ -370,9 +382,17 @@ Level 1 of 6; goes into: [Parts](part.md). [All needs](README.md).
 
 `gridTriangleHeight` of `geometry/land/grid-sample.js`: [its smallest example](geometry-land-g-l.md#how-high-the-ground-stands-between-the-points-it-was-baked-at).
 
+## How long a fall from a height takes and how fast it ends
+
+`fallSpeed` of `motion/physics/free-fall.js`: [its smallest example](motion-physics.md#how-long-a-fall-from-a-height-takes-and-how-fast-it-ends).
+
 ## How long the graphics card works on a frame
 
 `createGpuTiming` of `runtime/frames/gpu-timing.js`: [its smallest example](runtime-frames.md#how-long-the-graphics-card-works-on-a-frame).
+
+## How slowly a ship of a given length and weight rolls and pitches
+
+`hullDimensions` of `motion/ships/hull-hydrostatics.js`: [its smallest example](motion-ships.md#how-slowly-a-ship-of-a-given-length-and-weight-rolls-and-pitches).
 
 ## How wide a river's valley is and how steep its banks, to change them for my land
 
@@ -713,6 +733,14 @@ Level 1 of 6; goes into: [Parts](part.md). [All needs](README.md).
 ## To say which part of a creature is scales, horn, wet skin or an eye
 
 `folded` of `geometry/animals/hide-tags.js`: [its smallest example](geometry-animals.md#to-say-which-part-of-a-creature-is-scales-horn-wet-skin-or-an-eye).
+
+## To stand two fighters just far enough apart for a blow to land
+
+`weaponReach` of `motion/fights/melee-reach.js`: [its smallest example](motion-fights.md#to-stand-two-fighters-just-far-enough-apart-for-a-blow-to-land).
+
+## To walk on a mesh as it is: a bridge, a ruin, a ship's deck
+
+`createTriangleHeightField` of `motion/solids/triangle-height-field.js`: [its smallest example](motion-solids.md#to-walk-on-a-mesh-as-it-is-a-bridge-a-ruin-a-ships-deck).
 
 ## Trees blown down, with the boughs of those that stand
 

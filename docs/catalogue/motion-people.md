@@ -97,6 +97,58 @@ const parts = actOf(actor, 1 / 60); // each frame, by the seconds gone: the part
 - `motion/people/figure-body-acts.js`: One-shot actions which use the legs or put a palm on a moving part of the body.
 - `motion/people/figure-thing-acts.js`: The acts by which people put away what they carry in the hand, and have it again: slung on the back, laid on the ground, taken up, let fall.
 
+## A person who walks, sits, talks and looks round, from one call a frame
+
+`createFigurePose` of `motion/people/figure-pose.js` ([Wholes](whole.md)). The pose pipeline of a world's people: one call makes everything that moves a person's figure (geometry/bodies/figure-bones.js, built by geometry/people/figure-body.js and rendering/people/figure-skeleton.js) frame by frame: the pose it eases into (figure-pose-table.js), the gestures of its hands (figure-gestures.js), what it does once (figure-acts.js), a seat, a knee, a slope under a body on the ground (figure-seat.js), its arms and what they hold (figure-arms.js), a blade drawn along its sheath (figure-blade-slide.js), a bow (figure-bow-draw.js), its legs and stride (figure-legs.js, figure-locomotion.js), its face, head and breath (figure-head.js) turned to whoever holds the stage (figure-gaze.js), a horse ridden, mounted and left (figure-mount.js, figure-mount-up.js), its whole figure placed and its cloak swung (figure-body-place.js), what hangs from it swung (figure-sway.js), and two people linked (figure-links.js): one carried, one riding pillion, one held back, a small creature up an arm.
+
+```js
+import { groundAt } from 'roamwright/geometry/towns/city-footing.js';
+import { createFigurePose, figureActor } from 'roamwright/motion/people/figure-pose.js';
+
+const { poseActor } = createFigurePose({ ground: groundAt });
+const walker = Object.assign(figureActor(actor, { id: 'walker', look: {} }), { active: true, space: 'world', pose: 'idle', seed: 0.4 });
+poseActor(walker, 0, dt, seconds);
+```
+
+**Gives back:** poseActor(a, i, dt, t): moves, poses and animates one visible actor (the i-th of the cast: its index keys what the pipeline keeps for it) for a frame of dt seconds at the page's time t, after travel(a, dt) has moved it; applyActorLinks(dt): once a frame after the whole cast is posed; keepClear(a, dt): for each last of all, its arms kept out of the furniture. And what a world's scenes ask of its people: newMove, travel, faceTo, gaitChanged, motionOf (figure-locomotion.js); takePose; startAct(a, name, delay) and acts (the table); gaze, heed, setGaze, lookOf, blast (figure-gaze.js); setAfoot, getUp, getDown (figure-mount.js, figure-mount-up.js); horseCue(a, kind, options): direct a scene mount. Kinds are 'rear', 'buck', 'toss', 'stamp', 'shy', 'founder', 'bolt', 'lead', 'hold', 'throw' and 'body'. Bolt, throw and body take world x/z and may specify peak speed (metres per second). Lead takes an actor and optional across offset (metres). Hold releases the lead. Throw and body wait for a lethal strike unless the rider is already dead or a recovery pose is supplied. Throw and founder take side (-1 or 1) and outcome (the rider's landing pose, or the one they get up into). A founder also takes `killed` (the horse lies dead: when the rider dies, by default) and `fallen` (it lies from the start), and both may take `landed`, as a fall does. Body may take headless. Link the figures with linkActors, setDown, unlinkActor, clearActorLinks, and hold a fixed point with both hands with gripAt, releaseGrip (figure-links.js); closeHand, openHand, inHand, takeGear, giveGear (figure-arms.js); reachArm, which leaves an arm a link poses to the link. fall(a, how): someone falls, or leaps down (figure-fall.js createFigureFall). **Shown by:** [scenes.js](../../examples/scenes.js).
+
+**Made of:**
+
+- `motion/people/arm-over-ground.js`: Keeps the arms of somebody on the ground out of it: a hand that reaches down, hangs beside a body crouched on a slope or lies beside one stretched out on it rests on the ground there and goes no deeper; of one who lies it stays out of the stones too.
+- `motion/people/at-ease.js`: What the hands of someone who stands about do.
+- `motion/people/bend-at-edge.js`: How far somebody may bend forward beside a table, a counter or a rail that is high for them: a child who gets up from one, or is pulled toward it, keeps the breast and the head before its edge until they are over it.
+- `motion/people/figure-arms.js`: The arms and hands of a person's figure, and what they hold: a recoil, a gesture, an act done once and a blow taken shape them in turn; then they swing against the stride, bend at the elbow, turn at the wrist, draw and sheathe a blade, keep an upright thing upright, and drop what they held when their owner dies.
+- `motion/people/figure-at-furniture.js`: People at a table, a bench, a counter, a bed or a rail: the trunk stands off its edge, and an arm lies on it, hangs before it or goes over it, but never through it.
+- `motion/people/figure-blade-slide.js`: A blade drawn out of its sheath along its length, and put back the same way, as the acts draw and sheathe do it (figure-acts.js, an act's `slide`).
+- `motion/people/figure-body-place.js`: Where a person's whole figure stands and how it leans, and the cloak that hangs from its shoulders: an upright figure on the ground at its place (banking gently into fast turns), a falling body buckling through its knees before meeting the slope under it, a creature as its own motion has it.
+- `motion/people/figure-bow-draw.js`: An archer's bow in the hands.
+- `motion/people/figure-gestures.js`: Gestures: what the arms, the trunk and the head of a person's figure do in a pose beyond holding it.
+- `motion/people/figure-legs.js`: The legs and the hips of a person's figure: a figure on its feet strides from hip to planted sole (figure-locomotion.js), takes alternating pivot steps when turning in place, shifts its weight from one leg to the other where it stands, or buckles asymmetrically through its knees when collapsing; one seated, kneeling or climbing bends its knees as its pose has solved them (figure-seat.js); the hips go over the bearing foot, and the trunk turns with the shoulders against the leading leg.
+- `motion/people/figure-links.js`: Coupled physical attachments between two people's figures in a scene: - 'carry': `host` cradles an unconscious `subject` across both forearms.
+- `motion/people/figure-own-gear.js`: A figure's own gear in its hands: a blade drawn for a fight and put away after it, kept through a fall, let fall by a dead hand and taken up again on rising, and what a scene takes from it and gives back.
+- `motion/people/figure-pose-frame.js`: One person's frame, from the pose it eases to down to where its whole figure stands: the steps below run in this order, each in the module of its concern, and hand what they work out to the next through one work record.
+- `motion/people/figure-saddle-link.js`: A limp body laid across a horse behind its rider, belly down over the croup.
+- `motion/people/figure-sway.js`: What hangs from a person swings with their motion and the outdoor wind: the hair that falls below the nape, on one bone at the nape, and what is worn at the belt (a scabbard, a sheath at each hip, a satchel), on the belt's.
+- `motion/people/hand-hold.js`: What a scene puts in a figure's hands: a hand closes round it, opens again, and says where the middle of its grip is, unless it holds its owner's own gear (figure-own-gear.js).
+- `motion/people/legs-over-ground.js`: Legs kept over the ground while a body goes from one posture to another.
+- `motion/people/lying-floor.js`: What somebody who lies has under and beside their arms: the ground, or the floor, deck or bed they lie on, and on it what stands about their shoulders.
+- `motion/people/lying-room.js`: Which way a body goes down where walls and furniture stand about it: on the side it was given, unless something too high to lie on stands there within its length and nothing does on the other side.
+- `motion/people/pose-work.js`: What the steps of one person's frame hand on to each other (figure-pose-frame.js): one record, filled anew for each person, and whether a body is between two postures.
+- `motion/people/speech-gesture.js`: What the hands of someone speaking do.
+
+## A rider who gets down from the horse
+
+`createDismount` of `motion/people/dismount.js` ([Parts](part.md)). A rider getting down from a horse: a leg over, a drop, the knees taking it.
+
+```js
+import { createDismount } from 'roamwright/motion/people/dismount.js';
+
+const down = createDismount({ x: 0, y: 1.5, z: 0, rx: 0, ry: 0, rz: 0 }, { x: 0.8, z: 0, ry: 0, negativeY: 0, positiveY: 0 }, 1);
+const hip = down(0.5); // half way: the hip's place and lean, how far the legs are drawn up
+```
+
+**Gives back:** Sample 0 (seated) to 1 (ready). Blend the seated pose toward tucked limbs by tuck, and to a leg reach of negative or positive metres by the fraction unfold. Both soles stay planted while load shifts the torso into the final stance. **Shown by:** [scenes-flight.js](../../examples/scenes-flight.js).
+
 ## A skirt or a dress on somebody who sits
 
 `foldSkirt` of `motion/people/seated-skirt.js` ([Parts](part.md)). How the back of a skirt goes with whoever sits down or walks. Before, a skirt lies on the thighs and goes with them; behind, it hangs from the seat on a bone of its own. As the thighs come up that bone turns with them, so that the cloth lies flat under them, pressed on the seat, instead of standing out behind. Of one who walks the leg that is behind pushes it back.
@@ -127,6 +179,16 @@ arm.step(1 / 60); // arm.row: its angles now
 ```
 
 **Gives back:** `goTo` sets it on its way, `step` moves it on and gives its row, `put` has it there at once; `left` are the seconds until it is there.
+
+## Fingers that close round a cup, a sword hilt or a book
+
+`heldAt` of `motion/people/hand-grasp.js` ([Parts](part.md)). A hand closed on something, as a hand closes: the thing lies against the palm, each finger bends joint by joint until its flesh meets it, and the thumb goes round the other way until it meets the thing or the fingers that have come round to it. So nothing of the hand is in what it holds, however thick that is or whatever its form.
+
+```js
+import { heldAt } from 'roamwright/motion/people/hand-grasp.js';
+
+const [x, y, z] = heldAt(0.2, 1, 0.016); // where the middle of a rod 32 mm thick lies in a left hand that hangs
+```
 
 ## Hands that hold a book, a cup, a telephone, a ring of bread, a pen
 
@@ -211,6 +273,19 @@ const sitter = { group: part(), head: part(), chest: part(), armL: part(), armR:
 settleToTalk(sitter, { phase: 1.2 });
 talkInTurn(sitter, 12.5, { phase: 1.2 }); // each frame, with the seconds of the scene
 ```
+
+## People who float where nothing has weight
+
+`createWeightless` of `motion/people/weightless.js` ([Parts](part.md)). A person where nothing has weight (`createWeightless`): laid over the figure's pose each frame, after the pose has been set. The whole body turns about its own middle instead of standing on its soles, wherever a driver takes it (motion/physics/drift-path.js). Its limbs come away from its sides into the half-bent rest a body falls into when no muscle holds it, and each trails by its own inertia: pushed on, turned or stopped, the trunk goes first and the arms, legs, head, hair and cloth come after and swing past. Hands can hold on: to a rail, a ledge, another's foot. Units are metres, seconds and radians.
+
+```js
+import { createWeightless } from 'roamwright/motion/people/weightless.js';
+
+const afloat = createWeightless({ reachArm() {} }); // `createFigurePose(...).reachArm` for whoever pushes off or holds on
+afloat.float(actor, (t, out) => Object.assign(out, { x: 0, y: 2, z: t * 0.1, yaw: 0.2 * t, pitch: 0, roll: 0 }));
+```
+
+**Gives back:** `float(actor, driver, { posture, ease, clock })` hands an actor to a driver, `ease` seconds to come off its feet, `clock` the driver's time now; `posture(actor, name, seconds)`; `flail(actor, share, seconds)` sets its arms wheeling (0 stops them); `hold(actor, side, target, { seconds, radius })` puts its left (-1) or right (1) hand to a point, a function that writes the point into a vector, or a bone; `letGo(actor, side, seconds)`; `settle(actor, seconds, floor)` gives it back its weight and its own pose, standing on `floor` (world metres) when that is told; `state(actor)` where its driver has it now, or null; `tick(dt)`, after the figures are posed; `reset()` lets all go at once.
 
 ## People who read, write, eat, lie on the grass, sit cross-legged, lean at a wall
 
@@ -330,7 +405,6 @@ turns.laughs(2, 12.5); // how far the third is into a laugh, 0 to 1
 - `motion/people/crowd-idle.js`: The life of a crowd's people while they stand about: nobody idle stands like a post.
 - `motion/people/crowd-talk.js`: Whose turn it is to speak among people who talk together: one speaks, the others listen and look at them, and the word goes round.
 - `motion/people/cup-in-hand.js`: A cup in the hand: the fingers go round its side and it stands level, the thumb uppermost, as far as the wrist can turn.
-- `motion/people/dismount.js`: A rider getting down from a horse: a leg over, a drop, the knees taking it.
 - `motion/people/fall-acting.js`: What a body tries to do as it falls: catch its balance, reach for what it lost, tread the air, put its arms out before the ground.
 - `motion/people/fall-obstacles.js`: What stands beside a falling body: walls and whatever else a walker may not pass through, and other people on their feet.
   - `motion/people/body-beams.js`: The bodies a falling one may meet, as round beams: the barrel and the neck of a horse, standing or lying, and the trunk and the thighs of people who lie on the ground.
@@ -351,35 +425,12 @@ turns.laughs(2, 12.5); // how far the third is into a laugh, 0 to 1
 - `motion/people/figure-mount-up.js`: Getting into the saddle and down from it.
 - `motion/people/figure-mount.js`: A rider and the horse under them: the rider sits the horse's stride, lifted by it, rocked by each beat of it, banking and turning the shoulders into rein turns, and leaning into its speed, while the horse stays on the ground under them, and the reins run to the rider's fists.
   - `motion/people/mount-actions.js`: Scene-directed movement of an existing mount and transfers out of its saddle.
-- `motion/people/figure-pose.js`: The pose pipeline of a world's people: one call makes everything that moves a person's figure (geometry/bodies/figure-bones.js, built by geometry/people/figure-body.js and rendering/people/figure-skeleton.js) frame by frame: the pose it eases into (figure-pose-table.js), the gestures of its hands (figure-gestures.js), what it does once (figure-acts.js), a seat, a knee, a slope under a body on the ground (figure-seat.js), its arms and what they hold (figure-arms.js), a blade drawn along its sheath (figure-blade-slide.js), a bow (figure-bow-draw.js), its legs and stride (figure-legs.js, figure-locomotion.js), its face, head and breath (figure-head.js) turned to whoever holds the stage (figure-gaze.js), a horse ridden, mounted and left (figure-mount.js, figure-mount-up.js), its whole figure placed and its cloak swung (figure-body-place.js), what hangs from it swung (figure-sway.js), and two people linked (figure-links.js): one carried, one riding pillion, one held back, a small creature up an arm.
-  - `motion/people/arm-over-ground.js`: Keeps the arms of somebody on the ground out of it: a hand that reaches down, hangs beside a body crouched on a slope or lies beside one stretched out on it rests on the ground there and goes no deeper; of one who lies it stays out of the stones too.
-  - `motion/people/at-ease.js`: What the hands of someone who stands about do.
-  - `motion/people/bend-at-edge.js`: How far somebody may bend forward beside a table, a counter or a rail that is high for them: a child who gets up from one, or is pulled toward it, keeps the breast and the head before its edge until they are over it.
-  - `motion/people/figure-arms.js`: The arms and hands of a person's figure, and what they hold: a recoil, a gesture, an act done once and a blow taken shape them in turn; then they swing against the stride, bend at the elbow, turn at the wrist, draw and sheathe a blade, keep an upright thing upright, and drop what they held when their owner dies.
-  - `motion/people/figure-at-furniture.js`: People at a table, a bench, a counter, a bed or a rail: the trunk stands off its edge, and an arm lies on it, hangs before it or goes over it, but never through it.
-  - `motion/people/figure-blade-slide.js`: A blade drawn out of its sheath along its length, and put back the same way, as the acts draw and sheathe do it (figure-acts.js, an act's `slide`).
-  - `motion/people/figure-body-place.js`: Where a person's whole figure stands and how it leans, and the cloak that hangs from its shoulders: an upright figure on the ground at its place (banking gently into fast turns), a falling body buckling through its knees before meeting the slope under it, a creature as its own motion has it.
-  - `motion/people/figure-bow-draw.js`: An archer's bow in the hands.
-  - `motion/people/figure-gestures.js`: Gestures: what the arms, the trunk and the head of a person's figure do in a pose beyond holding it.
-  - `motion/people/figure-legs.js`: The legs and the hips of a person's figure: a figure on its feet strides from hip to planted sole (figure-locomotion.js), takes alternating pivot steps when turning in place, shifts its weight from one leg to the other where it stands, or buckles asymmetrically through its knees when collapsing; one seated, kneeling or climbing bends its knees as its pose has solved them (figure-seat.js); the hips go over the bearing foot, and the trunk turns with the shoulders against the leading leg.
-  - `motion/people/figure-links.js`: Coupled physical attachments between two people's figures in a scene: - 'carry': `host` cradles an unconscious `subject` across both forearms.
-  - `motion/people/figure-own-gear.js`: A figure's own gear in its hands: a blade drawn for a fight and put away after it, kept through a fall, let fall by a dead hand and taken up again on rising, and what a scene takes from it and gives back.
-  - `motion/people/figure-pose-frame.js`: One person's frame, from the pose it eases to down to where its whole figure stands: the steps below run in this order, each in the module of its concern, and hand what they work out to the next through one work record.
-  - `motion/people/figure-saddle-link.js`: A limp body laid across a horse behind its rider, belly down over the croup.
-  - `motion/people/figure-sway.js`: What hangs from a person swings with their motion and the outdoor wind: the hair that falls below the nape, on one bone at the nape, and what is worn at the belt (a scabbard, a sheath at each hip, a satchel), on the belt's.
-  - `motion/people/hand-hold.js`: What a scene puts in a figure's hands: a hand closes round it, opens again, and says where the middle of its grip is, unless it holds its owner's own gear (figure-own-gear.js).
-  - `motion/people/legs-over-ground.js`: Legs kept over the ground while a body goes from one posture to another.
-  - `motion/people/lying-floor.js`: What somebody who lies has under and beside their arms: the ground, or the floor, deck or bed they lie on, and on it what stands about their shoulders.
-  - `motion/people/lying-room.js`: Which way a body goes down where walls and furniture stand about it: on the side it was given, unless something too high to lie on stands there within its length and nothing does on the other side.
-  - `motion/people/pose-work.js`: What the steps of one person's frame hand on to each other (figure-pose-frame.js): one record, filled anew for each person, and whether a body is between two postures.
-  - `motion/people/speech-gesture.js`: What the hands of someone speaking do.
 - `motion/people/figure-warp.js`: A body wrenched out of its shape by a power running through it (a sorcery, a curse): the arms swell and lengthen into misshapen limbs, one more than the other, their muscles heaving, and the trunk hunches and writhes, the chest rolling one way as the hips roll the other, like a snake on hot stones.
 - `motion/people/gangway-passenger.js`: Articulated footing across a rolling sill.
 - `motion/people/gesture-parts.js`: The parts of a person's figure that a gesture (figure-gestures.js) and an act (figure-acts.js) move, as places in an array.
 - `motion/people/ground-change.js`: How a person gets up from the ground and down to it by their own strength: the way of the hips, the trunk, the head, the hands and the feet from one pose to the other, part by part as the limbs can carry the weight.
 - `motion/people/ground-paths.js`: The way a point of the body takes from the ground to its feet: a smooth line through places at given moments.
 - `motion/people/ground-ways.js`: The ways between lying and standing (motion/people/ground-change.js goes them): where the hips, the trunk, the hands and the feet are at each share of the way up.
-- `motion/people/hand-grasp.js`: A hand closed on something, as a hand closes: the thing lies against the palm, each finger bends joint by joint until its flesh meets it, and the thumb goes round the other way until it meets the thing or the fingers that have come round to it.
 - `motion/people/hands-meet.js`: Two hands of one person that lie on one another, as clasped before the belt or behind the back, or each on the other arm: how far the one goes for them to touch and not to pass into each other.
 - `motion/people/iris-moods.js`: Eyes whose colour goes with their owner's mood: a colour for each mood that has one, eased from one to the next.
 - `motion/people/listener-nod.js`: The nods of someone listening.
@@ -393,7 +444,6 @@ turns.laughs(2, 12.5); // how far the third is into a laugh, 0 to 1
 - `motion/people/speech-cadence.js`: The rhythm of a spoken line worked out from its text: when the mouth moves and when it rests, with no sound to go by.
 - `motion/people/stage-reactions.js`: What happens suddenly among the people of a scene (a blow, somebody going down, a scream, a blast), and when each of the others notices it.
 - `motion/people/standing-weight.js`: Which leg somebody rests on where they stand.
-- `motion/people/weightless.js`: A person where nothing has weight (`createWeightless`): laid over the figure's pose each frame, after the pose has been set.
 
 ## Inner parts that several share
 

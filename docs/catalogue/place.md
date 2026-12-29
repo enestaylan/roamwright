@@ -106,6 +106,10 @@ Level 4 of 6; made of: [Wholes](whole.md); goes into: [A world](world.md). [All 
 
 `createCrowdSystem` of `rendering/people/crowd-system.js`: [its smallest example](rendering-people.md#a-crowd-many-people-drawn-for-what-a-few-would-cost).
 
+## A dense crowd round a stage or in deep ranks that is cheap where nobody looks
+
+`markCrowdPress` of `motion/crowds/crowd-press.js`: [its smallest example](motion-crowds.md#a-dense-crowd-round-a-stage-or-in-deep-ranks-that-is-cheap-where-nobody-looks).
+
 ## A domed temple on broad steps, or a cluster of domes and spires
 
 `createTownTemple` of `geometry/towns/town-temple.js`: [its smallest example](geometry-towns-s-z.md#a-domed-temple-on-broad-steps-or-a-cluster-of-domes-and-spires).
@@ -125,6 +129,10 @@ Level 4 of 6; made of: [Wholes](whole.md); goes into: [A world](world.md). [All 
 ## A ferry that crosses the river of a town of today
 
 `createCityFerry` of `rendering/towns/city-ferry.js`: [its smallest example](rendering-towns.md#a-ferry-that-crosses-the-river-of-a-town-of-today).
+
+## A ferry that keeps to its timetable between two landings
+
+`createFerryRun` of `motion/ships/ferry-run.js`: [its smallest example](motion-ships.md#a-ferry-that-keeps-to-its-timetable-between-two-landings).
 
 ## A few houses of a town set down one by one from a list, to be seen from near and from afar
 
@@ -290,6 +298,10 @@ Level 4 of 6; made of: [Wholes](whole.md); goes into: [A world](world.md). [All 
 
 `plantBed` of `geometry/plants/planted-bed.js`: [its smallest example](geometry-plants.md#a-planted-bed-a-gardens-shrubs-and-flowers-a-border-behind-a-hedge-growth-round-the-rim-of-anything).
 
+## A plough or a line of reapers that work a field row by row
+
+`fieldTeamAt` of `motion/towns/field-teams.js`: [its smallest example](motion-towns.md#a-plough-or-a-line-of-reapers-that-work-a-field-row-by-row).
+
 ## A ploughman behind his two oxen in a field
 
 `createPloughTeam` of `rendering/props/farm-plough.js`: [its smallest example](rendering-props.md#a-ploughman-behind-his-two-oxen-in-a-field).
@@ -426,6 +438,10 @@ Level 4 of 6; made of: [Wholes](whole.md); goes into: [A world](world.md). [All 
 
 `layGround` of `geometry/ground/laid-ground.js`: [its smallest example](geometry-ground.md#a-square-a-park-or-a-campus-paving-lawns-roads-terraces-walls-and-steps-cut-exactly-along-their-edges).
 
+## A stampede over hills, its ground worked out before it starts
+
+`bakeHerdRunGround` of `motion/herds/herd-run-ground.js`: [its smallest example](motion-herds.md#a-stampede-over-hills-its-ground-worked-out-before-it-starts).
+
 ## A stampede: thousands of horses that gallop past the visitor
 
 `createHerdRunRenderer` of `rendering/animals/herd-run.js`: [its smallest example](rendering-animals.md#a-stampede-thousands-of-horses-that-gallop-past-the-visitor).
@@ -474,6 +490,10 @@ Level 4 of 6; made of: [Wholes](whole.md); goes into: [A world](world.md). [All 
 
 `standOnGround` of `geometry/props/on-ground.js`: [its smallest example](geometry-props-m-r.md#a-thing-stood-on-open-ground-its-shade-under-it).
 
+## A thousand people who walk, sit, trade and fight, posed without a skeleton each
+
+`crowdMotion` of `motion/crowds/crowd-pose.js`: [its smallest example](motion-crowds.md#a-thousand-people-who-walk-sit-trade-and-fight-posed-without-a-skeleton-each).
+
 ## A town by night: lanterns along its streets, braziers in its squares, smoke from its hearths
 
 `createTownLights` of `geometry/towns/town-lights.js`: [its smallest example](geometry-towns-s-z.md#a-town-by-night-lanterns-along-its-streets-braziers-in-its-squares-smoke-from-its-hearths).
@@ -514,6 +534,10 @@ Level 4 of 6; made of: [Wholes](whole.md); goes into: [A world](world.md). [All 
 
 `layTramLine` of `geometry/towns/tram-line.js`: [its smallest example](geometry-towns-s-z.md#a-trams-rails-in-the-road-and-its-wire-over-them).
 
+## A troop of flying riders on a set way, with the camera beside them
+
+`createCompanyFlight` of `motion/animals/company-flight.js`: [its smallest example](motion-animals.md#a-troop-of-flying-riders-on-a-set-way-with-the-camera-beside-them).
+
 ## A valley, an island or a land of your own height function, with its roads
 
 `createWorldLand` of `rendering/world/world-land.js`: [its smallest example](rendering-world.md#a-valley-an-island-or-a-land-of-your-own-height-function-with-its-roads).
@@ -521,6 +545,14 @@ Level 4 of 6; made of: [Wholes](whole.md); goes into: [A world](world.md). [All 
 ## A village strung along its road, with yards, carts and shade trees
 
 `layVillage` of `geometry/towns/village-layout.js`: [its smallest example](geometry-towns-s-z.md#a-village-strung-along-its-road-with-yards-carts-and-shade-trees).
+
+## A visitor who asks at a doorway to go out by it
+
+`createRoomExits` of `motion/rooms/room-exits.js`: [its smallest example](motion-rooms.md#a-visitor-who-asks-at-a-doorway-to-go-out-by-it).
+
+## A visitor who flies through a room without passing through its furniture
+
+`measureRoomAir` of `motion/rooms/room-air.js`: [its smallest example](motion-rooms.md#a-visitor-who-flies-through-a-room-without-passing-through-its-furniture).
 
 ## A walled garden with water channels, a pool, beds and a pavilion
 
@@ -666,6 +698,10 @@ Level 4 of 6; made of: [Wholes](whole.md); goes into: [A world](world.md). [All 
 
 `gatherTussocks` of `geometry/plants/tussock-stand.js`: [its smallest example](geometry-plants.md#bunch-grass-of-dry-open-land-in-patches-with-bare-ground-between).
 
+## Butterflies by day and moths by night wherever the visitor goes
+
+`createLandAirFlight` of `motion/animals/flier-flight-air.js`: [its smallest example](motion-animals.md#butterflies-by-day-and-moths-by-night-wherever-the-visitor-goes).
+
 ## Butterflies or moths that hop from perch to perch
 
 `bindFlierShape` of `rendering/animals/flier-swarm.js`: [its smallest example](rendering-animals.md#butterflies-or-moths-that-hop-from-perch-to-perch).
@@ -726,6 +762,10 @@ Level 4 of 6; made of: [Wholes](whole.md); goes into: [A world](world.md). [All 
 
 `planCloseRows` of `geometry/towns/close-rows.js`: [its smallest example](geometry-towns-a-f.md#close-set-houses-along-crooked-lanes-without-a-gap-and-without-two-in-one-place).
 
+## Convoys and travellers on a road as if they had been on their way all day
+
+`createRoadTraffic` of `motion/towns/road-traffic.js`: [its smallest example](motion-towns.md#convoys-and-travellers-on-a-road-as-if-they-had-been-on-their-way-all-day).
+
 ## Country that runs on past my land, to the horizon
 
 `createWildCountry` of `geometry/land/wild-country.js`: [its smallest example](geometry-land-s-z.md#country-that-runs-on-past-my-land-to-the-horizon).
@@ -734,9 +774,25 @@ Level 4 of 6; made of: [Wholes](whole.md); goes into: [A world](world.md). [All 
 
 `createMachines` of `rendering/machines/machines.js`: [its smallest example](rendering-machines.md#cranes-gates-bridges-or-engines-that-work-by-themselves-in-a-place-of-my-own).
 
+## Crows that wheel over a tower, settle on it and scatter at a noise
+
+`createFlockCloud` of `motion/animals/flier-flight-roost.js`: [its smallest example](motion-animals.md#crows-that-wheel-over-a-tower-settle-on-it-and-scatter-at-a-noise).
+
 ## Dead leaves that the wind blows over a street in autumn
 
 `createBlownLeaves` of `rendering/plants/blown-leaves.js`: [its smallest example](rendering-plants.md#dead-leaves-that-the-wind-blows-over-a-street-in-autumn).
+
+## Dogs, cats and hens in the streets and yards of a town
+
+`STREET_BEAST_KINDS` of `motion/herds/crowd-beasts.js`: [its smallest example](motion-herds.md#dogs-cats-and-hens-in-the-streets-and-yards-of-a-town).
+
+## Doors that open for the people of the world too, their hand on the handle
+
+`createDoorBodies` of `motion/rooms/door-people.js`: [its smallest example](motion-rooms.md#doors-that-open-for-the-people-of-the-world-too-their-hand-on-the-handle).
+
+## Dragons or giant birds that fly rounds over a place in a wedge
+
+`createEchelonFlight` of `motion/animals/flier-flight-echelon.js`: [its smallest example](motion-animals.md#dragons-or-giant-birds-that-fly-rounds-over-a-place-in-a-wedge).
 
 ## Dragons or winged lizards far off in the sky
 
@@ -910,6 +966,10 @@ Level 4 of 6; made of: [Wholes](whole.md); goes into: [A world](world.md). [All 
 
 `createPrimateTroop` of `rendering/animals/primate-troop.js`: [its smallest example](rendering-animals.md#monkeys-on-a-roof-a-cliff-or-a-ship).
 
+## Moths round the lamps at night
+
+`createLampSwarmFlight` of `motion/animals/flier-lamp-swarm.js`: [its smallest example](motion-animals.md#moths-round-the-lamps-at-night).
+
 ## Mounds with buried walls that are built only when the visitor comes near
 
 `raiseMoundRuins` of `rendering/towns/ruins-mound.js`: [its smallest example](rendering-towns.md#mounds-with-buried-walls-that-are-built-only-when-the-visitor-comes-near).
@@ -978,9 +1038,17 @@ Level 4 of 6; made of: [Wholes](whole.md); goes into: [A world](world.md). [All 
 
 `streetCrowd` of `motion/crowds/street-crowd.js`: [its smallest example](motion-crowds.md#people-walking-up-and-down-a-street-thick-along-its-market-and-buyers-standing-at-the-stalls).
 
+## People who keep to the footway when carts go down the street
+
+`cartway` of `motion/towns/crowd-cartway.js`: [its smallest example](motion-towns.md#people-who-keep-to-the-footway-when-carts-go-down-the-street).
+
 ## People who never move: oarsmen, the fallen on a battlefield, statues
 
 `posedFigureGeometry` of `rendering/people/posed-figure.js`: [its smallest example](rendering-people.md#people-who-never-move-oarsmen-the-fallen-on-a-battlefield-statues).
+
+## People who run from an explosion, or crowd round a fight
+
+`createCrowdAlarms` of `motion/crowds/crowd-alarms.js`: [its smallest example](motion-crowds.md#people-who-run-from-an-explosion-or-crowd-round-a-fight).
 
 ## People, souls or spirits shut up in a jewel, a sphere, a bubble or a phial
 
@@ -997,6 +1065,14 @@ Level 4 of 6; made of: [Wholes](whole.md); goes into: [A world](world.md). [All 
 ## Pools of light on the street under its lamps and windows
 
 `createLampLightMap` of `rendering/light/lamp-light-map.js`: [its smallest example](rendering-light.md#pools-of-light-on-the-street-under-its-lamps-and-windows).
+
+## Porters who carry goods from the harbour, and travellers through a town's gates
+
+`giveSettlementErrands` of `motion/crowds/crowd-errands.js`: [its smallest example](motion-crowds.md#porters-who-carry-goods-from-the-harbour-and-travellers-through-a-towns-gates).
+
+## Ranks of soldiers who march, meet the enemy and fall
+
+`sendTroopMember` of `motion/troops/troop-director.js`: [its smallest example](motion-troops.md#ranks-of-soldiers-who-march-meet-the-enemy-and-fall).
 
 ## Rats that pour over the ground like a carpet
 
@@ -1050,6 +1126,10 @@ Level 4 of 6; made of: [Wholes](whole.md); goes into: [A world](world.md). [All 
 
 `createFieldOrchard` of `geometry/plants/field-rows.js`: [its smallest example](geometry-plants.md#sheaves-standing-in-rows-on-reaped-fields-or-the-trees-of-a-planted-grove).
 
+## Sheep in a fold and cows in a pasture that graze and move a few steps
+
+`looseHerd` of `motion/herds/pen-flocks.js`: [its smallest example](motion-herds.md#sheep-in-a-fold-and-cows-in-a-pasture-that-graze-and-move-a-few-steps).
+
 ## Ships at their berths, told by a world's builders one by one
 
 `createMoorings` of `motion/ships/moorings.js`: [its smallest example](motion-ships.md#ships-at-their-berths-told-by-a-worlds-builders-one-by-one).
@@ -1061,6 +1141,14 @@ Level 4 of 6; made of: [Wholes](whole.md); goes into: [A world](world.md). [All 
 ## Smooth ground out of a coarse grid of measured heights
 
 `createRasterGround` of `geometry/maps/map-heights.js`: [its smallest example](geometry-maps.md#smooth-ground-out-of-a-coarse-grid-of-measured-heights).
+
+## Soldiers in a camp who sit at the fires and walk between the tents
+
+`createCampGrid` of `motion/crowds/crowd-camp.js`: [its smallest example](motion-crowds.md#soldiers-in-a-camp-who-sit-at-the-fires-and-walk-between-the-tents).
+
+## Somebody who crawls or walks through a tunnel, his hands on its floor
+
+`createPassageSurface` of `motion/rooms/passage-route.js`: [its smallest example](motion-rooms.md#somebody-who-crawls-or-walks-through-a-tunnel-his-hands-on-its-floor).
 
 ## Spiders, ants or beetles that swarm over the ground and up the walls
 
@@ -1369,6 +1457,10 @@ Level 4 of 6; made of: [Wholes](whole.md); goes into: [A world](world.md). [All 
 ## Where cliffs of layered rock stand on a land, and their shape
 
 `createStrataField` of `geometry/land/strata-field.js`: [its smallest example](geometry-land-s-z.md#where-cliffs-of-layered-rock-stand-on-a-land-and-their-shape).
+
+## Where each beast of a stampede is at any second
+
+`planHerdRun` of `motion/herds/herd-run.js`: [its smallest example](motion-herds.md#where-each-beast-of-a-stampede-is-at-any-second).
 
 ## Where the gates, ramps and steps of a city built in terraces go
 

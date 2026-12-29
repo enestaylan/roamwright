@@ -86,14 +86,68 @@ console.log(lift.y); // 7.2
 
 **Gives back:** `y` is the height of its floor now, `open` the share its doors stand apart, 0 to 1, and `at` the stop it stands at or left last; `goal` is the one it goes to. `call` has it come to a stop, or go to it for one who `isAboard`. `step` is told whether somebody is `aboard` and whether somebody stands in the doors, and says whether anything moved.
 
+## A visitor who asks at a doorway to go out by it
+
+`createRoomExits` of `motion/rooms/room-exits.js` ([Groups and places](place.md)). The ways out of a room or any other place entered from outside. A visitor leaves when they ask to, never by walking: one who asks at a doorway goes out by that door, to where it leads, and one who asks anywhere else goes back the way they came. Pure: no meshes and no page; it is told who the visitor is and says by which door they go.
+
+```js
+import { createRoomExits } from 'roamwright/motion/rooms/room-exits.js';
+
+const { leave, roomExits } = createRoomExits({ visitor: player, eye: () => 1.6, space: () => 'cellar', playing: () => false, back() {} });
+leave(); // the key or the button that leaves a place
+```
+
+**Gives back:** `leave()`: what the key or button that leaves a place calls. `roomExits(origin, doors, go)`: one room's ways out. `doors` are `{ x, z, y }` in the frame of `origin` (`y` the door's floor, 0 if left out) with whatever else `go(door)` needs to take the visitor out by one. It gives `arrive()`, for when the visitor comes in, `tick()`, every frame they are inside, and `leave(door)`, for a room that sends them out by itself. They go once: no door is offered again before the next `arrive`.
+
+## A visitor who flies through a room without passing through its furniture
+
+`measureRoomAir` of `motion/rooms/room-air.js` ([Groups and places](place.md)). The free air of a room, measured from what stands in it: a visitor who flies indoors passes over a table, under a lintel and up into a dome, and is stopped by a wall, a lamp or a shelf, as each really stands. Nothing is set by hand for a room.
+
+```js
+import * as THREE from 'three';
+import { measureRoomAir } from 'roamwright/motion/rooms/room-air.js';
+
+const room = new THREE.Group();
+room.add(new THREE.Mesh(new THREE.BoxGeometry(2, 1, 2), material));
+room.updateMatrixWorld(true);
+const air = measureRoomAir(room, { cx: 0, cz: 0, bx: 3, bz: 3 });
+const isTaken = air.filled(1, 0.3, 0); // at the table's side
+```
+
+**Gives back:** - `filled`: whether something stands at a point. What lies beyond the measured room counts as filled. - `pressed`: how many cells of a flyer's body, with the eye at the point, are filled. - `fly(from, to)`: brings `to` back to where a flyer coming from `from` gets, sliding along what is in the way. True if stopped.
+
+## Doors that open for the people of the world too, their hand on the handle
+
+`createDoorBodies` of `motion/rooms/door-people.js` ([Groups and places](place.md)). The people of a world as its doors know them: who is in the room and where their walk takes them (`createDoorBodies`), for the doors' swing (`door-swing.js`), and the hand a person lays on the leaf that opens for them (`createDoorHands`). Neither makes anything in a frame once each person has been met.
+
+```js
+import { createDoorBodies } from 'roamwright/motion/rooms/door-people.js';
+
+const bodies = createDoorBodies({ actors: [actor], space: () => 'hall', visitor: () => eye });
+const { list, count } = bodies(dt); // each frame, for the doors that swing
+```
+
+**Gives back:** The bodies in the space now, in a list kept from frame to frame.
+
+## Somebody who crawls or walks through a tunnel, his hands on its floor
+
+`createPassageSurface` of `motion/rooms/passage-route.js` ([Groups and places](place.md)). Contacts and routes over cuts made with buildPassage.
+
+```js
+import { buildPassage } from 'roamwright/geometry/towns/passage-cut.js';
+import { createPassageRoute, createPassageSurface } from 'roamwright/motion/rooms/passage-route.js';
+
+const half = 1.3,
+  cut = buildPassage({ stations: [{ x: 0, z: 0, floor: 0, half }, { x: 0, z: 10, floor: 1.2, half }] });
+const way = createPassageRoute([createPassageSurface(cut)]);
+```
+
+**Gives back:** The passage's line, and the heights of its floor and its roof.
+
 ## Public, without an example yet
 
-- `motion/rooms/door-people.js`: The people of a world as its doors know them: who is in the room and where their walk takes them (`createDoorBodies`), for the doors' swing (`door-swing.js`), and the hand a person lays on the leaf that opens for them (`createDoorHands`).
 - `motion/rooms/door-swing.js`: How a door swings for whoever comes to it: a leaf on its hinge, pushed ahead of a body that walks through (or drawn open before it, where the leaf can only come towards it), held while anyone is in its way, and falling to behind them.
 - `motion/rooms/passage-queue.js`: Single-file movement through a narrow passage, in metres along its floor.
-- `motion/rooms/passage-route.js`: Contacts and routes over cuts made with buildPassage.
 - `motion/rooms/passage-travel.js`: Swept, seekable movement through connected cuts.
   - `motion/rooms/passage-plants.js`: Fits each loaded patch once per plant.
   - `motion/rooms/passage-rise.js`: Roll from knees to soles over the last two planted toes.
-- `motion/rooms/room-air.js`: The free air of a room, measured from what stands in it: a visitor who flies indoors passes over a table, under a lintel and up into a dome, and is stopped by a wall, a lamp or a shelf, as each really stands.
-- `motion/rooms/room-exits.js`: The ways out of a room or any other place entered from outside.

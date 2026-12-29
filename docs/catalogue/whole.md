@@ -90,6 +90,10 @@ Level 3 of 6; made of: [Parts](part.md); goes into: [Groups and places](place.md
 
 `creaturePart` of `geometry/animals/creature-cut.js`: [its smallest example](geometry-animals.md#a-dragons-head-wing-neck-tail-or-leg-by-itself).
 
+## A driver on the bench of a coach, and people who stand on a moving cart
+
+`createRidersAboard` of `motion/vehicles/riders-aboard.js`: [its smallest example](motion-vehicles.md#a-driver-on-the-bench-of-a-coach-and-people-who-stand-on-a-moving-cart).
+
 ## A ferry or a harbour steamer of today
 
 `layFerry` of `geometry/vehicles/ferry.js`: [its smallest example](geometry-vehicles.md#a-ferry-or-a-harbour-steamer-of-today).
@@ -229,6 +233,10 @@ Level 3 of 6; made of: [Parts](part.md); goes into: [Groups and places](place.md
 ## A person who sits in a vehicle, seen through its windows
 
 `seatPerson` of `geometry/people/seated-person.js`: [its smallest example](geometry-people.md#a-person-who-sits-in-a-vehicle-seen-through-its-windows).
+
+## A person who walks, sits, talks and looks round, from one call a frame
+
+`createFigurePose` of `motion/people/figure-pose.js`: [its smallest example](motion-people.md#a-person-who-walks-sits-talks-and-looks-round-from-one-call-a-frame).
 
 ## A piece of an old town wall left standing between houses, broken and grown over, or an old garden's wall
 
