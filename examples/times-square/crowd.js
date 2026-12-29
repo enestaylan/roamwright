@@ -6,9 +6,11 @@
 import { readMapLine } from 'roamwright/geometry/maps/map-features.js';
 import { plushCostume } from 'roamwright/geometry/people/costume-heads.js';
 import { tableGroups, tableGuests } from 'roamwright/geometry/towns/table-groups.js';
+import { tradesOf } from 'roamwright/geometry/people/street-trades.js';
 import { atCart, waitingLine } from 'roamwright/geometry/towns/who-waits.js';
 import { placesAlong } from 'roamwright/math/plane/along-line.js';
 import { redSteps } from './ground.js';
+import { atWork, goods, standing } from './pavement.js';
 
 const RED = [[0.5, 0.02, 0.025]],
   CHAIRS = { chair: 'slats', colour: 0xc01f24, form: 'square', size: 0.62, top: 0x8f9294, isStone: false, laid: 0.45 };
@@ -42,6 +44,7 @@ const BINS = [[31, -87], [15, -84], [9, -70], [-13, -13.6], [-1, 21.4], [-21, 74
 
 /** The things, as rows for `placeThings`. */
 export const things = [
+  ...goods,
   ...tables,
   ...parasols,
   ...CARTS.map(cart => ({ kind: 'cart', ...cart })),
@@ -52,22 +55,24 @@ export const things = [
 /** Where steam rises: over the carts, and from under the avenue. */
 export const steam = [
   ...CARTS.filter(({ isBooth }) => !isBooth).map(({ x, z }) => ({ x: x - 0.5, y: 2.5, z, wide: 0.14, high: 1.9, seconds: 3, much: 0.8 })),
-  ...[[47.6, -86.8], [14.2, -21.6], [-34, 61.8], [-58, 102.4]].map(([x, z]) => ({ x, y: 0, z, wide: 0.42, high: 4.2, seconds: 6.5, much: 1.1 })), // prettier-ignore
+  ...[[47.6, -86.8], [10.2, -21.6], [-34, 61.8], [-58, 102.4]].map(([x, z]) => ({ x, y: 0, z, wide: 0.42, high: 4.2, seconds: 6.5, much: 1.1 })), // prettier-ignore
+  { x: 1.7, y: 3, z: -22.6, wide: 0.5, high: 6, seconds: 7, much: 1.5 },
 ];
 
 // One who plays to the public: where, which costume, and which way.
 const PLAYERS = [
   { x: 30.4, z: -104, yaw: -0.4, role: 'beckon' },
   { x: 28.6, z: -103, yaw: 0.2, role: 'beckon' },
-  { x: 35.4, z: -113.4, yaw: -2, role: 'beckon' },
+  { x: 32.6, z: -108.6, yaw: -2, role: 'beckon' },
   { x: 10.4, z: -52, yaw: 0.6, role: 'beckon' },
   { x: -15.4, z: 48, yaw: 2.4, role: 'beckon' },
   { x: -17, z: 49.6, yaw: 2, role: 'beckon' },
-  { x: -46, z: 104, yaw: 0.9, role: 'beckon' },
+  { x: -42, z: 102, yaw: 0.9, role: 'beckon' },
   { x: 23.4, z: -91, yaw: 0.5, role: 'statue' },
 ];
 /** The costumes, which nobody owns, for `createStreetLife`. */
 export const characters = [
+  ...tradesOf('police officer', 'officer in the cold', 'ticket seller'),
   plushCostume({ name: 'blue bear', colour: 0x2f6fc0, ears: 'round', face: 0xf0e4c8 }),
   plushCostume({ name: 'red imp', colour: 0xb3262c, ears: 'horns', trim: 0xe8c65a, snout: 0.2, eyes: 0.055 }),
   plushCostume({ name: 'pale hare', colour: 0xdfd6c6, ears: 'long', face: 0xf3b9c4, snout: 0.7 }),
@@ -94,6 +99,7 @@ export const staying = heightAt => [
   ...waitingLine(LINE),
   ...CARTS.flatMap(({ isBooth, ...cart }, seed) => atCart(cart, { seed, ...(isBooth && { buyers: [] }) })),
   ...PLAYERS,
+  ...atWork,
 ];
 
 /** What people stop for: the towers of light at both ends, and those who play. */
@@ -105,6 +111,7 @@ export const sights = [
 
 /** Round things nobody walks through. */
 export const blocks = [
+  ...standing,
   { x: 48.7, z: -128.6, r: 10.4 },
   ...tables.map(({ x, z }) => ({ x, z, r: 1 })),
   ...CARTS.map(({ x, z }) => ({ x, z, r: 1.7 })),

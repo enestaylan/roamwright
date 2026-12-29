@@ -10,6 +10,7 @@
  *   ...onFlight({ from: [0, -4], to: [0, -7], y0: 0, y1: 1.5, steps: 10, width: 9, count: 5 }), // at the sides of a stair, where nobody walks
  *   ...strewn({ area: [[10, 10], [30, 10], [30, 30], [10, 30]], count: 8, seed: 3 }),
  * ];
+ * const seats = seatsOf(stays, { taken: 0.6, seed: 5 }); // or, of the same places, who is there all day, for `createOpenWalkers`
  * ```
  *
  * @level part
@@ -17,7 +18,7 @@
  * @module
  */
 import { nearestSide } from '../../geometry/premises/level-faces.js';
-import { mulberry32 } from '../../math/numbers/random.js';
+import { drawnOf, mulberry32 } from '../../math/numbers/random.js';
 import { TAU, lerp } from '../../math/numbers/scalar.js';
 
 const HIPS_AHEAD = 0.27, // metres before their spot whoever sits on the ground has the hips (people/pastimes.js): a ring is as wide as they sit, not as they are put
@@ -164,6 +165,26 @@ export function onFlight({ from, to, y0, y1, steps, width, count, kept = 0.45, s
     });
   } // prettier-ignore
   return stays;
+}
+
+/**
+ * Who is at such places all day: of each group so many of its spots are taken, and each there does one of the things that are done there.
+ *
+ * @param {Stay[]} stays The groups.
+ * @param {object} [o]
+ * @param {number} [o.taken=0.6] The share of the groups that are there; of one that is there the most part has come.
+ * @param {number} [o.seed=0]
+ * @returns {{ x: number, y?: number, z: number, yaw: number, role: string, at: string, perch?: number }[]} For the `seats` of `createOpenWalkers` (open-walkers.js).
+ */
+export function seatsOf(stays, { taken = 0.6, seed = 0 } = {}) {
+  const random = mulberry32(seed + 5519);
+  return stays.flatMap(({ spots, rest = 'sit', at = {} }) => {
+    if (random() > taken) return [];
+    return spots.flatMap(spot => {
+      const [comes, chance] = [random(), random()];
+      return comes > 0.85 && spots.length > 1 ? [] : [{ ...spot, role: rest, at: drawnOf(at, chance) }];
+    });
+  });
 }
 
 /** How people are about a lawn, unless told: how they rest, in how many, and what they do. */

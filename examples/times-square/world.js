@@ -23,7 +23,7 @@ import { BARE_PAGE } from 'roamwright/rendering/world/world-parts.js';
 import { castScreens } from './actors.js';
 import { blocks, characters, sights, staying, steam, things } from './crowd.js';
 import { GRID, OWN, farHouses, island, parks, water } from './horizon.js';
-import { fittings, ground, redSteps } from './ground.js';
+import { fittings, ground, redSteps, strewn } from './ground.js';
 import { CREDITS, STREETS } from './map.js';
 import { places, views } from './place.js';
 import { lines, screens, words } from './signs.js';
@@ -36,6 +36,7 @@ const uniforms = cityUniforms(),
   LATE = 0.2, // of its rooms at least are lit all night: nobody sleeps here
   LIGHT = { skylight: [1.12, 1.14, 1.22], window: 0.7, opposite: 0.6, clears: 0.9, front: [0.46, 0.44, 0.42] }, // towers whose shaded sides look at the open sky
   POLISH = 0.5, // by night the worn plates and the asphalt mirror the screens
+  DAMP = 0.6, // and by day gum, spills and what was hosed show on them
   MIRRORS = { x0: -150, x1: 130, back: -240, edge: 250 },
   WALKING = 640,
   DRIVING = 190,
@@ -45,15 +46,18 @@ let frame = () => {};
 function build(world) {
   const { worldGroup: group, renderer, camera, ground: heightAt, seed, sky } = world,
     posts = signalPosts(plan, { heightAt, seed, isStand: isOnFoot }),
-    { items, pieces } = placeThings([...fittings, ...things, ...posts], { heightAt, random: mulberry32(seed) }),
-    quarter = { plan, houses, landmarks: [], heightAt, pieces, fittings: { items } },
+    laid = { heightAt, random: mulberry32(seed) },
+    large = placeThings([...fittings, ...things, ...posts], laid),
+    small = placeThings(strewn, { ...laid, kind: 'small', first: large.pieces.length }),
+    items = [...large.items, ...small.items],
+    quarter = { plan, houses, landmarks: [], heightAt, pieces: [...large.pieces, ...small.pieces], fittings: { items } },
     city = standCityQuarter({
       ...{ world, quarter, beyond, uniforms, glassUniforms },
       ...{
         air: { late: LATE, light: LIGHT },
         shade: { houses: [...houses, ...beyond, ...farHouses] },
         mirrors: MIRRORS,
-        polish: POLISH,
+        ...{ polish: POLISH, damp: DAMP },
         isSolid: false,
       },
     }),
@@ -71,7 +75,7 @@ function build(world) {
     ...{ world, city, quarter },
     traffic: { count: DRIVING, trams: 0, buses: 0, parks: ({ kind }) => kind === 'street' },
     walkers: { ways, sights, blocks, isStand: isOnFoot, count: WALKING, seats: staying(heightAt) },
-    people: { characters, city: 'american', season: 'cool', quarter: 'shops', range: 420, away: 0.08 },
+    people: { characters, city: 'american', season: 'cold', quarter: 'shops', range: 420, away: 0.08 },
   });
   streets.ready.then(async () => signs.setCast(await castScreens(world, glassUniforms)));
   let seconds = 0;

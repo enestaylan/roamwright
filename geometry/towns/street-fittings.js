@@ -28,6 +28,8 @@ import { gully, lid, litter } from './underfoot-things.js';
 import { coil, crates, drums, nets } from './quay-things.js';
 import { buildParasol } from './parasol.js';
 import { SQUARE_FITTINGS } from './square-fittings.js';
+import { STREET_IRON } from './street-iron.js';
+import { AVENUE_THINGS } from './avenue-things.js';
 import { buildStop, STOP_FORM } from './street-stop.js';
 import { buildTableSet } from './pavement-tables.js';
 
@@ -395,6 +397,8 @@ function pit(faces, { pick }) {
 
 const BUILDERS = {
   ...SQUARE_FITTINGS,
+  ...STREET_IRON,
+  ...AVENUE_THINGS,
   lid,
   gully,
   litter,
