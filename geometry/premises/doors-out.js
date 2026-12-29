@@ -75,7 +75,7 @@ export function doorsOut(plan, { least = 2.4, spare = 0.8, leaveOut = [], onDeck
   return doors
     .filter(({ isOuter, barred, b }) => isOuter && !barred && b === null)
     .filter(({ x, z, nx, nz }) => !houses.length || !leadsOn({ ...plan, around: { ...plan.around, decks: [] } }, [x + nx, z + nz], houses))
-    .map(({ x: u, z: v, nx, nz, y: over, wide = 1.8, high = 2.3, opening, ways = [], wall }) => {
+    .map(({ x: u, z: v, nx, nz, y: over, wide = 1.8, high = 2.3, opening, ways, ax, az }) => {
       const [x, z] = toWorld([u, v]);
       return {
         x,
@@ -87,7 +87,7 @@ export function doorsOut(plan, { least = 2.4, spare = 0.8, leaveOut = [], onDeck
         wide: opening.wide,
         high: opening.high,
         leaves: ways.map(({ off, wide: broad }) => {
-          const [lx, lz] = toWorld([u + wall.ax * off, v + wall.az * off]);
+          const [lx, lz] = toWorld([u + ax * off, v + az * off]);
           return { x: lx, z: lz, wide: Math.min(broad, opening.wide), high: Math.min(high, opening.high) };
         }),
       };
