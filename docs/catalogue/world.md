@@ -142,6 +142,10 @@ Level 5 of 6; made of: [Groups and places](place.md); goes into: [A page](page.m
 
 `createDaylightSky` of `rendering/sky/daylight-sky.js`: [its smallest example](rendering-sky.md#a-sky-a-sun-with-shadows-and-haze).
 
+## A spot before each place of a world from which a visitor sees it, clear of walls and trees
+
+`createPlaceStands` of `motion/visitor/place-stands.js`: [its smallest example](motion-visitor.md#a-spot-before-each-place-of-a-world-from-which-a-visitor-sees-it-clear-of-walls-and-trees).
+
 ## A still that is not taken from inside a wall or a tree
 
 `createClearView` of `rendering/camera/clear-view.js`: [its smallest example](rendering-camera.md#a-still-that-is-not-taken-from-inside-a-wall-or-a-tree).
@@ -197,6 +201,10 @@ Level 5 of 6; made of: [Groups and places](place.md); goes into: [A page](page.m
 ## An address for each place, that the browser's Back and Forward follow
 
 `parseRoutePath` of `runtime/pages/url-router.js`: [its smallest example](runtime-pages.md#an-address-for-each-place-that-the-browsers-back-and-forward-follow).
+
+## An address made from the name of each place, and the place a visitor is at
+
+`createPlaceAddresses` of `runtime/pages/place-addresses.js`: [its smallest example](runtime-pages.md#an-address-made-from-the-name-of-each-place-and-the-place-a-visitor-is-at).
 
 ## An arrival behind the dark whose first view is spread over frames
 
@@ -302,6 +310,10 @@ Level 5 of 6; made of: [Groups and places](place.md); goes into: [A page](page.m
 
 `createNameplates` of `rendering/marks/nameplates.js`: [its smallest example](rendering-marks.md#names-that-float-over-peoples-heads-and-never-lie-over-one-another).
 
+## One list of all that a world names, for its map, its search and its addresses
+
+`knownPlaces` of `rendering/world/world-places.js`: [its smallest example](rendering-world.md#one-list-of-all-that-a-world-names-for-its-map-its-search-and-its-addresses).
+
 ## One look for everything that stands round the world
 
 `applyPageTheme` of `runtime/pages/page-theme.js`: [its smallest example](runtime-pages.md#one-look-for-everything-that-stands-round-the-world).
@@ -353,6 +365,14 @@ Level 5 of 6; made of: [Groups and places](place.md); goes into: [A page](page.m
 ## Sound: wind, water, a crowd, footsteps, with no recordings
 
 `createSoundscape` of `runtime/sound/soundscape.js`: [its smallest example](runtime-sound.md#sound-wind-water-a-crowd-footsteps-with-no-recordings).
+
+## The address bar, the tab's title and Back and Forward that follow a visitor from place to place
+
+`createAddressBar` of `runtime/pages/address-bar.js`: [its smallest example](runtime-pages.md#the-address-bar-the-tabs-title-and-back-and-forward-that-follow-a-visitor-from-place-to-place).
+
+## The address of every place of a `createWorld` world, and the way to a place from wherever it was asked for
+
+`createWorldAddresses` of `rendering/world/world-addresses.js`: [its smallest example](rendering-world.md#the-address-of-every-place-of-a-createworld-world-and-the-way-to-a-place-from-wherever-it-was-asked-for).
 
 ## The edges of shadows not to crawl while I walk or the sun turns
 
@@ -466,9 +486,9 @@ Level 5 of 6; made of: [Groups and places](place.md); goes into: [A page](page.m
 
 `createEnergyBeams` of `rendering/films/scene-beams.js`: [its smallest example](rendering-films.md#two-mages-in-a-film-whose-beams-meet-in-the-air).
 
-## Views of a world by address and number key, with a camera that drifts until somebody takes it
+## Views of a world by name and number key, with a camera that drifts until somebody takes it
 
-`createNamedViews` of `runtime/visitor/named-views.js`: [its smallest example](runtime-visitor.md#views-of-a-world-by-address-and-number-key-with-a-camera-that-drifts-until-somebody-takes-it).
+`createNamedViews` of `runtime/visitor/named-views.js`: [its smallest example](runtime-visitor.md#views-of-a-world-by-name-and-number-key-with-a-camera-that-drifts-until-somebody-takes-it).
 
 ## Walking and looking by keys, mouse or thumb
 

@@ -20,7 +20,7 @@ import { buildThings, ROUNDED } from '../examples/bilkent/things.js';
 import { RING, STOPS, buildStops } from '../examples/bilkent/stops.js';
 import { layCountry } from '../geometry/ground/laid-country.js';
 import { distanceToRectangle } from '../math/plane/rectangles.js';
-import { FORMS, treePlaces } from '../examples/bilkent/planting.js';
+import { FORMS, plantedPlaces } from '../examples/bilkent/planting-places.js';
 import { KINDS } from '../examples/bilkent/data/planting.js';
 import { readMapLine } from '../geometry/maps/map-features.js';
 import { CityFaces, SURFACE } from '../geometry/builder/city-surface.js';
@@ -36,7 +36,8 @@ const ground = campusGround(plans),
   land = layCountry(ground),
   roads = ROUND_ROADS.filter(road => road.isAvenue),
   legs = Object.fromEntries(roads.filter(({ leg }) => leg).map(({ leg, line }) => [leg, line])),
-  { isOnRoad } = roadSheet();
+  { isOnRoad } = roadSheet(),
+  treesOf = isOpen => plantedPlaces(land, { isOpen, seed: 11, clear: [] }).trees;
 test('campus furniture and kerb paint leave the avenue clear while both mapped library humps remain', () => {
   for (const road of ROUND_ROADS.filter(road => road.isAvenue || byLibrary(road))) assert.equal(classOf(road), null);
   // The two mapped humps still belong to opposite carriageways.
@@ -97,8 +98,8 @@ test('no earth, missing road or kerb across either lane, including on the outer 
   assert.equal(gaps.length, 0, JSON.stringify(gaps.slice(0, 16)));
 });
 
-test('the two approaches above Engineering carry straight over the change of terrain grid', () => {
-  for (const centre of [-10.3, -24.2])
+test('the two carriageways on the hill carry straight over the change of terrain grid', () => {
+  for (const centre of [143.2, 133.2])
     for (const x of [centre - 1.75, centre, centre + 1.75]) {
       const z = ground.rect.z0;
       for (const dz of [-0.001, 0.001]) assert.ok(['asphalt', 'marking'].includes(land.surfaceAt(x, z + dz)));
@@ -106,15 +107,15 @@ test('the two approaches above Engineering carry straight over the change of ter
     }
 });
 
-test('the surface, walk and island run through Engineering onto the other grid', () => {
+test('the surface, walk and island run on over the border onto the other grid', () => {
   const boundary = ground.rect.z0,
     pale = land.areaAt(46, -847).colour;
-  for (const x of [-28.6, -25.6, -22.3, -17.2, -12, -8.6]) {
+  for (const x of [128, 131, 135, 138.2, 141, 145, 149]) {
     const at = dz => land.areaAt(x, boundary + dz);
     for (const dz of [-0.001, 0.001]) {
       const area = at(dz);
-      if (x === -28.6) assert.equal(area.seed, 6);
-      else if (x === -17.2) assert.equal(area.surface, 'grass');
+      if (x === 128 || x === 149) assert.equal(area.seed, 6);
+      else if (x === 138.2) assert.equal(area.seed, 7);
       else assert.equal(area.colour, pale);
     }
   }
@@ -150,7 +151,7 @@ test('the three narrow medians by the library carry lamps and leave the crossing
     [-9, -165],
   ])
     assert.equal(land.areaAt(x, z).seed, 7);
-  const lamps = avenueLamps(land.heightAt).filter(({ x, z }) => x < 0 && z > ground.rect.z0);
+  const lamps = avenueLamps(land.heightAt).filter(({ x, z }) => x < 0 && z > LIBRARY_DRIVE.out.at(-1)[1]);
   assert.ok(lamps.length >= 9);
   for (const [i, { x, z }] of lamps.entries()) {
     assert.ok([-236, -133].every(cross => Math.abs(z - cross) > 4));
@@ -188,7 +189,7 @@ test('the planted library median leaves the crossing and lamps clear to the nose
   const faces = new CityFaces(),
     solids = tendLibraryBed(faces, land.heightAt),
     lamps = avenueLamps(land.heightAt),
-    trees = treePlaces(() => false, 11);
+    trees = treesOf(() => false);
   assert.equal(solids.length, SAPLINGS.length);
   for (const [i, { x, z, size }] of SAPLINGS.entries()) {
     assert.ok(insidePolygon(solids[i].points, x, z));
@@ -690,7 +691,7 @@ test('the low white wall on the library hill leaves the crossing and the boardin
 });
 
 test('the low branches of the woods keep clear of every shelter', () => {
-  const trees = treePlaces((x, z) => !builtAt(x, z) && ['grass', 'soil', 'unpaved'].includes(land.surfaceAt(x, z)), 11);
+  const trees = treesOf((x, z) => !builtAt(x, z) && ['grass', 'soil', 'unpaved'].includes(land.surfaceAt(x, z)));
   for (let i = 0; i < trees.length; i += 5) {
     const { name } = FORMS[Math.floor(trees[i + 4] * FORMS.length)];
     if (!['blackPine', 'cedar', 'blueSpruce', 'spruce', 'maple'].includes(name)) continue;
@@ -905,7 +906,7 @@ test('parked cars leave the library kerb, bus door and running lanes clear', () 
 
 test('the two uphill flags and the crossing sign stand clear of the walk with a solid post on their own grade', () => {
   const flags = STOPS.filter(stop => stop.flag),
-    trees = treePlaces((x, z) => !builtAt(x, z) && ['grass', 'soil', 'unpaved'].includes(land.surfaceAt(x, z)), 11),
+    trees = treesOf((x, z) => !builtAt(x, z) && ['grass', 'soil', 'unpaved'].includes(land.surfaceAt(x, z))),
     sign = ROUNDED.find(({ x, z }) => x === 2.4 && z === -230.8),
     { solids } = buildThings(new CityFaces(), land.heightAt);
   assert.equal(flags.length, 2);

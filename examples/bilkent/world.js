@@ -46,12 +46,12 @@ import { showQuarter } from './lojmans/show.js';
 import { CREDITS, WATERS } from './data/map.js';
 import { graduateStands } from './graduate-stands.js';
 import { campusGround } from './ground.js';
-import { places, views } from './place.js';
+import { groups, places, views } from './place.js';
 import { plantCampus } from './planting.js';
 import { campusLife } from './life/people.js';
 import { HABITS, lights } from './life/roads.js';
 import { BAYS, BY_ROADS, PARKED_SHARE, strewnByRoads, weedsByRoads } from './roads.js';
-import { HARD, SEED, isOutside, standingOn } from './standing.js';
+import { HARD, SEED, clearOfTrees, isOutside, standingOn } from './standing.js';
 import { founder } from './statue.js';
 import { FILLING, FLOODS, buildThings, floatingThere, flowersAt, strewnThere } from './things.js';
 
@@ -59,7 +59,8 @@ const OPEN_SKY = [1.18, 1.06, 0.93]; // what the light of the sky is multiplied 
 const ground = campusGround(plans),
   light = cityUniforms({ skylight: OPEN_SKY, fans: ground.fans }), // of the ground, the houses, and whoever and whatever stands under the lamps
   life = campusLife(views[0].hour, ground.flights, () => standing.blocks, light);
-let standing = null; // what stands on that ground, once it is laid
+let standing = null, // what stands on that ground, once it is laid
+  isClear = null; // where no tree of it stands, once somebody is led to a place
 
 const MAP_COLOURS = { low: [150, 166, 118], high: [186, 182, 140], house: [150, 118, 98], road: '#f7f4ea', street: '#fffdf6' };
 const drawMap = given =>
@@ -106,7 +107,7 @@ function build(world) {
     outskirts = new CityFaces(),
     { furnished } = standing,
     quarter = showQuarter(world, { faces, uniforms: kit.uniforms }),
-    trees = plantCampus(world, standing);
+    trees = plantCampus(world, standing, kit.outside);
   // hedges and low shrubs
   const garden = createWorldGarden({ parent: group, frame: new Matrix4(), wind: world.sky?.wind, seed: world.seed });
   addHouses(spaces, plantOut(garden.plant, coffeeGrounds.greens, { ground: land.groundAt }), { room: 0.2 });
@@ -205,8 +206,14 @@ window.world = await createWorld({
   people: life.people,
   async land(given) {
     begun = beginClosedHouses(given.workers);
-    laid = await createLaidLand({ ...given, ...ground, uniforms: light, builders: given.workers });
-    standing = standingOn(laid, ground.roads);
+    const laying = createLaidLand({ ...given, ...ground, uniforms: light, builders: given.workers }),
+      // behind the first of the ground's tiles, so that a worker does it while the others lay the rest
+      told = given.workers.runOrHere(
+        'campus standing',
+        () => null,
+        async () => standingOn(await laying, ground.roads),
+      );
+    [laid] = await Promise.all([laying, told.then(all => (standing = all))]);
     return laid;
   },
   sound(given) {
@@ -215,6 +222,8 @@ window.world = await createWorld({
     return createWorldSound({ ...given, surfaceAt, also: sound => house.play(sound, given.air.time * 24) });
   },
   map: drawMap,
+  search: { entries: groups },
+  addresses: { isFree: (x, z, room) => (isClear ??= clearOfTrees(standing.trees))(x, z, room) },
   grass: { clearAt: isOutside },
   // (an hour of its day is four minutes of ours: who sits down in a lesson has time to write something)
   sky: { hour: views[0].hour, dayMinutes: 96, ...NIGHT, fill: 3 },
