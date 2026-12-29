@@ -108,6 +108,9 @@ const BESIDE = 1.6, // metres
     .map(({ line, width }) => ({ line: readMapLine(line), width: width + BESIDE * 2 }))
     .filter(({ line }) => line.some(at => isInQuarter(...at)));
 
+/** @param {{ line: number[][], isLane?: boolean }} road Its line `[x, y, z]` a point. @returns {number} How much broader than itself the land is level across it, metres: for its pavements, where it has them. */
+export const besideRoad = ({ line, isLane }) => (!isLane && line.some(([x, , z]) => isInQuarter(x, z)) ? BESIDE * 2 + 0.8 : 1);
+
 /** @returns {object[]} The paths to the doors, the pavements, the ground of the playground and the slabs under what stands there, as areas of `layGround`. */
 export const staffAreas = () => [
   ...PAVEMENTS.map(row => ({ ...PAVED, surface: 'setts', colour: 0x96938c, edge: null, ...row })),
