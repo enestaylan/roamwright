@@ -7,6 +7,7 @@ import { fillGap, inOneFall, leadToWays } from 'roamwright/geometry/ground/fitte
 import { smoothRoads } from 'roamwright/geometry/ground/smooth-roads.js';
 import { besideRoads, movedOffRoads, stopsAtKerbs } from 'roamwright/geometry/ground/beside-roads.js';
 import { gradeRoads, roadHeights } from 'roamwright/geometry/ground/graded-roads.js';
+import { workedHeights } from 'roamwright/geometry/ground/ground-heights.js';
 import { gradeWays } from 'roamwright/geometry/ground/graded-ways.js';
 import { flightsAlong } from 'roamwright/geometry/ground/outdoor-flight.js';
 import { readMapLine } from 'roamwright/geometry/maps/map-features.js';
@@ -60,12 +61,7 @@ const smooth = grid => createRasterGround(grid, { noise: null, shape: { relief: 
   }),
   clampTo = (value, from, to) => Math.max(from + 1, Math.min(to - 1, value));
 
-/**
- * The bare land as the height file has it: the campus's own grid, and from the edge of each on the next coarser one.
- * @param {number} x Metres east. @param {number} z Metres south.
- * @returns {number} Metres over the square.
- */
-export function bareLand(x, z) {
+function gridLand(x, z) {
   let [height, left] = [0, 1];
   for (const { heightAt, x0, z0, x1, z1 } of grids.slice(0, -1)) {
     const share = sstep(0, EDGE, Math.min(x - x0, x1 - x, z - z0, z1 - z));
@@ -76,6 +72,53 @@ export function bareLand(x, z) {
   const { heightAt, x0, z0, x1, z1 } = grids.at(-1);
   return height + left * heightAt(clampTo(x, x0, x1), clampTo(z, z0, z1));
 }
+
+// The raster spans the whole bank in one cell. The garden lies two storeys below the street,
+// almost level at the glass wall, rising gently towards the far crossing.
+/**
+ * The bare land as the height file has it: the campus's own grid, and from the edge of each on the next coarser one.
+ * @param {number} x Metres east. @param {number} z Metres south.
+ * @returns {number} Metres over the square.
+ */
+export const bareLand = workedHeights({
+  heightAt: gridLand,
+  grades: [
+    {
+      line: [
+        [-180, 13.06, 150],
+        [-177, 13.24, 182],
+      ],
+      width: 3,
+      blend: 6,
+    },
+    {
+      line: [
+        [-110, 5.48, 126],
+        [-90, 5.48, 127],
+      ],
+      width: 8,
+      blend: 6,
+    },
+    {
+      line: [
+        [-161.7, 7, 149],
+        [-157, 7, 188],
+      ],
+      width: 7,
+      blend: 11,
+    },
+    {
+      line: [
+        [-154, 7.1, 165],
+        [-149, 7.65, 184],
+        [-132, 8.6, 192],
+        [-119, 9.1, 196],
+      ],
+      width: 9,
+      blend: 11,
+    },
+  ],
+});
 
 const nearestTo = (points, x, z) =>
   points.reduce((near, [bx, bz], i) => {
@@ -193,7 +236,17 @@ export function gradeCampus({ own = [], feet = [], level = [], isAnew = false } 
         return y === null ? [] : [{ x, z, y }];
       }),
     ),
-    pins = [...ends.filter(({ x, z }) => onRoad(x, z) === null), ...kerbs, ...feet, ...pinsOf(ways)],
+    // The path meets the garden wall two floors below the front entrance. Pin both ends to their own slabs.
+    paving = [
+      { x: -179.5, z: 151.6, y: 13.06 },
+      { x: -181.3, z: 187.5, y: 13.24 },
+      { x: -160.4, z: 158.6, y: 7 },
+      { x: -158.6, z: 179.8, y: 7 },
+      { x: -105, z: 122.7, y: 5.48 },
+      { x: -109.9, z: 125.5, y: 5.48 },
+      { x: -105.8, z: 180, y: 8.78 },
+    ],
+    pins = [...paving, ...ends.filter(({ x, z }) => onRoad(x, z) === null), ...kerbs, ...feet, ...pinsOf(ways)],
     graded = gradeWays({ heightAt: bareLand, ways, pins }).map(({ line }, i) => ({ ...ways[i], line })),
     steps = graded.filter(({ isFlight }) => isFlight).map(row => ({ ...row, line: movedOffRoads(row.line, isOnRoad) })),
     // a path to a door has steps where it is steep, and is a path between them
@@ -213,11 +266,11 @@ export function gradeCampus({ own = [], feet = [], level = [], isAnew = false } 
   };
 }
 
-function flightsOf({ line, count, width, rail }) {
+function flightsOf({ line, count, width, rail, cheeks }) {
   const look = {
     ...{ width, surface: 'granite', colour: 0x9a958c, wear: 0.5 },
-    ...(width > 4 && { cheeks: { width: 0.3, rise: 0.08, colour: 0xb4aea3 } }),
-    ...(rail && { rail: { at: [0.5], bars: 1 } }),
+    cheeks: cheeks ?? (width > 4 ? { width: 0.3, rise: 0.08, colour: 0xb4aea3 } : null),
+    rail,
   };
   if (!count || line.length > 2 || lengthOf(line.map(([x, , z]) => [x, z])) > LONG) return flightsAlong(line, { riser: RISER, ...look });
   const [[x0, y0, z0], [x1, y1, z1]] = line;

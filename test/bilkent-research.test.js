@@ -2,14 +2,15 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import * as THREE from 'three';
-import { BUILDINGS } from '../examples/bilkent/buildings.js';
+import { BUILDINGS, plans } from '../examples/bilkent/buildings.js';
 import science, { around as scienceCourt } from '../examples/bilkent/buildings/sa.js';
 import { closedPlans } from '../examples/bilkent/bodies.js';
-import { RESEARCH_PARKING } from '../examples/bilkent/data/map.js';
-import { crossings } from '../examples/bilkent/ground.js';
+import { RESEARCH_PARKING, RESEARCH_PATHS } from '../examples/bilkent/data/map.js';
+import { campusGround, crossings } from '../examples/bilkent/ground.js';
 import { roadSheet, ROUND_ROADS } from '../examples/bilkent/outskirts.js';
 import { BAYS, BOOMS, takenAt } from '../examples/bilkent/roads.js';
 import { readMapLine } from '../geometry/maps/map-features.js';
+import { heldHeights, workedHeights } from '../geometry/ground/ground-heights.js';
 import { lineDistance } from '../geometry/ground/path-field.js';
 import { carsInBays, solidsOfCars } from '../rendering/vehicles/street-traffic-view.js';
 import { RESEARCH } from '../examples/bilkent/data/research.js';
@@ -200,5 +201,35 @@ test('each research car park is a quarter to half full, with cars aligned to the
     else assert.ok(bays.every(({ yaw, way: [x, z] }) => Math.abs(Math.sin(yaw) * x + Math.cos(yaw) * z) < 0.001));
     for (const { points } of solidsOfCars(parked))
       for (const [x, z] of points) assert.ok(isOnRoad(x, z), `row ${parking.seed}: car off asphalt at ${x},${z}`);
+  }
+});
+
+test('garden paths meet the aprons and both ends of the railed stair, across marked roads and clear of parked cars', () => {
+  const ground = campusGround(plans),
+    height = heldHeights(workedHeights(ground), ground.cell),
+    walks = RESEARCH_PATHS.map(({ line, width }) => ({ line: readMapLine(line), width })),
+    nearest = (x, z) => Math.min(...walks.map(({ line }) => lineDistance(line, x, z))),
+    stair = ground.flights.find(({ from: [x, z], steps }) => steps && x < -100 && x > -110 && z > 175 && z < 185);
+  assert.ok(stair?.rail && stair.cheeks && stair.steps === 7);
+  assert.ok(Math.abs((stair.y0 - stair.y1) / stair.steps - 0.155) < 0.01);
+  for (const [[x, z], y] of [
+    [stair.from, stair.y0],
+    [stair.to, stair.y1],
+    [[-158.6, 179.8], 7],
+    [[-160.4, 158.6], 7],
+    [[-105, 122.7], 5.48],
+    [[-181.3, 187.5], 13.24],
+  ]) {
+    assert.ok(nearest(x, z) < 0.05 && Math.abs(height(x, z) - y) < 0.05, `landing at ${x},${z}`);
+  }
+  for (const { x, z, road } of crossings()) if (road.hasCrossing) assert.ok(nearest(x, z) < 0.1);
+  for (const { x, z, yaw, parking } of BAYS) {
+    if (!parking) continue;
+    for (const along of [-2.2, 0, 2.2])
+      for (const out of [-0.9, 0.9]) {
+        const px = x + Math.sin(yaw) * along - Math.cos(yaw) * out,
+          pz = z + Math.cos(yaw) * along + Math.sin(yaw) * out;
+        for (const { line, width } of walks) assert.ok(lineDistance(line, px, pz) > width / 2, String([x, z]));
+      }
   }
 });
