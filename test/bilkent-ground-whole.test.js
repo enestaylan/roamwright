@@ -45,6 +45,13 @@ test('the first 48 ground tiles stay within the opening geometry budget', () => 
   assert.ok(faces <= budget, `${faces} faces, budget ${budget}`);
 });
 
+test('the car park opposite the market holds the road level to its eastern edge', () => {
+  for (const z of [-400, -390, -380, -370]) {
+    const rise = land.heightAt(217, z) - land.heightAt(207, z);
+    assert.ok(Math.abs(rise) < 0.3, `market terrace at ${z} rises ${rise} m in 10 m`);
+  }
+});
+
 test('every road and every kerb runs round its bends', () => {
   assert.deepEqual(
     ROUND_ROADS.flatMap(({ line }) => kinks(line, false)),

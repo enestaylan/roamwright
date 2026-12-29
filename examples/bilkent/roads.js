@@ -12,7 +12,7 @@ import { readMapLine } from 'roamwright/geometry/maps/map-features.js';
 import { insidePolygon, polygonArea } from 'roamwright/math/plane/polygon.js';
 import { HOUSES } from './data/houses.js';
 import { STAFF_ROWS } from './data/staff-houses.js';
-import { BEDS, COMMITTEE_PARK, PARKING, PATHS, ROADS } from './data/map.js';
+import { BEDS, COMMITTEE_PARK, MARKET_PARK, PARKING, PATHS, ROADS } from './data/map.js';
 import { BAYS_FIT } from './data/worked.js';
 import { ROUND_ROADS, roadSheet } from './outskirts.js';
 
@@ -47,6 +47,20 @@ const spanOf = (points, axis) => [Math.min(...points.map(point => point[axis])),
     }),
   blocksBy = points => blocks.filter(line => isBy(points, { line }));
 
+function markingsOf(lot, isFree) {
+  if (lot === COMMITTEE_PARK) return { parallel: true, colour: YELLOW };
+  if (lot !== MARKET_PARK) return {};
+  // Cars face the bank on the north and east edges. Keep the turn in from the road clear (north/26).
+  return {
+    isFree: (x, z) => (z < -402 || x > 212) && isFree(x, z),
+    aisles: [
+      { line: readMapLine('203.2,-400.2 208.25,-400.2'), width: 6 },
+      { line: readMapLine('210.2,-404.6 211.3,-367.8'), width: 4.6 },
+    ],
+    wear: 0.21,
+  };
+}
+
 const fitting = BAYS_FIT.split(' '); // which bays of each lot have room, by `worked.js`
 const layLots = isAnew => {
   // Path clearance is recorded in the fits, so a visitor need only find the aisles.
@@ -57,7 +71,7 @@ const layLots = isAnew => {
       near = isAnew ? blocksBy(points) : [],
       isFree = (x, z) =>
         !near.some(block => insidePolygon(block, x, z)) && !others.some(({ line, width }) => lineDistance(line, x, z) < width / 2 + 0.2);
-    const markings = PARKING[i] === COMMITTEE_PARK ? { parallel: true, colour: YELLOW } : {};
+    const markings = markingsOf(PARKING[i], isFree);
     return carPark({ points, aisles, isFree, ...markings, rise: -KERB, fits: isAnew ? null : fitting[i] });
   });
 };

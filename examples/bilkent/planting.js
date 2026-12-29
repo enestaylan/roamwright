@@ -103,6 +103,11 @@ export function treePlaces(isOpen, seed) {
   for (const { x, z, isPlanted, size } of treesAround()) set(isPlanted ? 'blackPine' : random() < 0.7 ? 'ash' : 'maple', x, z, size);
   set('cypress', 123.56, -432.39, 0.41);
   set('cypress', 117.33, -426.91, 0.57);
+  // Broad crowns behind the kerb and down the bank opposite the market (north/23, 26).
+  for (const [x, z] of readMapLine(
+    '206.9,-411.6 211.5,-411.1 215.1,-407.9 223.4,-404 222,-398 225.5,-393.6 224,-389 221,-385 224.4,-379.7 221,-373.4 222.5,-366.5',
+  ))
+    if (isOpen(x, z)) set(random() < 0.7 ? 'ash' : 'maple', x, z, 0.77 + random() * 0.36);
   return Float32Array.from(numbers);
 }
 
