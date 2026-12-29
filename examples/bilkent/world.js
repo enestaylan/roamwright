@@ -31,7 +31,7 @@ import { glowsOutside } from 'roamwright/geometry/premises/glows-outside.js';
 import { standWorldPremises } from 'roamwright/rendering/world/world-premises.js';
 import { closedPlans } from './bodies.js';
 import { BUILDINGS, plans } from './buildings.js';
-import { BORDER, COUNTRY } from './around/hold.js';
+import { AROUND_TREES, BORDER, COUNTRY } from './around/hold.js';
 import { HOUSES } from './data/houses.js';
 import { CREDITS, WATERS } from './data/map.js';
 import { graduateStands } from './graduate-stands.js';
@@ -132,7 +132,7 @@ function build(world) {
   let stands = false,
     drawn = 0;
   const near = Promise.all([shut.ready, trees.ready, statue.ready, parked.ready, graduate.ready, buses.ready]).then(() => (stands = true)),
-    country = createFarCountry({ parent: group, workers, after: near, uniforms: { uNight: kit.uniforms.uNight, uAwake: kit.glass.uAwake }, renderer, camera }); // prettier-ignore
+    country = createFarCountry({ parent: group, workers, after: near, trees: AROUND_TREES, uniforms: { uNight: kit.uniforms.uNight, uAwake: kit.glass.uAwake }, renderer, camera }); // prettier-ignore
   world.followLevel({ houses: true }, country.setLevel);
   frame = (seconds, people) => {
     const others = people?.movers.flatMap(({ bodies }) => bodies);

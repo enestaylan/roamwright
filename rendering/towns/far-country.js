@@ -1,7 +1,7 @@
 /**
  * The country round a place, seen and never walked: its hills, fields, woods, quarters, traffic and lamps out to the horizon and the mountains behind it, as the workers build them from what is told
  * of it (`farCountryJobs`, geometry/towns/far-country.js). It comes after the first picture and out of the haze, the near parts first. What it is made of is drawn by `paintedLand`, `createFarHouses`,
- * `createFarCrowns` and `createLightPoints`, any of which a world may use alone.
+ * `createFarCrowns`, `createFarTrees` and `createLightPoints`, any of which a world may use alone.
  *
  * ```js
  * const country = createFarCountry({ parent: world.worldGroup, workers: world.workers, uniforms: { uNight, uAwake }, renderer: world.renderer, camera: world.camera });
@@ -18,6 +18,7 @@ import * as THREE from 'three';
 import { perspectivePointScale } from '../gpu/viewport.js';
 import { createLightPoints } from '../light/light-points.js';
 import { createFarCrowns } from '../plants/far-crowns.js';
+import { createFarTrees } from '../plants/far-trees.js';
 import { createFarHouses } from './far-houses.js';
 import { createFarTraffic } from './far-traffic.js';
 import { horizonHills, paintedLand } from '../land/painted-land.js';
@@ -30,6 +31,8 @@ const LAMP = 0xffb877; // sodium lamps and warm LEDs, seen together
  * @param {{ run: (job: string, input: object) => Promise<object> }} o.workers The world's, whose script has `farCountryJobs` among its jobs.
  * @param {{ uNight: { value: number }, uAwake: { value: THREE.Vector2 } }} o.uniforms Shared with whoever turns the hours: 0 by day to 1 at night, and the share of the homes and of the works whose lamps burn.
  * @param {THREE.WebGLRenderer} o.renderer @param {THREE.PerspectiveCamera} o.camera How large a lamp is drawn follows from them.
+ * @param {{ conifers: string[], leafy: string[], tint?: number[] } | null} [o.trees=null] Kinds of trees (`growKind`), as often in the list as they are common: of those within the first of the country's `tiers` the
+ *   workers then take pictures, which hold from nearer than plain crowns. Their script needs `worldJobs` for it.
  * @param {number} [o.size=2048] Dots of the side of the ground's picture; 1024 for a phone.
  * @param {number} [o.shares=4] In how many parts the workers paint it.
  * @param {Promise<unknown> | null} [o.after=null] What the workers are to finish first: the place itself, which nobody shall wait for longer.
@@ -43,6 +46,7 @@ export function createFarCountry({
   uniforms: { uNight, uAwake },
   renderer,
   camera,
+  trees = null,
   size = 2048,
   shares = 4,
   fade = 2.5,
@@ -96,10 +100,23 @@ export function createFarCountry({
     parts.push(horizon);
   }
 
+  async function woods() {
+    const names = trees ? [...new Set([...trees.conifers, ...trees.leafy])] : [],
+      [{ files }, ...grown] = await Promise.all([
+        ask('woods'),
+        ...names.map(name => Promise.resolve(after).then(() => workers.run('grown tree', { name }))),
+      ]);
+    if (gone) return;
+    const rowsOf = kinds => kinds.map(name => grown[names.indexOf(name)].row),
+      pictured = trees && createFarTrees({ parent: group, conifers: rowsOf(trees.conifers), leafy: rowsOf(trees.leafy), tint: trees.tint, uniforms: { uShown } }); // prettier-ignore
+    if (pictured) parts.push(pictured);
+    for (const file of files) (pictured && file.file.startsWith('0/') ? pictured : crowns).add(file);
+  }
+
   const ready = Promise.all([
     land(),
+    woods(),
     ask('houses').then(built => gone || houses.add(built)),
-    ask('woods').then(({ files }) => gone || files.forEach(crowns.add)),
     ask('lamps').then(({ positions }) => {
       if (gone || !positions.length) return;
       lamps = createLightPoints({ positions, color: new THREE.Color(LAMP), intensity: uGlow, pointScale, emitterDiameter: 0.5, haloDiameter: 7, minPixels: 1.6, fadeOut: [5000, 10000] }); // prettier-ignore
