@@ -2,7 +2,12 @@
  * Pure doorway exit-spot finder and proximity re-arm/entry trigger helpers for enterable
  * buildings. Worker-safe: imports nothing of Three.js or the DOM.
  *
+ * ```js
+ * const { x, z, yaw } = findClearExit(4, 2, () => false, groundAt);
+ * ```
+ *
  * @level place
+ * @need a door that lets me in as I walk to it, and puts me outside again on clear ground
  * @module
  */
 

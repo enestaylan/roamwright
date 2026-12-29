@@ -92,18 +92,23 @@ test('the side ramp from the walk under the bridge and the eight south steps joi
 });
 
 test('the map and Turkish and English searches lead to the same approach beneath the bridge', () => {
-  const entrance = places.find(place => place.approach?.name === 'library-door'),
-    index = createWorldSearchIndex(places.map(place => ({ ...place, id: place.name, spots: [place] }))),
+  const view = views.find(view => view.name === 'library-door'),
+    entrance = places.find(place => place.name === view.place),
+    index = createWorldSearchIndex(
+      places.map(place => ({
+        ...place,
+        aliases: [place.called, ...(place.aliases ?? [])].filter(Boolean),
+        id: place.name,
+        spots: [place],
+      })),
+    ),
     [x, z] = placesOf(a)(...crossing.from);
   // The pin is on the outside face. The leaves hang halfway through the wall.
   assert.ok(Math.hypot(x - entrance.x, z - entrance.z) < 0.1);
   const door = doorsOut(a, { houses: plans }).find(way => Math.hypot(way.x - x, way.z - z) < 0.2);
   assert.ok(door);
-  assert.equal(
-    entrance.approach,
-    views.find(view => view.name === 'library-door'),
-  );
-  const { eye, look } = entrance.approach;
+  assert.equal(entrance.called, 'Library');
+  const { eye, look } = view;
   assert.ok(Math.hypot(eye[0] - door.x, eye[2] - door.z) < 10);
   assert.ok(Math.hypot(look[0] - door.x, look[2] - door.z) < 1);
   for (const word of ['Library', 'Bilkent Library', 'Kütüphane', 'kutuphane girisi'])

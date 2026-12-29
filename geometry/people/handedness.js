@@ -2,7 +2,12 @@
  * Which hand is a person's own, and what a look marks on one side of the face, as the body is built: a right-handed one is built the
  * other way round (motion/bodies/body-side.js says why).
  *
+ * ```js
+ * const isRight = isRightHanded({ hand: 'left' });
+ * ```
+ *
  * @level part
+ * @need somebody who is left-handed, or a scar on the right side of a face
  * @module
  */
 

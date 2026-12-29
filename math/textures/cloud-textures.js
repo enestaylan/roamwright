@@ -1,7 +1,14 @@
 /**
  * The two tiles a sky's clouds are cut from, worked out in code: a flat field of cover and a block of billows for volumetric clouds.
  *
+ * ```js
+ * const { field } = createCloudTextures({ seed: 42 });
+ * const cover = [0, 0, 0, 0];
+ * field()(0.25, 0.5, cover); // at a quarter across and half way down the tile
+ * ```
+ *
  * @level matter
+ * @need the noise my sky's clouds are made of
  * @module
  */
 

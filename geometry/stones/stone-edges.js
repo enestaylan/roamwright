@@ -2,7 +2,12 @@
  * How a stone comes by its corners: it has parted along a joint and lost what lay on one side of it, and pieces have been struck off
  * its edges, most of them small and a few large, more where an edge is long and sharp. Pure arithmetic, worker-safe.
  *
+ * ```js
+ * const { body } = chipEdges(boxBody(0.6, 0, 0.5, 0.4), mulberry32(3), { count: 6, size: 0.5 });
+ * ```
+ *
  * @level matter
+ * @need a cut block with its corners struck off, as old stones have
  * @module
  */
 

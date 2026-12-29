@@ -2,7 +2,13 @@
  * A bird whole, at a level of detail, as arrays for a geometry with an index: one skin from the bill to the tail under its feathers, the wings both folded and open (the pose
  * shows one or the other: motion/animals/bird-pose.js), tail and legs, each point following its bones.
  *
+ * ```js
+ * const raven = birdBody('raven', 1); // 2 near, 1 middle, 0 far
+ * const geometry = geometryOf(raven);
+ * ```
+ *
  * @level whole
+ * @need the shape of an eagle, an owl or a sparrow with every feather, to draw it myself
  * @module
  */
 

@@ -5,7 +5,13 @@
  * pacers halts, each from a stream of its own seed, so the planner's own draws (and all it lays after) are unchanged and a
  * place looks the same on every visit.
  *
+ * ```js
+ * const folk = Array.from({ length: 30 }, (_, i) => stander((i % 6) * 5, i * 2, 0, mulberry32(i + 1), { role: 'talk' }));
+ * const knots = gatherKnots(folk, 4); // so many of them stand together now
+ * ```
+ *
  * @level part
+ * @need people who stand in knots and talk, turned to one another
  * @module
  */
 

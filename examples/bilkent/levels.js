@@ -10,6 +10,7 @@ import { gradeRoads, roadHeights } from 'roamwright/geometry/ground/graded-roads
 import { gradeWays } from 'roamwright/geometry/ground/graded-ways.js';
 import { flightsAlong } from 'roamwright/geometry/ground/outdoor-flight.js';
 import { readMapLine } from 'roamwright/geometry/maps/map-features.js';
+import { holdHeights } from 'roamwright/geometry/maps/held-heights.js';
 import { createRasterGround } from 'roamwright/geometry/maps/map-heights.js';
 import { sstep } from 'roamwright/math/numbers/scalar.js';
 import { bentOutline } from 'roamwright/math/plane/curve.js';
@@ -17,10 +18,13 @@ import { readPackedLines } from 'roamwright/math/plane/packed-lines.js';
 import { insidePolygon } from 'roamwright/math/plane/polygon.js';
 import { CAMPUS, COUNTRY, SURROUNDS } from './data/heights.js';
 import { HOUSES } from './data/houses.js';
-import { BEDS, LAWNS, PATHS, STEPS, WATERS } from './data/map.js';
+import { BEDS, LAWNS, STEPS, WATERS } from './data/map.js';
 import { STREETS } from './data/worked.js';
+import { SLOPE_LEVELS } from './lojmans/slope-levels.js';
+import { STREET_LEVELS } from './lojmans/street-levels.js';
 import { NEAR_ROADS, roadSheet } from './outskirts.js';
 import { PADS } from './stops.js';
+import { WALKS } from './walks.js';
 
 const RISER = 0.155, // metres of a step
   LONG = 9, // metres past which a flight has landings, and climbs what the land does
@@ -60,12 +64,8 @@ const smooth = grid => createRasterGround(grid, { noise: null, shape: { relief: 
   }),
   clampTo = (value, from, to) => Math.max(from + 1, Math.min(to - 1, value));
 
-/**
- * The bare land as the height file has it: the campus's own grid, and from the edge of each on the next coarser one.
- * @param {number} x Metres east. @param {number} z Metres south.
- * @returns {number} Metres over the square.
- */
-export function bareLand(x, z) {
+// The campus's own grid, and from the edge of each on the next coarser one.
+function fileHeight(x, z) {
   let [height, left] = [0, 1];
   for (const { heightAt, x0, z0, x1, z1 } of grids.slice(0, -1)) {
     const share = sstep(0, EDGE, Math.min(x - x0, x1 - x, z - z0, z1 - z));
@@ -76,6 +76,17 @@ export function bareLand(x, z) {
   const { heightAt, x0, z0, x1, z1 } = grids.at(-1);
   return height + left * heightAt(clampTo(x, x0, x1), clampTo(z, z0, z1));
 }
+
+/**
+ * The bare land as the height files have it, but for the slope east of the staff's houses, whose terraces they have smoothed away.
+ * @param {number} x Metres east. @param {number} z Metres south.
+ * @returns {number} Metres over the square.
+ */
+export const bareLand = holdHeights(
+  fileHeight,
+  [...SLOPE_LEVELS, ...STREET_LEVELS].map(({ line, y }) => ({ line: readMapLine(line), y })),
+  { reach: 40 },
+);
 
 const nearestTo = (points, x, z) =>
   points.reduce((near, [bx, bz], i) => {
@@ -154,7 +165,7 @@ export function gradeCampus({ own = [], feet = [], level = [], isAnew = false } 
       const { from, to, y0, y1 } = ownOf(line, own) ?? {};
       return from ? [line[0], line.at(-1)].map(end => ({ x: end[0], z: end[1], y: offOf(end, from) < offOf(end, to) ? y0 : y1 })) : [];
     }),
-    drawn = [...read(NEAR_ROADS, { isRoad: true }), ...read([...PATHS, ...PADS])],
+    drawn = [...read(NEAR_ROADS, { isRoad: true }), ...read([...WALKS, ...PADS])],
     leadsOn = ({ line }) => !level.some(({ points }) => insidePolygon(points, ...line[0]) && insidePolygon(points, ...line.at(-1))),
     climbs = broadSteps(stairs.filter(row => leadsOn(row) && !ownOf(row.line, own))).map(row => ({ ...row, rise: riseOf(row) })),
     // where the paving is, one is on a way already

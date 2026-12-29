@@ -4,7 +4,12 @@
  * pre-allocated flat spatial hash grid and persistent per-member separation offsets `(sepX, sepZ)`
  * so overtaking ranks slip cleanly past one another instead of snapping across centres.
  *
+ * ```js
+ * const { space } = createTroopSpacing();
+ * ```
+ *
  * @level place
+ * @need soldiers who do not stand in one another on the march or in a melee
  * @module
  */
 

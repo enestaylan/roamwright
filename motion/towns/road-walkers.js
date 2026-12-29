@@ -3,11 +3,11 @@
  * and come back; some stand and talk at the roadside. For a town with squares, wells and stalls there is `planTownsfolk`.
  *
  * ```js
- * const people = planRoadWalkers({ count: 20, roads: [{ line: [[-50, 0], [50, 0]], width: 6 }], random: mulberry32(7) });
- * crowds.addCrowd(people, { tones: [0x8c4b3a, 0x4c6c7c], x: 0, z: 0, range: 300, kind: 'city' });
+ * const people = planRoadWalkers({ count: 12, roads, random: mulberry32(4) });
  * ```
  *
  * @level part
+ * @need people of a village who go along its roads, some with a load, and stop to talk
  * @module
  */
 import { spacedCurve } from '../../math/plane/curve.js';

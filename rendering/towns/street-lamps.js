@@ -3,7 +3,17 @@
  * and the burner), the mantle glowing in each lantern, its sooty panes, and the points of light that carry the lamps' glow into the
  * distance. By day the mantles are ash and the panes dark glass; by night (a uniform from 0 to 1) they glow.
  *
+ * ```js
+ * const lamps = createStreetLamps({
+ *   ...{ lamps: [{ x: 0, y: 4, z: 0 }, { x: 18, y: 4, z: 0 }], color: new THREE.Color(1, 0.74, 0.44), pointScale: { value: 600 } },
+ *   uniforms: { night: { value: 1 }, time: { value: 0 }, sky: { value: new THREE.Color(0.1, 0.12, 0.2) } },
+ *   ...{ shapes: createUnitShapes(), postMaterial: material },
+ * });
+ * scene.add(lamps.posts, lamps.mantles, lamps.panes, lamps.points);
+ * ```
+ *
  * @level place
+ * @need street lamps by the hundred that light up at dusk
  * @module
  */
 

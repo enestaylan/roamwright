@@ -9,7 +9,12 @@
  *
  * A leap is no fall (motion/people/figure-leap.js): who jumps down means to, and lands on their feet.
  *
+ * ```js
+ * const falls = createFigureFall({ ground: groundAt, takePose() {}, letGo() {}, leaveSaddle() {}, pushOut: () => null, others: () => [] });
+ * ```
+ *
  * @level part
+ * @need a person who falls off a wall or is thrown, and lies as he landed
  * @module
  */
 import { clamp, lerp, sstep } from '../../math/numbers/scalar.js';

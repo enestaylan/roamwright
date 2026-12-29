@@ -5,7 +5,15 @@
  * reflected off the moving surface to the floor, wall or vault it meets, past the room's lights and past the people standing
  * there, who show as the dim, wavering shapes a bad mirror makes of them. It hides whatever is put through it, from both sides.
  *
+ * ```js
+ * const door = createLiquidMirror({ width: 3, height: 4, front: { min: [-5, 0, 0], max: [5, 6, 12] } });
+ * scene.add(door.mesh);
+ * door.update(seconds);
+ * door.touch(0.5, 1.2);
+ * ```
+ *
  * @level part
+ * @need a magic mirror: a door of quicksilver that ripples when it is touched
  * @module
  */
 import * as THREE from 'three';

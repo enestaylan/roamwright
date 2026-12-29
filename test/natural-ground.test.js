@@ -36,6 +36,19 @@ test('each country lies as it says, and rows of data lie softly over it', () => 
   assert.ok(edge.filter(share => share > 0.05 && share < 0.95).length > 8, 'it wears out over metres, not at a line');
 });
 
+test('an area brings the tones of its own soil, and they go over into the country', () => {
+  const needles = 0x8a5a3c,
+    given = { country: 'lawn', areas: [{ x: 0, z: 0, radius: 10, soft: 4, dry: 1, damp: 0, tones: { straw: needles } }] },
+    cover = createNaturalCover(given),
+    [red, , blue] = cover.colorAt(0, 0, []);
+  assert.deepEqual([red, blue], [0x8a, 0x3c]);
+  const plain = createNaturalCover({ ...given, areas: given.areas.map(({ tones: _, ...row }) => row) });
+  assert.deepEqual(cover.colorAt(40, 40, []), plain.colorAt(40, 40, []), 'beyond it the country keeps its own');
+  const reds = [...Array(30)].map((_, i) => cover.colorAt(7 + i * 0.25, 0, [])[0]);
+  assert.ok(new Set(reds).size > 8, `it changes over metres: ${reds}`);
+  assert.throws(() => createNaturalCover({ areas: [{ x: 0, z: 0, radius: 3, tones: 0x8a5a3c }] }), /tones/);
+});
+
 test('what a worker paints is what the sampler says, and the tone follows it', () => {
   const data = { country: 'steppe', areas: [{ x: 0, z: 0, radius: 6, worn: 1, stony: 0 }], seed: 4 },
     map = paintNaturalCover({ cover: data, span: 32, texels: 16 }),

@@ -1,7 +1,12 @@
 /**
  * How large the circles round a group of points may be before they meet, for spacing people, trees or tents once as they are laid out.
  *
+ * ```js
+ * const radii = circleClearances([{ x: 0, z: 0 }, { x: 4, z: 0 }, { x: 0, z: 7 }], 0.1);
+ * ```
+ *
  * @level matter
+ * @need tents, trees or people spaced so that none touches another
  * @module
  */
 

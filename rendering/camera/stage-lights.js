@@ -2,7 +2,13 @@
  * The lights and the framing of a played scene: faces that can be read by night, edges that stand out, and the same shot on a narrow
  * screen.
  *
+ * ```js
+ * const lights = createStageLights({ fill: new THREE.SpotLight(), rim: new THREE.SpotLight(), bounce: new THREE.PointLight() });
+ * lights.update(new THREE.Vector3(0, 1.7, 4), new THREE.Vector3(0, 1.5, 0), false, 0, dt); // the camera, what it looks at, indoors, the share of day
+ * ```
+ *
  * @level world
+ * @need faces that can be seen when a film's scene plays at night
  * @module
  */
 

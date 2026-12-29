@@ -3,7 +3,13 @@
  * shader warm-up, worker body ordering, lazy figure and near-body raising/dropping, and
  * paced zero-drawRange GPU buffer uploads ahead of scene playback.
  *
+ * ```js
+ * const standIn = createStandIn({ kind: 'human', h: 1.05 }); // an empty group and how tall he will be
+ * scene.add(standIn.group);
+ * ```
+ *
  * @level world
+ * @need people of a film who are there from the start and get their bodies only when they come near
  * @module
  */
 import * as THREE from 'three';

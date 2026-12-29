@@ -51,18 +51,40 @@ createPageDrawing({
 });
 ```
 
-## A page for each place of a world, for readers and for search engines
+## A legend for a chart or a family tree in a page
 
-`placePageHtml` of `runtime/pages/place-page.js` ([A page](page.md)). The pages that tell of a world's places, one for each and one for all of them: plain pages that are there at once, with a picture taken from the world, a few true words, a small map, and a way into the world at that very spot. They are what a search engine finds of a world that is otherwise one drawn page.
+`legendHtml` of `runtime/pages/page-drawing-markup.js` ([A page](page.md)). What drawings in a page have in common, as text: a legend, and the same in words folded under them. Shared by family trees, timelines and charts; for a page a build writes, or a drawing of one's own.
 
 ```js
-import { placePageHtml } from 'roamwright/runtime/pages/place-page.js';
+import { legendHtml } from 'roamwright/runtime/pages/page-drawing-markup.js';
 
-const mill = { slug: 'mill', view: 'mill', at: [40, -12], name: 'The Mill', title: 'The mill of Millbrook in 3D', description: 'A mill.', text: ['It grinds.'] };
-placePageHtml({ name: 'Millbrook in 3D', places: [mill], index: { name: 'Places' } }, mill, { address: 'https://example.com/town/', box: [0, -50, 90, 40] });
+const html = legendHtml([{ name: 'Nobles', color: '#a04030' }, { name: 'Traders', color: '#3060a0' }]);
 ```
 
-**Gives back:** The page.
+**Gives back:** '' for less than two: the drawing's own name says what one is.
+
+## A name with brackets or an ampersand in it put safely into a page
+
+`escapeHtml` of `runtime/pages/html-text.js` ([Matter and motion](matter.md)). Text made safe to stand in HTML, for every page that is put together as a string (a wiki, a graph's card, a static page), so that a name with a sign in it neither breaks the page nor runs as code.
+
+```js
+import { escapeHtml } from 'roamwright/runtime/pages/html-text.js';
+
+const safe = escapeHtml('Salt & Rope <inn>');
+```
+
+## A page for each place of a world, for readers and for search engines
+
+`placePage` of `runtime/pages/place-page.js` ([A page](page.md)). What the pages that tell of a world's places say. Each place has the world itself for a page (`location/<its name>/`), opened there, with its words on the title and in its head: they are what a search engine finds of a world that is otherwise one drawn page. One plain page more shows them all, on a map and as a list.
+
+```js
+import { placePage } from 'roamwright/runtime/pages/place-page.js';
+
+const mill = { slug: 'the-mill', name: 'The mill', x: 40, z: -12, desc: 'It grinds.' };
+placePage({ name: 'Millbrook in 3D', places: [mill] }, mill, { address: 'https://example.com/town/' }).title; // 'The mill · Millbrook in 3D'
+```
+
+**Gives back:** `head`, the tags of its head, and `card`, the words for the title.
 
 ## A page that fits a phone held either way, and goes full screen
 
@@ -78,6 +100,17 @@ stage.dispose(); // when the world is taken off the page
 ```
 
 **Gives back:** `fit`, `refit`, `fullScreenElement`, `requestFullScreen`, `toggleFullScreen`, `dispose`. **Ends:** `dispose()`.
+
+## A page that the picture fills, with nothing that scrolls
+
+`PAGE_BUTTON_CSS` of `runtime/pages/page-base.js` ([A page](page.md)). The ground every page round a world stands on: the picture fills it, nothing scrolls or zooms, lengths are measured from the page and not from the screen (`cqw`, `cqh`), so that a page turned on its side for a phone keeps its layout, and the edges a notch or a bar takes are told as `--st`, `--sr`, `--sb` and `--sl`. The classes of the body it answers to (`turned`, `framed`, `side-clear`) are those of `createStageFrame`.
+
+```js
+import { PAGE_BASE_CSS, PAGE_BUTTON_CSS } from 'roamwright/runtime/pages/page-base.js';
+
+const style = document.createElement('style');
+style.textContent = PAGE_BASE_CSS + PAGE_BUTTON_CSS;
+```
 
 ## A page's own errors and warnings, kept without asking anyone
 
@@ -117,6 +150,32 @@ import { tabIconLink, tabIcon } from 'roamwright/runtime/pages/tab-icon.js';
 const link = tabIconLink(tabIcon('tower', { ground: '#1d3b4f', ink: '#ffd577' })); // for a page's head
 ```
 
+## Addresses of a world's own beside its places: scenes, panels, articles, and the old ones that lead on
+
+`createAddressKinds` of `runtime/pages/address-kinds.js` ([A page](page.md)). What the addresses of a world mean, each kind told in a few words: what one names, what opens it, whether one comes to it through the dark and where it sets the visitor down. `scene/the-last-bell` is of the kind `scene`. An old address is read as the one it leads to now, and one that names nothing says so in the way of its kind, before a land is raised for it. Worker-safe.
+
+```js
+import { createAddressKinds } from 'roamwright/runtime/pages/address-kinds.js';
+
+const scenes = [{ id: 'bell', title: 'The last bell' }];
+const kinds = createAddressKinds(
+  {
+    scene: {
+      find: ({ is }) => scenes.find(({ id, title }) => is(id, title)),
+      open: scene => console.log(`plays ${scene.title}`),
+      missing: () => console.log('no such scene'),
+      isDark: true,
+    },
+    map: { open: ({ kind }) => console.log(`opens the ${kind}`) },
+  },
+  { leadsOn: path => (path === 'film/bell' ? 'scene/the-last-bell' : path) },
+);
+kinds.open('film/bell'); // plays The last bell
+kinds.open('scene/nothing'); // no such scene
+```
+
+**Gives back:** `open` goes where an address leads, or says that it leads nowhere, and is false for one of no kind; `isMissing`: whether it names what is not there.
+
 ## An address for each place, that the browser's Back and Forward follow
 
 `parseRoutePath` of `runtime/pages/url-router.js` ([A world](world.md)). Browser URL address bar and history router for explorable worlds: normalises paths under a site base folder, consumes `?r=<path>` fallback redirects, parses slugged route segments, defers deep link arrival behind a settle window, keeps `history` and `document.title` synchronized with the active view, and handles browser Back/Forward navigation. Worker-safe: host objects enter via parameters.
@@ -129,6 +188,24 @@ console.log(to.kind, to.id, to.is('old-mill')); // 'location' 'the-old-mill' tru
 ```
 
 **Gives back:** `kind`, `raw`, `id`, `term`, `is`.
+
+## An address made from the name of each place, and the place a visitor is at
+
+`createPlaceAddresses` of `runtime/pages/place-addresses.js` ([A world](world.md)). The address of every place of a world, made from its name: `location/the-old-mill`. The rows are read as the world names them, so that a place has its address by its name alone. Two that would share one are refused when the world starts.
+
+```js
+import { createPlaceAddresses } from 'roamwright/runtime/pages/place-addresses.js';
+
+const places = createPlaceAddresses([
+  { name: 'The old mill', x: 40, z: -12, reach: 8 },
+  { name: 'Çarşı Kapısı', called: 'The market gate', x: -30, z: 6 },
+]);
+places.pathOf(places.rows[1]); // 'location/the-market-gate'
+places.find('location/the-old-mill').name; // 'The old mill'
+places.at(44, -10).name; // 'The old mill': the visitor is within its reach
+```
+
+**Gives back:** `rows`: those that have an address of their own; `find`: the place an address names, null if none does; `isPlace`: whether an address is of the places' folder at all; `rowOf`: the place that something found by a search or on a map is; `at`: the place a point is at: the smallest that reaches over it, else the nearest within `within` metres (35) of what it reaches, and still `last` until another is nearer by `keeps` metres (6); `only` says which of them count there, unless all do.
 
 ## Buttons on the page for what the keys do
 
@@ -325,9 +402,32 @@ console.log(sought.take(({ room }) => room === 'loft').name, sought.read()); // 
 
 **Gives back:** `keep` keeps what JSON can write, in the stead of what was there; `read` gives it and leaves it; `take` gives it and forgets it, but leaves what is not meant for the asker; `drop` forgets it.
 
+## The address bar, the tab's title and Back and Forward that follow a visitor from place to place
+
+`createAddressBar` of `runtime/pages/address-bar.js` ([A world](world.md)). The address bar of a world: it says which place the visitor is at, all by itself. Whoever walks about has it follow them; whoever travels makes a step that the browser's Back undoes; the tab is named after the place; and a page opened at a place's address says which that is, so that the world opens there. `createWorld` has one from its places, their names and nothing else. A world with addresses of its own (a scene, a panel, an article) tells what lies over the view just now (`over`) and what its addresses do (`opens`, by `createAddressKinds`); its `panels` are steps that Back closes; and one that raises a land for the address it is opened by (`raises`) leads the visitor there once they are in.
+
+```js
+import { createAddressBar } from 'roamwright/runtime/pages/address-bar.js';
+import { createPlaceAddresses } from 'roamwright/runtime/pages/place-addresses.js';
+
+const places = createPlaceAddresses([{ name: 'The old mill', x: 40, z: -12, reach: 8 }]);
+const eye = { x: 0, z: 0 };
+const bar = createAddressBar({
+  name: 'The valley',
+  places,
+  where: () => eye,
+  lead: place => Object.assign(eye, { x: place.x, z: place.z }),
+});
+bar.start(); // once the visitor is in; `bar.opened` was the place to begin at
+bar.travelled(places.rows[0]); // /valley/location/the-old-mill/, and Back leads to where they were
+bar.dispose(); // it follows nobody any more
+```
+
+**Gives back:** `opened`: the place whose address the page was opened by, where the world is to begin; `missing`: the name of one there is not, or the address that names nothing; `startPath`: the address the page was opened by, as it leads now; `start`: from now on the bar follows, and leads to that address in a world that `raises` its land, unless the visitor `stands` there; `travelled`: the visitor was set down at a place, or somewhere that is none; `follow`: goes to an address and holds the bar on it while the journey settles, or once the visitor is in (`afterArrival`); `forget`: drops the address the page was opened by; `isArriving`: whether the visitor is still on the way; `sync`: writes the address now, not at the next look; `addressOf`: the whole address of a place, and of the world for null. **Ends:** `dispose()`.
+
 ## The browser's Back closing a panel instead of leaving the world
 
-`createPanelHistory` of `runtime/pages/panel-history.js` ([A page](page.md)). The steps of browser history a panel over a running world takes, for a router that writes one address at a time (`createUrlRouter`): opening a panel is a step, so the browser's Back closes it instead of leaving the site; closing it by its own button takes that step back, so opening and closing leaves no dead steps behind; and the place under the open panel is kept for the tab, so a page reloaded with the panel open can return to it. It is kept in session storage and not in the step's own state: a server that answers a panel's address with a redirect (a folder's missing slash, a page served for every address) makes the browser drop that state on a reload. Worker-safe: the host enters via parameters.
+`createPanelHistory` of `runtime/pages/panel-history.js` ([A world](world.md)). The steps of browser history a panel over a running world takes, for a router that writes one address at a time (`createUrlRouter`): opening a panel is a step, so the browser's Back closes it instead of leaving the site; closing it by its own button takes that step back, so opening and closing leaves no dead steps behind; and the place under the open panel is kept for the tab, so a page reloaded with the panel open can return to it. It is kept in session storage and not in the step's own state: a server that answers a panel's address with a redirect (a folder's missing slash, a page served for every address) makes the browser drop that state on a reload. Worker-safe: the host enters via parameters.
 
 ```js
 import { createPanelHistory } from 'roamwright/runtime/pages/panel-history.js';
@@ -428,9 +528,3 @@ console.log(log.readLog('error').length); // kept over the next visits too
 ```
 
 **Gives back:** `noteLog` adds an entry, `readLog(kind)` gives them all or those of one kind, `clearLog` empties the log, `save` writes it at once, `setLogPlace` takes a function that says where the visitor is, and `beforeLogRead` one that is called before the log is read.
-
-## Public, without an example yet
-
-- `runtime/pages/html-text.js`: Text made safe to stand in HTML, for every page that is put together as a string (a wiki, a graph's card, a static page), so that a name with a sign in it neither breaks the page nor runs as code.
-- `runtime/pages/page-base.js`: The ground every page round a world stands on: the picture fills it, nothing scrolls or zooms, lengths are measured from the page and not from the screen (`cqw`, `cqh`), so that a page turned on its side for a phone keeps its layout, and the edges a notch or a bar takes are told as `--st`, `--sr`, `--sb` and `--sl`.
-- `runtime/pages/page-drawing-markup.js`: What drawings in a page have in common, as text: a legend, and the same in words folded under them.

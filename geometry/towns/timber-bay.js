@@ -1,7 +1,13 @@
 /**
  * A bay of a timber shed or hall, to be set one after another.
  *
+ * ```js
+ * const kit = { wood: into, cloth: into, roof: into };
+ * for (let z = 0; z < 12; z += 4) buildTimberBay(kit, { z0: z, z1: z + 4, width: 6, floor: 0.3, eaves: 2.6, rise: 1.4, front: z === 0, rear: z === 8 }, mulberry32(z + 1));
+ * ```
+ *
  * @level part
+ * @need a shed or a hall of timber, as long as I like
  * @module
  */
 

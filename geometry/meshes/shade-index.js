@@ -2,7 +2,13 @@
  * The mesh a detailed one casts its shade with: a coarser run of corners over the same points. A shadow map's texel is centimetres
  * broad, so a face's folds and lashes cost it a great deal and show nowhere.
  *
+ * ```js
+ * const ball = new THREE.SphereGeometry(1, 48, 32);
+ * const coarse = shadeIndex({ position: ball.attributes.position.array, index: ball.index.array }, 0.25);
+ * ```
+ *
  * @level matter
+ * @need a detailed body that casts its shadow cheaply
  * @module
  */
 

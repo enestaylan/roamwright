@@ -1,7 +1,12 @@
 /**
  * Finds ways round what stands in a place, on a grid of cells one can walk on: for crowds that go to a gate, a well, a door.
  *
+ * ```js
+ * const grid = createWalkGrid({ x: 0, z: 0, cells: 80, discs: [{ x: 4, z: 0, r: 2 }] });
+ * ```
+ *
  * @level matter
+ * @need a way on foot round the stalls and wells of a square
  * @module
  */
 

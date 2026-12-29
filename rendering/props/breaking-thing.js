@@ -6,7 +6,16 @@
  * The meshes given are cut across once, the first time it goes; until then nothing is made. The frame's step allocates nothing but when
  * a piece breaks up.
  *
+ * ```js
+ * const tower = new THREE.Mesh(new THREE.BoxGeometry(3, 12, 3).translate(0, 6, 0).toNonIndexed(), material);
+ * scene.add(tower);
+ * const fall = createBreakingThing({ meshes: [tower], parent: scene, ground: groundAt, material });
+ * fall.go({ way: [0, 1] });
+ * fall.step(dt); // each frame, false once it lies
+ * ```
+ *
  * @level whole
+ * @need a tower, a statue or a wall that breaks and comes down in pieces
  * @module
  */
 import * as THREE from 'three';

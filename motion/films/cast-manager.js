@@ -3,7 +3,14 @@
  * placement across ground anchors, interior spaces and moving frames, coordinates worker
  * prefetching and LOD switching, emits contact shadows, and drives the per-frame actor loop.
  *
+ * ```js
+ * const cast = createCastManager({ camera, getElapsed: () => seconds, resolvePlace: () => ({ x: 0, z: 0 }), hash: createHash(3), motion: createFigurePose({ ground: groundAt }) });
+ * cast.buildActors({ keeper: { look: { h: 1 }, home: { at: 'fountain', d: [2, 0] } } });
+ * const { keeper } = cast.actors;
+ * ```
+ *
  * @level world
+ * @need named people, each with a home, who are at hand in every scene
  * @module
  */
 import { createHash } from '../../math/numbers/random.js';

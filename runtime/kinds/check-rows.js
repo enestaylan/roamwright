@@ -6,7 +6,12 @@
  * checkRows('createWorldMap', 'places', [{ name: 'Mill', x: 4, z: 9 }], { name: 'text', x: 'number', z: 'number' });
  * // a row without z: createWorldMap: places[0] ("Mill") has no number z (it is undefined)
  * ```
+ * ```js
+ * checkRows('createMills', 'mills', [{ x: 4, z: 2 }], { x: 'number', z: 'number' });
+ * ```
+ *
  * @level matter
+ * @need rows of data checked as they are given, so that a slip is named with its row
  * @module
  */
 import { tellUnknown } from './check-options.js';

@@ -1,7 +1,13 @@
 /**
  * The ground under a running herd, worked out ahead on a worker, so that no beast asks for a height while it runs.
  *
+ * ```js
+ * const run = planHerdRun({ seed: 7, centre: [0, 0], count: 30, ring: { inner: 40, depth: 20 }, from: [{ bearing: 0, pull: 1 }], start: 200, haltAt: 30, pace: [10, 13] });
+ * const ground = bakeHerdRunGround(run, groundAt, [1, 1, 0.6].map(size => ({ size, spread: 0.1 }))); // mares, stallions and foals; on a worker
+ * ```
+ *
  * @level place
+ * @need a stampede over hills, its ground worked out before it starts
  * @module
  */
 

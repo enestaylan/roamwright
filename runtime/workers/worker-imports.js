@@ -2,7 +2,12 @@
  * Lets the workers of a page without a bundler load modules that name others as the page's import map does (`three`), since the map does not
  * reach into a worker, and lets them all start at once, whatever they are made of.
  *
+ * ```js
+ * const start = async () => new Worker(await workerImports('/world-worker.js', { three: '/three.module.js' }), { type: 'module' });
+ * ```
+ *
  * @level matter
+ * @need a worker that can import Three.js on a page without a bundler
  * @module
  */
 

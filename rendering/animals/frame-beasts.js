@@ -2,7 +2,16 @@
  * Beasts of a host baked standing and at the moments of one stride (`bakeStrideFrames` of rendering/bodies/posed-skin.js), drawn from a table of
  * those poses by rendering/animals/pose-beasts.js: any skinned creature, by the hundred, in a few draws.
  *
+ * ```js
+ * const makeBeasts = createFrameBeasts({
+ *   ...{ camera, material: () => material },
+ *   levels: [{ stand: geometry, walk: [], stride: 2, from: 0 }], // nearest first
+ * });
+ * const herd = makeBeasts(scene, 60); // room for sixty
+ * ```
+ *
  * @level place
+ * @need an army's camels or oxen by the hundred, from one body posed a few times
  * @module
  */
 

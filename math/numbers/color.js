@@ -1,7 +1,13 @@
 /**
  * Colour sums shared by the workers and the page: screen colours to linear ones, dimming, and the tone curve of the renderer.
  *
+ * ```js
+ * const red = linearOfScreen(0.69); // a part of a screen's colour as light
+ * const shade = dim([red, 0.36, 0.25], 0.7);
+ * ```
+ *
  * @level matter
+ * @need a colour as I see it on the screen in the numbers a shader or a vertex takes
  * @module
  */
 

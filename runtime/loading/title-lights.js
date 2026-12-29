@@ -2,14 +2,14 @@
  * The two lights a title is read in: dark letters on a day's sky, and bright ones on an evening's or a night's. Each is the letters' colours,
  * the halo that keeps them clear of what is drawn behind them, and the soft light or dark laid round them on the picture.
  *
- * ```js
- * import { TITLE_LIGHTS } from 'roamwright/runtime/loading/title-lights.js';
+ * @module
  *
- * TITLE_LIGHTS.night.theme.text; // a bright letter
+ * ```js
+ * const { theme, look } = titleLight('night');
  * ```
  *
- * @module
  * @level page
+ * @need a title in dark letters on a day's sky, or bright ones on a night's
  */
 const CREAM = '0 0 10px rgba(252, 247, 236, 0.95), 0 0 2px rgba(252, 247, 236, 0.9)',
   DUSK = '0 0 12px rgba(10, 12, 28, 0.85), 0 0 2px rgba(10, 12, 28, 0.8)';

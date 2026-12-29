@@ -6,6 +6,7 @@ import { TRS } from '../geometry/builder/primitives.js';
 import { SHRUBS } from '../geometry/plants/shrub-kinds.js';
 import { createCellLod } from '../rendering/batches/cell-lod.js';
 import { createSmallPlants } from '../rendering/plants/plant-material.js';
+import { createPlantBeds } from '../rendering/plants/plant-beds.js';
 import { PLANT_STAND, standPlants } from '../rendering/plants/plant-stand.js';
 
 const COUNT = 60,
@@ -201,4 +202,12 @@ test('a few squares that changed are sent each for itself, thousands as one', ()
   assert.equal(sentWith(3), 3);
   assert.equal(sentWith(4000), 0, 'no range: the whole of it');
   batch.dispose();
+});
+
+test('a bed told in one array, as a worker sends it, is the same as in rows', () => {
+  const beds = createPlantBeds({ material: () => new THREE.MeshBasicMaterial() }),
+    rows = [[1, 0.5, 2, 1.1, 0.4, [0.1, 0.2, 0.05]], [9, 0.7, 3, 0.9, 2, [0.2, 0.1, 0.1]]], // prettier-ignore
+    flat = Float32Array.from(rows.flat(2)),
+    [told, sent] = [rows, flat].map(given => beds.standRows(new THREE.Group(), [{ names: ['bush'], rows: given }]));
+  for (const plant of [0, 1]) sent.plantAt(plant).forEach((value, i) => assert.ok(Math.abs(value - told.plantAt(plant)[i]) < 1e-6));
 });

@@ -131,6 +131,36 @@ layEarthRows(into, rows, () => [0.22, 0.16, 0.1]);
 
 **Gives back:** Rows from head to foot, each of points `[x, y, z]` from one flank's edge to the other's.
 
+## Banks, ramps and fords that go under as the water rises
+
+`drowning` of `geometry/land/earth-drowning.js` ([Parts](part.md)). A raised water taking the earth forms of earth-forms.js (ramps, banks, ridges) as its level rises and falls.
+
+```js
+import { drowning } from 'roamwright/geometry/land/earth-drowning.js';
+import { groundAt } from 'roamwright/geometry/towns/city-footing.js';
+
+const bank = [[[0, 2, 0], [4, 2, 0]], [[0, 0.5, 6], [4, 0.5, 6]]];
+const { at } = drowning(bank, { ground: groundAt });
+const rows = at(1.2); // with the water at 1.2 m
+```
+
+**Gives back:** `at` drowns the rows to the water's level and returns them; `changed` says whether the last `at` moved any corner (not when the water was and is out of reach of all of them), so a caller lays them again only then.
+
+## Basalt columns: a cliff or a causeway of six-sided pillars
+
+`columnRock` of `geometry/land/column-rock.js` ([Parts](part.md)). Columnar rock: a body of basalt as it cools, split into upright columns that stand shoulder to shoulder and break off at different heights. Whatever outline it is given, it comes out as one closed solid: a column's side is laid only where no other column stands against it, and faces that meet share their corners. Several bodies that run into one another, each with its columns leaning its own way, make a mountain. Pure arithmetic, worker-safe.
+
+```js
+import { columnRock } from 'roamwright/geometry/land/column-rock.js';
+import { mulberry32 } from 'roamwright/math/numbers/random.js';
+
+const area = { x0: -8, x1: 8, z0: -8, z1: 8 },
+  within = (x, y, z) => 7 - Math.hypot(x, z); // above 0 in the rock
+const { position, normal } = columnRock({ area, y0: 0, y1: 12, within, random: mulberry32(5) });
+```
+
+**Gives back:** Three corners a triangle, not indexed. `normal` is four numbers a corner (the fourth 0). `rock` is four: across the column's side, 0 and 255 at its edges (128 on an end); twentieths of a metre along the column from a whole four metres at or under the face's foot; the column's own chance number; 0 on a side, 128 on an end that looks down, 255 on one that looks up. `caps` lists the ends that look up, `CAP_NUMBERS` each: x, y, z, how wide, how far the rock beside it rises over it, and the share of its sides where a neighbour ends near its own height.
+
 ## Beasts or soldiers lying where they fell at the foot of a cliff
 
 `fallenDrift` of `geometry/land/fallen-drift.js` ([Parts](part.md)). Where bodies come to lie that fell or were driven down a cliff: in a long drift along its foot, heaped against the rock and thinning out over the flat. None stays on ground too steep for it: it comes down to where a body will lie, and lies along the slope there.
@@ -249,6 +279,20 @@ hedges([9000, 9200, 9000, 9200], (kind, x, z, size) => bushes.push([kind, x, z, 
 
 **Gives back:** Plants the hedges that stand in the square [x0, x1, z0, z1).
 
+## Hills or mountains beyond the edge of my map, to the horizon
+
+`createFarTerrain` of `geometry/land/far-terrain.js` ([Matter and motion](matter.md)). The land beyond the edge of a world's own map: hills, plains or mountains that go on from it to the horizon.
+
+```js
+import { createFarTerrain } from 'roamwright/geometry/land/far-terrain.js';
+import { groundAt } from 'roamwright/geometry/towns/city-footing.js';
+
+const country = createFarTerrain({ centerX: 0, centerZ: 0, size: 1000, heightAt: groundAt, tint: () => [120, 110, 80] }, { kind: 'plain' });
+const height = country.heightAt(1800, 300);
+```
+
+**Gives back:** Samplers for a skirt, map or point on the surface.
+
 ## Mountains with gullies, broken crests and scree at their foot
 
 `carveFlanks` of `geometry/land/carved-flanks.js` ([Groups and places](place.md)). Cuts a range's smooth flanks as water and frost do, once its heights lie in a grid: gullies that gather downhill, ridges between them under a broken crest, strong beds left as ledges, broken rock heaped against the faces and washed out in fans at the foot. A wall that stood sheer is first laid back to what its rock bears. The weather rounds the crests and tops, weak rock more than strong, and no hollow is left without a way out for its water. `mask` keeps what must not move, a road or a town: nothing is changed where it is 0. Every figure stands in `CARVED_FLANKS`, in metres for mountains some hundreds of metres high, and `shape` replaces any: `weathers` says how sharp a crest may be, `springs` how far the gullies lie apart, `scree` what lies at the foot. Lower mountains want them smaller by as much. Worker-safe. It asks for a grid of a few metres between points.
@@ -272,6 +316,18 @@ carveFlanks(heights, width, mask, { spacing: 8, noise: vnoise, hash: createHash(
 **Made of:**
 
 - `geometry/land/flank-scree.js`: Broken rock heaped against the faces of a range, as steep as it lies.
+
+## One heavy cloud that stands on a peak or an island
+
+`cloudBankPuffs` of `geometry/land/cloud-bank.js` ([Parts](part.md)). Pure placing of the billows of a cloud bank: a heavy mass of cloud that stands over one place (an island's cap cloud, the bank over a peak or a haunted shore), its underside near level and its body heaped highest over its middle. Worker-safe and free of Three.js.
+
+```js
+import { cloudBankPuffs } from 'roamwright/geometry/land/cloud-bank.js';
+
+const puffs = cloudBankPuffs({ x: 200, z: -900, radius: 300, count: 40 });
+```
+
+**Gives back:** `count` billows of four floats: x, y, z and radius.
 
 ## Pieces of a shattered floor, a tombstone or a great slab
 
@@ -378,6 +434,18 @@ boulderCave(rock, floor, {
 });
 ```
 
+## The round pool a waterfall has dug, and the banks of the stream below it
+
+`poolReach` of `geometry/land/fall-pool.js` ([Parts](part.md)). The pool falling water digs under itself: rounded, wider than the river that leaves it, and the banks of the first reach below it, which wander where the flood has eaten them. The ground is cut by it (`geometry/land/land-waters.js`) and the river's ribbon laid wide enough to fill it (`geometry/land/stream.js`). Plain numbers, worker-safe.
+
+```js
+import { poolReach } from 'roamwright/geometry/land/fall-pool.js';
+
+const further = poolReach(4, 10); // four metres past the foot of a fall of a river ten wide
+```
+
+**Gives back:** Metres on each side, 0 above the foot.
+
 ## Thousands of planned plants or stones turned into instanced batches, leaning and tinted
 
 `copiesInCells` of `geometry/land/cover-copies.js` ([Groups and places](place.md)). The plants and stones of a country, once each has its place, made into the copies they are drawn as: a matrix and a tint to each, by cells of ground, so that only the cells near by are drawn. It is done on a worker or on the page, and comes out the same.
@@ -409,11 +477,3 @@ fileRidgeDecks(rows, decks); // for a place's `decks`
 ```
 
 **Gives back:** Each deck with the points at its two ends and the metres between them, for what moves the rows (`createPosedEarth`).
-
-## Public, without an example yet
-
-- `geometry/land/cloud-bank.js`: Pure placing of the billows of a cloud bank: a heavy mass of cloud that stands over one place (an island's cap cloud, the bank over a peak or a haunted shore), its underside near level and its body heaped highest over its middle.
-- `geometry/land/column-rock.js`: Columnar rock: a body of basalt as it cools, split into upright columns that stand shoulder to shoulder and break off at different heights.
-- `geometry/land/earth-drowning.js`: A raised water taking the earth forms of earth-forms.js (ramps, banks, ridges) as its level rises and falls.
-- `geometry/land/fall-pool.js`: The pool falling water digs under itself: rounded, wider than the river that leaves it, and the banks of the first reach below it, which wander where the flood has eaten them.
-- `geometry/land/far-terrain.js`: The land beyond the edge of a world's own map: hills, plains or mountains that go on from it to the horizon.

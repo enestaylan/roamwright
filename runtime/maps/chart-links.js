@@ -14,6 +14,7 @@
  * ```
  *
  * @level matter
+ * @need a mark on the world's map that opens a map of its own, or takes the visitor there
  * @module
  */
 
