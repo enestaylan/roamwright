@@ -69,6 +69,20 @@ function leftCar(parked, { which, shade, own, turned }, list) {
   return { name, look };
 }
 
+// How whatever stands lies on the ground under its four wheels: how high, and on a slope with its nose and its left side up or down.
+const WHEELS = [1.35, 0.76]; // metres before its middle and beside it
+function lieOf(heightAt, x, z, yaw) {
+  const [on, out] = WHEELS,
+    [sin, cos] = [Math.sin(yaw), Math.cos(yaw)],
+    at = (u, v) => heightAt(x + sin * on * u + cos * out * v, z + cos * on * u - sin * out * v),
+    [frontLeft, frontRight, rearLeft, rearRight] = [at(1, 1), at(1, -1), at(-1, 1), at(-1, -1)];
+  return {
+    y: (frontLeft + frontRight + rearLeft + rearRight) / 4,
+    pitch: Math.atan((frontLeft + frontRight - rearLeft - rearRight) / (4 * on)),
+    tilt: Math.atan((frontLeft + rearLeft - frontRight - rearRight) / (4 * out)),
+  };
+}
+
 /**
  * Decides which cars stand in a car park, or in any row of bays.
  *
@@ -79,22 +93,35 @@ function leftCar(parked, { which, shade, own, turned }, list) {
  * @param {number} [options.seed=0] The same seed fills the same bays.
  * @param {number | ((bay: object) => number)} [options.taken=0.7] The share of the bays that are taken, or how likely each is: more by the doors.
  * @param {number} [options.backed=0.18] The share that backed in.
+ * @param {number} [options.steepest=0.25] The slope of the ground, metres in a metre, over which nobody parks; of a lot that is steeper all over the flattest bay is taken.
  * @param {import('../../runtime/kinds/kinds.js').KindList} [options.list] The world's own list of kinds, where a page has more than one world.
  * @returns {ReturnType<typeof standingCars>} The cars, `standing` for `createLineRoad` or `createStreetTrafficView`.
  */
-export function carsInBays(bays, { heightAt, seed = 0, taken = 0.7, backed = 0.18, list }) {
+export function carsInBays(bays, { heightAt, seed = 0, taken = 0.7, backed = 0.18, steepest = 0.25, list }) {
   const parked = drivenKinds(list).filter(({ parks }) => parks),
     random = mulberry32(seed + 71993),
     drawn = bays.map(() => Array.from({ length: 8 }, random)),
     shares = bays.map(bay => (typeof taken === 'function' ? taken(bay) : taken)),
-    isTaken = drawn.map(([here], i) => here <= shares[i]),
+    slopeOf = ({ x, z, yaw }) => {
+      const { pitch, tilt } = lieOf(heightAt, x, z, yaw);
+      return Math.hypot(Math.tan(pitch), Math.tan(tilt));
+    },
+    isTaken = bays.map((bay, i) => drawn[i][0] <= shares[i] && (bay.lot !== undefined || slopeOf(bay) <= steepest)),
     lots = new Map();
   bays.forEach(({ lot }, i) => lot !== undefined && (lots.get(lot) ?? lots.set(lot, []).get(lot)).push(i));
   // of a car park as many as that makes are taken, those who drew the lowest for their place
   for (const inLot of lots.values()) {
     const many = Math.round(inLot.reduce((sum, i) => sum + shares[i], 0)),
       kept = Math.max(1, Math.min(many, inLot.length < 3 ? inLot.length : inLot.length - 1));
-    inLot.sort((a, b) => drawn[a][0] / (shares[a] + 1e-6) - drawn[b][0] / (shares[b] + 1e-6)).forEach((i, n) => (isTaken[i] = n < kept));
+    inLot.sort((a, b) => drawn[a][0] / (shares[a] + 1e-6) - drawn[b][0] / (shares[b] + 1e-6));
+    let [left, flattest, least] = [kept, inLot[0], Infinity];
+    for (const i of inLot) {
+      const slope = left ? slopeOf(bays[i]) : Infinity;
+      if (slope < least) [flattest, least] = [i, slope];
+      isTaken[i] = slope <= steepest;
+      if (isTaken[i]) left--;
+    }
+    if (left === kept) isTaken[flattest] = true;
   }
   return bays.flatMap((bay, i) => {
     const [, which, shade, slip, skew, own, turned, way] = drawn[i];
@@ -103,7 +130,8 @@ export function carsInBays(bays, { heightAt, seed = 0, taken = 0.7, backed = 0.1
     const nose = [Math.sin(bay.yaw), Math.cos(bay.yaw)],
       [on, aside] = [(slip - 0.5) * 0.7, (skew - 0.5) * 0.24],
       [x, z] = [bay.x + nose[0] * on - nose[1] * aside, bay.z + nose[1] * on + nose[0] * aside];
-    return [{ ...leftCar(parked, { which, shade, own, turned }, list), x, y: heightAt(x, z), z, yaw: bay.yaw + (way < backed ? Math.PI : 0) + (skew + turned - 1) * 0.05 }]; // prettier-ignore
+    const yaw = bay.yaw + (way < backed ? Math.PI : 0) + (skew + turned - 1) * 0.05;
+    return [{ ...leftCar(parked, { which, shade, own, turned }, list), x, z, yaw, ...lieOf(heightAt, x, z, yaw) }];
   });
 }
 
@@ -133,7 +161,8 @@ export function solidsOfCars(standing, list) {
  * @param {number} [options.taken=0.72] The share of the bays that are taken.
  * @param {'right' | 'left'} [options.drive='right'] The side of the road vehicles keep to.
  * @param {import('../../runtime/kinds/kinds.js').KindList} [options.list] The world's own list of kinds, where a page has more than one world.
- * @returns {Array<{ name: string, x: number, y: number, z: number, yaw: number, look: object }>} The cars: of the kinds that park.
+ * @returns {Array<{ name: string, x: number, y: number, z: number, yaw: number, pitch: number, tilt: number, look: object }>} The cars: of the kinds that park, each on its four wheels: radians its nose
+ *   and its left side are up on a slope.
  */
 export function standingCars(plan, { heightAt, seed = 0, taken = 0.72, drive = 'right', list }) {
   const cars = [],
@@ -150,14 +179,10 @@ export function standingCars(plan, { heightAt, seed = 0, taken = 0.72, drive = '
           // each stands the way its side is driven, on both sides the same where all drive one way
           along = !(leg.oneWay || leg.lanes === 1) && side > 0 === (drive === 'right') ? -1 : 1,
           [lx, lz] = section.left,
-          left = leftCar(parked, { which, shade, own, turned }, list);
-        cars.push({
-          ...left,
-          x,
-          y: heightAt(section.x, section.z) + (STREET_LEVELS.gutter * offset) / leg.half,
-          z,
-          yaw: Math.atan2(-lz * along, lx * along) + (skew + turned - 1) * 0.045,
-        });
+          left = leftCar(parked, { which, shade, own, turned }, list),
+          yaw = Math.atan2(-lz * along, lx * along) + (skew + turned - 1) * 0.045,
+          lie = lieOf(heightAt, section.x, section.z, yaw);
+        cars.push({ ...left, x, z, yaw, ...lie, y: lie.y + (STREET_LEVELS.gutter * offset) / leg.half });
       }
   });
   return cars;
@@ -267,7 +292,7 @@ export function createStreetTrafficView({ fleet, traffic, standing = [], heightA
         share = 1 - Math.exp(-SETTLES * dt);
       clock = seconds;
       fleet.begin(camera);
-      for (const { name, x, y, z, yaw, look } of standing) fleet.put(name, x, y, z, yaw, 0, look);
+      for (const { name, x, y, z, yaw, pitch = 0, tilt = 0, look } of standing) fleet.put(name, x, y, z, yaw, pitch, look, tilt);
       for (const vehicle of traffic.vehicles) {
         const { kind, turning, travelled, braking, id } = vehicle,
           look = looks[id],

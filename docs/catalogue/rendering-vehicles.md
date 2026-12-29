@@ -67,7 +67,7 @@ const { plan, heightAt } = planQuarter({ seed: 7 }),
 view.update(camera, seconds, false); // each frame, after the traffic's own
 ```
 
-**Gives back:** The cars: of the kinds that park. **Shown by:** [bilkent/world.js](../../examples/bilkent/world.js).
+**Gives back:** The cars: of the kinds that park, each on its four wheels: radians its nose and its left side are up on a slope. **Shown by:** [bilkent/world.js](../../examples/bilkent/world.js).
 
 ## Boats moored along a quay, rocked by the water
 
@@ -169,7 +169,7 @@ fleet.put('saloon', 4, 0, -10, 0, 0, { r: 0.5, g: 0.1, b: 0.1, metal: 0.4, roll:
 fleet.end();
 ```
 
-**Gives back:** `shapeOf` tells where a kind's axles and seats are. Each frame `begin`, then `put(name, x, y, z, yaw, pitch, look)` for each, then `end`. `look`: `{ r, g, b, metal, roll, steer, lights, signals, seed, crew, dive, lean }` as `createVehicleMaterial` reads them, the last four 0 if not said; `led: false` leaves the driver's seat empty. **Ends:** `dispose()`.
+**Gives back:** `shapeOf` tells where a kind's axles and seats are. Each frame `begin`, then `put(name, x, y, z, yaw, pitch, look, tilt)` for each, then `end`; `pitch` and `tilt`, radians its nose and its left side are up, the latter 0 unless given. `look`: `{ r, g, b, metal, roll, steer, lights, signals, seed, crew, dive, lean }` as `createVehicleMaterial` reads them, the last four 0 if not said; `led: false` leaves the driver's seat empty. **Ends:** `dispose()`.
 
 **Made of:**
 
