@@ -222,7 +222,7 @@ export async function createWorld(options = {}) {
     drawn = 0;
     world.page?.show();
     fillPhone();
-    if (!world.views?.now()) world.visitor?.begin?.(!!start.fly);
+    if (!world.views?.now() && !world.visitor?.going?.()) world.visitor?.begin?.(!!start.fly);
   }
   // A phone's browser gives its bars' room to a page that asks as it is pressed.
   function fillPhone() {
@@ -484,7 +484,7 @@ export async function createWorld(options = {}) {
         spaces,
         host,
         stage: stage.view,
-        bird: makes.bird && birdIn(world, makes.bird, { parent: worldGroup, name: id }),
+        bird: makes.bird && birdIn(world, makes.bird, { parent: worldGroup }),
         onKey: event => world.views?.press?.(event) || press(event),
         onChange: () => world.page?.edges.fly?.show(),
         onMouse(isTaken, isByBrowser) {

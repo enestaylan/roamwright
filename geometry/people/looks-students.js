@@ -86,11 +86,11 @@ export const STUDENT_LOOKS = Object.freeze([
     has: [['glasses', BLACK]],
   },
   {
-    ...{ name: 'headscarf', ...SHE, does: STAYS, met: { warm: 0.8, turkish: 1.4, american: 0.1 }, garb: 'gown', hairStyle: 'bald', age: 0.1 },
+    ...{ name: 'headscarf', ...SHE, does: STAYS, met: { warm: 0.8, turkish: 0.09, american: 0 }, garb: 'gown', hairStyle: 'bald', age: 0.1 },
     wears: [shoes('sneaker', WHITE), wear('skirt', NAVY, { hem: 0.17, flare: 1.3, folds: 1, strides: DRAPED }), wear('jersey', DYE), wear('headscarf', LEGS)],
   },
   {
-    ...{ name: 'headscarf and trousers', ...SHE, does: STAYS, met: { warm: 0.8, turkish: 1.3, american: 0.1 }, hairStyle: 'bald', age: 0.09 },
+    ...{ name: 'headscarf and trousers', ...SHE, does: STAYS, met: { warm: 0.8, turkish: 0.09, american: 0 }, hairStyle: 'bald', age: 0.09 },
     wears: [shoes('sneaker', WHITE), wear('trousers', BLACK), wear('jersey', DYE), wear('headscarf', LEGS)],
   },
   {

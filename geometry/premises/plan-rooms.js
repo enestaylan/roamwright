@@ -19,6 +19,14 @@ export const SLAB = 0.3;
 /** How far a house's outer walls go down under its lowest floor, metres: the land beside may lie lower, on a slope by a storey. */
 export const FOOTING = 6;
 
+/**
+ * How high over its floor a room's ceiling hangs, metres: under the slab of the floor above, or lower where it says so.
+ *
+ * @param {{ height: number, ceiling: { high?: number } | null }} room Of `readBuilding`.
+ * @returns {number}
+ */
+export const ceilingOf = ({ height, ceiling }) => Math.min(ceiling?.high ?? Infinity, height - SLAB);
+
 const FAR = 1e4, // metres: a cut runs past everything
   LEAST_ROOM = 0.3; // square metres
 
