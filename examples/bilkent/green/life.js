@@ -103,5 +103,6 @@ export const GREEN_BIRDS = [
 /** Cats: one that lives under the red hedge and comes to the café's tables, one that sleeps on the pale bench by the plaza's lawns. */
 export const GREEN_CATS = [
   { kind: 'cat', coat: 0xd89a5c, places: [{ x: 83.6, z: -166.9, yaw: 0.8, rest: 'sit', seconds: 70 }, { x: 80.4, z: -153.2, yaw: 2.1, rest: 'lie', seconds: 220 }] }, // prettier-ignore
+  { kind: 'cat', coat: 0xe9e2d6, places: [{ x: 116.7, z: -134.6, yaw: 2.6, rest: 'sit', seconds: 90 }, { x: 113.9, z: -136.9, yaw: 0.9, rest: 'lie', seconds: 200 }] }, // prettier-ignore
   { kind: 'cat', coat: 0x4c4844, places: [{ x: 74, z: -71.4, yaw: 1.4, rest: 'lie', seconds: 260 }, { x: 70.6, z: -75.8, yaw: 0.2, rest: 'sit', seconds: 60 }] }, // prettier-ignore
 ];

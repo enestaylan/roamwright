@@ -291,6 +291,7 @@ What a whole is put together from: a hand, a garment, a wall, a floor, a wheel. 
 - [a face sculpted from its features](part.md#a-face-sculpted-from-its-features): `headFn`
 - [a face, in any skin and of any cast](part.md#a-face-in-any-skin-and-of-any-cast): `face`
 - [a farm or a house in ruins, its roof fallen in](part.md#a-farm-or-a-house-in-ruins-its-roof-fallen-in): `fallenRoof`
+- [a feather flag or a beach flag before a shop, at a fair, by a club's table](part.md#a-feather-flag-or-a-beach-flag-before-a-shop-at-a-fair-by-a-clubs-table): `featherFlag`
 - [a fiddle, a viol or the bow either is played with](part.md#a-fiddle-a-viol-or-the-bow-either-is-played-with): `fiddle`
 - [a field littered with bones, or a mound of bones and skulls under a throne or a gate](part.md#a-field-littered-with-bones-or-a-mound-of-bones-and-skulls-under-a-throne-or-a-gate): `litterBones`
 - [a figure or a line of boulders laid out on the ground: a stone serpent, an alignment, the edge of a plot; a rough wall against the wind; a vein of quartz over rock](part.md#a-figure-or-a-line-of-boulders-laid-out-on-the-ground-a-stone-serpent-an-alignment-the-edge-of-a-plot-a-rough-wall-against-the-wind-a-vein-of-quartz-over-rock): `stoneLine`
@@ -437,7 +438,7 @@ What a whole is put together from: a hand, a garment, a wall, a floor, a wheel. 
 - [a painter at work out of doors: an easel, a painting half done](part.md#a-painter-at-work-out-of-doors-an-easel-a-painting-half-done): `easel`
 - [a palace's or a fort's gate barred from inside, whole or battered](part.md#a-palaces-or-a-forts-gate-barred-from-inside-whole-or-battered): `barredGate`
 - [a panel, a window, a tray, a canopy, a lamp, a seat or handlebars for a vehicle of my own](part.md#a-panel-a-window-a-tray-a-canopy-a-lamp-a-seat-or-handlebars-for-a-vehicle-of-my-own): `tray`
-- [a parasol over a table or a stall](part.md#a-parasol-over-a-table-or-a-stall): `buildParasol`
+- [a parasol over a table or a stall, or a tent on four legs at a fair](part.md#a-parasol-over-a-table-or-a-stall-or-a-tent-on-four-legs-at-a-fair): `buildParasol`
 - [a part of a ship that the engine has not, written by myself](part.md#a-part-of-a-ship-that-the-engine-has-not-written-by-myself): `aboard`
 - [a part of my own, and a whole put together from parts](part.md#a-part-of-my-own-and-a-whole-put-together-from-parts): `definePart`
 - [a patch of rock, rubble or ash, or a few boulders, put down on any ground for as long as they are shown](part.md#a-patch-of-rock-rubble-or-ash-or-a-few-boulders-put-down-on-any-ground-for-as-long-as-they-are-shown): `layOnGround`

@@ -1960,6 +1960,16 @@ const { solids } = fallenRoof(into, { wide: 7, deep: 9, high: 2.4, gone: 0.4 });
 console.log(solids.length);
 ```
 
+## A feather flag or a beach flag before a shop, at a fair, by a club's table
+
+`featherFlag` of `geometry/props/feather-flag.js`. The tall narrow flag that stands before a shop, a fair or a students' club: a rod that bows over at its top, a cloth sewn on it all the way round the bow, and a flat foot of steel. Worker-safe.
+
+```js
+import { featherFlag } from 'roamwright/geometry/props/feather-flag.js';
+
+featherFlag(into, { high: 3.4, wide: 0.7, cloth: 0x4b2a63, figures: [{ shape: 'disc', wide: 0.34, at: [0.5, 0.3] }] });
+```
+
 ## A fiddle, a viol or the bow either is played with
 
 `fiddle` of `geometry/props/fiddle-parts.js`. What is played with a bow: a fiddle, its back and belly arched, its waist cut in for the bow, its neck, its strings; and the bow itself. Told of another length, waist or number of strings it is a viol, a child's fiddle or a rebec.
@@ -4064,7 +4074,7 @@ seat(into, { at: floor.at, ahead: 0.4, people: 2 });
 lamp(into, { at: front.at, pair: 0.9 });
 ```
 
-## A parasol over a table or a stall
+## A parasol over a table or a stall, or a tent on four legs at a fair
 
 `buildParasol` of `geometry/towns/parasol.js`. The large parasols that stand over tables and stalls: a pole in a weighted foot, ribs, and cloth in as many breadths that sinks between them, round or square, wide or small, with a hem or none, a vent at its top or none, open or folded up. Worker-safe.
 
@@ -4075,6 +4085,7 @@ import { buildParasol } from 'roamwright/geometry/towns/parasol.js';
 const faces = new CityFaces();
 buildParasol(faces, { x: 2, y: 0, z: 1, sides: 4, reach: 1.9 }); // square, over a table of a tea garden
 buildParasol(faces, { x: 6, y: 0, z: 1, sides: 8, reach: 1.2, colours: [[0.5, 0.06, 0.05], [0.8, 0.78, 0.7]], lean: 0.2 }); // a street seller's
+buildParasol(faces, { x: 12, y: 0, z: 1, sides: 4, reach: 2.1, legs: true, hem: 0.28, words: { text: 'TOMBOLA' } }); // a tent on four legs, put up for a day
 buildParasol(faces, { x: 9, y: 0, z: 1, sides: 6, reach: 1.5, open: 0 }); // folded up and tied
 ```
 
@@ -4483,7 +4494,7 @@ const round = basinArea({ points: roundOutline(0, 0, 4), y: 0, rise: 0.45, jets:
 // layGround({ areas: [round.area, long.area, deep.area], ... }), createBasinWater({ basins: [round, long, deep] })
 ```
 
-**Shown by:** [bilkent/square.js](../../examples/bilkent/square.js), [bilkent/things.js](../../examples/bilkent/things.js).
+**Shown by:** [bilkent/green/planting.js](../../examples/bilkent/green/planting.js), [bilkent/square.js](../../examples/bilkent/square.js).
 
 ## A pool, a basin or a fountain's trough in a court or a garden
 

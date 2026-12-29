@@ -609,12 +609,17 @@ export const around = {
     // purple banners on the upper wall, and two flags on bowed rods by the doors
     { thing: 'wallBanner', y: 5.1, wide: 0.9, long: 2.8, cloth: PURPLE, places: [[-1.45, -8.4, -Math.PI / 2 - 0.066]] },
     { thing: 'wallBanner', y: 3.1, wide: 0.55, long: 1.8, cloth: PURPLE, places: [-16.1, -20.5, -24.8, -29.3].map(z => [(z + 2.85) * -0.0662 - 1.86, z, -Math.PI / 2 - 0.066]) }, // prettier-ignore
+    { thing: 'featherFlag', flag: { cloth: 0x4b2a63 }, y: -0.7, places: [[-3.6, -50.6, 1.9]] },
+    { thing: 'featherFlag', flag: { cloth: 0x4b2a63 }, places: [[-3.4, 1.6, 2.4]] },
+    // what the cats are fed from, behind the trough
     {
-      thing: 'featherFlag',
-      flag: { cloth: 0x4b2a63 },
+      thing: 'bowl',
+      wide: 0.19,
+      high: 0.06,
+      color: 0x9da3a6,
       places: [
-        [-3.6, -50.6, 1.9],
-        [-3.4, 1.6, 2.4],
+        [0.95, 7.1, 0],
+        [1.2, 7.35, 1],
       ],
     },
     // lamps on the wall under the white roofs, at the glass doors and over the yard
