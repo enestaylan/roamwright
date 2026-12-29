@@ -11,7 +11,7 @@ export const SIZE = 900;
 /** The outline of the town of Galata, along its walls. */
 export const TOWN = [...WALL.line, ...SEA_WALL.line.slice(1, -1).reverse()];
 const hill = createGalataGround({ keeps: () => false }),
-  BEACH = { out: -12, in: 13, deep: -3.2 }, // metres from the water's edge, and its depth out there
+  BEACH = { out: -12, in: 13, deep: -3.2, drop: [-14, -90, 13] }, // metres from the water's edge, its depth out there, and how far beyond that the bed falls away
   // the colours in linear RGB
   FAR = {
     ...{ size: 6400, middle: [650, 400], cells: 320, under: 6 },
@@ -75,7 +75,8 @@ export function heightAt(x, z) {
     height = hill.heightAt(x, z) - 6 * sstep(424, 434, z) * (1 - sstep(520, 560, z)) * sstep(150, 186, x) * (1 - sstep(250, 270, x)); // the pier of today was not there
   if (height < 1.6) {
     const shore = shoreAt(x, z); // a beach where the quays of today are
-    return shore > BEACH.in ? height : lerp(BEACH.deep, 1.5, sstep(BEACH.out, BEACH.in, shore));
+    const [from, to, down] = BEACH.drop;
+    return shore > BEACH.in ? height : lerp(BEACH.deep, 1.5, sstep(BEACH.out, BEACH.in, shore)) - down * (1 - sstep(to, from, shore));
   }
   const out = fromWall(x, z) - WALL.thick / 2;
   if (out < from || out > from + wide || insidePolygon(TOWN, x, z)) return height;

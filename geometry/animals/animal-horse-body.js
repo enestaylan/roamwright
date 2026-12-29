@@ -21,6 +21,7 @@ import { WITHERS, horseBuild } from './horse-breeds.js';
 import { hangEyes } from './creature-eye.js';
 import { horsePlan } from './horse-anatomy.js';
 import { headFrame, headPlace, manePivots } from './horse-landmarks.js';
+import { cattlePack } from './cattle-pack.js';
 import { BONE, LEGS } from '../../motion/animals/quadruped-rig.js';
 import { atOnce } from '../../runtime/frames/in-steps.js';
 
@@ -206,7 +207,8 @@ function* horseWork(hex, { cloth, tack, build, detail, marked, kit = NO_ANIMAL_O
     grows: at => bonesAt(sculpted, at),
   });
   yield;
-  if (tack) tackUp(builder, { field, landmarks, build, cloth: C(cloth), detail, head });
+  if (build.packed) cattlePack(builder, field, detail, kit.camelPack);
+  else if (tack) tackUp(builder, { field, landmarks, build, cloth: C(cloth), detail, head });
   if (barding !== null && barding !== undefined) bard(builder, { field, landmarks, build, metal: C(barding), detail, head });
   yield;
   const parts = yield* withSkin(sculpted, hide.at, scale, builder.parts(true));

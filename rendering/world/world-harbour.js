@@ -101,7 +101,8 @@ function lightBoats({ worldGroup, camera, renderer, sky }, berths, told, chance)
  * @param {object} options.world What `createWorld` gives `build`.
  * @param {(x: number, z: number) => number} options.shoreAt Metres from the water's edge, less than 0 out on it.
  * @param {(x: number) => number} options.out A place on the open water at an `x`, metres to the south, from where a shore is looked for (`shoreLine`).
- * @param {[string, number, number, number][]} [options.moored=[]] `[ship, x, z, turn]` of each that lies by itself.
+ * @param {[string, number, number, number, 'ashore'?][]} [options.moored=[]] `[ship, x, z, turn]` of each that lies by itself; with `'ashore'` after it, drawn up on
+ *   the land there.
  * @param {ShipRow[]} [options.rows=[]]
  * @param {{ ship: string, line: number[][], speed: number, count?: number }[]} [options.courses=[]] Those under way: a closed line of `[x, z]`, metres a
  *   second, and how many follow it, spread along it.
@@ -149,7 +150,10 @@ export async function raiseShips({
       leans = (chance() < 0.5 ? -1 : 1) * (LEANS[0] + chance() * LEANS[1]);
     Object.assign(boat, { ashore: true, y: y + boat.draught * Math.cos(leans) - BEDDED, tip, roll: roll + leans });
   }
-  for (const [kind, x, z, turn] of moored) moor(kind, x, z, turn);
+  for (const [kind, x, z, turn, isAshore] of moored) {
+    const boat = moor(kind, x, z, turn);
+    if (isAshore) drawUp(boat);
+  }
   for (const row of rows) {
     const { ship, span, every, off, isNorth = false, away = 0.24, ashore = false } = row,
       line = shoreLine({ shoreAt, span, away: -off, out, isNorth, every });

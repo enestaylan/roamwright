@@ -19,7 +19,7 @@
  * @module
  */
 import { mulberry32, pickR } from '../../math/numbers/random.js';
-import { MARKET_GOODS } from '../props/market-kinds.js';
+import { MARKET_GOODS } from '../props/index.js';
 import { placesBeside } from './beside-line.js';
 
 /** Cloths of awnings, `[every other breadth, those between]`: undyed linen and wool, brown, and what the sun has left of madder and indigo. */

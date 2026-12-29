@@ -6,7 +6,7 @@ import { creatureHerd } from 'roamwright/rendering/animals/creature-herd-cast.js
 import { creatureMaterial } from 'roamwright/rendering/animals/creature-material.js';
 import { createHerdSkins } from 'roamwright/rendering/animals/crowd-herd.js';
 import { flyerIn } from 'roamwright/rendering/world/world-flyer.js';
-import { FLOCKS, HERDS, seed } from './place.js';
+import { FLOCKS, HERDS, seed, STRAYS } from './place.js';
 
 /** What the world's crowds draw its beasts with (`people.crowds`). */
 export const BEASTS = { herdMaterial: () => creatureMaterial(), herdSkins: createHerdSkins({ creatures: creatureHerd }) };
@@ -30,7 +30,12 @@ export function bringLife(world) {
         grazeHerd(random, { count, x, z, radius, size, spread: 0.14, roam: 2.5, body: [0.55, 0.25], room: [1, 2.8], young: 0.2 }),
         { tones, x, z, range: 260, kind: 'herd', beasts: crowds.herdSkins.herdLook(kind) },
       );
-    crowds.streetBeasts(people, random, { dog: 5, cat: 6 }, 0, 20, 200, 'world');
+    for (const {
+      about: [x, z],
+      reach,
+      ...beasts
+    } of STRAYS)
+      crowds.streetBeasts(people, random, beasts, x, z, reach, 'world');
   };
   return seconds => {
     for (const fly of birds) fly(seconds);

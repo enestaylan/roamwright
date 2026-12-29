@@ -92,7 +92,9 @@ export const squareTower = placedPart(
     high: [12, 1, 200, 'm'], // to its floor, behind the merlons
     thick: [1, 0.1, 20, 'm'],
     sunk: [2, 0, 60, 'm'],
-    courses: [null], // of `rampart`
+    courses: [null], // of `rampart`, as the two below
+    mended: [null],
+    joints: [null],
     slits: [3.4, 0, 100, 'm'],
     parapet: ['merlons'],
     roof: [0, 0, 100, 'm'], // how high its pointed roof is, 0 for none
@@ -103,7 +105,7 @@ export const squareTower = placedPart(
     solid: [true],
   },
   (into, own) => {
-    const { wide, high, thick, sunk, courses, slits, parapet, ruin, roof, wall, stuff, seed, at, bone } = own,
+    const { wide, high, thick, sunk, courses, mended, joints, slits, parapet, ruin, roof, wall, stuff, seed, at, bone } = own,
       deep = own.deep ?? wide,
       [x, z] = [(wide - thick) / 2, (deep - thick) / 2],
       line = [
@@ -113,7 +115,7 @@ export const squareTower = placedPart(
         [x, -z],
       ],
       merlons = { merlon: 1.1, crenel: 0.8, parapetThick: 0.42 };
-    rampart(into, { at, bone, seed, wall, stuff, line, closed: true, high, level: high, sunk, thick, courses, slits, parapet, ruin, ...merlons, solid: false }); // prettier-ignore
+    rampart(into, { at, bone, seed, wall, stuff, line, closed: true, high, level: high, sunk, thick, courses, mended, joints, slits, parapet, ruin, ...merlons, solid: false }); // prettier-ignore
     if (!ruin) inFrame(into, own, () => into[stuff].box(0, high - 0.35, 0, wide - thick, 0.3, deep - thick, stoneOf(into, wall)));
     if (roof) {
       const head = uprightJoint(own, [0, high + 1.75, 0]); // on the merlons
@@ -144,6 +146,8 @@ export const townWall = placedPart(
     towers: [[]], // rows of `WallTower`
     gates: [[]], // rows of `WallGate`
     courses: [null], // of brick, in the wall and its towers (`rampart`)
+    mended: [null], // the stone it was patched with, and `joints`, what grows out of it, both of `rampart`
+    joints: [null],
     slits: [9, 0, 200, 'm'],
     parapet: ['merlons'],
     ruin: [0, 0, 1],
@@ -156,7 +160,7 @@ export const townWall = placedPart(
     walked: [false],
   },
   (into, own) => {
-    const { line, high, thick, courses, slits, parapet, ruin, lost, wall, trim, roof, stuff, bone } = own,
+    const { line, high, thick, courses, mended, joints, slits, parapet, ruin, lost, wall, trim, roof, stuff, bone } = own,
       groundAt = groundUnder(into, own.at),
       chance = mulberry32(own.seed),
       same = () => ({ bone, seed: Math.floor(chance() * 1e6), wall, stuff }),
@@ -183,7 +187,7 @@ export const townWall = placedPart(
         to = gate ? gate.at - long / 2 : total;
       if (to - from > 0.5) {
         const piece = pieceOf(line, from, to),
-          told = { line: piece, high, thick, courses, slits, parapet, ruin, lost, solid: own.solid, walked: own.walked };
+          told = { line: piece, high, thick, courses, mended, joints, slits, parapet, ruin, lost, solid: own.solid, walked: own.walked };
         made.walk.push(...take(rampart(into, { at: own.at, ...same(), ...told })).walk);
       }
       if (gate) made.gates.push(raiseGate(gate, long));
@@ -227,8 +231,21 @@ export const townWall = placedPart(
         pointed = head === 'cone' ? rise : 0;
       if (form === 'square') {
         const { at: foot } = standing(at, out ?? wide * 0.22);
-        return take(squareTower(into, { at: foot, ...same(), wide, high: tall, courses, parapet, ruin, roof: pointed, roofColor: roof }))
-          .top;
+        return take(
+          squareTower(into, {
+            at: foot,
+            ...same(),
+            wide,
+            high: tall,
+            courses,
+            mended,
+            joints,
+            parapet,
+            ruin,
+            roof: pointed,
+            roofColor: roof,
+          }),
+        ).top;
       }
       if (form !== 'half' && form !== 'round') throw new Error(`A wall's tower is square, half or round, not "${form}"`);
       const { at: foot } = standing(at, out ?? (form === 'half' ? thick / 2 : 0)),

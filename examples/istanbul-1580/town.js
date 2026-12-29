@@ -11,7 +11,9 @@ import { domedHall } from 'roamwright/geometry/towns/domed-hall.js';
 import { gabledHall } from 'roamwright/geometry/towns/gabled-hall.js';
 import { greatTower } from 'roamwright/geometry/towns/great-tower.js';
 import { openGraves } from 'roamwright/geometry/towns/open-graves.js';
-import { standLandings } from 'roamwright/geometry/towns/landing-plan.js';
+import { standLandings, standPlanks } from 'roamwright/geometry/towns/landing-plan.js';
+import { standOpenFires } from 'roamwright/geometry/towns/open-fires.js';
+import { standPoleLanterns } from 'roamwright/geometry/towns/pole-lanterns.js';
 import { standYards } from 'roamwright/geometry/towns/back-yards.js';
 import { nearestOnRoads } from 'roamwright/geometry/towns/home-rows.js';
 import { strewGround } from 'roamwright/geometry/towns/strewn-ground.js';
@@ -26,6 +28,8 @@ import { TOWER } from '../galata-ground/tower.js';
 import { outsideWall } from './ground.js';
 import {
   DITCH,
+  FALLEN,
+  FIRES,
   FOUNTAINS,
   GATEHOUSE,
   GATES,
@@ -40,8 +44,8 @@ import {
   TRODDEN,
   WALL,
 } from './place.js';
-import { AT_THE_DOORS, fromTower, LANTERNS, PLOTS, STANDING_ABOUT, YARDS } from './plots.js';
-import { CAUSEWAYS, EDGE, LOTS, QUAY, QUAY_ROAD, STAGES, STRAND } from './quay.js';
+import { AT_THE_DOORS, AT_WALLS, fromTower, ON_POLES, PLOTS, STALLS, STANDING_ABOUT, YARDS } from './plots.js';
+import { BERTHS, CAUSEWAYS, EDGE, LOTS, QUAY, QUAY_ROAD, STAGES, STRAND } from './quay.js';
 
 const CELL = 70, // metres of the town drawn or left out together
   NEAR = 125, // metres from the tower within which one can walk: houses are whole there, and plain beyond
@@ -56,7 +60,13 @@ const CELL = 70, // metres of the town drawn or left out together
     dressed: [0x9a8f7b, 0x8c8270, 0xa89a80], // as old as the wall
   },
   // two of three have timber floors over stone, the others are the stone houses of the Genoese; brick lies in the rubble of most
+  // what two centuries have done to the walls: patches of another stone, and what roots in the joints
+  AGED = {
+    mended: { color: 0xbcae94, share: 0.2 },
+    joints: { grows: ['shieldFern', 'trailer', 'bunchGrass', 'rockDaisy'], every: 14, size: 0.55 },
+  },
   HOUSES = {
+    share: { stone: 0.22, coated: 0.62, plaster: 0.45 },
     colours: COLOURS,
     courses: [null, null, { from: 1, every: 1.05, high: 0.26 }, { from: 1.2, every: 1.7, high: 0.2 }, { from: 2.3, every: 3.1, high: 0.3 }],
   };
@@ -98,8 +108,8 @@ const yardOf = (chance, { x, z }) => ({
  * Builds it all into the world, with what stops a walker.
  *
  * @param {object} world What `createWorld` gives `build`.
- * @returns {{ flues: number[][], garden: object, trees: { x: number, z: number, size: number }[] }} The mouths of the chimneys, `[x, y, z]`; what grows in the
- *   yards (`createWorldGarden`), and where a tree stands in one.
+ * @returns {{ flues: number[][], garden: object, trees: { x: number, z: number, size: number }[], fires: object[] }} The mouths of the chimneys, `[x, y, z]`; what grows in the
+ *   yards (`createWorldGarden`), where a tree stands in one, and the sites of what burns in the open.
  */
 export function raiseTown(world) {
   const houses = createHouseKit({ shapes: createUnitShapes() }),
@@ -124,12 +134,12 @@ export function raiseTown(world) {
     if (gates.every(gate => Math.abs(gate.at - at) > 10))
       towers.push({ at, wide: 7.5, high: WALL.high + 3, ...(k % 3 === 1 ? { form: 'half', roof: 'cone', rise: 6 } : { form: 'square' }) });
   stand(
-    townWall(siteAt(0, 0), { line: WALL.line, high: WALL.high, thick: WALL.thick, wall: WALL.stone, courses: { from: 2.6, every: 2.9 }, gates, towers, roof: 0x5f666b, seed }), // prettier-ignore
+    townWall(siteAt(0, 0), { line: WALL.line, high: WALL.high, thick: WALL.thick, wall: WALL.stone, courses: { from: 2.6, every: 2.9, whole: 0.5, stone: 0x94705c }, ...AGED, gates, towers, roof: 0x5f666b, seed }), // prettier-ignore
   );
 
   stand(
     townWall(siteAt(0, 380), {
-      ...{ ...SEA_WALL, wall: WALL.stone, courses: { from: 2.2, every: 2.6 }, seed: seed + 1 },
+      ...{ ...SEA_WALL, wall: WALL.stone, courses: { from: 2.2, every: 2.6, whole: 0.35, stone: 0x94705c }, ...AGED, seed: seed + 1 },
       gates: SEA_WALL.gates.map(point => ({ at: nearestOnLine(SEA_WALL.line, ...point).along, wide: 3, high: 3.8, over: 1.6, ajar: 1.3 })),
       towers: Array.from({ length: 15 }, (_, i) => ({ at: 60 + i * 62, wide: 6.5, high: SEA_WALL.high + 2.4, form: 'square' })),
     }),
@@ -163,9 +173,10 @@ export function raiseTown(world) {
   strewGround(siteAt, {
     ...TRODDEN,
     groundAt: ground,
-    but: (x, z) => fromTower(x, z) < 10 || nearestOnRoads(SQUARES, x, z).away < 1.8,
+    but: (x, z) => fromTower(x, z) < 10 || nearestOnRoads([...SQUARES, ...TRACKS], x, z).away < 2.6,
     seed: seed + 4,
   });
+  strewGround(siteAt, { litter: FALLEN, groundAt: ground, seed: seed + 8 });
   const isPaved = (x, z) => outsideWall(x, z) < 2 || nearestOnRoads([...CAUSEWAYS, QUAY_ROAD], x, z).away < 1.7;
   strewGround(siteAt, {
     ...SHORE,
@@ -203,9 +214,10 @@ export function raiseTown(world) {
     ...words
   } of FOUNTAINS)
     stand(wallFountain(siteAt(x, z), { at: new Matrix4().makeRotationY(turn).setPosition(x, ground(x, z), z), seed, ...words }));
-  standDoorLanterns(LANTERNS, siteAt, { groundAt: ground });
+  standDoorLanterns(AT_WALLS, siteAt, { groundAt: ground });
+  for (const { x, z } of standPoleLanterns(ON_POLES, siteAt, { groundAt: ground })) solids.push({ x, z, halfWide: 0.12, round: true });
   for (const { thing, x, z, yaw } of STRAND) standOnGround(siteAt(x, z), thing, { x, y: ground(x, z), z, yaw });
-  for (const { thing, x, z, yaw, words, wide, deep } of [...STANDING_ABOUT, ...AT_THE_DOORS]) {
+  for (const { thing, x, z, yaw, words, wide, deep } of [...STANDING_ABOUT, ...AT_THE_DOORS, ...STALLS.things]) {
     standOnGround(siteAt(x, z), thing, { x, y: ground(x, z), z, yaw, ...words });
     solids.push({ x, z, halfWide: wide / 2, halfDeep: deep / 2, turn: yaw });
   }
@@ -231,7 +243,10 @@ export function raiseTown(world) {
   solids.push(...standingGround({ solids: walls }).solids);
   garden.stand();
 
-  for (const stage of standLandings(STAGES, siteAt, { detail: 1, seed })) stand(stage);
+  for (const stage of standLandings(STAGES, siteAt, { detail: 1, covered: 0.4, seed })) stand(stage);
+  standPlanks(BERTHS.planks, siteAt);
+
+  const fires = standOpenFires(FIRES, siteAt, { groundAt: ground });
 
   const drawn = createHouseKitMeshes({ materials: world.stuffs.materials });
   for (const kit of kits.values()) drawn.kitStatic(kit, world.worldGroup);
@@ -241,5 +256,5 @@ export function raiseTown(world) {
       round ? { x, z, r: halfWide } : { x, z, hx: halfWide, hz: halfDeep, rot: turn },
     ),
   );
-  return { flues, garden, trees };
+  return { flues, garden, trees, fires };
 }

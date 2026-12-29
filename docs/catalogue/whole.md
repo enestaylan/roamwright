@@ -376,6 +376,7 @@ const into = houses.site(houses.kitNew(), { seed: 4 });
 cargoLot(into, { of: 'casks', wide: 3, deep: 2 }); // for a ship that waits
 cargoLot(into, { aside: 5, of: 'sacks', wide: 1.4, deep: 1, high: 3 }); // corn, three deep
 cargoLot(into, { aside: 9, of: 'jars', wide: 2, deep: 2, high: 1, full: 0.5 }); // half of them sold
+cargoLot(into, { aside: 13, of: 'casks', wide: 3, deep: 2, covered: true }); // under a sail, against the rain
 ```
 
 **Costs:** some 800 to 1,700 triangles a square metre, by what lies there; casks with `detail: 1` a fifth **Shown by:** [istanbul-1580/town.js](../../examples/istanbul-1580/town.js).
@@ -1324,7 +1325,7 @@ statureOf({ kind: 'heron', h: 1.2 }, createCastKinds()).height; // 1.14
 
 ## Landing stages along a town's shore, and porters between them and the gates
 
-`planLandings` of `geometry/towns/landing-plan.js`. Where the landing stages of a town stand along its shore, and where people are at work about them, as numbers alone: each runs straight out from the water's edge wherever that lies, its planks above the water and the ground. `standLandings` builds them (`landingStage`). Worker-safe.
+`planLandings` of `geometry/towns/landing-plan.js`. Where the landing stages of a town stand along its shore, which vessel lies alongside to be unloaded, and where people are at work about them, as numbers alone: each runs straight out from the water's edge wherever that lies, its planks above the water and the ground. `standLandings` builds them (`landingStage`), and the planks to the vessels. Worker-safe.
 
 ```js
 import { aboutLandings, planLandings } from 'roamwright/geometry/towns/landing-plan.js';

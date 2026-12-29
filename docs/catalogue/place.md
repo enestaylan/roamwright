@@ -259,6 +259,20 @@ standHouses({ houses, quarter, town }, { x: 120, y: 4, z: -30 }, [
 
 **Gives back:** Their specs.
 
+## A fire under a pot by a shore or a camp, a brazier at a gate, with its flames, smoke and light
+
+`planOpenFires` of `geometry/towns/open-fires.js`. Fires in the open: a pot of pitch or of soup over burning logs, a brazier that a watch warms its hands at. Each is stood as one of the engine's things, and gives the sites of its flames and its smoke for `createSiteEffects`; by night its light lies about it as a lamp's does. Worker-safe.
+
+```js
+import { planOpenFires, standOpenFires } from 'roamwright/geometry/towns/open-fires.js';
+
+const fires = [{ thing: 'cookfire', x: 4, z: 9, smoke: 1.4 }, { thing: 'brazier', x: -6, z: 2 }];
+const lamps = planOpenFires(fires); // rows for `createWorld({ lamps: { list } })`
+// in the world's `build`: effects.sites.push(...standOpenFires(fires, siteAt, { groundAt }));
+```
+
+**Gives back:** `x`, `z`, `up`, `reach`. **Costs:** some six flames and a wisp of smoke at a time for each that is near **Shown by:** [istanbul-1580/plots.js](../../examples/istanbul-1580/plots.js), [istanbul-1580/town.js](../../examples/istanbul-1580/town.js).
+
 ## A gate, a row of columns or another piece of building inside a room
 
 `raiseInRoom` of `geometry/towns/room-houses.js`. Raises a kind of house, or any piece of building told as one, in a room: a gate over a throne, a row of columns with gilt feet, a shaft with its ladder. The parts are those of houses, temples and palaces (docs/make-a-house.md); what is written into the room is what `furnish` writes for a thing: its shapes, and what stops whoever walks there. Worker-safe.
@@ -477,6 +491,23 @@ tieredHall(room, { kind: 'auditorium', wide: 14, rows: 12, radius: 14, stage: { 
 ```
 
 **Gives back:** In the room's own metres: the floor's height, the seats, where whoever speaks stands, the stage's and `back`, how far behind the first row's front the last one ends.
+
+## A market place with stalls, sellers and buyers, or goods laid out on the ground
+
+`planMarket` of `geometry/towns/market-rows.js`. A market place of old as rows of data: stalls under awnings of undyed and faded cloth, a few who have nothing but a cloth on the ground, what each sells, who sells and who looks at it. Give the lines they stand along; the rest comes of a seed. Worker-safe.
+
+```js
+import { planMarket } from 'roamwright/geometry/towns/market-rows.js';
+
+const { things, sellers, buyers } = planMarket({
+  lines: [{ line: [[0, 0], [30, 0]], every: 4 }, { line: [[30, 9], [0, 9]], every: 4 }],
+  goods: ['fruit', 'fish', 'cloth'],
+  sellers: ['greek', 'armenian'], // looks of the world's people
+});
+// `things` for `standOnGround`, `sellers` and `buyers` for `createWorld({ people: { list } })`
+```
+
+**Gives back:** `things`, `sellers`, `buyers`. **Costs:** some 3,000 triangles a stall with its goods **Shown by:** [istanbul-1580/plots.js](../../examples/istanbul-1580/plots.js).
 
 ## A net of streets, with its crossings and building plots
 
@@ -1989,6 +2020,20 @@ lanes(12, -40); // null in a lane; else the bearing a house there faces, to the 
 
 **Gives back:** The turn of a door there, onto the first family's nearest; null in any of the lanes.
 
+## Lanterns on poles along a quay, on a landing stage or round a market place
+
+`planPoleLanterns` of `geometry/towns/pole-lanterns.js`. Lanterns on poles, where no wall is near to hang one on: along a quay, at the end of a landing stage, round a market. They are planned as the rows that `createWorld`'s `lamps` take, and stood as the engine's `poleLantern` under each light. Worker-safe.
+
+```js
+import { planPoleLanterns, standPoleLanterns } from 'roamwright/geometry/towns/pole-lanterns.js';
+
+const lanterns = planPoleLanterns({ line: [[0, 0], [80, 0]], every: 20, back: 2, points: [[40, 12, Math.PI]] });
+// the light: createWorld({ lamps: { list: lanterns, posts: false } }); and what it hangs on, in the world's `build`:
+// standPoleLanterns(lanterns, siteAt, { groundAt });
+```
+
+**Gives back:** Where each flame is, `up` over the ground, and the way its arm reaches. **Costs:** some 200 triangles a lantern **Shown by:** [istanbul-1580/plots.js](../../examples/istanbul-1580/plots.js), [istanbul-1580/quay.js](../../examples/istanbul-1580/quay.js).
+
 ## Long shadows of towers over a city seen from the air
 
 `createCitySunShade` of `rendering/towns/city-sun-shade.js`. The shadows of a whole town of houses, for whoever looks at it from a roof or from the air: every house as a bare body in one picture from the sun, drawn anew only when the sun has moved on. The world's own shadow stays as it is and is the sharper one near the visitor.
@@ -2007,7 +2052,7 @@ shade.update(sky.env.lightDir); // once a frame, before the picture
 
 ## Loose stones and bushes on a slope, a pasture or waste ground
 
-`strewGround` of `geometry/towns/strewn-ground.js`. What lies and grows wild on open ground about a town, a farm or a ruin: loose stones, many small and few large, and brush by the patch. The ways across it and whatever else is told stay free. Worker-safe.
+`strewGround` of `geometry/towns/strewn-ground.js`. What lies and grows wild on open ground about a town, a farm or a ruin: loose stones, many small and few large, brush by the patch, and what people have let fall there: straw, a sherd, a chip of wood. The ways across it and whatever else is told stay free. Worker-safe.
 
 ```js
 import { createHouseKit, createUnitShapes } from 'roamwright';
@@ -2018,6 +2063,7 @@ const kit = houses.kitNew();
 strewGround(() => houses.site(kit, { seed: 2 }), {
   groundAt: (x, z) => x / 20,
   stones: { count: 40, size: [0.2, 1.4], area: [-40, -40, 40, 40] },
+  litter: [{ thing: 'straw', count: 12, area: [-6, -6, 6, 6], words: { wide: 1.4 } }],
   brush: [{ at: [10, 5], wide: 20, deep: 12, grows: ['bramble', 'thistle'], count: 30, size: 0.8 }], // on a site that has `plant`
   but: (x, z) => Math.abs(z) < 3, // the road
 });

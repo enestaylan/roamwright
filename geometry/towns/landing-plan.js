@@ -33,8 +33,8 @@ const EITHER_SIDE = 9, // metres along the shore by which the way it runs is tol
   FILE = { inland: 9, aside: 0.55, out: 0.55 }; // metres a file of porters goes on past its gate, keeps to its side of the way, and how far out on the stage it turns
 
 /**
- * One that stands, with the words of `landingStage` it was given, and `berth`, the vessel that lies alongside: `{ ship, side }`, a kind's name and 1 for the stage's
- * right as one looks out along it, -1 for its left.
+ * One that stands, with the words of `landingStage` it was given, and `berth`, the vessel that lies alongside: `{ ship, side }`, a kind's name and 1 for the side its
+ * `aside` runs to (its left as one looks out along it), -1 for the other.
  * @typedef {{ x: number, y: number, z: number, turn: number, long: number, wide: number }} Landing `x`, `y`, `z` the middle of its shore end on the
  *   planks, `turn` the way it runs out, radians from +z.
  */

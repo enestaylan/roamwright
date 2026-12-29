@@ -31,7 +31,6 @@ test('stalls stand along the lines, sellers behind them and buyers before', () =
 test('every trade can be built, some lay their goods on the ground, and what nobody sells is refused', () => {
   for (const of of Object.keys(MARKET_GOODS)) {
     const triangles = built(planMarket({ lines: [{ line: [[0, 0], [4, 0]], every: 4 }], goods: [of], laid: 0 }).things); // prettier-ignore
-    console.log(of, triangles);
     assert.ok(triangles > 400 && triangles < 16000, `${of}: ${triangles} triangles`);
   }
   const onCloths = planMarket({ lines, goods: ['fruit', 'pots', 'greens'], laid: 1 });

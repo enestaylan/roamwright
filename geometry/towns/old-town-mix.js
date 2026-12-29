@@ -26,6 +26,7 @@ export const OLD_TOWN_MIX = Object.freeze({
     arched: 0.6, // and windows under arches
     second: 0.3, // of those that lean out, how many have two floors that do
     plaster: 0.25, // walls of plaster on them
+    coated: 0, // of all, how many have plaster on the stone below too, over a foot of bare rubble
     boards: 0.7, // of those without, boards that lie; the others stand upright
     bay: 0.4, // a window that stands out of the floor
     hipped: 0.7, // a roof that falls to all four sides
@@ -34,6 +35,7 @@ export const OLD_TOWN_MIX = Object.freeze({
     litAbove: 0.7,
     lattice: 0.7, // windows behind a lattice
   }),
+  foot: Object.freeze([0.5, 1.2]), // how high that foot is
   leans: Object.freeze([0.5, 1]), // how far a floor stands out
   eaves: Object.freeze([0.6, 1]),
   patched: 0.14, // of its tiles, renewed, at the most
@@ -77,6 +79,7 @@ export function mixedTownHouse(chance, { bays = true, dye = chance, ...own } = {
       courses: pickR(chance, told.courses),
       leaf: pickR(dye, colours.doors),
       wood: pickR(dye, colours.timber),
+      ...(dye() < share.coated && { courses: null, coat: { from: within(dye, told.foot), color: pickR(dye, colours.plaster) } }),
     },
     roof = { roof: pickR(chance, colours.tiles), patched: chance() * told.patched, moss: within(chance, told.moss) };
   if (isStone)

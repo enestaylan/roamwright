@@ -119,15 +119,16 @@ dug.build(new CityFaces());
 dug.solids.length; // the walls and the rails on them
 ```
 
-## A basket, a jug or a porter's load for somebody of a crowd in another time
+## A basket, a jug, a mallet, a water seller's skin or a porter's load for somebody of a crowd in another time
 
-`carriedNumbers` of `geometry/people/carried-of-old.js`. What people carried before there were bags from shops: a basket or a jug in the left hand, a corded load on a porter's back. Each takes other numbers, so that a basket is a fisher's creel or a flower girl's, and a load a pedlar's pack or a hay carrier's bale. They are named among a person's things as those of today (carried-today.js) and dressed people have them by a row (rendering/world/dressed-people.js).
+`carriedNumbers` of `geometry/people/carried-of-old.js`. What people carried before there were bags from shops: a basket or a jug in the left hand, a mallet in the right, a load on a porter's back: a corded bale, a cask, a sack or a skin of water. Each takes other numbers, so that a basket is a fisher's creel or a flower girl's, and a load a pedlar's pack or a hay carrier's bale. They are named among a person's things as those of today (carried-today.js) and dressed people have them by a row (rendering/world/dressed-people.js).
 
 ```js
 import { carriedNumbers } from 'roamwright/geometry/people/carried-of-old.js';
 import { carriedToday } from 'roamwright/geometry/people/carried-today.js';
 
 const has = [['back load', 0x8a7a5e, { wide: 0.34, high: 0.8 }], ['hand basket', 0x9a7d4e]];
+const sellsWater = [['back load', 0x3a2618, { of: 'skin', high: 0.7 }]];
 carriedToday(has, 0.2); // parts for `crowdArrays`
 carriedNumbers('jug', { high: 0.4 }); // all of a taller one
 ```
@@ -572,7 +573,7 @@ bandRound(into, points, { down: 0.6, wide: 0.012, thick: 0.002, colour: { color:
 
 ## A bracket on a wall, a lantern, a fire basket, a wick, a glowing globe, a ring of gas jets, or a flame that stands still, for a lamp of my own
 
-`bracket` of `geometry/props/light-parts.js`. What lamps and lanterns are put together from: a bracket on a wall, a lantern's body, a basket for a fire and a wick; a globe that glows with no fire in it, and a ring of jets. Splayed legs, chains, coals and torches are in `fire-parts.js`; bowls, shafts and cups are `vessel` (vessel-parts.js). What burns gives back the joint `flame`, where its fire is: `lamp` (geometry/rooms/room-flames.js) lights a room from there, and any other fire or light can stand on it.
+`bracket` of `geometry/props/light-parts.js`. What lamps and lanterns are put together from: a bracket on a wall, a post with an arm, a lantern's body, a basket for a fire and a wick; a globe that glows with no fire in it, and a ring of jets. Splayed legs, chains, coals and torches are in `fire-parts.js`; bowls, shafts and cups are `vessel` (vessel-parts.js). What burns gives back the joint `flame`, where its fire is: `lamp` (geometry/rooms/room-flames.js) lights a room from there, and any other fire or light can stand on it.
 
 ```js
 import { GeometryBuilder } from 'roamwright';
@@ -8668,6 +8669,19 @@ palms.at(2.5, 1); // two and a half seconds after it struck
 ```
 
 **Gives back:** `at` sets them `run` seconds after the strike (before it, less than 0), waving with `wind`, 0 to 1. They go down towards +z of the group.
+
+## People at work with their hands: hammering at a boat, mending a net, stirring a pot
+
+`tellTrades` of `motion/people/trade-movements.js`. What people do at their work with their hands, kneeling, sitting on the ground or standing: a caulker who drives oakum into a seam, a fisherman who mends his net, one who stirs a pot. A world tells of them once, and then any row of its people `does` them by name.
+
+```js
+import { tellTrades } from 'roamwright/motion/people/trade-movements.js';
+
+tellTrades(); // before `createWorld`
+// people: { list: [{ x: 4, z: 2, rot: 1.6, does: 'caulk' }, { x: 9, z: 2, does: 'mend' }] }
+```
+
+**Shown by:** [istanbul-1580/world.js](../../examples/istanbul-1580/world.js).
 
 ## People round a fire who talk with one another, without a crowd or a film
 

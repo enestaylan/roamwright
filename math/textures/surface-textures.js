@@ -172,6 +172,56 @@ export function createSurfaceTextures({ noise: { tfbm, tnoise }, hash2 }) {
     };
   }
 
+  // Rubble in rough courses: stones as they came, only turned to their flattest side, in rows that waver, some rows of small ones, chips of
+  // stone and tile pressed into the wide joints. courses: rows to the tile; perCourse: stones in a row, about; joint: the mortar's half-width in
+  // tile units; mortar: how bright it is, 0 to 255; waver: how far a row strays from the level, in tile units.
+  function coursedRubble({ seed = 733, courses = 9, perCourse = 6, joint: JOINT = 0.006, mortar: MORTAR = 128, waver = 0.03 } = {}) {
+    const random = mulberry32(seed),
+      heights = Array.from({ length: courses }, () => 0.55 + random() * 0.9),
+      whole = heights.reduce((sum, height) => sum + height, 0),
+      rows = [];
+    let stacked = 0;
+    for (const height of heights) {
+      const count = Math.max(2, Math.round((perCourse * (0.75 + random() * 0.5) * (whole / courses)) / height)),
+        first = random();
+      rows.push({ from: stacked / whole, high: height / whole, cuts: Array.from({ length: count }, (_, i) => (first + (i + (random() - 0.5) * 0.55) / count) % 1).sort((a, b) => a - b) }); // prettier-ignore
+      stacked += height;
+    }
+    return (u, v, out) => {
+      const wavedV = (v + (tfbm(u, v, 4, 3, 191) - 0.5) * waver * 2 + (tfbm(u, v, 17, 2, 192) - 0.5) * 0.018 + 1) % 1,
+        wavedU = (u + (tfbm(u, v, 9, 3, 193) - 0.5) * 0.05 + 1) % 1,
+        index = Math.max(
+          0,
+          rows.findLastIndex(({ from }) => wavedV >= from),
+        ),
+        { from, high, cuts } = rows[index],
+        after = cuts.findIndex(cut => wavedU < cut),
+        next = after < 0 ? 0 : after,
+        start = cuts[(next + cuts.length - 1) % cuts.length],
+        wide = (cuts[next] - start + 1) % 1 || 1,
+        across = ((wavedU - start + 1) % 1) / wide,
+        up = (wavedV - from) / high,
+        own = hash2(index, next, 194),
+        // the corners of a stone are knocked off: near two joints at once it ends sooner
+        aside = Math.min(across, 1 - across) * wide,
+        level = Math.min(up, 1 - up) * high,
+        away = Math.min(aside, level, (aside + level) * 0.62),
+        joint = JOINT * (0.5 + 1.4 * tfbm(u, v, 11, 2, 195)),
+        inStone = sstep(joint, joint + 0.005, away),
+        rim = sstep(joint, joint + 0.02, away),
+        grain = tfbm(u, v, 24, 3, 196),
+        pit = sstep(0.62, 0.8, tfbm(u, v, 38, 2, 197)),
+        chip = sstep(0.68, 0.74, tfbm(u, v, 46, 2, 198)) * 34,
+        stone = (146 + 64 * grain) * (0.74 + 0.42 * own) * (0.7 + 0.3 * Math.sqrt(rim)) * (1 - 0.16 * pit),
+        mortar = MORTAR + 30 * tfbm(u, v, 15, 3, 199) - chip,
+        brightness = mortar + (stone - mortar) * inStone,
+        warm = (hash2(index + 5, next, 200) - 0.45) * 0.1 * inStone;
+      out[0] = clamp(brightness * (1 + warm), 0, 255);
+      out[1] = clamp(brightness * 0.985, 0, 255);
+      out[2] = clamp(brightness * (0.95 - warm), 0, 255);
+    };
+  }
+
   // Lime plaster: broad blotches and faint streaks down the wall.
   const plaster =
     ({ courseDepth = 20, trowelled = false } = {}) =>
@@ -372,7 +422,22 @@ export function createSurfaceTextures({ noise: { tfbm, tnoise }, hash2 }) {
       out[3] = 255 * tfbm(u, v, 5, 4, seed + 8);
     };
 
-  return { ashlar, rubble, plaster, roofTiles, rock, basalt, planks, foliage, groundGrain, roadGrit, brick, crackedIce, timberGrain };
+  return {
+    ashlar,
+    rubble,
+    coursedRubble,
+    plaster,
+    roofTiles,
+    rock,
+    basalt,
+    planks,
+    foliage,
+    groundGrain,
+    roadGrit,
+    brick,
+    crackedIce,
+    timberGrain,
+  };
 }
 
 // A fill's pixels, four bytes each, row by row from the fill's highest v down to its lowest. size: texels a side; make(): returns the fill(u, v, out, w); depth: for a block, its layers one after another, each

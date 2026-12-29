@@ -14,13 +14,13 @@ The lists behind [Make a world](../make-a-world.md): the fields of each row, the
 
 In `roads`.
 
-| Field           | Holds                             | What it is                                                                                  |
-| --------------- | --------------------------------- | ------------------------------------------------------------------------------------------- |
-| `line` (needed) | `[[x, z], ...]`, two or more      | its points in order, `[[x, z], ...]`, metres                                                |
-| `name`          | words                             | for the map and the search                                                                  |
-| `width`         | number                            | metres: 5 unless given                                                                      |
-| `surface`       | `earth`, `cobbles`, `fieldstones` | `earth` unless given                                                                        |
-| `riser`         | number                            | metres: it climbs in long low steps, each about so high; as smooth as the land unless given |
+| Field           | Holds                                     | What it is                                                                                  |
+| --------------- | ----------------------------------------- | ------------------------------------------------------------------------------------------- |
+| `line` (needed) | `[[x, z], ...]`, two or more              | its points in order, `[[x, z], ...]`, metres                                                |
+| `name`          | words                                     | for the map and the search                                                                  |
+| `width`         | number                                    | metres: 5 unless given                                                                      |
+| `surface`       | `earth`, `cobbles`, `fieldstones`, `ruts` | `earth` unless given; `ruts`, earth that carts have cut up                                  |
+| `riser`         | number                                    | metres: it climbs in long low steps, each about so high; as smooth as the land unless given |
 
 ### An area of the land
 
@@ -83,6 +83,7 @@ In `lamps`, or `lamps.list`.
 | `up`         | number | how high over the ground its flame is, metres; as high as the posts are unless told                |
 | `yaw`        | number | for one that hangs on a wall (`planDoorLanterns`): the way that looks, radians from +z towards +x, |
 | `out`        | number | and how far before it the flame is, metres                                                         |
+| `reach`      | number | metres its light goes, where that is not as far as the others'                                     |
 
 ### A place
 
@@ -103,21 +104,23 @@ In `places`.
 
 In `people`, or `people.list`.
 
-| Field        | Holds                                                        | What it is                                                                                         |
-| ------------ | ------------------------------------------------------------ | -------------------------------------------------------------------------------------------------- |
-| `x` (needed) | number                                                       | where they stand, metres                                                                           |
-| `z` (needed) | number                                                       | north is -z                                                                                        |
-| `name`       | words                                                        | what they are called: the search then finds them                                                   |
-| `rot`        | number                                                       | the way they face, radians: 0, as they are, faces +z                                               |
-| `does`       | `wait`, `talk`, `sell`, `buy`, `sit`, `ground`, `kneel`      | what they do where they stand: `wait` unless given; `ground` is to sit on it                       |
-| `walk`       | `[[x, z], ...]`                                              | the points they walk to and back from, `[[x, z], ...]`, stopping at each end                       |
-| `kind`       | `city`, `plain`, `camp`, `guard`, `mob`, `trooper`, `raider` | what people they are of, or one of your own by its name: `city` unless given                       |
-| `look`       | words                                                        | their clothes and cut of hair, by a name of the crowd's looks: as their people wear, else `walker` |
-| `skin`       | number                                                       | their skin's color, `0xrrggbb`                                                                     |
-| `hair`       | number                                                       | their hair's, never graying: they then go without a hood or a helmet                               |
-| `clothes`    | number                                                       | the main color of what they wear                                                                   |
-| `build`      | number                                                       | how broad, 1 for most                                                                              |
-| `size`       | number                                                       | how tall, 1 for most                                                                               |
+| Field        | Holds                                                        | What it is                                                                                                                         |
+| ------------ | ------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------- |
+| `x` (needed) | number                                                       | where they stand, metres                                                                                                           |
+| `z` (needed) | number                                                       | north is -z                                                                                                                        |
+| `name`       | words                                                        | what they are called: the search then finds them                                                                                   |
+| `rot`        | number                                                       | the way they face, radians: 0, as they are, faces +z                                                                               |
+| `does`       | `wait`, `talk`, `sell`, `buy`, `sit`, `ground`, `kneel`      | what they do where they stand: `wait` unless given; `ground` is to sit on it; or a `movement` the world has told of (`tellTrades`) |
+| `walk`       | `[[x, z], ...]`                                              | the points they walk to and back from, `[[x, z], ...]`, stopping at each end                                                       |
+| `round`      | boolean                                                      | they go on from the last to where they began, rather than back the same way                                                        |
+| `phase`      | number                                                       | how far on they are in that when the world opens, 0 to 1: so several keep a file; by chance unless given                           |
+| `kind`       | `city`, `plain`, `camp`, `guard`, `mob`, `trooper`, `raider` | what people they are of, or one of your own by its name: `city` unless given                                                       |
+| `look`       | words                                                        | their clothes and cut of hair, by a name of the crowd's looks: as their people wear, else `walker`                                 |
+| `skin`       | number                                                       | their skin's color, `0xrrggbb`                                                                                                     |
+| `hair`       | number                                                       | their hair's, never graying: they then go without a hood or a helmet                                                               |
+| `clothes`    | number                                                       | the main color of what they wear                                                                                                   |
+| `build`      | number                                                       | how broad, 1 for most                                                                                                              |
+| `size`       | number                                                       | how tall, 1 for most                                                                                                               |
 
 ## Names to choose from
 

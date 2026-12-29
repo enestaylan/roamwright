@@ -89,7 +89,10 @@ const laidOut = (title, things, count, cloth) => ({
   },
 });
 
-/** @type {Object<string, { title: string, usual?: object, recipe: object, bars?: boolean }>} */
+/**
+ * What has a name of its own there: goods laid out on the ground by somebody without a stall, and where whoever lets goods in or out takes the toll.
+ * @type {Object<string, { title: string, usual?: object, recipe: object, bars?: boolean }>}
+ */
 export const MARKET = {
   laidFruit: laidOut('Fruit on a cloth on the ground', [POMEGRANATES, LEMONS, FIGS], 5, 0x8d7d5e),
   laidPots: laidOut('Pots on a cloth on the ground', [STREET.jar, VESSELS.jug, VESSELS.bowl], 9, 0x7c7058),

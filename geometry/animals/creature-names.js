@@ -35,7 +35,7 @@ export const CREATURE_NAMES = Object.freeze({
     'bear',
   ],
   hoofed: [
-    ...['horse', 'fineHorse', 'draughtHorse', 'mule', 'ass'],
+    ...['horse', 'fineHorse', 'draughtHorse', 'mule', 'pack mule', 'ass'],
     ...['cow', 'ox', 'sheep', 'goat', 'reindeer', 'bison', 'camel', 'pack camel'],
   ],
   bird: ['raven', 'crow', 'gull', 'vulture', 'condor', 'pigeon', 'starling', 'hen', 'sparrow', 'duck', 'goose', 'hawk', 'stork', 'owl'],
