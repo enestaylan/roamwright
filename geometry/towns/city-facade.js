@@ -11,12 +11,13 @@ import { ROOM, SIDE, SURFACE } from '../builder/city-surface.js';
 
 import { hangOnBlank, hangOnFront } from './city-wall-things.js';
 import { wallFoot } from './city-footing.js';
+import { CURTAIN_DARK, farCurtain, farFront } from './city-far-front.js';
 import { LEVEL, addPane, buildWindow } from './city-window.js';
 import { windowsInWall } from './city-facade-windows.js';
 import { pierceWall, roomAt, useTrim, useWall } from './city-walling.js';
 
 /** How high each way of ending a wall is, metres: what stands over the last storey's ceiling. */
-export const CROWN_HEIGHT = Object.freeze({ heavy: 1.25, plain: 0.8, coping: 1.05, cap: 0.7 });
+export const CROWN_HEIGHT = Object.freeze({ heavy: 1.25, plain: 0.8, coping: 1.05, cap: 0.7, flush: 0 });
 const BACKING = 0.16; // metres behind the panes, a dark wall that closes the hair's breadth between faces
 const DARK = [0.03, 0.03, 0.032];
 
@@ -79,10 +80,10 @@ function piersAndWindows(work, wall, plan) {
       holes.push({ u0: middle - wide / 2, u1: middle + wide / 2, v0: floors[k] + storey - 0.45 - high, v1: floors[k] + storey - 0.45 });
     }
     useWall(work);
-    if (level !== LEVEL.far) pierceWall(walls, [0, wall.length], [floors[k], floors[k + 1]], holes, dress.wear);
+    pierceWall(walls, [0, wall.length], [floors[k], floors[k + 1]], holes, dress.wear);
     holes.forEach((hole, bay) => {
       buildWindow(work, hole, roomAt(work, wall, plan, k, bay), { pick: 0.2 + bay * 0.01, sill: brick });
-      if (brick || level === LEVEL.far || k === 0) return;
+      if (brick || k === 0) return;
       useTrim(work);
       walls.slab(
         [hole.u0 + 0.05, hole.u1 - 0.05],
@@ -111,23 +112,19 @@ function bandsOfGlass(work, wall, plan) {
   for (let k = 0; k + 1 < floors.length; k++) {
     const v0 = floors[k] + (storey - high) * 0.66,
       v1 = v0 + high;
-    if (level !== LEVEL.far) {
-      useWall(work);
-      pierceWall(walls, [0, wall.length], [floors[k], floors[k + 1]], [{ u0: end, u1: right, v0, v1 }], dress.wear * 0.7);
-      walls.shade = 0.7;
-      walls.recess([end, right], [v0, v1], [-deep - 0.04, 0]);
-      walls.shade = 1;
-      useTrim(work);
-      walls.slab([end - 0.05, right + 0.05], [v0 - 0.07, v0], [-deep, 0.05], SIDE.front + SIDE.top + SIDE.bottom);
-    }
-    const every = 4,
-      out = level === LEVEL.far ? 0.03 : -deep;
+    useWall(work);
+    pierceWall(walls, [0, wall.length], [floors[k], floors[k + 1]], [{ u0: end, u1: right, v0, v1 }], dress.wear * 0.7);
+    walls.shade = 0.7;
+    walls.recess([end, right], [v0, v1], [-deep - 0.04, 0]);
+    walls.shade = 1;
+    useTrim(work);
+    walls.slab([end - 0.05, right + 0.05], [v0 - 0.07, v0], [-deep, 0.05], SIDE.front + SIDE.top + SIDE.bottom);
+    const every = 4;
     for (let bay = 0; bay < bays.length - 1; bay += every) {
       const to = Math.min(bays.length - 1, bay + every),
         room = { ...roomAt(work, wall, plan, k, bay), kind: ROOM.office, width: plan.bay * every };
-      addPane(glass, [bays[bay], bays[to]], [v0, v1], out, room);
+      addPane(glass, [bays[bay], bays[to]], [v0, v1], -deep, room);
     }
-    if (level === LEVEL.far) continue;
     walls.use(dress.frame.surface, dress.frame.colour, dress.wear * 0.6, dress.seed);
     const sides = level === LEVEL.near ? SIDE.front + SIDE.left + SIDE.right : SIDE.front;
     for (const u of bays) walls.slab([u - 0.035, u + 0.035], [v0, v1], [-deep, -deep + 0.07], sides);
@@ -146,10 +143,10 @@ function glassAllOver(work, wall, plan) {
       width: plan.bay * 2,
       height: storey,
       seed: dress.seed,
-      colour: dress.wall.colour.map(n => n * 0.45),
+      colour: dress.wall.colour.map(n => n * CURTAIN_DARK),
     };
+  if (level === LEVEL.far) return farCurtain(work, wall, plan);
   addPane(glass, [0, wall.length], [foot, crown], 0, room);
-  if (level === LEVEL.far) return;
   const near = level === LEVEL.near,
     fins = dress.seed % 3,
     deep = fins === 0 ? 0.28 : 0.09,
@@ -186,29 +183,27 @@ function glassAllOver(work, wall, plan) {
 }
 
 function latticeOfConcrete(work, wall, plan) {
-  const { walls, style, level, dress } = work,
+  const { walls, style, dress } = work,
     { floors, bays, storey, crown } = plan,
     half = 0.17,
     deep = style.window.reveal,
-    sides = level === LEVEL.far ? SIDE.front : SIDE.noBack;
+    sides = SIDE.noBack;
   for (let k = 0; k + 1 < floors.length; k++) {
     for (let bay = 0; bay < bays.length - 1; bay++) {
       const hole = { u0: bays[bay] + half, u1: bays[bay + 1] - half, v0: floors[k] + 0.75, v1: floors[k] + storey - 0.3 },
         room = { ...roomAt(work, wall, plan, k, bay), kind: ROOM.office };
       useWall(work);
       walls.shade = 0.75;
-      if (level !== LEVEL.far) walls.panel(hole.u0, floors[k], hole.u1, hole.v0);
+      walls.panel(hole.u0, floors[k], hole.u1, hole.v0);
       walls.shade = 1;
       buildWindow(work, hole, room, { reveal: 0.06, sill: false, pick: 0.7 });
     }
     useWall(work);
-    if (level !== LEVEL.far)
-      walls.slab([0, wall.length], [floors[k + 1] - 0.3, floors[k + 1]], [0, deep], sides - (sides & SIDE.left) - (sides & SIDE.right));
+    walls.slab([0, wall.length], [floors[k + 1] - 0.3, floors[k + 1]], [0, deep], sides - (sides & SIDE.left) - (sides & SIDE.right));
   }
   useWall(work);
   bays.forEach((u, i) => {
     const [left, right] = [i ? u - half : 0, i === bays.length - 1 ? wall.length : u + half];
-    if (level === LEVEL.far) return;
     walls.slab([left, right], [floors[0], crown], [0, deep + 0.05 * (dress.seed % 2)], SIDE.front + SIDE.left + SIDE.right);
   });
 }
@@ -218,7 +213,8 @@ function buildCrown(work, wall, plan) {
     { length, top } = wall,
     { crown } = plan,
     near = level === LEVEL.near,
-    sides = SIDE.noBack;
+    sides = level === LEVEL.far ? SIDE.front + SIDE.top : SIDE.noBack;
+  if (style.top === 'flush') return; // the next part goes on from here
   useWall(work);
   walls.panel(0, crown, length, top);
   useTrim(work);
@@ -253,7 +249,36 @@ function blankWall(work, wall) {
   hangOnBlank(work, wall);
 }
 
-const FRONTS = { openings: windowsInWall, frame: piersAndWindows, strips: bandsOfGlass, curtain: glassAllOver, grid: latticeOfConcrete };
+// A storey of machines: slats before the dark, in fields between posts.
+function louvredStorey(work, wall, { floors, crown }) {
+  const { walls, dress, level } = work,
+    foot = floors[0],
+    dull = dress.frame.colour.map((n, i) => n * 0.45 + dress.wall.colour[i] * 0.2),
+    far = level === LEVEL.far;
+  walls.use(SURFACE.metal, far ? dull.map(n => n * 0.7) : DARK, 0.5, dress.seed);
+  walls.panel(0, foot, wall.length, crown, far ? 0 : -0.2);
+  if (far) return;
+  const rows = Math.round((crown - foot) / (level === LEVEL.near ? 0.24 : 0.8)),
+    step = (crown - foot) / rows,
+    posts = Math.max(1, Math.round(wall.length / 3.2));
+  walls.use(SURFACE.metal, dull, 0.4, dress.seed);
+  for (let i = 0; i < rows; i++)
+    walls.face([
+      [0, foot + step * i, 0],
+      [wall.length, foot + step * i, 0],
+      [0, foot + step * (i + 0.8), -0.12],
+      [wall.length, foot + step * (i + 0.8), -0.12],
+    ]);
+  for (let i = 0; i <= posts; i++) {
+    const u = Math.min(wall.length - 0.12, (wall.length * i) / posts);
+    walls.slab([u, u + 0.12], [foot, crown], [-0.2, 0.05], SIDE.front + SIDE.left + SIDE.right);
+  }
+}
+
+const FRONTS = {
+  ...{ openings: windowsInWall, frame: piersAndWindows, strips: bandsOfGlass },
+  ...{ curtain: glassAllOver, grid: latticeOfConcrete, louvres: louvredStorey },
+};
 
 /**
  * Builds one wall of a house from its first floor to its top. What stands under the first floor is `city-ground-floor.js`'s.
@@ -278,18 +303,15 @@ export function buildFront(work, wall) {
     return plan;
   }
   const { floors, crown } = plan;
-  if (level === LEVEL.far) {
-    if (style.front !== 'curtain') {
-      useWall(work);
-      walls.panel(0, floors[0], wall.length, crown);
-    }
-  } else {
+  if (level !== LEVEL.far) {
     walls.use(SURFACE.paint, DARK, 0, 0);
     walls.panel(0, floors[0], wall.length, crown, style.front === 'curtain' ? -0.05 : -style.window.reveal - BACKING);
   }
-  FRONTS[style.front](work, wall, plan);
+  const own = style.front === 'curtain' || style.front === 'louvres'; // these have a plain form of their own
+  if (level === LEVEL.far && !own) farFront(work, wall, plan);
+  if (level !== LEVEL.far || own || style.front === 'openings') FRONTS[style.front](work, wall, plan);
   buildCrown(work, wall, plan);
-  if (style.front !== 'curtain') hangOnFront(work, wall, plan);
+  if (!own) hangOnFront(work, wall, plan);
   if (wall.role === 'street' && wall.foot === 0 && level !== LEVEL.far && style.front !== 'curtain') {
     useTrim(work);
     walls.slab([0, wall.length], [floors[0] - 0.22, floors[0]], [0, 0.12], SIDE.noBack);

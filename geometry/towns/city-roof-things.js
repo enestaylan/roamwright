@@ -13,14 +13,14 @@ import { LEVEL, addPane } from './city-window.js';
 const GREY = [0.36, 0.37, 0.37],
   PALE = [0.55, 0.55, 0.53],
   BLACK = [0.03, 0.03, 0.03],
-  STAVES = [0.2, 0.13, 0.085],
+  STAVES = [0.26, 0.17, 0.11],
   POT = [0.42, 0.2, 0.12];
 
-function waterTank(work, pick) {
+function waterTank(work, pick, grown) {
   const { walls, dress, level } = work,
-    legs = 2.2 + pick * 1.6,
-    radius = 1.25 + pick * 0.35,
-    high = 2.7,
+    legs = (2.2 + pick * 1.6) * grown,
+    radius = (1.4 + pick * 0.45) * grown,
+    high = 3 * grown,
     sides = level === LEVEL.far ? 8 : 16;
   walls.use(SURFACE.metal, [0.14, 0.12, 0.1], 0.9, dress.seed);
   const spread = radius * 0.72;
@@ -49,6 +49,7 @@ function cooler(work, pick) {
   const { walls, dress, level } = work,
     [half, deep, high] = [0.75 + pick * 0.6, 0.55 + pick * 0.3, 0.95 + pick * 0.5];
   walls.use(SURFACE.metal, PALE, dress.wear * 0.9, dress.seed);
+  if (level === LEVEL.far) return walls.slab([-half, half], [0, 0.18 + high], [-deep, deep], SIDE.all - SIDE.bottom);
   walls.slab([-half, half], [0.18, 0.18 + high], [-deep, deep], SIDE.all);
   walls.use(SURFACE.metal, GREY, 0.7, dress.seed);
   for (const u of [-half + 0.12, half - 0.24]) walls.slab([u, u + 0.12], [0, 0.18], [-deep, deep], SIDE.all - SIDE.top);
@@ -70,6 +71,7 @@ function duct(work, pick) {
     long = 3 + pick * 5,
     half = 0.24 + pick * 0.12;
   walls.use(SURFACE.metal, PALE, dress.wear * 0.8, dress.seed);
+  if (work.level === LEVEL.far) return walls.slab([-long / 2, long / 2], [0.2, 0.35 + half * 2], [-half, half], SIDE.all - SIDE.bottom);
   walls.slab([-long / 2, long / 2], [0.35, 0.35 + half * 2], [-half, half], SIDE.all);
   walls.slab([long / 2, long / 2 + half * 2], [0, 0.35 + half * 2], [-half, half], SIDE.all);
   if (work.level !== LEVEL.near) return;
@@ -169,11 +171,12 @@ export const ROOF_THINGS = Object.freeze(Object.keys(THINGS));
  * @param {import('./city-window.js').HouseWork} work The house; the frame of both its builders stands where the thing is to stand.
  * @param {string} name One of {@link ROOF_THINGS}.
  * @param {number} pick 0 to 1: how large it is and which of its forms.
+ * @param {number} [grown=1] How much larger a water tank is than that of a house of six storeys.
  */
-export function buildRoofThing(work, name, pick) {
+export function buildRoofThing(work, name, pick, grown = 1) {
   const build = THINGS[name];
   if (!build) throw new RangeError(`Unknown thing on a roof "${name}". Expected one of: ${ROOF_THINGS.join(', ')}`);
-  build(work, pick);
+  build(work, pick, grown);
 }
 
 /**

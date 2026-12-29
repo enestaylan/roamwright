@@ -126,9 +126,11 @@ function buildBlade(work, { u0, u1, unit, light, deal: { badge } }, foot) {
     u = chance(unit, 12, 45) < 0.5 ? u0 + 0.14 : u1 - 0.14,
     out = 0.32 + half,
     thick = 0.07;
-  wearPart(work, 'iron');
-  walls.bar([u, foot + high + 0.05, 0], [u, foot + high + 0.05, out + half], 0.02);
-  walls.slab([u - thick, u + thick], [foot, foot + high], [out - half, out + half], SIDE.all - SIDE.left - SIDE.right);
+  if (level !== LEVEL.far) {
+    wearPart(work, 'iron');
+    walls.bar([u, foot + high + 0.05, 0], [u, foot + high + 0.05, out + half], 0.02);
+    walls.slab([u - thick, u + thick], [foot, foot + high], [out - half, out + half], SIDE.all - SIDE.left - SIDE.right);
+  }
   walls.use(SURFACE.lamp, light.colour, DIM.box, dress.seed);
   walls.slab([u - thick, u + thick], [foot + 0.02, foot + high - 0.02], [out - half + 0.02, out + half - 0.02], SIDE.left + SIDE.right);
   if (level === LEVEL.far) return;
@@ -234,6 +236,19 @@ function buildShop(work, shop, top, least = 0) {
       seed: goods,
       colour: HALL_SHADES[seed % 4],
     };
+  if (level === LEVEL.far) {
+    // the wall, the sign and the panes, one before the other
+    wearPart(work, 'trim');
+    walls.panel(u0, 0, u1, top);
+    if (sign === 'box') walls.use(SURFACE.lamp, light.colour, DIM.box, dress.seed);
+    else wearPart(work, 'fascia', dress.wear * 0.6);
+    walls.panel(u0, fascia[0], u1, fascia[1], 0.12);
+    if (shut) buildShutter(work, [left, right], fascia[0], seed);
+    else addPane(glass, [left, right], [low, fascia[0]], 0.04, room);
+    if (blade && !shut) buildBlade(work, shop, Math.max(2.45, fascia[0] - 0.1));
+    if (awning) buildAwning(work, [u0 + 0.05, u1 - 0.05], fascia[0] + 0.02, 0.35 + chance(unit, 7, 58) * 0.65, work.style.awning);
+    return;
+  }
   wearPart(work, 'trim');
   for (const u of [u0, u1 - PILASTER]) {
     walls.slab([u, u + PILASTER], [0, fascia[0]], [-0.3, 0.05], SIDE.noBack);
@@ -250,14 +265,10 @@ function buildShop(work, shop, top, least = 0) {
   else {
     addPane(glass, [left, right], [low, fascia[0]], -0.12, room);
     wearPart(work, 'fascia', dress.wear * 0.7);
-    // far off no door is drawn, so the low wall goes on where it would stand
-    const stretches =
-      level === LEVEL.far
-        ? [[left, right]]
-        : [
-            [left, doorAt],
-            [doorAt + DOOR.width, right],
-          ];
+    const stretches = [
+      [left, doorAt],
+      [doorAt + DOOR.width, right],
+    ];
     for (const [a, b] of stretches) {
       walls.slab([a, b], [0, low], [-0.3, -0.03], frontSides(level));
       if (level === LEVEL.near && low > 0.3 && b - a > 0.6) {
@@ -267,21 +278,19 @@ function buildShop(work, shop, top, least = 0) {
           walls.slab([a + wide * i + 0.09, a + wide * (i + 1) - 0.09], [0.13, low - 0.08], [-0.03, -0.012], SIDE.noBack);
       }
     }
-    if (level !== LEVEL.far) {
-      const panes = Math.max(1, Math.round((right - left) / 1.7));
-      wearPart(work, 'frame');
-      for (let i = 0; i <= panes; i++) {
-        const u = left + ((right - left) * i) / panes;
-        if (u > doorAt - 0.1 && u < doorAt + DOOR.width + 0.1) continue;
-        walls.slab([u - 0.03, u + 0.03], [low, fascia[0]], [-0.14, -0.05], SIDE.front + SIDE.left + SIDE.right);
-      }
-      const across = chance(unit, 4, 55) < 0.6 ? fascia[0] - 0.55 : fascia[0] - 0.05;
-      walls.slab([left, right], [across, across + 0.05], [-0.14, -0.05], SIDE.front + SIDE.top + SIDE.bottom);
-      walls.slab([left, right], [low, low + 0.06], [-0.14, -0.04], SIDE.front + SIDE.top);
-      buildShopDoor(work, doorAt, low, room);
+    const panes = Math.max(1, Math.round((right - left) / 1.7));
+    wearPart(work, 'frame');
+    for (let i = 0; i <= panes; i++) {
+      const u = left + ((right - left) * i) / panes;
+      if (u > doorAt - 0.1 && u < doorAt + DOOR.width + 0.1) continue;
+      walls.slab([u - 0.03, u + 0.03], [low, fascia[0]], [-0.14, -0.05], SIDE.front + SIDE.left + SIDE.right);
     }
+    const across = chance(unit, 4, 55) < 0.6 ? fascia[0] - 0.55 : fascia[0] - 0.05;
+    walls.slab([left, right], [across, across + 0.05], [-0.14, -0.05], SIDE.front + SIDE.top + SIDE.bottom);
+    walls.slab([left, right], [low, low + 0.06], [-0.14, -0.04], SIDE.front + SIDE.top);
+    buildShopDoor(work, doorAt, low, room);
   }
-  if (level !== LEVEL.far) writeSign(work, shop, fascia, 0.12);
+  writeSign(work, shop, fascia, 0.12);
   if (blade && !shut) buildBlade(work, shop, Math.max(2.45, fascia[0] - 0.1));
   if (level === LEVEL.near && sign === 'painted' && !shut) {
     const lamps = Math.max(2, Math.round((u1 - u0) / 1.6));

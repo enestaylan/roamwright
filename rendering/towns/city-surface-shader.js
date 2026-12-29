@@ -20,7 +20,7 @@ export const cityDeclarations = /* glsl */ `
 uniform sampler2D uDetail, uLampMap, uBeamMap, uMirror;
 uniform mat4 uMirrorAt;
 uniform vec4 uLampRect;
-uniform vec3 uLampColour, uBeamRect;
+uniform vec3 uLampColour, uBeamRect, uSkylight;
 uniform mat3 uGlowColours;
 uniform float uWet, uNight, uGleam, uMirrorOn, uPolish, uPlain;
 ${streetHeightFragment}
