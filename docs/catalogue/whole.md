@@ -191,7 +191,24 @@ layFerry(faces.place(frame), FERRY_FORMS.harbour); // a harbour's steamer: two s
 layFerry(faces.place(frame), { ...FERRY, length: 14, beam: 4.4, seats: 2, wheelhouses: 'fore', colours: { hull: 0xe6e2d6, house: 0x8a5a34 } });
 ```
 
-**Shown by:** [istanbul-today/life.js](../../examples/istanbul-today/life.js).
+**Shown by:** [istanbul-today/life.js](../../examples/istanbul-today/life.js), [istanbul-today/quay.js](../../examples/istanbul-today/quay.js).
+
+## A ferry terminal, a landing hall or a pier with a waiting room
+
+`buildFerryHall` of `geometry/towns/ferry-hall.js`. The hall one waits in for a ferry of today: a long low house on a landing of its own that floats before the quay or stands there on piles, glazed between slim posts, under a roof that reaches far over, with its name along the edge, the gates one goes aboard by and the bridges that lead to it. Worker-safe.
+
+```js
+import { CityFaces } from 'roamwright/geometry/builder/city-surface.js';
+import { FERRY_HALLS, buildFerryHall } from 'roamwright/geometry/towns/ferry-hall.js';
+
+const faces = new CityFaces(), glass = new CityFaces(),
+  quay = { x: 0, y: 0, z: 10, ax: 1, az: 0, nx: 0, nz: 1 }; // y the water's level, the quay behind it, open water before it
+buildFerryHall(faces, glass, { ...quay, up: 1.5 }, { ...FERRY_HALLS.hall, name: 'OLD QUAY' }); // hipped tiles and wood
+buildFerryHall(faces, glass, { ...quay, x: 60, up: 1.5 }, { ...FERRY_HALLS.pavilion, name: 'NORTH PIER', length: 24 }); // a flat roof and glass
+buildFerryHall(faces, glass, { ...quay, x: 110, up: 1.5 }, FERRY_HALLS.stop); // a roof on posts on a small float
+```
+
+**Gives back:** How high its floor is over the water, its outline on the map, `[x, z]`, and its floors and bridges as `createSpaces` takes them, for who walks on it. **Shown by:** [istanbul-today/quay.js](../../examples/istanbul-today/quay.js).
 
 ## A floating mountain of basalt columns that a visitor flies round and lands on
 
@@ -595,7 +612,7 @@ buildRoadBridge({ x: 0, y: 3, z: 0, size: [90, 11] }, { rise: 2.4, span: 15, pie
 buildRoadBridge({ x: 0, y: 6, z: 0, size: [300, 25] }, { span: 30, lampsAt: 'middle' });
 ```
 
-**Gives back:** Its faces, and the panes of its rooms. **Shown by:** [istanbul-today/world.js](../../examples/istanbul-today/world.js).
+**Gives back:** Its faces, and the panes of its rooms. **Shown by:** [istanbul-today/quay.js](../../examples/istanbul-today/quay.js), [istanbul-today/world.js](../../examples/istanbul-today/world.js).
 
 ## A scaffold, a gallows or a stage of planks that is kicked away and falls over
 
@@ -680,6 +697,21 @@ scene.add(cog.group);
 
 **Gives back:** buildShip(spec, options) a ship now, her `spec` the name of a kind, a row, or a kind with other words beside it (`Ship`, geometry/ships/ship-kinds.js); orderShip(spec, options) the promise of her, built by the pool; shipOf(spec, options, parts) one from her arrays; raiseOars(parent, spec, lines) her oars to pull. A ship is `{ group, set, setOther, furl, yard, stow, half, lines, ridingLight, deckAt? }`: her canvas set either way or furled (meshes, null where none), a lateen yard's two poses (groups), half(z) half her breadth, deckAt(x, z) a decked ship's deck height. Options: `far` (the light hull, which casts no shadow), `moving` (oars left out, to be rowed), `tacks` (lateen sails set on both sides), `yardApart` (the lateen yard built apart, hoisted or stowed), `riding` (the riding light, a group to take in when she puts out). `splitMast` builds a square mast above its break as `mast`, with a pivoted group and hull-connected stays that can be hidden. **Shown by:** [from-map-town.js](../../examples/from-map-town.js), [small-world-life.js](../../examples/small-world-life.js).
 
+## A small boat of today: a dinghy, a fishing boat, a launch with an awning
+
+`layWorkBoat` of `geometry/vehicles/work-boat.js`. A small boat of today that is worked or hired: an open dinghy, a fishing boat with her little wheelhouse, a launch with benches under an awning. Her hull is one round from the stem to the stern, sharp below at the bow, with her frames and boards inside; what lies about in her comes with her. By one form she is made broad or fine, sharp at both ends or cut off square.
+
+```js
+import { CityFaces } from 'roamwright/geometry/builder/city-surface.js';
+import { WORK_BOATS, layWorkBoat } from 'roamwright/geometry/vehicles/work-boat.js';
+
+const faces = new CityFaces();
+faces.place({ x: 0, y: 0, z: 0, ax: 0, az: 1, nx: -1, nz: 0 }); // her bow to +z, the water at y = 0
+layWorkBoat(faces, WORK_BOATS.fishing);
+layWorkBoat(faces.place({ x: 6, y: 0, z: 0, ax: 0, az: 1, nx: -1, nz: 0 }), WORK_BOATS.dinghy);
+layWorkBoat(faces.place({ x: 14, y: 0, z: 0, ax: 0, az: 1, nx: -1, nz: 0 }), { ...WORK_BOATS.launch, awning: 0x2f6a5a, colours: { hull: 0x1f3a5a } });
+```
+
 ## A small mosque with its porch and minaret, a domed church, a bathhouse or a tomb
 
 `domedHall` of `geometry/towns/domed-hall.js`. A hall under one dome, as people have built it for a dozen faiths and uses: four walls of rubble, a drum pierced by windows, a dome of lead sheets, and where it has them a porch of arches under small domes and a slender tower with a gallery. It is a recipe of public parts: with other words it is a small mosque, a church of a village by the sea, a bathhouse lit by the holes of its dome, or a tomb. Worker-safe.
@@ -711,6 +743,43 @@ const into = houses.site(houses.kitNew(), { seed: 3 });
 placedTool(into, { kind: 'spear', tip: -0.1, row: 5, gap: 0.28 }); // five in a row, each leaning back
 placedTool(into, { kind: 'knife', up: 0.8, ahead: 1, lies: true, told: { leather: 0x3a2a1c } }); // on a table
 ```
+
+## A square, a pavement or a yard that is used: leaves, gum, scraps and stains on its paving
+
+`createStrewnPaving` of `rendering/land/strewn-paving.js`. Draws what lies on paving people use (`strewPaving`): leaves, gum, cigarette ends and scraps as they lie, stains as films that darken the stone under them.
+
+```js
+import { createStrewnPaving } from 'roamwright/rendering/land/strewn-paving.js';
+
+const strewn = createStrewnPaving({ groundAt: () => 0, leaves: [{ x: 0, z: 0, reach: 4, count: 150 }] });
+scene.add(strewn.group);
+```
+
+**Gives back:** `count` is how many things lie there. **Ends:** `dispose()`. **Shown by:** [bilkent/world.js](../../examples/bilkent/world.js).
+
+## A statue of somebody or of a beast, in bronze, marble or stone, on its base with words
+
+`createStatue` of `rendering/people/statue.js`. A statue: a person of `createPerson` in their clothes, or any figure of yours, a beast, a group, cast in bronze or hewn in stone, at any height, with what stands beside it, on a base of its own parts with words cut into it. The years are on it: rain, green, dirt in its folds, places that hands have rubbed bright.
+
+```js
+import * as THREE from 'three';
+import { createStatue } from 'roamwright/rendering/people/statue.js';
+
+const poet = createStatue({
+  person: { age: 70, hairStyle: 'short', wears: ['shoes', 'trousers', 'buttoned shirt', 'blazer'].map(cut => ({ cut })) },
+  people: { kinds: todaysGarments() }, // from geometry/people/wardrobe-today.js
+  move: ['reach', { to: [0.42, 0.9, 0.12], hand: 'right' }],
+  beside: [{ thing: 'stonePillar', at: [0.45, 0, 0.12], high: 0.85 }], // under that hand
+  tall: 2.6,
+  base: { steps: { count: 2, wide: 3 }, name: { text: 'THE POET' } },
+});
+scene.add(poet.group);
+
+const carvedLion = new THREE.Mesh(new THREE.CapsuleGeometry(0.4, 1.2).translate(0, 1, 0)); // any shape of yours
+const lion = createStatue({ figure: carvedLion, stuff: 'marble', tall: 1.8, base: { sides: 4, slab: null }, age: 0.9 });
+```
+
+**Gives back:** `stands` is how high its feet are over the ground, `high` the whole of it; `solids` as `addHouses` takes them; `ready`, once the figure is on its base. **Ends:** `dispose()`. **Shown by:** [bilkent/world.js](../../examples/bilkent/world.js).
 
 ## A stepped tower with a mast in a town of today
 
@@ -836,7 +905,7 @@ const pool = createPool({ createWorker: () => new Worker(new URL('./worker.js', 
 const makeHouse = orderCityHouses(pool); // the `makeHouse` of `createCityQuarterView`; without workers the page builds them itself
 ```
 
-**Gives back:** The job by its name, for `attachWorker`. **Shown by:** [istanbul-today/world.js](../../examples/istanbul-today/world.js).
+**Gives back:** The job by its name, for `attachWorker`. **Shown by:** [istanbul-today/worker.js](../../examples/istanbul-today/worker.js), [istanbul-today/world.js](../../examples/istanbul-today/world.js).
 
 ## A town's vehicles, my own among them, made without holding up the page
 
@@ -853,7 +922,7 @@ const pool = { run: async (job, input) => jobs[job](input) };
 const made = await orderVehicles(pool, { names: ['taxi', 'bus'] });
 ```
 
-**Gives back:** The jobs by name, for `attachWorker`. **Shown by:** [times-square/actors.js](../../examples/times-square/actors.js).
+**Gives back:** The jobs by name, for `attachWorker`. **Shown by:** [istanbul-today/worker.js](../../examples/istanbul-today/worker.js), [times-square/actors.js](../../examples/times-square/actors.js).
 
 ## A wave of mist or magic that comes down a passage, or a gate of light adrift
 
@@ -872,6 +941,19 @@ update(seconds);
 ```
 
 **Gives back:** `group`, `update`.
+
+## A whole city on the horizon in one mesh
+
+`buildPlainHouse` of `geometry/towns/city-plain.js`. The houses of a city a kilometre off and farther: each part of a house is four fronts of one face, a roof and what is largest on it, so that ten thousand of them are one mesh. They have the same colours, set-backs and windows as `buildHouse` gives them near by. Worker-safe.
+
+```js
+import { CityFaces } from 'roamwright/geometry/builder/city-surface.js';
+import { buildPlainHouse } from 'roamwright/geometry/towns/city-plain.js';
+import { planSkyline } from 'roamwright/geometry/towns/skyline.js';
+
+const walls = new CityFaces(), glass = new CityFaces();
+for (const house of planSkyline({ seed: 2, reach: 900 })) buildPlainHouse(house, { walls, glass });
+```
 
 ## A windmill or a watermill
 
@@ -1002,6 +1084,22 @@ partsGeometry(near);
 
 **Gives back:** `broadleaf(variant = 0)`: `{ near, far }` parts for `partsGeometry`, its foot at the origin; `broadleafArrays(variant = 0)`: the near tree as transferable arrays (`partsArrays`). Each variant grows from its own seed in one of the species' forms.
 
+## An old round tower among the houses of a town of today, with lit windows, a gallery and a stair to its door
+
+`buildRoundTower` of `geometry/towns/landmark-round-tower.js`. An old round tower in a town of today: a tapering shaft with bands, small openings and a door at the head of a stair that climbs round it, a gallery on corbels with its rail, a drum of windows behind which rooms are lit, and a roof of sheet metal with its seams and finial. The sister of `greatTower` (which is built with the house kit), made of a town's faces, so that it has panes with rooms, dirt, wet and lamps as the houses about it. Every part is told by numbers and can be left out. Worker-safe.
+
+```js
+import { ROUND_TOWERS, buildRoundTower } from 'roamwright/geometry/towns/landmark-round-tower.js';
+
+const { walls, glass } = buildRoundTower({ x: 0, y: 0, z: 0 }); // a town's old watchtower
+// a water tower of brick, its tank thrown out over the shaft, no stair
+buildRoundTower({ x: 60, y: 0, z: 0 }, { ...ROUND_TOWERS.water, shaft: { radius: 4.2, high: 24, stuff: ['brick', 0x8a4b37, 0.6] } });
+// a lighthouse: slender, white, with a lamp room of glass
+buildRoundTower({ x: 120, y: 0, z: 0 }, ROUND_TOWERS.light);
+```
+
+**Gives back:** Its faces, for `cityMesh`, and how high over its foot the gallery's floor, the foot of its roof and its highest point are. **Shown by:** [istanbul-today/tower.js](../../examples/istanbul-today/tower.js).
+
 ## An old town's houses of timber and stone, whose upper floors lean over the street
 
 `oldTownHouse` of `geometry/towns/overhung-houses.js`. The houses of an old hill town as kinds: timber floors thrust out over a stone ground floor, a tall narrow house of rubble and brick, and a low one of a single room. A world tells them to its kit under their names, or takes one's recipe for a kind of its own; `parts` in a house's row changes any of them by its name. Worker-safe.
@@ -1036,6 +1134,28 @@ update(3.4); // seconds since it left; it goes along +z
 ```
 
 **Gives back:** The bird, what puts it where it is so long after it left, and whether it is out of the picture by then.
+
+## Boats moored along a quay, rocked by the water
+
+`boatsAlong` of `rendering/vehicles/moored-boats.js`. Boats that lie at a quay or at anchor and are rocked by the water, each in its own time: small ones quicker than large ones, all of them more in a wind. Any forms of `work-boat.js`, or any other faces built round a hull.
+
+```js
+import { cityUniforms } from 'roamwright/rendering/towns/city-material.js';
+import { boatsAlong, createMooredBoats } from 'roamwright/rendering/vehicles/moored-boats.js';
+
+const boats = createMooredBoats({
+  group: scene,
+  uniforms: cityUniforms(),
+  boats: [
+    { form: 'fishing', x: 0, z: 4, yaw: 1.57 },
+    { form: 'dinghy', x: 6, z: 3.4, yaw: 1.5, colours: { hull: 0x2f6a5a }, line: [6, 1.4, 1] }, // made fast to a post on the quay
+    ...boatsAlong([[10, 4], [60, 9]], { out: 2.4, forms: ['fishing', 'fishing', 'launch'], every: 13, seed: 3 }),
+  ],
+});
+boats.update(seconds); // each frame
+```
+
+**Shown by:** [istanbul-today/life.js](../../examples/istanbul-today/life.js), [istanbul-today/quay.js](../../examples/istanbul-today/quay.js).
 
 ## Dead fish or other small animals that lie where they were put
 
@@ -1084,6 +1204,19 @@ nearBody({ garb: 'tunic', c1: 0x4a5a66 }, 5).attributes.position.count > ferryma
 
 **Gives back:** `buildFigure` makes a figure: `near` false leaves the near body for later, and `bodies` are those a worker has made already, the far one first; what is not among them is built here. `nearBody` gives the near body's geometry for a figure that was made without it, from what a worker `built` or built here. **Shown by:** [scenes.js](../../examples/scenes.js).
 
+## Flowers planted in beds, tubs or round trees, drawn in one call
+
+`createFlowerBeds` of `rendering/plants/flower-beds.js`. Draws beds of bedding flowers (`flowerBed`), all of them as one mesh.
+
+```js
+import { createFlowerBeds } from 'roamwright/rendering/plants/flower-beds.js';
+
+const beds = createFlowerBeds([{ points: [[0, 0], [0, 2], [3, 2], [3, 0]], groundAt: () => 0, blossoms: [0xe0b52f] }]);
+scene.add(beds.mesh);
+```
+
+**Gives back:** `count` plants. **Ends:** `dispose()`. **Shown by:** [bilkent/world.js](../../examples/bilkent/world.js).
+
 ## How high a creature of my own stands in a film, how far it is seen and how fast it goes
 
 `statureOf` of `motion/bodies/cast-kinds.js`. What a cast has to know of a kind of creature to place it, move it and draw it: how high it stands, from how far it is seen, what shade it throws, how fast it goes. All of it is words of the kind's one row, beside those its body is made from, so a creature told once stands in a film, is seen, shaded and paced there with nothing said again. Its body and its motions are fetched when one of it is first wanted (rendering/animals/cast-creatures.js).
@@ -1115,6 +1248,19 @@ aboutLandings(stages, { gates: [[0, 20]], about: [{ aside: -4, ahead: -5, faces:
 ```
 
 **Shown by:** [istanbul-1580/quay.js](../../examples/istanbul-1580/quay.js), [istanbul-1580/town.js](../../examples/istanbul-1580/town.js).
+
+## Many tables outside a cafe or in a square, with people at them
+
+`tableGroups` of `geometry/towns/table-groups.js`. Groups of tables in a square or before a cafe: rows that people have pushed out of line, a parasol over some, and who sits at them. Rows for `placeThings` and places for `fillCityStreets`. Worker-safe.
+
+```js
+import { tableGroups, tableGuests } from 'roamwright/geometry/towns/table-groups.js';
+
+const { tables, parasols } = tableGroups([{ x: 0, z: 0, wide: 7, deep: 11, count: 15, shade: 5 }], { turn: 0.4, set: { chair: 'slats', colour: 0xc01f24 } }),
+  guests = tableGuests(tables, { taken: 0.6, heightAt: () => 0 }); // where they sit, and the way they look
+```
+
+**Gives back:** Things for `placeThings`. **Shown by:** [times-square/crowd.js](../../examples/times-square/crowd.js).
 
 ## One cart, coach or machine of my own that moves by its parts
 
@@ -1161,7 +1307,7 @@ smith.move('walk');
 // each frame: smith.update(seconds, camera.position); told where the eye is, they go over to a plain body from afar
 ```
 
-**Shown by:** [bilkent/graduate.js](../../examples/bilkent/graduate.js), [bilkent/statue.js](../../examples/bilkent/statue.js).
+**Shown by:** [bilkent/graduate.js](../../examples/bilkent/graduate.js), [scenes.js](../../examples/scenes.js).
 
 ## One person, of any build, face and dress, as a body on bones
 
@@ -1291,6 +1437,19 @@ const { buildBody } = createFigureBuilder({
 });
 ```
 
+## The bodies of a city's houses, for a shadow or a small model
+
+`prismsOf` of `geometry/towns/city-prisms.js`. The houses of a town as bare bodies: every part of each as its walls and its flat top, nothing more. For a shadow of a whole city, or a picture of it so small that nobody sees a window. Worker-safe.
+
+```js
+import { prismsOf } from 'roamwright/geometry/towns/city-prisms.js';
+
+const corners = prismsOf([{ footprint: [[0, 0], [20, 0], [20, -20], [0, -20]], height: 90, age: 90, seed: 4 }]);
+corners.length / 9; // triangles, three corners of x, y and z each
+```
+
+**Gives back:** Triangles, `x, y, z` of each corner, metres; they look outward.
+
 ## The bodies of who is on a screen are built on a worker
 
 `screenActorJobs` of `geometry/people/screen-actor-jobs.js`. The bodies of people who are filmed for screens (`rendering/people/screen-actors.js`), built on workers: one in the clothes of today takes some tenths of a second near by, which no page that is drawn has to spare.
@@ -1416,6 +1575,26 @@ severHead(head, { head: { preset: 'skull' }, skin: 0x6b4e35, hair: 0x7a5a3c }, {
 // cut off a while ago, its eyes half open
 severHead(new GeometryBuilder(), { skin: 0x8a7a70, hair: 0x2a2220 }, { name: 'the sailor', preset: 'long', eyes: 0x9a9a92, lips: 0x6a5550 });
 ```
+
+## The shape of a statue, or of any figure at rest, made on a worker as one still mesh
+
+`statueJobs` of `rendering/people/statue-shape.js`. The shape of a statue before it is cast: a person in their clothes, or any figure, at rest, with what stands beside it, as one still shape. A dressed person takes seconds to make, so a page has it made on a worker.
+
+```js
+import * as THREE from 'three';
+import { statueJobs } from 'roamwright/rendering/people/statue-shape.js';
+import { createStatue } from 'roamwright/rendering/people/statue.js';
+
+// the statues of a world by names of your own; most have a `person` in place of a `figure`
+const statues = { sage: { figure: new THREE.Mesh(new THREE.CapsuleGeometry(0.3, 1.1).translate(0, 0.85, 0)), stuff: 'marble', tall: 2 } };
+// the world's worker does it with the rest of its work: `attachWorker({ port: self, jobs: { ...worldJobs(), ...jobs } })`
+const jobs = statueJobs(statues);
+// and the page asks for it by `world.workers.run('statue shape', { name: 'sage' })`: the base stands at once, the figure on it as soon as it is made
+const statue = createStatue({ ...statues.sage, shape: Promise.resolve(jobs['statue shape']({ name: 'sage' })) });
+await statue.ready;
+```
+
+**Gives back:** The job, for `attachWorker`. **Shown by:** [bilkent/worker.js](../../examples/bilkent/worker.js).
 
 ## The vehicles of a street of today, and one of my own among them
 

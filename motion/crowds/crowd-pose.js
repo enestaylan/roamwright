@@ -319,7 +319,7 @@ export function createCrowdPoser({
       // (held to the ear, below)
     } else if (focus === 'phone') phonePose(body, t, member.ph, !carrying);
     else if (focus !== 'talk' && idle > 0 && variant.look?.phone) phonePose(body, t, member.ph, !carrying, idle);
-    if (focus === 'snap') snapPose(body, t, member.ph, -(member.gaze?.pitch ?? 0));
+    if (focus === 'snap') snapPose(body, t, member.ph, -(member.gaze?.pitch ?? 0), member.manner);
     else if (focus === 'beckon') beckonPose(body, t, member.ph);
     if (holds) {
       _now.t = t;

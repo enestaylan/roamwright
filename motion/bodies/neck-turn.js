@@ -10,12 +10,17 @@
 import * as THREE from 'three';
 import { CHEST_AT, HEAD_JOINT, NECK_MIDDLE } from '../../geometry/bodies/figure-bones.js';
 
-const WAY = 0.5, // how much of the head's turn the middle of the neck has taken
+const WAY = 0.5, // how much of the head's turn the middle of the neck has taken,
+  DRAWN = 0.013, // and how far forward it goes besides as the head is bowed, metres at a right angle: the skin of the nape is drawn straight from the skull to the
+  //   shoulders then, where bones alone would leave it standing out in a hump
   AT_REST = new THREE.Vector3(NECK_MIDDLE[0], NECK_MIDDLE[1] - CHEST_AT, NECK_MIDDLE[2]), // of the chest
   FROM_HEAD = new THREE.Vector3(...NECK_MIDDLE.map((v, k) => v - HEAD_JOINT[k])),
   UNTURNED = new THREE.Quaternion(),
-  [_chestTurn, _headTurn] = [new THREE.Quaternion(), new THREE.Quaternion()],
-  [_chestSize, _headSize, _place, _carried] = Array.from({ length: 4 }, () => new THREE.Vector3());
+  [_chestTurn, _headTurn, _against] = Array.from({ length: 3 }, () => new THREE.Quaternion()),
+  [_chestSize, _headSize, _place, _carried, _up] = Array.from({ length: 5 }, () => new THREE.Vector3());
+
+// How far a head turned so against its chest draws the middle of the neck forward, metres.
+const drawn = turn => DRAWN * Math.max(0, _up.set(0, 1, 0).applyQuaternion(turn).z);
 
 /** The bone of a neck, which hangs from the chest beside the head's and is placed by it. */
 export class NeckBone extends THREE.Bone {
@@ -31,6 +36,7 @@ export class NeckBone extends THREE.Bone {
     this.quaternion.slerpQuaternions(UNTURNED, head.quaternion, WAY);
     this.scale.copy(head.scale).addScalar(1).multiplyScalar(WAY);
     this.position.copy(FROM_HEAD).multiply(head.scale).applyQuaternion(head.quaternion).add(head.position).lerp(AT_REST, WAY);
+    this.position.z += drawn(head.quaternion);
     super.updateMatrix();
   }
 
@@ -55,6 +61,8 @@ export function neckBetween(chest, head, out) {
   head.decompose(_place, _headTurn, _headSize);
   _carried.fromArray(NECK_MIDDLE).applyMatrix4(head);
   _place.fromArray(NECK_MIDDLE).applyMatrix4(chest).lerp(_carried, WAY);
+  const forward = drawn(_against.copy(_chestTurn).invert().multiply(_headTurn)) * _chestSize.z;
+  _place.add(_carried.set(0, 0, forward).applyQuaternion(_chestTurn));
   out.makeRotationFromQuaternion(_chestTurn.slerp(_headTurn, WAY)).scale(_chestSize.lerp(_headSize, WAY));
   // so that the middle of the neck comes to stand midway between where the chest and where the head would take it
   _carried.fromArray(NECK_MIDDLE).applyMatrix4(out);

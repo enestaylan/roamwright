@@ -238,13 +238,15 @@ export function layGround({
       });
     }
   }
+  // whether a place is laid finely elsewhere
+  const isElsewhere = (x, z) => within && x >= within.x0 && x < within.x1 && z >= within.z0 && z < within.z1;
   function buildEdges(faces, box) {
     for (const area of areas) {
       const { edge } = area;
       for (const beam of beamsOf(area)) {
         const x = (beam.from[0] + beam.to[0]) / 2,
           z = (beam.from[1] + beam.to[1]) / 2;
-        if (x < box.x0 || x >= box.x1 || z < box.z0 || z >= box.z1) continue;
+        if (x < box.x0 || x >= box.x1 || z < box.z0 || z >= box.z1 || isElsewhere(x, z)) continue;
         if (edge) {
           const { surface = 'granite', colour = 0x8f8c86, wear = 0.5 } = edge;
           faces.use(SURFACE[surface], paint(faces, colour), wear, (area.seed ?? 0) & 255);
@@ -382,8 +384,7 @@ export function layGround({
     return list;
   }
   function buildBox(box) {
-    const faces = new CityFaces(),
-      isElsewhere = (x, z) => within && x >= within.x0 && x < within.x1 && z >= within.z0 && z < within.z1;
+    const faces = new CityFaces();
     for (let z = box.z0; z < box.z1 - 1e-6; z += cell)
       for (let x = box.x0; x < box.x1 - 1e-6; x += cell) if (!isElsewhere(x, z)) laySquare(faces, x, z);
     buildEdges(faces, box);

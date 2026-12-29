@@ -9,13 +9,17 @@
 import { convexParts } from '../../math/plane/polygon-cut.js';
 import { insetPolygon, insidePolygon, polygonArea, polygonCentre } from '../../math/plane/polygon.js';
 import { ROOM, SIDE, wallFrame, wearPart } from '../builder/city-surface.js';
+import { lanternRoof, pyramidRoof, wedgeRoof } from './city-crowns.js';
 import { buildHippedRoof } from './city-roof-hipped.js';
+import { LARGE_ROOF, fillLargeRoof, fillTerrace } from './city-roof-plant.js';
 import { buildChimney, buildDormer, buildRoofThing } from './city-roof-things.js';
 import { LEVEL } from './city-window.js';
 
 /** How far a flat roof lies under the top of each kind of wall round it, metres. */
 export const PARAPET = Object.freeze({ heavy: 0.55, plain: 0.45, coping: 1, cap: 0.6 });
 const PARAPET_THICK = 0.3;
+const CROWNED = 75; // metres: nobody puts a crown on a lower house
+const TERRACES = 30; // metres: a house as high as that has a use for the roofs of its lower parts
 const MANSARD = { height: 2.7, back: 0.95 }; // metres up, and in from the wall's face at its top
 const ROOF_VIEW = { gap: 30, rise: 0 };
 
@@ -93,10 +97,11 @@ function thingsFor(work, area, height) {
   return things;
 }
 
-function flatRoof(work, { outline, roles, y, top, highest }) {
+function flatRoof(work, { outline, roles, y, top, highest, crowned = false }) {
   const { walls, glass, style, dress, chance, level } = work,
     sides = sidesOf(outline, y),
-    floor = top - PARAPET[style.top];
+    screen = highest && !crowned && style.parapet,
+    floor = top - (screen ? screen[0] + (screen[1] - screen[0]) * chance(0, 6, 95) : PARAPET[style.top]);
   wearPart(work, 'roof');
   fillOutline(walls, outline, floor, sides[0].frame);
   sides.forEach(({ frame, length }) => {
@@ -106,9 +111,14 @@ function flatRoof(work, { outline, roles, y, top, highest }) {
     wearPart(work, 'trim');
     walls.slab([0, length], [top - 0.03, top + 0.05], [-PARAPET_THICK - 0.04, 0.04], level === LEVEL.far ? SIDE.top : SIDE.all);
   });
-  if (!highest) return;
+  if (crowned) return;
+  if (!highest) {
+    if (work.height > TERRACES) fillTerrace(work, { outline, roles, y, floor, top });
+    return;
+  }
   const area = Math.abs(polygonArea(outline)),
     { frame } = sides[0];
+  if (area > LARGE_ROOF && top > TERRACES && fillLargeRoof(work, { outline, y, floor, top })) return;
   const things = thingsFor(work, area, top),
     places = placesOn(outline, 2.6, things.length, chance);
   places.forEach(([x, z], i) => {
@@ -241,7 +251,17 @@ function hipRoof(work, plan) {
   if (!buildHippedRoof(work, plan)) flatRoof(work, plan);
 }
 
-const ROOFS = { flat: flatRoof, mansard: mansardRoof, gable: gableRoof, hip: hipRoof };
+// A crown stands on a flat roof with nothing on it.
+const crowned = build => (work, plan) => {
+  if (plan.top < CROWNED) return flatRoof(work, plan);
+  flatRoof(work, { ...plan, crowned: true });
+  return build(work, plan);
+};
+
+const ROOFS = {
+  ...{ flat: flatRoof, mansard: mansardRoof, gable: gableRoof, hip: hipRoof },
+  ...{ pyramid: crowned(pyramidRoof), wedge: wedgeRoof, lantern: crowned(lanternRoof) },
+};
 
 /**
  * Builds the roof of a house or of a part of it that steps back.

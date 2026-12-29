@@ -36,6 +36,8 @@ const BOUND = 0.445; // of the side: how far from the middle one gets
  * @param {object} o
  * @param {THREE.Object3D} o.parent What the meshes join.
  * @param {number} [o.size=384] The side of the land, metres, round the origin; brought to whole squares.
+ * @param {{ x0: number, z0: number, x1: number, z1: number }} [o.rect] Where the land lies, metres, in the place of `size`, if it is no square round the origin (`layCountry`): a valley, an
+ *   oblong from a hill to its shore.
  * @param {(x: number, z: number) => number} [o.heightAt] The bare land, metres; a plain unless given.
  * @param {object[]} [o.grades=[]] Where it is worked level or to a slope, as `workedHeights` takes them.
  * @param {object[]} [o.areas=[]] @param {object} [o.base] @param {object[]} [o.flights=[]] @param {object[]} [o.holes=[]] @param {number} [o.cell=2] As `layGround` takes them.
@@ -57,6 +59,7 @@ const BOUND = 0.445; // of the side: how far from the middle one gets
 export async function createLaidLand({
   parent,
   size = 384,
+  rect,
   heightAt = () => 0,
   grades = [],
   areas = [],
@@ -84,7 +87,7 @@ export async function createLaidLand({
   }
   // workers begin before the page lays its own, for that takes a second of a large land
   const started = builders?.pooled() && beginLandTiles(builders),
-    laid = layCountry({ size, heightAt, grades, areas, base, flights, holes, cell, basins, round });
+    laid = layCountry({ size, rect, heightAt, grades, areas, base, flights, holes, cell, basins, round });
   if (started) await takeLandTiles(started, lay, laid);
   else
     for (let i = 0; i < laid.tiles.length; i++) {

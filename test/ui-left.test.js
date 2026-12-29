@@ -345,6 +345,7 @@ test('ridgeNoise produces bounded deterministic profiles and createTitleBackdrop
       closePath() {},
       rect() {},
       clip() {},
+      scale() {},
       arc() {},
       fill() {},
       fillRect() {

@@ -14,6 +14,7 @@
 import { createCreatureField } from '../bodies/creature-field.js';
 import { lerp } from '../../math/numbers/scalar.js';
 import { SHOULDERS } from '../bodies/figure-bones.js';
+import { MIDDLING, neckParts } from './neck-form.js';
 
 /** How far out from the side the arms of the sculpted body are held (radians). */
 const ARM_OUT = 0.7;
@@ -28,14 +29,13 @@ const onArm = (fem, s, out = 0, fore = 0) => [SHOULDER_AT[fem] + SIN * s + COS *
 const armMuscle = (fem, rows, k) => ({ muscle: rows.map(([s, out, fore, r]) => [...onArm(fem, s, out, fore), r]), k });
 const armBall = (fem, s, out, fore, r, k) => ({ ball: onArm(fem, s, out, fore), r, roll: ARM_OUT, k });
 
-// The trunk, from the neck down to the fork: height, how far forward its middle is, how far before and behind that it reaches, half
+// The trunk, from inside the neck (neck-form.js) down to the fork: height, how far forward its middle is, how far before and behind that it reaches, half
 // its breadth. A man's, then a woman's.
 const TRUNK = [
     [
-      [1.61, -0.022, 0.044, 0.05, 0.045],
-      [1.55, -0.032, 0.046, 0.059, 0.049],
-      [1.495, -0.03, 0.054, 0.07, 0.06],
-      [1.455, -0.022, 0.072, 0.086, 0.094],
+      [1.52, -0.04, 0.03, 0.034, 0.03],
+      [1.49, -0.036, 0.046, 0.056, 0.048],
+      [1.455, -0.022, 0.072, 0.09, 0.094],
       [1.41, -0.012, 0.094, 0.1, 0.128],
       [1.34, -0.004, 0.11, 0.107, 0.144],
       [1.27, 0, 0.112, 0.1, 0.145],
@@ -47,10 +47,9 @@ const TRUNK = [
       [0.85, -0.01, 0.062, 0.084, 0.135],
     ],
     [
-      [1.61, -0.022, 0.037, 0.047, 0.04],
-      [1.55, -0.032, 0.039, 0.053, 0.051],
-      [1.495, -0.03, 0.047, 0.064, 0.056],
-      [1.455, -0.022, 0.063, 0.079, 0.082],
+      [1.52, -0.04, 0.026, 0.03, 0.026],
+      [1.49, -0.036, 0.041, 0.052, 0.042],
+      [1.455, -0.022, 0.063, 0.082, 0.082],
       [1.41, -0.012, 0.083, 0.091, 0.112],
       [1.34, -0.004, 0.094, 0.09, 0.126],
       [1.27, 0, 0.095, 0.086, 0.127],
@@ -164,8 +163,8 @@ const FALLEN = [
 const lofted = (rows, x = 0, square = 2.3) =>
   rows.map(([y, z, fore, back, half, inner = 0]) => [y, z, fore, back, half, square, square, x && x - inner]);
 
-// What lies on the trunk: the breast, the muscles of the back, the shoulder blades, the slope from the neck, the collarbones.
-function onTrunk(fem) {
+// What lies on the trunk: the breast, the muscles of the back, the shoulder blades, the collarbones, and the neck.
+function onTrunk(fem, neck) {
   const scale = SHOULDER_AT[fem] / SHOULDER_AT[0],
     chest = fem
       ? [
@@ -181,16 +180,6 @@ function onTrunk(fem) {
     { ball: [0.114 * scale, 1.275, -0.042], r: [0.042 * scale, 0.115, 0.058], k: 0.04 }, // the broad muscle down the side of the back
     { ball: [0.084 * scale, 1.37, -0.086], r: [0.054 * scale, 0.08, 0.026], tilt: 0.12, k: 0.035 },
     { ball: [0, 1.17, -0.108], r: [0.011, 0.19, 0.022], k: 0.03, cut: true }, // the furrow of the spine
-    // the slope from the neck out to the shoulder's point
-    {
-      muscle: [
-        [0.018, 1.572, -0.054, fem ? 0.018 : 0.022],
-        [0.038 * scale, 1.52, -0.05, fem ? 0.02 : 0.025],
-        [0.086 * scale, 1.479, -0.036, fem ? 0.02 : 0.023],
-        [0.148 * scale, 1.434, -0.014, 0.018],
-      ],
-      k: 0.03,
-    },
     {
       muscle: [
         [0.014, 1.456, 0.04, 0.01],
@@ -200,7 +189,7 @@ function onTrunk(fem) {
       ],
       k: 0.034,
     },
-    { ball: [0, 1.474, 0.056], r: [0.014, 0.018, 0.02], k: 0.024, cut: true }, // the hollow between them
+    ...neckParts(neck, scale),
   ];
 }
 
@@ -293,7 +282,8 @@ function foot(x) {
   ];
 }
 
-const body = fem => [{ loft: lofted(TRUNK[fem]) }, ...onTrunk(fem), ...arm(fem)];
+const trunk = (fem, neck) => [{ loft: lofted(TRUNK[fem]) }, ...onTrunk(fem, neck)],
+  body = fem => [...trunk(fem, MIDDLING[fem]), ...arm(fem)];
 const MAKERS = {
   body: fem => [...body(fem), ...shank(fem, LEG), ...foot(HIP_AT[fem])],
   legs: fem => [...body(fem), ...shank(fem, STRAIGHT)],
@@ -321,7 +311,15 @@ function bodyForm(form, fem) {
   return (made[form + fem] ??= createCreatureField(MAKERS[form](fem)));
 }
 
+/**
+ * The field of a trunk with somebody's own neck, without arms and legs: what the neck's skin is measured on (neck-shape.js).
+ * @param {0|1} fem - A woman's.
+ * @param {import('./neck-form.js').NeckNumbers} neck - The neck.
+ * @returns {object} createCreatureField's.
+ */
+const neckField = (fem, neck) => createCreatureField(trunk(fem, neck));
+
 /** Whether what is cut on a form goes round each leg for itself. */
 const hasLegs = form => form === 'body' || form === 'legs';
 
-export { ARM_OUT, HIP_AT, SHOULDER_AT, bodyForm, hasLegs };
+export { ARM_OUT, HIP_AT, SHOULDER_AT, bodyForm, hasLegs, neckField };

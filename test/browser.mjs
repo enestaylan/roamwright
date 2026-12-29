@@ -42,6 +42,7 @@ const fixtures = [
   'engine-pieces',
   'stone-and-thread',
   'laid-ground',
+  'statues',
   'walk-in-building',
 ];
 const examples = [
