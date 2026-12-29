@@ -11,7 +11,7 @@ import { createPlantBeds } from 'roamwright/rendering/plants/plant-beds.js';
 import { createSmallPlants } from 'roamwright/rendering/plants/plant-material.js';
 import { cityMesh } from 'roamwright/rendering/towns/city-mesh.js';
 import { createCityQuarterView } from 'roamwright/rendering/towns/city-quarter-view.js';
-import { orderHedges, orderHouses, orderWalls } from './work.js';
+import { orderGreen, orderHouses, orderWalls } from './work.js';
 
 const WALL_NEAR = 70; // metres within which the bars of a garden's fence are drawn
 
@@ -59,25 +59,22 @@ export function standEstates(
       }
       addHouses(spaces, solids, { room: 0.2 });
     });
-  // the hedges come when all else stands: from afar the trees hide them
+  // the hedges and the bushes come when all else stands: from afar the trees hide them
   ready
-    .then(() => orderHedges(workers))
-    .then(hedges => {
+    .then(() => orderGreen(workers))
+    .then(({ hedges, bushes, blooms }) => {
       const wind = { uTime: { value: 0 }, uWind: { value: new Vector3(1.2, 0, 0.4) }, uWindAxis: { value: new Vector2(0.95, 0.32) } },
         { shrubBatchMaterial: leafy } = createSmallPlants({ seed, ...wind });
-      createPlantBeds({ material: batch => putUnderLamps(leafy(batch), uniforms, ANY_WORLD), seed }).standRows(group, [
-        {
-          names: ['clipped', 'clipped', 'clipped'],
-          rows: hedges.map(({ x, z, size, turn, shade }) => [
-            x,
-            land.bareAt(x, z),
-            z,
-            size,
-            turn,
-            GREENS[Math.floor(shade * GREENS.length)],
-          ]),
-        },
-      ]);
+      const planted = ([x, z, size, turn, ...colour]) => [x, land.bareAt(x, z), z, size, turn, colour];
+      createPlantBeds({ material: batch => putUnderLamps(leafy(batch), uniforms, ANY_WORLD), seed }).standRows(
+        group,
+        [
+          { names: ['clipped', 'clipped', 'clipped'], rows: hedges.map(({ x, z, size, turn, shade }) => [x, land.bareAt(x, z), z, size, turn, GREENS[Math.floor(shade * GREENS.length)]]) }, // prettier-ignore
+          { names: ['bush', 'bush', 'bush'], rows: bushes.map(planted) },
+          { names: ['blossom', 'blossom'], rows: blooms.map(planted) },
+        ],
+        { seenTo: 420 },
+      );
     });
   const update = () => {
     const { x, y, z } = camera.position;

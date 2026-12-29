@@ -7,6 +7,7 @@ import { planMappedQuarter } from 'roamwright/geometry/towns/mapped-quarter.js';
 import { LEVEL } from 'roamwright/geometry/towns/city-window.js';
 import { bareLand } from '../levels.js';
 import { FAR_ROADS, ROUND_ROADS } from '../outskirts.js';
+import { estateGardens } from './gardens.js';
 import { estateHouses } from './houses.js';
 import { STREETS } from './streets.js';
 import { estateHedges, estateThings } from './things.js';
@@ -31,7 +32,7 @@ export const estateJobs = () => ({
     for (const house of houses) house.sides = house.sides.map(side => (side === 'party' ? side : 'street'));
     return { houses, pieces, fittings, plain: houses.map(house => buildHouse(house, { level: LEVEL.far })) };
   },
-  [HEDGES]: () => estateHedges(),
+  [HEDGES]: () => ({ hedges: estateHedges(), ...estateGardens() }),
   [WALLS]: () => estateWalls(),
   [TREES]: () =>
     estateTrees({ heightAt: bareLand, roads: [...ROUND_ROADS, ...FAR_ROADS] }).map(({ kind, x, z, size }) => ({ kind, x, z, size })),
@@ -49,10 +50,10 @@ export const orderHouses = pool => pool.run(HOUSES, {});
  */
 export const orderTrees = pool => pool.run(TREES, {});
 /**
- * The clipped green behind the pavements, in lengths of about two metres.
+ * The clipped green behind the pavements, in lengths of about two metres, and what grows at the feet of the houses.
  * @param {object} pool Workers that do {@link estateJobs}.
- * @returns {Promise<{ x: number, z: number, size: number, turn: number, shade: number }[]>} `shade` picks its green, 0 to 1.
+ * @returns {Promise<{ hedges: ReturnType<typeof estateHedges> } & ReturnType<typeof estateGardens>>} `shade` of a hedge picks its green, 0 to 1.
  */
-export const orderHedges = pool => pool.run(HEDGES, {});
+export const orderGreen = pool => pool.run(HEDGES, {});
 /** @param {object} pool Workers that do {@link estateJobs}. @returns {ReturnType<typeof estateWalls>} Built there, as their faces are many. */
 export const orderWalls = pool => pool.run(WALLS, {});
