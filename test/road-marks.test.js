@@ -44,6 +44,16 @@ test('lines lie to the right as one goes along, follow a bend, and are left out 
   for (const [x, z] of [[-14, 10], [-14, 20], [-9, 25]]) assert.equal(ground.areaAt(x, z).colour, 0x3f7f58); // prettier-ignore
 });
 
+test('a stripe round an island returns to the same mitre on each side', () => {
+  const line = [[0,0],[0,9],[10,9],[10,0],[0,0]]; // prettier-ignore
+  const marks = roadMarks([{ line, at: [0.3, -0.3] }]);
+  for (const [i, { line: stripe }] of marks.entries()) {
+    const inset = i ? 0.3 : -0.3;
+    assert.deepEqual(stripe[0], [inset, inset]);
+    assert.ok(Math.hypot(stripe.at(-1)[0] - inset, stripe.at(-1)[1] - inset) < 1e-8);
+  }
+});
+
 test('marks lie at the height of a road that has one of its own', () => {
   const line = [[0, 0], [0, 9]]; // prettier-ignore
   assert.ok(roadMarks([{ line, y: 6.5, dash: [3, 1] }]).every(({ y }) => y === 6.5));

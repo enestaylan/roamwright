@@ -12,7 +12,7 @@ import { insidePolygon, polygonArea } from 'roamwright/math/plane/polygon.js';
 import { HOUSES } from './data/houses.js';
 import { BEDS, PARKING } from './data/map.js';
 import { BAYS_FIT } from './data/worked.js';
-import { ROUND_ROADS, roadSheet, campusRoute } from './outskirts.js';
+import { ROUND_ROADS, byLibrary, roadSheet, campusRoute } from './outskirts.js';
 
 const HEART = [-30, 60],
   REACH = 330, // metres from the heart within which the roads are drawn in full
@@ -155,7 +155,7 @@ export function onRoads() {
     };
   return [
     ...streets
-      .filter(road => !road.isAvenue)
+      .filter(road => !road.isAvenue && !byLibrary(road))
       .flatMap(road => {
         const { line, width, isOneWay } = road,
           own = (row, spare) => {

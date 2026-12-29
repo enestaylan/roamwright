@@ -61,6 +61,15 @@ export const campusRoute = order =>
     .sort((a, b) => order(a) - order(b))
     .flatMap(({ line }, i) => (i ? line.slice(1) : line));
 
+/** @param {object} road A mapped drive. @returns {boolean} Whether it belongs to the divided road from the library up to Engineering. */
+export const byLibrary = ({ drive }) => drive >= 6 || (drive < 0 && drive >= -3);
+
+/** Both carriageways, in the direction of travel, ending where the long hill begins. */
+export const LIBRARY_DRIVE = {
+  out: campusRoute(road => byLibrary(road) && road.drive),
+  back: campusRoute(road => byLibrary(road) && -road.drive),
+};
+
 const SHEET = {
   roads: ROUND_ROADS,
   lots: [...PARKING.map(line => readMapLine(line)), ...MIDDLES.map(({ line: [[x, z]], width }) => roundOutline(x, z, width / 2))],
