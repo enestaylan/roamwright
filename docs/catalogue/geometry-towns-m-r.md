@@ -35,6 +35,45 @@ import { mulberry32 } from 'roamwright/math/numbers/random.js';
 buildRuinWall(into, mulberry32(4), { ax: 6, az: -4, bx: 10, bz: 4, tall: 2.4, ground: groundAt });
 ```
 
+## A chain-link fence or a mesh cage round a court, a playground, a yard or bins
+
+`buildMeshFence` of `geometry/towns/mesh-fence.js` ([Parts](part.md)). A fence of wire mesh between steel posts, as round a playing court, a playground, a works yard or a building site: posts with their caps, a rail at the top, one half-way up where it is high, and one at the foot; gates in frames of their own, shut or standing open. It follows its line round any corner and over any slope. The posts are faces of the town; the mesh between them is told as panels, which `createWireMesh` (rendering/towns/wire-mesh.js) draws as what one sees through. Worker-safe.
+
+```js
+import { CityFaces } from 'roamwright/geometry/builder/city-surface.js';
+import { buildMeshFence } from 'roamwright/geometry/towns/mesh-fence.js';
+import { cityMesh } from 'roamwright/rendering/towns/city-mesh.js';
+import { createWireMesh } from 'roamwright/rendering/towns/wire-mesh.js';
+
+const faces = new CityFaces(),
+  { panels, solids } = buildMeshFence(faces, {
+    line: [[0, 0], [36, 0], [36, 18], [0, 18]],
+    closed: true,
+    gates: [{ at: 4, width: 1.1, open: 0.9 }], // metres along the line
+  });
+scene.add(cityMesh(faces, kit.outside), createWireMesh(panels, { uniforms }));
+```
+
+**Gives back:** The mesh, and what one cannot walk through, for `addHouses`; a gate that stands open lets one by. **Shown by:** [bilkent/lojmans/school.js](../../examples/bilkent/lojmans/school.js), [bilkent/lojmans/slope.js](../../examples/bilkent/lojmans/slope.js).
+
+## A climbing frame, a playground's tower with its net, ladder and slide, or a toy house
+
+`buildPlayFrame` of `geometry/towns/play-frame.js` ([Parts](part.md)). What children climb on in a playground of steel and plastic: towers with a deck between bright posts, a ladder or a ramp up to them, a net of chains, bars to swing along from one to the next and a slide down; and a toy house to sit in. Told in the frame's own metres from its middle, so that one row stands it anywhere. Worker-safe.
+
+```js
+import { CityFaces } from 'roamwright/geometry/builder/city-surface.js';
+import { buildPlayFrame, buildToyHouse } from 'roamwright/geometry/towns/play-frame.js';
+import { cityMesh } from 'roamwright/rendering/towns/city-mesh.js';
+import { createWireMesh } from 'roamwright/rendering/towns/wire-mesh.js';
+
+const faces = new CityFaces(),
+  { panels, solids } = buildPlayFrame(faces, { at: [12, -4], turn: 0.4, sides: ['ladder', 'net'] });
+buildToyHouse(faces, { at: [17, -2], turn: 1.2 });
+scene.add(cityMesh(faces, kit.outside), createWireMesh(panels, { weave: 'square', colour: 0xf2f2ee }));
+```
+
+**Gives back:** The white mesh at the back of its decks for `createWireMesh`, and what bars the way, for `addHouses`.
+
 ## A country road or a footpath worn into the ground
 
 `roadRibbon` of `geometry/towns/road-ribbon.js` ([Parts](part.md)). An earth road as a strip that lies on the ground.
@@ -289,6 +328,28 @@ buildParasol(faces, { x: 6, y: 0, z: 1, sides: 8, reach: 1.2, colours: [[0.5, 0.
 buildParasol(faces, { x: 9, y: 0, z: 1, sides: 6, reach: 1.5, open: 0 }); // folded up and tied
 ```
 
+## A playground or a children's park in a quarter, a park or a school's yard
+
+`playYardLand` of `geometry/towns/play-yard.js` ([Groups and places](place.md)). A children's park: floors of slabs and of sand, each level at its own height, a path in from the street, low walls of painted plaster, a mesh fence with its gate, and in it whatever a row names: frames to climb on, toy houses, benches, a bin, a board. `says what it asks of the land, {@link buildPlayYard` builds what stands there. Worker-safe.
+
+```js
+import { CityFaces } from 'roamwright/geometry/builder/city-surface.js';
+import { buildPlayYard, playYardLand } from 'roamwright/geometry/towns/play-yard.js';
+
+const yard = {
+    y: 2,
+    floors: [{ points: [[0, 0], [12, 0], [12, 9], [0, 9]], surface: 'unpaved', colour: 0xc3b394 }],
+    fence: { line: [[-1, -1], [13, -1], [13, 10], [-1, 10]], gates: [{ at: 4, width: 1.5, open: 1.4 }] },
+    frames: [{ at: [4, 4] }],
+    houses: [{ at: [10, 6], turn: 0.5 }],
+    things: [{ kind: 'bench', at: [6, 8], turn: 0 }],
+  },
+  { grades, areas } = playYardLand(yard), // for `createLaidLand`
+  { panels, solids } = buildPlayYard(new CityFaces(), yard, { groundAt: () => 2 });
+```
+
+**Gives back:** What it asks of the land and lays on it. **Shown by:** [bilkent/ground.js](../../examples/bilkent/ground.js), [bilkent/lojmans/show.js](../../examples/bilkent/lojmans/show.js).
+
 ## A quarter of a town of today on its real map, on a slope
 
 `planMappedQuarter` of `geometry/towns/mapped-quarter.js` ([Groups and places](place.md)). A quarter of a town of today on its real map: every house on its own outline and its own piece of falling street. What each side of a house looks at, how the ground lies along it, what stands opposite and what its shops sell is worked out from the outlines, the streets and the ground; whatever the map tells of a house (its height, storeys, age, use, way of building) holds, the rest is drawn from a seed. The sister of `planQuarter` for a place that exists; the same view draws both. Worker-safe.
@@ -467,6 +528,26 @@ import { soakingPit } from 'roamwright/geometry/towns/pit-parts.js';
 const houses = createHouseKit({ shapes: createUnitShapes() });
 soakingPit(houses.site(houses.kitNew(), { seed: 2 }), { row: 3, gap: 5, liquor: 0x4c2e1d });
 ```
+
+## A tennis court, a basketball court or a pitch out of doors, with its fence, net and floodlights
+
+`playCourt` of `geometry/towns/play-court.js` ([Groups and places](place.md)). A court in the open, as a school, a park or a quarter has it: one or more side by side, each a floor of its own colour in a surround of another, with its game's lines, a net where the game has one, a mesh fence with its gate about them all, floodlight masts at the corners and benches along the side. `says what lies on the land, {@link buildPlayCourt` what stands on it. Worker-safe.
+
+```js
+import { CityFaces } from 'roamwright/geometry/builder/city-surface.js';
+import { buildPlayCourt, NET_WEAVE, playCourt } from 'roamwright/geometry/towns/play-court.js';
+import { createWireMesh } from 'roamwright/rendering/towns/wire-mesh.js';
+
+const faces = new CityFaces(),
+  court = playCourt({ game: 'tennis', at: [144, -642], turn: 1.51, count: 2 });
+// the land: grades: [court.grade], areas: [...court.areas]
+const { panels, nets, solids } = buildPlayCourt(faces, court, { y: land.groundAt(...court.at) });
+scene.add(createWireMesh(panels), createWireMesh(nets, NET_WEAVE));
+```
+
+**Gives back:** `points` its outline at the fence, `grade` the level it needs and `areas` its floors and lines, as `createLaidLand` takes them; `own`, what `buildPlayCourt` reads. **Shown by:** [bilkent/lojmans/courts.js](../../examples/bilkent/lojmans/courts.js), [bilkent/lojmans/show.js](../../examples/bilkent/lojmans/show.js).
+
+**In `NET_WEAVE`:** `weave`, `cell`, `wire`, `colour`, `metalness`, `roughness`.
 
 ## A town seen from far off, from a handful of numbers
 

@@ -236,7 +236,7 @@ const cover = createNaturalCover({
 cover.at(0, 2, []); // [dry, damp, stony, worn], each 0 to 1: here it is trodden bare
 ```
 
-**Gives back:** `at` writes `[dry, damp, stony, worn]`; `unmownAt` says how far the grass is left to grow there, 0 to 1; `colorAt` the ground's tone there, sRGB, 0 to 255; `grass`, the sward that grows there. **Shown by:** [bilkent/ground.js](../../examples/bilkent/ground.js).
+**Gives back:** `at` writes `[dry, damp, stony, worn]`; `unmownAt` says how far the grass is left to grow there, 0 to 1; `colorAt` the ground's tone there, sRGB, 0 to 255, with the `tones` of its areas; `grass`, the sward that grows there. **Shown by:** [bilkent/ground.js](../../examples/bilkent/ground.js).
 
 ## Nests and perches for ravens, eagles or gulls on a crag
 

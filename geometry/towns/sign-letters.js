@@ -2,7 +2,15 @@
  * Writing on signs: Latin letters, capital and small, digits and stops drawn with one pen, as wide and as fine as a sign wants them, with the marks over and
  * under the letters that many tongues write (Ç, Ğ, İ, Ö, É, Ñ, Å ...). Worker-safe.
  *
+ * ```js
+ * import { writeText, textWidth } from 'roamwright/geometry/towns/sign-letters.js';
+ *
+ * const strokes = writeText('Ankara Garı'); // lines of `[x, y]` points, in heights of a letter
+ * textWidth('Ankara Garı'); // how broad it is, in the same measure
+ * ```
+ *
  * @level matter
+ * @need words on a sign, a fascia or a wall, in the letters of many tongues
  * @module
  */
 

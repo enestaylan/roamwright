@@ -16,6 +16,7 @@
  * @need to know whether a place is clear of streets and houses
  * @module
  */
+import { cellKey } from '../../math/plane/cell-key.js';
 import { insidePolygon } from '../../math/plane/polygon.js';
 
 const FILED = 50; // metres, the side of a square
@@ -38,7 +39,6 @@ function awayFrom(x, z, [ax, az], [bx, bz]) {
 export function clearGround({ roads = [], houses = [], verge = 4, apart = 6 }) {
   // both are filed by squares of the land, so that a place asks only what lies about its own, however large the town
   const squares = new Map(),
-    keyOf = (i, j) => i * 65536 + j,
     none = { stretches: [], outlines: [] };
   function file(list, points, wide, item) {
     const [i0, i1, j0, j1] = [0, 1].flatMap(axis => {
@@ -47,7 +47,7 @@ export function clearGround({ roads = [], houses = [], verge = 4, apart = 6 }) {
     });
     for (let i = i0; i <= i1; i++)
       for (let j = j0; j <= j1; j++) {
-        const key = keyOf(i, j);
+        const key = cellKey(i, j);
         if (!squares.has(key)) squares.set(key, { stretches: [], outlines: [] });
         squares.get(key)[list].push(item);
       }
@@ -56,7 +56,7 @@ export function clearGround({ roads = [], houses = [], verge = 4, apart = 6 }) {
     line.slice(1).forEach((to, i) => file('stretches', [line[i], to], width / 2 + verge, { from: line[i], to, wide: width / 2 + verge }));
   for (const { footprint } of houses) file('outlines', footprint, apart, footprint);
   return (x, z) => {
-    const { stretches, outlines } = squares.get(keyOf(Math.floor(x / FILED), Math.floor(z / FILED))) ?? none;
+    const { stretches, outlines } = squares.get(cellKey(Math.floor(x / FILED), Math.floor(z / FILED))) ?? none;
     return (
       !stretches.some(({ from, to, wide }) => awayFrom(x, z, from, to) < wide) &&
       !outlines.some(

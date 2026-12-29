@@ -67,3 +67,4 @@ export { PLANTINGS, plantBed } from './planted-bed.js';
 export { PARK_TREES, treeForms } from './park-tree-kinds.js';
 export { STREET_TREES, growStreetTrees, orderStreetTrees, streetTreeJobs } from './street-tree-kinds.js';
 export { FAR_GROWTH, FAR_PLANTED, farCrownBody, planFarWoods } from './far-woods.js';
+export { STAND_FIELDS, standWoods } from './wood-stands.js';
