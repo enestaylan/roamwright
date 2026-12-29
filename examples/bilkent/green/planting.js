@@ -96,8 +96,13 @@ const SINGLE = {
 
 /** Lawns and beds where they stand in loose rows: metres between them, their kinds, their size. */
 const ROWS = [
-  ...LAWNS_THERE.slice(0, 2).map(points => ({ points, apart: 3.7, kinds: ['locust', 'birch', 'ash', 'lime', 'plane'], size: [0.5, 0.72] })),
-  ...LAWNS_THERE.slice(2).map(points => ({ points, apart: 3.3, kinds: ['ash', 'birch', 'locust'], size: [0.45, 0.62] })),
+  ...LAWNS_THERE.slice(0, 2).map(points => ({
+    points,
+    apart: 3.7,
+    kinds: ['locust', 'locust', 'birch', 'locust', 'plane'],
+    size: [0.5, 0.72],
+  })),
+  ...LAWNS_THERE.slice(2).map(points => ({ points, apart: 3.3, kinds: ['locust', 'birch', 'locust'], size: [0.45, 0.62] })),
   ...BEDS_THERE.map(points => ({ points, apart: 3.8, kinds: ['locust', 'maple', 'plane', 'ash'], size: [0.55, 0.8] })),
   ...SUNK.map(({ points }) => ({ points, apart: 3.4, kinds: ['maple', 'lime', 'ash'], size: [0.32, 0.44], chance: 0.8 })),
 ];
