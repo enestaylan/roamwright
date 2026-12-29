@@ -9,7 +9,7 @@ import { dripLines, stakeTree } from 'roamwright/geometry/towns/tree-care.js';
 export const LIBRARY_BED = {
   surface: 'gravel',
   group: 'paving',
-  colour: 0x725131,
+  colour: 0x6d5230,
   wear: 0.68,
   seed: 15,
   kerbColour: 0xaca08a,
@@ -29,10 +29,13 @@ export const LIBRARY_BED = {
 
 // The row turns with the road. Turn the stays between the laterals and leave the mast at the bend on its own.
 export const SAPLINGS = [
-  [-9.21,-149.75,0.25,0.3],[-9.38,-145.68,0.27,1.6],[-9.54,-141.33,0.24,2.6],[-9.86,-137.14,0.255,4.8],
-  [-10.6,-128.48,0.28,6.7],[-11.7,-120.67,0.275,7.9],[-12.98,-116.41,0.245,9],[-13.6,-112.5,0.27,11],
-  [-14.81,-108.22,0.29,13.1],[-16.2,-104.2,0.255,15],[-17.7,-100.53,0.28,16.2],[-19.51,-96.41,0.26,17.5],
-].map(([x,z,size,turn])=>({x,z,size,kind:'whitePoplar',turn})); // prettier-ignore
+  [-9.21,-149.75,0.94,0.3],[-9.38,-145.68,1.01,1.6],[-9.54,-141.33,0.9,2.6],[-9.86,-137.14,0.96,4.8],
+  [-10.6,-128.48,1.05,6.7],[-11.7,-120.67,1.03,7.9],[-12.98,-116.41,0.92,9],[-13.6,-112.5,1.01,11],
+  [-14.81,-108.22,1.09,13.1],[-16.2,-104.2,0.96,15],[-17.7,-100.53,1.05,16.2],[-19.51,-96.41,0.98,17.5],
+].map(([x,z,size,turn])=>({x,z,size,kind:'youngPoplar',turn})); // prettier-ignore
+
+const HOSE = { buried: 1, radius: 0.015, colour: 0x40372c },
+  STAYS = { trunk: 0.048, wood: 0xdcc18d };
 
 // The laterals stop short of the kerbs and start again beyond the dark path.
 const WATER = [
@@ -115,6 +118,6 @@ const WATER = [
  * @returns {object[]} Solids around the stays.
  */
 export function tendLibraryBed(faces, groundAt) {
-  for (const [i, bed] of WATER.entries()) dripLines(faces, groundAt, { ...bed, seed: 37 + i, buried: 1, radius: 0.015 });
-  return SAPLINGS.map(tree => stakeTree(faces, groundAt, tree));
+  for (const [i, bed] of WATER.entries()) dripLines(faces, groundAt, { ...bed, ...HOSE, seed: 37 + i });
+  return SAPLINGS.map(tree => stakeTree(faces, groundAt, { ...tree, ...STAYS }));
 }

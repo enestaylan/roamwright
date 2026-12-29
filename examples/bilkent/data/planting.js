@@ -21,6 +21,7 @@ export const KINDS = {
   plane: { park: 'plane' },
   chestnut: { tree: 'chestnut', forms: 1 },
   poplar: { tree: 'poplar', forms: 3 },
+  youngPoplar: { tree: 'youngPoplar', forms: 1 },
   whitePoplar: { tree: 'whitePoplar', forms: 2 },
   creepingJuniper: { tree: 'creepingJuniper', forms: 1 },
   silverPoplar: { park: 'poplar' },

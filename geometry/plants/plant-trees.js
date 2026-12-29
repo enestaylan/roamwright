@@ -8,6 +8,7 @@
  * ```js
  * import { growKind } from 'roamwright/geometry/plants/plant-trees.js';
  *
+ * growKind('youngPoplar'); // a nursery tree, clear above a metre-high tie
  * growKind('whitePoplar', { form: 1, seed: 8 }); // an older tree with a broader crown
  * growKind('creepingJuniper'); // a shrub about a metre high
  * ```

@@ -72,3 +72,26 @@ test('the poplars rise well above their spread and the juniper covers the ground
     }
   }
 });
+
+test('a staked poplar keeps a thin clear stem under its crown at every distance', () => {
+  const { near, far } = growKind('youngPoplar', { seed: 11 });
+  for (const parts of [near, near.light.wood, far]) {
+    let foot = Infinity,
+      top = -Infinity,
+      lowLeaf = Infinity,
+      widest = 0;
+    for (let i = 0; i < parts.p.length; i += 3) {
+      const y = parts.p[i + 1];
+      if (!parts.b[i + 2]) {
+        lowLeaf = Math.min(lowLeaf, y);
+        continue;
+      }
+      foot = Math.min(foot, y);
+      top = Math.max(top, y);
+      if (y >= 0 && y < 1.5) widest = Math.max(widest, Math.hypot(parts.p[i], parts.p[i + 2]));
+    }
+    assert.ok(foot < 0 && top > 2, 'wood reaches from the soil into the crown');
+    assert.ok(widest > 0 && widest < 0.05, 'stem fits the tie');
+    if (parts !== near.light.wood) assert.ok(lowLeaf > 1.7 && lowLeaf < 2.6, 'leaves clear the stakes');
+  }
+});

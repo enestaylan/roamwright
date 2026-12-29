@@ -87,6 +87,15 @@ const WHITE_POPLAR = {
   leaf: { ...MAPLE.leaf, card: 0.54, spread: 0.62, hang: 0.17, shade: 0.72, greens: [0x637a43, 0x718c50, 0x657d49, 0x738853, 0x5e733e] },
   far: { ...MAPLE.far, cell: 0.78 },
 };
+// A nursery tree has been cleared of low branches. Its straight lower stem still fits inside a stake tie.
+const YOUNG_POPLAR = {
+  bole: { height: 4.1, clear: 1.95, lean: 0.085, wander: 0.007 },
+  crown: { ...WHITE_POPLAR.crown, foot: 2.55, top: 4.65, reach: 0.48, lobes: 13, size: [0.27, 0.44], flat: 1.16, light: 610 },
+  shoots: { ...WHITE_POPLAR.shoots, step: 0.13, sight: 1.2, reached: 0.16, most: 660 },
+  wood: { ...WHITE_POPLAR.wood, girth: 0.033, stubs: 0 },
+  leaf: { ...WHITE_POPLAR.leaf, card: 0.31, each: 3, shade: 0.56 },
+  far: { ...WHITE_POPLAR.far, card: 0.59, cell: 0.4 },
+};
 const WHITE_POPLAR_FORMS = [
   {},
   {
@@ -179,6 +188,7 @@ export const BLUE_SPRUCE_FORMS = Object.freeze([
  * @type {Object<string, { species: object, forms: readonly object[], stream: number }>}
  */
 export const TREE_KINDS = Object.freeze({
+  youngPoplar: { species: YOUNG_POPLAR, forms: [{}], stream: 557 },
   whitePoplar: { species: WHITE_POPLAR, forms: WHITE_POPLAR_FORMS, stream: 467 },
   creepingJuniper: { species: CREEPING_JUNIPER, forms: [{}], stream: 547 },
   maple: { species: MAPLE, forms: MAPLE_FORMS, stream: 443 },
