@@ -2,7 +2,7 @@
 
 A person's head stands on a neck that turns, nods and tilts as a real one does. It is one skin from the skull to the back, on near bodies, plainer ones farther off and the people of a crowd, and it needs nothing from you: whoever poses a figure turns its head, and the neck goes half as far.
 
-![Twelve necks from behind, from the side and from the front: a man, a slight woman, an old man, a stout man, a child and a strong man; then one thing changed at a time: slight, corded, fat, with strong slopes, long, and leaning forward](necks.jpg)
+![Twelve necks from behind, from the side and from the front: a man, a slight woman, an old man, a stout man, a child and a strong man; then one thing changed at a time: slight, corded, fat, with strong slopes, long, and leaning forward](https://raw.githubusercontent.com/enestaylan/roamwright/main/docs/necks.jpg)
 
 ## At which level you use it
 
