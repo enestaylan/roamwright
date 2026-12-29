@@ -49,6 +49,25 @@ const FACET = 1.3, // metres: the longest side of a face that carries light
 
 const use = (faces, { surface, colour, wear }, seed = 7) => faces.use(SURFACE[surface], C(colour), wear, seed);
 
+const OVER_LINING = 0.3; // metres of roof over the lining and its beams, at the least
+
+// The roof as it falls to every side of a hall: how far in from its gutter a point lies, how steep it is, and how high it is there. The hips come up to the
+// dome's spring, and where a side is nearest it is over the ring already, for the lining is under it there.
+function roofPlanes({ base, at, eye, ring, drum, dome, roof: { gutter }, roofFoot }) {
+  const reach = eye + 0.15,
+    round = Math.max(48, dome?.ribs ?? 24),
+    onDrum = k => [Math.sin((k / round) * Math.PI * 2) * reach, Math.cos((k / round) * Math.PI * 2) * reach],
+    depthAt = ([x, z]) =>
+      Math.min(...base.map(([ax, az], i) => {
+        const [bx, bz] = base[(i + 1) % base.length];
+        return Math.abs((bz - az) * (x - ax) - (bx - ax) * (z - az)) / Math.hypot(bx - ax, bz - az);
+      })) - gutter, // prettier-ignore
+    depths = Array.from({ length: round }, (_, k) => depthAt(onDrum(k).map((v, axis) => v + at[axis]))),
+    highest = ring + drum - 0.2,
+    slope = Math.max((highest - roofFoot) / Math.max(0.5, ...depths), (ring + 0.1 - roofFoot) / Math.max(0.5, Math.min(...depths)));
+  return { reach, round, onDrum, depths, highest, slope, heightAt: point => Math.min(highest, roofFoot + depthAt(point) * slope) };
+}
+
 /**
  * Reads what a room of a plan says of it.
  *
@@ -90,7 +109,14 @@ export function readLantern(told, room, over = []) {
   if (shareOf(parts) < polygonArea(hole) * 0.999)
     throw new RangeError(`${where}: its lantern, ${foot} m from the middle, does not stand all over it`);
   if (shareOf(over) > 0.001) throw new RangeError(`${where}: its lantern has the storey above over it`);
-  return { ...words, at, rings, hole, base, ceiling, roofFoot: y + height, ring, top: ring + drum + (dome?.high ?? 0) };
+  const roofFoot = y + height,
+    { heightAt } = roofPlanes({ ...words, base, at, ring, roofFoot });
+  // a row of the lining that bows up higher than the roof is there comes down under it, as a whole
+  for (const row of rings.slice(1, -1)) {
+    const most = Math.min(...row.map(([x, , z]) => heightAt([x, z]))) - OVER_LINING;
+    for (const corner of row) corner[1] = Math.min(corner[1], most);
+  }
+  return { ...words, at, rings, hole, base, ceiling, roofFoot, ring, top: ring + drum + (dome?.high ?? 0) };
 }
 
 /**
@@ -211,23 +237,10 @@ function ribsOver(faces, dome, { radius, spring, broad }) {
  * @param {object} lantern Of {@link readLantern}.
  */
 export function buildLanternOutside(faces, lantern) {
-  const { base, roof, at, eye, ring, drum, dome, roofFoot, steel } = lantern,
+  const { base, roof, at, ring, drum, dome, roofFoot, steel } = lantern,
     { gutter, bands } = roof,
-    reach = eye + 0.15,
     spring = ring + drum,
-    // how far in from the gutter the drum stands, all round it: least where a side is nearest, most under the hips, which come up to the dome's spring
-    round = Math.max(48, dome?.ribs ?? 24),
-    onDrum = k => [Math.sin((k / round) * Math.PI * 2) * reach, Math.cos((k / round) * Math.PI * 2) * reach],
-    depths = Array.from({ length: round }, (_, k) => {
-      const [x, z] = onDrum(k).map((v, axis) => v + at[axis]);
-      return Math.min(...base.map(([ax, az], i) => {
-        const [bx, bz] = base[(i + 1) % base.length];
-        return Math.abs((bz - az) * (x - ax) - (bx - ax) * (z - az)) / Math.hypot(bx - ax, bz - az);
-      })) - gutter; // prettier-ignore
-    }),
-    highest = spring - 0.2,
-    // up to the dome's spring where the hips come, and over the ring already where a side is nearest: the lining is under it there
-    slope = Math.max((highest - roofFoot) / Math.max(0.5, ...depths), (ring + 0.1 - roofFoot) / Math.max(0.5, Math.min(...depths))),
+    { reach, round, onDrum, depths, highest, slope } = roofPlanes(lantern),
     isUnder = outline => outline.every(([x, z]) => Math.hypot(x - at[0], z - at[1]) < reach * 0.94);
   let outline = insetPolygon(base, gutter),
     up = roofFoot + 0.12;

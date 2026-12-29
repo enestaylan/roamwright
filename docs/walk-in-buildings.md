@@ -107,7 +107,7 @@ const hours = gatheringHours([4.5, 12, 15.4, 18.1, 19.5], { long: 0.35, quiet: 0
 const rows = [{ room: 'hall', stays: inRows({ x: 0, z: 9, yaw: 0, wide: 16, rows: 5, deep: 1.2, rest: 'heels', rite }), hours }]; // prettier-ignore
 ```
 
-The hours of the five prayers, for any place and day, are `prayerHours` (`math/light/sun-hours.js`). Nobody comes, joins or leaves in the midst of a rite: they wait until all are at rest. The rows of a storey that name the same `looks` are one crowd: `looks: ['imam']` (`STAFF_LOOKS`) for the one before the rows, other names for a gallery above.
+The hours of the five prayers, for any place and day, are `prayerHours` (`math/light/sun-hours.js`). Nobody comes, joins or leaves in the midst of a rite: they wait until all are at rest. Nor do they set a bag down beside them in such a row. The rows of a storey that name the same `looks` are one crowd: `looks: ['imam']` (`STAFF_LOOKS`) for the one before the rows, other names for a gallery above.
 
 `premises.update(seconds, people.movers.flatMap(({ bodies }) => bodies))` lets the doors open before them.
 
@@ -459,7 +459,7 @@ export const plan = {
 };
 ```
 
-- `foot` and `eye` are metres from its middle (`at`, the room's if not said) to where the lining begins and to the ring it rises to, `rise` how far that is above the ceiling, `sides` and `tiers` how the lining is folded.
+- `foot` and `eye` are metres from its middle (`at`, the room's if not said) to where the lining begins and to the ring it rises to, `rise` how far that is above the ceiling, `sides` and `tiers` how the lining is folded. The lining bows up a little on its way; where the roof over it is too flat for that, it comes down under it by itself.
 - `drum` is how high the ring stands under the dome, `star` lays beams across it. `dome: null` is a flat round of glass; `dome.point`, 0 to 1, draws it up into a point. `glow` is how bright its glass is by night from outside.
 - `lining`, `beams`, `steel`, `roof` are stuffs, `{ surface, colour, wear }`; the roof also has a `gutter` and lapped `bands`.
 - A hall of prayer: eight sides under a round dome. A chapel: `sides: 4, tiers: 1` and a pointed one. A market or a reading room: `sides: 12, dome: null`.

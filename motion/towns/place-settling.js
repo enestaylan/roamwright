@@ -142,7 +142,8 @@ export function createSettling({ figures, steps, heightAt, manners, random }) {
       leadGaze(figure.gaze, 0, 0, 0, dt);
       return;
     }
-    figure.bag = member.setsDown && !table && rest !== 'sit' && rest !== 'lean';
+    // nobody sets a bag down in a row that prays
+    figure.bag = member.setsDown && !table && !party.at.told.rite && rest !== 'sit' && rest !== 'lean';
     if (keepsRite(figure, party.at.told, clock)) return leadGaze(figure.gaze, 0, 0, 0, dt);
     const isDue = now >= member.until && now < party.until - 3;
     if (isDue || figure.at === undefined) {

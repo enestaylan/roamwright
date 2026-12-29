@@ -60,7 +60,14 @@ for (const [name, lantern] of Object.entries(FORMS))
     assert.ok(bounds.y1 >= top);
     assert.equal(windows.filter(({ ny }) => ny === -1).length, 1);
     // straight up from any place of the floor there is something over one's head
-    for (const [x, z] of [[9, 9], [9 + eye * 0.7, 9], [9, 9 + (eye + lantern.foot) / 2], [3, 3], [15.5, 4]]) // prettier-ignore
+    for (const [x, z] of [
+      [9, 9],
+      [9 + eye * 0.7, 9],
+      [9, 9 + (eye + lantern.foot) / 2],
+      [3, 3],
+      [15.5, 4],
+    ])
+      // prettier-ignore
       assert.ok(
         seen.some(({ corners: [a, b, c, d], looks, middle }) => {
           if (looks[1] > -0.02 || middle[1] < 2) return false;
@@ -82,6 +89,26 @@ test('the roof outside lies over the lining within', () => {
         Math.hypot(face.middle[0] - x, face.middle[2] - z) < Math.hypot(best.middle[0] - x, best.middle[2] - z) ? face : best,
       );
     assert.ok(near.middle[1] > y - 0.5, `${near.middle[1]} over ${y}`);
+  }
+});
+
+test('the lining bows up no higher than the roof over it, however flat that is', () => {
+  for (const lantern of [...Object.values(FORMS), { foot: 8.4, eye: 2.2, rise: 5, tiers: 3, drum: 0.6 }]) {
+    const building = readBuilding(plan(lantern)),
+      roof = facesOf(buildOutside(building).faces).filter(({ looks, size }) => size > 1e-4 && looks[1] > 0.1),
+      { rings, ceiling } = building.rooms[0].lantern;
+    let many = 0;
+    for (const [x, y, z] of rings.slice(1, -1).flat()) {
+      const over = roof.filter(({ corners: [a, b, c, d], middle }) => {
+        const inside = [[a, b], [b, d], [d, c], [c, a]].map(([p, q]) => (q[0] - p[0]) * (z - p[2]) - (q[2] - p[2]) * (x - p[0])); // prettier-ignore
+        return middle[1] > ceiling && (inside.every(v => v >= -1e-6) || inside.every(v => v <= 1e-6));
+      });
+      if (!over.length) continue;
+      many++;
+      const up = Math.max(...over.map(({ corners: [a], looks }) => a[1] - ((x - a[0]) * looks[0] + (z - a[2]) * looks[2]) / looks[1]));
+      assert.ok(up > y + 0.1, `the roof at ${x.toFixed(1)}, ${z.toFixed(1)} is ${up.toFixed(2)} m high, the lining ${y.toFixed(2)}`);
+    }
+    if (rings.length > 2) assert.ok(many > 3, `${many} measured`);
   }
 });
 

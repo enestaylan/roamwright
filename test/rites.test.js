@@ -94,6 +94,7 @@ test('those in a hall take up its rite together, at rest, and nobody gets up in 
       for (const figure of people.figures) {
         const was = at.get(figure) ?? '';
         if (was !== figure.rite) assert.ok(restsInRite('prostrations', figure.riteAt), `at ${figure.riteAt.toFixed(1)} s`);
+        assert.ok(!figure.bag, 'a bag stands in a row that prays');
         if (figure.rite) assert.ok(figure.role === 'heels' && figure.settled === 1 && !figure.at);
         at.set(figure, figure.rite);
       }
