@@ -34,8 +34,15 @@ const LINED = { off: 0.35, colour: 0x17181a }, // metres behind the face of the 
 export const CLOSED_CELL = 160;
 
 // Dark walls that look inward, behind the panes: a picture taken from inside such a house, or as one passes its corner, never shows its window frames
-// hanging in the air before the world outside.
-function line(faces, { outline, base, top }) {
+// hanging in the air before the world outside. Each storey has its own, so that none stands over the roof of a lower wing.
+function line(faces, { storeys, base, top }) {
+  const runs = [];
+  storeys.forEach(({ outline, y }, i) => {
+    if (outline !== storeys[i - 1]?.outline) runs.push({ outline, from: i ? y : base });
+  });
+  runs.forEach(({ outline, from }, i) => lineStoreys(faces, { outline, base: from, top: runs[i + 1]?.from ?? top }));
+}
+function lineStoreys(faces, { outline, base, top }) {
   const isOutward = polygonArea(outline) > 0,
     moved = insetPolygon(outline, isOutward ? LINED.off : -LINED.off),
     behind = moved ?? outline; // a house too narrow for it has them right at its walls

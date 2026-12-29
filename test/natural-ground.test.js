@@ -111,3 +111,27 @@ test('cover held at points far apart has no border finer than they are', () => {
   assert.ok(steepest(2) < 1, 'over two metres it is never crossed between two points');
   assert.ok(steepest(0) > steepest(2) * 1.5);
 });
+
+test('a strip nobody mows stands tall in a lawn, and passes softly into what is cut', () => {
+  const cover = createNaturalCover({ country: 'lawn', unmown: [{ line: [[-50, 0], [50, 0]], width: 4, soft: 1 }] }), // prettier-ignore
+    tuftAt = createOpenGrass({
+      look: OPEN_GRASS.lawn,
+      noise: createNoise(3).vnoise,
+      ground: () => 0,
+      depth: () => -5,
+      coverAt: cover.at,
+      colorAt: cover.colorAt,
+      unmownAt: cover.unmownAt,
+    }),
+    tallAt = z => {
+      const heights = Array.from({ length: 60 }, (_, i) => {
+        const tuft = {};
+        return tuftAt(i * 1.3 - 40, z, 0.5, 0.3, i, 0, tuft, 0.36) ? tuft.tall : 0;
+      });
+      return heights.reduce((sum, one) => sum + one, 0) / heights.length;
+    };
+  assert.equal(cover.unmownAt(0, 0), 1);
+  assert.equal(cover.unmownAt(0, 9), 0);
+  assert.equal(createNaturalCover({ country: 'lawn' }).unmownAt(0, 0), 0);
+  assert.ok(tallAt(0) > 3 * tallAt(9));
+});

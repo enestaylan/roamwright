@@ -111,7 +111,7 @@ export const yurt81 = slab({
         [5.2, 14.2],
         Array.from({ length: 7 }, (_, i) => -9.4 - i * 6.1),
       ),
-      ...sails.map((x, i) => ({ thing: 'shadeSail', wide: 4.6, deep: 4.4, high: 4.1, low: 2.7, girders: true, metal: 0x4b5355, places: [[x, 2.3, i % 2 ? Math.PI / 2 : 0]] })), // prettier-ignore
+      ...sails.map((x, i) => ({ thing: 'shadeSail', wide: 4.6, deep: 4.4, high: 4.9, low: 3.3, girders: true, metal: 0x4b5355, places: [[x, 2.3, i % 2 ? Math.PI / 2 : 0]] })), // prettier-ignore
       ...seats.things,
       { thing: 'plantTub', box: { wide: 1.46, deep: 0.8, high: 0.72, round: false, foot: 1, of: 'iron', color: 0x7f898a }, plant: { shape: 'ball', high: 0.66, wide: 0.78, stem: 0.02 }, places: tubs.map(x => [x, 5.05]) }, // prettier-ignore
     ],

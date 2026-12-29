@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import * as THREE from 'three';
-import { beginClosedHouses, closedJobs } from '../geometry/premises/closed-squares.js';
+import { beginClosedHouses, closedJobs, closedSquares } from '../geometry/premises/closed-squares.js';
 import { createSpaces } from '../motion/solids/spaces.js';
 import { standClosedHouses } from '../rendering/premises/closed-houses.js';
 
@@ -110,4 +110,14 @@ test('what is told round a shut house stands once one comes near to it, and bars
   assert.equal(look(40), before + 1);
   assert.equal(look(40), before + 1); // once
   dispose();
+});
+
+test('the dark lining of a shut house stays under the roof of its lower wing', () => {
+  const body = [[0, 0], [0, 8], [12, 8], [12, 0]], // prettier-ignore
+    wing = [[0, 0], [0, 8], [24, 8], [24, 0]], // prettier-ignore
+    rooms = { name: 'rooms', doors: [{ at: [6, 8], wide: 1.8, barred: true }] },
+    [{ walls }] = closedSquares([{ name: 'House', at: [0, 0], outline: wing, storeys: [{ height: 3, rooms }, ...['one', 'two'].map(name => ({ height: 3, outline: body, rooms: { name } }))] }]); // prettier-ignore
+  let highest = 0;
+  for (let i = 0; i < walls.position.length; i += 3) if (walls.position[i] > 13) highest = Math.max(highest, walls.position[i + 1]);
+  assert.ok(highest > 3 && highest < 4.5, `${highest} m`);
 });

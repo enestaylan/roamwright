@@ -204,7 +204,7 @@ export const canteen = shellPlan({
       leavesAt(low.place(low.long / 2, -ARCADE.deep - 0.12), { wide: 1.9, color: 0x4a3426 }),
       leavesAt(high.place(high.long / 2, -0.12), { y: LOWER, wide: 2.6, high: 2.7, color: 0x4a3426, side: 1 }),
       { thing: 'doorCanopy', shape: 'awning', wide: 4.4, deep: 1.9, high: 2.3, rise: 0.75, thick: 0.02, of: 'cloth', color: 0x23695a, posts: 0, places: [walls[0].place(walls[0].long * 0.42, 0)] }, // prettier-ignore
-      { thing: 'roundPavilion', wide: 3.8, high: 2.35, color: 0x1b8f80, places: [low.place(low.long / 2 + 5.4, 5.2)] },
+      { thing: 'roundPavilion', wide: 3.8, high: 2.35, color: 0x1b8f80, places: [low.place(low.long / 2 + 8.2, 4.2)] },
     ],
     // the forecourt goes on level before the lower door, and the steps come down from the upper one
     aprons: [

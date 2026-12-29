@@ -34,7 +34,7 @@ const WHOLE = 42, // a patch's density where nothing is spared
 /** How many times as far as usual each ring of it stands on a level that holds nothing back. */
 export const GRASS_WHOLE = Object.freeze([2, 3, 5]);
 
-/** What flowers in it by its sward (`OPEN_GRASS`), where the ground is `damp`, `dry` or neither. */
+/** What flowers in it by its sward (`OPEN_GRASS`), where the ground is `damp`, `dry` or neither, or where a lawn is `left` unmown. */
 export const GRASS_FLOWERS = Object.freeze({
   meadow: Object.freeze({
     damp: Object.freeze(['buttercup', 'cowParsley', 'clover']),
@@ -46,7 +46,13 @@ export const GRASS_FLOWERS = Object.freeze({
     fair: Object.freeze(['yarrow', 'globeThistle']),
     dry: Object.freeze(['thistle', 'everlasting', 'globeThistle']),
   }),
-  lawn: Object.freeze({ damp: null, fair: Object.freeze(['clover']), dry: null }), // what stays under the mower's blades
+  // clover is what stays under the mower's blades; `left` is where nobody mows
+  lawn: Object.freeze({
+    damp: null,
+    fair: Object.freeze(['clover']),
+    dry: null,
+    left: Object.freeze(['yarrow', 'plantain', 'dandelion', 'poppy', 'thistle']),
+  }),
 });
 
 /**
@@ -57,7 +63,7 @@ export const GRASS_FLOWERS = Object.freeze({
  * @param {(x: number, z: number) => number} options.groundAt The ground's height, metres.
  * @param {(x: number, z: number) => boolean} [options.clearAt] Where grass may stand: not on a road that was laid, nor in a house.
  * @param {number | null} [options.waterLevel=null] Metres: none grows under it.
- * @param {Record<string, string[] | null> | null} [options.flowers] What flowers where it is `damp`, `fair` and `dry`, by the names of `HERBS`; null for none;
+ * @param {Record<string, string[] | null> | null} [options.flowers] What flowers where it is `damp`, `fair`, `dry` and `left` unmown, by the names of `HERBS`; null for none;
  *   what the country has unless given.
  * @param {number[]} [options.reach=[1]] How many times as far as usual each ring of it stands, from the inmost.
  * @param {number} [options.seed=0] Other grass; the world's own unless given.
@@ -101,6 +107,7 @@ export function growGrass({
       colorAt: (x, z, out) => cover().colorAt(x, z, out),
       bare: (x, z, lies) => lies[3] > BARE + 0.3 || !clearAt(x, z) || steepAt(x, z) > STEEP,
       clearOf: (x, z) => 1 - Math.min(1, cover().at(x, z, held)[3] / BARE),
+      unmownAt: (x, z) => cover().unmownAt?.(x, z) ?? 0,
       flowerAt: (kind, x, z, ix, iz) => pick(blooms[kind] ?? null, x, z, hash(ix, iz, 7)),
     }),
     patch = tuftPatch(() => parent, groundAt, tuftAt);

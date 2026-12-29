@@ -1,56 +1,14 @@
 /**
- * What stands along the ways of the dormitories: globe lamps, benches, bins, stands with bicycles, boards, low walls and rails.
+ * What stands along the ways of the dormitories: benches, bins, stands with bicycles, boards, low walls and rails, and the lamps at the doors; those along the ways stand by the rule of all the campus's (`furnished.js`).
  * @module
  */
-import { readMapLine } from 'roamwright/geometry/maps/map-features.js';
 import { buildFitting } from 'roamwright/geometry/towns/street-fittings.js';
 import { buildIronFence } from 'roamwright/geometry/towns/iron-fence.js';
-import { PATHS } from '../data/map.js';
-import { ROUND_ROADS } from '../outskirts.js';
-import { SLOPE, isClear, worldOf } from './clear.js';
+import { worldOf } from './clear.js';
 import { DORMITORIES } from './index.js';
 
 const BLACK = 0x26292b,
-  SLIM = 0x4c5357,
-  GREEN = 0x1f5f4c,
-  NEW = [-330, 556, -178, 700]; // about 81 and 82 the lamps are the slim ones of 2019
-
-const isIn = ([x0, z0, x1, z1], [x, z]) => x > x0 && x < x1 && z > z0 && z < z1;
-
-// Places along a line, by turns to its left and its right.
-function* beside(line, { every, off, first = every / 2 }) {
-  let next = first,
-    gone = 0,
-    side = 1;
-  for (let i = 0; i + 1 < line.length; i++) {
-    const [[ax, az], [bx, bz]] = [line[i], line[i + 1]],
-      long = Math.hypot(bx - ax, bz - az),
-      [ux, uz] = [(bx - ax) / (long || 1), (bz - az) / (long || 1)];
-    for (; next < gone + long; next += every, side = -side) {
-      const u = next - gone;
-      yield { x: ax + ux * u - uz * off * side, z: az + uz * u + ux * off * side, ax: ux, az: uz };
-    }
-    gone += long;
-  }
-}
-
-let lamps = null;
-/** @returns {object[]} The lamps along the roads and ways, as fittings but for their height: two globes by a road, one by a way. */
-export const lampsHere = () => (lamps ??= standLamps());
-function standLamps() {
-  const all = [],
-    add = (lines, own) => {
-      for (const { line, width } of lines)
-        for (const place of beside(line, { every: own.every, off: width / 2 + own.off })) {
-          const { x, z } = place;
-          if (!isIn(SLOPE, [x, z]) || !isClear(x, z, { house: 1.4, road: 0.5, way: 0.25 }) || all.some(lamp => Math.hypot(lamp.x - x, lamp.z - z) < own.every * 0.55)) continue;
-          all.push({ kind: 'globe', ...own.form, ...place, ...(isIn(NEW, [x, z]) && { colour: SLIM, globes: 1, up: own.form.up + 0.5 }) });
-        }
-    }; // prettier-ignore
-  add(ROUND_ROADS.filter(({ isLane }) => !isLane), { every: 27, off: 1, form: { globes: 2, colour: BLACK, up: 4.3 } }); // prettier-ignore
-  add(PATHS.map(({ line, width }) => ({ line: readMapLine(line), width })), { every: 19, off: 0.6, form: { globes: 1, colour: BLACK, up: 3.1 } }); // prettier-ignore
-  return all;
-}
+  GREEN = 0x1f5f4c;
 
 const by = name => DORMITORIES.find(plan => plan.name === name),
   row = [71, 72, 73, 74].map(number => `${number}. Yurt`);
@@ -101,7 +59,7 @@ const LOOSE = [
   { kind: 'postBin', at: [[-84.6, 494.6, 0], [-75.6, 511, 1.5], [-128, 545.4, 3], [-203.2, 505, 1.5], [-245, 489.8, 0], [-146, 631.6, 0]] },
   { kind: 'noticeBoard', papers: 10, wide: 1.4, at: [[-79.6, 509.6, 1.2]] },
   { kind: 'hydrant', at: [[-72, 622.6, 0], [-178.9, 551.6, 0]] },
-  { kind: 'cabinet', at: [[-181.8, 541.8, 1.5], [-28.6, 536, 1.4]] },
+  { kind: 'cabinet', at: [[-205.6, 474, 1.5], [-28.6, 536, 1.4]] },
 ]; // prettier-ignore
 
 /** Low walls with a rail on them, and rails alone, along the terraces and the edges of the slope, `[x, z]` in the frame of a house. */
@@ -121,7 +79,7 @@ const HELD = { high: 0.95, post: 40, bar: 40, wall: { high: 0.9, thick: 0.45, st
 
 const frame = turn => ({ ax: -Math.cos(turn), az: Math.sin(turn) });
 
-/** Everything of this file but the lamps that stands on a spot, in the world: `{ kind, x, z, turn, ... }`. */
+/** Everything of this file that stands on a spot, in the world: `{ kind, x, z, turn, ... }`. */
 export const STANDS_HERE = [
   ...AT_HOUSES.flatMap(({ house, at, ...words }) => at.map(place => ({ ...words, place: worldOf(by(house), place) }))),
   ...LOOSE.flatMap(({ at, ...words }) => at.map(place => ({ ...words, place }))),
@@ -132,7 +90,7 @@ export const BENCHES_HERE = STANDS_HERE.filter(({ kind }) => kind === 'bench').m
 
 const KEPT = { planter: 1.4, noticeBoard: 0.9, bicycles: 1.4, globe: 0.4, wedgeBench: 2, bench: 1.1 };
 /** What people walk round: `r` metres about each. */
-export const ROUNDED_HERE = [...STANDS_HERE, ...lampsHere()].map(({ kind, x, z }) => ({ x, z, r: KEPT[kind] ?? 0.5 }));
+export const ROUNDED_HERE = STANDS_HERE.map(({ kind, x, z }) => ({ x, z, r: KEPT[kind] ?? 0.5 }));
 
 /**
  * Builds it all.
@@ -149,7 +107,6 @@ export function buildDormThings(faces, groundAt) {
     buildFitting(faces, { ...words, x, y, z, pick: (++count * 0.618) % 1 });
     if (words.kind === 'globe') lit.push({ kind: 'lantern', x, y, z, ax: 1, az: 0 });
   };
-  for (const lamp of lampsHere()) stand(lamp);
   for (const { turn, ...words } of STANDS_HERE) stand({ ...words, ...frame(turn) });
   for (const { house, line, ...form } of [...FENCES, HELD]) {
     const points = house ? line.map(point => worldOf(by(house), point).slice(0, 2)) : line;
