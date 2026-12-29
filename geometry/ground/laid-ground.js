@@ -462,22 +462,22 @@ export function layGround({
         faces.place(frame, OPEN_SKY);
         faces.use(SURFACE[surface], paint(faces, colour), wear);
         const dig = (u0, u1) => {
-          const [a, b] = [topAt(u0 + 1e-3), topAt(u1 - 1e-3)],
-            [c, d] = [footAt(u0 + 1e-3), footAt(u1 - 1e-3)];
-          let split = Math.max(Math.abs(a - b), Math.abs(c - d)) > STANDS;
+          const [top0, top1] = [topAt(u0 + 1e-3), topAt(u1 - 1e-3)],
+            [foot0, foot1] = [footAt(u0 + 1e-3), footAt(u1 - 1e-3)];
+          let split = Math.max(Math.abs(top0 - top1), Math.abs(foot0 - foot1)) > STANDS;
           if (cheek) {
             // A cheek slopes continuously. Divide at bends or where the bank breaks through, not at each change in height.
             const mid = (u0 + u1) / 2,
               top = topAt(mid),
               foot = footAt(mid);
-            if (Math.max(a - c, b - d, top - foot) < 1e-6) return;
-            split = Math.max(Math.abs(top - (a + b) / 2), Math.abs(foot - (c + d) / 2)) > 0.005;
+            if (Math.max(top0 - foot0, top1 - foot1, top - foot) < 1e-6) return;
+            split = Math.max(Math.abs(top - (top0 + top1) / 2), Math.abs(foot - (foot0 + foot1) / 2)) > 0.005;
           }
           if (split && u1 - u0 > 0.02) {
             // it may step between them: found by halves
             dig(u0, (u0 + u1) / 2);
             dig((u0 + u1) / 2, u1);
-          } else if (a > c || b > d) faces.face([[u0, c, 0], [u1, d, 0], [u0, Math.max(c, a), 0], [u1, Math.max(d, b), 0]]); // prettier-ignore
+          } else if (top0 > foot0 || top1 > foot1) faces.face([[u0, foot0, 0], [u1, foot1, 0], [u0, Math.max(foot0, top0), 0], [u1, Math.max(foot1, top1), 0]]); // prettier-ignore
         };
         for (let k = 0; k + 1 < stops.length; k++) {
           const u = (stops[k] + stops[k + 1]) / 2,
