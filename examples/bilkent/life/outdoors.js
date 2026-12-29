@@ -23,7 +23,7 @@ import { spots, views } from '../place.js';
 import { BOWL } from '../square.js';
 import { STOPS } from '../stops.js';
 import { BENCHES, ROUNDED } from '../things.js';
-import { STAFF_HOUSES, staffDoors, staffWays, yardStays } from '../staff-quarter.js';
+import { STAFF_HOUSES, staffDoors, staffWays, yardBenches, yardStays } from '../staff-quarter.js';
 import { entrances, gatheringDoors } from './entrances.js';
 import { OUT, STAY } from './hours.js';
 import { OUTDOOR_POSTS } from './staff.js';
@@ -100,7 +100,7 @@ const PARTS = [
     wears: HEADSCARVES,
   },
   // the staff's quarter and the market: a few on their way, somebody on a bench, children in the yard with whoever minds them
-  { ...{ name: 'quarter', within: [22, -660, 262, -330], count: 120 }, rings: `${yardStays.rings} ${yardStays.play}`, benches: yardStays.benches, doors: staffDoors },
+  { ...{ name: 'quarter', within: [22, -660, 262, -330], count: 120 }, rings: `${yardStays.rings} ${yardStays.play}`, doors: staffDoors },
 ]; // prettier-ignore
 
 const areaOf = line => readMapLine(line),
@@ -148,29 +148,12 @@ const nearOutline = (points, [x, z]) =>
 const SITS_OUT = [[8.5, 0], [10, 0.6], [12, 1], [17.5, 1], [19.6, 0.4], [20.6, 0]]; // prettier-ignore
 const HEART = [-56, 8, -4, 68], // the square about the pool, where nobody finds a bench free by day
   benchStays = (within, groundAt) =>
-    BENCHES.filter(({ x, z }) => isIn(within, x, z)).map(({ x, z, looks }) => ({
-      ...onBench({ x, z, y: groundAt(x, z), yaw: looks, at: ON_A_BENCH, minutes: [5, 24] }),
-      busy: isIn(HEART, x, z) ? 6 : 2,
-    }));
-
-// The benches in a yard, `x,z,turn` as `staff-quarter.js` sets them: turned by eighths of a circle, one looks away from their backs.
-const yardBenches = benches =>
-  benches
-    .split(' ')
-    .filter(Boolean)
-    .map(place => {
-      const [x, z, turn] = place.split(',').map(Number);
-      return {
-        ...onBench({
-          x,
-          z,
-          yaw: Math.atan2(-Math.sin((turn * Math.PI) / 4), Math.cos((turn * Math.PI) / 4)),
-          at: ON_A_BENCH,
-          minutes: [4, 18],
-        }),
-        busy: 3,
-      };
-    });
+    [...BENCHES, ...yardBenches]
+      .filter(({ x, z }) => isIn(within, x, z))
+      .map(({ x, z, looks }) => ({
+        ...onBench({ x, z, y: groundAt(x, z), yaw: looks, at: ON_A_BENCH, minutes: [5, 24] }),
+        busy: isIn(HEART, x, z) ? 6 : 2,
+      }));
 
 // On the rim of the main pool, all round but for the arc at the terrace, and on the bowl of the science fountain.
 const RIM = { y: 0.42 - 0.45, rest: 'sit', back: 0.36, at: ON_A_BENCH, minutes: [4, 18], busy: 7 }, // as high as its stone, less what the seat of whoever sits is over the ground
@@ -291,7 +274,7 @@ export function campusOutdoors(landAt, shuttle, flights, standing) {
     ],
     bars = [...barriers(flights, groundAt), ...SHELTER_BENCH],
     [boarding, alighting] = shuttle.doors;
-  const parts = PARTS.map(({ name, within, count, rings, crowded, lawns = [], benches = '', doors: localDoors = [], wears }, i) => {
+  const parts = PARTS.map(({ name, within, count, rings, crowded, lawns = [], doors: localDoors = [], wears }, i) => {
     const own = waysWithin(within),
       isSquare = name === 'square',
       doors = [...localDoors, ...entrances.filter(({ x, z }) => isIn(within, x, z)), ...openEnds(own)];
@@ -300,7 +283,6 @@ export function campusOutdoors(landAt, shuttle, flights, standing) {
       doors: isSquare ? [...doors, boarding, alighting] : doors,
       stays: clearOf(standing, [
         ...benchStays(within, groundAt),
-        ...yardBenches(benches),
         ...flightStays(within, flights),
         ...ringStays(rings),
         ...lawnStays(lawns, standing, groundAt),

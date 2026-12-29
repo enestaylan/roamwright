@@ -208,6 +208,9 @@ function gapsOf(line) {
 // half as wide, half as deep and as high as what one cannot walk through, metres
 const BARS = { swings: [1.9, 0.5, 2.2], slide: [1.7, 0.35, 1.4], seesaw: [1.6, 0.2, 0.8], sandpit: [1.6, 1.6, 0.25], container: [0.9, 0.6, 1.3], bicycles: [1.1, 0.8, 1], postBin: [0.2, 0.2, 1], bench: [0.9, 0.3, 0.8], carpetBeam: [1, 0.08, 1.6], nameBoard: [0.9, 0.1, 2] }; // prettier-ignore
 
+// `x,z,turn` each, turned by eighths of a circle.
+const placesOf = list => list.split(' ').map(place => place.split(',').map(Number));
+
 /**
  * Builds what stands in the gardens and yards.
  * @param {import('roamwright/geometry/builder/city-surface.js').CityFaces} faces @param {(x: number, z: number) => number} groundAt
@@ -228,10 +231,7 @@ export function buildYards(faces, groundAt) {
     solids.push({ points, y0: y - 1, y1: y + high });
   };
   for (const [kind, list] of Object.entries(YARD))
-    list.split(' ').forEach((place, i) => {
-      const [x, z, turn] = place.split(',').map(Number);
-      set(kind, x, z, (turn * Math.PI) / 4, MORE[kind]?.[i]);
-    });
+    placesOf(list).forEach(([x, z, turn], i) => set(kind, x, z, (turn * Math.PI) / 4, MORE[kind]?.[i]));
   for (const { at, to, ...board } of BOARDS) {
     const [[x, z]] = readMapLine(at);
     set('nameBoard', x, z, Math.atan2(-(to[0] - x), to[1] - z), board);
@@ -410,9 +410,10 @@ export const staffDoors = [
     ],
   })),
 ];
+/** The benches of the yards, and last the market's by its wall, as `BENCHES` of `things.js` are told: `looks`, the way whoever sits there faces. */
+export const yardBenches = placesOf(`${YARD.bench} 197.0,-371.5,-2.16`).map(([x, z, turn]) => ({ x, z, looks: (-turn * Math.PI) / 4 }));
 /** Where children play and their elders stand by, `x,z` each. */
 export const yardStays = {
-  benches: `${YARD.bench} 197.0,-371.5,-2.16`, // the last one is the market's, by its wall
   rings: '200.4,-381.2 200.2,-374.6 202.4,-364.3 104.4,-533.6 112.4,-528 156.6,-486.6 131.6,-478.4 189.6,-472.4 176.4,-413.6',
   play: '110.6,-534 106.8,-532.6 109.6,-528.6',
 };
