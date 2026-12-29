@@ -118,7 +118,7 @@ const keyOf = (i, j) => i * 8192 + j;
  * @param {number} [options.skirt=0] How far a hem hangs down from its border, metres, and from the seam round what is laid elsewhere, to close it whichever of the two grounds stands higher there.
  * @param {number} [options.tile=48] The side of what is given at once, metres.
  * @returns {{ heightAt: Function, bareAt: Function, surfaceAt: Function, growsAt: Function, areaAt: Function, tiles: Function, boxes: Function, buildBox: Function, flights: object[], solids: object[], edgesOf: Function }} `heightAt(x, z)` is where one stands, on a step and
- *   a rim too. `growsAt(x, z, spread = 0)` asks whether a tuft centred on grass clears raised and flush edging by its spread in metres.
+ *   a rim too. `growsAt(x, z, spread = 0)` asks whether a tuft centred on grass clears paving and raised and flush edging by its spread in metres.
  *   `bareAt` skips the rim; `surfaceAt(x, z)` the name of what one stands on; `areaAt(x, z)` its row, or null; `tiles()` goes through `{ x, z, faces }`, and `boxes()` with `buildBox(box)` builds them one by one in any order; `solids` are the
  *   flights' rails, as `createSpaces().addSolids` takes them; `edgesOf(area)` the stones along the edge of one of `areas`, or of one of `kerbs`, as `Beam`s (area-edges.js).
  */
@@ -384,28 +384,43 @@ export function layGround({
       });
     }
   }
-  // A tuft can be rooted in the lawn and still come up through a kerb. Check its reach against the actual stones, including ends at a crossing.
-  function meetsStone(index, x, z, spread) {
+  const closest = [0, 0],
+    grassAt = (x, z) => (areaAt(x, z)?.surface ?? base.surface) === 'grass';
+  // A tuft rooted in grass may still straddle an edge. Stones have their own footprints. For the ground itself ask
+  // what shows just across the nearest edge, since a lawn can lie over older paving, or stop to let it show through.
+  function meetsHardGround(index, x, z, spread) {
     const endX = Math.floor((x + spread) / FILED),
       endZ = Math.floor((z + spread) / FILED);
     for (let i = Math.floor((x - spread) / FILED); i <= endX; i++)
       for (let j = Math.floor((z - spread) / FILED); j <= endZ; j++) {
         const list = index.get(keyOf(i, j));
         if (!list) continue;
-        for (const { box, part } of list) {
+        for (let k = 0; k < list.length; k++) {
+          const { box, part } = list[k];
           if (x + spread < box.x0 || x - spread > box.x1 || z + spread < box.z0 || z - spread > box.z1) continue;
-          if (inConvex(part, x, z)) return true;
-          for (let a = 0, b = part.length - 1; a < part.length; b = a++) if (segmentDistance(x, z, part[a], part[b]) <= spread) return true;
+          if (index !== pieces && inConvex(part, x, z)) return true;
+          for (let a = 0, b = part.length - 1; a < part.length; b = a++) {
+            if (segmentDistance(x, z, part[a], part[b], closest) > spread) continue;
+            if (index !== pieces) return true;
+            const [u, v] = closest;
+            if (!grassAt(u, v)) return true;
+            if (list[k].area.surface !== 'grass') continue;
+            // Outward from the lawn even if the centre lies exactly on its boundary.
+            const dx = part[a][0] - part[b][0],
+              dz = part[a][1] - part[b][1],
+              step = 0.001 / (Math.hypot(dx, dz) || 1);
+            if (!grassAt(u - dz * step, v + dx * step)) return true;
+          }
         }
       }
     return false;
   }
   function growsAt(x, z, spread = 0) {
-    if ((areaAt(x, z)?.surface ?? base.surface) !== 'grass') return false;
+    if (!grassAt(x, z) || (spread > 0 && meetsHardGround(pieces, x, z, spread))) return false;
     const endX = tileX(x + spread),
       endZ = tileZ(z + spread);
     for (let i = tileX(x - spread); i <= endX; i++) for (let j = tileZ(z - spread); j <= endZ; j++) layEdges(i, j);
-    return !meetsStone(beds, x, z, spread) && !meetsStone(rims, x, z, spread);
+    return !meetsHardGround(beds, x, z, spread) && !meetsHardGround(rims, x, z, spread);
   }
   function buildEdges(faces, box) {
     const own = new Set();
