@@ -38,6 +38,7 @@ import { BUILDINGS, plans } from './buildings.js';
 import { buildQuarters } from './country.js';
 import { HOUSES } from './data/houses.js';
 import { CREDITS, WATERS } from './data/map.js';
+import { clubBays } from './estates/club.js';
 import { ESTATE_HOUSES } from './estates/houses.js';
 import { standEstates } from './estates/stand.js';
 import { estateBays } from './estates/streets.js';
@@ -170,7 +171,7 @@ function build(world) {
   kit.uniforms.uSpill.value = 1.3;
   const cars = [
       ...carsInBays(BAYS, { heightAt: land.groundAt, seed: 5, taken: takenAt }),
-      ...carsInBays(estateBays(), { heightAt: land.groundAt, seed: 6, taken: ({ taken }) => taken }),
+      ...carsInBays([...estateBays(), ...clubBays()], { heightAt: land.groundAt, seed: 6, taken: ({ taken }) => taken }),
     ],
     estates = standEstates(world, kit),
     { renderer, scene, camera, workers } = world,

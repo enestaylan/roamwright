@@ -35,6 +35,7 @@ import { ROAD_SIGNS } from './road-signs.js';
 import { STREET_IRON } from './street-iron.js';
 import { AVENUE_THINGS } from './avenue-things.js';
 import { ESTATE_GATE } from './estate-gate.js';
+import { FABRIC_ROOFS } from './fabric-roofs.js';
 import { buildStop, STOP_FORM } from './street-stop.js';
 import { buildTableSet } from './pavement-tables.js';
 import { buildTallSign } from './tall-sign.js';
@@ -61,7 +62,7 @@ const LAMP = { post: 8.2, arm: 1.7, low: 4.4, bracket: 3.9, reach: 0.75 };
  *   (a lantern on an arm out of a wall `up` metres over the street), `tables`, `parasol`, `stop` or `tallSign`, with what `buildTableSet`, `buildParasol`, `buildStop`
  *   or `buildTallSign` take besides; and what stands in a square (square-fittings.js): `globe`, `bowl`, `postBin`, `floodlight`, `flagpole`, `pillar`, `noticeBoard` or `planter`;
  *   beside a road ({@link geometry/towns/road-lamps!ROAD_LAMPS}, {@link geometry/towns/road-signs!ROAD_SIGNS}), on an avenue ({@link geometry/towns/avenue-things!AVENUE_THINGS}) and flat in its ground ({@link geometry/towns/street-iron!STREET_IRON}) what those tables name;
- *   at an estate's gate {@link geometry/towns/estate-gate!ESTATE_GATE}.
+ *   at an estate's gate {@link geometry/towns/estate-gate!ESTATE_GATE}, over a court or a row of cars {@link geometry/towns/fabric-roofs!FABRIC_ROOFS}.
  * @property {number} x Where it stands, metres; `y` its foot, `z` with `x`.
  * @property {number} ax The way along the street with the road before it; `az` with it, of length one.
  * @property {number} leg The number of its street in the plan.
@@ -410,6 +411,7 @@ const BUILDERS = {
   ...ROAD_LAMPS,
   ...ROAD_SIGNS,
   ...ESTATE_GATE,
+  ...FABRIC_ROOFS,
   lid,
   gully,
   litter,

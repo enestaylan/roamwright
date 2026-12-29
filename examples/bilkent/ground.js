@@ -20,6 +20,7 @@ import { BEDS, LAWNS, PATHS, POINTS, WALLS, WOODS } from './data/map.js';
 import { VERGES } from './data/planting.js';
 import { LEVELS, PRECINCT, bareLand, gradeCampus } from './levels.js';
 import { FAR_ROADS, ROUND_ROADS, courts, lakes, roadSheet } from './outskirts.js';
+import { clubAreas } from './estates/club.js';
 import { pathAreas } from './estates/paths.js';
 import { pondAreas } from './estates/pond.js';
 import { STREETS, streetAreas } from './estates/streets.js';
@@ -252,6 +253,7 @@ export function campusGround(plans) {
         ...[...courts(), ...beside.walks, ...ways, ...beside.islands, ...asphalt, ...marked].filter(isOver),
         ...pathAreas(),
         ...pondAreas(),
+        ...clubAreas(),
         ...streetAreas(),
       ],
       cover: createNaturalCover({

@@ -17,10 +17,11 @@ import { CAMPUS_HOUSES, CITY_HOUSES } from './data/plain-houses.js';
 import { KERBS } from './data/worked.js';
 import { ESTATE_WAYS } from './estates/houses.js';
 import { STREET_WAYS } from './estates/streets.js';
+import { HALL_WAYS } from './estates/club.js';
 import { isInEstates } from './estates/wood.js';
 
 /** Houses, car parks and roads of the map that something else builds: the number of each. */
-export const MADE = new Set([...ESTATE_WAYS, ...STREET_WAYS]);
+export const MADE = new Set([...ESTATE_WAYS, ...STREET_WAYS, ...HALL_WAYS]);
 
 /** Outlines, `x,z x,z ...`, in which the roads are laid as finely as the campus's own. */
 export const FINE = [];
