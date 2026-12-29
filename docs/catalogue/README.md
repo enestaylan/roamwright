@@ -37,7 +37,6 @@ What everything is made of and moved by: skin, stone, cloth, wood, water, light;
 - [a name that is read near by and fades far off](matter.md#a-name-that-is-read-near-by-and-fades-far-off): `createLabelRange`
 - [a near form that gives way to a far one without a jump](matter.md#a-near-form-that-gives-way-to-a-far-one-without-a-jump): `reachOf`
 - [a neck of my own on a person, slight or a wrestler's, smooth or corded, young or old](matter.md#a-neck-of-my-own-on-a-person-slight-or-a-wrestlers-smooth-or-corded-young-or-old): `neckNumbers`
-- [a number that follows another smoothly, at any frame rate](matter.md#a-number-that-follows-another-smoothly-at-any-frame-rate): `createSpring`
 - [a painting on a wall, flat or bent to a round one](matter.md#a-painting-on-a-wall-flat-or-bent-to-a-round-one): `paintedPanels`
 - [a plain that rolls, and is level under its towns](matter.md#a-plain-that-rolls-and-is-level-under-its-towns): `createLandSwells`
 - [a pool or a bowl that mirrors stars that are not there](matter.md#a-pool-or-a-bowl-that-mirrors-stars-that-are-not-there): `createStarWater`
@@ -170,7 +169,6 @@ What a whole is put together from: a hand, a garment, a wall, a floor, a wheel. 
 - [a bell in a belfry, a gate or a ship's waist; a hatch or a trapdoor in a floor](part.md#a-bell-in-a-belfry-a-gate-or-a-ships-waist-a-hatch-or-a-trapdoor-in-a-floor): `hungBell`
 - [a belt, and things to hang on it](part.md#a-belt-and-things-to-hang-on-it): `beltWith`
 - [a bicycle, or a thin wheel with spokes for a light vehicle](part.md#a-bicycle-or-a-thin-wheel-with-spokes-for-a-light-vehicle): `spokedWheel`
-- [a bird that follows whoever steers it, as a visitor in flight](part.md#a-bird-that-follows-whoever-steers-it-as-a-visitor-in-flight): `createSteeredBird`
 - [a blade along a line of my own](part.md#a-blade-along-a-line-of-my-own): `forgeBlade`
 - [a blade pieced together from shards, mottled, frosted or spotted with blood](part.md#a-blade-pieced-together-from-shards-mottled-frosted-or-spotted-with-blood): `piecedBlade`
 - [a blanket over a sleeper, a wounded man or a bed that is not slept in](part.md#a-blanket-over-a-sleeper-a-wounded-man-or-a-bed-that-is-not-slept-in): `blanketOver`
@@ -200,7 +198,6 @@ What a whole is put together from: a hand, a garment, a wall, a floor, a wheel. 
 - [a cable's way over a rail and the post it is made fast on: a fairlead, a roller, a bitt with rope wound round it](part.md#a-cables-way-over-a-rail-and-the-post-it-is-made-fast-on-a-fairlead-a-roller-a-bitt-with-rope-wound-round-it): `cableCheeks`
 - [a camera for a film that says none](part.md#a-camera-for-a-film-that-says-none): `openMaster`
 - [a camera that does not film into a tree](part.md#a-camera-that-does-not-film-into-a-tree): `createInstanceSight`
-- [a camera that follows from behind and never stands in a wall](part.md#a-camera-that-follows-from-behind-and-never-stands-in-a-wall): `createFollowingEye`
 - [a camp's fire, a chimney's smoke, mist over a marsh](part.md#a-camps-fire-a-chimneys-smoke-mist-over-a-marsh): `createParticleEmitters`
 - [a candle, a lantern, a torch or a hearth that gives light](part.md#a-candle-a-lantern-a-torch-or-a-hearth-that-gives-light): `createFlameSources`
 - [a card of a fortune teller's or a gambler's pack, with a sign of my own on it](part.md#a-card-of-a-fortune-tellers-or-a-gamblers-pack-with-a-sign-of-my-own-on-it): `paintedCard`
@@ -420,7 +417,6 @@ What a whole is put together from: a hand, a garment, a wall, a floor, a wheel. 
 - [a notice board with its papers, in a corridor, at a gate, a harbour or a village green](part.md#a-notice-board-with-its-papers-in-a-corridor-at-a-gate-a-harbour-or-a-village-green): `noticeBoard`
 - [a pack on someone's back or on the ground by a fire](part.md#a-pack-on-someones-back-or-on-the-ground-by-a-fire): `marchPack`
 - [a padded wall, an acoustic panel, an upholstered headboard or door](part.md#a-padded-wall-an-acoustic-panel-an-upholstered-headboard-or-door): `paddedPanel`
-- [a page with a player of its own that flies as a bird](part.md#a-page-with-a-player-of-its-own-that-flies-as-a-bird): `createBirdReins`
 - [a painted picture of food on a board, a sign or a menu](part.md#a-painted-picture-of-food-on-a-board-a-sign-or-a-menu): `layFoodPicture`
 - [a painter at work out of doors: an easel, a painting half done](part.md#a-painter-at-work-out-of-doors-an-easel-a-painting-half-done): `easel`
 - [a palace's or a fort's gate barred from inside, whole or battered](part.md#a-palaces-or-a-forts-gate-barred-from-inside-whole-or-battered): `barredGate`
@@ -1320,7 +1316,7 @@ What holds for the whole of it: sky, weather, sound, the visitor who walks and f
 - [a sky, a sun with shadows, and haze](world.md#a-sky-a-sun-with-shadows-and-haze): `createDaylightSky`
 - [a still that is not taken from inside a wall or a tree](world.md#a-still-that-is-not-taken-from-inside-a-wall-or-a-tree): `createClearView`
 - [a sun's shadow drawn once for what stands, and each frame for what moves](world.md#a-suns-shadow-drawn-once-for-what-stands-and-each-frame-for-what-moves): `createStillSunShadow`
-- [a visitor who flies as a bird, seen from behind](world.md#a-visitor-who-flies-as-a-bird-seen-from-behind): `createVisitorBird`
+- [a visitor who flies as a bird and sees a little of it](world.md#a-visitor-who-flies-as-a-bird-and-sees-a-little-of-it): `createVisitorBird`
 - [a visitor who is handed to a film and set down again after it](world.md#a-visitor-who-is-handed-to-a-film-and-set-down-again-after-it): `createFilmVisitor`
 - [a visitor who walks, swims, climbs steps and flies](world.md#a-visitor-who-walks-swims-climbs-steps-and-flies): `createPlayer`
 - [a wet street that mirrors the town over it](world.md#a-wet-street-that-mirrors-the-town-over-it): `createWetStreetMirror`

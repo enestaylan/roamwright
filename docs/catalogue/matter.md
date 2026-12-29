@@ -324,19 +324,6 @@ import { neckNumbers, neckParts } from 'roamwright/geometry/people/neck-form.js'
 const wrestler = neckParts(neckNumbers({ w: 1.15, proportions: { neck: 1.2, muscle: 1.2 } }, 0)); // parts for createCreatureField
 ```
 
-## A number that follows another smoothly, at any frame rate
-
-`createSpring` of `math/numbers/spring.js`. A number that goes after another without a jump and without overshooting: a spring damped just enough, worked out exactly, so that it goes the same way at any frame rate.
-
-```js
-import { createSpring } from 'roamwright/math/numbers/spring.js';
-
-const lean = createSpring();
-lean.towards(0.5, 6, 1 / 60); // a little nearer to 0.5; `lean.at` is where it is, `lean.speed` how fast it goes
-```
-
-**Gives back:** `towards` takes it on after `goal`, which itself goes at `goalSpeed`; `rate` is how quickly it follows, a second (at 6 most of a step is made in half a second). `set` puts it somewhere at once.
-
 ## A painting on a wall, flat or bent to a round one
 
 `paintedPanels` of `rendering/rooms/painted-panels.js`. Paintings laid on the walls of a room or a court, as one mesh: frescoes, painted tiles, hangings drawn flat. Each is a flat panel, or one that follows a round wall, and shows the whole of one picture or a part of a sheet of several.
