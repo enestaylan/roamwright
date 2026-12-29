@@ -282,23 +282,106 @@ test('both ends of the stair from the west road to the car park are paved all th
   }
 });
 
-test('the west path of the prayer house meets the stair level and stays paved around its turn', () => {
+function approachAt(a, b) {
+  const flight = ground.flights.find(({ from: [x, z] }) => Math.hypot(x - a, z - b) < 0.15);
+  assert.ok(flight, told([a, b]));
   const {
       from: [x, z],
-      to: [tx, tz],
+      to: [u, v],
       width,
-      y0,
-    } = ground.flights.find(({ from: [a, b] }) => Math.hypot(a - 130, b - 194) < 1),
-    run = Math.hypot(x - tx, z - tz),
-    dx = (x - tx) / run,
-    dz = (z - tz) / run;
+    } = flight,
+    run = Math.hypot(x - u, z - v),
+    dx = (x - u) / run,
+    dz = (z - v) / run;
+  return { flight, point: (q, d) => [x + d * dx - q * width * dz, z + d * dz + q * width * dx] };
+}
+
+test('the west path of the prayer house meets the stair level and stays paved around its turn', () => {
+  const {
+    flight: { y0 },
+    point,
+  } = approachAt(130.15, 194.44);
   for (const q of [-0.42, 0, 0.42]) {
     for (let d = 0.01; d <= 4; d += 0.05) {
-      const a = x + d * dx - q * width * dz,
-        b = z + d * dz + q * width * dx;
+      const [a, b] = point(q, d);
       if (isOnRoad(a, b)) break;
       assert.equal(land.areaAt(a, b)?.group, 'paving', told([a, b]));
       if (d < 1.2) assert.ok(Math.abs(land.heightAt(a, b) - y0) < 0.015, told([a, b]));
+    }
+  }
+});
+
+test('the planted walk rises in short and long flights with the panel grid reaching each step', () => {
+  const stairs = ground.flights
+    .filter(({ from: [x, z], isRamp }) => !isRamp && x > -30 && x < -21 && z > 180 && z < 248)
+    .sort((a, b) => a.from[1] - b.from[1]);
+  assert.deepEqual(
+    stairs.map(s => s.steps),
+    [3, 12, 3, 10, 4],
+  );
+  const walk = land.areaAt(-25, 169);
+  for (const {
+    from: [x, z],
+    to: [u, v],
+    steps,
+    width,
+    cheeks,
+    y0,
+    y1,
+  } of stairs) {
+    const tread = Math.hypot(x - u, z - v) / steps;
+    assert.ok(tread > 0.32 && tread < 0.38 && width > 7, told([x, z]));
+    assert.ok(Math.abs((y0 - y1) / steps - 0.155) < 0.005, told([x, z]));
+    assert.equal(cheeks.rise, 0.6);
+    for (const [a, b, h] of [
+      [x, z + 0.2, y0],
+      [u, v - 0.2, y1],
+    ]) {
+      const area = land.areaAt(a, b);
+      assert.equal(area.surface, 'setts', told([a, b]));
+      assert.equal(area.seed, walk.seed);
+      assert.equal(area.turn, walk.turn);
+      assert.ok(Math.abs(land.heightAt(a, b) - h) < 0.015, told([a, b]));
+    }
+  }
+});
+
+test('the G forecourt stays paved from its eight steps to the avenue without a second stair', () => {
+  const {
+    flight: { width, steps, y0 },
+    point,
+  } = approachAt(120.6, 71.4);
+  assert.equal(steps, 8);
+  assert.equal(width, 9);
+  for (const q of [-0.4, 0, 0.4]) {
+    let y = y0,
+      d = 0.02;
+    for (; d < 5; d += 0.05) {
+      const [a, b] = point(q, d);
+      if (isOnRoad(a, b)) break;
+      const area = land.areaAt(a, b),
+        high = land.heightAt(a, b);
+      assert.ok(!area.stepAt && ['stone', 'granite'].includes(area.surface), told([a, b]));
+      assert.ok(Math.abs(high - y) < 0.007, told([a, b]));
+      y = high;
+    }
+    assert.ok(d > 2.7 && d < 5, `kerb at ${d}`);
+  }
+});
+
+test('the upper corners of both sunken FD entries start on paving', () => {
+  for (const [a, b] of [
+    [34.1, 312.2],
+    [24.1, 328.9],
+  ]) {
+    const {
+      flight: { y0 },
+      point,
+    } = approachAt(a, b);
+    for (const q of [-0.4, 0, 0.4]) {
+      const [px, pz] = point(q, 0.02);
+      assert.ok(['setts', 'granite'].includes(land.surfaceAt(px, pz)), told([px, pz]));
+      assert.ok(Math.abs(land.heightAt(px, pz) - y0) < 0.015, told([px, pz]));
     }
   }
 });

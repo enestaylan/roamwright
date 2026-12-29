@@ -85,6 +85,12 @@ const nearestTo = (points, x, z) =>
     return Math.min(near, Math.hypot(x - ax - dx * along, z - az - dz * along));
   }, Infinity);
 
+// The avenue meets the pale forecourt below the eight steps at G. Allow a slight fall from its 1.62 m landing to the pavement.
+const AVENUE = [
+  { x: 126.9, z: 63.4, y: 1.38 },
+  { x: 127.7, z: 74.6, y: 1.62 },
+];
+
 // What is known of the height of a point of a way: a level place, or the door of a house whose floor is known.
 function pinsOf(ways) {
   const floors = HOUSES.filter(({ y }) => y !== undefined).map(({ y, line }) => ({ y, points: readMapLine(line) }));
@@ -164,7 +170,7 @@ export function gradeCampus({ own = [], feet = [], level = [], isAnew = false } 
     // the roads go first, and what comes up to them meets them where they lie
     streets = led.ways.filter(({ isRoad }) => isRoad),
     levelled = isAnew
-      ? gradeRoads({ heightAt: bareLand, roads: streets, pins: pinsOf(streets) }).map(({ line }) => line)
+      ? gradeRoads({ heightAt: bareLand, roads: streets, pins: [...AVENUE, ...pinsOf(streets)] }).map(({ line }) => line)
       : readPackedLines(STREETS, 3),
     roads = smoothRoads(levelled.map((line, i) => ({ ...streets[i], line }))),
     onRoad = roadHeights(roads),
@@ -220,10 +226,13 @@ export function gradeCampus({ own = [], feet = [], level = [], isAnew = false } 
   };
 }
 
-function flightsOf({ line, count, width, rail }) {
+// Dark andesite steps between sloping, rendered cheeks on the planted walk.
+const PROMENADE = { colour: 0x7a767a, cheeks: { width: 0.3, rise: 0.6, surface: 'concrete', colour: 0x9a969a } };
+function flightsOf({ line, count, width, rail, promenade }) {
   const look = guardFlight({
     ...{ width, surface: 'granite', colour: 0x9a958c, wear: 0.5 },
     ...(width > 4 && { cheeks: { width: 0.3, rise: 0.08, colour: 0xb4aea3 } }),
+    ...(promenade && PROMENADE),
     ...(rail && { rail: { at: [0.5], bars: 1 } }),
   });
   if (!count || line.length > 2 || lengthOf(line.map(([x, , z]) => [x, z])) > LONG)

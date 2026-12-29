@@ -258,12 +258,12 @@ test('a way to a door begins past the steps its house brings beside it, and neve
 test('paving reaches a skew kerb across the whole stair but stays away from a side road and a turn', () => {
   const flight = { from: [0, 0], to: [0, 5], width: 3, widthTo: 2, turnFrom: [0, -2] },
     road = (x, z) => z < -1 || z > 7 + x / 2,
-    areas = stairAprons([flight], road);
+    areas = stairAprons([flight], { isOnRoad: road });
   assert.equal(areas.length, 1);
   assert.ok(insidePolygon(areas[0].points, 0.99, 7.45));
   assert.ok(!insidePolygon(areas[0].points, 1.1, 5.2));
-  assert.equal(stairAprons([flight], road, 2).length, 0);
-  assert.equal(stairAprons([flight], (x, z) => x > -0.2 && z > 5).length, 0);
+  assert.equal(stairAprons([flight], { isOnRoad: road, reach: 2 }).length, 0);
+  assert.equal(stairAprons([flight], { isOnRoad: (x, z) => x > -0.2 && z > 5 }).length, 0);
 });
 
 test('paving stays whole around bends between steep sections in either direction', () => {
@@ -307,4 +307,26 @@ test('a path landing levels the selected end only and covers a dip without carry
   assert.equal(slabs.length, 1);
   assert.equal(slabs[0].y, 1);
   assert.deepEqual(landingSlabs([flight], { feet, heightAt: () => 0.9 }), []);
+});
+
+test('an off-centre door gets a full-width apron and a level grade only on the edge it reaches', () => {
+  const flights = [{ from: [2, 1], to: [5, 5], width: 2, widthTo: 6, y0: 1, y1: 3 }],
+    feet = [{ x: 7, z: 3.5 }], // 2.5 m off centre along the wider edge
+    [grade] = landingsOf(flights, { feet, spare: 0 }),
+    [apron] = stairAprons(flights, { feet, long: 1.5 });
+  assert.equal(grade.y, 3);
+  assert.equal(apron.y, undefined, 'paving follows the grade');
+  for (const side of [-1, 1]) {
+    assert.ok(insidePolygon(grade.points, 5.3 + side * 2.32, 5.4 - side * 1.74));
+    assert.ok(insidePolygon(apron.points, 5.84 + side * 2.32, 6.12 - side * 1.74));
+  }
+  for (const other of [
+    { x: 7.48, z: 3.14 },
+    { x: 7, z: 3.52 },
+    { x: 4, z: -0.5 },
+  ]) {
+    assert.deepEqual(stairAprons(flights, { feet: [other] }), []);
+    assert.deepEqual(landingsOf(flights, { feet: [other] }), []);
+  }
+  assert.equal(landingSlabs(flights, { feet, heightAt: (x, z) => 3 - Math.max(0, 7.2 - 0.6 * x - 0.8 * z) }).length, 1);
 });

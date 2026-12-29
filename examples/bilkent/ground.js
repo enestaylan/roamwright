@@ -181,7 +181,10 @@ export function campusGround(plans) {
       ...open.grades,
     ],
     laid = heldHeights(workedHeights({ heightAt: bareLand, grades, cell: CELL }), CELL),
-    aprons = stairAprons(flights, isOnRoad).map(area => ({ ...LANDING, ...area })),
+    aprons = [...stairAprons(flights, { isOnRoad }), ...stairAprons(asked.own, { feet: asked.feet })].map(area => ({
+      ...LANDING,
+      ...area,
+    })),
     slabs = [
       ...landingSlabs(flights, { heightAt: laid }),
       ...landingSlabs(asked.own, { heightAt: laid, feet: asked.feet, off: 0.015 }),
@@ -215,7 +218,7 @@ export function campusGround(plans) {
       ...ways,
       ...slabs.filter(slab => !isInSquare(slab)),
       { ...PANELS, points: PRECINCT, edge: { width: 0.12, colour: 0x8d8981 } },
-      ...slabs.filter(isInSquare),
+      ...slabs.filter(isInSquare).map(slab => ({ ...slab, ...PANELS })),
       ...each(BEDS, BED),
       ...ofHouses.filter(({ line }) => line), // what leads to their doors ends at a road's kerb
       ...beside.islands,
