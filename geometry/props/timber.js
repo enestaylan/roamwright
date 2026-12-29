@@ -72,7 +72,7 @@ export function timber(
     lies = across ?? (Math.abs(way[0]) > 0.9 ? [0, 0, 1] : [1, 0, 0]),
     down = unit(cross(way, lies)), // through its thickness
     side = cross(down, way), // across its breadth
-    soft = Math.min(ease, wide * 0.3, thick * 0.3),
+    soft = Math.min(ease, wide * 0.3, thick * 0.3, long * 0.3), // a sheet that lies flat is as long as it is thick
     corners = [],
     triangles = [],
     hidden = (x, y, z) => against.some(([ax, ay, az]) => ax * x + ay * y + az * z > FACING),

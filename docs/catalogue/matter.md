@@ -1475,6 +1475,18 @@ const jambs = shed.filter(({ jamb }) => jamb !== undefined); // the two pieces b
 
 **Gives back:** Each stretch: the side it stands in and, beside the door, whether it comes before it (0) or after it (1).
 
+## The wings of an outline with many corners, for a roof over each
+
+`wingsOf` of `math/plane/wings.js`. The wings of a house: the rectangles its outline is made of, each as long and as broad as goes into it, lying into each other as wings do. A roof hipped over each of them meets the others in valleys. Worker-safe.
+
+```js
+import { wingsOf } from 'roamwright/math/plane/wings.js';
+
+export const wings = wingsOf([[0, 0], [0, 20], [8, 20], [8, 8], [24, 8], [24, 0]]); // two: 8 x 20 and 24 x 8, both over the corner
+```
+
+**Gives back:** An outline of four corners for each, those that cover most first, turned the way `outline` is after `cleanOutline`.
+
 ## Thousands of still things whose places are worked out once
 
 `trackWorldMatrices` of `motion/bodies/world-matrices.js`. Where everything stands in the world, worked out once a frame and only for what moved Update world transforms once before rendering multiple passes. Compose a local matrix when its transform changes, then propagate changes through descendants. Reparenting also invalidates the world transform. For manually managed matrices, set matrixWorldNeedsUpdate after editing the matrix directly.
