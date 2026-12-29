@@ -142,6 +142,12 @@ test('at the Odeon chairs, steps, stage and floors bear whoever comes, and all w
     assert.deepEqual(Object.entries(found).map(([what, all]) => [what, [...new Set(all)].slice(0, 12)]), [['air', []], ['through', []]]); // prettier-ignore
   }
   assert.ok(looks > 1000, `${looks} looks`);
+  for (const hour of [8.8, 12.2, 17]) {
+    const people = createPlacePeople({ ...parts[0], hour });
+    people.update(0.1, hour);
+    const before = people.figures.filter(({ out, ax, az }) => out === 1 && Math.hypot(ax - ODEON.x - 20, az - ODEON.z) < 14);
+    assert.ok(before.length >= 4, `${before.length} before its doors at ${hour}`);
+  }
 });
 
 // The campus out of doors as it is drawn: its ground, the houses, what stands round them, and its own things.
@@ -198,7 +204,10 @@ describe('out of doors', () => {
   test('some students are beside every entrance at any hour of the day, whatever is taught, and one group at least by night', () => {
     const groups = parts.filter(part => part.roundTrips),
       library = entrances.filter(({ house }) => house.file?.startsWith('library-')),
-      academic = plans.filter(plan => plan.name !== 'Merkez Spor Salonu').flatMap(plan => doorsOut(plan, { houses: plans })),
+      // (the Odeon's have people of their own, looked at above)
+      academic = plans
+        .filter(plan => !['Merkez Spor Salonu', 'Odeon'].includes(plan.name))
+        .flatMap(plan => doorsOut(plan, { houses: plans })),
       at = (door, other) => Math.hypot(door.x - other.x, door.z - other.z) < 0.01,
       friends = (part, hour) => {
         const people = createPlacePeople({ ...part, hour });
