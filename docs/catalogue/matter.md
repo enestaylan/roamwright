@@ -704,7 +704,7 @@ const random = mulberry32(7);
 random(); // from 0 to 1; the next call gives the next number, and seed 7 always the same run
 ```
 
-**Shown by:** [bilkent/planting.js](../../examples/bilkent/planting.js), [camps-and-villages.js](../../examples/camps-and-villages.js).
+**Shown by:** [bilkent/buildings/mosque.js](../../examples/bilkent/buildings/mosque.js), [bilkent/planting.js](../../examples/bilkent/planting.js).
 
 ## Copies with no tint drawn by the program of tinted ones
 

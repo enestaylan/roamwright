@@ -10641,7 +10641,7 @@ update(1 / 60);
 
 ## The lamps of a school, an office, a shop, a workshop, a station: ceiling lights, spots, shades, exit signs
 
-`lightCase` of `geometry/props/electric-parts.js`. Lamps that burn by electricity: a case under a ceiling with a milky sheet, a grid of slats or bare tubes; a spot sunk into a ceiling, set under it or turned at a wall; a shade over a bulb on its cord; and a sign that shines from within. Lit they glow, unlit they are pale glass; the joint `flame` says where the light is, as with every lamp.
+`lightCase` of `geometry/props/electric-parts.js`. Lamps that burn by electricity: a case under a ceiling with a milky sheet, a grid of slats or bare tubes; a spot sunk into a ceiling, set under it or turned at a wall; a shade over a bulb on its cord; a low post beside a path; and a sign that shines from within. Lit they glow, unlit they are pale glass; the joint `flame` says where the light is, as with every lamp.
 
 ```js
 import { GeometryBuilder } from 'roamwright';
