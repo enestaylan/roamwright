@@ -222,6 +222,10 @@ await createWorld({
 
 `gradeWays` works out the heights of a net of paths between counted steps, and `workedHeights` brings the land to them. Roads for vehicles go first: `gradeRoads` lays them even along their length, two carriageways of one road at one height and two roads that run close by each other near enough in height for a bank between them, and `roadHeights` gives a path that comes up to one its height there; `roadRounds` closes the wedge between the square ends of two that go on into each other in a bend. Given to `workedHeights` as `first` ways with a `bank` (2: one in two), a road is level from kerb to kerb and the land comes to it no steeper than that; past the laid land, `round: { ways }` has the roads of the country on ground as fine as the land's.
 
+For a two-tone walk use `{ surface: 'flags', seed: 5, follows: true }` on a strip two metres wide. Four rows of half-metre squares alternate light and dark in pairs. Add `kerbColour: 0xaca497, kerbNose: 0.025` on the walk to colour and round just the part of a separate road kerb that it touches.
+
+For six-sided setts use `{ surface: 'setts', seed: 4 }` and pass `fans: [{ pattern: 'hexagons', sett: 0.14, joint: 0.008 }]` to `createLaidLand`. The width is measured between opposite flats, including the joint.
+
 **Small stones laid by hand** are the surface `setts`, and an area's `seed` says how: 2 in arcs, 3 as cubes in plain rows, 4 to 7 in flat fans that lie over one another as scales. Each of these four is a pattern of your own: `fans` of `createLaidLand` takes a row for each, which changes only what it names of `SETT_FANS` (`rendering/towns/city-material.js`): the breadth of a fan (`wide`), of a stone (`sett`) and of a joint, how flat the arcs lie (`low`), how `dark` the joints are, how the stones differ (`spread`, `hues`), and smooth bands both ways round square panels (`panel`, `band`, `pale`, `rosy`).
 
 ![Three strips of small stones between pale slabs: on the left in arcs, in the middle in small flat fans, on the right in broad fans of dark stone](https://raw.githubusercontent.com/enestaylan/roamwright/main/docs/setts-fans.jpg)
@@ -284,6 +288,8 @@ Where roads meet, `junctionKerbs(roads, { x0, z0, size })` (`geometry/ground/jun
 For a transverse line, import `acrossRoad` with `roadMarks`. Given `const place = nearestOnLine([[0, 0], [0, 40]], 1, 18)` from `math/plane/along-line.js`, paint a stop bar before the crossing with `roadMarks([{ line: acrossRoad(place, 6, -3), width: 0.35 }])`. The ends are three metres either side of the road centre, on a parallel three metres back.
 
 Leave a crossing clear with `roadMarks([{ line: [[0, 0], [0, 40]], at: [-3, 0, 3], dash: [3, 5], gaps: [[15, 21]] }])`. The gaps are measured along the centre line. The stripes on both sides stop together even after a bend. Overlapping gaps join and the next dash starts where the road is clear.
+
+Find breaks at driveways with `roadGaps` from the same module and `coveredBy` from `geometry/ground/road-surface.js`. Given the `kerbs` of `roadSurface`, use `const gaps = roadGaps(line, 3.15, coveredBy(kerbs))` to check just past the right edge of a six-metre road. Then paint `roadMarks([{ line, at: [2.7], gaps }])`. Use a negative offset for the other side.
 
 For a speed hump, lay `roadMarks([{ line: [[0, 0], [6, 0]], colour: 0x393b3e, hump: { high: 0.055, deep: 0.46, panel: 0.44, alternate: 0x77705e } }])` last, across the lane. Use the road’s `rise` or `y`. The two ends include the round tips. Leave out `alternate` for one colour. A crown on a ground area (`[x, z, dx, dz, length, radius, height]`, unit direction along the crest) lifts its vertices and its walking height together. The hump supplies the cuts to show that curve on a coarse grid.
 

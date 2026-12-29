@@ -46,7 +46,9 @@ export const GROUND_FIELDS = Object.freeze({
   surface: Object.keys(SURFACE),
   colour: 'colour',
   'wear?': 'number',
-  'seed?': 'number', // what the surface makes of it: lanes on a road; `flags` of 1, 2 or 3 of three sizes; `setts` of 2 in arcs, of 3 as cubes in rows, of 4 to 7 in configurable patterns (`SETT_FANS`)
+  'seed?': 'number', // what the surface makes of it: lanes on a road; `flags` of seeds 1 to 4 in four sizes, 5 as paired half-metre squares; `setts` of 2 in arcs, of 3 as cubes in rows, of 4 to 7 in configurable patterns (`SETT_FANS`)
+  'kerbColour?': 'colour', // colour of a separate kerb where it borders this area
+  'kerbNose?': 'number', // rounding in metres along that part of the kerb
   'turn?': 'number', // radians its pattern is turned by
   'follows?': 'flag', // or it follows the bends of its line: rows of setts across a street, lanes along a road
   'about?': 'number[]', // or it runs round a place: [x, z], and the metres from it at which its stones have their own breadth
@@ -108,6 +110,7 @@ const keyOf = (i, j) => i * 8192 + j;
  * @param {{ line: number[][], closed?: boolean, group: string, holds?: object, width?: number, rise?: number, surface?: string, colour?: number, wear?: number, nose?: number }[]} [options.kerbs=[]] Stones along lines that go
  *   round all the areas of one `group` together, which lies to their left (`roadSurface` gives them): unbroken where one area ends and the next begins. Closed ones hold the group: nothing of
  *   it lies beyond them, and within them what no area covers is as `holds` says (a row as of `areas`), or as the first of the group. They lie over all `areas` told before the first of the group, and over all of them where none is of it.
+ *   An adjoining area can give its stretch of the kerb a different `kerbColour` (sRGB) and `kerbNose` (metres), leaving its width and height unchanged.
  * @param {number} [options.cell=2] The side of a square of the land, metres.
  * @param {{ x0: number, z0: number, x1: number, z1: number } | ((x: number, z: number) => boolean)} [options.within] What is laid elsewhere, and left out here: a rectangle, or whether a place is; its
  *   sides must fall on the lines of this ground's own squares.
@@ -394,7 +397,10 @@ export function layGround({
           z = (beam.from[1] + beam.to[1]) / 2;
         if (x < box.x0 || x >= box.x1 || z < box.z0 || z >= box.z1 || isElsewhere(x, z)) continue;
         if (edge) {
-          const { surface = 'granite', colour = 0x8f8c86, wear = 0.5, nose = 0 } = edge;
+          const { surface = 'granite', wear = 0.5 } = edge,
+            beside = area.isKerb ? beam.there : null,
+            nose = beside?.kerbNose ?? edge.nose ?? 0,
+            colour = beside?.kerbColour ?? edge.colour ?? 0x8f8c86;
           faces.use(SURFACE[surface], paint(faces, colour), wear, (area.seed ?? 0) & 255);
           // The edge belongs to the area, which may be either the high walk or the sunken road beside it.
           const inside = nose > 0 && heightOf(heldSide(area), x, z) < heightOf(beam.there === base ? null : beam.there, x, z);

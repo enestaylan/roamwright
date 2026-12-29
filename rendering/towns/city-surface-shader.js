@@ -65,6 +65,17 @@ void cityFans(vec2 q, vec4 laid, out vec2 f, out vec2 stone, out vec3 whole) {
 void cityCourses(vec2 q, vec4 laid, float panel, float pattern, out vec2 f, out vec2 stone, out vec3 whole) {
   if (pattern < 0.5) { cityFans(q, laid, f, stone, whole); return; }
   vec2 cell;
+  if (pattern == 4.0) {
+    // The centres form two rectangular lattices. The nearer centre owns the stone, including across tile boundaries.
+    vec2 pitch = vec2(1.0, 1.7320508), at = q / laid.y;
+    vec2 a = floor(at / pitch + 0.5), b = floor(at / pitch) + 0.5;
+    vec2 da = at - a * pitch, db = at - b * pitch;
+    bool first = dot(da, da) <= dot(db, db);
+    f = (first ? da : db) + 0.5;
+    stone = 2.0 * (first ? a : b);
+    whole = vec3(0.0);
+    return;
+  }
   if (pattern == 2.0) {
     cell = q / laid.y;
     cell.x += 0.5 * mod(floor(cell.y), 2.0);
@@ -294,8 +305,11 @@ const grounds = /* glsl */ `
     tone *= (0.94 + 0.12 * cityHash(floor(c))) * (0.89 + 0.2 * mid.r) * (1.0 - 0.36 * joint + 0.17 * raised);
     relief = 0.38 * (1.0 - joint) + 0.62 * raised; cityRough = 0.83 - 0.22 * raised * wear; cityStands = 0.008;
   } else if (${is('flags')}) {
-    vec2 size = seed > 3.5 ? vec2(1.52) : seed > 2.5 ? vec2(0.3) : seed > 1.5 ? vec2(0.9, 0.6) : vec2(0.6, 0.45), g = q.yx, c = g / size; c.x += seed > 2.5 ? 0.0 : 0.5 * mod(floor(c.y), 2.0);
+    bool paired = seed == 5.0;
+    vec2 size = paired ? vec2(0.5) : seed > 3.5 ? vec2(1.52) : seed > 2.5 ? vec2(0.3) : seed > 1.5 ? vec2(0.9, 0.6) : vec2(0.6, 0.45), g = q.yx, c = g / size; c.x += seed > 2.5 ? 0.0 : 0.5 * mod(floor(c.y), 2.0);
     vec2 id = floor(c); float joint = cityJoints(fract(c), size, 0.0045, pixel), h = cityHash(id), far = smoothstep(0.3, 1.0, pixel / size.y);
+    // A pair of half-metre slabs, then a pair of the other shade. The next course starts on the other foot.
+    if (paired) tone *= mix(0.83 + 0.34 * mod(floor(id.x * 0.5) + id.y, 2.0), 1.0, far);
     tone *= mix(0.84 + 0.26 * h, 0.97, far) * mix(1.0, 0.9 + 0.2 * cityHash(floor(vL.xz / vec2(9.0, 7.0)) + 21.0), far) * (0.8 + 0.36 * broad.r) * (0.88 + 0.22 * mid.r) * (0.93 + 0.14 * fine.g) * (1.0 - 0.55 * joint);
     // a slab laid new, another cracked through, and what people have trodden into them
     tone *= 1.0 + 0.16 * step(0.965, h) * (1.0 - far); tone *= 1.0 - 0.5 * step(0.9, h) * smoothstep(0.84, 0.94, mid.a) * (1.0 - far);
@@ -346,6 +360,18 @@ const grounds = /* glsl */ `
       float h = cityHash(one), hue = cityHash(one.yx + 7.0) - 0.5, far = smoothstep(0.3, 1.1, pixel / laid.y), askew = 0.16 * (cityHash(one + 3.0) - 0.5); vec2 own = vec2(cityHash(one + 11.0), cityHash(one.yx + 23.0)), p = (f - 0.5) * laid.y;
       p += askew * vec2(-p.y, p.x) + 0.5 * laid.z * (own - 0.5) + 0.0035 * (mid.gb - 0.5) + 0.004 * (fine.rb - 0.5); float corner = laid.y * (0.065 + 0.095 * own.x);
       vec2 e = abs(p) - (0.5 * laid.y - laid.z) * (1.0 - 0.095 * own.yx) + corner;
+      // Fold the six edges onto the two nearest face normals before rounding the corner.
+      if (course.x == 4.0) {
+        vec2 v = abs(p);
+        vec2 axis = vec2(-0.8660254, 0.5);
+        v -= 2.0 * max(0.0, dot(axis, v)) * axis;
+        float side = dot(v, vec2(0.5, 0.8660254));
+        float reach = (0.5 * laid.y - laid.z) * (1.0 - 0.095 * own.y) - corner;
+        vec2 vertex = vec2(reach, reach * 0.5773503);
+        vec2 d = v - vertex;
+        // Outside the corner cone the closest point lies on one of the two straight sides.
+        e = d.y > 0.0 && d.y < 1.7320508 * d.x ? d : vec2(max(v.x, side) - reach, 0.0);
+      }
       float joint = mix(clamp((length(max(e, 0.0)) + min(max(e.x, e.y), 0.0) - corner) / max(pixel, 1e-4) + 0.5, 0.0, 1.0), min(4.0 * laid.z / laid.y + 0.10, 0.6), smoothstep(0.25, 0.7, pixel / laid.y));
       // flat stones, each its own; sand in the joints; and over many metres where feet have cleaned it and where rain lies
       vec3 stone = vec3(1.0 + look.z * (h - 0.5)) * (1.0 + look.w * hue * vec3(0.16, 0.02, -0.18)) * (h > 0.96 ? 0.8 : 1.0) * (0.81 + 0.38 * fine.g);

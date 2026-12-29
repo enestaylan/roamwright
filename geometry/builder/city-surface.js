@@ -23,7 +23,7 @@ export const SURFACE = Object.freeze({
   render: 4,
   metal: 5,
   asphalt: 6,
-  flags: 7,
+  flags: 7, // staggered slabs, square tiles with seed 3 or 4, paired light and dark half-metre squares with seed 5
   setts: 8, // in rows; small cubes in arcs where the seed is 2, in plain rows where it is 3, in configurable patterns where it is 4 to 7 (`SETT_FANS`)
   granite: 9,
   marking: 10, // seed 0 for dark asphalt, otherwise 1 plus the exposed asphalt’s linear brightness times 254

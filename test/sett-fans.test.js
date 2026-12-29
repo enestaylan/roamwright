@@ -23,6 +23,10 @@ test('four rows of fans go to the ground as four vectors each, and one that is t
 });
 
 test('each seed selects its own courses, centre width, slab length and joint growth', () => {
+  const hex = settFans([{}, {}, {}, { pattern: 'hexagons', sett: 0.14, joint: 0.008 }]);
+  assert.equal(hex[15].x, 4);
+  assert.equal(hex[12].y, 0.14);
+  assert.equal(hex[12].z, 0.004);
   const patterns = ['fans', 'quarters', 'rows', 'rings'];
   const rows = settFans(patterns.map(pattern => ({ pattern, band: 0.32, trim: 0.25, length: 0.54, moss: 0.7 })));
   for (let i = 0; i < patterns.length; i++) assert.deepEqual(rows[i * 4 + 3].toArray(), [i, 0.08, 0.54, 0.7]);

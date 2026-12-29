@@ -20,6 +20,7 @@
  * @module
  */
 
+import { stretchesOf } from './area-edges.js';
 import { luminanceOf, SRGB2LIN } from '../../math/numbers/color.js';
 
 /** What a mark is where its row does not say: white paint, well trodden. */
@@ -94,6 +95,38 @@ function aside(line, by) {
       reach = (2 * by) / (ox * ox + oz * oz);
     return [x + ox * reach, z + oz * reach];
   });
+}
+
+/**
+ * Where a stripe, pavement or row of fittings has to break. Test the offset path but return distances along the original, even round a bend.
+ * For the right edge of a six-metre road, `roadGaps(line, 3.15, coveredBy(kerbs))` finds the turns through the kerb.
+ *
+ * @param {number[][]} line Centre line as for {@link roadMarks}.
+ * @param {number} offset Metres to its right to look, negative for the left.
+ * @param {(x:number,z:number) => boolean} omit Whether this point is in a gap. Sampled at most half a metre apart.
+ * @returns {number[][]} Intervals in metres for `gaps` in {@link roadMarks}.
+ */
+export function roadGaps(line, offset, omit) {
+  const own = aside(line, offset),
+    gaps = [];
+  let passed = 0;
+  for (let i = 1; i < own.length; i++) {
+    const [x, z] = own[i - 1],
+      dx = own[i][0] - x,
+      dz = own[i][1] - z,
+      length = Math.hypot(line[i][0] - line[i - 1][0], line[i][1] - line[i - 1][1]),
+      side = Math.hypot(dx, dz);
+    if (side > 0) {
+      for (const { from, to, there } of stretchesOf(side, d => omit(x + (dx * d) / side, z + (dz * d) / side))) {
+        if (!there) continue;
+        const end = passed + (length * to) / side;
+        if (!from && gaps.length && Math.abs(gaps.at(-1)[1] - passed) < 1e-6) gaps.at(-1)[1] = end;
+        else gaps.push([passed + (length * from) / side, end]);
+      }
+    }
+    passed += length;
+  }
+  return gaps;
 }
 
 // A stretch of a line, with the corners it goes round.
