@@ -3,6 +3,7 @@
  * photographs, and where wood hides them the shortest there is past the houses.
  * @module
  */
+/** Rows of `width`, metres, and `line`: the first point is the door, the last lies at the kerb. */
 export const HOUSE_PATHS = [
   { width: 1.5, line: '148.4,-821.8 148.0,-826.1' },
   { width: 1.5, line: '224.9,-825.6 224.8,-829.1' },
