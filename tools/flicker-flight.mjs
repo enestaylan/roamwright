@@ -251,7 +251,8 @@ async function planesNear({ round, least }) {
       material.transparent ||
       material.alphaTest ||
       !material.depthWrite ||
-      !material.colorWrite
+      !material.colorWrite ||
+      / shadow$/.test(body.name) // drawn into the shadow map alone (crowd-skinning.js)
     )
       return;
     const { index, drawRange } = geometry,
