@@ -33,6 +33,7 @@ import { ballRack, playBall } from 'roamwright/geometry/props/ball-parts.js';
 
 playBall(new GeometryBuilder(), { wide: 0.24, color: 0xc4622d }); // for basketball
 playBall(new GeometryBuilder(), { wide: 0.65, color: 0x4f7fa8, seams: 0 }); // to sit and stretch on
+ballRack(new GeometryBuilder(), { caged: true }); // wire sides to hold the balls in transit
 ballRack(new GeometryBuilder(), { across: 5, down: 3, balls: [0xc4622d, 0xe6e2d4, 0x2f5f9a] });
 ```
 
@@ -903,6 +904,25 @@ import { boardCeiling, tileCeiling } from 'roamwright/geometry/props/ceiling-par
 const into = new GeometryBuilder(),
   { lights } = tileCeiling(into, { wide: 8, deep: 6, lamps: 3 }); // where lamps are let in
 boardCeiling(into, { wide: 12, deep: 9, slope: 0.18, gap: 0.02, openings: [[0, 0, 1.2, 3]] }); // rising to the back
+```
+
+## A ceiling truss, a smoke detector, a camera, an air vent, an air conditioner, a cable duct or a waste bin
+
+`ceilingTruss` of `geometry/props/service-parts.js`. The small services of a house of today, under its ceilings and along its walls: what warns of smoke, watches or carries the network, grilles for the air, the steel truss that carries the lights, the duct that wires run in, the unit that cools a room, and the bin by the door.
+
+```js
+import { GeometryBuilder } from 'roamwright';
+import { airGrille, airUnit, ceilingHead, ceilingTruss, wasteBin, wireDuct } from 'roamwright/geometry/props/service-parts.js';
+
+ceilingTruss(new GeometryBuilder()); // a lighting bar
+ceilingTruss(new GeometryBuilder(), { long: 22, wide: 1.2, bays: 14, color: 0x918a78 }); // a hall
+ceilingTruss(new GeometryBuilder(), { long: 3, wide: 0.16, bays: 12, of: 'wood', color: 0x976440 }); // a model bridge
+ceilingHead(new GeometryBuilder(), {}); // it warns of smoke
+ceilingHead(new GeometryBuilder(), { wide: 0.14, drop: 0.05, dome: 0.045, eye: 0x101214 }); // a camera
+airGrille(new GeometryBuilder(), { wide: 0.6, deep: 0.6, make: 'rings' });
+wireDuct(new GeometryBuilder(), { wide: 3, sockets: 1.2 });
+airUnit(new GeometryBuilder(), {});
+wasteBin(new GeometryBuilder(), { square: true, lid: 'swing', high: 0.62 });
 ```
 
 ## A chain between two things that both move
@@ -5558,22 +5578,6 @@ const [wall, cap] = [[0.42, 0.34, 0.24], [0.3, 0.24, 0.17]];
 galleryParts({ x: 0, z: 0, w: 4, h: 2.4, d: 3, cap }, wall, (x, y, z, w, h, d, colour) => into.box(x, y, z, w, h, d, colour));
 ```
 
-## A smoke detector, a camera, an air vent, an air conditioner, a cable duct or a waste bin
-
-`ceilingHead` of `geometry/props/service-parts.js`. The small services of a house of today, under its ceilings and along its walls: what warns of smoke, watches or carries the network, grilles for the air, the duct that wires run in, the unit that cools a room, and the bin by the door.
-
-```js
-import { GeometryBuilder } from 'roamwright';
-import { airGrille, airUnit, ceilingHead, wasteBin, wireDuct } from 'roamwright/geometry/props/service-parts.js';
-
-ceilingHead(new GeometryBuilder(), {}); // it warns of smoke
-ceilingHead(new GeometryBuilder(), { wide: 0.14, drop: 0.05, dome: 0.045, eye: 0x101214 }); // a camera
-airGrille(new GeometryBuilder(), { wide: 0.6, deep: 0.6, make: 'rings' });
-wireDuct(new GeometryBuilder(), { wide: 3, sockets: 1.2 });
-airUnit(new GeometryBuilder(), {});
-wasteBin(new GeometryBuilder(), { square: true, lid: 'swing', high: 0.62 });
-```
-
 ## A smooth face of rock before a land's own steep wall
 
 `rolledWall` of `geometry/land/kept-wall.js`. The wall of a height field's own ground, as a rock face laid before it stands where that wall is kept: rolled smooth. The triangles of a sheer wall that runs aslant of its grid stand in teeth, each as wide as a cell; a face that followed them would be toothed too, and one laid clear of them would bury what is built on the wall. So it lies on the foremost of them and bows only a little into the gaps between, as a great wheel rolled along the wall would. Whatever is set on such a wall is seated by the same ground. Plain arithmetic, the same on a page and in a worker.
@@ -5822,7 +5826,7 @@ const rooms = cutRooms({ cut: 'z', at: [5], parts: [{ name: 'hall' }, { cut: 'x'
 // hall, class1, class2, class3, each with the convex `parts` of its floor and the lines `round` it
 ```
 
-**Gives back:** `parts` are convex pieces of its floor, `round` the lines round it, to the middle of the walls between two rooms.
+**Gives back:** `parts` are convex pieces of its floor, `round` the lines round it, to the middle of the walls between two rooms. **Shown by:** [bilkent/data/sports-rooms.js](../../examples/bilkent/data/sports-rooms.js).
 
 ## A storm's cloud that closes over the whole sky and opens again
 
@@ -11159,6 +11163,7 @@ onFrame(seconds => {
 import { courtLines, courtPlan } from 'roamwright/geometry/props/court-lines.js';
 
 courtLines(into, { court: 'basketball', color: 0xf4f1e8, floor: 0xb98a58, around: 1.5 }); // on a floor of its own
+courtLines(into, { court: 'badminton', around: 1.2, runoff: 0x395a83 }); // a blue border, existing floor within
 courtLines(into, { court: 'volleyball', color: 0x2f5f9a }); // over another's, in its own color
 courtLines(into, { court: { long: 18, wide: 6, lines: [{ ring: [0, 0], radius: 2 }, { from: [0, -3], to: [0, 3] }] } }); // for a duel
 const { long, wide } = courtPlan('tennis'); // metres

@@ -11,12 +11,14 @@ import { HALL_SHAPES } from '../geometry/props/hall-room-kinds.js';
 import { LABORATORY } from '../geometry/props/lab-kinds.js';
 import { PREMISES } from '../geometry/props/premises-kinds.js';
 import { SICKROOM } from '../geometry/props/sickroom-kinds.js';
-import { THINGS } from '../geometry/props/thing-kinds.js';
+import { THINGS, buildThing } from '../geometry/props/thing-kinds.js';
 import { TUBE } from '../geometry/props/tube-kinds.js';
 import { furnish } from '../geometry/rooms/furnish.js';
 import { playingHall } from '../geometry/rooms/playing-hall.js';
 import { startRoom } from '../geometry/rooms/room-frame.js';
 import { furnishRoom } from '../geometry/rooms/room-uses.js';
+import { ceilingTruss } from '../geometry/props/service-parts.js';
+import { ballRack } from '../geometry/props/ball-parts.js';
 import { COURTS, courtLines, courtPlan } from '../geometry/props/court-lines.js';
 import { rowedCarpet, speakingSteps, wallNiche } from '../geometry/props/devotion-parts.js';
 import { coolingBox, doormat, extinguisher } from '../geometry/props/doorside-parts.js';
@@ -370,4 +372,50 @@ test('a fire point leaves space for its hose, glass, latch and sign at every dis
   }
   assert.equal(roomOf(THINGS.paddedBench).high, 0.85);
   assert.equal(roomOf(THINGS.paddedBench, { back: 0 }).high, 0.45);
+});
+
+test('the ceiling lattice hangs inside its span with attachment points at the ends and underneath', () => {
+  for (const options of [{}, { long: 22, wide: 1.2, bays: 14, detail: 1 }, { long: 3, wide: 0.16, bays: 12, of: 'wood', detail: 2 }]) {
+    const { long = 6, wide = 0.4 } = options,
+      { low, high, joints } = boundsOf(ceilingTruss, options);
+    assert.ok(low.every((v, i) => near(v, [-long / 2, -wide, -wide / 2][i])));
+    assert.ok(high.every((v, i) => near(v, [long / 2, 0, wide / 2][i])));
+    assert.deepEqual(
+      joints.ends.map(end => at(end).toArray()),
+      [
+        [-long / 2, -wide / 2, 0],
+        [long / 2, -wide / 2, 0],
+      ],
+    );
+    assert.deepEqual(at(joints.under).toArray(), [0, -wide, 0]);
+    assert.deepEqual(at(buildThing(new GB(), 'ceilingTruss', options).frame.under).toArray(), [0, -wide, 0]);
+  }
+});
+
+test('a painted run-off surrounds the playing surface once and can leave the floor of the room showing', () => {
+  for (const floor of [null, 0xff0000]) {
+    const into = new GB();
+    courtLines(into, { court: { long: 8, wide: 4 }, around: 1, runoff: 0x0000ff, floor, over: 0.02 });
+    const { position, color, index } = into.parts(false);
+    let border = 0,
+      middle = 0;
+    for (let i = 0; i < index.length; i += 3) {
+      const [a, b, c] = Array.from(index.slice(i, i + 3), j => new Vector3().fromArray(position, 3 * j));
+      if (!near(a.y, 0.01)) continue;
+      const area = b.sub(a).cross(c.sub(a)).y / 2;
+      assert.ok(area > 0);
+      if (color[index[i] * 3 + 2] === 1) border += area;
+      else middle += area;
+    }
+    assert.equal(border, 10 * 6 - 8 * 4);
+    assert.equal(middle, floor ? 8 * 4 : 0);
+  }
+});
+
+test('a caged rack keeps the retaining bars outside the balls and within its footprint', () => {
+  const options = { caged: true, full: 1, ball: 0.21, across: 4, down: 2 },
+    { low, high, drawn } = boundsOf(ballRack, options),
+    { deep } = roomOf(THINGS.ballRack, options);
+  assert.ok(drawn > boundsOf(ballRack, { ...options, caged: false }).drawn);
+  for (const edge of [-low[2], high[2]]) assert.ok(edge > options.ball / 2 && edge <= deep / 2 + 1e-6);
 });

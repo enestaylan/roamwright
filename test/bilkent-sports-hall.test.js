@@ -5,6 +5,7 @@ import plan, { around } from '../examples/bilkent/buildings/sports-hall.js';
 import { HOUSES } from '../examples/bilkent/data/houses.js';
 import { readBuilding } from '../geometry/premises/building-plan.js';
 import { buildingSolids } from '../geometry/premises/building-solids.js';
+import { ceilingOf } from '../geometry/premises/plan-rooms.js';
 import { buildCell } from '../geometry/premises/room-faces.js';
 import { insidePolygon } from '../math/plane/polygon.js';
 
@@ -65,4 +66,46 @@ test('each full-height bay fits between partitions and the upper bench rests on 
   const apron = around.aprons.find(a => insidePolygon(a.outline, seat.x, seat.z));
   assert.equal(apron.y, seat.y);
   for (const side of [-1, 1]) assert.ok(insidePolygon(apron.outline, seat.x, seat.z + side * 0.93));
+});
+
+test('overhead steel and ducts span the rooms between the lights without crossing one another', () => {
+  for (const name of ['court', 'fitness']) {
+    const room = hall.rooms.find(r => r.name === name && r.told.things?.some(t => t.thing === 'ceilingTruss')),
+      { lamps, floors } = buildCell(
+        hall,
+        hall.cells.find(cell => cell.id === room.cell),
+      ),
+      floor = floors.get(room.id).flat(),
+      along = name === 'court' ? 0 : 1,
+      across = 1 - along,
+      spans = [];
+    assert.ok(lamps.length);
+    for (const t of room.told.things.filter(t => ['ceilingTruss', 'airDuct'].includes(t.thing))) {
+      assert.ok(Math.abs(t.y - ceilingOf(room)) < 1e-6);
+      for (const [x, z, turn] of t.places) {
+        assert.equal(turn, (along * Math.PI) / 2);
+        const middle = [x, z][along],
+          centre = [x, z][across],
+          half = t.wide / 2 + 0.03;
+        const ends = floor.map(p => p[along]);
+        assert.ok(Math.abs(middle - t.long / 2 - Math.min(...ends)) < 1e-5);
+        assert.ok(Math.abs(middle + t.long / 2 - Math.max(...ends)) < 1e-5);
+        for (const lamp of lamps) assert.ok(Math.abs(centre - [lamp.x, lamp.z][across]) > half + 0.63);
+        for (const span of spans) assert.ok(Math.abs(centre - span.centre) > half + span.half);
+        spans.push({ centre, half });
+      }
+    }
+    assert.ok(spans.length >= 6);
+  }
+});
+
+test('the scoring wall carries its three banners below the board and clear of the west windows', () => {
+  const { things } = hall.rooms.find(r => r.name === 'court').told,
+    board = things.find(t => t.thing === 'pointsBoard'),
+    flags = things.filter(t => t.thing === 'wallBanner'),
+    west = hall.fronts.find(f => f.from[0] === 0 && f.to[0] === 0);
+  assert.equal(flags.length, 3);
+  assert.ok(flags.every(t => t.y < board.y && t.y - t.long > 1.25));
+  assert.ok(west.holes.every(h => h.v0 > board.y + board.high));
+  assert.ok(Math.abs(board.places[0][1] - west.length / 2) < 1e-6);
 });
