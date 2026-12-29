@@ -9,7 +9,7 @@
  */
 import { storeyRooms } from 'roamwright/geometry/premises/storey-pattern.js';
 import { atDoor, coffeeHouse, lounge, porterDesk, seatedRound } from 'roamwright/geometry/rooms/furniture-groups.js';
-import { DRESSED, board, hose, picture, pots, seats, standing } from '../dress.js';
+import { board, dressedAs, hose, picture, pots, seats, standing } from '../dress.js';
 import { USES } from '../house-uses.js';
 import { CHANGES, DAY, EVENING, LECTURES, OFFICE } from '../hours.js';
 import { TEACHING } from '../notices.js';
@@ -229,7 +229,7 @@ export default {
     ...[[6.9, -33.1], [11.2, -33.1], [13.4, -31.2], [22.8, -31.3]], // prettier-ignore
   ],
   style: {
-    ...DRESSED,
+    ...dressedAs(TEACHING, ['doll', 'globe', 'openBook', 'playBall', 'book', 'wonCup']),
     wall: {
       surface: 'paint',
       colour: 0xe9e4d8,

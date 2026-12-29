@@ -8,7 +8,7 @@
  *
  * @module
  */
-import { DRESSED, board, hose, seats } from '../dress.js';
+import { board, dressedAs, hose, seats } from '../dress.js';
 import { forUse } from '../house-uses.js';
 import { CHANGES, DAY, EVENING, LECTURES, OFFICE } from '../hours.js';
 import { SCIENCE } from '../notices.js';
@@ -187,7 +187,17 @@ export default {
     ], // the last five round its tower // prettier-ignore
   ],
   style: {
-    ...DRESSED,
+    ...dressedAs(SCIENCE, [
+      'microscope',
+      'globe',
+      'roundFlask',
+      'conicalFlask',
+      'beaker',
+      'reagentBottle',
+      'tubeRack',
+      'measuringGlass',
+      'wonCup',
+    ]),
     wall: { surface: 'paint', colour: WHITE, wear: 0.1, skirting: { colour: 0x8c8a84, surface: 'granite' } },
     floor: { surface: 'tile', colour: 0xc2beb4, wear: 0.2 },
     rail: { high: 1.02, colour: 0xc2bdb1, hand: OAK, filled: true }, // white, of which daylight from above leaves enough

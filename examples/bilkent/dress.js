@@ -11,8 +11,8 @@ const TODAY = DRESSINGS.today,
   ALONG = TODAY.findIndex(({ at }) => at === 'wall');
 const PAPERS = [0xf3f0e6, 0xe9d9a0, 0xcfe0d6, 0xe7c9bd, 0xc9d7e6];
 // What stands and hangs in the corridors of a university besides what every house has: notices, benches of three seats, pictures of the students' own.
-const CORRIDORS = [
-  { thing: 'noticeBoard', at: 'wall', in: 'ways', every: 11, up: 0.95, told: { wide: 2, texts: COMMON } },
+const corridors = own => [
+  { thing: 'noticeBoard', at: 'wall', in: 'ways', every: 11, up: 0.95, told: { wide: 2, texts: [...own, ...COMMON] } },
   { thing: 'beamSeats', at: 'wall', in: 'ways', every: 8, lies: true, told: { count: 3 } },
   { thing: 'framedPicture', at: 'wall', in: 'ways', every: 8, joint: 'middle', up: 1.6, chance: 0.7, told: { wide: 0.7, high: 0.95 } },
   { thing: 'framedPicture', at: 'wall', in: ['office', 'meetingRoom'], every: 5, most: 2, joint: 'middle', up: 1.6, chance: 0.6, told: { wide: 0.6, high: 0.45 } }, // prettier-ignore
@@ -51,7 +51,7 @@ const CORRIDORS = [
     chance: 0.85,
     told: { wide: 0.5, high: 0.66 },
   },
-  { thing: 'noticeBoard', at: 'stair', part: 'landing', up: 1.02, told: { wide: 1.3, texts: COMMON } },
+  { thing: 'noticeBoard', at: 'stair', part: 'landing', up: 1.02, told: { wide: 1.3, texts: [...own, ...COMMON] } },
   {
     thing: 'wallSheet',
     at: 'stair',
@@ -67,6 +67,14 @@ const CORRIDORS = [
   { thing: 'parlourPalm', at: 'corner', in: 'ways', lies: true, beside: 0.05, most: 1, chance: 0.3 },
   { thing: 'bladePlant', at: 'corner', in: ['office', 'meetingRoom', 'classroom'], lies: true, beside: 0.1, most: 1, chance: 0.4 },
   { thing: 'pottedPlant', at: 'corner', in: ['office', 'meetingRoom', 'seminarRoom'], lies: true, beside: 0.02, most: 1, chance: 0.5, told: { wide: 0.4 } }, // prettier-ignore
+];
+
+// A lecture hall: padded panels that climb with its rows, so that no word echoes, and over each way out its sign.
+const HALLS = [
+  { thing: 'exitSign', at: 'door', in: ['lectureRoom'], over: true, up: 0.16 },
+  { thing: 'extinguisher', at: 'door', in: ['lectureRoom'], beside: 0.6, most: 1 },
+  { thing: 'paddedPanel', at: 'wall', in: ['lectureRoom'], every: 1.75, up: 1.15, told: { wide: 1.2, deep: 1.7 } },
+  { thing: 'framedPicture', at: 'wall', in: ['lectureRoom'], every: 9, joint: 'middle', up: 1.75, told: { wide: 0.6, high: 0.8 } },
 ];
 
 // What somebody has put down for a minute, or for good.
@@ -92,11 +100,32 @@ const LEFT_BEHIND = [
 
 const STRIP = { peep: [0.14, 0.95, 1.4], kick: 0.26, closer: true };
 
+// What a department shows of itself in its halls and corridors: a showcase with its own things.
+const shown = holds =>
+  holds.length
+    ? [{ thing: 'showcase', at: 'wall', in: 'ways', every: 14, most: 2, lies: true, told: { wide: 1.3, deep: 0.42, holds } }]
+    : [];
+
+/**
+ * The small things of a house in which something of its own is taught.
+ *
+ * @param {string[]} own Notices of its own, for its boards.
+ * @param {(string | [string, object])[]} [holds] What stands in its showcases.
+ * @returns {object[]} A `dressing`: what is large before what is small, and after what belongs to the doors and windows.
+ */
+const dressingOf = (own, holds = []) => [
+  ...TODAY.slice(0, ALONG),
+  ...shown(holds),
+  ...corridors(own),
+  ...HALLS,
+  ...TODAY.slice(ALONG),
+  ...LEFT_BEHIND,
+];
+
 /** What a house's `style` says so that its rooms have what every room of a university has: switches, sockets, blinds, radiators, plates, detectors, signs. The
  *  plates say in the house's own language what a room is for. */
 export const DRESSED = {
-  // what is large before what is small, and after what belongs to the doors and windows
-  dressing: [...TODAY.slice(0, ALONG), ...CORRIDORS, ...TODAY.slice(ALONG), ...LEFT_BEHIND],
+  dressing: dressingOf([]),
   // by what is behind it: a strip of glass to see whether a class goes on, a plate where shoes push it open, slats where air has to come in
   doors: {
     ...Object.fromEntries(['classroom', 'seminarRoom', 'computerRoom', 'lectureRoom', 'laboratory', 'library'].map(use => [use, STRIP])),
@@ -121,6 +150,15 @@ export const DRESSED = {
     kitchen: 'Mutfak',
   },
 };
+
+/**
+ * The same for a house of one department, with its own notices and what it shows in its cases.
+ *
+ * @param {string[]} own Notices, their lines parted by `\n`.
+ * @param {(string | [string, object])[]} [holds] Things by name.
+ * @returns {object} Words for a house's `style`.
+ */
+export const dressedAs = (own, holds) => ({ ...DRESSED, dressing: dressingOf(own, holds) });
 
 /**
  * Hangs up notice boards with a house's own notices and those of any house. A board's middle is 0.11 m off the middle of its wall.

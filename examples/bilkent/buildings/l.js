@@ -8,7 +8,7 @@
  */
 import { storeyRooms } from 'roamwright/geometry/premises/storey-pattern.js';
 import { atDoor } from 'roamwright/geometry/rooms/furniture-groups.js';
-import { DRESSED, board, pots } from '../dress.js';
+import { board, dressedAs, pots } from '../dress.js';
 import { CHANGES, DAY, LECTURES, OFFICE } from '../hours.js';
 import { TONGUES } from '../notices.js';
 
@@ -79,7 +79,7 @@ export default {
     ...[[-18.5, 18.6], [-11.4, 18.5]], // prettier-ignore
   ],
   style: {
-    ...DRESSED,
+    ...dressedAs(TONGUES, ['globe', 'book', 'openBook', 'books', 'teaGlass']),
     wall: {
       surface: 'paint',
       colour: 0xe9e5da,

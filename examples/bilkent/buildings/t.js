@@ -10,7 +10,7 @@
  */
 import { storeyRooms } from 'roamwright/geometry/premises/storey-pattern.js';
 import { atDoor, seatedRound, studyTables, terrace } from 'roamwright/geometry/rooms/furniture-groups.js';
-import { DRESSED, board, hose, picture, pots, seats, standing } from '../dress.js';
+import { board, dressedAs, hose, picture, pots, seats, standing } from '../dress.js';
 import { forUse } from '../house-uses.js';
 import { CHANGES, DAY, EVENING, LECTURES, OFFICE } from '../hours.js';
 import { HEALTH, SCIENCE } from '../notices.js';
@@ -277,6 +277,7 @@ const beds = [-59, -56.7, -54.4],
       amfi: {
         ...{ name: 'amfi', ...PANELLED, floor: { surface: 'granite', colour: 0x5a5c5f } },
         hall: { foot: [-11, -53.4], yaw: 0, rows: 14, rise: 0.24, wide: 16 },
+        serves: 'lectureRoom',
         sign: 'C BLOK AMFİ',
         doors: [-18.3, -3.7].map(x => ({ at: [x, -51], to: 'gallery', wide: 1.6, leaves: 2, high: 2.3, look: { color: WOOD } })),
       },
@@ -361,7 +362,7 @@ export default {
   cellars: 1,
   outline: [[0.5, -38.2], [-25.4, -38.2], [-25.5, -43.9], [-27.8, -44.1], [-27.9, -73.1], [5.6, -73], [5.7, -48.6], [0.5, -48.6]], // prettier-ignore
   style: {
-    ...DRESSED,
+    ...dressedAs(HEALTH, ['microscope', 'reagentBottle', 'measuringGlass', 'book', 'wonCup']),
     wall: { surface: 'paint', colour: 0xeceae3, wear: 0.08, skirting: { colour: 0x8f8d87, surface: 'granite' } },
     floor: { surface: 'granite', colour: MARBLE, wear: 0.24 },
     door: { color: 0x9a6b3c },

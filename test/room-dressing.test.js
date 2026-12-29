@@ -213,3 +213,16 @@ test("a house's style colours the things of its rows too, unless a row says othe
   assert.ok(redOf([{ thing: 'beamSeats', places: [[5, 3, 0]] }]) > 100);
   assert.equal(redOf([{ thing: 'beamSeats', shell: 0x2030a0, places: [[5, 3, 0]] }]), 0);
 });
+
+test('in a hall that rises in rows what hangs on the walls climbs with its floor, and nothing stands along them', () => {
+  const { dressed } = read(),
+    rules = [
+      { thing: 'paddedPanel', at: 'wall', every: 1.8, up: 1 },
+      { thing: 'bench', at: 'wall', every: 4, lies: true },
+    ],
+    heights = options => dressed('reading', rules, options).filter(({ thing }) => thing === 'paddedPanel').map(({ y }) => y); // prettier-ignore
+  assert.equal(new Set(heights({})).size, 1);
+  const climbing = heights({ floorAt: x => x / 8 });
+  assert(new Set(climbing.map(y => y.toFixed(2))).size > 4, climbing.join(' '));
+  assert(Math.max(...climbing) - Math.min(...climbing) < 2.01);
+});

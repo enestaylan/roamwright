@@ -129,6 +129,7 @@ const PLACES = ['door', 'window', 'wall', 'corner', 'ceiling', 'stair', 'seat'],
   BESIDE = 0.2, // and beside it, for the shoulders of who comes through
   SHIFTS = [0, 0.3, -0.3, 0.6, -0.6, 1, -1], // metres it is moved along the wall to find room
   CORNERS = [[-1, 0], [1, 0], [1, 1], [-1, 1]], // prettier-ignore
+  STEP = 0.4, // metres before a wall where one stands who looks at it
   LAMP = 0.75; // metres round a lamp's middle where nothing else hangs
 
 const spanOf = values => [Math.min(...values), Math.max(...values)];
@@ -284,11 +285,12 @@ export function signsOf(building) {
  * @param {Dressing[]} o.rules
  * @param {{ x0: number, x1: number, z0: number, z1: number, y0: number, y1: number }[]} [o.taken=[]] What is in the room already, in the plan's frame.
  * @param {{ x: number, z: number, yaw: number, wide: number, deep: number }} [o.frame] The room as a box (`boxesOfRoom`), for what hangs `before` a wall.
+ * @param {(x: number, z: number) => number} [o.floorAt] Of a hall whose floor climbs, how high it is at a place of the plan: what hangs on its walls climbs with it, and nothing stands along them.
  * @param {number} [o.seed=1]
  * @param {import('../../runtime/kinds/kinds.js').KindList} [o.list] The world's own kinds of things.
  * @returns {{ thing: string, x: number, y: number, z: number, yaw: number, told: object }[]} In the plan's frame, `y` over the room's floor, as `furnish` takes them.
  */
-export function dressRoom(building, room, within, { rules, taken = [], frame: box, seed = 1, list }) {
+export function dressRoom(building, room, within, { rules, taken = [], frame: box, floorAt = () => 0, seed = 1, list }) {
   if (room.isSky || room.over) return [];
   const use = servedBy(room),
     style = { ...building.style.things, ...room.told.style },
@@ -336,7 +338,7 @@ export function dressRoom(building, room, within, { rules, taken = [], frame: bo
     const told = rule.storey ? { ...rule.told, [rule.storey]: { ...rule.told?.[rule.storey], text: floorName } } : (rule.told ?? {});
     if (!PLACES.includes(at)) throw new Error(`A rule for "${thing}" is \`at\` "${at}". It is one of ${PLACES.join(', ')}.`);
     if (at === 'seat') continue; // when all that has seats stands: `leftAtSeats`
-    if (at === 'wall' && room.told.hall) continue; // its floor climbs along its walls
+    if (at === 'wall' && lies && room.told.hall) continue; // its floor climbs along its walls
     if (!isMeantFor(rule, use, hasStair) || (at === 'stair' && !hasStair)) continue;
     const kind = kindOf('thing', thing, { builtIn: THINGS, list }),
       usual = styled(thing, style, list),
@@ -376,8 +378,11 @@ export function dressRoom(building, room, within, { rules, taken = [], frame: bo
       return true;
     };
     // Its joint in the face of a wall, `u` metres along it.
-    const onWall = ({ frame, offset }, u, y, words, { out = 0, ...tests } = {}) =>
-      put(frame.x + frame.ax * u + frame.nx * (offset + out), frame.z + frame.az * u + frame.nz * (offset + out), Math.atan2(frame.nx, frame.nz), y, words, tests); // prettier-ignore
+    const onWall = ({ frame, offset }, u, y, words, { out = 0, ...tests } = {}) => {
+      const [x, z] = [frame.x + frame.ax * u + frame.nx * (offset + out), frame.z + frame.az * u + frame.nz * (offset + out)],
+        climbs = at === 'wall' && rule.below === undefined ? floorAt(x + frame.nx * STEP, z + frame.nz * STEP) : 0;
+      return put(x, z, Math.atan2(frame.nx, frame.nz), y + climbs, words, tests);
+    };
     const height = rule.below === undefined ? (rule.up ?? 0) : lid - rule.below;
 
     if (at === 'door')

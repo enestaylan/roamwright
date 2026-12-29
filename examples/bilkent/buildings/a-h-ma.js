@@ -12,7 +12,7 @@
  */
 import { storeyRooms } from 'roamwright/geometry/premises/storey-pattern.js';
 import { atDoor, lounge, seatedRound, studyTables } from 'roamwright/geometry/rooms/furniture-groups.js';
-import { DRESSED, board, hose, picture, pots, seats, standing } from '../dress.js';
+import { board, dressedAs, hose, picture, pots, seats, standing } from '../dress.js';
 import { forUse } from '../house-uses.js';
 import { CHANGES, DAY, EVENING, LECTURES, OFFICE } from '../hours.js';
 import { TRADE } from '../notices.js';
@@ -389,7 +389,7 @@ export default {
   ...{ at: [20, 150], y: 5.1, turn: -0.05 },
   outline: [...ALL, ...SOUTH, ...WEST],
   style: {
-    ...DRESSED,
+    ...dressedAs(TRADE, ['wonCup', 'book', 'globe', 'books', 'openBook']),
     wall: { surface: 'paint', colour: 0xf0eee9, wear: 0.1, skirting: { colour: 0x8f8c82, surface: 'granite' } },
     floor: { surface: 'tile', colour: 0xbfbbb0, wear: 0.2 },
     rail: { high: 1.05, colour: 0xf0eee9, hand: 0xe4dcc4 },

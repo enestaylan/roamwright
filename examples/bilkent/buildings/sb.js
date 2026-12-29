@@ -10,7 +10,7 @@
  */
 import { storeyRooms } from 'roamwright/geometry/premises/storey-pattern.js';
 import { atDoor, seatedRound, studyTables } from 'roamwright/geometry/rooms/furniture-groups.js';
-import { DRESSED, board, hose, picture, pots, seats } from '../dress.js';
+import { board, dressedAs, hose, picture, pots, seats } from '../dress.js';
 import { USES } from '../house-uses.js';
 import { CHANGES, DAY, EVENING, LECTURES, OFFICE } from '../hours.js';
 import { SCIENCE } from '../notices.js';
@@ -126,7 +126,7 @@ export default {
     ...[[-24.6, 47.6], [-42.8, 48.6], [-42.5, 38.7], [-46.4, 39], [-47, 0], [-40.6, 0]], // prettier-ignore
   ],
   style: {
-    ...DRESSED,
+    ...dressedAs(SCIENCE, ['oscilloscope', 'globe', 'microscope', 'circuitBoard', 'book', 'wonCup', 'powerSupply', 'beaker']),
     wall: { surface: 'paint', colour: 0xe8e5dc, wear: 0.2, skirting: { colour: 0x8f8b80, surface: 'granite' } },
     floor: { surface: 'tile', colour: 0xc2beb4, wear: 0.2 },
     rail: { high: 1, colour: 0x3a3c3e, hand: 0x8d6a45 },

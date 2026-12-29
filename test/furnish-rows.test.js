@@ -29,3 +29,19 @@ test('another hand may set them down, and a yaw for all is each one’s own', ()
     ['lamp', { y: 2, yaw: 5, x: 3, z: 4 }],
   ]);
 });
+
+test('a showcase is filled shelf by shelf, nothing through its glass, and another seed fills it otherwise', () => {
+  const holds = ['globe', 'microscope', 'book', ['wonCup', { high: 0.24 }]],
+    filled = told => {
+      const room = startRoom('hall', { x: 0, z: 0 });
+      furnish(room, 'showcase', { wide: 1.3, deep: 0.42, ...told });
+      return Object.values(room.B).flatMap(({ positions, count }) =>
+        Array.from({ length: count / 3 }, (_, i) => positions.slice(i * 3, i * 3 + 3)),
+      );
+    },
+    [bare, one, other] = [{}, { holds, seed: 1 }, { holds, seed: 5 }].map(filled);
+  assert(one.length > bare.length * 2, `${one.length} corners, ${bare.length} without`);
+  assert.notDeepEqual(one, other);
+  const reach = points => [0, 1, 2].map(axis => points.reduce((most, point) => Math.max(most, Math.abs(point[axis])), 0));
+  for (const [axis, most] of reach(one).entries()) assert(most <= reach(bare)[axis] + 1e-3, `axis ${axis}: ${most}`);
+});

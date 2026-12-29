@@ -301,6 +301,7 @@ export function* fittingSteps(building, room, within, { list, detail = 0 } = {})
     start = () => startRoom(room.name, { x: 0, z: 0 }, { surfaces: DOOR_STUFFS, detail }),
     boxes = use || hall || rules ? boxesOfRoom(building, room, within).map(box => ({ ...box, y: room.y })) : [],
     [frame] = boxes;
+  let floorAt; // of a hall that rises in rows
   // what is built of it by parts: its round stairs, and its walls of arches
   for (const { round, room: foot, rail } of building.stairs) {
     if (!round || foot !== room.id) continue;
@@ -323,6 +324,7 @@ export function* fittingSteps(building, room, within, { list, detail = 0 } = {})
       { at, begins, box } = placeHall(hall, frame, within),
       { heightAt } = tieredHall(made, { z: begins, ...wordsOfHall(hall, box, begins) }),
       [cos, sin] = [Math.cos(at.yaw), Math.sin(at.yaw)];
+    floorAt = (x, z) => heightAt((x - at.x) * cos - (z - at.z) * sin, (x - at.x) * sin + (z - at.z) * cos);
     // its seats stand on the rows, which rise
     for (const each of made.solid) each.top ??= heightAt(each.x, each.z) + SEATED;
     add(made, at);
@@ -372,7 +374,14 @@ export function* fittingSteps(building, room, within, { list, detail = 0 } = {})
       yield;
     }
     if (rules)
-      for (const { thing, told, ...place } of dressRoom(building, room, within, { rules, taken, frame, seed: room.id + 1, list })) {
+      for (const { thing, told, ...place } of dressRoom(building, room, within, {
+        rules,
+        taken,
+        frame,
+        floorAt,
+        seed: room.id + 1,
+        list,
+      })) {
         const before = made.solid.length;
         set(made, thing, { ...told, ...place });
         for (const each of made.solid.slice(before)) each.foot = place.y;
