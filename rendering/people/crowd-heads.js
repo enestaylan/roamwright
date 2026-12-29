@@ -22,8 +22,20 @@
 import * as THREE from 'three';
 import { geometryOf } from '../../geometry/meshes/geometry-view.js';
 import { CROWD_BONES, CROWD_CHEST, crowdJoint } from '../../geometry/people/crowd-weld.js';
-import { HEAD_AT } from '../../geometry/people/head-form.js';
-import { BONES, BROW_L, BROW_R, EYE_L, EYE_R, HEAD, JAW, LIDS, MOUTH_L, MOUTH_R, NECK } from '../../geometry/bodies/figure-bones.js';
+import {
+  BONES,
+  BROW_L,
+  BROW_R,
+  EYE_L,
+  EYE_R,
+  HEAD,
+  HEAD_JOINT,
+  JAW,
+  LIDS,
+  MOUTH_L,
+  MOUTH_R,
+  NECK,
+} from '../../geometry/bodies/figure-bones.js';
 import { neckBetween } from '../../motion/bodies/neck-turn.js';
 import { blinkNow, crowdFace, crowdFaceAt } from '../../motion/crowds/crowd-face.js';
 import { CROWD_POSE_WIDTH } from '../../geometry/people/crowd-own.js';
@@ -48,7 +60,7 @@ const COUNT = 6,
   WARMED = 3; // frames a stand-in is drawn in, so that every pass has built what it draws a head with
 const _colour = new THREE.Color(),
   _mirror = new THREE.Matrix4().makeScale(-1, 1, 1),
-  _up = new THREE.Matrix4().makeTranslation(0, HEAD_AT[0], 0),
+  _up = new THREE.Matrix4().makeTranslation(...HEAD_JOINT),
   [_chest, _head] = [new THREE.Matrix4(), new THREE.Matrix4()],
   _turn = new THREE.Matrix4(),
   _euler = new THREE.Euler(),

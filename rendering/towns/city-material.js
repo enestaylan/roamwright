@@ -98,9 +98,9 @@ export function darkMap() {
 }
 
 /**
- * Stone cubes laid in overlapping fans, mirrored quarter circles, rows or concentric rings, for `setts` of the seeds 4 to 7: one row for each seed. A row changes what it names and has the rest from here.
+ * Stone cubes laid in overlapping fans, mirrored quarter circles, rows or concentric rings, or six-sided pavers, for `setts` of the seeds 4 to 7: one row for each seed. A row changes what it names and has the rest from here.
  *
- * @type {{ wide: number, sett: number, joint: number, low: number, dark: number, relief: number, spread: number, hues: number, panel: number, band: number, pale: number, rosy: number, pattern: 'fans' | 'quarters' | 'rows' | 'rings', trim: number, length: number, moss: number }}
+ * @type {{ wide: number, sett: number, joint: number, low: number, dark: number, relief: number, spread: number, hues: number, panel: number, band: number, pale: number, rosy: number, pattern: 'fans' | 'quarters' | 'rows' | 'rings' | 'hexagons', trim: number, length: number, moss: number }}
  */
 export const SETT_FANS = Object.freeze({
   wide: 0.8, // metres across a fan
@@ -115,12 +115,12 @@ export const SETT_FANS = Object.freeze({
   band: 0.35, // the breadth of such a band, metres
   pale: 1.12, // how much lighter its stone is than the setts
   rosy: 0.4, // warmth of the strips flanking the centre course, 0 to 1
-  pattern: 'fans', // quarters turn about alternate panel corners, rings about each panel centre or the origin
+  pattern: 'fans', // quarters turn about alternate panel corners, rings about each panel centre or the origin, hexagons are `sett` metres broad
   trim: 0.22, // each flank as a share of the full band width, 0 to less than half
   length: 0.65, // approximate length of a stone in the centre course, metres
   moss: 0, // growth between stones on worn ground, 0 to 1
 });
-const LAYING = { fans: 0, quarters: 1, rows: 2, rings: 3 },
+const LAYING = { fans: 0, quarters: 1, rows: 2, rings: 3, hexagons: 4 },
   FANS = 4; // the seeds that name one
 
 /**
@@ -144,6 +144,7 @@ export const settFans = (rows = []) =>
  *
  * @param {object} [o]
  * @param {THREE.Texture} [o.detail] The texture of {@link createCityDetail}; made if not given.
+ * @param {number[]} [o.skylight=[1.5, 1.24, 0.96]] What `uSkylight` begins with: a narrow street's; near white where the place lies open to its sky.
  * @param {Partial<typeof SETT_FANS>[]} [o.fans] How the setts are laid, as {@link settFans} takes them.
  * @returns {{ uDetail: object, uLampMap: object, uLampRect: object, uLampColour: object, uGlowColours: object, uBeamMap: object, uBeamRect: object, uWet: object, uNight: object, uSpill: object, uGleam: object, uStreet: object, uStreetMap: object, uStreetRect: object,
  *   uMirror: object, uMirrorAt: object, uMirrorOn: object, uPolish: object, uPlain: object, uDamp: object, uIndoors: object }} `uWet`: 0 dry
@@ -162,7 +163,7 @@ export const settFans = (rows = []) =>
  *   `uSkylight`: what the sky's light on walls and streets is multiplied by, by day: warm in narrow streets, where most of it comes off other fronts;
  *   the light of screens on the town's fronts, dark until there is some (`screenLightUniforms`), and the wide shadow of its houses (`sunShadeUniforms`).
  */
-export function cityUniforms({ detail = createCityDetail(), fans } = {}) {
+export function cityUniforms({ detail = createCityDetail(), fans, skylight = [1.5, 1.24, 0.96] } = {}) {
   const dark = darkMap();
   return {
     uDetail: { value: detail },
@@ -185,7 +186,7 @@ export function cityUniforms({ detail = createCityDetail(), fans } = {}) {
     uPlain: { value: 0 },
     uDamp: { value: 0 },
     uIndoors: { value: 0 },
-    uSkylight: { value: new THREE.Vector3(1.5, 1.24, 0.96) },
+    uSkylight: { value: new THREE.Vector3(...skylight) },
     uUnglow: { value: new THREE.Vector3(1, 1, 1) },
     ...screenLightUniforms(),
     ...sunShadeUniforms(dark),

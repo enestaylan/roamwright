@@ -9,6 +9,7 @@ export { bentLanes, toLane } from './bent-lanes.js';
 export { layGround, GROUND_FIELDS } from './laid-ground.js';
 export { layLandingRails } from './landing-rails.js';
 export { flightsAlong, guardFlight, layFlight } from './outdoor-flight.js';
+export { createLaidCover, LAID_TURF } from './laid-cover.js';
 export { basinArea, roundOutline } from './basin.js';
 export { heldHeights, workedHeights } from './ground-heights.js';
 export { gradeWays } from './graded-ways.js';

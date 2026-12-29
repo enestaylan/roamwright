@@ -46,14 +46,14 @@ export const GROUND_FIELDS = Object.freeze({
   surface: Object.keys(SURFACE),
   colour: 'colour',
   'wear?': 'number',
-  'seed?': 'number', // what the surface makes of it: lanes on a road; `flags` of 1, 2 or 3 of three sizes; `setts` of 2 in arcs, of 3 as cubes in rows, of 4 to 7 in configurable patterns (`SETT_FANS`)
+  'seed?': 'number', // what the surface makes of it: lanes on a road; `flags` of 1, 2 or 3 of three sizes, of 5 pale and grey ones mixed; `setts` of 2 in arcs, of 3 as cubes in rows, of 4 to 7 in configurable patterns (`SETT_FANS`)
   'turn?': 'number', // radians its pattern is turned by
   'follows?': 'flag', // or it follows the bends of its line: rows of setts across a street, lanes along a road
   'about?': 'number[]', // or it runs round a place: [x, z], and the metres from it at which its stones have their own breadth
   'y?': 'number', // its own height
   'rise?': 'number', // or how much higher than the land it lies
   'group?': 'text', // no edge between two of one group
-  'edge?': 'edge', // `false` where separate kerbs run along it, or { width, rise, y, surface, colour, wear, nose }: the stone along it, `rise` metres over the higher side or its top at `y`; `nose` metres of its outer edge rounded off; without one, a bare step
+  'edge?': 'edge', // `false` where separate kerbs run along it, or { width, rise, y, surface, colour, wear, seed, nose }: the stone along it, its `seed` `KERB_STONES` (city-surface.js) for single stones with open joints, `rise` metres over the higher side or its top at `y`; `nose` metres of its outer edge rounded off; without one, a bare step
 });
 
 const boxOf = points => {
@@ -102,8 +102,8 @@ const keyOf = (i, j) => i * 8192 + j;
  *   sides must fall on the lines of this ground's own squares.
  * @param {number} [options.skirt=0] How far a hem hangs down from its border, metres, and from the seam round what is laid elsewhere, to close it whichever of the two grounds stands higher there.
  * @param {number} [options.tile=48] The side of what is given at once, metres.
- * @returns {{ heightAt: Function, bareAt: Function, surfaceAt: Function, areaAt: Function, tiles: Function, boxes: Function, buildBox: Function, flights: object[], solids: object[], edgesOf: Function }} `heightAt(x, z)` is where one stands, on a step and
- *   a rim too; `bareAt` skips the rim; `surfaceAt(x, z)` the name of what one stands on; `areaAt(x, z)` its row, or null; `tiles()` goes through `{ x, z, faces }`, and `boxes()` with `buildBox(box)` builds them one by one in any order; `solids` are the
+ * @returns {{ heightAt: Function, bareAt: Function, surfaceAt: Function, areaAt: Function, laidAt: Function, tiles: Function, boxes: Function, buildBox: Function, flights: object[], solids: object[], edgesOf: Function }} `heightAt(x, z)` is where one stands, on a step and
+ *   a rim too; `bareAt` skips the rim; `surfaceAt(x, z)` the name of what one stands on; `areaAt(x, z)` its row, or null; `laidAt` includes the base and omits the stones of an edge; `tiles()` goes through `{ x, z, faces }`, and `boxes()` with `buildBox(box)` builds them one by one in any order; `solids` are the
  *   flights' rails, as `createSpaces().addSolids` takes them; `edgesOf(area)` the stones along the edge of one of `areas`, or of one of `kerbs`, as `Beam`s (area-edges.js).
  */
 export function layGround({
@@ -187,10 +187,11 @@ export function layGround({
     );
   }
   const heightOf = (area, x, z) => (area ? (area.stepAt?.(x, z) ?? area.y ?? drawnLand(x, z) + (area.rise ?? 0)) : drawnLand(x, z)),
-    heightAt = (x, z) => {
+    rimAt = (x, z) => {
       layEdges(tileX(x), tileZ(z));
-      return at(rims, x, z)?.topAt(x, z) ?? heightOf(areaAt(x, z), x, z);
-    };
+      return at(rims, x, z);
+    },
+    heightAt = (x, z) => rimAt(x, z)?.topAt(x, z) ?? heightOf(areaAt(x, z), x, z);
 
   // ── What is laid ──
   const sheets = new Map(), // what kerbs go round, by their group
@@ -384,7 +385,7 @@ export function layGround({
         if (x < box.x0 || x >= box.x1 || z < box.z0 || z >= box.z1 || isElsewhere(x, z)) continue;
         if (edge) {
           const { surface = 'granite', colour = 0x8f8c86, wear = 0.5, nose = 0 } = edge;
-          faces.use(SURFACE[surface], paint(faces, colour), wear, (area.seed ?? 0) & 255);
+          faces.use(SURFACE[surface], paint(faces, colour), wear, (edge.seed ?? area.seed ?? 0) & 255);
           buildBeam(faces, beam, nose);
           continue;
         }
@@ -543,6 +544,7 @@ export function layGround({
     heightAt,
     bareAt: (x, z) => heightOf(areaAt(x, z), x, z),
     areaAt,
+    laidAt: (x, z) => (rimAt(x, z) || at(beds, x, z) ? null : (areaAt(x, z) ?? base)),
     surfaceAt: (x, z) => areaAt(x, z)?.surface ?? base.surface,
     flights: stairs,
     solids: built.flatMap(({ solids }) => solids),

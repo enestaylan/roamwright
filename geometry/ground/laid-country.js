@@ -27,8 +27,10 @@ function squaresUnder(ways, kerbs, cell) {
     kerbs.filter(({ closed = true }) => closed).map(({ line }) => line),
     cell,
   );
-  for (const points of [...ways.map(way => way.points), ...kept])
-    if (points) {
+  // of a long island only what it covers, not the whole oblong round it
+  const covered = ways.filter(way => way.points).flatMap(way => partsWithin([way.points], cell));
+  for (const points of [...covered, ...kept])
+    if (points.length) {
       const [xs, zs] = [0, 1].map(axis => points.map(point => point[axis]));
       for (let x = Math.min(...xs) - VERGE; x < Math.max(...xs) + VERGE + cell; x += cell)
         for (let z = Math.min(...zs) - VERGE; z < Math.max(...zs) + VERGE + cell; z += cell) squares.add(keyOf(x, z));
@@ -102,7 +104,7 @@ function roundOf({ size, cell = 16, fine, base, areas = [], ways = [], kerbs = [
  * @param {{ size: number, cell?: number, base?: object, areas?: object[], ways?: object[], fine?: number, hem?: number, isDrawn?: boolean, later?: number }} [o.round] The country round it, `ways` the
  *   areas of its roads (`line`, `width`) and of its yards and courts (`points`), which are laid in squares of `fine` metres, as finely as the land itself unless given; not drawn (`isDrawn: false`)
  *   where something else lies on it, as a city to the horizon does. What lies wholly farther than `later` metres from the origin is built when all else lies.
- * @returns {{ heightAt: Function, bareAt: Function, surfaceAt: Function, areaAt: Function, worked: Function, solids: object[], pools: object[], half: number, whole: number, tiles: object[],
+ * @returns {{ heightAt: Function, bareAt: Function, surfaceAt: Function, areaAt: Function, laidAt: Function, worked: Function, solids: object[], pools: object[], half: number, whole: number, tiles: object[],
  *   first: number, buildTile: (index: number) => import('../builder/city-surface.js').CityFaces }} `bareAt` omits raised rims, `worked` has only grades, `half` and `whole` how far the land and
  *   the country go from the origin at most; `tiles` the squares they are built in, the land's own first and the nearest to the origin first of each; the `first` of
  *   them are all but those `round.later` puts off.
@@ -172,6 +174,7 @@ export function layCountry({
       bareAt: from('bareAt'),
       surfaceAt: from('surfaceAt'),
       areaAt: from('areaAt'),
+      laidAt: from('laidAt'),
       worked,
       solids: ground.solids,
     },

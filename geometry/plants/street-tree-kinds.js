@@ -114,14 +114,20 @@ export const STREET_TREES = Object.freeze({
   cypress: { species: CYPRESS, forms: [{}] },
 });
 
-// One form of a kind, grown: its arrays in full, for the distance and as a mirror shows it from afar.
-function grow({ species, form, seed }) {
-  const { near, far, distant } = growTree({ ...species, ...form }, seed, { distant: true });
-  return { near: partsArrays(near), far: partsArrays(far), distant: partsArrays(distant) };
+// Take a picture while the worker still has the tree. A place that draws pictures has no use for a third mesh.
+function grow({ species, form, seed, picture = false }, bake) {
+  const { near, far, distant } = growTree({ ...species, ...form }, seed, { distant: !picture }),
+    shapes = { near: partsArrays(near), far: partsArrays(far) };
+  if (!picture) return { ...shapes, distant: partsArrays(distant) };
+  return bake ? { ...shapes, row: bake({ geometry: shapes.far }) } : shapes;
 }
 
-/** @returns {Record<string, Function>} The job by its name, for `attachWorker`. */
-export const streetTreeJobs = () => ({ [TREE]: grow });
+/**
+ * @param {object} [options]
+ * @param {(tree: object) => object} [options.bake] Takes a picture of a form on request (`bakeTreeImpostorRow`). Otherwise the caller supplies its own pictures.
+ * @returns {Record<string, Function>} The job by its name, for `attachWorker`.
+ */
+export const streetTreeJobs = ({ bake } = {}) => ({ [TREE]: order => grow(order, bake) });
 
 const ordersOf = (name, { kinds, seed }) => {
   if (!kinds[name]) throw new RangeError(`There is no tree "${name}" for a street. There are ${Object.keys(kinds).join(', ')}.`);
@@ -138,7 +144,7 @@ const ordersOf = (name, { kinds, seed }) => {
  * @returns {Record<string, { near: object, far: object, distant: object }[]>} By name the forms of each, as `geometryOfParts` takes them.
  */
 export function growStreetTrees(species, { kinds = STREET_TREES, seed = 0 } = {}) {
-  return Object.fromEntries([...new Set(species)].map(name => [name, ordersOf(name, { kinds, seed }).map(grow)]));
+  return Object.fromEntries([...new Set(species)].map(name => [name, ordersOf(name, { kinds, seed }).map(order => grow(order))]));
 }
 
 /**
@@ -149,12 +155,18 @@ export function growStreetTrees(species, { kinds = STREET_TREES, seed = 0 } = {}
  * @param {readonly string[]} o.species The names of its trees, each once or more.
  * @param {typeof STREET_TREES} [o.kinds=STREET_TREES] The kinds there are.
  * @param {number} [o.seed=0] The same seed grows the same trees.
- * @returns {Promise<ReturnType<typeof growStreetTrees>>} For `models` of `createStreetTrees`.
+ * @param {boolean} [o.picture=false] Ask for a picture in place of the distant mesh. Without a baker on the worker the caller takes the picture.
+ * @returns {Promise<Record<string, { near: object, far: object, distant?: object, row?: object }[]>>} The forms of each kind. With `picture`, give `row` to `standPlaceTrees` alongside the two geometries.
  */
-export async function orderStreetTrees(pool, { species, kinds = STREET_TREES, seed = 0 }) {
+export async function orderStreetTrees(pool, { species, kinds = STREET_TREES, seed = 0, picture = false }) {
   const grown = [...new Set(species)].map(async name => [
     name,
-    await Promise.all(ordersOf(name, { kinds, seed }).map(order => pool.run(TREE, order).catch(() => grow(order)))),
+    await Promise.all(
+      ordersOf(name, { kinds, seed }).map(order => {
+        const request = { ...order, picture };
+        return pool.run(TREE, request).catch(() => grow(request));
+      }),
+    ),
   ]);
   return Object.fromEntries(await Promise.all(grown));
 }
