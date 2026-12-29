@@ -5,6 +5,7 @@ import fa from '../examples/bilkent/buildings/fa.js';
 import fb from '../examples/bilkent/buildings/fb.js';
 import fc from '../examples/bilkent/buildings/fc.js';
 import ff from '../examples/bilkent/buildings/ff.js';
+import v from '../examples/bilkent/buildings/v.js';
 import { SOUTH_INDOORS } from '../examples/bilkent/life/indoors-south.js';
 import { readBuilding } from '../geometry/premises/building-plan.js';
 import { buildCell } from '../geometry/premises/room-faces.js';
@@ -58,6 +59,7 @@ for (const [name, plan] of [
   ['FB', fb],
   ['FC', fc],
   ['FF', ff],
+  ['V', v],
 ]) {
   test(`the ${name} numbers fit on the corridor walls beside the doors`, () => {
     const building = readBuilding(plan),
@@ -318,4 +320,64 @@ test('FF alternates classrooms, labs and auditoria and keeps the jury studio wor
   assert.equal(busy(FF_STUDIOS, 10), 5);
   assert.equal(busy(FF_STUDIOS, 15), 5);
   assert.ok(lessons.get('FF-107')(22) > 0);
+});
+
+test('V has one lift opening into all four halls with a free landing beside the washroom', () => {
+  const building = readBuilding(v),
+    stops = building.lifts[0].stops;
+  assert.deepEqual(
+    stops.map(stop => stop.storey),
+    [0, 1, 2, 3],
+  );
+  for (const { storey, door } of stops) {
+    const hall = building.storeys[storey].rooms.find(room => room.name === 'hall'),
+      floor = floorOf(building, hall),
+      { seats } = fitRoom(building, hall, floor, { detail: 2 }),
+      wash = building.rooms.find(room => room.name === 'washrooms' && room.storey === storey),
+      other = building.doors.find(d => d.a === wash.id || d.b === wash.id);
+    const washFloor = floorOf(building, wash);
+    for (const seat of fitRoom(building, wash, washFloor, { detail: 2 }).seats)
+      assert.ok(
+        washFloor.some(part => insidePolygon(part, seat.x, seat.z)),
+        seat.thing,
+      );
+    assert.ok([door.a, door.b].includes(hall.id));
+    assert.ok(Math.abs(door.x - other.x) > 2);
+    for (const dx of [-0.6, 0, 0.6]) {
+      assert.ok(floor.some(part => insidePolygon(part, door.x + dx, door.z - 1.1)));
+    }
+    for (const seat of seats) {
+      assert.ok(
+        floor.some(part => insidePolygon(part, seat.x, seat.z)),
+        seat.thing,
+      );
+      assert.ok(Math.hypot(seat.x - door.x, seat.z - door.z) > 1.4, seat.thing);
+      assert.ok(Math.hypot(seat.x - other.x, seat.z - other.z) > 1, seat.thing);
+    }
+  }
+});
+
+test('V uses two of its four lecture halls each period and leaves them empty at lunch', () => {
+  const building = readBuilding(v),
+    directory = signsOf(building),
+    lessons = [],
+    periods = [9, 10, 11, 12, 14, 15, 16, 17];
+  assert.deepEqual([...directory.values()].sort(), ['V-01', 'V-02', 'V-03', 'V-04']);
+  for (const [id, sign] of directory) {
+    const room = building.rooms[id],
+      { name, storey, told } = room,
+      rows = SOUTH_INDOORS.v.filter(r => (r.storey ?? 0) === storey && r.room === name),
+      parts = readIndoors(building, rows, { seed: 7 }),
+      busy = hour => parts.some(part => part.count * shareAt(part.day.out, hour) > 2);
+    assert.equal(told.doors[0].sign, sign);
+    assert.equal(told.hall.rows, 11);
+    assert.ok(
+      parts.some(part => part.stays.length && part.doors.length),
+      sign,
+    );
+    assert.equal(periods.filter(busy).length, 4, sign);
+    assert.ok(!busy(13), sign);
+    lessons.push(busy);
+  }
+  for (const hour of periods) assert.equal(lessons.filter(busy => busy(hour)).length, 2);
 });

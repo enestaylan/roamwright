@@ -227,18 +227,34 @@ export const SOUTH_INDOORS = {
   ],
   // lectures all day in the four halls, never in all of them at once
   v: [
-    { room: 'west', does: 'lecture', share: 0.65, hours: [[8.5, 0], [8.7, 1], [10.3, 1], [10.5, 0.05], [10.7, 0.8], [12.3, 0.8], [12.5, 0], [13.5, 0], [13.7, 1], [15.3, 1], [15.5, 0]] }, // prettier-ignore
-    { room: 'east', does: 'lecture', share: 0.45, hours: [[9.5, 0], [9.7, 1], [12.3, 1], [12.5, 0], [15.5, 0], [15.7, 1], [17.3, 1], [17.5, 0]] }, // prettier-ignore
-    { room: 'hall', does: 'wait', share: 0.6, hours: open(8.3, 21) },
+    { room: 'west', does: 'lecture', seats: ['lectureRows'], share: 0.65, hours: heldAt([0, 2, 6, 8]) },
+    { room: 'east', does: 'lecture', seats: ['lectureRows'], share: 0.58, hours: heldAt([1, 3, 5, 7]) },
+    { room: 'hall', does: 'work', many: 1, seats: ['swivelChair'], hours: open(8, 19) },
+    { room: 'hall', does: 'wait', seats: ['highStool', 'paddedBench'], share: 0.65, hours: open(8.3, 21) },
     { room: 'corner', does: { chat: 4, phone: 2, read: 2, type: 1 }, minutes: [8, 40], share: 0.7, hours: open(8.6, 20) },
     { room: 'cafe', does: { chat: 4, phone: 2, read: 1, eat: 2 }, minutes: [10, 40], seats: ['tubChair'], share: 0.6, hours: COFFEE },
-    { does: 'pass', many: 16 },
-    { storey: 1, room: 'hall', does: 'wait', share: 0.6, hours: open(8.5, 19) },
+    { room: 'seminar', does: 'meet', many: 9, hours: heldAt([1, 2, 5, 6]) },
+    { does: 'pass', many: 9 },
+    {
+      storey: 1,
+      room: 'hall',
+      does: 'look',
+      spots: [
+        [18.8, 3.86, NORTH],
+        [23, 3.86, NORTH],
+        [25, 3.86, NORTH],
+      ],
+      many: 2,
+      hours: open(8.5, 19),
+    },
+    { storey: 1, room: 'reading', does: 'study', many: 6, hours: open(10, 20) },
     { storey: 1, does: 'pass', many: 5 },
-    { storey: 2, room: 'west', does: 'lecture', share: 0.55, hours: [[9.5, 0], [9.7, 1], [11.3, 1], [11.5, 0], [13.5, 0], [13.7, 0.8], [16.3, 0.8], [16.5, 0]] }, // prettier-ignore
-    { storey: 2, room: 'east', does: 'lecture', share: 0.7, hours: [[8.5, 0], [8.7, 1], [11.3, 1], [11.5, 0], [14.5, 0], [14.7, 1], [17.3, 1], [17.5, 0]] }, // prettier-ignore
+    { storey: 2, room: 'west', does: 'lecture', seats: ['lectureRows'], share: 0.55, hours: heldAt([1, 2, 5, 8]) },
+    { storey: 2, room: 'east', does: 'lecture', seats: ['lectureRows'], share: 0.7, hours: heldAt([0, 3, 6, 7]) },
+    { storey: 2, room: 'seminar', does: 'meet', many: 8, hours: heldAt([0, 3, 7, 8]) },
     { storey: 2, room: 'hall', does: 'wait', share: 0.6, hours: open(8.3, 21) },
     { storey: 2, does: 'pass', many: 12 },
+    { storey: 3, room: 'reading', does: 'work', share: 0.85, hours: open(9, 21) },
     { storey: 3, room: 'hall', does: 'wait', share: 0.5, hours: open(8.5, 19) },
     { storey: 3, does: 'pass', many: 5 },
   ],
