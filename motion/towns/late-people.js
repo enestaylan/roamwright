@@ -6,7 +6,7 @@
  * const people = createLatePeople({
  *   most: 90,
  *   ...{ middle: { x: 40, z: 12 }, reach: 25, seen: 50 },
- *   told: workers.run('people indoors', 'refectory').then(storeys => storeys.map(indoorsOf)),
+ *   told: pool.run('people indoors', 'refectory').then(storeys => storeys.map(indoorsOf)),
  * }); // one of the `movers` of `standWorldPeople`
  * ```
  *

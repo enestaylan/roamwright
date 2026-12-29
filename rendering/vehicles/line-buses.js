@@ -3,8 +3,10 @@
  * leaves swung in, so that whoever gets on goes in at them. Their forms are made by the workers.
  *
  * ```js
- * const buses = createLineBuses({ group: scene, uniforms: cityGlassUniforms(cityUniforms(), null), buses: shuttle.buses, paint: 0xe6e6e0 });
+ * const shuttle = createBusLine({ line: [[0, 0], [80, 0], [80, 60], [0, 60]], stops: [{ x: 40, z: 4 }], count: 1, heightAt: () => 0 }),
+ *   buses = createLineBuses({ group: scene, uniforms: cityGlassUniforms(cityUniforms(), null), buses: shuttle.buses, paint: 0xe6e6e0 });
  * await buses.ready;
+ * shuttle.update(1 / 60);
  * buses.update(camera, 1 / 60, { night: false }); // each frame, after the line's own `update`
  * ```
  *

@@ -66,12 +66,15 @@ const [{ x, z, yaw, open }] = shuttle.buses; // for `createLineBuses` (rendering
 `createLineBuses` of `rendering/vehicles/line-buses.js`. Draws the buses of a line (`createBusLine`, motion/towns/bus-line.js): the town's own bus in the line's paint, people in its seats, its wheels turning, and at a stop its doors open, their leaves swung in, so that whoever gets on goes in at them. Their forms are made by the workers.
 
 ```js
+import { createBusLine } from 'roamwright/motion/towns/bus-line.js';
 import { cityGlassUniforms } from 'roamwright/rendering/towns/city-glass.js';
 import { cityUniforms } from 'roamwright/rendering/towns/city-material.js';
 import { createLineBuses } from 'roamwright/rendering/vehicles/line-buses.js';
 
-const buses = createLineBuses({ group: scene, uniforms: cityGlassUniforms(cityUniforms(), null), buses: shuttle.buses, paint: 0xe6e6e0 });
+const shuttle = createBusLine({ line: [[0, 0], [80, 0], [80, 60], [0, 60]], stops: [{ x: 40, z: 4 }], count: 1, heightAt: () => 0 }),
+  buses = createLineBuses({ group: scene, uniforms: cityGlassUniforms(cityUniforms(), null), buses: shuttle.buses, paint: 0xe6e6e0 });
 await buses.ready;
+shuttle.update(1 / 60);
 buses.update(camera, 1 / 60, { night: false }); // each frame, after the line's own `update`
 ```
 
@@ -2795,7 +2798,7 @@ import { indoorsOf } from 'roamwright/motion/towns/people-indoors.js';
 const people = createLatePeople({
   most: 90,
   ...{ middle: { x: 40, z: 12 }, reach: 25, seen: 50 },
-  told: workers.run('people indoors', 'refectory').then(storeys => storeys.map(indoorsOf)),
+  told: pool.run('people indoors', 'refectory').then(storeys => storeys.map(indoorsOf)),
 }); // one of the `movers` of `standWorldPeople`
 ```
 

@@ -58,3 +58,28 @@ test('a row that names no room, or nothing anybody does, is told of', () => {
   assert.throws(() => peopleIndoors(building, [{ room: 'cellar', does: 'work' }]), /no room "cellar"/);
   assert.throws(() => peopleIndoors(building, [{ room: 'class', does: 'juggle' }]), /juggle/);
 });
+
+test('whoever comes to a table together sits at one table, across it, and never back to back', () => {
+  const canteen = readBuilding({
+      ...{ name: 'Canteen', at: [0, 0], turn: 0.3, y: 0, outline: [[0, 0], [0, 14], [16, 14], [16, 0]] }, // prettier-ignore
+      storeys: [
+        {
+          height: 4,
+          rooms: {
+            ...{ name: 'hall', doors: [{ at: [8, 14], wide: 1.4 }] },
+            use: [{ thing: 'footTable', along: [0.5, 0.5], rows: [4, 4], beside: 0.8, aisle: 1, seats: 'tubChair', sides: 2 }],
+          },
+        },
+      ],
+    }),
+    [{ stays, manners }] = peopleIndoors(canteen, [{ room: 'hall', does: 'eat', share: 1 }], { seed: 4 }),
+    inTwos = stays.filter(({ spots }) => spots.length > 1),
+    before = ({ x, z, yaw }, by) => [x + Math.sin(yaw) * by, z + Math.cos(yaw) * by];
+  assert.ok(inTwos.length > 5, `${inTwos.length} of ${stays.length} are for two or three`);
+  for (const { spots } of inTwos) {
+    const [[ax, az], [bx, bz]] = spots.map(spot => before(spot, 0.75));
+    assert.ok(Math.hypot(ax - bx, az - bz) < 0.7, 'they look at one table');
+  }
+  // and those who come go by as many together as there are places for
+  assert.ok(Math.abs(manners.together[0] - (stays.length - inTwos.length) / stays.length) < 1e-9);
+});

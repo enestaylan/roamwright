@@ -95,7 +95,7 @@ const people = {
 
 `premises.update(seconds, people.movers.flatMap(({ bodies }) => bodies))` lets the doors open before them.
 
-At a table one sits as near as the table needs: on a deep armchair one comes forward to eat, for each seat says how far off the edge of its table is (`edge`, `geometry/premises/room-fittings.js`).
+Those who come together sit together, across a table or side by side, and as many come alone, in twos and in threes as the room has places for. At a table one sits as near as the table needs: on a deep armchair one comes forward to eat, for each seat says how far off the edge of its table is (`edge`, `geometry/premises/room-fittings.js`).
 
 A large house takes some tenths of a second to read. Let a worker do it: `readIndoors` gives plain data, and `createLatePeople` (`motion/towns/late-people.js`) holds the figures until it comes, so that the page opens no later for them.
 

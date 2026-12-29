@@ -19,7 +19,11 @@ import { BEASTS, COUNTER_POSTS, OUTDOOR_POSTS, planOf } from './staff.js';
 
 // (the whole page has one season)
 const DRESSED = {
-  clothes: [0xd8d4c8, 0x23262e, 0x7d2f34, 0x2f4a6d, 0x55705a, 0xb98a3a, 0x8b8f96, 0xa7b7c9, 0x6b4a6e, 0xc9b7a0],
+  // mostly white, black, grey, navy and denim, as students are; a strong colour is on one of three
+  clothes: [
+    ...[0xe2dfd6, 0xd8d4c8, 0xcfd2d4, 0x23262e, 0x1f2023, 0x2c2e33, 0x8b8f96, 0x5d6168, 0xa9abab, 0x26344d, 0x2f4a6d, 0x31405a],
+    ...[0x6f8aa8, 0xa7b7c9, 0xc9b7a0, 0xb5a78f, 0x7d2f34, 0x55705a, 0x4a5240, 0xb98a3a, 0x7a4b38, 0x5b4a63, 0xc99a9c, 0x3c7078],
+  ],
   createCrowds: dressedPeople({
     looks: wardrobeOf({ season: 'warm', city: 'turkish', looks: STUDENT_LOOKS }),
     characters: STAFF_LOOKS,
