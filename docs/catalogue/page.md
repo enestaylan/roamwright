@@ -955,9 +955,10 @@ import { createWorldTitle } from 'roamwright/rendering/world/world-title.js';
 
 const title = createWorldTitle({ name: 'Haven', sub: 'A small town by the water', enter: 'Enter', go: async bar => bar.show(1, 1, 'Raising the houses') });
 title.isOpen(); // true until the world stands
+title.joinSearch(search); // its button opens the world's own search over it, and what is found there is gone to as the visitor comes in
 ```
 
-**Gives back:** As `createTitleWays` gives it, and `tellKeys(rows)`, which puts the rows of the page's corner on it once the world knows them all.
+**Gives back:** As `createTitleWays` gives it, and `tellKeys(rows)`, which puts the rows of the page's corner on it once the world knows them all; `joinSearch(search)`, which gives its search button the world's search (`createWorldSearch`), or takes the button away where there is none: pressed earlier it waits for it, and the title stays as long as the search is open; `over()`, for that search's own `over`.
 
 ## A tool or a journey that goes on once something else has happened
 
@@ -1758,7 +1759,7 @@ line({ race: 'Human', role: 'Miller' }); // 'Miller'
 
 ## The names of a small world's places over their roofs
 
-`createWorldNames` of `rendering/world/world-names.js`. The names of a world's places, written over them as the visitor goes about: each stands above its own roof, is read from as far off as the thing is tall, and goes when a wall hides what it names or one stands on the place itself; under a roof any wall between hides it. They keep clear of one another and of the page's small map and keys. `createWorld` makes them of its `places`; `names: false` leaves them out.
+`createWorldNames` of `rendering/world/world-names.js`. The names of a world's places, written over them as the visitor goes about: each stands above its own roof, is read from as far off as the thing is tall, and goes when nothing of the place itself can be seen or one stands on it; under a roof any wall between hides it. They keep clear of one another and of the page's small map and keys. `createWorld` makes them of its `places`; `names: false` leaves them out.
 
 ```js
 import { createSpaces } from 'roamwright/motion/solids/spaces.js';
