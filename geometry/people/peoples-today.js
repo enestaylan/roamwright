@@ -5,6 +5,7 @@
  * @module
  */
 
+import { HELD_THINGS } from '../../motion/crowds/held-things.js';
 import { TODAY_LOOKS } from './looks-today.js';
 
 /** The colours their clothes are of, 0xrrggbb: the crowd's `tones`. Most of a street is dark or plain, and a few are not. */
@@ -65,8 +66,8 @@ export function wardrobeOf({ city, season = 'cool', quarter, ages = {}, umbrella
 }
 
 const CANOPIES = [0x23252a, 0x2f3d55, 0x6a2430, 0x4a5a4c, 0x23252a, 0xa8843f],
-  // what leaves no hand for an umbrella
-  BUSY = ['cup', 'phone', 'phone at the ear', 'umbrella', 'furled umbrella', 'stick', 'tray', 'lute', 'pram'];
+  // The rig can pose one held thing. A phone takes the umbrella hand and a furled umbrella is already one.
+  BUSY = [...HELD_THINGS, 'phone', 'furled umbrella'];
 const canHold = ({ child, does, has = [] }) =>
   !child && !does.some(act => ALONE.includes(act)) && !has.some(([thing]) => BUSY.includes(thing));
 
