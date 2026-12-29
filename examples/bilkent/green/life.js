@@ -35,29 +35,29 @@ const lawn = (points, count) => ({ count, area: points.map(point => point.map(va
 export const GREEN_LAWN = lawn(GREEN, 12),
   PLACE_LAWNS = [...LAWNS_THERE.map((points, i) => lawn(points, [7, 4, 5, 2][i])), lawn(BEDS_THERE[1], 2)];
 
+const bench = ([x, z, long], yaw, i) => ({
+  ...onBench({ x, z, yaw, count: Math.max(2, Math.min(4, Math.floor(long / EACH))), at: AT_REST, minutes: [4, 22], hours: WARM }),
+  busy: i % 3 ? 2 : 3,
+});
+const SEATING = [
+  ...SEATS.map(([x, z, turn], i) => bench([x, z, 2.2], (i % 2 ? Math.PI : 0) - turn, i)),
+  // the benches on the rims look over their lawn
+  ...SUNK.flatMap(({ points, benches }) => {
+    const middle = points.reduce((sum, [, z]) => sum + z / points.length, 0);
+    return benches.map((row, i) => bench(row, (row[1] < middle ? 0 : Math.PI) - TILT, i));
+  }),
+  ...CUBES.map(([x, z], i) => ({ spots: [{ x, z, yaw: i * 2.4 }], rest: 'sit', at: AT_REST, minutes: [3, 12], hours: WARM })),
+  ...CAFE_TABLES.map(set => ({
+    ...{ spots: tableSeats({ ...set, y: 0 }).map(({ x, z, yaw }) => ({ x, z, yaw, table: TABLE })), rest: 'sit' },
+    ...{ at: AT_TABLE, minutes: [8, 35], busy: 5, hours: WARM },
+  })),
+];
+
 /**
  * @param {(x: number, z: number) => boolean} isHere The part of the campus they are asked for.
  * @returns {import('roamwright/motion/towns/place-spots.js').Stay[]} The benches without backs, on which one sits to either side; the cubes, one each; the café's tables.
  */
-export function greenStays(isHere) {
-  const bench = ([x, z, long], yaw, i) => ({
-    ...onBench({ x, z, yaw, count: Math.max(2, Math.min(4, Math.floor(long / EACH))), at: AT_REST, minutes: [4, 22], hours: WARM }),
-    busy: i % 3 ? 2 : 3,
-  });
-  return [
-    ...SEATS.map(([x, z, turn], i) => bench([x, z, 2.2], (i % 2 ? Math.PI : 0) - turn, i)),
-    // the benches on the rims look over their lawn
-    ...SUNK.flatMap(({ points, benches }) => {
-      const middle = points.reduce((sum, [, z]) => sum + z / points.length, 0);
-      return benches.map((row, i) => bench(row, (row[1] < middle ? 0 : Math.PI) - TILT, i));
-    }),
-    ...CUBES.map(([x, z], i) => ({ spots: [{ x, z, yaw: i * 2.4 }], rest: 'sit', at: AT_REST, minutes: [3, 12], hours: WARM })),
-    ...CAFE_TABLES.map(set => ({
-      ...{ spots: tableSeats({ ...set, y: 0 }).map(({ x, z, yaw }) => ({ x, z, yaw, table: TABLE })), rest: 'sit' },
-      ...{ at: AT_TABLE, minutes: [8, 35], busy: 5, hours: WARM },
-    })),
-  ].filter(({ spots: [{ x, z }] }) => isHere(x, z));
-}
+export const greenStays = isHere => SEATING.filter(({ spots: [{ x, z }] }) => isHere(x, z));
 
 const [ownX, ownZ] = plan.at, // of its plan on the campus
   [doorX, doorZ] = [TERRACE_DOOR[0] + ownX, TERRACE_DOOR[1] + ownZ],

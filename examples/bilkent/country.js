@@ -3,7 +3,7 @@
  * asked for. The patches and where those blocks stand are made up after what one sees from the campus.
  * @module
  */
-import { countryPatches, countryTrees } from 'roamwright/geometry/land/country-patches.js';
+import { countryBelt, countryPatches, countryTrees } from 'roamwright/geometry/land/country-patches.js';
 import { readMapLine } from 'roamwright/geometry/maps/map-features.js';
 import { buildFarFlats } from 'roamwright/geometry/towns/far-flats.js';
 import { insidePolygon } from 'roamwright/math/plane/polygon.js';
@@ -34,26 +34,12 @@ const patches = countryPatches({ seed: 61, count: 150, near: INNER + 60, far: OU
 export const isBeyond = point => isOut(point);
 
 // The campus's own grass runs on past the land that is laid finely, to a border that wanders as the scrub does: farthest in the north, round the market.
-const BELT = { colour: 0x666a4b, straw: 0x7d7a54, every: 24 }; // of the grass within, and what it goes over into
-function belt(out) {
-  const { x0, x1, z0, z1 } = LAND,
-    sides = [[x0, z0, x1, z0, 0, -1, 2.1], [x1, z0, x1, z1, 1, 0, 0.9], [x1, z1, x0, z1, 0, 1, 1], [x0, z1, x0, z0, -1, 0, 0.8]]; // prettier-ignore
-  return sides.flatMap(([ax, az, bx, bz, nx, nz, far], side) => {
-    const count = Math.round(Math.hypot(bx - ax, bz - az) / BELT.every);
-    return Array.from({ length: count }, (_, i) => {
-      const t = i / count,
-        wave = 1 + 0.3 * Math.sin(i * 0.9 + side) + 0.24 * Math.sin(i * 0.37 + side * 2 + out) + 0.12 * Math.sin(i * 2.3),
-        away = out * far * wave;
-      return [ax + (bx - ax) * t + nx * away, az + (bz - az) * t + nz * away];
-    });
-  });
-}
-
+const BELT = { colour: 0x666a4b, straw: 0x7d7a54, sides: [2.1, 0.9, 1, 0.8] }; // of the grass within, and what it goes over into
 /** @returns {object[]} The areas of the country round the campus's own land, as `round` of `createLaidLand` takes them. */
 export const countryAreas = () => [
   ...patches,
-  { points: belt(105), surface: 'grass', colour: BELT.straw, wear: 0.6, seed: 4 },
-  { points: belt(66), surface: 'grass', colour: BELT.colour, wear: 0.5, seed: 4 },
+  { points: countryBelt(LAND, 105, BELT), surface: 'grass', colour: BELT.straw, wear: 0.6, seed: 4 },
+  { points: countryBelt(LAND, 66, BELT), surface: 'grass', colour: BELT.colour, wear: 0.5, seed: 4 },
   ...cityAreas(),
 ];
 

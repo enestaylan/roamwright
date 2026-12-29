@@ -2,11 +2,22 @@
  * Plants by name, set out where a caller says: a reed bed, a wood's undergrowth, a garden's borders, pots on a sill. Each name is one of
  * `PLANT_NAMES` (`geometry/plants/plant-models.js`), grown once for all the beds of a world and drawn as `standPlants` draws a stand.
  *
+ * ```js
+ * import { Group } from 'three';
+ * import { standGarden } from 'roamwright/rendering/plants/plant-beds.js';
+ *
+ * const sway = standGarden(new Group(), [{ names: ['ivy'], rows: [[0, 0, 0, 1, 0]] }]);
+ * sway(2); // seconds since the start
+ * ```
+ *
+ * @need beds of flowers and shrubs that move in the wind and take the light of street lamps
  * @level place
  * @module
  */
 import * as THREE from 'three';
 import { plantModels } from '../../geometry/plants/plant-models.js';
+import { ANY_WORLD, putUnderLamps } from '../light/lamp-light.js';
+import { createSmallPlants } from './plant-material.js';
 import { standPlants } from './plant-stand.js';
 
 const ANOTHER = 101, // what parts the seeds of two plants of one kind
@@ -67,4 +78,28 @@ export function createPlantBeds({ material, casts = null, seed = 5 }) {
     return group;
   }
   return { modelsOf, standRows, plantsMesh };
+}
+
+/**
+ * Stand all the beds of a garden in one batch with a shared wind clock.
+ * @param {THREE.Group} group The garden's parent.
+ * @param {{names:readonly string[], rows:number[][]}[]} beds As `plantBeds` gives them.
+ * @param {object} [o]
+ * @param {number} [o.seed=5] Seed for the shapes. @param {number} [o.materialSeed] Seed for the material, by default the same.
+ * @param {object} [o.wind] Wind uniforms from the sky. @param {object} [o.lamps] Ground uniforms carrying the lamp map and night level.
+ * @param {number} [o.seenTo] Metres to which the plants can be seen.
+ * @returns {(seconds:number)=>void} Give it the elapsed time in seconds each frame.
+ */
+export function standGarden(group, beds, { seed = 5, materialSeed = seed, wind, lamps, seenTo } = {}) {
+  const uTime = { value: 0 },
+    { shrubBatchMaterial, castMaterial } = createSmallPlants({ seed: materialSeed, uTime, ...wind });
+  let material = shrubBatchMaterial;
+  if (lamps) {
+    const { uNight, uLampMap, uLampRect, uLampColour } = lamps;
+    material = batch => putUnderLamps(shrubBatchMaterial(batch), { uNight, uLampMap, uLampRect, uLampColour }, ANY_WORLD);
+  }
+  createPlantBeds({ material, casts: castMaterial, seed }).standRows(group, beds, { seenTo });
+  return seconds => {
+    uTime.value = seconds;
+  };
 }

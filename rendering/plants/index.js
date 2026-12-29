@@ -3,7 +3,7 @@
 export { PLANT_SHADER, createPlantMaterial, createSmallPlants } from './plant-material.js';
 export { standPlants } from './plant-stand.js';
 export { createPackedWood, updatePackedWoods } from './packed-wood.js';
-export { createPlantBeds } from './plant-beds.js';
+export { createPlantBeds, standGarden } from './plant-beds.js';
 export { BLOWN_LEAVES_DEFAULTS, createBlownLeaves } from './blown-leaves.js';
 export { standPlaceTrees } from './place-trees.js';
 export { createShadeTrees } from './plant-shade-trees.js';

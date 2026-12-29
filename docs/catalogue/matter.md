@@ -170,6 +170,10 @@ Level 1 of 6; goes into: [Parts](part.md). [All needs](README.md).
 
 `roundLine` of `geometry/builder/city-tube.js`: [its smallest example](geometry-builder.md#a-round-bar-that-bends-without-a-kink-a-handrail-round-a-turn-a-pipe-a-bent-frame).
 
+## A route by distance, a row of places along it or a strip beside it
+
+`stripBeside` of `math/plane/ways.js`: [its smallest example](math-plane.md#a-route-by-distance-a-row-of-places-along-it-or-a-strip-beside-it).
+
 ## A rutted cart track or a foot trail over the ground
 
 `createCartTrackMaterial` of `rendering/land/cart-track.js`: [its smallest example](rendering-land.md#a-rutted-cart-track-or-a-foot-trail-over-the-ground).
@@ -312,7 +316,7 @@ Level 1 of 6; goes into: [Parts](part.md). [All needs](README.md).
 
 ## Ground made level under a square and graded under paths, running out into the land
 
-`workedHeights` of `geometry/ground/ground-heights.js`: [its smallest example](geometry-ground.md#ground-made-level-under-a-square-and-graded-under-paths-running-out-into-the-land).
+`gradeBeside` of `geometry/ground/ground-heights.js`: [its smallest example](geometry-ground.md#ground-made-level-under-a-square-and-graded-under-paths-running-out-into-the-land).
 
 ## Ground that is damp in one place, stony in another and worn where people walk
 

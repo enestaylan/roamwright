@@ -2528,7 +2528,7 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 ## Fields, plots of young wood and lone trees in open country round a place
 
-`countryPatches` of `geometry/land/country-patches.js`: [its smallest example](geometry-land-a-f.md#fields-plots-of-young-wood-and-lone-trees-in-open-country-round-a-place).
+`countryBelt` of `geometry/land/country-patches.js`: [its smallest example](geometry-land-a-f.md#fields-plots-of-young-wood-and-lone-trees-in-open-country-round-a-place).
 
 ## Fire on something that is carried, thrown or put down
 

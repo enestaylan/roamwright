@@ -458,6 +458,10 @@ Level 4 of 6; made of: [Wholes](whole.md); goes into: [A world](world.md). [All 
 
 `pastureHerds` of `motion/herds/pasture-herds.js`: [its smallest example](motion-herds.md#beasts-grazing-in-pens-and-about-a-village).
 
+## Beds of flowers and shrubs that move in the wind and take the light of street lamps
+
+`standGarden` of `rendering/plants/plant-beds.js`: [its smallest example](rendering-plants.md#beds-of-flowers-and-shrubs-that-move-in-the-wind-and-take-the-light-of-street-lamps).
+
 ## Benches, jars and barrels before the houses of an old street, the doors left free
 
 `planBeforeDoors` of `geometry/towns/before-doors.js`: [its smallest example](geometry-towns-a-f.md#benches-jars-and-barrels-before-the-houses-of-an-old-street-the-doors-left-free).

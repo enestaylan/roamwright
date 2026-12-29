@@ -22,7 +22,10 @@ const SLOT = { group: 1, width: 0.45, sill: 1.5, head: 3.25, panes: [1, 1] };
 const TABLES = { table: { wide: 2.6, deep: 0.9, wood: WALNUT, legs: { shape: 'turned' } }, chair: { wood: BEECH } };
 
 // black and red chairs by turns at long tables, the dark bench along the side of the counters
-const seats = (across, colour) => ({
+const DINING = [
+  [0.4, 0x8e2222],
+  [0.6, 0x24211f],
+].map(([across, colour]) => ({
   thing: 'table',
   along: [across, 0.5],
   rows: [6, 4],
@@ -41,7 +44,7 @@ const seats = (across, colour) => ({
     ['usedTray', 0.4, -0.56, { yaw: Math.PI }],
   ],
   laid: 0.32,
-});
+}));
 
 // The upper room's ceiling: boards that rise from the counters to the wall of glass, with a row of lights in them that go up through the roof.
 const CEILING = { x: 14.85, z: -18.2, y: 3.35, wide: 56.4, deep: 13.2, slope: 0.045 },
@@ -56,8 +59,7 @@ const UPPER_ROOM = [
   { thing: 'paddedBench', against: 'front', along: 0.35 },
   { thing: 'paddedBench', next: 0.1 },
   { thing: 'paddedBench', next: 0.1 },
-  seats(0.4, 0x8e2222),
-  seats(0.6, 0x24211f),
+  ...DINING,
   { thing: 'trayTrolley', against: 'front', along: 0.98, off: 0.08 },
   { thing: 'trayTrolley', next: 0.05 },
   { thing: 'sortingBins', against: 'front', along: 0.9, off: 0.05 },
@@ -573,7 +575,11 @@ const cashpoint = { thing: 'cashMachine', sign: 'ATM', band: 0x1f4e8c, y: -0.12,
 const TERRACE = [[21.47, 5.3], [28.7, 5.3], [28.7, -25.6], [26.2, -25.6], [26.2, -39.8], [21.9, -39.8]], // prettier-ignore
   PARASOLS = [-22.7, -19.1, -15.8, -12.3, -9, -5.2, -1.6, 2].map((z, i) => [28.05, z, Math.PI / 4 + 0.05 * Math.sin(i * 7)]),
   DARK = { surface: 'metal', colour: 0x474c50 },
-  flatRoof = (from, to) => ({
+  SHELTERS = [
+    [-14, 0.6],
+    [-39.6, -24.8],
+    [-56.6, -44.6],
+  ].map(([from, to]) => ({
     ...{ outline: [[22.1, from], [22.1, to], [25.5, to], [25.5, from]], under: 3.35, thick: 0.2, surface: 'paint', colour: 0xdedcd4, wear: 0.4 }, // prettier-ignore
     piers: {
       places: [0.03, 0.35, 0.67, 0.97].map(share => [25.4, from + (to - from) * share]),
@@ -581,7 +587,7 @@ const TERRACE = [[21.47, 5.3], [28.7, 5.3], [28.7, -25.6], [26.2, -25.6], [26.2,
       surface: 'metal',
       colour: 0x3a3d3f,
     },
-  }),
+  })),
   TABLES_THERE = [
     // The poles stand outboard of the chairs, clear of their backs.
     ...PARASOLS.map(([x, z]) => [x - 1.38, z]),
@@ -644,11 +650,11 @@ export const around = {
   ],
   decks: [{ outline: TERRACE, y: 0, thick: 0.35, surface: 'flags', colour: 0x5a5e60, wear: 0.45, rail: { glass: true, colour: 0x9aa0a2, hand: 0x8f8b84 }, open: [[21.7, -17]] }], // prettier-ignore
   porches: [
-    flatRoof(-14, 0.6),
+    SHELTERS[0],
     // the column under the corner of the eave
     { outline: [[0.38, 3.36], [0.38, 3.84], [0.86, 3.84], [0.86, 3.36]], under: 7.74, thick: 0.1, ...DARK, piers: { places: [[0.62, 3.6]], size: [0.34, 0.34], round: true, ...DARK } }, // prettier-ignore
-    flatRoof(-39.6, -24.8),
-    { ...flatRoof(-56.6, -44.6), y: -3.6, under: 3.1 },
+    SHELTERS[1],
+    { ...SHELTERS[2], y: -3.6, under: 3.1 },
     // what carries the terrace
     {
       outline: TERRACE.map(([x, z]) => [x > 24 ? x - 0.4 : x + 0.35, z + (z > 0 ? -0.4 : 0.4)]),

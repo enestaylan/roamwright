@@ -3,6 +3,7 @@
  * @module
  */
 import { plankSeed } from 'roamwright/geometry/builder/city-surface.js';
+import { gradeBeside } from 'roamwright/geometry/ground/ground-heights.js';
 import { eyeCourses, eyeOutline, ringBands } from 'roamwright/geometry/ground/ringed-paving.js';
 import {
   APPROACH,
@@ -42,7 +43,7 @@ const PLANKS = { surface: 'precast', colour: 0xb6b4af, wear: 0.5, turn: Math.PI 
 const square = (x, z, half) => [[x - half, z - half], [x + half, z - half], [x + half, z + half], [x - half, z + half]]; // prettier-ignore
 
 // The planks, and what is planted in them.
-const plaza = () => [
+const PLAZA_AREAS = [
   { ...PLANKS, points: PLAZA, seed: plankSeed({ strewn: 0.03, seams: true }), edge: { width: 0.12, colour: 0x8d8981 } },
   { ...PLANKS, points: APPROACH, seed: plankSeed({ strewn: 0.36 }) },
   ...STRIPS.map(({ points }) => ({ ...EARTH, points })),
@@ -54,7 +55,7 @@ const plaza = () => [
   ...PITS.map(([x, z]) => ({ ...EARTH, points: square(x, z, 0.75), edge: { width: 0.1, surface: 'metal', colour: 0x4b4a47 } })),
 ];
 
-const green = () => [
+const GREEN_AREAS = [
   { ...LAWN, points: GREEN, edge: { width: 0.12, rise: 0.04, surface: 'concrete', colour: PALE } },
   // the slabs' edging is cast in place and stands a hand's breadth over the flowers
   { ...SLABS, ...SLAB_WALK, colour: 0xc2beb4, seed: 1, edge: { width: 0.1, rise: 0.06, surface: 'concrete', colour: PALE, nose: 0.015 } },
@@ -68,41 +69,29 @@ const green = () => [
   },
 ];
 
-const place = () => [
-  { ...SLABS, points: PLACE, about: [94, -206.7, 44], edge: { width: 0.12, colour: 0x8d8981 } },
-  ...ringBands({ round: EYE, every: 3.6, count: 11, width: 0.42, within: PLACE, colour: 0xd9d5ca, wear: 0.45, group: 'paving' }),
-  // on the way north they lie straight across
-  ...[-216, -211.2, -206.4, -201.6].map(z => ({ line: [[85, z], [91.7, z + 0.2]], width: 0.42, surface: 'granite', colour: 0xd9d5ca, wear: 0.45, group: 'paving' })), // prettier-ignore
-  { points: eyeOutline(EYE, 0.6), surface: 'concrete', colour: 0xcfc0a9, wear: 0.35, seed: 5, group: 'paving' },
-  ...eyeCourses(EYE, { shares: [0.42, 0.72, 1], width: 0.13, colour: 0x9c9080, group: 'paving' }),
-  ...LAWNS_THERE.map(points => ({ ...LAWN, points, edge: { ...STONE_RIM, width: 0.14, rise: 0.05 } })),
-  ...BEDS_THERE.map(points => ({ ...LAWN, points, edge: { ...STONE_RIM, width: 0.14, rise: 0.05 } })),
+const SQUARE = { ...SLABS, points: PLACE, about: [94, -206.7, 44], edge: { width: 0.12, colour: 0x8d8981 } };
+const PLANTED_AREAS = [
+  ...[...LAWNS_THERE, ...BEDS_THERE].map(points => ({ ...LAWN, points, edge: { ...STONE_RIM, width: 0.14, rise: 0.05 } })),
   { ...EARTH, ...RED_HEDGE },
   ...WEDGES.map(points => ({ ...EARTH, points, rise: 0.12, edge: { ...STONE_RIM, width: 0.16, rise: 0.26, surface: 'concrete' } })),
 ];
 
+const RINGS = { round: EYE, every: 3.6, count: 11, width: 0.42, within: PLACE, colour: 0xd9d5ca, wear: 0.45, group: 'paving' };
+const CROSS_BANDS = [
+  // on the way north they lie straight across
+  ...[-216, -211.2, -206.4, -201.6].map(z => ({ line: [[85, z], [91.7, z + 0.2]], width: 0.42, surface: 'granite', colour: 0xd9d5ca, wear: 0.45, group: 'paving' })), // prettier-ignore
+  { points: eyeOutline(EYE, 0.6), surface: 'concrete', colour: 0xcfc0a9, wear: 0.35, seed: 5, group: 'paving' },
+  ...eyeCourses(EYE, { shares: [0.42, 0.72, 1], width: 0.13, colour: 0x9c9080, group: 'paving' }),
+];
+
 /** @returns {object[]} Paving, bands, beds and lawns as rows of `areas` (`GROUND_FIELDS`), but for the crossing (`greenTable`). */
-export const greenAreas = () => [...plaza(), ...green(), ...place()];
+export const greenAreas = () => [...PLAZA_AREAS, ...GREEN_AREAS, SQUARE, ...ringBands(RINGS), ...CROSS_BANDS, ...PLANTED_AREAS];
 
 /** @returns {object[]} Land made even, as rows of `grades`: the eye in one plane that tips toward Marmara, and the walk along Marmara, which falls with the wall's foot and climbs gently away from it. */
-export const greenLevels = () => {
-  const { points, foot, climb } = WALL_WALK,
-    [south, north] = [points.at(-1), points.at(-2)];
-  return [
-    { points: eyeOutline(EYE), y: (x, z) => -7.62 + (z + 189) * 0.022 - Math.max(0, x - 100) * 0.034, blend: 4 },
-    {
-      ...{ points, blend: 5 },
-      y: (x, z) => {
-        const next = foot.findIndex(([at]) => at <= z),
-          k = next < 0 ? foot.length - 1 : Math.max(1, next),
-          [[z0, y0], [z1, y1]] = foot.slice(k - 1, k + 1),
-          share = Math.max(0, Math.min(1, (z - z0) / (z1 - z0))),
-          wall = south[0] + ((north[0] - south[0]) * (z - south[1])) / (north[1] - south[1]);
-        return y0 + (y1 - y0) * share + Math.max(0, wall - x) * climb;
-      },
-    },
-  ];
-};
+export const greenLevels = () => [
+  { points: eyeOutline(EYE), y: (x, z) => -7.62 + (z + 189) * 0.022 - Math.max(0, x - 100) * 0.034, blend: 4 },
+  { points: WALL_WALK.points, blend: 5, y: gradeBeside({ ...WALL_WALK, wall: [WALL_WALK.points.at(-1), WALL_WALK.points.at(-2)] }) },
+];
 
 /** @returns {object} The crossing, which lies over the road: told after it. */
 export const greenTable = () => ({ ...PLANKS, points: TABLE, seed: plankSeed({ strewn: 0.03, seams: true }), rise: -LEDGE, group: 'road' });

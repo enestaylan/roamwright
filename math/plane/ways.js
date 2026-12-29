@@ -2,6 +2,12 @@
  * Ways something moves along, sampled by distance (roads through their points, smooth closed courses, passages between two
  * places), the point and heading at so many metres along one, places by turns on either side of a line, and a line read as a graph. Pure arithmetic in metres on the ground plane, [x, z].
  *
+ * ```js
+ * const line = [[0, 0], [2, 1], [4, 1]];
+ * const border = stripBeside(line, 1.5, { from: 1, smooth: true }); // half a metre of flowers
+ * ```
+ *
+ * @need a route by distance, a row of places along it or a strip beside it
  * @level matter
  * @module
  */
@@ -175,25 +181,31 @@ function sideBySide(points, { first, step, side = 1 }) {
  * is as broad at a corner as between two, up to twice so in a sharp one.
  * @param {number[][]} points - [x, z] points, metres.
  * @param {number} wide - How broad, metres: to the right of who walks along it, to the left where it is less than 0.
- * @returns {number[][]} The line and its other edge, back to its beginning.
+ * @param {object} [o]
+ * @param {number} [o.from=0] Where the first edge lies, metres from the line with the same sign convention.
+ * @param {boolean} [o.smooth=false] Follow the chord through neighbouring points round a soft bend instead of keeping a sharp corner.
+ * @returns {number[][]} The first and the other edge, back to its beginning.
  */
-function stripBeside(points, wide) {
-  const far = points.map((point, i) => {
-    const [before, after] = [points[Math.max(0, i - 1)], points[Math.min(points.length - 1, i + 1)]],
-      wayOf = ([ax, az], [bx, bz]) => {
-        const long = Math.hypot(bx - ax, bz - az) || 1;
-        return [(bx - ax) / long, (bz - az) / long];
-      },
-      [first, second] = [
-        i ? wayOf(before, point) : wayOf(point, after),
-        i + 1 < points.length ? wayOf(point, after) : wayOf(before, point),
-      ],
-      [x, z] = [first[0] + second[0], first[1] + second[1]],
-      long = Math.hypot(x, z) || 1,
-      reach = Math.min(2, 1 / Math.max(0.5, (first[0] * x + first[1] * z) / long));
-    return [point[0] - (z / long) * wide * reach, point[1] + (x / long) * wide * reach];
-  });
-  return [...points, ...far.reverse()];
+function stripBeside(points, wide, { from = 0, smooth = false } = {}) {
+  const edge = off =>
+    points.map((point, i) => {
+      const [before, after] = [points[Math.max(0, i - 1)], points[Math.min(points.length - 1, i + 1)]],
+        wayOf = ([ax, az], [bx, bz]) => {
+          const long = Math.hypot(bx - ax, bz - az) || 1;
+          return [(bx - ax) / long, (bz - az) / long];
+        },
+        direction = smooth && wayOf(before, after);
+      if (direction) return [point[0] - direction[1] * off, point[1] + direction[0] * off];
+      const [first, second] = [
+          i ? wayOf(before, point) : wayOf(point, after),
+          i + 1 < points.length ? wayOf(point, after) : wayOf(before, point),
+        ],
+        [x, z] = [first[0] + second[0], first[1] + second[1]],
+        long = Math.hypot(x, z) || 1,
+        reach = Math.min(2, 1 / Math.max(0.5, (first[0] * x + first[1] * z) / long));
+      return [point[0] - (z / long) * off * reach, point[1] + (x / long) * off * reach];
+    });
+  return [...(from ? edge(from) : points), ...edge(wide).reverse()];
 }
 /**
  * The points of a ring round a place, from its +z side towards +x: a line to go round an island by, or to stand things on round a hollow.

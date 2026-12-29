@@ -94,26 +94,30 @@ export const GREEN_ROUNDED = STANDING.filter(({ kind, isFlat }) => kind !== 'par
 const FALLEN = [0x8f7a3c, 0x75682f, 0x9a6a34, 0x5f5a2e], // leaves of ash, birch and maple that did not wait for the autumn
   REACH = 4.6; // metres from a trunk
 
+const WEAR = {
+  kerbs: [
+    ...LAWNS_THERE.map(points => ({ line: [...points, points[0]], each: 1.3, reach: 0.5, colours: FALLEN, long: 0.06 })),
+    ...SUNK.map(({ points }) => ({ line: [...points, points[0]], each: 0.8, reach: 0.4, colours: FALLEN, long: 0.06 })),
+    { line: RED_HEDGE.line, each: 1.4, reach: 1.3, colours: [0x5c2a30, 0x6a3036, 0x75682f], long: 0.04, shape: 'oval' },
+  ],
+  trodden: [
+    { points: PLACE, gum: 0.12, ends: 0.025, papers: 0.0015, stains: 0.03 },
+    { points: PLAZA, gum: 0.09, ends: 0.015, papers: 0.001, stains: 0.02 },
+    { points: APPROACH, gum: 0.2, ends: 0.02, stains: 0.02 },
+  ],
+  stains: [
+    ...readMapLine(BINS).map(([x, z]) => ({ x, z, reach: 0.7, dark: 0.35 })),
+    ...TABLES.map(([x, z]) => ({ x, z, reach: 1.2, dark: 0.14 })),
+    ...SEATS.map(([x, z]) => ({ x, z, reach: 0.9, dark: 0.12 })),
+  ],
+  seed: 9,
+};
+
 /** @returns {object} What lies on the slabs and the planks, as `strewPaving` takes it: leaves about the young trees and along the lawns' kerbs, gum and ends where people sit, spots by the bins. */
 export function greenStrewn() {
   return {
     leaves: greenTrees().map(({ x, z, size }) => ({ x, z, reach: REACH, count: Math.round(34 * size), colours: FALLEN, long: 0.06 })),
-    kerbs: [
-      ...LAWNS_THERE.map(points => ({ line: [...points, points[0]], each: 1.3, reach: 0.5, colours: FALLEN, long: 0.06 })),
-      ...SUNK.map(({ points }) => ({ line: [...points, points[0]], each: 0.8, reach: 0.4, colours: FALLEN, long: 0.06 })),
-      { line: RED_HEDGE.line, each: 1.4, reach: 1.3, colours: [0x5c2a30, 0x6a3036, 0x75682f], long: 0.04, shape: 'oval' },
-    ],
-    trodden: [
-      { points: PLACE, gum: 0.12, ends: 0.025, papers: 0.0015, stains: 0.03 },
-      { points: PLAZA, gum: 0.09, ends: 0.015, papers: 0.001, stains: 0.02 },
-      { points: APPROACH, gum: 0.2, ends: 0.02, stains: 0.02 },
-    ],
-    stains: [
-      ...readMapLine(BINS).map(([x, z]) => ({ x, z, reach: 0.7, dark: 0.35 })),
-      ...TABLES.map(([x, z]) => ({ x, z, reach: 1.2, dark: 0.14 })),
-      ...SEATS.map(([x, z]) => ({ x, z, reach: 0.9, dark: 0.12 })),
-    ],
-    seed: 9,
+    ...WEAR,
   };
 }
 

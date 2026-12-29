@@ -33,6 +33,19 @@ street.at(20, 2.5); // [20, -2.5, 2.5]: 20 m along it, 2.5 m to its right, and t
 
 **Gives back:** `[u, v, height]` so many metres along it and `side` metres to the right of its way, u to the right of v as x is of y; past either end it runs on as its last leg does, at that end's height.
 
+## A route by distance, a row of places along it or a strip beside it
+
+`stripBeside` of `math/plane/ways.js` ([Matter and motion](matter.md)). Ways something moves along, sampled by distance (roads through their points, smooth closed courses, passages between two places), the point and heading at so many metres along one, places by turns on either side of a line, and a line read as a graph. Pure arithmetic in metres on the ground plane, [x, z].
+
+```js
+import { stripBeside } from 'roamwright/math/plane/ways.js';
+
+const line = [[0, 0], [2, 1], [4, 1]];
+const border = stripBeside(line, 1.5, { from: 1, smooth: true }); // half a metre of flowers
+```
+
+**Gives back:** The first and the other edge, back to its beginning. **Shown by:** [bilkent/green/planting.js](../../examples/bilkent/green/planting.js), [istanbul-today/streets.js](../../examples/istanbul-today/streets.js).
+
 ## A temple or a guildhall set beside its street, and the ground of a town's plan that no house may take
 
 `plotOnStreet` of `math/plane/plots.js` ([Parts](part.md)). The plots of a town's plan: a building set beside its street and turned to it, the ground each one keeps free of houses, and the ground a town gained when a stretch of its wall was moved. Plain arithmetic with no state, so that a world's data hold the few measures and take the rest from here. A plan's points are `[u, v]`, u east and v north; a building's `rot` turns it from facing south.
@@ -99,7 +112,7 @@ placesAlong([[0, 0], [0, 8]], 1.6).length; // 6: both ends and what lies between
 placesAlong([[0, 0], [3, 0], [3, 3]], i => 1 + i * 0.1)[1]; // { x: 1, z: 0, yaw: ... }: the way back along the line
 ```
 
-**Gives back:** Each place, and the way to look, radians from +z towards +x, for whoever faces the line's beginning. **Shown by:** [istanbul-1580/plots.js](../../examples/istanbul-1580/plots.js), [istanbul-1580/town.js](../../examples/istanbul-1580/town.js).
+**Gives back:** Each place, and the way to look, radians from +z towards +x, for whoever faces the line's beginning. **Shown by:** [bilkent/green/planting.js](../../examples/bilkent/green/planting.js), [istanbul-1580/plots.js](../../examples/istanbul-1580/plots.js).
 
 ## Put a printed map's coast, roads and mountains into a land's metres
 
@@ -276,7 +289,6 @@ over(20, 5); // -1: none
 - `math/plane/taut-line.js`: A line drawn taut round points in a plane: what a belt, or cloth thrown over someone, first touches.
 - `math/plane/turned.js`: Places told from another place: a point of a frame turned about a spot of the ground, and the ground read from a spot of its own.
 - `math/plane/wandering-path.js`: Paths that wander: a winding line from a start and a heading, for cracks, roots, rivulets and trails.
-- `math/plane/ways.js`: Ways something moves along, sampled by distance (roads through their points, smooth closed courses, passages between two places), the point and heading at so many metres along one, places by turns on either side of a line, and a line read as a graph.
 
 ## Inner parts that several share
 

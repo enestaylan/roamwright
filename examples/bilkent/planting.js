@@ -14,10 +14,9 @@ import { createHash, mulberry32 } from 'roamwright/math/numbers/random.js';
 import { createOutlineField } from 'roamwright/math/plane/outline-field.js';
 import { insidePolygon, polygonArea, polygonCentre } from 'roamwright/math/plane/polygon.js';
 import { turnedAbout } from 'roamwright/math/plane/turned.js';
-import { ANY_WORLD, putPlantsUnderLamps, putUnderLamps } from 'roamwright/rendering/light/lamp-light.js';
+import { putPlantsUnderLamps } from 'roamwright/rendering/light/lamp-light.js';
 import { leafCardTexture, paintPlantTexturesBy, plantTexturesPainted } from 'roamwright/rendering/materials/plant-textures.js';
-import { createPlantBeds } from 'roamwright/rendering/plants/plant-beds.js';
-import { createSmallPlants } from 'roamwright/rendering/plants/plant-material.js';
+import { standGarden } from 'roamwright/rendering/plants/plant-beds.js';
 import { grownTreeKind, standPlaceTrees } from 'roamwright/rendering/plants/place-trees.js';
 import { createTreeMaterial } from 'roamwright/rendering/plants/tree-material.js';
 import { plans } from './buildings.js';
@@ -235,7 +234,7 @@ export function lowPlaces(isOpen, seed, clear = []) {
   });
 }
 
-// The low ones as `createPlantBeds` stands them, one bed for each of the engine's plants.
+// The low ones as `standGarden` stands them, one bed for each of the engine's plants.
 function plantLow({ worldGroup: group, land, seed, sky }, places) {
   const beds = new Map(),
     random = mulberry32(seed + 77);
@@ -245,15 +244,13 @@ function plantLow({ worldGroup: group, land, seed, sky }, places) {
     if (!beds.has(plant)) beds.set(plant, { names: tones ? [plant] : [plant, plant], rows: [] });
     beds.get(plant).rows.push([x, land.groundAt(x, z), z, own * size, turn, shade]);
   }
-  const uTime = { value: 0 },
-    { shrubBatchMaterial, castMaterial } = createSmallPlants({ seed: seed * 37 + 5, uTime, ...sky?.wind?.uniforms }),
-    { uNight, uLampMap, uLampRect, uLampColour } = land.uniforms;
-  createPlantBeds({
-    material: batch => putUnderLamps(shrubBatchMaterial(batch), { uNight, uLampMap, uLampRect, uLampColour }, ANY_WORLD),
-    casts: castMaterial,
+  return standGarden(group, [...beds.values()], {
     seed,
-  }).standRows(group, [...beds.values()], { seenTo: 230 });
-  return seconds => (uTime.value = seconds);
+    materialSeed: seed * 37 + 5,
+    wind: sky?.wind?.uniforms,
+    lamps: land.uniforms,
+    seenTo: 230,
+  });
 }
 
 /**

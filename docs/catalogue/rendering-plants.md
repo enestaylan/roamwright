@@ -48,6 +48,20 @@ updatePackedWoods(grove, camera); // each frame, before it is drawn
 
 - `rendering/plants/packed-forms.js`: What the eye is shown of a packed wood (`packed-wood.js`): which form each tree is drawn in, by its own distance, one packed instanced mesh to a form.
 
+## Beds of flowers and shrubs that move in the wind and take the light of street lamps
+
+`standGarden` of `rendering/plants/plant-beds.js` ([Groups and places](place.md)). Plants by name, set out where a caller says: a reed bed, a wood's undergrowth, a garden's borders, pots on a sill. Each name is one of `PLANT_NAMES` (`geometry/plants/plant-models.js`), grown once for all the beds of a world and drawn as `standPlants` draws a stand.
+
+```js
+import { Group } from 'three';
+import { standGarden } from 'roamwright/rendering/plants/plant-beds.js';
+
+const sway = standGarden(new Group(), [{ names: ['ivy'], rows: [[0, 0, 0, 1, 0]] }]);
+sway(2); // seconds since the start
+```
+
+**Gives back:** Give it the elapsed time in seconds each frame. **Shown by:** [bilkent/green/planting.js](../../examples/bilkent/green/planting.js), [bilkent/planting.js](../../examples/bilkent/planting.js).
+
 ## Far trees drawn as pictures of themselves, one atlas for all who plant the same kinds
 
 `cardRows` of `rendering/plants/tree-cards.js` ([Parts](part.md)). The rows of a land's trees in the atlas of pictures that stand in for them far off (`batches/tree-impostor-atlas.js`): which row each kind's first model has, and the atlas itself, baked once for the same kinds however many lands or towns ask for it.
@@ -216,7 +230,6 @@ meshBoulders(boulders, { rock: cragRock(1), material, group: scene });
 
 - `rendering/plants/blown-leaves.js`: Withered leaves that a breeze sends over paving: each lies, skitters a little way in short hops as a gust takes it, turning as it goes, and lies again.
 - `rendering/plants/place-trees.js`: The trees of a place made from map data (`openMapPlace`), each drawn by how far off it stands: whole near by, in a lighter form farther out, and beyond as a picture of itself.
-- `rendering/plants/plant-beds.js`: Plants by name, set out where a caller says: a reed bed, a wood's undergrowth, a garden's borders, pots on a sill.
 - `rendering/plants/plant-material.js`: The one material of every small plant (`geometry/plants/plant-parts.js`): grass and corn, flowers, shrubs, reeds.
 - `rendering/plants/plant-shade-trees.js`: Shade trees of courtyards, gardens, estates and village greens: the caller's own grown trees, planted one by one where a builder asked, each turned, stretched and tinted its own way.
 - `rendering/plants/plant-stand.js`: Planted shrubs and tufts drawn as one: a stand of hundreds, or a whole land's, is one draw (`plant-batch.js`), each plant near or far by the eye's own distance from it, and none that is out of sight.

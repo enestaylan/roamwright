@@ -152,6 +152,7 @@ What everything is made of and moved by: skin, stone, cloth, wood, water, light;
 - [a rim, a band or a wire that follows any line, with rounded edges](geometry-shapes.md#a-rim-a-band-or-a-wire-that-follows-any-line-with-rounded-edges): `drawSection`
 - [a rod, a rail or a tube bent round its corners](geometry-shapes.md#a-rod-a-rail-or-a-tube-bent-round-its-corners): `bentPath`
 - [a round bar that bends without a kink: a handrail round a turn, a pipe, a bent frame](geometry-builder.md#a-round-bar-that-bends-without-a-kink-a-handrail-round-a-turn-a-pipe-a-bent-frame): `roundLine`
+- [a route by distance, a row of places along it or a strip beside it](math-plane.md#a-route-by-distance-a-row-of-places-along-it-or-a-strip-beside-it): `stripBeside`
 - [a rutted cart track or a foot trail over the ground](rendering-land.md#a-rutted-cart-track-or-a-foot-trail-over-the-ground): `createCartTrackMaterial`
 - [a sheet of water, clear at its edge and dark where it is deep](rendering-water.md#a-sheet-of-water-clear-at-its-edge-and-dark-where-it-is-deep): `createSimpleWater`
 - [a small plant of my own, made of blades, stalks and leaves](geometry-plants.md#a-small-plant-of-my-own-made-of-blades-stalks-and-leaves): `createPlantShape`
@@ -187,7 +188,7 @@ What everything is made of and moved by: skin, stone, cloth, wood, water, light;
 - [fallen or stacked drums of columnar basalt](geometry-land-a-f.md#fallen-or-stacked-drums-of-columnar-basalt): `columnBlock`
 - [furrows, young rows and ripe corn on the ground without a blade of geometry](rendering-land.md#furrows-young-rows-and-ripe-corn-on-the-ground-without-a-blade-of-geometry): `fieldSurfaceGLSL`
 - [glowing lines round a house or a thing](geometry-meshes.md#glowing-lines-round-a-house-or-a-thing): `createOutlineRecorder`
-- [ground made level under a square and graded under paths, running out into the land](geometry-ground.md#ground-made-level-under-a-square-and-graded-under-paths-running-out-into-the-land): `workedHeights`
+- [ground made level under a square and graded under paths, running out into the land](geometry-ground.md#ground-made-level-under-a-square-and-graded-under-paths-running-out-into-the-land): `gradeBeside`
 - [ground that is damp in one place, stony in another and worn where people walk](geometry-land-m-r.md#ground-that-is-damp-in-one-place-stony-in-another-and-worn-where-people-walk): `createNaturalCover`
 - [hills that throw their shadow over a wide land when the sun is low](geometry-land-g-l.md#hills-that-throw-their-shadow-over-a-wide-land-when-the-sun-is-low): `bakeHorizonAngles`
 - [hills, stains and patterns that are the same on every visit](math-numbers.md#hills-stains-and-patterns-that-are-the-same-on-every-visit): `createNoise`
@@ -914,7 +915,7 @@ What a whole is put together from: a hand, a garment, a wall, a floor, a wheel. 
 - [farmland parted into fields, each put to its use, with its yards and tracks](geometry-towns-a-f.md#farmland-parted-into-fields-each-put-to-its-use-with-its-yards-and-tracks): `createFieldSurvey`
 - [fibres or rags of bark hanging from a tree](geometry-props-g-l.md#fibres-or-rags-of-bark-hanging-from-a-tree): `hungBark`
 - [fields that keep to the ground a farmer could work](geometry-land-s-z.md#fields-that-keep-to-the-ground-a-farmer-could-work): `createWorkedGround`
-- [fields, plots of young wood and lone trees in open country round a place](geometry-land-a-f.md#fields-plots-of-young-wood-and-lone-trees-in-open-country-round-a-place): `countryPatches`
+- [fields, plots of young wood and lone trees in open country round a place](geometry-land-a-f.md#fields-plots-of-young-wood-and-lone-trees-in-open-country-round-a-place): `countryBelt`
 - [fire on something that is carried, thrown or put down](rendering-effects.md#fire-on-something-that-is-carried-thrown-or-put-down): `createHeldFlames`
 - [flags on the fronts of a street](geometry-towns-a-f.md#flags-on-the-fronts-of-a-street): `frontFlags`
 - [flags that wave on houses or on roofs](rendering-towns.md#flags-that-wave-on-houses-or-on-roofs): `createFrontFlags`
@@ -1504,6 +1505,7 @@ Many together, and where they are: a crowd, a herd, a street, a quarter, a harbo
 - [an open quarry, its walls cut down in steps](geometry-land-m-r.md#an-open-quarry-its-walls-cut-down-in-steps): `buildQuarryBenches`
 - [an underground hall of stone with a vault, flagstones and doorways](geometry-rooms.md#an-underground-hall-of-stone-with-a-vault-flagstones-and-doorways): `createStoneHalls`
 - [beasts grazing in pens and about a village](motion-herds.md#beasts-grazing-in-pens-and-about-a-village): `pastureHerds`
+- [beds of flowers and shrubs that move in the wind and take the light of street lamps](rendering-plants.md#beds-of-flowers-and-shrubs-that-move-in-the-wind-and-take-the-light-of-street-lamps): `standGarden`
 - [benches, jars and barrels before the houses of an old street, the doors left free](geometry-towns-a-f.md#benches-jars-and-barrels-before-the-houses-of-an-old-street-the-doors-left-free): `planBeforeDoors`
 - [birds over a harbour or a field](rendering-animals.md#birds-over-a-harbour-or-a-field): `createBirdFlock`
 - [boats that put out from their berths, sail a lake or a bay, and come home](motion-ships.md#boats-that-put-out-from-their-berths-sail-a-lake-or-a-bay-and-come-home): `openWaterCourse`
@@ -1914,7 +1916,7 @@ What stands round the world on the screen: its keys, its search, its panels.
 - [math/light](math-light.md): 0 components, 7 other modules
 - [math/numbers](math-numbers.md): 4 components, 6 other modules
 - [math/people](math-people.md): 0 components, 5 other modules
-- [math/plane](math-plane.md): 19 components, 12 other modules
+- [math/plane](math-plane.md): 20 components, 11 other modules
 - [math/textures](math-textures.md): 0 components, 13 other modules
 - [motion/acting](motion-acting.md): 12 components, 0 other modules
 - [motion/animals](motion-animals.md): 3 components, 62 other modules
@@ -1954,7 +1956,7 @@ What stands round the world on the screen: its keys, its search, its panels.
 - [rendering/pages](rendering-pages.md): 3 components, 10 other modules
 - [rendering/people](rendering-people.md): 26 components, 36 other modules
 - [rendering/picture](rendering-picture.md): 11 components, 13 other modules
-- [rendering/plants](rendering-plants.md): 12 components, 11 other modules
+- [rendering/plants](rendering-plants.md): 13 components, 10 other modules
 - [rendering/premises](rendering-premises.md): 4 components, 5 other modules
 - [rendering/props](rendering-props.md): 21 components, 10 other modules
 - [rendering/rooms](rendering-rooms.md): 4 components, 6 other modules
