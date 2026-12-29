@@ -614,6 +614,10 @@ Level 1 of 6; goes into: [Parts](part.md). [All needs](README.md).
 
 `unpaced` of `runtime/frames/unpaced-budget.js`: [its smallest example](runtime-frames.md#building-work-done-all-at-once-for-a-test-or-a-tool-that-shows-no-frames).
 
+## Car parks laid nearly level on a slope, at one height with their lanes and with the road beside them
+
+`levelLots` of `geometry/ground/level-lots.js`: [its smallest example](geometry-ground.md#car-parks-laid-nearly-level-on-a-slope-at-one-height-with-their-lanes-and-with-the-road-beside-them).
+
 ## Cattle, sheep or goats of one herd with a coat each, pied, dun or white-faced
 
 `wearCoat` of `geometry/animals/coat-breeds.js`: [its smallest example](geometry-animals.md#cattle-sheep-or-goats-of-one-herd-with-a-coat-each-pied-dun-or-white-faced).

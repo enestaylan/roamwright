@@ -7,9 +7,11 @@ import { layAround } from '../geometry/premises/around-house.js';
 import { buildOutside } from '../geometry/premises/building-outside.js';
 import { readBuilding } from '../geometry/premises/building-plan.js';
 import { closedSquares } from '../geometry/premises/closed-squares.js';
+import { readMapLine } from '../geometry/maps/map-features.js';
 import { insidePolygon } from '../math/plane/polygon.js';
 import { closedPlans } from '../examples/bilkent/bodies.js';
 import { BUILDINGS, plans } from '../examples/bilkent/buildings.js';
+import { PARKING } from '../examples/bilkent/data/map.js';
 import { campusGround } from '../examples/bilkent/ground.js';
 import { roadSheet, ROUND_ROADS } from '../examples/bilkent/outskirts.js';
 import { startRoads } from '../examples/bilkent/life/roads.js';
@@ -46,6 +48,36 @@ test('the first 48 ground tiles stay within the opening geometry budget', () => 
   let faces = 0;
   for (let i = 0; i < tiles; i++) faces += land.buildTile(i).faces;
   assert.ok(faces <= budget, `${faces} faces, budget ${budget}`);
+});
+
+test('car parks lie about level, but for the narrow ones along a steep road', () => {
+  const STEEP = 0.08,
+    LARGE = 400, // square metres
+    ALONG_A_FALL = '254,-156', // the road through it falls eight metres on its way
+    steep = [];
+  let [area, over] = [0, 0];
+  for (const points of PARKING.map(line => readMapLine(line))) {
+    const [xs, zs] = [0, 1].map(axis => points.map(point => point[axis])),
+      falls = [];
+    let [east, south] = [0, 0];
+    for (let x = Math.min(...xs) + 0.5; x < Math.max(...xs); x++)
+      for (let z = Math.min(...zs) + 0.5; z < Math.max(...zs); z++) {
+        const beside = [[x + 1, z], [x - 1, z], [x, z + 1], [x, z - 1]]; // prettier-ignore
+        if (!beside.every(([a, b]) => insidePolygon(points, a, b))) continue;
+        const [e, w, s, n] = beside.map(([a, b]) => land.worked(a, b));
+        falls.push(Math.hypot(e - w, s - n) / 2);
+        east += x;
+        south += z;
+      }
+    area += falls.length;
+    over += falls.filter(fall => fall > STEEP).length;
+    falls.sort((a, b) => a - b);
+    const at = [east, south].map(sum => Math.round(sum / falls.length)).join();
+    if (falls.length > LARGE && falls[falls.length >> 1] > STEEP + 0.005 && at !== ALONG_A_FALL) steep.push(at);
+  }
+  assert.deepEqual(steep, []);
+  // as the land lies a quarter of it would be steeper
+  assert.ok(over / area < 0.09, `${((over / area) * 100).toFixed(1)} % of the lots is steep`);
 });
 
 test('every road and every kerb runs round its bends', () => {

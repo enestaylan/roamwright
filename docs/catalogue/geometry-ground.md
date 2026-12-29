@@ -263,6 +263,24 @@ console.log(mends.length > 3, mends[0].surface); // true 'asphalt'
 
 **Gives back:** Areas for `layGround`. **Shown by:** [bilkent/roads.js](../../examples/bilkent/roads.js).
 
+## Car parks laid nearly level on a slope, at one height with their lanes and with the road beside them
+
+`levelLots` of `geometry/ground/level-lots.js` ([Matter and motion](matter.md)). The heights of car parks on a slope: each an even ground that falls no more than a car park may, meets the roads that run through it and past it, and leaves the rest of the slope to a bank outside its kerb. Worker-safe.
+
+```js
+import { workedHeights } from 'roamwright/geometry/ground/ground-heights.js';
+import { levelLots } from 'roamwright/geometry/ground/level-lots.js';
+
+const lot = [[0, 4], [40, 4], [40, 24], [0, 24]],
+  hill = (x, z) => z * 0.2,
+  road = { line: [[-20, 0, 0], [60, 0, 0]], width: 8 },
+  [grade] = levelLots({ lots: [lot], heightAt: hill, roads: [road] });
+grade.y(20, 22); // about 0.8, where the hill has 4.4
+workedHeights({ heightAt: hill, grades: [{ ...road, first: true }, grade] });
+```
+
+**Gives back:** A grade for each lot, in their order, for `workedHeights` and `layGround`. Beside the lot its `y` is that of the nearest place on its rim. **Shown by:** [bilkent/levels.js](../../examples/bilkent/levels.js).
+
 ## Fallen leaves, weeds in the joints of a kerb, chewing gum, cigarette ends, scraps and stains on a square, a pavement or a platform
 
 `strewPaving` of `geometry/ground/strewn-paving.js` ([Parts](part.md)). What lies on paving that people use: leaves under the trees and blown together along kerbs and steps, weeds that came up in the joints there, chewing gum trodden flat, cigarette ends, a ticket or a cup, and the stains of years, darker where things drip and stand. Numbers for two meshes; `createStrewnPaving` (rendering/land/strewn-paving.js) draws them.

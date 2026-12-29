@@ -8,6 +8,7 @@ import { smoothRoads } from 'roamwright/geometry/ground/smooth-roads.js';
 import { besideRoads, movedOffRoads, stopsAtKerbs } from 'roamwright/geometry/ground/beside-roads.js';
 import { gradeRoads, roadHeights } from 'roamwright/geometry/ground/graded-roads.js';
 import { gradeWays } from 'roamwright/geometry/ground/graded-ways.js';
+import { evenedLand, levelLots, lotHeights } from 'roamwright/geometry/ground/level-lots.js';
 import { flightsAlong, guardFlight } from 'roamwright/geometry/ground/outdoor-flight.js';
 import { readMapLine } from 'roamwright/geometry/maps/map-features.js';
 import { holdHeights } from 'roamwright/geometry/maps/held-heights.js';
@@ -18,7 +19,7 @@ import { readPackedLines } from 'roamwright/math/plane/packed-lines.js';
 import { insidePolygon } from 'roamwright/math/plane/polygon.js';
 import { CAMPUS, COUNTRY, SURROUNDS } from './data/heights.js';
 import { HOUSES } from './data/houses.js';
-import { BEDS, LAWNS, STEPS, WATERS } from './data/map.js';
+import { BEDS, LAWNS, PARKING, STEPS, WATERS } from './data/map.js';
 import { STREETS } from './data/worked.js';
 import { SLOPE_LEVELS } from './lojmans/slope-levels.js';
 import { STREET_LEVELS } from './lojmans/street-levels.js';
@@ -116,6 +117,10 @@ function pinsOf(ways) {
   );
 }
 
+const LOTS = PARKING.map(line => readMapLine(line)),
+  // a lane between parked cars is no carriageway of the street beside the lot, and keeps the lot's height
+  isInLot = line => line.filter(([x, z]) => LOTS.some(lot => insidePolygon(lot, x, z))).length > line.length / 3;
+
 const lengthOf = line => line.slice(1).reduce((sum, [x, z], i) => sum + Math.hypot(x - line[i][0], z - line[i][1]), 0);
 
 const OFF_LAND = { told: 1.8, guessed: 1.2 }; // metres
@@ -160,7 +165,7 @@ function broadSteps(stairs) {
  * @param {object[]} [o.feet=[]] Where one stands who has come out of each door that is open (`footOfDoor`): a path leads on from there, if none does.
  * @param {number[][][]} [o.level=[]] Outlines of what the houses have level before them: steps that would lie wholly on one lead nowhere, and are left out.
  * @param {boolean} [o.isAnew=false] Whether the roads' heights are worked out, and not read as they are written down (`worked.js`).
- * @returns {{ roads: object[], levelled: number[][][], paths: object[], flights: object[], steps: object[] }} `levelled` the roads before they are bent, `flights` for `layGround`, `steps` their lines.
+ * @returns {{ roads: object[], levelled: number[][][], lots: object[], paths: object[], flights: object[], steps: object[] }} `levelled` the roads before they are bent, `lots` the car parks as grades, `flights` for `layGround`, `steps` their lines.
  */
 export function gradeCampus({ own = [], feet = [], level = [], isAnew = false } = {}) {
   const read = (rows, more) => rows.map(row => ({ ...row, ...more, line: readMapLine(row.line) })),
@@ -181,10 +186,16 @@ export function gradeCampus({ own = [], feet = [], level = [], isAnew = false } 
     // the roads go first, and what comes up to them meets them where they lie
     streets = led.ways.filter(({ isRoad }) => isRoad),
     levelled = isAnew
-      ? gradeRoads({ heightAt: bareLand, roads: streets, pins: [...AVENUE, ...pinsOf(streets)] }).map(({ line }) => line)
+      ? gradeRoads({
+          heightAt: evenedLand({ heightAt: bareLand, lots: LOTS }),
+          roads: streets.map(street => (isInLot(street.line) ? { ...street, isOneWay: false } : street)),
+          pins: [...AVENUE, ...pinsOf(streets)],
+        }).map(({ line }) => line)
       : readPackedLines(STREETS, 3),
     roads = smoothRoads(levelled.map((line, i) => ({ ...streets[i], line }))),
     onRoad = roadHeights(roads),
+    lots = levelLots({ lots: LOTS, heightAt: bareLand, roads }),
+    inLot = lotHeights(lots, 1),
     { isOnRoad } = roadSheet(),
     ways = [
       ...led.ways.filter(({ isRoad }) => !isRoad),
@@ -202,11 +213,10 @@ export function gradeCampus({ own = [], feet = [], level = [], isAnew = false } 
           })) ?? [row],
       ),
     ],
-    byRoad = [2.5, 3.5, 7].map(spare => roadHeights(roads, spare)), // a pavement along it too, and the foot of steps; and a car park's edge
-    isByAsphalt = (x, z) => [-0.8, 0.8].some(off => isOnRoad(x + off, z) || isOnRoad(x, z + off)),
+    byRoad = [2.5, 3.5].map(spare => roadHeights(roads, spare)), // a pavement along it too, and the foot of steps
     kerbs = ways.flatMap(({ line, isFlight }) =>
       line.flatMap(([x, z]) => {
-        const y = byRoad[+!!isFlight](x, z) ?? (isFlight && isByAsphalt(x, z) ? byRoad[2](x, z) : null);
+        const y = byRoad[+!!isFlight](x, z) ?? inLot(x, z);
         return y === null ? [] : [{ x, z, y }];
       }),
     ),
@@ -230,7 +240,7 @@ export function gradeCampus({ own = [], feet = [], level = [], isAnew = false } 
     flights = [...steps, ...steepLegs].flatMap(flightsOf).filter(({ y0, y1 }) => Math.abs(y1 - y0) > 0.05),
     isInPaving = ({ from, to }) => isPaved(middleOf(from, to));
   return {
-    ...{ roads, levelled },
+    ...{ roads, levelled, lots },
     paths: [...graded.filter(({ isFlight, isDoors }) => !isFlight && !isDoors), ...approaches.paths],
     steps: [...steps, ...steepLegs],
     flights: [...flights.filter(flight => !isInPaving(flight)), ...inOneFall(flights.filter(isInPaving), { heightAt: bareLand })],

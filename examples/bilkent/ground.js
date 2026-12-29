@@ -162,7 +162,7 @@ export function askedOfWays(plans) {
  */
 export function campusGround(plans) {
   const { rounds, doors, asked } = askedOfWays(plans),
-    { roads, paths, flights: drawn } = gradeCampus(asked),
+    { roads, lots, paths, flights: drawn } = gradeCampus(asked),
     // roads and car parks are one sheet of asphalt with one kerb round it, and steps end beside it
     { areas: sheet, kerbs, isOnRoad } = roadSheet(),
     flights = flightsBeside(drawn, isOnRoad, { most: 2, trim: true }),
@@ -182,7 +182,7 @@ export function campusGround(plans) {
       ...doors.flat().map(door => placeBefore(door)),
       ...rounds.flatMap(({ grades }) => grades),
     ],
-    around = [...graded(roads, 1, 7).map(road => ({ ...road, first: true })), ...graded(legs, 0.6, 5)],
+    around = [...graded(roads, 1, 7).map(road => ({ ...road, first: true })), ...lots, ...graded(legs, 0.6, 5)],
     grades = [
       ...around,
       steppedPaving({
