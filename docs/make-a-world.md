@@ -437,6 +437,18 @@ A house can also be put together from walls and roofs that are there, with a `re
 
 A house looks at the nearest road unless `rot` turns it. Trees keep off the roads, the houses and what a visitor sees first; a `clearAt: (x, z) => ...` of your own in `trees` adds to that. Trees that have their place, in a court or before a door, are `at: [{ x, z, size, kind }]`, beside the `count` that grows by itself, or alone with `count: 0`. For a high crown over a walk, use the street kit’s pruned plane, for example `trees: { kinds: ['plane'], count: 0, at: [{ kind: 'plane', x: 6, z: 8, size: 0.7 }] }`. The same tree grows from `growKind('plane')` in `geometry/plants/plant-trees.js`. Every name in `TREE_KINDS` works here, including `ash` for an open crown and `maple` for a close one. With a worker, it grows the tree and makes its distant picture together.
 
+For a lighter variety in a court, set the form and colours in `growth` by registered kind. Both the wood and leaves use sRGB. The whole stand shares a `canopy` material, also available as `foliageMaterial` from `rendering/materials/leaf-card-texture.js` for a stand of your own. Use `light: {}` for the usual light through the crown, or give the amounts of `sky`, `sun`, rim `glow` and the `lift` of indirect light. Leave out `light` for opaque leaves. A negative `bias` keeps fine leaves visible farther away.
+
+```js
+const trees = {
+  kinds: ['ash'],
+  count: 0,
+  at: [{ x: 6, z: 8, kind: 'ash' }],
+  growth: { ash: { form: 1, greens: [0x879745, 0x778d39], wood: 0xa39a85 } },
+  canopy: { light: { sun: 0.2 }, bark: true },
+};
+```
+
 **Machines** work by themselves: `machines: [{ kind: 'jibCrane', x: 6, z: -12 }, { kind: 'gate', x: 0, z: 40 }]` stands a crane that lifts its load and swings it round, and a gate that opens at six and shuts at eight. One walks through it only while it is open. [Make a machine](make-a-machine.md#what-turns-lifts-and-opens) has the kinds there are, how to change one, and how to make your own.
 
 **Street lamps** come with `lamps: true`: they stand along the roads, on one side and the other, are lit at dusk, and their light falls on the ground, the houses and the people. `lamps: [{ x: 4, z: -3 }, ...]` stands them where you say; `lamps: { every: 30, color: 0xffd9a0, reach: 18 }` changes them, a `list` among it. Before there were street lamps, a lantern hung by the door: `planDoorLanterns` (`geometry/towns/before-doors.js`) says where, `standDoorLanterns` hangs them, and `lamps: { list, posts: false, reach: 8, light: 2.5 }` gives their light alone. What you add in `build` takes their light too, and `world.lamps.shineOn(mesh)` gives it to what comes later.

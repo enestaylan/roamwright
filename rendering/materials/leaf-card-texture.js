@@ -12,6 +12,20 @@ import { barkTexture, leafCardTexture } from './plant-textures.js';
 import { addShadowCut } from './shadow-depth.js';
 import { thinSurfaceLight } from './surface-light.js';
 
+/**
+ * A two-sided material for a plant grown in parts. The same material draws the whole plant and its lighter forms.
+ * `foliageMaterial({ light: {}, bark: true })` lets light through the leaves and shows the relief of the wood.
+ * @param {object} [o]
+ * @param {number} [o.roughness=0.88] The surface roughness.
+ * @param {Partial<typeof CROWN_LIGHT>} [o.light] Light through the crown, as in {@link leafCardCutout}. Omit for opaque leaves.
+ * @param {boolean} [o.bark=false] Show the bark where the wood has it.
+ * @param {number} [o.bias=0] How fine the leaves stay with distance, in mip levels.
+ * @returns {THREE.Material} For a mesh or a stand of instances.
+ */
+export function foliageMaterial({ roughness = 0.88, light, bark, bias } = {}) {
+  return leafCardCutout(new THREE.MeshStandardMaterial({ vertexColors: true, roughness, side: THREE.DoubleSide }), light, { bark, bias });
+}
+
 /** The shadow cut (`addShadowCut`) of leaf cards: a material whose `userData.shadowCut` is this casts leaf-shaped shadows. */
 export const LEAF_CARD_SHADOW = 'leafCards';
 

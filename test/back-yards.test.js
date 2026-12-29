@@ -98,6 +98,36 @@ test('a tree stands in its own place, besides those that chance strews', () => {
   assert.ok(places.length > 2 && places.length <= 14);
 });
 
+test('a court can grow a lighter variety without changing the species or the other trees', async () => {
+  const parent = new Group(),
+    growth = { ash: { form: 1, greens: [0x889942], wood: 0xbaba9c } },
+    stand = { parent, camera: new PerspectiveCamera(), groundAt: () => 0, count: 0, kinds: ['ash'], at: [{ x: 1, z: 3 }] },
+    trees = standWorldTrees({ ...stand, growth, canopy: { light: { sun: 0.2 }, bark: true } });
+  assert.equal(await trees.ready, 1);
+  const tree = parent.children.find(mesh => mesh.geometry.attributes.aBark);
+  assert.match(tree.material.customProgramCacheKey(), /:bark/);
+  assert.match(tree.material.customProgramCacheKey(), /"sun":0.2/);
+  const grow = worldJobs()['grown tree'],
+    input = { name: 'ash', seed: 0, ...growth.ash },
+    { near, far } = grow(input);
+  assert.ok(
+    parent.children.some(
+      mesh =>
+        mesh.geometry.attributes.color?.array.length === near.color.length &&
+        mesh.geometry.attributes.color.array.every((v, i) => v === near.color[i]),
+    ),
+  );
+  const normal = grow({ name: 'ash', form: 1, greens: growth.ash.greens });
+  for (const [model, other] of [
+    [near, normal.near],
+    [far, normal.far],
+  ]) {
+    assert.deepEqual(model.position, other.position);
+    assert.notDeepEqual(model.color, other.color);
+  }
+  assert.throws(() => standWorldTrees({ ...stand, growth: { pine: {} } }), /"pine"/);
+});
+
 test('a registered tree and its distant picture grow in one worker job for the whole stand', async () => {
   const asked = [],
     jobs = worldJobs(),

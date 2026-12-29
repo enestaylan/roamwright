@@ -11,14 +11,13 @@
  * @need trees over a land, near and far
  * @module
  */
-import * as THREE from 'three';
 import { partsGeometry } from '../../geometry/plants/foliage.js';
 import { TREE_KINDS } from '../../geometry/plants/tree-kinds.js';
 import { createTrees } from '../../geometry/plants/plant-trees.js';
 import { createNoise } from '../../math/numbers/noise.js';
 import { mulberry32 } from '../../math/numbers/random.js';
 import { sstep } from '../../math/numbers/scalar.js';
-import { leafCardCutout } from '../materials/leaf-card-texture.js';
+import { foliageMaterial } from '../materials/leaf-card-texture.js';
 import { grownTreeKind, standPlaceTrees } from '../plants/place-trees.js';
 
 /** The kinds of trees a world may ask for by name. */
@@ -39,13 +38,15 @@ const TRIES = 30, // for each tree
 
 /**
  * @param {object} options
- * @param {THREE.Object3D} options.parent What the meshes join.
- * @param {THREE.PerspectiveCamera} options.camera
+ * @param {import('three').Object3D} options.parent What the meshes join.
+ * @param {import('three').PerspectiveCamera} options.camera
  * @param {(x: number, z: number) => number} options.groundAt The ground's height, metres.
  * @param {number} [options.size=900] Side of the land they stand on.
  * @param {[number, number]} [options.middle=[0, 0]] Its middle, `[x, z]`: elsewhere for a far shore's own trees.
  * @param {number} [options.count=500] How many trees.
  * @param {string[]} [options.kinds=['broadleaf', 'conifer']] Names of {@link WORLD_TREES}; those beside each other in the list mix most.
+ * @param {Record<string, { form?: number, greens?: number[], wood?: number }>} [options.growth] Form and colours by registered name, as for `growKind`.
+ * @param {Parameters<typeof foliageMaterial>[0]} [options.canopy] Light through the leaves and the bark surface for the whole stand.
  * @param {{ x: number, z: number, size?: number, kind?: string }[]} [options.at=[]] Trees that have their place, besides those: in a yard, at a well; `size` 1 unless given,
  *   `kind` one of `kinds`, left to chance unless given.
  * @param {(x: number, z: number) => boolean} [options.clearAt] Whether a tree may stand there.
@@ -64,6 +65,8 @@ export function standWorldTrees({
   middle: [east, south] = [0, 0],
   count = 500,
   kinds = ['broadleaf', 'conifer'],
+  growth = {},
+  canopy,
   at = [],
   clearAt = () => true,
   seed = 0,
@@ -71,6 +74,9 @@ export function standWorldTrees({
 }) {
   for (const kind of kinds)
     if (!WORLD_TREES.includes(kind)) throw new TypeError(`standWorldTrees: there is no tree "${kind}", only: ${WORLD_TREES.join(', ')}`);
+  for (const kind of Object.keys(growth))
+    if (!Object.hasOwn(TREE_KINDS, kind) || !kinds.includes(kind))
+      throw new TypeError(`standWorldTrees: growth needs a registered tree in kinds, got "${kind}"`);
   const noise = createNoise(seed),
     random = mulberry32(seed * 7 + 11),
     trees = createTrees({ seed }),
@@ -113,13 +119,13 @@ export function standWorldTrees({
         parent,
         camera,
         kinds: kinds.map(kind => {
-          if (Object.hasOwn(TREE_KINDS, kind)) return grownTreeKind(workers, kind, { seed });
+          if (Object.hasOwn(TREE_KINDS, kind)) return grownTreeKind(workers, kind, { seed, ...growth[kind] });
           return () => {
             const { near, far } = trees[kind](0);
             return { near: partsGeometry(near), far: partsGeometry(far) };
           };
         }),
-        material: leafCardCutout(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.88, side: THREE.DoubleSide })),
+        material: foliageMaterial(canopy),
         seed,
         ...(workers?.pooled() && { bakeRow: asked }),
       },
