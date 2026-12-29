@@ -23,9 +23,10 @@ export const MODE_NONE = 0,
   MODE_ALL_IMPOSTOR = 2,
   MODE_MIXED = 3;
 
-/** What a copy's `shadowMask` says: outside of the near shadow map's reach (0), casting into view, or only about the eye, for the passes that look from above. */
-export const CASTS_IN_VIEW = 1,
-  CASTS_AROUND = 2;
+/** In a copy's `shadowMask`: it stands within the near shadow map's reach and its shade may fall into view. 0 is out of that reach. */
+export const CASTS_IN_VIEW = 1;
+/** In a copy's `shadowMask`: within reach, but its shade falls nowhere in view; held for the passes that look from above. */
+export const CASTS_AROUND = 2;
 
 /**
  * A cell: one place's scattered things, as the level of detail is given them. Batching then numbers its far copy and its slots.
