@@ -669,7 +669,7 @@ plantBed(outline, { layers: PLANTINGS.border }); // flowers behind a clipped edg
 plantBed(outline, { layers: [{ names: ['reed', 'rush'], every: 0.4, to: 1.2 }] }); // reeds round a pond's rim
 ```
 
-**Gives back:** One for each layer: its plants, `[x, y, z, size, turn, shade]`, `shade` a linear colour where the layer has a `leaf`. **Shown by:** [istanbul-today/garden.js](../../examples/istanbul-today/garden.js).
+**Gives back:** One for each layer: its plants, `[x, y, z, size, turn, shade]`, `shade` a linear colour where the layer has a `leaf`. **Shown by:** [bilkent/green/planting.js](../../examples/bilkent/green/planting.js), [istanbul-today/garden.js](../../examples/istanbul-today/garden.js).
 
 ## A port in a cleft of a cliff, or the sea cliff a whole town stands on
 
@@ -1165,7 +1165,7 @@ buildFitting(faces, { kind: 'globe', globes: 2, up: 4, x: 0, y: 0, z: 0, ax: 1, 
 buildFitting(faces, { kind: 'pillar', posters: 12, colour: 0x8e3b2e, x: 4, y: 0, z: 0, ax: 1, az: 0, pick: 0.7 });
 ```
 
-**Shown by:** [bilkent/things.js](../../examples/bilkent/things.js).
+**Shown by:** [bilkent/green/things.js](../../examples/bilkent/green/things.js), [bilkent/things.js](../../examples/bilkent/things.js).
 
 ## A swarm of lights that gathers from many places and goes out in one
 

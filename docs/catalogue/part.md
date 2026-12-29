@@ -739,7 +739,7 @@ import { cafeTables } from 'roamwright/geometry/rooms/cafe-tables.js';
 const things = cafeTables({ places: [[2, 1], [4.4, 1.3]], paints: [0xc8452f, 0x3f7f8c], bears: [['teaGlass', 2], ['laptop', 0.5]], seed: 3 });
 ```
 
-**Gives back:** Rows of things. **Shown by:** [bilkent/around/ff-terrace.js](../../examples/bilkent/around/ff-terrace.js).
+**Gives back:** Rows of things. **Shown by:** [bilkent/around/ff-terrace.js](../../examples/bilkent/around/ff-terrace.js), [bilkent/buildings/marmara.js](../../examples/bilkent/buildings/marmara.js).
 
 ## A camera for a film that says none
 
@@ -1664,16 +1664,17 @@ plankLeaf(new GeometryBuilder(), { wide: 1.1, high: 2.1 });
 plankLeaf(new GeometryBuilder(), { split: 0.4, hangs: 0.06 }); // broken in, and off its upper hinge
 ```
 
-## A door mat, an air conditioner's box on a wall, a fire extinguisher with its sign
+## A door mat, an air conditioner's box on a wall, a fire extinguisher with its sign, a cash machine in a wall
 
-`doormat` of `geometry/props/doorside-parts.js`. What lies and hangs by a door and along a corridor of today: a mat, the box of an air conditioner on an outside wall with its pipe, a fire extinguisher under its sign.
+`doormat` of `geometry/props/doorside-parts.js`. What lies and hangs by a door and along a corridor of today: a mat, the box of an air conditioner on an outside wall with its pipe, a fire extinguisher under its sign, a bank's machine let into a wall.
 
 ```js
-import { coolingBox, doormat, extinguisher } from 'roamwright/geometry/props/doorside-parts.js';
+import { cashMachine, coolingBox, doormat, extinguisher } from 'roamwright/geometry/props/doorside-parts.js';
 
 doormat(into, { wide: 1.8, deep: 0.9 });
 coolingBox(into, { pipe: 3 }); // on a wall, its joint under the box
 extinguisher(into, {}); // on a wall, its joint on the floor
+cashMachine(into, { sign: 'BANK', band: 0x0a4f9e }); // in a wall, its joint on the ground before it
 ```
 
 ## A door of today: flush, panelled or glazed, one leaf or two, with its case, handle and closer
@@ -5651,6 +5652,24 @@ export const around = { aprons: court.aprons, things: [{ thing: 'column', y: -0.
 
 **Gives back:** `middles` of the squares and `crossings` of the bands as `[x, z, 0]`, row by row; `size` is the whole's. **Shown by:** [bilkent/buildings/fc.js](../../examples/bilkent/buildings/fc.js).
 
+## A square with rings or arcs in its paving, an oval place, bands that run round a middle
+
+`eyeOutline` of `geometry/ground/ringed-paving.js`. A place laid out from one point, as the squares of new campuses are: in its middle an eye between two arcs, with thin courses that run from corner to corner of it, and round that bands of a paler stone, ring after ring, over whatever ways and lawns lie there. All of it as rows of `areas` (`layGround`). Worker-safe.
+
+```js
+import { eyeOutline, eyeCourses, ringBands } from 'roamwright/geometry/ground/ringed-paving.js';
+
+const eye = { from: [-18, 0], to: [18, 0], left: 8, right: 9 };
+const areas = [
+  { points: hull, surface: 'flags', colour: 0xaaa8a2 }, // the paving all round
+  ...ringBands({ round: eye, every: 3.6, count: 8, width: 0.45, within: hull, colour: 0xdedad0 }),
+  { points: eyeOutline(eye), surface: 'flags', colour: 0xd8c9b2 },
+  ...eyeCourses(eye, { shares: [0.5], width: 0.12, colour: 0x9a8f80 }),
+];
+```
+
+**Gives back:** `[x, z]` points, the last joined to the first. **Shown by:** [bilkent/green/ground.js](../../examples/bilkent/green/ground.js).
+
 ## A square, a court or a walk on a slope, paved from steps to steps in level terraces
 
 `steppedPaving` of `geometry/ground/stepped-paving.js`. The height of a broad paving with steps in it: it meets what lies round it, both ends of every flight and the sill of every door, and runs smoothly from one to the other, without the bumps of the land under it. Worker-safe.
@@ -9291,7 +9310,7 @@ const stays = [
 const seats = seatsOf(stays, { taken: 0.6, seed: 5 }); // or, of the same places, who is there all day, for `createOpenWalkers`
 ```
 
-**Shown by:** [bilkent/life/entrances.js](../../examples/bilkent/life/entrances.js), [bilkent/life/outdoors.js](../../examples/bilkent/life/outdoors.js).
+**Shown by:** [bilkent/green/life.js](../../examples/bilkent/green/life.js), [bilkent/life/entrances.js](../../examples/bilkent/life/entrances.js).
 
 ## Plain painted things, or far stand-ins, with no texture
 
@@ -10252,7 +10271,7 @@ buildTableSet(faces, { x: 6, y: 0, z: 0, size: 0.55, height: 0.46, seats: 3, cha
 const seats = tableSeats({ x: 0, y: 0, z: 0 }); // [{ x, y, z, yaw }, ...]
 ```
 
-**Gives back:** One a chair. At a low stool one sits as on a step (`role: 'ground'`), the feet `perch` metres lower than the stool. **Shown by:** [istanbul-today/quay.js](../../examples/istanbul-today/quay.js), [istanbul-today/square.js](../../examples/istanbul-today/square.js).
+**Gives back:** One a chair. At a low stool one sits as on a step (`role: 'ground'`), the feet `perch` metres lower than the stool. **Shown by:** [bilkent/green/life.js](../../examples/bilkent/green/life.js), [istanbul-today/quay.js](../../examples/istanbul-today/quay.js).
 
 ## Tall grass that does not hide a film's people
 
@@ -11301,6 +11320,27 @@ site.sand = 0.6; // the place the land is working out is sixty hundredths loose 
 ```
 
 **Gives back:** The record, a bare level plain with no water near it.
+
+## The roof of a canteen, a hall or a terminal: sheet metal in one low fold with deep eaves
+
+`buildFoldedRoof` of `geometry/premises/folded-roof.js`. A broad roof of sheet metal over a large house of today, folded once along a ridge: standing seams that run down from it, an eave far out over the walls with boards under it, the walls drawn up to it at its ends, holes where the rooms below have their roof lights, dormers of dark glass that lean out of it and boxes for the air. A plan has it by `roof: { kind: 'folded', ... }`. Worker-safe.
+
+```js
+import { CityFaces } from 'roamwright/geometry/builder/city-surface.js';
+import { buildFoldedRoof } from 'roamwright/geometry/premises/folded-roof.js';
+
+const faces = new CityFaces();
+buildFoldedRoof(faces, {
+  outline: [[0, 0], [0, 30], [18, 30], [18, 0]],
+  y: 7,
+  ridge: [[9, 0], [9, 30]],
+  eave: [1.5, 0.8, 1.2, 0.8], // one for each side of the outline
+  dormers: [{ at: [4, 8], wide: 3.4, deep: 1.8, high: 1.1 }],
+  boxes: [{ at: [13, 24], wide: 2.4, deep: 1.4, high: 1.9 }],
+});
+```
+
+**Gives back:** How high the sheet lies at a place, for whatever else stands on it.
 
 ## The ropes a ship, a boat or a balloon is tied up by, which follow it as it rides
 
