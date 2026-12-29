@@ -1045,7 +1045,7 @@ await overFrames(paintHouses(houses));
 atOnce(paintHouses(houses)); // the same work, for a test or a build
 ```
 
-**Gives back:** What it returns.
+**Gives back:** What it returns. **Shown by:** [istanbul-1580/world.js](../../examples/istanbul-1580/world.js).
 
 ## One skinned body from two, or what of it goes with a bone
 
@@ -1088,6 +1088,19 @@ const { uniforms, packedShadowGLSL } = createCloudField(),
   grain = new DataTexture(new Uint8Array(4), 1, 1),
   ground = createCountryGroundMaterial({ grain, clouds: { uniforms, shadeGLSL: packedShadowGLSL } });
 ```
+
+## People and a visitor who walk out on a jetty or a deck
+
+`floorsOver` of `geometry/ground/floors-over.js`. Level floors over a ground: a landing stage, a deck on posts, the planks of a bridge. Whoever asks how high the ground is gets the floor where there is one, so that people, beasts and the visitor walk out on it. `createWorldLand` takes them as its `floors`.
+
+```js
+import { floorsOver } from 'roamwright/geometry/ground/floors-over.js';
+
+const groundAt = floorsOver((x, z) => -0.1 * z, [{ x: 0, z: 4, y: 1.2, turn: 0, wide: 3, long: 16 }]);
+groundAt(1, 12); // 1.2, on the planks
+```
+
+**Gives back:** The higher of the ground and what floor lies there. **Shown by:** [istanbul-1580/quay.js](../../examples/istanbul-1580/quay.js).
 
 ## Put a printed map's coast, roads and mountains into a land's metres
 
@@ -1299,7 +1312,7 @@ domedHall(houses.site(kit), { wide: 9 });
 since().length; // a list of corners for each stuff the hall is made of
 ```
 
-**Gives back:** Asked later, a copy of the corners put in since, three numbers each and three to a face, for each stuff that has any: what `bakeSolidShell` (motion/solids/solid-shell.js) takes. Faces that share their corners (`triangles` of a builder) are left out. **Shown by:** [istanbul-1580/town.js](../../examples/istanbul-1580/town.js).
+**Gives back:** Asked later, a copy of the corners put in since, three numbers each and three to a face, for each stuff that has any: what `bakeSolidShell` (motion/solids/solid-shell.js) takes. Faces that share their corners (`triangles` of a builder) are left out.
 
 ## The grain and the marks of skin, one image for everybody
 

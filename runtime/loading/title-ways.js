@@ -42,6 +42,7 @@ function checkWays(ways) {
  * @param {() => void} [options.onChoose] Called in the visitor's own click, which is when a page may begin sound or fill the screen.
  * @param {(way: object) => void} [options.onEnter] Called when the world stands, as the title begins to fade.
  * @param {(error: Error, way: object) => string | void} [options.onFail] Called when a way failed; a text it gives is what the visitor reads.
+ * @param {boolean} [options.keepsSearch=false] Whether the title's search stays to be pressed while a way is gone.
  * @param {number} [options.fadeMs=900] How long after it begins to fade it is taken away, milliseconds; `--tt-fade` says how long the fade takes.
  * @param {object} [options.loading] The world's own bar, by `createLoadingBar`; unless given, the title takes the one in its markup or makes
  *   one in its column. For ways that `go`, its `hide` and `fail` are enough.
@@ -57,6 +58,7 @@ export function createTitleWays({
   onChoose = () => {},
   onEnter = () => {},
   onFail = () => {},
+  keepsSearch = false,
   fadeMs = 900,
   loading = null,
   doc = element.ownerDocument,
@@ -121,11 +123,17 @@ export function createTitleWays({
   function offerAgain() {
     isChosen = false;
     doors.hidden = false;
+    for (const [button, way] of wayOf) button.hidden = !way;
+  }
+  // No way is offered while one is gone; the search is, where the title keeps it.
+  function shut() {
+    if (keepsSearch && doors.querySelector('.tt-search')) for (const button of wayOf.keys()) button.hidden = true;
+    else doors.hidden = true;
   }
   async function enter(way, to) {
     if (isChosen) return false; // once: Enter still presses a button that was clicked
     isChosen = true;
-    doors.hidden = true;
+    shut();
     onChoose();
     try {
       const answer = way.steps ? await loading.run(way.steps) : await way.go(loading, to);

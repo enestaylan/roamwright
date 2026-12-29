@@ -79,6 +79,8 @@ export function sendAheadForPeople(workers, { crowds = {}, createCrowds, kinds }
  *   of the world's own. It is told all that `createCrowdSystem` is, and `workers`.
  * @param {(given: { groundAt: (x: number, z: number) => number, spaces: object, seed: number, clearAt?: Function }) => { figures: object[], middle: { x: number, z: number }, reach: number, seen?: number, update: (dt: number, hour: number) => void }[]} [options.movers]
  *   Gives people who go by their own hours, moved by whoever made them and drawn to `seen` metres past where they are: `createPlacePeople` (motion/towns/place-people.js).
+ * @param {(own: { people: object[], crowds: object }) => void} [options.bring] Brings in who else is drawn with them, beasts for one (`bringHerds`), before the crowds
+ *   are raised: who comes later is not drawn.
  * @param {(given: { groundAt: (x: number, z: number) => number, seed: number }) => { kind: string, places: object[], size?: number, coat?: number }[]} [options.beasts] Gives the
  *   cats and dogs of the place, each with places of its own (`restingBeast`, motion/herds/crowd-beasts.js): asleep on a lawn, on a wall, or going from one to the next. A worker of the world's
  *   own that does `'herd poses'` (`herdWork`, rendering/animals/animal-herd-cast.js) makes them; else the page does.
@@ -110,6 +112,7 @@ export function standWorldPeople({
   crowds: more = {},
   flyer = () => null,
   createCrowds = createCrowdSystem,
+  bring,
 }) {
   const doors = homes.map(({ x, z, d, rot }) => ({
       x: x + (Math.sin(rot) * d) / 2,
@@ -212,6 +215,7 @@ export function standWorldPeople({
       own = worn.filter(({ lod }) => lod).length;
     return { all: worn.length ? own / worn.length : 1, inSight: crowds.inSight?.() ?? 1 };
   }
+  bring?.({ people: everybody(), crowds });
   return {
     raised,
     people: everybody(),

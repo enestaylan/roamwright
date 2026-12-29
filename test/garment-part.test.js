@@ -5,6 +5,7 @@ import { test } from 'node:test';
 import { Matrix4, Vector3 } from 'three';
 import { assemble } from '../geometry/builder/assemble.js';
 import { GeometryBuilder } from '../index.js';
+import { hullOf, reachOut } from '../math/plane/taut-line.js';
 import {
   ARM_L,
   ARM_R,
@@ -53,6 +54,55 @@ test('it hangs as low, and is as large and as broad, as it is told', () => {
   const broad = told => span(built(garment, { ...FAR, sleeve: 0, ...told }).at, 0)[1];
   assert.ok(broad({ build: 1.4 }) > broad({}) + 0.03);
   assert.ok(broad({ belly: 0.15 }) > broad({}) + 0.02);
+});
+
+test('a sash lies as close as the cloth under it is girt, and is wound in turns whose end hangs', () => {
+  const RED = 0xff0000,
+    sashOver = (belted, told) => {
+      const { at, into } = built(clothes, {
+          ...{ wears: [{ cut: 'robe', colour: 0x00ff00, belted }, { cut: 'sash', colour: RED, ...told }], detail: 0 }, // prettier-ignore
+        }),
+        sash = [];
+      for (let i = 0; i < at.length; i += 3) if (into.c[i] > 0.1 && into.c[i + 1] < 0.01) sash.push(at[i], at[i + 1], at[i + 2]);
+      return sash;
+    },
+    [close, loose, tucked] = [sashOver(0.1), sashOver(true), sashOver(0.1, { end: 0 })],
+    upper = sash =>
+      span(
+        sash.filter((_, i) => sash[i - (i % 3) + 1] > 1.06),
+        0,
+      )[1];
+  assert.ok(upper(close) < upper(loose) - 0.008, `${upper(close)} m to the side over the waist, and ${upper(loose)}`);
+  assert.ok(span(close, 1)[0] < span(tucked, 1)[0] - 0.08, 'its end hangs');
+  const [low, high] = span(tucked, 1);
+  assert.ok(high - low > 0.09 && high - low < 0.15, `${high - low} m broad`);
+});
+
+test('a coat clears the turns of the sash at both hips', () => {
+  const { at, into } = built(clothes, {
+    detail: 0,
+    lined: false,
+    belly: 0.05,
+    wears: [
+      { cut: 'robe', colour: 0x00ff00, belted: 0.1 },
+      { cut: 'sash', colour: 0xff0000, wide: 0.1, end: 0 },
+      { cut: 'coat', colour: 0x0000ff, sleeve: 0, hem: 0.13 },
+    ],
+  });
+  const sash = [],
+    sides = new Set();
+  for (let i = 0; i < at.length; i += 3) if (into.c[i] > 0.1) sash.push([at[i], at[i + 2]]);
+  const rim = hullOf(sash);
+  assert.ok(rim.length > 8);
+  for (let i = 0; i < at.length; i += 3) {
+    const x = at[i],
+      z = at[i + 2];
+    if (into.c[i + 2] < 0.1 || Math.abs(at[i + 1] - 1.04) > 0.05 || Math.abs(x) < Math.abs(z)) continue;
+    const r = Math.hypot(x, z);
+    assert.ok(r >= reachOut(rim, [0, 0], [x / r, z / r]), `coat inside the sash at ${x}, ${z}`);
+    sides.add(Math.sign(x));
+  }
+  assert.equal(sides.size, 2);
 });
 
 test('one looks into it at the neck and sees its inner side, and with a body in it there is none', () => {
