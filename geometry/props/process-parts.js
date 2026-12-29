@@ -259,20 +259,20 @@ export const bottleBands = definePart(
     within(into, 'iron', own, builder => {
       const { casing } = metalBench(builder, own, strap);
       for (const y of [high * 0.29, high * 0.71]) {
-        const r = (fits?.radiusAt?.(y) ?? radius) + 0.004;
+        const bandRadius = (fits?.radiusAt?.(y) ?? radius) + 0.004;
         turnedAt(
           builder,
           [0, y, 0],
           [
-            [r - 0.006, -0.017],
-            [r, -0.016],
-            [r, 0.016],
-            [r - 0.006, 0.017],
+            [bandRadius - 0.006, -0.017],
+            [bandRadius, -0.016],
+            [bandRadius, 0.016],
+            [bandRadius - 0.006, 0.017],
           ],
-          { sides: sidesFor(r, detail) },
+          { sides: sidesFor(bandRadius, detail) },
           C(strap),
         );
-        casing([-r, y - 0.022, back], [r, y + 0.022, -r + 0.009]);
+        casing([-bandRadius, y - 0.022, back], [bandRadius, y + 0.022, -bandRadius + 0.009]);
       }
     });
     return { back: standAt(own, [0, high / 2, back]) };
