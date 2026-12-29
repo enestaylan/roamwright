@@ -61,7 +61,13 @@ export const clubBays = () =>
       (isDouble ? [-1, 1] : [1]).map(side => {
         const out = isDouble ? side * 2.6 : 0,
           [x, z] = [ax + ux * at - uz * out, az + uz * at + ux * out];
-        return { x, z, yaw: Math.atan2(uz * side, -ux * side), way: [-uz * side, ux * side], taken: 0.72 };
+        return {
+          x,
+          z,
+          yaw: Math.atan2(uz * side, -ux * side),
+          way: [-uz * side, ux * side],
+          taken: 0.24 + 0.24 * chance(Math.floor(at / 8), ax, 5),
+        };
       }),
     );
   });
