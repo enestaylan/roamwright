@@ -20,6 +20,7 @@ import { furnishRoom } from '../geometry/rooms/room-uses.js';
 import { COURTS, courtLines, courtPlan } from '../geometry/props/court-lines.js';
 import { rowedCarpet, speakingSteps, wallNiche } from '../geometry/props/devotion-parts.js';
 import { brimBasin, drumSeat } from '../geometry/props/court-parts.js';
+import { planFront } from '../geometry/premises/front-plan.js';
 import { coolingBox, doormat, extinguisher } from '../geometry/props/doorside-parts.js';
 import { displayScreen, framedPicture, plinth, spotRail, vitrine } from '../geometry/props/exhibit-parts.js';
 import { GOODS, displayShelves, shelfGoods } from '../geometry/props/goods-shelves.js';
@@ -361,4 +362,14 @@ test('the stones of a court: a round seat, and water level with its rim', () => 
     assert.ok(near(high[1], tall, 0.01) && near(high[0] - low[0], wide, 0.01) && near(high[2] - low[2], deep, 0.01));
     assert.ok(at(joints.water).y < tall && at(joints.water).y > tall - 0.03);
   }
+});
+
+test('a window over two storeys may not end above its wall', () => {
+  const plan = head => () =>
+    planFront(
+      { windows: { every: 4, width: 0.4, sill: 0.7, head, span: 2 }, storeys: [undefined, null] },
+      { length: 12, levels: [0, 4.2, 8] },
+    );
+  assert.throws(plan(7), /over its wall/);
+  for (const { v1 } of plan(2.9)()) assert.ok(Math.abs(v1 - 7.1) < 1e-9);
 });

@@ -77,10 +77,12 @@ const walls = /* glsl */ `
     float row = floor(q.y / 0.6); vec2 size = vec2(1.36, 0.6), c = vec2(q.x / 1.36 + cityHash(vec2(row, seed)), q.y / 0.6), id = floor(c);
     float joint = cityJoints(fract(c), size, 0.004, pixel), lot = cityHash(id + seed), far = smoothstep(0.03, 0.16, pixel);
     float beds = mix(texture2D(uDetail, vec2(q.x * 0.11 + lot * 7.0, q.y * 1.9 + lot * 3.1 + 0.05 * mid.r)).r, 0.5, far);
-    float holes = grey < 1.0 ? smoothstep(0.58, 0.8, texture2D(uDetail, vec2(q.x * 3.1 + lot * 5.0, q.y * 7.1)).b * 0.72 + beds * 0.3) * (1.0 - grey) : 0.0;
+    // where a bed is loose the holes lie close together, long and thin; elsewhere there are none
+    float loose = smoothstep(0.5, 0.66, beds * 0.6 + broad.g * 0.25 + 0.15 * fract(lot * 5.0)) * (1.0 - smoothstep(0.008, 0.03, pixel));
+    float holes = loose > 0.0 ? smoothstep(0.65, 0.8, texture2D(uDetail, vec2(q.x * 0.83 + lot * 5.0, q.y * 9.7 + lot * 2.3 + 0.12 * mid.g)).r * 0.7 + fine.g * 0.3) * loose : 0.0;
     tone *= mix(0.84 + 0.3 * lot, 0.98, 0.6 * far) * (0.8 + 0.4 * beds) * (0.92 + 0.16 * mid.r) * (0.95 + 0.1 * fine.g);
-    tone *= mix(vec3(1.05, 1.0, 0.9), vec3(0.96, 0.99, 1.03), smoothstep(0.35, 0.65, beds * 0.6 + fract(lot * 9.0) * 0.4)) * (1.0 - 0.5 * joint) * (1.0 - 0.2 * holes);
-    relief = (1.0 - joint) * (1.0 - 0.5 * holes) * (0.8 + 0.2 * beds); cityRough = 0.8; cityStands = 0.006;
+    tone *= mix(vec3(1.05, 1.0, 0.9), vec3(0.96, 0.99, 1.03), smoothstep(0.35, 0.65, beds * 0.6 + fract(lot * 9.0) * 0.4)) * (1.0 - 0.5 * joint) * (1.0 - 0.34 * holes);
+    relief = (1.0 - joint) * (1.0 - 0.6 * holes) * (0.8 + 0.2 * beds); cityRough = 0.8; cityStands = 0.006;
   } else if (${is('rubble')}) {
     // broken stones laid as they fit: rows that wander, each stone its own length and shade, their corners worn round, lime between them
     // and in patches of a few metres what was mended in another age: with small stuff, or with great squared blocks, greyer or redder than the rest
@@ -226,10 +228,10 @@ const grounds = /* glsl */ `
     vec2 size = seed > 3.5 ? vec2(1.52) : seed > 2.5 ? vec2(0.3) : seed > 1.5 ? vec2(0.9, 0.6) : vec2(0.6, 0.45), g = q.yx, c = g / size; c.x += seed > 2.5 ? 0.0 : 0.5 * mod(floor(c.y), 2.0);
     vec2 id = floor(c); float joint = cityJoints(fract(c), size, 0.0045, pixel), h = cityHash(id), far = smoothstep(0.3, 1.0, pixel / size.y);
     tone *= mix(0.84 + 0.26 * h, 0.97, far) * mix(1.0, 0.9 + 0.2 * cityHash(floor(vL.xz / vec2(9.0, 7.0)) + 21.0), far) * (0.8 + 0.36 * broad.r) * (0.88 + 0.22 * mid.r) * (0.93 + 0.14 * fine.g) * (1.0 - 0.55 * joint);
-    // a slab laid new, another cracked through, and what people have trodden into them
-    tone *= 1.0 + 0.16 * step(0.965, h) * (1.0 - far); tone *= 1.0 - 0.5 * step(0.9, h) * smoothstep(0.84, 0.94, mid.a) * (1.0 - far);
+    // a slab laid new, another cracked through, and what people have trodden into them: none of it where the paving is young
+    float old = smoothstep(0.08, 0.28, wear); tone *= 1.0 + 0.16 * old * step(0.965, h) * (1.0 - far); tone *= 1.0 - 0.5 * old * step(0.9, h) * smoothstep(0.84, 0.94, mid.a) * (1.0 - far);
     vec2 spot = vL.xz * 2.3; float gum = cityHash(floor(spot) + 3.0); vec2 at = fract(spot) - 0.3 - 0.4 * vec2(gum, fract(gum * 9.0));
-    tone *= 1.0 - 0.38 * step(0.7, gum) * (1.0 - smoothstep(0.03, 0.05 + pixel * 2.0, length(at)));
+    tone *= 1.0 - 0.38 * old * step(0.7, gum) * (1.0 - smoothstep(0.03, 0.05 + pixel * 2.0, length(at)));
     tone *= 1.0 - 0.1 * smoothstep(0.55, 0.8, broad.b) * smoothstep(0.4, 0.7, mid.r);
     relief = (1.0 - joint) * (0.9 + 0.1 * fine.g); cityRough = 0.85; cityStands = 0.006;
   } else if (${is('precast')}) {

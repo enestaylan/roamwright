@@ -11,15 +11,15 @@ const STONE = { surface: 'travertine', colour: 0xd8ccb4, wear: 0.3 },
   BRONZE = 0x9a7f60,
   TIMBER = 0xa87442,
   PALE = 0xc6c7bf, // weathered metal of the roofs round the court
-  BLACK = 0x2b2d2f,
+  BLACK = 0x34363a,
   GRANITE = { surface: 'granite', colour: BLACK, wear: 0.15 },
-  PAVING = { surface: 'flags', colour: 0xa3a29c, wear: 0.3, stripes: { surface: 'flags', colour: 0x3c3e40, wide: [4.6, 0.5], along: 'x' } },
+  PAVING = { surface: 'flags', colour: 0xa3a29c, wear: 0.08, stripes: { surface: 'flags', colour: 0x3c3e40, wide: [4.6, 0.5], along: 'x' } },
   // the court's: pebbles along both walks, black granite on both sides of the way to the door and slantwise across
   COURT_FLOOR = {
     ...PAVING,
     inlays: [
-      ...[-1, 1].map(side => ({ line: [[-9.65 * side, -48.25], [9.65 * side, -28.95]], wide: 0.42, ...GRANITE })), // prettier-ignore
-      ...[-3.1, 3.1].map(x => ({ line: [[x, -48.25], [x, -28.95]], wide: 0.42, ...GRANITE })), // prettier-ignore
+      ...[-1, 1].map(side => ({ line: [[-9.65 * side, -48.25], [9.65 * side, -28.95]], wide: 0.32, ...GRANITE })), // prettier-ignore
+      ...[-3.1, 3.1].map(x => ({ line: [[x, -48.25], [x, -28.95]], wide: 0.32, ...GRANITE })), // prettier-ignore
       ...[-9.95, 9.95].map(x => ({ line: [[x, -47.9], [x, -29.3]], wide: 0.7, surface: 'gravel', colour: 0xcfc9ba, wear: 0.1 })), // prettier-ignore
     ],
   },
@@ -54,7 +54,7 @@ const slots = (...at) => ({
   width: 0.42,
   group: 1,
   sill: 0.7,
-  head: 7,
+  head: 2.9,
   span: 2,
   sunk: 0.42,
   panes: [1, 1],
@@ -155,19 +155,19 @@ export default {
           name: 'garden',
           outline: [[14.05, -4.45], [26.9, -18.05], wing(0, 0), wing(0, WING), wing(5.15, WING), [14.05, -30.35]], // prettier-ignore
           sky: true,
-          floor: { surface: 'flags', colour: 0xa19d92, wear: 0.4 },
+          floor: { surface: 'flags', colour: 0xa19d92, wear: 0.12 },
         },
         {
           name: 'bier court',
           outline: [[14.05, -49.45], [14.05, -30.35], wing(5.15, WING), wing(14.96, WING), [14.7, -50.06]], // prettier-ignore
           sky: true,
-          floor: { surface: 'flags', colour: 0x9b9a95, wear: 0.35 },
+          floor: { surface: 'flags', colour: 0x9b9a95, wear: 0.1 },
         },
         {
           name: 'ablutions',
           things: inside.ablutions(wing),
           outline: [wing(0, WING), wing(0, 0), wing(13, 0), wing(13, WING)], // prettier-ignore
-          floor: { surface: 'flags', colour: 0x8f8f8b, wear: 0.2 },
+          floor: { surface: 'flags', colour: 0x8f8f8b, wear: 0.05 },
           rooflights: {
             at: Array.from({ length: 7 }, (_, i) => [...wing(1.4 + 1.7 * i, 3.95), 1.05]),
             round: true,
@@ -189,7 +189,7 @@ export default {
           name: 'outlook',
           outline: [[14.7, -50.06], wing(14.96, WING), OUTER, [18.85, -52.2], [18.85, -53.95]], // prettier-ignore
           sides: { 'bier court': 'open' },
-          floor: { surface: 'flags', colour: 0x9b9a95, wear: 0.35 },
+          floor: { surface: 'flags', colour: 0x9b9a95, wear: 0.1 },
           ceiling: CONCRETE,
           doors: [
             { at: [28.2, -43.4], wide: 3.2, high: 3.2, kind: 'open', name: 'outlook 1' },
@@ -381,8 +381,8 @@ export const around = {
     })),
   ),
   aprons: [
-    { outline: [[-24, -52], [-24, -26], [-14.05, -26], [-14.05, -52]], y: 0, surface: 'flags', colour: 0xa19d92 }, // prettier-ignore
-    { outline: [[-14.05, -84], [-14.05, -69.85], [14.05, -69.85], [14.05, -84]], y: 0, surface: 'flags', colour: 0xa19d92 }, // prettier-ignore
+    { outline: [[-24, -52], [-24, -26], [-14.05, -26], [-14.05, -52]], y: 0, surface: 'flags', colour: 0xa19d92, wear: 0.15 }, // prettier-ignore
+    { outline: [[-14.05, -84], [-14.05, -69.85], [14.05, -69.85], [14.05, -84]], y: 0, surface: 'flags', colour: 0xa19d92, wear: 0.15 }, // prettier-ignore
   ],
   things: [
     { thing: 'starRoundel', wide: 1.35, points: 12, skip: 5, of: 'iron', color: 0xb8923e, figure: 0x5c431c, y: 2.35, places: both([[2.75, COURT.south - 0.02, Math.PI]]) }, // prettier-ignore

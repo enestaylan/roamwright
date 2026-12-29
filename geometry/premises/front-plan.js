@@ -23,7 +23,7 @@
  * @property {number} [group=1] How many stand together.
  * @property {number} [gap=0.3] Metres between two of a group.
  * @property {number} [sill=0.9] Over the floor. @property {number} [head=2.4] Its top over the floor.
- * @property {number} [span=1] Over how many storeys one window goes.
+ * @property {number} [span=1] Over how many storeys one window goes; `head` then counts from the floor of the last of them.
  * @property {boolean} [band=false] One long window from margin to margin, parted by thin posts every `every` metres.
  * @property {number} [sunk=0.18] How deep the pane lies in the wall.
  * @property {number[]} [panes=[2, 1]] Panes across and up.
@@ -99,6 +99,10 @@ export function planFront(front, { length, levels, lowest = 0, doors = [], isOpe
       foot = levels[storey] + sill,
       top = levels[Math.min(levels.length - 2, storey + span - 1)] + head;
     if (room < Math.min(width, 0.5)) continue;
+    if (top > levels.at(-1))
+      throw new RangeError(
+        `front: a window of storey ${storey} ends ${(top - levels.at(-1)).toFixed(2)} m over its wall; \`head\` counts from the floor of the last storey it spans`,
+      );
     const add = (u0, u1) => {
       if (u1 - u0 < 0.25 || taken(u0, u1, foot, top) || !isOpen((u0 + u1) / 2, storey)) return;
       holes.push({ ...windows, kind: 'window', u0, u1, v0: foot, v1: top, storey });
