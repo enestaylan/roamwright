@@ -166,6 +166,10 @@ Level 4 of 6; made of: [Wholes](whole.md); goes into: [A world](world.md). [All 
 
 `createCourtGame` of `motion/towns/court-game.js`: [its smallest example](motion-towns.md#a-game-of-basketball-a-training-or-a-match-that-goes-on-while-one-looks-on).
 
+## A garden wall whose plaster has fallen off in places
+
+`gardenBoundary` of `geometry/plants/garden-boundary.js`: [its smallest example](geometry-plants.md#a-garden-wall-whose-plaster-has-fallen-off-in-places).
+
 ## A garden's borders, reeds by a pond and pots on a sill, each plant by its name
 
 `createPlantBeds` of `rendering/plants/plant-beds.js`: [its smallest example](rendering-plants.md#a-gardens-borders-reeds-by-a-pond-and-pots-on-a-sill-each-plant-by-its-name).
@@ -173,6 +177,10 @@ Level 4 of 6; made of: [Wholes](whole.md); goes into: [A world](world.md). [All 
 ## A gate, a row of columns or another piece of building inside a room
 
 `raiseInRoom` of `geometry/towns/room-houses.js`: [its smallest example](geometry-towns-m-r.md#a-gate-a-row-of-columns-or-another-piece-of-building-inside-a-room).
+
+## A graveyard: a tomb with a dome, a skeleton in an open grave
+
+`createTombProps` of `geometry/props/prop-tombs.js`: [its smallest example](geometry-props-m-r.md#a-graveyard-a-tomb-with-a-dome-a-skeleton-in-an-open-grave).
 
 ## A guard, a gardener, a cleaner, cooks and whoever serves, at their work
 
@@ -337,6 +345,10 @@ Level 4 of 6; made of: [Wholes](whole.md); goes into: [A world](world.md). [All 
 ## A real face on whoever of a crowd stands near
 
 `createCrowdHeads` of `rendering/people/crowd-heads.js`: [its smallest example](rendering-people.md#a-real-face-on-whoever-of-a-crowd-stands-near).
+
+## A real old town of stone and tiled houses, from its map
+
+`createOldHouses` of `geometry/maps/map-old-houses.js`: [its smallest example](geometry-maps.md#a-real-old-town-of-stone-and-tiled-houses-from-its-map).
 
 ## A real place from its map: heights, shores, streets, house plans
 
@@ -818,6 +830,10 @@ Level 4 of 6; made of: [Wholes](whole.md); goes into: [A world](world.md). [All 
 
 `layRoads` of `rendering/land/road-ribbons.js`: [its smallest example](rendering-land.md#earth-roads-and-foot-trails-that-follow-the-ground-from-place-to-place).
 
+## Every building of a real town's map with its height, its front and the blocks it is made of
+
+`planMapBuildings` of `geometry/maps/map-buildings.js`: [its smallest example](geometry-maps.md#every-building-of-a-real-towns-map-with-its-height-its-front-and-the-blocks-it-is-made-of).
+
 ## Everything that stands about a camp, a market, a quay, a farm or a road, from one call
 
 `createProps` of `geometry/props/props.js`: [its smallest example](geometry-props-m-r.md#everything-that-stands-about-a-camp-a-market-a-quay-a-farm-or-a-road-from-one-call).
@@ -1094,6 +1110,10 @@ Level 4 of 6; made of: [Wholes](whole.md); goes into: [A world](world.md). [All 
 
 `markSolid` of `rendering/towns/standing-solids.js`: [its smallest example](rendering-towns.md#rocks-and-buildings-that-nobody-flies-into-for-as-long-as-their-space-stands).
 
+## Rooms, corridors and stairs one can walk through, told as boxes
+
+`createCellPlan` of `geometry/rooms/room-cells.js`: [its smallest example](geometry-rooms.md#rooms-corridors-and-stairs-one-can-walk-through-told-as-boxes).
+
 ## Rowers and passengers in the small boats of a harbour
 
 `boatCrew` of `rendering/people/boat-crew.js`: [its smallest example](rendering-people.md#rowers-and-passengers-in-the-small-boats-of-a-harbour).
@@ -1188,7 +1208,7 @@ Level 4 of 6; made of: [Wholes](whole.md); goes into: [A world](world.md). [All 
 
 ## The bodies of my people and beasts made on a worker, not in a frame
 
-`crowdJobs` of `geometry/people/crowd-jobs.js`: [its smallest example](geometry-people.md#the-bodies-of-my-people-and-beasts-made-on-a-worker-not-in-a-frame).
+`crowdJobs` of `geometry/people/crowd-jobs.js`: [its smallest example](geometry-people-a-f.md#the-bodies-of-my-people-and-beasts-made-on-a-worker-not-in-a-frame).
 
 ## The city beyond a quarter: a skyline of towers on a grid, with the known ones in their places
 
@@ -1348,7 +1368,7 @@ Level 4 of 6; made of: [Wholes](whole.md); goes into: [A world](world.md). [All 
 
 ## The same face for somebody in all their clothes and years, and faces for everybody else
 
-`giveKnownPeople` of `geometry/people/known-people.js`: [its smallest example](geometry-people.md#the-same-face-for-somebody-in-all-their-clothes-and-years-and-faces-for-everybody-else).
+`giveKnownPeople` of `geometry/people/known-people.js`: [its smallest example](geometry-people-g-l.md#the-same-face-for-somebody-in-all-their-clothes-and-years-and-faces-for-everybody-else).
 
 ## The small rooms down both sides of a hallway, one behind each door
 
@@ -1425,6 +1445,10 @@ Level 4 of 6; made of: [Wholes](whole.md); goes into: [A world](world.md). [All 
 ## Townspeople who live in their houses and go about by the hour, a market, a fountain, a call to prayer
 
 `quarterDay` of `motion/towns/quarter-day.js`: [its smallest example](motion-towns.md#townspeople-who-live-in-their-houses-and-go-about-by-the-hour-a-market-a-fountain-a-call-to-prayer).
+
+## Trees on the open ground of a map that knows only houses and streets
+
+`mapTrees` of `geometry/maps/map-woods.js`: [its smallest example](geometry-maps.md#trees-on-the-open-ground-of-a-map-that-knows-only-houses-and-streets).
 
 ## Trees over a land, near and far
 

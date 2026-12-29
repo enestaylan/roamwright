@@ -8,7 +8,12 @@
  * `aCut` holds four bytes: what is sewn (`SEWN`, added up), which part of the garment it is (`PART`), the width of a rib or a hem in
  * millimetres, and the lowest place of what is fastened before, in centimetres.
  *
+ * ```js
+ * const { buttoned, zipped } = SEWN;
+ * ```
+ *
  * @level part
+ * @need seams, hems, zips and buttons on clothes
  * @module
  */
 import { armShare, downArm } from './body-build.js';

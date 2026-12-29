@@ -102,6 +102,18 @@ other.length; // 2: bands 0.3 m broad that run along x, each after 0.9 m of the 
 
 **Gives back:** Convex parts again.
 
+## A floor, a flat roof or a balcony of any outline, with a railing along its edge
+
+`joinRails` of `geometry/premises/level-faces.js` ([Parts](part.md)). Level things of any outline: a piece of floor or roof seen from above or below, a block with its sides, and the rail along an edge. Worker-safe.
+
+```js
+import { joinRails } from 'roamwright/geometry/premises/level-faces.js';
+
+const rails = joinRails([{ from: [0, 0], to: [4, 0], y: 3 }, { from: [4, 0], to: [4, 3], y: 3 }]);
+```
+
+**Gives back:** `line`, `y`.
+
 ## A house among others of which only the entrance hall is worth walking into
 
 `hallOnlyPlan` of `geometry/premises/hall-only-plan.js` ([Parts](part.md)). The plan of a house whose entrance hall is all one may walk into: its other rooms are there behind their windows, and the doors to them are shut. Worker-safe.
@@ -734,10 +746,6 @@ walkedLines(building, hall, buildCell(building, building.cells[0]).floors.get(ha
 ```
 
 **Gives back:** In the plan's frame: `points` half a metre apart, how many go there against the busiest (`share`), and how broad the way is.
-
-## Public, without an example yet
-
-- `geometry/premises/level-faces.js`: Level things of any outline: a piece of floor or roof seen from above or below, a block with its sides, and the rail along an edge.
 
 ## Inner parts that several share
 

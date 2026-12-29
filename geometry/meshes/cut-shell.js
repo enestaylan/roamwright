@@ -10,6 +10,7 @@
  * ```
  *
  * @level matter
+ * @need a car's or a machine's body of smooth sheet metal, with doors and windows cut into it
  * @module
  */
 

@@ -22,6 +22,10 @@ Level 1 of 6; goes into: [Parts](part.md). [All needs](README.md).
 
 `sweepTube` of `geometry/shapes/swept-tube.js`: [its smallest example](geometry-shapes.md#a-bent-pipe-a-rope-a-branch-or-a-tentacle-along-a-curve).
 
+## A block of stone with broken corners, or split along a joint
+
+`cutBody` of `geometry/meshes/convex-cut.js`: [its smallest example](geometry-meshes.md#a-block-of-stone-with-broken-corners-or-split-along-a-joint).
+
 ## A body of balls and rods melted into one smooth shape
 
 `createCreatureField` of `geometry/bodies/creature-field.js`: [its smallest example](geometry-bodies.md#a-body-of-balls-and-rods-melted-into-one-smooth-shape).
@@ -37,6 +41,10 @@ Level 1 of 6; goes into: [Parts](part.md). [All needs](README.md).
 ## A broken block's bare corners, for stones drawn by the hundred or at rest on ground of your own
 
 `brokenRock` of `geometry/stones/broken-rock.js`: [its smallest example](geometry-stones.md#a-broken-blocks-bare-corners-for-stones-drawn-by-the-hundred-or-at-rest-on-ground-of-your-own).
+
+## A car's or a machine's body of smooth sheet metal, with doors and windows cut into it
+
+`createCutShell` of `geometry/meshes/cut-shell.js`: [its smallest example](geometry-meshes.md#a-cars-or-a-machines-body-of-smooth-sheet-metal-with-doors-and-windows-cut-into-it).
 
 ## A case of sheet metal, a pipe bent to a line, for a kitchen, a laboratory, a rack or a chair of my own
 
@@ -70,9 +78,17 @@ Level 1 of 6; goes into: [Parts](part.md). [All needs](README.md).
 
 `flatNormals` of `geometry/meshes/part-ops.js`: [its smallest example](geometry-meshes.md#a-cut-stone-whose-every-face-catches-the-light-on-its-own).
 
+## A detailed body that casts its shadow cheaply
+
+`shadeIndex` of `geometry/meshes/shade-index.js`: [its smallest example](geometry-meshes.md#a-detailed-body-that-casts-its-shadow-cheaply).
+
 ## A face of rock, ice or stiff cloth, sharp where it folds and smooth between
 
 `sampleRockSheet` of `geometry/shapes/creased-sheet.js`: [its smallest example](geometry-shapes.md#a-face-of-rock-ice-or-stiff-cloth-sharp-where-it-folds-and-smooth-between).
+
+## A far version of a building that loses only what nobody would see
+
+`clusterTriangleMesh` of `geometry/meshes/vertex-cluster.js`: [its smallest example](geometry-meshes.md#a-far-version-of-a-building-that-loses-only-what-nobody-would-see).
 
 ## A flag, a curtain or a tent's cloth of my own that the wind moves
 
@@ -94,6 +110,10 @@ Level 1 of 6; goes into: [Parts](part.md). [All needs](README.md).
 
 `createFriezeFigures` of `math/textures/frieze-figures.js`: [its smallest example](math-textures.md#a-frieze-of-soldiers-horsemen-and-a-king-on-his-throne-for-a-palace-wall).
 
+## A great mesh of which only what is in view is drawn
+
+`tileTriangles` of `geometry/meshes/triangle-tiles.js`: [its smallest example](geometry-meshes.md#a-great-mesh-of-which-only-what-is-in-view-is-drawn).
+
 ## A ground's material built up in layers of your own GLSL
 
 `createLandMaterial` of `rendering/land/land-material.js`: [its smallest example](rendering-land.md#a-grounds-material-built-up-in-layers-of-your-own-glsl).
@@ -105,6 +125,14 @@ Level 1 of 6; goes into: [Parts](part.md). [All needs](README.md).
 ## A height, a width or a colour that is set at a few places and read at any between
 
 `betweenMarks` of `math/numbers/between.js`: [its smallest example](math-numbers.md#a-height-a-width-or-a-colour-that-is-set-at-a-few-places-and-read-at-any-between).
+
+## A jar, a bowl, a barrel or a table leg from its outline
+
+`hollow` of `geometry/props/turned.js`: [its smallest example](geometry-props-s-z.md#a-jar-a-bowl-a-barrel-or-a-table-leg-from-its-outline).
+
+## A jar, a wall or a column to fall apart in slabs
+
+`cutMesh` of `geometry/meshes/cut-mesh.js`: [its smallest example](geometry-meshes.md#a-jar-a-wall-or-a-column-to-fall-apart-in-slabs).
 
 ## A kerb, a bed's edge or a path's border that runs round its corners as stones are laid
 
@@ -166,6 +194,14 @@ Level 1 of 6; goes into: [Parts](part.md). [All needs](README.md).
 
 `indexParts` of `geometry/meshes/index-parts.js`: [its smallest example](geometry-meshes.md#a-mesh-made-smaller-by-keeping-each-point-that-is-used-twice-only-once).
 
+## A mesh of far fewer triangles that keeps its shape
+
+`thinMesh` of `geometry/meshes/mesh-thin.js`: [its smallest example](geometry-meshes.md#a-mesh-of-far-fewer-triangles-that-keeps-its-shape).
+
+## A mesh of skin or hair to fill point by point
+
+`FleshMesh` of `geometry/people/flesh-mesh.js`: [its smallest example](geometry-people-a-f.md#a-mesh-of-skin-or-hair-to-fill-point-by-point).
+
 ## A mesh of something that stands still, with its shadow, in one line
 
 `stillMesh` of `geometry/meshes/still-mesh.js`: [its smallest example](geometry-meshes.md#a-mesh-of-something-that-stands-still-with-its-shadow-in-one-line).
@@ -188,7 +224,7 @@ Level 1 of 6; goes into: [Parts](part.md). [All needs](README.md).
 
 ## A neck of my own on a person, slight or a wrestler's, smooth or corded, young or old
 
-`neckNumbers` of `geometry/people/neck-form.js`: [its smallest example](geometry-people.md#a-neck-of-my-own-on-a-person-slight-or-a-wrestlers-smooth-or-corded-young-or-old).
+`neckNumbers` of `geometry/people/neck-form.js`: [its smallest example](geometry-people-m-r.md#a-neck-of-my-own-on-a-person-slight-or-a-wrestlers-smooth-or-corded-young-or-old).
 
 ## A painting on a wall, flat or bent to a round one
 
@@ -205,6 +241,10 @@ Level 1 of 6; goes into: [Parts](part.md). [All needs](README.md).
 ## A plain that rolls, and is level under its towns
 
 `createLandSwells` of `geometry/land/land-swells.js`: [its smallest example](geometry-land-g-l.md#a-plain-that-rolls-and-is-level-under-its-towns).
+
+## A plank or a tile with softly lit edges and few corners
+
+`writeSheet` of `geometry/props/shared-corners.js`: [its smallest example](geometry-props-s-z.md#a-plank-or-a-tile-with-softly-lit-edges-and-few-corners).
 
 ## A point so many metres along a road, and which way the road goes there
 
@@ -266,6 +306,10 @@ Level 1 of 6; goes into: [Parts](part.md). [All needs](README.md).
 
 `spacedCurve` of `math/plane/curve.js`: [its smallest example](math-plane.md#a-smooth-road-river-or-wall-through-a-few-points).
 
+## A table of whole numbers small enough to keep in a script
+
+`numbersAsText` of `geometry/meshes/number-text.js`: [its smallest example](geometry-meshes.md#a-table-of-whole-numbers-small-enough-to-keep-in-a-script).
+
 ## A texture from a few lines of arithmetic
 
 `pixelTexture` of `rendering/gpu/textures.js`: [its smallest example](rendering-gpu.md#a-texture-from-a-few-lines-of-arithmetic).
@@ -301,6 +345,10 @@ Level 1 of 6; goes into: [Parts](part.md). [All needs](README.md).
 ## A town's houses cut into squares of the ground, for each to be drawn by itself
 
 `cutKit` of `geometry/towns/house-kit-cut.js`: [its smallest example](geometry-towns-g-l.md#a-towns-houses-cut-into-squares-of-the-ground-for-each-to-be-drawn-by-itself).
+
+## A tunic that does not look like bare skin from across the street
+
+`apartFromSkin` of `geometry/people/cloth-colour.js`: [its smallest example](geometry-people-a-f.md#a-tunic-that-does-not-look-like-bare-skin-from-across-the-street).
 
 ## A visitor's choice of quality, kept for the next visit
 
@@ -404,11 +452,15 @@ Level 1 of 6; goes into: [Parts](part.md). [All needs](README.md).
 
 ## Cloth, leather or armour of my own shaped round somebody's body
 
-`loft` of `geometry/people/figure-sculpt.js`: [its smallest example](geometry-people.md#cloth-leather-or-armour-of-my-own-shaped-round-somebodys-body).
+`loft` of `geometry/people/figure-sculpt.js`: [its smallest example](geometry-people-a-f.md#cloth-leather-or-armour-of-my-own-shaped-round-somebodys-body).
 
 ## Copies with no tint drawn by the program of tinted ones
 
 `whiteInstanceColor` of `geometry/builder/instance-color.js`: [its smallest example](geometry-builder.md#copies-with-no-tint-drawn-by-the-program-of-tinted-ones).
+
+## Doors and windows with sharp straight edges in a body of few triangles
+
+`straightCuts` of `geometry/meshes/straight-cuts.js`: [its smallest example](geometry-meshes.md#doors-and-windows-with-sharp-straight-edges-in-a-body-of-few-triangles).
 
 ## Fallen or stacked drums of columnar basalt
 
@@ -441,6 +493,10 @@ Level 1 of 6; goes into: [Parts](part.md). [All needs](README.md).
 ## Ground that is damp in one place, stony in another and worn where people walk
 
 `createNaturalCover` of `geometry/land/natural-cover.js`: [its smallest example](geometry-land-m-r.md#ground-that-is-damp-in-one-place-stony-in-another-and-worn-where-people-walk).
+
+## Hair on a beast or a hat of my own drawn with strands as a person's is
+
+`thinHair` of `geometry/people/hair-tags.js`: [its smallest example](geometry-people-g-l.md#hair-on-a-beast-or-a-hat-of-my-own-drawn-with-strands-as-a-persons-is).
 
 ## Hair that lies along the body, wool that stands, or a tuft at the tail's end
 
@@ -522,6 +578,10 @@ Level 1 of 6; goes into: [Parts](part.md). [All needs](README.md).
 
 `plantPixels` of `geometry/plants/plant-pixels.js`: [its smallest example](geometry-plants.md#leaves-and-bark-painted-on-a-worker).
 
+## Leaves for a tree's twigs without an image file
+
+`leafCardAtlas` of `geometry/plants/leaf-atlas.js`: [its smallest example](geometry-plants.md#leaves-for-a-trees-twigs-without-an-image-file).
+
 ## Leaves on flat cards, cut out by a texture, their shadows too
 
 `leafCardCutout` of `rendering/materials/leaf-card-texture.js`: [its smallest example](rendering-materials.md#leaves-on-flat-cards-cut-out-by-a-texture-their-shadows-too).
@@ -558,6 +618,10 @@ Level 1 of 6; goes into: [Parts](part.md). [All needs](README.md).
 
 `createSurfaceTextures` of `math/textures/surface-textures.js`: [its smallest example](math-textures.md#masonry-roof-tiles-planks-brick-and-earth-to-cover-walls-and-ground-made-in-code).
 
+## More triangles only where my mesh needs them, still round
+
+`divided` of `geometry/meshes/mesh-divide.js`: [its smallest example](geometry-meshes.md#more-triangles-only-where-my-mesh-needs-them-still-round).
+
 ## Mountain tops that are rounded, not needles
 
 `wearTops` of `geometry/land/worn-tops.js`: [its smallest example](geometry-land-s-z.md#mountain-tops-that-are-rounded-not-needles).
@@ -588,7 +652,7 @@ Level 1 of 6; goes into: [Parts](part.md). [All needs](README.md).
 
 ## One skinned body from two, or what of it goes with a bone
 
-`shareOn` of `geometry/people/skinned-arrays.js`: [its smallest example](geometry-people.md#one-skinned-body-from-two-or-what-of-it-goes-with-a-bone).
+`shareOn` of `geometry/people/skinned-arrays.js`: [its smallest example](geometry-people-s-z.md#one-skinned-body-from-two-or-what-of-it-goes-with-a-bone).
 
 ## One wind for the trees, the sails and the smoke
 
@@ -618,6 +682,10 @@ Level 1 of 6; goes into: [Parts](part.md). [All needs](README.md).
 
 `buildBrokenSlab` of `geometry/land/broken-slab.js`: [its smallest example](geometry-land-a-f.md#pieces-of-a-shattered-floor-a-tombstone-or-a-great-slab).
 
+## Planks, posts and boards that look sawn, with darker ends
+
+`timber` of `geometry/props/timber.js`: [its smallest example](geometry-props-s-z.md#planks-posts-and-boards-that-look-sawn-with-darker-ends).
+
 ## Pores and fine creases on the skin of a face seen close to
 
 `skinPixels` of `math/people/skin-textures.js`: [its smallest example](math-people.md#pores-and-fine-creases-on-the-skin-of-a-face-seen-close-to).
@@ -625,6 +693,10 @@ Level 1 of 6; goes into: [Parts](part.md). [All needs](README.md).
 ## Put a printed map's coast, roads and mountains into a land's metres
 
 `createMapWindow` of `math/plane/map-window.js`: [its smallest example](math-plane.md#put-a-printed-maps-coast-roads-and-mountains-into-a-lands-metres).
+
+## Right light on a cloth or a wave whose points move each frame
+
+`writeSmoothNormals` of `geometry/meshes/smooth-normals.js`: [its smallest example](geometry-meshes.md#right-light-on-a-cloth-or-a-wave-whose-points-move-each-frame).
 
 ## Roads of a map laid evenly over a slope, with both carriageways at one height
 
@@ -656,7 +728,11 @@ Level 1 of 6; goes into: [Parts](part.md). [All needs](README.md).
 
 ## Scales, stripes or spots on somebody's skin, on the parts I choose
 
-`applySkinPattern` of `geometry/people/skin-pattern-tags.js`: [its smallest example](geometry-people.md#scales-stripes-or-spots-on-somebodys-skin-on-the-parts-i-choose).
+`applySkinPattern` of `geometry/people/skin-pattern-tags.js`: [its smallest example](geometry-people-s-z.md#scales-stripes-or-spots-on-somebodys-skin-on-the-parts-i-choose).
+
+## Several built shapes drawn as one
+
+`joinParts` of `geometry/meshes/part-ranges.js`: [its smallest example](geometry-meshes.md#several-built-shapes-drawn-as-one).
 
 ## Shadows of leaves, cloth and crowds that have the shape they are drawn in
 
@@ -790,6 +866,14 @@ Level 1 of 6; goes into: [Parts](part.md). [All needs](README.md).
 
 `createCloudTextures` of `math/textures/cloud-textures.js`: [its smallest example](math-textures.md#the-noise-my-skys-clouds-are-made-of).
 
+## The outline of a window, a hatch or a badge to cut into a panel
+
+`roundedOutline` of `geometry/meshes/panel-outlines.js`: [its smallest example](geometry-meshes.md#the-outline-of-a-window-a-hatch-or-a-badge-to-cut-into-a-panel).
+
+## The page to use less memory once a shape is on the graphics card
+
+`cardOnly` of `geometry/rooms/card-only.js`: [its smallest example](geometry-rooms.md#the-page-to-use-less-memory-once-a-shape-is-on-the-graphics-card).
+
 ## The place a part or a thing stands at, and which way it is turned
 
 `standing` of `geometry/props/craft.js`: [its smallest example](geometry-props-a-f.md#the-place-a-part-or-a-thing-stands-at-and-which-way-it-is-turned).
@@ -805,6 +889,10 @@ Level 1 of 6; goes into: [Parts](part.md). [All needs](README.md).
 ## The same picture lit the short way on a phone
 
 `createLeanLit` of `rendering/light/lean-lit.js`: [its smallest example](rendering-light.md#the-same-picture-lit-the-short-way-on-a-phone).
+
+## The sculpted human head as a shape, to measure or to build on
+
+`headForm` of `geometry/people/head-form.js`: [its smallest example](geometry-people-g-l.md#the-sculpted-human-head-as-a-shape-to-measure-or-to-build-on).
 
 ## The shape of a patch of rock, rubble or ash that lies on the ground, whatever the ground is
 
@@ -829,6 +917,10 @@ Level 1 of 6; goes into: [Parts](part.md). [All needs](README.md).
 ## The skin of a frog, a seal or a beetle to shine as wet skin and shell do
 
 `hideStages` of `rendering/materials/creature-hide.js`: [its smallest example](rendering-materials.md#the-skin-of-a-frog-a-seal-or-a-beetle-to-shine-as-wet-skin-and-shell-do).
+
+## The streaks out of the light on a smooth body whose triangles are long and thin
+
+`turnEdges` of `geometry/meshes/mesh-even.js`: [its smallest example](geometry-meshes.md#the-streaks-out-of-the-light-on-a-smooth-body-whose-triangles-are-long-and-thin).
 
 ## The texture of a soft round light
 
@@ -934,6 +1026,14 @@ Level 1 of 6; goes into: [Parts](part.md). [All needs](README.md).
 
 `defaultValueNoise` of `geometry/builder/defaults.js`: [its smallest example](geometry-builder.md#uneven-shades-and-rough-edges-on-what-i-build-with-no-noise-of-my-own).
 
+## Walls and boxes that take a third less of the graphics card's memory
+
+`quadIndices` of `geometry/meshes/quad-parts.js`: [its smallest example](geometry-meshes.md#walls-and-boxes-that-take-a-third-less-of-the-graphics-cards-memory).
+
+## War paint, a tattoo or a scar across a face
+
+`faceMarks` of `geometry/people/face-marks.js`: [its smallest example](geometry-people-a-f.md#war-paint-a-tattoo-or-a-scar-across-a-face).
+
 ## What stands near a place, among thousands of things
 
 `PointBuckets` of `geometry/ground/point-buckets.js`: [its smallest example](geometry-ground.md#what-stands-near-a-place-among-thousands-of-things).
@@ -949,6 +1049,10 @@ Level 1 of 6; goes into: [Parts](part.md). [All needs](README.md).
 ## Whether the page is on a phone, asked once
 
 `readDevice` of `runtime/device/device.js`: [its smallest example](runtime-device.md#whether-the-page-is-on-a-phone-asked-once).
+
+## Which leaves the engine can hang on a tree: broad, round, narrow, needles
+
+`tileLeaves` of `geometry/plants/leaf-tiles.js`: [its smallest example](geometry-plants.md#which-leaves-the-engine-can-hang-on-a-tree-broad-round-narrow-needles).
 
 ## White water on a reef or a bar seen from the shore
 

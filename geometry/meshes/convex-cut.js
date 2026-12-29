@@ -1,7 +1,13 @@
 /**
  * Convex bodies cut by planes: how a stone parts along its joints and loses its corners. Pure arithmetic, worker-safe.
  *
+ * ```js
+ * const block = boxBody(0.5, 0, 0.6, 0.4);
+ * const chipped = cutBody(block, [0.577, 0.577, 0.577], 0.6);
+ * ```
+ *
  * @level matter
+ * @need a block of stone with broken corners, or split along a joint
  * @module
  */
 

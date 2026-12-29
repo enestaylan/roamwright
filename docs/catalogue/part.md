@@ -28,7 +28,7 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 ## A bare foot, in any skin
 
-`foot` of `geometry/people/foot-part.js`: [its smallest example](geometry-people.md#a-bare-foot-in-any-skin).
+`foot` of `geometry/people/foot-part.js`: [its smallest example](geometry-people-a-f.md#a-bare-foot-in-any-skin).
 
 ## A bark canoe, a skin boat or a light boat of hide over ribs, whole or stove in
 
@@ -44,7 +44,7 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 ## A basket, a jug, a mallet, a water seller's skin or a porter's load for somebody of a crowd in another time
 
-`carriedNumbers` of `geometry/people/carried-of-old.js`: [its smallest example](geometry-people.md#a-basket-a-jug-a-mallet-a-water-sellers-skin-or-a-porters-load-for-somebody-of-a-crowd-in-another-time).
+`carriedNumbers` of `geometry/people/carried-of-old.js`: [its smallest example](geometry-people-a-f.md#a-basket-a-jug-a-mallet-a-water-sellers-skin-or-a-porters-load-for-somebody-of-a-crowd-in-another-time).
 
 ## A basket's cane, a handle, a cork, what floats in a bowl, or the sherds of a broken jar
 
@@ -108,7 +108,7 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 ## A belt, and things to hang on it
 
-`beltWith` of `geometry/people/belt-part.js`: [its smallest example](geometry-people.md#a-belt-and-things-to-hang-on-it).
+`beltWith` of `geometry/people/belt-part.js`: [its smallest example](geometry-people-a-f.md#a-belt-and-things-to-hang-on-it).
 
 ## A bench at the edge of a terrace, with its feet and yours on the ground
 
@@ -156,7 +156,7 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 ## A book, a laptop, a sandwich or a tray for whoever sits there
 
-`pastimeThing` of `geometry/people/pastime-things.js`: [its smallest example](geometry-people.md#a-book-a-laptop-a-sandwich-or-a-tray-for-whoever-sits-there).
+`pastimeThing` of `geometry/people/pastime-things.js`: [its smallest example](geometry-people-m-r.md#a-book-a-laptop-a-sandwich-or-a-tray-for-whoever-sits-there).
 
 ## A boot or a shoe that somebody took off or lost
 
@@ -174,6 +174,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 `bowStave` of `geometry/props/bow-parts.js`: [its smallest example](geometry-props-a-f.md#a-bow-or-a-crossbow-of-my-own).
 
+## A bow wave and foam that meet the side of my ship exactly
+
+`hullCollar` of `geometry/people/hull-collar.js`: [its smallest example](geometry-people-g-l.md#a-bow-wave-and-foam-that-meet-the-side-of-my-ship-exactly).
+
 ## A box canyon, a dead-end ravine, the walls of a quarry on a land with a hollow in it
 
 `gorgeWalls` of `geometry/land/blind-gorge.js`: [its smallest example](geometry-land-a-f.md#a-box-canyon-a-dead-end-ravine-the-walls-of-a-quarry-on-a-land-with-a-hollow-in-it).
@@ -184,7 +188,7 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 ## A bracelet, a bound sleeve or a ring on somebody
 
-`bandRound` of `geometry/people/worn-bands.js`: [its smallest example](geometry-people.md#a-bracelet-a-bound-sleeve-or-a-ring-on-somebody).
+`bandRound` of `geometry/people/worn-bands.js`: [its smallest example](geometry-people-s-z.md#a-bracelet-a-bound-sleeve-or-a-ring-on-somebody).
 
 ## A bracket on a wall, a lantern, a fire basket, a wick, a glowing globe, a ring of gas jets, or a flame that stands still, for a lamp of my own
 
@@ -228,7 +232,7 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 ## A bust or a cast hand as true as a living one
 
-`lifeCast` of `geometry/people/life-casts.js`: [its smallest example](geometry-people.md#a-bust-or-a-cast-hand-as-true-as-a-living-one).
+`lifeCast` of `geometry/people/life-casts.js`: [its smallest example](geometry-people-g-l.md#a-bust-or-a-cast-hand-as-true-as-a-living-one).
 
 ## A cabin, a hold or an oar deck that one can go down into, under the decks of a ship
 
@@ -380,11 +384,11 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 ## A cloak to throw on and cast off
 
-`hoodedCloak` of `geometry/people/loose-garment.js`: [its smallest example](geometry-people.md#a-cloak-to-throw-on-and-cast-off).
+`hoodedCloak` of `geometry/people/loose-garment.js`: [its smallest example](geometry-people-g-l.md#a-cloak-to-throw-on-and-cast-off).
 
 ## A closed helm with a mesh over the eyes and a neck guard
 
-`lamedHelm` of `geometry/people/lamed-helm.js`: [its smallest example](geometry-people.md#a-closed-helm-with-a-mesh-over-the-eyes-and-a-neck-guard).
+`lamedHelm` of `geometry/people/lamed-helm.js`: [its smallest example](geometry-people-g-l.md#a-closed-helm-with-a-mesh-over-the-eyes-and-a-neck-guard).
 
 ## A closed house of today on its true outline, told in one row
 
@@ -476,7 +480,7 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 ## A crowd of the undead, mourners or pilgrims in shrouds that reach out for one
 
-`shroudedFigure` of `geometry/people/shrouded-figure.js`: [its smallest example](geometry-people.md#a-crowd-of-the-undead-mourners-or-pilgrims-in-shrouds-that-reach-out-for-one).
+`shroudedFigure` of `geometry/people/shrouded-figure.js`: [its smallest example](geometry-people-s-z.md#a-crowd-of-the-undead-mourners-or-pilgrims-in-shrouds-that-reach-out-for-one).
 
 ## A crust, silt or a pond that keeps out of the ravines cut through its ground
 
@@ -628,11 +632,15 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 ## A face alone, for a mask or a relief
 
-`faceSculpt` of `geometry/people/face-grid.js`: [its smallest example](geometry-people.md#a-face-alone-for-a-mask-or-a-relief).
+`faceSculpt` of `geometry/people/face-grid.js`: [its smallest example](geometry-people-a-f.md#a-face-alone-for-a-mask-or-a-relief).
+
+## A face of its own: a strong jaw, a long nose, narrow eyes
+
+`headWarp` of `geometry/people/head-traits.js`: [its smallest example](geometry-people-g-l.md#a-face-of-its-own-a-strong-jaw-a-long-nose-narrow-eyes).
 
 ## A face sculpted from its features
 
-`headFn` of `geometry/people/head-shape.js`: [its smallest example](geometry-people.md#a-face-sculpted-from-its-features).
+`headFn` of `geometry/people/head-shape.js`: [its smallest example](geometry-people-g-l.md#a-face-sculpted-from-its-features).
 
 ## A face, a niche or a relief cut into living rock
 
@@ -640,7 +648,7 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 ## A face, in any skin and of any cast
 
-`face` of `geometry/people/face-part.js`: [its smallest example](geometry-people.md#a-face-in-any-skin-and-of-any-cast).
+`face` of `geometry/people/face-part.js`: [its smallest example](geometry-people-a-f.md#a-face-in-any-skin-and-of-any-cast).
 
 ## A fang, a claw or a horn that is bent, stained at its root and pale at its point
 
@@ -664,7 +672,7 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 ## A figure of my own packed small enough to stand in a crowd by the hundred, its clothes dyed for each
 
-`crowdArrays` of `geometry/people/crowd-weld.js`: [its smallest example](geometry-people.md#a-figure-of-my-own-packed-small-enough-to-stand-in-a-crowd-by-the-hundred-its-clothes-dyed-for-each).
+`crowdArrays` of `geometry/people/crowd-weld.js`: [its smallest example](geometry-people-a-f.md#a-figure-of-my-own-packed-small-enough-to-stand-in-a-crowd-by-the-hundred-its-clothes-dyed-for-each).
 
 ## A figure on bones frozen in its pose as plain geometry
 
@@ -762,6 +770,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 `liftedField` of `motion/solids/lifted-field.js`: [its smallest example](motion-solids.md#a-floor-with-walls-that-carries-whoever-stands-on-it-up-and-down).
 
+## A floor, a flat roof or a balcony of any outline, with a railing along its edge
+
+`joinRails` of `geometry/premises/level-faces.js`: [its smallest example](geometry-premises.md#a-floor-a-flat-roof-or-a-balcony-of-any-outline-with-a-railing-along-its-edge).
+
 ## A fly, a wasp or a dragonfly with clear veined wings
 
 `dragonflyBody` of `geometry/animals/winged-insects.js`: [its smallest example](geometry-animals.md#a-fly-a-wasp-or-a-dragonfly-with-clear-veined-wings).
@@ -812,7 +824,7 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 ## A gardener, a guard, a cook, a sweeper or a teacher dressed for their work
 
-`STAFF_LOOKS` of `geometry/people/looks-staff.js`: [its smallest example](geometry-people.md#a-gardener-a-guard-a-cook-a-sweeper-or-a-teacher-dressed-for-their-work).
+`STAFF_LOOKS` of `geometry/people/looks-staff.js`: [its smallest example](geometry-people-g-l.md#a-gardener-a-guard-a-cook-a-sweeper-or-a-teacher-dressed-for-their-work).
 
 ## A gargoyle or a stone beast on a pillar; a statue of a robed figure; what is left of a fallen colossus; masks carved up a doorway; a coiled serpent carved on a wall; the arms and horns of a great idol; beasts carved round a door
 
@@ -820,7 +832,7 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 ## A garment of my own, told once and worn by anybody
 
-`garmentOf` of `geometry/people/garment-kinds.js`: [its smallest example](geometry-people.md#a-garment-of-my-own-told-once-and-worn-by-anybody).
+`garmentOf` of `geometry/people/garment-kinds.js`: [its smallest example](geometry-people-g-l.md#a-garment-of-my-own-told-once-and-worn-by-anybody).
 
 ## A gate in the wall of a terrace, with the ramp or the steps up to it
 
@@ -836,7 +848,7 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 ## A giant, or a people heavier than others, who is not just a large man
 
-`giantBuild` of `geometry/people/giant-build.js`: [its smallest example](geometry-people.md#a-giant-or-a-people-heavier-than-others-who-is-not-just-a-large-man).
+`giantBuild` of `geometry/people/giant-build.js`: [its smallest example](geometry-people-g-l.md#a-giant-or-a-people-heavier-than-others-who-is-not-just-a-large-man).
 
 ## A giant's or a buried statue's finger rising out of sand, snow or water
 
@@ -908,7 +920,7 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 ## A haircut with clipped sides, a parting and a front line of one's own
 
-`cutOf` of `geometry/people/hair-choice.js`: [its smallest example](geometry-people.md#a-haircut-with-clipped-sides-a-parting-and-a-front-line-of-ones-own).
+`cutOf` of `geometry/people/hair-choice.js`: [its smallest example](geometry-people-g-l.md#a-haircut-with-clipped-sides-a-parting-and-a-front-line-of-ones-own).
 
 ## A hall or a cave hewn out of columns of rock
 
@@ -916,15 +928,19 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 ## A hand cut off, lying about or thrown
 
-`severedHand` of `geometry/people/severed-hand.js`: [its smallest example](geometry-people.md#a-hand-cut-off-lying-about-or-thrown).
+`severedHand` of `geometry/people/severed-hand.js`: [its smallest example](geometry-people-s-z.md#a-hand-cut-off-lying-about-or-thrown).
 
 ## A hand drawn out of blood, mud, paint or dough
 
 `coverHand` of `rendering/people/covered-hand.js`: [its smallest example](rendering-people.md#a-hand-drawn-out-of-blood-mud-paint-or-dough).
 
+## A hand with three fingers, or six, or longer ones
+
+`chainsOf` of `geometry/people/hand-bones.js`: [its smallest example](geometry-people-g-l.md#a-hand-with-three-fingers-or-six-or-longer-ones).
+
 ## A hand, empty or round what it holds
 
-`hand` of `geometry/people/hand-part.js`: [its smallest example](geometry-people.md#a-hand-empty-or-round-what-it-holds).
+`hand` of `geometry/people/hand-part.js`: [its smallest example](geometry-people-g-l.md#a-hand-empty-or-round-what-it-holds).
 
 ## A handle, a blade, or a tool's head
 
@@ -940,11 +956,11 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 ## A hat, a cap or a helmet of my own over a head
 
-`onCrown` of `geometry/people/headwear-crown.js`: [its smallest example](geometry-people.md#a-hat-a-cap-or-a-helmet-of-my-own-over-a-head).
+`onCrown` of `geometry/people/headwear-crown.js`: [its smallest example](geometry-people-g-l.md#a-hat-a-cap-or-a-helmet-of-my-own-over-a-head).
 
 ## A head with its face, eyes, hair and beard, in any skin
 
-`head` of `geometry/people/head-part.js`: [its smallest example](geometry-people.md#a-head-with-its-face-eyes-hair-and-beard-in-any-skin).
+`head` of `geometry/people/head-part.js`: [its smallest example](geometry-people-g-l.md#a-head-with-its-face-eyes-hair-and-beard-in-any-skin).
 
 ## A head-frame, a bucket or an ore tub for a mine of my own
 
@@ -986,6 +1002,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 `createCloudBank` of `rendering/sky/cloud-bank.js`: [its smallest example](rendering-sky.md#a-heavy-cloud-that-hangs-over-one-mountain-or-one-town).
 
+## A heavy plank door with iron bands
+
+`createDoorProps` of `geometry/props/prop-door.js`: [its smallest example](geometry-props-m-r.md#a-heavy-plank-door-with-iron-bands).
+
 ## A hedge, a green wall or a heap of leaves that costs less from afar
 
 `thinWithDistance` of `rendering/premises/thin-with-distance.js`: [its smallest example](rendering-premises.md#a-hedge-a-green-wall-or-a-heap-of-leaves-that-costs-less-from-afar).
@@ -1024,7 +1044,7 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 ## A hood, a helmet, a hat or horns on somebody's head
 
-`boneHelm` of `geometry/people/figure-headwear.js`: [its smallest example](geometry-people.md#a-hood-a-helmet-a-hat-or-horns-on-somebodys-head).
+`boneHelm` of `geometry/people/figure-headwear.js`: [its smallest example](geometry-people-a-f.md#a-hood-a-helmet-a-hat-or-horns-on-somebodys-head).
 
 ## A hoop, a net, wall bars, a table for table tennis, weights or a treadmill
 
@@ -1160,7 +1180,7 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 ## A leg, with a foot on it
 
-`leg` of `geometry/people/leg-part.js`: [its smallest example](geometry-people.md#a-leg-with-a-foot-on-it).
+`leg` of `geometry/people/leg-part.js`: [its smallest example](geometry-people-g-l.md#a-leg-with-a-foot-on-it).
 
 ## A lens that is sharp on one face and soft behind it
 
@@ -1204,7 +1224,7 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 ## A long beard with an outline of my own, or a moustache over it
 
-`beardOutline` of `geometry/people/beard-outline.js`: [its smallest example](geometry-people.md#a-long-beard-with-an-outline-of-my-own-or-a-moustache-over-it).
+`beardOutline` of `geometry/people/beard-outline.js`: [its smallest example](geometry-people-a-f.md#a-long-beard-with-an-outline-of-my-own-or-a-moustache-over-it).
 
 ## A long bridge or causeway of stone that climbs over an abyss or runs raised over a plain, and a gate of two leaning piers under a lintel
 
@@ -1424,7 +1444,7 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 ## A pendant, a charm or an amulet on a chain round somebody's neck, or on a table
 
-`pendant` of `geometry/people/pendant-part.js`: [its smallest example](geometry-people.md#a-pendant-a-charm-or-an-amulet-on-a-chain-round-somebodys-neck-or-on-a-table).
+`pendant` of `geometry/people/pendant-part.js`: [its smallest example](geometry-people-m-r.md#a-pendant-a-charm-or-an-amulet-on-a-chain-round-somebodys-neck-or-on-a-table).
 
 ## A people of my own in a crowd: what they wear, carry and do
 
@@ -1441,6 +1461,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 ## A person does one of the known acts by its name
 
 `actOf` of `motion/people/figure-acts.js`: [its smallest example](motion-people.md#a-person-does-one-of-the-known-acts-by-its-name).
+
+## A person who is not of the common build: long legs, broad shoulders, a short neck, a child's head
+
+`proportionsOf` of `geometry/people/body-proportions.js`: [its smallest example](geometry-people-a-f.md#a-person-who-is-not-of-the-common-build-long-legs-broad-shoulders-a-short-neck-a-childs-head).
 
 ## A picture finished as a film is: glow, shade in the corners, a grade
 
@@ -1568,7 +1592,7 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 ## A pouch or a satchel at a belt
 
-`pouch` of `geometry/people/bag-parts.js`: [its smallest example](geometry-people.md#a-pouch-or-a-satchel-at-a-belt).
+`pouch` of `geometry/people/bag-parts.js`: [its smallest example](geometry-people-a-f.md#a-pouch-or-a-satchel-at-a-belt).
 
 ## A prayer room or a hall of assembly: a rowed carpet, a niche, steps to speak from
 
@@ -1584,11 +1608,11 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 ## A prisoner's irons, or some of them
 
-`shackles` of `geometry/people/shackles.js`: [its smallest example](geometry-people.md#a-prisoners-irons-or-some-of-them).
+`shackles` of `geometry/people/shackles.js`: [its smallest example](geometry-people-s-z.md#a-prisoners-irons-or-some-of-them).
 
 ## A profile with a natural nose, lips and chin, of one's own
 
-`toProfile` of `geometry/people/face-profile.js`: [its smallest example](geometry-people.md#a-profile-with-a-natural-nose-lips-and-chin-of-ones-own).
+`toProfile` of `geometry/people/face-profile.js`: [its smallest example](geometry-people-a-f.md#a-profile-with-a-natural-nose-lips-and-chin-of-ones-own).
 
 ## A puddle, or something spilt on the ground
 
@@ -1838,6 +1862,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 `shield` of `geometry/props/shield-parts.js`: [its smallest example](geometry-props-s-z.md#a-shield-to-lean-lie-or-hang-by-itself).
 
+## A shimmering veil in an arch, to step through
+
+`portalVeilArrays` of `geometry/rooms/portal-veil.js`: [its smallest example](geometry-rooms.md#a-shimmering-veil-in-an-arch-to-step-through).
+
 ## A ship becalmed or hove to, that one walks aboard of while she moves
 
 `createShipAtSea` of `motion/ships/ship-at-sea.js`: [its smallest example](motion-ships.md#a-ship-becalmed-or-hove-to-that-one-walks-aboard-of-while-she-moves).
@@ -1972,7 +2000,7 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 ## A statue, a scarecrow, a doll or a body broken in pieces on the ground
 
-`breakBody` of `geometry/people/broken-body.js`: [its smallest example](geometry-people.md#a-statue-a-scarecrow-a-doll-or-a-body-broken-in-pieces-on-the-ground).
+`breakBody` of `geometry/people/broken-body.js`: [its smallest example](geometry-people-a-f.md#a-statue-a-scarecrow-a-doll-or-a-body-broken-in-pieces-on-the-ground).
 
 ## A stone bridge of one arch over a stream or a gorge
 
@@ -2016,7 +2044,7 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 ## A student or another young person of today who is seen from near by
 
-`todaysPeople` of `geometry/people/young-today.js`: [its smallest example](geometry-people.md#a-student-or-another-young-person-of-today-who-is-seen-from-near-by).
+`todaysPeople` of `geometry/people/young-today.js`: [its smallest example](geometry-people-s-z.md#a-student-or-another-young-person-of-today-who-is-seen-from-near-by).
 
 ## A studio: a drafting table, a painter's easel, a photographer's backdrop and lights
 
@@ -2088,7 +2116,7 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 ## A thing of my own on a figure's bone: a standard, a strap, a trophy
 
-`part` of `geometry/people/gear-part.js`: [its smallest example](geometry-people.md#a-thing-of-my-own-on-a-figures-bone-a-standard-a-strap-a-trophy).
+`part` of `geometry/people/gear-part.js`: [its smallest example](geometry-people-g-l.md#a-thing-of-my-own-on-a-figures-bone-a-standard-a-strap-a-trophy).
 
 ## A thing of my own set in a room, against its wall or in its way
 
@@ -2128,7 +2156,7 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 ## A torn banner on the spear somebody carries
 
-`tornBanner` of `geometry/people/torn-banner.js`: [its smallest example](geometry-people.md#a-torn-banner-on-the-spear-somebody-carries).
+`tornBanner` of `geometry/people/torn-banner.js`: [its smallest example](geometry-people-s-z.md#a-torn-banner-on-the-spear-somebody-carries).
 
 ## A tower that leans over the roofs of its town
 
@@ -2196,7 +2224,7 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 ## A turban, a tall felt cap, a beret, a brimmed hat or a fur cap on somebody's head
 
-`crownOfOld` of `geometry/people/headwear-of-old.js`: [its smallest example](geometry-people.md#a-turban-a-tall-felt-cap-a-beret-a-brimmed-hat-or-a-fur-cap-on-somebodys-head).
+`crownOfOld` of `geometry/people/headwear-of-old.js`: [its smallest example](geometry-people-g-l.md#a-turban-a-tall-felt-cap-a-beret-a-brimmed-hat-or-a-fur-cap-on-somebodys-head).
 
 ## A turnstile with three arms, a card gate of a library, a station or a sports hall
 
@@ -2220,7 +2248,7 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 ## A waiter with a tray, a street seller, a street musician, a police officer, a ticket seller or an angler among a town's people
 
-`tradesOf` of `geometry/people/street-trades.js`: [its smallest example](geometry-people.md#a-waiter-with-a-tray-a-street-seller-a-street-musician-a-police-officer-a-ticket-seller-or-an-angler-among-a-towns-people).
+`tradesOf` of `geometry/people/street-trades.js`: [its smallest example](geometry-people-s-z.md#a-waiter-with-a-tray-a-street-seller-a-street-musician-a-police-officer-a-ticket-seller-or-an-angler-among-a-towns-people).
 
 ## A walk of boards on piles round a pond or along a bank
 
@@ -2237,6 +2265,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 ## A wall of dressed stone, a buttress, a round tower, an arched gateway, a long stair, a paved floor, a parapet with merlons, spikes on a wall against climbers
 
 `courseWall` of `geometry/towns/masonry-parts.js`: [its smallest example](geometry-towns-m-r.md#a-wall-of-dressed-stone-a-buttress-a-round-tower-an-arched-gateway-a-long-stair-a-paved-floor-a-parapet-with-merlons-spikes-on-a-wall-against-climbers).
+
+## A wall of dust or mist that stands round a place
+
+`dustCurtainArrays` of `geometry/rooms/curtain-sheets.js`: [its smallest example](geometry-rooms.md#a-wall-of-dust-or-mist-that-stands-round-a-place).
 
 ## A wall of glacier ice, clear in places, with a hollow behind it
 
@@ -2384,7 +2416,7 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 ## A wound where a blade or an arrow went in, on a body or a carcass
 
-`wound` of `geometry/people/wound-part.js`: [its smallest example](geometry-people.md#a-wound-where-a-blade-or-an-arrow-went-in-on-a-body-or-a-carcass).
+`wound` of `geometry/people/wound-part.js`: [its smallest example](geometry-people-s-z.md#a-wound-where-a-blade-or-an-arrow-went-in-on-a-body-or-a-carcass).
 
 ## A yurt or a ger: the tent of a people of the plains
 
@@ -2402,9 +2434,17 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 `arcadeWay` of `geometry/towns/arcade-parts.js`: [its smallest example](geometry-towns-a-f.md#an-aqueduct-from-a-pump-house-a-walk-on-arches-between-two-buildings).
 
+## An archer's bow of my own size, its string drawn by the hand
+
+`bowGrip` of `geometry/people/figure-bow.js`: [its smallest example](geometry-people-a-f.md#an-archers-bow-of-my-own-size-its-string-drawn-by-the-hand).
+
+## An arm or a leg that hangs broken, or bends where no joint is
+
+`weightFolds` of `geometry/people/figure-folds.js`: [its smallest example](geometry-people-a-f.md#an-arm-or-a-leg-that-hangs-broken-or-bends-where-no-joint-is).
+
 ## An arm, with a hand on it
 
-`arm` of `geometry/people/arm-part.js`: [its smallest example](geometry-people.md#an-arm-with-a-hand-on-it).
+`arm` of `geometry/people/arm-part.js`: [its smallest example](geometry-people-a-f.md#an-arm-with-a-hand-on-it).
 
 ## An arrow on a road, a speed hump's paint, a disabled parking bay, yellow hatching
 
@@ -2436,7 +2476,7 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 ## An eye, in a face or by itself
 
-`eye` of `geometry/people/eye-part.js`: [its smallest example](geometry-people.md#an-eye-in-a-face-or-by-itself).
+`eye` of `geometry/people/eye-part.js`: [its smallest example](geometry-people-a-f.md#an-eye-in-a-face-or-by-itself).
 
 ## An insect, a spider or a swarm of my own
 
@@ -2444,7 +2484,7 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 ## An iron cap to put on and take off
 
-`skullcap` of `geometry/people/skullcap.js`: [its smallest example](geometry-people.md#an-iron-cap-to-put-on-and-take-off).
+`skullcap` of `geometry/people/skullcap.js`: [its smallest example](geometry-people-s-z.md#an-iron-cap-to-put-on-and-take-off).
 
 ## An iron fence round a garden, a park or a monument in a town of today
 
@@ -2500,7 +2540,7 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 ## Another head, hand, arm, leg or foot for a person, or horns, a tail and wings beside them
 
-`putParts` of `geometry/people/person-parts.js`: [its smallest example](geometry-people.md#another-head-hand-arm-leg-or-foot-for-a-person-or-horns-a-tail-and-wings-beside-them).
+`putParts` of `geometry/people/person-parts.js`: [its smallest example](geometry-people-m-r.md#another-head-hand-arm-leg-or-foot-for-a-person-or-horns-a-tail-and-wings-beside-them).
 
 ## Balconies of iron, stone or glass on a house front, with flowers, washing and air conditioners
 
@@ -2590,6 +2630,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 `potsherd` of `geometry/props/potsherd.js`: [its smallest example](geometry-props-m-r.md#broken-pottery-lying-about-on-a-rubbish-heap-a-ruin-or-the-floor-of-a-kitchen).
 
+## Brows, lashes, hair and a beard that grow out of a face seen close to
+
+`growPersonHair` of `geometry/people/person-hair.js`: [its smallest example](geometry-people-m-r.md#brows-lashes-hair-and-a-beard-that-grow-out-of-a-face-seen-close-to).
+
 ## Buildings that stop a flier exactly where they are drawn, their doors and arches open
 
 `bakeSolidShell` of `motion/solids/solid-shell.js`: [its smallest example](motion-solids.md#buildings-that-stop-a-flier-exactly-where-they-are-drawn-their-doors-and-arches-open).
@@ -2632,7 +2676,7 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 ## Clothes with nobody in them, or on a body of my own
 
-`clothes` of `geometry/people/garment-part.js`: [its smallest example](geometry-people.md#clothes-with-nobody-in-them-or-on-a-body-of-my-own).
+`clothes` of `geometry/people/garment-part.js`: [its smallest example](geometry-people-g-l.md#clothes-with-nobody-in-them-or-on-a-body-of-my-own).
 
 ## Coins lying about, a heap of them in a chest or on a floor, or rows of coins, discs or scales over a body, a limb or a helmet
 
@@ -2720,7 +2764,7 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 ## Embers or stones for eyes
 
-`eyeEmbers` of `geometry/people/eye-embers.js`: [its smallest example](geometry-people.md#embers-or-stones-for-eyes).
+`eyeEmbers` of `geometry/people/eye-embers.js`: [its smallest example](geometry-people-a-f.md#embers-or-stones-for-eyes).
 
 ## Every shader of a group ready before the group is shown
 
@@ -2732,11 +2776,15 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 ## Everyday clothes of today for a person or a crowd
 
-`wear` of `geometry/people/looks-today.js`: [its smallest example](geometry-people.md#everyday-clothes-of-today-for-a-person-or-a-crowd).
+`wear` of `geometry/people/looks-today.js`: [its smallest example](geometry-people-g-l.md#everyday-clothes-of-today-for-a-person-or-a-crowd).
 
 ## Everything a land bakes once and then reads, in one square grid
 
 `createLandSheet` of `geometry/land/land-sheet.js`: [its smallest example](geometry-land-g-l.md#everything-a-land-bakes-once-and-then-reads-in-one-square-grid).
+
+## Eyes that blink with the lid drawn over the ball
+
+`lidShare` of `geometry/people/person-eyes.js`: [its smallest example](geometry-people-m-r.md#eyes-that-blink-with-the-lid-drawn-over-the-ball).
 
 ## Eyes, ears, teeth and claws of a wolf or a dog; one with a scarred eye
 
@@ -2832,7 +2880,7 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 ## Gear or tattoos that few of my people have, not in the first load
 
-`createRareGear` of `geometry/people/rare-gear.js`: [its smallest example](geometry-people.md#gear-or-tattoos-that-few-of-my-people-have-not-in-the-first-load).
+`createRareGear` of `geometry/people/rare-gear.js`: [its smallest example](geometry-people-m-r.md#gear-or-tattoos-that-few-of-my-people-have-not-in-the-first-load).
 
 ## Ghosts, birds or lights that circle somebody, each on a way of its own
 
@@ -2844,7 +2892,7 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 ## Glasses of any outline, on a face or on a shelf
 
-`glasses` of `geometry/people/glasses-part.js`: [its smallest example](geometry-people.md#glasses-of-any-outline-on-a-face-or-on-a-shelf).
+`glasses` of `geometry/people/glasses-part.js`: [its smallest example](geometry-people-g-l.md#glasses-of-any-outline-on-a-face-or-on-a-shelf).
 
 ## Glasses with real lenses, on somebody's face or on a table
 
@@ -2864,11 +2912,15 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 ## Hair or a beard on a head made of parts
 
-`hair` of `geometry/people/hair-part.js`: [its smallest example](geometry-people.md#hair-or-a-beard-on-a-head-made-of-parts).
+`hair` of `geometry/people/hair-part.js`: [its smallest example](geometry-people-g-l.md#hair-or-a-beard-on-a-head-made-of-parts).
 
 ## Hair, a beard, brows and lashes on any head
 
 `createHair` of `rendering/people/hair.js`: [its smallest example](rendering-people.md#hair-a-beard-brows-and-lashes-on-any-head).
+
+## Haircuts of today: short, cropped, a fringe, a bun, a bald head
+
+`HAIR_TODAY` of `geometry/people/hair-today.js`: [its smallest example](geometry-people-g-l.md#haircuts-of-today-short-cropped-a-fringe-a-bun-a-bald-head).
 
 ## Hands and people that find the table beside them, and keep out of it
 
@@ -2933,6 +2985,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 ## How tall a grown person stands, and at what height the shoulders and hips are
 
 `FIGURE_HEIGHT` of `geometry/bodies/figure-bones.js`: [its smallest example](geometry-bodies.md#how-tall-a-grown-person-stands-and-at-what-height-the-shoulders-and-hips-are).
+
+## How thick an arm or a leg of a given build is, to fit a sleeve or a ring on it
+
+`armGirth` of `geometry/people/figure-limbs.js`: [its smallest example](geometry-people-a-f.md#how-thick-an-arm-or-a-leg-of-a-given-build-is-to-fit-a-sleeve-or-a-ring-on-it).
 
 ## Hundreds of bushes in one draw, each detailed only near the eye
 
@@ -3046,6 +3102,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 `createPoseWords` of `motion/acting/pose-words.js`: [its smallest example](motion-acting.md#my-beast-to-understand-the-poses-my-films-ask-of-people).
 
+## My own dressed figure as one of a crowd
+
+`crowdGeometry` of `geometry/people/crowd-geometry.js`: [its smallest example](geometry-people-a-f.md#my-own-dressed-figure-as-one-of-a-crowd).
+
 ## My own skeleton to nod, bow, wave, throw or do an act of my own
 
 `gestureAt` of `motion/people/body-gesture.js`: [its smallest example](motion-people.md#my-own-skeleton-to-nod-bow-wave-throw-or-do-an-act-of-my-own).
@@ -3061,6 +3121,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 ## No shader is made in the middle of a world's first picture
 
 `createWorldWarmup` of `rendering/world/world-warmup.js`: [its smallest example](rendering-world.md#no-shader-is-made-in-the-middle-of-a-worlds-first-picture).
+
+## No two people of a crowd with the same face, build, hair and clothes
+
+`choicesOf` of `geometry/people/crowd-own.js`: [its smallest example](geometry-people-a-f.md#no-two-people-of-a-crowd-with-the-same-face-build-hair-and-clothes).
 
 ## Nobody who walks or stands before the eye as a world opens
 
@@ -3084,7 +3148,7 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 ## One person of my own in clothes of today: shirts, trousers, jackets and coats, cut as I say
 
-`todaysGarments` of `geometry/people/wardrobe-today.js`: [its smallest example](geometry-people.md#one-person-of-my-own-in-clothes-of-today-shirts-trousers-jackets-and-coats-cut-as-i-say).
+`todaysGarments` of `geometry/people/wardrobe-today.js`: [its smallest example](geometry-people-s-z.md#one-person-of-my-own-in-clothes-of-today-shirts-trousers-jackets-and-coats-cut-as-i-say).
 
 ## One person who looks at whoever comes near, greets them, and looks about while nobody does
 
@@ -3116,7 +3180,7 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 ## Paint, tattoos or a pattern on the skin of a body
 
-`mixSkin` of `geometry/people/skin-paint.js`: [its smallest example](geometry-people.md#paint-tattoos-or-a-pattern-on-the-skin-of-a-body).
+`mixSkin` of `geometry/people/skin-paint.js`: [its smallest example](geometry-people-s-z.md#paint-tattoos-or-a-pattern-on-the-skin-of-a-body).
 
 ## Palms a flood takes, a wood a blast lays flat
 
@@ -3128,7 +3192,7 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 ## People in the same clothes who are not each other's doubles
 
-`personsOf` of `geometry/people/persons-today.js`: [its smallest example](geometry-people.md#people-in-the-same-clothes-who-are-not-each-others-doubles).
+`personsOf` of `geometry/people/persons-today.js`: [its smallest example](geometry-people-m-r.md#people-in-the-same-clothes-who-are-not-each-others-doubles).
 
 ## People of a town who walk in twos and families and stop together to talk
 
@@ -3136,7 +3200,7 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 ## People of one crowd who differ in hair, hood or pelt without a body for each
 
-`looksOf` of `geometry/people/crowd-either.js`: [its smallest example](geometry-people.md#people-of-one-crowd-who-differ-in-hair-hood-or-pelt-without-a-body-for-each).
+`looksOf` of `geometry/people/crowd-either.js`: [its smallest example](geometry-people-a-f.md#people-of-one-crowd-who-differ-in-hair-hood-or-pelt-without-a-body-for-each).
 
 ## People round a fire who talk with one another, without a crowd or a film
 
@@ -3176,7 +3240,7 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 ## People with four arms, or six
 
-`growArms` of `geometry/people/more-arms.js`: [its smallest example](geometry-people.md#people-with-four-arms-or-six).
+`growArms` of `geometry/people/more-arms.js`: [its smallest example](geometry-people-m-r.md#people-with-four-arms-or-six).
 
 ## People, beasts or machines of my world on its screens, posters and advertisements, moving
 
@@ -3246,6 +3310,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 `createHangingStones` of `rendering/effects/hanging-stones.js`: [its smallest example](rendering-effects.md#rubble-dust-or-wreckage-that-hangs-in-the-air-without-weight).
 
+## Sacks of grain or flour, standing or lying in a heap
+
+`sackLying` of `geometry/props/prop-sacks.js`: [its smallest example](geometry-props-m-r.md#sacks-of-grain-or-flour-standing-or-lying-in-a-heap).
+
 ## Sand or gravel raked in rings round a pool or a stone, a garden of dry stones
 
 `rakedSand` of `geometry/props/raked-sand.js`: [its smallest example](geometry-props-m-r.md#sand-or-gravel-raked-in-rings-round-a-pool-or-a-stone-a-garden-of-dry-stones).
@@ -3253,6 +3321,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 ## Sand or snow banked against a wall, a road or a wreck, or a tongue of it over a pavement
 
 `windDrift` of `geometry/props/wind-drift.js`: [its smallest example](geometry-props-s-z.md#sand-or-snow-banked-against-a-wall-a-road-or-a-wreck-or-a-tongue-of-it-over-a-pavement).
+
+## Scaffolding round a building that is being built
+
+`buildPoleScaffold` of `geometry/props/prop-scaffold.js`: [its smallest example](geometry-props-m-r.md#scaffolding-round-a-building-that-is-being-built).
 
 ## Scales on a merchant's, an apothecary's or a tax collector's table
 
@@ -3273,6 +3345,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 ## Sea shells, on a beach, an altar or a sill
 
 `fanShell` of `geometry/props/shell-parts.js`: [its smallest example](geometry-props-s-z.md#sea-shells-on-a-beach-an-altar-or-a-sill).
+
+## Seams, hems, zips and buttons on clothes
+
+`SEWN` of `geometry/people/sewn-lines.js`: [its smallest example](geometry-people-s-z.md#seams-hems-zips-and-buttons-on-clothes).
 
 ## Seams, pockets and creases in the clothes of one person of today who is seen near by
 
@@ -3350,6 +3426,14 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 `createShadeTrees` of `rendering/plants/plant-shade-trees.js`: [its smallest example](rendering-plants.md#single-shade-trees-in-courtyards-gardens-and-on-a-village-green).
 
+## Skin that is darker where hair grows out of it
+
+`rootsOf` of `geometry/people/hair-shade.js`: [its smallest example](geometry-people-g-l.md#skin-that-is-darker-where-hair-grows-out-of-it).
+
+## Skin that is redder at the cheeks, the nose and the ears
+
+`complexion` of `geometry/people/person-skin-colour.js`: [its smallest example](geometry-people-m-r.md#skin-that-is-redder-at-the-cheeks-the-nose-and-the-ears).
+
 ## Small farms in open country, their fields ending in no straight edge and their yards left free
 
 `createFarmPlots` of `geometry/land/farm-plots.js`: [its smallest example](geometry-land-a-f.md#small-farms-in-open-country-their-fields-ending-in-no-straight-edge-and-their-yards-left-free).
@@ -3380,7 +3464,11 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 ## Somebody in a costume with a big soft head
 
-`plushCostume` of `geometry/people/costume-heads.js`: [its smallest example](geometry-people.md#somebody-in-a-costume-with-a-big-soft-head).
+`plushCostume` of `geometry/people/costume-heads.js`: [its smallest example](geometry-people-a-f.md#somebody-in-a-costume-with-a-big-soft-head).
+
+## Somebody who is left-handed, or a scar on the right side of a face
+
+`isRightHanded` of `geometry/people/handedness.js`: [its smallest example](geometry-people-g-l.md#somebody-who-is-left-handed-or-a-scar-on-the-right-side-of-a-face).
 
 ## Somebody who stands for a long time and does not look rooted to the ground
 
@@ -3393,6 +3481,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 ## Somebody who walks from place to place all day and waits at each
 
 `walkRound` of `motion/crowds/crowd-routine.js`: [its smallest example](motion-crowds.md#somebody-who-walks-from-place-to-place-all-day-and-waits-at-each).
+
+## Somebody with a mask over the face, cut to it, with holes for the eyes
+
+`addFaceMask` of `geometry/people/figure-mask.js`: [its smallest example](geometry-people-a-f.md#somebody-with-a-mask-over-the-face-cut-to-it-with-holes-for-the-eyes).
 
 ## Someone who walks up a winding stair and does not hit the turn above
 
@@ -3496,7 +3588,7 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 ## Students and teachers of a university, dressed as they are today
 
-`STUDENT_LOOKS` of `geometry/people/looks-students.js`: [its smallest example](geometry-people.md#students-and-teachers-of-a-university-dressed-as-they-are-today).
+`STUDENT_LOOKS` of `geometry/people/looks-students.js`: [its smallest example](geometry-people-g-l.md#students-and-teachers-of-a-university-dressed-as-they-are-today).
 
 ## Tables and chairs of a cafe on a pavement, a terrace or a square
 
@@ -3604,7 +3696,7 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 ## The dress of a place or a time, used by many looks
 
-`tailor` of `geometry/people/tailor.js`: [its smallest example](geometry-people.md#the-dress-of-a-place-or-a-time-used-by-many-looks).
+`tailor` of `geometry/people/tailor.js`: [its smallest example](geometry-people-s-z.md#the-dress-of-a-place-or-a-time-used-by-many-looks).
 
 ## The dried dead in a net, on a gallows or along a desert road, seen from some way off
 
@@ -3613,6 +3705,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 ## The ends of a long bridge, down to its banks
 
 `bridgeDecks` of `geometry/towns/bridge-landings.js`: [its smallest example](geometry-towns-a-f.md#the-ends-of-a-long-bridge-down-to-its-banks).
+
+## The engine's hair and beards on a head I made myself
+
+`fitHead` of `geometry/people/head-fit.js`: [its smallest example](geometry-people-g-l.md#the-engines-hair-and-beards-on-a-head-i-made-myself).
 
 ## The feathers of an arrow or a bolt, or its head
 
@@ -3760,7 +3856,7 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 ## The look of one of my people, with what their row says of all of them
 
-`ofPeople` of `geometry/people/people-look.js`: [its smallest example](geometry-people.md#the-look-of-one-of-my-people-with-what-their-row-says-of-all-of-them).
+`ofPeople` of `geometry/people/people-look.js`: [its smallest example](geometry-people-m-r.md#the-look-of-one-of-my-people-with-what-their-row-says-of-all-of-them).
 
 ## The nest of a large bird, a dragon or a swamp beast, on the ground, a tower or a crag
 
@@ -3768,7 +3864,7 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 ## The net a face is sculpted on, near or far
 
-`withSkullDetail` of `geometry/people/figure-face-grids.js`: [its smallest example](geometry-people.md#the-net-a-face-is-sculpted-on-near-or-far).
+`withSkullDetail` of `geometry/people/figure-face-grids.js`: [its smallest example](geometry-people-a-f.md#the-net-a-face-is-sculpted-on-near-or-far).
 
 ## The outline of a lake or a sea that goes on to the horizon from a wandering shore
 
@@ -3801,6 +3897,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 ## The plain past a land's border, or a face, a wall or a ditch of a land's own earth, as a mesh
 
 `groundRingsMesh` of `rendering/land/ground-meshes.js`: [its smallest example](rendering-land.md#the-plain-past-a-lands-border-or-a-face-a-wall-or-a-ditch-of-a-lands-own-earth-as-a-mesh).
+
+## The points of the human head, laid along its lids and lips
+
+`headName` of `geometry/people/head-mesh.js`: [its smallest example](geometry-people-g-l.md#the-points-of-the-human-head-laid-along-its-lids-and-lips).
 
 ## The ragged outline of a reef, a tel or a butte, by its bearing
 
@@ -3860,7 +3960,7 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 ## The shape of a man's, a woman's, a child's or a heavy face, to vary for my own people
 
-`HEAD_PRESETS` of `geometry/people/head-presets.js`: [its smallest example](geometry-people.md#the-shape-of-a-mans-a-womans-a-childs-or-a-heavy-face-to-vary-for-my-own-people).
+`HEAD_PRESETS` of `geometry/people/head-presets.js`: [its smallest example](geometry-people-g-l.md#the-shape-of-a-mans-a-womans-a-childs-or-a-heavy-face-to-vary-for-my-own-people).
 
 ## The shortest way on foot through the lanes of a map, a line of their own for each who walks
 
@@ -4038,6 +4138,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 `createWaterOverhead` of `rendering/effects/water-overhead.js`: [its smallest example](rendering-effects.md#to-stand-on-the-bed-of-a-river-or-a-lake-with-the-waters-surface-overhead-and-silt-in-it).
 
+## To stand or sit on a boulder, a trunk or a heap of rubble in a room
+
+`solidsInTriangles` of `geometry/rooms/solid-tops.js`: [its smallest example](geometry-rooms.md#to-stand-or-sit-on-a-boulder-a-trunk-or-a-heap-of-rubble-in-a-room).
+
 ## To stand or swim under the water of a shallow and see it close overhead
 
 `createWaterVeil` of `rendering/water/water-veil.js`: [its smallest example](rendering-water.md#to-stand-or-swim-under-the-water-of-a-shallow-and-see-it-close-overhead).
@@ -4122,6 +4226,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 `coloured` of `geometry/animals/flier-rows.js`: [its smallest example](geometry-animals.md#what-a-fly-a-wasp-a-dragonfly-a-moth-or-a-butterfly-looks-like-to-alter-one).
 
+## What a hand looks like by age, weather and work
+
+`handLines` of `geometry/people/hand-skin.js`: [its smallest example](geometry-people-g-l.md#what-a-hand-looks-like-by-age-weather-and-work).
+
 ## What a statue, a column, a cross or a trophy stands on: steps, a spreading foot, a shaft
 
 `spreadFoot` of `geometry/props/monument-parts.js`: [its smallest example](geometry-props-m-r.md#what-a-statue-a-column-a-cross-or-a-trophy-stands-on-steps-a-spreading-foot-a-shaft).
@@ -4140,7 +4248,7 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 ## What people wear in the streets of a city of today, by season and quarter
 
-`wardrobeOf` of `geometry/people/peoples-today.js`: [its smallest example](geometry-people.md#what-people-wear-in-the-streets-of-a-city-of-today-by-season-and-quarter).
+`wardrobeOf` of `geometry/people/peoples-today.js`: [its smallest example](geometry-people-m-r.md#what-people-wear-in-the-streets-of-a-city-of-today-by-season-and-quarter).
 
 ## Whatever floats on my water to rise with its waves and heel in its gusts
 
@@ -4200,7 +4308,7 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 ## Wings, a visor or trim on somebody's helmet
 
-`raisedVisor` of `geometry/people/helm-crests.js`: [its smallest example](geometry-people.md#wings-a-visor-or-trim-on-somebodys-helmet).
+`raisedVisor` of `geometry/people/helm-crests.js`: [its smallest example](geometry-people-g-l.md#wings-a-visor-or-trim-on-somebodys-helmet).
 
 ## Wood that takes the light and shows its grain
 

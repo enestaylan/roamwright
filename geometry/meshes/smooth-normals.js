@@ -3,7 +3,14 @@
  * `computeVertexNormals` (each triangle's unnormalised face normal added to its three corners, then each normalised), written
  * straight into the geometry's typed arrays, with no vector objects and no per-vertex calls, several times faster.
  *
+ * ```js
+ * const cloth = new THREE.PlaneGeometry(2, 2, 12, 12);
+ * cloth.attributes.position.setZ(40, 0.3);
+ * writeSmoothNormals(cloth); // after each change
+ * ```
+ *
  * @level matter
+ * @need right light on a cloth or a wave whose points move each frame
  * @module
  */
 

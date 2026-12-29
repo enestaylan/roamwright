@@ -2,7 +2,12 @@
  * A lime-rendered garden wall in the house kit. The broken render and the exposed stone tile the same face: only the thickness of the
  * missing plaster separates the two surfaces.
  *
+ * ```js
+ * gardenBoundary(kit, { length: 6, height: 2.2, drop: 0.4, plaster: [0.7, 0.66, 0.55], stone: [0.35, 0.3, 0.24], rng: mulberry32(3) });
+ * ```
+ *
  * @level place
+ * @need a garden wall whose plaster has fallen off in places
  * @module
  */
 
