@@ -86,7 +86,10 @@ export function onFloor({ walls, glass }, { frame, view }, floor, draw) {
 export function buildBase(work, wall, across, floor, out = 0.05) {
   if (!wall.falls) return;
   wearPart(work, 'trim');
-  work.walls.slab(across, [wallFoot(wall, across), floor], [-0.3, out], SIDE.noBack - SIDE.bottom);
+  const up = [wallFoot(wall, across), floor];
+  // in under a door goes its top alone: its ends there would lie in the plane of the wall round the corner
+  work.walls.slab(across, up, [0, out], SIDE.front + SIDE.left + SIDE.right);
+  work.walls.slab(across, up, [-0.3, out], SIDE.top);
 }
 
 /**

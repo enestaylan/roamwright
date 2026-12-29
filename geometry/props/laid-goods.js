@@ -86,7 +86,7 @@ function layKind(into, own, [wide, deep], kinds) {
       0,
       0,
       count[0] * (size[0] + gap),
-      tall - size[2] / 2,
+      tall - size[2] * 0.56,
       long,
       color.map(value => value * 0.4),
     );

@@ -34,6 +34,7 @@ import { drawAround } from './drawn-around.js';
 import { drawCell } from './drawn-cell.js';
 import { drawDoor } from './drawn-door.js';
 import { drawLift } from './drawn-lift.js';
+import { isInReach } from '../../math/numbers/kept-in-reach.js';
 
 const NONE = new Set();
 
@@ -231,6 +232,7 @@ export function createWalkInBuilding({ plan, around = plan.around, kit, parent, 
     const missing = nextToBuild(seen, home, from, coming);
     if (missing !== null) buildRoom(missing);
   }
+  let isNear = false;
   function update(dt, { camera, bodies = [], visitor = null, soon = [] }) {
     eye.setFromMatrixPosition(camera.matrixWorld);
     const [ex, ez] = toPlan([eye.x, eye.z]),
@@ -243,7 +245,7 @@ export function createWalkInBuilding({ plan, around = plan.around, kit, parent, 
       const work = beside.stands(solids => solids.length && hold(prismsOf(solids), takeAway)).finally(() => works.delete(work));
       works.add(work);
     }
-    const isNear = away < far.doors;
+    isNear = isInReach(isNear, away, far.doors);
     for (const door of doors) if (door.isOuter && (isNear || coming) && !hung.has(door.id)) hang(door);
     if (!isNear) {
       for (const each of hung.values()) each.group.visible = false;
