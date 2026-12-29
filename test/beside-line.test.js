@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import * as THREE from 'three';
-import { placesBeside, strewBeside } from '../geometry/towns/beside-line.js';
+import { kerbBags, placesBeside, strewBeside } from '../geometry/towns/beside-line.js';
 import { FERRY_HALLS } from '../geometry/towns/ferry-hall.js';
 import { cityUniforms } from '../rendering/towns/city-material.js';
 import { createQuayside } from '../rendering/towns/quayside.js';
@@ -51,4 +51,14 @@ test('far lights take the night and the height of the window, and go again', () 
   assert.ok(lights.points.every(({ material }) => material.uniforms.uIntensity === uniforms.uNight));
   lights.dispose();
   assert.equal(group.children.length, 0);
+});
+
+test('kerb bags follow the closing edge too and keep out of crossings', () => {
+  const block = [[0, 0], [0, 20], [20, 20], [20, 0]]; // prettier-ignore
+  const options = { every: 10, taken: 1, count: [3, 3], size: [1.5, 1.5], colours: [0x223344], isFree: x => x < 18 };
+  const rows = kerbBags([block], options);
+  assert.equal(rows.length, 6);
+  assert.equal(rows.filter(row => row.z < 1).length, 2);
+  assert.ok(rows.every(row => row.x < 18 && row.kind === 'bags' && row.count === 3 && row.size === 1.5 && row.colours[0] === 0x223344));
+  assert.deepEqual(kerbBags([[], block], { ...options, taken: 0 }), []);
 });

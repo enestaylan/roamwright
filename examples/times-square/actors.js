@@ -19,6 +19,10 @@ const WARES = [
   ['ring', { turned: 0.5 }],
   ['glasses', { turned: 0.5 }],
   ['cup', { colour: 0x1f6a4a, second: 0xf4f2ec }],
+  ['trainer', { colour: 0xe9e6da, second: 0x2a7fd4, turned: 0.4 }],
+  ['handbag', { colour: 0x20604a, turned: 0.2 }],
+  ['watch', { colour: 0x8d9297, swings: 0 }],
+  ['scent', { colour: 0x6fb7d8, swings: 0 }],
 ];
 
 /**

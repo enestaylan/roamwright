@@ -1,5 +1,5 @@
 /**
- * The parts of a bicycle: `spokedWheel`, a thin tyre with wires to its hub, and `cycleFrame`, the tubes, fork, bars, saddle and cranks between
+ * The parts of a bicycle: `spokedWheel`, a thin tyre with wires to its hub, `carrierBox`, in which a cook's dishes are carried, and `cycleFrame`, the tubes, fork, bars, saddle and cranks between
  * two of them. Worker-safe.
  *
  * ```js
@@ -15,7 +15,7 @@
 import { TAU } from '../../math/numbers/scalar.js';
 import { definePart, needed } from '../builder/assemble.js';
 import { jointOn } from './part-stuffs.js';
-import { addBar, addBox } from './vehicle-parts.js';
+import { addBar, addBox, addPad } from './vehicle-parts.js';
 import { BICYCLE_AT } from './rider-on-bicycle.js';
 import { VEHICLE_FACE, VEHICLE_LEVELS } from './vehicle-mesh.js';
 
@@ -61,6 +61,23 @@ export const spokedWheel = definePart(
     return { hub: { ...jointOn({ at: null }, hub), radius } };
   },
 );
+
+/** A cook's insulated box on the rack of a bicycle, `size` metres broad, high and long, rounded and strapped shut, with a pale band round it. On the `inside` of its chassis. */
+export const carrierBox = definePart('carrierBox', { size: [[0.42, 0.4, 0.44]] }, ({ mesh, level }, { at, size }) => {
+  mesh.at(at, () => layCarrierBox(mesh, size, level));
+  return {};
+});
+
+function layCarrierBox(mesh, [wide, high, long], level) {
+  const foot = 0.76,
+    behind = -0.62,
+    pad = (y, size, round, face) => addPad(mesh, { at: [0, y, behind], size, round, face, few: level > 0 });
+  pad(foot + high / 2, [wide, high, long], 0.045, paint);
+  if (level > 1) return;
+  pad(foot + high * 0.93, [wide + 0.02, high * 0.1, long + 0.02], 0.02, dark);
+  pad(foot + high * 0.52, [wide + 0.006, 0.035, long + 0.006], 0.01, VEHICLE_FACE.second);
+  addBox(mesh, [-0.12, foot - 0.02, behind - long / 2 + 0.03], [0.12, foot, behind + long / 2], dark);
+}
 
 /** The frame of a bicycle with its fork, bars, saddle and cranks, on the `inside` of a chassis whose axles it joins. */
 export const cycleFrame = definePart('cycleFrame', {}, ({ mesh, level }, { fits, at }) => {

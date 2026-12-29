@@ -57,7 +57,7 @@ const LATTICE_STEP = 3.2; // metres between the posts of an open frame
  * @property {readonly string[]} [shots] The kinds of picture it may show, of `SCREEN_SHOTS`; all of them if not given.
  * @property {number} [hold=8] Seconds each is held before the next; 0 for a poster that stays.
  * @property {number} [colours] Which set of `SCREEN_PALETTES` or of those given; a new one each time if not given.
- * @property {number[]} [words] `[first, how many]` of the names given are its own; three of all, others than its neighbours', if not given.
+ * @property {number[]} [words] `[first, how many]` of the names given are its own; one that no other has as long as there are enough, and in time the next, if not given.
  * @property {number[]} [room] `[from, to]`, shares of its breadth, where names and people stand, for one whose rest is hidden from where it is mostly seen; its
  *   {@link ScreenPanel} `flat` if not given.
  * @property {number} [run=0] Metres a second at which letters run along it, instead of pictures.

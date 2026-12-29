@@ -4,6 +4,7 @@
  * @module
  */
 import { fingerPiers } from 'roamwright/geometry/towns/finger-piers.js';
+import { createOutlineField } from 'roamwright/math/plane/outline-field.js';
 import { insidePolygon } from 'roamwright/math/plane/polygon.js';
 import { planSkyline } from 'roamwright/geometry/towns/skyline.js';
 import { TOWER_STYLES } from 'roamwright/geometry/towns/tower-styles.js';
@@ -34,7 +35,8 @@ export const parks = [
   [[-235, -2590], [-110, -2560], [860, -4230], [2190, -6700], [2068, -6774], [717, -4275]],
 ]; // prettier-ignore
 
-const { spire, crystal, cake, granite, slab } = TOWER_STYLES,
+const FOUND = 400, // metres a side of the squares by which a water or a park is found
+  { spire, crystal, cake, granite, slab } = TOWER_STYLES,
   // the towers downtown and over the rivers, by the heights that are published
   FAR = [
     [-2338, 4997, 541, 12, crystal], [-2203, 5230, 329, 8, crystal], [-2236, 5286, 298, 13, crystal], [-1924, 5064, 241, 113, spire], [-1696, 5242, 265, 15, crystal],
@@ -47,8 +49,8 @@ function rise(x, z) {
   const bump = (cx, cz, wide, high) => high * Math.exp(-((x - cx) ** 2 + (z - cz) ** 2) / wide ** 2);
   return 0.3 + bump(300, 0, 1300, 0.75) + bump(-1900, 5500, 1100, 1) + bump(2700, -1700, 900, 0.25) + bump(-900, 700, 700, 0.2);
 }
-const within = outlines => (x, z) => outlines.some(points => insidePolygon(points, x, z)),
-  [wet, green] = [within(water), within(parks)];
+const within = outlines => createOutlineField(outlines, { cell: FOUND }),
+  [wetAt, greenAt] = [within(water), within(parks)];
 
 /** The houses from a kilometre off to the island's ends, and the towers on the other banks. */
 export const farHouses = [
@@ -57,7 +59,7 @@ export const farHouses = [
   ...planSkyline({
     ...{ ...GRID, seed: 21, reach: 6200, inner: 905, lots: [60, 110], finest: 55 },
     ...{ heights: [16, 80], tall: { share: 0.24, heights: [95, 220] }, rise },
-    isFree: (x, z) => insidePolygon(island, x, z) && !green(x, z),
+    isFree: (x, z) => insidePolygon(island, x, z) && greenAt(x, z) < 0,
     towers: FAR.map(([x, z, height, age, style]) => ({ x, z, height, age, style, wide: 48 })),
   }),
   // the far banks: houses of flats here and there over the low roofs
@@ -68,6 +70,6 @@ export const farHouses = [
       tall: { share: 0.05, heights: [60, 130] },
       styles: { cake, crystal, flats: TOWER_STYLES.flats, loft: TOWER_STYLES.loft },
     },
-    isFree: (x, z) => !insidePolygon(island, x, z) && !wet(x, z),
+    isFree: (x, z) => !insidePolygon(island, x, z) && wetAt(x, z) < 0,
   }),
 ];
