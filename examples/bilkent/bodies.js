@@ -3,6 +3,7 @@
  * @module
  */
 import { readMapLine } from 'roamwright/geometry/maps/map-features.js';
+import { bentOutline } from 'roamwright/math/plane/curve.js';
 import { HOUSES } from './data/houses.js';
 import { bareLand } from './levels.js';
 import { entrances } from './life/entrances.js';
@@ -11,6 +12,7 @@ const FOOT = 5, // metres its walls go down under its lowest floor: the campus l
   LOW = 0.6; // where on a slope a floor lies that nobody has told, between the lowest corner of the house and the highest
 
 const DARK = 0x3a4148,
+  CREAM = 0xdfd5bd,
   STONE = { surface: 'stone', colour: 0xa69c8c },
   // a faculty's window: its rooms behind their own blinds, a slab under it, and what the rain has washed off that
   WINDOW = { room: 'school', ledge: { out: 0.07, high: 0.05 }, stain: 0.55 },
@@ -67,6 +69,67 @@ const LOOKS = {
     base: { high: 0.5, out: 0.05, ...STONE },
     crown: { kind: 'parapet', high: 0.6, out: 0.45, surface: 'concrete', colour: 0x7a6650 },
   },
+  // cream walls without a window but where a stretch of them says so
+  plain: {
+    windows: null,
+    base: { high: 0.6, out: 0.05, ...STONE },
+    crown: { kind: 'eave', high: 1.5, out: 0.12, surface: 'render', colour: CREAM },
+  },
+  // pairs of windows between bands of plaster, under a parapet faced with tiles
+  paired: {
+    windows: { ...WINDOW, every: 3.3, width: 0.9, group: 2, gap: 0.25, sill: 1.05, head: 2.6, panes: [1, 2], bar: 0.06, frame: 0x4c3f33 },
+    bands: { low: -0.35, high: 0.8, out: 0.09, surface: 'render', colour: 0xddd0b4 },
+    base: { high: 0.6, out: 0.05, ...STONE },
+    crown: { kind: 'parapet', high: 1.1, out: 0.1, surface: 'stone', colour: 0xd5cbb6 },
+  },
+};
+/** The fronts of single stretches of a house's wall. */
+const STRETCHES = {
+  ...LOOKS,
+  // a drum's galleries, one over another: a deep ribbed parapet before a dark recess with glass between upright fins
+  galleries: {
+    windows: {
+      band: true,
+      every: 1.2,
+      sill: 1.45,
+      head: 3.28,
+      sunk: 0.3,
+      panes: [1, 1],
+      bar: 0.07,
+      frame: 0x5b4330,
+      room: 'hall',
+      stain: 0,
+    },
+    wall: { surface: 'render', colour: 0x4d453b },
+    margin: 0.02,
+    bands: [
+      { low: -0.32, high: 1.3, out: 0.75, under: 2, surface: 'render', colour: CREAM, wear: 0.3 },
+      { low: 1.3, high: 1.42, out: 0.6, under: 2, surface: 'concrete', colour: 0xb9ad94 },
+    ],
+    fins: { every: 2.4, width: 0.14, out: 0.62, surface: 'render', colour: CREAM },
+    crown: { kind: 'eave', high: 2.1, out: 0.55, surface: 'render', colour: CREAM },
+  },
+  grid: {
+    windows: { every: 40, width: 3.5, sill: 0.95, head: 2.9, sunk: 0.45, panes: [4, 11], bar: 0.11, frame: 0xd8cfb8, room: 'hall' },
+    wall: { surface: 'stone', colour: 0xddd2b8 },
+  },
+  folded: {
+    windows: { band: true, every: 2.44, sill: 0.35, head: 3.1, sunk: 0.3, panes: [2, 3], bar: 0.07, frame: 0x3d3a37, room: 'hall' },
+    margin: 0,
+    piers: { every: 2.44, width: 1.35, out: 0.5, surface: 'stone', colour: 0xe0d6c0 },
+    bands: null,
+  },
+  bay: {
+    windows: { band: true, every: 1.2, sill: 0.1, head: 3.4, sunk: 0.1, panes: [1, 2], bar: 0.09, frame: 0xf0efec, room: 'hall' },
+    wall: { surface: 'render', colour: 0xf0eee8 },
+    bands: null,
+  },
+  fins: {
+    windows: { band: true, every: 1.45, sill: 0.5, head: 3.2, sunk: 0.35, panes: [1, 4], bar: 0.1, frame: 0x8d8472, room: 'hall' },
+    margin: 0,
+    fins: { every: 1.45, width: 0.2, out: 0.55, surface: 'render', colour: 0xf2f0ea },
+    bands: null,
+  },
 };
 const TILES = { kind: 'flat', surface: 'tiles', colour: 0xa9573c },
   FELT = { kind: 'flat', surface: 'gravel', colour: 0x97938a };
@@ -102,16 +165,42 @@ function doorsOf(line, points) {
   return [{ ...DOOR, at: best.at }];
 }
 
+// A stretch of a house's wall from one corner of its outline on to another, side by side, each as a row of a plan's `fronts`.
+const SUNK_GRID = 3; // storeys a tower's grid of panes goes up through
+function stretchOf({ from, to, look }, outline, [x0, z0], cellars) {
+  const corner = text => {
+      const [[x, z]] = readMapLine(text);
+      return outline.findIndex(([ox, oz]) => Math.hypot(ox + x0 - x, oz + z0 - z) < 0.05);
+    },
+    [first, last] = [corner(from), corner(to)],
+    rows = [];
+  if (first < 0 || last < 0) throw new RangeError(`no corner of the house at ${first < 0 ? from : to}`);
+  for (let i = first; i !== last; i = (i + 1) % outline.length) {
+    const [a, b] = [outline[i], outline[(i + 1) % outline.length]],
+      near = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2],
+      { windows, ...words } = STRETCHES[look];
+    if (look !== 'grid') rows.push({ near, ...words, windows });
+    else rows.push({ near, ...words, windows: null }, { near, storeys: [cellars + 1], windows: { ...windows, span: SUNK_GRID } });
+  }
+  return rows;
+}
+
 /**
  * @param {object} house A row of `HOUSES`, with what follows of it.
  * @param {string} [house.name='Bina'] @param {string} [house.letter] What it is called, the letter before the name. @param {string} house.line Its outline, `x,z` by `x,z`.
  * @param {number[]} house.storeys How high each is, from the lowest. @param {number} [house.cellars=0] How many of them lie under the ground floor.
  * @param {number} house.colour Its walls. @param {string} [house.roof] `'tiles'`, or flat with gravel. @param {string} [house.look='faculty'] One of the kinds of front above.
+ * @param {{ from: string, to: string, look: string }[]} [house.fronts] Stretches of its wall from one corner on to another that have a front of their own.
+ * @param {number} [house.bent] Metres between the points of its round walls, where its outline has too few.
  * @param {(x: number, z: number) => number} groundAt The land.
  * @returns {object} A plan for `readBuilding`.
  */
-export function closedBody({ name = 'Bina', letter, line, storeys, cellars = 0, colour, roof, look = 'faculty', ...rest }, groundAt) {
-  const points = readMapLine(line),
+export function closedBody(
+  { name = 'Bina', letter, line, storeys, cellars = 0, colour, roof, look = 'faculty', fronts = [], bent, ...rest },
+  groundAt,
+) {
+  const told = readMapLine(line),
+    points = bent ? bentOutline(told, { spacing: bent, straight: 9, corner: 0.45 }) : told,
     [x0, z0] = points[0],
     outline = points.map(([x, z]) => [x - x0, z - z0]),
     { windows, wall, ...front } = LOOKS[look],
@@ -120,6 +209,7 @@ export function closedBody({ name = 'Bina', letter, line, storeys, cellars = 0, 
   return {
     ...{ name: letter ?? name, at: [x0, z0], y: floorOf({ ...rest, line }, groundAt), outline, cellars: cellars + 1 },
     front: { ...front, windows, wall: { surface: 'render', wear: 0.12, ...wall, colour: paler(colour) } },
+    fronts: fronts.flatMap(stretch => stretchOf(stretch, outline, [x0, z0], cellars)),
     storeys: levels.map((level, i) => ({ ...level, rooms: { name: 'rooms', ...(i === cellars + 1 && { doors: doorsOf(line, points) }) } })),
     roof: roof === 'tiles' ? TILES : FELT,
   };

@@ -21,7 +21,7 @@ import { thingsInPaving } from './things.js';
 const ASPHALT = { surface: 'asphalt', rise: -KERB, wear: 0.55, group: 'road' },
   KERBSTONE = { width: 0.18, surface: 'granite', colour: 0x9b978f, wear: 0.4 },
   FOREST = { surface: 'grass', colour: 0x5d6b39, wear: 0.7, seed: 5 },
-  LAWN = { surface: 'grass', colour: 0x7f8649, wear: 0.45, seed: 3 },
+  LAWN = { surface: 'grass', colour: 0x7f8351, wear: 0.45, seed: 3 },
   BED = {
     surface: 'grass',
     colour: 0x59683a,
@@ -64,14 +64,14 @@ function zebras() {
 }
 
 // Mown grass: strawy under the woods, and thin and trodden bare along the paths, most where they are narrow for all who come by.
+const CELL = 2; // metres between the points at which the land's height is held
 const grassOfCampus = () =>
   createNaturalCover({
-    ...{ country: 'lawn', seed: 7, tones: { grass: 0x6c7a3c, straw: 0x94895a } },
+    ...{ country: 'lawn', seed: 7, held: CELL, tones: { grass: 0x6a7343, straw: 0x94895c } },
     areas: WOODS.map(line => ({ points: readMapLine(line), soft: 2.5, dry: 0.62, damp: 0.05, worn: 0.3 })),
-    ways: PATHS.map(({ line, width }) => ({ line: readMapLine(line), width: width + 0.24, soft: 0.8, worn: width < 3 ? 0.95 : 0.7 })),
+    ways: PATHS.map(({ line, width }) => ({ line: readMapLine(line), width: width + 0.24, worn: width < 3 ? 0.74 : 0.52 })),
   });
 
-const CELL = 2; // metres between the points at which the land's height is held
 const UP = 3; // metres over the land from which on a door is one to a roof or a balcony
 
 /**
@@ -120,7 +120,7 @@ export function campusGround(plans) {
     isInSquare = ({ points }) => insidePolygon(PRECINCT, ...points[0]);
   return {
     ...{ size: 832, cell: CELL, bound: 470, heightAt: bareLand },
-    base: { surface: 'grass', colour: 0x7d8748, wear: 0.5, seed: 4 },
+    base: { surface: 'grass', colour: 0x7c8250, wear: 0.5, seed: 4 },
     grades,
     areas: [
       ...each(WOODS, FOREST),

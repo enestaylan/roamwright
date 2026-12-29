@@ -15,6 +15,7 @@
  * @module
  */
 import { partsArrays } from '../../geometry/plants/foliage.js';
+import { plantPixels } from '../../geometry/plants/plant-pixels.js';
 import { growKind } from '../../geometry/plants/plant-trees.js';
 import { crowdJobs } from '../../geometry/people/crowd-jobs.js';
 import { paintNaturalCover } from '../../geometry/land/natural-cover.js';
@@ -38,4 +39,5 @@ export const worldJobs = () => ({
   'natural cover': paintNaturalCover,
   'tree picture': tree => bakeTreeImpostorRow(tree),
   'grown tree': grownTree,
+  'plant texture': plantPixels,
 });

@@ -82,7 +82,7 @@ function buildWindow(faces, hole, wall, seed, floor) {
  * @param {object} front Of `readBuilding`: its line `from` `to` (outside to its right), its `levels`, how many of its storeys are cellars (`lowest`), its `holes`,
  *   what each of its storeys has for a wall (`own`), the stretches of its top that are `bare` (`{ from, to }` metres, the whole of it if not said), its `number`, and `words`: what `planFront` takes, and
  *   `base`: `{ high, surface, colour, out }`, its foot, counted from the first floor over the cellars;
- *   `bands`: `{ low, high, surface, colour, out, storeys }`, one along each floor, from `low` to `high` metres over it;
+ *   `bands`: `{ low, high, surface, colour, out, storeys, under }`, one along each floor, from `low` to `high` metres over it, and along `under` of the cellars where the land falls away from them;
  *   `piers`: `{ every, width, out, surface, colour, from, to, ends }`, upright, from storey `from` to `to`; `fins` the same, thin;
  *   `lean`: radians, how far it leans outward as it rises (`leaning-fronts.js`);
  *   `crown`: `{ kind: 'parapet' | 'eave' | 'none', high, out, surface, colour }`.
@@ -139,9 +139,9 @@ export function buildFront(faces, front, { foot, crowned = true, pierTop = Infin
   upright(words.piers, SIDE.noBack);
   upright(words.fins && { width: 0.12, every: 1.5, ...words.fins }, SIDE.front + SIDE.left + SIDE.right + SIDE.top);
   for (const band of words.bands ? [].concat(words.bands) : []) {
-    const { low = -0.3, high = 0, out = 0.06, storeys = null, surface = 'concrete', colour, wear } = band;
+    const { low = -0.3, high = 0, out = 0.06, storeys = null, under = 0, surface = 'concrete', colour, wear } = band;
     paintedWith(faces, { surface, colour, wear }, own);
-    for (let k = lowest; k < levels.length; k++) {
+    for (let k = Math.max(0, lowest - under); k < levels.length; k++) {
       if (storeys && !storeys.includes(k - lowest)) continue;
       const cut = holes.filter(hole => hole.v0 < levels[k] + high && hole.v1 > levels[k] + low).sort((a, b) => a.u0 - b.u0);
       let left = 0;

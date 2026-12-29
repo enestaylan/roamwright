@@ -9,6 +9,8 @@
 import { wallFrame } from '../builder/city-surface.js';
 
 const OUTWARD = 0.05, // metres past an edge at which is asked what lies there
+  NEAR_CORNER = 0.4, // metres from a corner within which a hair's breadth past it is asked instead: so far inside a sharp one may be outside again
+  HAIR = 0.004,
   ASKED = 0.5, // metres along an edge between two such questions
   HALVED = 5, // times the place where the answer changes is halved in on
   STRETCH = 2, // metres of an edge laid at once
@@ -55,6 +57,11 @@ export function stretchesOf(long, ask) {
   return runs;
 }
 
+function evenly(from, to) {
+  const count = Math.max(1, Math.round((to - from) / STRETCH));
+  return Array.from({ length: count + 1 }, (_, n) => from + ((to - from) * n) / count);
+}
+
 /**
  * The beams along one line of an area, which lies to its left.
  *
@@ -63,9 +70,11 @@ export function stretchesOf(long, ask) {
  * @param {number} o.width How broad the beam is, into the area.
  * @param {(x: number, z: number) => *} o.beyond What lies at a place outside, or null where nothing is to be laid; asked just past the edge.
  * @param {(there: *, x: number, z: number) => number[]} o.levels `[low, top]` of the beam at a place of the edge, beside what lies there.
+ * @param {(from: number[], to: number[]) => number[]} [o.bends] Where the land under a straight line changes its slope, metres along it: a beam that ended elsewhere would leave the land
+ *   standing over it between its two ends.
  * @returns {Beam[]}
  */
-export function beamsAlong({ line, closed, width, beyond, levels }) {
+export function beamsAlong({ line, closed, width, beyond, levels, bends }) {
   const beams = [],
     many = closed ? line.length : line.length - 1,
     wayOf = i => {
@@ -84,11 +93,14 @@ export function beamsAlong({ line, closed, width, beyond, levels }) {
     if (length < 1e-3) continue;
     const at = (along, out) => [a[0] + frame.ax * along + frame.nx * out, a[1] + frame.az * along + frame.nz * out],
       ends = [insetAt(i), insetAt(i + 1)].map(inset => Math.min(inset, length * 0.49));
-    for (const { from, to, there } of stretchesOf(length, along => beyond(...at(along, OUTWARD), ...at(along, -OUTWARD)))) {
+    const turns = bends?.(a, b) ?? [],
+      asked = (along, off) => beyond(...at(along, off), ...at(along, -off)),
+      beside = along => asked(along, OUTWARD) ?? (Math.min(along, length - along) < NEAR_CORNER ? asked(along, HAIR) : null);
+    for (const { from, to, there } of stretchesOf(length, beside)) {
       if (there === null || to - from < 0.01) continue;
-      const count = Math.max(1, Math.round((to - from) / STRETCH));
-      for (let k = 0; k < count; k++) {
-        const [u0, u1] = [k, k + 1].map(n => from + ((to - from) * n) / count),
+      const stops = turns.length ? [from, ...turns.filter(u => u > from + 0.05 && u < to - 0.05), to] : evenly(from, to);
+      for (let k = 0; k + 1 < stops.length; k++) {
+        const [u0, u1] = [stops[k], stops[k + 1]],
           [p0, p1] = [at(u0, 0), at(u1, 0)],
           [[low0, top0], [low1, top1]] = [levels(there, ...p0), levels(there, ...p1)];
         beams.push({

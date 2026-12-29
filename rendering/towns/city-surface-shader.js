@@ -45,8 +45,8 @@ float cityJoints(vec2 f, vec2 size, float halfWide, float pixel) {
   float near = max(cityJoint(e.x, halfWide, pixel), cityJoint(e.y, halfWide, pixel)), mean = 2.0 * halfWide * (1.0 / size.x + 1.0 / size.y);
   return mix(near, mean, smoothstep(0.25, 0.7, pixel / min(size.x, size.y)));
 }
-// small cubes in fans that lie over one another as scales, row over row by half a fan: where in its stone a point is, and which stone it is. laid: half a fan, a stone, half a joint, how low its rings' middle is
-void cityFans(vec2 q, vec4 laid, out vec2 f, out vec2 stone) {
+// small cubes in fans that lie over one another as scales, row over row by half a fan: where in its stone a point is, which stone it is, and which fan that is of and how near its rim, 0 to 1. laid: half a fan, a stone, half a joint, how low its rings' middle is
+void cityFans(vec2 q, vec4 laid, out vec2 f, out vec2 stone, out vec3 whole) {
   float half_ = laid.x, row = floor(q.y / half_), low = laid.w * half_; vec2 at = vec2(0.0), fan = vec2(0.0);
   for (int i = 0; i < 2; i++) {
     float r = row + float(i), aside = mod(r, 2.0) * half_, n = floor((q.x - aside) / (2.0 * half_) + 0.5);
@@ -56,7 +56,7 @@ void cityFans(vec2 q, vec4 laid, out vec2 f, out vec2 stone) {
   // rings from its rim inward; whole stones in each, laid across the joints of the last. The rim is round its own middle, the rings round one lower down
   float out_ = half_ + low, ring = (out_ - length(at + vec2(0.0, low))) / laid.y, k = floor(ring), mid = max(out_ - (k + 0.5) * laid.y, laid.y * 0.5),
     along = atan(at.x, at.y + low) * max(3.0, floor(6.2831853 * mid / laid.y + 0.5)) / 6.2831853 - 0.5 * mod(k, 2.0);
-  f = vec2(fract(along), fract(ring)); stone = vec2(floor(along) + 31.0 * fan.x, k + 53.0 * fan.y);
+  f = vec2(fract(along), fract(ring)); stone = vec2(floor(along) + 31.0 * fan.x, k + 53.0 * fan.y); whole = vec3(fan, length(at) / half_);
 }
 `;
 
@@ -205,8 +205,8 @@ const grounds = /* glsl */ `
     vec2 g = vL.xz; float lanes = seed;
     float stones = smoothstep(0.52, 0.78, fine.g), near = 1.0 - smoothstep(0.012, 0.06, pixel);
     tone *= (0.88 + 0.24 * broad.r) * (0.94 + 0.12 * mid.r) * mix(1.0 + 0.42 * (stones - 0.2), 1.0, smoothstep(0.004, 0.03, pixel));
-    // laid in lengths of many metres, each paled by the sun for another span of years
-    tone *= 0.93 + 0.14 * cityHash(floor(vec2(g.x * 0.021 + g.y * 0.004, g.y * 0.023 - g.x * 0.003)) + 11.0);
+    // paled by the sun over many metres, without an edge: one that runs across a road shows from the air as a stripe
+    tone *= 0.9 + 0.2 * smoothstep(0.25, 0.75, vast.b);
     if (lanes > 0.5) {
       // wheels polish two tracks in every lane and engines drip between them
       float lane = fract(q.x / 3.2 + 0.5 * mod(lanes, 2.0)) - 0.5, track = exp(-pow((abs(lane) - 0.25) * 9.0, 2.0)), middle = exp(-pow(lane * 9.0, 2.0));
@@ -218,7 +218,7 @@ const grounds = /* glsl */ `
     float h = cityHash(id + 7.0), turn = step(0.5, fract(h * 17.0));
     vec2 half2 = mix(vec2(0.45, 2.2 + 2.6 * fract(h * 31.0)), vec2(1.9, 0.6 + 0.6 * fract(h * 13.0)), turn), d2 = abs(f) - half2; float edge = max(d2.x, d2.y) + (mid.g - 0.5) * 0.05;
     if (h > 0.74) { float inside = 1.0 - smoothstep(-pixel, pixel, edge), tar = 1.0 - smoothstep(0.014, 0.022 + pixel, abs(edge));
-      tone *= mix(1.0, 0.8 + 0.14 * fract(h * 7.0), inside); tone *= 1.0 - 0.3 * tar * near; cityGloss += tar * 0.25 * near; }
+      tone *= mix(1.0, 0.8 + 0.14 * fract(h * 7.0), inside * (1.0 - 0.6 * smoothstep(0.05, 0.25, pixel))); tone *= 1.0 - 0.3 * tar * near; cityGloss += tar * 0.25 * near; }
     // hair cracks where the road is old, and here and there the thin line of tar that closed one
     float old = smoothstep(0.55, 0.7, vast.r), crack = smoothstep(0.88, 0.96, broad.a) * old, sealed = near * smoothstep(0.58, 0.64, vast.g), seal = 0.0;
     if (sealed > 0.0) seal = smoothstep(0.93, 0.97, texture2D(uDetail, turned * 0.06).a) * sealed;
@@ -237,12 +237,14 @@ const grounds = /* glsl */ `
     relief = (1.0 - joint) * (0.9 + 0.1 * fine.g); cityRough = 0.85; cityStands = 0.006;
   } else if (${is('setts')}) {
     if (seed > 3.5 && seed < 7.5) {
-      int row = 3 * int(seed - 3.5); vec4 laid = uSettFans[row], look = uSettFans[row + 1]; vec2 f, one;
-      cityFans(q + 0.012 * (mid.rg - 0.5), laid, f, one);
+      int row = 3 * int(seed - 3.5); vec4 laid = uSettFans[row], look = uSettFans[row + 1]; vec2 f, one; vec3 whole;
+      cityFans(q + 0.012 * (mid.rg - 0.5), laid, f, one, whole);
       float joint = cityJoints(f, vec2(laid.y), laid.z, pixel), far = smoothstep(0.3, 1.1, pixel / laid.y), h = cityHash(one), hue = cityHash(one.yx + 7.0) - 0.5;
       // flat stones, each its own; grit in the joints; and over many metres where feet have cleaned it and where rain lies
       vec3 stone = vec3(1.0 + look.z * (h - 0.5)) * (1.0 + look.w * hue * vec3(0.16, 0.02, -0.18)) * (h > 0.96 ? 0.8 : 1.0) * (0.94 + 0.12 * fine.g);
-      tone *= mix(stone, vec3(0.992), far) * mix(vec3(1.0), vec3(1.0 - look.x) * vec3(1.03, 1.0, 0.94), joint) * (0.84 + 0.32 * broad.r) * (0.93 + 0.14 * mid.r);
+      // where no stone can be told from the next one still sees the fans: each of another basketful, its rim a line of joints
+      float scale = 1.0 - smoothstep(0.12, 0.5, pixel / laid.x); vec3 basket = vec3(1.0 + scale * (0.1 * (cityHash(whole.xy + 5.0) - 0.5) - 0.13 * smoothstep(0.78, 1.0, whole.z) + 0.03));
+      tone *= mix(stone, basket, far) * mix(vec3(1.0), vec3(1.0 - look.x) * vec3(1.03, 1.0, 0.94), joint) * (0.84 + 0.32 * broad.r) * (0.93 + 0.14 * mid.r);
       relief = 1.0 - joint; cityRough = 0.8; cityStands = look.y;
       vec4 frame = uSettFans[row + 2];
       if (frame.x > 0.0) {
@@ -284,7 +286,7 @@ const grounds = /* glsl */ `
     if (${is('grass')}) tone *= mix(vec3(1.09, 1.02, 0.86), vec3(0.93, 1.0, 0.9), smoothstep(0.34, 0.66, vast.g * 0.55 + broad.b * 0.3 + clump * 0.15));
     if (${is('grass')} && vSeen.x > 0.02) {
       // where feet go it is thin and strawy first, then in patches bare: pale trodden earth with grit in it, and tufts that have held on
-      float trod = vSeen.x * 1.15 + (clump - 0.5) * 0.75 + (broad.g - 0.5) * 0.35, bare = smoothstep(0.52, 0.68, trod), thin = smoothstep(0.2, 0.55, trod);
+      float trod = vSeen.x * 1.15 + (clump - 0.5) * 0.75 + (broad.g - 0.5) * 0.35, bare = smoothstep(0.52 - 0.14 * afar, 0.68 + 0.14 * afar, trod), thin = smoothstep(0.2, 0.55, trod);
       body = mix(body * mix(vec3(1.0), vec3(1.28, 1.08, 0.86), thin), vec3(0.235, 0.182, 0.122), bare); tone = mix(tone, vec3((0.78 + 0.3 * broad.r) * (0.8 + 0.4 * fine.g) * (0.86 + 0.28 * mid.g)), bare);
     }
   } else {

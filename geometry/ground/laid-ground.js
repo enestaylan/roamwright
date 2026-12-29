@@ -199,6 +199,20 @@ export function layGround({
   for (const { points, y, open = false, surface = 'gravel', colour = 0x75614a, wear = 0.6 } of holes)
     for (const part of convexParts(points)) file(pieces, part, { area: { y, surface, colour, wear, isHole: true, isBare: open } });
 
+  // where a line from place to place crosses the lines of the land's squares, metres along it: there alone its height bends
+  function crossings(from, to) {
+    const length = Math.hypot(to[0] - from[0], to[1] - from[1]),
+      found = [];
+    for (const axis of [0, 1]) {
+      const [a, b] = [from[axis], to[axis]],
+        first = axis ? rect.z0 : rect.x0;
+      if (Math.abs(b - a) < 1e-6) continue;
+      for (let k = Math.ceil((Math.min(a, b) - first) / cell); first + k * cell < Math.max(a, b); k++)
+        found.push(((first + k * cell - a) / (b - a)) * length);
+    }
+    return found.sort((a, b) => a - b);
+  }
+
   // ── What stands along the edges ──
   const groupOf = area => area?.group ?? area,
     beams = new Map();
@@ -221,6 +235,7 @@ export function layGround({
             outer = heightOf(there === base ? null : there, x, z);
           return [Math.min(inner, outer), y ?? Math.max(inner, outer) + rise];
         },
+        bends: crossings,
       }),
     );
     beams.set(area, list);
@@ -328,16 +343,7 @@ export function layGround({
           beside = (height, u, off) => height(from[0] + frame.ax * u + frame.nx * off, from[1] + frame.az * u + frame.nz * off),
           topAt = u => beside(heightAt, u, -BESIDE),
           footAt = u => beside(floorAt, u, BESIDE),
-          crossings = [0, 1].flatMap(axis => {
-            const [a, b] = [from[axis], to[axis]],
-              first = axis ? rect.z0 : rect.x0,
-              lines = [];
-            if (Math.abs(b - a) < 1e-6) return lines;
-            for (let k = Math.ceil((Math.min(a, b) - first) / cell); first + k * cell < Math.max(a, b); k++)
-              lines.push(((first + k * cell - a) / (b - a)) * length);
-            return lines;
-          }),
-          stops = [0, ...crossings.filter(u => u > 0.01 && u < length - 0.01).sort((a, b) => a - b), length];
+          stops = [0, ...crossings(from, to).filter(u => u > 0.01 && u < length - 0.01), length];
         const beyond = [(from[0] + to[0]) / 2 - frame.nx * BESIDE, (from[1] + to[1]) / 2 - frame.nz * BESIDE];
         if (walls.some(({ outline: wall }) => insidePolygon(wall, ...beyond))) return;
         faces.place(frame, OPEN_SKY);

@@ -32,13 +32,14 @@ function panels({ from: [x0, z0], to: [x1, z1], lean, y }) {
 // The bowl of the science fountain: rows of stone to sit on round its west and south, each a step up from the last.
 /** The bowl of the science fountain: its middle, where its first row begins, how deep and high each is, how many, and its ends in half turns from the east on over the south. */
 export const BOWL = { x: -38, z: 135, first: 8.6, deep: 0.82, high: 0.17, rows: 9, from: 0.12, to: 1.18 }; // the ends in half turns from the south-east on to the north-west
+const BENDS = 72; // pieces its curve is cut into: some 0.6 m, which no eye finds corners in
 function bowl() {
   const { x, z, first, deep, high, rows, from, to } = BOWL,
     y = level('science').y,
     sector = r => [
       [x, z],
-      ...Array.from({ length: 25 }, (_, i) => {
-        const turn = (from + ((to - from) * i) / 24) * Math.PI;
+      ...Array.from({ length: BENDS + 1 }, (_, i) => {
+        const turn = (from + ((to - from) * i) / BENDS) * Math.PI;
         return [x + Math.cos(turn) * r, z + Math.sin(turn) * r];
       }),
     ];
@@ -57,8 +58,9 @@ export function squareAreas() {
     { ...FANS, points: terrace.points, y: terrace.y, edge: { width: 0.35, rise: 0.02, colour: 0x6a6b69 } },
     ...panels({ from: [-52, 57.5], to: [-13, 63], lean: 0.055, y: terrace.y }),
     { ...FANS, points: walk.points, y: walk.y, seed: 3, edge: { width: 0.2, colour: 0xb09d92 } },
-    { ...FANS, points: roundOutline(BOWL.x, BOWL.z, BOWL.first), y: science.y },
     ...bowl(),
+    // the floor of the bowl lies over its rows, which are cut from the middle out
+    { ...FANS, points: roundOutline(BOWL.x, BOWL.z, BOWL.first), y: science.y },
     // the apse of the statue bites into the pool, three steps up from the square
     ...apse(),
   ];

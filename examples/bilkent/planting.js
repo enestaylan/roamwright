@@ -7,6 +7,7 @@ import { readMapLine } from 'roamwright/geometry/maps/map-features.js';
 import { mulberry32 } from 'roamwright/math/numbers/random.js';
 import { insidePolygon } from 'roamwright/math/plane/polygon.js';
 import { leafCardCutout } from 'roamwright/rendering/materials/leaf-card-texture.js';
+import { leafCardTexture, paintPlantTexturesBy, plantTexturesPainted } from 'roamwright/rendering/materials/plant-textures.js';
 import { grownTreeKind, standPlaceTrees } from 'roamwright/rendering/plants/place-trees.js';
 import { BEDS, WOODS } from './data/map.js';
 
@@ -92,12 +93,20 @@ function places(isOpen, seed) {
  * @returns {{ update: () => void, ready: Promise<number> }}
  */
 export function plantCampus({ worldGroup: parent, camera, land, workers, seed }, isOpen) {
+  // the leaves are waited for; the bark is asked for as the first tree is drawn, and comes when nothing else is left to do
+  paintPlantTexturesBy(workers.pooled() ? what => workers.run('plant texture', what) : null, { fine: true, sharp: 8 });
+  leafCardTexture();
+  const leaves = plantTexturesPainted();
   return standPlaceTrees(
-    { heightAt: land.groundAt, trees: [], tiles: [{ index: 0 }], treesOf: async () => places(isOpen, seed) },
+    { heightAt: land.groundAt, trees: [], tiles: [{ index: 0 }], treesOf: async () => (await leaves, places(isOpen, seed)) },
     {
       ...{ parent, camera, seed },
       kinds: GROWN.map(({ tree, form, greens }) => grownTreeKind(workers, tree, { form, seed, ...(greens && { greens }) })),
-      material: leafCardCutout(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.88, side: THREE.DoubleSide }), {}),
+      material: leafCardCutout(
+        new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.88, side: THREE.DoubleSide }),
+        {},
+        { bark: true, bias: -0.5 },
+      ),
       reach: { whole: 60, light: 150 },
     },
   );

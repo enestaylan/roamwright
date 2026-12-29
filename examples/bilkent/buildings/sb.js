@@ -10,6 +10,7 @@
  */
 import { storeyRooms } from 'roamwright/geometry/premises/storey-pattern.js';
 import { atDoor, seatedRound, studyTables } from 'roamwright/geometry/rooms/furniture-groups.js';
+import { spacedCurve } from 'roamwright/math/plane/curve.js';
 import { DRESSED, board, hose, picture, pots, seats } from '../dress.js';
 import { USES } from '../house-uses.js';
 import { CHANGES, DAY, EVENING, LECTURES, OFFICE } from '../hours.js';
@@ -209,12 +210,7 @@ export const around = {
   // the canopy that flies in a curve towards the square, as a bridge would, on double square columns
   colonnades: [
     {
-      line: [
-        [0, -2.5],
-        [4.6, -2.7],
-        [9.2, -4.2],
-        [13, -7.4],
-      ],
+      line: spacedCurve([[0, -2.5], [4.6, -2.7], [9.2, -4.2], [13, -7.4]], 0.7), // prettier-ignore
       ...{ foot: -1.8, high: 7.76, every: 4.6, pair: 0.9, beam: { high: 0.8, deep: 3.4 } },
       column: { kind: 'square', broad: 0.6 },
       ...{ surface: 'stone', colour: TRAVERTINE },
