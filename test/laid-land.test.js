@@ -26,6 +26,14 @@ test('a laid land gives a world its ground, its water and what bars the way', as
   assert.ok(Math.abs(land.groundAt(4.9, 0) - 0.4) < 1e-6);
   assert.equal(land.solids.length, 2);
   assert.equal(land.strikes.length, 1);
+  // once drawn its tiles are on the card alone, and it still knows its heights
+  const [{ geometry }] = land.mesh.children;
+  for (const attribute of [geometry.index, ...Object.values(geometry.attributes)]) {
+    attribute.onUploadCallback.call(attribute);
+    assert.equal(attribute.array, null);
+  }
+  assert.ok(geometry.boundingSphere.radius > 0);
+  assert.equal(land.groundAt(15, 3), 0);
   land.update(4, { day: 0.25, wet: 0.5 });
   assert.deepEqual([land.uniforms.uNight.value, land.uniforms.uWet.value], [0.75, 0.5]);
   assert.equal(parent.children.length, 1);

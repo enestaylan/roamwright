@@ -94,7 +94,7 @@ function build(world) {
     premises = standWorldPremises(world, { plans, awake }),
     { kit } = premises,
     faces = new CityFaces(),
-    { lamps, junctions, solids } = buildThings(faces, land.groundAt),
+    { lamps, junctions, solids } = buildThings(faces, land.groundAt, land.bareAt),
     lampsOfLights = createSignalLamps({ items: junctions, signals: lights }),
     outskirts = new CityFaces(),
     { furnished } = standing,

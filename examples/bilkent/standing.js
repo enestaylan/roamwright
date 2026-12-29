@@ -32,7 +32,7 @@ export const isOutside = (x, z) => !builtAt(x, z);
  *   them bars the way; `trees` and `low` as `treePlaces` and `lowPlaces` tell them; `blocks`: all of it as `createPlacePeople` takes it.
  */
 export function standingOn({ surfaceAt, groundAt }) {
-  const known = [...ROUNDED, ...avenueLamps(groundAt), ...junctionPosts(groundAt)],
+  const known = [...ROUNDED, ...avenueLamps(() => 0), ...junctionPosts(() => 0)], // where they stand: how high nobody asks here
     isOpen = (x, z) => isOutside(x, z) && !HARD.has(surfaceAt(x, z)),
     crossed = crossings(),
     furnished = furniture({ standing: known, crossings: crossed, isFree: isOpen }),
