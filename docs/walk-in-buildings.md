@@ -90,6 +90,7 @@ const people = {
 | `does`    | a word of `INDOORS` (`lecture`, `exam`, `study`, `work`, `meet`, `eat`, `wait`), weights of your own (`{ read: 3, phone: 1 }`), or `pass`                    | needed                |
 | `share`   | the share of the seats that is taken; or `many`, how many people                                                                                             | 0.5                   |
 | `minutes` | how long one stays, `[from, to]`                                                                                                                             | that of `does`        |
+| `busy`    | how soon its places are taken beside those of the other rows: 20 for whoever serves, so that no counter stands without                                       | 1                     |
 | `hours`   | how full it is by the hour, `[[hour, share], ...]`                                                                                                           | always                |
 | `seats`   | only on these things, by their names (`['swivelChair']`)                                                                                                     | on any                |
 | `stands`  | places on their feet in place of seats, `[[x, z, yaw], ...]` in the plan's metres: before a shelf, behind a till; `rest` says how, `wait`, `phone` or `talk` | seats                 |

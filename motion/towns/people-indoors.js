@@ -133,8 +133,8 @@ function dayOf(seated, passing) {
 
 /**
  * @param {ReturnType<typeof import('../../geometry/premises/building-plan.js').readBuilding>} building
- * @param {{ storey?: number, room?: string, does: string | Record<string, number>, share?: number, many?: number, minutes?: number[], hours?: number | [number, number][], seats?: string[], stands?: number[][], rest?: string, aisles?: number[][][] }[]} rows Each a `room` by its name on a
- *   `storey` (0, the ground floor, unless told), what they do there, a word of `INDOORS` or its own weights, and what `share` of the seats is taken or how `many` people there are; `hours` when,
+ * @param {{ storey?: number, room?: string, does: string | Record<string, number>, share?: number, many?: number, minutes?: number[], busy?: number, hours?: number | [number, number][], seats?: string[], stands?: number[][], rest?: string, aisles?: number[][][] }[]} rows Each a `room` by its name on a
+ *   `storey` (0, the ground floor, unless told), what they do there, a word of `INDOORS` or its own weights, and what `share` of the seats is taken or how `many` people there are, `busy` how soon beside other rows (1); `hours` when,
  *   as `shareAt` reads them; `seats` only on these things. `stands`, `[x, z, yaw]` in the plan's metres, are places on their feet in place of seats: before a shelf, behind a counter; `rest` how, `wait` (unless told), `phone` or
  *   `talk`. `aisles`, lines `[[x, z], ...]`, are where one walks in a room between what stands in it, in place of its middle. A row that `does: 'pass'` tells how many go along the corridors.
  * @param {object} [o]
@@ -203,7 +203,7 @@ export function peopleIndoors(building, rows, { seed = 0, doings = INDOORS, kind
         if (row.stands) {
           for (const [px, pz, yaw = 0] of row.stands) {
             const [x, z] = put(px, pz);
-            stays.push({ spots: [{ x, z, yaw: yaw + building.turn }], rest: row.rest ?? 'wait', minutes: row.minutes ?? [0.5, 2.5], hours: row.hours, roofed: true });
+            stays.push({ spots: [{ x, z, yaw: yaw + building.turn }], rest: row.rest ?? 'wait', minutes: row.minutes ?? [0.5, 2.5], hours: row.hours, busy: row.busy, roofed: true });
           }
           const many = Math.min(row.stands.length, row.many ?? Math.round(row.stands.length * (row.share ?? 0.5)));
           count += many;
@@ -222,7 +222,7 @@ export function peopleIndoors(building, rows, { seed = 0, doings = INDOORS, kind
             const [x, z] = put(seat.x - Math.sin(seat.yaw) * SEAT_BACK, seat.z - Math.cos(seat.yaw) * SEAT_BACK);
             return { x, z, y: building.y + seat.y - SEAT_HEIGHT, yaw: seat.yaw + building.turn, ...(seat.desk && { table: seat.desk + SEAT_HEIGHT - (seat.y - y), aside: 0.45 }) };
           }); // prettier-ignore
-          stays.push({ spots, rest: 'sit', at: own.at, minutes: row.minutes ?? own.minutes, hours: row.hours, roofed: true, by: frame.into(party[0].x, party[0].z).map(point => put(...point)) });
+          stays.push({ spots, rest: 'sit', at: own.at, minutes: row.minutes ?? own.minutes, hours: row.hours, busy: row.busy, roofed: true, by: frame.into(party[0].x, party[0].z).map(point => put(...point)) });
         } // prettier-ignore
       }
     }

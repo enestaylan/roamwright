@@ -57,7 +57,7 @@ export const INDOORS_HERE = {
       ],
     },
     // who sells
-    { room: 'hall', does: 'wait', share: 1, minutes: [20, 60], hours: OPEN, stands: [[-3.05, 5.55, 0], [-3.05, 7.65, 0], [-10.6, -8.6, 0], [-7.8, -8.6, 0]] },
+    { room: 'hall', does: 'wait', share: 1, busy: 30, minutes: [20, 60], hours: OPEN, stands: [[-3.05, 5.55, 0], [-3.05, 7.65, 0], [-10.6, -8.6, 0], [-7.8, -8.6, 0]] },
     { room: 'hall', does: 'wait', rest: 'talk', share: 0.75, minutes: [1, 3], hours: SHOPPING, stands: [[-3.6, 6.95, Math.PI], [-4.3, 7, 1.9], [-3.4, 9.05, Math.PI], [-4.4, 9.1, 1.7]] },
     { room: 'cafe', does: { drink: 5, chat: 5, type: 2, read: 2, phone: 2 }, share: 0.55, minutes: [8, 40], hours: SHOPPING },
     { room: 'office', does: 'work', many: 1, hours: OFFICES },
