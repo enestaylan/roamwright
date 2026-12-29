@@ -31,6 +31,7 @@ export const HOUSE_SEEN = 45;
  * @property {string} name What it is called.
  * @property {object} plan Its plan, `at` where it stands and with its `turn`.
  * @property {number} most How many are in it at most.
+ * @property {Record<string, number>} [dressed] How many of those are dressed for what they do there (`createLatePeople`): for `run` and `stretch`, `{ sport: 20 }`.
  * @property {[number, number]} middle The middle of the rooms they are in, `[x, z]` of the plan. @property {number} reach How far those go from there, metres.
  * @property {object[]} rows Who is in it (`peopleIndoors`).
  * @property {object[]} [games] What is played in its halls (`houseGames`, house-movers.js).
@@ -61,12 +62,12 @@ export const houseJobs = (houses, { seed = 7 } = {}) => ({
  */
 export function createHousePeople(houses, { workers = null, hour = 12, seed = 7, seen = HOUSE_SEEN } = {}) {
   const here = houseJobs(houses, { seed });
-  return houses.map(({ name, plan, most, middle: [x, z], reach }) => {
+  return houses.map(({ name, plan, most, dressed, middle: [x, z], reach }) => {
     const { at, turn = 0 } = plan,
       [cos, sin] = [Math.cos(turn), Math.sin(turn)],
       read = Promise.resolve(workers).then(pool => (pool?.pooled() ? pool.run(JOB, name) : here[JOB](name)));
     const people = createLatePeople({
-      ...{ most, reach, hour, seen, middle: { x: at[0] + x * cos + z * sin, z: at[1] - x * sin + z * cos } },
+      ...{ most, dressed, reach, hour, seen, middle: { x: at[0] + x * cos + z * sin, z: at[1] - x * sin + z * cos } },
       told: read.then(storeys => storeys.map(indoorsOf)),
     });
     return Object.assign(people, { inRooms: true }); // the rooms' lamps light them

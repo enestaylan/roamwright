@@ -134,5 +134,5 @@ export const HOUSES_WITH_PEOPLE = [
   comeInto('fa', { most: 80, middle: [77, 20], reach: 33 }),
   comeInto('fd', { most: 55, middle: [25, 32], reach: 35 }),
   comeInto('v', { most: 170, middle: [20, 10], reach: 23 }),
-  comeInto('sports-hall', { on: [0, 1], most: 75, middle: [22, 21], reach: 30 }),
+  comeInto('sports-hall', { on: [0, 1], most: 75, dressed: { sport: 18 }, middle: [22, 21], reach: 30 }),
 ];
