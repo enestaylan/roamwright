@@ -17,7 +17,7 @@ import { cpSync, existsSync, mkdirSync, readFileSync, realpathSync, statSync, wr
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { titleText } from '../runtime/loading/lay-title.js';
-import { HAS_ICON, iconLink } from '../runtime/pages/page-icon.js';
+import { HAS_TAB_ICON, tabIconLink } from '../runtime/pages/tab-icon.js';
 import { compactShaders } from './browser-scripts.mjs';
 import { precompressAssets } from './precompress.mjs';
 
@@ -124,7 +124,7 @@ async function writtenTitle({ root, page, isOwn }) {
   const sheets = styles
     .filter(([, css]) => css)
     .map(([id, css]) => `<style id="${id}">${esbuild.transformSync(css, { loader: 'css', minify: true }).code.trim()}</style>`);
-  if (!HAS_ICON.test(page.html)) sheets.push(iconLink(icon));
+  if (!HAS_TAB_ICON.test(page.html)) sheets.push(tabIconLink(icon));
   return { head: sheets.join('\n'), body: `${html}<script>${made.outputFiles[0].text.trim()}</script>` };
 }
 

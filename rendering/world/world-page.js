@@ -22,7 +22,7 @@ import { PAGE_KEYS, WALK_AND_FLY_KEYS, WALK_AND_FLY_TOUCHES, createControlsPanel
 import { hasOnlyFingers } from '../../runtime/device/device.js';
 import { PAGE_BASE_CSS } from '../../runtime/pages/page-base.js';
 import { PAGE_ICONS, createPageButtons } from '../../runtime/pages/page-buttons.js';
-import { addPageIcon } from '../../runtime/pages/page-icon.js';
+import { addTabIcon } from '../../runtime/pages/tab-icon.js';
 import { addPageStyle } from '../../runtime/pages/page-theme.js';
 import { createSettings, daySettings, qualitySetting } from '../../runtime/pages/settings-panel.js';
 import { createWorldSearch } from '../../runtime/search/world-search-page.js';
@@ -55,7 +55,7 @@ export function newCanvas(doc, name) {
  */
 export function layPageGround(doc) {
   addPageStyle(doc, 'pg-style', PAGE_BASE_CSS);
-  addPageIcon(doc);
+  addTabIcon(doc);
 }
 
 const NEAREST_REACH = 90, // metres from the middle of the small map to its rim, at the least and at the most

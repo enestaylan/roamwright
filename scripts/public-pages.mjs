@@ -6,7 +6,7 @@ import path from 'node:path';
 import { escapeHtml } from '../runtime/pages/html-text.js';
 import { walkFiles } from './module-graph.mjs';
 import { breadcrumbs, describePage, pageHead } from '../runtime/pages/page-head.js';
-import { HAS_ICON, iconLink } from '../runtime/pages/page-icon.js';
+import { HAS_TAB_ICON, tabIconLink } from '../runtime/pages/tab-icon.js';
 import { pictureSize } from './picture-size.mjs';
 import { assertPagesFound, datePages, PAGE_DATES, pageMark, sitemapText } from './sitemap.mjs';
 
@@ -187,7 +187,7 @@ export function describeSite(site, { address, isWhole = true, previous = {}, tod
     const bare = html.replace(/<title>[^<]*<\/title>/, '').replace(/\s*<meta\s+name="description"[^>]*>/, '');
     writeFileSync(
       at(file),
-      bare.replace(/<meta charset="utf-8"\s*\/?>/i, tag => tag + head + (HAS_ICON.test(html) ? '' : iconLink())),
+      bare.replace(/<meta charset="utf-8"\s*\/?>/i, tag => tag + head + (HAS_TAB_ICON.test(html) ? '' : tabIconLink())),
     );
     if (canonical === file && findable) listed.push({ path: file, mark: pageMark([title, description, mark]) });
   };
@@ -313,7 +313,7 @@ const notFoundPage = address => `<!doctype html>
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="robots" content="noindex" />
     <title>No such page · ${NAME}</title>
-    ${iconLink()}
+    ${tabIconLink()}
     <style>
       :root {
         color-scheme: light dark;

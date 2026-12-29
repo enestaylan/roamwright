@@ -20,7 +20,7 @@ export { createHudFrame, formatDayClock } from './hud-frame.js';
 export { createHudRoom } from './hud-room.js';
 export { ARTICLE_LINK, parseArticle, placeArticlePath, plainArticleParagraph, plainArticleSections } from './articles.js';
 export { escapeHtml } from './html-text.js';
-export { HAS_ICON, PAGE_ICONS, addPageIcon, iconLink, pageIcon } from './page-icon.js';
+export { HAS_TAB_ICON, TAB_ICONS, addTabIcon, tabIcon, tabIconLink } from './tab-icon.js';
 export { breadcrumbs, clipDescription, describePage, pageHead } from './page-head.js';
 export {
   KIND_COLORS,

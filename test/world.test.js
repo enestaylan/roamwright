@@ -122,7 +122,8 @@ test('a world that goes on raising houses by its frames keeps its title until th
     ...street,
     title: {},
     build() {},
-    onFrame: (_, { tellRaised }) => tellRaised({ 'Raising the houses': Math.min(1, drawn / 6), 'Calling the people': Math.min(1, drawn / 12) }),
+    onFrame: (_, { tellRaised }) =>
+      tellRaised({ 'Raising the houses': Math.min(1, drawn / 6), 'Calling the people': Math.min(1, drawn / 12) }),
   });
   const bar = body.querySelector('.ld-bar'),
     full = () => parseFloat(bar.querySelector('i').style.width);

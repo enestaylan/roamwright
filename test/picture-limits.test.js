@@ -2,7 +2,8 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { createViewportSizer } from '../rendering/gpu/viewport.js';
-import { createFrameCap, drawnRatio, pictureLimit } from '../runtime/device/picture-limits.js';
+import { drawnRatio, pictureLimit } from '../runtime/device/picture-limits.js';
+import { createFrameCap } from '../runtime/frames/frame-cap.js';
 import { createFrameLoop } from '../runtime/frames/frame-loop.js';
 
 const DESK = pictureLimit({ kind: 'desktop' }),
@@ -35,7 +36,11 @@ test('a desk draws the dots of its screen, and no more than 3840 x 2160', () => 
 });
 
 test('a phone draws no more than 1920 x 1080 either way up, one of fewer dots its own, and a lower level a share of the limit', () => {
-  for (const page of [[932, 430], [430, 932]]) { // prettier-ignore
+  for (const page of [
+    [932, 430],
+    [430, 932],
+  ]) {
+    // prettier-ignore
     const drawn = drawnAt(PHONE, page, 3);
     assert.ok(Math.max(...drawn) === 1920 && Math.min(...drawn) <= 1080, `${drawn}`);
   }

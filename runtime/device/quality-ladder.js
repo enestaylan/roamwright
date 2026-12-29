@@ -45,7 +45,8 @@ export function createLevelFigures(presets, ladder, also = () => ({})) {
  * - Going up from the lower preset, what gives the eye most for its cost comes first. Coming down is the same way back.
  * - There are two orders, for a device whose graphics card is the slow side and for one where the script is. They meet at the presets.
  * - Light and whatever else builds shaders anew (`shades`) cannot change while a visitor looks on. It has no level of its own: it belongs to
- *   the next level up, and is drawn by a page that opens there. So does a step that gains nothing that could be told.
+ *   the next level up, and is drawn by a page that opens there. So does a step that gains nothing that could be told, and one that is given up
+ *   last of all (`last`): it goes only at the lower preset itself, whatever it costs, and is the first to come back.
  *
  * ```js
  * const ladder = createQualityLadder({
@@ -61,7 +62,7 @@ export function createLevelFigures(presets, ladder, also = () => ({})) {
  *
  * @param {object} options
  * @param {Array<{ name: string, words?: string, shades?: boolean, settings: object[],
- *   down?: Array<{ card?: number, script?: number, memory?: number, loss?: number }> }>} options.steps `settings`: the figures of each
+ *   down?: Array<{ card?: number, script?: number, memory?: number, loss?: number, last?: boolean }> }>} options.steps `settings`: the figures of each
  *   setting, the fullest first. `down`: for each step from one setting to the next, the milliseconds of the card and of the script it
  *   gains, the megabytes it frees and what the eye loses by it. `words`: the step's name to a visitor.
  * @param {Record<string, number>} [options.from={}] The setting of each step at the lower preset; a step not named has its least there.
@@ -121,7 +122,7 @@ export function createQualityLadder({
   // What the eye gains for each millisecond by giving a step back. A dear setting may stand before a good one: the best of the next few counts.
   function worthOf(i, setting, side) {
     const first = order.indexOf(names[i]);
-    if (first >= 0) return Infinity;
+    if (first >= 0 || downOf(i, setting - 1).last) return Infinity;
     let best = 0;
     for (let to = setting - 1; to >= top[i]; to--) {
       const cost = between(i, to, setting, ({ card = 0, script = 0 }) =>
@@ -150,7 +151,7 @@ export function createQualityLadder({
       }
       if (next < 0) return found;
       const setting = place[next] - 1,
-        rides = steps[next].shades || !isTold(downOf(next, setting));
+        rides = steps[next].shades || downOf(next, setting).last || !isTold(downOf(next, setting));
       place = place.map((own, i) => (i === next ? setting : own));
       if (!rides) found.push(place);
     }

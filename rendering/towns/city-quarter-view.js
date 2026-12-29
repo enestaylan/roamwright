@@ -271,7 +271,8 @@ export function createCityQuarterView({
 
   const isRaised = house => !house.making && !house.change && lackedLevel(house, dueLevel(house)) < 0;
   return {
-    raised: () => houses.reduce((sum, house) => sum + (house.away !== undefined && isRaised(house) ? 1 : 0), 0) / Math.max(1, houses.length),
+    raised: () =>
+      houses.reduce((sum, house) => sum + (house.away !== undefined && isRaised(house) ? 1 : 0), 0) / Math.max(1, houses.length),
     update(eye, share = SLOWEST / 3) {
       for (const { batch, id, sphere, reaches } of pieces) {
         if (reaches !== Infinity)

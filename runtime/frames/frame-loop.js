@@ -17,7 +17,7 @@
  * @module
  */
 
-import { MOST_FRAMES, createFrameCap } from '../device/picture-limits.js';
+import { MOST_FRAMES, createFrameCap } from './frame-cap.js';
 
 /**
  * The loop starts when its `frame` is first asked for: `requestAnimationFrame(loop.frame)`.
