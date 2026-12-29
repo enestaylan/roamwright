@@ -72,6 +72,15 @@ const walls = /* glsl */ `
     float joint = cityJoints(fract(c), size, 0.004, pixel);
     tone *= (0.88 + 0.2 * cityHash(floor(c) + seed)) * (0.86 + 0.3 * mid.r) * (0.94 + 0.12 * fine.g) * (1.0 - 0.45 * joint);
     relief = (1.0 - joint) * (0.85 + 0.15 * fine.r); cityRough = 0.82; cityStands = 0.005;
+  } else if (${is('travertine')}) {
+    // slabs of one height, each cut from another bed: its layers run along it, brown and pale by turns, and the holes in it are drawn out along them
+    float row = floor(q.y / 0.6); vec2 size = vec2(1.36, 0.6), c = vec2(q.x / 1.36 + cityHash(vec2(row, seed)), q.y / 0.6), id = floor(c);
+    float joint = cityJoints(fract(c), size, 0.004, pixel), lot = cityHash(id + seed), far = smoothstep(0.03, 0.16, pixel);
+    float beds = mix(texture2D(uDetail, vec2(q.x * 0.11 + lot * 7.0, q.y * 1.9 + lot * 3.1 + 0.05 * mid.r)).r, 0.5, far);
+    float holes = grey < 1.0 ? smoothstep(0.58, 0.8, texture2D(uDetail, vec2(q.x * 3.1 + lot * 5.0, q.y * 7.1)).b * 0.72 + beds * 0.3) * (1.0 - grey) : 0.0;
+    tone *= mix(0.84 + 0.3 * lot, 0.98, 0.6 * far) * (0.8 + 0.4 * beds) * (0.92 + 0.16 * mid.r) * (0.95 + 0.1 * fine.g);
+    tone *= mix(vec3(1.05, 1.0, 0.9), vec3(0.96, 0.99, 1.03), smoothstep(0.35, 0.65, beds * 0.6 + fract(lot * 9.0) * 0.4)) * (1.0 - 0.5 * joint) * (1.0 - 0.2 * holes);
+    relief = (1.0 - joint) * (1.0 - 0.5 * holes) * (0.8 + 0.2 * beds); cityRough = 0.8; cityStands = 0.006;
   } else if (${is('rubble')}) {
     // broken stones laid as they fit: rows that wander, each stone its own length and shade, their corners worn round, lime between them
     // and in patches of a few metres what was mended in another age: with small stuff, or with great squared blocks, greyer or redder than the rest

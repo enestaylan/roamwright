@@ -252,6 +252,7 @@ What a whole is put together from: a hand, a garment, a wall, a floor, a wheel. 
 - [a doll, a puppet's body, or a toy animal of cloth and fur](part.md#a-doll-a-puppets-body-or-a-toy-animal-of-cloth-and-fur): `clothDoll`
 - [a dome of copper or bronze plates, whole or half buried; a crown worked in metal on a wall, a door or a shield](part.md#a-dome-of-copper-or-bronze-plates-whole-or-half-buried-a-crown-worked-in-metal-on-a-wall-a-door-or-a-shield): `metalDome`
 - [a dome on a tower, a gatepost or a rotunda; a dome of stained glass, from outside or within](part.md#a-dome-on-a-tower-a-gatepost-or-a-rotunda-a-dome-of-stained-glass-from-outside-or-within): `capDome`
+- [a domed hall, a chapel, a mosque or a reading room with light from above, walked into](part.md#a-domed-hall-a-chapel-a-mosque-or-a-reading-room-with-light-from-above-walked-into): `buildLanternOutside`
 - [a door by itself: pulled back against a wall, broken in, fallen](part.md#a-door-by-itself-pulled-back-against-a-wall-broken-in-fallen): `plankLeaf`
 - [a door mat, an air conditioner's box on a wall, a fire extinguisher with its sign](part.md#a-door-mat-an-air-conditioners-box-on-a-wall-a-fire-extinguisher-with-its-sign): `doormat`
 - [a door of today: flush, panelled or glazed, one leaf or two, with its case, handle and closer](part.md#a-door-of-today-flush-panelled-or-glazed-one-leaf-or-two-with-its-case-handle-and-closer): `hungLeaf`
@@ -393,6 +394,7 @@ What a whole is put together from: a hand, a garment, a wall, a floor, a wheel. 
 - [a mattress, a cover and pillows on a bed](part.md#a-mattress-a-cover-and-pillows-on-a-bed): `bedLinen`
 - [a meadow that is trodden bare where a camp stands and grows over again when it has gone](part.md#a-meadow-that-is-trodden-bare-where-a-camp-stands-and-grows-over-again-when-it-has-gone): `createRegrowth`
 - [a mesa, a butte or a block of rock with ledges down its face that is part of the ground](part.md#a-mesa-a-butte-or-a-block-of-rock-with-ledges-down-its-face-that-is-part-of-the-ground): `createLedgedMass`
+- [a minaret, a bell tower or a clock tower of today beside a house](part.md#a-minaret-a-bell-tower-or-a-clock-tower-of-today-beside-a-house): `layCladTower`
 - [a minaret, a factory chimney or a slim light on a quay](part.md#a-minaret-a-factory-chimney-or-a-slim-light-on-a-quay): `slenderTower`
 - [a monster like one there is, but heavier, leaner or with more arms](part.md#a-monster-like-one-there-is-but-heavier-leaner-or-with-more-arms): `reshapeTrunk`
 - [a mound of old settlements, a barrow, a banked road or a quarry on a land's ground](part.md#a-mound-of-old-settlements-a-barrow-a-banked-road-or-a-quarry-on-a-lands-ground): `createEarthworks`
@@ -510,6 +512,7 @@ What a whole is put together from: a hand, a garment, a wall, a floor, a wheel. 
 - [a skull of my own, of a person or a beast](part.md#a-skull-of-my-own-of-a-person-or-a-beast): `beastSkull`
 - [a slaughtered sheep, a goat or game hung up by its hind legs](part.md#a-slaughtered-sheep-a-goat-or-game-hung-up-by-its-hind-legs): `strungBeast`
 - [a sleeping gallery on a flat roof](part.md#a-sleeping-gallery-on-a-flat-roof): `galleryParts`
+- [a sloping eave on ribs along a wall, a cloister or a platform](part.md#a-sloping-eave-on-ribs-along-a-wall-a-cloister-or-a-platform): `layRibbedEave`
 - [a smoke detector, a camera, an air vent, an air conditioner, a cable duct or a waste bin](part.md#a-smoke-detector-a-camera-an-air-vent-an-air-conditioner-a-cable-duct-or-a-waste-bin): `ceilingHead`
 - [a smooth face of rock before a land's own steep wall](part.md#a-smooth-face-of-rock-before-a-lands-own-steep-wall): `rolledWall`
 - [a spider's web across a street, a gorge or a ruined tower, seen from below or from far off](part.md#a-spiders-web-across-a-street-a-gorge-or-a-ruined-tower-seen-from-below-or-from-far-off): `buildHungWeb`
@@ -805,6 +808,7 @@ What a whole is put together from: a hand, a garment, a wall, a floor, a wheel. 
 - [steam from a manhole, a pipe, a food cart](part.md#steam-from-a-manhole-a-pipe-a-food-cart): `createSteam`
 - [steps in the open: before a door, up a park or a lane, with landings, side walls and rails](part.md#steps-in-the-open-before-a-door-up-a-park-or-a-lane-with-landings-side-walls-and-rails): `layFlight`
 - [stocks or a pillory on a square, in a court or before a gaol](part.md#stocks-or-a-pillory-on-a-square-in-a-court-or-before-a-gaol): `stocks`
+- [stone stools or still water in a court, a garden or a hall](part.md#stone-stools-or-still-water-in-a-court-a-garden-or-a-hall): `drumSeat`
 - [stone, plaster, brick, wood, roofs and people's clothes, all of one family](part.md#stone-plaster-brick-wood-roofs-and-peoples-clothes-all-of-one-family): `createSurfaceMaterialFactory`
 - [stones that rain out of the sky, slowly and without end](part.md#stones-that-rain-out-of-the-sky-slowly-and-without-end): `createFallingStones`
 - [strings of lights, lanterns, pennants or wires across a street, from house to house](part.md#strings-of-lights-lanterns-pennants-or-wires-across-a-street-from-house-to-house): `buildGarland`

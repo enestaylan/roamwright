@@ -25,11 +25,13 @@ import { paint } from '../builder/stuff.js';
 import { flightsRound } from '../ground/outdoor-flight.js';
 import { buildParasol } from '../towns/parasol.js';
 import { layAreaway } from './areaway.js';
+import { layCladTower } from './clad-tower.js';
 import { layColonnade } from './colonnade.js';
 import { layBridge } from './covered-bridge.js';
 import { layDeck, layPorch } from './level-decks.js';
 import { serviceRows } from './front-services.js';
 import { nearestSide } from './level-faces.js';
+import { layRibbedEave } from './ribbed-eave.js';
 
 // Parasols of one kind, each with the solid of its pole.
 const layParasols = ({ places, y = 0, colours, ...told }) => ({
@@ -47,6 +49,8 @@ const STANDING = {
     bridges: layBridge,
     parasols: layParasols,
     areaways: layAreaway,
+    eaves: layRibbedEave,
+    towers: layCladTower,
   },
   LAID = ['flights', 'ramps', 'aprons', 'ways'],
   WORDS = ['things', 'services', ...LAID, ...Object.keys(STANDING)],

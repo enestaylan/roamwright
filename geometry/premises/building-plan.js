@@ -22,6 +22,7 @@ import { insidePolygon, polygonArea } from '../../math/plane/polygon.js';
 import { cutRooms, SLAB } from './plan-rooms.js';
 import { readStair } from './plan-stairs.js';
 import { frontsOf, wallsOf } from './plan-walls.js';
+import { readLantern } from './lantern-roof.js';
 import { readRoofLights } from './roof-lights.js';
 
 /** What a room has that says nothing of it. */
@@ -135,8 +136,9 @@ export function readBuilding(plan) {
     const over = storeys[i + 1]?.rooms.flatMap(room => room.parts) ?? [];
     for (const room of storey.rooms) {
       room.rooflights = readRoofLights(room.told.rooflights, room, over);
-      if (room.rooflights.length && roof.kind === 'pitched' && !storeys[i + 1])
-        throw new TypeError(`${room.where}: a roof light is for a flat roof`);
+      room.lantern = readLantern(room.told.lantern, room, over);
+      if ((room.rooflights.length || room.lantern) && roof.kind === 'pitched' && !storeys[i + 1])
+        throw new TypeError(`${room.where}: a roof light or a lantern is for a flat roof`);
     }
   });
   const outside = frontsOf({ storeys, front, fronts, cellars }),

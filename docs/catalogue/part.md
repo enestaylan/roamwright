@@ -1585,6 +1585,28 @@ const posts = pillar(into, { aside: 9, pair: true, square: true, high: 2 });
 for (const post of posts) capDome(into, { at: post.top.at, fits: post.top, over: 0.05 });
 ```
 
+## A domed hall, a chapel, a mosque or a reading room with light from above, walked into
+
+`buildLanternOutside` of `geometry/premises/lantern-roof.js`. A lantern over a hall: its ceiling rises in rows of three-cornered facets from many sides to a ring, and on the ring stands a dome of glass within a lattice of ribs; from outside, a roof that falls to every side of the hall with the same dome on it. One word of a room, `lantern`, tells both. Worker-safe.
+
+```js
+import { CityFaces } from 'roamwright/geometry/builder/city-surface.js';
+import { readBuilding } from 'roamwright/geometry/premises/building-plan.js';
+import { buildLanternOutside } from 'roamwright/geometry/premises/lantern-roof.js';
+
+const lantern = { foot: 7, eye: 3.4, rise: 4, dome: { high: 3.4 } }, // a hall of prayer, a reading room
+  chapel = { sides: 4, foot: 5, eye: 1.8, rise: 5, tiers: 1, dome: { high: 4.5, point: 0.6, ribs: 8 } },
+  market = { sides: 12, foot: 9, eye: 5, rise: 3, tiers: 3, dome: null }; // a round light of glass in the roof
+const building = readBuilding({
+  name: 'Reading room',
+  outline: [[0, 0], [0, 18], [18, 18], [18, 0]],
+  storeys: [{ height: 6, rooms: { name: 'room', lantern, doors: [{ at: [9, 18] }] } }],
+});
+const [room] = building.rooms, // room.lantern.top: metres its dome rises to
+  faces = new CityFaces();
+buildLanternOutside(faces, room.lantern); // as `buildOutside` does for the whole house
+```
+
 ## A door by itself: pulled back against a wall, broken in, fallen
 
 `plankLeaf` of `geometry/props/door-leaf.js`. The leaf of a door as a thing by itself: planks on ledges, with iron straps, hanging open on one hinge, leaning where it was put or lying where it fell. A door in its doorway is a `house` part of a town (geometry/towns/house-kinds.js) or a room's (geometry/rooms/room-openings.js).
@@ -3620,9 +3642,26 @@ console.log(riseAt(0, -46), riseAt(0, 0)); // some 17 on its top, 0 on the plain
 
 **Gives back:** How far the rock stands over the plain there; 0 off it.
 
+## A minaret, a bell tower or a clock tower of today beside a house
+
+`layCladTower` of `geometry/premises/clad-tower.js`. A slim tower of today beside a house, clad in slabs: square with its corners cut, narrowing in stages, with narrow slots that are lit at night, small box balconies on its four sides and a tall pointed cap. A minaret, the bell tower of a church, the clock or stair tower of a school. An old one of many sides, in a builder's stone, is `slenderTower` (geometry/towns/slender-tower.js). Told in `around` as `towers`. Worker-safe.
+
+```js
+import { CityFaces } from 'roamwright/geometry/builder/city-surface.js';
+import { layCladTower } from 'roamwright/geometry/premises/clad-tower.js';
+
+const faces = new CityFaces(),
+  slots = [{ from: 4, to: 12, wide: 0.3 }];
+layCladTower({ at: [0, 0], wide: 3.3, stages: [{ to: 16, wide: 2.8, slots }, { to: 30, wide: 1.8 }], balconies: [{ up: 16 }], cap: { high: 8 } }).build(faces); // a minaret
+layCladTower({ at: [12, 0], wide: 4, cut: 0, stages: [{ to: 14, wide: 4, slots: [{ from: 10, to: 13, wide: 2 }] }], cap: { high: 3, ends: 'cross' } }).build(faces); // bells
+layCladTower({ at: [24, 0], wide: 3, stages: [{ to: 12, wide: 3 }], wall: { surface: 'brick', colour: 0x9a5a40 }, cap: null }).build(faces); // a stair
+```
+
+**Gives back:** `top` is its height with its cap.
+
 ## A minaret, a factory chimney or a slim light on a quay
 
-`slenderTower` of `geometry/towns/slender-tower.js`. A tower far higher than it is broad: a square foot, a many-sided shaft that narrows, balconies on corbels in steps, a set-back head and a pointed cap. The same call is a minaret, the chimney of a works or a light over a harbour. A broad round tower with windows is `greatTower` (great-tower.js). Worker-safe.
+`slenderTower` of `geometry/towns/slender-tower.js`. A tower far higher than it is broad: a square foot, a many-sided shaft that narrows, balconies on corbels in steps, a set-back head and a pointed cap. The same call is a minaret, the chimney of a works or a light over a harbour. A broad round tower with windows is `greatTower` (great-tower.js). One of today, square and clad in slabs, is `layCladTower` (geometry/premises/clad-tower.js). Worker-safe.
 
 ```js
 import { createUnitShapes } from 'roamwright/geometry/builder/primitives.js';
@@ -5273,6 +5312,22 @@ import { galleryParts } from 'roamwright/geometry/towns/house-kit-courtyard-roof
 const [wall, cap] = [[0.42, 0.34, 0.24], [0.3, 0.24, 0.17]];
 galleryParts({ x: 0, z: 0, w: 4, h: 2.4, d: 3, cap }, wall, (x, y, z, w, h, d, colour) => into.box(x, y, z, w, h, d, colour));
 ```
+
+## A sloping eave on ribs along a wall, a cloister or a platform
+
+`layRibbedEave` of `geometry/premises/ribbed-eave.js`. A long eave that slopes, on ribs: along the wall of a court, over a platform, before a row of shops, round a cloister. It follows any line, mitred where that bends; light may be hidden where it meets the wall. A level roof on piers is a `porch`, one on columns a `colonnade`. Told in `around` as `eaves`. Worker-safe.
+
+```js
+import { CityFaces } from 'roamwright/geometry/builder/city-surface.js';
+import { layRibbedEave } from 'roamwright/geometry/premises/ribbed-eave.js';
+
+const faces = new CityFaces();
+layRibbedEave({ line: [[0, 0], [16, 0], [16, 12]], y: 7, out: 2.6, fall: 0.25, glow: {} }).build(faces); // a court
+layRibbedEave({ line: [[0, 20], [60, 20]], y: 4.4, out: 4, fall: -0.08, ribs: { every: 3, broad: 0.16 } }).build(faces); // a platform, its roof rising outward
+layRibbedEave({ line: [[0, 40], [20, 40]], y: 3, out: 2, surface: 'pantiles', colour: 0xa85a3c, ribs: { every: 0.8 } }).build(faces); // a veranda
+```
+
+**Gives back:** `solids`, `build`.
 
 ## A smoke detector, a camera, an air vent, an air conditioner, a cable duct or a waste bin
 
@@ -9625,6 +9680,19 @@ import { stocks } from 'roamwright/geometry/props/stocks-part.js';
 
 stocks(new GeometryBuilder(), { up: 1.45 }); // a pillory one stands in
 stocks(new GeometryBuilder(), { up: 0.4, holes: [[-0.5, 0.12], [-0.2, 0.12], [0.2, 0.12], [0.5, 0.12]] }); // four ankles
+```
+
+## Stone stools or still water in a court, a garden or a hall
+
+`drumSeat` of `geometry/props/court-parts.js`. The stone things of a court: a seat turned like the drum of a column, and a basin filled to its brim.
+
+```js
+import { brimBasin, drumSeat } from 'roamwright/geometry/props/court-parts.js';
+
+drumSeat(into, { wide: 0.45, high: 0.45, color: 0x222426 }); // a stool of black marble
+drumSeat(into, { wide: 0.9, high: 0.4, waist: 0.8, of: 'polished' }); // for two in a museum's hall
+brimBasin(into, { wide: 1.5, deep: 8 }); // still water before a door
+brimBasin(into, { wide: 0.8, high: 0.9, color: 0xd8d0c0 }); // a font, a birds' bath, a stand to wash one's hands at
 ```
 
 ## Stone, plaster, brick, wood, roofs and people's clothes, all of one family

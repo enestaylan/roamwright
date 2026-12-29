@@ -1,0 +1,380 @@
+/**
+ * The mosque of Doğramacızade Ali Sami Paşa by Erkut Şahinbaş, 2008 (OpenStreetMap relation 6288828; map data © OpenStreetMap contributors, ODbL), in
+ * metres from the middle of its hall, z towards Mecca. Drawn after `known` below; what nobody could look up is in `guessed`.
+ *
+ * @module
+ */
+const STONE = { surface: 'travertine', colour: 0xd8ccb4, wear: 0.3 },
+  CONCRETE = { surface: 'concrete', colour: 0xa9a8a2, wear: 0.2 },
+  BRONZE = 0x9a7f60,
+  TIMBER = 0xa87442,
+  PALE = 0xc6c7bf, // weathered metal of the roofs round the court
+  BLACK = 0x2b2d2f,
+  PAVING = { surface: 'flags', colour: 0xa3a29c, wear: 0.3, stripes: { surface: 'flags', colour: 0x3c3e40, wide: [4.6, 0.5], along: 'x' } },
+  // places on both sides of the axis
+  both = places => places.flatMap(([x, z, turn = 0]) => [[x, z, turn], [-x, z, -turn]]); // prettier-ignore
+
+// the washing wing: metres along it from its foot, and across it towards the bier court
+const wing = (along, across) => [23.7 + 0.68888 * along - 0.72487 * across, -21.05 - 0.72487 * along - 0.68888 * across],
+  WING = 7.9,
+  OUTER = wing(19.384, WING); // where the wing's wall towards the court comes to the building's edge
+
+const HALL = { x: 14.05, south: 14.05, north: -10.25 },
+  REAR = -18.95, // the wall between the back of the hall and the entrance
+  COURT = { x: 10.4, south: -28.95, north: -48.25 },
+  mirrored = outline => outline.map(([x, z]) => [-x, z]).toReversed();
+
+const TOWER = [[14.05, -18.95], [14.05, -28.95], [10.5, -28.95], [6, -24], [6, -18.95]], // prettier-ignore
+  ENTRY = [[-6, -24], [-6, REAR], [6, REAR], [6, -24], [10.5, COURT.south], [-10.5, COURT.south]], // prettier-ignore
+  WALK = [[COURT.x, COURT.north], [COURT.x, COURT.south], [HALL.x, COURT.south], [HALL.x, COURT.north]], // prettier-ignore
+  OPEN_COURT = [[-COURT.x, COURT.north], [-COURT.x, COURT.south], [COURT.x, COURT.south], [COURT.x, COURT.north]], // prettier-ignore
+  BACK = [[-14.05, REAR], [-14.05, -13.35], [-7.7, -13.35], [-7.7, HALL.north], [14.05, HALL.north], [14.05, REAR]], // prettier-ignore
+  NAVE = [[-14.05, HALL.north], [-14.05, HALL.south], [14.05, HALL.south], [14.05, HALL.north]], // prettier-ignore
+  // the north block, its eastern half
+  NORTH_STAIR = [[4, COURT.north], [14.05, COURT.north], [14.05, -49.45], [18.85, -53.95], [4, -53.95]], // prettier-ignore
+  NORTH_ROOM = [[4, -53.95], [18.85, -53.95], [18.85, -63.9], [4, -63.9]], // prettier-ignore
+  NORTH_FRONT = [[4, -63.9], [14.05, -63.9], [14.05, -69.85], [4, -69.85]], // prettier-ignore
+  PASSAGE = [[-4, -63.9], [-4, COURT.north], [4, COURT.north], [4, -63.9]], // prettier-ignore
+  PORTAL = [[-4, -69.85], [-4, -63.9], [4, -63.9], [4, -69.85]]; // prettier-ignore
+
+const slots = (...at) => ({
+  at,
+  width: 0.42,
+  group: 1,
+  sill: 0.7,
+  head: 7,
+  span: 2,
+  sunk: 0.42,
+  panes: [1, 1],
+  bar: 0.04,
+  frame: 0x3a3632,
+});
+
+/** Hall, court and north block on one floor, women's gallery and walks over them. */
+export default {
+  name: 'Doğramacızade Ali Sami Paşa Camii',
+  at: [1034.25, -1792.04],
+  y: -95.6,
+  turn: 0.3904,
+  outline: [
+    [-14.05, -69.85], [-14.05, -63.9], [-18.85, -63.9], [-18.85, -53.95], [-14.05, -49.45], [-14.05, -13.35], [-7.7, -13.35], [-7.7, -10.25],
+    [-14.05, -10.25], [-14.05, 14.05], [14.05, 14.05], [14.05, -4.45], [26.9, -18.05], [23.7, -21.05], [37.1, -35.15], [18.85, -52.2],
+    [18.85, -63.9], [14.05, -63.9], [14.05, -69.85],
+  ], // prettier-ignore
+  style: {
+    floor: { surface: 'stone', colour: 0xb9ae9a, wear: 0.15 },
+    wall: { surface: 'travertine', colour: 0xddd2bd, wear: 0.05 },
+    ceiling: { surface: 'paint', colour: 0xe8e2d4 },
+    lamps: { every: 4.2, colour: 0xffe0b0, power: 0.55 },
+    door: { color: 0x6b4526 },
+    rail: { high: 1, colour: 0xa9a8a2, hand: 0x8f8d86, filled: true },
+    dressing: null,
+  },
+  storeys: [
+    {
+      name: 'ground',
+      height: 4.2,
+      rooms: [
+        {
+          name: 'hall',
+          outline: NAVE,
+          ceiling: 'open',
+          floor: {
+            surface: 'cloth',
+            colour: 0xa98c63,
+            wear: 0.1,
+            stripes: { surface: 'cloth', colour: 0xcfc2a6, wide: [1.08, 0.12], along: 'x' },
+          },
+        },
+        {
+          name: 'back',
+          outline: BACK,
+          sides: { hall: 'open' },
+          floor: {
+            surface: 'cloth',
+            colour: 0xa98c63,
+            wear: 0.1,
+            stripes: { surface: 'cloth', colour: 0xcfc2a6, wide: [1.08, 0.12], along: 'x' },
+          },
+          ceiling: { surface: 'wood', colour: TIMBER, high: 3.5 },
+          doors: [{ to: 'garden', at: [14.05, -16], wide: 1.5, high: 2.4, leaves: 2, name: 'side' }],
+        },
+        {
+          name: 'entry',
+          outline: ENTRY,
+          ceiling: { surface: 'wood', colour: TIMBER, high: 3.6 },
+          doors: [
+            { to: 'back', wide: 3, high: 2.7, leaves: 2 },
+            { to: 'court', at: [0, COURT.south], wide: 2.6, high: 3.3, leaves: 2, name: 'main' },
+            { to: 'west stairs', at: [-6, -21.4], wide: 1.4, leaves: 2 },
+            { to: 'east stairs', at: [6, -21.4], wide: 1.4, leaves: 2 },
+          ],
+        },
+        { name: 'west stairs', outline: mirrored(TOWER), doors: [{ to: 'west walk', wide: 1.2 }] },
+        { name: 'east stairs', outline: TOWER, doors: [{ to: 'east walk', wide: 1.2 }] },
+        { name: 'court', outline: OPEN_COURT, sky: true, floor: PAVING },
+        {
+          name: 'west walk',
+          outline: mirrored(WALK),
+          sides: { court: 'open' },
+          floor: { ...PAVING, stripes: null },
+          ceiling: CONCRETE,
+          doors: [{ at: [-14.05, -38.6], wide: 3.6, high: 3.3, kind: 'open', name: 'west' }],
+        },
+        {
+          name: 'east walk',
+          outline: WALK,
+          sides: { court: 'open', 'bier court': 'open' },
+          floor: { ...PAVING, stripes: null },
+          ceiling: CONCRETE,
+        },
+        {
+          name: 'garden',
+          outline: [[14.05, -4.45], [26.9, -18.05], wing(0, 0), wing(0, WING), wing(5.15, WING), [14.05, -30.35]], // prettier-ignore
+          sky: true,
+          floor: { surface: 'flags', colour: 0xa19d92, wear: 0.4 },
+        },
+        {
+          name: 'bier court',
+          outline: [[14.05, -49.45], [14.05, -30.35], wing(5.15, WING), wing(14.96, WING), [14.7, -50.06]], // prettier-ignore
+          sky: true,
+          floor: { surface: 'flags', colour: 0x9b9a95, wear: 0.35 },
+        },
+        {
+          name: 'ablutions',
+          outline: [wing(0, WING), wing(0, 0), wing(13, 0), wing(13, WING)], // prettier-ignore
+          floor: { surface: 'flags', colour: 0x8f8f8b, wear: 0.2 },
+          rooflights: { at: [[22.6, -25.4, 1.1, 1.1], [25.3, -28.3, 1.1, 1.1], [28, -31.1, 1.1, 1.1]], high: 0.4, frame: 0.12 }, // prettier-ignore
+          doors: [
+            { to: 'garden', wide: 2, high: 2.6, leaves: 2 },
+            { to: 'bier court', at: [23.6, -32.5], wide: 1.6, high: 2.6, leaves: 2 },
+            { to: 'closets', wide: 1.2 },
+          ],
+        },
+        {
+          name: 'closets',
+          outline: [wing(13, WING), wing(13, 0), [37.1, -35.15], OUTER], // prettier-ignore
+          use: 'washroom',
+        },
+        {
+          name: 'outlook',
+          outline: [[14.7, -50.06], wing(14.96, WING), OUTER, [18.85, -52.2], [18.85, -53.95]], // prettier-ignore
+          sides: { 'bier court': 'open' },
+          floor: { surface: 'flags', colour: 0x9b9a95, wear: 0.35 },
+          ceiling: CONCRETE,
+          doors: [
+            { at: [28.2, -43.4], wide: 3.2, high: 3.2, kind: 'open', name: 'outlook 1' },
+            { at: [24.9, -46.5], wide: 3.2, high: 3.2, kind: 'open', name: 'outlook 2' },
+            { at: [21.6, -49.6], wide: 3.2, high: 3.2, kind: 'open', name: 'outlook 3' },
+          ],
+        },
+        {
+          name: 'passage',
+          outline: PASSAGE,
+          ceiling: { surface: 'wood', colour: TIMBER, high: 3.6 },
+          doors: [
+            { to: 'court', wide: 3.6, high: 3.3, kind: 'open', name: 'court' },
+            { to: 'portal', wide: 3, high: 3.2, leaves: 2, look: { panes: true } },
+            { to: 'west north stairs', wide: 1.4, leaves: 2 },
+            { to: 'east north stairs', wide: 1.4, leaves: 2 },
+            { to: 'west room', wide: 1.6, leaves: 2 },
+            { to: 'east room', wide: 1.6, leaves: 2 },
+          ],
+        },
+        { name: 'west north stairs', outline: mirrored(NORTH_STAIR) },
+        { name: 'east north stairs', outline: NORTH_STAIR },
+        {
+          name: 'west room',
+          outline: mirrored(NORTH_ROOM),
+          things: [{ thing: 'bench', wide: 3, places: [-8, -11, -14].flatMap(x => [-57, -61].map(z => [x, z, Math.PI / 2])) }],
+        },
+        {
+          name: 'east room',
+          outline: NORTH_ROOM,
+          things: [{ thing: 'bench', wide: 3, places: [8, 11, 14].flatMap(x => [-57, -61].map(z => [x, z, -Math.PI / 2])) }],
+        },
+        {
+          name: 'portal',
+          outline: PORTAL,
+          floor: PAVING,
+          ceiling: { surface: 'wood', colour: TIMBER, high: 3.8 },
+          doors: [{ at: [0, -69.85], wide: 5, high: 3.7, kind: 'open', name: 'north' }, 'west office', 'east office'],
+        },
+        { name: 'west office', outline: mirrored(NORTH_FRONT), use: 'office' },
+        { name: 'east office', outline: NORTH_FRONT, use: 'office' },
+      ],
+      stairs: [
+        { area: [-13.3, -28.2, -10.7, -20.4], up: '-z', turns: 1, wide: 1.25, rail: { filled: true } },
+        { area: [10.7, -28.2, 13.3, -20.4], up: '-z', turns: 1, wide: 1.25, hand: -1, rail: { filled: true } },
+        { area: [6.4, -53, 13.6, -50.4], up: '+x', turns: 1, wide: 1.25, rail: { filled: true } },
+      ],
+    },
+    {
+      name: 'upper',
+      height: 3.8,
+      outline: [
+        [-14.05, -69.85], [-14.05, -63.9], [-18.85, -63.9], [-18.85, -53.95], [-14.05, -49.45], [-14.05, -13.35], [-7.7, -13.35], [-7.7, -10.25],
+        [-14.05, -10.25], [-14.05, 14.05], [14.05, 14.05], [14.05, -49.45], [18.85, -53.95], [18.85, -63.9], [14.05, -63.9], [14.05, -69.85],
+      ], // prettier-ignore
+      rooms: [
+        {
+          name: 'high hall',
+          over: 'hall',
+          outline: NAVE,
+          ceiling: { surface: 'wood', colour: TIMBER },
+          lamps: null,
+          lantern: {
+            ...{ foot: 11.2, eye: 5.25, rise: 5.6, tiers: 2, star: 3 },
+            lining: { colour: 0xb07d48 },
+            beams: { colour: 0x7d5230, broad: 0.22 },
+            roof: { colour: BRONZE, bands: 9 },
+            dome: { high: 5.3, ribs: 32, rings: 8, colour: 0xb7a27c, glass: 0x5c97cc, glow: 0.4 },
+          },
+        },
+        {
+          name: 'gallery',
+          outline: BACK,
+          sides: { 'high hall': 'open' },
+          floor: { surface: 'cloth', colour: 0xa98c63, wear: 0.1 },
+          ceiling: { surface: 'wood', colour: TIMBER },
+        },
+        {
+          name: "women's room",
+          outline: ENTRY,
+          floor: { surface: 'cloth', colour: 0xa98c63, wear: 0.1 },
+          doors: [
+            { to: 'gallery', wide: 2.4, leaves: 2 },
+            { to: 'upper west stairs', at: [-6, -21.4], wide: 1.2 },
+            { to: 'upper east stairs', at: [6, -21.4], wide: 1.2 },
+          ],
+        },
+        { name: 'upper west stairs', outline: mirrored(TOWER), doors: [{ to: 'upper west walk', wide: 1.2 }] },
+        { name: 'upper east stairs', outline: TOWER, doors: [{ to: 'upper east walk', wide: 1.2 }] },
+        { name: 'court', outline: OPEN_COURT, sky: true, over: 'court' },
+        { name: 'upper west walk', outline: mirrored(WALK), sides: { court: 'open' }, ceiling: { surface: 'wood', colour: TIMBER } },
+        { name: 'upper east walk', outline: WALK, sides: { court: 'open' }, ceiling: { surface: 'wood', colour: TIMBER } },
+        {
+          name: 'landing',
+          outline: PASSAGE,
+          doors: [
+            'upper west north',
+            'upper east north',
+            { to: 'west seminar', wide: 1.4, leaves: 2 },
+            { to: 'east seminar', wide: 1.4, leaves: 2 },
+            { to: 'north seminar', wide: 1.4, leaves: 2 },
+          ],
+        },
+        { name: 'upper west north', outline: mirrored(NORTH_STAIR), doors: ['upper west walk'] },
+        { name: 'upper east north', outline: NORTH_STAIR, doors: ['upper east walk'] },
+        { name: 'west seminar', outline: mirrored(NORTH_ROOM), use: 'seminarRoom' },
+        { name: 'east seminar', outline: NORTH_ROOM, use: 'seminarRoom' },
+        { name: 'north seminar', outline: [[-14.05, -69.85], [-14.05, -63.9], [14.05, -63.9], [14.05, -69.85]], use: 'seminarRoom' }, // prettier-ignore
+      ],
+    },
+  ],
+  front: {
+    wall: STONE,
+    thick: 0.5,
+    windows: null,
+    crown: { kind: 'parapet', high: 0.45, out: 0.05, surface: 'stone', colour: 0xcabfa8 },
+  },
+  fronts: [
+    { near: [0, 14.05], storeys: [0], windows: slots(4.6, 8.4, 19.7, 23.5) },
+    { near: [-14.05, 2], storeys: [0], windows: slots(4, 8.4, 12.8, 17.2, 21.4) },
+    { near: [14.05, 5], storeys: [0], windows: slots(4, 8.4, 12.8, 16) },
+    { near: [-18.85, -59], windows: { ...slots(2, 5, 8), sill: 1, head: 2.9, span: 1 } },
+    { near: [18.85, -58], windows: { ...slots(3, 6, 9), sill: 1, head: 2.9, span: 1 } },
+    { near: [-9, -69.85], windows: { ...slots(2.4, 5, 7.6, 20.5, 23.1, 25.7), sill: 0.8, head: 3, span: 1 } },
+    // the court's own walls
+    { near: [0, COURT.south], windows: { ...slots(2.4, 4.4, 16.6, 18.6), sill: 0.5, head: 3, span: 1 }, crown: { kind: 'none' } },
+    { near: [0, COURT.north], crown: { kind: 'none' } },
+    { near: [COURT.x, -38], crown: { kind: 'none' } },
+    { near: [-COURT.x, -38], crown: { kind: 'none' } },
+  ],
+  roof: { kind: 'flat', surface: 'gravel', colour: 0x8d7f6c, wear: 0.4 },
+};
+
+/** What stands round it and in its open courts. */
+export const around = {
+  towers: [
+    {
+      at: [17.6, -14.95],
+      wide: 3.3,
+      cut: 0.16,
+      wall: STONE,
+      stages: [
+        { to: 13.5, wide: 3.1, step: 0.25, slots: [{ from: 4.5, to: 11.5, wide: 0.24 }, { from: 11.5, to: 12.6, wide: 0.7 }] }, // prettier-ignore
+        { to: 30.5, wide: 1.95, slots: [{ from: 18.5, to: 26.5, wide: 0.2 }, { from: 26.5, to: 27.6, wide: 0.56 }] }, // prettier-ignore
+      ],
+      balconies: [{ up: 15.4, wide: 1.3, out: 0.75 }],
+      cap: { high: 9, colour: 0xb08d4a, ends: 'crescent' },
+    },
+  ],
+  eaves: [
+    {
+      line: [[-10.4, -28.95], [-10.4, -48.25], [10.4, -48.25], [10.4, -28.95]], // prettier-ignore
+      closed: true,
+      ...{ y: 7.85, out: 2.3, back: 1.2, fall: 0.2, thick: 0.18, colour: PALE },
+      ribs: { every: 1.2, broad: 0.14, deep: 0.34, colour: 0x94734c },
+      under: { colour: 0xb08a5a },
+      glow: { bright: 0.75, wide: 0.1 },
+    },
+  ],
+  colonnades: [0, 4.2].flatMap(foot =>
+    both([[COURT.x - 0.05, 0]]).map(([x]) => ({
+      line: [[x, -30], [x, -47.2]], // prettier-ignore
+      ...{ foot, high: foot ? 3.1 : 3.62, every: 4.3, pair: 1.25 },
+      column: { kind: 'slant', broad: 0.3, deep: 0.9, slant: (Math.sign(x) * Math.PI) / 4 },
+      beam: { high: foot ? 0.3 : 0.58, deep: 0.9 },
+      ...CONCRETE,
+    })),
+  ),
+  aprons: [
+    { outline: [[-24, -52], [-24, -26], [-14.05, -26], [-14.05, -52]], y: 0, surface: 'flags', colour: 0xa19d92 }, // prettier-ignore
+    { outline: [[-14.05, -84], [-14.05, -69.85], [14.05, -69.85], [14.05, -84]], y: 0, surface: 'flags', colour: 0xa19d92 }, // prettier-ignore
+  ],
+  things: [
+    { thing: 'planter', wide: 2.3, high: 0.5, wall: 0.16, of: 'polished', color: BLACK, plant: { shape: 'box', wide: 1.9, deep: 1.9, high: 0.3, stem: 0, shaggy: 0.2, leaf: 0x46593a }, places: both([[5.4, -33.4], [5.4, -43.8]]) }, // prettier-ignore
+    { thing: 'leafTree', high: 5.6, thick: 0.24, y: 0.4, leaves: { long: 0.11, wide: 1.9 }, crown: { long: 0.11, wide: 2 }, places: both([[5.4, -33.4, 0.4], [5.4, -43.8, 2.1]]) }, // prettier-ignore
+    { thing: 'brimBasin', wide: 1.5, deep: 6.6, high: 0.36, color: BLACK, places: both([[5.4, -38.6]]) },
+    { thing: 'drumSeat', wide: 0.46, high: 0.45, of: 'polished', color: BLACK, places: both([-31.5, -33.3, -35.1, -36.9, -40.3, -42.1, -43.9, -45.7].map(z => [8.7, z])) }, // prettier-ignore
+    { thing: 'plinth', wide: 2.3, deep: 0.85, high: 0.95, of: 'polished', color: BLACK, places: [[17.4, -36.2, 0], [17.4, -39.2, 0], [17.4, -42.2, 0]] }, // prettier-ignore
+    {
+      thing: 'wallName',
+      text: 'DOĞRAMACIZADE ALİ SAMİ PAŞA CAMİİ',
+      high: 0.26,
+      color: 0xb8923e,
+      y: 3.55,
+      places: [[0, COURT.south, Math.PI]],
+    },
+  ],
+};
+
+/** Where one sees it best: `eye` and `look` as `[x, height over its ground floor, z]` in the plan's frame. */
+export const views = [
+  { name: 'way', eye: [-46, 1.7, -46], look: [0, 7, -14] },
+  { name: 'air', eye: [-46, 34, -78], look: [4, 4, -22] },
+  { name: 'south', eye: [-34, 1.7, 40], look: [2, 9, -6] },
+  { name: 'east', eye: [52, 6, -6], look: [10, 8, -20] },
+  { name: 'forecourt', eye: [-4, 1.7, -92], look: [2, 6, -50] },
+  { name: 'court', eye: [-6.5, 1.7, -47], look: [4, 5, -20] },
+  { name: 'courtyard axis', eye: [0, 1.7, -47.6], look: [0, 4.4, -20] },
+  { name: 'walk', eye: [-12.2, 1.7, -46], look: [-9, 1.8, -30] },
+  { name: 'bier court', eye: [16, 1.7, -32], look: [22, 1.6, -46] },
+  { name: 'minaret', eye: [23.5, 1.7, -19.5], look: [17.6, 13, -14.95] },
+  { name: 'hall', eye: [0, 1.7, -9], look: [0, 4.6, 14] },
+  { name: 'dome', eye: [0, 1.6, -5], look: [0, 14, 2.2] },
+  { name: 'gallery', eye: [0, 5.9, -12], look: [0, 6, 14] },
+];
+
+/** Drawn after the map and pictures of the place. */
+export const known = [
+  'outline and the open court beside it (map)',
+  'hall, back under the gallery, entrance between two stair towers, court between walks of slanting piers, north block with a passage through; minaret, washing wing, funeral court (plans as published)',
+  'travertine, grey concrete, bronze roof in bands, dome of blue glass in a lattice, brass cap with a crescent, black granite in the court',
+];
+/** Nobody could look these up: mend them here when somebody has been there. */
+export const guessed = [
+  'heights to half a metre: walls 8 m, dome 19.5 m, minaret 39.5 m; its floor at -95.6 m',
+  'where the slots are, the rooms of the north block, the rooms beside the portal',
+];

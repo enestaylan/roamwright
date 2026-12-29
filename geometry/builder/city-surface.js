@@ -43,6 +43,7 @@ export const SURFACE = Object.freeze({
   grate: 27, // a grid of flat steel bars over a shaft: metres along run along its bars
   chequer: 28, // sheet steel with raised lozenges, rubbed bright: cellar doors, covers, ramps
   gutter: 29, // the road along a kerb, metres along being across it with the kerb at 0: grit, damp and what the wind has blown there
+  travertine: 30, // sawn slabs of a stone laid down in beds, in even courses, its holes open: a hall, a bath, a bank
 });
 
 /**

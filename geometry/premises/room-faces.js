@@ -27,6 +27,7 @@ import { SLAB, ceilingOf } from './plan-rooms.js';
 import { columnsOf, floorOf, railsOf } from './building-solids.js';
 import { stripedFloor } from './floor-stripes.js';
 import { buildRail } from './level-faces.js';
+import { buildLanternInside, roundLantern } from './lantern-roof.js';
 import { buildRoofLightShaft, roundRoofLights } from './roof-lights.js';
 import { archesIn } from './plan-walls.js';
 import { wallRound } from './wall-round.js';
@@ -299,10 +300,18 @@ export function buildCell(building, cell, { bars = 0x33363a } = {}) {
     }
     const covered = room.isOpenAbove
       ? []
-      : roundRoofLights(
-          floorOf(room, within, [...room.wells.flatMap(({ pieces }) => pieces), ...above.flatMap(({ parts }) => parts)]),
-          room.rooflights,
+      : roundLantern(
+          roundRoofLights(
+            floorOf(room, within, [...room.wells.flatMap(({ pieces }) => pieces), ...above.flatMap(({ parts }) => parts)]),
+            room.rooflights,
+          ),
+          room.lantern,
         );
+    if (room.lantern) {
+      windows.push(buildLanternInside(faces, room.lantern));
+      box.y1 = Math.max(box.y1, room.lantern.top);
+      faces.place(wallFrame([0, 0], [1, 0], 0).frame, OPEN_SKY);
+    }
     for (const light of room.rooflights) windows.push(buildRoofLightShaft(faces, panes, light, [lid, room.y + room.height], use));
     use(faces, room.ceiling ?? { surface: 'concrete', colour: 0xa8a49b, wear: 0.3 });
     for (const piece of gridded(covered)) level(faces, piece, lid, -1);

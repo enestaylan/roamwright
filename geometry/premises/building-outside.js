@@ -24,6 +24,7 @@ import { insetPolygon, insidePolygon } from '../../math/plane/polygon.js';
 import { FOOTING, SLAB } from './plan-rooms.js';
 import { openTop } from './building-solids.js';
 import { buildFront } from './front-faces.js';
+import { buildLanternOutside } from './lantern-roof.js';
 import { leanFaces, leanStrip, leansOf } from './leaning-fronts.js';
 import { lay } from './level-faces.js';
 import { buildRoofLightFrame, roofLightsOver, roundRoofLights } from './roof-lights.js';
@@ -188,6 +189,8 @@ export function buildOutside(building) {
       const lid = lids.find(({ cell }) => cell === light.cell) ?? lids[lids.push({ cell: light.cell, faces: new CityFaces() }) - 1];
       buildRoofLightFrame(faces, lid.faces, light, top, use);
     }
+    for (const { lantern } of storey.rooms) if (lantern) buildLanternOutside(faces, lantern);
+    faces.place(wallFrame([0, 0], [1, 0], 0).frame, OPEN_SKY);
     if (!below) return;
     // the underside of what stands out over the storey below
     const cover = below.rooms.filter(room => !room.isSky).flatMap(room => room.parts);

@@ -22,14 +22,18 @@ import { buildBlock } from './level-faces.js';
 
 const COLUMN = Object.freeze({ kind: 'square', broad: 0.5 }),
   FLUTES = 16,
-  KINDS = ['square', 'round', 'fluted'];
+  KINDS = ['square', 'round', 'fluted', 'slant'];
 
 const farFrom = ([ax, az], [bx, bz]) => Math.hypot(bx - ax, bz - az),
   use = (faces, { surface = 'stone', colour = 0xcdbfa4, wear = 0.35 }) => faces.use(SURFACE[surface], C(colour), wear, 11);
 
 // The outline of a column, counter-clockwise; `[ax, az]` the way of the line it stands in.
-function outlineOf({ x, z, kind, broad, ax, az }) {
+function outlineOf({ x, z, kind, broad, ax, az, deep = broad, slant = Math.PI / 4 }) {
   const half = broad / 2;
+  if (kind === 'slant') {
+    const lean = (Math.tan(slant) * deep) / 2;
+    return cleanOutline([[-half - lean, -deep / 2], [-half + lean, deep / 2], [half + lean, deep / 2], [half - lean, -deep / 2]].map(([u, v]) => [x + ax * u - az * v, z + az * u + ax * v])); // prettier-ignore
+  }
   if (kind === 'square') return cleanOutline([[-1, -1], [-1, 1], [1, 1], [1, -1]].map(([u, v]) => [x + (ax * u - az * v) * half, z + (az * u + ax * v) * half])); // prettier-ignore
   const sides = kind === 'fluted' ? FLUTES * 2 : 14;
   return cleanOutline(
@@ -47,7 +51,8 @@ function outlineOf({ x, z, kind, broad, ax, az }) {
  * @param {number} [row.foot=0] The height they stand on, metres. @param {number} [row.high=4] From there to the beam's underside.
  * @param {number} [row.every=4] Metres from one, or from one pair, to the next.
  * @param {number} [row.pair=0] How far the two of a pair stand apart along the line; 0 for single columns.
- * @param {{ kind?: 'square' | 'round' | 'fluted', broad?: number }} [row.column]
+ * @param {{ kind?: 'square' | 'round' | 'fluted' | 'slant', broad?: number, deep?: number, slant?: number }} [row.column] A `slant` one is a pier `broad` along the line and `deep` across it, turned
+ *   aside by `slant` radians.
  * @param {{ high?: number, deep?: number }} [row.beam]
  * @param {'wall' | number | null} [row.roof=null] A flat roof on the beam: back to the wall, or so many metres that way.
  * @param {{ near: number[], wide?: number, columns?: { kind?: string, broad?: number, many?: number } }} [row.gap] Where other columns stand, evenly over its breadth: before a door.
@@ -129,7 +134,7 @@ export function layColonnade(row) {
   return {
     columns,
     solids: [
-      ...columns.map(each => ({ points: outlineOf({ ...each, kind: 'square' }), y0: foot, y1: low })),
+      ...columns.map(each => ({ points: outlineOf(each.kind === 'slant' ? each : { ...each, kind: 'square' }), y0: foot, y1: low })),
       ...blocks.map(points => ({ points, y0: low, y1: top, floor: true })),
       ...roofs.filter(points => points.length > 2).map(points => ({ points, y0: top - 0.25, y1: top - 0.05, floor: true })),
     ],
@@ -140,7 +145,7 @@ export function layColonnade(row) {
           outline = outlineOf(each);
         buildBlock(faces, outline, [foot, low]);
         // a plain foot and a plain head
-        if (kind !== 'square') for (const [from, to] of [[foot, foot + 0.12], [low - 0.12, low]]) buildBlock(faces, outlineOf({ x, z, ax, az, kind: 'square', broad: broad * 1.15 }), [from, to]); // prettier-ignore
+        if (kind !== 'square' && kind !== 'slant') for (const [from, to] of [[foot, foot + 0.12], [low - 0.12, low]]) buildBlock(faces, outlineOf({ x, z, ax, az, kind: 'square', broad: broad * 1.15 }), [from, to]); // prettier-ignore
       }
       for (const outline of blocks) buildBlock(faces, outline, [low, top]);
       for (const outline of roofs) if (outline.length > 2) buildBlock(faces, outline, [top - 0.25, top - 0.05]);

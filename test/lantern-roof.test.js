@@ -1,0 +1,166 @@
+/** Halls of worship and of reading of today: a lantern with its dome over a room, a slim tower beside it, an eave on ribs, slanting piers. */
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { CityFaces } from '../geometry/builder/city-surface.js';
+import { layAround } from '../geometry/premises/around-house.js';
+import { buildOutside } from '../geometry/premises/building-outside.js';
+import { readBuilding } from '../geometry/premises/building-plan.js';
+import { layCladTower } from '../geometry/premises/clad-tower.js';
+import { layColonnade } from '../geometry/premises/colonnade.js';
+import { layRibbedEave } from '../geometry/premises/ribbed-eave.js';
+import { buildCell } from '../geometry/premises/room-faces.js';
+
+const plan = (lantern, more = {}) => ({
+    name: 'Hall',
+    outline: [[0, 0], [0, 18], [18, 18], [18, 0]],
+    storeys: [{ height: 6, rooms: { name: 'hall', lantern, doors: [{ at: [9, 18] }] } }],
+    ...more,
+  }), // prettier-ignore
+  FORMS = {
+    mosque: { foot: 7, eye: 3.4, rise: 4, star: 3, dome: { high: 3.4 } },
+    chapel: { sides: 4, foot: 5, eye: 1.8, rise: 5, tiers: 1, dome: { high: 4.5, point: 0.6, ribs: 8, rings: 4 } },
+    market: { sides: 12, foot: 8, eye: 5, rise: 2.5, tiers: 3, dome: null },
+  };
+
+// Each face with its middle, the way it looks by its corners' order, and the way it says it looks.
+function facesOf(faces) {
+  const { position, normal, faces: count } = faces.parts();
+  return Array.from({ length: count }, (_, face) => {
+    const [a, b, c, d] = [0, 1, 2, 3].map(k => [0, 1, 2].map(axis => position[(face * 4 + k) * 3 + axis])),
+      minus = (p, q) => p.map((v, i) => v - q[i]),
+      [p, q] = [minus(d, a), minus(c, b)], // over both diagonals, for two of its corners may be one
+      looks = [p[1] * q[2] - p[2] * q[1], p[2] * q[0] - p[0] * q[2], p[0] * q[1] - p[1] * q[0]],
+      size = Math.hypot(...looks),
+      told = [0, 1, 2].map(axis => normal[face * 16 + axis] / 127);
+    return {
+      corners: [a, b, c, d],
+      middle: a.map((v, i) => (v + b[i] + c[i] + d[i]) / 4),
+      looks: looks.map(v => v / (size || 1)),
+      told,
+      size,
+    };
+  });
+}
+const dot = (a, b) => a.reduce((sum, v, i) => sum + v * b[i], 0),
+  agree = (faces, what) => {
+    for (const { looks, told, size, middle } of facesOf(faces))
+      if (size > 1e-4) assert.ok(dot(looks, told) > 0.3, `${what}: a face at ${middle.map(v => v.toFixed(1))} is wound against its light`);
+  };
+
+for (const [name, lantern] of Object.entries(FORMS))
+  test(`the lantern of a ${name} closes over its hall, and lets light in`, () => {
+    const building = readBuilding(plan(lantern)),
+      { faces, windows, bounds } = buildCell(building, building.cells[0]),
+      { ceiling, ring, top, eye } = building.rooms[0].lantern,
+      seen = facesOf(faces).filter(({ size }) => size > 1e-4);
+    agree(faces, name);
+    agree(buildOutside(building).faces, name);
+    assert.ok(ring > ceiling && top > ring);
+    assert.ok(bounds.y1 >= top);
+    assert.equal(windows.filter(({ ny }) => ny === -1).length, 1);
+    // straight up from any place of the floor there is something over one's head
+    for (const [x, z] of [[9, 9], [9 + eye * 0.7, 9], [9, 9 + (eye + lantern.foot) / 2], [3, 3], [15.5, 4]]) // prettier-ignore
+      assert.ok(
+        seen.some(({ corners: [a, b, c, d], looks, middle }) => {
+          if (looks[1] > -0.02 || middle[1] < 2) return false;
+          const inside = [[a, b], [b, d], [d, c], [c, a]].map(([p, q]) => (q[0] - p[0]) * (z - p[2]) - (q[2] - p[2]) * (x - p[0])); // prettier-ignore
+          return inside.every(v => v >= -1e-6) || inside.every(v => v <= 1e-6);
+        }),
+        `${name}: open to the sky at ${x}, ${z}`,
+      );
+  });
+
+test('the roof outside lies over the lining within', () => {
+  const building = readBuilding(plan(FORMS.mosque)),
+    roof = facesOf(buildOutside(building).faces),
+    { rings } = building.rooms[0].lantern;
+  for (const [x, y, z] of rings.slice(0, -1).flat()) {
+    const near = roof
+      .filter(({ told, middle }) => told[1] > 0.3 && middle[1] > 5)
+      .reduce((best, face) =>
+        Math.hypot(face.middle[0] - x, face.middle[2] - z) < Math.hypot(best.middle[0] - x, best.middle[2] - z) ? face : best,
+      );
+    assert.ok(near.middle[1] > y - 0.5, `${near.middle[1]} over ${y}`);
+  }
+});
+
+test('a lantern that cannot stand is refused by name', () => {
+  assert.throws(() => readBuilding(plan({ foot: 12 })), /does not stand all over/);
+  assert.throws(() => readBuilding(plan({ foot: 3, eye: 4 })), /no narrower/);
+  assert.throws(() => readBuilding(plan({ height: 3 })), /no word "height"/);
+  assert.throws(() => readBuilding(plan(FORMS.mosque, { roof: { kind: 'pitched' } })), /flat roof/);
+  const [ground] = plan(FORMS.mosque).storeys;
+  assert.throws(() => readBuilding(plan(FORMS.mosque, { storeys: [ground, { height: 3, rooms: { name: 'attic' } }] })), /storey above/);
+});
+
+test('a clad tower is a minaret, a bell tower or a stair, whole on every side', () => {
+  for (const told of [
+    { wide: 3.3, stages: [{ to: 16, wide: 2.8, step: 0.2, slots: [{ from: 4, to: 12 }, { from: 12, to: 13, wide: 0.7 }] }, { to: 30, wide: 1.8 }], balconies: [{ up: 17 }], cap: { high: 8 } }, // prettier-ignore
+    { wide: 4, cut: 0, turn: 0.4, stages: [{ to: 14, wide: 4, slots: [{ from: 10, to: 13, wide: 2 }] }], cap: { high: 3, ends: 'cross' } },
+    { wide: 3, stages: [{ to: 12, wide: 3 }], cap: null },
+  ]) {
+    const faces = new CityFaces(),
+      { top, build, solids } = layCladTower({ at: [5, 7], ...told });
+    build(faces);
+    agree(faces, `tower of ${told.wide} m`);
+    const highest = Math.max(...facesOf(faces).flatMap(({ corners }) => corners.map(([, y]) => y)));
+    assert.ok(highest >= top - 0.01 && solids[0].y1 === told.stages.at(-1).to);
+    // the four sides are alike
+    const sides = facesOf(faces).filter(({ middle, told: [x, y, z] }) => middle[1] < told.stages.at(-1).to && Math.abs(y) < 0.2 && Math.hypot(x, z) > 0.9),
+      many = [0, 1, 2, 3].map(k => sides.filter(({ told: [x, , z] }) => Math.sin(Math.PI / 2 * k + (told.turn ?? 0)) * x + Math.cos(Math.PI / 2 * k + (told.turn ?? 0)) * z > 0.99).length); // prettier-ignore
+    assert.ok(many[0] > 0 && many.every(count => count === many[0]), `${many}`);
+  }
+  assert.throws(() => layCladTower({ at: [0, 0], stages: [] }), /needs `stages`/);
+  assert.throws(() => layCladTower({ at: [0, 0], stages: [{ to: 3, wide: 1 }], cap: { ends: 'hat' } }), /ends in crescent/);
+});
+
+test('an eave follows a court, a platform and a veranda, its ribs within it', () => {
+  const court = [[0, 0], [0, -20], [12, -20], [12, 0]]; // prettier-ignore
+  for (const told of [
+    { line: court, closed: true, y: 7, out: 2.4, back: 0.5, fall: 0.2, glow: {} },
+    {
+      line: [
+        [0, 0],
+        [30, 0],
+      ],
+      y: 4,
+      out: 4,
+      fall: -0.08,
+      ribs: { every: 3 },
+    },
+    {
+      line: [
+        [0, 0],
+        [10, 0],
+        [10, 8],
+      ],
+      y: 3,
+      out: 2,
+      surface: 'pantiles',
+      colour: 0xa85a3c,
+    },
+  ]) {
+    const faces = new CityFaces(),
+      { build, solids } = layRibbedEave(told),
+      { y, out, fall = 0.2, back = 0 } = told;
+    build(faces);
+    agree(faces, 'eave');
+    assert.equal(solids.length, told.line.length - (told.closed ? 0 : 1));
+    for (const { corners } of facesOf(faces)) for (const [, up] of corners) assert.ok(up < y + Math.abs(fall) * Math.max(out, back) + 0.2 && up > y - Math.abs(fall) * out - 0.5); // prettier-ignore
+  }
+  // into the court, not out of it
+  const [{ points }] = layRibbedEave({ line: court, closed: true, out: 2 }).solids;
+  assert.ok(points.every(([x]) => x >= -1e-6));
+  assert.throws(() => layRibbedEave({ line: [[0, 0]] }), /two points/);
+});
+
+test('piers of slanting section stand in a colonnade, and a house takes tower and eave from its words', () => {
+  const { columns, solids } = layColonnade({ line: [[0, 0], [12, 0]], every: 4, pair: 1, column: { kind: 'slant', broad: 0.3, deep: 0.9 } }); // prettier-ignore
+  assert.equal(columns.length, 8);
+  const xs = solids[0].points.map(([x]) => x),
+    zs = solids[0].points.map(([, z]) => z);
+  assert.ok(Math.abs(Math.max(...zs) - Math.min(...zs) - 0.9) < 1e-6 && Math.max(...xs) - Math.min(...xs) > 1);
+  const building = readBuilding(plan(undefined)),
+    laid = layAround(building, { towers: [{ at: [24, 4], stages: [{ to: 9, wide: 2 }] }], eaves: [{ line: [[0, 18], [18, 18]], y: 3 }] }); // prettier-ignore
+  assert.equal(laid.solids.length, 2);
+});
