@@ -67,7 +67,7 @@ export const WORLD_PARTS = Object.freeze({
     'beasts',
     'bring',
   ),
-  sky: row('createWorldSky', 'hour', 'dayMinutes', 'weather', 'clouds', 'sees', 'wind', 'palette', 'day', 'seed'),
+  sky: row('createWorldSky', 'hour', 'dayMinutes', 'weather', 'clouds', 'sees', 'fill', 'wind', 'palette', 'day', 'seed'),
   picture: row('createWorldPicture', 'light', 'grade', 'bloom', 'post'),
   quality: row('createWorldQuality', 'name', 'level', 'opens', 'levels', 'phone', 'ladder', 'device', 'onChange'),
   visitor: row('createWalkAndFly', 'orbit', 'pace', 'onChange', 'onKey', 'root'),
