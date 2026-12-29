@@ -24,12 +24,14 @@
 import { dim } from '../../math/numbers/color.js';
 import { mulberry32 } from '../../math/numbers/random.js';
 import { lerp } from '../../math/numbers/scalar.js';
+import { Vector3 } from 'three';
 import { inFrame } from '../builder/assemble.js';
 import { placedPart } from '../builder/placed-part.js';
 import { paint } from '../builder/stuff.js';
 import { leafDoor, windowRows, woodOf } from './front-parts.js';
 import { colorOf, uprightJoint } from './house-parts.js';
 import { rampart } from './rampart.js';
+import { ridgedCover } from './ridged-cover.js';
 import { shaded, stoneOf } from './stonework-parts.js';
 
 const TILE = 0x97573f,
@@ -344,7 +346,7 @@ export const overhungStorey = placedPart(
   },
 );
 
-/** A low roof with a ridge along its longer side, hipped or gabled, on walls or by itself. Joints: `ridge`, its middle; `slope`, before it, for a chimney. */
+/** A low roof with a ridge along its longer side, hipped or gabled, on walls or by itself. Joints: `ridge`, its middle; `slope`, before it, for a chimney; and `covers`, what of it stops a flyer, for `addHouses`. */
 export const ridgedRoof = placedPart(
   'ridgedRoof',
   {
@@ -482,8 +484,14 @@ export const ridgedRoof = placedPart(
         }
       }
     }
-    const [x, , z] = place(0, 0, -broad * 0.2);
+    const [x, , z] = place(0, 0, -broad * 0.2),
+      inWorld = point => (own.at ? new Vector3(...point).applyMatrix4(own.at).toArray() : point);
     return {
+      covers: ridgedCover({
+        ...{ long, lean, sags: sag > 0.04, caps: own.ridgeTiles },
+        eave: (along, side) => inWorld(eave(along, side)),
+        crest: along => inWorld(crest(along)),
+      }),
       ridge: uprightJoint(own, [0, foot + rise - sag, 0], {}, isAlong ? 0 : Math.PI / 2),
       slope: uprightJoint(own, [x + (isAlong ? long * 0.2 : 0), foot + rise * 0.55, z + (isAlong ? 0 : long * 0.2)], { deep: rise + 0.8 }),
     };

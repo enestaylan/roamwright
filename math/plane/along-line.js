@@ -39,3 +39,27 @@ export function placesAlong(line, apart, from = 0) {
   }
   return places;
 }
+
+/**
+ * The point of a line that is nearest to a place.
+ *
+ * @param {number[][]} line Its points, `[x, z]` metres.
+ * @param {number[]} place `[x, z]`.
+ * @returns {{ x: number, z: number, away: number, along: number, side: number[], long: number }} The point; metres to it; metres along the line to it, of `long` in all; and the way out to
+ *   the right of who walks along it there, `[x, z]` of length one. `away` is Infinity for a line of one point.
+ */
+export function nearestAlong(line, [x, z]) {
+  let near = { x, z, away: Infinity, along: 0, side: [0, 0] },
+    long = 0;
+  for (let i = 1; i < line.length; i++) {
+    const [ax, az] = line[i - 1],
+      [dx, dz] = [line[i][0] - ax, line[i][1] - az],
+      own = Math.hypot(dx, dz) || 1,
+      share = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / own ** 2)),
+      [nx, nz] = [ax + dx * share, az + dz * share],
+      away = Math.hypot(x - nx, z - nz);
+    if (away < near.away) near = { x: nx, z: nz, away, along: long + share * own, side: [-dz / own, dx / own] };
+    long += Math.hypot(dx, dz);
+  }
+  return { ...near, long };
+}

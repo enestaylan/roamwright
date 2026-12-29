@@ -11,7 +11,9 @@ import { openGraves } from 'roamwright/geometry/towns/open-graves.js';
 import { oldTownHouse } from 'roamwright/geometry/towns/overhung-houses.js';
 import { townWall } from 'roamwright/geometry/towns/town-wall.js';
 import { wallFountain } from 'roamwright/geometry/towns/wall-fountain.js';
+import { nearestAlong } from 'roamwright/math/plane/along-line.js';
 import { mulberry32, pickR } from 'roamwright/math/numbers/random.js';
+import { addHouses } from 'roamwright/motion/solids/house-solids.js';
 import { createHouseKitMeshes } from 'roamwright/rendering/towns/house-kit-meshes.js';
 import { TOWER } from '../galata-ground/tower.js';
 import { DITCH, FOUNTAINS, GATES, GRAVES, HALLS, SEA_WALL, seed, WALL } from './place.js';
@@ -49,22 +51,6 @@ export const TOWER_1580 = Object.freeze({
   doorTurn: Math.PI / 2 - TOWER.door.angle,
   stairFrom: Math.PI / 2 - TOWER.stair.from + 0.5,
 });
-
-// How far along the wall's line a point of it lies, and which way is out there.
-function alongWall([x, z], { line } = WALL) {
-  let before = 0,
-    best = { away: Infinity, along: 0 };
-  for (let i = 1; i < line.length; i++) {
-    const [ax, az] = line[i - 1],
-      [dx, dz] = [line[i][0] - ax, line[i][1] - az],
-      long = Math.hypot(dx, dz),
-      share = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / long ** 2)),
-      away = Math.hypot(x - ax - dx * share, z - az - dz * share);
-    if (away < best.away) best = { away, along: before + share * long, ax: -dz / long, az: dx / long };
-    before += long;
-  }
-  return { ...best, long: before };
-}
 
 // A house's words: two of three have timber floors over stone, the others are the stone houses of the Genoese.
 function houseOf(chance, isNear) {
@@ -107,6 +93,7 @@ export function raiseTown(world) {
     kits = new Map(),
     ground = (x, z) => world.ground(x, z) ?? 0,
     solids = [],
+    roofed = [], // the houses as they stop who flies
     flues = [],
     siteAt = (x, z) => {
       const cell = `${Math.floor(x / CELL)},${Math.floor(z / CELL)}`;
@@ -117,8 +104,8 @@ export function raiseTown(world) {
 
   stand(greatTower(siteAt(TOWER.x, TOWER.z), { at: new Matrix4().makeTranslation(TOWER.x, TOWER.foot, TOWER.z), seed, ...TOWER_1580 }));
 
-  const gates = GATES.map(({ at, wide, high }) => ({ at: alongWall(at).along, wide, high, over: 2.6, ajar: 1.25 })),
-    { long } = alongWall(WALL.line[0]),
+  const gates = GATES.map(({ at, wide, high }) => ({ at: nearestAlong(WALL.line, at).along, wide, high, over: 2.6, ajar: 1.25 })),
+    { long } = nearestAlong(WALL.line, WALL.line[0]),
     towers = [];
   for (let at = 20, k = 0; at < long - 10; at += 33, k++)
     if (gates.every(gate => Math.abs(gate.at - at) > 10))
@@ -130,14 +117,14 @@ export function raiseTown(world) {
   stand(
     townWall(siteAt(0, 380), {
       ...{ ...SEA_WALL, wall: WALL.stone, courses: { from: 2.2, every: 2.6 }, seed: seed + 1 },
-      gates: SEA_WALL.gates.map(point => ({ at: alongWall(point, SEA_WALL).along, wide: 3, high: 3.8, over: 1.6, ajar: 1.3 })),
+      gates: SEA_WALL.gates.map(point => ({ at: nearestAlong(SEA_WALL.line, point).along, wide: 3, high: 3.8, over: 1.6, ajar: 1.3 })),
       towers: Array.from({ length: 15 }, (_, i) => ({ at: 60 + i * 62, wide: 6.5, high: SEA_WALL.high + 2.4, form: 'square' })),
     }),
   );
 
   // a bridge of timber from each gate over the ditch
   for (const { at: point, wide } of GATES) {
-    const { ax, az } = alongWall(point),
+    const [ax, az] = nearestAlong(WALL.line, point).side,
       reach = DITCH.wide / 2 + 0.8,
       middle = WALL.thick / 2 + DITCH.from + DITCH.wide / 2,
       spot = out => [point[0] + ax * out, point[1] + az * out],
@@ -197,6 +184,7 @@ export function raiseTown(world) {
       ...houseOf(chance, isNear),
     });
     stand(house);
+    roofed.push(house.stands);
     if (house.flue) flues.push(house.flue.at.elements.slice(12, 15));
   }
 
@@ -208,5 +196,6 @@ export function raiseTown(world) {
       round ? { x, z, r: halfWide } : { x, z, hx: halfWide, hz: halfDeep, rot: turn },
     ),
   );
+  addHouses(world.spaces, roofed);
   return { solids, flues };
 }

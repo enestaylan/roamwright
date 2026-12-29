@@ -2,6 +2,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import * as THREE from 'three';
+import { nearestAlong } from '../math/plane/along-line.js';
 import { coneRoof, drumWall } from '../geometry/towns/house-parts.js';
 import { millSail, windTurned } from '../geometry/towns/mill-parts.js';
 import { HOME_FORMS, HOME_STYLES, planHomes } from '../geometry/towns/home-rows.js';
@@ -91,4 +92,10 @@ test('the sails of a mill in a small world turn with its wind, and houses withou
   const still = new THREE.Group();
   standHomes({ parent: still, homes: plan([{ x: 0, z: 0, w: 12, d: 10 }]) }).update(2);
   still.traverse(each => assert.ok(!each.isInstancedMesh));
+});
+
+test('a place beside a line knows how far along it lies and which way is out', () => {
+  const near = nearestAlong([[0, 0], [10, 0], [10, 10]], [12, 4]); // prettier-ignore
+  assert.deepEqual([near.x, near.z, near.away, near.along, near.long], [10, 4, 2, 14, 20]);
+  assert.ok(near.side[0] === -1 && Math.abs(near.side[1]) < 1e-12);
 });

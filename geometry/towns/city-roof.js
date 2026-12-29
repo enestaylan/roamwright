@@ -9,7 +9,8 @@
 import { convexParts } from '../../math/plane/polygon-cut.js';
 import { insetPolygon, insidePolygon, polygonArea, polygonCentre } from '../../math/plane/polygon.js';
 import { ROOM, SIDE, wallFrame, wearPart } from '../builder/city-surface.js';
-import { lanternRoof, pyramidRoof, wedgeRoof } from './city-crowns.js';
+import { planeThrough } from '../../math/plane/slopes.js';
+import { lanternRoof, pyramidRoof, standSlopes, wedgeRoof } from './city-crowns.js';
 import { buildHippedRoof } from './city-roof-hipped.js';
 import { LARGE_ROOF, fillLargeRoof, fillTerrace } from './city-roof-plant.js';
 import { buildChimney, buildDormer, buildRoofThing } from './city-roof-things.js';
@@ -102,6 +103,7 @@ function flatRoof(work, { outline, roles, y, top, highest, crowned = false }) {
     sides = sidesOf(outline, y),
     screen = highest && !crowned && style.parapet,
     floor = top - (screen ? screen[0] + (screen[1] - screen[0]) * chance(0, 6, 95) : PARAPET[style.top]);
+  work.endsAt?.(y + floor);
   wearPart(work, 'roof');
   fillOutline(walls, outline, floor, sides[0].frame);
   sides.forEach(({ frame, length }) => {
@@ -195,6 +197,8 @@ function mansardRoof(work, { outline, roles, y, top }) {
       buildDormer(work, middle, foot, { kind: ROOM.home, seed: (dress.seed + k * 37 + i * 11) & 255, colour: [0.6, 0.57, 0.5] });
     }
   });
+  standSlopes(work, [outline, y + foot], [upper, y + high]);
+  standSlopes(work, [upper, y + high], [lifted, y + high + 0.55]);
   wearPart(work, 'roof');
   fillOutline(walls, lifted, high + 0.55, sides[0].frame);
 }
@@ -216,6 +220,15 @@ function gableRoof(work, plan) {
     ridge = foot + deep * (0.3 + 0.12 * chance(0, 0, 96)),
     { frame, length } = wallFrame(frontLeft, frontRight, y),
     at = ([x, z], v) => [(x - frame.x) * frame.ax + (z - frame.z) * frame.az, v, (x - frame.x) * frame.nx + (z - frame.z) * frame.nz];
+  const corner = ([x, z], v) => [x, y + v, z];
+  work.stands?.({
+    points: outline,
+    y0: y + foot - 0.1,
+    slopes: [
+      planeThrough(corner(frontLeft, foot), corner(frontRight, foot), corner(ridgeLeft, ridge)),
+      planeThrough(corner(backRight, foot), corner(backLeft, foot), corner(ridgeLeft, ridge)),
+    ],
+  });
   walls.place(frame, ROOF_VIEW);
   wearPart(work, 'slate');
   walls.face([at(frontLeft, foot), at(frontRight, foot), at(ridgeLeft, ridge), at(ridgeRight, ridge)]);

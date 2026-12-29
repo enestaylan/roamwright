@@ -159,13 +159,52 @@ export const homesOf = houses =>
  *   panes apart from all else, and the name of its row.
  */
 export function buildHouse(spec, { level = LEVEL.near, styles = CITY_STYLES } = {}) {
-  const { age = 60, seed = 0, y = 0 } = spec,
+  const { y = 0 } = spec,
+    { name, work, tiers, workOf } = houseWork(spec, { level, styles });
+  tiers.forEach((given, tier) => {
+    const { outline, foot, top, roles } = given,
+      own = workOf(given);
+    outline.forEach((from, side) => {
+      const { frame, length } = wallFrame(from, outline[(side + 1) % outline.length], y),
+        wall = { frame, length, foot, top, role: roles[side], side: side + tier * 8, view: spec.views?.[side] ?? OPEN_SKY };
+      if (tier === 0 && spec.falls?.[side]) wall.falls = spec.falls[side];
+      if (length < 0.5) return;
+      if (foot === 0 && wall.role !== 'party') buildGroundFloor(own, wall, divideFront(own, wall).floors[0]);
+      buildFront(own, wall);
+    });
+    if (!given.joined) roofTier(own, given, { spec, isLast: tier === tiers.length - 1 });
+  });
+  return { walls: work.walls.parts(), glass: work.glass.parts(), style: name };
+}
+
+/**
+ * Roofs one part of a house.
+ *
+ * @param {import('./city-window.js').HouseWork & { age: number }} work The part's own work.
+ * @param {object} tier The part.
+ * @param {{ spec: HouseSpec, isLast: boolean }} of The house, and whether no part stands on this one.
+ */
+export function roofTier(work, { outline, roles, top, bare }, { spec, isLast }) {
+  buildRoof(work, { outline, roles, y: spec.y ?? 0, top, highest: spec.tiers ? !bare : isLast });
+}
+
+/**
+ * What a house is built from: its look, its parts one over another and what each of them is made with.
+ *
+ * @param {HouseSpec} spec The house.
+ * @param {object} [options] As {@link buildHouse} takes them.
+ * @param {number} [options.level=0] How finely. @param {Object<string, import('./city-styles.js').CityStyle>} [options.styles] The ways of building.
+ * @param {CityFaces} [options.walls] What takes its faces. @param {CityFaces} [options.glass] What takes its panes.
+ * @returns {{ name: string, work: object, tiers: object[], workOf: (tier: object) => object }} The name of its row, its `HouseWork`, its parts, and the work of one of them.
+ */
+export function houseWork(spec, { level = LEVEL.near, styles = CITY_STYLES, walls = new CityFaces(), glass = new CityFaces() } = {}) {
+  const { age = 60, seed = 0 } = spec,
     whole = { ...spec, sides: spec.sides ?? spec.footprint.map(() => 'street') },
     { name, style, dress } = houseLook(spec, styles),
     hash = createHash(seed),
     work = {
-      walls: new CityFaces(),
-      glass: new CityFaces(),
+      walls,
+      glass,
       dress,
       style,
       level,
@@ -183,19 +222,5 @@ export function buildHouse(spec, { level = LEVEL.near, styles = CITY_STYLES } = 
       const own = houseLook({ ...spec, style: tier.style }, styles);
       return { ...work, style: own.style, dress: own.dress };
     };
-  tiers.forEach((given, tier) => {
-    const { outline, foot, top, roles, bare } = given,
-      own = workOf(given);
-    outline.forEach((from, side) => {
-      const { frame, length } = wallFrame(from, outline[(side + 1) % outline.length], y),
-        wall = { frame, length, foot, top, role: roles[side], side: side + tier * 8, view: spec.views?.[side] ?? OPEN_SKY };
-      if (tier === 0 && spec.falls?.[side]) wall.falls = spec.falls[side];
-      if (length < 0.5) return;
-      if (foot === 0 && wall.role !== 'party') buildGroundFloor(own, wall, divideFront(own, wall).floors[0]);
-      buildFront(own, wall);
-    });
-    if (given.joined) return;
-    buildRoof(own, { outline, roles, y, top, highest: spec.tiers ? !bare : tier === tiers.length - 1 });
-  });
-  return { walls: work.walls.parts(), glass: work.glass.parts(), style: name };
+  return { name, work, tiers, workOf };
 }

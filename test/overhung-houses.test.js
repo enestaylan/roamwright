@@ -1,12 +1,39 @@
 /** Houses whose upper floors stand out over the street, on ground floors of rubble. */
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { Matrix4 } from 'three';
 import { createUnitShapes } from '../geometry/builder/primitives.js';
 import { KIT_KEYS } from '../geometry/builder/house-kit-palette.js';
 import { buildHouse } from '../geometry/towns/house-kinds.js';
 import { createHouseKit } from '../geometry/towns/house-kit.js';
 import { oldTownHouse, OVERHUNG_HOUSES } from '../geometry/towns/overhung-houses.js';
+import { mulberry32 } from '../math/numbers/random.js';
+import { insidePolygon } from '../math/plane/polygon.js';
+import { planeThrough } from '../math/plane/slopes.js';
+import { addHouses } from '../motion/solids/house-solids.js';
+import { createSpaces } from '../motion/solids/spaces.js';
 import { overhungStorey, ridgedRoof } from '../geometry/towns/overhung-parts.js';
+
+// The height of a kit's roofs at a place, straight down from the sky.
+function roofsOf({ roof }) {
+  return (x, z) => {
+    let top = -Infinity;
+    for (let i = 0; i < roof.p.length; i += 9) {
+      const [a, b, c] = [0, 1, 2].map(k => roof.p.slice(i + k * 3, i + k * 3 + 3)),
+        slope = planeThrough(a, b, c);
+      if (
+        slope &&
+        insidePolygon(
+          [a, b, c].map(p => [p[0], p[2]]),
+          x,
+          z,
+        )
+      )
+        top = Math.max(top, slope[0] * x + slope[1] * z + slope[2]);
+    }
+    return top;
+  };
+}
 
 const houses = createHouseKit({ shapes: createUnitShapes() });
 function built(build) {
@@ -73,4 +100,34 @@ test('an old roof has patches laid anew and moss, in the same place and form as 
       [Math.min, Math.max].map(pick => Array.from(kit.p).reduce((most, v, i) => (i % 3 === axis ? pick(most, v) : most), 0));
     ends(old).forEach((end, i) => assert.ok(Math.abs(end - ends(kept)[i]) < 0.1));
   }
+});
+
+test('from above every point of an old house stops a flyer within 5 cm of its tiles', () => {
+  const chance = mulberry32(8);
+  for (const kind of Object.keys(OVERHUNG_HOUSES))
+    for (const parts of [{}, { roof: { hipped: 0 } }, { roof: { sag: 0, over: 0.3 } }]) {
+      const at = new Matrix4().makeRotationY(0.6).setPosition(20, 11, -30),
+        { kit, joints } = built(into => oldTownHouse(into, { at, kind, seed: 3, parts })),
+        drawn = roofsOf(kit),
+        spaces = createSpaces({ id: 'town', flyable: true, ground: () => 0, bound: 200 }),
+        gaps = [];
+      addHouses(spaces, [joints.stands]);
+      for (let i = 0; i < 300; i++) {
+        const [x, z] = [20, -30].map(middle => middle + (chance() - 0.5) * 9),
+          tiles = drawn(x, z);
+        if (tiles > 0) gaps.push(spaces.overhead.ground(x, z, 100) - tiles);
+      }
+      gaps.sort((a, b) => a - b);
+      // but for the ends of a cap or two where three lines of them meet at the tip
+      const [least, under] = [gaps[0], gaps[Math.ceil(gaps.length / 100)]];
+      assert.ok(
+        gaps.length > 100 && under > -0.05 && least > -0.13,
+        `${kind}: ${under.toFixed(3)} m under the tiles, ${least.toFixed(3)} at most`,
+      );
+      // no more over them than a chimney, whose mouth stands there
+      assert.ok(
+        gaps.filter(gap => gap > 0.05).length < gaps.length * 0.12,
+        `${kind}: ${gaps.filter(gap => gap > 0.05).length} of ${gaps.length}`,
+      );
+    }
 });

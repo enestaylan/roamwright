@@ -1584,6 +1584,24 @@ looks[place][1].gear; // ['torch']
 
 **Gives back:** `looks` is the table, a seed after the look of each that joined it; `dress` gives what a crowd is dressed by, and is asked before a crowd's rows are planned. A crowd with a `uniform` wears the looks of the people so named, and stays its own people in the words of its row's `look`.
 
+## The pitched roofs and chimneys of a town that nobody flies through
+
+`solidsOfHouse` of `geometry/towns/city-solids.js`. The houses of a town of today as they stop who flies: their walls up to the eaves, and over them every slope, chimney, parapet, dormer and tank as one plain shape, told by the same roof builders that draw them. A dozen shapes to a house, no triangle among them. Worker-safe.
+
+```js
+import { addHouses } from 'roamwright/motion/solids/house-solids.js';
+import { createSpaces } from 'roamwright/motion/solids/spaces.js';
+import { standingHouse } from 'roamwright/geometry/towns/city-solids.js';
+
+const spaces = createSpaces({ id: 'town', flyable: true, ground: () => 0, bound: 200 }),
+  footprint = [[0, 0], [12, 0], [12, -14], [0, -14]],
+  house = { footprint, height: 13, seed: 7, style: { like: 'apartment', roof: 'hip' } };
+addHouses(spaces, [standingHouse(house)]); // worked out when somebody first comes near; `solidsOfHouse(house)` tells it at once
+console.log(spaces.overhead.ground(6, -7, 40) > 13); // true: the ridge, over the walls
+```
+
+**Gives back:** Its parts one over another, for `addHouses`: the outline of each, the foot and the top of its walls in the world, and `over`: what stands on them, for `solidUnder`. **Shown by:** [istanbul-today/world.js](../../examples/istanbul-today/world.js).
+
 ## The severed head of a person of my own
 
 `severHead` of `geometry/people/severed-head.js`. The head of somebody of the cast, cut off: his own face, sculpted from his own look, its sockets empty or its eyes dull, and its hair as he wore it. A nameless one, for a heap or a spike, is `severedHead` of geometry/props/remains.js.
