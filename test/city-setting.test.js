@@ -89,14 +89,16 @@ test('a tree on a hill is as near as it is, not as high as the sea lies under it
 });
 
 test('a town plants unlike trees, each of a green of its own, and says which it does not know', () => {
-  const stood = species => {
-    const group = new THREE.Group(),
-      trees = Array.from({ length: 5 }, (_, i) => ({ x: i * 9, y: 0, z: 0, pick: 0.5, species }));
-    createStreetTrees({ trees, group, uniforms: cityUniforms(), seed: 3 });
-    return group.children.filter(({ isInstancedMesh }) => isInstancedMesh);
-  };
+  const crowns = {},
+    stood = species => {
+      const group = new THREE.Group(),
+        trees = Array.from({ length: 5 }, (_, i) => ({ x: i * 9, y: 0, z: 0, pick: 0.5, species }));
+      createStreetTrees({ trees, group, uniforms: cityUniforms(), seed: 3, crowns: { add: told => (crowns[species] = told) } });
+      return group.children.filter(({ isInstancedMesh }) => isInstancedMesh);
+    };
   const high = species => Math.max(...stood(species).map(mesh => (mesh.computeBoundingBox(), mesh.boundingBox.max.y)));
   assert.ok(high('heaven') > high('locust') && high('locust') > high('small'));
+  assert.ok(crowns.heaven.length === 5 && crowns.heaven[0].tall > crowns.small?.[0].tall, 'each kind tells of its own crowns');
   const greens = new Set(stood('small').filter(mesh => mesh.instanceColor).flatMap(({ instanceColor }) => Array.from(instanceColor.array).map((_, i, all) => (i % 3 ? 0 : (all[i] / all[i + 2]).toFixed(3))))); // prettier-ignore
   assert.ok(greens.size > 4, [...greens].join(' '));
   assert.throws(() => stood('beanstalk'), /beanstalk/);
