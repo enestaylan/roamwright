@@ -106,7 +106,7 @@ A game goes on beside them: `createCourtGame({ court: { x, z, yaw, y, long, wide
 
 Those who come together sit together, across a table or side by side, and as many come alone, in twos and in threes as the room has places for. At a table one sits as near as the table needs: on a deep armchair one comes forward to eat, for each seat says how far off the edge of its table is (`edge`, `geometry/premises/room-fittings.js`).
 
-A large house takes some tenths of a second to read. Let a worker do it: `houseJobs` of the houses is a job among those of your worker, and `createHousePeople` (`motion/towns/house-people.js`) holds the figures until it comes, so that the page opens no later for them. `housePosts` of the same houses has those behind their counters. People whose places come later from anywhere else are `createLatePeople` (`motion/towns/late-people.js`).
+A large house takes some tenths of a second to read. Let a worker do it: `houseJobs` of the houses is a job among those of your worker, and `createHousePeople` (`motion/towns/house-people.js`) holds the figures until it comes, so that the page opens no later for them. `housePosts` of the same houses has those behind their counters. The lamps of the rooms light them (`inRooms`), and a look that says `onlyOutside` is on none of them. People whose places come later from anywhere else are `createLatePeople` (`motion/towns/late-people.js`).
 
 ```js
 import { createPosts } from 'roamwright/motion/towns/at-posts.js';
