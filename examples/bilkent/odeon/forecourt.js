@@ -21,6 +21,21 @@ function field({ floor }, [x0, z0, x1, z1], y, stuff) {
     for (let k = 0; k < down; k++) floor(rect(at(x0, x1, i, across), at(z0, z1, k, down), at(x0, x1, i + 1, across), at(z0, z1, k + 1, down)), y, stuff); // prettier-ignore
 }
 
+// Where a bin stands, `[x, z]`: a box of dark green sheet, open at the top, between two posts.
+const BINS = [[24.2, 8.6], [33.5, -61.5], [38.6, 27.4], [38.6, -35.4]]; // prettier-ignore
+function buildBin({ box, solids }, x, z) {
+  const y = LEVELS.plaza,
+    stuff = { surface: 'metal', colour: 0x24473a, wear: 0.45, seed: 9 },
+    piece = (x0, x1, z0, z1, y0, y1, isFree = true) => box(x + x0, x + x1, z + z0, z + z1, y + y0, y + y1, { stuff, isFree, worn: 0 });
+  for (const side of [-1, 1]) piece(-0.02, 0.02, side * 0.33 - 0.02, side * 0.33 + 0.02, 0, 0.98);
+  piece(-0.17, 0.17, -0.3, 0.3, 0.34, 0.37);
+  for (const side of [-1, 1]) {
+    piece(side * 0.17 - 0.008, side * 0.17 + 0.008, -0.3, 0.3, 0.37, 0.9);
+    piece(-0.162, 0.162, side * 0.29 - 0.008, side * 0.29 + 0.008, 0.37, 0.9);
+  }
+  solids.push({ points: rect(x - 0.18, z - 0.31, x + 0.18, z + 0.31), y0: y, y1: y + 0.92 });
+}
+
 /**
  * @param {ReturnType<import('./mason.js').createMason>} mason What it is built into.
  * @returns {object[]} The fountain's sheets of water in the campus's own metres, as `createBasinWater` takes them.
@@ -71,6 +86,7 @@ export function buildForecourt(mason) {
     mason.use(POLE);
     faces.turned([x, LEVELS.court, z], [[0.1, 0], [0.1, 0.12], [0.06, 0.13], [0.035, poles.high], [0.06, poles.high + 0.03], [0, poles.high + 0.1]], { sides: 8 }); // prettier-ignore
   }
+  for (const [x, z] of BINS) buildBin(mason, x, z);
   const made = bowlFountain(faces, {
     at: [fountain.x, LEVELS.court, fountain.z],
     radius: fountain.radius,
