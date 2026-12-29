@@ -210,7 +210,6 @@ What a whole is put together from: a hand, a garment, a wall, a floor, a wheel. 
 - [a chain of light or of a spell, thrown over a land or round somebody](part.md#a-chain-of-light-or-of-a-spell-thrown-over-a-land-or-round-somebody): `createGhostChains`
 - [a chain to a collar or a wrist of somebody who walks about, a hound on its chain, captives before a wagon](part.md#a-chain-to-a-collar-or-a-wrist-of-somebody-who-walks-about-a-hound-on-its-chain-captives-before-a-wagon): `createBoundChains`
 - [a chair, a stool or a table of bent steel tube, with a moulded shell, an arm to write on or a coated top](part.md#a-chair-a-stool-or-a-table-of-bent-steel-tube-with-a-moulded-shell-an-arm-to-write-on-or-a-coated-top): `tubeFrame`
-- [a change of quality that can never hold the picture](part.md#a-change-of-quality-that-can-never-hold-the-picture): `createLevelChange`
 - [a change of the picture that nobody sees happen](part.md#a-change-of-the-picture-that-nobody-sees-happen): `createUnseenMoment`
 - [a check that the highest quality level holds nothing back](part.md#a-check-that-the-highest-quality-level-holds-nothing-back): `levelFaults`
 - [a checkout with a conveyor belt, a shopping trolley, baskets, the gate of a supermarket](part.md#a-checkout-with-a-conveyor-belt-a-shopping-trolley-baskets-the-gate-of-a-supermarket): `beltCounter`
@@ -377,7 +376,6 @@ What a whole is put together from: a hand, a garment, a wall, a floor, a wheel. 
 - [a leg or an arm that ends where I say, with its knee or elbow pointing where I say](part.md#a-leg-or-an-arm-that-ends-where-i-say-with-its-knee-or-elbow-pointing-where-i-say): `limbTo`
 - [a leg, with a foot on it](part.md#a-leg-with-a-foot-on-it): `leg`
 - [a lens that is sharp on one face and soft behind it](part.md#a-lens-that-is-sharp-on-one-face-and-soft-behind-it): `createDepthOfField`
-- [a level of quality that changes without holding a frame](part.md#a-level-of-quality-that-changes-without-holding-a-frame): `createLevelPrograms`
 - [a lid, a shelf, a board or a table's top of planks](part.md#a-lid-a-shelf-a-board-or-a-tables-top-of-planks): `plankTop`
 - [a lift called by whoever comes to it, on a phone as with keys, and told its storey by a look at the button](part.md#a-lift-called-by-whoever-comes-to-it-on-a-phone-as-with-keys-and-told-its-storey-by-a-look-at-the-button): `createLiftCallers`
 - [a lift door, an elevator, its call button, the number of the floor over it](part.md#a-lift-door-an-elevator-its-call-button-the-number-of-the-floor-over-it): `liftFront`
@@ -465,6 +463,7 @@ What a whole is put together from: a hand, a garment, a wall, a floor, a wheel. 
 - [a profile with a natural nose, lips and chin, of one's own](part.md#a-profile-with-a-natural-nose-lips-and-chin-of-ones-own): `toProfile`
 - [a puddle, or something spilt on the ground](part.md#a-puddle-or-something-spilt-on-the-ground): `puddle`
 - [a punt or a flat boat drawn up on a bank, or afloat on still water](part.md#a-punt-or-a-flat-boat-drawn-up-on-a-bank-or-afloat-on-still-water): `flatBoat`
+- [a quality change with cancellation and a time limit](part.md#a-quality-change-with-cancellation-and-a-time-limit): `createLevelChange`
 - [a quay, a stone jetty with bollards, a river bank with a walk on piles, a town's stone bridge, a bridge on piers over a moat](part.md#a-quay-a-stone-jetty-with-bollards-a-river-bank-with-a-walk-on-piles-a-towns-stone-bridge-a-bridge-on-piers-over-a-moat): `quayFront`
 - [a queue, or people at a stall](part.md#a-queue-or-people-at-a-stall): `waitingLine`
 - [a quiver with arrows in it, leaning on a rock, on a peg or on a back](part.md#a-quiver-with-arrows-in-it-leaning-on-a-rock-on-a-peg-or-on-a-back): `quiver`
@@ -795,6 +794,7 @@ What a whole is put together from: a hand, a garment, a wall, a floor, a wheel. 
 - [seats, doors or guards at even distances round a hall or a fire](part.md#seats-doors-or-guards-at-even-distances-round-a-hall-or-a-fire): `placesOnArc`
 - [several geometries of one material as one mesh](part.md#several-geometries-of-one-material-as-one-mesh): `joinGeometries`
 - [several storeys with the same walls and other rooms in them, their doors numbered](part.md#several-storeys-with-the-same-walls-and-other-rooms-in-them-their-doors-numbered): `roomsTold`
+- [shader programs for a new quality level](part.md#shader-programs-for-a-new-quality-level): `createLevelPrograms`
 - [shaders all built behind the loading bar, and a few at a time after it](part.md#shaders-all-built-behind-the-loading-bar-and-a-few-at-a-time-after-it): `createCompilationSchedule`
 - [shaders put to use a few at a time, so that none holds a frame](part.md#shaders-put-to-use-a-few-at-a-time-so-that-none-holds-a-frame): `createFirstUse`
 - [shadows, rats or husks that pour over the ground and are gone](part.md#shadows-rats-or-husks-that-pour-over-the-ground-and-are-gone): `createGroundStream`

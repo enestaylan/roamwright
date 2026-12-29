@@ -6,7 +6,11 @@
  * import { createFrontFlags } from 'roamwright/rendering/towns/front-flags.js';
  * import { cityUniforms } from 'roamwright/rendering/towns/city-material.js';
  *
- * const flags = createFrontFlags([{ x: 0, y: 7, z: 0, ax: 0, az: 1, kind: 'striped', colours: [0x9c1c28, 0xe9e5da, 0x20305c] }], { uniforms: cityUniforms(), wind: [2, 0.6] });
+ * const flags = createFrontFlags([
+ *   { x: 0, y: 7, z: 0, ax: 0, az: 1, kind: 'striped', colours: [0x9c1c28, 0xe9e5da, 0x20305c] },
+ *   { x: 8, y: 12, z: 0, ax: 0, az: 1, kind: 'disc', lean: Math.PI / 2, long: 5 }, // roof mast
+ *   { x: 2, y: 1, z: 4, ax: 1, az: 0, kind: 'halves', size: [0.4, 0.6], long: 1 }, // course marker
+ * ], { uniforms: cityUniforms(), wind: [2, 0.6] });
  * scene.add(flags.mesh);
  * flags.update(seconds); // each frame
  * ```

@@ -6,7 +6,10 @@
  * import { frontFlags } from 'roamwright/geometry/towns/front-flags.js';
  * import { planQuarter } from 'roamwright/geometry/towns/city-quarter.js';
  *
- * const rows = frontFlags(planQuarter({ seed: 7 }).houses, { every: 30, kinds: ['striped', 'halves'] }); // for `createFrontFlags`
+ * const { houses } = planQuarter({ seed: 7 });
+ * const rows = frontFlags(houses, { every: 30, kinds: ['striped', 'halves'] }); // a shopping street
+ * const parade = frontFlags(houses, { every: 9, kinds: ['disc'], seed: 4 }); // a festival
+ * const port = frontFlags(houses, { every: 60, colours: [[0x113855, 0xffffff, 0xb27540]] }); // the quays
  * ```
  *
  * @level part

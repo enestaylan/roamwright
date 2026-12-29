@@ -7,12 +7,16 @@
  * for twelve on a busy one, just where the level went down because frames were late.
  *
  * ```js
+ * const warmup = createShaderWarmup({ renderer, scene, camera });
  * const linkLevel = createLevelPrograms({ warmup, scene, camera, sun });
- * await linkLevel({ post: false, shadow: 0 }); // then draw at it (`createLevelChange` does both, and gives up what takes too long)
+ * await linkLevel({ post: false, shadow: 0 }); // straight to the canvas
+ * await linkLevel({ post: true, shadow: 0 }); // post-processing without shadows
+ * await linkLevel({ post: true, shadow: 1024 }); // a shadowed scene
+ * warmup.dispose(); // when the scene is done
  * ```
  *
  * @level part
- * @need a level of quality that changes without holding a frame
+ * @need shader programs for a new quality level
  * @module
  */
 import * as THREE from 'three';

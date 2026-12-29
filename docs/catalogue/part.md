@@ -924,25 +924,6 @@ const into = new GeometryBuilder(),
 shellSeat(into, { at: top.at, wide: 0.46, deep: 0.44, shell: 0xb8432f });
 ```
 
-## A change of quality that can never hold the picture
-
-`createLevelChange` of `rendering/picture/level-change.js`. From one level of quality to another without holding the picture: what the new level is drawn with is linked first, while the picture goes on at the level it has, and a change that is not ready after some seconds is given up. A card that has much to do, or a driver that hangs, may take minutes for the programs of a town; whoever looks at it then sees the old level and never a picture that stands still.
-
-```js
-import { createLevelChange } from 'roamwright/rendering/picture/level-change.js';
-
-const change = createLevelChange({
-  isAnother: (from, to) => from.post !== to.post,
-  link: (figures, signal) => linkLevel(figures, signal), // `createLevelPrograms`
-  draw: (figures, told) => console.log(told.name),
-  onGivenUp: told => console.log(`still at ${told.name}`),
-});
-change.to({ post: true }, { name: 'medium' }); // the first level is drawn at once
-change.to({ post: false }, { name: 'low' }); // once its programs are there, or never
-```
-
-**Gives back:** `to` changes when all is ready, and a newer change takes the place of one that waits; `now` changes at once, whatever it costs.
-
 ## A change of the picture that nobody sees happen
 
 `createUnseenMoment` of `rendering/picture/unseen-moment.js`. Tells the moments at which a picture may change without anybody seeing it change: while the lens turns fast, and at a cut.
@@ -3332,19 +3313,6 @@ lens.focusOn(4.5); // metres, each frame the shot asks for it
 
 **Gives back:** `dof` holds the pass's target and material; `focusOn(metres, frame, options)` names the distance that is sharp this frame. Where nobody names one, the pass costs nothing.
 
-## A level of quality that changes without holding a frame
-
-`createLevelPrograms` of `rendering/loading/level-programs.js`. The programs of a scene for a level of quality it is not drawn at yet, linked while the picture goes on at the level it has.
-
-```js
-import { createLevelPrograms } from 'roamwright/rendering/loading/level-programs.js';
-
-const linkLevel = createLevelPrograms({ warmup, scene, camera, sun });
-await linkLevel({ post: false, shadow: 0 }); // then draw at it (`createLevelChange` does both, and gives up what takes too long)
-```
-
-**Gives back:** Kept once every program of the scene for such a level has linked; an aborted `signal` stops the asking for more.
-
 ## A lid, a shelf, a board or a table's top of planks
 
 `plankTop` of `geometry/props/plank-top.js`. Boards laid side by side: a table's top, a seat, a counter, a shelf, and the words every wooden part takes. A street's stalls are made with it, and a page's first load has it; legs, backs and arms are in `furniture-parts.js`.
@@ -3488,6 +3456,8 @@ import { stoneBench } from 'roamwright/geometry/towns/stone-bench.js';
 
 const faces = new CityFaces();
 stoneBench(faces, { long: 8, left: 5, pick: 0.4 }); // about the middle of the frame, five things on it; among the things of a street: `{ kind: 'wedgeBench', ... }`
+stoneBench(new CityFaces(), { long: 2, low: 0.45, high: 0.45, left: 0 }); // a garden seat
+stoneBench(new CityFaces(), { long: 14, low: 0.9, high: 0.9, every: 2, left: 0 }); // a terrace wall
 ```
 
 ## A lookout's basket on a mast, a tower or a tree; a steering sweep over the stern of a ship, a boat or a raft
@@ -4556,6 +4526,29 @@ import { flatBoat } from 'roamwright/geometry/props/flat-boat.js';
 
 flatBoat(new GeometryBuilder(), { long: 5, wide: 1.5, seats: 3 }); // its bottom at the origin, its bow to +z; the thing `punt` is one
 ```
+
+## A quality change with cancellation and a time limit
+
+`createLevelChange` of `rendering/picture/level-change.js`. Keeps drawing at the current quality while the next level’s programs link. A newer request cancels the pending one. If linking fails or takes too long, the current level stays in use. The timeout can run only when the page’s thread is free.
+
+```js
+import { createLevelPrograms } from 'roamwright/rendering/loading/level-programs.js';
+import { createShaderWarmup } from 'roamwright/rendering/loading/shader-warmup.js';
+import { createLevelChange } from 'roamwright/rendering/picture/level-change.js';
+
+const warmup = createShaderWarmup({ renderer, scene, camera });
+const change = createLevelChange({
+  isAnother: (from, to) => from.post !== to.post,
+  link: createLevelPrograms({ warmup, scene, camera, sun }),
+  draw: (figures, told) => console.log(told.name),
+  onGivenUp: told => console.log(`still at ${told.name}`),
+});
+change.to({ post: true }, { name: 'medium' }); // the first level is drawn at once
+change.to({ post: false }, { name: 'low' }); // wait for the new programs
+change.now({ post: true }, { name: 'medium' }); // cancel the change and draw immediately
+```
+
+**Gives back:** `to` changes when all is ready, and a newer change takes the place of one that waits; `now` changes at once, whatever it costs.
 
 ## A quay, a stone jetty with bollards, a river bank with a walk on piles, a town's stone bridge, a bridge on piers over a moat
 
@@ -7977,7 +7970,10 @@ torch.update(1 / 60);
 import { frontFlags } from 'roamwright/geometry/towns/front-flags.js';
 import { planQuarter } from 'roamwright/geometry/towns/city-quarter.js';
 
-const rows = frontFlags(planQuarter({ seed: 7 }).houses, { every: 30, kinds: ['striped', 'halves'] }); // for `createFrontFlags`
+const { houses } = planQuarter({ seed: 7 });
+const rows = frontFlags(houses, { every: 30, kinds: ['striped', 'halves'] }); // a shopping street
+const parade = frontFlags(houses, { every: 9, kinds: ['disc'], seed: 4 }); // a festival
+const port = frontFlags(houses, { every: 60, colours: [[0x113855, 0xffffff, 0xb27540]] }); // the quays
 ```
 
 **Shown by:** [times-square/signs.js](../../examples/times-square/signs.js).
@@ -7990,7 +7986,11 @@ const rows = frontFlags(planQuarter({ seed: 7 }).houses, { every: 30, kinds: ['s
 import { createFrontFlags } from 'roamwright/rendering/towns/front-flags.js';
 import { cityUniforms } from 'roamwright/rendering/towns/city-material.js';
 
-const flags = createFrontFlags([{ x: 0, y: 7, z: 0, ax: 0, az: 1, kind: 'striped', colours: [0x9c1c28, 0xe9e5da, 0x20305c] }], { uniforms: cityUniforms(), wind: [2, 0.6] });
+const flags = createFrontFlags([
+  { x: 0, y: 7, z: 0, ax: 0, az: 1, kind: 'striped', colours: [0x9c1c28, 0xe9e5da, 0x20305c] },
+  { x: 8, y: 12, z: 0, ax: 0, az: 1, kind: 'disc', lean: Math.PI / 2, long: 5 }, // roof mast
+  { x: 2, y: 1, z: 4, ax: 1, az: 0, kind: 'halves', size: [0.4, 0.6], long: 1 }, // course marker
+], { uniforms: cityUniforms(), wind: [2, 0.6] });
 scene.add(flags.mesh);
 flags.update(seconds); // each frame
 ```
@@ -9395,6 +9395,24 @@ export const storeys = [
 
 **Gives back:** The same cuts with the rooms' own words. **Shown by:** [bilkent/buildings/ff.js](../../examples/bilkent/buildings/ff.js).
 
+## Shader programs for a new quality level
+
+`createLevelPrograms` of `rendering/loading/level-programs.js`. The programs of a scene for a level of quality it is not drawn at yet, linked while the picture goes on at the level it has.
+
+```js
+import { createLevelPrograms } from 'roamwright/rendering/loading/level-programs.js';
+import { createShaderWarmup } from 'roamwright/rendering/loading/shader-warmup.js';
+
+const warmup = createShaderWarmup({ renderer, scene, camera });
+const linkLevel = createLevelPrograms({ warmup, scene, camera, sun });
+await linkLevel({ post: false, shadow: 0 }); // straight to the canvas
+await linkLevel({ post: true, shadow: 0 }); // post-processing without shadows
+await linkLevel({ post: true, shadow: 1024 }); // a shadowed scene
+warmup.dispose(); // when the scene is done
+```
+
+**Gives back:** Kept once every program of the scene for such a level has linked; an aborted `signal` stops the asking for more.
+
 ## Shaders all built behind the loading bar, and a few at a time after it
 
 `createCompilationSchedule` of `rendering/loading/compilation-schedule.js`. Decides when shaders are compiled: all at once behind a loading screen, and a few at a time once somebody walks about.
@@ -10152,6 +10170,8 @@ paint(ground, 1); // now the gold of ripe grain; crop() says how thick it stands
 import { softCorners } from 'roamwright/math/plane/soft-corners.js';
 
 const lawn = softCorners([[0, 0], [30, 0], [30, 20], [0, 20]], 3); // its corners now go round over the last 3 m
+const island = softCorners([[0, 0], [8, 0], [3, 5]], 0.7); // a traffic island
+const top = softCorners([[0, 0], [2, 0], [2, 1], [0, 1]], 0.05, { bend: 0.05 }); // a table top
 ```
 
 **Gives back:** The outline, going the same way round. Corners that hardly turn stay as they are. **Shown by:** [times-square/ground.js](../../examples/times-square/ground.js).

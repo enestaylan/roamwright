@@ -3,6 +3,8 @@
  *
  * ```js
  * const lawn = softCorners([[0, 0], [30, 0], [30, 20], [0, 20]], 3); // its corners now go round over the last 3 m
+ * const island = softCorners([[0, 0], [8, 0], [3, 5]], 0.7); // a traffic island
+ * const top = softCorners([[0, 0], [2, 0], [2, 1], [0, 1]], 0.05, { bend: 0.05 }); // a table top
  * ```
  *
  * @level part

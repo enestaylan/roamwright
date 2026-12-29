@@ -1,21 +1,22 @@
 /**
- * From one level of quality to another without holding the picture: what the new level is drawn with is linked first, while the picture goes on at the
- * level it has, and a change that is not ready after some seconds is given up. A card that has much to do, or a driver that hangs, may take minutes for
- * the programs of a town; whoever looks at it then sees the old level and never a picture that stands still.
+ * Keeps drawing at the current quality while the next level’s programs link. A newer request cancels the pending one. If linking fails or
+ * takes too long, the current level stays in use. The timeout can run only when the page’s thread is free.
  *
  * ```js
+ * const warmup = createShaderWarmup({ renderer, scene, camera });
  * const change = createLevelChange({
  *   isAnother: (from, to) => from.post !== to.post,
- *   link: (figures, signal) => linkLevel(figures, signal), // `createLevelPrograms`
+ *   link: createLevelPrograms({ warmup, scene, camera, sun }),
  *   draw: (figures, told) => console.log(told.name),
  *   onGivenUp: told => console.log(`still at ${told.name}`),
  * });
  * change.to({ post: true }, { name: 'medium' }); // the first level is drawn at once
- * change.to({ post: false }, { name: 'low' }); // once its programs are there, or never
+ * change.to({ post: false }, { name: 'low' }); // wait for the new programs
+ * change.now({ post: true }, { name: 'medium' }); // cancel the change and draw immediately
  * ```
  *
  * @level part
- * @need a change of quality that can never hold the picture
+ * @need a quality change with cancellation and a time limit
  * @module
  */
 
