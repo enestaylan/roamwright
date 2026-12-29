@@ -251,7 +251,7 @@ export function estateTrees({ heightAt, roads }) {
     isClear = clearGround({ roads: [...STREETS, ...PATHS, ...pondTracks(), ...roads], houses, verge: 2.7, apart: 3.1 }),
     stood = standWoods(
       PARTS.map(({ cover, terraced, ...row }) => row),
-      { isOpen: (x, z) => isClear(x, z) && !onLots(x, z, 1.2) && !isByPond(x, z), seed: 23 },
+      { isOpen: (x, z) => isClear(x, z) && !onLots(x, z, 1.2) && !isByPond(x, z) && !insidePolygon(FORECOURT, x, z), seed: 23 },
     ),
     near = new Set();
   const placed = stood.flatMap(tree => {
