@@ -28,12 +28,14 @@ const HABITS = Object.freeze({
     grass: { leaves: 16, long: 0.3, half: 0.065, spread: 1, rise: 0.6, hang: 0.8, tones: [0x6d8a44, 0x5f7d3c, 0x7c9452] },
     trailing: { leaves: 10, long: 0.18, half: 0.3, spread: 0.9, rise: 0, hang: 1.35, tones: [0x2f5230, 0x3b6338, 0x45703f] },
   }),
+  // a leaf's outline: how far along it, and its breadth there, near and from across a room
   ALONG = [
-    [0, 0.25],
-    [0.45, 1],
-    [1, 0],
-  ], // a leaf's outline: how far along it, and its breadth there
-  APART = [0.15, 0.24, 0.4]; // metres from pocket to pocket: near, across a room, far
+    [[0, 0.3], [0.32, 1], [0.7, 0.72], [1, 0]],
+    [[0, 0.25], [0.45, 1], [1, 0]],
+  ], // prettier-ignore
+  VAULT = 0.55, // how far a leaf looks aside at its two edges, against ahead: it is vaulted across
+  GOLDEN = 0.618034, // from one pocket's first leaf to the next's, of the whole order
+  APART = [0.16, 0.24, 0.4]; // metres from pocket to pocket: near, across a room, far
 
 /** The plants before a dark board. Joint: `middle`, of its front. */
 export const plantWall = definePart(
@@ -64,6 +66,7 @@ export const plantWall = definePart(
     };
     within(into, 'cloth', own, builder => metalBench(builder, own, board).casing([-wide / 2, 0, 0], [wide / 2, high, 0.03]));
     within(into, 'leaf', own, builder => {
+      const leaves = [];
       for (let row = 0; row < up; row++)
         for (let column = 0; column < across; column++) {
           const x = ((column + 0.5 + (row % 2 ? 0.25 : -0.25)) / across - 0.5) * wide + (chance() - 0.5) * apart * 1.2,
@@ -80,43 +83,57 @@ export const plantWall = definePart(
               [sin, cos] = [Math.sin(aside), Math.cos(aside)],
               edge = Math.max(0, wide / 2 - long * habit.half),
               // out of the board and to its side, up at first and down at its end; within the wall's sides
-              spine = ALONG.map(([share]) => [
+              outline = ALONG[detail ? 1 : 0],
+              spine = outline.map(([share]) => [
                 Math.min(edge, Math.max(-edge, x + sin * long * share)),
                 Math.max(0.01, y + long * (lift * Math.sin(share * 2.4) - habit.hang * share * share * 0.7)),
                 0.03 + (0.25 + 0.75 * cos) * long * share * 0.8,
               ]);
-            leaf(builder, spine, [cos, 0, -sin * 0.4], long * habit.half, C(tone, 0.14, chance));
+            leaves.push({
+              turn: ((row * across + column) * GOLDEN + i / count) % 1,
+              told: [spine, outline, [cos, 0, -sin * 0.4], long * habit.half, C(tone, 0.14, chance)],
+            });
           }
         }
+      // so that every first part of them lies over the whole wall: `thinWithDistance` draws no more of them from afar
+      leaves.sort((a, b) => a.turn - b.turn);
+      for (const { told } of leaves) leaf(builder, ...told);
     });
     return { middle: standAt(own, [0, high / 2, 0.15], wide, 0.3) };
   },
 );
 
-// A leaf of two pieces, seen from before: dark where it comes out of the others, light at its tip; it faces out and a little up, as what the light falls on.
-function leaf(builder, spine, across, half, tone) {
-  const sides = spine.map((point, i) => [-1, 1].map(side => point.map((value, k) => value + side * across[k] * half * ALONG[i][1])));
-  for (let i = 0; i + 1 < sides.length; i++) {
-    const [[lowLeft, lowRight], [tipLeft, tipRight]] = [sides[i], sides[i + 1]],
-      rise = spine[i + 1].map((value, k) => value - spine[i][k]),
-      facing = [
-        across[1] * rise[2] - across[2] * rise[1],
-        across[2] * rise[0] - across[0] * rise[2],
-        across[0] * rise[1] - across[1] * rise[0],
-      ],
-      turned = facing[2] < 0 ? -1 : 1,
-      long = Math.hypot(...facing) || 1,
-      out = facing.map((value, k) => (value * turned) / long + [0, 0.35, 0.5][k]),
-      size = Math.hypot(...out),
-      normal = out.map(value => value / size),
-      [low, tip] = [dim(tone, i ? 0.95 : 0.42), dim(tone, i ? 1.2 : 0.95)],
-      corners = [
-        [lowLeft, low],
-        [lowRight, low],
-        [tipRight, tip],
-        [tipLeft, tip],
-      ];
-    // nobody comes behind it: one face each, wound the way it looks
-    for (const k of turned > 0 ? [0, 1, 2, 0, 2, 3] : [0, 2, 1, 0, 3, 2]) builder.raw(...corners[k][0], ...normal, ...corners[k][1]);
+// A leaf, seen from before: bent along its length and vaulted across it, dark where it comes out of the others, light at its tip; light runs over it as over one
+// skin. It faces out and a little up, as what the light falls on.
+function leaf(builder, spine, outline, across, half, tone) {
+  // A blade can turn back on itself at its crest. The two visible sides meet there, so do not smooth a normal through that fold.
+  const strips = spine.slice(1).map((end, i) => {
+    const [x, y, z] = end.map((value, k) => value - spine[i][k]),
+      face = [-across[2] * y, across[2] * x - across[0] * z, across[0] * y],
+      front = face[2] > 0 || (face[2] === 0 && face[1] >= 0),
+      length = Math.hypot(...face) || 1;
+    return { front, out: face.map(value => (front ? value : -value) / length) };
+  });
+  const row = (i, out) => {
+    const [share, breadth] = outline[i],
+      shade = dim(tone, 0.42 + 0.78 * Math.sqrt(share));
+    return [-1, 1].map(side => {
+      const lean = out.map((value, k) => value + [0, 0.35, 0.5][k] + side * across[k] * VAULT),
+        size = Math.hypot(...lean);
+      return { at: spine[i].map((value, k) => value + side * across[k] * half * breadth), normal: lean.map(value => value / size), shade };
+    });
+  };
+  const corner = ({ at, normal, shade }) => builder.raw(...at, ...normal, ...shade);
+  let shared;
+  for (let i = 0; i < strips.length; i++) {
+    const { front, out } = strips[i],
+      next = strips[i + 1],
+      smooth = next?.front === front && out[0] * next.out[0] + out[1] * next.out[1] + out[2] * next.out[2] > 0,
+      [a, b] = shared ?? row(i, out),
+      end = row(i + 1, smooth ? out.map((value, k) => (value + next.out[k]) / 2) : out),
+      [d, c] = end;
+    shared = smooth ? end : null;
+    for (const point of front ? [a, b, c] : [a, c, b]) corner(point);
+    if (outline[i + 1][1]) for (const point of front ? [a, c, d] : [a, d, c]) corner(point);
   }
 }

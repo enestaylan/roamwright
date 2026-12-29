@@ -97,6 +97,7 @@ export const DRESSINGS = Object.freeze({
     { thing: 'wallSocket', at: 'wall', in: 'rooms', every: 4.5, most: 5, up: 0.35, told: { from: 0 } },
     { thing: 'wallSocket', at: 'wall', in: 'ways', every: 9, up: 0.35, told: { from: 0, fields: 1 } },
     { thing: 'extinguisher', at: 'wall', in: 'ways', every: 16 },
+    { thing: 'roundSpeaker', at: 'wall', in: ['lectureRoom'], every: 4, up: 3.1, chance: 1 },
     { thing: 'wallSheet', at: 'wall', in: [...STUDY, 'laboratory'], every: 4, most: 2, up: 1.05, chance: 0.5 },
     // and where a wall is still bare for so long, something that is always somewhere: hooks for coats, a picture, a sheet somebody has put up
     { thing: 'pegRail', at: 'wall', in: 'rooms', bare: 4.5, up: 1.6, chance: 0.3, told: { wide: 0.9 } },
@@ -123,6 +124,7 @@ const PLACES = ['door', 'window', 'wall', 'corner', 'ceiling', 'stair', 'seat'],
   SILL_LEAST = 0.45, // metres: under a window lower than this no radiator goes
   WAY = 1.45, // metres before a door that stay free on the floor,
   SHOULDERS = 0.6, // and past its ends
+  PASSAGES = ['studyCorridor'], // uses one walks through all the same: they are ways, and have no number
   SMALL = 0.25, // metres: what is lower than this, a switch or a socket, leaves a wall bare
   BEFORE_WALL = 0.5, // metres off a wall within which a thing stands before it
   PAST = 1.1, // metres that stay free before what stands along a wall, for who walks past it
@@ -184,7 +186,8 @@ function solidOf({ u0, u1, holes }) {
 }
 
 // What a room is for: the name of its use, what it says it serves as where that is a list of its own, or nothing for a corridor.
-const servedBy = ({ told }) => told.serves ?? (typeof told.use === 'string' ? told.use : told.use || told.hall ? 'own' : null);
+const servedBy = ({ told }) =>
+  told.serves ?? (typeof told.use !== 'string' ? (told.use || told.hall ? 'own' : null) : PASSAGES.includes(told.use) ? null : told.use);
 
 // Where a run of wall, `[from, to]` along its stretch, has nothing on it or before it for longer than `least` metres.
 function bareIn({ frame, offset }, [from, to], least, full, [low, high]) {
@@ -392,7 +395,7 @@ export function dressRoom(building, room, within, { rules, taken = [], frame: bo
         for (const { kind: hole, door, u0, u1, v1 } of stretch.holes) {
           if (hole === 'window' || !door || door.barred || door.lift) continue; // (a lift is no way out)
           const other = door.isOuter ? null : building.rooms[door.a === room.id ? door.b : door.a],
-            isRoom = Boolean(other?.told.use || other?.told.hall),
+            isRoom = Boolean(other && servedBy(other)),
             leads = other ? (isRoom ? 'room' : 'way') : 'out';
           if (rule.leads && rule.leads !== leads) continue;
           const sign = rule.says && other && signsOf(building).get(other.id);
