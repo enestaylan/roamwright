@@ -38,7 +38,7 @@ export const showShuttle = ({ worldGroup: group, workers }, uniforms, { buses })
  */
 export function waitForBus(nth, door) {
   const { sits, stands } = waitingAt(STOPS[nth]),
-    own = { door, roofed: true, minutes: [2, 6], busy: 2.4 },
+    own = { door, roofed: true, minutes: [2, 6], busy: 7 },
     pairs = spots => Array.from({ length: Math.ceil(spots.length / TWOS) }, (_, i) => spots.slice(i * TWOS, (i + 1) * TWOS));
   return [
     ...pairs(sits).map(spots => ({ ...own, spots, rest: 'sit', at: AT_STOP })),

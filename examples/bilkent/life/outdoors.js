@@ -73,6 +73,7 @@ const areaOf = line => readMapLine(line),
   barred = [...walls, ...waters].map(points => ({ points, box: boxOf(points) })),
   isIn = ([x0, z0, x1, z1], x, z) => x >= x0 && x <= x1 && z >= z0 && z <= z1,
   lanes = [...PATHS, ...STEPS, ...ROADS].map(({ line, width }) => ({ line: readMapLine(line), half: width / 2 })),
+  roads = ROADS.map(({ line, width }) => ({ line: readMapLine(line), half: width / 2 })),
   ways = joinWays([...PATHS, ...STEPS, ...OVER_PAVING].map(({ line, width }) => ({ line: readMapLine(line), width })));
 
 // The pieces of the ways that lie within a part.
@@ -85,12 +86,17 @@ const waysWithin = within =>
     return pieces.filter(({ length }) => length > 1).map(piece => ({ line: piece, width }));
   });
 
-// Where a way ends at no house, one comes from beyond and goes on out of sight.
+// Where a way ends at no house, one comes from beyond and goes on out of sight; on a road nobody stands and waits to be gone.
 function openEnds(lines) {
   const met = ([x, z]) => lines.reduce((sum, { line }) => sum + line.filter(([px, pz]) => Math.hypot(px - x, pz - z) < 1).length, 0);
   return lines
     .flatMap(({ line }) => [line[0], line.at(-1)])
-    .filter(point => met(point) === 1 && !walls.some(points => nearOutline(points, point)))
+    .filter(
+      point =>
+        met(point) === 1 &&
+        !walls.some(points => nearOutline(points, point)) &&
+        !roads.some(road => toLine(road.line, ...point) < road.half + 1),
+    )
     .map(([x, z]) => ({ x, z, busy: 0.6 }));
 }
 const nearOutline = (points, [x, z]) =>

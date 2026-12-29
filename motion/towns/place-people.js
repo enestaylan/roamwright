@@ -27,7 +27,7 @@ import { shareTalk } from '../people/crowd-talk.js';
 import { createFootLayer, createFootRoutes, footNet, islandsOf } from './foot-net.js';
 import { createFootSteps } from './foot-steps.js';
 
-import { shareAt } from './place-hours.js';
+import { drawByHour, shareAt } from './place-hours.js';
 import { partiesOf } from './place-parties.js';
 import { createSettling, queueSpots, STANDING, standsAt } from './place-settling.js';
 import { lookBeside } from './street-gaze.js';
@@ -61,6 +61,8 @@ const HOURS = { out: 1, stay: 0.5 },
   BEFORE_DOOR = 1.3,
   NEAR_DOOR = 5, // metres from a door within which its leaves are told of them
   MISSED = 3.2, // metres before a door at which one sees that it has shut
+  CALLED = 4, // seconds in the mean until who waits for a door goes to it as it opens
+  ONE_BY_ONE = 1.3, // seconds between two who get off
   ABOARD = 14, // one party in so many is on a bus as it all begins
   LINGERS = 40, // seconds after which who has stood at the end of a way in full view turns round
   THINK = 0.4; // seconds between two looks at how many are about
@@ -157,13 +159,7 @@ export function createPlacePeople({
     );
 
   // ── Where to ──
-  function drawn(places, isOpen) {
-    let whole = 0;
-    for (const place of places) whole += isOpen(place) ? place.busy * share(place.told.hours, hour) : 0;
-    if (!(whole > 0)) return null;
-    let left = random() * whole;
-    return places.find(place => isOpen(place) && (left -= place.busy * share(place.told.hours, hour)) <= 0) ?? null;
-  }
+  const drawn = (places, isOpen) => drawByHour(places.filter(isOpen), hour, random);
   const doorFor = party => drawn(doorways, place => place !== party.at) ?? doorways[0],
     isDry = ({ told }) => !isWet || told.roofed;
   function stayFor(party) {
@@ -385,7 +381,7 @@ export function createPlacePeople({
     } else if (state === STAY) {
       for (const member of party.members) passTime(party, member, rest, { now, dt });
       const door = place.told.door === undefined ? null : doorOf(place),
-        isCalled = !!door && !isShut(door);
+        isCalled = !!door && !isShut(door) && random() < dt / CALLED;
       if (isCalled) party.next = door;
       if (isCalled || now >= party.until || !isDry(place) || share(place.told.hours, hour) <= 0) {
         party.state = RISE;
@@ -456,6 +452,10 @@ export function createPlacePeople({
     for (const party of parties) {
       if (out >= wanted && !party.at?.told.isOpen) continue; // (who has come by bus gets off, however many are about)
       if (!party.isIn || now < party.until || isShut(party.at) || (isSeen(party) && now < party.until + LINGERS)) continue;
+      if (party.at?.told.isOpen) {
+        if (now < (party.at.free ?? 0)) continue;
+        party.at.free = now + ONE_BY_ONE;
+      }
       comeOut(party);
       out++;
     }

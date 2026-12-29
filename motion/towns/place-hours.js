@@ -52,3 +52,20 @@ export function lessonHours({ first, long, gap, count, during = 0.4, between = 1
   if (end + 2 < 23) rows.push([end + 2, evening], [23, night]);
   return rows.filter(([hour]) => hour < 24);
 }
+
+/**
+ * One of a list of places, by how busy each is at an hour.
+ *
+ * @template {{ busy: number, told: { hours?: number | [number, number][] } }} Place
+ * @param {Place[]} places
+ * @param {number} hour
+ * @param {() => number} random
+ * @returns {?Place} Null where none of them is used then.
+ */
+export function drawByHour(places, hour, random) {
+  const weights = places.map(({ busy, told }) => busy * shareAt(told.hours ?? 1, hour)),
+    whole = weights.reduce((sum, weight) => sum + weight, 0);
+  if (!(whole > 0)) return null;
+  let left = random() * whole;
+  return places.find((_, i) => weights[i] > 0 && (left -= weights[i]) <= 0) ?? null;
+}
