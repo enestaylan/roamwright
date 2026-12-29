@@ -37,12 +37,13 @@ hullRibs(room, { half: 2.6, from: -5, to: 5, ceiling: 2.1 });
 `cafeTables` of `geometry/rooms/cafe-tables.js` ([Parts](part.md)). The tables of a coffee house set out: chairs round each, not one as straight as the next and here and there one short, and on some of them what people left. As rows of things, for a room's `things`, for what stands `around` a house, or for `furnishRows`.
 
 ```js
-import { cafeTables } from 'roamwright/geometry/rooms/cafe-tables.js';
+import { cafeTables, tableWithChairs } from 'roamwright/geometry/rooms/cafe-tables.js';
 
 const things = cafeTables({ places: [[2, 1], [4.4, 1.3]], paints: [0xc8452f, 0x3f7f8c], bears: [['teaGlass', 2], ['laptop', 0.5]], seed: 3 });
+const oneByOne = tableWithChairs([2, 1], { wide: 1.2, deep: 0.7, turn: 0.3, table: { thing: 'slatTable' }, chair: { thing: 'wovenChair' } }); // where the plan has each
 ```
 
-**Gives back:** Rows of things. **Shown by:** [bilkent/around/ff-terrace.js](../../examples/bilkent/around/ff-terrace.js).
+**Gives back:** Rows of things. **Shown by:** [bilkent/around/ff-terrace.js](../../examples/bilkent/around/ff-terrace.js), [bilkent/coffee-house/inside.js](../../examples/bilkent/coffee-house/inside.js).
 
 ## A cave one walks into through a split in the rock, standing out of a hillside
 

@@ -156,7 +156,7 @@ faces.panel(0, 0, length, 3); // three metres high
 
 **Shown by:** [bilkent/country.js](../../examples/bilkent/country.js), [bilkent/ground.js](../../examples/bilkent/ground.js).
 
-**In `SURFACE`:** `paint`, `brick`, `stone`, `concrete`, `render`, `metal`, `asphalt`, `flags`, `setts`, `granite`, `marking`, `felt`, `slate`, `wood`, `soil`, `panel`, `grass`, `gravel`, `lamp`, `signal`, `quay`, `cloth`, `tile`, `steel`, `pantiles`, `rubble`, `precast`, `grate`, `chequer`, `drain`, `gutter`.
+**In `SURFACE`:** `paint`, `brick`, `stone`, `concrete`, `render`, `metal`, `asphalt`, `flags`, `setts`, `granite`, `marking`, `felt`, `slate`, `wood`, `soil`, `panel`, `grass`, `gravel`, `lamp`, `signal`, `quay`, `cloth`, `tile`, `steel`, `pantiles`, `rubble`, `precast`, `grate`, `chequer`, `drain`, `veneer`, `gutter`.
 
 ## A wheel, a pipe, a can, a hoop or a loaf among the faces of a town
 

@@ -383,7 +383,7 @@ const firstSentence = text => text.match(/^[\s\S]*?[.!?](?=\s+[^a-z\s]|$)/)?.[0]
 const anchor = need =>
   need
     .toLowerCase()
-    .replace(/[^\w\- ]/g, '')
+    .replace(/[^\p{L}\p{N}\s_-]/gu, '')
     .replaceAll(' ', '-');
 // the page's name in the API pages' list, with those that stand under it, then its heading
 const headed = (title, short = title, below = []) => [

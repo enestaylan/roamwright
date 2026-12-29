@@ -8,6 +8,29 @@ title: runtime/sound
 
 Every module of `runtime/sound/`, each once: what a world can take, with its smallest example and the parts that only it is made of; then the others. [All needs](README.md).
 
+## A coffee house, a hall or a shop that is heard from within: talk by its hours, cups, a machine
+
+`createHouseSounds` of `runtime/sound/house-sounds.js` ([Parts](part.md)). What is heard in a house one can walk into and at its tables outside: talk that grows with those who are in it, and rows of sounds that are heard only from within, or only from without. A thin layer over `createSoundPlaces`, for `also` of `createWorldSound`.
+
+```js
+import { shareAt } from 'roamwright/motion/towns/place-hours.js';
+import { createHouseSounds } from 'roamwright/runtime/sound/house-sounds.js';
+import { createSoundscape } from 'roamwright/runtime/sound/soundscape.js';
+
+const sound = createSoundscape({ listenerAt: () => camera.position });
+const house = createHouseSounds({
+  ...{ outline: [[0, 0], [0, 8], [10, 8], [10, 0]], floor: 0.4, ears: camera.position },
+  talk: hour => shareAt([[7, 0], [12, 1], [22, 0.3]], hour),
+  rows: [
+    { voice: 'steam', at: [2, 1.4, 3], every: [14, 45], heard: 22 },
+    { voice: 'glass', at: [[12, 1, 4], [14, 1, 6]], every: [5, 18], heard: 20, isOutside: true },
+  ],
+});
+house.play(sound, 15); // a few times a second
+```
+
+**Gives back:** `isWithin`, whether a place lies within the walls, for what a foot falls on. **Shown by:** [bilkent/coffee-house/sounds.js](../../examples/bilkent/coffee-house/sounds.js).
+
 ## A cow heard from the herd that stands there
 
 `createCallPlaces` of `runtime/sound/call-places.js` ([Parts](part.md)). Where the voices of a country come from: herds in their pens, a farm's dog and cock. Each place is put down once, as its beasts are, and calls now and then while the listener is near, so that a low is heard from the herd that stands there and not from an empty field.
@@ -24,7 +47,7 @@ places.pick('meadow', 0, 0, Math.random); // the place that calls now
 
 ## A harbour's horns, a tram's bell, a lute, and singing from far off
 
-`noteOver` of `runtime/sound/sound-town.js` ([Parts](part.md)). The sounds of a town and its harbour: a ship's horn, a tram's or a church's bell, a car's horn and a siren, a glass set down, a plucked string with whole phrases for it, and a voice that sings without words, heard from far. Each is made of oscillators and noise as it is asked for; no recording is played.
+`noteOver` of `runtime/sound/sound-town.js` ([Parts](part.md)). The sounds of a town and its harbour: a ship's horn, a tram's or a church's bell, a car's horn and a siren, a glass set down, a coffee machine's steam, a plucked string with whole phrases for it, and a voice that sings without words, heard from far. Each is made of oscillators and noise as it is asked for; no recording is played.
 
 ```js
 import { noteOver } from 'roamwright/runtime/sound/sound-town.js';
@@ -35,6 +58,7 @@ sound.placed(120, 9, 400, () => sound.shipHorn(1, { pitch: 118, blasts: [1.6, 0.
 sound.bell(1, { pitch: 1050, strokes: 2, every: 0.16 }); // a tram that asks for the way
 sound.bell(1, { pitch: 262, strokes: 6, every: 1.9, rings: 5 }); // a church's
 sound.bell(0.7, { pitch: noteOver(262, 7), strokes: 5, every: 2.3, rings: 5 }); // and one a fifth higher
+sound.steam(1, { long: 4 }); // milk at a coffee machine
 sound.lute(1, { root: 147, notes: [0, 1.5, 3, 5, 3, 1.5, 0], pace: 0.21 });
 sound.farSong(1, { root: 196, line: [[0, 1.2], [5, 2.4], [7, 3], [5, 1]] });
 ```
@@ -103,7 +127,7 @@ sound.mute(false); // in the visitor's own click
 sound.update(1 / 60); // each frame
 ```
 
-**Gives back:** The soundscape, silent until `mute(false)`; `update(seconds)`, once a frame. **Shown by:** [istanbul-today/world.js](../../examples/istanbul-today/world.js).
+**Gives back:** The soundscape, silent until `mute(false)`; `update(seconds)`, once a frame. **Shown by:** [bilkent/world.js](../../examples/bilkent/world.js), [istanbul-today/world.js](../../examples/istanbul-today/world.js).
 
 ## Sound: wind, water, a crowd, footsteps, with no recordings
 

@@ -998,6 +998,10 @@ Level 4 of 6; made of: [Wholes](whole.md); goes into: [A world](world.md). [All 
 
 `createBirdFlight` of `motion/animals/bird-flight.js`: [its smallest example](motion-animals.md#gulls-over-a-harbour-or-crows-over-a-field-that-come-down-on-the-roofs).
 
+## Hedges and shrubs round a house from rows of data
+
+`plantOut` of `geometry/plants/house-green.js`: [its smallest example](geometry-plants.md#hedges-and-shrubs-round-a-house-from-rows-of-data).
+
 ## Hedges between my fields, the same bushes from either side
 
 `createFieldHedges` of `geometry/land/field-hedges.js`: [its smallest example](geometry-land-a-f.md#hedges-between-my-fields-the-same-bushes-from-either-side).

@@ -153,6 +153,18 @@ sunkPans(into, { at: opening.at, fits: opening, pans: 5 });
 trayRail(into, { at: front.at, fits: front });
 ```
 
+## A cushion, the arm of a sofa, anything stuffed that must have no sharp edge
+
+`softBox` of `geometry/props/soft-box.js` ([Parts](part.md)). A stuffed body with four corners: the seat, the arm or the back of a sofa, a pad, a pouffe. Its corners and its edges are round, its top is domed as filling domes it, and its sides belly out a little.
+
+```js
+import { GeometryBuilder } from 'roamwright';
+import { C } from 'roamwright/geometry/builder/primitives.js';
+import { softBox } from 'roamwright/geometry/props/soft-box.js';
+
+softBox(new GeometryBuilder(), [0, 0.2, 0], [0.7, 0.18, 0.65], { crown: 0.03 }, C(0xb08a58));
+```
+
 ## A doll, a puppet's body, or a toy animal of cloth and fur
 
 `clothDoll` of `geometry/props/toy-parts.js` ([Parts](part.md)). Toys and charms of cloth: a doll in a gown, hooded or with hair of yarn, and a beast sewn of rag and fur. A child's plaything, a witch's poppet, an offering at a shrine.
@@ -164,6 +176,27 @@ import { clothDoll, ragBeast } from 'roamwright/geometry/props/toy-parts.js';
 const into = new GeometryBuilder();
 const { crown } = clothDoll(into, { cloth: 0x4a4552, hair: 0x241b15 });
 ragBeast(into, { fur: 0x6d6459, ears: 0.05, tooth: 0xf3ecd8 });
+```
+
+## A fireplace in the middle of a room, a stove with a hood and a flue
+
+`hoodedStove` of `geometry/props/tiled-stove.js` ([Parts](part.md)). An open stove that stands free in the middle of a room: a body clad in slabs, a firebox with glass before it, a hood that draws in to a neck, and a flue as long as the room is high. Its fire burns behind the glass, or its logs lie there cold.
+
+```js
+import { hoodedStove } from 'roamwright/geometry/props/tiled-stove.js';
+
+hoodedStove(into, { wide: 1.1, flue: 2.6, lit: true });
+```
+
+## A garden table, a heater for a terrace
+
+`slatTable` of `geometry/props/terrace-parts.js` ([Parts](part.md)). What stands on the terrace of a café beside its parasols: a table with a top of slats that lets the rain through, a heater on a post, and one that glows under the roof.
+
+```js
+import { patioHeater, slatTable } from 'roamwright/geometry/props/terrace-parts.js';
+
+slatTable(into, { wide: 1.2, deep: 0.7 });
+patioHeater(into, { lit: true });
 ```
 
 ## A handle, a blade, or a tool's head
@@ -470,6 +503,17 @@ airUnit(new GeometryBuilder(), {});
 wasteBin(new GeometryBuilder(), { square: true, lid: 'swing', high: 0.62 });
 ```
 
+## A sofa, an upholstered armchair, a seat with a high soft back
+
+`sofa` of `geometry/props/sofa-parts.js` ([Parts](part.md)). A sofa and an armchair of today: a stuffed body on short feet, a cushion to sit on and one to lean against for each who sits there, arms or none.
+
+```js
+import { sofa } from 'roamwright/geometry/props/sofa-parts.js';
+
+sofa(into, { seats: 2, cloth: 0xb08a58 });
+sofa(into, { seats: 1, cloth: 0x4d5a3a, arms: 0 }); // a chair without arms
+```
+
 ## A sprig of juniper, a branch in a jug, green on a grave
 
 `sprig` of `geometry/props/sprig-part.js` ([Parts](part.md)). A sprig broken off a bush: a twig that droops, with its needles or its leaves, to be stuck in a hat, laid on a grave or hung over a door.
@@ -558,6 +602,7 @@ const table = into.build();
 
 - `geometry/props/atelier-kinds.js`: The recipes of what schools of art, design and building have in their rooms besides tables and easels: the tools and pots of a drawing studio, a weaver's and a tailor's machines, those of a print shop, casts in plaster, and walls where work is pinned up.
 - `geometry/props/audience-kinds.js`: The recipes of what an audience and whoever speaks to it have: seats that fold, the desk before them, a floor that rises with both, a board to write on, and the bags they put down beside them.
+- `geometry/props/cafe-kinds.js`: The recipes of a coffee house of today, inside and on its terrace: counter and chilled case, cups, sofas, low tables, a stove with a hood; tables of slats, heaters.
 - `geometry/props/camp-kinds.js`: The recipes of what a camp is pitched from: tents, up and down, a tipi and a yurt, a hearth, meat drying, a cookfire with its pot, a log to sit on, a woodpile, each a row of parts.
 - `geometry/props/carried-kinds.js`: The recipes of what people have in their hands in a film: a waterskin, a phial, a grenade of clay, a whistle, a shell, a brick, a card, a child, and what stands and lies about where they are: a door's leaf, a heap of chain, a throne of bones, a coin.
 - `geometry/props/cloth-kinds.js`: The recipes of what hangs, flies and is tied: banners and flags on their poles, curtains and tapestries on their rods, washing and pennants on a line, canopies, nets, ropes, and what is wrapped in cloth.
@@ -583,7 +628,7 @@ const table = into.build();
 - `geometry/props/maker-kinds.js`: The recipes of what is built, soldered and cut where people learn to make things: boards of circuits, a place to solder at, small drawers, a lens on its arm, robots and a craft on rotors, a lathe, a mill and a grinder.
 - `geometry/props/market-kinds.js`: The recipes of a supermarket and of a hall of shops: long shelves, cold cabinets, freezers, stands of fruit, bread and fish, counters under glass, the till with its belt, trolleys and baskets, boards over the aisles; a shop's front with its name, panels, an open ceiling.
 - `geometry/props/monument-kinds.js`: The recipes of what stands in squares to be looked at, without its figure: what a statue stands on, a pillar beside it.
-- `geometry/props/planter-kinds.js`: The recipes of what stands planted before a door or on a sill.
+- `geometry/props/planter-kinds.js`: The recipes of what stands planted before a door or on a sill, and what is kept clipped in a garden's own earth.
 - `geometry/props/premises-kinds.js`: What houses of today have where many people come: counters and a large kitchen with all that lies about in it, the doors that turn at their gates and the planters before them, tables to meet at, the instruments of a laboratory and a studio, what things are built and cut with, a washroom, low walls that part a hall, lifts, what a court or a lobby is made pleasant with, and what it is cleaned with, all by their names.
 - `geometry/props/remains-kinds.js`: The recipes of what is left of the dead: skulls and bones by themselves, strewn or heaped, a skeleton as it lies, a beast's carcass, a grave.
 - `geometry/props/restroom-kinds.js`: The recipes of a washroom: washbasins, closets, cubicles with one in each, and what hangs beside the basins.
@@ -1067,7 +1112,7 @@ const { position, normal, paint, index } = formShape(STOCK_FORMS.bottle); // one
 
 **Gives back:** `paint` is, for each corner, where on the label it lies (across, up) and what covers it.
 
-**In `STOCK_FORMS`:** `carton`, `brick`, `tin`, `jar`, `bottle`, `jug`, `tub`, `tray`, `bag`, `pack`, `book`, `garment`, `shoe`, `ball`, `loaf`, `fish`, `head`.
+**In `STOCK_FORMS`:** `carton`, `brick`, `tin`, `jar`, `bottle`, `jug`, `tub`, `mug`, `tumbler`, `tray`, `bag`, `pack`, `book`, `garment`, `shoe`, `ball`, `loaf`, `fish`, `head`.
 
 ## The skeleton of a great beast or a dragon, standing
 

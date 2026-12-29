@@ -216,6 +216,41 @@ test('one sits on whatever has a seat: on the high stool of a bench and on a cha
   }
 });
 
+test('they queue before a counter and walk round what stands in the middle, along the lines a row tells', () => {
+  const cafe = readBuilding({
+      name: 'Café',
+      outline: [[0, 0], [0, 12], [14, 12], [14, 0]], // prettier-ignore
+      storeys: [
+        {
+          height: 3.4,
+          rooms: {
+            name: 'hall',
+            doors: [{ at: [7, 12], wide: 1.4 }], // prettier-ignore
+            things: [
+              { thing: 'hoodedStove', wide: 1.6, places: [[7, 6]] },
+              { thing: 'chair', places: [[2, 2], [12, 2], [2, 9]] }, // prettier-ignore
+            ],
+          },
+        },
+      ],
+    }),
+    along = [[[4, 10], [10, 10], [10, 3], [4, 3], [4, 10]]], // prettier-ignore
+    [told] = peopleIndoors(cafe, [
+      { room: 'hall', does: { drink: 1 }, share: 1, along },
+      { room: 'hall', does: 'wait', line: [[1, 6], [3.6, 6]], serves: 6, many: 5 }, // prettier-ignore
+    ]),
+    people = createPlacePeople({ ...told, hour: 12 });
+  assert.equal(told.queues.length, 1);
+  let queued = 0;
+  for (let i = 0; i < 4000; i++) {
+    people.update(1 / 20, 12);
+    queued = Math.max(queued, people.told().queueing);
+    for (const { ax, az, speed, out } of people.figures)
+      if (out === 1 && speed > 0.2) assert.ok(told.isFree(ax, az), `${ax.toFixed(1)}, ${az.toFixed(1)}`);
+  }
+  assert.ok(queued > 1, `${queued} stood in the queue`);
+});
+
 test('rooms no row tells of have people by their use, some of them none, and those told of keep their own', () => {
   const rows = [{ storey: 0, room: 'class', does: 'lecture' }],
     usual = { classroom: { does: 'study', share: 0.2 } };
