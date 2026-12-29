@@ -9308,7 +9308,7 @@ loose.update(camera.position); // each frame: the camera's place in the group's 
 
 ## Screens and advertisements that move, lit walls, letters that run round a building
 
-`createScreens` of `rendering/light/screens.js`. Walls of moving light: any number of screens of any shape (`geometry/towns/screen-walls.js`), each with pictures of its own that move and are cut one to the next, letters that run along it, and near by the lamps it is made of; all in one draw. The light they throw on what is round them is `screen-light.js`'s.
+`createScreens` of `rendering/light/screens.js`. Walls of moving light: any number of screens of any shape (`geometry/towns/screen-walls.js`), each with pictures of its own that move and are cut one to the next, letters that run along it, and near by the lamps it is made of; all in one draw. The light they throw on what is round them is `screen-light.js`'s. In a grid of panels, give two kinds of picture for neighbours to alternate, three or more for staggered cuts, or one for all of them to play variations on the same theme.
 
 ```js
 import { createScreens } from 'roamwright/rendering/light/screens.js';

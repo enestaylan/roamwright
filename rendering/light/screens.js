@@ -1,7 +1,8 @@
 /**
  * Walls of moving light: any number of screens of any shape (`geometry/towns/screen-walls.js`), each with pictures of its own that move
  * and are cut one to the next, letters that run along it, and near by the lamps it is made of; all in one draw. The light they throw on
- * what is round them is `screen-light.js`'s.
+ * what is round them is `screen-light.js`'s. In a grid of panels, give two kinds of picture for neighbours to alternate,
+ * three or more for staggered cuts, or one for all of them to play variations on the same theme.
  *
  * ```js
  * import { createScreens } from 'roamwright/rendering/light/screens.js';
@@ -33,21 +34,36 @@ const BOARD = { color: 0x08090a, roughness: 0.42, metalness: 0, emissive: 0xffff
 const TEXELS = 5 + SCREEN_SIDES; // to a panel in the table the shader reads
 const NAME_STEP = 5; // from the first name of a panel to that of the next
 
-const KIND_STEPS = [2, 3]; // kinds of picture from a panel to the one beside it, and to the one over it
+// Neighbours advance around the same cycle. Cut the panel one picture ahead first, so it never shows the
+// one its neighbour is just taking. With two choices they must change together. A whole cycle across would
+// put the same picture immediately above itself, so shift that row by one more.
+function pictureStart(first, cell, columns, high, count) {
+  if (!count) throw new RangeError('A screen needs at least one kind of picture');
+  const x = cell % columns,
+    y = Math.floor(cell / columns),
+    rise = columns % count || 1;
+  const across = x + y * rise,
+    offset = Math.floor(sineHash(first, 9) * count);
+  const turn = count === 2 ? 0 : x + columns * (rise === count - 1 ? high - 1 - y : y);
+  const spread = count === 2 ? 1 : columns * high;
+  return { index: (offset + across) % count, phase: (turn + sineHash(first, 7)) / spread };
+}
 
 const linear = hex => new THREE.Color().setHex(hex);
 
 // The table of what each panel shows, a row of texels to each.
 function tableOf(panels, words, palettes) {
   const data = new Float32Array(panels.length * TEXELS * 4);
-  panels.forEach(({ row: { show = {}, holes, cells: [columns] = [1] }, cell, width, height, flat = [0, width], stages, times = 1 }, i) => {
-    const seed = sineHashOfThree(show.seed ?? i * 7 + 3, cell, 11),
-      kinds = (show.shots ?? SCREEN_SHOTS).map(kind => {
+  panels.forEach(({ row: { show = {}, holes, cells = [1, 1] }, cell, width, height, flat = [0, width], stages, times = 1 }, i) => {
+    const [columns, high] = cells,
+      seed = sineHashOfThree(show.seed ?? i * 7 + 3, cell, 11),
+      kinds = [...new Set(show.shots ?? SCREEN_SHOTS)].map(kind => {
         const at = SCREEN_SHOTS.indexOf(kind);
         if (at < 0) throw new RangeError(`No such picture: ${kind}. There are ${SCREEN_SHOTS.join(', ')}.`);
         return at;
       }),
-      hold = show.hold ?? 8,
+      hold = (show.hold ?? 8) * (0.8 + 0.4 * sineHash(i - cell, 5)),
+      start = pictureStart(i - cell, cell, columns, high, show.run ? 1 : kinds.length),
       // each has a name of its own, and all go on to the next one by turns: while there are names enough, none hangs twice
       [first, many] = show.words ?? [(i * NAME_STEP) % words, -words],
       room = show.room ? show.room.map(share => share * width) : flat,
@@ -58,8 +74,7 @@ function tableOf(panels, words, palettes) {
     data.set(
       [
         width, height, seed, kinds.reduce((sum, at) => sum | (1 << at), 0),
-        // those of a row hold equally long, each cut at its own moment, and begin with another kind than those beside and over them
-        hold * (0.8 + 0.4 * sineHash(i - cell, 5)), hold * seed, show.bright ?? 1, show.run ?? KIND_STEPS[0] * (cell % columns) + KIND_STEPS[1] * Math.floor(cell / columns) + Math.floor(sineHash(i - cell, 9) * 8),
+        hold, hold * start.phase, show.bright ?? 1, show.run ?? start.index,
         colours, first, many || 1, show.run ? 1 : 0,
         show.pitch ?? 0.01, holes?.size ?? 0, ...(holes?.apart ?? [1, 1]),
         // the middle and the breadth of what is seen from one place, after how many metres it comes again, and from which half of those filmed it takes
