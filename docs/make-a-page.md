@@ -132,7 +132,7 @@ createTitleBackdrop(canvas, { layers: [{ kind: 'sky' }, { kind: 'skyline', forms
 
 ## How the loading is told
 
-One bar on the title tells every step: `4 of 9 · Laying the land`. It only rises, and nothing else tells of the loading. When the first picture is drawn, the title fades over it.
+One bar on the title tells every step: `4 of 9 · Laying the land`. It only rises, and nothing else tells of the loading. It is as full as the time the steps take: how long each took is kept in the browser, and the next visit's bar goes by that (`world.took` tells it). When the first picture is drawn, the title fades over it.
 
 A world that makes much of its own in `build` tells of it there. `tell` puts a line on the bar and waits until it is seen:
 
@@ -169,6 +169,20 @@ await createWorld({
   words: { enter: 'Come in' },
 });
 ```
+
+## The picture on the browser's tab
+
+Every page has one: the engine's own, unless its title names another. `icon` is `'hills'`, `'tower'`, `'tree'`, `'skyline'` or `'houses'`, drawn in the title's `accent`; or SVG shapes of your own in a square of 32; or the address of a picture:
+
+```js
+export const TITLE = { name: 'The valley', icon: 'tree', theme: { accent: '#ffb84d' } };
+```
+
+It is written into the page as a data address (`runtime/pages/tab-icon.js`), so no browser asks the server for a `favicon.ico`.
+
+## Its size, its pace and its quality
+
+Nothing is to be done for them. The picture is as large as the screen, at most 3840 x 2160 on a desk and 1920 x 1080 on a phone, and moves at sixty frames a second at the most. The settings offer Automatic, Low, Medium, High and Ultra, and a choice is kept in the browser. [Quality that fits the device](quality.md) tells what each level draws, and how a part of your own follows them.
 
 ## There with the page's first bytes
 
