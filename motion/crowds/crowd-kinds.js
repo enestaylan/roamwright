@@ -4,10 +4,12 @@
  * answer what happens near them. A crowd, a host and a street name a people and read its row here; the looks it names are in the table of looks (geometry/people/crowd-looks.js).
  *
  * ```js
- * defineKind('people', 'rangers', { title: 'Rangers', looks: ['soldier', { wears: [...], gear: ['longbow'] }], armed: true });
+ * defineKind('people', 'rangers', { title: 'Rangers', looks: ['soldier'], armed: true });
+ * const { looks } = peopleOf('rangers'); // and any crowd may name them
  * ```
  *
  * @level part
+ * @need a people of my own in a crowd: what they wear, carry and do
  * @module
  */
 import { kindOf } from '../../runtime/kinds/kinds.js';

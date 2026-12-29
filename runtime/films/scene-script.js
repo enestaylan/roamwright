@@ -3,7 +3,13 @@
  * named places, `['ground', offset]` heights, continuous walks, prop-carried moves, and blast wear.
  * Pure runtime module with zero Three.js or DOM dependencies.
  *
+ * ```js
+ * const actors = { hero: { x: 4, y: 0, z: -2, height: 1.8, yaw: 0 } };
+ * const at = resolveScenePos('hero:eyes', { x: 0, y: 0, z: 0 }, actors, groundAt, () => null, null, new THREE.Vector3());
+ * ```
+ *
  * @level world
+ * @need places in a film's script written from the scene's middle, or by somebody's name
  * @module
  */
 

@@ -2,7 +2,14 @@
  * The light of a town's street lamps on what stands and moves under them (its people): read from the map of the lamps' light over the
  * ground that the town's own surfaces read (city-material.js).
  *
+ * ```js
+ * const coat = new THREE.MeshStandardMaterial();
+ * const lamps = { uNight: { value: 1 }, uLampMap: { value: texture }, uLampRect: { value: new THREE.Vector4(-20, -20, 1 / 40, 1 / 40) }, uLampColour: { value: new THREE.Color(1, 0.7, 0.4) } };
+ * coat.onBeforeCompile = shader => standUnderLamps(shader, lamps);
+ * ```
+ *
  * @level matter
+ * @need people who are lit as they walk under a street lamp at night
  * @module
  */
 import { sstep } from '../../math/numbers/scalar.js';

@@ -2,7 +2,12 @@
  * Two-tier nameplate canvas rendering and balanced subtitle wrapping.
  * Shared by `nameplates.js` and headless canvas tests.
  *
+ * ```js
+ * const { canvas: plate, plateH } = renderNameplateCanvas('Old Harbour', 'where the salt ships land', '#d8c49a');
+ * ```
+ *
  * @level world
+ * @need a name with a smaller line under it, painted for a sign over a place
  * @module
  */
 

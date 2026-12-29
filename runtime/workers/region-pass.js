@@ -3,7 +3,15 @@
  * (structured-clone safe) for the page to lay (`createRegionPasses`). A pass changes nothing where it runs: what the builders leave in
  * shared lists is taken back out. Worker-safe: no Three.js and no page.
  *
+ * ```js
+ * const begin = createRegionPass({ town: () => ({ items: [] }) });
+ * const { quarter, space, done } = begin('valley'); // what the builders of the place add to
+ * quarter.add({ form: 'cottage', x: 4, z: 2 }, []);
+ * const built = done(); // plain data, for the page to lay
+ * ```
+ *
  * @level place
+ * @need a village or a fort built on a worker as one piece of work
  * @module
  */
 

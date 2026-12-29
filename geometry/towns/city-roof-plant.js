@@ -85,15 +85,14 @@ function machineHouse(work, [u0, u1], [rear, front], floor, high, louvred) {
       walls.slab([u0 - 0.01, u1 + 0.01], [v, v + 0.12], [rear - 0.01, front + 0.01], SIDE.front + SIDE.back + SIDE.left + SIDE.right);
     }
   }
-  walls.slab([u0 + 0.3, u1 - 0.3], [lip - 0.6, lip], [front - 0.3, front - 0.29], SIDE.back);
   wearPart(work, 'roof');
   walls.slab([u0, u1], [lip - 0.6, lip - 0.5], [rear, front], SIDE.top);
   wearPart(work, 'trim');
   for (const [a, b, c, d] of [
-    [u0, u1, front - 0.3, front + 0.05],
-    [u0, u1, rear - 0.05, rear + 0.3],
-    [u0 - 0.05, u0 + 0.3, rear, front],
-    [u1 - 0.3, u1 + 0.05, rear, front],
+    [u0 - 0.05, u1 + 0.05, front - 0.3, front + 0.05],
+    [u0 - 0.05, u1 + 0.05, rear - 0.05, rear + 0.3],
+    [u0 - 0.05, u0 + 0.3, rear + 0.3, front - 0.3],
+    [u1 - 0.3, u1 + 0.05, rear + 0.3, front - 0.3],
   ])
     walls.slab([a, b], [lip - 0.6, lip + 0.05], [c, d], SIDE.all - SIDE.bottom);
 }
@@ -220,7 +219,7 @@ function mendRoof({ walls, dress, level }, space, floor, pick) {
       0.7,
       dress.seed + i,
     );
-    walls.slab([u - half, u + half], [floor, floor + 0.03 + i * 0.004], [out - broad, out + broad], SIDE.top);
+    walls.slab([u - half, u + half], [floor, floor + 0.02 + i * 0.012], [out - broad, out + broad], SIDE.top);
   }
 }
 
@@ -307,7 +306,7 @@ export function fillLargeRoof(work, { outline, y, floor, top }) {
     i++;
   }
   // slabs to walk on, from the door along the machines to the ladders
-  walls.use(SURFACE.flags, PADS, 0.5, dress.seed);
+  walls.use(SURFACE.flags, PADS, 0.5, 4);
   if (hasHouse)
     for (const [way, out] of [
       [1, centre - halfDeep - 1],
@@ -315,7 +314,7 @@ export function fillLargeRoof(work, { outline, y, floor, top }) {
     ]) {
       const end = way > 0 ? right - 1 : left + 1,
         [a, b] = [Math.min(middle - way * halfWide, end), Math.max(middle - way * halfWide, end)];
-      if (space.isOn((a + b) / 2, out, (b - a) / 2, 0.4)) walls.slab([a, b], [floor, floor + 0.07], [out - 0.4, out + 0.4], SIDE.top);
+      if (space.isOn((a + b) / 2, out, (b - a) / 2, 0.4)) walls.slab([a, b], [floor, floor + 0.14], [out - 0.4, out + 0.4], SIDE.top);
     }
   // pipes on their feet from the machines to the far ends
   walls.use(SURFACE.metal, [0.42, 0.42, 0.4], 0.6, dress.seed);

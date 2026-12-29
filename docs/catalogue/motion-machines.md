@@ -26,6 +26,22 @@ const drawbridge = state => void (state.open = state.hour > 7 && state.hour < 19
 
 **Gives back:** One that does nothing, at noon. **Shown by:** [small-world-crane.js](../../examples/small-world-crane.js).
 
+## A door, a lift or a drawbridge that moves through set places
+
+`createSetMotion` of `motion/machines/set-motion.js` ([Parts](part.md)). Moves the parts of a stage set (doors, lifts, wheels) along a few given places.
+
+```js
+import * as THREE from 'three';
+import { createSetMotion } from 'roamwright/motion/machines/set-motion.js';
+
+const bridge = new THREE.Group();
+const motion = createSetMotion(1, pose => (bridge.rotation.x = pose[0]));
+motion.play([[0, -1.4], [4, 0]]); // from up to down in four seconds
+motion.tick(dt); // each frame
+```
+
+**Gives back:** `play`, `tick`, `reset`.
+
 ## A wall or a tower that leans before it falls, or a slab, a lid or a door that is heaved over on its edge
 
 `createFootLean` of `motion/machines/heavy-lean.js` ([Parts](part.md)). Leans what is heavy about its foot or its edge, as a scene tells it: a tower that groans, sinks and hangs over before it falls, a slab that people heave over against a wall. How fast it goes is the caller's: rows of a cue (`createSetMotion`), its own weight (`createTopple`, motion/physics/topple.js) or the hands that push it.
@@ -139,7 +155,3 @@ layBetween(tongs, new Vector3(0, 1, 0), new Vector3(0.3, 1.2, 0), { long: 0.5 })
 ```
 
 **Gives back:** Metres from the one to the other. Where that is nothing, it is left as it was.
-
-## Public, without an example yet
-
-- `motion/machines/set-motion.js`: Moves the parts of a stage set (doors, lifts, wheels) along a few given places.

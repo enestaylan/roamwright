@@ -4,7 +4,13 @@
  * if it is on its way, and close to a blast may rear; its rider keeps it there. A dog that is nobody's fighter runs off, stands
  * cowering for a while, and is itself again. Blows are the business of people: a horse among fighters does not mind each one.
  *
+ * ```js
+ * const takeFright = createBeastFright({ noticed: () => null, mounts: { cue() {}, idle: () => true }, creatures: {}, newMove() {}, hash: createHash(3) });
+ * takeFright(actor, dt, seconds); // each frame, for each beast
+ * ```
+ *
  * @level part
+ * @need horses and dogs that start at an explosion or a scream
  * @module
  */
 import { TAU } from '../../math/numbers/scalar.js';

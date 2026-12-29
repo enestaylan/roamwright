@@ -34,6 +34,20 @@ lens.focusOn(4.5); // metres, each frame the shot asks for it
 
 **Gives back:** `dof` holds the pass's target and material; `focusOn(metres, frame, options)` names the distance that is sharp this frame. Where nobody names one, the pass costs nothing.
 
+## A pass of my own over the finished picture
+
+`fullScreen` of `rendering/picture/post-quad.js` ([Parts](part.md)). The quad a post-processing pass draws with: one plane covering the screen, and the camera that frames it.
+
+```js
+import * as THREE from 'three';
+import { fullScreen, quadCamera } from 'roamwright/rendering/picture/post-quad.js';
+
+const pass = fullScreen(new THREE.ShaderMaterial());
+renderer.render(pass, quadCamera());
+```
+
+**Gives back:** The scene, its quad its only child and never culled.
+
 ## A picture finished as a film is: glow, shade in the corners, a grade
 
 `createPostProcessing` of `rendering/picture/post.js` ([Parts](part.md)). Post-processing: HDR scene, occlusion and light shafts, bloom -> ACES filmic, grade, vignette, sRGB.
@@ -106,6 +120,19 @@ const { adaptEye } = createEyeAdaptation();
 
 **Gives back:** `adaptEye(renderer, sceneTexture)` once a frame with the picture before tone mapping; `eye.level` is a texture of one texel that the final pass reads; `eyeMaterials` are its passes, to be compiled ahead.
 
+## Clear water without dark smudges on its bed
+
+`coversBed` of `rendering/picture/water-cover.js` ([Parts](part.md)). Keeps ambient occlusion off what lies under water. Water is see-through and leaves the scene's depth to the bed, so the occlusion worked out from that depth would darken the creases of a drowned boulder over the water's own light, as blurred lines on its face.
+
+```js
+import * as THREE from 'three';
+import { coversBed } from 'roamwright/rendering/picture/water-cover.js';
+
+const water = coversBed(new THREE.MeshStandardMaterial({ transparent: true }));
+```
+
+**Gives back:** The same.
+
 ## Edges, hair and rigging that do not crawl
 
 `createTemporalAA` of `rendering/picture/taa.js` ([Parts](part.md)). Temporal anti-aliasing: the lens is moved by a fraction of a pixel each frame (eight points of the Halton 2, 3 sequence), so that over a few frames every pixel sees its whole span, and the final pass keeps a running picture of what it saw: last frame's picture, carried to where each pixel's point now stands (by the scene's depth and the lens's own motion), takes a sixteenth of this frame. What last frame's picture holds that this frame's pixel and the eight round it do not (a person who walked on, smoke that drifted, a place first uncovered) is clipped back to the spread of that neighbourhood, so nothing leaves a trail. What moves by itself, as a beast that walks before a lens that stands, is found by its depth, which the running picture keeps beside its light: where a smooth surface lies otherwise than its own slope and the lens's motion tell, it has slid, by as many pixels as the difference is slopes. There the picture is most of all this frame, or it would be a smear of the sixteen before it. Grass blades, leaf edges, roof tiles, railings and glints that crawled and flickered as the lens moved settle. Only the scene is drawn with the lens moved: the names drawn after it, the sky's mask and anything worked out from the lens between frames see it where it stands. The running picture is light before tone mapping, exposed and squashed into 0 to 1 by its brightest channel (SQUASH), so a blinding lamp weighs no more than white and cannot flicker through the clip; the present pass (post-shaders.js) undoes that and tone-maps it.
@@ -170,7 +197,7 @@ fit.chooseQuality('ultra'); // the visitor's pick, kept for the next visit; null
 
 ## The picture's passes, fetched beside the page and not before it
 
-`loadPostAddons` of `rendering/picture/post-addons.js` ([A world](world.md)). The add-on of three.js that draws a picture's passes one after another, fetched while the visitor still chooses. A world whose add-on does not come is drawn without its glow, and not left standing.
+`EffectComposer` of `rendering/picture/post-addons.js` ([A world](world.md)). The add-on of three.js that draws a picture's passes one after another, fetched while the visitor still chooses. A world whose add-on does not come is drawn without its glow, and not left standing.
 
 ```js
 import { EffectComposer, loadPostAddons, postAvailable } from 'roamwright/rendering/picture/post-addons.js';
@@ -179,10 +206,14 @@ await loadPostAddons(() => import('three/addons/postprocessing/EffectComposer.js
 const composer = postAvailable ? new EffectComposer(renderer) : null; // live names: read them once the promise is kept
 ```
 
-**Gives back:** Kept once it is there or has failed: it never throws.
+## The texts of the passes that give glow, soft corners and colour to the picture
 
-## Public, without an example yet
+`postShaders` of `rendering/picture/post-shaders.js` ([Parts](part.md)). The shaders of post-processing (post.js): light shafts, ambient occlusion, bloom's blur, the final pass that puts them together with tone mapping and the grade, and the two halves of the upscale. The bloom's blur and the grade are written from the caller's options (post.js), since they bake their figures in.
 
-- `rendering/picture/post-quad.js`: The quad a post-processing pass draws with: one plane covering the screen, and the camera that frames it.
-- `rendering/picture/post-shaders.js`: The shaders of post-processing (post.js): light shafts, ambient occlusion, bloom's blur, the final pass that puts them together with tone mapping and the grade, and the two halves of the upscale.
-- `rendering/picture/water-cover.js`: Keeps ambient occlusion off what lies under water.
+```js
+import { postShaders } from 'roamwright/rendering/picture/post-shaders.js';
+
+const texts = postShaders({ bloom: { strength: 0.4 }, grade: { saturation: 1.05 } });
+```
+
+**Gives back:** The shader texts and `bloom`, the figures they were written with.

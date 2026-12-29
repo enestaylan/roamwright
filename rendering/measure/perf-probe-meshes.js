@@ -2,7 +2,12 @@
  * What the meshes a scene shows are made of, and what its uninstanced ones cost a page that shows frames. An opt-in measurement for
  * the self-measuring probe (`perf-probe.js`).
  *
+ * ```js
+ * const { triangles, vertexRuns, copies } = meshWeight(new THREE.Mesh(geometry, material));
+ * ```
+ *
  * @level page
+ * @need which meshes of a scene are the heaviest
  * @module
  */
 

@@ -2,7 +2,12 @@
  * How far one word is from another, and which of many is the nearest: for a search that forgives a slip of the finger, and for an error
  * that names what was meant.
  *
+ * ```js
+ * const meant = nearestWord('sotne', ['stone', 'brick', 'plaster']);
+ * ```
+ *
  * @level matter
+ * @need a mistyped word answered with the one that was meant
  * @module
  */
 

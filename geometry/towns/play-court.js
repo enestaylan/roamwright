@@ -4,7 +4,12 @@
  * stands on it. Worker-safe.
  *
  * ```js
- * const court = playCourt({ game: 'tennis', at: [144, -642], turn: 1.51, count: 2 });
+ * import { CityFaces } from 'roamwright/geometry/builder/city-surface.js';
+ * import { buildPlayCourt, NET_WEAVE, playCourt } from 'roamwright/geometry/towns/play-court.js';
+ * import { createWireMesh } from 'roamwright/rendering/towns/wire-mesh.js';
+ *
+ * const faces = new CityFaces(),
+ *   court = playCourt({ game: 'tennis', at: [144, -642], turn: 1.51, count: 2 });
  * // the land: grades: [court.grade], areas: [...court.areas]
  * const { panels, nets, solids } = buildPlayCourt(faces, court, { y: land.groundAt(...court.at) });
  * scene.add(createWireMesh(panels), createWireMesh(nets, NET_WEAVE));
@@ -35,6 +40,8 @@ export const PLAY_COURT = Object.freeze({
   line: 0xe9e5da,
   wear: 0.6,
   net: Object.freeze({ high: 1.07, sag: 0.155, out: 0.91 }), // its posts stand so far out of the side lines; null for a game without
+  postColour: 0x3b4a42, // of the net's posts
+  bandColour: 0xe6e2d6, // of the strap that holds it down
   fence: Object.freeze({ high: 3.5, gates: Object.freeze([Object.freeze({ at: 2, open: 0 })]) }), // as `buildMeshFence` takes it, but for its line, which begins at the corner before and goes along x; null for none
   masts: 4, // floodlight masts: 0, 2 at the middles of the long sides, 4 at the corners, or 6 at both
   mast: 11, // how high
@@ -105,7 +112,7 @@ export function playCourt(options = {}) {
  *   of its masts, as `lightStreets` takes them in `more`.
  */
 export function buildPlayCourt(faces, { own }, { y = 0 } = {}) {
-  const { plan, middles, halfLong, halfWide, put, turn, net, fence, masts, mast, benches } = own,
+  const { plan, middles, halfLong, halfWide, put, turn, net, fence, masts, mast, benches, postColour, bandColour } = own,
     fenced = fence ? buildMeshFence(faces, { ...fence, line: box(-halfLong, -halfWide, halfLong, halfWide).map(put), closed: true, heightAt: () => y }) : { panels: [], solids: [] }, // prettier-ignore
     solids = [...fenced.solids],
     frame = (x, z, way = turn) => {
@@ -124,11 +131,11 @@ export function buildPlayCourt(faces, { own }, { y = 0 } = {}) {
       topAt = share => net.high - net.sag * (1 - Math.abs(2 * share - 1) ** 1.4),
       { x, z, ax, az } = frame(0, middle - reach, turn + Math.PI / 2);
     faces.place({ x, y, z, ax, az, nx: -az, nz: ax });
-    faces.use(SURFACE.metal, C(0x3b4a42), 0.5);
+    faces.use(SURFACE.metal, C(postColour), 0.5);
     for (const u of [0, reach * 2]) faces.drum([u, 0, 0], net.high + 0.03, [0.045, 0.045], 10);
     post(0, middle - reach, 0.06, net.high);
     post(0, middle + reach, 0.06, net.high);
-    faces.use(SURFACE.cloth, C(0xe6e2d6), 0.5);
+    faces.use(SURFACE.cloth, C(bandColour), 0.5);
     faces.slab([reach - 0.025, reach + 0.025], [0, topAt(0.5)], [-0.012, 0.012], SIDE.all);
     return Array.from({ length: pieces }, (_, i) => {
       const [from, to] = [i, i + 1].map(n => n / pieces),

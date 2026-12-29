@@ -4,7 +4,12 @@
  * metrics needed to bind a walkable ramp deck. Works in standard builder `(x, z)` coordinates (for a town's `(u, v)`
  * frame pass `[u, -v]`). Worker-safe.
  *
+ * ```js
+ * const { steps } = stoneStairFlight(into, { from: [0, -10], to: [14, -10], width: 6, baseY: 0, topY: 4.5, color: [0.4, 0.37, 0.32] });
+ * ```
+ *
  * @level part
+ * @need a flight of stone steps up a slope or to a podium
  * @module
  */
 
@@ -16,7 +21,7 @@ import { dim } from '../../math/numbers/color.js';
 export const STONE_STAIR_DEFAULTS = Object.freeze({
   maxRiser: 0.3,
   minSteps: 1,
-  overlap: 0.02,
+  overlap: 0.002,
   topStep: true,
   order: 'up',
   shade: 1,
@@ -40,7 +45,7 @@ export const STONE_STAIR_DEFAULTS = Object.freeze({
  * @param {number} [spec.minSteps=1] - Fewest treads when `steps` is omitted.
  * @param {boolean} [spec.topStep=true] - When `true` the top tread reaches `topY`; when `false` the landing itself is the top riser.
  * @param {'up'|'down'} [spec.order='up'] - Emit treads from foot to top (`'up'`) or top to foot (`'down'`).
- * @param {number} [spec.overlap=0.02] - Extra tread depth to prevent hairline seams between adjacent steps, metres.
+ * @param {number} [spec.overlap=0.002] - Extra tread depth to prevent hairline seams between adjacent steps, metres.
  * @param {number[] | ((index: number, count: number) => number[])} spec.color - Linear `[r, g, b]` colour or per-step colour callback.
  * @param {number} [spec.shade=1] - Starting brightness multiplier when `color` is an array.
  * @param {number} [spec.shadeStep=0] - Per-step brightness delta added to `shade` for each emitted step.

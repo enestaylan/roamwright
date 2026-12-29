@@ -3,7 +3,12 @@
  * relative to the horse's leg length. A buck and a toss are laid over any pace, so a running herd's stallions can buck and fling
  * their heads as they go.
  *
+ * ```js
+ * const act = standingAct(0.4, seconds); // what a horse left standing does now: it shakes itself, scratches or does nothing
+ * ```
+ *
  * @level part
+ * @need a horse that rears, stamps, bucks or shies at a noise
  * @module
  */
 import { clamp, lerp, sstep, TAU } from '../../math/numbers/scalar.js';

@@ -2,7 +2,13 @@
  * Animated dust curtains: concentric rising billowing sheets (`dustCurtainGeometry`, `createDustCurtainMaterial`,
  * `createDustCurtain`) shaded with 3D value-noise fBm, silhouette grazing fade, and directional near-side thinning.
  *
+ * ```js
+ * const dust = createDustCurtain({ parent: scene, rings: [14], height: 12 });
+ * dust.update(seconds, 0.8, 0.9);
+ * ```
+ *
  * @level part
+ * @need walls of dust that whirl round a place
  * @module
  */
 

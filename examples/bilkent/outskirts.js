@@ -15,6 +15,7 @@ import { readPackedLines } from 'roamwright/math/plane/packed-lines.js';
 import { insidePolygon } from 'roamwright/math/plane/polygon.js';
 import { CITY_PARKING, CITY_ROADS, CITY_WOODS, LAKES, PITCHES, SWIMMING, TRACKS } from './data/beyond.js';
 import { PARKING, ROADS } from './data/map.js';
+import { WAYS_HERE } from './coffee-house/grounds.js';
 import { CAMPUS_HOUSES, CITY_HOUSES } from './data/plain-houses.js';
 import { KERBS } from './data/worked.js';
 import { ESTATE_WAYS } from './estates/houses.js';
@@ -23,16 +24,18 @@ import { HALL_WAYS } from './estates/club.js';
 import { isOwnCourt } from './estates/courts.js';
 import { POND_WAYS } from './estates/pond.js';
 import { isInEstates } from './estates/wood.js';
+import { isTennis } from './lojmans/courts.js';
 
 /** Houses, car parks and roads of the map that something else builds: the number of each. */
-export const MADE = new Set([...ESTATE_WAYS, ...STREET_WAYS, ...HALL_WAYS, ...POND_WAYS]);
+export const MADE = new Set([...WAYS_HERE, ...ESTATE_WAYS, ...STREET_WAYS, ...HALL_WAYS, ...POND_WAYS]);
 
 /** Outlines, `x,z x,z ...`, in which the roads are laid as finely as the campus's own. */
 export const FINE = [];
 
 const SEEN = 470, // metres from the square, within which one walks beside the kerbs
   EAST = 60, // and so much farther to the east, where the road bends down to the works,
-  SOUTH = 320; // and to the south
+  SOUTH = 320, // to the south,
+  NORTH = 490; // and to the north, where the staff live
 const fine = FINE.map(readMapLine),
   // those that the campus's own roads run into, too: no kerb goes across their mouths
   met = new Set([
@@ -65,7 +68,7 @@ export function roadSheet() {
 }
 /** @returns {number[][][]} The kerbs worked out anew, which takes a second: for `worked.js`. */
 export const workKerbs = () =>
-  roadSurface({ ...SHEET, isFine: (x, z) => x > -SEEN && x < SEEN + EAST && z > -SEEN && z < SEEN + SOUTH }).kerbs;
+  roadSurface({ ...SHEET, isFine: (x, z) => x > -SEEN && x < SEEN + EAST && z > -SEEN - NORTH && z < SEEN + SOUTH }).kerbs;
 
 /** The others, `line` read: strips of asphalt on the land. */
 export const FAR_ROADS = cityRoads.filter(road => !isFine(road));
@@ -133,7 +136,7 @@ export const cityAreas = () => [
 export const courts = () =>
   PITCHES.flatMap(({ game, line }) => {
     const points = readMapLine(line);
-    if (isOwnCourt(points[0])) return [];
+    if (isOwnCourt(points[0]) || isTennis(points[0])) return [];
     return COURTS[game].floor ? playCourt({ ...courtOnOutline(points, game), ...COURTS[game] }).areas : [{ ...COURTS[game], points }];
   });
 

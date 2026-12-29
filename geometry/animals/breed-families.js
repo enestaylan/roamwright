@@ -1,7 +1,13 @@
 /**
  * The families of beasts that are bred from numbers on one body, and what a breed of one comes to: horses (horse-breeds.js) and cattle in the old sense of the
  * word, sheep, goats and camels with them (cattle-breeds.js). Dogs and their kin are a third (breeds.js), apart so that a page with a herd of cows need not load them.
+ *
+ * ```js
+ * const { family, high } = breedIn(HOOFED, 'horse');
+ * ```
+ *
  * @level part
+ * @need to know whether a name is a horse, a cow or a dog, and how tall it is
  * @module
  */
 import { nearestWord } from '../../runtime/kinds/nearest-word.js';

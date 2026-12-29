@@ -1,7 +1,12 @@
 /**
  * A preset that a page suggests and never takes by itself: which one, on what device, and what its frames must have shown.
  *
+ * ```js
+ * const offer = offerFor({ kind: 'desktop', handheld: false }); // its `level`; null on a phone, which is offered nothing
+ * ```
+ *
  * @level part
+ * @need to suggest a finer picture to a visitor whose device could draw it, and not take it unasked
  * @module
  */
 import { BY_HAND } from './quality-store.js';

@@ -12,7 +12,7 @@ import { buildFireStair } from './city-attachments.js';
 import { buildAirUnit, buildBalcony, placeBalconies } from './city-balconies.js';
 import { buildBay, placeBays } from './city-bays.js';
 import { pierceWall, roomAt, standOut, useTrim, useWall } from './city-walling.js';
-import { LEVEL, addPane, buildCooler, buildLeaves, buildWindow } from './city-window.js';
+import { LEVEL, SILL_LIES, addPane, buildCooler, buildLeaves, buildWindow } from './city-window.js';
 
 const NARROW = 1.3; // metres: a column of windows less broad has no balcony and no bay,
 const BLIND = 0.75; // and one less broad than this no window either
@@ -161,7 +161,7 @@ function buildGlazedStair({ walls, glass, dress, level }, wall, { floors, bays, 
 function buildLoggia(work, wall, plan, storey, bay) {
   const { walls, glass, dress } = work,
     { floors, bays } = plan,
-    hole = { u0: bays[bay] + 0.18, u1: bays[bay + 1] - 0.18, v0: floors[storey], v1: floors[storey] + plan.storey - 0.3 },
+    hole = { u0: bays[bay] + 0.18, u1: bays[bay + 1] - 0.18, v0: floors[storey] + SILL_LIES, v1: floors[storey] + plan.storey - 0.3 },
     deep = 1.25;
   useWall(work);
   walls.shade = 0.45;

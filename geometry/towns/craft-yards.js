@@ -103,7 +103,7 @@ export function createCraftYards({ shapes = defaultUnitShapes(), colours = {} } 
       const t = 0.07 + (0.86 * k) / stations,
         col = dim(fresh, 0.9 + random() * 0.16);
       for (const sx of [-1, 1]) for (let j = 0; j < RIB; j++) timber(at(side(t, j / RIB), sx), at(side(t, (j + 1) / RIB), sx), 0.2, col);
-      timber(at(side(t, 0.18), -1), at(side(t, 0.18)), 0.2, dim(col, 0.9));
+      timber(at(side(t, 0.18), -1), at(side(t, 0.18)), 0.18, dim(col, 0.9));
     }
     // ribbands along the ribs at the sheer and halfway up, fair from stem to sternpost
     const RUN = 16;

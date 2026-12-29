@@ -65,6 +65,18 @@ gabledHall(into, { aside: 48, wide: 12, deep: 16, high: 7, storeys: 2, bells: 2,
 
 **Shown by:** [istanbul-1580/town.js](../../examples/istanbul-1580/town.js).
 
+## A dome on a building, with ribs, a drum and windows under it
+
+`builtDomeForm` of `geometry/towns/house-kit-dome.js` ([Parts](part.md)). A house kit's dome over a building: its cap (the surface, and ribs from its foot to its crown where it has them), and the built dome a style asks for: a drum with lights under a collar, the cap laid in gores of sheet or stone or as one shell of glazed tile or limewashed plaster, and a lantern or finial at the crown. A look may make its smaller domes a house's low saucer. Shared by the courtyard house's roof dome (house-kit-courtyard-roof.js), the domed building (house-kit-forms.js) and the round house (house-parts.js's `domeRoof`); a town's far houses read the same form (town-houses.js). Worker-safe.
+
+```js
+import { builtDomeForm } from 'roamwright/geometry/towns/house-kit-dome.js';
+
+const { rise, drum } = builtDomeForm({}, 4); // metres, of one four metres in radius
+```
+
+**Gives back:** Its rise over its radius, its drum's height in metres (0 for none), what its cap is laid in, and whether a lantern stands at its crown.
+
 ## A footbridge that hangs over a river
 
 `buildSuspensionBridge` of `geometry/towns/landmark-bridge.js` ([Wholes](whole.md)). A suspension bridge for who goes on foot, for a town of today: a slender deck that rises a little to its middle, hung by thin rods from two cables over a pair of towers that stand in the water. A maker for `planQuarter({ landmarks })`. Worker-safe.
@@ -89,6 +101,25 @@ const frame = { world: (u, v) => [u, -v] },
   decks = []; // what one walks on, for the place's own
 buildGangway(into, frame, decks, { x: 2, width: 2.1, profile: [[0, 2], [8, 4], [11, 3]], boards: [0.4, 0.3, 0.2], rail: [0.2, 0.2, 0.2] });
 ```
+
+## A glasshouse, a greenhouse, a hothouse or a nursery one sees into
+
+`buildGlasshouse` of `geometry/towns/glasshouse.js` ([Parts](part.md)). A glasshouse, as a nursery, a park's gardeners or a botanic garden have: one or more gabled spans side by side on a low foot of concrete, with thin bars between the panes, timber or iron at the eaves, the ridges and half-way up, and vents hung at the top that stand open. The frame is faces of the town; the panes are told as panels, which `createSheetGlass` (rendering/towns/sheet-glass.js) draws, so that one sees what grows inside. Worker-safe.
+
+```js
+import { CityFaces } from 'roamwright/geometry/builder/city-surface.js';
+import { buildGlasshouse, glasshouseBeds } from 'roamwright/geometry/towns/glasshouse.js';
+import { cityMesh } from 'roamwright/rendering/towns/city-mesh.js';
+import { createSheetGlass } from 'roamwright/rendering/towns/sheet-glass.js';
+
+const faces = new CityFaces(),
+  form = { at: [40, -12], turn: 0.1, spans: 2, long: 28 },
+  { panes, solids } = buildGlasshouse(faces, form),
+  rows = glasshouseBeds(form); // where plants grow in it
+scene.add(cityMesh(faces, kit.outside), createSheetGlass(panes, { uniforms }));
+```
+
+**Gives back:** Its glass, and what one cannot walk through (`addHouses`). **Shown by:** [bilkent/lojmans/slope.js](../../examples/bilkent/lojmans/slope.js).
 
 ## A great domed hall in a town of today
 
@@ -228,6 +259,21 @@ const { kits } = houses.housesFromSpecs([hall]);
 
 **In `KEEP`:** `title`, `oneStream`, `recipe`, `words`.
 
+## A niche for bins, a roof over parked cars or a kiosk at the edge of a quiet street, and any of a street's things turned to a place
+
+`lookingAt` of `geometry/towns/lane-fittings.js` ([Parts](part.md)). What stands at the edge of a quiet street among houses: a niche of concrete with the bins of a house in it, a roof on posts for cars, a transformer's kiosk. `buildFitting` (street-fittings.js) makes each by its name; both open to the way the thing looks. `lookingAt` turns any fitting to a place.
+
+```js
+import { CityFaces } from 'roamwright/geometry/builder/city-surface.js';
+import { lookingAt } from 'roamwright/geometry/towns/lane-fittings.js';
+import { buildFitting } from 'roamwright/geometry/towns/street-fittings.js';
+
+const faces = new CityFaces();
+buildFitting(faces, lookingAt({ kind: 'binNiche', x: 4, z: 2, y: 0, to: [0, 0] })); // open to the street at `to`
+```
+
+**Gives back:** The row with its way, `ax` and `az`. **Shown by:** [bilkent/lojmans/street-things.js](../../examples/bilkent/lojmans/street-things.js).
+
 ## A piece of an old town wall left standing between houses, broken and grown over, or an old garden's wall
 
 `buildOldWall` of `geometry/towns/landmark-old-wall.js` ([Wholes](whole.md)). An old town wall in a town of today: what was left standing when the town outgrew it. Rough stones on both faces, their holes where beams once stood, a top that has fallen in or still has its battlements, blocks lying at its foot, weeds on its head and ivy up its sides. It follows its line over any ground, and is made of a town's own faces, so that it is wet, dirty and lit as the houses about it are. Worker-safe.
@@ -292,6 +338,19 @@ import { galleryParts } from 'roamwright/geometry/towns/house-kit-courtyard-roof
 const [wall, cap] = [[0.42, 0.34, 0.24], [0.3, 0.24, 0.17]];
 galleryParts({ x: 0, z: 0, w: 4, h: 2.4, d: 3, cap }, wall, (x, y, z, w, h, d, colour) => into.box(x, y, z, w, h, d, colour));
 ```
+
+## A slender tower or a minaret among a town's houses
+
+`createKitTowers` of `geometry/towns/house-kit-towers.js` ([Wholes](whole.md)). A house kit's slender towers: a minaret or a spire tower (town-minaret.js) built in place of a house, so a town's quarter draws it in detail near the viewer and the caller's far parts stand in for it beyond. Worker-safe.
+
+```js
+import { createUnitShapes } from 'roamwright/geometry/builder/primitives.js';
+import { createKitTowers } from 'roamwright/geometry/towns/house-kit-towers.js';
+
+const { minaret } = createKitTowers({ U: createUnitShapes() });
+```
+
+**Gives back:** `minaret`, called as (kit, random, spec) in place of a house: the tower `spec.tower` gives (`towerParts`'s options: `form` `minaret` or `spire`, its height, radius or width, balconies, cap and colours), its foot's middle at the spec's origin, turned by the spec's `rot`, laid in the kit's stone.
 
 ## A stepped tower with a mast in a town of today
 
@@ -368,6 +427,25 @@ const cells = cutKit(kit, 16); // squares of sixteen metres: a list to each kind
 
 **Gives back:** A list of cells to each of `KIT_KEYS`.
 
+## A village's houses along its roads, each with its front to the road
+
+`standHousesAlong` of `geometry/towns/house-plots.js` ([Groups and places](place.md)). The rule by which houses stand along roads that nobody planned: plots on both sides of each road, nearest the middle of the place first, each house with its front to its road, a little out of line with the next, and clear of its neighbours, the roads and the water. Villages are laid by it (`layVillage`), and so are the houses a map leaves out (`fillStreets`). Worker-safe: it needs no Three.js.
+
+```js
+import { standHousesAlong } from 'roamwright/geometry/towns/house-plots.js';
+import { mulberry32 } from 'roamwright/math/numbers/random.js';
+
+const houses = [],
+  road = Array.from({ length: 60 }, (_, i) => [i * 3 - 90, 0]);
+standHousesAlong({
+  ...{ centre: { x: 0, z: 0, r: 80, houses: 9 }, roads: [{ fine: road, w: 4 }], random: mulberry32(3) },
+  ...{ ground: () => 5, waterLevel: 0, roadDistance: (x, z) => Math.abs(z), riverDistance: () => Infinity },
+  ...{ free: (x, z, r) => houses.every(one => Math.hypot(one.x - x, one.z - z) > one.r + r), build: house => houses.push(house) },
+});
+```
+
+**Gives back:** How many houses were stood.
+
 ## A wall, a roof, a door or a chimney for a house of my own kind
 
 `drumWall` of `geometry/towns/house-parts.js` ([Parts](part.md)). The parts of a house: walls round a box or a drum, a gabled, hipped, coned or domed roof, a cornice, a corbelled head, a chimney, a door and a window. The house kit's own houses are made of these, and a kind of your own takes them too. A part stands upright on its joint, its front to +z, and is built into a house's site (`houseKit.site`). Whatever it is not told, it takes from the house's style. Worker-safe.
@@ -434,9 +512,9 @@ buildIronFence(faces, { ...IRON_FENCES.park, line: [[0, 20], [30, 20]], open: [[
 buildIronFence(faces, { ...IRON_FENCES.hoops, line: [[0, 40], [14, 40]], heightAt: x => x * 0.06 }); // bent hoops along a lawn, up a slope
 ```
 
-**Gives back:** What one cannot walk through, for `addHouses`. **Shown by:** [bilkent/estates/walls.js](../../examples/bilkent/estates/walls.js), [istanbul-today/garden.js](../../examples/istanbul-today/garden.js).
+**Gives back:** What one cannot walk through, for `addHouses`. **Shown by:** [bilkent/estates/walls.js](../../examples/bilkent/estates/walls.js), [bilkent/lojmans/show.js](../../examples/bilkent/lojmans/show.js).
 
-**In `IRON_FENCES`:** `bed`, `park`, `hoops`.
+**In `IRON_FENCES`:** `bed`, `park`, `tube`, `hoops`.
 
 ## An old round tower among the houses of a town of today, with lit windows, a gallery and a stair to its door
 
@@ -488,6 +566,19 @@ const row = planHomes({ houses: 10, roads, ground: groundAt, seed: 7 }), // ten 
 ```
 
 **Gives back:** Specs for `housesFromSpecs` of the house kit. **Shown by:** [istanbul-1580/harbour.js](../../examples/istanbul-1580/harbour.js), [istanbul-1580/plots.js](../../examples/istanbul-1580/plots.js).
+
+## Houses burnt out: broken walls, black beams, a roof half gone
+
+`createCharredForms` of `geometry/towns/house-kit-charred.js` ([Wholes](whole.md)). What a fire leaves of a house. A roofless shell: broken walls, fallen beams and rubble (the house kit's form `ruin`, built for any spec whose `ruin` is under 1). Or a house whose pitched roof burned: charred rafters over the bare wall heads, with the house open to the sky under them. A spec asks for that with `charred: true` (town-burned.js's `burnHouse` sets it), in the forms `gable`, `hip` and `tower`. Near they are built with the house kit, far as instanced blocks. Worker-safe.
+
+```js
+import { createUnitShapes } from 'roamwright/geometry/builder/primitives.js';
+import { createCharredForms } from 'roamwright/geometry/towns/house-kit-charred.js';
+
+const { kitRuin } = createCharredForms({ U: createUnitShapes(), kitPush() {}, kitPop() {}, black: [0.01, 0.01, 0.01] });
+```
+
+**Gives back:** `kitRuin(kit, house, spec)`, the shell; and the roofs over walls `w` by `d` whose heads are at `y`: `charredHip(kit, spec, y, w, d)`, its ridge along the longer side, and `charredGable(kit, spec, y, w, d, gable)`, its ridge along the front for a spec's `turn`, its gable walls of the part `gable`.
 
 ## Ivy up a wall, weeds by a path, reeds by the water, plants in tubs or in walled beds beside a house, a clipped hedge, weeds or flowers over a piece of ground
 
@@ -542,6 +633,22 @@ aboutLandings(stages, { gates: [[0, 20]], about: [{ aside: -4, ahead: -5, faces:
 ```
 
 **Shown by:** [istanbul-1580/quay.js](../../examples/istanbul-1580/quay.js), [istanbul-1580/town.js](../../examples/istanbul-1580/town.js).
+
+## Parts of a house of my own placed on its walls, one builder for each material
+
+`createKitFrame` of `geometry/towns/house-kit-frame.js` ([Matter and motion](matter.md)). The house kit's builders, one per material, and the frame its parts are placed in: kitPush and kitPop move it, facePut places on a wall. Worker-safe: no DOM, no WebGL.
+
+```js
+import { createKitFrame } from 'roamwright/geometry/towns/house-kit-frame.js';
+
+const { kitNew, kitPush, kitPop } = createKitFrame(),
+  kit = kitNew();
+kitPush(12, 0, 4, 0.6); // the house stands there, turned
+kit.wall.box(0, 1.5, 0, 6, 3, 5, [0.6, 0.55, 0.45]);
+kitPop();
+```
+
+**Gives back:** `kitFrame`, the frame's matrix (stable, read by every builder); `kitPush`, moves it by a translation in metres and turns about y then z in radians, remembering the old one; `kitTilt`, the same but tipped about x; `kitPop`, puts the old one back; `kitNew(lean, kinds)`, a fresh kit of builders, one per kind (`lean`: built for the middle distance, where a house that knows how gives its rounded and finer parts fewer faces; `kinds`: a bit each, `EVERY_KIND`'s, the others keep nothing); `kitAt(kit, x, y, z, ry, streetLit, fn, random)`, calls fn(kit, random) with the frame at (x, y, z) turned by ry, its glass lit by street light at height y when `streetLit`; `kitAtPaced`, the same for a prop made in steps (`work(kit, random)`, runtime/frames/in-steps.js) with a breath between two, the frame and the ground's height given back for as long as each breath lasts.
 
 ## Stains, soot and wear on walls and before doors
 
@@ -637,6 +744,25 @@ ground.groundAt(frame, ...frame.world(0, 80), 6); // metres, a street behind the
 
 - `geometry/towns/gate-tracks.js`: The tracks worn into the ground out of a town's gates by feet, hooves and carts (land-town-ground.js): a fan of them from a point just out of the gate, or a gate's own, each leaving the way out along it where it says, as a path meets a road.
 
+## The houses of a town built on other cores while the page goes on
+
+`createPooledKit` of `geometry/towns/house-kit-pool.js` ([Wholes](whole.md)). Houses of a house kit built by a pool of workers, for a builder that fills a kit and makes it meshes whole. The builder fills the pooled kit as it would any (genHouse included): a plain house is noted with where it goes instead and built on another core meanwhile; `mesh` then makes the kit's meshes with every house in its place, and its lit windows in theirs, as the page alone would have built them.
+
+```js
+import { createUnitShapes } from 'roamwright/geometry/builder/primitives.js';
+import { createPooledKit } from 'roamwright/geometry/towns/house-kit-pool.js';
+import { createHouseKit } from 'roamwright/geometry/towns/house-kit.js';
+import { createHouseKitMeshes } from 'roamwright/rendering/towns/house-kit-meshes.js';
+
+const houseKit = createHouseKit({ shapes: createUnitShapes() }),
+  pool = { pooled: () => false, ready() {}, runOrHere() {} }; // a page's own is `createWorkerPool`'s
+const PooledKit = createPooledKit({ houseKit, pool, kitMeshes: createHouseKitMeshes().kitMeshes });
+const pooled = new PooledKit();
+houseKit.genHouse(pooled.kit, { x: 0, y: 0, z: 0, w: 8, d: 7, h: 6, rot: 0, form: 'gable', rise: 2, col: [0.6, 0.5, 0.4], rc: [0.3, 0.1, 0.05], seed: 4 });
+```
+
+**Gives back:** The PooledKit class: `new PooledKit()` holds a fresh `kit`; `mesh(parent, breathe)` promises its meshes under parent; `parts(breathe)` promises each kind's arrays with the pool's houses in their places, and what it has of `EXTRA_KEYS` last (the kit is let go).
+
 ## The walls, the battlements or the great door of a castle
 
 `deepWall` of `geometry/towns/keep-parts.js` ([Parts](part.md)). The parts of a keep, the great tower of an old stronghold: thick walls between buttresses with few openings set deep in them, a battered foot, a crenellated head on corbels, a walk of leads, and a great arched door over low steps. Parts of a house as those of house-parts.js; a wall or a gatehouse of your own takes the head and the door as well. Worker-safe.
@@ -663,15 +789,6 @@ const bollards = bollardsAlong(90), // along a quay of 180 m
 ```
 
 **Gives back:** Snapped along-quay coordinate in metres.
-
-## Public, without an example yet
-
-- `geometry/towns/house-kit-charred.js`: What a fire leaves of a house.
-- `geometry/towns/house-kit-dome.js`: A house kit's dome over a building: its cap (the surface, and ribs from its foot to its crown where it has them), and the built dome a style asks for: a drum with lights under a collar, the cap laid in gores of sheet or stone or as one shell of glazed tile or limewashed plaster, and a lantern or finial at the crown.
-- `geometry/towns/house-kit-frame.js`: The house kit's builders, one per material, and the frame its parts are placed in: kitPush and kitPop move it, facePut places on a wall.
-- `geometry/towns/house-kit-pool.js`: Houses of a house kit built by a pool of workers, for a builder that fills a kit and makes it meshes whole.
-- `geometry/towns/house-kit-towers.js`: A house kit's slender towers: a minaret or a spire tower (town-minaret.js) built in place of a house, so a town's quarter draws it in detail near the viewer and the caller's far parts stand in for it beyond.
-- `geometry/towns/house-plots.js`: The rule by which houses stand along roads that nobody planned: plots on both sides of each road, nearest the middle of the place first, each house with its front to its road, a little out of line with the next, and clear of its neighbours, the roads and the water.
 
 ## Inner parts that several share
 

@@ -3,7 +3,15 @@
  * down, fall under their weight, tumbling and wearing away to dust as they go, and settle in a low heap round its foot. One
  * instanced mesh, built once; the frame's update writes the chunks' matrices and allocates nothing.
  *
+ * ```js
+ * const column = createCrumble({ radius: 0.6, height: 7, material });
+ * scene.add(column.mesh);
+ * column.start();
+ * column.update(dt); // each frame, until it lies there
+ * ```
+ *
  * @level part
+ * @need a column that crumbles to rubble where it stands
  * @module
  */
 import * as THREE from 'three';

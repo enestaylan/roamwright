@@ -4,7 +4,12 @@
  * makes a wing tremble. So the mesh itself is moved to where the eye is, and each body is put down from there. The mesh's own
  * place reaches the graphics card already taken from the camera's, worked out in 64 bits, so nothing is lost.
  *
+ * ```js
+ * const origin = createEyeOrigin(); // the crowd's bodies are put down from it
+ * ```
+ *
  * @level matter
+ * @need small things that tremble far from the middle of a great world, held still
  * @module
  */
 

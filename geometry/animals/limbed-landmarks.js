@@ -4,7 +4,13 @@
  * Lengths are in hip heights, feet at y = 0 and nose to +z, as every other creature is sculpted. The bones of the middle are the saurian's, in the same
  * order, so that its skull, eyes, fangs and ridge serve both.
  *
+ * ```js
+ * const names = limbedBones(PROWLER); // of its trunk, its head and every limb
+ * const places = limbedLandmarks(PROWLER); // where each begins
+ * ```
+ *
  * @level part
+ * @need the bones of a beast with as many legs or arms as I like
  * @module
  */
 import { SAURIAN_BONES } from './saurian-landmarks.js';

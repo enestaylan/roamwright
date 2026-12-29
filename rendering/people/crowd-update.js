@@ -1,7 +1,16 @@
 /**
  * Schedules, moves, culls and batches crowds and herds across detail levels.
  *
+ * ```js
+ * const batches = createCrowdBatches({ scene, buildFigure() {}, buildCrowdLook() {}, crowdPose });
+ * const { updateCrowds } = createCrowdUpdater({
+ *   ...{ camera, crowds: [], batches, crowdPose, visibility: createCrowdVisibility(), alarms: createCrowdAlarms() },
+ *   ...{ getTime: () => seconds, getLightDir: () => new THREE.Vector3(0.4, 0.8, 0.4), getSpace: () => ({ id: 'world', ground: groundAt }) },
+ * });
+ * ```
+ *
  * @level place
+ * @need a crowd that walks about, startles and is drawn by how near it is, each frame
  * @module
  */
 import * as THREE from 'three';

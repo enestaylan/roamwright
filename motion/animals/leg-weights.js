@@ -2,7 +2,13 @@
  * Which leg each point of a four-legged skin goes with, and how far: what lets a beast cast in one piece move its legs one by one again
  * (rendering/bodies/pose-legs.js). Worker-safe.
  *
+ * ```js
+ * const dog = buildCanineAtOnce({ breed: 'hound', h: 0.6 }, material);
+ * markLegs(dog.hi.geometry); // now has `aLeg`
+ * ```
+ *
  * @level matter
+ * @need a herd drawn as copies of one mesh whose legs still move one by one
  * @module
  */
 import { BufferAttribute } from 'three';

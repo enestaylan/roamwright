@@ -26,7 +26,14 @@
  * `hairZ`, `hairZV`, `gearX`, `gearXV`, `fwdWas`, `bowPull`, `loosed`, `hooked`, `bowHum`, `mounting`, `beside`, `effort`,
  * `fallSided` (whether that side has been read against the ground for room), `shoulders`, `unconscious`, `link`, `hosting`, `carryingProp`, `gearTaken` (0, false or null unless said). figureActor makes one.
  *
+ * ```js
+ * const { poseActor } = createFigurePose({ ground: groundAt });
+ * const walker = Object.assign(figureActor(actor, { id: 'walker', look: {} }), { active: true, space: 'world', pose: 'idle', seed: 0.4 });
+ * poseActor(walker, 0, dt, seconds);
+ * ```
+ *
  * @level whole
+ * @need a person who walks, sits, talks and looks round, from one call a frame
  * @module
  */
 import { createArmReach } from '../bodies/arm-reach.js';

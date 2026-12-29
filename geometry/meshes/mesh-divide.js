@@ -1,7 +1,13 @@
 /**
  * A net made finer where it is asked to be, and round as it was: some sides of its triangles halved, and the triangles divided to suit.
  *
+ * ```js
+ * const flat = { at: [0, 0, 0, 1, 0, 0, 0, 0, 1], normal: [0, 1, 0, 0, 1, 0, 0, 1, 0], index: [0, 2, 1] };
+ * const finer = divided(flat, [], () => true); // every side halved
+ * ```
+ *
  * @level matter
+ * @need more triangles only where my mesh needs them, still round
  * @module
  */
 

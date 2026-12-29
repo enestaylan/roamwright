@@ -304,15 +304,15 @@ export function buildAirUnit({ walls, dress, level }, [u, v], out = 0) {
   walls.slab([u - half, u + half], [v, v + high], [out + 0.08, out + 0.36], SIDE.noBack);
   walls.use(SURFACE.metal, GRILLE, 0.4, dress.seed);
   const [middle, broad, sides] = [u - 0.11, 0.21, level === LEVEL.near ? 14 : 7],
-    at = (i, r) => [middle + Math.sin((i / sides) * 2 * Math.PI) * r, v + high / 2 + Math.cos((i / sides) * 2 * Math.PI) * r, out + 0.364];
+    at = (i, r) => [middle + Math.sin((i / sides) * 2 * Math.PI) * r, v + high / 2 + Math.cos((i / sides) * 2 * Math.PI) * r, out + 0.372];
   for (let i = 0; i < sides; i++)
-    walls.face([at(i + 1, broad), at(i, broad), [middle, v + high / 2, out + 0.364], [middle, v + high / 2, out + 0.364]]);
+    walls.face([at(i + 1, broad), at(i, broad), [middle, v + high / 2, out + 0.372], [middle, v + high / 2, out + 0.372]]);
   if (level !== LEVEL.near) return;
   walls.use(SURFACE.metal, ENAMEL, dress.wear, dress.seed);
   for (let i = 0; i < 7; i++) {
     const up = v + high / 2 + (i - 3) * 0.055,
       wide = Math.sqrt(Math.max(0, broad ** 2 - ((i - 3) * 0.055) ** 2));
-    walls.slab([middle - wide, middle + wide], [up - 0.005, up + 0.005], [out + 0.364, out + 0.374], SIDE.front);
+    walls.slab([middle - wide, middle + wide], [up - 0.005, up + 0.005], [out + 0.372, out + 0.374], SIDE.front);
   }
   for (const s of [-0.28, 0.28]) {
     walls.bar([u + s, v - 0.015, out], [u + s, v - 0.015, out + 0.38], 0.014);

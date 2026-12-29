@@ -2,7 +2,13 @@
  * How long a fall takes and how fast it ends: gravity against the drag of the air, which grows with the square of the speed.
  * Metres, seconds, metres a second.
  *
+ * ```js
+ * const time = fallSeconds(120); // from 120 m, in air
+ * const speed = fallSpeed(120);
+ * ```
+ *
  * @level matter
+ * @need how long a fall from a height takes and how fast it ends
  * @module
  */
 

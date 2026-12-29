@@ -16,19 +16,24 @@ const IRON = 0x24272a,
 const ball = (radius, rows = 8) =>
   Array.from({ length: rows + 1 }, (_, i) => [radius * Math.sin((i / rows) * Math.PI), -radius * Math.cos((i / rows) * Math.PI)]);
 
-// Papers side by side and over one another on an upright face: `where` places a block over it.
+// Papers side by side and over one another on an upright face, each on the lowest level that none of those under it has: `where` places a block over it.
 function pasted(random, { wide, from, to, papers }, where) {
   const { min, sqrt } = Math,
-    each = sqrt((wide * (to - from)) / papers);
+    each = sqrt((wide * (to - from)) / papers),
+    done = [];
   for (let i = 0; i < papers; i++) {
     const w = min(wide * 0.9, each * (0.55 + 0.5 * random())) / 2,
       h = min((to - from) * 0.45, w * (1.25 + 0.35 * random())),
       u = (random() - 0.5) * (wide - 2 * w),
-      v = from + h + random() * (to - from - 2 * h);
+      v = from + h + random() * (to - from - 2 * h),
+      under = done.filter(other => Math.abs(other.u - u) < other.w + w && Math.abs(other.v - v) < other.h + h).map(({ level }) => level);
+    let level = 0;
+    while (under.includes(level)) level++;
+    done.push({ u, v, w, h, level });
     where({
       u: [u - w, u + w],
       v: [v - h, v + h],
-      layer: 0.004 + 0.002 * (i % 4),
+      layer: 0.004 + 0.003 * level,
       colour: C(PAPERS[Math.floor(random() * PAPERS.length)]),
       random,
     });
@@ -149,9 +154,9 @@ export const SQUARE_FITTINGS = Object.freeze({
     const rim = 0.02;
     side(at(-half + rim, rim, 0.003), at(half - rim, rim, 0.003), at(-half + rim, high - rim, 0.003), at(half - rim, high - rim, 0.003)); // prettier-ignore
   },
-  /** A mast beside a playing court or a yard, `up` metres high: `lamps` heads two and two in a square basket at its top, turned down to what lies along its frame, `lean` radians under the level. */
-  floodMast(faces, { up = 11, lamps = 4, lean = 0.75, colour = 0x9da29f }) {
-    faces.use(SURFACE.concrete, C(0x9a968c), 0.6);
+  /** A mast beside a playing court or a yard, `up` metres high: `lamps` heads two and two in a square basket at its top, turned down to what lies along its frame, `lean` radians under the level; its foot of concrete is of `footColour`. */
+  floodMast(faces, { up = 11, lamps = 4, lean = 0.75, colour = 0x9da29f, footColour = 0x9a968c }) {
+    faces.use(SURFACE.concrete, C(footColour), 0.6);
     faces.drum([0, -0.3, 0], 0.38, [0.24, 0.24], 12);
     faces.use(SURFACE.metal, C(colour), 0.45);
     faces.turned([0, 0.08, 0], [[0.16, 0], [0.16, 0.02], [0.085, 0.03], [0.08, up * 0.5], [0.05, up - 0.4]], { sides: 12 }); // prettier-ignore
@@ -230,10 +235,10 @@ export const SQUARE_FITTINGS = Object.freeze({
     faces.slab([-half - 0.08, half + 0.08], [2.1, 2.14], [-0.1, 0.16], SIDE.all);
     for (const v of [0.85, 1.98]) faces.slab([-half + 0.03, half - 0.03], [v, v + 0.04], [0.01, 0.05], SIDE.all);
     faces.use(SURFACE.cloth, C(feltColour), 0.4);
-    faces.panel(-half + 0.03, 0.89, half - 0.03, 1.98, 0.012);
+    faces.panel(-half + 0.03, 0.89, half - 0.03, 1.98, 0.018);
     pasted(random, { wide: wide - 0.16, from: 0.95, to: 1.93, papers }, ({ u, v, layer, colour: paper }) => {
       faces.use(SURFACE.paint, paper, 0.15);
-      faces.panel(u[0], v[0], u[1], v[1], 0.012 + layer);
+      faces.panel(u[0], v[0], u[1], v[1], 0.018 + layer);
     });
   },
   /** A box of stone with earth in it, `balls` of clipped box and `poles` standing in it; `wide`, `deep` and `high`; `soilColour`, `leafColour`, `poleColour`. */

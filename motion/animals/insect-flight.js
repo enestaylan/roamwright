@@ -3,7 +3,12 @@
  * from one scattered point to the next: a slow one over the whole room of the swarm and a quick short one, by which flies hang and dart,
  * moths jink and butterflies bob. Where one is at a time is worked out from the time alone, so a film may start at any moment of it.
  *
+ * ```js
+ * const flies = createInsectFlight({ count: 12, manner: 'hover', anchors: [0, 1, 0], beat: { rate: 12 } });
+ * ```
+ *
  * @level place
+ * @need flies round a head, bees at flowers, butterflies over a meadow
  * @module
  */
 

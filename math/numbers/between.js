@@ -11,6 +11,7 @@
  * ```
  *
  * @level matter
+ * @need a height, a width or a colour that is set at a few places and read at any between
  * @module
  */
 import { clamp, lerp } from './scalar.js';

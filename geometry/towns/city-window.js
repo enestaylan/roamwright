@@ -2,7 +2,12 @@
  * One window of a house of today at three levels of detail: its hole in the wall, the pane that shows a room, the frame with its bars,
  * the sill and what stands over it. Worker-safe.
  *
+ * ```js
+ * const near = LEVEL.near; // one of three, each with fewer parts
+ * ```
+ *
  * @level part
+ * @need a modern window that shows a room, with bars, a sill and an air cooler under it
  * @module
  */
 
@@ -21,6 +26,8 @@ export const frontSides = level => (level === LEVEL.near ? SIDE.noBack : SIDE.fr
 
 /** The largest room a pane can say it belongs to, metres each way: its size is stored in a byte. */
 export const ROOM_MOST = 25.5;
+/** Metres a sill lies higher than the foot of the hole it is in, so that the two are not in one plane. */
+export const SILL_LIES = 0.012;
 const FAR_LIFT = 0.03; // metres a far pane lies off its wall
 
 /**
@@ -171,7 +178,7 @@ export function buildWindow(
   glass.shade = 1;
   walls.shade = 1;
   walls.use(trim.surface, trim.colour, wear, seed);
-  if (sill) walls.slab([u0 - 0.09, u1 + 0.09], [v0 - 0.1, v0], [back, 0.09], near ? SIDE.noBack : SIDE.front + SIDE.top);
+  if (sill) walls.slab([u0 - 0.09, u1 + 0.09], [v0 - 0.1, v0 + SILL_LIES], [back, 0.09], near ? SIDE.noBack : SIDE.front + SIDE.top);
   crownWindow(walls, opening, over, { near, rise });
 }
 

@@ -1,7 +1,15 @@
 /**
  * The soft noise that mist, water and torn air are drawn with, in GLSL: cheap, unseeded and smooth, for what only drifts and stands nowhere.
  * What must lie where the page put it takes `worldNoiseGLSL` instead.
+ *
+ * ```js
+ * material.onBeforeCompile = shader => {
+ *   shader.fragmentShader = shader.fragmentShader.replace('#include <common>', '#include <common>\n' + driftNoiseGLSL);
+ * };
+ * ```
+ *
  * @level matter
+ * @need mist, smoke or water that drifts, in a shader of my own
  * @module
  */
 

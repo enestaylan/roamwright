@@ -2,7 +2,13 @@
  * What shops sell and what they call themselves: a sign says what stands on the shelves, and no two shops close to one another sell the
  * same. Worker-safe.
  *
+ * ```js
+ * const shops = Array.from({ length: 6 }, (_, i) => ({ x: i * 7, z: 0 }));
+ * const trades = dealTrades(shops, mulberry32(4), { trades: SQUARE_TRADES }); // what each sells, and its sign
+ * ```
+ *
  * @level part
+ * @need shops with names and goods that fit, no two alike next to one another
  * @module
  */
 import { segmentDistance } from '../ground/path-field.js';

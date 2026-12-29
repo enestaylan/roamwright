@@ -3,7 +3,13 @@
  * sweeps 15 to 20 parts in a hundred of the length from side to side whatever the speed, and speed comes by how often it beats: three
  * tenths of the way it goes in a beat (a Strouhal number of 0.3), and twice that for one that swims like an eel.
  *
+ * ```js
+ * const { tail } = SWIMS;
+ * const beats = beatsAt(tail, 1.5); // a second, at one and a half lengths a second
+ * ```
+ *
  * @level part
+ * @need a fish that swims with its whole body, faster beats for a faster fish
  * @module
  */
 

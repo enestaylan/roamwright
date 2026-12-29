@@ -3,7 +3,15 @@
  * gulls, coastal birds) gated by distance, and a daytime soaring kettle that drifts slowly toward the viewer.
  * Worker-safe arithmetic only (no Three.js dependency) and zero per-frame allocations.
  *
+ * ```js
+ * const anchors = new Float32Array(12),
+ *   moths = createSwarm({ shape: bindFlierShape(mothBody()), time: { value: 0 }, count: 12, manner: 'hop', anchors, random: mulberry32(3) });
+ * const tick = createLandAirFlight({ hash: createHash(5), ground: groundAt, swarms: [{ anchors, up: 1.2, night: true, swarm: moths }] });
+ * tick(eye.x, eye.y, eye.z, seconds, dt, 1); // each frame: the viewer, the time and how much of the night there is
+ * ```
+ *
  * @level place
+ * @need butterflies by day and moths by night wherever the visitor goes
  * @module
  */
 

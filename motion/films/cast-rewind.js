@@ -1,7 +1,14 @@
 /**
  * Puts the players of a scene back as they were when it began, for a scene that is started again or wound back.
  *
+ * ```js
+ * const rewind = rememberCastMotion(actor);
+ * actor.x += 4; // the scene is played
+ * rewind(); // and wound back
+ * ```
+ *
  * @level whole
+ * @need a scene that can be started again with everybody as at first
  * @module
  */
 

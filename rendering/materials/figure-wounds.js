@@ -5,7 +5,13 @@
  * the figure's draw hands to its material's `uActorWounds` beside its wear (figure-skeleton.js, garment-material.js).
  * Also the figure material's side of it: the uniforms, the held-item varying and the clearing of a still cast's.
  *
+ * ```js
+ * const uniforms = figureStateUniforms(); // what a figure's material reads its wounds from
+ * clearFigureState(uniforms);
+ * ```
+ *
  * @level part
+ * @need blood on a figure where an arrow or a blade struck
  * @module
  */
 

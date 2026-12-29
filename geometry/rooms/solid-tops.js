@@ -5,7 +5,13 @@
  *
  * Works on bare triangles in the world: it knows no mesh and draws nothing.
  *
+ * ```js
+ * const box = new THREE.BoxGeometry(1, 1, 1).toNonIndexed().translate(0, 0.5, 0);
+ * const tops = atOnce(solidsInTriangles(box.attributes.position.array, () => 0));
+ * ```
+ *
  * @level part
+ * @need to stand or sit on a boulder, a trunk or a heap of rubble in a room
  * @module
  */
 import { furnitureTop } from '../props/furniture-tops.js';
