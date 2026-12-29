@@ -23,6 +23,7 @@ import { BREEDS } from '../../geometry/animals/family-canine.js';
 import { HIDE } from '../../geometry/animals/hide-tags.js';
 import { limbedJoints } from '../../geometry/animals/limbed-landmarks.js';
 import { canineHerd } from './animal-canine-cast.js';
+import { herdWork } from './animal-herd-cast.js';
 import { castBeast, closeRound, strideTo } from '../../motion/animals/animal-bearing.js';
 import { crawlPhase } from '../../motion/animals/legless-pose.js';
 import { limbedPose } from '../../motion/animals/limbed-pose.js';
@@ -201,3 +202,6 @@ export function* creatureHerd(input, options) {
     share = high / WITHERS;
   return atSize(yield* canineHerd({ ...input, look, size: input.size * share, rests: ['sniff', 'lie'] }, options), share);
 }
+
+/** A herd of any beast by its name, for the `loaders` of a world's worker and for its pool's `doOnPage`; `createHerdSkins({ run })` then asks for it. */
+export const jobs = { 'herd poses': input => herdWork(input, undefined, creatureHerd) };
