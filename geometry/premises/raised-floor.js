@@ -28,6 +28,7 @@ const TREAD = 0.3, // metres of a step
   STRIP = 5, // metres of boards laid as one
   NEXT_TO = 0.35, // metres from an edge to a wall of the room within which nothing runs along it
   EASE = 0.012, // metres its edges are worn round by
+  SHY = 0.004, // metres its low walls end before the corner
   LEAST = 0.3; // metres: a shorter piece of low wall is left out
 
 /** What a raised floor is told, and what stands for what is not. */
@@ -153,7 +154,8 @@ export function raisedFloor(room, told, within) {
         inward = edge - out[1 - k] * wall.thick,
         piece = more => {
           const [near, far] = [Math.min(edge, inward) - more, Math.max(edge, inward) + more];
-          return k ? [near, low, far, tall] : [low, near, tall, far];
+          // where two meet at a corner, the end of each lies a hair within the side of the other
+          return k ? [near, low + SHY, far, tall - SHY] : [low + SHY, near, tall - SHY, far];
         },
         [a0, b0, a1, b1] = piece(0);
       box('polished', [a0, b0, a1, b1], high, wall.high - 0.04, C(wall.color));
