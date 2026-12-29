@@ -59,7 +59,7 @@ test('a square of low houses holds as many as were counted, none where another b
 });
 
 test('woods stand only where the ground is one, thinner with the distance', () => {
-  const plan = { kindAt: x => (x > 0 ? 'wood' : 'paved'), heightAt: flat, from: 400, to: 4000, growth: { wood: 1 }, planted: { share: 0, to: 0, every: 9, row: 16 } }, // prettier-ignore
+  const plan = { kindAt: x => (x > 0 ? 'wood' : 'paved'), heightAt: flat, from: 400, to: 4000, growth: { wood: 1 }, planted: { share: 0, to: 0, every: 9, row: 16, on: [] } }, // prettier-ignore
     [{ places }] = planFarWoods(plan),
     counts = [0, 0];
   for (let i = 0; i < places.length; i += 4) {

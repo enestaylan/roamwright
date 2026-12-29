@@ -42,15 +42,15 @@ function grainTexture() {
 
 const landColour = /* glsl */ `
   vec4 painted = texture2D(uPainted, midwardAt(vLand, uSheet));
-  vec3 fine = texture2D(uGrain, vLand / 37.0).rgb - 0.5, broad = texture2D(uGrain, vLand / 410.0).rgb - 0.5;
+  vec3 fine = texture2D(uGrain, vLand / 37.0).rgb - 0.5, knolls = texture2D(uGrain, vLand.yx / 131.0).rgb - 0.5, broad = texture2D(uGrain, vLand / 410.0).rgb - 0.5;
   float landWater = 1.0 - smoothstep(0.12, 0.42, painted.a);
   float dry = 1.0 - landWater;
-  diffuseColor.rgb = painted.rgb * (1.0 + (fine.r * 0.62 + broad.r * 0.5) * dry);
+  diffuseColor.rgb = painted.rgb * (1.0 + (fine.r * 0.62 + knolls.r * 0.5 + broad.r * 0.5) * dry);
 `,
   landNormal = /* glsl */ `
 #include <normal_fragment_maps>
   // furrows and small ribs, which the net of the land is too coarse for
-  vec2 lean = (broad.gb * 0.55 + fine.gb * 0.22) * dry;
+  vec2 lean = (broad.gb * 0.6 + knolls.bg * 0.5 + fine.gb * 0.26) * dry;
   normal = normalize(normal - (viewMatrix * vec4(lean.x, 0.0, lean.y, 0.0)).xyz);
 `,
   // however thick the haze, some of the land's own light comes through, as it does from the hills behind it

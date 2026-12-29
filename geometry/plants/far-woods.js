@@ -16,7 +16,10 @@ import { mulberry32 } from '../../math/numbers/random.js';
 import { sstep } from '../../math/numbers/scalar.js';
 
 /** How thick the trees of each kind of ground stand, 0 to 1. */
-export const FAR_GROWTH = Object.freeze({ wood: 1, scrub: 0.34, homes: 0.34, green: 0.2, paved: 0.05 });
+export const FAR_GROWTH = Object.freeze({ wood: 1, scrub: 0.1, homes: 0.34, green: 0.2, paved: 0.05 });
+
+/** Young trees in rows on slopes: on what `share` of the open ones, `to` how many metres out, `every` so many metres in a row, `row` metres between two rows, and `on` which kinds of ground they stand nearly everywhere. */
+export const FAR_PLANTED = Object.freeze({ share: 0.5, to: 2400, every: 5.5, row: 9, on: Object.freeze(['scrub']) });
 
 /**
  * @param {object} o
@@ -26,7 +29,7 @@ export const FAR_GROWTH = Object.freeze({ wood: 1, scrub: 0.34, homes: 0.34, gre
  * @param {number[]} [o.middle=[0, 0]] @param {(x: number, z: number) => boolean} [o.isFree] Whether one may stand there.
  * @param {(x: number, z: number) => string} [o.fileOf] In which file a tree is kept; those of one are drawn together.
  * @param {typeof FAR_GROWTH} [o.growth=FAR_GROWTH]
- * @param {{ share: number, to: number, every: number, row: number }} [o.planted] Young trees on open slopes: on what share of them, out to where, and metres between two in a row and between two rows.
+ * @param {typeof FAR_PLANTED} [o.planted=FAR_PLANTED]
  * @param {number} [o.fine=0.0135] The distance between two trees, as a share of how far off they are. @param {number} [o.least=7.5] And the least, metres.
  * @param {number} [o.seed=0]
  * @returns {{ file: string, places: Float32Array, looks: Uint8Array }[]} File by file, for each tree x, y, z and the breadth of its crown, metres; and its height as a share of 24 m, its shade and its turn, 0 to 255 each, and 0 for a conifer or 255 for a tree with leaves.
@@ -40,7 +43,7 @@ export function planFarWoods({
   isFree = () => true,
   fileOf = () => 'all',
   growth = FAR_GROWTH,
-  planted = { share: 0.42, to: 2600, every: 9, row: 16 },
+  planted = FAR_PLANTED,
   fine = 0.0135,
   least = 7.5,
   seed = 0,
@@ -73,30 +76,32 @@ export function planFarWoods({
     }
     far += apart * 0.92;
   }
-  // rows of young pines, which lie as the slope does over a few hundred metres
-  const { share, to: end, every, row } = planted,
-    side = 260;
+  // rows of young pines, set along the slope
+  const { share, to: end, every, row, on } = planted,
+    side = 90;
   for (let i = Math.floor((mx - end) / side); i * side < mx + end; i++)
     for (let j = Math.floor((mz - end) / side); j * side < mz + end; j++) {
       const [cx, cz] = [(i + 0.5) * side, (j + 0.5) * side],
-        gx = heightAt(cx + 60, cz) - heightAt(cx - 60, cz),
-        gz = heightAt(cx, cz + 60) - heightAt(cx, cz - 60),
-        steep = Math.hypot(gx, gz) / 120,
+        gx = heightAt(cx + 40, cz) - heightAt(cx - 40, cz),
+        gz = heightAt(cx, cz + 40) - heightAt(cx, cz - 40),
+        steep = Math.hypot(gx, gz) / 80,
         turn = Math.atan2(gx, -gz);
       if (steep < 0.03) continue;
       const [cos, sin] = [Math.cos(turn), Math.sin(turn)];
       for (let u = -side * 0.7; u < side * 0.7; u += every)
         for (let v = -side * 0.7; v < side * 0.7; v += row) {
-          const [pu, pv] = [u + (random() - 0.5) * 4, v + (random() - 0.5) * 4],
+          const [pu, pv] = [u + (random() - 0.5) * 2.4, v + (random() - 0.5) * 2],
             [x, z] = [cx + pu * cos - pv * sin, cz + pu * sin + pv * cos];
           if (Math.floor(x / side) !== i || Math.floor(z / side) !== j) continue;
-          const far = Math.hypot(x - mx, z - mz),
-            patch = vnoise(x / 230, z / 230, seed + 8) * 0.7 + vnoise(x / 60, z / 60, seed + 9) * 0.3;
-          if (far < from || far > end || random() > sstep(1 - share, 1.12 - share, patch) * 0.8 * (1 - 0.6 * sstep(end * 0.5, end, far)))
-            continue;
+          const far = Math.hypot(x - mx, z - mz);
+          if (far < from || far > end) continue;
           const kind = kindAt(x, z);
-          if ((kind && kind !== 'open' && kind !== 'scrub') || !isFree(x, z)) continue;
-          stand(x, z, 2.2 + random() * 2.2, 2.5 + random() * 3.5, random() < 0.08);
+          if ((kind && kind !== 'open' && !on.includes(kind)) || !isFree(x, z)) continue;
+          // the farther off, the fewer and the larger, for one crown then has to do for its neighbours
+          const patch = vnoise(x / 230, z / 230, seed + 8) * 0.7 + vnoise(x / 60, z / 60, seed + 9) * 0.3 + (on.includes(kind) ? 0.3 : 0),
+            stout = 1 + 1.3 * sstep(700, end, far);
+          if (random() > (sstep(1 - share, 1.1 - share, patch) * 0.92 * sstep(from - 30, from + 90, far)) / stout ** 2) continue;
+          stand(x, z, (2 + random() * 1.7) * stout, (2.6 + random() * 2.8) * stout ** 0.5, random() < 0.05);
         }
     }
   return [...files].map(([file, { places, looks }]) => ({ file, places: Float32Array.from(places), looks: Uint8Array.from(looks) }));

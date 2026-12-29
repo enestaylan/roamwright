@@ -50,13 +50,13 @@ float crownNoise(vec3 p) {
 /**
  * @param {object} o
  * @param {THREE.Object3D} o.parent @param {{ uShown?: { value: number } }} [o.uniforms] How far they have come out of the haze, 0 to 1.
- * @param {number} [o.conifer=0x4c5b3c] @param {number} [o.leafy=0x6d7a42] What they are like, `0xrrggbb`.
+ * @param {number} [o.conifer=0x48533b] @param {number} [o.leafy=0x66704a] What they are like, `0xrrggbb`.
  * @returns {{ group: THREE.Group, add: (file: { file: string, places: Float32Array, looks: Uint8Array }) => void, dispose: () => void }}
  */
-export function createFarCrowns({ parent, uniforms: { uShown = { value: 1 } } = {}, conifer = 0x4c5b3c, leafy = 0x6d7a42 }) {
+export function createFarCrowns({ parent, uniforms: { uShown = { value: 1 } } = {}, conifer = 0x48533b, leafy = 0x66704a }) {
   const group = new THREE.Group(),
     bodies = [
-      [11, 8],
+      [9, 6],
       [6, 4],
     ].map(([sides, rings]) => {
       const { positions, normals, index } = farCrownBody(sides, rings);
@@ -66,7 +66,7 @@ export function createFarCrowns({ parent, uniforms: { uShown = { value: 1 } } = 
         index: new THREE.BufferAttribute(index, 1),
       };
     }),
-    material = new THREE.MeshLambertMaterial({ side: THREE.DoubleSide }),
+    material = new THREE.MeshLambertMaterial(),
     uniforms = { uShown, uConifer: { value: new THREE.Color(conifer) }, uLeafy: { value: new THREE.Color(leafy) } };
   material.customProgramCacheKey = () => 'far-crowns';
   material.onBeforeCompile = shader => {

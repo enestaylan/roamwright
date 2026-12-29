@@ -18,7 +18,7 @@
  */
 import { mulberry32 } from '../../math/numbers/random.js';
 import { trianglesOf } from '../../math/plane/polygon-cut.js';
-import { polygonArea } from '../../math/plane/polygon.js';
+import { insidePolygon, polygonArea } from '../../math/plane/polygon.js';
 
 /**
  * How the houses of each look are: `kind`, the number by which the shader knows its windows; `bay`, metres from one window to the next; `storey`, metres; `roof`, how steep a tiled roof is,
@@ -35,6 +35,7 @@ export const FAR_LOOKS = Object.freeze({
 }); // prettier-ignore
 
 const FOOT = 5, // metres a wall goes down into the ground, which slopes
+  STAIN = 9, // metres of a roof to one of its stains
   STAIR = 3.2, // metres: the head of the stairs and the lifts on a flat roof
   ROOF = 255, // what the shader reads in the place of a kind on a roof
   rgb = hex => [hex >> 16, (hex >> 8) & 255, hex & 255];
@@ -156,10 +157,12 @@ function createWalls() {
  * @param {{ x: number, z: number, side: number, count: number, size: number, storeys: number, turn: number }[]} [o.squares=[]] Squares of land by their north-west corner with so many low houses
  *   of about `size` metres on them, which stand in rows along streets that lie as `turn`.
  * @param {(x: number, z: number) => boolean} [o.isFree] Whether a house may stand there: something else builds the others.
+ * @param {(x: number, z: number) => boolean} [o.isNear] Whether one can come to a house there, so that it has to be solid; none unless given.
  * @param {(x: number, z: number) => string} [o.fileOf] In which file a house is kept; those of one are drawn together.
  * @param {typeof FAR_LOOKS} [o.looks=FAR_LOOKS]
  * @param {number} [o.seed=0]
- * @returns {{ copies: object[], walls: object[], stands: object[] }} The files of both, and where the houses stand, as `landCoverPicture` takes them.
+ * @returns {{ copies: object[], walls: object[], stands: object[], bodies: { points: number[][], y0: number, y1: number }[] }} The files of both; where the houses stand, as `landCoverPicture` takes them; and the near ones as
+ *   `addHouses` (motion/solids/house-solids.js) takes them.
  */
 export function buildFarHouses({
   heightAt,
@@ -167,6 +170,7 @@ export function buildFarHouses({
   outlines = [],
   squares = [],
   isFree = () => true,
+  isNear = () => false,
   fileOf = () => 'all',
   looks = FAR_LOOKS,
   seed = 0,
@@ -176,6 +180,7 @@ export function buildFarHouses({
     copies = createCopies(),
     walls = createWalls(),
     stands = [],
+    bodies = [],
     grey = rgb(0x8f8d86);
   function stand({ x, z, long, deep, turn, storeys, look }, isPlain = false) {
     const { kind, storey, roof, walls: hues, roofs } = looks[look],
@@ -188,6 +193,10 @@ export function buildFarHouses({
       rise = storeys > 9 ? 0 : (deep / 2) * roof;
     copies.add(file, { ...own, long, deep, high, rise, wall, roof: rgb(pick(roofs)) });
     stands.push({ x, z, ax: (Math.cos(turn) * (long - deep)) / 2, az: (Math.sin(turn) * (long - deep)) / 2, wide: deep });
+    if (isNear(x, z)) {
+      const [ux, uz, vx, vz] = [Math.cos(turn) * long, Math.sin(turn) * long, -Math.sin(turn) * deep, Math.cos(turn) * deep].map(way => way / 2); // prettier-ignore
+      bodies.push({ points: [[x - ux - vx, z - uz - vz], [x + ux - vx, z + uz - vz], [x + ux + vx, z + uz + vz], [x - ux + vx, z - uz + vz]], y0: y - FOOT, y1: y + high + rise }); // prettier-ignore
+    }
     if (isPlain) return;
     if (!rise && storeys > 4)
       copies.add(file, { ...own, long: long * 0.36, deep: deep * 0.42, high: high + STAIR, kind: ROOF - 1, wall: wall.map(v => v * 0.93), roof: grey }); // prettier-ignore
@@ -256,6 +265,7 @@ export function buildFarHouses({
       // slopes up to one ridge fit a house without a deep corner; any other lies flat
       isPlain = points.every((point, i) => polygonArea([point, points[(i + 1) % points.length], onRidge(point)]) > 0),
       rise = storeys > 6 || points.length > 14 || !isPlain ? 0 : across * roof * 0.8;
+    if (isNear(x, z)) bodies.push({ points, y0: y - FOOT, y1: y + high + rise });
     points.forEach(([ax, az], i) => {
       const [bx, bz] = points[(i + 1) % points.length],
         side = Math.hypot(bx - ax, bz - az),
@@ -275,9 +285,16 @@ export function buildFarHouses({
     });
     if (!rise)
       for (const triangle of trianglesOf(points)) {
-        const at = triangle.map(([px, pz]) => [px, y + high, pz]);
-        walls.face(file, polygonArea(triangle) > 0 ? at : at.reverse(), tiles, own);
+        const at = (polygonArea(triangle) > 0 ? triangle : [...triangle].reverse()).map(([px, pz]) => [px, y + high, pz]);
+        walls.face(file, at, tiles, own, at.map(([px, , pz]) => [px / STAIN, pz / STAIN])); // prettier-ignore
       }
+    if (rise || storeys < 3) continue;
+    // the heads of its stairs, along its longer way
+    for (let k = -Math.floor(long / 45); k <= Math.floor(long / 45); k++) {
+      const [px, pz] = [x + dx * k * 38, z + dz * k * 38];
+      if (insidePolygon(points, px, pz))
+        copies.add(file, { x: px, z: pz, y: y + high - 0.4, turn: Math.atan2(dz, dx), long: 7.5, deep: 4.6, high: STAIR, kind: ROOF - 1, wall: wall.slice(0, 3).map(v => v * 0.93), roof: grey, seed: own }); // prettier-ignore
+    }
   }
 
   for (const { x, z, side, count, size, storeys, turn } of squares) {
@@ -296,5 +313,5 @@ export function buildFarHouses({
       stand({ x: px, z: pz, long: isAcross ? deep : long, deep: isAcross ? long : deep, turn: turn + (isAcross ? Math.PI / 2 : 0), storeys: many, look: many > 3 ? 'flats' : 'villa' }, true); // prettier-ignore
     }
   }
-  return { copies: copies.close(), walls: walls.close(), stands };
+  return { copies: copies.close(), walls: walls.close(), stands, bodies };
 }

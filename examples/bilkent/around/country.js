@@ -3,7 +3,9 @@
  * read this.
  * @module
  */
+import { LAND_COVERS } from 'roamwright/geometry/land/land-cover-picture.js';
 import { nestedHeights } from 'roamwright/geometry/maps/nested-heights.js';
+import { FAR_GROWTH, FAR_PLANTED } from 'roamwright/geometry/plants/far-woods.js';
 import { sstep } from 'roamwright/math/numbers/scalar.js';
 import { readPackedLines } from 'roamwright/math/plane/packed-lines.js';
 import { insidePolygon } from 'roamwright/math/plane/polygon.js';
@@ -17,7 +19,13 @@ const LOOKS = ['villa', 'flats', 'tower', 'office', 'public', 'works', 'mosque']
   FROM = { houses: 420, trees: 480 }, // metres from the square: what stands nearer is the campus's own
   LAMPS = { road: 42, street: 60 }, // metres from one street lamp to the next
   CARS = { road: 9, street: 1.6 }, // on a kilometre of it
-  TRACK = 0xb9a580,
+  TRACK = 0xb09c80,
+  // measured in photographs from the boulevard and from the air: brown earth that shows through sparse dry grass, olive in the hollows
+  STEPPE = { dry: 0x9a8b6b, sere: 0x857e5e, green: 0x72745a, bare: 0x9c8b74, worn: 0xa39079 },
+  // the map's greens round the campus are slopes planted with young pines, no lawns
+  KINDS = { ...LAND_COVERS, green: { tones: [0x77785a, 0x858060, 0x6a7050], every: 45, ragged: 14, glow: 0 } },
+  // stands beside the gate of the east campus and is not on the map yet
+  UNMAPPED = [{ x: 1505, z: -22, long: 27, deep: 24, turn: 0.1, storeys: 28, look: 'tower' }],
   SEAM = 380; // metres over which the land goes from the campus's own heights to these
 
 const lines = (text, axes = 2, unit = 2) => readPackedLines(text, axes, 1).map(line => line.map(at => at.map(value => value * unit))),
@@ -44,24 +52,26 @@ export function aroundCampus() {
     return bareLand(x, z) * (1 - share) + wide.heightAt(x, z) * share;
   }
   return {
-    ...{ hole, reach, colour, heightAt, seed: 11 },
+    ...{ hole, reach, colour, heightAt, land: STEPPE, kinds: KINDS, seed: 11 },
     covers: Object.fromEntries(Object.entries(COVER).map(([kind, text]) => [kind, lines(text)])),
     roads: ROADS.map(({ kind, width, lines: text }) => ({
       ...{ width, lines: lines(text), lamps: LAMPS[kind], cars: CARS[kind] },
       ...(kind === 'track' && { colour: TRACK, glow: 0 }),
     })),
     houses: {
-      boxes: rows(BOXES, 7).map(([x, z, w, d, turn, storeys, look]) => {
-        const [wide_, deep, lies] = w >= d ? [w, d, 0] : [d, w, Math.PI / 2];
-        return { x: x * 2, z: z * 2, long: wide_ * 2, deep: deep * 2, turn: (turn / 32) * Math.PI + lies, storeys, look: LOOKS[look] };
-      }),
+      boxes: UNMAPPED.concat(
+        rows(BOXES, 7).map(([x, z, w, d, turn, storeys, look]) => {
+          const [wide_, deep, lies] = w >= d ? [w, d, 0] : [d, w, Math.PI / 2];
+          return { x: x * 2, z: z * 2, long: wide_ * 2, deep: deep * 2, turn: (turn / 32) * Math.PI + lies, storeys, look: LOOKS[look] };
+        }),
+      ),
       outlines: readPackedLines(OUTLINES, 2, 1).map(([[look, storeys], ...points]) => ({ points, storeys, look: LOOKS[look] })),
       squares: rows(SQUARES, 6).map(([i, j, count, half, storeys, turn]) => ({
         ...{ x: i * 150, z: j * 150, side: 150, count, size: half * 2, storeys, turn: (turn / 16) * (Math.PI / 2) },
       })),
     },
     isFree,
-    woods: { from: FROM.trees, isFree },
+    woods: { from: FROM.trees, growth: { ...FAR_GROWTH, green: 0.05 }, planted: { ...FAR_PLANTED, on: ['scrub', 'green'] } },
     crests: CRESTS.map(({ to, slopes }) => ({
       from: Math.min(13500 + to / 12, 18500),
       slopes: rows(slopes, 1).map(([slope]) => slope * 1e-4),

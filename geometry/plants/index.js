@@ -64,4 +64,4 @@ export { laidCrown } from './laid-crown.js';
 export { crownRoosts } from './crown-roosts.js';
 export { PLANTINGS, plantBed } from './planted-bed.js';
 export { STREET_TREES, growStreetTrees, orderStreetTrees, streetTreeJobs } from './street-tree-kinds.js';
-export { FAR_GROWTH, farCrownBody, planFarWoods } from './far-woods.js';
+export { FAR_GROWTH, FAR_PLANTED, farCrownBody, planFarWoods } from './far-woods.js';

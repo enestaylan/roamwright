@@ -35,6 +35,7 @@ const TIERS = [1050, 3200],
  * @property {(x: number, z: number) => number} heightAt
  * @property {number} [colour] The finer land's at the hole's edge, `0xrrggbb`.
  * @property {Record<string, number[][][]>} [covers] @property {object[]} [roads] As `landCoverPicture` takes them; a road with `lamps`, metres from one to the next, is lit by them, and one with `cars`, so many on a kilometre, has traffic.
+ * @property {object} [land] @property {object} [kinds] What lies between the outlines and how each kind looks, where it is not as `OPEN_LAND` and `LAND_COVERS` say.
  * @property {{ boxes?: object[], outlines?: object[], squares?: object[] }} [houses] As `buildFarHouses` takes them. @property {(x: number, z: number) => boolean} [isFree] Whether a house or a tree may stand there.
  * @property {number[]} [tiers=TIERS] Distances at which one file of houses and trees ends and the next begins: within the first a tree is drawn more finely, and what lies past the last is given up first by a slow device.
  * @property {{ from: number, slopes: number[] }[]} [crests] The hills behind it all, the nearest first: metres to their line, and its height over the middle as a share of that, all round from the east by the south.
@@ -114,15 +115,16 @@ export function farCountryJobs(told) {
   let country, houses, picture;
   const read = () => (country ??= told()),
     builtHouses = () => {
-      const { houses: of = {}, heightAt, isFree, seed = 0 } = read();
-      return (houses ??= buildFarHouses({ ...of, heightAt, isFree, seed, fileOf: farFiles(read()) }));
+      const { houses: of = {}, heightAt, isFree, hole, seed = 0 } = read(),
+        isNear = (x, z) => x > hole.x0 && x < hole.x1 && z > hole.z0 && z < hole.z1;
+      return (houses ??= buildFarHouses({ ...of, heightAt, isFree, isNear, seed, fileOf: farFiles(read()) }));
     },
     pictureOf = (size, stands = []) => {
-      const { reach, hole, heightAt, covers, roads, colour, seed = 0 } = read(),
+      const { reach, hole, heightAt, covers, roads, colour, land, kinds, seed = 0 } = read(),
         middle = [(hole.x0 + hole.x1) / 2, (hole.z0 + hole.z1) / 2],
-        meets = colour === undefined ? undefined : { colour, hole };
+        meets = colour === undefined ? undefined : { colour, hole, over: 140 };
       if (picture?.size !== size || picture.stands !== stands.length)
-        picture = { size, stands: stands.length, ...landCoverPicture({ sheet: midwardSheet({ size, reach: reach * 1.01, near: NEAR, middle }), heightAt, covers, roads, stands, meets, seed }) }; // prettier-ignore
+        picture = { size, stands: stands.length, ...landCoverPicture({ sheet: midwardSheet({ size, reach: reach * 1.01, near: NEAR, middle }), heightAt, covers, kinds, land, roads, stands, meets, seed }) }; // prettier-ignore
       return picture;
     },
     parts = {
@@ -132,9 +134,9 @@ export function farCountryJobs(told) {
       }, // prettier-ignore
       picture: ({ size, from, to }) => ({ dots: pictureOf(size, builtHouses().stands).paint(from, to) }),
       houses() {
-        const { copies, walls } = builtHouses();
+        const { copies, walls, bodies } = builtHouses();
         houses = { stands: houses.stands }; // the rest leaves this worker
-        return { copies, walls };
+        return { copies, walls, bodies };
       },
       woods() {
         const { heightAt, hole, reach, woods = {}, isFree, seed = 0 } = read(),

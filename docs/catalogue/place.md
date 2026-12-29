@@ -2884,7 +2884,7 @@ const sheet = midwardSheet({ size: 512, reach: 9000 }),
 const rows = picture.paint(0, 512); // RGBA, sRGB; its alpha is how much light the ground has at night, and under `WET` water
 ```
 
-**Gives back:** The rows from `from` up to `to`, and what lies at a place.
+**Gives back:** The rows from `from` up to `to`, and what lies at a place. **Shown by:** [bilkent/around/country.js](../../examples/bilkent/around/country.js).
 
 ## The ground plan of a buried town laid bare: streets, houses, canals, bridges
 
@@ -3354,7 +3354,7 @@ const [trees] = planFarWoods({ kindAt: x => (x > 900 ? 'wood' : null), heightAt:
 trees.places; // x, y, z and the breadth of each crown
 ```
 
-**Gives back:** File by file, for each tree x, y, z and the breadth of its crown, metres; and its height as a share of 24 m, its shade and its turn, 0 to 255 each, and 0 for a conifer or 255 for a tree with leaves.
+**Gives back:** File by file, for each tree x, y, z and the breadth of its crown, metres; and its height as a share of 24 m, its shade and its turn, 0 to 255 each, and 0 for a conifer or 255 for a tree with leaves. **Shown by:** [bilkent/around/country.js](../../examples/bilkent/around/country.js).
 
 ## Things and houses from rows of data in one group that is shown, hidden or moved as one
 

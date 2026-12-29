@@ -33,6 +33,7 @@ vec3 turned(vec3 p) { float c = cos(iPlace.w), s = sin(iPlace.w); return vec3(p.
   vec2 bay = bayOf(kind);
   float side = aAlong.y > 0.5 ? iSize.x : iSize.z;
   vWall = vec2(aAlong.x * max(1.0, floor(side / bay.x + 0.5)), (body.y - FOOT) / bay.y);
+  if (isRoof) vWall = (body.xz + iPlace.xz) / 9.0;
   vTone = isRoof ? iRoof.rgb : iLook.rgb;
   vMade = vec2(isRoof ? 255.0 : kind, iRoof.w * 255.0);
 `,
@@ -58,6 +59,10 @@ float between(float at, float from, float to, float dot) {
   float half_ = max(dot, 1e-4) * 0.5, f = fract(at);
   float inside = clamp((min(f + half_, to) - max(f - half_, from)) / (2.0 * half_), 0.0, 1.0);
   return mix(inside, to - from, smoothstep(0.55, 1.1, dot));
+}
+float farStain(vec2 p) {
+  vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
+  return mix(mix(farHash(i), farHash(i + vec2(1, 0)), f.x), mix(farHash(i + vec2(0, 1)), farHash(i + vec2(1, 1)), f.x), f.y);
 }
 vec3 farGlow; float farGloss;
 `,
@@ -94,6 +99,8 @@ vec3 farGlow; float farGloss;
     // the street's lamps on the lowest storeys
     farGlow += tone * vec3(1.0, 0.68, 0.4) * uNight * 0.16 * exp(-max(vWall.y, 0.0) * 0.55);
   }
+  // roofs are stained, patched and of different ages
+  if (kind > 254.5) tone *= 0.8 + 0.26 * farStain(vWall) + 0.16 * farStain(vWall * 3.7 + seed);
   diffuseColor.rgb = tone;
 `;
 
