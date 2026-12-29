@@ -21,7 +21,10 @@ const SKULL = { title: 'Skull', recipe: { skull: { part: skull } } },
     recipe: { ribs: { part: ribcage, spine: 0, ribs: 8, missing: 0.3, snapped: 0.5, rolled: 1.1 } },
   };
 
-/** @type {Object<string, { title: string, usual?: object, recipe: object, bars?: boolean }>} What is left of people and beasts, by name. */
+/**
+ * What is left of people and beasts, by name.
+ * @type {Object<string, { title: string, usual?: object, recipe: object, bars?: boolean }>}
+ */
 export const REMAINS = {
   skull: SKULL,
   bone: BONE,

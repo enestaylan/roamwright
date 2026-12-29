@@ -1,0 +1,119 @@
+---
+title: motion/visitor
+---
+
+# motion/visitor
+
+<!-- Made from the comments of the modules by scripts/catalogue.mjs (`make docs`): change it there. -->
+
+Every module of `motion/visitor/`, each once: what a world can take, with its smallest example and the parts that only it is made of; then the others. [All needs](README.md).
+
+## A cave's or a gate's mouth that leads to another place, in something that moves or stands still
+
+`createGateInRock` of `motion/visitor/gate-in-rock.js` ([Parts](part.md)). A gate into what is inside a rock or a wall: whether one who walks or flies has gone in at it, and where one who comes out is set down. It is asked in the gate's own frame, so it may go with a thing that moves.
+
+```js
+import { createGateInRock } from 'roamwright/motion/visitor/gate-in-rock.js';
+
+const gate = createGateInRock({ a: 0, at: [40, 0, 0], y: 0, half: 3, height: 6, depth: 10 });
+gate.enters(36, 2, 0); // false: he was there already
+gate.enters(60, 2, 0); // false, and he is outside
+gate.enters(35, 2, 0); // true: he has come in
+```
+
+**Gives back:** `enters` is asked each frame and says yes once, for one who was outside before; `disarm` holds whoever is in it now to be there already; `before` is where one who leaves is set down, and `facing` the way out, radians.
+
+## A visitor set down facing what they came to see
+
+`sceneMarkersIn` of `motion/visitor/marker-arrival.js` ([A page](page.md)). Where a visitor is set down so that they face the marker of a scene to be watched near the place they go to: a space's own way in, or a place's, is kept where its marker is already in the middle of the view, and moved round it where it is not (`arriveFacingMarker` in `runtime/visitor/marker-framing.js`).
+
+```js
+import { sceneMarkersIn } from 'roamwright/motion/visitor/marker-arrival.js';
+
+const well = { id: 'well', ground: () => 0, origin: { x: 0, z: 0 }, group: {} },
+  marks = sceneMarkersIn(well, [{ space: 'well', pos: { x: 6, z: -9 } }], { spaces: { well }, where: () => null });
+console.log(marks.length); // 1: where its marker stands, on the ground of that space
+```
+
+## A visitor who flies in at a door
+
+`createCloseQuarters` of `motion/visitor/close-quarters.js` ([Parts](part.md)). Flying into a building and about in it: how near a flyer is to going in at a door, or that they are within, and which way that door draws them, so that one who flies at it goes through it and not against the wall beside. `createPlayer` asks it as `quarters` of its space: near a door and indoors it flies slowly and closer to the walls than under the open sky.
+
+```js
+import { readBuilding } from 'roamwright/geometry/premises/building-plan.js';
+import { createCloseQuarters } from 'roamwright/motion/visitor/close-quarters.js';
+
+const school = {
+  name: 'School',
+  at: [0, 0],
+  outline: [[0, 0], [0, 8], [12, 8], [12, 0]],
+  storeys: [{ height: 3.4, rooms: { name: 'class', use: 'classroom', doors: [{ at: [6, 8], wide: 1.2 }] } }],
+};
+const quarters = createCloseQuarters([readBuilding(school)]);
+quarters({ x: 6.8, y: 4, z: 13, yaw: 0 }).share > 0; // true: before the door, and looking at it
+quarters({ x: 6.8, y: 4, z: 13, yaw: Math.PI }).share; // 0: looking away
+```
+
+**Gives back:** Where a flyer is, `y` at their eyes: `share` is 0 under the open sky and 1 within or in a door, and the rest are the metres to the middle of the way through that door. The same object is given each time.
+
+## A visitor who walks and flies, on a desk and on a phone
+
+`createWalkAndFly` of `motion/visitor/walk-and-fly.js` ([A page](page.md)). Going about a world in the first person, ready made: the player (`motion/visitor/player.js`) and the bindings (`runtime/visitor/world-controls.js`) joined, on foot or on the wing. W A S D or the arrows go, the mouse looks, Shift goes faster, F or Space twice changes between flying and walking, Space jumps or rises, Q sinks, Esc or a double click frees the mouse; on a touch screen a stick comes up under the left thumb, and two buttons rise and sink while one flies. `createKeyGuide` tells these keys on the page.
+
+```js
+import { createSpaces } from 'roamwright/motion/solids/spaces.js';
+import { createWalkAndFly } from 'roamwright/motion/visitor/walk-and-fly.js';
+import { createKeyGuide } from 'roamwright/runtime/pages/key-guide.js';
+
+const spaces = createSpaces({ id: 'town', flyable: true, ground: (x, z) => 0, bound: 400 });
+const visitor = createWalkAndFly({ camera, canvas, spaces });
+createKeyGuide();
+visitor.begin();
+visitor.update(1 / 60); // once a frame, the seconds since the last
+```
+
+**Gives back:** `update` moves the visitor and the camera, once a frame; `begin` sets off from where the camera is, on the wing unless told `false`; `arrive` sets them down in flight before a place, facing it, over what stands in between; `stand` puts them on their feet at a place, `y` at their eyes; `letGo` drops every key and finger, when the page turns under them; `touch`: the stick and the buttons, for a page that puts them among its own; `where` is the visitor, or the camera while nobody goes about. **Ends:** `dispose()`.
+
+## A visitor who walks, swims, climbs steps and flies
+
+`createPlayer` of `motion/visitor/player.js` ([A world](world.md)). First-person walking and flight over terrain, water and raised surfaces.
+
+```js
+import { createSpaces } from 'roamwright/motion/solids/spaces.js';
+import { createPlayer } from 'roamwright/motion/visitor/player.js';
+
+const spaces = createSpaces(
+    { id: 'meadow', bound: 500, waterLevel: -10 },
+    { deckCellSize: 24, colliderCellSize: 16, maxRadius: 1 },
+  ),
+  player = createPlayer(spaces);
+player.input.forward = 1;
+player.update(1 / 60);
+```
+
+**Made of:**
+
+- `motion/visitor/walker-drop.js`: What a walker's own height does when the ground drops away: a true fall, whatever its height, and legs that take it up.
+
+## The keys and the stick a visitor walks and flies by
+
+`createPad` of `motion/visitor/walk-keys.js` ([Parts](part.md)). What a visitor asks for by the keys they hold and the thumbs on the glass, as `createPlayer`'s `input` takes it: which way, how fast, up or down, a jump. W A S D or the arrows go, Shift hurries, Space or E rises, Q or C sinks.
+
+```js
+import { createSpaces } from 'roamwright/motion/solids/spaces.js';
+import { createPlayer } from 'roamwright/motion/visitor/player.js';
+import { askBy, createPad } from 'roamwright/motion/visitor/walk-keys.js';
+
+const { input, update } = createPlayer(createSpaces({ id: 'meadow', bound: 500 })),
+  keys = new Set(['KeyW', 'ShiftLeft']),
+  pad = createPad();
+askBy(input, keys, pad); // straight on, at a run
+update(1 / 60);
+```
+
+**Gives back:** The stick, -1 to 1 to the right (`x`) and downwards (`y`), the finger on it (`joyId`, -1 for none) and where that came down (`x0`, `y0`, pixels); the finger that looks about (`lookId`) and where it was last (`lx`, `ly`); `up`, the button that climbs (1) or sinks (-1); `lockFail`, whether the browser refused to hold the mouse; `mouseDown`, and where and when it was pressed (`downX`, `downY`, pixels, `downT`, milliseconds), since a short press that stays there is a click.
+
+## Public, without an example yet
+
+- `motion/visitor/ground-lookahead.js`: Guesses where somebody on foot will be in a moment, so that what lies there can be built before they come.
+- `motion/visitor/viewer-rest.js`: Whether a viewer has come to rest: stood within a small reach of one place for a while.

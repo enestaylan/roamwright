@@ -6,8 +6,10 @@
  * @module
  */
 
-// Rounded horizontal slices close at the crown and shift forward toward the chin.
-// Sculpt features in millimetres relative to eye level, then return metres.
+/**
+ * Rounded horizontal slices close at the crown and shift forward toward the chin.
+ * Sculpt features in millimetres relative to eye level, then return metres. The lids have four rows: `LID_ABOVE`, `LID_TOP`, `LID_LOW`, `LID_BELOW`.
+ */
 const HALF = 118, // from the middle up to the crown, and down to the underside of the chin
   CROWN = 45, // above this the slices close into the dome of the skull
   JAW = -85, // below this (the angle of the jaw) they close into the chin

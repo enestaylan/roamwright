@@ -25,7 +25,10 @@ const GROWN = { thick: null, long: null },
   ROOTS = { part: root, on: 'trunk.roots', ...GROWN },
   LIMBS = { part: bough, on: 'trunk.boughs', ...GROWN };
 
-/** @type {Object<string, { title: string, usual?: object, recipe: object, bars?: boolean }>} What is left of trees, and what grows beside them. */
+/**
+ * What is left of trees, and what grows beside them.
+ * @type {Object<string, { title: string, usual?: object, recipe: object, bars?: boolean }>}
+ */
 export const GROWTH = {
   stump: { title: 'Stump', usual: { roots: 5 }, recipe: { trunk: { part: bole }, footing: ROOTS } },
   snappedStump: {
