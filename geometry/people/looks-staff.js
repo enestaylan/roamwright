@@ -1,6 +1,6 @@
 /**
  * Those who keep a place of today going, as looks beside those of its visitors: a gardener, a sweeper in a bright vest, a guard, a cook and a server of a canteen, one behind the bar of a
- * café. Nobody else wears these: who does is told by the `look` of a post (`createPosts`, motion/towns/at-posts.js).
+ * café, an imam in the gown he leads the prayers in. Nobody else wears these: who does is told by the `look` of a post (`createPosts`, motion/towns/at-posts.js).
  *
  * ```js
  * const { looks } = todaysCrowd({ looks: STUDENT_LOOKS, characters: STAFF_LOOKS }); // or `characters` of `dressedPeople`
@@ -13,7 +13,8 @@
 import { shoes, wear } from './looks-today.js';
 
 const [INK, WHITE, DENIM, SLATE, MOSS, ORANGE, NAVY] = [0x1d1f24, 0xd9d8d2, 0x2f3d55, 0x3c434c, 0x4b5a3a, 0xc4561a, 0x1f2a3d],
-  VEST = { hem: 0.86, sleeve: 0, wide: 1.12, hips: 1.1, deep: 0.004 };
+  VEST = { hem: 0.86, sleeve: 0, wide: 1.12, hips: 1.1, deep: 0.004 },
+  GOWN = { hem: 0.16, flare: 1.4, cuffs: false, arms: 1.2 };
 
 const member = (name, more) => ({ name, does: [name], waist: 0.018, hairStyle: 'short', age: 0.5, ...more });
 
@@ -52,5 +53,10 @@ export const STAFF_LOOKS = Object.freeze([
     ...{ age: 0.14, beard: 'stubble' },
     wears: [shoes('sneaker', WHITE), wear('jeans', DENIM), wear('crew tee', INK)],
     has: [['cap', INK]],
+  }),
+  member('imam', {
+    ...{ age: 0.55, beard: 'short' },
+    wears: [shoes('oxford', INK), wear('trousers', INK), wear('buttoned shirt', WHITE), wear('robe', 0x23242a, GOWN)],
+    has: [['small turban', WHITE]],
   }),
 ]);

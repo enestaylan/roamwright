@@ -33,6 +33,7 @@ export const HOUSE_SEEN = 45;
  * @property {number} most How many are in it at most.
  * @property {[number, number]} middle The middle of the rooms they are in, `[x, z]` of the plan. @property {number} reach How far those go from there, metres.
  * @property {object[]} rows Who is in it (`peopleIndoors`).
+ * @property {string[]} [looks] What all of them wear, by the names of the crowd's looks. A house whose people are dressed in more ways than one is told once for each, by another `name`.
  * @property {object[]} [staff] Who works behind its counters: posts of `createPosts` whose `spots` are `[x, z]` of the plan, with one `yaw` for all of them, in the plan too, and the `storey` they are on (0).
  */
 
@@ -60,12 +61,12 @@ export const houseJobs = (houses, { seed = 7 } = {}) => ({
  */
 export function createHousePeople(houses, { workers = null, hour = 12, seed = 7, seen = HOUSE_SEEN } = {}) {
   const here = houseJobs(houses, { seed });
-  return houses.map(({ name, plan, most, middle: [x, z], reach }) => {
+  return houses.map(({ name, plan, most, middle: [x, z], reach, looks }) => {
     const { at, turn = 0 } = plan,
       [cos, sin] = [Math.cos(turn), Math.sin(turn)],
       read = Promise.resolve(workers).then(pool => (pool?.pooled() ? pool.run(JOB, name) : here[JOB](name)));
     return createLatePeople({
-      ...{ most, reach, hour, seen, middle: { x: at[0] + x * cos + z * sin, z: at[1] - x * sin + z * cos } },
+      ...{ most, reach, hour, seen, looks, middle: { x: at[0] + x * cos + z * sin, z: at[1] - x * sin + z * cos } },
       told: read.then(storeys => storeys.map(indoorsOf)),
     });
   });

@@ -19,7 +19,7 @@
  */
 import { sstep } from '../../math/numbers/scalar.js';
 import { nearestWord } from '../../runtime/kinds/nearest-word.js';
-import { keepPose, mixFrom } from '../bodies/kept-pose.js';
+import { keepPose, mixOnFeet } from '../bodies/kept-pose.js';
 import { restPose } from './pastimes.js';
 import { settlePose, standsBefore } from './settling-down.js';
 
@@ -150,5 +150,5 @@ export function ritePose(body, name, seconds, now) {
   hold(body, from, rest, now);
   const was = keepPose(body, 'rite');
   hold(body, to, rest, now);
-  mixFrom(was, body, sstep(0, 1, share));
+  mixOnFeet(was, body, sstep(0, 1, share));
 }

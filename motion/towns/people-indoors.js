@@ -17,6 +17,8 @@
  * const storeys = peopleIndoors(building, rows, { seed: 3 }).map(options => createPlacePeople(options));
  * ```
  *
+ * Where a row names `looks`, those of it are dressed so, a crowd of their own on that storey: the one before the rows in a gown, a women's gallery, nurses among visitors.
+ *
  * @level place
  * @need students in the rooms of a building, people in an office, a waiting room, a canteen
  * @need a hall whose people kneel, sit or stand on its floor: a mosque, a temple, a studio, a gymnasium
@@ -156,12 +158,12 @@ function dayOf(seated, passing) {
  * @param {{ storey?: number, room?: string, does?: string | Record<string, number>, stays?: import('./place-spots.js').Stay[], share?: number, many?: number, minutes?: number[], hours?: number | [number, number][], seats?: string[] }[]} rows Each a `room` by its name on a
  *   `storey` (0, the ground floor, unless told), what they do there, a word of `INDOORS` or its own weights, and what `share` of the seats is taken or how `many` people there are; `hours` when,
  *   as `shareAt` reads them; `seats` only on these things. With `stays` nobody is on the seats, but on these spots, in the building's own frame and `y` over the room's floor: those in what stands there are left out, and
- *   a stay keeps what it tells itself of its `rest`, `at`, `minutes`, `hours` and `rite`; `share` is of all of them then. A row that `does: 'pass'` tells how many go along the corridors.
+ *   a stay keeps what it tells itself of its `rest`, `at`, `minutes`, `hours` and `rite`; `share` is of all of them then. `looks` names what those of the row wear, one of these each, among the looks of the world's people (`dressedPeople`). A row that `does: 'pass'` tells how many go along the corridors.
  * @param {object} [o]
  * @param {number} [o.seed=0] The same seed gives the same people.
  * @param {typeof INDOORS} [o.doings=INDOORS]
  * @param {import('../../runtime/kinds/kinds.js').KindList} [o.kinds] The world's own list of things, where a page has more than one world.
- * @returns {object[]} For each storey with people what {@link indoorsOf} takes.
+ * @returns {object[]} What {@link indoorsOf} takes, for each storey with people, and there for each list of `looks`.
  * @throws {Error} Where a row names a room that is not there.
  */
 export function readIndoors(building, rows, { seed = 0, doings = INDOORS, kinds } = {}) {
@@ -174,9 +176,21 @@ export function readIndoors(building, rows, { seed = 0, doings = INDOORS, kinds 
     if (!floors.has(room.id)) for (const [id, floor] of buildCell(building, building.cells.find(({ id }) => id === room.cell)).floors) floors.set(id, floor); // prettier-ignore
     return floors.get(room.id);
   };
-  const storeys = [...new Set(rows.map(({ storey = 0 }) => storey))];
-  return storeys.map(storey => {
-    const here = rows.filter(row => (row.storey ?? 0) === storey),
+  const fits = new Map(),
+    fittingsOf = (room, within) => {
+      if (!fits.has(room.id)) fits.set(room.id, isFitted(building, room) ? fitRoom(building, room, within, { detail: 2, list: kinds }) : { seats: [], solids: [] });
+      return fits.get(room.id);
+    }; // prettier-ignore
+  // Those of a storey who are dressed out of one list are a crowd.
+  const crowds = new Map();
+  for (const row of rows) {
+    const { storey = 0, looks = [] } = row,
+      key = `${storey} ${looks.join()}`;
+    if (!crowds.has(key)) crowds.set(key, { storey, looks, here: [] });
+    crowds.get(key).here.push(row);
+  }
+  return [...crowds.values()].map(({ storey, looks, here }, nth) => {
+    const others = rows.filter(row => (row.storey ?? 0) === storey),
       rooms = building.rooms.filter(room => room.storey === storey),
       { y } = rooms[0],
       stairs = new Set(building.stairs.map(({ room }) => room)),
@@ -194,7 +208,7 @@ export function readIndoors(building, rows, { seed = 0, doings = INDOORS, kinds 
       if (row.room && !rooms.some(({ name }) => name === row.room))
         throw new Error(`peopleIndoors: storey ${storey} has no room "${row.room}"`);
     for (const room of rooms) {
-      const rests = here.some(({ room: name, stays: own }) => own && name === room.name),
+      const rests = others.some(({ room: name, stays: own }) => own && name === room.name),
         isPassage = !room.told.use && !room.told.hall && !stairs.has(room.id) && !rests; // (nobody goes through the midst of those who rest there)
       if (!isPassage && !told.has(room.name)) continue;
       const within = floorOf(room),
@@ -204,7 +218,7 @@ export function readIndoors(building, rows, { seed = 0, doings = INDOORS, kinds 
           .filter(({ a, b, kind, falls }) => kind === 'open' && !falls && (a === room.id || b === room.id))
           .map(({ from, to }) => middleOf([from, to])),
         lines = boxes.slice(0, isPassage ? 3 : 1).map((box, i) => waysOfBox(box, !isPassage, i ? [] : open)),
-        fitted = isFitted(building, room) ? fitRoom(building, room, within, { detail: 2, list: kinds }) : { seats: [], solids: [] };
+        fitted = fittingsOf(room, within);
       lines.forEach(({ line, width, taps }, i) => {
         ways.push({ line: line.map(([px, pz]) => put(px, pz)), width });
         // (a room of two boxes: its doors are reached from the larger, and the others from there)
@@ -281,8 +295,8 @@ export function readIndoors(building, rows, { seed = 0, doings = INDOORS, kinds 
     const found = sizes[0] + sizes[1] + sizes[2],
       together = found ? sizes.map(many => many / found) : PLACE_PEOPLE.together;
     return {
-      ...{ ways: joinWays(ways), doors, stays, blocks, seed: seed + storey, count: count + passing },
-      ...{ floor: building.y + y, walls },
+      ...{ ways: joinWays(ways), doors, stays, blocks, seed: seed + storey + (looks.length && 101 * nth), count: count + passing },
+      ...{ floor: building.y + y, walls, ...(looks.length && { looks }) },
       day: dayOf(seated, passing),
       manners: { ...PLACE_PEOPLE, together, settlers: count / Math.max(1, count + passing) },
       seen: 60,

@@ -43,9 +43,10 @@ export function ownNumber(nth, covers, random) {
  * @param {typeof import('./place-people.js').PLACE_PEOPLE} o.manners
  * @param {() => number} o.random
  * @param {object[]} [o.figures=[]] The figures to make them of, where a crowd has some already: `count` or more; else new ones.
+ * @param {string[]} [o.looks=[]] What they wear, by the names of the crowd's looks: one of these each, friends another where there are enough. A figure that has its `look` already keeps it.
  * @returns {{ figures: object[], parties: object[] }} `figures` for a crowd, friends one after another; `parties` who goes together.
  */
-export function partiesOf({ count, from, manners, random, figures = [] }) {
+export function partiesOf({ count, from, manners, random, figures = [], looks = [] }) {
   const parties = [],
     carriedBy = chance => {
       let left = chance;
@@ -65,6 +66,7 @@ export function partiesOf({ count, from, manners, random, figures = [] }) {
         ...{ kin: parties.length + 1, home: -1, out: 0, steady: false, bag: false },
       },
       n = made++;
+    if (looks.length && !figures[n]?.look) row.look = looks[(party.dress + party.members.length) % looks.length];
     figures[n] = Object.assign(figures[n] ?? {}, row); // prettier-ignore
     party.members.push({
       ...{ n, way: footWay(), gone: 0, slowed: 1, dodge: 0, habit: isPhoning ? 'phone' : 'walk' },
@@ -80,6 +82,7 @@ export function partiesOf({ count, from, manners, random, figures = [] }) {
       party = {
         ...{ size, members: [], settles: random() < manners.settlers, own: random(), pace: lerp(...manners.pace, (random() + random()) / 2) * (size > 1 ? 0.92 : 1) },
         ...{ state: 0, at: null, goal: null, until: 0, isIn: true, chats: false },
+        ...(looks.length && { dress: Math.floor(random() * looks.length) }),
       }; // prettier-ignore
     for (let i = 0; i < size; i++) join(party, first, covers);
     parties.push(party);

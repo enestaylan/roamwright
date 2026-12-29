@@ -25,13 +25,15 @@ const TOGETHER = 3; // so many next to one another are never clothed alike
  * @param {{ x: number, z: number }} o.middle The middle of the ground they are on. @param {number} o.reach And how far it goes from there, metres.
  * @param {number} [o.seen] Metres past that to which they are drawn.
  * @param {Promise<object[]>} o.told The options of `createPlacePeople`, one or a few: a building's storeys (`peopleIndoors`).
+ * @param {string[]} [o.looks=[]] What they wear, by the names of the crowd's looks: told here, for a crowd is dressed when it is made.
  * @param {number} [o.hour=12] The hour it begins at.
  * @returns {{ figures: object[], bodies: object[], middle: object, reach: number, seen?: number, ready: Promise<void>, told: () => object[], update: (dt: number, hour?: number) => void }} `ready` once they are there.
  */
-export function createLatePeople({ most, middle, reach, seen, told, hour: begins = 12 }) {
+export function createLatePeople({ most, middle, reach, seen, told, looks = [], hour: begins = 12 }) {
   const figures = Array.from({ length: most }, (_, i) => ({
       ...{ ax: middle.x, az: middle.z, ground: 0, onGround: false, yaw: 0, speed: 0, travel: 0, gaze: createGaze(), role: 'wait' },
       ...{ ph: i * 0.77, s: 1, kin: 1 + Math.floor(i / TOGETHER), home: -1, out: 0, steady: false },
+      ...(looks.length && { look: looks[i % looks.length] }),
     })),
     bodies = [];
   let places = [],

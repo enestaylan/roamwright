@@ -17,3 +17,13 @@ test('people whose place comes later are the figures their crowd has already', a
   assert.ok(about.length > 3 && about.every(({ ground }) => ground === 3));
   assert.equal(people.told().length, 2);
 });
+
+test('they are dressed as told from the first, for a crowd dresses its figures before their place is read', async () => {
+  const looks = ['nurse', 'doctor'],
+    people = createLatePeople({ most: 9, middle: { x: 10, z: 0 }, reach: 12, looks, told: Promise.resolve([PLACE]) }),
+    worn = people.figures.map(({ look }) => look);
+  assert.deepEqual([...new Set(worn)].sort(), ['doctor', 'nurse']);
+  await people.ready;
+  people.update(0.1, 12);
+  assert.deepEqual(people.figures.map(({ look }) => look), worn); // prettier-ignore
+});

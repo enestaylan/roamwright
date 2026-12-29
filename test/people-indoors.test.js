@@ -159,3 +159,27 @@ test('a hall whose people rest on its floor: they come round what stands there, 
   for (const { line } of storey.ways.filter(({ width }) => width >= 0.8))
     for (const point of line) assert.ok(inHouse(point)[1] > 9, `${inHouse(point)}`);
 });
+
+test('those of a row that names looks are a crowd of their own, dressed so, and nobody else is', () => {
+  const chapel = readBuilding({
+      ...{ name: 'Chapel', at: [0, 0], turn: 0, y: 0, outline: [[0, 0], [0, 17], [10, 17], [10, 0]] }, // prettier-ignore
+      storeys: [{ height: 4, rooms: { cut: 'z', at: [14], parts: [{ name: 'nave', doors: ['porch'] }, { name: 'porch', doors: [{ at: [5, 17], wide: 1.4 }] }] } }], // prettier-ignore
+    }),
+    [before, among, plain] = [
+      { room: 'nave', looks: ['priest'], stays: [{ spots: [{ x: 5, z: 1.5, yaw: 0 }], rest: 'stand' }] },
+      { room: 'nave', looks: ['suit', 'coat'], stays: inRows({ x: 5, z: 4, yaw: Math.PI, wide: 6, rows: 3, rest: 'sit' }) },
+      { does: 'pass', many: 4 },
+    ],
+    crowds = peopleIndoors(chapel, [before, among, plain], { seed: 6 }),
+    [priest, people, passing] = crowds.map(told => createPlacePeople({ ...told, hour: 11 }).figures);
+  assert.deepEqual(crowds.map(({ looks }) => looks), [['priest'], ['suit', 'coat'], undefined]); // prettier-ignore
+  assert.deepEqual(priest.map(({ look }) => look), ['priest']); // prettier-ignore
+  assert.equal(people.length, crowds[1].stays.flatMap(({ spots }) => spots).length);
+  assert.deepEqual([...new Set(people.map(({ look }) => look))].sort(), ['coat', 'suit']);
+  assert.ok(passing.length === 4 && passing.every(({ look }) => look === undefined));
+  // whoever only goes by keeps out of the rows of the other crowds too
+  for (const { line } of crowds[2].ways.filter(({ width }) => width >= 0.8)) for (const [, z] of line) assert.ok(z > 13.9, `${z}`);
+  // and a row without looks is read as it was before there were any
+  const [alone] = peopleIndoors(chapel, [plain], { seed: 6 });
+  assert.ok(alone.count === 4 && !('looks' in alone));
+});

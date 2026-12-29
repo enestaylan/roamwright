@@ -10,7 +10,7 @@ import { personToday } from './posed-people.js';
 const STEP = 1 / 12, // seconds
   MOVES = 6.5; // how long they are on the way to the next at most
 
-test('whoever keeps a rite goes from one way to the next without a jump, and never under the floor', () => {
+test('whoever keeps a rite goes from one way to the next without a jump, never under the floor and never off it', () => {
   const kinds = todaysBodies(),
     person = personToday(kinds, kinds.names?.[0] ?? 'tee');
   for (const [name, { rest, steps }] of Object.entries(RITES)) {
@@ -27,6 +27,7 @@ test('whoever keeps a rite goes from one way to the next without a jump, and nev
         if (was) most = Math.max(most, Math.abs(points[i] - was[i]));
       }
       assert.ok(low > -0.09, `${name} at ${s.toFixed(2)} s: ${low.toFixed(3)} m under the floor`);
+      assert.ok(low < 0.05, `${name} at ${s.toFixed(2)} s: ${low.toFixed(3)} m off the floor`);
       assert.ok(most / STEP < 8, `${name} at ${s.toFixed(2)} s: goes ${(most / STEP).toFixed(1)} m a second`);
       was = Float64Array.from(points);
     }
