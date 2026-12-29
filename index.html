@@ -118,7 +118,7 @@
         padding: 0;
         margin: 0;
         display: grid;
-        grid-template-columns: repeat(4, minmax(0, 1fr));
+        grid-template-columns: repeat(3, minmax(0, 1fr));
         gap: 1.15rem;
       }
       .cards li {
@@ -134,9 +134,6 @@
         display: block;
         flex: 1;
         text-decoration: none;
-      }
-      .cards .own {
-        padding: 0 0.85rem 0.85rem;
       }
       .cards img,
       .cards svg {
@@ -189,12 +186,11 @@
         margin: 0 0 0.4rem;
         font: 500 1.35rem / 1.2 Georgia, serif;
       }
-      .built p {
-        margin: 0;
-        color: var(--muted);
-        /* one line on every screen: about 31 letters' heights wide */
-        font-size: min(1rem, calc((100vw - 1.5rem) / 31.5));
-        white-space: nowrap;
+      .built .cards {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .built .cards img {
+        aspect-ratio: 16 / 9;
       }
       @media (max-width: 44rem) {
         body {
@@ -217,15 +213,20 @@
         .hero p {
           font-size: 0.88rem;
         }
-        .cards {
+        .cards,
+        .built .cards {
           grid-template-columns: repeat(2, minmax(0, 1fr));
           gap: 0.7rem;
         }
+        /* a last card with none beside it takes the row */
+        .cards li:last-child:nth-child(odd) {
+          grid-column: 1 / -1;
+        }
+        .cards li:last-child:nth-child(odd) img {
+          aspect-ratio: 16 / 9;
+        }
         .cards .card-body {
           padding: 0.55rem 0.65rem 0.7rem;
-        }
-        .cards .own {
-          padding: 0 0.65rem 0.7rem;
         }
         .cards h3 {
           font-size: 0.9rem;
@@ -273,7 +274,7 @@
         </a>
       </article>
 
-      <ul class="cards" aria-label="Worlds">
+      <ul class="cards" aria-label="Examples">
         <li>
           <a href="examples/istanbul-today/index.html">
             <img src="docs/istanbul-today.jpg" alt="A café street of old stone houses with balconies, the Galata Tower at its end" />
@@ -283,23 +284,6 @@
               <span class="state">Being built</span>
             </div>
           </a>
-        </li>
-        <li>
-          <a href="examples/bilkent/index.html">
-            <img
-              src="docs/bilkent.jpg"
-              alt="The main square of the campus: a statue on its granite base before a pool, copper maples on a terrace, pale faculties round it"
-            />
-            <div class="card-body">
-              <h3>Bilkent University, Ankara</h3>
-              <p>
-                The main campus as it stands, terrace by terrace: its square, stairs and fountains, and the first buildings open to whoever
-                walks in.
-              </p>
-              <span class="state">Being built</span>
-            </div>
-          </a>
-          <p class="own">Also at <a href="https://enestaylan.com/bilkent/">enestaylan.com/bilkent</a></p>
         </li>
         <li>
           <a href="examples/times-square/index.html">
@@ -343,8 +327,30 @@
       </p>
 
       <section class="built">
-        <h2>Built with Roamwright</h2>
-        <p><a href="https://enestaylan.com/malazan/">Malazan</a>, an explorable world based on <cite>Malazan Book of the Fallen</cite>.</p>
+        <h2>Whole worlds built with Roamwright</h2>
+        <ul class="cards" aria-label="Whole worlds">
+          <li>
+            <a href="https://enestaylan.com/bilkent/">
+              <img
+                src="docs/bilkent.jpg"
+                alt="The main square of the campus: the founder's statue on its granite base beside the pool, a round pale faculty behind, people under cedars"
+              />
+              <div class="card-body">
+                <h3>Bilkent University, Ankara</h3>
+                <p>The main campus as it stands, terrace by terrace, with its people; walk into its faculties by their own doors.</p>
+              </div>
+            </a>
+          </li>
+          <li>
+            <a href="https://enestaylan.com/malazan/">
+              <img src="docs/malazan.jpg" alt="A walled city of red roofs under grey mountains, a black rock floating over it" />
+              <div class="card-body">
+                <h3>Malazan</h3>
+                <p>Lands, cities, people and scenes of <cite>Malazan Book of the Fallen</cite>, made by a reader for readers.</p>
+              </div>
+            </a>
+          </li>
+        </ul>
       </section>
     </main>
   </body>
