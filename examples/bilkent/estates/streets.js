@@ -5,8 +5,10 @@
  */
 import { carPark } from 'roamwright/geometry/ground/car-park.js';
 import { roadMarks } from 'roamwright/geometry/ground/road-marks.js';
+import { roadHump } from 'roamwright/geometry/ground/road-symbols.js';
 import { smoothRoads } from 'roamwright/geometry/ground/smooth-roads.js';
 import { readMapLine } from 'roamwright/geometry/maps/map-features.js';
+import { nearestOnWays } from 'roamwright/geometry/towns/way-places.js';
 import { createHash } from 'roamwright/math/numbers/random.js';
 import { insidePolygon } from 'roamwright/math/plane/polygon.js';
 import { CITY_ROADS } from '../data/beyond.js';
@@ -187,6 +189,17 @@ function alongKerbs() {
 /** @returns {object[]} Where a car may stand in the estates: the middle of each place, the turn of a car in it and how likely it is taken, for `carsInBays`. */
 export const estateBays = () => [...rows.flatMap(({ bays }) => bays), ...alongKerbs()].filter(({ x, z }) => !isBuilt(x, z));
 
+// Humps: Atmaca's is a table in white and yellow, those of Bilkent Park rows of dashes.
+const HUMPS = { stripes: '190,-1415', dashes: '731,-1183 735,-1083' },
+  humps = () =>
+    Object.entries(HUMPS).flatMap(([form, places]) =>
+      readMapLine(places).flatMap(place => {
+        const { x, z, over, half } = nearestOnWays(STREETS, place, 8),
+          [from, to] = [-1, 1].map(side => [x + over[0] * (half - 0.35) * side, z + over[1] * (half - 0.35) * side]);
+        return roadHump({ from, to, form, deep: form === 'stripes' ? 4 : 1.8, colours: [0xe2dfd4, 0xe6bd52], wear: 0.5 });
+      }),
+    );
+
 const reach = ({ line, width }, more) => ({ line, width: width + more });
 
 /** @returns {object[]} The streets, their pavements, bays and marks, as areas of the ground: the later lie over the earlier. */
@@ -212,6 +225,7 @@ export function streetAreas() {
         wear: 0.5,
       })),
     ),
+    ...humps(),
     // where one street runs into another no line goes across its mouth
     ...STREETS.map(street => ({ ...laid(street.lay), ...reach(street, -0.75) })),
   ];
