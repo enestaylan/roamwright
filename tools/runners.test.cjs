@@ -720,7 +720,7 @@ test('ios-sim holds the shared turn through capture and backgrounding, then rele
   stub('lsof', '#!/bin/sh\nexit 1\n');
   stub(
     'python3',
-    `#!/bin/sh\n[ "$1" = "-" ] && exit 0\nprintf 'GET /?r=location/test&mute&q=medium \\nGET /app/main.js?x" 200\\n' | tee -a ${quote(log)}\n/bin/sleep 60\n`,
+    `#!/bin/sh\n[ "$1" = "-" ] && exit 0\nprintf 'GET /?r=location/test&mute&quality=medium \\nGET /app/main.js?x" 200\\n' | tee -a ${quote(log)}\n/bin/sleep 60\n`,
   );
   stub(
     'xcrun',
@@ -1271,7 +1271,7 @@ case "$1" in
   *ios-sim-tabs.py) echo "prune:$*" >>${quote(log)}; exec ${quote(realPython)} "$@" ;;
   *)
     while [ ! -e ${quote(trigger)} ]; do /bin/sleep 0.01; done
-    printf 'GET /?r=location/test&mute&q=medium \\nGET /app/main.js?x" 200\\n'
+    printf 'GET /?r=location/test&mute&quality=medium \\nGET /app/main.js?x" 200\\n'
     echo server-served-after-openurl >>${quote(log)}
     /bin/sleep 60
     ;;

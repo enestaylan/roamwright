@@ -288,3 +288,16 @@ test('a change whose programs fail is given up at once', async t => {
   assert.equal(quality.getName(), 'medium');
   assert.match(told.mock.calls[0].arguments[0], /the card is gone/);
 });
+
+test('the level an address names goes before one the world holds; without it the world holds its own', t => {
+  const own = Object.getOwnPropertyDescriptor(globalThis, 'location'),
+    openAt = search => {
+      Object.defineProperty(globalThis, 'location', { value: { pathname: '/w/', search }, configurable: true });
+      return world(t, { device: DESK, level: 'medium' }).quality;
+    };
+  t.after(() => (own ? Object.defineProperty(globalThis, 'location', own) : delete globalThis.location));
+  assert.equal(openAt('').getName(), 'medium');
+  assert.equal(openAt('?quality=low').getName(), 'low');
+  assert.equal(openAt('?quality=ultra').chosenQuality(), 'ultra');
+  assert.equal(openAt('?quality=auto').chosenQuality(), null);
+});
