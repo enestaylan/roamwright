@@ -4,12 +4,12 @@ import { aboutLandings, planLandings } from 'roamwright/geometry/towns/landing-p
 import { nearestOnRoads } from 'roamwright/geometry/towns/home-rows.js';
 import { strewBeside } from 'roamwright/geometry/towns/beside-line.js';
 import { heightAt, OUT_ON_THE_HORN, shoreAt } from './ground.js';
-import { AT_A_STAGE, HARBOUR, LANDED, ON_THE_STRAND, SEA_WALL, seed } from './place.js';
+import { AT_A_STAGE, HARBOUR, LANDED, ON_THE_STRAND, PORTERS, SEA_WALL, seed } from './place.js';
 
 /** Where each lies. */
 export const STAGES = planLandings({ stages: HARBOUR.stages, shoreAt, heightAt, out: OUT_ON_THE_HORN, isNorth: true });
 /** Who is on the quay, as rows for the world's people. */
-export const ON_THE_QUAY = aboutLandings(STAGES, { gates: SEA_WALL.gates, porter: 'porter', about: AT_A_STAGE });
+export const ON_THE_QUAY = aboutLandings(STAGES, { gates: SEA_WALL.gates, porter: PORTERS, about: AT_A_STAGE });
 /** The shore itself, trodden bare from the arsenal to the last gate: a way of the land. */
 export const QUAY = Object.freeze({
   line: shoreLine({ shoreAt, span: [-300, 240], away: 11, out: OUT_ON_THE_HORN, isNorth: true, every: 18 }),
@@ -21,7 +21,7 @@ const along = away => shoreLine({ shoreAt, span: [-300, 240], away, out: OUT_ON_
 /** The beach, from the water up to the harbour wall's foot: an area of the land. */
 export const BEACH = Object.freeze({
   name: 'the beach',
-  points: [...along(-3), ...along(19).reverse()],
+  points: [...along(-3), ...along(27).reverse()],
   soft: 4,
   dry: 0.7,
   stony: 0.75,
@@ -37,11 +37,12 @@ export const CAUSEWAYS = SEA_WALL.gates.map(gate => {
 });
 /** The paved way along the shore, before the wall and its gates. */
 export const QUAY_ROAD = Object.freeze({ line: along(12.4), width: 4.6, surface: 'fieldstones' });
-/** The water's edge. */
+/** Where the large stones lie that hold the shore, and from where what is landed is counted. */
 export const EDGE = along(0.6);
 
 // Nothing lies on a paved way, at the head of a stage or at anybody's feet.
 const isFree = ({ x, z }) =>
+    heightAt(x, z) > 0.35 &&
     nearestOnRoads([...CAUSEWAYS, QUAY_ROAD], x, z).away > 2.6 &&
     STAGES.every(stage => Math.hypot(stage.x - x, stage.z - z) > stage.wide / 2 + 2.5) &&
     ON_THE_QUAY.every(one => Math.hypot(one.x - x, one.z - z) > 1.7),

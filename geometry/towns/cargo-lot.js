@@ -26,12 +26,12 @@ import { uprightJoint } from './house-parts.js';
 
 /**
  * What a lot may be of: the thing by its name in `THINGS`, the ground one takes and how high it stands (metres), how far it may be turned, and how many
- * may lie on one another.
+ * may lie on one another; `words`, what it is told besides.
  */
 export const CARGO = Object.freeze({
   casks: { thing: 'barrel', each: [0.78, 0.78], high: 0.92, turned: 3, layers: 2 },
   kegs: { thing: 'keg', each: [0.52, 0.52], high: 0.62, turned: 3, layers: 3 },
-  crates: { thing: 'crate', each: [0.72, 0.62], high: 0.45, turned: 0.12, layers: 4 },
+  crates: { thing: 'crate', each: [0.72, 0.62], high: 0.45, turned: 0.12, layers: 4, words: { wood: 0x8a7054 } },
   sacks: { thing: 'lyingSack', each: [0.62, 0.92], high: 0.24, turned: 0.3, layers: 5 },
   jars: { thing: 'amphora', each: [0.42, 0.42], high: 0.76, turned: 3, layers: 1 },
   bales: { thing: 'bundle', each: [0.8, 0.8], high: 0.5, turned: 3, layers: 1 },
@@ -54,7 +54,7 @@ export const cargoLot = placedPart(
   },
   (into, own) => {
     if (!Object.hasOwn(CARGO, own.of)) throw new Error(`cargoLot: there is no "${own.of}": ${Object.keys(CARGO).join(', ')}`);
-    const { thing, each, high, turned, layers } = CARGO[own.of],
+    const { thing, each, high, turned, layers, words } = CARGO[own.of],
       { recipe, usual } = THINGS[thing],
       chance = mulberry32(own.seed * 17 + 3),
       under = groundUnder(into, own),
@@ -78,6 +78,7 @@ export const cargoLot = placedPart(
           top = Math.max(top, up + high);
           assembleFitted(into, recipe, {
             ...usual,
+            ...words,
             at: uprightJoint(own, [x + (chance() - 0.5) * stray, up, z + (chance() - 0.5) * stray], {}, (chance() - 0.5) * 2 * turned).at,
             bone: own.bone,
             seed: own.seed + layer * 101 + row * 13 + i,

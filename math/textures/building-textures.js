@@ -31,7 +31,7 @@ export function buildingTextureFills({ seed = 0, threads = 64 } = {}) {
   return {
     stone: { size: 512, make: surfaces.ashlar, cost: 3 },
     rubble: { size: 512, make: () => surfaces.rubble({ mortar: 112 }), cost: 4 },
-    'limed rubble': { size: 512, make: () => surfaces.rubble({ mortar: 176, joint: 0.0095, rim: 0.012 }), cost: 4 }, // laid in fresh white lime, full to the stones' faces
+    'limed rubble': { size: 512, make: () => surfaces.rubble({ big: 7, small: 13, mortar: 158, joint: 0.0065, rim: 0.012 }), cost: 4 }, // laid in fresh white lime, full to the stones' faces
     brick: { size: 256, make: () => surfaces.brick({ seed: 733 + seed, courses: 16, perCourse: 4 }), cost: 2 },
     plaster: { size: 256, make: () => surfaces.plaster({ courseDepth: 0, trowelled: true }) }, // laid on by hand: no courses show through it
     wood: { size: 256, make: surfaces.planks },

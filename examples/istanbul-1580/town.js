@@ -63,8 +63,8 @@ export const TOWER_1580 = Object.freeze({
   stairFrom: Math.PI / 2 - TOWER.stair.from + 0.5,
 });
 
-// A house's words: two of three have timber floors over stone, the others are the stone houses of the Genoese.
-function houseOf(chance, isNear) {
+// A house's words, the colours of its door and frames from a chance of their own: two of three have timber floors over stone, the others are the stone houses of the Genoese.
+function houseOf(chance, isNear, dye) {
   const isStone = chance() < 0.34,
     plaster = chance() < 0.25,
     ground = {
@@ -73,8 +73,8 @@ function houseOf(chance, isNear) {
       lit: 0.5,
       bare: true,
       courses: pickR(chance, COURSES),
-      leaf: pickR(chance, DOORS),
-      wood: pickR(chance, TIMBER),
+      leaf: pickR(dye, DOORS),
+      wood: pickR(dye, TIMBER),
     },
     roof = { roof: pickR(chance, TILES), patched: chance() * 0.14, moss: 0.25 + chance() * 0.6 };
   if (isStone)
@@ -228,7 +228,7 @@ export function raiseTown(world) {
     solids.push({ x, z, halfWide: wide / 2, halfDeep: deep / 2, turn: yaw });
   }
 
-  const chance = mulberry32(seed);
+  const [chance, dye] = [mulberry32(seed), mulberry32(seed + 3)];
   for (const { x, z, wide, deep, turn } of PLOTS) {
     const isNear = fromTower(x, z) < NEAR,
       front = ground(x + (Math.sin(turn) * deep) / 2, z + (Math.cos(turn) * deep) / 2),
@@ -239,7 +239,7 @@ export function raiseTown(world) {
       deep,
       seed: Math.floor(chance() * 1e6),
       detail: isNear ? 0 : 1,
-      ...houseOf(chance, isNear),
+      ...houseOf(chance, isNear, dye),
     });
     stand(house);
     if (house.flue) flues.push(house.flue.at.elements.slice(12, 15));

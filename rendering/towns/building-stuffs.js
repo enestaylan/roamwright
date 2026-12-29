@@ -54,6 +54,7 @@ export const STUFF_LOOKS = Object.freeze({
  * @param {Record<string, object>} [options.looks] Over {@link STUFF_LOOKS}, by the stuff's name: `{ rubble: { scale: 0.22 } }` for larger stones,
  *   `{ rubble: { tex: 'limed rubble' } }` for walls whose joints are full of pale lime (the tiles: `buildingTextureFills`).
  * @param {string} [options.dust='vec3(0.5, 0.47, 0.42)'] The dust of its streets on the feet of its walls, linear, as GLSL.
+ * @param {number} [options.lamplight=0xffffff] What colours the light of all windows, sRGB hex: white leaves it, amber for a town that burns oil and tallow.
  * @param {object | null} [options.wind=null] The world's wind (`createWind`): its cloth then moves.
  * @param {object} [options.surface] More for `createSurfaceMaterialFactory`: a world's own cloud shadows, lamps ...
  * @param {{ pooled: () => boolean, run: Function } | null} [options.workers=null] A pool that knows the job `'building texture'` (`createWorldWorkers`).
@@ -68,6 +69,7 @@ export function createBuildingStuffs({
   age = 0.5,
   looks = {},
   dust = 'vec3(0.5, 0.47, 0.42)',
+  lamplight = 0xffffff,
   wind = null,
   surface = {},
   workers = null,
@@ -79,7 +81,7 @@ export function createBuildingStuffs({
       ...defaultSurfaceUniforms(),
       uSky: { value: new THREE.Color(...CLEAR_SKY) },
       uLitShare: { value: 1 },
-      uLampTint: { value: new THREE.Color(0xffffff) },
+      uLampTint: { value: new THREE.Color(lamplight) },
       ...surface.uniforms,
     },
     definitions = buildingTextureFills({ seed }),

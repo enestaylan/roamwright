@@ -38,8 +38,22 @@ export const outsideWall = (x, z) => (insidePolygon(TOWN, x, z) ? -1 : 1) * from
 export const isInTown = (x, z) => outsideWall(x, z) < -4 && hill.shoreAt(x, z) > 19;
 /** The hill as it is without the ditch, and the lands about it. @type {(x: number, z: number) => number} */
 export const landAt = hill.heightAt;
-/** Metres from the water's edge, less than 0 in it. @type {(x: number, z: number) => number} */
-export const shoreAt = hill.shoreAt;
+// Where a pier of today runs out, the old shore went straight on: from the west to the east of it, and how far it reaches.
+const PIER = { line: [[190, 436], [238, 411]], to: 560 }; // prettier-ignore
+
+/**
+ * How far a point is from the water's edge.
+ *
+ * @param {number} x Metres to the east.
+ * @param {number} z Metres to the south.
+ * @returns {number} Metres, less than 0 in the water.
+ */
+export function shoreAt(x, z) {
+  const shore = hill.shoreAt(x, z),
+    [[west, from], [east, to]] = PIER.line;
+  if (x < west || x > east || z > PIER.to) return shore;
+  return Math.min(shore, lerp(from, to, (x - west) / (east - west)) - z);
+}
 
 /**
  * A place out on the Golden Horn.
@@ -60,7 +74,7 @@ export function heightAt(x, z) {
   const { from, wide, deep } = DITCH,
     height = hill.heightAt(x, z) - 6 * sstep(424, 434, z) * (1 - sstep(520, 560, z)) * sstep(150, 186, x) * (1 - sstep(250, 270, x)); // the pier of today was not there
   if (height < 1.6) {
-    const shore = hill.shoreAt(x, z); // a beach where the quays of today are
+    const shore = shoreAt(x, z); // a beach where the quays of today are
     return shore > BEACH.in ? height : lerp(BEACH.deep, 1.5, sstep(BEACH.out, BEACH.in, shore));
   }
   const out = fromWall(x, z) - WALL.thick / 2;

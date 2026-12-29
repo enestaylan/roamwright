@@ -81,7 +81,7 @@ export function standLandings(landings, siteAt, { seed = 0, ...words } = {}) {
  * @param {Landing[]} landings
  * @param {object} options
  * @param {number[][]} options.gates `[x, z]` of the ways into the town.
- * @param {string} [options.porter] The look of those who carry; the crowd's own unless given.
+ * @param {string | string[]} [options.porter] The look of those who carry, or several in turn; the crowd's own unless given.
  * @param {{ aside: number, ahead: number, faces: number, look?: string, does?: string }[]} [options.about=[]] The others, from the middle of a shore end:
  *   metres to its right and out along it, and which way they face, radians from the way it runs.
  * @param {number} [options.kept=0.67] The share of those that each stage has, in turn.
@@ -94,10 +94,11 @@ export function aboutLandings(landings, { gates, porter, about = [], kept = 0.67
       away = ([gx, gz]) => Math.hypot(gx - x, gz - z),
       gate = gates.reduce((best, one) => (away(one) < away(best) ? one : best)),
       [out, back] = [beside(0.6, -1.2), beside(-1.2, -2.6)],
-      look = porter && { look: porter };
+      looks = [porter ?? []].flat(),
+      lookOf = nth => looks.length && { look: looks[nth % looks.length] };
     return [
-      { x: out[0], z: out[1], ...look, walk: [gate] },
-      { x: gate[0] + 1, z: gate[1] + 1, ...look, walk: [back] },
+      { x: out[0], z: out[1], ...lookOf(i * 2), walk: [gate] },
+      { x: gate[0] + 1, z: gate[1] + 1, ...lookOf(i * 2 + 1), walk: [back] },
       ...about
         .filter((_, k) => ((i + k) * 0.381966) % 1 < kept)
         .map(({ aside, ahead, faces, ...own }) => {

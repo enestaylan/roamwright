@@ -68,7 +68,7 @@ export const ANY_WORLD = `modelMatrix
 `;
 
 /**
- * Lets a lit material's shader take the lamps' light by night.
+ * Lets a lit material's shader take the lamps' light by night. One that takes such light already is left as it is.
  *
  * @param {object} shader The shader being built, as `onBeforeCompile` is given it.
  * @param {{ uNight: object, uLampMap: object, uLampRect: object, uLampColour: object, uLampRise?: object, uGlowColours?: object, uSpill?: object, uScreenLight?: object, uScreenLightRect?: object, uScreenLightGrid?: object }} uniforms The town's own (`cityUniforms`,
@@ -93,6 +93,7 @@ export function standUnderLamps(
   },
   world = 'modelMatrix',
 ) {
+  if (/\buLampMap\b/.test(shader.fragmentShader)) return; // it reads the lamps of a town already (city-material.js), or is told twice
   const amongShops = !!uGlowColours && !uLampRise,
     more = [uLampRise && ' uniform vec2 uLampRise;', amongShops && ` uniform mat3 uGlowColours;\n${lampSpillRead}`]
       .filter(Boolean)

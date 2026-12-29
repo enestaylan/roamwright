@@ -72,7 +72,7 @@ const world = await createWorld({
       BEACH,
     ],
   },
-  stuffs: { age: 0.3, looks: { rubble: { tex: 'limed rubble', scale: 0.72 } } }, // stones that a man can lift, in the pale lime of the Genoese
+  stuffs: { age: 0.3, lamplight: 0xffcb8a, looks: { rubble: { tex: 'limed rubble', scale: 0.72 } } }, // stones that a man can lift, in the pale lime of the Genoese
   map: drawMap,
   context: { far: 7000 },
   trees: { count: 1300, kinds: ['cypress', 'olive', 'fruitTree'], clearAt: openForTrees },

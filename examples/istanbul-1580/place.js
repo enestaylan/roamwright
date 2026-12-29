@@ -89,8 +89,8 @@ export const ABOUT = Object.freeze([
   ['clothesline', 26, 8, 0.4], ['well', -4, 21, 0], ['trough', -15, -52, 0.4], ['handledCrate', 13.2, 16.6, 0.5], ['rubble', 32, 3, 0], ['brokenWall', 30, 8, 0.9],
 ]); // prettier-ignore
 
-/** The lanterns that hang at the doors: at how many of a hundred houses, and how high. A street had no other light. */
-export const LANTERN = Object.freeze({ share: 0.4, up: 2.0, out: 0.4 });
+/** The lanterns that hang at the doors: at what share of the houses, and how high. A street had no other light. */
+export const LANTERN = Object.freeze({ share: 0.6, up: 2.0, out: 0.4 });
 /** Their light: how strong, how far it goes, and its colour, of oil behind oiled paper. */
 export const LANTERN_LIGHT = Object.freeze({ light: 3.4, reach: 8.5, color: 0xffa84f, halo: 2.2 });
 /** The sky at the sea's edge as the sun sinks: rose and gold toward it, blue overhead, so that a lane still has light after sunset. Linear RGB. */
@@ -102,7 +102,7 @@ export const EVENING = Object.freeze({
 });
 
 /** What people keep before their houses, a bench oftener than the rest. */
-export const BEFORE_DOORS = Object.freeze(['bench', 'bench', 'jars', 'jars', 'barrel', 'basket', 'basket', 'openSack', 'crate', 'bucket', 'stool', 'amphora', 'logBasket', 'handledCrate']); // prettier-ignore
+export const BEFORE_DOORS = Object.freeze(['bench', 'bench', 'jars', 'jars', 'barrel', 'basket', 'basket', 'openSack', { thing: 'crate', words: { wood: 0x8a7054 } }, 'bucket', 'stool', 'amphora', 'logBasket', 'handledCrate']); // prettier-ignore
 
 // When the crier calls to the mosque: at noon, in the afternoon and at sunset; people stand before it from a little earlier until it has filled.
 const CALLED = [[11.4, 0], [11.9, 1], [12.7, 0.2], [13.6, 0], [15.2, 0], [15.7, 1], [16.4, 0], [18, 0], [18.4, 1], [19, 0]], // prettier-ignore
@@ -488,6 +488,8 @@ export const OLD_CITY = Object.freeze({
   ],
 });
 
+/** Who carries between the landing stages and the gates. */
+export const PORTERS = Object.freeze(['porter', 'young porter', 'porter of the harbour']);
 /** Who stands about each landing stage: metres to its right and out along it, which way they look from it, who they are and what they do. */
 export const AT_A_STAGE = Object.freeze([
   { aside: -0.3, ahead: -1.6, faces: 0.4, look: 'greek of the harbour', does: 'wait' },
