@@ -495,17 +495,20 @@ const loggia = roundLoggia(
 /** What stands outside it: the round loggia with a balcony in its midst and a roof on tall thin columns, its three rings of steps, the steps of the east door. */
 export const around = {
   ...loggia,
-  aprons: [
-    ...loggia.aprons,
+  // the landing of the east door, which stands free of the lawn
+  decks: [
     {
       outline: [
-        [46.6, 19.4],
-        [48.2, 19.4],
-        [48.2, 22.6],
-        [46.6, 22.6],
+        [46.6, 19.6],
+        [48.2, 19.6],
+        [48.2, 22.4],
+        [46.6, 22.4],
       ],
-      y: 0,
-      ...PAVED,
+      ...{ y: 0, thick: 1.9, surface: 'concrete', colour: 0x9f9a90, rail: { colour: GREEN, high: 1 } },
+      open: [
+        [46.6, 21],
+        [48.2, 21],
+      ],
     },
   ],
   flights: [

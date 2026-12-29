@@ -250,7 +250,7 @@ export const GATHERING_USES = {
   cafe: [
     { thing: 'cakeCounter', against: 'back', along: 0.3, off: 1.1 },
     { thing: 'coffeeCounter', against: 'back', along: 0.65, off: 1.1 },
-    { thing: 'menuBoard', against: 'back', along: 0.5, off: 0, up: 1.9 },
+    { thing: 'menuBoard', against: 'back', anyway: true, along: 0.5, off: 0, up: 1.9 },
     {
       thing: 'footTable',
       along: [0.5, 0.75],

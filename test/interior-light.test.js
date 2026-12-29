@@ -285,7 +285,7 @@ test('bakeInteriorLight and finishRoom produce bit-identical baked light buffers
     .map(c => [hashBytes(c.geometry.getAttribute('aInteriorSky').array), hashBytes(c.geometry.getAttribute('aInteriorLamp').array)]);
   assert.deepEqual(roomHashes, [
     ['0f3f064df3f9bea9', 'e9a62f69a40a630d'],
-    ['1c7f8cbe7c2e9e94', '753197f5fcd385d2'],
+    ['ece3bd4e6b659222', 'e5ba162eede04f7f'], // the wood: points on the face of a box that shades are lit like their neighbours
     ['5def4f14800d3689', '8da38587810a330d'],
     ['cb1465b931203000', '63b3f94c29e238bb'],
     ['b6cfc4334f173a69', 'b0b1c79a2187a651'], // the metal: the candlestick, the lamp and its chain

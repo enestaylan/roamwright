@@ -31,7 +31,7 @@ import { furnishingSteps } from '../rooms/room-uses.js';
 import { tieredHall } from '../rooms/tiered-hall.js';
 import { columnsOf } from './building-solids.js';
 import { DOOR_STUFFS } from './hung-ways.js';
-import { boxRound, dressRoom, DRESSINGS } from './room-dressing.js';
+import { boxRound, dressRoom, DRESSINGS, stretchesOf } from './room-dressing.js';
 import { boxesOfRoom } from './room-boxes.js';
 
 const FRESH = 0.02, // metres a prism may rise over what is found and still be one with it
@@ -43,6 +43,7 @@ const FRESH = 0.02, // metres a prism may rise over what is found and still be o
   STRIDE = 1.4, // metres before a door that stay free, as wide as the door, for who comes through it
   DESK = { ahead: 0.45, low: 0.6, high: 1, near: 0.15 }, // metres before a seat its table is looked for, and between which heights
   BEFORE = 0.6, // metres kept free before a thing that stands where the plan has it
+  HAND = 0.1, // metres before and behind a wall that are its opening's
   LEAST = 1.2; // metres: in less nothing is furnished
 
 const flames = createRoomFlames(),
@@ -140,6 +141,24 @@ function takenIn({ doors }, room, { x, z, yaw }, list) {
       [u0, u1, v0, v1] = [Math.min(...us), Math.max(...us), Math.min(...vs), Math.max(...vs)];
     return { x: (u0 + u1) / 2, z: (v0 + v1) / 2, hx: (u1 - u0) / 2, hz: (v1 - v0) / 2 };
   });
+}
+
+// Where nothing hangs on a room's walls, for they are glass there, or open: boxes of the frame it is furnished in, with their heights over its floor.
+function openingsOf(building, room, { x, z, yaw }) {
+  const [cos, sin] = [Math.cos(yaw), Math.sin(yaw)];
+  return stretchesOf(building, room).flatMap(({ wall, frame, offset, u0, u1, holes, isSolid }) =>
+    (isSolid ? holes : [{ u0, u1, v0: room.y, v1: room.y + wall.height }]).map(hole => {
+      const ends = [hole.u0, hole.u1].flatMap(u =>
+          [-HAND, HAND].map(out => {
+            const [px, pz] = [0, 1].map(k => frame[k ? 'z' : 'x'] + frame[k ? 'az' : 'ax'] * u + frame[k ? 'nz' : 'nx'] * (offset + out));
+            return [(px - x) * cos - (pz - z) * sin, (px - x) * sin + (pz - z) * cos];
+          }),
+        ),
+        [us, vs] = [ends.map(([u]) => u), ends.map(([, v]) => v)],
+        [a, b, c, d] = [Math.min(...us), Math.max(...us), Math.min(...vs), Math.max(...vs)];
+      return { x: (a + b) / 2, z: (c + d) / 2, hx: (b - a) / 2, hz: (d - c) / 2, y0: hole.v0 - room.y, y1: hole.v1 - room.y };
+    }),
+  );
 }
 
 // The rules a room is dressed by: its own, or its house's, a list or the name of one.
@@ -289,6 +308,7 @@ export function* fittingSteps(building, room, within, { list, detail = 0 } = {})
           deep,
           doors,
           taken: takenIn(building, room, box, list),
+          openings: openingsOf(building, room, box),
           style,
           list,
           seed: room.id * 37 + 1 + i,

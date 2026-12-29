@@ -39,6 +39,7 @@ import { WORKPLACES } from './workplace-uses.js';
  * @property {{ many: number, of: Array<[string, object?]> }} [left] What people have left on its top, by chance: `many` on one table in the mean, 0 to 4, each one `of` these things with what it alone is told. No two tables have the same.
  * @property {{ many: number, of: Array<[string, object?]> }} [down] What people have put down on the floor by its seats, or by the thing itself where it has none: bags, a ball. `many` by one of them in the mean, 0 to 1 for each seat.
  * @property {number} [askew=0] How its seats were left, 0 to 1: at 0 as if set out this morning, at 1 each turned and pushed back by its own chance; of a thing without seats, how it was left itself.
+ * @property {boolean} [anyway] Of what hangs on a wall: where there is no wall between its windows it hangs before one, as the board of a class does, and is not left out.
  * @property {boolean} [flat] It lies on the floor, under what stands there.
  * @property {number[]} [rows] As many of them, `[across, down]`, in rows over the middle of the room, all turned the same way; those that find no room are left out.
  * @property {number} [aisle=0.7] Metres from one row to the next; `beside`, metres between two side by side.
@@ -238,6 +239,8 @@ function* leftOn(top, { many, of }, chance) {
  * @param {number} [options.seed=1]
  * @param {import('../../runtime/kinds/kinds.js').KindList} [options.list] The world's own list of kinds.
  * @param {{ x: number, z: number, hx: number, hz: number }[]} [options.taken] What else is to be left free, as a stair: its middle in the room's frame and its half sizes.
+ * @param {{ x: number, z: number, hx: number, hz: number, y0: number, y1: number }[]} [options.openings] Where its walls are none: windows, glass, what is open; boxes a hand deep in the
+ *   room's frame, between heights over its floor. What hangs on a wall (`against` with `up`) keeps clear of them, further along the wall, or is left out.
  * @returns {{ placed: Array<{ thing: string, x: number, z: number, yaw: number, joints: object }>, flames: number[][] }} What stands where,
  *   and where in the world a flame burns, `[x, y, z]`, for the page's lamps.
  */
@@ -258,13 +261,14 @@ export function furnishRoom(room, use, options) {
  * @returns {Generator<void, { placed: object[], flames: number[][] }>} At its end what `furnishRoom` returns.
  */
 export function* furnishingSteps(room, use, options) {
-  const { wide, deep, x = 0, y = 0, z = 0, doors = [], taken: kept = [], style = {}, seed = 1, list } = options;
+  const { wide, deep, x = 0, y = 0, z = 0, doors = [], taken: kept = [], openings = [], style = {}, seed = 1, list } = options;
   const rows = typeof use === 'string' ? ROOM_USES[use] : use;
   if (!rows) throw new Error(`There is no use "${use}". There are ${Object.keys(ROOM_USES).join(', ')}.`);
   const taken = [
       ...doors.map(([doorX, doorZ]) => ({ x: doorX - x, z: doorZ - z, hx: CLEAR, hz: CLEAR })),
       ...kept.map(each => ({ ...each, x: each.x - x, z: each.z - z })),
     ],
+    holes = openings.map(each => ({ ...each, x: each.x - x, z: each.z - z })),
     placed = [],
     sizeOf = (thing, told) => roomOf(kindOf('thing', thing, { builtIn: THINGS, list }), { ...styled(thing, style, list), ...told }),
     within = ({ x: u, z: v, hx, hz }) => Math.abs(u) + hx <= wide / 2 + 0.001 && Math.abs(v) + hz <= deep / 2 + 0.001,
@@ -285,7 +289,11 @@ export function* furnishingSteps(room, use, options) {
       seats = seat ? seatsAt(size, seat, row) : [],
       isNext = row.next !== undefined,
       wished = spots ?? (isNext ? (last ? [inLine(last, size, row.next)] : []) : placeIn(row, size, wide, deep)),
-      at = wished.find(place => {
+      hangs = row.against && row.up !== undefined,
+      isBare = place =>
+        !holes.some(({ y0, y1, ...hole }) => y0 < row.up + size.high && y1 > row.up && meet(footprint({ ...place, ...size }), hole)),
+      bare = hangs && holes.length ? wished.filter(isBare) : wished,
+      at = (row.anyway && bare !== wished ? [...bare, ...wished] : bare).find(place => {
         const areas = [footprint({ ...place, ...size }), ...seats.map(each => footprint({ ...beside(place, each), ...seat }))];
         if (row.flat) return within(areas[0]);
         if (!free(areas, isNext ? last.area : null)) return false;

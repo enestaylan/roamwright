@@ -195,3 +195,22 @@ test('a table keeps what was left on it and chairs stand as people got up from t
   ).placed;
   assert.ok(turns(set).every(turn => Math.abs(turn) < 1e-9 || Math.abs(Math.abs(turn) - Math.PI / 2) < 1e-9));
 });
+
+test('what hangs on a wall keeps clear of its windows, or is left out', () => {
+  const picture = { thing: 'framedPicture', against: 'back', along: 0.5, off: 0, up: 1.2, told: { wide: 0.8, high: 0.6 } },
+    use = [picture, { ...picture, flat: true }, { thing: 'chest', against: 'back', along: 0.5 }],
+    window = { x: 0, z: -2.5, hx: 1, hz: 0.1, y0: 0.9, y1: 2.2 },
+    placedWith = openings => furnishRoom(startRoom('hung', { x: 0, z: 0 }), use, { wide: 6, deep: 5, openings }).placed;
+  const beside = placedWith([window]);
+  assert.deepEqual(beside.map(({ thing }) => thing), ['framedPicture', 'framedPicture', 'chest']); // prettier-ignore
+  for (const { x } of beside.slice(0, 2)) assert.ok(Math.abs(x) >= 1.4, `${x} is beside the window`);
+  assert.ok(Math.abs(beside[2].x) < 1.4, 'a chest stands under it');
+  assert.ok(Math.abs(placedWith([{ ...window, y0: 2, y1: 3 }])[0].x) < 0.1, 'a picture hangs under a high one');
+  assert.deepEqual(placedWith([{ ...window, hx: 3 }]).map(({ thing }) => thing), ['chest']); // prettier-ignore
+  const [board] = furnishRoom(startRoom('class', { x: 0, z: 0 }), [{ ...picture, anyway: true }], {
+    wide: 6,
+    deep: 5,
+    openings: [{ ...window, hx: 3 }],
+  }).placed;
+  assert.ok(Math.abs(board.x) < 0.1, 'what a room cannot do without hangs before them');
+});
