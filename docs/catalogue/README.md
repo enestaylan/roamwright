@@ -824,6 +824,7 @@ What a whole is put together from: a hand, a garment, a wall, a floor, a wheel. 
 - [a horse's tail, a tassel or a plume of hair that hangs from something](geometry-props-s-z.md#a-horses-tail-a-tassel-or-a-plume-of-hair-that-hangs-from-something): `tassel`
 - [a house among others of which only the entrance hall is worth walking into](geometry-premises.md#a-house-among-others-of-which-only-the-entrance-hall-is-worth-walking-into): `hallOnlyPlan`
 - [a house number, steps to a raised door, struts under an eave, a rain pipe, loose cables or an aerial on a house of flats](geometry-towns-g-l.md#a-house-number-steps-to-a-raised-door-struts-under-an-eave-a-rain-pipe-loose-cables-or-an-aerial-on-a-house-of-flats): `stepFloors`
+- [a house on uneven ground whose door is neither buried nor in the air](geometry-premises.md#a-house-on-uneven-ground-whose-door-is-neither-buried-nor-in-the-air): `outerWalls`
 - [a house or a tower sunk and leaning, after it was built upright](geometry-land-s-z.md#a-house-or-a-tower-sunk-and-leaning-after-it-was-built-upright): `settleBuilder`
 - [a house raised while somebody walks by, with no frame lost to it](rendering-loading.md#a-house-raised-while-somebody-walks-by-with-no-frame-lost-to-it): `createPreShow`
 - [a house struck by a siege engine, a mine or a spell](geometry-towns-a-f.md#a-house-struck-by-a-siege-engine-a-mine-or-a-spell): `breachedWall`
@@ -2755,7 +2756,7 @@ What stands round the world on the screen: its keys, its search, its panels.
 - [geometry/people, g-l](geometry-people-g-l.md): 33 components, 38 other modules
 - [geometry/people, m-r](geometry-people-m-r.md): 12 components, 10 other modules
 - [geometry/plants](geometry-plants.md): 53 components, 11 other modules
-- [geometry/premises](geometry-premises.md): 54 components, 10 other modules
+- [geometry/premises](geometry-premises.md): 55 components, 10 other modules
 - [geometry/props, a-f](geometry-props-a-f.md): 83 components, 4 other modules
 - [geometry/props, s-z](geometry-props-s-z.md): 85 components, 49 other modules
 - [geometry/props, g-l](geometry-props-g-l.md): 46 components, 0 other modules

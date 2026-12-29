@@ -8,13 +8,13 @@ import { layCountry } from 'roamwright/geometry/ground/laid-country.js';
 import { plans } from './buildings.js';
 import { askedOfWays, campusGround } from './ground.js';
 import { bareLand, gradeCampus } from './levels.js';
-import { groundSpots } from './lojmans/houses.js';
+import { groundSpots } from 'roamwright/geometry/premises/house-ground.js';
 import { staffHouses, workKerbs } from './outskirts.js';
 import { workBays } from './roads.js';
 
 function groundAtHouses() {
   const { heightAt } = layCountry(campusGround(plans));
-  return staffHouses(bareLand).map(({ place }) => groundSpots(place).map(([x, z]) => [heightAt(x, z)]));
+  return staffHouses(bareLand).map(({ place }) => groundSpots(place.walls, place.door).map(([x, z]) => [heightAt(x, z)]));
 }
 
 /** Each by its name: what is written. In this order, for the later ones read the ones before. */

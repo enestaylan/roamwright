@@ -1250,6 +1250,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 `stepFloors` of `geometry/towns/house-fittings.js`: [its smallest example](geometry-towns-g-l.md#a-house-number-steps-to-a-raised-door-struts-under-an-eave-a-rain-pipe-loose-cables-or-an-aerial-on-a-house-of-flats).
 
+## A house on uneven ground whose door is neither buried nor in the air
+
+`outerWalls` of `geometry/premises/house-ground.js`: [its smallest example](geometry-premises.md#a-house-on-uneven-ground-whose-door-is-neither-buried-nor-in-the-air).
+
 ## A house or a tower sunk and leaning, after it was built upright
 
 `settleBuilder` of `geometry/land/subsidence.js`: [its smallest example](geometry-land-s-z.md#a-house-or-a-tower-sunk-and-leaning-after-it-was-built-upright).

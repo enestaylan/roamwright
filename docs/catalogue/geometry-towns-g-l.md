@@ -199,7 +199,7 @@ stepFloors(steps); // the prisms one stands on, for `heightOnFloors`
 buildFitting(faces, { ...wall, kind: 'rainPipe', y: 0.2, x: 6, high: 8, reach: 0.7 });
 ```
 
-**Gives back:** Prisms, the landing first, then each step. **Shown by:** [bilkent/bodies.js](../../examples/bilkent/bodies.js), [bilkent/lojmans/houses.js](../../examples/bilkent/lojmans/houses.js).
+**Gives back:** Prisms, the landing first, then each step. **Shown by:** [bilkent/bodies.js](../../examples/bilkent/bodies.js).
 
 ## A house of long ago from a line of data
 

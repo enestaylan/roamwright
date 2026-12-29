@@ -190,6 +190,24 @@ const plan = hallOnlyPlan({
 
 **Gives back:** A plan, as `readBuilding` takes it. **Shown by:** [bilkent/buildings/ab.js](../../examples/bilkent/buildings/ab.js), [bilkent/buildings/nanotam.js](../../examples/bilkent/buildings/nanotam.js).
 
+## A house on uneven ground whose door is neither buried nor in the air
+
+`outerWalls` of `geometry/premises/house-ground.js` ([Parts](part.md)). How a closed house stands on ground that is laid later: its walls as one sees them from outside, a handful of places before them and before its door at which the finished ground is worked out once, and from those heights the ground anywhere beside it and how far its steps go down. A world keeps the heights in a table, so that its workers build the house without laying the land. Worker-safe.
+
+```js
+import { groundBySpots, groundSpots, onWall, outerWalls, stepsDrop } from 'roamwright/geometry/premises/house-ground.js';
+
+const heightAt = (x, z) => -0.12 * z, // the finished ground, as `layCountry(...).heightAt` gives it
+  walls = outerWalls([[0, 0], [12, 0], [12, 8], [0, 8]]), // prettier-ignore
+  door = { wall: walls.find(({ az, ax }) => ax > 0.9 && az === 0), u: 6 },
+  heights = groundSpots(walls, door).map(([x, z]) => heightAt(x, z)), // kept in a table
+  { groundAt, before } = groundBySpots(heights, walls),
+  floor = groundAt(...onWall(door.wall, door.u, 0.6)) + 0.6;
+console.log(stepsDrop(before, floor, 1.5)); // metres from the door down to where its steps end
+```
+
+**Gives back:** The walls as one sees them from outside: each `from` its left end `to` its right one, `ax` and `az` the way along it, `far` its length. **Shown by:** [bilkent/lojmans/houses.js](../../examples/bilkent/lojmans/houses.js), [bilkent/worked.js](../../examples/bilkent/worked.js).
+
 ## A ledge, an eave or a base that goes round a corner
 
 `neighbourOf` of `geometry/premises/front-corners.js` ([Parts](part.md)). What runs along the walls of a house and stands out of them (a base, a band, an eave, a parapet's cap) goes round its corners in one: each wall's piece is cut off on the line where the two meet. Else their ends lie over each other in one plane at every corner, and flicker. Worker-safe.

@@ -106,22 +106,22 @@ export const staffHouses = groundAt => {
 export const plainPlans = groundAt => {
   const known = readPackedLines(LOJMAN_GROUND, 1, 0.01),
     staffs = new Map(staffHouses(groundAt).map(({ row, place }, i) => [row, lojmanPlan(row, place, known[i].flat())]));
-  return PLAIN.map(row => staffs.get(row) ?? plainPlan(row, groundAt));
+  return PLAIN.map(row => {
+    if (staffs.has(row)) return staffs.get(row);
+    const { way, name = '', storeys, kind, roof, points, isFar } = row,
+      { colours, ...look } = LOOKS[kind],
+      [x, z] = points.reduce((sum, point) => [sum[0] + point[0] / points.length, sum[1] + point[1] / points.length], [0, 0]);
+    return {
+      ...{ name, at: [x, z], cell: isFar ? 640 : 220 },
+      plain: {
+        ...{ ...look, points, storeys, y: groundAt(x, z), seed: way % 251 },
+        colour: BRICK.test(name) ? 0xa5624c : WHITE.test(name) ? 0xe2dfd6 : colours[way % colours.length],
+        roof: roof === 'red' ? { ...RED, eave: isFar ? 0 : 0.6 } : {},
+        door: !isFar,
+      },
+    };
+  });
 };
-
-function plainPlan({ way, name = '', storeys, kind, roof, points, isFar }, groundAt) {
-  const { colours, ...look } = LOOKS[kind],
-    [x, z] = points.reduce((sum, point) => [sum[0] + point[0] / points.length, sum[1] + point[1] / points.length], [0, 0]);
-  return {
-    ...{ name, at: [x, z], cell: isFar ? 640 : 220 },
-    plain: {
-      ...{ ...look, points, storeys, y: groundAt(x, z), seed: way % 251 },
-      colour: BRICK.test(name) ? 0xa5624c : WHITE.test(name) ? 0xe2dfd6 : colours[way % colours.length],
-      roof: roof === 'red' ? { ...RED, eave: isFar ? 0 : 0.6 } : {},
-      door: !isFar,
-    },
-  };
-}
 
 const STRIP = { surface: 'asphalt', wear: 0.55, seed: 0 },
   COURTS = {
