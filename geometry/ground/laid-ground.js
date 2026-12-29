@@ -32,7 +32,7 @@ import { layRamp } from './outdoor-ramp.js';
 
 const LONG = 24, // metres that one part of an edge goes on at the most
   MOST = 40, // and pieces of its line in it
-  FILED = 8, // metres, of the squares the areas are filed in
+  FILED = [8, 6], // metres, of the squares the areas are filed in, at the least; and of a larger tile a sixth: one of fields to the horizon would fill a million of the smallest
   STANDS = 0.02, // metres under which a rim is walked over, and a step between two areas left open
   BESIDE = 0.01; // metres off a pit at which the ground beside it is asked for
 
@@ -126,13 +126,14 @@ export function layGround({
     lines = new Map(); // of each area: the lines of its edge
   let filed = 0;
   const side = Math.round(tile / cell) * cell,
+    reach = Math.max(FILED[0], side / FILED[1]),
     tileX = x => Math.floor((x - rect.x0) / side),
     tileZ = z => Math.floor((z - rect.z0) / side);
   function file(into, part, row) {
     const box = boxOf(part),
       piece = { ...row, part, box, order: filed++ };
-    for (let i = Math.floor(box.x0 / FILED); i <= Math.floor(box.x1 / FILED); i++)
-      for (let j = Math.floor(box.z0 / FILED); j <= Math.floor(box.z1 / FILED); j++) {
+    for (let i = Math.floor(box.x0 / reach); i <= Math.floor(box.x1 / reach); i++)
+      for (let j = Math.floor(box.z0 / reach); j <= Math.floor(box.z1 / reach); j++) {
         const key = keyOf(i, j),
           list = into.get(key);
         if (list) list.push(piece);
@@ -140,7 +141,7 @@ export function layGround({
       }
   }
   function at(from, x, z, isMeant = null) {
-    const list = from.get(keyOf(Math.floor(x / FILED), Math.floor(z / FILED)));
+    const list = from.get(keyOf(Math.floor(x / reach), Math.floor(z / reach)));
     if (!list) return null;
     for (let i = list.length - 1; i >= 0; i--) {
       const { box, part } = list[i];
@@ -403,9 +404,9 @@ export function layGround({
   // what of a file lies in the square that begins here
   function overSquare(from, x, z) {
     const over = new Set(),
-      [i1, j1] = [Math.floor((x + cell - 1e-6) / FILED), Math.floor((z + cell - 1e-6) / FILED)];
-    for (let i = Math.floor(x / FILED); i <= i1; i++)
-      for (let j = Math.floor(z / FILED); j <= j1; j++)
+      [i1, j1] = [Math.floor((x + cell - 1e-6) / reach), Math.floor((z + cell - 1e-6) / reach)];
+    for (let i = Math.floor(x / reach); i <= i1; i++)
+      for (let j = Math.floor(z / reach); j <= j1; j++)
         for (const piece of from.get(keyOf(i, j)) ?? [])
           if (piece.box.x1 > x && piece.box.x0 < x + cell && piece.box.z1 > z && piece.box.z0 < z + cell) over.add(piece);
     return over;
