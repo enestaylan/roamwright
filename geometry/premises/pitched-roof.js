@@ -42,7 +42,7 @@ function under(points, measure) {
  * @param {import('../builder/city-surface.js').CityFaces} faces
  * @param {number[][]} outline Convex, counter-clockwise from above.
  * @param {{ top: number, roof: object, within: number[][] }} o `top`, the height of the walls; `roof` as a plan has it; `within`, the outline of the storey under it: no eave where the roof meets
- *   another of the same house.
+ *   another of the same house. Set `roof.soffit` to a separate finish (`surface`, `colour`, `wear`) for the edge and underside.
  */
 export function pitchRoof(faces, outline, { top, roof, within }) {
   const { slope, eave } = roof,
@@ -76,7 +76,8 @@ export function pitchRoof(faces, outline, { top, roof, within }) {
     if (isTiled) caps.push(...hips(piece, off));
   });
   if (caps.length) capHips(faces, caps, { roof, heightAt: (x, z) => top + slope * Math.min(...offs.map(off => off(x, z))) });
-  // its edge, and what is seen from under it
+  // The fascia and underside may be boarded or rendered even where the slopes are tiled.
+  if (roof.soffit) use(faces, roof.soffit);
   out.forEach((from, i) => {
     if (!isEave[i]) return;
     const { frame, length } = wallFrame(from, out[(i + 1) % out.length], 0);
