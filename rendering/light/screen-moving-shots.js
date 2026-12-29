@@ -14,12 +14,12 @@ vec3 shotPour(vec2 q, float t, float s, vec3 a, vec3 b, vec3 c, float grain) {
   float foot = -0.4, y = q.y - foot, tall = 0.78, wide = 0.15 + 0.055 * clamp(y / tall, 0.0, 1.0), soft = grain + 0.003;
   vec3 seen = mix(a, b, smoothstep(0.05, 0.95, length(q - vec2(0.0, 0.1)))); seen += c * 0.16 * exp(-9.0 * abs(length(q - vec2(0.0, 0.05)) - 0.4));
   if (y < 0.0) { seen *= 0.55 + 0.9 * y; float wet = smoothstep(0.24, 0.0, abs(q.x)) * smoothstep(-0.3, 0.0, y); return seen + mix(vec3(0.9, 0.5, 0.12), c, 0.2) * wet * 0.35; }
-  float full = 0.6 * smoothstep(0.0, 3.4, t), swing = 0.012 * sin(q.x * 22.0 + t * 5.0) * (1.0 - smoothstep(2.5, 5.0, t)), level = 0.03 + full + swing, head = 0.03 + 0.05 * smoothstep(0.6, 4.0, t);
-  float stream = smoothstep(soft, -soft, abs(q.x + 0.03 * sin(y * 9.0 + t * 7.0) * (1.0 - y)) - 0.018 * (0.8 + 0.3 * shotNoise(vec2(y * 9.0 + t * 12.0, 2.0)))) * step(level, y) * smoothstep(3.6, 3.2, t);
+  float full = 0.14 + 0.46 * smoothstep(0.0, 3.0, t), swing = 0.012 * sin(q.x * 22.0 + t * 5.0) * (1.0 - smoothstep(2.5, 5.0, t)), level = 0.03 + full + swing, head = 0.03 + 0.05 * smoothstep(0.6, 4.0, t);
+  float stream = smoothstep(soft, -soft, abs(q.x + 0.03 * sin(y * 9.0 + t * 7.0) * (1.0 - y)) - 0.018 * (0.8 + 0.3 * shotNoise(vec2(y * 9.0 + t * 12.0, 2.0)))) * step(level, y) * smoothstep(3.2, 2.8, t);
   vec3 drink = mix(vec3(0.95, 0.5, 0.08), mix(a, vec3(0.5, 0.12, 0.03), 0.4), step(0.55, shotHash(s + 4.0)));
   float in_ = smoothstep(soft, -soft, abs(q.x) - wide) * step(y, tall), n = q.x / wide, curve = sqrt(max(0.0, 1.0 - n * n));
   if (in_ > 0.0) {
-    vec3 glass = seen * 0.86 + 0.05; float body = smoothstep(soft, -soft, y - level) * step(0.03, y), foam = smoothstep(soft, -soft, y - level - head) * step(level, y);
+    vec3 glass = seen * 0.72 + 0.09 + 0.42 * smoothstep(0.8, 1.0, abs(n)) + 0.3 * smoothstep(0.035, 0.0, y); float body = smoothstep(soft, -soft, y - level) * step(0.03, y), foam = smoothstep(soft, -soft, y - level - head) * step(level, y);
     vec3 inside = drink * (0.35 + 0.8 * curve * (0.6 + 0.6 * y)); vec2 cell = vec2(q.x * 34.0, y * 17.0 - t * (1.2 + 0.7 * shotHash(floor(q.x * 34.0)))), id = floor(cell), off = fract(cell) - 0.5; off.y *= 2.0;
     inside += vec3(1.0, 0.9, 0.7) * smoothstep(0.24, 0.12, length(off - 0.4 * (vec2(shotHash2(id), shotHash2(id + 7.0)) - 0.5))) * step(0.6, shotHash2(id + s * 9.0)) * 0.55;
     glass = mix(glass, inside, body * 0.94); glass = mix(glass, vec3(0.93, 0.88, 0.78) * (0.72 + 0.3 * shotNoise(q * 70.0 + vec2(0.0, -t * 0.4))) * (0.55 + 0.45 * curve), foam);

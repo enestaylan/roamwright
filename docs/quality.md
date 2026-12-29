@@ -50,6 +50,8 @@ A visitor chooses between Automatic, which is the default, and four levels. They
 
 **Automatic** follows the device: it opens on what is guessed for it, or on what held on the last visit, and moves by the frames. **A level chosen by hand** is kept in the browser, stands still however slow it is, and is there on the next visit; choosing Automatic again takes the kept choice away. Where the browser keeps nothing a choice holds for the page. The settings name both: `Automatic (Medium)`, and in one line what is reduced now.
 
+**A level that needs other programs waits for them.** Whether the picture goes through passes and whether the sun throws shadows decide which program each material is drawn by, so the last steps down to Low ask for a second one of every material. Drawn at once, the next frame waits for them all: a town's stood still for one second on a free computer and for twelve on a busy one. The world goes on at the level it has while they link and changes when they are there (`createLevelPrograms`, `rendering/loading/level-programs.js`; with parts of your own, the `warm` of `createWorldQuality`).
+
 Everything below is about Automatic, but for [Ultra](#ultra-the-level-that-holds-nothing-back), which only a hand can choose.
 
 ## The ladder: one part of the picture at a time

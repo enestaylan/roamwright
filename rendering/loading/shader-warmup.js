@@ -211,7 +211,8 @@ export function createShaderWarmup({
    * @param {THREE.Camera} [view]
    * @param {THREE.Object3D} [lit] The scene whose lights the programs are compiled with.
    * @param {THREE.WebGLRenderTarget | null} [into]
-   * @param {{ budgetMs?: number, pause?: () => Promise<unknown>, now?: () => number }} [pacing]
+   * @param {{ budgetMs?: number, pause?: () => Promise<unknown>, now?: () => number, as?: (work: () => any) => any }} [pacing] `as` does
+   *   each slice's work with the scene as it is to be drawn later, and puts it back (`createLevelPrograms`).
    * @returns {Promise<void>}
    */
   async function compiledPaced(
@@ -219,7 +220,7 @@ export function createShaderWarmup({
     view = camera,
     lit = root,
     into = null,
-    { budgetMs = 8, pause = () => new Promise(resolve => setTimeout(resolve, 0)), now = () => performance.now() } = {},
+    { budgetMs = 8, pause = () => new Promise(resolve => setTimeout(resolve, 0)), now = () => performance.now(), as = work => work() } = {},
   ) {
     const objects = representatives(root),
       linked = [];
@@ -228,17 +229,19 @@ export function createShaderWarmup({
       const began = now();
       linked.push(
         withTarget(into, () =>
-          begin(
-            visit => {
-              while (i < objects.length) {
-                const object = objects[i++];
-                if (under(object, root) && object.geometry?.attributes?.position) visit(object);
-                if (now() - began >= budgetMs) break;
-              }
-            },
-            root,
-            view,
-            lit,
+          as(() =>
+            begin(
+              visit => {
+                while (i < objects.length) {
+                  const object = objects[i++];
+                  if (under(object, root) && object.geometry?.attributes?.position) visit(object);
+                  if (now() - began >= budgetMs) break;
+                }
+              },
+              root,
+              view,
+              lit,
+            ),
           ),
         ),
       );

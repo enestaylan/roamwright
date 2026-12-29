@@ -16,17 +16,20 @@
  */
 import { mulberry32 } from '../../math/numbers/random.js';
 import { placesAlong } from '../../math/plane/along-line.js';
-import { insidePolygon, polygonSides } from '../../math/plane/polygon.js';
+import { createOutlineField } from '../../math/plane/outline-field.js';
+import { polygonSides } from '../../math/plane/polygon.js';
 import { strewIron } from './street-iron.js';
 
 const GUTTER = { width: 0.95, surface: 'gutter', colour: 0x5f5f60, wear: 0.9, group: 'street' },
   LITTER = 5.5, // metres of a kerb to one scatter of what people drop
   IRON_IN = 2.1, // metres of a pavement from its kerb to the line its iron lies along
+  WIDE = 64, // metres a side of the squares by which a pavement is found
   SHORT = 3.5; // metres: a side of a pavement shorter than this is a corner
 
 // The sides of a pavement on which a road runs: beside whose middle, outside, no other pavement lies.
-const kerbsOf = (pavements, isRoad) =>
-  pavements.flatMap(points => {
+function kerbsOf(pavements, isRoad) {
+  const pavementAt = createOutlineField(pavements, { cell: WIDE });
+  return pavements.flatMap(points => {
     const turned =
       points.reduce((sum, [x, z], i) => sum + x * points[(i + 1) % points.length][1] - points[(i + 1) % points.length][0] * z, 0) > 0
         ? -1
@@ -35,9 +38,10 @@ const kerbsOf = (pavements, isRoad) =>
       .map(({ from: [x, z], way: [ux, uz], out: [ox, oz], length }) => ({ x, z, ux, uz, ox: ox * turned, oz: oz * turned, length }))
       .filter(({ x, z, ux, uz, ox, oz, length }) => {
         const [mx, mz] = [x + (ux * length) / 2 + ox * 0.6, z + (uz * length) / 2 + oz * 0.6];
-        return !pavements.some(other => insidePolygon(other, mx, mz)) && isRoad(mx, mz);
+        return pavementAt(mx, mz) < 0 && isRoad(mx, mz);
       });
   });
+}
 
 /**
  * @param {object} o

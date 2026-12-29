@@ -12,6 +12,7 @@ const KERB = 0.15, // metres the pavements lie over the roadways
   EAST = 1.12, // the way one looks over the avenue from its west side, radians; WEST from its east
   WEST = -2.02,
   REFUSE = [0.55, 0.8], // metres in from the kerb the bags lie that the night's round takes
+  SACKS = [0x141517, 0x1c1d20, 0x141517, 0x4a4c50], // what the night's round takes is black, now and then grey
   RESTING = { phone: 3, chat: 3, eat: 1, drink: 2, listen: 1 },
   NAMES = { news: 'NEWS  CANDY  SNACKS', stair: '42 ST  SUBWAY' };
 
@@ -82,7 +83,7 @@ export const refuseAt = (kerbs, isFree) =>
         taken: 0.3,
         turns: 0.15,
         seed,
-        more: own => ({ count: 2 + Math.floor(own(1) * 5), size: 1.2 + 0.5 * own(2) }),
+        more: own => ({ count: 2 + Math.floor(own(1) * 5), size: 1.2 + 0.5 * own(2), colours: SACKS }),
       }),
     ) // prettier-ignore
     .filter(({ x, z }) => isFree(x, z));

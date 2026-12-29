@@ -43,6 +43,7 @@ import { createRenderContext } from '../gpu/context.js';
 import { disposeUniqueMeshRoots } from '../gpu/dispose-meshes.js';
 import { createViewportSizer } from '../gpu/viewport.js';
 import { GRASS_WHOLE, growGrass } from '../plants/grass-about.js';
+import { createLevelPrograms } from '../loading/level-programs.js';
 import { createNewcomers } from '../loading/newcomers.js';
 import { createShaderWarmup } from '../loading/shader-warmup.js';
 import { offRoads, openGround } from './open-ground.js';
@@ -398,6 +399,7 @@ export async function createWorld(options = {}) {
     onFullScreen: isFull => world.page?.edges.at('b-full')?.classList.toggle('on', isFull),
   });
   undo.push(stage.dispose);
+  let linkLevel = () => null; // before a picture is shown a level may change at once
   function makePicture() {
     const { sky } = world;
     if (!sky || !makes.picture) return;
@@ -424,6 +426,7 @@ export async function createWorld(options = {}) {
         viewport.setShare(share);
         viewport.resize();
       },
+      warm: level => linkLevel(level),
       onLevel: levels.tell,
       idle: levels.idle,
     }));
@@ -461,6 +464,7 @@ export async function createWorld(options = {}) {
       // the names over the picture are drawn last, straight to the page
       picture?.pipeline?.overlay?.children.length && warmup.compiledPaced(picture.pipeline.overlay, camera, picture.pipeline.overlay, null),
     ]);
+    if (picture) linkLevel = createLevelPrograms({ warmup, scene, camera, sun: world.sky.cycle.sun });
   }
 
   // ── Who is there, and the page ──

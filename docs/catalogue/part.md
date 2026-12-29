@@ -3272,6 +3272,19 @@ lens.focusOn(4.5); // metres, each frame the shot asks for it
 
 **Gives back:** `dof` holds the pass's target and material; `focusOn(metres, frame, options)` names the distance that is sharp this frame. Where nobody names one, the pass costs nothing.
 
+## A level of quality that changes without holding a frame
+
+`createLevelPrograms` of `rendering/loading/level-programs.js`. The programs of a scene for a level of quality it is not drawn at yet, linked while the picture goes on at the level it has.
+
+```js
+import { createLevelPrograms } from 'roamwright/rendering/loading/level-programs.js';
+
+const linkLevel = createLevelPrograms({ warmup, scene, camera, sun });
+await linkLevel({ post: false, shadow: 0 }); // then draw at it
+```
+
+**Gives back:** Kept once every program of the scene for such a level has linked.
+
 ## A lid, a shelf, a board or a table's top of planks
 
 `plankTop` of `geometry/props/plank-top.js`. Boards laid side by side: a table's top, a seat, a counter, a shelf, and the words every wooden part takes. A street's stalls are made with it, and a page's first load has it; legs, backs and arms are in `furniture-parts.js`.

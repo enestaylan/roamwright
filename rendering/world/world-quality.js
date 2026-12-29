@@ -13,6 +13,7 @@
  * @need quality for phone and desk that fits itself to the device
  * @module
  */
+import { programsOf } from '../loading/level-programs.js';
 import { sizeShadowMap } from '../picture/picture-quality.js';
 import { createDeviceQuality, resolveDevicePresets } from '../../runtime/device/device-quality.js';
 import { readDevice } from '../../runtime/device/device.js';
@@ -315,7 +316,8 @@ const PARTS = {
  * @param {import('../../runtime/device/device.js').Device} [options.device] What it is shown on, as `readDevice` tells it; read from the browser unless given.
  * @param {(name: string) => void} [options.renew] Loads the page again, by which the level that holds nothing back is taken and left
  *   (`createQualityFit`); without it the level changes where it is.
- * @param {() => void} [options.warm] Compiles what a new level draws with, before it is drawn.
+ * @param {(level: object) => (Promise<void> | null)} [options.warm] Links what a level is drawn with where its programs are others than those in use
+ *   (`createLevelPrograms`): the picture stays at the level it has until then. Null where nothing is shown yet.
  * @param {(level: object, name: string) => void} [options.onLevel] What else is to follow the level.
  * @param {(name: string) => void} [options.onChange] Told of the level drawn at and of a new suggestion.
  * @returns {object} `start()`, `settle()`, `rest()` after a resize; `timing` for `createFrameLoop`; `getName()`, `getLevel()` with its figures, and `levelNow()`, which
@@ -339,7 +341,7 @@ export function createWorldQuality({
   idle,
   device = readDevice(),
   renew = null,
-  warm = () => {},
+  warm = () => null,
   onLevel = () => {},
   onChange = () => {},
 }) {
@@ -369,11 +371,21 @@ export function createWorldQuality({
     { deviceQuality } = createDeviceQuality({ renderer, device }),
     store = createQualityStore(name, { device, levels: ladder?.names });
   const figuresOf = createLevelFigures(presets, ladder);
-  let drawn = null; // the figures in use
+  let drawn = null, // the figures in use
+    asked = 0; // of the changes, the newest: one that waited for its programs is passed over by a later one
 
   function apply(to) {
     const preset = (state.quality = presetOf(to));
-    draw(figuresOf(to), preset);
+    const now = figuresOf(to),
+      mine = ++asked,
+      linking = drawn && programsOf(drawn) !== programsOf(now) ? warm(now) : null;
+    if (linking)
+      linking.then(() => {
+        if (mine !== asked) return;
+        draw(now, preset);
+        fit.rest(); // the frames before were another level's
+      });
+    else draw(now, preset);
     onChange(preset);
   }
   // Draws with these figures, those of a level or of any place on the ladder.
@@ -410,7 +422,7 @@ export function createWorldQuality({
     deviceQuality: () => level ?? deviceQuality(),
     applyQuality: apply,
     setDrawScale: () => {},
-    warmShaders: warm,
+    warmShaders() {},
     emit: (_, to) => onChange(to),
     noteLog: () => {},
     adaptiveResolution: false,
@@ -445,6 +457,7 @@ export function createWorldQuality({
       start: parts.placeOf(device.aim === 'performance' ? 'medium' : 'high'),
       full: parts.placeOf('high'),
       use(place, share = 1) {
+        asked++;
         const now = Object.assign({}, presets.high, ...steps.map(({ name: part, settings }) => settings[place[part]]));
         draw({ ...now, screen: (now.screen ?? 1) * share }, state.quality);
       },

@@ -222,3 +222,26 @@ test('a part that nothing here has is idle, and one that a world raises is told 
   levels.tell({ reach: 1 });
   assert.deepEqual(told, [1, 0.6]);
 });
+
+test('a level of other programs waits until they have linked, and one chosen meanwhile takes its place', async t => {
+  const asked = [],
+    { quality, seen } = world(t, {
+      device: DESK,
+      warm: level => new Promise(done => asked.push({ level, done })),
+    });
+  quality.chooseQuality('medium');
+  assert.equal(seen.name, 'medium');
+  assert.equal(asked.length, 0); // drawn by the same programs as before
+  quality.chooseQuality('low');
+  assert.equal(seen.name, 'medium');
+  assert.equal(asked[0].level.post, false);
+  quality.chooseQuality('high'); // by the programs still in use
+  assert.equal(seen.name, 'high');
+  asked[0].done();
+  await null;
+  assert.equal(seen.name, 'high');
+  quality.chooseQuality('low');
+  asked[1].done();
+  await null;
+  assert.equal(seen.name, 'low');
+});
