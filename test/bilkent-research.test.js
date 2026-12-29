@@ -24,8 +24,11 @@ test('the west steps of NANOTAM and the north steps of UNAM lead to the closed d
     assert.equal(doors.length, 1);
     assert.ok(door.isOuter && door.barred);
     assert.ok(door.nx * nx + door.nz * nz > 0.99);
-    const x = at[0] + door.x * Math.cos(turn) + door.z * Math.sin(turn),
-      z = at[1] - door.x * Math.sin(turn) + door.z * Math.cos(turn);
+    // The leaf is centred within the wall. The map runs along its outside face.
+    const across = door.x + (nx * door.wall.thick) / 2,
+      along = door.z + (nz * door.wall.thick) / 2,
+      x = at[0] + across * Math.cos(turn) + along * Math.sin(turn),
+      z = at[1] - across * Math.sin(turn) + along * Math.cos(turn);
     assert.ok(Math.hypot(x - entry.x, z - entry.z) < 0.1);
     assert.equal(flight.y1, door.y);
     for (const [u, w] of [flight.from, flight.to]) {
