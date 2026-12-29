@@ -147,6 +147,11 @@ const AROUND = {
   // the whole of it, for what is stood in it and for whoever measures it
   world: () => ({
     ...{ worldGroup: new THREE.Group(), land: { groundAt } },
+    ...{
+      stuffs: { materials: { cloth: new THREE.MeshStandardMaterial(), glass: new THREE.MeshStandardMaterial() } },
+      ground: groundAt,
+      workers: null,
+    },
     ...{ camera: new THREE.PerspectiveCamera(), canvas: document.querySelector('canvas'), renderer: rendererOf() },
     ...{ picture: { memory: () => ({ meshes: 0, textures: 0, targets: 0 }) }, quality: { byHand: { steps: [], start: {}, use() {} } } },
   }),
