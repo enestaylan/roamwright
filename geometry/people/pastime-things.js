@@ -31,6 +31,11 @@ export const THING_COLOURS = Object.freeze({
   ...{ book: COVERS, bookInHand: COVERS }, // that lies open, and that is held open in two hands
   notes: [[0x23262e], [0x2f6fa8], [0xb8483c]],
   pen: [[0x24262b], [0x2b4a8c], [0xb03a32]],
+  brush: [
+    [0xc08a4a, 0x2b4a8c],
+    [0x24262b, 0xa84f22],
+    [0x8c2f2a, 0xe0b040],
+  ], // its handle, and the paint on it
   fork: [[0xa9adb2]],
   laptop: [[0xb9bcc0], [0x35373c]],
   phone: [[0x17181b], [0x2b3a55]],
@@ -146,6 +151,12 @@ const MAKERS = {
   pen(into, [barrel], of) {
     into.round([0, 0], [[0.0004, 0], [0.0036, 0.013]], of.steel, 6); // prettier-ignore
     into.round([0, 0], [[0.0036, 0.013], [0.0042, 0.05], [0.0042, 0.142], [0, 0.142]], barrel, 6); // prettier-ignore
+  },
+  // held like a pen, but far back: the hand is a span from the hairs
+  brush(into, [handle, paint], of) {
+    into.round([0, 0], [[0, -0.075], [0.0042, -0.062], [0.0036, -0.046]], paint, 6); // prettier-ignore
+    into.round([0, 0], [[0.0037, -0.046], [0.0037, -0.022]], of.steel, 6); // prettier-ignore
+    into.round([0, 0], [[0.0037, -0.022], [0.0052, 0.02], [0.003, 0.17], [0, 0.17]], handle, 6); // prettier-ignore
   },
   fork(into, [steel]) {
     for (const x of [-0.009, -0.003, 0.003, 0.009]) into.box([x, 0.018, 0.004], [0.0011, 0.018, 0.0008], steel);

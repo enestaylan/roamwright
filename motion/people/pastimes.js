@@ -58,6 +58,7 @@ export const PASTIMES = Object.freeze([
   'serve',
   'teach',
   'board',
+  'paint',
   'listen',
   'doze',
   'chat',
@@ -380,7 +381,7 @@ export function poseHands(body, rest, at, now) {
  * @param {import('../../geometry/bodies/skeleton.js').Body} body The same one.
  * @param {string} rest How it rests. @param {string} at What is done. @param {Parameters<typeof poseHands>[3]} now As for `poseHands`.
  * @returns {?{ thing: ?{ kind: string, trunk?: number[], place?: number[], hung?: number[], tilt?: number }, also: ?{ kind: string, hung: number[] } }} `thing`: its middle in the frame of
- *   the upright trunk, over the spot, or how it hangs on the right hand (`hungOn`); `also`: a pen or a fork in that hand; null where nothing is done.
+ *   the upright trunk, over the spot, or how it hangs on the right hand (`hungOn`); `also`: a pen, a brush or a fork in that hand; null where nothing is done.
  */
 export const thingOf = (body, rest, at, now) => handsOf(body, rest, at, now);
 
