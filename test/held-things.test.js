@@ -84,6 +84,21 @@ test('both hands are on the bar of a carriage, whose wheels stand on the ground'
   }
 });
 
+test('a hand is at the strap of the pack, and a book hangs from the fingers of the other, its edge in the palm', () => {
+  const person = personToday(buildBody, 'backpack and coat');
+  for (const pose of [{}, { speed: 1.2, phase: 0.3 }]) {
+    const points = person.pose(pose),
+      hand = pointsOn(person, points, HAND_R),
+      middle = [0, 1, 2].map(k => hand.reduce((sum, p) => sum + p[k], 0) / hand.length);
+    assert.ok(middle[1] > 1.12 && middle[1] < 1.36 && middle[2] > 0.08, `the hand is at ${middle}`);
+    assert.ok(Math.abs(middle[0]) > 0.06 && Math.abs(middle[0]) < 0.2, `it is ${middle[0]} m from the middle`);
+  }
+  const skin = pointsOn(person, person.pose({}), HAND_L),
+    [bare, laden] = [[], [['book', 0x445566]]].map(has => carriedToday([['cap', 0x222222], ...has], 0.18).position.length);
+  assert.ok(laden > bare, 'the book is made');
+  assert.ok(Math.min(...skin.map(([, y]) => y)) < 0.62, 'it is under the hand');
+});
+
 test('a cup comes to the mouth now and then, and a telephone lies at the ear', () => {
   const sips = Array.from({ length: 300 }, (_, i) => sipAt(i * 0.2, 1));
   assert.ok(Math.max(...sips) === 1 && sips.filter(v => v > 0).length < 100);

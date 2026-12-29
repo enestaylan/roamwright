@@ -19,7 +19,7 @@ import { HEADWEAR } from './headwear-today.js';
 import { HELD_TODAY } from './held-things-today.js';
 import { C, plainUnitShapes, TRS } from '../builder/primitives.js';
 import { SHOULDERS } from '../bodies/figure-bones.js';
-import { CRADLED, EARED, heldAt, sidesOf } from '../../motion/people/hand-grasp.js';
+import { BOOKED, CRADLED, EARED, heldAt, sidesOf } from '../../motion/people/hand-grasp.js';
 
 const HAND_L = 13,
   HAND_R = 14,
@@ -29,17 +29,22 @@ const SHOPPING = { top: 0.6, wide: 0.13, deep: 0.05 }; // a shop's bag: how high
 /** Half the thickness of what a hand closes on to carry a shop's bag and a case, metres. */
 const HANDLES = Object.freeze({ shopping: 0.004, briefcase: 0.0065, ...HANDLES_OF_OLD });
 
-// A telephone as it lies in the right hand (hand-grasp.js: `lies`), its edges rounded: a middle, and a little less of it before and behind.
-function telephone({ made, shapes }, sx, lies, colour, glass) {
-  const { at, size } = lies,
-    // the hand's frame has u inward from the arm's middle, and the figure's x runs outward
-    [through, across, along] = sidesOf(lies).map(([u, v, z]) => new THREE.Vector3(-u, v, z)),
-    into = new THREE.Matrix4().makeBasis(through, across, along).setPosition(sx - at[0], SHOULDERS + at[1], at[2]),
-    // (a unit box stands on its origin)
-    part = (tint, [thick, wide, long], out = 0) =>
-      made.add(shapes.box, tint, into.clone().multiply(TRS(out, -wide / 2, 0, thick, wide, long))),
-    [thick, wide, long] = size;
-  made.bone = HAND_R;
+// Boxes of a flat thing as it lies in a hand that hangs (hand-grasp.js: `lies`): each `[thick, wide, long]`, and how far out it lies through it, and across.
+function flatIn({ made, shapes }, sx, side, { at, ...lies }) {
+  // the hand's frame has u inward from the arm's middle, and the figure's x runs outward
+  const sides = sidesOf(lies).map(([u, v, z]) => new THREE.Vector3(-side * u, v, z)),
+    into = new THREE.Matrix4().makeBasis(...sides).setPosition(side * (sx - at[0]), SHOULDERS + at[1], at[2]);
+  made.bone = side < 0 ? HAND_L : HAND_R;
+  // (a unit box stands on its origin)
+  return (tint, [thick, wide, long], out = 0, up = 0) =>
+    made.add(shapes.box, tint, into.clone().multiply(TRS(out, up - wide / 2, 0, thick, wide, long)));
+}
+
+// A telephone as it lies in the right hand, its edges rounded: a middle, and a little less of it before and behind.
+function telephone(kit, sx, lies, colour, glass) {
+  const part = flatIn(kit, sx, 1, lies),
+    { made } = kit,
+    [thick, wide, long] = lies.size;
   part(colour, [thick * 0.6, wide, long]);
   part(colour, [thick, wide - 0.003, long - 0.003]);
   part(glass, [0.0008, wide - 0.006, long - 0.008], thick / 2 + 0.0002);
@@ -99,6 +104,19 @@ const THINGS = {
     made.tv = 0;
     made.bone = 0;
   },
+  /** A book held by its upper edge in the left hand: two covers that stand out a little beyond the pages, and its back. */
+  book(kit, sx, colour) {
+    const part = flatIn(kit, sx, -1, BOOKED),
+      [thick, wide, long] = BOOKED.size,
+      board = 0.0024,
+      over = 0.004; // how far the covers stand out beyond the pages, metres
+    for (const out of [-1, 1]) part(colour, [board, wide, long], (out * (thick - board)) / 2);
+    part(dim(colour, 0.85), [thick, 0.003, long], 0, (wide - 0.003) / 2);
+    part(C(0xe6dfcd), [thick - 2 * board, wide - over, long - 2 * over], 0, over / 2);
+    kit.made.bone = 0;
+  },
+  /** Nothing of its own: a hand at the strap of the pack they wear (bags-today.js). */
+  strap() {},
   /** A telephone lying in the right hand, its face lit. */
   phone(kit, sx) {
     telephone(kit, sx, CRADLED, BLACK, C(0xbfd4e6));

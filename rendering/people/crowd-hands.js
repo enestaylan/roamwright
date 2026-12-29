@@ -9,7 +9,7 @@ import * as THREE from 'three';
 import { sstep } from '../../math/numbers/scalar.js';
 import { BONES, HAND_L, HAND_R } from '../../geometry/bodies/figure-bones.js';
 import { handOf, slackPose, tapPose } from '../../motion/people/figure-fingers.js';
-import { EARED, cradlePose, shutPose } from '../../motion/people/hand-grasp.js';
+import { BOOKED, EARED, cradlePose, shutPose } from '../../motion/people/hand-grasp.js';
 import { FINGERS, chainCount, chainOf } from '../../geometry/people/hand-bones.js';
 import { turnsOf } from '../../motion/people/figure-grip.js';
 import { speechAt } from '../../motion/people/crowd-idle.js';
@@ -34,7 +34,12 @@ function waysOf(hand, s, holds, own) {
     return out;
   };
   if (holds !== undefined && holds !== 'slack') {
-    const laid = { cradle: () => cradlePose(hand), listen: () => cradlePose(hand, EARED), flat: () => hand.flat }[holds];
+    const laid = {
+      cradle: () => cradlePose(hand),
+      listen: () => cradlePose(hand, EARED),
+      book: () => cradlePose(hand, BOOKED),
+      flat: () => hand.flat,
+    }[holds];
     return { held: turned(laid ? laid() : shutPose(hand, holds, 1, hand.shut)) };
   }
   return {

@@ -31,12 +31,14 @@ const GRIPS = {
   briefcase: [0, HANDLES.briefcase],
   'hand basket': [0, HANDLES['hand basket']],
   jug: [0, HANDLES.jug],
+  book: [0, 'book'],
   phone: [1, 'cradle'],
   'phone at the ear': [1, 'listen'],
   cup: [1, THING_GRIPS.cup],
   umbrella: [1, THING_GRIPS.umbrella],
   'furled umbrella': [0, THING_GRIPS['furled umbrella']],
   stick: [1, THING_GRIPS.stick],
+  strap: [1, THING_GRIPS.strap],
   lead: [0, THING_GRIPS.lead],
   tray: [0, 'flat'],
 };
@@ -52,7 +54,7 @@ function handsOf({ has = [] }, rides) {
 const headSizeOf = ({ h = 1, child }) => 1.04 * h ** -0.5 * (child ? 1.12 : 1);
 
 // A hand that carries something hangs a little forward of the hip.
-const HUNG = ['shopping', 'briefcase', 'hand basket', 'jug'],
+const HUNG = ['shopping', 'briefcase', 'hand basket', 'jug', 'book'],
   bendOf = ({ has = [] }) => (has.some(([thing]) => HUNG.includes(thing)) ? -0.1 : 0);
 
 // What they have about them as the poser asks for it (motion/crowds/crowd-pose.js): a pack on the back, a phone in the hand.

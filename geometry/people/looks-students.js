@@ -80,10 +80,12 @@ export const STUDENT_LOOKS = Object.freeze([
   {
     ...{ name: 'backpack and tee', ...HE, does: ABOUT, met: { warm: 1.8, cool: 0.5, cold: 0 }, hairStyle: 'short', age: 0.07 },
     wears: [shoes('sneaker', GREY), wear('jeans', FADED), wear('crew tee', DYE), wear('backpack', BLACK)],
+    has: [['strap', BLACK]],
   },
   {
     ...{ name: 'backpack and jersey', ...SHE, does: ABOUT, met: { warm: 1 }, hairStyle: 'ponytail', age: 0.05 },
     wears: [shoes('sneaker', WHITE), wear('jeans', FADED, CHUNKY), wear('jersey', DYE, { hem: 0.92 }), wear('backpack', 0x4b6a62)],
+    has: [['book', 0x8c3b2c]],
   },
   {
     ...{ name: 'backpack and hood', ...HE, does: ABOUT, met: { warm: 0.3, cold: 1.4 }, hairStyle: 'curls', stubble: 1, age: 0.1 },
@@ -93,6 +95,7 @@ export const STUDENT_LOOKS = Object.freeze([
   {
     ...{ name: 'backpack and coat', ...SHE, does: ABOUT, met: { warm: 0, cool: 0.6, cold: 2 }, hairStyle: 'long straight', age: 0.09 },
     wears: [shoes('boot', BLACK), wear('jeans', BLACK), wear('jersey', WHITE), wear('jacket', DYE, { hem: 0.7 }), wear('backpack', MAROON)],
+    has: [['book', 0x27506b], ['strap', MAROON]],
   },
   {
     ...{ name: 'coffee', ...SHE, does: ABOUT, met: { warm: 1.2, cold: 1.2 }, hairStyle: 'long straight', age: 0.07 },
