@@ -21,7 +21,7 @@ const STANDING = [
   { kind: 'globe', globes: 2, up: 3.7, at: '-21.6,-34 -21,-52 -5.2,-34 -5.4,-52 7,-34 8,-52 -21.8,172 -8.2,172 -22.6,196 -8.6,196 -23,222 -9.6,222 -24,246 -10.8,246 -26,286 -16.6,286 -27.4,312 -18.6,312 34,-70 60,-70 86,-69' },
   // by the bridge of EE, across the road from it, and before the porch of EB
   { kind: 'globe', at: '121,-327.6 124.4,-306 107.4,-316 104.6,-326 36.6,-293.4 29.4,-281.6' },
-  { kind: 'bowl', at: '-34.6,24.4 -26,24.2' },
+  { kind: 'bowl', at: '-34.6,24.4 -22.3,28.2' }, // the second at the pool's edge, so that it stands before nobody by the statue
   { kind: 'floodlight', to: [STATUE.x, STATUE.z], at: '-31.7,26.9 -28.9,26.9 -31.7,29.6 -28.9,29.6' },
   { kind: 'planter', poles: 2, balls: 3, colour: TRAVERTINE, solid: [1.7, 0.8, 1.1], at: '-45.3,52.6 -16.6,53.4' },
   { kind: 'postBin', to: 'pool', at: '-38.4,25.6 -19.4,26.3 -48.2,31.4 -41.2,43.6 -21,43.4 -48.6,45.4 -35.2,73.8 -29.8,88 -13.2,194.6 -36.2,2.6' },

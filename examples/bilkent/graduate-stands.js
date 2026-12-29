@@ -33,7 +33,13 @@ export const graduateStands = {
     heeds: { sights: name === 'statue-man' ? BY_STATUE : ahead(spots[name]) },
   })),
   high: 2,
-  lamps: { beside: [{ x: -26, y: 3.6, z: 24.2, light: 16 }] }, // the bowl on its post at his left
+  // the bowls on their posts, at the pool's edge on his left and beyond the statue
+  lamps: {
+    beside: [
+      { x: -22.3, y: 3.6, z: 28.2, light: 44, reach: 18 },
+      { x: -34.6, y: 3.6, z: 24.4, light: 20, reach: 14 },
+    ],
+  },
   heeds: {
     seed: 0.37,
     near: 4,
