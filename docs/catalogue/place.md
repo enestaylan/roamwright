@@ -1174,7 +1174,7 @@ scene.add(propDig(mulberry32(5)));
 
 **Gives back:** `propDig(R)`: the dig as a THREE.Group of its earth, stone and woodwork.
 
-## A street lamp, a globe lamp, a bench, a bin, a bollard, a hydrant, a floodlight at a monument, a flagpole, a pillar of posters or a glazed notice board, for a street, a square, a park or a campus
+## A street lamp, a globe lamp, a bench, a bin, a bollard, a hydrant, a floodlight at a monument, a flagpole, a pillar of posters a glazed notice board, a niche for a house's bins or a roof over parked cars, for a street, a square, a park or a campus
 
 `buildFitting` of `geometry/towns/street-fittings.js`. What stands on the pavements of a town of today: lamps, traffic lights, trees in their pits, signs, bins, benches, bollards, hydrants, letter boxes, cabinets, stands for bicycles, and the stops of trams and buses. `says what stands where, {@link buildFitting` makes it of faces. Worker-safe.
 

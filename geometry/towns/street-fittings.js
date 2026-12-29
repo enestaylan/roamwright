@@ -13,7 +13,7 @@
  * ```
  *
  * @level place
- * @need a street lamp, a globe lamp, a bench, a bin, a bollard, a hydrant, a floodlight at a monument, a flagpole, a pillar of posters or a glazed notice board, for a street, a square, a park or a campus
+ * @need a street lamp, a globe lamp, a bench, a bin, a bollard, a hydrant, a floodlight at a monument, a flagpole, a pillar of posters a glazed notice board, a niche for a house's bins or a roof over parked cars, for a street, a square, a park or a campus
  * @module
  */
 
@@ -28,6 +28,7 @@ import { bags, board, bowls, cones, container, demijohns, pots, rack, scooters, 
 import { gully, lid, litter } from './underfoot-things.js';
 import { coil, crates, drums, nets, ring } from './quay-things.js';
 import { buildParasol } from './parasol.js';
+import { LANE_FITTINGS } from './lane-fittings.js';
 import { SQUARE_FITTINGS } from './square-fittings.js';
 import { STREET_IRON } from './street-iron.js';
 import { AVENUE_THINGS } from './avenue-things.js';
@@ -402,6 +403,7 @@ function pit(faces, { pick }) {
 
 const BUILDERS = {
   ...SQUARE_FITTINGS,
+  ...LANE_FITTINGS,
   ...STREET_IRON,
   ...AVENUE_THINGS,
   lid,
