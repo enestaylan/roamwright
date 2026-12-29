@@ -8,7 +8,6 @@ import { personOf } from '../geometry/people/person-of.js';
 const LOOK = { garb: 'tunic', h: 1, w: 1, skin: 0xb98f6e, hair: 0x2a2018, c1: 0x445566, c2: 0x332211, hairStyle: 'short', person: {} },
   STEEP = 2.7, // millimetres a cheek falls back in one millimetre toward its side, at the most
   RINGED = 1.6, // millimetres the skin under an eye may stand out before the cheek below it
-  LIT = 0.86, // geometry/people/person-far.js: the body's surface is laid on brighter than a near head's
   ALIKE = 0.1; // how far apart a face may be near and far off
 
 // How far forward the sculpted face stands at a place seen from the front (millimetres).
@@ -64,13 +63,7 @@ test('a face far off is as light as the same one near, and of the same colour', 
       { flesh } = near.head,
       stride = (far.parts.color.length * 3) / far.parts.position.length,
       close = skinOf(flesh.position, flesh.color, flesh.position.length / 3, near.eyeP, (i, k, c) => (c[i * 4 + k] / 255) ** 2),
-      off = skinOf(
-        far.parts.position,
-        far.parts.color,
-        far.parts.position.length / 3,
-        far.eyeP,
-        (i, k, c) => c[i * stride + k] / 255 / LIT,
-      );
+      off = skinOf(far.parts.position, far.parts.color, far.parts.position.length / 3, far.eyeP, (i, k, c) => c[i * stride + k] / 255);
     for (let k = 0; k < 3; k++)
       assert.ok(
         Math.abs(off[k] / close[k] - 1) < ALIKE,

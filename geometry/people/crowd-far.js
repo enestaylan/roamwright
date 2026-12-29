@@ -120,7 +120,7 @@ function buildPressCrowd(cut, { dyeColor = CROWD_DYE, pantsColor = CROWD_PANTS, 
   builder.tg = [];
   const cloth = C(dyeColor),
     lower = C(pantsColor),
-    hair = C(0x0000b2),
+    hair = C(0x0000d0),
     boot = bootColor === undefined ? BOOT : C(bootColor),
     skin = [0.88, 0.85, 0.81];
   // Compact standing/walking silhouette (~116 tris) preserving height, broad shoulders, tunic dye, rounded head, hair, and gait bones.
@@ -191,7 +191,7 @@ function buildMassCrowd(cut, { dyeColor = CROWD_DYE, pantsColor = CROWD_PANTS } 
   builder.tg = [];
   const cloth = C(dyeColor),
     lower = C(pantsColor),
-    hair = C(0x0000b2),
+    hair = C(0x0000d0),
     skin = [0.88, 0.85, 0.81];
   // Minimal 3D silhouette (~24 tris) for distant ranks where limbs are sub-pixel, keeping height, shoulder width,
   // tunic/lower/skin/hair palette channels, and root/leg/head bones so walks and kneeling poses bake identically.
@@ -230,7 +230,7 @@ function buildFarCrowd(
   builder.tg = [];
   const cloth = C(dyeColor),
     lower = C(pantsColor),
-    hair = C(0x0000b2),
+    hair = C(0x0000d0),
     boot = bootColor === undefined ? BOOT : C(bootColor),
     skin = [0.88, 0.85, 0.81];
   const torso = [
