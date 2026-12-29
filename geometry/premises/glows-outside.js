@@ -1,5 +1,5 @@
 /**
- * What of a house lights the ground before it by night: the lamps that stand and hang around it and in its courts, and the glazed fronts its doors stand in,
+ * What of a house lights the ground before it by night: the lamps that stand and hang around it and in its courts, its lit eaves and the glazed fronts its doors stand in,
  * with the lit hall behind. Read from the same data the house is built from, for the map of light on a town's ground. Worker-safe.
  *
  * ```js
@@ -22,6 +22,7 @@ import { GB } from '../builder/builder.js';
 import { burningIn } from '../props/craft.js';
 import { THINGS, buildThing } from '../props/thing-kinds.js';
 import { nearestSide } from './level-faces.js';
+import { layRibbedEave } from './ribbed-eave.js';
 
 const LAMP = { reach: 15, bright: 1.5, least: 1.8 }, // metres; how bright the ground under a lamp is for the light its flame gives; and the lowest a lamp counts as
   FRONT = { wide: 4, reach: 14, bright: 0.75 }; // a glazed front, as wide as it says
@@ -70,5 +71,18 @@ export function glowsOutside({ outline, at = [0, 0], turn = 0, storeys, around: 
           out = [nx * cos + nz * sin, nz * cos - nx * sin];
         return { ...placed(end(-1)), to: end(1), out, reach: FRONT.reach, strength: Math.min(1, FRONT.bright * strength) };
       });
+  // Each strip lights only the paving on the projecting side of the wall, like a long window.
+  for (const eave of around?.eaves ?? []) {
+    if (!eave.glow) continue;
+    for (const strip of layRibbedEave(eave).lights) {
+      const [x, z] = toWorld(strip.from),
+        to = toWorld(strip.to),
+        dx = to[0] - x,
+        dz = to[1] - z,
+        length = Math.hypot(dx, dz);
+      if (length)
+        fronts.push({ x, z, to, out: [-dz / length, dx / length], reach: FRONT.reach, strength: Math.min(1, strip.bright * strength) });
+    }
+  }
   return [...lamps, ...fronts];
 }

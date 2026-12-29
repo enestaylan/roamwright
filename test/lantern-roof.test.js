@@ -273,3 +273,26 @@ test('the colours between the ribs belong to the inner glass alone', () => {
   assert.throws(() => hall([[]]), /dome.panes/);
   assert.throws(() => hall([[0x113763], [0x184987, 0x449acf]]), /dome.panes/);
 });
+
+test('folds on a returning eave stop at its mitres, with a strip of light in front of the facing', () => {
+  const line = [
+      [0, 0],
+      [0, -8],
+      [10, -8],
+      [10, 0],
+    ],
+    eave = layRibbedEave({ line, closed: true, y: 6, out: 2, seams: 0.5, thick: 0.16, fall: 0.2, glow: { offset: 0.7 } }),
+    faces = new CityFaces();
+  eave.build(faces);
+  agree(faces, 'folded roof');
+  assert.deepEqual(eave.lights[0].from, [0.7, -0.7]);
+  const ridges = facesOf(faces).filter(({ corners }) =>
+    corners.some(([x, y, z]) => y > 6.16 - 0.2 * Math.min(x, 10 - x, -z, 8 + z) + 0.01),
+  );
+  assert.equal(ridges.length, (2 * (8 + 10 + 8 + 10)) / 0.5);
+  for (const { corners } of ridges)
+    for (const [x, y, z] of corners) {
+      const depth = Math.min(x, 10 - x, -z, 8 + z);
+      assert.ok(depth >= 0 && depth <= 2 && y >= 6.16 - 0.2 * depth - 1e-5 && y <= eave.solids[0].y1 + 1e-5);
+    }
+});
