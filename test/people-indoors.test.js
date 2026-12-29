@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { readBuilding } from '../geometry/premises/building-plan.js';
+import { furnish } from '../geometry/rooms/furnish.js';
+import { startRoom } from '../geometry/rooms/room-frame.js';
 import { peopleIndoors } from '../motion/towns/people-indoors.js';
 import { createPlacePeople } from '../motion/towns/place-people.js';
 
@@ -81,4 +83,14 @@ test('the topmost storey is come to by the stair that ends on it, above a hall t
   assert.equal(upper.doors.length, 1);
   const [{ x, z }] = upper.doors;
   assert.ok(x > 7 && x < 15 && z > 9 && z < 12, `at ${x}, ${z}`);
+});
+
+test('one sits on whatever has a seat: on the high stool of a bench and on a chair as on a moulded shell', () => {
+  for (const thing of ['highStool', 'chair', 'armchair', 'shellChair']) {
+    const room = startRoom('here', { x: 0, z: 0 });
+    furnish(room, thing, { x: 2, z: 1, yaw: 0.5 });
+    assert.equal(room.seats.length, 1, thing);
+    const [{ x, y, z, yaw }] = room.seats;
+    assert.ok(Math.hypot(x - 2, z - 1) < 0.2 && y > 0.3 && y < 0.8 && Math.abs(yaw - 0.5) < 1e-6, thing);
+  }
 });

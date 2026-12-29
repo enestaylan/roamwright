@@ -13,7 +13,7 @@ import { ENGINEERING } from '../notices.js';
 const TRAVERTINE = 0xe6dbc2,
   FRAME = 0x6d8494,
   BLUE = 0x34506b,
-  AMBER = 0xffc766,
+  AMBER = 0xe9a94a,
   WOOD = 0xb07a45,
   WHITE = { surface: 'render', colour: 0xefece3, wear: 0.16 }, // round the court
   LIFT = [32.27, -14.6, -Math.PI / 2];
@@ -25,11 +25,11 @@ const STAIRS = [
 
 // The corridors: grey as high as a shoulder, where bags and trolleys rub along, and a ceiling that hangs lower than the rooms'.
 const way = {
-    floor: { surface: 'tile', colour: 0xada89c, wear: 0.28 },
-    wall: { surface: 'paint', colour: 0xdedbd1, wear: 0.14, dado: { high: 1.15, surface: 'paint', colour: 0x8f9a9e }, skirting: { colour: 0x7d7a72, surface: 'granite' } }, // prettier-ignore
+    floor: { surface: 'tile', colour: 0xb1a58f, wear: 0.3 },
+    wall: { surface: 'paint', colour: 0xe4dccb, wear: 0.16, dado: { high: 1.15, surface: 'paint', colour: 0x9d9685 }, skirting: { colour: 0x7d7a72, surface: 'granite' } }, // prettier-ignore
     ceiling: { high: 3 },
   },
-  hallFloor = { floor: { surface: 'granite', colour: 0x8b8780, wear: 0.22 } },
+  hallFloor = { floor: { surface: 'granite', colour: 0x988a75, wear: 0.26 } },
   shopFloor = {
     floor: { surface: 'concrete', colour: 0x8d8c86, wear: 0.4 },
     wall: { surface: 'paint', colour: 0xd6d4c8, wear: 0.24, dado: { high: 1.6, surface: 'paint', colour: 0x5f7a78 } },
@@ -216,7 +216,7 @@ const PROJECTS = [
 const TABLES = [[19.4, -15.2], [23, -14.6], [26.4, -15.3], [18.9, -10.6], [22.4, -11], [25.8, -10.4]]; // prettier-ignore
 const COURT = [
   { thing: 'footTable', wide: 0.8, places: TABLES },
-  ...TABLES.map((middle, i) => seatedRound('wovenChair', middle, i % 3 ? 4 : 3, 0.86, { chair: { cane: i % 2 ? 0x4a3323 : 0x5b4029 } })),
+  ...TABLES.map((middle, i) => seatedRound('wovenChair', middle, i % 3 ? 4 : 3, 0.86, { chair: { cane: i % 2 ? 0x7a5636 : 0x8f6b45 } })),
   { thing: 'cup', y: 0.74, places: [[19.3, -15], [23.1, -14.5], [26, -10.5], [22.3, -11.2]] }, // prettier-ignore
   { thing: 'pebbleBed', wide: 8.8, deep: 0.8, places: [[29, -12.8, Math.PI / 2]] },
   { thing: 'planter', places: [[17.1, -16.8, 0], [28, -8.8, 0], [17.1, -8.8, 0]] }, // prettier-ignore
@@ -237,8 +237,8 @@ export default {
   style: {
     ...DRESSED,
     called: { ...DRESSED.called, electronicsLab: 'Elektronik Laboratuvarı', machineShop: 'Atölye' },
-    floor: { surface: 'tile', colour: 0xb3ad9f, wear: 0.24 },
-    wall: { surface: 'paint', colour: 0xe2dfd5, wear: 0.12, skirting: { colour: 0x7d7a72, surface: 'granite' } },
+    floor: { surface: 'tile', colour: 0xb7ab95, wear: 0.26 },
+    wall: { surface: 'paint', colour: 0xe6ddcc, wear: 0.14, skirting: { colour: 0x7d7a72, surface: 'granite' } },
     ceiling: { surface: 'panel', colour: 0xdedcd4, high: 3.2 },
     rail: { high: 1.05, colour: 0x4a5056, hand: 0x9a7a54 },
     door: { color: 0x9a7a54 },
@@ -428,7 +428,7 @@ export default {
         court: {
           name: 'court',
           sky: true,
-          floor: { surface: 'brick', colour: 0x7d4636, wear: 0.3 },
+          floor: { surface: 'brick', colour: 0xa5654c, wear: 0.34 },
           sides: { corridorNorth: 'glass', corridorSouth: 'glass', corridorWest: 'glass' },
           doors: [
             { to: 'corridorSouth', wide: 1.8, leaves: 2, look: { panes: true } },
@@ -458,8 +458,8 @@ export default {
             },
             {
               name: 'entrance',
-              floor: { surface: 'granite', colour: 0x7f7b74, wear: 0.22 },
-              wall: { surface: 'paint', colour: 0xe4e1d8, wear: 0.08, dado: { high: 1.2, surface: 'stone', colour: 0xc9bd9f } },
+              floor: { surface: 'granite', colour: 0x968872, wear: 0.26 },
+              wall: { surface: 'paint', colour: 0xe8dfcd, wear: 0.12, dado: { high: 1.2, surface: 'stone', colour: 0xc9bd9f } },
               doors: [
                 {
                   at: [0, 0],
@@ -480,7 +480,7 @@ export default {
                 ...studyTables(0x3b5a78, [6.4, 2.3], [8.7, 0.6]),
                 { thing: 'hungScreen', wide: 1.1, places: [[6.6, 7.5, Math.PI]] }, // the posters of last year's projects
                 // slats of wood up the wall across from the glass, through all three storeys, and the students' pictures on them
-                { thing: 'slatPanel', wide: 11.6, high: 8.2, wood: 0xa8743f, y: 3.1, places: [[13.68, 0, -Math.PI / 2]] },
+                { thing: 'slatPanel', wide: 11.6, high: 8.2, wood: 0xa8743f, y: 3.1, places: [[13.59, 0, -Math.PI / 2]] },
                 { thing: 'wallClock', wide: 0.6, y: 2.5, places: [[13.66, 3.9, -Math.PI / 2]] },
                 { thing: 'drinksCabinet', wide: 0.8, places: [[13.3, -2.3, -Math.PI / 2]] },
                 { thing: 'wetFloorSign', places: [[1.9, 2.4, 1.1]] },
@@ -605,11 +605,11 @@ export const views = [
   { name: 'bridge', eye: [9.9, 5.9, 5.6], look: [6, 3.6, -8], fov: 70 },
   { name: 'court', eye: [17.2, -2.5, -9.4], look: [27, -2.4, -15.5], fov: 68 },
   { name: 'cafe', eye: [30.8, -2.5, -4.4], look: [21, -3.2, 6], fov: 68 },
-  { name: 'corridor', eye: [31.6, 1.7, -6.6], look: [14, 1.3, -7] },
+  { name: 'corridor', eye: [30.2, 1.7, -7.4], look: [14, 1.3, -6.7] },
   { name: 'workshop', eye: [17.3, -6.7, -9], look: [27, -7.9, -16], fov: 68 },
   { name: 'robots', eye: [31.6, -6.7, -4.6], look: [21, -7.8, 6], fov: 68 },
   { name: 'lecture', eye: [47, -3.6, 7.2], look: [33, -7.4, -2], fov: 68 },
-  { name: 'laboratory', eye: [12.8, 5.9, -21.2], look: [3, 4.9, -31], fov: 68 },
+  { name: 'laboratory', eye: [11.6, 5.9, -22.4], look: [4, 5, -30], fov: 68 },
   { name: 'office', eye: [42, 5.9, -9.6], look: [47.4, 4.9, -7], fov: 68 },
   { name: 'spine', eye: [40.2, 5.9, -11.4], look: [40.2, 5.4, 8] },
 ];

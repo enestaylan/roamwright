@@ -38,6 +38,24 @@ export const INDOORS_HERE = {
     { does: 'pass', many: 30 },
   ],
   // its storeys from the lowest: one comes in on the third
+  eb: [
+    { storey: 0, room: 'mithatCoruh', does: 'lecture', share: 0.55, hours: heldAt([1, 2, 6]) },
+    { storey: 0, room: 'foyer', does: 'wait', share: 0.4 },
+    { storey: 0, room: 'studio', does: AT_BENCH, share: 0.5, minutes: [20, 60], hours: LATE },
+    { storey: 0, room: 'seminar', does: 'meet', share: 0.7, hours: heldAt(SEMINARS) },
+    { storey: 1, room: 'research', does: 'study', share: 0.6, hours: LATE },
+    { storey: 0, room: 'entrance', does: { read: 3, phone: 3, chat: 4, type: 2 }, share: 0.5 },
+    ...[0, 1].flatMap(storey => [
+      ...['room1', 'room2', 'room3', 'room4'].map((room, i) => ({ storey, room, does: 'lecture', share: 0.75 - 0.1 * i, hours: heldAt(LECTURES.filter(n => (n + storey) % 4 !== i)) })),
+      { storey, room: storey ? 'room6' : 'room5', does: AT_BENCH, share: 0.6, minutes: [20, 60], hours: heldAt(LECTURES.filter(n => n % 3)) },
+      { storey, room: storey ? 'room5' : 'room6', does: 'study', share: 0.6, hours: LATE },
+      { storey, room: 'aisle', does: 'wait', share: 0.6 },
+      { storey, does: 'pass', many: storey ? 12 : 16 },
+    ]),
+    { storey: 1, room: 'reading', does: 'study', share: 0.6, hours: LATE },
+    { storey: 1, room: 'landing', does: 'wait', share: 0.5 },
+    ...[1, 2, 3, 4, 5].map(n => ({ storey: 1, room: `office${n}`, does: 'study', many: 1, hours: OFFICES })),
+  ], // prettier-ignore
   ee: [
     { storey: 0, room: 'conference', does: 'lecture', share: 0.6, hours: heldAt([1, 2, 6]) },
     ...['northA', 'northB', 'studentLab', 'robots', 'eastLab'].map((room, i) => ({ storey: 0, room, does: AT_BENCH, share: 0.7 - 0.1 * i, minutes: [20, 60], hours: i < 3 ? heldAt(LECTURES.filter(n => n % 3 !== i)) : LATE })),

@@ -27,6 +27,7 @@ import { readBuilding } from '../../geometry/premises/building-plan.js';
 import { buildingSolids } from '../../geometry/premises/building-solids.js';
 import { createRoomSight } from '../../geometry/premises/room-sight.js';
 import { fillQuadIndices } from '../../geometry/meshes/quad-parts.js';
+import { insidePolygon } from '../../math/plane/polygon.js';
 import { createPrismField } from '../../motion/solids/prism-field.js';
 import { cityMesh } from '../towns/city-mesh.js';
 import { drawAround } from './drawn-around.js';
@@ -259,6 +260,12 @@ export function createWalkInBuilding({ plan, around = plan.around, kit, parent, 
       },
       nearest = ids => ids.filter(id => !built.has(id)).sort((a, b) => farTo(a) - farTo(b))[0] ?? null,
       first = nearest([...seen]);
+    if (home === null) {
+      const here = courts.find(
+        id => !built.has(id) && cells.find(cell => cell.id === id).rooms.some(room => room.parts.some(part => insidePolygon(part, ex, ez))),
+      );
+      if (here !== undefined) return here; // one stands in it, and would see people sit on nothing until all behind its glass is there
+    }
     if (first !== null) return first;
     // a court is looked into from every side of the house: what stands there comes before the rooms next door
     const court = nearest(courts);

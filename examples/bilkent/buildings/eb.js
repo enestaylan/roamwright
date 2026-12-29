@@ -4,9 +4,30 @@
  *
  * @module
  */
+import { lounge, porterDesk, studyTables } from 'roamwright/geometry/rooms/furniture-groups.js';
+import { DRESSED, board, hose, picture, pots, seats, standing } from '../dress.js';
+import { forUse } from '../house-uses.js';
+import { ENGINEERING } from '../notices.js';
+
 const TRAVERTINE = 0xe0d6be,
+  OAK = 0x8a5c36,
+  RED = 0x7a2a26,
+  GREEN = 0x3f5a48,
   BROWN = 0x3d2a20,
   CREEPER = [0x46642f, 0x54753a, 0x3a5529, 0x4b6d33, 0x5f7f3c, 0x3f5c2b, 0x4f6f36, 0x66763a]; // of May
+
+// The ways along the rooms: a foot of oak-brown paint where bags rub, and stone trodden dull.
+const way = {
+  floor: { surface: 'stone', colour: 0xa79a83, wear: 0.34 },
+  wall: {
+    surface: 'paint',
+    colour: 0xe5dcc8,
+    wear: 0.16,
+    dado: { high: 1.1, surface: 'paint', colour: 0x9a8468 },
+    skirting: { colour: 0x5d4a3a, surface: 'wood' },
+  },
+  ceiling: { high: 3.3 },
+};
 
 // Six rooms on both sides of an aisle: 01 to 04 of 110 square metres for 75, as the university's lecture halls are, and two small ones at the end.
 const side = (floor, [first, second, third], more) => ({
@@ -15,20 +36,45 @@ const side = (floor, [first, second, third], more) => ({
   parts: [
     { name: `room${first}`, use: 'classroom', doors: [{ to: 'aisle', along: 0.2, sign: `EB-${floor}0${first}` }] },
     { name: `room${second}`, use: 'classroom', doors: [{ to: 'aisle', along: 0.2, sign: `EB-${floor}0${second}` }] },
-    { name: `room${third}`, use: more, doors: [{ to: 'aisle', along: 0.2 }] },
+    { name: `room${third}`, use: more, doors: [{ to: 'aisle', along: 0.2, sign: `EB-${floor}0${third}` }] },
   ],
 });
 const classes = floor => ({
   cut: 'z',
   at: [-7.6],
   parts: [
-    { name: 'corridor' },
+    {
+      name: 'corridor',
+      ...way,
+      things: [
+        board(ENGINEERING, [-58, -7.71, Math.PI], [-41.4, -7.71, Math.PI]),
+        hose([-53.9, -7.71, Math.PI]),
+        seats([-55.7, -7.94, Math.PI], [-44.6, -7.94, Math.PI]),
+        picture([-38.8, -7.63, Math.PI], [-37.4, -7.63, Math.PI]),
+        floor === 1
+          ? { thing: 'drinksCabinet', wide: 0.8, places: [[-52.6, -8, Math.PI]] }
+          : { thing: 'instrumentCabinet', places: [[-52.6, -7.88, Math.PI], [-47.4, -7.88, Math.PI]] }, // prettier-ignore
+        { thing: 'sortingBins', places: [[-35.6, -7.94, Math.PI]] },
+        pots([-59.4, -9.8], [-33.7, -8.2]),
+      ],
+    }, // prettier-ignore
     {
       cut: 'x',
       at: [-51, -48.4],
       parts: [
         side(floor, [1, 3, 5], floor === 1 ? 'electronicsLab' : 'computerRoom'),
-        { name: 'aisle', sides: { corridor: 'open' } },
+        {
+          name: 'aisle',
+          ...way,
+          sides: { corridor: 'open' },
+          things: [
+            board(ENGINEERING, [-50.89, 3.7, Math.PI / 2]),
+            board(ENGINEERING, [-48.51, 13, -Math.PI / 2]),
+            seats([-50.66, -3.8, Math.PI / 2], [-48.74, 4.6, -Math.PI / 2], [-50.66, 13.4, Math.PI / 2]),
+            picture([-48.43, -4.4, -Math.PI / 2], [-50.97, 15.4, Math.PI / 2]),
+            pots([-50.6, 19], [-48.8, 19]),
+          ],
+        },
         side(floor, [2, 4, 6], floor === 1 ? 'seminarRoom' : 'electronicsLab'),
       ],
     },
@@ -74,10 +120,12 @@ export default {
     [-33, 14.8],
   ],
   style: {
-    floor: { surface: 'stone', colour: 0xb4a78f },
-    wall: { surface: 'paint', colour: 0xe8e0cf },
-    ceiling: { surface: 'panel', colour: 0xe8e5dd },
-    door: { color: BROWN },
+    ...DRESSED,
+    called: { ...DRESSED.called, electronicsLab: 'Devre Laboratuvarı' },
+    floor: { surface: 'stone', colour: 0xb0a288, wear: 0.24 },
+    wall: { surface: 'paint', colour: 0xe4dbc7, wear: 0.12, skirting: { colour: 0x5d4a3a, surface: 'wood' } },
+    ceiling: { surface: 'panel', colour: 0xe2ddd0, high: 3.4 },
+    door: { color: 0x6b4630 },
   },
   storeys: [
     {
@@ -91,30 +139,66 @@ export default {
             at: [-52.2, -44],
             parts: [
               {
-                name: 'mithatCoruh',
-                hall: { foot: [-61, -62], yaw: Math.PI, seats: 300 },
-                wall: { surface: 'wood', colour: 0x8a5c36 },
-                floor: { surface: 'cloth', colour: 0x5b1f22 },
-                doors: [{ to: 'foyer', at: [-52.2, -58], wide: 1.8, high: 2.3, leaves: 2, sign: 'Mithat Çoruh Amfisi' }],
+                cut: 'z',
+                at: [-46.2, -37.6],
+                parts: [
+                  {
+                    name: 'mithatCoruh',
+                    hall: { foot: [-61, -62], yaw: Math.PI, seats: 300 },
+                    wall: { surface: 'wood', colour: 0x8a5c36 },
+                    floor: { surface: 'cloth', colour: 0x5b1f22, wear: 0.14 },
+                    serves: 'lectureRoom',
+                    doors: [{ to: 'foyer', at: [-52.2, -58], wide: 1.8, high: 2.3, leaves: 2, sign: 'Mithat Çoruh Amfisi' }],
+                  },
+                  // behind its last row
+                  { name: 'studio', use: 'electronicsLab', doors: [{ to: 'foyer', at: [-52.2, -44], sign: 'EB-005' }] },
+                  { name: 'seminar', use: 'seminarRoom', doors: [{ to: 'foyer', at: [-52.2, -31.2], sign: 'EB-006' }] },
+                ],
               },
               {
                 name: 'foyer',
-                floor: { surface: 'granite', colour: 0x77706a },
+                floor: { surface: 'granite', colour: 0x77706a, wear: 0.22 },
+                wall: { surface: 'paint', colour: 0xe4dbc7, wear: 0.1, dado: { high: 2.2, surface: 'wood', colour: OAK } },
                 things: [
                   {
                     thing: 'paddedBench',
                     places: [
-                      [-44.6, -52, -Math.PI / 2],
-                      [-44.6, -38, -Math.PI / 2],
+                      [-44.6, -52.6, -Math.PI / 2],
+                      [-44.6, -36.4, -Math.PI / 2],
+                      [-51.6, -52, Math.PI / 2],
                     ],
                   },
+                  {
+                    thing: 'highTable',
+                    wide: 0.7,
+                    places: [
+                      [-49.4, -49.4],
+                      [-47, -46.4],
+                      [-49.6, -43.6],
+                    ],
+                  },
+                  {
+                    thing: 'cup',
+                    y: 1.08,
+                    places: [
+                      [-49.3, -49.3],
+                      [-46.9, -46.6],
+                      [-49.5, -43.5],
+                    ],
+                  },
+                  { thing: 'hungScreen', wide: 1.1, places: [[-50.4, -36.6, Math.PI / 2]] }, // posters of the last conference
+                  { thing: 'pegRail', wide: 2.4, y: 1.65, places: [[-52.09, -47.4, Math.PI / 2]] },
+                  board(ENGINEERING, [-52.09, -41, Math.PI / 2]),
+                  hose([-52.09, -34.4, Math.PI / 2]),
+                  ...lounge(RED, [-48.8, -31.6]),
+                  pots([-51.7, -60.6], [-44.5, -29.6], [-44.5, -60.6]),
                 ],
               },
               {
                 cut: 'z',
                 at: [-50, -39],
                 parts: [
-                  { name: 'washroom', doors: ['foyer'] },
+                  { name: 'washroom', ...forUse('washroom'), doors: ['foyer'] },
                   { name: 'speakers', use: 'meetingRoom', doors: ['foyer'] },
                   { name: 'office', use: 'office', doors: ['foyer'] },
                 ],
@@ -123,7 +207,8 @@ export default {
           },
           {
             name: 'entrance',
-            floor: { surface: 'granite', colour: 0x77706a },
+            floor: { surface: 'granite', colour: 0x77706a, wear: 0.24 },
+            wall: { surface: 'paint', colour: 0xe4dbc7, wear: 0.12, dado: { high: 1.3, surface: 'stone', colour: 0xcbbd9f } },
             doors: [
               {
                 at: [-72.8, -20.3],
@@ -133,7 +218,39 @@ export default {
               { to: 'foyer', wide: 3.6, high: 3, kind: 'open' },
               { to: 'corridor', at: [-46, -10.3], wide: 2.4, high: 2.6, kind: 'open' },
             ],
-            things: [{ thing: 'noticeBoard', places: [[-58, -24, 0]], y: 1.1 }],
+            things: [
+              { thing: 'doormat', wide: 2.6, deep: 1.7, places: [[-71.6, -20.3, Math.PI / 2]] },
+              board(ENGINEERING, [-57.4, -24.09, 0], [-56.6, -15.91, Math.PI]),
+              ...porterDesk([-62.6, -17.2, Math.PI], { color: OAK }),
+              ...lounge(GREEN, [-66.6, -24.6], [-37.4, -14.2]),
+              ...studyTables(RED, [-48.6, -26.4], [-45, -24.4]),
+              ...studyTables(GREEN, [-49, -14.4], [-45.4, -12.8]),
+              standing(ENGINEERING, [-55, -20.6, Math.PI / 2]),
+              // what the first year has built, on plinths
+              {
+                thing: 'plinth',
+                wide: 0.6,
+                high: 0.9,
+                places: [
+                  [-41.4, -21.2, 0],
+                  [-39.4, -21.2, 0],
+                ],
+              },
+              { thing: 'wheeledRobot', y: 0.9, places: [[-41.4, -21.2, 0.6]] },
+              { thing: 'circuitBoard', y: 0.9, wide: 0.3, places: [[-39.4, -21.2, 0.3]] },
+              {
+                thing: 'instrumentCabinet',
+                places: [
+                  [-33.4, -17, -Math.PI / 2],
+                  [-33.4, -15.6, -Math.PI / 2],
+                ],
+              },
+              seats([-55, -24.0 + 0.14, 0]),
+              { thing: 'wallClock', wide: 0.5, y: 2.6, places: [[-59.6, -24.17, 0]] },
+              { thing: 'sortingBins', places: [[-52.9, -15.98, Math.PI]] },
+              { thing: 'wetFloorSign', places: [[-68.8, -18.6, 0.7]] },
+              pots([-71.9, -23.7], [-71.8, -16.9], [-34, -10.9], [-34, -24]),
+            ],
           },
           classes(1),
         ],
@@ -150,8 +267,22 @@ export default {
             cut: 'x',
             at: [-52.2, -44],
             parts: [
-              { name: 'hallVoid', over: 'mithatCoruh' },
-              { name: 'balcony', doors: [{ to: 'landing', wide: 2.4, high: 2.6, kind: 'open' }], use: 'waitingRoom' },
+              {
+                cut: 'z',
+                at: [-46.2, -37.6],
+                parts: [
+                  { name: 'hallVoid', over: 'mithatCoruh' },
+                  { name: 'archive', ...forUse('store'), doors: [{ to: 'balcony', at: [-52.2, -44] }] },
+                  { name: 'research', use: 'computerRoom', doors: [{ to: 'balcony', at: [-52.2, -31.2], sign: 'EB-106' }] },
+                ],
+              },
+              {
+                name: 'balcony',
+                ...way,
+                things: [board(ENGINEERING, [-52.09, -36, Math.PI / 2])],
+                doors: [{ to: 'landing', wide: 2.4, high: 2.6, kind: 'open' }],
+                use: 'waitingRoom',
+              },
               { cut: 'z', into: 5, part: { name: 'office', use: 'office', doors: ['balcony'] } },
             ],
           },
@@ -162,6 +293,14 @@ export default {
               { name: 'reading', use: 'computerRoom', doors: ['landing'] },
               {
                 name: 'landing',
+                ...way,
+                things: [
+                  ...lounge(GREEN, [-40, -14.4], [-46, -13.6]),
+                  board(ENGINEERING, [-36.6, -28.89, 0]),
+                  standing(ENGINEERING, [-48.4, -20, Math.PI / 2]),
+                  seats([-33.4, -14.6, -Math.PI / 2]),
+                  pots([-33.8, -28.2], [-51.4, -11], [-33.8, -11]),
+                ],
                 doors: [
                   { at: [-33, -20], wide: 1.8, leaves: 2, name: 'toEA' },
                   { to: 'corridor', wide: 2.4, high: 2.6, kind: 'open' },
@@ -247,7 +386,13 @@ export const views = [
   { name: 'street', eye: [-98, 1.7, -28], look: [-72, 4, -18] },
   { name: 'door', eye: [-79, 1.7, -20.3], look: [-72, 1.6, -20.3] },
   { name: 'foyer', eye: [-68, 1.7, -22], look: [-54, 1.6, -18] },
-  { name: 'class', eye: [-64, 1.7, 1.5], look: [-53, 1.2, 7] },
+  { name: 'hall', eye: [-54.2, 5.2, -47.2], look: [-62, 1.2, -63], fov: 68 },
+  { name: 'lobby', eye: [-51, 1.7, -30], look: [-47.6, 1.2, -56], fov: 68 },
+  { name: 'corridor', eye: [-34.4, 1.7, -9.6], look: [-60, 1.4, -8.6] },
+  { name: 'class', eye: [-64.6, 1.7, 1.5], look: [-53, 1.2, 7], fov: 68 },
+  { name: 'laboratory', eye: [-52.4, 1.7, 9.6], look: [-64, 0.8, 17], fov: 68 },
+  { name: 'computers', eye: [-52.4, 6.8, 9.6], look: [-64, 5.8, 17], fov: 68 },
+  { name: 'landing', eye: [-34, 6.8, -12], look: [-50, 6, -24], fov: 68 },
 ];
 
 /** Drawn after the map and pictures of the place, each with its year where one is told. */

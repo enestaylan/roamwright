@@ -2672,7 +2672,7 @@ const plan = { name: 'The house', outline: [[0, 0], [0, 8], [12, 8], [12, 0]], s
 lightStreets(cityUniforms(), { items: [], more: glowsOutside({ ...plan, around }) }); // two pools of light before the door
 ```
 
-**Gives back:** In the world, `more` for `lightStreets`. **Shown by:** [bilkent/world.js](../../examples/bilkent/world.js).
+**Gives back:** In the world, `more` for `lightStreets`. **Shown by:** [bilkent/building.js](../../examples/bilkent/building.js), [bilkent/world.js](../../examples/bilkent/world.js).
 
 ## The lights of a far town, a shore or a road at night
 
@@ -2764,7 +2764,7 @@ const { fittings, houses } = planQuarter({ seed: 7 }),
 lightStreets(uniforms, { items: fittings.items, houses }); // every material made with these reads it
 ```
 
-**Shown by:** [bilkent/world.js](../../examples/bilkent/world.js), [istanbul-today/world.js](../../examples/istanbul-today/world.js).
+**Shown by:** [bilkent/building.js](../../examples/bilkent/building.js), [bilkent/world.js](../../examples/bilkent/world.js).
 
 ## The porch, the steps, the colonnade and the canopy of a house told beside its plan
 
