@@ -1,9 +1,9 @@
 /** What lives there besides its people: goats among the graves, dogs and cats of nobody's, gulls over the water, pigeons about the tower. */
 import { mulberry32 } from 'roamwright/math/numbers/random.js';
-import { grazeHerd } from 'roamwright/motion/herds/herd-graze.js';
 import { createBirdFlock } from 'roamwright/rendering/animals/bird-flock.js';
 import { creatureMaterial } from 'roamwright/rendering/animals/creature-material.js';
 import { createHerdSkins } from 'roamwright/rendering/animals/crowd-herd.js';
+import { bringHerds } from 'roamwright/rendering/world/world-herds.js';
 import { flyerIn } from 'roamwright/rendering/world/world-flyer.js';
 import { FLOCKS, HERDS, seed, STRAYS } from './place.js';
 
@@ -15,8 +15,11 @@ import { FLOCKS, HERDS, seed, STRAYS } from './place.js';
  */
 export const beastsBy = run => ({ herdMaterial: () => creatureMaterial(), herdSkins: createHerdSkins({ run }) });
 
+/** The herds and the strays, for the world's people to bring in. */
+export const bringBeasts = bringHerds({ herds: HERDS, strays: STRAYS, seed: seed + 3 });
+
 /**
- * Brings them all in once the people stand.
+ * Has the birds fly.
  *
  * @param {object} world What `createWorld` gives `build`.
  * @returns {(seconds: number) => void} What moves the birds, once a frame, told how long the world has stood.
@@ -28,19 +31,6 @@ export function bringLife(world) {
       world.worldGroup.add(flock.mesh);
       return seconds => flock.update(at[0], at[1], at[2], reach, deep, seconds, pace);
     });
-  world.bringBeasts = ({ people, crowds }) => {
-    for (const { kind, x, z, count, radius, size, tones } of HERDS)
-      crowds.addCrowd(
-        grazeHerd(random, { count, x, z, radius, size, spread: 0.14, roam: 2.5, body: [0.55, 0.25], room: [1, 2.8], young: 0.2 }),
-        { tones, x, z, range: 260, kind: 'herd', beasts: crowds.herdSkins.herdLook(kind) },
-      );
-    for (const {
-      about: [x, z],
-      reach,
-      ...beasts
-    } of STRAYS)
-      crowds.streetBeasts(people, random, beasts, x, z, reach, 'world');
-  };
   return seconds => {
     for (const fly of birds) fly(seconds);
   };

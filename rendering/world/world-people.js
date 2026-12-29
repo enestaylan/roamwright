@@ -69,6 +69,8 @@ export function sendAheadForPeople(workers, { crowds = {}, createCrowds, kinds }
  *   of the world's own. It is told all that `createCrowdSystem` is, and `workers`.
  * @param {(given: { groundAt: (x: number, z: number) => number, spaces: object, seed: number, clearAt?: Function }) => { figures: object[], middle: { x: number, z: number }, reach: number, seen?: number, update: (dt: number, hour: number) => void }[]} [options.movers]
  *   Gives people who go by their own hours, moved by whoever made them and drawn to `seen` metres past where they are: `createPlacePeople` (motion/towns/place-people.js).
+ * @param {(own: { people: object[], crowds: object }) => void} [options.bring] Brings in who else is drawn with them, beasts for one (`bringHerds`), before the crowds
+ *   are raised: who comes later is not drawn.
  * @returns {{ people: object[], movers: object[], crowds: object, ready: Promise<void>, whole: Promise<void>, update: (seconds: number, lightDir: object, hour?: number, wind?: object) => void, follow: (level: {
  *   crowd: number, detail: number }) => void }} `ready` is kept once they stand, those near only as their own
  *   bodies come from the workers, the nearest first, and `whole` once all have: until `ready` `update` does nothing; by its hour of the day most of
@@ -96,6 +98,7 @@ export function standWorldPeople({
   crowds: more = {},
   flyer = () => null,
   createCrowds = createCrowdSystem,
+  bring,
 }) {
   const doors = homes.map(({ x, z, d, rot }) => ({
       x: x + (Math.sin(rot) * d) / 2,
@@ -183,6 +186,7 @@ export function standWorldPeople({
     }
     stand = true;
   }
+  bring?.({ people: everybody(), crowds });
   return {
     people: everybody(),
     movers: moved,

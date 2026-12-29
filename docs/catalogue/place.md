@@ -333,7 +333,7 @@ const cattle = grazeHerd(mulberry32(7), { count: 12, x: 0, z: 0, radius: 20 });
 cattle.length; // the grown and their young, for `addCrowd` with the kind 'herd'
 ```
 
-**Gives back:** Crowd members, the grown first, then the young; each young one's `mother` is her place in the list. **Shown by:** [istanbul-1580/life.js](../../examples/istanbul-1580/life.js), [small-world-life.js](../../examples/small-world-life.js).
+**Gives back:** Crowd members, the grown first, then the young; each young one's `mother` is her place in the list. **Shown by:** [small-world-life.js](../../examples/small-world-life.js).
 
 ## A herd killed at a cliff's foot, or beasts dead on a field
 

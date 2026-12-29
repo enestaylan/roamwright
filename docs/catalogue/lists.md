@@ -341,6 +341,7 @@ In `createWorld`, each by its name: `false` for none, an object of these options
 | `crowds`       | More for `createCrowdSystem`: looks, skins, hair, materials ...                                                                                                        |
 | `createCrowds` | Another maker of crowds: `dressedPeople` (dressed-people.js), for people in clothes of the world's own. It is told all that `createCrowdSystem` is, and `workers`.     |
 | `movers`       | Gives people who go by their own hours, moved by whoever made them and drawn to `seen` metres past where they are: `createPlacePeople` (motion/towns/place-people.js). |
+| `bring`        | Brings in who else is drawn with them, beasts for one (`bringHerds`), before the crowds are raised: who comes later is not drawn.                                      |
 
 ### sky
 

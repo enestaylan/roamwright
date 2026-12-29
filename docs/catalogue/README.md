@@ -1303,6 +1303,7 @@ What holds for the whole of it: sky, weather, sound, the visitor who walks and f
 - [clouds whose shadows lie under them](world.md#clouds-whose-shadows-lie-under-them): `createCloudField`
 - [clouds with depth for a few thousand pixels a frame](world.md#clouds-with-depth-for-a-few-thousand-pixels-a-frame): `createCloudDome`
 - [far shadows and the open sky's shade drawn by turns, never two in a frame](world.md#far-shadows-and-the-open-skys-shade-drawn-by-turns-never-two-in-a-frame): `createShadeTurns`
+- [goats on a slope, a pack mule by a market, street dogs and cats, all in a world told by its data](world.md#goats-on-a-slope-a-pack-mule-by-a-market-street-dogs-and-cats-all-in-a-world-told-by-its-data): `bringHerds`
 - [ground to stand on, decks, walls and the edge of the world](world.md#ground-to-stand-on-decks-walls-and-the-edge-of-the-world): `createSpaces`
 - [haze in the low ground and over the rim of the land](world.md#haze-in-the-low-ground-and-over-the-rim-of-the-land): `installHeightHaze`
 - [houses that nobody walks or flies through](world.md#houses-that-nobody-walks-or-flies-through): `addHouses`

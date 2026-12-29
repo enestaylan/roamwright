@@ -607,6 +607,21 @@ followShade(1 / 60); // each frame, once the camera and the light stand
 
 **Gives back:** Called once a frame.
 
+## Goats on a slope, a pack mule by a market, street dogs and cats, all in a world told by its data
+
+`bringHerds` of `rendering/world/world-herds.js`. The beasts of a world told by rows: herds that graze about a place, and dogs and cats that go about among its people. What it gives is the `bring` of the world's people, for a crowd draws only who is in it when it is raised.
+
+```js
+import { bringHerds } from 'roamwright/rendering/world/world-herds.js';
+
+const people = {
+  count: 20,
+  bring: bringHerds({ herds: [{ kind: 'goat', x: -34, z: -92, radius: 16, count: 11 }], strays: [{ about: [0, 20], reach: 90, dog: 6, cat: 7 }], seed: 4 }),
+};
+```
+
+**Gives back:** For `people.bring` of `createWorld`. **Shown by:** [istanbul-1580/life.js](../../examples/istanbul-1580/life.js).
+
 ## Ground to stand on, decks, walls and the edge of the world
 
 `createSpaces` of `motion/solids/spaces.js`. Keep terrain heights, raised decks and collision queries together for each space the player can enter.
