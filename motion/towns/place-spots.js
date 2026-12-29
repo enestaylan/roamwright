@@ -1,0 +1,225 @@
+/**
+ * Where people come to rest about a place, as groups of spots for `createPlacePeople`: a ring on a lawn or on a square, a row along a step, a wall or a kerb, the
+ * places round a bench that is told, people strewn over a lawn.
+ *
+ * ```js
+ * const stays = [
+ *   ringOf({ x: 4, z: 8, count: 4, wide: 0.9, rest: 'cross' }), // four on the grass
+ *   ringOf({ x: -6, z: 2, count: 3, wide: 0.6, rest: 'talk' }), // three who stand and talk
+ *   ...rowAlong({ line: [[0, 0], [9, 0]], y: 0.48, perch: 0.48, rest: 'ground' }), // on a low wall, their feet on the ground
+ *   ...onFlight({ from: [0, -4], to: [0, -7], y0: 0, y1: 1.5, steps: 10, width: 9, count: 5 }), // at the sides of a stair, where nobody walks
+ *   ...strewn({ area: [[10, 10], [30, 10], [30, 30], [10, 30]], count: 8, seed: 3 }),
+ * ];
+ * ```
+ *
+ * @level part
+ * @need places for people to sit in a ring, on a step, on a wall, about a lawn
+ * @module
+ */
+import { nearestSide } from '../../geometry/premises/level-faces.js';
+import { mulberry32 } from '../../math/numbers/random.js';
+import { TAU, lerp } from '../../math/numbers/scalar.js';
+
+const HIPS_AHEAD = 0.27, // metres before their spot whoever sits on the ground has the hips (people/pastimes.js): a ring is as wide as they sit, not as they are put
+  BESIDE = 0.64, // from one to the next side by side
+  ON_STEP = 0.3, // from the front of a step to the spot of who sits on it
+  AGAINST_BACK = 0.13, // metres behind a bench's middle that the spot is, for their hips are before it: well on the seat, the back near its back
+  TRIES = 30;
+
+/**
+ * @typedef {object} Stay Where people come to rest, one or a few together.
+ * @property {{ x: number, z: number, y?: number, yaw: number, perch?: number, table?: number, aside?: number }[]} spots Each one's place and the way they face, radians, 0 to +z;
+ *   `y` the height they rest on, metres (the ground's if left out), `perch` how much lower their feet stand; `table` how high the table before them is, and
+ *   `aside` on which side of the chair they come to it, metres to their left.
+ * @property {string} [rest='sit'] `sit`, `ground`, `cross`, `lie`, `prone`, `lean`, or upright: `talk`, `wait`, `phone`.
+ * @property {Record<string, number>} [at] What they do there, each with how often (`PASTIMES`, people/pastimes.js).
+ * @property {number[]} [minutes] How long they stay, from and to.
+ * @property {number | [number, number][]} [hours=1] How often it is chosen by the hour, 0 to 1 (`shareAt`, place-hours.js).
+ * @property {number[][]} [by] `[x, z]` they go by from the ways to it.
+ * @property {boolean} [roofed=false] Whether it is dry there in the rain.
+ */
+
+/**
+ * People in a ring who face one another.
+ *
+ * @param {object} o What a `Stay` has, and besides
+ * @param {number} o.x Its middle. @param {number} o.z
+ * @param {number} o.count How many places.
+ * @param {number} [o.wide=0.8] Metres from the middle to each.
+ * @param {number} [o.turn=0] Radians it is turned.
+ * @param {number} [o.y] The height they rest on, metres; the ground's if left out.
+ * @returns {Stay}
+ */
+export function ringOf({ x, z, count, wide = 0.8, turn = 0, y, ...stay }) {
+  const back = ['cross', 'ground', 'lie', 'prone'].includes(stay.rest) ? HIPS_AHEAD : 0,
+    spots = Array.from({ length: count }, (_, i) => {
+      const yaw = turn + (i / count) * TAU;
+      return { x: x - Math.sin(yaw) * (wide + back), z: z - Math.cos(yaw) * (wide + back), yaw, ...(y !== undefined && { y }) };
+    });
+  return { spots, ...stay };
+}
+
+/**
+ * People on a bench with a back, side by side: the street's own (`buildFitting`, geometry/towns/street-fittings.js), or any as deep.
+ *
+ * @param {object} o What a `Stay` has, and besides
+ * @param {number} o.x Its middle. @param {number} o.z
+ * @param {number} o.yaw The way they face, radians, 0 to +z.
+ * @param {number} [o.count=2] How many it seats. @param {number} [o.apart=0.84] Metres from one to the next.
+ * @returns {Stay}
+ */
+export function onBench({ x, z, yaw, count = 2, apart = 0.84, ...stay }) {
+  const spots = Array.from({ length: count }, (_, i) => {
+    const by = (i - (count - 1) / 2) * apart;
+    return { x: x + Math.cos(yaw) * by - Math.sin(yaw) * AGAINST_BACK, z: z - Math.sin(yaw) * by - Math.cos(yaw) * AGAINST_BACK, yaw };
+  });
+  return { spots, rest: 'sit', ...stay };
+}
+
+/**
+ * People in a row along an edge, their backs to its left as it is drawn, in ones, twos and threes.
+ *
+ * @param {object} o What a `Stay` has, and besides
+ * @param {number[][]} o.line `[x, z]` points of the edge.
+ * @param {number} o.y Its height, metres. @param {number} [o.perch=0] How much lower the feet stand.
+ * @param {number} [o.apart=0.62] Metres from one to the next of those who sit together, and `between` two groups.
+ * @param {number} [o.between=1.5]
+ * @param {number} [o.back=0] Metres their spot is behind the edge.
+ * @param {number} [o.seed=0]
+ * @returns {Stay[]} One for each group.
+ */
+export function rowAlong({ line, y, perch = 0, apart = 0.62, between = 1.5, back = 0, seed = 0, ...stay }) {
+  const random = mulberry32(seed + 4127),
+    stays = [];
+  for (let i = 1; i < line.length; i++) {
+    const [[x0, z0], [x1, z1]] = [line[i - 1], line[i]],
+      long = Math.hypot(x1 - x0, z1 - z0),
+      [ux, uz] = [(x1 - x0) / long, (z1 - z0) / long],
+      yaw = Math.atan2(-uz, ux); // (to the right of the way it is drawn)
+    let at = apart / 2 + random() * between * 0.5;
+    while (at < long - apart / 2) {
+      const spots = [],
+        many = 1 + Math.floor(random() * 3);
+      for (let n = 0; n < many && at < long - apart / 2; n++, at += apart)
+        spots.push({ x: x0 + ux * at - Math.sin(yaw) * back, z: z0 + uz * at - Math.cos(yaw) * back, y, perch, yaw: yaw + (many > 1 ? (n - (many - 1) / 2) * -0.18 : 0) });
+      stays.push({ spots, ...stay });
+      at += between * lerp(0.6, 1.4, random());
+    }
+  } // prettier-ignore
+  return stays;
+}
+
+/**
+ * A door of a house for the `doors` of `createPlacePeople`: in the wall nearest to a point, as the end of a map's path, looking out.
+ *
+ * @param {number[][]} outline The house's `[x, z]` corners, either way round.
+ * @param {number[]} point
+ * @returns {{ x: number, z: number, yaw: number, off: number }} `yaw` is the way one looks who comes out, radians, 0 to +z; `off` how far from the point the wall is, metres.
+ */
+export function doorInWall(outline, point) {
+  const { at, side, off } = nearestSide(outline, point),
+    [[ax, az], [bx, bz]] = [outline[side], outline[(side + 1) % outline.length]],
+    way = Math.sign(outline.reduce((sum, [x, z], i) => sum + outline.at(i - 1)[0] * z - x * outline.at(i - 1)[1], 0));
+  return { x: at[0], z: at[1], yaw: Math.atan2((bz - az) * way, (ax - bx) * way), off };
+}
+
+/**
+ * People who sit on the steps of a stair, at its sides, so that others go up and down in the middle.
+ *
+ * @param {object} o What a `Stay` has, and besides
+ * @param {number[]} o.from `[x, z]` of the middle of the foot. @param {number[]} o.to And of the head.
+ * @param {number} o.y0 The height of the foot, metres. @param {number} o.y1 And of the head.
+ * @param {number} o.steps How many risers it has.
+ * @param {number} o.width Metres.
+ * @param {number} o.count How many groups, of one to three side by side.
+ * @param {number} [o.kept=0.45] The share of its breadth kept free in the middle.
+ * @param {number} [o.seed=0]
+ * @returns {Stay[]} Fewer where there is no room for them.
+ */
+export function onFlight({ from, to, y0, y1, steps, width, count, kept = 0.45, seed = 0, ...stay }) {
+  if (y1 < y0) return onFlight({ ...stay, from: to, to: from, y0: y1, y1: y0, steps, width, count, kept, seed });
+  const random = mulberry32(seed + 6301),
+    long = Math.hypot(to[0] - from[0], to[1] - from[1]),
+    [ux, uz] = [(to[0] - from[0]) / long, (to[1] - from[1]) / long],
+    [deep, rise] = [long / steps, (y1 - y0) / steps],
+    yaw = Math.atan2(-ux, -uz),
+    [inner, outer] = [(width / 2) * kept, width / 2 - 0.35],
+    taken = [],
+    stays = [];
+  for (let tries = 0; stays.length < count && tries < count * TRIES; tries++) {
+    const step = 2 + Math.floor(random() * Math.max(1, steps - 2)),
+      side = random() < 0.5 ? -1 : 1,
+      many = Math.min(1 + Math.floor(random() * 3), 1 + Math.floor((outer - inner) / BESIDE)),
+      first = inner + random() * Math.max(0, outer - inner - (many - 1) * BESIDE),
+      own = [side * first, side * (first + (many - 1) * BESIDE)].sort((a, b) => a - b);
+    if (outer < inner || taken.some(([on, a, b]) => Math.abs(on - step) < 3 && own[0] < b + BESIDE && own[1] > a - BESIDE)) continue;
+    taken.push([step, ...own]);
+    const back = (step - 1) * deep + Math.min(ON_STEP, deep * 0.8); // from the foot to the spot
+    stays.push({
+      spots: Array.from({ length: many }, (_, i) => {
+        const across = own[0] + i * BESIDE;
+        return { x: from[0] + ux * back + uz * across, z: from[1] + uz * back - ux * across, y: y0 + step * rise, perch: 2 * rise, yaw: yaw + (random() - 0.5) * 0.3 };
+      }),
+      ...{ rest: 'ground', ...stay },
+    });
+  } // prettier-ignore
+  return stays;
+}
+
+/** How people are about a lawn, unless told: how they rest, in how many, and what they do. */
+export const ON_LAWNS = Object.freeze([
+  { rest: 'cross', count: [3, 5], wide: 0.75, weight: 3, at: { chat: 5, eat: 1, phone: 1 } },
+  { rest: 'cross', count: [1, 2], wide: 0.7, weight: 2, at: { read: 2, type: 2, write: 1, chat: 2, phone: 1 } },
+  { rest: 'lie', count: [1, 2], wide: 0.35, weight: 2, at: { read: 2, rest: 3 }, side: true },
+  { rest: 'prone', count: [1, 2], wide: 0.35, weight: 1.6, at: { read: 3, type: 2, write: 1, chat: 1 }, side: true },
+  { rest: 'ground', count: [1, 3], wide: 0.35, weight: 1.6, at: { chat: 3, read: 1, phone: 1 }, side: true },
+]);
+
+/**
+ * Groups strewn over an area, clear of one another.
+ *
+ * @param {object} o What a `Stay` has, and besides
+ * @param {number[][]} o.area `[x, z]` corners. @param {number} o.count How many groups.
+ * @param {number} [o.apart=3.2] Metres between the middles of two.
+ * @param {(x: number, z: number) => boolean} [o.isFree] Whether one can rest there.
+ * @param {typeof ON_LAWNS} [o.ways=ON_LAWNS] `side`: they are side by side and look the same way, not in a ring.
+ * @param {number} [o.facing] The way those side by side look, more or less, radians: at a view, or away from the sun.
+ * @param {number} [o.seed=0]
+ * @returns {Stay[]}
+ */
+export function strewn({ area, count, apart = 3.2, isFree = () => true, ways = ON_LAWNS, facing, seed = 0, ...stay }) {
+  const random = mulberry32(seed + 9241),
+    [xs, zs] = [area.map(([x]) => x), area.map(([, z]) => z)],
+    [x0, x1, z0, z1] = [Math.min(...xs), Math.max(...xs), Math.min(...zs), Math.max(...zs)],
+    whole = ways.reduce((sum, { weight }) => sum + weight, 0),
+    middles = [],
+    stays = [];
+  const isInside = (x, z) =>
+    area.reduce((inside, [ax, az], i) => {
+      const [bx, bz] = area[(i + 1) % area.length];
+      return az > z !== bz > z && x < ((bx - ax) * (z - az)) / (bz - az) + ax ? !inside : inside;
+    }, false);
+  for (let tries = 0; stays.length < count && tries < count * TRIES; tries++) {
+    const [x, z] = [lerp(x0, x1, random()), lerp(z0, z1, random())];
+    if (!isInside(x, z) || !isFree(x, z) || middles.some(([mx, mz]) => Math.hypot(mx - x, mz - z) < apart)) continue;
+    let left = random() * whole;
+    const way = ways.find(({ weight }) => (left -= weight) <= 0) ?? ways[0],
+      { rest, wide, at, side } = way,
+      [few, most] = way.count,
+      many = few + Math.floor(random() * (most - few + 1)),
+      turn = facing === undefined ? random() * TAU : facing + (random() - 0.5) * 1.6;
+    middles.push([x, z]);
+    stays.push(
+      side
+        ? {
+            spots: Array.from({ length: many }, (_, i) => {
+              const off = (i - (many - 1) / 2) * 2 * (wide + 0.03);
+              return { x: x + Math.cos(turn) * off, z: z - Math.sin(turn) * off, yaw: turn + (random() - 0.5) * 0.3 };
+            }),
+            ...{ rest, at, ...stay },
+          }
+        : ringOf({ x, z, count: many, wide, turn, rest, at, ...stay }),
+    );
+  }
+  return stays;
+}

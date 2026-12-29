@@ -420,6 +420,20 @@ const { neck } = ribcage(into, { long: 1.1, wide: 0.6, ribs: 12 });
 beastSkull(into, { at: neck.at, long: 0.5, horns: 0.35 });
 ```
 
+## A book, a laptop, a sandwich or a tray for whoever sits there
+
+`pastimeThing` of `geometry/people/pastime-things.js`. What people have in their hands and laps as they rest (motion/people/pastimes.js), as small light bodies of which a crowd has many: a book that lies open, a notebook with a pen, a laptop, a ring of bread, a paper cup, a meal on its tray, a bag set down on the ground. Each lies with its middle in the origin, its reader at -z.
+
+```js
+import * as THREE from 'three';
+import { pastimeThing } from 'roamwright/geometry/people/pastime-things.js';
+
+const [red, blue] = pastimeThing('book'); // one geometry for each cover
+new THREE.InstancedMesh(red, new THREE.MeshStandardMaterial({ vertexColors: true }), 40);
+```
+
+**Gives back:** With `position`, `normal` and `color`; about 40 to 600 triangles.
+
 ## A boot or a shoe that somebody took off or lost
 
 `boot` of `geometry/props/boot-part.js`. A boot nobody is in: lost in the mud, stood by a bed, hung up to dry. It stands on its sole and is laid down by the row that puts it somewhere.
@@ -3043,6 +3057,19 @@ const into = houses.site(houses.kitNew(), { seed: 2 });
 thatchSlope(into, { up: 2.6, wide: 12, deep: 4.5, rise: 0.8 }); // its low side to the front
 ```
 
+## A leg or an arm that ends where I say, with its knee or elbow pointing where I say
+
+`limbTo` of `motion/bodies/limb-to-place.js`. A limb of two bones brought to a place in space, its knee or elbow to a side one chooses: the turns of its first bone and the bend of its joint. For poses that lie in no one plane, as a leg folded under one who sits on the ground. Worked out once for a body, and then kept.
+
+```js
+import { limbTo } from 'roamwright/motion/bodies/limb-to-place.js';
+
+// a left leg of a person's size, the ankle before the other knee and its own knee out to the side
+const { turns, bend } = limbTo({ long: [0.46, 0.39], from: [-0.1, 0.13, 0], to: [0.1, 0.07, 0.3], joint: [-1, 0.3, 0.5] });
+```
+
+**Gives back:** The first bone's turns about x, y and z (in the order XYZ, from hanging straight down), and the second's about x.
+
 ## A leg, with a foot on it
 
 `leg` of `geometry/people/leg-part.js`. A leg by itself, bare, from the hip to the ankle: the leg of the sculpted body everybody in the engine has, of any skin, size, build and length, straight or bent at the knee. A foot stands under its ankle and takes on its form there, so that the two are one skin.
@@ -3828,6 +3855,19 @@ fist.add(new THREE.Mesh(geometry)); // held, and turned with the hand
 ```
 
 **Gives back:** The place, empty.
+
+## A place that is busy at the change of a lesson, at noon and when offices close
+
+`shareAt` of `motion/towns/place-hours.js`. The hours a place keeps: how much of something there is by the clock, as a table of hours and shares, and such a table for a place that is run by a timetable of lessons or shifts, whose ways fill when one ends and the next begins.
+
+```js
+import { lessonHours, shareAt } from 'roamwright/motion/towns/place-hours.js';
+
+const out = lessonHours({ first: 8.5, long: 5 / 6, gap: 1 / 6, count: 9, during: 0.4, between: 1 });
+shareAt(out, 9.4); // 1: a lesson has just ended
+```
+
+**Shown by:** [bilkent/life/hours.js](../../examples/bilkent/life/hours.js).
 
 ## A plait, a garland or a braided chain, and a band wound round a post or a tree
 
@@ -4890,6 +4930,23 @@ const body = bindBody(fourArmed); // the bones a movement turns; hand it yours: 
 
 **Shown by:** [scenes-movement.js](../../examples/scenes-movement.js).
 
+## A skirt or a dress on somebody who sits
+
+`foldSkirt` of `motion/people/seated-skirt.js`. How the back of a skirt goes with whoever sits down. Before, a skirt lies on the thighs and goes with them; behind, it hangs from the seat on a bone of its own. As the thighs come up that bone turns with them, so that the cloth lies flat under them, pressed on the seat, instead of standing out behind.
+
+```js
+import { bindBody } from 'roamwright/geometry/bodies/skeleton.js';
+import { restPose } from 'roamwright/motion/people/pastimes.js';
+import { foldSkirt } from 'roamwright/motion/people/seated-skirt.js';
+
+const body = bindBody(),
+  back = { rotation: { x: 0, y: 0, z: 0 }, scale: { x: 1, y: 1, z: 1 } }; // the bone, which turns where the thighs do
+restPose(body, 'sit', { t: 0, own: 0, rest: 0, shift: 0 });
+foldSkirt(back, body);
+```
+
+**Gives back:** How far it lies, 0 hanging to 1 pressed on the seat.
+
 ## A skull of my own, of a person or a beast
 
 `beastSkull` of `geometry/props/bone-parts.js`. Skulls, of a person and of a beast, on the ground with their faces to +x. The rest of the bones are in skeleton-parts.js; what is told of `skeleton` and `carcass` puts them together (remains-kinds.js).
@@ -5351,7 +5408,7 @@ put(room.B.wood, room, 1.2, 0, 0.4, 0.5, 0.45, 0.5, [0.14, 0.07, 0.03]); // a st
 bar(room, 1.2, 0.4, 0.25, 0.25); // which nobody walks through
 ```
 
-**Gives back:** The room: `{ id, O, g, detail, solid, fireboxes, windows, lamps, occluders, doors, wallSpans, tops, maxTopY, B }`, `B` its builders by surface. **Shown by:** [scenes-room.js](../../examples/scenes-room.js).
+**Gives back:** The room: `{ id, O, g, detail, solid, fireboxes, windows, lamps, occluders, doors, wallSpans, tops, seats, maxTopY, B }`, `seats` where one can sit (`furnish`), `B` its builders by surface. **Shown by:** [scenes-room.js](../../examples/scenes-room.js).
 
 ## A thing set on a beast's head, by the head's own lengths
 
@@ -8067,6 +8124,36 @@ const clock = createDailyClock({ getFrame: () => frame, getHour: () => hour });
 
 **Gives back:** `hourNow()`, `clockTurned()`, `isOut(...)` and `shareOut(...)`, who or how many are out at that hour, and `hoursApart(a, b)`.
 
+## People who read, write, eat, lie on the grass, sit cross-legged, lean at a wall
+
+`restPose` of `motion/people/pastimes.js`. What people do who stay in a place for a while: how the body rests (cross-legged on a lawn, on the back, on the front over a book, leaning at a wall, beside the seat and the ground of body-poses.js) and what the hands are at meanwhile (reading, writing, typing, eating, talking, listening). The two are told apart, so whoever sits, lies or leans can read; what they read is drawn where the pose has it (`thingOf`). How one sits down there and gets up again is in settling-down.js. The arms are brought to their places once for a body (arm-to-place.js); a frame only sets them.
+
+```js
+import { bindBody } from 'roamwright/geometry/bodies/skeleton.js';
+import { poseHands, restPose } from 'roamwright/motion/people/pastimes.js';
+
+const body = bindBody(),
+  now = { t: 12, own: 0.4, rest: 0, shift: 0 };
+restPose(body, 'prone', now); // on the front, up on the elbows
+poseHands(body, 'prone', 'read', now);
+```
+
+## People who sit down, lie down and get up again
+
+`standsBefore` of `motion/people/settling-down.js`. Sitting down and getting up again: on a seat, on the ground or a step, onto the back, onto the front over hands and knees, against a wall. A body goes from how it stands to how it rests (pastimes.js) and back, its feet staying where they are until its weight is off them.
+
+```js
+import { bindBody } from 'roamwright/geometry/bodies/skeleton.js';
+import { settlePose, settlesIn, standsBefore } from 'roamwright/motion/people/settling-down.js';
+
+const body = bindBody(),
+  now = { t: 12, own: 0.4, rest: 0, shift: 0 };
+standsBefore('sit'); // 0.6: where one stands, metres before the seat
+settlePose(body, 'sit', 0.7 / settlesIn('sit'), now); // 0.7 s into it
+```
+
+**Gives back:** Metres; less than 0 behind it, where one goes down on hands and knees first.
+
 ## People with four arms, or six
 
 `growArms` of `geometry/people/more-arms.js`. Further pairs of arms, for a people whose row says at which heights its `shoulders` are: [1.43, 1.2] is somebody with four arms. Each pair is the person's own arms once more, with their skin, their sleeves and their hands, on bones of its own.
@@ -8112,6 +8199,24 @@ const clearings = createClearings({ fade: 60 });
 clearings.set([[0, 0, 40]]); // forty metres about the well
 clearings.clearOf(70, 0); // half way back to what covers the land
 ```
+
+## Places for people to sit in a ring, on a step, on a wall, about a lawn
+
+`ringOf` of `motion/towns/place-spots.js`. Where people come to rest about a place, as groups of spots for `createPlacePeople`: a ring on a lawn or on a square, a row along a step, a wall or a kerb, the places round a bench that is told, people strewn over a lawn.
+
+```js
+import { onFlight, ringOf, rowAlong, strewn } from 'roamwright/motion/towns/place-spots.js';
+
+const stays = [
+  ringOf({ x: 4, z: 8, count: 4, wide: 0.9, rest: 'cross' }), // four on the grass
+  ringOf({ x: -6, z: 2, count: 3, wide: 0.6, rest: 'talk' }), // three who stand and talk
+  ...rowAlong({ line: [[0, 0], [9, 0]], y: 0.48, perch: 0.48, rest: 'ground' }), // on a low wall, their feet on the ground
+  ...onFlight({ from: [0, -4], to: [0, -7], y0: 0, y1: 1.5, steps: 10, width: 9, count: 5 }), // at the sides of a stair, where nobody walks
+  ...strewn({ area: [[10, 10], [30, 10], [30, 30], [10, 30]], count: 8, seed: 3 }),
+];
+```
+
+**Shown by:** [bilkent/life/entrances.js](../../examples/bilkent/life/entrances.js), [bilkent/life/outdoors.js](../../examples/bilkent/life/outdoors.js).
 
 ## Plain painted things, or far stand-ins, with no texture
 
@@ -9880,6 +9985,23 @@ const line = new Mesh(drawnLine(strokes, { thick: 0.02, color: [0.2, 0.13, 0.06]
 ```
 
 **Gives back:** With places, normals and colours.
+
+## The shortest way on foot through the lanes of a map, a line of their own for each who walks
+
+`footNet` of `motion/towns/foot-net.js`. The ways on foot of a map as a net: where they meet, the shortest way from one place on them to another, and a line of one's own laid along them, round what stands there and in from the walls. For whoever moves people on foot without pavements (open-walkers.js, place-people.js).
+
+```js
+import { createFootLayer, createFootRoutes, footNet } from 'roamwright/motion/towns/foot-net.js';
+import { footWay } from 'roamwright/motion/towns/pavement-ways.js';
+
+const net = footNet([{ line: [[0, 0], [40, 0]], width: 4 }, { line: [[40, 0], [40, 30]] }]),
+  { nearest, route } = createFootRoutes(net),
+  { lay } = createFootLayer({ heightAt: () => 0 }),
+  way = footWay(); // pavement-ways.js
+for (const { link, from, to } of route(nearest(2, 1), nearest(40, 28))) lay(way, net.links[link], from, to, 0.4);
+```
+
+**Gives back:** `nodes`, `links`. **Shown by:** [bilkent/life/outdoors.js](../../examples/bilkent/life/outdoors.js).
 
 ## The skeleton of a great beast or a dragon, standing
 
