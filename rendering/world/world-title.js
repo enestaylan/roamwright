@@ -5,6 +5,7 @@
  * ```js
  * const title = createWorldTitle({ name: 'Haven', sub: 'A small town by the water', enter: 'Enter', go: async bar => bar.show(1, 1, 'Raising the houses') });
  * title.isOpen(); // true until the world stands
+ * title.joinSearch(search); // its button opens the world's own search over it, and what is found there is gone to as the visitor comes in
  * ```
  *
  * @level page
@@ -14,6 +15,7 @@
 import { linesHtml } from '../../runtime/loading/title-markup.js';
 import { createTitleWays } from '../../runtime/loading/title-ways.js';
 import { joinSingleKeys } from '../../runtime/pages/key-guide.js';
+import { createSearchDoor } from '../../runtime/search/search-door.js';
 import { openTitle } from '../pages/open-title.js';
 
 /**
@@ -43,7 +45,9 @@ import { openTitle } from '../pages/open-title.js';
  * @param {(error: Error) => string | void} [options.onFail] Called when the world could not be made; a text it gives is said in place of `failed`.
  * @param {number} [options.fadeMs=900] How long it takes to fade over the finished picture, milliseconds.
  * @param {object} [options.host=globalThis] The browser's window.
- * @returns {object} As `createTitleWays` gives it, and `tellKeys(rows)`, which puts the rows of the page's corner on it once the world knows them all.
+ * @returns {object} As `createTitleWays` gives it, and `tellKeys(rows)`, which puts the rows of the page's corner on it once the world knows them all;
+ *   `joinSearch(search)`, which gives its search button the world's search (`createWorldSearch`), or takes the button away where there is none: pressed
+ *   earlier it waits for it, and the title stays as long as the search is open; `over()`, for that search's own `over`.
  */
 export function createWorldTitle({
   go,
@@ -61,9 +65,29 @@ export function createWorldTitle({
   const element = openTitle(title, host);
   element.style.setProperty('--tt-fade', `${fadeMs}ms`);
   element.addEventListener('gone', () => element.remove(), { once: true }); // and its canvas is let go
+  const button = element.querySelector('.tt-search');
+  let searchCame,
+    searchShut = null; // told when the search is put away
+  const door = createSearchDoor({
+    fetch: () => new Promise(resolve => (searchCame = resolve)),
+    mayOpen: () => page.isOpen(),
+    onWait: waiting => button.setAttribute('aria-busy', String(waiting)),
+    toggle: button,
+    host,
+  });
+  void door.get();
   const page = createTitleWays({
-    ...{ element, onChoose, onEnter, fadeMs, doc: host.document },
-    ways: [{ name: enter, go }],
+    ...{ element, onChoose, onEnter, fadeMs, keepsSearch: true, doc: host.document },
+    ways: [
+      {
+        name: enter,
+        async go(loading) {
+          const answer = await go(loading);
+          if (door.search?.isOpen()) await new Promise(resolve => (searchShut = resolve));
+          return answer;
+        },
+      },
+    ],
     onFail(error) {
       page.offer([{ name: again, go: () => (host.location.reload(), false) }]);
       return onFail(error) || failed;
@@ -76,6 +100,13 @@ export function createWorldTitle({
       const lines = element.querySelector('.tt-keys'); // none where the title has lines of its own
       if (lines) lines.innerHTML = linesHtml(joinSingleKeys(rows));
     },
+    joinSearch(search) {
+      if (search) searchCame(search);
+      else button?.remove();
+    },
+    /** The search was put away: the title may go. */
+    searchClosed: () => searchShut?.(),
+    over: () => (button && page.isOpen() ? { page: element, under: button } : null),
     dispose() {
       page.dispose();
       element.remove();

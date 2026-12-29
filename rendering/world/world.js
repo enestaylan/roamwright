@@ -534,6 +534,7 @@ export async function createWorld(options = {}) {
       ...pageParts,
       ...{ name, spaces, visitor, land, places, roads, homes, sky, sound, films, camera, id, host, words: options.words },
       stage,
+      title: world.title?.joinSearch ? world.title : null,
       numbers: readout.page,
       people: rowsOf(given.people, 'list').map(row => ({ kind: given.people.kind, ...row })),
       machines: world.machines?.machines,
