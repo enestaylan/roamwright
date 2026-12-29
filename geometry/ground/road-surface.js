@@ -35,8 +35,8 @@ const CELL = 4, // metres, of the squares in which stretches are filed
   SHARP = 0.5, // radians from one of them to the next at which a tip is not yet round
   ABOUT = 12, // points either side of one that go in with it
   TIPS = 12, // times at the most that it is eased again
-  LONGEST = 2.4, // metres of a kerb's piece on a straight
-  TURN = 0.1, // radians from one to the next
+  LONGEST = 16, // metres of a kerb's piece on a straight
+  TURN = 0.075, // radians from one to the next
   ISLAND = 2.5, // square metres: a smaller one is no island
   UNDER = 0.4; // metres a road reaches on under its kerb
 

@@ -101,7 +101,7 @@ function pitch(faces, outline, { top, roof, within }) {
  *   and is not of glass. `lids` are the roof lights as they look from above while the room under them, `cell`, is not there.
  */
 export function buildOutside(building) {
-  const { fronts, storeys, walls, rooms, roof, base } = building,
+  const { fronts, storeys, walls, rooms, roof, base, grounded } = building,
     faces = new CityFaces(),
     painted = new CityFaces(),
     panes = [],
@@ -116,7 +116,7 @@ export function buildOutside(building) {
       own = walls.filter(wall => wall.front === front),
       isUnder = isPitched && front.storeys.includes(last);
     buildFront(faces, front, {
-      foot: first ? storeys[first].y - SLAB : base - FOOTING,
+      foot: first ? storeys[first].y - (grounded ? FOOTING : SLAB) : base - FOOTING,
       crowned: !isUnder,
       pierTop: isUnder ? storeys[last].y + storeys[last].height - roof.slope * roof.eave - EDGE : undefined,
     });

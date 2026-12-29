@@ -222,7 +222,7 @@ export function partsWithin(loops, size = 8) {
       last = Math.floor(all.reduce((most, { b }) => Math.max(most, b[0]), -Infinity) / size);
     let since = null; // whole squares beside one another are one piece
     const whole = to => {
-      if (since !== null) parts.push([[since * size, z0], [to * size, z0], [to * size, z1], [since * size, z1]]); // prettier-ignore
+      if (since !== null) parts.push([[since * size, z0], [since * size, z1], [to * size, z1], [to * size, z0]]); // prettier-ignore
       since = null;
     };
     for (let k = first; k <= last; k++) {
@@ -260,7 +260,7 @@ function slices(here, x0, x1, z0, z1, isIn, parts) {
       if (is) {
         const held = z => Math.max(z0, Math.min(z1, z)),
           [l0, l1, h0, h1] = [low ? held(low.at(from)) : z0, low ? held(low.at(to)) : z0, high ? held(high.at(from)) : z1, high ? held(high.at(to)) : z1],
-          part = [[from, l0], [to, l1], [to, h1], [from, h0]].filter(([x, z], k, list) => { const [px, pz] = list[(k + 3) % 4]; return Math.hypot(x - px, z - pz) > SAME; }); // prettier-ignore
+          part = [[from, l0], [from, h0], [to, h1], [to, l1]].filter(([x, z], k, list) => { const [px, pz] = list[(k + 3) % 4]; return Math.hypot(x - px, z - pz) > SAME; }); // prettier-ignore
         if (part.length > 2 && polygonArea(part) > HAIR) parts.push(part);
       }
       is = !is;

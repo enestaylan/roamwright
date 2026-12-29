@@ -482,7 +482,7 @@ export const around = {
   ],
   flights: [
     { from: [-33.2, -48.4], to: [-31.8, -48.4], y0: -2.2, y1: -3, width: 8, steps: 5, colour: 0x9b978f }, // the square lies higher than the café
-    { from: [-12.5, -32.6], to: [-12.5, -34], y0: -0.64, y1: 0, width: 9, steps: 4 },
+    { from: [-14.2, -32.6], to: [-14.2, -34], y0: -0.64, y1: 0, width: 6.4, steps: 4 },
   ],
 };
 

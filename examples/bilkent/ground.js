@@ -161,16 +161,9 @@ export function campusGround(plans) {
     })),
     // roads and car parks are one sheet of asphalt with one kerb round it
     { areas: sheet, kerbs } = roadSurface({ roads, lots: PARKING.map(line => readMapLine(line)) }),
-    asphalt = sheet.map(({ road, lot, ...area }) => ({
-      ...ASPHALT,
-      ...(lot !== undefined
-        ? { colour: 0x5e5f61, seed: 0 }
-        : roads[road].isLane
-          ? { colour: 0x5a5b5e, seed: 0 }
-          : { colour: 0x515255, seed: 1 }),
-      ...area,
-      edge: false,
-    })),
+    asphalt = sheet.flatMap(({ lot, points }) =>
+      lot === undefined ? [] : [{ ...ASPHALT, colour: 0x5e5f61, seed: 0, points, edge: false }],
+    ),
     ways = paths.map(({ line, width, surface }) => ({
       ...PAVERS,
       ...STONES[surface],
@@ -200,7 +193,7 @@ export function campusGround(plans) {
       ...thingsInPaving(),
       ...rounds.flatMap(({ areas }) => areas),
     ],
-    kerbs: kerbs.map(line => ({ ...KERBSTONE, line, group: 'road' })),
+    kerbs: kerbs.map(line => ({ ...KERBSTONE, line, group: 'road', holds: { ...ASPHALT, colour: 0x515255, seed: 1 } })),
     flights: [...flights, ...loweredKerbs(kerbs, laid), ...rounds.flatMap(round => round.flights)],
     holes: plans.map(groundUnder),
     basins: [...squareBasins(), ...open.basins],

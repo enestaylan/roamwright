@@ -107,9 +107,9 @@ function patternOf({ turn = 0, about }, lies, near) {
  * @param {object} [options.base] What lies where no area does: `surface`, `colour`, `wear`. Grass unless given.
  * @param {import('./outdoor-flight.js').OutdoorFlight[]} [options.flights=[]] Steps between two levels; one that says no `y0` or `y1` ends on what is laid there; one that says `isRamp` is a ramp (`layRamp`).
  * @param {GroundHole[]} [options.holes=[]] Where the ground is cut away.
- * @param {{ line: number[][], closed?: boolean, group: string, width?: number, rise?: number, surface?: string, colour?: number, wear?: number }[]} [options.kerbs=[]] Stones along lines that go
+ * @param {{ line: number[][], closed?: boolean, group: string, holds?: object, width?: number, rise?: number, surface?: string, colour?: number, wear?: number }[]} [options.kerbs=[]] Stones along lines that go
  *   round all the areas of one `group` together, which lies to their left (`roadSurface` gives them): unbroken where one area ends and the next begins. Closed ones hold the group: nothing of
- *   it lies beyond them, and within them what no area covers is as the first of the group.
+ *   it lies beyond them, and within them what no area covers is as `holds` says (a row as of `areas`), or as the first of the group.
  * @param {number} [options.cell=2] The side of a square of the land, metres.
  * @param {{ x0: number, z0: number, x1: number, z1: number } | ((x: number, z: number) => boolean)} [options.within] What is laid elsewhere, and left out here: a rectangle, or whether a place is; its
  *   sides must fall on the lines of this ground's own squares.
@@ -183,12 +183,8 @@ export function layGround({
 
   // ── What is laid ──
   const held = new Map(); // the groups with kerbs round them, and what each is where no area says it
-  for (const { group, closed = true } of kerbs)
-    if (closed && !held.has(group))
-      held.set(
-        group,
-        areas.find(area => area.group === group),
-      );
+  for (const { group, closed = true, holds } of kerbs)
+    if (closed && !held.has(group)) held.set(group, { group, ...(holds ?? areas.find(area => area.group === group)) });
   for (const group of held.keys())
     for (const part of partsWithin(kerbs.filter(kerb => kerb.group === group).map(({ line }) => line), FILED)) file(sheets, part, { group }); // prettier-ignore
   for (const area of areas) {
@@ -262,7 +258,7 @@ export function layGround({
           return isOne ? null : (there ?? base);
         },
         levels(there, x, z) {
-          const inner = heightOf(area.isKerb ? areas.find(({ group }) => group === area.group) : area, x, z),
+          const inner = heightOf(area.isKerb ? (held.get(area.group) ?? areas.find(({ group }) => group === area.group)) : area, x, z),
             outer = heightOf(there === base ? null : there, x, z);
           return [Math.min(inner, outer), y ?? Math.max(inner, outer) + rise];
         },
