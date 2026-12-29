@@ -27,7 +27,7 @@ export const ROAD_PAINT = Object.freeze({ white: ROAD_MARK.colour, yellow: 0xd0a
 /**
  * What each of these takes besides its own: how the paint looks and lies.
  * @typedef {object} PaintLook
- * @property {number} [colour] sRGB. @property {number} [wear] 0 to 1. @property {number} [under] How bright the road under it is ({@link ROAD_MARK}). @property {number} [rise] How much higher than the land the road lies, metres.
+ * @property {number} [colour] sRGB. @property {number} [wear] 0 to 1. @property {number} [under] How bright the road under it is ({@link geometry/ground/road-marks!ROAD_MARK | ROAD_MARK}). @property {number} [rise] How much higher than the land the road lies, metres.
  */
 
 // Points told along (`on`, the way it is read) and to the right of it, about a place.
