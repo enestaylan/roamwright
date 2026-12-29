@@ -1,7 +1,7 @@
 /** `trimWall`: skirting, the line over a painted band and casings, round the doors of a wall. */
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { CityFaces, OPEN_SKY } from '../geometry/builder/city-surface.js';
+import { CityFaces, OPEN_SKY, SURFACE } from '../geometry/builder/city-surface.js';
 import { trimWall } from '../geometry/premises/wall-trim.js';
 
 const door = { u0: 2, u1: 3, v0: 0, v1: 2.1, kind: 'door' },
@@ -21,7 +21,20 @@ const middles = quads => quads.map(quad => [0, 1, 2].map(axis => quad.reduce((su
 test('a skirting runs along the foot and leaves the doorway free', () => {
   const quads = built({ skirting: { high: 0.12 } });
   assert.ok(quads.length > 0);
-  assert.ok(quads.flat().every(([x, y]) => y < 0.1201 && !(x > 2.001 && x < 2.999)));
+  assert.ok(quads.flat().every(([x, y]) => y < 0.1201 && !(x > 1.941 && x < 3.059)));
+});
+
+test('a skirting that says nothing is of the wall itself, and one that names a stuff is of that', () => {
+  const told = skirting => {
+    const faces = new CityFaces(),
+      used = [];
+    faces.place({ x: 0, y: 0, z: 0, ax: 1, az: 0, nx: 0, nz: 1 }, OPEN_SKY);
+    faces.use = (...stuff) => used.push(stuff);
+    trimWall(faces, { across: [0, 6], foot: 0, wall: { surface: 'wood', colour: 0xffffff, wear: 0.3 }, skirting });
+    return used[0];
+  };
+  assert.deepEqual(told(true)[0], SURFACE.wood);
+  assert.deepEqual([told({ surface: 'granite' })[0], told({ surface: 'granite' })[2]], [SURFACE.granite, 0.3]);
 });
 
 test('a line over a painted band stops at a window that it meets', () => {

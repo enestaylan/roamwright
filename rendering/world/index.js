@@ -14,6 +14,7 @@ export { createWorldTitle } from './world-title.js';
 export { createWorldPicture } from './world-picture.js';
 export { PHONE_FRAME, PHONE_LEVELS, PHONE_STEPS, QUALITY_FULLER, QUALITY_LEVELS, createWorldQuality } from './world-quality.js';
 export { createWorldSky } from './world-sky.js';
+export { standGroves } from './world-groves.js';
 export { WORLD_TREES, standWorldTrees } from './world-trees.js';
 export { worldJobs } from './world-jobs.js';
 export { createWorldWorkers } from './world-workers.js';

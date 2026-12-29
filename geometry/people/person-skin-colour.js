@@ -50,7 +50,17 @@ function skinColour(x, y, z, look, out) {
     under = front * bell2(ax - 28, y + 13, 14, 6),
     fore = front * sstep(18, 45, y),
     jaw = man * front * sstep(-44, -62, y) * sstep(-128, -112, y),
-    blood = warmth * (0.46 * cheek * (1 + 0.7 * weather) + 0.62 * nose * (1 + 0.5 * weather) + chin * 0.6 + 0.34 * lid),
+    // the nape, which the sun and a collar redden, and the throat under the chin, which neither reaches
+    nape = sstep(-5, -60, z) * sstep(-62, -88, y) * sstep(-182, -140, y),
+    throat = sstep(-25, 25, z) * sstep(-104, -118, y) * sstep(-182, -150, y),
+    blood =
+      warmth *
+      (0.46 * cheek * (1 + 0.7 * weather) +
+        0.62 * nose * (1 + 0.5 * weather) +
+        chin * 0.6 +
+        0.34 * lid +
+        (0.5 + 0.4 * weather) * nape -
+        0.18 * throat),
     sun = weather * sstep(-60, 40, y) * front;
   let red = 0;
   if (z > 60 && ax < MOUTH + 4 && y < -52 && y > -90) {

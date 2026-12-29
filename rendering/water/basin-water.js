@@ -115,10 +115,16 @@ varying float vDeep; varying vec3 vBasin;
 // the slope of the water: small waves from many sides, and the rings of what falls in
 vec2 basinSlope(vec2 p) {
   vec2 slope = vec2(0.0); float pixel = length(fwidth(p)) + 1e-4;
+  // gusts wander over it: here it is ruffled, there it lies smooth; and slow long waves, seen where the small ones no longer are
+  float gust = 0.35 + 0.65 * smoothstep(-0.5, 0.9, sin(dot(p, vec2(0.31, 0.23)) - uBasinTime * 0.35 + 1.7 * sin(dot(p, vec2(-0.17, 0.29)) + uBasinTime * 0.13)));
+  for (int i = 0; i < 4; i++) {
+    float a = float(i) * 1.9 + 0.8, k = 0.8 + float(i) * 0.75; vec2 way = vec2(cos(a), sin(a));
+    slope += way * cos(dot(p, way) * k + sin(dot(p, way.yx) * k * 0.6 + float(i) * 2.0) * 1.3 - uBasinTime * sqrt(9.8 * k) * 0.4) * 0.016 * uBasinWind * gust;
+  }
   for (int i = 0; i < 6; i++) {
     float a = float(i) * 2.399 + 0.4, k = 5.0 + float(i) * 4.7; vec2 way = vec2(cos(a), sin(a));
     float seen = 1.0 - smoothstep(0.6, 2.4, k * pixel);
-    slope += way * cos(dot(p, way) * k + sin(dot(p, way.yx) * k * 0.31 + float(i)) * 1.7 - uBasinTime * sqrt(9.8 * k) * 0.55) * 0.028 * uBasinWind * seen;
+    slope += way * cos(dot(p, way) * k + sin(dot(p, way.yx) * k * 0.31 + float(i)) * 1.7 - uBasinTime * sqrt(9.8 * k) * 0.55) * 0.028 * uBasinWind * seen * gust;
   }
   for (int i = 0; i < ${MOST_RINGS}; i++) {
     if (i >= uRingCount) break;
@@ -133,7 +139,9 @@ vec2 basinSlope(vec2 p) {
         /* glsl */ `#include <normal_fragment_maps>
 vec2 basin = basinSlope(vBasin.xz);
 vec3 basinUp = normalize(vec3(-basin.x, 1.0, -basin.y));
-normal = normalize((viewMatrix * vec4(basinUp, 0.0)).xyz);`,
+normal = normalize((viewMatrix * vec4(basinUp, 0.0)).xyz);
+// waves too small to be seen spread what is mirrored
+roughnessFactor = mix(roughnessFactor, 0.2, uBasinWind * smoothstep(0.02, 0.35, length(fwidth(vBasin.xz))));`,
       )
       .replace(
         '#include <opaque_fragment>',
@@ -144,7 +152,7 @@ diffuseColor.a = clamp(max(basinMirror, basinHides) + max(outgoingLight.r, outgo
 #include <opaque_fragment>`,
       );
   };
-  material.customProgramCacheKey = () => 'roamwright-basin-water-1';
+  material.customProgramCacheKey = () => 'roamwright-basin-water-2';
   material.userData.uniforms = uniforms;
   return material;
 }

@@ -25,6 +25,7 @@ import { shape, wallBox } from './room-frame.js';
 /** A flame's linear colour. */
 export const ROOM_FLAME = [1, 0.62, 0.24];
 const SOOT = [0.05, 0.045, 0.04],
+  BLAZE = 200, // small fires: more light than any fire in a room gives
   PLAIN = { size: 0.06, light: 0.3 }; // the flame of a thing that does not say how it burns
 
 /**
@@ -69,6 +70,9 @@ export function createRoomFlames({ shapes: unitShapes = createUnitShapes(), addS
    */
   function flame(room, x, y, z, size, power, options = {}) {
     if (!(power >= 0)) throw new Error(`A flame in ${room.id} has no power: ${power}`); // a colour in its place would light nothing, and say nothing
+    // and a colour told as a number would burn the room, and the street before its windows, out to white
+    if (power > BLAZE)
+      throw new Error(`A flame in ${room.id} has the power of ${power} small fires. If that is its colour, it is \`tint\`.`);
     const wide = options.round ? size : size * 0.42; // a flame is tall and narrow, a glowing globe round
     const tint = options.tint ?? ROOM_FLAME;
     if (!options.bed) shape(room.B.flame, room, unitShapes.sph, tint, x, y - size * 0.3, z, wide, size, wide);

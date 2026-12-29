@@ -83,6 +83,8 @@ function lampRows() {
 /** What `createLaidLand` lays. */
 export const ground = {
   size: 1296,
+  // what one sees of it is `horizon.js`
+  round: { size: 12960, cell: 648, isDrawn: false },
   cell: 8,
   bound: 560,
   base: { surface: 'asphalt', colour: 0x6a6a6c, wear: 0.6, seed: 2 },

@@ -58,7 +58,7 @@ function attachBakedAttributes(target, isGeometry, sky, lamp, releaseOnUpload, v
  * @param {THREE.Color} [options.windowSky] Sky irradiance tint entering window apertures.
  * @param {THREE.Color} [options.windowSun] Warm bounce tint entering sun-facing windows.
  * @param {number} [options.lampGlow] Multiplier on baked lamp and hearth irradiance.
- * @param {number} [options.lampDeep] The least of it where no daylight reaches: beside a window the lamps are lost in the day, in a corridor without one they are not.
+ * @param {number} [options.lampAlone=lampGlow] The same where no window's light comes, for a room with `outdoors` ({@link patchInteriorMaterial}): by day its lamps burn on.
  * @param {THREE.Color} [options.shadowLift] Subtle ambient floor keeping deep stone/timber shadows readable.
  * @param {THREE.Vector3} [options.sunDir] Unit direction toward the sun in world coordinates.
  * @param {number} [options.sunBend] Fraction [0..1] by which level floors/tables bend toward low sun for direct light.
@@ -67,7 +67,7 @@ export function createInteriorLightUniforms({
   windowSky = new THREE.Color(0.55, 0.66, 0.82),
   windowSun = new THREE.Color(0.32, 0.24, 0.14),
   lampGlow = 1,
-  lampDeep = 0,
+  lampAlone = lampGlow,
   shadowLift = new THREE.Color(0.035, 0.036, 0.042),
   sunDir = new THREE.Vector3(0.4, 0.6, 0.3).normalize(),
   sunBend = 0.38,
@@ -76,7 +76,7 @@ export function createInteriorLightUniforms({
     uWindowSky: { value: windowSky.clone() },
     uWindowSun: { value: windowSun.clone() },
     uLampGlow: { value: lampGlow },
-    uLampDeep: { value: lampDeep },
+    uLampAlone: { value: lampAlone },
     uShadowLift: { value: shadowLift.clone() },
     uSunDir: { value: sunDir.clone() },
     uSunBend: { value: sunBend },
@@ -291,9 +291,12 @@ function roomLightsChunk() {
 
 // Under a roof only a share of the open sky's own light is left, more of it by a window than in a corner none looks into, and the sun comes in through glass.
 // What reaches a wall has met other walls on its way, and a ceiling has all of its day from the floor: the sky's blue is lost in both, most of all overhead.
-const SHELTERED = `  float intDown = max( -inverseTransformDirection( normal, viewMatrix ).y, 0.0 );
+// The light of windows, as it is baked, from which on a place has the day and its lamps are no more needed.
+const WINDOW_FELT = 0.12;
+const SHELTERED = `
+  float intDown = max( -inverseTransformDirection( normal, viewMatrix ).y, 0.0 );
   float intTurned = 0.5 + 0.45 * intDown;
-  intSky = mix( uWindowSky, vec3( dot( uWindowSky, vec3( 0.2126, 0.7152, 0.0722 ) ) ) * vec3( 1.05, 1.0, 0.92 ), intTurned ) * ( 1.0 + 0.7 * intDown );
+  vec3 intSky = mix( uWindowSky, vec3( dot( uWindowSky, vec3( 0.2126, 0.7152, 0.0722 ) ) ) * vec3( 1.05, 1.0, 0.92 ), intTurned ) * ( 1.0 + 0.7 * intDown );
   float intOpen = vInteriorSky.x < 0.01 ? 1.0 : uOutdoors * ( 0.3 + 1.4 * vInteriorSky.y / ( vInteriorSky.y + 0.4 ) );
   reflectedLight.indirectDiffuse *= intOpen;
   reflectedLight.indirectDiffuse = mix( reflectedLight.indirectDiffuse, vec3( dot( reflectedLight.indirectDiffuse, vec3( 0.2126, 0.7152, 0.0722 ) ) ) * material.diffuseContribution / max( dot( material.diffuseContribution, vec3( 0.2126, 0.7152, 0.0722 ) ), 0.004 ), vInteriorSky.x < 0.01 ? 0.0 : intTurned );
@@ -301,6 +304,19 @@ const SHELTERED = `  float intDown = max( -inverseTransformDirection( normal, vi
   float intThrough = vInteriorSky.x < 0.01 ? 1.0 : uThrough;
   reflectedLight.directDiffuse *= intThrough;
   reflectedLight.directSpecular *= intThrough;`;
+
+// A polished floor gives back the windows it lies towards, drawn out over it, the more the flatter one looks along it.
+const GIVEN = { straight: 0.05, flat: 1.5 }; // the share of a window's light a wholly smooth floor gives back, looked at from above and along it
+const SHEEN = `
+  float intSmooth = clamp( 1.0 - roughnessFactor, 0.0, 1.0 );
+  vec3 intUpward = inverseTransformDirection( normal, viewMatrix );
+  if ( intUpward.y > 0.9 && intSmooth > 0.3 && intSideLen > 0.01 ) {
+    vec3 intSees = inverseTransformDirection( - normalize( vViewPosition ), viewMatrix );
+    vec3 intGives = reflect( intSees, intUpward );
+    float intTowards = max( dot( normalize( intGives.xz + 1e-5 ), - vInteriorSky.zw / intSideLen ), 0.0 );
+    float intFlat = pow( 1.0 - clamp( - intSees.y, 0.0, 1.0 ), 3.0 );
+    reflectedLight.indirectSpecular += intWinIrradiance * intSmooth * intSmooth * ( ${GIVEN.straight.toFixed(2)} + ${GIVEN.flat.toFixed(2)} * intFlat ) * intTowards * intTowards * intTowards;
+  }`;
 
 let cachedRoomLights = null;
 
@@ -340,11 +356,10 @@ export function patchInteriorMaterial(
     shader.uniforms.uWindowSky = uniforms.uWindowSky;
     shader.uniforms.uWindowSun = uniforms.uWindowSun;
     shader.uniforms.uLampGlow = uniforms.uLampGlow;
-    shader.uniforms.uLampDeep = uniforms.uLampDeep;
     shader.uniforms.uShadowLift = uniforms.uShadowLift;
     shader.uniforms.uSunDir = uniforms.uSunDir;
     shader.uniforms.uSunBend = uniforms.uSunBend;
-    if (outdoors) Object.assign(shader.uniforms, { uOutdoors: outdoors, uThrough: through });
+    if (outdoors) Object.assign(shader.uniforms, { uOutdoors: outdoors, uThrough: through, uLampAlone: uniforms.uLampAlone });
 
     shader.vertexShader = shader.vertexShader
       .replace(
@@ -369,12 +384,11 @@ vInteriorLamp = aInteriorLamp;`,
 uniform vec3 uWindowSky;
 uniform vec3 uWindowSun;
 uniform float uLampGlow;
-uniform float uLampDeep;
 uniform vec3 uShadowLift;
 uniform vec3 uSunDir;
 uniform float uSunBend;
 varying vec4 vInteriorSky;
-varying vec3 vInteriorLamp;${outdoors ? '\nuniform float uOutdoors, uThrough;' : ''}`,
+varying vec3 vInteriorLamp;${outdoors ? '\nuniform float uOutdoors, uThrough, uLampAlone;' : ''}`,
       )
       .replace('#include <lights_fragment_begin>', cachedRoomLights)
       .replace(
@@ -384,7 +398,6 @@ varying vec3 vInteriorLamp;${outdoors ? '\nuniform float uOutdoors, uThrough;' :
   // Unbaked meshes have default attribute aInteriorSky.x == 0.0 and fall back cleanly to ao = 1.0.
   float intAo = vInteriorSky.x < 0.01 ? 1.0 : vInteriorSky.x;
   reflectedLight.indirectDiffuse *= intAo;
-  vec3 intSky = uWindowSky;
 ${outdoors ? SHELTERED : ''}
   // Outward horizontal direction of the window(s) lighting this vertex (-inwardNormal.xz).
   float intSideLen = length( vInteriorSky.zw );
@@ -393,14 +406,13 @@ ${outdoors ? SHELTERED : ''}
   float intSunSide = dot( -vInteriorSky.zw, intSunHoriz ) / max( intSideLen, 1e-4 ) * smoothstep( 0.05, 0.3, intSideLen );
   float intSunUp = smoothstep( -0.05, 0.25, uSunDir.y );
   vec3 intWinIrradiance = (
-    intSky * ( 0.80 + 0.30 * ( 0.5 + 0.5 * intSunSide ) ) +
+    ${outdoors ? 'intSky' : 'uWindowSky'} * ( 0.80 + 0.30 * ( 0.5 + 0.5 * intSunSide ) ) +
     uWindowSun * ( max( intSunSide, 0.0 ) * intSunUp )
   ) * vInteriorSky.y;
 
-  // Beside a window the lamps are lost in the day; where none of it comes they hold as much as uLampDeep.
-  float intDeep = 1.0 - smoothstep( 0.0, 0.45, vInteriorSky.y );
-  vec3 intLampIrradiance = vInteriorLamp * max( max( uLampGlow, 0.0 ), uLampDeep * intDeep );
+  vec3 intLampIrradiance = vInteriorLamp * max( ${outdoors ? `mix( uLampAlone, uLampGlow, smoothstep( 0.0, ${WINDOW_FELT}, vInteriorSky.y ) )` : 'uLampGlow'}, 0.0 );
 
+${outdoors ? SHEEN : ''}
   // Micro-surface neutral scatter keeps dark timber and rough stone readable in dim rooms without flattening contrast.
   float intLuma = max( dot( material.diffuseContribution, vec3( 0.2126, 0.7152, 0.0722 ) ), 0.008 );
   vec3 intSoftAlbedo = mix( material.diffuseContribution, vec3( sqrt( intLuma ) ), 0.14 );

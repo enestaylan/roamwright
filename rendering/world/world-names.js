@@ -1,6 +1,6 @@
 /**
  * The names of a world's places, written over them as the visitor goes about: each stands above its own roof, is read from as far off as the
- * thing is tall, and goes when a wall hides what it names or one stands on the place itself. They keep clear of one another and of the page's small map and keys.
+ * thing is tall, and goes when a wall hides what it names or one stands on the place itself; under a roof any wall between hides it. They keep clear of one another and of the page's small map and keys.
  * `createWorld` makes them of its `places`; `names: false` leaves them out.
  *
  * ```js
@@ -30,6 +30,7 @@ const OVER = 2.5, // metres a name stands above its roof
   TOO_NEAR = 0.8, // of its height: from nearer it would hang over one's head
   OWN = 1.4, // of its reach: a wall so near its middle is its own
   REACH = 10, // metres, where its row says none
+  ROOF = 60, // metres over one's head up to which a ceiling is looked for
   ASKED = Object.freeze({ every: 0.3, apart: 0.037 }), // seconds between two looks at one name, and between two names
   LAID_OUT = 1; // seconds after which the page's own corners are measured again
 
@@ -70,10 +71,12 @@ export function createWorldNames({
   const { solids } = spaces,
     groundAt = spaces.worldSpace.ground,
     firstOf = createSightRay({ groundAt, solids, far: FROM_AFAR.most }),
+    roofRay = createSightRay({ groundAt, solids, far: ROOF }),
     from = new THREE.Vector3(),
     way = new THREE.Vector3(),
     met = new THREE.Vector3(),
-    DOWN = new THREE.Vector3(0, -1, 0);
+    DOWN = new THREE.Vector3(0, -1, 0),
+    UP = new THREE.Vector3(0, 1, 0);
 
   function roofOver({ x, z }) {
     const ground = groundAt(x, z);
@@ -96,16 +99,26 @@ export function createWorldNames({
     const { position } = camera;
     return Math.hypot(position.x - x, Math.max(0, position.y - y), position.z - z) < reach;
   };
+  // Out of doors a house's own wall does not hide the name over its roof; who is within a house sees no name but through a window.
+  const over = { is: false, next: 0 };
+  function isUnderRoof() {
+    if (now >= over.next) {
+      over.next = now + ASKED.every;
+      over.is = roofRay(from.copy(camera.position), UP, met) === 'solid';
+    }
+    return over.is;
+  }
   function isUnseen(place, x, y, z) {
     if (isOn(place, x, y, z)) return true;
     let last = looked.get(place);
     if (!last) looked.set(place, (last = { is: false, next: 0 }));
     if (now < last.next) return last.is;
     last.next = now + ASKED.every + looked.size * ASKED.apart;
+    const isWithin = isUnderRoof();
     from.copy(camera.position);
     const far = way.set(x, y, z).sub(from).length();
     const on = firstOf(from, way.divideScalar(far), met);
-    last.is = !!on && met.distanceTo(from) < far && Math.hypot(met.x - x, met.z - z) > (place.reach ?? REACH) * OWN;
+    last.is = !!on && met.distanceTo(from) < far && (isWithin || Math.hypot(met.x - x, met.z - z) > (place.reach ?? REACH) * OWN);
     return last.is;
   }
 

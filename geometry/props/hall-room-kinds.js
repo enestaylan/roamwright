@@ -8,6 +8,7 @@
 import { barrelSkylight, edgeRail, piercedWall } from './hall-parts.js';
 import { archingLeaves, hangingStems } from './house-plant.js';
 import { plantWall } from './plant-wall.js';
+import { wallCreeper } from './wall-creeper.js';
 import { roundStair } from './round-stair.js';
 import { vessel } from './vessel-parts.js';
 
@@ -47,6 +48,7 @@ export const HALL_SHAPES = {
     takesRoom: ({ wide = 0.5 }) => ({ wide: Math.max(1.3, wide), deep: Math.max(1.3, wide), high: 1.9 }), // its leaves arch out over the pot
     title: 'Plant in a pot',
     usual: { wide: 0.5 },
+    barsBy: 'pot.inside', // one brushes past its leaves
     recipe: {
       pot: { part: vessel, outline: POT, high: 0.44, thick: 0.02, full: 0.86, color: 0xb9b4aa, drink: 0x33281e, wear: 0.1 },
       plant: { part: archingLeaves, on: 'pot.inside', wide: null, high: 1.5 },
@@ -59,4 +61,5 @@ export const HALL_SHAPES = {
     recipe: { wall: { part: plantWall } },
   },
   hangingIvy: { title: 'Ivy over an edge', hangs: true, bars: false, recipe: { ivy: { part: hangingStems } } },
+  climber: { title: 'Creeper up a wall', hangs: true, bars: false, recipe: { green: { part: wallCreeper } } },
 };

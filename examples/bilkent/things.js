@@ -1,111 +1,169 @@
 /**
- * What stands in the square and along the walks: the statue on its granite, benches, lamps, planters with their flagpoles.
+ * What stands and lies in the square and along the walks: benches and bins, lamps, planters with their flagpoles, notices, leaves and stains.
  * @module
  */
-import { SURFACE, wallFrame } from 'roamwright/geometry/builder/city-surface.js';
-import { C } from 'roamwright/geometry/builder/primitives.js';
+import { ironCover, slotDrain } from 'roamwright/geometry/ground/drains.js';
+import { roundOutline } from 'roamwright/geometry/ground/basin.js';
 import { buildFitting } from 'roamwright/geometry/towns/street-fittings.js';
 import { readMapLine } from 'roamwright/geometry/maps/map-features.js';
-import { POINTS } from './data/map.js';
+import { POINTS, WATERS } from './data/map.js';
+import { LEVELS } from './levels.js';
 import { STATUE } from './square.js';
 
-const IRON = C(0x24272a),
-  GLOBE = [1, 0.93, 0.8],
-  GRANITE = C(0x6b4f49),
-  BRONZE = C(0x5b5a52),
-  TRAVERTINE = C(0xcdbfa4),
-  STEEL = C(0xd8dadb);
+const TRAVERTINE = 0xcdbfa4,
+  level = name => LEVELS.find(each => each.name === name);
 
-/** The plinth from its foot to the bronze slab the figure stands on, metres. */
-export const PLINTH = { base: 1.5, spread: 0.65, die: 1.1, high: 0.85, neck: 0.1, slab: 0.15 };
+/** Everything that stands there, by its kind among the engine's street fittings: rows of `x,z`, what they look at (`to`; the pool where it is `pool`), and their own words. */
+const STANDING = [
+  { kind: 'globe', at: '-50.4,14 -50.6,24 -50.8,34 -50.9,44 -9.4,14 -9.6,24 -9.9,34 -10.4,44 -35.6,57.6 -26,57.6 -50,63.6 -14,64.8 -37.8,70 -26.6,70 -38,92 -27.4,92' },
+  // the promenade's and the approaches'
+  { kind: 'globe', globes: 2, up: 3.7, at: '-21.6,-34 -21,-52 -5.2,-34 -5.4,-52 7,-34 8,-52 -21.8,172 -8.2,172 -22.6,196 -8.6,196 -23,222 -9.6,222 -24,246 -10.8,246 -26,286 -16.6,286 -27.4,312 -18.6,312 34,-70 60,-70 86,-69' },
+  { kind: 'bowl', at: '-34.6,24.4 -26,24.2' },
+  { kind: 'floodlight', to: [STATUE.x, STATUE.z], at: '-31.7,26.9 -28.9,26.9 -31.7,29.6 -28.9,29.6' },
+  { kind: 'planter', poles: 2, balls: 3, colour: TRAVERTINE, solid: [1.7, 0.8, 1.1], at: '-45.3,52.6 -16.6,53.4' },
+  { kind: 'postBin', to: 'pool', at: '-38.4,25.6 -19.4,26.3 -48.2,31.4 -41.2,43.6 -21,43.4 -48.6,45.4 -35.2,73.8 -29.8,88 -13.2,194.6 -36.2,2.6' },
+  { kind: 'noticeBoard', to: [-40, 22], papers: 11, at: '-51.2,19.4' },
+  { kind: 'noticeBoard', to: [-20, 70], papers: 7, wide: 1.2, at: '-13.6,62.6' },
+  { kind: 'pillar', posters: 16, at: '-12.2,17.6', solid: [0.6, 0.6, 3] },
+  { kind: 'bicycles', at: '-12.6,22.6 -51.4,38.6' },
+  { kind: 'bollard', at: '-46,12.6 -43,12.5 -18,12.2 -15,12.2' },
+  { kind: 'hydrant', at: '-52.2,49.4' },
+  { kind: 'cabinet', to: [-30, 30], at: '-8.8,47.6' },
+]; // prettier-ignore
 
-const GLOBE_LAMPS = readMapLine('-50.4,14 -50.6,24 -50.8,34 -50.9,44 -9.4,14 -9.6,24 -9.9,34 -10.4,44 -35.6,57.6 -26,57.6 -50,63.6 -14,64.8 -37.8,70 -26.6,70 -38,92 -27.4,92'),
-  // where the promenade's and the approaches' lamps stand
-  WALK_LAMPS = readMapLine('-21.6,-34 -21,-52 -5.2,-34 -5.4,-52 7,-34 8,-52 -21.8,172 -8.2,172 -22.6,196 -8.6,196 -23,222 -9.6,222 -24,246 -10.8,246 -26,286 -16.6,286 -27.4,312 -18.6,312 34,-70 60,-70 86,-69'),
-  BOWLS = readMapLine('-34.6,24.4 -26,24.2'),
-  PLANTERS = [{ x: -45.3, z: 52.6 }, { x: -16.6, z: 53.4 }]; // prettier-ignore
+/** Single maples round the pool, `x,z`, whose leaves are dark red; flowers stand at their feet. */
+export const COPPERS = '-40.6,51 -37,43.8 -24.4,43.6 -20.6,50.8';
+const REDS = [0x5a1f1c, 0x7a2f24, 0x8c4a2a, 0x4a1a1c, 0x9a6a34],
+  BROWNS = [0x8a6a34, 0xa8863c, 0x6e5230, 0x7c7a3a];
+
+const facing = (x, z, to) => {
+  const [dx, dz] = [to[0] - x, to[1] - z],
+    long = Math.hypot(dx, dz) || 1;
+  return { ax: dz / long, az: -dx / long };
+};
+const POOL = [-30.5, 38];
+const toPool = (x, z) => (Math.abs(x + 30) < 22 && z > 14 && z < 56 ? facing(x, z, POOL) : { ax: 1, az: 0 });
 
 /** The benches: where each stands and `looks`, radians, 0 to the south: to the pool or to the walk before it. */
 export const BENCHES = readMapLine(POINTS.benches).map(([x, z]) => {
   const isByPool = Math.abs(x + 30) < 14 && z > 20 && z < 56;
-  return { x, z, looks: isByPool ? Math.atan2(-30.5 - x, 38 - z) : Math.PI / 2 };
+  return { x, z, looks: isByPool ? Math.atan2(POOL[0] - x, POOL[1] - z) : Math.PI / 2 };
 });
+
+// how far from the middle of a thing people keep, metres
+const KEPT_FROM = { globe: 0.45, bowl: 0.45, floodlight: 0.45, planter: 2.1, postBin: 0.6, noticeBoard: 1, pillar: 0.9, bicycles: 1.4, bollard: 0.4, hydrant: 0.5, cabinet: 0.9 }; // prettier-ignore
 /** What stands on the paving that people walk round: `r` metres about each. */
 export const ROUNDED = [
-  ...[...GLOBE_LAMPS, ...WALK_LAMPS, ...BOWLS].map(([x, z]) => ({ x, z, r: 0.45 })),
-  ...PLANTERS.map(({ x, z }) => ({ x, z, r: 2.1 })),
-  { x: STATUE.x, z: STATUE.z, r: 1.3 },
+  ...STANDING.flatMap(({ kind, at }) => readMapLine(at).map(([x, z]) => ({ x, z, r: KEPT_FROM[kind] }))),
+  { x: STATUE.x, z: STATUE.z, r: 2.4 },
 ];
 
-const at = (x, y, z) => wallFrame([x, z], [x + 1, z], y).frame;
-
-function globeLamp(faces, x, y, z) {
-  faces.place(at(x, y, z));
-  faces.use(SURFACE.metal, IRON, 0.3);
-  faces.turned([0, 0, 0], [[0.13, 0], [0.13, 0.35], [0.04, 0.45], [0.032, 2.75], [0.1, 2.85], [0.1, 2.92]], { sides: 10 }); // prettier-ignore
-  faces.use(SURFACE.lamp, GLOBE, 0);
-  faces.turned(
-    [0, 3.12, 0],
-    Array.from({ length: 9 }, (_, i) => [0.24 * Math.sin((i / 8) * Math.PI), -0.24 * Math.cos((i / 8) * Math.PI)]),
-    { sides: 14 },
-  );
-}
-function bowlPost(faces, x, y, z) {
-  faces.place(at(x, y, z));
-  faces.use(SURFACE.metal, IRON, 0.35);
-  faces.turned([0, 0, 0], [[0.2, 0], [0.2, 0.12], [0.07, 0.3], [0.055, 3], [0.16, 3.1], [0.34, 3.42], [0.36, 3.5], [0.3, 3.5], [0, 3.36]], { sides: 12 }); // prettier-ignore
-}
-// A box planter of travertine with two flagpoles in it, both bare.
-function flagPlanter(faces, x, y, z) {
-  faces.place(at(x, y, z));
-  faces.use(SURFACE.stone, TRAVERTINE, 0.35);
-  faces.slab([-1.7, 1.7], [0, 1.1], [-0.8, 0.8]);
-  faces.slab([-1.7, 1.7], [0, 1.1], [-0.8, 0.8], 2);
-  faces.use(SURFACE.metal, STEEL, 0.1);
-  for (const u of [-0.8, 0.8]) faces.drum([u, 1.05, 0], 8.4, [0.06, 0.035], 8);
-}
-function plinth(faces) {
-  const { base, spread, die, high, neck, slab } = PLINTH,
-    { x, y, z } = STATUE,
-    box = (half, from, to) => {
-      faces.slab([-half, half], [from, to], [-half, half]);
-      faces.slab([-half, half], [from, to], [-half, half], 2);
-    };
-  faces.place(at(x, y, z));
-  faces.use(SURFACE.granite, GRANITE, 0.12);
-  // the base spreads in a hollow curve
-  for (let i = 0; i < 6; i++)
-    box(base / 2 - ((base - die) / 2) * Math.sqrt(1 - (1 - i / 5) ** 2), (spread / 6) * i, (spread / 6) * (i + 1));
-  box(die / 2 - 0.04, spread, spread + neck);
-  box(die / 2, spread + neck, spread + neck + high);
-  faces.use(SURFACE.metal, BRONZE, 0.3);
-  box(0.475, spread + neck + high, spread + neck + high + slab);
-}
-
-/** How high the bronze slab's top lies. */
-export const STANDS = STATUE.y + PLINTH.spread + PLINTH.neck + PLINTH.high + PLINTH.slab;
-
 /**
- * Builds all of them.
+ * Builds all that stands.
  * @param {import('roamwright/geometry/builder/city-surface.js').CityFaces} faces
  * @param {(x: number, z: number) => number} groundAt
  * @returns {{ lamps: object[], solids: object[] }} `lamps` as `lightStreets` takes them, `solids` as `addHouses` does.
  */
 export function buildThings(faces, groundAt) {
-  plinth(faces);
-  const y = (x, z) => groundAt(x, z),
-    lamps = [];
-  for (const [x, z] of [...GLOBE_LAMPS, ...WALK_LAMPS]) {
-    globeLamp(faces, x, y(x, z), z);
-    lamps.push({ kind: 'lantern', x, y: y(x, z), z, ax: 1, az: 0 });
-  }
-  for (const [x, z] of BOWLS) bowlPost(faces, x, y(x, z), z);
-  for (const { x, z } of PLANTERS) flagPlanter(faces, x, y(x, z), z);
+  const lamps = [],
+    solids = [];
+  let count = 0;
+  const pickOf = () => (++count * 0.618) % 1;
+  for (const { kind, at, to, solid, ...words } of STANDING)
+    for (const [x, z] of readMapLine(at)) {
+      const y = groundAt(x, z);
+      buildFitting(faces, { ...words, kind, x, y, z, pick: pickOf(), ...(Array.isArray(to) ? facing(x, z, to) : toPool(x, z)), ...(kind === 'planter' && { ax: 1, az: 0 }) }); // prettier-ignore
+      if (kind === 'globe') lamps.push({ kind: 'lantern', x, y, z, ax: 1, az: 0 });
+      if (!solid) continue;
+      const [wide, deep, high] = solid;
+      solids.push({ points: [[x - wide, z - deep], [x - wide, z + deep], [x + wide, z + deep], [x + wide, z - deep]], y0: y - 1, y1: y + high }); // prettier-ignore
+    }
   for (const { x, z, looks } of BENCHES)
-    buildFitting(faces, { kind: 'bench', x, y: y(x, z), z, ax: -Math.cos(looks), az: Math.sin(looks), pick: 0.4 });
-  const block = (x, z, wide, deep, up) => ({ points: [[x - wide, z - deep], [x - wide, z + deep], [x + wide, z + deep], [x + wide, z - deep]], y0: y(x, z) - 1, y1: y(x, z) + up }); // prettier-ignore
+    buildFitting(faces, { kind: 'bench', x, y: groundAt(x, z), z, ax: -Math.cos(looks), az: Math.sin(looks), pick: 0.4 });
+  return { lamps, solids };
+}
+
+const patch = (x, z, wide, deep, colour, y, surface = 'setts') => ({
+  ...{ surface, colour, y: y + 0.002, wear: 0.6, seed: 9, group: 'paving' },
+  points: [[x - wide / 2, z - deep / 2], [x - wide / 2, z + deep / 2], [x + wide / 2, z + deep / 2], [x + wide / 2, z - deep / 2]], // prettier-ignore
+});
+
+/** @returns {object[]} What lies flush in the paving, as areas: drains, covers, stones laid anew after a pipe was mended, the open ground at a tree's foot. */
+export function thingsInPaving() {
+  const [square, terrace, walk] = ['square', 'terrace', 'walk'].map(name => level(name).y);
+  return [
+    patch(-41.6, 21.3, 2.2, 1.4, 0x86807a, square),
+    patch(-22.3, 18.2, 1.3, 1.9, 0xaea396, square),
+    patch(-35.4, 16.2, 0.9, 0.9, 0x7d7a76, square, 'asphalt'),
+    patch(-47.4, 40.2, 1.2, 3.4, 0x8d857b, square),
+    patch(-33.6, 60.2, 3.1, 0.8, 0x8f8a84, terrace),
+    ...slotDrain(readMapLine('-52.9,26.6 -46,27 -45.9,27'), { y: square + 0.002 }),
+    ...slotDrain(readMapLine('-53.4,56.7 -12.6,57.2'), { y: terrace + 0.002 }),
+    ...slotDrain(readMapLine('-32.3,68.4 -33.2,94.6'), { y: walk + 0.002, width: 0.36 }),
+    ...ironCover(-39.7, 18.1, { y: square + 0.003 }),
+    ...ironCover(-18.6, 22.8, { y: square + 0.003, round: 0.3 }),
+    ...ironCover(-26.2, 17.2, { y: square + 0.003, square: true, round: 0.22, turn: 0.05 }),
+    ...ironCover(-27.4, 61.4, { y: terrace + 0.003 }),
+    ...readMapLine(COPPERS).map(([x, z]) => ({
+      ...{ points: roundOutline(x, z, 0.95), y: terrace + 0.01, surface: 'soil', colour: 0x4a3b2c, wear: 0.5 },
+      edge: { width: 0.18, rise: 0.05, surface: 'granite', colour: 0x8d8c88 },
+    })),
+  ];
+}
+
+/**
+ * The beds of flowers at the maples' feet.
+ * @param {(x: number, z: number) => number} groundAt How high the land lies, metres.
+ * @returns {object[]} As `flowerBed` takes them.
+ */
+export const flowersAt = groundAt =>
+  readMapLine(COPPERS).map(([x, z], i) => ({ points: roundOutline(x, z, 0.9), hollow: { x, z, r: 0.24 }, groundAt, seed: i + 1 }));
+
+/** @returns {object} What lies on the paving, as `strewPaving` takes it: leaves under the maples and along the pool's rim, gum and ends where people sit and wait, stains. */
+export function strewnThere() {
+  const near = (list, reach, dark) => readMapLine(list).map(([x, z]) => ({ x, z, reach, dark })),
+    [square, terrace, walk] = ['square', 'terrace', 'walk'].map(name => level(name).points),
+    benches = readMapLine(POINTS.benches).filter(([x, z]) => x > -54 && x < -8 && z > 12 && z < 95);
   return {
-    lamps,
-    solids: [block(STATUE.x, STATUE.z, 0.6, 0.6, 5), ...PLANTERS.map(({ x, z }) => block(x, z, 1.7, 0.8, 1.1))],
+    leaves: [
+      ...readMapLine(COPPERS).map(([x, z]) => ({ x, z, reach: 6.5, count: 130, colours: REDS })),
+      ...readMapLine('-40.8,72 -41,88 -24,71 -23.6,89').map(([x, z]) => ({ x, z, reach: 6, count: 90, colours: REDS })),
+      { x: -48, z: 20, reach: 9, count: 60, colours: BROWNS, shape: 'oval', long: 0.07 },
+      { x: -14, z: 28, reach: 10, count: 70, colours: BROWNS },
+    ],
+    kerbs: [
+      { line: readMapLine(WATERS.square), each: 2.2, reach: 0.7, colours: [...REDS, ...BROWNS] },
+      { line: readMapLine('-32.2,25.7 -28.4,25.7'), each: 5, reach: 0.3, colours: REDS },
+      { line: readMapLine('-53.2,12 -52.2,51.4'), each: 1.4, reach: 0.6, colours: BROWNS },
+      { line: readMapLine('-54,57 -13,57'), each: 1.2, reach: 0.4, colours: REDS },
+    ],
+    trodden: [
+      { points: square, gum: 0.35, ends: 0.03, papers: 0.0025, stains: 0.035 },
+      { points: terrace, gum: 0.3, ends: 0.03, papers: 0.002, stains: 0.035 },
+      { points: walk, gum: 0.3, ends: 0.02, stains: 0.04 },
+    ],
+    stains: [
+      ...benches.map(([x, z]) => ({ x, z, reach: 0.9, dark: 0.2 })),
+      ...near('-38.4,25.6 -19.4,26.3 -48.2,31.4 -41.2,43.6 -21,43.4 -48.6,45.4', 0.55, 0.4),
+      // the way most people take, trodden pale, from the steps in the north to both sides of the pool
+      ...[...Array(26).keys()].flatMap(i => {
+        const t = i / 25;
+        return [-1, 1].map(side => ({
+          x: -29.8 + side * (1.5 + 13.5 * t * t),
+          z: 12.6 + 15 * t,
+          reach: 1.15,
+          dark: 0.08,
+          colour: 0xd8cdbd,
+        }));
+      }),
+    ],
+    seed: 11,
   };
 }
+
+/** @returns {object} What floats in the pool, as `strewPaving` takes it: leaves the wind has driven to its rims. */
+export const floatingThere = () => ({
+  kerbs: [{ line: readMapLine(WATERS.square), each: 3.5, reach: 1.6, colours: [...REDS, ...BROWNS] }],
+  leaves: [{ x: -36, z: 34, reach: 7, count: 40, colours: REDS }],
+  seed: 5,
+});

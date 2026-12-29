@@ -158,15 +158,18 @@ export function pointInsidePackedBox(occ, boxIndex, px, py, pz) {
   return lx > -hx && lx < hx && lz > -hz && lz < hz;
 }
 
+/** Numbers to a lamp in `lampData`: its place, colour, strength, range and how much of it falls down only. */
+export const LAMP_STRIDE = 9;
+
 // The lamps: each one's place, colour, strength and range.
 function packLamps(lamps) {
   const lampCount = lamps ? lamps.length : 0;
-  const lampData = new Float32Array(lampCount * 8);
+  const lampData = new Float32Array(lampCount * LAMP_STRIDE);
   for (let l = 0; l < lampCount; l++) {
     const src = lamps[l];
     const power = src.power ?? 1;
     const range = Math.max(0.5, src.range ?? 6);
-    const base = l * 8;
+    const base = l * LAMP_STRIDE;
     lampData[base] = src.x;
     lampData[base + 1] = src.y;
     lampData[base + 2] = src.z;
@@ -175,6 +178,7 @@ function packLamps(lamps) {
     lampData[base + 5] = src.b ?? 0.32;
     lampData[base + 6] = power;
     lampData[base + 7] = range;
+    lampData[base + 8] = src.down ?? 0;
   }
   return { lampCount, lampData };
 }
@@ -281,7 +285,8 @@ function packBoxes(occluders) {
  * @param {{ x0: number, x1: number, y0: number, y1: number, z0: number, z1: number } | null} [options.bounds] Room interior AABB in world units.
  * @param {Array<{ x: number, y: number, z: number, hx: number, hy: number, hz: number, ry?: number }>} [options.occluders] Oriented box occluders centred at `(x, y, z)`.
  * @param {Array<{ x: number, y: number, z: number, w: number, h: number, nx: number, ny?: number, nz: number, weight?: number }>} [options.windows] Window/doorway openings with inward unit normal `(nx, ny, nz)`.
- * @param {Array<{ x: number, y: number, z: number, r?: number, g?: number, b?: number, power?: number, range?: number }>} [options.lamps] Point/hearth light emitters.
+ * @param {Array<{ x: number, y: number, z: number, r?: number, g?: number, b?: number, power?: number, range?: number, down?: number }>} [options.lamps] Point/hearth light emitters; `down` 1 is a lamp in a
+ *   ceiling, which lights what is under it and leaves the ceiling and the top of the walls to what the room throws back, 0 (unless given) one that shines all round.
  * @param {number} [options.aoRadius] Maximum corner occlusion ray reach in world units.
  * @param {number} [options.aoStrength] Corner occlusion strength in [0..1].
  * @param {number} [options.aoMin] Minimum ambient occlusion floor in [0.05..1].

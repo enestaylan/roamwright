@@ -62,7 +62,16 @@ export function createMapPanel({
     dpr: 1,
     whole: false,
   };
-  const miniOptions = { centre: null, land: null, note: null, paintSheet: null, waypoint: null, drawGlyph: undefined, font: undefined };
+  const miniOptions = {
+    centre: null,
+    land: null,
+    reach: undefined,
+    note: null,
+    paintSheet: null,
+    waypoint: null,
+    drawGlyph: undefined,
+    font: undefined,
+  };
   const zoomOptions = { visitorOnWorld: () => null, visitorOnLand: () => null };
   let page = {};
   let hooks = {};
@@ -385,6 +394,7 @@ export function createMapPanel({
     miniOptions.note = note;
     miniOptions.centre = hooks.visitor();
     miniOptions.land = note === null ? hooks.hereLand() : null;
+    miniOptions.reach = hooks.miniReach?.();
     miniOptions.waypoint = note === null ? (hooks.waypoint?.() ?? null) : null;
     paintMiniMap(page.mini, view, miniOptions);
   }
@@ -401,7 +411,7 @@ export function createMapPanel({
    *   `regionLegend(land)`, `paintWorld(g, view)` (which may give back its painting as work in steps, `runtime/frames/in-steps.js`, a step saying how many names it has written),
    *   `paintRegion(g, view)` (also the mini-map's sheet, with `view.mini`),
    *   `openLand()` (the land the visitor can fly in, if any), `hereLand()`, `visitor()` (`{ x, z, yaw }`),
-   *   `visitorOnWorld()`, `visitorOnLand(land)`, `waypoint()`, `miniShown()`, `miniNote()` (a name where there is no land
+   *   `visitorOnWorld()`, `visitorOnLand(land)`, `waypoint()`, `miniShown()`, `miniReach()` (metres it shows, where that is less than the land has), `miniNote()` (a name where there is no land
    *   to show, else null), `spot(view, land, x, z)`, `selectionOf(hit, land)`, `canGo(sel)`, `goLabel(sel)`, `go(sel)`,
    *   `canRead(sel)` and `read(sel)` (the pick's article, if it has one),
    *   `drawGlyph`, `font`, `viewportHeight()`, `measure()` (in place of fitting the canvas to its box), and `getPoint`,

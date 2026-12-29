@@ -1,0 +1,95 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { CityFaces } from '../geometry/builder/city-surface.js';
+import { roundOutline } from '../geometry/ground/basin.js';
+import { ironCover, slotDrain } from '../geometry/ground/drains.js';
+import { layGround } from '../geometry/ground/laid-ground.js';
+import { strewPaving } from '../geometry/ground/strewn-paving.js';
+import { flowerBed } from '../geometry/plants/flower-bed.js';
+import { createFlowerBeds } from '../rendering/plants/flower-beds.js';
+import { SQUARE_FITTINGS } from '../geometry/towns/square-fittings.js';
+import { FITTING_KINDS, buildFitting } from '../geometry/towns/street-fittings.js';
+import { createStrewnPaving } from '../rendering/land/strewn-paving.js';
+
+const box = (x0, z0, x1, z1) => [[x0, z0], [x0, z1], [x1, z1], [x1, z0]], // prettier-ignore
+  flat = () => 0;
+
+const cornersOf = item => {
+  const faces = new CityFaces();
+  buildFitting(faces, { x: 5, y: 2, z: -3, ax: 1, az: 0, pick: 0.3, ...item });
+  const { position } = faces.parts();
+  return Array.from({ length: position.length / 3 }, (_, i) => [position[i * 3] - 5, position[i * 3 + 1] - 2, position[i * 3 + 2] + 3]);
+};
+const highest = item => Math.max(...cornersOf(item).map(([, y]) => y));
+
+test('each thing of a square is a street fitting by its name, stands on its foot and is as high as it is told', () => {
+  for (const kind of Object.keys(SQUARE_FITTINGS)) {
+    assert.ok(FITTING_KINDS.includes(kind));
+    assert.ok(Math.abs(Math.min(...cornersOf({ kind }).map(([, y]) => y))) < 0.02, kind);
+  }
+  assert.ok(Math.abs(highest({ kind: 'globe', up: 4, round: 0.2 }) - 4.2) < 0.01);
+  assert.ok(Math.abs(highest({ kind: 'flagpole', up: 6 }) - 6.06) < 0.01);
+  assert.ok(Math.abs(highest({ kind: 'planter', high: 0.8 }) - 0.8) < 0.01);
+  // clipped balls stand over it, and two globes hang on both sides of their post
+  assert.ok(highest({ kind: 'planter', high: 0.8, balls: 2 }) > 1.2);
+  const across = cornersOf({ kind: 'globe', globes: 2 }).map(([x]) => x);
+  assert.ok(Math.max(...across) > 0.6 && Math.min(...across) < -0.6);
+  // more posters, more paper
+  assert.ok(cornersOf({ kind: 'pillar', posters: 20 }).length > cornersOf({ kind: 'pillar', posters: 2 }).length);
+});
+
+test('leaves lie near their tree and along a kerb, and nothing lies where it may not', () => {
+  const { things, films, count } = strewPaving({
+    groundAt: flat,
+    isOpen: x => x < 20,
+    leaves: [{ x: 0, z: 0, reach: 5, count: 200 }],
+    kerbs: [{ line: [[10, 0], [40, 0]], each: 4, reach: 0.4 }], // prettier-ignore
+    trodden: [{ points: box(0, 5, 30, 15), gum: 0.5, ends: 0.1, papers: 0.05, stains: 0.05 }],
+    stains: [{ x: 5, z: -5, reach: 1 }],
+  });
+  assert.ok(count > 300);
+  let near = 0;
+  for (let i = 0; i < things.position.length; i += 3) {
+    assert.ok(things.position[i] < 20.2);
+    assert.ok(things.position[i + 1] > 0 && things.position[i + 1] < 0.12);
+    if (Math.hypot(things.position[i], things.position[i + 2]) < 5) near++;
+  }
+  assert.ok(near > 1000);
+  assert.equal(films.color.length / 4, films.position.length / 3);
+  // the same seed strews the same
+  assert.deepEqual(strewPaving({ groundAt: flat, leaves: [{ x: 0, z: 0, reach: 5, count: 9 }] }), strewPaving({ groundAt: flat, leaves: [{ x: 0, z: 0, reach: 5, count: 9 }] })); // prettier-ignore
+  assert.equal(createStrewnPaving({ groundAt: flat }).group.children.length, 0);
+});
+
+test('drains and covers lie in the paving, each over what it is let into', () => {
+  const paving = { points: box(-10, -10, 10, 10), y: 0, surface: 'setts', colour: 0x998877 },
+    [slabs, slot] = slotDrain([[-9, 0], [9, 0]], { y: 0 }), // prettier-ignore
+    cover = ironCover(3, 5, { y: 0, square: true });
+  assert.ok(slot.width < slabs.width && slot.y > slabs.y);
+  assert.equal(cover.length, 3);
+  const ground = layGround({ rect: { x0: -12, z0: -12, x1: 12, z1: 12 }, heightAt: flat, areas: [paving, slabs, slot, ...cover] });
+  assert.equal(ground.surfaceAt(0, 0), 'metal');
+  assert.equal(ground.surfaceAt(3, 5), 'metal');
+  assert.equal(ground.surfaceAt(0, 0.15), 'concrete');
+});
+
+test('flowers fill their outline and leave the trunk its room', () => {
+  const { position, count, index } = flowerBed({ points: roundOutline(2, 3, 1), hollow: { x: 2, z: 3, r: 0.4 }, groundAt: () => 1 });
+  assert.ok(count > 60);
+  assert.ok(Math.max(...index) < position.length / 3);
+  for (let i = 0; i < position.length; i += 3) {
+    assert.ok(Math.hypot(position[i] - 2, position[i + 2] - 3) < 1.3);
+    assert.ok(position[i + 1] >= 1 && position[i + 1] < 1.4);
+  }
+});
+
+test('beds of flowers are one mesh, with the plants of all of them', () => {
+  const beds = [0, 5].map(x => ({ points: roundOutline(x, 0, 1), groundAt: () => 0, seed: x + 1 })),
+    { mesh, count } = createFlowerBeds(beds);
+  assert.equal(
+    count,
+    beds.reduce((sum, bed) => sum + flowerBed(bed).count, 0),
+  );
+  mesh.geometry.computeBoundingBox();
+  assert.ok(mesh.geometry.boundingBox.min.x < 0 && mesh.geometry.boundingBox.max.x > 5);
+});

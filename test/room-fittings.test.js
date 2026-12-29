@@ -191,6 +191,10 @@ test('a flame with a colour where its power belongs is refused, not left dark', 
   assert.throws(() => built(R => kit.flame(R, 0, 1, 0, 0.2, [1, 0.6, 0.3], 4)), /no power/);
 });
 
+test('a flame with a colour as a number where its power belongs is refused, not left to burn the room out', () => {
+  assert.throws(() => built(R => kit.lamp(R, 'wallGlobe', { y: 2, light: 0xffd27a })), /If that is its colour, it is `tint`/);
+});
+
 test('a plain hearth is as wide and high as asked, opens the way it is turned and lights the room before it', () => {
   const north = built(R => kit.plainHearth(R, 0, -3, 0, { wide: 2.2, high: 1.4, breast: 1.2, light: 0.8 })),
     west = built(R => kit.plainHearth(R, -4, 0, Math.PI / 2, { lit: false, y: 0.3 }));

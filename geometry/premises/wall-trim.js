@@ -22,7 +22,8 @@ export const WALL_TRIM = Object.freeze({
   casing: Object.freeze({ wide: 0.08, out: 0.022, surface: 'paint', colour: 0xd8d5cc, wear: 0.25 }),
 });
 
-const LEAST = 0.02, // metres: what is shorter is left out
+const BESIDE = 0.06, // metres beside a doorway that its door's own frame takes, where it has no casing
+  LEAST = 0.02, // metres: what is shorter is left out
   ENDS = SIDE.all - SIDE.bottom;
 
 // The stretches of a wall that no hole takes at this height, each hole wider by a casing.
@@ -46,13 +47,14 @@ function freeRuns([u0, u1], holes, [low, high], beside) {
  * @param {{ u0: number, u1: number, v0: number, v1: number, kind?: string }[]} [o.holes=[]] Those of `kind: 'window'` have no casing.
  * @param {number} [o.out=0] How far out of the frame the wall's face stands, metres.
  * @param {number} [o.step=Infinity] The longest piece of one, metres, for a light that is told by the corner.
- * @param {object} [o.skirting] Each as {@link WALL_TRIM}, with what is otherwise; none if not given.
+ * @param {object} [o.wall] What the wall is of, `{ surface, colour, wear }`: a skirting that does not say otherwise is of the same.
+ * @param {object | true} [o.skirting] Each as {@link WALL_TRIM}, with what is otherwise; none if not given.
  * @param {object} [o.line] With `at`, how high over the floor it runs.
  * @param {object} [o.casing]
  */
-export function trimWall(faces, { across, foot, holes = [], out = 0, step = Infinity, skirting, line, casing }) {
+export function trimWall(faces, { across, foot, holes = [], out = 0, step = Infinity, wall, skirting, line, casing }) {
   const frame = casing && { ...WALL_TRIM.casing, ...casing },
-    beside = ({ kind }) => (frame && kind !== 'window' ? frame.wide : 0),
+    beside = ({ kind }) => (kind === 'window' ? 0 : (frame?.wide ?? BESIDE)),
     stuff = ({ surface, colour, wear }) => faces.use(SURFACE[surface], C(colour), wear, 0),
     along = (told, low) => {
       stuff(told);
@@ -67,7 +69,7 @@ export function trimWall(faces, { across, foot, holes = [], out = 0, step = Infi
           );
       }
     };
-  if (skirting) along({ ...WALL_TRIM.skirting, ...skirting }, foot);
+  if (skirting) along({ ...WALL_TRIM.skirting, ...wall, ...(skirting === true ? null : skirting) }, foot);
   if (line) along({ ...WALL_TRIM.line, ...line }, foot + line.at);
   if (!frame) return;
   stuff(frame);

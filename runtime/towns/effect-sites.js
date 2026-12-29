@@ -18,6 +18,36 @@ import { TAU } from '../../math/numbers/scalar.js';
 
 /** Metres from the viewer beyond which a site sends up nothing, unless it says how far it is seen (`far`). */
 export const SITE_RANGE = 350;
+const COOKING = [
+  [0, 0.12],
+  [4.5, 0.15],
+  [6.5, 0.8],
+  [9, 0.45],
+  [12, 0.6],
+  [15, 0.35],
+  [18, 0.9],
+  [20.5, 0.55],
+  [23, 0.18],
+  [24, 0.12],
+]; // of a day whose people rise and eat by the sun
+
+/**
+ * The share of a town's hearths that burn at an hour, for `createSiteSchedule` and `createSiteEffects`: most before the day's work and toward evening,
+ * few in the night.
+ *
+ * @param {number} hour 0 to 24.
+ * @param {number[][]} [day] `[hour, share]` from 0 to 24, for people who live otherwise: a bakery's quarter, a camp that keeps its fires all night.
+ * @returns {number} 0 to 1.
+ */
+export function hearthsLit(hour, day = COOKING) {
+  const next = Math.max(
+      1,
+      day.findIndex(([at]) => at >= hour),
+    ),
+    [[from, low], [to, high]] = [day[next - 1], day[next]];
+  return low + ((high - low) * Math.max(0, hour - from)) / (to - from || 1);
+}
+
 /** Particles a site may owe at most: after a pause (the site out of range, the page hidden) it does not send a burst. */
 const MOST_OWED = 6;
 

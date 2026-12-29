@@ -3,10 +3,12 @@ import test from 'node:test';
 import { PerspectiveCamera, Scene, Vector3 } from 'three';
 import { FLAME_KINDS, createFlameSources, fireSitesAlong } from '../rendering/light/flame-sources.js';
 import { createFireLightWatch, hourShadow } from '../rendering/light/fire-light-watch.js';
+import { createSiteEffects } from '../rendering/effects/site-effects.js';
 import { shakeCamera } from '../rendering/effects/particle-emitters.js';
 import {
   SITE_RANGE,
   createSiteSchedule,
+  hearthsLit,
   particleInterval,
   mistAbout,
   releaseSpaceSites,
@@ -289,4 +291,32 @@ test('a line of fires is greatest at its middle and gives smoke off some', () =>
   assert.ok(fires.every(({ x, z, y }) => Math.abs(z - 5) < 1e-9 && Math.abs(x - 10) <= 6 && y === 2));
   assert.ok(smoke.every(({ y, far }) => y === 5 && far === 260));
   assert.equal(fireSitesAlong({ x: 0, y: 0, z: 0, smokes: 0 }).length, 6);
+});
+
+test('hearths burn by the hour: most before supper, few at night, or as another people live', () => {
+  assert.ok(hearthsLit(18) > 0.8 && hearthsLit(2) < 0.2 && hearthsLit(12) > hearthsLit(15));
+  assert.equal(hearthsLit(0), hearthsLit(24));
+  assert.equal(
+    hearthsLit(6, [
+      [0, 1],
+      [12, 0],
+      [24, 1],
+    ]),
+    0.5,
+  );
+});
+
+test("a town's chimneys smoke by themselves near the viewer, at the hours their hearths are lit", () => {
+  let lit = 0;
+  const camera = new PerspectiveCamera(),
+    effects = createSiteEffects({ fxScene: new Scene(), camera, groundAt: () => 0, lit: () => lit, pool: 60, random: () => 0.4 }),
+    puffs = () => effects.pools.alpha.pts.geometry.instanceCount;
+  effects.sites.push({ type: 'smoke', x: 3, y: 6, z: 0, size: 0.8, rate: 8, hearth: true });
+  for (let i = 0; i < 60; i++) effects.update(1 / 60);
+  const none = puffs();
+  lit = 1;
+  for (let i = 0; i < 120; i++) effects.update(1 / 60);
+  assert.ok(puffs() > none, `${puffs()} puffs, ${none} before`);
+  effects.clear();
+  assert.equal(effects.sites.length, 0);
 });

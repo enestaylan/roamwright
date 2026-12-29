@@ -8,11 +8,12 @@ import { createCrowdHeads, crowdHeadsAtFirst } from '../rendering/people/crowd-h
 import { crowdFace, crowdFaceAt } from '../motion/crowds/crowd-face.js';
 import { drawHeadsIn } from '../rendering/people/crowd-heads-shader.js';
 import { CROWD_POSE_WIDTH } from '../geometry/people/crowd-own.js';
+import { CROWD_BONES } from '../geometry/people/crowd-weld.js';
 import { applyCrowdSkinning } from '../rendering/people/crowd-skinning.js';
 import { personToday } from './posed-people.js';
 
 const PEOPLE = 9,
-  COLOURS = 17 * 3 * 4; // where a row's own colours begin: cloth, skin, hair, each with a number to spare
+  COLOURS = CROWD_BONES * 3 * 4; // where a row's own colours begin: cloth, skin, hair, each with a number to spare
 
 let head, variant, heads, scene, data, ordered, figures, given;
 before(() => {

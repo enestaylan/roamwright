@@ -216,6 +216,13 @@ function waysOf({ glazed, opening, wide }) {
   });
 }
 
+// How the doors of a house look by what a room behind them is for: the room's own that is not a corridor.
+function usedLook({ doors = {} }, room, other) {
+  if (!other) return null; // out of doors
+  const uses = [room, other].map(({ told }) => told.serves ?? told.use).filter(use => typeof use === 'string');
+  return doors[uses.find(use => doors[use])] ?? (uses.length ? doors.rooms : doors.ways);
+}
+
 function readDoor(told, room, { storey, walls, style }) {
   const row = typeof told === 'string' ? { to: told } : told,
     other = row.to === undefined ? null : storey.rooms.find(each => each.name === row.to);
@@ -226,7 +233,7 @@ function readDoor(told, room, { storey, walls, style }) {
     );
   if (!pair.length)
     throw new RangeError(`${room.where} has a door ${other ? `to "${other.name}"` : 'out of doors'}, and no wall between them`);
-  const door = { ...(isOuter ? DOORS.outer : DOORS.inner), ...row, look: { ...style.door, ...row.look } };
+  const door = { ...(isOuter ? DOORS.outer : DOORS.inner), ...row, look: { ...style.door, ...usedLook(style, room, other), ...row.look } };
   if (!KINDS.includes(door.kind)) throw new TypeError(`${room.where}: a door is ${KINDS.join(', ')} (it is "${door.kind}")`);
   if (door.kind === 'revolving') Object.assign(door, { radius: row.radius ?? 1.1, high: row.high ?? 2.2 });
   door.opening = openingOf(door);
