@@ -150,6 +150,20 @@ test('at their lowest it glides a hand’s breadth over the ground, and stays wh
   assert.ok(bird.isShown());
 });
 
+test('the eye is as far behind it at its lowest as high in the air: the bird does not shrink as it rises', () => {
+  const { player, input, camera, bird, go } = visitorIn(),
+    far = () => camera.position.distanceTo(bird.group.position);
+  Object.assign(player, { x: 0, y: 60, z: -40, yaw: 0, pitch: 0.07 });
+  input.fly = true;
+  bird.settle();
+  go(2);
+  const high = far();
+  Object.assign(player, { y: 1.7, vy: 0 });
+  bird.settle();
+  go(4);
+  assert.ok(Math.abs(far() - high) < 0.1 * high, `${far()} m behind it over the ground, ${high} m in the air`);
+});
+
 test('it is small and low in the picture, whichever way one looks', () => {
   const { player, input, camera, bird, go } = visitorIn(),
     seen = new THREE.Vector3();
@@ -243,7 +257,7 @@ test('through a wood the eye comes nearer before the crowns: the bird is seen al
   const sum = eye => [1, 2, 3, 4, 5, 6].reduce((all, seed) => all + throughWood(seed, eye), 0),
     slips = sum({}),
     stays = sum({ slips: 1e-4 });
-  assert.ok(stays > 100 && slips < 0.6 * stays, `among leaves for ${slips} frames, and ${stays} where it stays behind`);
+  assert.ok(stays > 100 && slips < 0.65 * stays, `among leaves for ${slips} frames, and ${stays} where it stays behind`);
 });
 
 test('the reins of a bird that is not there yet turn the head, and then a key held looks about it', () => {

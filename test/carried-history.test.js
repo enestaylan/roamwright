@@ -77,6 +77,22 @@ test('nothing is carried while she lies still, after she is let go, or before sh
   assert.equal(history.follow(b, a), false);
 });
 
+test('what moves its limbs is carried in the box it is given, and nothing beside it', () => {
+  const history = createCarriedHistory(),
+    bird = deck(),
+    room = new THREE.Box3(new THREE.Vector3(-1, -0.2, -0.5), new THREE.Vector3(1, 0.3, 0.5));
+  history.carry(bird, room);
+  history.follow(lens(0, 0), lens(0, 0));
+  bird.position.x = 1;
+  assert.equal(history.follow(lens(1, 0), lens(0, 0)), true);
+  const inBox = (x, y, z) => {
+    const p = new THREE.Vector4(x, y, z, 1).applyMatrix4(lens(1, 0)).applyMatrix4(history.uniforms.uCarryBox.value);
+    return Math.max(Math.abs(p.x), Math.abs(p.y), Math.abs(p.z)) < Math.abs(p.w);
+  };
+  assert.ok(inBox(1.9, 0, 0) && inBox(1, 0.25, 0.4));
+  assert.ok(!inBox(1, -0.3, 0) && !inBox(2.2, 0, 0), 'the ground under it stays the ground');
+});
+
 test('a still lens takes the last picture as it is, unless the carrier moves under it', () => {
   const camera = new THREE.PerspectiveCamera(58, 1, 0.1, 100),
     aa = createTemporalAA(camera, { now: () => 0 }),
