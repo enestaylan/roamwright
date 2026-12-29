@@ -15,7 +15,7 @@ import { ARM_OUT, createBodyWalk, walkManner, walkNow } from '../walking/body-wa
 import { sampleCrowdAttention } from './crowd-attention.js';
 import { turnToRegard } from './crowd-company.js';
 import { PEOPLES } from './crowd-kinds.js';
-import { CLOAK, FORE_L, FORE_R, HAND_L, HAND_R } from '../../geometry/bodies/figure-bones.js';
+import { BELT, CLOAK, FORE_L, FORE_R, HAND_L, HAND_R } from '../../geometry/bodies/figure-bones.js';
 import { fightPose, fightStance, readyPose, readyStance } from './crowd-guard.js';
 import { gripPosed, holdPose } from './crowd-hold.js';
 import { holdThings, placeThing } from './held-things.js';
@@ -32,28 +32,31 @@ import {
   crankPose,
   bucklePose,
   fallenPose,
-  groundPose,
   hangPose,
   kneelPose,
   tendFire,
   ridePose,
-  sitPose,
   windlass,
   writhePose,
 } from '../walking/body-poses.js';
 import { turnForearm, walkBones } from './crowd-bones.js';
 import { poseMoreArms } from './crowd-more-arms.js';
+import { AT_REST } from '../people/pastimes.js';
+import { settlePose } from '../people/settling-down.js';
+import { layThing, passTime } from './crowd-pastimes.js';
+import { foldSkirt } from '../people/seated-skirt.js';
 import { beckonPose, cyclePose, phonePose, snapPose } from './crowd-today-poses.js';
 
 // Whoever is off their feet, or in the thick of a fight, does not start at a blast.
-const NO_START = new Set(['sit', 'kneel', 'ground', 'ride', 'cycle', 'hang', 'writhe', 'crank', 'fight']);
+const NO_START = new Set([...AT_REST, 'kneel', 'ride', 'cycle', 'hang', 'writhe', 'crank', 'fight']);
 // How far one member's walk strays from its style, as shares either way (and radians for `lean`): no two of a crowd walk alike.
 const VARIETY = { arms: 0.2, sway: 0.3, hips: 0.25, lift: 0.15, narrow: 0.3, elbow: 0.3, lean: 0.015 };
 
 // What a crowd's people do that is posed here; any other focus is looked for among the movements a world told (movement.js).
-const OWN = new Set(['walk', 'talk', 'wait', 'sell', 'buy', 'well', 'crank', 'sit', 'kneel', 'ground', 'ride', 'cycle', 'phone', 'snap', 'beckon', 'hang', 'writhe', 'fight', 'ready', 'guidePlough', 'pullPlough', 'driveWagon', 'play', 'serve']); // prettier-ignore
+const OWN = new Set([...AT_REST, 'walk', 'talk', 'wait', 'sell', 'buy', 'well', 'crank', 'kneel', 'ride', 'cycle', 'phone', 'snap', 'beckon', 'hang', 'writhe', 'fight', 'ready', 'guidePlough', 'pullPlough', 'driveWagon', 'play', 'serve']); // prettier-ignore
+const _rest = { t: 0, own: 0, rest: 0, shift: 0, perch: 0, table: false, skirt: false, at: null, share: 1 };
 const _told = { t: 0, own: 0, rest: 0, shift: 0, pace: 1, reach: 1, weight: 0 };
-const CLOAK_BACK = { sits: 0.5, kneels: 0.75, ground: 0.9 }; // radians a cloak lies back over what its wearer is on
+const CLOAK_BACK = { sit: 0.5, kneels: 0.75, ground: 0.9, cross: 0.6, lie: 0.05, prone: 0.05, lean: 0.05 }; // radians a cloak lies back over what its wearer is on
 
 // how far hanging hair is blown back and to a side for each metre a second of wind, and in a gust, radians, as a figure's is (figure-sway.js); a cloak,
 // which is heavier, times so much; and the most of either
@@ -191,7 +194,7 @@ export function createCrowdPoser({
     head.rotation.y = clamp(head.rotation.y - _attnOut.headYaw, -0.88, 0.88);
     head.rotation.x = clamp(head.rotation.x + _attnOut.headPitch, -0.35, 0.45);
 
-    if (member.held || focus === 'sit' || focus === 'kneel' || focus === 'ground' || focus === 'ride' || focus === 'cycle') return;
+    if (member.held || AT_REST.has(focus) || focus === 'kneel' || focus === 'ride' || focus === 'cycle') return;
 
     const { jeer, brace } = _attnOut;
     if (jeer > 0.05) {
@@ -297,10 +300,21 @@ export function createCrowdPoser({
     if (cloak) cloak.rotation.set(-0.07 * walking - 0.05 * walk.shares.eased, 0.035 * rest, 0.04 * walk.shares.over);
     else if (variant.hairSwings) bones[CLOAK].rotation.set(0.05 * walking * (1 + Math.abs(walk.shares.eased)), 0, 0.05 * walk.shares.over);
     if (focus === 'crank' && crankPose(body, windlass(t, member.ph), well, scale) && cloak) cloak.rotation.set(0.15, 0, 0);
-    if (focus === 'sit') {
-      sitPose(body, rest, shift);
-      if (cloak) cloak.rotation.set(CLOAK_BACK.sits, 0, 0);
+    const isResting = AT_REST.has(focus);
+    if (isResting) {
+      _rest.t = t;
+      _rest.own = (Math.abs(member.ph) * 0.618034) % 1;
+      _rest.rest = rest;
+      _rest.shift = shift;
+      _rest.perch = (member.perch ?? 0) / scale;
+      _rest.table = member.table > 0;
+      _rest.skirt = variant.look?.skirt > 0;
+      _rest.at = member.at;
+      _rest.share = member.doing ?? 1;
+      settlePose(body, focus, member.settled ?? 1, _rest);
+      if (cloak) cloak.rotation.set(CLOAK_BACK[focus], 0, 0);
     }
+    const doing = member.at ? passTime(body, member, focus, _rest, !carrying) : null;
     if (holds?.ear) {
       // (held to the ear, below)
     } else if (focus === 'phone') phonePose(body, t, member.ph, !carrying);
@@ -332,10 +346,6 @@ export function createCrowdPoser({
       kneelPose(body, rest, shift);
       if (cloak) cloak.rotation.set(CLOAK_BACK.kneels, 0, 0);
       if (variant.firewood) tendFire(body, rest);
-    }
-    if (focus === 'ground') {
-      groundPose(body, rest, shift, (member.perch ?? 0) / scale);
-      if (cloak) cloak.rotation.set(CLOAK_BACK.ground, 0, 0);
     }
     if (focus === 'hang') hangPose(body);
     else if (focus === 'writhe') writhePose(body, t, member.ph);
@@ -370,7 +380,9 @@ export function createCrowdPoser({
     if (member.fall && !member.mounted) bucklePose(body, Math.abs(member.fall));
     if (member.held) holdPose(body, 1 - Math.abs(member.fall || 0));
     if (motion.wind && (cloak || variant.hairSwings)) blow(bones[CLOAK].rotation, member, motion, !!cloak);
+    foldSkirt(bones[BELT], body, variant.look?.skirt);
     walkBones(rig, _world);
+    layThing(member, doing, _world, scale);
     if (member.held) gripPosed(member.held, variant.grip, _world);
     if (holds?.name) placeThing(_world, rig, holds, _now, member.leash?.at);
     if (rig.more.length) poseMoreArms(rig, _world, row, data);

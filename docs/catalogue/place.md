@@ -918,7 +918,7 @@ const { board } = furnish(room, 'table', { x: 1, z: 0.5, yaw: 0.2, wide: 1.6 });
 furnish(room, 'jug', { on: board.top, x: 0.3 });
 ```
 
-**Gives back:** The joints of its parts, for `on`.
+**Gives back:** The joints of its parts, for `on`. Where one can sit on it is noted in the room's `seats`: `{ thing, x, y, z, yaw, board }`, `y` the height of the seat and `board` that of the arm to write on it has, or 0.
 
 ## A thing stood on open ground, its shade under it
 
@@ -1985,7 +1985,7 @@ const looks = [
 const people = { list: [{ x: 4, z: 7, look: 'merchant' }], createCrowds: dressedPeople({ looks }) }; // `people` of createWorld
 ```
 
-**Gives back:** What `standWorldPeople` takes as `createCrowds`; its `looks` are those its rows may name, and `sendAhead(workers, kinds)` sends for the first of their bodies before there is a crowd. **Shown by:** [istanbul-1580/world.js](../../examples/istanbul-1580/world.js).
+**Gives back:** What `standWorldPeople` takes as `createCrowds`; its `looks` are those its rows may name, and `sendAhead(workers, kinds)` sends for the first of their bodies before there is a crowd. **Shown by:** [bilkent/life/people.js](../../examples/bilkent/life/people.js), [istanbul-1580/world.js](../../examples/istanbul-1580/world.js).
 
 ## People about a place, without planning each
 
@@ -2001,6 +2001,28 @@ people.update(1 / 60, sky.env.lightDir); // each frame
 ```
 
 **Gives back:** `ready` is kept once they stand, those near only as their own bodies come from the workers, the nearest first, and `whole` once all have: until `ready` `update` does nothing; by its hour of the day most of those along the roads go in at night, and those of the list stay. `follow` takes a level of `createWorldQuality`: the share of the people shown, and how far out they keep their detail.
+
+## People of a campus, a station or a market who come, stay a while and go, by the hour
+
+`createPlacePeople` of `motion/towns/place-people.js`. The people of a place that has a day of its own: a campus, a station, a hospital, a market. They come out of one door and go in at another, by the shortest way; they sit down where there is a seat, a step or a lawn, read, write, eat and talk there, get up and go on; they stand in a line where something is given out; and how many of them there are, and how many of those stay, goes by the hour. Who goes together stays together. The same figures as `createOpenWalkers` moves, for the same crowds.
+
+```js
+import { createPlacePeople } from 'roamwright/motion/towns/place-people.js';
+import { ringOf } from 'roamwright/motion/towns/place-spots.js';
+
+const people = createPlacePeople({
+  ways: [{ line: [[-40, 0], [0, 0], [40, 0]], width: 5 }],
+  doors: [{ x: -40, z: -6, yaw: 0 }, { x: 40, z: 6, yaw: Math.PI }], // each looks out the way its `yaw` says
+  stays: [ringOf({ x: 4, z: 9, count: 4, rest: 'cross', at: { chat: 3, eat: 1 } })],
+  queues: [{ line: [[-3, -4], [-9, -4]], serves: 12 }], // from the counter back
+  heightAt: () => 0,
+  day: { out: [[7, 0], [8.4, 1], [18, 0.6], [23, 0]], stay: 0.6 },
+  count: 80,
+});
+people.update(1 / 60, 12.5); // each frame, at half past twelve
+```
+
+**Gives back:** `figures` for a crowd; `bodies` those before a door, for whatever opens it (`standWorldPremises`); `middle` and `reach` the ground they are on. **Shown by:** [bilkent/life/people.js](../../examples/bilkent/life/people.js).
 
 ## People of a crowd who make way for one another and look up as one passes
 
@@ -2230,6 +2252,29 @@ layGround({ heightAt, rect: { x0: -64, z0: -64, x1: 64, z1: 64 }, areas: [...squ
 
 **Gives back:** As `layGround` takes them. **Shown by:** [istanbul-today/streets.js](../../examples/istanbul-today/streets.js).
 
+## Students in the rooms of a building, people in an office, a waiting room, a canteen
+
+`peopleIndoors` of `motion/towns/people-indoors.js`. The people of a house told by a plan (geometry/premises/building-plan.js): who sits in which room, at what, and at which hours, and who goes along its corridors. From rows of data it finds the seats in the rooms' own furniture, the ways from door to door and the doors and stairs people come by, one storey after another, for `createPlacePeople`.
+
+```js
+import { readBuilding } from 'roamwright/geometry/premises/building-plan.js';
+import { peopleIndoors } from 'roamwright/motion/towns/people-indoors.js';
+import { createPlacePeople } from 'roamwright/motion/towns/place-people.js';
+
+const rooms = { cut: 'z', at: [9], parts: [
+    { name: 'class', use: 'classroom', doors: ['corridor'] },
+    { name: 'corridor', doors: [{ at: [0, 10.5] }, { at: [18, 10.5] }] },
+  ] },
+  building = readBuilding({ name: 'School', outline: [[0, 0], [0, 12], [18, 12], [18, 0]], storeys: [{ height: 3.4, rooms }] });
+const rows = [
+  { room: 'class', does: 'lecture', share: 0.7, hours: [[8.4, 0], [8.5, 1], [12.3, 1], [12.4, 0]] },
+  { does: 'pass', many: 12 }, // along the corridor
+];
+const storeys = peopleIndoors(building, rows, { seed: 3 }).map(options => createPlacePeople(options));
+```
+
+**Gives back:** For each storey with people the options of `createPlacePeople`, in the world: its `ways`, `doors`, `stays`, `blocks`, `heightAt`, `day`, `count` and `seed`. **Shown by:** [bilkent/life/people.js](../../examples/bilkent/life/people.js).
+
 ## The bodies of my people and beasts made on a worker, not in a frame
 
 `crowdJobs` of `geometry/people/crowd-jobs.js`. The bodies of a world's people and beasts made on a worker: some tenths of a second to a look, which no frame has.
@@ -2381,7 +2426,7 @@ const building = readBuilding({
   fitted = fitRoom(building, room, floors.get(room.id));
 ```
 
-**Gives back:** Each of `fits` built in a frame of its own, which `matrix` lays in the building's; the prisms, boxes and lamps are in the building's frame already.
+**Gives back:** Each of `fits` built in a frame of its own, which `matrix` lays in the building's; the prisms, boxes and lamps are in the building's frame already, as are its `seats`: `{ thing, x, y, z, yaw, desk }`, `y` the height one sits at and `desk` how high over the floor the board or the table before it is, 0 where there is none.
 
 ## The ground plan of a buried town laid bare: streets, houses, canals, bridges
 

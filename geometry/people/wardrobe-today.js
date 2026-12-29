@@ -50,7 +50,8 @@ const EVER = 9,
   UPPER = 0.13, // how far down the arm a sleeve is widest
   TUCKED = 0.95, // a hem above this is tucked in
   FLANKS = 0.5, // metres to a metre a top comes in under the fullest place at its sides and behind: a belly holds it out before, and it goes in to the hips
-  STRIDES = { knees: 0.25, between: 0.95 }; // cloth that spans both thighs goes with the two of them, and little with a calf
+  // cloth that spans both thighs goes with the two of them, and little with a calf unless it reaches down it
+  strides = hem => ({ knees: lerp(0.25, 0.9, sstep(0.45, 0.25, hem)), between: 0.95 });
 
 const sleeved = (x, y, fem) => armShare(x, y, fem) > 0.5;
 
@@ -163,7 +164,7 @@ function top({
     folds: 0.5,
     stands: tucked ? 0.09 : 0.12,
     hangs: { lean, flanks, deep, share: y => hangsAt(y, hem, tucked ? 1 : Math.min(1, drawn * 1.6)) },
-    strides: STRIDES,
+    strides: strides(hem),
     room: 0.008,
     ...how,
   };
@@ -215,7 +216,7 @@ function skirt({ fem, hem = 0.56, hips = 1.04, flare = 1.1, rise = 1.07, ...how 
     },
     girt: (x, y) => 0.9 * sstep(rise - 0.04, rise - 0.015, y),
     held: (x, y) => 0.6 * sstep(rise - 0.05, rise - 0.02, y),
-    strides: STRIDES,
+    strides: strides(hem),
     neat: 24,
     thick: 0.0035,
     stiff: 0.18,
