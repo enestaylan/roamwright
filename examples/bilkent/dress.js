@@ -73,7 +73,14 @@ const corridors = own => [
 const HALLS = [
   { thing: 'exitSign', at: 'door', in: ['lectureRoom'], over: true, up: 0.16 },
   { thing: 'extinguisher', at: 'door', in: ['lectureRoom'], beside: 0.6, most: 1 },
-  { thing: 'paddedPanel', at: 'wall', in: ['lectureRoom'], every: 1.75, up: 1.15, told: { wide: 1.2, deep: 1.7 } },
+  {
+    thing: 'paddedPanel',
+    at: 'wall',
+    in: ['lectureRoom'],
+    every: 1.28,
+    up: 1.7,
+    told: { wide: 1.18, deep: 1.25, thick: 0.035, cloth: 0x6b4238 },
+  },
   { thing: 'framedPicture', at: 'wall', in: ['lectureRoom'], every: 9, joint: 'middle', up: 1.75, told: { wide: 0.6, high: 0.8 } },
 ];
 
@@ -103,7 +110,7 @@ const STRIP = { peep: [0.14, 0.95, 1.4], kick: 0.26, closer: true };
 // What a department shows of itself in its halls and corridors: a showcase with its own things.
 const shown = holds =>
   holds.length
-    ? [{ thing: 'showcase', at: 'wall', in: 'ways', every: 14, most: 2, lies: true, told: { wide: 1.3, deep: 0.42, holds } }]
+    ? [{ thing: 'showcase', at: 'wall', in: 'ways', every: 20, most: 1, lies: true, told: { wide: 1.3, deep: 0.42, holds } }]
     : [];
 
 /**

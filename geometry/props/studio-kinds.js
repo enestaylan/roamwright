@@ -75,11 +75,13 @@ export const STUDIO = {
   plinth: { title: 'Plinth', recipe: { block: { part: plinth } } },
   glassCase: {
     title: 'Glass case on its plinth',
+    takesRoom: ({ wide = 0.6, deep = 0.45 }) => ({ wide, deep, high: 1.36 }),
     usual: { wide: 0.6 },
     recipe: { block: { part: plinth, high: 0.95 }, glass: { part: vitrine, on: 'block.top', high: 0.4, wide: null, deep: null } },
   },
   showcase: {
     title: 'Tall showcase',
+    takesRoom: ({ wide = 0.9, deep = 0.45 }) => ({ wide, deep, high: 2.02 }),
     usual: { wide: 0.9, deep: 0.45 },
     recipe: {
       block: { part: plinth, high: 0.3 },

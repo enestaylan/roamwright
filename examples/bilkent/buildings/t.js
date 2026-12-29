@@ -279,6 +279,38 @@ const beds = [-59, -56.7, -54.4],
         hall: { foot: [-11, -53.4], yaw: 0, rows: 14, rise: 0.24, wide: 16 },
         serves: 'lectureRoom',
         sign: 'C BLOK AMFİ',
+        // the stage: a lectern, a long table with chairs behind it for a jury, what the last speaker left
+        things: [
+          { thing: 'lectern', places: [[-14.6, -52.5, Math.PI]] },
+          {
+            thing: 'tubeTable',
+            wide: 1.6,
+            deep: 0.7,
+            places: [
+              [-8.4, -52.6],
+              [-6.75, -52.6],
+            ],
+          },
+          {
+            thing: 'shellChair',
+            places: [
+              [-8.8, -51.9, 3.3],
+              [-7.7, -51.85, 2.9],
+              [-6.6, -51.95, 3.2],
+            ],
+          },
+          { thing: 'laptop', y: 0.74, places: [[-8.6, -52.55, 3.05]] },
+          { thing: 'microphone', y: 0.74, places: [[-7.6, -52.7, 3.3]] },
+          { thing: 'bottle', y: 0.74, places: [[-7.1, -52.6]] },
+          { thing: 'papers', y: 0.74, places: [[-6.5, -52.55, 0.2]] },
+          {
+            thing: 'bladePlant',
+            places: [
+              [-16.7, -51.7],
+              [-5.4, -51.6],
+            ],
+          },
+        ],
         doors: [-18.3, -3.7].map(x => ({ at: [x, -51], to: 'gallery', wide: 1.6, leaves: 2, high: 2.3, look: { color: WOOD } })),
       },
       south: {

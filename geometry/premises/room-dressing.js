@@ -357,7 +357,8 @@ export function dressRoom(building, room, within, { rules, taken = [], frame: bo
             : joint === 'middle'
               ? [y - high / 2, y + high / 2]
               : [y, y + Math.max(high, 0.02)],
-        area = boxRound(corners, room.y + low + 0.001, room.y + top - 0.001);
+        // (what stands along a wall takes the wall behind it too: nothing hangs there that one could not see)
+        area = boxRound(lies && at === 'wall' ? [...corners, ...[-wide / 2, wide / 2].map(u => [x + u * cos - (back + OFF_WALL) * sin, z - u * sin - (back + OFF_WALL) * cos])] : corners, room.y + low + 0.001, room.y + top - 0.001); // prettier-ignore
       if ((top > lid + 0.01 && !tests.climbs) || low < -0.01) return false;
       if (tests.isInside && !corners.every(([px, pz]) => within.some(part => insidePolygon(part, px, pz)))) return false;
       const before =

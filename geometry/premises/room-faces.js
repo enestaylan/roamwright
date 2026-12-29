@@ -29,10 +29,11 @@ import { innerWalls, stepBetween } from './inner-walls.js';
 import { buildBlock, buildRail, joinRails } from './level-faces.js';
 import { buildRoofLightShaft, roundRoofLights } from './roof-lights.js';
 import { archesIn } from './plan-walls.js';
+import { BEAD, layBead, layHoleBead, standsOut } from './soft-corners.js';
 import { buildStairRail } from './stair-rail-faces.js';
 import { railsOfStairs } from './stair-rails.js';
 import { wallRound } from './wall-round.js';
-import { trimWall } from './wall-trim.js';
+import { trimWall, trimsAlong } from './wall-trim.js';
 
 const FIELD = 1.3, // metres: the longest side of a face that carries light
   REACH = 5, // metres over its floor up to which a wall says how high it is: `INDOOR_REACH` of the material
@@ -166,6 +167,36 @@ const stuffAt = (room, middle) => {
   return nearest && farFrom(nearest.near, middle) < 2 ? { ...room.wall, ...nearest } : room.wall;
 };
 
+const widerBy = ({ u0, u1, v0, v1 }, by) => ({ u0: u0 - by, u1: u1 + by, v0: v0 - by, v1: v1 + by });
+const midOf = ([[ax, az], [bx, bz]]) => [(ax + bx) / 2, (az + bz) / 2],
+  // the holes of a wall as one side sees them, from left to right
+  holesSeen = ({ holes, length }, isB) => holes.map(hole => ({ ...hole, ...(isB ? {} : { u0: length - hole.u1, u1: length - hole.u0 }) }));
+
+// What a wall is painted with, from its foot to its top. What rises through a floor has its band below, and none half way up.
+function coatsOf(room, stuff, foot, top) {
+  const dado = room.over ? null : stuff.dado,
+    band = dado ? Math.min(top, room.y + (dado.high ?? 1.1)) : foot;
+  return { dado, band, coats: [...(dado ? [{ ...stuff, ...dado, up: [foot, band] }] : []), { ...stuff, up: [band, top] }] };
+}
+
+// Where two plain walls of a room meet and stand out into it, with nothing let into them there: the edge, and how the left and the right of them look.
+function edgeBetween(piece, next) {
+  if (![piece, next].every(({ wall }) => wall.kind === 'wall' || wall.kind === 'outer') || farFrom(piece.inner[1], next.inner[0]) > 0.005)
+    return null;
+  const looks = [next, piece].map(({ line }) => {
+    const { nx, nz } = wallFrame(line.to, line.from, 0).frame;
+    return [nx, nz];
+  });
+  if (!standsOut(looks) || [piece, next].some(({ inner }) => farFrom(...inner) < BEAD * 4)) return null;
+  const [at] = next.inner,
+    isPlain = ({ wall, line, isB }) => {
+      const { frame } = wallFrame(line.to, line.from, 0),
+        here = (at[0] - frame.x) * frame.ax + (at[1] - frame.z) * frame.az;
+      return holesSeen(wall, isB).every(({ u0, u1 }) => here < u0 - BEAD * 2 || here > u1 + BEAD * 2);
+    };
+  return isPlain(piece) && isPlain(next) ? { at, looks } : null;
+}
+
 /**
  * Builds a cell of a building: its room, with what lies over it without a floor between.
  *
@@ -246,11 +277,14 @@ export function buildCell(building, cell, { bars = 0x33363a } = {}) {
         use(faces, room.ceiling ?? room.wall);
         faces.panel(0, lid, length, room.y + room.height);
       });
-    for (const line of lines)
+    for (const line of lines) {
+      const edges = line.map((piece, i) => edgeBetween(piece, line[(i + 1) % line.length]));
       line.forEach((piece, i) => {
-        buildInnerWall(piece, { room, foot, top, beside: [line.at(i - 1), line[(i + 1) % line.length]].map(each => piece.wall.kind === 'wall' && each.wall.kind === 'glass') }); // prettier-ignore
         const next = line[(i + 1) % line.length],
-          turns = stepBetween(building, piece, next);
+          beside = [line.at(i - 1), next].map(each => piece.wall.kind === 'wall' && each.wall.kind === 'glass');
+        buildInnerWall(piece, { room, foot, top, beside, soft: [edges[i], edges.at(i - 1)] });
+        if (edges[i]) softenEdge(room, edges[i], [next, piece], [foot, top]);
+        const turns = stepBetween(building, piece, next);
         for (let k = 1; k < turns.length; k++) {
           const { frame, length } = wallFrame(turns[k], turns[k - 1], 0);
           if (length < 0.005) continue;
@@ -259,6 +293,7 @@ export function buildCell(building, cell, { bars = 0x33363a } = {}) {
           faces.panel(0, foot, length, top);
         }
       });
+    }
     for (const { x, z, wide, round, told } of columnsOf(room)) {
       faces.place({ x, y: 0, z, ax: 1, az: 0, nx: 0, nz: 1 }, OPEN_SKY);
       use(faces, { ...room.wall, ...told });
@@ -270,12 +305,12 @@ export function buildCell(building, cell, { bars = 0x33363a } = {}) {
     if (room.lamps) hangLamps(room, covered, lid); // under a gallery too, where a part of the room has a ceiling of its own
   }
 
-  function buildInnerWall({ wall, line, inner, offset, isB }, { room, foot, top, beside }) {
+  function buildInnerWall({ wall, line, inner, offset, isB }, { room, foot, top, beside, soft }) {
     // seen from within: along it from the line's end to its beginning, out of it into the room
     const { frame, length } = wallFrame(line.to, line.from, 0),
       uOf = ([x, z]) => (x - line.to[0]) * frame.ax + (z - line.to[1]) * frame.az,
       // up to the very panes of a wall of glass beside it, for one sees past its bars
-      across = [uOf(inner[1]) - (beside[1] ? PANES_IN : 0), uOf(inner[0]) + (beside[0] ? PANES_IN : 0)];
+      across = [uOf(inner[1]) + (soft[0] ? BEAD : beside[1] ? -PANES_IN : 0), uOf(inner[0]) - (soft[1] ? BEAD : beside[0] ? -PANES_IN : 0)];
     if (across[1] - across[0] < 0.005) return;
     faces.place(frame, OPEN_SKY);
     if (wall.kind === 'open' || wall.kind === 'arches') {
@@ -301,8 +336,8 @@ export function buildCell(building, cell, { bars = 0x33363a } = {}) {
         windows.push(lightFrom(frame, { u0: across[0], u1: across[1], v0: room.y + (wall.falls ? 0.2 : 0), v1: top }, 0, 0.45));
       return;
     }
-    const holes = wall.holes.map(hole => ({ ...hole, ...(isB ? {} : { u0: length - hole.u1, u1: length - hole.u0 }) })),
-      stuff = stuffAt(room, [(inner[0][0] + inner[1][0]) / 2, (inner[0][1] + inner[1][1]) / 2]);
+    const holes = holesSeen(wall, isB),
+      stuff = stuffAt(room, midOf(inner));
     if (wall.kind === 'glass') {
       if (room.over) {
         // the edge of the floor it stands on
@@ -320,18 +355,24 @@ export function buildCell(building, cell, { bars = 0x33363a } = {}) {
     const [u0, u1] = across,
       seen = (u, v) => [
         Math.max(0.004, Math.min(1, (v - room.y) / REACH)),
-        (Math.min(u - u0, u1 - u) < CORNER.wide ? CORNER.light : 1) * (top - v < CORNER.wide ? CORNER.top : 1),
+        ((!soft[0] && u - u0 < CORNER.wide) || (!soft[1] && u1 - u < CORNER.wide) ? CORNER.light : 1) *
+          (top - v < CORNER.wide ? CORNER.top : 1),
       ];
     faces.seen = seen;
-    // what rises through a floor has its band below, and none half way up
-    const dado = room.over ? null : stuff.dado,
-      band = dado ? Math.min(top, room.y + (dado.high ?? 1.1)) : foot;
-    if (dado) {
-      use(faces, { ...stuff, ...dado });
-      wallRound(faces, { across, up: [foot, band], holes, out: offset, step: FIELD });
+    const { dado, band, coats } = coatsOf(room, stuff, foot, top),
+      // a window whole within the wall has round edges
+      isSoft = ({ kind, goesUp, goesDown, ...hole }) =>
+        kind === 'window' &&
+        !goesUp &&
+        !goesDown &&
+        hole.u0 > u0 + BEAD &&
+        hole.u1 < u1 - BEAD &&
+        hole.v0 > foot + 0.2 &&
+        hole.v1 < top - BEAD;
+    for (const { up, ...coat } of coats) {
+      use(faces, coat);
+      wallRound(faces, { across, up, holes: holes.map(hole => (isSoft(hole) ? widerBy(hole, BEAD) : hole)), out: offset, step: FIELD });
     }
-    use(faces, stuff);
-    wallRound(faces, { across, up: [band, top], holes, out: offset, step: FIELD });
     faces.seen = null;
     if (!room.over)
       trimWall(faces, {
@@ -342,11 +383,36 @@ export function buildCell(building, cell, { bars = 0x33363a } = {}) {
       const isDoor = hole.kind !== 'window',
         // a doorway without a door goes through the whole of it, and into the house beside
         back = wall.kind !== 'outer' || hole.door?.kind === 'open' ? 0 : isDoor ? wall.thick / 2 : (hole.sunk ?? 0.18);
-      buildReveal(faces, hole, [back, offset], { stuff, sill: isDoor ? room.floor : SILL });
+      const soft = isSoft(hole);
+      if (soft) layHoleBead(faces, hole, offset, { stuff: () => use(faces, stuff), sill: () => use(faces, SILL) });
+      buildReveal(faces, hole, [back, soft ? offset - BEAD : offset], { stuff, sill: isDoor ? room.floor : SILL });
       if (wall.kind === 'outer' && (!isDoor || hole.kind === 'way' || hole.door.glazed || hole.door.look.panes))
         windows.push(lightFrom(frame, hole, offset, 1));
     }
     if (wall.kind === 'outer' && !room.isOpenAbove) closeOverCeiling(room, line, length, holes, offset, top);
+  }
+
+  // The edge where two walls stand out into the room, `[left, right]` as one stands before it: each half of what its own wall is of.
+  function softenEdge(room, { at, looks }, pieces, [foot, top]) {
+    const seen = v => [Math.max(0.004, Math.min(1, (v - room.y) / REACH)), top - v < CORNER.wide ? CORNER.top : 1];
+    pieces.forEach(({ inner }, half) => {
+      const stuff = stuffAt(room, midOf(inner)),
+        { dado, band, coats } = coatsOf(room, stuff, foot, top),
+        bead = (told, up, out) => {
+          use(faces, told);
+          layBead(faces, { at, looks, up, out, half, seen, step: FIELD });
+        };
+      for (const { up, ...coat } of coats) bead(coat, up);
+      if (room.over) return;
+      for (const told of trimsAlong({ wall: stuff, skirting: stuff.skirting, line: dado?.line && { at: band - room.y, ...dado.line } }))
+        bead({ ...told, seed: 0 }, [room.y + told.at, room.y + told.at + told.high], told.out);
+    });
+    const [[ax, az], [bx, bz]] = looks,
+      corner = [[at[0] - az * BEAD, at[1] + ax * BEAD], [at[0] + bz * BEAD, at[1] - bx * BEAD], at]; // prettier-ignore
+    use(faces, room.floor);
+    if (!room.over) level(faces, corner, room.y, 1);
+    use(faces, room.ceiling ?? room.wall);
+    if (!room.isOpenAbove) level(faces, corner, top, -1);
   }
 
   // A window or an open side that goes up past the ceiling has a board behind its top, as houses have: else one looks from out of doors over the ceiling, through
