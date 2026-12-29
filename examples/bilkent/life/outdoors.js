@@ -227,7 +227,7 @@ export function campusOutdoors(groundAt, shuttle) {
         ...flightStays(within, groundAt),
         ...ringStays(rings),
         ...extraStays(within),
-        ...lawnStays(lawns, trees, groundAt),
+        ...lawnStays(lawns, [...trees, ...EXTRA_BLOCKS], groundAt),
         ...(isSquare
           ? [...rimStays(), ...bowlStays(), ...ringStays(crowded).map(stay => ({ ...stay, busy: 4 })), ...waitForBus(0, doors.length)]
           : []),

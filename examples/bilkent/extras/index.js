@@ -37,15 +37,15 @@ const isIn = ([x0, z0, x1, z1], { x, z }) => x >= x0 && x <= x1 && z >= z0 && z 
 
 const STAYS = [
   ...kept.flatMap(({ keepers, visitors }) => [
-    { spots: spotsOf(keepers.filter(({ seated }) => seated).slice(1)), rest: 'sit', at: { chat: 5, phone: 2, write: 1 }, minutes: [25, 60], hours: BY_DAY },
-    { spots: spotsOf(visitors.slice(0, 2)), rest: 'talk', minutes: [1.5, 5], hours: BY_DAY },
-    { spots: spotsOf(visitors.slice(2)), rest: 'wait', minutes: [1, 3], hours: BY_DAY },
+    { spots: spotsOf(keepers.filter(({ seated }) => seated).slice(1)), rest: 'sit', at: { chat: 5, phone: 2, write: 1 }, minutes: [25, 60], busy: 30, hours: BY_DAY },
+    { spots: spotsOf(visitors.slice(0, 2)), rest: 'talk', minutes: [2, 6], busy: 14, hours: BY_DAY },
+    { spots: spotsOf(visitors.slice(2)), rest: 'wait', minutes: [1, 3], busy: 6, hours: BY_DAY },
   ]),
-  ...sold.map(([, ...buyers]) => ({ spots: spotsOf(buyers), rest: 'wait', at: { eat: 2, '': 3 }, minutes: [0.6, 2], hours: BY_DAY })),
+  ...sold.map(([, ...buyers]) => ({ spots: spotsOf(buyers), rest: 'wait', at: { eat: 2, '': 3 }, minutes: [1.5, 4], busy: 16, hours: BY_DAY })),
   // at the end of a row of hoops, over the lock of one's own
   ...ownBicycles.map(({ x, z, ax, az, count, turn }) => {
     const [along, out] = [count * 0.425 + 0.35, 0.55];
-    return { spots: [{ x: x + ax * along - az * out, z: z + az * along + ax * out, yaw: turn - 2.2 }], rest: 'wait', at: { type: 1 }, minutes: [0.5, 1.2], hours: BY_DAY };
+    return { spots: [{ x: x + ax * along - az * out, z: z + az * along + ax * out, yaw: turn - 2.2 }], rest: 'wait', at: { type: 1 }, minutes: [0.7, 1.6], busy: 6, hours: BY_DAY };
   }),
 ]; // prettier-ignore
 
