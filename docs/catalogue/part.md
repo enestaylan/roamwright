@@ -3554,6 +3554,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 `createLaidFloors` of `rendering/land/laid-floors.js`: [its smallest example](rendering-land.md#no-grass-where-a-camps-floor-or-a-road-has-been-laid).
 
+## No jolt when one turns round or flies on, and no second copy of what the card has
+
+`createSentAhead` of `rendering/loading/sent-ahead.js`: [its smallest example](rendering-loading.md#no-jolt-when-one-turns-round-or-flies-on-and-no-second-copy-of-what-the-card-has).
+
 ## No shader is made in the middle of a world's first picture
 
 `createWorldWarmup` of `rendering/world/world-warmup.js`: [its smallest example](rendering-world.md#no-shader-is-made-in-the-middle-of-a-worlds-first-picture).
@@ -4873,6 +4877,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 ## What is left beside a wine press, or thrown out of a kitchen
 
 `pressedFruit` of `geometry/props/pressed-fruit.js`: [its smallest example](geometry-props-m-r.md#what-is-left-beside-a-wine-press-or-thrown-out-of-a-kitchen).
+
+## What lies ahead of a visitor, made ready before they are there
+
+`createForesight` of `motion/visitor/foresight.js`: [its smallest example](motion-visitor.md#what-lies-ahead-of-a-visitor-made-ready-before-they-are-there).
 
 ## What people wear in the streets of a city of today, by season and quarter
 

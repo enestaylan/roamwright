@@ -278,6 +278,19 @@ gabledRoof(faces, [[0, 0], [34, 0], [34, -13], [0, -13]], { top: 6, roof }); // 
 
 **Gives back:** The height of its ridge.
 
+## A room furnished without holding a frame
+
+`furnishedRoom` of `geometry/premises/room-furniture.js` ([Groups and places](place.md)). What stands in a room, as arrays ready to be drawn: furnishing a hall is tenths of a second in one piece, which no frame can spare and a worker can.
+
+```js
+import { furnishedRoom } from 'roamwright/geometry/premises/room-furniture.js';
+import { atOnce } from 'roamwright/runtime/frames/in-steps.js';
+
+const { meshes, solids, lamps } = atOnce(furnishedRoom({ plan, id: 2, within: floors.get(2) }));
+```
+
+**Gives back:** `parts` as `geometryOf` takes them.
+
 ## A round porch, a rotunda before a door, a bandstand, or steps that bend round a corner
 
 `roundPieces` of `geometry/premises/round-loggia.js` ([Groups and places](place.md)). What stands round a corner of a house, or round a point in the open: rings of level ground one lower than the other, flights of steps bent along them, a balcony that rings over them, and a roof on thin columns. A quarter of a round in the corner of two wings, half a round before a door, a whole one as a bandstand. It gives words for the `around` of a plan (docs/walk-in-buildings.md), and each of its parts can be had alone. Worker-safe.
