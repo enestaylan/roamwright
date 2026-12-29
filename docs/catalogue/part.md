@@ -1778,7 +1778,7 @@ const paving = { points: [[-20, 0], [-20, 12], [20, 12], [20, 0]], y: 0, surface
 layGround({ areas: [paving, ...slotDrain([[-20, 4], [20, 4]], { y: 0 }), ...ironCover(3, 8, { y: 0 })], rect: { x0: -24, z0: -4, x1: 24, z1: 16 } });
 ```
 
-**Gives back:** Areas, the slot after its slabs. **Shown by:** [bilkent/things.js](../../examples/bilkent/things.js).
+**Gives back:** Areas, the slot after its slabs. **Shown by:** [bilkent/center/avenue.js](../../examples/bilkent/center/avenue.js), [bilkent/things.js](../../examples/bilkent/things.js).
 
 ## A drainpipe, a ventilation unit or a vent for a large house of today
 
@@ -4394,7 +4394,7 @@ const round = basinArea({ points: roundOutline(0, 0, 4), y: 0, rise: 0.45, jets:
 // layGround({ areas: [round.area, long.area, deep.area], ... }), createBasinWater({ basins: [round, long, deep] })
 ```
 
-**Shown by:** [bilkent/square.js](../../examples/bilkent/square.js), [bilkent/things.js](../../examples/bilkent/things.js).
+**Shown by:** [bilkent/center/avenue.js](../../examples/bilkent/center/avenue.js), [bilkent/center/junctions.js](../../examples/bilkent/center/junctions.js).
 
 ## A pool, a basin or a fountain's trough in a court or a garden
 
@@ -8617,7 +8617,7 @@ const marks = roadMarks([
 const ground = layGround({ heightAt: () => 0, rect: { x0: -8, z0: -8, x1: 24, z1: 96 }, areas: marks, base: { surface: 'asphalt', colour: 0x4a4a4c } });
 ```
 
-**Gives back:** Areas for `layGround`; they come after the road's and the pavement's own, which they lie on. **Shown by:** [bilkent/ground.js](../../examples/bilkent/ground.js), [istanbul-today/streets.js](../../examples/istanbul-today/streets.js).
+**Gives back:** Areas for `layGround`; they come after the road's and the pavement's own, which they lie on. **Shown by:** [bilkent/center/avenue.js](../../examples/bilkent/center/avenue.js), [bilkent/ground.js](../../examples/bilkent/ground.js).
 
 ## Meat for many, cooked over an open fire
 
@@ -9174,7 +9174,7 @@ placesAlong([[0, 0], [0, 8]], 1.6).length; // 6: both ends and what lies between
 placesAlong([[0, 0], [3, 0], [3, 3]], i => 1 + i * 0.1)[1]; // { x: 1, z: 0, yaw: ... }: the way back along the line
 ```
 
-**Gives back:** Each place, and the way to look, radians from +z towards +x, for whoever faces the line's beginning. **Shown by:** [istanbul-1580/plots.js](../../examples/istanbul-1580/plots.js), [istanbul-1580/town.js](../../examples/istanbul-1580/town.js).
+**Gives back:** Each place, and the way to look, radians from +z towards +x, for whoever faces the line's beginning. **Shown by:** [bilkent/center/avenue.js](../../examples/bilkent/center/avenue.js), [bilkent/center/junctions.js](../../examples/bilkent/center/junctions.js).
 
 ## Quality for phone and desk that fits itself to the device
 
@@ -11107,6 +11107,25 @@ const flow = new GeometryBuilder();
 layLavaFlow(flow, createUnitShapes(), { groundAt: (x, z) => 0.2 * Math.sin(x * 0.3), wide: 60, deep: 60, seed: 7 });
 const geometry = flow.build();
 ```
+
+## The rounded kerbs of a road junction, its slip lanes and traffic islands
+
+`junctionKerbs` of `geometry/ground/junction-kerbs.js`. What rounds a junction: roads laid across one another meet in sharp corners, and here each corner gets the sweep a kerb has. Where the land between two roads runs out in a point, its nose is cut back to a round one. The islands that the lanes leave between them are found too, to be paved. Worker-safe.
+
+```js
+import { junctionKerbs, trafficIslands } from 'roamwright/geometry/ground/junction-kerbs.js';
+
+const roads = [{ width: 7, line: [[-60, 0], [60, 0]] }, { width: 6, line: [[0, 60], [0, 0]] }, { width: 4.8, line: [[0, 40], [2, 22], [14, 7], [34, 0]] }];
+const box = { x0: -70, z0: -70, size: 140 },
+  asphalt = { surface: 'asphalt', rise: -0.13, group: 'road', edge: { width: 0.18, surface: 'granite' } };
+const areas = [
+  ...trafficIslands(roads, box).map(({ points }) => ({ points, surface: 'flags' })), // first the paving: the roads cut it off at their kerbs
+  ...junctionKerbs(roads, box).map(({ points }) => ({ ...asphalt, points })),
+  ...roads.map(road => ({ ...asphalt, ...road })),
+];
+```
+
+**Shown by:** [bilkent/center/junctions.js](../../examples/bilkent/center/junctions.js).
 
 ## The ruins of a burned house: corners of its walls and the rafters of its roof
 

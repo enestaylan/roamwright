@@ -4,6 +4,7 @@ import { test } from 'node:test';
 
 import { plans } from '../examples/bilkent/buildings.js';
 import { avenueCrossings, gateHump } from '../examples/bilkent/center/avenue.js';
+import { signalCrossings } from '../examples/bilkent/center/junctions.js';
 import { avenueLamps, gateWarning } from '../examples/bilkent/center/roadside.js';
 import { AVENUE } from '../examples/bilkent/data/avenue.js';
 import { campusGround } from '../examples/bilkent/ground.js';
@@ -33,8 +34,9 @@ test('both carriageways connect the west road, main gate and two lights to the e
   assert.ok(legs.south.some(([x, z]) => x === 1060.4 && z === -1605.5));
   for (const point of [start('out'), end('back')])
     assert.ok(ground.roads.some(({ line }) => line.some(([, z]) => z > -416) && line.some(atPoint(point))));
-  for (const { line } of AVENUE)
-    for (const [x, z] of readMapLine(line)) assert.ok(Math.hypot(x, z) < ground.bound, 'inside the flight limit');
+  // the arms beyond the lights go on into the haze
+  for (const { leg, line } of AVENUE)
+    for (const [x, z] of leg ? readMapLine(line) : []) assert.ok(Math.hypot(x, z) < ground.bound, 'inside the flight limit');
 });
 
 test('no earth, missing road or kerb across either lane, including on the outer ground', () => {
@@ -260,4 +262,37 @@ test('the paired east crossings meet on paved refuges without a lamp in the way'
     }
     for (const { x, z } of lamps) assert.ok(nearestOnLine(path, x, z).away > 2, [x, z].join());
   }
+});
+
+test('at both sets of lights people cross by paved islands and every arm that enters has a line to stop at', () => {
+  const rows = AVENUE.map(road => ({ ...road, line: readMapLine(road.line) })),
+    entering = ['out', 'back', 'south', 'north', 'lights in', 'lights from east', 'west in', 'north in', 'south right'];
+  for (const name of entering) {
+    const row = rows.find(({ leg, arm }) => (arm ?? leg) === name),
+      stops = signalCrossings(row).filter(({ stop, bare }) => stop || bare);
+    assert.ok(stops.length, name);
+    // paint from lane to lane, a little behind the crossing
+    for (const { x, z, aside, stop } of stops)
+      assert.equal(
+        land.surfaceAt(x + aside[0] * 1.2 + aside[1] * stop, z + aside[1] * 1.2 - aside[0] * stop),
+        'marking',
+        `${name} ${x} ${z}`,
+      );
+  }
+  for (const [x, z] of [
+    [731, -1436],
+    [757, -1446],
+    [1024, -1656],
+    [1050, -1690],
+  ]) {
+    // prettier-ignore
+    const { colour, group } = land.areaAt(x, z);
+    assert.deepEqual([colour, group], [0xa09d9a, 'paving'], [x, z].join());
+  }
+});
+
+test('no lane line or edge line runs into the open middle of the junctions', () => {
+  for (const [x, z] of [[752, -1429], [1025, -1686]]) // prettier-ignore
+    for (let turn = 0; turn < 6.28; turn += 0.1)
+      for (const r of [0, 2, 4, 6]) assert.equal(land.surfaceAt(x + Math.cos(turn) * r, z + Math.sin(turn) * r), 'asphalt');
 });

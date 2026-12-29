@@ -688,7 +688,7 @@ const random = mulberry32(7);
 random(); // from 0 to 1; the next call gives the next number, and seed 7 always the same run
 ```
 
-**Shown by:** [bilkent/planting.js](../../examples/bilkent/planting.js), [camps-and-villages.js](../../examples/camps-and-villages.js).
+**Shown by:** [bilkent/center/roadside.js](../../examples/bilkent/center/roadside.js), [bilkent/planting.js](../../examples/bilkent/planting.js).
 
 ## Copies with no tint drawn by the program of tinted ones
 
@@ -1335,7 +1335,7 @@ const graded = gradeWays({
 graded[1].line; // [[0, y, 40], [0, y - 1.5, 44]]
 ```
 
-**Gives back:** For each way its points as `[x, y, z]`. **Shown by:** [bilkent/levels.js](../../examples/bilkent/levels.js).
+**Gives back:** For each way its points as `[x, y, z]`. Points of one way so close that they are the same place are given once. **Shown by:** [bilkent/levels.js](../../examples/bilkent/levels.js).
 
 ## The hole a great blow has left in the ground
 
