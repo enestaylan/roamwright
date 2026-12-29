@@ -8734,11 +8734,11 @@ spread(shelf, { things: [THINGS.jug, THINGS.cup], lay: 'row', wide: 1.4, deep: 0
 
 ## Marks on a road: crossings, lines between lanes, a strip for bicycles
 
-`roadMarks` of `geometry/ground/road-marks.js`. What lies on a road, as areas for a laid ground: broad bars where people cross, with studded plates at both kerbs, lines whole or dashed between the lanes, a strip of colour for bicycles, a line to stop at, a speed hump. A hump is straight, other marks can bend. Worker-safe.
+`roadMarks` of `geometry/ground/road-marks.js`. What lies on a road, as areas for a laid ground: broad bars where people cross, with flared ramps or studded plates at the kerbs, lines whole or dashed between the lanes, a strip of colour for bicycles, a line to stop at, a speed hump. A hump is straight, other marks can bend. Worker-safe.
 
 ```js
 import { layGround } from 'roamwright/geometry/ground/laid-ground.js';
-import { roadMarks } from 'roamwright/geometry/ground/road-marks.js';
+import { roadMarks, crossingApron } from 'roamwright/geometry/ground/road-marks.js';
 
 const marks = roadMarks([
   { line: [[0, 0], [14, 0]], bars: { long: 3.4, wide: 0.6, gap: 0.6 }, plates: { colour: 0xd8a51f, rise: 0.15, group: 'pavement' } }, // a crossing
@@ -8747,6 +8747,7 @@ const marks = roadMarks([
   { line: [[7, 4], [9, 50], [7, 90]], at: [6.2], width: 1.8, colour: 0x3f7f58 }, // a green strip for bicycles
 ]);
 const ground = layGround({ heightAt: () => 0, rect: { x0: -8, z0: -8, x1: 24, z1: 96 }, areas: marks, base: { surface: 'asphalt', colour: 0x4a4a4c } });
+const ramp = crossingApron({ from: [13.5, 0], to: [15.7, 0], run: 1.5 }); // before a road ending at x = 14
 ```
 
 **Gives back:** Areas for `layGround`; they come after the road's and the pavement's own, which they lie on. **Shown by:** [bilkent/center/avenue.js](../../examples/bilkent/center/avenue.js), [bilkent/center/roadside.js](../../examples/bilkent/center/roadside.js).

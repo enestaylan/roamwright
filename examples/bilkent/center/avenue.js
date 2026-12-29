@@ -5,7 +5,7 @@
 import { roundOutline } from 'roamwright/geometry/ground/basin.js';
 import { ironCover } from 'roamwright/geometry/ground/drains.js';
 import { nearestOnLine } from 'roamwright/math/plane/along-line.js';
-import { acrossRoad, roadGaps, roadMarks } from 'roamwright/geometry/ground/road-marks.js';
+import { acrossRoad, crossingApron, roadGaps, roadMarks } from 'roamwright/geometry/ground/road-marks.js';
 import { insidePolygon, polygonArea } from 'roamwright/math/plane/polygon.js';
 import { AVENUE_WALK as WALK, MIDDLES } from '../data/avenue.js';
 import { LIBRARY_BAYS, LIBRARY_DRIVE, roadSheet } from '../outskirts.js';
@@ -172,9 +172,10 @@ function hillWalk(line, kerb, west, inMiddle) {
 
 /**
  * @param {object[]} roads The roads on the map, as laid.
+ * @param {number} rise The road height relative to the walk, metres.
  * @returns {object[]} The paving outside the two campuses.
  */
-function avenueWalks(roads) {
+function avenueWalks(roads, rise) {
   // no walk goes on over the open middle of a junction
   const inMiddle = (x, z) => MIDDLES.some(({ line: [[u, v]], width }) => Math.hypot(x - u, z - v) < width / 2 + 2);
   const halves = ['south', 'north'].map(leg => avenueCrossings(roads.find(road => road.leg === leg))),
@@ -264,7 +265,16 @@ function avenueWalks(roads) {
     points: roundOutline(...ENGINEERING, 3.5),
   };
   const splitter = { ...median, points: roundOutline(...SPLITTER, 3.2) };
-  return [median, ...walks, ...parkingWalks(), circle, splitter, ...refuges, ...islands, ...paths];
+  // The return across the library bays turns away from the kerb. The dark walk across the wider island joins two zebras at an angle.
+  const landings = [
+    { from: [-15.6, -236], to: [-18, -236.02], paving: HILL },
+    { from: [-0.8, -236], to: [1.62, -235.95], paving: WALK },
+    { from: [-10, -236], to: [-6.5, -236], run: 0, paving: median },
+    { from: [-18, -133.4], to: [-20.48, -133.93], paving: HILL },
+    { from: [-2.3, -133.24], to: [0.49, -132.5], paving: WALK },
+    { from: [-13.2, -132.8], to: [-7.45, -132.23], width: 3.6, run: 0, paving: { ...WALK, colour: 0x69635c } },
+  ].flatMap(row => crossingApron({ ...row, rise }));
+  return [median, ...walks, ...parkingWalks(), circle, splitter, ...refuges, ...islands, ...paths, ...landings];
 }
 
 /**
@@ -335,5 +345,8 @@ function avenuePaint(roads, asphalt, sweeps, isOnRoad) {
  */
 export function avenueAreas(roads, asphalt, sweeps, isOnRoad) {
   const parts = stretches(roads);
-  return { walks: avenueWalks(parts), pavement: [...avenueSurface(parts, asphalt), ...avenuePaint(parts, asphalt, sweeps, isOnRoad)] };
+  return {
+    walks: avenueWalks(parts, asphalt.rise),
+    pavement: [...avenueSurface(parts, asphalt), ...avenuePaint(parts, asphalt, sweeps, isOnRoad)],
+  };
 }

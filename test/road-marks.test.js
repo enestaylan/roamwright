@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { SURFACE } from '../geometry/builder/city-surface.js';
 import { layGround } from '../geometry/ground/laid-ground.js';
-import { acrossRoad, roadGaps, roadMarks } from '../geometry/ground/road-marks.js';
+import { acrossRoad, crossingApron, roadGaps, roadMarks } from '../geometry/ground/road-marks.js';
 
 const road = { surface: 'asphalt', colour: 0x4a4a4c },
   groundOf = (areas, before = []) =>
@@ -17,6 +17,48 @@ test('a crossing is bars with road between them, evenly spread from kerb to kerb
   assert.equal(ground.surfaceAt(-5, 0), 'asphalt');
   assert.equal(ground.surfaceAt(-5.5, 1.6), 'asphalt');
   assert.equal(ground.surfaceAt(5.5, -1.4), 'marking');
+});
+
+test('a crossing apron lowers the actual kerb, folding into a sloping walk without steps at the sides', () => {
+  const land = (x, z) => x * 0.02 + z * 0.07,
+    street = {
+      ...road,
+      rise: -0.15,
+      group: 'street',
+      edge: false,
+      points: [
+        [-6, -6],
+        [-6, 6],
+        [0, 6],
+        [0, -6],
+      ],
+    },
+    kerb = { group: street.group, line: street.points, width: 0.16 },
+    ramp = crossingApron({ from: [-1, 0], to: [2, 0], width: 2, flare: 1, run: 1.8, rise: street.rise }),
+    ground = layGround({
+      heightAt: land,
+      rect: { x0: -8, z0: -8, x1: 8, z1: 8 },
+      cell: 4,
+      areas: [...structuredClone(ramp), street],
+      kerbs: [kerb],
+    });
+  const stones = ground.edgesOf(kerb).filter(beam => !beam.from[0] && !beam.to[0]);
+  assert.ok(Math.abs(stones.reduce((sum, beam) => sum + beam.length, 0) - 12) < 1e-6);
+  for (const beam of stones) {
+    for (const [i, [x, z]] of [beam.from, beam.to].entries()) {
+      const wanted = land(x, z) - 0.15 * Math.max(0, Math.min(1, 2 - Math.abs(z)));
+      assert.ok(Math.abs(beam.top[i] - wanted) < 0.004);
+    }
+  }
+  for (let i = -10; i <= 21; i++)
+    for (let j = -21; j <= 21; j++) {
+      const x = i / 10,
+        z = j / 10,
+        climb = Math.min(1, Math.max(0, (x - 0.2) / 1.8, Math.abs(z) - 1)),
+        wanted = land(x, z) - 0.15 * (x < 0 ? 1 : 1 - climb);
+      if (x !== 0) assert.ok(Math.abs(ground.heightAt(x, z) - wanted) < 1e-6, `at ${x},${z}`);
+    }
+  assert.throws(() => crossingApron({ from: [0, 0], to: [0, 1], run: 1 }), RangeError);
 });
 
 test('its plates lie on the pavement, at its height', () => {

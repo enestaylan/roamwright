@@ -148,6 +148,31 @@ test('the three narrow medians by the library carry lamps and leave the crossing
   }
 });
 
+test('the two zebras below Engineering are step free across both kerbs of each lane and the full skew of the refuge', () => {
+  for (const [leg, line] of Object.entries(LIBRARY_DRIVE)) {
+    for (const {
+      x,
+      z,
+      aside: [dx, dz],
+    } of avenueCrossings({ leg, line, hill: true })) {
+      if (z < -300) continue;
+      for (const offset of [-0.8, 0, 0.8]) {
+        let last;
+        // From the other lane to the far side of the ramp, stopping short of the raised edging behind the walk.
+        for (let i = -375; i <= 262; i++) {
+          const u = x + (dx * i) / 50 - dz * offset,
+            v = z + (dz * i) / 50 + dx * offset,
+            y = land.heightAt(u, v);
+          if (last !== undefined) assert.ok(Math.abs(y - last) < 0.009, `step of ${y - last} at ${u},${v}`);
+          last = y;
+        }
+      }
+    }
+  }
+  assert.equal(land.surfaceAt(-10, -132.5), 'asphalt');
+  assert.equal(land.surfaceAt(-10, -137), 'setts');
+});
+
 test('a change of paving below the gate leaves no gap across the bend', () => {
   for (const leg of ['out', 'back']) {
     const line = legs[leg];
