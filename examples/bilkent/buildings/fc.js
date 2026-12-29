@@ -7,7 +7,7 @@
  */
 import { bandedPaving } from 'roamwright/geometry/ground/banded-paving.js';
 import { roomsTold } from 'roamwright/geometry/premises/rooms-told.js';
-import { GLAZED_STUDIOS } from '../dress.js';
+import { GLAZED_STUDIOS, PAIRED_DESKS } from '../dress.js';
 
 const CREAM = 0xe4dab9,
   DARK = 0x232323,
@@ -78,13 +78,8 @@ const WALLS = {
 const STOREY = { height: 3.7, stairs: [STAIR] };
 
 // Paired desks in the flat classrooms, with the board on the partition away from the windows.
-const EAST = {
-    use: 'deskClassroom',
-    serves: 'classroom',
-    towards: '+x',
-    style: { tubeTable: { top: { color: 0xe4ddce } }, shellChair: { shell: 0x283149 } },
-  },
-  WEST = { ...EAST, towards: '-x' };
+const EAST = { ...PAIRED_DESKS, towards: '+x' },
+  WEST = { ...PAIRED_DESKS, towards: '-x' };
 const drawing = { use: 'drawingStudio' },
   office = { use: 'office' },
   seminar = { use: 'seminarRoom' },

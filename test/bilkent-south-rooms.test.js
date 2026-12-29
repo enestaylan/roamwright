@@ -4,6 +4,7 @@ import test from 'node:test';
 import fa from '../examples/bilkent/buildings/fa.js';
 import fb from '../examples/bilkent/buildings/fb.js';
 import fc from '../examples/bilkent/buildings/fc.js';
+import ff from '../examples/bilkent/buildings/ff.js';
 import { SOUTH_INDOORS } from '../examples/bilkent/life/indoors-south.js';
 import { readBuilding } from '../geometry/premises/building-plan.js';
 import { buildCell } from '../geometry/premises/room-faces.js';
@@ -56,12 +57,13 @@ for (const [name, plan] of [
   ['FA', fa],
   ['FB', fb],
   ['FC', fc],
+  ['FF', ff],
 ]) {
   test(`the ${name} numbers fit on the corridor walls beside the doors`, () => {
     const building = readBuilding(plan),
       mounted = [];
     for (const room of building.rooms) {
-      if (!['spine', 'corridorSouth', 'corridorNorth', 'hall'].includes(room.name)) continue;
+      if (!['spine', 'corridorSouth', 'corridorNorth', 'corridorEast', 'hall'].includes(room.name)) continue;
       for (const { thing, told } of dressRoom(building, room, floorOf(building, room), {
         rules: building.style.dressing,
         seed: room.id + 1,
@@ -232,4 +234,88 @@ test('FC runs three lectures per period and trades studio groups after lunch', (
   assert.equal(busy(FC_CLASSES, 13).length, 0);
   assert.deepEqual(busy(FC_STUDIOS, 10), ['111', '117', '223']);
   assert.deepEqual(busy(FC_STUDIOS, 15), ['113', '123', '217']);
+});
+
+const FF_HALLS = ['FF-B05', 'FF-B06', 'FF-B22'];
+const FF_CLASSES = ['FF-110', 'FF-111', 'FF-114', 'FF-115', 'FF-213', 'FF-217'];
+const FF_LABS = ['FF-207', 'FF-208', 'FF-211', 'FF-212', 'FF-216'];
+const FF_STUDIOS = ['FFB-008', 'FF-B11', 'FF-Z01', 'FF-Z05', 'FF-Z07', 'FF-101', 'FF-105', 'FF-106', 'FF-107', 'FF-205'];
+
+test('FF has all 26 room numbers on the right floors, including the unusual pottery number', () => {
+  const building = readBuilding(ff),
+    directory = signsOf(building),
+    numbers = [...FF_HALLS, ...FF_CLASSES, ...FF_LABS, ...FF_STUDIOS, 'FF-201', 'FF-202'];
+  assert.deepEqual([...directory.values()].sort(), numbers.sort());
+  for (const [id, sign] of directory) {
+    const { told, storey } = building.rooms[id];
+    assert.equal(storey, sign.includes('B') ? 0 : sign[3] === 'Z' ? 1 : 1 + Number(sign[3]), sign);
+    assert.equal(told.doors[0].sign, sign);
+    if (FF_STUDIOS.includes(sign)) assert.match(told.use, /Studio$|^pottery$/, sign);
+    if (FF_HALLS.includes(sign)) assert.equal(told.hall.kind, 'auditorium', sign);
+    if (FF_CLASSES.includes(sign)) assert.equal(told.serves, 'classroom', sign);
+    if (FF_LABS.includes(sign)) assert.equal(told.serves ?? told.use, 'computerRoom', sign);
+  }
+  const ground = building.rooms.filter(room => room.storey === 1);
+  assert.ok(ground.some(room => room.told.serves === 'gallery'));
+  assert.ok(ground.some(room => room.told.use === 'cafe' && room.told.raised));
+  assert.equal(building.rooms.filter(room => room.told.use === 'washroom').length, 3);
+});
+
+test('FF leaves the auditorium doors and rear rows clear and spreads work across the west wing', () => {
+  const building = readBuilding(ff);
+  for (const [id, sign] of signsOf(building)) {
+    if (![...FF_HALLS, 'FF-114', 'FF-216', 'FF-Z01'].includes(sign)) continue;
+    const room = building.rooms[id],
+      floor = floorOf(building, room),
+      { seats } = fitRoom(building, room, floor, { detail: 2 }),
+      door = building.doors.find(d => d.a === id || d.b === id),
+      chairs = seats.filter(seat => !seat.isStation);
+    assert.ok(chairs.length >= (sign === 'FF-Z01' ? 16 : 32), sign);
+    for (const { x, y, z } of chairs) {
+      assert.ok(
+        floor.some(part => insidePolygon(part, x, z)),
+        sign,
+      );
+      assert.ok(Math.hypot(door.x - x, door.z - z) > 1, sign);
+      assert.ok(y > room.y && y - room.y + 1.6 < room.height - 0.3, sign);
+    }
+    if (sign !== 'FF-114' && sign !== 'FF-216') continue;
+    const xs = chairs.map(chair => chair.x);
+    assert.ok(Math.max(...xs) - Math.min(...xs) > 10, sign);
+    assert.ok(
+      chairs.every(chair => Math.cos(chair.yaw) > 0.95),
+      sign,
+    );
+  }
+});
+
+test('FF alternates classrooms, labs and auditoria and keeps the jury studio working late', () => {
+  const building = readBuilding(ff),
+    lessons = new Map(),
+    periods = [9, 10, 11, 12, 14, 15, 16, 17];
+  for (const [id, sign] of signsOf(building)) {
+    const { name, storey } = building.rooms[id],
+      rows = SOUTH_INDOORS.ff.filter(r => (r.storey ?? 0) === storey && r.room === name),
+      parts = readIndoors(building, rows, { seed: 7 }),
+      at = hour => parts.reduce((sum, part) => sum + part.count * shareAt(part.day.out, hour), 0);
+    assert.ok(
+      parts.some(part => part.stays.length && part.doors.length),
+      sign,
+    );
+    if (FF_CLASSES.includes(sign) || FF_HALLS.includes(sign) || FF_LABS.includes(sign)) {
+      assert.equal(rows[0].does, FF_LABS.includes(sign) ? 'work' : 'lecture', sign);
+      assert.equal(periods.filter(hour => at(hour) > 2).length, 4, sign);
+    } else assert.ok(at(10) > 0 || at(15) > 0, sign);
+    lessons.set(sign, at);
+  }
+  const busy = (rooms, hour) => rooms.filter(sign => lessons.get(sign)(hour) > 2).length;
+  for (const hour of periods) {
+    assert.equal(busy(FF_CLASSES, hour), 3);
+    assert.ok([1, 2].includes(busy(FF_HALLS, hour)));
+    assert.equal(busy(FF_HALLS, hour) + busy(FF_LABS, hour), 4);
+  }
+  assert.equal(busy([...FF_CLASSES, ...FF_HALLS, ...FF_LABS], 13), 0);
+  assert.equal(busy(FF_STUDIOS, 10), 5);
+  assert.equal(busy(FF_STUDIOS, 15), 5);
+  assert.ok(lessons.get('FF-107')(22) > 0);
 });

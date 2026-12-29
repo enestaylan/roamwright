@@ -61,6 +61,13 @@ export const GLAZED_STUDIOS = {
   doors: { ...STUDIOS.doors, drawingStudio: { color: 0x575958, panes: [1, 1], foot: 0.22, closer: true } },
 };
 
+/** The flat classrooms in the art school have blue chairs in pairs behind pale desks. */
+export const PAIRED_DESKS = {
+  use: 'deskClassroom',
+  serves: 'classroom',
+  style: { tubeTable: { top: { color: 0xe4ddce } }, shellChair: { shell: 0x283149 } },
+};
+
 /** And for a house where one only hears lectures: the same without that work. */
 export const LECTURES = { ...DRESSED, dressing: artSchoolDressing({ texts: COMMON, work: false }) };
 
