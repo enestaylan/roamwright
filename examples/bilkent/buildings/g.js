@@ -9,7 +9,7 @@
  */
 import { storeyRooms } from 'roamwright/geometry/premises/storey-pattern.js';
 import { atDoor, coffeeHouse, lounge, porterDesk, seatedRound } from 'roamwright/geometry/rooms/furniture-groups.js';
-import { DRESSED, board, hose, picture, pots, seats, standing } from '../dress.js';
+import { board, dressedAs, hose, picture, pots, seats, standing } from '../dress.js';
 import { USES } from '../house-uses.js';
 import { CHANGES, DAY, EVENING, LECTURES, OFFICE } from '../hours.js';
 import { TEACHING } from '../notices.js';
@@ -39,7 +39,7 @@ const TABLES = [[71.4, 3.6], [74.2, 1.4], [77, 1.2], [79.8, 1.2], [76, 3.7], [79
   COURT_CAFE = [
     { thing: 'coffeeCounter', wide: 2.4, color: BOARDS, places: [[76.2, 8, Math.PI]] },
     { thing: 'cakeCounter', wide: 2, color: BOARDS, places: [[78.5, 8, Math.PI]] },
-    { thing: 'glassRefrigerator', places: [[80.6, 9.15, Math.PI]] },
+    { thing: 'drinksCabinet', places: [[80.6, 9.15, Math.PI]] },
     { thing: 'menuBoard', y: 1.6, places: [[77.3, 9.5, Math.PI]] },
     {
       thing: 'domeAwning',
@@ -229,7 +229,7 @@ export default {
     ...[[6.9, -33.1], [11.2, -33.1], [13.4, -31.2], [22.8, -31.3]], // prettier-ignore
   ],
   style: {
-    ...DRESSED,
+    ...dressedAs(TEACHING, ['doll', 'globe', 'openBook', 'playBall', 'book', 'wonCup']),
     wall: {
       surface: 'paint',
       colour: 0xe9e4d8,
@@ -346,6 +346,7 @@ export default {
       ],
     ],
   },
+  lifts: [{ area: [81.8, -17.3, 84, -15], door: '+z', wide: 0.95 }], // where both wings meet
   storeys: [
     {
       ...{ height: 3.2, stairs: STAIRS, rooms: floorOf('B') },
@@ -496,7 +497,8 @@ export const views = [
   { name: 'avenue', eye: [122, -0.1, -14], look: [98, 4, 8] },
   { name: 'lane', eye: [-20, 0.4, 4], look: [20, 4, -14] },
   { name: 'hall', eye: [20.8, 1.7, -29.4], look: [16.4, 1.7, -20], fov: 68 },
-  { name: 'corridor', eye: [5, 1.7, -22.8], look: [50, 1.4, -22.8] },
+  { name: 'corridor', eye: [8.5, 1.7, -22.8], look: [50, 1.4, -22.8] },
+  { name: 'lift', eye: [85.6, 1.7, -11.6], look: [82.6, 1.35, -15.2], fov: 68 },
   { name: 'cafe', eye: [83.6, 1.7, 0], look: [74, 1.1, 6.8], fov: 68 },
   { name: 'lobby', eye: [87, 1.7, 8.8], look: [101, 1.5, 2], fov: 68 },
   { name: 'classroom', eye: [26, 1.7, -24.8], look: [24.6, 1.2, -30.4], fov: 68 },

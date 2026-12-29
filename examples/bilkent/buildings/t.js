@@ -10,7 +10,7 @@
  */
 import { storeyRooms } from 'roamwright/geometry/premises/storey-pattern.js';
 import { atDoor, seatedRound, studyTables, terrace } from 'roamwright/geometry/rooms/furniture-groups.js';
-import { DRESSED, board, hose, picture, pots, seats, standing } from '../dress.js';
+import { board, dressedAs, hose, picture, pots, seats, standing } from '../dress.js';
 import { forUse } from '../house-uses.js';
 import { CHANGES, DAY, EVENING, LECTURES, OFFICE } from '../hours.js';
 import { HEALTH, SCIENCE } from '../notices.js';
@@ -38,7 +38,7 @@ const PANELLED = {
 };
 
 // Concrete as it came out of its boards runs round the ways of this house, as high as a shoulder.
-const GREY = { surface: 'paint', colour: 0xeceae3, wear: 0.08, dado: { high: 1.3, surface: 'concrete', colour: 0xaaa79f } },
+const GREY = { surface: 'paint', colour: 0xeceae3, wear: 0.2, dado: { high: 1.3, surface: 'concrete', colour: 0xaaa79f } },
   // the health centre is all pale green and white
   CLEAN = {
     wall: { surface: 'paint', colour: 0xf1f3ef, wear: 0.04, dado: { high: 1.4, surface: 'tile', colour: 0xb9d6cb } },
@@ -52,7 +52,7 @@ const BAR = [
     { thing: 'cakeCounter', next: 0.02, told: { wide: 1.8, color: WOOD } },
     { thing: 'shopCounter', next: 0.02, told: { color: WOOD } },
     { thing: 'menuBoard', against: 'back', along: 0.54, off: 0, up: 1.75 },
-    { thing: 'glassRefrigerator', against: 'back', along: 0.36 },
+    { thing: 'drinksCabinet', against: 'back', along: 0.36 },
     { thing: 'highTable', against: 'left', along: 0.45, off: 0.75, told: { wide: 0.7, high: 1.02, top: { color: WOOD } }, seats: ['highStool', { color: 0xa8231f }], sides: 2, many: 1 }, // prettier-ignore
     { thing: 'highTable', next: 1.1, told: { wide: 0.7, high: 1.02, top: { color: WOOD } }, seats: ['highStool', { color: 0xa8231f }], sides: 2, many: 1 }, // prettier-ignore
     { thing: 'highTable', next: 1.1, told: { wide: 0.7, high: 1.02, top: { color: WOOD } }, seats: ['highStool', { color: 0xa8231f }], sides: 2, many: 1 }, // prettier-ignore
@@ -64,7 +64,7 @@ const BAR = [
     { thing: 'coffeeCounter', next: 0.02, told: { wide: 2, color: MAROON } },
     { thing: 'shopCounter', next: 0.02, told: { color: MAROON } },
     { thing: 'menuBoard', against: 'back', along: 0.45, off: 0, up: 1.9, told: { panels: 4 } },
-    { thing: 'glassRefrigerator', against: 'back', along: 0.08 },
+    { thing: 'drinksCabinet', against: 'back', along: 0.08 },
     { thing: 'tubeTable', told: { wide: 0.75, deep: 0.75, top: { color: 0xf0efeb } }, along: [0.5, 0.72], rows: [4, 3], beside: 1.2, aisle: 1.4, seats: ['shellChair', { shell: SEAT_BLUE }], sides: 2, many: 1, bears: [['cup', -0.3, 0.3]] }, // prettier-ignore
     { thing: 'sortingBins', against: 'right', along: 0.92 },
   ],
@@ -120,7 +120,7 @@ const FLOOR = {
             {
               ...{ name: 'stair', wall: GREY },
               doors: [{ to: '{way}', at: [-0.8, -51], kind: 'open', wide: 1.8, high: 2.5 }],
-              things: [picture([-2.47, -55, QUARTER], [-2.47, -57.4, QUARTER])],
+              things: [picture([-2.47, -53.4, QUARTER], [-2.47, -55.4, QUARTER])],
             },
           ],
         },
@@ -273,11 +273,44 @@ const beds = [-59, -56.7, -54.4],
     stairs: [STAIR],
     rooms: upper('gallery', {
       west: [['T162', 'classroom', [-21.9, -71.8]], ['T163', 'classroom', [-21.9, -64.4]], ['T164', 'classroom', [-21.9, -57.1]]], // prettier-ignore
-      corner: [['T165', 'classroom', [-0.8, -60]]],
+      corner: [['T165', 'classroom', [1.1, -60]]],
       amfi: {
         ...{ name: 'amfi', ...PANELLED, floor: { surface: 'granite', colour: 0x5a5c5f } },
         hall: { foot: [-11, -53.4], yaw: 0, rows: 14, rise: 0.24, wide: 16 },
+        serves: 'lectureRoom',
         sign: 'C BLOK AMFİ',
+        // the stage: a lectern, a long table with chairs behind it for a jury, what the last speaker left
+        things: [
+          { thing: 'lectern', places: [[-14.6, -52.5, Math.PI]] },
+          {
+            thing: 'tubeTable',
+            wide: 1.6,
+            deep: 0.7,
+            places: [
+              [-8.4, -52.6],
+              [-6.75, -52.6],
+            ],
+          },
+          {
+            thing: 'shellChair',
+            places: [
+              [-8.8, -51.9, 3.3],
+              [-7.7, -51.85, 2.9],
+              [-6.6, -51.95, 3.2],
+            ],
+          },
+          { thing: 'laptop', y: 0.74, places: [[-8.6, -52.55, 3.05]] },
+          { thing: 'microphone', y: 0.74, places: [[-7.6, -52.7, 3.3]] },
+          { thing: 'bottle', y: 0.74, places: [[-7.1, -52.6]] },
+          { thing: 'papers', y: 0.74, places: [[-6.5, -52.55, 0.2]] },
+          {
+            thing: 'bladePlant',
+            places: [
+              [-16.7, -51.7],
+              [-5.4, -51.6],
+            ],
+          },
+        ],
         doors: [-18.3, -3.7].map(x => ({ at: [x, -51], to: 'gallery', wide: 1.6, leaves: 2, high: 2.3, look: { color: WOOD } })),
       },
       south: {
@@ -329,7 +362,7 @@ const beds = [-59, -56.7, -54.4],
     height: 4.2,
     rooms: upper('foyer', {
       west: [['T266', 'classroom', [-21.9, -71.8]], ['T267', 'classroom', [-21.9, -64.4]], ['T268', 'classroom', [-21.9, -57.1]]], // prettier-ignore
-      corner: [['T269', 'classroom', [-0.8, -60]]],
+      corner: [['T269', 'classroom', [1.1, -60]]],
       amfi: { name: 'amfi', over: 'amfi', ...PANELLED },
       south: {
         ...{ cut: 'z', at: [-48.6] },
@@ -361,9 +394,9 @@ export default {
   cellars: 1,
   outline: [[0.5, -38.2], [-25.4, -38.2], [-25.5, -43.9], [-27.8, -44.1], [-27.9, -73.1], [5.6, -73], [5.7, -48.6], [0.5, -48.6]], // prettier-ignore
   style: {
-    ...DRESSED,
+    ...dressedAs(HEALTH, ['microscope', 'reagentBottle', 'measuringGlass', 'book', 'wonCup']),
     wall: { surface: 'paint', colour: 0xeceae3, wear: 0.08, skirting: { colour: 0x8f8d87, surface: 'granite' } },
-    floor: { surface: 'granite', colour: MARBLE, wear: 0.2 },
+    floor: { surface: 'granite', colour: MARBLE, wear: 0.24 },
     door: { color: 0x9a6b3c },
     things: { beamSeats: { shell: 0x3d6b62 }, tabletChair: { shell: 0x7a2f2a } },
   },
@@ -385,6 +418,7 @@ export default {
     },
   ],
   roof: { kind: 'pitched', slope: 0.26, eave: 0.7, surface: 'pantiles', colour: 0xb0573a, parts: [[[-27.9, -73.1], [-27.9, -38.2], [5.6, -38.2], [5.6, -73.1]]] }, // prettier-ignore
+  lifts: [{ area: [-2.5, -60, -0.3, -57.8], door: '+x' }],
   storeys: [health, ground, top],
 };
 
