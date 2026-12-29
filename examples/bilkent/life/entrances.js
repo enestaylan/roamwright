@@ -3,7 +3,11 @@
  * @module
  */
 import { readMapLine } from 'roamwright/geometry/maps/map-features.js';
+import { doorsOut } from 'roamwright/geometry/premises/doors-out.js';
 import { doorInWall } from 'roamwright/motion/towns/place-spots.js';
+import { libraryA, libraryB } from '../library.js';
+import { plans } from '../buildings.js';
+import { AT_DOORS } from './hours.js';
 import { HOUSES } from '../data/houses.js';
 
 const NEAR = 1; // metres a door may be from the wall it is told for
@@ -40,3 +44,19 @@ export const entrances = ENTRANCES.flatMap(({ busy, hours, at, area }) =>
     return { ...door, busy, hours, house, area };
   }),
 );
+
+// The canteens have most before them at meals, and the library keeps its readers late.
+const MEALS = [[0, 0.25], [7, 0.25], [8, 0.5], [11, 0.6], [12, 1], [13.5, 1], [15, 0.5], [18, 0.9], [20, 0.5], [21, 0.25]],
+  LATE = [[0, 0.5], [2, 0.25], [6, 0.25], [8, 0.6], [10, 0.8], [12, 1], [21, 1], [23, 0.75]]; // prettier-ignore
+
+// Both library blocks have plans. Count only their street doors, once, even where a bridge crosses one.
+export const gatheringDoors = plans.flatMap(plan => {
+  const meals = ['Yemek alanı', 'Marmara Yemekhanesi'].includes(plan.name),
+    library = plan.name === libraryA.name || plan.name === libraryB.name,
+    doors = doorsOut(plan, { houses: plans });
+  return doors.map((door, i) => ({
+    ...door,
+    groups: library ? 2 : meals || (i === 0 && door.width > 2.5) ? 4 : 3,
+    hours: library ? LATE : meals ? MEALS : AT_DOORS,
+  }));
+});

@@ -73,11 +73,20 @@ function prismsOf(solids, { x, y, z, yaw }) {
 
 // How high the table before a seat is, or its own board to write on.
 const edge = { far: 0, x: 0, z: 0 };
-function deskOf({ x, z, yaw, board }, tops) {
+function deskOf({ x, z, yaw, board }, tops, rise) {
   if (board) return board;
   const [px, pz] = [x + Math.sin(yaw) * DESK.ahead, z + Math.cos(yaw) * DESK.ahead],
-    table = tops.find(top => top.top > DESK.low && top.top < DESK.high && offTop(top, px, pz, edge).far < DESK.near);
+    table = tops.find(top => top.top > rise + DESK.low && top.top < rise + DESK.high && offTop(top, px, pz, edge).far < DESK.near);
   return table?.top ?? 0;
+}
+
+// Work back from a relaxed reach until the toes still have floor under them.
+function treadOf({ x, y, z, yaw }, heightAt, rise) {
+  const [sin, cos] = [Math.sin(yaw), Math.cos(yaw)];
+  for (const ahead of [0.42, 0.35, 0.29, 0.22, 0.15]) {
+    const toes = ahead + 0.1;
+    if (Math.abs(heightAt(x + sin * toes, z + cos * toes) - rise) < 0.02) return { drop: y - rise, ahead };
+  }
 }
 
 // The floor of a hall whose rows rise, as prisms to stand on.
@@ -278,7 +287,7 @@ export const isFitted = (building, room) => {
  * @param {{ list?: object, detail?: number, isStocked?: boolean, isMarked?: boolean }} [o] The world's own kinds of things, how coarse they are built, whether somebody paints the goods on their shelves, which are then told and not built (`gatherStock`), and whether each of `fits` tells in its `marks` which faces are of which thing (`startRoom`).
  * @returns {{ fits: { builders: Record<string, import('../builder/builder.js').GB>, stock: import('../props/stock-rows.js').StockRow[], matrix: Matrix4, thins: boolean, marks: object[] | null }[], solids: object[], occluders: object[], lamps: object[], seats: object[] }} Each of `fits` built in a
  *   frame of its own, which `matrix` lays in the building's; the prisms, boxes and lamps are in the building's frame already, as are its `seats`:
- *   `{ thing, x, y, z, yaw, desk }`, `y` the height one sits at and `desk` how high over the floor the board or the table before it is, 0 where there is none; `isStation` where one is not seated: on a running belt, on a mat.
+ *   `{ thing, x, y, z, yaw, desk, tipped, support? }`, `support` the drop and reach to the middle of the shoes on a stool rail or a tier (`{ drop, ahead }` in metres from the seat), `tipped` for a folding seat that is up, `y` the height one sits at and `desk` how high over the floor the board or the table before it is, 0 where there is none; `isStation` where one is not seated: on a running belt, on a mat.
  */
 export function fitRoom(building, room, within, o) {
   const steps = fittingSteps(building, room, within, o);
@@ -303,7 +312,7 @@ export function* fittingSteps(building, room, within, { list, detail = 0, isStoc
     rules = rulesOf(building, room),
     taken = [], // the room each thing takes, for those that are set where nothing stands
     found = { fits: [], solids: [], occluders: [], lamps: [], seats: [] },
-    add = (made, frame, thins = false) => {
+    add = (made, frame, { heightAt, thins = false } = {}) => {
       const [cos, sin] = [Math.cos(frame.yaw), Math.sin(frame.yaw)],
         put = (x, z) => ({ x: frame.x + x * cos + z * sin, z: frame.z - x * sin + z * cos });
       found.fits.push({
@@ -316,15 +325,20 @@ export function* fittingSteps(building, room, within, { list, detail = 0, isStoc
       found.solids.push(...prismsOf(made.solid, frame));
       for (const each of made.occluders)
         found.occluders.push({ ...each, ...put(each.x, each.z), y: each.y + frame.y, ry: (each.ry ?? 0) + frame.yaw });
-      for (const seat of made.seats)
+      for (const seat of made.seats) {
+        const rise = heightAt?.(seat.x, seat.z) ?? 0,
+          support = seat.rail ?? (heightAt && treadOf(seat, heightAt, rise));
         found.seats.push({
           thing: seat.thing,
           ...put(seat.x, seat.z),
           y: seat.y + frame.y,
           yaw: seat.yaw + frame.yaw,
-          desk: seat.isStation ? 0 : deskOf(seat, made.tops),
+          desk: seat.isStation ? 0 : deskOf(seat, made.tops, rise),
+          tipped: !!seat.tipped,
           ...(seat.isStation && { isStation: true }),
+          ...(support && { support }),
         });
+      }
       for (const each of made.lamps) found.lamps.push({ ...each, ...put(each.x, each.z), y: each.y + frame.y });
     },
     start = () => {
@@ -377,7 +391,7 @@ export function* fittingSteps(building, room, within, { list, detail = 0, isStoc
       hangBoards(made, wall, { seed: 2, ...boards });
       if (rules) taken.push(...measure()); // nothing else hangs there
     }
-    add(made, at);
+    add(made, at, { heightAt });
     for (const { x0, x1, z0, z1, high } of risingFloor(heightAt, box))
       found.solids.push({
         ...{ y0: room.y, y1: room.y + high, floor: true },
@@ -424,7 +438,7 @@ export function* fittingSteps(building, room, within, { list, detail = 0, isStoc
         if (rules) taken.push(...measured());
       }
       for (const each of into.solid.slice(before)) each.foot = row.y ?? 0; // what hangs or lies lower bars the way there
-      if (thins) add(into, home, true);
+      if (thins) add(into, home, { thins: true });
       yield;
     }
     if (rules)

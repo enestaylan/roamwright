@@ -61,6 +61,7 @@ const GO = 0, // along their way
  * @param {number} [o.talking] How many knots of two or three stand and talk.
  * @param {number} [o.waiting=0.5] How full the stops of trams and buses are, 0 to 1.
  * @param {number} [o.seed=0] The same seed gives the same people.
+ * @param {?ReturnType<typeof import('./kept-free.js').keepFree>} [o.free=null] A place kept free for a while (kept-free.js): they wait before it, and nobody begins or stands in it.
  * @param {(street: object) => number} [o.crowded] How busy the pavements of a street are, against others.
  * @param {typeof WALKERS} [o.habits]
  * @param {typeof WALKING} [o.walking]
@@ -77,6 +78,7 @@ export function createStreetWalkers({
   count,
   talking = Math.round(count / 14),
   waiting = 0.5,
+  free = null,
   seed = 0,
   crowded = ({ lanes, walks }) => (0.4 + lanes * 0.4) * Math.min(1.4, walks[0] / 3),
   habits = WALKERS,
@@ -235,6 +237,10 @@ export function createStreetWalkers({
   function goOn(walker, figure, paced, pace) {
     const { way } = walker;
     footPlace(way, walker.gone + walking.ahead, spot);
+    if (free?.holds(spot.x, spot.z)) {
+      figure.speed = 0;
+      return;
+    }
     const dx = spot.x - figure.ax,
       dz = spot.z - figure.az,
       off = Math.hypot(dx, dz);
@@ -269,7 +275,7 @@ export function createStreetWalkers({
       pace = clamp((then === 'over' ? Math.max(walker.pace, walking.over) : walker.pace) + 1.2 * behind, 0.3, 2.4);
     if (friend.gone < length - 0.03) goOn(friend, figure, pace * dt, pace);
     else figure.speed = 0;
-    figure.role = 'walk';
+    figure.role = figure.speed ? 'walk' : 'wait';
     if (then === 'over') lookCrossing(figure.gaze, share, dt);
     else lookBeside(figure.gaze, sideOf(figure, figures[walker.n]), seconds, own, dt);
   }
@@ -310,7 +316,7 @@ export function createStreetWalkers({
     const length = way.at.at(-1),
       pace = walker.then === 'over' ? Math.max(walker.pace, walking.over) : walker.pace;
     goOn(walker, figure, pace * dt, pace);
-    figure.role = walker.does;
+    figure.role = figure.speed || walker.does === 'phone' ? walker.does : 'wait';
     if (walker.then === 'over') lookCrossing(gaze, walker.gone / length, dt);
     else lookBeside(gaze, friend ? sideOf(figure, figures[friend.n]) : 0, seconds, own, dt);
     if (walker.gone >= length - (walker.then === 'cornered' || walker.then === 'corner' ? walking.ahead * 0.6 : 0.04))
@@ -371,6 +377,8 @@ export function createStreetWalkers({
       both = (habit === 'walk' || habit === 'shop') && i + 1 < count && random() < walking.together / (2 - walking.together);
     if (both) walker.friend = walkerOf(i + 1, 'walk', leg, side);
     goAlong(walker, begins, to, false);
+    for (let tries = 0; free?.holds(walker.way.x[0], walker.way.z[0]) && tries < 20; tries++)
+      goAlong(walker, lerp(ways.stand(leg, 0), ways.stand(leg, 1), random()), to, false);
     putDown(walker);
     walkers.push(walker);
     if (!both) continue;
