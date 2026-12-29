@@ -109,9 +109,10 @@ export function outerHand([left, right], behind) {
  * @param {HeldArm} stays The other.
  * @param {number[][]} forearm How thick that one is as it is dressed: [how far on from the elbow, metres] for each place asked.
  * @param {boolean} behind Whether they are behind the back.
+ * @param {boolean} [along=false] Whether it goes along the body alone, down or aside, and not off it: a hand under the other forearm.
  * @returns {number[] | null} The way; null for a hand that is too far off to be meant to lie there.
  */
-export function wayOnto(moves, stays, forearm, behind) {
+export function wayOnto(moves, stays, forearm, behind, along = false) {
   const away = behind ? -1 : 1,
     outer = placed(moves),
     inner = placed(stays, forearm),
@@ -124,7 +125,7 @@ export function wayOnto(moves, stays, forearm, behind) {
     by[1] += at.y * share;
     // (where the way out would lead into the body, it leads away from it)
     const aside = by[2] + at.z * share + (at.deep > 0 && at.z * away < 0 ? at.deep * away : 0);
-    by[2] = away * Math.max(0, aside * away);
+    by[2] = along ? 0 : away * Math.max(0, aside * away);
     deepest(inner, outer, by, at);
   }
   return by;
