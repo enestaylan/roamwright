@@ -74,7 +74,8 @@ function buildWindow(faces, hole, wall, seed, floor) {
   if (ledge) {
     const { out = 0.08, high = 0.06, colour = 0xb7b1a5 } = ledge;
     paintedWith(faces, { surface: 'concrete', colour, wear: 0.5 }, seed);
-    faces.slab([u0 - 0.05, u1 + 0.05], [v0 - high, v0], [-sunk + 0.04, out], SIDE.noBack);
+    // a centimetre over the foot of the hole, or the two would flicker in one plane
+    faces.slab([u0 - 0.05, u1 + 0.05], [v0 - high, v0 + 0.01], [-sunk + 0.04, out], SIDE.noBack);
   }
   if (hood) {
     paintedWith(faces, { surface: 'concrete', colour: hood.colour ?? wall.colour, wear: 0.4 }, seed);
