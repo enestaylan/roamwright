@@ -16,7 +16,7 @@
  * @need the outside of a building whose rooms are walked into
  * @module
  */
-import { CityFaces, OPEN_SKY, ROOM, SURFACE, wallFrame } from '../builder/city-surface.js';
+import { CityFaces, OPEN_SKY, ROOM, SIDE, SURFACE, wallFrame } from '../builder/city-surface.js';
 import { C } from '../builder/primitives.js';
 import { addPane } from '../towns/city-window.js';
 import { convexParts, cutBy } from '../../math/plane/polygon-cut.js';
@@ -32,6 +32,8 @@ const FELT = 0x77736b,
   FAR_ROOM = 3.2, // metres a painted room is broad at the least
   CURTAIN = 0x8f8a80,
   EDGE = 0.16, // metres the edge of a pitched roof is high
+  GUTTER = 0.14, // metres it is wide and deep
+  ZINC = 0x8f959a,
   HALL = 120, // square metres from which a room whose use tells nothing is lit as a hall
   GATHER = /hall|refectory|servery|kitchen|gym|studio|theatre|library/i, // uses of rooms full of light while the house is open
   UNDERSIDE = Object.freeze({ surface: 'render', colour: 0xd9d5ca, wear: 0.3 }); // of a storey that stands out over the one below
@@ -87,6 +89,18 @@ function pitch(faces, outline, { top, roof, within }) {
     faces.place(frame, OPEN_SKY);
     faces.panel(0, low - EDGE, length, low);
   });
+  if (roof.gutter) {
+    use(faces, { surface: 'metal', colour: ZINC, wear: 0.35, ...roof.gutter });
+    out.forEach((from, i) => {
+      if (!isEave[i]) return;
+      const { frame, length } = wallFrame(from, out[(i + 1) % out.length], 0),
+        [begins, ends] = [isEave.at(i - 1) ? -GUTTER : 0, length + (isEave[(i + 1) % out.length] ? GUTTER : 0)];
+      faces.place(frame, OPEN_SKY);
+      faces.slab([begins, ends], [low - GUTTER, low - GUTTER + 0.015], [0, GUTTER], SIDE.bottom + SIDE.top);
+      faces.slab([begins, ends], [low - GUTTER, low - 0.015], [GUTTER - 0.012, GUTTER], SIDE.all);
+      for (const u of [begins, ends - 0.012]) faces.slab([u, u + 0.012], [low - GUTTER, low - 0.015], [0, GUTTER], SIDE.all);
+    });
+  }
   // also where the house steps back under it
   const seen = convexParts(within).reduce((pieces, part) => pieces.flatMap(piece => cutBy(piece, part).outside), [out]);
   for (const piece of seen) lay(faces, piece, () => low - EDGE, -1);

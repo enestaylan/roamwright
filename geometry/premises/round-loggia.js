@@ -25,6 +25,7 @@ import { polygonArea } from '../../math/plane/polygon.js';
 
 const LEAST = 0.02, // square metres: what is smaller is left out
   EACH = Math.PI / 18, // radians of one piece, where none is told
+  OFF = 0.012, // metres the straight edge of a piece of a loggia lies within its round at the most: no more is seen as a corner
   ON_ARC = 0.06; // metres: an edge this near to an arc is a piece of it
 
 /**
@@ -113,21 +114,49 @@ function cutsOf({ at }, { inner, outer }, outline) {
   });
 }
 
+// The pieces of a ring whose top climbs from its brims to the ridge between them. Each climbs along its own middle, so that two meet at one height.
+function climbingPieces(round, { inner, outer }, words, slope) {
+  const { from = 0, sweep = Math.PI * 2 } = round,
+    many = countOf(round),
+    each = sweep / many,
+    flat = Math.cos(each / 2), // of a radius, how far off the straight edge of a piece is
+    ridge = inner ? (inner + outer) / 2 : 0,
+    sides = inner ? [[outer, ridge], [inner, ridge]] : [[outer, 0]]; // prettier-ignore
+  return Array.from({ length: many }, (_, i) => {
+    const piece = { ...round, from: from + each * i, sweep: each, pieces: 1 };
+    return sides.flatMap(([brim, top]) => {
+      const climb = {
+        from: roundPoint(piece, brim * flat, 0.5),
+        to: roundPoint(piece, top * flat, 0.5),
+        high: Math.abs(brim - top) * flat * slope,
+      };
+      return roundPieces(piece, { inner: Math.min(brim, top), outer: Math.max(brim, top) }, { ...words, climb });
+    });
+  }).flat();
+}
+
 /**
  * The whole of it, as the `aprons`, `flights`, `porches` and `decks` of a plan's `around`; add your own to each list.
  *
- * @param {RoundAbout} round
+ * @param {RoundAbout} told In as many pieces as make it round to the eye, unless it says how many.
  * @param {object} parts Each may be left out.
  * @param {Array<{ inner?: number, outer: number, y: number, surface?: string, colour?: number }>} [parts.rings] Level ground.
  * @param {object[]} [parts.steps] As {@link bentSteps} takes them.
  * @param {{ inner?: number, outer: number, y: number, thick?: number, rail?: object }} [parts.balcony] One walks over it; its rail runs along its arcs alone.
- * @param {{ inner?: number, outer: number, under: number, thick?: number }} [parts.roof] `under` is the height of its underside.
- * @param {Array<{ radius: number, many?: number, shares?: number[], foot?: number, broad?: number, surface?: string, colour?: number }>} [parts.columns] They go
- *   up to the roof: `many` of them evenly, or one at each of `shares`.
+ * @param {{ inner?: number, outer: number, under: number, thick?: number, slope?: number }} [parts.roof] `under` is the height of its underside; with a `slope` (metres up to a metre) its top climbs from both
+ *   its brims to a ridge between them, from the one brim to the middle where it has no inner one.
+ * @param {Array<{ radius: number, many?: number, shares?: number[], foot?: number, broad?: number, round?: boolean, surface?: string, colour?: number }>} [parts.columns] They go
+ *   up to the roof: `many` of them evenly, or one at each of `shares`; `round: false` makes them square.
  * @returns {{ aprons: object[], flights: object[], porches: object[], decks: object[] }}
  */
-export function roundLoggia(round, { rings = [], steps = [], balcony = null, roof = null, columns = [] }) {
-  const { inner: over = 0, outer: brim, ...lid } = roof ?? {},
+export function roundLoggia(told, { rings = [], steps = [], balcony = null, roof = null, columns = [] }) {
+  const widest = Math.max(1, ...[...rings, balcony, roof].map(ring => ring?.outer ?? 0)),
+    round = {
+      ...told,
+      pieces: told.pieces ?? Math.ceil(Math.abs(told.sweep ?? Math.PI * 2) / Math.min(EACH, 2 * Math.acos(1 - OFF / widest))),
+    },
+    about = round.at,
+    { inner: over = 0, outer: brim, slope = 0, ...lid } = roof ?? {},
     { thick = 0.4 } = lid,
     top = lid.under ?? balcony?.y ?? 3,
     look = ({ surface, colour }) => ({ ...(surface && { surface }), ...(colour !== undefined && { colour }) });
@@ -135,12 +164,12 @@ export function roundLoggia(round, { rings = [], steps = [], balcony = null, roo
     aprons: rings.flatMap(({ inner, outer, ...words }) => roundPieces(round, { inner, outer }, words)),
     flights: steps.map(each => bentSteps(round, each)),
     porches: [
-      ...(roof ? roundPieces(round, { inner: over, outer: brim }, { ...lid, thick }) : []),
-      ...columns.map(({ radius, many = 6, foot = 0, broad = 0.4, shares, ...own }) => ({
+      ...(roof ? (slope ? climbingPieces : roundPieces)(round, { inner: over, outer: brim }, { ...lid, thick, about }, slope) : []),
+      ...columns.map(({ radius, many = 6, foot = 0, broad = 0.4, shares, round: isRound = true, ...own }) => ({
         // what holds them is hidden in the roof
         ...{ outline: hidden(roundPoint(round, radius, 0.5)), y: foot, under: top - foot + thick * 0.4, thick: thick * 0.2, ...look(lid) },
         piers: {
-          ...{ size: [broad, broad], round: true, ...look(own) },
+          ...{ size: [broad, broad], round: isRound, ...look(own) },
           places: (shares ?? Array.from({ length: many }, (_, i) => (i + 0.5) / many)).map(share => roundPoint(round, radius, share)),
         },
       })),
@@ -148,7 +177,7 @@ export function roundLoggia(round, { rings = [], steps = [], balcony = null, roo
     decks: balcony
       ? roundPieces(round, balcony).map(({ outline }) => {
           const { inner: _, outer: __, ...words } = balcony;
-          return { ...words, outline, open: cutsOf(round, { inner: 0, ...balcony }, outline) };
+          return { ...words, about, outline, open: cutsOf(round, { inner: 0, ...balcony }, outline) };
         })
       : [],
   };

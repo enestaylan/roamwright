@@ -19,6 +19,7 @@
  * @module
  */
 import { createPosts } from '../../motion/towns/at-posts.js';
+import { houseGames } from '../../motion/towns/house-movers.js';
 import { HOUSE_SEEN, createHousePeople, housePosts } from '../../motion/towns/house-people.js';
 import { createPlacePeople } from '../../motion/towns/place-people.js';
 import { dressedPeople } from './dressed-people.js';
@@ -54,7 +55,12 @@ export function createPlaceLife({ hour = 12, crowds, outdoors, houses = [], post
       working = [...posts, ...(behind.length ? [{ posts: behind, seed: 5, seen: HOUSE_SEEN }] : [])].map(
         ({ seen = POSTS_SEEN, ...told }) => ({ ...createPosts({ heightAt: groundAt, hour, ...told }), seen }),
       );
-    return [...everybody, ...createHousePeople(houses, { workers, hour }), ...working];
+    return [
+      ...everybody,
+      ...createHousePeople(houses, { workers, hour }),
+      ...houses.flatMap(({ plan, games = [] }) => houseGames(plan, games, hour)),
+      ...working,
+    ];
   }
   return {
     people: { ...(clothes && { clothes }), createCrowds: dressedPeople(dressed), movers, beasts: () => beasts },
