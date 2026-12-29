@@ -8,6 +8,7 @@ import { layRamp } from 'roamwright/geometry/ground/outdoor-ramp.js';
 import { readMapLine } from 'roamwright/geometry/maps/map-features.js';
 import { solidsAround } from 'roamwright/geometry/premises/around-house.js';
 import { createOutlineField } from 'roamwright/math/plane/outline-field.js';
+import { PointBuckets } from 'roamwright/geometry/ground/point-buckets.js';
 import { wayGround } from 'roamwright/math/plane/polygon-cut.js';
 import { insidePolygon } from 'roamwright/math/plane/polygon.js';
 import { doorGroups } from 'roamwright/motion/towns/door-groups.js';
@@ -185,7 +186,8 @@ const beforeViews = views.map(view => keptBefore(view, { ...view.free, seconds: 
 // Nor does anybody where a tree, a hedge or a lamp stands: each has room for half a body about it.
 const clearOf = (standing, stays) =>
   outOfViews(stays).filter(
-    ({ spots: taken }) => !taken.some(spot => standing.some(({ x, z, r }) => Math.hypot(x - spot.x, z - spot.z) < r - 0.25)),
+    ({ spots: taken }) =>
+      !taken.some(spot => standing.some(spot.x, spot.z, 0, ({ x, z, r }) => Math.hypot(x - spot.x, z - spot.z) < r - 0.25, true)),
   );
 const toLine = (line, x, z) =>
   line.slice(1).reduce((least, [bx, bz], i) => {
@@ -276,7 +278,8 @@ export function campusOutdoors(landAt, shuttle, flights, standing) {
       { x: eyeX - 0.6, z: eyeZ + 2, r: 4.4 }, // before the eye of whoever comes in
     ],
     bars = [...barriers(flights, groundAt), ...SHELTER_BENCH],
-    [boarding, alighting] = shuttle.doors;
+    [boarding, alighting] = shuttle.doors,
+    filed = new PointBuckets(standing, 4, ({ r }) => r);
   const parts = PARTS.map(({ name, within, count, rings, crowded, lawns, wears }, i) => {
     const own = waysWithin(within),
       isSquare = name === 'square',
@@ -284,7 +287,7 @@ export function campusOutdoors(landAt, shuttle, flights, standing) {
     return {
       ways: own,
       doors: isSquare ? [...doors, boarding, alighting] : doors,
-      stays: clearOf(standing, [
+      stays: clearOf(filed, [
         ...benchStays(within, groundAt),
         ...flightStays(within, flights),
         ...ringStays(rings),
