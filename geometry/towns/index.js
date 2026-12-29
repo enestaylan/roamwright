@@ -211,7 +211,7 @@ export { STAND_SIDES, stepStand } from './step-stand.js';
 export { arcLine, buildScreens } from './screen-walls.js';
 export { LEVEL } from './city-window.js';
 export { buildEmbankment, buildQuay, postHeads } from './city-embankment.js';
-export { placesBeside, strewBeside } from './beside-line.js';
+export { kerbBags, placesBeside, strewBeside } from './beside-line.js';
 export { SCOOTERS, layScooter } from './scooter.js';
 export { GOODS } from './shop-trades.js';
 export { houseGlows } from './city-shops.js';
