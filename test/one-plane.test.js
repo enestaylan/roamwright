@@ -3,6 +3,8 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
+import { closedBody } from '../examples/bilkent/bodies.js';
+import { HOUSES } from '../examples/bilkent/data/houses.js';
 import { createPlaneFinder } from '../geometry/meshes/one-plane.js';
 import { flickersOf, flickersOfAll, rememberTogether } from '../tools/one-plane.mjs';
 
@@ -105,4 +107,23 @@ test('no two faces of the buildings of the campus lie in one plane', async () =>
     ),
   ]);
   assert.deepEqual(wrong, [], 'node tools/one-plane.mjs examples/bilkent/buildings.js --bare tells more');
+});
+
+test('nor have those that nobody walks into, whose windows have a slab for a sill', () => {
+  for (const file of ['library-a', 'library-b']) {
+    const { pairs } = flickersOf(
+      closedBody(
+        HOUSES.find(house => house.file === file),
+        () => 0,
+      ),
+      { isBare: true, least: 0.05 },
+    );
+    assert.deepEqual(
+      pairs
+        .filter(({ normal, gap }) => normal[1] > -0.5 && gap < 0.004)
+        .map(({ bodies, area, at }) => `${bodies.join(' and ')}, ${area.toFixed(2)} m2 at ${at}`),
+      [],
+      file,
+    );
+  }
 });
