@@ -178,7 +178,16 @@ test("the engine's own pages are staged whole", async t => {
       .map(name => readFileSync(path.join(root, name), 'utf8'))
       .join('');
   const alone = pages.filter(page => page.startsWith('examples/') && page !== 'examples/index.html' && !told.includes(page));
-  assert.deepEqual(alone, [], 'publishing stops on a page that no other leads to: link it, or let it say noindex and stay at home');
+  const [ofPlaces, others] = [alone.filter(page => page.includes('/location/')), alone.filter(page => !page.includes('/location/'))];
+  assert.ok(ofPlaces.length > 50 && pages.includes('bilkent/location/library/index.html'), 'a page for each place of each world');
+  for (const page of ofPlaces) {
+    const [world, place] = page.split('location/');
+    assert.ok(
+      readFileSync(path.join(site, world, 'index.html'), 'utf8').includes(`href="location/${place.replace('index.html', '')}"`),
+      page,
+    );
+  }
+  assert.deepEqual(others, [], 'publishing stops on a page that no other leads to: link it, or let it say noindex and stay at home');
 });
 
 test('every example has a card on the landing page or words of its own, and every card opens an example', () => {

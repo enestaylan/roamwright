@@ -45,7 +45,7 @@ import { showQuarter } from './lojmans/show.js';
 import { CREDITS, WATERS } from './data/map.js';
 import { graduateStands } from './graduate-stands.js';
 import { campusGround } from './ground.js';
-import { places, views } from './place.js';
+import { groups, places, views } from './place.js';
 import { plantCampus } from './planting.js';
 import { campusLife } from './life/people.js';
 import { HABITS } from './life/roads.js';
@@ -211,6 +211,8 @@ window.world = await createWorld({
     return createWorldSound({ ...given, surfaceAt, also: sound => house.play(sound, given.air.time * 24) });
   },
   map: drawMap,
+  search: { entries: groups },
+  addresses: { isFree: (x, z, room) => standing.isFree(x, z, room) },
   grass: { clearAt: isOutside },
   // (an hour of its day is four minutes of ours: who sits down in a lesson has time to write something)
   sky: { hour: views[0].hour, dayMinutes: 96, ...NIGHT, fill: 3 },

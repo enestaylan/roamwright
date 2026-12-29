@@ -2,6 +2,7 @@
  * What stands on the open ground of the campus, one list for all: it is drawn from here, and whoever is out of doors goes round it.
  * @module
  */
+import { PointBuckets } from 'roamwright/geometry/ground/point-buckets.js';
 import { readMapLine } from 'roamwright/geometry/maps/map-features.js';
 import { solidsOfRows } from 'roamwright/geometry/towns/furnished-ways.js';
 import { createOutlineField } from 'roamwright/math/plane/outline-field.js';
@@ -39,8 +40,9 @@ export const isOutside = (x, z) => houseAt(x, z) < 0;
  * @param {(x: number, z: number) => string} land.surfaceAt What it is of.
  * @param {(x: number, z: number) => number} land.groundAt Its height, metres.
  * @param {object[]} roads The roads of `campusGround`, between which the wood of the staff's quarter stands.
- * @returns {{ furnished: object[], trees: Float32Array, low: object[], solids: object[], blocks: { x: number, z: number, r: number }[] }} `furnished`: rows for `buildInSquares`, and `solids` what of
- *   them bars the way; `trees` and `low` as `treePlaces` and `lowPlaces` tell them; `blocks`: all of it as `createPlacePeople` takes it.
+ * @returns {{ furnished: object[], trees: Float32Array, low: object[], solids: object[], blocks: { x: number, z: number, r: number }[],
+ *   isFree: (x: number, z: number, room: number) => boolean }} `furnished`: rows for `buildInSquares`, and `solids` what of
+ *   them bars the way; `trees` and `low` as `treePlaces` and `lowPlaces` tell them; `blocks`: all of it as `createPlacePeople` takes it; `isFree`: whether a point is in no house and has no tree within `room` metres.
  */
 export function standingOn({ surfaceAt, groundAt }, roads) {
   const isSoft = (x, z) => !HARD.has(surfaceAt(x, z)),
@@ -57,6 +59,8 @@ export function standingOn({ surfaceAt, groundAt }, roads) {
     low = [...lowPlaces(isOpen, SEED, clear), ...quarter.low],
     solids = solidsOfRows(furnished, { heightAt: groundAt }),
     trunks = Array.from({ length: trees.length / 5 }, (_, i) => ({ x: trees[i * 5], z: trees[i * 5 + 2], r: TRUNK }));
+  let stems = null; // sorted once somebody is led to a place
+  const stemsNow = () => (stems ??= new PointBuckets(trunks, 8));
   return {
     ...{ furnished, trees, low, solids },
     blocks: [
@@ -64,5 +68,6 @@ export function standingOn({ surfaceAt, groundAt }, roads) {
       ...low.filter(({ kind }) => !GRASS.has(kind)).map(({ x, z }) => ({ x, z, r: BUSH })),
       ...blocksOf(solids, { heightAt: groundAt }),
     ],
+    isFree: (x, z, room) => isOutside(x, z) && !stemsNow().some(x, z, room, stem => Math.hypot(stem.x - x, stem.z - z) < room),
   };
 }

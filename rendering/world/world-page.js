@@ -16,7 +16,7 @@
  * @need a page with map, search, settings and controls, all at once
  * @module
  */
-import { clamp, lerp } from '../../math/numbers/scalar.js';
+import { clamp } from '../../math/numbers/scalar.js';
 import { checkWholeRows } from '../../runtime/kinds/check-rows.js';
 import { checkOptions, partOf } from '../../runtime/kinds/check-options.js';
 import { PAGE_KEYS, TOUCH_CONTROLS, WALK_AND_FLY_KEYS, createControlsPanel, createKeyGuide } from '../../runtime/pages/key-guide.js';
@@ -36,6 +36,7 @@ import { ROAD_WIDTH } from './world-land.js';
 import { PLACE_FIELDS, PLACE_KINDS } from '../maps/place-kinds.js';
 import { createWorldMap } from '../maps/world-map.js';
 import { joinWorldEdges, layWorldEdges } from './world-edges.js';
+import { knownPlaces } from './world-places.js';
 import { PAGE_PARTS, WORLD_PARTS } from './world-parts.js';
 
 /**
@@ -85,6 +86,7 @@ export const PAGE_WORDS = Object.freeze({
  * @param {string} options.name The world's name.
  * @param {object} options.spaces A `createSpaces`.
  * @param {object | null} [options.visitor=null] A `createWalkAndFly`; without one the search needs a `travel` of its own to be there.
+ * @param {((to: { name: string, x: number, z: number }) => void) | null} [options.arrive] Takes the visitor to what was found or picked, for the search, the map and the wiki; the visitor's own `arrive` unless given.
  * @param {{ groundAt: Function, seaLevel: number | null, size: number, map?: object }} options.land What `createWorldLand` gave; `map` goes over what `makeMapLand` is told.
  * @param {object[]} [options.places=[]] Rows of {@link rendering/maps/place-kinds!PLACE_FIELDS | PLACE_FIELDS}.
  * @param {{ line: number[][], name?: string }[]} [options.roads=[]]
@@ -127,6 +129,7 @@ export function createWorldPage({
   name,
   spaces,
   visitor = null,
+  arrive = visitor?.arrive ? to => visitor.arrive(to) : null,
   land,
   places = [],
   roads = [],
@@ -160,12 +163,7 @@ export function createWorldPage({
     mayOpen = () => !element.hidden && !films?.isPlaying() && !wiki?.isOpen?.(),
     own = (part, make) => partOf('createWorldPage', part, parts[part], make, WORLD_PARTS[part].options),
     more = (part, list) => parts[part]?.[list] ?? [], // an author's rows stand beside the engine's, not in their stead
-    known = [
-      ...places.map(place => ({ kind: 'landmark', ...place })),
-      ...roads
-        .filter(road => road.name && !places.some(place => place.name === road.name))
-        .map(({ name, line }) => ({ name, kind: 'district', what: say.road, ...middleOf(line) })),
-    ],
+    known = knownPlaces({ places, roads, road: say.road }),
     whoIsKnown = people.filter(person => person.name).map(({ name: called, x, z }) => ({ name: called, kind: say.person, x, z })),
     // each kind of the world's own that stands somewhere, found by its title and led to one after another
     standing = (family, kind, rows, word) =>
@@ -191,7 +189,7 @@ export function createWorldPage({
     ...(sound?.mute ? [{ id: 'sound', name: say.sound, kind: 'switch', get: () => !sound.muted, set: on => sound.mute(!on) }] : []),
     ...more('settings', 'rows'),
   ];
-  const goes = parts.wiki || films || visitor?.arrive || parts.search?.travel || typeof parts.search === 'function', // else nothing found could be gone to
+  const goes = parts.wiki || films || arrive || parts.search?.travel || typeof parts.search === 'function', // else nothing found could be gone to
     hasSettings = parts.settings !== false && (rows.length > 0 || typeof parts.settings === 'function'),
     there = {
       map: parts.map !== false,
@@ -220,7 +218,7 @@ export function createWorldPage({
       )?.({
         ...{ site: name, host, mayOpen },
         places: [...known, ...whoIsKnown],
-        ...(visitor?.arrive && { travel: place => visitor.arrive(place) }),
+        ...(arrive && { travel: arrive }),
         ...(parts.map !== false && { showOnMap: place => (map.open(), map.show(place)) }),
       })) ||
     null;
@@ -247,13 +245,14 @@ export function createWorldPage({
       },
       spaces,
       visitor,
+      ...(arrive && { travel: arrive }),
       places: known,
       ...(wiki?.has && { read: place => void wiki.open(place.name), hasArticle: place => wiki.has(place.name) }),
     }) ?? null;
 
   const kindNames = new Map((parts.wiki?.kinds ?? []).map(kind => [kind.id, kind.name]));
   const entries = [
-    ...known.map(({ kind, what, ...place }) => ({ ...place, kind: what ?? PLACE_KINDS[kind] })),
+    ...known.map(({ kind, what, line: _line, ...place }) => findable({ ...place, kind: what ?? PLACE_KINDS[kind] })),
     ...whoIsKnown,
     ...standing('house', say.house, homes, 'form'),
     ...standing('people', say.people, people, 'kind'),
@@ -264,10 +263,10 @@ export function createWorldPage({
       ...{ name: called, aliases: also ?? [], kind: `${say.wiki}: ${kindNames.get(kind)}`, isArticle: true },
       ...{ x: place?.x ?? 0, z: place?.z ?? 0 },
     })),
-    ...more('search', 'entries'),
+    ...more('search', 'entries').map(findable),
   ];
   // Whatever is found is gone to: an article is opened, a film played, a place arrived at, by the author's own way where there is one.
-  function travel(to, way = visitor?.arrive ? to => visitor.arrive(to) : () => {}) {
+  function travel(to, way = arrive ?? (() => {})) {
     if (to.entry.isArticle) return void wiki.open(to.name) ?? false;
     return films && to.entry.kind === say.film ? void films.play(to.name) : way(to);
   }
@@ -392,15 +391,8 @@ export function createWorldPage({
   };
 }
 
-// The middle of a road, along its length.
-function middleOf(line) {
-  const steps = line.slice(1).map(([x, z], i) => Math.hypot(x - line[i][0], z - line[i][1]));
-  let left = steps.reduce((sum, step) => sum + step, 0) / 2,
-    i = 0;
-  while (i < steps.length - 1 && left > steps[i]) left -= steps[i++];
-  const share = steps[i] ? left / steps[i] : 0;
-  return { x: lerp(line[i][0], line[i + 1][0], share), z: lerp(line[i][1], line[i + 1][1], share) };
-}
+// A place whose name is in another language is found by what the page calls it as well.
+const findable = ({ called, ...entry }) => (called ? { ...entry, aliases: [called, ...(entry.aliases ?? [])] } : entry);
 
 // The middle of what is built, and how far the small map shows, in metres: it fills most of it, whether that is a street or a town.
 function extentOf(roads, homes) {
