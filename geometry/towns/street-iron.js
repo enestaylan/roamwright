@@ -141,7 +141,7 @@ export const STREET_IRON = Object.freeze({
       ring(edge, nose, [HIGH, 0.01], [1, 0.5]);
       faces.use(SURFACE.paint, DARK, 0);
       for (const out of [-deep / 2 + 0.2, deep / 2 - 0.2])
-        faces.drum([middle[0] - out * turn, HIGH - 0.004, middle[1] + out], 0.006, [0.03, 0.03], 10); // the holes it is lifted by
+        faces.drum([middle[0] - out * turn, HIGH - 0.004, middle[1] + out], 0.006, [0.03, 0.03], { sides: 10 }); // the holes it is lifted by
     }
   },
   /** What was sprayed on the ground before somebody digs: a dashed line with an arrow, `long` metres, and a cross stroke. */
