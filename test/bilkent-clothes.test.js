@@ -65,7 +65,7 @@ test('all wearers of a student outfit are young adults, in every season', () => 
     high = faceAt(6 / 62),
     checked = new Set();
   for (const season of ['warm', 'cool', 'cold', 'wet']) {
-    const wardrobe = wardrobeOf({ city: CAMPUS_DRESS.city, season, looks: STUDENT_LOOKS, most: STUDENT_LOOKS.length });
+    const wardrobe = wardrobeOf({ city: 'turkish', season, looks: STUDENT_LOOKS, most: STUDENT_LOOKS.length });
     const { looks, byRole } = todaysCrowd({ ...CAMPUS_DRESS, looks: wardrobe });
     for (const [name, outfit] of looks) {
       if (STAFF_LOOKS.some(staff => staff.name === name)) continue;
@@ -88,5 +88,8 @@ test('all wearers of a student outfit are young adults, in every season', () => 
     }
   }
   assert.equal(checked.size, STUDENT_LOOKS.filter(({ does }) => !does.includes('teach')).length);
-  assert.ok(CAMPUS_DRESS.hair.filter(c => c >= 0x800000).length / CAMPUS_DRESS.hair.length < 0.05);
+  // most are fair, many of them blond, and hardly anybody is dark
+  const { blond, fair, brown, black, ...others } = CAMPUS_DRESS.city,
+    whole = Object.values(others).reduce((sum, share) => sum + share, blond + fair + brown + black);
+  assert.ok((blond + fair) / whole > 0.7 && blond / whole > 0.25 && (brown + black) / whole < 0.03);
 });
