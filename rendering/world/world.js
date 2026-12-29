@@ -32,7 +32,6 @@ import { painted } from '../../runtime/frames/frame-yield.js';
 import { createWorldLoop } from '../../runtime/frames/world-loop.js';
 import { createLoadingBar } from '../../runtime/loading/loading-page.js';
 import { createFirstUse } from '../../runtime/loading/first-use.js';
-import { BIRD_KEYS } from '../../runtime/pages/key-guide.js';
 import { createNamedViews } from '../../runtime/visitor/named-views.js';
 import { createWorldSound, soundFromFirstTouch } from '../../runtime/sound/world-sound.js';
 import { createVisitorBird } from '../animals/visitor-bird.js';
@@ -45,6 +44,7 @@ import { offRoads, openGround } from './open-ground.js';
 import { worldContract } from './world-contract.js';
 import { createWorldFilms, raiseWorldStage } from './world-films.js';
 import { rowsOf, worldData } from './world-data.js';
+import { birdIn, flyerIn, flyerKeys } from './world-flyer.js';
 import { raiseHouses } from './world-homes.js';
 import { standWorldLamps } from './world-lamps.js';
 import { ROAD_WIDTH, createWorldLand } from './world-land.js';
@@ -317,14 +317,8 @@ export async function createWorld(options = {}) {
     const settled = land.settle?.([...homeOutlines(world.homes), ...(world.machines?.outlines ?? [])]);
     if (makes.trees) {
       await begin('trees');
-      world.trees = makes.trees({
-        ...shared,
-        crowns: spaces.crowns,
-        groundAt: land.groundAt,
-        size: land.size,
-        openAt: isOpen,
-        clearAt: isOpen,
-      });
+      const lot = { groundAt: land.groundAt, size: land.size, openAt: isOpen, clearAt: isOpen };
+      world.trees = makes.trees({ ...shared, ...lot, crowns: spaces.crowns });
     }
     if (makes.sky) {
       await begin('sky');
@@ -345,16 +339,8 @@ export async function createWorld(options = {}) {
       });
     if (makes.people) {
       await begin('people');
-      world.people = makes.people({
-        ...shared,
-        flyer: () => (world.bird?.isShown() ? world.visitor.player : null),
-        renderer,
-        spaces,
-        groundAt: land.groundAt,
-        roads,
-        homes: world.homes,
-        kinds,
-      });
+      const town = { groundAt: land.groundAt, roads, homes: world.homes, kinds };
+      world.people = makes.people({ ...shared, ...town, renderer, spaces, flyer: () => flyerIn(world) });
     }
     await begin('page');
     stand(land.groundAt);
@@ -488,14 +474,7 @@ export async function createWorld(options = {}) {
         canvas,
         spaces,
         host,
-        bird:
-          makes.bird &&
-          (about =>
-            makes.bird({
-              ...{ ...about, parent: worldGroup, name: id },
-              onStroke: strength => world.sound?.wing?.(strength),
-              onCall: () => world.sound?.yelp?.(1),
-            })),
+        bird: makes.bird && birdIn(world, makes.bird, { parent: worldGroup, name: id }),
         onKey: event => world.views?.press?.(event) || (!event.repeat && pressOwn(event.code)),
       }) ?? null;
     world.bird = world.visitor?.bird ?? null;
@@ -547,7 +526,7 @@ export async function createWorld(options = {}) {
       quality: makes.quality && given.quality !== false ? quality : null,
       keys: [
         ...(views?.views ? [[views.views.length > 1 ? `1 – ${Math.min(9, views.views.length)}` : '1', say.views]] : []),
-        ...(world.bird ? BIRD_KEYS : []),
+        ...flyerKeys(world),
         ...(visitor && canTurnDay() ? [['N', say.day]] : []),
         ...keys.map(([key, does]) => [key, does]),
       ],
