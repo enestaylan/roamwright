@@ -221,3 +221,37 @@ test('whoever comes out of a house, by its door or by the key, flies on close ov
   assert.equal(going, 'fly');
   premises.dispose();
 });
+
+test('its panes are clear for whoever is near and painted again when they have gone, though the page lets go of what is drawn', () => {
+  const world = worldBy(12, 1),
+    glazed = { wide: 6, high: 2.8, across: 6, doors: [0.25, 0.75] },
+    doors = [{ at: [4, 6], wide: 1, glazed }],
+    premises = standWorldPremises(world, { plans: [{ ...HUT, storeys: [{ height: 3, rooms: { name: 'room', doors } }] }] }),
+    { walker } = world.visitor;
+  // as the card takes them: each once, at the first picture they are in
+  const taken = new Set(),
+    isDrawn = () =>
+      world.worldGroup.traverse(({ geometry }) => {
+        for (const attribute of geometry ? [geometry.index, ...Object.values(geometry.attributes)] : [])
+          if (attribute && !taken.has(attribute)) taken.add(attribute) && (attribute.data ?? attribute).onUploadCallback();
+      }),
+    clear = () => {
+      let count = 0;
+      world.worldGroup.traverse(
+        each => (count += each.material === premises.kit.clear && each.visible ? each.geometry.drawRange.count : 0),
+      );
+      return count;
+    };
+  const seen = [];
+  for (const z of [50, 9, 90, 9]) {
+    walker.place(4, z, 0);
+    for (let i = 0; i < 60; i++) {
+      walker.applyCamera(world.camera);
+      premises.update(1 / 60);
+      isDrawn();
+    }
+    seen.push(clear() > 0);
+  }
+  assert.deepEqual(seen, [true, true, false, true]);
+  premises.dispose();
+});
