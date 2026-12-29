@@ -36,7 +36,7 @@ import { HOUSES } from './data/houses.js';
 import { CREDITS, WATERS } from './data/map.js';
 import { graduateStands } from './graduate-stands.js';
 import { furniture } from './furnished.js';
-import { campusGround, crossings } from './ground.js';
+import { campusGround, crossings, doorsOfCampus } from './ground.js';
 import { PLAIN } from './outskirts.js';
 import { places, views } from './place.js';
 import { plantCampus } from './planting.js';
@@ -96,7 +96,12 @@ function build(world) {
     outskirts = new CityFaces(),
     isOpen = (x, z) => !isHard.has(land.surfaceAt(x, z)) && !outlines.some(points => insidePolygon(points, x, z)),
     furnished = furniture({ standing: ROUNDED, crossings: crossings(), isFree: isOpen }),
-    trees = plantCampus(world, isOpen);
+    kept = [
+      ...[...furnished, ...ROUNDED].map(({ x, z }) => ({ x, z, r: 2 })),
+      ...crossings().map(({ x, z }) => ({ x, z, r: 7 })),
+      ...doorsOfCampus().map(({ x, z, nx, nz }) => ({ x: x + nx * 2.2, z: z + nz * 2.2, r: 3.6 })),
+    ],
+    trees = plantCampus(world, isOpen, kept);
   const shut = standClosedHouses({ plans: closedPlans(Object.keys(BUILDINGS)), begun, kit, parent: group, spaces });
   group.add(cityMesh(faces, kit.outside));
   for (const square of buildInSquares(furnished, { heightAt: land.groundAt }))
@@ -150,7 +155,7 @@ function build(world) {
     const others = people?.movers.flatMap(({ bodies }) => bodies);
     premises.update(seconds, others);
     graduate.update(seconds, others);
-    trees.update();
+    trees.update(seconds);
     parked.update(seconds, (clock += seconds), kit.uniforms.uNight.value > 0.5);
     // before all stands nobody sees the pool, but its picture is begun, or the first look would wait for it
     if (stands || !(drawn % 12)) mirror.draw(drawn);

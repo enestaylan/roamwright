@@ -1,0 +1,116 @@
+/**
+ * What a road or a walk is planted with, set out by rule: rows of trees at a gardener's distance, deep belts of many kinds behind them, hedges, shrubs and unmown grass along the kerb. A
+ * row keeps to one kind for as long as it was planted at one time (`run`), a gap stands where a tree died, and no two trunks come nearer than either needs. It says only what stands
+ * where: `standPlaceTrees` (`rendering/plants/place-trees.js`) stands the trees, `createPlantBeds` (`rendering/plants/plant-beds.js`) the rest. Worker-safe.
+ *
+ * ```js
+ * const plants = plantWays({
+ *   ways: [{ line: [[0, 0], [160, 0]], width: 7, plants: [
+ *     { kinds: ['lime', 'ash'], every: 6, run: 60, back: 3.4 }, // a row on either side
+ *     { kinds: ['blackPine', 'cedar', 'poplar'], every: 5, back: 9, deep: 14, side: 1, loose: 0.8 }, // a belt behind it
+ *     { kinds: ['clipped'], every: 1, back: 2.2, side: -1, isHedge: true, needs: 0.4 },
+ *   ] }],
+ *   seed: 5,
+ * });
+ * plants[0]; // { x, z, kind: 'lime', size, turn }
+ * ```
+ *
+ * @level place
+ * @need rows of trees, a belt of wood, a hedge or a rough verge along a road, a drive or a path
+ * @module
+ */
+import { mulberry32 } from '../../math/numbers/random.js';
+import { lerp } from '../../math/numbers/scalar.js';
+import { lineDistance } from '../ground/path-field.js';
+import { PointBuckets } from '../ground/point-buckets.js';
+
+/**
+ * One row or belt along a way.
+ * @typedef {object} WayPlants
+ * @property {readonly string[]} kinds What it is of; one named twice comes twice as often.
+ * @property {number} every Metres from one to the next along the way.
+ * @property {number} [back=3] Metres from the way's edge to the row, or to the belt's front.
+ * @property {number} [deep=0] How far back the belt goes, metres; 0 for a single row.
+ * @property {number} [apart=every] Metres between the rows of a belt.
+ * @property {1 | -1 | 0} [side=0] Right or left of the way as its line runs, or both.
+ * @property {number} [run=0] Metres for which one kind goes on; 0 for another at every place.
+ * @property {number} [mixed=0.15] What share of a run is of another kind all the same.
+ * @property {number} [loose=0.12] How far each strays from its place, as a share of `every`.
+ * @property {number} [chance=1] The share of places that are planted.
+ * @property {number[]} [size=[0.85, 1.15]] The least and the most, times the kind's own.
+ * @property {number} [needs=2.4] Metres that no other's stem comes near.
+ * @property {boolean} [isHedge=false] Whether each lies along the way, as a clipped piece of a hedge does.
+ */
+
+const AWAY = 60, // metres past which a way is not asked whether a place lies on it
+  CLOSE = 0.55; // of what it needs, how near a plant of another row may come
+
+// The places along a line, `gone` metres from its beginning, and which way it runs there.
+function* along(line, every, first) {
+  let left = first,
+    gone = 0;
+  for (let i = 0; i + 1 < line.length; i++) {
+    const [[ax, az], [bx, bz]] = [line[i], line[i + 1]],
+      long = Math.hypot(bx - ax, bz - az);
+    if (!long) continue;
+    const way = [(bx - ax) / long, (bz - az) / long];
+    for (; left <= gone + long; left += every) yield { at: [ax + way[0] * (left - gone), az + way[1] * (left - gone)], way, gone: left };
+    gone += long;
+  }
+}
+
+/**
+ * Plants them.
+ *
+ * @param {object} o
+ * @param {{ line: number[][], width?: number, plants?: WayPlants[] }[]} o.ways Roads and walks with what grows by each, the nearest to the way first: what stands already is planted round.
+ * @param {(x: number, z: number, kind: string) => boolean} [o.isFree] Whether that kind may stand there: on open ground, far enough from a wall for its crown.
+ * @param {{ x: number, z: number, r: number }[]} [o.clear=[]] What nothing grows nearer to than `r` metres: a crossing, a door, a lamp, a view.
+ * @param {number} [o.seed=0] The same seed plants the same.
+ * @returns {{ x: number, z: number, kind: string, size: number, turn: number }[]} `turn` about the vertical, for a hedge that of the way.
+ */
+export function plantWays({ ways, isFree = () => true, clear = [], seed = 0 }) {
+  const random = mulberry32(seed + 4177),
+    planted = [],
+    stems = new PointBuckets(planted, 4, ({ needs }) => needs),
+    kept = new PointBuckets(clear, 8, ({ r }) => r),
+    boxes = ways.map(({ line, width = 6 }) => ({
+      ...{ line, half: width / 2 },
+      box: [0, 1].flatMap(axis => [Math.min(...line.map(point => point[axis])) - AWAY, Math.max(...line.map(point => point[axis])) + AWAY]),
+    })),
+    // a belt of one road ends where another begins
+    isOnWay = (x, z, spare) =>
+      boxes.some(
+        ({ line, half, box: [x0, x1, z0, z1] }) => x > x0 && x < x1 && z > z0 && z < z1 && lineDistance(line, x, z) < half + spare - 0.05,
+      ),
+    isCrowded = (x, z, needs) =>
+      stems.find(x, z, needs, one => Math.hypot(one.x - x, one.z - z) < Math.max(one.needs, needs) * (one.row === row ? 1 : CLOSE), true);
+  let row = 0;
+  for (const { line, width = 6, plants = [] } of ways)
+    for (const { kinds, every, back = 3, deep = 0, apart = every, side = 0, run = 0, ...own } of plants) {
+      const { mixed = 0.15, loose = 0.12, chance = 1, size = [0.85, 1.15], needs = 2.4, isHedge = false } = own;
+      for (const hand of side ? [side] : [1, -1])
+        for (let off = back; off <= back + deep; off += apart) {
+          row++;
+          const first = every * random(),
+            streams = random() * 4096;
+          for (const { at, way, gone } of along(line, every, first)) {
+            const [isThere, stray, aside, pick, grown] = [random() < chance, random(), random(), random(), random()];
+            if (!isThere) continue;
+            const over = [-way[1] * hand, way[0] * hand],
+              away = width / 2 + off + (deep ? (aside - 0.5) * apart * loose * 1.6 : (aside - 0.5) * every * loose * 0.5),
+              slip = (stray - 0.5) * 2 * loose * every,
+              x = at[0] + over[0] * away + way[0] * slip,
+              z = at[1] + over[1] * away + way[1] * slip;
+            // which kind the row is of here, or another between
+            const stretch = run ? mulberry32(Math.floor(streams + gone / run) * 7919 + row)() : pick,
+              isOdd = run && pick < mixed,
+              kind = kinds[Math.floor((isOdd ? pick / mixed : stretch) * kinds.length)];
+            if (isOnWay(x, z, Math.min(back, 1.2)) || kept.find(x, z, 0, one => Math.hypot(one.x - x, one.z - z) < one.r, true)) continue;
+            if (!isFree(x, z, kind) || isCrowded(x, z, needs)) continue;
+            planted.push({ x, z, kind, size: lerp(...size, grown), turn: isHedge ? Math.atan2(-way[1], way[0]) : aside * 97, needs, row });
+          }
+        }
+    }
+  return planted.map(({ needs: _, row: __, ...plant }) => plant);
+}

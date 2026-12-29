@@ -36,7 +36,7 @@ export const FILLING = readMapLine(BOWLS).map(([x, z]) => ({
   at: [x, STATUE.y + 3.8, z],
   to: [STATUE.x, STATUE.y + 3, STATUE.z],
   colour: 0xffe2bd,
-  strength: 2.4,
+  strength: 1.6,
   spread: 0.9,
   reach: 9,
 }));

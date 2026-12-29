@@ -2,6 +2,7 @@
  * The ground of the campus as `createLaidLand` takes it: lawns, woods, roads with their kerbs, car parks, paving, beds and steps, by the map's outlines.
  * @module
  */
+import { KERB_STONES } from 'roamwright/geometry/builder/city-surface.js';
 import { groundAround } from 'roamwright/geometry/premises/around-house.js';
 import { groundUnder } from 'roamwright/geometry/premises/building-plan.js';
 import { doorsOut, laidBefore, placeBefore } from 'roamwright/geometry/premises/doors-out.js';
@@ -23,7 +24,7 @@ import { PANELS, squareAreas, squareBasins } from './square.js';
 import { thingsInPaving } from './things.js';
 
 const BASALT = { sett: 0.095, joint: 0.005, dark: 0.53, relief: 0.004, spread: 0.52, moss: 0.6 },
-  KERBSTONE = { width: 0.18, surface: 'granite', colour: 0xb09d90, wear: 0.6 },
+  KERBSTONE = { width: 0.18, surface: 'granite', colour: 0xb7a597, wear: 0.5, seed: KERB_STONES },
   LAWN = { surface: 'grass', colour: 0x7f8351, wear: 0.45, seed: 3 },
   BED = {
     surface: 'grass',
@@ -106,6 +107,10 @@ const grassOfCampus = () =>
     ways: PATHS.map(({ line, width }) => ({ line: readMapLine(line), width: width + 0.24, worn: width < 3 ? 0.74 : 0.52 })),
   });
 
+let led = [];
+/** @returns {{ x: number, z: number, nx: number, nz: number }[]} The doors that lead out of the houses one walks into, once the ground was laid (`campusGround`). */
+export const doorsOfCampus = () => led;
+
 const UP = 3; // metres over the land from which on a door is one to a roof or a balcony
 
 /**
@@ -117,6 +122,7 @@ export function askedOfWays(plans) {
     doors = plans.map((plan, i) =>
       doorsOut(plan, { leaveOut: rounds[i].sunk, onDecks: false, houses: plans }).filter(({ x, z, y }) => y - bareLand(x, z) < UP),
     );
+  led = doors.flat();
   return {
     ...{ rounds, doors },
     asked: {

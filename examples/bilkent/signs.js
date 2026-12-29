@@ -3,6 +3,7 @@
  * read is left out. What each looks like is the engine's (`road-signs.js`).
  * @module
  */
+import { roomNear } from 'roamwright/geometry/towns/way-places.js';
 import { readMapLine } from 'roamwright/geometry/maps/map-features.js';
 import { POINTS } from './data/map.js';
 import { HUMPS, roadAt } from './road-looks.js';
@@ -52,17 +53,6 @@ const facing = ([x, z], [tx, tz]) => {
   return { ax: (tz - z) / long, az: -(tx - x) / long };
 };
 
-// Round a place, ring by ring, the first where a sign may stand.
-function nearBy([x, z], isRoom, reach = 7) {
-  for (let r = 0; r <= reach; r += 0.5)
-    for (let k = 0; k < Math.max(1, r * 8); k++) {
-      const turn = (k / Math.max(1, r * 8)) * Math.PI * 2,
-        at = [x + Math.cos(turn) * r, z + Math.sin(turn) * r];
-      if (isRoom(...at)) return at;
-    }
-  return null;
-}
-
 /**
  * The signs, with those that follow from what is marked on the roads: a warning before each hump, a blue square at each crossing, soft posts between the lanes of the western road.
  *
@@ -79,14 +69,14 @@ export function campusSigns({ isFree, isOnRoad, crossings }) {
       // on the right of who comes along `way`, and looking at them
       const here = roadAt(x, z, 14),
         out = [-way[1], way[0]],
-        spot = here && nearBy([here.x + out[0] * (here.half + 1), here.z + out[1] * (here.half + 1)], isRoom(false), 3);
+        spot = here && roomNear([here.x + out[0] * (here.half + 1), here.z + out[1] * (here.half + 1)], isRoom(false), 3);
       return spot
         ? [{ pick: 0.4, kind: 'roadSign', ...row, x: spot[0], z: spot[1], ...facing(spot, [spot[0] - way[0], spot[1] - way[1]]) }]
         : [];
     };
   return [
     ...KNOWN.flatMap(({ at, from, isPaved = false, ...row }) => {
-      const spot = nearBy(at, isRoom(isPaved));
+      const spot = roomNear(at, isRoom(isPaved));
       return spot ? [{ pick: 0.4, ...row, x: spot[0], z: spot[1], ...facing(spot, from) }] : [];
     }),
     ...Object.values(HUMPS).flatMap(places =>

@@ -52,7 +52,7 @@ export const GROUND_FIELDS = Object.freeze({
   'y?': 'number', // its own height
   'rise?': 'number', // or how much higher than the land it lies
   'group?': 'text', // no edge between two of one group
-  'edge?': 'edge', // `false` where separate kerbs run along it, or { width, rise, y, surface, colour, wear, nose }: the stone along it, `rise` metres over the higher side or its top at `y`; `nose` metres of its outer edge rounded off; without one, a bare step
+  'edge?': 'edge', // `false` where separate kerbs run along it, or { width, rise, y, surface, colour, wear, seed, nose }: the stone along it, its `seed` `KERB_STONES` (city-surface.js) for single stones with open joints, `rise` metres over the higher side or its top at `y`; `nose` metres of its outer edge rounded off; without one, a bare step
 });
 
 const boxOf = points => {
@@ -378,7 +378,7 @@ export function layGround({
         if (x < box.x0 || x >= box.x1 || z < box.z0 || z >= box.z1 || isElsewhere(x, z)) continue;
         if (edge) {
           const { surface = 'granite', colour = 0x8f8c86, wear = 0.5, nose = 0 } = edge;
-          faces.use(SURFACE[surface], paint(faces, colour), wear, (area.seed ?? 0) & 255);
+          faces.use(SURFACE[surface], paint(faces, colour), wear, (edge.seed ?? area.seed ?? 0) & 255);
           buildBeam(faces, beam, nose);
           continue;
         }

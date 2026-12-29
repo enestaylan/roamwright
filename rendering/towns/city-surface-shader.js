@@ -7,7 +7,7 @@
  */
 
 import { lampSpillRead } from '../light/lamp-light.js';
-import { GLOSS, SURFACE } from '../../geometry/builder/city-surface.js';
+import { GLOSS, KERB_STONES, SURFACE } from '../../geometry/builder/city-surface.js';
 import { readStreetHeight, streetHeightFragment, streetHeightVertex } from './street-heights.js';
 
 /** Up to how many metres over its floor a face indoors tells how high it is (`CityFaces.panel`, `seen`). */
@@ -270,7 +270,8 @@ const grounds = /* glsl */ `
     if (lanes > 0.5) {
       // wheels polish two tracks in every lane and engines drip between them
       float lane = fract(q.x / 3.2 + 0.5 * mod(lanes, 2.0)) - 0.5, track = exp(-pow((abs(lane) - 0.25) * 9.0, 2.0)), middle = exp(-pow(lane * 9.0, 2.0));
-      tone *= 1.0 + 0.07 * track - 0.1 * middle * smoothstep(0.3, 0.7, broad.g);
+      // on an old, pale one the tracks are the darker, for there the grit and the dust are gone
+      tone *= 1.0 + mix(0.07, -0.1, smoothstep(0.6, 0.9, wear)) * track * (0.6 + 0.8 * broad.r) - 0.1 * middle * smoothstep(0.3, 0.7, broad.g);
       cityGloss = track * 0.1;
     }
     // trenches dug and filled again, a little darker, their edges sealed with tar
@@ -279,11 +280,23 @@ const grounds = /* glsl */ `
     vec2 half2 = mix(vec2(0.45, 2.2 + 2.6 * fract(h * 31.0)), vec2(1.9, 0.6 + 0.6 * fract(h * 13.0)), turn), d2 = abs(f) - half2; float edge = max(d2.x, d2.y) + (mid.g - 0.5) * 0.05;
     if (h > 0.74) { float inside = 1.0 - smoothstep(-pixel, pixel, edge), tar = 1.0 - smoothstep(0.014, 0.022 + pixel, abs(edge));
       tone *= mix(1.0, 0.8 + 0.14 * fract(h * 7.0), inside * (1.0 - 0.6 * smoothstep(0.05, 0.25, pixel))); tone *= 1.0 - 0.3 * tar * near; cityGloss += tar * 0.25 * near; }
-    // hair cracks where the road is old, and here and there the thin line of tar that closed one; an outworn road has more of both, its tar blacker, and its stones lie bare
-    float spent = smoothstep(0.6, 0.9, wear), old = mix(smoothstep(0.55, 0.7, vast.r), 1.0, spent), crack = smoothstep(0.88, 0.96, broad.a) * old, sealed = near * smoothstep(mix(0.58, 0.5, spent), mix(0.64, 0.6, spent), vast.g), seal = 0.0;
-    if (sealed > 0.0) seal = smoothstep(0.955, 0.98, texture2D(uDetail, turned * 0.06 + 0.05 * spent * (vec2(mid.r, mid.b) - 0.5)).a) * sealed;
-    tone *= 1.0 - mix(0.3, 0.45, spent) * crack * near; tone *= 1.0 - mix(0.26, 0.42, spent) * seal; cityGloss += seal * 0.18;
-    tone *= 1.0 + spent * near * (0.15 * (stones - 0.3) + 0.14 * (fine.b - 0.5));
+    // hair cracks where the road is old, and here and there the thin line of tar that closed one
+    float spent = smoothstep(0.6, 0.9, wear), crack = smoothstep(0.88, 0.96, broad.a) * smoothstep(0.55, 0.7, vast.r) * (1.0 - spent), sealed = near * smoothstep(0.58, 0.64, vast.g) * (1.0 - spent);
+    if (sealed > 0.0) sealed *= smoothstep(0.955, 0.98, texture2D(uDetail, turned * 0.06).a);
+    tone *= 1.0 - 0.3 * crack * near; tone *= 1.0 - 0.26 * sealed; cityGloss += sealed * 0.18;
+    if (spent > 0.0) {
+      // an outworn one is torn along single lines that wander, stop and fork, a finger broad at most: where a cloud's height is just so. Some of them lie under tar, and a few places are crazed all over
+      vec4 cloud = texture2D(uDetail, askew * 0.043 + 0.31);
+      vec2 from = abs(vec2(cloud.b, cloud.r) - vec2(0.5, 0.42)) / max(vec2(length(vec2(dFdx(cloud.b), dFdy(cloud.b))), length(vec2(dFdx(cloud.r), dFdy(cloud.r)))), 1e-5) * pixel;
+      // where the cloud is nearly level the line would close into a ring
+      vec2 steep = smoothstep(vec2(0.03), vec2(0.07), abs(vec2(cloud.b, cloud.r) - vec2(0.5, 0.42)) / max(from, 1e-4));
+      float tarred = smoothstep(0.6, 0.64, vast.g), wide = mix(0.003 + 0.007 * mid.r, 0.018 + 0.012 * mid.r, tarred),
+        torn = (1.0 - smoothstep(wide, wide + 0.004 + pixel, from.x)) * min(1.0, wide * 2.5 / pixel) * smoothstep(0.42, 0.47, mix(broad.g, vast.r, 0.4)) * steep.x,
+        hair = (1.0 - smoothstep(0.002, 0.006 + pixel, from.y)) * min(1.0, 0.007 / pixel) * smoothstep(0.52, 0.56, broad.g) * steep.y, crazed = smoothstep(0.8, 0.94, mid.a) * smoothstep(0.68, 0.74, vast.r) * near;
+      tone *= 1.0 - spent * (0.55 * torn + 0.4 * hair) * (1.0 - 0.3 * crazed); tone *= 1.0 - 0.35 * spent * crazed; cityGloss += torn * tarred * 0.2;
+      // its stones lie bare, light and dark
+      tone *= 1.0 + spent * near * (0.12 * (stones - 0.3) + 0.5 * (texture2D(uDetail, turned * 1.9).g - 0.5)); tone *= 1.0 - 0.13 * spent * smoothstep(0.5, 0.7, broad.b);
+    }
     tone *= 1.0 - 0.12 * smoothstep(0.62, 0.8, mid.b) * near;
     relief = 0.7 + 0.3 * stones; cityRough = 0.88; cityStands = 0.004;
   } else if (${is('flags')}) {
@@ -367,8 +380,10 @@ const grounds = /* glsl */ `
     tone *= mix(0.68 + 0.6 * h, 0.98, far) * (0.8 + 0.4 * broad.r) * (1.0 - 0.62 * joint); relief = (1.0 - joint) * mix(crown, 1.0, far); cityRough = 0.72; cityStands = 0.02;
     }
   } else if (${is('granite')}) {
-    float c = max(q.x, q.y) == q.x ? q.x / 0.92 : q.y / 0.92, joint = cityJoint(min(fract(c), 1.0 - fract(c)) * 0.92, 0.005, pixel);
-    tone *= (0.72 + 0.56 * mix(fine.g, 0.5, smoothstep(0.004, 0.02, pixel))) * (0.84 + 0.3 * mid.r) * (0.9 + 0.2 * cityHash(vec2(floor(c), 3.0))) * (1.0 - 0.6 * joint); relief = 1.0 - joint; cityRough = 0.7; cityStands = 0.004;
+    float c = max(q.x, q.y) == q.x ? q.x / 0.92 : q.y / 0.92, toJoint = min(fract(c), 1.0 - fract(c)) * 0.92, worn = step(${KERB_STONES - 0.5}, seed),
+      // worn stones stand apart, their corners broken off here and there
+      joint = cityJoint(toJoint - worn * (0.006 + 0.03 * smoothstep(0.6, 0.75, mid.r)), 0.005, pixel);
+    tone *= (0.72 + 0.56 * mix(fine.g, 0.5, smoothstep(0.004, 0.02, pixel))) * (0.84 + 0.3 * mid.r) * (0.9 + 0.2 * cityHash(vec2(floor(c), 3.0))) * (1.0 - mix(0.6, 0.78, worn) * joint); relief = 1.0 - joint; cityRough = 0.7; cityStands = 0.004;
   } else if (${is('marking')}) {
     // paint worn off the crowns of the stones first, so that the road shows through; its ends ragged
     float gone = smoothstep(0.5, 0.72, mid.r * 0.36 + fine.g * 0.22 + broad.r * 0.3 + wear * 0.3 - 0.02);
@@ -433,7 +448,7 @@ export const cityColour = /* glsl */ `
       float low = vL.y - vStreet, foot = low < 4.0 && kind != ${SURFACE.quay} ? 1.0 - smoothstep(0.0, 0.3 + 0.8 * mid.r + 0.5 * streak.g, low - 0.1) : 0.0, hands = low < 3.0 && kind != ${SURFACE.quay} ? wear * (1.0 - smoothstep(1.2, 2.6, low)) * smoothstep(0.45, 0.7, broad.r) : 0.0;
       if (kind == ${SURFACE.quay}) { drips *= 0.6; grime *= 0.4; }
       diffuseColor.rgb *= 1.0 - clamp(drips * 0.5, 0.0, 0.6);
-      diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.085, 0.078, 0.068), clamp(grime * 0.34 + hands * 0.16 + foot * (0.2 + 0.42 * wear), 0.0, 0.75));
+      diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.085, 0.078, 0.068), clamp(grime * 0.34 + hands * 0.16 + foot * (0.2 + 0.42 * wear) * (seed > ${KERB_STONES - 0.5} && ${is('granite')} ? 0.3 : 1.0), 0.0, 0.75));
       // moss creeps up out of the pavement's edge where it is always damp
       diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.05, 0.065, 0.025), foot * wear * smoothstep(0.6, 0.8, broad.b) * 0.6);
     }

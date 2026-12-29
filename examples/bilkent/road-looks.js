@@ -4,6 +4,7 @@
  * @module
  */
 import { stopsAtKerbs } from 'roamwright/geometry/ground/beside-roads.js';
+import { nearestOnWays } from 'roamwright/geometry/towns/way-places.js';
 import { dressKerbs } from 'roamwright/geometry/ground/kerb-side.js';
 import { roadMarks } from 'roamwright/geometry/ground/road-marks.js';
 import { roadHump } from 'roamwright/geometry/ground/road-symbols.js';
@@ -19,7 +20,7 @@ export const ASPHALT = { surface: 'asphalt', rise: -KERB, wear: 0.85, seed: 0, c
 /** How every line and symbol on that asphalt lies and looks: on the road, not on the land, half worn off, the pale asphalt showing through. */
 export const PAINT = { rise: -KERB, under: 0.4, wear: 0.5 };
 /** The yellow of kerb lines and humps, sRGB, as the sun has bleached it on the photographs. */
-export const YELLOW = 0xd2a83e;
+export const YELLOW = 0xf0ca5e;
 
 /** The six-sided pavers of the medians and of the walks along 8. Cadde: the row of `fans` the setts of seed 7 are laid by. */
 export const HEXAGONS = { pattern: 'hexagons', sett: 0.23, joint: 0.007, dark: 0.42, relief: 0.003, spread: 0.2, hues: 0.35, moss: 0.5 };
@@ -41,27 +42,30 @@ const PAVERS = { surface: 'setts', seed: 7, colour: 0xb3aea3, wear: 0.6, group: 
     hexagons: { ...PAVERS, width: 2, edge: STONE },
     slabs: { surface: 'flags', colour: 0xa29c92, seed: 1, wear: 0.55, group: 'paving', width: 1.7, edge: STONE },
   },
-  WHITE_EDGE = { width: 0.17, inset: 0.16, wear: 0.52 },
-  YELLOW_EDGE = { width: 0.2, inset: 0.1, colour: YELLOW, wear: 0.52 },
+  WHITE_EDGE = { width: 0.17, inset: 0.2, wear: 0.4 },
+  YELLOW_EDGE = { width: 0.24, inset: 0.18, colour: YELLOW, wear: 0.24 },
   // along the kerbs where nobody may stop
-  YELLOW_BAND = { width: 0.3, inset: 0.03, colour: 0xdcb94e, wear: 0.42 };
+  YELLOW_BAND = { width: 0.3, inset: 0.12, colour: YELLOW, wear: 0.24 },
+  // grit and dust that the rain leaves at the kerb's foot
+  GUTTER = { width: 0.19, colour: 0xc2b69d, wear: 0.66 };
 
-const DASHES = { width: 0.12, dash: [2.4, 4.2], wear: 0.5 },
+const DASHES = { width: 0.13, dash: [2.4, 4.2], wear: 0.36 },
+  YELLOW_DASHES = { width: 0.15, dash: [2.2, 3.1], colour: YELLOW, wear: 0.2 },
   /** What each kind of road has: `right` and `left` at its kerbs as its line runs, `middle` between its lanes. */
   LOOKS = {
     // the two carriageways west of the campus, and the same farther south, where nobody may stop
     west: { right: { paint: WHITE_EDGE, walk: WALKS.pale }, left: { paint: YELLOW_EDGE }, middle: DASHES },
     southWest: { right: { paint: YELLOW_BAND, walk: WALKS.pale }, left: { paint: YELLOW_EDGE }, middle: DASHES },
     eighth: { right: { paint: WHITE_EDGE, walk: WALKS.hexagons }, left: { paint: YELLOW_EDGE }, middle: DASHES },
-    // 1609. Sokak: a yellow line down the middle; under the pines its northern side has no pavement
-    ridge: { right: { paint: WHITE_EDGE, walk: WALKS.dark }, left: { paint: WHITE_EDGE, walk: WALKS.slabs }, middle: { width: 0.14, colour: YELLOW, wear: 0.45 } }, // prettier-ignore
+    // 1609. Sokak: yellow dashes down the middle; under the pines its northern side has no pavement
+    ridge: { right: { paint: WHITE_EDGE, walk: WALKS.dark }, left: { paint: WHITE_EDGE, walk: WALKS.slabs }, middle: YELLOW_DASHES }, // prettier-ignore
     grove: {
       right: { paint: WHITE_EDGE },
       left: { paint: WHITE_EDGE, walk: WALKS.dark },
-      middle: { width: 0.14, colour: YELLOW, wear: 0.45 },
+      middle: YELLOW_DASHES,
     },
     homes: { right: { paint: WHITE_EDGE, walk: WALKS.slabs }, left: { paint: WHITE_EDGE, walk: WALKS.slabs }, middle: null },
-    inner: { right: { paint: YELLOW_BAND, walk: WALKS.dark }, left: { paint: WHITE_EDGE }, middle: { width: 0.12, dash: [2.2, 3.4], colour: YELLOW, wear: 0.6 } }, // prettier-ignore
+    inner: { right: { paint: YELLOW_BAND, walk: WALKS.dark }, left: { paint: WHITE_EDGE }, middle: YELLOW_DASHES }, // prettier-ignore
     outer: {
       right: { paint: WHITE_EDGE, walk: WALKS.dark },
       left: { paint: WHITE_EDGE },
@@ -86,7 +90,13 @@ export function classOf({ name = '', width, line, isLane }) {
 }
 
 const streets = ROUND_ROADS.filter(road => classOf(road)),
-  lookOf = (road, side) => LOOKS[classOf(road)][side > 0 ? 'right' : 'left'],
+  gritty = Object.fromEntries(
+    Object.entries(LOOKS).map(([name, { right, left }]) => [
+      name,
+      { right: { gutter: GUTTER, ...right }, left: { gutter: GUTTER, ...left } },
+    ]),
+  ),
+  lookOf = (road, side) => gritty[classOf(road)][side > 0 ? 'right' : 'left'],
   walls = HOUSES.map(({ line }) => readMapLine(line)).map(points => ({
     points,
     box: [0, 1].flatMap(axis => [Math.min(...points.map(point => point[axis])), Math.max(...points.map(point => point[axis]))]),
@@ -119,21 +129,7 @@ export const kerbSides = heightAt =>
  * @param {number} x @param {number} z Metres. @param {number} [reach=6] Metres it may be away.
  * @returns {{ x: number, z: number, way: number[], over: number[], half: number, road: object } | null} The place on its middle, `over` the way across it to its right, `half` from there to the kerb, nearly.
  */
-export function roadAt(x, z, reach = 6) {
-  let best = null;
-  for (const road of streets)
-    road.line.slice(1).forEach(([bx, bz], i) => {
-      const [ax, az] = road.line[i],
-        long = Math.hypot(bx - ax, bz - az),
-        [ux, uz] = [(bx - ax) / long, (bz - az) / long],
-        along = Math.max(0, Math.min(long, (x - ax) * ux + (z - az) * uz)),
-        [px, pz] = [ax + ux * along, az + uz * along],
-        away = Math.hypot(x - px, z - pz);
-      if (away < reach && (!best || away < best.away))
-        best = { away, x: px, z: pz, way: [ux, uz], over: [-uz, ux], half: road.width / 2, road };
-    });
-  return best;
-}
+export const roadAt = (x, z, reach = 6) => nearestOnWays(streets, [x, z], reach);
 
 /** Humps, `x,z`: rows of dashes in white and yellow, and tables with yellow stripes. */
 export const HUMPS = { dashes: '61,-385 -7,-300 -18,-300 118,250 107,250', stripes: '113,-292 111,-560 150,-458 -140,20 -128,20' };
@@ -159,6 +155,10 @@ const humps = () =>
  */
 export function paintedOnRoads(isAlone, crossings) {
   return [
+    // two tracks that wheels have worn in every lane
+    ...streets.flatMap(road =>
+      road.width < 5.5 ? [] : openParts(road.line, isAlone(road, 0.3)).map(line => ({ ...ASPHALT, line, width: 6.2, seed: 2, edge: false })),
+    ),
     ...streets.flatMap(road => {
       const { middle } = LOOKS[classOf(road)];
       if (!middle || road.width < 5.5) return [];

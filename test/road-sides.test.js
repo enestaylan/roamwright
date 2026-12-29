@@ -6,6 +6,7 @@ import { besideLine, dressKerbs, stretchesAlike } from '../geometry/ground/kerb-
 import { markSeed, roadMarks } from '../geometry/ground/road-marks.js';
 import { roadSurface } from '../geometry/ground/road-surface.js';
 import { ROAD_PAINT, disabledBay, hatchedCorner, roadArrow, roadHump } from '../geometry/ground/road-symbols.js';
+import { besideWay, nearestOnWays, roomNear } from '../geometry/towns/way-places.js';
 import { leanLine } from '../math/plane/lean-line.js';
 
 const roads = [
@@ -126,4 +127,29 @@ test('a kept bay is blue with its sign, and a lot has arrows in its aisle by tur
   const count = colour => lot.marks.filter(mark => mark.colour === colour).length;
   assert.equal(count(ROAD_PAINT.blue), kept.length);
   assert.ok(count(ROAD_PAINT.yellow) >= 4);
+});
+
+test('a place beside a road lies behind its kerb on its own side, and looks at the road', () => {
+  const ways = [{ line: [[0, 0], [80, 0]], width: 7 }, { line: [[0, 60], [80, 60]], width: 6 }], // prettier-ignore
+    spot = besideWay(ways, [30, 9], { back: 3 });
+  assert.deepEqual([spot.x, spot.z], [30, 6.5]);
+  assert.deepEqual(
+    [-spot.az, spot.ax].map(v => Math.round(v) + 0),
+    [0, -1],
+  );
+  assert.equal(besideWay(ways, [30, -9], { back: 3 }).z, -6.5);
+  assert.equal(besideWay(ways, [30, 30], { reach: 5 }), null);
+  // where the asphalt is broader than the road says, the kerb is looked for
+  const flared = besideWay(ways, [30, 9], { back: 1, isOnRoad: (x, z) => Math.abs(z) < 5 });
+  assert.ok(Math.abs(flared.z - 6) < 0.15);
+  assert.equal(nearestOnWays(ways, [10, 58], 6).road, ways[1]);
+});
+
+test('the nearest room round a place is found, and none where there is none', () => {
+  const [x, z] = roomNear([0, 0], (px, pz) => px > 2, 5);
+  assert.ok(x > 2 && Math.hypot(x, z) <= 2.6);
+  assert.equal(
+    roomNear([0, 0], () => false),
+    null,
+  );
 });

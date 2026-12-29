@@ -120,6 +120,7 @@ export function stretchesAlike(line, kindAt, { closed = false, least = 0 } = {})
  * How a road's kerb looks on one side.
  * @typedef {object} KerbLook
  * @property {{ width?: number, inset?: number, dash?: number[], colour?: number, wear?: number, seed?: number }} [paint] The line along it on the road: `inset` metres from the stone.
+ * @property {{ width?: number, colour?: number, wear?: number }} [gutter] The grit that lies at its foot, `width` metres of it, as a line is told: the more worn, the more of the road shows between.
  * @property {{ width?: number, surface: string, colour?: number, seed?: number, wear?: number, edge?: object, strip?: object }} [walk] The pavement behind it, as an area of `layGround` is told; `strip`, told likewise, runs
  *   along its middle: a row of ribbed tiles for who cannot see.
  */
@@ -156,8 +157,12 @@ export function dressKerbs({ kerbs, roads, lookOf, rise = 0, isOpen = () => true
     const own = isIsland(line);
     if (own && island) islands.push({ ...island, points: leanLine(line, loose) });
     for (const stretch of stretchesAlike(line, lookAt, { closed: true, least })) {
-      const { paint: painted, walk: paved } = stretch.kind;
+      const { paint: painted, walk: paved, gutter } = stretch.kind;
       sides.push({ ...stretch, isIsland: own });
+      if (gutter) {
+        const { width = 0.16, ...look } = gutter;
+        marks.push(...roadMarks([{ ...look, line: leanLine(stretch.line, loose), at: [-(kerb / 2 + width / 2)], width, rise }]));
+      }
       if (painted) {
         const { width = paint, inset: far = inset, ...look } = painted;
         marks.push(...roadMarks([{ ...look, line: leanLine(stretch.line, loose), at: [-(kerb / 2 + far + width / 2)], width, rise }]));

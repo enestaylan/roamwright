@@ -199,18 +199,18 @@ export function onRoads(crossings) {
 /** @returns {object} What the wind has driven along the kerbs, as `strewPaving` takes it, and oil under the cars that are not there. */
 export const strewnByRoads = () => ({
   kerbs: roads
-    .filter(({ line }) => line.some(point => isNear(point, 160)))
+    .filter(({ line }) => line.some(point => isNear(point, 330)))
     .flatMap(({ line, width }) =>
       [-1, 1].map(side => ({
         line: line
-          .filter(point => isNear(point, 200))
+          .filter(point => isNear(point, 360))
           .map(([x, z], i, all) => {
             const [[ax, az], [bx, bz]] = [all[Math.max(0, i - 1)], all[Math.min(all.length - 1, i + 1)]],
               long = Math.hypot(bx - ax, bz - az) || 1,
               off = side * (width / 2 - 0.3);
             return [x - ((bz - az) / long) * off, z + ((bx - ax) / long) * off];
           }),
-        ...{ each: 1.1, reach: 0.55, colours: [0x8a6a34, 0xa8863c, 0x6e5230, 0x7c7a3a] },
+        ...{ each: 1.4, reach: 0.4, colours: [0x8a6a34, 0xa8863c, 0x6e5230, 0x7c7a3a] },
       })),
     )
     .filter(({ line }) => line.length > 1),

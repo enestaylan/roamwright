@@ -78,6 +78,9 @@ const FIRST_FACES = 128;
 const CORNERS = 4;
 const DRIP_FADES = 2.2; // metres under a ledge over which the dirt washed off it fades out
 
+/** The seed of `granite` that is laid as kerbs: single stones with open joints, some chipped, and no soot at their foot. */
+export const KERB_STONES = 250;
+
 /** The share of the sky an open place sees. */
 export const OPEN_SKY = Object.freeze({ gap: 1, rise: -1e3 });
 
