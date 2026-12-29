@@ -7,7 +7,7 @@
 #   make release-push           # its second: the checks, then GitHub
 # Checks the committer, formats (unless `make check` passed on the tree), lowers the counts of
 # scripts/readable-counts.yaml to what is left, bumps package.json and package-lock.json, commits "Release v<version>" and
-# tags it; then runs `make check` (unless it passed on the tree the release was made of) and `make runner-tests`, pushes
+# tags it; then runs `make check` (unless it passed on the tree the release was made of), `make runner-tests` and `make open-pages`, pushes
 # the branch and the tag together, and creates the GitHub release. When a check fails, the commit and the tag are taken
 # back: nothing is pushed that has not passed. A published tag is never moved, and each part says how long it took. The
 # tag's push starts `.github/workflows/publish.yml`, which publishes the release to npm.
@@ -75,7 +75,7 @@ checks() {
     echo "check: passed already on the tree this release was made of"
   else
     part check make --no-print-directory check
-  fi && part "runner tests" make --no-print-directory runner-tests
+  fi && part "runner tests" make --no-print-directory runner-tests && part "public pages" make --no-print-directory open-pages
 }
 release_push() {
   version=$(node -p "require('./package.json').version")
