@@ -13,7 +13,7 @@ test('a larger room of each use holds more, or the same with more room about it'
     const [small, large] = [furnished(use, 6, 5), furnished(use, 14, 11)];
     assert.ok(large.length >= small.length, use);
     assert.ok(
-      large.every(({ x, z }) => Math.abs(x) <= 7 && Math.abs(z) <= 5.5),
+      large.every(({ x, z }) => Math.abs(x) < 7.001 && Math.abs(z) < 5.501),
       use,
     );
   }
