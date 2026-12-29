@@ -72,6 +72,19 @@ const PLACES = [
     ],
   },
   {
+    ...{ slug: 'ab', view: 'ab', at: [-170.55, 113.55] },
+    name: 'AB',
+    native: 'AB Binası',
+    title: 'The AB building at Bilkent University in 3D',
+    description:
+      'Enter AB on Bilkent’s main campus in Ankara. Explore five floors of offices and seminar rooms near the nanotechnology research centres.',
+    text: [
+      'Look for the letters AB on the east side. Three steps lead under the canopy and into a hall that runs across the building.',
+      'Straight ahead, a lift and a stair connect all five floors. The corridors to either side end in daylight. On the first two floors, look for the seminar rooms near the landing.',
+      'The interior is a reconstruction based on photographs of nearby university buildings. The arrangement of rooms is approximate.',
+    ],
+  },
+  {
     ...{ slug: 'nanotam', view: 'nanotam', at: [-169.2, 171.7] },
     name: 'NANOTAM',
     native: 'Nanoteknoloji Araştırma Merkezi',
