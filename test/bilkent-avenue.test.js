@@ -674,6 +674,15 @@ test('the east footway follows both kerb returns and meets the two side drives',
       }
     }
   }
+  // The first parallel bay opens straight onto the running lane, without a second kerb between them.
+  for (let z = -133; z >= -142; z -= 0.2) {
+    let beyond = false;
+    for (let x = -4; x < 5; x += 0.1) {
+      if (!isOnRoad(x, z)) beyond = true;
+      else assert.ok(!beyond, `spur at ${x},${z}`);
+    }
+    assert.ok(beyond);
+  }
   for (const z of [-199, -259]) for (const x of [0, 1, 2, 3, 4]) assert.ok(isOnRoad(x, z) && land.heightAt(x, z) === land.bareAt(x, z));
 });
 
