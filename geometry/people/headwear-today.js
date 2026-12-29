@@ -86,6 +86,20 @@ const RIMS = { half: [0.0245, 0.0195], corner: 2.7, thick: 0.0028, before: 0.015
 // How near a point of the face lies to a rim to be under it, how much room is left between, how far from the middle
 // the nose goes, which they sit on, and the furthest they are put forward, metres.
 const FITS = { near: 0.006, clear: 0.0006, nose: 0.0125, most: 0.012 };
+// The arms of glasses lie on the skull: over the root of the ear, then down behind it, where the ear hides them. Each place by how far outside the
+// skull's side it is, how high over the eye and how far forward (metres); the side is measured before the ear (`at`: up, forward, and how near a point
+// is to count; `plain` where no point is found).
+const ARMS = {
+  at: [0.024, 0.008],
+  near: [0.007, 0.008],
+  plain: 0.071,
+  over: [
+    [0.0024, 0.0185, 0.012],
+    [0.0062, 0.0205, -0.009],
+    [0.0036, 0.013, -0.024],
+  ],
+  end: [0.0005, -0.008, -0.035],
+};
 
 /** Each is given the builder and its kit (carried-today.js), a colour, the place of the eyes, and what is told of it (headwear-of-old.js). */
 export const HEADWEAR = Object.freeze({
@@ -204,19 +218,22 @@ function onRim(s, a, [ex, ey, ez]) {
  *
  * @param {ArrayLike<number>} position The points of the body or of its head, metres.
  * @param {number[]} eyes Where the eye on the side x > 0 is.
- * @returns {number[]} The same place, or one further forward.
+ * @returns {number[]} The same place, or one further forward, and how far from the middle the side of the skull is before the ear, where their arms lie.
  */
 export function clearOfFace(position, [ex, ey, ez]) {
   const { half, thick, low } = RIMS,
     rim = Array.from({ length: 24 }, (_, i) => onRim(1, (i / 24) * TAU, [ex, ey, ez])),
     { near, clear, nose } = FITS;
-  let ahead = 0;
+  let ahead = 0,
+    side = Infinity;
   for (let i = 0; i < position.length; i += 3) {
     const [x, y, z] = [Math.abs(position[i]), position[i + 1], position[i + 2]];
+    // (the innermost: what lies farther out there is hair)
+    if (x > ex && Math.abs(y - ey - ARMS.at[0]) < ARMS.near[0] && Math.abs(z - ARMS.at[1]) < ARMS.near[1]) side = Math.min(side, x);
     if (x < nose || z < ez - 0.03 || Math.abs(x - ex) > half[0] + near || Math.abs(y - ey + low) > half[1] + near) continue;
     for (const [rx, ry, rz] of rim) if (Math.hypot(x - rx, y - ry) < near) ahead = Math.max(ahead, z + thick + clear - rz);
   }
-  return [ex, ey, ez + Math.min(ahead, FITS.most)];
+  return [ex, ey, ez + Math.min(ahead, FITS.most), side < Infinity ? side : ARMS.plain];
 }
 
 function spectacles({ made, low }, colour, eyes = [0.031, 1.66, 0.072], dark) {
@@ -227,10 +244,11 @@ function spectacles({ made, low }, colour, eyes = [0.031, 1.66, 0.072], dark) {
   for (const s of [-1, 1]) {
     if (!low) for (let i = 0; i < around; i++) stick(made, at(s, (i / around) * TAU), at(s, ((i + 1) / around) * TAU), thick, colour);
     const hinge = at(s, s > 0 ? 0.35 : Math.PI - 0.35),
-      ear = [s * 0.079, 1.668, -0.004];
-    stick(made, hinge, [s * 0.069, hinge[1], hinge[2] - 0.012], thick, colour);
-    stick(made, [s * 0.069, hinge[1], hinge[2] - 0.012], ear, thick, colour);
-    if (!low) stick(made, ear, [s * 0.078, 1.645, -0.024], thick, colour);
+      skull = eyes[3] ?? ARMS.plain,
+      lies = ([out, up, on]) => [s * (skull + out), eyes[1] + up, on],
+      corner = [s * Math.max(Math.abs(hinge[0]), skull - 0.004), hinge[1], hinge[2] - 0.012],
+      arm = [hinge, corner, ...(low ? [ARMS.over[1]] : [...ARMS.over, ARMS.end]).map(lies)];
+    for (let i = 1; i < arm.length; i++) stick(made, arm[i - 1], arm[i], thick, colour);
   }
   // (from farther off a rim is a flat band, and a dark lens fills it)
   if (dark || low)

@@ -58,6 +58,23 @@ test('reply observers see workers attached after subscription and can unsubscrib
   assert.deepEqual(replies, [17]);
 });
 
+test('a rested pool keeps as many workers of a preparation as are to stay warm', async t => {
+  const ended = [];
+  const workers = [0, 1, 2].map(index => {
+    const worker = endpoint(t, { ready: () => true, draw: () => index });
+    const { terminate } = worker;
+    worker.terminate = () => (ended.push(index), terminate());
+    return worker;
+  });
+  const pool = createPool({ startWorkers: () => workers, idleMs: 5 });
+  pool.prepareOnce('ready', () => null);
+  pool.keepWarm('ready', 1);
+  assert.deepEqual(await Promise.all([1, 2].map(() => pool.run('draw', null, [], 'ready', 9))), [0, 1]);
+  await new Promise(done => setTimeout(done, 60));
+  assert.deepEqual(ended.toSorted(), [1, 2]);
+  assert.equal(await pool.run('draw', null, [], 'ready'), 0);
+});
+
 test('prepareOnce shares its first input across requests and skips it without workers', async t => {
   const installs = [];
   const worker = endpoint(t, { configure: input => installs.push(input), tile: input => input });

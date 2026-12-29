@@ -29,7 +29,8 @@ const GROWS = [
     [17, 1],
   ],
   CHILD = [11, 17], // the years over which a child's face becomes a grown one's
-  UNDER = { combed: 0.08, feathered: 0.6 }, // how light the skin is under the thickest of hair combed to one surface, and of hair with a feathered line
+  UNDER = { combed: 0.08, feathered: [0.6, 0.95] }, // how light the skin is under the thickest of hair combed to one surface, and of dark and of fair hair with a feathered line,
+  FAIR = [0.05, 0.3], //   between which lightnesses hair passes from dark to fair (linear)
   NONE = ['bald', 'none', 'shaved'],
   COLOURS = ['colour', 'browColour', 'beardColour', 'moustacheColour', 'lashColour', 'cord'];
 
@@ -65,7 +66,11 @@ const inkedFace = (face, hair) => ({
   hair: hair.colour,
   roots: rootsOf(hair),
   // (between grey locks one sees more grey ones)
-  ...(cutOf(hair)?.feathered && { hair: fromAfar(hair.colour, hair.grey), fineRoots: true, underHair: UNDER.feathered }),
+  ...(cutOf(hair)?.feathered && {
+    hair: fromAfar(hair.colour, hair.grey),
+    fineRoots: true,
+    underHair: lerp(...UNDER.feathered, sstep(...FAIR, fromAfar(hair.colour, hair.grey)[1])),
+  }),
   ...(hair.quiff && { underHair: UNDER.combed }),
   brows: browsOf(hair),
   browColour: hair.browColour ?? hair.colour,

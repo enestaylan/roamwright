@@ -19,7 +19,7 @@ test('every cut anyone wears today is there', () => {
 test('four people wear a look, each with a face and a cut of hair of their own, on one neck', () => {
   for (const look of TODAY_LOOKS) {
     const persons = personsOf(look, SEED),
-      faces = persons.map(one => personOf({ ...look, ...one }, one.faceSeed).traits),
+      faces = persons.map(one => personOf({ ...look, ...one, profile: true }, one.faceSeed).traits),
       told = `${look.name}: ${persons.map(({ hairStyle }) => hairStyle).join(', ')}`;
     assert.equal(persons.length, 4);
     assert.equal(new Set(persons.map(({ faceSeed }) => faceSeed)).size, 4);

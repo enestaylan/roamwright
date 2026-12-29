@@ -71,6 +71,8 @@ const guest = createPerson({ wears: [{ cut: 'jeans', colour: 0x2f3d55 }, shirt] 
 
 `curved` gives it round tails, `lined` draws its inner side so far above the hem, `ironed` leaves it only the long soft folds a body makes, `cuffs` buttons its cuffs, `pocket` sews one on its breast, `open` says how far it is undone, and `collar` how its collar lies (`addFoldedCollar`). Trousers with `taut` near 1 hang straight to the hem, and `heel` leads them out over the heel of a shoe.
 
+A folded collar goes round the one under it: a jacket's lies over a shirt's points and lets none of them through, whatever the body (`roundLaid`, `geometry/people/lies-over.js`).
+
 A watch, a bracelet and rings are `armBands` and `fingerRings` in the look (`geometry/people/worn-bands.js`).
 
 ## A pendant on a chain

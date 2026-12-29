@@ -64,6 +64,7 @@ export function createPool({
   const slots = [];
   const pageLoaders = new Map();
   const preparations = new Map();
+  const warm = new Map(); // by preparation: how many of the workers that hold it stay when the pool rests
   const elastic = typeof createWorker === 'function';
   let capacity = Number.isFinite(maxWorkers) ? Math.max(1, Math.floor(maxWorkers)) : 1;
   let broken = !elastic && typeof startWorkers !== 'function',
@@ -86,6 +87,27 @@ export function createPool({
   function rest() {
     slots.forEach(end);
     slots.length = 0;
+  }
+  // After a while without work: all go but those that are to stay warm.
+  function goIdle() {
+    const stay = new Set();
+    for (const [name, count] of warm)
+      slots
+        .filter(slot => slot.holds.has(name) && !slot.worn)
+        .slice(0, count)
+        .forEach(slot => stay.add(slot));
+    for (const slot of slots) if (!stay.has(slot)) end(slot);
+    slots.splice(0, slots.length, ...stay);
+  }
+  /**
+   * Keep some workers when the pool lets the others go for want of work: those that hold a preparation, so that a job which needs it and whose first run on
+   * a worker costs far more than any later one is never the first.
+   *
+   * @param {string} name The preparation, as `run` takes it for its `needs`.
+   * @param {number} count How many of them stay.
+   */
+  function keepWarm(name, count) {
+    warm.set(name, count);
   }
   // Lets a worn worker go once it has nothing left to do. A fixed pool keeps its workers: nothing could start another.
   function endWorn(slot) {
@@ -206,7 +228,7 @@ export function createPool({
   }
   function restWhenIdle() {
     clearTimeout(idle);
-    if (slots.length && !held && slots.every(slot => !slot.tasks.length)) idle = setTimeout(rest, idleDelay);
+    if (slots.length && !held && slots.every(slot => !slot.tasks.length)) idle = setTimeout(goIdle, idleDelay);
   }
   /** Change how long idle workers stay alive before terminating, rescheduling any active idle wait. */
   function setIdleMs(ms) {
@@ -394,6 +416,7 @@ export function createPool({
   return {
     doOnPage,
     keepAwake,
+    keepWarm,
     observeReplies,
     pooled,
     poolSize,

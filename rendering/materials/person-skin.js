@@ -39,6 +39,8 @@ const LOOK = {
   pore: { dark: 0.24, fade: [0.3, 0.95] }, // how much darker a pore is, and the pixel (millimetres) from which the grain fades and is gone
   // small things by the millimetre: spots and freckles (the cell each may lie in, how many cells have one), moles, and the fine red veins of the cheeks and nose
   spot: { cell: 8.5, share: 0.1, dark: [0.04, 0.1, 0.11] },
+  // and of the freckled: how many cells have one at the most, where most lie, and how far about it (millimetres of the face)
+  freckles: { share: 0.85, at: [20, -26], about: [40, 26] },
   mole: { cell: 27, share: 0.025, dark: [0.34, 0.45, 0.5] },
   vein: { wide: 31, dark: [0.03, 0.1, 0.08] },
   fuzz: 0.075, // the down of a cheek, pale against the light
@@ -80,6 +82,19 @@ const LOOK = {
   bounded: [0.4, 0.27], // the brightness from which skin close to a strong lamp is held back, and how much more it can take on
 };
 const vec = v => `vec3(${v.map(literal).join(', ')})`;
+
+// How many cells of the skin have a spot at a place of it: few, or of a crowd's freckled people many over the nose and the cheeks, by the sixteen kinds of skin there are.
+const spotted = freckled => `
+float spotted(vec2 at, float marks, float hand) {
+  float few = ${literal(LOOK.spot.share)};
+  ${
+    freckled
+      ? `vec2 off = (at - vec2(${LOOK.freckles.at.map(literal).join(', ')})) / vec2(${LOOK.freckles.about.map(literal).join(', ')});
+  few = mix(few, ${literal(LOOK.freckles.share)}, step(marks + 0.5, ${literal(16 * freckled)}) * (hand > 0.5 ? 0.4 : exp(-dot(off, off))));`
+      : ''
+  }
+  return few;
+}`;
 
 const DECLARATIONS = `/* glsl */
 #define LIT_FROM ${literal(LOOK.from)}
@@ -157,7 +172,7 @@ const COLOUR = `/* glsl */
           diffuseColor.rgb *= 1.0 + 2.1 * drift * ${vec(LOOK.drift.tint)};
           float bare = (1.0 - lip) * (1.0 - root) * (1.0 - palm) * smoothstep(-110.0, -103.0, at.y), // (under the chin the coordinate is drawn out)
              pale = smoothstep(0.03, 0.2, diffuseColor.g);
-          diffuseColor.rgb *= 1.0 - skinMark(own, ${literal(LOOK.spot.cell)}, ${literal(LOOK.spot.share)}, vec2(0.45, 1.3), marks, pixel) * bare * pale * ${vec(LOOK.spot.dark)};
+          diffuseColor.rgb *= 1.0 - skinMark(own, ${literal(LOOK.spot.cell)}, spotted(at, marks, hand), vec2(0.45, 1.3), marks, pixel) * bare * pale * ${vec(LOOK.spot.dark)};
           diffuseColor.rgb *= 1.0 - skinMark(own + 5.0, ${literal(LOOK.mole.cell)}, ${literal(LOOK.mole.share)}, vec2(0.5, 1.25), marks, pixel) * bare * ${vec(LOOK.mole.dark)};
           // fine red veins where the weather reaches the skin: beside the nose and over the cheeks
           float ridge = 1.0 - abs(textureGrad(uSkinGrain, own / ${literal(LOOK.vein.wide)}, ax / ${literal(LOOK.vein.wide)}, ay / ${literal(LOOK.vein.wide)}).a - 0.5) * 22.0;
@@ -362,15 +377,16 @@ const CLOSED = `/* glsl */
  * The stages of a near person's flesh.
  * @param {object} [options]
  * @param {{ declarations: string, color: string }} options.wear What dirties and bloodies the surface (garment-material.js's figureWear).
+ * @param {number} [options.freckled] How many people have freckles over the nose and the cheeks, as a share; none.
  * @returns {{ vertexDeclarations: string, vertexAssign: string, declarations: string, color: string, normal: string, roughness: string, lights: string, closed: string, uniforms: object }}
  *   `color` follows the vertex colour, `normal` the surface's normal, `roughness` the material's own; `lights` follows
  *   the physical lighting's declarations and `closed` the lights.
  */
-function personSkin({ wear }) {
+function personSkin({ wear, freckled = 0 }) {
   return {
     vertexDeclarations: '\nattribute vec4 aFace; attribute float aTag; varying vec4 vFace; varying float vFlesh;',
     vertexAssign: ` vFace = aFace; vFlesh = aTag; ${COLOUR_KEPT}`,
-    declarations: `${wear.declarations}\n${DECLARATIONS}`,
+    declarations: `${wear.declarations}\n${DECLARATIONS}${spotted(freckled)}`,
     color: `${COLOUR}\n${keptClean(wear.color, 0.55)}`,
     normal: NORMAL,
     roughness: 'roughnessFactor = clamp(gRough + gWearRough, 0.04, 0.95);',

@@ -9,6 +9,7 @@
 import { TAU, clamp, lerp, sstep } from '../../math/numbers/scalar.js';
 import { mulberry32 } from '../../math/numbers/random.js';
 import { MEASURES, measuredAs, measuresFor, toMeasure } from './face-measures.js';
+import { bloodOf, everydayFace } from './face-kinds.js';
 import { toProfile } from './face-profile.js';
 import { HEAD_PRESETS } from './head-presets.js';
 import { NEUTRAL } from './head-traits.js';
@@ -143,6 +144,7 @@ const PLAIN = {
   // and those of the lids, the skull and the cheeks' bones
   SET = { boneY: 0.7, angleY: 0.8, rootDeep: 0.7, flare: 0.6, lidPeak: 0.42, lidLow: 0.55, canthus: 0.25 },
   PROFILED = 0x71c3a9, // a profile's own run of chances
+  KINDS = 0x3d20c7, // and the kinds of eyes, brows and mouth it is of
   FURTHEST = 1.8, // and how many deviations of it anyone lies off the middle
   DEVIATIONS = Math.sqrt(6), // two chances added: how many deviations the furthest of them lies off the middle
   // What a face at rest has besides its bones, for women, men and children: how much soft flesh is on it (young, then old), whether its
@@ -456,6 +458,11 @@ function personOf(look, seed) {
         : {}),
       ...(look.wound && !look.healed ? { scars: [look.wound.slice(0, 5)], raw: true } : {}), // from x, y to x, y, and how wide, as the plain head has it
     };
+  if (look.profile) {
+    const own = mulberry32(seed ^ KINDS);
+    everydayFace(face, MEASURED[kind], own);
+    face.warmth = bloodOf(skin, own);
+  }
   const whole = { ...withOwn(face, look.person), skin };
   if (look.measures) measuredAs(whole.traits, look.measures);
   return whole;

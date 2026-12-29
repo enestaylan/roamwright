@@ -16,7 +16,7 @@
  * @module
  */
 
-import { TODAY_JOBS } from '../../geometry/people/crowd-today-jobs.js';
+import { TODAY_JOBS, readyForPeople } from '../../geometry/people/crowd-today-jobs.js';
 import { todaysCrowd } from '../../geometry/people/crowd-today.js';
 import { createBodyOrders } from '../../runtime/workers/figure-orders.js';
 import { createCrowdSystem } from '../people/crowd-system.js';
@@ -62,7 +62,8 @@ export async function paintStreetPeople(pool) {
  */
 export function createStreetPeople({ uniforms, pool, looks, characters, city, persons, kinds, nearHeads = {}, ...rest }) {
   const { fars, ...options } = todaysCrowd({ looks, characters, city, persons, kinds }),
-    { orderCrowdLook } = createBodyOrders(pool, { lookJob: TODAY_JOBS.look }),
+    needs = pool.pooled() ? readyForPeople(pool) : null,
+    { orderCrowdLook } = createBodyOrders(pool, { lookJob: TODAY_JOBS.look, needs }),
     crowd = createCrowdSystem({
       ...options,
       kinds,
@@ -74,7 +75,7 @@ export function createStreetPeople({ uniforms, pool, looks, characters, city, pe
       createFarMaterial: () => createStreetPeopleMaterial(uniforms, { far: true }),
       nearHeads: nearHeads && {
         createMaterials: streetHeadMaterials(uniforms),
-        order: (look, seed) => pool.run(TODAY_JOBS.head, { look, seed }),
+        order: (look, seed) => pool.run(TODAY_JOBS.head, { look, seed }, [], needs),
         ...nearHeads,
         prepare: async root => {
           await personTexturesPainted();

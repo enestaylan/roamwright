@@ -9,10 +9,16 @@ const KINDS = { men: {}, women: { fem: true }, children: { child: true } },
   profileOf = (look, seed) =>
     takenOf(personOf({ person: {}, profile: true, ...look }, seed).traits, { ...PROFILE, noseOut: MEASURES.noseOut });
 
-test('the middle head of each kind has the measures it is given', () => {
-  for (const kind of Object.keys(KINDS))
-    for (const [name, taken] of Object.entries(takenOf(toProfile({}, kind), PROFILE)))
-      assert.ok(Math.abs(taken - PROFILE[name][kind][0]) < 0.8, `${kind}: ${name} is ${taken.toFixed(1)}`);
+test('the middle head of each kind has the measures it is given, with the root of its nose close under the brow', () => {
+  for (const kind of Object.keys(KINDS)) {
+    const { root, ...taken } = takenOf(toProfile({}, kind), PROFILE);
+    for (const [name, by] of Object.entries(taken))
+      assert.ok(Math.abs(by - PROFILE[name][kind][0]) < 0.8, `${kind}: ${name} is ${by.toFixed(1)}`);
+    assert.ok(
+      taken.brow - root > 0.8 && taken.brow - root < 4.4,
+      `${kind}: the root lies ${(taken.brow - root).toFixed(1)} behind the brow`,
+    );
+  }
 });
 
 test('every profile runs as a living one does, and no two are one', () => {

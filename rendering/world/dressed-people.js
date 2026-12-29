@@ -16,7 +16,7 @@
  * @module
  */
 import * as THREE from 'three';
-import { TODAY_JOBS } from '../../geometry/people/crowd-today-jobs.js';
+import { TODAY_JOBS, readyForPeople } from '../../geometry/people/crowd-today-jobs.js';
 import { todaysCrowd } from '../../geometry/people/crowd-today.js';
 import { createBodyOrders } from '../../runtime/workers/figure-orders.js';
 import { drawClothes } from '../materials/clothes-surface.js';
@@ -27,6 +27,7 @@ import { createCrowdSystem } from '../people/crowd-system.js';
 import { creaseTile } from '../materials/sewn-clothes.js';
 
 const HAIR_GLOSS = 1, // clean and dry (person-strands.js)
+  FRECKLED = 0.2, // how many have freckles, where their skin is pale enough to show them (person-skin.js)
   STAND_IN = { skin: 0xc09070, hair: 0x2a1c14 };
 
 // Whether rows are those of a wardrobe of today, which say where and when each is met.
@@ -45,7 +46,7 @@ function headMaterials() {
   const { surfaceMaterial } = createSurfaceMaterialFactory(),
     make = own => surfaceMaterial({ kind: 'tri', vc: true, relief: false, skin: true, tex: null, folds: [null, null], ...own });
   return {
-    flesh: make({ person: 'flesh', side: THREE.FrontSide }),
+    flesh: make({ person: 'flesh', freckled: FRECKLED, side: THREE.FrontSide }),
     hair: make({ person: 'strands', side: THREE.DoubleSide, gloss: HAIR_GLOSS }),
   };
 }
@@ -69,11 +70,12 @@ export function dressedPeople({ looks, city, skins, hair, persons, cuts = ofToda
   return Object.assign(createCrowds, { looks: told, sendAhead });
   function sendAhead(workers, kinds) {
     const table = todaysCrowd({ looks, city, persons, cuts, kinds }).looks;
-    createBodyOrders(workers, { lookJob: TODAY_JOBS.look }).orderAhead(...walkerAsked(table, kinds));
+    createBodyOrders(workers, { lookJob: TODAY_JOBS.look, needs: readyForPeople(workers) }).orderAhead(...walkerAsked(table, kinds));
   }
   function createCrowds({ workers = null, kinds, ...options }) {
     const { fars, pickSkinHair, ...dressed } = todaysCrowd({ looks, city, persons, cuts, kinds }),
-      pooled = !!workers?.pooled();
+      pooled = !!workers?.pooled(),
+      needs = pooled ? readyForPeople(workers) : null;
     if (pooled) {
       paintPersonTexturesBy(what => workers.run(TODAY_JOBS.skin, what));
       workers.run(TODAY_JOBS.creases).then(creaseTile, () => {}); // the page paints what no worker could
@@ -92,13 +94,13 @@ export function dressedPeople({ looks, city, skins, hair, persons, cuts = ofToda
             : pickSkinHair,
         kinds,
         ...(pooled && {
-          orderCrowdLook: createBodyOrders(workers, { lookJob: TODAY_JOBS.look }).orderCrowdLook,
+          orderCrowdLook: createBodyOrders(workers, { lookJob: TODAY_JOBS.look, needs }).orderCrowdLook,
           looksAtOnce: () => workers.poolSize() + 1,
         }),
         nearHeads: pooled &&
           nearHeads && {
             createMaterials: headMaterials,
-            order: (look, seed) => workers.run(TODAY_JOBS.head, { look, seed }),
+            order: (look, seed) => workers.run(TODAY_JOBS.head, { look, seed }, [], needs),
             prepare: () => personTexturesPainted(),
             ...nearHeads,
           },
