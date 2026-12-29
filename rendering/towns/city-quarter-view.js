@@ -45,6 +45,19 @@ const OPENING = 1 / 30; // seconds of a frame that it may take until the first v
 const SLOWEST = 1 / 60; // seconds: `update` begins no further house once it has taken its share of a frame
 
 /**
+ * The glass of a quarter's houses near by, in two: a program that knows of shops alone, and one that knows of every other room.
+ *
+ * @param {ReturnType<typeof import('./city-glass.js').cityGlassUniforms>} glassUniforms What its windows share.
+ * @returns {{ windows: import('three').Material, shops: import('three').Material }} As `createCityQuarterView` takes them.
+ */
+export function quarterGlass(glassUniforms) {
+  return {
+    windows: createCityGlass(glassUniforms, { rooms: Object.keys(WINDOWS) }),
+    shops: createCityGlass(glassUniforms, { rooms: ['shop'] }),
+  };
+}
+
+/**
  * Builds the view of a quarter. Its streets and every house's plainest form are made at once; the rest comes with `update`.
  *
  * @param {object} options
@@ -54,6 +67,10 @@ const SLOWEST = 1 / 60; // seconds: `update` begins no further house once it has
  * @param {ReturnType<typeof import('../../geometry/towns/city-quarter.js').planQuarter>} options.quarter The quarter.
  * @param {ReturnType<typeof import('./city-material.js').cityUniforms>} options.uniforms What its surfaces share.
  * @param {ReturnType<typeof import('./city-glass.js').cityGlassUniforms>} options.glassUniforms What its windows share.
+ * @param {import('three').Material} [options.walls] What all that is not glass is drawn with, `createCityMaterial(uniforms)`, where it was made before the houses
+ *   (`drawAhead`); the view lets go of it. `windows` and `shops` the same for the glass, `quarterGlass(glassUniforms)`.
+ * @param {import('three').Material} [options.windows]
+ * @param {import('three').Material} [options.shops]
  * @param {object[]} [options.beyond=[]] Houses always drawn in their plainest form, as a skyline round the quarter.
  * @param {(spec: object, level: number) => object | Promise<object>} [options.makeHouse] Makes a house's faces; `buildHouse` on the page if not
  *   given. One that asks a worker answers with a promise (`orderCityHouses`).
@@ -73,6 +90,9 @@ export function createCityQuarterView({
   quarter,
   uniforms,
   glassUniforms,
+  walls = createCityMaterial(uniforms),
+  windows = quarterGlass(glassUniforms).windows,
+  shops = quarterGlass(glassUniforms).shops,
   beyond = [],
   makeHouse = (spec, level) => buildHouse(spec, { level }),
   plain: madePlain = [],
@@ -80,10 +100,10 @@ export function createCityQuarterView({
   now = () => performance.now() / 1000,
 }) {
   const far = { ...CITY_REACH, ...reach },
-    solid = createCityMaterial(uniforms),
+    solid = walls,
     laid = createCityMaterial(uniforms, { over: true }),
-    panes = createCityGlass(glassUniforms, { rooms: Object.keys(WINDOWS) }),
-    shopPanes = createCityGlass(glassUniforms, { rooms: ['shop'] }),
+    panes = windows,
+    shopPanes = shops,
     flatPanes = createCityGlass(glassUniforms, { over: true }),
     batchOf = (material, casts) => {
       const batch = new Batch(material, 0, 0, undefined, true);

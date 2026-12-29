@@ -51,6 +51,8 @@ A visitor chooses between Automatic, which is the default, and four levels. They
 
 **Automatic** follows the device: it opens on what is guessed for it, or on what held on the last visit, and moves by the frames. **A level chosen by hand** is kept in the browser, stands still however slow it is, and is there on the next visit; choosing Automatic again takes the kept choice away. Where the browser keeps nothing a choice holds for the page. The settings name both: `Automatic (Medium)`, and in one line what is reduced now.
 
+**An address may name the level:** `?quality=low`, `medium`, `high`, `ultra` or `auto`, in every world. It goes before everything else: the level chosen before, what suits the device, and a `level` the world holds by itself. It is not kept, it stays in the address from place to place (`withAskedQuality`), and a choice in the settings takes it out. Only a page whose card or memory was lost opens lower for that once.
+
 **A level that needs other programs waits for them.** Whether the picture goes through passes and whether the sun throws shadows decide which program each material is drawn by, so the last steps down to Low ask for a second one of every material. Drawn at once, the next frame waits for them all: a town's stood still for one second on a free computer and for twelve on a busy one. The world goes on at the level it has while they link and changes when they are there (`createLevelPrograms`, `rendering/loading/level-programs.js`; with parts of your own, the `link` of `createWorldQuality` or `createLevelFit`). A change that is not ready after ten seconds, or that fails, is given up: the picture stays at the level it has, the console says so, and Automatic tries no other for a minute (`createLevelChange`, `rendering/picture/level-change.js`). A choice made by hand is kept all the same, and the next visit opens on it.
 
 Everything below is about Automatic, but for [Ultra](#ultra-the-level-that-holds-nothing-back), which only a hand can choose.
@@ -254,7 +256,7 @@ Low, Medium and High weigh the picture against the frame. Ultra does not: whatev
 | the visitor, in Settings                                 | it is kept with no end date, like every choice                                                       |
 | Automatic, and the ladder from Low to High               | their highest is High                                                                                |
 | the guess for a device, a fit kept from an earlier visit | `createQualityStore` gives no such level back, whatever was stored                                   |
-| `?q=` in an address                                      | not taken                                                                                            |
+| `?quality=ultra` in an address                           | taken, before everything else, and not kept                                                          |
 | the page, while Ultra is on                              | it lowers nothing: no step down, no smaller picture                                                  |
 | a page whose card or memory was lost on Ultra            | it opens on High that once, or it would be lost again; the choice stays, and the next visit is Ultra |
 

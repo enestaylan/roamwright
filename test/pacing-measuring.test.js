@@ -72,10 +72,9 @@ test('device helpers choose ground order, presets, store defaults, and post pipe
   host.localStorage.setItem('world:quality-fit', 'low');
   const deskStore = createQualityStore('world', { device: desktop, storage: host });
   assert.equal(deskStore.keptFit(), 'low');
-  const phoneStore = createQualityStore('world', { device: phone, query: new URLSearchParams('q=high'), storage: host });
+  const phoneStore = createQualityStore('world', { device: phone, storage: { ...host, location: { search: '?quality=high' } } });
   assert.equal(phoneStore.keptFit(), 'medium');
-  assert.equal(phoneStore.keptOnce(true), 'high');
-  assert.equal(phoneStore.keptOnce(), null);
+  assert.equal(phoneStore.keptChoice(), 'high');
 
   assert.deepEqual(choosePostPipeline({ preset: base.low, canvasSmooth: true, pixelRatio: 2 }), {
     enabled: false,

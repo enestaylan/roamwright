@@ -24,7 +24,7 @@ export { movedWalker, pacer, stander, STANDER_SIZE } from './crowd-stander.js';
 export { THING_GRIPS, THING, THING_SIZES, holdsOf } from './held-things.js';
 export { figureBody, habitsClear, armsOut, crowdBody } from './habits-clear.js';
 export { tapsAt } from './crowd-today-poses.js';
-export { crowdFace, crowdFaceAt } from './crowd-face.js';
+export { blinkNow, blinkOf, crowdFace, crowdFaceAt } from './crowd-face.js';
 export { createCrowdAlarms } from './crowd-alarms.js';
 export { holdAt, crowdHold } from './crowd-hold.js';
 export { streetCrowd } from './street-crowd.js';
