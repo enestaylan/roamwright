@@ -4387,18 +4387,19 @@ embankment(into, { line: [[-60, 0], [-50, 1], [-40, 0], [-30, 0]] });
 
 ## A queue, or people at a stall
 
-`waitingLine` of `geometry/towns/who-waits.js`. Who stands waiting in a street: a queue along a line, where some talk to the next and some look at their phones; the one who sells at a cart and those who buy. Places for `fillCityStreets` (`seats` of its walkers). Worker-safe.
+`atCart` of `geometry/towns/who-waits.js`. Who stands waiting in a street: a queue along a line, where some talk to the next and some look at their phones; the one who sells at a cart and those who buy. Places for `fillCityStreets` (`seats` of its walkers). Worker-safe.
 
 ```js
 import { atCart, waitingLine } from 'roamwright/geometry/towns/who-waits.js';
 
 const staying = [
   ...waitingLine([[0, 0], [0, 12], [2, 12], [2, 0]]), // before a ticket booth at 0, 0, once round
+  ...waitingLine([[20, 0], [20, 3], [24, 7]], { count: 9, pairs: 0.4, wander: 0.5, thins: 0.6 }), // at a kiosk nobody has put ropes before
   ...atCart({ x: 8, z: 3, yaw: 0.4 }),
 ];
 ```
 
-**Gives back:** `x`, `z`, `yaw`, `role`. **Shown by:** [times-square/crowd.js](../../examples/times-square/crowd.js).
+**Gives back:** The seller first. **Shown by:** [times-square/crowd.js](../../examples/times-square/crowd.js).
 
 ## A quiver with arrows in it, leaning on a rock, on a peg or on a back
 
@@ -8531,6 +8532,20 @@ const clock = createDailyClock({ getFrame: () => frame, getHour: () => hour });
 
 **Gives back:** `hourNow()`, `clockTurned()`, `isOut(...)` and `shareOut(...)`, who or how many are out at that hour, and `hoursApart(a, b)`.
 
+## People who queue
+
+`waitingLine` of `geometry/people/waiting-line.js`. People who queue along a line: some talk to the next, some look at their phones; between ropes evenly apart, and before a kiosk nobody has put ropes before loose, some two by two, with an end that frays out. Places for who draws people; the head is served first. Worker-safe.
+
+```js
+import { waitingLine } from 'roamwright/geometry/people/waiting-line.js';
+
+const roped = waitingLine([[0, 0], [0, 12], [2, 12], [2, 0]]), // once round before a ticket booth
+  kiosk = waitingLine([[20, 0], [20, 3], [24, 7]], { count: 9, pairs: 0.4, wander: 0.5, thins: 0.6 }),
+  desk = waitingLine([[30, 0], [30, 9]], { count: 5, apart: 1.5, talking: 0, phoning: 0.8, wander: 0.1 }); // each at a distance, at a bank
+```
+
+**Gives back:** The first first. Of a queue that thins the last are only there when the day is full (`home`).
+
 ## People who read, write, eat, lie on the grass, sit cross-legged, lean at a wall
 
 `restPose` of `motion/people/pastimes.js`. What people do who stay in a place for a while: how the body rests (cross-legged on a lawn, on the back, on the front over a book, leaning at a wall, beside the seat and the ground of body-poses.js) and what the hands are at meanwhile (reading, writing, typing, eating, talking, listening). The two are told apart, so whoever sits, lies or leans can read; what they read is drawn where the pose has it (`thingOf`). How one sits down there and gets up again is in settling-down.js. The arms are brought to their places once for a body (arm-to-place.js); a frame only sets them.
@@ -8658,7 +8673,7 @@ placesAlong([[0, 0], [0, 8]], 1.6).length; // 6: both ends and what lies between
 placesAlong([[0, 0], [3, 0], [3, 3]], i => 1 + i * 0.1)[1]; // { x: 1, z: 0, yaw: ... }: the way back along the line
 ```
 
-**Gives back:** Each place, and the way to look, radians from +z towards +x, for whoever faces the line's beginning. **Shown by:** [times-square/crowd.js](../../examples/times-square/crowd.js).
+**Gives back:** Each place, and the way to look, radians from +z towards +x, for whoever faces the line's beginning. **Shown by:** [istanbul-1580/town.js](../../examples/istanbul-1580/town.js), [times-square/crowd.js](../../examples/times-square/crowd.js).
 
 ## Quality for phone and desk that fits itself to the device
 
@@ -11164,6 +11179,27 @@ const into = new GeometryBuilder(),
   { places } = cubicles(into, { across: 4, ajar: 0.5 });
 for (const place of places) closet(into, { at: place.at });
 basinRow(into, { basins: 1, stand: 'column', mirror: 0 }); // one alone, on its foot
+```
+
+## Washing, a solar water heater, a table under a cloth and pots of plants on a flat roof
+
+`washingLine` of `geometry/towns/roof-life.js`. What people keep on a flat roof they live under: a line of washing between two posts, the sun's own boiler with its tank and panels, a table with chairs under a cloth, pots of plants, and the patches where its covering was mended. Each stands round the origin of a frame on the roof; `buildRoofThing` (city-roof-things.js) takes them by name, and a style's `onRoof` says how often a house has each. Worker-safe.
+
+```js
+import { CityFaces } from 'roamwright/geometry/builder/city-surface.js';
+import { buildHouse } from 'roamwright/geometry/towns/city-building.js';
+import { LEVEL } from 'roamwright/geometry/towns/city-window.js';
+import { washingLine } from 'roamwright/geometry/towns/roof-life.js';
+
+const footprint = [[0, 0], [14, 0], [14, -16], [0, -16]],
+  lived = { like: 'slab', onRoof: [['washing', 2], ['sunBoiler', 1], ['seats', 1], ['pots', 1]] },
+  bare = { like: 'slab' };
+const [full, empty] = [lived, bare].map(style => buildHouse({ footprint, height: 15, seed: 3, age: 50, style }));
+console.log(full.walls.position.length > empty.walls.position.length); // true
+
+// or one by itself, in a yard
+const walls = new CityFaces().place({ x: 0, y: 0, z: 5, ax: 1, az: 0, nx: 0, nz: 1 });
+washingLine({ walls, dress: { seed: 1 }, level: LEVEL.near }, 0.6);
 ```
 
 ## Water in turmoil over one spot of a pond or a mere: something sinks, drowns or rises there

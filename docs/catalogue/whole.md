@@ -1225,6 +1225,20 @@ scene.add(beds.mesh);
 
 **Gives back:** `count` plants. **Ends:** `dispose()`. **Shown by:** [bilkent/world.js](../../examples/bilkent/world.js).
 
+## Gulls, pigeons or crows that stand on the roofs of a town
+
+`perchesOnRoofs` of `geometry/towns/roof-perches.js`. Where birds stand on the roofs of a town: along the edge of a flat one, on the ridge and the chimneys of a pitched one, as places for the `perches` of `createBirdFlock` (rendering/animals/bird-flock.js). Worker-safe.
+
+```js
+import { perchesOnRoofs } from 'roamwright/geometry/towns/roof-perches.js';
+
+const house = { footprint: [[0, 0], [12, 0], [12, -14], [0, -14]], height: 13, seed: 7, style: { like: 'apartment', roof: 'hip' } },
+  places = perchesOnRoofs([house], { often: 1, together: 4 });
+console.log(places.length, places.every(({ y }) => y > 13)); // 4 true: on the ridge
+```
+
+**Gives back:** Metres in the world, and the way each looks, radians from +z towards +x: most out over the street. **Shown by:** [istanbul-today/birds.js](../../examples/istanbul-today/birds.js).
+
 ## How high a creature of my own stands in a film, how far it is seen and how fast it goes
 
 `statureOf` of `motion/bodies/cast-kinds.js`. What a cast has to know of a kind of creature to place it, move it and draw it: how high it stands, from how far it is seen, what shade it throws, how fast it goes. All of it is words of the kind's one row, beside those its body is made from, so a creature told once stands in a film, is seen, shaded and paced there with nothing said again. Its body and its motions are fetched when one of it is first wanted (rendering/animals/cast-creatures.js).

@@ -449,7 +449,7 @@ What a whole is put together from: a hand, a garment, a wall, a floor, a wheel. 
 - [a puddle, or something spilt on the ground](part.md#a-puddle-or-something-spilt-on-the-ground): `puddle`
 - [a punt or a flat boat drawn up on a bank, or afloat on still water](part.md#a-punt-or-a-flat-boat-drawn-up-on-a-bank-or-afloat-on-still-water): `flatBoat`
 - [a quay, a stone jetty with bollards, a river bank with a walk on piles, a town's stone bridge, a bridge on piers over a moat](part.md#a-quay-a-stone-jetty-with-bollards-a-river-bank-with-a-walk-on-piles-a-towns-stone-bridge-a-bridge-on-piers-over-a-moat): `quayFront`
-- [a queue, or people at a stall](part.md#a-queue-or-people-at-a-stall): `waitingLine`
+- [a queue, or people at a stall](part.md#a-queue-or-people-at-a-stall): `atCart`
 - [a quiver with arrows in it, leaning on a rock, on a peg or on a back](part.md#a-quiver-with-arrows-in-it-leaning-on-a-rock-on-a-peg-or-on-a-back): `quiver`
 - [a rack for arms or cloaks against a wall, a post to strike at; armour that was taken off](part.md#a-rack-for-arms-or-cloaks-against-a-wall-a-post-to-strike-at-armour-that-was-taken-off): `armsFrame`
 - [a radiator, a hose cabinet, an alarm, a socket, a switch or a room's plate for a wall](part.md#a-radiator-a-hose-cabinet-an-alarm-a-socket-a-switch-or-a-rooms-plate-for-a-wall): `radiatorBody`
@@ -732,6 +732,7 @@ What a whole is put together from: a hand, a garment, a wall, a floor, a wheel. 
 - [palms a flood takes, a wood a blast lays flat](part.md#palms-a-flood-takes-a-wood-a-blast-lays-flat): `createFallingTrees`
 - [people round a fire who talk with one another, without a crowd or a film](part.md#people-round-a-fire-who-talk-with-one-another-without-a-crowd-or-a-film): `settleToTalk`
 - [people who keep hours, and change places at once when the visitor turns the clock](part.md#people-who-keep-hours-and-change-places-at-once-when-the-visitor-turns-the-clock): `createDailyClock`
+- [people who queue](part.md#people-who-queue): `waitingLine`
 - [people who read, write, eat, lie on the grass, sit cross-legged, lean at a wall](part.md#people-who-read-write-eat-lie-on-the-grass-sit-cross-legged-lean-at-a-wall): `restPose`
 - [people who sit down, lie down and get up again](part.md#people-who-sit-down-lie-down-and-get-up-again): `standsBefore`
 - [people with four arms, or six](part.md#people-with-four-arms-or-six): `growArms`
@@ -909,6 +910,7 @@ What a whole is put together from: a hand, a garment, a wall, a floor, a wheel. 
 - [walls that stop a visitor only while the camp or the barricade stands](part.md#walls-that-stop-a-visitor-only-while-the-camp-or-the-barricade-stands): `createPassingSolids`
 - [walls, roofs, woodwork and windows of an old town that look weathered and not like cardboard](part.md#walls-roofs-woodwork-and-windows-of-an-old-town-that-look-weathered-and-not-like-cardboard): `createBuildingStuffs`
 - [washbasins under a mirror, a toilet, cubicles with doors, a soap or towel box, a hand dryer](part.md#washbasins-under-a-mirror-a-toilet-cubicles-with-doors-a-soap-or-towel-box-a-hand-dryer): `basinRow`
+- [washing, a solar water heater, a table under a cloth and pots of plants on a flat roof](part.md#washing-a-solar-water-heater-a-table-under-a-cloth-and-pots-of-plants-on-a-flat-roof): `washingLine`
 - [water in turmoil over one spot of a pond or a mere: something sinks, drowns or rises there](part.md#water-in-turmoil-over-one-spot-of-a-pond-or-a-mere-something-sinks-drowns-or-rises-there): `stirredWater`
 - [watered fields drawn on the ground, flooded, sprouting, ripe or fallow](part.md#watered-fields-drawn-on-the-ground-flooded-sprouting-ripe-or-fallow): `createIrrigatedFieldSurface`
 - [waves that break on the beach of a small bay, and run up its sand](part.md#waves-that-break-on-the-beach-of-a-small-bay-and-run-up-its-sand): `createBeachSurf`
@@ -1008,6 +1010,7 @@ One thing by itself: a person, a horse, a house, a ship, a tree. Take it as it i
 - [dust, sparks, blood and smoke in a film, with nothing else set up](whole.md#dust-sparks-blood-and-smoke-in-a-film-with-nothing-else-set-up): `createFilmEffects`
 - [figures of my world's people for a cast or a crowd, from my own builder of bodies](whole.md#figures-of-my-worlds-people-for-a-cast-or-a-crowd-from-my-own-builder-of-bodies): `createFigureMaker`
 - [flowers planted in beds, tubs or round trees, drawn in one call](whole.md#flowers-planted-in-beds-tubs-or-round-trees-drawn-in-one-call): `createFlowerBeds`
+- [gulls, pigeons or crows that stand on the roofs of a town](whole.md#gulls-pigeons-or-crows-that-stand-on-the-roofs-of-a-town): `perchesOnRoofs`
 - [how high a creature of my own stands in a film, how far it is seen and how fast it goes](whole.md#how-high-a-creature-of-my-own-stands-in-a-film-how-far-it-is-seen-and-how-fast-it-goes): `statureOf`
 - [many tables outside a cafe or in a square, with people at them](whole.md#many-tables-outside-a-cafe-or-in-a-square-with-people-at-them): `tableGroups`
 - [one cart, coach or machine of my own that moves by its parts](whole.md#one-cart-coach-or-machine-of-my-own-that-moves-by-its-parts): `createMovingWhole`

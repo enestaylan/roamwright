@@ -4,13 +4,20 @@
  * house has each. Worker-safe.
  *
  * ```js
+ * import { CityFaces } from 'roamwright/geometry/builder/city-surface.js';
  * import { buildHouse } from 'roamwright/geometry/towns/city-building.js';
+ * import { LEVEL } from 'roamwright/geometry/towns/city-window.js';
+ * import { washingLine } from 'roamwright/geometry/towns/roof-life.js';
  *
  * const footprint = [[0, 0], [14, 0], [14, -16], [0, -16]],
  *   lived = { like: 'slab', onRoof: [['washing', 2], ['sunBoiler', 1], ['seats', 1], ['pots', 1]] },
  *   bare = { like: 'slab' };
  * const [full, empty] = [lived, bare].map(style => buildHouse({ footprint, height: 15, seed: 3, age: 50, style }));
  * console.log(full.walls.position.length > empty.walls.position.length); // true
+ *
+ * // or one by itself, in a yard
+ * const walls = new CityFaces().place({ x: 0, y: 0, z: 5, ax: 1, az: 0, nx: 0, nz: 1 });
+ * washingLine({ walls, dress: { seed: 1 }, level: LEVEL.near }, 0.6);
  * ```
  *
  * @level part
@@ -38,7 +45,7 @@ const some = (list, pick, k) => list[Math.floor(((pick * 97.3 + k * 0.618) % 1) 
 /**
  * A line of washing: sheets, towels and shirts between two posts.
  *
- * @param {import('./city-window.js').HouseWork} work The house, the frames of its builders set.
+ * @param {import('./city-window.js').HouseWork} work The house: its `walls` with the frame set, its `dress`, whose `seed` picks the wear, and its `level`.
  * @param {number} pick 0 to 1: how long, and what hangs there.
  */
 export function washingLine(work, pick) {

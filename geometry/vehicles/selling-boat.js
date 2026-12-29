@@ -19,7 +19,7 @@
  */
 
 import { createHash } from '../../math/numbers/random.js';
-import { waitingLine } from '../towns/who-waits.js';
+import { waitingLine } from '../people/waiting-line.js';
 
 /** Her hull: broad, low and flat, for she never puts to sea. */
 const BROAD = { beam: 3.5, draught: 0.6, side: 1.3, stern: 0.82, rise: 0.06, deck: 1.15, tyres: 4 },
