@@ -29,7 +29,7 @@ const HE = { waist: 0.016 },
   ABOUT = ['walk', 'wait', 'talk'],
   STAYS = [...ABOUT, 'sit'];
 
-/** Rows as of looks-today.js ({@link import('./looks-today.js').TodayLook}); who `sit`s has nothing on the back. */
+/** Rows as of looks-today.js (`TodayLook`); who `sit`s has nothing on the back. */
 export const STUDENT_LOOKS = Object.freeze([
   {
     ...{ name: 'plain tee', ...HE, does: STAYS, met: { warm: 2, cool: 0.4, cold: 0 }, hairStyle: 'fade', age: 0.08 },

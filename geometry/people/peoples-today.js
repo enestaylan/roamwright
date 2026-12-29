@@ -44,12 +44,13 @@ const often = ({ met = {} }, ways) => ways.reduce((share, way) => share * (met[w
  * @param {'office'|'shops'|'homes'} [o.quarter]
  * @param {Partial<Record<'children'|'young'|'grown'|'old', number>>} [o.ages] How often people of an age are met beside others, 1 if it does not
  *   say: many young ones about a university, many children and old ones in a quiet street of flats.
+ * @param {number} [o.umbrellas=0] The share of them, 0 to 1, that has an umbrella with them besides, which they hold up as it rains (`getRain` of the crowd).
  * @param {number} [o.most=22] How many looks at most, those met the most: each is a body of its own to make and to hold.
  * @param {readonly TodayLook[]} [o.looks] What is chosen from.
  * @returns {(TodayLook & { weight: number })[]} For `todaysCrowd` (crowd-today.js); of those who alone do something, the riders and those with
  *   a dog, there are always some among them.
  */
-export function wardrobeOf({ city, season = 'cool', quarter, ages = {}, most = 22, looks = TODAY_LOOKS } = {}) {
+export function wardrobeOf({ city, season = 'cool', quarter, ages = {}, umbrellas = 0, most = 22, looks = TODAY_LOOKS } = {}) {
   const ways = [city, season, quarter].filter(Boolean),
     met = looks
       .map(look => ({ ...look, weight: often(look, ways) * (ages[ageOf(look)] ?? 1) }))
@@ -57,7 +58,31 @@ export function wardrobeOf({ city, season = 'cool', quarter, ages = {}, most = 2
       .sort((a, b) => b.weight - a.weight),
     kept = new Set(ALONE.map(act => met.find(({ does }) => does.includes(act))).filter(Boolean));
   for (const look of met) if (kept.size < most) kept.add(look);
-  return looks.map(({ name }) => [...kept].find(look => look.name === name)).filter(Boolean);
+  const dressed = looks.map(({ name }) => [...kept].find(look => look.name === name)).filter(Boolean);
+  return umbrellas > 0 ? withUmbrellas(dressed, umbrellas) : dressed;
+}
+
+const CANOPIES = [0x23252a, 0x2f3d55, 0x6a2430, 0x4a5a4c, 0x23252a, 0xa8843f],
+  // what leaves no hand for an umbrella
+  BUSY = ['cup', 'phone', 'phone at the ear', 'umbrella', 'furled umbrella', 'stick', 'tray', 'lute', 'pram'];
+const canHold = ({ child, does, has = [] }) =>
+  !child && !does.some(act => ALONE.includes(act)) && !has.some(([thing]) => BUSY.includes(thing));
+
+// Gives an umbrella to so many of them, by how often each is met, spread over the whole row of looks.
+function withUmbrellas(looks, share) {
+  const whole = looks.reduce((sum, { weight }) => sum + weight, 0),
+    open = looks.filter(canHold),
+    able = open.reduce((sum, { weight }) => sum + weight, 0),
+    each = able ? Math.min(1, (share * whole) / able) : 0;
+  let due = 0,
+    given = 0;
+  return looks.map(look => {
+    if (!canHold(look)) return look;
+    due += each * look.weight;
+    if (due < look.weight / 2) return look;
+    due -= look.weight;
+    return { ...look, has: [...(look.has ?? []), ['umbrella', CANOPIES[given++ % CANOPIES.length]]] };
+  });
 }
 
 const ALONE = ['cycle', 'dog']; // what only some have the clothes or the things for

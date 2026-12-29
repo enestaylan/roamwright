@@ -69,8 +69,8 @@ export function personToday(buildBody, name) {
     held: () => lays,
     placed: (bone, [x, y, z]) =>
       [0, 4, 8].map(axis => bone * 12 + axis).map(at => row[at] * x + row[at + 1] * y + row[at + 2] * z + row[at + 3]),
-    pose({ ph = 1, t = 0, speed = 0, phase = 0, focus, ...member }) {
-      Object.assign(motion, { t, phase, speed, focus, kind: 'city' });
+    pose({ ph = 1, t = 0, speed = 0, phase = 0, focus, rain, ...member }) {
+      Object.assign(motion, { t, phase, speed, focus, rain, kind: 'city' });
       const figure = new CrowdFigure({ ph, s: 1, stride: 1.32, ...member });
       poser(figure, variant, 0, motion, row);
       lays = figure.lays?.kind ? figure.lays : null;

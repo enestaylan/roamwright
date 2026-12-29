@@ -324,6 +324,7 @@ export function createCrowdPoser({
     if (holds) {
       _now.t = t;
       _now.own = member.ph;
+      _now.rain = member.sheltered ? 0 : motion.rain;
       _now.phase = phase;
       _now.walking = walking;
       _now.stride = walk.stride.stride;

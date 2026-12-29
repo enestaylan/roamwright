@@ -18,7 +18,6 @@ import { planPeople } from '../../motion/towns/people-rows.js';
 import { planRoadWalkers } from '../../motion/towns/road-walkers.js';
 import { createBodyOrders } from '../../runtime/workers/figure-orders.js';
 import { walkerAsked } from '../people/crowd-batches.js';
-import { addOfList } from '../people/crowd-register.js';
 import { createCrowdSystem } from '../people/crowd-system.js';
 
 /** The colours people's clothes are dyed in unless a world has its own. */
@@ -116,7 +115,7 @@ export function standWorldPeople({
     });
   const moved = movers?.({ groundAt, spaces, seed, clearAt }) ?? [];
   for (const { figures, middle, reach, seen = SEEN_WITHIN } of moved)
-    addOfList(crowds.addCrowd, figures, () => true, { tones: clothes, x: middle.x, z: middle.z, range: reach + seen, kind });
+    crowds.addCrowd(figures, { tones: clothes, x: middle.x, z: middle.z, range: reach + seen, kind });
   let blown = null,
     passed = 0,
     frame = 0,
