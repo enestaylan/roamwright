@@ -418,7 +418,7 @@ People can act in one, and it then finds its camera by itself: [Make a film](mak
 
 A name, an option or a field of a row that is not there is told in one line, with what there is instead.
 
-**The bird one flies as.** In flight the visitor is a golden eagle, seen from behind and a little above. It is steered as ever: the bird only shows the flight, and nobody waits for it. It beats its wings to rise and to gather speed, glides, leans into its turns, folds its wings where it goes down fast with Shift, hangs on the spot, circles on the wind when it is left alone high up, and lands on its feet. Brought down (Q) to a roof, a ledge or the ground and left there, it sits with shut wings and looks about, and is off again with the next key. V goes through its eyes and out again, which is kept for the next visit (on a phone, a switch in the settings); the wheel brings the eye nearer; X, held, looks about while it flies on. A world says which bird, how it flies and where the eye stands:
+**The bird one flies as.** In flight the visitor is a golden eagle, seen from behind and a little above. It is steered as ever: the bird only shows the flight, and nobody waits for it. It beats its wings to rise and to gather speed, glides, leans into its turns, folds its wings where it goes down fast with Shift, hangs on the spot, stays in its place on the wind when it is left alone high up, and lands on its feet. Brought down (Q) to a roof, a ledge or the ground and left there, it sits with shut wings and looks about, and is off again with the next key. V goes through its eyes and out again, which is kept for the next visit (on a phone, a switch in the settings); the wheel brings the eye nearer; X, held, looks about while it flies on. A world says which bird, how it flies and where the eye stands:
 
 ![The golden eagle over the campus of examples/bilkent](https://raw.githubusercontent.com/enestaylan/roamwright/main/docs/fly-as-a-bird.jpg)
 
@@ -428,7 +428,7 @@ await createWorld({
   bird: {
     kind: 'gull', // or `eagle`, `bonelli`, `raven`, `hawk`: any bird `birdKind` knows, or a breed of your own
     size: 1.4, // times its living size
-    eye: { back: 3.4, up: 0.95, lean: 0 }, // metres behind it and above it, else by its span; a level horizon
+    eye: { back: 4.5, up: 1.6, lean: 0 }, // metres behind it and above it: nearer, it is larger in the picture, else by its span; a level horizon
     flight: { bank: 0.8, glide: [3, 7] }, // it leans less, and beats its wings more often
   },
 });
