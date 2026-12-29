@@ -112,7 +112,7 @@ function writeSign(work, { u0, u1, unit, sign, light, deal }, [v0, v1], out) {
     high = Math.min((v1 - v0) * (0.46 + random() * 0.16), room / broad),
     long = broad * high,
     u = random() < 0.65 ? (u0 + u1 - long) / 2 : u0 + CLEAR,
-    place = { u, v: (v0 + v1 - high) / 2, high, out: out + 0.004, pen: 0.11 + random() * 0.06, steps: level === LEVEL.near ? 8 : 4 };
+    place = { u, v: (v0 + v1 - high) / 2, high, out: out + 0.012, pen: 0.11 + random() * 0.06, steps: level === LEVEL.near ? 8 : 4 };
   if (sign === 'painted') walls.use(SURFACE.paint, bright(dress.fascia.colour) ? [0.05, 0.05, 0.06] : [0.86, 0.81, 0.66], 0.08, dress.seed);
   else if (sign === 'box') walls.use(SURFACE.paint, light.glow === GLOW.window ? [0.03, 0.03, 0.035] : [0.8, 0.78, 0.72], 0.1, dress.seed);
   else walls.use(SURFACE.lamp, light.colour, DIM[sign], dress.seed);
@@ -166,7 +166,7 @@ function buildBlade(work, { u0, u1, unit, light, deal: { badge } }, foot) {
       u: -long / 2,
       v: foot + (high - size) / 2,
       high: size,
-      out: 0.004,
+      out: 0.012,
       pen: 0.17,
       steps: level === LEVEL.near ? 8 : 4,
     });
@@ -186,7 +186,7 @@ function buildShopDoor(work, at, low, room) {
   if (low > 0.1) addPane(glass, [at + 0.06, end - 0.06], [0.2, low], -0.12, room);
   if (level !== LEVEL.near) return;
   walls.use(SURFACE.metal, BRUSHED, 0.15, dress.seed);
-  walls.slab([at + 0.06, end - 0.06], [0.05, 0.17], [-0.05, -0.044], SIDE.front);
+  walls.slab([at + 0.06, end - 0.06], [0.05, 0.17], [-0.05, -0.036], SIDE.front);
   const pull = end - 0.16;
   walls.drum([pull, 0.85, -0.005], 0.5, [0.013, 0.013], 6, false);
   for (const v of [0.92, 1.28]) walls.bar([pull, v, -0.05], [pull, v, -0.005], 0.008);
@@ -270,7 +270,10 @@ function buildShop(work, shop, top, least = 0) {
   }
   wearPart(work, 'trim');
   for (const u of [u0, u1 - PILASTER]) {
-    walls.slab([u, u + PILASTER], [0, fascia[0]], [-0.3, 0.05], SIDE.noBack);
+    // only its side to the shop goes in as deep as the pane: the other would lie in the plane of the wall round the corner
+    const inner = u === u0 ? SIDE.right : SIDE.left;
+    walls.slab([u, u + PILASTER], [0, fascia[0]], [0, 0.05], SIDE.noBack - inner);
+    walls.slab([u, u + PILASTER], [0, fascia[0]], [-0.3, 0.05], inner);
     if (level !== LEVEL.near) continue;
     walls.slab([u - 0.015, u + PILASTER + 0.015], [0, 0.32], [0, 0.075], SIDE.front + SIDE.left + SIDE.right + SIDE.top);
     walls.slab([u - 0.015, u + PILASTER + 0.015], [fascia[0] - 0.16, fascia[0]], [0, 0.085], SIDE.noBack);
