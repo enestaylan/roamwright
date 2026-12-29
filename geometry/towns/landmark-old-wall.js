@@ -41,12 +41,12 @@ const STEP = 0.55, // metres along the wall from one upright of its faces to the
  * @property {number} [coping=0] How far a course of flat stones stands out on its head; 0 for none.
  * @property {boolean} [holes=true] Whether the holes of its scaffolding are left. @property {number} [weeds=0.5] How thickly weeds stand on its head.
  * @property {number} [ivy=0.45] How much of it is grown over on its left, as one goes along the line. @property {number} [ivyRight=0] And on its right.
- * @property {number} [fallen=0.5] How many blocks lie along its foot, to the metre.
+ * @property {number} [fallen=0.5] How many blocks lie along its foot, to the metre. @property {{ x: number, z: number, radius: number }[]} [clear=[]] Where none lie.
  */
 
 const USUAL = {
   ...{ high: 4, thick: 1.5, stuff: ['rubble', 0x8f857a, 0.7], broken: 0.4, battlements: null, coping: 0 },
-  ...{ holes: true, weeds: 0.5, ivy: 0.45, ivyRight: 0, fallen: 0.5 },
+  ...{ holes: true, weeds: 0.5, ivy: 0.45, ivyRight: 0, fallen: 0.5, clear: [] },
 };
 
 /** Three to begin from: a remnant among houses, a stretch that is kept in repair, the wall of an old garden. @type {Readonly<Record<string, OldWallForm>>} */
@@ -77,7 +77,7 @@ export const OLD_WALLS = Object.freeze({
  */
 export function buildOldWall(faces, form) {
   const { line, heightAt = () => 0, seed = 0 } = form,
-    { high, thick, stuff, broken, battlements, coping, holes, weeds, ivy, ivyRight, fallen } = { ...USUAL, ...form },
+    { high, thick, stuff, broken, battlements, coping, holes, weeds, ivy, ivyRight, fallen, clear } = { ...USUAL, ...form },
     chance = createHash(seed + 311),
     { vnoise } = createNoise(seed + 5),
     posts = postsAlong(line),
@@ -174,7 +174,16 @@ export function buildOldWall(faces, form) {
         size = 0.16 + 0.26 * chance(i, 0, 33),
         out = side * (thick / 2 + 0.15 + size * (0.5 + chance(i, 0, 34)));
       const [x, z] = [middle[0] + here.nx * out, middle[1] + here.nz * out];
-      block([x, heightAt(x, z) - size * 0.25, z], way, { along: size * 0.6, out: [-size / 2, size / 2], up: size * 0.95 }, 0.95);
+      if (clear.some(spot => Math.hypot(x - spot.x, z - spot.z) < spot.radius)) return;
+      // each lies as it fell, half in the earth
+      const turn = chance(i, 0, 35) * 3,
+        lain = { out: [Math.sin(turn), 0, Math.cos(turn)] };
+      block(
+        [x, heightAt(x, z) - size * 0.3, z],
+        lain,
+        { along: size * (0.45 + 0.4 * chance(i, 0, 36)), out: [-size / 2, size / 2], up: size * (0.6 + 0.35 * chance(i, 0, 37)) },
+        0.95,
+      );
     }
   }
   // a squared stone about a foot, on the wall's own lines

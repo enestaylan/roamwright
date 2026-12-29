@@ -22,7 +22,8 @@ const ANOTHER = 101, // what parts the seeds of two plants of one kind
  * @returns {{ modelsOf: Function, standRows: Function, plantsMesh: Function }}
  *   - `modelsOf(names)`: the models of kinds that grow together, the commonest named more than once: each time another plant of it;
  *   - `standRows(group, beds, options)`: stands beds of `{ names, rows }` in `group`, the kinds of one mixed at its rows of
- *     `[x, y, z, size, turn, shade = 1]`, `y` the ground's, with `standPlants`'s options and `foot`, how far their roots are set into the
+ *     `[x, y, z, size, turn, shade = 1]`, `y` the ground's, `shade` a number or, for a plant whose place gives it its colour (`bush`, `clipped`, `blossom`), a linear
+ *     colour, with `standPlants`'s options and `foot`, how far their roots are set into the
  *     ground, metres; returns the one batch of them all, or null;
  *   - `plantsMesh(plants, options)`: the garden a list of `{ name, matrices, colours }` makes (`createPlantList`), as a group.
  */
@@ -45,7 +46,8 @@ export function createPlantBeds({ material, casts = null, seed = 5 }) {
       colours = new Float32Array(rows.length * 3);
     rows.forEach(([x, y, z, size, turn, shade = 1], i) => {
       matrix.compose(place.set(x, y - foot, z), turned.setFromAxisAngle(up, turn), scale.setScalar(size)).toArray(matrices, i * 16);
-      colours.fill(shade, i * 3, i * 3 + 3);
+      if (typeof shade === 'number') colours.fill(shade, i * 3, i * 3 + 3);
+      else colours.set(shade, i * 3);
     });
     return { matrices, colours, models: modelsOf(names) };
   }

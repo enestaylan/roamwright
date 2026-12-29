@@ -31,7 +31,16 @@ const FOUNTAIN = { x: 26.3, z: -14.85, yaw: -1.318 }, // its back within the wal
  */
 export function buildGarden(heightAt) {
   const faces = new CityFaces(),
-    wall = buildOldWall(faces, { line: old, high: 4.6, broken: 0.45, ivy: 0.5, ivyRight: 0.35, heightAt, seed: 5 }),
+    wall = buildOldWall(faces, {
+      line: old,
+      high: 4.6,
+      broken: 0.45,
+      ivy: 0.5,
+      ivyRight: 0.35,
+      heightAt,
+      clear: [{ ...FOUNTAIN, radius: 3.6 }],
+      seed: 5,
+    }),
     { solid } = buildFountain(faces, { ...FOUNTAIN, y: heightAt(FOUNTAIN.x, FOUNTAIN.z) + 0.1 }),
     fence = buildIronFence(faces, { line: edge, heightAt: (x, z) => heightAt(x, z) + KERB - 0.1 });
   return { walls: faces.parts(), solids: [...wall.solids, solid, ...fence.solids] };

@@ -14,10 +14,12 @@
  * @need a planted bed: a garden's shrubs and flowers, a border behind a hedge, growth round the rim of anything
  * @module
  */
+import { dim } from '../../math/numbers/color.js';
 import { createNoise } from '../../math/numbers/noise.js';
 import { createHash } from '../../math/numbers/random.js';
 import { insidePolygon } from '../../math/plane/polygon.js';
 import { TAU, lerp } from '../../math/numbers/scalar.js';
+import { C } from '../builder/primitives.js';
 import { segmentDistance } from '../ground/path-field.js';
 
 /**
@@ -27,19 +29,23 @@ import { segmentDistance } from '../ground/path-field.js';
  * @property {[number, number]} [size=[0.8, 1.2]] The least and the most of its plants, 1 as grown.
  * @property {number} [from=0.15] Metres from the edge where it begins, and `to` where it ends; everywhere if not given. @property {number} [to]
  * @property {number} [share=1] How much of its ground it covers, in clumps; 1 for all of it. @property {number} [clump=1.6] Metres across a clump.
+ * @property {readonly number[]} [leaf] The sRGB colours of its leaves or flowers, for kinds whose place gives them theirs (`bush`, `clipped`, `blossom`).
  * @property {boolean} [row=false] Whether it is a row along the edge, `from` metres within it.
  */
+
+const BOX = [0x44602f, 0x4d6a33, 0x3d582c], // sRGB
+  LAUREL = [0x3a5a2c, 0x4a6a34, 0x5d7440, 0x35502e];
 
 /** Three plantings to begin from: a town garden under trees, a border of flowers, a rough corner nobody weeds. @type {Readonly<Record<string, readonly PlantLayer[]>>} */
 export const PLANTINGS = Object.freeze({
   garden: [
-    { names: ['clipped'], every: 0.85, size: [0.5, 0.62], from: 0.55, row: true },
-    { names: ['bush', 'bush', 'broom'], every: 1.5, size: [0.5, 0.9], from: 1.3, share: 0.35, clump: 3.2 },
+    { names: ['clipped'], every: 0.85, size: [0.5, 0.62], from: 0.55, row: true, leaf: BOX },
+    { names: ['bush'], every: 1.5, size: [0.6, 1.25], from: 1.3, share: 0.35, clump: 3.2, leaf: LAUREL },
     { names: ['shieldFern', 'shieldFern', 'foxglove'], every: 0.6, size: [0.7, 1.1], from: 1.1, share: 0.3, clump: 2.1 },
     { names: ['bunchGrass', 'clover', 'daisy', 'dandelion', 'plantain'], every: 0.42, from: 0.2, share: 0.6, clump: 1.2 },
   ],
   border: [
-    { names: ['clipped'], every: 0.7, size: [0.32, 0.4], from: 0.35, row: true },
+    { names: ['clipped'], every: 0.7, size: [0.32, 0.4], from: 0.35, row: true, leaf: BOX },
     { names: ['daisy', 'poppy', 'cornflower', 'yarrow', 'harebell'], every: 0.26, from: 0.6 },
     { names: ['foxglove', 'willowherb'], every: 0.7, from: 1.4, share: 0.5 },
   ],
@@ -59,7 +65,7 @@ export const PLANTINGS = Object.freeze({
  * @param {(x: number, z: number) => number} [o.heightAt] The ground's height; 0 if not given.
  * @param {readonly { x: number, z: number, radius: number }[]} [o.keepOff=[]] Where something else stands.
  * @param {number} [o.seed=0]
- * @returns {{ names: readonly string[], rows: number[][] }[]} One for each layer: its plants, `[x, y, z, size, turn, shade]`.
+ * @returns {{ names: readonly string[], rows: number[][] }[]} One for each layer: its plants, `[x, y, z, size, turn, shade]`, `shade` a linear colour where the layer has a `leaf`.
  */
 export function plantBed(outline, { layers, heightAt = () => 0, keepOff = [], seed = 0 }) {
   const sides = outline
@@ -67,42 +73,52 @@ export function plantBed(outline, { layers, heightAt = () => 0, keepOff = [], se
       .filter(([[ax, az], [bx, bz]]) => ax !== bx || az !== bz),
     edgeAt = (x, z) => Math.min(...sides.map(([a, b]) => segmentDistance(x, z, a, b))),
     isFree = (x, z) => insidePolygon(outline, x, z) && !keepOff.some(taken => Math.hypot(x - taken.x, z - taken.z) < taken.radius);
-  return layers.map(({ names, every, size = [0.8, 1.2], from = 0.15, to = Infinity, share = 1, clump = 1.6, row = false }, layer) => {
-    const chance = createHash(seed + layer * 97),
-      { vnoise } = createNoise(seed + layer * 31 + 7),
-      rows = [],
-      put = (x, z, i, j) => {
-        const pick = n => chance(i, j, n);
-        rows.push([x, heightAt(x, z), z, lerp(...size, pick(3)), pick(4) * TAU, 0.82 + 0.3 * pick(5)]);
-      };
-    if (row) {
-      sides.forEach(([[ax, az], [bx, bz]], i) => {
-        const long = Math.hypot(bx - ax, bz - az),
-          count = Math.round(long / every),
-          [nx, nz] = [-(bz - az) / long, (bx - ax) / long],
-          way = insidePolygon(outline, (ax + bx) / 2 + nx * 0.01, (az + bz) / 2 + nz * 0.01) ? from : -from;
-        for (let j = 0; j < count; j++) {
-          const t = (j + 0.5) / count,
-            [x, z] = [ax + (bx - ax) * t + nx * way, az + (bz - az) * t + nz * way];
-          if (edgeAt(x, z) > from * 0.85 && isFree(x, z)) put(x, z, i, j);
-        }
-      });
-      return { names, rows };
-    }
-    const [xs, zs] = [0, 1].map(k => outline.map(point => point[k])),
-      [x0, z0] = [Math.min(...xs), Math.min(...zs)],
-      [columns, lines] = [Math.max(...xs) - x0, Math.max(...zs) - z0].map(metres => Math.ceil(metres / every));
-    const spots = [];
-    for (let i = 0; i < columns; i++)
-      for (let j = 0; j < lines; j++) {
-        const x = x0 + (i + 0.5 + (chance(i, j, 1) - 0.5) * 0.85) * every,
-          z = z0 + (j + 0.5 + (chance(i, j, 2) - 0.5) * 0.85) * every,
-          away = edgeAt(x, z);
-        if (away >= from && away <= to && isFree(x, z)) spots.push([vnoise(x / clump, z / clump), x, z, i, j]);
+  return layers.map(
+    ({ names, every, size = [0.8, 1.2], from = 0.15, to = Infinity, share = 1, clump = 1.6, row = false, leaf = null }, layer) => {
+      const chance = createHash(seed + layer * 97),
+        { vnoise } = createNoise(seed + layer * 31 + 7),
+        leaves = leaf?.map(colour => C(colour)),
+        rows = [],
+        put = (x, z, i, j) => {
+          const pick = n => chance(i, j, n);
+          rows.push([
+            x,
+            heightAt(x, z),
+            z,
+            lerp(...size, pick(3)),
+            pick(4) * TAU,
+            leaf ? dim(leaves[Math.floor(pick(6) * leaves.length)], 0.8 + 0.4 * pick(5)) : 0.82 + 0.3 * pick(5),
+          ]);
+        };
+      if (row) {
+        sides.forEach(([[ax, az], [bx, bz]], i) => {
+          const long = Math.hypot(bx - ax, bz - az),
+            count = Math.round(long / every),
+            [nx, nz] = [-(bz - az) / long, (bx - ax) / long],
+            way = insidePolygon(outline, (ax + bx) / 2 + nx * 0.01, (az + bz) / 2 + nz * 0.01) ? from : -from;
+          for (let j = 0; j < count; j++) {
+            const t = (j + 0.5) / count,
+              [x, z] = [ax + (bx - ax) * t + nx * way, az + (bz - az) * t + nz * way];
+            if (edgeAt(x, z) > from * 0.85 && isFree(x, z)) put(x, z, i, j);
+          }
+        });
+        return { names, rows };
       }
-    // smooth noise makes the clumps: its lowest places, as many as the share asks
-    if (share < 1) spots.sort(([a], [b]) => a - b).length = Math.round(spots.length * share);
-    for (const [, ...spot] of spots) put(...spot);
-    return { names, rows };
-  });
+      const [xs, zs] = [0, 1].map(k => outline.map(point => point[k])),
+        [x0, z0] = [Math.min(...xs), Math.min(...zs)],
+        [columns, lines] = [Math.max(...xs) - x0, Math.max(...zs) - z0].map(metres => Math.ceil(metres / every));
+      const spots = [];
+      for (let i = 0; i < columns; i++)
+        for (let j = 0; j < lines; j++) {
+          const x = x0 + (i + 0.5 + (chance(i, j, 1) - 0.5) * 0.85) * every,
+            z = z0 + (j + 0.5 + (chance(i, j, 2) - 0.5) * 0.85) * every,
+            away = edgeAt(x, z);
+          if (away >= from && away <= to && isFree(x, z)) spots.push([vnoise(x / clump, z / clump), x, z, i, j]);
+        }
+      // smooth noise makes the clumps: its lowest places, as many as the share asks
+      if (share < 1) spots.sort(([a], [b]) => a - b).length = Math.round(spots.length * share);
+      for (const [, ...spot] of spots) put(...spot);
+      return { names, rows };
+    },
+  );
 }
