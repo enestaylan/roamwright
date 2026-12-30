@@ -3,12 +3,15 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 
 import { plans } from '../examples/bilkent/buildings.js';
-import { around, trees } from '../examples/bilkent/buildings/mosque.js';
+import mosque, { around, trees } from '../examples/bilkent/buildings/mosque.js';
 import { campusGround, isSoil } from '../examples/bilkent/ground.js';
+import { IN_MOSQUE } from '../examples/bilkent/life/mosque.js';
 import { gardens } from '../examples/bilkent/mosque/gardens.js';
 import { garden, onMap, rise, SITE } from '../examples/bilkent/mosque/site.js';
 import { standingOn } from '../examples/bilkent/standing.js';
 import { layCountry } from '../geometry/ground/laid-country.js';
+import { readBuilding } from '../geometry/premises/building-plan.js';
+import { readIndoors } from '../motion/towns/people-indoors.js';
 
 const ground = campusGround(plans),
   land = layCountry(ground),
@@ -63,4 +66,16 @@ test('one ash in each court planter and all the garden trees clear of paving', (
       if (at(...onMap(x, z)) !== 1 || (kind !== 'ash' && !isSoil(paving(x, z)))) faults.push([kind, x, z, paving(x, z)]);
     }
   assert.deepEqual(faults, []);
+});
+
+test('every group crosses between the court beds and straight through the splayed main door', () => {
+  const house = readBuilding({ ...mosque, at: [0, 0], turn: 0, y: 0 }),
+    door = house.doors.find(({ name }) => name === 'main'),
+    groups = readIndoors(house, IN_MOSQUE).filter(({ floor }) => floor === 0);
+  assert.ok(groups.length);
+  for (const { ways } of groups) {
+    const approach = ways.filter(({ line }) => line.some(([x, z]) => Math.abs(x) < 7 && z < door.z && z > -47));
+    assert.ok(approach.some(({ line }) => line.some(([x, z]) => x === door.x && z === door.z)));
+    for (const { line, width } of approach) for (const [x] of line) assert.ok(Math.abs(x - door.x) + width / 2 < door.wide / 2);
+  }
 });
