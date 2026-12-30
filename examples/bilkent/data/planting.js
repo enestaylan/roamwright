@@ -43,7 +43,7 @@ export const KINDS = {
   redPlum: { park: 'plum' },
   privet: { park: 'privet' }, // grown out by itself, at the ends of the market's terrace
   // Young, sunlit trees above the bare rock on 1598 (north/32 and around/96).
-  ridgeSpruce: { tree: 'spruce', forms: 1, greens: [0xa79836, 0xafa73b, 0x958e32, 0xaca035, 0xa09b32] },
+  ridgeSpruce: { tree: 'spruce', forms: 1, greens: [0x6c7f3a, 0x77883f, 0x5f7234, 0x71823c, 0x667a38] },
   // Cooler than the yellow-green street trees, with pale sprays above a dark crown (around/42,93).
   valleyLocust: { tree: 'locust', forms: 1, greens: [0x566c24, 0x50651a, 0x698130, 0x45591c, 0x849043] },
 };
