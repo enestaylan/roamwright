@@ -183,7 +183,13 @@ export const INDOORS_HERE = {
   ],
   'library-a': [
     { storey: 1, room: 'collection', ...STUDYING },
-    { storey: 2, room: 'reference', ...STUDYING },
+    ...['reference', 'northStacks', 'southStacks'].map(room => ({
+      storey: 2,
+      room,
+      does: 'study',
+      hours: STUDY,
+      many: room === 'reference' ? 16 : 13,
+    })),
     { storey: 2, room: 'coffee', does: 'eat', share: 0.55, hours: COFFEE },
     ...offices(['landing'], 2),
     passes(10, 2),

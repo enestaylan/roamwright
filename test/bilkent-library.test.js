@@ -114,3 +114,22 @@ test('the map and Turkish and English searches lead to the same approach beneath
   for (const word of ['Library', 'Bilkent Library', 'Kütüphane', 'kutuphane girisi'])
     assert.equal(index.search(word).matches[0].id, entrance.name, word);
 });
+
+test('a reader can go from the main entrance through the reference aisle to both ends of the drum', () => {
+  const { actor, building } = visit(a, a.around);
+  actor.place(-7.6, 2.1, 0);
+  actor.player.y = EYE;
+  const walk = (x, z) => {
+    assert.ok(goTo(actor, [x, z], { seconds: 14 }), 'stopped at ' + [actor.player.x, actor.player.z] + ' going to ' + [x, z]);
+    assert.ok(Math.abs(actor.player.y - EYE) < 0.05);
+  };
+  const door = building.doors.find(d => Math.abs(d.y) < 0.01 && Math.abs(d.x + 20.5) < 0.01 && Math.abs(d.z - 1.9) < 0.01);
+  assert.ok(door);
+  walk(-27.9, door.z);
+  walk(-34.6, door.z);
+  walk(-27.9, door.z);
+  for (const z of [-17, 21]) {
+    walk(-27.9, z);
+    walk(-27.9, door.z);
+  }
+});

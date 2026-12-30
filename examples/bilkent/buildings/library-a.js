@@ -5,6 +5,7 @@
  */
 import { roundPoint } from 'roamwright/geometry/premises/round-loggia.js';
 import { crossing, libraryA, DRUM_FLOORS } from '../data/library.js';
+import { reference, referenceEnd } from '../data/reference-hall.js';
 import { forUse } from '../house-uses.js';
 import { libraryPlan, passage, reading } from '../library.js';
 
@@ -169,26 +170,33 @@ const landing = i => ({
 const drum = i => ({
   cut: 'z',
   at: [-7, 10.8],
-  parts: [
-    // On the top floor the shelves continue into the north bay, without a detour through the silent room.
-    reading('northStacks', DRUM_FLOORS[i].north[0], DRUM_FLOORS[i].hall === 'stacks' ? { sides: { stacks: 'open' } } : undefined),
-    DRUM_FLOORS[i].hall === 'gallery'
-      ? { name: 'gallery', use: 'gallery', doors: [{ to: 'landing', wide: 1.7, leaves: 2, along: 0.48 }] }
-      : reading(DRUM_FLOORS[i].hall, 'landing', {
-          columns: {
-            at: [
-              [-27, -3.5],
-              [-27, 7.8],
-              [-34, -3.5],
-              [-34, 7.8],
-            ],
-            wide: 0.55,
-            surface: 'paint',
-            colour: WHITE,
-          },
-        }),
-    reading('southStacks', DRUM_FLOORS[i].south[0]),
-  ],
+  parts:
+    i === cellars
+      ? [
+          reading('northStacks', DRUM_FLOORS[i].north[0], referenceEnd(-1)),
+          reading('reference', 'landing', reference),
+          reading('southStacks', DRUM_FLOORS[i].south[0], referenceEnd(1)),
+        ]
+      : [
+          // On the top floor the shelves continue into the north bay, without a detour through the silent room.
+          reading('northStacks', DRUM_FLOORS[i].north[0], DRUM_FLOORS[i].hall === 'stacks' ? { sides: { stacks: 'open' } } : undefined),
+          DRUM_FLOORS[i].hall === 'gallery'
+            ? { name: 'gallery', use: 'gallery', doors: [{ to: 'landing', wide: 1.7, leaves: 2, along: 0.48 }] }
+            : reading(DRUM_FLOORS[i].hall, 'landing', {
+                columns: {
+                  at: [
+                    [-27, -3.5],
+                    [-27, 7.8],
+                    [-34, -3.5],
+                    [-34, 7.8],
+                  ],
+                  wide: 0.55,
+                  surface: 'paint',
+                  colour: WHITE,
+                },
+              }),
+          reading('southStacks', DRUM_FLOORS[i].south[0]),
+        ],
 });
 
 /** The arc has a band across each bay. The blind half-round ends carry the two back stairs. */
