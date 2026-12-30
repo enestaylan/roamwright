@@ -32,18 +32,28 @@ export function overlapsOf([from, to], outline, sameWay = false) {
   const long = farFrom(from, to),
     found = [];
   if (long < LEAST) return found;
-  const ux = (to[0] - from[0]) / long,
-    uz = (to[1] - from[1]) / long,
-    offOf = ([x, z]) => Math.abs((z - from[1]) * ux - (x - from[0]) * uz),
-    alongOf = ([x, z]) => (x - from[0]) * ux + (z - from[1]) * uz;
-  for (let side = 0; side < outline.length; side++) {
-    const [point, next] = [outline[side], outline[(side + 1) % outline.length]];
-    if (offOf(point) > ON || offOf(next) > ON) continue;
-    const [a, b] = [alongOf(point), alongOf(next)];
-    if (b > a !== sameWay) continue;
-    const low = Math.max(0, Math.min(a, b)),
-      high = Math.min(long, Math.max(a, b));
-    if (high - low > LEAST) found.push({ from: low, to: high, side });
+  // (in plain numbers: a plan of many rooms asks this of every wall and every room, a million times)
+  const [x0, z0] = from,
+    ux = (to[0] - x0) / long,
+    uz = (to[1] - z0) / long,
+    count = outline.length;
+  let [x, z] = outline[0],
+    isOn = Math.abs((z - z0) * ux - (x - x0) * uz) <= ON;
+  for (let side = 0; side < count; side++) {
+    const after = outline[side + 1 === count ? 0 : side + 1],
+      nextX = after[0],
+      nextZ = after[1],
+      isNextOn = Math.abs((nextZ - z0) * ux - (nextX - x0) * uz) <= ON;
+    if (isOn && isNextOn) {
+      const a = (x - x0) * ux + (z - z0) * uz,
+        b = (nextX - x0) * ux + (nextZ - z0) * uz,
+        low = Math.max(0, Math.min(a, b)),
+        high = Math.min(long, Math.max(a, b));
+      if (b > a === sameWay && high - low > LEAST) found.push({ from: low, to: high, side });
+    }
+    x = nextX;
+    z = nextZ;
+    isOn = isNextOn;
   }
   return found.sort((p, q) => p.from - q.from);
 }

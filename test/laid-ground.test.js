@@ -9,7 +9,7 @@ import { gradeWays } from '../geometry/ground/graded-ways.js';
 import { workedHeights } from '../geometry/ground/ground-heights.js';
 import { layGround } from '../geometry/ground/laid-ground.js';
 import { flightsAlong, flightsRound, layFlight } from '../geometry/ground/outdoor-flight.js';
-import { convexParts, cutBy, wayGround } from '../math/plane/polygon-cut.js';
+import { convexParts, cutBy, squaresUnder, wayGround } from '../math/plane/polygon-cut.js';
 import { insidePolygon, polygonArea } from '../math/plane/polygon.js';
 import { drawnSurfaces } from './drawn-surfaces.js';
 import { FORMS } from './laid-ground.js';
@@ -381,9 +381,9 @@ test('a kerb shows its end only where nothing goes on from it', () => {
 });
 
 test('a land given in large pieces is the one given in small', () => {
-  const field = { points: [[-900, -900], [-900, 900], [900, 900], [900, -900]], surface: 'soil' }, // prettier-ignore
-    yard = { points: [[-60, -50], [-60, 40], [30, 40], [30, -50]], surface: 'gravel', edge: false }, // prettier-ignore
-    lane = { line: [[-400, -30], [0, 10], [400, 80]], width: 5, surface: 'asphalt', edge: false }, // prettier-ignore
+  const field = { points: [[-900, -900], [-900, 900], [900, 900], [900, -900]], surface: 'soil', colour: 0x7a6a50 }, // prettier-ignore
+    yard = { points: [[-60, -50], [-60, 40], [30, 40], [30, -50]], surface: 'gravel', colour: 0x8a8478, edge: false }, // prettier-ignore
+    lane = { line: [[-400, -30], [0, 10], [400, 80]], width: 5, surface: 'asphalt', colour: 0x8a8478, edge: false }, // prettier-ignore
     lay = tile =>
       layGround({
         heightAt: (x, z) => x / 40 + z / 90,
@@ -412,4 +412,18 @@ test('a land given in large pieces is the one given in small', () => {
     assert.equal(wide.areaAt(x, z)?.surface, narrow.areaAt(x, z)?.surface);
     assert.equal(wide.heightAt(x, z), narrow.heightAt(x, z));
   }
+});
+
+test('a part is filed in every square it reaches into, and a long one aslant not in all beside it', () => {
+  const squaresOf = part => {
+    const found = [];
+    squaresUnder(part, 8, (i, j) => found.push(`${i},${j}`));
+    return found.sort();
+  };
+  assert.deepEqual(squaresOf([[1, 1], [1, 2], [2, 2], [2, 1]]), ['0,0']); // prettier-ignore
+  assert.deepEqual(squaresOf([[7, 1], [7, 2], [8, 2], [8, 1]]), ['0,0', '1,0'], 'up to a line is on both sides of it'); // prettier-ignore
+  const way = [[0.5, 0], [0, 0.5], [79.5, 80], [80, 79.5]], // prettier-ignore
+    squares = new Set(squaresOf(way));
+  assert.ok(squares.size < 40, `${squares.size} squares of the 100 of its box`);
+  for (let u = 0.01; u < 80; u += 0.37) assert.ok(squares.has(`${Math.floor(u / 8)},${Math.floor(u / 8)}`));
 });

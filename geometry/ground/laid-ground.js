@@ -22,7 +22,7 @@
  * @module
  */
 import { insidePolygon } from '../../math/plane/polygon.js';
-import { cleanOutline, convexParts, cutBy, squaresWithin, wayGround } from '../../math/plane/polygon-cut.js';
+import { cleanOutline, convexParts, cutBy, squaresUnder, squaresWithin, wayGround } from '../../math/plane/polygon-cut.js';
 import { CityFaces, OPEN_SKY, SURFACE, wallFrame } from '../builder/city-surface.js';
 import { paint } from '../builder/stuff.js';
 import { beamOutline, beamsAlong, buildBeam, buildStep } from './area-edges.js';
@@ -68,9 +68,11 @@ const boxOf = points => {
   return { x0, z0, x1, z1 };
 };
 
+// A place on the joint of two pieces is in one of them, however their corners were rounded.
+const ON_JOINT = 1e-9;
 const inConvex = (part, x, z) => {
   for (let i = 0, j = part.length - 1; i < part.length; j = i++)
-    if ((part[i][1] - part[j][1]) * (x - part[j][0]) - (part[i][0] - part[j][0]) * (z - part[j][1]) < 0) return false;
+    if ((part[i][1] - part[j][1]) * (x - part[j][0]) - (part[i][0] - part[j][0]) * (z - part[j][1]) < -ON_JOINT) return false;
   return true;
 };
 
@@ -131,22 +133,20 @@ export function layGround({
     tileX = x => Math.floor((x - rect.x0) / side),
     tileZ = z => Math.floor((z - rect.z0) / side);
   function file(into, part, row) {
-    const box = boxOf(part),
-      piece = { ...row, part, box, order: filed++ };
-    for (let i = Math.floor(box.x0 / reach); i <= Math.floor(box.x1 / reach); i++)
-      for (let j = Math.floor(box.z0 / reach); j <= Math.floor(box.z1 / reach); j++) {
-        const key = keyOf(i, j),
-          list = into.get(key);
-        if (list) list.push(piece);
-        else into.set(key, [piece]);
-      }
+    const piece = { ...row, part, box: boxOf(part), order: filed++ };
+    squaresUnder(part, reach, (i, j) => {
+      const key = keyOf(i, j),
+        list = into.get(key);
+      if (list) list.push(piece);
+      else into.set(key, [piece]);
+    });
   }
   function at(from, x, z, isMeant = null) {
     const list = from.get(keyOf(Math.floor(x / reach), Math.floor(z / reach)));
     if (!list) return null;
     for (let i = list.length - 1; i >= 0; i--) {
       const { box, part } = list[i];
-      if (x < box.x0 || x > box.x1 || z < box.z0 || z > box.z1) continue;
+      if (x < box.x0 - ON_JOINT || x > box.x1 + ON_JOINT || z < box.z0 - ON_JOINT || z > box.z1 + ON_JOINT) continue;
       if ((!isMeant || isMeant(list[i])) && inConvex(part, x, z)) return list[i];
     }
     return null;
