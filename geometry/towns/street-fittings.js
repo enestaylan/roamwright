@@ -47,21 +47,17 @@ const IRON = C(0x2b2f31),
   STEEL = C(0x8d9091),
   GALVANISED = C(0x6f7474),
   WOOD = C(0x8a6a48),
-  WARM = [1, 0.78, 0.5],
-  SOIL = C(0x4a3b2c);
+  WARM = [1, 0.78, 0.5];
 
 /** How far from the face of the kerb things stand, metres: lamps and signs, and the middle of a tree's pit. */
 export const FITTING_SETBACK = Object.freeze({ post: 0.55, tree: 0.95, front: 0.55 });
-/** Half the side of the open ground round a street tree, metres. */
-export const PIT_HALF = 0.62;
-
 const LAMP = { post: 8.2, arm: 1.7, inset: 0.26, lens: 0.095, low: 4.4, bracket: 3.9, reach: 0.75 };
 
 /**
  * One thing on a pavement.
  * @typedef {object} Fitting
  * @property {string} kind What it is: `lamp`, `lantern`, `signal`, `sign`, `bin`, `bench`, `bollard`, `hydrant`, `letters`, `cabinet`,
- *   `bicycles` or `pit` (a tree's: `half` from its middle to its rim, {@link PIT_HALF} unless told; `down` how far the rim goes below its foot, for level earth in paving that slopes); and, where a world puts one: `cart` with its `form` ({@link geometry/towns/cart-forms!CART_FORMS}), `bracket`
+ *   `bicycles` or `pit` (a tree's: `half` from its middle to its rim, {@link geometry/towns/lane-fittings!PIT_HALF} unless told; `lean` how much it rises for a metre along its street and for one out of it, where the paving slopes); and, where a world puts one: `cart` with its `form` ({@link geometry/towns/cart-forms!CART_FORMS}), `bracket`
  *   (a lantern on an arm out of a wall `up` metres over the street), `tables`, `parasol`, `stop` or `tallSign`, with what `buildTableSet`, `buildParasol`, `buildStop`
  *   or `buildTallSign` take besides; and what stands in a square (square-fittings.js): `globe`, `bowl`, `postBin`, `lightMast`, `floodlight`, `floodMast`, `flagpole`, `pillar`, `noticeBoard` or `planter`;
  *   beside a road ({@link geometry/towns/road-lamps!ROAD_LAMPS}, {@link geometry/towns/road-signs!ROAD_SIGNS}), on an avenue ({@link geometry/towns/avenue-things!AVENUE_THINGS}) and flat in its ground ({@link geometry/towns/street-iron!STREET_IRON}) what those tables name.
@@ -445,23 +441,6 @@ function bicycles(faces, item) {
   }
 }
 
-function pit(faces, { pick, half = PIT_HALF, down = 0 }) {
-  faces.use(SURFACE.soil, SOIL, 0.6);
-  faces.face([
-    [-half, 0.012, half],
-    [half, 0.012, half],
-    [-half, 0.012, -half],
-    [half, 0.012, -half],
-  ]);
-  faces.use(SURFACE.granite, C(0x8c8a85), 0.6);
-  const edge = 0.07,
-    high = pick < 0.35 ? 0.09 : 0.025;
-  faces.slab([-half - edge, half + edge], [-down, high], [half, half + edge], SIDE.all);
-  faces.slab([-half - edge, half + edge], [-down, high], [-half - edge, -half], SIDE.all);
-  faces.slab([-half - edge, -half], [-down, high], [-half, half], SIDE.all);
-  faces.slab([half, half + edge], [-down, high], [-half, half], SIDE.all);
-}
-
 const BUILDERS = {
   ...SQUARE_FITTINGS,
   ...YARD_FITTINGS,
@@ -479,7 +458,6 @@ const BUILDERS = {
   sign: signPost,
   bench,
   bicycles,
-  pit,
   bracket,
   stop: buildStop,
   tallSign: buildTallSign,

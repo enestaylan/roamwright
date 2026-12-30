@@ -5,13 +5,15 @@
 import { ironCover, slotDrain } from 'roamwright/geometry/ground/drains.js';
 import { roundOutline } from 'roamwright/geometry/ground/basin.js';
 import { offBrink } from 'roamwright/geometry/ground/off-brink.js';
+import { arcLine } from 'roamwright/geometry/towns/screen-walls.js';
 import { buildFitting } from 'roamwright/geometry/towns/street-fittings.js';
 import { readMapLine } from 'roamwright/geometry/maps/map-features.js';
 import { POINTS, WATERS } from './data/map.js';
+import { BOWL_FLOWERS } from './data/planting.js';
 import { LEVELS } from './levels.js';
 import { BOOMS } from './roads.js';
 import { STAIR_DOORS } from './staff-quarter.js';
-import { STATUE } from './square.js';
+import { BOWL, STATUE } from './square.js';
 import { tendLibraryBed } from './center/library-bed.js';
 import { avenueLamps, gateWarning, junctionPosts } from './center/roadside.js';
 import { buildStops } from './stops.js';
@@ -71,6 +73,16 @@ const STANDING = [
 export const COPPERS = '-40.6,51 -37,43.8 -24.4,43.6 -20.6,50.8';
 const REDS = [0x5a1f1c, 0x7a2f24, 0x8c4a2a, 0x4a1a1c, 0x9a6a34],
   BROWNS = [0x8a6a34, 0xa8863c, 0x6e5230, 0x7c7a3a];
+
+const EARTH = { surface: 'soil', colour: 0x4a3b2c, wear: 0.5 },
+  RIM = BOWL.first + (BOWL.rows - 1) * BOWL.deep, // metres from the middle of the bowl to its highest row
+  ringAt = (r, [from, to]) => arcLine([BOWL.x, BOWL.z], r, from * Math.PI, to * Math.PI, 0.6),
+  borderOf = ends => [...ringAt(RIM + 0.14, ends), ...ringAt(RIM + BOWL.deep - 0.12, ends).reverse()],
+  BORDERS = BOWL_FLOWERS.map(({ line, ends, y = level('science').y + BOWL.rows * BOWL.high, blossoms }) => ({
+    points: ends ? borderOf(ends) : readMapLine(line),
+    y,
+    blossoms,
+  }));
 
 const facing = (x, z, to) => {
   const [dx, dz] = [to[0] - x, to[1] - z],
@@ -163,19 +175,30 @@ export function thingsInPaving() {
     ...ironCover(-26.2, 17.2, { y: square + 0.003, square: true, round: 0.22, turn: 0.05 }),
     ...ironCover(-27.4, 61.4, { y: terrace + 0.003 }),
     ...readMapLine(COPPERS).map(([x, z]) => ({
-      ...{ points: roundOutline(x, z, 0.95), y: terrace + 0.01, surface: 'soil', colour: 0x4a3b2c, wear: 0.5 },
+      ...{ ...EARTH, points: roundOutline(x, z, 0.95), y: terrace + 0.01 },
       edge: { width: 0.18, rise: 0.05, surface: 'granite', colour: 0x8d8c88 },
+    })),
+    ...BORDERS.map(({ points, y }) => ({
+      ...EARTH,
+      points,
+      y: y + 0.01,
+      edge: { width: 0.09, rise: 0.05, surface: 'granite', colour: 0xa39e95 },
     })),
   ];
 }
 
 /**
- * The beds of flowers at the maples' feet.
+ * The beds of flowers at the maples' feet and round the bowl of the fountain.
  * @param {(x: number, z: number) => number} groundAt How high the land lies, metres.
  * @returns {object[]} As `flowerBed` takes them.
  */
-export const flowersAt = groundAt =>
-  readMapLine(COPPERS).map(([x, z], i) => ({ points: roundOutline(x, z, 0.9), hollow: { x, z, r: 0.24 }, groundAt, seed: i + 1 }));
+export const flowersAt = groundAt => [
+  ...readMapLine(COPPERS).map(([x, z], i) => ({ points: roundOutline(x, z, 0.9), hollow: { x, z, r: 0.24 }, groundAt, seed: i + 1 })),
+  ...BORDERS.map(({ points, blossoms }, i) => ({
+    ...{ points, blossoms, groundAt, seed: i + 9 },
+    ...{ apart: 0.18, high: 0.27, head: 0.037, each: 4, layers: 3, leaves: 8, slim: 0.17 },
+  })),
+];
 
 /** @returns {object} What lies on the paving, as `strewPaving` takes it: leaves under the maples and along the pool's rim, gum and ends where people sit and wait, stains. */
 export function strewnThere() {
