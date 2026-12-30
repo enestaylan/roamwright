@@ -37,14 +37,14 @@ const MOSS = 0.6; // how thick it grows on the oldest stone
  * for who stands near, `grain` the tile that grain is of where it is not its own, `tag` that it knows how high over the street it is, for the damp and the dust, `mossy` that moss grows on it.
  */
 export const STUFF_LOOKS = Object.freeze({
-  wall: { kind: 'tri', tex: 'plaster', scale: 0.14, gain: 1.75, bump: 2.4, fine: 1, tag: true, wash: true },
-  stone: { kind: 'tri', tex: 'stone', scale: 0.34, gain: 1.9, bump: 3.6, fine: 1.2, grain: 'plaster', tag: true, mossy: true },
-  rubble: { kind: 'tri', tex: 'rubble', scale: 0.4, gain: 1.85, bump: 3, fine: 1.1, grain: 'plaster', tag: true, mossy: true },
-  brick: { kind: 'tri', tex: 'brick', scale: 0.78, gain: 2.3, bump: 2.6, tag: true },
-  wood: { kind: 'tri', tex: 'wood', scale: 0.3, gain: 2, bump: 3.6, fine: 1.3, tag: true },
+  wall: { kind: 'tri', tex: 'plaster', scale: 0.14, gain: 1.75, bump: 2.4, fine: 1, tag: true, wash: true, worn: 0.018 },
+  stone: { kind: 'tri', tex: 'stone', scale: 0.34, gain: 1.9, bump: 3.6, fine: 1.2, grain: 'plaster', tag: true, mossy: true, worn: 0.018 },
+  rubble: { kind: 'tri', tex: 'rubble', scale: 0.4, gain: 1.85, bump: 3, fine: 1.1, grain: 'plaster', tag: true, mossy: true, worn: 0.028 },
+  brick: { kind: 'tri', tex: 'brick', scale: 0.78, gain: 2.3, bump: 2.6, tag: true, worn: 0.008 },
+  wood: { kind: 'tri', tex: 'wood', scale: 0.3, gain: 2, bump: 3.6, fine: 1.3, tag: true, worn: 0.009 },
   roof: { kind: 'tile', tex: 'roof', scale: 0.3, gain: 3.3, bump: 7 },
-  metal: { kind: 'tri', tex: 'plaster', scale: 0.09, gain: 1.5, bump: 1.6, rough: 0.58, metal: 0.35 },
-  timber: { kind: 'tri', tex: 'timber', planked: true, gain: 0.95, bump: 4 },
+  metal: { kind: 'tri', tex: 'plaster', scale: 0.09, gain: 1.5, bump: 1.6, rough: 0.58, metal: 0.35, worn: 0.004 },
+  timber: { kind: 'tri', tex: 'timber', planked: true, gain: 0.95, bump: 4, worn: 0.007 },
 });
 
 /**

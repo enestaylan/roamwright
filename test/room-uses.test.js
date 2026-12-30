@@ -57,6 +57,40 @@ test('who sits in a class or at the computers faces the board', () => {
   }
 });
 
+test('a critiqueStudio leaves room between the models and the jury and faces the audience towards the work', () => {
+  const { placed } = furnishRoom(startRoom('review', { x: 0, z: 0 }), 'critiqueStudio', { wide: 14, deep: 12, doors: [[0, 6]] });
+  const of = thing => placed.filter(p => p.thing === thing);
+  assert.equal(of('hungScreen').length, 3);
+  assert.ok(of('pinUpWall').length >= 4);
+  assert.equal(of('tubeTable').length, 3);
+  assert.ok(of('shellChair').length > 12);
+  assert.ok(of('shellChair').every(p => Math.cos(p.yaw) < -0.85 && p.z > 0));
+  const models = of('modelOnPlinth').filter(p => Math.abs(p.x) < 3.5);
+  assert.equal(models.length, 3);
+  for (const model of models) {
+    assert.ok(of('hungScreen').every(screen => screen.z < model.z));
+    assert.ok(of('tubeTable').every(desk => desk.z - model.z > 2));
+  }
+});
+
+test('a deskClassroom seats pairs looking at the board with a clear aisle', () => {
+  const { placed } = furnishRoom(startRoom('pairs', { x: 0, z: 0 }), 'deskClassroom', { wide: 9, deep: 8, doors: [[3.5, 4]] }),
+    seats = placed.filter(item => item.thing === 'shellChair'),
+    desks = placed.filter(item => item.thing === 'tubeTable' && item.z > -2.5);
+  assert.ok(desks.length >= 6);
+  assert.equal(seats.length, desks.length * 2);
+  for (const seat of seats) {
+    assert.ok(Math.cos(seat.yaw) < -0.95);
+    assert.ok(desks.some(d => Math.abs(seat.x - d.x) < 0.66 && seat.z > d.z && seat.z - d.z < 0.8));
+    assert.ok(seat.x < 3.6);
+  }
+  for (const thing of ['whiteboard', 'rollScreen'])
+    assert.ok(
+      placed.some(item => item.thing === thing && item.z < -3.5),
+      thing,
+    );
+});
+
 test('what people left on tables and how they left their chairs: by chance, no two tables alike, within the tops', () => {
   const furnished = (more, seed = 1) =>
       furnishRoom(

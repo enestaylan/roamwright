@@ -25,7 +25,8 @@ import { clothSheet, sewnOn, threads } from './cloth-sheet.js';
 import { standAt, within } from './craft.js';
 import { limb } from './limb.js';
 import { timber } from './timber.js';
-import { sidesFor, turned } from './turned.js';
+import { turned } from './turned.js';
+import { sidesFor } from '../meshes/round-sides.js';
 
 const WOOD = 0x4e3c2a,
   CLOTH = 0x7a2f28,

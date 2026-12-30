@@ -7,7 +7,7 @@ export { MASS_KIND, enterStone, looseStones, noteLooseStones, noteStones, stoneF
 export { STONE_FEET, STONE_GATHERING, gatherAtStones, strewStoneFeet } from './stone-feet.js';
 export { STONE_REST, settleStones, settleStonesUnder } from './stone-rest.js';
 export { STONE_SEAT, seatStone } from './stone-seat.js';
-export { drawStonesWith, meshWithStones, partStones } from './loose-stones.js';
+export { drawStonesWith, meshWithStones, meshWithStonesWork, partStones } from './loose-stones.js';
 export { STAIN_SKIN_DEFAULTS, stainSkin, stainTowerFaces, stainWallFaces, stainWallNearPoints } from './stone-skin.js';
 export { chipEdges, cutAlong } from './stone-edges.js';
 export { beddedCrag } from './bedded-crag.js';

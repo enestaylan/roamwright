@@ -7,6 +7,8 @@
  * import { lowWall } from 'roamwright/geometry/props/room-divider-parts.js';
  *
  * lowWall(new GeometryBuilder(), { wide: 4, high: 1.05, screen: 0.5 });
+ * lowWall(new GeometryBuilder(), { wide: 3, deep: 0.55, trough: 0.3 }); // a planted divider
+ * lowWall(new GeometryBuilder(), { wide: 8, high: 0.6, of: 'stone', kick: 0, coping: 0, ease: 0.025 }); // cast in one piece
  * ```
  *
  * @level part
@@ -26,6 +28,7 @@ export const lowWall = definePart(
     wide: [2, 0.2, 100, 'm'],
     high: [1.05, 0.1, 2.5, 'm'],
     deep: [0.16, 0.04, 2, 'm'],
+    ease: [0, 0, 0.3, 'm'], // bevel of a solid wall without coping
     kick: [0.1, 0, 0.6, 'm'], // the strip along its foot, where shoes reach it
     coping: [0.045, 0, 0.4, 'm'], // how thick that is; 0 for none
     over: [0.02, 0, 0.4, 'm'], // how far it stands out
@@ -47,9 +50,12 @@ export const lowWall = definePart(
       rim = trough ? Math.min(0.05, deep * 0.25) : 0;
     within(into, of, own, builder => {
       const { casing } = metalBench(builder, own, color);
-      for (let i = 0; i < lengths; i++) {
-        const [from, to] = [i, i + 1].map(k => -x + (k * wide) / lengths);
-        if (!rim) casing([from, kick, -z], [to, top, z], { ease: 0, against: UNDER });
+      // A cast wall has no joints in the bevel. Keep the full width where a cap or the sides of a trough sit.
+      const bevel = !rim && !coping ? own.ease : 0,
+        blocks = bevel ? 1 : lengths;
+      for (let i = 0; i < blocks; i++) {
+        const [from, to] = [i, i + 1].map(k => -x + (k * wide) / blocks);
+        if (!rim) casing([from, kick, -z], [to, top, z], { ease: bevel, against: UNDER });
         else {
           casing([from, kick, -z], [to, top - trough, z], { ease: 0, against: UNDER });
           for (const s of [-1, 1]) casing([from, top - trough, s > 0 ? z - rim : -z], [to, top, s > 0 ? z : -z + rim], { ease: 0 });

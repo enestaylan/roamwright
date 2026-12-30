@@ -16,6 +16,7 @@ import { heldHeights, workedHeights } from 'roamwright/geometry/ground/ground-he
 import { createNaturalCover } from 'roamwright/geometry/land/natural-cover.js';
 import { insetPolygon, insidePolygon } from 'roamwright/math/plane/polygon.js';
 import { playYardLand } from 'roamwright/geometry/towns/play-yard.js';
+import { turnedAbout } from 'roamwright/math/plane/turned.js';
 import { readMapLine } from 'roamwright/geometry/maps/map-features.js';
 import { COUNTRY } from './around/hold.js';
 import { avenueAreas } from './center/avenue.js';
@@ -32,7 +33,13 @@ import { coveredGround, quarterCover } from './lojmans/cover.js';
 import { PLAYGROUND } from './lojmans/playground.js';
 import { schoolGround, schoolSteps } from './lojmans/school.js';
 import { slopeGround } from './lojmans/slope.js';
-import { FAR_ROADS, ROUND_ROADS, courts, lakes, roadSheet } from './outskirts.js';
+import { FAR_ROADS, ROUND_ROADS, courts, farWoods, lakes, roadSheet } from './outskirts.js';
+import { clubAreas } from './estates/club.js';
+import { estateCourts } from './estates/courts.js';
+import { pathAreas } from './estates/paths.js';
+import { pondAreas } from './estates/pond.js';
+import { STREETS, streetAreas, streetMouths } from './estates/streets.js';
+import { estateCover, woodCover } from './estates/wood.js';
 import { AT, FOOTPRINT, SHELF, landUnder, shelfAt } from './odeon/figures.js';
 import { onRoads } from './roads.js';
 import { ASPHALT, HEXAGONS, KERB, PAINT, classOf, kerbSides, roadAt } from './road-looks.js';
@@ -160,7 +167,27 @@ let led = [];
 /** @returns {{ x: number, z: number, nx: number, nz: number }[]} The doors that lead out of the houses one walks into, once the ground was laid (`campusGround`). */
 export const doorsOfCampus = () => led;
 
+let beside = [];
+/** @returns {{ x: number, z: number, r: number }[]} What stands on the ground outside the houses one walks into (a bench, a cage for bags), once the ground was laid: nothing is planted within `r`. */
+export const thingsByHouses = () => beside;
+
 const UP = 3; // metres over the land from which on a door is one to a roof or a balcony
+
+const OVERHEAD = 1.5, // metres over the ground floor from which on a thing hangs on a wall, and what grows may stand under it
+  ELBOW = 1.6; // metres kept free round one that stands
+
+// What of a house's outside things stands on the ground, each by its middle.
+function standingBy({ at, turn = 0, around }) {
+  const point = turnedAbout(...at, turn);
+  return (around?.things ?? [])
+    .filter(({ y = 0, places }) => places && y < OVERHEAD)
+    .flatMap(({ wide = 0.6, places }) =>
+      places.filter(Array.isArray).map(([along, across]) => {
+        const [x, z] = point(along, across); // what stands on another thing's joint is no row of numbers, and stands where that does
+        return { x, z, r: wide / 2 + ELBOW };
+      }),
+    );
+}
 
 /**
  * @param {object[]} plans As {@link campusGround} takes them.
@@ -172,12 +199,13 @@ export function askedOfWays(plans) {
       doorsOut(plan, { leaveOut: rounds[i].sunk, onDecks: false, houses: plans }).filter(({ x, z, y }) => y - bareLand(x, z) < UP),
     );
   led = doors.flat();
+  beside = plans.flatMap(standingBy);
   rounds.push(schoolSteps()); // a closed house, whose doors lead nowhere
   return {
     ...{ rounds, doors },
     asked: {
       own: rounds.flatMap(round => round.flights),
-      level: rounds.flatMap(({ grades }) => grades.map(({ points }) => points)),
+      level: rounds.flatMap(({ grades }) => grades),
       // (the Odeon's doors open on its own forecourt, and none needs a path)
       feet: doors.flatMap((each, i) =>
         each
@@ -217,6 +245,7 @@ export function campusGround(plans) {
       ...staffGrades(),
       ...doors.flat().map(door => placeBefore(door)),
       ...rounds.flatMap(({ grades }) => grades),
+      ...estateCourts(bareLand).grades,
     ],
     around = [
       ...roads.flatMap(road => graded([road], besideRoad(road), 7)).map(road => ({ ...road, first: true })),
@@ -337,14 +366,8 @@ export function campusGround(plans) {
       later: 900,
       cell: 16,
       fine: 4,
-      base: STEPPE,
-      areas: [
-        ...countryAreas(),
-        ...each(
-          WOODS.filter(line => readMapLine(line).some(isBeyond)),
-          { surface: 'grass', colour: 0x606646, wear: 0.55, seed: 4 },
-        ),
-      ],
+      base: { ...STEPPE, covered: true },
+      areas: countryAreas(),
       ways: [
         { ...ODEON_LAND, points: insetPolygon(FOOTPRINT, -9) ?? FOOTPRINT },
         ...[...courts(), ...beside.walks, ...ways, ...beside.islands].filter(isOver),
@@ -353,17 +376,28 @@ export function campusGround(plans) {
         ...centerGrounds.areas,
         ...ofHouses.filter(isOver),
         ...coffeeGrounds.areas, // its drive ends under the avenue
+        ...streetAreas(),
         ...asphalt.filter(isOver),
         ...junctions.corners,
         ...pavement.filter(pastCampus),
         ...marked.filter(isOver),
+        ...pathAreas(),
+        ...pondAreas(),
+        ...clubAreas(),
+        ...estateCourts(bareLand).areas,
+        ...streetMouths(roadSheet().isOnRoad),
       ],
+      cover: createNaturalCover({
+        ...{ country: 'steppe', seed: 7, held: 6, tones: { straw: 0x979064, grass: 0x86855a } },
+        areas: [...[...farWoods(), ...WOODS.map(readMapLine).filter(line => line.some(isBeyond))].map(woodCover), ...estateCover()],
+      }),
       hem: 5,
     },
     roads: [
       ...ROUND_ROADS.map(({ name, width, line }) => ({ name, width, line })),
       ...WALKS.map(({ name, width, line }) => ({ name, width, line: readMapLine(line), isPath: true })),
       ...FAR_ROADS,
+      ...STREETS,
     ],
     walls: WALLS.map(line => readMapLine(line)),
   };

@@ -110,6 +110,7 @@ const bright = ([red, green, blue]) => red + green + blue > 0.9;
 
 // The writing on a sign, as large as its place lets it be.
 function writeSign(work, { u0, u1, unit, sign, light, deal }, [v0, v1], out) {
+  if (!deal.sign) return;
   const { walls, dress, level, chance } = work,
     random = mulberry32(Math.floor(chance(unit, 0, 60) * 2 ** 31)),
     broad = textWidth(deal.sign),
@@ -145,6 +146,7 @@ function writeWindow(work, { unit, deal: { window } }, [from, to], low) {
 
 // A sign on a bracket that stands out over the pavement, seen by who walks along it.
 function buildBlade(work, { u0, u1, unit, light, deal: { badge } }, foot) {
+  if (!badge) return;
   const { walls, dress, level, chance } = work,
     tall = chance(unit, 11, 46) < 0.4,
     [half, high] = tall ? [0.24, 1.3] : [0.36, 0.72],
@@ -193,7 +195,7 @@ function buildShopDoor(work, at, low, room) {
   walls.use(SURFACE.metal, BRUSHED, 0.15, dress.seed);
   walls.slab([at + 0.06, end - 0.06], [0.05, 0.17], [-0.05, -0.036], SIDE.front);
   const pull = end - 0.16;
-  walls.drum([pull, 0.85, -0.005], 0.5, [0.013, 0.013], 6, false);
+  walls.drum([pull, 0.85, -0.005], 0.5, [0.013, 0.013], { sides: 6, capped: false });
   for (const v of [0.92, 1.28]) walls.bar([pull, v, -0.05], [pull, v, -0.005], 0.008);
   walls.slab([at - 0.05, end + 0.05], [0, 0.02], [-0.14, 0.12], SIDE.front + SIDE.top + SIDE.left + SIDE.right);
 }

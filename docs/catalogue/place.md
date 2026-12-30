@@ -26,6 +26,10 @@ Level 4 of 6; made of: [Wholes](whole.md); goes into: [A world](world.md). [All 
 
 `createCraftYards` of `geometry/towns/craft-yards.js`: [its smallest example](geometry-towns-a-f.md#a-boatyard-a-timber-yard-a-tannerys-racks-or-a-raft-of-logs).
 
+## A border of shrubs and flowering plants against the outside of a house
+
+`gardenBorders` of `geometry/plants/garden-borders.js`: [its smallest example](geometry-plants.md#a-border-of-shrubs-and-flowering-plants-against-the-outside-of-a-house).
+
 ## A building one walks into through its own door, with rooms, stairs and furniture
 
 `createWalkInBuilding` of `rendering/premises/walk-in-building.js`: [its smallest example](rendering-premises.md#a-building-one-walks-into-through-its-own-door-with-rooms-stairs-and-furniture).
@@ -558,9 +562,9 @@ Level 4 of 6; made of: [Wholes](whole.md); goes into: [A world](world.md). [All 
 
 `createPropDig` of `rendering/props/prop-dig.js`: [its smallest example](rendering-props.md#a-street-dug-up-for-repair).
 
-## A street lamp, a globe lamp, a road sign, a direction board, a bench, a bin, a bollard, a hydrant, a floodlight at a monument, a flagpole, a pillar of posters, a glazed notice board, swings and a slide, a line of washing, a niche for a house's bins, a house number, steps to a raised door or a roof over parked cars, for a street, a yard, a square, a park or a campus
+## A street lamp, a globe lamp, a road sign, a direction board, a bench, a bin, a bollard, a hydrant, a floodlight at a monument, a flagpole, a pillar of posters, a glazed notice board, a niche for a house's bins, a roof over parked cars, swings and a slide or a line of washing, a porter's hut or a wall with an estate's name at its gate, a hall of stretched fabric over a tennis court, a roof of solar panels over a row of parked cars, for a street, a yard, a square, a park or a campus, swings and a slide, a line of washing, a house number, steps to a raised door or a roof over parked cars
 
-`buildFitting` of `geometry/towns/street-fittings.js`: [its smallest example](geometry-towns-s-z.md#a-street-lamp-a-globe-lamp-a-road-sign-a-direction-board-a-bench-a-bin-a-bollard-a-hydrant-a-floodlight-at-a-monument-a-flagpole-a-pillar-of-posters-a-glazed-notice-board-swings-and-a-slide-a-line-of-washing-a-niche-for-a-houses-bins-a-house-number-steps-to-a-raised-door-or-a-roof-over-parked-cars-for-a-street-a-yard-a-square-a-park-or-a-campus).
+`buildFitting` of `geometry/towns/street-fittings.js`: [its smallest example](geometry-towns-s-z.md#a-street-lamp-a-globe-lamp-a-road-sign-a-direction-board-a-bench-a-bin-a-bollard-a-hydrant-a-floodlight-at-a-monument-a-flagpole-a-pillar-of-posters-a-glazed-notice-board-a-niche-for-a-houses-bins-a-roof-over-parked-cars-swings-and-a-slide-or-a-line-of-washing-a-porters-hut-or-a-wall-with-an-estates-name-at-its-gate-a-hall-of-stretched-fabric-over-a-tennis-court-a-roof-of-solar-panels-over-a-row-of-parked-cars-for-a-street-a-yard-a-square-a-park-or-a-campus-swings-and-a-slide-a-line-of-washing-a-house-number-steps-to-a-raised-door-or-a-roof-over-parked-cars).
 
 ## A street that climbs a hill in steps
 
@@ -722,6 +726,10 @@ Level 4 of 6; made of: [Wholes](whole.md); goes into: [A world](world.md). [All 
 
 `createSteppeCampProps` of `geometry/props/prop-steppe-camp.js`: [its smallest example](geometry-props-m-r.md#a-yurt-of-hides-a-clans-standard-and-a-hearth-on-the-steppe).
 
+## Adjoining mapped courts at one height inside one fence
+
+`courtGroup` of `geometry/towns/court-group.js`: [its smallest example](geometry-towns-a-f.md#adjoining-mapped-courts-at-one-height-inside-one-fence).
+
 ## An altar with candles, a painting on a wall or a bar with its shelves
 
 `createRoomChamber` of `geometry/rooms/room-chamber.js`: [its smallest example](geometry-rooms.md#an-altar-with-candles-a-painting-on-a-wall-or-a-bar-with-its-shelves).
@@ -789,6 +797,10 @@ Level 4 of 6; made of: [Wholes](whole.md); goes into: [A world](world.md). [All 
 ## Bees, hornets or bats that hover and dart about a place
 
 `createInsectSwarm` of `rendering/animals/insect-swarm.js`: [its smallest example](rendering-animals.md#bees-hornets-or-bats-that-hover-and-dart-about-a-place).
+
+## Benches with bins, alternating lamps, clipped hedges and a guarded gate along a street
+
+`staggeredFittings` of `geometry/towns/way-rows.js`: [its smallest example](geometry-towns-s-z.md#benches-with-bins-alternating-lamps-clipped-hedges-and-a-guarded-gate-along-a-street).
 
 ## Benches, jars and barrels before the houses of an old street, the doors left free
 
@@ -966,6 +978,10 @@ Level 4 of 6; made of: [Wholes](whole.md); goes into: [A world](world.md). [All 
 
 `createProps` of `geometry/props/props.js`: [its smallest example](geometry-props-m-r.md#everything-that-stands-about-a-camp-a-market-a-quay-a-farm-or-a-road-from-one-call).
 
+## Fabric halls on mapped footprints and solar carports with one or two rows of bays
+
+`hallOnOutline` of `geometry/towns/roof-plans.js`: [its smallest example](geometry-towns-m-r.md#fabric-halls-on-mapped-footprints-and-solar-carports-with-one-or-two-rows-of-bays).
+
 ## Fallen stones and blocks at the foot of a cliff
 
 `meshTalusStones` of `rendering/land/strata-talus.js`: [its smallest example](rendering-land.md#fallen-stones-and-blocks-at-the-foot-of-a-cliff).
@@ -1097,6 +1113,10 @@ Level 4 of 6; made of: [Wholes](whole.md); goes into: [A world](world.md). [All 
 ## Lanterns on poles along a quay, on a landing stage or round a market place
 
 `planPoleLanterns` of `geometry/towns/pole-lanterns.js`: [its smallest example](geometry-towns-m-r.md#lanterns-on-poles-along-a-quay-on-a-landing-stage-or-round-a-market-place).
+
+## Layouts for classrooms, laboratories and offices that I can change before furnishing a room
+
+`WORKPLACES` of `geometry/rooms/workplace-uses.js`: [its smallest example](geometry-rooms.md#layouts-for-classrooms-laboratories-and-offices-that-i-can-change-before-furnishing-a-room).
 
 ## Lizards on a sunny wall that dart away
 
@@ -1238,6 +1258,10 @@ Level 4 of 6; made of: [Wholes](whole.md); goes into: [A world](world.md). [All 
 
 `createStreetRiders` of `motion/towns/street-riders.js`: [its smallest example](motion-towns.md#people-on-the-bicycles-of-a-street).
 
+## People sitting together at tables or standing in groups by a display
+
+`atChairs` of `motion/towns/chair-parties.js`: [its smallest example](motion-towns.md#people-sitting-together-at-tables-or-standing-in-groups-by-a-display).
+
 ## People to walk along the pavements of a real map and to cross where it says so
 
 `footWays` of `geometry/towns/foot-ways.js`: [its smallest example](geometry-towns-a-f.md#people-to-walk-along-the-pavements-of-a-real-map-and-to-cross-where-it-says-so).
@@ -1285,6 +1309,10 @@ Level 4 of 6; made of: [Wholes](whole.md); goes into: [A world](world.md). [All 
 ## Pools of light on the street under its lamps and windows
 
 `createLampLightMap` of `rendering/light/lamp-light-map.js`: [its smallest example](rendering-light.md#pools-of-light-on-the-street-under-its-lamps-and-windows).
+
+## Poolside loungers in pairs under parasols
+
+`terracePlaces` of `geometry/towns/pool-terrace.js`: [its smallest example](geometry-towns-m-r.md#poolside-loungers-in-pairs-under-parasols).
 
 ## Porters who carry goods from the harbour, and travellers through a town's gates
 
@@ -1429,6 +1457,10 @@ Level 4 of 6; made of: [Wholes](whole.md); goes into: [A world](world.md). [All 
 ## Streets, rivers and houses out of a GeoJSON file of a real place
 
 `readMapLine` of `geometry/maps/map-features.js`: [its smallest example](geometry-maps.md#streets-rivers-and-houses-out-of-a-geojson-file-of-a-real-place).
+
+## Stretches of roadside garden walls, fences and gates following the slope
+
+`roadsideFences` of `geometry/towns/roadside-fences.js`: [its smallest example](geometry-towns-m-r.md#stretches-of-roadside-garden-walls-fences-and-gates-following-the-slope).
 
 ## Students in the rooms of a building, people in an office, a waiting room, a canteen
 

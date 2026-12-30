@@ -11,9 +11,11 @@ import { guardRail } from 'roamwright/geometry/towns/guard-rail.js';
 import { buildFitting } from 'roamwright/geometry/towns/street-fittings.js';
 import { readMapLine } from 'roamwright/geometry/maps/map-features.js';
 import { GUARD_RAIL } from './data/dry-ground.js';
+import { COURT_BORDERS, COURT_FLOWERS } from './data/sports-garden.js';
 import { POINTS, WATERS } from './data/map.js';
 import { BOWL_FLOWERS, DRUM } from './data/planting.js';
 import { LEVELS } from './levels.js';
+import { libraryBenches } from './library.js';
 import { BOOMS } from './roads.js';
 import { STAIR_DOORS } from './staff-quarter.js';
 import { BOWL, PANELS, STATUE } from './square.js';
@@ -108,7 +110,7 @@ export const BENCHES = readMapLine(POINTS.benches)
     const looks = isByPool ? Math.atan2(POOL[0] - x, POOL[1] - z) : Math.PI / 2;
     return { ...offBrink(level('terrace').points, { x, z, yaw: looks }, AT_BENCH), looks };
   })
-  .concat({ x: DRUM.x + DRUM.r + 1.07, z: DRUM.z - 1.1, looks: Math.PI - 0.28 });
+  .concat({ x: DRUM.x + DRUM.r + 1.07, z: DRUM.z - 1.1, looks: Math.PI - 0.28 }, libraryBenches);
 
 // how far from the middle of a thing people keep, metres
 const KEPT_FROM = { globe: 0.45, bowl: 0.45, floodlight: 0.45, planter: 2.1, postBin: 0.6, noticeBoard: 1, pillar: 0.9, bicycles: 1.4, bollard: 0.4, hydrant: 0.5, cabinet: 0.9, crossingSign: 0.45 }; // prettier-ignore
@@ -168,6 +170,7 @@ const patch = (x, z, wide, deep, colour, y, surface = 'setts') => ({
 export function thingsInPaving() {
   const [square, terrace, walk] = ['square', 'terrace', 'walk'].map(name => level(name).y);
   return [
+    ...COURT_BORDERS,
     // Paving runs behind the round bed, separating it from the long strip of junipers.
     { ...PANELS, points: readMapLine('-26,280 -16,280 -16,286.8 -26,286.8') },
     {
@@ -206,7 +209,7 @@ export function thingsInPaving() {
 }
 
 /**
- * The beds of flowers at the maples' feet and round the bowl of the fountain.
+ * The beds of flowers at the maples' feet, round the bowl of the fountain and along the sports hall stair.
  * @param {(x: number, z: number) => number} groundAt How high the land lies, metres.
  * @returns {object[]} As `flowerBed` takes them.
  */
@@ -216,6 +219,7 @@ export const flowersAt = groundAt => [
     ...{ points, blossoms, groundAt, seed: i + 9 },
     ...{ apart: 0.18, high: 0.27, head: 0.037, each: 4, layers: 3, leaves: 8, slim: 0.17 },
   })),
+  ...COURT_FLOWERS.map(bed => ({ ...bed, groundAt })),
 ];
 
 /** @returns {object} What lies on the paving, as `strewPaving` takes it: leaves under the maples and along the pool's rim, gum and ends where people sit and wait, stains. */

@@ -1,7 +1,7 @@
 // The ready tools that look: stills, sheets and strips of a page, and checks that read it and time nothing. A line of the table is told
 // of in tool-table.cjs.
 'use strict';
-const { num, numbers, option } = require('./tool-words.cjs');
+const { num, numbers, option, plain } = require('./tool-words.cjs');
 
 /** @type {Record<string, import('./tool-table.cjs').ToolLine>} */
 module.exports = {
@@ -175,6 +175,15 @@ module.exports = {
     from: 'look-compare.cjs',
     run: 'runImageDiff',
     passed: ({ differ }) => !differ,
+  },
+  'natural-forms': {
+    about:
+      'what looks geometric near the visitor, by the thing it belongs to, the worst first: unworn edges, few-sided rounds, facets, kinks',
+    use: "['<address>;<address>'] [--hour=0.4] [--name=natural-forms]",
+    kind: 'look',
+    from: 'natural-forms.cjs',
+    run: 'runNaturalForms',
+    take: words => ({ addresses: plain(words)[0]?.split(';'), hour: num(option(words, 'hour')), name: option(words, 'name') }),
   },
   'person-look': {
     about: 'one of the people where they live: front, three quarters, side, back and face',

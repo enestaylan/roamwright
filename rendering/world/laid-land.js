@@ -54,7 +54,7 @@ const BOUND = 0.445; // of the side: how far from the middle one gets
  * @param {ReturnType<import('../../motion/visitor/soft-border.js').borderBeside>} [o.border] In the place of `bound`, a border that follows the ways and places one may visit.
  * @param {number} [o.softBorder=0] Metres before either over which whoever goes on out grows slower, so that they stand without a wall (`slackenAtBorder`).
  * @param {object[]} [o.roads=[]] The world's roads, for its map; they are drawn only where an area is laid for them.
- * @param {{ size?: number, rect?: object, cell?: number, base?: object, areas?: object[], ways?: object[], hem?: number, later?: number }} [o.round] The country round it, laid in the same way but coarser: `size` metres
+ * @param {{ size?: number, rect?: object, cell?: number, base?: object, areas?: object[], ways?: object[], hem?: number, later?: number, cover?: object }} [o.round] The country round it, `cover` how its grass is worn or coloured, laid in the same way but coarser: `size` metres
  *   across, or in a `rect` as the land itself, in squares of `cell` (16); `areas` its own, `ways` its roads, laid as finely as the land itself, `hem` how far its finer middle hangs down at the seam (2), `later` how
  *   far from the origin a road lies wholly, metres, that is laid finely only when the visitor comes as near as that: until then it lies there plainly, in its own colours, without kerbs.
  * @param {number | null} [o.seaLevel=null] The height of a sea, metres. @param {object | null} [o.sea] Draws it (`createSimpleWater`), over all the land there is; if

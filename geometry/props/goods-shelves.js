@@ -146,7 +146,7 @@ export const shelfGoods = definePart(
     const chance = mulberry32(seed),
       kind = kinds.length > 1 ? kinds[Math.floor(chance() * kinds.length)] : kinds[0],
       between = range => rangeOf(range)[0] + (rangeOf(range)[1] - rangeOf(range)[0]) * chance(),
-      deep = Math.min(kind.deep, shelf - 0.02);
+      deep = Math.min(kind.deep, shelf - 0.02); // each stands up to so far back from the edge
     within(into, kind.stuff ?? 'cloth', own, builder => {
       const isRound = kind.round ?? STOCK_FORMS[kind.form].round === 2,
         gap = kind.gap ?? 0.008,
@@ -254,7 +254,7 @@ function nameBays(into, own, says, { wide, high, deep, sign, ink, uprights }) {
   );
 }
 
-/** Shelves of sheet metal one walks round, or against a wall. Joints: `boards`, every shelf, those of the back turned to it; `top`. */
+/** Shelves of sheet metal one walks round, or against a wall. Joints: `boards`, every shelf, those of the back turned to it; `top`; `ends`, where panels can close each end. */
 export const displayShelves = definePart(
   'displayShelves',
   {
@@ -268,6 +268,7 @@ export const displayShelves = definePart(
     tickets: [null], // as `shelfGoods` takes them
     cupboards: [null, 0.2, 2, 'm'], // closed ones under the lowest shelf, this high, a pair of doors between two uprights; null for none
     bays: [null, 0.3, 4, 'm'], // from one upright to the next, at most; null for those at its ends alone
+    capped: [false], // level shelves in bays under a top board, without price strips
     metal: [0xd8d9d6],
     doors: [0xcfb07a], // the colour of those cupboards
     edge: [0x7d8488], // the strip the prices are on
@@ -276,12 +277,32 @@ export const displayShelves = definePart(
     ink: [0xf0ece0], // and of what is written on them
   },
   (into, own) => {
-    const { wide, high, deep, shelves, sides, goods, colors, tickets, cupboards, bays, metal, edge, says, sign, ink, detail, seed } = own,
+    const {
+        wide,
+        high,
+        deep,
+        shelves,
+        sides,
+        goods,
+        colors,
+        tickets,
+        cupboards,
+        bays,
+        capped,
+        metal,
+        edge,
+        says,
+        sign,
+        ink,
+        detail,
+        seed,
+      } = own,
       uprights = bays ? Math.max(1, Math.round(wide / bays)) : 1,
       ways = sides === 2 ? [1, -1] : [1],
       foot = cupboards ?? 0.12,
       each = (high - foot) / shelves,
       boards = [];
+    if (capped && each < 0.09) throw new RangeError('The shelves under a cap need at least 9 cm each.');
     within(into, 'iron', own, builder => {
       const { plate, casing } = metalBench(builder, own, metal),
         strip = metalBench(builder, own, edge);
@@ -289,26 +310,30 @@ export const displayShelves = definePart(
       for (const side of [-1, 1]) plate([side * (wide / 2 - 0.02), 0, 0], [side * (wide / 2 - 0.02), high + 0.02, 0], 0.04, 0.035);
       for (let i = 1; i < uprights; i++)
         plate([(i / uprights - 0.5) * wide, foot, 0], [(i / uprights - 0.5) * wide, high + 0.02, 0], 0.03, 0.03, { ease: 0 });
+      if (capped) casing([-wide / 2, high, sides === 2 ? -deep : -0.02], [wide / 2, high + 0.025, deep]);
       for (const way of ways)
         for (let i = 0; i < shelves; i++) {
-          const [y, out] = [foot + i * each, way * (i ? deep * 0.88 : deep)],
+          const [y, out] = [foot + i * each, way * (i && !capped ? deep * 0.88 : deep)],
             at = [
               [-wide / 2 + 0.01, y - 0.02, Math.min(0.008 * way, out)],
               [wide / 2 - 0.01, y, Math.max(0.008 * way, out)],
             ];
           casing(...at);
-          if (detail < 2)
+          if (!capped && detail < 2)
             strip.plate([-wide / 2 + 0.01, y - 0.012, out + way * 0.003], [wide / 2 - 0.01, y - 0.012, out + way * 0.003], 0.034, 0.005, {
               across: [0, 1, 0],
             });
           if (!i && !cupboards)
             casing([-wide / 2 + 0.02, 0, Math.min(0, out * 0.92)], [wide / 2 - 0.02, y - 0.02, Math.max(0, out * 0.92)], { tone: 0.45 });
-          boards.push(
-            standAt(own, [0, y, out / 2], wide - 0.06, Math.abs(out) - 0.02, {
-              turn: way < 0 ? Math.PI : 0,
-              high: i === shelves - 1 ? 0.3 : each - 0.03,
-            }),
-          );
+          const count = capped ? uprights : 1,
+            bay = wide / count;
+          for (let j = 0; j < count; j++)
+            boards.push(
+              standAt(own, [(j + 0.5) * bay - wide / 2, y, out / 2], bay - 0.06, Math.abs(out) - 0.02, {
+                turn: way < 0 ? Math.PI : 0,
+                high: !capped && i === shelves - 1 ? 0.3 : each - 0.03,
+              }),
+            );
         }
     });
     if (cupboards) closeUnder(into, own, { high: foot - 0.02, uprights, ways });
@@ -326,6 +351,12 @@ export const displayShelves = definePart(
           detail,
         }),
       );
-    return { boards, top: standAt(own, [0, high, 0], wide, 0.04) };
+    const back = sides === 2 ? -deep : -0.02,
+      middle = (deep + back) / 2,
+      height = high + (capped ? 0.025 : 0.02),
+      ends = [-1, 1].map(side =>
+        standAt(own, [(side * wide) / 2, 0, middle], deep - back, undefined, { turn: (side * Math.PI) / 2, high: height }),
+      );
+    return { boards, ends, top: capped ? standAt(own, [0, height, middle], wide, deep - back) : standAt(own, [0, high, 0], wide, 0.04) };
   },
 );

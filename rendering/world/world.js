@@ -114,7 +114,7 @@ const breath = () => new Promise(done => setTimeout(done)); // the page draws an
  *   visitor sees first; `clearAt` adds to that.
  * @param {number | object[] | object | false | Function} [options.people] How many, or rows of `PERSON_FIELDS`, or for `standWorldPeople`: a `list` of
  *   rows and a `count` of how many more. Twenty unless given, where there are roads.
- * @param {{ name: string, x: number, z: number, kind?: string, desc?: string }[]} [options.places=[]] What has a name, for the map and the search.
+ * @param {{ name: string, x: number, z: number, kind?: string, desc?: string, called?: string, aliases?: string[] }[]} [options.places=[]] What has a name, for the map and the search.
  *   Each has an address, `location/<its name>/` behind the page's, which the bar shows while the visitor is there, and at which the world opens.
  * @param {false | { isFree?: (x: number, z: number, room: number) => boolean, plans?: object[], words?: object }} [options.addresses] `false` leaves the address bar alone; `isFree` tells
  *   of trees that the world knows nothing of, so that nobody is set down in one,

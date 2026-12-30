@@ -127,7 +127,7 @@ export function dressedPeople({
           },
       }),
       { build } = crowd;
-    crowd.heads?.warm({ ...dressed.looks[0][1], ...STAND_IN }, 1);
+    crowd.heads?.warm?.({ ...dressed.looks[0][1], ...STAND_IN }, 1);
     return Object.assign(crowd, { build: () => build(fars()) });
   }
 }

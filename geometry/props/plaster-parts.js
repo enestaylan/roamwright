@@ -23,7 +23,8 @@ import { C, TRS, plainUnitShapes } from '../builder/primitives.js';
 import { createSculptor } from '../shapes/sculpt.js';
 import { standAt, within } from './craft.js';
 import { metalBench } from './sheet-metal.js';
-import { sidesFor, turned, turnedAt } from './turned.js';
+import { sidesFor } from '../meshes/round-sides.js';
+import { turned, turnedAt } from './turned.js';
 
 const shapes = plainUnitShapes(),
   { sculptMesh } = createSculptor(),

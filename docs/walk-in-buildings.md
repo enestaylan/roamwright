@@ -114,6 +114,8 @@ A game goes on beside them: `createCourtGame({ court: { x, z, yaw, y, long, wide
 
 Those who come together sit together, across a table or side by side, and as many come alone, in twos and in threes as the room has places for. At a table one sits as near as the table needs: on a deep armchair one comes forward to eat, for each seat says how far off the edge of its table is (`edge`, `geometry/premises/room-fittings.js`).
 
+In a hall, `lectureRows` pairs each stretch of seats with its own desk, including the ends of a curve. A `deskRow` does the same on a level floor. The desk feet stand between places. The seats at desks and in an `auditorium` start down. Set `seats: { tipped: 0.4 }` to fold some away. On a folding seat, `back` places the hinge relative to the row centre and `sit` places the seat joint in metres forward of that hinge. For instance, `seats: { back: -0.25, sit: 0.08 }` leaves room for the knees at a writing desk.
+
 In a shop one stands before what it holds: `{ room: 'market', does: 'shop', share: 0.1, along: [...] }`. Each thing with `stands` (shelves, counters, chests, tills) has places before it, wherever nothing is in the way. A party takes a trolley or a basket, or neither, goes from shelf to shelf, waits its turn at a till, pays and leaves with a bag; where a room has no till it only looks round. Somebody of its trade is behind each counter and at each till of the rooms the rows name: `posts` of each storey, for `createPosts` (`motion/towns/at-posts.js`; `houseMovers` stands them too). A thing told `unmanned: true` has nobody, and a row told `staff: false` a room that keeps itself.
 
 A fitted front can leave the way in to one side. Both rooms meet at the same clear opening. Friends browse side by side and the queue ends before the next display. `indoorsOf` gives `createPlacePeople` a prism field of the large fittings as `obstacles`. It keeps a step aside clear of them too. For a walk of your own, pass the field to `createFootSteps({ heightAt, figures, obstacles })` and ask `steps.canStand(x, z)` before placing a line of people.
@@ -139,6 +141,35 @@ const houses = [
 const jobs = houseJobs(houses); // in the worker, beside `worldJobs()`
 const movers = [...createHousePeople(houses, { hour: 12 }), createPosts({ posts: housePosts(houses), heightAt: () => 0 })]; // of the world's people; with `workers`, the pool, they are read there
 ```
+
+### Sitting outside
+
+Give `atChairs` the chair rows of the furniture you put outside. It returns `stays` for `createPlacePeople`, with each party at one table or in one row. The plan turns the seats with the building and adds its elevation to each row's floor. Omit the plan for chairs already in world coordinates.
+
+```js
+import { seatedRound, terrace } from 'roamwright/geometry/rooms/furniture-groups.js';
+import { atChairs, placesOf } from 'roamwright/motion/towns/chair-parties.js';
+
+const plan = { at: [40, 5], y: 3, turn: Math.PI / 2 };
+const patio = terrace([[0, 0], [4, 0]], { y: -2 });
+const put = placesOf(plan); // the same frame for the obstacles the crowd walks round
+const blocks = patio.parasols.places.map(([u, v]) => {
+  const [x, z] = put(u, v);
+  return { x, z, r: 0.5 };
+});
+const chairs = patio.things.filter(row => row.thing === 'shellChair');
+const stools = [{ places: [[1, 6], [1.8, 6]] }];
+const bar = seatedRound('stool', [5, 6], 5, 1);
+const stays = [
+  ...atChairs(chairs, { plan, table: 0.74, stay: { busy: 4 } }),
+  ...atChairs(stools, { plan, height: 0.35 }),
+  ...atChairs([bar], { plan, height: 0.7, table: 1.05 }),
+];
+```
+
+Measure both the seat (`height`, normally 0.45 m) and the tabletop (`table`) from the floor. Leave out `table` for a seat without one.
+
+For fitted rooms, `seatParties(seats, random, seated, isAlone)` groups neighbouring seats or standing stations. Set `seated` for diners who can face each other across a table. Shoppers facing opposite sides of a shelf stay separate. Pass each group to `seatedAt(group, placesOf(plan), plan, floor)` for its world positions.
 
 ## A hall of shops
 
@@ -310,6 +341,7 @@ const rooms = { cut: 'z', at: [6, 8.4], parts: [ // cut by lines z = 6 and z = 8
 ```
 
 - `cut: 'x'` cuts by lines of equal x, `cut: 'z'` of equal z. `at` holds the lines in the plan's own metres, so one line may be checked against the map. A slanting one: `{ line: [[x, z], [x, z]], parts: [left, right] }`, as one looks from the first point to the second.
+- For a bent partition, use `{ inset: [[2, 0], [2, 4], [5, 4], [6, 3], [6, 0]], parts: [inside, outside] }`. The first part takes the floor inside that outline, clipped to the current partition. The second takes what remains. Each must have some floor and can be cut again. For an upper gallery use `{ name: 'well', over: 'hall' }` inside and `{ name: 'gallery', sides: { well: 'open' } }` outside. A corner shop and a winding passage can share a floor this way too.
 - Cuts run to the outline, whatever its shape, and lie in the **middle** of the inner walls. An outer wall lies wholly within the outline.
   So what hangs on a wall stands that far from its line: half of 0.15 m on an inner wall, the **whole** of `front.thick` (0.35 m) on an outer one. What is told nearer, with its back inside the wall and `y` over 0.3, is set on the wall's face.
 - Rooms that no cut gives: `rooms: [{ name, outline: [[x, z], ...] }, ...]`, which together fill the storey.
@@ -338,12 +370,12 @@ const storeys = [
 | `sides`      | how it is parted from a neighbour where that is no wall: `{ hall: 'open', lab: 'glass' }`. `'open'` leaves the wall out (and puts a rail where one would fall), `'glass'` is a glazed wall, `{ arches: { across: 3, tiers: [{ foot: 0, high: 2.9, wide: 2.6 }] } }` a wall one goes and sees through between its piers, with the words of `piercedWall`. Told once, by either                                                                                                                                                                                                                                                                   |
 | `over`       | `'hall'`: it is the upper part of the room of that name in the storey below, and has no floor. A gallery round it says `sides: { hall: 'open' }`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
 | `sky: true`  | a court or a roof terrace: open above, its walls are outer walls with the front's windows; a neighbour's `sides` towards it may say `'glass'` or `'open'`. **A court through several storeys** is told in each: `{ name: 'court', sky: true, floor, things }` in the lowest, `{ name: 'court', sky: true, over: 'court' }` in every one above; there an `'open'` side has a parapet of one metre. Where a court touches the building's outline it is a yard, open to the land. By night it has the light of its own lamps (`things` as `bulbString` and `wallGlobe`): they light the furniture in it, and its floor and walls by `glowsOutside` |
-| `floor`      | `{ surface, colour, wear, stripes: { colour, wide: [0.9, 0.45], along: 'x' } }`: `stripes` lays every other band of another stuff, `wide` of the floor's own and of that; `patches: [{ outline, surface, colour, wear }]` lets fields of another into it, a carpet or boards                                                                                                                                                                                                                                                                                                                                                                    |
+| `floor`      | `{ surface, colour, wear, stripes: { colour, wide: [0.9, 0.45], along: 'x' } }`: `stripes` lays every other band of another stuff, `wide` of the floor's own and of that; `patches: [{ outline, surface, colour, wear }]` lets fields of another into it, a carpet or boards. Set `turn` on the floor or the stripes to rotate the pattern in radians, for instance `Math.PI / 4` for diagonal tiles                                                                                                                                                                                                                                            |
 | `wall`       | `{ surface, colour, wear, dado: { high, surface, colour, wear, line: { colour, high } }, skirting: { high, out, surface, colour }, casing: { wide, out, colour } }`: `dado` a band of other paint, of boards (`wood`) or of varnished sheets (`veneer`) up to `high` with a `line` along its top, `skirting` the board along its foot (`true` for one of the wall's own stuff), `casing` the frame round each doorway; told in `style` every room has them, `dado: null` leaves one out. `walls: [{ near: [x, z], ... }]` for one that is otherwise                                                                                             |
 | `ceiling`    | `{ surface, colour, high }`: `high` where it hangs lower than the storey: the walls of a hall through two storeys go on past it, and a window that reaches over it gets a board behind its top; `null` for the bare slab; `'open'` for none at all and no roof over it either: a skylight stands there, as a thing of `around`. `follows: 'roof'`, `boards` and `beams`: [below](#a-roof-told-slope-by-slope)                                                                                                                                                                                                                                   |
 | `blind`      | `true`: no window, whatever its front has in a row there                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
 | `rooflights` | `[[x, z, wide, deep], ...]`, glass let into the flat roof over a room of any storey that has none above it there: ceiling and roof are cut, the shaft is lined and the day falls in. Or `{ at: [...], high: 0.25, frame: 0.1, colour, lining, glass, pitched }`: how far it stands out of the roof, its frame, and the colours of the frame, the shaft and the glass as it looks from afar                                                                                                                                                                                                                                                      |
-| `lamps`      | `{ every: 3, colour, power, kind }`, a grid of flat lamps; `null` for none. They shine down, and together they make the tables of any room equally bright, however many there are and however high they hang (some 400 lux); `power: 0.5` is half of that                                                                                                                                                                                                                                                                                                                                                                                       |
+| `lamps`      | `{ every: 3, colour, power, size }`, a grid of ceiling lamps. Optional `size: [1.5, 0.18]` sets the casing along x and z in metres, a single number gives the diameter of a round downlight. A strip clears the columns, other lights and edges of its ceiling. Under a sloped ceiling a level lamp hangs at the lowest corner of its casing. Use `null` for none. They shine down, and together they make the tables of any room equally bright, however many there are and however high they hang (some 400 lux); `power: 0.5` is half of that                                                                                                |
 | `columns`    | `{ every: [6, 6], at?: [[x, z], ...], wide: 0.45, round: false, surface, colour }`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
 | `use`        | one of the engine's `ROOM_USES` by name (`'classroom'`, `'office'`, `'refectory'`, ...), or a list of the same form. Its front wall is the one with the room's first door; `towards: '-x'` says which way those in it look instead, so that a board does not hang in the windows                                                                                                                                                                                                                                                                                                                                                                |
 | `things`     | rows as `furnishRows` takes them, `{ thing, places: [[x, z, yaw], ...] }`, **in the plan's own metres**, `y` over the floor; what is told into the wall behind it is set before that wall                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
@@ -351,7 +383,7 @@ const storeys = [
 | `serves`     | what a room is for in one word, where its `use` is a list of its own: `serves: 'classroom'`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |                      |
 | `sign`       | what is on the plate beside its doors, if its name is not a number already; `null` for no plate                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 | the next free number |
 | `dressing`   | another list of small things than its house's, or `null` for none                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               | the house's          |
-| `hall`       | the words of `tieredHall`, for a room that rises in rows, with `foot: [x, z]` the middle of its stage and `yaw` the way its seats look. The room rises over its own floor: give it a high storey, or an `over` above. `seats: 300` asks for as many rows as so many people fill, as far as there is room; without `foot` its stage is at the wall across from the door                                                                                                                                                                                                                                                                          |
+| `hall`       | the words of `tieredHall`, for a room that rises in rows, with `foot: [x, z]` the middle of its stage and `yaw` the way its seats look. The room rises over its own floor: give it a high storey, or an `over` above. `seats: 300` asks for as many rows as so many people fill, as far as there is room; without `foot` its stage is at the wall across from the door. `floor: { stepLight: 0xffb45f }` lights the nosing of each raised step in the aisles                                                                                                                                                                                    |
 | `raised`     | a part of the room some steps higher, which its `use` then furnishes in place of the rest: `{ area: [x0, z0, x1, z1], high: 0.5, steps: [{ at: [x, z], wide, many }], wall: { high, thick, color, top }, wood, side }`. `at` is a place on its edge, `wall` what runs along the free edges (`null` for nothing). Things told with their own `y` stand on it as on any floor (`geometry/premises/raised-floor.js`)                                                                                                                                                                                                                               | the floor is level   |
 
 Set `rooflights.pitched: true` for a glass ridge over the opening. Its default `rise` is 2.4 m above the frame. The ridge runs the longer way unless `along` is `'x'` or `'z'`. Set `every` for the maximum spacing of rafters, `panes` for the number up each slope, `rafter` and `bar` for their half thicknesses and `colour` for the steel. With `pitched: { truss: 6, tie: 0.12 }` the trusses stand about 6 m apart and their ties hang 12 cm below the frame.
@@ -381,6 +413,23 @@ What is clipped to a shape no plant grows in, a ball on its stem or a cone in a 
 
 ## The small things of every room
 
+For a rack of playback equipment, put this in `things`. The weights in `bays` divide its height from the bottom up. Each entry of `units` selects the face of the corresponding `rackUnit` on the `equipmentFrame`. An omitted entry gets a random instrument.
+
+```js
+const rack = {
+  thing: 'equipmentRack',
+  places: [[1, 2, 0]],
+  wide: 0.6,
+  high: 1.1,
+  bays: [2, 1, 4],
+  units: [{ kind: 'deck' }, { kind: 'patch', cords: [[2, 12, 0.18]] }, { kind: 'monitor', glass: 0x313735 }],
+};
+```
+
+Each unit takes its own `color`. A patch cord joins two numbered sockets and hangs by a given drop in metres. A fourth value gives its colour. Count from zero along the top row then the lower one. Each row holds one socket per 23 mm of clear width, with a minimum of four. Leave space below and in front for the loops.
+
+For level seams in a wall of boards, use `wall: { surface: 'wood', colour: 0xd3a16e, joints: { every: 0.6, high: 0.012, colour: 0x745132 } }`. Each joint takes the last `high` metres of a course. The courses begin at the floor and start again above a dado. Set `joints: null` on a plain dado. The narrow strips follow corners and stop at openings.
+
 A room that has only its tables and chairs looks like a model of itself. `style: { dressing: 'today' }` gives every room of a house what nobody tells of each: a switch beside its door, a plate with its number on the corridor's side, blinds of different lengths in its windows, radiators under them, sockets along its walls, a bin, a projector over the desks of a classroom, detectors, grilles and cameras under the ceilings, exit signs over the ways out, extinguishers and alarm boxes along the corridors. They go where the room's own doors, windows, walls, lamps and furniture leave room, the same each time.
 
 `'today'` is a list of rules (`DRESSINGS` in `geometry/premises/room-dressing.js`), and `'old'` another, with torches and curtains. A world gives its own list, or adds to one:
@@ -400,6 +449,8 @@ const style = {
   things: { wood: 0x6b4a30 }, // what the things of all its rooms are told, as a room's own `style`
 };
 ```
+
+A projector aimed at a wall, `{ thing: 'hungProjector', at: 'ceiling', before: 'back', beside: 2.8 }`, hangs from the ceiling over that spot. Under a gallery it hangs low. Beyond the gallery it reaches the upper storey. A lamp, roof light or open sky leaves no fixing there. To find the solid pieces of one ceiling, use `ceilingParts(building, room)` from `geometry/premises/room-faces.js`.
 
 What people leave behind is told the same way: `{ thing: 'coatOver', at: 'seat', of: ['shellChair'], over: true, chance: 0.12 }` hangs a jacket over one chair in eight, `oneOf: { text: [...] }` gives each notice or poster one of a list of texts, and `joint: 'top'` hangs a thing by its top instead of standing it on its foot. In a hall that rises in rows (`hall`) what hangs `at: 'wall'` climbs with them.
 
@@ -426,6 +477,18 @@ const stairs = [
 
 A school of art has a list of its own: `dressing: artSchoolDressing({ texts })` (`geometry/premises/art-school-dressing.js`) adds the students' work to the corridors, halls and stairs, pinned up, framed and on plinths, lockers and benches between, shelves and pictures in the offices, and leaves no wall bare for more than two or three metres. In a hall whose rows rise only what hangs over three metres is set: its `roundSpeaker`s.
 
+For a passage with many doors, use a single list of rules. Give `artSchoolDressing` a `waiting` object with the options for a `paddedBench`. It finds room for up to two benches and a fire point before placing display stands. This room needs no separate `use`.
+
+```js
+import { artSchoolDressing } from 'roamwright/geometry/premises/art-school-dressing.js';
+
+const passage = {
+  name: 'passage',
+  dressing: artSchoolDressing({ waiting: { wide: 1.86, cloth: 0x473b36 } }),
+  style: { extinguisher: { cabinet: true } },
+};
+```
+
 The walls themselves are used too: `wear` in a room's `wall` says how much chairs have rubbed them at the height of their backs and shoes have kicked their foot (0.12 is a school in term, 0.4 one
 that waits for its painter). A floor's `wear` shows where most feet go: from door to door, to the stairs, along the middle of a corridor (`walkedLines`). No rain runs down them and no street splashes them, as outside. They are darker where two meet.
 
@@ -445,6 +508,48 @@ const style = {
 
 Through a closed door with a `peep` one sees only what the strip shows, so a corridor with forty of them costs little more than one with none.
 
+Give two buildings with the same plan different collections with `style.things: { artSeed: 7 }`. This varies the work in
+a `framedPicture`, on an `easelWithCanvas`, a `draftingTable` or a `drawingPlace`, and on a `noticeBoard` or `pinUpWall`.
+The stands, pins and seats stay put. Give `shows` a subject such as `'figure'` or `'stillLife'`, or a list to choose from
+such as `['plan', 'elevation', 'axonometric']`. For a loose sheet, pass the same options to `drawnSheet`.
+
+A level `drawingPlace` (`tilt: 0`) has a file under its board. For a model workshop set
+`style: { drawingPlace: { tilt: 0, rule: false, sideSpace: 0.52, inUse: 0.7, lamp: null } }`.
+Seven tables in ten leave half a metre beside the drawing for a model, rolled plan, satchel or folded coat.
+The `work` row takes the options of `spread`, including your own `things`. Set `file: null` to leave the space under the board open.
+A drafting rule or tilted board keeps loose objects off. A `planChest` with `suspended: true` fits under a shelf by its top.
+A `hungCoat` with `folded: true` rests on a surface.
+
+For a row of prints read from both sides use a ceiling rule. The top of the rail touches the ceiling.
+`pictureSpace` includes the wires and rail in the space kept clear. Set the largest dimensions in `told` if they vary.
+
+```js
+const prints = {
+  thing: 'framedPicture', at: 'ceiling', every: 2.5,
+  told: { ceiling: true, wireDrop: 0.18, high: 0.85, wide: 0.5, broad: 0, mount: 0, shows: 'poster' },
+};
+```
+
+For a room lit by its fittings, set `lamps: null` and give the fitting its own light. A row in `things` such as
+`{ thing: 'spotRail', places: [[2, 3, Math.PI / 2]], y: 3, wide: 4, bakedLight: { power: 1.6, range: 7 } }`
+lights the room from each lamp on the track. `bakedLight` takes a joint name (`joint: 'lamps'` by default), a
+`colour`, `power` per bulb, `range` in metres and the fraction shining `down` from 0 to 1. A joint can be a single
+place or a list. The lights go into the room bake when its fittings are built.
+
+A `studioCamera` points along +z. Its `splayedLegs` take the tripod height (`high`) and spread (`wide`).
+The `cameraBody` on their `top` takes `bodyWidth`, lens `length`, a `grip`, a `finder` and a `live` tally light.
+Use its `lens` to line up a shot or attach a microphone to its `shoe`. A `softLight` can hang from above
+(`hung: true`, `high` metres down from the fixing) or carry a luminous `tube` of a given diameter in place
+of the box. Give it `tall` for the length and `aim: 0` for an upright tube.
+
+```js
+const shoot = [
+  { thing: 'studioCamera', high: 1.4, length: 0.23, live: true, places: [[3, 2, 0]] },
+  { thing: 'softLight', y: 4, high: 0.6, hung: true, bars: false, bakedLight: { joint: 'light' }, places: [[2, 2, 0.4]] },
+  { thing: 'softLight', tube: 0.05, high: 1.5, tall: 1.1, aim: 0, light: 0x99ccee, places: [[3, 6, Math.PI]] },
+];
+```
+
 **Things that belong together** are set down as one by `geometry/rooms/furniture-groups.js`: `lounge`, `studyTables`, `seatedRound`, `porterDesk`, and `coffeeHouse` as a use; `terrace` gives tables under parasols before a house, as rows for its `things` and its `parasols`. Benches along a wall leave a passage to the wall opposite; a potted plant bars the way only by its pot.
 
 **A lamp's `light` is a strength** (a small flame's is 0.3), its colour is `tint`: a strength over 200 is refused as a colour set in the wrong place, for it would burn the whole hall white. By day the lamps of a room where no window's light reaches burn on, the others are out.
@@ -458,7 +563,7 @@ const doors = [
   { to: 'corridor', along: 0.2, wide: 0.9, high: 2.1, leaves: 1, kind: 'hinged' },
   { at: [6, 8], wide: 1.8, high: 2.4, leaves: 2, name: 'main' }, // no `to`: it leads out of doors
   { at: [6, 8], kind: 'revolving', radius: 1.2 },
-  { at: [6, 8], glazed: { wide: 6, high: 3.4, across: 6, up: [2.3, 1.1] }, wide: 2, leaves: 2 }, // within a glazed front
+  { at: [6, 8], glazed: { wide: 6, high: 3.4, across: 6, up: [0.8, 1.5, 1.1], blind: [0], board: 0x875934 }, wide: 2, leaves: 2 }, // within a glazed front
 ];
 ```
 
@@ -470,9 +575,12 @@ const doors = [
 | `leaves`       | 1 or 2, `hand: -1` hangs a single one at its other side                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      | 1; outer 2                   |
 | `kind`         | `'hinged'`, `'sliding'`, `'revolving'` (with `radius`, `wings`, `driven`), `'open'` (a way without a leaf)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   | `'hinged'`                   |
 | `swings`       | `'in'` (into the room that tells it), `'out'`, `'both'`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      | inner `'in'`, outer `'both'` |
-| `look`         | the words of `hungLeaf` (`panes`, `peep`, `grille`, `handle`, `color`, `of`) or of `doorDrum`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                | the style's                  |
+| `look`         | the words of `hungLeaf` (`panes`, `peep`, `grille`, `handle`, `color`, `of`). Set `look.coat` for solar control glass on the moving leaf, separately from `glazed.coat` on the fixed panes. For a revolving door use the words of `doorDrum`                                                                                                                                                                                                                                                                                                                                                                                                 | the style's                  |
 | `glazed`       | `{ wide, high, across, up, frame, bar, doors }`: the glass front the door stands in. `high` may go up through several storeys; `across` is how many columns (or how broad each is beside the others), `up` the rows from the foot, as shares; `frame` the colour of its bars, `coat` the colour of glass coated against the sun (clear if not said): it hides the hall by day and shows it by night. **Several doors in one front:** `doors: [0.1, 0.35, 0.65, 0.9]`, where along it each stands, 0 to 1 from its left end as seen from outside; `wide`, `high` and `leaves` are then each one's. Without `doors` there is one in the middle | none                         |
 | `barred: true` | it is there and shut: nobody goes in                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |                              |
+
+For a shopfront with a low solid panel, give its door `glazed: { wide: 5, across: 5, up: [0.8, 1.5, 0.7], blind: [0], board: 0x875934, of: 'wood' }`.
+As on `glazedFront`, `blind` counts rows from zero at the foot, `board` colours their panels and `of` sets the material of the surround. The moving leaves keep their own `look` and the panels stop at the jambs.
 
 For coloured panes, give the door's `glazed` a `tints` object. Give at least three distinct `colours` to keep adjacent panes different. Rows count from zero at the foot. `from` and `to` include both end rows and default to the whole front. `shine` sets the light on the room side from 0 to 1 (default 0.5). Set `outward` to let light from the room show through the coloured panes toward the street, for example `tints: { colours: [0xcb4828, 0xd7a437, 0x29628a], from: 1, outward: 0.2 }`. It defaults to zero. List rows in `unbacked` to see through the coloured glass on both sides. For example, `from: 1, unbacked: [1]` leaves the lowest coloured row transparent and lights the rows above it.
 
@@ -525,6 +633,8 @@ The parts are to be had by themselves: `liftCabin` and `buttonPlate` (`geometry/
 
 What a wall is goes by this order, the later over the earlier: `front`, the storey's own `front`, the rows of `fronts`. **A cellar has no windows** unless its storey's `front` or a row that names the storey gives it some: `front: { windows: {} }` in the storey gives them all round, and `fronts: [{ near, storeys: [0], windows: null }]` takes them from the one wall that is under the ground.
 
+For a shop window with bars and a smaller window above, set `windows: { width: 3, sill: 0.4, head: 2.5, guard: { bars: 8 }, rows: [{ width: 0.7, sill: 3, head: 3.7, guard: null }] }`. Each extra row inherits the first row's settings, leaving out holes taken by earlier rows and doors. Set `guard.upright` for vertical bars. `thick` and `out` set their thickness and distance from the glass in metres. The finish defaults to the frame's `colour`.
+
 The holes are true ones: whoever stands outside sees the room behind, whoever stands within sees the land.
 
 ## Around a house
@@ -538,9 +648,9 @@ What stands outside a house and belongs to it is `around`, told to `createWalkIn
 | `things`     | rows as in a room: `{ thing, places: [[x, z, turn], ...], y, ...the words of that thing }`. Canopies (`doorCanopy`, `glassCanopy`, `domeAwning`), letters (`wallName`), lamps, flagpoles, planters, a skylight on a roof                                                                                                                                                                                                                                                                     |
 | `services`   | what a house in use carries outside, set where windows and doors leave room: `{ pipes: 16, boxes: 0.1, units: 2, hoods: 4, colour, bare: [[x, z], ...], seed }`: metres from drainpipe to drainpipe, the share of the windows with an air conditioner's box under them, ventilation units and hoods on a flat roof; the wall nearest to each point of `bare` keeps nothing, as one another house stands against                                                                              |
 | `flights`    | steps, as `layFlight` takes them: `{ from, to, y0, y1, width, steps, landings, cheeks, rail, surface, colour }`. `y0` is the level the land gets at `from`; the land is level from its top to the door. `widthTo` lets one spread; `round: [x, z], from, to, spread` (metres from the middle at its head and its foot, radians to each side) bends the steps round a middle                                                                                                                  |
-| `parasols`   | `{ places: [[x, z, yaw], ...], y, reach, sides, height, rise, hem, colours, pole, says, open }`: large ones over the tables before a café, as `buildParasol` makes them; `says` is a name on every side of the hem (`{ text, high, color }` for another size or colour), `open: 0.2` one that hangs folded; `colours` go round by panels; one walks against the pole                                                                                                                         |
+| `parasols`   | `{ places: [[x, z, yaw], ...], y, reach, sides, height, rise, hem, colours, pole, poleColour, vented, says, open }`: large ones over the tables before a café, as `buildParasol` makes them; `says` is a name on every side of the hem (`{ text, high, color }` for another size or colour), `open: 0.2` one that hangs folded; `colours` go round by panels; one walks against the pole. The pole and ribs share one finish in sRGB. Pass `vented: true` for a second roof over an air gap  |
 | `ramps`      | `{ from, to, y0, y1, width, rail, wall: { high, surface, colour }, surface, colour }`: as a flight without steps. `width`, as in a flight, not `wide`                                                                                                                                                                                                                                                                                                                                        |
-| `aprons`     | level paving before a door: `{ outline, y, surface, colour, wear, edge: { width, surface, colour } }`; the ground lies at `y` there                                                                                                                                                                                                                                                                                                                                                          |
+| `aprons`     | level ground before a door, `{ outline, y, surface, colour, wear, edge: { width, surface, colour } }`. Match adjoining paving with its pattern `seed`, its `turn` in world radians and its `group`. Use a separate group for a raised bed with a kerb                                                                                                                                                                                                                                        |
 | `ways`       | paving from a door to the street, on the land as it lies: `{ line: [[x, z], ...], width: 2, surface, colour, wear, edge }`                                                                                                                                                                                                                                                                                                                                                                   |
 | `porches`    | a roof on piers, level unless told to climb: `{ outline, under, thick, surface, colour, piers: { places: [[x, z], ...], size: [wide, deep], round, surface, colour }, y, climb: { from: [x, z], to: [x, z], high } }`; `under` is how high its underside is over `y`, the level its piers stand on (0); with `climb` its top rises `high` metres from the one place to the other, its underside stays level; `ceiling: { surface, colour }` lines that underside, as with boards under tiles |
 | `decks`      | a level way one walks over, free of the ground: `{ outline, y, thick, surface, colour, rail: { colour, hand, upright: true }, parapet: { high, surface, colour }, open: [[x, z], ...] }`; `upright` stands the rail's bars on end; the edge nearest to each point of `open` has no rail                                                                                                                                                                                                      |
@@ -550,6 +660,10 @@ What stands outside a house and belongs to it is `around`, told to `createWalkIn
 | `bridges`    | a covered way from house to house: `{ from, to, y, wide, high, glazed or (wall and windows) or open, name }`. The house it is written at says `y`; each of the two houses has a door of its own there, `kind: 'open'`                                                                                                                                                                                                                                                                        |
 
 - One word for one thing: what is walked on or passed under is `surface`, `colour`, `wear`, as everywhere in a plan. Things have the words of their kind (`color`).
+  For a glazed bridge, `dado` gives the height of solid panels. To put a barrel skylight over it, give `high` up to the foot of the arch and `vault: { rise: 1.2, every: 1.5, bars: 6, rib: 0.08 }`. Its uprights and ribs line up. The arch rises half the width by default. A flyer meets the curved roof from above and below. With `layBridge` alone, furnish the returned `things` as well as building the walls. `layAround` includes them automatically.
+
+`leadsOn(plan, before, houses, over)` takes the sill height over the ground floor as `over` (default zero). A door below the span still gets a path from `doorsOut`.
+
 - A part that belongs to two houses stands in the `around` of one of them.
 - Creepers and plants are not in it.
 
@@ -586,7 +700,7 @@ const { areas, flights, grades } = groundAround(plan, around),
 
 ## Many storeys with the same walls
 
-`roomsTold` (`geometry/premises/rooms-told.js`) takes one plan of walls and says for each storey what its rooms are, by their names; a `sign` that is a number gets the storey's letters before it.
+`roomsTold` (`geometry/premises/rooms-told.js`) takes one plan of walls and says for each storey what its rooms are, by their names; a numeric door sign gets the storey's letters before it. With a directory instead, `{ signs: { south: 'B-107', west: 'B-109A' } }`, the room plates and the internal doors carry exactly those numbers. Other rooms have no plate.
 
 ```js
 import { roomsTold } from 'roamwright/geometry/premises/rooms-told.js';

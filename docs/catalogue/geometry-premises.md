@@ -110,11 +110,11 @@ readBuilding(plan); // as `standClosedHouses` builds it
 import { CityFaces } from 'roamwright/geometry/builder/city-surface.js';
 import { layBridge } from 'roamwright/geometry/premises/covered-bridge.js';
 
-const [faces, panes] = [new CityFaces(), new CityFaces()];
+const [faces, panes] = [new CityFaces(), new CityFaces({ panes: true })];
 layBridge({ from: [0, 0], to: [0, 14], y: 4.2, wide: 2.4, high: 2.8, glazed: true }).build(faces, panes);
 ```
 
-**Gives back:** `solids`, `build`.
+**Gives back:** `things`, `solids`, `build`.
 
 ## A floor a few steps up within a room, with a low wall along its edge
 
@@ -468,16 +468,17 @@ const { edge, tip } = readLantern(roof.lantern, 'The hall');
 
 ## A storey parted into rooms by a few lines
 
-`cutRooms` of `geometry/premises/plan-rooms.js` ([Parts](part.md)). The rooms of a storey out of the cuts a plan tells: an outline cut by lines into parts, and those again. Worker-safe.
+`cutRooms` of `geometry/premises/plan-rooms.js` ([Parts](part.md)). The rooms of a storey out of the cuts a plan tells: an outline cut by lines or smaller outlines into parts, and those again. Worker-safe.
 
 ```js
 import { cutRooms } from 'roamwright/geometry/premises/plan-rooms.js';
 
 const rooms = cutRooms({ cut: 'z', at: [5], parts: [{ name: 'hall' }, { cut: 'x', into: 3, part: { name: 'class' } }] }, [[0, 0], [0, 12], [18, 12], [18, 0]]);
 // hall, class1, class2, class3, each with the convex `parts` of its floor and the lines `round` it
+const landing = cutRooms({ inset: [[2, 0], [2, 4], [5, 4], [6, 3], [6, 0]], parts: [{ name: 'well', over: 'hall' }, { name: 'gallery', sides: { well: 'open' } }] }, [[0, 0], [0, 7], [9, 7], [9, 0]]);
 ```
 
-**Gives back:** `parts` are convex pieces of its floor, `round` the lines round it, to the middle of the walls between two rooms.
+**Gives back:** `parts` are convex pieces of its floor, `round` the lines round it, to the middle of the walls between two rooms. **Shown by:** [bilkent/data/sports-rooms.js](../../examples/bilkent/data/sports-rooms.js).
 
 ## A very large hall in a building one walks into: a supermarket, a factory floor, an exhibition hall
 
@@ -727,6 +728,7 @@ const rows = serviceRows(readBuilding(plan), { pipes: 12, boxes: 0.2, units: 2, 
 import { artSchoolDressing, underStairs } from 'roamwright/geometry/premises/art-school-dressing.js';
 
 const style = { dressing: artSchoolDressing({ texts: ['Life drawing\nTuesday 18.00\nstudio 214'] }) }; // of a building's plan
+const passage = { dressing: artSchoolDressing({ waiting: { wide: 1.8 } }) }; // short benches before the display stands
 const stairs = { things: underStairs([4.2, 6.5]) }; // of the ground floor's words for the room of its stairs
 ```
 
@@ -748,7 +750,7 @@ const dressing = schoolDressing({
 console.log(style.dressing.length);
 ```
 
-**Gives back:** For a house's `style.dressing`. **Shown by:** [bilkent/dress.js](../../examples/bilkent/dress.js).
+**Gives back:** For a house's `style.dressing`. **Shown by:** [bilkent/dress.js](../../examples/bilkent/dress.js), [bilkent/library.js](../../examples/bilkent/library.js).
 
 ## The doors of a building with rooms, hung in its walls and ready to move
 
@@ -799,7 +801,7 @@ import { cityMesh } from 'roamwright/rendering/towns/city-mesh.js';
 const building = readBuilding({
     name: 'Reading room',
     outline: [[0, 0], [0, 8], [12, 8], [12, 0]],
-    storeys: [{ height: 3.4, rooms: { name: 'hall', doors: [{ at: [6, 8], wide: 1.8 }] } }],
+    storeys: [{ height: 3.4, rooms: { name: 'hall', lamps: { size: [1.5, 0.18] }, floor: { surface: 'tile', turn: Math.PI / 4 }, doors: [{ at: [6, 8], wide: 1.8 }] } }],
   }),
   { faces, windows, lamps } = buildCell(building, building.cells[0]);
 scene.add(cityMesh(faces, createCityMaterial(cityUniforms())));
@@ -896,7 +898,7 @@ const grades = doorsOut(plan).map(door => placeBefore(door));
 
 ```js
 import { readBuilding } from 'roamwright/geometry/premises/building-plan.js';
-import { boxesOfRoom } from 'roamwright/geometry/premises/room-boxes.js';
+import { boxesOfRoom, wallLessOf } from 'roamwright/geometry/premises/room-boxes.js';
 import { buildCell } from 'roamwright/geometry/premises/room-faces.js';
 
 const plan = { name: 'The house', outline: [[0, 0], [0, 8], [12, 8], [12, 0]], storeys: [{ height: 3.4, rooms: { name: 'hall', doors: [{ at: [6, 8] }] } }] },
@@ -904,6 +906,7 @@ const plan = { name: 'The house', outline: [[0, 0], [0, 8], [12, 8], [12, 0]], s
   [room] = building.rooms,
   { floors } = buildCell(building, building.cells[0]);
 const [main, ...bays] = boxesOfRoom(building, room, floors.get(room.id));
+wallLessOf(main, floors.get(room.id)); // [] here: each of its sides stands before a wall
 ```
 
 **Gives back:** The largest first; the others are at least two metres each way. `yaw` turns a box's +z to the wall of the room's first door; the `doors` in its own frame.
@@ -995,7 +998,7 @@ import { readBuilding } from 'roamwright/geometry/premises/building-plan.js';
 
 const plan = { name: 'The house', outline: [[0, 0], [0, 8], [12, 8], [12, 0]], storeys: [{ height: 3.4, rooms: { name: 'hall', doors: [{ at: [6, 8] }] } }] },
   around = { flights: [{ from: [6, 11], to: [6, 9.8], y0: -0.6, y1: 0, width: 3, steps: 4 }], things: [{ thing: 'doorCanopy', wide: 3, places: [[6, 8, 0]] }] },
-  [faces, panes] = [new CityFaces(), new CityFaces()];
+  [faces, panes] = [new CityFaces(), new CityFaces({ panes: true })];
 const { areas, flights, grades } = groundAround(plan, around); // for `layGround` and `workedHeights`
 const { solids, build, things } = layAround(readBuilding(plan), around);
 build(faces, panes);
@@ -1077,7 +1080,7 @@ dressRoom(building, room, within, { rules: DRESSINGS.today }); // [{ thing: 'lig
 dressRoom(building, room, within, { rules: [{ thing: 'wallTorch', at: 'wall', every: 4, up: 1.6 }] });
 ```
 
-**Gives back:** In the plan's frame, `y` over the room's floor, as `furnish` takes them.
+**Gives back:** In the plan's frame, `y` over the room's floor, as `furnish` takes them. **Shown by:** [bilkent/library.js](../../examples/bilkent/library.js).
 
 **In `DRESSINGS`:** `today`, `old`.
 
@@ -1115,6 +1118,28 @@ walkedLines(building, hall, buildCell(building, building.cells[0]).floors.get(ha
 ```
 
 **Gives back:** In the plan's frame: `points` half a metre apart, how many go there against the busiest (`share`), and how broad the way is.
+
+## Where the lamps of a room hang, or where its ceiling is free for a thing of my own
+
+`ceilingParts` of `geometry/premises/room-ceiling.js` ([Parts](part.md)). The ceiling of a building's room before it is built: how much of the room lies within its walls, which of its ceiling is solid, and where its lamps hang. Whoever hangs a thing of their own there (a projector, a fan, a banner) asks the same. Worker-safe.
+
+```js
+import { readBuilding } from 'roamwright/geometry/premises/building-plan.js';
+import { ceilingParts, lampPlaces } from 'roamwright/geometry/premises/room-ceiling.js';
+
+const building = readBuilding({
+  name: 'Reading room',
+  outline: [[0, 0], [0, 8], [12, 8], [12, 0]],
+  storeys: [{ height: 3.4, rooms: { name: 'hall', lamps: { every: 2, size: [1.5, 0.18] }, doors: [{ at: [6, 8], wide: 1.8 }] } }],
+});
+const [hall] = building.rooms,
+  panels = ceilingParts(building, hall); // solid ceiling, clear of the stair and roof lights
+lampPlaces(hall, panels);
+// A square panel, a row of battens, or a little recessed light.
+for (const size of [[0.6, 0.6], [0.16, 1.8], 0.15]) lampPlaces({ lamps: { size, every: 2 } }, panels);
+```
+
+**Gives back:** Convex pieces in the plan's frame.
 
 ## Inner parts that several share
 

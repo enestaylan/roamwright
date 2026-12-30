@@ -33,6 +33,10 @@ const offices = (rooms, storey = 0, many = 2) =>
 const waits = (rooms, storey = 0, share = 0.6) => rooms.map(room => ({ storey, room, does: 'wait', share, hours: WAITING }));
 // Some always go along the corridors, by day.
 const passes = (many, storey = 0) => ({ storey, does: 'pass', many, hours: WAITING });
+const WINTER_GARDEN = [
+  { room: 'winterGarden', does: { drink: 5, chat: 4, phone: 1 }, minutes: [8, 28], share: 0.85, hours: COFFEE },
+  { room: 'lowerCafe', does: { dine: 3, drink: 4, chat: 3, type: 1 }, share: 0.65, hours: COFFEE },
+];
 const OPEN_LATE = [[7, 0], [7.2, 1], [22.6, 1], [23, 0]], // prettier-ignore
   WEST = -Math.PI / 2;
 const STUDYING = { does: 'study', share: 0.5, hours: STUDY };
@@ -111,6 +115,27 @@ export const INDOORS_HERE = {
   ], // prettier-ignore
   'coffee-house': coffeeHouseRows,
   ...SOUTH_INDOORS,
+  'library-a': [
+    { storey: 1, room: 'collection', ...STUDYING },
+    { storey: 2, room: 'reference', ...STUDYING },
+    { storey: 2, room: 'coffee', does: 'eat', share: 0.55, hours: COFFEE },
+    ...offices(['landing'], 2),
+    passes(10, 2),
+    { storey: 3, room: 'studyHall', ...STUDYING },
+    ...offices(['librarian'], 3),
+    passes(5, 3),
+    { storey: 4, room: 'stacks', ...STUDYING },
+    { storey: 4, room: 'northStacks', ...STUDYING },
+  ],
+  'library-b': [
+    ...offices(['reserve'], 0, 1),
+    ...['early', 'general', 'art', 'humanities'].map((room, storey) => ({ room, storey, ...STUDYING })),
+    passes(7, 1),
+    passes(6, 2),
+    { storey: 2, room: 'artStudy', ...STUDYING },
+    { storey: 3, room: 'mediaCafe', does: 'eat', share: 0.4, hours: COFFEE },
+    ...['group1', 'group5', 'group11'].map(room => ({ storey: 3, room, does: 'meet', share: 0.68, hours: STUDY })),
+  ],
   'a-h-ma': alongAll([22, 18, 14, 8]),
   l: alongAll([16, 10]),
   // storeys from the cellar up: the hall of the revolving doors is the second
@@ -138,6 +163,7 @@ export const INDOORS_HERE = {
   ],
   // the cellar is its lowest storey
   b: [
+    ...WINTER_GARDEN,
     { storey: 0, room: 'lawBooks', ...STUDYING },
     passes(5),
     ...taughtIn(['Z01', 'Z02', 'Z03', 'Z04', 'Z06', 'Z07'], 1),
@@ -213,7 +239,7 @@ const MEALS = [[8, 0.05], [9, 0.2], [11.4, 0.35], [12.2, 1], [13.4, 1], [14.2, 0
 /** Who works in a house that has a page of its own (`building.html`), as {@link HOUSES_WITH_PEOPLE} tells it: by house. */
 export const STAFF_HERE = { 'coffee-house': coffeeHouseStaff };
 
-// All of a house, however many storeys it has; `teachers` are how many hold a lesson there at once, `sellers` who is behind its tills and counters, by look.
+// Teachers cover all lesson hours. Sellers staff the tills and counters by trade.
 const all = (name, { teachers = 0, sellers = {}, ...house }) => {
   const rows = INDOORS_HERE[name];
   return {
@@ -229,18 +255,17 @@ const all = (name, { teachers = 0, sellers = {}, ...house }) => {
  * them teach, how far from the house's own place they are where that is not all of it, and who works there, `[x, z, yaw]` in the house's own frame: behind the counters, at a desk.
  */
 export const HOUSES_WITH_PEOPLE = [
+  { name: 'library-a', most: 80, middle: [-20, 1], reach: 41, rows: INDOORS_HERE['library-a'] },
+  { name: 'library-b', most: 68, middle: [21, -5], reach: 36, rows: INDOORS_HERE['library-b'] },
   // the shopping centre in two: the walks with their shops and restaurants, and the market, which has gates and ways of its own
   { name: 'center', most: 210, middle: [120, 88], reach: 105, rows: CENTER[1], staff: CENTER_STAFF },
   { name: 'market', file: 'center', most: 60, middle: [66, 36], reach: 52, rows: CENTER[0] },
   { name: 'coffee-house', most: 34, middle: [1.5, 0], reach: 12, rows: coffeeHouseRows, staff: coffeeHouseStaff },
   {
     name: 'food-court',
-    ...{ most: 125, middle: [26, 30], reach: 24 },
-    rows: [
-      { room: 'hall', does: 'eat', share: 0.92, minutes: [14, 40], hours: MEALS },
-      { room: 'corner', does: 'eat', share: 0.8, minutes: [14, 40], hours: MEALS },
-      { does: 'pass', many: 9 },
-    ],
+    ...{ most: 200, middle: [26, 30], reach: 24 },
+    rows: SOUTH_INDOORS['food-court'][0],
+    teachers: { seller: 2 }, // the tills in the servery and the red hall
     staff: [
       { look: 'cook', spots: [[15.75, 20.6], [15.75, 23]] },
       { look: 'server', spots: [[15.75, 25.4], [15.75, 27.8]] },
@@ -252,7 +277,8 @@ export const HOUSES_WITH_PEOPLE = [
   {
     name: 'bookshop',
     ...{ file: 'food-court', part: 1, most: 16, middle: [31, 9], reach: 12 },
-    rows: SOUTH_INDOORS['food-court'][1],
+    // On campus the shopkeeper below already works this till.
+    rows: SOUTH_INDOORS['food-court'][1].map(row => ({ ...row, staff: false })),
     staff: [{ look: 'shopkeeper', at: { '': 4, leaf: 1 }, spots: [[38.55, 13.6], [38.6, 13.2]], yaw: -Math.PI / 2, hours: [[8.2, 0], [8.4, 1], [20.9, 1], [21, 0]] }],
   }, // prettier-ignore
   {
@@ -278,12 +304,12 @@ export const HOUSES_WITH_PEOPLE = [
     rows: [{ room: 'foyer', does: { phone: 3, read: 2, chat: 3 }, share: 0.6, seats: ['beamSeats'], hours: WAITING }],
     staff: [{ look: 'guard', at: { '': 4, phone: 1 }, spots: [[6, 0.55], [6, 0.85]], yaw: Math.PI / 2, hours: OPEN }],
   }, // prettier-ignore
-  all('ff', { most: 445, teachers: 1 }),
-  all('fc', { most: 265 }),
-  all('fb', { most: 210 }),
-  all('fa', { most: 315 }),
+  all('ff', { most: 825, teachers: 10 }),
+  all('fc', { most: 365, teachers: 6 }),
+  all('fb', { most: 370, teachers: 4 }),
+  all('fa', { most: 315, teachers: 1 }),
   all('fd', { most: 215 }),
-  all('v', { most: 160, teachers: 2 }),
+  all('v', { most: 480, teachers: 4 }),
   all('meteksan', { most: 50, sellers: { cashier: 3, server: 1, butcher: 1 } }),
   all('sports-hall', { most: 75, dressed: { sport: 18 } }),
   all('a-h-ma', { most: 700, teachers: 28 }),
@@ -291,7 +317,21 @@ export const HOUSES_WITH_PEOPLE = [
   all('rectorate-ea', { most: 570, teachers: 28 }),
   all('sa', { most: 240, teachers: 4 }),
   all('sb', { most: 420, teachers: 16 }),
-  all('b', { most: 440, teachers: 10 }),
+  all('b', {
+    most: 440,
+    teachers: 10,
+    staff: [
+      {
+        look: 'barista',
+        spots: [
+          [-0.78, -24.94],
+          [-0.78, -26.66],
+        ],
+        yaw: Math.PI / 2,
+        hours: COFFEE,
+      },
+    ],
+  }),
   all('t', { most: 250, teachers: 8 }),
   all('g', { most: 770, teachers: 32 }),
   all('eb', { most: 315, teachers: 8 }),

@@ -354,6 +354,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 `layBoards` of `geometry/premises/hung-ceiling.js`: [its smallest example](geometry-premises.md#a-ceiling-of-wooden-boards-a-slatted-ceiling-white-beams-under-a-sloping-ceiling-a-ring-beam-over-columns).
 
+## A ceiling truss, a smoke detector, a camera, an air vent, an air conditioner, a cable duct or a waste bin
+
+`ceilingTruss` of `geometry/props/service-parts.js`: [its smallest example](geometry-props-s-z.md#a-ceiling-truss-a-smoke-detector-a-camera-an-air-vent-an-air-conditioner-a-cable-duct-or-a-waste-bin).
+
 ## A cellar, a tomb or a cell of rough-hewn stone with an arch
 
 `createRoomStonework` of `geometry/rooms/room-stonework.js`: [its smallest example](geometry-rooms.md#a-cellar-a-tomb-or-a-cell-of-rough-hewn-stone-with-an-arch).
@@ -2226,6 +2230,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 `menuBoard` of `geometry/props/shop-parts.js`: [its smallest example](geometry-props-s-z.md#a-shop-or-a-coffee-house-a-menu-board-a-queue-tables-tub-chairs-and-bins).
 
+## A shop's sign over its door, a marquee's letters of bulbs, a sign lit by lamps on arms
+
+`letterBulbs` of `geometry/props/sign-board-parts.js`: [its smallest example](geometry-props-s-z.md#a-shops-sign-over-its-door-a-marquees-letters-of-bulbs-a-sign-lit-by-lamps-on-arms).
+
 ## A shrouded body, a bundle, a bedroll, a cloth over something
 
 `boundCloth` of `geometry/props/bound-cloth.js`: [its smallest example](geometry-props-a-f.md#a-shrouded-body-a-bundle-a-bedroll-a-cloth-over-something).
@@ -2281,10 +2289,6 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 ## A small lizard on a wall or a stone
 
 `lizardBody` of `geometry/animals/lizard-body.js`: [its smallest example](geometry-animals.md#a-small-lizard-on-a-wall-or-a-stone).
-
-## A smoke detector, a camera, an air vent, an air conditioner, a cable duct or a waste bin
-
-`ceilingHead` of `geometry/props/service-parts.js`: [its smallest example](geometry-props-s-z.md#a-smoke-detector-a-camera-an-air-vent-an-air-conditioner-a-cable-duct-or-a-waste-bin).
 
 ## A smooth face of rock before a land's own steep wall
 
@@ -2481,6 +2485,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 ## A temple, a palace or a great hall: walls with bands, pillars, steps before the door, a roof of solid stone
 
 `wallMass` of `geometry/towns/stonework-parts.js`: [its smallest example](geometry-towns-s-z.md#a-temple-a-palace-or-a-great-hall-walls-with-bands-pillars-steps-before-the-door-a-roof-of-solid-stone).
+
+## A tennis or basketball court from the outline a map has of it
+
+`courtOnOutline` of `geometry/towns/court-on-outline.js`: [its smallest example](geometry-towns-a-f.md#a-tennis-or-basketball-court-from-the-outline-a-map-has-of-it).
 
 ## A theropod or a winged reptile to make a beast of my own from
 
@@ -2726,9 +2734,9 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 `drumWall` of `geometry/towns/house-parts.js`: [its smallest example](geometry-towns-g-l.md#a-wall-a-roof-a-door-or-a-chimney-for-a-house-of-my-own-kind).
 
-## A waste bin with a lid or a bag, a wet floor sign, a mop and bucket
+## A waste bin with a lid or a bag, a wet floor sign, a mop and bucket, a cage for bags of rubbish
 
-`lidBin` of `geometry/props/cleaning-parts.js`: [its smallest example](geometry-props-a-f.md#a-waste-bin-with-a-lid-or-a-bag-a-wet-floor-sign-a-mop-and-bucket).
+`lidBin` of `geometry/props/cleaning-parts.js`: [its smallest example](geometry-props-a-f.md#a-waste-bin-with-a-lid-or-a-bag-a-wet-floor-sign-a-mop-and-bucket-a-cage-for-bags-of-rubbish).
 
 ## A water channel in a mall or a garden, modern leaning lamps, a cast-iron lamp post, a lit sign with a brand
 
@@ -3874,6 +3882,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 `lampTexels` of `math/light/lamp-texels.js`: [its smallest example](math-light.md#pools-of-light-on-the-ground-under-a-towns-lamps-without-a-light-for-each).
 
+## Positions beside a curved kerb, or parallel parking clear of junctions
+
+`kerbPlaces` of `geometry/ground/kerb-rows.js`: [its smallest example](geometry-ground.md#positions-beside-a-curved-kerb-or-parallel-parking-clear-of-junctions).
+
 ## Posts, people or trees at even or uneven steps along a line
 
 `placesAlong` of `math/plane/along-line.js`: [its smallest example](math-plane.md#posts-people-or-trees-at-even-or-uneven-steps-along-a-line).
@@ -4213,6 +4225,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 ## Stacked blocks, a ruined tower's broken head, corner stones, a heap of rubble, riprap before a breakwater
 
 `brokenCrown` of `geometry/towns/block-parts.js`: [its smallest example](geometry-towns-a-f.md#stacked-blocks-a-ruined-towers-broken-head-corner-stones-a-heap-of-rubble-riprap-before-a-breakwater).
+
+## Stacks of books or files, an end panel, sloped shelves for journals, a cart for returns
+
+`bookRun` of `geometry/props/stack-parts.js`: [its smallest example](geometry-props-s-z.md#stacks-of-books-or-files-an-end-panel-sloped-shelves-for-journals-a-cart-for-returns).
 
 ## Steam from a manhole, a pipe, a food cart
 
@@ -5053,6 +5069,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 ## Where the head and the hands of somebody are in a pose, without drawing him
 
 `poseShapeAt` of `motion/people/pose-shapes.js`: [its smallest example](motion-people.md#where-the-head-and-the-hands-of-somebody-are-in-a-pose-without-drawing-him).
+
+## Where the lamps of a room hang, or where its ceiling is free for a thing of my own
+
+`ceilingParts` of `geometry/premises/room-ceiling.js`: [its smallest example](geometry-premises.md#where-the-lamps-of-a-room-hang-or-where-its-ceiling-is-free-for-a-thing-of-my-own).
 
 ## Where to stand many things by chance, or in rows, with the way between them kept free
 
