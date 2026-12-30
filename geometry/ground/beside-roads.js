@@ -73,9 +73,10 @@ export function besideRoads(line, isOn) {
  * @param {number[][]} line `[x, y, z]` points.
  * @param {(x: number, z: number) => boolean} isOn Whether a place is on a road.
  * @param {number} [most=4] Metres it is moved at the most.
+ * @param {number} [minRun] If the treads fit in this length, keep the end away from the road in place while there is that much room.
  * @returns {number[][]} The line itself where it has corners, or both its ends or neither lie on a road.
  */
-export function movedOffRoads(line, isOn, most = 4) {
+export function movedOffRoads(line, isOn, most = 4, minRun = Infinity) {
   const [a, b] = [line[0], line.at(-1)],
     lies = ([x, , z]) => isOn(x, z);
   if (line.length > 2 || lies(a) === lies(b)) return line;
@@ -85,7 +86,8 @@ export function movedOffRoads(line, isOn, most = 4) {
   let moved = 0;
   while (moved < most && isOn(from[0] + way[0] * moved, from[2] + way[1] * moved)) moved += 0.1;
   moved += BEHIND;
-  return line.map(([x, y, z]) => [x + way[0] * moved, y, z + way[1] * moved]);
+  const shift = ([x, y, z]) => [x + way[0] * moved, y, z + way[1] * moved];
+  return line.map(point => (point === to && long - moved >= minRun ? point : shift(point)));
 }
 
 /**

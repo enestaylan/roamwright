@@ -94,3 +94,29 @@ test('the pictured trees of far woods are drawn a file at a time, where they sta
   trees.dispose();
   assert.equal(parent.children.length, 0);
 });
+
+test('a skyline keeps houses by footprint and by box together while ordinary houses stay in their ring', () => {
+  const box = { x: 6000, z: 0, long: 20, deep: 12, turn: 0, storeys: 4, look: 'flats' },
+    outline = {
+      points: [
+        [6020, 0],
+        [6040, 0],
+        [6040, 20],
+        [6020, 20],
+      ],
+      storeys: 5,
+      look: 'flats',
+    },
+    { copies, walls } = buildFarHouses({
+      boxes: [box, { ...box, x: 6200 }],
+      outlines: [outline],
+      heightAt: () => 0,
+      fileOf: () => '2/4',
+      skyline: [{ x: 6000, z: 0, radius: 150 }],
+    });
+  assert.deepEqual(copies.map(row => row.file).sort(), ['0/marks', '2/4']);
+  assert.deepEqual(
+    walls.map(row => row.file),
+    ['0/marks'],
+  );
+});

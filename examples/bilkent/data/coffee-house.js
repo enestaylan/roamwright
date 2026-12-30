@@ -42,7 +42,7 @@ export const NORTH = [0, -7.7],
 export const EAVES_LINE = [[0.4, -8.6], [-6.1, -5.9], [-8.35, 0.1], [-5.5, 6], [0.4, 8.3], [7.11, 3.32], [11.05, 5.16], [12.3, 1], [10.5, -1.7], [9.8, -10.1], [4.5, -12.2], [0.9, -8.8]]; // prettier-ignore
 
 /** The estate's drive from the avenue past the house: each point `[x, height over the floor of the house, z]`. */
-export const DRIVE = [[22.5, -0.1, -29], [12, -0.35, -25.3], [6, -0.55, -23.2], [-0.5, -1, -20.7], [-14, -2.1, -14], [-24, -3, -6.3], [-34, -4, 3]]; // prettier-ignore
+export const DRIVE = [[22.5, -0.44, -29], [12, -0.35, -25.3], [6, -0.55, -23.2], [-0.5, -1, -20.7], [-14, -2.1, -14], [-24, -3, -6.3], [-34, -4, 3]]; // prettier-ignore
 /** Its way on to the towers. */
 export const DRIVE_ON = [[-34, -4, 3], [-60, -5.6, 30], [-111, -8.4, 85], [-135, -9.2, 114]]; // prettier-ignore
 /** The short way from the drive to the lane. */

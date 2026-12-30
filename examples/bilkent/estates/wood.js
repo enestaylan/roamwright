@@ -3,12 +3,13 @@
  * of Bilkent Park stand in a dense wood of pines, spruces and ash; the gardens of Bilkent 1 are planted with all kinds; the hills about it are set with pines in rows along the slope.
  * @module
  */
+import { lineDistance } from 'roamwright/geometry/ground/path-field.js';
 import { readMapLine } from 'roamwright/geometry/maps/map-features.js';
 import { standWoods, terraceTrees } from 'roamwright/geometry/plants/wood-stands.js';
 import { clearGround } from 'roamwright/geometry/towns/clear-ground.js';
 import { insidePolygon } from 'roamwright/math/plane/polygon.js';
+import { PARK_WIRE } from '../around/boulevard.js';
 import { ESTATES } from './extent.js';
-import { ESTATE_HOUSES } from './houses.js';
 import { PATHS, WELLS } from './paths.js';
 import { isByPond, pondTracks } from './pond.js';
 import { FORECOURT, STREETS, onLots } from './streets.js';
@@ -223,15 +224,17 @@ const inWells = () =>
  * @param {object} place
  * @param {(x: number, z: number) => number} place.heightAt The land.
  * @param {{ line: number[][], width: number }[]} place.roads The roads round the estates.
+ * @param {number[][][]} place.outlines Every house there and round about, and the gardens that have trees of their own.
  * @returns {{ kind: string, x: number, z: number, size: number, stand: number }[]} Every tree of the estates, `stand` the number of its part in {@link PARTS}.
  */
-export function estateTrees({ heightAt, roads }) {
-  const houses = ESTATE_HOUSES.map(({ outline }) => ({ footprint: outline })),
+export function estateTrees({ heightAt, roads, outlines }) {
+  const houses = outlines.map(footprint => ({ footprint })),
     isClear = clearGround({ roads: [...STREETS, ...PATHS, ...pondTracks(), ...roads], houses, verge: 2.7, apart: 3.1 }),
     stood = standWoods(
       PARTS.map(({ cover, terraced, ...row }) => row),
       { isOpen: (x, z) => isClear(x, z) && !onLots(x, z, 1.2) && !isByPond(x, z) && !insidePolygon(FORECOURT, x, z), seed: 23 },
     ),
     placed = terraceTrees(stood, { heightAt, isClear, rise: tree => PARTS[tree.stand].terraced });
-  return [...placed, ...inWells()];
+  // The boulevard plants its own hedge and first row. Leave them room after the terraces have moved the trunks.
+  return [...placed.filter(({ x, z }) => lineDistance(PARK_WIRE.line, x, z) > 2.8), ...inWells()];
 }

@@ -72,7 +72,7 @@ export function createWorldAddresses(world, { given, name, start, isIn, host, ..
 
   // What several houses are together, as the search finds it, has no door of its own.
   const fronts = plans ? createHouseFronts(plans) : null,
-    doorOf = place => (place.isPiece ? null : ((fronts ?? world.premises)?.doorOf?.(place) ?? null));
+    doorOf = place => (place.isPiece || place.sight ? null : ((fronts ?? world.premises)?.doorOf?.(place) ?? null));
   let standAt = null, // once there is a land
     isOver = false;
   function standOf(place) {
@@ -98,17 +98,17 @@ export function createWorldAddresses(world, { given, name, start, isIn, host, ..
     if (stand && visitor.hover) visitor.hover(stand);
     else visitor.arrive?.(place ?? start);
   }
-  // Where the land is laid finely only as somebody comes near, it is laid before they stand there: they are where they were for that moment. Whoever asks again meanwhile goes there instead.
+  // Where the land is laid finely and the things of a street are made only as somebody comes near, that is done before they stand there: they are where they were for that moment. Whoever asks again meanwhile goes there instead.
   let onWay = null;
   function whenLaid({ x, z }, go) {
     const way = (onWay = {}),
-      laid = world.land?.laidBefore?.({ x, z });
+      ready = world.readyBefore?.({ x, z });
     function arrive() {
       if (onWay !== way || isOver) return;
       onWay = null;
       go();
     }
-    if (laid) void laid.then(arrive);
+    if (ready) void ready.then(arrive);
     else arrive();
   }
   function travel(place, then = () => {}) {
@@ -127,6 +127,7 @@ export function createWorldAddresses(world, { given, name, start, isIn, host, ..
         : createAddressBar({
             ...{ name, places: list, base, words, host, lead: place => travel(place) },
             where: () => (onWay ? null : (world.visitor?.where?.() ?? null)), // (it says where they go to, meanwhile)
+            counts: place => !place.sight, // passing under a lookout is not a visit to what it looks at
             within: () =>
               placeOf(world.views?.now?.()) ?? (world.premises?.isIn?.() ? (list.rows.find(world.premises.isOf) ?? null) : null),
             say: line => world.page?.edges.say(line, 6),

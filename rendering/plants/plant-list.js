@@ -47,7 +47,7 @@ export function createPlantList(models, capacity) {
     counts = new Int32Array(kinds),
     instances = new Int32Array(kinds),
     drawnKinds = new Uint8Array(kinds),
-    unit = models.geometry.index.array.BYTES_PER_ELEMENT;
+    { unit } = models; // bytes of one of the geometry's indices
   let drawn = 0,
     corners = 0,
     first = HEAD;

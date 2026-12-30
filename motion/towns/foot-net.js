@@ -228,19 +228,19 @@ export function footNet(ways) {
  * Which of a net's links hang together.
  *
  * @param {ReturnType<typeof footNet>} net
- * @returns {{ of: number[], most: number }} The island of each link, by a number, and the number of the one with the longest ways.
+ * @returns {{ of: number[], most: number, lengths: number[] }} The island of each link, the index of the longest island and the total metres of ways on each island.
  */
 export function islandsOf({ nodes, links }) {
   const of = links.map(() => -1),
-    long = [];
+    lengths = [];
   links.forEach((_link, first) => {
     if (of[first] >= 0) return;
-    const island = long.push(0) - 1,
+    const island = lengths.push(0) - 1,
       left = [first];
     of[first] = island;
     while (left.length) {
       const { length, ends } = links[left.pop()];
-      long[island] += length;
+      lengths[island] += length;
       for (const end of ends)
         for (const next of nodes[end].links)
           if (of[next] < 0) {
@@ -249,7 +249,7 @@ export function islandsOf({ nodes, links }) {
           }
     }
   });
-  return { of, most: long.indexOf(Math.max(...long)) };
+  return { of, lengths, most: lengths.indexOf(Math.max(...lengths)) };
 }
 
 /**

@@ -35,9 +35,24 @@ async function inShare(work) {
   return done;
 }
 
+// A busy ground floor must not take every figure before the upper rooms open.
+// Round cumulative demand so that even a small supply is shared without losing anyone.
+function portions(wanted, available) {
+  const total = wanted.reduce((sum, n) => sum + n, 0),
+    share = Math.min(1, available / Math.max(1, total));
+  let sum = 0,
+    given = 0;
+  return wanted.map(n => {
+    sum += n;
+    const amount = Math.round(sum * share) - given;
+    given += amount;
+    return amount;
+  });
+}
+
 /**
  * @param {object} o
- * @param {number} o.most How many people there are at most; who is told of beyond that is left out.
+ * @param {number} o.most How many people there are at most, shared among the floors by how many each needs.
  * @param {{ x: number, z: number }} o.middle The middle of the ground they are on. @param {number} o.reach And how far it goes from there, metres.
  * @param {Record<string, number>} [o.dressed={}] How many of them are dressed for what: `{ sport: 20 }`. A crowd is dressed before it is told what each does, and nobody else runs or plays.
  * @param {number} [o.seen] Metres past that to which they are drawn.
@@ -65,15 +80,25 @@ export function createLatePeople({ most, looks = [], dressed = {}, keepers = {},
     const free = figures.slice(0, most),
       idle = postLooks.map((look, i) => ({ look, figure: figures[most + i] })),
       kitted = free.splice(0, kits.length),
+      mine = all.map(() => []),
       settled = [];
-    for (const options of all) {
-      const { dressed: here } = options.manners ?? {},
-        mine = here ? kitted.filter(({ dressedFor }) => dressedFor === here.for) : [];
-      for (const figure of mine) kitted.splice(kitted.indexOf(figure), 1);
-      const own = [...mine, ...free.splice(0, Math.max(0, options.count - mine.length))],
-        count = Math.min(options.count, own.length);
+    for (const kit of Object.keys(dressed)) {
+      const pool = kitted.filter(({ dressedFor }) => dressedFor === kit),
+        demand = all.map(({ manners, count }) => {
+          const here = manners?.dressed;
+          return here?.for === kit ? Math.min(count, here.count ?? Math.round(count * here.share)) : 0;
+        });
+      portions(demand, pool.length).forEach((n, i) => mine[i].push(...pool.splice(0, n)));
+    }
+    const ordinary = portions(
+      all.map(({ count }, i) => count - mine[i].length),
+      free.length,
+    );
+    for (const [i, options] of all.entries()) {
+      const own = [...mine[i], ...free.splice(0, ordinary[i])],
+        count = own.length;
       if (count <= 0) continue;
-      const people = await inShare(() => createPlacePeople({ ...options, count, hour, figures: own, isAtOnce: false }));
+      const people = await inShare(() => createPlacePeople({ seed: i, ...options, count, hour, figures: own, isAtOnce: false }));
       while (await inShare(() => people.putSome(pageShare.left(SET_DOWN))));
       settled.push(people);
     }

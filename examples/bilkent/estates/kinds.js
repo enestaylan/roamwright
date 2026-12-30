@@ -6,7 +6,7 @@
 const WHITE = [0xefebe0, 0xe9e5d9],
   BROWN = [0x4a3a30, 0x53413a],
   STAIR = { balconies: 1, oriels: 1, glazedStair: 1, coolers: 0.45 },
-  ROUND = { at: 'columns', every: 2, kinds: 'curved', depth: 1.4, afar: true, things: { washing: 0.08, plants: 0.2, cooler: 0.2 } },
+  ROUND = { at: 'columns', every: 2, kinds: 'curved', depth: 1.4, afar: true, things: { plants: 0.2, cooler: 0.2 } },
   // a strip of another colour that stands on the ground and ends in a gable over the eaves
   FIELD = { windows: [1], depth: 0.43, at: 'every', apart: 2, foot: 'ground', gable: true },
   VILLA = { like: 'estateHouse', trim: ['render', WHITE], frames: [0xe9e6dc], shutters: [0xe8e2d2, 0xdfd8c6] };
@@ -111,7 +111,7 @@ export const KINDS = {
     style: {
       ...{ like: 'estateSlab', walls: [['render', [0xe0d6ba]]], trim: ['render', [0xcf9c88, 0xc99481]], grounds: [['shop', 1]], ground: 4 },
       ...{ hipped: { eaves: 0.3, slope: 0.3, more: 0.02, most: 1.8, stacks: 6 }, stair: 'lattice', extras: STAIR },
-      balconies: { at: 'columns', every: 2, kinds: [['curved', 2], ['closed', 1]], other: 0.35, depth: 1.3, afar: true, things: { washing: 0.1, cooler: 0.2 } }, // prettier-ignore
+      balconies: { at: 'columns', every: 2, kinds: [['curved', 2], ['closed', 1]], other: 0.35, depth: 1.3, afar: true, things: { cooler: 0.2 } }, // prettier-ignore
       bays: { windows: [1], depth: 0.4, at: 'every', apart: 2, foot: 'brackets', walls: [['render', [0xc9907e, 0xd8ae86]]] },
     },
   },
@@ -141,7 +141,7 @@ export const KINDS = {
     ...{ storeys: 2, age: 33 },
     style: {
       ...{ like: 'estateHouse', walls: [['render', [0xe0c79c, 0xdcc196, 0xe5d2ae]]], frames: BROWN, shutters: [0x4d2f22, 0x5a3a2a] },
-      balconies: { at: 'columns', every: 2, kinds: 'solid', depth: 1.5, afar: true, things: { plants: 0.4, washing: 0.1 } },
+      balconies: { at: 'columns', every: 2, kinds: 'solid', depth: 1.5, afar: true, things: { plants: 0.4 } },
     },
   },
   // two houses under one roof of many slopes: white, with tan panels

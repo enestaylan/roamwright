@@ -26,13 +26,16 @@ import { cleanOutline, convexParts, cutBy, squaresWithin, wayGround } from '../.
 import { CityFaces, SURFACE, wallFrame } from '../builder/city-surface.js';
 import { paint } from '../builder/stuff.js';
 import { STANDS, beamOutline, beamsAlong, buildBeam, buildStep } from './area-edges.js';
+import { CROOKED, groundPieces, joinPieces } from './ground-pieces.js';
 import { createFiledParts, inConvex } from './filed-parts.js';
+import { createFiledStones } from './filed-stones.js';
 import { segmentDistance } from './path-field.js';
-import { CROOKED, groundPieces } from './ground-pieces.js';
 import { groundSides } from './ground-sides.js';
+import { layLandingRails } from './landing-rails.js';
 import { layFlight } from './outdoor-flight.js';
 import { layRamp } from './outdoor-ramp.js';
 
+const STONES_KEPT = 4096; // of the edges asked about last: a long pavement lies in many tiles, and each that is built asks for its stones again
 const LONG = 24, // metres that one part of an edge goes on at the most
   MOST = 40, // and pieces of its line in it
   BESIDE = 0.01, // metres off a line at which what stands beside it is asked for
@@ -131,8 +134,9 @@ export function layGround({
   const side = Math.round(tile / cell) * cell;
   const ordered = () => filed++,
     pieces = createFiledParts(ordered, side), // what lies where
-    rims = createFiledParts(ordered, side), // what stands on it
-    beds = createFiledParts(ordered, side), // and where a rim lies in it, and no ground under that
+    walls = createFiledParts(ordered, side), // what stands on it: the walls of flights,
+    rims = createFiledStones(ordered, side), //   and rims of stone
+    beds = createFiledStones(ordered, side), // and where a rim lies in it, and no ground under that
     lines = new Map(); // of each area: the lines of its edge
   const tileX = x => Math.floor((x - rect.x0) / side),
     tileZ = z => Math.floor((z - rect.z0) / side);
@@ -190,11 +194,21 @@ export function layGround({
       }
       return area.crown ? floor + crownHeight(area.crown, x, z) : floor;
     },
+    // how high the rim is that stands at a place; NaN where none does
     rimAt = (x, z) => {
-      layEdges(tileX(x), tileZ(z));
-      return rims.at(x, z);
+      const wall = walls.at(x, z);
+      return wall && wall.order > rims.orderAt(x, z) ? wall.topAt(x, z) : rims.topAt(x, z);
     },
-    heightAt = (x, z) => (rimAt(x, z) ?? beds.at(x, z))?.topAt(x, z) ?? heightOf(areaAt(x, z), x, z);
+    heightAt = (x, z) => {
+      layEdges(tileX(x), tileZ(z));
+      let top = rimAt(x, z);
+      if (Number.isNaN(top)) top = beds.topAt(x, z);
+      return Number.isNaN(top) ? heightOf(areaAt(x, z), x, z) : top;
+    },
+    isOnStone = (x, z) => {
+      layEdges(tileX(x), tileZ(z));
+      return !Number.isNaN(rimAt(x, z)) || beds.orderAt(x, z) >= 0;
+    };
 
   // ── What is laid ──
   const sheets = new Map(), // what kerbs go round, by their group
@@ -246,9 +260,12 @@ export function layGround({
       y1: flight.y1 ?? heightOf(areaAt(...flight.to), ...flight.to),
     }),
   );
+  const built = [...stairs, ...layLandingRails(stairs)],
+    onCheek = stairs.some(flight => flight.walls.length) ? (x, z) => !!walls.at(x, z) : undefined;
   for (const flight of stairs) {
     pieces.file(flight.outline, { area: flight });
-    for (const { outline, topAt } of flight.walls) rims.file(outline, { topAt });
+    for (const { outline, topAt } of flight.walls)
+      walls.file(outline, { topAt: (x, z) => Math.max(topAt(x, z), heightOf(areaAt(x, z), x, z)) });
   }
   for (const { points, y, open = false, surface = 'gravel', colour = 0x75614a, wear = 0.6 } of holes)
     for (const part of convexParts(points)) pieces.file(part, { area: { y, surface, colour, wear, isHole: true, isBare: open } });
@@ -294,7 +311,9 @@ export function layGround({
   const parts = new Map(), // by the tiles they lie in, so that who builds one tile lays little of another
     seen = new Set(), // those squares whose edges are laid
     partsOf = new Map();
-  let told = 0;
+  const kept = new Set(); // those whose stones are kept, the longest unasked first
+  let told = 0,
+    keptStones = 0;
   for (const area of edged) {
     const own = [];
     partsOf.set(area, own);
@@ -303,17 +322,20 @@ export function layGround({
         many = closed ? line.length : line.length - 1,
         spare = (edge?.width ?? 0.15) + 0.1;
       for (let first = 0, end; first < many; first = end) {
-        const [x0, z0] = line[first],
-          box = { x0, z0, x1: x0, z1: z0 };
+        let [x0, z0] = line[first],
+          [x1, z1] = line[first];
         for (end = first; end < many && end - first < MOST; end++) {
           const [x, z] = line[(end + 1) % line.length];
-          if (end > first && Math.max(x - box.x0, box.x1 - x, z - box.z0, box.z1 - z) > LONG) break;
-          Object.assign(box, { x0: Math.min(box.x0, x), z0: Math.min(box.z0, z), x1: Math.max(box.x1, x), z1: Math.max(box.z1, z) });
+          if (end > first && Math.max(x - x0, x1 - x, z - z0, z1 - z) > LONG) break;
+          x0 = Math.min(x0, x);
+          x1 = Math.max(x1, x);
+          z0 = Math.min(z0, z);
+          z1 = Math.max(z1, z);
         }
         const part = { area, edge, line, closed, first, end, order: told++, beams: null, isLaid: false };
         own.push(part);
-        for (let i = tileX(box.x0 - spare); i <= tileX(box.x1 + spare); i++)
-          for (let j = tileZ(box.z0 - spare); j <= tileZ(box.z1 + spare); j++) {
+        for (let i = tileX(x0 - spare); i <= tileX(x1 + spare); i++)
+          for (let j = tileZ(z0 - spare); j <= tileZ(z1 + spare); j++) {
             const key = keyOf(i, j),
               list = parts.get(key);
             if (list) list.push(part);
@@ -324,11 +346,17 @@ export function layGround({
   }
   const heldSide = area => (area.isKerb ? (held.get(area.group) ?? areas.find(({ group }) => group === area.group)) : area);
   function beamsOf(part) {
-    if (part.beams) return part.beams;
+    if (part.beams) {
+      kept.delete(part);
+      kept.add(part);
+      return part.beams;
+    }
     const { area, edge, line, closed, first, end } = part,
       { width = 0.15, rise = 0, y } = edge ?? { width: 0 };
-    return (part.beams = beamsAlong({
+    part.beams = beamsAlong({
       ...{ line, closed, width, first, end },
+      // A stair cheek stands outside its treads, so the step check alone misses it.
+      blocked: area.isKerb ? onCheek : undefined,
       beyond(x, z, inX, inZ) {
         if (area.isKerb && !isHere(x, z)) return null;
         const there = areaAt(x, z),
@@ -351,7 +379,16 @@ export function layGround({
         return [Math.min(inner, outer), y ?? Math.max(inner, outer, behind) + rise + over];
       },
       bends: crossings,
-    }));
+    });
+    kept.add(part);
+    keptStones += part.beams.length;
+    for (const old of kept) {
+      if (keptStones <= STONES_KEPT || old === part) break;
+      kept.delete(old);
+      keptStones -= old.beams.length;
+      old.beams = null;
+    }
+    return part.beams;
   }
   function layEdges(i, j) {
     const key = keyOf(i, j);
@@ -374,12 +411,8 @@ export function layGround({
     if (!edge) return;
     const stands = edge.y !== undefined || edge.rise > STANDS;
     for (const beam of beams) {
-      const { frame, length } = wallFrame(beam.from, beam.to, 0),
-        [y0, y1] = beam.top;
-      (stands ? rims : beds).file(beamOutline(beam), {
-        topAt: (x, z) =>
-          y0 + (y1 - y0) * Math.max(0, Math.min(1, ((x - beam.from[0]) * frame.ax + (z - beam.from[1]) * frame.az) / length)),
-      });
+      const { frame, length } = wallFrame(beam.from, beam.to, 0);
+      (stands ? rims : beds).file({ corners: beamOutline(beam), along: [frame.ax, frame.az], length, top: beam.top });
     }
   }
   const closest = [0, 0],
@@ -408,7 +441,7 @@ export function layGround({
     const endX = tileX(x + spread),
       endZ = tileZ(z + spread);
     for (let i = tileX(x - spread); i <= endX; i++) for (let j = tileZ(z - spread); j <= endZ; j++) layEdges(i, j);
-    return !meetsHardGround(beds, x, z, spread) && !meetsHardGround(rims, x, z, spread);
+    return !meetsHardGround(beds, x, z, spread) && !meetsHardGround(rims, x, z, spread) && !meetsHardGround(walls, x, z, spread);
   }
   // Whether the wall beside a flight of steps, or a rim, stands before a bare step along all of it, at least as high: its face is then the one that is seen, and the
   // step's would lie in the same plane.
@@ -417,7 +450,7 @@ export function layGround({
     return [0.05, 0.5, 0.95].every(share =>
       [-BESIDE, BESIDE].some(out => {
         const [x, z] = [from[0] + ax * length * share + az * out, from[1] + az * length * share - ax * out];
-        return rims.at(x, z)?.topAt(x, z) > high - STANDS;
+        return rimAt(x, z) > high - STANDS;
       }),
     );
   }
@@ -460,21 +493,25 @@ export function layGround({
   function laySquare(faces, x, z) {
     const [near, far, right, back] = [[x, z], [x + cell, z + cell], [x + cell, z], [x, z + cell]], // prettier-ignore
       twist = drawnLand(...near) + drawnLand(...far) - drawnLand(...right) - drawnLand(...back);
-    // (one that lies in its plane needs no halves)
-    let left = Math.abs(twist) > CROOKED ? [[near, back, right], [right, back, far]] : [[near, back, far, right]]; // prettier-ignore
+    // one that lies in its plane needs no halves
+    const halves = Math.abs(twist) > CROOKED ? [[near, back, right], [right, back, far]] : [[near, back, far, right]]; // prettier-ignore
     for (let i = tileX(x); i <= tileX(x + cell - 1e-6); i++) for (let j = tileZ(z); j <= tileZ(z + cell - 1e-6); j++) layEdges(i, j);
-    const edges = beds.over(x, z, cell);
-    for (const { part } of edges) left = left.flatMap(each => cutBy(each, part).outside);
-    const over = pieces.over(x, z, cell).reverse(),
-      laid = [];
-    if (held.size)
-      for (const { part, group } of sheetsOver(x, z))
+    const edges = beds.over(x, z, cell),
+      over = pieces.over(x, z, cell).reverse(),
+      sheeted = held.size ? [...sheetsOver(x, z)] : [];
+    const laid = halves.flatMap(half => {
+      const own = [];
+      let left = [half];
+      for (const { part } of edges) left = left.flatMap(each => cutBy(each, part).outside);
+      for (const { part, group } of sheeted)
         left = left.flatMap(each => {
           const { inside, outside } = cutBy(each, part);
-          if (inside) layOver(laid, [inside], over, group);
+          if (inside) layOver(own, [inside], over, group);
           return outside;
         });
-    layOver(laid, left, over);
+      layOver(own, left, over);
+      return joinPieces(own);
+    });
     drawPieces(faces, laid, edges, x, z);
   }
   // pieces of a square, by what lies over them; what kerbs hold in only within its own
@@ -492,8 +529,7 @@ export function layGround({
     }
     for (const each of left) laid.push({ part: each, area: held.get(group) ?? null });
   }
-  // What is dug has sides, and the border a hem. A flight cut into a slope is a pit too,
-  // but for the sides where a wall of its own stands.
+  // What is dug has sides, and the border a hem. A flight cut into a slope is a pit too: a bank can stand above its cheek.
   const pits = [
     ...holes.filter(({ open }) => !open).map(({ y, ...hole }) => ({ ...hole, floorAt: () => y })),
     ...stairs.map(({ outline, stepAt, walls, surface = 'granite', colour, wear }) => ({
@@ -510,15 +546,15 @@ export function layGround({
         list.push({ x0, z0, x1: Math.min(rect.x1, x0 + side), z1: Math.min(rect.z1, z0 + side) });
     return list;
   }
+  // a flight is built, and bars the way, where its middle lies: one that crosses into land laid elsewhere is told to both
+  const isBuiltIn = ({ x0, z0, x1, z1 }, { middle: { x, z } }) => x >= x0 && x < x1 && z >= z0 && z < z1 && !isElsewhere(x, z);
   function buildBox(box) {
     const faces = new CityFaces();
     for (let z = box.z0; z < box.z1 - 1e-6; z += cell)
       for (let x = box.x0; x < box.x1 - 1e-6; x += cell) if (!isElsewhere(x, z)) laySquare(faces, x, z);
     buildEdges(faces, box);
     digSides(faces, box);
-    for (const { middle, build } of stairs)
-      if (middle.x >= box.x0 && middle.x < box.x1 && middle.z >= box.z0 && middle.z < box.z1)
-        build(faces, { heightAt: drawnLand, crossings });
+    for (const flight of built) if (isBuiltIn(box, flight)) flight.build(faces, { heightAt: drawnLand, crossings });
     if (skirt) hang(faces, box);
     return faces;
   }
@@ -529,10 +565,10 @@ export function layGround({
     areaAt,
     growsAt,
     edgesAhead,
-    laidAt: (x, z) => (rimAt(x, z) || beds.at(x, z) ? null : (areaAt(x, z) ?? base)),
+    laidAt: (x, z) => (isOnStone(x, z) ? null : (areaAt(x, z) ?? base)),
     surfaceAt: (x, z) => areaAt(x, z)?.surface ?? base.surface,
     flights: stairs,
-    solids: stairs.flatMap(({ solids }) => solids),
+    solids: built.filter(flight => isBuiltIn(rect, flight)).flatMap(({ solids }) => solids),
     edgesOf(row) {
       const area = kerbed[kerbs.indexOf(row)] ?? row;
       return area.edge ? partsOf.get(area).flatMap(part => (part.edge ? beamsOf(part) : [])) : [];

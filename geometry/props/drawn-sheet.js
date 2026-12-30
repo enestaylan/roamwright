@@ -34,8 +34,10 @@ const CURLED = 0.012; // metres a sheet's free corner stands off what it is pinn
 // A pen that writes on a sheet: places as shares of its breadth and height, so that a sketch fits a page of any size.
 function penOver(builder, { wide, high, lies, over }) {
   const at = ([u, v]) => (lies ? [(u - 0.5) * wide, (0.5 - v) * high] : [(u - 0.5) * wide, v * high]);
-  let layer = 0;
+  let layer = 0,
+    told = null;
   const liftOf = (isNext = true) => {
+    if (told !== null) return over + LAYER * told;
     if (isNext) layer++;
     return over + LAYER * Math.min(layer, LAYERS);
   };
@@ -43,6 +45,10 @@ function penOver(builder, { wide, high, lies, over }) {
     paintedLine(builder, points.map(at), { wide: broad, closed, lies, over: liftOf() }, color);
   return {
     line,
+    // what follows lies on this layer, up to LAYERS: for a sheet of many marks that knows which of them lie over which
+    layer(count) {
+      told = Math.min(count, LAYERS);
+    },
     stroke: (x0, y0, x1, y1, color, broad) =>
       line(
         [

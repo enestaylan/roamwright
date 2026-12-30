@@ -166,7 +166,11 @@ test('a picture that stands in the page keeps its file when the address changes'
   createAddressBar({ name: 'The town', places: createPlaceAddresses([MILL]), where: () => null, lead() {}, host });
   assert.deepEqual(
     all.map(({ attributes }) => Object.values(attributes)[0]),
-    ['https://example.com/town/title.webp', 'https://example.com/town/tall.webp', 'a.webp 1x, b.webp 2x'],
+    [
+      'https://example.com/town/title.webp',
+      'https://example.com/town/tall.webp',
+      'https://example.com/town/a.webp 1x, https://example.com/town/b.webp 2x',
+    ],
   );
 });
 
@@ -290,7 +294,7 @@ test('where the ground is still to be laid finely, one is set down when it lies,
     world = {
       spaces,
       visitor: { hover: ({ eye }) => seen.push(Math.round(eye[0] / 50) * 50) },
-      land: { laidBefore: ({ x }) => (x < 100 ? null : new Promise(resolve => lies.push(resolve))) },
+      readyBefore: ({ x }) => (x < 100 ? null : new Promise(resolve => lies.push(resolve))),
     },
     { goTo } = createWorldAddresses(world, { given: { places: [near, far, last] }, name: 'The valley', start: { x: 0, z: 0, look: [0, 1] }, isIn: () => true, host: { location: { pathname: '/valley.html' } } }); // prettier-ignore
   goTo(near);

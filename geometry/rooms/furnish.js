@@ -178,18 +178,20 @@ const countsOf = ({ B }) => Object.fromEntries(Object.entries(B).map(([surface, 
  *   is higher than its shelf.
  * @param {{ joint?: string, colour?: number, power?: number, range?: number, down?: number }} [options.bakedLight] Light at every joint of this name on the parts
  *   of the thing (default `lamps`). Warm white by default, power 1 per bulb, range 8 metres, share shining down 0.85.
- * @param {boolean} [options.bars] Whether it bars a walker's way. A thing large enough to does, if it stands on no other and does not hang.
+ * @param {boolean} [options.bars] Whether it bars a walker's way. A thing large enough to does, if it stands on no other and does not hang. A
+ *   number, or a list, is a word of the thing's own: how many bars a window has.
  * @param {import('../../runtime/kinds/kinds.js').KindList} [list] The world's own list, where a page has more than one world.
  * @returns {object} The joints of its parts, for `on`. Where one can sit on it is noted in the room's `seats`: `{ thing, x, y, z, yaw, board, tipped, rail? }` (`isStation` where one stands, runs or lies: a running belt, a mat), `rail` the drop from a stool seat to its footrest and the distance ahead of its centre (metres), `tipped` where it is folded up, `y` the height of the seat and `board` that
  *   of its writing arm or desk, or 0. Where one stands before it, or behind it to serve, is noted in its `stands` (`standsOf`, stands.js), if its kind tells of that.
  */
 export function furnish(room, name, { x = 0, y = 0, z = 0, yaw = 0, on, bars, holds, bakedLight, ...options } = {}, list) {
-  const at = on ? on.at.clone().multiply(standing(x, y, z, yaw)) : standing(room.O.x + x, y, room.O.z + z, yaw),
+  const isOwn = bars !== undefined && typeof bars !== 'boolean', // a window's or a skylight's own bars, how many it has
+    at = on ? on.at.clone().multiply(standing(x, y, z, yaw)) : standing(room.O.x + x, y, room.O.z + z, yaw),
     before = countsOf(room),
     joints = buildThing(
       room.B,
       name,
-      { seed: (Math.round(x * 1301 + y * 709 + z * 797) >>> 0) + 1, detail: room.detail, ...options, at },
+      { seed: (Math.round(x * 1301 + y * 709 + z * 797) >>> 0) + 1, detail: room.detail, ...options, ...(isOwn && { bars }), at },
       list,
     ),
     home = at.clone().invert(),
@@ -215,7 +217,7 @@ export function furnish(room, name, { x = 0, y = 0, z = 0, yaw = 0, on, bars, ho
         ry: turn,
       });
   if (
-    bars ??
+    (isOwn ? null : bars) ??
     (!on && (kindOf('thing', name, { builtIn: THINGS, list }).bars ?? (stands && !(y > 0 && barred(room, middle.x, middle.z)))))
   ) {
     const { barsBy } = kindOf('thing', name, { builtIn: THINGS, list });

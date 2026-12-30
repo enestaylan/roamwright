@@ -148,7 +148,7 @@ export const around = {
       to: [7.6, -2.6],
       y0: -1.5,
       y1: 0,
-      width: 5,
+      width: 4,
       steps: 10,
       surface: 'stone',
       colour: 0xc2bcae,

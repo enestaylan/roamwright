@@ -25,6 +25,7 @@ import { readMapLine } from '../geometry/maps/map-features.js';
 import { addressedPlaces } from '../rendering/world/world-places.js';
 import { checkRows } from '../runtime/kinds/check-rows.js';
 import { PLACE_FOLDER, createPlaceAddresses } from '../runtime/pages/place-addresses.js';
+import { mapPictureSet } from '../runtime/pages/html-text.js';
 import { DESCRIPTION_LETTERS } from '../runtime/pages/page-head.js';
 import { placePage, placesPageHtml } from '../runtime/pages/place-page.js';
 
@@ -33,7 +34,9 @@ const MARGIN = 120, // metres the map shows about its places
   RECORDER = fileURLToPath(new URL('./record-world.mjs', import.meta.url)),
   FIELDS = { slug: 'text', name: 'text', 'native?': 'text', title: 'text', description: 'text', text: 'any' },
   // what a page names by where it stands: two folders farther down it is two folders farther up
-  NAMED = /(\s(?:src|href|srcset)=")(?![a-z][\w+.-]*:|\/|#|")/g,
+  NAMED = /(\s(?:src|href)=")(?![a-z][\w+.-]*:|\/|#|")/g,
+  SET = /(\ssrcset=")([^"]+)/g,
+  WHOLE = /^(?:[a-z][\w+.-]*:|\/)/,
   SCRIPT = /(<script\b[^>]*>)([\s\S]*?<\/script>)/g,
   OWN_HEAD = /<title>[^<]*<\/title>\s*|<meta\s+name="description"[^>]*>\s*|<link\s+rel="canonical"[^>]*>\s*/g,
   TITLE_PICTURE = /(<div class="tt-picture"[^>]*>)<picture>[\s\S]*?<\/picture>/,
@@ -124,7 +127,8 @@ export function mapSvg({ houses = [], roads = [], greens = [], waters = {} }, [w
  * @returns {string}
  */
 export function openedAt(html, { head, card, picture = null }) {
-  const deeper = markup => markup.replace(NAMED, '$1../../'),
+  const higher = address => (WHOLE.test(address) ? address : `../../${address}`),
+    deeper = markup => markup.replace(NAMED, '$1../../').replace(SET, (_, name, set) => name + mapPictureSet(set, higher)),
     parts = html.replace(OWN_HEAD, '').split(SCRIPT), // every third part is what stands in a script, which is left as it is
     page = parts.map((part, i) => (i % 3 === 2 ? part : deeper(part))).join(''),
     worded = page.includes(WAYS)

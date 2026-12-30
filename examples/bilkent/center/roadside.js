@@ -54,6 +54,7 @@ export function gateWarning(heightAt) {
  */
 export function avenueLamps(heightAt) {
   const straight = { ...STRAIGHT_LAMP, view: OPEN_SKY },
+    swept = { every: 40.6, inset: 1.2, isFree: clear, item: { ...SWEPT_LAMP, view: OPEN_SKY } },
     rows = [
       ...medianFittings(
         { ...out, line: LIBRARY_DRIVE.out },
@@ -72,13 +73,9 @@ export function avenueLamps(heightAt) {
         isFree: clear,
         item: straight,
       }),
-      ...medianFittings(south, north, {
-        from: 39,
-        every: 40.6,
-        inset: 1.2,
-        isFree: clear,
-        item: { ...SWEPT_LAMP, view: OPEN_SKY },
-      }),
+      // The spacing starts again after the hotel crossing. The antenna mast is 23 m south of the wire by the oleasters.
+      ...medianFittings(south, north, { ...swept, from: 39 }).filter(post => post.z < -600),
+      ...medianFittings(south, north, { ...swept, from: 1155 }),
     ];
   return placeThings(rows, { heightAt, random: mulberry32(157) }).items;
 }

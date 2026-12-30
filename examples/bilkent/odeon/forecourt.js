@@ -6,6 +6,7 @@ import { bowlFountain } from 'roamwright/geometry/towns/bowl-fountain.js';
 import { PANELS } from '../square.js';
 import { AT, COURT, STONE, LEVELS } from './figures.js';
 import { rect } from './mason.js';
+import { BIN_SCALE } from '../bins.js';
 
 const SETTS = { ...PANELS, colour: 0x969592, wear: 0.5 },
   SLABS = { ...STONE, surface: 'flags', colour: 0xc9bfac, wear: 0.55, seed: 3 },
@@ -71,7 +72,17 @@ export function buildForecourt(mason) {
     const [x, z] = poles.from.map((value, k) => value + ((poles.to[k] - value) * i) / (poles.count - 1));
     stand({ kind: 'flagpole', x, y: LEVELS.court, z, up: poles.high, colour: 0x8b9094 });
   }
-  for (const [x, z] of BINS) stand({ kind: 'boxBin', x, y: LEVELS.plaza, z, yaw: Math.PI / 2, room: [0.7, 0.36], high: 0.98 });
+  for (const [x, z] of BINS)
+    stand({
+      kind: 'boxBin',
+      scale: BIN_SCALE,
+      x,
+      y: LEVELS.plaza,
+      z,
+      yaw: Math.PI / 2,
+      room: [0.7 * BIN_SCALE, 0.36 * BIN_SCALE],
+      high: 0.98 * BIN_SCALE,
+    });
   const made = bowlFountain(faces, {
     at: [fountain.x, LEVELS.court, fountain.z],
     radius: fountain.radius,

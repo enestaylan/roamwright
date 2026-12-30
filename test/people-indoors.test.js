@@ -451,8 +451,9 @@ test('they queue before a counter and walk round what stands in the middle, alon
       { room: 'hall', does: { drink: 1 }, share: 1, along },
       { room: 'hall', does: 'wait', line: [[1, 6], [3.6, 6]], serves: 6, many: 5 }, // prettier-ignore
     ]),
-    people = createPlacePeople({ ...told, hour: 12 });
+    people = createPlacePeople({ ...told, hour: 12, isRaining: () => true });
   assert.equal(told.queues.length, 1);
+  assert.ok(told.queues[0].roofed);
   let queued = 0;
   for (let i = 0; i < 4000; i++) {
     people.update(1 / 20, 12);
@@ -489,6 +490,19 @@ test('a lesson has somebody before it, who faces those who sit and writes on the
     assert.ok(ahead({ ...front, yaw: speaks[2] }, seat) > 0.8 && ahead({ ...wall, yaw: board[2] }, seat) < 0);
   }
   assert.deepEqual(beforeClass({ seats: [0, 1, 2, 3].map(n => ({ x: Math.sin(n * 1.57), z: Math.cos(n * 1.57), yaw: n * 1.57 })), solids: [], floor: [[[-4, -4], [4, -4], [4, 4], [-4, 4]]] }), []); // prettier-ignore
+});
+
+test('who teaches stands before the class where the wall is stepped and where the floor is cut into parts', () => {
+  // four rows that look to -z, and one chair in a nook of the wall before them
+  const seats = [...[-2, -1, 0, 1, 2].flatMap(x => [3, 4, 5, 6].map(z => ({ x, z, yaw: Math.PI }))), { x: 3, z: 0.6, yaw: Math.PI }],
+    nook = [[-4, 1], [2.4, 1], [2.4, -0.4], [4, -0.4], [4, 7], [-4, 7]], // prettier-ignore
+    cut = [[[-4, 1], [4, 7], [-4, 7]], [[-4, 1], [2.4, 1], [4, 7]], [[2.4, 1], [2.4, -0.4], [4, 7]], [[2.4, -0.4], [4, -0.4], [4, 7]]]; // prettier-ignore
+  for (const floor of [[nook], cut]) {
+    const [speaks] = beforeClass({ seats, solids: [], floor });
+    assert.ok(speaks, 'somebody stands before the class');
+    assert.ok(speaks[1] > 1.3 && speaks[1] < 2.4 && Math.abs(speaks[0]) < 2.4, `before the rows: ${speaks}`);
+    assert.ok(Math.cos(speaks[2]) > 0.9, 'with the face to them');
+  }
 });
 
 test('of the rooms of one use as many hold a lesson as the list has it', () => {
