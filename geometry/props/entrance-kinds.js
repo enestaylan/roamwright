@@ -5,7 +5,7 @@
  * @module
  */
 import { entranceCanopy } from './canopy-parts.js';
-import { bendingPost, coolingBox, doormat, extinguisher, extinguisherRoom } from './doorside-parts.js';
+import { bendingPost, cashMachine, coolingBox, doormat, extinguisher, extinguisherRoom } from './doorside-parts.js';
 import { noticeBoard } from './notice-parts.js';
 import { signBoard } from './sign-board-parts.js';
 import { onWall } from './spread.js';
@@ -99,6 +99,18 @@ export const ENTRANCE = {
     hangs: true,
     bars: false,
     recipe: { box: { part: coolingBox } },
+  },
+  cashMachine: {
+    takesRoom: ({ wide = 0.62, high = 1.05, up = 0.68, signHigh = 0.26 }) => ({
+      wide: wide + 0.07,
+      deep: 0.27,
+      high: up + high + signHigh + 0.05,
+      back: 0,
+    }),
+    title: 'Cash machine in a wall',
+    hangs: true,
+    bars: false,
+    recipe: { machine: { part: cashMachine } },
   },
   extinguisher: {
     takesRoom: extinguisherRoom,

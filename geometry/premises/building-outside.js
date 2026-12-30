@@ -24,6 +24,7 @@ import { insidePolygon } from '../../math/plane/polygon.js';
 import { gabledRoof } from './gabled-roof.js';
 import { FOOTING, SLAB } from './plan-rooms.js';
 import { openTop } from './building-solids.js';
+import { buildFoldedRoof } from './folded-roof.js';
 import { buildFront } from './front-faces.js';
 import { leanFaces, leanStrip, leansOf } from './leaning-fronts.js';
 import { lay } from './level-faces.js';
@@ -145,6 +146,10 @@ export function buildOutside(building) {
   if (isSloped) buildSlopes(faces, roof, convexParts(storeys[last].outline));
   use(faces, roof.kind === 'flat' ? roof : { surface: 'felt' });
   for (const { piece, top } of strips) lay(faces, piece, () => top + 0.01);
+  if (roof.kind === 'folded') {
+    const { outline, y, height } = storeys[last];
+    buildFoldedRoof(faces, { outline, y: y + height, ...roof });
+  }
   const lids = [];
   if (roof.lantern) {
     const under = storeys[last].rooms.find(({ parts }) => parts.some(part => insidePolygon(part, ...roof.lantern.middle))),
