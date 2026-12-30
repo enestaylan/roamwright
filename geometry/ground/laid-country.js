@@ -209,7 +209,7 @@ export function layCountry({
 }
 
 const TILES = 'land tiles',
-  KEPT_MS = 1500, // that a worker keeps the land when no tiles are asked of it: a land of some kilometres weighs a hundred megabytes, in each of fourteen
+  KEPT_MS = 20000, // that a worker keeps the land when nothing is asked of it: a land of some kilometres weighs a hundred megabytes in each of them, but takes seconds to lay again, and while a world opens other work comes between two of its tiles
   SHARES = 4; // jobs to a worker, so that one with easy tiles gets more of them
 
 // The tiles of one share, of those that are waited for or of those that come later.
