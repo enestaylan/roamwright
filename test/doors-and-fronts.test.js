@@ -5,7 +5,8 @@ import { Matrix4, Vector3 } from 'three';
 import { GB } from '../geometry/builder/builder.js';
 import { glazedFront, planGlazedFront } from '../geometry/props/glazed-front.js';
 import { doorCase, hungLeaf } from '../geometry/props/hung-doors.js';
-import { letterRow, strokesOf } from '../geometry/props/stroke-letters.js';
+import { letterBulbs, signBoard, signLamp } from '../geometry/props/sign-board-parts.js';
+import { layLetters, letterRow, strokesOf } from '../geometry/props/stroke-letters.js';
 
 const near = (a, b, off = 1e-6) => assert.ok(Math.abs(a - b) <= off, `${a} is not ${b}`);
 const placeOf = ({ at }) => new Vector3().setFromMatrixPosition(at);
@@ -45,6 +46,18 @@ test('a leaf turns about its hinge towards +z, whichever hand it is', () => {
     const swung = hungLeaf(new GB(), { at: new Matrix4().makeRotationY((-Math.PI / 2) * hand), wide: 0.9, hand });
     assert.ok(placeOf(swung.latch).distanceTo(b) < 1e-6);
   }
+});
+
+test('fretted panels and hinge straps follow each hand without changing the latch or crossing the free edge', () => {
+  const look = { panes: [1, 1], fill: 'panel', fret: { pattern: 'diamond' }, straps: 0.8, handle: 'none' };
+  for (const hand of [-1, 1]) {
+    const leaf = { wide: 1, hand, open: Math.PI / 2 },
+      { joints, low, high } = boundsOf(into => hungLeaf(into, { ...look, ...leaf }));
+    near(placeOf(joints.latch).z, 1);
+    near(high[2], 1, 0.002);
+    assert.ok(low[0] < -0.025 && high[0] > 0.025);
+  }
+  assert.throws(() => hungLeaf(new GB(), { ...look, fill: 'glass' }), /panel fill/);
 });
 
 test('panes and doors cover a front once: none behind a leaf, no sliver over one', () => {
@@ -93,6 +106,16 @@ test('a row of letters stands on its line, as high as told, no longer than it ma
   assert.throws(() => strokesOf('A§'), /no letter "§"/);
 });
 
+test('mixed case keeps small letters, accents and descenders on a sign', () => {
+  const text = 'abcdefghijklmnopqrstuvwxyzı®',
+    { low, high } = boundsOf(into => letterRow(into, { text, capitals: false, high: 1 }));
+  assert.ok(low[1] < -0.2 && high[1] >= 1);
+  const lower = boundsOf(into => letterRow(into, { text: 'room', capitals: false, high: 1 }));
+  assert.ok(lower.high[1] < 0.85 && lower.high[1] > 0.65);
+  assert.deepEqual(strokesOf('room'), strokesOf('ROOM'));
+  assert.ok(strokesOf('ö', { capitals: false }).strokes.length > 1);
+});
+
 test('coated glass goes to a builder of its own, in its colour, where there is one', () => {
   const filled = (stuffs, coat) => {
     const into = Object.fromEntries(['metal', ...stuffs].map(stuff => [stuff, new GB()]));
@@ -102,4 +125,40 @@ test('coated glass goes to a builder of its own, in its colour, where there is o
   assert.equal(filled(['clear', 'tinted'], undefined), 'clear');
   assert.equal(filled(['clear', 'tinted'], 0x5f7f96), 'tinted');
   assert.equal(filled(['clear'], 0x5f7f96), 'clear');
+});
+
+test('marquee lamps and raised letters share a baseline and width, even at a cedilla and a closed stroke', () => {
+  const options = { text: 'ÇO\nA', high: 0.52, fit: 0.64, lead: 1.6 },
+    { strokes, high, tall } = layLetters(options.text, options),
+    lamps = boundsOf(into => letterBulbs(into, options)),
+    letters = boundsOf(into => letterRow(into, { ...options, rim: 0.35, out: 0.025 }));
+  assert.ok(strokes.some(line => line.closed));
+  assert.ok(strokes.some(line => !line.trim));
+  assert.ok(high < options.high);
+  near(placeOf(lamps.joints.top).y, tall);
+  near(letters.joints.top.wide, lamps.joints.top.wide);
+  near(letters.high[2], 0.0265, 0.001);
+  assert.ok(lamps.low[2] >= -1e-6 && lamps.high[2] > 0.02);
+  for (const detail of [0, 1, 2]) {
+    const into = { flame: new GB(), metal: new GB() };
+    letterBulbs(into, { ...options, detail, lit: false });
+    assert.ok(into.metal.drawn && !into.flame.drawn);
+    letterBulbs(into, { ...options, detail, lit: true });
+    assert.equal(into.flame.drawn, into.metal.drawn);
+  }
+});
+
+test('a sign lamp turns with its wall and the box lights both its letters and the ends', () => {
+  const at = new Matrix4().makeRotationY(Math.PI / 2).setPosition(4, 2, 1),
+    lamp = signLamp(new GB(), { at, deep: 0.9, armOut: 0.5, lit: true });
+  assert.ok(placeOf(lamp.lens).x > 5.2 && placeOf(lamp.lens).y > 2);
+  const into = { flame: new GB(), metal: new GB(), cloth: new GB() },
+    options = { at, wide: 3, high: 0.9, deep: 0.9, arms: 2, lines: [{ text: 'HALL', bulbs: 0.07 }], ends: [{ text: '24', glow: true }] };
+  assert.ok(!signBoard(into, options).flame && !into.flame.drawn);
+  const joints = signBoard(into, { ...options, lit: true });
+  near(placeOf(joints.face).x, 4.9);
+  assert.ok(placeOf(joints.flame).x > 4.9);
+  const z = into.flame.parts(false).position.filter((_, i) => i % 3 === 2);
+  assert.ok(Math.min(...z) < -0.5 && Math.max(...z) > 2.5);
+  assert.throws(() => signBoard(into, { frame: 0.5 }), /frame/);
 });

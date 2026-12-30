@@ -31,6 +31,7 @@ import { readDevice } from '../../runtime/device/device.js';
 import { pictureLimit } from '../../runtime/device/picture-limits.js';
 import { openedByHand } from '../../runtime/device/quality-store.js';
 import { painted } from '../../runtime/frames/frame-yield.js';
+import { pageShare } from '../../runtime/frames/frame-share.js';
 import { createWorldLoop } from '../../runtime/frames/world-loop.js';
 import { cardFinishes } from '../gpu/gpu-fence.js';
 import { createBreather } from '../../runtime/loading/lazy-sets.js';
@@ -113,7 +114,7 @@ const breath = () => new Promise(done => setTimeout(done)); // the page draws an
  *   visitor sees first; `clearAt` adds to that.
  * @param {number | object[] | object | false | Function} [options.people] How many, or rows of `PERSON_FIELDS`, or for `standWorldPeople`: a `list` of
  *   rows and a `count` of how many more. Twenty unless given, where there are roads.
- * @param {{ name: string, x: number, z: number, kind?: string, desc?: string }[]} [options.places=[]] What has a name, for the map and the search.
+ * @param {{ name: string, x: number, z: number, kind?: string, desc?: string, called?: string, aliases?: string[] }[]} [options.places=[]] What has a name, for the map and the search.
  *   Each has an address, `location/<its name>/` behind the page's, which the bar shows while the visitor is there, and at which the world opens.
  * @param {false | { isFree?: (x: number, z: number, room: number) => boolean, plans?: object[], words?: object }} [options.addresses] `false` leaves the address bar alone; `isFree` tells
  *   of trees that the world knows nothing of, so that nobody is set down in one,
@@ -418,6 +419,8 @@ export async function createWorld(options = {}) {
     const ahead = createSentAhead({ renderer, scene, camera, mayGo: () => !page.measuring && !host.document?.hidden });
     undo.push(ahead.dispose);
     void firstPicture.then(ahead.start);
+    void firstPicture.then(() => (world.toCard = ahead.send));
+    void firstPicture.then(pageShare.shareOut); // from now on somebody sees a frame that comes late
     // raised by all the cores there are, and walked in with some of them left to the frame
     if (world.workers?.keepFewer)
       Promise.all([firstPicture, world.land?.farther]).then(
@@ -591,6 +594,7 @@ export async function createWorld(options = {}) {
       (places.length &&
         makes.names?.({
           ...{ renderer, camera, canvas, spaces, places, host, stage: stage.view },
+          ...(land.bareAt && { groundAt: land.bareAt }),
           mayShow: () => !world.page.element.hidden && !world.map?.isOpen?.(),
           getNight: () => (sky ? 1 - sky.env.day : 0),
           keepClear: () => ['compass', 'locname', 'btns', 'minimap', 'quality', 'debug', 'keys'].map(world.page.edges.at),

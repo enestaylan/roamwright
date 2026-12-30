@@ -286,9 +286,10 @@ export const sinkTop = definePart(
     tap: [0.34, 0.05, 1.2, 'm'], // how high that rises
     upstand: [0.1, 0, 1, 'm'],
     color: [STEEL],
+    metal: [null], // of its taps, where the top is no steel
   },
   (into, own) => {
-    const { fits, thick, basins, sunk, drain, tap, upstand, color, detail } = own,
+    const { fits, thick, basins, sunk, drain, tap, upstand, color, metal, detail } = own,
       wide = own.wide ?? fits?.wide ?? 1.4,
       deep = own.deep ?? fits?.deep ?? 0.7,
       [x, z] = [wide / 2, deep / 2],
@@ -299,24 +300,38 @@ export const sinkTop = definePart(
       middles = Array.from({ length: basins }, (_, i) => -x + (i + 0.5) * each),
       half = each / 2 - rim / 2;
     within(into, 'polished', own, builder => {
-      const { casing, tube, plate } = metalBench(builder, own, color);
+      const { casing, plate, tube: pipe } = metalBench(builder, own, color),
+        tube = metal === null ? pipe : metalBench(builder, own, metal).tube;
       casing([-x, -thick, front], [x, 0, z]);
       casing([-x, -thick, -z], [x, 0, back]);
       let from = -x;
       for (const middle of middles) {
         casing([from, -thick, back], [middle - half, 0, front], { against: FACES });
         from = middle + half;
-        for (const [
-          low,
-          high,
-        ] of [
+        for (const [low, high] of [
           // a hair within the edge of the hole, not in one plane with it
-          [[middle - half - 0.004, -sunk, back], [middle - half + 0.0015, -0.001, front]],
-          [[middle + half - 0.0015, -sunk, back], [middle + half + 0.004, -0.001, front]],
-          [[middle - half, -sunk, front - 0.0015], [middle + half, -0.001, front + 0.004]],
-          [[middle - half, -sunk, back - 0.004], [middle + half, -0.001, back + 0.0015]],
-          [[middle - half, -sunk - 0.004, back], [middle + half, -sunk, front]],
-        ]) // prettier-ignore
+          [
+            [middle - half - 0.004, -sunk, back],
+            [middle - half + 0.0015, -0.001, front],
+          ],
+          [
+            [middle + half - 0.0015, -sunk, back],
+            [middle + half + 0.004, -0.001, front],
+          ],
+          [
+            [middle - half, -sunk, front - 0.0015],
+            [middle + half, -0.001, front + 0.004],
+          ],
+          [
+            [middle - half, -sunk, back - 0.004],
+            [middle + half, -0.001, back + 0.0015],
+          ],
+          [
+            [middle - half, -sunk - 0.004, back],
+            [middle + half, -sunk, front],
+          ],
+        ])
+          // prettier-ignore
           casing(low, high, { tone: 0.8 });
         const at = -z + rim;
         tube([[middle, 0, at], [middle, tap, at], [middle, tap, at + deep * 0.36], [middle, tap - 0.09, at + deep * 0.36]], { thick: 0.024, bend: deep * 0.17 }); // prettier-ignore

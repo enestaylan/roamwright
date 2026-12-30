@@ -75,6 +75,20 @@ test('as the hour empties a place those too many get up and go in, one after ano
   assert.ok(most < 0.15 * full, `${most} were gone within a second`);
 });
 
+test('a room of a few sits still though the hour asks for a part of a party', () => {
+  const desks = [-16, -12, -8, -4, 0, 4, 8, 12, 16].map(x => ({ ...ringOf({ x, z: 6, count: 1, rest: 'sit' }), minutes: [30, 90] })),
+    alone = { ...PLACE_PEOPLE, settlers: 1, together: [1, 0, 0] };
+  for (const out of [0.65, 0.7]) {
+    const room = square({ stays: desks, queues: [], count: 8, day: { out, stay: 1 }, manners: alone }),
+      { out: there, staying } = room.told();
+    assert.ok(there > out * 8 && staying === there, `${staying} of ${there} sit`);
+    for (let i = 0; i < 60 * 20; i++) {
+      room.update(1 / 20, 12);
+      assert.equal(room.told().staying, staying, `${out} out, after ${i / 20} s`);
+    }
+  }
+});
+
 test('as the hour calls them out a place is full in seconds, and as it ends who walks turns in by the nearest door', () => {
   const people = square({ day: { out: [[12, 0.1], [12.01, 1], [12.1, 1], [12.11, 0.05]], stay: 0.5 } }), // prettier-ignore
     out = () => people.told().out,
@@ -183,6 +197,31 @@ test('two on a bench sit side by side, their hips on it and before its back', ()
   }
 });
 
+test('where the hour allows a part of a party nobody gets up for it, and those too many go out for good', () => {
+  const settled = { ...PLACE_PEOPLE, minutes: [60, 90], settlers: 1, together: [1, 0, 0] },
+    beach = own => square({ queues: [], count: 8, manners: settled, ...own }),
+    run = (people, seconds, hour) => {
+      let walked = 0;
+      for (let i = 0; i < seconds * 10; i++) {
+        people.update(1 / 10, hour);
+        walked += people.figures.filter(({ out, speed }) => out === 1 && speed > 0).length;
+      }
+      return walked;
+    };
+  // three and a half of eight are wanted: they stay where they are
+  const few = beach({ day: { out: 0.44, stay: 1 }, seed: 2 }),
+    { staying } = few.told();
+  assert.ok(staying > 2, `${staying} stay`);
+  assert.equal(run(few, 120, 12), 0);
+  assert.equal(few.told().staying, staying);
+  // from six down to two: each who gets up makes for a door, and no more of them than that
+  const hours = [[12, 0.75], [12.01, 0.25], [24, 0.25]], // prettier-ignore
+    many = beach({ day: { out: hours, stay: 1 }, seed: 2 });
+  assert.ok(run(many, 400, 12.02) > 0);
+  const { out, staying: left } = many.told();
+  assert.ok(out === left && out >= 2 && out <= 3, `${left} of ${out} stay`);
+});
+
 test('the rain sends in who sat outside', () => {
   let rains = false;
   const people = square({ isRaining: () => rains });
@@ -206,6 +245,18 @@ test('those who sit on an edge that rises sit higher the farther along it they a
     assert.ok(Math.abs(y - (0.2 + x / 10)) < 0.02, `${x} ${y}`);
     assert.ok(Math.abs(perch - (0.4 + x / 50)) < 0.02);
   }
+});
+
+test('selected periods fill the room in order and leave it empty through the break', () => {
+  const day = { first: 8.5, long: 5 / 6, gap: 1 / 6, count: 9 };
+  const hours = lessonHours({ ...day, periods: [5, 0, 1, 5] });
+  assert.ok(hours.every(([at], i) => !i || at > hours[i - 1][0]));
+  assert.deepEqual(
+    [8, 9, 9.35, 10, 11, 13, 14, 17, 23].map(h => shareAt(hours, h)),
+    [0, 1, 0, 1, 0, 0, 1, 0, 0],
+  );
+  assert.equal(shareAt(lessonHours({ ...day, periods: [], during: 0.4 }), 9), 0);
+  assert.equal(shareAt(lessonHours({ ...day, periods: [0], during: 0.4 }), 9), 0.4);
 });
 
 test('on the round steps of a bowl one looks to its middle, a step higher in every row', () => {
@@ -245,6 +296,21 @@ test('a crowd whose people are named has families with a child, and never a chil
     kinOf = Map.groupBy(figures, ({ kin }) => kin);
   assert.deepEqual([...named].sort(), ['aunt', 'boy', 'girl', 'parent', 'uncle']);
   for (const [first] of kinOf.values()) assert.ok(!['boy', 'girl'].includes(first.look));
+});
+
+test('friends can wear outfits together after the parties with dogs have their own looks', () => {
+  const place = {
+      ways: [{ line: [[0, 0], [0, 1.3]], width: 3 }],
+      doors: [{ x: 0, z: 0, yaw: 0 }],
+      stays: [1, 2, 3, 1].map((count, i) => ringOf({ x: i * 3 - 6, z: 6, count, rest: count > 1 ? 'talk' : 'wait' })),
+      ...{ roundTrips: true, heightAt: () => 0, wears: [['coat', 'other coat'], 'cap'] },
+    }, // prettier-ignore
+    looks = people => people.figures.map(({ look }) => look),
+    friends = createPlacePeople({ ...place, stays: place.stays.slice(1) }),
+    together = createPlacePeople({ ...place, dogs: ['dog walker'], isAtOnce: false });
+  assert.deepEqual(looks(friends), ['coat', 'other coat', 'cap', undefined, undefined, undefined]);
+  together.putSome();
+  assert.deepEqual(looks(together), ['dog walker', ...looks(friends)]);
 });
 
 test('terrace seats use the actual chairs and follow their doors, paths and benches onto the map', () => {
@@ -301,6 +367,11 @@ test('terrace seats use the actual chairs and follow their doors, paths and benc
     stays[1].spots.map(spot => spot.z),
     [12, 11, 10],
   );
+  const box = { box: { wide: 2.1, deep: 0.8 }, places: [[3, 5, Math.PI / 2]] };
+  assert.deepEqual(
+    terraceGuests({ boxes: [box] }).blocks.map(({ x, z, r }) => [x, z, r].map(value => +value.toFixed(2))),
+    [[3, 5.7, 0.85], [3, 5, 0.85], [3, 4.3, 0.85]], // prettier-ignore
+  );
   assert.deepEqual(terraceGuests({ benches: [[2, 4, 0]] }).stays, [onBench({ x: 2, z: 4, yaw: 0 })]);
 });
 
@@ -327,4 +398,22 @@ test('who is out with a dog goes alone and never sits down, and two who are told
     roles.add(walkers.figures[owner].role);
   }
   assert.ok(!roles.has('sit'), [...roles].join());
+});
+
+test('set down a few at a time they come to the same places as at once', () => {
+  const [once, later] = [square({ seed: 4 }), square({ seed: 4, isAtOnce: false })];
+  assert.equal(later.told().staying, 0);
+  let turns = 1;
+  while (later.putSome(0)) turns++;
+  assert.ok(turns > 20, `${turns} turns`);
+  assert.deepEqual(later.told(), once.told());
+  for (let i = 0; i < 60; i++) for (const people of [once, later]) people.update(1 / 30);
+  assert.deepEqual(
+    later.figures.map(({ ax, az, yaw, out }) => [ax, az, yaw, out]),
+    once.figures.map(({ ax, az, yaw, out }) => [ax, az, yaw, out]),
+  );
+  // as the hour turns, `update` goes on with it
+  later.update(1 / 30, 9);
+  for (let i = 0; i < 200; i++) later.update(1 / 30, 9);
+  assert.ok(later.told().out > 0);
 });

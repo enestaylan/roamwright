@@ -186,6 +186,20 @@ console.log(room.solid.length); // its two pillars
 
 **Gives back:** The joints of each one's parts, by their names, in the world's metres.
 
+## A glass curtain over a stage, a net of panes with a scalloped edge, a hanging screen of glass
+
+`bowedEdge` of `geometry/towns/pane-curtain.js` ([Parts](part.md)). The sheet of a curtain of glass that hangs on cables between a line over it and a free edge under it: over a stage, before a hall, round a courtyard. Its lower edge is held at a few nodes and bows up between them, as a net under tension does. `createPaneNet` (rendering/materials/pane-net.js) draws its panes from the metres this leaves in `uv`. Worker-safe.
+
+```js
+import { bowedEdge, paneCurtain } from 'roamwright/geometry/towns/pane-curtain.js';
+
+const foot = bowedEdge([[-9, 4, 0], [0, 4, 1], [9, 4, 0]], { bow: 1.2 });
+const curtain = paneCurtain({ top: z => [z, 12 - (z * z) / 27, 0], foot, belly: [0, -0.4, 0.6] });
+// curtain.position, .uv and .index for a geometry (`sheetMesh`), curtain.edge for the cable along its foot
+```
+
+**Shown by:** [bilkent/odeon/roof.js](../../examples/bilkent/odeon/roof.js).
+
 ## A great round tower with windows let deep into its wall, bands of brick and an uneven face
 
 `piercedDrum` of `geometry/towns/pierced-drum.js` ([Parts](part.md)). The shaft of a great round tower, or any stretch of a round wall: smooth and a little uneven, drawing in as it rises, of several stones one over another, ringed by bands, and pierced by windows, slits and doors that are truly let into it, with jambs as deep as you say and a ring of stones about their heads. Several of it stand on one another: a shaft, a drum over its gallery, an attic. (`drumWall` of house-parts.js is a windmill's walls with a house's windows on them; `coursedTower` is laid block by block and far heavier.) Worker-safe.
@@ -314,7 +328,7 @@ const { walls, sherds } = buildMoundRuins({ x: 10, z: -8, r: 18, h: 4 }, 5101, f
 
 **Gives back:** `walls`, `sherds`.
 
-## A parasol over a table or a stall
+## A parasol over a table or a stall, or a tent on four legs at a fair
 
 `buildParasol` of `geometry/towns/parasol.js` ([Parts](part.md)). The large parasols that stand over tables and stalls: a pole in a weighted foot, ribs, and cloth in as many breadths that sinks between them, round or square, wide or small, with a hem or none, a vent at its top or none, open or folded up. Worker-safe.
 
@@ -323,8 +337,9 @@ import { CityFaces } from 'roamwright/geometry/builder/city-surface.js';
 import { buildParasol } from 'roamwright/geometry/towns/parasol.js';
 
 const faces = new CityFaces();
-buildParasol(faces, { x: 2, y: 0, z: 1, sides: 4, reach: 1.9 }); // square, over a table of a tea garden
+buildParasol(faces, { x: 2, y: 0, z: 1, sides: 4, reach: 1.9, pole: 'metal', poleColour: [0.9, 0.9, 0.85] }); // square, over a table of a tea garden
 buildParasol(faces, { x: 6, y: 0, z: 1, sides: 8, reach: 1.2, colours: [[0.5, 0.06, 0.05], [0.8, 0.78, 0.7]], lean: 0.2 }); // a street seller's
+buildParasol(faces, { x: 12, y: 0, z: 1, sides: 4, reach: 2.1, legs: true, hem: 0.28, words: { text: 'TOMBOLA' } }); // a tent on four legs, put up for a day
 buildParasol(faces, { x: 9, y: 0, z: 1, sides: 6, reach: 1.5, open: 0 }); // folded up and tied
 ```
 
@@ -369,12 +384,14 @@ layPrint(faces, {
 }, { wide: 0.85, high: 2 });
 ```
 
+**Shown by:** [bilkent/odeon/dressing.js](../../examples/bilkent/odeon/dressing.js).
+
 ## A quarter of a town of today on its real map, on a slope
 
 `planMappedQuarter` of `geometry/towns/mapped-quarter.js` ([Groups and places](place.md)). A quarter of a town of today on its real map: every house on its own outline and its own piece of falling street. What each side of a house looks at, how the ground lies along it, what stands opposite and what its shops sell is worked out from the outlines, the streets and the ground; whatever the map tells of a house (its height, storeys, age, use, way of building) holds, the rest is drawn from a seed. The sister of `planQuarter` for a place that exists; the same view draws both. Worker-safe.
 
 ```js
-import { planMappedQuarter } from 'roamwright/geometry/towns/mapped-quarter.js';
+import { planMappedQuarter, buildMappedQuarter } from 'roamwright/geometry/towns/mapped-quarter.js';
 
 const quarter = planMappedQuarter({
   houses: [
@@ -394,9 +411,10 @@ planMappedQuarter({
   ],
   streets: [{ line: [[-10, -5], [110, -5]], width: 10 }, { line: [[65, -10], [65, 50]], width: 9 }],
 });
+const reply = buildMappedQuarter({ houses: [{ outline: [[0,0],[18,0],[18,10],[0,10]] }] }, { allFronts: true });
 ```
 
-**Gives back:** As `planQuarter` gives it, without streets of its own: the ground is the world's. `houses`: descriptions for `buildHouse` with their middle `x`, `z`, in the order given; `houseAt` is the number of the one that stands at a place, -1 for none. **Shown by:** [istanbul-today/town.js](../../examples/istanbul-today/town.js).
+**Gives back:** As `planQuarter` gives it, without streets of its own: the ground is the world's. `houses`: descriptions for `buildHouse` with their middle `x`, `z`, in the order given; `houseAt` is the number of the one that stands at a place, -1 for none. **Shown by:** [bilkent/estates/work.js](../../examples/bilkent/estates/work.js), [istanbul-today/town.js](../../examples/istanbul-today/town.js).
 
 ## A round hall: tiers of seats about a floor, and a cone of a roof with a smoke hole
 
@@ -518,7 +536,7 @@ placedThing(into, { kind: 'stool', aside: 0.8, pair: true, told: { high: 0.44, w
 
 ## A street lamp with one arm or two, a mast on a median, a lamp for a car park or a path
 
-`roadLampLights` of `geometry/towns/road-lamps.js` ([Parts](part.md)). The lamps of roads and car parks: a mast with one arm or two, straight or bent over like a neck, each with a flat head; a low post under a dish; a post with a coloured band and a lit head, as new squares have them. Kinds of `buildFitting` (street-fittings.js). Worker-safe.
+`roadLampLights` of `geometry/towns/road-lamps.js` ([Parts](part.md)). The lamps of roads and car parks: a mast with one arm or two, straight or bent over like a neck, each with a flat head; a low post under a dish; a post with a coloured band and a lit head, as new squares have them; a louvred bollard for a garden path. Kinds of `buildFitting` (street-fittings.js). Worker-safe.
 
 ```js
 import { CityFaces } from 'roamwright/geometry/builder/city-surface.js';
@@ -529,6 +547,7 @@ const faces = new CityFaces(),
   here = { y: 0, z: 0, ax: 1, az: 0, pick: 0.4 };
 buildFitting(faces, { ...here, kind: 'roadLamp', x: 0 }); // one bent arm out over the road
 buildFitting(faces, { ...here, kind: 'roadLamp', x: 10, arms: 2, up: 10, bend: 'straight' }); // on a median
+buildFitting(faces, { ...here, kind: 'bollardLamp', up: 0.85, colour: 0x2e3236, x: 17 });
 buildFitting(faces, { ...here, kind: 'dishLamp', x: 20 });
 buildFitting(faces, { ...here, kind: 'bandLamp', x: 30, colour: 0xa8322c });
 const [light] = roadLampLights({ ...here, kind: 'roadLamp', x: 0 }); // where it shines from, over the lane
@@ -564,7 +583,7 @@ const { panels, nets, solids } = buildPlayCourt(faces, court, { y: land.groundAt
 scene.add(createWireMesh(panels), createWireMesh(nets, NET_WEAVE));
 ```
 
-**Gives back:** `points` its outline at the fence, `grade` the level it needs and `areas` its floors and lines, as `createLaidLand` takes them; `own`, what `buildPlayCourt` reads. **Shown by:** [bilkent/lojmans/courts.js](../../examples/bilkent/lojmans/courts.js), [bilkent/lojmans/show.js](../../examples/bilkent/lojmans/show.js).
+**Gives back:** `points` its outline at the fence, `grade` the level it needs and `areas` its floors and lines, as `createLaidLand` takes them; `own`, what `buildPlayCourt` reads. **Shown by:** [bilkent/estates/stand.js](../../examples/bilkent/estates/stand.js), [bilkent/lojmans/courts.js](../../examples/bilkent/lojmans/courts.js).
 
 **In `NET_WEAVE`:** `weave`, `cell`, `wire`, `colour`, `metalness`, `roughness`.
 
@@ -766,16 +785,23 @@ ridgedRoof(into, { at: upper.eaves.at, fits: upper.eaves, over: 0.8 });
 
 ```js
 import { CityFaces } from 'roamwright/geometry/builder/city-surface.js';
-import { BICYCLES, layBicycle, layKickScooter } from 'roamwright/geometry/towns/parked-cycles.js';
+import { BICYCLES, PARKED_CYCLES, atCycleLock, layBicycle, layKickScooter } from 'roamwright/geometry/towns/parked-cycles.js';
 
 const faces = new CityFaces();
 faces.place({ x: 4, y: 0, z: 2, ax: 1, az: 0, nx: 0, nz: 1 });
 layBicycle(faces, BICYCLES.town); // upright bars, guards, a rack
 layBicycle(faces, { ...BICYCLES.trail, paint: 0x2f7d4a, lean: 0.2, steer: 0.5 });
 layKickScooter(faces, { paint: 0x6fae3a });
+const rack = { x: 4, z: 2, count: 3, parked: 0.4, lock: true };
+PARKED_CYCLES.bicycles(faces, rack);
+const spot = atCycleLock(rack); // for a stay with rest 'bend' and at { unlock: 1 }
 ```
 
+**Shown by:** [bilkent/extras/index.js](../../examples/bilkent/extras/index.js).
+
 **In `BICYCLES`:** `town`, `stepThrough`, `trail`, `race`, `small`.
+
+**In `PARKED_CYCLES`:** `bicycles`, `bicycle`, `kickScooters`.
 
 ## Buildings of my own kinds on a stage, from a list, with what stops a visitor
 
@@ -797,6 +823,22 @@ console.log(set.solid); // for the colliders
 ```
 
 **Gives back:** The joints of each one's parts, by their names.
+
+## Fabric halls on mapped footprints and solar carports with one or two rows of bays
+
+`hallOnOutline` of `geometry/towns/roof-plans.js` ([Groups and places](place.md)). A fabric hall from its outline, a solar roof from a parking row. The roof and the bays use the same axis even where the row runs at an angle to the street.
+
+```js
+import { CityFaces } from 'roamwright/geometry/builder/city-surface.js';
+import { hallOnOutline, carportRoof, carportBays, buildRoofs } from 'roamwright/geometry/towns/roof-plans.js';
+
+const hall = hallOnOutline([[0, 0], [36, 0], [36, 18], [0, 18]]);
+const row = { line: [[0, 30], [35, 30]], deep: 10 };
+const roof = carportRoof(row), bays = carportBays(row);
+const solids = buildRoofs(new CityFaces(), [hall, roof]);
+```
+
+**Gives back:** A hall for `buildRoofs`, its ridge along the longer side. **Shown by:** [bilkent/estates/club.js](../../examples/bilkent/estates/club.js).
 
 ## Gulls, pigeons or crows that stand on the roofs of a town
 
@@ -844,6 +886,19 @@ openGraves(into, { aside: -60, count: 9, stones: { none: 1 }, cairn: 1, apart: 3
 
 **Shown by:** [istanbul-1580/town.js](../../examples/istanbul-1580/town.js).
 
+## Poolside loungers in pairs under parasols
+
+`terracePlaces` of `geometry/towns/pool-terrace.js` ([Groups and places](place.md)). Loose rows of loungers in the shade of parasols, leaving the edges of a terrace and the pools in it clear.
+
+```js
+import { terracePlaces, buildPoolTerrace } from 'roamwright/geometry/towns/pool-terrace.js';
+
+const places = terracePlaces({ yard: [[0,0], [36,0], [36,24], [0,24]], seed: 5 });
+const { near, far } = buildPoolTerrace(places, { turn: 0.15 });
+```
+
+**Gives back:** Places to furnish. **Shown by:** [bilkent/estates/club.js](../../examples/bilkent/estates/club.js).
+
 ## Pots, crates, brooms and lanterns at the doors of a street's houses
 
 `placeThings` of `geometry/towns/quarter-things.js` ([Groups and places](place.md)). What stands in the streets of a quarter whose ground is the world's own: what a world puts there row by row, and lanterns on the walls of its houses, as the fittings and pieces `createCityQuarterView` draws. The sister of `planFittings`, which furnishes a plan of streets with kerbs. Worker-safe.
@@ -889,6 +944,18 @@ dealShops(houses, mulberry32(5), { trades: SQUARE_TRADES, places: ['TIMES', 'GRA
 
 **Shown by:** [times-square/towers.js](../../examples/times-square/towers.js).
 
+## Stretches of roadside garden walls, fences and gates following the slope
+
+`roadsideFences` of `geometry/towns/roadside-fences.js` ([Groups and places](place.md)). Iron fences along one side of a street, broken at junctions, with regular openings and optional stone gateposts.
+
+```js
+import { roadsideFences } from 'roamwright/geometry/towns/roadside-fences.js';
+const streets = [{way: 1, line: [[0,0],[80,0]], width: 6}];
+const fences = roadsideFences({streets,rows:[{way:1,side:'r',form:'yard'}],forms:{yard:{gate:12}}});
+```
+
+**Gives back:** Near and far face groups, their centres and collision shapes. **Shown by:** [bilkent/estates/walls.js](../../examples/bilkent/estates/walls.js).
+
 ## Tables and chairs of a cafe on a pavement, a terrace or a square
 
 `tableSeats` of `geometry/towns/pavement-tables.js` ([Parts](part.md)). Tables and chairs set out on a pavement, in a square or on a terrace: round or square tables on one leg or four, with chairs of bent wood or slats, or with low stools, as many as are told, a few pushed back as people left them, glasses and plates on some. A set knows where one sits at it. Worker-safe.
@@ -904,7 +971,7 @@ buildTableSet(faces, { x: 6, y: 0, z: 0, size: 0.55, height: 0.46, seats: 3, cha
 const seats = tableSeats({ x: 0, y: 0, z: 0 }); // [{ x, y, z, yaw }, ...]
 ```
 
-**Gives back:** One a chair. At a low stool one sits as on a step (`role: 'ground'`), the feet `perch` metres lower than the stool. **Shown by:** [istanbul-today/quay.js](../../examples/istanbul-today/quay.js), [istanbul-today/square.js](../../examples/istanbul-today/square.js).
+**Gives back:** One a chair. At a low stool one sits as on a step (`role: 'ground'`), the feet `perch` metres lower than the stool. **Shown by:** [bilkent/green/life.js](../../examples/bilkent/green/life.js), [istanbul-today/quay.js](../../examples/istanbul-today/quay.js).
 
 ## The ground opened where a trench runs down into it
 

@@ -27,7 +27,8 @@ const BAR = 0.045,
   VALANCE = 0.14;
 // How far out from the wall a glazing bar's stand-in in the shell stands: inside the near bar's box (0.015..0.085), and far enough in
 // front of the glass (0.035) that the glass's depth offset does not hide it within the middle distance's reach.
-const BAR_STAND_IN = 0.08;
+const BAR_STAND_IN = 0.08,
+  GLAZING_PLANE = 0.035; // metres out from the wall, shared by glass, bottom rail and the flat curtains and shutters
 // The light a curtain's plain stand-in in the shell (kitWindow) is given over its cloth's folds' mean: the cloth program draws its
 // folds lighter than the wood program draws the same colour (at 200 m by day a curtain's luma ~25 near, ~18 for its stand-in at
 // 1), so the stand-in is lifted to read as the near cloth from the middle distance.
@@ -156,41 +157,41 @@ export function createHouseKitOpenings({ U: shapes, kitFrame, palette }) {
         dim(col, shade * FOLD_MEAN * SHELL_CLOTH),
         u + side * (width / 2 - curtainWidth / 2),
         y,
-        0.035,
+        GLAZING_PLANE,
         curtainWidth,
         lightsHeight,
         1,
       );
     }
     put(kit.cloth, shapes.quad, dim(col, 0.8 * INDOORS), u, y + lightsHeight * (1 - VALANCE), 0.054, width, lightsHeight * VALANCE, 1);
-    put(kit.wood, shapes.quad, dim(col, 0.8 * INDOORS * SHELL_CLOTH), u, y + glassHeight, 0.035, glassWidth, lightsHeight * VALANCE, 1);
+    put(
+      kit.wood,
+      shapes.quad,
+      dim(col, 0.8 * INDOORS * SHELL_CLOTH),
+      u,
+      y + glassHeight,
+      GLAZING_PLANE,
+      glassWidth,
+      lightsHeight * VALANCE,
+      1,
+    );
   }
 
   // The frame of a window on the front: its jambs and head, the mullion, and over a taller one a transom.
   function windowFrame({ put, kit, frameColour, u, width, frameWidth, y, lightsHeight }) {
-    put(
-      kit.trim,
-      shapes.boxF,
-      frameColour,
-      u - width / 2 - frameWidth / 2,
-      y - frameWidth,
-      0.06,
-      frameWidth,
-      lightsHeight + frameWidth * 2,
-      0.12,
-    );
-    put(
-      kit.trim,
-      shapes.boxF,
-      frameColour,
-      u + width / 2 + frameWidth / 2,
-      y - frameWidth,
-      0.06,
-      frameWidth,
-      lightsHeight + frameWidth * 2,
-      0.12,
-    );
-    put(kit.trim, shapes.boxF, frameColour, u, y + lightsHeight, 0.06, width, frameWidth, 0.12);
+    for (const side of [-1, 1])
+      put(
+        kit.trim,
+        kit.lean ? shapes.boxF : shapes.jamb,
+        frameColour,
+        u + (side * width) / 2 + (side * frameWidth) / 2,
+        y - frameWidth,
+        0.06,
+        frameWidth,
+        lightsHeight + frameWidth * 2,
+        0.12,
+      );
+    put(kit.trim, kit.lean ? shapes.boxF : shapes.lintel, frameColour, u, y + lightsHeight, 0.06, width, frameWidth, 0.12);
     put(kit.trim, shapes.boxF, frameColour, u, y, 0.05, BAR, lightsHeight, 0.07); // mullion
     put(kit.wood, shapes.quad, frameColour, u, y, BAR_STAND_IN, BAR, lightsHeight, 1); // and its stand-in in the shell, inside it near
     if (lightsHeight > 1.2) {
@@ -249,13 +250,13 @@ export function createHouseKitOpenings({ U: shapes, kitFrame, palette }) {
       glassHeight = curtained ? lightsHeight * (1 - VALANCE) : lightsHeight;
     // a lit room is darker below its sill, so its pane is in two, one over the other
     const dark = lit && close ? lightsHeight * 0.3 : 0;
-    put(kit.glass, shapes.quad, lit || BLACK, glassU, y + dark, 0.035, glassWidth, glassHeight - dark, 1);
-    if (archRise) put(kit.glass, head.glass, lit || BLACK, u, y + lightsHeight, 0.035, width, width, 1);
+    put(kit.glass, shapes.quad, lit || BLACK, glassU, y + dark, GLAZING_PLANE, glassWidth, glassHeight - dark, 1);
+    if (archRise) put(kit.glass, head.glass, lit || BLACK, u, y + lightsHeight, GLAZING_PLANE, width, width, 1);
     if (curtained) {
       drawnCurtains({ chance, curtainWidth, put, kit, u, width, y, lightsHeight, glassHeight, glassWidth });
     } else if (inner) {
       put(kit.trim, shapes.quad, dim(options.frame, 0.7), u + (inner * width) / 4, y, 0.052, width / 2, lightsHeight, 1);
-      put(kit.wood, shapes.quad, dim(options.frame, 0.7), u + (inner * width) / 4, y, 0.035, width / 2, lightsHeight, 1);
+      put(kit.wood, shapes.quad, dim(options.frame, 0.7), u + (inner * width) / 4, y, GLAZING_PLANE, width / 2, lightsHeight, 1);
     }
     if (dark)
       put(
@@ -264,11 +265,14 @@ export function createHouseKitOpenings({ U: shapes, kitFrame, palette }) {
         lit.map(c => c * 0.3),
         glassU,
         y,
-        0.035,
+        GLAZING_PLANE,
         glassWidth,
         dark,
         1,
       );
+    // The sill rises 10 mm above the feet of the jambs. Close the remaining strip of plaster up to the glass,
+    // also in the shell. Both faces must meet in depth or a view from above sees plaster through the joint.
+    put(kit.wood, shapes.quad, frameColour, u, y - frameWidth + 0.01, GLAZING_PLANE, width, frameWidth - 0.01, 1);
     if (options.lite) {
       flatFrame({ put, kit, frameColour, u, width, frameWidth, y, lightsHeight });
     } else {
@@ -286,7 +290,17 @@ export function createHouseKitOpenings({ U: shapes, kitFrame, palette }) {
         width + frameWidth * 2,
         options.lite ? 0.02 : 0.12,
       ); // the frame's head
-    put(kit.stone, shapes.boxF, options.sill, u, y - frameWidth - 0.1, 0.11, width + 0.36, 0.11, 0.22);
+    put(
+      kit.stone,
+      kit.lean || options.lite ? shapes.boxF : shapes.sill,
+      options.sill,
+      u,
+      y - frameWidth - 0.1,
+      0.11,
+      width + 0.36,
+      0.11,
+      0.22,
+    );
     if (put.face !== undefined && !options.dry)
       kitStain(kit, put, {
         u,
@@ -297,7 +311,18 @@ export function createHouseKitOpenings({ U: shapes, kitFrame, palette }) {
       });
     if (options.lintel && archRise)
       put(kit.stone, head.ring, options.lintel, u, y + lightsHeight, 0.05, width + 0.62, width + 0.62, 0.1); // a stone arch
-    else if (options.lintel) put(kit.stone, shapes.boxF, options.lintel, u, y + lightsHeight + frameWidth, 0.05, width + 0.44, 0.2, 0.1);
+    else if (options.lintel)
+      put(
+        kit.stone,
+        kit.lean || options.lite ? shapes.boxF : shapes.lintel,
+        options.lintel,
+        u,
+        y + lightsHeight + frameWidth,
+        0.05,
+        width + 0.44,
+        0.2,
+        0.1,
+      );
     if (options.shut) {
       // shutters belong to a block's shell (wood), not its small parts: a house keeps them in the middle distance as near and far
       const sw = width / 2 + 0.02;
@@ -329,8 +354,9 @@ export function createHouseKitOpenings({ U: shapes, kitFrame, palette }) {
     put(kit.trim, shapes.boxF, dc, u, 0.1, 0.035, doorWidth, doorHeight, 0.07);
     for (const yy of [0.45, 1.7]) put(kit.trim, shapes.boxF, dim(dc, 0.7), u, yy, 0.085, doorWidth - 0.08, 0.1, 0.03);
     put(kit.cloth, shapes.boxF, [0.3, 0.24, 0.08], u + doorWidth * 0.33, 1.12, 0.09, 0.06, 0.14, 0.05);
-    for (const sg of [-1, 1]) put(SG, shapes.boxF, fc, u + sg * (doorWidth / 2 + 0.1), 0, 0.09, 0.2, doorHeight + 0.3, 0.18);
-    put(SG, shapes.boxF, fc, u, doorHeight + 0.1, 0.1, doorWidth + 0.56, 0.24, 0.2);
+    for (const sg of [-1, 1])
+      put(SG, kit.lean ? shapes.boxF : shapes.jamb, fc, u + sg * (doorWidth / 2 + 0.1), 0, 0.09, 0.2, doorHeight + 0.3, 0.18);
+    put(SG, kit.lean ? shapes.boxF : shapes.lintel, fc, u, doorHeight + 0.1, 0.1, doorWidth + 0.56, 0.24, 0.2);
     put(kit.stone, shapes.box, house.plinth, u, -0.9, 0.42, doorWidth + 0.8, 1.02, 0.84);
     put(kit.stone, shapes.box, house.plinth, u, -1.0, 0.95, doorWidth + 1.2, 0.94, 0.5);
     if (options.canopy ?? rand() < 0.3) {

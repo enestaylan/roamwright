@@ -7,7 +7,7 @@
 import { drawnSheet } from './drawn-sheet.js';
 import { roundSpeaker } from './electric-parts.js';
 import { projectorBody } from './screen-parts.js';
-import { airGrille, airUnit, ceilingHead, wasteBin, wireDuct } from './service-parts.js';
+import { airGrille, airUnit, ceilingHead, ceilingTruss, wasteBin, wireDuct } from './service-parts.js';
 import { onWall } from './spread.js';
 import { wallBox } from './wall-fittings.js';
 import { windowBlind } from './window-blind.js';
@@ -26,6 +26,13 @@ export const SERVICES = {
     takesRoom: ({ wide = 1.2, high = 1.5 }) => ({ wide, deep: 0.1, high, back: 0 }),
     recipe: { blind: { part: windowBlind } },
   },
+  ceilingTruss: {
+    title: 'Four-chord truss under a ceiling',
+    bars: false,
+    hangs: true,
+    takesRoom: ({ long = 6, wide = 0.4 }) => ({ wide: long, deep: wide, high: wide }),
+    recipe: { frame: { part: ceilingTruss } },
+  },
   smokeDetector: {
     title: 'Smoke detector',
     bars: false,
@@ -41,9 +48,10 @@ export const SERVICES = {
     recipe: { speaker: { part: roundSpeaker } },
   },
   domeCamera: {
-    title: 'Camera under a ceiling',
+    title: 'Dome camera',
     bars: false,
-    takesRoom: underCeiling,
+    takesRoom: ({ onWall, wide, drop, dome }) =>
+      onWall ? { wide, deep: drop + dome, high: wide, back: 0 } : { wide, deep: wide, high: drop + dome },
     usual: { wide: 0.13, drop: 0.045, dome: 0.045 },
     recipe: { head: { part: ceilingHead } },
   },

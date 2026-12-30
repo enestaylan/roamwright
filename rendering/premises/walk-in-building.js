@@ -22,9 +22,10 @@
  * @module
  */
 import * as THREE from 'three';
+import { cardOnly } from '../../geometry/rooms/card-only.js';
 import { buildOutside } from '../../geometry/premises/building-outside.js';
 import { readBuilding } from '../../geometry/premises/building-plan.js';
-import { buildingSolids } from '../../geometry/premises/building-solids.js';
+import { buildingSolids, placePrism } from '../../geometry/premises/building-solids.js';
 import { createRoomSight } from '../../geometry/premises/room-sight.js';
 import { fillQuadIndices } from '../../geometry/meshes/quad-parts.js';
 import { insidePolygon } from '../../math/plane/polygon.js';
@@ -100,7 +101,8 @@ export function createWalkInBuilding({ plan, around = plan.around, kit, parent, 
     removals.push(spaces.solids.add(prisms));
   }
   hold(field, takeAway);
-  const prismsOf = solids => createPrismField(solids.map(({ points, y0, y1, ...more }) => ({ ...more, points: points.map(toWorld), y0: y0 + y, y1: y1 + y }))), // prettier-ignore
+  const place = placePrism(building),
+    prismsOf = solids => createPrismField(solids.map(place)),
     beside = around ? drawAround({ building, around, kit, matrix: stands.matrix, list, yieldFrame: yieldFrame ?? kit.turns.join() }) : null;
   if (beside) {
     group.add(beside.group);
@@ -113,7 +115,7 @@ export function createWalkInBuilding({ plan, around = plan.around, kit, parent, 
     behind = cityMesh(painted, kit.painted),
     before = new THREE.Mesh(new THREE.BufferGeometry(), kit.window),
     above = lids.map(lid => ({ cell: lid.cell, mesh: cityMesh(lid.faces, kit.outside) }));
-  for (const { geometry } of [outside, behind]) geometry.applyMatrix4(stands.matrix);
+  for (const { geometry } of [outside, behind]) cardOnly(geometry.applyMatrix4(stands.matrix), { isOwn: true });
   // the clear panes are the same faces, of which each mesh draws its own
   for (const [name, attribute] of Object.entries(behind.geometry.attributes)) before.geometry.setAttribute(name, attribute);
   before.geometry.setIndex(behind.geometry.index.clone());
@@ -152,7 +154,7 @@ export function createWalkInBuilding({ plan, around = plan.around, kit, parent, 
       cell = cells.find(each => each.id === id),
       drawn = drawCell({
         ...{ building, cell, materials: kit.inside, whole: kit.whole, stock: kit.stock, frame: stands.matrix, list },
-        ...{ yieldFrame: yieldFrame ?? kit.turns.join(), bakeWorker: kit.bakeWorker },
+        ...{ yieldFrame: yieldFrame ?? kit.turns.join(), bakeWorker: kit.bakeWorker, toCard: kit.toCard },
         furnisher: kit.furnisher && ((room, within, own) => kit.furnisher({ ...own, plan, id: room, within })),
         onSolids(solids) {
           if (solids.length) hold(prismsOf(solids), removals);

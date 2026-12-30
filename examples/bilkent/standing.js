@@ -14,15 +14,17 @@ import { centerGrounds } from './center/grounds.js';
 import { avenueLamps, junctionPosts } from './center/roadside.js';
 import { builtAt, outlines } from './country.js';
 import { creepersOnWalls } from './creepers.js';
-import { EXTRA_BLOCKS, EXTRA_ROWS } from './extras/index.js';
+import { EXTRA_BLOCKS, EXTRA_ROWS, EXTRA_SPOTS } from './extras/index.js';
 import { furniture } from './furnished.js';
-import { crossings, doorsOfCampus } from './ground.js';
+import { isPlantedHere } from './green/planting.js';
+import { crossings, doorsOfCampus, thingsByHouses } from './ground.js';
 import { isOdeon } from './odeon/figures.js';
 import { gardenShrubs, yardPlaces } from './staff-quarter.js';
 import { SLOPE_SHEDS } from './lojmans/slope.js';
 import { PLAY_CLEAR } from './lojmans/playground.js';
 import { quarterPlants } from './lojmans/wood.js';
 import { plantedPlaces } from './planting-places.js';
+import { STOPS } from './stops.js';
 import { BENCHES, ROUNDED } from './things.js';
 
 /** The seed of all that grows and stands there. */
@@ -68,17 +70,19 @@ export const isGrown = (x, z) => isOutside(x, z) && !isOdeon(x, z);
 export function standingOn({ surfaceAt, groundAt }, roads) {
   const known = [...ROUNDED, ...avenueLamps(() => 0), ...centerGrounds.lamps, ...junctionPosts(() => 0)], // where they stand: how high nobody asks here
     isSoft = (x, z) => !isOdeon(x, z) && !HARD.has(surfaceAt(x, z)),
-    isOpen = (x, z) => isOutside(x, z) && isSoft(x, z) && Math.hypot(x - DRUM.x, z - DRUM.z) > DRUM.r,
+    isOpen = (x, z) => isOutside(x, z) && isSoft(x, z) && !isPlantedHere(x, z) && Math.hypot(x - DRUM.x, z - DRUM.z) > DRUM.r,
     crossed = crossings(),
     placed = [...known, ...EXTRA_BLOCKS],
-    byWays = furniture({ standing: [...placed, ...yardPlaces], crossings: crossed, isFree: isOpen }),
+    byWays = furniture({ standing: [...placed, ...yardPlaces], crossings: crossed, isFree: isOpen, heightAt: groundAt }),
     furnished = [...byWays, ...EXTRA_ROWS],
     clear = [
-      ...[...furnished, ...placed].map(({ x, z }) => ({ x, z, r: 2 })),
+      ...[...furnished, ...placed, ...EXTRA_SPOTS].map(({ x, z }) => ({ x, z, r: 2 })),
+      ...STOPS.filter(({ flag }) => flag).map(({ flag: { x, z } }) => ({ x, z, r: 3 })),
       ...blocksOf(terraces(), { heightAt: groundAt, room: 1.8 }),
       ...BENCHES.map(({ x, z }) => ({ x, z, r: 2.3 })), // no bough in the lap of who sits there
       ...crossed.map(({ x, z }) => ({ x, z, r: 7 })),
       ...doorsOfCampus().map(({ x, z, nx, nz }) => ({ x: x + nx * 2.2, z: z + nz * 2.2, r: 3.6 })),
+      ...thingsByHouses(),
     ],
     more = quarterPlants({ isSoft, roads, houses: [...outlines, ...BARE], things: clear }),
     { trees, pits, low: planted } = plantedPlaces({ surfaceAt, heightAt: groundAt }, { isOpen, seed: SEED, clear, more }),

@@ -1,21 +1,19 @@
 import assert from 'node:assert/strict';
 import test, { before, describe } from 'node:test';
-import { closedBody } from '../examples/bilkent/bodies.js';
-import { BUILDINGS, plans } from '../examples/bilkent/buildings.js';
+import { closedPlans } from '../examples/bilkent/bodies.js';
+import { BUILDINGS, ON_THEIR_PAGE, plans } from '../examples/bilkent/buildings.js';
 import { HOUSES } from '../examples/bilkent/data/houses.js';
 import { EXTRA_POSTS } from '../examples/bilkent/extras/index.js';
 import { campusGround } from '../examples/bilkent/ground.js';
-import { entrances } from '../examples/bilkent/life/entrances.js';
 import { PLAYGROUND } from '../examples/bilkent/lojmans/playground.js';
-import { buildSchool, schoolPlans } from '../examples/bilkent/lojmans/school.js';
-import { buildSlope, slopePlans } from '../examples/bilkent/lojmans/slope.js';
-import { bareLand } from '../examples/bilkent/levels.js';
+import { buildSchool } from '../examples/bilkent/lojmans/school.js';
+import { buildSlope } from '../examples/bilkent/lojmans/slope.js';
 import { INDOORS_HERE } from '../examples/bilkent/life/indoors.js';
 import { campusOutdoors } from '../examples/bilkent/life/outdoors.js';
 import { startRoads } from '../examples/bilkent/life/roads.js';
 import { HOUSES_READ, OUTDOOR_POSTS } from '../examples/bilkent/life/staff.js';
 import { odeonBody, odeonChair } from '../examples/bilkent/odeon/body.js';
-import { AT as ODEON } from '../examples/bilkent/odeon/figures.js';
+import { AT as ODEON, LEVELS } from '../examples/bilkent/odeon/figures.js';
 import { ODEON_POSTS, odeonPeople } from '../examples/bilkent/odeon/life.js';
 import { buildYards } from '../examples/bilkent/staff-quarter.js';
 import { standingOn } from '../examples/bilkent/standing.js';
@@ -32,16 +30,22 @@ import { buildCell } from '../geometry/premises/room-faces.js';
 import { fitRoom, fittingSteps, isFitted } from '../geometry/premises/room-fittings.js';
 import { buildInSquares } from '../geometry/towns/furnished-ways.js';
 import { buildPlayYard } from '../geometry/towns/play-yard.js';
+import { buildFitting } from '../geometry/towns/street-fittings.js';
 import { insidePolygon } from '../math/plane/polygon.js';
 import { housePosts } from '../motion/towns/house-people.js';
 import { peopleIndoors } from '../motion/towns/people-indoors.js';
+import { layPlaces } from '../motion/towns/place-layout.js';
 import { createPlacePeople } from '../motion/towns/place-people.js';
 import { spotsOnGround } from '../motion/towns/spots-on-ground.js';
 import { drawnSurfaces } from './drawn-surfaces.js';
 
 const OFF = 0.03, // metres a seat, a sole or whoever lies may be off what is drawn under them
-  // as far as anybody walks: the campus with the staff's quarter, and round the coffee house by the traffic lights
-  WALKED = [{ x0: -430, z0: -960, x1: 340, z1: 450 }, { x0: 1000, z0: -1640, x1: 1100, z1: -1530 }], // prettier-ignore
+  // as far as anybody walks: the campus with the staff's quarter, round the coffee house by the traffic lights, and before Bilkent Center
+  WALKED = [
+    { x0: -430, z0: -960, x1: 340, z1: 450 },
+    { x0: 1000, z0: -1640, x1: 1100, z1: -1530 },
+    { x0: 730, z0: -1630, x1: 920, z1: -1540 },
+  ],
   SEATED = { sit: 0.17, ground: 0.27, cross: 0.27, lie: 0.27, prone: 0.27 }, // how far before their spot the hips are
   RESTING = new Set([...Object.keys(SEATED), 'lean']);
 
@@ -82,12 +86,14 @@ function restOn(drawn, { stays, ...ground }) {
   return { count, wrong };
 }
 
-test('every seat in use indoors bears the hips and feet of whoever sits there', () => {
+test('every seat in use indoors bears the hips and feet of whoever sits there', async () => {
+  const houses = { ...BUILDINGS };
+  for (const file of ON_THEIR_PAGE) houses[file] ??= await import(`../examples/bilkent/buildings/${file}.js`);
   let count = 0;
   for (const { name, rows, plan } of [
     ...Object.entries(INDOORS_HERE)
       .filter(([file]) => !HOUSES_READ.some(house => house.name === file))
-      .map(([file, told]) => ({ name: file, rows: told, plan: [BUILDINGS[file].default].flat()[0] })),
+      .map(([file, told]) => ({ name: file, rows: told, plan: [houses[file].default].flat()[0] })),
     ...HOUSES_READ,
   ]) {
     const building = readBuilding(plan),
@@ -120,6 +126,17 @@ test('at the Odeon chairs, steps, stage and floors bear whoever comes, and all w
     put = ([x, y, z]) => [ODEON.x + x, ODEON.y + y, ODEON.z + z],
     chair = { attributes: { position: { array: shell.position, count: shell.position.length / 3 } }, index: { array: shell.index, count: shell.index.length } }; // prettier-ignore
   drawn.add(faces, 'the Odeon', put);
+  // The first footfall outside each double door is on raised stone. Measure from the outer face of the wall.
+  const foyer = BUILDINGS.odeon.default,
+    doors = doorsOut(foyer),
+    out = foyer.front.thick / 2 + 0.3;
+  assert.equal(doors.length, 3);
+  for (const { x, z, y, nx, nz, wide } of doors)
+    for (const across of [-wide / 4, 0, wide / 4])
+      assert.ok(
+        Math.abs(drawn.off(x + out * nx - across * nz, z + out * nz + across * nx, y)) < OFF,
+        `stone outside ${x}, ${z} at ${across}`,
+      );
   for (let i = 0; i < seats.length; i += 4)
     drawn.addGeometry(
       chair,
@@ -128,6 +145,9 @@ test('at the Odeon chairs, steps, stage and floors bear whoever comes, and all w
     );
   const parts = odeonPeople(() => ODEON.y - 6);
   for (const { spots, y } of ODEON_POSTS) for (const [x, z] of spots) assert.ok(Math.abs(drawn.off(x, z, y)) < OFF, `a post at ${x}, ${z}`);
+  // the landing before its doors is whole, from the glass to the topmost of the steps
+  for (let out = 13.2; out < 17; out += 0.4)
+    for (const along of [-4, -2, 0, 2, 4]) assert.ok(Math.abs(drawn.off(ODEON.x + out, ODEON.z + along, ODEON.y + LEVELS.foyer)) < OFF, `no landing ${out} m out`); // prettier-ignore
   let looks = 0;
   for (const part of parts) {
     const { count, wrong } = restOn(drawn, part);
@@ -168,14 +188,14 @@ function drawOutside() {
     if (WALKED.some(({ x0, z0, x1, z1 }) => tile.x1 > x0 && tile.x0 < x1 && tile.z1 > z0 && tile.z0 < z1))
       outside.add(campus.buildTile(i), 'ground');
   });
-  for (const plan of [
-    ...plans,
-    ...HOUSES.filter(({ file, onSlope, ofSchool }) => !BUILDINGS[file] && !onSlope && !ofSchool).map(house =>
-      closedBody(house, campus.heightAt),
-    ),
-    ...slopePlans(bareLand),
-    ...schoolPlans(bareLand),
-  ]) {
+  const isWalkedBy = ({ at: [x, z] }) => WALKED.some(({ x0, z0, x1, z1 }) => x > x0 - 60 && x < x1 + 60 && z > z0 - 60 && z < z1 + 60);
+  for (const plan of [...plans, ...closedPlans(Object.keys(BUILDINGS)).filter(isWalkedBy)]) {
+    for (const row of plan.fittings ?? []) {
+      const steps = new CityFaces();
+      buildFitting(steps, row);
+      outside.add(steps, 'steps before a door');
+    }
+    if (!plan.storeys) continue; // (a plain house, which nobody comes nearer to than its steps)
     const building = readBuilding(plan),
       place = placeOf(building);
     outside.add(buildOutside(building).faces, 'house', place);
@@ -222,9 +242,17 @@ describe('out of doors', () => {
     ({ campus, outside, parts, standing } = drawOutside());
     stands = new PointBuckets(standing, 4, ({ r }) => r);
   });
+  test('both library entrances are on the walk across the green', () => {
+    const green = parts.find(part => part.doors.some(door => door.area === 'library green'));
+    const { doorways } = layPlaces(green);
+    for (const file of ['library-a', 'library-b'])
+      assert.ok(
+        doorways.some(({ told }) => told.house?.file === file),
+        `no way to ${file}`,
+      );
+  });
   test('some students are beside every entrance at any hour of the day, whatever is taught, and one group at least by night', () => {
     const groups = parts.filter(part => part.roundTrips),
-      library = entrances.filter(({ house }) => house.file?.startsWith('library-')),
       // (the Odeon's have people of their own, looked at above; at the sports hall the approaches are too narrow, and before the coffee house its guests sit)
       academic = plans
         .filter(({ name }) => !['Merkez Spor Salonu', 'Odeon', 'Starbucks'].includes(name))
@@ -238,11 +266,12 @@ describe('out of doors', () => {
     let lesson = 0,
       change = 0;
     const doing = new Set();
-    for (const door of [...academic, ...library]) {
-      // At the sports hall the approaches are too narrow, and the coffee house's own guests fill its veranda. The upper door at FF leads onto its balcony.
+    for (const door of academic) {
+      // The upper door at FF leads onto its balcony.
       if (door.y !== undefined && door.y > groups[0].heightAt(door.x + door.nx * 0.4, door.z + door.nz * 0.4) + 1) continue;
-      const part = groups.find(p => at(door, p.doors[0]));
-      assert.ok(part, `at ${door.x}, ${door.z}`);
+      const matches = groups.filter(p => at(door, p.doors[0]));
+      assert.equal(matches.length, 1, `at ${door.x}, ${door.z}`);
+      const [part] = matches;
       const mid = friends(part, 11 + 50 / 60),
         count = new Set(mid.map(f => f.kin)).size;
       assert.ok(count >= 2 && count <= 4, `${count} groups at ${door.x}, ${door.z}`);

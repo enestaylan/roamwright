@@ -6,6 +6,7 @@
  * @module
  */
 import { clamp, lerp, sstep } from '../../math/numbers/scalar.js';
+import { keptOnce } from '../../runtime/workers/kept-once.js';
 import { CHEST, HEAD, HEAD_BONES, NECK } from '../bodies/figure-bones.js';
 import { SHADOWED, evened, overBrow } from './far-hair.js';
 import { paintedAt } from './face-marks.js';
@@ -61,10 +62,15 @@ const SOFT_BROWED = [
 const _n = [0, 0, 0],
   _follows = [1, 0];
 
-// The way out of the sculpted head at each point of its net, by how coarse that is: closely, for hair to stand off it, and evened.
-const faced = new Map();
-function facingOf(mesh, level) {
-  if (faced.has(level)) return faced.get(level);
+/**
+ * The way out of the sculpted head at each point of its net: closely, for hair to stand off it, and evened. Kept.
+ *
+ * @param {import('./head-mesh.js').HeadMesh} mesh The net.
+ * @param {number} level How coarse it is (`headMesh`).
+ * @returns {{ close: Float32Array, smooth: Float32Array }}
+ */
+const facingOf = (mesh, level) => keptOnce(`way out of head ${level}`, () => facingMade(mesh));
+function facingMade(mesh) {
   const [close, smooth] = [0.8, SMOOTH].map(step => {
     const out = new Float32Array(mesh.at.length);
     for (let i = 0; i < out.length; i += 3) {
@@ -73,8 +79,7 @@ function facingOf(mesh, level) {
     }
     return out;
   });
-  faced.set(level, { close, smooth });
-  return faced.get(level);
+  return { close, smooth };
 }
 
 // How thick a moustache lies over a point of the lip from beside it.
@@ -310,4 +315,4 @@ function fillNostril(net, side, o) {
   fill(mesh, side, nostril, { ...o, at, colour: look.skin.map(v => v * 0.3), rim: () => look.skin.map(v => v * 0.6) });
 }
 
-export { browAt, facingAt, farNet, fill, fillNostril, jawAt, lidLoop, skinAt, twoBones };
+export { browAt, facingAt, facingOf, farNet, fill, fillNostril, jawAt, lidLoop, skinAt, twoBones };

@@ -49,7 +49,7 @@ export const CROWD_FAR_SPEEDS = [0, 0.75, 1.25, 1.85, 2.8];
 export const CROWD_FAR_SIT = CROWD_FAR_SPEEDS.length;
 
 /** What is done on the spot that is baked after them. */
-export const CROWD_FAR_STILLS = ['sit', 'kneel', 'ground', 'ride', 'cycle', 'cross', 'lie', 'prone', 'lean'];
+export const CROWD_FAR_STILLS = ['sit', 'kneel', 'ground', 'ride', 'cycle', 'cross', 'heels', 'lie', 'prone', 'lean'];
 
 /** The speed (m/s) a rider's far still is baked at: with the feet on the pedals. */
 export const CROWD_FAR_CYCLE = 3;

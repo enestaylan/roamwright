@@ -10,6 +10,9 @@
  * layTruss(faces, { line: archLine({ from: [-20, 0, 0], to: [20, 0, 0], rise: 9 }), wide: 1.6, deep: 1.8, bay: 2 });
  * ```
  *
+ * A thin tube high up throws no shade one could see on the ground: the sun is no point, and its blur is a hundredth of the way down, thicker than a lace from three metres on. Told
+ * a second builder, `laceInto`, a truss lays its laces there, to be drawn without a shadow, while its chords keep theirs.
+ *
  * @level part
  * @need a lattice girder, a truss, a steel arch over a stage or a stand, a lattice mast, a beam for stage lamps
  * @module
@@ -75,9 +78,10 @@ function evenly(line, step) {
  * @param {import('../builder/city-surface.js').CityFaces} faces What it is added to.
  * @param {Partial<typeof LATTICE_TRUSS> & { line: number[][], up?: number[], taper?: (share: number) => number }} truss `line`, `[x, y, z]` points along the middle between its upper
  *   chords; `up`, which way is up across it, `[0, 1, 0]`; `taper`, how large it is at a share of its length, 1 unless given: a foot comes to a point.
+ * @param {import('../builder/city-surface.js').CityFaces} [truss.laceInto=faces] What its laces are added to: another builder than its chords' for a mesh that casts no shadow.
  * @returns {{ chords: number[][][] }} The points of each chord, the third last: what hangs from it is tied there.
  */
-export function layTruss(faces, { line, up = [0, 1, 0], taper = () => 1, ...options }) {
+export function layTruss(faces, { line, up = [0, 1, 0], taper = () => 1, laceInto = faces, ...options }) {
   const { wide, deep, bay, chord, lace, chords: count, isUpright, sides, steel } = { ...LATTICE_TRUSS, ...options },
     points = evenly(line, bay),
     rings = points.map((point, i) => {
@@ -92,16 +96,18 @@ export function layTruss(faces, { line, up = [0, 1, 0], taper = () => 1, ...opti
       return count === 2 ? [point, third] : [at(-wide / 2, 0), at(wide / 2, 0), third];
     }),
     lines = rings[0].map((_, k) => rings.map(ring => ring[k]));
-  faces.place(wallFrame([0, 0], [1, 0], 0).frame);
-  faces.use(SURFACE[steel.surface], C(steel.colour), steel.wear ?? 0.35, 7);
+  for (const into of new Set([faces, laceInto])) {
+    into.place(wallFrame([0, 0], [1, 0], 0).frame);
+    into.use(SURFACE[steel.surface], C(steel.colour), steel.wear ?? 0.35, 7);
+  }
   for (const points of lines) layTube(faces, points, chord, { sides });
   const thin = { sides: Math.max(3, sides - 2), closed: false },
     pairs = count === 2 ? [[0, 1]] : [[0, 1], [0, 2], [1, 2]]; // prettier-ignore
   rings.forEach((ring, i) => {
     for (const [a, b] of pairs) {
-      layTube(faces, [ring[a], ring[b]], lace, thin);
+      layTube(laceInto, [ring[a], ring[b]], lace, thin);
       const next = rings[i + 1];
-      if (next) layTube(faces, i % 2 ? [ring[a], next[b]] : [ring[b], next[a]], lace, thin);
+      if (next) layTube(laceInto, i % 2 ? [ring[a], next[b]] : [ring[b], next[a]], lace, thin);
     }
   });
   return { chords: lines };

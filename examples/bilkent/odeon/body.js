@@ -4,6 +4,7 @@
  */
 import { netChair } from 'roamwright/geometry/props/net-chair.js';
 import { roofed } from 'roamwright/geometry/builder/roofed-faces.js';
+import { dressOdeon, dressStage } from './dressing.js';
 import { AT, rows } from './figures.js';
 import { buildEnds } from './ends.js';
 import { buildForecourt } from './forecourt.js';
@@ -16,7 +17,7 @@ const ROOFED = 0.42; // the share of the sky that is left under the stretched sk
 /**
  * All of it that is stone, steel and wood.
  *
- * @returns {{ faces: object, panes: object, basins: object[], solids: object[], seats: Float32Array }} Its faces and panes in its own frame; its water, and what bears and bars a walker, in
+ * @returns {{ faces: object, panes: object, slender: object, basins: object[], solids: object[], seats: Float32Array }} Its faces and panes in its own frame, and the steel too thin and high to throw a shade; its water, and what bears and bars a walker, in
  *   the campus's; `x, y, z, yaw` of each chair.
  */
 export function odeonBody() {
@@ -26,6 +27,7 @@ export function odeonBody() {
     theatre.build(mason.faces);
     buildStage(mason);
     buildBooths(mason, theatre);
+    dressStage(mason);
   });
   mason.solids.push(...theatre.solids);
   buildTowers(mason);
@@ -33,11 +35,13 @@ export function odeonBody() {
   buildWings(mason);
   buildEnds(mason);
   const basins = buildForecourt(mason);
+  dressOdeon(mason);
   buildSteel(mason);
   buildStays(mason);
   return {
     faces: mason.faces.parts(),
     panes: mason.panes.parts(),
+    slender: mason.slender.parts(),
     basins,
     solids: mason.solids.map(({ points, y0, y1, floor }) => ({ points: points.map(([x, z]) => [x + AT.x, z + AT.z]), y0: y0 + AT.y, y1: y1 + AT.y, floor })), // prettier-ignore
     seats: Float32Array.from(theatre.seats.flatMap(({ x, y, z, yaw }) => [x, y, z, yaw])),

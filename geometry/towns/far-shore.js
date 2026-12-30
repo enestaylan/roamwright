@@ -317,7 +317,7 @@ function tower(faces, thing, random) {
       ],
       { sides: 18 },
     );
-  else if (cap === 'mast') faces.drum([0, height, 0], height * 0.22, [width * 0.03, width * 0.008], 6);
+  else if (cap === 'mast') faces.drum([0, height, 0], height * 0.22, [width * 0.03, width * 0.008], { sides: 6 });
 }
 
 // A wall pierced by arches over one another, its foot following the ground.

@@ -175,17 +175,20 @@ scene.add(stones);
 `CityFaces` of `geometry/builder/city-surface.js` ([Matter and motion](matter.md)). Builds the faces of a town of today: walls, panes, kerbs, roads. Every face has four corners and says what it is made of, how many metres along and up it each corner lies, how worn it is and how much of the sky it sees, and the materials that draw them (`rendering/towns/city-material.js`, `rendering/towns/city-glass.js`) work out bricks, joints, dirt, rooms and reflections from that. So one draw holds brick, stone, concrete, render, metal and asphalt together. Worker-safe.
 
 ```js
-import { CityFaces, SURFACE, wallFrame } from 'roamwright/geometry/builder/city-surface.js';
+import { CityFaces, GRASS_LITTER, SURFACE, wallFrame } from 'roamwright/geometry/builder/city-surface.js';
 
 const faces = new CityFaces(),
   { frame, length } = wallFrame([0, 0], [8, 0], 0); // from one corner of the house to the next
 faces.place(frame).use(SURFACE.travertinePanels, [0.72, 0.64, 0.51], 0.15); // aligned panels of vein-cut stone, their colour and wear
 faces.panel(0, 0, length, 3); // three metres high
+faces.use(SURFACE.grass, [0.22, 0.16, 0.09], 0.5, GRASS_LITTER.needles); // a pine wood's floor
 ```
 
 **Shown by:** [bilkent/center/library-bed.js](../../examples/bilkent/center/library-bed.js), [bilkent/center/roadside.js](../../examples/bilkent/center/roadside.js).
 
-**In `SURFACE`:** `paint`, `brick`, `stone`, `concrete`, `render`, `metal`, `asphalt`, `flags`, `setts`, `granite`, `marking`, `felt`, `slate`, `wood`, `soil`, `panel`, `grass`, `gravel`, `lamp`, `signal`, `quay`, `cloth`, `tile`, `steel`, `pantiles`, `rubble`, `precast`, `grate`, `chequer`, `drain`, `travertinePanels`, `veneer`, `travertine`, `tactile`, `gutter`.
+**In `SURFACE`:** `paint`, `brick`, `stone`, `concrete`, `render`, `metal`, `asphalt`, `flags`, `setts`, `granite`, `marking`, `felt`, `slate`, `wood`, `soil`, `panel`, `grass`, `gravel`, `lamp`, `signal`, `quay`, `cloth`, `tile`, `steel`, `pantiles`, `rubble`, `precast`, `grate`, `chequer`, `drain`, `travertinePanels`, `cladding`, `veneer`, `travertine`, `tactile`, `seamed`, `gutter`.
+
+**In `GRASS_LITTER`:** `leaves`, `needles`.
 
 ## A wheel, a pipe, a can, a hoop or a loaf among the faces of a town
 
@@ -300,7 +303,7 @@ import { box, createUnitShapes } from 'roamwright/geometry/builder/primitives.js
 const { box, cyl } = createUnitShapes(); // each one metre across, to be stretched
 ```
 
-**Gives back:** The shapes by name. `rock` is one stone of a family: a builder and the instanced placers lay, at each place, the one that belongs there. **Shown by:** [bilkent/lojmans/school.js](../../examples/bilkent/lojmans/school.js), [bilkent/lojmans/slope.js](../../examples/bilkent/lojmans/slope.js).
+**Gives back:** The shapes by name. `rock` is one stone of a family: a builder and the instanced placers lay, at each place, the one that belongs there. `jamb`, `lintel` and `sill` stand against a wall like `boxF`, with a rounded lip. **Shown by:** [bilkent/green/things.js](../../examples/bilkent/green/things.js), [bilkent/lojmans/school.js](../../examples/bilkent/lojmans/school.js).
 
 ## The faces of one building out of a kit that holds a whole street
 

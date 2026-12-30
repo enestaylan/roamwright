@@ -464,8 +464,16 @@ test('a kit is cut into cells that hold all its parts', () => {
   const whole = KIT_KEYS.reduce((sum, k) => sum + B[k].count / 3, 0); // a builder counts its position floats
   const cells = cutKit(B, 16);
   assert.equal(cells.length, KIT_KEYS.length);
-  const inCells = cells.flat().reduce((sum, c) => sum + c.parts.position.length / 3, 0);
-  assert.equal(inCells, whole);
+  // every corner of every triangle, whether they are shared or not
+  const drawn = ({ index, position }) => index ?? Uint32Array.from({ length: position.length / 3 }, (_, i) => i),
+    apart = (parts, key) => {
+      const size = parts[key].length / (parts.position.length / 3);
+      return Array.from(drawn(parts), corner => parts[key].slice(corner * size, corner * size + size));
+    };
+  assert.equal(
+    cells.flat().reduce((sum, c) => sum + drawn(c.parts).length, 0),
+    whole,
+  );
   const indexed = cutKit(B, 16, true, true).flat();
   assert.ok(vertexCount(indexed.map(c => c.parts)) < whole);
   const original = cells.flat();
@@ -473,13 +481,8 @@ test('a kit is cut into cells that hold all its parts', () => {
   for (const [i, { parts, small, sphere }] of indexed.entries()) {
     assert.equal(small, original[i].small);
     assert.deepEqual(sphere, original[i].sphere);
-    for (const [key, values] of Object.entries(original[i].parts)) {
-      const stride = values.length / parts.index.length;
-      assert.deepEqual(
-        values.map((_, j) => parts[key][parts.index[Math.floor(j / stride)] * stride + (j % stride)]),
-        values,
-      );
-    }
+    for (const key of Object.keys(original[i].parts))
+      if (key !== 'index') assert.deepEqual(apart(parts, key), apart(original[i].parts, key));
   }
 });
 
@@ -927,4 +930,45 @@ test('a board that lies is tagged by the way it runs, so that its grain runs alo
   assert.deepEqual([...tagOf([0.3, 0.05, 2], 0)], [1], 'along z');
   assert.deepEqual([...tagOf([2, 0.05, 0.3], Math.PI / 2)], [1], 'along x of a frame turned a quarter');
   assert.deepEqual([...tagOf([0.1, 2, 0.1], 0)], [0], 'a post stands');
+});
+
+test('near mouldings keep the opening and the joint at the wall, with a rounded lip on the street side', () => {
+  const houses = createHouseKit({ shapes });
+  const lay = (lean, lite = false) => {
+    const kit = houses.kitNew(lean);
+    const colour = [0.3, 0.2, 0.1];
+    const put = facePut(0, 2, 2);
+    houses.kitWindow(kit, put, 0, 1, 1, 1.2, { frame: colour, sill: colour, lintel: colour, dry: true, bare: true, lite });
+    houses.kitDoor(kit, { st: { material: 'stone' }, trim: colour, plinth: colour }, put, 1.5, { w: 1, colour, canopy: false });
+    return kit;
+  };
+  const near = lay(false),
+    middle = lay(true);
+  assert.deepEqual(near.glass.parts(true), middle.glass.parts(true));
+  for (const built of [near, middle, lay(false, true)]) {
+    const points = built.wood.parts(true).position,
+      glass = built.glass.parts(true).position,
+      bottom = Array.from(points.slice(0, 18)).filter((_, i) => i % 3 === 1);
+    for (let i = 2; i < 18; i += 3) assert.equal(points[i], glass[2], 'a slanting view sees no plaster through the joint');
+    assert.ok(Math.abs(Math.min(...bottom) - 0.92) < 1e-6 && Math.max(...bottom) === 1, 'bottom rail joins the sill to the glass');
+  }
+  for (const [kind, members] of [
+    ['stone', 5],
+    ['trim', 3],
+  ]) {
+    assert.equal(near[kind].count - middle[kind].count, members * 4 * 6 * 3);
+  }
+  for (const shape of [shapes.jamb, shapes.lintel, shapes.sill]) {
+    const { position, normal } = shape.attributes;
+    const rim = new Set();
+    for (let i = 0; i < position.count; i++) {
+      const x = Math.abs(position.getX(i)),
+        y = position.getY(i),
+        z = position.getZ(i);
+      if (z === -0.5) assert.ok(x === 0.5 && (y === 0 || y === 1));
+      else if (z === 0.5) assert.ok(x < 0.5 && y > 0 && y < 1 && normal.getZ(i) === 1);
+      rim.add(z);
+    }
+    assert.equal(rim.size, 3);
+  }
 });

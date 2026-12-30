@@ -41,6 +41,7 @@ export const KINDS = {
     greens: [0x6e763a, 0x898c4d, 0x555e30, 0x757e41, 0x626b34],
   },
   redPlum: { park: 'plum' },
+  privet: { park: 'privet' }, // grown out by itself, at the ends of the market's terrace
 };
 /** What is no tree, by a name of its own: the engine's plant, how large, and its colours, linear, one of which each takes. */
 export const LOW = {
@@ -323,6 +324,8 @@ export const GROUPS = [
   { at: '64,150.5 55.5,170.5 70,169 60,178', kind: 'spreadingJuniper', reach: 1.2, count: 4, size: [0.85, 1.2] },
   { at: '127.6,147.2', kind: 'spreadingJuniper', reach: 3.2, count: 13, size: [0.9, 1.3] },
   { at: '36.5,63 39.5,67.5 60,88.5 47,86.5 70,93', kind: 'silverBrush', reach: 1.4, count: 4, size: [0.8, 1.15] },
+  // one by one along the drive west of NANOTAM and in the planted pocket below its pylon
+  { at: '-181.9,176.8 -180.6,178.6 -181.2,181.9 -180.35,192.3 -179.7,194.2', kind: 'ball', reach: 0.15, count: 1, size: [1.1, 1.3] },
 ]; // prettier-ignore
 
 /** Single trees, `x,z` each: the birches on the lawn before B, four crimson maples behind the pool, purple plums along the planted walk, planes before A, maples and limes on the library's lawn. */
@@ -330,13 +333,38 @@ export const SINGLES = {
   youngBirch: ['-55.1,28.4 -55.6,33.9 -54.6,38.4 -57.9,43.2', 1.02],
   crimson: ['-40.6,51 -37,43.8 -24.4,43.6 -20.6,50.8', 0.95],
   redPlum: ['-40.8,72 -41,88 -24,71 -23.6,89', 0.95],
-  silverPoplar: ['88,-96 96,-98 101,-108 80,-90', 0.8],
   plane: ['-10.6,79 -10.8,86 -11,93 -12.4,104 -12.6,109', 0.8],
-  maple: ['24,-88 60,-84 82,-81', 0.95],
-  lime: ['31,-91.5 70,-79 92,-84', 0.85],
-  blueSpruce: ['52,-150 7,-107', 0.95],
+  blueSpruce: ['-61,20 -60,29 52,-150', 0.95],
   cypress: ['563.6,-1339.4 641.5,-1377.6 684.3,-1398.1', 0.55],
 };
+
+/** Before EE's east door: a spruce on either hand of the broad stair, and three slight young trees by the wall to its right. */
+export const BY_EE = {
+  spruce: ['181.6,-324.6 182,-337.4', 0.6],
+  youngBirch: ['178.3,-342 178.1,-344.7 178.4,-347.2', 0.5],
+};
+
+/** Measured separately from the rows along the roads. Each group shares a size relative to its mature tree. */
+export const RESEARCH_TREES = [
+  // The west verge and the planted pocket below the pylon; south of them stands the row of `DRY_GROUND`.
+  ['blackPine', 0.67, '-193.8,139.1'],
+  ['ash', 0.56, '-193,145.7 -192.1,152.6 -191.2,159.1 -190.35,165.8 -189.6,171.6'],
+  // two golden ones: on the lawn before the steps, and beside the wall with the name, whose letters it leaves free
+  ['goldenCypress', 0.52, '-182.7,180.8 -178.2,196'],
+  ['crimson', 0.23, '-177.6,183.3 -176.9,190.6'],
+  ['maple', 0.65, '-181.1,197.6 -172,201.9'],
+  // Young conifers on the slope, with the taller cedars below the bend.
+  ['cedar', 0.63, '-153.2,171.8 -143.8,176.3 -138.4,192.7 -161.2,138.9'],
+  ['blackPine', 0.56, '-156.3,149.2 -149.6,166.3 -135.5,176.3 -146.4,198.1 -121.7,171.5'],
+  ['blueSpruce', 0.46, '-147.5,180.1 -128.1,183.7 -160.6,145.1 -135.7,160.2'],
+  ['ash', 0.49, '-155.2,155 -154.7,178 -151.7,191.5 -141.2,182.5 -132.8,188.2 -118,191.8 -147.1,133.5 -142,124.9'],
+  [
+    'standingJuniper',
+    0.25,
+    '-157.6,162.7 -157.1,168.5 -156.8,175 -154.8,185.1 -150.6,182.6 -143.6,188 -137.1,186.2 -131,190.2 -123.8,192.9',
+  ],
+  ['juniper', 0.78, '-139.1,171.3 -134.9,181.7 -127.5,188.2 -155.7,145.9 -145.5,125.7 -137.1,158.9'],
+];
 
 /** By the Odeon: spruces like a dark wall over its forecourt's far edge, birches at its corner, and a purple plum at each end of its front. */
 export const BY_ODEON = {
@@ -499,6 +527,9 @@ export const MEDIAN_LOW = [
   { kinds: ['bunchGrass'], every: 1.1, back: 0.6, loose: 0.8, chance: 0.3, needs: 0.3, size: [0.6, 1] },
 ];
 
+/** Verges kept mown, a line round each, on which nothing grows but what is named for them (`RESEARCH_TREES`, `GROUPS`): the lawn between the road and NANOTAM. */
+export const MOWN = ['-200,128 -178.5,128 -176,215 -172,240 -186.5,240'];
+
 /** At the head of the long bed on the promenade (south-middle/10). The three stems share a single patch of soil. */
 export const DRUM = {
   x: -21.2,
@@ -518,5 +549,8 @@ export const MAYFEST_ROW =
 /** Mown all the way out to the kerb beside the Mescit stop. */
 export const MAYFEST_LAWN = '190,77 227,78 259,73 313,65 305,88 281,112 250,131 221,145 188,146';
 
-/** Lawns that no tree of the rows and woods stands on, a line round each: before G and between the spruce row and the bend of the road round the Mayfest lawn. */
+/** Lawns with no trees: before G and behind the Mayfest shelter. */
 export const TREELESS = ['33.5,66 47,66 47,80 33.5,80', MAYFEST_LAWN];
+
+/** Only the surveyed trees of BY_EE stand between the east front and the car park. */
+export const EAST_BANK = '174,-352 206,-352 206,-312 174,-312';

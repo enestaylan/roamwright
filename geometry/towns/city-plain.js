@@ -7,7 +7,7 @@
  * import { buildPlainHouse } from 'roamwright/geometry/towns/city-plain.js';
  * import { planSkyline } from 'roamwright/geometry/towns/skyline.js';
  *
- * const walls = new CityFaces(), glass = new CityFaces();
+ * const walls = new CityFaces(), glass = new CityFaces({ panes: true });
  * for (const house of planSkyline({ seed: 2, reach: 900 })) buildPlainHouse(house, { walls, glass });
  * ```
  *
@@ -15,18 +15,26 @@
  * @need a whole city on the horizon in one mesh
  * @module
  */
+import { createHash } from '../../math/numbers/random.js';
+import { convexParts } from '../../math/plane/polygon-cut.js';
 import { insetPolygon, polygonArea, polygonCentre } from '../../math/plane/polygon.js';
 import { SIDE, SURFACE, wallFrame, wearPart } from '../builder/city-surface.js';
 import { houseLook } from './city-building.js';
 import { slopesBetween } from './city-crowns.js';
 import { addRoomGrid, frontLook } from './city-far-front.js';
+import { buildHippedRoof } from './city-roof-hipped.js';
 import { BEACONS } from './city-roof-plant.js';
+import { LEVEL } from './city-window.js';
 import { massesOf } from './tower-masses.js';
 
 const OPEN = { gap: 60, rise: 0 };
 
-// A roof of any outline that bulges, as faces from its first corner.
+// A flat roof over any outline.
 function layRoof(walls, outline, y, height) {
+  for (const piece of convexParts(outline)) layPiece(walls, piece, y, height);
+}
+
+function layPiece(walls, outline, y, height) {
   const { frame } = wallFrame(outline[0], outline[1], y),
     at = ([x, z]) => [(x - frame.x) * frame.ax + (z - frame.z) * frame.az, height, (x - frame.x) * frame.nx + (z - frame.z) * frame.nz];
   walls.place(frame, OPEN);
@@ -65,6 +73,9 @@ export function buildPlainHouse(spec, { walls, glass }) {
       glass.place(frame, spec.views?.[side % footprint.length] ?? OPEN);
       addRoomGrid(glass, [0, length], [foot, top], 0, frontLook(style, dress, side + tier * 8, [length, top - foot]));
     });
+    const isHipped = dress.roofForm === 'hip' && tier === parts.length - 1;
+    if (isHipped && buildHippedRoof({ ...work, style, level: LEVEL.far, chance: createHash(spec.seed ?? 0) }, { outline, roles, y, top }))
+      return;
     wearPart(work, 'roof');
     layRoof(walls, outline, y, top);
   });
@@ -81,9 +92,10 @@ export function buildPlainHouse(spec, { walls, glass }) {
     slopesBetween(walls, [drawn(1.02), top + 0.2], [drawn(1.01), top + Math.min(5, high * 0.2)], y);
     walls.place({ ...frame, x: centre[0], z: centre[1] }, OPEN);
     walls.use(SURFACE.metal, [0.5, 0.51, 0.5], 0.4, dress.seed);
-    if (height > 160) walls.drum([0, top + high, 0], height * 0.09, [0.7, 0.15], 4, false);
+    if (height > 160) walls.drum([0, top + high, 0], height * 0.09, [0.7, 0.15], { sides: 4, capped: false });
     return;
   }
+  if (dress.roofForm === 'hip') return;
   // the house of the machines
   const half = Math.sqrt(Math.abs(polygonArea(outline))) * 0.17;
   if (half < 1.2) return;

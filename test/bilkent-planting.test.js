@@ -1,14 +1,18 @@
 // What grows on the campus stands on open ground, or in its own square of earth, and the main walk is a green tunnel.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { GRASS_LITTER } from '../geometry/builder/city-surface.js';
 import { layCountry } from '../geometry/ground/laid-country.js';
 import { lineDistance } from '../geometry/ground/path-field.js';
 import { readMapLine } from '../geometry/maps/map-features.js';
 import { insidePolygon, polygonCentre } from '../math/plane/polygon.js';
+import marmara, { around as canteen } from '../examples/bilkent/buildings/marmara.js';
 import { plans } from '../examples/bilkent/buildings.js';
 import { coffeeGrounds } from '../examples/bilkent/coffee-house/grounds.js';
 import {
   BANKS,
+  BY_EE,
+  EAST_BANK,
   DRUM,
   GROUPS,
   MAIN_WALK,
@@ -19,9 +23,10 @@ import {
   TREELESS,
 } from '../examples/bilkent/data/planting.js';
 import { ARTS_PARK, BEDS, PARKING } from '../examples/bilkent/data/map.js';
-import { campusGround } from '../examples/bilkent/ground.js';
+import { campusGround, thingsByHouses } from '../examples/bilkent/ground.js';
 import { SLOPE_BEDS } from '../examples/bilkent/lojmans/slope.js';
 import { isOdeon } from '../examples/bilkent/odeon/figures.js';
+import { FORMS } from '../examples/bilkent/planting-places.js';
 import { views } from '../examples/bilkent/place.js';
 import { BAYS, PARKED_SHARE } from '../examples/bilkent/roads.js';
 import { MESCIT } from '../examples/bilkent/stops.js';
@@ -39,6 +44,34 @@ const ground = campusGround(plans),
   ),
   lines = MAIN_WALK.map(({ line }) => readMapLine(line)),
   byWalk = stems.filter(({ x, z }) => Math.abs(x + 27) < 25 && z > 145 && z < 330);
+
+test('the trees below Marmara clear both the terrace and its glass rail', () => {
+  const [east, south] = marmara.at,
+    deck = canteen.decks[0].outline.map(([x, z]) => [x + east, z + south]),
+    rail = [...deck, deck[0]];
+  for (const { x, z } of stems) {
+    if (Math.abs(x - east) > 40 || Math.abs(z - south) > 50) continue;
+    assert.ok(!insidePolygon(deck, x, z) && lineDistance(rail, x, z) >= 2.7, `tree at ${x}, ${z}`);
+  }
+});
+
+test('the pine bend has a dry needle bed, while the lawns carry scattered leaves', () => {
+  const wood = ground.areas.find(area => area.seed === GRASS_LITTER.needles && area.surface === 'grass');
+  assert.ok(wood.covered && insidePolygon(wood.points, 55, -420));
+  assert.ok(ground.areas.some(area => area.surface === 'grass' && area.seed === GRASS_LITTER.leaves));
+  const [dry, damp, , worn] = ground.cover.at(55, -420, []);
+  assert.ok(dry > 0.8 && damp < 0.15 && worn < 0.5);
+  const [r, g, b] = ground.cover.colorAt(55, -420, []);
+  assert.ok(r > g && g > b);
+  const forms = new Set();
+  for (let i = 0; i < trees.length; i += 5) {
+    if (trees[i + 2] <= -450 || !insidePolygon(wood.points, trees[i], trees[i + 2])) continue;
+    const form = FORMS[Math.floor(trees[i + 4] * FORMS.length)];
+    assert.equal(form.name, 'blackPine');
+    forms.add(form.index);
+  }
+  assert.ok(forms.size > 1);
+});
 
 test('along the main walk a tree stands on either side of whoever goes there, and none in the way', () => {
   for (const { x, z } of byWalk)
@@ -108,6 +141,18 @@ test('all that stands there can come from a worker, and whoever walks goes round
   assert.ok(stems.every(({ x, z }) => barred.has(`${x},${z}`)));
 });
 
+test('beside-houses: no hedge or trunk stands in what a house has on the ground before it', () => {
+  const things = thingsByHouses(),
+    cage = things.find(({ x, z }) => Math.hypot(x - 132.1, z - 198.5) < 0.5), // the prayer house's, for bags of rubbish
+    plants = [
+      ...stems,
+      ...low.flatMap(({ rows }) => Array.from({ length: rows.length / 8 }, (_, i) => ({ x: rows[i * 8], z: rows[i * 8 + 2] }))),
+    ];
+  assert.ok(cage);
+  const inIt = plants.filter(({ x, z }) => Math.hypot(x - cage.x, z - cage.z) < 1.6);
+  assert.deepEqual(inIt, []);
+});
+
 test('no tree stands on the setts before the Odeon, nor in the first 25 metres before whoever comes to its address', () => {
   const { eye, look } = views.find(({ name }) => name === 'odeon'),
     long = Math.hypot(look[0] - eye[0], look[2] - eye[2]),
@@ -119,6 +164,14 @@ test('no tree stands on the setts before the Odeon, nor in the first 25 metres b
     assert.ok(Math.hypot(dx, dz) > 5 && !(ahead > 0 && ahead < 25 && aside < 6 + ahead * 0.6), `a tree at ${x}, ${z}`);
     if (isOdeon(x, z)) assert.ok(!HARD.has(land.surfaceAt(x, z)), `a tree in the paving at ${x}, ${z}`);
   }
+});
+
+test("on the bank before EE's east front only the few trees told one by one stand", () => {
+  const told = Object.values(BY_EE).flatMap(([line]) => readMapLine(line)),
+    bank = readMapLine(EAST_BANK),
+    there = stems.filter(({ x, z }) => insidePolygon(bank, x, z));
+  assert.equal(there.length, told.length);
+  for (const [x, z] of told) assert.ok(there.some(tree => Math.hypot(tree.x - x, tree.z - z) < 0.01), `none at ${x},${z}`); // prettier-ignore
 });
 
 test('the three saplings share a raised bed with the junipers and the bench stands off its rim', () => {

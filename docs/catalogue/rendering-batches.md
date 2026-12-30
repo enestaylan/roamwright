@@ -72,7 +72,7 @@ import { createPieceBatch } from 'roamwright/rendering/batches/piece-batch.js';
 const PieceBatch = createPieceBatch({ renderer, camera });
 ```
 
-**Gives back:** A mesh constructor. Create one instance per batch material. **Shown by:** [from-map-town.js](../../examples/from-map-town.js), [from-map.js](../../examples/from-map.js).
+**Gives back:** A mesh constructor. Create one instance per batch material. **Shown by:** [bilkent/estates/stand.js](../../examples/bilkent/estates/stand.js), [from-map-town.js](../../examples/from-map-town.js).
 
 **Made of:**
 

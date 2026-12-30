@@ -31,6 +31,7 @@ import { ballRack, playBall } from 'roamwright/geometry/props/ball-parts.js';
 
 playBall(new GeometryBuilder(), { wide: 0.24, color: 0xc4622d }); // for basketball
 playBall(new GeometryBuilder(), { wide: 0.65, color: 0x4f7fa8, seams: 0 }); // to sit and stretch on
+ballRack(new GeometryBuilder(), { caged: true }); // wire sides to hold the balls in transit
 ballRack(new GeometryBuilder(), { across: 5, down: 3, balls: [0xc4622d, 0xe6e2d4, 0x2f5f9a] });
 ```
 
@@ -219,6 +220,7 @@ import { coatOver, hungCoat } from 'roamwright/geometry/props/coat-parts.js';
 
 hungCoat(new GeometryBuilder(), { cloth: 0x39424e, long: 1.05 }); // from a peg at the joint
 hungCoat(new GeometryBuilder(), { cloth: 0xefece4, long: 0.95, hood: false, broad: 0.4 }); // a white one for the laboratory
+hungCoat(new GeometryBuilder(), { folded: true, broad: 0.38 }); // put down on a table
 coatOver(new GeometryBuilder(), { cloth: 0x6b2f2a, up: 0.42, behind: 0.22 }); // over a chair whose seat is at the joint
 ```
 
@@ -281,16 +283,19 @@ plankLeaf(new GeometryBuilder(), { wide: 1.1, high: 2.1 });
 plankLeaf(new GeometryBuilder(), { split: 0.4, hangs: 0.06 }); // broken in, and off its upper hinge
 ```
 
-## A door mat, an air conditioner's box on a wall, a fire extinguisher with its sign, a post that bends when a car touches it
+## A door mat, an air conditioner's box on a wall, a fire extinguisher with its sign, a cash machine in a wall, a post that bends when a car touches it
 
-`doormat` of `geometry/props/doorside-parts.js` ([Parts](part.md)). What lies and hangs by a door and along a corridor of today: a mat, the box of an air conditioner on an outside wall with its pipe, a fire extinguisher under its sign; and the soft post that keeps cars off the kerb before it.
+`doormat` of `geometry/props/doorside-parts.js` ([Parts](part.md)). What lies and hangs by a door and along a corridor of today: a mat, the box of an air conditioner on an outside wall with its pipe, a fire extinguisher under its sign, a bank's machine let into a wall and the soft post that keeps cars off the kerb before it.
 
 ```js
-import { bendingPost, coolingBox, doormat, extinguisher } from 'roamwright/geometry/props/doorside-parts.js';
+import { bendingPost, cashMachine, coolingBox, doormat, extinguisher } from 'roamwright/geometry/props/doorside-parts.js';
 
 doormat(into, { wide: 1.8, deep: 0.9 });
 coolingBox(into, { pipe: 3 }); // on a wall, its joint under the box
 extinguisher(into, {}); // on a wall, its joint on the floor
+cashMachine(into, { sign: 'BANK', band: 0x0a4f9e }); // in a wall, its joint on the ground before it
+extinguisher(into, { cabinet: true }); // behind glass in a passage
+extinguisher(into, { cabinet: true, enamel: 0xe5e2dc, high: 0.32, thick: 0.1, sign: 0 }); // in a small boat
 bendingPost(into, {}); // on a road
 ```
 
@@ -306,6 +311,7 @@ downPipe(new GeometryBuilder(), { high: 9, hopper: true }); // of zinc, from a b
 downPipe(new GeometryBuilder(), { high: 6, square: true, color: 0x3a3c3e, spills: false }); // flat, into the drain
 roofUnit(new GeometryBuilder(), { wide: 4.2, fans: 3, duct: 2.5 });
 ventHood(new GeometryBuilder(), { wide: 0.5, high: 0.9 });
+ventHood(new GeometryBuilder(), { hood: false, wide: 1.2, high: 16, neck: 0.8, seam: 3 });
 ```
 
 ## A drawing, a plan, a poster, a painting or a page of print for a wall, a table or a board, each another
@@ -317,7 +323,20 @@ import { drawnSheet } from 'roamwright/geometry/props/drawn-sheet.js';
 
 drawnSheet(into, { wide: 0.84, high: 0.59, shows: 'plan' }); // pinned to a wall, its lower edge at the joint
 drawnSheet(into, { wide: 0.6, high: 0.8, shows: 'fields', paper: 0xd8c7a0, inks: [0x8a3b2a, 0x274a5e, 0xd09a3a], lies: true });
+drawnSheet(into, { shows: 'figure', artSeed: 7, inks: [0x4b4040] }); // a charcoal study
+drawnSheet(into, { wide: 0.9, high: 0.6, shows: ['elevation', 'axonometric'], lies: true }); // at a drawing office
+drawnSheet(into, { shows: 'stillLife', paper: 0xe2d7c3, inks: [0x503a29, 0xc88a4c, 0x887459] }); // a kitchen print
 drawnSheet(into, { text: 'Chess club\nThursday 17.30\nroom 104', paper: 0xf2e39a }); // a notice, its first row the largest
+```
+
+## A feather flag or a beach flag before a shop, at a fair, by a club's table
+
+`featherFlag` of `geometry/props/feather-flag.js` ([Parts](part.md)). The tall narrow flag that stands before a shop, a fair or a students' club: a rod that bows over at its top, a cloth sewn on it all the way round the bow, and a flat foot of steel. Worker-safe.
+
+```js
+import { featherFlag } from 'roamwright/geometry/props/feather-flag.js';
+
+featherFlag(into, { high: 3.4, wide: 0.7, cloth: 0x4b2a63, figures: [{ shape: 'disc', wide: 0.34, at: [0.5, 0.3] }] });
 ```
 
 ## A fiddle, a viol or the bow either is played with
@@ -472,6 +491,20 @@ const { ledge } = easel(into, { wide: 1.1, high: 1.7 });
 paintedBoard(into, { at: ledge.at, wide: 1, high: 0.7, paints: [0x4c6a3a, 0x9fb7c8], meets: [[0, 0.3], [0.6, 0.55], [1, 0.4]] });
 ```
 
+## A pier or a column clad in folded panels, for a hall
+
+`foldedPier` of `geometry/props/folded-pier.js` ([Parts](part.md)). A pier clad in panels set in folds: its plan runs in and out along its front and its back, and its courses of panels stand a little off a dark core, so that every joint is a line of shadow.
+
+```js
+import { GeometryBuilder } from 'roamwright';
+import { foldedPier } from 'roamwright/geometry/props/folded-pier.js';
+
+const into = new GeometryBuilder();
+foldedPier(into, { wide: 2, deep: 0.8, high: 9, folds: 4 }); // timber, in a hall of prayer or of music
+foldedPier(into, { wide: 1.2, deep: 0.5, high: 3.4, folds: 3, course: 0, of: 'iron', color: 0x8b8e91 }); // sheets as high as the storey
+foldedPier(into, { wide: 1.6, deep: 0.7, high: 7, folds: 3, spreads: 0.4, of: 'stone', color: 0xd8ccb4 }); // broader at its head
+```
+
 ## A plank to go aboard a ship by, a cleated ramp, a few wooden steps
 
 `gangplank` of `geometry/props/boarding-parts.js` ([Parts](part.md)). What one goes aboard by: a plank with cleats across it, from a quay up over a rail or from bank to bank, and a few steps knocked together of boards for the other side of the rail.
@@ -504,9 +537,13 @@ import { rowedCarpet, speakingSteps, wallNiche } from 'roamwright/geometry/props
 
 rowedCarpet(into, { wide: 12, deep: 9.6, each: 1.2, places: 0.6 }); // rows with a place woven for each who stands there
 rowedCarpet(into, { wide: 2, deep: 8, each: 8, places: 0, border: 0.18 }); // a runner down a corridor
+rowedCarpet(into, { wide: 14.5, deep: 20.8, aslant: 0.33 }); // wall to wall in a house that was not built the way its people face
 wallNiche(into, { wide: 1.1, high: 2.5, arch: 'pointed' });
 wallNiche(into, { wide: 0.6, high: 1.2, up: 0.9, arch: 'round', of: 'stone' }); // for a statue or a lamp
+wallNiche(into, { wide: 1.3, high: 3, tiers: 5, taper: 0.12 }); // a head of small cells, tier over tier, in a surround that narrows upwards
+wallNiche(into, { wide: 1.3, aslant: 0.33 }); // on a wall that does not lie the way its people face
 speakingSteps(into, { steps: 7 });
+speakingSteps(into, { steps: 12, canopy: 2.1, cap: 'dome', gate: 2.2, figure: 0xc9a05c }); // the tall steps of a great hall, roofed and carved
 ```
 
 ## A printed study for a corridor of a faculty, a fair or a laboratory
@@ -583,6 +620,28 @@ import { heapedCloth } from 'roamwright/geometry/props/cloth-parts.js';
 
 heapedCloth(new GeometryBuilder(), { wide: 0.9, deep: 0.6, high: 0.18, cloth: 0x4a5a6b });
 ```
+
+## A sheet of cloth with a star, a crescent or a figure of my own sewn on it
+
+`sewnOn` of `geometry/props/cloth-sheet.js` ([Matter and motion](matter.md)). A sheet of cloth with what is sewn on it: its borders end where they are told to, a device lies on it with clean edges however few folds the sheet is made of, both faces are drawn, and each corner tells the wind how it is held. Hangings, banners and flags are written with it.
+
+```js
+import { GeometryBuilder } from 'roamwright';
+import { FIGURES, clothSheet, sewnOn, threads } from 'roamwright/geometry/props/cloth-sheet.js';
+
+const into = new GeometryBuilder();
+const outline = FIGURES.star({ wide: 0.5, high: 0.5, points: 6, inner: 0.6 });
+clothSheet(into, {
+  across: threads(8), down: threads(6),
+  at: (u, v) => [2 * u, 1 - v, 0],
+  color: () => [0.05, 0.1, 0.2],
+  figures: sewnOn([{ outline, at: [0.5, 0.5], color: 0xf1e5bd }], 2, 1),
+});
+```
+
+**Gives back:** The outlines in shares of it. **Shown by:** [bilkent/flags.js](../../examples/bilkent/flags.js).
+
+**In `FIGURES`:** `disc`, `diamond`, `bar`, `cross`, `chevron`, `star`, `lune`, `crescent`.
 
 ## A shrouded body, a bundle, a bedroll, a cloth over something
 
@@ -696,17 +755,18 @@ beatenWay(new GeometryBuilder(), told);
 wayRags(new GeometryBuilder(), { ...told, side: -1 });
 ```
 
-## A waste bin with a lid or a bag, a wet floor sign, a mop and bucket
+## A waste bin with a lid or a bag, a wet floor sign, a mop and bucket, a cage for bags of rubbish
 
-`lidBin` of `geometry/props/cleaning-parts.js` ([Parts](part.md)). What a house is kept clean with: a bin with its lid, square on wheels or round with a bag in it, the folded sign that warns of a wet floor, a mop in its bucket. Each stands upright at its joint, x across and its front to +z.
+`lidBin` of `geometry/props/cleaning-parts.js` ([Parts](part.md)). What a house is kept clean with: a bin with its lid, square on wheels or round with a bag in it, the folded sign that warns of a wet floor, a mop in its bucket, and the cage of bars where the bags wait to be fetched. Each stands upright at its joint, x across and its front to +z.
 
 ```js
 import { GeometryBuilder } from 'roamwright';
-import { lidBin, mopBucket } from 'roamwright/geometry/props/cleaning-parts.js';
+import { barredCage, lidBin, mopBucket } from 'roamwright/geometry/props/cleaning-parts.js';
 
 const into = new GeometryBuilder();
 lidBin(into, { round: true, wide: 0.5, high: 0.7, opened: 0 });
 mopBucket(into, { color: 0x2f6fb0 });
+barredCage(into, { wide: 3, deep: 1.1, high: 1.5, every: 0.4 });
 ```
 
 ## A well, a drinking trough, a bale of straw, straw on a stable's floor, a plough left standing
@@ -745,10 +805,14 @@ const { long, at } = archLine(shape), crown = at(long / 2, 0.6, 0); // [x, y, z]
 `plinth` of `geometry/props/exhibit-parts.js` ([Parts](part.md)). What an exhibition is hung on and stands on: a plinth, a glass case over it, a screen on feet with pictures on both sides, a frame round a picture, a rail under the ceiling with lamps that point where they are told.
 
 ```js
-import { displayScreen, framedPicture, plinth, vitrine } from 'roamwright/geometry/props/exhibit-parts.js';
+import { displayScreen, framedPicture, pictureSpace, plinth, vitrine } from 'roamwright/geometry/props/exhibit-parts.js';
 
 const { top } = plinth(into, { wide: 0.4, high: 1.05 });
 vitrine(into, { at: top.at, fits: top, high: 0.35 }); // glass over what lies there
+pictureSpace({ ceiling: true, high: 0.8, wireDrop: 0.2 }); // includes the top half of the rail
+framedPicture(into, { ceiling: true, wireDrop: 0.2, broad: 0, mount: 0, shows: 'poster' }); // a banner at an exhibition
+framedPicture(into, { wireDrop: 0.6, shows: 'plan', broad: 0 }); // on wires from a picture rail
+framedPicture(into, { wireDrop: 1.2, wide: 2, high: 1, shows: 'land' });
 framedPicture(into, { wide: 0.7, high: 0.9, shows: 'fields', frame: 0x1c1b1a }); // on a wall, its middle at the joint
 ```
 
@@ -897,6 +961,19 @@ const { top } = dressed(into, { wide: 1.6, deep: 0.45, high: 0.42, many: 2, thic
 dressed(into, { at: top.at, fits: top, wide: 1.9, high: 0.09, over: 0.03, stone: 0xd9d4c8 }); // and the slab on them
 ```
 
+## Stone stools or still water in a court, a garden or a hall
+
+`drumSeat` of `geometry/props/court-parts.js` ([Parts](part.md)). The stone things of a court: a seat turned like the drum of a column, and a basin filled to its brim.
+
+```js
+import { brimBasin, drumSeat } from 'roamwright/geometry/props/court-parts.js';
+
+drumSeat(into, { wide: 0.45, high: 0.45, color: 0x222426 }); // a stool of black marble
+drumSeat(into, { wide: 0.9, high: 0.4, waist: 0.8, of: 'polished' }); // for two in a museum's hall
+brimBasin(into, { wide: 1.5, deep: 8 }); // still water before a door
+brimBasin(into, { wide: 0.8, high: 0.9, color: 0xd8d0c0 }); // a font, a birds' bath, a stand to wash one's hands at
+```
+
 ## The campfires of an army or a crowd, seen from far off
 
 `distantFires` of `geometry/props/distant-fires.js` ([Parts](part.md)). The fires of a great camp seen from far off: a small flame each, hundreds of them in one mesh, laid on the ground where people sit. They are only what is seen of a fire from hundreds of metres away: one that is come near to is a `cookfire` with its effects and light (docs/make-a-thing.md). Worker-safe.
@@ -980,12 +1057,15 @@ shopFront(into, { wide: 5, high: 3.4, shut: 1 }); // after hours
 
 ## The lamps of a school, an office, a shop, a workshop, a station: ceiling lights, spots, shades, exit signs
 
-`lightCase` of `geometry/props/electric-parts.js` ([Parts](part.md)). Lamps that burn by electricity: a case under a ceiling with a milky sheet, a grid of slats or bare tubes; a spot sunk into a ceiling, set under it or turned at a wall; a shade over a bulb on its cord; and a sign that shines from within. Lit they glow, unlit they are pale glass; the joint `flame` says where the light is, as with every lamp.
+`lightCase` of `geometry/props/electric-parts.js` ([Parts](part.md)). Lamps that burn by electricity: a case under a ceiling with a milky sheet, a grid of slats or bare tubes; a spot sunk into a ceiling, set under it or turned at a wall; a shade over a bulb on its cord; a low post beside a path; and a sign that shines from within. Lit they glow, unlit they are pale glass; the joint `flame` says where the light is, as with every lamp.
 
 ```js
 import { GeometryBuilder } from 'roamwright';
-import { lightCase } from 'roamwright/geometry/props/electric-parts.js';
+import { cordShade, lightCase } from 'roamwright/geometry/props/electric-parts.js';
 
+cordShade(new GeometryBuilder(), { shape: 'drum', wide: 0.92, high: 0.18, twin: true, diffuser: true }); // a gallery
+cordShade(new GeometryBuilder(), { shape: 'cone', drop: 0.4 }); // over a kitchen table
+cordShade(new GeometryBuilder(), { shape: 'bell', wide: 0.26, color: 0x586b5b, drop: 1.6 }); // a reading booth
 lightCase(new GeometryBuilder(), { wide: 0.6, deep: 0.6, front: 'slats' }); // an office's
 lightCase(new GeometryBuilder(), { wide: 0.18, deep: 1.5, front: 'tubes', tubes: 1, drop: 0.6 }); // a workshop's, on two wires
 ```
@@ -998,6 +1078,7 @@ lightCase(new GeometryBuilder(), { wide: 0.18, deep: 1.5, front: 'tubes', tubes:
 import { courtLines, courtPlan } from 'roamwright/geometry/props/court-lines.js';
 
 courtLines(into, { court: 'basketball', color: 0xf4f1e8, floor: 0xb98a58, around: 1.5 }); // on a floor of its own
+courtLines(into, { court: 'badminton', around: 1.2, runoff: 0x395a83 }); // a blue border, existing floor within
 courtLines(into, { court: 'volleyball', color: 0x2f5f9a }); // over another's, in its own color
 courtLines(into, { court: { long: 18, wide: 6, lines: [{ ring: [0, 0], radius: 2 }, { from: [0, -3], to: [0, 3] }] } }); // for a duel
 const { long, wide } = courtPlan('tennis'); // metres
@@ -1040,6 +1121,7 @@ import { armLamp, cuttingSheet, lightTable, paintKit, planChest, pencilPot, tool
 
 toolBoard(into, { wide: 1.6, high: 1 }); // on a wall, its lower edge at the joint
 const { top } = planChest(into, { drawers: 7 });
+planChest(into, { suspended: true, drawers: 1, foot: 0, open: 0 }); // fixed by its top
 cuttingSheet(into, { at: top.at, seed: 3 });
 pencilPot(into, { holds: 'brushes', count: 9 });
 ```
@@ -1071,5 +1153,4 @@ distantFigure(new GeometryBuilder(), { high: 1.8, cloth: 0x57554b, helm: 0x4e514
 
 - `geometry/props/bed-parts.js`: What beds are made from: a frame of one or more tiers, and what lies on it.
 - `geometry/props/casework-parts.js`: What a cupboard is built from beside the box of `box-parts.js`: its doors and its drawers.
-- `geometry/props/cloth-sheet.js`: A sheet of cloth with what is sewn on it: its borders end where they are told to, a device lies on it with clean edges however few folds the sheet is made of, both faces are drawn, and each corner tells the wind how it is held.
 - `geometry/props/furniture-kinds.js`: The recipes of the engine's furniture: what people sit on, eat from, sleep in and keep their goods in, each a row of parts.

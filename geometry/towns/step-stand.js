@@ -13,7 +13,7 @@
  * stepStand({ x: 30, z: 0, yaw: Math.PI / 2, width: 24, deep: 4, high: 1.5, steps: 3, tread: { surface: 'wood', colour: 0x9a7650 }, sides: 'none' });
  * // steps of stone before a hall, low walls beside them
  * stepStand({ x: 0, z: 40, yaw: Math.PI, width: 30, deep: 8, high: 2.4, steps: 15, tread: { surface: 'stone', colour: 0xb9b1a2 }, nose: { width: 0.08, colour: 0x6d6a64 }, sides: 'wall' });
- * const walls = new CityFaces(), glass = new CityFaces();
+ * const walls = new CityFaces(), glass = new CityFaces({ panes: true });
  * glow.build(walls, glass);
  * ```
  *

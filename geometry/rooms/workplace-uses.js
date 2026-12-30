@@ -1,6 +1,6 @@
 /**
  * Rooms people work, learn and wait in today: an office, a room of computers, a class, a table for a seminar, a laboratory, a waiting room and a doctor's. Each a list as `ROOM_USES` has it, for
- * `furnishRoom`; its front wall, +z, has the door and its back wall the board. Told less room they hold less.
+ * `furnishRoom`; its front wall, +z, has the door and its back wall the board. Office desks bring their own swivel chair within reach of the keyboard. Told less room they hold less.
  *
  * ```js
  * import { startRoom } from 'roamwright/geometry/rooms/room-frame.js';
@@ -15,11 +15,23 @@
  * ```
  *
  * @level place
+ * @need layouts for classrooms, laboratories and offices that I can change before furnishing a room
  * @module
  */
 
 // What lies on a desk of today when whoever sat there has gone.
 const DESK = [['papers'], ['cup'], ['book'], ['openBook'], ['mug']];
+
+// Place the chair with the desk so the distance to the keyboard stays the same in a deeper office.
+const AT_DESK = { seats: 'swivelChair', sides: 1, many: 1, tuck: -0.04, askew: 0.35 };
+// The teacher's end is the same with desks or with writing arms.
+const TEACHING_WALL = [
+  { thing: 'whiteboard', against: 'back', anyway: true, along: 0.6, off: 0, up: 0.9, told: { written: 0.7 } }, // the last lecture's
+  { thing: 'tubeTable', against: 'back', along: 0.75, off: 0.8, left: { many: 1.2, of: DESK } },
+  { thing: 'rollScreen', against: 'back', along: 0.12, off: 0 },
+  { thing: 'standingBoard', against: 'back', along: 0.95, off: 0.9, told: { written: 0.5 }, least: 70 },
+  { thing: 'lectern', against: 'back', along: 0.36, off: 1.1, least: 70 },
+];
 
 /**
  * What stands in each such room and where, what matters most first; `ROOM_USES` has them all, and a world changes a copy.
@@ -32,6 +44,7 @@ export const WORKPLACES = {
       thing: 'officeDesk',
       along: [0.5, 0.32],
       yaw: Math.PI, // whoever works at it sees the door
+      ...AT_DESK,
       left: { many: 1.4, of: DESK },
       bears: [
         ['monitor', -0.2, -0.3],
@@ -40,7 +53,6 @@ export const WORKPLACES = {
         ['papers', 0.42, 0.3],
       ],
     },
-    { thing: 'swivelChair', along: [0.5, 0.06], askew: 1 },
     { thing: 'fileShelves', against: 'left', along: 0.3 },
     { thing: 'filingCabinet', against: 'right', along: 0.2 },
     { thing: 'shellChair', against: 'left', along: 0.85, off: 0.1 },
@@ -52,10 +64,7 @@ export const WORKPLACES = {
         thing: 'officeDesk',
         along: [u, v],
         yaw: Math.PI,
-        seats: 'swivelChair',
-        sides: 1,
-        many: 1,
-        askew: 1,
+        ...AT_DESK,
         bears: [
           ['monitor', -0.2, -0.3],
           ['keyboard', -0.2, 0.35],
@@ -99,11 +108,24 @@ export const WORKPLACES = {
   ],
   classroom: [
     { thing: 'tabletChair', along: [0.5, 0.7], rows: [8, 7], yaw: Math.PI, beside: 0.08, aisle: 0.34, askew: 0.45 },
-    { thing: 'whiteboard', against: 'back', anyway: true, along: 0.6, off: 0, up: 0.9, told: { written: 0.7 } }, // the last lecture's
-    { thing: 'tubeTable', against: 'back', along: 0.75, off: 0.8, left: { many: 1.2, of: DESK } },
-    { thing: 'rollScreen', against: 'back', along: 0.12, off: 0 },
-    { thing: 'standingBoard', against: 'back', along: 0.95, off: 0.9, told: { written: 0.5 }, least: 70 },
-    { thing: 'lectern', against: 'back', along: 0.36, off: 1.1, least: 70 },
+    ...TEACHING_WALL,
+  ],
+  deskClassroom: [
+    {
+      thing: 'tubeTable',
+      told: { wide: 1.32, deep: 0.52 },
+      along: [0.5, 0.6],
+      rows: [4, 6],
+      beside: 0.22,
+      way: 0.85,
+      aisle: 0.83,
+      seats: 'shellChair',
+      sides: 1,
+      many: 2,
+      askew: 0.35,
+      left: { many: 0.42, of: DESK },
+    },
+    ...TEACHING_WALL,
   ],
   seminarRoom: [
     {

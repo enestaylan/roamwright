@@ -15,7 +15,7 @@ import { insidePolygon, polygonArea } from 'roamwright/math/plane/polygon.js';
 import { HOUSES } from './data/houses.js';
 import { HOME_CAR } from './data/lojman-life.js';
 import { STAFF_ROWS } from './data/staff-houses.js';
-import { ARTS_PARK, BEDS, COMMITTEE_PARK, MARKET_PARK, PARKING } from './data/map.js';
+import { ARTS_PARK, BEDS, COMMITTEE_PARK, MARKET_PARK, PARKING, RESEARCH_ROWS, STAIR_PARK } from './data/map.js';
 import { STOPS } from './stops.js';
 import { BAYS_FIT } from './data/worked.js';
 import { LIBRARY_BAYS, ROUND_ROADS, roadSheet, campusRoute } from './outskirts.js';
@@ -67,6 +67,8 @@ function markingsOf(lot, isFree) {
       bay: [2.5, 4.85],
       wear: 0.22,
     };
+  // One bay, nose to the bank, clear of the white wall of the stair: the asphalt runs on under it (north/89).
+  if (lot === STAIR_PARK) return { aisles: [{ line: readMapLine('192.6,-337.2 192.6,-334.65'), width: 3 }] };
   if (lot === COMMITTEE_PARK) return { parallel: true, colour: YELLOW };
   if (lot !== MARKET_PARK) return {};
   // Cars face the bank on the north and east edges. Keep the turn in from the road clear (north/26).
@@ -96,27 +98,31 @@ const isAsphalt = (x, z) => roadSheet().isOnRoad(x, z),
   };
 // The two single spaces on the west side of 1608. Cadde share one street count; the map's path begins in one of them.
 const SINGLE_SPACES = [29, 46];
+// The strips round one bend share a count too.
+const rowOf = lot => RESEARCH_ROWS.get(PARKING[lot])?.lot ?? lot;
 const layLots = isAnew => {
   // Path clearance is recorded in the fits, so a visitor need only find the aisles.
   const paths = isAnew ? WALKS.map(({ line, width }) => ({ line: readMapLine(line), width })) : [];
   return PARKING.map(readMapLine).map((points, lot) => {
     const kerb = LIBRARY_BAYS.find(row => row.lot === lot)?.kerb,
       isSingle = SINGLE_SPACES.includes(lot),
+      row = RESEARCH_ROWS.get(PARKING[lot]), // a strip right beside its lane
       aisles = ROUND_ROADS.filter(({ isLane, line }) => isLane && legsIn(line, points)),
       others = isAnew
         ? [...ROUND_ROADS, ...(kerb || isSingle ? [] : paths)].filter(road => !aisles.includes(road) && isBy(points, road))
         : [],
       near = isAnew ? blocksBy(points) : [],
-      beside = kerb ? 0 : 0.2,
+      beside = kerb || row ? 0 : 0.2,
       isFree = (x, z) =>
         (!kerb || STOPS.every(stop => Math.hypot(stop.x - x, stop.z - z) > 3.5)) &&
         !near.some(block => insidePolygon(block, x, z)) &&
         !others.some(({ line, width }) => lineDistance(line, x, z) < width / 2 + beside);
     return carPark({
       points,
-      lot: isSingle ? '1608-west' : lot,
+      lot: isSingle ? '1608-west' : rowOf(lot),
       aisles,
       isFree,
+      ...(row?.slant && { slant: row.slant }),
       isUsable,
       ...(kerb && { kerb, bay: [5.8, 2.3], paint: 0 }),
       ...markingsOf(PARKING[lot], isFree),
@@ -150,11 +156,12 @@ const isInBay = (x, z) =>
       [wx, wz] = bay.way;
     return Math.abs(dx * wx + dz * wz) < CAR[0] + 0.2 && Math.abs(dz * wx - dx * wz) < CAR[1] + 0.25;
   });
+const STRIPS = new Set(PARKING.flatMap((line, lot) => (RESEARCH_ROWS.has(line) ? [rowOf(lot)] : []))); // whose cars stand along the road, with no tree between
 const between = [];
 for (const { x, z, way, directed, lot } of BAYS) {
   // The north and west edges at the arts faculties have their own barberry, birches and clusters of globes.
   if (PARKING[lot] === ARTS_PARK && way[1] <= 0) continue;
-  if (directed || (!isNear([x, z], 420) && !isWhole([x, z]))) continue;
+  if (directed || STRIPS.has(lot) || (!isNear([x, z], 420) && !isWhole([x, z]))) continue;
   const at = [x + way[0] * NOSE + way[1] * 1.25, z + way[1] * NOSE - way[0] * 1.25];
   if (between.some(other => Math.hypot(other[0] - at[0], other[1] - at[1]) < EVERY)) continue;
   if (roads.some(({ line, width }) => lineDistance(line, ...at) < width / 2 + 1.2) || blocks.some(block => insidePolygon(block, ...at)))
@@ -197,7 +204,8 @@ export const BOOMS = PARKING.map(readMapLine)
   .filter(points => points.some(point => isNear(point)) && Math.abs(polygonArea(points)) > 1800)
   .map(gateOf)
   .filter(Boolean)
-  .map(({ x, z, way: [wx, wz] }, i) => ({ x: x - wz * 2.6, z: z + wx * 2.6, ax: wz, az: -wx, open: i % 3 === 1 ? 1.35 : 0 }));
+  .map(({ x, z, way: [wx, wz] }, i) => ({ x: x - wz * 2.6, z: z + wx * 2.6, ax: wz, az: -wx, open: i % 3 === 1 ? 1.35 : 0 }))
+  .concat({ x: -188.45, z: 175.9, ax: 0.999, az: -0.045, long: 4.8, open: 0, box: 0xd96035 });
 
 /** Those that are free for anybody's car: all but the two that the car which comes home drives to. */
 export const FREE_BAYS = BAYS.filter(({ x, z }) => !HOME_CAR.bays.some(bay => Math.hypot(bay.x - x, bay.z - z) < 1));

@@ -1,6 +1,6 @@
 /**
  * Those who keep a place of today going, as looks beside those of its visitors: a gardener, a sweeper in a bright vest, a guard, a cook and a server of a canteen, one behind the bar of a
- * café, one at the till of a shop or a market, one who fills its shelves, a butcher, two at the stand of a club, and four who teach. Nobody else wears these: who does is told by the `look` of a post (`createPosts`, motion/towns/at-posts.js).
+ * café, one at the till of a shop or a market, one who fills its shelves, a butcher, two at the stand of a club, two from a laboratory in white coats, four who teach and an imam in a gown. Nobody else wears these: who does is told by the `look` of a post (`createPosts`, motion/towns/at-posts.js).
  *
  * ```js
  * const cook = STAFF_LOOKS.find(({ name }) => name === 'cook');
@@ -14,7 +14,9 @@ import { CROWD_DYE as DYE } from './crowd-weld.js';
 import { shoes, wear } from './looks-today.js';
 
 const [INK, WHITE, DENIM, SLATE, MOSS, ORANGE, NAVY] = [0x1d1f24, 0xd9d8d2, 0x2f3d55, 0x3c434c, 0x4b5a3a, 0xc4561a, 0x1f2a3d],
-  VEST = { hem: 0.86, sleeve: 0, wide: 1.12, hips: 1.1, deep: 0.004 };
+  LAB_COAT = { cloth: 'linen', hem: 0.54, stiff: 0.3, thick: 0.005, folds: 0.6, button: 0xc9c8c2 },
+  VEST = { hem: 0.86, sleeve: 0, wide: 1.12, hips: 1.1, deep: 0.004 },
+  GOWN = { hem: 0.16, flare: 1.4, cuffs: false, arms: 1.2 };
 
 const member = (name, more) => ({ name, does: [name], waist: 0.018, hairStyle: 'short', age: 0.5, ...more });
 
@@ -48,6 +50,12 @@ export const STAFF_LOOKS = Object.freeze([
     ...{ fem: true, waist: 0.014, h: 0.93, age: 0.4, hairStyle: 'ponytail' },
     wears: [shoes('sneaker', INK), wear('trousers', INK), wear('buttoned shirt', WHITE)],
     has: [['skullcap', 0x7d2320]],
+  }),
+  // who sets up a stage, hangs its lamps and runs its cables, all in black
+  member('technician', {
+    ...{ age: 0.3, beard: 'short', w: 1.03 },
+    wears: [shoes('boot', INK), wear('trousers', INK), wear('crew tee', INK)],
+    has: [['cap', INK]],
   }),
   // two of a club or a fair behind their table, in its shirts
   member('steward', {
@@ -85,6 +93,16 @@ export const STAFF_LOOKS = Object.freeze([
     wears: [shoes('flat', INK), wear('trousers', INK), wear('buttoned shirt', 0x8fa6bf)],
     has: [['glasses', 0x4a3222]],
   }),
+  // from a laboratory, the coat open over what they came in
+  member('man in a white coat', {
+    ...{ age: 0.24, beard: 'stubble' },
+    wears: [shoes('sneaker', INK), wear('jeans', DENIM), wear('crew tee', DYE), wear('long coat', WHITE, LAB_COAT)],
+    has: [['glasses', INK]],
+  }),
+  member('woman in a white coat', {
+    ...{ fem: true, waist: 0.013, h: 0.94, age: 0.12, hairStyle: 'ponytail' },
+    wears: [shoes('sneaker', WHITE), wear('jeans', 0x59646e), wear('crew tee', DYE), wear('long coat', WHITE, LAB_COAT)],
+  }),
   member('teacher in a blazer', {
     ...{ age: 0.58, hairStyle: 'receding', grey: true, beard: 'short', belly: 0.012 },
     wears: [shoes('oxford', 0x4a3222), wear('buttoned shirt', 0x9fb2c8, { hem: 0.97 }), wear('trousers', 0x8c7a5e), wear('blazer', NAVY)],
@@ -103,7 +121,15 @@ export const STAFF_LOOKS = Object.freeze([
     ...{ fem: true, waist: 0.013, h: 0.94, age: 0.56, hairStyle: 'lob', grey: true },
     wears: [shoes('flat', 0x4a3222), wear('trousers', SLATE), wear('jersey', WHITE), wear('blazer', SLATE)],
   }),
+  member('imam', {
+    ...{ age: 0.55, beard: 'short' },
+    wears: [shoes('oxford', INK), wear('trousers', INK), wear('buttoned shirt', WHITE), wear('robe', 0x23242a, GOWN)],
+    has: [['small turban', WHITE]],
+  }),
 ]);
 
 /** Those of them who stand before a class. */
 export const TEACHERS = Object.freeze(STAFF_LOOKS.map(({ name }) => name).filter(name => name.startsWith('teacher ')));
+
+/** Those who come out of a laboratory in its coat. */
+export const LAB_COATS = Object.freeze(STAFF_LOOKS.map(({ name }) => name).filter(name => name.endsWith(' in a white coat')));

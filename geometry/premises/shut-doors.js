@@ -37,10 +37,16 @@ const CASE = 0.055, // metres the case is broad
  * @param {{ surface?: string, frame?: number, wear?: number, handle?: number, stile?: number, foot?: number, middle?: number | null, light?: number }} [o.look] `frame`, sRGB, of case and leaves, and
  *   `handle` of its pulls; `stile`, the breadth of what runs round a leaf, `foot` of the rail at its foot; `middle`, how high a rail runs across it (null: none); `light`, the height of a door
  *   from which it has a fixed light over its leaves.
+ * @param {{ across?: number, up?: number[], frame?: number }} [o.glazed] The glazed front it stands in, as a door of `readBuilding` has it: how many panes there are `across`, the leaves being those in the middle and
+ *   the rest fixed, how high the leaves go (the first of `up`), and its `frame`, unless `look` has one.
  * @param {object} [o.wall] The `surface`, `colour` and `wear` of the wall, for the sides of its hole.
  */
-export function buildShutDoor(faces, { u0, u1, v0, v1 }, { thick, reveal = 0, leaves = 1, look = {}, wall = {} }) {
-  const { surface, frame, wear, handle, stile, foot, middle, light } = { ...SHUT_DOOR, ...look },
+export function buildShutDoor(faces, { u0, u1, v0, v1 }, { thick, reveal = 0, leaves = 1, look = {}, glazed = null, wall = {} }) {
+  const { surface, frame, wear, handle, stile, foot, middle, light } = {
+      ...SHUT_DOOR,
+      ...(glazed?.frame !== undefined && { frame: glazed.frame }),
+      ...look,
+    },
     slab = (across, up, out) => faces.slab(across, up, [-thick - 0.02, -thick + out]);
   if (thick - reveal > 0.01) {
     faces.shade = IN_SHADE;
@@ -49,14 +55,29 @@ export function buildShutDoor(faces, { u0, u1, v0, v1 }, { thick, reveal = 0, le
     faces.shade = 1;
   }
   faces.use(SURFACE[surface], C(frame), wear);
-  const head = v1 - v0 >= light ? v0 + 2.15 : v1 - CASE;
+  const head = glazed?.up ? Math.min(v0 + glazed.up[0], v1 - CASE) : v1 - v0 >= light ? v0 + 2.15 : v1 - CASE;
   for (const u of [u0, u1 - CASE]) slab([u, u + CASE], [v0, v1], 0.08);
   slab([u0 + CASE, u1 - CASE], [v1 - CASE, v1], 0.08);
   if (head < v1 - CASE) slab([u0 + CASE, u1 - CASE], [head, head + CASE], 0.08);
-  const wide = (u1 - u0 - 2 * CASE) / leaves,
+  const wide = (u1 - u0 - 2 * CASE) / Math.max(leaves, glazed?.across ?? 0),
+    first = (u0 + u1 - wide * leaves) / 2,
     pulls = [];
+  // the fixed panes at either hand: a post at every joint, the first of them the leaves' own case, over a sill
+  for (let u = first; u > u0 + CASE + 0.01; u -= wide)
+    for (const [at, end] of [
+      [u, Math.max(u0 + CASE, u - wide)],
+      [u0 + u1 - u, Math.min(u1 - CASE, u0 + u1 - u + wide)],
+    ]) {
+      const way = Math.sign(end - at);
+      slab([Math.min(at, at + CASE * way), Math.max(at, at + CASE * way)], [v0, head], 0.07);
+      slab([Math.min(at + CASE * way, end), Math.max(at + CASE * way, end)], [v0, v0 + CASE], 0.045);
+    }
+  // over the leaves the light is parted as they are
+  if (glazed && head < v1 - CASE)
+    for (let u = first - wide * Math.floor((first - u0) / wide); u < u1; u += wide)
+      if (u > u0 + 2 * CASE && u < u1 - 2 * CASE) slab([u - CASE / 2, u + CASE / 2], [head + CASE, v1 - CASE], 0.07);
   for (let i = 0; i < leaves; i++) {
-    const [left, right] = [u0 + CASE + wide * i + GAP, u0 + CASE + wide * (i + 1) - GAP],
+    const [left, right] = [first + wide * i + GAP, first + wide * (i + 1) - GAP],
       [low, high] = [v0 + 0.012, head - GAP],
       rails = [
         [low, low + foot],

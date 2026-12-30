@@ -228,11 +228,25 @@ import { raisedRows, rowsPlan } from 'roamwright/geometry/props/raised-rows.js';
 const told = { wide: 12, rows: 11, rise: 0.3, aisles: [[-0.96, 1.1], [0.96, 1.1]] };
 const { rows } = raisedRows(into, told); // a joint for each stretch of seats
 const { heightAt } = rowsPlan(told); // how high the floor is, for whoever walks there
-raisedRows(into, { wide: 14, rows: 9, rise: 0.25, radius: 11, aisles: [[0, 1.2]] }); // a theatre's, bent round its stage
+raisedRows(into, { wide: 14, rows: 9, rise: 0.25, radius: 11, aisles: [[0, 1.2]], stepLight: 0xffaa56 }); // a theatre with a lit aisle
 raisedRows(into, { wide: 24, rows: 5, deep: 0.7, rise: 0.42, base: 0.42, open: true, thick: 0.05, floor: 0x7a6248 }); // boards by a tilting yard
 ```
 
 **Gives back:** The stretches between the aisles and the ways themselves, `from` and `to` as shares of half the breadth; `place` the point at a depth and a share.
+
+## A folding rest for a book, or strings of beads on pegs
+
+`bookRest` of `geometry/props/reading-rest.js` ([Parts](part.md)). Two small things by a place where people sit down and read or are quiet: a low rest of two crossed boards that holds an open book, and a row of pegs with strings of beads.
+
+```js
+import { GeometryBuilder } from 'roamwright';
+import { beadRow, bookRest } from 'roamwright/geometry/props/reading-rest.js';
+
+const into = new GeometryBuilder();
+const { book } = bookRest(into, { high: 0.3 }); // an open book lies at `book`
+bookRest(into, { wide: 0.6, deep: 0.4, high: 1.05 }); // for one who stands and sings
+beadRow(into, { strings: 9 }); // its back at the wall
+```
 
 ## A fruit, an onion, an egg or a roll of my own, or a ball of clay
 
@@ -296,6 +310,20 @@ const { strappedDoor } = createDoorProps({ shapes: createUnitShapes(), hash: cre
 
 **Gives back:** `strappedDoor(builder, R, x, z, width, height, colour)`: the leaf into one builder, its hinge at (x, z) of the builder's frame (the west jamb), metres; `colour` of its planks, sRGB hex, dark oak unless told.
 
+## A large chandelier: rings of globes or candles, or hoops of light, under a high ceiling
+
+`ringChandelier` of `geometry/props/ring-lights.js` ([Parts](part.md)). A chandelier of rings, one over another, hung on rods that gather under the ceiling: with small globes, with candles, or with one line of light round each ring.
+
+```js
+import { GeometryBuilder } from 'roamwright';
+import { ringChandelier } from 'roamwright/geometry/props/ring-lights.js';
+
+const into = new GeometryBuilder(); // its joint is where it hangs
+ringChandelier(into, { wide: 9, rings: 3, apart: 0.7, drop: 8 }); // under the dome of a great hall
+ringChandelier(into, { wide: 1.4, rings: 2, apart: 0.35, drop: 2.2, of: 'candles' }); // in a manor
+ringChandelier(into, { wide: 1.8, rings: 1, drop: 1.6, of: 'strip', color: 0x2b2d2f }); // over a table of today
+```
+
 ## A lathe, a milling machine or a grinder for a machine shop
 
 `turningLathe` of `geometry/props/machine-tool-parts.js` ([Parts](part.md)). What metal is cut on: a lathe that turns it, a mill that cuts it flat, a grinder on its post. For a machine shop of a school, a garage, a ship's own workshop, a works of a hundred years ago. Each stands on its joint, whoever works at it before it at +z.
@@ -330,6 +358,8 @@ import { GeometryBuilder } from 'roamwright';
 import { lowWall } from 'roamwright/geometry/props/room-divider-parts.js';
 
 lowWall(new GeometryBuilder(), { wide: 4, high: 1.05, screen: 0.5 });
+lowWall(new GeometryBuilder(), { wide: 3, deep: 0.55, trough: 0.3 }); // a planted divider
+lowWall(new GeometryBuilder(), { wide: 8, high: 0.6, of: 'stone', kick: 0, coping: 0, ease: 0.025 }); // cast in one piece
 ```
 
 ## A mace, a flail, or a ball on a chain
@@ -380,6 +410,7 @@ mine.propTimbering(into, drift, mulberry32(4), { half: 1.4 });
 ```js
 import { noticeBoard } from 'roamwright/geometry/props/notice-parts.js';
 
+noticeBoard(into, { wide: 2.4, high: 1.56, full: 1, sizes: [[0.594, 0.841], [0.42, 0.594]] }); // fill down to the smaller format
 noticeBoard(into, { wide: 2.4, full: 0.9 }); // a corridor's, in term time
 noticeBoard(into, { wide: 1.9, stands: true, both: true }); // in the middle of a hall, read from both its sides
 noticeBoard(into, { wide: 1.2, stands: true, roofed: true, surface: 0x4a3626, shows: ['words'] }); // a village's
@@ -424,6 +455,22 @@ trees.stoneTree(parts, mulberry32(4), 7); // seven metres tall
 ```
 
 **Gives back:** `stoneTree(B, R, tall = 7, forks = 3)`, a whole tree about `tall` metres, its bare crown forking `forks` times (fewer for a wood seen whole, at a quarter of the faces at two); `stoneStump(B, R, tall = 4)`, a trunk broken off `tall` metres up; `stoneLog(B, R, length = 8)`, a trunk lying along z from the origin, cracked into rounds. Each stands at the origin. **Shown by:** [camps-and-villages.js](../../examples/camps-and-villages.js).
+
+## A piano, a grand piano, an organ's or a synthesiser's keyboard, a music stand, a case for a violin, a guitar or a cello
+
+`keyed` of `geometry/props/music-parts.js` ([Parts](part.md)). What music is made at and kept in: an instrument with keys, whether it stands on three legs under its open lid, upright along a wall or on crossed bars; the stand its notes lie on; and the case, of any outline, an instrument is carried in. Each stands upright at its joint, x across and its front to +z.
+
+```js
+import { GeometryBuilder } from 'roamwright';
+import { deskStand, keyed, shapedCase } from 'roamwright/geometry/props/music-parts.js';
+
+const into = new GeometryBuilder();
+keyed(into, { long: 2.7, lid: 0.7 }); // for a concert
+keyed(into, { form: 'upright', wide: 1.45, high: 1.2, color: 0x5a3320 }); // against the wall of a practice room
+keyed(into, { form: 'crossed', keys: 61, wide: 1 }); // on crossed bars, for a band
+deskStand(into, { high: 1.2, sheet: true });
+shapedCase(into, { long: 1.35, wide: 0.48, waist: 0.72, neck: 0.36, leans: 0.12 }); // a violoncello's
+```
 
 ## A plait, a garland or a braided chain, and a band wound round a post or a tree
 
@@ -486,6 +533,19 @@ plasterCast(into, { shows: 'solids', seed: 3 }); // set out for a class
 import { buildPlough } from 'roamwright/geometry/props/prop-plough.js';
 
 buildPlough(into, { yoke: { ahead: 3.2, height: 1.25, halfWidth: 1.3 } });
+```
+
+## A pressure regulator, a round inspection window or a chamber with supply lines
+
+`regulator` of `geometry/props/process-parts.js` ([Parts](part.md)). Fittings for a laboratory or workshop. A regulator stands on the neck of a bottle. A vacuum chamber stands on a cabinet and carries a controller on its top. Its sight glass, with a bolted flange, can be fitted to a tank or door on its own.
+
+```js
+import { GeometryBuilder } from 'roamwright';
+import { regulator, sightGlass, vacuumChamber } from 'roamwright/geometry/props/process-parts.js';
+
+regulator(new GeometryBuilder(), { reading: 0.8 });
+sightGlass(new GeometryBuilder(), { wide: 0.32, bolts: 12 });
+vacuumChamber(new GeometryBuilder(), { wide: 1, lines: 4 });
 ```
 
 ## A print shop's machines: etching press, screen printing table, drying rack, plotter, laser cutter

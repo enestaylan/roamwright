@@ -21,6 +21,7 @@ import { ATELIER_USES } from './atelier-uses.js';
 import { GATHERING_USES } from './gathering-uses.js';
 import { MALL_USES } from './mall-uses.js';
 import { PREMISES_USES } from './premises-uses.js';
+import { RESEARCH } from './research-uses.js';
 import { WORKPLACES } from './workplace-uses.js';
 
 /**
@@ -69,12 +70,13 @@ const SETTING = [
 ];
 
 /**
- * The engine's uses, those of today from workplace-uses.js, premises-uses.js, gathering-uses.js, atelier-uses.js and mall-uses.js. What does
+ * The engine's uses, those of today from workplace-uses.js, premises-uses.js, gathering-uses.js, atelier-uses.js, mall-uses.js and research-uses.js. What does
  * not fit is left out, so what matters most comes first.
  * @type {Object<string, Placed[]>}
  */
 export const ROOM_USES = {
   ...WORKPLACES,
+  ...RESEARCH,
   ...GATHERING_USES,
   ...ATELIER_USES,
   ...PREMISES_USES,
@@ -179,6 +181,7 @@ export const ROOM_USES = {
 const BACKS = { back: 0, left: Math.PI / 2, front: Math.PI, right: -Math.PI / 2 }, // which way one looks, with one's back to it
   STEP = 0.1, // metres a thing is moved along its wall until it finds room
   GAP = 0.04, // metres between two things
+  OFF = 0.03, // metres before its wall a thing stands or hangs, where nothing is told
   CORNERS = [
     [-1, -1],
     [1, 1],
@@ -220,6 +223,22 @@ function seatsAt({ wide, deep }, seat, { sides = 4, many: most = Infinity, tuck 
   return places;
 }
 
+/**
+ * A use with some of its things told otherwise, as a laboratory with white tops on its benches.
+ *
+ * ```js
+ * const chemistry = usesTold(ROOM_USES.laboratory, { labIsland: { top: { color: 0xe6e6e2 } }, labBench: { top: { color: 0xe6e6e2 } } });
+ * ```
+ *
+ * @param {string | Placed[]} use One of `ROOM_USES`, or a list like them.
+ * @param {Object<string, object>} told By a thing's name, what each of that name is told beside what the use tells it.
+ * @returns {Placed[]} A new list; the one given is as it was.
+ */
+export const usesTold = (use, told) =>
+  (typeof use === 'string' ? ROOM_USES[use] : use).map(row =>
+    told[row.thing] ? { ...row, told: { ...row.told, ...told[row.thing] } } : row,
+  );
+
 // What was left on a table's top: things at its corners, in the frame of the top, as `furnish` takes them.
 function* leftOn(top, { many, of }, chance) {
   const first = Math.floor(chance() * CORNERS.length);
@@ -255,6 +274,8 @@ function* leftOn(top, { many, of }, chance) {
  * @param {{ x: number, z: number, hx: number, hz: number, under: number }[]} [options.low] Where only what is lower than `under` metres may stand, as before a window.
  * @param {{ x: number, z: number, hx: number, hz: number, y0: number, y1: number }[]} [options.openings] Where its walls are none: windows, glass, what is open; boxes a hand deep in the
  *   room's frame, between heights over its floor. What hangs on a wall (`against` with `up`) keeps clear of them, further along the wall, or is left out.
+ * @param {(place: { x: number, z: number, yaw: number }, size: { gap: number, wide: number, orGlass?: boolean }) => object | null} [options.onWall] Where the wall behind such a place truly is, in the room's
+ *   frame, for a room that is no plain box (`wallsBehind`, geometry/premises/walls-behind.js); null where there is none, and nothing hangs.
  * @returns {{ placed: Array<{ thing: string, x: number, z: number, yaw: number, joints: object }>, flames: number[][] }} What stands where,
  *   and where in the world a flame burns, `[x, y, z]`, for the page's lamps.
  */
@@ -275,7 +296,21 @@ export function furnishRoom(room, use, options) {
  * @returns {Generator<void, { placed: object[], flames: number[][] }>} At its end what `furnishRoom` returns.
  */
 export function* furnishingSteps(room, use, options) {
-  const { wide, deep, x = 0, y = 0, z = 0, doors = [], taken: kept = [], low = [], openings = [], style = {}, seed = 1, list } = options;
+  const {
+    wide,
+    deep,
+    x = 0,
+    y = 0,
+    z = 0,
+    doors = [],
+    taken: kept = [],
+    low = [],
+    openings = [],
+    onWall,
+    style = {},
+    seed = 1,
+    list,
+  } = options;
   const rows = typeof use === 'string' ? ROOM_USES[use] : use;
   if (!rows) throw new Error(`There is no use "${use}". There are ${Object.keys(ROOM_USES).join(', ')}.`);
   const taken = [
@@ -288,7 +323,8 @@ export function* furnishingSteps(room, use, options) {
     hung = [], // what lies flat on its walls, from how high to how high
     sizeOf = (thing, told) => roomOf(kindOf('thing', thing, { builtIn: THINGS, list }), { ...styled(thing, style, list), ...told }),
     within = ({ x: u, z: v, hx, hz }) => Math.abs(u) + hx <= wide / 2 + 0.001 && Math.abs(v) + hz <= deep / 2 + 0.001,
-    free = (areas, but) => areas.every(area => within(area) && !taken.some(other => other !== but && meet(area, other))),
+    free = (areas, but, isHung) =>
+      areas.every(area => (isHung || within(area)) && !taken.some(other => other !== but && meet(area, other))),
     stand = (thing, place, more) => {
       const joints = furnish(room, thing, { seed: seed + stood++ * 131, ...styled(thing, style, list), ...place, ...more }, list);
       placed.push({ thing, x: place.x, z: place.z, yaw: place.yaw ?? 0, joints });
@@ -296,6 +332,10 @@ export function* furnishingSteps(room, use, options) {
     };
   let stood = 0; // how many things the room was given, those that found no place among them
   const inRoom = (place, up = 0) => ({ x: x + place.x, y: y + up, z: z + place.z, yaw: place.yaw });
+  const laidOn = (place, size) => {
+    const at = onWall({ x: x + place.x, z: z + place.z, yaw: place.yaw }, size);
+    return at && { x: at.x - x, z: at.z - z, yaw: at.yaw };
+  };
   const later = []; // what lies on the floor finds its place when all the rest stands
   const chance = mulberry32(seed * 7919 + 3);
   let last = null; // what was put down last on the floor, for the next in its line
@@ -309,17 +349,24 @@ export function* furnishingSteps(room, use, options) {
       hangs = row.against && row.up !== undefined,
       isBare = place =>
         !holes.some(({ y0, y1, ...hole }) => y0 < row.up + size.high && y1 > row.up && meet(footprint({ ...place, ...size }), hole)),
-      bare = hangs && holes.length ? wished.filter(isBare) : wished,
-      at = (row.anyway && bare !== wished ? [...bare, ...wished] : bare).find(place => {
+      walled =
+        hangs && onWall
+          ? wished
+              .map(place => laidOn(place, { gap: behind(size) + (row.off ?? OFF), wide: size.wide, orGlass: row.anyway }))
+              .filter(Boolean)
+          : wished,
+      bare = hangs && holes.length ? walled.filter(isBare) : walled,
+      at = (row.anyway && bare !== walled ? [...bare, ...walled] : bare).find(place => {
         const areas = [footprint({ ...place, ...size }), ...seats.map(each => footprint({ ...beside(place, each), ...seat }))];
         if (row.flat) {
           // what lies flat on a wall takes no floor, but its piece of the wall
           const [low, high] = [row.up ?? 0, (row.up ?? 0) + size.high];
-          if (!within(areas[0]) || hung.some(each => each.low < high && low < each.high && meet(areas[0], each.area))) return false;
+          if ((!onWall && !within(areas[0])) || hung.some(each => each.low < high && low < each.high && meet(areas[0], each.area)))
+            return false;
           hung.push({ area: areas[0], low, high });
           return true;
         }
-        if (!free(areas, isNext ? last.area : null)) return false;
+        if (!free(areas, isNext ? last.area : null, hangs && onWall)) return false;
         if ((row.up ?? 0) === 0 && lower.some(each => size.high > each.under && meet(areas[0], each))) return false;
         taken.push(...areas);
         last = { ...place, ...size, area: areas[0] };
@@ -482,7 +529,7 @@ function inTurn({ against, every, of, ...row }, wide, deep, sizeOf) {
 
 // The places a row may stand at, the one it asks for first and then ever further from it: along its wall, or about the room.
 function placeIn(row, size, wide, deep) {
-  const { against, along = 0.5, yaw = 0, off = 0.03 } = row;
+  const { against, along = 0.5, yaw = 0, off = OFF } = row;
   if (Array.isArray(against)) return against.flatMap(wall => placeIn({ ...row, against: wall }, size, wide, deep));
   if (!against) {
     const [across, down] = Array.isArray(along) ? along : [along, 0.5],

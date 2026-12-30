@@ -156,7 +156,7 @@ export function createCityHorizon({
       );
     }
     for (const [number, sector] of sectors.entries()) {
-      const [walls, glass] = [new CityFaces(), new CityFaces()];
+      const [walls, glass] = [new CityFaces(), new CityFaces({ panes: true })];
       for (const house of sector) {
         buildPlainHouse(house, { walls, glass });
         await breathe();

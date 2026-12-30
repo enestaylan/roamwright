@@ -41,6 +41,22 @@ const { data, width, height } = lampTexels([0, 0, 18, 4], { reach: 9 }); // the 
 
 **Gives back:** The map's texels (one byte each, or four, row by row from its least x and z), its size in texels, its frame `[x0, z0, 1 / width, 1 / depth]` in metres, and with `heights` what a height's byte stands for, as a share of 1: `[lowest, metres from there to the highest]`.
 
+## The hours of sunrise, noon, sunset and twilight for a place and a day
+
+`dayOfYear` of `math/light/sun-hours.js` ([Parts](part.md)). The hours of the sun on a day at a place: when it rises and sets, when it is highest, when the first light comes and the last goes, and when a shadow has grown to a length. By these a lamp is lit, a gate is shut, a muezzin calls and a fast ends. Right to about a minute between the polar circles.
+
+```js
+import { dayOfYear, sunHours } from 'roamwright/math/light/sun-hours.js';
+
+const ankara = { latitude: 39.87, longitude: 32.75, zone: 3 };
+const sun = sunHours({ ...ankara, day: dayOfYear(6, 23) });
+sun.rises; // 5.35 hours: twenty-one minutes past five
+sun.shadowOf(1); // when a post's shadow is as much longer than at noon as the post is high
+sun.below(18); // [3.3, 22.4]: the sun stands 18 degrees under the edge of the land
+```
+
+**Gives back:** 1 on the first of January. **Shown by:** [bilkent/life/mosque.js](../../examples/bilkent/life/mosque.js).
+
 ## The windows of a town to go dark one by one as people go to bed
 
 `litShare` of `math/light/lit-share.js` ([Parts](part.md)). The share of a town's lit windows that are lit at an hour: more as dusk deepens, fewer once the town sleeps (from about half past ten to two in the morning, down to under half), a few more again before dawn, when the early risers light theirs.

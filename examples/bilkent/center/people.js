@@ -4,7 +4,7 @@
  */
 import { terraceGuests } from 'roamwright/motion/towns/terrace-guests.js';
 import { PLACE_PEOPLE } from 'roamwright/motion/towns/place-people.js';
-import { BENCHES, TABLES } from './outside.js';
+import { BENCHES, PLANTERS, TABLES } from './outside.js';
 import { groundOf } from './place.js';
 
 const OUT = [[9.4, 0], [10.2, 0.4], [12.4, 0.9], [15, 0.8], [18, 1], [20.4, 0.7], [22, 0.25], [23, 0]], // prettier-ignore
@@ -34,6 +34,7 @@ const COURT = {
   tables: TABLES,
   table: { stay: { at: WARM, minutes: [5, 35], hours: GUESTS } },
   benches: BENCHES,
+  boxes: PLANTERS,
   bench: { back: 0, offsets: [-0.55, 0.45], stay: { at: { chat: 5, phone: 4, drink: 2, read: 1 }, minutes: [2, 9], hours: OUT } },
 };
 

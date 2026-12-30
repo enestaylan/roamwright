@@ -1,5 +1,5 @@
 /**
- * What is fixed along the walls of a room: the skirting at their foot, the line that ends a painted band, and the casings round their doorways. Worker-safe.
+ * What is fixed along the walls of a room: the skirting at their foot, the line that ends a painted band, the battens that run along it one over another, and the casings round their doorways. Worker-safe.
  *
  * ```js
  * const faces = new CityFaces(),
@@ -9,7 +9,7 @@
  * ```
  *
  * @level part
- * @need a skirting, a line along a painted wall, a frame round a doorway
+ * @need a skirting, a line along a painted wall, battens or grooves along the walls of a hall, a frame round a doorway
  * @module
  */
 import { SIDE, SURFACE } from '../builder/city-surface.js';
@@ -19,12 +19,15 @@ import { C } from '../builder/primitives.js';
 export const WALL_TRIM = Object.freeze({
   skirting: Object.freeze({ high: 0.1, out: 0.014, surface: 'paint', colour: 0x77746d, wear: 0.4 }),
   line: Object.freeze({ high: 0.04, out: 0.008, surface: 'paint', colour: 0x5f5c56, wear: 0.2 }),
+  lines: Object.freeze({ from: 0.6, every: 0.6, many: 4, high: 0.03, out: 0.02, surface: 'paint', colour: 0xe4ddcc, wear: 0.1 }),
   casing: Object.freeze({ wide: 0.08, out: 0.022, surface: 'paint', colour: 0xd8d5cc, wear: 0.25 }),
 });
 
 const BESIDE = 0.06, // metres beside a doorway that its door's own frame takes, where it has no casing
   LEAST = 0.02, // metres: what is shorter is left out
   ENDS = SIDE.all - SIDE.bottom;
+
+const rowOfLines = ({ from, every, many, ...line }) => Array.from({ length: many }, (_, i) => ({ ...line, at: from + i * every }));
 
 // The stretches of a wall that no hole takes at this height, each hole wider by a casing.
 function freeRuns([u0, u1], holes, [low, high], beside) {
@@ -41,12 +44,13 @@ function freeRuns([u0, u1], holes, [low, high], beside) {
 /**
  * What runs along a wall, each with how high over the floor its lower edge is: the words of {@link trimWall}, with what they leave unsaid.
  *
- * @param {{ wall?: object, skirting?: object | true, line?: object }} told
+ * @param {{ wall?: object, skirting?: object | true, line?: object, lines?: object }} told
  * @returns {{ at: number, high: number, out: number, surface: string, colour: number, wear: number }[]}
  */
-export const trimsAlong = ({ wall, skirting, line }) => [
+export const trimsAlong = ({ wall, skirting, line, lines }) => [
   ...(skirting ? [{ ...WALL_TRIM.skirting, ...wall, ...(skirting === true ? null : skirting), at: 0 }] : []),
   ...(line ? [{ ...WALL_TRIM.line, ...line }] : []),
+  ...(lines ? rowOfLines({ ...WALL_TRIM.lines, ...wall, ...lines }) : []),
 ];
 
 /**
@@ -61,9 +65,10 @@ export const trimsAlong = ({ wall, skirting, line }) => [
  * @param {object} [o.wall] What the wall is of, `{ surface, colour, wear }`: a skirting that does not say otherwise is of the same.
  * @param {object | true} [o.skirting] Each as {@link WALL_TRIM}, with what is otherwise; none if not given.
  * @param {object} [o.line] With `at`, how high over the floor it runs.
+ * @param {object} [o.lines] `{ from, every, many, high, out }`: so many lines one over another, the lowest `from` metres over the floor, of the wall's own stuff unless told.
  * @param {object} [o.casing]
  */
-export function trimWall(faces, { across, foot, holes = [], out = 0, step = Infinity, wall, skirting, line, casing }) {
+export function trimWall(faces, { across, foot, holes = [], out = 0, step = Infinity, wall, skirting, line, lines, casing }) {
   const frame = casing && { ...WALL_TRIM.casing, ...casing },
     beside = ({ kind }) => (kind === 'window' ? 0 : (frame?.wide ?? BESIDE)),
     stuff = ({ surface, colour, wear }) => faces.use(SURFACE[surface], C(colour), wear, 0),
@@ -80,15 +85,17 @@ export function trimWall(faces, { across, foot, holes = [], out = 0, step = Infi
           );
       }
     };
-  for (const { at, ...told } of trimsAlong({ wall, skirting, line })) along(told, foot + at);
+  for (const { at, ...told } of trimsAlong({ wall, skirting, line, lines })) along(told, foot + at);
   if (!frame) return;
   stuff(frame);
   const deep = [out, out + frame.out];
   for (const { u0, u1, v0, v1, kind, goesUp } of holes) {
     if (kind === 'window' || v0 > foot + LEAST || u1 <= across[0] || u0 >= across[1]) continue;
-    const top = v1 + frame.wide;
-    faces.slab([u0 - frame.wide, u0], [foot, v1], deep, ENDS);
-    faces.slab([u1, u1 + frame.wide], [foot, v1], deep, ENDS);
+    // A jamb continuing through a floor needs no cap in the plane of that floor.
+    const top = v1 + frame.wide,
+      sides = goesUp ? ENDS - SIDE.top : ENDS;
+    faces.slab([u0 - frame.wide, u0], [foot, v1], deep, sides);
+    faces.slab([u1, u1 + frame.wide], [foot, v1], deep, sides);
     if (goesUp) continue; // through the storey over it
     faces.slab([u0 - frame.wide, u1 + frame.wide], [v1, top], deep, SIDE.all);
   }

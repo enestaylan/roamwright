@@ -3,6 +3,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { Ray, Vector3 } from 'three';
+import { SURFACE, SURFACES } from '../geometry/builder/city-surface.js';
 import { beamsAlong } from '../geometry/ground/area-edges.js';
 import { basinArea, roundOutline } from '../geometry/ground/basin.js';
 import { gradeWays } from '../geometry/ground/graded-ways.js';
@@ -212,6 +213,13 @@ test('a flight cut into a slope has sides, and pavings of one kind a wall where 
   // level land under a flight that ends over it, and land that stands over the first step of one between walls
   const over = tilesOf({ heightAt: () => 0, areas: [], flights: [{ from: [0, 3], to: [0, 0], y0: 0, y1: 0.9, width: 3, steps: 6 }] }),
     sunk = tilesOf({ heightAt: () => 0.4, areas: [], flights: [{ from: [0, 3], to: [0, 0], y0: 0, y1: 0.9, width: 3, steps: 6, cheeks: { width: 0.3, rise: 0.1 } }] }); // prettier-ignore
+  const bank = tilesOf({
+    heightAt: () => -1.5,
+    areas: [],
+    flights: [{ from: [0, 3], to: [0, 0], y0: 0, y1: 0.9, width: 3, steps: 6, cheeks: { width: 0.3, rise: 0.1 } }],
+  });
+  assert.ok(sees(bank, [3, -1, 1.5], [1.8, -1, 1.5]), 'the cheek stops above the ground');
+  assert.ok(sees(bank, [1.3, -1, 4], [1.3, -1, 3]), 'the first riser stops above the ground');
   assert.ok(sees(over, [0, 0.8, -4], [0, 0.7, 0]), 'the back of the top step is open');
   assert.ok(sees(sunk, [0, 1.6, -1], [0, 0.3, 3]), 'the ground before the first step is open');
   for (const z of [4.5, 2.5]) assert.ok(sees(cut, [-1.2, 1.1, z], [1.56, 0.85, z]), `the side is open at ${z}`);
@@ -286,7 +294,7 @@ test('a kerb stops where another way of its kind runs in', () => {
   for (const { faces } of ground.tiles()) {
     const { position, kind, normal, faces: count } = faces.parts();
     for (let f = 0; f < count; f++)
-      if (kind[f * 16] === 9 && normal[f * 16 + 1] > 100)
+      if (kind[f * 16] % SURFACES === SURFACE.granite && normal[f * 16 + 1] > 100)
         tops.push([0, 1, 2, 3].map(k => [position[(f * 4 + k) * 3], position[(f * 4 + k) * 3 + 2]]));
   }
   const bars = tops.filter(top => top.every(([x, z]) => Math.abs(x) < 1.9 && z > 2.5 && z < 3.1));

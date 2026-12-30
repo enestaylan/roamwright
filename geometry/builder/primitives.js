@@ -198,6 +198,33 @@ export function goredDomeGeometry(gores = 16, rings = 7) {
   geometry.setAttribute('normal', new THREE.Float32BufferAttribute(normal, 3));
   return geometry;
 }
+// A moulding against a wall. Its back stays flush, its face narrows and its light rolls over the lip.
+// The long and short sides lose different shares so that the cut stays about as wide at the ends as along the length.
+function moulding(across, up, depth) {
+  const ring = (z, x = 0.5, y = 0) => [[-x, y, z], [x, y, z], [x, 1 - y, z], [-x, 1 - y, z]], // prettier-ignore
+    back = ring(-0.5),
+    lip = ring(0.5 - depth),
+    front = ring(0.5, 0.5 - across, up),
+    out = [0, 0, 1],
+    sides = [[0, -1, 0], [1, 0, 0], [0, 1, 0], [-1, 0, 0]], // prettier-ignore
+    positions = [],
+    normals = [],
+    face = (a, b, c, d, start, end) => {
+      positions.push(...a, ...b, ...d, ...b, ...c, ...d);
+      normals.push(...start, ...start, ...end, ...start, ...end, ...end);
+    };
+  for (let i = 0; i < 4; i++) {
+    const j = (i + 1) % 4;
+    face(back[i], back[j], lip[j], lip[i], sides[i], sides[i]);
+    face(lip[i], lip[j], front[j], front[i], sides[i], out);
+  }
+  face(front[0], front[1], front[2], front[3], out, out);
+  const shape = new THREE.BufferGeometry();
+  shape.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+  shape.setAttribute('normal', new THREE.Float32BufferAttribute(normals, 3));
+  return shape;
+}
+
 /** A cube one metre along each side, standing on the origin: {@link TRS} makes it any size. It is shared: do not change it. */
 const box = new THREE.BoxGeometry(1, 1, 1).translate(0, 0.5, 0),
   cyl6 = new THREE.CylinderGeometry(0.5, 0.5, 1, 6).translate(0, 0.5, 0);
@@ -219,7 +246,7 @@ const UNIT_ROCK = Object.freeze({
  * Build a library of reusable unit geometries for scenery and roofs.
  * @param {{ stoneSeed?: number }} [options] - `stoneSeed` (0) gives the unit rock another family of stones.
  * @returns {Record<string, THREE.BufferGeometry>} The shapes by name. `rock` is one stone of a family: a builder and the instanced
- *   placers lay, at each place, the one that belongs there.
+ *   placers lay, at each place, the one that belongs there. `jamb`, `lintel` and `sill` stand against a wall like `boxF`, with a rounded lip.
  */
 export function createUnitShapes({ stoneSeed = 0 } = {}) {
   return {
@@ -239,6 +266,9 @@ export function createUnitShapes({ stoneSeed = 0 } = {}) {
     eaves: without(prismGeometry(), '+z', '-z'), // a gable roof's two slopes, its ends left open for its gables
     gable: gableGeometry(),
     quad: new THREE.PlaneGeometry(1, 1).translate(0, 0.5, 0),
+    jamb: moulding(0.1, 0.007, 0.09),
+    lintel: moulding(0.009, 0.1, 0.09),
+    sill: moulding(0.013, 0.18, 0.095),
     boxF: without(box, '-z'), // a box without its back face, for parts fixed to a wall
     boxFootless: without(box, '-y'), // a box without its foot, for parts that stand on something or go into a wall at their foot
     cyl16: new THREE.CylinderGeometry(0.5, 0.5, 1, 16).translate(0, 0.5, 0),

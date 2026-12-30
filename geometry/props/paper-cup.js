@@ -21,7 +21,8 @@
 import { definePart } from '../builder/assemble.js';
 import { C } from '../builder/primitives.js';
 import { within } from './craft.js';
-import { sidesFor, turned, turnedAt } from './turned.js';
+import { sidesFor } from '../meshes/round-sides.js';
+import { turned, turnedAt } from './turned.js';
 import { vessel, vesselJoints } from './vessel-parts.js';
 
 const PAPER = 0xefebe2,

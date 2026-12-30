@@ -20,7 +20,8 @@ import { C } from '../builder/primitives.js';
 import { standAt, within } from './craft.js';
 import { metalBench } from './sheet-metal.js';
 import { flatPiece, timber } from './timber.js';
-import { sidesFor, turned } from './turned.js';
+import { sidesFor } from '../meshes/round-sides.js';
+import { turned } from './turned.js';
 
 const PLAIN = { step: Infinity, end: 1 };
 

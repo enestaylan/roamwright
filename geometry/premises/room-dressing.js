@@ -27,13 +27,12 @@
 import { mulberry32 } from '../../math/numbers/random.js';
 import { insidePolygon } from '../../math/plane/polygon.js';
 import { kindOf } from '../../runtime/kinds/kinds.js';
-import { wallFrame } from '../builder/city-surface.js';
 import { roomOf } from '../props/spread.js';
 import { THINGS, styled } from '../props/thing-kinds.js';
 import { ceilingOf } from './plan-rooms.js';
-import { columnsOf, floorOf } from './building-solids.js';
-import { innerWalls } from './inner-walls.js';
-import { lampPlaces } from './room-faces.js';
+import { columnsOf } from './building-solids.js';
+import { stretchesOf } from './inner-walls.js';
+import { ceilingParts, lampPlaces } from './room-ceiling.js';
 import { climbsAlong } from './stair-walls.js';
 
 /**
@@ -132,7 +131,7 @@ const PLACES = ['door', 'window', 'wall', 'corner', 'ceiling', 'stair', 'seat'],
   SHIFTS = [0, 0.3, -0.3, 0.6, -0.6, 1, -1], // metres it is moved along the wall to find room
   CORNERS = [[-1, 0], [1, 0], [1, 1], [-1, 1]], // prettier-ignore
   STEP = 0.4, // metres before a wall where one stands who looks at it
-  LAMP = 0.75; // metres round a lamp's middle where nothing else hangs
+  LAMP = 0.75; // metres kept clear round the middle of even a small lamp
 
 const spanOf = values => [Math.min(...values), Math.max(...values)];
 
@@ -150,28 +149,6 @@ export function boxRound(points, y0, y1) {
 }
 
 const meets = (a, b) => a.x0 < b.x1 && a.x1 > b.x0 && a.z0 < b.z1 && a.z1 > b.z0 && a.y0 < b.y1 && a.y1 > b.y0;
-
-/**
- * The faces of a room's walls that things hang on.
- *
- * @param {ReturnType<import('./building-plan.js').readBuilding>} building
- * @param {object} room One of its `rooms`.
- * @returns {{ wall: object, frame: object, offset: number, u0: number, u1: number, holes: object[], isSolid: boolean }[]} Each with its frame, how far along it the room goes (`u0` to
- *   `u1`), the holes in that stretch, and whether it is a wall at all: not glass, nor open.
- */
-export function stretchesOf(building, room) {
-  return innerWalls(building, room).flatMap(line =>
-    line.map(({ wall, line: { from, to }, inner, offset, isB }) => {
-      const { frame, length } = wallFrame(to, from, 0),
-        uOf = ([x, z]) => (x - to[0]) * frame.ax + (z - to[1]) * frame.az,
-        [u0, u1] = [uOf(inner[1]), uOf(inner[0])],
-        holes = wall.holes
-          .map(hole => ({ ...hole, ...(isB ? {} : { u0: length - hole.u1, u1: length - hole.u0 }) }))
-          .filter(hole => hole.u1 > u0 + 0.05 && hole.u0 < u1 - 0.05);
-      return { wall, frame, offset, u0, u1, holes, isSolid: wall.kind === 'wall' || wall.kind === 'outer' };
-    }),
-  );
-}
 
 // What of a stretch is wall from floor to ceiling, but for the holes in it.
 function solidOf({ u0, u1, holes }) {
@@ -278,6 +255,26 @@ export function signsOf(building) {
   return all;
 }
 
+// Leave room for the light fitting itself as well as the pool of light just below it.
+function lampSpace(room, covered, height) {
+  if (!room.lamps) return [];
+  return lampPlaces(room, covered).map(({ x, z, long, wide, high = height }) => {
+    const dx = Math.max(LAMP, long / 2),
+      dz = Math.max(LAMP, wide / 2);
+    return {
+      ...boxRound(
+        [
+          [x - dx, z - dz],
+          [x + dx, z + dz],
+        ],
+        high - 0.4,
+        high + 1,
+      ),
+      isPassed: true,
+    };
+  });
+}
+
 /**
  * Says where the small things of a room are.
  *
@@ -299,20 +296,16 @@ export function dressRoom(building, room, within, { rules, taken = [], frame: bo
     style = { ...building.style.things, ...room.told.style },
     lid = ceilingOf(room),
     lidAt = (x, z) => (room.lid ? room.lid.at(x, z) - room.y : lid),
-    above = building.rooms.filter(each => each.under === room),
-    covered = room.isOpenAbove
-      ? []
-      : floorOf(room, within, [...room.wells.flatMap(({ pieces }) => pieces), ...above.flatMap(({ parts }) => parts)]),
+    covered = ceilingParts(building, room, within),
     stretches = stretchesOf(building, room),
     hasStair = building.stairs.some(({ room: below, above }) => below === room.id || above === room.id),
     { name: floorName } = building.storeys[room.storey],
     chance = mulberry32(seed * 7919 + 17),
-    lamps = room.lamps ? lampPlaces(room, covered) : [],
     full = [
       ...taken,
       ...room.taken.map(points => ({ ...boxRound(points, room.y, room.y + room.height), isPassed: true })), // by what climbs with the stair
       ...columnsOf(room).map(({ points }) => boxRound(points, room.y, room.y + room.height)),
-      ...lamps.map(({ x, z }) => ({ ...boxRound([[x - LAMP, z - LAMP], [x + LAMP, z + LAMP]], room.y + lid - 0.4, room.y + lid + 1), isPassed: true })), // prettier-ignore
+      ...lampSpace(room, covered, room.y + lid),
     ],
     ways = stretches.flatMap(
       ({ holes, frame, offset }) =>
@@ -322,6 +315,26 @@ export function dressRoom(building, room, within, { rules, taken = [], frame: bo
     ),
     aisles = [], // and what is kept free before the things along the walls
     placed = [];
+
+  // The stage can lie under a gallery or in the full height of the hall.
+  // Look up the higher ceilings only if the fixing misses the first one.
+  let higher;
+  function supportAt(x, z) {
+    const here = part => insidePolygon(part, x, z);
+    if (covered.some(here)) return lidAt(x, z);
+    if (!higher) {
+      higher = [];
+      for (const upper of building.rooms) {
+        if (upper.cell !== room.cell || !upper.over) continue;
+        const parts = ceilingParts(building, upper),
+          height = upper.y + ceilingOf(upper);
+        full.push(...lampSpace(upper, parts, height));
+        higher.push({ parts, height, lid: upper.lid });
+      }
+    }
+    const over = higher.find(({ parts }) => parts.some(here));
+    if (over) return (over.lid?.at(x, z) ?? over.height) - room.y;
+  }
 
   for (const [index, rule] of rules.entries()) {
     const {
@@ -363,7 +376,7 @@ export function dressRoom(building, room, within, { rules, taken = [], frame: bo
               : [y, y + Math.max(high, 0.02)],
         // (what stands along a wall takes the wall behind it too: nothing hangs there that one could not see)
         area = boxRound(lies && at === 'wall' ? [...corners, ...[-wide / 2, wide / 2].map(u => [x + u * cos - (back + OFF_WALL) * sin, z - u * sin - (back + OFF_WALL) * cos])] : corners, room.y + low + 0.001, room.y + top - 0.001); // prettier-ignore
-      if ((top > lidAt(x, z) + 0.01 && !tests.climbs) || low < -0.01) return false;
+      if ((top > (tests.ceiling ?? lidAt(x, z)) + 0.01 && !tests.climbs) || low < -0.01) return false;
       if (tests.isInside && !corners.every(([px, pz]) => within.some(part => insidePolygon(part, px, pz)))) return false;
       const before =
           lies && at !== 'door' && boxRound(CORNERS.map(([side, ahead]) => [side * (wide / 2 + SHOULDERS), ahead * (deep - back + PAST)]).map(([u, v]) => [x + u * cos + v * sin, z - u * sin + v * cos]), room.y + 0.1, room.y + 1.8), // prettier-ignore
@@ -490,8 +503,12 @@ export function dressRoom(building, room, within, { rules, taken = [], frame: bo
         v = side * (box.deep / 2 - beside);
       if (box.deep < beside * 1.4) continue;
       for (const shift of SHIFTS) {
-        const [cos, sin] = [Math.cos(box.yaw), Math.sin(box.yaw)];
-        if (put(box.x + shift * cos + v * sin, box.z - shift * sin + v * cos, box.yaw + (side < 0 ? Math.PI : 0), lidAt(box.x, box.z), {}, { hangs: true })) break; // prettier-ignore
+        const [cos, sin] = [Math.cos(box.yaw), Math.sin(box.yaw)],
+          x = box.x + shift * cos + v * sin,
+          z = box.z - shift * sin + v * cos,
+          ceiling = supportAt(x, z);
+        if (ceiling !== undefined && put(x, z, box.yaw + (side < 0 ? Math.PI : 0), ceiling, {}, { hangs: true, ceiling, isInside: true }))
+          break;
       }
     } else if (covered.length) {
       const { x0, x1, z0, z1 } = boxRound(covered.flat(), 0, 0),
