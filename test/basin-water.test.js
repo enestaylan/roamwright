@@ -5,7 +5,19 @@ import { Color, ShaderLib } from 'three';
 import { CityFaces, COPING, SURFACE } from '../geometry/builder/city-surface.js';
 import { beamsAlong, buildBeam } from '../geometry/ground/area-edges.js';
 import { basinArea, roundOutline } from '../geometry/ground/basin.js';
+import { layGround } from '../geometry/ground/laid-ground.js';
 import { createBasinWater, createBasinWaterMaterial } from '../rendering/water/basin-water.js';
+
+test('a garden bank beside a pool leaves the coping at the same height above water all round', () => {
+  const pool = basinArea({ points: roundOutline(0, 0, 4), y: 2, rise: 0.4 }),
+    ground = layGround({
+      heightAt: () => 2,
+      rect: { x0: -8, z0: -8, x1: 8, z1: 8 },
+      areas: [{ points: roundOutline(4, 0, 2), y: 2.35, surface: 'grass', colour: 0x536340 }, pool.area],
+    });
+  assert.equal(ground.heightAt(4.1, 0), 2.35);
+  for (const x of [-3.8, 3.8]) assert.ok(Math.abs(ground.heightAt(x, 0) - 2.4) < 1e-5);
+});
 
 test('a sheltered pool dims the reflected sky alone and shares its shader with other sheltered pools', () => {
   const compile = material => {
@@ -55,12 +67,12 @@ test('each curved coping stone has one joint down each mitre and the water and j
       jets: [{ x: 0, z: 0 }],
     }),
     { edge } = area,
-    beams = beamsAlong({ line: area.points, closed: true, width: edge.width, beyond: () => area, levels: () => [area.y, edge.rise] }),
+    beams = beamsAlong({ line: area.points, closed: true, width: edge.width, beyond: () => area, levels: () => [area.y, edge.y] }),
     faces = new CityFaces().use(SURFACE[edge.surface], [0.2, 0.2, 0.2], edge.wear, edge.seed);
   assert.equal(beams.length, points.length);
   assert.equal(edge.nose, 0.009);
   assert.equal(edge.seed, COPING);
-  assert.ok(water.y < edge.rise && water.y > 0);
+  assert.ok(water.y < edge.y && water.y > 0);
   assert.equal(jets[0].y, water.y);
   for (const beam of beams) buildBeam(faces, beam, edge.nose);
   const { along } = faces.parts();

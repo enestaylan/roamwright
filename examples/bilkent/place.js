@@ -75,13 +75,13 @@ export const views = [
 
 /**
  * Places kept free for who stands there, by name: `x` and `z`, and the way they face, radians from south towards east. `statue-man` is on the flat of
- * the square to the right of the statue for whoever faces it, a step and a half from the stairs of its plinth, and looks at who comes in; nobody walks nearer
+ * the square to the right of the statue for whoever faces it, a step and a half from the edging of its lawn, and looks at who comes in; nobody walks nearer
  * to him than `free` metres.
  */
 export const spots = {
   'man-economics': { x: 10.3, z: 119.3, yaw: -1.34, free: 2.1 }, // on the level paving beside the foot of the main stair of A and H
   'man-rectorate': { x: 90.5, z: -229, yaw: 1, free: 2.1 }, // on the paving six metres before the revolving doors of EA, aside of the way to them
-  'statue-man': { place: 'statue-man', x: -33.4, z: 25, yaw: 2.5, free: 2.1 },
+  'statue-man': { place: 'statue-man', x: -33.4, z: 24.65, yaw: 2.5, free: 2.1 },
 };
 
 // what is told of a house that is not walked into
