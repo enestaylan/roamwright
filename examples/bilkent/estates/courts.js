@@ -1,5 +1,5 @@
 /**
- * The courts of the sports club and of Bilkent Park: eight for tennis on violet blue in green, group by group behind one fence, and two for basketball in the wood, pale turquoise in a border of
+ * The courts of the sports club and of Bilkent Park: nine for tennis on violet blue in green, group by group behind one fence, and two for basketball in the wood, pale turquoise in a border of
  * ochre. Their floors are the map's outlines (`PITCHES`) and the estate's plan.
  * @module
  */
