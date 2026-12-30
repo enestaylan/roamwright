@@ -5,6 +5,9 @@ import center from '../examples/bilkent/buildings/center.js';
 import { kiosk } from '../examples/bilkent/ankuva/dining.js';
 import market, { around } from '../examples/bilkent/buildings/meteksan.js';
 import { HOUSES_WITH_PEOPLE, INDOORS_HERE } from '../examples/bilkent/life/indoors.js';
+import { CAMPUS_DRESS } from '../examples/bilkent/life/people.js';
+import { createCrowdDresser } from '../geometry/people/crowd-dresser.js';
+import { todaysCrowd } from '../geometry/people/crowd-today.js';
 import { solidsAround } from '../geometry/premises/around-house.js';
 import { rectangleCorners, rectanglesOverlap } from '../math/plane/rectangles.js';
 import { readBuilding } from '../geometry/premises/building-plan.js';
@@ -144,14 +147,18 @@ test('Rollhouse plays the two open decks with the spectator behind the step', ()
     room = readBuilding(plan).rooms.find(r => r.name === 'bowling'),
     pairs = room.told.things.filter(t => t.thing === 'bowlingPair' && t.right?.length === 0),
     { deck, deep, axis } = bowlingSize(),
-    players = houseGames(plan, games, 12);
+    players = houseGames(plan, games, 12),
+    { looks, byRole } = todaysCrowd(CAMPUS_DRESS),
+    wardrobe = createCrowdDresser({ looks, byRole }).dress({ kind: 'city' });
   assert.equal(players.length, 2);
   assert.deepEqual(
     pairs.map(p => p.first + 1),
     [6, 16],
   );
   for (const [i, game] of players.entries()) {
-    const [[x, z]] = pairs[i].places;
+    const [[x, z]] = pairs[i].places,
+      kit = wardrobe.lookOf(game.figures[0], i, (index, salt, list) => list[index % list.length]);
+    assert.ok(byRole.sport.includes(looks[kit][0]));
     assert.ok(game.visibleFrom({}, plan, () => true));
     assert.ok(!game.visibleFrom({}, plan, () => false));
     assert.ok(!game.visibleFrom({ x: -10, y: 1, z: -10 }, null));
