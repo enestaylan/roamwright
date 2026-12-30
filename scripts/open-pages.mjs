@@ -158,7 +158,9 @@ let browser, server;
 try {
   await stagePages(root, site);
   server = await serve(site);
-  browser = await chromium.launch({ args: ['--use-angle=metal', '--enable-gpu', '--ignore-gpu-blocklist', '--mute-audio'] });
+  browser = await chromium.launch({
+    args: ['--use-angle=metal', '--enable-gpu', '--ignore-gpu-blocklist', '--mute-audio', '--disable-audio-output'],
+  });
   const open = async (world, whileWalked = walk => walk()) => {
     const { faults, took, held, walked } = await openWorld(
       browser,

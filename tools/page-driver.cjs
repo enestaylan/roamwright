@@ -99,7 +99,7 @@ function createPageDriver({
     BASE = process.env[env + '_BASE'] || base,
     OUT = process.env[env + '_OUT'] || out,
     GPU = {
-      args: ['--use-angle=metal', '--use-gl=angle', '--enable-gpu', '--ignore-gpu-blocklist', '--mute-audio'],
+      args: ['--use-angle=metal', '--use-gl=angle', '--enable-gpu', '--ignore-gpu-blocklist', '--mute-audio', '--disable-audio-output'],
       ignoreDefaultArgs: ['--enable-unsafe-swiftshader'],
     }; // the hardware card through Metal, muted
 

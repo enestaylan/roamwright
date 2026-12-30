@@ -99,7 +99,7 @@ const site = spawn('python3', ['-u', 'scripts/serve.py', '0'], {
   [line] = await once(createInterface({ input: site.stdout }), 'line'),
   browser = await chromium.launch({
     channel: 'chrome',
-    args: ['--mute-audio', '--use-angle=metal', '--enable-gpu', '--ignore-gpu-blocklist'],
+    args: ['--mute-audio', '--disable-audio-output', '--use-angle=metal', '--enable-gpu', '--ignore-gpu-blocklist'],
   }),
   faults = [];
 try {
@@ -129,16 +129,20 @@ try {
     window.world.views?.leave();
   });
   await page.addStyleTag({ content: 'body * { visibility: hidden !important } canvas { visibility: visible !important }' }); // the world alone
+  const usual = await page.evaluate(() => window.world.camera.fov);
   for (const view of seen) {
-    await page.evaluate(({ eye, look, hour, fov }) => {
-      const { camera, ground, sky } = window.world,
-        at = ([x, up, z]) => [x, ground(x, z) + up, z];
-      if (hour !== undefined) sky.setHour(hour);
-      if (fov) Object.assign(camera, { fov });
-      camera.updateProjectionMatrix();
-      camera.position.set(...at(eye));
-      camera.lookAt(...at(look));
-    }, view);
+    await page.evaluate(
+      ({ eye, look, hour, fov, usual }) => {
+        const { camera, ground, sky } = window.world,
+          at = ([x, up, z]) => [x, ground(x, z) + up, z];
+        if (hour !== undefined) sky.setHour(hour);
+        Object.assign(camera, { fov: fov ?? usual }); // a view's own zoom is its own
+        camera.updateProjectionMatrix();
+        camera.position.set(...at(eye));
+        camera.lookAt(...at(look));
+      },
+      { ...view, usual },
+    );
     const held = await page.evaluate(heldWalkers, { seconds: SETTLES }); // meanwhile the light and the far forms come
     if (held.length) faults.push(`${view.name}: ${held.length} walk on the spot, as at ${held[0]}`);
     stills.push({ says: `${view.kind}: ${view.name}`, data: (await page.screenshot({ type: 'jpeg', quality: 82 })).toString('base64') });
