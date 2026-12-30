@@ -38,10 +38,13 @@ export const cityHouseJobs = () => ({
 
 /**
  * @param {ReturnType<typeof import('../../runtime/workers/pool.js').createPool>} pool Workers that do {@link cityHouseJobs}.
- * @returns {(spec: object, level: number) => Promise<object>} The `makeHouse` of `createCityQuarterView`: what a worker cannot do the page does.
+ * @returns {(spec: object, level: number) => Promise<object>} The `makeHouse` of `createCityQuarterView`: what a worker cannot do the page does. By its `things`
+ *   ({@link orderStreetThings}) the view has the things of the streets made too, near by only.
  */
-export const orderCityHouses = pool => (spec, level) =>
-  pool.run(HOUSE, { spec, level }, [], null, COST).catch(() => buildHouse(spec, { level }));
+export const orderCityHouses = pool =>
+  Object.assign((spec, level) => pool.run(HOUSE, { spec, level }, [], null, COST).catch(() => buildHouse(spec, { level })), {
+    things: orderStreetThings(pool),
+  });
 
 /**
  * @param {ReturnType<typeof import('../../runtime/workers/pool.js').createPool>} pool Workers that do {@link cityHouseJobs}.
