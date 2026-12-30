@@ -33,7 +33,7 @@ export const FACADE = {
     recipe: { vent: { part: ventHood } },
   },
   wayBoard: {
-    takesRoom: ({ wide = 1.8, high = 2.6 }) => ({ wide: wide + 0.1, deep: 0.14, high }),
+    takesRoom: ({ wide = 1.8, high = 2.6, posts = 2, deep = 0 }) => ({ wide: wide + 0.1, deep: posts ? Math.max(0.14, deep) : 0.14, high }),
     title: 'Board that shows the way',
     recipe: { board: { part: wayBoard } },
   },
