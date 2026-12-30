@@ -36,6 +36,16 @@ export const GROWTH = {
     usual: { high: 1.1, narrows: 0.85, roots: 5, top: 'snapped' },
     recipe: { trunk: { part: bole }, footing: ROOTS },
   },
+  // A young tree in a paved court, its roots beneath the paving and its fine winter crown well above the tables.
+  courtTree: {
+    title: 'Young tree in a court',
+    barsBy: 'trunk.body',
+    usual: { high: 6.5, boughs: 22, bark: 0x716454 },
+    recipe: {
+      trunk: { part: bole, thick: 0.1, clear: 0.32, bends: 0.08, lean: 0.015, reach: 0.62, sunk: 0, top: 'whole' },
+      limbs: { ...LIMBS, forks: 5, rise: 0.75 },
+    },
+  },
   deadTree: {
     title: 'Dead tree',
     usual: { high: 7, thick: 0.42, boughs: 7, roots: 5, top: 'whole' },
