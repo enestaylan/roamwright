@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { createFootRoutes, footNet } from '../motion/towns/foot-net.js';
+import { tableWithChairs } from '../geometry/rooms/cafe-tables.js';
+import { terraceGuests } from '../motion/towns/terrace-guests.js';
+import { createFootRoutes, footNet, joinWays, ledToStreets } from '../motion/towns/foot-net.js';
 import { lessonHours, shareAt } from '../motion/towns/place-hours.js';
 import { mulberry32 } from '../math/numbers/random.js';
 import { PLACE_PEOPLE, createPlacePeople } from '../motion/towns/place-people.js';
@@ -34,6 +36,18 @@ test('the shortest way is found through a net, there and back', () => {
   assert.ok(Math.abs(long(route(from, to)) - 66) < 1e-6);
   assert.ok(Math.abs(long(route(to, from)) - 66) < 1e-6);
   assert.deepEqual(route(from, { ...from, share: 0.5 }).length, 1);
+});
+
+test('a path that ends at the kerb leads on to the middle of its street, a door beside it stays where it is', () => {
+  const street = { line: [[0, 0], [10, 0], [40, 0]], width: 6 }, // prettier-ignore
+    paths = [{ line: [[10.3, 20], [10.3, 3.4]] }, { line: [[30, 4.2], [31, 3.1]] }, { line: [[60, 9], [60, 30]] }], // prettier-ignore
+    led = ledToStreets(paths, [street]),
+    net = footNet(joinWays([...led, street]));
+  assert.deepEqual(led[0].line.at(-1), [10, 0], "the street's own point, where it has one there");
+  assert.deepEqual(led[1].line, [[30, 4.2], [31, 3.1], [31, 0]]); // prettier-ignore
+  assert.deepEqual(led[2], paths[2]);
+  const alone = net.links.filter(({ ends }) => ends.every(end => net.nodes[end].links.length === 1));
+  assert.equal(alone.length, 1, 'only the one that is by no street');
 });
 
 test('a day of lessons is full between two of them', () => {
@@ -231,4 +245,91 @@ test('a crowd whose people are named has families with a child, and never a chil
     kinOf = Map.groupBy(figures, ({ kin }) => kin);
   assert.deepEqual([...named].sort(), ['aunt', 'boy', 'girl', 'parent', 'uncle']);
   for (const [first] of kinOf.values()) assert.ok(!['boy', 'girl'].includes(first.look));
+});
+
+test('terrace seats use the actual chairs and follow their doors, paths and benches onto the map', () => {
+  const group = tableWithChairs([1, 2], { chairs: 3, turn: 0.35, bears: [{ thing: 'paperCup', y: 0.75 }] }),
+    { ways, doors, stays, blocks } = terraceGuests({
+      tables: [group],
+      benches: [[9, 2, 0]],
+      ways: [
+        {
+          width: 3,
+          line: [
+            [0, 0],
+            [10, 0],
+          ],
+        },
+      ],
+      doors: [
+        { at: [0, 1], yaw: 0 },
+        { at: [10, 1], busy: 2 },
+      ],
+      y: 4,
+      onMap: (x, z) => [10 + z, 20 - x],
+      turn: Math.PI / 2,
+      table: { back: 0, high: 0.8, stay: { hours: 0.5 } },
+      bench: { offsets: [-1, 0, 1], back: 0, radius: 1.3 },
+    });
+  assert.deepEqual(ways, [
+    {
+      width: 3,
+      line: [
+        [10, 20],
+        [10, 10],
+      ],
+    },
+  ]);
+  assert.deepEqual(doors, [
+    { x: 11, z: 20, yaw: Math.PI / 2 },
+    { x: 11, z: 10, busy: 2 },
+  ]);
+  assert.deepEqual(blocks, [
+    { x: 12, z: 19, r: 0.9 },
+    { x: 12, z: 11, r: 1.3 },
+  ]);
+  assert.deepEqual(
+    stays.map(stay => stay.by),
+    [[[10, 20]], [[10, 10]]],
+  );
+  assert.equal(stays[0].hours, 0.5);
+  assert.deepEqual(
+    stays[0].spots,
+    group[1].places.map(([x, z, yaw]) => ({ x: 10 + z, z: 20 - x, yaw: yaw + Math.PI / 2, y: 4, table: 0.8, aside: 0.45 })),
+  );
+  assert.deepEqual(
+    stays[1].spots.map(spot => spot.z),
+    [12, 11, 10],
+  );
+  const box = { box: { wide: 2.1, deep: 0.8 }, places: [[3, 5, Math.PI / 2]] };
+  assert.deepEqual(
+    terraceGuests({ boxes: [box] }).blocks.map(({ x, z, r }) => [x, z, r].map(value => +value.toFixed(2))),
+    [[3, 5.7, 0.85], [3, 5, 0.85], [3, 4.3, 0.85]], // prettier-ignore
+  );
+  assert.deepEqual(terraceGuests({ benches: [[2, 4, 0]] }).stays, [onBench({ x: 2, z: 4, yaw: 0 })]);
+});
+
+test('who is out with a dog goes alone and never sits down, and two who are told of have their bench to themselves', () => {
+  const place = {
+      ways: [{ line: [[0, 0], [30, 0], [30, 30], [0, 30], [0, 0]] }], // prettier-ignore
+      doors: [{ x: 0, z: 0, yaw: 0 }, { x: 30, z: 30, yaw: 0 }], // prettier-ignore
+      heightAt: () => 0,
+    },
+    walkers = createPlacePeople({ ...place, count: 12, stays: [onBench({ x: 15, z: -2, yaw: 0 })], dogs: ['dog walker'], day: { out: 1, stay: 0.9 } }), // prettier-ignore
+    [owner] = walkers.owners,
+    couple = createPlacePeople({
+      ...{ ...place, doors: [place.doors[0]], roundTrips: true },
+      stays: [onBench({ x: 15, z: 28, yaw: 0, y: 0, minutes: [0.2, 0.3], looks: ['uncle', 'aunt'] })],
+    }),
+    roles = new Set();
+  assert.equal(walkers.owners.length, 1);
+  assert.equal(walkers.figures[owner].look, 'dog walker');
+  assert.deepEqual(couple.owners, []);
+  assert.deepEqual(couple.figures.map(({ look }) => look), ['uncle', 'aunt']); // prettier-ignore
+  for (let t = 0; t < 300; t += 1 / 15) {
+    walkers.update(1 / 15);
+    couple.update(1 / 15);
+    roles.add(walkers.figures[owner].role);
+  }
+  assert.ok(!roles.has('sit'), [...roles].join());
 });

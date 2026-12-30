@@ -7,6 +7,7 @@
 import * as faculties from './buildings/a-h-ma.js';
 import * as ab from './buildings/ab.js';
 import * as b from './buildings/b.js';
+import * as center from './buildings/center.js';
 import * as coffeeHouse from './buildings/coffee-house.js';
 import * as eb from './buildings/eb.js';
 import * as ee from './buildings/ee.js';
@@ -40,6 +41,7 @@ export const BUILDINGS = {
   'a-h-ma': faculties,
   ab,
   b,
+  center,
   'coffee-house': coffeeHouse,
   eb,
   ee,
@@ -68,9 +70,6 @@ export const BUILDINGS = {
   t,
   v,
 };
-
-/** Files of houses that have only their own page yet (`building.html?name=`): on the campus their closed body stands until the land is laid for them. */
-export const ON_THEIR_PAGE = ['center'];
 
 /** The plan of every one of them, each with what stands round it: for the ground (`campusGround`) and for `standWorldPremises`. */
 export const plans = Object.values(BUILDINGS).flatMap(file =>

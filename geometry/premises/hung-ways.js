@@ -117,7 +117,7 @@ export function hangDoor(door, { at, y: base, turn }) {
         across: glazed.across ?? columns,
         up,
         color: frame,
-        ...kept(glazed, ['bar', 'coat', 'blind', 'board', 'of']),
+        ...kept(glazed, ['bar', 'coat', 'tints', 'blind', 'board', 'of']),
       },
       doors: door.ways.map(({ column, over }) => ({
         column: side > 0 ? column : columns - over - column,

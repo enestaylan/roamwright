@@ -17,6 +17,8 @@
  * @module
  */
 
+import { mulberry32 } from '../../math/numbers/random.js';
+
 const WALL = 0.15; // metres: how thick an inner wall is
 
 /** What a walk is dressed with unless it is told, metres. */
@@ -30,7 +32,8 @@ export const ARCADE = Object.freeze({
   lit: Object.freeze([0xffb07a, 0xff9a94, 0xffd08a, 0xffa58a]),
   seats: 16, // from one bench with its plants to the next; 0 for none
   bins: 40,
-  panels: true, // over the fronts, up to the ceiling
+  panels: Object.freeze({ thing: 'patchPanels' }), // what covers the wall over the fronts, up to the ceiling, with any of its words; null for none
+  tiles: null, // panes of coloured light here and there in the grid: `{ colours, share, size, power }`, `share` how many of its fields, 0 to 1
   mats: true, // inside each of its doors a mat, with a plant to either side
 });
 
@@ -131,10 +134,21 @@ export function shopRow({ from, to, line, deep, side, along = 'x', shops, walk, 
         ...shop.front,
       });
     if (dress && own.panels && height - own.ceiling - tall > 0.5)
-      fronts.push({ thing: 'patchPanels', wide, high: height - own.ceiling - tall, y: tall, places: [place] });
+      fronts.push({ ...own.panels, wide, high: height - own.ceiling - tall, y: tall, places: [place] });
     return { ...roomOf({ ...shop, name }, walk, height, own), towards: towards[side] };
   });
   return { row: parts.length === 1 ? parts[0] : { cut: along, at: cuts, parts }, fronts, shops: laid };
+}
+
+// Which fields of a ceiling are lit in which colour, the same ones each time: strewn, no two of them in a row by rule.
+function litTiles({ colours, share = 0.12, size = 0.58, power = 0.5 }, { long, breadth }) {
+  const chance = mulberry32(Math.round(long * 97 + breadth * 13)),
+    [across, down] = [Math.floor(long / size), Math.floor(breadth / size)],
+    rows = colours.map(colour => ({ colour, size, power, spots: [] }));
+  for (let i = 0; i < across; i++)
+    for (let j = 0; j < down; j++)
+      if (chance() < share) rows[Math.floor(chance() * rows.length)].spots.push([(i + 0.5 - across / 2) * size, (j + 0.5 - down / 2) * size]); // prettier-ignore
+  return rows.filter(({ spots }) => spots.length);
 }
 
 // What a walk is dressed with by the rule: the open ceiling and its boxes of light, benches with plants, bins, and a mat inside each door.
@@ -151,6 +165,11 @@ function dressingOf({ isX, from, to, low, high, height, own, doors = [] }) {
       ...{ thing: 'gridCeiling', y: under, cell: own.grid, places: [put((from + to) / 2, middle)] },
       ...(isX ? { wide: long - 0.4, deep: breadth - 0.1 } : { wide: breadth - 0.1, deep: long - 0.4 }),
     });
+  if (own.tiles)
+    dressed.push(...litTiles(own.tiles, { long: long - 0.4, breadth: breadth - 0.4 }).map(({ colour, spots, size, power }) => ({
+      ...{ thing: 'glowBox', y: under + 0.005, wide: size, deep: size, high: 0.05, band: 0.012, drop: 0, lit: colour, power },
+      places: spots.map(([u, v]) => put((from + to) / 2 + u, middle + v)),
+    }))); // prettier-ignore
   if (own.lights)
     spread(own.lights).forEach((u, i) =>
       dressed.push({

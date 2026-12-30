@@ -1,10 +1,10 @@
 /** `createWorld`: a world from its data alone, each part off, by option and replaced, and what it says to a wrong option. */
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import test, { beforeEach } from 'node:test';
+import test, { afterEach, beforeEach } from 'node:test';
 import * as THREE from 'three';
 import { createWorldLand } from '../rendering/world/world-land.js';
-import { createWorld } from '../rendering/world/world.js';
+import { createWorld as makeWorld } from '../rendering/world/world.js';
 import { openTitle } from '../rendering/pages/open-title.js';
 import { PAGE_PARTS, WORLD_PARTS } from '../rendering/world/world-parts.js';
 import { createKindList, defineKind } from '../runtime/kinds/kinds.js';
@@ -36,6 +36,22 @@ const small = { ...street, title: false, land: { size: 160 }, houses: 2, people:
 const run = count => {
   for (let i = 0; i < count; i++) frames.splice(0).forEach(work => work(100 + 16 * i));
 };
+
+// A world goes on looking for what to send to the card until it is closed: one that a test leaves open would keep this file from ending.
+const open = new Set();
+async function createWorld(given) {
+  const world = await makeWorld(given),
+    { dispose } = world;
+  open.add(world);
+  world.dispose = () => {
+    open.delete(world);
+    dispose();
+  };
+  return world;
+}
+afterEach(() => {
+  for (const world of open) world.dispose();
+});
 
 beforeEach(() => {
   const page = fakePage();

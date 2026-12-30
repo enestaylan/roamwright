@@ -230,7 +230,7 @@ export const glowBox = definePart(
   },
 );
 
-/** A board that hangs over a way and is read from both sides. It hangs from its joint. Joints: `faces`, the foot of the words on each side; `lines`, one under another on the front, then on the back. */
+/** A board that hangs over a way and is read from both sides. It hangs from its joint. Joints: `faces`, the foot of the words on each side; `lines`, one under another on the front, then on the back; `ends`, for a number on each side of the end panel. */
 export const hungBoard = definePart(
   'hungBoard',
   {
@@ -239,26 +239,32 @@ export const hungBoard = definePart(
     thick: [0.05, 0.005, 0.4, 'm'],
     drop: [0.8, 0, 8, 'm'], // the length of its wires
     rows: [1, 1, 8],
+    end: [0, 0, 0.8], // share of the board reserved for a number at its left end, seen from the front
     head: [0, 0, 1], // the share of its height that is of its second colour, from the top
     color: [0x2b5d46],
     band: [0xb3262b],
     of: ['iron'],
   },
   (into, own) => {
-    const { wide, high, thick, drop, rows, head, color, band, of } = own,
+    const { wide, high, thick, drop, rows, head, end, color, band, of } = own,
+      panel = wide * end,
       low = -drop - high,
       each = (high * (1 - head)) / rows;
     within(into, of, own, builder => {
       const { casing, plate } = metalBench(builder, own, color);
-      casing([-wide / 2, low, -thick / 2], [wide / 2, low + high * (1 - head), thick / 2]);
+      casing([panel - wide / 2, low, -thick / 2], [wide / 2, low + high * (1 - head), thick / 2]);
       if (drop) for (const s of [-1, 1]) plate([s * wide * 0.42, -drop, 0], [s * wide * 0.42, 0, 0], 0.006, 0.006, { ease: 0, tone: 0.6 });
     });
-    if (head)
-      within(into, of, own, builder =>
-        metalBench(builder, own, band).casing([-wide / 2, low + high * (1 - head), -thick / 2], [wide / 2, low + high, thick / 2]),
-      );
-    const on = (turn, y, room) => standAt(own, [0, y, (Math.cos(turn) * thick) / 2], wide * 0.88, undefined, { turn, high: room });
+    if (head || end)
+      within(into, of, own, builder => {
+        const { casing } = metalBench(builder, own, band);
+        if (head) casing([panel - wide / 2, low + high * (1 - head), -thick / 2], [wide / 2, low + high, thick / 2]);
+        if (end) casing([-wide / 2, low, -thick / 2], [panel - wide / 2, low + high, thick / 2]);
+      });
+    const on = (turn, y, room, x = panel / 2, span = wide - panel) =>
+      standAt(own, [x, y, (Math.cos(turn) * thick) / 2], span * 0.88, undefined, { turn, high: room });
     return {
+      ends: end ? [0, Math.PI].map(turn => on(turn, low + high * 0.22, high * 0.56, (panel - wide) / 2, panel)) : [],
       faces: [0, Math.PI].map(turn => on(turn, low + high * 0.28, high * 0.5)),
       heads: head ? [0, Math.PI].map(turn => on(turn, low + high * (1 - head * 0.76), high * head * 0.52)) : [],
       lines: [0, Math.PI].flatMap(turn =>

@@ -3,6 +3,7 @@
  * @module
  */
 import { TEACHERS } from 'roamwright/geometry/people/looks-staff.js';
+import { CENTER, CENTER_STAFF } from './center.js';
 import { rows as coffeeHouseRows, staff as coffeeHouseStaff } from '../coffee-house/people.js';
 import { SOUTH_INDOORS, USUALLY } from './indoors-south.js';
 
@@ -256,6 +257,9 @@ const all = (name, { teachers = 0, sellers = {}, ...house }) => {
 export const HOUSES_WITH_PEOPLE = [
   { name: 'library-a', most: 80, middle: [-20, 1], reach: 41, rows: INDOORS_HERE['library-a'] },
   { name: 'library-b', most: 68, middle: [21, -5], reach: 36, rows: INDOORS_HERE['library-b'] },
+  // the shopping centre in two: the walks with their shops and restaurants, and the market, which has gates and ways of its own
+  { name: 'center', most: 210, middle: [120, 88], reach: 105, rows: CENTER[1], staff: CENTER_STAFF },
+  { name: 'market', file: 'center', most: 60, middle: [66, 36], reach: 52, rows: CENTER[0] },
   { name: 'coffee-house', most: 34, middle: [1.5, 0], reach: 12, rows: coffeeHouseRows, staff: coffeeHouseStaff },
   {
     name: 'food-court',

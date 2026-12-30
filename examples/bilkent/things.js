@@ -2,6 +2,7 @@
  * What stands and lies in the square and along the walks: benches and bins, lamps, planters with their flagpoles, notices, leaves and stains.
  * @module
  */
+import { OPEN_SKY } from 'roamwright/geometry/builder/city-surface.js';
 import { ironCover, slotDrain } from 'roamwright/geometry/ground/drains.js';
 import { roundOutline } from 'roamwright/geometry/ground/basin.js';
 import { offBrink } from 'roamwright/geometry/ground/off-brink.js';
@@ -18,6 +19,7 @@ import { BOOMS } from './roads.js';
 import { STAIR_DOORS } from './staff-quarter.js';
 import { BOWL, PANELS, STATUE } from './square.js';
 import { tendLibraryBed } from './center/library-bed.js';
+import { centerGrounds } from './center/grounds.js';
 import { avenueLamps, gateWarning, junctionPosts } from './center/roadside.js';
 import { buildStops } from './stops.js';
 
@@ -126,7 +128,7 @@ export const ROUNDED = [
  * @returns {{ lamps: object[], junctions: object[], solids: object[] }} `lamps` as `lightStreets` takes them, `solids` as `addHouses` does.
  */
 export function buildThings(faces, groundAt, bareAt = groundAt) {
-  const lamps = avenueLamps(bareAt),
+  const lamps = [...avenueLamps(bareAt), ...centerGrounds.lamps.map(lamp => ({ ...lamp, view: OPEN_SKY, y: bareAt(lamp.x, lamp.z) }))],
     junctions = junctionPosts(groundAt),
     solids = buildStops(faces, groundAt);
   solids.push(...tendLibraryBed(faces, groundAt));
