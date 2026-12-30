@@ -9,8 +9,31 @@ import { readMapLine } from 'roamwright/geometry/maps/map-features.js';
 // The earth yard in nanotam-unam/02. The mesh and posts follow around/43, with the returns estimated behind the parked cars.
 const yard =
   '-283.8,128 -245.5,128.4 -243.3,130.8 -232.1,220.9 -233.9,223.7 -262.9,224.7 -264.4,238.1 -278.3,242.8 -316,241 -313,181 -289,177';
-/** The galvanised mesh between the yard and the three banks of parking. */
-export const WORKS_WIRE = { line: readMapLine(yard).slice(0, 9), high: 1.95, post: 3.1, colour: 0x999c9b };
+/** Roadside run, with the short returns kept clear of tree trunks. */
+export const WORKS_FRONT = readMapLine('-205.15,220.2 -203.87,220 -194.1,290 -195.29,290.18');
+
+/** The earth yard behind the bays and the separate roadside fence (around/43, 47 and south-middle/71).
+ * The walk and drive open towards 7. Cadde. The far ends turn into the planted strip. */
+export const WORKS_WIRE = {
+  high: 1.95,
+  post: 3.1,
+  colour: 0x999c9b,
+  runs: [
+    { line: readMapLine(yard).slice(0, 9) },
+    {
+      line: WORKS_FRONT,
+      gates: [
+        { at: 33.68, width: 1.95, open: 1.64 },
+        { at: 37.12, width: 3.86, open: 1.56, pair: true },
+      ],
+      high: 2.19,
+      roundPosts: true,
+      braced: true,
+      half: 0.056,
+      colour: 0xe6ebee,
+    },
+  ],
+};
 
 // Darker spoil along the cut and wheels in the earth. The scar across the yard runs up to the fence in nanotam-unam/02.
 const tracks = [
@@ -28,16 +51,16 @@ export const WORKS_ENTRIES = [
   {
     points: readMapLine('-201.6,252.35 -198.1,251.92 -197.83,253.95 -201.4,254.48'),
     surface: 'setts',
-    seed: 4,
+    seed: 3,
     wear: 0.45,
-    colour: 0xd0cfca,
+    colour: 0xf2f2e1,
     edge: { width: 0.12, colour: 0xb1afa6 },
   },
   {
-    points: readMapLine('-201.25,256.15 -197.45,256.42 -196.72,262.28 -200.25,261.24'),
+    points: readMapLine('-201.25,255.25 -197.51,255.48 -197.04,259.66 -200.25,259.48'),
     surface: 'asphalt',
     wear: 0.8,
-    colour: 0xc9bfac,
+    colour: 0xe1d6bf,
   },
 ];
 
@@ -51,7 +74,7 @@ const STRAW = { grass: 0x8f8455, straw: 0xb39d70, earth: 0xb09c78, stones: 0xcfc
 export const DRY_GROUND = [
   {
     line: '-202,245 -199.47,244.8 -196.65,264.6 -199.5,265.1',
-    turf: { surface: 'soil', colour: 0xba9a66, wear: 0.62 },
+    turf: { surface: 'soil', colour: 0xa28753, wear: 0.62 },
     cover: { soft: 0.6, dry: 0.98, damp: 0, stony: 0.32, worn: 0.52, tones: STRAW },
   },
   {
@@ -111,6 +134,8 @@ export const DRY_GROUND = [
 
 /** Single trees on them, `x,z` each and how tall: round locusts and an ash on the crest of the slope. */
 export const DRY_TREES = {
+  // Young pines behind the roadside mesh, around/43 and 47.
+  blackPine: ['-200.98,248.6 -201.86,242.5', 0.37],
   locust: ['-109.5,266.5 -114.6,259.4', 0.62],
   ash: ['-111.8,273.4 -101.5,262 -100.8,281', 0.46],
 };
@@ -122,6 +147,7 @@ export const DRY_SHRUBS = [
   { at: '-138,287.6 -133.4,289.2 -127.9,295 -126.5,300 -125.9,303.3 -125.5,306.7 -124,316.4 -123.1,323.1', kind: 'bunchGrass', reach: 0.55, count: 6, size: [0.35, 0.8] },
   { at: '-131.8,290.2 -130.6,291.4 -128.8,293.5 -127.15,298.3 -126.3,301.3 -124.6,310.3 -123,325', kind: 'thistle', reach: 0.38, count: 4, size: [0.27, 0.52] },
   { at: '-153,309 -150,301 -155,332.2 -142.6,333.3 -149.2,340 -138.6,318.8 -137.2,302.4 -144.7,313.8', kind: 'bunchGrass', reach: 2.7, count: 8, size: [0.55, 1] },
+  { at: '-199.9,255.25 -198.82,255.16 -198.38,255.3 -199.98,251.12 -197.9,261.24 -199.45,254.89 -200.1,248.3 -199.5,250.75', kind: 'bunchGrass', reach: 0.67, count: 13, size: [0.55, 0.92] },
 ]; // prettier-ignore
 
 /** The sun-bleached asphalt of the car park on 1598. Cadde. */

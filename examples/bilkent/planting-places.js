@@ -29,7 +29,7 @@ import { MEDIAN_TREES, medianWay } from './center/median.js';
 import { coffeeGrounds } from './coffee-house/grounds.js';
 import { CLEARING } from './around/lower-bank.js';
 import { treesAround } from './country.js';
-import { DRY_GROUND, DRY_SHRUBS, DRY_TREES, WORKS_ENTRIES } from './data/dry-ground.js';
+import { DRY_GROUND, DRY_SHRUBS, DRY_TREES, WORKS_ENTRIES, WORKS_FRONT } from './data/dry-ground.js';
 import { TERRACE_PLANTS } from './data/food-terrace.js';
 import { HOUSES } from './data/houses.js';
 import { BEDS, LAWNS, PINE_BEND, WOODS } from './data/map.js';
@@ -165,7 +165,8 @@ const pineBend = readMapLine(PINE_BEND),
   terraces = canteen.decks.map(({ outline }) => insetPolygon(outline, -CROWN).map(([x, z]) => onBank(x, z))),
   // Trees set out from the noses of parked cars can reach across the verge into the gates.
   treeless = [...TREELESS.map(readMapLine), ...terraces, ...WORKS_ENTRIES.map(entry => entry.points)],
-  isTreeless = (x, z) => treeless.some(points => insidePolygon(points, x, z));
+  front = { line: WORKS_FRONT, box: pathBox(WORKS_FRONT) },
+  isTreeless = (x, z) => nearestPathPoint(front, x, z, 0.4, near) || treeless.some(points => insidePolygon(points, x, z));
 
 const onCut = (x, z) => insidePolygon(CLEARING, x, z) || insidePolygon(WEST_CUT, x, z);
 

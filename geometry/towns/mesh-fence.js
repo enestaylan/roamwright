@@ -129,14 +129,15 @@ function buildRun(faces, form, { panels, solids }) {
       if (to - from < 1e-6) continue;
       if (gate) {
         gateIn(at, way, gate);
+        if (!closed && i + 2 === round.length && to === long) upright(...at(to), way, high);
         continue;
       }
       const count = Math.max(1, Math.round((to - from) / post));
       let flatFrom = null;
       for (let n = 0; n < count; n++) {
-        const [a, b] = [n, n + 1].map(each => at(from + ((to - from) * each) / count));
-        upright(...a, way, high);
-        const ground = field(a, b, LIFT, high - 0.03, [LIFT, ...(hasMiddle ? [high / 2] : []), high - 0.03]);
+        const [start, finish] = [n, n + 1].map(each => at(from + ((to - from) * each) / count));
+        upright(...start, way, high);
+        const ground = field(start, finish, LIFT, high - 0.03, [LIFT, ...(hasMiddle ? [high / 2] : []), high - 0.03]);
         if (braced) {
           const span = (to - from) / count,
             rise = ground[1] - ground[0],
@@ -146,12 +147,12 @@ function buildRun(faces, form, { panels, solids }) {
             faces.bar([span, high * 0.65 + rise, 0], [span - reach, LIFT + rise * (1 - reach / span), 0], rail);
         }
         if (ground[0] === ground[1]) {
-          flatFrom ??= a;
-          if (n + 1 === count) bar(flatFrom, b, high, ground);
+          flatFrom ??= start;
+          if (n + 1 === count) bar(flatFrom, finish, high, ground);
         } else {
-          if (flatFrom) bar(flatFrom, a, high, [ground[0], ground[0]]);
+          if (flatFrom) bar(flatFrom, start, high, [ground[0], ground[0]]);
           flatFrom = null;
-          bar(a, b, high, ground);
+          bar(start, finish, high, ground);
         }
       }
       const isLast = !closed && i + 2 === round.length;
@@ -164,7 +165,7 @@ function buildRun(faces, form, { panels, solids }) {
     const width = (to - from) / (pair ? 2 : 1);
     if (from < 1e-6) upright(...at(from), way, high);
     if (tall + 0.08 < high - 0.03) field(at(from), at(to), tall + 0.08, high - 0.03, [tall + 0.08, high - 0.03]);
-    const reach = width - half - 0.02 - (pair ? 0.015 : half + 0.03);
+    const reach = width - half - 0.02 - (pair ? rail + 0.006 : half + 0.03);
     leaf(at(from + half + 0.02), way, open, reach, tall);
     if (pair) leaf(at(to - half - 0.02), [-way[0], -way[1]], -open, reach, tall);
   }
@@ -172,10 +173,20 @@ function buildRun(faces, form, { panels, solids }) {
   function leaf(foot, way, open, reach, tall) {
     const swung = [Math.cos(open) * way[0] - Math.sin(open) * way[1], Math.cos(open) * way[1] + Math.sin(open) * way[0]],
       end = [foot[0] + swung[0] * reach, foot[1] + swung[1] * reach];
-    const ground = field(foot, end, 0.08, tall, [0.08, tall / 2, tall]);
+    // Let the bottom rail clear the crown of the drive as it rises over the kerb.
+    const lift = Math.abs(heightAt(...end) - heightAt(...foot)) > 0.05 ? 0.13 : 0.08,
+      ground = field(foot, end, lift, tall, [lift, tall / 2, tall]);
+    if (braced) {
+      // The post stays put in the turning frame of the leaf. Put the pin on the hinge axis.
+      const back = half + 0.02;
+      for (const level of [0.17 * tall, 0.83 * tall]) {
+        faces.bar([-back * Math.cos(open), level, back * Math.sin(open)], [0, level, 0], rail * 1.35);
+        faces.drum([0, level - 0.055, 0], 0.11, [rail * 1.6, rail * 1.6]);
+      }
+    }
     for (const [i, [x, z]] of [foot, end].entries()) {
       faces.place({ x, y: ground[i], z, ax: swung[0], az: swung[1], nx: -swung[1], nz: swung[0] });
-      faces.slab([-rail, rail], [0.06, tall + rail], [-rail, rail], SIDE.all);
+      faces.slab([-rail, rail], [lift - rail, tall + rail], [-rail, rail], SIDE.all);
     }
     faces.slab([-0.1, -0.02], [1, 1.06], [-0.04, 0.04], SIDE.all); // its latch, at the end that opens
     bar(foot, end, tall, ground);
