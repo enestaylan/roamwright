@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
+import { escalators, gallery, hall } from '../examples/bilkent/ankuva/hall.js';
 import { around } from '../examples/bilkent/ankuva/outside.js';
 import { EAST, entrances, LOWER, shape, SOUTH, UPPER } from '../examples/bilkent/ankuva/shape.js';
 import { CityFaces } from '../geometry/builder/city-surface.js';
@@ -15,7 +16,7 @@ import { startRoom } from '../geometry/rooms/room-frame.js';
 import { insidePolygon } from '../math/plane/polygon.js';
 import { EYE, goTo, visit } from './visit-building.js';
 
-// Isolate the outside from the fitting of the shops. Heights are relative to the entry storey.
+// Leave out the shops around the hall. Heights are relative to the entry storey.
 const plan = {
   ...shape,
   at: [0, 0],
@@ -23,8 +24,8 @@ const plan = {
   turn: 0,
   storeys: [
     { height: 4, rooms: { name: 'cellar' } },
-    { height: LOWER, rooms: { name: 'ground', doors: Object.values(entrances) } },
-    { height: UPPER, rooms: { name: 'upper' } },
+    { height: LOWER, rooms: { ...hall, doors: Object.values(entrances) }, stairs: escalators },
+    { height: UPPER, rooms: gallery },
   ],
 };
 test('Ankuva’s sign reaches both piers and hangs clear of the walk and the beam', () => {
@@ -84,4 +85,30 @@ test('each automatic doorway has a clear route from beyond the restaurant terrac
       assert.ok(goTo(actor, to, { fly, seconds: 10 }) && goTo(actor, from, { fly, seconds: 10 }), `through ${x} flying=${fly}`);
     }
   }
+});
+
+test('the two escalators reach the bridge under the skylight, with a way between them below', () => {
+  const { building, actor } = visit(plan, around),
+    well = building.rooms.find(room => room.name === 'well'),
+    { lantern } = well;
+  assert.equal(well.under.name, 'hall');
+  assert.equal(building.stairs.length, 2);
+  assert.ok(lantern.barrel.long > 50 && lantern.top > LOWER + UPPER + 2);
+  for (const stair of building.stairs) {
+    assert.equal(stair.above, well.id);
+    assert.equal(stair.moving.lanes, 1);
+    const [{ from, to }] = stair.flights;
+    const foot = [from[0] - 2, from[1]],
+      bridge = [to[0] + 2, to[1]];
+    actor.place(...foot, 0);
+    actor.player.y = EYE;
+    assert.ok(goTo(actor, bridge, { seconds: 12 }), `up from ${foot} to ${bridge}`);
+    assert.ok(Math.abs(actor.player.y - EYE - LOWER) < 0.1, `off the bridge at ${actor.player.y}`);
+    assert.ok(goTo(actor, foot, { seconds: 12 }), `down from ${bridge} to ${foot}`);
+    assert.ok(Math.abs(actor.player.y - EYE) < 0.1);
+  }
+  actor.place(87, 35, 0);
+  actor.player.y = EYE;
+  assert.ok(goTo(actor, [101, 35], { seconds: 12 }));
+  assert.ok(Math.abs(actor.player.y - EYE) < 0.1);
 });

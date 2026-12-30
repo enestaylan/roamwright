@@ -18,6 +18,7 @@
  * @module
  */
 import { convexParts, cutBy } from '../../math/plane/polygon-cut.js';
+import { barrelSolids } from './barrel-lantern.js';
 import { FOOTING, SLAB } from './plan-rooms.js';
 import { leaningSolids } from './leaning-fronts.js';
 import { archesIn } from './plan-walls.js';
@@ -313,6 +314,7 @@ export function buildingSolids(building) {
       slopeSolids(roof, add);
       continue;
     }
+    for (const { lantern } of storey.rooms) if (lantern?.barrel) barrelSolids(lantern, add);
     const top = storey.y + storey.height,
       over = storeys[storey.index + 1],
       isPitched = roof.kind !== 'flat' && !over;
@@ -344,7 +346,7 @@ export function openTop(storey, over) {
   const cover = over ? over.rooms.flatMap(room => room.parts) : [];
   return storey.rooms
     .filter(room => !room.isSky && !room.isOpenAbove)
-    .flatMap(room => cover.reduce((list, by) => list.flatMap(part => cutBy(part, by).outside), room.parts));
+    .flatMap(room => floorOf(room, room.parts, room.lantern?.barrel ? [...cover, room.lantern.hole] : cover));
 }
 
 /**
