@@ -315,7 +315,7 @@ export const PREMISES_USES = {
         ],
       },
     },
-    { thing: 'whiteboard', against: 'back', anyway: true, along: 0.5, off: 0, up: 0.9 },
+    { thing: 'whiteboard', against: 'back', anyway: true, along: 0.5, off: 0, up: 0.9, once: true },
     // where they solder: along the wall behind them, each with a lens, its own fumes and small drawers of what goes on a board
     {
       thing: 'steelTable',

@@ -45,7 +45,7 @@ const SUNK = 0.35, // metres that a post goes into the ground
  * @param {MeshFenceForm & { line: number[][], closed?: boolean, gates?: { at: number, width?: number, high?: number, open?: number }[], heightAt?: (x: number, z: number) => number }} form Its
  *   form; `line` its middle, `[x, z]`, back to its beginning where it is `closed`; `gates` begin `at` metres along the line, `width` (1.1) wide and `high` (2.1), standing `open` by so many
  *   radians; `heightAt` what it stands on, 0 if not given.
- * @returns {{ panels: MeshPanel[], solids: { points: number[][], y0: number, y1: number }[] }} The mesh, and what one cannot walk through, for `addHouses`; a gate that stands open lets one by.
+ * @returns {{ panels: MeshPanel[], solids: { points: number[][], y0: number, y1: number }[] }} The mesh and its barriers for `addHouses`. Barriers follow the slope panel by panel and join on level ground. An open gate lets one by.
  */
 export function buildMeshFence(faces, form) {
   const slip = Object.keys(form).find(key => !KNOWN.includes(key));
@@ -77,11 +77,11 @@ export function buildMeshFence(faces, form) {
     faces.place({ x: x0, y: y0, z: z0, ax: (x1 - x0) / long, az: (z1 - z0) / long, nx: -(z1 - z0) / long, nz: (x1 - x0) / long });
     for (const up of rails) faces.bar([0, up, 0], [long, up + y1 - y0, 0], rail);
     panels.push({ foot: [[x0, y0 + low, z0], [x1, y1 + low, z1]], top: [[x0, y0 + over, z0], [x1, y1 + over, z1]] }); // prettier-ignore
+    return [y0, y1];
   }
-  const bar = ([x0, z0], [x1, z1], up) => {
+  const bar = ([x0, z0], [x1, z1], up, ground) => {
     const long = Math.hypot(x1 - x0, z1 - z0) || 1,
-      [sx, sz] = [(-(z1 - z0) / long) * 0.08, ((x1 - x0) / long) * 0.08],
-      ground = [heightAt(x0, z0), heightAt(x1, z1)];
+      [sx, sz] = [(-(z1 - z0) / long) * 0.08, ((x1 - x0) / long) * 0.08];
     solids.push({ points: [[x0 - sx, z0 - sz], [x1 - sx, z1 - sz], [x1 + sx, z1 + sz], [x0 + sx, z0 + sz]], y0: Math.min(...ground) - SUNK, y1: Math.max(...ground) + up }); // prettier-ignore
   };
 
@@ -104,12 +104,20 @@ export function buildMeshFence(faces, form) {
         continue;
       }
       const count = Math.max(1, Math.round((to - from) / post));
+      let flatFrom = null;
       for (let n = 0; n < count; n++) {
-        const [u0, u1] = [n, n + 1].map(each => from + ((to - from) * each) / count);
-        upright(...at(u0), way, high);
-        field(at(u0), at(u1), LIFT, high - 0.03, [LIFT, ...(hasMiddle ? [high / 2] : []), high - 0.03]);
+        const [a, b] = [n, n + 1].map(each => at(from + ((to - from) * each) / count));
+        upright(...a, way, high);
+        const ground = field(a, b, LIFT, high - 0.03, [LIFT, ...(hasMiddle ? [high / 2] : []), high - 0.03]);
+        if (ground[0] === ground[1]) {
+          flatFrom ??= a;
+          if (n + 1 === count) bar(flatFrom, b, high, ground);
+        } else {
+          if (flatFrom) bar(flatFrom, a, high, [ground[0], ground[0]]);
+          flatFrom = null;
+          bar(a, b, high, ground);
+        }
       }
-      bar(at(from), at(to), high);
       const isLast = !closed && i + 2 === round.length;
       if (k + 2 < stops.length || isLast) upright(...at(to), way, high); // the post a gate hangs on, or the line's end
     }
@@ -123,14 +131,14 @@ export function buildMeshFence(faces, form) {
       end = [foot[0] + swung[0] * (wide - 2 * half - 0.05), foot[1] + swung[1] * (wide - 2 * half - 0.05)];
     if (from < 1e-6) upright(...at(from), way, high);
     field(at(from), at(to), tall + 0.08, high - 0.03, [tall + 0.08, high - 0.03]); // the mesh over it
-    field(foot, end, 0.08, tall, [0.08, tall / 2, tall]);
-    const level = heightAt(...foot);
+    const ground = field(foot, end, 0.08, tall, [0.08, tall / 2, tall]);
+    const level = ground[0];
     for (const [x, z] of [foot, end]) {
       faces.place({ x, y: level, z, ax: swung[0], az: swung[1], nx: -swung[1], nz: swung[0] });
       faces.slab([-rail, rail], [0.06, tall + rail], [-rail, rail], SIDE.all);
     }
     faces.slab([-0.1, -0.02], [1, 1.06], [-0.04, 0.04], SIDE.all); // its latch, at the end that opens
-    bar(foot, end, tall);
+    bar(foot, end, tall, ground);
   }
   return { panels, solids };
 }

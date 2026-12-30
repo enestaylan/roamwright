@@ -41,6 +41,15 @@ const TABLE = 0.74, // metres high
 const nearestWay = (x, z) =>
   WAYS.flat().reduce((best, at) => (Math.hypot(at[0] - x, at[1] - z) < Math.hypot(best[0] - x, best[1] - z) ? at : best));
 
+// How far up a ramp or a flight a place is, 0 to 1; undefined beside it.
+function shareUp({ from: [ax, az], to }, half, u, v) {
+  const [dx, dz] = [to[0] - ax, to[1] - az],
+    long = Math.hypot(dx, dz),
+    along = ((u - ax) * dx + (v - az) * dz) / long,
+    aside = Math.abs((u - ax) * dz - (v - az) * dx) / long;
+  return aside < half && along > 0 && along < long + 0.6 ? Math.min(1, along / long) : undefined;
+}
+
 /**
  * Who is on the veranda and in the gardens, for `createPlacePeople`.
  *
@@ -49,10 +58,7 @@ const nearestWay = (x, z) =>
  * @returns {object} Its options.
  */
 export function guestsOutside(groundAt, { onMap, FLOOR } = groundOf) {
-  const { ramp, veranda } = walked,
-    [ax, az] = ramp.from,
-    [dx, dz] = [ramp.to[0] - ax, ramp.to[1] - az],
-    long = Math.hypot(dx, dz),
+  const { ramp, veranda, garden } = walked,
     [ox, oz] = onMap(0, 0),
     door = ([x, z], yaw, more) => {
       const [px, pz] = onMap(x, z);
@@ -62,6 +68,7 @@ export function guestsOutside(groundAt, { onMap, FLOOR } = groundOf) {
     ways: WAYS.map(line => ({ line: line.map(([x, z]) => onMap(x, z)), width: 1.1 })),
     doors: [
       door([1.26, -6.97], 0.402 + Math.PI, { busy: 3 }),
+      door([7.96, 3.94], -0.418, { busy: 3 }),
       door([-9, -11.6], undefined, { busy: 1 }),
       door([21, -23.4], undefined, { busy: 2 }),
     ],
@@ -89,10 +96,9 @@ export function guestsOutside(groundAt, { onMap, FLOOR } = groundOf) {
     }),
     heightAt(x, z) {
       const [u, v] = [x - ox, z - oz];
-      if (insidePolygon(veranda, u, v)) return FLOOR;
-      const along = ((u - ax) * dx + (v - az) * dz) / long,
-        aside = Math.abs((u - ax) * dz - (v - az) * dx) / long;
-      return aside < 0.8 && along > 0 && along < long + 0.6 ? FLOOR + groundOf.LEVEL * (1 - Math.min(1, along / long)) : groundAt(x, z);
+      if (insidePolygon(veranda, u, v) || insidePolygon(garden.landing, u, v)) return FLOOR;
+      const share = shareUp(ramp, 0.8, u, v) ?? shareUp(garden.steps, 1, u, v);
+      return share === undefined ? groundAt(x, z) : FLOOR + groundOf.LEVEL * (1 - share);
     },
     // The ramp fits a pair abreast and the tables have places for one or two together.
     manners: { ...PLACE_PEOPLE, together: [0.6, 0.4, 0], settlers: 0.85 },

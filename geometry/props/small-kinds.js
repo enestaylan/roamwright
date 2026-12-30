@@ -43,7 +43,15 @@ export const SMALL = {
   openBook: { title: 'Open book', recipe: { book: { part: openBook } } },
   books: { title: 'Row of books', usual: { wide: 0.6, deep: 0.24, high: 0.32 }, recipe: { row: { part: bookRow } } },
   scroll: { title: 'Scroll', recipe: { scroll: { part: scroll } } },
-  papers: { title: 'Papers', recipe: { papers: { part: papers } } },
+  papers: {
+    takesRoom: ({ wide = 0.22, long = 0.3, count = 5, strewn = 0.05 }) => ({
+      wide: wide + 2 * strewn,
+      deep: long + 2 * strewn,
+      high: count * 0.0016,
+    }),
+    title: 'Papers',
+    recipe: { papers: { part: papers } },
+  },
   chart: { title: 'Sea chart', recipe: { chart: { part: chart } } },
   mapSheet: { title: 'Map spread out', recipe: { map: { part: spreadMap } } },
   clayTablet: { title: 'Clay tablet', recipe: { tablet: { part: clayTablet } } },

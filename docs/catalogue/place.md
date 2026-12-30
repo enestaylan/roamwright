@@ -974,6 +974,10 @@ Level 4 of 6; made of: [Wholes](whole.md); goes into: [A world](world.md). [All 
 
 `placeFallenBeasts` of `rendering/props/camp-layout.js`: [its smallest example](rendering-props.md#draught-beasts-that-have-dropped-along-the-road-of-an-army-or-a-caravan).
 
+## Draw the posts, chain link and court nets of a quarter together
+
+`quarterFenceMeshes` of `rendering/towns/quarter-fences.js`: [its smallest example](rendering-towns.md#draw-the-posts-chain-link-and-court-nets-of-a-quarter-together).
+
 ## Draw what a town's builders order from a worker: trees, pools, lamplight on walls, plants, masonry
 
 `createSettlementOrders` of `rendering/towns/settlement-orders.js`: [its smallest example](rendering-towns.md#draw-what-a-towns-builders-order-from-a-worker-trees-pools-lamplight-on-walls-plants-masonry).
@@ -1320,7 +1324,7 @@ Level 4 of 6; made of: [Wholes](whole.md); goes into: [A world](world.md). [All 
 
 ## Plant rows of trees and shrubs along a road through existing woods
 
-`treeRows` of `geometry/maps/map-woods.js`: [its smallest example](geometry-maps.md#plant-rows-of-trees-and-shrubs-along-a-road-through-existing-woods).
+`treeStems` of `geometry/maps/map-woods.js`: [its smallest example](geometry-maps.md#plant-rows-of-trees-and-shrubs-along-a-road-through-existing-woods).
 
 ## Pools of light on the street under its lamps and windows
 
@@ -1374,9 +1378,9 @@ Level 4 of 6; made of: [Wholes](whole.md); goes into: [A world](world.md). [All 
 
 `boatCrew` of `rendering/people/boat-crew.js`: [its smallest example](rendering-people.md#rowers-and-passengers-in-the-small-boats-of-a-harbour).
 
-## Rows of trees, a belt of wood, a hedge or a rough verge along a road, a drive or a path
+## Rows of trees, a belt of wood, a hedge tree pits in paving or a rough verge along a road, a drive or a path
 
-`plantWays` of `geometry/plants/planted-ways.js`: [its smallest example](geometry-plants.md#rows-of-trees-a-belt-of-wood-a-hedge-or-a-rough-verge-along-a-road-a-drive-or-a-path).
+`plantWays` of `geometry/plants/planted-ways.js`: [its smallest example](geometry-plants.md#rows-of-trees-a-belt-of-wood-a-hedge-tree-pits-in-paving-or-a-rough-verge-along-a-road-a-drive-or-a-path).
 
 ## Saddled horses for a column of riders baked into the moments of their paces
 
@@ -1901,6 +1905,10 @@ Level 4 of 6; made of: [Wholes](whole.md); goes into: [A world](world.md). [All 
 ## Woods, farms or ice that run on past the edge of a land's map to the haze
 
 `createOuterCountry` of `rendering/land/outer-country.js`: [its smallest example](rendering-land.md#woods-farms-or-ice-that-run-on-past-the-edge-of-a-lands-map-to-the-haze).
+
+## Worker jobs for houses, walls, garden beds and trees of a mapped quarter
+
+`mappedQuarterJobs` of `geometry/towns/mapped-quarter-jobs.js`: [its smallest example](geometry-towns-m-r.md#worker-jobs-for-houses-walls-garden-beds-and-trees-of-a-mapped-quarter).
 
 ## Yards and gardens behind the houses of an old town, instead of bare ground
 

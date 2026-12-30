@@ -43,6 +43,20 @@ export const KINDS = {
   redPlum: { park: 'plum' },
   privet: { park: 'privet' }, // grown out by itself, at the ends of the market's terrace
 };
+/** How far the lowest boughs of each kind reach at size 1, metres. */
+export const BOUGHS = {
+  cedar: 6.4,
+  greenCedar: 6.2,
+  blackPine: 4.1,
+  blueSpruce: 4,
+  ash: 3.6,
+  locust: 3.5,
+  maple: 4,
+  lime: 4.1,
+  plane: 5,
+  redPlum: 3.5,
+};
+
 /** What is no tree, by a name of its own: the engine's plant, how large, and its colours, linear, one of which each takes. */
 export const LOW = {
   // what grows by itself between the trees of the staff's quarter; linear colours
@@ -57,6 +71,8 @@ export const LOW = {
   lilac: { plant: 'thicket', size: 1.45 },
   thicket: { plant: 'thicket', size: 1.2 },
   wildHedge: { plant: 'hedge', size: 1.05 },
+  // Broad ivy in the shade of the boulevard trees.
+  ivyScreen: { plant: 'hedge', size: 1.05, tones: [[0.54, 0.72, 0.64], [0.45, 0.58, 0.56], [0.54, 0.67, 0.67]] }, // prettier-ignore
   ivyBank: { plant: 'ivyBank', size: 1.05, room: 0.35 },
   ivy: { plant: 'ivyMat', size: 1.05, room: 0.5 },
   bramble: { plant: 'bramble', size: 0.9 },
@@ -324,6 +340,8 @@ export const GROUPS = [
   { at: '64,150.5 55.5,170.5 70,169 60,178', kind: 'spreadingJuniper', reach: 1.2, count: 4, size: [0.85, 1.2] },
   { at: '127.6,147.2', kind: 'spreadingJuniper', reach: 3.2, count: 13, size: [0.9, 1.3] },
   { at: '36.5,63 39.5,67.5 60,88.5 47,86.5 70,93', kind: 'silverBrush', reach: 1.4, count: 4, size: [0.8, 1.15] },
+  // low before the spruces of the Faculty of Law
+  { at: '-91.1,9.9 -96.6,10.2 -102,9.3 -107.5,9.6 -113,8.7 -118.5,9', kind: 'spreadingJuniper', reach: 1.5, count: 5, size: [1, 1.45] },
   // one by one along the drive west of NANOTAM, on its verge south of the crossing and north of its bed: none within the 7 m a crossing keeps
   { at: '-180.5,175 -178.9,175.6 -182.2,192.8 -180.35,192.3 -179.7,194.2', kind: 'ball', reach: 0.15, count: 1, size: [1.1, 1.3] },
 ]; // prettier-ignore
@@ -372,6 +390,11 @@ export const BY_ODEON = {
   cedar: ['336.5,-738 337,-727 336.8,-705 337.4,-691 336.2,-679.5', 1.05],
   birch: ['331,-764.5 332.6,-768.5 330.4,-772 334,-761', 1],
   redPlum: ['281.4,-762.4 281.2,-662.9', 1.05],
+};
+
+/** Before the pierced piers of the Faculty of Law: dark spruces as tall as its first floor, one at each bay and pier. */
+export const BY_LAW = {
+  spruce: ['-88.5,12.9 -94,13.1 -99.4,12.2 -105,12.4 -110.4,11.6 -115.9,11.8 -121.3,11', 0.7],
 };
 
 /**
@@ -434,13 +457,12 @@ export const LOT_KINDS = ['maple', 'ash', 'lime', 'maple', 'plane'];
 
 const MARIGOLDS = [0xf0bd17, 0xf4cc2c, 0xeeb410, 0xd9701a],
   BEDDING = [0xb3202a, 0xe8e4dc, 0x7a3f96, 0xc2303a];
-/** The flowers round the bowl of the science fountain, the same every summer: marigolds on its highest row, by the `ends` of each bed as `BOWL` tells its own; red, white and violet ones along the forecourt `y` metres up, with a way through. */
+/** The flowers in the wall round the bowl of the science fountain, the same every summer, by the `ends` of each bed as `BOWL` tells its own: marigolds, red, white and violet ones between, and dark red leaves north of the way in. */
 export const BOWL_FLOWERS = [
-  { ends: [0.14, 0.31], blossoms: MARIGOLDS },
-  { ends: [0.33, 0.47], blossoms: MARIGOLDS },
-  { ends: [1.05, 1.165], blossoms: MARIGOLDS },
-  { line: '-43.9,146.1 -47.6,142 -48.1,142.5 -44.4,146.6', y: 4.9, blossoms: BEDDING },
-  { line: '-49.5,139.9 -52.6,136.5 -53.1,137 -50,140.4', y: 4.9, blossoms: BEDDING },
+  { ends: [0.15, 0.46], blossoms: MARIGOLDS },
+  { ends: [0.465, 0.84], blossoms: BEDDING },
+  { ends: [0.845, 1.01], blossoms: MARIGOLDS },
+  { ends: [1.09, 1.165], blossoms: [0x7a2436, 0x8c2f42, 0x6a1f30] },
 ];
 
 /** Along the walks: a tree on one side or the other, and now and then a shrub. */
@@ -498,13 +520,18 @@ export const HILL_ROWS = [
 
 /** Along the road from the main gate to the lights, `x` from where to where: pines on both sides, dense in front of the car parks to the south, an open grove with maples at its edge to the north. */
 export const GATE_ROWS = [
-  ['out', 512, 742, { ...HILL_WOOD, aside: 7.8, apart: 5, loose: 0.8, kinds: ['blackPine', 'blackPine', 'blackPine', 'maple', 'cedar'] }],
-  ['out', 512, 742, { ...HILL_WOOD, aside: 12.6, apart: 5, kinds: ['blackPine', 'blackPine', 'blackPine', 'blackPine', 'cedar'] }],
-  ['out', 512, 742, { ...HILL_WOOD, aside: 18, kinds: ['blackPine'] }],
+  [
+    'out',
+    512,
+    742,
+    { ...HILL_WOOD, aside: 7.8, apart: 5, loose: 0.8, kinds: ['blackPine', 'blackPine', 'blackPine', 'locust'], size: [0.76, 1.02] },
+  ],
+  ['out', 512, 742, { ...HILL_WOOD, aside: 12.6, apart: 5, kinds: ['blackPine', 'blackPine', 'spruce', 'blackPine', 'locust'] }],
+  ['out', 512, 742, { ...HILL_WOOD, aside: 18, kinds: ['blackPine', 'blackPine', 'blueSpruce'] }],
   ['out', 512, 742, { ...HILL_WOOD, aside: 24.5, kinds: ['blackPine', 'blackPine', 'ash'], kept: 0.8 }],
   ['back', 500, 722, { ...HILL_WOOD, aside: 8.6, apart: 9, kinds: ['maple', 'ash', 'blackPine', 'ash'], size: [0.8, 1.15] }],
-  ['back', 500, 722, { ...HILL_WOOD, aside: 14.5, apart: 6.6, kinds: ['blackPine', 'blackPine', 'cedar'] }],
-  ['back', 500, 722, { ...HILL_WOOD, aside: 21, apart: 6.6, kinds: ['blackPine'] }],
+  ['back', 500, 722, { ...HILL_WOOD, aside: 14.5, apart: 6.6, kinds: ['blackPine', 'spruce', 'blackPine'] }],
+  ['back', 500, 722, { ...HILL_WOOD, aside: 21, apart: 6.6, kinds: ['blackPine', 'blackPine', 'cedar'] }],
   ['back', 500, 722, { ...HILL_WOOD, aside: 28, apart: 7, kinds: ['blackPine', 'blackPine', 'ash'], kept: 0.85 }],
 ];
 
@@ -549,8 +576,14 @@ export const MAYFEST_ROW =
 /** Mown all the way out to the kerb beside the Mescit stop. */
 export const MAYFEST_LAWN = '190,77 227,78 259,73 313,65 305,88 281,112 250,131 221,145 188,146';
 
-/** Lawns with no trees: before G and behind the Mayfest shelter. */
-export const TREELESS = ['33.5,66 47,66 47,80 33.5,80', MAYFEST_LAWN];
+// The trees above the return lane stop short of the dusty point between the two rows (around/44, 94).
+const RIDGE_TIP = '222.9,-158.1 230.6,-158.6 233.8,-153 227.1,-148.2';
+
+/** Open grass without beds or trees. */
+export const OPEN_GRASS = [MAYFEST_LAWN, RIDGE_TIP];
+
+/** The lawn before G also has no trees. */
+export const TREELESS = ['33.5,66 47,66 47,80 33.5,80', ...OPEN_GRASS];
 
 /** Only the surveyed trees of BY_EE stand between the east front and the car park. */
 export const EAST_BANK = '174,-352 206,-352 206,-312 174,-312';

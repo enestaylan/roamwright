@@ -10,9 +10,9 @@ const DARK = [0.86, 0.9, 0.86], // the ivy of the shaded north courts
 /** What climbs each house: rows of `coverFronts`, by the name of its file. */
 export const CREEPERS = {
   'a-h-ma': [
-    // the blind north wall towards the court, in columns up to the eaves, one mass at its west end
-    { along: '52.6,103 40,102.4', full: 0.45, tongue: 5.6, dead: 0.2, colour: DARK },
-    { along: '40,102.4 28.1,101.8', full: 0.86, over: 0.7, top: 0.2, colour: DARK },
+    // the north wall towards the court: a column up to the eaves at its east end, one mass in the corner with T, its windows clear between them
+    { along: '52.6,103 48.2,102.8', full: 0.96, over: 0.5, top: 0.1, dead: 0.2, colour: DARK },
+    { along: '32.4,102 28.1,101.8', full: 1, over: 0.7, top: 0.2, colour: DARK },
     // over the lane, dense from the wall of its bank to the roof
     { along: '93.9,114.4 91.3,114.1 92,106.7 86.4,106.3 86.5,104.6 81.6,104.5', full: 1, over: 0.5, top: 0.1, colour: DARK },
     { along: '78,106.7 64,106', full: 0.12, tongue: 5, top: -3, colour: DARK },

@@ -4,6 +4,10 @@
  * @module
  */
 import { Matrix4 } from 'three';
+import { buildMeshFence } from 'roamwright/geometry/towns/mesh-fence.js';
+import { createWireMesh } from 'roamwright/rendering/towns/wire-mesh.js';
+import { PARK_WIRE } from './around/boulevard.js';
+import { WORKS_WIRE } from './data/dry-ground.js';
 import { plantOut } from 'roamwright/geometry/plants/house-green.js';
 import { createWorldGarden } from 'roamwright/rendering/world/world-garden.js';
 import { createSoundPlaces } from 'roamwright/runtime/sound/sound-places.js';
@@ -134,6 +138,7 @@ function build(world) {
     yards = new CityFaces(),
     fenced = buildYards(yards, land.groundAt),
     { furnished } = standing,
+    fences = [PARK_WIRE, WORKS_WIRE].map(form => buildMeshFence(yards, { ...form, heightAt: land.groundAt })),
     quarter = showQuarter(world, { faces, uniforms: kit.uniforms }),
     trees = plantCampus(world, standing, kit.outside, () => orderTrees(world.workers));
   // hedges and low shrubs
@@ -143,7 +148,7 @@ function build(world) {
   const closed = closedPlans(Object.keys(BUILDINGS)),
     shut = standClosedHouses({ plans: closed, begun, kit, parent: group, spaces, reach: 100 });
   lampsOfLights.update(0);
-  group.add(lampsOfLights.mesh);
+  group.add(lampsOfLights.mesh, createWireMesh([...quarter.panels, ...fences.flatMap(fence => fence.panels)], { uniforms: kit.uniforms }));
   group.add(cityMesh(faces, kit.outside), cityMesh(yards, kit.outside));
   for (const square of buildNearAndFar(furnished, { heightAt: land.groundAt }))
     group.add(Object.assign(nearFarMesh(square, kit.outside), { name: 'furniture' }));
@@ -183,7 +188,11 @@ function build(world) {
     shape: world.workers.run('statue shape', { name: 'founder' }),
   });
   group.add(statue.group);
-  addHouses(spaces, [...solids, ...quarter.solids, ...fenced.solids, ...statue.solids, ...standing.solids], { room: 0.2 });
+  addHouses(
+    spaces,
+    [...solids, ...quarter.solids, ...fences.flatMap(fence => fence.solids), ...fenced.solids, ...statue.solids, ...standing.solids],
+    { room: 0.2 },
+  );
   const fronts = plans.flatMap(plan => frontGlows(readBuilding(plan), { groundAt: land.groundAt })),
     // and the lamps on its walls and in its courts
     hung = plans.flatMap(plan => glowsOutside(plan)).filter(({ height }) => height !== undefined);

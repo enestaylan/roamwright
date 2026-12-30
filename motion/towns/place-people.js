@@ -28,7 +28,7 @@ import { createFootSteps } from './foot-steps.js';
 
 import { createPlaceChoice } from './place-choice.js';
 import { shareAt } from './place-hours.js';
-import { partiesOf } from './place-parties.js';
+import { isDressed, partiesOf } from './place-parties.js';
 import { footPlace } from './pavement-ways.js';
 import { alongShelf, createSettling, standsAt } from './place-settling.js';
 import { STANDING } from './seat-measures.js';
@@ -168,7 +168,8 @@ export function createPlacePeople({
   for (let i = 0; i < wears.length && dogs.length + i < parties.length; i++) {
     const looks = Array.isArray(wears[i]) ? wears[i] : [wears[i]],
       { members } = parties[dogs.length + i];
-    for (let k = 0; k < members.length && k < looks.length; k++) figures[members[k].n].look = looks[k];
+    for (let k = 0; k < members.length && k < looks.length; k++)
+      if (!isDressed(figures[members[k].n])) figures[members[k].n].look = looks[k];
   }
   let now = 0,
     thinks = 0;
