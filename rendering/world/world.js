@@ -43,6 +43,7 @@ import { disposeUniqueMeshRoots } from '../gpu/dispose-meshes.js';
 import { createViewportSizer } from '../gpu/viewport.js';
 import { GRASS_WHOLE, growGrass } from '../plants/grass-about.js';
 import { createNewcomers } from '../loading/newcomers.js';
+import { createSentAhead } from '../loading/sent-ahead.js';
 import { createShaderWarmup } from '../loading/shader-warmup.js';
 import { viewInAddress } from '../../runtime/visitor/named-views.js';
 import { freeBefore, offRoads, openGround } from './open-ground.js';
@@ -113,8 +114,9 @@ const breath = () => new Promise(done => setTimeout(done)); // the page draws an
  *   rows and a `count` of how many more. Twenty unless given, where there are roads.
  * @param {{ name: string, x: number, z: number, kind?: string, desc?: string }[]} [options.places=[]] What has a name, for the map and the search.
  *   Each has an address, `location/<its name>/` behind the page's, which the bar shows while the visitor is there, and at which the world opens.
- * @param {false | { isFree?: (x: number, z: number, room: number) => boolean, words?: object }} [options.addresses] `false` leaves the address bar alone; `isFree` tells
- *   of trees that the world knows nothing of, so that nobody is set down in one.
+ * @param {false | { isFree?: (x: number, z: number, room: number) => boolean, plans?: object[], words?: object }} [options.addresses] `false` leaves the address bar alone; `isFree` tells
+ *   of trees that the world knows nothing of, so that nobody is set down in one,
+ *   and `plans`, those of `standWorldPremises`, of the doors before which somebody will be, so that nobody stands in their way.
  * @param {{ x: number, z: number, up?: number, look?: number[], fly?: boolean }} [options.start] Where the visitor begins, looking at
  *   `look` (`[x, z]`): on the wing just over the ground, or `up` metres over it, and with `fly: false` on foot. At the first road's end, looking along it, unless given.
  * @param {object | false | Function} [options.sky] For `createWorldSky`: `hour`, `dayMinutes`, `weather` ... Without a sky `build` brings the light, and
@@ -366,6 +368,7 @@ export async function createWorld(options = {}) {
       });
     if (makes.people) {
       await begin('people');
+      world.free = world.addresses?.free() ?? world.free; // the houses and the trees stand, and those who come go round it
       const town = { groundAt: land.groundAt, roads, homes: world.homes, kinds };
       world.people = makes.people({ ...shared, ...town, renderer, spaces, flyer: () => flyerIn(world), free: world.free });
       if (world.people?.crowds?.near) world.nearby.add(world.people.crowds.near);
@@ -408,6 +411,16 @@ export async function createWorld(options = {}) {
     await begin('first');
     viewport.resize();
     world.loop.start();
+    // what nobody has seen yet goes to the card before they do
+    const ahead = createSentAhead({ renderer, scene, camera, mayGo: () => !page.measuring && !host.document?.hidden });
+    undo.push(ahead.dispose);
+    void firstPicture.then(ahead.start);
+    // raised by all the cores there are, and walked in with some of them left to the frame
+    if (world.workers?.keepFewer)
+      Promise.all([firstPicture, world.land?.farther]).then(
+        () => world.workers.keepFewer(),
+        () => {},
+      );
     clock('shown');
     return world;
   }

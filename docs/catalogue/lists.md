@@ -225,7 +225,7 @@ In `createWorld`, each by its name: `false` for none, an object of these options
 
 | Option         | What it is                                                                                                                                                                                                |
 | -------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `maxWorkers`   | As `createPool` takes it.                                                                                                                                                                                 |
+| `maxWorkers`   | As `createPool` takes it: one for every core but one unless given, and at most 8, for all of them share the page's memory.                                                                                |
 | `script`       | The world's own worker in place of the engine's, with `worldJobs` and what else it has to do. Where a bundler writes the page, give `createWorker` instead, for it finds a worker only where one is made. |
 | `createWorker` | Starts one.                                                                                                                                                                                               |
 

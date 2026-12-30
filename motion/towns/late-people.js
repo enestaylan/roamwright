@@ -14,6 +14,7 @@
  * @need the people of a house made by a worker while the page is open
  * @module
  */
+import { nextFrameOrTurn } from '../../runtime/frames/frame-yield.js';
 import { createPosts } from './at-posts.js';
 import { createPlacePeople } from './place-people.js';
 import { createGaze } from './street-gaze.js';
@@ -43,18 +44,22 @@ export function createLatePeople({ most, dressed = {}, keepers = {}, middle, rea
     bodies = [];
   let places = [],
     hour = begins;
-  const settle = all => {
+  // a storey to a frame: a whole house of people at once held one for some thirty milliseconds
+  const settle = async all => {
     const free = figures.slice(0, most),
       idle = looks.map((look, i) => ({ look, figure: figures[most + i] })),
-      kitted = free.splice(0, kits.length);
-    places = all.flatMap(options => {
+      kitted = free.splice(0, kits.length),
+      settled = [];
+    for (const options of all) {
       const { dressed: here } = options.manners ?? {},
         mine = here ? kitted.filter(({ dressedFor }) => dressedFor === here.for) : [];
       for (const figure of mine) kitted.splice(kitted.indexOf(figure), 1);
       const own = [...mine, ...free.splice(0, Math.max(0, options.count - mine.length))],
         count = Math.min(options.count, own.length);
-      return count > 0 ? [createPlacePeople({ ...options, count, hour, figures: own })] : [];
-    });
+      if (count <= 0) continue;
+      if (settled.length) await nextFrameOrTurn();
+      settled.push(createPlacePeople({ ...options, count, hour, figures: own }));
+    }
     // whoever is dressed as a post wants it keeps it, or else anyone of them
     const posts = all.flatMap(({ posts: theirs = [] }) => theirs).slice(0, idle.length);
     if (posts.length) {
@@ -62,8 +67,9 @@ export function createLatePeople({ most, dressed = {}, keepers = {}, middle, rea
         const n = idle.findIndex(one => one.look === look);
         return idle.splice(Math.max(0, n), 1)[0].figure;
       });
-      places.push({ ...createPosts({ posts, heightAt: () => 0, hour, figures: own }), told: () => ({ posts }) });
+      settled.push({ ...createPosts({ posts, heightAt: () => 0, hour, figures: own }), told: () => ({ posts }) });
     }
+    places = settled;
   };
   let coming = null;
   const comes = () => (coming ??= Promise.resolve(typeof told === 'function' ? told() : told).then(settle));

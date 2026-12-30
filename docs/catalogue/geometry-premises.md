@@ -264,6 +264,19 @@ gabledRoof(faces, [[0, 0], [34, 0], [34, -13], [0, -13]], { top: 6, roof }); // 
 
 **Gives back:** The height of its ridge.
 
+## A room furnished without holding a frame
+
+`furnishedRoom` of `geometry/premises/room-furniture.js` ([Groups and places](place.md)). What stands in a room, as arrays ready to be drawn: furnishing a hall is tenths of a second in one piece, which no frame can spare and a worker can.
+
+```js
+import { furnishedRoom } from 'roamwright/geometry/premises/room-furniture.js';
+import { atOnce } from 'roamwright/runtime/frames/in-steps.js';
+
+const { meshes, solids, lamps } = atOnce(furnishedRoom({ plan, id: 2, within: floors.get(2) }));
+```
+
+**Gives back:** `parts` as `geometryOf` takes them.
+
 ## A round porch, a rotunda before a door, a bandstand, or steps that bend round a corner
 
 `roundPieces` of `geometry/premises/round-loggia.js` ([Groups and places](place.md)). What stands round a corner of a house, or round a point in the open: rings of level ground one lower than the other, flights of steps bent along them, a balcony that rings over them, and a roof on thin columns. A quarter of a round in the corner of two wings, half a round before a door, a whole one as a bandstand. It gives words for the `around` of a plan (docs/walk-in-buildings.md), and each of its parts can be had alone. Worker-safe.
@@ -726,6 +739,24 @@ lightStreets(cityUniforms(), { items: [], more: glowsOutside({ ...plan, around }
 ```
 
 **Gives back:** In the world, `more` for `lightStreets`. **Shown by:** [bilkent/building.js](../../examples/bilkent/building.js), [bilkent/world.js](../../examples/bilkent/world.js).
+
+## The main door of the house that a place is, known before the house is built
+
+`createHouseFronts` of `geometry/premises/house-fronts.js` ([Parts](part.md)). The houses of a world one walks into, known by their plans before any of them stands: which of them a place is, and its main door. So whoever comes to a house by its address is given their spot before its door, and that spot is kept free, while the walls are still to be built. Worker-safe.
+
+```js
+import { createHouseFronts } from 'roamwright/geometry/premises/house-fronts.js';
+
+const fronts = createHouseFronts([
+  {
+    ...{ name: 'store', at: [40, 10], outline: [[0, 0], [0, 8], [12, 8], [12, 0]] },
+    storeys: [{ height: 3.4, rooms: { name: 'store', doors: [{ at: [6, 8], wide: 1.8 }] } }],
+  },
+]);
+fronts.doorOf({ x: 46, z: 14 }).z; // 18: the middle of its sill
+```
+
+**Gives back:** `houseOf`: the plan of the house a place is, by where its name stands, null for one that is none of them; `doorsOf`: the doors of a plan that lead in from the open, and not from the house beside it; `doorOf`: the main one of a place's house.
 
 ## The outside of a building whose rooms are walked into
 

@@ -1126,6 +1126,10 @@ Level 1 of 6; goes into: [Parts](part.md). [All needs](README.md).
 
 `supportFor` of `motion/bodies/figure-support.js`: [its smallest example](motion-bodies.md#somebody-who-stays-seated-or-kneeling-while-the-hands-do-something).
 
+## Something that is drawn only near the eye and does not come and go at the edge
+
+`isInReach` of `math/numbers/kept-in-reach.js`: [its smallest example](math-numbers.md#something-that-is-drawn-only-near-the-eye-and-does-not-come-and-go-at-the-edge).
+
 ## Something that moves on the screens of a town of today
 
 `SCREEN_SHOTS` of `rendering/light/screen-pictures.js`: [its smallest example](rendering-light.md#something-that-moves-on-the-screens-of-a-town-of-today).
@@ -1369,6 +1373,10 @@ Level 1 of 6; goes into: [Parts](part.md). [All needs](README.md).
 ## To be told what is wrong in a film I wrote as data
 
 `filmLength` of `runtime/films/film-rows.js`: [its smallest example](runtime-films.md#to-be-told-what-is-wrong-in-a-film-i-wrote-as-data).
+
+## To be told which shape's numbers are gone from the page, and how they are kept, instead of an error about null
+
+`numbersOf` of `geometry/meshes/dropped-arrays.js`: [its smallest example](geometry-meshes.md#to-be-told-which-shapes-numbers-are-gone-from-the-page-and-how-they-are-kept-instead-of-an-error-about-null).
 
 ## To find what stands near a place without looking at everything
 

@@ -53,7 +53,10 @@ export const trestles = definePart(
       foot = high * 0.45;
     within(into, own, ['wood'], timber => {
       for (const x of [-half, half]) {
-        for (const z of [-foot, foot]) stick(timber, [x, 0, z], [x, high + thick * 0.4, 0], thick, tone(), defaultUnitShapes().box);
+        for (const z of [-foot, foot]) {
+          const beside = x + Math.sign(z) * 0.006; // the two cross at their heads, where no side of the one is to lie in a side of the other
+          stick(timber, [beside, 0, z], [beside, high + thick * 0.4, 0], thick, tone(), defaultUnitShapes().box);
+        }
         if (!detail) beam(timber, alongAt(x, thick * 0.4, foot + thick / 2), [thick, thick * 0.8], dim(tone(), 0.85));
       }
     });

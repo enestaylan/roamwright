@@ -100,6 +100,16 @@ const lift = sinTurn(seconds * 0.5); // half a turn a second
 
 **Gives back:** Between -1 and 1.
 
+## Something that is drawn only near the eye and does not come and go at the edge
+
+`isInReach` of `math/numbers/kept-in-reach.js` ([Matter and motion](matter.md)). What is drawn only within some reach of the eye, without coming and going at the edge: once there it stays until the eye is a little farther off, so that an eye that sways about the very edge, as a walker's does, sees it stand still.
+
+```js
+import { isInReach } from 'roamwright/math/numbers/kept-in-reach.js';
+
+barrier.visible = isInReach(barrier.visible, camera.position.distanceTo(barrier.position), 60);
+```
+
 ## The short way round from one angle, hour or phase to another
 
 `wrapRadians` of `math/numbers/periodic.js` ([Matter and motion](matter.md)). Sums on a circle: phases that run from 0 to 1 and start again, and angles, always by the shorter way round.

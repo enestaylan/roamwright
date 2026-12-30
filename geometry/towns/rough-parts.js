@@ -221,7 +221,15 @@ export const cobbles = placedPart(
         into[own.stuff].add(
           into.shapes.boxFootless,
           shaded(stones[i % stones.length], vary, chance),
-          TRS(x, under(x, z) - foot, z, across, foot + proud, across * (0.76 + 0.18 * chance()), (chance() - 0.5) * 2 * askew),
+          TRS(
+            x,
+            under(x, z) - foot,
+            z,
+            across,
+            foot + proud + 0.004 * (i % 5),
+            across * (0.76 + 0.18 * chance()),
+            (chance() - 0.5) * 2 * askew,
+          ),
         );
       }
     });
