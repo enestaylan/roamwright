@@ -138,6 +138,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 `spokedWheel` of `geometry/vehicles/bicycle.js`: [its smallest example](geometry-vehicles.md#a-bicycle-or-a-thin-wheel-with-spokes-for-a-light-vehicle).
 
+## A billiard table with pockets, cushions, a cue and balls set up for a break
+
+`billiardBed` of `geometry/props/billiards.js`: [its smallest example](geometry-props-a-f.md#a-billiard-table-with-pockets-cushions-a-cue-and-balls-set-up-for-a-break).
+
 ## A bird that flaps, glides, lands or walks as its kind does
 
 `flapPose` of `motion/animals/bird-gaits.js`: [its smallest example](motion-animals.md#a-bird-that-flaps-glides-lands-or-walks-as-its-kind-does).

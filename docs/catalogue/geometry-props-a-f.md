@@ -31,6 +31,7 @@ import { ballRack, playBall } from 'roamwright/geometry/props/ball-parts.js';
 
 playBall(new GeometryBuilder(), { wide: 0.24, color: 0xc4622d }); // for basketball
 playBall(new GeometryBuilder(), { wide: 0.65, color: 0x4f7fa8, seams: 0 }); // to sit and stretch on
+playBall(new GeometryBuilder(), { wide: 0.057, seams: 0, color: 0x265997, caps: 0xfff8db }); // a stripe
 ballRack(new GeometryBuilder(), { caged: true }); // wire sides to hold the balls in transit
 ballRack(new GeometryBuilder(), { across: 5, down: 3, balls: [0xc4622d, 0xe6e2d4, 0x2f5f9a] });
 ```
@@ -58,6 +59,24 @@ import { coals } from 'roamwright/geometry/props/fire-parts.js';
 const kit = createHouseKit({ shapes: createUnitShapes() }).kitNew();
 const { flame } = coals(kit, { at: new Matrix4(), wide: 0.9, heap: 0.09, count: 60 });
 coals(kit, { at: new Matrix4(), wide: 0.9, heap: 0.12, count: 30, lit: false }); // some have burnt out
+```
+
+## A billiard table with pockets, cushions, a cue and balls set up for a break
+
+`billiardBed` of `geometry/props/billiards.js` ([Parts](part.md)). Tables for pool, snooker and three-cushion billiards. The break is played along x. Width and depth include the wooden rails. Height is measured to the cloth.
+
+```js
+import { GeometryBuilder } from 'roamwright';
+import { buildThing } from 'roamwright/geometry/props/thing-kinds.js';
+import { billiardBed, billiardBalls, cueStick } from 'roamwright/geometry/props/billiards.js';
+
+buildThing(new GeometryBuilder(), 'poolTable', { felt: 0x286653, shots: [[-0.5, 0, 0], [0.34, 0.22, 8]] });
+buildThing(new GeometryBuilder(), 'snookerTable', { cue: null });
+buildThing(new GeometryBuilder(), 'caromTable', { balls: null, wood: 0x583224 });
+const into = new GeometryBuilder();
+const { cloth, rest } = billiardBed(into, { pockets: false });
+billiardBalls(into, { at: cloth.at, game: 'carom' });
+cueStick(into, { at: rest.at, long: 1.32 });
 ```
 
 ## A blade along a line of my own
