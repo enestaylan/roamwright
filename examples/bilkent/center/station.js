@@ -11,6 +11,7 @@ import { STATION } from './shops.js';
 const [WEST, EAST] = [152.6, 214],
   [NORTH, SOUTH] = [117, 127], // of the walk
   MIDDLE = (NORTH + SOUTH) / 2,
+  WALK = 2.45, // clear of the lamps and the chairs on each side of the channel
   SIDEWAYS = Math.PI / 2,
   STEEL = 0x24272a,
   WALNUT = 0x5a4030;
@@ -19,22 +20,33 @@ const along = (from, to, every) => Array.from({ length: Math.floor((to - from) /
 
 const CHAIR = { thing: 'chair', wood: 0x3a2c22 },
   TABLES = [
-    ...along(158, 172, 3.4).map((x, i) => [x, NORTH + 1.5 + 0.2 * (i % 2)]),
-    ...along(188.6, 210, 3.5).map((x, i) => [x, NORTH + 1.5 + 0.2 * (i % 2)]),
-    ...along(158, 210, 3.9).filter(x => Math.abs(x - 180) > 5).map((x, i) => [x, SOUTH - 1.5 - 0.2 * (i % 2)]), // prettier-ignore
+    ...along(158, 172, 3.4).map((x, i) => [x, NORTH + 1.3 + 0.16 * (i % 2)]),
+    ...along(188.6, 210, 3.5).map((x, i) => [x, NORTH + 1.3 + 0.16 * (i % 2)]),
+    ...along(158, 210, 3.9).filter(x => Math.abs(x - 180) > 5).map((x, i) => [x, SOUTH - 1.3 - 0.16 * (i % 2)]), // prettier-ignore
   ];
 
 const things = [
   {
     thing: 'waterRun',
     line: [[-25, 0.3], [-17, -0.7], [-8, 0.6], [0, -0.2], [8, 0.8], [16, -0.6], [25, 0.2]], // prettier-ignore
-    ...{ wide: 2.1, islands: 6, island: 2.6, places: [[185.5, MIDDLE, 0]] },
+    ...{ wide: 2.1, sway: 0.12, islands: 6, island: 2.6, places: [[185.5, MIDDLE, 0]] },
   },
-  { thing: 'castLamp', post: { high: 3.1 }, y: 0, places: along(164, 208, 7.4).map((x, i) => [x, MIDDLE + (i % 2 ? 2.05 : -2.05)]) },
-  ...TABLES.flatMap(at => tableWithChairs(at, { wide: 0.8, deep: 0.8, chairs: 2, turn: SIDEWAYS, table: { thing: 'slatTable', color: WALNUT }, chair: CHAIR })), // prettier-ignore
+  // Each post stands on the dry side of a bend, between the kerb and the walk.
+  { thing: 'castLamp', post: { high: 3.1 }, places: [161, 168.5, 177.5, 185.5, 193.5, 201.5, 209.5].map((x, i) => [x, MIDDLE + (i % 2 ? 1.75 : -1.75)]) }, // prettier-ignore
+  ...TABLES.flatMap((at, i) =>
+    tableWithChairs(at, {
+      wide: 0.8,
+      deep: 0.8,
+      chairs: 2,
+      turn: SIDEWAYS,
+      table: { thing: 'slatTable', color: WALNUT },
+      chair: CHAIR,
+      bears: i % 3 === 1 ? [] : [{ thing: i % 2 ? 'paperCup' : 'teaGlass', y: 0.74 }],
+    }),
+  ),
   // what hangs under the glass
   { thing: 'shadeLamp', y: 8.4, ...{ wide: 0.95, high: 0.5, drop: 3.4, shape: 'dome', bulb: 0.16, color: 0x17191b }, places: along(157, 211, 6).flatMap((x, i) => [[x, NORTH + 1.9 + (i % 2) * 0.5], [x + 3, SOUTH - 1.9 - (i % 2) * 0.5]]) }, // prettier-ignore
-  ...[NORTH + 1, SOUTH - 1].map(z => ({ thing: 'airDuct', y: 8.3, long: 57, wide: 0.55, round: true, drop: 0.5, mouths: 3.4, color: 0xb4b8ba, places: [[183, z, 0]] })), // prettier-ignore
+  ...[NORTH + 1, SOUTH - 1].map(z => ({ thing: 'airDuct', y: 8.82, long: 57, wide: 0.68, round: true, drop: 2.65, mouths: 3.4, color: 0xb4b8ba, places: [[183, z, 0]] })), // prettier-ignore
   // green boards over the way, and the red round box beside the lamp
   ...[
     [170, 'ŞENÇAM  >\nCOZINHA  >'],
@@ -78,6 +90,6 @@ export const stationRooms = height =>
 
 /** Where its people go up and down, `[[x, z], [x, z]]` each. */
 export const stationWays = [
-  [[156, NORTH + 3.1], [212, NORTH + 3.1]], // prettier-ignore
-  [[156, SOUTH - 3.1], [212, SOUTH - 3.1]], // prettier-ignore
+  [[156, MIDDLE - WALK], [212, MIDDLE - WALK]], // prettier-ignore
+  [[156, MIDDLE + WALK], [212, MIDDLE + WALK]], // prettier-ignore
 ];

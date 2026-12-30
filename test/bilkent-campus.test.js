@@ -6,6 +6,7 @@ import { test } from 'node:test';
 
 import { closedBody } from '../examples/bilkent/bodies.js';
 import { BUILDINGS, plans } from '../examples/bilkent/buildings.js';
+import { groundOf } from '../examples/bilkent/center/place.js';
 import { centerGrounds } from '../examples/bilkent/center/grounds.js';
 import { PLAIN, RAISED } from '../examples/bilkent/outskirts.js';
 import { HOUSES } from '../examples/bilkent/data/houses.js';
@@ -32,6 +33,15 @@ test('every file of a building is on the campus, in place of a closed body', () 
     bodies = [...HOUSES, ...PLAIN.filter(({ way }) => RAISED.has(way))];
   assert.deepEqual(files.filter(name => !BUILDINGS[name]), [], 'to be named in examples/bilkent/buildings.js'); // prettier-ignore
   assert.deepEqual(files.filter(name => name !== OF_ITSELF && !bodies.some(({ file }) => file === name)), [], 'without a mapped body'); // prettier-ignore
+});
+
+test('the whole Center footprint, including the annex, stays clear of trees and plain buildings', () => {
+  const outline = BUILDINGS.center.default.outline.map(([x, z]) => groundOf.onMap(x, z));
+  for (const { x, z } of centerGrounds.trees) assert.ok(!insidePolygon(outline, x, z), `tree at ${x}, ${z}`);
+  for (const { way, points } of PLAIN) {
+    if (RAISED.has(way)) continue;
+    assert.ok(!points.some(([x, z]) => insidePolygon(outline, x, z)), `overlapping way ${way}`);
+  }
 });
 
 test('every marked space in the Center car park is available to the cars, clear of the crossing and trolley return', () => {

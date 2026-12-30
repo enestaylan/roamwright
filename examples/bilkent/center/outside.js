@@ -142,7 +142,7 @@ const restaurants = [
     y: 5,
     places: [[147.4, 116.8]],
   },
-  letters('QUICK CHINA', 0.62, 0xe8b84a, 147.4, 5.3, 116.2, 0),
+  letters('QUICK CHINA', 0.52, 0xe8b84a, 147.4, 5.19, 117.43, 0),
   // to the car park
   {
     thing: 'meshScreen',
