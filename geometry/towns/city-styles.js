@@ -38,6 +38,7 @@ import { SURFACE } from '../builder/city-surface.js';
  * @property {number[]} [parapet] How high its walls rise over the topmost flat roof, metres, at least and at most: a screen round what stands there.
  * @property {number} [setbacks] How many times the house steps back on its way up, at most.
  * @property {import('./tower-masses.js').TowerMasses} [masses] How a tower's parts stand on each other, in place of `setbacks`.
+ * @property {false} [washing] `false` where nobody hangs washing out, whatever the way of building this one is `like` has on its balconies, its lines and its roof.
  * @property {Object<string, number>} extras How often it has each of: `balconies`, `loggias`, `glazedStair` (a stair behind glass over all storeys), `fireStair`, `awnings`, `oriels`, `tank`,
  *   `coolers`, `pilasters`, 0 to 1.
  * @property {'glass' | 'lattice'} [stair='glass'] What a `glazedStair` is behind: a sheet of glass, or a lattice of pale cast blocks, open to the air.
