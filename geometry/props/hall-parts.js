@@ -9,6 +9,7 @@
  *
  * piercedWall(new GeometryBuilder(), { wide: 18, high: 10.5, across: 5, tiers: [{ foot: 0, high: 3 }, { foot: 3.5, high: 3 }, { foot: 7, high: 3 }] });
  * piercedWall(new GeometryBuilder(), { wide: 3, high: 6, across: 1, thick: 0.4, tiers: [{ foot: 0.8, high: 4.8 }], bars: [3, 6] }); // one tall window
+ * const { solids } = piercedWall(new GeometryBuilder(), { wide: 3, high: 3, across: 1, tiers: [{ foot: 0, high: 2.4, head: 'flat' }] }); // two piers and a lintel
  * barrelSkylight(new GeometryBuilder(), { wide: 8, long: 20 });
  * edgeRail(new GeometryBuilder(), { line: [[-4, 0, 0], [4, 0, 0], [4, 0, 6]], make: 'solid' });
  * ```
@@ -50,7 +51,8 @@ const HEADS = {
 
 /**
  * A wall with openings in tiers, one over another on the same axes. Its foot's middle is at the joint, its face to +z. Joints: `openings`, the foot of each,
- * `wide` and `high`, tier by tier; `top`.
+ * `wide` and `high`, tier by tier; `top`. The `solids` of an unglazed wall leave each opening at floor level free below its head.
+ * The posts and the clearance under the lintel follow the wall even when it is turned.
  */
 export const piercedWall = definePart(
   'piercedWall',
@@ -184,11 +186,43 @@ export const piercedWall = definePart(
       }
     }
     return {
+      solids: wallSolids(own, bars ? [] : holes),
       openings: holes.map(({ middle, half, foot, crown }) => standAt(own, [middle, foot, 0], half * 2, thick, { high: crown - foot })),
       top: standAt(own, [0, high, 0], wide, thick),
     };
   },
 );
+
+// Split only at ways through. A glazed opening or one above a sill still stops a walker.
+// Keep the same clearance at every viewing distance, using the lower end of each curved section.
+function wallSolids(own, holes) {
+  const { wide, thick, high } = own,
+    solids = [];
+  const add = (left, right, under = 0) => {
+    if (high > under && right > left)
+      solids.push({ ...standAt(own, [(left + right) / 2, under, 0], right - left, thick, { high: high - under }), under });
+  };
+  let from = -wide / 2;
+  for (const { middle, half, foot, flat, topAt } of holes) {
+    if (foot) continue;
+    const left = middle - half,
+      right = middle + half;
+    add(from, left);
+    if (flat) add(left, right, topAt(middle));
+    else {
+      const count = ARC[1];
+      let edge = left;
+      for (let i = 1; i <= count; i++) {
+        const next = middle - half * Math.cos((i * Math.PI) / count);
+        add(edge, next, Math.min(topAt(edge), topAt(next)));
+        edge = next;
+      }
+    }
+    from = right;
+  }
+  add(from, wide / 2);
+  return solids;
+}
 
 // The way the underside of an opening's head faces at a place across it.
 function underAt(at, topAt) {
