@@ -931,7 +931,7 @@ const streets = [{way: 1, line: [[0,0],[80,0]], width: 6}];
 const fences = roadsideFences({streets,rows:[{way:1,side:'r',form:'yard'}],forms:{yard:{gate:12}}});
 ```
 
-**Gives back:** Near and far face groups, their centres and collision shapes. **Shown by:** [bilkent/estates/walls.js](../../examples/bilkent/estates/walls.js).
+**Gives back:** Near and far face groups, their centres and collision shapes. **Shown by:** [bilkent/around/dogramaci.js](../../examples/bilkent/around/dogramaci.js), [bilkent/estates/walls.js](../../examples/bilkent/estates/walls.js).
 
 ## Tables and chairs of a cafe on a pavement, a terrace or a square
 

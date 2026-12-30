@@ -16,7 +16,6 @@ import { placesAlong } from 'roamwright/math/plane/along-line.js';
 import { createOutlineField } from 'roamwright/math/plane/outline-field.js';
 import { insetPolygon, insidePolygon, polygonArea, polygonCentre } from 'roamwright/math/plane/polygon.js';
 import { rectangleCorners } from 'roamwright/math/plane/rectangles.js';
-import { PARK_HEDGE } from './around/boulevard.js';
 import { HILL_TRACKS } from './around/east-hill.js';
 import { GARDEN_TRACKS } from './around/market-bank.js';
 
@@ -382,7 +381,6 @@ function treePlaces(isOpen, seed, clear = [], first = [], more = [], fillSlopes)
     for (const { kind, x, z, size } of slope.trees) if (isPastEyes({ x, z })) set(kind, x, z, size);
     shrubs.push(...slope.shrubs);
   }
-  shrubs.push(...plantWays({ ways: [PARK_HEDGE], isFree: isOpen, clear, seed }));
   return { trees: Float32Array.from(numbers), shrubs };
 }
 

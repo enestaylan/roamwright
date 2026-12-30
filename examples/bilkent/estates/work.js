@@ -3,6 +3,7 @@
  * @module
  */
 import { buildMappedQuarter } from 'roamwright/geometry/towns/mapped-quarter.js';
+import { officeRailings } from '../around/dogramaci.js';
 import { bareLand } from '../levels.js';
 import { FAR_ROADS, ROUND_ROADS } from '../outskirts.js';
 import { estateGardens } from './gardens.js';
@@ -20,21 +21,22 @@ const HOUSES = 'estate houses',
   WALLS = 'estate walls';
 
 // The wire mesh belongs to the sports club. Its solids join the garden walls and the pond deck in the same collision index.
-function wallsAndGrounds() {
+function wallsAndGrounds(land) {
   const club = clubHalls(),
-    parts = [estateWalls(), pondDeck(), club];
+    parts = [estateWalls(), pondDeck(), club, officeRailings(land)];
   return { meshes: club.meshes, walls: parts.flatMap(({ walls }) => walls), solids: parts.flatMap(({ solids }) => solids) };
 }
 
-/** @returns {Record<string, Function>} The jobs by their names, for `attachWorker`. */
-export const estateJobs = () => ({
+/** @param {Function} land The laid ground for the walls along the graded boulevard.
+ * @returns {Record<string, Function>} The jobs by their names, for `attachWorker`. */
+export const estateJobs = land => ({
   [HOUSES]: () =>
     buildMappedQuarter(
       { houses: estateHouses(), streets: STREETS, heightAt: bareLand, things: estateThings() },
       { allFronts: true, shops: shopsOfHouse },
     ),
   [HEDGES]: () => ({ hedges: estateHedges(), ...estateGardens(), reeds: pondReeds() }),
-  [WALLS]: wallsAndGrounds,
+  [WALLS]: () => wallsAndGrounds(land()),
   [TREES]: () =>
     estateTrees({ heightAt: bareLand, roads: [...ROUND_ROADS, ...FAR_ROADS] }).map(({ kind, x, z, size }) => ({ kind, x, z, size })),
 });

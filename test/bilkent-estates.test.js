@@ -27,9 +27,12 @@ test('the streets of the estates, their planting, houses and fences are built wh
   const { estateJobs } = await import('../examples/bilkent/estates/work.js');
   const { estateBays, streetAreas, streetMouths } = await import('../examples/bilkent/estates/streets.js');
   const { roadSheet } = await import('../examples/bilkent/outskirts.js');
+  const { campusGround } = await import('../examples/bilkent/ground.js');
+  const { plans } = await import('../examples/bilkent/buildings.js');
+  const { layCountry } = await import('../geometry/ground/laid-country.js');
   const { isOnRoad } = roadSheet();
   for (const places of [estateBays(isOnRoad), streetAreas(), streetMouths(isOnRoad)]) assert.ok(places.length > 0);
-  for (const [name, job] of Object.entries(estateJobs())) assert.ok(built(job()) > 300, name);
+  for (const [name, job] of Object.entries(estateJobs(() => layCountry(campusGround(plans))))) assert.ok(built(job()) > 300, name);
 });
 
 test('the country beyond the campus is told whole, and nothing grows by itself on a court or a road of it', async () => {

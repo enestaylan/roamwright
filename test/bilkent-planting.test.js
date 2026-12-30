@@ -9,6 +9,7 @@ import { insidePolygon, polygonCentre } from '../math/plane/polygon.js';
 import { nearestOnLine, placesAlong } from '../math/plane/along-line.js';
 import { PARK_WIRE } from '../examples/bilkent/around/boulevard.js';
 import { ROUND_ROADS } from '../examples/bilkent/outskirts.js';
+import { officeRailings } from '../examples/bilkent/around/dogramaci.js';
 import { HILL_TRACKS } from '../examples/bilkent/around/east-hill.js';
 import { GARDEN_TRACKS } from '../examples/bilkent/around/market-bank.js';
 
@@ -273,7 +274,7 @@ test('the market bank, wood and dry shoulder continue across the eastern edge of
 
 test('the gate woods screen both sides of the boulevard and the wire follows the hedge clear of both entrances', () => {
   const woods = stems.map((tree, i) => ({ ...tree, kind: FORMS[Math.floor(trees[i * 5 + 4] * FORMS.length)].name }));
-  woods.push(...estateJobs()['estate trees']());
+  woods.push(...estateJobs(() => land)['estate trees']());
   const hedge = shrubs.filter(({ name, x, z }) => name === 'hedge' && lineDistance(PARK_WIRE.line, x, z) < 1.5);
   assert.ok(PARK_WIRE.line.at(-1)[0] - PARK_WIRE.line[0][0] >= 95);
   for (const { x, z } of placesAlong(PARK_WIRE.line, 0.25)) {
@@ -310,4 +311,38 @@ test('the gate woods screen both sides of the boulevard and the wire follows the
       leg + ' trees per 40 m: ' + counts,
     );
   }
+});
+
+test('the office railings follow the sloping east boulevard behind the walk, with the pines on the inside', () => {
+  const { walls, solids } = officeRailings(land),
+    { line } = ROUND_ROADS.find(road => road.leg === 'south'),
+    wood = stems.filter(({ x, z }) => x > 1160 && x < 1250 && z > -1290 && z < -875);
+  assert.ok(walls.every(({ near, far }) => near.position.length > far.position.length && far.position.length > 0));
+  let length = 0;
+  for (const { points, y1 } of solids) {
+    const [[a, b], [c, d], [e, f], [g, h]] = points,
+      x0 = (a + g) / 2,
+      z0 = (b + h) / 2,
+      x1 = (c + e) / 2,
+      z1 = (d + f) / 2,
+      start = land.heightAt(x0, z0),
+      end = land.heightAt(x1, z1);
+    assert.ok(Math.abs(y1 - Math.max(start, end) - 2.07) < 0.001);
+    length += Math.hypot(x1 - x0, z1 - z0);
+    for (const t of [0, 0.25, 0.5, 0.75, 1]) {
+      const x = x0 + (x1 - x0) * t,
+        z = z0 + (z1 - z0) * t;
+      assert.ok(!HARD.has(land.surfaceAt(x, z)), 'a drive or walk is blocked at ' + [x, z]);
+      assert.ok(nearestOnLine(line, x, z).away > 5);
+      assert.ok(Math.abs(land.heightAt(x, z) - (start + (end - start) * t)) < 0.15);
+      assert.ok(
+        wood.every(tree => Math.hypot(x - tree.x, z - tree.z) > 0.55),
+        'trunk in railings at ' + [x, z],
+      );
+    }
+  }
+  assert.ok(length > 352 && length < 373, length);
+  assert.ok(wood.filter(({ z }) => z < -1200).length >= 90);
+  assert.ok(wood.filter(({ z }) => z > -1165 && z < -1115).length >= 30);
+  assert.ok(!wood.some(({ x, z }) => z > -1095 && z < -950 && nearestOnLine(line, x, z).away < 12));
 });
