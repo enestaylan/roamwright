@@ -150,6 +150,25 @@ field.buildRidges(into, { Y: groundAt }, mulberry32(61));
 
 **Gives back:** The rows, draped patches and static field works. Each method takes an optional final frame breather.
 
+## A flight case, a stage monitor, a music stand, things for a concert, a stage that is being set up
+
+`STAGE_THINGS` of `geometry/towns/stage-things.js` ([Parts](part.md)). What stands about a stage while it is made ready and when it is played on: cases on castors with metal edges, monitors that lie before a singer, a stand for the notes. Kinds of `buildFitting`, beside its `speaker` and `coil`. Worker-safe.
+
+```js
+import { CityFaces } from 'roamwright/geometry/builder/city-surface.js';
+import { STAGE_THINGS } from 'roamwright/geometry/towns/stage-things.js';
+import { buildFitting } from 'roamwright/geometry/towns/street-fittings.js';
+
+const faces = new CityFaces(),
+  at = { y: 1, z: 0, ax: 1, az: 0, pick: 0.4 };
+buildFitting(faces, { ...at, kind: 'flightCase', x: 0, size: [1.2, 0.6, 0.8] });
+buildFitting(faces, { ...at, kind: 'stageMonitor', x: 2 });
+buildFitting(faces, { ...at, kind: 'musicStand', x: 3, up: 0.95 });
+console.log(Object.keys(STAGE_THINGS)); // all there are
+```
+
+**In `STAGE_THINGS`:** `flightCase`, `stageMonitor`, `musicStand`.
+
 ## A flight of stone steps up a slope or to a podium
 
 `stoneStairFlight` of `geometry/towns/stone-stairs.js` ([Parts](part.md)). Outdoor stone stair flights: builds straight flights of grounded masonry treads (each solid down to `footY` so sloping ground never shows daylight beneath them), optional flanking cheek walls and collider callbacks, and returns the flight metrics needed to bind a walkable ramp deck. Works in standard builder `(x, z)` coordinates (for a town's `(u, v)` frame pass `[u, -v]`). Worker-safe.
@@ -333,7 +352,7 @@ barredGate(into, { ahead: 14, wide: 2.8, ajar: 0.7 });
 
 ## A minaret, a factory chimney or a slim light on a quay
 
-`slenderTower` of `geometry/towns/slender-tower.js` ([Parts](part.md)). A tower far higher than it is broad: a square foot, a many-sided shaft that narrows, balconies on corbels in steps, a set-back head and a pointed cap. The same call is a minaret, the chimney of a works or a light over a harbour. A broad round tower with windows is `greatTower` (great-tower.js). Worker-safe.
+`slenderTower` of `geometry/towns/slender-tower.js` ([Parts](part.md)). A tower far higher than it is broad: a square foot, a many-sided shaft that narrows, balconies on corbels in steps, a set-back head and a pointed cap. The same call is a minaret, the chimney of a works or a light over a harbour. A broad round tower with windows is `greatTower` (great-tower.js). One of today, square and clad in slabs, is `layCladTower` (geometry/premises/clad-tower.js). Worker-safe.
 
 ```js
 import { createUnitShapes } from 'roamwright/geometry/builder/primitives.js';
@@ -785,7 +804,7 @@ buildFitting(faces, { kind: 'nameWall', text: 'PARK EVLERİ', badge: 'fir', long
 buildFitting(faces, { kind: 'pillar', posters: 12, colour: 0x8e3b2e, x: 4, y: 0, z: 0, ax: 1, az: 0, pick: 0.7 });
 ```
 
-**Shown by:** [bilkent/green/things.js](../../examples/bilkent/green/things.js), [bilkent/planting.js](../../examples/bilkent/planting.js).
+**Shown by:** [bilkent/green/things.js](../../examples/bilkent/green/things.js), [bilkent/odeon/mason.js](../../examples/bilkent/odeon/mason.js).
 
 **Made of:**
 
@@ -856,6 +875,23 @@ gableRoof(into, { at: top.at, fits: top, rise: 3, lights: false });
 doorSteps(into, { at: front.at, wide: 12, count: 5, deep: 5 });
 pillar(into, { at: front.at, ahead: 2, up: 0.95, row: 4, gap: 3.4, high: 8 }); // four in a row
 ```
+
+## A ticket window, a box office, a counter in a wall, a hatch one is served at
+
+`ticketWindowPlan` of `geometry/towns/ticket-windows.js` ([Parts](part.md)). Windows in a wall at which one is served from within: tickets before a theatre, a stadium, a station or a museum, change at a kiosk. Each has a frame, a stone shelf with a hollow to pass money under the glass, a round of holes to speak through, a shutter that is up, half down or shut, and a board over them all with a name. A kind of `buildFitting`; its back is at the frame's origin, so that it stands on a wall and needs no opening in it. Worker-safe.
+
+```js
+import { CityFaces } from 'roamwright/geometry/builder/city-surface.js';
+import { buildFitting } from 'roamwright/geometry/towns/street-fittings.js';
+import { ticketWindowPlan } from 'roamwright/geometry/towns/ticket-windows.js';
+
+const faces = new CityFaces(),
+  windows = { open: [1, 0.4, 0], wide: 0.9, between: 0.3 };
+buildFitting(faces, { kind: 'ticketWindow', x: 0, y: 0, z: 0, ax: 1, az: 0, pick: 0.4, name: 'TICKETS', ...windows });
+const [first] = ticketWindowPlan(windows).at; // centre of the open window relative to the row
+```
+
+**Gives back:** The overall width including frames and the offset of each window centre from the middle of the row, in metres.
 
 ## A town by night: lanterns along its streets, braziers in its squares, smoke from its hearths
 
@@ -1646,7 +1682,7 @@ textWidth('Ankara Garı'); // how broad it is, in the same measure
 
 ## Inner parts that several share
 
-- `geometry/towns/square-fittings.js`: What stands in a square, a park and on a campus: globe lamps with one globe, a pair or a cluster, bowls that light the trees over them, bins on a post, floodlights on the ground and on masts, bare flagpoles, a pillar pasted with posters, a glazed notice board, a stone box of clipped balls, the boom before a car park.
+- `geometry/towns/square-fittings.js`: What stands in a square, a park and on a campus: globe lamps with one globe, a pair or a cluster, bowls that light the trees over them, bins on a post or between two, floodlights on the ground and on masts, bare flagpoles, a pillar pasted with posters, a glazed notice board, a stone box of clipped balls, the boom before a car park.
 - `geometry/towns/town-interior.js`: Which cells of a town's plan lie inside its walls.
 - `geometry/towns/underfoot-things.js`: What lies in the ground of a town of today and on it: iron lids over what runs below, gratings where the rain goes, and what people and trees let fall.
 - `geometry/towns/wall-tags.js`: What is sprayed by night on the shutters and walls of a town: a name written in one breath with a single can, or swollen letters filled with a pale colour inside a dark line.

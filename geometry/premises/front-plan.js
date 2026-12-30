@@ -38,7 +38,7 @@ export const crownOver = ({ words, own }) => own?.at(-1)?.crown ?? words?.crown;
  * @property {number} [group=1] How many stand together.
  * @property {number} [gap=0.3] Metres between two of a group.
  * @property {number} [sill=0.9] Over the floor. @property {number} [head=2.4] Its top over the floor.
- * @property {number} [span=1] Over how many storeys one window goes.
+ * @property {number} [span=1] Over how many storeys one window goes; `head` then counts from the floor of the last of them.
  * @property {boolean} [band=false] One long window from margin to margin, parted by thin posts every `every` metres.
  * @property {number} [sunk=0.18] How deep the pane lies in the wall.
  * @property {number[]} [panes=[2, 1]] Panes across and up.
@@ -109,7 +109,7 @@ export function windowsOfBays({ every, of, mirror = false }, length) {
  * @param {number[]} wall.levels The height of each floor and, last, of the wall's top.
  * @param {number} [wall.lowest=0] How many of the storeys are cellars: `front.storeys` counts from the first over them.
  * @param {number} [wall.ground] The same for its balconies, where `front.storeys` tells of the cellars too.
- * @param {{ u: number, storey: number, width: number, high: number }[]} [wall.doors=[]] Doors in it, `u` metres along it their middle; no window stands in their way.
+ * @param {{ u: number, storey: number, width: number, high: number, sill?: number }[]} [wall.doors=[]] Doors in it, `u` metres along it their middle, optional absolute sill height in the plan. No window stands in their way.
  * @param {(u: number, storey: number) => boolean} [wall.isOpen] Whether a window may be here: false where the ground stands against the wall.
  * @returns {object[]} From left to right by storeys: `{ u0, u1, v0, v1, storey, kind: 'window' | 'door' | 'loggia', ... }` with what the window or the door says of itself.
  */
@@ -120,8 +120,8 @@ export function planFront(front, { length, levels, lowest = 0, ground = lowest, 
       kind: 'door',
       u0: door.u - door.width / 2,
       u1: door.u + door.width / 2,
-      v0: levels[door.storey],
-      v1: levels[door.storey] + door.high,
+      v0: door.sill ?? levels[door.storey],
+      v1: (door.sill ?? levels[door.storey]) + door.high,
     })),
     taken = (u0, u1, v0, v1) =>
       holes.some(hole => hole.kind === 'door' && hole.u0 < u1 + 0.2 && hole.u1 > u0 - 0.2 && hole.v0 < v1 && hole.v1 > v0);
@@ -142,6 +142,10 @@ export function planFront(front, { length, levels, lowest = 0, ground = lowest, 
       if (u1 - u0 < 0.25 || taken(u0, u1, foot, top) || !isOpen((u0 + u1) / 2, storey)) return;
       if ([...balconies, ...loggias].some(at => at.storey === storey && at.u0 < u1 + 0.1 && at.u1 > u0 - 0.1)) return;
       if (extra && holes.some(hole => hole.u0 < u1 && hole.u1 > u0 && hole.v0 < top && hole.v1 > foot)) return;
+      if (top > levels.at(-1))
+        throw new RangeError(
+          `front: a window of storey ${storey} ends ${(top - levels.at(-1)).toFixed(2)} m over its wall; \`head\` counts from the floor of the last storey it spans`,
+        );
       holes.push({ ...words, kind: 'window', u0, u1, v0: foot, v1: top, storey });
     };
     if (band) {
