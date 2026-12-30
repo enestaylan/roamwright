@@ -9,11 +9,10 @@
  *
  * const faces = new CityFaces();
  * buildFoldedRoof(faces, {
- *   outline: [[0, 0], [0, 12], [3, 12], [3, 18], [0, 18], [0, 30], [18, 30], [18, 0]],
- *   eaveOutline: [[0, 0], [0, 30], [18, 30], [18, 0]], // shelter the recessed entrance
+ *   outline: [[0, 0], [0, 30], [18, 30], [18, 0]],
  *   y: 7,
  *   ridge: [[9, 0], [9, 30]],
- *   eave: [1.5, 0.8, 1.2, 0.8], // one for each side of eaveOutline
+ *   eave: [1.5, 0.8, 1.2, 0.8], // one for each side of the outline
  *   dormers: [{ at: [4, 8], wide: 3.4, deep: 1.8, high: 1.1 }],
  *   boxes: [{ at: [13, 24], wide: 2.4, deep: 1.4, high: 1.9 }],
  * });
@@ -50,6 +49,23 @@ export const FOLDED_ROOF = Object.freeze({
 
 /**
  * Builds it in the plan's frame.
+ *
+ * @example Shelter an entrance under the same sheet as the hall.
+ * ```js
+ * import { CityFaces } from 'roamwright/geometry/builder/city-surface.js';
+ * import { buildFoldedRoof } from 'roamwright/geometry/premises/folded-roof.js';
+ *
+ * const faces = new CityFaces();
+ * buildFoldedRoof(faces, {
+ *   outline: [[0, 0], [0, 12], [3, 12], [3, 18], [0, 18], [0, 30], [18, 30], [18, 0]],
+ *   eaveOutline: [[0, 0], [0, 30], [18, 30], [18, 0]], // shelter the recessed entrance
+ *   y: 7,
+ *   ridge: [[9, 0], [9, 30]],
+ *   eave: [1.5, 0.8, 1.2, 0.8], // one for each side of eaveOutline
+ *   dormers: [{ at: [4, 8], wide: 3.4, deep: 1.8, high: 1.1 }],
+ *   boxes: [{ at: [13, 24], wide: 2.4, deep: 1.4, high: 1.9 }],
+ * });
+ * ```
  *
  * @param {import('../builder/city-surface.js').CityFaces} faces What it is added to; its frame is changed.
  * @param {object} o
