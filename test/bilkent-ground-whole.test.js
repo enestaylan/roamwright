@@ -24,6 +24,7 @@ import { LEVELS, bareLand } from '../examples/bilkent/levels.js';
 import { STAFF_HOUSES, staffAreas } from '../examples/bilkent/staff-quarter.js';
 import { SLOPE } from '../examples/bilkent/dorms/crossings.js';
 import { campusGround, crossings } from '../examples/bilkent/ground.js';
+import { kerbSides } from '../examples/bilkent/road-looks.js';
 import { roadSheet, ROUND_ROADS } from '../examples/bilkent/outskirts.js';
 import { startRoads } from '../examples/bilkent/life/roads.js';
 import { BAYS } from '../examples/bilkent/roads.js';
@@ -139,8 +140,9 @@ test('the bank clears the ground floor glazing of the two houses by the market',
 });
 
 test('the pavements of the staff quarter go clear of every house', () => {
-  const pavements = staffAreas().filter(area => area.surface === 'setts');
-  assert.ok(pavements.length);
+  const drives = staffAreas().filter(area => area.surface === 'setts'),
+    pavements = [...drives, ...kerbSides().walks];
+  assert.ok(drives.length && pavements.length > drives.length);
   for (const { line } of STAFF_HOUSES) {
     const ring = readMapLine(line);
     for (const [i, [x, z]] of ring.entries()) {
@@ -153,6 +155,40 @@ test('the pavements of the staff quarter go clear of every house', () => {
       }
     }
   }
+});
+
+test('the concrete footways follow the paved side through the northern bends', () => {
+  // Ask the finished land. The staff drives used to cover these walks and the opposite verges alike.
+  for (const [x, z] of [
+    [118.06, -466.72],
+    [144.52, -436.49], // 1598 by the shed and the turn to the market
+    [60.35, -380.68],
+    [96.2, -345.99],
+    [102.73, -350.07], // 1609 from the grove to both sides of the junction
+    [37.86, -474.19],
+    [90.26, -672.28], // 1610 under the pines and by the parking terrace
+  ]) {
+    const walk = land.areaAt(x, z);
+    assert.equal(walk.surface, 'flags', told([x, z]));
+    assert.equal(walk.seed, 4, told([x, z]));
+    assert.ok(walk.width >= 1.5 && walk.width < 2, told([x, z]));
+  }
+  for (const [x, z] of [
+    [111.38, -462.9],
+    [63.75, -387.59],
+    [43.45, -468.89],
+  ])
+    assert.equal(land.surfaceAt(x, z), 'grass', told([x, z]));
+  // The side street meets only the far kerb. Its end cannot cut the walk on this side.
+  for (let d = -2; d <= 2; d += 0.25) {
+    const x = 58.52 - 0.69 * d,
+      z = -495.94 + 0.725 * d;
+    assert.equal(land.surfaceAt(x, z), 'flags', told([x, z]));
+  }
+  assert.equal(land.surfaceAt(87.65, -665.04), 'asphalt');
+  assert.equal(land.areaAt(-23, -470).seed, 7); // the western median
+  assert.equal(land.surfaceAt(75.24, -455.74), 'setts');
+  assert.equal(land.surfaceAt(109.42, -337.01), 'setts');
 });
 
 test('the car park opposite the market holds the road level to its eastern edge', () => {
