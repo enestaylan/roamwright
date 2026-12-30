@@ -10,8 +10,8 @@ const AXIS = DRUM_CENTRE[1],
   MAPLE = { of: 'wood', color: 0xe2cfa9 },
   STEEL = { color: 0x888885 },
   CHAIR = { thing: 'shellChair', shell: { shell: 0x393a36, pad: 0x731f2b }, frame: STEEL },
-  TALL = { thing: 'bookStack', wide: 3.6, wood: 0xe2a84e, full: 0.91 },
-  COLUMN = { wide: 0.56, colour: 0xf9edc6, surface: 'paint' };
+  TALL = { thing: 'bookStack', wide: 3.6, wood: 0xbda436, full: 0.91 },
+  COLUMN = { wide: 0.56, colour: 0xfffba8, surface: 'paint' };
 
 const LOW = {
   thing: 'bookStack',
@@ -54,8 +54,8 @@ function study(tables, carrels) {
 const hall = {
   serves: 'readingRoom',
   use: undefined,
-  floor: { surface: 'paint', colour: 0xf9edca, wear: 0.14 },
-  lamps: { size: [1.22, 0.18], every: 2.55, colour: 0xffefc5, power: 1.24 },
+  floor: { surface: 'paint', colour: 0xfffcc3, wear: 0.14 },
+  lamps: { size: [1.22, 0.18], every: 2.55, colour: 0xfff5b0, power: 4.05 },
   wall: { surface: 'paint', colour: 0xece6d9, dado: null },
 };
 
@@ -71,7 +71,7 @@ export const reference = {
           [-35, AXIS],
         ],
         wide: 1.55,
-        colour: 0xe69158,
+        colour: 0xcf8052,
       },
     ],
   },
@@ -85,7 +85,7 @@ export const reference = {
     ],
   },
   things: [
-    { ...LOW, colors: [0x403a31, 0x645039, 0x363841, 0x654027], places: [[-29.5, 0.4]] },
+    { ...LOW, colors: [0x403a31, 0x645039, 0x3b2f23, 0x654027], places: [[-29.5, 0.4]] },
     { ...LOW, colors: [0xd94332, 0xbc352e, 0x604037, 0xe0ba75], places: [[-29.5, 3.4]] },
     { ...TALL, places: [-6.05, -4.2, -2.35, -0.5, 4.3, 6.15, 8, 9.85].map(z => [-24.25, z]) },
     ...study(

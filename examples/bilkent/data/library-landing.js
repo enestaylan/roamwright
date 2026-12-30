@@ -11,7 +11,7 @@ const EAST = Math.PI / 2,
   BLACK = 0x262426,
   STEEL = 0xa6a3a0,
   RED = 0x962635,
-  TRAVERTINE = { surface: 'travertinePanels', colour: 0xb69970, wear: 0.15, dado: null };
+  TRAVERTINE = { surface: 'travertinePanels', colour: 0xac956c, wear: 0.15, dado: null };
 
 const bands = [
   [
@@ -57,7 +57,7 @@ const columns = {
   round: true,
   wide: 1.05,
   surface: 'stone',
-  colour: 0xc5b895,
+  colour: 0xb0872c,
 };
 const plans = columns.at.map(([x, z]) => [x + 0.94, z, EAST]);
 const gates = [
@@ -211,7 +211,7 @@ export const entrance = {
     wear: 0.12,
     inlays: [
       { wide: 0.46, colour: 0x302e2b },
-      { wide: 0.31, colour: 0x935c43 },
+      { wide: 0.31, colour: 0xa3724c },
     ].flatMap(stone => bands.map(line => ({ ...stone, line }))),
   },
   things: [...gates, ...exhibits, ...loans],
@@ -250,7 +250,7 @@ const endDesks = [
 export const accessible = {
   name: 'accessible',
   floor: { surface: 'paint', colour: 0xb6d5dc, wear: 0.11 },
-  wall: { surface: 'paint', colour: 0xadc9e9, dado: null },
+  wall: { surface: 'paint', colour: 0x8a9eb8, dado: null },
   lamps: { every: 2.4, size: [0.2, 1.27], colour: 0xe3f1ff },
   doors: [{ to: 'northPassage', wide: 1.1 }],
   things: [
