@@ -24,7 +24,8 @@ import { TAU } from '../../math/numbers/scalar.js';
 import { overFrames } from '../../runtime/frames/in-steps.js';
 import { createCellLod } from '../batches/cell-lod.js';
 import { meshTreeBins } from './plant-cells.js';
-import { cardOnly } from '../../geometry/rooms/card-only.js';
+import { freeArray } from '../../geometry/meshes/geometry-view.js';
+import { allCardOnly } from '../../geometry/rooms/card-only.js';
 import { treeImpostorAtlasOfRows } from '../batches/tree-impostor-atlas.js';
 import { bakeTreeImpostorRow } from '../batches/tree-impostor-row.js';
 
@@ -209,7 +210,7 @@ export function standPlaceTrees(
     shareByThickness(stood, { whole, most });
     const made = createCellLod({ compact: true, instanceJitter: 0.15, impostorAtlas });
     made.batch(stood, parent);
-    for (const geometry of [...forms.near, ...forms.far]) cardOnly(geometry);
+    allCardOnly([...forms.near, ...forms.far]);
     stands.push({ cells: stood, lod: made });
     return stood.reduce((sum, { full }) => sum + full, 0);
   }
@@ -224,8 +225,10 @@ export function standPlaceTrees(
   async function standFarther() {
     await ready;
     const all = await growing;
-    growing = null; // their pictures are on the card
-    return place.later ? overFrames(stand(all, await place.later())) : 0;
+    growing = null;
+    const many = place.later ? await overFrames(stand(all, await place.later())) : 0;
+    for (const { rgba } of all.rows) freeArray(rgba); // the pictures are in the atlas
+    return many;
   }
   const looks = { camera, farDistance: light, impostorDistance: seen, shadowRange: shade, lightDirection: null, shadowMiddle: null },
     toSun = new THREE.Vector3();

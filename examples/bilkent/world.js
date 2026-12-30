@@ -209,10 +209,7 @@ function build(world) {
     });
   addHouses(spaces, solidsOfCars(parked), { room: 0.2 });
   const mirror = createBasinMirror({ renderer, scene, camera, basins: land.pools, material: land.water.mesh.material });
-  const graduate = standPerson(
-      { ...world, comers: null },
-      { ...graduateStands, lamps: { ...graduateStands.lamps, uniforms: kit.uniforms } },
-    ),
+  const graduate = standPerson(world, { ...graduateStands, lamps: { ...graduateStands.lamps, uniforms: kit.uniforms } }),
     ball = createGameBall(group, kit.inside.cloth),
     birds = createStandingFlocks([...FLOCKS, ...GREEN_BIRDS], { heightAt: land.groundAt, lens: camera, random: mulberry32(SEED) });
   group.add(birds.group);
