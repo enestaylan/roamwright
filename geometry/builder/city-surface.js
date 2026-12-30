@@ -9,6 +9,7 @@
  *   { frame, length } = wallFrame([0, 0], [8, 0], 0); // from one corner of the house to the next
  * faces.place(frame).use(SURFACE.travertinePanels, [0.72, 0.64, 0.51], 0.15); // aligned panels of vein-cut stone, their colour and wear
  * faces.panel(0, 0, length, 3); // three metres high
+ * faces.use(SURFACE.mottledTravertine, [0.8, 0.74, 0.68], 0.1).panel(0, 3, length, 6); // long staggered slabs with open pores
  * faces.use(SURFACE.grass, [0.22, 0.16, 0.09], 0.5, GRASS_LITTER.needles); // a pine wood's floor
  * ```
  *
@@ -76,10 +77,11 @@ export const SURFACE = Object.freeze({
   cladding: 35, // smooth sheets hung on a wall in line with dark open joints, of three breadths and two heights; its seed is their module in centimetres, 60 to 180
   veneer: 31, // sheets of thin wood on board, varnished: wainscots, cupboards, doors; metres up run along its grain
   travertine: 32, // sawn slabs in courses, hardly a shade between them, the stone's level beds and pits in each; on a floor the same slabs, larger
+  mottledTravertine: 36, // long slabs with dark, porous beds interleaved with tight, pale ones
   tactile: 33, // 30 cm paving with warning studs, or with seed many ribs running along the walk
   seamed: 37, // sheet metal in long trays with standing seams between them, or boards with a groove: metres along run across them; its seed is a tray's breadth in centimetres, fifty where it is under ten
   gutter: 29, // the road along a kerb, metres along being across it with the kerb at 0: grit, damp and what the wind has blown there
-  slabPanels: 36, // thin slabs of stone or cast panels hung before a wall; its seed is the size of one (`slabSeed`)
+  slabPanels: 38, // thin slabs of stone or cast panels hung before a wall; its seed is the size of one (`slabSeed`)
 });
 
 const SLAB_UNIT = 0.3; // metres
@@ -124,6 +126,7 @@ export const WORN_BY = Object.freeze(
       render: 0.013,
       stone: 0.014,
       travertine: 0.014,
+      mottledTravertine: 0.014,
       setts: 0.014,
     },
     ...{ granite: 0.016, quay: 0.022, rubble: 0.026 },

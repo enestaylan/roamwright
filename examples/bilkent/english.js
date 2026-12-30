@@ -54,7 +54,7 @@ const NAMES = {
   'UMRAM · Aysel Sabuncu Beyin Araştırmaları Merkezi': 'UMRAM, Aysel Sabuncu Brain Research Center',
   'Ankuva AVM': 'Ankuva Shopping Center',
   'Yükseköğretim Kalite Kurulu': 'Higher Education Quality Council',
-  'Doğramacızade Ali Sami Paşa Camii': 'Doğramacızade Ali Sami Paşa Mosque',
+  'Doğramacızade Ali Paşa Camii': 'Doğramacızade Ali Paşa Mosque',
 };
 
 // What a name says by its form: the words after a pattern's own stay as they are.

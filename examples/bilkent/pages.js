@@ -7,6 +7,7 @@
  */
 import { CREDITS, LAWNS, ROADS, WATERS, WOODS } from './data/map.js';
 import { HOUSES } from './data/houses.js';
+import { CITY_HOUSES } from './data/plain-houses.js';
 import { GREEN_PAGES } from './green/pages.js';
 import { STAFF_ROWS } from './data/staff-houses.js';
 
@@ -346,6 +347,19 @@ const PLACES = [
     ],
   },
   {
+    slug: 'dogramacizade-ali-pasa-mosque',
+    name: 'Doğramacızade Ali Paşa Mosque',
+    native: 'Doğramacızade Ali Paşa Camii',
+    title: 'Doğramacızade Ali Paşa Mosque in Bilkent, Ankara, in 3D',
+    description:
+      'Walk through the garden of Doğramacızade Ali Paşa Mosque in Bilkent, cross the courtyard and step into the prayer hall beneath its glass dome.',
+    text: [
+      'A slender square minaret marks the mosque beyond Bilkent Center. Erkut Şahinbaş designed the building, which opened in 2008. From the garden you can see the glass dome rising out of a low, bronze-coloured roof.',
+      'Follow the terrace to the opening in the middle of the long stone wall. Two covered walks flank the courtyard. Dark stone beds hold four young trees, and pale bands of pebbles cross the paving to the steps of the prayer hall.',
+      'The mosque’s name runs along the travertine above the carved doors. Inside, the stripes in the carpet mark the prayer rows. Look up past the rings of lights to see the timber ceiling fold in towards the dome.',
+    ],
+  },
+  {
     slug: 'odeon',
     name: 'Bilkent Odeon',
     native: 'Bilkent Odeon',
@@ -380,6 +394,11 @@ export const PAGES = {
     text: ['Merkez Kampüs, on its hillside west of Ankara. Pick a place to read about it and step into the 3D campus at that very spot.'],
     picture: 'aerial',
   },
-  map: { houses: [...HOUSES, ...STAFF_ROWS].map(({ line }) => line), roads: ROADS, greens: [LAWNS, WOODS], waters: WATERS },
+  map: {
+    houses: [...HOUSES, ...STAFF_ROWS, ...CITY_HOUSES.filter(({ file }) => file)].map(({ line }) => line),
+    roads: ROADS,
+    greens: [LAWNS, WOODS],
+    waters: WATERS,
+  },
   places: PLACES,
 };

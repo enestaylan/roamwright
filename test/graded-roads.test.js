@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { gradeRoads, roadHeights, roadRounds } from '../geometry/ground/graded-roads.js';
-import { workedHeights } from '../geometry/ground/ground-heights.js';
+import { risingLawn, workedHeights } from '../geometry/ground/ground-heights.js';
 import { layCountry } from '../geometry/ground/laid-country.js';
 
 const slope = (x, z) => x * 0.09 + z * 0.05 + 0.5 * Math.sin(x * 0.4) * Math.cos(z * 0.3),
@@ -91,4 +91,15 @@ test('no wedge stays open where a road goes on in a bend as another', () => {
   assert.deepEqual(rounds.map(({ width, road }) => [width, road]), [[6, 1]]); // prettier-ignore
   assert.equal(ground([]).surfaceAt(-1.2, 21), 'grass');
   assert.equal(ground(rounds).surfaceAt(-1.2, 21), 'asphalt');
+});
+
+test('a lawn lies level along its foot and rises evenly past it, whichever way it is turned', () => {
+  const outline = [[0, 0], [20, 0], [20, 40], [0, 40]], // prettier-ignore
+    turn = ([x, z]) => [x * 0.8 - z * 0.6, x * 0.6 + z * 0.8],
+    lawn = risingLawn({ outline: outline.map(turn), foot: [[0, 10], [20, 10]].map(turn), y: 2, climb: 0.05 }), // prettier-ignore
+    high = (x, z) => lawn.grades[0].y(...turn([x, z]));
+  assert.ok(Math.abs(high(4, 3) - 2) < 1e-9 && Math.abs(high(16, 10) - 2) < 1e-9);
+  assert.ok(Math.abs(high(10, 30) - 3) < 1e-9);
+  assert.equal(lawn.areas[0].surface, 'grass');
+  assert.throws(() => risingLawn({ outline, foot: [[1, 1], [1, 1]] }), RangeError); // prettier-ignore
 });
