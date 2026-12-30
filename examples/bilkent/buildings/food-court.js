@@ -864,6 +864,7 @@ const bookshop = {
 export default [foodCourt, bookshop];
 
 const aroundFoodCourt = {
+  services: { pipes: 0, boxes: 0, units: 0, hoods: 0, lights: 0, stairs: 0, networks: false, seed: 67 },
   aprons: terrace,
   // the wide grey steps under the roof, to a landing before the doors
   decks: [
@@ -996,6 +997,7 @@ const aroundFoodCourt = {
 };
 
 const aroundBookshop = {
+  services: { pipes: 0, boxes: 0, units: 0, hoods: 0, lights: 0, stairs: 0, networks: false, seed: 71 },
   aprons: streetPaving,
   things: [
     {

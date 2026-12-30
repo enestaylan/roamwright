@@ -19,7 +19,8 @@ import { createPreShow } from './pre-show.js';
 
 const AT_ONCE = 48, // meshes chosen together, before it is asked again what is nearest
   EACH = 6, // of them to a frame, as far as its bytes go
-  LOOKS = 1500; // milliseconds between two looks for what has joined, once all is sent
+  LOOKS = 1500, // milliseconds between two looks for what has joined, once all is sent
+  WAITED_FOR = 4e6; // bytes to a frame of what somebody waits to show: a hall's furniture, a hundred megabytes of it, is there in half a second
 
 // Whether some of a mesh's arrays are only held until the card has them.
 function isHeld({ attributes, index }) {
@@ -41,13 +42,16 @@ function isHeld({ attributes, index }) {
  *   that is hidden goes in pieces.
  * @param {() => boolean} [o.mayGo] Whether there is room for it now: asked before each few meshes, so that nothing is sent while frames are late.
  * @param {(what: () => void, ms: number) => unknown} [o.later=setTimeout]
- * @returns {{ start: () => void, left: () => number, dispose: () => void }} `left`: how many meshes it still found to send when it last looked.
+ * @returns {{ start: () => void, left: () => number, send: (meshes: THREE.Mesh[]) => Promise<void>, dispose: () => void }} `left`: how many meshes it still found to send when it last
+ *   looked; `send` sends these before all others, one call after another: whoever has just made them shows them once it is kept, so that no frame has them to send whole.
  */
 export function createSentAhead({ renderer, scene, camera, root = scene, bytesPerFrame = 1.5e6, mayGo = () => true, later = setTimeout }) {
   const preShow = createPreShow({ renderer, scene, camera, maxBytesPerFrame: bytesPerFrame, maxMeshesPerFrame: EACH }),
     stop = new AbortController(),
+    asked = createPreShow({ renderer, scene, camera, maxBytesPerFrame: WAITED_FOR, maxMeshesPerFrame: EACH }),
     tried = new WeakSet(); // shapes that were sent once: one the card did not take is left to the renderer
-  let isOver = false,
+  let before = Promise.resolve(), // what was sent for whoever waits
+    isOver = false,
     hasBegun = false,
     left = 0;
 
@@ -95,10 +99,22 @@ export function createSentAhead({ renderer, scene, camera, root = scene, bytesPe
       void go();
     },
     left: () => left,
+    send(meshes) {
+      for (const { geometry } of meshes) tried.add(geometry);
+      const sent = before
+        .then(() => !isOver && asked.prepare(meshes, { warmPipelines: false, signal: stop.signal }))
+        .then(
+          () => {},
+          () => {}, // the frame that shows them sends them
+        );
+      before = sent;
+      return sent;
+    },
     dispose() {
       isOver = true;
       stop.abort();
       preShow.dispose();
+      asked.dispose();
     },
   };
 }

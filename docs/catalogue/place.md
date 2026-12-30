@@ -602,6 +602,10 @@ Level 4 of 6; made of: [Wholes](whole.md); goes into: [A world](world.md). [All 
 
 `createTownLights` of `geometry/towns/town-lights.js`: [its smallest example](geometry-towns-s-z.md#a-town-by-night-lanterns-along-its-streets-braziers-in-its-squares-smoke-from-its-hearths).
 
+## A town of a thousand kerbs that one walks through without a hitch
+
+`createEdgesAhead` of `rendering/world/edges-ahead.js`: [its smallest example](rendering-world.md#a-town-of-a-thousand-kerbs-that-one-walks-through-without-a-hitch).
+
 ## A town seen across a strait or a plain, by day and by night
 
 `createFarTown` of `rendering/towns/far-town.js`: [its smallest example](rendering-towns.md#a-town-seen-across-a-strait-or-a-plain-by-day-and-by-night).
@@ -805,6 +809,10 @@ Level 4 of 6; made of: [Wholes](whole.md); goes into: [A world](world.md). [All 
 ## Benches, jars and barrels before the houses of an old street, the doors left free
 
 `planBeforeDoors` of `geometry/towns/before-doors.js`: [its smallest example](geometry-towns-a-f.md#benches-jars-and-barrels-before-the-houses-of-an-old-street-the-doors-left-free).
+
+## Bicycles, stands, carts and cabinets that stand on a slope without a foot in the air
+
+`feetOnGround` of `geometry/towns/feet-on-ground.js`: [its smallest example](geometry-towns-a-f.md#bicycles-stands-carts-and-cabinets-that-stand-on-a-slope-without-a-foot-in-the-air).
 
 ## Birds over a harbour or a field
 

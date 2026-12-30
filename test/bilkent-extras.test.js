@@ -22,13 +22,14 @@ import { readMapLine } from '../geometry/maps/map-features.js';
 import { createPlaneFinder } from '../geometry/meshes/one-plane.js';
 import { readBuilding } from '../geometry/premises/building-plan.js';
 import { boxesOf, roundPlacesOf } from '../geometry/towns/fitting-room.js';
+import { groundBearing } from '../geometry/towns/feet-on-ground.js';
 import { buildInSquares } from '../geometry/towns/furnished-ways.js';
 import { buildFitting } from '../geometry/towns/street-fittings.js';
 import { insidePolygon } from '../math/plane/polygon.js';
 import { createPlacePeople } from '../motion/towns/place-people.js';
 import { bodiesOfFaces } from '../tools/one-plane.mjs';
 
-const AT_WALLS = new Set(['cashMachine', 'returnBox', 'vendingMachine', 'parcelLockers']),
+const AT_WALLS = new Set(['recyclingPoint', 'cashMachine', 'returnBox', 'vendingMachine', 'parcelLockers']),
   EVERYWHERE = [-1e4, -1e4, 1e4, 1e4],
   campus = layCountry(campusGround(plans)),
   placed = EXTRA_ROWS.map(row => ({ row, blocks: roundPlacesOf(row) })),
@@ -103,13 +104,18 @@ test('what stands at a wall hides no window', () => {
   const off = placed
     .filter(({ row }) => AT_WALLS.has(row.kind))
     .filter(({ row }) => {
-      const half =
-          boxesOf(row)[0].points.reduce((most, [x, z]) => Math.max(most, Math.abs((x - row.x) * row.ax + (z - row.z) * row.az)), 0) - 0.06,
-        ground = campus.heightAt(row.x, row.z);
-      return [-half, 0, half].some(u =>
+      const { points } = boxesOf(row)[0],
+        ground = campus.heightAt(row.x, row.z),
+        from = ([x, z], way) => (x - row.x) * way[0] + (z - row.z) * way[1],
+        reach = 0.25, // how far off the wall its back may be
+        half = Math.max(...points.map(point => from(point, [row.ax, row.az]))) - reach,
+        behind = Math.max(...points.map(point => from(point, [row.az, -row.ax]))); // (its back, which is what is at the wall)
+      return [-half, -half / 2, 0, half / 2, half].some(u =>
         openings.some(
           ({ line, low, high }) =>
-            nearLine(line, row.x + row.ax * u, row.z + row.az * u) < 0.12 && low < ground + 1.9 && high > ground + 0.2,
+            nearLine(line, row.x + row.ax * u + row.az * behind, row.z + row.az * u - row.ax * behind) < reach &&
+            low < ground + 1.25 &&
+            high > ground + 0.2,
         ),
       );
     })
@@ -142,6 +148,13 @@ test('each foot of each of them is on the ground', () => {
 });
 
 // (a stand's chairs stand as high as its table: beyond the edge of the square they would hang in the air)
+test('nothing set out on the campus reaches over the edge of a terrace or a step', () => {
+  const { furnished } = standingOn({ surfaceAt: campus.surfaceAt, groundAt: campus.heightAt }, campusGround(plans).roads),
+    bearing = groundBearing({ heightAt: campus.heightAt });
+  assert.ok(furnished.length > 800);
+  assert.deepEqual(furnished.filter(row => bearing(row) !== row).map(named), []);
+});
+
 test('whoever sits at the stand of a club has the ground of its table under their chair', () => {
   const stands = EXTRA_ROWS.filter(({ kind }) => kind === 'clubStand'),
     seats = [...EXTRA_POSTS, ...extraStays(EVERYWHERE)]

@@ -37,7 +37,7 @@ const KNOWN = [
   { at: [89.5, -538.5], from: [92, -532], kind: 'roadSign', face: 'parking', plateArrow: 'left', plateColour: 0xb9b8b2, plateInk: 0x1d1e20, up: 1.9 },
   { at: [88.6, -539], from: [92, -532], kind: 'wordPanel', posts: 1, wide: 0.62, foot: 0.95, rim: RED, ink: RED, lines: [{ text: 'LOJMAN' }, { text: 'SAKİNLERİNE AİT' }, { text: 'PARK YERİDİR' }] },
   { at: [119, 102], from: [130, 111], kind: 'wayBoard', wide: 1.8, each: 0.19, foot: 0.5, rows: [{ text: 'Öğrenci Sağlık Merkezi', more: 'Acil Girişi' }, { text: ' ' }] },
-  { at: [6, 78], from: [0, 87], kind: 'wayBoard', wide: 1.7, each: 0.19, foot: 0.55, rows: [{ text: 'Öğrenci Sağlık Merkezi', arrow: 'left' }] },
+  { at: [-10.4, 88.4], from: [-9, 77], kind: 'wayBoard', wide: 1.7, each: 0.19, foot: 0.55, rows: [{ text: 'Öğrenci Sağlık Merkezi', arrow: 'left' }] },
   { at: [28, -88], from: [17, -73], kind: 'nameStone', text: 'KÜTÜPHANE' },
   { at: [-176.5, 213], from: [-187, 208], kind: 'lotBoard', name: 'SL2', over: 'OTOPARK / LOT', words: EMERGENCY },
   { at: [96, -367], from: [85, -372], kind: 'lotBoard', name: 'U2', over: 'OTOPARK / LOT', words: EMERGENCY },

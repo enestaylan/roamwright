@@ -18,6 +18,7 @@
  * @need one long piece of work spread over frames, or done at once where nobody waits
  * @module
  */
+import { pageShare } from './frame-share.js';
 import { nextFrame } from './frame-yield.js';
 
 const WORK_MS = 6; // of a frame's sixteen
@@ -44,13 +45,15 @@ function atOnce(work) {
  */
 const frame = () => (typeof requestAnimationFrame === 'function' ? nextFrame() : new Promise(resolve => setTimeout(resolve, 0)));
 
-async function spread(work, { workMs = WORK_MS, now = () => performance.now(), wait = frame }) {
+async function spread(work, { workMs = WORK_MS, now = () => performance.now(), wait = pageShare.turn }) {
   for (;;) {
-    const until = now() + workMs;
-    do {
-      const step = work.next();
-      if (step.done) return step.value;
-    } while (now() < until);
+    const began = now(),
+      until = began + pageShare.left(workMs);
+    let step;
+    do step = work.next();
+    while (!step.done && now() < until);
+    pageShare.took(now() - began);
+    if (step.done) return step.value;
     await wait();
   }
 }
