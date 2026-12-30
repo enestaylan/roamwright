@@ -270,6 +270,10 @@ Level 4 of 6; made of: [Wholes](whole.md); goes into: [A world](world.md). [All 
 
 `bakeLandInOrder` of `runtime/workers/land-shaping.js`: [its smallest example](runtime-workers.md#a-land-of-a-million-points-baked-in-seconds-with-its-wear-its-horizon-and-its-woods-each-on-a-core-of-its-own).
 
+## A land of kilometres whose far roads are laid finely only where somebody comes near
+
+`createLandNearby` of `rendering/world/land-nearby.js`: [its smallest example](rendering-world.md#a-land-of-kilometres-whose-far-roads-are-laid-finely-only-where-somebody-comes-near).
+
 ## A land's ground from two or three functions of your own
 
 `createLand` of `geometry/land/land.js`: [its smallest example](geometry-land-g-l.md#a-lands-ground-from-two-or-three-functions-of-your-own).

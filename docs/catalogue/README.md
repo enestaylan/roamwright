@@ -329,6 +329,7 @@ What everything is made of and moved by: skin, stone, cloth, wood, water, light;
 - [long work that lets the page draw between its steps](runtime-frames.md#long-work-that-lets-the-page-draw-between-its-steps): `nextFrame`
 - [many beasts that go from walk to trot smoothly though the card draws them](motion-bodies.md#many-beasts-that-go-from-walk-to-trot-smoothly-though-the-card-draws-them): `PoseMix`
 - [many lamps in a street, of which each wall is lit only by those that reach it](rendering-light.md#many-lamps-in-a-street-of-which-each-wall-is-lit-only-by-those-that-reach-it): `installLocalLightCulling`
+- [many leaves on a plant of my own for a few faces](geometry-plants.md#many-leaves-on-a-plant-of-my-own-for-a-few-faces): `laySpray`
 - [many long jobs at once that together may not hold a frame](runtime-frames.md#many-long-jobs-at-once-that-together-may-not-hold-a-frame): `createSharedTurns`
 - [masonry, roof tiles, planks, brick and earth to cover walls and ground, made in code](math-textures.md#masonry-roof-tiles-planks-brick-and-earth-to-cover-walls-and-ground-made-in-code): `createSurfaceTextures`
 - [mist, smoke or water that drifts, in a shader of my own](rendering-materials.md#mist-smoke-or-water-that-drifts-in-a-shader-of-my-own): `driftNoiseGLSL`
@@ -648,6 +649,7 @@ What a whole is put together from: a hand, a garment, a wall, a floor, a wheel. 
 - [a cow heard from the herd that stands there](runtime-sound.md#a-cow-heard-from-the-herd-that-stands-there): `createCallPlaces`
 - [a crag or a harbour's rock in the same beds as the land's cliffs](rendering-land.md#a-crag-or-a-harbours-rock-in-the-same-beds-as-the-lands-cliffs): `createStrataRock`
 - [a crane, a gate or an engine that works by itself](motion-machines.md#a-crane-a-gate-or-an-engine-that-works-by-itself): `machineState`
+- [a crash barrier along the outside of a bend, a bank or a bridge](geometry-towns-g-l.md#a-crash-barrier-along-the-outside-of-a-bend-a-bank-or-a-bridge): `guardRail`
 - [a crate or a tray borne in both hands](motion-people.md#a-crate-or-a-tray-borne-in-both-hands): `borneShare`
 - [a crater in the ground, or a boulder that fell and burst](geometry-towns-m-r.md#a-crater-in-the-ground-or-a-boulder-that-fell-and-burst): `buildCraterBowl`
 - [a creature or a machine of my own on bones, from a table of its joints](rendering-bodies.md#a-creature-or-a-machine-of-my-own-on-bones-from-a-table-of-its-joints): `createJointedFigure`
@@ -834,6 +836,7 @@ What a whole is put together from: a hand, a garment, a wall, a floor, a wheel. 
 - [a house or a tower sunk and leaning, after it was built upright](geometry-land-s-z.md#a-house-or-a-tower-sunk-and-leaning-after-it-was-built-upright): `settleBuilder`
 - [a house raised while somebody walks by, with no frame lost to it](rendering-loading.md#a-house-raised-while-somebody-walks-by-with-no-frame-lost-to-it): `createPreShow`
 - [a house struck by a siege engine, a mine or a spell](geometry-towns-a-f.md#a-house-struck-by-a-siege-engine-a-mine-or-a-spell): `breachedWall`
+- [a house whose walls lie under creeper, up to the eaves and round its windows](geometry-premises.md#a-house-whose-walls-lie-under-creeper-up-to-the-eaves-and-round-its-windows): `coverFronts`
 - [a huge moon low over the land, or one that comes up out of the dark](rendering-sky.md#a-huge-moon-low-over-the-land-or-one-that-comes-up-out-of-the-dark): `createHungMoon`
 - [a hull of planks, large or small, that decks, masts and oars can stand on](geometry-ships.md#a-hull-of-planks-large-or-small-that-decks-masts-and-oars-can-stand-on): `hull`
 - [a hunt's meat, hides and bones being worked in the open](geometry-props-g-l.md#a-hunts-meat-hides-and-bones-being-worked-in-the-open): `dryingRack`
@@ -1893,6 +1896,7 @@ One thing by itself: a person, a horse, a house, a ship, a tree. Take it as it i
 - [a town's vehicles, my own among them, made without holding up the page](geometry-vehicles.md#a-towns-vehicles-my-own-among-them-made-without-holding-up-the-page): `vehicleJobs`
 - [a tree of a species of my own, grown from its numbers](geometry-plants.md#a-tree-of-a-species-of-my-own-grown-from-its-numbers): `growTree`
 - [a tree the storm threw down, with its root plate torn up](geometry-plants.md#a-tree-the-storm-threw-down-with-its-root-plate-torn-up): `toppledTree`
+- [a wall wholly under ivy or Virginia creeper, up to its eaves](geometry-plants.md#a-wall-wholly-under-ivy-or-virginia-creeper-up-to-its-eaves): `wallCoverGeometry`
 - [a watch, scent, a shoe or a burger for an advertisement on a screen](rendering-props.md#a-watch-scent-a-shoe-or-a-burger-for-an-advertisement-on-a-screen): `screenGood`
 - [a wave of mist or magic that comes down a passage, or a gate of light adrift](rendering-props.md#a-wave-of-mist-or-magic-that-comes-down-a-passage-or-a-gate-of-light-adrift): `createVeilSheets`
 - [a whole city on the horizon in one mesh](geometry-towns-a-f.md#a-whole-city-on-the-horizon-in-one-mesh): `buildPlainHouse`
@@ -1928,6 +1932,7 @@ One thing by itself: a person, a horse, a house, a ship, a tree. Take it as it i
 - [how an oak or a cedar grows, in numbers, to make another tree from](geometry-plants.md#how-an-oak-or-a-cedar-grows-in-numbers-to-make-another-tree-from): `CEDAR`
 - [how finely horses and cattle are built, and the cloth under a saddle nobody chose](geometry-animals.md#how-finely-horses-and-cattle-are-built-and-the-cloth-under-a-saddle-nobody-chose): `breedSkins`
 - [how high a creature of my own stands in a film, how far it is seen and how fast it goes](motion-bodies.md#how-high-a-creature-of-my-own-stands-in-a-film-how-far-it-is-seen-and-how-fast-it-goes): `statureOf`
+- [ivy or Virginia creeper thick over a wall, thin at its rim, or bare stems on one](geometry-plants.md#ivy-or-virginia-creeper-thick-over-a-wall-thin-at-its-rim-or-bare-stems-on-one): `WALL_COVERS`
 - [ivy up a wall, or flowers that hang from a balcony](geometry-plants.md#ivy-up-a-wall-or-flowers-that-hang-from-a-balcony): `creeperGeometry`
 - [ivy, bindweed or beans, or a climbing plant of my own](geometry-plants.md#ivy-bindweed-or-beans-or-a-climbing-plant-of-my-own): `CREEPERS`
 - [landing stages along a town's shore, and porters between them and the gates](geometry-towns-g-l.md#landing-stages-along-a-towns-shore-and-porters-between-them-and-the-gates): `planLandings`
@@ -2059,6 +2064,7 @@ Many together, and where they are: a crowd, a herd, a street, a quarter, a harbo
 - [a key that takes the visitor out of a building](rendering-world.md#a-key-that-takes-the-visitor-out-of-a-building): `createWayOut`
 - [a laid-out land with country round it, its tiles built in any order or by several workers](geometry-ground.md#a-laid-out-land-with-country-round-it-its-tiles-built-in-any-order-or-by-several-workers): `layCountry`
 - [a land of a million points baked in seconds, with its wear, its horizon and its woods each on a core of its own](runtime-workers.md#a-land-of-a-million-points-baked-in-seconds-with-its-wear-its-horizon-and-its-woods-each-on-a-core-of-its-own): `bakeLandInOrder`
+- [a land of kilometres whose far roads are laid finely only where somebody comes near](rendering-world.md#a-land-of-kilometres-whose-far-roads-are-laid-finely-only-where-somebody-comes-near): `createLandNearby`
 - [a land's ground from two or three functions of your own](geometry-land-g-l.md#a-lands-ground-from-two-or-three-functions-of-your-own): `createLand`
 - [a large round fountain before a public building, with a bowl that runs over](geometry-towns-a-f.md#a-large-round-fountain-before-a-public-building-with-a-bowl-that-runs-over): `bowlFountain`
 - [a leaking dam, a failing dyke or spouts, moving and with their spray](rendering-water.md#a-leaking-dam-a-failing-dyke-or-spouts-moving-and-with-their-spray): `createWaterJets`
@@ -2781,8 +2787,8 @@ What stands round the world on the screen: its keys, its search, its panels.
 - [geometry/people, s-z](geometry-people-s-z.md): 18 components, 18 other modules
 - [geometry/people, g-l](geometry-people-g-l.md): 33 components, 38 other modules
 - [geometry/people, m-r](geometry-people-m-r.md): 12 components, 10 other modules
-- [geometry/plants](geometry-plants.md): 53 components, 11 other modules
-- [geometry/premises](geometry-premises.md): 60 components, 10 other modules
+- [geometry/plants](geometry-plants.md): 56 components, 11 other modules
+- [geometry/premises](geometry-premises.md): 61 components, 10 other modules
 - [geometry/props, a-f](geometry-props-a-f.md): 84 components, 4 other modules
 - [geometry/props, s-z](geometry-props-s-z.md): 87 components, 50 other modules
 - [geometry/props, g-l](geometry-props-g-l.md): 46 components, 0 other modules
@@ -2793,7 +2799,7 @@ What stands round the world on the screen: its keys, its search, its panels.
 - [geometry/stones](geometry-stones.md): 13 components, 0 other modules
 - [geometry/towns, a-f](geometry-towns-a-f.md): 105 components, 26 other modules
 - [geometry/towns, s-z](geometry-towns-s-z.md): 90 components, 11 other modules
-- [geometry/towns, g-l](geometry-towns-g-l.md): 48 components, 14 other modules
+- [geometry/towns, g-l](geometry-towns-g-l.md): 49 components, 14 other modules
 - [geometry/towns, m-r](geometry-towns-m-r.md): 64 components, 2 other modules
 - [geometry/vehicles](geometry-vehicles.md): 26 components, 10 other modules
 - [math/land](math-land.md): 7 components, 5 other modules
@@ -2850,7 +2856,7 @@ What stands round the world on the screen: its keys, its search, its panels.
 - [rendering/towns](rendering-towns.md): 48 components, 11 other modules
 - [rendering/vehicles](rendering-vehicles.md): 12 components, 4 other modules
 - [rendering/water](rendering-water.md): 35 components, 5 other modules
-- [rendering/world](rendering-world.md): 43 components, 6 other modules
+- [rendering/world](rendering-world.md): 44 components, 6 other modules
 - [runtime/device](runtime-device.md): 11 components, 2 other modules
 - [runtime/films](runtime-films.md): 23 components, 1 other module
 - [runtime/frames](runtime-frames.md): 24 components, 0 other modules

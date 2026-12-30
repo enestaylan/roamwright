@@ -20,6 +20,7 @@ import { SAPLINGS } from './center/library-bed.js';
 import { medianWay } from './center/median.js';
 import { coffeeGrounds } from './coffee-house/grounds.js';
 import { treesAround } from './country.js';
+import { DRY_GROUND, DRY_SHRUBS, DRY_TREES } from './data/dry-ground.js';
 import { HOUSES } from './data/houses.js';
 import { BEDS, LAWNS, WOODS } from './data/map.js';
 import {
@@ -38,6 +39,7 @@ import {
   SINGLES_IN_PITS,
   STANDS,
   STRIPS,
+  TREELESS,
   TREES_BY_ROADS,
   TREES_BY_WALKS,
   WOOD,
@@ -67,6 +69,11 @@ const { forms: FORMS, pick: formOf } = treeForms(
   BEFORE_EYES = 6.5, // metres round a view's eyes, a cedar's bough and a little
   CROWN = 2.7, // metres from a wall within which no tree stands
   ROUND = Array.from({ length: 8 }, (_, i) => [Math.cos((i * Math.PI) / 4), Math.sin((i * Math.PI) / 4)]);
+
+// the dry ground, where nothing grows but what is told of it
+const onDry = createOutlineField(DRY_GROUND.map(({ line }) => readMapLine(line))),
+  isDry = (x, z) => onDry(x, z) >= 0,
+  dryRows = DRY_GROUND.flatMap(({ rows = [] }) => rows.map(row => ({ ...row, line: readMapLine(row.line), width: 0 })));
 
 export { FORMS };
 
@@ -118,6 +125,9 @@ const LINES = views.flatMap(({ name, eye: [x, , z], look: [lx, , lz] }) => {
 const EYES = views.filter(({ fly }) => !fly).map(({ eye: [x, , z] }) => ({ x, z })),
   isPastEyes = ({ x, z }) => EYES.every(eye => Math.hypot(eye.x - x, eye.z - z) > BEFORE_EYES);
 
+const treeless = TREELESS.map(readMapLine),
+  isTreeless = (x, z) => treeless.some(points => insidePolygon(points, x, z));
+
 const isToned = plant => Object.values(LOW).every(one => one.plant !== plant || one.tones);
 const sizedBy = (random, [least, most]) => least + (most - least) * random();
 
@@ -159,8 +169,13 @@ function firstPlaces(isOpen, seed) {
     if (isOpen(x, z)) stand(pick() < 0.7 ? 'ash' : 'maple', x, z, 0.77 + pick() * 0.36);
   for (const [name, [line, size]] of Object.entries(BY_ODEON))
     for (const [x, z] of readMapLine(line)) stand(name, x, z, size * (0.9 + 0.2 * pick()));
+  for (const [name, [line, size]] of Object.entries(DRY_TREES)) for (const [x, z] of readMapLine(line)) stand(name, x, z, size);
   return first;
 }
+
+// The rows of the dry ground, by themselves: what stands elsewhere is set out as if they were not.
+const dryPlaces = (what, isOpen, seed, clear) =>
+  plantWays({ ways: dryRows.map(row => ({ ...row, plants: row[what] })), isFree: isOpen, seed, clear });
 
 // The shrubs that fill beds of the map or hang over their rims, and those in groups, on a lawn or over a square of earth in the paving.
 function bankPlaces(isFree, seed, inPits) {
@@ -182,12 +197,14 @@ function bankPlaces(isFree, seed, inPits) {
         if (random() > chance || !insidePolygon(bed.points, x, z) || lineDistance(bed.rim, x, z) > deep || !isFree(x, z, kind)) continue;
         if (!buckets.some(x, z, one.r, other => Math.hypot(other.x - x, other.z - z) < one.r)) set.push(one);
       }
-  const onLawns = GROUPS.filter(({ half }) => !half).flatMap(bush => readMapLine(bush.at).map(([x, z]) => ({ x, z, bush })));
+  const onLawns = [...GROUPS, ...DRY_SHRUBS]
+    .filter(({ half }) => !half)
+    .flatMap(bush => readMapLine(bush.at).map(([x, z]) => ({ x, z, bush })));
   for (const { x, z, bush } of [...inPits, ...onLawns])
     for (let k = 0; bush && k < bush.count; k++) {
       const [turn, out] = [((k + 0.6 * random()) * 6.283) / bush.count, bush.reach * Math.sqrt(0.1 + 0.9 * random())],
         [px, pz] = [x + Math.cos(turn) * out, z + Math.sin(turn) * out];
-      if (bush.half || isFree(px, pz, bush.kind))
+      if (bush.half || DRY_SHRUBS.includes(bush) || isFree(px, pz, bush.kind))
         set.push({ x: px, z: pz, kind: bush.kind, size: sizedBy(random, bush.size), turn: 6.3 * random(), r: 1 });
     }
   return set;
@@ -238,16 +255,22 @@ function treePlaces(isOpen, seed, clear = [], first = [], more = []) {
     numbers = [],
     set = (name, x, z, size) => {
       const form = formOf(name, random());
+      if (isTreeless(x, z)) return;
       if (conifers.has(name) ? nearRoof(x, z) : name === 'maple' && nearScreen(x, z)) return;
       numbers.push(x, 0, z, size, form);
     },
     sized = size => sizedBy(random, size),
-    standing = [...first, ...firstPlaces(isOpen, seed)],
+    standing = [
+      ...first,
+      ...firstPlaces(isOpen, seed),
+      ...dryPlaces('trees', isOpen, seed + 3, clear).map(row => ({ ...row, name: row.kind, r: 3 })),
+    ],
     isOffWalls = isClearOf(createOutlineField(outlines)),
     ofShrubs = BANKS.filter(({ isBare }) => isBare).flatMap(({ beds }) => beds.map(bedNear)),
     // on open ground on every side, so that no trunk stands at the very edge of the paving
     isFree = (x, z) =>
       isOpen(x, z) &&
+      !isDry(x, z) &&
       !isOfQuarter(x, z) &&
       !ofShrubs.some(({ points }) => insidePolygon(points, x, z)) &&
       ROUND.every(([dx, dz], i) => i % 2 || isOpen(x + dx * 0.8, z + dz * 0.8)) &&
@@ -310,6 +333,7 @@ function lowPlaces(isOpen, seed, clear = [], inPits = []) {
       const away = LOW[kind].room ?? 0.7;
       return (
         isOpen(x, z) &&
+        !isDry(x, z) &&
         !isOfQuarter(x, z) &&
         ROUND.every(([dx, dz], i) => i % 2 || isOpen(x + dx * away, z + dz * away)) &&
         inHouse(x, z) < 0
@@ -326,7 +350,7 @@ function lowPlaces(isOpen, seed, clear = [], inPits = []) {
     ],
     ...{ isFree, seed: seed + 1, clear: [...off, ...LINES, ...banks] },
   });
-  return [...banks, ...along];
+  return [...banks, ...along, ...dryPlaces('low', isOpen, seed + 4, off)];
 }
 
 /**
