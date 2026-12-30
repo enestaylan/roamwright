@@ -781,6 +781,8 @@ PARKED_CYCLES.bicycles(faces, rack);
 const spot = atCycleLock(rack); // for a stay with rest 'bend' and at { unlock: 1 }
 ```
 
+**Shown by:** [bilkent/extras/index.js](../../examples/bilkent/extras/index.js).
+
 **In `BICYCLES`:** `town`, `stepThrough`, `trail`, `race`, `small`.
 
 **In `PARKED_CYCLES`:** `bicycles`, `bicycle`, `kickScooters`.
