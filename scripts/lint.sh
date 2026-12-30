@@ -79,7 +79,7 @@ fi
 "$RUFF" check --quiet .
 echo "lint: Ruff found nothing"
 
-ESLINT_TARGETS="${LINT_ESLINT_TARGETS:-index.js geometry math motion rendering runtime examples}"
+ESLINT_TARGETS="${LINT_ESLINT_TARGETS:-index.js geometry math motion rendering runtime examples test scripts}"
 set --
 for target in $ESLINT_TARGETS; do set -- "$@" --in "$target"; done
 node "$ENGINE_ROOT/scripts/unjudged.mjs" --passed "${FORMAT_CACHE:-.prettier-cache/cache}.passed" --as eslint@10.15.0 --only js,mjs,cjs "$@" \
