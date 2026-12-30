@@ -39,7 +39,7 @@ export const DRIFT_LIGHT = Object.freeze([0.62, 0.5]);
  * The part numbers of a crown's leaf mass, which the shader draws as leaves (`rendering/plants/plant-material.js`). `MASS_PART` is a spray:
  * a flat patch out of which it cuts the leaves of a round cluster. `DARK_MASS_PART` is the crown's shaded inside, whose gaps are not
  * cut out. Their `off` says where on the patch a corner lies, in lengths of a leaf from its middle, plus `SPRAY_APART` times a
- * number of the spray's own along x and its radius, a whole number of leaves, along y.
+ * number of the spray's own along x and its radius, a whole number of leaves, along y. Under nought along x its leaves are sprigs of needles.
  */
 export const MASS_PART = 125;
 /** The part number of a crown's shaded inside, drawn whole (see `MASS_PART`). */

@@ -530,6 +530,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 `machineState` of `motion/machines/machine-work.js`: [its smallest example](motion-machines.md#a-crane-a-gate-or-an-engine-that-works-by-itself).
 
+## A crash barrier along the outside of a bend, a bank or a bridge
+
+`guardRail` of `geometry/towns/guard-rail.js`: [its smallest example](geometry-towns-g-l.md#a-crash-barrier-along-the-outside-of-a-bend-a-bank-or-a-bridge).
+
 ## A crate or a tray borne in both hands
 
 `borneShare` of `motion/people/prop-carry.js`: [its smallest example](motion-people.md#a-crate-or-a-tray-borne-in-both-hands).
@@ -1257,6 +1261,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 ## A house struck by a siege engine, a mine or a spell
 
 `breachedWall` of `geometry/towns/breached-wall.js`: [its smallest example](geometry-towns-a-f.md#a-house-struck-by-a-siege-engine-a-mine-or-a-spell).
+
+## A house whose walls lie under creeper, up to the eaves and round its windows
+
+`coverFronts` of `geometry/premises/covered-fronts.js`: [its smallest example](geometry-premises.md#a-house-whose-walls-lie-under-creeper-up-to-the-eaves-and-round-its-windows).
 
 ## A huge moon low over the land, or one that comes up out of the dark
 
