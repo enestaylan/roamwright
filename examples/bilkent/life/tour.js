@@ -9,7 +9,7 @@ const WITHIN = [-60, 4, 16, 150]; // the ground between its stops, `[x0, z0, x1,
 
 const TOUR = {
   stops: [
-    { x: -33.5, z: 22.8, yaw: 3.67 }, // the statue behind the guide
+    { x: -39.25, z: 25.5, yaw: 4.45 }, // west of the bench, the crossing clear to the north
     { x: -34, z: 128.1, yaw: 2.62 }, // the fountain
   ],
   ...{ guide: 'steward', count: 7, hours: [[9.4, 0], [9.5, 1], [16.4, 1], [16.5, 0]], seed: 4 },
