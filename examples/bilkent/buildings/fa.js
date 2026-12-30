@@ -214,7 +214,7 @@ export default {
       // The recessed west front reads cooler than the cream ends on 8. Cadde (south-middle 28, 53 and 63).
       wall: { surface: 'render', colour: 0xc5cbd4, wear: 0.08 },
       windows: { every: 4.65, width: 0.67, gap: 0.43, sill: 0.48, head: 3.07, under: SPANDREL, over: SPANDREL },
-      base: { high: street + 0.21, out: 0.04, surface: 'stone', colour: 0x9c978d },
+      base: { high: street + 0.21, out: 0.04, surface: 'stone', colour: 0x908b81 },
     },
   ],
   storeys: [
@@ -436,7 +436,7 @@ export const around = {
       surface: 'granite',
       colour: 0xe2e8f4,
       treadColour: 0xd9deec,
-      rail: { at: [0.5], colour: 0x355355, bars: 1, thick: 0.052 },
+      rail: { at: [0.5], colour: 0x5c7067, bars: 1, thick: 0.052 },
     },
   ],
   things: [
@@ -486,7 +486,7 @@ export const around = {
       thing: 'slattedBench',
       y: street,
       wood: 0x693e22,
-      stone: 0x968c7c,
+      stone: 0x918875,
       places: [
         [51.65, 30.4, -Math.PI / 2],
         [51.65, 32.42, -Math.PI / 2],
