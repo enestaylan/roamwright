@@ -67,7 +67,7 @@ export const FOLDED_ROOF = Object.freeze({
  * @returns {{ heightAt: (x: number, z: number) => number }} How high the sheet lies at a place, for whatever else stands on it.
  */
 export function buildFoldedRoof(faces, o) {
-  const { outline, y, ridge, slope, eave, out = 0, thick, seam, board, openings = [], dormers = [], boxes = [] } = { ...FOLDED_ROOF, ...o },
+  const { outline, y, ridge, slope, eave, eaveOutline = outline, out = 0, thick, seam, board, openings = [], dormers = [], boxes = [] } = { ...FOLDED_ROOF, ...o },
     look = name => ({ ...FOLDED_ROOF[name], ...o[name] }),
     [[ax, az], [bx, bz]] = ridge,
     long = Math.hypot(bx - ax, bz - az),
@@ -77,7 +77,7 @@ export function buildFoldedRoof(faces, o) {
     top = y + slope * Math.max(...outline.map(point => offRidge(...point))) + thick,
     heightAt = (x, z) => top - slope * offRidge(x, z),
     grown = (line, by) => insetPolygon(line, Array.isArray(by) ? by.map(value => -value) : -by),
-    rim = grown(o.eaveOutline ?? outline, eave),
+    rim = grown(eaveOutline, eave),
     // two sides of the ridge, each one plane
     halvesOf = piece => Object.values(splitByLine(piece, ridge[0], ridge[1])).filter(Boolean),
     box = ([x, z, wide, deep]) => [[x - wide / 2, z - deep / 2], [x - wide / 2, z + deep / 2], [x + wide / 2, z + deep / 2], [x + wide / 2, z - deep / 2]]; // prettier-ignore
