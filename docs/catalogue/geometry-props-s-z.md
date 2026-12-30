@@ -534,16 +534,17 @@ signLamp(into, { armOut: 0.45, lit: true }); // over a poster
 letterBulbs(into, { text: '24', high: 0.5, every: 0.05 }); // no board: on a wall, a stage, a cart
 ```
 
-## A signpost or direction board, a wall clock, a scoreboard
+## A signpost or direction board, a directory of a building's floors, a wall clock, a scoreboard
 
-`wayBoard` of `geometry/props/telling-parts.js` ([Parts](part.md)). What tells people something from afar: a board with the ways to places, a clock on a wall, the points of a game.
+`wayBoard` of `geometry/props/telling-parts.js` ([Parts](part.md)). What tells people something from afar: a board with the ways to places, the floors of a house and what is on each, a clock on a wall, the points of a game.
 
 ```js
 import { GeometryBuilder } from 'roamwright';
-import { clockFace, pointsBoard, wayBoard } from 'roamwright/geometry/props/telling-parts.js';
+import { clockFace, floorsBoard, pointsBoard, wayBoard } from 'roamwright/geometry/props/telling-parts.js';
 
 wayBoard(new GeometryBuilder(), { rows: ['< LIBRARY', 'SPORTS HALL >'] }); // on two posts
 wayBoard(new GeometryBuilder(), { rows: ['EXIT >'], posts: 0, wide: 0.9, each: 0.25, high: 0.3, color: 0x1f7a4a }); // on a wall
+floorsBoard(new GeometryBuilder(), { title: 'TOWN HALL', floors: [{ name: 'First floor', rooms: ['REGISTRY'] }, { name: 'Ground floor', tag: 'East', rooms: ['CASH DESK', 'LIFTS'] }] });
 clockFace(new GeometryBuilder(), { wide: 0.4, hour: 10.15 });
 pointsBoard(new GeometryBuilder(), { home: 48, away: 52, left: '07:35' });
 ```
@@ -692,7 +693,7 @@ buildThing(new GeometryBuilder(), 'slattedBench', { wide: 2, stone: 0xbfbcb2, bo
 - `geometry/props/cloth-kinds.js`: The recipes of what hangs, flies and is tied: banners and flags on their poles, curtains and tapestries on their rods, washing and pennants on a line, canopies, nets, ropes, and what is wrapped in cloth.
 - `geometry/props/cookshop-kinds.js`: The recipes of what stands where food is sold in the open: a canvas over tables, a grill with its fire, a skewer of meat and fruit.
 - `geometry/props/cookware-kinds.js`: The recipes of what lies about where many are cooked for: ladles on their rail, knives, boards, piles of dishes, racks of glasses, bread, salt and napkins for a table, a card with a price, and what the place is kept clean with.
-- `geometry/props/corridor-kinds.js`: The recipes of what is on the walls of a corridor and a room of today: radiators, a hose cabinet, first aid, a fuse box, an alarm, switches, sockets, a clock, a room's plate and a name in solid letters.
+- `geometry/props/corridor-kinds.js`: The recipes of what is on the walls of a corridor and a room of today: radiators, a hose cabinet, first aid, a fuse box, an alarm, switches, sockets, a clock, a room's plate, a board of the house's floors and a name in solid letters.
 - `geometry/props/desk-kinds.js`: The recipes of what people work at and with in an office, a school or a shop: desks, cases of drawers, a filing cabinet, steel shelves, screens, shelves of files, keyboards, a laptop, a telephone, a projector with its sheet, and a whole place at a computer.
 - `geometry/props/devotion-kinds.js`: The recipes of what a hall of prayer or of assembly is fitted with: a rowed carpet, a niche, steps to speak from, lattice screens, a round of stars, folded piers, a rest with its book and strings of beads.
 - `geometry/props/door-kinds.js`: The recipes of doors of today as things by themselves: a room's door in its case, with a small pane and a grille or with panels, a pair of glazed doors, and a glass front with doors in it.

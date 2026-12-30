@@ -10,6 +10,8 @@ const EAST = Math.PI / 2,
   INK = 0x181d1a,
   SILVER = 0xe5e6e2,
   BRASS = 0xeee4bc,
+  GOLD = 0xc9ae4a,
+  PORTAL = 0x7a7b7d,
   STEP = { surface: 'granite', colour: 0xc0c2c4 },
   EDGE = { rail: { at: [0], colour: 0x77787a }, cheeks: { width: 0.12, rise: 0.04, ...STEP } },
   COURT = [
@@ -31,9 +33,9 @@ const EAST = Math.PI / 2,
   HUMANITIES = ['FACULTY OF HUMANITIES\nAND LETTERS', 'İNSANİ BİLİMLER\nVE EDEBİYAT FAKÜLTESİ'],
   ECONOMICS = ['FACULTY OF ECONOMICS\nADMINISTRATIVE AND SOCIAL SCIENCES', 'İKTİSADİ, İDARİ VE SOSYAL BİLİMLER\nFAKÜLTESİ'];
 
-// The terrace has the same pair one above the other on the splayed wall, both in brass.
-const faculty = ([english, turkish], place, y, wide, high, metal, color) => {
-  const letters = { high: high * 0.12, fit: wide * 0.93, stroke: 0.125, lead: 1.5, color };
+// The terrace has the same pair one above the other on the splayed wall, white letters over gold ones.
+const faculty = ([english, turkish], place, y, wide, high, metal, color, stroke = 0.125) => {
+  const letters = { high: high * 0.12, fit: wide * 0.93, stroke, lead: 1.5, color };
   return {
     thing: 'roomSign',
     plate: { from: 0, wide, high, thick: 0.04, off: 0.055, band: 0.5, color: metal, second: metal },
@@ -44,7 +46,7 @@ const faculty = ([english, turkish], place, y, wide, high, metal, color) => {
   };
 };
 
-const TERRACE = [31.2, -21.45, Math.atan2(2.5, 2)];
+const TERRACE = [31.1, -21.33, Math.atan2(2.5, 2)]; // clear of the canopy
 
 /** In the frame of the three wings, as groundAround and layAround take them. */
 export const entrances = {
@@ -57,13 +59,13 @@ export const entrances = {
     faculty(ECONOMICS, [-3.35, -30.93, WEST], 3.83, 3, 1, 0x817d79, 0xffffff),
     { thing: 'wallName', letters: { text: 'H', high: 0.34, out: 0.025, color: INK }, y: 3.66, places: [[-3.35, -37.7, WEST]] },
     { thing: 'wallName', letters: { text: 'A', high: 0.34, out: 0.025, color: SILVER }, y: 3.66, places: [[-3.35, -28.6, WEST]] },
-    faculty(ECONOMICS, TERRACE, 2.95, 2.97, 0.96, 0x726c65, BRASS),
-    faculty(HUMANITIES, TERRACE, 1.98, 2.97, 0.96, 0x726c65, BRASS),
+    faculty(ECONOMICS, TERRACE, 2.79, 2.3, 0.82, 0x857866, 0xffffff, 0.17),
+    faculty(HUMANITIES, TERRACE, 1.96, 2.3, 0.82, 0x857866, GOLD, 0.17),
     { thing: 'wallName', letters: { text: 'A', high: 0.26, out: 0.02, color: INK }, y: 2.52, places: [[32.47, -22.22, 0]] },
-    { thing: 'wallName', letters: { text: 'H', high: 0.26, out: 0.02, color: BRASS }, y: 2.52, places: [[35.86, -22.22, 0]] },
+    { thing: 'wallName', letters: { text: 'H', high: 0.26, out: 0.02, color: GOLD }, y: 2.52, places: [[35.86, -22.22, 0]] },
     {
       thing: 'roomSign',
-      plate: { from: 0, wide: 5, high: 1, thick: 0.14, band: 0.5, color: 0x7a7b7d, second: 0x7a7b7d },
+      plate: { from: 0, wide: 5, high: 1, thick: 0.14, band: 0.5, color: PORTAL, second: PORTAL },
       name: { text: 'İŞLETME FAKÜLTESİ', high: 0.18, color: SILVER },
       under: { text: 'FACULTY OF BUSINESS ADMINISTRATION', high: 0.18, fit: 4.94, color: SILVER },
       y: 6.81,
@@ -102,7 +104,8 @@ export const entrances = {
       outline: SOUTH,
       y: 3.9,
       under: 2.92, // clear the underside of the ledge behind it
-      thick: 1.14,
+      thick: 1.65,
+      climb: { from: [22, 55.7], to: [22, 53.1], high: 0.25 }, // its top slopes back to the wall
       surface: 'render',
       colour: 0x98989a,
       piers: {
@@ -129,6 +132,27 @@ export const entrances = {
       surface: 'render',
       colour: 0x948e85,
       piers: { places: [[84.56, 45.95]], size: [0.68, 0.68], round: true },
+    },
+    // the grey sheets at both sides of that door, and behind its name
+    {
+      outline: [
+        [82.62, 40.62],
+        [82.8, 40.62],
+        [82.8, 45.58],
+        [82.62, 45.58],
+      ],
+      y: 3.9,
+      under: 2.42,
+      thick: 0.97,
+      surface: 'metal',
+      colour: PORTAL,
+      piers: {
+        places: [
+          [82.72, 40.99],
+          [82.72, 45.21],
+        ],
+        size: [0.14, 0.7],
+      },
     },
   ],
   aprons: [
