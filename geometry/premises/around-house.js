@@ -29,7 +29,7 @@ import { layColonnade } from './colonnade.js';
 import { layBridge } from './covered-bridge.js';
 import { layGablePorch } from './gable-porch.js';
 import { layDeck, layPorch } from './level-decks.js';
-import { serviceRows } from './front-services.js';
+import { houseServices } from './front-services.js';
 import { nearestSide } from './level-faces.js';
 
 // A name on every side of the hems of open parasols, as rows of `wallName`.
@@ -85,7 +85,7 @@ function checked(around, name) {
  * Lays what a house brings with it.
  *
  * @param {ReturnType<import('./building-plan.js').readBuilding>} building To its walls roofs go back.
- * @param {object} around Its `porches`, `gables`, `decks`, `colonnades`, `bridges`, `things` and `services` (`serviceRows`); the other words are the ground's.
+ * @param {object} around Its `porches`, `gables`, `decks`, `colonnades`, `bridges`, `things` and `services` (`houseServices`); the other words are the ground's.
  * @returns {{ solids: { points: number[][], y0: number, y1: number, floor?: boolean }[], things: object[], build: (faces: import('../builder/city-surface.js').CityFaces, panes: import('../builder/city-surface.js').CityFaces) => void }}
  *   All in the plan's frame; `things` are rows as `furnishRows` takes them; the glass goes into `panes`.
  */
@@ -93,16 +93,14 @@ export function layAround(building, around) {
   const { outline } = building;
   checked(around, building.name);
   const wallAt = point => nearestSide(outline, point).at,
+    services = around.services ? houseServices(building, around.services, around.things) : null,
     made = Object.entries(STANDING).flatMap(([word, lay]) => (around[word] ?? []).map(row => lay({ ...row, wallAt, house: outline })));
   return {
     solids: made.flatMap(({ solids }) => solids),
-    things: [
-      ...(around.things ?? []),
-      ...made.flatMap(({ things = [] }) => things),
-      ...(around.services ? serviceRows(building, around.services) : []),
-    ],
+    things: [...(around.things ?? []), ...made.flatMap(({ things = [] }) => things), ...(services?.things ?? [])],
     build(faces, panes) {
       for (const each of made) each.build(faces, panes);
+      services?.build(faces, panes);
     },
   };
 }

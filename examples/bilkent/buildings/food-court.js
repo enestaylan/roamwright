@@ -742,6 +742,7 @@ const TABLES = [24.2, 28.6, 33, 37.4, 41.8]; // before the front, each under its
 const STREET = -0.8; // the paved street and its terrace, under the food court's floor
 
 const aroundFoodCourt = {
+  services: { pipes: 0, boxes: 0, units: 0, hoods: 0, lights: 0, stairs: 0, networks: false, seed: 67 },
   aprons: [
     {
       outline: [
@@ -910,6 +911,7 @@ const aroundFoodCourt = {
 };
 
 const aroundBookshop = {
+  services: { pipes: 0, boxes: 0, units: 0, hoods: 0, lights: 0, stairs: 0, networks: false, seed: 71 },
   aprons: [
     // before the machines at the long wall, down to the paved way
     {

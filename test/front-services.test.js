@@ -3,7 +3,8 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { layAround } from '../geometry/premises/around-house.js';
 import { readBuilding } from '../geometry/premises/building-plan.js';
-import { serviceRows } from '../geometry/premises/front-services.js';
+import { houseServices } from '../geometry/premises/front-services.js';
+import { CityFaces } from '../geometry/builder/city-surface.js';
 import { roundSlopes } from '../geometry/premises/sloped-roof.js';
 
 const plan = more => ({
@@ -16,7 +17,7 @@ const plan = more => ({
 
 test('every pipe and box is on the outside of a wall and before no window and no door', () => {
   const building = readBuilding(plan()),
-    rows = serviceRows(building, told);
+    rows = houseServices(building, told).things;
   assert.ok(of(rows, 'drainpipe').length >= 8 && of(rows, 'coolingBox').length > 10);
   for (const row of [...of(rows, 'drainpipe'), ...of(rows, 'coolingBox')]) {
     const [[x, z, yaw]] = row.places,
@@ -35,18 +36,21 @@ test('every pipe and box is on the outside of a wall and before no window and no
 });
 
 test('a flat roof has its units well within the edge, a pitched one none, and a wall told bare keeps nothing', () => {
-  const rows = serviceRows(readBuilding(plan()), told);
+  const rows = houseServices(readBuilding(plan()), told).things;
   assert.deepEqual([of(rows, 'roofUnit')[0].places.length, of(rows, 'ventHood')[0].places.length], [2, 3]);
   for (const [x, z] of of(rows, 'roofUnit')[0].places) assert.ok(x > 2 && x < 38 && z > 2 && z < 12);
-  assert.equal(of(serviceRows(readBuilding(plan({ roof: { kind: 'pitched', slope: 0.3, eave: 0.6 } })), told), 'roofUnit').length, 0);
-  const left = serviceRows(readBuilding(plan()), { ...told, bare: [[20, 0]] });
+  assert.equal(
+    of(houseServices(readBuilding(plan({ roof: { kind: 'pitched', slope: 0.3, eave: 0.6 } })), told).things, 'roofUnit').length,
+    0,
+  );
+  const left = houseServices(readBuilding(plan()), { ...told, bare: [[20, 0]] }).things;
   assert.ok(left.filter(row => row.y < 10).every(({ places: [[, z]] }) => z > 0.01));
 });
 
 test('under a roof told slope by slope the pipes reach no eave of their own, and every number of them is one', () => {
   const eaves = [[-1, -1], [-1, 15], [41, 15], [41, -1]], // prettier-ignore
     roof = { kind: 'sloped', slopes: roundSlopes({ top: 15, low: 10, eaves }), surface: 'pantiles', colour: 0xb4694a },
-    pipes = of(serviceRows(readBuilding(plan({ roof })), told), 'drainpipe');
+    pipes = of(houseServices(readBuilding(plan({ roof })), told).things, 'drainpipe');
   assert.ok(pipes.length);
   for (const { high, reach } of pipes) assert.ok(high > 0 && reach === 0, `${high} high, reaching ${reach}`);
 });
@@ -56,4 +60,43 @@ test('a house has them by a word of what stands around it, the same each time', 
     [one, two] = [0, 1].map(() => layAround(building, { things: [{ thing: 'doormat', places: [[9, -1]] }], services: told }).things);
   assert.deepEqual(one, two);
   assert.ok(one[0].thing === 'doormat' && one.length > 20);
+});
+
+test('at each door hang a lamp and a camera, all on the outside, clear of windows and of what is told to hang there', () => {
+  const built = (more = {}, beside = []) => {
+      const faces = new CityFaces();
+      houseServices(readBuilding(plan()), { ...told, networks: false, stairs: 0, lights: 0, aerials: 0, ...more }, beside).build(
+        faces,
+        new CityFaces(),
+      );
+      return faces;
+    },
+    faces = built();
+  assert.ok(faces.faces > 60);
+  assert.equal(built({ atDoors: false }).faces, 0);
+  assert.ok(built({}, [{ thing: 'wallName', places: [[9, 0, 0]] }]).faces < faces.faces);
+  for (let at = 0; at < faces.faces * 12; at += 3) {
+    const [x, y, z] = faces.position.slice(at, at + 3);
+    assert.ok(z < 0.04 && z > -0.4 && Math.abs(x - 9) < 3.5, `${x}, ${z} is not at the wall of the door`);
+    assert.ok(y > 2.3 || Math.abs(x - 9) > 1.05, `${x}, ${y} is before the door`);
+  }
+});
+
+test('on a flat roof stand the head of the stairs, lights and panels, apart from one another and from the edge', () => {
+  const [walls, panes] = [new CityFaces(), new CityFaces()];
+  houseServices(readBuilding(plan()), {
+    atDoors: false,
+    networks: false,
+    units: 0,
+    hoods: 0,
+    stairs: 1,
+    lights: 2,
+    panels: 2,
+    aerials: 1,
+  }).build(walls, panes);
+  assert.ok(walls.faces > 100 && panes.faces > 0);
+  for (let at = 0; at < walls.faces * 12; at += 3) {
+    const [x, y, z] = walls.position.slice(at, at + 3);
+    assert.ok(x > 0 && x < 40 && z > 0 && z < 14 && y > 10, `${x}, ${y}, ${z}`);
+  }
 });

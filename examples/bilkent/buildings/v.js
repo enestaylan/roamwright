@@ -318,6 +318,7 @@ const WALK = { x: 29.4, wide: 3.4, posts: [-1.6, -3.4, -5.2, -7, -8.8] };
 
 /** What stands outside it. */
 export const around = {
+  services: { pipes: 14, boxes: 0.06, units: 4, hoods: 6, seed: 43 },
   aprons: [
     {
       outline: [

@@ -278,7 +278,7 @@ const COURT = -0.5,
 
 /** What stands outside it: the column court; a flat roof faced with boards over the door in the corner, four low steps on two sides of the landing, a ramp. */
 export const around = {
-  services: { pipes: 14, boxes: 0.04, seed: 14 },
+  services: { pipes: 14, boxes: 0.04, networks: false, seed: 14 },
   aprons: [
     ...court.aprons,
     {

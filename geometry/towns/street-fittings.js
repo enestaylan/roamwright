@@ -41,6 +41,7 @@ import { ROAD_SIGNS } from './road-signs.js';
 import { STREET_IRON } from './street-iron.js';
 import { AVENUE_THINGS } from './avenue-things.js';
 import { PARKED_CYCLES } from './parked-cycles.js';
+import { KIND_THINGS } from './kind-things.js';
 import { SERVICE_THINGS } from './service-things.js';
 import { STAND_PARTS } from './stand-parts.js';
 import { buildStop, STOP_FORM } from './street-stop.js';
@@ -70,7 +71,7 @@ const LAMP = { post: 8.2, arm: 1.7, inset: 0.26, lens: 0.095, low: 4.4, bracket:
  *   (a lantern on an arm out of a wall `up` metres over the street), `tables`, `parasol`, `stop` or `tallSign`, with what `buildTableSet`, `buildParasol`, `buildStop`
  *   or `buildTallSign` take besides; and what stands in a square (square-fittings.js): `globe`, `bowl`, `postBin`, `lightMast`, `floodlight`, `floodMast`, `flagpole`, `pillar`, `noticeBoard` or `planter`;
  *   a `clubStand` with its `stand` ({@link geometry/towns/club-stand!ClubStand}); its parts ({@link geometry/towns/stand-parts!STAND_PARTS}), bicycles and
- *   scooters ({@link geometry/towns/parked-cycles!PARKED_CYCLES}), what serves the houses ({@link geometry/towns/service-things!SERVICE_THINGS}), machines at a wall ({@link geometry/towns/wall-machines!WALL_MACHINES}); beside a road ({@link geometry/towns/road-lamps!ROAD_LAMPS}, {@link geometry/towns/road-signs!ROAD_SIGNS}), on an avenue ({@link geometry/towns/avenue-things!AVENUE_THINGS}) and flat in its ground ({@link geometry/towns/street-iron!STREET_IRON}) what those tables name.
+ *   scooters ({@link geometry/towns/parked-cycles!PARKED_CYCLES}), what serves the houses ({@link geometry/towns/service-things!SERVICE_THINGS}), what is put out for what is used again and for its animals ({@link geometry/towns/kind-things!KIND_THINGS}), machines at a wall ({@link geometry/towns/wall-machines!WALL_MACHINES}); beside a road ({@link geometry/towns/road-lamps!ROAD_LAMPS}, {@link geometry/towns/road-signs!ROAD_SIGNS}), on an avenue ({@link geometry/towns/avenue-things!AVENUE_THINGS}) and flat in its ground ({@link geometry/towns/street-iron!STREET_IRON}) what those tables name.
  * @property {number} x Where it stands, metres; `y` its foot, `z` with `x`.
  * @property {number} ax The way along the street with the road before it; `az` with it, of length one.
  * @property {{gap: number, rise: number}} [view] Distance and height of the houses opposite in metres. Use OPEN_SKY in the open.
@@ -440,6 +441,7 @@ const BUILDERS = {
   ...AVENUE_THINGS,
   ...PARKED_CYCLES,
   ...SERVICE_THINGS,
+  ...KIND_THINGS,
   ...STAND_PARTS,
   ...WALL_MACHINES,
   ...ROAD_LAMPS,

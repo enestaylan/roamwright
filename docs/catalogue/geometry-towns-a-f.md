@@ -1135,7 +1135,7 @@ rows[0]; // { thing, x, z, yaw, words, wide, deep }: its back to the wall
 
 ## Bicycles, stands, carts and cabinets that stand on a slope without a foot in the air
 
-`feetOnGround` of `geometry/towns/feet-on-ground.js` ([Parts](part.md)). Things of a street on ground that slopes: a row of bicycles, a stand, a cart keep each foot on the ground under it, and what has a floor or a door of its own (a cabinet, a machine) stands level with its plinth drawn down to the ground on the low side. Worker-safe.
+`feetOnGround` of `geometry/towns/feet-on-ground.js` ([Groups and places](place.md)). Things of a street on ground that slopes: a row of bicycles, a stand, a cart keep each foot on the ground under it, and what has a floor or a door of its own (a cabinet, a machine) stands level with its plinth drawn down to the ground on the low side. Worker-safe.
 
 ```js
 import { CityFaces } from 'roamwright/geometry/builder/city-surface.js';
@@ -1147,6 +1147,8 @@ const faces = new CityFaces(),
 buildFitting(faces, row);
 feetOnGround(faces, 0, row, { heightAt: x => x * 0.06 }); // each wheel is on the slope now
 ```
+
+**Shown by:** [bilkent/furnished.js](../../examples/bilkent/furnished.js).
 
 ## Bread, fruit, nuts, cans, bottles or cut flowers set out on a shelf in a street
 
@@ -1580,6 +1582,23 @@ wallFeet(into, { lines: town.banks, wide: 0.8, high: [0.35, 0.45], groundAt });
 
 **Gives back:** Lines of walls, of canal banks, of the middles of canal beds, and across the bridges' stubs.
 
+## The house of a lift, the head of the stairs, roof lights, aerials, coolers and sun panels on a flat roof
+
+`buildRoofThing` of `geometry/towns/city-roof-things.js` ([Parts](part.md)). What stands on the flat roofs of a town of today: stair heads, lift houses, water tanks on legs, coolers, ducts, vents, roof lights, aerials, dishes, sun panels and chimneys. Each is built round the origin of a frame on the roof. Worker-safe.
+
+```js
+import { CityFaces, SURFACE } from 'roamwright/geometry/builder/city-surface.js';
+import { buildRoofThing } from 'roamwright/geometry/towns/city-roof-things.js';
+
+const [walls, glass] = [new CityFaces(), new CityFaces()], // both frames where it is to stand, at the height of the roof
+  dress = { seed: 7, wear: 0.4, wall: { surface: SURFACE.render, colour: [0.6, 0.55, 0.47] } };
+buildRoofThing({ walls, glass, dress, level: 0 }, 'liftHouse', 0.3);
+```
+
+**Made of:**
+
+- `geometry/towns/city-roof-houses.js`: The small houses on the flat roofs of a town of today: the head of the stairs, by whose door one steps out, and the house of the lift's engine with its louvres, ladder and railing.
+
 ## The landmarks of a skyline: what one knows a city by from far off
 
 `createFarWalls` of `geometry/towns/far-bodies.js` ([Groups and places](place.md)). Bodies with a shape of their own among far houses: a tower with a head, a great mosque, a silo, a stadium. Each is told by its parts, bodies turned round an upright line and blocks that stand on an outline, and becomes walls for the material of `createFarHouses` (rendering/towns/far-houses.js), so that however many there are they cost no draw of their own. Worker-safe: arrays only.
@@ -1795,9 +1814,7 @@ const yards = planBackYards({ plots, lanes }); // each { x, z, wide, deep, turn,
 - `geometry/towns/city-far-front.js`: A front as it is seen from afar: all its windows on one face, which the panes' shader divides by storey and bay (`rendering/towns/city-glass.js`).
 - `geometry/towns/city-footing.js`: How a house of a town of today meets ground that is not level: how high the ground lies along a wall, the base of stone under a floor that stands clear of it, the steps up to a door, and the windows that a front gains where its street falls away.
 - `geometry/towns/city-lots.js`: Divides a block of a street plan into the plots houses stand on: rows along every street, shoulder to shoulder, the corner houses turned to both streets, a yard left in the middle where the block is deep enough; or one plot for the whole block.
-- `geometry/towns/city-roof-houses.js`: The small houses on the flat roofs of a town of today: the head of the stairs, by whose door one steps out, and the house of the lift's engine with its louvres, ladder and railing.
 - `geometry/towns/city-roof-plant.js`: What stands on the large flat roofs of a city and on the terraces where its towers step back: a house for the machines in the middle, open cooling towers with their fans, runs of ducts, groups of water tanks, the crane that hangs the window cleaners over the edge, solar panels, decks with plants and seats.
-- `geometry/towns/city-roof-things.js`: What stands on the flat roofs of a town of today: stair heads, lift houses, water tanks on legs, coolers, ducts, vents, roof lights, aerials, dishes, sun panels and chimneys.
 - `geometry/towns/city-styles.js`: The ways houses of today's towns are built, as rows of numbers and names: which uses and ages a row is for, how high it goes, how its front is divided, what it is made of, how it ends at the top and what hangs on it.
 - `geometry/towns/city-walling.js`: The wall of a house of today by itself: pierced for its windows, in the house's own stuffs, and what room lies behind each window.
 - `geometry/towns/drum-openings.js`: Where the door and the windows of a round wall are.

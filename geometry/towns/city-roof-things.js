@@ -2,7 +2,17 @@
  * What stands on the flat roofs of a town of today: stair heads, lift houses, water tanks on legs, coolers, ducts, vents, roof lights,
  * aerials, dishes, sun panels and chimneys. Each is built round the origin of a frame on the roof. Worker-safe.
  *
+ * ```js
+ * import { CityFaces, SURFACE } from 'roamwright/geometry/builder/city-surface.js';
+ * import { buildRoofThing } from 'roamwright/geometry/towns/city-roof-things.js';
+ *
+ * const [walls, glass] = [new CityFaces(), new CityFaces()], // both frames where it is to stand, at the height of the roof
+ *   dress = { seed: 7, wear: 0.4, wall: { surface: SURFACE.render, colour: [0.6, 0.55, 0.47] } };
+ * buildRoofThing({ walls, glass, dress, level: 0 }, 'liftHouse', 0.3);
+ * ```
+ *
  * @level part
+ * @need the house of a lift, the head of the stairs, roof lights, aerials, coolers and sun panels on a flat roof
  * @module
  */
 

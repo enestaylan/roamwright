@@ -33,7 +33,7 @@ export const CLUB_STANDS = [
     },
   },
   {
-    ...{ x: -20.6, z: 12.55, turn: 0.05, pick: 0.62 },
+    ...{ x: -20.6, z: 12.8, turn: 0.05, pick: 0.62 },
     stand: {
       ...{ name: 'YOUNG TEMA', says: 'PLANT A TREE WITH US', cloth: 0x2c5a3a, heaps: 4, chair: 0x3a3d40 },
       rollUps: [rollUp(['YOUNG TEMA', 'BILKENT'], { disc: 0x9dbb7c })],
@@ -113,6 +113,14 @@ const SERVICES = [
   { kind: 'ashPost', x: 31.4, z: 280.4, turn: 0 },
   { kind: 'chargingPost', x: 76.45, z: 7.8, turn: 0 },
   { kind: 'chargingPost', x: 81.45, z: 7.8, turn: 0 },
+  // with their backs at FF, FD and L
+  { kind: 'recyclingPoint', x: -32.2, z: 357.9, turn: 3.11 },
+  { kind: 'recyclingPoint', x: 47.4, z: 315.1, turn: 3.11 },
+  { kind: 'recyclingPoint', x: 56, z: -18.3, turn: 0 },
+  // where the cats of the library, of B and of the food court are fed
+  { kind: 'animalHut', x: 39.2, z: -106.5, turn: -0.6 },
+  { kind: 'animalHut', x: -60.6, z: 53.8, turn: HALF, colour: 0x4f6a4a },
+  { kind: 'animalHut', x: -86.6, z: 322.6, turn: 0 },
 ]; // prettier-ignore
 
 /** At the walls of the houses: the backs of these are where they stand. */
