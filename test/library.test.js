@@ -100,3 +100,22 @@ test('reading tables have seats on both sides, with a low divider between the tw
     }
   }
 });
+
+test('carrels share a screen with a powered place on each face, within the table edges', () => {
+  const at = standing(5, 0.3, -2, Math.PI / 2),
+    into = new GB(),
+    { divider, top } = buildThing(into, 'readingTable', { at, divider: { high: 0.45, stations: 3, wing: 0.8, power: true } });
+  assert.equal(divider.places.length, 6);
+  const home = top.top.at.clone().invert();
+  for (const [i, place] of divider.places.entries()) {
+    const local = home.clone().multiply(place.at).elements,
+      side = i < 3 ? -1 : 1;
+    close(local[12], ((i % 3) - 1) * 0.8);
+    close(local[13], 0.02);
+    close(local[14], side * 0.02);
+    close(local[10], side);
+    close(place.wide, 0.8);
+    close(place.deep, 0.6);
+  }
+  assert.throws(() => buildThing(new GB(), 'readingTable', { divider: { stations: 9 } }), /30 cm/);
+});
