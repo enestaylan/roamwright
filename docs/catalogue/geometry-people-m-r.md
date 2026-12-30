@@ -156,6 +156,21 @@ const look = complexion({ skin: [0.52, 0.3, 0.2], lips: [0.45, 0.14, 0.12] }),
 skinColour(40, -20, 80, look, colour); // at a cheek, millimetres
 ```
 
+## The first of my people made as quickly as those who come after
+
+`peopleKit` of `geometry/people/people-kit.js` ([Parts](part.md)). What everybody's body is made from and is nobody's own: the sculpted head in its coarser nets, the hand, and the forms that bodies and clothes are cut out of. They take a worker two seconds before its first body; here they are made in shares, by several workers at once, and handed to all of them.
+
+```js
+import { KIT_SHARES, peopleKit } from 'roamwright/geometry/people/people-kit.js';
+import { takeKept } from 'roamwright/runtime/workers/kept-once.js';
+
+// each share is made by a worker, and the page puts them together
+const kit = Object.assign({}, ...Array.from({ length: KIT_SHARES }, (_, share) => peopleKit(share)));
+takeKept(kit); // in every worker that is to make people: its first body takes little longer than the next
+```
+
+**Gives back:** For `takeKept` (runtime/workers/kept-once.js).
+
 ## The look of one of my people, with what their row says of all of them
 
 `ofPeople` of `geometry/people/people-look.js` ([Parts](part.md)). What the row of a people (motion/crowds/crowd-kinds.js) says of the bodies of its people: the words all of them share, and the heads they have. Whoever builds, stands up or moves somebody of theirs asks here, so that a people is told once and is the same in a crowd and in a film.

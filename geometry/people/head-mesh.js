@@ -16,6 +16,7 @@ import { clamp, lerp, sstep } from '../../math/numbers/scalar.js';
 import { madeAhead } from './garment-data.js';
 import { headAsText, headFromText } from './head-mesh-text.js';
 import { turnEdges } from '../meshes/mesh-even.js';
+import { keptOnce } from '../../runtime/workers/kept-once.js';
 import { BROW, EYE, LOWER_LIP, NOSTRIL, SEAM, UPPER_LIP, headForm } from './head-form.js';
 import { outward, spreadHollow, stretch } from './head-mesh-ease.js';
 import { along, lidEdge, folds } from './head-mesh-folds.js';
@@ -263,8 +264,7 @@ function within(plane, loop, x, y) {
   return inside;
 }
 
-const meshes = new Map(),
-  EVENED = 6, // times the edges are looked over
+const EVENED = 6, // times the edges are looked over
   MENDS = 4;
 // Joins the points in their plane, and leaves the eyes, the mouth and the nostrils open.
 function join({ plane, ring, loops }) {
@@ -345,11 +345,11 @@ function halfHead(coarse) {
  * @returns {HeadMesh}
  */
 function headMesh(coarse = 1) {
-  if (!meshes.has(coarse)) {
-    const text = madeAhead(headName(coarse));
-    meshes.set(coarse, finish(text ? headFromText(text) : halfHead(coarse)));
-  }
-  return meshes.get(coarse);
+  const name = headName(coarse);
+  return keptOnce(name, () => {
+    const text = madeAhead(name);
+    return finish(text ? headFromText(text) : halfHead(coarse));
+  });
 }
 /**
  * What tells the mesh of one fineness from the others.

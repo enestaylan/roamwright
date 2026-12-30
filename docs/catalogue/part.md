@@ -4386,6 +4386,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 `fireOnCoals` of `runtime/towns/effect-sites.js`: [its smallest example](runtime-towns.md#the-fires-smokes-and-mists-of-a-town-only-those-near-by-at-work).
 
+## The first of my people made as quickly as those who come after
+
+`peopleKit` of `geometry/people/people-kit.js`: [its smallest example](geometry-people-m-r.md#the-first-of-my-people-made-as-quickly-as-those-who-come-after).
+
 ## The first picture comes sooner, for the card makes its largest shaders while the page is still building
 
 `drawAhead` of `rendering/loading/draw-ahead.js`: [its smallest example](rendering-loading.md#the-first-picture-comes-sooner-for-the-card-makes-its-largest-shaders-while-the-page-is-still-building).
