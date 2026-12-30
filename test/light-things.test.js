@@ -10,7 +10,7 @@ import { buildThing } from '../geometry/props/thing-kinds.js';
 import { createRoomKit } from '../geometry/rooms/room-kit.js';
 
 // they hang by their cap, or are let into a ceiling, and shine under it; the others over where they stand; a lit sign at its own height
-const UNDER = ['hangingGlobe', 'ceilingBox', 'tubeLight', 'downlight', 'shadeLamp', 'wallGlobe', 'exitSign'];
+const UNDER = ['hangingGlobe', 'ceilingBox', 'tubeLight', 'downlight', 'shadeLamp', 'wallGlobe', 'exitSign', 'wordSign'];
 const near = (a, b, off = 1e-6) => assert.ok(Math.abs(a - b) <= off, `${a} is not ${b}`);
 const lit = (name, options) => {
   const sites = [],
@@ -116,7 +116,7 @@ test('a chain goes up to the ceiling from wherever it hangs', () => {
 });
 
 test('what is fixed to a wall keeps before it', () => {
-  for (const name of ['wallTorch', 'wallCresset', 'wallSconce', 'wallGlobe', 'exitSign']) {
+  for (const name of ['wallTorch', 'wallCresset', 'wallSconce', 'wallGlobe', 'exitSign', 'wordSign']) {
     const into = { wood: new GB(), cloth: new GB() };
     buildThing(into, name);
     for (const { positions } of Object.values(into))
