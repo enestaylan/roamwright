@@ -267,7 +267,7 @@ export const around = {
       ballastColour: 0xa29f9e,
     },
   ],
-  services: { pipes: 12, units: 3, hoods: 2, seed: 4 },
+  services: { pipes: 12, units: 3, hoods: 2, bare: [[0, 4]], seed: 4 },
 };
 
 /** Where one sees it best: `eye` and `look` as `[x, height over its ground floor, z]` in the plan's frame. */

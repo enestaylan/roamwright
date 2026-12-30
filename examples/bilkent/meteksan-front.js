@@ -3,7 +3,7 @@
  *
  * @module
  */
-const flags = { surface: 'flags', colour: 0xd9d4ca, wear: 0.34 };
+const flags = { surface: 'flags', colour: 0xe1dcd5, wear: 0.34 };
 
 // The kerb bends by 0.20 m and 0.16 m per metre at the ends. Project the 1.8 m crossfall
 // onto each normal so the slopes agree at both mitres.
@@ -20,9 +20,10 @@ export const aprons = [
 ];
 
 const DARK = 0x272a30,
+  GLASS = 0x63727a,
   SCREEN = 0xbec1c3,
-  PALE = 0xe9eaeb,
-  SHEET = 0x606877,
+  PALE = 0xf3f9ff,
+  SHEET = 0x646e80,
   YELLOW = 0xffd43c,
   EAST = Math.PI / 2;
 
@@ -33,9 +34,9 @@ const slide = {
   high: 2.35,
   leaves: 2,
   kind: 'sliding',
-  look: { panes: [1, 2], blind: [0], board: SCREEN, color: DARK, foot: 0.075, stile: 0.047, grip: 1.13 },
+  look: { panes: [1, 2], blind: [0], board: SCREEN, coat: GLASS, color: DARK, foot: 0.075, stile: 0.047, grip: 1.13 },
 };
-const screen = { wide: 5.82, high: 2.35, across: 6, up: [1.19, 1.16], blind: [0], board: SCREEN, frame: DARK, bar: 0.05 };
+const screen = { wide: 5.82, high: 2.35, across: 6, up: [1.19, 1.16], blind: [0], board: SCREEN, coat: GLASS, frame: DARK, bar: 0.05 };
 
 /** The moving pairs stay on the footpaths at −0.9 m and 7 m despite the offset of the fixed lights. */
 export const shopDoors = [
