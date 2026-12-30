@@ -137,3 +137,21 @@ test('a cover follows the turn of a house and lies just above its entrance pavin
   assert.ok(near(rim.points[0][0], 6 + Math.sin(angle) * 0.37 * Math.SQRT2));
   assert.ok(near(rim.points[0][1], 4 + Math.cos(angle) * 0.37 * Math.SQRT2));
 });
+
+test('an apron that follows the land has no height of its own and works nothing into the ground', () => {
+  const plan = { name: 'house', at: [3, 5], y: 4, turn: Math.PI / 2, outline: [[0, 0], [0, 2], [4, 2], [4, 0]] }, // prettier-ignore
+    outline = [[0, 2], [0, 6], [4, 6], [4, 2]], // prettier-ignore
+    { areas, grades } = groundAround(plan, {
+      aprons: [
+        { outline, follows: true },
+        { outline, y: -1, blend: 9 },
+      ],
+    });
+  assert.equal(areas[0].y, undefined);
+  assert.equal(areas[0].points.length, 4);
+  assert.deepEqual(
+    grades.map(({ y, blend }) => [y, blend]),
+    [[3, 9]],
+  );
+  assert.throws(() => groundAround(plan, { aprons: [{ outline, follows: true, covers: [{ at: [1, 3] }] }] }), /covers/);
+});

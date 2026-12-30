@@ -4,7 +4,7 @@
  * @module
  */
 const CREAM = { surface: 'render', colour: 0xd4cdb6, wear: 0.23 },
-  BROWN = { surface: 'tile', tile: 0.6, colour: 0x5e4b49, wear: 0.24 },
+  BROWN = { surface: 'panel', colour: 0x5e4b49, wear: 0.24 },
   GREY = { surface: 'panel', colour: 0x737575, wear: 0.19 },
   FIN = { surface: 'metal', colour: 0xc4342e, out: 0.72, tip: 0.48 },
   WHITE = 0xe9e9e3,
@@ -50,6 +50,7 @@ const GRILLE = { thing: 'slatPanel', lying: true, broad: 0.033, gap: 0.025, deep
   STACK = [0.08, -42.78, 0],
   RAIL = { high: 0.96, colour: 0x919396, hand: 0x828689 },
   TOWER = { wall: BROWN, crown: { high: 1.55, ...BROWN } },
+  FORECOURT = { surface: 'flags', colour: 0xd9d3c6 },
   LETTERS = { color: RED, stroke: 0.2, out: 0.075 },
   NANOTAM = {
     name: 'NANOTAM',
@@ -134,26 +135,18 @@ const GRILLE = { thing: 'slatPanel', lying: true, broad: 0.033, gap: 0.025, deep
           ...LANDING,
           from: [-3.82, -6.6],
           to: [-1.84, -6.6],
-          y0: -0.96,
+          y0: -0.8,
           y1: 0,
           width: 5.2,
-          steps: 6,
+          steps: 5,
           cheeks: { width: 0.28, rise: 0.42, ...CREAM },
         },
       ],
       aprons: [
         { outline: [[-1.05,-44.3],[-1.05,-41.75],[1.16,-41.75],[1.16,-44.3]], y: YARD, surface: 'concrete', colour: 0xaba897 }, // prettier-ignore
-        {
-          outline: [
-            [-3.82, -9.25],
-            [-11.17, -10.4],
-            [-11.89, -8.7],
-            [-15.24, -2.3],
-            [-3.82, -3.95],
-          ],
-          y: -0.96,
-          colour: 0xd9d3c6,
-        },
+        // Level at the foot of the steps, and from there with the land up to the pavement of the road.
+        { ...FORECOURT, y: -0.8, blend: 9, outline: [[-3.82, -9.25], [-5.2, -9.47], [-5.2, -3.75], [-3.82, -3.95]] }, // prettier-ignore
+        { ...FORECOURT, follows: true, outline: [[-5.2, -9.47], [-11.17, -10.4], [-11.89, -8.7], [-15.24, -2.3], [-5.2, -3.75]] }, // prettier-ignore
         {
           outline: [
             [14.95, -41],

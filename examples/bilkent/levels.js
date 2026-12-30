@@ -260,7 +260,8 @@ export function gradeCampus({ own = [], feet = [], level = [], isAnew = false } 
     // The path meets the garden wall two floors below the front entrance. Pin both ends to their own slabs.
     paving = [
       { x: -179.5, z: 151.6, y: 13.06 },
-      { x: -181.3, z: 187.5, y: 13.24 },
+      { x: -179.7, z: 190.1, y: 13.44 },
+      { x: -181.3, z: 187.5, y: 13.49 },
       { x: -160.4, z: 158.6, y: 7 },
       { x: -158.6, z: 179.8, y: 7 },
       { x: -105, z: 122.7, y: 5.48 },

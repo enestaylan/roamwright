@@ -236,7 +236,7 @@ test('garden paths meet the aprons and both ends of the railed stair, across mar
     [[-158.6, 179.8], 7],
     [[-160.4, 158.6], 7],
     [[-105, 122.7], 5.48],
-    [[-181.3, 187.5], 13.24],
+    [[-181.3, 187.5], 13.49],
   ]) {
     assert.ok(nearest(x, z) < 0.05 && Math.abs(height(x, z) - y) < 0.05, `landing at ${x},${z}`);
   }
