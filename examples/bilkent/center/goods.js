@@ -23,12 +23,12 @@ export const LABELS = {
   oil: say('YAMAÇ', 'zeytinyağı', 0xe6e2b8, 0x33401a, 0x5a6b22, 'leaf', 'halves'),
   sunflower: say('AYDÖNÜM', 'ayçiçek yağı', 0xfbe57a, 0x1f5a34, 0xf0a81e, 'sun', 'halves'),
   water: say('Gökpınarı', 'su', 0xd7ecf7, 0x14508a, 0x2a7fc0, 'hill', 'band'),
-  soda: say('KIVIL', 'gazoz', 0xf4f0e2, 0xb0301c, 0xe0762a, 'bubbles', 'stripes'),
+  kivil: say('KIVIL', 'gazoz', 0xf4f0e2, 0xb0301c, 0xe0762a, 'bubbles', 'stripes'),
   cola: say('KIVIL', 'kola', 0x1c1412, 0xffffff, 0xb0301c, 'bubbles', 'band'),
   mineral: say('Kaynarca', 'maden suyu', 0xe4f2ea, 0x1c6a4a, 0x2f8a64, 'bubbles', 'oval'),
   juice: say('BAHÇE', 'şeftali suyu', 0xfbe0b0, 0x8a3a12, 0xf08a3c, 'round', 'halves'),
   cherry: say('BAHÇE', 'vişne suyu', 0xf7d4d4, 0x7a1024, 0xb01c3c, 'round', 'halves'),
-  ayran: say('Akyamaç', 'ayran', 0xeaf4fb, 0x1c4e9c, 0x5ab0e0, 'hill', 'stripes'),
+  akyamac: say('Akyamaç', 'ayran', 0xeaf4fb, 0x1c4e9c, 0x5ab0e0, 'hill', 'stripes'),
   // dry
   tea: say('KARADERE', 'çay', 0xa8201a, 0xf7ead0, 0xf2c14e, 'cup', 'halves'),
   linden: say('KARADERE', 'ıhlamur', 0xe8edc4, 0x4a5a1c, 0x9aa83c, 'leaf', 'oval'),
@@ -38,7 +38,7 @@ export const LABELS = {
   pasta: say('Harman', 'makarna', 0x2456a0, 0xfbf6e6, 0xf2c14e, 'wheat', 'halves'),
   noodle: say('Ninem', 'erişte', 0xf6e7c0, 0x7a3a12, 0xc8762a, 'wheat', 'oval'),
   rice: say('Harman', 'pirinç', 0xffffff, 0xa8201a, 0xc4261d, 'wheat', 'oval'),
-  bulgur: say('Ovacık', 'bulgur', 0xf5e4b4, 0x6a4212, 0xb8842a, 'wheat', 'halves'),
+  ovacik: say('Ovacık', 'bulgur', 0xf5e4b4, 0x6a4212, 0xb8842a, 'wheat', 'halves'),
   lentils: say('Ovacık', 'mercimek', 0xf3c08a, 0x7a2a12, 0xd0551c, 'round', 'halves'),
   soup: say('Ninem', 'tarhana', 0xe8542c, 0xfff4dc, 0x9c2414, 'cup', 'band'),
   biscuit: say('TINGIR', 'bisküvi', 0xe9a13a, 0x5a1f12, 0x7a2a18, 'star', 'stripes'),
@@ -129,7 +129,7 @@ const tins = (...labels) => on('tin', 0.075, 0.11, 0.075, labels, { layers: 3, g
 /** The aisles of the market in their order from the west, each with the words on its board and what lies to either side. */
 export const AISLES = [
   { board: 'KONSERVE', goods: [tins('tomato', 'chickpea', 'corn', 'peas'), tins('paste', 'peas', 'tomato'), jars('olives', 'pickle'), on('tin', 0.085, 0.05, 0.085, ['tuna'], { layers: 4, gloss: 0.85, lid: 0xd8d2b0 })] }, // prettier-ignore
-  { board: 'BAKLİYAT', goods: [bags('rice', 'lentils', 'bulgur'), bags('flour', 'sugar', 'rice'), sacks('flour', 'bulgur')] },
+  { board: 'BAKLİYAT', goods: [bags('rice', 'lentils', 'ovacik'), bags('flour', 'sugar', 'rice'), sacks('flour', 'ovacik')] },
   { board: 'MAKARNA', goods: [bags('pasta', 'noodle'), boxes('soup', 'pasta'), bags('pasta', 'soup', 'noodle')] },
   { board: 'YAĞ', goods: [bottles(['oil'], 0xb8a02c, 0x2a3a1c, 0.29), jugs(['sunflower'], 0xe8c84a, 0xc4261d), bottles(['sunflower', 'oil'], 0xe0c04a, 0xd8a01e)] }, // prettier-ignore
   {
@@ -139,7 +139,7 @@ export const AISLES = [
   { board: 'ÇAY  KAHVE', goods: [boxes('tea', 'linden'), bags('coffee', 'tea'), jars('coffee')] },
   { board: 'BİSKÜVİ', goods: [boxes('biscuit', 'wafer'), boxes('wafer', 'chocolate', 'biscuit'), bags('biscuit')] },
   { board: 'KURUYEMİŞ  CİPS', goods: [bags('nuts', 'crisps'), sacks('crisps', 'thyme'), sacks('thyme', 'crisps')] },
-  { board: 'MEŞRUBAT', goods: [bottles(['cola', 'soda'], 0x3a1c14, 0xb0301c), bottles(['soda', 'mineral'], 0x9ac8b0, 0xe0762a), bricks('juice', 'cherry')] }, // prettier-ignore
+  { board: 'MEŞRUBAT', goods: [bottles(['cola', 'kivil'], 0x3a1c14, 0xb0301c), bottles(['kivil', 'mineral'], 0x9ac8b0, 0xe0762a), bricks('juice', 'cherry')] }, // prettier-ignore
   { board: 'SU', goods: [bottles(['water'], 0xb8d6e4, 0x2a6ac0), bottles(['water', 'mineral'], 0xb8d6e4, 0x1c6a4a, 0.24), jugs(['water'], 0xb8d6e4, 0x2a6ac0)] }, // prettier-ignore
   { board: 'TEMİZLİK', goods: [jugs(['soap', 'softener'], 0x2a6ac0, 0xd8452c), bottles(['dishes'], 0x9acc3c, 0xffffff, 0.26), boxes('powder'), jugs(['bleach'], 0xf0f2ee, 0x2a6ac0)] }, // prettier-ignore
   { board: 'KÂĞIT', goods: [packs('paper', 'towel'), packs('towel', 'paper'), packs('nappy')] },
@@ -150,7 +150,7 @@ export const AISLES = [
 /** Milk, yoghurt, cheese; what is frozen. */
 export const COLD = {
   dairy: [
-    bricks('milk', 'light', 'ayran'),
+    bricks('milk', 'light', 'akyamac'),
     on('tub', 0.12, 0.1, 0.12, ['yoghurt', 'cheese'], { lid: 0xe9eef2, layers: 2 }),
     bricks('milk', 'light'),
   ],
@@ -158,7 +158,7 @@ export const COLD = {
     on('bag', [0.12, 0.16], [0.16, 0.2], 0.04, ['sausage', 'cheese'], { gloss: 0.6 }),
     on('tub', 0.12, 0.08, 0.1, ['butter', 'cheese'], { layers: 3 }),
   ],
-  drinks: [bricks('ayran', 'juice', 'cherry'), bottles(['cola', 'soda', 'mineral'], 0x4a2c1c, 0xb0301c, 0.24)],
+  drinks: [bricks('akyamac', 'juice', 'cherry'), bottles(['cola', 'kivil', 'mineral'], 0x4a2c1c, 0xb0301c, 0.24)],
   frozen: [on('bag', [0.17, 0.22], [0.22, 0.28], 0.08, ['frozen', 'fries', 'pastry'], { gloss: 0.5 }), on('carton', 0.18, 0.12, 0.12, ['ice'], { gloss: 0.4 })], // prettier-ignore
   laid: ['frozen', 'fries', 'pastry', 'ice'].map(label => on('bag', 0.17, 0.22, 0.05, [label])),
 };

@@ -6,8 +6,10 @@
  * @module
  */
 
+import { citySoil } from './city-soil.js';
 import { lampSpillRead } from '../light/lamp-light.js';
-import { GLOSS, KERB_STONES, SURFACE } from '../../geometry/builder/city-surface.js';
+import { COPING, GLOSS, KERB_STONES, SURFACE, SURFACES, WORN_BY } from '../../geometry/builder/city-surface.js';
+import { wornEdgeAssign, wornEdgeDeclarations, wornEdgeVertex } from '../materials/worn-edges.js';
 import { readStreetHeight, streetHeightFragment, streetHeightVertex } from './street-heights.js';
 
 /** Up to how many metres over its floor a face indoors tells how high it is (`CityFaces.panel`, `seen`). */
@@ -16,6 +18,8 @@ export const INDOOR_REACH = 5;
 const SIGNAL_BY_DAY = 0.36; // how brightly what always shines does so at noon, of what it does by night: read in the sun, without a halo
 
 const is = name => `kind == ${SURFACE[name]}`;
+
+const wornTable = WORN_BY.map(metres => metres.toFixed(3)).join(', ');
 
 /**
  * What the fragment shader declares: the uniforms, what the vertex shader hands on, and the helpers. `cityJoint(e, half)` is how much of
@@ -32,7 +36,8 @@ uniform vec4 uSettFans[20];
 ${streetHeightFragment}
 ${lampSpillRead}varying vec4 vPaint; varying vec2 vAlong; varying vec2 vSeen; flat varying vec2 vMade;
 float cityGloss, cityMetal, cityGlow, cityRough, cityStands;
-float cityHash(vec2 p) { vec3 q = fract(vec3(p.xyx) * vec3(0.1031, 0.1030, 0.0973)); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
+const float WORN_BY[${SURFACES}] = float[${SURFACES}](${wornTable});
+${wornEdgeDeclarations}float cityHash(vec2 p) { vec3 q = fract(vec3(p.xyx) * vec3(0.1031, 0.1030, 0.0973)); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
 float cityJoint(float e, float halfWide, float pixel) { return clamp((halfWide - e) / max(pixel, 1e-4) + 0.5, 0.0, 1.0); }
 // how much of a pixel a crack covers that lies e metres away: one much thinner than the pixel only greys it
 float cityHairline(float e, float halfWide, float pixel) { return (1.0 - smoothstep(halfWide, halfWide + 0.002 + pixel, e)) * min(1.0, 3.0 * halfWide / pixel); }
@@ -129,9 +134,9 @@ void cityBands(vec2 q, vec4 frame, vec4 course, float pixel, float grain, inout 
 export const cityVertex = Object.freeze({
   declarations: /* glsl */ `
 attribute vec4 aPaint; attribute vec2 aAlong; attribute vec4 aKind;
-varying vec4 vPaint; varying vec2 vAlong; varying vec2 vSeen; flat varying vec2 vMade;
+varying vec4 vPaint; varying vec2 vAlong; varying vec2 vSeen; flat varying vec2 vMade; ${wornEdgeVertex}
 ${streetHeightVertex}`,
-  assign: `vPaint = aPaint; vAlong = aAlong; vSeen = aKind.zw / 255.0; vMade = aKind.xy; ${readStreetHeight('vL.xz')}`,
+  assign: `vPaint = aPaint; vAlong = aAlong; vSeen = aKind.zw / 255.0; vMade = vec2(mod(aKind.x, ${SURFACES}.0), aKind.y); ${readStreetHeight('vL.xz')}${wornEdgeAssign(`int(aKind.x) / ${SURFACES}`)}`,
 });
 
 // The walls. Each sets \`tone\` (what the colour is multiplied by), \`relief\` (0 to 1) and the gloss.
@@ -460,9 +465,10 @@ const grounds = /* glsl */ `
     tone *= mix(0.68 + 0.6 * h, 0.98, far) * (0.8 + 0.4 * broad.r) * (1.0 - 0.62 * joint); relief = (1.0 - joint) * mix(crown, 1.0, far); cityRough = 0.72; cityStands = 0.02;
     }
   } else if (${is('granite')}) {
-    float c = max(q.x, q.y) == q.x ? q.x / 0.92 : q.y / 0.92, toJoint = min(fract(c), 1.0 - fract(c)) * 0.92, worn = step(${KERB_STONES - 0.5}, seed),
+    bool coping = seed == ${COPING}.0;
+    float c = coping ? q.x : max(q.x, q.y) / 0.92, toJoint = min(fract(c), 1.0 - fract(c)) * (coping ? 0.24 : 0.92), worn = step(${KERB_STONES - 0.5}, seed),
       // worn stones stand apart, their corners broken off here and there
-      joint = cityJoint(toJoint - worn * (0.006 + 0.03 * smoothstep(0.6, 0.75, mid.r)), 0.005, pixel);
+      joint = cityJoint(toJoint - worn * (0.006 + 0.03 * smoothstep(0.6, 0.75, mid.r)), 0.005, coping ? max(dq.x * 0.24, dq.y) : pixel);
     tone *= (0.72 + 0.56 * mix(fine.g, 0.5, smoothstep(0.004, 0.02, pixel))) * (0.84 + 0.3 * mid.r) * (0.9 + 0.2 * cityHash(vec2(floor(c), 3.0))) * (1.0 - mix(0.6, 0.78, worn) * joint); relief = 1.0 - joint; cityRough = 0.7; cityStands = 0.004;
   } else if (${is('marking')}) {
     // paint worn off the crowns of the stones first, so that the road shows through; its ends ragged
@@ -475,15 +481,7 @@ const grounds = /* glsl */ `
     tone *= (0.72 + 0.5 * broad.r) * (0.88 + 0.24 * mid.r) * (0.92 + 0.16 * fine.g) * (1.0 + 0.24 * joint) * (1.0 - 0.13 * pool) * (0.94 + 0.12 * cityHash(vec2(floor(c), seed)));
     tone *= 1.0 + 0.1 * smoothstep(0.3, 0.6, pool) * (1.0 - smoothstep(0.6, 0.95, pool)); relief = 0.6 + 0.4 * joint; cityRough = 0.92; cityStands = 0.004;
   } else if (${is('soil')} || ${is('grass')} || ${is('gravel')}) {
-    // a second read of another scale and turn, so that no clump comes again where the first one's tile does; a lawn is drier here and lusher there
-    float clump = mid.r; if (afar < 1.0) clump = mix(0.5 * (mid.r + texture2D(uDetail, turned * 0.233 + own.yx).g), 0.5, afar);
-    tone *= (0.7 + 0.6 * clump) * (0.6 + 0.8 * fine.g) * (0.72 + 0.56 * broad.r); relief = fine.g; cityRough = 0.97; cityStands = 0.02;
-    if (${is('grass')}) tone *= mix(vec3(1.09, 1.02, 0.86), vec3(0.93, 1.0, 0.9), smoothstep(0.34, 0.66, vast.g * 0.55 + broad.b * 0.3 + clump * 0.15));
-    if (${is('grass')} && vSeen.x > 0.02) {
-      // where feet go it is thin and strawy first, then in patches bare: pale trodden earth with grit in it, and tufts that have held on
-      float trod = vSeen.x * 1.15 + (clump - 0.5) * 0.75 + (broad.g - 0.5) * 0.35, bare = smoothstep(0.52 - 0.14 * afar, 0.68 + 0.14 * afar, trod), thin = smoothstep(0.2, 0.55, trod);
-      body = mix(body * mix(vec3(1.0), vec3(1.28, 1.08, 0.86), thin), vec3(0.235, 0.182, 0.122), bare); tone = mix(tone, vec3((0.78 + 0.3 * broad.r) * (0.8 + 0.4 * fine.g) * (0.86 + 0.28 * mid.g)), bare);
-    }
+    ${citySoil}
   } else {
     // a coat of paint clouds with the years, as render does
     tone *= (${is('paint')} ? mix(1.0, 0.92 + 0.14 * mid.r, 0.15 + 0.85 * smoothstep(0.0, 0.4, wear)) : 0.92 + 0.14 * mid.r) * (1.0 - 0.3 * wear * smoothstep(0.62, 0.8, mid.b * 0.6 + fine.r * 0.4) * 0.5); cityRough = ${is('paint')} ? 0.55 : 0.4;
@@ -534,6 +532,13 @@ export const cityColour = /* glsl */ `
       diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.05, 0.065, 0.025), foot * wear * smoothstep(0.6, 0.8, broad.b) * 0.6);
     }
     gH = relief;
+    float wornBy = WORN_BY[kind] * (0.45 + 1.1 * wear);
+    if (wornBy > 0.0 && uPlain < 0.5) {
+      // worn more here and less there, with a chip out of it now and then; rubbed paler where it is
+      float rubbed = wearEdges(wornBy * (0.55 + 0.7 * mid.g + 1.6 * smoothstep(0.66, 0.8, fine.r) * wear));
+      diffuseColor.rgb *= 1.0 + rubbed * (0.1 + 0.16 * wear) * (1.0 - cityMetal);
+      cityRough = mix(cityRough, max(cityRough, 0.6), rubbed);
+    }
     cityRough -= cityGloss;
     if (${is('lamp')}) { cityGlow = uNight * (1.0 - wear); diffuseColor.rgb = body * mix(0.75, 1.0, uNight); }
     if (${is('signal')}) cityGlow = mix(${SIGNAL_BY_DAY}, 1.0, uNight);

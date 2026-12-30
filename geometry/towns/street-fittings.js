@@ -8,15 +8,28 @@
  * import { buildFitting } from 'roamwright/geometry/towns/street-fittings.js';
  *
  * const faces = new CityFaces();
+ * const kerb = { kind: 'cabinet', x: 0, y: 0, z: 2, ax: 1, az: 0, pick: 0.4 };
+ * buildFitting(faces, kerb);
+ * buildFitting(faces, { ...kerb, x: 3, size: [0.75, 0.32, 0.855], colour: 0xd6dadc });
+ * buildFitting(faces, { ...kerb, x: 6, size: [1.5, 0.7, 1.955], colour: 0x35546b });
+ * const marker = { ...kerb, kind: 'bollard', z: 5 };
+ * buildFitting(faces, { ...marker, form: 'ball' });
+ * buildFitting(faces, { ...marker, x: 2, form: 'dome', wide: 0.65 });
+ * buildFitting(faces, { ...marker, x: 4, form: 'drum', surface: 'metal', high: 1 });
+ * const light = { ...kerb, kind: 'floodlight', z: 7 };
+ * buildFitting(faces, light);
+ * buildFitting(faces, { ...light, x: 2, lamps: 2, spread: 0.32 });
+ * buildFitting(faces, { ...light, x: 5, lamps: 4, wide: 0.22, apart: 0.42, lean: 1 });
  * buildFitting(faces, { kind: 'lamp', twin: true, up: 10, arm: 3, bow: 0.6, coat: 0xc3c4c6, view: OPEN_SKY, x: 10, y: 0, z: 0, ax: 1, az: 0, pick: 0.6 });
  * buildFitting(faces, { kind: 'lightMast', heads: 6, up: 18, x: 15, y: 0, z: 0, ax: 1, az: 0, pick: 0.5 });
  * buildFitting(faces, { kind: 'islandSign', fork: true, x: 18, y: 0, z: 0, ax: 1, az: 0, pick: 0.5 });
  * buildFitting(faces, { kind: 'globe', globes: 4, up: 4, x: 0, y: 0, z: 0, ax: 1, az: 0, pick: 0.3 });
+ * buildFitting(faces, { kind: 'nameWall', text: 'PARK EVLERİ', badge: 'fir', long: 6, x: 9, y: 0, z: 0, ax: 1, az: 0, pick: 0.2 }); // by an estate's gate
  * buildFitting(faces, { kind: 'pillar', posters: 12, colour: 0x8e3b2e, x: 4, y: 0, z: 0, ax: 1, az: 0, pick: 0.7 });
  * ```
  *
  * @level place
- * @need a street lamp, a globe lamp, a road sign, a direction board, a bench, a bin, a bollard, a hydrant, a floodlight at a monument, a flagpole, a pillar of posters, a glazed notice board, a niche for a house's bins, a roof over parked cars, swings and a slide or a line of washing, for a street, a yard, a square, a park or a campus
+ * @need a street lamp, a globe lamp, a road sign, a direction board, a bench, a bin, a bollard, a hydrant, a floodlight at a monument, a flagpole, a pillar of posters, a glazed notice board, a niche for a house's bins, a roof over parked cars, swings and a slide or a line of washing, a porter's hut or a wall with an estate's name at its gate, a hall of stretched fabric over a tennis court, a roof of solar panels over a row of parked cars, for a street, a yard, a square, a park or a campus, swings and a slide, a line of washing, a house number, steps to a raised door or a roof over parked cars
  * @module
  */
 
@@ -33,6 +46,7 @@ import { bags, board, bowls, cones, container, demijohns, pots, rack, scooters, 
 import { gully, lid, litter } from './underfoot-things.js';
 import { coil, crates, drums, nets, ring } from './quay-things.js';
 import { buildParasol } from './parasol.js';
+import { HOUSE_FITTINGS } from './house-fittings.js';
 import { LANE_FITTINGS } from './lane-fittings.js';
 import { SQUARE_FITTINGS } from './square-fittings.js';
 import { YARD_FITTINGS } from './yard-fittings.js';
@@ -40,6 +54,8 @@ import { ROAD_LAMPS } from './road-lamps.js';
 import { ROAD_SIGNS } from './road-signs.js';
 import { STREET_IRON } from './street-iron.js';
 import { AVENUE_THINGS } from './avenue-things.js';
+import { ESTATE_GATE } from './estate-gate.js';
+import { FABRIC_ROOFS } from './fabric-roofs.js';
 import { PARKED_CYCLES } from './parked-cycles.js';
 import { SERVICE_THINGS } from './service-things.js';
 import { STAND_PARTS } from './stand-parts.js';
@@ -70,7 +86,9 @@ const LAMP = { post: 8.2, arm: 1.7, inset: 0.26, lens: 0.095, low: 4.4, bracket:
  *   (a lantern on an arm out of a wall `up` metres over the street), `tables`, `parasol`, `stop` or `tallSign`, with what `buildTableSet`, `buildParasol`, `buildStop`
  *   or `buildTallSign` take besides; and what stands in a square (square-fittings.js): `globe`, `bowl`, `postBin`, `lightMast`, `floodlight`, `floodMast`, `flagpole`, `pillar`, `noticeBoard` or `planter`;
  *   a `clubStand` with its `stand` ({@link geometry/towns/club-stand!ClubStand}); its parts ({@link geometry/towns/stand-parts!STAND_PARTS}), bicycles and
- *   scooters ({@link geometry/towns/parked-cycles!PARKED_CYCLES}), what serves the houses ({@link geometry/towns/service-things!SERVICE_THINGS}), machines at a wall ({@link geometry/towns/wall-machines!WALL_MACHINES}); beside a road ({@link geometry/towns/road-lamps!ROAD_LAMPS}, {@link geometry/towns/road-signs!ROAD_SIGNS}), on an avenue ({@link geometry/towns/avenue-things!AVENUE_THINGS}) and flat in its ground ({@link geometry/towns/street-iron!STREET_IRON}) what those tables name.
+ *   scooters ({@link geometry/towns/parked-cycles!PARKED_CYCLES}), what serves the houses ({@link geometry/towns/service-things!SERVICE_THINGS}), machines at a wall ({@link geometry/towns/wall-machines!WALL_MACHINES});
+ *   beside a road ({@link geometry/towns/road-lamps!ROAD_LAMPS}, {@link geometry/towns/road-signs!ROAD_SIGNS}), on an avenue ({@link geometry/towns/avenue-things!AVENUE_THINGS}) and flat in its ground ({@link geometry/towns/street-iron!STREET_IRON}) what those tables name,
+ *   at an estate's gate {@link geometry/towns/estate-gate!ESTATE_GATE}, over a court or a row of cars {@link geometry/towns/fabric-roofs!FABRIC_ROOFS}.
  * @property {number} x Where it stands, metres; `y` its foot, `z` with `x`.
  * @property {number} ax The way along the street with the road before it; `az` with it, of length one.
  * @property {{gap: number, rise: number}} [view] Distance and height of the houses opposite in metres. Use OPEN_SKY in the open.
@@ -87,9 +105,10 @@ const LAMP = { post: 8.2, arm: 1.7, inset: 0.26, lens: 0.095, low: 4.4, bracket:
  * @property {number} [armRise=0.27] Rise of a straight bracket from the mast to the head, metres.
  * @property {number} [bow] Metres the arm sweeps up from its foot to the head. Omit for a straight arm.
  * @property {boolean} [twin] A second lamp on the other side of the pole, over the opposite carriageway.
+ * @property {number[]} [size] For a cabinet, the body dimensions in metres. See {@link geometry/towns/service-things!cabinetSize} for its full extent.
  * @property {number} leg The number of its street in the plan.
  * @property {number} pick 0 to 1: which of its forms and colours it has.
- * @property {number} [colour] sRGB, of what can be told: the boards of a `bench`.
+ * @property {number} [colour] sRGB, for instance the boards of a `bench` or the finish of a `cabinet`.
  */
 
 // Places things along one side of a street: `put(kind, s, inset)` sets one at s metres, its middle `inset` metres from the kerb.
@@ -232,7 +251,7 @@ function lampPost(faces, { pick, coat, up = LAMP.post, arm = LAMP.arm, twin = fa
     // Opposing arms meet at the cap. A single straight bracket bolts to the side.
     cap = bow || twin ? head - (bow || armRise) : up;
   faces.use(surface, paint, 0.5);
-  faces.turned([0, 0, 0], [[0.11, 0], [0.1, 0.9], [0.085, 0.91], [0.05, cap], [0, cap]], { sides: 10 }); // prettier-ignore
+  faces.turned([0, 0, 0], [[0.11, 0], [0.1, 0.9], [0.085, 0.91], [0.05, cap], [0, cap]]); // prettier-ignore
   for (const side of twin ? [1, -1] : [1]) {
     faces.use(surface, paint, 0.5);
     const sections = bow ? 6 : 1,
@@ -249,12 +268,12 @@ function lampPost(faces, { pick, coat, up = LAMP.post, arm = LAMP.arm, twin = fa
 function lantern(faces) {
   const { low } = LAMP;
   faces.use(SURFACE.metal, IRON, 0.35);
-  faces.drum([0, 0, 0], 0.5, [0.13, 0.1], 8, false);
-  faces.drum([0, 0.5, 0], low - 0.5, [0.06, 0.045], 8, false);
-  faces.drum([0, low - 0.05, 0], 0.06, [0.05, 0.17], 8, false);
-  faces.drum([0, low + 0.4, 0], 0.13, [0.23, 0.05], 8);
+  faces.drum([0, 0, 0], 0.5, [0.13, 0.1], { sides: 8, capped: false });
+  faces.drum([0, 0.5, 0], low - 0.5, [0.06, 0.045], { sides: 8, capped: false });
+  faces.drum([0, low - 0.05, 0], 0.06, [0.05, 0.17], { sides: 8, capped: false });
+  faces.drum([0, low + 0.4, 0], 0.13, [0.23, 0.05], { sides: 8 });
   faces.use(SURFACE.lamp, WARM, 0);
-  faces.drum([0, low, 0], 0.4, [0.13, 0.19], 8);
+  faces.drum([0, low, 0], 0.4, [0.13, 0.19], { sides: 8 });
 }
 
 // An iron arm out of a wall with a lantern under its end; its place is at the foot of the wall.
@@ -265,12 +284,12 @@ function bracket(faces, { up = LAMP.bracket }) {
   faces.bar([0, up + 0.22, 0.02], [0, up + 0.22, reach + 0.04], 0.018);
   faces.bar([0, up - 0.22, 0.02], [0, up + 0.2, reach * 0.62], 0.012);
   faces.bar([0, up + 0.22, reach], [0, up + 0.08, reach], 0.012);
-  faces.drum([0, up, reach], 0.1, [0.17, 0.04], 6);
-  faces.drum([0, up - 0.38, reach], 0.03, [0.09, 0.1], 6);
+  faces.drum([0, up, reach], 0.1, [0.17, 0.04], { sides: 6 });
+  faces.drum([0, up - 0.38, reach], 0.03, [0.09, 0.1], { sides: 6 });
   // from below one sees its foot
-  faces.turned([0, up - 0.38, reach], [[0, 0], [0.09, 0]], { sides: 6 }); // prettier-ignore
+  faces.turned([0, up - 0.38, reach], [[0, 0], [0.09, 0]]); // prettier-ignore
   faces.use(SURFACE.lamp, WARM, 0);
-  faces.drum([0, up - 0.35, reach], 0.35, [0.1, 0.15], 6, false);
+  faces.drum([0, up - 0.35, reach], 0.35, [0.1, 0.15], { sides: 6, capped: false });
 }
 
 // The heads of a signal post: what looks along the street at who drives up to it, over the road on an arm where that is broad, and what
@@ -302,7 +321,7 @@ function signalPost(faces, item) {
   const { arm = 0, up: height = 3.35, coat, housing, button } = item,
     paint = housing == null ? IRON : C(housing);
   faces.use(SURFACE.metal, coat == null ? IRON : C(coat), 0.3);
-  faces.drum([0, -0.08, 0], (arm ? 5.8 : height) + 0.08, arm ? [0.1, 0.075] : [0.06, 0.055], 8);
+  faces.drum([0, -0.08, 0], (arm ? 5.8 : height) + 0.08, arm ? [0.1, 0.075] : [0.06, 0.055]);
   if (arm) faces.bar([0, 5.72, 0], [0, 6.05, arm + 0.12], 0.045);
   if (button != null && item.only !== 'drive') {
     faces.use(SURFACE.paint, C(button), 0.24);
@@ -401,7 +420,7 @@ export const LENS_RADIUS = 0.088;
 // A plate without words: a shape and its colours say what kind of sign it is.
 function signPost(faces, { pick }) {
   faces.use(SURFACE.metal, GALVANISED, 0.5);
-  faces.drum([0, 0, 0], 2.7, [0.03, 0.03], 6);
+  faces.drum([0, 0, 0], 2.7, [0.03, 0.03], { sides: 6 });
   const [ground, bar] = [
       [C(0x2c5a94), C(0xe6e6e0)],
       [C(0xe8e6de), C(0xa83428)],
@@ -436,6 +455,8 @@ const BUILDERS = {
   ...SQUARE_FITTINGS,
   ...YARD_FITTINGS,
   ...LANE_FITTINGS,
+  ...HOUSE_FITTINGS,
+  ...YARD_FITTINGS,
   ...STREET_IRON,
   ...AVENUE_THINGS,
   ...PARKED_CYCLES,
@@ -444,6 +465,8 @@ const BUILDERS = {
   ...WALL_MACHINES,
   ...ROAD_LAMPS,
   ...ROAD_SIGNS,
+  ...ESTATE_GATE,
+  ...FABRIC_ROOFS,
   lid,
   gully,
   litter,
@@ -465,16 +488,11 @@ const BUILDERS = {
   ...{ bags, board, bowls, cones, container, demijohns, pots, rack, scooters, stool },
   bin(faces, { pick }) {
     faces.use(SURFACE.metal, pick < 0.5 ? C(0x2f3f38) : IRON, 0.6);
-    faces.drum([0, 0.06, 0], 0.8, [0.23, 0.26], 10, false);
-    faces.drum([0, 0.98, 0], 0.09, [0.28, 0.12], 10);
+    faces.drum([0, 0.06, 0], 0.8, [0.23, 0.26], { sides: 10, capped: false });
+    faces.drum([0, 0.98, 0], 0.09, [0.28, 0.12], { sides: 10 });
     for (const u of [-0.2, 0.2]) faces.bar([u, 0.8, 0], [u, 1, 0], 0.015);
     faces.use(SURFACE.paint, C(0x1c1d1d), 0.8);
-    faces.drum([0, 0.7, 0], 0.02, [0.24, 0.24], 10);
-  },
-  bollard(faces) {
-    faces.use(SURFACE.metal, IRON, 0.5);
-    faces.drum([0, 0, 0], 0.82, [0.065, 0.05], 8);
-    faces.drum([0, 0.82, 0], 0.09, [0.075, 0.03], 8);
+    faces.drum([0, 0.7, 0], 0.02, [0.24, 0.24], { sides: 10 });
   },
   letters(faces, { pick }) {
     faces.use(SURFACE.paint, pick < 0.5 ? C(0x9e2b24) : C(0x27466e), 0.4);

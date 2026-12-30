@@ -373,6 +373,20 @@ const friend = createPerson({ wears }, { kinds: todaysGarments(), material: sewn
 
 **Gives back:** Do not dispose of it. **Shown by:** [bilkent/graduate-company.js](../../examples/bilkent/graduate-company.js), [bilkent/graduate.js](../../examples/bilkent/graduate.js).
 
+## Shader code to soften the edges marked in a mesh’s normals
+
+`wornEdgeAssign` of `rendering/materials/worn-edges.js` ([Matter and motion](matter.md)). Wears the outward edges of a thing round by its light alone: no knife edge on a wall's corner, a step, a kerb or a beam, and not one vertex or byte more. Each corner of a four-cornered face says which of its sides are edges (`wornSides`, `wornParts`: geometry/meshes); by the pixel the face then turns towards its neighbour over the last millimetres, as stone does that hands, wheels and frost have worn, here more and there less.
+
+```js
+import { marksInNormal, rubbedEdges, wornEdgeAssign, wornEdgeVertex } from 'roamwright/rendering/materials/worn-edges.js';
+
+const vertex = wornEdgeVertex;
+const assign = wornEdgeAssign(marksInNormal);
+const color = rubbedEdges(0.006);
+```
+
+**Gives back:** The statements.
+
 ## Shadows of leaves, cloth and crowds that have the shape they are drawn in
 
 `installShadowDepth` of `rendering/materials/shadow-depth.js` ([Matter and motion](matter.md)). Shadows of materials that cut or move their own shape, all through one shared shadow material to a kind.

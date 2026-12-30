@@ -7,6 +7,7 @@
 import * as faculties from './buildings/a-h-ma.js';
 import * as ab from './buildings/ab.js';
 import * as b from './buildings/b.js';
+import * as center from './buildings/center.js';
 import * as coffeeHouse from './buildings/coffee-house.js';
 import * as eb from './buildings/eb.js';
 import * as ee from './buildings/ee.js';
@@ -18,6 +19,8 @@ import * as ff from './buildings/ff.js';
 import * as foodCourt from './buildings/food-court.js';
 import * as g from './buildings/g.js';
 import * as l from './buildings/l.js';
+import * as libraryA from './buildings/library-a.js';
+import * as libraryB from './buildings/library-b.js';
 import * as marmara from './buildings/marmara.js';
 import * as mescit from './buildings/mescit.js';
 import * as meteksan from './buildings/meteksan.js';
@@ -38,6 +41,7 @@ export const BUILDINGS = {
   'a-h-ma': faculties,
   ab,
   b,
+  center,
   'coffee-house': coffeeHouse,
   eb,
   ee,
@@ -49,6 +53,8 @@ export const BUILDINGS = {
   'food-court': foodCourt,
   g,
   l,
+  'library-a': libraryA,
+  'library-b': libraryB,
   marmara,
   mescit,
   meteksan,
@@ -64,9 +70,6 @@ export const BUILDINGS = {
   t,
   v,
 };
-
-/** Files of houses that have only their own page yet (`building.html?name=`): on the campus their closed body stands until the land is laid for them. */
-export const ON_THEIR_PAGE = ['center'];
 
 /** The plan of every one of them, each with what stands round it: for the ground (`campusGround`) and for `standWorldPremises`. */
 export const plans = Object.values(BUILDINGS).flatMap(file =>

@@ -82,10 +82,14 @@ staff.update(1 / 60, 12); // each frame, at noon
 import { lessonHours, shareAt } from 'roamwright/motion/towns/place-hours.js';
 
 const out = lessonHours({ first: 8.5, long: 5 / 6, gap: 1 / 6, count: 9, during: 0.4, between: 1 });
+const bell = { first: 9, long: 0.75, gap: 0.25, count: 7 };
+lessonHours({ ...bell, periods: [0, 2, 5] }); // one classroom
+lessonHours({ ...bell, periods: [1, 3], during: 0.6 }); // a smaller class
+lessonHours({ first: 6, long: 3, gap: 0.5, count: 4, periods: [0, 3] }); // split shift
 shareAt(out, 9.4); // 1: a lesson has just ended
 ```
 
-**Shown by:** [bilkent/coffee-house/sounds.js](../../examples/bilkent/coffee-house/sounds.js).
+**Shown by:** [bilkent/coffee-house/sounds.js](../../examples/bilkent/coffee-house/sounds.js), [bilkent/life/indoors-south.js](../../examples/bilkent/life/indoors-south.js).
 
 ## A plough or a line of reapers that work a field row by row
 
@@ -127,7 +131,7 @@ life.traffic; // for `createLineRoad({ traffic, ... })`, which draws it
 life.isDriven(4, 1.7); // for `waitsFor` of `createPlacePeople`
 ```
 
-**Gives back:** With `line` also all that `createBusLine` gives: its `buses`, `doors`, `doorAt` and `floorAt`. `update` drives all of them on; `seconds` is the time the lights go by, also to be read, for the lamps that show them (`createSignalLamps`). **Shown by:** [bilkent/life/roads.js](../../examples/bilkent/life/roads.js).
+**Gives back:** With `line` also all that `createBusLine` gives: its `buses`, `doors`, `doorAt` and `floorAt`; with `homes` the `drivers` of those cars, a mover for `standWorldPeople`. `update` drives all of them on; `seconds` is the time the lights go by, also to be read, for the lamps that show them (`createSignalLamps`). **Shown by:** [bilkent/life/roads.js](../../examples/bilkent/life/roads.js).
 
 ## Cars and buses that stop for whoever is on the road, and people who wait until a car has gone
 
@@ -329,7 +333,7 @@ const people = createPlacePeople({
 people.update(1 / 60, 12.5); // each frame, at half past twelve
 ```
 
-**Gives back:** `figures` for a crowd; `bodies` those before a door, for whatever opens it (`standWorldPremises`); `middle` and `reach` the ground they are on. **Shown by:** [bilkent/coffee-house/people.js](../../examples/bilkent/coffee-house/people.js), [bilkent/life/one-house.js](../../examples/bilkent/life/one-house.js).
+**Gives back:** `figures` for a crowd, `owners` the numbers of those with a dog; `bodies` those before a door, for whatever opens it (`standWorldPremises`); `middle` and `reach` the ground they are on. **Shown by:** [bilkent/center/people.js](../../examples/bilkent/center/people.js), [bilkent/coffee-house/people.js](../../examples/bilkent/coffee-house/people.js).
 
 ## People of a town who keep to the pavement and wait at the kerb
 
@@ -410,6 +414,18 @@ const walk = { width: 2 },
 
 **Gives back:** The ways, those that meet joined. **Shown by:** [bilkent/life/outdoors.js](../../examples/bilkent/life/outdoors.js).
 
+## People sitting together at tables or standing in groups by a display
+
+`atChairs` of `motion/towns/chair-parties.js` ([Groups and places](place.md)). Seat people on furniture in a room or on a terrace. Use `placesOf` for the same turn and translation on nearby obstacles. For fitted rooms, `seatParties` groups neighbours and `seatedAt` places each group in the world.
+
+```js
+import { atChairs } from 'roamwright/motion/towns/chair-parties.js';
+
+const stays = atChairs([{ places: [[0, 0, 0], [0, 1.5, Math.PI]] }], { table: 0.75 });
+```
+
+**Gives back:** The outdoor crowd's `stays`, in the world. **Shown by:** [bilkent/library.js](../../examples/bilkent/library.js), [bilkent/life/outdoors.js](../../examples/bilkent/life/outdoors.js).
+
 ## People who go round posts, walls, rails and benches
 
 `blocksOf` of `motion/towns/foot-blocks.js` ([Parts](part.md)). What bars people's way, as the round `blocks` that ways on foot are laid round (foot-net.js): posts, walls and rails told as the prisms of a house or of what stands round it, and as the boxes of a flight's rails.
@@ -444,6 +460,23 @@ const gone = keepOffCartway(folk, street, (x, z) => Math.abs(z) < 5.7); // set a
 ```
 
 **Gives back:** The way (`ways.js`), and what `nearest` tells of a place: its distance `d` from the road's middle, that distance signed (`side`, positive to the right of someone going along the points) and the unit vector (nx, nz) to that right; null beyond `reach`. The answer is a shared scratch, to be read before the next call.
+
+## People who sit at a terrace's tables and on its benches, and walk round them
+
+`terraceGuests` of `motion/towns/terrace-guests.js` ([Wholes](whole.md)). Seats and approaches for `createPlacePeople` from the very furniture that stands on a terrace. Each party approaches by the nearest corner of a footway.
+
+```js
+import { tableWithChairs } from 'roamwright/geometry/rooms/cafe-tables.js';
+import { terraceGuests } from 'roamwright/motion/towns/terrace-guests.js';
+
+const tables = [tableWithChairs([1, 3], { chairs: 2 })];
+const court = terraceGuests({
+  tables, benches: [[6, 2, Math.PI]], table: { stay: { at: { eat: 2, chat: 3 } } },
+  ways: [{ line: [[0, 0], [6, 0]] }], doors: [{ at: [0, 0] }, { at: [6, 0] }],
+});
+```
+
+**Gives back:** Options for `createPlacePeople`. **Shown by:** [bilkent/center/people.js](../../examples/bilkent/center/people.js).
 
 ## People who sit on uneven ground, on steps and at edges, and never on air
 
@@ -493,6 +526,27 @@ const seats = seatsOf(stays, { taken: 0.6, seed: 5 }); // or, of the same places
 ```
 
 **Shown by:** [bilkent/life/entrances.js](../../examples/bilkent/life/entrances.js), [bilkent/life/outdoors.js](../../examples/bilkent/life/outdoors.js).
+
+## Somebody who comes home by car, parks and goes in at their door
+
+`createCarsHome` of `motion/towns/cars-home.js` ([Groups and places](place.md)). Cars that belong to somebody: one stands in its bay, its driver comes out of the house, gets in, backs out and drives off to another bay of theirs, stands there a while and comes home again. Beside the cars that drive about at will (`createRoadLife`, whose `homes` they are): both mind each other and whoever is on foot.
+
+```js
+import { createCarsHome } from 'roamwright/motion/towns/cars-home.js';
+
+const home = createCarsHome({
+  cars: [{
+    ...{ kind: { name: 'hatch', length: 4.1, width: 1.75 }, look: 'uncle' },
+    way: [[-14, 0], [90, 0]], // the middle of the street, ten metres past both bays
+    bays: [{ x: 0, z: -8, yaw: 0, walk: [[1, -12], [4, -16]] }, { x: 75, z: 8, yaw: 0, walk: [[78, 14]] }], // each with the way to a door
+  }],
+  heightAt: () => 0,
+});
+home.update(1 / 60); // each frame
+const [{ x, z, yaw }] = home.bodies;
+```
+
+**Gives back:** `vehicles`, `bodies` and `behind` as those of `createStreetTraffic`; `drivers` one of the `movers` of `standWorldPeople`. A vehicle is `isLeft` while nobody is in it.
 
 ## Students in the rooms of a building, people in an office, a waiting room, a canteen
 

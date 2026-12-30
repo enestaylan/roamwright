@@ -18,6 +18,7 @@
  */
 import { OPEN_SKY, SIDE, SURFACE, wallFrame } from '../builder/city-surface.js';
 import { C } from '../builder/primitives.js';
+import { HOUSE_FITTINGS } from '../towns/house-fittings.js';
 import { convexParts, cutBy } from '../../math/plane/polygon-cut.js';
 import { insetPolygon, insidePolygon, polygonArea } from '../../math/plane/polygon.js';
 import { lay } from './level-faces.js';
@@ -25,7 +26,8 @@ import { lay } from './level-faces.js';
 /** Metres its edge is high. */
 export const EDGE = 0.16;
 
-const FELT = 0x77736b,
+const ALONG = [0.08, 0.3, 0.5, 0.7, 0.92], // where an edge is looked at
+  FELT = 0x77736b,
   SHORT = 0.01, // metres a gutter ends before a wall
   GUTTER = 0.14, // metres it is wide and deep
   ZINC = 0x8f959a,
@@ -78,7 +80,8 @@ export function pitchRoof(faces, outline, { top, roof, within }) {
     // no eave where it meets another roof of the same house
     isEave = outline.map((from, i) => {
       const { frame, length } = wallFrame(from, outline[(i + 1) % outline.length], 0);
-      return !insidePolygon(within, from[0] + (frame.ax * length) / 2 + frame.nx * 0.1, from[1] + (frame.az * length) / 2 + frame.nz * 0.1);
+      // where a part of it does, the eave goes in under the other
+      return ALONG.some(share => !insidePolygon(within, from[0] + frame.ax * length * share + frame.nx * 0.1, from[1] + frame.az * length * share + frame.nz * 0.1)); // prettier-ignore
     }),
     out = insetPolygon(outline, isEave.map(is => (is ? -eave : 0))), // prettier-ignore
     low = top - slope * eave,
@@ -160,11 +163,11 @@ function capHips(faces, caps, { roof, heightAt }) {
  * Chimneys on such a roof, each with its cap and two pots.
  *
  * @param {import('../builder/city-surface.js').CityFaces} faces
- * @param {{ top: number, roof: object, pieces: number[][][] }} o `roof.chimneys`: how many, along the ridge of its broadest wing, or where they stand, `[[x, z], ...]`; `roof.stack`: how one is, `wide`, `deep`, `high` over the roof, `surface`, `colour`, and the colours of its `cap` and `pots`; `pieces`, the convex outlines the roof is laid over.
+ * @param {{ top: number, roof: object, pieces: number[][][] }} o `roof.chimneys`: how many, along the ridge of its broadest wing, or where they stand, `[[x, z], ...]`; `roof.stack`: how one is, `wide`, `deep`, `high` over the roof, `surface`, `colour`, and the colours of its `cap` and `pots`, null for none, and an `aerial` beside it (`roofAerial` of house-fittings.js), its words; `pieces`, the convex outlines the roof is laid over.
  */
 export function buildChimneys(faces, { top, roof, pieces }) {
   const { chimneys, slope } = roof,
-    { wide, deep, high, surface, colour, cap, pots } = { ...STACK, ...roof.stack },
+    { wide, deep, high, surface, colour, cap, pots, aerial } = { ...STACK, ...roof.stack },
     // the height of the roof over a point, metres: of the highest where two wings lie over one another
     over = (x, z) =>
       pieces
@@ -186,8 +189,17 @@ export function buildChimneys(faces, { top, roof, pieces }) {
     box(wide / 2, deep / 2, top, head);
     use(faces, { surface: 'concrete', colour: cap, wear: 0.6 });
     box(wide / 2 + 0.06, deep / 2 + 0.06, head, head + 0.08);
-    use(faces, { surface: 'render', colour: pots, wear: 0.6 });
-    for (const s of [-1, 1]) faces.drum([x + (s * wide) / 4, head + 0.08, z], 0.26, [0.09, 0.075], 9, true);
+    if (pots !== null) {
+      use(faces, { surface: 'render', colour: pots, wear: 0.6 });
+      for (const s of [-1, 1]) faces.drum([x + (s * wide) / 4, head + 0.08, z], 0.26, [0.09, 0.075]);
+    }
+    if (!aerial) continue;
+    // on its shady side, held by it
+    const { frame } = faces,
+      off = wide / 2 + 0.25;
+    faces.place({ ...frame, x: x + off, y: over(x + off, z), z }, OPEN_SKY);
+    HOUSE_FITTINGS.roofAerial(faces, aerial);
+    faces.place(frame, OPEN_SKY);
   }
 }
 

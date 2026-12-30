@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { Matrix4, MeshBasicMaterial, PerspectiveCamera } from 'three';
+import { Matrix4, MeshBasicMaterial, PerspectiveCamera, Vector3 } from 'three';
 
 import { pitchRoof } from '../geometry/premises/pitched-roof.js';
-import { CityFaces, SURFACE } from '../geometry/builder/city-surface.js';
+import { CityFaces, SURFACE, SURFACES } from '../geometry/builder/city-surface.js';
 import { workedHeights } from '../geometry/ground/ground-heights.js';
 import { layGround } from '../geometry/ground/laid-ground.js';
 import { drawAround } from '../rendering/premises/drawn-around.js';
@@ -11,7 +11,7 @@ import { groundAround, layAround } from '../geometry/premises/around-house.js';
 import { buildOutside } from '../geometry/premises/building-outside.js';
 import { groundUnder, readBuilding } from '../geometry/premises/building-plan.js';
 import { buildingSolids, railsOf } from '../geometry/premises/building-solids.js';
-import { boxesOfRoom } from '../geometry/premises/room-boxes.js';
+import { boxesOfRoom, wallLessOf } from '../geometry/premises/room-boxes.js';
 import { buildCell } from '../geometry/premises/room-faces.js';
 import { fitRoom } from '../geometry/premises/room-fittings.js';
 import { createRoomSight } from '../geometry/premises/room-sight.js';
@@ -156,7 +156,7 @@ test('only the edge and underside of a roof take the soffit finish', () => {
   pitchRoof(faces, within, { top: 6, roof, within });
   const { normal, kind } = faces.parts();
   assert.ok(kind.length > 0);
-  for (let i = 0; i < kind.length; i += 4) assert.equal(kind[i], normal[i + 1] > 0 ? SURFACE.metal : SURFACE.paint);
+  for (let i = 0; i < kind.length; i += 4) assert.equal(kind[i] % SURFACES, normal[i + 1] > 0 ? SURFACE.metal : SURFACE.paint);
 });
 
 test('piers end under the eave, and the base of a front goes round the windows of a cellar', () => {
@@ -187,6 +187,37 @@ test('a room with a bay is furnished in two boxes, the larger first', () => {
   assert.ok(fitRoom(house, room, floors.get(room.id)).solids.length > 0);
 });
 
+test('where a room goes on into its bay there is no wall, and nothing hangs there', () => {
+  const plan = {
+      name: 'Studio',
+      outline: [[0, 0], [0, 8], [12, 8], [12, 0], [8, 0], [8, -3], [4, -3], [4, 0]], // prettier-ignore
+      storeys: [
+        {
+          height: 3.4,
+          rooms: { name: 'studio', use: [{ thing: 'wallClock', against: 'back', up: 2.3, off: 0, flat: true }], doors: [{ at: [6, 8] }] },
+        },
+      ],
+    },
+    studio = readBuilding(plan),
+    [room] = studio.rooms,
+    floor = buildCell(studio, studio.cells[0]).floors.get(room.id),
+    [main, bay] = boxesOfRoom(studio, room, floor),
+    across = box => wallLessOf(box, floor).map(({ x, z, hx }) => [box.x + x - hx, box.x + x + hx, box.z + z]); // its door looks along +z: nothing is turned
+  for (const box of [main, bay]) {
+    const mouth = across(box).filter(([from, to]) => to - from > 1); // a bay's box reaches a little into the room: its sides are open there too
+    assert.equal(mouth.length, 1);
+    const [[from, to, z]] = mouth;
+    assert.ok(Math.abs(from - 4.2) < 0.4 && Math.abs(to - 7.8) < 0.4 && Math.abs(z) < 0.6, `${from} to ${to} at ${z}`);
+  }
+  const clocks = fitRoom(studio, room, floor, { isMarked: true }).fits.flatMap(({ builders, matrix, marks }) =>
+    marks
+      .filter(({ name }) => name === 'wallClock')
+      .map(({ from }) => new Vector3().fromArray(builders.cloth.positions, from.cloth * 3).applyMatrix4(matrix)),
+  );
+  assert.equal(clocks.length, 2);
+  for (const { x, z } of clocks) assert.ok(z < -2 || x < 4.2 || x > 7.8, `a clock hangs in the air at ${x}, ${z}`);
+});
+
 test('two houses wall to wall are walked through by a door both have', () => {
   const actor = walker();
   actor.place(20, 4, 0);
@@ -198,7 +229,7 @@ test("around a house: the steps, the ramp and the paving are the ground's, the r
     heightAt = workedHeights({ heightAt: () => -0.64, grades }),
     ground = layGround({ rect: { x0: -40, z0: -40, x1: 60, z1: 60 }, heightAt, areas, flights, holes: [groundUnder(GATE_HOUSE)] }),
     { solids, things, build } = layAround(house, ROUND_GATE_HOUSE),
-    [faces, panes] = [new CityFaces(), new CityFaces()];
+    [faces, panes] = [new CityFaces(), new CityFaces({ panes: true })];
   build(faces, panes);
   assert.ok(faces.faces > 500 && panes.faces === 2, `${faces.faces} faces, ${panes.faces} panes`);
   assert.equal(things.length, 2);
@@ -293,4 +324,38 @@ test('what stands outside a house is built as it is told, also where the house d
   await drawn.stands(solids => (bars = solids));
   assert.ok(drawn.group.children.length > 0 && bars.length > 0);
   drawn.dispose();
+});
+
+test('a parasol takes one painted finish on the metal pole and all its ribs', () => {
+  const faces = new CityFaces();
+  layAround({ outline: [] }, { parasols: [{ places: [[0, 0]], pole: 'metal', poleColour: 0xff0000, vented: true }] }).build(faces);
+  let low = false,
+    high = false;
+  for (let i = 0; i < faces.faces * 4; i++) {
+    if (faces.kind[i * 4] !== SURFACE.metal) continue;
+    assert.deepEqual(Array.from(faces.paint.subarray(i * 4, i * 4 + 3)), [255, 0, 0]);
+    if (faces.position[i * 3 + 1] < 0.5) low = true;
+    if (faces.position[i * 3 + 1] > 2 && Math.abs(faces.position[i * 3]) > 0.5) high = true;
+  }
+  assert.ok(low && high);
+});
+
+test('an apron can carry the pattern of the square through a turned doorway', () => {
+  const paving = { surface: 'setts', seed: 5, group: 'square', turn: 0.12, edge: false },
+    row = {
+      ...paving,
+      outline: [
+        [0, 0],
+        [0, 2],
+        [3, 2],
+        [3, 0],
+      ],
+      y: 0.2,
+    },
+    {
+      areas: [area],
+    } = groundAround({ outline: [], turn: Math.PI / 2, y: 3 }, { aprons: [row] });
+  for (const [key, value] of Object.entries(paving)) assert.equal(area[key], value);
+  assert.equal(area.y, 3.2);
+  assert.ok(Math.abs(area.points[2][0] - 2) < 1e-6 && Math.abs(area.points[2][1] + 3) < 1e-6);
 });

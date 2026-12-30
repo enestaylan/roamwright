@@ -222,6 +222,10 @@ Level 3 of 6; made of: [Parts](part.md); goes into: [Groups and places](place.md
 
 `vegetableGeometry` of `geometry/plants/plant-vegetable.js`: [its smallest example](geometry-plants.md#a-kitchen-garden-cabbages-onions-gourds-and-beans-in-rows).
 
+## A landing on piles reached by a railed footbridge
+
+`landingDeck` of `geometry/towns/landing-deck.js`: [its smallest example](geometry-towns-g-l.md#a-landing-on-piles-reached-by-a-railed-footbridge).
+
 ## A lantern on a wall with its light on the ground, a still pool, a small flame
 
 `addLightPool` of `rendering/towns/ruins-fittings.js`: [its smallest example](rendering-towns.md#a-lantern-on-a-wall-with-its-light-on-the-ground-a-still-pool-a-small-flame).
@@ -641,6 +645,10 @@ Level 3 of 6; made of: [Parts](part.md); goes into: [Groups and places](place.md
 ## People of very few triangles for a crowd far away
 
 `farCrowdFigure` of `geometry/people/crowd-far.js`: [its smallest example](geometry-people-a-f.md#people-of-very-few-triangles-for-a-crowd-far-away).
+
+## People who sit at a terrace's tables and on its benches, and walk round them
+
+`terraceGuests` of `motion/towns/terrace-guests.js`: [its smallest example](motion-towns.md#people-who-sit-at-a-terraces-tables-and-on-its-benches-and-walk-round-them).
 
 ## People who walk round the carts, stands, bicycles and cabinets of a street
 

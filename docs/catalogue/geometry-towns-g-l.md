@@ -197,6 +197,26 @@ const { fireSite } = buildLonghouseHearth({ stone, wood }, { x: 2, z: -1 }); // 
 
 **Gives back:** `bounds`, `fireSite`. **Shown by:** [camps-longhouse.js](../../examples/camps-longhouse.js).
 
+## A house number, steps to a raised door, struts under an eave, a rain pipe, loose cables or an aerial on a house of flats
+
+`stepFloors` of `geometry/towns/house-fittings.js` ([Parts](part.md)). What hangs on the walls of a house of flats and stands at its door, once the house itself is built: its number, steps with a railing up to a raised door, a tiled porch on columns, struts under a broad eave, rain pipes with a bend at the gutter, cables gone slack, an aerial or a dish on the roof. `buildFitting` (street-fittings.js) makes each by its name, in the frame of its wall. Worker-safe.
+
+```js
+import { CityFaces } from 'roamwright/geometry/builder/city-surface.js';
+import { stepFloors } from 'roamwright/geometry/towns/house-fittings.js';
+import { buildFitting } from 'roamwright/geometry/towns/street-fittings.js';
+
+const faces = new CityFaces(),
+  wall = { x: 0, z: 0, ax: 1, az: 0, pick: 0.4 }; // its left end, and the way along it: it looks to +z
+buildFitting(faces, { ...wall, kind: 'houseNumber', y: 5, text: '22' });
+const steps = { ...wall, kind: 'doorSteps', y: 1.2, x: 4, drop: 1.2 };
+buildFitting(faces, steps);
+stepFloors(steps); // the prisms one stands on, for `heightOnFloors`
+buildFitting(faces, { ...wall, kind: 'rainPipe', y: 0.2, x: 6, high: 8, reach: 0.7 });
+```
+
+**Gives back:** Prisms, the landing first, then each step. **Shown by:** [bilkent/bodies.js](../../examples/bilkent/bodies.js).
+
 ## A house of long ago from a line of data
 
 `createHouseKit` of `geometry/towns/house-kit.js` ([Wholes](whole.md)). The house kit: buildings assembled from real parts (window frames and glass, sills, shutters, doors and steps, jettied storeys, timber framing, eaved roofs, dormers, chimneys; and the flat-roofed courtyard house of a hot land) from plain specs, into one geometry builder per material. A world makes one with its unit shapes, its styles and palette, and the builds and extras of its own it adds. Worker-safe: a worker that builds houses makes the same kit as the page.
@@ -253,6 +273,18 @@ buildHouse(houses.site(houses.kitNew(), { seed: 3 }), HOUSES.gable.recipe, { w: 
 **Gives back:** The joints of each part by its name.
 
 **In `HOUSES`:** `gable`, `hip`, `tower`, `round`, `roundCone`, `flat`, `dome`, `roundDome`, `courtyard`.
+
+## A landing on piles reached by a railed footbridge
+
+`landingDeck` of `geometry/towns/landing-deck.js` ([Wholes](whole.md)). A footbridge ending in a timber landing on piles. Boarded strips, rails and collision footprints use the same openings. Dimensions are in metres along the bridge and to its right.
+
+```js
+import { landingDeck } from 'roamwright/geometry/towns/landing-deck.js';
+
+const { walls, solids } = landingDeck({ approach: 12, openings: [[[14,18],[-1,1]]] });
+```
+
+**Gives back:** One batch of faces, walking surfaces and obstructions in world coordinates. **Shown by:** [bilkent/estates/pond-deck.js](../../examples/bilkent/estates/pond-deck.js).
 
 ## A lattice girder, a truss, a steel arch over a stage or a stand, a lattice mast, a beam for stage lamps
 

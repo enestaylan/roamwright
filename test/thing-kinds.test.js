@@ -138,6 +138,38 @@ for (const name of [
     assert.ok(high[0] - low[0] > size.wide * 0.93 && high[0] - low[0] < size.wide * 1.45, `wide ${high[0] - low[0]}`);
   });
 
+test('a lit word sign is centred on its wall fixing with the letters in front', () => {
+  for (const height of [0.26, 0.42]) {
+    const { low, high } = measured(madeOf('wordSign', { sign: { high: height } }));
+    assert.ok(Math.abs(low[1] + height / 2) < 1e-5 && Math.abs(high[1] - height / 2) < 1e-5);
+    assert.ok(Math.abs(low[2]) < 1e-5 && high[2] > 0.071);
+  }
+});
+
+test('slats rest on their stone feet and carry the top joint with them', () => {
+  const seat = madeOf('slattedBench', { high: 0.38, board: { thick: 0.07, planks: 6 } });
+  assert.equal(measured(seat).high[1].toFixed(2), '0.45');
+  assert.equal(seat.joints.board.top.at.elements[13].toFixed(2), '0.45');
+});
+
+test('the slats under a canopy fit its depth even when a single slat spans it', () => {
+  const canopy = slatPitch => madeOf('doorCanopy', { deep: 0.8, posts: 0, lamps: 0, soffit: 'slats', slatPitch });
+  const one = canopy(2),
+    four = canopy(0.2);
+  assert.ok(four.position.length > one.position.length);
+  for (const roof of [one, four]) {
+    const { low, high } = measured(roof);
+    assert.ok(low[2] > -0.001 && high[2] < 0.801);
+    assert.ok(low[1] < 2.8);
+  }
+});
+
+test('the fascia of a panelled canopy has raised seams only at close range', () => {
+  const face = (panels, detail) => measured(madeOf('doorCanopy', { posts: 0, lamps: 0, deep: 3, panels, detail })).high[2];
+  assert.ok(face(4, 0) > face(1, 0));
+  assert.equal(face(4, 1), face(1, 1));
+});
+
 test('a word goes to every part that takes it, and a size to the whole', () => {
   const { low, high } = measured(madeOf('table', { wide: 2, deep: 1, high: 0.5 }));
   assert.deepEqual(

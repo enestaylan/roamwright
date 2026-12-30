@@ -113,6 +113,7 @@ export function standWorldPremises(world, { plans, kit: more = {}, list, reach, 
     kit = createWalkInKit({
       mirrored: mirrored.texture,
       workers: world.workers,
+      toCard: meshes => world.toCard?.(meshes), // (behind the title nobody waits for a frame)
       whole: world.quality?.getLevel?.().reach === Infinity,
       ...LIGHT,
       ...(land?.uniforms && { uniforms: land.uniforms }),

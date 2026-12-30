@@ -73,6 +73,7 @@ function stretchOf({ from, to, look }, outline, looks, cellars) {
  * @param {{ from: number[], to: number[], look: string }[]} [house.fronts=[]] Stretches of its wall, from one corner on to another in the order of its outline, that have a front of their own.
  * @param {number} [house.bent] Metres between the points of its round walls, where its outline has too few.
  * @param {number} [house.y] Its ground floor, metres; by the land under it (`floorOnSlope`) unless told.
+ * @param {boolean} [house.isInSlope=false] Whether it has no window where the land stands against its wall: a cellar then looks out only where the slope leaves it open.
  * @param {number[][]} [house.doors] Where its shut doors are, in the world; one in the middle of its longest wall unless told.
  * @param {{ wide?: number, high?: number, leaves?: number, look?: object }} [house.door] What they are like, 1.8 m wide with two leaves unless told; `look` as `buildShutDoor` has it.
  * @param {object} o
@@ -82,10 +83,11 @@ function stretchOf({ from, to, look }, outline, looks, cellars) {
  * @returns {object} A plan for `readBuilding`.
  */
 export function houseBody(
-  { points: told, name = 'House', storeys, cellars = 0, colour, roof, look, fronts = [], bent, y, doors, door },
+  { points: told, name = 'House', storeys, cellars = 0, colour, roof, look, fronts = [], bent, y, doors, door, isInSlope = false },
   { looks, groundAt, foot = FOOT },
 ) {
-  const points = bent ? bentOutline(told, { spacing: bent, straight: 9, corner: 0.45 }) : told,
+  const level = y ?? floorOnSlope(told, groundAt),
+    points = bent ? bentOutline(told, { spacing: bent, straight: 9, corner: 0.45 }) : told,
     [x0, z0] = points[0],
     here = ([x, z]) => [x - x0, z - z0],
     outline = points.map(here),
@@ -101,7 +103,8 @@ export function houseBody(
     ],
     places = doors?.length ? doors.map(here) : [middleOfLongest(outline)];
   return {
-    ...{ name, at: [x0, z0], y: y ?? floorOnSlope(told, groundAt), outline, cellars: cellars + 1, roof },
+    ...{ name, at: [x0, z0], y: level, outline, cellars: cellars + 1, roof },
+    ...(isInSlope && { landAt: (x, z) => groundAt(x + x0, z + z0) - level }),
     front: { ...front, windows, wall: { surface: 'render', wear: 0.12, ...wall, colour: paler(colour) } },
     fronts: fronts.flatMap(({ from, to, ...stretch }) =>
       stretchOf({ ...stretch, from: here(from), to: here(to) }, outline, looks, cellars),

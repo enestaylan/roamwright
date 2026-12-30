@@ -138,11 +138,11 @@ export function buildSuspensionBridge(
       // the legs lean to one another a little
       const [foot, top] = [side * (half + 0.75), side * (half + 0.12)];
       walls.bar([u, deck - DEPTH - 0.6, foot], [u, head + 0.5, top], 0.42);
-      walls.drum([u, head + 0.45, top], 0.5, [0.5, 0.3], 10);
+      walls.drum([u, head + 0.45, top], 0.5, [0.5, 0.3]);
     }
     for (const share of [0.55, 0.93]) walls.bar([u, deck + height * share, -half - 0.3], [u, deck + height * share, half + 0.3], 0.26);
     walls.use(SURFACE.lamp, GLOW, 0.1);
-    for (const side of [1, -1]) walls.drum([u, head + 0.95, side * (half + 0.12)], 0.3, [0.16, 0.1], 8);
+    for (const side of [1, -1]) walls.drum([u, head + 0.95, side * (half + 0.12)], 0.3, [0.16, 0.1]);
   }
   // where the cables go into the banks
   walls.use(SURFACE.concrete, CONCRETE, 0.4);
@@ -152,7 +152,7 @@ export function buildSuspensionBridge(
   ])
     for (const side of [1, -1])
       walls.slab([from, to], [-0.4, 1.1], [side * (half + 0.12) - 0.6, side * (half + 0.12) + 0.6], SIDE.all - SIDE.bottom);
-  return { walls: walls.parts(), glass: new CityFaces().parts() };
+  return { walls: walls.parts(), glass: new CityFaces({ panes: true }).parts() };
 }
 
 /**

@@ -104,7 +104,10 @@ test('a measurement holds the Mac: looks go elsewhere or wait uncounted, the hol
   fs.rmSync(path.join(w, 'turn-held'), { recursive: true });
   fs.rmSync(path.join(w, 'turn-held.pid'));
   // A measurement whose wait runs out frees the hold and the turns it took, never the running look's turn 2.
-  const out = sh('trap "$RELEASE_HOLD" EXIT; eval "$HOLD_TURNS"; echo measured', { vars: 'RUNNER_HOLD_WAIT=2 RUNNER_LINE_WAIT=60' });
+  const out = sh('trap "$RELEASE_HOLD" EXIT; eval "$HOLD_TURNS"; echo measured', {
+    vars: 'RUNNER_HOLD_WAIT=2 RUNNER_LINE_WAIT=60',
+    timeout: 120000, // Let the shell finish its wait and release the turns even on a busy Mac.
+  });
   assert.equal(out.status, 1);
   assert.match(out.stdout, /did not fall quiet for a measurement .*running looks: +2/);
   assert.ok(!fs.existsSync(path.join(w, 'turn-held')) && !fs.existsSync(path.join(w, 'turn-1')) && !fs.existsSync(path.join(w, 'turn-3')));
@@ -293,7 +296,7 @@ test('nothing starts without room in memory: what comes first on that Mac, what 
   await new Promise(resolve => setTimeout(resolve, 1500));
   assert.equal(began(), 1);
   assert.equal(count('small'), '4', 'one that asks later does not pass it');
-  const elsewhere = sh('eval "$FLOOR_TAKE"', kind('look', 'RUNNER_FLOOR_WAIT=1'));
+  const elsewhere = sh('trap "$RELEASE_TURN" EXIT; eval "$FLOOR_TAKE"', kind('look', 'RUNNER_FLOOR_WAIT=1'));
   assert.equal(elsewhere.status, 75, 'one that may go elsewhere does');
   fs.writeFileSync(path.join(home, 'ends'), '');
   await waitFor(() => began() === 2, 'the other to begin');
@@ -324,7 +327,7 @@ test('after a start of that Mac what was left there is swept, and runs begin one
   const { w, mac, sh, holder } = busyMac(t);
   const vars = 'RUNNER_FLOOR_KEEP=3072 RUNNER_FLOOR_NEEDS="look=1024" RUNNER_FLOOR_KIND=look';
   const says = () => sh('sh -c "$FLOOR_SAYS"', vars).stdout;
-  const now = Math.round(Date.now() / 1000);
+  const now = Math.floor(Date.now() / 1000); // Whole seconds, like date +%s in the shell.
   // two turns of before the start, whose numbers living processes have now, and one of after it
   for (const name of [1, 2, 'g1']) holder(name);
   const before = new Date((now - 900) * 1000);
@@ -591,6 +594,57 @@ test('remote-runner.sh rejects invalid slot names and missing required config', 
   assert.match(bad.stderr, /invalid slot/);
 });
 
+test('remote-runner serves both local builds on their own ports and reports a server that exits before listening', t => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'rw-local-servers-'));
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  const tools = path.join(root, 'tools'),
+    second = path.join(root, 'second');
+  fs.mkdirSync(tools);
+  for (const [folder, page] of [
+    [root, 'candidate'],
+    [second, 'control'],
+  ]) {
+    fs.mkdirSync(folder, { recursive: true });
+    fs.writeFileSync(path.join(folder, 'index.html'), page);
+    fs.symlinkSync(path.resolve(TOOLS_DIR, '..'), path.join(folder, 'roamwright'), 'dir');
+  }
+  fs.writeFileSync(
+    path.join(tools, 'probe.cjs'),
+    `const read = async url => (await fetch(url)).text();
+     Promise.all([process.env.ROAMWRIGHT_BASE, process.env.ROAMWRIGHT_BASE2].map(read)).then(pages => console.log(pages.join('/')));`,
+  );
+  const run = () =>
+    spawnSync('sh', [path.join(TOOLS_DIR, 'remote-runner.sh'), 'probe.cjs'], {
+      encoding: 'utf8',
+      env: {
+        ...process.env,
+        TMPDIR: root,
+        RUNNER_TOOLS_DIR: tools,
+        RUNNER_REPO: root,
+        RUNNER_REPO2: second,
+        RUNNER_MAIN_CHECKOUT: root,
+        RUNNER_TURN_HERE: 'test-turn',
+        RUNNER_KIND: 'look',
+        RUNNER_HERE: '1',
+        RUNNER_THERE: '',
+        RUNNER_HOST: '',
+        ROAMWRIGHT_SHELL: process.execPath,
+        SERVE_CERTIFICATE: 'missing.crt',
+        SERVE_ALIAS: '/=second',
+      },
+    });
+  const served = run();
+  assert.equal(served.status, 0, served.stderr);
+  assert.match(served.stdout, /candidate\/control/);
+  fs.mkdirSync(path.join(second, 'scripts'));
+  fs.writeFileSync(path.join(second, 'scripts', 'serve.py'), 'raise SystemExit("cannot start control")\n');
+  const failed = run();
+  assert.equal(failed.status, 2);
+  assert.match(failed.stderr, /did not answer because it exited before it was ready[\s\S]*cannot start control/);
+  assert.doesNotMatch(failed.stdout, /candidate\/control/);
+  assert.ok(!fs.existsSync(path.join(root, 'test-turn')));
+});
+
 test('remote-runner waits for the quiet file inside its turn and ignores idle browser PIDs', t => {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'rw-local-runner-'));
   const quiet = path.join(root, 'quiet');
@@ -610,7 +664,7 @@ test('remote-runner waits for the quiet file inside its turn and ignores idle br
   fs.symlinkSync(path.resolve(TOOLS_DIR, '..'), path.join(root, 'roamwright'), 'dir');
   const stub = (name, text) => fs.writeFileSync(path.join(bin, name), text, { mode: 0o755 });
   stub('curl', '#!/bin/sh\n'); // the stand-in for the page's server answers
-  stub('python3', `#!/bin/sh\n[ "$1" = "-c" ] && { echo 45678; exit 0; }\n[ "$1" = "-" ] && exit 0\n/bin/sleep 60\n`);
+  stub('python3', '#!/bin/sh\n[ "$1" = "-" ] && exit 0\necho "Serving Roamwright on port 45678"\nexec /bin/sleep 60\n');
   stub('node', `#!/bin/sh\n[ -d ${quote(turn)} ] && [ ! -e ${quote(quiet)} ] && echo node-ok >>${quote(log)}\nexit 0\n`);
   stub(
     'top',

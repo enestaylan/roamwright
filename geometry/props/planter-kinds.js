@@ -12,9 +12,8 @@ import { clippedPlant, planter } from './planter-parts.js';
  */
 export const PLANTED = {
   clippedBush: {
-    // wider by what it has grown out since it was clipped, on every side
-    takesRoom: ({ wide = 0.6, deep = wide, high = 0.8, shaggy = 0.04 }) => ({ wide: wide + 2 * shaggy, deep: deep + 2 * shaggy, high }),
     title: 'Clipped bush in the ground',
+    takesRoom: ({ wide = 0.6, high = 0.8, shaggy = 0.04 }) => ({ wide: wide + shaggy, deep: wide + shaggy, high }),
     recipe: { plant: { part: clippedPlant } },
   },
   planter: {

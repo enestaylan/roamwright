@@ -28,6 +28,8 @@ import { Vector3 } from 'three';
 import { inFrame } from '../builder/assemble.js';
 import { placedPart } from '../builder/placed-part.js';
 import { paint } from '../builder/stuff.js';
+import { bentTimber, timber as sawn } from '../props/timber.js';
+import { workedStone } from '../props/worked-stone.js';
 import { leafDoor, windowRows, woodOf } from './front-parts.js';
 import { colorOf, uprightJoint } from './house-parts.js';
 import { rampart } from './rampart.js';
@@ -262,13 +264,19 @@ export const overhungStorey = placedPart(
     }
     return { ...outer, eaves };
 
+    // a post or a joist between two points, its edges worn
+    function hewn(from, to, broad, thick, vary) {
+      sawn(into.wood, from, to, { wide: broad, thick, ease: 0.012, step: Infinity, seed: from[0] + to[2] }, shaded(timber, vary, chance));
+    }
     // its walls, boarded one board over another or side by side, with posts at the corners and beams at foot and head
     function body({ at }, [broad, long]) {
       inFrame(into, { at, bone }, () => {
         builder.box(0, 0.02, 0, broad - 0.05, high - 0.04, long - 0.05, isPlaster ? wall : dim(wall, 0.8));
         for (const side of [-1, 1])
-          for (const end of [-1, 1]) into.wood.box((side * broad) / 2, 0, (end * long) / 2, 0.15, high, 0.15, shaded(timber, 0.08, chance));
-        for (const up of [0, high - 0.16]) into.wood.box(0, up, 0, broad + 0.07, 0.16, long + 0.07, shaded(timber, 0.08, chance));
+          for (const end of [-1, 1])
+            hewn([(side * broad) / 2, 0, (end * long) / 2], [(side * broad) / 2, high, (end * long) / 2], 0.15, 0.15, 0.08);
+        for (const up of [0, high - 0.16])
+          workedStone(into.wood, [0, up, 0], [broad + 0.07, 0.16, long + 0.07], { ease: 0.012 }, shaded(timber, 0.08, chance));
         if (isPlaster) return;
         for (const [across, away, turn] of [
           [broad, long / 2, 0],
@@ -309,22 +317,24 @@ export const overhungStorey = placedPart(
         joists = Math.max(count, Math.round(broad / 0.55));
       inFrame(into, { at, bone }, () => {
         for (let k = 0; k < joists; k++)
-          into.wood.box((k / (joists - 1) - 0.5) * (broad - 0.16), -0.17, reach / 2 - 0.1, 0.12, 0.17, reach + 0.28, shaded(timber, 0.1, chance)); // prettier-ignore
+          hewn([(k / (joists - 1) - 0.5) * (broad - 0.16), -0.085, -0.24], [(k / (joists - 1) - 0.5) * (broad - 0.16), -0.085, reach + 0.04], 0.12, 0.17, 0.1); // prettier-ignore
         if (own.struts === 'beams') return;
         const drop = Math.min(1.25, reach * 1.25 + 0.15),
-          pieces = own.struts === 'curved' ? 5 : 1;
+          pieces = own.struts === 'curved' ? 8 : 1,
+          // out of the wall and up, hollow towards the street
+          [forth, down] = pieces > 1 ? [turn => 1 - Math.cos(turn), turn => 1 - Math.sin(turn)] : [turn => turn / (Math.PI / 2), turn => 1 - turn / (Math.PI / 2)]; // prettier-ignore
         for (let k = 0; k < count; k++) {
           const x = (k / (count - 1) - 0.5) * (broad - 0.2),
-            tone = shaded(timber, 0.1, chance),
-            // out of the wall and up, hollow towards the street
-            point = share => [0.02 + (reach - 0.06) * (pieces > 1 ? 1 - Math.cos((share * Math.PI) / 2) : share), -0.17 - drop * (1 - (pieces > 1 ? Math.sin((share * Math.PI) / 2) : share))]; // prettier-ignore
-          for (let i = 0; i < pieces; i++) {
-            const [from, to] = [point(i / pieces), point((i + 1) / pieces)],
-              [dz, dy] = [to[0] - from[0], to[1] - from[1]],
-              long = Math.hypot(dz, dy) + 0.03;
-            // a box stands on its foot: this one leans out as the piece runs
-            into.wood.box(x, from[1], from[0], 0.11, long, 0.13, tone, 0, Math.atan2(dz, dy));
-          }
+            points = Array.from({ length: pieces + 1 }, (_, i) => {
+              const turn = (i / pieces) * (Math.PI / 2);
+              return [x, -0.17 - drop * down(turn), 0.02 + (reach - 0.06) * forth(turn)];
+            });
+          bentTimber(
+            into.wood,
+            points,
+            { wide: 0.11, thick: 0.13, across: [1, 0, 0], ease: 0.012, seed: k + 1 },
+            shaded(timber, 0.1, chance),
+          );
         }
       });
     }

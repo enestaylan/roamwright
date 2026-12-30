@@ -11,7 +11,10 @@ import { raisedRows } from './raised-rows.js';
 import { writingBoard } from './writing-board.js';
 import { onWall } from './spread.js';
 
-const OF_ITS_ROW = { wide: null, radius: null };
+// Leave the standing room at the nose of the tread. The hips rest near the hinge, with the book within reach on the desk.
+const OF_ITS_ROW = { wide: null, radius: null },
+  AT_DESK = { part: tipSeats, deep: 0.4, high: 0.44, back: -0.255, sit: 0.08, tipped: 0 },
+  WRITING = { part: rowDesk, deep: 0.4, high: 0.75, out: 0.335 };
 
 /**
  * The recipes of what an audience and whoever speaks to it have, by name, as `buildThing` takes them.
@@ -25,10 +28,10 @@ export const AUDIENCE = {
     recipe: { seats: { part: tipSeats } },
   },
   deskRow: {
-    takesRoom: ({ wide = 2.8 }) => ({ wide: wide + 0.08, deep: 0.88, high: 0.85, back: 0.29 }),
+    takesRoom: ({ wide = 2.8 }) => ({ wide: wide + 0.08, deep: 0.92, high: 0.86, back: 0.38 }),
     title: 'Row of seats at a long desk',
     usual: { wide: 2.8 },
-    recipe: { desk: { part: rowDesk }, seats: { part: tipSeats, deep: 0.4, high: 0.44 } },
+    recipe: { desk: WRITING, seats: AT_DESK },
   },
   lectureRows: {
     title: 'Lecture hall’s rising rows',
@@ -44,8 +47,8 @@ export const AUDIENCE = {
     },
     recipe: {
       floor: { part: raisedRows },
-      desks: { part: rowDesk, on: 'floor.rows', deep: 0.34, high: 0.75, out: 0.31, ...OF_ITS_ROW }, // its feet within the edge of a row
-      seats: { part: tipSeats, on: 'floor.rows', deep: 0.4, high: 0.44, ...OF_ITS_ROW },
+      desks: { ...WRITING, on: 'floor.rows', ...OF_ITS_ROW },
+      seats: { ...AT_DESK, on: 'floor.rows', ...OF_ITS_ROW },
     },
   },
   auditorium: {
@@ -61,6 +64,7 @@ export const AUDIENCE = {
         high: 0.44,
         tall: 0.6,
         back: -0.12,
+        tipped: 0,
         filled: 'padded',
         arms: true,
         foot: 'posts',

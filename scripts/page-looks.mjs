@@ -2,15 +2,18 @@
  * Looks at a page of `examples/` from given places and saves a still of each, with what the page logged and how it ran.
  *
  *   node scripts/page-looks.mjs <page> [look ...] [--out=looks] [--phone] [--size=1600x900] [--wait=4] [--frames[=free]] [--why]
- *     [--press=KeyM,Equal] [--tap=0.5,0.6] [--holds] [--profile] [--layers] [--load=90] [--rain[=0.8]]
+ *     [--press=KeyM,Equal] [--tap=0.5,0.6] [--quality=high] [--holds] [--forms] [--profile] [--layers] [--draws] [--load=90] [--rain[=0.8]]
  *
  * A look is what stands behind `#` or `?` of the page's address (`#view=park`, `?wet`), or behind a folder's (`location/the-old-mill/`), or, for a world of `createWorld`, a place
  * to stand and one to look at: `name:x,y,z>x,y,z@hour`, where `y` counts from the ground. `--frames` counts the frames of three seconds at
  * each look, and `--frames=free` does so without waiting for the screen, which tells what a frame costs, with the megabytes the page's scripts and
  * its shapes hold; `--why` beside it names the functions the longest of them was spent in. `--holds` tells each frame that took over 50 ms since the page opened, and which scripts in it did,
  * `--load` is how many seconds it may take to stand, which on a busy Mac is long; `--layers` leaves out one after another of what the scene holds and tells what a frame costs less without it, the dearest first,
+ * `--draws` counts what is drawn in one frame, the calls and the triangles of things of one name together, the shadows apart, which is the same on a busy Mac as on a quiet one,
  * and `--profile` which functions the page's time went to until it stood and then at each look, those they call among them. `--phone` is a phone held upright. `--press` presses keys once the page stands, by their codes, and `--tap` taps (or clicks) at a
- * share of its width and height; the still is taken a second after. `--rain` lets it rain in such a world, 0 to 1 hard.
+ * share of its width and height. The still is taken a second after. `--rain` sets rainfall in a world of `createWorld`, from 0 to 1.
+ * `--quality` holds the page at the chosen level for comparing stills or measurements even on a busy machine.
+ * `--forms` measures what looks geometric near the eye (tools/natural-forms.cjs), prints the worst first and keeps the whole table beside the still.
  */
 import { spawn } from 'node:child_process';
 import { once } from 'node:events';
@@ -19,6 +22,8 @@ import { createInterface } from 'node:readline';
 import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
 import fewCores from '../tools/few-cores.cjs';
+import geometryHash from '../tools/geometry-hash.cjs';
+import naturalForms from '../tools/natural-forms.cjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url)),
   words = process.argv.slice(2),
@@ -40,6 +45,45 @@ const site = spawn('python3', ['-u', 'scripts/serve.py', '0'], {
 });
 const told = new Set();
 let browser;
+
+// In the page: what each kind of thing adds to one frame, by the name of the nearest it lies under that has one.
+async function drawnInFrame(most = 45) {
+  const { renderer } = window.world,
+    draw = renderer.renderBufferDirect,
+    rows = new Map(),
+    frame = () => new Promise(done => requestAnimationFrame(done));
+  await frame();
+  renderer.renderBufferDirect = function (camera, scene, geometry, material, object, group) {
+    const { calls, triangles } = renderer.info.render;
+    draw.call(this, camera, scene, geometry, material, object, group);
+    let named = object;
+    while (named && !named.name) named = named.parent;
+    const isShadow = /Depth|Distance/.test(material.type) || camera.isOrthographicCamera === true,
+      key = `${isShadow ? 'shadow' : 'seen'}  ${named?.name ?? '-'}, ${object.type} of ${material.name || material.type}`,
+      row = rows.get(key) ?? { calls: 0, triangles: 0 };
+    row.calls += renderer.info.render.calls - calls;
+    row.triangles += renderer.info.render.triangles - triangles;
+    rows.set(key, row);
+  };
+  do await frame();
+  while (!rows.size); // a page may draw every second frame only
+  renderer.renderBufferDirect = draw;
+  const all = [...rows].map(([key, row]) => ({ key, ...row })),
+    sum = kind =>
+      all
+        .filter(({ key }) => key.startsWith(kind))
+        .reduce((so, row) => [so[0] + row.calls, so[1] + row.triangles], [0, 0])
+        .join(' calls, ');
+  return [
+    `seen ${sum('seen')} triangles; shadow ${sum('shadow')} triangles`,
+    ...all
+      .sort((a, b) => b.calls * 3000 + b.triangles - a.calls * 3000 - a.triangles)
+      .slice(0, most)
+      .map(
+        ({ key, calls, triangles }) => `  ${String(calls).padStart(4)} calls ${(triangles / 1000).toFixed(0).padStart(6)} thousand  ${key}`,
+      ),
+  ];
+}
 
 // In the page: what a frame costs without each thing of the scene, things of one name together. Between two of them it is measured whole, for a card's clock wanders.
 async function costOfLayers(least = 0.15) {
@@ -143,6 +187,15 @@ try {
   });
   page.on('requestfailed', request => told.add(`not loaded: ${request.url()}: ${request.failure()?.errorText}`));
   page.on('response', answer => answer.status() >= 400 && told.add(`not loaded: ${answer.url()}: ${answer.status()}`));
+  if (flags.quality)
+    // as a visitor's own choice, which a busy machine does not lower: two stills or two figures are of one level
+    await page.addInitScript(level => {
+      const kept = Storage.prototype.getItem;
+      Storage.prototype.getItem = function (key) {
+        return key.endsWith(':quality') ? level : kept.call(this, key);
+      };
+    }, flags.quality);
+  if ('forms' in flags) await page.addInitScript(geometryHash.keepArraysInPage);
   if ('holds' in flags)
     // each frame that took long from the page's first moment on, and the scripts in it that did
     await page.addInitScript(() => {
@@ -262,10 +315,16 @@ try {
         return `, scripts hold ${inMegabytes(performance.memory.usedJSHeapSize)} MB, shapes ${inMegabytes(held)} MB`;
       });
     writeFileSync(`${out}/${name}${isPhone ? '-phone' : ''}.jpg`, await page.screenshot({ type: 'jpeg', quality: 86 }));
+    if ('draws' in flags) console.log([`${name}:`, ...(await page.evaluate(drawnInFrame))].join('\n'));
     if ('layers' in flags) {
       console.log([`${name}:`, ...(await page.evaluate(costOfLayers))].join('\n'));
     }
     if (isOpen && place) await tellTimes(name);
+    if ('forms' in flags) {
+      const measured = await naturalForms.measureForms(page);
+      writeFileSync(`${out}/${name}.forms.json`, JSON.stringify({ look, ...measured }));
+      for (const line of naturalForms.formLines(measured)) console.log(line);
+    }
     if ('holds' in flags)
       for (const line of await page.evaluate(() =>
         window.heldUp.splice(0).map(({ startTime, duration, renderStart, scripts }) => {

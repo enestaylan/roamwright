@@ -1,19 +1,20 @@
 /**
- * The recipes of what stands at a public door and hangs beside it: canopies and notice boards.
+ * The recipes of what stands at a public door and hangs over and beside it: canopies, a shop's sign, notice boards.
  *
  * @level whole
  * @module
  */
 import { entranceCanopy } from './canopy-parts.js';
-import { bendingPost, coolingBox, doormat, extinguisher } from './doorside-parts.js';
+import { bendingPost, coolingBox, doormat, extinguisher, extinguisherRoom } from './doorside-parts.js';
 import { noticeBoard } from './notice-parts.js';
+import { signBoard } from './sign-board-parts.js';
 import { onWall } from './spread.js';
 
 const canopyRoom = ({ wide = 4, deep = 2.2, high = 2.7 }) => ({ wide, deep, high, back: 0 }); // out from its wall
 
 /**
  * The recipes of what stands at a public door and hangs beside it, by name, as `buildThing` takes them.
- * @type {Object<string, { title: string, usual?: object, hangs?: boolean, recipe: object }>}
+ * @type {Object<string, { title: string, usual?: object, hangs?: boolean, barsBy?: string, recipe: object }>}
  */
 export const ENTRANCE = {
   doorCanopy: {
@@ -22,6 +23,18 @@ export const ENTRANCE = {
     bars: false,
     usual: { posts: 2, lamps: 2 },
     recipe: { canopy: { part: entranceCanopy } },
+  },
+  freeCanopy: {
+    takesRoom: ({ wide = 4, deep = 4, high = 2.3, rise = 0.45, thick = 0.08, shape }) => ({
+      wide,
+      deep,
+      high: high + thick + (shape === 'flat' ? 0 : rise),
+      back: 0,
+    }),
+    title: 'Free-standing shelter',
+    barsBy: 'canopy.posts',
+    usual: { deep: 4, high: 2.3, of: 'iron', shape: 'arched', broad: 0.12, thick: 0.08 },
+    recipe: { canopy: { part: entranceCanopy, held: 'posts' } },
   },
   foldedCanopy: {
     takesRoom: canopyRoom,
@@ -44,6 +57,19 @@ export const ENTRANCE = {
     usual: { wide: 2.6, deep: 1.2, high: 2.35, color: 0x7d8386 },
     recipe: { canopy: { part: entranceCanopy, shape: 'awning', rise: 0.9, thick: 0.02, of: 'cloth' } },
   },
+  shopSign: {
+    takesRoom: ({ wide = 2.4, high = 0.7, deep = 0.06, arms = 0, armOut = 0.5, armUp = 0.22 }) => ({
+      wide,
+      back: 0,
+      deep: deep + (arms ? armOut + 0.1 : 0.03),
+      high: high + (arms ? armUp + 0.05 : 0),
+    }),
+    title: 'Sign over a shop',
+    hangs: true,
+    bars: false,
+    flame: { lit: false, size: 0.01, light: 0.5, tint: [1, 0.82, 0.55] },
+    recipe: { board: { part: signBoard } },
+  },
   noticeBoard: { takesRoom: onWall(1.8, 0.05, 1.2), title: 'Notice board', bars: false, recipe: { board: { part: noticeBoard } } },
   standingNotices: {
     takesRoom: ({ wide = 1.5, high = 1.2 }) => ({ wide: wide + 0.44, deep: 0.76, high: high + 1.2 }),
@@ -62,8 +88,7 @@ export const ENTRANCE = {
     },
   },
   bendingPost: {
-    // it stands on a foot of rubber broader than the post: the floor it takes is the foot's
-    takesRoom: ({ foot = 0.2, high = 0.75 }) => ({ wide: foot, deep: foot, high }),
+    takesRoom: ({ wide = 0.08, foot = 0.2, high = 0.75 }) => ({ wide: Math.max(wide, foot), deep: Math.max(wide, foot), high }),
     title: 'Post that bends',
     recipe: { post: { part: bendingPost } },
   },
@@ -76,7 +101,7 @@ export const ENTRANCE = {
     recipe: { box: { part: coolingBox } },
   },
   extinguisher: {
-    takesRoom: ({ high = 0.52, up = 0.55, sign = 1.75 }) => ({ wide: 0.22, deep: 0.21, high: Math.max(up + high, sign + 0.1), back: 0 }),
+    takesRoom: extinguisherRoom,
     title: 'Fire extinguisher',
     hangs: true,
     bars: false,

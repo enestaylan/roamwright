@@ -56,7 +56,7 @@ const PLACES = [
     text: [
       'The library is two buildings with a street of stairs between them. A Block, the older one, has a round drum of four stacked galleries and square corner towers; B Block beside it is lower, with walls folded like a screen on its south side.',
       'A glazed bridge on white ribs joins the two above the passage, and under it a curved wall of small wooden panes holds the main door. The passage steps down to the north in short flights with long landings between them, with benches under the vault.',
-      'It lies at the foot of the stairs from the main square, so that the founder’s statue looks straight at it. In the 3D campus you arrive on the paved forecourt with both buildings before you, and can walk or fly round them.',
+      'It lies at the foot of the stairs from the main square, so that the founder’s statue looks straight at it. Follow the passage to the oak doors under the bridge. Step into the entrance hall and go up one floor to cross to B Block.',
     ],
   },
   {
@@ -82,7 +82,7 @@ const PLACES = [
     text: [
       'B Building stands on the west side of the main square and houses the Faculty of Law. It shows the square a half-round end of tall, even windows between flat piers, with the winter garden of a café at its foot.',
       'Its long sides are pale travertine and grey-beige render. The piers carry fields of small square holes, and the windows stand in upright sets two storeys high under a low, dark red roof. Birches grow along the wall.',
-      'The public door is on the south side, on the paved way between this building and the Faculty of Science. In the 3D campus it opens on the halls, stairs and lecture rooms within.',
+      'The main entrance faces the Faculty of Science. From the square, walk between the parasols and through the glass door into the winter garden. The stairs beyond the pastry counter lead up to the café on the main floor.',
     ],
   },
   {
@@ -200,6 +200,19 @@ const PLACES = [
       'Most coffee shops of this quarter are rooms in a mall. This one is a house of its own, low and eight-sided under a roof of terracotta tiles, among cedars and pines where the drive of the Bilkent Park estate leaves the avenue. A timber ramp with black rails leads up to its veranda.',
       'Inside, eight white columns stand in a ring under a glass lantern, with a stove clad in stone in the middle and tan sofas round it. The ceiling is of dark boards between white beams; the counter follows the bend of the wall under a green bulkhead, with cakes behind glass at one end.',
       'There is a garden before the house, under green parasols, and a quieter one of white pebbles behind it, closed by a clipped hedge. In the 3D campus it is a flight of two kilometres from the main square; step in by either glass door and find a seat.',
+    ],
+  },
+  {
+    slug: 'bilkent-center',
+    name: 'Bilkent Center',
+    native: 'Bilkent Center AVM',
+    title: 'Bilkent Center, Ankara, in 3D: shops, market and food street',
+    description:
+      'The coloured glass gable, the glazed street of shops, the market, the food court and the street of restaurants at Bilkent Center, to walk into in 3D.',
+    text: [
+      'Bilkent Center is the shopping centre at the northern end of the university’s land, where the avenue comes down to the lights. One knows it from afar by the gable of coloured glass over its doors, red, orange, yellow, green and blue in a frame of dark steel, and by the yellow and green letters on its roof.',
+      'Behind the gable lies a street under a pitched glass roof. The big market opens on its north side, with fruit, bread, cheese and fish at the back and a row of tills before the doors; shops stand along the other. A striped walk under pink and orange lights leads on to twenty more, and the food court lies at the western end.',
+      'The street of restaurants to the east has water down its middle, small islands of green in it and lamps of cast iron. In the 3D campus the centre is two kilometres north of the main square: fly there, land among the benches of the court, and go in by the gable, by the restaurants, or by the moving walks that climb from the lower court.',
     ],
   },
   {

@@ -16,7 +16,7 @@
  * @module
  */
 import * as THREE from 'three';
-import { TODAY_JOBS, looksBesideHeads, readyForPeople } from '../../geometry/people/crowd-today-jobs.js';
+import { TODAY_JOBS, kitOfPeople, looksBesideHeads, readyForPeople, runWithKit } from '../../geometry/people/crowd-today-jobs.js';
 import { todaysCrowd } from '../../geometry/people/crowd-today.js';
 import { createBodyOrders } from '../../runtime/workers/figure-orders.js';
 import { createBeastMaterial } from '../materials/beast-coat.js';
@@ -87,12 +87,14 @@ export function dressedPeople({
   return Object.assign(createCrowds, { looks: told, sendAhead });
   function sendAhead(workers, kinds) {
     const table = todaysCrowd({ looks, characters, city, persons, cuts, kinds }).looks;
-    createBodyOrders(workers, { lookJob: TODAY_JOBS.look, needs: readyForPeople(workers) }).orderAhead(...walkerAsked(table, kinds));
+    const needs = readyForPeople(workers);
+    createBodyOrders(workers, { lookJob: TODAY_JOBS.look, needs, after: kitOfPeople(workers) }).orderAhead(...walkerAsked(table, kinds));
   }
   function createCrowds({ workers = null, kinds, ...options }) {
     const { fars, pickSkinHair, ...dressed } = todaysCrowd({ looks, characters, city, persons, cuts, kinds }),
       pooled = !!workers?.pooled(),
-      needs = pooled ? readyForPeople(workers) : null;
+      needs = pooled ? readyForPeople(workers) : null,
+      after = pooled ? kitOfPeople(workers) : null;
     if (pooled) {
       paintPersonTexturesBy(what => workers.run(TODAY_JOBS.skin, what));
       workers.run(TODAY_JOBS.creases).then(creaseTile, () => {}); // the page paints what no worker could
@@ -113,7 +115,7 @@ export function dressedPeople({
             : pickSkinHair,
         kinds,
         ...(pooled && {
-          orderCrowdLook: createBodyOrders(workers, { lookJob: TODAY_JOBS.look, needs }).orderCrowdLook,
+          orderCrowdLook: createBodyOrders(workers, { lookJob: TODAY_JOBS.look, needs, after }).orderCrowdLook,
           looksAtOnce: () => looksBesideHeads(workers),
         }),
         // (a head of one's own comes from a worker: without workers the option is not given at all, and the crowd has none)
@@ -121,14 +123,14 @@ export function dressedPeople({
           nearHeads && {
             nearHeads: {
               createMaterials: lamps ? streetHeadMaterials(lamps) : headMaterials,
-              order: (look, seed) => workers.run(TODAY_JOBS.head, { look, seed }, [], needs),
+              order: (look, seed) => runWithKit(workers, TODAY_JOBS.head, { look, seed }),
               prepare: () => personTexturesPainted(),
               ...nearHeads,
             },
           }),
       }),
       { build } = crowd;
-    crowd.heads?.warm({ ...dressed.looks[0][1], ...STAND_IN }, 1);
+    crowd.heads?.warm?.({ ...dressed.looks[0][1], ...STAND_IN }, 1);
     return Object.assign(crowd, { build: () => build(fars()) });
   }
 }

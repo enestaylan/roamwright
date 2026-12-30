@@ -528,11 +528,15 @@ test('what nobody has seen goes to the card nearest first, and each shape once',
   const paint = globalThis.requestAnimationFrame;
   globalThis.requestAnimationFrame = go => setTimeout(go, 0);
   const waits = [],
-    ahead = createSentAhead({ renderer, scene, camera, later: (go, ms) => (ms ? waits.push(ms) : go()) });
+    ahead = createSentAhead({ renderer, scene, camera, later: (go, ms) => (ms ? waits.push(ms) : go()) }),
+    brought = new THREE.Mesh(cardOnly(Object.assign(makeBoxGeometry(), { name: 'waited for' })), new THREE.MeshBasicMaterial());
+  brought.visible = false;
+  scene.add(brought);
+  await ahead.send([brought]);
   ahead.start();
   while (!waits.length) await new Promise(done => setTimeout(done, 1));
   ahead.dispose();
   globalThis.requestAnimationFrame = paint;
-  assert.deepEqual(sent, ['near', 'far'], 'what the page reads later is left to it');
+  assert.deepEqual(sent, ['waited for', 'near', 'far'], 'what the page reads later is left to it');
   assert.equal(ahead.left(), 0);
 });

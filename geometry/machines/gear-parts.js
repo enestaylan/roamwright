@@ -381,36 +381,6 @@ export const counterweight = definePart(
 );
 
 /**
- * A lattice of iron from one place to another: four chords and the braces between them, as a mast, a jib or a bridge has.
- *
- * @param {import('../builder/builder.js').GB} builder The builder.
- * @param {[number[], number[]]} run The middles of its two ends, metres; it runs along one axis.
- * @param {{ wide: number, thick?: number, bays?: number, detail?: number }} make `wide`: how broad it is; `thick`: its chords; `bays`: how many
- *   crossings, by its length unless told.
- * @param {number[]} color Linear colour.
- */
-export function lattice(builder, [from, to], { wide, thick = wide * 0.09, bays, detail = 0 }, color) {
-  const axis = [0, 1, 2].reduce((most, i) => (Math.abs(to[i] - from[i]) > Math.abs(to[most] - from[most]) ? i : most), 0),
-    [side, other] = [0, 1, 2].filter(i => i !== axis),
-    long = Math.abs(to[axis] - from[axis]),
-    count = bays ?? Math.max(1, Math.round(long / wide / (detail ? 2 : 1))),
-    corner = (share, a, b) => {
-      const place = from.map((value, i) => value + (to[i] - value) * share);
-      place[side] += (a * wide) / 2;
-      place[other] += (b * wide) / 2;
-      return place;
-    },
-    RING = [[-1, -1], [1, -1], [1, 1], [-1, 1]]; // prettier-ignore
-  for (const [a, b] of RING) beam(builder, [corner(0, a, b), corner(1, a, b)], [thick, thick], color);
-  for (let i = 0; i < count; i++)
-    for (let k = 0; k < 4; k++) {
-      const [one, next] = i % 2 ? [RING[k], RING[(k + 1) % 4]] : [RING[(k + 1) % 4], RING[k]];
-      beam(builder, [corner(i / count, ...one), corner((i + 1) / count, ...next)], [thick * 0.6, thick * 0.6], color, { ends: false });
-      if (!detail) beam(builder, [corner(i / count, ...RING[k]), corner(i / count, ...RING[(k + 1) % 4])], [thick * 0.6, thick * 0.6], color, { ends: false }); // prettier-ignore
-    }
-}
-
-/**
  * Boards side by side: a floor, a deck or a cage's bottom.
  *
  * @param {object} builder What they are built into.
