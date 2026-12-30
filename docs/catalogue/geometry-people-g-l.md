@@ -97,7 +97,7 @@ face(new THREE.Vector3(0, 0, 1), at, {}); // where the face lies straight ahead,
 
 ## A gardener, a guard, a cook, a sweeper or a teacher dressed for their work
 
-`STAFF_LOOKS` of `geometry/people/looks-staff.js` ([Parts](part.md)). Those who keep a place of today going, as looks beside those of its visitors: a gardener, a sweeper in a bright vest, a guard, a cook and a server of a canteen, one behind the bar of a café, one at the till of a shop, two at the stand of a club, and four who teach. Nobody else wears these: who does is told by the `look` of a post (`createPosts`, motion/towns/at-posts.js).
+`STAFF_LOOKS` of `geometry/people/looks-staff.js` ([Parts](part.md)). Those who keep a place of today going, as looks beside those of its visitors: a gardener, a sweeper in a bright vest, a guard, a cook and a server of a canteen, one behind the bar of a café, one at the till of a shop or a market, one who fills its shelves, a butcher, two at the stand of a club, and four who teach. Nobody else wears these: who does is told by the `look` of a post (`createPosts`, motion/towns/at-posts.js).
 
 ```js
 import { STAFF_LOOKS } from 'roamwright/geometry/people/looks-staff.js';

@@ -16,7 +16,10 @@ import { drawnOf } from '../../math/numbers/random.js';
 import { settlesIn, standsBefore } from '../people/settling-down.js';
 import { footWay } from './pavement-ways.js';
 import { STANDING } from './seat-measures.js';
-import { leadGaze, lookBeside } from './street-gaze.js';
+import { leadGaze, lookAtGoods, lookBeside } from './street-gaze.js';
+
+/** What one does not let go of to do something else: before a shelf and in the line at a till one has it still. */
+export const KEPT = new Set(['push', 'basket', 'carry']);
 
 const RUNS = [2, 3.1]; // metres a second of one who runs on a belt
 
@@ -30,6 +33,25 @@ export function standsAt({ yaw, table, aside = 0.5 }, rest) {
   if (STANDING.has(rest)) return null;
   if (table) return [Math.cos(yaw) * aside, -Math.sin(yaw) * aside];
   return [Math.sin(yaw) * standsBefore(rest), Math.cos(yaw) * standsBefore(rest)];
+}
+
+const PUSHED_BY = 0.16; // metres farther from a shelf one stands who has a trolley beside it
+
+/**
+ * Where whoever pushes a trolley stands before a shelf: along it, as the trolley does, the head turned to it.
+ *
+ * @param {{ x: number, z: number, yaw: number, reach?: number[] }} spot Where one without a trolley stands; `reach`, how many metres the shelf goes on to their right and to their left.
+ * @param {number} chance 0 to 1: which way they go along it where there is room both ways.
+ * @param {{ x: number, z: number }} [friend] Where a friend stands beside them, from whom they turn away.
+ * @returns {{ x: number, z: number, yaw: number, beside: number }} `beside`: 1 where the shelf is on their left, -1 on their right.
+ */
+export function alongShelf({ x, z, yaw, reach: [right, left] = [1, 1], ...spot }, chance, friend) {
+  const isFriendRight = friend && (z - friend.z) * -Math.sin(yaw) + (x - friend.x) * Math.cos(yaw) > 0,
+    side = friend ? (isFriendRight ? -1 : 1) : right > left + 0.4 ? 1 : left > right + 0.4 ? -1 : chance < 0.5 ? 1 : -1;
+  return {
+    ...{ ...spot, x: x - Math.sin(yaw) * PUSHED_BY, z: z - Math.cos(yaw) * PUSHED_BY },
+    ...{ yaw: yaw - (side * Math.PI) / 2, beside: side },
+  };
 }
 
 // The hands of one who paints or makes something: strokes, and a pause now and then to look at it.
@@ -65,8 +87,10 @@ export function queueSpots({ line, apart, most, layer }) {
 }
 
 const WITH = { point: 'leaf' }, // what one does only while a friend beside does that: at the page they hold
+  DOES = new Set(['look', 'wait']), // the ways to stand at which the hands may be at something
   BEFORE = new Set([...STANDING, 'bend']); // on their feet before something, and with their eyes on it
-const ALIKE = 0.12; // how much less often one takes up what a friend beside them is at: a row of people all at their telephones looks set out
+const ALONG_SHELF = 1.05, // radians that one with a trolley turns the head to the shelf beside it
+  ALIKE = 0.12; // how much less often one takes up what a friend beside them is at: a row of people all at their telephones looks set out
 
 /**
  * @param {object} o
@@ -143,8 +167,12 @@ export function createSettling({ figures, steps, heightAt, manners, random }) {
     if (works) workOn(figure, works, now, member.n * 2.399, dt);
     if (STANDING.has(rest)) {
       figure.role = works ? 'talk' : rest === 'look' ? 'wait' : rest;
-      leadGaze(figure.gaze, 0, 0, 0, dt);
-      if (works || rest !== 'look' || !Object.keys(at).length) {
+      const isKept = KEPT.has(member.carries),
+        { beside = 0 } = member.spot;
+      if (beside) leadGaze(figure.gaze, 0.9, beside * ALONG_SHELF, 0.12, dt);
+      else if (isKept && rest === 'wait' && party.at.told.at) lookAtGoods(figure.gaze, now, member.n * 3, dt);
+      else leadGaze(figure.gaze, 0, 0, 0, dt);
+      if (works || isKept || !DOES.has(rest) || !Object.keys(at).length) {
         figure.at = works ? '' : (member.carries ?? '');
         return;
       }

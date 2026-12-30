@@ -856,7 +856,7 @@ import { mulberry32 } from 'roamwright/math/numbers/random.js';
 const { items, pieces } = placeThings([{ kind: 'crate', x: 2, z: 1 }], { heightAt: groundAt, random: mulberry32(3) });
 ```
 
-**Gives back:** The things as fittings, and the squares they are drawn by.
+**Gives back:** The things as fittings, and the squares they are drawn by. **Shown by:** [bilkent/center/roadside.js](../../examples/bilkent/center/roadside.js).
 
 ## Reed walls and thatch for a hut
 
