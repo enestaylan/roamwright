@@ -138,6 +138,14 @@ for (const name of [
     assert.ok(high[0] - low[0] > size.wide * 0.93 && high[0] - low[0] < size.wide * 1.45, `wide ${high[0] - low[0]}`);
   });
 
+test('a lit word sign is centred on its wall fixing with the letters in front', () => {
+  for (const height of [0.26, 0.42]) {
+    const { low, high } = measured(madeOf('wordSign', { sign: { high: height } }));
+    assert.ok(Math.abs(low[1] + height / 2) < 1e-5 && Math.abs(high[1] - height / 2) < 1e-5);
+    assert.ok(Math.abs(low[2]) < 1e-5 && high[2] > 0.071);
+  }
+});
+
 test('slats rest on their stone feet and carry the top joint with them', () => {
   const seat = madeOf('slattedBench', { high: 0.38, board: { thick: 0.07, planks: 6 } });
   assert.equal(measured(seat).high[1].toFixed(2), '0.45');
