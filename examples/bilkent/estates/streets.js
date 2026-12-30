@@ -3,13 +3,16 @@
  * Bent as they are driven, laid over the coarse country (`round.ways` of `createLaidLand`).
  * @module
  */
-import { carPark } from 'roamwright/geometry/ground/car-park.js';
+import { kerbOpenings } from 'roamwright/geometry/ground/beside-roads.js';
+import { createOutlineField } from 'roamwright/math/plane/outline-field.js';
+import { clearGround } from 'roamwright/geometry/towns/clear-ground.js';
+import { carPark, parkingStrip } from 'roamwright/geometry/ground/car-park.js';
 import { roadMarks } from 'roamwright/geometry/ground/road-marks.js';
 import { roadHump } from 'roamwright/geometry/ground/road-symbols.js';
 import { smoothRoads } from 'roamwright/geometry/ground/smooth-roads.js';
 import { readMapLine } from 'roamwright/geometry/maps/map-features.js';
 import { nearestOnWays } from 'roamwright/geometry/towns/way-places.js';
-import { createHash } from 'roamwright/math/numbers/random.js';
+import { kerbBays } from 'roamwright/geometry/ground/kerb-rows.js';
 import { insidePolygon } from 'roamwright/math/plane/polygon.js';
 import { CITY_ROADS } from '../data/beyond.js';
 import { ESTATE_HOUSES } from './houses.js';
@@ -131,63 +134,16 @@ const DECKS = [
   '46,-1350 58,-1361 100,-1320 90,-1303',
 ].map(readMapLine);
 
-const beside = ([ax, az], [bx, bz], out) => {
-  const long = Math.hypot(bx - ax, bz - az),
-    [nx, nz] = [((bz - az) / long) * out, (-(bx - ax) / long) * out];
-  return [
-    [ax, az],
-    [bx, bz],
-    [bx + nx, bz + nz],
-    [ax + nx, az + nz],
-  ];
-};
-
 const rows = ROWS.map(row => {
-  const points = beside(row.a, row.b, row.deep + 0.2),
+  const points = parkingStrip(row.a, row.b, row.deep + 0.2),
     { bays, marks } = carPark({ points, aisles: [{ line: [row.a, row.b], width: 0 }], colour: 0xd9d4c4, wear: 0.55 });
   return { ...row, points, bays: bays.map(bay => ({ ...bay, taken: row.taken })), marks };
 });
 
-/** @param {number[][]} line `[x, z]` points. @param {number} x @param {number} z @returns {number} Metres from a place to a line. */
-export function awayFromLine(line, x, z) {
-  let best = Infinity;
-  for (let i = 1; i < line.length; i++) {
-    const [[ax, az], [bx, bz]] = [line[i - 1], line[i]],
-      [dx, dz] = [bx - ax, bz - az],
-      t = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz || 1)));
-    best = Math.min(best, Math.hypot(x - ax - dx * t, z - az - dz * t));
-  }
-  return best;
-}
-
-const chance = createHash(41),
-  outlines = ESTATE_HOUSES.map(({ outline }) => ({ outline, x: outline[0][0], z: outline[0][1] }));
+const houseAt = createOutlineField(ESTATE_HOUSES.map(({ outline }) => outline));
 
 /** @param {number} x @param {number} z @returns {boolean} Whether a house of the estates stands on a place. */
-export const isBuilt = (x, z) => outlines.some(house => Math.hypot(house.x - x, house.z - z) < 90 && insidePolygon(house.outline, x, z));
-
-// Cars along the kerbs, some places free, none at a corner.
-function alongKerbs() {
-  const places = [];
-  STREETS.forEach(({ line, width, park, taken }, street) => {
-    let run = 4;
-    for (let i = 1; i < line.length; i++) {
-      const [[ax, az], [bx, bz]] = [line[i - 1], line[i]],
-        long = Math.hypot(bx - ax, bz - az),
-        [ux, uz] = [(bx - ax) / long, (bz - az) / long];
-      for (; run < long; run += CAR)
-        for (const side of park) {
-          const out = (side === 'r' ? 1 : -1) * (width / 2 - 1.05),
-            [x, z] = [ax + ux * run - uz * out, az + uz * run + ux * out];
-          if (STREETS.some((other, k) => k !== street && awayFromLine(other.line, x, z) < other.width / 2 + 5)) continue;
-          if (rows.some(({ points }) => insidePolygon(points, x, z))) continue;
-          places.push({ x, z, yaw: Math.atan2(ux, uz) + (side === 'l' && chance(x, z, 2) < 0.85 ? Math.PI : 0), way: [ux, uz], taken });
-        }
-      run -= long;
-    }
-  });
-  return places;
-}
+export const isBuilt = (x, z) => houseAt(x, z) >= 0;
 
 /**
  * Where a car may stand in the estates: the middle of each place, the turn of a car in it and how likely it is taken, for `carsInBays`.
@@ -198,7 +154,9 @@ function alongKerbs() {
 export const estateBays = isOnRoad =>
   [
     ...rows.flatMap(({ bays }) => bays),
-    ...alongKerbs().filter(({ x, z, way: [dx, dz] }) => ![-5, -2.5, 0, 2.5, 5].some(off => isOnRoad(x + dx * off, z + dz * off))),
+    ...kerbBays(STREETS, { every: CAR, seed: 41, isOpen: (x, z) => !rows.some(({ points }) => insidePolygon(points, x, z)) }).filter(
+      ({ x, z, way: [dx, dz] }) => ![-5, -2.5, 0, 2.5, 5].some(off => isOnRoad(x + dx * off, z + dz * off)),
+    ),
   ].filter(({ x, z }) => !isBuilt(x, z));
 
 // Humps: Atmaca's is a table in white and yellow, those of Bilkent Park rows of dashes.
@@ -222,7 +180,7 @@ export function streetAreas() {
   });
   return [
     { ...WALK, surface: 'concrete', colour: 0xaaa69d, seed: 0, points: FORECOURT },
-    ...rows.filter(({ lay }) => lay !== 'deck').map(({ a, b, deep }) => ({ ...KERBSTONE, points: beside(a, b, deep + 0.5) })),
+    ...rows.filter(({ lay }) => lay !== 'deck').map(({ a, b, deep }) => ({ ...KERBSTONE, points: parkingStrip(a, b, deep + 0.5) })),
     ...STREETS.map(street => ({ ...WALK, ...reach(street, BROAD * 2) })),
     ...STREETS.map(street => ({ ...KERBSTONE, ...reach(street, 0.5) })),
     ...DECKS.map(points => ({ ...laid('deck'), points, edge: { width: 0.4, colour: 0x8f8a80 } })),
@@ -244,8 +202,6 @@ export function streetAreas() {
   ];
 }
 
-const INTO = 8, // metres of a street's end that are looked over for the edge of the road it comes out of
-  ACROSS = 9; // places across it
 /**
  * Where a street runs out of a road of the campus: that road's asphalt lies over the street, and its kerb is open there.
  *
@@ -253,36 +209,13 @@ const INTO = 8, // metres of a street's end that are looked over for the edge of
  * @returns {object[]} A piece of the street over each kerb, as areas told after the roads.
  */
 export const streetMouths = isOnRoad =>
-  STREETS.flatMap(({ line, width, lay }) =>
-    [line, line.toReversed()].flatMap(([[ax, az], ...rest]) => {
-      const [bx, bz] = rest.find(([x, z]) => Math.hypot(x - ax, z - az) > INTO / 2) ?? rest.at(-1),
-        long = Math.hypot(bx - ax, bz - az),
-        [dx, dz] = [(bx - ax) / long, (bz - az) / long],
-        at = (along, out) => [ax + dx * along - dz * out, az + dz * along + dx * out],
-        edge = Array.from({ length: ACROSS }, (_, i) => {
-          const out = (i / (ACROSS - 1) - 0.5) * width;
-          for (let along = INTO; along > -1; along -= 0.05) if (isOnRoad(...at(along, out))) return along < INTO ? [along, out] : null;
-          return null;
-        });
-      if (edge.some(place => !place)) return [];
-      const over = more => edge.map(([along, out]) => at(along + more, out));
-      return [{ ...LAY[lay].road, points: [...over(0), ...over(0.7).reverse()] }];
-    }),
-  );
+  STREETS.flatMap(street => kerbOpenings(street, isOnRoad).map(points => ({ ...LAY[street.lay].road, points })));
 
-const lots = [...rows.map(({ points }) => points), ...DECKS].map(points => ({
-  points,
-  x: points.reduce((sum, point) => sum + point[0], 0) / points.length,
-  z: points.reduce((sum, point) => sum + point[1], 0) / points.length,
-}));
+const lots = [...rows.map(({ points }) => points), ...DECKS].map(footprint => ({ footprint })),
+  freeOfLots = clearGround({ houses: lots, apart: 1.2 });
 
 /**
- * @param {number} x @param {number} z @param {number} [spare=0] Metres past their edge.
+ * @param {number} x @param {number} z @param {number} [spare=0] Metres past their edge, up to 1.2.
  * @returns {boolean} Whether a place lies on a row of bays or a deck.
  */
-export const onLots = (x, z, spare = 0) =>
-  lots.some(
-    lot =>
-      Math.hypot(lot.x - x, lot.z - z) < 90 &&
-      (insidePolygon(lot.points, x, z) || (spare && awayFromLine([...lot.points, lot.points[0]], x, z) < spare)),
-  );
+export const onLots = (x, z, spare = 0) => !freeOfLots(x, z, spare);

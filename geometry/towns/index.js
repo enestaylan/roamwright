@@ -244,3 +244,6 @@ export { lookingAt } from './lane-fittings.js';
 export { PLAY_FRAME, TOY_HOUSE, buildPlayFrame, buildToyHouse } from './play-frame.js';
 export { NET_WEAVE, PLAY_COURT, buildPlayCourt, playCourt } from './play-court.js';
 export { KEPT_CLEAR, standWoodsAmong } from './wood-among-houses.js';
+export { roadsideFences } from './roadside-fences.js';
+export { staggeredFittings, hedgeRows, gateOnWay } from './way-rows.js';
+export { buildMappedQuarter } from './mapped-quarter.js';

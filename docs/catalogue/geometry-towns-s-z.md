@@ -1165,6 +1165,20 @@ buildCourtyardInn(town, mulberry32(4), 0, 80, 44); // 44 m a side, about (0, 80)
 
 **Gives back:** `gateway`, `noteGateway`, `courtyardInnLights`, `buildArcadedRanges`, `buildEntrySteps`, `buildCourtyardInn`.
 
+## Benches with bins, alternating lamps, clipped hedges and a guarded gate along a street
+
+`staggeredFittings` of `geometry/towns/way-rows.js` ([Groups and places](place.md)). Staggered lines of fittings, runs of hedge and gate furniture on measured street lines. Use furnishWays for loosely spaced street furniture that follows a flared kerb.
+
+```js
+import { staggeredFittings, hedgeRows, gateOnWay } from 'roamwright/geometry/towns/way-rows.js';
+const street={line:[[0,0],[120,0]],width:7};
+const seats=staggeredFittings(street,[{every:35,back:1,what:{kind:'bench'},beside:{kind:'bin'}}]);
+const shrubs=hedgeRows([street],{back:2});
+const gate=gateOnWay(street,{at:-15,booms:true});
+```
+
+**Gives back:** One row at a time for buildFitting, facing the road. **Shown by:** [bilkent/estates/things.js](../../examples/bilkent/estates/things.js).
+
 ## Building plots along the streets and lanes of a town
 
 `townLots` of `geometry/towns/town-lots.js` ([Groups and places](place.md)). Walled-town building-lot subdivision: places shoulder-to-shoulder lots along arterial streets, canal quays, covered market lanes and secondary lanes, fills interior pockets with courtyard or small back lots, optionally opens the outermost ordinary lots in compact towns, and probes each lot's four neighbours for party-wall coverage. Each block (`town-blocks.js`) takes one or two alignments from its longest frontages: a row lot on a frontage within a few degrees of one is squared to it, a back lot to the row it backs onto, a block's core to its longest frontage. No lot presses into another lot, a way, a canal's reserve, a square or kept ground by more than a party wall's touch: each is checked exactly against its neighbours as well as on the occupancy grid. Worker-safe.

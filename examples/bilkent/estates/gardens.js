@@ -2,13 +2,13 @@
  * What grows at the feet of the houses: bushes of box, privet and firethorn, roses and oleander before the villas and the rows, a thinner border round the high blocks.
  * @module
  */
-import { createHash } from 'roamwright/math/numbers/random.js';
+import { gardenBorders } from 'roamwright/geometry/plants/garden-borders.js';
+import { lineDistance } from 'roamwright/geometry/ground/path-field.js';
 import { ESTATE_HOUSES } from './houses.js';
 import { PATHS } from './paths.js';
-import { BROAD, STREETS, awayFromLine, isBuilt, onLots } from './streets.js';
+import { BROAD, STREETS, isBuilt, onLots } from './streets.js';
 
-const chance = createHash(131),
-  SMALL = new Set(['row', 'pair', 'redVilla', 'greyVilla', 'yellowVilla', 'creamVilla']),
+const SMALL = new Set(['row', 'pair', 'redVilla', 'greyVilla', 'yellowVilla', 'creamVilla']),
   NONE = new Set(['arcade', 'link', 'shops']),
   // `every` metres one bush, `share` of them there, `out` from the wall, `size` times the plant's own
   BORDERS = {
@@ -34,35 +34,15 @@ const chance = createHash(131),
 const isFree = (x, z) =>
   !isBuilt(x, z) &&
   !onLots(x, z, 0.8) &&
-  STREETS.every(({ line, width }) => awayFromLine(line, x, z) > width / 2 + BROAD + 1.3) &&
-  PATHS.every(({ line, width }) => awayFromLine(line, x, z) > width / 2 + 0.7);
+  STREETS.every(({ line, width }) => lineDistance(line, x, z) > width / 2 + BROAD + 1.3) &&
+  PATHS.every(({ line, width }) => lineDistance(line, x, z) > width / 2 + 0.7);
 
 /** @returns {{ bushes: number[][], blooms: number[][] }} Each `[x, z, size, turn, r, g, b]`, its colour linear. */
-export function estateGardens() {
-  const bushes = [],
-    blooms = [];
-  ESTATE_HOUSES.forEach(({ outline, kind }, number) => {
-    if (NONE.has(kind)) return;
-    const { every, share, out, size, blooms: inBloom } = BORDERS[SMALL.has(kind) ? 'small' : 'high'],
-      turned = outline.reduce((sum, [ax, az], i) => sum + ax * outline[(i + 1) % outline.length][1] - outline[(i + 1) % outline.length][0] * az, 0) > 0 ? 1 : -1; // prettier-ignore
-    outline.forEach(([ax, az], side) => {
-      const [bx, bz] = outline[(side + 1) % outline.length],
-        long = Math.hypot(bx - ax, bz - az),
-        [ux, uz] = [(bx - ax) / long, (bz - az) / long];
-      for (let step = 0; step < Math.floor(long / every); step++) {
-        const own = n => chance(number * 40 + side, step, n);
-        // together in groups, with bare stretches between
-        if (own(1) > share || chance(number * 40 + side, Math.floor(step / 4), 9) < 0.25) continue;
-        const along = (step + 0.2 + 0.6 * own(2)) * every,
-          away = (out[0] + (out[1] - out[0]) * own(3) ** 1.6) * turned,
-          [x, z] = [ax + ux * along + uz * away, az + uz * along - ux * away];
-        if (!isFree(x, z)) continue;
-        const isBloom = chance(number, Math.floor(step / 3), side + 60) < inBloom,
-          colours = isBloom ? HEADS : LEAVES,
-          colour = colours[Math.floor(chance(number, Math.floor(step / 3), isBloom ? 5 : own(4)) * colours.length)];
-        (isBloom ? blooms : bushes).push([x, z, size[0] + (size[1] - size[0]) * own(5), own(6) * 6.28, ...colour]);
-      }
-    });
+export const estateGardens = () =>
+  gardenBorders(ESTATE_HOUSES, {
+    seed: 131,
+    leaves: LEAVES,
+    heads: HEADS,
+    isOpen: isFree,
+    border: ({ kind }) => (NONE.has(kind) ? null : SMALL.has(kind) ? BORDERS.small : BORDERS.high),
   });
-  return { bushes, blooms };
-}

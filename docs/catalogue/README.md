@@ -1482,6 +1482,7 @@ What a whole is put together from: a hand, a garment, a wall, a floor, a wheel. 
 - [plain painted things, or far stand-ins, with no texture](rendering-materials.md#plain-painted-things-or-far-stand-ins-with-no-texture): `createDullMaterial`
 - [planks and spars afloat after a wreck, jammed in a channel or heaped along a flood's edge](geometry-props-a-f.md#planks-and-spars-afloat-after-a-wreck-jammed-in-a-channel-or-heaped-along-a-floods-edge): `flotsam`
 - [pools of light on the ground under a town's lamps, without a light for each](math-light.md#pools-of-light-on-the-ground-under-a-towns-lamps-without-a-light-for-each): `lampTexels`
+- [positions beside a curved kerb, or parallel parking clear of junctions](geometry-ground.md#positions-beside-a-curved-kerb-or-parallel-parking-clear-of-junctions): `kerbPlaces`
 - [posts, people or trees at even or uneven steps along a line](math-plane.md#posts-people-or-trees-at-even-or-uneven-steps-along-a-line): `placesAlong`
 - [pricked, hanging or folded ears for a breed of dog of my own](geometry-animals.md#pricked-hanging-or-folded-ears-for-a-breed-of-dog-of-my-own): `CANINE_EARS`
 - [quality for phone and desk that fits itself to the device](rendering-world.md#quality-for-phone-and-desk-that-fits-itself-to-the-device): `createWorldQuality`
@@ -2020,6 +2021,7 @@ Many together, and where they are: a crowd, a herd, a street, a quarter, a harbo
 - [a bed of reeds along a pond, a river or a quiet shore](geometry-plants.md#a-bed-of-reeds-along-a-pond-a-river-or-a-quiet-shore): `bankReeds`
 - [a boatman who rows his boat himself](rendering-people.md#a-boatman-who-rows-his-boat-himself): `createRower`
 - [a boatyard, a timber yard, a tannery's racks or a raft of logs](geometry-towns-a-f.md#a-boatyard-a-timber-yard-a-tannerys-racks-or-a-raft-of-logs): `createCraftYards`
+- [a border of shrubs and flowering plants against the outside of a house](geometry-plants.md#a-border-of-shrubs-and-flowering-plants-against-the-outside-of-a-house): `gardenBorders`
 - [a building one walks into through its own door, with rooms, stairs and furniture](rendering-premises.md#a-building-one-walks-into-through-its-own-door-with-rooms-stairs-and-furniture): `createWalkInBuilding`
 - [a bus that comes to its stop, and people who get on and off](motion-towns.md#a-bus-that-comes-to-its-stop-and-people-who-get-on-and-off): `createBusLine`
 - [a bus that opens its doors at a stop, in the colours of its line](rendering-vehicles.md#a-bus-that-opens-its-doors-at-a-stop-in-the-colours-of-its-line): `createLineBuses`
@@ -2211,6 +2213,7 @@ Many together, and where they are: a crowd, a herd, a street, a quarter, a harbo
 - [bats, small birds or mice in number, each on a way of its own](motion-animals.md#bats-small-birds-or-mice-in-number-each-on-a-way-of-its-own): `createSwarmFlight`
 - [beasts grazing in pens and about a village](motion-herds.md#beasts-grazing-in-pens-and-about-a-village): `pastureHerds`
 - [bees, hornets or bats that hover and dart about a place](rendering-animals.md#bees-hornets-or-bats-that-hover-and-dart-about-a-place): `createInsectSwarm`
+- [benches with bins, alternating lamps, clipped hedges and a guarded gate along a street](geometry-towns-s-z.md#benches-with-bins-alternating-lamps-clipped-hedges-and-a-guarded-gate-along-a-street): `staggeredFittings`
 - [benches, jars and barrels before the houses of an old street, the doors left free](geometry-towns-a-f.md#benches-jars-and-barrels-before-the-houses-of-an-old-street-the-doors-left-free): `planBeforeDoors`
 - [birds over a harbour or a field](rendering-animals.md#birds-over-a-harbour-or-a-field): `createBirdFlock`
 - [blocks of a town that appear without a hitch, their shaders built behind the loading screen](rendering-loading.md#blocks-of-a-town-that-appear-without-a-hitch-their-shaders-built-behind-the-loading-screen): `createPackedMaterialWarmer`
@@ -2372,6 +2375,7 @@ Many together, and where they are: a crowd, a herd, a street, a quarter, a harbo
 - [street lamps by the hundred that light up at dusk](rendering-towns.md#street-lamps-by-the-hundred-that-light-up-at-dusk): `createStreetLamps`
 - [streets with kerbs, gutters and pavements, sett lanes, stepped lanes and a banded square laid along their lines](geometry-ground.md#streets-with-kerbs-gutters-and-pavements-sett-lanes-stepped-lanes-and-a-banded-square-laid-along-their-lines): `pavedWays`
 - [streets, rivers and houses out of a GeoJSON file of a real place](geometry-maps.md#streets-rivers-and-houses-out-of-a-geojson-file-of-a-real-place): `readMapLine`
+- [stretches of roadside garden walls, fences and gates following the slope](geometry-towns-m-r.md#stretches-of-roadside-garden-walls-fences-and-gates-following-the-slope): `roadsideFences`
 - [students in the rooms of a building, people in an office, a waiting room, a canteen](motion-towns.md#students-in-the-rooms-of-a-building-people-in-an-office-a-waiting-room-a-canteen): `peopleIndoors`
 - [the ball of a match somebody watches](rendering-people.md#the-ball-of-a-match-somebody-watches): `createGameBall`
 - [the bodies of my people and beasts made on a worker, not in a frame](geometry-people-a-f.md#the-bodies-of-my-people-and-beasts-made-on-a-worker-not-in-a-frame): `crowdJobs`
@@ -2807,7 +2811,7 @@ What stands round the world on the screen: its keys, its search, its panels.
 - [geometry/bodies](geometry-bodies.md): 7 components, 0 other modules
 - [geometry/builder](geometry-builder.md): 26 components, 2 other modules
 - [geometry/cloth](geometry-cloth.md): 5 components, 0 other modules
-- [geometry/ground](geometry-ground.md): 43 components, 2 other modules
+- [geometry/ground](geometry-ground.md): 44 components, 2 other modules
 - [geometry/land, a-f](geometry-land-a-f.md): 31 components, 5 other modules
 - [geometry/land, s-z](geometry-land-s-z.md): 38 components, 5 other modules
 - [geometry/land, g-l](geometry-land-g-l.md): 58 components, 1 other module
@@ -2819,7 +2823,7 @@ What stands round the world on the screen: its keys, its search, its panels.
 - [geometry/people, s-z](geometry-people-s-z.md): 18 components, 18 other modules
 - [geometry/people, g-l](geometry-people-g-l.md): 33 components, 38 other modules
 - [geometry/people, m-r](geometry-people-m-r.md): 12 components, 10 other modules
-- [geometry/plants](geometry-plants.md): 57 components, 11 other modules
+- [geometry/plants](geometry-plants.md): 58 components, 11 other modules
 - [geometry/premises](geometry-premises.md): 60 components, 10 other modules
 - [geometry/props, a-f](geometry-props-a-f.md): 84 components, 4 other modules
 - [geometry/props, s-z](geometry-props-s-z.md): 86 components, 49 other modules
@@ -2830,9 +2834,9 @@ What stands round the world on the screen: its keys, its search, its panels.
 - [geometry/ships](geometry-ships.md): 21 components, 8 other modules
 - [geometry/stones](geometry-stones.md): 13 components, 0 other modules
 - [geometry/towns, a-f](geometry-towns-a-f.md): 113 components, 27 other modules
-- [geometry/towns, s-z](geometry-towns-s-z.md): 93 components, 12 other modules
+- [geometry/towns, s-z](geometry-towns-s-z.md): 94 components, 12 other modules
 - [geometry/towns, g-l](geometry-towns-g-l.md): 50 components, 14 other modules
-- [geometry/towns, m-r](geometry-towns-m-r.md): 68 components, 2 other modules
+- [geometry/towns, m-r](geometry-towns-m-r.md): 69 components, 2 other modules
 - [geometry/vehicles](geometry-vehicles.md): 26 components, 10 other modules
 - [math/land](math-land.md): 8 components, 5 other modules
 - [math/light](math-light.md): 5 components, 2 other modules

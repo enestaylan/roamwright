@@ -374,7 +374,7 @@ layPrint(faces, {
 `planMappedQuarter` of `geometry/towns/mapped-quarter.js` ([Groups and places](place.md)). A quarter of a town of today on its real map: every house on its own outline and its own piece of falling street. What each side of a house looks at, how the ground lies along it, what stands opposite and what its shops sell is worked out from the outlines, the streets and the ground; whatever the map tells of a house (its height, storeys, age, use, way of building) holds, the rest is drawn from a seed. The sister of `planQuarter` for a place that exists; the same view draws both. Worker-safe.
 
 ```js
-import { planMappedQuarter } from 'roamwright/geometry/towns/mapped-quarter.js';
+import { planMappedQuarter, buildMappedQuarter } from 'roamwright/geometry/towns/mapped-quarter.js';
 
 const quarter = planMappedQuarter({
   houses: [
@@ -394,6 +394,7 @@ planMappedQuarter({
   ],
   streets: [{ line: [[-10, -5], [110, -5]], width: 10 }, { line: [[65, -10], [65, 50]], width: 9 }],
 });
+const reply = buildMappedQuarter({ houses: [{ outline: [[0,0],[18,0],[18,10],[0,10]] }] }, { allFronts: true });
 ```
 
 **Gives back:** As `planQuarter` gives it, without streets of its own: the ground is the world's. `houses`: descriptions for `buildHouse` with their middle `x`, `z`, in the order given; `houseAt` is the number of the one that stands at a place, -1 for none. **Shown by:** [bilkent/estates/work.js](../../examples/bilkent/estates/work.js), [istanbul-today/town.js](../../examples/istanbul-today/town.js).
@@ -917,6 +918,18 @@ dealShops(houses, mulberry32(5), { trades: SQUARE_TRADES, places: ['TIMES', 'GRA
 ```
 
 **Shown by:** [times-square/towers.js](../../examples/times-square/towers.js).
+
+## Stretches of roadside garden walls, fences and gates following the slope
+
+`roadsideFences` of `geometry/towns/roadside-fences.js` ([Groups and places](place.md)). Iron fences along one side of a street, broken at junctions, with regular openings and optional stone gateposts.
+
+```js
+import { roadsideFences } from 'roamwright/geometry/towns/roadside-fences.js';
+const streets = [{way: 1, line: [[0,0],[80,0]], width: 6}];
+const fences = roadsideFences({streets,rows:[{way:1,side:'r',form:'yard'}],forms:{yard:{gate:12}}});
+```
+
+**Gives back:** Near and far face groups, their centres and collision shapes. **Shown by:** [bilkent/estates/walls.js](../../examples/bilkent/estates/walls.js).
 
 ## Tables and chairs of a cafe on a pavement, a terrace or a square
 

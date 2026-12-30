@@ -2,9 +2,7 @@
  * What a worker does of the estates while the world opens: it plans their houses, makes the form each has from afar, and grows their woods.
  * @module
  */
-import { buildHouse } from 'roamwright/geometry/towns/city-building.js';
-import { planMappedQuarter } from 'roamwright/geometry/towns/mapped-quarter.js';
-import { LEVEL } from 'roamwright/geometry/towns/city-window.js';
+import { buildMappedQuarter } from 'roamwright/geometry/towns/mapped-quarter.js';
 import { bareLand } from '../levels.js';
 import { FAR_ROADS, ROUND_ROADS } from '../outskirts.js';
 import { estateGardens } from './gardens.js';
@@ -21,28 +19,22 @@ const HOUSES = 'estate houses',
   HEDGES = 'estate hedges',
   WALLS = 'estate walls';
 
+// The wire mesh belongs to the sports club. Its solids join the garden walls and the pond deck in the same collision index.
+function wallsAndGrounds() {
+  const club = clubHalls(),
+    parts = [estateWalls(), pondDeck(), club];
+  return { meshes: club.meshes, walls: parts.flatMap(({ walls }) => walls), solids: parts.flatMap(({ solids }) => solids) };
+}
+
 /** @returns {Record<string, Function>} The jobs by their names, for `attachWorker`. */
 export const estateJobs = () => ({
-  [HOUSES]() {
-    const { houses, pieces, fittings } = planMappedQuarter({
-      houses: estateHouses(),
-      streets: STREETS,
-      heightAt: bareLand,
-      things: estateThings(),
-    });
-    // they stand free: each side of one is a front with its balconies, but where two touch
-    for (const house of houses) {
-      house.sides = house.sides.map(side => (side === 'party' ? side : 'street'));
-      house.trades = shopsOfHouse(house);
-    }
-    return { houses, pieces, fittings, plain: houses.map(house => buildHouse(house, { level: LEVEL.far })) };
-  },
+  [HOUSES]: () =>
+    buildMappedQuarter(
+      { houses: estateHouses(), streets: STREETS, heightAt: bareLand, things: estateThings() },
+      { allFronts: true, shops: shopsOfHouse },
+    ),
   [HEDGES]: () => ({ hedges: estateHedges(), ...estateGardens(), reeds: pondReeds() }),
-  [WALLS]() {
-    const club = clubHalls(),
-      parts = [estateWalls(), pondDeck(), club];
-    return { meshes: club.meshes, walls: parts.flatMap(({ walls }) => walls), solids: parts.flatMap(({ solids }) => solids) };
-  },
+  [WALLS]: wallsAndGrounds,
   [TREES]: () =>
     estateTrees({ heightAt: bareLand, roads: [...ROUND_ROADS, ...FAR_ROADS] }).map(({ kind, x, z, size }) => ({ kind, x, z, size })),
 });

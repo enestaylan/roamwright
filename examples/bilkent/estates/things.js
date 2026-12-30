@@ -3,69 +3,27 @@
  * clipped hedges behind the pavements.
  * @module
  */
-import { createHash } from 'roamwright/math/numbers/random.js';
+import { gateOnWay, hedgeRows, staggeredFittings } from 'roamwright/geometry/towns/way-rows.js';
 import { PATHS } from './paths.js';
-import { BROAD, STREETS, awayFromLine, isBuilt, onLots } from './streets.js';
+import { BROAD, STREETS, isBuilt, onLots } from './streets.js';
 
-const LAMPS = {
-    birds: { every: 23, by: 0.35, what: { kind: 'globe', globes: 2, up: 3.7, round: 0.21, colour: 0x4b3528 } },
-    park: { every: 21, by: 0.4, what: { kind: 'globe', globes: 1, up: 3.5, round: 0.22, colour: 0x23262a } },
-  },
-  TALL = { every: 34, kind: 'lamp' }, // over the broader streets of Bilkent Park
-  BINS = { every: 96, kind: 'postBin' },
-  HEDGE = { every: 2.15, by: 0.75, size: [0.95, 1.25] },
-  chance = createHash(97);
+const BIRD_LAMP = { every: 23, back: BROAD - 0.35, what: { kind: 'globe', globes: 2, up: 3.7, round: 0.21, colour: 0x4b3528 } },
+  PARK_LAMP = { every: 21, back: BROAD - 0.4, what: { kind: 'globe', globes: 1, up: 3.5, round: 0.22, colour: 0x23262a } },
+  TALL = { every: 34, back: 0.45, from: 9, what: { kind: 'lamp' } },
+  BIN = { every: 96, back: BROAD - 0.3, from: 5, what: { kind: 'postBin' } },
+  ROWS = { birds: [BIRD_LAMP, BIN], park: [PARK_LAMP, BIN], boulevard: [PARK_LAMP, TALL, BIN] },
+  WALK_LAMP = { every: 19, back: 0.3, what: { kind: 'globe', globes: 2, up: 3, round: 0.2, colour: 0x2b3130 } },
+  WALK_SEAT = { every: 52, back: 0.55, from: 11, what: { kind: 'bench' }, beside: { kind: 'bin' } };
 
-// Goes along both sides of a street `out` metres past its road, a step every so many metres; not where another street comes in, nor over a row of bays or a house.
-function* besideStreet(street, out, every, from = every / 2, others = STREETS) {
-  const { line, width } = street;
-  let left = from;
-  for (let i = 1; i < line.length; i++) {
-    const [[ax, az], [bx, bz]] = [line[i - 1], line[i]],
-      long = Math.hypot(bx - ax, bz - az),
-      [ux, uz] = [(bx - ax) / long, (bz - az) / long];
-    for (; left < long; left += every)
-      for (const side of [1, -1]) {
-        const off = side * (width / 2 + out),
-          [x, z] = [ax + ux * left - uz * off, az + uz * left + ux * off];
-        if (others.some(other => other !== street && awayFromLine(other.line, x, z) < other.width / 2 + BROAD)) continue;
-        if (onLots(x, z, 0.6) || isBuilt(x, z)) continue;
-        yield { x, z, side, yaw: Math.atan2(-uz, ux), at: left + i * 1000 };
-      }
-    left -= long;
-  }
-}
+const WAYS = [...STREETS, ...PATHS],
+  SITES = { clear: BROAD, isOpen: (x, z) => !onLots(x, z, 0.6) && !isBuilt(x, z) },
+  HEDGE = { ...SITES, every: 2.15, size: [0.95, 1.25], seed: 97 },
+  WALK_HEDGE = { ...HEDGE, back: 1.05, first: 50, others: WAYS, bare: 0.1, planted: walk => walk.hedged };
 
-const toRoad = ({ yaw, side }) => yaw + (side > 0 ? Math.PI : 0),
-  toThings = (places, what) => places.map(place => ({ ...what, x: place.x, z: place.z, yaw: toRoad(place) }));
-
-// By turns on one side of a street and on the other.
-const inTurns = (street, number, { every, out, from, others }) =>
-  [...besideStreet(street, out, every / 2, from, others)].filter((_, i) => (i + number) % 4 === 0 || (i + number) % 4 === 3);
-
-function alongStreet(street, number) {
-  const { every, by, what } = LAMPS[street.lay],
-    isMain = street.lay === 'park' && street.width > 5.8;
-  return [
-    ...toThings(inTurns(street, number, { every, out: BROAD - by }), what),
-    ...toThings(isMain ? inTurns(street, number, { every: TALL.every, out: 0.45, from: 9 }) : [], { kind: TALL.kind }),
-    ...toThings(inTurns(street, number, { every: BINS.every, out: BROAD - 0.3, from: 5 }), { kind: BINS.kind }),
-  ];
-}
-
-const WAYS = [...STREETS, ...PATHS];
-
-// Lamps with two globes, and by the walk through the wood benches with a bin beside them.
-function alongWalk(walk, number) {
-  const at = (every, out, from) => inTurns(walk, number, { every, out, from, others: WAYS }),
-    seats = walk.hedged ? at(52, 0.55, 11) : [];
-  return [
-    ...toThings(at(19, 0.3), { kind: 'globe', globes: 2, up: 3, round: 0.2, colour: 0x2b3130 }),
-    ...toThings(seats, { kind: 'bench' }),
-    ...seats
-      .filter((_, i) => i % 2 === 0)
-      .map(({ x, z, yaw, side }) => ({ kind: 'bin', x: x + 1.7 * Math.cos(yaw), z: z - 1.7 * Math.sin(yaw), yaw: toRoad({ yaw, side }) })),
-  ];
+// The broader roads in Bilkent Park have high lamps as well as the globes.
+function alongStreet(street, phase) {
+  const row = street.lay === 'park' && street.width > 5.8 ? 'boulevard' : street.lay;
+  return staggeredFittings(street, ROWS[row], { ...SITES, phase, others: STREETS });
 }
 
 /**
@@ -79,30 +37,6 @@ const GATES = [
   { way: 975620592, at: 24, hut: 1, wall: { side: -1, text: 'ÇAMLIK SİTESİ', badge: 'fir', long: 6.4 } },
   { way: 225524293, at: -5, hut: -1 },
 ];
-
-function atGate({ way, at, hut, booms, wall }) {
-  const { line, width } = STREETS.find(row => row.way === way),
-    ordered = at < 0 ? [...line].reverse() : line;
-  let left = Math.abs(at),
-    i = 1;
-  const longOf = k => Math.hypot(ordered[k][0] - ordered[k - 1][0], ordered[k][1] - ordered[k - 1][1]);
-  while (i < ordered.length - 1 && left > longOf(i)) left -= longOf(i++);
-  const [[ax, az], [bx, bz]] = [ordered[i - 1], ordered[i]],
-    [ux, uz] = [(bx - ax) / longOf(i), (bz - az) / longOf(i)],
-    beside = (side, out, on = 0) => ({ x: ax + ux * (left + on) - uz * side * out, z: az + uz * (left + on) + ux * side * out }),
-    inward = side => Math.atan2(-uz, ux) + (side > 0 ? Math.PI : 0);
-  return [
-    { kind: 'porterHut', ...beside(hut, width / 2 + BROAD + 0.7, 2.6), yaw: inward(hut) },
-    ...(booms ? [-1, 1] : []).map(side => ({
-      kind: 'boom',
-      long: width / 2 - 0.35,
-      open: side === hut ? 0 : 1.2,
-      ...beside(side, width / 2 + 0.3),
-      yaw: Math.atan2(side * ux, side * uz),
-    })),
-    ...(wall ? [{ kind: 'nameWall', ...wall, ...beside(wall.side, width / 2 + BROAD + 0.9), yaw: inward(wall.side) }] : []),
-  ];
-}
 
 // The board at the fork inside Bilkent Park, three planks of grey mauve in a frame of steel; its small lines cannot be read on any picture and are left out.
 const BOARD = {
@@ -150,24 +84,16 @@ export const estateThings = () => [
   BOARD,
   ...onEldem(),
   ...STREETS.flatMap(alongStreet),
-  ...PATHS.flatMap(alongWalk),
-  ...GATES.flatMap(atGate),
+  ...PATHS.flatMap((walk, phase) =>
+    staggeredFittings(walk, walk.hedged ? [WALK_LAMP, WALK_SEAT] : [WALK_LAMP], { ...SITES, phase, others: WAYS }),
+  ),
+  ...GATES.flatMap(({ way, ...gate }) =>
+    gateOnWay(
+      STREETS.find(street => street.way === way),
+      { ...gate, walk: BROAD },
+    ),
+  ),
 ];
 
 /** @returns {{ x: number, z: number, size: number, turn: number, shade: number }[]} Lengths of clipped hedge, each about 2.2 metres. */
-export function estateHedges() {
-  const [low, high] = HEDGE.size,
-    // whole stretches have none, and each has its gates
-    grown = (places, number, bare) =>
-      places.flatMap(({ x, z, side, yaw, at }) =>
-        chance(Math.floor(at / 38), number, side) < bare || chance(Math.floor(at / 13), number, side + 5) < 0.12
-          ? []
-          : [{ x, z, turn: yaw, size: low + (high - low) * chance(Math.floor(at / 38), number, side + 9), shade: chance(x, z, 3) }],
-      );
-  return [
-    ...STREETS.flatMap((street, number) => grown([...besideStreet(street, BROAD + HEDGE.by, HEDGE.every)], number, 0.3)),
-    ...PATHS.flatMap((walk, number) =>
-      walk.hedged ? grown([...besideStreet(walk, 1.05, HEDGE.every, undefined, WAYS)], number + 50, 0.1) : [],
-    ),
-  ];
-}
+export const estateHedges = () => [...hedgeRows(STREETS, { ...HEDGE, back: BROAD + 0.75 }), ...hedgeRows(PATHS, WALK_HEDGE)];

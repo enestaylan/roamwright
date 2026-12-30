@@ -507,7 +507,7 @@ const [slab, crown] = [[[1, -2], [9, -2], [9, -12], [1, -12]], [[1, -2], [5, -2]
 buildHouse({ footprint, height: 12, style: 'ribbon', tiers: [{ top: 12 }, { outline: slab, top: 60, style: 'glass' }, { outline: crown, top: 74, style: 'glass' }] });
 ```
 
-**Gives back:** Its faces as arrays, the panes apart from all else, and the name of its row. **Shown by:** [bilkent/estates/work.js](../../examples/bilkent/estates/work.js), [times-square/towers.js](../../examples/times-square/towers.js).
+**Gives back:** Its faces as arrays, the panes apart from all else, and the name of its row. **Shown by:** [times-square/towers.js](../../examples/times-square/towers.js).
 
 **Made of:**
 
@@ -571,7 +571,7 @@ import { LEVEL } from 'roamwright/geometry/towns/city-window.js';
 const near = LEVEL.near; // one of three, each with fewer parts
 ```
 
-**Shown by:** [bilkent/estates/work.js](../../examples/bilkent/estates/work.js), [bilkent/odeon/house.js](../../examples/bilkent/odeon/house.js).
+**Shown by:** [bilkent/odeon/house.js](../../examples/bilkent/odeon/house.js).
 
 **In `LEVEL`:** `near`, `middle`, `far`.
 
@@ -1737,10 +1737,11 @@ const isFree = clearGround({
   houses: [{ footprint: [[0, 40], [20, 40], [20, 20], [0, 20]] }],
 });
 isFree(0, 8); // false: on the road
+isFree(-2, 30, 1); // a narrow object needs only a metre beside the house
 isFree(-40, 60); // true
 ```
 
-**Gives back:** Whether a place is clear. **Shown by:** [bilkent/around/country.js](../../examples/bilkent/around/country.js), [bilkent/estates/wood.js](../../examples/bilkent/estates/wood.js).
+**Gives back:** Whether a place is clear. Pass a smaller house clearance for a narrow object, up to the indexed distance apart. **Shown by:** [bilkent/around/country.js](../../examples/bilkent/around/country.js), [bilkent/estates/streets.js](../../examples/bilkent/estates/streets.js).
 
 ## Town walls with a stone core and a face of brick
 

@@ -26,6 +26,10 @@ Level 4 of 6; made of: [Wholes](whole.md); goes into: [A world](world.md). [All 
 
 `createCraftYards` of `geometry/towns/craft-yards.js`: [its smallest example](geometry-towns-a-f.md#a-boatyard-a-timber-yard-a-tannerys-racks-or-a-raft-of-logs).
 
+## A border of shrubs and flowering plants against the outside of a house
+
+`gardenBorders` of `geometry/plants/garden-borders.js`: [its smallest example](geometry-plants.md#a-border-of-shrubs-and-flowering-plants-against-the-outside-of-a-house).
+
 ## A building one walks into through its own door, with rooms, stairs and furniture
 
 `createWalkInBuilding` of `rendering/premises/walk-in-building.js`: [its smallest example](rendering-premises.md#a-building-one-walks-into-through-its-own-door-with-rooms-stairs-and-furniture).
@@ -790,6 +794,10 @@ Level 4 of 6; made of: [Wholes](whole.md); goes into: [A world](world.md). [All 
 
 `createInsectSwarm` of `rendering/animals/insect-swarm.js`: [its smallest example](rendering-animals.md#bees-hornets-or-bats-that-hover-and-dart-about-a-place).
 
+## Benches with bins, alternating lamps, clipped hedges and a guarded gate along a street
+
+`staggeredFittings` of `geometry/towns/way-rows.js`: [its smallest example](geometry-towns-s-z.md#benches-with-bins-alternating-lamps-clipped-hedges-and-a-guarded-gate-along-a-street).
+
 ## Benches, jars and barrels before the houses of an old street, the doors left free
 
 `planBeforeDoors` of `geometry/towns/before-doors.js`: [its smallest example](geometry-towns-a-f.md#benches-jars-and-barrels-before-the-houses-of-an-old-street-the-doors-left-free).
@@ -1433,6 +1441,10 @@ Level 4 of 6; made of: [Wholes](whole.md); goes into: [A world](world.md). [All 
 ## Streets, rivers and houses out of a GeoJSON file of a real place
 
 `readMapLine` of `geometry/maps/map-features.js`: [its smallest example](geometry-maps.md#streets-rivers-and-houses-out-of-a-geojson-file-of-a-real-place).
+
+## Stretches of roadside garden walls, fences and gates following the slope
+
+`roadsideFences` of `geometry/towns/roadside-fences.js`: [its smallest example](geometry-towns-m-r.md#stretches-of-roadside-garden-walls-fences-and-gates-following-the-slope).
 
 ## Students in the rooms of a building, people in an office, a waiting room, a canteen
 

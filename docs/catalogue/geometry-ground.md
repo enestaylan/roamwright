@@ -26,7 +26,7 @@ console.log(offBrink(terrace, { x: 5, z: 5.5, yaw: 0 }, { before: 1.1, half: 0.9
 `carPark` of `geometry/ground/car-park.js` ([Parts](part.md)). A car park as its outline has it: rows of bays at right angles to the aisles one drives in by, painted as lines on the ground, and where in them a car stands. The aisles are the map's where it has them; a lot without any gets its own, along its longer side, as many as it holds. Where that leaves a lot all but empty, a bent strip beside a road or one its lane runs askew through, its bays are tried from the other side and then along its border, and it keeps what holds the most. Worker-safe.
 
 ```js
-import { carPark } from 'roamwright/geometry/ground/car-park.js';
+import { carPark, parkingStrip } from 'roamwright/geometry/ground/car-park.js';
 import { layGround } from 'roamwright/geometry/ground/laid-ground.js';
 
 const lot = [[0, 0], [40, 0], [40, 17], [0, 17]],
@@ -34,6 +34,7 @@ const lot = [[0, 0], [40, 0], [40, 17], [0, 17]],
 console.log(bays.length); // a car may stand at the `x`, `z` of each, turned by its `yaw`
 const beside = carPark({ points: [[0, 0], [24, 0], [24, 3], [0, 3]], kerb: [[0, 0], [24, 0]], paint: 0 }); // four cars facing east without painted dividers
 const ground = layGround({ heightAt: () => 0, rect: { x0: -8, z0: -8, x1: 48, z1: 32 }, areas: [{ points: lot, surface: 'asphalt', colour: 0x55565a }, ...marks] });
+const strip = parkingStrip([0,0],[40,0]); // bays to the left, looking down the aisle
 ```
 
 **Gives back:** `bays`: the middle of each, `way` how one drives into it and `yaw` the turn of a car that did, its nose along +z at 0; a directed bay fixes which end is the front; `marks`: the lines between them, areas for `layGround` that come after the lot's own; `fits`: which way of laying it out was kept, and whether there is room for each bay that was tried, a 0 or a 1. **Shown by:** [bilkent/estates/streets.js](../../examples/bilkent/estates/streets.js), [bilkent/roads.js](../../examples/bilkent/roads.js).
@@ -340,7 +341,7 @@ const line = [
 if (nearestPathPoint(road, 100, 60, 80, near)) near.d; // metres from the road
 ```
 
-**Gives back:** True on a hit. A miss leaves the result intact. **Shown by:** [bilkent/center/avenue.js](../../examples/bilkent/center/avenue.js), [bilkent/planting-places.js](../../examples/bilkent/planting-places.js).
+**Gives back:** True on a hit. A miss leaves the result intact. **Shown by:** [bilkent/center/avenue.js](../../examples/bilkent/center/avenue.js), [bilkent/estates/gardens.js](../../examples/bilkent/estates/gardens.js).
 
 ## How far any place lies from a town's wall or a lake's shore
 
@@ -438,6 +439,19 @@ groundAt(1, 12); // 1.2, on the planks
 
 **Gives back:** The higher of the ground and what floor lies there. **Shown by:** [istanbul-1580/quay.js](../../examples/istanbul-1580/quay.js).
 
+## Positions beside a curved kerb, or parallel parking clear of junctions
+
+`kerbPlaces` of `geometry/ground/kerb-rows.js` ([Parts](part.md)). Places in rows offset from a road or path. Spacing carries round bends, with gaps where another road comes in.
+
+```js
+import { kerbPlaces, kerbBays } from 'roamwright/geometry/ground/kerb-rows.js';
+const road={line:[[0,0],[30,0],[30,90]],width:7,park:'lr',taken:0.4};
+const posts=[...kerbPlaces(road,{every:3,sides:'r'})];
+const parking=kerbBays([road],{every:6});
+```
+
+**Gives back:** Sites with x,z, unit direction ux,uz, yaw, side (+1 right) and at, a key for grouping nearby points on one segment. **Shown by:** [bilkent/estates/streets.js](../../examples/bilkent/estates/streets.js).
+
 ## Roads of a map laid evenly over a slope, with both carriageways at one height
 
 `gradeRoads` of `geometry/ground/graded-roads.js` ([Matter and motion](matter.md)). The heights of a net of roads: even along their length, smooth over what the land does in short waves, and the two carriageways of one road side by side at one height. A road goes before all that joins it: the paths that come up to it are graded after it, with its heights as their pins (`gradeWays`).
@@ -520,16 +534,17 @@ for (const flight of flightsAlong([[20, 0, 20], [21, 2, 12], [24, 5, 0]], { widt
 
 ```js
 import { coveredBy, roadSurface } from 'roamwright/geometry/ground/road-surface.js';
-import { besideRoads, movedOffRoads, stopsAtKerbs, wholeBeside } from 'roamwright/geometry/ground/beside-roads.js';
+import { kerbOpenings, besideRoads, movedOffRoads, stopsAtKerbs, wholeBeside } from 'roamwright/geometry/ground/beside-roads.js';
 
 const isOnRoad = coveredBy(roadSurface({ roads: [{ line: [[-30, 0], [30, 0]], width: 6 }] }).kerbs);
 stopsAtKerbs([[0, -10], [0, 10]], isOnRoad).map(({ at }) => at); // [[0, -10], [0, -3.5], [0, 3.5], [0, 10]]
 besideRoads([[0, -10], [0, 0], [0, 10]], isOnRoad).length; // 2: steps down to the road, and steps on from it
 movedOffRoads([[0, 0, 0], [0, 1, 6]], isOnRoad); // the same steps, begun behind the kerb
 wholeBeside([12, 2.8], [0, 1], { isOn: isOnRoad, half: 0.6 }); // a tree's bed, moved on until it clears the kerb
+kerbOpenings({ line:[[0,0],[0,28]], width:4 }, isOnRoad); // pavement cut where a side street meets the road
 ```
 
-**Gives back:** `isLast` where a road begins or ends right beside it. **Shown by:** [bilkent/levels.js](../../examples/bilkent/levels.js), [bilkent/road-looks.js](../../examples/bilkent/road-looks.js).
+**Gives back:** `isLast` where a road begins or ends right beside it. **Shown by:** [bilkent/estates/streets.js](../../examples/bilkent/estates/streets.js), [bilkent/levels.js](../../examples/bilkent/levels.js).
 
 ## Streets with kerbs, gutters and pavements, sett lanes, stepped lanes and a banded square laid along their lines
 

@@ -3838,6 +3838,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 `lampTexels` of `math/light/lamp-texels.js`: [its smallest example](math-light.md#pools-of-light-on-the-ground-under-a-towns-lamps-without-a-light-for-each).
 
+## Positions beside a curved kerb, or parallel parking clear of junctions
+
+`kerbPlaces` of `geometry/ground/kerb-rows.js`: [its smallest example](geometry-ground.md#positions-beside-a-curved-kerb-or-parallel-parking-clear-of-junctions).
+
 ## Posts, people or trees at even or uneven steps along a line
 
 `placesAlong` of `math/plane/along-line.js`: [its smallest example](math-plane.md#posts-people-or-trees-at-even-or-uneven-steps-along-a-line).

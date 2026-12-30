@@ -4,7 +4,7 @@
  * @module
  */
 import { readMapLine } from 'roamwright/geometry/maps/map-features.js';
-import { standWoods } from 'roamwright/geometry/plants/wood-stands.js';
+import { standWoods, terraceTrees } from 'roamwright/geometry/plants/wood-stands.js';
 import { clearGround } from 'roamwright/geometry/towns/clear-ground.js';
 import { insidePolygon } from 'roamwright/math/plane/polygon.js';
 import { ESTATES } from './extent.js';
@@ -219,21 +219,6 @@ const inWells = () =>
     }),
   );
 
-// Trees planted by terraces stand on lines of one height, `step` metres one over the other: each is moved up or down the slope to the nearest of them.
-function onTerrace({ x, z }, step, heightAt) {
-  for (let turn = 0; turn < 3; turn++) {
-    const [along, across] = [heightAt(x + 3, z) - heightAt(x - 3, z), heightAt(x, z + 3) - heightAt(x, z - 3)].map(rise => rise / 6),
-      slope = along * along + across * across;
-    if (slope < 0.0009) return null; // too flat for any
-    const height = heightAt(x, z),
-      up = Math.round(height / step) * step - height;
-    if (Math.abs(up) > 3 * Math.sqrt(slope)) return null;
-    x += (along * up) / slope;
-    z += (across * up) / slope;
-  }
-  return [x, z];
-}
-
 /**
  * @param {object} place
  * @param {(x: number, z: number) => number} place.heightAt The land.
@@ -247,17 +232,6 @@ export function estateTrees({ heightAt, roads }) {
       PARTS.map(({ cover, terraced, ...row }) => row),
       { isOpen: (x, z) => isClear(x, z) && !onLots(x, z, 1.2) && !isByPond(x, z) && !insidePolygon(FORECOURT, x, z), seed: 23 },
     ),
-    near = new Set();
-  const placed = stood.flatMap(tree => {
-    const { terraced } = PARTS[tree.stand];
-    if (!terraced) return [tree];
-    const at = onTerrace(tree, terraced, heightAt);
-    if (!at || !isClear(...at)) return [tree];
-    // two that came to one place are one
-    const key = `${Math.round(at[0] / 3.4)},${Math.round(at[1] / 3.4)}`;
-    if (near.has(key)) return [];
-    near.add(key);
-    return [{ ...tree, x: at[0], z: at[1] }];
-  });
+    placed = terraceTrees(stood, { heightAt, isClear, rise: tree => PARTS[tree.stand].terraced });
   return [...placed, ...inWells()];
 }

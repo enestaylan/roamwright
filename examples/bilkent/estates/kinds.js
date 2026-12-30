@@ -8,16 +8,7 @@ const WHITE = [0xefebe0, 0xe9e5d9],
   STAIR = { balconies: 1, oriels: 1, glazedStair: 1, coolers: 0.45 },
   ROUND = { at: 'columns', every: 2, kinds: 'curved', depth: 1.4, afar: true, things: { washing: 0.08, plants: 0.2, cooler: 0.2 } },
   // a strip of another colour that stands on the ground and ends in a gable over the eaves
-  field = (colours, more) => ({
-    windows: [1],
-    depth: 0.43, // three centimetres past the gutter
-    at: 'every',
-    apart: 2,
-    foot: 'ground',
-    gable: true,
-    walls: [['render', colours]],
-    ...more,
-  }),
+  FIELD = { windows: [1], depth: 0.43, at: 'every', apart: 2, foot: 'ground', gable: true },
   VILLA = { like: 'estateHouse', trim: ['render', WHITE], frames: [0xe9e6dc], shutters: [0xe8e2d2, 0xdfd8c6] };
 
 /** Each kind: the style its houses are built by, how many storeys they have and about how old they are. */
@@ -31,7 +22,7 @@ export const KINDS = {
       walls: [['render', [0x868a6d, 0x81866a]]],
       trim: ['render', [0xe6dfc2]],
       frames: BROWN,
-      bays: field([0xdccfa6, 0xd6c89d]),
+      bays: { ...FIELD, walls: [['render', [0xdccfa6, 0xd6c89d]]] },
     },
   },
   rose: {
@@ -42,7 +33,7 @@ export const KINDS = {
       walls: [['render', [0xcdae9c, 0xc8a896]]],
       trim: ['render', WHITE],
       frames: BROWN,
-      bays: field([0xe9e3d8, 0xb7a498]),
+      bays: { ...FIELD, walls: [['render', [0xe9e3d8, 0xb7a498]]] },
     },
   },
   // the white block over a passage in the middle of the rose one, its stair behind glass
@@ -76,7 +67,7 @@ export const KINDS = {
         trim: ['render', [0xefe7d0]],
         frames: BROWN,
       },
-      ...{ balconies: ROUND, bays: field([0xdab877], { at: 'middle', gable: false }) },
+      ...{ balconies: ROUND, bays: { ...FIELD, walls: [['render', [0xdab877]]], at: 'middle', gable: false } },
     },
   },
   // and those that stand alone in the wood: white, with stripes of ochre up to their gables
@@ -84,7 +75,7 @@ export const KINDS = {
     ...{ storeys: 14, age: 26 },
     style: {
       ...{ like: 'estatePoint', walls: [['render', [0xe9e5da, 0xe4dfd2]]], trim: ['render', WHITE], frames: BROWN, balconies: ROUND },
-      bays: field([0xd9ab66, 0xd4a55f], { at: 'middle' }),
+      bays: { ...FIELD, walls: [['render', [0xd9ab66, 0xd4a55f]]], at: 'middle' },
     },
   },
   // the villas over their walls of rubble: brick red with cream shutters, grey-green with white ones, yellow
