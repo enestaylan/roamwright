@@ -38,6 +38,8 @@ const railing = {
 
 /**
  * @param {object} land The finished roadside, including the drives crossing the footway.
+ * @param {(x: number, z: number) => number} land.heightAt Finished grade in metres.
+ * @param {(x: number, z: number) => string} land.surfaceAt Surface underfoot, for the openings.
  * @returns {ReturnType<typeof roadsideFences>} Both views of the ironwork and its footprint.
  */
 export function officeRailings({ heightAt, surfaceAt }) {
