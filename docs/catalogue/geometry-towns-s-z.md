@@ -942,7 +942,7 @@ panels.length; // 11
 face.index.length / 3; // its triangles
 ```
 
-**Gives back:** The points, as `ScreenRow` wants them. **Shown by:** [times-square/signs.js](../../examples/times-square/signs.js).
+**Gives back:** The points, as `ScreenRow` wants them. **Shown by:** [bilkent/things.js](../../examples/bilkent/things.js), [times-square/signs.js](../../examples/times-square/signs.js).
 
 ## A wall or a walled yard on uneven ground, that nobody walks through
 

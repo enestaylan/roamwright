@@ -16,7 +16,7 @@ import { SLOPE_SHEDS } from './lojmans/slope.js';
 import { PLAY_CLEAR } from './lojmans/playground.js';
 import { quarterPlants } from './lojmans/wood.js';
 import { plantedPlaces } from './planting-places.js';
-import { ROUNDED } from './things.js';
+import { BENCHES, ROUNDED } from './things.js';
 
 /** The seed of all that grows and stands there. */
 export const SEED = 11;
@@ -55,6 +55,7 @@ export function standingOn({ surfaceAt, groundAt }, roads) {
     furnished = furniture({ standing: known, crossings: crossed, isFree: isOpen }),
     clear = [
       ...[...furnished, ...known].map(({ x, z }) => ({ x, z, r: 2 })),
+      ...BENCHES.map(({ x, z }) => ({ x, z, r: 2.3 })), // no bough in the lap of who sits there
       ...crossed.map(({ x, z }) => ({ x, z, r: 7 })),
       ...doorsOfCampus().map(({ x, z, nx, nz }) => ({ x: x + nx * 2.2, z: z + nz * 2.2, r: 3.6 })),
     ],
