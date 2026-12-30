@@ -3,12 +3,18 @@ import { test } from 'node:test';
 import { clothBuilder } from '../geometry/cloth/hung-cloth.js';
 import { ribbedRoof } from '../geometry/cloth/ribbed-roof.js';
 import { CityFaces, SURFACE } from '../geometry/builder/city-surface.js';
+import { blockFlight } from '../geometry/premises/block-flight.js';
 import { buildBlock } from '../geometry/premises/level-faces.js';
 import { thickWall } from '../geometry/premises/thick-wall.js';
 import { netChair } from '../geometry/props/net-chair.js';
 import { acousticCanopy } from '../geometry/towns/acoustic-canopy.js';
 import { bowlFountain } from '../geometry/towns/bowl-fountain.js';
+import { crescentPrint } from '../geometry/towns/flag-prints.js';
 import { archLine, layTruss } from '../geometry/towns/lattice-truss.js';
+import { bowedEdge, paneCurtain } from '../geometry/towns/pane-curtain.js';
+import { STAGE_THINGS } from '../geometry/towns/stage-things.js';
+import { buildFitting } from '../geometry/towns/street-fittings.js';
+import { TICKET_WINDOWS, ticketWindowPlan } from '../geometry/towns/ticket-windows.js';
 import { roofed } from '../geometry/builder/roofed-faces.js';
 import { roundTheatre } from '../geometry/premises/round-theatre.js';
 import { polygonArea } from '../math/plane/polygon.js';
@@ -156,4 +162,80 @@ test('the underside of a block takes a stuff of its own, and all else keeps its 
   assert.equal(down.size, 1);
   assert.deepEqual([...others], [plain[0].paint]);
   assert.ok(!others.has([...down][0]));
+});
+
+test('a truss lays its laces into the builder it is told, and its chords into its own', () => {
+  const line = archLine({ from: [-10, 0, 0], to: [10, 0, 0], rise: 5 }),
+    [whole, chords, laces] = Array.from({ length: 3 }, () => new CityFaces());
+  layTruss(whole, { line });
+  layTruss(chords, { line, laceInto: laces });
+  assert.ok(chords.faces > 0 && laces.faces > 0);
+  assert.equal(chords.faces + laces.faces, whole.faces);
+});
+
+test('a flight of blocks climbs in even steps to the floor over it, whichever way it runs, its rail beside it', () => {
+  for (const turn of [0, 0.7, 2.4]) {
+    const way = [Math.cos(turn), Math.sin(turn)],
+      { blocks, head, rail, heightAt } = blockFlight({ foot: [3, -2], way, steps: 5, tread: 0.3, wide: 1.2, from: 1, to: 2, under: 0 });
+    assert.equal(blocks.length, 4);
+    blocks.forEach(({ points, up }, i) => {
+      assert.ok(Math.abs(polygonArea(points) - 0.36) < 1e-9);
+      assert.ok(up[0] === 0 && Math.abs(up[1] - 1.2 - i * 0.2) < 1e-9);
+      assert.ok(Math.abs(up[1] - heightAt(i * 0.3)) < 1e-9);
+    });
+    assert.ok(Math.abs(Math.hypot(head[0] - 3, head[1] + 2) - 1.2) < 1e-9);
+    const hand = rail({ across: 0.5, high: 0.9 });
+    assert.ok(Math.abs(hand.at(-1)[1] - 2.9) < 1e-9 && Math.abs(hand[0][1] - 1.9) < 1e-9);
+    // on the right of who climbs
+    for (const [x, , z] of hand) assert.ok(Math.abs((x - 3) * -way[1] + (z + 2) * way[0] - 0.5) < 1e-9);
+  }
+});
+
+test('a curtain of panes hangs from its top to a foot that bows up between its nodes', () => {
+  const foot = bowedEdge([[-6, 2, 0], [0, 2, 0], [6, 2, 0]], { bow: 1, step: 1 }), // prettier-ignore
+    { position, uv, index, edge } = paneCurtain({ foot, top: ([x]) => [x, 9, 0], down: 4 });
+  assert.equal(edge.length, 13);
+  assert.ok(Math.abs(Math.max(...foot.map(([, y]) => y)) - 3) < 1e-9 && foot[6][1] === 2);
+  assert.equal(position.length / 3, 13 * 5);
+  assert.equal(index.length, 12 * 4 * 6);
+  assert.ok(Math.max(...index) < position.length / 3);
+  assert.deepEqual([uv[1], uv[9]], [7, 0]); // metres up from the foot
+  assert.ok(Math.abs(uv.at(-2) - 12) < 1e-5);
+});
+
+test('a print of a crescent has its star before its opening, in pieces that bulge everywhere', () => {
+  const sheet = { wide: 3, high: 5 },
+    { shapes } = crescentPrint({ ...sheet, ground: 1, ink: 2 }),
+    [moon, bite, ...star] = shapes;
+  assert.ok(bite.disc[0] > moon.disc[0] && bite.disc[2] < moon.disc[2]);
+  assert.equal(star.length, 5);
+  for (const { points } of star) {
+    const metres = points.map(([x, y]) => [x * sheet.wide, y * sheet.high]),
+      turns = metres.map(([x, y], i) => {
+        const [[ax, ay], [bx, by]] = [metres[(i + 1) % 4], metres[(i + 2) % 4]];
+        return (ax - x) * (by - ay) - (ay - y) * (bx - ax);
+      });
+    assert.ok(
+      turns.every(turn => turn > 0),
+      turns.join(),
+    );
+    assert.ok(points.every(([x]) => x > moon.disc[0] && x < 1));
+  }
+});
+
+test('what stands about a stage and a window for tickets keep to their place and stand on the ground', () => {
+  const plan = ticketWindowPlan({ open: [1, 0.5, 0] });
+  assert.deepEqual(plan.at.map(u => Math.round(u * 100)), [-120, 0, 120]); // prettier-ignore
+  for (const kind of [...Object.keys(STAGE_THINGS), ...Object.keys(TICKET_WINDOWS), 'boxBin']) {
+    const faces = new CityFaces();
+    buildFitting(faces, { kind, x: 4, y: 1, z: 2, ax: 1, az: 0, pick: 0.4, name: 'TICKETS' });
+    const { position } = faces.parts(),
+      reach = [0, 1, 2].map(axis => {
+        const values = position.filter((_, i) => i % 3 === axis);
+        return [Math.min(...values), Math.max(...values)];
+      });
+    assert.ok(faces.faces > 8 && position.every(Number.isFinite), kind);
+    assert.ok(reach[0][0] > 2.6 && reach[0][1] < 5.4 && reach[2][0] > 1.4 && reach[2][1] < 2.6 && reach[1][1] < 3.6, `${kind}: ${reach}`);
+    if (kind !== 'ticketWindow') assert.ok(Math.abs(reach[1][0] - 1) < 0.03, `${kind}: ${reach[1][0]}`);
+  }
 });

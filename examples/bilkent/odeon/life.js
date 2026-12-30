@@ -53,8 +53,8 @@ const waysWithin = aisle =>
     way(arc(aisle, -1.3, 1.3, 30)),
     ...SIDES.map(side => way([[SUNK.foot + 0.4, side * (HOUSE.tower.aside + 1.3)], [SUNK.foot - 0.4, side * 13.55], [2.6, side * 13.55], at(side * 1.62, 13), at(side * 1.42, ROUND)])), // prettier-ignore
     ...STAIRS.filter(stair => typeof stair === 'number').map(angle => way([at(angle, ROUND), at(angle, aisle), at(angle, TOP)], 1.2)),
-    // onto the stage and about it
-    ...SIDES.map(side => way([at(side * STAGE_STEPS.angle, ROUND), at(side * STAGE_STEPS.angle, 9.6), [-3, side * 2.4], [0.6, side * 1.2]], 1.2)), // prettier-ignore
+    // onto the stage and round the orchestra's chairs to the doors of who plays
+    ...SIDES.map(side => way([at(side * STAGE_STEPS.angle, ROUND), at(side * STAGE_STEPS.angle, 9.7), [-1.2, side * 9.3], [2.2, side * 8.1], [3.9, side * 7.75]], 1.2)), // prettier-ignore
   ]);
 
 // Ones, twos and threes on chairs side by side, most of them low down and near a stair, by which they come along their row.
@@ -112,6 +112,7 @@ function courtStays() {
     [26, 33],
     [40, -27],
     [57, 12],
+    [23.8, 11.3], // before the window that is open
   ].map(([x, z], i) => {
     const [px, pz] = put([x, z]);
     return ringOf({ x: px, z: pz, count: 2 + (i % 3 === 1), wide: 0.55, turn: i * 1.7, rest: 'talk', minutes: [2, 8] });
@@ -183,24 +184,22 @@ export function odeonPeople(landAt) {
       doors: SIDES.map(side => ({ ...end((FOYER.ways[0] + FOYER.ways[1]) / 2, side * HOUSE.tower.aside), yaw: side > 0 ? 0 : Math.PI })),
       stays: [
         ...seated(theatre, 26),
-        ...[
-          [-3.5, 3],
-          [1, -3.4],
-        ].map(([x, z], i) => {
-          // prettier-ignore
-          const place = end(x, z);
-          return ringOf({ ...place, y: AT.y + LEVELS.stage, count: 3 - i, wide: 0.6, turn: i * 2, rest: 'talk', minutes: [3, 9], busy: 4 });
-        }),
+        ringOf({ ...end(3, 3.4), y: AT.y + LEVELS.stage, count: 2, wide: 0.55, turn: 0.6, rest: 'talk', minutes: [3, 9], busy: 4 }),
       ],
     },
   ];
 }
 
 const WORKING = [[7.4, 0], [7.5, 1], [16.9, 1], [17, 0]], // prettier-ignore
+  SETTING_UP = [[8.9, 0], [9, 1], [17.9, 1], [18, 0]], // prettier-ignore
+  setsUp = spots => ({ y: AT.y + LEVELS.stage + 0.004, at: { carry: 3, point: 1, phone: 1, '': 1 }, minutes: [0.3, 1], hours: SETTING_UP, look: 'technician', spots: spots.map(([x, z, ...rest]) => [...put([x, z]), ...rest]) }), // prettier-ignore
   swept = (y, spots) => ({ y: AT.y + y, at: { sweep: 1 }, minutes: [0.3, 0.9], hours: WORKING, look: 'sweeper', spots: spots.map(([x, z, yaw]) => [...put([x, z]), yaw]) }); // prettier-ignore
 
-/** Who sweeps there, for `createPosts`: one on the stage, one before the doors. */
+/** Who works there, for `createPosts`: one sweeps the stage, one before the doors, and three in black set the stage up. */
 export const ODEON_POSTS = [
   swept(LEVELS.stage + 0.004, [[-9.6, -2, 1.2], [-9.7, 0.4, 1.6], [-9.5, 2.6, 1.9], [-9.4, 1.2, 4.4]]), // prettier-ignore
+  setsUp([[2.6, 9.3, 1.5, 'pick'], [1.2, 9.2, -2.2], [2.2, 7.4, 1.2, 'point'], [-0.4, 9.7, 0.4]]), // prettier-ignore
+  setsUp([[2.7, -9.2, 1.7, 'write'], [1.1, -8.4, -2.6], [-1.6, -9.3, -0.6]]), // prettier-ignore
+  setsUp([[-6.9, 6.9, 0.8, 'point'], [-8.1, 5.9, 0.5], [-8.9, 3.3, 0.1, 'phone']]), // prettier-ignore
   swept(LEVELS.plaza, [[33, -3, 1], [34.4, -5.2, 0.4], [33.6, -7.6, 2.2], [35.4, -6, 3.6]]), // prettier-ignore
 ];

@@ -13,6 +13,7 @@ import { STREET_THINGS } from './lojmans/street-things.js';
 import { BY_ROADS, BY_WALKS, LOT_LAMP, MASTS_AT_KERB, SHELTER } from './data/furniture.js';
 import { ROUND_ROADS, roadSheet } from './outskirts.js';
 import { classOf, isOfStaff } from './road-looks.js';
+import { DRIVE_LAMPS } from './odeon/dressing.js';
 import { LOT_LAMPS } from './roads.js';
 import { OTHER_STOPS, campusSigns } from './signs.js';
 import { STAFF_LAMPS } from './staff-quarter.js';
@@ -47,7 +48,7 @@ export function furniture({ standing, crossings, isFree }) {
       return spot && isFree(spot.x, spot.z) ? [{ kind: 'stop', pick: 0.5, ...SHELTER, ...spot }] : [];
     }),
     known = campusSigns({ isFree, isOnRoad, crossings }),
-    placed = [...lots, ...stops, ...known, ...STREET_THINGS],
+    placed = [...lots, ...stops, ...known, ...STREET_THINGS, ...DRIVE_LAMPS],
     // The adjoining road can put a mast in the same island. Its staked trees stand before any more furniture.
     occupied = [...standing, ...placed, ...SAPLINGS],
     clear = [...crossings.map(({ x, z }) => ({ x, z, r: 6 })), ...stops.map(({ x, z }) => ({ x, z, r: 5 }))],

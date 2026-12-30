@@ -259,6 +259,24 @@ layFlushLamps(faces, { places: [[1.5, 3], [4.5, 3]], y: 2.6 });
 
 **Gives back:** The height its letters have. **Shown by:** [bilkent/lojmans/school.js](../../examples/bilkent/lojmans/school.js).
 
+## A narrow stair between two walls, steps up to a stage, a flight of stone steps with a hand rail
+
+`blockFlight` of `geometry/premises/block-flight.js` ([Parts](part.md)). A straight flight of steps as solid blocks, and the line of a rail beside it: a narrow stair between two walls, steps up to a stage, a way up beside a tower. Any way it runs; what it stands on, what it is of and who may walk on it are the caller's. Worker-safe.
+
+```js
+import { CityFaces } from 'roamwright/geometry/builder/city-surface.js';
+import { layTube } from 'roamwright/geometry/builder/city-tube.js';
+import { blockFlight } from 'roamwright/geometry/premises/block-flight.js';
+import { buildBlock } from 'roamwright/geometry/premises/level-faces.js';
+
+const faces = new CityFaces(),
+  stair = blockFlight({ foot: [0, 0], way: [1, 0], steps: 12, tread: 0.3, wide: 1.4, from: 0, to: 2 });
+for (const { points, up } of stair.blocks) buildBlock(faces, points, up);
+layTube(faces, stair.rail({ across: 0.6 }), 0.022);
+```
+
+**Gives back:** Its steps from the lowest, each an outline counter-clockwise from above with its foot and top; `head`, where the last riser stands; `at`, a place `[x, z]` so far on from the foot and across; `heightAt`, the line through the edges of its steps; `rail`, the points of a hand rail that runs on level `before` and `after` it. **Shown by:** [bilkent/odeon/mason.js](../../examples/bilkent/odeon/mason.js).
+
 ## A porch on piers over a door, or a terrace that stands free of the ground
 
 `layPorch` of `geometry/premises/level-decks.js` ([Parts](part.md)). Level slabs in the open beside a house: a porch, which is a roof on piers one walks under, and a deck, which is a way one walks over with a rail or a parapet round it. Worker-safe.

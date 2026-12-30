@@ -4,8 +4,10 @@
  */
 import { CityFaces, OPEN_SKY, SURFACE, wallFrame } from 'roamwright/geometry/builder/city-surface.js';
 import { C } from 'roamwright/geometry/builder/primitives.js';
+import { blockFlight } from 'roamwright/geometry/premises/block-flight.js';
 import { WORN, buildBlock } from 'roamwright/geometry/premises/level-faces.js';
 import { thickWall } from 'roamwright/geometry/premises/thick-wall.js';
+import { buildFitting } from 'roamwright/geometry/towns/street-fittings.js';
 import { polygonArea } from 'roamwright/math/plane/polygon.js';
 import { STONE } from './figures.js';
 
@@ -47,6 +49,21 @@ export function createMason({ isBare = false } = {}) {
     wall(o, stuff = STONE) {
       use(stuff);
       solids.push(...thickWall(faces, o));
+    },
+    // a straight flight up, and what tells where its rail goes
+    flight(o, more) {
+      const stair = blockFlight(o);
+      for (const { points, up } of stair.blocks) block(points, up, { worn: 0.015, ...more });
+      return stair;
+    },
+    // a thing of the engine's that stands about, which looks to `yaw` (0: south); `room`, how broad and deep it bars the way, and `high`
+    stand({ x, y, z, yaw = 0, room = null, high = 1, ...thing }) {
+      const [ax, az] = [Math.cos(yaw), -Math.sin(yaw)];
+      if (!isBare) buildFitting(faces, { x, y, z, ax, az, pick: (Math.abs(x * 0.37 + z * 0.61) % 1), view: OPEN_SKY, ...thing }); // prettier-ignore
+      if (!room) return;
+      const [wide, deep] = room.map(value => value / 2),
+        at = (u, out) => [x + ax * u - az * out, z + az * u + ax * out];
+      solids.push({ points: turned([at(-wide, -deep), at(wide, -deep), at(wide, deep), at(-wide, deep)]), y0: y, y1: y + high });
     },
     // a fluted column in drums, with the ring of its joints
     column(x, z, radius, [low, high], stuff = STONE) {

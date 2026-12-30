@@ -49,6 +49,12 @@ export const STAFF_LOOKS = Object.freeze([
     wears: [shoes('sneaker', INK), wear('trousers', INK), wear('buttoned shirt', WHITE)],
     has: [['skullcap', 0x7d2320]],
   }),
+  // who sets up a stage, hangs its lamps and runs its cables, all in black
+  member('technician', {
+    ...{ age: 0.3, beard: 'short', w: 1.03 },
+    wears: [shoes('boot', INK), wear('trousers', INK), wear('crew tee', INK)],
+    has: [['cap', INK]],
+  }),
   // two of a club or a fair behind their table, in its shirts
   member('steward', {
     ...{ fem: true, waist: 0.011, h: 0.94, age: 0.06, hairStyle: 'long straight' },

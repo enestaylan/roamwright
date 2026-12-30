@@ -174,14 +174,22 @@ export function buildTowers(mason) {
 }
 
 // From the foyer's side door up to the floor of the round, between the tower and the way in from the loggia, with a wall and a rail along the drop.
-function buildSunkSteps({ box, faces, use }, mirror) {
+function buildSunkSteps({ box, faces, use, flight }, mirror) {
   const { z1, foot, steps, tread } = SUNK,
     { aside } = HOUSE.tower,
-    rise = -LEVELS.foyer / steps,
     head = foot - (steps - 1) * tread,
     worn = { stuff: { ...STONE, wear: 0.55 } };
   box(foot, HOUSE.screen.x, aside * mirror, z1 * mirror, BASE, LEVELS.foyer, worn);
-  for (let i = 0; i < steps - 1; i++) box(foot - (i + 1) * tread, foot - i * tread, aside * mirror, z1 * mirror, BASE, LEVELS.foyer + (i + 1) * rise, { worn: 0.015 }); // prettier-ignore
+  flight({
+    foot: [foot, ((aside + z1) / 2) * mirror],
+    way: [-1, 0],
+    steps,
+    tread,
+    wide: z1 - aside,
+    from: LEVELS.foyer,
+    to: 0,
+    under: BASE,
+  });
   box(head, HOUSE.screen.x, z1 * mirror, (z1 + 0.2) * mirror, BASE, 0.12);
   box(head, HOUSE.tower.x0, (aside - 0.2) * mirror, aside * mirror, BASE, 0.12);
   use();

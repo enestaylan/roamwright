@@ -5,6 +5,7 @@
  */
 import { clothBuilder } from 'roamwright/geometry/cloth/hung-cloth.js';
 import { ribbedRoof } from 'roamwright/geometry/cloth/ribbed-roof.js';
+import { bowedEdge, paneCurtain } from 'roamwright/geometry/towns/pane-curtain.js';
 import { layTruss } from 'roamwright/geometry/towns/lattice-truss.js';
 import { layTube } from 'roamwright/geometry/builder/city-tube.js';
 import { ARCH, RIBS, STONE, LEVELS, archAt } from './figures.js';
@@ -131,49 +132,21 @@ export function buildCloth() {
   return { skin, sheets };
 }
 
-const PANE_CELL = 1.5, // metres of its mesh
-  NODES = [-FLAP + 1, -27, -9.4, 9.4, 27, FLAP - 1];
+const NODES = [-FLAP + 1, -27, -9.4, 9.4, 27, FLAP - 1]; // held by a node every eighteen metres, the net hangs up in a bow between them
 
-/** @returns {{ position: Float32Array, normal: Float32Array, uv: Float32Array, index: Uint32Array, edge: number[][] }} The net from the arch down to its free edge, `uv` in metres. */
+/** @returns {ReturnType<typeof paneCurtain>} The net from the arch down to its free edge. */
 export function glassNet() {
-  const wide = NODES.at(-1) * 2,
-    columns = Math.ceil(wide / PANE_CELL),
-    down = 8,
-    position = [],
-    uv = [],
-    index = [];
-  // held by a node every eighteen metres, it hangs up in a bow between them
-  const lower = z => {
-      let i = 1;
-      while (i + 1 < NODES.length && z > NODES[i]) i++;
-      const share = (z - NODES[i - 1]) / (NODES[i] - NODES[i - 1]),
-        near = 1 - Math.abs(z) / NODES.at(-1);
-      return [mix(9.6, 17.6, Math.min(1, near * 1.6)), 15.4 + 1.9 * 4 * share * (1 - share), z];
+  const half = NODES.at(-1),
+    forth = z => mix(9.6, 17.6, Math.min(1, (1 - Math.abs(z) / half) * 1.6)),
+    foot = bowedEdge(NODES.map(z => [0, 15.4, z])).map(([, y, z]) => [forth(z), y, z]);
+  return paneCurtain({
+    foot,
+    belly: [0.9, -1.1, 0],
+    top: ([, , z]) => {
+      const [x, y] = archAt(z);
+      return [x + 1.4, y - 1.2, z];
     },
-    edge = [];
-  for (let i = 0; i <= columns; i++) {
-    const z = -wide / 2 + (wide * i) / columns,
-      [ax, ay] = archAt(z),
-      top = [ax + 1.4, ay - 1.2, z],
-      foot = lower(z),
-      long = Math.hypot(foot[0] - top[0], foot[1] - top[1]);
-    edge.push(foot);
-    for (let k = 0; k <= down; k++) {
-      const share = k / down;
-      position.push(
-        mix(top[0], foot[0], share) + Math.sin(Math.PI * share) * 0.9,
-        mix(top[1], foot[1], share) - Math.sin(Math.PI * share) * 1.1,
-        z,
-      );
-      uv.push(z + wide, long * (1 - share));
-    }
-  }
-  for (let i = 0; i < columns; i++)
-    for (let k = 0; k < down; k++) {
-      const a = i * (down + 1) + k;
-      index.push(a, a + 1, a + down + 1, a + 1, a + down + 2, a + down + 1);
-    }
-  return { position: new Float32Array(position), uv: new Float32Array(uv), index: new Uint32Array(index), edge };
+  });
 }
 
 /**

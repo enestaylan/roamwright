@@ -4,6 +4,7 @@
  */
 import { netChair } from 'roamwright/geometry/props/net-chair.js';
 import { roofed } from 'roamwright/geometry/builder/roofed-faces.js';
+import { dressOdeon, dressStage } from './dressing.js';
 import { AT, rows } from './figures.js';
 import { buildEnds } from './ends.js';
 import { buildForecourt } from './forecourt.js';
@@ -26,6 +27,7 @@ export function odeonBody() {
     theatre.build(mason.faces);
     buildStage(mason);
     buildBooths(mason, theatre);
+    dressStage(mason);
   });
   mason.solids.push(...theatre.solids);
   buildTowers(mason);
@@ -33,6 +35,7 @@ export function odeonBody() {
   buildWings(mason);
   buildEnds(mason);
   const basins = buildForecourt(mason);
+  dressOdeon(mason);
   buildSteel(mason);
   buildStays(mason);
   return {

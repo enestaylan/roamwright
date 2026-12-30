@@ -240,3 +240,7 @@ export { lookingAt } from './lane-fittings.js';
 export { PLAY_FRAME, TOY_HOUSE, buildPlayFrame, buildToyHouse } from './play-frame.js';
 export { NET_WEAVE, PLAY_COURT, buildPlayCourt, playCourt } from './play-court.js';
 export { KEPT_CLEAR, standWoodsAmong } from './wood-among-houses.js';
+export { STAGE_THINGS } from './stage-things.js';
+export { TICKET_WINDOW, TICKET_WINDOWS, ticketWindowPlan } from './ticket-windows.js';
+export { bowedEdge, paneCurtain } from './pane-curtain.js';
+export { crescentPrint, sealPrint, starShapes } from './flag-prints.js';

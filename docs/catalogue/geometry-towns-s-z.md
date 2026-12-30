@@ -150,6 +150,25 @@ field.buildRidges(into, { Y: groundAt }, mulberry32(61));
 
 **Gives back:** The rows, draped patches and static field works (see the methods below).
 
+## A flight case, a stage monitor, a music stand, things for a concert, a stage that is being set up
+
+`STAGE_THINGS` of `geometry/towns/stage-things.js` ([Parts](part.md)). What stands about a stage while it is made ready and when it is played on: cases on castors with metal edges, monitors that lie before a singer, a stand for the notes. Kinds of `buildFitting`, beside its `speaker` and `coil`. Worker-safe.
+
+```js
+import { CityFaces } from 'roamwright/geometry/builder/city-surface.js';
+import { STAGE_THINGS } from 'roamwright/geometry/towns/stage-things.js';
+import { buildFitting } from 'roamwright/geometry/towns/street-fittings.js';
+
+const faces = new CityFaces(),
+  at = { y: 1, z: 0, ax: 1, az: 0, pick: 0.4 };
+buildFitting(faces, { ...at, kind: 'flightCase', x: 0, size: [1.2, 0.6, 0.8] });
+buildFitting(faces, { ...at, kind: 'stageMonitor', x: 2 });
+buildFitting(faces, { ...at, kind: 'musicStand', x: 3, up: 0.95 });
+console.log(Object.keys(STAGE_THINGS)); // all there are
+```
+
+**In `STAGE_THINGS`:** `flightCase`, `stageMonitor`, `musicStand`.
+
 ## A flight of stone steps up a slope or to a podium
 
 `stoneStairFlight` of `geometry/towns/stone-stairs.js` ([Parts](part.md)). Outdoor stone stair flights: builds straight flights of grounded masonry treads (each solid down to `footY` so sloping ground never shows daylight beneath them), optional flanking cheek walls and collider callbacks, and returns the flight metrics needed to bind a walkable ramp deck. Works in standard builder `(x, z)` coordinates (for a town's `(u, v)` frame pass `[u, -v]`). Worker-safe.
@@ -772,13 +791,13 @@ buildFitting(faces, { kind: 'globe', globes: 2, up: 4, x: 0, y: 0, z: 0, ax: 1, 
 buildFitting(faces, { kind: 'pillar', posters: 12, colour: 0x8e3b2e, x: 4, y: 0, z: 0, ax: 1, az: 0, pick: 0.7 });
 ```
 
-**Shown by:** [bilkent/planting.js](../../examples/bilkent/planting.js), [bilkent/staff-quarter.js](../../examples/bilkent/staff-quarter.js).
+**Shown by:** [bilkent/odeon/mason.js](../../examples/bilkent/odeon/mason.js), [bilkent/planting.js](../../examples/bilkent/planting.js).
 
 **Made of:**
 
 - `geometry/towns/doorstep-things.js`: The small things that stand before the houses of a lived-in street: plants in pots and old oil tins, bowls put out for the cats, demijohns of water, tied bags, a board with the day's dishes, a rack of cards, a container on wheels, a scooter, cones, a stool with a glass of tea.
 - `geometry/towns/quay-things.js`: What lies about on a quay where boats are worked: stacks of crates, some with fish on ice, heaps of net with their floats, coils of rope, drums and the rings boats are made fast to.
-- `geometry/towns/square-fittings.js`: What stands in a square, a park and on a campus: globe lamps with one globe or two, bowls that light the trees over them, bins on a post, floodlights on the ground and on masts, bare flagpoles, a pillar pasted with posters, a glazed notice board, a stone box of clipped balls, the boom before a car park.
+- `geometry/towns/square-fittings.js`: What stands in a square, a park and on a campus: globe lamps with one globe or two, bowls that light the trees over them, bins on a post or between two, floodlights on the ground and on masts, bare flagpoles, a pillar pasted with posters, a glazed notice board, a stone box of clipped balls, the boom before a car park.
 
 ## A street or a lane of an old town that climbs in long low steps with worn stones at their edges
 
@@ -843,6 +862,23 @@ gableRoof(into, { at: top.at, fits: top, rise: 3, lights: false });
 doorSteps(into, { at: front.at, wide: 12, count: 5, deep: 5 });
 pillar(into, { at: front.at, ahead: 2, up: 0.95, row: 4, gap: 3.4, high: 8 }); // four in a row
 ```
+
+## A ticket window, a box office, a counter in a wall, a hatch one is served at
+
+`ticketWindowPlan` of `geometry/towns/ticket-windows.js` ([Parts](part.md)). Windows in a wall at which one is served from within: tickets before a theatre, a stadium, a station or a museum, change at a kiosk. Each has a frame, a stone shelf with a hollow to pass money under the glass, a round of holes to speak through, a shutter that is up, half down or shut, and a board over them all with a name. A kind of `buildFitting`; its back is at the frame's origin, so that it stands on a wall and needs no opening in it. Worker-safe.
+
+```js
+import { CityFaces } from 'roamwright/geometry/builder/city-surface.js';
+import { buildFitting } from 'roamwright/geometry/towns/street-fittings.js';
+import { ticketWindowPlan } from 'roamwright/geometry/towns/ticket-windows.js';
+
+const faces = new CityFaces(),
+  open = [1, 0.4, 0];
+buildFitting(faces, { kind: 'ticketWindow', x: 0, y: 0, z: 0, ax: 1, az: 0, pick: 0.4, name: 'TICKETS', open });
+const [first] = ticketWindowPlan({ open }).at; // so far along the wall whoever buys at the open one stands
+```
+
+**Gives back:** How broad a row is with its frames, and where along the wall the middle of each window lies: there whoever buys stands, and whoever queues behind.
 
 ## A town by night: lanterns along its streets, braziers in its squares, smoke from its hearths
 
