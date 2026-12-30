@@ -45,6 +45,8 @@ export function wallRound(faces, { across: [u0, u1], up: [v0, v1], holes = [], o
         );
       for (let k = 0; k + 1 < vs.length; k++) for (let i = 0; i + 1 < us.length; i++) faces.panel(us[i], vs[k], us[i + 1], vs[k + 1], out);
     },
+    // Where lights are close the dry edge halfway between them serves both, without a third strip of wall.
+    join = (a, b) => (a && b && !a.stain && !b.stain && b.u0 - a.u1 <= 1.8 ? (a.u1 + b.u0) / 2 : null),
     // Use the wall's own corners. A second skin catches light differently, even where its colour matches.
     runoff = (left, low, right, high, hole) => {
       const width = right - left;
@@ -53,9 +55,10 @@ export function wallRound(faces, { across: [u0, u1], up: [v0, v1], holes = [], o
         tilt = Math.sin(hole.u0 * 12.9 + high * 78.2 + faces.seed),
         dark = Math.min(1, drip * (0.72 + 0.18 * tilt) + extra * (0.8 + 0.2 * Math.abs(tilt))),
         // One stream off centre, or two near the ends of a badly stained sill.
-        first = extra ? 0.13 : 0.5 + tilt * 0.25,
+        centreOfSill = (hole.u0 + hole.u1) / 2 + tilt * (hole.u1 - hole.u0) * 0.25,
+        first = extra ? 0.13 : Math.max(0.1, Math.min(0.9, (centreOfSill - left) / width)),
         last = extra ? 0.87 : first,
-        foot = Math.min(high, Math.max(low, floor, high - 0.45 - dark)),
+        foot = Math.min(high, Math.max(low, floor, high - (extra ? 0.45 + dark : 1.45))),
         seen = faces.seen;
       field(left, low, right, foot);
       if (high - foot < HAIR) return;
@@ -80,8 +83,9 @@ export function wallRound(faces, { across: [u0, u1], up: [v0, v1], holes = [], o
         ? within.filter(hole => Math.abs(hole.v0 - high) < HAIR && hole.u0 < right && hole.u1 > left).sort((a, b) => a.u0 - b.u0)
         : [];
       let from = left;
-      for (const hole of over) {
-        const [begins, ends] = [Math.max(from, hole.u0 - BESIDE), Math.min(right, hole.u1 + BESIDE)];
+      for (const [i, hole] of over.entries()) {
+        const begins = Math.max(from, join(over[i - 1], hole) ?? hole.u0 - BESIDE),
+          ends = Math.min(right, join(hole, over[i + 1]) ?? hole.u1 + BESIDE);
         field(from, low, begins, high);
         runoff(begins, low, ends, high, hole);
         from = Math.max(from, ends);
