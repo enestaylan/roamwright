@@ -1,7 +1,6 @@
 /**
  * A guide who shows a place to a small group: they stand in a bow before the guide and listen, look up at what is shown, take a picture of it, and go on behind the guide, in ones and twos, to the
  * next stop. Each has a pace and a place of their own; whoever goes first goes through to the far side of the bow. One of the movers of a world's people, as `createPlacePeople` is.
- *
  * Check the whole group at each stop with `beforeGuide({ ...stop, count })` from place-spots.js. The `blocks` keep the route clear on foot. For a place nobody may stand in,
  * use `isFree` too, or move the stop so all the listeners have room.
  *
