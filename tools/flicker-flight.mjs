@@ -20,6 +20,7 @@ import { resolve } from 'node:path';
 import { createInterface } from 'node:readline';
 import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
+import fewCores from './few-cores.cjs';
 
 const words = process.argv.slice(2),
   flags = Object.fromEntries(words.filter(word => word.startsWith('--')).map(word => word.slice(2).split(/=(.*)/s))),
@@ -379,6 +380,7 @@ try {
     executablePath: process.env.CHROMIUM_EXECUTABLE || undefined,
     args: ['--mute-audio', '--enable-webgl', '--use-angle=metal', '--enable-gpu', '--ignore-gpu-blocklist'],
   });
+  fewCores.withFewCores(browser);
   const page = await browser.newPage({ viewport: { width, height } });
   page.setDefaultTimeout(LOAD);
   page.on('pageerror', error => console.log(`error: ${error.message}`));

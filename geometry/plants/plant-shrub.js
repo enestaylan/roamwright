@@ -15,7 +15,7 @@
  */
 import { mulberry32 } from '../../math/numbers/random.js';
 import { TAU, clamp, lerp } from '../../math/numbers/scalar.js';
-import { mixed, moved, unit } from '../../math/numbers/vectors.js';
+import { cross, mixed, moved, unit } from '../../math/numbers/vectors.js';
 import { growCords } from './shrub-cords.js';
 import {
   DARK_MASS_PART,
@@ -270,18 +270,20 @@ export function shrubGeometry(spec, { seed = 5, distant = false, far = distant }
         face(at(j, k + 1), at(j + 1, k), at(j + 1, k + 1));
       }
   }
-  // A spray `size` metres in radius about `at`, facing about `outward`: one flat patch, on which the shader draws its leaves.
-  function spray(at, outward, size, light, flower = null) {
+  // A spray `size` metres in radius about `at`, facing about `outward`: one flat patch, on which the shader draws its leaves. A plume is
+  // drawn out along its way and lies over those below it, as the boughs of what spreads do.
+  function spray(at, outward, size, light, flower = null, plume = null) {
     const radius = clamp(Math.round(size / leafLong), 2, SPRAY_APART / 2 - 2),
       half = radius * leafLong,
-      face = unit(outward.map(v => v + (rng() - 0.5) * (far ? 0.4 : 1.1) * (1 - 0.8 * spec.shorn))),
+      face = unit(outward.map((v, i) => v + (plume && i === 1 ? 0.7 : 0) + (rng() - 0.5) * (far ? 0.4 : 1.1) * (1 - 0.8 * spec.shorn))),
       turn = rng() * TAU,
-      across = unit([face[2] * Math.cos(turn) + face[1] * Math.sin(turn), -face[0] * Math.sin(turn), -face[0] * Math.cos(turn) + 1e-3]),
-      over = [
-        face[1] * across[2] - face[2] * across[1],
-        face[2] * across[0] - face[0] * across[2],
-        face[0] * across[1] - face[1] * across[0],
-      ],
+      across = unit(
+        plume
+          ? cross(plume.way, face)
+          : [face[2] * Math.cos(turn) + face[1] * Math.sin(turn), -face[0] * Math.sin(turn), -face[0] * Math.cos(turn) + 1e-3],
+      ),
+      over = cross(face, across),
+      long = plume?.long ?? 1,
       // its leaves fill the round within the patch: that round rests on the ground at the lowest
       middle = [at[0], Math.max(at[1], Math.hypot(across[1], over[1]) * half * 0.9), at[2]],
       number = (sprays++ % 97) + 1,
@@ -293,7 +295,7 @@ export function shrubGeometry(spec, { seed = 5, distant = false, far = distant }
         [1, 1],
         [-1, 1],
       ].map(([x, y]) => {
-        const p = middle.map((v, i) => v + (across[i] * x + over[i] * y) * half);
+        const p = middle.map((v, i) => v + (across[i] * x + over[i] * y * long) * half);
         return shape.vertex(p, unit([outward[0] + across[0] * x * 0.3, outward[1] + 0.25, outward[2] + across[2] * x * 0.3]), colour, {
           tint: flower ? 0 : spec.tint,
           part: MASS_PART,

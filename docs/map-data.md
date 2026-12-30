@@ -181,6 +181,10 @@ view.update(camera.position); // each frame
 
 `things` are what stands in its streets, each a kind of `street-fittings.js` at a place of yours, on the ground there; `lanterns` hang on its walls, one every so many metres; `createStreetTrees` draws its `fittings.trees`, and `lightStreets` lets its lamps and windows shine on the streets by night. `trade` gives the shops their words, in any language, and the old painted signs on bare walls take them too. [`examples/istanbul-today/`](https://github.com/enestaylan/roamwright/tree/main/examples/istanbul-today) is a whole quarter made this way.
 
+For a junction with separate carriageways, pass `createSignals` a plan of `nodes` with `x`, `z` and `phases`. Each phase gives the `ends` that move together as pairs of street number and end (0 or 1), and `green` in seconds. Use the same clock for drivers, walkers and [the signal lamps](../rendering/light/signal-lamps.js). Fit the same posts with `buildFitting`. A signal takes `coat` for the pole, `housing` for the heads, `up` for the post height and `button` for the colour of a push button. Use `figures: true` for pedestrian symbols and `only: 'walk'` or `only: 'drive'` for a post with just that head.
+
+At the nose of an island, `kind: 'islandSign'` points right above hazard stripes. Use `fork: true` where drivers may also continue straight. A `lightMast` carries a ring of `heads` floodlights at height `up` with `reach` from the pole to each lamp, both in metres.
+
 ## Bigger places, and time
 
 Give `openMapPlace` a pool and workers do the long work: each lays the place out once, and then they bake the ground by rows and answer for one tile of houses or trees at a time, the nearest first. The worker is one line:

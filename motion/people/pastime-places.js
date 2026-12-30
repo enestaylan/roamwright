@@ -18,6 +18,8 @@ export const HELD = {
   strings: [[-0.62, 0.78, 0], [0, 0.1, 0.99]], // over the front of what is held before the belly, the fingers down across it
   upper: [[0.24, 0.86, -0.45], [0.89, -0.05, 0.38]], // about the upper end of a shaft that goes down to the other side,
   lower: [[-0.24, 0.86, -0.45], [0.9, 0.35, 0.19]], // and lower on it
+  over: [[-1, 0, 0], [0, 0.95, 0.3]], // about a bar that lies across before one
+  hangs: [[0, 0.05, 1], [1, 0, 0]], // straight down, with what is carried by its handle
   pen: [[-0.72, 0.5, 0.48], [0.62, 0.76, 0.1]],
 }; // prettier-ignore
 
@@ -252,3 +254,55 @@ HANDS.board = {
 };
 HANDS.read.lap.lean = HANDS.eat.lap.lean = 0.06;
 HANDS.eat.table = { ...HANDS.eat.lap, lean: 0.14 };
+// Before a shelf, behind a till, and on the way from one to the other: hands on a trolley's bar, or a basket or a bag in one of them.
+const heldLow = kind => ({
+  lean: { left: null, right: { trunk: [0.25, 0.87, 0.05], held: 'hangs', grasp: 'shaft' }, thing: { kind, hand: 'shaft' } },
+});
+HANDS.choose = {
+  lean: {
+    ...{ left: null, right: { trunk: [0.05, 1.2, 0.31], held: 'facing', grasp: 'cup' } },
+    ...{
+      reach: { trunk: [0.13, 1.36, 0.52], held: 'facing', grasp: 'cup' },
+      looks: [0.03, 1.22, 0.34],
+      thing: { kind: 'tin', hand: 'cup' },
+    },
+  },
+};
+// from one thing before one to another: along the coats of a rail, over the keys of a machine
+HANDS.pick = {
+  lean: {
+    ...{ left: null, right: { trunk: [0.2, 1.16, 0.48], held: 'flat' } },
+    ...{ reach: { trunk: [-0.04, 1.22, 0.52], held: 'flat' }, looks: [0.05, 1.12, 0.6], lean: 0.04 },
+  },
+};
+// out of the carton at one's belt onto the shelf
+HANDS.fill = {
+  lean: {
+    left: { trunk: [0.16, 1.02, 0.36], held: 'flat' },
+    right: { trunk: [0.1, 1.04, 0.36], held: 'facing', grasp: 'cup' },
+    ...{
+      reach: { trunk: [0.1, 1.38, 0.53], held: 'facing', grasp: 'cup' },
+      lean: 0.08,
+      looks: [0, 1.15, 0.5],
+      thing: { kind: 'tin', hand: 'cup' },
+    },
+  },
+};
+HANDS.scan = {
+  lean: {
+    left: { trunk: [0.24, 1.02, 0.34], held: 'flat' },
+    right: { trunk: [0.24, 1.08, 0.42], held: 'facing', grasp: 'cup' },
+    ...{
+      reach: { trunk: [-0.06, 1.06, 0.44], held: 'facing', grasp: 'cup' },
+      lean: 0.12,
+      looks: [0, 0.95, 0.5],
+      thing: { kind: 'tin', hand: 'cup' },
+    },
+  },
+};
+/** How far before whoever pushes a trolley its bar is, and how high, metres, for one of a person's size. */
+export const PUSHED = Object.freeze({ ahead: 0.4, high: 1.02 });
+const onBar = { trunk: [0.19, PUSHED.high, PUSHED.ahead], held: 'over', grasp: 'shaft' };
+HANDS.push = { lean: { left: onBar, right: onBar, lean: 0.07, thing: { kind: 'trolley', place: [0, 0, PUSHED.ahead] } } };
+HANDS.basket = heldLow('basket');
+HANDS.carry = heldLow('carrier');

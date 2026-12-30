@@ -73,26 +73,20 @@ test('cars stand in their bays along them, and bar the way', () => {
   );
 });
 
-test('no car park stands empty, however few would come, and none is full', () => {
-  const bays = [0, 1].flatMap(which => carPark({ points: lot(12, 17) }).bays.map(bay => ({ ...bay, lot: which })));
-  assert.equal(carsInBays(bays, { heightAt: () => 0, taken: 0 }).length, 2);
-  assert.equal(carsInBays(bays, { heightAt: () => 0, taken: 1 }).length, bays.length - 2);
-});
-
 test('a car stands on its four wheels where the ground slopes, and nobody parks where it is steep', () => {
   const bays = carPark({ points: lot(100, 17) }).bays.map(bay => ({ ...bay, lot: 0 })),
     slopes = (x, z) => 0.1 * x - 0.06 * z,
     cars = carsInBays(bays, { heightAt: slopes, taken: 0.4 });
   assert.ok(cars.length > 10);
-  for (const { x, y, z, yaw, pitch, tilt } of cars)
+  for (const { x, y, z, yaw, pitch, bank } of cars)
     for (const [ahead, left] of [[1.3, 0.7], [1.3, -0.7], [-1.3, 0.7], [-1.3, -0.7]]) {
       const [sin, cos] = [Math.sin(yaw), Math.cos(yaw)],
         under = slopes(x + sin * ahead + cos * left, z + cos * ahead - sin * left);
-      assert.ok(Math.abs(y + Math.tan(pitch) * ahead + Math.tan(tilt) * left - under) < 1e-9);
+      assert.ok(Math.abs(y + Math.tan(pitch) * ahead + (Math.tan(bank) / Math.cos(pitch)) * left - under) < 1e-9);
     }
-  const half = carsInBays(bays, { heightAt: x => (x > 50 ? 0.5 * x : 0), taken: 0.4 });
+  const half = carsInBays(bays, { heightAt: x => (x > 50 ? 0.5 * x : 0), taken: [0.25, 0.5] });
   assert.ok(half.length > 10 && half.every(({ x }) => x < 52));
-  assert.equal(carsInBays(bays, { heightAt: x => x, taken: 0.4 }).length, 1, 'but no car park is left empty');
+  assert.equal(carsInBays(bays, { heightAt: x => x, taken: [0.25, 0.5] }).length, 1, 'but no car park is left empty');
 }); // prettier-ignore
 
 test('gullies lie at both kerbs of a road, never outside it', () => {
@@ -101,4 +95,46 @@ test('gullies lie at both kerbs of a road, never outside it', () => {
   assert.ok(iron.every(({ points, rise }) => rise > -0.11 && rise < -0.08 && points.every(([, z]) => Math.abs(z) < 3)));
   const sides = new Set(iron.filter(({ points }) => points.length === 4).map(({ points }) => Math.sign(points[0][1])));
   assert.equal(sides.size, 2);
+});
+
+test('parallel bays follow a directed kerb around the bend and keep the cars facing traffic', () => {
+  const kerb = [
+      [0, 0],
+      [17, 0],
+      [34, 4],
+    ],
+    points = [...kerb, [34, 6.5], [17, 2.5], [0, 2.5]];
+  const { bays, fits, marks } = carPark({ points, kerb, bay: [5.6, 2.3] });
+  assert.equal(bays.length, 6);
+  assert.ok(marks.length >= 7);
+  const unmarked = carPark({ points, kerb, bay: [5.6, 2.3], paint: 0 });
+  assert.deepEqual(unmarked.bays, bays);
+  assert.equal(unmarked.marks.length, 0);
+  assert.deepEqual(carPark({ points, kerb, bay: [5.6, 2.3], fits }).bays, bays);
+  for (const { x, z, way, yaw } of bays) {
+    assert.ok(insidePolygon(points, x, z));
+    assert.ok(way[0] > 0.95 && (x < 17 ? Math.abs(way[1]) < 1e-6 : way[1] > 0.2));
+    assert.ok(Math.abs(Math.sin(yaw) - way[0]) < 1e-6);
+  }
+  const cars = carsInBays(bays, { heightAt: () => 0, taken: 1, backed: 1 });
+  assert.ok(cars.every(({ yaw }) => Math.sin(yaw) > 0.94));
+  const inferred = carPark({ points: lot(36, 2.4) }).bays;
+  assert.ok(inferred.length && inferred.every(({ way, yaw }) => Math.abs(Math.sin(yaw) - way[0]) < 1e-6));
+});
+
+test('even interleaved lots keep their own share of cars in unevenly spaced bays', () => {
+  const bays = Array.from({ length: 45 }, (_, i) => ({ x: i * 6, z: 0, yaw: 0, lot: i === 44 ? 3 : i < 8 ? i % 2 : 2 }));
+  const park = seed => carsInBays(bays, { heightAt: () => 0, seed, taken: [0.25, 0.5] }).map(({ x }) => Math.round(x / 6));
+  const choices = new Set();
+  for (let seed = 1; seed <= 16; seed++) {
+    const indices = park(seed);
+    assert.deepEqual(indices, park(seed));
+    for (const lot of [0, 1, 2, 3]) {
+      const size = bays.filter(b => b.lot === lot).length,
+        used = indices.filter(i => bays[i].lot === lot).length;
+      assert.ok(used >= size / 4 && used <= Math.max(1, size / 2));
+    }
+    choices.add(indices.join());
+  }
+  assert.ok(choices.size > 12);
 });

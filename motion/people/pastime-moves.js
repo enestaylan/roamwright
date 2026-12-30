@@ -42,7 +42,11 @@ const PAGE = { every: 34, takes: 1.6 },
   TUNE = { strums: 1.7, rests: 23, chord: 2.6 }, // strums a second, and how often one stops, and goes to another chord, seconds
   TALK = { beats: 2.3, turns: 0.31 }, // how quickly a hand goes with what is said, and one looks over a room, radians a second
   SWEEP = { turns: 0.42, wide: 0.34 }, // strokes there and back a second, and how far to a side, radians
-  JOTS = { every: 17, writes: 0.72 }; // the share of it one writes; then one thinks
+  JOTS = { every: 17, writes: 0.72 }, // the share of it one writes; then one thinks
+  TAKES = { every: 11, up: 1.1, stay: 0.7, back: -0.12 }, // the next pack from the shelf, and how far the head goes back to look there, radians
+  ALONG = { every: 4.2, stays: 0.55 }, // from one coat of a rail to another, and the share of it one looks at that one
+  FILLS = { every: 3.4, back: -0.08 }, // from the carton up to the shelf and back
+  TILL = { every: 2.6, turned: 0.5 }; // from one of what is sold to the next, and how far one turns from the belt to the well, radians
 
 /**
  * How long ago something that comes again and again began, by the figure's own clock.
@@ -180,6 +184,39 @@ export const DOING = {
     right.upper.rotation.x += 0.09 * strokes + 0.55 * looks;
     right.upper.rotation.y += 0.13 * (1 - looks) * Math.sin(now * 0.53);
     right.hand.rotation.x += 0.12 * (1 - looks) * Math.sin(now * 2.1 - 0.7);
+  },
+  // one is looked at, set back, and the next taken down
+  choose({ chest, head, right }, { turns }, { t, own }) {
+    const out = goesTo(TAKES, t, own + 0.23);
+    if (out > 0) {
+      setArm(right, turns, out);
+      turnHead(head, TAKES.back, 0.12 * (drawOf(Math.floor((t + own * 97) / TAKES.every), own) - 0.5), out);
+      chest.rotation.x += 0.08 * out;
+    } else right.fore.rotation.y += 0.1 * Math.sin(t * 0.9 + own * 50); // what is written on its back
+  },
+  pick({ chest, head, right }, { turns }, { t, own }) {
+    const now = (t + own * 97) / ALONG.every,
+      [was, is] = [drawOf(Math.floor(now) - 1, own), drawOf(Math.floor(now), own)],
+      at = lerp(was, is, sstep(0, 1 - ALONG.stays, now % 1));
+    setArm(right, turns, at);
+    chest.rotation.y += 0.12 * (at - 0.5);
+    head.rotation.y += 0.2 * (0.5 - at);
+  },
+  fill({ chest, head, right }, { turns }, { t, own }) {
+    const at = ((t + own * 97) % FILLS.every) / FILLS.every,
+      over = sstep(0.1, 0.45, at) * sstep(1, 0.6, at);
+    setArm(right, turns, over);
+    turnHead(head, FILLS.back, 0.1 * (drawOf(Math.floor((t + own * 97) / FILLS.every), own) - 0.5), over);
+    chest.rotation.x += 0.12 * (0.5 - over);
+  },
+  // from the belt over the glass into the well, and back for the next
+  scan({ chest, head, right }, { turns }, { t, own }) {
+    const { every, turned } = TILL,
+      at = ((t + own * 97) % every) / every,
+      over = sstep(0.05, 0.5, at) * sstep(1, 0.62, at);
+    setArm(right, turns, over);
+    chest.rotation.y += turned * (over - 0.5);
+    head.rotation.y += 0.3 * turned * (over - 0.5);
   },
   drink({ head, right }, { mouth }, { t, own }) {
     const sip = goesTo(SIP, t, own);

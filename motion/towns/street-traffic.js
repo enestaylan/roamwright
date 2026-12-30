@@ -244,13 +244,14 @@ export function createStreetTraffic({
     }
   }
 
+  const showsTo = ({ light }, seconds) => (light ? signals.at(...light, seconds) : SIGNAL.go),
+    hasLight = ({ light }) => !!light && signals.holds(...light);
   // Whether a vehicle at the head of its lane may go onto its link now.
   function admits(vehicle, seconds) {
     const lane = vehicle.piece,
       link = vehicle.next,
       to = lanes[link.to],
-      end = lane.reversed ? 0 : 1,
-      light = signals.at(lane.leg, end, seconds),
+      light = showsTo(lane, seconds),
       away = lane.stop - vehicle.s;
     if (light === SIGNAL.stop) return false;
     if (light === SIGNAL.amber && (vehicle.v * vehicle.v) / (2 * vehicle.kind.brakes) < away) return false;
@@ -269,13 +270,12 @@ export function createStreetTraffic({
         first = headOf(other);
       if (!first || first === vehicle || first.next !== links[id] || first.admitted || first.waits > 0) continue;
       const otherAway = other.stop - first.s;
-      if (otherAway > driving.give || signals.at(other.leg, other.reversed ? 0 : 1, seconds) !== SIGNAL.go) continue;
+      if (otherAway > driving.give || showsTo(other, seconds) !== SIGNAL.go) continue;
       const patient = seconds - vehicle.arrived > driving.patience,
-        turnsOver = link.turn === 'left' && links[id].turn !== 'left' && other.rank >= lane.rank && signals.has(link.node);
+        turnsOver = link.turn === 'left' && links[id].turn !== 'left' && other.rank >= lane.rank && hasLight(lane);
       if (other.rank > lane.rank || turnsOver) {
         if (!patient && (first.v > 0.4 || first.arrived <= vehicle.arrived)) return false;
-      } else if (other.rank === lane.rank && first.arrived < vehicle.arrived - 0.01 && first.v < 0.4 && !signals.has(link.node))
-        return false;
+      } else if (other.rank === lane.rank && first.arrived < vehicle.arrived - 0.01 && first.v < 0.4 && !hasLight(lane)) return false;
     }
     return true;
   }

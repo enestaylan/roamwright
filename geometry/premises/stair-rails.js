@@ -57,7 +57,7 @@ export function stairRails(building) {
     .filter(stair => stair.rail && !stair.round)
     .flatMap(stair => {
       const above = rooms[stair.above];
-      return [...flightRails(building, stair, faces), ...(above.over ? [] : edgeRails(building, stair, faces))];
+      return [...(stair.moving ? [] : flightRails(building, stair, faces)), ...(above.over ? [] : edgeRails(building, stair, faces))];
     });
 }
 
@@ -264,7 +264,7 @@ function ringOf({ frame, lanes, landing, ground }) {
   if (!landing) {
     const [[, rightFoot], [, right], [, left], [, leftFoot]] = corners,
       end = frame.along + TURN,
-      [first, last] = [lane[1] - IN, lane[0] + IN];
+      [first, last] = [lane[1] - IN, lanes[0][0] + IN];
     return { first, last, ring: [[end, first], [end, out(left)], [-IN, out(leftFoot)], [-IN, out(rightFoot)], [end, out(right)], [end, last]] }; // prettier-ignore
   }
   // over the foot of its first flight first
