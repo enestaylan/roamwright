@@ -334,7 +334,7 @@ export const SINGLES_IN_PITS = {
 export const GROUPS = [
   { at: '-6.8,132.6 -5.4,139.6', kind: 'spreadingJuniper', half: 0.8, reach: 0.85, count: 5, size: [0.8, 1.05] },
   // in the shade of the trees west of the long stair, against its steps
-  { at: '-31.9,223.2 -32.8,227.4 -32.2,234.2 -32.3,238.8', kind: 'spreadingJuniper', half: 0.8, reach: 0.7, count: 3, size: [0.95, 1.25] },
+  { at: '-31.4,223.2 -32.4,228.7 -32.2,234.2 -32.3,238.8', kind: 'spreadingJuniper', half: 0.8, reach: 0.7, count: 3, size: [0.95, 1.25] },
   // in the small park east of A, in the courts of A and H, on their slope to 8. Cadde and in its roundabout
   { at: '99.5,146.5 104,152.5 91,148 86,144 96,168 104.5,166', kind: 'spreadingJuniper', reach: 1.6, count: 6, size: [0.95, 1.4] },
   { at: '64,150.5 55.5,170.5 70,169 60,178', kind: 'spreadingJuniper', reach: 1.2, count: 4, size: [0.85, 1.2] },

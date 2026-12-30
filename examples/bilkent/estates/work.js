@@ -3,17 +3,21 @@
  * @module
  */
 import { CityFaces } from 'roamwright/geometry/builder/city-surface.js';
+import { insideFootprints } from 'roamwright/geometry/ground/point-buckets.js';
+import { clearGround } from 'roamwright/geometry/towns/clear-ground.js';
 import { buildMeshFence } from 'roamwright/geometry/towns/mesh-fence.js';
 import { buildMappedQuarter } from 'roamwright/geometry/towns/mapped-quarter.js';
 import { officeRailings, WALK_WIRE } from '../around/dogramaci.js';
 import { fitBoulevardMasts } from '../around/masts.js';
 import { bareLand } from '../levels.js';
+import { coffeeGrounds } from '../coffee-house/grounds.js';
+import { builtAt, outlines } from '../country.js';
 import { FAR_ROADS, ROUND_ROADS } from '../outskirts.js';
 import { estateGardens } from './gardens.js';
 import { estateHouses, shopsOfHouse } from './houses.js';
 import { clubHalls } from './club-halls.js';
 import { pondDeck, pondReeds } from './pond-deck.js';
-import { STREETS } from './streets.js';
+import { BROAD, STREETS } from './streets.js';
 import { estateHedges, estateThings } from './things.js';
 import { estateWalls } from './walls.js';
 import { estateTrees } from './wood.js';
@@ -22,6 +26,18 @@ const HOUSES = 'estate houses',
   TREES = 'estate trees',
   HEDGES = 'estate hedges',
   WALLS = 'estate walls';
+
+// What the estates' own planting has to keep clear of besides themselves: the roads they open on, the houses round about, and the coffee house in its garden at their gate.
+const COFFEE_WAYS = coffeeGrounds.areas.filter(({ line }) => line),
+  woods = () =>
+    estateTrees({ heightAt: bareLand, roads: [...ROUND_ROADS, ...FAR_ROADS, ...COFFEE_WAYS], outlines: [...outlines, coffeeGrounds.plot] });
+function freeGround() {
+  const paved = coffeeGrounds.areas.filter(({ points, surface }) => points && surface !== 'grass').map(({ points }) => points),
+    onPaving = insideFootprints(paved),
+    offRoads = clearGround({ roads: ROUND_ROADS, verge: BROAD }),
+    offDrive = clearGround({ roads: COFFEE_WAYS, verge: 0.5 });
+  return (x, z) => offRoads(x, z) && offDrive(x, z) && !builtAt(x, z) && !onPaving(x, z);
+}
 
 // The club and boulevard use the same weave. Keep the long row of posts in its own mesh for culling.
 function wallsAndGrounds(land) {
@@ -42,13 +58,12 @@ function wallsAndGrounds(land) {
 export const estateJobs = land => ({
   [HOUSES]: () =>
     buildMappedQuarter(
-      { houses: estateHouses(), streets: STREETS, heightAt: bareLand, things: estateThings() },
+      { houses: estateHouses(), streets: STREETS, heightAt: bareLand, things: estateThings(freeGround()) },
       { allFronts: true, shops: shopsOfHouse },
     ),
-  [HEDGES]: () => ({ hedges: estateHedges(), ...estateGardens(), reeds: pondReeds() }),
+  [HEDGES]: () => ({ hedges: estateHedges(freeGround()), ...estateGardens(), reeds: pondReeds() }),
   [WALLS]: () => wallsAndGrounds(land()),
-  [TREES]: () =>
-    estateTrees({ heightAt: bareLand, roads: [...ROUND_ROADS, ...FAR_ROADS] }).map(({ kind, x, z, size }) => ({ kind, x, z, size })),
+  [TREES]: () => woods().map(({ kind, x, z, size }) => ({ kind, x, z, size })),
 });
 
 /**

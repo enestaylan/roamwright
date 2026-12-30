@@ -184,7 +184,12 @@ test('the three narrow medians by the library carry lamps and leave the crossing
 
 test('lamps from adjoining roads stay out of staked trees on the island', () => {
   const standing = [...ROUNDED, ...avenueLamps(land.heightAt), ...junctionPosts(land.heightAt)],
-    rows = furniture({ standing, crossings: crossings(), isFree: (x, z) => land.surfaceAt(x, z) === 'grass' && !builtAt(x, z) });
+    rows = furniture({
+      standing,
+      crossings: crossings(),
+      surfaceAt: land.surfaceAt,
+      isFree: (x, z) => land.surfaceAt(x, z) === 'grass' && !builtAt(x, z),
+    });
   const masts = rows.filter(row => row.kind === 'roadLamp' && row.arms === 2);
   assert.ok(masts.length);
   for (const { x, z } of SAPLINGS) assert.ok(masts.every(mast => Math.hypot(x - mast.x, z - mast.z) > 2));

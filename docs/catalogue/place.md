@@ -1438,6 +1438,10 @@ Level 4 of 6; made of: [Wholes](whole.md); goes into: [A world](world.md). [All 
 
 `createTroopSpacing` of `motion/troops/troop-spacing.js`: [its smallest example](motion-troops.md#soldiers-who-do-not-stand-in-one-another-on-the-march-or-in-a-melee).
 
+## Somebody walks round a thing that stands across their way
+
+`wayRound` of `motion/towns/go-round.js`: [its smallest example](motion-towns.md#somebody-walks-round-a-thing-that-stands-across-their-way).
+
 ## Somebody who comes home by car, parks and goes in at their door
 
 `createCarsHome` of `motion/towns/cars-home.js`: [its smallest example](motion-towns.md#somebody-who-comes-home-by-car-parks-and-goes-in-at-their-door).

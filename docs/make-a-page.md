@@ -258,3 +258,18 @@ And open it in the page, ahead of the world's own script:
 ```
 
 `npx roamwright build` then writes the words, their style and the script that draws the picture into the page itself: the title stands before anything else is asked for. `createWorld` finds it there, tells its steps on it, and fades it. `world.js` needs no word about it.
+
+**A picture of the world itself** can stand there in place of a drawn one: `picture` in the title's data, with `backdrop: false`. `from` is the view it is taken from, and `node scripts/world-pictures.mjs examples/<world> title title-tall` takes it, with nobody close before the lens. `sharp` is the same picture at 3840 x 2160: a browser loads it only where the screen can show it. `tall` is for a phone held upright.
+
+```js
+export const TITLE = {
+  name: 'The valley',
+  picture: {
+    src: './title.webp',
+    sharp: './title-sharp.webp',
+    from: { eye: [0, 1.8, 20], look: [0, 3, 0], hour: 14, fov: 46, exposure: 1.1 },
+    tall: { src: './title-tall.webp', from: { eye: [0, 1.8, 16], look: [0, 4, 0], hour: 14, fov: 58 } },
+  },
+  backdrop: false,
+};
+```

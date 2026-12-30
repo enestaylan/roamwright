@@ -16,7 +16,7 @@ const framed = ({ turn = 0, ...row }) => ({ pick: 0.4, ...row, turn, ax: Math.co
 export const EXTRA_ROWS = [...ROWS, ...CLUB_STANDS.map(row => ({ ...row, kind: 'clubStand' }))].map(framed);
 
 /** Round places people walk round and no tree is planted in, `r` metres about each. */
-export const EXTRA_BLOCKS = EXTRA_ROWS.flatMap(row => roundPlacesOf(row, row.lock ? 0.05 : undefined)); // closer where somebody stands at the lock
+export const EXTRA_BLOCKS = EXTRA_ROWS.flatMap(row => roundPlacesOf(row));
 
 const sold = CARTS.map(({ x, z, turn }, i) => atCart({ x, z, yaw: turn }, { seed: i }));
 

@@ -4,6 +4,7 @@ import { standTurned } from '../geometry/builder/city-frame.js';
 import { softBox } from '../geometry/builder/city-soft.js';
 import { CityFaces } from '../geometry/builder/city-surface.js';
 import { buildClubStand } from '../geometry/towns/club-stand.js';
+import { boxesOf, roundPlacesOf } from '../geometry/towns/fitting-room.js';
 import { BICYCLES, PARKED_CYCLES, atCycleLock, layBicycle } from '../geometry/towns/parked-cycles.js';
 import { layPrint } from '../geometry/towns/printed-face.js';
 import { hangMastBanners, fitMastAntenna } from '../geometry/towns/mast-fittings.js';
@@ -141,5 +142,15 @@ test('the outer lock reserves a bicycle even in an otherwise empty rack, with it
           (v, i, a) => i % 3 === 2 && Math.abs(v - z - 0.42) < 0.03 && a[i - 1] > 0.84 && Math.abs(a[i - 2] - x) < 0.05,
         ),
       );
+  }
+});
+
+test('the corners of a locked rack keep walkers out while the rider can stand at its lock', () => {
+  for (const count of [1, 4, 5]) {
+    const rack = { kind: 'bicycles', x: 7, z: 4, ax: 0.6, az: -0.8, count, lock: true },
+      circles = roundPlacesOf(rack),
+      rider = atCycleLock(rack);
+    assert.ok(circles.every(({ x, z, r }) => Math.hypot(x - rider.x, z - rider.z) > r));
+    for (const [a, b] of boxesOf(rack)[0].points) assert.ok(circles.some(({ x, z, r }) => Math.hypot(x - a, z - b) < r - 0.1));
   }
 });

@@ -33,7 +33,7 @@ export const CLUB_STANDS = [
     },
   },
   {
-    ...{ x: -20.6, z: 12.8, turn: 0.05, pick: 0.62 },
+    ...{ x: -19.9, z: 12.8, turn: 0.05, pick: 0.62 },
     stand: {
       ...{ name: 'YOUNG TEMA', says: 'PLANT A TREE WITH US', cloth: 0x2c5a3a, heaps: 4, chair: 0x3a3d40 },
       rollUps: [rollUp(['YOUNG TEMA', 'BILKENT'], { disc: 0x9dbb7c })],
@@ -74,7 +74,7 @@ const BANNERS = [
 ]; // prettier-ignore
 
 const CYCLES = [
-  { kind: 'bicycles', x: 19.4, lock: true, z: -91.2, turn: 0.5, count: 5, parked: 0.6, colour: GREEN, pick: 0.42 },
+  { kind: 'bicycles', x: 20.4, lock: true, z: -91.7, turn: 0.5, count: 5, parked: 0.6, colour: GREEN, pick: 0.42 },
   { kind: 'bicycles', x: -40.3, lock: true, z: 277.6, turn: HALF, count: 4, parked: 0.45, colour: GREEN, pick: 0.13 },
   { kind: 'bicycles', x: 92.2, z: -189.4, turn: Math.PI, count: 3, parked: 0.7, colour: 0x8d9092, pick: 0.77 },
   // left where whoever rode it sat down on the grass
@@ -82,7 +82,7 @@ const CYCLES = [
   { kind: 'bicycle', form: 'stepThrough', x: 14.6, z: 45.4, turn: 1.4 },
   { kind: 'bicycle', form: 'town', x: 36.2, z: -96.6, turn: 2.2 },
   { kind: 'kickScooters', x: 0.6, z: 25.4, turn: -HALF, count: 3, paint: 0x5f9a35, pick: 0.2 },
-  { kind: 'kickScooters', x: 4.4, z: -78.8, turn: 0.4, count: 4, loose: 0.5, paint: 0x5f9a35, pick: 0.63 },
+  { kind: 'kickScooters', x: 3.4, z: -76.05, turn: 0.4, count: 4, loose: 0.5, paint: 0x5f9a35, pick: 0.63 },
   { kind: 'kickScooters', x: -23.6, z: 149.6, turn: 2.4, count: 2, loose: 0.6, paint: 0xd8d9d7, trim: 0xd8d9d7, pick: 0.9 },
   // the couriers of the kitchens, and one who rides in to work
   { kind: 'scooters', x: -46.4, z: 303.6, turn: Math.PI, count: 2, forms: ['courier'], pick: 0.4 },

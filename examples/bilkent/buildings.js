@@ -4,6 +4,7 @@
  * `file` in `data/houses.js` then goes.
  * @module
  */
+import { approach } from './approach.js';
 import * as faculties from './buildings/a-h-ma.js';
 import * as ab from './buildings/ab.js';
 import * as b from './buildings/b.js';
@@ -33,6 +34,7 @@ import * as laboratories from './buildings/sn-sl.js';
 import * as sportsHall from './buildings/sports-hall.js';
 import * as t from './buildings/t.js';
 import * as v from './buildings/v.js';
+import { HALL_BINS } from './bins.js';
 
 /** The files by their names: what makes a closed body give way to a building with rooms. */
 export const BUILDINGS = {
@@ -72,5 +74,9 @@ export const ON_THEIR_PAGE = ['mosque'];
 
 /** The plan of every one of them, each with what stands round it: for the ground (`campusGround`) and for `standWorldPremises`. */
 export const plans = Object.values(BUILDINGS).flatMap(file =>
-  [file.default].flat().map((plan, i) => ({ ...plan, around: plan.around ?? [file.around].flat()[i] })),
+  [file.default].flat().map((plan, i) => ({
+    ...plan,
+    style: { ...plan.style, things: { ...HALL_BINS, ...plan.style?.things } },
+    around: approach(plan.around ?? [file.around].flat()[i]),
+  })),
 );

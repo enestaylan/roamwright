@@ -76,6 +76,13 @@ test('a land may be an oblong that reaches from a hill to its shore', async () =
   land.dispose();
 });
 
+test('a house out in the country has the hole of its cellar there, as one near the middle has', () => {
+  const holes = [0, 200].map(x => ({ points: [[x, 0], [x, 12], [x + 20, 12], [x + 20, 0]], y: -4, open: true })), // prettier-ignore
+    country = layCountry({ size: 128, holes, round: { size: 512, cell: 16 } });
+  for (const x of [10, 210]) assert.ok(Math.abs(country.heightAt(x, 6) + 4) < 1e-6, `${country.heightAt(x, 6)} m at ${x}`);
+  assert.ok(Math.abs(country.heightAt(230, 6)) < 1e-6);
+});
+
 test('steps and a ramp of a house out in the country are laid there, with their rails', () => {
   const flights = [
       { from: [200, 0], to: [200, 3], y0: 0, y1: 0.5, width: 1.4, steps: 3, rail: {} },

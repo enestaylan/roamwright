@@ -91,7 +91,7 @@ function alongSquares(heightAt, cell, isFiner) {
 
 // The coarser country round a land; its own squares end where the land's begin, and where its roads run.
 function roundOf(
-  { size = 0, rect: told, cell = 16, fine, base, areas = [], ways = [], kerbs = [], flights = [], hem = 2, cover = null },
+  { size = 0, rect: told, cell = 16, fine, base, areas = [], ways = [], kerbs = [], flights = [], holes = [], hem = 2, cover = null },
   pools,
   heightAt,
   inner,
@@ -104,11 +104,15 @@ function roundOf(
       throw new RangeError(
         `A side at ${side} m, of the land or of its country, does not lie on the lines of the ${cell} m squares round it`,
       );
-  // a shore is as crooked as a road, and the land beside it as steep
-  const shores = pools.map(({ points }) => ({ line: [...points, points[0]], width: VERGE })),
-    { squares, has } = squaresUnder([...ways, ...flights.map(({ from, to, width }) => ({ line: [from, to], width }))], kerbs, shores, cell),
+  const runs = flights.map(({ from, to, width, widthTo = width, cheeks }) => ({
+      line: [from, to],
+      width: Math.max(width, widthTo) + 2 * (cheeks?.width ?? 0),
+    })),
+    // a shore is as crooked as a road, and the land beside it as steep
+    shores = pools.map(({ points }) => ({ line: [...points, points[0]], width: VERGE })),
+    { squares, has } = squaresUnder([...ways, ...holes, ...runs], kerbs, shores, cell),
     isInner = (x, z) => x >= inner.x0 && x < inner.x1 && z >= inner.z0 && z < inner.z1,
-    laid = { heightAt, rect, base, cover, skirt: hem },
+    laid = { heightAt, rect, base, cover, holes, skirt: hem },
     ground = layGround({ ...laid, areas: [...areas, ...pools], cell, within: (x, z) => isInner(x, z) || has(x, z), tile: cell * 32 });
   if (!squares.size) return { half: most, ground };
   const side = cell * 8,
@@ -192,14 +196,25 @@ export function layCountry({
     half = Math.max(...Object.values(rect).map(Math.abs)),
     isInside = (x, z) => x >= rect.x0 && x <= rect.x1 && z >= rect.z0 && z <= rect.z1,
     isFar = ({ area }) => !!round && !area.points.some(([x, z]) => isInside(x, z)), // a lake out in the country
-    // steps and ramps of a house that stands out in the country lie among its roads
-    [near, far] = [false, true].map(isOut =>
-      flights.filter(({ from, to }) => (!!round && !isInside((from[0] + to[0]) / 2, (from[1] + to[1]) / 2)) === isOut),
-    ),
+    // Steps and ramps of a house that stands out in the country lie among its roads. One that crosses the seam cuts both surfaces, and its middle decides which of them builds it.
+    lies = ({ from, to, turnFrom, turnTo, width, widthTo = width, cheeks }) => {
+      const out = Math.max(width, widthTo) / 2 + (cheeks?.width ?? 0),
+        ends = [from, to, turnFrom, turnTo].filter(Boolean),
+        [xs, zs] = [0, 1].map(axis => ends.map(end => end[axis]));
+      return { x0: Math.min(...xs) - out, x1: Math.max(...xs) + out, z0: Math.min(...zs) - out, z1: Math.max(...zs) + out };
+    },
+    near = flights.filter(flight => {
+      const { x0, x1, z0, z1 } = lies(flight);
+      return !round || (x1 > rect.x0 && x0 < rect.x1 && z1 > rect.z0 && z0 < rect.z1);
+    }),
+    far = flights.filter(flight => {
+      const { x0, x1, z0, z1 } = lies(flight);
+      return !!round && !(isInside(x0, z0) && isInside(x1, z1));
+    }),
     coarse =
       round &&
       roundOf(
-        { base, kerbs, fine: cell, flights: far, ...round },
+        { base, kerbs, fine: cell, flights: far, holes: holes.filter(({ points }) => !points.every(([x, z]) => isInside(x, z))), ...round },
         pools.filter(isFar).map(({ area }) => area),
         worked,
         rect,

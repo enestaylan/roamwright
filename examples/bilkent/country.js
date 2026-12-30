@@ -3,7 +3,7 @@
  * made up after what one sees from the campus. All that lies farther out is `around/country.js`.
  * @module
  */
-import { countryBelt, countryPatches, countryTrees } from 'roamwright/geometry/land/country-patches.js';
+import { DRY_COVERS, countryBelt, countryPatches, countryTrees } from 'roamwright/geometry/land/country-patches.js';
 import { readMapLine } from 'roamwright/geometry/maps/map-features.js';
 import { insideFootprints } from 'roamwright/geometry/ground/point-buckets.js';
 import { nearestOnLine } from 'roamwright/math/plane/along-line.js';
@@ -22,15 +22,7 @@ const INNER = 416, // where the country begins
   OUTER = 2064, // how far out something may lie
   { hole } = COUNTRY,
   isHere = ([x, z]) => x > hole.x0 && x < hole.x1 && z > hole.z0 && z < hole.z1,
-  // straw, thin green after rain, bare clay, stubble, stony ground, young pines set in rows
-  GROUNDS = [
-    { cover: { dry: 0.86, worn: 0.24, tones: { straw: 0xa3966a } } },
-    { cover: { dry: 0.4, worn: 0.13, tones: { grass: 0x74794d, straw: 0x93865d } } },
-    { bare: true, cover: { dry: 0.94, worn: 0.49, stony: 0.16, tones: { straw: 0x967e5c, earth: 0x8f7859 } } },
-    { cover: { dry: 0.92, worn: 0.18, tones: { straw: 0xb3a272 } } },
-    { bare: true, cover: { dry: 0.96, worn: 0.47, stony: 0.72, tones: { straw: 0x978767, stones: 0x9b8f7a } } },
-    { planted: true, cover: { dry: 0.29, worn: 0.24, tones: { grass: 0x5f6a42 } } },
-  ];
+  GROUNDS = Object.values(DRY_COVERS).map(cover => ({ cover }));
 
 // What nobody waters of the campus's own land: the hills south of it and east of the road round the Mayfest lawn, and its northern and western edge. They are the steppe they run out into, as
 // the photographs from the car park and from the air show.
@@ -39,6 +31,9 @@ export const DRY = [
   '-460,690 130,690 130,790 -460,790',
   '-460,-460 -375,-460 -380,790 -460,790',
 ];
+
+// What the dry land is made of, in the same tones on either side of the campus's border.
+const DRIED = { grass: 0x76784e, straw: 0x948a6b, earth: 0x86765c, stones: 0x958c7e };
 
 // Slopes set with young pines, some of them on the campus's own land: the hill behind the Mayfest lawn, and the valley east of the boulevard, as far as one comes, from the traffic lights to the
 // gate of the east campus.
@@ -56,7 +51,7 @@ const GREEN = 20, // metres from the middle of either way
       line => points.some(([x, z]) => nearestOnLine(line, x, z).away < GREEN) || line.some(([x, z]) => insidePolygon(points, x, z)),
     );
 const patches = countryPatches({ seed: 61, count: 150, near: INNER + 60, far: OUTER, grounds: GROUNDS }).filter(
-  ({ points, bare }) => points.every(isHere) && (!bare || !isByAvenue(points)),
+  ({ points, cover }) => points.every(isHere) && ((cover !== DRY_COVERS.clay && cover !== DRY_COVERS.stones) || !isByAvenue(points)),
 );
 
 /** @param {number[]} point `[x, z]` @returns {boolean} Whether it lies past the campus's own land. */
@@ -64,16 +59,19 @@ export const isBeyond = point => isOut(point);
 
 // The campus's own grass runs on past the land that is laid finely, to a border that wanders as the scrub does: farthest in the north, round the market.
 const BELT = { sides: [2.1, 0.9, 1, 0.8] };
-
-/** @returns {object[]} Soft changes of soil and cover under the roads and courts. */
-export const countryCover = () => [
-  ...patches.filter(({ points }) => !points.some(isInEstates)).map(({ points, cover }) => ({ points, soft: 26, ...cover })),
-  { points: countryBelt(LAND, 105, BELT), soft: 36, dry: 0.58, worn: 0.16, tones: { grass: 0x666a4b, straw: 0x8c805b } },
-  { points: countryBelt(LAND, 66, BELT), soft: 32, dry: 0.16, worn: 0.08, tones: { grass: 0x666a4b } },
-];
-
 /** @returns {object[]} The areas of the country round the campus's own land, as `round` of `createLaidLand` takes them. */
 export const countryAreas = () => [estateGround(), ...cityAreas()];
+
+/** The dry land in the cover of the campus's own ground and in that round it, so that nobody sees where one ends: rows of `areas` for `createNaturalCover`. */
+export const dryCover = () => DRY.map(line => ({ points: readMapLine(line), soft: 24, dry: 0.95, damp: 0, worn: 0.42, tones: DRIED }));
+
+/** @returns {object[]} How the country round the campus lies, one patch passing softly into the next: rows of `areas` for `createNaturalCover`, the later over the earlier. */
+export const countryCover = () => [
+  ...patches.filter(({ points }) => !points.some(isInEstates)).map(({ points, cover }) => ({ ...cover, points, soft: 26 })),
+  { points: countryBelt(LAND, 105, BELT), soft: 36, dry: 0.58, worn: 0.16, tones: { grass: 0x666a4b, straw: 0x8c805b } },
+  { points: countryBelt(LAND, 66, BELT), soft: 32, dry: 0.16, worn: 0.08, tones: { grass: 0x666a4b } },
+  ...dryCover(),
+];
 
 /** The same footprints on the map and in the clearings left by the trees. */
 export const outlines = [
@@ -91,7 +89,11 @@ function standAround() {
   const bare = [...openPlaces(), ...clubAreas().flatMap(({ points }) => (points ? [points] : []))];
   return countryTrees({
     ...{ seed: 17, reach: OUTER, roads, alone: 420 },
-    planted: [...patches.filter(({ planted }) => planted), ...[...farWoods(), HILL, VALLEY].map(points => ({ points }))],
+    planted: [
+      ...patches.filter(({ cover }) => cover === DRY_COVERS.pines),
+      ...farWoods().map(points => ({ points })),
+      ...[HILL, VALLEY].map(points => ({ points, apart: 9, sizes: [0.22, 0.6] })), // low and thick on the ground, some no taller than a bush
+    ],
     inside: (x, z) =>
       !isHere([x, z]) ||
       (!isOut([x, z], 10) && !insidePolygon(HILL, x, z)) ||
