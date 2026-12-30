@@ -26,7 +26,8 @@ const READY = 1.15, // times its reach within which a thing is made, round the e
   KEPT = 120, //   and at least so many metres past it: whoever turns about at an edge finds it still
   ORDERED = 4, // in the making at once, the most urgent first: whoever turns back does not wait for those they left,
   AWAITED = 16, //   and where somebody waits to be set down
-  SPARE = 3, // milliseconds of a frame for what has come
+  SPARE = 3, // milliseconds of a frame for what has come,
+  SPARE_AWAITED = 7, //   and while somebody waits for it
   HELD = 5; // seconds a place somebody is set down at is kept ready for them
 
 /**
@@ -51,7 +52,7 @@ export function createWorldComers() {
     goal = null; // where somebody is about to be set down, and how long that has stood ready
   const awayFrom = ({ x, y, z, radius }, at) => Math.hypot(x - at.x, y - (at.y ?? y), z - at.z) - radius,
     isWanted = (away, reach) => away < Math.max(reach * READY, reach + EARLY),
-    isBesideGoal = thing => isWanted(awayFrom(thing, goal), thing.reach());
+    isSeenFromGoal = thing => awayFrom(thing, goal) < thing.reach();
   const nearOf = things =>
     [...things]
       .filter(({ away, reach }) => away < reach())
@@ -88,9 +89,11 @@ export function createWorldComers() {
   }
   async function bringTo(place) {
     while (goal === place) {
-      const due = [...all].filter(thing => !thing.standing && isBesideGoal(thing)).sort((a, b) => awayFrom(a, place) - awayFrom(b, place));
+      const due = [...all]
+        .filter(thing => !thing.standing && isSeenFromGoal(thing))
+        .sort((a, b) => awayFrom(a, place) - awayFrom(b, place));
       if (!due.length) return;
-      const until = performance.now() + SPARE;
+      const until = performance.now() + SPARE_AWAITED;
       for (const thing of due) {
         bringOn(thing, AWAITED);
         if (performance.now() > until) break;
@@ -147,7 +150,7 @@ export function createWorldComers() {
     },
     readyBefore(at) {
       const place = (goal = { x: at.x, y: at.y, z: at.z, held: 0, isReady: false });
-      if (![...all].some(thing => !thing.standing && isBesideGoal(thing))) {
+      if (![...all].some(thing => !thing.standing && isSeenFromGoal(thing))) {
         place.isReady = true;
         return null;
       }
