@@ -75,3 +75,24 @@ test('it waits for whoever walks behind it', () => {
   for (let t = 0; t < 15; t += 1 / 30) home.update(1 / 30);
   assert.ok(fromBay() > 12);
 });
+
+test('two that wait for each other do not wait for ever: it creeps past whoever stands beside its way, and touches nobody', () => {
+  const [halfWide, asides] = [CAR.kind.width / 2, [1.16, -1.16]];
+  for (const aside of asides) {
+    const somebody = { ax: 30, az: 1.5 + aside, ground: 0, out: 1 },
+      home = createCarsHome({
+        cars: [CAR],
+        heightAt: () => 0,
+        watch: createRoadWatch({ onFoot: () => [somebody] }),
+        manners: { minutes: [0.05, 0.06] },
+      }),
+      [body] = home.bodies;
+    let [took, least] = [0, Infinity];
+    for (; home.vehicles[0].state !== 'arrives' && took < 200; took += 1 / 30) {
+      home.update(1 / 30);
+      if (Math.abs(body.x - somebody.ax) < body.length / 2) least = Math.min(least, Math.abs(body.z - somebody.az));
+    }
+    assert.ok(took < 60, `${took} s`);
+    assert.ok(least > halfWide, `${least} m from its middle`);
+  }
+});

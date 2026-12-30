@@ -38,9 +38,13 @@ export const HOME_DRIVING = Object.freeze({
 const STEP = 0.6, // metres between two points of a way
   EASED = 6, // how many of them a corner is rounded over, to each side
   FRONT = 0.2, // the place of the front axle behind the front, a share of the length,
-  PAST = 0.6, // metres beyond the place it stops at where nobody is in its way,
   REAR = 0.8, // and of the rear one
-  LONGEST = 0.1;
+  LONGEST = 0.1,
+  PAST = 0.6, // metres beyond the place it stops at where nobody is in its way
+  WAITS = 3, // seconds before somebody beside its way, who waits for it in turn; then it goes past them
+  SQUEEZED = 7, // for so many seconds
+  NARROW = 0.25, // so many metres nearer than it else would
+  CREEPS = 0.9; // and at so many metres a second
 
 // A line by points a step apart, its corners rounded, `right` metres to the right of the one told.
 function laneOf(line, right) {
@@ -152,7 +156,7 @@ export function createCarsHome({ cars, heightAt, watch = createRoadWatch(), firs
       for (const { goes } of legs) goes.paces = pacesOf(goes.way, manners);
       return {
         ...{ kind, id: first + i, legs, bays, at: 0, state: 'stands', isLeft: true, way: legs[0].backs.way, s: legs[0].backs.from },
-        ...{ v: 0, travelled: 0, aside: 0, braking: false, turning: null, until: 0, isHome: true },
+        ...{ v: 0, travelled: 0, aside: 0, braking: false, turning: null, until: 0, stood: 0, isHome: true },
       };
     }),
     bodies = cars.map(({ kind: { length, width } }) => ({ x: 0, y: 0, z: 0, yaw: 0, length, width, v: 0 }));
@@ -243,7 +247,7 @@ export function createCarsHome({ cars, heightAt, watch = createRoadWatch(), firs
   function roomOf(vehicle, body, isBack, left) {
     driven = vehicle;
     looks.y = body.y;
-    looks.half = body.width / 2;
+    looks.half = body.width / 2 - (vehicle.stood < 0 ? NARROW : 0);
     looks.self = body;
     looks.sight = isBack ? 7 : manners.sight;
     const room = watch.room(isBack ? after : ahead, looks);
@@ -253,11 +257,18 @@ export function createCarsHome({ cars, heightAt, watch = createRoadWatch(), firs
     const isBack = to < vehicle.s,
       left = Math.abs(to - vehicle.s),
       { brakes, gains } = manners,
-      can = Math.min(most, Math.sqrt(2 * brakes * left) + 0.04, Math.sqrt(2 * brakes * roomOf(vehicle, body, isBack, left))),
+      can = Math.min(
+        vehicle.stood < 0 ? CREEPS : most,
+        Math.sqrt(2 * brakes * left) + 0.04,
+        Math.sqrt(2 * brakes * roomOf(vehicle, body, isBack, left)),
+      ),
       was = Math.abs(vehicle.v),
       pace = clamp(can, Math.max(0, was - 4 * dt), was + gains * dt),
       step = Math.min(left, pace * dt);
     vehicle.braking = pace < was - 0.15 * dt;
+    if (vehicle.stood < 0) vehicle.stood = Math.min(0, vehicle.stood + dt);
+    else if (pace > 0.05) vehicle.stood = 0;
+    else vehicle.stood = vehicle.stood > WAITS ? -SQUEEZED : vehicle.stood + dt;
     vehicle.v = isBack ? -pace : pace;
     vehicle.s += isBack ? -step : step;
     vehicle.travelled += isBack ? -step : step;
