@@ -765,8 +765,8 @@ export const around = {
   ],
   aprons: [
     // the land kept under the bridge, and the paved landing where one steps on to it from the road
-    { outline: [[-8.4, PORTAL - 6.2], [0, PORTAL - 6.2], [0, PORTAL + 6.4], [-8.4, PORTAL + 6.4]], y: -0.8, surface: 'gravel' }, // prettier-ignore
-    { outline: [[-9.9, PORTAL - 6.4], [-8.6, PORTAL - 6.4], [-8.6, PORTAL + 6.6], [-9.2, PORTAL + 6.6], [-9.9, PORTAL + 5]], y: -0.02, surface: 'granite', colour: 0xa7a298 }, // prettier-ignore
+    { outline: [[-7.4, PORTAL - 6.2], [0, PORTAL - 6.2], [0, PORTAL + 6.4], [-7.4, PORTAL + 6.4]], y: -0.8, surface: 'gravel' }, // prettier-ignore
+    { outline: [[-10.2, PORTAL - 6.6], [-7.6, PORTAL - 6.6], [-7.6, PORTAL + 6.8], [-9.8, PORTAL + 6.8]], y: -0.1, surface: 'granite', colour: 0xa7a298 }, // prettier-ignore
     // where the bicycles stand, by the road
     { outline: [[-8.6, 6.8], [-3.4, 6.8], [-3.4, 11.8], [-8.2, 11.8]], y: -0.02, surface: 'setts', colour: 0x8b8781, wear: 0.5 }, // prettier-ignore
     // the landing before the east door

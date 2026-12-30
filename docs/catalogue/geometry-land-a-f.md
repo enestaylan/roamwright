@@ -231,7 +231,7 @@ tint(120, -40); // [red, green, blue], 0 to 255
 
 ## Fields, plots of young wood and lone trees in open country round a place
 
-`countryBelt` of `geometry/land/country-patches.js` ([Parts](part.md)). What an open country is to the eye round a place that stands in it: ground in patches of a few kinds, long the way they are ploughed, young wood planted on some, trees along the roads and here and there one alone. The patches are areas for `layGround` or for `round` of `createLaidLand`.
+`countryBelt` of `geometry/land/country-patches.js` ([Parts](part.md)). What an open country is to the eye round a place that stands in it: ground in patches of a few kinds, long the way they are ploughed, young wood planted on some, trees along the roads and here and there one alone. The patches are areas for `layGround` or for `round` of `createLaidLand`; or, where one ground passes softly into the next, rows of `areas` for `createNaturalCover`, each with its `soft`.
 
 ```js
 import { countryBelt, countryPatches, countryTrees } from 'roamwright/geometry/land/country-patches.js';

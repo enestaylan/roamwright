@@ -21,7 +21,7 @@
 import { BARKS } from './bark-atlas.js';
 import { STREET_PLANE } from './street-tree-kinds.js';
 import { TREE_KINDS } from './tree-kinds.js';
-import { BIRCH, CEDAR, PINE, SPRUCE } from './tree-species.js';
+import { BIRCH, CEDAR, SPRUCE } from './tree-species.js';
 
 const likeA = (species, { bole, crown, whorls, shoots, wood, leaf, far }) => ({
   ...species,
@@ -104,22 +104,6 @@ const PLANE = likeA(STREET_PLANE, {
     wood: { colour: 0x6d6158, moss: 0.1 },
     leaf: { shade: 0.5, greens: [0x63807a, 0x738f8a, 0x557068, 0x809b98, 0x6a867f] },
   }),
-  BLACK_PINE = likeA(PINE, {
-    bole: { height: 9, clear: 1.7, lean: 0.35, wander: 0.12 },
-    crown: {
-      foot: 2,
-      top: 10.2,
-      reach: 2.6,
-      lobes: 19,
-      size: [0.85, 1.3],
-      flat: 0.62,
-      profile: [0.92, 1.06, 0.88, 0.6, 0.16],
-      light: 2300,
-    },
-    shoots: { rise: 0.12, wander: 0.3, most: 3000 },
-    wood: { colour: 0x6a5f55, girth: 0.17, stubs: 5 },
-    leaf: { card: 0.58, shade: 0.5, greens: [0x5d6d38, 0x69793f, 0x4f6032, 0x748447, 0x617239] },
-  }),
   BLUE_CEDAR = likeA(CEDAR, {
     bole: { height: 10.5, clear: 1.5, lean: 0.35, wander: 0.1 },
     crown: { foot: 1.8, top: 12.6, reach: 4.2, lobes: 23, profile: [1, 0.98, 0.78, 0.5, 0.16] },
@@ -177,10 +161,7 @@ export const PARK_TREES = Object.freeze({
   poplar: { species: POPLAR, forms: [{}] },
   plum: { species: PLUM, forms: [{}, form(PLUM, { height: 2 }, { foot: 1.1, top: 4.6, reach: 1.9, lobes: 14 })] },
   blueSpruce: { species: BLUE_SPRUCE, forms: [{}] },
-  blackPine: {
-    species: BLACK_PINE,
-    forms: [{}, form(BLACK_PINE, { height: 7 }, { foot: 1.6, top: 8, reach: 2.3, lobes: 16, light: 1900 })],
-  },
+  blackPine: TREE_KINDS.blackPine,
   cedar: { species: BLUE_CEDAR, forms: [{}] },
   juniper: { species: JUNIPER, forms: [{}, form(JUNIPER, {}, { top: 0.85, reach: 2.1, lobes: 19 })] },
   privet: { species: PRIVET, forms: [{}] },

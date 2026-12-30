@@ -4,15 +4,15 @@
  * @module
  */
 
-const STRAW = { grass: 0x8f8455, straw: 0xc6a873, earth: 0xc2ac84, stones: 0xcfc3ad },
+const STRAW = { grass: 0x8f8455, straw: 0xb39d70, earth: 0xb09c78, stones: 0xcfc3ad },
   GRAVEL = { grass: 0x7f7a50, straw: 0xc0aa7c, earth: 0xbda988, stones: 0xcbbca0 };
 
 /** `line` round each, its `turf` as an area of the ground, and how that is covered, as an area of `createNaturalCover`, with what is left `unmown`; `trees` and `low` along the lines of its `rows`, as `plantWays` takes them. */
 export const DRY_GROUND = [
   {
     line: '-117.8,252 -110,247 -99,240 -96.8,250 -97.8,275 -99.6,297 -103,311 -117.5,314 -118.4,333 -123.4,333 -125,320 -126.7,305 -127.8,298.5 -129.4,295.2 -131.6,292.6 -135,290.2 -139.5,288.8 -143.8,288.6 -143.8,287 -117.8,277.6',
-    turf: { surface: 'grass', colour: 0xbb9f72, wear: 0.6, seed: 4 },
-    cover: { soft: 1.2, dry: 0.97, damp: 0, stony: 0.3, worn: 0.16, tones: STRAW },
+    turf: { surface: 'grass', colour: 0xbb9f72, wear: 0.6, seed: 4, covered: true },
+    cover: { soft: 4, dry: 0.97, damp: 0, stony: 0.3, worn: 0.16, tones: STRAW },
     unmown: { line: '-124,316 -121,300 -109,272 -106,254', width: 17, soft: 4, tall: 0.42 },
   },
   {
