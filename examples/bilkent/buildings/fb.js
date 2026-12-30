@@ -40,34 +40,24 @@ const EXIT = {
   ],
 };
 const door = to => [{ to, along: 0.25, wide: 1.1 }];
+const NORTH_ROOMS = {
+  cut: 'x',
+  at: [49.8, 61],
+  parts: ['north1', 'north2', 'north3'].map(name => ({ name, doors: door('corridorNorth') })),
+};
+const EAST_ROOMS = ['east1', 'east2', 'east3'].map(name => ({ name, doors: door('spine') }));
+const [STAIRS, HALL] = ['stairs', 'hall'].map(name => ({ name, sides: { spine: 'open' }, floor: STONE }));
+const CORRIDOR = { name: 'corridorNorth', use: 'studyCorridor', sides: { spine: 'open' }, floor: STONE };
+const SPINE = { name: 'spine', use: 'studyCorridor', floor: STONE };
+const wings = (washrooms, south) => [
+  { cut: 'z', at: [-9.6, 2.6], parts: [STAIRS, HALL, { name: south }] },
+  SPINE,
+  { cut: 'z', at: [-15.4, -7, 2], parts: [washrooms, ...EAST_ROOMS] },
+];
 const walls = (washrooms, south) => ({
   cut: 'z',
   at: [-21.6, -18.8],
-  parts: [
-    { cut: 'x', at: [49.8, 61], parts: ['north1', 'north2', 'north3'].map(name => ({ name, doors: door('corridorNorth') })) },
-    { name: 'corridorNorth', use: 'studyCorridor', sides: { spine: 'open' }, floor: STONE },
-    {
-      cut: 'x',
-      at: [46, 49],
-      parts: [
-        {
-          cut: 'z',
-          at: [-9.6, 2.6],
-          parts: [
-            { name: 'stairs', sides: { spine: 'open' }, floor: STONE },
-            { name: 'hall', sides: { spine: 'open' }, floor: STONE },
-            { name: south },
-          ],
-        },
-        { name: 'spine', use: 'studyCorridor', floor: STONE },
-        {
-          cut: 'z',
-          at: [-15.4, -7, 2],
-          parts: [washrooms, ...['east1', 'east2', 'east3'].map(name => ({ name, doors: door('spine') }))],
-        },
-      ],
-    },
-  ],
+  parts: [NORTH_ROOMS, CORRIDOR, { cut: 'x', at: [46, 49], parts: wings(washrooms, south) }],
 });
 const UPPER = walls(WASHROOMS, 'theatre');
 const STOREY = { height: 3.7, stairs: [STAIR] };

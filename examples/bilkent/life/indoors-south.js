@@ -12,19 +12,22 @@ const heldAt = periods => lessonHours({ first: 8.5, long: 5 / 6, gap: 1 / 6, cou
 const taughtBy = who => ({ does: 'lecture', teacher: TEACHERS[who], minutes: [70, 160] });
 
 const NORTH = Math.PI, // which way somebody looks
-  WEST = -Math.PI / 2,
-  /** Open from one hour to another, people coming and going by little and little. */
-  open = (from, to, share = 1) => [[from, 0], [from + 0.3, share], [to - 0.4, share], [to, 0]], // prettier-ignore
-  /** A studio class before noon and one after it, with a few who stay between. */
-  CLASS = [[9.4, 0], [9.7, 1], [12.4, 1], [12.6, 0.25], [13.5, 0.3], [13.75, 1], [17.4, 1], [17.6, 0.3], [21, 0.2], [22, 0]], // prettier-ignore
+  WEST = -Math.PI / 2;
+
+/** Open from one hour to another, people coming and going by little and little. */
+const open = (from, to, share = 1) => [[from, 0], [from + 0.3, share], [to - 0.4, share], [to, 0]]; // prettier-ignore
+
+/** A studio class before noon and one after it, with a few who stay between. */
+const CLASS = [[9.4, 0], [9.7, 1], [12.4, 1], [12.6, 0.25], [13.5, 0.3], [13.75, 1], [17.4, 1], [17.6, 0.3], [21, 0.2], [22, 0]], // prettier-ignore
   /** A night before a jury: some all day, more the later it is. */
   JURY = [[9.4, 0], [9.8, 0.5], [13, 0.4], [15, 0.8], [18, 1], [23.5, 0.8], [24, 0.6]], // prettier-ignore
   /** A coffee house: most in the afternoon. */
   COFFEE = [[8, 0], [8.4, 0.5], [10.4, 0.7], [11.8, 1], [13.8, 0.8], [15.5, 1], [18, 0.7], [20.6, 0.4], [21, 0]], // prettier-ignore
   /** A canteen. */
   MEALS = [[8.5, 0], [9, 0.12], [11.3, 0.2], [12, 1], [13.4, 1], [14.2, 0.25], [17.2, 0.2], [18, 0.7], [19.4, 0.7], [20.2, 0.2], [22, 0]], // prettier-ignore
-  QUEUES = [[8.4, 0], [8.6, 1], [20, 1], [20.6, 0]], // prettier-ignore
-  betweenClasses = (storey, room, many) => ({
+  QUEUES = [[8.4, 0], [8.6, 1], [20, 1], [20.6, 0]]; // prettier-ignore
+
+const betweenClasses = (storey, room, many) => ({
     storey,
     room,
     does: { chat: 4, read: 2, phone: 3 },

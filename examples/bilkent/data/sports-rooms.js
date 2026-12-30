@@ -15,7 +15,7 @@ const LEFT = Math.PI / 2,
   GYM_LID = ANNEX - UP - SLAB,
   HIGH_LID = COURT_ROOF - ANNEX - SLAB;
 
-const BANNERS = [
+const CLOTHS = [
   { stripes: [0x293e77, 0xa13539], figures: [{ shape: 'disc', wide: 0.78, color: WHITE }] },
   { cloth: 0xd8d5c9, figures: [] },
   {
@@ -25,7 +25,8 @@ const BANNERS = [
       { shape: 'star', wide: 0.34, at: [0.5, 0.575], color: WHITE },
     ],
   },
-].map((cloth, i) => ({
+];
+const BANNERS = CLOTHS.map((cloth, i) => ({
   thing: 'wallBanner',
   wide: 1.38,
   long: 2.09,

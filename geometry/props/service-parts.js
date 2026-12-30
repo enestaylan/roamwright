@@ -25,7 +25,7 @@ import { Matrix4 } from 'three';
 import { mulberry32 } from '../../math/numbers/random.js';
 import { definePart } from '../builder/assemble.js';
 import { C } from '../builder/primitives.js';
-import { lattice } from '../machines/gear-parts.js';
+import { lattice } from '../vehicles/part-stuffs.js';
 import { BEHIND, OVER, standAt, within } from './craft.js';
 import { writeSheet } from './shared-corners.js';
 import { metalBench } from './sheet-metal.js';

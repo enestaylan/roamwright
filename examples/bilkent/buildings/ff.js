@@ -444,7 +444,7 @@ const loggia = roundLoggia(
       { outer: 13, inner: 11.6, y0: -1.71, y1: -1.09, steps: 4, share: [0.11, 1], ...STEPS },
       { outer: 10.4, inner: 8, y0: -1.09, y1: 0, steps: 7, ...STEPS },
     ],
-    balcony: { inner: 8.6, outer: 11.9, y: 4.1, thick: 0.34, ...SLAB, rail: { colour: GREEN, high: 1 } },
+    balcony: { inner: 8.6, outer: 11.9, y: 4.1, thick: 0.34, ...SLAB, rail: { colour: BEIGE, hand: BEIGE, high: 1, filled: true } },
     roof: { inner: 8.4, outer: 17.5, under: 11.7, thick: 0.5, ...SLAB, wear: 0.2 },
     columns: [
       { radius: 16.7, shares: [0.12, 0.27, 0.42, 0.58, 0.73, 0.88], foot: -1.71, ...COLUMN },

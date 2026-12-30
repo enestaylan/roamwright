@@ -7,7 +7,7 @@ import { readMapLine } from '../geometry/maps/map-features.js';
 import { plans } from '../examples/bilkent/buildings.js';
 import { coffeeGrounds } from '../examples/bilkent/coffee-house/grounds.js';
 import { MAIN_WALK, SINGLES_IN_PITS } from '../examples/bilkent/data/planting.js';
-import { campusGround } from '../examples/bilkent/ground.js';
+import { campusGround, thingsByHouses } from '../examples/bilkent/ground.js';
 import { SLOPE_BEDS } from '../examples/bilkent/lojmans/slope.js';
 import { HARD, isOutside, standingOn } from '../examples/bilkent/standing.js';
 
@@ -65,4 +65,16 @@ test('all that stands there can come from a worker, and whoever walks goes round
       `none by the coffee house at ${x},${z}`,
     );
   assert.ok(stems.every(({ x, z }) => barred.has(`${x},${z}`)));
+});
+
+test('beside-houses: no hedge or trunk stands in what a house has on the ground before it', () => {
+  const things = thingsByHouses(),
+    cage = things.find(({ x, z }) => Math.hypot(x - 132.1, z - 198.5) < 0.5), // the prayer house's, for bags of rubbish
+    plants = [
+      ...stems,
+      ...low.flatMap(({ rows }) => Array.from({ length: rows.length / 8 }, (_, i) => ({ x: rows[i * 8], z: rows[i * 8 + 2] }))),
+    ];
+  assert.ok(cage);
+  const inIt = plants.filter(({ x, z }) => Math.hypot(x - cage.x, z - cage.z) < 1.6);
+  assert.deepEqual(inIt, []);
 });

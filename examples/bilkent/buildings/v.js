@@ -112,25 +112,12 @@ const services = {
 const middle = back => ({ cut: 'z', at: [13.4], parts: [services, back] });
 const seminar = { name: 'seminar', use: 'seminarRoom', doors: [{ to: 'stairs', at: [13, 13.4], wide: 0.95 }] };
 
-// One storey with the feet of two halls, and the one over it.
+// One storey with the feet of two halls, and the one over it: behind the hall at the north wall.
+const behind = (north, parts) => ({ cut: 'z', at: [5.6], parts: [north, { cut: 'x', at: [12.2, 27.6], parts }] });
+const HALLS = [lecture('west', 6.1, 10.8), middle(seminar), lecture('east', 33.7, 29)];
 const lower = (signs, north) => ({
   height: 3.6,
-  rooms: roomsTold(
-    {
-      cut: 'z',
-      at: [5.6],
-      parts: [
-        north,
-        {
-          cut: 'x',
-          at: [12.2, 27.6],
-          parts: [lecture('west', 6.1, 10.8), middle(seminar), lecture('east', 33.7, 29)],
-        },
-      ],
-    },
-    {},
-    { signs },
-  ),
+  rooms: roomsTold(behind(north, HALLS), {}, { signs }),
   stairs: UP,
 });
 const GALLERY = {
@@ -145,28 +132,11 @@ const HIGH_ROOM = {
   ceiling: { surface: 'panel', colour: 0xc9c7c2, high: 3 },
   lamps: { every: 3.2, size: 0.2 },
 };
+const TUTORS = { name: 'tutors', use: 'office', doors: [{ to: 'stairs', at: [13, 13.4], wide: 0.95 }] };
+const TOPS = [{ name: 'west', over: 'west', ...HIGH_ROOM }, middle(TUTORS), { name: 'east', over: 'east', ...HIGH_ROOM }];
 const over = (north, stairs) => ({
   height: 3.6,
-  rooms: roomsTold(
-    {
-      cut: 'z',
-      at: [5.6],
-      parts: [
-        north,
-        {
-          cut: 'x',
-          at: [12.2, 27.6],
-          parts: [
-            { name: 'west', over: 'west', ...HIGH_ROOM },
-            middle({ name: 'tutors', use: 'office', doors: [{ to: 'stairs', at: [13, 13.4], wide: 0.95 }] }),
-            { name: 'east', over: 'east', ...HIGH_ROOM },
-          ],
-        },
-      ],
-    },
-    {},
-    { signs: {} },
-  ),
+  rooms: roomsTold(behind(north, TOPS), {}, { signs: {} }),
   stairs,
 });
 const UP = [

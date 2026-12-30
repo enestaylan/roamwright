@@ -10,7 +10,7 @@ import { createOutlineField } from 'roamwright/math/plane/outline-field.js';
 import { blocksOf } from 'roamwright/motion/towns/foot-blocks.js';
 import { HOUSES } from './data/houses.js';
 import { furniture } from './furnished.js';
-import { crossings, doorsOfCampus } from './ground.js';
+import { crossings, doorsOfCampus, thingsByHouses } from './ground.js';
 import { PLAIN } from './outskirts.js';
 import { SLOPE_SHEDS } from './lojmans/slope.js';
 import { PLAY_CLEAR } from './lojmans/playground.js';
@@ -55,6 +55,7 @@ export function standingOn({ surfaceAt, groundAt }, roads) {
       ...[...furnished, ...ROUNDED].map(({ x, z }) => ({ x, z, r: 2 })),
       ...crossed.map(({ x, z }) => ({ x, z, r: 7 })),
       ...doorsOfCampus().map(({ x, z, nx, nz }) => ({ x: x + nx * 2.2, z: z + nz * 2.2, r: 3.6 })),
+      ...thingsByHouses(),
     ],
     more = quarterPlants({ isSoft, roads, houses: [...outlines, ...BARE], things: clear }),
     { trees, pits, low } = plantedPlaces({ surfaceAt, heightAt: groundAt }, { isOpen, seed: SEED, clear, more }),
