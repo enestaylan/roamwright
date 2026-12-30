@@ -90,10 +90,10 @@ async function visit(driver, run, { name, address, view, quality, ahead, viewpor
       viewport,
       storage: fits ? { muted: '1' } : { quality, muted: '1' },
       async prepare(context, opened) {
-        await context.addInitScript(
-          cores => Object.defineProperty(Navigator.prototype, 'hardwareConcurrency', { get: () => cores }),
-          run.cores,
-        );
+        await context.addInitScript(cores => {
+          Object.defineProperty(Navigator.prototype, 'hardwareConcurrency', { get: () => cores });
+          globalThis.roamwrightCores = cores; // whatever the runner said
+        }, run.cores);
         if (run.throttle > 1) await (await context.newCDPSession(opened)).send('Emulation.setCPUThrottlingRate', { rate: run.throttle });
       },
     });

@@ -1,0 +1,3 @@
+# What the checks cannot find by looking (scripts/world-settings.mjs).
+names: # places of the campus whose name is also a word of the dictionary, so that no `name` of the data tells it
+  - odeon

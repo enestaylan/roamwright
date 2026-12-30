@@ -35,6 +35,20 @@ const leather = paint(into, { color: 0x69493d, of: 'leather', worn: 0.4 }); // t
 
 **Gives back:** The linear colour. **Shown by:** [scenes.js](../../examples/scenes.js).
 
+## A floor, rows of seats, a stage, a market or a platform under a broad roof that are lit as if under it
+
+`roofed` of `geometry/builder/roofed-faces.js` ([Parts](part.md)). Faces that lie under a wide roof: they see less of the sky than faces in the open, so the light on them is that which comes back off what stands round them, warmer and dimmer. Worker-safe.
+
+```js
+import { CityFaces } from 'roamwright/geometry/builder/city-surface.js';
+import { roofed } from 'roamwright/geometry/builder/roofed-faces.js';
+
+const faces = new CityFaces();
+roofed(faces, 0.4, () => faces.ground([[0, 0, 0], [4, 0, 0], [0, 0, 4], [4, 0, 4]], [[0, 0], [4, 0], [0, 4], [4, 4]]));
+```
+
+**Gives back:** What `lay` returned. **Shown by:** [bilkent/odeon/body.js](../../examples/bilkent/odeon/body.js).
+
 ## A machine that stands still, half open or let down, in one shape with what is round it
 
 `assembleAs` of `geometry/builder/posed-build.js` ([Parts](part.md)). A whole whose parts can move, built as it stands at one moment: a bridge half drawn up, an engine wound, a hook let down. For what never moves in a picture; it is then part of what it is built into, and costs nothing of its own. Worker-safe.
@@ -119,6 +133,8 @@ const faces = new CityFaces().use(SURFACE.wood, [0.4, 0.2, 0.1]);
 layTube(faces, roundLine([[0, 0.9, 0], [3, 2.4, 0], [3, 2.4, 0.4], [6, 3.9, 0.4]], 0.15), 0.024);
 ```
 
+**Shown by:** [bilkent/odeon/ends.js](../../examples/bilkent/odeon/ends.js), [bilkent/odeon/house.js](../../examples/bilkent/odeon/house.js).
+
 ## A rounded thing among a street's boxes: a sack, a scooter, a lamp's shade
 
 `loftFaces` of `geometry/builder/city-loft.js` ([Matter and motion](matter.md)). Rounded bodies of a town's faces: a skin drawn over rings along a line, for what is neither a box nor turned on a lathe: a scooter's tail, a sack, a seat, a boat's fender; and a ring of round section, for a tyre or a hoop. Shaded as one round surface. Worker-safe.
@@ -169,7 +185,7 @@ faces.panel(0, 0, length, 3); // three metres high
 
 **Shown by:** [bilkent/country.js](../../examples/bilkent/country.js), [bilkent/ground.js](../../examples/bilkent/ground.js).
 
-**In `SURFACE`:** `paint`, `brick`, `stone`, `concrete`, `render`, `metal`, `asphalt`, `flags`, `setts`, `granite`, `marking`, `felt`, `slate`, `wood`, `soil`, `panel`, `grass`, `gravel`, `lamp`, `signal`, `quay`, `cloth`, `tile`, `steel`, `pantiles`, `rubble`, `precast`, `grate`, `chequer`, `drain`, `veneer`, `gutter`.
+**In `SURFACE`:** `paint`, `brick`, `stone`, `concrete`, `render`, `metal`, `asphalt`, `flags`, `setts`, `granite`, `marking`, `felt`, `slate`, `wood`, `soil`, `panel`, `grass`, `gravel`, `lamp`, `signal`, `quay`, `cloth`, `tile`, `steel`, `pantiles`, `rubble`, `precast`, `grate`, `chequer`, `drain`, `veneer`, `travertine`, `gutter`.
 
 ## A wheel, a pipe, a can, a hoop or a loaf among the faces of a town
 

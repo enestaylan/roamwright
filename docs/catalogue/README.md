@@ -155,6 +155,7 @@ What everything is made of and moved by: skin, stone, cloth, wood, water, light;
 - [a frieze of soldiers, horsemen and a king on his throne for a palace wall](math-textures.md#a-frieze-of-soldiers-horsemen-and-a-king-on-his-throne-for-a-palace-wall): `createFriezeFigures`
 - [a function of my own that tells an author of an option it does not know](runtime-kinds.md#a-function-of-my-own-that-tells-an-author-of-an-option-it-does-not-know): `checkOptions`
 - [a gait stored for the graphics card, so that a thousand can walk](motion-bodies.md#a-gait-stored-for-the-graphics-card-so-that-a-thousand-can-walk): `packPoseTable`
+- [a glass curtain on cables, a shingled glass roof, a net with panes in it](rendering-materials.md#a-glass-curtain-on-cables-a-shingled-glass-roof-a-net-with-panes-in-it): `createPaneNet`
 - [a great mesh of which only what is in view is drawn](geometry-meshes.md#a-great-mesh-of-which-only-what-is-in-view-is-drawn): `tileTriangles`
 - [a great old stone, rounded and eaten by the weather](geometry-shapes.md#a-great-old-stone-rounded-and-eaten-by-the-weather): `weatheredBody`
 - [a ground's material built up in layers of your own GLSL](rendering-land.md#a-grounds-material-built-up-in-layers-of-your-own-glsl): `createLandMaterial`
@@ -217,6 +218,7 @@ What everything is made of and moved by: skin, stone, cloth, wood, water, light;
 - [a scene with a large cast that sends all its bones to the card at once](rendering-bodies.md#a-scene-with-a-large-cast-that-sends-all-its-bones-to-the-card-at-once): `createBoneAtlas`
 - [a second picture to draw into that has the same format as the first](rendering-gpu.md#a-second-picture-to-draw-into-that-has-the-same-format-as-the-first): `createMatchingRenderTarget`
 - [a shape that no box or tube gives: a gourd, a statue's cloak, a hide](geometry-shapes.md#a-shape-that-no-box-or-tube-gives-a-gourd-a-statues-cloak-a-hide): `createSculptor`
+- [a sheet of cloth, net or pierced metal whose corners came from a worker, as a mesh](rendering-materials.md#a-sheet-of-cloth-net-or-pierced-metal-whose-corners-came-from-a-worker-as-a-mesh): `sheetMesh`
 - [a sheet of water, clear at its edge and dark where it is deep](rendering-water.md#a-sheet-of-water-clear-at-its-edge-and-dark-where-it-is-deep): `createSimpleWater`
 - [a small plant of my own, made of blades, stalks and leaves](geometry-plants.md#a-small-plant-of-my-own-made-of-blades-stalks-and-leaves): `createPlantShape`
 - [a small plant or shape of my own put together once and copied many times](geometry-plants.md#a-small-plant-or-shape-of-my-own-put-together-once-and-copied-many-times): `addShape`
@@ -355,6 +357,7 @@ What everything is made of and moved by: skin, stone, cloth, wood, water, light;
 - [people or boats that are drawn in the water's mirror only where they stand](rendering-mirrors.md#people-or-boats-that-are-drawn-in-the-waters-mirror-only-where-they-stand): `initMirrorBounds`
 - [people or creatures with striped or painted skin](rendering-materials.md#people-or-creatures-with-striped-or-painted-skin): `skinPatternShader`
 - [people who are lit as they walk under a street lamp at night](rendering-light.md#people-who-are-lit-as-they-walk-under-a-street-lamp-at-night): `standUnderLamps`
+- [perforated metal, wire net or a fine grille one can see through](rendering-materials.md#perforated-metal-wire-net-or-a-fine-grille-one-can-see-through): `createPiercedSheet`
 - [pieces of a shattered floor, a tombstone or a great slab](geometry-land-a-f.md#pieces-of-a-shattered-floor-a-tombstone-or-a-great-slab): `buildBrokenSlab`
 - [planks, beams and a keel whose grain runs along the wood](geometry-ships.md#planks-beams-and-a-keel-whose-grain-runs-along-the-wood): `TimberBuilder`
 - [planks, posts and boards that look sawn, with darker ends](geometry-props-s-z.md#planks-posts-and-boards-that-look-sawn-with-darker-ends): `timber`
@@ -607,6 +610,7 @@ What a whole is put together from: a hand, a garment, a wall, a floor, a wheel. 
 - [a chain of light or of a spell, thrown over a land or round somebody](rendering-effects.md#a-chain-of-light-or-of-a-spell-thrown-over-a-land-or-round-somebody): `createGhostChains`
 - [a chain to a collar or a wrist of somebody who walks about, a hound on its chain, captives before a wagon](rendering-props.md#a-chain-to-a-collar-or-a-wrist-of-somebody-who-walks-about-a-hound-on-its-chain-captives-before-a-wagon): `createBoundChains`
 - [a chain-link fence or a mesh cage round a court, a playground, a yard or bins](geometry-towns-m-r.md#a-chain-link-fence-or-a-mesh-cage-round-a-court-a-playground-a-yard-or-bins): `buildMeshFence`
+- [a chair of wire net or pierced steel, hundreds of light seats in the rows of a stand, a garden chair](geometry-props-m-r.md#a-chair-of-wire-net-or-pierced-steel-hundreds-of-light-seats-in-the-rows-of-a-stand-a-garden-chair): `netChair`
 - [a chair, a stool or a table of bent steel tube, with a moulded shell, an arm to write on or a coated top](geometry-props-s-z.md#a-chair-a-stool-or-a-table-of-bent-steel-tube-with-a-moulded-shell-an-arm-to-write-on-or-a-coated-top): `tubeFrame`
 - [a change of the picture that nobody sees happen](rendering-picture.md#a-change-of-the-picture-that-nobody-sees-happen): `createUnseenMoment`
 - [a check that the highest quality level holds nothing back](runtime-device.md#a-check-that-the-highest-quality-level-holds-nothing-back): `levelFaults`
@@ -737,6 +741,7 @@ What a whole is put together from: a hand, a garment, a wall, a floor, a wheel. 
 - [a floor that rises in rows, for a lecture hall, a cinema or a stand, with steps up its aisles](geometry-props-m-r.md#a-floor-that-rises-in-rows-for-a-lecture-hall-a-cinema-or-a-stand-with-steps-up-its-aisles): `rowsPlan`
 - [a floor with walls that carries whoever stands on it up and down](motion-solids.md#a-floor-with-walls-that-carries-whoever-stands-on-it-up-and-down): `liftedField`
 - [a floor, a flat roof or a balcony of any outline, with a railing along its edge](geometry-premises.md#a-floor-a-flat-roof-or-a-balcony-of-any-outline-with-a-railing-along-its-edge): `joinRails`
+- [a floor, rows of seats, a stage, a market or a platform under a broad roof that are lit as if under it](geometry-builder.md#a-floor-rows-of-seats-a-stage-a-market-or-a-platform-under-a-broad-roof-that-are-lit-as-if-under-it): `roofed`
 - [a fly, a wasp or a dragonfly with clear veined wings](geometry-animals.md#a-fly-a-wasp-or-a-dragonfly-with-clear-veined-wings): `dragonflyBody`
 - [a folding stool or chair, or cloth slung between two rails](geometry-props-a-f.md#a-folding-stool-or-chair-or-cloth-slung-between-two-rails): `crossedLegs`
 - [a footpath that fades on rock, in a bog and at the water](geometry-land-s-z.md#a-footpath-that-fades-on-rock-in-a-bog-and-at-the-water): `createTrailWear`
@@ -751,6 +756,7 @@ What a whole is put together from: a hand, a garment, a wall, a floor, a wheel. 
 - [a galley's oars that pull together, trail or lie shipped](geometry-ships.md#a-galleys-oars-that-pull-together-trail-or-lie-shipped): `oarMatrix`
 - [a gangway from a quay up to a ship, to walk over](geometry-towns-g-l.md#a-gangway-from-a-quay-up-to-a-ship-to-walk-over): `buildGangway`
 - [a garden table, a heater for a terrace](geometry-props-s-z.md#a-garden-table-a-heater-for-a-terrace): `slatTable`
+- [a garden wall with a gate, a screen of stone with square openings, a loggia's back wall](geometry-premises.md#a-garden-wall-with-a-gate-a-screen-of-stone-with-square-openings-a-loggias-back-wall): `thickWall`
 - [a gardener, a guard, a cook, a sweeper or a teacher dressed for their work](geometry-people-g-l.md#a-gardener-a-guard-a-cook-a-sweeper-or-a-teacher-dressed-for-their-work): `STAFF_LOOKS`
 - [a gargoyle or a stone beast on a pillar; a statue of a robed figure; what is left of a fallen colossus; masks carved up a doorway; a coiled serpent carved on a wall; the arms and horns of a great idol; beasts carved round a door](geometry-towns-a-f.md#a-gargoyle-or-a-stone-beast-on-a-pillar-a-statue-of-a-robed-figure-what-is-left-of-a-fallen-colossus-masks-carved-up-a-doorway-a-coiled-serpent-carved-on-a-wall-the-arms-and-horns-of-a-great-idol-beasts-carved-round-a-door): `grotesque`
 - [a garment of my own, told once and worn by anybody](geometry-people-g-l.md#a-garment-of-my-own-told-once-and-worn-by-anybody): `garmentOf`
@@ -849,6 +855,7 @@ What a whole is put together from: a hand, a garment, a wall, a floor, a wheel. 
 - [a landing stage on piles, or a track of logs over a bog](geometry-props-s-z.md#a-landing-stage-on-piles-or-a-track-of-logs-over-a-bog): `buildTimberDeck`
 - [a large mesh sent to the graphics card over several frames](runtime-workers.md#a-large-mesh-sent-to-the-graphics-card-over-several-frames): `createHandOver`
 - [a lathe, a milling machine or a grinder for a machine shop](geometry-props-m-r.md#a-lathe-a-milling-machine-or-a-grinder-for-a-machine-shop): `turningLathe`
+- [a lattice girder, a truss, a steel arch over a stage or a stand, a lattice mast, a beam for stage lamps](geometry-towns-g-l.md#a-lattice-girder-a-truss-a-steel-arch-over-a-stage-or-a-stand-a-lattice-mast-a-beam-for-stage-lamps): `archLine`
 - [a lean-to or a porch roofed with thatch, reeds or palm leaves](geometry-towns-s-z.md#a-lean-to-or-a-porch-roofed-with-thatch-reeds-or-palm-leaves): `thatchSlope`
 - [a ledge, an eave or a base that goes round a corner](geometry-premises.md#a-ledge-an-eave-or-a-base-that-goes-round-a-corner): `neighbourOf`
 - [a leg or an arm that ends where I say, with its knee or elbow pointing where I say](motion-bodies.md#a-leg-or-an-arm-that-ends-where-i-say-with-its-knee-or-elbow-pointing-where-i-say): `limbTo`
@@ -1072,6 +1079,7 @@ What a whole is put together from: a hand, a garment, a wall, a floor, a wheel. 
 - [a smooth face of rock before a land's own steep wall](geometry-land-g-l.md#a-smooth-face-of-rock-before-a-lands-own-steep-wall): `rolledWall`
 - [a snake whose body follows its head round every bend](motion-animals.md#a-snake-whose-body-follows-its-head-round-every-bend): `SerpentPath`
 - [a sofa, an upholstered armchair, a seat with a high soft back](geometry-props-s-z.md#a-sofa-an-upholstered-armchair-a-seat-with-a-high-soft-back): `sofa`
+- [a sound shell, a canopy of wood over a stage or a bandstand, a ceiling in stepped rings with lamps](geometry-towns-a-f.md#a-sound-shell-a-canopy-of-wood-over-a-stage-or-a-bandstand-a-ceiling-in-stepped-rings-with-lamps): `acousticCanopy`
 - [a spearman who levels the spear in both hands and raises the shield](motion-fights.md#a-spearman-who-levels-the-spear-in-both-hands-and-raises-the-shield): `shieldArm`
 - [a spider's web across a street, a gorge or a ruined tower, seen from below or from far off](geometry-animals.md#a-spiders-web-across-a-street-a-gorge-or-a-ruined-tower-seen-from-below-or-from-far-off): `buildHungWeb`
 - [a spiders' lair, or someone wrapped in web](rendering-props.md#a-spiders-lair-or-someone-wrapped-in-web): `createSilkFall`
@@ -1096,6 +1104,7 @@ What a whole is put together from: a hand, a garment, a wall, a floor, a wheel. 
 - [a streak of light behind a sword as it is swung](rendering-effects.md#a-streak-of-light-behind-a-sword-as-it-is-swung): `createBladeTrailPool`
 - [a street lamp with one arm or two, a mast on a median, a lamp for a car park or a path](geometry-towns-m-r.md#a-street-lamp-with-one-arm-or-two-a-mast-on-a-median-a-lamp-for-a-car-park-or-a-path): `roadLampLights`
 - [a street or a lane of an old town that climbs in long low steps with worn stones at their edges](geometry-towns-s-z.md#a-street-or-a-lane-of-an-old-town-that-climbs-in-long-low-steps-with-worn-stones-at-their-edges): `steppedStreet`
+- [a stretched roof, a tent over a stand or a stage, sheets of cloth hung under a roof against sun and echo](geometry-cloth.md#a-stretched-roof-a-tent-over-a-stand-or-a-stage-sheets-of-cloth-hung-under-a-roof-against-sun-and-echo): `ribbedRoof`
 - [a stretcher, or somebody asleep or sick under a blanket](geometry-props-s-z.md#a-stretcher-or-somebody-asleep-or-sick-under-a-blanket): `carryingPoles`
 - [a string of bulbs over tables, or a slack line to hang things on, set down as a thing of a room or a yard](geometry-props-s-z.md#a-string-of-bulbs-over-tables-or-a-slack-line-to-hang-things-on-set-down-as-a-thing-of-a-room-or-a-yard): `strungLine`
 - [a strip of pebbles, a bed of gravel or a heap of small stones](geometry-props-m-r.md#a-strip-of-pebbles-a-bed-of-gravel-or-a-heap-of-small-stones): `pebbleBed`
@@ -1678,6 +1687,7 @@ What a whole is put together from: a hand, a garment, a wall, a floor, a wheel. 
 - [things set or strewn along a quay, a road or a wall](geometry-towns-a-f.md#things-set-or-strewn-along-a-quay-a-road-or-a-wall): `placesBeside`
 - [things strewn at random that must not lie on each other](math-plane.md#things-strewn-at-random-that-must-not-lie-on-each-other): `placesApart`
 - [thousands of bones and skulls on the ground, drawn cheaply](geometry-props-m-r.md#thousands-of-bones-and-skulls-on-the-ground-drawn-cheaply): `createRemains`
+- [thousands of chairs in the round, each whole near the eye and plain from far off](rendering-batches.md#thousands-of-chairs-in-the-round-each-whole-near-the-eye-and-plain-from-far-off): `standRounds`
 - [thousands of small animals far off, a few triangles each](geometry-animals.md#thousands-of-small-animals-far-off-a-few-triangles-each): `speckBody`
 - [thousands of soldiers or people on the horizon, far too many to draw as people](geometry-props-a-f.md#thousands-of-soldiers-or-people-on-the-horizon-far-too-many-to-draw-as-people): `distantFigure`
 - [threads, strings or webs between two things or loose in the air](rendering-effects.md#threads-strings-or-webs-between-two-things-or-loose-in-the-air): `createSlungThreads`
@@ -2044,6 +2054,7 @@ Many together, and where they are: a crowd, a herd, a street, a quarter, a harbo
 - [a laid-out land with country round it, its tiles built in any order or by several workers](geometry-ground.md#a-laid-out-land-with-country-round-it-its-tiles-built-in-any-order-or-by-several-workers): `layCountry`
 - [a land of a million points baked in seconds, with its wear, its horizon and its woods each on a core of its own](runtime-workers.md#a-land-of-a-million-points-baked-in-seconds-with-its-wear-its-horizon-and-its-woods-each-on-a-core-of-its-own): `bakeLandInOrder`
 - [a land's ground from two or three functions of your own](geometry-land-g-l.md#a-lands-ground-from-two-or-three-functions-of-your-own): `createLand`
+- [a large round fountain before a public building, with a bowl that runs over](geometry-towns-a-f.md#a-large-round-fountain-before-a-public-building-with-a-bowl-that-runs-over): `bowlFountain`
 - [a leaking dam, a failing dyke or spouts, moving and with their spray](rendering-water.md#a-leaking-dam-a-failing-dyke-or-spouts-moving-and-with-their-spray): `createWaterJets`
 - [a lecture hall, a cinema or a theatre: rising rows of seats, a stage and what stands on it](geometry-rooms.md#a-lecture-hall-a-cinema-or-a-theatre-rising-rows-of-seats-a-stage-and-what-stands-on-it): `tieredHall`
 - [a list of people I placed, given to the crowd that draws them](rendering-people.md#a-list-of-people-i-placed-given-to-the-crowd-that-draws-them): `registerCrowd`
@@ -2151,6 +2162,7 @@ Many together, and where they are: a crowd, a herd, a street, a quarter, a harbo
 - [a world whose ground is a square, a campus, a park or streets, with levels, steps and pools](rendering-world.md#a-world-whose-ground-is-a-square-a-campus-a-park-or-streets-with-levels-steps-and-pools): `createLaidLand`
 - [a yurt of hides, a clan's standard and a hearth on the steppe](geometry-props-m-r.md#a-yurt-of-hides-a-clans-standard-and-a-hearth-on-the-steppe): `createSteppeCampProps`
 - [an altar with candles, a painting on a wall or a bar with its shelves](geometry-rooms.md#an-altar-with-candles-a-painting-on-a-wall-or-a-bar-with-its-shelves): `createRoomChamber`
+- [an amphitheatre, an odeon, a Greek or Roman theatre, a stand of rows in the round before a stage](geometry-premises.md#an-amphitheatre-an-odeon-a-greek-or-roman-theatre-a-stand-of-rows-in-the-round-before-a-stage): `roundTheatre`
 - [an arena with its rows of stone seats and gates](geometry-towns-a-f.md#an-arena-with-its-rows-of-stone-seats-and-gates): `buildAmphitheatre`
 - [an army of several troops, and how many riders and wagons it has](motion-troops.md#an-army-of-several-troops-and-how-many-riders-and-wagons-it-has): `musterHost`
 - [an army or a herd of great beasts, hundreds of them](rendering-animals.md#an-army-or-a-herd-of-great-beasts-hundreds-of-them): `createStrideHerd`
@@ -2744,8 +2756,8 @@ What stands round the world on the screen: its keys, its search, its panels.
 
 - [geometry/animals](geometry-animals.md): 83 components, 97 other modules
 - [geometry/bodies](geometry-bodies.md): 7 components, 0 other modules
-- [geometry/builder](geometry-builder.md): 25 components, 2 other modules
-- [geometry/cloth](geometry-cloth.md): 4 components, 0 other modules
+- [geometry/builder](geometry-builder.md): 26 components, 2 other modules
+- [geometry/cloth](geometry-cloth.md): 5 components, 0 other modules
 - [geometry/ground](geometry-ground.md): 40 components, 2 other modules
 - [geometry/land, a-f](geometry-land-a-f.md): 31 components, 5 other modules
 - [geometry/land, s-z](geometry-land-s-z.md): 38 components, 5 other modules
@@ -2759,18 +2771,18 @@ What stands round the world on the screen: its keys, its search, its panels.
 - [geometry/people, g-l](geometry-people-g-l.md): 33 components, 38 other modules
 - [geometry/people, m-r](geometry-people-m-r.md): 12 components, 10 other modules
 - [geometry/plants](geometry-plants.md): 53 components, 11 other modules
-- [geometry/premises](geometry-premises.md): 51 components, 10 other modules
+- [geometry/premises](geometry-premises.md): 53 components, 10 other modules
 - [geometry/props, a-f](geometry-props-a-f.md): 83 components, 4 other modules
 - [geometry/props, s-z](geometry-props-s-z.md): 85 components, 49 other modules
 - [geometry/props, g-l](geometry-props-g-l.md): 46 components, 0 other modules
-- [geometry/props, m-r](geometry-props-m-r.md): 64 components, 9 other modules
+- [geometry/props, m-r](geometry-props-m-r.md): 65 components, 9 other modules
 - [geometry/rooms](geometry-rooms.md): 35 components, 12 other modules
 - [geometry/shapes](geometry-shapes.md): 15 components, 0 other modules
 - [geometry/ships](geometry-ships.md): 21 components, 8 other modules
 - [geometry/stones](geometry-stones.md): 13 components, 0 other modules
-- [geometry/towns, a-f](geometry-towns-a-f.md): 104 components, 27 other modules
+- [geometry/towns, a-f](geometry-towns-a-f.md): 106 components, 27 other modules
 - [geometry/towns, s-z](geometry-towns-s-z.md): 91 components, 11 other modules
-- [geometry/towns, g-l](geometry-towns-g-l.md): 47 components, 14 other modules
+- [geometry/towns, g-l](geometry-towns-g-l.md): 48 components, 14 other modules
 - [geometry/towns, m-r](geometry-towns-m-r.md): 66 components, 2 other modules
 - [geometry/vehicles](geometry-vehicles.md): 26 components, 10 other modules
 - [math/land](math-land.md): 7 components, 5 other modules
@@ -2799,7 +2811,7 @@ What stands round the world on the screen: its keys, its search, its panels.
 - [motion/walking](motion-walking.md): 14 components, 8 other modules
 - [motion/weather](motion-weather.md): 5 components, 0 other modules
 - [rendering/animals](rendering-animals.md): 64 components, 14 other modules
-- [rendering/batches](rendering-batches.md): 19 components, 13 other modules
+- [rendering/batches](rendering-batches.md): 20 components, 13 other modules
 - [rendering/bodies](rendering-bodies.md): 8 components, 1 other module
 - [rendering/camera](rendering-camera.md): 15 components, 8 other modules
 - [rendering/effects](rendering-effects.md): 43 components, 4 other modules
@@ -2811,7 +2823,7 @@ What stands round the world on the screen: its keys, its search, its panels.
 - [rendering/machines](rendering-machines.md): 2 components, 0 other modules
 - [rendering/maps](rendering-maps.md): 17 components, 6 other modules
 - [rendering/marks](rendering-marks.md): 9 components, 1 other module
-- [rendering/materials](rendering-materials.md): 38 components, 18 other modules
+- [rendering/materials](rendering-materials.md): 41 components, 18 other modules
 - [rendering/measure](rendering-measure.md): 16 components, 6 other modules
 - [rendering/mirrors](rendering-mirrors.md): 9 components, 3 other modules
 - [rendering/pages](rendering-pages.md): 10 components, 3 other modules
