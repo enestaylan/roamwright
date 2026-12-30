@@ -98,13 +98,24 @@ test('the company of a place is there while the visitor is by it, and holds noth
         spaces: { solids: { add: () => nothing }, addOverhead: () => nothing },
         land: { groundAt: () => 0 },
       },
-      { name: 'keeper', make: named('keeper'), at: { x: 600, z: 0, with: [{ name: 'one', make: named('one'), at: [0, 1.2] }] } },
+      {
+        name: 'keeper',
+        make: named('keeper'),
+        as: { rests: ['pocket'] },
+        at: { x: 600, z: 0, with: [{ name: 'one', make: named('one'), at: [0, 1.2] }] },
+      },
     ),
+    // the card takes what it is told it may keep alone
+    draw = () =>
+      scene.traverse(({ geometry }) => {
+        for (const attribute of Object.values(geometry?.attributes ?? {})) attribute.onUploadCallback?.();
+      }),
     goes = async x => {
       camera.position.set(x, 1.7, 5);
       for (let i = 0; i < 40; i++) {
         comers.follow(1, camera.position);
         keeper.update(0.05);
+        draw();
         await new Promise(done => setTimeout(done, 1));
       }
       return made.one

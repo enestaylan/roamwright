@@ -23,6 +23,7 @@ import { createFigureBuilder } from '../../geometry/people/figure-body.js';
 import { lookOf, ofPeople } from '../../geometry/people/people-look.js';
 import { putParts } from '../../geometry/people/person-parts.js';
 import { createMovement } from '../../motion/people/movement.js';
+import { hipOf } from '../../motion/people/standing-hands.js';
 import { RENDER_LAYERS } from '../gpu/context.js';
 import { createFigureMaker, skinOnCard } from './figure-maker.js';
 import { NO_SKIN, dropNearSkins, giveNearSkins } from './figure-near-skins.js';
@@ -182,7 +183,8 @@ export function createPerson(words = {}, { detail = 0, material, head, kit = {},
       return thing;
     },
     forgetPoints() {
-      void figure.habits; // (what their hands do at rest is found from those)
+      void figure.habits; // (what their hands do at rest is found from those, and where their pockets are)
+      hipOf(figure);
       for (const { geometry } of [figure.lo, ...skins]) if (geometry.attributes.skinIndex) skinOnCard(geometry);
     },
     letGoBodies() {
