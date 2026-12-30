@@ -7,6 +7,7 @@ import { CENTER, CENTER_STAFF } from './center.js';
 import { rows as coffeeHouseRows, staff as coffeeHouseStaff } from '../coffee-house/people.js';
 import { WAITING } from './hours.js';
 import { SOUTH_INDOORS, USUALLY } from './indoors-south.js';
+import { IN_MOSQUE } from './mosque.js';
 
 const WORKDAY = [[8, 0], [8.5, 1], [17.4, 1], [18, 0]], // prettier-ignore
   OFFICES = [[8.2, 0], [8.8, 1], [12.2, 1], [12.5, 0.3], [13.3, 1], [17.2, 1], [18, 0]], // prettier-ignore
@@ -108,6 +109,7 @@ export const INDOORS_HERE = {
     { storey: 1, room: 'galley', line: [[15.8, 13.2], [15.8, 12.48], [13.55, 12.48]], serves: 22, many: 5, hours: COFFEE_TILL_LATE, staff: false }, // prettier-ignore
     { storey: 0, room: 'hall', does: { listen: 6, chat: 1, phone: 1 }, many: 11, hours: COFFEE_TILL_LATE },
   ],
+  mosque: IN_MOSQUE,
   meteksan: [
     {
       ...{ room: 'hall', does: 'wait', isAlone: true, share: 0.42, minutes: [0.5, 2.5], hours: SHOPPING },
@@ -378,7 +380,7 @@ export const HOUSES_WITH_PEOPLE = [
   }, // prettier-ignore
   all('ff', { most: 830, teachers: 10 }),
   all('fc', { most: 365, teachers: 6 }),
-  all('fb', { most: 370, teachers: 4 }),
+  all('fb', { most: 380, teachers: 4 }),
   all('fa', { most: 315, teachers: 1 }),
   all('fd', { most: 215 }),
   all('v', { most: 480, teachers: 4 }),

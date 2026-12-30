@@ -5,7 +5,7 @@ import { readdirSync } from 'node:fs';
 import { test } from 'node:test';
 
 import { closedBody } from '../examples/bilkent/bodies.js';
-import { BUILDINGS, plans } from '../examples/bilkent/buildings.js';
+import { BUILDINGS, ON_THEIR_PAGE, plans } from '../examples/bilkent/buildings.js';
 import { groundOf } from '../examples/bilkent/center/place.js';
 import { centerGrounds } from '../examples/bilkent/center/grounds.js';
 import { PLAIN, RAISED } from '../examples/bilkent/outskirts.js';
@@ -30,11 +30,17 @@ const campus = layCountry(campusGround(plans)),
   // It stands by files of its own (examples/bilkent/odeon/) in place of a body, and its doors open on the stone those lay.
   OF_ITSELF = 'odeon';
 
-test('every file of a building is on the campus, in place of a closed body', () => {
+test('every building beyond its standalone page replaces a mapped body on campus', () => {
   const files = readdirSync(new URL('../examples/bilkent/buildings/', import.meta.url)).map(name => name.replace(/\.js$/, '')),
+    placed = files.filter(name => !ON_THEIR_PAGE.includes(name)),
     bodies = [...HOUSES, ...PLAIN.filter(({ way }) => RAISED.has(way))];
-  assert.deepEqual(files.filter(name => !BUILDINGS[name]), [], 'to be named in examples/bilkent/buildings.js'); // prettier-ignore
-  assert.deepEqual(files.filter(name => name !== OF_ITSELF && !bodies.some(({ file }) => file === name)), [], 'without a mapped body'); // prettier-ignore
+  assert.equal(placed.length, files.length - ON_THEIR_PAGE.length, 'each standalone building has its own file');
+  assert.ok(
+    ON_THEIR_PAGE.every(name => !BUILDINGS[name]),
+    'a standalone building is not also on campus',
+  );
+  assert.deepEqual(placed.filter(name => !BUILDINGS[name]), [], 'to be named in examples/bilkent/buildings.js'); // prettier-ignore
+  assert.deepEqual(placed.filter(name => name !== OF_ITSELF && !bodies.some(({ file }) => file === name)), [], 'without a mapped body'); // prettier-ignore
 });
 
 test('the whole Center footprint, including the annex, stays clear of trees and plain buildings', () => {
