@@ -26,8 +26,7 @@ const PARAPET = { high: 0.9, thick: 0.25, cap: 0.08 }, // metres
   STREAKED = [0.2, 0.8], // how dirty a new wall is under its sills and its coping, and how much more an old one
   IN_SHADE = 0.62; // the share of the sky that the sides of a hole see
 
-const STAINED = 0.004, // metres before the wall
-  SLIT = 0.006,
+const SLIT = 0.006,
   OVER_DOOR = 0.08, // metres a pier begins over a door
   PROUD = 0.02, // metres an eave goes on past a wall that has none
   NEAR = 0.02, // metres at which two are at one place
@@ -67,25 +66,9 @@ function buildSlits(faces, hole, { holes, length, floor, seed }) {
  * @param {object} wall The wall's stuff.
  * @param {number} seed
  * @param {boolean} closed Whether the painted pane always stays.
- * @param {number} floor The height of the floor it stands over, metres: no stain runs further down.
  */
-function buildWindow(faces, hole, wall, seed, closed, floor) {
-  const {
-      u0,
-      u1,
-      v0,
-      v1,
-      sunk = 0.18,
-      panes = [2, 1],
-      bar = 0.05,
-      frame = 0x4a4642,
-      hood,
-      ledge,
-      surround,
-      guard,
-      stain = 0,
-      under,
-    } = hole,
+function buildWindow(faces, hole, wall, seed, closed) {
+  const { u0, u1, v0, v1, sunk = 0.18, panes = [2, 1], bar = 0.05, frame = 0x4a4642, hood, ledge, surround, guard } = hole,
     { shade } = faces;
   faces.shade = shade * IN_SHADE;
   paintedWith(faces, wall, seed);
@@ -118,15 +101,6 @@ function buildWindow(faces, hole, wall, seed, closed, floor) {
       if (upright) faces.slab(across, [v0, v1], deep, SIDE.front + SIDE.back + SIDE.left + SIDE.right);
       else faces.slab([u0, u1], across, deep, SIDE.front + SIDE.back + SIDE.top + SIDE.bottom);
     }
-  }
-  // what the rain has washed off the sill: darker at its two ends, where it runs over
-  if (stain && !under) {
-    paintedWith(faces, { ...wall, wear: Math.min(1, (wall.wear ?? 0.35) + 0.25) }, seed);
-    const own = (Math.sin(u0 * 12.9 + v0 * 78.2 + seed) * 43758.5) % 1,
-      dark = stain * (0.45 + 0.55 * Math.abs(own));
-    faces.drip = dark;
-    faces.panel(u0 - 0.06, Math.max(floor + 0.02, v0 - 2.2 * dark), u1 + 0.06, v0, STAINED);
-    faces.drip = 0;
   }
   if (ledge) {
     const { out = 0.08, high = 0.06, colour = 0xb7b1a5 } = ledge;
@@ -202,6 +176,7 @@ export function buildFront(faces, front, { foot, closed = false, crowned = true,
     wallRound(faces, {
       across: [0, length],
       up: [rows[k], high],
+      floor: levels[k],
       holes,
       eave: high === top ? eave : 0,
       drip: STREAKED[0] + STREAKED[1] * (stuff.wear ?? 0.35),
@@ -212,12 +187,12 @@ export function buildFront(faces, front, { foot, closed = false, crowned = true,
   for (const hole of holes) {
     // A closed house has only the painted lobby behind its door. Frame it where that pane stands.
     if (hole.door?.barred && words.entrance) {
-      buildWindow(faces, { ...words.entrance, ...hole, sunk: words.thick }, wall, own, closed, levels[hole.storey]);
+      buildWindow(faces, { ...words.entrance, ...hole, sunk: words.thick }, wall, own, closed);
       continue;
     }
     if (hole.kind === 'loggia') {
       const stuff = { ...wall, ...front.own?.[hole.storey]?.wall };
-      buildLoggia(faces, hole, stuff, own, inner => buildWindow(faces, inner, stuff, own, closed, levels[hole.storey]));
+      buildLoggia(faces, hole, stuff, own, inner => buildWindow(faces, inner, stuff, own, closed));
       continue;
     }
     if (hole.kind !== 'window') {
@@ -228,7 +203,7 @@ export function buildFront(faces, front, { foot, closed = false, crowned = true,
       faces.shade = 1;
       continue;
     }
-    buildWindow(faces, hole, wall, own, closed, levels[hole.storey]);
+    buildWindow(faces, hole, wall, own, closed);
     if (hole.slits) buildSlits(faces, hole, { holes, length, floor: levels[hole.storey], seed: own });
     for (const [panel, low, high] of [
       [hole.under, levels[hole.storey] + 0.02, hole.v0],
