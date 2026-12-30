@@ -22,6 +22,7 @@ import { CAMPUS, COUNTRY, SURROUNDS } from './data/heights.js';
 import { UPPER_COURT } from './data/food-terrace.js';
 import { HOUSES } from './data/houses.js';
 import { BEDS, DEAN_PARK, LAWNS, PARKING, STEPS, WATERS } from './data/map.js';
+import { WALK_STEPS } from './data/promenade.js';
 import { STREETS } from './data/worked.js';
 import { SLOPE_LEVELS } from './lojmans/slope-levels.js';
 import { STREET_LEVELS } from './lojmans/street-levels.js';
@@ -352,13 +353,11 @@ export function gradeCampus({ own = [], feet = [], level = [], isAnew = false } 
   };
 }
 
-// Dark andesite steps between sloping, rendered cheeks on the planted walk.
-const PROMENADE = { colour: 0x7a767a, cheeks: { width: 0.3, rise: 0.6, surface: 'concrete', colour: 0x9a969a } };
 function flightsOf({ line, count, width, rail, cheeks, promenade }) {
   const look = guardFlight({
     ...{ width, surface: 'granite', colour: 0x9a958c, wear: 0.5 },
     ...(width > 4 && { cheeks: { width: 0.3, rise: 0.08, colour: 0xb4aea3 } }),
-    ...(promenade && PROMENADE),
+    ...WALK_STEPS[promenade],
     ...(cheeks && { cheeks }),
     rail,
   });

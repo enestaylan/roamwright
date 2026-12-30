@@ -18,6 +18,7 @@ import { BUILDINGS, plans } from '../examples/bilkent/buildings.js';
 import { HOUSES } from '../examples/bilkent/data/houses.js';
 import { DEAN_PARK, PARKING } from '../examples/bilkent/data/map.js';
 import { UPPER_COURT } from '../examples/bilkent/data/food-terrace.js';
+import { WALK_POSTS } from '../examples/bilkent/data/promenade.js';
 import { LEVELS, bareLand } from '../examples/bilkent/levels.js';
 import { STAFF_HOUSES, staffAreas } from '../examples/bilkent/staff-quarter.js';
 import { campusGround } from '../examples/bilkent/ground.js';
@@ -385,12 +386,53 @@ test('the grid runs down the promenade and turns below the statue, with cast cov
   for (const {
     line: [[ax, az], [bx, bz]],
   } of drains) {
+    for (const [x, z, out, high] of [
+      [ax, az, -1, 0.15],
+      [bx, bz, 1, 0.6],
+    ]) {
+      const beside = x + out * 0.09,
+        rise = land.heightAt(beside, z) - land.bareAt(x - out * 0.03, z);
+      assert.equal(land.surfaceAt(beside, z), 'grass', told([x, z]));
+      assert.ok(Math.abs(rise - high) < 0.05, `${told([x, z])}: ${rise}`);
+    }
     for (const t of [0.03, 0.25, 0.5, 0.75, 0.97]) {
       const x = ax + (bx - ax) * t,
         z = az + (bz - az) * t;
       assert.equal(land.surfaceAt(x, z), 'drain', told([x, z]));
       for (const side of [-0.18, 0.18]) assert.ok(Math.abs(land.heightAt(x, z + side) - land.heightAt(x, z)) < 0.025, told([x, z]));
     }
+  }
+});
+
+test('the promenade keeps every lamp clear of the coping and the side paths open', () => {
+  const posts = readMapLine(WALK_POSTS);
+  assert.equal(posts.length, 6);
+  for (const [x, z] of posts) {
+    assert.equal(land.surfaceAt(x, z), 'concrete', told([x, z]));
+    for (const dx of [-0.3, 0.3]) {
+      assert.equal(land.surfaceAt(x + dx, z), 'grass', told([x, z]));
+      assert.ok(Math.abs(land.heightAt(x + dx, z) - land.bareAt(x + dx, z)) < 0.02, told([x, z]));
+    }
+  }
+  for (const [ax, az, bx, bz] of [
+    [-34, 190.6, -25.4, 191],
+    [-25.8, 200.4, -17, 200.8],
+    [-35, 234.55, -27.2, 234.8],
+  ]) {
+    for (let i = 0; i <= 32; i++) {
+      const x = ax + ((bx - ax) * i) / 32,
+        z = az + ((bz - az) * i) / 32;
+      assert.equal(land.surfaceAt(x, z), 'setts', told([x, z]));
+      assert.equal(land.heightAt(x, z), land.bareAt(x, z), told([x, z]));
+    }
+  }
+  assert.equal(land.areaAt(-23, 132).seed, 4);
+  assert.equal(land.surfaceAt(-33.3, 92.4), 'drain');
+  const flights = ground.flights.filter(flight => flight.cheeks?.cap);
+  assert.equal(flights.length, 12);
+  for (const { cheeks, treadColour, colour, rail } of flights) {
+    assert.ok(cheeks.cap.high < cheeks.rise && cheeks.cap.out > 0);
+    assert.ok(treadColour > colour && rail.at.includes(0.5));
   }
 });
 

@@ -12,6 +12,7 @@ import { buildFitting } from 'roamwright/geometry/towns/street-fittings.js';
 import { readMapLine } from 'roamwright/geometry/maps/map-features.js';
 import { GUARD_RAIL } from './data/dry-ground.js';
 import { COURT_BORDERS, COURT_FLOWERS } from './data/sports-garden.js';
+import { WALK_POSTS, WALK_FITTINGS } from './data/promenade.js';
 import { POINTS, WATERS } from './data/map.js';
 import { GREEN_ROUNDED, buildGreenThings } from './green/things.js';
 import { BOWL_FLOWERS, DRUM } from './data/planting.js';
@@ -61,7 +62,7 @@ const STANDING = [
   // Clusters over the barberry between FB and FC (south-middle/56).
   { kind: 'globe', globes: 4, colour: CAST, up: 3.45, round: 0.19, at: '56.2,341 71.4,341' },
   // the promenade's and the approaches'
-  { kind: 'globe', globes: 2, colour: CAST, up: 3.7, at: '-21.6,-34 -21,-52 -5.2,-34 -5.4,-52 7,-34 8,-52 -21.8,172 -8.2,172 -22.6,196 -8.6,196 -23,222 -9.6,222 -24,246 -10.8,246 -26,286 -16.6,286 -27.4,312 -18.6,312 -45,428' },
+  { kind: 'globe', globes: 2, colour: CAST, up: 3.7, at: `${WALK_POSTS} -5.2,-34 -5.4,-52 7,-34 8,-52 -8.2,172 -8.6,196 -9.6,222 -10.8,246 -26,286 -16.6,286 -27.4,312 -18.6,312 -45,428` },
   { kind: 'bowl', up: 3.9, round: 0.3, deep: 0.4, flutes: 12, colour: CAST, at: BOWLS },
   { kind: 'floodlight', to: [STATUE.x, STATUE.z], at: BURNERS },
   // by the bridge of EE, across the road from it, and before the porch of EB
@@ -189,11 +190,10 @@ export function thingsInPaving() {
     patch(-33.6, 60.2, 3.1, 0.8, 0x8f8a84, terrace),
     ...slotDrain(readMapLine('-52.9,26.6 -46,27 -45.9,27'), { y: square + 0.002 }),
     ...slotDrain(readMapLine('-53.4,56.7 -12.6,57.2'), { y: terrace, transverse: true, width: 0.4 }),
-    // On the landings, just clear of the treads. The covers follow the fall of the paving.
-    ...slotDrain(readMapLine('-29.35,193.65 -21.85,194.01'), { transverse: true, width: 0.32 }),
-    ...slotDrain(readMapLine('-30.35,218.65 -22.45,219.03'), { transverse: true, width: 0.32 }),
-    ...slotDrain(readMapLine('-31.3,245.3 -23.35,245.68'), { transverse: true, width: 0.32 }),
-    ...slotDrain(readMapLine('-32.3,68.4 -33.2,94.6'), { y: walk + 0.002, width: 0.36 }),
+    ...WALK_FITTINGS,
+    // The channel has open water down the middle. A single cast cover sits beyond its head (108).
+    ...slotDrain(readMapLine('-33.64,92.4 -32.96,92.43'), { y: walk, transverse: true, width: 0.72 }),
+    ...slotDrain(readMapLine('-17.35,121.8 -16.4,142.3'), { width: 0.23 }),
     ...ironCover(-39.7, 18.1, { y: square + 0.003 }),
     ...ironCover(-18.6, 22.8, { y: square + 0.003, round: 0.3 }),
     ...ironCover(-26.2, 17.2, { y: square + 0.003, square: true, round: 0.22, turn: 0.05 }),
