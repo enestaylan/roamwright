@@ -1094,6 +1094,10 @@ Level 4 of 6; made of: [Wholes](whole.md); goes into: [A world](world.md). [All 
 
 `planPoleLanterns` of `geometry/towns/pole-lanterns.js`: [its smallest example](geometry-towns-m-r.md#lanterns-on-poles-along-a-quay-on-a-landing-stage-or-round-a-market-place).
 
+## Layouts for classrooms, laboratories and offices that I can change before furnishing a room
+
+`WORKPLACES` of `geometry/rooms/workplace-uses.js`: [its smallest example](geometry-rooms.md#layouts-for-classrooms-laboratories-and-offices-that-i-can-change-before-furnishing-a-room).
+
 ## Lizards on a sunny wall that dart away
 
 `createWallLizards` of `rendering/animals/wall-lizards.js`: [its smallest example](rendering-animals.md#lizards-on-a-sunny-wall-that-dart-away).

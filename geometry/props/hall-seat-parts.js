@@ -79,6 +79,7 @@ export const tipSeats = definePart(
     lean: [0.17, 0, 0.6, 'radians'],
     radius: [null, 0, 400, 'm'], // null, as the row it stands on is bent
     back: [-0.16, -3, 3, 'm'], // where the hinge stands, before (+) or behind (-) the middle of the row
+    sit: [null, 0, 1.2, 'm'], // metres from the hinge to the seat joint, normally near the middle of the pan
     filled: ['boards'], // or 'padded'
     arms: [false],
     tipped: [0.7, 0, 1], // the share of them that are up, nobody having sat there
@@ -129,7 +130,7 @@ export const tipSeats = definePart(
           C(padded ? cloth : wood),
         ),
       );
-      const top = frame.clone().multiply(new Matrix4().makeTranslation(0, high, deep / 2 + 0.03));
+      const top = frame.clone().multiply(new Matrix4().makeTranslation(0, high, own.sit ?? deep / 2 + 0.03));
       seats.push({ at: own.at ? own.at.clone().multiply(top) : top, wide: broad, deep, bone: own.bone, tipped: up });
       const head = frame.clone().multiply(new Matrix4().makeTranslation(0, high + tall * Math.cos(lean), -tall * Math.sin(lean) - thick));
       backs.push({ at: own.at ? own.at.clone().multiply(head) : head, wide: broad, bone: own.bone });
@@ -198,6 +199,7 @@ export const rowDesk = definePart(
       bent = own.radius ?? fits?.radius ?? 0,
       radius = bent ? Math.max(0.5, bent - out) : 0, // the desk lies nearer the middle than its row does
       long = bent ? (wide * radius) / bent : wide,
+      places = Math.max(1, Math.floor(wide / each + 0.02)), // count at the seats, before the curve shortens the desk
       pieces = radius ? Math.max(1, Math.ceil(long / DESK_LENGTH)) : 1,
       drop = Math.tan(slope) * deep,
       ease = detail ? 0 : 0.002 + 0.005 * wear,
@@ -227,34 +229,38 @@ export const rowDesk = definePart(
             y = high - thick - skirt / 2;
           timber(
             builder,
-            place(a, y, deep / 2 - 0.05),
-            place(b, y, deep / 2 - 0.05),
+            place(a, y, deep / 2 - 0.025),
+            place(b, y, deep / 2 - 0.025),
             { wide: skirt, thick: 0.018, ease, across: [0, 1, 0], step: 1 },
             colour,
           );
         }
-      const feet = Math.max(1, Math.round(long / every));
+      // Bolt the uprights between neighbours, with the entire base on the tread even when the board overhangs it.
+      const feet = Math.min(places, Math.max(1, Math.round(long / every))),
+        toe = Math.min(deep / 2 - 0.02, (fits?.deep ?? Infinity) / 2 - out - 0.035),
+        heel = Math.min(-deep / 2 + 0.06, toe - 0.1),
+        post = Math.max(heel, toe - 0.07);
       for (let i = 0; i <= feet; i++) {
-        const along = Math.min(Math.max((long * i) / feet - long / 2, 0.06 - long / 2), long / 2 - 0.06),
+        const gap = Math.round((places * i) / feet),
+          along = i === 0 ? 0.06 - long / 2 : i === feet ? long / 2 - 0.06 : (long * gap) / places - long / 2,
           { turn } = alongRow(radius, along);
         timber(
           builder,
-          place(along, 0.012, deep / 2 - 0.09),
-          place(along, high - thick, deep / 2 - 0.09),
+          place(along, 0.012, post),
+          place(along, high - thick, post),
           { wide: 0.045, thick: 0.045, ease, step: Infinity, tones: [0.8, 1] },
           colour,
         );
         // a foot curved forward along the floor, as these are cast
         timber(
           builder,
-          place(along, 0.012, deep / 2 - 0.05),
-          place(along, 0.012, -deep / 2 + 0.06),
+          place(along, 0.012, toe),
+          place(along, 0.012, heel),
           { wide: 0.05, thick: 0.024, ease, step: Infinity, across: [Math.cos(turn), 0, -Math.sin(turn)] },
           colour,
         );
       }
     });
-    const places = Math.max(1, Math.floor(long / each + 0.02));
     return {
       top: standAt(own, place(0, high), long, deep),
       places: Array.from({ length: places }, (_, i) => {

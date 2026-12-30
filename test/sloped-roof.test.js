@@ -6,6 +6,8 @@ import { buildOutside } from '../geometry/premises/building-outside.js';
 import { readBuilding } from '../geometry/premises/building-plan.js';
 import { buildingSolids } from '../geometry/premises/building-solids.js';
 import { layBeams, layBoards } from '../geometry/premises/hung-ceiling.js';
+import { dressRoom } from '../geometry/premises/room-dressing.js';
+import { ceilingParts, lampPlaces } from '../geometry/premises/room-ceiling.js';
 import { buildCell } from '../geometry/premises/room-faces.js';
 import { createRoomSight } from '../geometry/premises/room-sight.js';
 import { overSlopes, readSlopes, roofHeight, roundOpening, roundSlopes } from '../geometry/premises/sloped-roof.js';
@@ -76,6 +78,28 @@ test('a ceiling follows it only where it is right over the room', () => {
     [{ lid }] = rooms;
   assert.equal(lid.at(0, 1.2), 4.4, 'level where the roof is higher');
   assert.ok(Math.abs(lid.at(0, 4) - (3.5 - 0.3)) < 0.02);
+});
+
+test('a level lamp meets the slope at its low edge and a projector finds its own fixing near the eaves', () => {
+  for (const size of [0.24, [1.5, 0.18]]) {
+    const building = readBuilding({ ...planOf(), style: { lamps: { every: 2.6, size } } }),
+      [room] = building.rooms,
+      { lamps, floors } = buildCell(building, building.cells[0]),
+      floor = floors.get(room.id),
+      places = lampPlaces(room, ceilingParts(building, room, floor));
+    assert.ok(places.length > 1 && places.some(({ high }) => high < 4.4));
+    for (const [i, { x, z, high, long, wide }] of places.entries()) {
+      const corners = [-long / 2, long / 2].flatMap(u => [-wide / 2, wide / 2].map(v => room.lid.at(x + u, z + v)));
+      assert.equal(high, Math.min(...corners));
+      assert.ok(Math.abs(lamps[i].y - high + 0.3) < 1e-6);
+    }
+    const [projector] = dressRoom(building, room, floor, {
+      frame: { x: 0, z: 0, yaw: 0, deep: 7.4 },
+      rules: [{ at: 'ceiling', thing: 'hungProjector', before: 'back', beside: 0.4 }],
+    });
+    assert.ok(projector && projector.y < 4.4);
+    assert.equal(projector.y, room.lid.at(projector.x, projector.z));
+  }
 });
 
 test('boards cover a ceiling but for their joints and what they leave free', () => {

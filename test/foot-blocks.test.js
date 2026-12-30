@@ -59,3 +59,16 @@ test('the things round a house bar the way where the house stands and is turned,
   const [xs, zs] = [0, 1].map(axis => bench.points.map(point => point[axis]));
   assert.ok(Math.abs(Math.min(...zs) - 41) < 1e-9 && Math.abs(Math.max(...zs) - 43) < 1e-9 && Math.abs(Math.max(...xs) - 100.25) < 1e-9, JSON.stringify(bench.points)); // prettier-ignore
 });
+
+test('named and listed places bar the same ground at the height of each seat', () => {
+  const plan = { outline: box(-5, -5, 5, 5), y: 2 },
+    yaw = Math.PI / 2,
+    things = [
+      { thing: 'seat', y: 1, places: [[7, 3, yaw]] },
+      { thing: 'seat', y: 0, places: [{ x: 7, z: 3, yaw, y: 1 }] },
+      { thing: 'seat', x: 7, z: 3, yaw, y: 1 },
+    ],
+    [first, ...others] = solidsAround(plan, { things }, { seat: [1, 0.5] });
+  assert.equal(first.y0, 3);
+  assert.deepEqual(others, [first, first]);
+});
