@@ -26,6 +26,7 @@ import { STREETS } from './data/worked.js';
 import { SLOPE_LEVELS } from './lojmans/slope-levels.js';
 import { STREET_LEVELS } from './lojmans/street-levels.js';
 import { NEAR_ROADS, roadSheet } from './outskirts.js';
+import { TERRACE } from './mosque/site.js';
 import { APPROACHES } from './odeon/figures.js';
 import { PADS } from './stops.js';
 import { WALKS } from './walks.js';
@@ -117,6 +118,7 @@ const terracedLand = holdHeights(
 export const bareLand = workedHeights({
   heightAt: terracedLand,
   grades: [
+    TERRACE,
     {
       line: [
         [-180, 13.06, 150],
