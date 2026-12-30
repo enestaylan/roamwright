@@ -478,9 +478,9 @@ export const PINE = Object.freeze({
     least: 0.009,
   },
   leaf: {
-    tile: 'cedar',
+    tile: 'needle',
     card: 0.62,
-    each: 3,
+    each: 4,
     along: 2,
     spread: 0.8,
     level: 0.1,
@@ -489,5 +489,5 @@ export const PINE = Object.freeze({
     shade: 0.48,
     greens: [0x4a6240, 0x516a46, 0x445a3a, 0x58714c, 0x4d6542],
   },
-  far: { tile: 'cedarBough', card: 1.3, each: 2, cell: 0.85 },
+  far: { tile: 'needle', card: 1.05, each: 3, cell: 0.75 },
 });

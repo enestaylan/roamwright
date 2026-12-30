@@ -202,7 +202,12 @@ test('no two stand in one another', () => {
 });
 
 test('none stands at a lamp, a sign, a bin or anything else set out along the roads', () => {
-  const rows = furniture({ standing: [...ROUNDED, ...EXTRA_BLOCKS], crossings: crossings(), isFree: () => true });
+  const rows = furniture({
+    standing: [...ROUNDED, ...EXTRA_BLOCKS],
+    crossings: crossings(),
+    surfaceAt: campus.surfaceAt,
+    isFree: () => true,
+  });
   const off = placed.flatMap(({ row, blocks }) =>
     rows
       .filter(({ x, z }) => blocks.some(block => Math.hypot(block.x - x, block.z - z) < block.r + 0.4))

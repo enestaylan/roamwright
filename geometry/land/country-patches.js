@@ -1,6 +1,7 @@
 /**
  * What an open country is to the eye round a place that stands in it: ground in patches of a few kinds, long the way they are ploughed, young wood planted on some, trees along the
- * roads and here and there one alone. The patches are areas for `layGround` or for `round` of `createLaidLand`.
+ * roads and here and there one alone. The patches are areas for `layGround` or for `round` of `createLaidLand`; or, where one ground passes softly into the next, rows of `areas` for
+ * `createNaturalCover`, each with its `soft`.
  *
  * ```js
  * const inside = (x, z) => Math.max(Math.abs(x), Math.abs(z)) < 400,
@@ -15,13 +16,28 @@
  * @module
  */
 import { mulberry32 } from '../../math/numbers/random.js';
-import { TAU } from '../../math/numbers/scalar.js';
+import { TAU, lerp } from '../../math/numbers/scalar.js';
 import { insidePolygon } from '../../math/plane/polygon.js';
 
 const CORNERS = 22, // points of a patch's edge
   ROW = 15, // metres from tree to tree in a planted plot,
+  STRAY = 0.2, // the share of that by which one stands off its row
+  YOUNG = [0.4, 0.8], // how tall they are, least and most, as shares of a grown one
   AVENUE = 17, // and along a road
   VERGE = 4; // metres from a road's edge to its trees
+
+/**
+ * What the patches of a dry country may lie under, each as `createNaturalCover` takes it in a row of `areas`: cured `straw`, thin `green` after rain, bare `clay`, `stubble`, `stones`, and the
+ * ground under young `pines`.
+ */
+export const DRY_COVERS = Object.freeze({
+  straw: Object.freeze({ dry: 0.95, damp: 0, worn: 0.3 }),
+  green: Object.freeze({ dry: 0.42, damp: 0.1, worn: 0.1 }),
+  clay: Object.freeze({ dry: 1, damp: 0, worn: 0.62, stony: 0.12 }),
+  stubble: Object.freeze({ dry: 1, damp: 0, worn: 0.12, tones: { straw: 0xaa9b6c } }),
+  stones: Object.freeze({ dry: 0.9, damp: 0, worn: 0.56, stony: 0.7 }),
+  pines: Object.freeze({ dry: 0.5, damp: 0.1, worn: 0.24, tones: { grass: 0x68714a } }),
+});
 
 /**
  * An uneven margin of grass, sand or scrub round a rectangle of worked land.
@@ -103,7 +119,8 @@ function stretchesNear(roads) {
  * @param {object} o
  * @param {number} o.seed @param {number} o.reach Metres from the origin, east and west, north and south, within which they stand.
  * @param {(x: number, z: number) => boolean} o.inside What is the place itself, where none of these stand.
- * @param {{ points: number[][] }[]} [o.planted=[]] Patches that are planted with young trees in rows.
+ * @param {{ points: number[][], apart?: number, sizes?: number[] }[]} [o.planted=[]] Patches that are planted with young trees in rows: `apart` metres from one to the next (15), of `sizes`
+ *   from the least to the most, shares of a grown one.
  * @param {{ line: number[][], width: number }[]} [o.roads=[]] No tree stands on these; `[x, z]` points. @param {number} [o.lined=7] The width from which on a road has a row of trees, metres.
  * @param {number} [o.alone=260] How many stand by themselves.
  * @returns {{ x: number, z: number, isPlanted: boolean, size: number }[]} `size` as a share of a grown one.
@@ -111,12 +128,17 @@ function stretchesNear(roads) {
 export function countryTrees({ seed, reach, inside, planted = [], roads = [], lined = 7, alone = 260 }) {
   const random = mulberry32(seed),
     trees = [];
-  for (const { points } of planted) {
+  for (const { points, apart = ROW, sizes: [least, most] = YOUNG } of planted) {
     const [xs, zs] = [points.map(p => p[0]), points.map(p => p[1])];
-    for (let x = Math.min(...xs); x < Math.max(...xs); x += ROW)
-      for (let z = Math.min(...zs); z < Math.max(...zs); z += ROW)
+    for (let x = Math.min(...xs); x < Math.max(...xs); x += apart)
+      for (let z = Math.min(...zs); z < Math.max(...zs); z += apart)
         if (insidePolygon(points, x, z) && random() < 0.8)
-          trees.push({ x: x + 3 * random(), z: z + 3 * random(), isPlanted: true, size: 0.4 + 0.4 * random() });
+          trees.push({
+            x: x + STRAY * apart * random(),
+            z: z + STRAY * apart * random(),
+            isPlanted: true,
+            size: lerp(least, most, random()),
+          });
   }
   for (const { line, width } of roads)
     for (let i = 1; width >= lined && i < line.length; i++) {

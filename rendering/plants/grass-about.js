@@ -61,7 +61,7 @@ export const GRASS_FLOWERS = Object.freeze({
  * @param {THREE.Camera} options.camera The visitor's eye.
  * @param {() => ReturnType<typeof import('../../geometry/land/natural-cover.js').createNaturalCover>} options.cover What lies on the ground now.
  * @param {(x: number, z: number) => number} options.groundAt The ground's height, metres.
- * @param {(x: number, z: number) => boolean} [options.clearAt] Where grass may stand: not on a road that was laid, nor in a house.
+ * @param {(x: number, z: number) => boolean} [options.clearAt] Where grass may stand, and its leaves hang: not on a road that was laid, nor in a house.
  * @param {number | null} [options.waterLevel=null] Metres: none grows under it.
  * @param {Record<string, string[] | null> | null} [options.flowers] What flowers where it is `damp`, `fair`, `dry` and `left` unmown, by the names of `HERBS`; null for none;
  *   what the country has unless given.
@@ -94,7 +94,7 @@ export function growGrass({
     held = [0, 0, 0, 0];
   let share = 1;
   const { tuftPatch } = createTuftPatch({
-      ...{ camera, scene: parent, plants, plantGeometry, batchMaterial, hash, reach },
+      ...{ camera, scene: parent, plants, plantGeometry, batchMaterial, hash, reach, clearAt },
       currentSpace: () => parent,
       density: () => WHOLE * share,
     }),
