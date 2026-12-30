@@ -1,6 +1,7 @@
 // The court is a single tall room. The gallery and the gym have a lower roof along its east side.
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { cabinetSize } from '../geometry/towns/service-things.js';
 import { COURT_BORDERS, COURT_FLOWERS, COURT_FITTINGS } from '../examples/bilkent/data/sports-garden.js';
 import { turnedAbout } from '../math/plane/turned.js';
 import { lampsOf } from '../rendering/towns/street-light-map.js';
@@ -139,7 +140,8 @@ test('both backed benches and the cabinet are on the lawn beside the lower entra
   const bench = around.things.find(t => t.thing === 'settle');
   const lawn = around.aprons.find(a => a.surface === 'grass');
   const [first, last] = bench.places;
-  const box = COURT_FITTINGS.find(f => f.kind === 'cabinet');
+  const cabinet = COURT_FITTINGS.find(f => f.kind === 'cabinet'),
+    box = { ...cabinet, ...cabinetSize(cabinet) };
   const [u, v] = turnedAbout(0, 0, -plan.turn)(box.x - plan.at[0], box.z - plan.at[1]);
   assert.ok(first.z + bench.wide / 2 < v - box.wide / 2 && v + box.wide / 2 < last.z - bench.wide / 2);
   for (const seat of bench.places) assert.equal(seat.y, lawn.y);

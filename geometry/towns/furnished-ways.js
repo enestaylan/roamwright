@@ -25,8 +25,9 @@
 import { mulberry32 } from '../../math/numbers/random.js';
 import { CityFaces } from '../builder/city-surface.js';
 import { chainRoads } from '../ground/smooth-roads.js';
+import { boxesOf } from './fitting-room.js';
 import { bollardSize } from './square-fittings.js';
-import { buildFitting, cabinetSize } from './street-fittings.js';
+import { buildFitting } from './street-fittings.js';
 import { STOP_FORM } from './street-stop.js';
 
 /**
@@ -184,7 +185,6 @@ const BULKS = {
     const { wide, high } = bollardSize(row);
     return wide > 0.2 ? { wide, deep: wide, high, behind: 0 } : null;
   },
-  cabinet: row => ({ ...cabinetSize(row), behind: 0 }),
   stop: ({ long = STOP_FORM.long, deep = STOP_FORM.deep }) =>
     long > 0 ? { wide: long, deep: 0.5, high: 2.3, behind: deep / 2 - 0.2 } : null,
   binNiche: ({ wide = 2.3, deep = 1.15, high = 1.35 }) => ({ wide, deep, high, behind: 0 }),
@@ -194,7 +194,7 @@ const BULKS = {
 };
 
 /**
- * What of these rows bars the way of whoever walks: cabinets, shelters, bollards wider than 20 cm and boards on two posts. A post is no wall.
+ * What of these rows bars the way of whoever walks: shelters, bollards wider than 20 cm, boards on two posts, and what `boxesOf` (fitting-room.js) knows. A post is no wall.
  *
  * @param {object[]} rows As {@link buildInSquares} takes them.
  * @param {object} o
@@ -203,10 +203,10 @@ const BULKS = {
  */
 export const solidsOfRows = (rows, { heightAt }) =>
   rows.flatMap(row => {
-    const bulk = BULKS[row.kind]?.(row);
-    if (!bulk) return [];
-    const { x, z, ax, az, y = heightAt(x, z) } = row,
-      { wide, deep, high, behind } = bulk,
+    const bulk = BULKS[row.kind]?.(row),
+      { x, z, ax, az, y = heightAt(x, z) } = row;
+    if (!bulk) return boxesOf(row).map(({ points, high }) => ({ points, y0: y - 0.5, y1: y + high }));
+    const { wide, deep, high, behind } = bulk,
       at = (u, v) => [x + ax * u - az * v, z + az * u + ax * v],
       [near, far] = [deep / 2 - behind, -deep / 2 - behind];
     return [{ points: [at(-wide / 2, far), at(wide / 2, far), at(wide / 2, near), at(-wide / 2, near)], y0: y - 0.5, y1: y + high }]; // prettier-ignore

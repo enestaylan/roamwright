@@ -23,7 +23,7 @@ const { at, turn } = COURT_SITE,
 export const COURT_FITTINGS = [
   { ...lamp, x: stairX, z: stairZ },
   { ...lamp, x: cornerX, z: cornerZ },
-  { kind: 'cabinet', x: boxX, z: boxZ, ax: across, az: -along, wide: 0.96, high: 1.05, deep: 0.5, colour: 0xd8dadd },
+  { kind: 'cabinet', x: boxX, z: boxZ, ax: across, az: -along, size: [0.86, 0.4, 0.905], stickers: 0, colour: 0xd8dadd },
 ];
 
 // The outline of one of them: how far east, and how far south of its middle.

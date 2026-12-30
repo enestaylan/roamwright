@@ -23,6 +23,22 @@ const point = turnedAbout(...FOOD_SITE.at, FOOD_SITE.turn),
 
 /** Leave a bed for the conifer beside the west cheek and keep the foot level right across the flight. */
 export const streetPaving = [
+  // before the machines at the long wall, down to the paved way
+  {
+    outline: [
+      [34, -1.7],
+      [38.4, -1.7],
+      [39.4, -3.2],
+      [43.9, -3.2],
+      [43.9, -0.9],
+      [40.6, -0.1],
+      [34, -0.1],
+    ],
+    y: -0.18,
+    surface: 'flags',
+    colour: 0xb7b2a8,
+    wear: 0.4,
+  },
   {
     ...panels,
     outline: [
