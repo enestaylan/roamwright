@@ -8,6 +8,19 @@ title: geometry/premises
 
 Every module of `geometry/premises/`, each once: what a world can take, with its smallest example and the parts that only it is made of; then the others. [All needs](README.md).
 
+## A balcony with a rounded corner, or a half-round one, on thin columns
+
+`buildBowedBalcony` of `geometry/premises/bowed-balcony.js` ([Parts](part.md)). A balcony whose corners go round in one bend: its slab, a solid parapet along its edge with a thin rail on it, and slender columns that carry one over another down to the ground. Built in the frame of its wall; a front has such by `round` of its `balconies` (`FrontBalconies`). Worker-safe.
+
+```js
+import { CityFaces, SURFACE, wallFrame } from 'roamwright/geometry/builder/city-surface.js';
+import { buildBowedBalcony } from 'roamwright/geometry/premises/bowed-balcony.js';
+
+const faces = new CityFaces();
+faces.place(wallFrame([0, 0], [12, 0], 0).frame);
+buildBowedBalcony(faces, [2, 7], 3, { depth: 1.8, round: [0, 1.4], trim: { surface: SURFACE.render, colour: [0.8, 0.79, 0.75], wear: 0.3 } });
+```
+
 ## A basement's front court, a light well or the way down to a door under the street
 
 `layAreaway` of `geometry/premises/areaway.js` ([Parts](part.md)). A narrow court dug down along a house, before the doors or the windows of a storey that lies under the street: walls that hold the land back, with a rail on them, open where steps lead down. Its floor is laid with the ground (`groundAround`). Worker-safe.
@@ -87,7 +100,7 @@ const looks = { flats: { windows: { every: 3.6, width: 1.5, sill: 0.9, head: 2.3
 readBuilding(plan); // as `standClosedHouses` builds it
 ```
 
-**Gives back:** A plan for `readBuilding`. **Shown by:** [bilkent/bodies.js](../../examples/bilkent/bodies.js), [bilkent/lojmans/school.js](../../examples/bilkent/lojmans/school.js).
+**Gives back:** A plan for `readBuilding`. **Shown by:** [bilkent/bodies.js](../../examples/bilkent/bodies.js), [bilkent/lojmans/houses.js](../../examples/bilkent/lojmans/houses.js).
 
 ## A covered bridge between two houses, storey to storey
 
@@ -206,6 +219,24 @@ const plan = hallOnlyPlan({
 ```
 
 **Gives back:** A plan, as `readBuilding` takes it.
+
+## A house on uneven ground whose door is neither buried nor in the air
+
+`outerWalls` of `geometry/premises/house-ground.js` ([Parts](part.md)). How a closed house stands on ground that is laid later: its walls as one sees them from outside, a handful of places before them and before its door at which the finished ground is worked out once, and from those heights the ground anywhere beside it and how far its steps go down. A world keeps the heights in a table, so that its workers build the house without laying the land. Worker-safe.
+
+```js
+import { groundBySpots, groundSpots, onWall, outerWalls, stepsDrop } from 'roamwright/geometry/premises/house-ground.js';
+
+const heightAt = (x, z) => -0.12 * z, // the finished ground, as `layCountry(...).heightAt` gives it
+  walls = outerWalls([[0, 0], [12, 0], [12, 8], [0, 8]]), // prettier-ignore
+  door = { wall: walls.find(({ az, ax }) => ax > 0.9 && az === 0), u: 6 },
+  heights = groundSpots(walls, door).map(([x, z]) => heightAt(x, z)), // kept in a table
+  { groundAt, before } = groundBySpots(heights, walls),
+  floor = groundAt(...onWall(door.wall, door.u, 0.6)) + 0.6;
+console.log(stepsDrop(before, floor, 1.5)); // metres from the door down to where its steps end
+```
+
+**Gives back:** The walls as one sees them from outside: each `from` its left end `to` its right one, `ax` and `az` the way along it, `far` its length. **Shown by:** [bilkent/lojmans/houses.js](../../examples/bilkent/lojmans/houses.js), [bilkent/worked.js](../../examples/bilkent/worked.js).
 
 ## A house whose walls lie under creeper, up to the eaves and round its windows
 
@@ -553,6 +584,20 @@ frontGlows(building); // [{ x, z, to, out, channel, strength, reach }, ...]
 
 **Shown by:** [bilkent/world.js](../../examples/bilkent/world.js).
 
+## Loggias cut into the wall of a house of flats, or its open staircase, one over another
+
+`loggiaHoles` of `geometry/premises/front-loggias.js` ([Parts](part.md)). The loggias of a building told by its plan: rooms without a front wall, cut into the house, each with a parapet at its edge, a door and a window in the wall behind it, a post where it is broad and what those who live there keep on it. An open stair of a house of flats is one too, over another on every storey. A front has them as `loggias` (`planFront`, `buildFront`). Worker-safe.
+
+```js
+import { loggiaHoles } from 'roamwright/geometry/premises/front-loggias.js';
+
+// two side by side on each of three floors; the stair in the middle has a post and no window
+const loggias = { at: [3, 9], wide: 4, deep: 1.6, from: 0, window: { wide: 1.2, sill: 0.9, head: 2.2, off: 1.1 } };
+loggiaHoles(loggias, { length: 12, levels: [0, 3, 6, 9] }).length; // 6
+```
+
+**Gives back:** Each `{ kind: 'loggia', u0, u1, v0, v1, storey, deep, told, inner }`; `inner`, the holes in the wall behind it, as windows.
+
 ## Many houses that stay shut, built away from the page
 
 `closedSquares` of `geometry/premises/closed-squares.js` ([A world](world.md)). The outsides of houses nobody goes into, as arrays: all that lie in one square of the land joined to one body of walls and one of panes. A page makes them itself, or has its workers do it while it lays its land. Worker-safe.
@@ -570,7 +615,7 @@ const [{ walls, panes, houses }] = closedSquares([shed]);
 console.log(walls.faces, panes.faces, houses[0].y1);
 ```
 
-**Gives back:** For each square its two bodies, as `cityMesh` takes them, and its houses as `addHouses` does, all in the world. **Shown by:** [bilkent/worker.js](../../examples/bilkent/worker.js), [bilkent/world.js](../../examples/bilkent/world.js).
+**Gives back:** For each square its two bodies, as `cityMesh` takes them, `fine` more of them for the bars of its windows and railings, which nobody sees from afar, its houses as `addHouses` does, and the steps before their doors as `createPrismField` does, all in the world. **Shown by:** [bilkent/worker.js](../../examples/bilkent/worker.js), [bilkent/world.js](../../examples/bilkent/world.js).
 
 ## One wall of a large building, its windows with their bars, its piers and its crown
 
@@ -1032,7 +1077,7 @@ const holes = planFront({ windows: { every: 3.3, width: 0.9, group: 2, gap: 0.3,
 });
 ```
 
-**Gives back:** From left to right by storeys: `{ u0, u1, v0, v1, storey, kind: 'window' | 'door', ... }` with what the window or the door says of itself.
+**Gives back:** From left to right by storeys: `{ u0, u1, v0, v1, storey, kind: 'window' | 'door' | 'loggia', ... }` with what the window or the door says of itself.
 
 ## The worn paths on a floor from its doors to its stairs
 

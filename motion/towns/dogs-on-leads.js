@@ -113,6 +113,8 @@ export function createDogsOnLeads({ people, owners, ways = ON_LEAD }) {
       }
     }
     dog.ground = owner.ground;
+    // it is out and in with whoever has it
+    if (owner.out >= 0) [dog.out, dog.home] = [owner.out, owner.home];
     const chance = drawOf(slot, n + 9.3);
     dog.rest = chance < ways.rests[0] ? SNIFFS : SITS;
     dog.graze = !dog.speed && chance < ways.rests[0] + ways.rests[1];
