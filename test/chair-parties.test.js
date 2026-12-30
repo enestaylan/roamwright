@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { seatedRound, terrace } from '../geometry/rooms/furniture-groups.js';
-import { atChairs, placesOf } from '../motion/towns/people-indoors.js';
+import { atChairs, placesOf, seatParties } from '../motion/towns/chair-parties.js';
 
 test('the people on a terrace turn with it, sit at its level and stay at their own table', () => {
   const tables = terrace(
@@ -48,4 +48,15 @@ test('a row of low stools without a table and a ring of high seats', () => {
   assert.equal(high.flatMap(group => group.spots).length, 6);
   assert.ok(high.every(({ spots }) => spots.every(spot => Math.abs(spot.table - 0.8) < 1e-8)));
   assert.deepEqual(atChairs([]), []);
+});
+
+test('people facing one another can share a table but not a shelf between them', () => {
+  const pair = [
+      { x: 0, z: 0, yaw: 0 },
+      { x: 0, z: 1.5, yaw: Math.PI },
+    ],
+    random = () => 0.75;
+  assert.deepEqual(seatParties(pair, random, true), [pair]);
+  assert.deepEqual(seatParties(pair, random, false), [[pair[0]], [pair[1]]]);
+  assert.equal(atChairs([{ places: pair.map(({ x, z, yaw }) => [x, z, yaw]) }], { table: 0.75, seed: 1 }).length, 1);
 });

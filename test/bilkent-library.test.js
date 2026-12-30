@@ -9,7 +9,7 @@ import { layCountry } from '../geometry/ground/laid-country.js';
 import { groundAround } from '../geometry/premises/around-house.js';
 import { doorsOut } from '../geometry/premises/doors-out.js';
 import { hangDoor } from '../geometry/premises/hung-ways.js';
-import { placesOf } from '../motion/towns/people-indoors.js';
+import { placesOf } from '../motion/towns/chair-parties.js';
 import { EYE, goTo, visit } from './visit-building.js';
 
 const [a, b] = [libraryA, libraryB].map(block => plans.find(plan => plan.name === block.name));

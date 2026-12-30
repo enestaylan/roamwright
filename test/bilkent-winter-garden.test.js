@@ -11,7 +11,8 @@ import { doorsOut } from '../geometry/premises/doors-out.js';
 import { glowsOutside } from '../geometry/premises/glows-outside.js';
 import { hangDoor } from '../geometry/premises/hung-ways.js';
 import { insidePolygon } from '../math/plane/polygon.js';
-import { peopleIndoors, placesOf } from '../motion/towns/people-indoors.js';
+import { placesOf } from '../motion/towns/chair-parties.js';
+import { peopleIndoors } from '../motion/towns/people-indoors.js';
 import { createPlacePeople } from '../motion/towns/place-people.js';
 import { EYE, goTo, visit } from './visit-building.js';
 

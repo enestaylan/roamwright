@@ -15,7 +15,7 @@ import { doorGroups } from 'roamwright/motion/towns/door-groups.js';
 import { blocksOf, heightOnFloors } from 'roamwright/motion/towns/foot-blocks.js';
 import { joinWays } from 'roamwright/motion/towns/foot-net.js';
 import { keptBefore } from 'roamwright/motion/towns/kept-free.js';
-import { atChairs, placesOf } from 'roamwright/motion/towns/people-indoors.js';
+import { atChairs, placesOf } from 'roamwright/motion/towns/chair-parties.js';
 import { onBench, onFlight, ringOf, rowAlong, strewn } from 'roamwright/motion/towns/place-spots.js';
 import law, { around as garden } from '../buildings/b.js';
 import { plans } from '../buildings.js';

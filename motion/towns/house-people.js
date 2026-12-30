@@ -16,7 +16,8 @@
  */
 import { readBuilding } from '../../geometry/premises/building-plan.js';
 import { createLatePeople } from './late-people.js';
-import { indoorsOf, peopleIndoors, placesOf, readIndoors } from './people-indoors.js';
+import { placesOf } from './chair-parties.js';
+import { indoorsOf, peopleIndoors, readIndoors } from './people-indoors.js';
 import { createPosts } from './at-posts.js';
 import { createPlacePeople } from './place-people.js';
 import { restOfHouse } from './rest-of-house.js';
@@ -107,7 +108,8 @@ export function housePosts(houses) {
  */
 export const standHousePeople = (plan, rows, { hour = 12, seed = 7 } = {}) =>
   peopleIndoors(readBuilding(plan), rows, { seed }).flatMap(({ seen, posts, ...options }) =>
-    [createPlacePeople({ ...options, hour }), ...(posts ? [createPosts({ posts, heightAt: options.heightAt, hour, seed })] : [])].map(
-      mover => ({ ...mover, seen }),
-    ),
+    [
+      createPlacePeople({ ...options, hour }),
+      ...(posts?.length ? [createPosts({ posts, heightAt: options.heightAt, hour, seed })] : []),
+    ].map(mover => ({ ...mover, seen })),
   );

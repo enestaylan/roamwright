@@ -5,7 +5,7 @@
  */
 import { DRESSINGS } from 'roamwright/geometry/premises/room-dressing.js';
 import { SCHOOL_DOORS } from 'roamwright/geometry/premises/school-dressing.js';
-import { placesOf } from 'roamwright/motion/towns/people-indoors.js';
+import { placesOf } from 'roamwright/motion/towns/chair-parties.js';
 
 const OAK = 0x482f1f;
 const CARPET = { surface: 'paint', colour: 0xc9c0a2, wear: 0.22 };

@@ -251,11 +251,11 @@ export function createGoodsStock({ labels, size, reach: more = {} }) {
     box = rowBox(),
     materials = { goodsInRows: rowMaterial(shared), goodsNear: goodMaterial(shared) },
     near = new THREE.Group(),
-    sets = new Set(),
+    sets = [],
     told = { rows: 0, near: 0 },
     eye = new THREE.Vector3(),
     looks = new THREE.Vector3(),
-    last = { eye: new THREE.Vector3(Infinity, 0, 0), looks: new THREE.Vector3(), sets: '' },
+    last = { eye: new THREE.Vector3(Infinity, 0, 0), looks: new THREE.Vector3() },
     tint = new THREE.Color();
   let dressed = materials;
   forms.needsUpdate = true;
@@ -345,6 +345,7 @@ export function createGoodsStock({ labels, size, reach: more = {} }) {
       mesh,
       corners,
       rows: held,
+      shown: false,
       light(sky, lamp) {
         values.aInteriorSky.set(sky);
         held.forEach(({ lit }, i) =>
@@ -355,13 +356,16 @@ export function createGoodsStock({ labels, size, reach: more = {} }) {
       },
       values,
       dispose() {
-        sets.delete(set);
+        const index = sets.indexOf(set);
+        if (index < 0) return;
+        sets.splice(index, 1);
+        chosen = chosen.filter(each => each.set !== set);
         last.eye.x = Infinity;
         mesh.dispose();
         geometry.dispose();
       },
     };
-    sets.add(set);
+    sets.push(set);
     last.eye.x = Infinity;
     return set;
   }
@@ -378,7 +382,8 @@ export function createGoodsStock({ labels, size, reach: more = {} }) {
   function layOut(row, set, counts, left) {
     const { form, count, size: good, room, inWorld, seed, full, mark, color, lid, gloss, i } = row,
       shape = shapeOf(form),
-      { isHeaped } = STOCK_FORMS[form],
+      { isHeaped, folds } = STOCK_FORMS[form],
+      differs = folds ? 0.3 : 0.1, // from one to the next of a colour: what hangs in folds lies in its neighbour's shade
       many = count[0] * count[1],
       chance = mulberry32(seed);
     let next = counts.get(form) ?? 0;
@@ -389,17 +394,22 @@ export function createGoodsStock({ labels, size, reach: more = {} }) {
     let laid = 0;
     for (let k = 0; k < count[1]; k++)
       for (let j = 0; j < count[0]; j++) {
-        const [there, aside, turned, ahead] = [chance(), chance() - 0.5, chance() - 0.5, chance() - 0.5];
+        const [there, aside, turned, ahead, larger] = [chance(), chance() - 0.5, chance() - 0.5, chance() - 0.5, chance()];
         if (there > full && k === count[1] - 1) continue;
         const loose = isHeaped ? 0.5 : 0.06,
-          x = -row.whole[0] / 2 + room[0] * (j + 0.5 + (isHeaped && k % 2 ? 0.5 : 0) + aside * (isHeaped ? 0.12 : 0.04));
+          x = -row.whole[0] / 2 + room[0] * (j + 0.5 + (isHeaped && k % 2 ? 0.5 : 0) + aside * (isHeaped ? 0.3 : 0.04)),
+          grown = isHeaped ? 0.92 + 0.16 * larger : 1; // no two fruits are of a size
         if (x + good[0] / 2 > row.whole[0] / 2 + room[0] * 0.1) continue;
         turn.makeRotationY(turned * loose);
-        turn.scale(spot.set(good[0], good[1] * (isHeaped ? 1.04 : 1), good[2]));
-        turn.setPosition(x, k * room[1], -room[2] / 2 + (isHeaped ? 0.18 * ahead * good[2] : 0.05 * ahead * good[2]));
+        turn.scale(spot.set(good[0] * grown, good[1] * grown, good[2] * grown));
+        turn.setPosition(
+          x,
+          (k + (isHeaped && k ? 0.24 * (larger - 0.6) : 0)) * room[1],
+          -room[2] / 2 + (isHeaped ? 0.18 * ahead * good[2] : 0.05 * ahead * good[2]),
+        );
         turn.premultiply(inWorld);
         turn.toArray(shape.mesh.instanceMatrix.array, next * 16);
-        const bright = 0.95 + 0.1 * (ahead + 0.5),
+        const bright = 1.05 - differs * (0.5 - ahead),
           { aBody, aLid, aInteriorSky, aInteriorLamp } = shape.attributes;
         aBody.array.set([body[0] * bright, body[1] * bright, body[2] * bright, gloss], next * 4);
         aLid.array.set([top[0], top[1], top[2], mark], next * 4);
@@ -421,14 +431,22 @@ export function createGoodsStock({ labels, size, reach: more = {} }) {
   function update(camera) {
     eye.setFromMatrixPosition(camera.matrixWorld);
     camera.getWorldDirection(looks);
-    const shown = [...sets].filter(isShown),
-      key = shown.map(({ mesh }) => mesh.id).join();
-    if (key === last.sets && eye.distanceTo(last.eye) < reach.moves && looks.dot(last.looks) > 0.94) return;
-    last.sets = key;
+    // A door may reveal new shelves while the visitor stands still.
+    let changed = false;
+    for (let i = 0; i < sets.length; i++) {
+      const set = sets[i],
+        visible = isShown(set);
+      if (set.shown !== visible) changed = true;
+      set.shown = visible;
+    }
+    if (!changed && eye.distanceTo(last.eye) < reach.moves && looks.dot(last.looks) > 0.94) return;
     last.eye.copy(eye);
     last.looks.copy(looks);
     const found = [];
-    for (const set of shown)
+    told.rows = 0;
+    for (const set of sets) {
+      if (!set.shown) continue;
+      told.rows += set.rows.length;
       for (const row of set.rows) {
         away.subVectors(row.middle, eye);
         const far = away.length() - row.wide;
@@ -437,6 +455,7 @@ export function createGoodsStock({ labels, size, reach: more = {} }) {
         if (away.dot(row.looks) > 0.25 + row.wide * 0.2 || away.dot(looks) < -AHEAD - row.wide) continue;
         found.push({ set, row, far });
       }
+    }
     found.sort((a, b) => a.far - b.far);
     const counts = new Map(),
       now = [];
@@ -448,7 +467,7 @@ export function createGoodsStock({ labels, size, reach: more = {} }) {
       now.push(each);
     }
     const kept = new Set(now.map(({ row }) => row));
-    for (const { set, row } of chosen) if (!kept.has(row) && sets.has(set)) setBack(set, row, 0);
+    for (const { set, row } of chosen) if (!kept.has(row)) setBack(set, row, 0);
     for (const { set, row } of now) setBack(set, row, 1 / row.count[2]);
     chosen = now;
     for (const [name, { mesh, attributes }] of shapes) {
@@ -468,7 +487,6 @@ export function createGoodsStock({ labels, size, reach: more = {} }) {
         each.needsUpdate = true;
       }
     }
-    told.rows = shown.reduce((sum, { rows }) => sum + rows.length, 0);
     told.near = reach.most - left;
   }
   return {

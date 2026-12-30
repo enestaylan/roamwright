@@ -5,7 +5,7 @@ import { readdirSync } from 'node:fs';
 import { test } from 'node:test';
 
 import { closedBody } from '../examples/bilkent/bodies.js';
-import { BUILDINGS, plans } from '../examples/bilkent/buildings.js';
+import { BUILDINGS, ON_THEIR_PAGE, plans } from '../examples/bilkent/buildings.js';
 import { HOUSES } from '../examples/bilkent/data/houses.js';
 import { COMPANY } from '../examples/bilkent/graduate-company.js';
 import { campusGround } from '../examples/bilkent/ground.js';
@@ -24,9 +24,15 @@ import { insidePolygon } from '../math/plane/polygon.js';
 const campus = layCountry(campusGround(plans));
 
 test('every file of a building is on the campus, in place of a closed body', () => {
-  const files = readdirSync(new URL('../examples/bilkent/buildings/', import.meta.url)).map(name => name.replace(/\.js$/, ''));
-  assert.deepEqual(files.filter(name => !BUILDINGS[name]), [], 'to be named in examples/bilkent/buildings.js'); // prettier-ignore
-  assert.deepEqual(files.filter(name => !HOUSES.some(({ file }) => file === name)), [], 'with no body in data/houses.js'); // prettier-ignore
+  const files = readdirSync(new URL('../examples/bilkent/buildings/', import.meta.url)).map(name => name.replace(/\.js$/, '')),
+    placed = files.filter(name => !ON_THEIR_PAGE.includes(name));
+  assert.equal(placed.length, files.length - ON_THEIR_PAGE.length, 'a house told to have its page alone has a file');
+  assert.ok(
+    ON_THEIR_PAGE.every(name => !BUILDINGS[name]),
+    'and is not on the campus as well',
+  );
+  assert.deepEqual(placed.filter(name => !BUILDINGS[name]), [], 'to be named in examples/bilkent/buildings.js'); // prettier-ignore
+  assert.deepEqual(placed.filter(name => !HOUSES.some(({ file }) => file === name)), [], 'with no body in data/houses.js'); // prettier-ignore
 });
 
 test('the square lies at nought, the terraces over it, and one stands on the ground at every view', () => {

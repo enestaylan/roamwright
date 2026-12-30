@@ -77,6 +77,17 @@ tube([[-0.3, 0.9, 0.3], [-0.3, 1, 0.4], [0.3, 1, 0.4], [0.3, 0.9, 0.3]], { thick
 
 **Gives back:** `plate(from, to, wide, thick, more)` lays a plate as `timber` takes it; `casing(low, high, more)` a case between two corners, `more.against` the sides that nobody sees; `tube(points, { thick, bend, closed, sunk })` a pipe. `more.tone` is how bright a piece is beside the rest, `chance` the part's own stream.
 
+## A cash machine, a ticket machine or a machine for parking
+
+`serviceMachine` of `geometry/props/service-machine-parts.js` ([Parts](part.md)). A machine that serves whoever stands before it: a tall case with a lit head for its name, a screen that leans back in a recess, keys, slots with a light round them and a tray. Told small or large it is a bank's machine, one for tickets or for parking, or a post one checks in at.
+
+```js
+import { GeometryBuilder } from 'roamwright';
+import { serviceMachine } from 'roamwright/geometry/props/service-machine-parts.js';
+
+serviceMachine(new GeometryBuilder(), { wide: 0.7, high: 1.9, color: 0x1f4e79, keys: 0, screen: [0.5, 0.42] }); // for tickets
+```
+
 ## A cask, a crate, a stall, a tent or a torch on open ground, in a page's first load
 
 `standInStreet` of `geometry/props/street-kinds.js` ([Wholes](whole.md)). The recipes of what stands in streets, markets and camps: casks, crates, a stall and its goods, sacks, tents, a cookfire, a brazier, a torch on a pole. The builders of towns take them from this short list, which is in a page's first load; `THINGS` (thing-kinds.js) has them among all the others, fetched with the first room that has any.
@@ -627,7 +638,7 @@ const table = into.build();
 - `geometry/props/light-kinds.js`: The recipes of what gives light: lamps, lanterns, torches, braziers and a censer, each a row of parts.
 - `geometry/props/lounge-kinds.js`: The recipes of what makes a court, a café or a lobby its own: chairs woven of cane, slats of wood on a wall or by themselves, padded cloth that swallows sound, a bed of pebbles.
 - `geometry/props/maker-kinds.js`: The recipes of what is built, soldered and cut where people learn to make things: boards of circuits, a place to solder at, small drawers, a lens on its arm, robots and a craft on rotors, a lathe, a mill and a grinder.
-- `geometry/props/market-kinds.js`: The recipes of a supermarket and of a hall of shops: long shelves, cold cabinets, freezers, stands of fruit, bread and fish, counters under glass, the till with its belt, trolleys and baskets, boards over the aisles; a shop's front with its name, panels, an open ceiling.
+- `geometry/props/market-kinds.js`: The recipes of a supermarket and of a hall of shops: long shelves, cold cabinets, freezers, stands of fruit, bread and fish, counters under glass, the till with its belt, trolleys and baskets, boards over the aisles, posters with a price, the names of departments along a wall; a shop's front with its name, panels, an open ceiling.
 - `geometry/props/monument-kinds.js`: The recipes of what stands in squares to be looked at, without its figure: what a statue stands on, a pillar beside it.
 - `geometry/props/planter-kinds.js`: The recipes of what stands planted before a door or on a sill, and what is kept clipped in a garden's own earth.
 - `geometry/props/premises-kinds.js`: What houses of today have where many people come: counters and a large kitchen with all that lies about in it, the doors that turn at their gates and the planters before them, tables to meet at, the instruments of a laboratory and a studio, what things are built and cut with, a washroom, low walls that part a hall, lifts, what a court or a lobby is made pleasant with, and what it is cleaned with, all by their names.

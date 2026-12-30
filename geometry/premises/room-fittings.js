@@ -21,6 +21,7 @@ import { Matrix4 } from 'three';
 import { kindOf } from '../../runtime/kinds/kinds.js';
 import { piercedWall } from '../props/hall-parts.js';
 import { offTop } from '../props/furniture-tops.js';
+import { movingStair } from '../props/moving-stair.js';
 import { roundStair } from '../props/round-stair.js';
 import { roomOf } from '../props/spread.js';
 import { gatherStock } from '../props/stock-rows.js';
@@ -272,7 +273,7 @@ export const isFitted = (building, room) => {
       told.things ||
       told.raised ||
       told.hall ||
-      building.stairs.some(({ round, room }) => round && room === id) ||
+      building.stairs.some(({ round, moving, room }) => (round || moving) && room === id) ||
       building.walls.some(({ kind, a }) => kind === 'arches' && a === id),
   );
 };
@@ -285,9 +286,9 @@ export const isFitted = (building, room) => {
  *   what hangs, `y` over 0.3, with its back inside a wall is set on its face), its `raised` (`readRaised`: its use stands up there), its `hall` (the words of `tieredHall`, with `foot` and `yaw`, and `seats`, how many people it has room for), and the `style` its things are told.
  * @param {number[][][]} within Its floor within its walls (`buildCell`).
  * @param {{ list?: object, detail?: number, isStocked?: boolean, isMarked?: boolean }} [o] The world's own kinds of things, how coarse they are built, whether somebody paints the goods on their shelves, which are then told and not built (`gatherStock`), and whether each of `fits` tells in its `marks` which faces are of which thing (`startRoom`).
- * @returns {{ fits: { builders: Record<string, import('../builder/builder.js').GB>, stock: import('../props/stock-rows.js').StockRow[], matrix: Matrix4, thins: boolean, marks: object[] | null }[], solids: object[], occluders: object[], lamps: object[], seats: object[] }} Each of `fits` built in a
+ * @returns {{ fits: { builders: Record<string, import('../builder/builder.js').GB>, stock: import('../props/stock-rows.js').StockRow[], matrix: Matrix4, thins: boolean, marks: object[] | null }[], solids: object[], occluders: object[], lamps: object[], seats: object[], stands: object[] }} Each of `fits` built in a
  *   frame of its own, which `matrix` lays in the building's; the prisms, boxes and lamps are in the building's frame already, as are its `seats`:
- *   `{ thing, x, y, z, yaw, desk, tipped, support? }`, `support` the drop and reach to the middle of the shoes on a stool rail or a tier (`{ drop, ahead }` in metres from the seat), `tipped` for a folding seat that is up, `y` the height one sits at and `desk` how high over the floor the board or the table before it is, 0 where there is none; `isStation` where one is not seated: on a running belt, on a mat.
+ *   `{ thing, x, y, z, yaw, desk, tipped, support? }`, `support` the drop and reach to the middle of the shoes on a stool rail or a tier (`{ drop, ahead }` in metres from the seat), `tipped` for a folding seat that is up, `y` the height one sits at and `desk` how high over the floor the board or the table before it is, 0 where there is none; `isStation` where one is not seated: on a running belt, on a mat. Where one stands at a counter or shelf is in `stands` (`standsOf`, geometry/rooms/stands.js).
  */
 export function fitRoom(building, room, within, o) {
   const steps = fittingSteps(building, room, within, o);
@@ -311,7 +312,7 @@ export function* fittingSteps(building, room, within, { list, detail = 0, isStoc
     style = { ...building.style.things, ...room.told.style },
     rules = rulesOf(building, room),
     taken = [], // the room each thing takes, for those that are set where nothing stands
-    found = { fits: [], solids: [], occluders: [], lamps: [], seats: [] },
+    found = { fits: [], solids: [], occluders: [], lamps: [], seats: [], stands: [] },
     add = (made, frame, { heightAt, thins = false } = {}) => {
       const [cos, sin] = [Math.cos(frame.yaw), Math.sin(frame.yaw)],
         put = (x, z) => ({ x: frame.x + x * cos + z * sin, z: frame.z - x * sin + z * cos });
@@ -339,6 +340,13 @@ export function* fittingSteps(building, room, within, { list, detail = 0, isStoc
           ...(support && { support }),
         });
       }
+      for (const { x, z, line, through, ...stand } of made.stands) {
+        const points = own => own.map(([px, pz]) => Object.values(put(px, pz)));
+        found.stands.push({
+          ...{ ...stand, ...put(x, z), y: stand.y + frame.y, yaw: stand.yaw + frame.yaw },
+          ...(line && { line: points(line), through: points(through) }),
+        });
+      }
       for (const each of made.lamps) found.lamps.push({ ...each, ...put(each.x, each.z), y: each.y + frame.y });
     },
     start = () => {
@@ -351,13 +359,14 @@ export function* fittingSteps(building, room, within, { list, detail = 0, isStoc
     raised = room.told.raised && readRaised(room.told.raised),
     boxes = raised && frame ? [boxUpon(raised, frame)] : whole;
   let floorAt; // of a hall that rises in rows
-  // what is built of it by parts: its round stairs, and its walls of arches
-  for (const { round, room: foot, rail } of building.stairs) {
-    if (!round || foot !== room.id) continue;
+  // what is built of it by parts: its round and moving stairs, and its walls of arches
+  for (const { round, moving, room: foot, rail } of building.stairs) {
+    if (!(round || moving) || foot !== room.id) continue;
     const made = start(),
-      { at, ...words } = round;
-    roundStair(made.B, { ...words, ...(rail ? {} : { rail: words.parapet ?? 0.72 }) });
-    add(made, { x: at[0], y: room.y, z: at[1], yaw: 0 });
+      { at, yaw = 0, ...words } = round ?? moving;
+    if (round) roundStair(made.B, { detail, ...words, ...(rail ? {} : { rail: words.parapet ?? 0.72 }) });
+    else movingStair(made.B, { detail, ...words });
+    add(made, { x: at[0], y: room.y, z: at[1], yaw });
     yield;
   }
   for (const wall of building.walls) {
@@ -427,16 +436,18 @@ export function* fittingSteps(building, room, within, { list, detail = 0, isStoc
       stretches = room.round && things?.some(({ y }) => y > HANGS) ? stretchesOf(building, room) : [], // around a house there are none
       set = (into, thing, told) =>
         burns(thing, list) ? flames.lamp(into, thing, told, list) : furnish(into, thing, { ...styled(thing, style, list), ...told }, list);
-    for (const told of things ?? []) {
+    for (const { unmanned, ...told } of things ?? []) {
       const row = offWalls(building, room, told, list);
       const { thins } = kindOf('thing', row.thing, { builtIn: THINGS, list }),
         into = thins ? start() : made, // what is drawn thinner from afar is a mesh of its own
         measured = thins ? measuring(into, home) : measure,
-        before = into.solid.length;
+        before = into.solid.length,
+        stood = into.stands.length;
       for (const place of row.places ?? [undefined]) {
         furnishRows(into, [place ? { ...row, places: [row.y > HANGS ? onFace(place, stretches) : place] } : row], set);
         if (rules) taken.push(...measured());
       }
+      if (unmanned) into.stands.length = stood;
       for (const each of into.solid.slice(before)) each.foot = row.y ?? 0; // what hangs or lies lower bars the way there
       if (thins) add(into, home, { thins: true });
       yield;

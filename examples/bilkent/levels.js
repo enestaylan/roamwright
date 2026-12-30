@@ -167,7 +167,7 @@ export function gradeCampus({ own = [], feet = [], level = [], isAnew = false } 
       const { from, to, y0, y1 } = ownOf(line, own) ?? {};
       return from ? [line[0], line.at(-1)].map(end => ({ x: end[0], z: end[1], y: offOf(end, from) < offOf(end, to) ? y0 : y1 })) : [];
     }),
-    drawn = [...read(NEAR_ROADS, { isRoad: true }), ...read([...WALKS, ...PADS])],
+    drawn = [...read(NEAR_ROADS, { isRoad: true }), ...read(WALKS), ...read(PADS, { isStop: true })],
     leadsOn = ({ line }) => !level.some(({ points }) => insidePolygon(points, ...line[0]) && insidePolygon(points, ...line.at(-1))),
     climbs = broadSteps(stairs.filter(row => leadsOn(row) && !ownOf(row.line, own))).map(row => ({ ...row, rise: riseOf(row) })),
     // where the paving is, one is on a way already
@@ -202,9 +202,10 @@ export function gradeCampus({ own = [], feet = [], level = [], isAnew = false } 
     ],
     byRoad = [2.5, 3.5, 7].map(spare => roadHeights(roads, spare)), // a pavement along it too, and the foot of steps; and a car park's edge
     isByAsphalt = (x, z) => [-0.8, 0.8].some(off => isOnRoad(x + off, z) || isOnRoad(x, z + off)),
-    kerbs = ways.flatMap(({ line, isFlight }) =>
+    // The centres of the boarding pads lie just beyond the ordinary walk. They follow the road too.
+    kerbs = ways.flatMap(({ line, isFlight, isStop }) =>
       line.flatMap(([x, z]) => {
-        const y = byRoad[+!!isFlight](x, z) ?? (isFlight && isByAsphalt(x, z) ? byRoad[2](x, z) : null);
+        const y = byRoad[isStop ? 2 : isFlight ? 1 : 0](x, z) ?? (isFlight && isByAsphalt(x, z) ? byRoad[2](x, z) : null);
         return y === null ? [] : [{ x, z, y }];
       }),
     ),
