@@ -104,7 +104,10 @@ test('a measurement holds the Mac: looks go elsewhere or wait uncounted, the hol
   fs.rmSync(path.join(w, 'turn-held'), { recursive: true });
   fs.rmSync(path.join(w, 'turn-held.pid'));
   // A measurement whose wait runs out frees the hold and the turns it took, never the running look's turn 2.
-  const out = sh('trap "$RELEASE_HOLD" EXIT; eval "$HOLD_TURNS"; echo measured', { vars: 'RUNNER_HOLD_WAIT=2 RUNNER_LINE_WAIT=60' });
+  const out = sh('trap "$RELEASE_HOLD" EXIT; eval "$HOLD_TURNS"; echo measured', {
+    vars: 'RUNNER_HOLD_WAIT=2 RUNNER_LINE_WAIT=60',
+    timeout: 120000, // Let the shell finish its wait and release the turns even on a busy Mac.
+  });
   assert.equal(out.status, 1);
   assert.match(out.stdout, /did not fall quiet for a measurement .*running looks: +2/);
   assert.ok(!fs.existsSync(path.join(w, 'turn-held')) && !fs.existsSync(path.join(w, 'turn-1')) && !fs.existsSync(path.join(w, 'turn-3')));
@@ -293,7 +296,7 @@ test('nothing starts without room in memory: what comes first on that Mac, what 
   await new Promise(resolve => setTimeout(resolve, 1500));
   assert.equal(began(), 1);
   assert.equal(count('small'), '4', 'one that asks later does not pass it');
-  const elsewhere = sh('eval "$FLOOR_TAKE"', kind('look', 'RUNNER_FLOOR_WAIT=1'));
+  const elsewhere = sh('trap "$RELEASE_TURN" EXIT; eval "$FLOOR_TAKE"', kind('look', 'RUNNER_FLOOR_WAIT=1'));
   assert.equal(elsewhere.status, 75, 'one that may go elsewhere does');
   fs.writeFileSync(path.join(home, 'ends'), '');
   await waitFor(() => began() === 2, 'the other to begin');
@@ -324,7 +327,7 @@ test('after a start of that Mac what was left there is swept, and runs begin one
   const { w, mac, sh, holder } = busyMac(t);
   const vars = 'RUNNER_FLOOR_KEEP=3072 RUNNER_FLOOR_NEEDS="look=1024" RUNNER_FLOOR_KIND=look';
   const says = () => sh('sh -c "$FLOOR_SAYS"', vars).stdout;
-  const now = Math.round(Date.now() / 1000);
+  const now = Math.floor(Date.now() / 1000); // Whole seconds, like date +%s in the shell.
   // two turns of before the start, whose numbers living processes have now, and one of after it
   for (const name of [1, 2, 'g1']) holder(name);
   const before = new Date((now - 900) * 1000);
