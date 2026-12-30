@@ -36,9 +36,9 @@ const CONCERT = [
   onStage('standingFlag', [[0.7, 1.4, EAST]], FLAG),
   onStage('celloCase', [[0.05, 3, EAST]]),
   onStage('violinCase', [[0.9, 7.4, 0.4]]),
-  { thing: 'table', wide: 2.4, deep: 0.8, places: [[6.6, 0.3, 0]] },
-  { thing: 'tableCloth', wide: 2.4, deep: 0.8, drop: 0.7, cloth: 0x1d2747, y: 0.76, places: [[6.6, 0.3, 0]] },
-  { thing: 'papers', y: 0.78, places: [[6.2, 0.3, 0.2]] },
+  onStage('table', [[2.9, 0.3, 0]], { wide: 2.4, deep: 0.8 }),
+  { thing: 'tableCloth', wide: 2.4, deep: 0.8, drop: 0.7, cloth: 0x1d2747, y: STAGE + 0.76, places: [[2.9, 0.3, 0]] },
+  { thing: 'papers', y: STAGE + 0.78, places: [[2.5, 0.3, 0.2]] },
   { thing: 'paddedChair', cloth: 0x38435c, places: SEATS },
   { thing: 'radiator', wide: 1.8, y: 0.12, places: [[8.6, -0.38, 0], [11.4, -0.38, 0]] }, // prettier-ignore
   { thing: 'exitSign', y: 2.45, places: [[20.3, 13.58, NORTH]] },
@@ -122,7 +122,7 @@ export default {
                   { thing: 'bandKeyboard', against: 'right', along: 0.6 },
                 ],
                 things: [
-                  { thing: 'celloCase', places: [[7.6, -1, NORTH]] },
+                  { thing: 'celloCase', places: [[3.2, -1, NORTH]] },
                   { thing: 'noteStand', sheet: false, places: [[4.4, -4, 0.4], [4.9, -3.6, 1.2], [4.3, -3.2, 2]] }, // prettier-ignore
                 ],
                 doors: [{ to: 'hall', at: [6.7, -0.4], wide: 1.5, leaves: 2 }],
@@ -195,7 +195,7 @@ export default {
                   { to: 'cafe', wide: 1.8, high: 2.4, leaves: 2, look: { panes: true } },
                 ],
               },
-              { name: 'office', use: 'office', doors: ['entry'] },
+              { name: 'office', use: 'office', doors: [{ to: 'entry', at: [4.65, 6.6] }] },
             ],
           },
           {
@@ -266,10 +266,10 @@ export default {
                       [11, 19.15, 0],
                     ],
                   },
-                  { thing: 'apronHooks', y: 1.5, places: [[7.2, 18.86, 0]] },
+                  { thing: 'apronHooks', y: 1.5, places: [[13.2, 18.86, 0]] },
                   { thing: 'mopBucket', places: [[8.3, 19.2, 0]] },
                 ],
-                doors: ['galley'],
+                doors: [{ to: 'galley', at: [7, 18.8] }],
               },
             ],
           },

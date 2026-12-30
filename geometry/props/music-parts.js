@@ -317,11 +317,14 @@ function buildCrossed(into, own) {
     casing([-half, under, back], [half, KEY_HIGH - 0.02, front]);
     casing([-half, KEY_HIGH - 0.02, back], [half, KEY_HIGH + 0.025, front - KEY_LONG - 0.008], { against: UNDER });
     for (const s of [-1, 1]) casing([Math.min(s * half, s * (half - 0.048)), KEY_HIGH - 0.02, front - KEY_LONG - 0.008], [Math.max(s * half, s * (half - 0.048)), KEY_HIGH + 0.015, front], { against: UNDER }); // prettier-ignore
-    const reach = Math.min(0.42, half * 0.8);
+    const reach = Math.min(0.42, half * 0.8),
+      thick = 0.032,
+      foot = thick / 2,
+      support = under - foot;
     for (const s of [-1, 1]) {
       const z = s * 0.025;
-      frame.tube([[-s * reach, 0.03, z], [s * reach * 0.8, under - 0.02, z]], { thick: 0.032 }); // prettier-ignore
-      for (const [x, y, half] of [[-s * reach, 0.03, 0.24], [s * reach * 0.8, under - 0.016, long / 2 - 0.01]]) frame.tube([[x, y, -half], [x, y, half]], { thick: 0.032 }); // prettier-ignore
+      frame.tube([[-s * reach, foot, z], [s * reach * 0.8, support, z]], { thick }); // prettier-ignore
+      for (const [x, y, half] of [[-s * reach, foot, 0.24], [s * reach * 0.8, support, long / 2 - 0.01]]) frame.tube([[x, y, -half], [x, y, half]], { thick }); // prettier-ignore
     }
     if (detail > 1) return;
     const lit = metalBench(builder, own, DISPLAY),
