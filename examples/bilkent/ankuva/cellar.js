@@ -5,6 +5,7 @@
  * @module
  */
 import { bowlingSize } from 'roamwright/geometry/props/bowling-lanes.js';
+import { BILLIARDS, BOWLING } from '../data/ankuva.js';
 import { gamesRooms } from './rollhouse.js';
 
 const NAVY = 0x23354e,
@@ -22,12 +23,9 @@ const NAVY = 0x23354e,
 // A line of square posts between every four lanes leaves room for both gutters.
 // The chairs face the pins. A second aisle runs behind the racks to the counter.
 const { wide, deep, deck } = bowlingSize(),
-  back = 9.92,
+  { back, edge, groups, posts } = BOWLING,
   foul = back + deep,
-  edge = 34.8,
-  groups = [30.4, 38.24, 46.08, 53.92, 61.76, 69.6],
   centres = groups.flatMap(x => [x - wide / 2, x + wide / 2]),
-  posts = [34.32, 42.16, 50, 57.84, 65.68],
   standingPins = [
     {},
     { right: [3, 6, 10] },
@@ -161,19 +159,7 @@ const bowling = {
   ],
 };
 
-const games = [
-    'snookerTable',
-    'caromTable',
-    'caromTable',
-    'poolTable',
-    'poolTable',
-    'snookerTable',
-    'poolTable',
-    'caromTable',
-    'poolTable',
-    'snookerTable',
-  ],
-  tables = games.map((thing, i) => ({ thing, x: 29.3 + 4.6 * i })),
+const tables = BILLIARDS.games.map((thing, i) => ({ thing, x: BILLIARDS.first + BILLIARDS.pitch * i })),
   red = {
     surface: 'paint',
     colour: 0x964e40,

@@ -62,7 +62,8 @@ function circuit({ frame, barrel }, radius) {
 }
 
 /**
- * @param {object} words A hall lantern with its centre, ceiling height, roof foot and finishes.
+ * @param {object} words A hall lantern centred at `at`. Its `turn` in radians sets the long axis. The `foot` and `eye` are half-widths at the spring and glass.
+ * The crown stands `rise` metres above `roofFoot`. The ribs use the width and finish of `beams`.
  * @param {string} where Its room.
  * @returns {object} The lantern with its frame, the hole in the ceiling and the height of the crown.
  */
@@ -215,7 +216,7 @@ export function buildBarrel(faces, lantern, inside) {
 }
 
 /**
- * @param {object} lantern Of {@link readBarrel}.
+ * @param {object} lantern Of {@link readBarrel}. Each course spans from the inner ceiling to the outer skin starting at roofFoot.
  * @param {Function} add Takes a floor prism. Each ring reaches to the next so neither side can be flown through.
  */
 export function barrelSolids(lantern, add) {

@@ -27,8 +27,8 @@ const TRIM = 0xd9d5cb,
 
 /**
  * @param {import('../builder/city-surface.js').CityFaces} faces In the wall frame, facing into the hall.
- * @param {number[]} across The two ends along the wall, metres.
- * @param {number[]} up Lower and upper edges in the frame, metres.
+ * @param {number[]} across The [start, end] distances along the wall in metres.
+ * @param {number[]} up The [low, high] edges in the frame in metres.
  * @param {object} [look]
  * @param {number} [look.every=3] Approximate pitch in metres, at least 0.1. Whole bays fit the wall.
  * @param {number} [look.square=0.46] Outside of a four-pane light in metres, zero for none.

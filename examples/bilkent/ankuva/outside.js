@@ -5,6 +5,7 @@
  * @module
  */
 import { tableWithChairs } from 'roamwright/geometry/rooms/cafe-tables.js';
+import { LETTERING } from '../data/ankuva.js';
 import { EAST, LOWER, SOUTH, UPPER, WEST } from './shape.js';
 
 const PAVING = -0.025,
@@ -45,14 +46,10 @@ const eaves = {
   lamps: { places: piers.slice(1).map((x, i) => [(piers[i] + x) / 2, BEAM]), size: 0.24 },
 };
 const lettering = (text, x, y, z, high, color, more) => ({
-  thing: 'wallName',
+  ...LETTERING,
   text,
-  capitals: false,
   high,
   color,
-  of: 'glow',
-  stroke: 0.2,
-  out: 0.07,
   places: [[x, z]],
   y,
   ...more,

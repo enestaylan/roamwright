@@ -6,21 +6,20 @@
  */
 import { shopRow } from 'roamwright/geometry/premises/shop-arcade.js';
 import { MALL_USES, stockedWith } from 'roamwright/geometry/rooms/mall-uses.js';
+import { JEWELLER, LOBBY } from '../data/ankuva.js';
 import { WARES } from '../center/goods.js';
 import { bistros, kiosk, terraceRooms } from './dining.js';
 import { EAST, LOWER, SOUTH, UPPER, WEST } from './shape.js';
 
-const DARK = 0x301e20,
-  PALE = 0xf3e7d2,
+const { dark: DARK, pale: PALE, frontDepth } = JEWELLER,
   tile = colour => ({ surface: 'tile', colour }),
   wood = colour => ({ surface: 'wood', colour }),
   // The shop front stands clear of the wall line by half its depth and a 2 cm gap.
-  frontDepth = 0.14,
   boardBack = 24 + frontDepth + 0.02,
   jeweller = {
     name: 'jeweller',
     wide: 10,
-    sign: 'BİLKENT KUYUMCULUK',
+    sign: JEWELLER.sign,
     door: 1.8,
     brow: 0.73,
     browColor: DARK,
@@ -59,21 +58,21 @@ const DARK = 0x301e20,
 // Both lobbies occupy the deeper part of the north wall. Keep the centre free for the flights.
 const lobby = (name, things, walk) => ({
   name,
-  wide: 18,
+  wide: LOBBY.wide,
   passage: [],
   room: {
     cut: 'z',
-    at: [8.4],
+    at: [LOBBY.line],
     parts: [
       {
         cut: 'x',
-        at: [89.2],
-        parts: ['Kadın', 'Erkek'].map((sign, i) => ({
-          name: name + (i ? 'Men' : 'Women'),
+        at: [LOBBY.partition],
+        parts: LOBBY.doors.map(({ sign, suffix, x }) => ({
+          name: name + suffix,
           use: 'washroom',
           floor: tile(0xb9b6ae),
           wall: { surface: 'tile', colour: 0xebe5dc, dado: { surface: 'tile', colour: 0xc3b4a4, high: 1.45 } },
-          doors: [{ to: name, wide: 1.06, sign, at: [i ? 95 : 82, 8.4] }],
+          doors: [{ to: name, wide: 1.06, sign, at: [x, LOBBY.line] }],
         })),
       },
       { name, things, floor: tile(0xd1ccc2), sides: { [walk]: 'open' }, lamps: { every: 3.6, size: 0.32, power: 0.74 } },
