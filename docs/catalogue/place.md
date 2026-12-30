@@ -1310,6 +1310,10 @@ Level 4 of 6; made of: [Wholes](whole.md); goes into: [A world](world.md). [All 
 
 `createCrowdAlarms` of `motion/crowds/crowd-alarms.js`: [its smallest example](motion-crowds.md#people-who-run-from-an-explosion-or-crowd-round-a-fight).
 
+## People who stop in a corridor to talk or to look at a telephone, away from its stair
+
+`corridorStops` of `motion/towns/corridor-stops.js`: [its smallest example](motion-towns.md#people-who-stop-in-a-corridor-to-talk-or-to-look-at-a-telephone-away-from-its-stair).
+
 ## People who wait in line before a narrow stair or a gate
 
 `createPassageQueue` of `motion/rooms/passage-queue.js`: [its smallest example](motion-rooms.md#people-who-wait-in-line-before-a-narrow-stair-or-a-gate).

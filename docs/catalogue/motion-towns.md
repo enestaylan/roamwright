@@ -531,6 +531,19 @@ const [{ spots }] = spotsOnGround(stays, { heightAt }); // `perch` 0.45: their f
 
 **Gives back:** Without the places that nothing holds, and without the groups that have none left, or nobody to talk to.
 
+## People who stop in a corridor to talk or to look at a telephone, away from its stair
+
+`corridorStops` of `motion/towns/corridor-stops.js` ([Groups and places](place.md)). Where those stop for a moment who only go along a corridor: by the wall, one alone with a telephone or two who talk, spread over its ways and away from the door. On a storey with one stair they give whoever comes up it somewhere to go.
+
+```js
+import { corridorStops } from 'roamwright/motion/towns/corridor-stops.js';
+
+const ways = [{ line: [[0, 0], [24, 0]], width: 2.4 }];
+const stays = corridorStops({ ways, from: { x: 0, z: 0 }, many: 6 }); // `stays` of `createPlacePeople`
+```
+
+**Gives back:** `stays` for `createPlacePeople`, no more than there is room for: `spots`, how they `rest`, what they are `at` and for how many `minutes`.
+
 ## People who walk their dogs
 
 `createDogsOnLeads` of `motion/towns/dogs-on-leads.js` ([Groups and places](place.md)). Dogs that go out on a lead: each keeps a little ahead of its owner on the side of the hand that holds it, runs on and hangs back within the length of the lead, and noses about or sits when they stop. It moves records of the crowd's herds (`rendering/animals/crowd-herd.js`), and tells each owner where the far end of the lead is (`motion/crowds/held-things.js`).
