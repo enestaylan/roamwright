@@ -323,6 +323,8 @@ export const GROUPS = [
   { at: '64,150.5 55.5,170.5 70,169 60,178', kind: 'spreadingJuniper', reach: 1.2, count: 4, size: [0.85, 1.2] },
   { at: '127.6,147.2', kind: 'spreadingJuniper', reach: 3.2, count: 13, size: [0.9, 1.3] },
   { at: '36.5,63 39.5,67.5 60,88.5 47,86.5 70,93', kind: 'silverBrush', reach: 1.4, count: 4, size: [0.8, 1.15] },
+  // one by one along the drive west of NANOTAM and in the planted pocket below its pylon
+  { at: '-182.5,176.5 -180.8,178.5 -181.2,181.9 -180.35,192.3 -178.3,194.8', kind: 'ball', reach: 0.15, count: 1, size: [1.1, 1.3] },
 ]; // prettier-ignore
 
 /** Single trees, `x,z` each: the birches on the lawn before B, four crimson maples behind the pool, purple plums along the planted walk, planes before A, maples and limes on the library's lawn. */
@@ -343,7 +345,6 @@ export const RESEARCH_TREES = [
   // The west verge and the planted pocket below the pylon.
   ['blackPine', 0.67, '-193.8,139.1'],
   ['ash', 0.56, '-193,145.7 -192.1,152.6 -191.2,159.1 -190.35,165.8 -189.6,171.6'],
-  ['privet', 0.68, '-189.25,174.2 -182.5,176.5 -180.8,178.5 -181.2,181.9 -180.35,192.3 -178.3,194.8'],
   ['standingJuniper', 0.86, '-182.7,180.8 -183.6,195.2'],
   ['crimson', 0.23, '-177.6,183.3 -176.9,190.6'],
   ['maple', 0.65, '-181.1,197.6 -172,201.9'],

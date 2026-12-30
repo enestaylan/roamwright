@@ -10,7 +10,7 @@ import { LAID } from './data/furniture.js';
 import { avenueLamps, junctionPosts } from './center/roadside.js';
 import { builtAt, outlines } from './country.js';
 import { creepersOnWalls } from './creepers.js';
-import { EXTRA_BLOCKS, EXTRA_ROWS } from './extras/index.js';
+import { EXTRA_BLOCKS, EXTRA_ROWS, EXTRA_SPOTS } from './extras/index.js';
 import { furniture } from './furnished.js';
 import { crossings, doorsOfCampus } from './ground.js';
 import { isOdeon } from './odeon/figures.js';
@@ -19,6 +19,7 @@ import { SLOPE_SHEDS } from './lojmans/slope.js';
 import { PLAY_CLEAR } from './lojmans/playground.js';
 import { quarterPlants } from './lojmans/wood.js';
 import { plantedPlaces } from './planting-places.js';
+import { STOPS } from './stops.js';
 import { BENCHES, ROUNDED } from './things.js';
 
 /** The seed of all that grows and stands there. */
@@ -59,7 +60,8 @@ export function standingOn({ surfaceAt, groundAt }, roads) {
     byWays = furniture({ standing: [...placed, ...yardPlaces], crossings: crossed, isFree: isOpen }),
     furnished = [...byWays, ...EXTRA_ROWS],
     clear = [
-      ...[...furnished, ...placed].map(({ x, z }) => ({ x, z, r: 2 })),
+      ...[...furnished, ...placed, ...EXTRA_SPOTS].map(({ x, z }) => ({ x, z, r: 2 })),
+      ...STOPS.filter(({ flag }) => flag).map(({ flag: { x, z } }) => ({ x, z, r: 3 })),
       ...BENCHES.map(({ x, z }) => ({ x, z, r: 2.3 })), // no bough in the lap of who sits there
       ...crossed.map(({ x, z }) => ({ x, z, r: 7 })),
       ...doorsOfCampus().map(({ x, z, nx, nz }) => ({ x: x + nx * 2.2, z: z + nz * 2.2, r: 3.6 })),

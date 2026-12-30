@@ -5,7 +5,7 @@ import * as THREE from 'three';
 import { BUILDINGS, plans } from '../examples/bilkent/buildings.js';
 import science, { around as scienceCourt } from '../examples/bilkent/buildings/sa.js';
 import { closedPlans } from '../examples/bilkent/bodies.js';
-import { RESEARCH_TREES } from '../examples/bilkent/data/planting.js';
+import { GROUPS, RESEARCH_TREES } from '../examples/bilkent/data/planting.js';
 import { RESEARCH_FURNITURE } from '../examples/bilkent/data/furniture.js';
 import { furniture } from '../examples/bilkent/furnished.js';
 import { flowersAt, ROUNDED } from '../examples/bilkent/things.js';
@@ -276,7 +276,9 @@ test('the research verges carry the ash trees, low lights and flower beds clear 
       String([x, z]),
     );
   }
-  for (const [, , line] of RESEARCH_TREES)
+  const shrubs = GROUPS.filter(({ at }) => readMapLine(at).every(([x]) => x < -170));
+  assert.ok(shrubs.length);
+  for (const line of [...RESEARCH_TREES.map(([, , at]) => at), ...shrubs.map(({ at }) => at)])
     for (const [x, z] of readMapLine(line)) {
       planted(x, z);
       assert.ok(
