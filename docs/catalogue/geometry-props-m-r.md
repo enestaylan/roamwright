@@ -653,6 +653,19 @@ const knife = buildKnifeGeometry();
 
 **Gives back:** Built arrow geometry.
 
+## An escalator from one floor to the next in a shopping centre, a station or an airport
+
+`stepsOfMovingStair` of `geometry/props/moving-stair.js` ([Parts](part.md)). Moving stairs: lanes of grooved steps side by side that rise out of a comb plate and flatten again before the next, each between two balustrades of glass or of sheet metal with a black handrail that goes round their ends, on a clad girder. They stand still as they are built.
+
+```js
+import { GeometryBuilder } from 'roamwright';
+import { movingStair, stepsOfMovingStair } from 'roamwright/geometry/props/moving-stair.js';
+
+const told = { high: 4.5, long: 7.8, lanes: 2 };
+movingStair(new GeometryBuilder(), told);
+stepsOfMovingStair(told); // how many steps lie between the two floors
+```
+
 ## An optical table with lenses, mirrors and a beam on it, a microscope of today or of brass
 
 `holedSlab` of `geometry/props/optics-parts.js` ([Parts](part.md)). What one looks and measures with: a slab full of threaded holes on heavy legs, what is screwed down on it to hold a lens, a mirror or a lamp, and a microscope.

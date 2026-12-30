@@ -158,7 +158,7 @@ function piersOf(wall, add) {
 }
 
 // The steps of a flight, each a prism to stand on.
-function flightSolids(flight, add) {
+function flightSolids(flight, add, moving) {
   const { from, to, y0, y1, width, steps } = flight,
     length = Math.hypot(to[0] - from[0], to[1] - from[1]),
     line = { from, to, length },
@@ -168,6 +168,16 @@ function flightSolids(flight, add) {
     const top = y0 + rise * (i + 1),
       [u0, u1] = [tread * i, tread * (i + 1)];
     add({ points: strip(line, u0, u1, -width / 2, width / 2), y0: Math.max(y0 - SLAB, top - rise - SOFFIT), y1: top, floor: true });
+    // A moving stair has its own balustrades on each lane, including between two lanes.
+    if (moving)
+      for (const side of [-1, 1]) {
+        const edge = (side * (width - moving.side)) / 2;
+        add({
+          points: strip(line, u0, u1, edge - moving.side / 2, edge + moving.side / 2),
+          y0: top - rise,
+          y1: top + (moving.rail ?? 0.95),
+        });
+      }
   }
 }
 
@@ -259,7 +269,7 @@ export function buildingSolids(building) {
       add({ points: strip(line, 0, line.length, -0.03, 0.03), y0: door.y, y1: door.y + door.high + 0.35 });
     }
   }
-  for (const { flights, landing, round, treads = [], strings = [], storey } of stairs) {
+  for (const { flights, landing, round, moving, treads = [], strings = [], storey } of stairs) {
     if (round) {
       const { steps, high, waist = 0.16, parapet = 0.72 } = round,
         foot = storeys[storey].y,
@@ -267,7 +277,7 @@ export function buildingSolids(building) {
       treads.forEach((points, i) => add({ points, y0: Math.max(foot - SLAB, topOf(i) - waist - high / steps), y1: topOf(i), floor: true }));
       strings.forEach((points, i) => add({ points, y0: Math.max(foot, topOf(i) - waist - high / steps), y1: topOf(i) + parapet }));
     }
-    for (const flight of flights) flightSolids(flight, add);
+    for (const flight of flights) flightSolids(flight, add, moving);
     if (landing) add({ points: landing.points, y0: landing.y - SOFFIT, y1: landing.y, floor: true });
   }
   for (const { from, to, y0, y1 } of railsOfStairs(building).flatMap(({ guards }) => guards))

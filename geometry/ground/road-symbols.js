@@ -45,7 +45,16 @@ export function roadArrow({ at, way, turn = 0, long = 2.6, wide = 0.7, ...look }
   const put = about(at, way),
     [half, shaft, head] = [long / 2, wide * 0.2, long * 0.38],
     { surface, colour, wear, under, rise } = { ...ROAD_MARK, ...look },
-    area = points => ({ surface, colour, wear, rise, group: 'marks', edge: false, seed: under ? markSeed(under) : 0, points });
+    area = points => ({
+      surface,
+      colour,
+      wear,
+      rise,
+      group: 'marks',
+      edge: false,
+      seed: under !== undefined ? markSeed(under) : 0,
+      points,
+    });
   if (!turn) return [area([put(-shaft, -half), put(shaft, -half), put(shaft, half - head), put(wide / 2, half - head), put(0, half), put(-wide / 2, half - head), put(-shaft, half - head)])]; // prettier-ignore
   const side = right => right * turn,
     points = [[-shaft, -half], [shaft, -half], [shaft, half * 0.3], [wide * 0.55, half * 0.3], [wide * 0.55, half * 0.02], [wide * 1.25, half * 0.48], [wide * 0.55, half * 0.94], [wide * 0.55, half * 0.66], [-shaft, half * 0.66]]; // prettier-ignore

@@ -65,6 +65,9 @@ export const BUILDINGS = {
   v,
 };
 
+/** Files of houses that have only their own page yet (`building.html?name=`): on the campus their closed body stands until the land is laid for them. */
+export const ON_THEIR_PAGE = ['center'];
+
 /** The plan of every one of them, each with what stands round it: for the ground (`campusGround`) and for `standWorldPremises`. */
 export const plans = Object.values(BUILDINGS).flatMap(file =>
   [file.default].flat().map((plan, i) => ({ ...plan, around: plan.around ?? [file.around].flat()[i] })),

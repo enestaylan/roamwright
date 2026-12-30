@@ -964,9 +964,9 @@ wallFeet(into, { lines: [[[-20, 8], [20, 9]]], wide: 0.9, high: [0.5, 0.7], gone
 wornPaving(into, { wide: 13, round: 1, gone: 0.12, groundAt }); // a temple's floor, its flags heaved and some of them lost
 ```
 
-## The front of a shop in a mall, a roller shutter, wall panels, an open grid ceiling, a sign that hangs over a way
+## The front of a shop in a mall, a roller shutter, wall panels, an open grid ceiling, a sign that hangs over a way, the names of departments along a wall, a bumper along a counter
 
-`shopFront` of `geometry/props/arcade-parts.js` ([Parts](part.md)). What a hall of shops is dressed with: the front of a shop in its frame with panes, a way in, its name over it and a shutter; walls of framed panels that are all of unlike sizes; an open grid for a ceiling, with boxes of light under it; boards that hang over a way. Each stands at its joint, x along it and its front to +z.
+`shopFront` of `geometry/props/arcade-parts.js` ([Parts](part.md)). What a hall of shops is dressed with: the front of a shop in its frame with panes, a way in, its name over it and a shutter; walls of framed panels that are all of unlike sizes; an open grid for a ceiling, with boxes of light under it; boards that hang over a way; a band along a wall that names what is sold under it; a kerb with a bumper before what trolleys run into. Each stands at its joint, x along it and its front to +z.
 
 ```js
 import { shopFront } from 'roamwright/geometry/props/arcade-parts.js';
