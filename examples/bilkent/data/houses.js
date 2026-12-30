@@ -300,6 +300,7 @@ export const HOUSES = [
   },
   {
     file: 'meteksan',
+    name: 'Meteksan Market',
     storeys: [4.6],
     colour: 0xd3cbb8,
     line: '177.3,-398.3 181.1,-398.7 180.8,-400.9 189.9,-402 190.2,-399.7 192.8,-400 198.6,-356.4 182.8,-354.4',

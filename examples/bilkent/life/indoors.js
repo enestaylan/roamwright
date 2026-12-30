@@ -203,12 +203,12 @@ const MEALS = [[8, 0.05], [9, 0.2], [11.4, 0.35], [12.2, 1], [13.4, 1], [14.2, 0
 /** Who works in a house that has a page of its own (`building.html`), as {@link HOUSES_WITH_PEOPLE} tells it: by house. */
 export const STAFF_HERE = { 'coffee-house': coffeeHouseStaff };
 
-// All of a house, however many storeys it has; `teachers` are the posts to staff, including lessons at different hours.
-const all = (name, { teachers = 0, ...house }) => {
+// Teachers cover all lesson hours. Sellers staff the tills and counters by trade.
+const all = (name, { teachers = 0, sellers = {}, ...house }) => {
   const rows = INDOORS_HERE[name];
   return {
     ...{ name, ...house, usual: name in SOUTH_INDOORS ? USUALLY : USUALLY_TAUGHT },
-    teachers: Object.fromEntries(TEACHERS.map((look, i) => [look, Math.ceil((teachers - i) / TEACHERS.length)])),
+    teachers: { ...Object.fromEntries(TEACHERS.map((look, i) => [look, Math.ceil((teachers - i) / TEACHERS.length)])), ...sellers },
     rows: rows.filter(({ game }) => !game),
     games: rows.flatMap(({ game }) => game ?? []),
   };
@@ -267,7 +267,7 @@ export const HOUSES_WITH_PEOPLE = [
   all('fa', { most: 315, teachers: 1 }),
   all('fd', { most: 215 }),
   all('v', { most: 480, teachers: 4 }),
-  all('meteksan', { most: 50 }),
+  all('meteksan', { most: 50, sellers: { cashier: 3, server: 1, butcher: 1 } }),
   all('sports-hall', { most: 75, dressed: { sport: 18 } }),
   all('a-h-ma', { most: 700, teachers: 28 }),
   all('l', { most: 200, teachers: 17 }),
