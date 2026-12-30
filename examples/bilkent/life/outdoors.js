@@ -115,14 +115,15 @@ const PARTS = [
     ...{ name: 'studios', within: [62, 205, 118, 340], count: 20, lawns: [], rings: '96,300 88,270' }, // the ways behind the houses of art
     wears: HEADSCARVES,
   },
-  DORM_PART,
-  SPORTS_PART,
   // the south of the staff's quarter and the market: some on their way, somebody on a bench, children in the yard with whoever minds them; its north is `QUARTER`'s
   {
     ...{ name: 'by the market', within: [22, NORTH, 262, -330], count: 50, who: QUARTER.who },
     ...{ rings: `${yardStays.rings} ${yardStays.play}`, doors: staffDoors.filter(({ z }) => z > NORTH) },
   },
   { ...QUARTER, doors: [...QUARTER.doors, ...staffDoors.filter(({ z }) => z <= NORTH)] },
+  // Append new districts here. Each part's index seeds its walks.
+  DORM_PART,
+  SPORTS_PART,
 ]; // prettier-ignore
 
 /** Where friends take pictures of one another: who holds the telephone, `x,z`, and what is behind the others, `x,z`. */
