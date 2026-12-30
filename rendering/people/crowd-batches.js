@@ -18,6 +18,8 @@
  */
 
 import * as THREE from 'three';
+import { cardOnly } from '../../geometry/rooms/card-only.js';
+import { disposeView } from '../gpu/dispose-meshes.js';
 import { crowdGeometry } from '../../geometry/people/crowd-geometry.js';
 
 import { createHash } from '../../math/numbers/random.js';
@@ -244,7 +246,8 @@ export function createCrowdBatches({
       cloak: figure.cloak,
       tall: look.h || 1,
       rig,
-      geos: made.figures.map(crowdGeometry),
+      // (their arrays are only on the card once they were drawn: a crowd raised anew draws views of the same)
+      geos: made.figures.map(arrays => cardOnly(crowdGeometry(arrays))),
       grip,
       clear: figure.armClear,
       own: ownWays(look, made.figures[0], figure.sx),
@@ -289,7 +292,7 @@ export function createCrowdBatches({
     for (const { mesh, first, shadow } of activeBatches.batches) {
       if (shadow) {
         shadow.removeFromParent();
-        shadow.geometry.dispose();
+        disposeView(shadow.geometry);
         shadow.dispose();
       }
       if (first) {
@@ -297,7 +300,7 @@ export function createCrowdBatches({
         first.dispose();
       }
       mesh.removeFromParent();
-      mesh.geometry.dispose();
+      disposeView(mesh.geometry);
       mesh.dispose();
     }
     poseTexture?.dispose();
@@ -305,6 +308,11 @@ export function createCrowdBatches({
     poseU.value = null;
     activeBatches = null;
     wanted.clear();
+  }
+
+  // What the looks are drawn from, once no crowd will be raised again.
+  function letGoLooks() {
+    for (const { geos } of Object.values(figures)) for (const geometry of geos) geometry.dispose();
   }
 
   const holdLooks = on => (held = on);
@@ -488,6 +496,7 @@ export function createCrowdBatches({
     sendPoseAppend,
     sendPoses,
     dropCrowdBatches,
+    letGoLooks,
     flushCrowdBatch,
     holdLooks,
     looksWanted,
