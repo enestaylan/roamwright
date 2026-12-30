@@ -8,7 +8,7 @@
 
 import { citySoil } from './city-soil.js';
 import { lampSpillRead } from '../light/lamp-light.js';
-import { GLOSS, KERB_STONES, SURFACE } from '../../geometry/builder/city-surface.js';
+import { COPING, GLOSS, KERB_STONES, SURFACE } from '../../geometry/builder/city-surface.js';
 import { readStreetHeight, streetHeightFragment, streetHeightVertex } from './street-heights.js';
 
 /** Up to how many metres over its floor a face indoors tells how high it is (`CityFaces.panel`, `seen`). */
@@ -461,9 +461,10 @@ const grounds = /* glsl */ `
     tone *= mix(0.68 + 0.6 * h, 0.98, far) * (0.8 + 0.4 * broad.r) * (1.0 - 0.62 * joint); relief = (1.0 - joint) * mix(crown, 1.0, far); cityRough = 0.72; cityStands = 0.02;
     }
   } else if (${is('granite')}) {
-    float c = max(q.x, q.y) == q.x ? q.x / 0.92 : q.y / 0.92, toJoint = min(fract(c), 1.0 - fract(c)) * 0.92, worn = step(${KERB_STONES - 0.5}, seed),
+    bool coping = seed == ${COPING}.0;
+    float c = coping ? q.x : max(q.x, q.y) / 0.92, toJoint = min(fract(c), 1.0 - fract(c)) * (coping ? 0.24 : 0.92), worn = step(${KERB_STONES - 0.5}, seed),
       // worn stones stand apart, their corners broken off here and there
-      joint = cityJoint(toJoint - worn * (0.006 + 0.03 * smoothstep(0.6, 0.75, mid.r)), 0.005, pixel);
+      joint = cityJoint(toJoint - worn * (0.006 + 0.03 * smoothstep(0.6, 0.75, mid.r)), 0.005, coping ? max(dq.x * 0.24, dq.y) : pixel);
     tone *= (0.72 + 0.56 * mix(fine.g, 0.5, smoothstep(0.004, 0.02, pixel))) * (0.84 + 0.3 * mid.r) * (0.9 + 0.2 * cityHash(vec2(floor(c), 3.0))) * (1.0 - mix(0.6, 0.78, worn) * joint); relief = 1.0 - joint; cityRough = 0.7; cityStands = 0.004;
   } else if (${is('marking')}) {
     // paint worn off the crowns of the stones first, so that the road shows through; its ends ragged
