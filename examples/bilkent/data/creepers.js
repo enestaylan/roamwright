@@ -20,8 +20,8 @@ export const CREEPERS = {
     { along: '105,181.5 105.1,173.4 95,172.9', full: 0.9, over: 0.9, top: 0.7, dead: 0.2 },
     { along: '104.9,189 105,181.5', full: 0.2, tongue: 4, over: 0.3, top: -1, dead: 0.2 },
     { along: '95,172.9 82.6,172.3', full: 0.2, tongue: 5, over: 0.3, top: -1.4, dead: 0.3 },
-    // beside the door of the faculty of business
-    { along: '95.2,199.9 100.3,200.1 100.5,194.3', full: 0.9, over: 0.4, top: -1.5, plant: 'creeper' },
+    // Stop on the return, clear of both lines of the business faculty's name (south-middle 49).
+    { along: '95.2,199.9 99.7,200.1', full: 0.9, over: 0.4, top: -1.5, plant: 'creeper' },
   ],
   t: [
     // its west side: four storeys of green over the café, whose lean-to stays clear
