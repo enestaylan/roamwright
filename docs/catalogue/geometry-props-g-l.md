@@ -429,7 +429,7 @@ import { barrelSkylight, edgeRail, piercedWall } from 'roamwright/geometry/props
 
 piercedWall(new GeometryBuilder(), { wide: 18, high: 10.5, across: 5, tiers: [{ foot: 0, high: 3 }, { foot: 3.5, high: 3 }, { foot: 7, high: 3 }] });
 piercedWall(new GeometryBuilder(), { wide: 3, high: 6, across: 1, thick: 0.4, tiers: [{ foot: 0.8, high: 4.8 }], bars: [3, 6] }); // one tall window
-const { solids } = piercedWall(new GeometryBuilder(), { wide: 3, high: 3, across: 1, tiers: [{ foot: 0, high: 2.4, head: x27flatx27 }] }); // two piers and a lintel
+const { solids } = piercedWall(new GeometryBuilder(), { wide: 3, high: 3, across: 1, tiers: [{ foot: 0, high: 2.4, head: 'flat' }] }); // two piers and a lintel
 barrelSkylight(new GeometryBuilder(), { wide: 8, long: 20 });
 edgeRail(new GeometryBuilder(), { line: [[-4, 0, 0], [4, 0, 0], [4, 0, 6]], make: 'solid' });
 ```
