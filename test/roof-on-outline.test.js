@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { roofOver } from '../math/plane/roof-over.js';
+import { roofOnOutline } from '../math/plane/roof-on-outline.js';
 import { polygonArea } from '../math/plane/polygon.js';
 
 const L = [[0, 0], [0, 20], [8, 20], [8, 8], [20, 8], [20, 0]], // prettier-ignore
@@ -11,7 +11,7 @@ const areaOf = points => Math.abs(polygonArea(points));
 
 for (const [name, outline] of Object.entries({ L, CROSS, C, STEPPED }))
   test(`a roof covers ${name} once, without a step between its slopes`, () => {
-    const { slopes, flat, ridges } = roofOver(outline),
+    const { slopes, flat, ridges } = roofOnOutline(outline),
       laid = slopes.reduce((sum, { points }) => sum + areaOf(points), 0);
     assert.ok(Math.abs(laid - areaOf(outline)) < 0.1, `${laid} m2 of ${areaOf(outline)}`);
     assert.equal(flat.length, 0);
@@ -27,12 +27,12 @@ for (const [name, outline] of Object.entries({ L, CROSS, C, STEPPED }))
   });
 
 test('a roof ends flat where it is told to, and runs on to a gable', () => {
-  const capped = roofOver(CROSS, { deepest: 2 }),
+  const capped = roofOnOutline(CROSS, { deepest: 2 }),
     all = [...capped.slopes.map(({ points }) => points), ...capped.flat].reduce((sum, points) => sum + areaOf(points), 0);
   assert.ok(Math.abs(all - areaOf(CROSS)) < 0.1);
   assert.ok(capped.slopes.every(({ points }) => points.every(([, , deep]) => deep < 2.001)));
   assert.ok(capped.flat.length > 0);
-  const gabled = roofOver([[0, 0], [0, 10], [30, 10], [30, 0]], { open: [false, true, false, true] }); // prettier-ignore
+  const gabled = roofOnOutline([[0, 0], [0, 10], [30, 10], [30, 0]], { open: [false, true, false, true] }); // prettier-ignore
   assert.deepEqual([...new Set(gabled.slopes.map(({ side }) => side))], [1, 3]);
   assert.equal(gabled.ridges.length, 1);
 });

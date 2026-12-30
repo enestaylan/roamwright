@@ -284,12 +284,12 @@ console.log(ridge.points.length);
 
 ## The slopes, hips, valleys and ridges of a roof over any outline
 
-`roofOver` of `math/plane/roof-over.js` ([Matter and motion](matter.md)). A hipped roof as a plan: which side of an outline each piece of it drains to, and how far that lies from its eaves. Any outline that does not cross itself, hollow corners, wings and crosses too: at a corner that juts out two slopes meet in a hip, in a hollow one in a valley, over the middle in a ridge. Pure arithmetic, worker-safe.
+`roofOnOutline` of `math/plane/roof-on-outline.js` ([Matter and motion](matter.md)). A hipped roof as a plan: which side of an outline each piece of it drains to, and how far that lies from its eaves. Any outline that does not cross itself, hollow corners, wings and crosses too: at a corner that juts out two slopes meet in a hip, in a hollow one in a valley, over the middle in a ridge. Pure arithmetic, worker-safe.
 
 ```js
-import { roofOver } from 'roamwright/math/plane/roof-over.js';
+import { roofOnOutline } from 'roamwright/math/plane/roof-on-outline.js';
 
-const { slopes, ridges } = roofOver([[0, 0], [0, 20], [8, 20], [8, 8], [20, 8], [20, 0]]); // an L
+const { slopes, ridges } = roofOnOutline([[0, 0], [0, 20], [8, 20], [8, 8], [20, 8], [20, 0]]); // an L
 slopes[0]; // { side, points: [[x, z, metres in from the eaves], ...] }; times the slope, how high
 ```
 

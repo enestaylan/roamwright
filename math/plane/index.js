@@ -18,7 +18,7 @@ export { bentOutline, createCentripetalProfile, uniformSpline } from './curve.js
 export { frontageBays } from './frontage.js';
 export { leanLine } from './lean-line.js';
 export { createMapWindow } from './map-window.js';
-export { roofOver } from './roof-over.js';
+export { roofOnOutline } from './roof-on-outline.js';
 export { wayRound } from './way-round.js';
 export { wingsOf } from './wings.js';
 export { packLines, readPackedLines } from './packed-lines.js';

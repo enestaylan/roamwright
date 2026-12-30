@@ -7,7 +7,7 @@
  */
 
 import { lineCrossing, polygonSides } from '../../math/plane/polygon.js';
-import { roofOver } from '../../math/plane/roof-over.js';
+import { roofOnOutline } from '../../math/plane/roof-on-outline.js';
 import { barOver } from '../../math/plane/slopes.js';
 import { SIDE, SURFACE, wallFrame, wearPart } from '../builder/city-surface.js';
 import { buildChimney } from './city-roof-things.js';
@@ -148,7 +148,7 @@ export function buildHippedRoof(work, { outline, roles, y, top }) {
   const edge = round.map(({ at }) => at),
     sides = polygonSides(edge),
     open = round.map(({ side }) => side >= 0 && isOpen[side]),
-    { slopes: laid, flat, ridges } = roofOver(edge, { open, deepest: how.most / slope }),
+    { slopes: laid, flat, ridges } = roofOnOutline(edge, { open, deepest: how.most / slope }),
     { frame } = wallFrame(edge[0], edge[1], y),
     up = ([x, z, deep]) => [x, z, deep * slope],
     slopes = laid.map(({ side, points }) => ({ side, points: points.map(up) })),

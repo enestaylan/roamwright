@@ -452,7 +452,7 @@ What everything is made of and moved by: skin, stone, cloth, wood, water, light;
 - [the six-sided pattern of basalt or dried mud on the ground](geometry-stones.md#the-six-sided-pattern-of-basalt-or-dried-mud-on-the-ground): `columnCells`
 - [the skin drawn over a creature's muscles and bones, ready to bend](geometry-animals.md#the-skin-drawn-over-a-creatures-muscles-and-bones-ready-to-bend): `skinFrom`
 - [the skin of a frog, a seal or a beetle to shine as wet skin and shell do](rendering-materials.md#the-skin-of-a-frog-a-seal-or-a-beetle-to-shine-as-wet-skin-and-shell-do): `hideStages`
-- [the slopes, hips, valleys and ridges of a roof over any outline](math-plane.md#the-slopes-hips-valleys-and-ridges-of-a-roof-over-any-outline): `roofOver`
+- [the slopes, hips, valleys and ridges of a roof over any outline](math-plane.md#the-slopes-hips-valleys-and-ridges-of-a-roof-over-any-outline): `roofOnOutline`
 - [the streaks out of the light on a smooth body whose triangles are long and thin](geometry-meshes.md#the-streaks-out-of-the-light-on-a-smooth-body-whose-triangles-are-long-and-thin): `turnEdges`
 - [the texture of a soft round light](rendering-light.md#the-texture-of-a-soft-round-light): `createLightPoolTexture`
 - [the walk of a film's people along a road, in a file or as a group, without working out each leg's seconds](runtime-films.md#the-walk-of-a-films-people-along-a-road-in-a-file-or-as-a-group-without-working-out-each-legs-seconds): `walkSteps`

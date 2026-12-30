@@ -1360,7 +1360,7 @@ Level 1 of 6; goes into: [Parts](part.md). [All needs](README.md).
 
 ## The slopes, hips, valleys and ridges of a roof over any outline
 
-`roofOver` of `math/plane/roof-over.js`: [its smallest example](math-plane.md#the-slopes-hips-valleys-and-ridges-of-a-roof-over-any-outline).
+`roofOnOutline` of `math/plane/roof-on-outline.js`: [its smallest example](math-plane.md#the-slopes-hips-valleys-and-ridges-of-a-roof-over-any-outline).
 
 ## The streaks out of the light on a smooth body whose triangles are long and thin
 

@@ -4,7 +4,7 @@
  * worker-safe.
  *
  * ```js
- * const { slopes, ridges } = roofOver([[0, 0], [0, 20], [8, 20], [8, 8], [20, 8], [20, 0]]); // an L
+ * const { slopes, ridges } = roofOnOutline([[0, 0], [0, 20], [8, 20], [8, 8], [20, 8], [20, 0]]); // an L
  * slopes[0]; // { side, points: [[x, z, metres in from the eaves], ...] }; times the slope, how high
  * ```
  *
@@ -66,7 +66,7 @@ function nearerThan(one, other, isFirst) {
  *   plane. A point is `[x, z, in]`, `in` its metres in from the eaves of its side. `flat` is what lies deeper than `deepest`; `ridges` the lines, two such points each, from which it falls
  *   to both hands: hips and ridges, and no valley.
  */
-export function roofOver(outline, { open = outline.map(() => true), deepest = Infinity } = {}) {
+export function roofOnOutline(outline, { open = outline.map(() => true), deepest = Infinity } = {}) {
   const sides = polygonSides(outline),
     whole = convexParts(outline),
     bounds = sides.map((_, i) => boundsOf(sides, open, i)),
