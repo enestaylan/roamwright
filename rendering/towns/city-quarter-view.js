@@ -28,7 +28,7 @@ import { LEVEL } from '../../geometry/towns/city-window.js';
 import { createCityGlass } from './city-glass.js';
 import { createCityMaterial } from './city-material.js';
 import { cityGeometry } from './city-mesh.js';
-import { createWorldComers } from '../../motion/visitor/world-comers.js';
+import { comersOf, createWorldComers } from '../../motion/visitor/world-comers.js';
 import { RENDER_LAYERS } from '../gpu/context.js';
 import { CHANGE_SECONDS, givingWayOf } from '../materials/material-lod.js';
 
@@ -42,6 +42,8 @@ const STREAMED = 8 << 20, // bytes a frame may copy on the card to make its buff
 
 const BEHIND = 1000; // metres farther off a house counts that is not before the camera, when it is asked which is made next
 const { front: _, shop: __, ...WINDOWS } = ROOM; // what lies behind a pane near by that is no shop's
+const ITEM = 4; // metres from where a thing of a street stands to its farthest end
+const UNTENDED = 30; // milliseconds after which no frame seems to make room
 const OPENING = 1 / 30; // seconds of a frame that it may take until the first view stands: only a loading bar moves then
 const SLOWEST = 1 / 60; // seconds: `update` begins no further house once it has taken its share of a frame
 
@@ -75,9 +77,9 @@ export function quarterGlass(glassUniforms) {
  * @param {object[]} [options.beyond=[]] Houses always drawn in their plainest form, as a skyline round the quarter.
  * @param {(spec: object, level: number) => object | Promise<object>} [options.makeHouse] Makes a house's faces; `buildHouse` on the page if not
  *   given. One that asks a worker answers with a promise (`orderCityHouses`).
- * @param {(items: object[]) => Promise<object>} [options.makeThings] Has a worker make what stands in one stretch of a street (`orderStreetThings`): it is then made as somebody comes near
+ * @param {(items: object[]) => Promise<object>} [options.makeThings] Has a worker make what stands in one stretch of a street (`orderStreetThings`), as `orderCityHouses` brings it along: it is then made as somebody comes near
  *   and let go behind them. Without it all of it is made here at once, as no frame has the time later.
- * @param {ReturnType<typeof createWorldComers>} [options.comers] Who has what is near made (`world.comers`); its own if not given.
+ * @param {ReturnType<typeof createWorldComers>} [options.comers] Who has what is near made (`world.comers`): that of the world the group is in, or its own.
  * @param {object[]} [options.plain=[]] The plainest forms of the first of its houses, in their order, where a worker has made them beforehand: `buildHouse` at
  *   `LEVEL.far`. The others are made here.
  * @param {Partial<typeof CITY_REACH>} [options.reach] Changes to {@link CITY_REACH}.
@@ -99,8 +101,8 @@ export function createCityQuarterView({
   shops = quarterGlass(glassUniforms).shops,
   beyond = [],
   makeHouse = (spec, level) => buildHouse(spec, { level }),
-  makeThings = null,
-  comers = null,
+  makeThings = makeHouse.things ?? null,
+  comers = comersOf(group),
   plain: madePlain = [],
   reach = {},
   now = () => performance.now() / 1000,
@@ -131,8 +133,10 @@ export function createCityQuarterView({
   // Whether all of these faces have room, `[batch, faces]` each. Where they have not, more is made a share at a time: grown at once, a batch of a
   // million corners copied within one frame held it half a second.
   const allFit = wanted => wanted.reduce((fits, [batch, { faces }]) => (!faces || batch.prepareRoom(faces * 4)) && fits, true);
+  let roomMade = 0; // when
   function makeRoom() {
     let left = STREAMED;
+    roomMade = performance.now();
     for (const batch of Object.values(batches)) if (left > 0) left -= batch.tend(left);
   }
   const kind = cityGeometry(new CityFaces().parts());
@@ -181,18 +185,24 @@ export function createCityQuarterView({
   // What is small is made as one comes near and let go again behind one's back; and so are all things of the streets, where a worker makes them.
   const itemsOf = Map.groupBy(makeThings ? (quarter.fittings?.items ?? []) : [], ({ leg }) => leg),
     comes = ({ kind }) => kind === 'small' || (kind === 'fittings' && !!makeThings),
+    // of the ball about a piece: a street tells no breadth, and is as long as its things lie
+    radiusOf = ({ x, z, wide, of }) =>
+      wide * Math.SQRT1_2 || (itemsOf.get(of) ?? []).reduce((most, item) => Math.max(most, Math.hypot(item.x - x, item.z - z) + ITEM), 0),
     own = comers ? null : createWorldComers(),
     things = (comers ?? own).add(
       quarter.pieces.filter(comes).map(piece => ({
-        ...{ x: piece.x, y: quarter.heightAt?.(piece.x, piece.z) ?? 0, z: piece.z, radius: piece.wide * Math.SQRT1_2 },
+        ...{ x: piece.x, y: quarter.heightAt?.(piece.x, piece.z) ?? 0, z: piece.z, radius: radiusOf(piece) },
         reach: () => far[piece.kind === 'small' ? 'small' : 'fittings'] * scale,
-        make: () => (piece.kind === 'small' ? buildQuarterPiece(quarter, piece) : makeThings(itemsOf.get(piece.of) ?? [])),
+        make: () => (makeThings ? makeThings(itemsOf.get(piece.of) ?? []) : buildQuarterPiece(quarter, piece)),
         stand: standThings,
       })),
     );
   function standThings(parts, isShown) {
     if (!parts.faces) return { show() {}, letGo() {} };
-    if (!allFit([[batches.things, parts]])) return null;
+    if (!allFit([[batches.things, parts]])) {
+      if (performance.now() - roomMade > UNTENDED) makeRoom(); // before a world is shown nobody calls `update`
+      return null;
+    }
     const id = batches.things.add(cityGeometry(parts));
     batches.things.show(id, isShown);
     return { show: is => batches.things.show(id, is), letGo: () => batches.things.remove(id) };

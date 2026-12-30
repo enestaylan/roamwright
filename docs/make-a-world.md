@@ -961,6 +961,10 @@ Another town has other habits and other walls: `air: { awake: (hour, out) => out
 
 Its evening has figures of its own. `air: { light: { lampColour: [9.5, 7, 4.5], spill: 1, gleam: 3, rooms: 2.4 } }` says how strong the street lamps are, how much of their light the street throws back at walls, trees and people, how clearly wet asphalt mirrors it, and how bright rooms are; `sky: { palette: GLOW_OVER_TOWN }` (`rendering/towns/city-air.js`) is the night sky over a lit town. In the rain drops fall through the light of each lamp (`createLampDrizzle`). `planQuarter({ stands: roundStops })` puts a stop wherever its trams and buses halt, with people waiting at it; `buildStop` makes one of glass, of boards or a post alone. `createStreetLife({ umbrellas: 0.4, getRain: () => world.sky.env.rain, away: 0.1 })` gives four in ten an umbrella, which goes up as it begins to rain (no more than have a hand free and a look with one), and lets nine in ten stay out by night.
 
+**What a world holds in memory is what is near; you need do nothing for it.** The things of a town's streets, the bars of its closed houses, bicycles
+and carts in full and the company somebody stands in are made as the visitor comes near and let go behind them, and whoever is set down somewhere finds all of it there. Whatever of your own is held only while somebody is by goes
+into `world.comers` ([`createWorldComers`](../motion/visitor/world-comers.js)): a row says where it is, from how far it is seen, how it is made and how it is let go.
+
 **Nothing is held twice in memory; you need do nothing for it.** Whatever the engine builds for a world (its land, trees, grass, houses, people and their clothes) gives its arrays back to the page once the graphics card has them. If code of your own reads the array of a mesh later, copy what you need before the first picture.
 
 ## 6. Leave a part out, or make it yourself
