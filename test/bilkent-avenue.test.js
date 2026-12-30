@@ -388,7 +388,7 @@ test('the two flag courses meet the guide at full joints and only the carriagewa
 });
 
 test('paired lights stand on the median clear of the turns, from Engineering to the east gate', () => {
-  const lamps = avenueLamps(land.heightAt);
+  const lamps = avenueLamps(land.bareAt);
   assert.ok(lamps.some(({ x, z, bow }) => bow && Math.abs(x - 1253) < 6 && z < -1119 && z > -1128));
   for (const { x, y, z, twin, ax, az } of lamps) {
     assert.ok(twin);
@@ -399,7 +399,8 @@ test('paired lights stand on the median clear of the turns, from Engineering to 
       roads.every(({ line, width }) => nearestOnLine(line, x, z).away >= width / 2 + 0.25),
       [x, z].join(),
     );
-    assert.equal(land.surfaceAt(x, z), x >= 300 ? 'grass' : z > -152 ? 'gravel' : 'setts', [x, z].join());
+    const east = x > 1190 && z > -1290;
+    assert.equal(land.surfaceAt(x, z), east ? 'setts' : x >= 300 ? 'grass' : z > -152 ? 'gravel' : 'setts', [x, z].join());
   }
   for (const [x, z, swept] of [
     [46, -847, false],
@@ -483,6 +484,33 @@ test('eight crossing halves have bare gaps and a stop bar before the stripes, wi
         assert.ok(Math.hypot(x - arm[0], z - arm[1]) > 4.5);
         assert.equal(land.surfaceAt(...arm), 'asphalt');
       }
+    }
+  }
+});
+
+test('the east reservation follows both kerbs, leaving the turns at the hotel open', () => {
+  const width = AVENUE.find(road => road.leg === 'south').width;
+  for (const { x, z } of placesAlong(legs.south, 1)) {
+    if (z < -1250 || z > -150) continue;
+    const opposite = nearestOnLine(legs.north, x, z),
+      gap = opposite.away - width;
+    assert.ok(gap > 2 && gap < 3.5, [x, z, gap].join());
+    for (const d of [0.42, gap / 2, gap - 0.42]) {
+      const t = (width / 2 + d) / opposite.away,
+        u = x + (opposite.x - x) * t,
+        v = z + (opposite.z - z) * t;
+      if (v > -613 && v < -591 && isOnRoad(u, v)) continue;
+      assert.ok(['setts', 'flags'].includes(land.surfaceAt(u, v)), [u, v, land.surfaceAt(u, v)].join());
+    }
+  }
+  for (const [x, z] of [
+    [1288.5, -606.5],
+    [1291, -595.7],
+  ]) {
+    const turn = roads.find(({ line }) => line.length === 2 && line.some(([u, v]) => Math.hypot(x - u, z - v) < 0.1));
+    assert.ok(turn);
+    for (const { x: u, z: v } of placesAlong(turn.line, 0.2)) {
+      assert.ok(isOnRoad(u, v) && ['asphalt', 'marking'].includes(land.surfaceAt(u, v)), [u, v].join());
     }
   }
 });

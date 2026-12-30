@@ -24,7 +24,7 @@ import {
 import { LIBRARY_BAYS, LIBRARY_DRIVE, ROUND_ROADS, roadSheet } from '../outskirts.js';
 import { LIBRARY_BED } from './library-bed.js';
 import { signalCrossings } from './junctions.js';
-import { medianBed } from './median.js';
+import { EAST_MEDIAN, medianBed } from './median.js';
 
 const HILL = { surface: 'flags', colour: 0xf7f6ef, wear: 0.54, seed: 6 },
   LIP = { side: 'right', width: 0.12, rise: 0.09, colour: 0xbebcb5, nose: 0.018, wear: 0.48 },
@@ -311,7 +311,20 @@ function avenueWalks(roads, rise) {
     { from: [-2.3, -133.24], to: [0.49, -132.5], paving: WALK },
     { from: [-13.2, -132.8], to: [-7.45, -132.23], width: 3.6, run: 0, paving: LIBRARY_PATH },
   ].flatMap(row => crossingApron({ ...row, rise }));
-  return [median, medianBed, LIBRARY_BED, ...walks, ...parkingWalks(), circle, splitter, ...refuges, ...islands, ...paths, ...landings];
+  return [
+    median,
+    medianBed,
+    EAST_MEDIAN,
+    LIBRARY_BED,
+    ...walks,
+    ...parkingWalks(),
+    circle,
+    splitter,
+    ...refuges,
+    ...islands,
+    ...paths,
+    ...landings,
+  ];
 }
 
 /**
