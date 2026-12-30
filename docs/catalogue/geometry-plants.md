@@ -161,7 +161,7 @@ plantBed(outline, { layers: PLANTINGS.border }); // flowers behind a clipped edg
 plantBed(outline, { layers: [{ names: ['reed', 'rush'], every: 0.4, to: 1.2 }] }); // reeds round a pond's rim
 ```
 
-**Gives back:** One for each layer: its plants, `[x, y, z, size, turn, shade]`, `shade` a linear colour where the layer has a `leaf`. **Shown by:** [istanbul-today/garden.js](../../examples/istanbul-today/garden.js).
+**Gives back:** One for each layer: its plants, `[x, y, z, size, turn, shade]`, `shade` a linear colour where the layer has a `leaf`. **Shown by:** [bilkent/odeon/stand.js](../../examples/bilkent/odeon/stand.js), [istanbul-today/garden.js](../../examples/istanbul-today/garden.js).
 
 **In `PLANTINGS`:** `garden`, `border`, `rough`.
 
@@ -328,25 +328,22 @@ partsGeometry(near);
 
 **Gives back:** `broadleaf(variant = 0)`: `{ near, far }` parts for `partsGeometry`, its foot at the origin; `broadleafArrays(variant = 0)`: the near tree as transferable arrays (`partsArrays`). Each variant grows from its own seed in one of the species' forms.
 
-## An oak, a spruce, an olive, a cedar, an acacia or a burnt tree of the engine's
+## An oak, a spruce, an olive, a cedar, an acacia or a burnt tree of the engine's; trees and shrubs of streets, parks and woods grown by species
 
-`createTrees` of `geometry/plants/plant-trees.js` ([Wholes](whole.md)). Trees of the plant kit, each returning `{ near, far }` parts for `partsGeometry`, with its foot at the origin: the broadleaf, conifer, burnt tree, thorn tree, park acacia and cedar. Worker-safe.
+`growKind` of `geometry/plants/plant-trees.js` ([Wholes](whole.md)). Trees of the plant kit, each returning `{ near, far }` parts for `partsGeometry`, with its foot at the origin: the broadleaf, conifer, burnt tree, thorn tree, park acacia and cedar. Worker-safe.
 
 ```js
 import { partsGeometry } from 'roamwright/geometry/plants/foliage.js';
-import { createTrees } from 'roamwright/geometry/plants/plant-trees.js';
+import { createTrees, growKind } from 'roamwright/geometry/plants/plant-trees.js';
 
 const { broadleaf } = createTrees({ seed: 3 });
 const { near, far } = broadleaf(1);
 const tree = partsGeometry(near);
+growKind('whitePoplar', { form: 1, seed: 8 }); // an older tree with a broader crown
+growKind('creepingJuniper'); // a shrub about a metre high
 ```
 
-**Gives back:** Every tree builder takes `variant = 0` and returns `{ near, far }` grown from one skeleton, so the far tree's outline is the near one's. Variants cycle through the kind's forms (three to a kind), each from its own seed stream, so a wood can draw several trees of one kind. A spruce is about ten metres tall, a cedar twelve, an acacia eight, a thorn tree nearly five. Use `conifer(variant, { distant: true })` for a wood of thousands, and `cedar(variant, { crownOnly: true })` atop an existing bole for a living leader without roots, foot or dead stubs. **Shown by:** [from-map-town.js](../../examples/from-map-town.js).
-
-**Made of:**
-
-- `geometry/plants/avenue-trees.js`: The trees set out along roads, avenues and the belts beside them, as numbers `growTree` takes: the Lombardy poplar, the silver poplar, the lime, the horse chestnut, the wild plum and the upright juniper.
-- `geometry/plants/tree-kinds.js`: Street and park trees and the register of species and forms grown by name with `growKind`.
+**Gives back:** Parts for `partsGeometry`, its foot at the origin, y up. **Shown by:** [from-map-town.js](../../examples/from-map-town.js).
 
 ## Birds that sit in the crown of a tree
 
@@ -704,7 +701,7 @@ const bark = barkTint(0x5a4634), // each takes a point and writes its colour
 
 ## The kinds of tree in a park, a campus or a garden, each told from the others
 
-`treeForms` of `geometry/plants/park-tree-kinds.js` ([Wholes](whole.md)). The trees of a park, a campus or a garden by name: plane, linden, maple, crimson maple, ash, birch, white poplar, purple plum, blue spruce, black pine, a blue cedar and a green one, maple and ash as they grow in a close row (`rowMaple`, `rowAsh`), and two bushes, spreading juniper and privet, each with its own habit, bark and green. They are told as the trees of a street are, so that the same work grows them on a page or on its workers (`growStreetTrees`, `orderStreetTrees`).
+`treeForms` of `geometry/plants/park-tree-kinds.js` ([Wholes](whole.md)). The trees of a park, a campus or a garden by name: plane, linden, maple, crimson maple, ash, birch, white poplar, willow, purple plum, blue spruce, black pine, a blue cedar and a green one, maple and ash as they grow in a close row (`rowMaple`, `rowAsh`), and two bushes, spreading juniper and privet, each with its own habit, bark and green. They are told as the trees of a street are, so that the same work grows them on a page or on its workers (`growStreetTrees`, `orderStreetTrees`).
 
 ```js
 import { PARK_TREES, treeForms } from 'roamwright/geometry/plants/park-tree-kinds.js';
@@ -718,7 +715,7 @@ const { near, far } = linden[form.index]; // for `geometryOfParts`
 
 **Gives back:** `forms` in drawing order and `pick(name, share)` for the fifth number of a tree, given a share from 0 up to 1. **Shown by:** [bilkent/planting-places.js](../../examples/bilkent/planting-places.js), [bilkent/planting.js](../../examples/bilkent/planting.js).
 
-**In `PARK_TREES`:** `plane`, `linden`, `maple`, `crimson`, `ash`, `rowMaple`, `rowAsh`, `birch`, `poplar`, `plum`, `blueSpruce`, `blackPine`, `cedar`, `juniper`, `privet`, `greenCedar`.
+**In `PARK_TREES`:** `plane`, `linden`, `maple`, `crimson`, `ash`, `rowMaple`, `rowAsh`, `birch`, `poplar`, `plum`, `blueSpruce`, `blackPine`, `cedar`, `juniper`, `privet`, `willow`, `greenCedar`.
 
 ## The kinds of tree in a town of today, grown without holding the page
 
@@ -802,4 +799,6 @@ const thick = driftOf('poppy', 12, 40); // 0 to 1
 
 ## Inner parts that several share
 
+- `geometry/plants/avenue-trees.js`: The trees set out along roads, avenues and the belts beside them, as numbers `growTree` takes: the Lombardy poplar, the silver poplar, the lime, the horse chestnut, the wild plum and the upright juniper.
+- `geometry/plants/tree-kinds.js`: Street and park trees and the register of species and forms grown by name with `growKind`.
 - `geometry/plants/tree-wood.js`: The wood of a grown tree: each limb one skin from its foot to its tip, so no joint shows, swollen where it leaves its parent, the bole flared into roots that run out and down under the ground.

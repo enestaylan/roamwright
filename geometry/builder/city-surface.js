@@ -7,7 +7,7 @@
  * ```js
  * const faces = new CityFaces(),
  *   { frame, length } = wallFrame([0, 0], [8, 0], 0); // from one corner of the house to the next
- * faces.place(frame).use(SURFACE.travertine, [0.72, 0.64, 0.51], 0.15); // aligned panels of vein-cut stone, their colour and wear
+ * faces.place(frame).use(SURFACE.travertinePanels, [0.72, 0.64, 0.51], 0.15); // aligned panels of vein-cut stone, their colour and wear
  * faces.panel(0, 0, length, 3); // three metres high
  * ```
  *
@@ -31,8 +31,8 @@ export const SURFACE = Object.freeze({
   render: 4,
   metal: 5,
   asphalt: 6,
-  flags: 7, // slabs of stone in rows; from a seed of ten on square ones, as many centimetres a side, a floor's stoneware in dark joints
-  setts: 8, // in rows; small cubes in arcs where the seed is 2, in plain rows where it is 3, in configurable patterns where it is 4 to 7 (`SETT_FANS`)
+  flags: 7, // slabs of stone in rows; square tiles with seed 3 or 4, mixed grey slabs with 5, paired light and dark half-metre squares with 6; from a seed of ten on square ones, as many centimetres a side, a floor's stoneware in dark joints
+  setts: 8, // in rows; small cubes in arcs where the seed is 2, in plain rows where it is 3, in configurable patterns where it is 4 to 8 (`SETT_FANS`)
   granite: 9,
   marking: 10, // paint on a road; its seed says how bright the road under it is (`markSeed`)
   felt: 11,
@@ -54,8 +54,10 @@ export const SURFACE = Object.freeze({
   grate: 27, // a grid of flat steel bars over a shaft: metres along run along its bars
   chequer: 28, // sheet steel with raised lozenges, rubbed bright: cellar doors, covers, ramps
   drain: 30, // cast slabs with cross slots: seed is width in centimetres, metres along are across the drain
-  travertine: 32, // vein-cut panels a metre wide, shallow and deep courses with flush joints
+  travertinePanels: 34, // vein-cut panels a metre wide, shallow and deep courses with flush joints
   veneer: 31, // sheets of thin wood on board, varnished: wainscots, cupboards, doors; metres up run along its grain
+  travertine: 32, // sawn slabs in courses, hardly a shade between them, the stone's level beds and pits in each; on a floor the same slabs, larger
+  tactile: 33, // 30 cm paving with warning studs, or with seed many ribs running along the walk
   gutter: 29, // the road along a kerb, metres along being across it with the kerb at 0: grit, damp and what the wind has blown there
 });
 

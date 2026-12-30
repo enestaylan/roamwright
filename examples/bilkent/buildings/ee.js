@@ -530,10 +530,10 @@ export default {
     },
   ],
   front: {
-    wall: { surface: 'travertine', colour: TRAVERTINE, wear: 0.14 },
+    wall: { surface: 'travertinePanels', colour: TRAVERTINE, wear: 0.14 },
     thick: 0.45,
     windows: { every: 3.2, width: 0.7, group: 2, gap: 0.35, sill: 0.6, head: 3.2, sunk: 0.3, frame: 0x3e4a52 },
-    crown: { kind: 'parapet', high: 1, surface: 'travertine', colour: TRAVERTINE },
+    crown: { kind: 'parapet', high: 1, surface: 'travertinePanels', colour: TRAVERTINE },
   },
   fronts: [
     { near: [0, -16.4], storeys: [0, 1], windows: null }, // under the ground there

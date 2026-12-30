@@ -2,7 +2,19 @@
  * What stands in a room, as arrays ready to be drawn: furnishing a hall is tenths of a second in one piece, which no frame can spare and a worker can.
  *
  * ```js
- * const { meshes, solids, lamps } = atOnce(furnishedRoom({ plan, id: 2, within: floors.get(2) }));
+ * import { atOnce } from 'roamwright/runtime/frames/in-steps.js';
+ * import { readBuilding } from 'roamwright/geometry/premises/building-plan.js';
+ * import { buildCell } from 'roamwright/geometry/premises/room-faces.js';
+ * import { furnishedRoom } from 'roamwright/geometry/premises/room-furniture.js';
+ *
+ * const plan = {
+ *     name: 'Study',
+ *     outline: [[0, 0], [0, 6], [8, 6], [8, 0]],
+ *     storeys: [{ height: 3.2, rooms: { name: 'study', doors: [{ at: [4, 6], wide: 1 }], things: [{ thing: 'desk', places: [[4, 2, 0]] }] } }],
+ *   },
+ *   building = readBuilding(plan),
+ *   { floors } = buildCell(building, building.cells[0]),
+ *   { meshes, solids, lamps } = atOnce(furnishedRoom({ plan, id: 0, within: floors.get(0) }));
  * ```
  *
  * @level place

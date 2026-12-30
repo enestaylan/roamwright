@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { TODAY_LOOKS } from '../geometry/people/looks-today.js';
-import { HOUSE_SEEN, createHousePeople, houseJobs, housePosts, standHousePeople } from '../motion/towns/house-people.js';
+import { houseMovers } from '../motion/towns/house-movers.js';
+import { HOUSE_SEEN, createHousePeople, houseJobs, housePosts } from '../motion/towns/house-people.js';
 import { createPlaceLife } from '../rendering/world/place-life.js';
 
 const plan = {
@@ -44,7 +45,7 @@ test('a house has its people where it stands, read by a worker or by the page al
     assert.ok(people.figures.filter(({ out }) => out === 1).length > 4);
   }
   assert.deepEqual(byPage.told(), byWorker.told());
-  assert.ok(standHousePeople(plan, house.rows)[0].figures.length > 4);
+  assert.ok(houseMovers({ plan, rows: house.rows, hour: 12 })[0].figures.length > 4);
   assert.throws(() => houseJobs([house])['people indoors']('mill'), /no house is called 'mill'; there are canteen/);
 });
 

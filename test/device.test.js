@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { describeDevice, readDevice } from '../runtime/device/device.js';
+import { coresToUse, describeDevice, readDevice } from '../runtime/device/device.js';
+import { workerCapacity } from '../runtime/workers/pool.js';
 import { createDeviceQuality } from '../runtime/device/device-quality.js';
 
 const page = ({ touchPoints = 0, coarse = false, fine = true, width = 1440, height = 900, memory, cores } = {}) => ({
@@ -24,6 +25,14 @@ test('a phone, a tablet and a desktop are told apart, and what each is geared to
   assert.deepEqual([touchLaptop.kind, touchLaptop.touch, touchLaptop.handheld], ['desktop', true, false]);
   const tabletWithTrackpad = readDevice(page({ touchPoints: 5, coarse: true, fine: true, width: 768, height: 1024 }));
   assert.equal(tabletWithTrackpad.kind, 'desktop', 'a fine pointer makes it a desk');
+});
+
+test('a page works with fewer cores where whoever opened it said so, and still knows its device for what it is', () => {
+  const scope = { navigator: { hardwareConcurrency: 10 }, roamwrightCores: 3 };
+  assert.deepEqual([coresToUse(scope), workerCapacity(coresToUse(scope)), readDevice(scope).cores], [3, 2, 10]);
+  assert.equal(coresToUse({ ...scope, roamwrightCores: 24 }), 10, 'never more than there are');
+  assert.equal(coresToUse({ navigator: scope.navigator }), 10, 'a visitor`s page has them all');
+  assert.equal(coresToUse({}), undefined);
 });
 
 test('with nothing to read a device is a desktop, and a caller may draw the phone`s line elsewhere', () => {

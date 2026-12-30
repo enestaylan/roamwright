@@ -1,5 +1,5 @@
 /**
- * The trees of a park, a campus or a garden by name: plane, linden, maple, crimson maple, ash, birch, white poplar, purple plum, blue spruce, black pine, a blue cedar and a green one, maple and ash as they grow in a close row (`rowMaple`, `rowAsh`), and two bushes, spreading juniper and privet, each with its own
+ * The trees of a park, a campus or a garden by name: plane, linden, maple, crimson maple, ash, birch, white poplar, willow, purple plum, blue spruce, black pine, a blue cedar and a green one, maple and ash as they grow in a close row (`rowMaple`, `rowAsh`), and two bushes, spreading juniper and privet, each with its own
  * habit, bark and green. They are told as the trees of a street are, so that the same work grows them on a page or on its workers (`growStreetTrees`, `orderStreetTrees`).
  *
  * ```js
@@ -20,6 +20,7 @@
  */
 import { BARKS } from './bark-atlas.js';
 import { STREET_PLANE } from './street-tree-kinds.js';
+import { TREE_KINDS } from './tree-kinds.js';
 import { BIRCH, CEDAR, PINE, SPRUCE } from './tree-species.js';
 
 const likeA = (species, { bole, crown, whorls, shoots, wood, leaf, far }) => ({
@@ -173,6 +174,7 @@ export const PARK_TREES = Object.freeze({
   cedar: { species: BLUE_CEDAR, forms: [{}] },
   juniper: { species: JUNIPER, forms: [{}, form(JUNIPER, {}, { top: 0.85, reach: 2.1, lobes: 19 })] },
   privet: { species: PRIVET, forms: [{}] },
+  willow: TREE_KINDS.willow,
   greenCedar: { species: LEBANON_CEDAR, forms: [{}] },
 });
 

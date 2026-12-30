@@ -500,7 +500,7 @@ export default {
     },
   ],
   front: {
-    wall: { surface: 'travertine', colour: TRAVERTINE, wear: 0.19 },
+    wall: { surface: 'travertinePanels', colour: TRAVERTINE, wear: 0.19 },
     thick: 0.5,
     lean: 0.05,
     windows: { every: 4.5, width: 0.45, group: 3, gap: 0.45, sill: 0.5, head: 3, panes: [1, 2], bar: 0.035, frame: 0x3c3a36 },
