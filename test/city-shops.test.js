@@ -28,20 +28,34 @@ const finite = array => array.every(Number.isFinite);
 const ALPHABET = [...'ABCDEFGHIJKLMNOPQRSTUVWXYZ'];
 
 test('every letter from A to Z and every digit is drawn, and each is another one', () => {
-  const signs = [...ALPHABET, ...'0123456789'];
-  assert.equal(new Set(signs.map(letter => JSON.stringify(writeText(letter)))).size, 36);
+  const signs = [...ALPHABET, ...'abcdefghijklmnopqrstuvwxyzı0123456789'];
+  assert.equal(new Set(signs.map(letter => JSON.stringify(writeText(letter)))).size, signs.length);
   for (const letter of signs) {
     const faces = new CityFaces();
     layWriting(faces, letter, { u: 0, v: 0, high: 0.4, out: 0.02 });
     const { position } = faces.parts();
     assert.ok(faces.faces > 0 && finite([...position]), `letter ${letter}`);
-    for (let i = 1; i < position.length; i += 3) assert.ok(position[i] > -0.1 && position[i] < 0.5, `letter ${letter} leaves its line`);
+    for (let i = 1; i < position.length; i += 3)
+      assert.ok(position[i] > ('gjpqy'.includes(letter) ? -0.12 : -0.1) && position[i] < 0.5, `letter ${letter} leaves its line`);
   }
   assert.throws(() => writeText('OLD ?'), RangeError);
 });
 
+test('a sign keeps the case, marks and baseline of its words', () => {
+  const ys = text =>
+    writeText(text)
+      .flat()
+      .map(([, y]) => y);
+  assert.ok(Math.max(...ys('can')) < Math.max(...ys('Can')));
+  assert.ok(Math.min(...ys('gyp')) < 0 && Math.min(...ys('ş')) < 0);
+  assert.ok(Math.max(...ys('ı')) < Math.max(...ys('i')));
+  assert.equal(writeText('í').length, writeText('i').length);
+  assert.deepEqual(writeText('Giriş'), writeText('Giriş'.normalize('NFD')));
+  assert.ok(Math.max(...ys('ö')) < Math.max(...ys('Ö')));
+});
+
 test('a text is as broad as it says', () => {
-  for (const text of ['TEA', 'PARK LAMPS', 'OLD HARBOUR BOOKS']) {
+  for (const text of ['TEA', 'PARK LAMPS', 'OLD HARBOUR BOOKS', 'Çiçek Evi', 'Reading Room']) {
     const reach = Math.max(...writeText(text).flatMap(stroke => stroke.map(([x]) => x)));
     assert.ok(reach <= textWidth(text) + 1e-6 && reach > textWidth(text) * 0.8, text);
   }

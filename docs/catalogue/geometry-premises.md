@@ -156,6 +156,22 @@ const rails = joinRails([{ from: [0, 0], to: [4, 0], y: 3 }, { from: [4, 0], to:
 
 **Gives back:** `line`, `y`. **Shown by:** [bilkent/odeon/mason.js](../../examples/bilkent/odeon/mason.js).
 
+## A gabled porch before a shop, a station or a village hall
+
+`layGablePorch` of `geometry/premises/gable-porch.js` ([Parts](part.md)). A porch under a gable: two slopes of sheet or tiles on a frame of square box beams, its front open but for the two sloping beams, the one across under them, and upright bars or slats parallel to the roof. Worker-safe.
+
+```js
+import { CityFaces } from 'roamwright/geometry/builder/city-surface.js';
+import { layGablePorch } from 'roamwright/geometry/premises/gable-porch.js';
+
+const faces = new CityFaces(),
+  porch = layGablePorch({ from: [4, 11], to: [4, 0], deep: 4, under: 3, rise: 1.8, colour: 0xe0a91f });
+porch.build(faces);
+porch.name; // the middle of the beam across, where letters stand
+```
+
+**Gives back:** `name` is `[x, y, z]`.
+
 ## A garden wall with a gate, a screen of stone with square openings, a loggia's back wall
 
 `thickWall` of `geometry/premises/thick-wall.js` ([Parts](part.md)). A wall that stands free with holes one sees through and doors one goes through: both its faces, its top, its ends and the sides of its holes, and what of it bars the way. Worker-safe.

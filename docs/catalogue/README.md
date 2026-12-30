@@ -752,6 +752,7 @@ What a whole is put together from: a hand, a garment, a wall, a floor, a wheel. 
 - [a fruit, an onion, an egg or a roll of my own, or a ball of clay](geometry-props-m-r.md#a-fruit-an-onion-an-egg-or-a-roll-of-my-own-or-a-ball-of-clay): `roundFood`
 - [a fume cupboard, a reagent shelf, gas taps, a rack of test tubes, an emergency shower](geometry-props-g-l.md#a-fume-cupboard-a-reagent-shelf-gas-taps-a-rack-of-test-tubes-an-emergency-shower): `serviceShelf`
 - [a further arm that goes as the first two do](motion-bodies.md#a-further-arm-that-goes-as-the-first-two-do): `FollowingBone`
+- [a gabled porch before a shop, a station or a village hall](geometry-premises.md#a-gabled-porch-before-a-shop-a-station-or-a-village-hall): `layGablePorch`
 - [a gallery with battlements or a railing round the head of a tower](geometry-towns-s-z.md#a-gallery-with-battlements-or-a-railing-round-the-head-of-a-tower): `galleryRing`
 - [a galley's oars that pull together, trail or lie shipped](geometry-ships.md#a-galleys-oars-that-pull-together-trail-or-lie-shipped): `oarMatrix`
 - [a gangway from a quay up to a ship, to walk over](geometry-towns-g-l.md#a-gangway-from-a-quay-up-to-a-ship-to-walk-over): `buildGangway`
@@ -979,6 +980,7 @@ What a whole is put together from: a hand, a garment, a wall, a floor, a wheel. 
 - [a pouch or a satchel at a belt](geometry-people-a-f.md#a-pouch-or-a-satchel-at-a-belt): `pouch`
 - [a prayer room or a hall of assembly: a rowed carpet, a niche, steps to speak from](geometry-props-a-f.md#a-prayer-room-or-a-hall-of-assembly-a-rowed-carpet-a-niche-steps-to-speak-from): `rowedCarpet`
 - [a print shop's machines: etching press, screen printing table, drying rack, plotter, laser cutter](geometry-props-m-r.md#a-print-shops-machines-etching-press-screen-printing-table-drying-rack-plotter-laser-cutter): `etchingPress`
+- [a printed study for a corridor of a faculty, a fair or a laboratory](geometry-props-a-f.md#a-printed-study-for-a-corridor-of-a-faculty-a-fair-or-a-laboratory): `drawStudy`
 - [a prisoner grown into a wall, a statue that struggles out of the stone, or a beast held by roots](geometry-props-g-l.md#a-prisoner-grown-into-a-wall-a-statue-that-struggles-out-of-the-stone-or-a-beast-held-by-roots): `heldCaptive`
 - [a prisoner's irons, or some of them](geometry-people-s-z.md#a-prisoners-irons-or-some-of-them): `shackles`
 - [a profile with a natural nose, lips and chin, of one's own](geometry-people-a-f.md#a-profile-with-a-natural-nose-lips-and-chin-of-ones-own): `toProfile`
@@ -1238,7 +1240,7 @@ What a whole is put together from: a hand, a garment, a wall, a floor, a wheel. 
 - [an open bag or satchel standing on the ground or held in two arms](geometry-props-s-z.md#an-open-bag-or-satchel-standing-on-the-ground-or-held-in-two-arms): `openSatchel`
 - [an open, a pointing or a spread hand](motion-people.md#an-open-a-pointing-or-a-spread-hand): `flatPose`
 - [an optical table with lenses, mirrors and a beam on it, a microscope of today or of brass](geometry-props-m-r.md#an-optical-table-with-lenses-mirrors-and-a-beam-on-it-a-microscope-of-today-or-of-brass): `holedSlab`
-- [an ornament to crown a back, a gate or a chest with, or bands of metal round its posts; a badge, a token or a brooch like a wheel; wings on a helm or a standard](geometry-props-m-r.md#an-ornament-to-crown-a-back-a-gate-or-a-chest-with-or-bands-of-metal-round-its-posts-a-badge-a-token-or-a-brooch-like-a-wheel-wings-on-a-helm-or-a-standard): `sunburst`
+- [an ornament to crown a back, a gate or a chest with, or bands of metal round its posts; a badge, a token or a brooch like a wheel; a great round relief on a wall; wings on a helm or a standard](geometry-props-m-r.md#an-ornament-to-crown-a-back-a-gate-or-a-chest-with-or-bands-of-metal-round-its-posts-a-badge-a-token-or-a-brooch-like-a-wheel-a-great-round-relief-on-a-wall-wings-on-a-helm-or-a-standard): `sunburst`
 - [an oscilloscope, a power supply, a rack of machines, a mixing desk or a microphone, for a laboratory, a studio, a bridge of a ship](geometry-props-g-l.md#an-oscilloscope-a-power-supply-a-rack-of-machines-a-mixing-desk-or-a-microphone-for-a-laboratory-a-studio-a-bridge-of-a-ship): `instrumentCase`
 - [an ox or a sheep that grazes, tosses its horns, goes down and dies in a film](motion-acting.md#an-ox-or-a-sheep-that-grazes-tosses-its-horns-goes-down-and-dies-in-a-film): `createCattleActing`
 - [an ox, a sheep or a camel near the visitor that walks and grazes](rendering-animals.md#an-ox-a-sheep-or-a-camel-near-the-visitor-that-walks-and-grazes): `buildCattleFigure`
@@ -2394,6 +2396,7 @@ Many together, and where they are: a crowd, a herd, a street, a quarter, a harbo
 - [the shelves and tills of a supermarket, a hardware store, a library's stacks with boards over the aisles](geometry-premises.md#the-shelves-and-tills-of-a-supermarket-a-hardware-store-a-librarys-stacks-with-boards-over-the-aisles): `marketAisles`
 - [the small rooms down both sides of a hallway, one behind each door](geometry-rooms.md#the-small-rooms-down-both-sides-of-a-hallway-one-behind-each-door): `hallwayRooms`
 - [the stone quays of a place from its map, and the water of its rivers](geometry-maps.md#the-stone-quays-of-a-place-from-its-map-and-the-water-of-its-rivers): `buildMapQuays`
+- [the sun's shadows in a hall of many things without drawing every one of them](rendering-premises.md#the-suns-shadows-in-a-hall-of-many-things-without-drawing-every-one-of-them): `isLitBy`
 - [the switches, sockets, blinds, radiators, signs and detectors of every room of a house, without naming their places](geometry-premises.md#the-switches-sockets-blinds-radiators-signs-and-detectors-of-every-room-of-a-house-without-naming-their-places): `dressRoom`
 - [the traffic lights of a town, lit](rendering-light.md#the-traffic-lights-of-a-town-lit): `createSignalLamps`
 - [the trees along the pavements of a town of today, or a few unlike trees in its gardens](rendering-towns.md#the-trees-along-the-pavements-of-a-town-of-today-or-a-few-unlike-trees-in-its-gardens): `createStreetTrees`
@@ -2782,8 +2785,8 @@ What stands round the world on the screen: its keys, its search, its panels.
 - [geometry/people, g-l](geometry-people-g-l.md): 33 components, 38 other modules
 - [geometry/people, m-r](geometry-people-m-r.md): 12 components, 10 other modules
 - [geometry/plants](geometry-plants.md): 53 components, 11 other modules
-- [geometry/premises](geometry-premises.md): 61 components, 10 other modules
-- [geometry/props, a-f](geometry-props-a-f.md): 83 components, 4 other modules
+- [geometry/premises](geometry-premises.md): 62 components, 10 other modules
+- [geometry/props, a-f](geometry-props-a-f.md): 84 components, 4 other modules
 - [geometry/props, s-z](geometry-props-s-z.md): 86 components, 49 other modules
 - [geometry/props, g-l](geometry-props-g-l.md): 46 components, 0 other modules
 - [geometry/props, m-r](geometry-props-m-r.md): 66 components, 9 other modules
@@ -2841,7 +2844,7 @@ What stands round the world on the screen: its keys, its search, its panels.
 - [rendering/people](rendering-people.md): 46 components, 16 other modules
 - [rendering/picture](rendering-picture.md): 14 components, 10 other modules
 - [rendering/plants](rendering-plants.md): 18 components, 5 other modules
-- [rendering/premises](rendering-premises.md): 4 components, 5 other modules
+- [rendering/premises](rendering-premises.md): 5 components, 5 other modules
 - [rendering/props](rendering-props.md): 31 components, 0 other modules
 - [rendering/rooms](rendering-rooms.md): 8 components, 2 other modules
 - [rendering/shadows](rendering-shadows.md): 12 components, 0 other modules

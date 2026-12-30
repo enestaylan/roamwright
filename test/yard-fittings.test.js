@@ -2,6 +2,8 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { CityFaces } from '../geometry/builder/city-surface.js';
 import { wingsOf } from '../math/plane/wings.js';
+import { GB } from '../geometry/builder/builder.js';
+import { drawnSheet } from '../geometry/props/drawn-sheet.js';
 import { buildFitting } from '../geometry/towns/street-fittings.js';
 import { YARD_FITTINGS } from '../geometry/towns/yard-fittings.js';
 import { insidePolygon } from '../math/plane/polygon.js';
@@ -42,6 +44,15 @@ test('the wings of a house lie within its outline and cover nearly all of it, tu
     }
   assert.ok(covered / within > 0.99, `${covered} of ${within}`);
   assert.equal(wingsOf([[0, 0], [0, 5], [9, 5], [9, 0]]).length, 1); // prettier-ignore
+});
+
+test('a study drawn on a poster fills the sheet and keeps on it, its title written across', () => {
+  const [bare, titled] = [null, ['A LEG THAT LEARNS TO WALK']].map(titles => {
+    const into = new GB();
+    drawnSheet(into, { shows: 'study', titles, wide: 0.9, high: 1.2, seed: 4 });
+    return into;
+  });
+  assert.ok(titled.drawn > bare.drawn + 100);
 });
 
 test('a board over a doorway has no posts and its lettering faces the street', () => {

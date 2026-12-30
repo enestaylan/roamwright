@@ -946,6 +946,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 `FollowingBone` of `motion/bodies/arm-follow.js`: [its smallest example](motion-bodies.md#a-further-arm-that-goes-as-the-first-two-do).
 
+## A gabled porch before a shop, a station or a village hall
+
+`layGablePorch` of `geometry/premises/gable-porch.js`: [its smallest example](geometry-premises.md#a-gabled-porch-before-a-shop-a-station-or-a-village-hall).
+
 ## A gallery with battlements or a railing round the head of a tower
 
 `galleryRing` of `geometry/towns/tower-head-parts.js`: [its smallest example](geometry-towns-s-z.md#a-gallery-with-battlements-or-a-railing-round-the-head-of-a-tower).
@@ -1853,6 +1857,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 ## A print shop's machines: etching press, screen printing table, drying rack, plotter, laser cutter
 
 `etchingPress` of `geometry/props/print-parts.js`: [its smallest example](geometry-props-m-r.md#a-print-shops-machines-etching-press-screen-printing-table-drying-rack-plotter-laser-cutter).
+
+## A printed study for a corridor of a faculty, a fair or a laboratory
+
+`drawStudy` of `geometry/props/drawn-study.js`: [its smallest example](geometry-props-a-f.md#a-printed-study-for-a-corridor-of-a-faculty-a-fair-or-a-laboratory).
 
 ## A prisoner grown into a wall, a statue that struggles out of the stone, or a beast held by roots
 
@@ -2890,9 +2898,9 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 `holedSlab` of `geometry/props/optics-parts.js`: [its smallest example](geometry-props-m-r.md#an-optical-table-with-lenses-mirrors-and-a-beam-on-it-a-microscope-of-today-or-of-brass).
 
-## An ornament to crown a back, a gate or a chest with, or bands of metal round its posts; a badge, a token or a brooch like a wheel; wings on a helm or a standard
+## An ornament to crown a back, a gate or a chest with, or bands of metal round its posts; a badge, a token or a brooch like a wheel; a great round relief on a wall; wings on a helm or a standard
 
-`sunburst` of `geometry/props/ornament-parts.js`: [its smallest example](geometry-props-m-r.md#an-ornament-to-crown-a-back-a-gate-or-a-chest-with-or-bands-of-metal-round-its-posts-a-badge-a-token-or-a-brooch-like-a-wheel-wings-on-a-helm-or-a-standard).
+`sunburst` of `geometry/props/ornament-parts.js`: [its smallest example](geometry-props-m-r.md#an-ornament-to-crown-a-back-a-gate-or-a-chest-with-or-bands-of-metal-round-its-posts-a-badge-a-token-or-a-brooch-like-a-wheel-a-great-round-relief-on-a-wall-wings-on-a-helm-or-a-standard).
 
 ## An oscilloscope, a power supply, a rack of machines, a mixing desk or a microphone, for a laboratory, a studio, a bridge of a ship
 

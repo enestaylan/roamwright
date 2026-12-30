@@ -152,7 +152,9 @@ export function buildFrontBalconies(faces, painted, front, wall) {
       faces.use(trim.surface, trim.colour, wear, seed);
       for (const u of [u0, u1 - cheeks]) faces.slab([u, u + cheeks], [levels[storey] - 0.16, top], [0, depth - 0.02], SIDE.all);
     }
-    buildBalcony(work, [u0, u1], levels[storey], {
+    // between its cheeks, a centimetre in them: beside them the sides of one glazed in would flicker in their plane
+    const inside = cheeks ? cheeks - 0.01 : 0;
+    buildBalcony(work, [u0 + inside, u1 - inside], levels[storey], {
       kind: kind === 'closed' && !painted ? 'solid' : kind,
       depth,
       foot: 'none',

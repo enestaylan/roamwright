@@ -444,6 +444,7 @@ function bicycles(faces, item) {
 
 const BUILDERS = {
   ...SQUARE_FITTINGS,
+  ...YARD_FITTINGS,
   ...LANE_FITTINGS,
   ...HOUSE_FITTINGS,
   ...YARD_FITTINGS,

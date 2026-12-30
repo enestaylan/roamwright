@@ -100,6 +100,9 @@ const DOOR = { wide: 1.55, high: 2.2, leaves: 2, look: { frame: 0x3d3a36 } },
   NUMBER = 0xcf5a34,
   BELLS = 0xffb45a;
 
+/** What the four houses in travertine are of: `colour`, `wall` and `roof`. */
+export const { travertine: TRAVERTINE } = MADE;
+
 // The looks with the bars its windows have.
 const looksIn = ({ bars }) =>
   bars

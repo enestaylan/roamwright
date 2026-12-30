@@ -80,8 +80,7 @@ export function buildOutside(building) {
       { frame } = wallFrame(front.from, front.to, 0),
       own = walls.filter(wall => wall.front === front),
       isTop = front.storeys.includes(last),
-      isUnder = (isPitched || isSloped) && isTop,
-      glazed = painted.faces;
+      isUnder = (isPitched || isSloped) && isTop;
     buildFront(faces, front, {
       fronts,
       foot: first ? storeys[first].y - (grounded ? FOOTING : SLAB) : base - FOOTING,
@@ -89,7 +88,7 @@ export function buildOutside(building) {
       pierTop: isUnder && isPitched ? storeys[last].y + storeys[last].height - roof.slope * roof.eave - EDGE : undefined,
       painted,
     });
-    for (let first = glazed; first < painted.faces; first++) panes.push({ cells: [], isDoor: false, first }); // of balconies glazed in
+    for (let first = paneBegins; first < painted.faces; first++) panes.push({ cells: [], isDoor: false, first }); // of balconies glazed in
     const ways = leans.get(front);
     if (ways) {
       const foot = front.levels[front.lowest] ?? front.levels[0],

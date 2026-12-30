@@ -1610,6 +1610,10 @@ Level 4 of 6; made of: [Wholes](whole.md); goes into: [A world](world.md). [All 
 
 `buildMapQuays` of `geometry/maps/map-works.js`: [its smallest example](geometry-maps.md#the-stone-quays-of-a-place-from-its-map-and-the-water-of-its-rivers).
 
+## The sun's shadows in a hall of many things without drawing every one of them
+
+`isLitBy` of `rendering/premises/sunlit-things.js`: [its smallest example](rendering-premises.md#the-suns-shadows-in-a-hall-of-many-things-without-drawing-every-one-of-them).
+
 ## The switches, sockets, blinds, radiators, signs and detectors of every room of a house, without naming their places
 
 `dressRoom` of `geometry/premises/room-dressing.js`: [its smallest example](geometry-premises.md#the-switches-sockets-blinds-radiators-signs-and-detectors-of-every-room-of-a-house-without-naming-their-places).

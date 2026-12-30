@@ -19,12 +19,12 @@
 import * as THREE from 'three';
 import { mulberry32 } from '../../math/numbers/random.js';
 import { shapeOf } from '../../geometry/vehicles/vehicle-build.js';
-import { tyresOf } from './vehicle-ground.js';
 import { TRAM, VEHICLE_PAINTS, drivenKinds, vehicleKind } from '../../geometry/vehicles/vehicle-kinds.js';
 import { STREET_LEVELS } from '../../geometry/towns/street-kinds.js';
 import { bicycleStands } from '../../geometry/towns/street-fittings.js';
 import { parkingBays } from '../../geometry/towns/street-markings.js';
 import { beside, sectionAt } from '../../geometry/towns/street-plan.js';
+import { tyresOf } from './vehicle-ground.js';
 
 const ROLLS = Math.PI * 20; // the turning of a wheel is kept within: whole turns of it and of a bicycle's cranks
 const BLINK = 1.4; // turns of an indicator lamp a second
@@ -118,7 +118,7 @@ function parkedGrade(heightAt, x, z, yaw, [front, ahead, rear, behind]) {
 }
 
 /**
- * Decides which cars stand in a car park, or in any row of bays.
+ * Decides which cars stand in a car park, or in any row of bays. Their pitch and bank follow the ground under the tyres.
  *
  * @param {{ x: number, z: number, yaw: number, directed?: boolean, lot?: number | string }[]} bays The middle of each and the turn of a car that drove into it (`carPark`, geometry/ground/car-park.js).
  * @param {object} options
@@ -175,7 +175,7 @@ export function solidsOfCars(standing, list) {
  * @param {number} [options.taken=0.72] The share of the bays that are taken.
  * @param {'right' | 'left'} [options.drive='right'] The side of the road vehicles keep to.
  * @param {import('../../runtime/kinds/kinds.js').KindList} [options.list] The world's own list of kinds, where a page has more than one world.
- * @returns {Array<{ name: string, x: number, y: number, z: number, yaw: number, look: object }>} The cars: of the kinds that park.
+ * @returns {Array<{ name: string, x: number, y: number, z: number, yaw: number, pitch?: number, look: object }>} The cars: of the kinds that park.
  */
 export function standingCars(plan, { heightAt, seed = 0, taken = 0.72, drive = 'right', list }) {
   const cars = [],

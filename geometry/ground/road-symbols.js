@@ -102,7 +102,7 @@ export function disabledBay({
 }) {
   const put = about([x, z], way),
     [u, v] = [wide / 2 - 0.12, deep / 2 - 0.15],
-    line = (points, width, own) => ({ ...look, colour: own, line: points.map(([right, on]) => put(right, on)), width }),
+    line = (points, width, own) => ({ ...look, least: 0, colour: own, line: points.map(([right, on]) => put(right, on)), width }),
     ring = Array.from({ length: 17 }, (_, i) => {
       const turn = -0.35 * Math.PI + (i / 16) * 1.45 * Math.PI;
       return [-Math.sin(turn) * 0.4 + 0.02, -Math.cos(turn) * 0.4 - 0.3];

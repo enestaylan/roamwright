@@ -12,6 +12,8 @@ import { createStillSunShadow } from '../rendering/shadows/still-sun-shadow.js';
 import { carsInBays, createStreetTrafficView } from '../rendering/vehicles/street-traffic-view.js';
 import { tyresOf } from '../rendering/vehicles/vehicle-ground.js';
 import { FLEET_REACH, createVehicleFleet } from '../rendering/vehicles/vehicle-fleet.js';
+import { carsInBays, createStreetTrafficView } from '../rendering/vehicles/street-traffic-view.js';
+import { tyresOf } from '../rendering/vehicles/vehicle-ground.js';
 
 const LOOK = { r: 0.5, g: 0.1, b: 0.1, metal: 0.4, roll: 0, steer: 0, lights: 0, signals: 0 };
 const viewer = () => {
@@ -62,6 +64,39 @@ test('a vehicle is drawn once, plainer the farther it is, and not at all behind 
   assert.deepEqual(shown(camera), [0, faces[0]]);
   fleet.dispose();
   assert.equal(group.children.length, 0);
+});
+
+test('a car parked either way on a sloping bay rests on all four tyres without sampling during the frame', () => {
+  const heightAt = (x, z) => 0.16 * x - 0.09 * z,
+    bay = { x: 1, z: -8, yaw: 0.71 },
+    parked = [0, 1].map(backed => carsInBays([bay], { heightAt, backed, taken: 1 })[0]),
+    { name } = parked[0],
+    group = new THREE.Group(),
+    fleet = createVehicleFleet({
+      group,
+      uniforms: cityGlassUniforms(cityUniforms(), null),
+      capacity: 2,
+      kinds: { [name]: VEHICLE_KINDS[name] },
+    }),
+    view = createStreetTrafficView({ fleet, traffic: { vehicles: [] }, standing: parked, heightAt: () => assert.fail('already parked') }),
+    matrix = new THREE.Matrix4(),
+    shadow = group.getObjectByName('vehicles-ground'),
+    tyres = tyresOf(fleet.shapeOf(name));
+  view.update(viewer(), 0, false);
+  const mesh = fleet.meshes.find(one => one.visible);
+  assert.equal(mesh.count, 2);
+  for (let i = 0; i < mesh.count; i++) {
+    mesh.getMatrixAt(i, matrix);
+    for (const axle of [0, 2])
+      for (const side of [-1, 1]) {
+        const { x, y, z } = new THREE.Vector3(side * tyres[axle], 0, tyres[axle + 1]).applyMatrix4(matrix);
+        assert.ok(Math.abs(y - heightAt(x, z)) < 1e-5);
+      }
+    const shade = new THREE.Matrix4();
+    shadow.getMatrixAt(i, shade);
+    assert.deepEqual(shade.elements.slice(0, 12), matrix.elements.slice(0, 12));
+  }
+  fleet.dispose();
 });
 
 test('until the card is ready for open windows a car close by has the shut ones of a car farther off', async () => {

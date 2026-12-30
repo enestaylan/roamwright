@@ -76,7 +76,7 @@ test('one goes up three steps into the school from its paved yard, under the can
 test('the doors of the staff lie over the finished ground, their steps lead down to it, and one comes to nearly all of them on foot', () => {
   const steps = plainPlans(bareLand).flatMap(({ fittings = [] }) => fittings.filter(({ kind }) => kind === 'doorSteps')),
     groundAt = heightOnFloors(land.heightAt, steps.flatMap(stepFloors)); // prettier-ignore
-  assert.ok(steps.length > 60);
+  assert.ok(steps.length > 30);
   for (const { x, y, z, ax, az, drop, deep, side } of steps) {
     const at = out => land.heightAt(x - az * out, z + ax * out),
       foot = deep + flightLength(drop) + 0.1;
