@@ -204,6 +204,20 @@ const RIDGE_MARKS = [
   },
 ];
 
+// The drive to the low houses by Engineering is laid with ribbed pavers; yellow slants keep its corner free, and a white line begins the first bay (north/54, 121).
+const DRIVE_PAINT = { ...PAINT, wear: 0.2 };
+const HOUSE_DRIVE = [
+  {
+    ...{ ...PAVERS, seed: 6, colour: 0xb9b2a3, rise: -KERB, group: 'road', edge: false },
+    points: readMapLine('96.6,-362.4 99.4,-362.05 118.9,-362.05 118.9,-357.2 101.6,-357.2 100,-359.4'),
+  },
+  ...hatchedCorner({
+    ...{ ...DRIVE_PAINT, every: 1.25, slant: Math.PI / 2, colour: YELLOW },
+    points: readMapLine('102,-361.95 98.6,-361.95 95,-362.55 96.8,-360.4 102,-360.4'),
+  }),
+  ...roadMarks([{ ...DRIVE_PAINT, line: readMapLine('102.1,-361.95 102.1,-360.4 104.6,-360.4'), width: 0.13 }]),
+];
+
 /**
  * What is painted on the roads.
  *
@@ -241,6 +255,7 @@ export function paintedOnRoads(isAlone, crossings) {
       }),
     ),
     ...RIDGE_MARKS,
+    ...HOUSE_DRIVE,
     ...humps(),
   ]; // prettier-ignore
 }
