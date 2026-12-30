@@ -7,7 +7,7 @@ import { GB } from '../geometry/builder/builder.js';
 import { groundAround } from '../geometry/premises/around-house.js';
 import { buildOutside } from '../geometry/premises/building-outside.js';
 import { readBuilding } from '../geometry/premises/building-plan.js';
-import { stripedFloor } from '../geometry/premises/floor-stripes.js';
+import { laidFloor, stripedFloor } from '../geometry/premises/floor-stripes.js';
 import { buildCell } from '../geometry/premises/room-faces.js';
 import { airDuct, drinksTap, hoodWasher, steamOven, tiltKettle } from '../geometry/props/canteen-machine-parts.js';
 import { barredCage, foldedSign, lidBin, mopBucket } from '../geometry/props/cleaning-parts.js';
@@ -127,6 +127,27 @@ test('the bands of a floor cover all of it once, and run on from room to room', 
   const beside = [[4, -2], [4, 2.5], [6, 2.5], [6, -2]], // prettier-ignore
     edges = list => new Set(list.flatMap(part => part.map(([, z]) => z.toFixed(4))));
   assert.deepEqual(edges(stripedFloor([room]).other), edges(stripedFloor([beside]).other));
+});
+
+test('what is let into a floor takes its place: a slanting band, a shape, the later over the earlier, and none of it lies twice', () => {
+  const area = list => list.reduce((sum, part) => sum + Math.abs(polygonArea(part)), 0),
+    room = [[0, 0], [0, 9], [9, 9], [9, 0]], // prettier-ignore
+    BRASS = { surface: 'metal', colour: 0xb8923e },
+    inlays = [
+      { line: [[-2, -2], [11, 11]], wide: 0.5, surface: 'granite', wear: 0 }, // prettier-ignore
+      { outline: [[4, 4], [4, 5], [5, 5], [5, 4]], ...BRASS }, // prettier-ignore
+    ],
+    laid = laidFloor([room], { surface: 'flags', wear: 0.4, stripes: { colour: 0x333333, wide: [2, 1] }, inlays });
+  assert.deepEqual(laid.map(({ stuff }) => stuff.surface), ['flags', 'flags', 'granite', 'metal']); // prettier-ignore
+  assert.ok(Math.abs(laid.reduce((sum, { parts }) => sum + area(parts), 0) - 81) < 1e-6, 'all of it once');
+  assert.ok(Math.abs(area(laid[3].parts) - 1) < 1e-6, 'the last lies whole');
+  assert.ok(
+    Math.abs(area(laid[2].parts) - (0.5 * 9 * Math.SQRT2 - 0.125 - (0.5 * Math.SQRT2 - 0.125))) < 1e-6,
+    'the band, cut off at the walls and under the last',
+  );
+  assert.deepEqual(laid[2].stuff, { surface: 'granite', wear: 0 }, 'with its own words over those of the floor');
+  assert.equal(laidFloor([room], { surface: 'wood' }).length, 1);
+  assert.throws(() => laidFloor([room], { inlays: [{ wide: 1 }] }), /outline/);
 });
 
 test('a rail of glass has panes, and its painted windows are those of the rooms behind them', () => {

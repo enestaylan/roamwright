@@ -22,6 +22,7 @@
 import { convexParts, cutBy } from '../../math/plane/polygon-cut.js';
 import { polygonArea } from '../../math/plane/polygon.js';
 import { columnsOf, floorOf } from './building-solids.js';
+import { roundHallLantern } from './hall-lantern.js';
 import { innerWalls } from './inner-walls.js';
 import { roundRoofLights } from './roof-lights.js';
 
@@ -57,7 +58,7 @@ export function insideWalls(lines, room) {
 }
 
 /**
- * The solid parts of a room's ceiling, excluding wells, roof lights and openings to the next storey.
+ * The solid parts of a room's ceiling, excluding wells, lanterns, roof lights and openings to the next storey.
  * @param {ReturnType<import('./building-plan.js').readBuilding>} building
  * @param {object} room One of its rooms.
  * @param {number[][][]} [within] Its floor within the walls when already known.
@@ -67,7 +68,8 @@ export function ceilingParts(building, room, within) {
   if (room.isOpenAbove) return [];
   const above = building.rooms.filter(each => each.under === room),
     holes = [...room.wells.flatMap(({ pieces }) => pieces), ...above.flatMap(({ parts }) => parts)];
-  return roundRoofLights(floorOf(room, within ?? insideWalls(innerWalls(building, room), room).within, holes), room.rooflights);
+  const floor = floorOf(room, within ?? insideWalls(innerWalls(building, room), room).within, holes);
+  return roundHallLantern(roundRoofLights(floor, room.rooflights), room.lantern);
 }
 
 /**

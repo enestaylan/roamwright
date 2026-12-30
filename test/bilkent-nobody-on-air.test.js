@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test, { before, describe } from 'node:test';
 import { closedPlans } from '../examples/bilkent/bodies.js';
-import { BUILDINGS, laidPlans, plans } from '../examples/bilkent/buildings.js';
+import { BUILDINGS, ON_THEIR_PAGE, laidPlans, plans } from '../examples/bilkent/buildings.js';
 import { HOUSES } from '../examples/bilkent/data/houses.js';
 import { doorsHere } from '../examples/bilkent/dorms/life.js';
 import { buildSportsGround } from '../examples/bilkent/dorms/sports-ground.js';
@@ -88,12 +88,14 @@ function restOn(drawn, { stays, ...ground }) {
   return { count, wrong };
 }
 
-test('every seat in use indoors bears the hips and feet of whoever sits there', () => {
+test('every seat in use indoors bears the hips and feet of whoever sits there', async () => {
+  const houses = { ...BUILDINGS };
+  for (const file of ON_THEIR_PAGE) houses[file] ??= await import(`../examples/bilkent/buildings/${file}.js`);
   let count = 0;
   for (const { name, rows, plan } of [
     ...Object.entries(INDOORS_HERE)
       .filter(([file]) => !HOUSES_READ.some(house => house.name === file))
-      .map(([file, told]) => ({ name: file, rows: told, plan: [BUILDINGS[file].default].flat()[0] })),
+      .map(([file, told]) => ({ name: file, rows: told, plan: [houses[file].default].flat()[0] })),
     ...HOUSES_READ,
   ]) {
     const building = readBuilding(plan),

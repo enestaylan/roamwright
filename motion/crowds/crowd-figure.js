@@ -73,6 +73,8 @@ export class CrowdFigure {
     this.doing = src.doing ?? 1;
     this.table = src.table ?? 0;
     this.lays = src.lays ?? null;
+    this.rite = src.rite ?? ''; // what they do together with all who rest there (people/rites.js; '': nothing), and how many seconds they are into it
+    this.riteAt = src.riteAt ?? 0;
     this.bag = src.bag ?? false; // whether they set a bag down beside them
     this.ground = src.ground; // cached standing ground height (m), or undefined for dynamic movers
     this.onGround = src.onGround ?? false;

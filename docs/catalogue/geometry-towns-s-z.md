@@ -352,7 +352,7 @@ barredGate(into, { ahead: 14, wide: 2.8, ajar: 0.7 });
 
 ## A minaret, a factory chimney or a slim light on a quay
 
-`slenderTower` of `geometry/towns/slender-tower.js` ([Parts](part.md)). A tower far higher than it is broad: a square foot, a many-sided shaft that narrows, balconies on corbels in steps, a set-back head and a pointed cap. The same call is a minaret, the chimney of a works or a light over a harbour. A broad round tower with windows is `greatTower` (great-tower.js). Worker-safe.
+`slenderTower` of `geometry/towns/slender-tower.js` ([Parts](part.md)). A tower far higher than it is broad: a square foot, a many-sided shaft that narrows, balconies on corbels in steps, a set-back head and a pointed cap. The same call is a minaret, the chimney of a works or a light over a harbour. A broad round tower with windows is `greatTower` (great-tower.js). One of today, square and clad in slabs, is `layCladTower` (geometry/premises/clad-tower.js). Worker-safe.
 
 ```js
 import { createUnitShapes } from 'roamwright/geometry/builder/primitives.js';

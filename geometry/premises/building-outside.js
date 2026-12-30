@@ -26,8 +26,11 @@ import { gabledRoof } from './gabled-roof.js';
 import { FOOTING, SLAB } from './plan-rooms.js';
 import { layBarrelRoof } from './barrel-roof.js';
 import { openTop } from './building-solids.js';
+import { layFlight } from '../ground/outdoor-flight.js';
+import { laidFloor } from './floor-stripes.js';
 import { buildFoldedRoof } from './folded-roof.js';
 import { buildFront } from './front-faces.js';
+import { buildHallLanternOutside } from './hall-lantern.js';
 import { leanFaces, leanStrip, leansOf } from './leaning-fronts.js';
 import { lay } from './level-faces.js';
 import { layRoofHouses } from './roof-houses.js';
@@ -155,8 +158,23 @@ export function buildOutside(building, { closed = false } = {}) {
   faces.place(wallFrame([0, 0], [1, 0], 0).frame, OPEN_SKY);
   for (const room of rooms) {
     if (!room.isSky || room.over) continue;
-    use(faces, { surface: 'flags', ...room.floor });
-    for (const piece of room.parts) lay(faces, piece, () => room.y + 0.01);
+    const { court } = room,
+      pave = (pieces, height) => {
+        for (const { stuff, parts } of laidFloor(pieces, { surface: 'flags', ...room.floor })) {
+          use(faces, stuff);
+          for (const piece of parts) lay(faces, piece, () => height);
+        }
+      };
+    pave(court?.rim ?? room.parts, room.y + (court ? 0 : 0.01));
+    if (court) {
+      pave([court.bottom], court.floors[0].y1);
+      for (const flight of court.flights) layFlight(flight).build(faces);
+      faces.place(wallFrame([0, 0], [1, 0], 0).frame, OPEN_SKY);
+    }
+    if (room.approaches) {
+      for (const approach of room.approaches) layFlight(approach.flight).build(faces);
+      faces.place(wallFrame([0, 0], [1, 0], 0).frame, OPEN_SKY);
+    }
   }
   if (isSloped) buildSlopes(faces, roof, convexParts(storeys[last].outline));
   use(faces, roof.kind === 'flat' ? roof : { surface: 'felt' });
@@ -204,6 +222,8 @@ export function buildOutside(building, { closed = false } = {}) {
       const lid = lids.find(({ cell }) => cell === light.cell) ?? lids[lids.push({ cell: light.cell, faces: new CityFaces() }) - 1];
       buildRoofLightFrame(faces, lid.faces, light, top, use);
     }
+    for (const { lantern } of storey.rooms) if (lantern) buildHallLanternOutside(faces, lantern);
+    faces.place(wallFrame([0, 0], [1, 0], 0).frame, OPEN_SKY);
     if (!below) return;
     // the underside of what stands out over the storey below
     const cover = below.rooms.filter(room => !room.isSky).flatMap(room => room.parts);

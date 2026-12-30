@@ -234,6 +234,20 @@ raisedRows(into, { wide: 24, rows: 5, deep: 0.7, rise: 0.42, base: 0.42, open: t
 
 **Gives back:** The stretches between the aisles and the ways themselves, `from` and `to` as shares of half the breadth; `place` the point at a depth and a share.
 
+## A folding rest for a book, or strings of beads on pegs
+
+`bookRest` of `geometry/props/reading-rest.js` ([Parts](part.md)). Two small things by a place where people sit down and read or are quiet: a low rest of two crossed boards that holds an open book, and a row of pegs with strings of beads.
+
+```js
+import { GeometryBuilder } from 'roamwright';
+import { beadRow, bookRest } from 'roamwright/geometry/props/reading-rest.js';
+
+const into = new GeometryBuilder();
+const { book } = bookRest(into, { high: 0.3 }); // an open book lies at `book`
+bookRest(into, { wide: 0.6, deep: 0.4, high: 1.05 }); // for one who stands and sings
+beadRow(into, { strings: 9 }); // its back at the wall
+```
+
 ## A fruit, an onion, an egg or a roll of my own, or a ball of clay
 
 `roundFood` of `geometry/props/round-food.js` ([Parts](part.md)). What is round and eaten: a fruit, an onion, an egg, a roll of bread. A market's stalls are heaped with it.
@@ -295,6 +309,20 @@ const { strappedDoor } = createDoorProps({ shapes: createUnitShapes(), hash: cre
 ```
 
 **Gives back:** `strappedDoor(builder, R, x, z, width, height, colour)`: the leaf into one builder, its hinge at (x, z) of the builder's frame (the west jamb), metres; `colour` of its planks, sRGB hex, dark oak unless told.
+
+## A large chandelier: rings of globes or candles, or hoops of light, under a high ceiling
+
+`ringChandelier` of `geometry/props/ring-lights.js` ([Parts](part.md)). A chandelier of rings, one over another, hung on rods that gather under the ceiling: with small globes, with candles, or with one line of light round each ring.
+
+```js
+import { GeometryBuilder } from 'roamwright';
+import { ringChandelier } from 'roamwright/geometry/props/ring-lights.js';
+
+const into = new GeometryBuilder(); // its joint is where it hangs
+ringChandelier(into, { wide: 9, rings: 3, apart: 0.7, drop: 8 }); // under the dome of a great hall
+ringChandelier(into, { wide: 1.4, rings: 2, apart: 0.35, drop: 2.2, of: 'candles' }); // in a manor
+ringChandelier(into, { wide: 1.8, rings: 1, drop: 1.6, of: 'strip', color: 0x2b2d2f }); // over a table of today
+```
 
 ## A lathe, a milling machine or a grinder for a machine shop
 

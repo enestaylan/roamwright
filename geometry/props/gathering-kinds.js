@@ -8,7 +8,8 @@
 import { ATELIER } from './atelier-kinds.js';
 import { AUDIENCE } from './audience-kinds.js';
 import { ENTRANCE } from './entrance-kinds.js';
-import { DEVOTION, SHOP } from './shop-kinds.js';
+import { DEVOTION } from './devotion-kinds.js';
+import { SHOP } from './shop-kinds.js';
 import { LIBRARY } from './library-kinds.js';
 import { MARKET } from './market-kinds.js';
 import { MONUMENT } from './monument-kinds.js';

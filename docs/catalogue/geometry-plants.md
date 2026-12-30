@@ -783,6 +783,22 @@ const models = await orderStreetTrees(pool, { species: ['plane', 'locust'], seed
 
 **Gives back:** The job by its name, for `attachWorker`. **Shown by:** [bilkent/planting.js](../../examples/bilkent/planting.js), [bilkent/worker.js](../../examples/bilkent/worker.js).
 
+## The names of street and park trees and the forms of each
+
+`TREE_KINDS` of `geometry/plants/tree-kinds.js` ([Wholes](whole.md)). Street and park trees and the register of species and forms grown by name with `growKind`. Each stream keeps the same seed independent of which other kinds a world grows.
+
+```js
+import { TREE_KINDS } from 'roamwright/geometry/plants/tree-kinds.js';
+
+const forms = TREE_KINDS.blueSpruce.forms.length; // how many forms to choose among in growKind('blueSpruce', { form })
+```
+
+**In `TREE_KINDS`:** `youngPoplar`, `whitePoplar`, `creepingJuniper`, `maple`, `ash`, `blackPine`, `blueSpruce`, `oak`, `spruce`, `cedar`, `pine`, `willow`, `cypress`, `birch`, `poplar`, `silverPoplar`, `lime`, `chestnut`, `plum`, `juniper`, `plane`, `locust`, `heaven`.
+
+**Made of:**
+
+- `geometry/plants/avenue-trees.js`: The trees set out along roads, avenues and the belts beside them, as numbers `growTree` takes: the Lombardy poplar, the silver poplar, the lime, the horse chestnut, the wild plum and the upright juniper.
+
 ## The watered fields round a walled city or along a river
 
 `createIrrigatedFields` of `geometry/plants/irrigated-fields.js` ([Parts](part.md)). The long parcels of a watered plain: where each lies and what grows on it.
@@ -864,6 +880,4 @@ const thick = driftOf('poppy', 12, 40); // 0 to 1
 
 ## Inner parts that several share
 
-- `geometry/plants/avenue-trees.js`: The trees set out along roads, avenues and the belts beside them, as numbers `growTree` takes: the Lombardy poplar, the silver poplar, the lime, the horse chestnut, the wild plum and the upright juniper.
-- `geometry/plants/tree-kinds.js`: Street and park trees and the register of species and forms grown by name with `growKind`.
 - `geometry/plants/tree-wood.js`: The wood of a grown tree: each limb one skin from its foot to its tip, so no joint shows, swollen where it leaves its parent, the bole flared into roots that run out and down under the ground.

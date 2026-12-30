@@ -136,3 +136,13 @@ test('a bicycle rack keeps both wheels clear of walkers and leaves room to unloc
       }
     }
 });
+
+test('the corners of a locked rack keep walkers out while the rider can stand at its lock', () => {
+  for (const count of [1, 4, 5]) {
+    const rack = { kind: 'bicycles', x: 7, z: 4, ax: 0.6, az: -0.8, count, lock: true },
+      circles = roundPlacesOf(rack),
+      rider = atCycleLock(rack);
+    assert.ok(circles.every(({ x, z, r }) => Math.hypot(x - rider.x, z - rider.z) > r));
+    for (const [a, b] of boxesOf(rack)[0].points) assert.ok(circles.some(({ x, z, r }) => Math.hypot(x - a, z - b) < r - 0.1));
+  }
+});

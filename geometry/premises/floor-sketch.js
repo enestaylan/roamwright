@@ -63,5 +63,11 @@ export function storeyAt({ at, y: ground, turn, storeys }, [x, y, z]) {
     [dx, dz, up] = [x - at[0], z - at[1], y - ground],
     [px, pz] = [dx * cos - dz * sin, dx * sin + dz * cos],
     storey = storeys.find(each => up >= each.y - 0.3 && up < each.y + each.height - 0.3 && insidePolygon(each.outline, px, pz));
-  return storey?.index ?? null;
+  if (!storey) return null;
+  // Open courts lie inside the outline. Their steps and landings belong outdoors just as the paving does.
+  for (const room of storey.rooms) {
+    if (!room.isSky) continue;
+    for (const part of room.parts) if (insidePolygon(part, px, pz)) return null;
+  }
+  return storey.index;
 }

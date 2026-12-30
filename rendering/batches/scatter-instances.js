@@ -22,15 +22,11 @@ import { createTrees } from '../../geometry/plants/plant-trees.js';
 import { broadened } from '../../geometry/plants/plant-parts.js';
 import { PLAIN_GRASS, tussockGeometry } from '../../geometry/plants/plant-tussock.js';
 import { TREE_GROVE, planScatterInstances, planTreeGrove } from '../../geometry/land/scatter-instances.js';
-import { leafCardCutout } from '../materials/leaf-card-texture.js';
+import { foliageMaterial } from '../materials/leaf-card-texture.js';
 import { KEPT_BEYOND } from '../../math/numbers/kept-in-reach.js';
 
 const DEFAULT_ROUGHNESS = 0.88;
 const DEFAULT_TREE_SPECIES = Object.freeze(['broadleaf', 'conifer', 'cedar']);
-
-function createDefaultFoliageMaterial(roughness) {
-  return leafCardCutout(new THREE.MeshStandardMaterial({ vertexColors: true, roughness, side: THREE.DoubleSide }));
-}
 
 /**
  * Draws what a worker has planned (`planScatterInstances`), all of it in one call: shingle by the ten thousand, tussocks, shells.
@@ -96,7 +92,7 @@ export function scatterInstances({
   }
 
   const ownsMaterial = !material;
-  const mat = material ?? createDefaultFoliageMaterial(roughness);
+  const mat = material ?? foliageMaterial({ roughness });
   const plan = planScatterInstances({
     attempts,
     maxPerBucket,
@@ -359,7 +355,7 @@ export function scatterTreeGrove({
   transform = defaultTransform,
 } = {}) {
   const ownsMaterial = !material;
-  const leaves = material ?? createDefaultFoliageMaterial(roughness);
+  const leaves = material ?? foliageMaterial({ roughness });
   const ownsModels = !models;
   const resolvedModels =
     models ??

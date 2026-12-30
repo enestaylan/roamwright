@@ -248,7 +248,18 @@ export function buildingSolids(building) {
     place = placePrism(building),
     solids = [],
     add = prism => solids.push(place(prism));
-  for (const room of rooms) if (!room.over) for (const points of floorOf(room)) add({ points, y0: room.y - SLAB, y1: room.y, floor: true });
+  for (const room of rooms) {
+    if (room.over) continue;
+    for (const points of room.court?.rim ?? floorOf(room)) add({ points, y0: room.y - SLAB, y1: room.y, floor: true });
+    for (const approach of room.approaches ?? []) {
+      approach.floors.forEach(add);
+      approach.rails.forEach(add);
+    }
+    if (room.court) {
+      room.court.floors.forEach(add);
+      room.court.rails.forEach(add);
+    }
+  }
   const isSloped = roof.kind === 'sloped',
     lastTop = storeys.at(-1).y + storeys.at(-1).height,
     // a wall under a slope ends with it
@@ -268,10 +279,10 @@ export function buildingSolids(building) {
       end = wall.kind === 'outer' ? 0 : wall.thick / 2, // it reaches into the walls it meets
       doorways = wall.doors
         .filter(door => !door.barred)
-        .flatMap(({ u, opening, glazed, high, ways: places }) =>
+        .flatMap(({ u, y: sill, opening, glazed, high, ways: places }) =>
           places.map(({ off, wide }) => {
             const half = (glazed ? wide : opening.wide) / 2;
-            return { u0: u + off - half, u1: u + off + half, v1: wall.y + (glazed ? high : opening.high) };
+            return { u0: u + off - half, u1: u + off + half, v0: sill, v1: sill + (glazed ? high : opening.high) };
           }),
         ),
       ways = [...doorways, ...wall.holes.filter(hole => hole.kind === 'way')].sort((a, b) => a.u0 - b.u0),
