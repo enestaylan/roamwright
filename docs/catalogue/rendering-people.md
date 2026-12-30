@@ -771,4 +771,4 @@ const director = createTroopDirector({ camera, getTime: () => seconds, addCrowd:
 
 - `rendering/people/crowd-far-batches.js`: The draws of a crowd far off: light bodies and the shapes that stand for their shadows, and who of a mass is moved on in which frame.
 - `rendering/people/crowd-heads-shader.js`: What a crowd's shaders do for its near heads (crowd-heads.js): a body whose own plain head is stood in for draws that head in under the near one.
-- `rendering/people/crowd-rig.js`: Crowd figure GPU geometry and lightweight 18-bone Euler skeleton rig for instanced crowd pose-texture skinning.
+- `rendering/people/crowd-rig.js`: Crowd figure GPU geometry and lightweight Euler skeleton rig for instanced crowd pose-texture skinning.

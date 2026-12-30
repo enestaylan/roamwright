@@ -235,6 +235,8 @@ A hundred of them take a page a second or more to build. Workers can do it while
 
 A closed house may say more of its outside. `houseBody` with `isInSlope: true` leaves out the windows before which the land stands, and gives a cellar those the slope leaves open (a plan of your own says `landAt: (x, z) => height`, in its own metres). `fittings` on its plan are rows as `buildFitting` takes them, in the world's metres: a number, steps before a door, rain pipes, struts, a dish. They are joined to the walls and cost no draw.
 
+Houses that stand wall to wall know of each other: `standWorldPremises` gives each plan its neighbours (`withNeighbours`, `geometry/premises/houses-beside.js`), and a roof, its gutter and the crown of a wall end where a taller one stands. A creeper (`coverFronts`) keeps out of them too. In a test of your world, `strangersInRooms` (`geometry/premises/houses-apart.js`) names whatever still comes into a room of another house, and `roomsOfHouses` says in which room a tree would stand.
+
 ```js
 import { houseBody } from 'roamwright/geometry/premises/house-body.js';
 import { closedSquares } from 'roamwright/geometry/premises/closed-squares.js';
@@ -555,7 +557,7 @@ const passage = {
 The walls themselves are used too: `wear` in a room's `wall` says how much chairs have rubbed them at the height of their backs and shoes have kicked their foot (0.12 is a school in term, 0.4 one
 that waits for its painter). A floor's `wear` shows where most feet go: from door to door, to the stairs, along the middle of a corridor (`walkedLines`). No rain runs down them and no street splashes them, as outside. They are darker where two meet.
 
-How chairs were left and what lies on the tables is told in a `use`, by `askew`, `left` and `down` (`Placed` in `geometry/rooms/room-uses.js`).
+How chairs were left and what lies on the tables is told in a `use`, by `askew`, `left` and `down` (`Placed` in `geometry/rooms/room-uses.js`). What a use says is `needed` and finds no place in a room, `fitRoom` names in `missing`: ask it of all your rooms in a test.
 
 `style.doors` says how doors look by the use of the room behind them, in the words of a door's `look`; `rooms` is for uses it does not name, `ways` for a door between two corridors:
 
