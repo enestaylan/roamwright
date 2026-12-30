@@ -28,7 +28,7 @@ const boxOf = points => {
   return { x0, z0, x1, z1 };
 };
 
-const ROUNDING = 1e-8; // square metres, so the two halves of a long road cannot both reject a point on their shared line
+export const ROUNDING = 1e-8; // square metres, so the two halves of a long road cannot both reject a point on their shared line
 /** @param {number[][]} part A convex part as `convexParts` gives it. @param {number} x @param {number} z @returns {boolean} Whether the place lies in it, or on its edge. */
 export const inConvex = (part, x, z) => {
   for (let i = 0, j = part.length - 1; i < part.length; j = i++)
@@ -36,7 +36,18 @@ export const inConvex = (part, x, z) => {
   return true;
 };
 
-const keyOf = (i, j) => i * 8192 + j;
+/** The number of a square, for a file of its own. @param {number} i @param {number} j @returns {number} */
+export const squareKey = (i, j) => i * 8192 + j;
+/**
+ * @param {number} tile As `createFiledParts` takes it. @param {() => Map} [squares] What each level keeps its squares in.
+ * @returns {{ side: number, squares: Map }[]} The levels things are filed in, the finest first.
+ */
+export const levelsOf = (tile, squares = () => new Map()) => SIDES.map(side => ({ side: Math.max(side, tile / 6), squares: squares() }));
+/** @param {ReturnType<typeof levelsOf>} levels @param {{ x0: number, z0: number, x1: number, z1: number }} box @returns {{ side: number, squares: Map }} In which of them a thing so wide is filed. */
+export function levelFor(levels, { x0, z0, x1, z1 }) {
+  const wide = Math.max(x1 - x0, z1 - z0);
+  return levels.find(({ side }) => wide <= side * SPAN) ?? levels.at(-1);
+}
 
 /**
  * @typedef {object} FiledPart Whatever was told of it, and these.
@@ -53,7 +64,7 @@ const keyOf = (i, j) => i * 8192 + j;
  *   square that begins there, in their order.
  */
 export function createFiledParts(nextOrder, tile = 48) {
-  const levels = SIDES.map(side => ({ side: Math.max(side, tile / 6), squares: new Map() })),
+  const levels = levelsOf(tile),
     used = []; // the levels anything is filed in, for a place is asked of each
   let count = 0;
   const next = nextOrder ?? (() => count++);
@@ -61,13 +72,12 @@ export function createFiledParts(nextOrder, tile = 48) {
     file(part, row) {
       const box = boxOf(part),
         piece = { ...row, part, box, order: next() },
-        wide = Math.max(box.x1 - box.x0, box.z1 - box.z0),
-        level = levels.find(({ side }) => wide <= side * SPAN) ?? levels.at(-1),
+        level = levelFor(levels, box),
         { side, squares } = level;
       if (!used.includes(level)) used.push(level);
       for (let i = Math.floor(box.x0 / side); i <= Math.floor(box.x1 / side); i++)
         for (let j = Math.floor(box.z0 / side); j <= Math.floor(box.z1 / side); j++) {
-          const key = keyOf(i, j),
+          const key = squareKey(i, j),
             list = squares.get(key);
           if (list) list.push(piece);
           else squares.set(key, [piece]);
@@ -77,7 +87,7 @@ export function createFiledParts(nextOrder, tile = 48) {
       let top = null;
       for (let l = 0; l < used.length; l++) {
         const { side, squares } = used[l],
-          list = squares.get(keyOf(Math.floor(x / side), Math.floor(z / side)));
+          list = squares.get(squareKey(Math.floor(x / side), Math.floor(z / side)));
         if (!list) continue;
         for (let i = list.length - 1; i >= 0; i--) {
           const one = list[i],
@@ -96,7 +106,7 @@ export function createFiledParts(nextOrder, tile = 48) {
       for (const { side, squares } of used)
         for (let i = Math.floor(x0 / side); i <= Math.floor(x1 / side); i++)
           for (let j = Math.floor(z0 / side); j <= Math.floor(z1 / side); j++) {
-            const list = squares.get(keyOf(i, j));
+            const list = squares.get(squareKey(i, j));
             if (!list) continue;
             for (let k = 0; k < list.length; k++) {
               const one = list[k],
@@ -111,7 +121,7 @@ export function createFiledParts(nextOrder, tile = 48) {
       for (const { side, squares } of used)
         for (let i = Math.floor(x / side); i <= Math.floor((x + size - 1e-6) / side); i++)
           for (let j = Math.floor(z / side); j <= Math.floor((z + size - 1e-6) / side); j++)
-            for (const one of squares.get(keyOf(i, j)) ?? [])
+            for (const one of squares.get(squareKey(i, j)) ?? [])
               if (one.box.x1 > x && one.box.x0 < x + size && one.box.z1 > z && one.box.z0 < z + size) found.add(one);
       return [...found].sort((a, b) => a.order - b.order);
     },

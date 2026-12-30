@@ -2,6 +2,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import * as THREE from 'three';
+import { sharedCorners } from '../geometry/builder/shared-corners.js';
 import { beginLandTiles, landJobs, layCountry, takeLandTiles } from '../geometry/ground/laid-country.js';
 import { layGround } from '../geometry/ground/laid-ground.js';
 import { createNaturalCover } from '../geometry/land/natural-cover.js';
@@ -311,14 +312,38 @@ test('a lake out in the country lies over the yard round it, and its shore keeps
   });
 });
 
+test('what lines cut out of paving is laid in few pieces of the same area, and its corners once', () => {
+  const lines = [-4, -2, 0, 2, 4].map(z => ({ line: [[-9, z], [0, z + 0.7], [9, z]], width: 0.2, surface: 'marking', colour: 0xffffff })), // prettier-ignore
+    ground = layGround({
+      heightAt: () => 0,
+      rect: { x0: -10, z0: -10, x1: 10, z1: 10 },
+      areas: [{ points: [[-10, -10], [-10, 10], [10, 10], [10, -10]], surface: 'asphalt', colour: 0x555555 }, ...lines], // prettier-ignore
+    }),
+    parts = Array.from(ground.tiles(), ({ faces }) => faces.parts()),
+    drawn = parts.map(part => sharedCorners(part));
+  let area = 0;
+  for (const { index, position } of drawn)
+    for (let k = 0; k < index.length; k += 3) {
+      const [a, b, c] = [0, 1, 2].map(i => index[k + i] * 3);
+      area +=
+        ((position[b + 2] - position[a + 2]) * (position[c] - position[a]) -
+          (position[b] - position[a]) * (position[c + 2] - position[a + 2])) /
+        2;
+    }
+  assert.ok(Math.abs(area - 400) < 1e-3, `${area} m2`);
+  assert.ok(drawn.reduce((sum, { faces }) => sum + faces, 0) < 700);
+  assert.ok(drawn.reduce((sum, { position }) => sum + position.length / 3, 0) < parts.reduce((sum, { faces }) => sum + faces * 4, 0) * 0.7);
+});
+
 // Whether ground is drawn at a place, by some of its faces.
 function isLaidAt(meshes, x, z) {
   const side = ([ax, az], [bx, bz]) => (bx - ax) * (z - az) - (bz - az) * (x - ax);
   return meshes.some(({ geometry }) => {
-    const { position } = geometry?.attributes ?? {};
-    for (let k = 0; k < (position?.array.length ?? 0); k += 12) {
-      const corners = [0, 3, 9, 6].map(c => [position.array[k + c], position.array[k + c + 2]]),
-        sides = corners.map((corner, c) => side(corner, corners[(c + 1) % 4]));
+    const { position } = geometry?.attributes ?? {},
+      index = geometry?.index?.array ?? [];
+    for (let k = 0; k < index.length; k += 3) {
+      const corners = [0, 1, 2].map(c => [position.array[index[k + c] * 3], position.array[index[k + c] * 3 + 2]]),
+        sides = corners.map((corner, c) => side(corner, corners[(c + 1) % 3]));
       if ((sides.every(v => v >= 0) || sides.every(v => v <= 0)) && sides.some(v => v)) return true;
     }
     return false;
@@ -346,20 +371,28 @@ test('far roads lie plainly till somebody comes near, the nearest are laid first
   for (let x = -1010; x < 1010; x += 37)
     for (const z of [-300, 9 + x * 0.015, 25 + x * 0.015, 700]) assert.ok(isLaidAt(land.mesh.children, x, z), `bare at ${x}, ${z}`);
   assert.deepEqual(asked, [], 'nobody is near');
-  const laidIn = land.mesh.children.length;
+  const shown = () => land.mesh.children.filter(({ visible }) => visible),
+    laidIn = shown().length;
   for (let i = 0; i < 12; i++) {
     land.update(i, null, { x: 60, y: 10, z: 0 }, 0.02);
     await rest();
   }
   assert.ok(asked.length && asked.length < tiles.length - first, 'only those near');
   assert.ok(asked.every((tile, i) => !i || Math.abs(wayTo(tile)) >= Math.abs(wayTo(asked[i - 1])) - 128 * 2));
-  assert.equal(land.mesh.children.length, laidIn, 'each took the place of a plain one');
+  assert.equal(shown().length, laidIn, 'each took the place of a plain one');
   const sent = asked.length,
     laying = land.laidBefore({ x: 900, z: 40 });
   assert.ok(laying);
   await laying;
   assert.equal(land.laidBefore({ x: 900, z: 40 }), null, 'all lies there now');
   assert.ok(asked.length > sent);
+  land.update(1, null, { x: 60, y: 10, z: 0 }, 0.02);
+  assert.equal(land.laidBefore({ x: 900, z: 40 }), null, 'they wait for whoever is about to be set down there');
+  const all = land.mesh.children.length;
+  land.update(1, null, { x: 900, y: 10, z: 40 }, 0.02);
+  assert.ok(land.mesh.children.length < all, 'what is left far behind is let go of');
+  assert.equal(shown().length, laidIn, 'and lies plainly again');
+  for (let x = -1010; x < 1010; x += 37) assert.ok(isLaidAt(shown(), x, 9 + x * 0.015), `bare at ${x}`);
   land.follow({ reach: Infinity });
   for (let i = 0; i < 40; i++) {
     land.update(i, null, { x: 60, y: 10, z: 0 }, 0.02);
