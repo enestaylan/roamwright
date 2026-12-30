@@ -207,9 +207,10 @@ function packWindows(windows, bounds) {
       uy = 0;
       uz = wnx / hLen;
     } else {
-      ux = 1;
+      // A roof light can run along either axis or across a room on a slant.
+      ux = win.turn ? Math.cos(win.turn) : 1;
       uy = 0;
-      uz = 0;
+      uz = win.turn ? -Math.sin(win.turn) : 0;
     }
     const vx = wny * uz - wnz * uy;
     const vy = wnz * ux - wnx * uz;
@@ -284,7 +285,7 @@ function packBoxes(occluders) {
  * @param {object} [options]
  * @param {{ x0: number, x1: number, y0: number, y1: number, z0: number, z1: number } | null} [options.bounds] Room interior AABB in world units.
  * @param {Array<{ x: number, y: number, z: number, hx: number, hy: number, hz: number, ry?: number }>} [options.occluders] Oriented box occluders centred at `(x, y, z)`.
- * @param {Array<{ x: number, y: number, z: number, w: number, h: number, nx: number, ny?: number, nz: number, weight?: number }>} [options.windows] Window/doorway openings with inward unit normal `(nx, ny, nz)`.
+ * @param {Array<{ x: number, y: number, z: number, w: number, h: number, nx: number, ny?: number, nz: number, weight?: number, turn?: number }>} [options.windows] Window/doorway openings with inward unit normal `(nx, ny, nz)`. On a horizontal light `turn` rotates its width from +x towards -z in radians.
  * @param {Array<{ x: number, y: number, z: number, r?: number, g?: number, b?: number, power?: number, range?: number, down?: number }>} [options.lamps] Point/hearth light emitters; `down` 1 is a lamp in a
  *   ceiling, which lights what is under it and leaves the ceiling and the top of the walls to what the room throws back, 0 (unless given) one that shines all round.
  * @param {number} [options.aoRadius] Maximum corner occlusion ray reach in world units.
