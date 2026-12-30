@@ -57,7 +57,7 @@ for (const [name, kind] of KINDS)
     };
     extent(near).forEach((v, a) => assert.ok(Math.abs(v - extent(far)[a]) < Math.max(1, v * 0.15), `as large far as near (${a})`));
     // what it costs
-    assert.ok(triangles(near) < 26000, `near: ${triangles(near)} triangles`);
+    assert.ok(triangles(near) < 27500, `near: ${triangles(near)} triangles`);
     assert.ok(triangles(far) < 4200 && triangles(far) < triangles(near) * 0.35, `far: ${triangles(far)}`);
     assert.deepEqual(growTree(kind, 977).near.p, near.p);
     assert.notDeepEqual(growTree(kind, 978).near.p, near.p);

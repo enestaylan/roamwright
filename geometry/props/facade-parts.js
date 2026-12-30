@@ -19,9 +19,10 @@
 import { Matrix4 } from 'three';
 import { definePart } from '../builder/assemble.js';
 import { C } from '../builder/primitives.js';
+import { sidesFor } from '../meshes/round-sides.js';
 import { BEHIND, standAt, within } from './craft.js';
 import { metalBench } from './sheet-metal.js';
-import { sidesFor, turnedAt } from './turned.js';
+import { turnedAt } from './turned.js';
 
 const ZINC = 0x8d9395,
   SHADOW = 0x24272a, // between two slats

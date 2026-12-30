@@ -176,6 +176,19 @@ const cuts = straightCuts([[[0, 0.4], [1.1, 0.4], [1.1, 1.2], [0, 1.2]]], { alon
 
 **Gives back:** The cuts, in the order they are to be made.
 
+## Edge marks packed into the normals of a builder’s mesh
+
+`wornParts` of `geometry/meshes/worn-parts.js` ([Matter and motion](matter.md)). Tells a builder's shapes where their edges are, for the light to wear them round (`rendering/materials/worn-edges.js`): a corner says it by the length of its normal, which every light brings back to one. No byte is added, and a material that knows nothing of it draws the shape as before.
+
+```js
+import { geometryOf } from 'roamwright/geometry/meshes/geometry-view.js';
+import { wornParts } from 'roamwright/geometry/meshes/worn-parts.js';
+
+const geometry = geometryOf(wornParts(kit.wood.parts(true, true)));
+```
+
+**Gives back:** New arrays with an index.
+
 ## Glowing lines round a house or a thing
 
 `createOutlineRecorder` of `geometry/meshes/outline-segments.js` ([Matter and motion](matter.md)). Collects the edges of buildings and props that may be drawn as glowing lines round them.
@@ -271,6 +284,33 @@ import { markStill } from 'roamwright/geometry/meshes/still-mark.js';
 const house = new THREE.Mesh(geometry, material);
 markStill(house); // the shadows keep it until something is built or taken away
 ```
+
+## The exposed edges of adjoining four-cornered faces
+
+`wornSides` of `geometry/meshes/worn-sides.js` ([Matter and motion](matter.md)). Finds which sides of four-cornered faces are outward edges of the thing they build: the corner of a wall, the nose of a step, a kerb, the arris of a beam. The light can then wear them round (`rendering/materials/worn-edges.js`) without a single vertex more.
+
+```js
+import { CityFaces } from 'roamwright/geometry/builder/city-surface.js';
+import { wornSides } from 'roamwright/geometry/meshes/worn-sides.js';
+
+const faces = new CityFaces();
+faces.slab([0, 2], [0, 0.4], [0, 0.5]);
+wornSides(faces.position, faces.faces); // of each corner: LEVEL_SIDE and UPRIGHT_SIDE, added together
+```
+
+**Gives back:** One number for each corner.
+
+## The number of sides for a round object at a given radius and detail
+
+`sidesFor` of `geometry/meshes/round-sides.js` ([Matter and motion](matter.md)). How many flat faces stand for a round one: a wine cask, a lamp post, a bough of a tree. All that is made round asks here, so that nothing near the eye shows corners and nothing far off costs more than is seen of it.
+
+```js
+import { sidesFor } from 'roamwright/geometry/meshes/round-sides.js';
+
+const sides = sidesFor(0.25, 0);
+```
+
+**Gives back:** An even number, but far off.
 
 ## The outline of a window, a hatch or a badge to cut into a panel
 

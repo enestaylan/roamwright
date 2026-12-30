@@ -18,7 +18,8 @@ import { TAU, lerp } from '../../math/numbers/scalar.js';
 import { definePart } from '../builder/assemble.js';
 import { C } from '../builder/primitives.js';
 import { standAt, within } from './craft.js';
-import { bentRod, sidesFor, turned } from './turned.js';
+import { bentRod, turned } from './turned.js';
+import { sidesFor } from '../meshes/round-sides.js';
 
 /** The ring, its eye upright at the frame's origin. Joint: `ring`, the middle of the ring's far side, where a chain is made fast. */
 export const ringBolt = definePart(

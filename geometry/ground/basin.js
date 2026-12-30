@@ -47,11 +47,12 @@ export const roundOutline = (x, z, rx, rz = rx, parts = Math.max(64, Math.min(12
  * @param {number} [o.full=0.8] How high the water stands in it, of its depth; 0 for a dry one.
  * @param {{ width?: number, surface?: string, colour?: number, wear?: number, seed?: number, nose?: number }} [o.rim] Its stone, surface pattern and radius of the rounded lip in metres.
  * @param {{ surface?: string, colour?: number, wear?: number, seed?: number }} [o.floor]
+ * @param {{ color?: number, clear?: number }} [o.water] Its water's own colour and clearness, where it is not as all the others of the world (`BASIN_WATER`): a pond green with weed, a blue pool.
  * @param {{ x: number, z: number, high?: number, thick?: number, toX?: number, toZ?: number, drops?: number }[]} [o.jets=[]] Jets that rise `high` metres over the water; one with `toX` and `toZ`
  *   leaps to there in an arc; one of so many `drops` is white water that breaks as it rises.
- * @returns {{ area: object, water: { points: number[][], y: number, depth: number } | null, jets: object[] }}
+ * @returns {{ area: object, water: { points: number[][], y: number, depth: number, color?: number, clear?: number } | null, jets: object[] }}
  */
-export function basinArea({ points, y, rise = 0.35, depth = 0.4, full = 0.8, rim = {}, floor = {}, jets = [] }) {
+export function basinArea({ points, y, rise = 0.35, depth = 0.4, full = 0.8, rim = {}, floor = {}, water = {}, jets = [] }) {
   const outline = cleanOutline(points),
     { width, surface, colour, wear, seed, nose } = { ...BASIN_RIM, ...rim },
     bed = y + rise - depth,
@@ -62,7 +63,7 @@ export function basinArea({ points, y, rise = 0.35, depth = 0.4, full = 0.8, rim
       edge: { width, rise: y + rise - Math.max(y, bed), surface, colour, wear, ...(seed !== undefined && { seed }), ...(nose && { nose }) },
     },
     // it goes in under the rim, so that no line of the floor shows beside it
-    water: full > 0 ? { points: outline, y: level, depth: level - bed, centre: polygonCentre(outline) } : null,
+    water: full > 0 ? { points: outline, y: level, depth: level - bed, centre: polygonCentre(outline), ...water } : null,
     jets: full > 0 ? jets.map(jet => ({ high: 1.5, thick: 0.05, ...jet, y: level })) : [],
   };
 }

@@ -28,10 +28,10 @@ import { fitRoom, isFitted } from '../../geometry/premises/room-fittings.js';
 import { buildCell } from '../../geometry/premises/room-faces.js';
 import { createPrismField } from '../solids/prism-field.js';
 import { beforeClass } from './before-class.js';
+import { placesOf, seatedAt, seatParties } from './chair-parties.js';
 import { createFootRoutes, footNet, islandsOf, joinWays } from './foot-net.js';
 import { shareAt } from './place-hours.js';
 import { PLACE_PEOPLE } from './place-people.js';
-import { MOST_SEATS_APART, SEAT_HEIGHT } from './seat-measures.js';
 
 /** What people do in a room, by a word of `does`: what their hands are at, each with how often, and how many minutes one stays. A world adds its own words. */
 export const INDOORS = Object.freeze({
@@ -61,16 +61,13 @@ export const INDOORS = Object.freeze({
 // Who stands before a class talks to it, goes a step, and writes something up now and then.
 const TEACHES = { at: { teach: 1 }, minutes: [0.3, 1.1], looksAbout: 0 };
 
-const SEAT_BACK = 0.1, // metres behind the middle of a seat that somebody is put, for the hips to be on it (walking/body-poses.js)
-  WALL = 0.5, // metres from a wall along which one walks
+const WALL = 0.5, // metres from a wall along which one walks
   SMALL = 1.1, // half the size up to which a thing is gone round, metres
   ROOM = 0.32, // and how far from it,
   LOW = 0.25, // how low what one steps over is, and
   HIGH = 1.9, // how high what one walks under
   LANE = 0.35, // metres from the middle of a door or a stair to where one comes in, and to the other side, where one goes out, if there is no second one
   STAIRWELL = 40, // square metres under which a room with a stair is nothing but its stairs
-  TABLE = 0.75, // metres ahead of a seat to the middle of its table,
-  SAME_SPOT = 0.62, // and how near one another the spots two look at are, at one table
   DOORWAY = 0.7, // metres inside a door at which one has come in
   AISLE = 1.5, // metres broad a line told for a shop is, for two with trolleys
   ON_IT = 0.05, // metres from a line within which a door lies on it
@@ -78,36 +75,6 @@ const SEAT_BACK = 0.1, // metres behind the middle of a seat that somebody is pu
   CLEAR = 0.12, // metres from a thing within which nobody stands
   PASSAGES = new Set(['corridor', 'studyCorridor']), // of the uses of a room, those one goes through
   KEPT_OUT = new Set(['toilet', 'squatToilet', 'urinal', 'cubicles', 'pressBench', 'pullTower', 'bulbHoop', 'candleHoop']);
-
-// Whether two sit together: across a table or round its corner, for both look at the same spot of it; or side by side in a row. Never back to back.
-function areTogether(one, other, seated) {
-  const ahead = ({ x, z, yaw }) => [x + Math.sin(yaw) * TABLE, z + Math.cos(yaw) * TABLE],
-    [[ax, az], [bx, bz]] = [ahead(one), ahead(other)],
-    apart = Math.hypot(one.x - other.x, one.z - other.z);
-  // A shared point ahead means a table for diners, but a shelf between two shoppers.
-  const acrossTable = seated && Math.hypot(ax - bx, az - bz) < SAME_SPOT;
-  return acrossTable || (apart < MOST_SEATS_APART && Math.cos(one.yaw - other.yaw) > 0.3);
-}
-
-// Who sits with whom: ones, twos and threes.
-function parties(seats, random, seated, isAlone) {
-  if (isAlone) return seats.map(seat => [seat]);
-  const left = [...seats],
-    found = [];
-  while (left.length) {
-    const party = [left.shift()],
-      wanted = 1 + Math.floor(random() * 3);
-    while (party.length < wanted) {
-      const beside = left.filter(seat => party.some(other => areTogether(seat, other, seated)));
-      if (!beside.length) break;
-      const next = beside[Math.floor(random() * beside.length)];
-      left.splice(left.indexOf(next), 1);
-      party.push(next);
-    }
-    found.push(party);
-  }
-  return found;
-}
 
 // What those have in their hands who shop where one pays at tills.
 const SHOPPERS = Object.freeze({ push: 0.36, basket: 0.34, phone: 0.05 }),
@@ -318,9 +285,7 @@ function partsOf(ways, { doors, stays, seated, passes, queues, posts }) {
  * @throws {Error} Where a row names a room that is not there.
  */
 export function readIndoors(building, rows, { seed = 0, doings = INDOORS, kinds } = {}) {
-  const [bx, bz] = building.at,
-    [cos, sin] = [Math.cos(building.turn), Math.sin(building.turn)],
-    put = (x, z) => [bx + x * cos + z * sin, bz - x * sin + z * cos],
+  const put = placesOf(building),
     random = mulberry32(seed + 5077),
     floors = new Map(),
     isApart = ({ does, isApart: told }) => Boolean(told ?? doings[does]?.isApart);
@@ -448,21 +413,8 @@ export function readIndoors(building, rows, { seed = 0, doings = INDOORS, kinds 
             });
         }
         seated.push({ many: wanted, hours: row.hours, at: put(...(frame?.line[0] ?? middleOf(within[0]))) });
-        for (const party of parties(seats, random, rest === 'sit', row.isAlone ?? own.isAlone)) {
-          const spots = party.map(seat => {
-            if (seat.isStation) {
-              const [x, z] = put(seat.x, seat.z);
-              return { x, z, y: building.y + seat.y, yaw: seat.yaw + building.turn };
-            }
-            const { support } = seat,
-              perch = (support?.drop ?? seat.y - y) - SEAT_HEIGHT,
-              [x, z] = put(seat.x - Math.sin(seat.yaw) * SEAT_BACK, seat.z - Math.cos(seat.yaw) * SEAT_BACK);
-            return {
-              x, z, y: building.y + seat.y - SEAT_HEIGHT, yaw: seat.yaw + building.turn,
-              ...(support && { footAhead: SEAT_BACK + support.ahead, perch }),
-              ...(seat.desk && { perch, table: seat.desk + SEAT_HEIGHT - (seat.y - y), aside: 0.45 }),
-            };
-          }); // prettier-ignore
+        for (const party of seatParties(seats, random, rest === 'sit', row.isAlone ?? own.isAlone)) {
+          const spots = seatedAt(party, put, building, y);
           stays.push({
             ...{ spots, rest, at: own.at, minutes, hours: row.hours, busy, roofed: true },
             ...(own.dressedFor && { dressedFor: own.dressedFor }),
@@ -495,7 +447,7 @@ export function readIndoors(building, rows, { seed = 0, doings = INDOORS, kinds 
         wanted = Math.min(spots.length, row.many ?? Math.round(spots.length * (row.share ?? 0.25)));
       if (wanted) seated.push({ many: wanted, hours: row.hours, at: put(spots[0].x, spots[0].z) });
       const busy = busyOf(wanted / Math.max(1, spots.length), row.minutes ?? own.minutes);
-      for (const party of parties(spots, random, false)) {
+      for (const party of seatParties(spots, random, false)) {
         stays.push({
           spots: party.map(({ x: px, z: pz, y: py, yaw, reach }) => {
             const [x, z] = put(px, pz);

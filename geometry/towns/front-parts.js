@@ -27,6 +27,7 @@ import { inFrame } from '../builder/assemble.js';
 import { placedPart } from '../builder/placed-part.js';
 import { TRS, stick } from '../builder/primitives.js';
 import { createDoorProps } from '../props/prop-door.js';
+import { workedStone } from '../props/worked-stone.js';
 import { paint } from '../builder/stuff.js';
 import { archLine } from './arch-line.js';
 import { facePut } from './house-kit-frame.js';
@@ -173,6 +174,7 @@ export const leafDoor = placedPart(
     const { wide, high, leaves, out, jamb, jambDeep, lintel, past, stuff } = own,
       stone = stoneOf(into, own.stone),
       chance = mulberry32(own.seed),
+      wears = mulberry32(own.seed + 1),
       { strappedDoor } = leafOf(into.shapes),
       leaf = wide / leaves,
       middle = wide / 2 + jamb / 2;
@@ -186,18 +188,23 @@ export const leafDoor = placedPart(
       for (let i = 0; jamb && i < own.blocks; i++)
         for (const side of [-1, 1]) {
           const long = jamb * ((i + (side > 0 ? 1 : 0)) % 2 ? 1.7 : 1) * lerp(0.9, 1.15, chance());
-          into[stuff].box(
-            side * (wide / 2 + long / 2),
-            i * each,
-            out,
-            long,
-            each - 0.012,
-            jambDeep * lerp(0.9, 1.05, chance()),
+          workedStone(
+            into[stuff],
+            [side * (wide / 2 + long / 2), i * each, out],
+            [long, each - 0.012, jambDeep * lerp(0.9, 1.05, chance())],
+            { chance: wears },
             shaded(stone, 0.16, chance),
           );
         }
-      if (own.step) into[stuff].box(0, -0.4, out + own.step / 2, wide + jamb, 0.44, own.step, shaded(stone, 0.12, chance));
-      if (lintel) into[stuff].box(0, high + 0.04, out, wide + 2 * (jamb + past), lintel, own.lintelDeep ?? jambDeep, stone);
+      if (own.step) workedStone(into[stuff], [0, -0.4, out + own.step / 2], [wide + jamb, 0.44, own.step], { ease: 0.025, uneven: 0.02, chance: wears }, shaded(stone, 0.12, chance)); // prettier-ignore
+      if (lintel)
+        workedStone(
+          into[stuff],
+          [0, high + 0.04, out],
+          [wide + 2 * (jamb + past), lintel, own.lintelDeep ?? jambDeep],
+          { chance: wears },
+          stone,
+        );
     });
     return {
       head: uprightJoint(own, [0, high + lintel, out], { wide: wide + 2 * jamb }),

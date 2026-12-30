@@ -17,9 +17,10 @@
  */
 import { definePart } from '../builder/assemble.js';
 import { C } from '../builder/primitives.js';
+import { sidesFor } from '../meshes/round-sides.js';
 import { standAt, standing, UNDER, within } from './craft.js';
 import { metalBench, RUBBER, STEEL } from './sheet-metal.js';
-import { sidesFor, turnedAt } from './turned.js';
+import { turnedAt } from './turned.js';
 
 const BRASS = 0xb29356,
   ENAMEL = 0xe5e6df,

@@ -60,7 +60,7 @@ test('every age and height has its kind of tower, and every kind can be built ne
 
 test('a house beyond the walk is a few dozen faces', () => {
   for (const style of Object.values(TOWER_STYLES)) {
-    const [walls, glass] = [new CityFaces(), new CityFaces()];
+    const [walls, glass] = [new CityFaces(), new CityFaces({ panes: true })];
     buildPlainHouse(spec({ style }), { walls, glass });
     const count = facesOf(walls.parts(), glass.parts());
     assert.ok(count > 4 && count < 220, `${count} faces`);

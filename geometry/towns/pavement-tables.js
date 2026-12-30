@@ -99,7 +99,7 @@ function buildChair(faces, { chair, colour, isPlain }) {
   }
   faces.use(SURFACE.wood, paint(faces, colour), 0.5);
   if (!isSlats) {
-    faces.drum([0, SEAT - 0.02, 0], 0.035, [0.2, 0.2], isPlain ? 6 : 10);
+    faces.drum([0, SEAT - 0.02, 0], 0.035, [0.2, 0.2], { sides: isPlain ? 6 : 10 });
     faces.bar([-half * 0.9, back, -0.27], [half * 0.9, back, -0.27], LEG);
     if (!isPlain) faces.bar([-half * 0.55, SEAT + 0.02, -0.18], [half * 0.55, back - 0.02, -0.265], 0.009);
     if (!isPlain) faces.bar([half * 0.55, SEAT + 0.02, -0.18], [-half * 0.55, back - 0.02, -0.265], 0.009);
@@ -131,11 +131,11 @@ export function buildTableSet(faces, set) {
       for (const out of [-half + 0.05, half - 0.05]) faces.bar([u, 0, out], [u, height, out], LEG);
   else {
     faces.bar([0, 0.03, 0], [0, height, 0], 0.024);
-    faces.drum([0, 0, 0], 0.035, [half * 0.62, half * 0.5], 8);
+    faces.drum([0, 0, 0], 0.035, [half * 0.62, half * 0.5], { sides: 8 });
   }
   faces.use(isStone ? SURFACE.granite : SURFACE.wood, paint(faces, top), 0.3);
   if (form === 'square') faces.slab([-half, half], [height, height + TOP], [-half, half], SIDE.all);
-  else faces.drum([0, height, 0], TOP, [half, half], isPlain ? 8 : 18);
+  else faces.drum([0, height, 0], TOP, [half, half], { sides: isPlain ? 8 : 18 });
   if (isPlain) return;
   for (let i = 0; i < seats; i++) {
     if (hash(i, 21) >= laid) continue;
@@ -143,12 +143,12 @@ export function buildTableSet(faces, set) {
       [u, out] = [Math.sin(angle) * half * 0.55, Math.cos(angle) * half * 0.55],
       foot = height + TOP;
     faces.use(SURFACE.paint, paint(faces, CHINA), 0.05);
-    faces.drum([u, foot, out], 0.012, [0.055, 0.065], 9);
+    faces.drum([u, foot, out], 0.012, [0.055, 0.065], { sides: 9 });
     if (hash(i, 27) < 0.6) {
       // a small glass of tea, waisted
       faces.use(SURFACE.paint, paint(faces, TEA), 0.05);
-      faces.drum([u, foot + 0.012, out], 0.045, [0.024, 0.02], 7, false);
-      faces.drum([u, foot + 0.057, out], 0.035, [0.02, 0.029], 7);
+      faces.drum([u, foot + 0.012, out], 0.045, [0.024, 0.02], { sides: 7, capped: false });
+      faces.drum([u, foot + 0.057, out], 0.035, [0.02, 0.029], { sides: 7 });
     }
   }
 }
