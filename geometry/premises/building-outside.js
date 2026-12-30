@@ -32,6 +32,7 @@ import { buildFront } from './front-faces.js';
 import { buildHallLanternOutside } from './hall-lantern.js';
 import { leanFaces, leanStrip, leansOf } from './leaning-fronts.js';
 import { lay } from './level-faces.js';
+import { higherThan } from './houses-beside.js';
 import { EDGE, buildChimneys, pitchRoof, roofBehind, standsOverRoof } from './pitched-roof.js';
 import { buildLanternOutside } from './roof-lantern.js';
 import { endUnder, seamsOf } from './roof-seams.js';
@@ -64,7 +65,7 @@ function shownBy(told, rooms) {
  *   or in the open side of a gallery and is not of glass. `lids` are the roof lights as they look from above while the room under them, `cell`, is not there.
  */
 export function buildOutside(building) {
-  const { fronts, storeys, walls, rooms, roof, base, grounded } = building,
+  const { fronts, storeys, walls, rooms, roof, base, grounded, beside } = building,
     faces = new CityFaces(),
     painted = new CityFaces({ panes: true }),
     panes = [],
@@ -196,7 +197,9 @@ export function buildOutside(building) {
     if (pitches.length && roof.kind === 'gabled') {
       gabledRoof(faces, cleanOutline(storey.outline), { top, roof: { ...roof, gable: { ...fronts[0].words.wall, ...roof.gable } } });
       faces.place(wallFrame([0, 0], [1, 0], 0).frame, OPEN_SKY);
-    } else for (const piece of pitches) pitchRoof(faces, piece, { top, roof, within: storey.outline, isCovered });
+    } else
+      for (const piece of pitches)
+        pitchRoof(faces, piece, { top, roof, within: storey.outline, isCovered, beside: higherThan(beside, top) });
     if (pitches.length && roof.chimneys && roof.kind === 'pitched') buildChimneys(faces, { top, roof, pieces: pitches });
     // flat felt over the rest, but where a room says its ceiling is open
     use(faces, roof.kind === 'flat' ? roof : { surface: 'felt' });
