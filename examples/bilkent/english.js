@@ -12,6 +12,7 @@ const NAMES = {
   'Fen Fakültesi Havuzu': 'Science Fountain',
   'Şenlik Çim Alanı': 'Mayfest Lawn',
   'Merkez Lojmanlar': 'Staff Quarter',
+  UNICEF: 'UNICEF House',
   'Merkez Lojmanlar Çocuk Parkı': 'Staff Quarter Playground',
   'Tenis Kortları': 'Tennis Courts',
   Sera: 'Glasshouse',

@@ -21,6 +21,7 @@ import * as g from './buildings/g.js';
 import * as l from './buildings/l.js';
 import * as marmara from './buildings/marmara.js';
 import * as mescit from './buildings/mescit.js';
+import * as meteksan from './buildings/meteksan.js';
 import * as nanotam from './buildings/nanotam.js';
 import * as odeon from './buildings/odeon.js';
 import * as rectorate from './buildings/rectorate-ea.js';
@@ -52,6 +53,7 @@ export const BUILDINGS = {
   l,
   marmara,
   mescit,
+  meteksan,
   nanotam,
   odeon,
   'rectorate-ea': rectorate,

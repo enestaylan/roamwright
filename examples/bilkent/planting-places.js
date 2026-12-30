@@ -150,6 +150,13 @@ function firstPlaces(isOpen, seed) {
       for (const [x, z] of spread(points, apart, random))
         if (isOpen(x, z) && lineDistance(rim, x, z) > inside) stand(kinds[Math.floor(pick() * kinds.length)], x, z, sizedBy(pick, size));
   for (const { x, z } of LOT_TREES) stand(LOT_KINDS[Math.floor(pick() * LOT_KINDS.length)], x, z, 0.46 + 0.2 * pick());
+  stand('goldenCypress', 123.56, -432.39, 0.41);
+  stand('goldenCypress', 117.33, -426.91, 0.57);
+  // Broad crowns behind the kerb and down the bank opposite the market (north/23, 26).
+  for (const [x, z] of readMapLine(
+    '206.9,-411.6 211.5,-411.1 215.1,-407.9 223.4,-404 222,-398 225.5,-393.6 224,-389 221,-385 224.4,-379.7 221,-373.4 222.5,-366.5',
+  ))
+    if (isOpen(x, z)) stand(pick() < 0.7 ? 'ash' : 'maple', x, z, 0.77 + pick() * 0.36);
   for (const [name, [line, size]] of Object.entries(BY_ODEON))
     for (const [x, z] of readMapLine(line)) stand(name, x, z, size * (0.9 + 0.2 * pick()));
   return first;
