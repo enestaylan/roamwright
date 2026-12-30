@@ -12,7 +12,7 @@ import * as inside from '../mosque-inside.js';
 
 const STONE = { surface: 'mottledTravertine', colour: 0xcad3df, wear: 0.15 },
   CONCRETE = { surface: 'concrete', colour: 0xc3d6e9, wear: 0.2 },
-  BRONZE = 0xd3c495,
+  BRONZE = 0xd6c7a8,
   TIMBER = 0xa87442,
   BLACK = 0x34363a,
   REVEAL = { of: 'stone', color: STONE.colour, trim: 0, jamb: 0.035 },
@@ -87,7 +87,7 @@ export default {
     ceiling: { surface: 'paint', colour: 0xe8e2d4 },
     lamps: { every: 4.2, colour: 0xffe0b0, power: 0.55 },
     door: { color: 0x6b4526 },
-    rail: { high: 1, colour: 0xd1dce6, courtColour: 0xb8cfe4, hand: 0xb4b7b6, filled: true },
+    rail: { high: 1, colour: 0xd1dce6, courtColour: 0xc7daea, hand: 0xb4b7b6, filled: true },
     dressing: null,
   },
   storeys: [
@@ -294,7 +294,7 @@ export default {
               braced: true,
               broad: 0.15,
               colour: 0x514f50,
-              glass: 0x3b4e61,
+              glass: 0x41576a,
               glow: 0.08,
               panes: [
                 [0x4c81b1, 0x0f2377, 0x132a80, 0x4c81b1],
@@ -440,7 +440,7 @@ export const around = {
       column: { kind: 'slant', broad: 2.8, deep: foot ? 0.5 : 1.32, slant: Math.sign(x) * Math.atan(0.5) },
       beam: { high: foot ? 0.58 : 0.36, deep: 1.36 },
       ...CONCRETE,
-      colour: 0xa2cfff,
+      colour: 0xafe5ff,
     })),
   ),
   aprons: [
