@@ -62,7 +62,8 @@ function buildGables(work, slopes, shut, foot, toFrame) {
       points.forEach((p, i) => {
         const q = points[(i + 1) % points.length];
         if (!onLine(side, p) || !onLine(side, q) || Math.max(p[2], q[2]) < 0.02) return;
-        const [a, b] = [toFrame(p), toFrame(q)];
+        // a centimetre behind the wall under it, whose cap ends in the same plane
+        const [a, b] = [p, q].map(([x, z, high]) => toFrame([x - side.out[0] * 0.01, z - side.out[1] * 0.01, high]));
         wearPart(work, 'wall');
         walls.face([[a[0], foot - 0.6, a[2]], [b[0], foot - 0.6, b[2]], a, b]);
         stands?.(barOver(inWorld(p, eaves), inWorld(q, eaves), COPING));

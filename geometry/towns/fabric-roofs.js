@@ -87,9 +87,9 @@ export const FABRIC_ROOFS = Object.freeze({
       for (const side of [-1, 1])
         faces.bar([-long / 2 + (long * arch) / (arches - 1), -0.3, side * (half + 0.12)], [-long / 2 + (long * arch) / (arches - 1), eaves, side * (half + 0.06)], 0.07); // prettier-ignore
     const out = long / 2;
-    faces.slab([out, out + 0.05], [0, 2.3], [-1.05, 1.05], SIDE.all);
+    faces.slab([out, out + 0.12], [0, 2.3], [-1.05, 1.05], SIDE.all);
     faces.use(SURFACE.paint, C(0x3a464c), 0.2, GLOSS);
-    for (const side of [-1, 1]) faces.slab([out + 0.04, out + 0.07], [0.12, 2.18], side < 0 ? [-0.97, -0.05] : [0.05, 0.97], SIDE.all);
+    for (const side of [-1, 1]) faces.slab([out + 0.1, out + 0.19], [0.12, 2.18], side < 0 ? [-0.97, -0.05] : [0.05, 0.97], SIDE.all);
   },
   /** A sloping roof of panels over cars that stand under it side by side: `long` metres along the row, `deep` across, a post every `apart` metres; its `upper` edge looks out of its frame. */
   sunRoof(faces, item) {
@@ -112,10 +112,9 @@ export const FABRIC_ROOFS = Object.freeze({
       const out = -deep / 2 + deep * share;
       faces.bar([-half, heightAt(out) - 0.06, out], [half, heightAt(out) - 0.06, out], 0.035);
     }
-    // from below they are pale, from above dark, with a line of light between two of them
+    // from below they are pale; from above dark, and between two of them one sees through: a plate under them would lie too near for the eye far off
     faces.use(SURFACE.metal, C(0x8d9294), 0.3);
     faces.face([[-half, heightAt(ends[0]) - 0.015, ends[0]], [half, heightAt(ends[0]) - 0.015, ends[0]], [-half, heightAt(ends[1]) - 0.015, ends[1]], [half, heightAt(ends[1]) - 0.015, ends[1]]]); // prettier-ignore
-    faces.face([[-half, heightAt(ends[1]), ends[1]], [half, heightAt(ends[1]), ends[1]], [-half, heightAt(ends[0]), ends[0]], [half, heightAt(ends[0]), ends[0]]]); // prettier-ignore
     faces.use(SURFACE.paint, C(colour), 0.15, GLOSS);
     for (let i = 0; i < panels; i++)
       for (let row = 0; row < rows; row++) {

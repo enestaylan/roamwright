@@ -10,7 +10,7 @@ const WHITE = [0xefebe0, 0xe9e5d9],
   // a strip of another colour that stands on the ground and ends in a gable over the eaves
   field = (colours, more) => ({
     windows: [1],
-    depth: 0.4,
+    depth: 0.43, // three centimetres past the gutter
     at: 'every',
     apart: 2,
     foot: 'ground',
@@ -142,7 +142,7 @@ export const KINDS = {
         walls: [['render', [0xe9e5da, 0xe4dfd0]]],
         hipped: { eaves: 0.35, slope: 0.36, more: 0.03, most: 3.2, gabled: 14, stacks: 8 },
       },
-      bays: { windows: [1], depth: 0.3, at: 'every', apart: 2, foot: 'ground', walls: [['render', [0x9db0bd, 0xe0b18f]]] },
+      bays: { windows: [1], depth: 0.33, at: 'every', apart: 2, foot: 'ground', walls: [['render', [0x9db0bd, 0xe0b18f]]] },
     },
   },
   // two storeys in a row behind red garden gates, brown shutters: ochre along Bülbül, yellow and white along Kuğu, green and white along Turna

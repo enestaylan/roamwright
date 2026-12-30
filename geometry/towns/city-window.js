@@ -12,7 +12,7 @@
  */
 
 import { SIDE, SURFACE, skyShare } from '../builder/city-surface.js';
-import { archRise, crownWindow, roundFrame, roundHead } from './city-window-head.js';
+import { BORDER, archRise, crownWindow, roundFrame, roundHead } from './city-window-head.js';
 
 /** Levels of detail: `near` has every bar, `middle` depth without bars, `far` panes laid on a plain wall. */
 export const LEVEL = Object.freeze({ near: 0, middle: 1, far: 2 });
@@ -182,7 +182,7 @@ export function buildWindow(
   crownWindow(walls, opening, over, { near, rise });
 }
 
-const LEAF = { thick: 0.035, border: 0.055, gap: 0.03, slat: 0.075 }; // metres
+const LEAF = { off: BORDER.out + 0.012, thick: 0.035, border: 0.055, gap: 0.03, slat: 0.075 }; // metres; `off` the wall: folded back they lie over the stone round the window
 
 /**
  * The two leaves of a window's shutters, folded back against the wall beside it: each half as broad as the window, or as broad as there is room for.
@@ -197,11 +197,11 @@ export function buildLeaves({ walls, dress, level }, { u0, u1, v0, v1 }, room) {
   const near = level === LEVEL.near;
   walls.use(dress.shutter.surface, dress.shutter.colour, dress.wear * 0.8, dress.seed);
   for (const left of [u0 - LEAF.gap - wide, u1 + LEAF.gap]) {
-    walls.slab([left, left + wide], [v0, v1], [0.01, 0.01 + LEAF.thick], near ? SIDE.noBack : SIDE.front);
+    walls.slab([left, left + wide], [v0, v1], [LEAF.off, LEAF.off + LEAF.thick], near ? SIDE.noBack : SIDE.front);
     if (!near) continue;
     // slats that lean out at their foot, in two fields
     const [from, to, middle] = [left + LEAF.border, left + wide - LEAF.border, (v0 + v1) / 2],
-      [back, front] = [0.012 + LEAF.thick, 0.03 + LEAF.thick],
+      [back, front] = [LEAF.off + 0.002 + LEAF.thick, LEAF.off + 0.02 + LEAF.thick],
       fields = [
         [v0 + LEAF.border, middle - LEAF.border / 2],
         [middle + LEAF.border / 2, v1 - LEAF.border],
