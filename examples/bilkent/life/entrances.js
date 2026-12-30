@@ -75,7 +75,8 @@ for (const plan of plans) {
     const entries = library || terrace ? readingAndCafe : dayDoors;
     entries.push({
       ...door,
-      groups: meals || (i === 0 && door.width > 2.5) ? 3 : 2,
+      // The front veranda has a passage between tables. The back garden has room for both doors' visitors.
+      groups: plan.name === 'Starbucks' && door.nz > 0 ? 4 : meals || (i === 0 && door.width > 2.5) ? 3 : 2,
       hours: library ? LATE : meals || terrace ? MEALS : AT_DOORS,
       wears: IN_COATS[plan.name]?.[i],
     });
