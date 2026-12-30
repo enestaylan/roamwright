@@ -84,7 +84,7 @@ export function oldCouple({ heightAt, ...ground }) {
     ...{ ...ground, heightAt, roundTrips: true, doors: [doors.find(door => door.x === COUPLE.door.x && door.z === COUPLE.door.z)] },
     stays: [onBench({ x, z, yaw, y: heightAt(x, z), at: { chat: 5, listen: 1 }, minutes: [14, 30], looks: ['uncle', 'aunt'] })],
     day: { out: [[9.2, 0], [9.4, 1], [12.4, 1], [12.6, 0], [15.4, 0], [15.6, 1], [19.4, 1], [19.6, 0]] }, // prettier-ignore
-    seed: 61,
+    seed: 63, // they have just sat down when the world opens
   };
 }
 
