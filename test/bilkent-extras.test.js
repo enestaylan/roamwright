@@ -30,6 +30,7 @@ import { buildInSquares } from '../geometry/towns/furnished-ways.js';
 import { buildFitting } from '../geometry/towns/street-fittings.js';
 import { insidePolygon } from '../math/plane/polygon.js';
 import { createFootLayer } from '../motion/towns/foot-net.js';
+import { keptBefore } from '../motion/towns/kept-free.js';
 import { queueSpots } from '../motion/towns/place-settling.js';
 import { STANDING } from '../motion/towns/seat-measures.js';
 import { createPlacePeople, PLACE_PEOPLE } from '../motion/towns/place-people.js';
@@ -321,7 +322,16 @@ test('standing parties leave room across the campus and face the people or count
       if (counter && (counter.kind === 'cart' || post.rest === 'sit')) faces(spot, counter, post.look);
       else if (counter && visitors.has(counter)) faces(spot, middle(visitors.get(counter)), post.look);
     }
-  for (const counter of counters) if (!visitors.has(counter)) problems.push(`no visitors at ${named(counter)}`);
+  // A group in a protected view (the simit buyers before Law, for example) never comes out.
+  const kept = views.map(view => keptBefore(view, { ...view.free, seconds: Infinity })).filter(Boolean),
+    expected = extraStays(EVERYWHERE)
+      .filter(stay => (stay.rest === 'wait' || stay.rest === 'talk') && !stay.spots.some(p => kept.some(view => view.holds(p.x, p.z))))
+      .flatMap(stay => stay.spots);
+  for (const counter of counters) {
+    const count = expected.filter(p => distance(p, counter) < 3).length,
+      found = visitors.get(counter)?.length ?? 0;
+    if (count !== found) problems.push(`${found} visitors at ${named(counter)}, expected ${count}`);
+  }
   t.diagnostic(`Checked ${places.length} positions in ${parts.length} districts with ${posts.length} staff assignments`);
   assert.ok(places.length > 1500);
   assert.deepEqual(problems, []);
