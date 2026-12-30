@@ -17,7 +17,7 @@ const PANES = [0xb8463c, 0xd9822b, 0xd8d040, 0x2e8b57, 0x2f5fb3, 0xc9dcd8];
 export const GABLE = { from: 126, to: 142, z: 116.17 };
 
 /** The coloured panes over its doors. */
-export const TINTS = { colours: PANES, from: 1, shine: 0.16 };
+export const TINTS = { colours: PANES, from: 1, shine: 0.16, outward: 0.17 };
 
 /** How far the sunken court lies under the ground floor, metres. */
 export const DEEP = 3.4;

@@ -12,6 +12,7 @@ import { MALL } from '../geometry/props/mall-kinds.js';
 import { movingStair } from '../geometry/props/moving-stair.js';
 import { buildThing } from '../geometry/props/thing-kinds.js';
 import { furnish } from '../geometry/rooms/furnish.js';
+import { createRoomFlames } from '../geometry/rooms/room-flames.js';
 import { startRoom } from '../geometry/rooms/room-frame.js';
 
 const STUFFS = ['wood', 'metal', 'polished', 'clear', 'tinted', 'stone', 'cloth', 'flame'],
@@ -32,6 +33,39 @@ test('each stands within what it says it takes, in every fineness', () => {
         { high } = takesRoom({});
       assert.ok(min.y > -0.6 && max.y < high + 1.2, `${name} ${detail}: ${min.y} to ${max.y}, ${high}`);
     }
+  }
+});
+
+test('a court lamp keeps its white tips when the room switches it on', () => {
+  const lights = createRoomFlames();
+  for (const lit of [true, false]) {
+    const room = startRoom('court', { x: 0, z: 0 });
+    lights.lamp(room, 'forkedLamp', { lit });
+    assert.equal(room.lamps.length, Number(lit));
+    const { flame, polished } = room.B;
+    if (lit) {
+      const { color } = flame.build().attributes;
+      assert.ok(color.getX(0) > 0.25 && color.getY(0) > 0.25 && color.getZ(0) > 0.25);
+    } else {
+      assert.equal(flame.count, 0);
+      assert.ok(polished.count);
+    }
+  }
+});
+
+test('each trolley castor reaches the floor and a metal fork spans the gap to its frame', () => {
+  for (const detail of [0, 1, 2]) {
+    const into = bench();
+    buildThing(into, 'shoppingTrolley', { detail });
+    const wheels = Array.from({ length: 4 }, () => ({ low: Infinity, fork: false })),
+      { position } = into.polished.build().attributes;
+    for (let i = 0; i < position.count; i++) {
+      const wheel = wheels[Number(position.getX(i) > 0) + 2 * Number(position.getZ(i) > 0.4)],
+        y = position.getY(i);
+      wheel.low = Math.min(wheel.low, y);
+      if (y > 0.11 && y < 0.119) wheel.fork = true;
+    }
+    for (const wheel of wheels) assert.ok(Math.abs(wheel.low) < 0.0001 && wheel.fork);
   }
 });
 
@@ -83,6 +117,23 @@ test('coloured panes lie beside no other of their colour, and shine to the room'
   glazedFront(into, { wide: 9, high: 6, across: 6, up: 5, tints: { colours: [0xff0000, 0x00ff00, 0x0000ff], from: 1 } });
   assert.ok(into.tinted.count && into.flame.count && into.clear.count);
   assert.equal(into.flame.build().index?.count ?? into.flame.count / 3, 24 * 6);
+});
+
+test('the light from a hall faces the street behind the glass and leaves the clear band alone', () => {
+  const into = bench();
+  glazedFront(into, {
+    wide: 4,
+    high: 4,
+    across: 2,
+    up: 2,
+    tints: { colours: [0xff0000, 0x00ff00, 0x0000ff], from: 1, shine: 0, outward: 0.2 },
+  });
+  const glow = into.flame.build();
+  glow.computeBoundingBox();
+  assert.equal(glow.index?.count ?? glow.attributes.position.count, 12);
+  assert.ok(glow.boundingBox.min.y >= 2 && glow.boundingBox.min.z > 0);
+  glow.computeVertexNormals();
+  for (let i = 0; i < glow.attributes.normal.count; i++) assert.ok(glow.attributes.normal.getZ(i) < -0.99);
 });
 
 test('a moving walk has a belt without a step', () => {

@@ -32,11 +32,12 @@ export const forkedLamp = definePart(
     tip: [0.95, 0, 5, 'm'], // how much of it shines
     foot: [0.5, 0.1, 2, 'm'],
     color: [0x4a5056],
-    lit: [0xf4f3ee],
+    lit: [true],
+    diffuser: [0xf4f3ee],
     power: [0.42, 0, 3],
   },
   (into, own) => {
-    const { high, short, lean, thick, tip, foot, color, lit, power, detail } = own,
+    const { high, short, lean, thick, tip, foot, color, lit, diffuser, power, detail } = own,
       sides = [14, 8, 5][detail],
       poles = [
         [1, high],
@@ -46,8 +47,8 @@ export const forkedLamp = definePart(
       metalBench(builder, own, color).casing([-foot / 2, 0, -foot * 0.36], [foot / 2, 0.14, foot * 0.36], { ease: 0.03 });
       for (const { long, at } of poles) bentRod(builder, [at(0.05), at(long - tip)], { thick, sides, across: [0, 0, 1] }, C(color));
     });
-    const shine = C(lit).map(value => value * power);
-    within(into, 'glow', own, builder => {
+    const shine = C(diffuser).map(value => value * (lit ? power : 1));
+    within(into, lit ? 'glow' : 'polished', own, builder => {
       for (const { long, at } of poles)
         bentRod(builder, [at(long - tip), at(long)], { thick: thick * 0.94, sides, across: [0, 0, 1] }, shine);
     });

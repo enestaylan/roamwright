@@ -91,14 +91,17 @@ function tintsOf({ colours, from = 0, to = Infinity }, { seed, across, up }) {
   return ({ row, column }) => (row >= from && row <= to ? colours[laid[row * across + column]] : null);
 }
 
-// Coloured glass with the day behind it shines: a sheet in its colour, seen from +z alone.
-function lightBehind(into, own, { pane, long, inset, tint, shine }) {
-  const [x, y0, y1, z] = [long / 2 - inset, pane.v0 + inset, pane.v1 - inset, PANE],
-    colour = C(tint).map(value => value * shine);
+// The hall sees daylight. The street sees light from the hall through the tint, so keep that face behind the glass.
+function lightBehind(into, own, { pane, long, inset, tint, shine, outward }) {
+  const [half, low, high] = [long / 2 - inset, pane.v0 + inset, pane.v1 - inset];
   within(into, 'glow', own, builder => {
-    const [corners, triangles] = [[], []];
-    addSheet(corners, triangles, [[-x, y0, z], [x, y0, z], [x, y1, z], [-x, y1, z]], [0, 0, 1]); // prettier-ignore
-    writeShared(builder, corners, triangles, colour);
+    const [corners, triangles] = [[], []],
+      side = (x, z, normal, power) => {
+        addSheet(corners, triangles, [[-x, low, z], [x, low, z], [x, high, z], [-x, high, z]], [0, 0, normal], power); // prettier-ignore
+      };
+    if (shine) side(half, PANE, 1, shine);
+    if (outward) side(-half, PANE * 2, -1, outward);
+    writeShared(builder, corners, triangles, C(tint));
   });
 }
 
@@ -123,7 +126,7 @@ export const glazedFront = definePart(
     color: [0x232528],
     board: [null], // of the blind rows; the frame's if not said
     coat: [null], // the colour of glass coated against the sun, which one sees less through; clear if not said
-    tints: [null], // coloured panes, here and there as they come: `{ colours, from, to, shine }`, the rows they are in, from 0 at the foot, and how brightly the day shows in them from behind the front, 0 to 1
+    tints: [null], // coloured panes, here and there as they come: `{ colours, from, to, shine, outward }`, rows from 0 at the foot and brightness on the +z and −z sides
     glass: [0xc4d2d0], // null leaves the panes empty, for whoever draws them otherwise
   },
   (into, own) => {
@@ -193,8 +196,11 @@ export const glazedFront = definePart(
       const tint = tintOf(pane);
       if (tint !== null) {
         fill('tinted', pane, tint, PANE);
-        const { shine = 0.5 } = own.tints;
-        if (shine) lightBehind(into, { ...own, at: frameOf(stretches[pane.column]).at }, { pane, long: stretches[pane.column].long, inset, tint, shine }); // prettier-ignore
+        const { shine = 0.5, outward = 0 } = own.tints;
+        if (shine || outward) {
+          const each = stretches[pane.column];
+          lightBehind(into, { ...own, at: frameOf(each).at }, { pane, long: each.long, inset, tint, shine, outward });
+        }
       } else if (blind.includes(pane.row)) fill(of, pane, board ?? color, deep * 0.4);
       else if (glass !== null) fill(coat === null ? 'clear' : 'tinted', pane, coat ?? glass, PANE);
     }

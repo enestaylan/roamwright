@@ -20,7 +20,7 @@ const WAYS = [
   { width: 3, line: [[128, 138], [142, 145], [160, 145.4], [184, 145.2], [212, 145.4]] }, // prettier-ignore
   { width: 2.6, line: [[128, 138], [115, 136.6], [101, 137.6], [86, 136.4], [74, 137]] }, // prettier-ignore
   { width: 2.6, line: [[119, 149], [96, 149], [74, 149], [63, 149]] }, // prettier-ignore
-  { width: 2.4, line: [[142, 145], [146, 156], [148, 170]] }, // prettier-ignore
+  { width: 2.4, line: [[142, 145], [146, 156], [148, 164.5]] }, // prettier-ignore
 ];
 
 /**
@@ -45,7 +45,7 @@ export function guestsInCourt(groundAt, { onMap, FLOOR, turn } = groundOf) {
       put([134, 116.4], { yaw: turn, busy: 5 }),
       put([152.8, 122], { yaw: turn - Math.PI / 2, busy: 2 }),
       put([112, 162], { busy: 4 }),
-      put([148, 170], { busy: 2 }),
+      put([148, 164.5], { busy: 2 }),
       put([212, 145.4], { busy: 1 }),
       put([63, 149], { busy: 1 }),
     ],

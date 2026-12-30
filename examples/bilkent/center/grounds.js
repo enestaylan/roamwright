@@ -26,29 +26,29 @@ const LINE = { surface: 'paint', colour: 0xd9d8d2, wear: 0.55, edge: false, rise
     { line: [[766, -1472], [758.6, -1458], [748, -1448.6]], width: 7 }, // prettier-ignore
   ];
 
-// Rows of bays: from which x to which, the z of their heads, and which way (1 south) a car's nose points in; `share` how many are ever taken, more before the doors.
+// Rows of bays: from which x to which, the z of their heads, and which way (1 south) a car's nose points in.
 const EACH = 2.55,
   DEEP = 5,
   ROWS = [
-    { from: 750, to: 822, z: -1569.8, nose: -1, share: 1, gap: [796, 806] },
-    { from: 752, to: 853, z: -1552.8, nose: 1, share: 1, gap: [813.2, 818.3] }, // two bays for the trolley return
-    { from: 752, to: 850, z: -1551.4, nose: -1, share: 0.85 },
-    { from: 752, to: 845, z: -1534.8, nose: 1, share: 0.6 },
-    { from: 752, to: 845, z: -1533.4, nose: -1, share: 0.45 },
-    { from: 757, to: 838, z: -1516.8, nose: 1, share: 0.25 },
-    { from: 757, to: 836, z: -1515.4, nose: -1, share: 0.15 },
-    { from: 697, to: 741, z: -1557.4, nose: -1, share: 0.5 },
-    { from: 697, to: 741, z: -1540.6, nose: 1, share: 0.35 },
-    { from: 697, to: 741, z: -1539.2, nose: -1, share: 0.25 },
+    { from: 750, to: 822, z: -1569.8, nose: -1, gap: [796, 806] },
+    { from: 752, to: 853, z: -1552.8, nose: 1, gap: [813.2, 818.3] }, // two bays for the trolley return
+    { from: 752, to: 850, z: -1551.4, nose: -1 },
+    { from: 752, to: 845, z: -1534.8, nose: 1 },
+    { from: 752, to: 845, z: -1533.4, nose: -1 },
+    { from: 757, to: 838, z: -1516.8, nose: 1 },
+    { from: 757, to: 836, z: -1515.4, nose: -1 },
+    { from: 697, to: 741, z: -1557.4, nose: -1 },
+    { from: 697, to: 741, z: -1540.6, nose: 1 },
+    { from: 697, to: 741, z: -1539.2, nose: -1 },
   ],
   ISLANDS = [
     ...[[752, 853, -1552.1], [752, 845, -1534.1], [757, 838, -1516.1], [697, 741, -1539.9]].map(([from, to, z]) => ({ from, to, z })), // prettier-ignore
   ];
 
-const rowBays = ({ from, to, z, nose, share, gap = [0, 0] }, row) =>
-  Array.from({ length: Math.floor((to - from) / EACH) }, (_, i) => ({ x: from + (i + 0.5) * EACH, i }))
-    .filter(({ x }) => x < gap[0] || x > gap[1])
-    .map(({ x, i }) => ({ x, z: z - nose * (DEEP / 2), yaw: nose > 0 ? 0 : Math.PI, isKept: (i * 0.618 + row * 0.37) % 1 < share }));
+const rowBays = ({ from, to, z, nose, gap = [0, 0] }) =>
+  Array.from({ length: Math.floor((to - from) / EACH) }, (_, i) => from + (i + 0.5) * EACH)
+    .filter(x => x < gap[0] || x > gap[1])
+    .map(x => ({ x, z: z - nose * (DEEP / 2), yaw: nose > 0 ? 0 : Math.PI, lot: 'center' }));
 const all = ROWS.map(rowBays);
 
 const lineAt = (x, z0, z1) => ({ ...LINE, points: [[x - 0.05, z0], [x - 0.05, z1], [x + 0.05, z1], [x + 0.05, z0]] }); // prettier-ignore
@@ -93,7 +93,7 @@ export const centerGrounds = {
     { points: PLOT, y: FLOOR - 0.12, blend: 13 },
     { points: BAY, y: FLOOR - 0.22, blend: 4 },
   ],
-  bays: all.flat().flatMap(({ isKept, ...bay }) => (isKept ? [bay] : [])),
+  bays: all.flat(),
   trees: [
     ...alongIslands
       .filter(each => !isLamp(each))
