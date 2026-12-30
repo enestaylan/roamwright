@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test, { before, describe } from 'node:test';
 import { closedPlans } from '../examples/bilkent/bodies.js';
-import { BUILDINGS, ON_THEIR_PAGE, plans } from '../examples/bilkent/buildings.js';
+import { BUILDINGS, plans } from '../examples/bilkent/buildings.js';
 import { HOUSES } from '../examples/bilkent/data/houses.js';
 import { EXTRA_POSTS } from '../examples/bilkent/extras/index.js';
 import { campusGround } from '../examples/bilkent/ground.js';
@@ -40,11 +40,12 @@ import { spotsOnGround } from '../motion/towns/spots-on-ground.js';
 import { drawnSurfaces } from './drawn-surfaces.js';
 
 const OFF = 0.03, // metres a seat, a sole or whoever lies may be off what is drawn under them
-  // as far as anybody walks: the campus with the staff's quarter, round the coffee house by the traffic lights, and before Bilkent Center
+  // as far as anybody walks: the campus with the staff's quarter, round the coffee house by the traffic lights, before Bilkent Center, and the mosque's gardens
   WALKED = [
     { x0: -430, z0: -960, x1: 340, z1: 450 },
     { x0: 1000, z0: -1640, x1: 1100, z1: -1530 },
     { x0: 730, z0: -1630, x1: 920, z1: -1540 },
+    { x0: 960, z0: -1880, x1: 1110, z1: -1700 },
   ],
   SEATED = { sit: 0.17, ground: 0.27, cross: 0.27, lie: 0.27, prone: 0.27 }, // how far before their spot the hips are
   RESTING = new Set([...Object.keys(SEATED), 'lean']);
@@ -88,7 +89,6 @@ function restOn(drawn, { stays, ...ground }) {
 
 test('every seat in use indoors bears the hips and feet of whoever sits there', async () => {
   const houses = { ...BUILDINGS };
-  for (const file of ON_THEIR_PAGE) houses[file] ??= await import(`../examples/bilkent/buildings/${file}.js`);
   let count = 0;
   for (const { name, rows, plan } of [
     ...Object.entries(INDOORS_HERE)
@@ -114,7 +114,8 @@ test('every seat in use indoors bears the hips and feet of whoever sits there', 
       assert.deepEqual(found.wrong, [], name);
     }
     for (const { spots, y } of housePosts(HOUSES_READ.filter(house => house.name === name)))
-      for (const [x, z] of spots) assert.ok(Math.abs(drawn.off(x, z, y)) < OFF, `a post of ${name} at ${x.toFixed(1)}, ${z.toFixed(1)}`);
+      for (const [x, z] of spots)
+        assert.ok(Math.abs(drawn.off(x, z, y)) < OFF, `a post of ${name} at ${x.toFixed(1)}, ${z.toFixed(1)}: ${drawn.off(x, z, y)}`);
   }
   assert.ok(count > 600, `${count} seats`);
 });
