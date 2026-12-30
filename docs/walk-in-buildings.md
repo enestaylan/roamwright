@@ -142,6 +142,35 @@ const jobs = houseJobs(houses); // in the worker, beside `worldJobs()`
 const movers = [...createHousePeople(houses, { hour: 12 }), createPosts({ posts: housePosts(houses), heightAt: () => 0 })]; // of the world's people; with `workers`, the pool, they are read there
 ```
 
+### Sitting outside
+
+Give `atChairs` the chair rows of the furniture you put outside. It returns `stays` for `createPlacePeople`, with each party at one table or in one row. The plan turns the seats with the building and adds its elevation to each row's floor. Omit the plan for chairs already in world coordinates.
+
+```js
+import { seatedRound, terrace } from 'roamwright/geometry/rooms/furniture-groups.js';
+import { atChairs, placesOf } from 'roamwright/motion/towns/chair-parties.js';
+
+const plan = { at: [40, 5], y: 3, turn: Math.PI / 2 };
+const patio = terrace([[0, 0], [4, 0]], { y: -2 });
+const put = placesOf(plan); // the same frame for the obstacles the crowd walks round
+const blocks = patio.parasols.places.map(([u, v]) => {
+  const [x, z] = put(u, v);
+  return { x, z, r: 0.5 };
+});
+const chairs = patio.things.filter(row => row.thing === 'shellChair');
+const stools = [{ places: [[1, 6], [1.8, 6]] }];
+const bar = seatedRound('stool', [5, 6], 5, 1);
+const stays = [
+  ...atChairs(chairs, { plan, table: 0.74, stay: { busy: 4 } }),
+  ...atChairs(stools, { plan, height: 0.35 }),
+  ...atChairs([bar], { plan, height: 0.7, table: 1.05 }),
+];
+```
+
+Measure both the seat (`height`, normally 0.45 m) and the tabletop (`table`) from the floor. Leave out `table` for a seat without one.
+
+For fitted rooms, `seatParties(seats, random, seated, isAlone)` groups neighbouring seats or standing stations. Set `seated` for diners who can face each other across a table. Shoppers facing opposite sides of a shelf stay separate. Pass each group to `seatedAt(group, placesOf(plan), plan, floor)` for its world positions.
+
 ## A hall of shops
 
 `shopArcade` (`geometry/premises/shop-arcade.js`) lays a walk with a row of shops to one side or to both out of a list of names. Each shop stands open to the walk behind its own front; the fronts, the panels over them, the open ceiling, its boxes of light and the benches follow from the length.
@@ -534,7 +563,7 @@ const doors = [
   { to: 'corridor', along: 0.2, wide: 0.9, high: 2.1, leaves: 1, kind: 'hinged' },
   { at: [6, 8], wide: 1.8, high: 2.4, leaves: 2, name: 'main' }, // no `to`: it leads out of doors
   { at: [6, 8], kind: 'revolving', radius: 1.2 },
-  { at: [6, 8], glazed: { wide: 6, high: 3.4, across: 6, up: [2.3, 1.1] }, wide: 2, leaves: 2 }, // within a glazed front
+  { at: [6, 8], glazed: { wide: 6, high: 3.4, across: 6, up: [0.8, 1.5, 1.1], blind: [0], board: 0x875934 }, wide: 2, leaves: 2 }, // within a glazed front
 ];
 ```
 
@@ -549,6 +578,9 @@ const doors = [
 | `look`         | the words of `hungLeaf` (`panes`, `peep`, `grille`, `handle`, `color`, `of`). Set `look.coat` for solar control glass on the moving leaf, separately from `glazed.coat` on the fixed panes. For a revolving door use the words of `doorDrum`                                                                                                                                                                                                                                                                                                                                                                                                 | the style's                  |
 | `glazed`       | `{ wide, high, across, up, frame, bar, doors }`: the glass front the door stands in. `high` may go up through several storeys; `across` is how many columns (or how broad each is beside the others), `up` the rows from the foot, as shares; `frame` the colour of its bars, `coat` the colour of glass coated against the sun (clear if not said): it hides the hall by day and shows it by night. **Several doors in one front:** `doors: [0.1, 0.35, 0.65, 0.9]`, where along it each stands, 0 to 1 from its left end as seen from outside; `wide`, `high` and `leaves` are then each one's. Without `doors` there is one in the middle | none                         |
 | `barred: true` | it is there and shut: nobody goes in                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |                              |
+
+For a shopfront with a low solid panel, give its door `glazed: { wide: 5, across: 5, up: [0.8, 1.5, 0.7], blind: [0], board: 0x875934, of: 'wood' }`.
+As on `glazedFront`, `blind` counts rows from zero at the foot, `board` colours their panels and `of` sets the material of the surround. The moving leaves keep their own `look` and the panels stop at the jambs.
 
 For coloured panes, give the door's `glazed` a `tints` object. Give at least three distinct `colours` to keep adjacent panes different. Rows count from zero at the foot. `from` and `to` include both end rows and default to the whole front. `shine` sets the light on the room side from 0 to 1 (default 0.5). Set `outward` to let light from the room show through the coloured panes toward the street, for example `tints: { colours: [0xcb4828, 0xd7a437, 0x29628a], from: 1, outward: 0.2 }`. It defaults to zero. List rows in `unbacked` to see through the coloured glass on both sides. For example, `from: 1, unbacked: [1]` leaves the lowest coloured row transparent and lights the rows above it.
 
@@ -628,6 +660,10 @@ What stands outside a house and belongs to it is `around`, told to `createWalkIn
 | `bridges`    | a covered way from house to house: `{ from, to, y, wide, high, glazed or (wall and windows) or open, name }`. The house it is written at says `y`; each of the two houses has a door of its own there, `kind: 'open'`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
 
 - One word for one thing: what is walked on or passed under is `surface`, `colour`, `wear`, as everywhere in a plan. Things have the words of their kind (`color`).
+  For a glazed bridge, `dado` gives the height of solid panels. To put a barrel skylight over it, give `high` up to the foot of the arch and `vault: { rise: 1.2, every: 1.5, bars: 6, rib: 0.08 }`. Its uprights and ribs line up. The arch rises half the width by default. A flyer meets the curved roof from above and below. With `layBridge` alone, furnish the returned `things` as well as building the walls. `layAround` includes them automatically.
+
+`leadsOn(plan, before, houses, over)` takes the sill height over the ground floor as `over` (default zero). A door below the span still gets a path from `doorsOut`.
+
 - A part that belongs to two houses stands in the `around` of one of them.
 - Creepers and plants are not in it.
 

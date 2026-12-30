@@ -114,7 +114,7 @@ const [faces, panes] = [new CityFaces(), new CityFaces()];
 layBridge({ from: [0, 0], to: [0, 14], y: 4.2, wide: 2.4, high: 2.8, glazed: true }).build(faces, panes);
 ```
 
-**Gives back:** `solids`, `build`.
+**Gives back:** `things`, `solids`, `build`.
 
 ## A floor a few steps up within a room, with a low wall along its edge
 
@@ -765,7 +765,7 @@ const dressing = schoolDressing({
 console.log(style.dressing.length);
 ```
 
-**Gives back:** For a house's `style.dressing`. **Shown by:** [bilkent/dress.js](../../examples/bilkent/dress.js).
+**Gives back:** For a house's `style.dressing`. **Shown by:** [bilkent/dress.js](../../examples/bilkent/dress.js), [bilkent/library.js](../../examples/bilkent/library.js).
 
 ## The doors of a building with rooms, hung in its walls and ready to move
 
@@ -1095,7 +1095,7 @@ dressRoom(building, room, within, { rules: DRESSINGS.today }); // [{ thing: 'lig
 dressRoom(building, room, within, { rules: [{ thing: 'wallTorch', at: 'wall', every: 4, up: 1.6 }] });
 ```
 
-**Gives back:** In the plan's frame, `y` over the room's floor, as `furnish` takes them.
+**Gives back:** In the plan's frame, `y` over the room's floor, as `furnish` takes them. **Shown by:** [bilkent/library.js](../../examples/bilkent/library.js).
 
 **In `DRESSINGS`:** `today`, `old`.
 

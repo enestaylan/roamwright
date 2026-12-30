@@ -512,7 +512,6 @@ buildHouse({ footprint, height: 12, style: 'ribbon', tiers: [{ top: 12 }, { outl
 **Made of:**
 
 - `geometry/towns/city-ground-floor.js`: The lowest storey of a house in a town of today: the shops (`city-shops.js`), front doors with their steps, the glass halls of offices, and the gates of stores.
-- `geometry/towns/city-roof-hipped.js`: The hipped roof of a house of a town of today: tiled slopes that rise from the eaves of every open side of any outline and meet in hips and a ridge, gables against the neighbours, tiles over the hips and a gutter along the eaves.
 - `geometry/towns/city-roof.js`: The roofs of the houses of a town of today: flat ones behind a parapet with all that stands on them, steep slated ones with dormers, and gables between party walls with their chimneys.
 
 ## A large round fountain before a public building, with a bowl that runs over
@@ -846,6 +845,19 @@ const shapes = createUnitShapes(),
 buildPortalGateway(kitNew(), 0, { ...{ color: [0.45, 0.17, 0.08], plaster: [0.68, 0.58, 0.4], tile: [0.04, 0.16, 0.22], timber: [0.07, 0.04, 0.02] }, archRing, box: shapes.box });
 ```
 
+## A tennis or basketball court from the outline a map has of it
+
+`courtOnOutline` of `geometry/towns/court-on-outline.js` ([Parts](part.md)). A playing court where a map draws one: from the outline of its whole floor, how `playCourt` lays it there. Worker-safe.
+
+```js
+import { courtOnOutline } from 'roamwright/geometry/towns/court-on-outline.js';
+import { playCourt } from 'roamwright/geometry/towns/play-court.js';
+
+const court = playCourt({ ...courtOnOutline([[0, 0], [17, 0], [17, 36], [0, 36]], 'tennis'), floor: 0x64639a }); // prettier-ignore
+```
+
+**Gives back:** Options of `playCourt`: the court lies in the middle, along the way in which the floor reaches farthest. **Shown by:** [bilkent/outskirts.js](../../examples/bilkent/outskirts.js).
+
 ## A town wall along any line, with corner towers and gates where the roads come in
 
 `buildPolylineWall` of `geometry/towns/fort-polyline.js` ([Groups and places](place.md)). Polyline landward curtain wall with square pyramid-roofed corner towers, partially dismantled stretches, twin-tower gatehouses with corbelled fighting chambers, raised portcullises and folded timber leaves, plus arched grated culverts where streams pass under the wall. Builds on `wall-runs.js` (`wallRun`) and `fort-parts.js` (`wallGateFrames`). Worker-safe.
@@ -877,7 +889,7 @@ const pool = createPool({ createWorker: () => new Worker(new URL('./worker.js', 
 const makeHouse = orderCityHouses(pool); // the `makeHouse` of `createCityQuarterView`; without workers the page builds them itself
 ```
 
-**Gives back:** The job by its name, for `attachWorker`. **Shown by:** [istanbul-today/worker.js](../../examples/istanbul-today/worker.js), [istanbul-today/world.js](../../examples/istanbul-today/world.js).
+**Gives back:** The job by its name, for `attachWorker`. **Shown by:** [bilkent/estates/stand.js](../../examples/bilkent/estates/stand.js), [bilkent/worker.js](../../examples/bilkent/worker.js).
 
 ## A town's wall or a cloister of domed rooms, seen from far away
 
@@ -1008,6 +1020,21 @@ const into = houses.site(houses.kitNew(), { seed: 3 });
 const masses = blindMass(into, { wide: 30, deep: 38, high: 26, wall: 0x686964, places: [[0, 0, 0], [22, 0, 6, 0.4]] });
 console.log(masses.length, masses[0].solids); // one of each place, and what bars a walker there
 ```
+
+## Adjoining mapped courts at one height inside one fence
+
+`courtGroup` of `geometry/towns/court-group.js` ([Groups and places](place.md)). Playing courts drawn separately on a map, on one level behind a shared fence. Plan once for both the earthwork and the worker that builds the nets.
+
+```js
+import { CityFaces } from 'roamwright/geometry/builder/city-surface.js';
+import { courtGroup, courtGround, buildCourtGroups } from 'roamwright/geometry/towns/court-group.js';
+
+const groups = [courtGroup({ outlines: [[[0, 0], [36, 0], [36, 18], [0, 18]]] })];
+const ground = courtGround(groups, () => 2);
+const { panels, nets, solids } = buildCourtGroups(new CityFaces(), groups, () => 2);
+```
+
+**Gives back:** The courts and their enclosing line, with a common point at which to sample the ground. **Shown by:** [bilkent/estates/club-halls.js](../../examples/bilkent/estates/club-halls.js), [bilkent/estates/courts.js](../../examples/bilkent/estates/courts.js).
 
 ## An aqueduct from a pump house, a walk on arches between two buildings
 
@@ -1744,10 +1771,11 @@ const isFree = clearGround({
   houses: [{ footprint: [[0, 40], [20, 40], [20, 20], [0, 20]] }],
 });
 isFree(0, 8); // false: on the road
+isFree(-2, 30, 1); // a narrow object needs only a metre beside the house
 isFree(-40, 60); // true
 ```
 
-**Gives back:** Whether a place is clear. **Shown by:** [bilkent/around/country.js](../../examples/bilkent/around/country.js), [times-square/towers.js](../../examples/times-square/towers.js).
+**Gives back:** Whether a place is clear. Pass a smaller house clearance for a narrow object, up to the indexed distance apart. **Shown by:** [bilkent/around/country.js](../../examples/bilkent/around/country.js), [bilkent/estates/streets.js](../../examples/bilkent/estates/streets.js).
 
 ## Town walls with a stone core and a face of brick
 
@@ -1806,7 +1834,7 @@ const yards = planBackYards({ plots, lanes }); // each { x, z, wide, deep, turn,
 - `geometry/towns/arch-line.js`: The line of a flat arch: a piece of a circle through both springings and the crown.
 - `geometry/towns/canal-plan.js`: Canal footprints for town lots and excavation for the terrain bake.
 - `geometry/towns/city-attachments.js`: The fire stairs on the fronts of a town of today, built in the frame of its front, more plainly farther off.
-- `geometry/towns/city-bays.js`: The closed bays that stand out of the fronts of houses of today over the street: one window wide or several, over all storeys or some, on brackets or on a moulding, of stone or of boards, with panes to three sides.
+- `geometry/towns/city-bays.js`: The closed bays that stand out of the fronts of houses of today over the street: one window wide or several, over all storeys or some, on brackets or on a moulding, of stone or of boards, with panes to three sides; or shallow fields of another colour that stand on the ground and run up the whole house, with a gable at their top.
 - `geometry/towns/city-crowns.js`: How the towers of a city end where they do not end flat: a pointed roof of copper or slate, one long slope, or a lantern of steps with a mast that is lit by night.
 - `geometry/towns/city-doors.js`: The front doors of a town of today: a leaf with its panels in a frame, a light over it, and the steps up to it with their rails.
 - `geometry/towns/city-facade-windows.js`: A front of windows in a wall of a town of today: which column has balconies, which a bay or a loggia, what stands over the windows of each storey, and the stones, bands and flat piers laid on the wall between them.
@@ -1814,7 +1842,9 @@ const yards = planBackYards({ plots, lanes }); // each { x, z, wide, deep, turn,
 - `geometry/towns/city-far-front.js`: A front as it is seen from afar: all its windows on one face, which the panes' shader divides by storey and bay (`rendering/towns/city-glass.js`).
 - `geometry/towns/city-footing.js`: How a house of a town of today meets ground that is not level: how high the ground lies along a wall, the base of stone under a floor that stands clear of it, the steps up to a door, and the windows that a front gains where its street falls away.
 - `geometry/towns/city-lots.js`: Divides a block of a street plan into the plots houses stand on: rows along every street, shoulder to shoulder, the corner houses turned to both streets, a yard left in the middle where the block is deep enough; or one plot for the whole block.
+- `geometry/towns/city-roof-hipped.js`: The hipped roof of a house of a town of today: tiled slopes that rise from the eaves of every open side of any outline and meet in hips and a ridge, gables against the neighbours, tiles over the hips and a gutter along the eaves.
 - `geometry/towns/city-roof-plant.js`: What stands on the large flat roofs of a city and on the terraces where its towers step back: a house for the machines in the middle, open cooling towers with their fans, runs of ducts, groups of water tanks, the crane that hangs the window cleaners over the edge, solar panels, decks with plants and seats.
 - `geometry/towns/city-styles.js`: The ways houses of today's towns are built, as rows of numbers and names: which uses and ages a row is for, how high it goes, how its front is divided, what it is made of, how it ends at the top and what hangs on it.
 - `geometry/towns/city-walling.js`: The wall of a house of today by itself: pierced for its windows, in the house's own stuffs, and what room lies behind each window.
 - `geometry/towns/drum-openings.js`: Where the door and the windows of a round wall are.
+- `geometry/towns/fabric-roofs.js`: Light roofs of today over large ground: the hall of white fabric stretched over arches in which one plays tennis in winter, and the roof of sun panels over a row of parked cars.

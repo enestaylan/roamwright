@@ -125,6 +125,7 @@ test('the title tells each step on its one bar and goes by itself once the first
   assert.equal(world.title.isOpen(), false);
   assert.equal(world.page.element.hidden, false);
   assert.equal(world.visitor.going(), 'fly');
+  world.dispose();
 });
 
 test('the title tells the keys of the page’s corner, the world’s own among them, unless it has lines of its own', async () => {
@@ -162,6 +163,7 @@ test('a world that goes on raising houses by its frames keeps its title until th
   assert.equal(world.title.isOpen(), false);
   assert.equal(full(), 100, 'the title goes with a full bar');
   assert.ok(world.took.settling >= 0);
+  world.dispose();
 });
 
 test('a title that the page opened on is taken as it stands', async () => {
@@ -176,7 +178,11 @@ test('a title that the page opened on is taken as it stands', async () => {
 });
 
 test('the search on the title opens over it, holds it, and leads there once the visitor is in', async () => {
-  const world = await createWorld({ ...street, places: [{ name: 'The well', x: 12, z: 6 }], title: { waits: true } });
+  const world = await createWorld({
+    ...street,
+    places: [{ name: 'The well', x: 12, z: 6, called: 'Brunnen', aliases: ['Spring'] }],
+    title: { waits: true },
+  });
   run(9);
   const element = world.title.element,
     button = element.querySelector('.tt-search');
@@ -190,7 +196,9 @@ test('the search on the title opens over it, holds it, and leads there once the 
   assert.equal(world.title.isOpen(), true, 'nobody is taken from their search');
   const went = [];
   world.visitor.hover = ({ look }) => void went.push(look[0]);
-  void world.search.go(world.search.entries.find(({ name }) => name === 'The well'));
+  const well = world.search.entries.find(({ name }) => name === 'The well');
+  assert.deepEqual(well.aliases, ['Brunnen', 'Spring']);
+  void world.search.go(well);
   assert.deepEqual(went, [], 'not before the visitor is in');
   assert.equal(await isIn, true);
   await settled();
@@ -242,6 +250,7 @@ test('each part can be left out', async () => {
   for (const part of Object.keys(off)) assert.equal(world[part], null, part);
   run(3);
   assert.equal(drawn, 2);
+  world.dispose();
   for (const part of Object.keys(off).filter(name => name !== 'people' && !['sky', 'warm', 'workers', 'title'].includes(name))) {
     const one = await createWorld({ ...small, [part]: false });
     assert.equal(one[part], null, part);
@@ -446,6 +455,7 @@ test('the author adds what is the world’s own, and is told of each frame', asy
   assert.deepEqual([world.camera.position.x, world.camera.position.y.toFixed(1), world.camera.position.z], [3, '1.8', 4]);
   run(2);
   assert.deepEqual(seen, [0, 'The valley']);
+  world.dispose();
 });
 
 test('a land made in parts does not wait for frames that show nothing', async () => {
@@ -584,6 +594,7 @@ test('a film takes the camera and gives it back', async () => {
   assert.equal(world.page.element.hidden, false);
   assert.ok(world.camera.position.distanceTo(was) < 1e-6);
   await assert.rejects(world.films.play('Evening'), /there is no film "Evening", only: Morning/);
+  world.dispose();
 });
 
 test('a film with a cast needs no camera: its people are raised, act out their steps and go again', async () => {
@@ -670,7 +681,9 @@ test('machines from rows: they work by the hour, one finds them, and nothing gro
   assert.equal(world.worldGroup.children.length, 0);
   await assert.rejects(createWorld({ ...small, machines: [{ kind: 'gate', x: 0 }] }), /machines\[0\] has no number z/);
   await assert.rejects(createWorld({ ...small, machines: [{ kind: 'gate', x: 0, z: 0, works: 3 }] }), /has no works: a function/);
-  assert.equal((await createWorld(small)).machines, null);
+  const plain = await createWorld(small);
+  assert.equal(plain.machines, null);
+  plain.dispose();
 });
 
 test('the options told of each part are those its module takes', () => {

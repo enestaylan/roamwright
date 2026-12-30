@@ -38,7 +38,7 @@ const ways = [{ line: [[0, 0], [80, 0]], width: 7 }],
   [x, z] = roomNear([50, 2], (px, pz) => Math.abs(pz) > 4); // the nearest place off the road
 ```
 
-**Gives back:** As `buildFitting` takes it, looking at the way; null where there is none, or no kerb. **Shown by:** [bilkent/furnished.js](../../examples/bilkent/furnished.js), [bilkent/road-looks.js](../../examples/bilkent/road-looks.js).
+**Gives back:** As `buildFitting` takes it, looking at the way; null where there is none, or no kerb. **Shown by:** [bilkent/estates/streets.js](../../examples/bilkent/estates/streets.js), [bilkent/furnished.js](../../examples/bilkent/furnished.js).
 
 ## A capital's palace, parade ground, caravan yard and column
 
@@ -756,7 +756,7 @@ glow.build(walls, glass);
 
 **Gives back:** `areas` for `layGround`, after those it stands on; `outline` its ground plan; `solids` what holds a walker at its sides and its back, for `addHouses`; `build` adds the sides and the back; `seats({ taken, seed, from, ways, doing })` tells who sits on its steps, for `createOpenWalkers`: the share of its places taken, by parties, from which step up; how often each way to sit is met (`ground`, `cross`) and what they do there (`phone`, `chat`, `eat`, `drink` ..., '' for nothing). **Shown by:** [times-square/ground.js](../../examples/times-square/ground.js).
 
-## A street lamp, a globe lamp, a road sign, a direction board, a bench, a bin, a bollard, a hydrant, a floodlight at a monument, a flagpole, a pillar of posters, a glazed notice board, swings and a slide, a line of washing, a niche for a house's bins, a house number, steps to a raised door or a roof over parked cars, for a street, a yard, a square, a park or a campus
+## A street lamp, a globe lamp, a road sign, a direction board, a bench, a bin, a bollard, a hydrant, a floodlight at a monument, a flagpole, a pillar of posters, a glazed notice board, a niche for a house's bins, a roof over parked cars, swings and a slide or a line of washing, a porter's hut or a wall with an estate's name at its gate, a hall of stretched fabric over a tennis court, a roof of solar panels over a row of parked cars, for a street, a yard, a square, a park or a campus, swings and a slide, a line of washing, a house number, steps to a raised door or a roof over parked cars
 
 `buildFitting` of `geometry/towns/street-fittings.js` ([Groups and places](place.md)). What stands on the pavements of a town of today: lamps, traffic lights, trees in their pits, signs, bins, benches, bollards, hydrants, letter boxes, cabinets, stands for bicycles, and the stops of trams and buses. `says what stands where, {@link buildFitting` makes it of faces. Worker-safe.
 
@@ -781,6 +781,7 @@ buildFitting(faces, { kind: 'lamp', twin: true, up: 10, arm: 3, bow: 0.6, coat: 
 buildFitting(faces, { kind: 'lightMast', heads: 6, up: 18, x: 15, y: 0, z: 0, ax: 1, az: 0, pick: 0.5 });
 buildFitting(faces, { kind: 'islandSign', fork: true, x: 18, y: 0, z: 0, ax: 1, az: 0, pick: 0.5 });
 buildFitting(faces, { kind: 'globe', globes: 4, up: 4, x: 0, y: 0, z: 0, ax: 1, az: 0, pick: 0.3 });
+buildFitting(faces, { kind: 'nameWall', text: 'PARK EVLERİ', badge: 'fir', long: 6, x: 9, y: 0, z: 0, ax: 1, az: 0, pick: 0.2 }); // by an estate's gate
 buildFitting(faces, { kind: 'pillar', posters: 12, colour: 0x8e3b2e, x: 4, y: 0, z: 0, ax: 1, az: 0, pick: 0.7 });
 ```
 
@@ -789,6 +790,7 @@ buildFitting(faces, { kind: 'pillar', posters: 12, colour: 0x8e3b2e, x: 4, y: 0,
 **Made of:**
 
 - `geometry/towns/doorstep-things.js`: The small things that stand before the houses of a lived-in street: plants in pots and old oil tins, bowls put out for the cats, demijohns of water, tied bags, a board with the day's dishes, a rack of cards, a container on wheels, a scooter, cones, a stool with a glass of tea.
+- `geometry/towns/estate-gate.js`: The gate of an estate, a hospital, a campus or a works of today: the porter's hut with glass on all sides, and the wall that bears the name in letters of steel on a board.
 - `geometry/towns/quay-things.js`: What lies about on a quay where boats are worked: stacks of crates, some with fish on ice, heaps of net with their floats, coils of rope, drums and the rings boats are made fast to.
 
 ## A street or a lane of an old town that climbs in long low steps with worn stones at their edges
@@ -1173,6 +1175,20 @@ buildCourtyardInn(town, mulberry32(4), 0, 80, 44); // 44 m a side, about (0, 80)
 ```
 
 **Gives back:** `gateway`, `noteGateway`, `courtyardInnLights`, `buildArcadedRanges`, `buildEntrySteps`, `buildCourtyardInn`.
+
+## Benches with bins, alternating lamps, clipped hedges and a guarded gate along a street
+
+`staggeredFittings` of `geometry/towns/way-rows.js` ([Groups and places](place.md)). Staggered lines of fittings, runs of hedge and gate furniture on measured street lines. Use furnishWays for loosely spaced street furniture that follows a flared kerb.
+
+```js
+import { staggeredFittings, hedgeRows, gateOnWay } from 'roamwright/geometry/towns/way-rows.js';
+const street={line:[[0,0],[120,0]],width:7};
+const seats=staggeredFittings(street,[{every:35,back:1,what:{kind:'bench'},beside:{kind:'bin'}}]);
+const shrubs=hedgeRows([street],{back:2});
+const gate=gateOnWay(street,{at:-15,booms:true});
+```
+
+**Gives back:** One row at a time for buildFitting, facing the road. **Shown by:** [bilkent/estates/things.js](../../examples/bilkent/estates/things.js).
 
 ## Building plots along the streets and lanes of a town
 
