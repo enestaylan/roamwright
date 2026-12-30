@@ -32,7 +32,7 @@ import { mulberry32 } from 'roamwright/math/numbers/random.js';
 const rows = bankReeds({ box: [-40, 40, 10, 24], ground: heightAt, wet: (x, z, y) => (y < 1.2 ? 0.8 : 0), random: mulberry32(4) });
 ```
 
-**Gives back:** Clumps `[x, y, z, size, turn, shade]`, as `marshBeds` takes them.
+**Gives back:** Clumps `[x, y, z, size, turn, shade]`, as `marshBeds` takes them. **Shown by:** [bilkent/estates/pond-deck.js](../../examples/bilkent/estates/pond-deck.js).
 
 ## A clipped hedge along a path, a bush in flower or ivy up a wall
 

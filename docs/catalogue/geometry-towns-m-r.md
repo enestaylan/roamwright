@@ -54,7 +54,7 @@ const faces = new CityFaces(),
 scene.add(cityMesh(faces, kit.outside), createWireMesh(panels, { uniforms }));
 ```
 
-**Gives back:** The mesh, and what one cannot walk through, for `addHouses`; a gate that stands open lets one by. **Shown by:** [bilkent/estates/courts.js](../../examples/bilkent/estates/courts.js), [bilkent/lojmans/school.js](../../examples/bilkent/lojmans/school.js).
+**Gives back:** The mesh, and what one cannot walk through, for `addHouses`; a gate that stands open lets one by. **Shown by:** [bilkent/lojmans/school.js](../../examples/bilkent/lojmans/school.js), [bilkent/lojmans/slope.js](../../examples/bilkent/lojmans/slope.js).
 
 ## A climbing frame, a playground's tower with its net, ladder and slide, or a toy house
 
@@ -328,8 +328,6 @@ buildParasol(faces, { x: 6, y: 0, z: 1, sides: 8, reach: 1.2, colours: [[0.5, 0.
 buildParasol(faces, { x: 9, y: 0, z: 1, sides: 6, reach: 1.5, open: 0 }); // folded up and tied
 ```
 
-**Shown by:** [bilkent/estates/club-halls.js](../../examples/bilkent/estates/club-halls.js).
-
 ## A playground or a children's park in a quarter, a park or a school's yard
 
 `playYardLand` of `geometry/towns/play-yard.js` ([Groups and places](place.md)). A children's park: floors of slabs and of sand, each level at its own height, a path in from the street, low walls of painted plaster, a mesh fence with its gate, and in it whatever a row names: frames to climb on, toy houses, benches, a bin, a board. `says what it asks of the land, {@link buildPlayYard` builds what stands there. Worker-safe.
@@ -566,7 +564,7 @@ const { panels, nets, solids } = buildPlayCourt(faces, court, { y: land.groundAt
 scene.add(createWireMesh(panels), createWireMesh(nets, NET_WEAVE));
 ```
 
-**Gives back:** `points` its outline at the fence, `grade` the level it needs and `areas` its floors and lines, as `createLaidLand` takes them; `own`, what `buildPlayCourt` reads. **Shown by:** [bilkent/estates/courts.js](../../examples/bilkent/estates/courts.js), [bilkent/estates/stand.js](../../examples/bilkent/estates/stand.js).
+**Gives back:** `points` its outline at the fence, `grade` the level it needs and `areas` its floors and lines, as `createLaidLand` takes them; `own`, what `buildPlayCourt` reads. **Shown by:** [bilkent/estates/stand.js](../../examples/bilkent/estates/stand.js), [bilkent/lojmans/courts.js](../../examples/bilkent/lojmans/courts.js).
 
 **In `NET_WEAVE`:** `weave`, `cell`, `wire`, `colour`, `metalness`, `roughness`.
 
@@ -800,6 +798,22 @@ console.log(set.solid); // for the colliders
 
 **Gives back:** The joints of each one's parts, by their names.
 
+## Fabric halls on mapped footprints and solar carports with one or two rows of bays
+
+`hallOnOutline` of `geometry/towns/roof-plans.js` ([Groups and places](place.md)). A fabric hall from its outline, a solar roof from a parking row. The roof and the bays use the same axis even where the row runs at an angle to the street.
+
+```js
+import { CityFaces } from 'roamwright/geometry/builder/city-surface.js';
+import { hallOnOutline, carportRoof, carportBays, buildRoofs } from 'roamwright/geometry/towns/roof-plans.js';
+
+const hall = hallOnOutline([[0, 0], [36, 0], [36, 18], [0, 18]]);
+const row = { line: [[0, 30], [35, 30]], deep: 10 };
+const roof = carportRoof(row), bays = carportBays(row);
+const solids = buildRoofs(new CityFaces(), [hall, roof]);
+```
+
+**Gives back:** A hall for `buildRoofs`, its ridge along the longer side. **Shown by:** [bilkent/estates/club.js](../../examples/bilkent/estates/club.js).
+
 ## Gulls, pigeons or crows that stand on the roofs of a town
 
 `perchesOnRoofs` of `geometry/towns/roof-perches.js` ([Wholes](whole.md)). Where birds stand on the roofs of a town: along the edge of a flat one, on the ridge and the chimneys of a pitched one, as places for the `perches` of `createBirdFlock` (rendering/animals/bird-flock.js). Worker-safe.
@@ -845,6 +859,19 @@ openGraves(into, { aside: -60, count: 9, stones: { none: 1 }, cairn: 1, apart: 3
 ```
 
 **Shown by:** [istanbul-1580/town.js](../../examples/istanbul-1580/town.js).
+
+## Poolside loungers in pairs under parasols
+
+`terracePlaces` of `geometry/towns/pool-terrace.js` ([Groups and places](place.md)). Loose rows of loungers in the shade of parasols, leaving the edges of a terrace and the pools in it clear.
+
+```js
+import { terracePlaces, buildPoolTerrace } from 'roamwright/geometry/towns/pool-terrace.js';
+
+const places = terracePlaces({ yard: [[0,0], [36,0], [36,24], [0,24]], seed: 5 });
+const { near, far } = buildPoolTerrace(places, { turn: 0.15 });
+```
+
+**Gives back:** Places to furnish. **Shown by:** [bilkent/estates/club.js](../../examples/bilkent/estates/club.js).
 
 ## Pots, crates, brooms and lanterns at the doors of a street's houses
 

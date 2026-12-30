@@ -63,5 +63,5 @@ const FROM = [672.5, -902], // where the footbridge leaves the shore
   at = (along, out) => [FROM[0] + WAY[0] * along - WAY[1] * out, FROM[1] + WAY[1] * along + WAY[0] * out],
   BRIDGE_FOOT = [at(-24, -4.5), at(-14, -2.6), at(1, -2), at(1, 2), at(-14, 2.6), at(-24, 4.5)];
 
-/** The footbridge: `from` where it leaves the shore, `way` how it runs, and `at` a place so many metres along it and to its right. */
-export const BRIDGE = { from: FROM, way: WAY, at };
+/** The footbridge: `from` where it leaves the shore, `way` how it runs. */
+export const BRIDGE = { from: FROM, way: WAY };

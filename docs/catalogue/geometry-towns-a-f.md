@@ -856,7 +856,7 @@ import { playCourt } from 'roamwright/geometry/towns/play-court.js';
 const court = playCourt({ ...courtOnOutline([[0, 0], [17, 0], [17, 36], [0, 36]], 'tennis'), floor: 0x64639a }); // prettier-ignore
 ```
 
-**Gives back:** Options of `playCourt`: the court lies in the middle, along the way in which the floor reaches farthest. **Shown by:** [bilkent/estates/courts.js](../../examples/bilkent/estates/courts.js), [bilkent/outskirts.js](../../examples/bilkent/outskirts.js).
+**Gives back:** Options of `playCourt`: the court lies in the middle, along the way in which the floor reaches farthest. **Shown by:** [bilkent/outskirts.js](../../examples/bilkent/outskirts.js).
 
 ## A town wall along any line, with corner towers and gates where the roads come in
 
@@ -1020,6 +1020,21 @@ const into = houses.site(houses.kitNew(), { seed: 3 });
 const masses = blindMass(into, { wide: 30, deep: 38, high: 26, wall: 0x686964, places: [[0, 0, 0], [22, 0, 6, 0.4]] });
 console.log(masses.length, masses[0].solids); // one of each place, and what bars a walker there
 ```
+
+## Adjoining mapped courts at one height inside one fence
+
+`courtGroup` of `geometry/towns/court-group.js` ([Groups and places](place.md)). Playing courts drawn separately on a map, on one level behind a shared fence. Plan once for both the earthwork and the worker that builds the nets.
+
+```js
+import { CityFaces } from 'roamwright/geometry/builder/city-surface.js';
+import { courtGroup, courtGround, buildCourtGroups } from 'roamwright/geometry/towns/court-group.js';
+
+const groups = [courtGroup({ outlines: [[[0, 0], [36, 0], [36, 18], [0, 18]]] })];
+const ground = courtGround(groups, () => 2);
+const { panels, nets, solids } = buildCourtGroups(new CityFaces(), groups, () => 2);
+```
+
+**Gives back:** The courts and their enclosing line, with a common point at which to sample the ground. **Shown by:** [bilkent/estates/club-halls.js](../../examples/bilkent/estates/club-halls.js), [bilkent/estates/courts.js](../../examples/bilkent/estates/courts.js).
 
 ## An aqueduct from a pump house, a walk on arches between two buildings
 
@@ -1799,3 +1814,4 @@ const yards = planBackYards({ plots, lanes }); // each { x, z, wide, deep, turn,
 - `geometry/towns/city-styles.js`: The ways houses of today's towns are built, as rows of numbers and names: which uses and ages a row is for, how high it goes, how its front is divided, what it is made of, how it ends at the top and what hangs on it.
 - `geometry/towns/city-walling.js`: The wall of a house of today by itself: pierced for its windows, in the house's own stuffs, and what room lies behind each window.
 - `geometry/towns/drum-openings.js`: Where the door and the windows of a round wall are.
+- `geometry/towns/fabric-roofs.js`: Light roofs of today over large ground: the hall of white fabric stretched over arches in which one plays tennis in winter, and the roof of sun panels over a row of parked cars.

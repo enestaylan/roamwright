@@ -10,6 +10,8 @@
  * @module
  */
 
+import { createHash } from '../../math/numbers/random.js';
+import { insidePolygon } from '../../math/plane/polygon.js';
 import { lerp, sstep, TAU } from '../../math/numbers/scalar.js';
 import { TRS } from '../builder/primitives.js';
 
@@ -275,4 +277,45 @@ export function marshBeds(rows, { waterLevel, noise, shape = {} }) {
     else beds[among > 0.5 ? 'rush' : 'sedge'].rows.push(row);
   }
   return Object.values(beds).filter(bed => bed.rows.length);
+}
+
+/**
+ * Patchy beds following a mapped waterline, thinning towards both ends.
+ * @example
+ * const reeds = mappedReeds([[0,0], [40,0], [40,20], [0,20]], [{ x: 10, z: 0, radius: 8 }]);
+ * @param {number[][]} shore Water polygon, in metres.
+ * @param {{x:number,z:number,radius:number,every?:number}[]} beds Each bed's centre, radius and spacing along the shore.
+ * @param {object} [options]
+ * @param {number} [options.seed=0] Seed for jitter, size and shade.
+ * @param {number} [options.wet=-0.3] Root height in the water.
+ * @param {Function} [options.heightAt] Bank height on dry ground.
+ * @param {number} [options.rows=5] Rows across the shore.
+ * @param {number} [options.spacing=0.9] Metres between rows.
+ * @returns {number[][]} Clumps as [x,y,z,size,turn,shade].
+ */
+export function mappedReeds(shore, beds, { seed = 0, wet = -0.3, heightAt = () => 0, rows = 5, spacing = 0.9 } = {}) {
+  const chance = createHash(seed),
+    clumps = [];
+  for (const { x: cx, z: cz, radius, every = 1.5 } of beds) {
+    if (!(every > 0 && radius > 0)) throw new RangeError('A reed bed needs positive spacing and radius');
+    for (let i = 0; i < shore.length; i++) {
+      const [ax, az] = shore[i],
+        [bx, bz] = shore[(i + 1) % shore.length],
+        long = Math.hypot(bx - ax, bz - az);
+      if (!long) continue;
+      const [nx, nz] = [-(bz - az) / long, (bx - ax) / long];
+      for (let along = 0; along < long; along += every)
+        for (let row = 0; row < rows; row++) {
+          const n = i * 97 + along,
+            t = (along + chance(n, row, 1) * every) / long,
+            out = (row - (rows - 2) / 2) * spacing + chance(n, row, 2) * 0.8,
+            [x, z] = [ax + (bx - ax) * t + nx * out, az + (bz - az) * t + nz * out],
+            away = Math.hypot(x - cx, z - cz) / radius;
+          if (away > 0.55 + 0.45 * chance(n, row, 3)) continue;
+          const y = insidePolygon(shore, x, z) ? wet : heightAt(x, z) - 0.05;
+          clumps.push([x, y, z, 1 + 0.5 * chance(n, row, 4), chance(n, row, 5) * 6.28, 0.8 + 0.25 * chance(n, row, 6)]);
+        }
+    }
+  }
+  return clumps;
 }

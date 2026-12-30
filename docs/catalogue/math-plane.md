@@ -225,8 +225,6 @@ const line = hullOf([[0, 0], [2, 0.2], [1, 1], [1, 0.4]]);
 const far = reachOut(line, [1, 0.5], [1, 0]);
 ```
 
-**Shown by:** [bilkent/estates/courts.js](../../examples/bilkent/estates/courts.js).
-
 ## The outline of a mesa, a cliff's edge or a shore that wanders, or a fan of scree, from a few points
 
 `wanderedRing` of `math/plane/drawn-edges.js` ([Parts](part.md)). Lines and rings of a map given the wander of real ones, from a few points and a seed: a shore, a cliff's rim, the outline of a mesa with its buttresses and bays; what fell from them, fanned out below; and a line cut into even steps or an oval into slices. Plain arithmetic with no state, so that a world's data may hold the few points and take the rest from here, the same in a page, a worker and Node.

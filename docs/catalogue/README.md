@@ -1854,6 +1854,7 @@ One thing by itself: a person, a horse, a house, a ship, a tree. Take it as it i
 - [a kind of house of my own, from our walls and roofs](geometry-towns-g-l.md#a-kind-of-house-of-my-own-from-our-walls-and-roofs): `buildHouse`
 - [a kind of tree, stump or mushroom of my own, or one of the engine's on open ground](geometry-props-g-l.md#a-kind-of-tree-stump-or-mushroom-of-my-own-or-one-of-the-engines-on-open-ground): `standGrown`
 - [a kitchen garden: cabbages, onions, gourds and beans in rows](geometry-plants.md#a-kitchen-garden-cabbages-onions-gourds-and-beans-in-rows): `vegetableGeometry`
+- [a landing on piles reached by a railed footbridge](geometry-towns-g-l.md#a-landing-on-piles-reached-by-a-railed-footbridge): `landingDeck`
 - [a lantern on a wall with its light on the ground, a still pool, a small flame](rendering-towns.md#a-lantern-on-a-wall-with-its-light-on-the-ground-a-still-pool-a-small-flame): `addLightPool`
 - [a long tent of worn cloth over bent poles or whale ribs](geometry-towns-m-r.md#a-long-tent-of-worn-cloth-over-bent-poles-or-whale-ribs): `buildRibbedTent`
 - [a longhouse, a keep, a hut of reeds or a round house under turf](geometry-towns-g-l.md#a-longhouse-a-keep-a-hut-of-reeds-or-a-round-house-under-turf): `tellLandHouses`
@@ -2192,6 +2193,7 @@ Many together, and where they are: a crowd, a herd, a street, a quarter, a harbo
 - [a wood of many trees, in few draws, each tree lighter as it is farther](rendering-plants.md#a-wood-of-many-trees-in-few-draws-each-tree-lighter-as-it-is-farther): `createPackedWood`
 - [a world whose ground is a square, a campus, a park or streets, with levels, steps and pools](rendering-world.md#a-world-whose-ground-is-a-square-a-campus-a-park-or-streets-with-levels-steps-and-pools): `createLaidLand`
 - [a yurt of hides, a clan's standard and a hearth on the steppe](geometry-props-m-r.md#a-yurt-of-hides-a-clans-standard-and-a-hearth-on-the-steppe): `createSteppeCampProps`
+- [adjoining mapped courts at one height inside one fence](geometry-towns-a-f.md#adjoining-mapped-courts-at-one-height-inside-one-fence): `courtGroup`
 - [an altar with candles, a painting on a wall or a bar with its shelves](geometry-rooms.md#an-altar-with-candles-a-painting-on-a-wall-or-a-bar-with-its-shelves): `createRoomChamber`
 - [an amphitheatre, an odeon, a Greek or Roman theatre, a stand of rows in the round before a stage](geometry-premises.md#an-amphitheatre-an-odeon-a-greek-or-roman-theatre-a-stand-of-rows-in-the-round-before-a-stage): `roundTheatre`
 - [an arena with its rows of stone seats and gates](geometry-towns-a-f.md#an-arena-with-its-rows-of-stone-seats-and-gates): `buildAmphitheatre`
@@ -2253,6 +2255,7 @@ Many together, and where they are: a crowd, a herd, a street, a quarter, a harbo
 - [earth roads and foot trails that follow the ground from place to place](rendering-land.md#earth-roads-and-foot-trails-that-follow-the-ground-from-place-to-place): `layRoads`
 - [every building of a real town's map with its height, its front and the blocks it is made of](geometry-maps.md#every-building-of-a-real-towns-map-with-its-height-its-front-and-the-blocks-it-is-made-of): `planMapBuildings`
 - [everything that stands about a camp, a market, a quay, a farm or a road, from one call](geometry-props-m-r.md#everything-that-stands-about-a-camp-a-market-a-quay-a-farm-or-a-road-from-one-call): `createProps`
+- [fabric halls on mapped footprints and solar carports with one or two rows of bays](geometry-towns-m-r.md#fabric-halls-on-mapped-footprints-and-solar-carports-with-one-or-two-rows-of-bays): `hallOnOutline`
 - [fallen stones and blocks at the foot of a cliff](rendering-land.md#fallen-stones-and-blocks-at-the-foot-of-a-cliff): `meshTalusStones`
 - [far people who walk though nobody works out their steps](rendering-people.md#far-people-who-walk-though-nobody-works-out-their-steps): `bakeCrowdWalks`
 - [farms scattered over a country, each at the end of a track of its own](geometry-towns-a-f.md#farms-scattered-over-a-country-each-at-the-end-of-a-track-of-its-own): `planFarmsteads`
@@ -2333,6 +2336,7 @@ Many together, and where they are: a crowd, a herd, a street, a quarter, a harbo
 - [pigeons in a square that fly up when somebody walks through them](rendering-animals.md#pigeons-in-a-square-that-fly-up-when-somebody-walks-through-them): `createStandingFlocks`
 - [plant rows of trees and shrubs along a road through existing woods](geometry-maps.md#plant-rows-of-trees-and-shrubs-along-a-road-through-existing-woods): `treeRows`
 - [pools of light on the street under its lamps and windows](rendering-light.md#pools-of-light-on-the-street-under-its-lamps-and-windows): `createLampLightMap`
+- [poolside loungers in pairs under parasols](geometry-towns-m-r.md#poolside-loungers-in-pairs-under-parasols): `terracePlaces`
 - [porters who carry goods from the harbour, and travellers through a town's gates](motion-crowds.md#porters-who-carry-goods-from-the-harbour-and-travellers-through-a-towns-gates): `giveSettlementErrands`
 - [pots, crates, brooms and lanterns at the doors of a street's houses](geometry-towns-m-r.md#pots-crates-brooms-and-lanterns-at-the-doors-of-a-streets-houses): `placeThings`
 - [ranks of soldiers who march, meet the enemy and fall](motion-troops.md#ranks-of-soldiers-who-march-meet-the-enemy-and-fall): `sendTroopMember`
@@ -2825,10 +2829,10 @@ What stands round the world on the screen: its keys, its search, its panels.
 - [geometry/shapes](geometry-shapes.md): 15 components, 0 other modules
 - [geometry/ships](geometry-ships.md): 21 components, 8 other modules
 - [geometry/stones](geometry-stones.md): 13 components, 0 other modules
-- [geometry/towns, a-f](geometry-towns-a-f.md): 112 components, 26 other modules
-- [geometry/towns, s-z](geometry-towns-s-z.md): 93 components, 13 other modules
-- [geometry/towns, g-l](geometry-towns-g-l.md): 49 components, 14 other modules
-- [geometry/towns, m-r](geometry-towns-m-r.md): 66 components, 2 other modules
+- [geometry/towns, a-f](geometry-towns-a-f.md): 113 components, 27 other modules
+- [geometry/towns, s-z](geometry-towns-s-z.md): 93 components, 12 other modules
+- [geometry/towns, g-l](geometry-towns-g-l.md): 50 components, 14 other modules
+- [geometry/towns, m-r](geometry-towns-m-r.md): 68 components, 2 other modules
 - [geometry/vehicles](geometry-vehicles.md): 26 components, 10 other modules
 - [math/land](math-land.md): 8 components, 5 other modules
 - [math/light](math-light.md): 5 components, 2 other modules

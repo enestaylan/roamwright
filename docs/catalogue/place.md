@@ -718,6 +718,10 @@ Level 4 of 6; made of: [Wholes](whole.md); goes into: [A world](world.md). [All 
 
 `createSteppeCampProps` of `geometry/props/prop-steppe-camp.js`: [its smallest example](geometry-props-m-r.md#a-yurt-of-hides-a-clans-standard-and-a-hearth-on-the-steppe).
 
+## Adjoining mapped courts at one height inside one fence
+
+`courtGroup` of `geometry/towns/court-group.js`: [its smallest example](geometry-towns-a-f.md#adjoining-mapped-courts-at-one-height-inside-one-fence).
+
 ## An altar with candles, a painting on a wall or a bar with its shelves
 
 `createRoomChamber` of `geometry/rooms/room-chamber.js`: [its smallest example](geometry-rooms.md#an-altar-with-candles-a-painting-on-a-wall-or-a-bar-with-its-shelves).
@@ -961,6 +965,10 @@ Level 4 of 6; made of: [Wholes](whole.md); goes into: [A world](world.md). [All 
 ## Everything that stands about a camp, a market, a quay, a farm or a road, from one call
 
 `createProps` of `geometry/props/props.js`: [its smallest example](geometry-props-m-r.md#everything-that-stands-about-a-camp-a-market-a-quay-a-farm-or-a-road-from-one-call).
+
+## Fabric halls on mapped footprints and solar carports with one or two rows of bays
+
+`hallOnOutline` of `geometry/towns/roof-plans.js`: [its smallest example](geometry-towns-m-r.md#fabric-halls-on-mapped-footprints-and-solar-carports-with-one-or-two-rows-of-bays).
 
 ## Fallen stones and blocks at the foot of a cliff
 
@@ -1281,6 +1289,10 @@ Level 4 of 6; made of: [Wholes](whole.md); goes into: [A world](world.md). [All 
 ## Pools of light on the street under its lamps and windows
 
 `createLampLightMap` of `rendering/light/lamp-light-map.js`: [its smallest example](rendering-light.md#pools-of-light-on-the-street-under-its-lamps-and-windows).
+
+## Poolside loungers in pairs under parasols
+
+`terracePlaces` of `geometry/towns/pool-terrace.js`: [its smallest example](geometry-towns-m-r.md#poolside-loungers-in-pairs-under-parasols).
 
 ## Porters who carry goods from the harbour, and travellers through a town's gates
 

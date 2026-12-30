@@ -4,10 +4,7 @@
  * @module
  */
 import { readMapLine } from 'roamwright/geometry/maps/map-features.js';
-import { courtOnOutline } from 'roamwright/geometry/towns/court-on-outline.js';
-import { buildMeshFence } from 'roamwright/geometry/towns/mesh-fence.js';
-import { buildPlayCourt, playCourt } from 'roamwright/geometry/towns/play-court.js';
-import { hullOf } from 'roamwright/math/plane/taut-line.js';
+import { courtGround, courtGroup } from 'roamwright/geometry/towns/court-group.js';
 import { COURTS } from './paths.js';
 
 const TENNIS = { floor: 0x64639a, surround: 0x6b9474, wear: 0.4, masts: 0, benches: 1 },
@@ -22,42 +19,15 @@ const TENNIS = { floor: 0x64639a, surround: 0x6b9474, wear: 0.4, masts: 0, bench
     ['1252.7,-1477.9 1269.8,-1484.9 1283.3,-1452.3 1266.1,-1445.3'],
   ];
 
-const groups = [
-  ...GROUPS.map(lines => ({ game: 'tennis', look: TENNIS, high: 3.6, outlines: lines.map(readMapLine) })),
-  ...COURTS.map(points => ({ game: 'basketball', look: BALL, high: 4, outlines: [points] })),
-].map(({ game, look, high, outlines }) => {
-  const courts = outlines.map(points => playCourt({ ...courtOnOutline(points, game), ...look, fence: null })),
-    line = hullOf(courts.flatMap(({ points }) => points)),
-    [x, z] = [0, 1].map(axis => line.reduce((sum, point) => sum + point[axis] / line.length, 0));
-  // `fence` is the group's, none round each court
-  return { line, high, at: [x, z], courts };
-});
+const fence = high => ({ high, colour: GREEN, gates: [{ at: 3, open: 1.1 }] });
+/** Nine tennis courts at Sports International and two ball courts in Bilkent Park. */
+export const estateCourtGroups = [
+  ...GROUPS.map(lines => courtGroup({ game: 'tennis', look: TENNIS, fence: fence(3.6), outlines: lines.map(readMapLine) })),
+  ...COURTS.map(points => courtGroup({ game: 'basketball', look: BALL, fence: fence(4), outlines: [points] })),
+];
 
 /** @param {number[]} point `[x, z]` @returns {boolean} Whether an outline of the map that begins there is one of these. */
-export const isOwnCourt = ([x, z]) => groups.some(({ at }) => at[0] > 1100 && Math.hypot(at[0] - x, at[1] - z) < 45);
+export const isOwnCourt = ([x, z]) => estateCourtGroups.some(({ at }) => at[0] > 1100 && Math.hypot(at[0] - x, at[1] - z) < 45);
 
 /** @param {(x: number, z: number) => number} heightAt The bare land. @returns {{ grades: object[], areas: object[] }} The level each group lies on, and its floors and lines as areas of the ground. */
-export const estateCourts = heightAt => ({
-  grades: groups.flatMap(group => group.courts.map(({ grade }) => ({ ...grade, y: heightAt(...group.at) }))),
-  areas: groups.flatMap(({ courts }) => courts.flatMap(({ areas }) => areas)),
-});
-
-/**
- * What stands on them.
- * @param {import('roamwright/geometry/builder/city-surface.js').CityFaces} faces What it is added to.
- * @param {(x: number, z: number) => number} heightAt The bare land.
- * @returns {{ panels: object[], nets: object[], solids: object[] }} The mesh of the fences and the nets, for `createWireMesh`, and what one cannot walk through.
- */
-export function buildEstateCourts(faces, heightAt) {
-  const built = groups.map(group => {
-    const y = heightAt(...group.at),
-      fence = buildMeshFence(faces, { line: group.line, closed: true, high: group.high, colour: GREEN, gates: [{ at: 3, open: 1.1 }], heightAt: () => y }), // prettier-ignore
-      stands = group.courts.map(court => buildPlayCourt(faces, court, { y }));
-    return { panels: fence.panels, nets: stands.flatMap(({ nets }) => nets), solids: [fence, ...stands].flatMap(({ solids }) => solids) };
-  });
-  return {
-    panels: built.flatMap(({ panels }) => panels),
-    nets: built.flatMap(({ nets }) => nets),
-    solids: built.flatMap(({ solids }) => solids),
-  };
-}
+export const estateCourts = heightAt => courtGround(estateCourtGroups, heightAt);
