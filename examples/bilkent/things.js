@@ -6,8 +6,10 @@ import { ironCover, slotDrain } from 'roamwright/geometry/ground/drains.js';
 import { roundOutline } from 'roamwright/geometry/ground/basin.js';
 import { offBrink } from 'roamwright/geometry/ground/off-brink.js';
 import { arcLine } from 'roamwright/geometry/towns/screen-walls.js';
+import { guardRail } from 'roamwright/geometry/towns/guard-rail.js';
 import { buildFitting } from 'roamwright/geometry/towns/street-fittings.js';
 import { readMapLine } from 'roamwright/geometry/maps/map-features.js';
+import { GUARD_RAIL } from './data/dry-ground.js';
 import { POINTS, WATERS } from './data/map.js';
 import { BOWL_FLOWERS } from './data/planting.js';
 import { LEVELS } from './levels.js';
@@ -141,6 +143,7 @@ export function buildThings(faces, groundAt, bareAt = groundAt) {
       const [wide, deep, high] = solid;
       solids.push({ points: [[x - wide, z - deep], [x - wide, z + deep], [x + wide, z + deep], [x + wide, z - deep]], y0: y - 1, y1: y + high }); // prettier-ignore
     }
+  solids.push(...guardRail(faces, { line: readMapLine(GUARD_RAIL), side: -1, heightAt: groundAt }).solids);
   for (const boom of BOOMS) buildFitting(faces, { ...boom, kind: 'boom', y: groundAt(boom.x, boom.z), pick: pickOf() });
   for (const { x, z, looks } of BENCHES)
     buildFitting(faces, { kind: 'bench', x, y: groundAt(x, z), z, ax: -Math.cos(looks), az: Math.sin(looks), pick: 0.4 });

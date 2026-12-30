@@ -14,8 +14,7 @@ const TRAVERTINE = 0xe0d6be,
   OAK = 0x8a5c36,
   RED = 0x7a2a26,
   GREEN = 0x3f5a48,
-  BROWN = 0x3d2a20,
-  CREEPER = [0x46642f, 0x54753a, 0x3a5529, 0x4b6d33, 0x5f7f3c, 0x3f5c2b, 0x4f6f36, 0x66763a]; // of May
+  BROWN = 0x3d2a20;
 
 // The ways along the rooms: a foot of oak-brown paint where bags rub, and stone trodden dull.
 const way = {
@@ -371,13 +370,6 @@ export const around = {
   flights: [{ from: [-76.5, -20.3], to: [-74.2, -20.3], y0: -1.4, y1: 0, width: 5, steps: 9, surface: 'stone', colour: 0xd5c6a8 }],
   services: { pipes: 26, boxes: 0.12, units: 3, hoods: 5, bare: [[-33, -6], [-72.8, -20], [-65.3, -38], [-70.6, -56]], seed: 4 }, // prettier-ignore
   things: [
-    // Virginia creeper over the blind west side of the hall, thickest by the lawn
-    ...[
-      { wide: 17.6, high: 8.8, top: 0.92, y: -0.3, places: [[-65.28, -38.2, -1.544]] },
-      { wide: 9.6, high: 10.2, top: 0.8, y: -1.7, places: [[-70.63, -56.4, -Math.PI / 2]] },
-      { wide: 6, high: 8.6, top: 0.7, y: -1, places: [[-68.07, -49.38, -0.665]] },
-      { wide: 4.6, high: 5.4, top: 0.2, y: -1.4, places: [[-68.47, -63.77, -2.31]] },
-    ].map((row, seed) => ({ thing: 'climber', leaf: CREEPER, leafLong: 0.18, thick: 3, out: 0.2, seed, ...row })),
     { thing: 'wallName', text: 'EB', high: 0.46, color: 0xe8dfca, y: 3.52, places: [[-77.4, -24.45, Math.PI]] },
     { thing: 'plantBowl', y: -0.84, places: [[-75.5, -23.9, 0.4]] },
     { thing: 'sortingBins', y: -0.44, places: [[-73.3, -17, -Math.PI / 2]] },

@@ -18,7 +18,7 @@ import { KINDS } from './data/planting.js';
 import { FORMS } from './planting-places.js';
 
 // What lies under the trees; returns how it is told the time it sways by.
-function plantLow({ worldGroup: group, land, seed, sky }, low) {
+function plantLow({ worldGroup: group, land, seed, sky }, { low, climbing }) {
   const uTime = { value: 0 },
     { shrubBatchMaterial, castMaterial } = createSmallPlants({ seed: seed * 37 + 5, uTime, ...sky?.wind?.uniforms }),
     { uNight, uLampMap, uLampRect, uLampColour } = land.uniforms,
@@ -28,6 +28,7 @@ function plantLow({ worldGroup: group, land, seed, sky }, low) {
       seed,
     });
   beds.standRows(group, low, { seenTo: 230 });
+  beds.standRows(group, climbing, { seenTo: 420, foot: 0 }); // a green wall is seen from as far as its house
   return seconds => (uTime.value = seconds);
 }
 
@@ -41,13 +42,13 @@ function layPits({ worldGroup: group }, pits, stuff) {
 /**
  * @param {object} world What `createWorld` hands to `build`: the group the trees go into (`worldGroup`), who looks (`camera`), the ground they stand on (`land`),
  *   who takes their pictures (`workers`), the air they stand in (`sky`), the `seed` of it all, and `followLevel` to keep full trees farther away on Ultra.
- * @param {{ trees: Float32Array, pits: object[], low: object[] }} places What grows where, as `plantedPlaces` tells it (`standing.js` has it).
+ * @param {{ trees: Float32Array, pits: object[], low: object[], climbing: object[] }} places What grows where, as `plantedPlaces` tells it (`standing.js` has it).
  * @param {import('three').Material} stuff What the edges of the earth round the trees in the paving are drawn with, as the ground is.
  * @returns {{ update: (seconds: number) => void, ready: Promise<number> }}
  */
 export function plantCampus(world, places, stuff) {
   const { worldGroup: parent, camera, land, workers, sky, seed, followLevel } = world,
-    sway = plantLow(world, places.low),
+    sway = plantLow(world, places),
     { material, update } = createTreeMaterial({ wind: sky.wind });
   layPits(world, places.pits, stuff);
   // the leaves are waited for; the bark is asked for as the first tree is drawn, and comes when nothing else is left to do

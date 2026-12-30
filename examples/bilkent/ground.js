@@ -19,6 +19,7 @@ import { readMapLine } from 'roamwright/geometry/maps/map-features.js';
 import { avenueAreas } from './center/avenue.js';
 import { junctionAreas } from './center/junctions.js';
 import { LAND, countryAreas, isBeyond } from './country.js';
+import { DRY_GROUND, PALE_LOTS } from './data/dry-ground.js';
 import { BEDS, LAWNS, PARKING, POINTS, WALLS, WOODS } from './data/map.js';
 import { coffeeGrounds } from './coffee-house/grounds.js';
 import { VERGES } from './data/planting.js';
@@ -126,13 +127,17 @@ const grassOfCampus = () =>
       // The verge is worn to earth under the ash trees behind the uphill stop.
       { x: 5, z: -224, radius: 8, soft: 4, dry: 0.94, damp: 0.02, worn: 0.8 },
       ...quarterCover(),
+      ...DRY_GROUND.map(({ line, cover }) => ({ points: readMapLine(line), ...cover })),
     ],
-    unmown: ROUND_ROADS.flatMap(road =>
-      (VERGES[classOf(road)] ?? []).flatMap(({ side, back, deep, tall, isOutside }) => {
-        const line = besideLine(road.line, side * (road.width / 2 + back + deep / 2));
-        return isOutside && fromSquare(line) < fromSquare(road.line) ? [] : [{ line, width: deep, soft: 0.8, tall }];
-      }),
-    ),
+    unmown: [
+      ...ROUND_ROADS.flatMap(road =>
+        (VERGES[classOf(road)] ?? []).flatMap(({ side, back, deep, tall, isOutside }) => {
+          const line = besideLine(road.line, side * (road.width / 2 + back + deep / 2));
+          return isOutside && fromSquare(line) < fromSquare(road.line) ? [] : [{ line, width: deep, soft: 0.8, tall }];
+        }),
+      ),
+      ...DRY_GROUND.flatMap(({ unmown }) => (unmown ? [{ ...unmown, line: readMapLine(unmown.line) }] : [])),
+    ],
     ways: WALKS.map(({ line, width }) => ({ line: readMapLine(line), width: width + 0.24, worn: width < 3 ? 0.74 : 0.52 })),
   });
 
@@ -226,7 +231,7 @@ export function campusGround(plans) {
     junctions = junctionAreas(avenue, boulevard),
     { walks, pavement } = avenueAreas(avenue, boulevard, junctions.sweeps, isOnRoad),
     asphalt = sheet.flatMap(({ lot, points }) =>
-      lot === undefined || lot >= PARKING.length ? [] : [{ ...ASPHALT, colour: 0xa6a49b, seed: 0, points, edge: false }],
+      lot === undefined || lot >= PARKING.length ? [] : [{ ...ASPHALT, colour: PALE_LOTS[lot] ?? 0xa6a49b, seed: 0, points, edge: false }],
     ),
     ways = paths
       .filter(path => !path.gradeOnly)
@@ -252,6 +257,7 @@ export function campusGround(plans) {
     areas: [
       ...each(WOODS, { surface: 'grass', colour: 0x606646, wear: 0.55, seed: 4 }), // near to the lawns' own colour: where a wood ends the grass changes by its cover, softly
       ...each(LAWNS, LAWN),
+      ...DRY_GROUND.map(({ line, turf }) => ({ ...turf, points: readMapLine(line) })),
       coveredGround(),
       ...slope.areas,
       ...school.areas,
