@@ -147,6 +147,8 @@ test('every example world gives each of its places an address of its own, read f
     assert.equal(new Set(places.map(({ slug }) => slug)).size, places.length, world);
     for (const { slug } of places) assert.match(slug, /^[a-z0-9]+(-[a-z0-9]+)*$/);
     const pages = new URL(`${world}/pages.js`, examples);
-    if (existsSync(pages)) joinPages({ places }, (await import(pages)).PAGES);
+    if (!existsSync(pages)) continue;
+    for (const { slug, page } of joinPages({ places }, (await import(pages)).PAGES).places)
+      if (page) assert.ok(existsSync(new URL(`${world}/places/${slug}.webp`, examples)), `${world}: no picture of ${slug}`);
   }
 });

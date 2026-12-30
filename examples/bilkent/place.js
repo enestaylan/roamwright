@@ -2,6 +2,7 @@
 import { readMapLine } from 'roamwright/geometry/maps/map-features.js';
 import { BUILDINGS } from './buildings.js';
 import { HOUSES } from './data/houses.js';
+import { EXTRA_PLACES } from './extras/where.js';
 import { PLACE as ODEON } from './odeon/figures.js';
 import { englishName } from './english.js';
 import { estatePlaces } from './estates/places.js';
@@ -162,6 +163,7 @@ export const places = [
     },
     ...estatePlaces,
   ].map(place => inEnglish(place)),
+  ...EXTRA_PLACES,
   ...buildings,
 ];
 

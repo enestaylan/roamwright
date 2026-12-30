@@ -38,7 +38,8 @@ const hues = (...list) => Object.freeze(list),
  * - `boughs`: how many ends the stems divide into; `spray`: the twigs at the end of each and `twig` their length; `zigzag`: how
  *   sharply a twig turns at each joint, radians; `spines`: metres;
  * - `leaf`: [length, half-width], `leaves` on a twig, `order` of them at a joint, `greens`, `droop`, `fold`; `cluster`: the length
- *   of what the shader draws a crown's mass of, where the leaves are too small to be told apart (else the leaf's own);
+ *   of what the shader draws a crown's mass of, where the leaves are too small to be told apart (else the leaf's own), and
+ *   `needles`: whether these are sprigs of needles in place of leaves;
  * - `shorn`: 0 to 1, how close the shears keep its sprays to its outline; `tint`: how much of a leaf's colour the plant's place tints;
  * - `core`: how far out, as a share of the crown, it is closed by its own shade, and `sprays`: how many sprays of leaf lie over that
  *   dark (`rendering/plants/plant-material.js` draws the leaves of both); `heart`: in a crown with no core, how many small sprays are within;
@@ -299,7 +300,8 @@ export const SHRUBS = Object.freeze({
     girth: 0.016,
     wood: hues(0x5c4a3e, 0x5e5a41),
     leaf: [0.03, 0.0022],
-    cluster: 0.01,
+    cluster: 0.022,
+    needles: true,
     greens: hues(0x3f4932, 0x4b543b, 0x343e2b, 0x555d42, 0x444e36),
     litter: 6,
     core: 0.72,

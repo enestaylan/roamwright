@@ -6,8 +6,10 @@ import { ironCover, slotDrain } from 'roamwright/geometry/ground/drains.js';
 import { roundOutline } from 'roamwright/geometry/ground/basin.js';
 import { offBrink } from 'roamwright/geometry/ground/off-brink.js';
 import { arcLine } from 'roamwright/geometry/towns/screen-walls.js';
+import { guardRail } from 'roamwright/geometry/towns/guard-rail.js';
 import { buildFitting } from 'roamwright/geometry/towns/street-fittings.js';
 import { readMapLine } from 'roamwright/geometry/maps/map-features.js';
+import { GUARD_RAIL } from './data/dry-ground.js';
 import { POINTS, WATERS } from './data/map.js';
 import { BOWL_FLOWERS } from './data/planting.js';
 import { LEVELS } from './levels.js';
@@ -61,7 +63,7 @@ const STANDING = [
   { kind: 'noticeBoard', to: [-40, 22], papers: 11, at: '-51.2,19.4' },
   { kind: 'noticeBoard', to: [-20, 70], papers: 7, wide: 1.2, at: '-13.6,62.6' },
   { kind: 'pillar', posters: 16, at: '-12.2,17.6', solid: [0.6, 0.6, 3] },
-  { kind: 'bicycles', at: '-12.6,22.6 -51.4,38.6 119,-309.2 121.6,-309.2' },
+  { kind: 'bicycles', parked: 0.55, colour: 0x2f5f46, at: '-12.6,22.6 -51.4,38.6 119,-309.2 121.6,-309.2' },
   { kind: 'bollard', at: '-46,12.6 -43,12.5 -18,12.2 -15,12.2' },
   { kind: 'hydrant', at: '-52.2,49.4' },
   { kind: 'cabinet', to: [-30, 30], at: '-8.8,47.6' },
@@ -142,6 +144,7 @@ export function buildThings(faces, groundAt, bareAt = groundAt) {
       const [wide, deep, high] = solid;
       solids.push({ points: [[x - wide, z - deep], [x - wide, z + deep], [x + wide, z + deep], [x + wide, z - deep]], y0: y - 1, y1: y + high }); // prettier-ignore
     }
+  solids.push(...guardRail(faces, { line: readMapLine(GUARD_RAIL), side: -1, heightAt: groundAt }).solids);
   for (const boom of BOOMS) buildFitting(faces, { ...boom, kind: 'boom', y: groundAt(boom.x, boom.z), pick: pickOf() });
   for (const { x, y, z, yaw } of STAIR_DOORS) lamps.push({ kind: 'lantern', x: x + Math.sin(yaw), y, z: z + Math.cos(yaw), ax: 1, az: 0 });
   for (const { x, z, looks } of BENCHES)

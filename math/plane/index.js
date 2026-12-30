@@ -19,4 +19,5 @@ export { frontageBays } from './frontage.js';
 export { leanLine } from './lean-line.js';
 export { createMapWindow } from './map-window.js';
 export { roofOver } from './roof-over.js';
+export { wayRound } from './way-round.js';
 export { wingsOf } from './wings.js';
