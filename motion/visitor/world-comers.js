@@ -21,9 +21,9 @@ import { nextFrameOrTurn } from '../../runtime/frames/frame-yield.js';
 import { createForesight } from './foresight.js';
 
 const READY = 1.15, // times its reach within which a thing is made, round the eye and round where it will be in a moment,
-  EARLY = 40, //   and at least so many metres before it: a worker takes a moment
+  EARLY = 70, //   and at least so many metres before it: a worker takes a moment
   LET_GO = 1.6, // times its reach at which it is let go,
-  KEPT = 100, //   and at least so many metres past it: whoever turns about at an edge finds it still
+  KEPT = 120, //   and at least so many metres past it: whoever turns about at an edge finds it still
   ORDERED = 4, // in the making at once, the most urgent first: whoever turns back does not wait for those they left,
   AWAITED = 16, //   and where somebody waits to be set down
   SPARE = 3, // milliseconds of a frame for what has come
