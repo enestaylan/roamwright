@@ -107,6 +107,7 @@ const BASALT = { sett: 0.095, joint: 0.005, dark: 0.53, relief: 0.004, spread: 0
   LANDING = { surface: 'granite', colour: 0x9a958c, wear: 0.5, group: 'paving' },
   STONES = {
     flags: { ...SLABS, colour: 0xd0c9b9 },
+    paleFlags: { ...SLABS, colour: 0xd8d0c2 }, // the walks at Çatı (dorms/50, 28)
     sett: { surface: 'setts', colour: 0xb0afaa, seed: 4 },
     concrete: { surface: 'concrete', colour: 0xa29e96 },
     red: { surface: 'setts', colour: 0xb99a92, seed: 4 }, // small square ones with a pattern, faded
@@ -462,8 +463,8 @@ export function campusGround(plans) {
       ...aprons,
       ...tennis.areas,
       { ...SLABS, colour: 0xb9b4aa, points: CAFE_CORNER },
-      { ...STONES.flags, points: SOUTH_CORNER },
       ...beside.walks,
+      { ...STONES.paleFlags, points: SOUTH_CORNER },
       ...ways,
       ...staffAreas(),
       ...slabs.filter(slab => !isInSquare(slab)),
