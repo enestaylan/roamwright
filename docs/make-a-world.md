@@ -350,6 +350,20 @@ await createWorld({
 
 **A house that is heard** from within is `createHouseSounds` (`runtime/sound/house-sounds.js`): its outline and floor, talk by its hours, and rows as `createSoundPlaces` takes them, those `isOutside` heard only at its tables outside. A coffee machine's milk is the voice `steam`. `examples/bilkent/coffee-house/sounds.js` has one. `practiceSounds` (`runtime/sound/practice-sounds.js`) gives such rows for a school of music or a flat: a piano, a violin or a clarinet behind a window, at scales and phrases that are begun again.
 
+**Hearing the people who are there.** With `createPlaceLife`, give `createWorld` the following sound option. The conversation follows the groups outside and the occupied floor inside. A house's multiplier uses its name in `houses`. The jets use the land's `strikes`. The rumble follows the nearest loud bus, with a hiss when its doors open, and a ball is heard when it bounces. Call `life.show` after `standWorldPremises` so it knows which plan surrounds the listener (`premises.home()`, including a fixed view). A place without a page can use `createLifeSounds` directly.
+
+```js
+import { createWorldSound } from 'roamwright/runtime/sound/world-sound.js';
+
+const heard = { strikes: [], levels: { archive: 0.04, dining: 1.5 } },
+  soundOf = life => given =>
+    createWorldSound({
+      ...given,
+      life: life.sounds(heard),
+      surfaceAt: (x, z, inside) => (inside ? 'stone' : 'earth'),
+    });
+```
+
 **Seen from a roof or from the air**, such a town is all towers, roofs and streets to the horizon. `towerStyle` (`geometry/towns/tower-styles.js`) picks a house its way of building by its height and age out of eleven kinds, from brick lofts and stepped cakes of 1930 to glass needles, and `planSkyline` asks it for every house of its own; `masses` in a style say how such a tower steps back, notches its corners, wears a crown and stops for a storey of machines. `fingerPiers` (`geometry/towns/finger-piers.js`) runs piers into a river, and `createCityHorizon` (`rendering/towns/city-horizon.js`) draws the rest of the city, with its cars, parks and water. The shadows of the whole town come with `standCityQuarter`: `shade: { houses }` names more houses that throw one, `shade: null` leaves only the sharp shadow round the visitor. And `air: { light: { clears: 0.9, opposite: 0.6, window: 0.7 } }` lets walls and panes that look away from a low sun stand in the blue of the sky, as towers do; in a narrow street leave them out.
 
 **Beasts among them** are rows too: `bringHerds({ herds, strays, seed })` (`rendering/world/world-herds.js`) is the `bring` of the world's `people`, with herds that graze about a place and dogs and cats that go about among the people. Whoever is added to the crowds after they are raised is not drawn. Give the crowds `herdSkins: createHerdSkins({ run })` with the loader of `rendering/animals/creature-herd-cast.js` in your world's worker, and its workers cast the beasts while the page draws on.
@@ -366,9 +380,10 @@ import { dressedPeople } from 'roamwright/rendering/world/dressed-people.js';
 
 const people = {
   clothes: [0xd8d4c8, 0x23262e, 0x7d2f34, 0x2f4a6d],
-  createCrowds: dressedPeople({ looks: wardrobeOf({ season: 'warm', looks: STUDENT_LOOKS }) }),
-  movers: ({ groundAt }) => [
+  createCrowds: dressedPeople({ looks: wardrobeOf({ season: 'warm', looks: STUDENT_LOOKS, umbrellas: 0.5 }) }),
+  movers: ({ groundAt, isRaining }) => [
     createPlacePeople({
+      isRaining,
       ways: [{ line: [[-40, 0], [0, 0], [40, 0]], width: 5 }], // prettier-ignore
       doors: [{ x: -40, z: 0 }, { x: 40, z: 6, yaw: Math.PI, busy: 2 }], // prettier-ignore
       stays: [
@@ -382,6 +397,8 @@ const people = {
   ],
 };
 ```
+
+In rain, people leave open seats and queues. Set `roofed: true` on a stay or queue under cover to keep people there with umbrellas down. With `inRain: true` on a stay, people remain in the open with umbrellas up. The standing groups at a door with `keeps` do this. Their neighbours on exposed steps go inside.
 
 By default `lessonHours` gives the share of people on the street. To fill a room during selected lessons, use `lessonHours({ first: 9, long: 0.75, gap: 0.25, count: 6, periods: [0, 2, 5] })`. The room fills for the first, third and sixth lessons and empties between them. Set `during` to give the share present in class (1 by default).
 

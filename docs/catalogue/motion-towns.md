@@ -53,7 +53,7 @@ game.update(1 / 60, 18); // each frame, at six in the evening
 ball.position.copy(game.ball); // where its middle is; `createGameBall` draws one
 ```
 
-**Gives back:** `figures` for a crowd, the first team's first; `ball` where its middle is, `on` while they play; `score` how many balls went in, by team.
+**Gives back:** `figures` for a crowd, the first team's first; `ball` where its middle is, `on` while they play, `bounces` counts the strikes on the floor; `score` how many balls went in, by team.
 
 ## A guard, a gardener, a cleaner, cooks and whoever serves, at their work
 
