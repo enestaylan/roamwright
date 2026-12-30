@@ -582,6 +582,10 @@ Level 1 of 6; goes into: [Parts](part.md). [All needs](README.md).
 
 `sampleBallisticFlight` of `motion/physics/ballistic-arc.js`: [its smallest example](motion-physics.md#an-arrow-or-a-stone-that-flies-in-an-arc-and-lands-where-i-say).
 
+## An end of the world without a wall
+
+`borderBeside` of `motion/visitor/soft-border.js`: [its smallest example](motion-visitor.md#an-end-of-the-world-without-a-wall).
+
 ## An old wall painting of a dark forest, its plaster flaking
 
 `createForestMural` of `math/textures/forest-mural.js`: [its smallest example](math-textures.md#an-old-wall-painting-of-a-dark-forest-its-plaster-flaking).
@@ -933,6 +937,10 @@ Level 1 of 6; goes into: [Parts](part.md). [All needs](README.md).
 ## One long piece of work that several ask for and nobody has to finish
 
 `createWithdrawableTask` of `runtime/workers/withdrawable-task.js`: [its smallest example](runtime-workers.md#one-long-piece-of-work-that-several-ask-for-and-nobody-has-to-finish).
+
+## One picture for a land many kilometres wide, sharp where one stands
+
+`midwardSheet` of `math/land/drawn-in-picture.js`: [its smallest example](math-land.md#one-picture-for-a-land-many-kilometres-wide-sharp-where-one-stands).
 
 ## One skin for a whole herd whose beasts are all of other colours
 

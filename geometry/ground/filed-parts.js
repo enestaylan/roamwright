@@ -47,12 +47,13 @@ const keyOf = (i, j) => i * 8192 + j;
 
 /**
  * @param {() => number} [nextOrder] The number of the next part filed; several files that share one are ordered together. Counts from 0 unless given.
+ * @param {number} [tile=48] Side of one tile in metres. A wide tile needs a coarser index even for small parts.
  * @returns {{ file: (part: number[][], row?: object) => void, at: (x: number, z: number, isMeant?: ((one: FiledPart) => boolean) | null) => FiledPart | null, some: (x0: number, z0: number, x1: number, z1: number, isMeant: (one: FiledPart) => boolean) => boolean, over: (x: number, z: number, side: number) => FiledPart[] }}
  *   `file` takes a convex part, `[x, z]` corners in the turn in which `convexParts` gives them (x, then z), and what is to be known of it; `at` gives the uppermost at a place, of those that are meant; `some` whether any whose box reaches into a rectangle is meant; `over` all whose boxes reach into the
  *   square that begins there, in their order.
  */
-export function createFiledParts(nextOrder) {
-  const levels = SIDES.map(side => ({ side, squares: new Map() })),
+export function createFiledParts(nextOrder, tile = 48) {
+  const levels = SIDES.map(side => ({ side: Math.max(side, tile / 6), squares: new Map() })),
     used = []; // the levels anything is filed in, for a place is asked of each
   let count = 0;
   const next = nextOrder ?? (() => count++);
@@ -82,7 +83,7 @@ export function createFiledParts(nextOrder) {
           const one = list[i],
             { box, part } = one;
           if (top && one.order < top.order) break;
-          if (x < box.x0 || x > box.x1 || z < box.z0 || z > box.z1) continue;
+          if (x < box.x0 - ROUNDING || x > box.x1 + ROUNDING || z < box.z0 - ROUNDING || z > box.z1 + ROUNDING) continue;
           if ((!isMeant || isMeant(one)) && inConvex(part, x, z)) {
             top = one;
             break;

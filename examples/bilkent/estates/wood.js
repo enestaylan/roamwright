@@ -7,6 +7,7 @@ import { readMapLine } from 'roamwright/geometry/maps/map-features.js';
 import { standWoods } from 'roamwright/geometry/plants/wood-stands.js';
 import { clearGround } from 'roamwright/geometry/towns/clear-ground.js';
 import { insidePolygon } from 'roamwright/math/plane/polygon.js';
+import { ESTATES } from './extent.js';
 import { ESTATE_HOUSES } from './houses.js';
 import { PATHS, WELLS } from './paths.js';
 import { isByPond, pondTracks } from './pond.js';
@@ -40,11 +41,6 @@ const read = readMapLine,
   },
   PINES = { blackPine: 12, cedar: 1 },
   BROAD = { ash: 2.8, blackPine: 2.4, maple: 2, locust: 0.9, silverPoplar: 0.7, cedar: 0.8, lime: 0.5, plane: 0.5, poplar: 0.4 };
-
-/** All that is told of here: the two estates, the hills beside them and the woods as far as the campus's own. */
-export const ESTATES = read(
-  '-150,-1850 -20,-1850 60,-1800 200,-1705 330,-1790 345,-1640 352,-1500 352,-1400 372,-1340 420,-1305 560,-1360 740,-1440 860,-1500 960,-1590 1030,-1640 1065,-1600 1120,-1480 1165,-1370 1165,-1330 1220,-1240 1240,-1100 1240,-900 952,-900 940,-830 908,-790 906,-600 890,-545 790,-505 740,-530 690,-522 600,-522 570,-600 566,-820 520,-900 -150,-900',
-);
 
 /** Lawns and yards in the woods, where nothing is planted. */
 export const GLADES = [

@@ -15,7 +15,7 @@ import { cityMesh } from 'roamwright/rendering/towns/city-mesh.js';
 import { createCityQuarterView } from 'roamwright/rendering/towns/city-quarter-view.js';
 import { createWireMesh } from 'roamwright/rendering/towns/wire-mesh.js';
 import { LOW } from '../data/planting.js';
-import { ESTATES } from './wood.js';
+import { ESTATES } from './extent.js';
 import { orderGreen, orderHouses, orderWalls } from './work.js';
 
 const WALL_NEAR = 70, // metres within which the bars of a garden's fence are drawn

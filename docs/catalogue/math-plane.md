@@ -136,7 +136,7 @@ const text = packLines([[[0, 0], [1.25, 0.5]]]); // two points, to the millimetr
 const [line] = readPackedLines(text); // [[0, 0], [1.25, 0.5]]
 ```
 
-**Gives back:** The lines one after another, a space between them. **Shown by:** [bilkent/levels.js](../../examples/bilkent/levels.js), [bilkent/outskirts.js](../../examples/bilkent/outskirts.js).
+**Gives back:** The lines one after another, a space between them. **Shown by:** [bilkent/around/country.js](../../examples/bilkent/around/country.js), [bilkent/levels.js](../../examples/bilkent/levels.js).
 
 ## Posts, people or trees at even or uneven steps along a line
 

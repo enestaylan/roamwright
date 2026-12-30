@@ -50,6 +50,7 @@ export function sceneMarkersIn(space, scenes, { spaces, where, home = 'world' })
 }
 
 function inBounds(space, x, z, flying) {
+  if (space.border) return space.border.away(x, z) <= space.border.reach - INSIDE;
   const ox = space.cx ?? space.origin?.x ?? 0,
     oz = space.cz ?? space.origin?.z ?? 0;
   if (flying) {

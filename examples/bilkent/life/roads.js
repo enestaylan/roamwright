@@ -15,6 +15,7 @@ import { CIRCUIT, STOPS } from '../stops.js';
 
 const SEEN = [-560, -1990, 1412, 730], // to the far ends of the avenue and its arms
   WEST = /^1606/, // whose cars turn off behind the trees at its end, before the small ring there
+  DORMITORIES = /^160[78]/, // between which there is always something under way
   AVENUE = /Cadde/, // two lanes each way with a median between them
   PACE = { boulevard: 13.5, avenue: 10.5, street: 7.5, crossing: 4.2 }, // metres a second: forty an hour, as the signs say, fifty past the gate, and slower between the houses
   // how often each is met: small cars and saloons most, a yellow taxi, the minibus of a department, now and then a delivery or a bus of the city
@@ -43,11 +44,13 @@ export const driven = planRoads({
         aside,
         pace: PACE[isPast ? 'boulevard' : isAvenue ? 'avenue' : 'street'],
         rank: isAvenue ? 3 : 2,
+        ...(DORMITORIES.test(name) && width < 7 && { drawn: 3 }),
         ...(arm && { joins: 3.2 }),
       };
     },
   ),
   within: SEEN,
+  near: 4, // the roads between the dormitories end a step short of those they come from
   leadsOn: ([x, z]) => (x < -390 && z < -410) || (x > 480 && z < -1250), // and every arm past the gate goes on into the town
   lines: linesAtLights(ROUND_ROADS),
   slows: readMapLine(POINTS.crossings).map(([x, z]) => ({ x, z, pace: PACE.crossing, long: 5 })),
@@ -89,9 +92,9 @@ export const startRoads = (heightAt, onFoot) =>
     roads: driven,
     signals: lights,
     isRoad: ([x, z]) => roadSheet().isOnRoad(x, z),
-    count: 120,
+    count: 138,
     kinds,
-    line: { line: CIRCUIT, stops: STOPS, count: 3, right: 1.85 },
+    line: { line: CIRCUIT, stops: STOPS, count: 4, right: 1.85 },
     heightAt,
     onFoot,
     seed: 1,

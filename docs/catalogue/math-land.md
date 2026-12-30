@@ -94,6 +94,21 @@ const top = height(60, 10);
 
 **Gives back:** The height with the cuts.
 
+## One picture for a land many kilometres wide, sharp where one stands
+
+`midwardSheet` of `math/land/drawn-in-picture.js` ([Matter and motion](matter.md)). The picture of a wide land laid so that its middle has the most of the dots: near the middle a dot is two metres, at the horizon twenty. What lies on the land is drawn into it by its outlines and lines in metres. Plain arrays, worker-safe.
+
+```js
+import { drawArea, drawLine, midwardSheet } from 'roamwright/math/land/drawn-in-picture.js';
+
+const sheet = midwardSheet({ size: 256, reach: 9000, near: 900 }),
+  kinds = new Uint8Array(256 * 256);
+drawArea(sheet, kinds, [[-300, 0], [400, 0], [0, 900]], 3);
+drawLine(sheet, kinds, [[-9000, 200], [9000, -500]], 24, 255);
+```
+
+**Gives back:** `dotAt` may lie outside the picture; `dotSize` is how many metres a dot there is.
+
 ## Spots spread over a whole land from which to look whether it is right
 
 `approachPoint` of `math/land/ground-samples.js` ([Matter and motion](matter.md)). Points spread over a land's whole window, of three kinds a look check wants besides its towns: open country, coast and road. Pure and worker-safe: the caller says where the ground is dry, where the settlements and ways are, and the module lays a lattice over the window and keeps one point of each kind per block of it.

@@ -127,13 +127,13 @@ export function layGround({
   tile = 48,
 }) {
   let filed = 0;
+  const side = Math.round(tile / cell) * cell;
   const ordered = () => filed++,
-    pieces = createFiledParts(ordered), // what lies where
-    rims = createFiledParts(ordered), // what stands on it
-    beds = createFiledParts(ordered), // and where a rim lies in it, and no ground under that
+    pieces = createFiledParts(ordered, side), // what lies where
+    rims = createFiledParts(ordered, side), // what stands on it
+    beds = createFiledParts(ordered, side), // and where a rim lies in it, and no ground under that
     lines = new Map(); // of each area: the lines of its edge
-  const side = Math.round(tile / cell) * cell,
-    tileX = x => Math.floor((x - rect.x0) / side),
+  const tileX = x => Math.floor((x - rect.x0) / side),
     tileZ = z => Math.floor((z - rect.z0) / side);
 
   // Each square of the land is two level halves, as it is drawn: two pieces of a square then meet without a gap.

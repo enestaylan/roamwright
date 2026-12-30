@@ -33,6 +33,19 @@ const MEET = 0.8, // metres at which two points of the map's lines are one
 /** Metres people keep from the houses beside a way, unless told. */
 export const FROM_WALLS = 0.7;
 
+// The least and the greatest of a line's `x` and `z`, and whether two such boxes have not even an end in common.
+function boxOf(line) {
+  const box = [Infinity, Infinity, -Infinity, -Infinity];
+  for (const [x, z] of line) {
+    box[0] = Math.min(box[0], x);
+    box[1] = Math.min(box[1], z);
+    box[2] = Math.max(box[2], x);
+    box[3] = Math.max(box[3], z);
+  }
+  return box;
+}
+const areApart = (a, b) => a[0] > b[2] + MEET || b[0] > a[2] + MEET || a[1] > b[3] + MEET || b[1] > a[3] + MEET;
+
 /**
  * Ways of a map with a point wherever two of them cross, or one ends on another, for `footNet` to join them there: a drawn line tells only of its own bends.
  *
@@ -41,7 +54,8 @@ export const FROM_WALLS = 0.7;
  * @returns {T[]} The same ways, each with a line of its own.
  */
 export function joinWays(ways) {
-  const adds = ways.map(({ line }) => line.map(() => [])); // behind each point: `[share of the piece, x, z]`
+  const adds = ways.map(({ line }) => line.map(() => [])), // behind each point: `[share of the piece, x, z]`
+    boxes = ways.map(({ line }) => boxOf(line));
   ways.forEach(({ line: own }, n) => {
     for (let i = 1; i < own.length; i++) {
       const [[ax, az], [bx, bz]] = [own[i - 1], own[i]],
@@ -52,8 +66,9 @@ export function joinWays(ways) {
         const share = ((x - ax) * dx + (z - az) * dz) / (long * long);
         if (share * long > MEET && (1 - share) * long > MEET) adds[n][i - 1].push([share, x, z]);
       };
+      const here = boxOf([own[i - 1], own[i]]);
       ways.forEach(({ line }, other) => {
-        if (other === n) return;
+        if (other === n || areApart(here, boxes[other])) return;
         for (const [x, z] of [line[0], line.at(-1)]) {
           const off = Math.abs((x - ax) * dz - (z - az) * dx) / long;
           if (off < MEET) add(x, z);
@@ -185,6 +200,28 @@ export function islandsOf({ nodes, links }) {
     }
   });
   return { of, most: long.indexOf(Math.max(...long)) };
+}
+
+/**
+ * Ways by what hangs together, for a place whose parts no way joins: each part has people of its own, for nobody gets from one to another.
+ *
+ * @template {{ line: number[][] }} T
+ * @param {readonly T[]} ways Those that share a point meet there (`joinWays`).
+ * @returns {{ ways: T[], long: number }[]} The parts, the longest first, and how many metres of ways each has.
+ */
+export function waysApart(ways) {
+  const net = footNet(ways),
+    { of } = islandsOf(net),
+    { nearest } = createFootRoutes(net),
+    parts = new Map();
+  for (const way of ways) {
+    const [[ax, az], [bx, bz]] = way.line,
+      island = of[nearest((ax + bx) / 2, (az + bz) / 2).link],
+      part = parts.get(island) ?? parts.set(island, { ways: [], long: 0 }).get(island);
+    part.ways.push(way);
+    part.long += way.line.slice(1).reduce((sum, [x, z], i) => sum + Math.hypot(x - way.line[i][0], z - way.line[i][1]), 0);
+  }
+  return [...parts.values()].sort((a, b) => b.long - a.long);
 }
 
 /**

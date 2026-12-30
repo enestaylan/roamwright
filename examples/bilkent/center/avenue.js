@@ -375,6 +375,15 @@ function avenuePaint(roads, asphalt, sweeps, isOnRoad) {
 }
 
 /**
+ * Where one walks beside the avenue.
+ * @returns {{ line: number[][], width: number }[]} The middles of its pavements, metres.
+ */
+export const avenuePavements = () =>
+  avenueWalks(stretches(ROUND_ROADS.filter(road => road.isAvenue)), 0)
+    .filter(({ line, width }) => line && width > 2 && width < 2.5)
+    .map(({ line, width }) => ({ line, width }));
+
+/**
  * @param {object[]} roads The joined avenue and its side streets.
  * @param {object} asphalt The road surface and height.
  * @param {object[]} sweeps Curves of the turning lanes.

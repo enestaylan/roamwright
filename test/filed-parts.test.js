@@ -41,3 +41,12 @@ test('files that share their numbers are ordered together', () => {
   high.file(oblong(0, 0, 4, 4));
   assert.deepEqual([low.at(1, 1).order, high.at(1, 1).order], [0, 1]);
 });
+
+test('on a broad tile, a rounded corner stays on the shared edge', () => {
+  const index = createFiledParts(undefined, 512);
+  index.file(oblong(10, 10, 2, 2), { name: 'field' });
+  index.file(oblong(12 + 1e-10, 10, 2, 2), { name: 'road' });
+  assert.equal(index.at(12, 11).name, 'road');
+  assert.equal(index.at(12 - 1e-6, 11).name, 'field');
+  assert.equal(index.over(0, 0, 512).length, 2);
+});

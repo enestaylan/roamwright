@@ -783,6 +783,19 @@ const { vnoise } = createNoise(7),
 
 **Gives back:** `field`: what `fieldsAt` found at the point it was last asked about (its reach, use, tone, canals, the season's work and the plan's axes); `useAt`: each use with the cumulative share up to and including it.
 
+## The woods and planted slopes round a place, out to the horizon
+
+`planFarWoods` of `geometry/plants/far-woods.js` ([Groups and places](place.md)). The trees of a wide land seen from its middle: close together where one makes out each of them, and farther off one crown for ever more trees, so that a wood is a wood at a hundred metres as at eight thousand. Woods stand where the land's cover has them; on open slopes young trees stand in rows, as they were planted, in patches. Worker-safe.
+
+```js
+import { planFarWoods } from 'roamwright/geometry/plants/far-woods.js';
+
+const [trees] = planFarWoods({ kindAt: x => (x > 900 ? 'wood' : null), heightAt: () => 0, from: 400, to: 6000 });
+trees.places; // x, y, z and the breadth of each crown
+```
+
+**Gives back:** File by file, for each tree x, y, z and the breadth of its crown, metres; and its height as a share of 24 m, its shade and its turn, 0 to 255 each, and 0 for a conifer or 255 for a tree with leaves. **Shown by:** [bilkent/around/country.js](../../examples/bilkent/around/country.js).
+
 ## Trees blown down, with the boughs of those that stand
 
 `laidCrown` of `geometry/plants/laid-crown.js` ([Matter and motion](matter.md)). Where the crown of a standing tree lies once the tree has fallen: the same boughs, laid along the slope from its foot, crushed flat under their own weight and rolled any way. So a wood blown down is made of the wood that stands (`plant-trees.js`), with a trunk and a torn-up plate of its own.

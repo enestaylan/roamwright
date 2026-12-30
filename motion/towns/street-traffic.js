@@ -158,7 +158,9 @@ export function createStreetTraffic({
     // a rider keeps to the near side; who drives goes straight on more often than not
     let left = 0;
     const goesOn = vehicle.kind.keepsOn && open.some(id => links[id].turn === 'on'),
-      weight = id => (links[id].turn === 'on' ? 3 : goesOn ? 0 : links[id].turn === 'left' ? (vehicle.kind.slender ? 0.3 : 1) : 1.2);
+      weight = id =>
+        (lanes[links[id].to].drawn ?? 1) *
+        (links[id].turn === 'on' ? 3 : goesOn ? 0 : links[id].turn === 'left' ? (vehicle.kind.slender ? 0.3 : 1) : 1.2);
     for (const id of open) left += weight(id);
     left *= random();
     for (const id of open) if ((left -= weight(id)) <= 0) return links[id];
