@@ -11,6 +11,8 @@ import { PARK_WIRE } from '../examples/bilkent/around/boulevard.js';
 import { ROUND_ROADS } from '../examples/bilkent/outskirts.js';
 import { HILL_TRACKS } from '../examples/bilkent/around/east-hill.js';
 import { GARDEN_TRACKS } from '../examples/bilkent/around/market-bank.js';
+
+import marmara, { around as canteen } from '../examples/bilkent/buildings/marmara.js';
 import { plans } from '../examples/bilkent/buildings.js';
 import { estateJobs } from '../examples/bilkent/estates/work.js';
 import { coffeeGrounds } from '../examples/bilkent/coffee-house/grounds.js';
@@ -48,6 +50,16 @@ const ground = campusGround(plans),
   ),
   lines = MAIN_WALK.map(({ line }) => readMapLine(line)),
   byWalk = stems.filter(({ x, z }) => Math.abs(x + 27) < 25 && z > 145 && z < 330);
+
+test('the trees below Marmara clear both the terrace and its glass rail', () => {
+  const [east, south] = marmara.at,
+    deck = canteen.decks[0].outline.map(([x, z]) => [x + east, z + south]),
+    rail = [...deck, deck[0]];
+  for (const { x, z } of stems) {
+    if (Math.abs(x - east) > 40 || Math.abs(z - south) > 50) continue;
+    assert.ok(!insidePolygon(deck, x, z) && lineDistance(rail, x, z) >= 2.7, `tree at ${x}, ${z}`);
+  }
+});
 
 test('the pine bend has a dry needle bed, while the lawns carry scattered leaves', () => {
   const wood = ground.areas.find(area => area.seed === GRASS_LITTER.needles && area.surface === 'grass');
