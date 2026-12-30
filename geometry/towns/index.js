@@ -209,6 +209,7 @@ export { footWays, mapCrossings } from './foot-ways.js';
 export { placeThings, medianFittings, doorsteps, DOORSTEP_KINDS } from './quarter-things.js';
 export { STAND_SIDES, stepStand } from './step-stand.js';
 export { arcLine, buildScreens } from './screen-walls.js';
+export { hangDish } from './city-wall-things.js';
 export { LEVEL } from './city-window.js';
 export { buildEmbankment, buildQuay, postHeads } from './city-embankment.js';
 export { kerbBags, placesBeside, strewBeside } from './beside-line.js';

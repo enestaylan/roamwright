@@ -39,6 +39,18 @@ test('leaves of another colour are asked for by their greens, and a tree nobody 
   assert.throws(() => growKind('beanstalk'), /no tree "beanstalk"/);
 });
 
+test('the breadth of a conifer follows its branch angles in both forms', () => {
+  const slender = growKind('cypress'),
+    broad = growKind('cypress', { whorls: { pitch: [0.4, 1.05], reach: 3.6 } }),
+    width = parts => {
+      const tree = partsGeometry(parts);
+      tree.computeBoundingBox();
+      return tree.boundingBox.max.x - tree.boundingBox.min.x;
+    };
+  for (const form of ['near', 'far']) assert.ok(width(broad[form]) > width(slender[form]) * 1.5);
+  assert.throws(() => growKind('maple', { whorls: { reach: 2 } }), /no whorls/);
+});
+
 test('the poplars rise well above their spread and the juniper covers the ground, near and far', () => {
   for (const [name, form] of [
     ['whitePoplar', 0],

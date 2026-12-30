@@ -210,6 +210,19 @@ finial(into, { aside: 4, up: 9, high: 1.6, ends: 'cross', balls: 1 }); // on the
 finial(into, { aside: 8, up: 7, high: 1.4, ends: 'vane', gilt: 0x4a4c4e, turn: 0.7 }); // on a town hall
 ```
 
+## A dish, rain pipes, cables or old patches on a wall of a town of today
+
+`hangDish` of `geometry/towns/city-wall-things.js` ([Parts](part.md)). What years leave on the walls of a town of today: rain pipes with their hoppers and brackets, cables and their boxes, dishes, vents, the plates of iron ties; and on the bare walls between houses the patches, the line of a roof long gone and a sign that has all but faded, in a script nobody reads. Each is built in the frame of its wall. Worker-safe.
+
+```js
+import { CityFaces, wallFrame } from 'roamwright/geometry/builder/city-surface.js';
+import { hangDish } from 'roamwright/geometry/towns/city-wall-things.js';
+
+const walls = new CityFaces();
+walls.place(wallFrame([0, 0], [6, 0], 0).frame);
+hangDish({ walls, dress: { seed: 4 } }, 2.5, 4);
+```
+
 ## A dome on a tower, a gatepost or a rotunda; a dome of stained glass, from outside or within
 
 `capDome` of `geometry/towns/dome-parts.js` ([Parts](part.md)). Domes as parts of a great building: a plain half sphere for a turret, a gatepost or a lantern, and one of leaded panes between broad ribs, seen from outside or, where it is over a hall, from within; and one whose crown has fallen in. (A dome laid in gores on its ring, whole or still building, is `domeRoof` of house-parts.js.) Worker-safe.
@@ -1706,6 +1719,5 @@ const yards = planBackYards({ plots, lanes }); // each { x, z, wide, deep, turn,
 - `geometry/towns/city-roof-plant.js`: What stands on the large flat roofs of a city and on the terraces where its towers step back: a house for the machines in the middle, open cooling towers with their fans, runs of ducts, groups of water tanks, the crane that hangs the window cleaners over the edge, solar panels, decks with plants and seats.
 - `geometry/towns/city-roof-things.js`: What stands on the flat roofs of a town of today: stair heads, lift houses, water tanks on legs, coolers, ducts, vents, roof lights, aerials, dishes, sun panels and chimneys.
 - `geometry/towns/city-styles.js`: The ways houses of today's towns are built, as rows of numbers and names: which uses and ages a row is for, how high it goes, how its front is divided, what it is made of, how it ends at the top and what hangs on it.
-- `geometry/towns/city-wall-things.js`: What years leave on the walls of a town of today: rain pipes with their hoppers and brackets, cables and their boxes, dishes, vents, the plates of iron ties; and on the bare walls between houses the patches, the line of a roof long gone and a sign that has all but faded, in a script nobody reads.
 - `geometry/towns/city-walling.js`: The wall of a house of today by itself: pierced for its windows, in the house's own stuffs, and what room lies behind each window.
 - `geometry/towns/drum-openings.js`: Where the door and the windows of a round wall are.
