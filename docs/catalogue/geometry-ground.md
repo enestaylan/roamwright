@@ -243,7 +243,7 @@ const areas = [
 ];
 ```
 
-**Gives back:** Areas for `layGround`. **Shown by:** [bilkent/road-looks.js](../../examples/bilkent/road-looks.js).
+**Gives back:** Areas for `layGround`. **Shown by:** [bilkent/road-looks.js](../../examples/bilkent/road-looks.js), [bilkent/roads.js](../../examples/bilkent/roads.js).
 
 ## An old street whose asphalt was dug up and patched
 
@@ -453,7 +453,7 @@ roads[0].line; // [[0, y, 0], [0, y, 6], ...]
 roadHeights(roads)(1, 30); // the first one's there
 ```
 
-**Gives back:** For each road its points as `[x, y, z]`, more of them than were given. **Shown by:** [bilkent/levels.js](../../examples/bilkent/levels.js).
+**Gives back:** For each road its points as `[x, y, z]`, more of them than were given. **Shown by:** [bilkent/ground.js](../../examples/bilkent/ground.js), [bilkent/levels.js](../../examples/bilkent/levels.js).
 
 ## Roads that bend in curves, though the map tells them by a few points
 
