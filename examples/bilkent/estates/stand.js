@@ -4,7 +4,6 @@
  */
 import { Vector2, Vector3 } from 'three';
 import { orderCityHouses } from 'roamwright/geometry/towns/city-house-jobs.js';
-import { NET_WEAVE } from 'roamwright/geometry/towns/play-court.js';
 import { addHouses } from 'roamwright/motion/solids/house-solids.js';
 import { createPieceBatch } from 'roamwright/rendering/batches/piece-batch.js';
 import { ANY_WORLD, putUnderLamps } from 'roamwright/rendering/light/lamp-light.js';
@@ -13,7 +12,7 @@ import { createSmallPlants } from 'roamwright/rendering/plants/plant-material.js
 import { overFrames } from 'roamwright/runtime/frames/in-steps.js';
 import { cityMesh } from 'roamwright/rendering/towns/city-mesh.js';
 import { createCityQuarterView } from 'roamwright/rendering/towns/city-quarter-view.js';
-import { createWireMesh } from 'roamwright/rendering/towns/wire-mesh.js';
+import { quarterFenceMeshes } from 'roamwright/rendering/towns/quarter-fences.js';
 import { LOW } from '../data/planting.js';
 import { ESTATES } from './extent.js';
 import { orderGreen, orderHouses, orderWalls } from './work.js';
@@ -72,11 +71,7 @@ export function standEstates(
     const { walls, solids, meshes } = await orderWalls(workers);
     addHouses(spaces, solids, { room: 0.2 });
     await overFrames(layWalls(walls));
-    group.add(
-      cityMesh(meshes.posts, outside),
-      createWireMesh(meshes.panels, { colour: 0x4b6355, uniforms }),
-      createWireMesh(meshes.nets, NET_WEAVE),
-    );
+    group.add(...quarterFenceMeshes(meshes, outside, { wire: { colour: 0x4b6355, uniforms } }));
   }
   async function standGreen() {
     const { hedges, bushes, blooms, reeds } = await orderGreen(workers);

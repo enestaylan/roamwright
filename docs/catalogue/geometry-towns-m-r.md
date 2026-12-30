@@ -54,7 +54,7 @@ const faces = new CityFaces(),
 scene.add(cityMesh(faces, kit.outside), createWireMesh(panels, { uniforms }));
 ```
 
-**Gives back:** The mesh and its barriers for `addHouses`. Barriers follow the slope panel by panel and join on level ground. An open gate lets one by. **Shown by:** [bilkent/estates/work.js](../../examples/bilkent/estates/work.js), [bilkent/lojmans/school.js](../../examples/bilkent/lojmans/school.js).
+**Gives back:** The mesh and its barriers for `addHouses`. Barriers follow the slope panel by panel and join on level ground. An open gate lets one by. **Shown by:** [bilkent/lojmans/school.js](../../examples/bilkent/lojmans/school.js), [bilkent/lojmans/slope.js](../../examples/bilkent/lojmans/slope.js).
 
 ## A climbing frame, a playground's tower with its net, ladder and slide, or a toy house
 
@@ -414,7 +414,7 @@ planMappedQuarter({
 const reply = buildMappedQuarter({ houses: [{ outline: [[0,0],[18,0],[18,10],[0,10]] }] }, { allFronts: true });
 ```
 
-**Gives back:** As `planQuarter` gives it, without streets of its own: the ground is the world's. `houses`: descriptions for `buildHouse` with their middle `x`, `z`, in the order given; `houseAt` is the number of the one that stands at a place, -1 for none. **Shown by:** [bilkent/estates/work.js](../../examples/bilkent/estates/work.js), [istanbul-today/town.js](../../examples/istanbul-today/town.js).
+**Gives back:** As `planQuarter` gives it, without streets of its own: the ground is the world's. `houses`: descriptions for `buildHouse` with their middle `x`, `z`, in the order given; `houseAt` is the number of the one that stands at a place, -1 for none. **Shown by:** [istanbul-today/town.js](../../examples/istanbul-today/town.js).
 
 ## A round hall: tiers of seats about a floor, and a cone of a roof with a smoke hole
 
@@ -583,7 +583,7 @@ const { panels, nets, solids } = buildPlayCourt(faces, court, { y: land.groundAt
 scene.add(createWireMesh(panels), createWireMesh(nets, NET_WEAVE));
 ```
 
-**Gives back:** `points` its outline at the fence, `grade` the level it needs and `areas` its floors and lines, as `createLaidLand` takes them; `own`, what `buildPlayCourt` reads. **Shown by:** [bilkent/estates/stand.js](../../examples/bilkent/estates/stand.js), [bilkent/lojmans/courts.js](../../examples/bilkent/lojmans/courts.js).
+**Gives back:** `points` its outline at the fence, `grade` the level it needs and `areas` its floors and lines, as `createLaidLand` takes them; `own`, what `buildPlayCourt` reads. **Shown by:** [bilkent/lojmans/courts.js](../../examples/bilkent/lojmans/courts.js), [bilkent/lojmans/show.js](../../examples/bilkent/lojmans/show.js).
 
 **In `NET_WEAVE`:** `weave`, `cell`, `wire`, `colour`, `metalness`, `roughness`.
 
@@ -1144,6 +1144,21 @@ console.log(full.walls.position.length > empty.walls.position.length); // true
 const walls = new CityFaces().place({ x: 0, y: 0, z: 5, ax: 1, az: 0, nx: 0, nz: 1 });
 washingLine({ walls, dress: { seed: 1 }, level: LEVEL.near }, 0.6);
 ```
+
+## Worker jobs for houses, walls, garden beds and trees of a mapped quarter
+
+`mappedQuarterJobs` of `geometry/towns/mapped-quarter-jobs.js` ([Groups and places](place.md)). Build a mapped neighbourhood in independent worker jobs. A distant view can order just the houses and trees, leaving the walls and beds until the visitor comes closer.
+
+```js
+import { mappedQuarterJobs } from 'roamwright/geometry/towns/mapped-quarter-jobs.js';
+const jobs = mappedQuarterJobs({
+  plan: () => ({ houses: [{ outline: [[0,0],[18,0],[18,10],[0,10]] }] }),
+  grounds: () => ({ wire: [{ line: [[0,12],[18,12]] }] }),
+});
+const { meshes } = jobs.walls();
+```
+
+**Gives back:** Jobs for `attachWorker`, one for each supplied recipe. **Shown by:** [bilkent/estates/work.js](../../examples/bilkent/estates/work.js).
 
 ## Inner parts that several share
 

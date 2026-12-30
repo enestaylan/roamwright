@@ -2,6 +2,7 @@
  * The grassy reservation from the main gate to the lights and the paved one on the eastern boulevard.
  * @module
  */
+import { plantTreePits } from 'roamwright/geometry/plants/planted-ways.js';
 import { nearestOnLine, placesAlong } from 'roamwright/math/plane/along-line.js';
 import { MEDIAN_BED, MEDIAN_LOW } from '../data/planting.js';
 import { ROUND_ROADS } from '../outskirts.js';
@@ -41,9 +42,8 @@ export const EAST_MEDIAN = {
   kerbNose: 0.027,
 };
 
-/** The plane by the shelter, the older poplars opposite the ivy and the younger trees on the climb.
- * Species, sizes and the intervals between the photographed groups are estimates. */
-export const MEDIAN_TREES = Object.entries({
+// prettier-ignore
+const PLANTED = {
   plane: [
     [1242.4,-949,0.57],[1247.25,-813,0.49],[1251.75,-788,0.44],[1270.21,-707,0.69],[1274.79,-687,0.66],
     [1280.51,-662,0.6],[1283.48,-649,0.45],[1288.52,-627,0.44],[1304.58,-553,0.43],[1321.52,-472,0.5],
@@ -61,4 +61,8 @@ export const MEDIAN_TREES = Object.entries({
     [1339.08,-394,0.39],[1347.87,-358,0.44],[1353.48,-335,0.54],[1362.76,-297,0.34],[1367.13,-279,0.41],
     [1373.74,-251,0.36],[1386.49,-197,0.43],[1392.39,-172,0.38],[1401.43,-122,0.37],
   ],
-}).flatMap(([name, row]) => row.map(([x, z, size]) => ({ name, x, z, size, half: size > 0.7 ? 0.59 : 0.42 }))); // prettier-ignore
+};
+
+/** The plane by the shelter, the older poplars opposite the ivy and the younger trees on the climb.
+ * Species, sizes and the intervals between the photographed groups are estimates. */
+export const MEDIAN_TREES = plantTreePits(PLANTED, size => (size > 0.7 ? 0.59 : 0.42));

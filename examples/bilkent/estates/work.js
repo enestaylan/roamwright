@@ -2,11 +2,9 @@
  * What a worker does of the estates while the world opens: it plans their houses, makes the form each has from afar, and grows their woods.
  * @module
  */
-import { CityFaces } from 'roamwright/geometry/builder/city-surface.js';
 import { insideFootprints } from 'roamwright/geometry/ground/point-buckets.js';
 import { clearGround } from 'roamwright/geometry/towns/clear-ground.js';
-import { buildMeshFence } from 'roamwright/geometry/towns/mesh-fence.js';
-import { buildMappedQuarter } from 'roamwright/geometry/towns/mapped-quarter.js';
+import { mappedQuarterJobs } from 'roamwright/geometry/towns/mapped-quarter-jobs.js';
 import { officeRailings, WALK_WIRE } from '../around/dogramaci.js';
 import { fitBoulevardMasts } from '../around/masts.js';
 import { bareLand } from '../levels.js';
@@ -39,32 +37,25 @@ function freeGround() {
   return (x, z) => offRoads(x, z) && offDrive(x, z) && !builtAt(x, z) && !onPaving(x, z);
 }
 
-// The club and boulevard use the same weave. Keep the long row of posts in its own mesh for culling.
-function wallsAndGrounds(land) {
-  const club = clubHalls(),
-    posts = new CityFaces(),
-    wire = WALK_WIRE.map(form => buildMeshFence(posts, { ...form, heightAt: land.heightAt })),
-    masts = fitBoulevardMasts(posts, land.bareAt),
-    parts = [estateWalls(), pondDeck(), club, officeRailings(land)];
-  return {
-    meshes: { posts: posts.parts(), panels: [...club.meshes.panels, ...wire.flatMap(row => row.panels)], nets: club.meshes.nets },
-    walls: parts.flatMap(({ walls }) => walls),
-    solids: [...parts, ...wire].flatMap(({ solids }) => solids).concat(masts),
-  };
-}
+// Keep the club and the boulevard on the same weave, with a separate mesh for the metalwork.
+const grounds = land => ({
+  parts: [estateWalls(), pondDeck(), clubHalls(), officeRailings(land)],
+  wire: WALK_WIRE,
+  heightAt: land.heightAt,
+  fittings: posts => fitBoulevardMasts(posts, land.bareAt),
+});
+
+const recipes = {
+  names: { houses: HOUSES, green: HEDGES, walls: WALLS, trees: TREES },
+  plan: () => ({ houses: estateHouses(), streets: STREETS, heightAt: bareLand, things: estateThings(freeGround()) }),
+  fronts: { allFronts: true, shops: shopsOfHouse },
+  green: () => ({ hedges: estateHedges(freeGround()), ...estateGardens(), reeds: pondReeds() }),
+  trees: woods,
+};
 
 /** @param {Function} land The laid ground for the walls along the graded boulevard.
  * @returns {Record<string, Function>} The jobs by their names, for `attachWorker`. */
-export const estateJobs = land => ({
-  [HOUSES]: () =>
-    buildMappedQuarter(
-      { houses: estateHouses(), streets: STREETS, heightAt: bareLand, things: estateThings(freeGround()) },
-      { allFronts: true, shops: shopsOfHouse },
-    ),
-  [HEDGES]: () => ({ hedges: estateHedges(freeGround()), ...estateGardens(), reeds: pondReeds() }),
-  [WALLS]: () => wallsAndGrounds(land()),
-  [TREES]: () => woods().map(({ kind, x, z, size }) => ({ kind, x, z, size })),
-});
+export const estateJobs = land => mappedQuarterJobs({ ...recipes, grounds: () => grounds(land()) });
 
 /**
  * @param {object} pool Workers that do {@link estateJobs}.

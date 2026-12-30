@@ -36,15 +36,8 @@ const railing = {
   wall: { high: 0.69, thick: 0.34, stuff: ['stone', 0xc7bba6, 0.46] },
 };
 
-/**
- * @param {object} land The finished roadside, including the drives crossing the footway.
- * @param {(x: number, z: number) => number} land.heightAt Finished grade in metres.
- * @param {(x: number, z: number) => string} land.surfaceAt Surface underfoot, for the openings.
- * @returns {ReturnType<typeof roadsideFences>} Both views of the ironwork and its footprint.
- */
-export function officeRailings({ heightAt, surfaceAt }) {
-  const street = ROUND_ROADS.find(road => road.leg === 'south');
-  return roadsideFences({
+const street = ROUND_ROADS.find(road => road.leg === 'south'),
+  frontage = {
     streets: [{ ...street, way: street.leg }],
     rows: [{ way: street.leg, side: 'r', form: 'railing', where: (x, z) => z > -1280 && z < -880 }],
     forms: { railing },
@@ -53,10 +46,14 @@ export function officeRailings({ heightAt, surfaceAt }) {
     step: 1,
     piece: 38,
     far: { bar: 0.56, post: 5.3, heads: 'plain' },
-    heightAt,
-    isOpen: (x, z) => isSoil(surfaceAt(x, z)),
-  });
-}
+  };
+
+/** The fence follows the finished grade and leaves the paved drives open.
+ * @param {object} land The laid boulevard with heightAt and surfaceAt.
+ * @returns {ReturnType<typeof roadsideFences>} Both views of the ironwork and its footprint.
+ */
+export const officeRailings = ({ heightAt, surfaceAt }) =>
+  roadsideFences({ ...frontage, heightAt, isOpen: (x, z) => isSoil(surfaceAt(x, z)) });
 
 // The break in the ivy comes at the security cabin. The spruces between the hall and hotel stand in the open.
 // At the bend the wire passes on the street side of an older pine. The ends of the runs are estimates.
