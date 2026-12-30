@@ -15,9 +15,11 @@ import { ROUND_ROADS, roadSheet } from './outskirts.js';
 import { classOf, isOfStaff } from './road-looks.js';
 import { LOT_LAMPS } from './roads.js';
 import { OTHER_STOPS, campusSigns } from './signs.js';
+import { STAFF_LAMPS } from './staff-quarter.js';
 import { WALKS } from './walks.js';
 
-const SEEN = 620; // metres from the square within which roads are furnished
+const SEEN = 620, // metres from the square within which roads are furnished
+  LIT = 18; // metres round a road's lamp within which no globe stands on the pavement
 
 function walkClass([x, z]) {
   if (x > 60 && x < 125 && z > -215 && z < -125) return 'plaza';
@@ -62,17 +64,22 @@ export function furniture({ standing, crossings, isFree }) {
       clear: [...clear, ...byRoads.filter(({ kind }) => kind === 'roadLamp').map(({ x, z }) => ({ x, z, r: 22 }))],
       ...{ isOnRoad, isFree, standing: [...occupied, ...byRoads], seed: 32 },
     });
-  const ways = WALKS.map(({ line, ...row }) => ({ ...row, line: readMapLine(line) }))
-    .filter(({ line, width }) => width >= 1.6 && isNear(line) && !line.every(point => insidePolygon(PRECINCT, ...point)))
-    .map(way => ({ ...way, things: BY_WALKS[walkClass(way.line[way.line.length >> 1])] }));
+  const masts = [...byRoads, ...byKerb].filter(({ kind }) => kind === 'roadLamp'),
+    globes = STAFF_LAMPS.filter(([x, z]) => !masts.some(mast => Math.hypot(mast.x - x, mast.z - z) < LIT)).map(([x, z, ax, az]) => ({
+      ...{ kind: 'globe', colour: 0x5d6563, up: 4.4, x, z, ax, az, pick: 0.5 },
+    })),
+    ways = WALKS.map(({ line, ...row }) => ({ ...row, line: readMapLine(line) }))
+      .filter(({ line, width }) => width >= 1.6 && isNear(line) && !line.every(point => insidePolygon(PRECINCT, ...point)))
+      .map(way => ({ ...way, things: BY_WALKS[walkClass(way.line[way.line.length >> 1])] }));
   return [
     ...placed,
     ...byRoads,
     ...byKerb,
+    ...globes,
     ...furnishWays({
       ...{ ways, clear, seed: 57 },
       isFree: (x, z) => !isOnRoad(x, z) && isFree(x, z),
-      standing: [...occupied, ...byRoads, ...byKerb],
+      standing: [...occupied, ...byRoads, ...byKerb, ...globes],
     }),
   ];
 }

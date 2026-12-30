@@ -306,7 +306,7 @@ function partsOf(ways, { doors, stays, seated, passes, queues, posts }) {
  *   `storey` (0, the ground floor, unless told), what they do there, a word of `INDOORS` or its own weights, and what `share` of the seats is taken or how `many` people there are; `hours` when,
  *   as `shareAt` reads them; `seats` only on these things. Who does `shop` stands before the shelves and counters of the room and waits at its tills (the `stands` of its things); `along`, lines `[[x, z], ...]` in the plan's own metres, are where one walks in a room, in place of the
  *   way along its front: of a room of a shape, or with things in it that the plain ones would go through, or the aisles of a market. Two that no way joins, before a row of tills and behind it, get the shortest way between them. `[]` where the lines told with another room go on through this one. A row that `does: 'pass'` tells how many go along the corridors at its `hours`, and with a `room` and its `along` only where one goes there.
- *   In place of the seats a row tells `spots`, `[x, z, yaw, height]` in the plan's metres, and how they `rest` there (`look`, `talk`, `ground`, `cross`); or the `line` people wait in, from the counter back, and how many seconds each is served, `serves`.
+ *   In place of the seats a row tells `spots`, `[x, z, yaw, height]` in the plan's metres, and how they `rest` there (`wait` unless told, `look`, `phone`, `bend`, `talk`, `ground`, `cross`); or the `line` people wait in, from the counter back, and how many seconds each is served, `serves`.
  *   Behind the counters and at the tills of each room so named somebody works, as long as anyone comes; not with `staff: false`.
  *   With a `teacher`, the name of a look, somebody stands before those who sit there and at the board, at the same hours.
  * @param {object} [o]
@@ -356,7 +356,7 @@ export function readIndoors(building, rows, { seed = 0, doings = INDOORS, kinds 
       if (row.room && !rooms.some(({ name }) => name === row.room))
         throw new Error(`peopleIndoors: storey ${storey} has no room "${row.room}"`);
     for (const room of rooms) {
-      const isPlain = PASSAGES.has(room.told.use) || (!room.told.use && !room.told.hall);
+      const isPlain = !room.told.over && (PASSAGES.has(room.told.use) || (!room.told.use && !room.told.hall));
       if (!isPlain && !told.has(room.name)) continue;
       const within = floorOf(room),
         boxes = boxesOfRoom(building, room, within),
@@ -421,7 +421,7 @@ export function readIndoors(building, rows, { seed = 0, doings = INDOORS, kinds 
           shoppers({ row, own, fitted, y, within, frame: lines[0] });
           continue;
         }
-        const rest = row.rest ?? own.rest ?? 'sit',
+        const rest = row.rest ?? own.rest ?? (row.spots ? 'wait' : 'sit'),
           noted = row.spots?.map(([x, z, yaw = 0, up = 0]) => ({ x, z, yaw, y: y + up, isStation: true })) ?? fitted.seats.filter(isInRoom),
           // (nobody sits down on a belt, nor runs on a chair)
           free = noted.filter(

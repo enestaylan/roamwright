@@ -3,6 +3,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { CityFaces } from '../geometry/builder/city-surface.js';
 import { heldHeights } from '../geometry/ground/ground-heights.js';
+import { lineDistance } from '../geometry/ground/path-field.js';
 import { layCountry } from '../geometry/ground/laid-country.js';
 import { layAround } from '../geometry/premises/around-house.js';
 import { buildOutside } from '../geometry/premises/building-outside.js';
@@ -10,9 +11,12 @@ import { readBuilding } from '../geometry/premises/building-plan.js';
 import { closedSquares } from '../geometry/premises/closed-squares.js';
 import { readMapLine } from '../geometry/maps/map-features.js';
 import { insidePolygon } from '../math/plane/polygon.js';
-import { closedPlans } from '../examples/bilkent/bodies.js';
+import { closedBody, closedPlans } from '../examples/bilkent/bodies.js';
 import { BUILDINGS, plans } from '../examples/bilkent/buildings.js';
-import { PARKING } from '../examples/bilkent/data/map.js';
+import { HOUSES } from '../examples/bilkent/data/houses.js';
+import { DEAN_PARK, PARKING } from '../examples/bilkent/data/map.js';
+import { bareLand } from '../examples/bilkent/levels.js';
+import { STAFF_HOUSES, staffAreas } from '../examples/bilkent/staff-quarter.js';
 import { campusGround } from '../examples/bilkent/ground.js';
 import { roadSheet, ROUND_ROADS } from '../examples/bilkent/outskirts.js';
 import { startRoads } from '../examples/bilkent/life/roads.js';
@@ -40,17 +44,18 @@ function kinks(line, closed) {
   });
 }
 
-test('the first 48 ground tiles stay within the opening geometry budget', () => {
+test('the first 48 ground tiles stay within the opening geometry budget', t => {
   // Some 150,000 as it is laid now: half are the land and its roads, the rest the marks, the pavements, the paved islands and every kerb. Count faces rather than time a busy machine.
   const tiles = 48,
     budget = 172000;
   assert.ok(land.first >= tiles);
   let faces = 0;
   for (let i = 0; i < tiles; i++) faces += land.buildTile(i).faces;
+  t.diagnostic(`${faces} faces in the first ${tiles} tiles`);
   assert.ok(faces <= budget, `${faces} faces, budget ${budget}`);
 });
 
-test('car parks lie about level, but for the narrow ones along a steep road', () => {
+test('car parks lie about level, but for the narrow ones along a steep road', t => {
   const STEEP = 0.08,
     LARGE = 400, // square metres
     ALONG_A_FALL = '254,-156', // the road through it falls eight metres on its way
@@ -76,6 +81,7 @@ test('car parks lie about level, but for the narrow ones along a steep road', ()
     if (falls.length > LARGE && falls[falls.length >> 1] > STEEP + 0.005 && at !== ALONG_A_FALL) steep.push(at);
   }
   assert.deepEqual(steep, []);
+  t.diagnostic(`${over} of ${area} interior samples exceed ${STEEP * 100} % across ${PARKING.length} lots`);
   // as the land lies a quarter of it would be steeper
   assert.ok(over / area < 0.09, `${((over / area) * 100).toFixed(1)} % of the lots is steep`);
 });
@@ -97,6 +103,71 @@ test('the kerb of a car park runs even, whatever walk passes it at another heigh
       }
     });
   assert.ok(uneven / count < 0.03, `${((uneven / count) * 100).toFixed(1)} % of ${count}`);
+});
+
+test('the bank clears the ground floor glazing of the two houses by the market', () => {
+  for (const row of HOUSES.filter(house => house.isInCorner)) {
+    const plan = closedBody(row, bareLand),
+      building = readBuilding(plan);
+    let count = 0;
+    for (const { from, to, length, holes } of building.fronts) {
+      for (const { kind, u0, u1, v0, storey } of holes) {
+        if (kind !== 'window' || storey !== plan.cellars) continue;
+        for (const u of [u0, (u0 + u1) / 2, u1]) {
+          const x = plan.at[0] + from[0] + ((to[0] - from[0]) * u) / length,
+            z = plan.at[1] + from[1] + ((to[1] - from[1]) * u) / length,
+            clear = plan.y + v0 - land.heightAt(x, z);
+          assert.ok(clear > 0.05, plan.name + ' sill ' + told([x, z]) + ' clears the bank by ' + clear);
+          count++;
+        }
+      }
+    }
+    assert.ok(count > 0, plan.name);
+  }
+});
+
+test('the pavements of the staff quarter go clear of every house', () => {
+  const pavements = staffAreas().filter(area => area.surface === 'setts');
+  assert.ok(pavements.length);
+  for (const { line } of STAFF_HOUSES) {
+    const ring = readMapLine(line);
+    for (const [i, [x, z]] of ring.entries()) {
+      const [x0, z0] = ring.at(i - 1),
+        steps = Math.ceil(Math.hypot(x - x0, z - z0) * 2);
+      for (let k = 0; k < steps; k++) {
+        const a = x0 + ((x - x0) * k) / steps,
+          b = z0 + ((z - z0) * k) / steps;
+        for (const road of pavements) if (lineDistance(road.line, a, b) < road.width / 2) assert.fail('pavement at ' + told([a, b]));
+      }
+    }
+  }
+});
+
+test('the car park opposite the market holds the road level to its eastern edge', () => {
+  for (const z of [-400, -390, -380, -370]) {
+    const rise = land.heightAt(217, z) - land.heightAt(207, z);
+    assert.ok(Math.abs(rise) < 0.3, `market terrace at ${z} rises ${rise} m in 10 m`);
+  }
+});
+
+test('the bays in the recess of the student deans lie level, and their driveway comes down to them evenly', () => {
+  const lot = readMapLine(DEAN_PARK),
+    bays = BAYS.filter(({ x, z }) => insidePolygon(lot, x, z));
+  assert.ok(bays.length >= 3, `${bays.length} bays`);
+  for (const {
+    x,
+    z,
+    way: [a, b],
+  } of bays) {
+    const at = (along, aside) => land.heightAt(x + a * along - b * aside, z + b * along + a * aside);
+    for (const v of [-0.8, 0, 0.8]) assert.ok(Math.abs(at(-2, v) - at(2, v)) / 4 < 0.05, `along the bay at ${told([x, z])}`);
+    for (const u of [-1.4, 0, 1.4]) assert.ok(Math.abs(at(u, -0.75) - at(u, 0.75)) / 1.5 < 0.05, `across the bay at ${told([x, z])}`);
+  }
+  for (let x = 92; x < 124; x++) {
+    const slope = Math.abs(land.heightAt(x + 1, -360) - land.heightAt(x, -360));
+    // the street's junction lies level first; a ramp for cars may fall one in seven
+    assert.ok(slope < (x < 98 ? 0.2 : 0.145), `the driveway at ${x} has a slope of ${slope}`);
+  }
 });
 
 test('every road and every kerb runs round its bends', () => {
@@ -221,11 +292,10 @@ test('whoever drives keeps on the asphalt, and no car stands on the grass', () =
 test('wherever one stands and looks down on the campus, something is there', () => {
   const sight = createSight(),
     box = { x0: -520, x1: 620, z0: -560, z1: 480 },
-    PAST = 10; // metres within its border: beyond that nothing is built here to look at
-  // a stair is built whole with the tile its middle lies in, which may be the next one
-  const REACH = 48;
+    PAST = 10, // metres within its border: beyond that nothing is built here to look at
+    ROUND = 60; // metres about it whose tiles are built too: a flight of steps lies in the one of its middle
   land.tiles.forEach((tile, i) => {
-    if (tile.x1 > box.x0 - REACH && tile.x0 < box.x1 + REACH && tile.z1 > box.z0 - REACH && tile.z0 < box.z1 + REACH)
+    if (tile.x1 > box.x0 - ROUND && tile.x0 < box.x1 + ROUND && tile.z1 > box.z0 - ROUND && tile.z0 < box.z1 + ROUND)
       sight.add(land.buildTile(i), 'the ground');
   });
   const doors = [];
