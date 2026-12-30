@@ -30,6 +30,25 @@ const READY = 1.15, // times its reach within which a thing is made, round the e
   SPARE_AWAITED = 7, //   and while somebody waits for it
   HELD = 5; // seconds a place somebody is set down at is kept ready for them
 
+const KEEPERS = new WeakMap(); // by the group whose things they keep
+
+/**
+ * Says who keeps what is near in a world, for all that is ever stood in this group: `createWorld` does it for a world's own.
+ * @param {object} group The world's group (`Object3D`).
+ * @param {ReturnType<typeof createWorldComers>} comers
+ */
+export const keepWith = (group, comers) => void KEEPERS.set(group, comers);
+
+/**
+ * Who keeps what is near where something stands: whatever builds for a world asks it of the group it builds into, and so the world has to say nothing.
+ * @param {object | null} group A group of the world (`Object3D`), however deep.
+ * @returns {ReturnType<typeof createWorldComers> | null} Null outside a world.
+ */
+export function comersOf(group) {
+  for (let at = group; at; at = at.parent) if (KEEPERS.has(at)) return KEEPERS.get(at);
+  return null;
+}
+
 /**
  * @typedef {object} WorldComer
  * @property {number} x The middle of the ball it stands in. @property {number} y @property {number} z @property {number} radius

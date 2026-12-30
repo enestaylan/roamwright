@@ -49,7 +49,7 @@ import { createShaderWarmup } from '../loading/shader-warmup.js';
 import { viewInAddress } from '../../runtime/visitor/named-views.js';
 import { freeBefore, offRoads, openGround } from './open-ground.js';
 import { createWorldAddresses } from './world-addresses.js';
-import { createWorldComers } from '../../motion/visitor/world-comers.js';
+import { createWorldComers, keepWith } from '../../motion/visitor/world-comers.js';
 import { worldContract } from './world-contract.js';
 import { createWorldFilms, raiseWorldStage } from './world-films.js';
 import { rowsOf, worldData } from './world-data.js';
