@@ -55,6 +55,7 @@ export const BOUGHS = {
   blueSpruce: 4,
   ash: 3.6,
   locust: 3.5,
+  valleyLocust: 3.5,
   maple: 4,
   lime: 4.1,
   plane: 5,
