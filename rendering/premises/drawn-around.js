@@ -31,17 +31,17 @@ export function drawAround({ building, around, kit, matrix, list, yieldFrame = n
     [faces, panes] = [new CityFaces(), new CityFaces({ panes: true })];
   let isGone = false;
   group.name = `around ${building.name}`;
-  function add(geometry, material, isSolid) {
-    const mesh = new THREE.Mesh(geometry.applyMatrix4(matrix), material);
+  function drawn(geometry, lies, material, isSolid) {
+    const mesh = new THREE.Mesh(geometry.applyMatrix4(lies), material);
     mesh.castShadow = isSolid;
     mesh.receiveShadow = true;
     mesh.matrixAutoUpdate = false;
     if (!isSolid) mesh.renderOrder = 2;
-    group.add(mesh);
+    return mesh;
   }
   build(faces, panes);
-  if (faces.faces) add(cityMesh(faces, kit.outside).geometry, kit.outside, true);
-  if (panes.faces) add(cityMesh(panes, kit.clear).geometry, kit.clear, false);
+  if (faces.faces) group.add(drawn(cityMesh(faces, kit.outside).geometry, matrix, kit.outside, true));
+  if (panes.faces) group.add(drawn(cityMesh(panes, kit.clear).geometry, matrix, kit.clear, false));
 
   async function stands(onSolids) {
     if (!things.length) return;
@@ -53,16 +53,24 @@ export function drawAround({ building, around, kit, matrix, list, yieldFrame = n
       if (isGone) return;
       step = steps.next();
     }
-    for (const { builders, matrix: own } of step.value.fits)
+    const made = []; // one to a frame, and all of them shown together
+    for (const { builders, matrix: own } of step.value.fits) {
+      const lies = new THREE.Matrix4().multiplyMatrices(matrix, own);
       for (const [stuff, builder] of Object.entries(builders)) {
-        if (builder.count)
-          add(
-            builder.build().applyMatrix4(own),
-            kit.inside[stuff === 'flame' ? 'flameOpen' : stuff],
-            stuff !== 'clear' && stuff !== 'flame',
+        if (builder.count && !isGone) {
+          made.push(
+            drawn(builder.build(), lies, kit.inside[stuff === 'flame' ? 'flameOpen' : stuff], stuff !== 'clear' && stuff !== 'flame'),
           );
+          await yieldFrame();
+        }
         builder.release();
       }
+    }
+    if (isGone) {
+      for (const { geometry } of made) geometry.dispose();
+      return;
+    }
+    if (made.length) group.add(...made);
     onSolids(step.value.solids);
   }
   return {
