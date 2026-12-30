@@ -123,7 +123,7 @@ test('Rollhouse plays the two open decks with the spectator behind the step', ()
   const plan = { ...ankuva, at: [0, 0], turn: 0, y: 0 },
     { rows, games } = HOUSES_WITH_PEOPLE.find(h => h.name === 'ankuva'),
     room = readBuilding(plan).rooms.find(r => r.name === 'bowling'),
-    pairs = room.told.things.filter(t => t.thing === 'bowlingPair' && !t.right?.length && t.right),
+    pairs = room.told.things.filter(t => t.thing === 'bowlingPair' && t.right?.length === 0),
     { deck, deep, axis } = bowlingSize(),
     players = houseGames(plan, games, 12);
   assert.equal(players.length, 2);
@@ -140,6 +140,10 @@ test('Rollhouse plays the two open decks with the spectator behind the step', ()
       game.update(1 / 60, 12);
       const player = game.figures[0];
       assert.equal(player.ground, room.y + deck);
+      if (!game.ball.inHand && player.play.reach > 0) {
+        assert.equal(game.ball.roll, 0);
+        assert.ok(player.play.time <= -3.5);
+      }
       assert.ok(player.az > z + deep / 2 && player.az < 34.8);
       assert.ok(player.ax - x > 0.55 && player.ax - x < axis);
     }
@@ -154,5 +158,8 @@ test('Rollhouse plays the two open decks with the spectator behind the step', ()
   );
   const seats = spectators.flatMap(m => m.figures).filter(p => p.role === 'sit');
   assert.equal(seats.length, 1);
-  assert.ok(seats[0].az > 34.8 && seats[0].perch > 0);
+  const [guest] = seats,
+    chairs = room.told.things.filter(t => t.thing === 'shellChair').flatMap(t => t.places);
+  assert.ok(guest.az > 34.8 && Math.abs(guest.ground - room.y) < 0.01);
+  assert.ok(chairs.some(([x, z, yaw]) => Math.hypot(guest.ax - x, guest.az - z) < 0.12 && Math.cos(guest.yaw - yaw) > 0.99));
 });

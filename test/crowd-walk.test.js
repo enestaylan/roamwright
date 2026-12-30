@@ -85,10 +85,11 @@ test('a bowler takes the ball off the rails and the swinging hand lets go just o
   const poser = createCrowdPoser();
   for (const side of [-1, 1]) {
     const game = createBowlingGame({ lane: { x: 0, z: 0, side }, offset: -3.5 }),
-      player = (game.figures[0] = new CrowdFigure({ ...game.figures[0], stride: 1.4 })),
+      player = new CrowdFigure({ ...game.figures[0], stride: 1.4 }),
       motion = crowdMotion(),
       [x, y, z] = ballCradle(side > 0 ? 4 : 5),
       { axis } = bowlingSize();
+    game.figures[0] = player;
     for (let i = 0; i <= 210; i++) {
       if (i) game.update(1 / 60);
       motion.t = i / 60;

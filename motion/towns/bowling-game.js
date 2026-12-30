@@ -56,8 +56,8 @@ export function createBowlingGame({ lane, speed = 7, offset = 0, seed = 0, hours
   const { x, z, y = 0, yaw = 0, side = 1, approach = 5.4 } = lane,
     { deck, axis, run } = bowlingSize(lane),
     ground = y + deck,
-    c = Math.cos(yaw),
-    s = Math.sin(yaw),
+    cos = Math.cos(yaw),
+    sin = Math.sin(yaw),
     centre = side * axis,
     [rackX, rackY, rackZ] = ballCradle(side > 0 ? 4 : 5),
     start = approach - 1.25 + rackZ,
@@ -104,7 +104,7 @@ export function createBowlingGame({ lane, speed = 7, offset = 0, seed = 0, hours
       },
     ],
     ball = { x, y, z, on: true, bounces: 0, roll: 0, inHand: false },
-    bowling = { x: x + c * centre - s * run, y: ground, z: z - s * centre - c * run, yaw, pins, seed, grip };
+    bowling = { x: x + cos * centre - sin * run, y: ground, z: z - sin * centre - cos * run, yaw, pins, seed, grip };
   let elapsed = (((offset + LIFT) % period) + period) % period,
     previous = elapsed - LIFT,
     turn = 0,
@@ -140,8 +140,8 @@ export function createBowlingGame({ lane, speed = 7, offset = 0, seed = 0, hours
       face = toRack * (1 - sstep(-3.43, -2.56, t) + turnIn) + side * Math.PI * (turnBack - turnIn),
       across = lerp(take, stance, go - back),
       along = lerp(start, SLIDE, go - back),
-      px = x + across * c + along * s,
-      pz = z - across * s + along * c,
+      px = x + across * cos + along * sin,
+      pz = z - across * sin + along * cos,
       step = dt ? Math.hypot(px - person.ax, pz - person.az) : 0;
     person.ax = px;
     person.az = pz;
@@ -149,28 +149,28 @@ export function createBowlingGame({ lane, speed = 7, offset = 0, seed = 0, hours
     person.speed = dt ? step / dt : 0;
     person.travel += step;
     person.role = person.speed > 0.1 ? 'walk' : 'wait';
-    play.time = t;
+    play.time = pickup > -4.32 ? pickup : t;
     play.reach = reach;
     play.share = Math.max(reach, sstep(1.37, 0.56, t));
 
     const since = t - flight,
       pocket = 0.061 * Math.cos(turn * 2.4 + seed),
-      d = Math.max(0, t * speed),
-      line = clamp(d / run, 0, 1),
+      distance = Math.max(0, t * speed),
+      line = clamp(distance / run, 0, 1),
       returned = t > watch + 1.7;
     if (previous < flight && since >= 0) ball.bounces++;
     previous = t;
     setPins(pins, since, pocket);
     ball.inHand = t < 0;
-    ball.on = d < run + 1.12 || returned;
-    ball.roll = -d / BALL_RADIUS;
+    ball.on = distance < run + 1.12 || returned;
     // The crowd supplies the precise grip once posed. The free ball drops onto
     // the boards and hooks gently into the pocket, then reappears on its rails.
     const bx = returned ? rackX : centre + pocket * line + 0.08 * Math.sin(Math.PI * line),
-      bz = returned ? start - 0.45 * sstep(watch + 2.42, watch + 1.7, t) : -d,
+      bz = returned ? start - 0.45 * sstep(watch + 2.42, watch + 1.7, t) : -distance,
       by = returned ? rackY : BALL_RADIUS + Math.max(0, 0.042 - (GRAVITY * t * t) / 2);
-    ball.x = x + bx * c + bz * s;
-    ball.z = z - bx * s + bz * c;
+    ball.roll = (returned ? bz - start : -distance) / BALL_RADIUS;
+    ball.x = x + bx * cos + bz * sin;
+    ball.z = z - bx * sin + bz * cos;
     ball.y = ground + by;
   }
   update(0);

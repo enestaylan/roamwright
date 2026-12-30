@@ -16,8 +16,9 @@ import { tenpin } from '../../geometry/props/bowling-lanes.js';
  * @param {import('three').BufferGeometry} enamel Shared geometry of one pin.
  * @returns {object} A drawing updated after the player's pose.
  */
-export function bowlingPieces({ ball, bowling, figures }, parent, material, enamel) {
-  const { x, y, z, yaw, seed, grip, pins } = bowling,
+export function bowlingPieces(game, parent, material, enamel) {
+  const { ball, bowling, figures } = game,
+    { x, y, z, yaw, seed, grip, pins } = bowling,
     sphere = new GeometryBuilder(),
     rack = new InstancedMesh(enamel, material, pins.length),
     pose = new Object3D();
