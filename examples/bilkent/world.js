@@ -53,9 +53,14 @@ import { outlines } from './country.js';
 import { LABELS } from './data/groceries.js';
 import { showQuarter } from './lojmans/show.js';
 import { CREDITS, WATERS } from './data/map.js';
+import { clubBays } from './estates/club.js';
+import { standEstates } from './estates/stand.js';
+import { estateBays } from './estates/streets.js';
+import { orderTrees } from './estates/work.js';
 import { graduateStands } from './graduate-stands.js';
 import { campusGround, isSoil, isSwept } from './ground.js';
 import { standOdeon } from './odeon/stand.js';
+import { roadSheet } from './outskirts.js';
 import { groups, places, views } from './place.js';
 import { plantCampus } from './planting.js';
 import { campusLife } from './life/people.js';
@@ -120,7 +125,7 @@ function build(world) {
     fenced = buildYards(yards, land.groundAt),
     { furnished } = standing,
     quarter = showQuarter(world, { faces, uniforms: kit.uniforms }),
-    trees = plantCampus(world, standing, kit.outside);
+    trees = plantCampus(world, standing, kit.outside, () => orderTrees(world.workers));
   // hedges and low shrubs
   const garden = createWorldGarden({ parent: group, frame: new Matrix4(), wind: world.sky?.wind, seed: world.seed });
   addHouses(spaces, plantOut(garden.plant, coffeeGrounds.greens, { ground: land.groundAt }), { room: 0.2 });
@@ -167,9 +172,7 @@ function build(world) {
   });
   group.add(statue.group);
   addHouses(spaces, [...solids, ...quarter.solids, ...fenced.solids, ...statue.solids, ...standing.solids], { room: 0.2 });
-  // the library is not walked into yet, but it is lit till late
-  const lit = [...plans, ...closedPlans(Object.keys(BUILDINGS)).filter(({ name }) => name.startsWith('Kütüphane'))],
-    fronts = lit.flatMap(plan => frontGlows(readBuilding(plan), { groundAt: land.groundAt })),
+  const fronts = plans.flatMap(plan => frontGlows(readBuilding(plan), { groundAt: land.groundAt })),
     // and the lamps on its walls and in its courts
     hung = plans.flatMap(plan => glowsOutside(plan)).filter(({ height }) => height !== undefined);
   // the campus lies on a hill: its lamps and its doors light the ground where it is
@@ -183,11 +186,19 @@ function build(world) {
   // what the lamps lay on the paving comes back up on the walls beside it
   kit.uniforms.uSpill.value = 1.3;
   const buses = life.show(world, kit.glass),
-    parked = carsInBays([...FREE_BAYS, ...coffeeGrounds.bays, ...centerGrounds.bays], {
-      heightAt: land.groundAt,
-      seed: 5,
-      taken: PARKED_SHARE,
-    }),
+    parked = [
+      ...carsInBays([...FREE_BAYS, ...coffeeGrounds.bays, ...centerGrounds.bays], {
+        heightAt: land.groundAt,
+        seed: 5,
+        taken: PARKED_SHARE,
+      }),
+      ...carsInBays([...estateBays(roadSheet().isOnRoad), ...clubBays()], {
+        heightAt: land.groundAt,
+        seed: 6,
+        taken: ({ taken }) => taken,
+      }),
+    ],
+    estates = standEstates(world, kit),
     { renderer, scene, camera, workers } = world,
     cars = createLineRoad({
       ...{ traffic: buses.line.traffic, standing: parked, habits: HABITS, heightAt: land.groundAt, group, pool: workers },
@@ -214,12 +225,20 @@ function build(world) {
     odeon.update(seconds);
     country.update(seconds);
     garden.update(clock);
+    // the estates lie a kilometre off: they come when all else stands, or first for whoever arrives there
+    const isByEstates = estates.isBy();
+    if (stands || isByEstates) estates.begin();
+    estates.update();
     // before all stands nobody sees the pool, but its picture is begun, or the first look would wait for it
     if (stands || !(drawn % 12)) mirror.draw(drawn);
     drawn++;
     life.update(world.camera, seconds, kit.glass.uDaylight.value[0] < DUSK);
     cars.update(seconds, clock, kit.uniforms.uNight.value > 0.5);
-    world.tellRaised({ 'Planting the trees': stands ? 1 : 0 });
+    const raised = estates.raised();
+    world.tellRaised({
+      'Planting the trees': stands ? 1 : 0,
+      'Raising the estates': { all: raised, inSight: isByEstates ? raised : 1 },
+    });
   };
 }
 

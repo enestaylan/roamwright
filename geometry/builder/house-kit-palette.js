@@ -38,6 +38,9 @@ export const KIT_KEYS = Object.freeze([...HOUSE_KEYS, 'timber']);
  */
 export const EXTRA_KEYS = Object.freeze(['hide', 'metal', 'brick']);
 
+/** The kinds whose edges hands, wheels and weather wear round (`wornQuads`, geometry/meshes/worn-parts.js). */
+export const EDGED_KEYS = Object.freeze(['wall', 'stone', 'rubble', 'wood', 'trim', 'roof', 'timber', 'metal', 'brick']);
+
 /**
  * Sets the ground's height that a kit's walls, woodwork and glass are tagged with. Its cloth is left alone: a cloth's tag says how
  * it hangs in the wind (motion/weather/cloth-wind.js), and none means still; and its boats' timber, whose tags say how its grain runs.

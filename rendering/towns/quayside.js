@@ -31,7 +31,7 @@ import { cityMesh } from './city-mesh.js';
  * @returns {{ decks: object[], meshes: object[] }} `decks`: floors one can stand on, for a space's `decks`.
  */
 export function createQuayside({ group, material, glass, quay, landing = null, walls = [] }) {
-  const [faces, panes] = [new CityFaces(), new CityFaces()],
+  const [faces, panes] = [new CityFaces(), new CityFaces({ panes: true })],
     { decks } = landing ? buildFerryHall(faces, panes, landing.at, landing.form, { gap: landing.gap }) : { decks: [] };
   if (quay) buildQuay(faces, quay.line, { railed: false, bollards: 9, level: -quay.y, ...quay });
   for (const { line, foot, ...wall } of walls) buildQuay(faces, line, { moored: false, level: foot - wall.y, ...wall });

@@ -8,7 +8,7 @@
  * const walls = new CityFaces(),
  *   random = mulberry32(3),
  *   style = CITY_STYLES.apartment,
- *   work = { walls, glass: new CityFaces(), style, dress: dressHouse(style, 110, random), level: 0, chance: createHash(3) };
+ *   work = { walls, glass: new CityFaces({ panes: true }), style, dress: dressHouse(style, 110, random), level: 0, chance: createHash(3) };
  * buildBalcony(work, [0, 1.8], 4); // iron bars on two brackets
  * buildBalcony(work, [3, 9], 4, { kind: 'stone', foot: 'moulding', depth: 0.9, things: { plants: 0.7 } }); // a long one, of a great house
  * buildBalcony(work, [10, 12.4], 4, { kind: 'closed', foot: 'struts', things: { cooler: 1 } }); // glazed in to win a room
@@ -37,7 +37,7 @@ const POTS = [0x9c5236, 0x8a4630, 0xd6d0c2, 0x4c5a50].map(colour => C(colour)),
   LINE = C(0x9a9a94);
 
 /** The rails {@link buildBalcony} can make. */
-export const BALCONY_KINDS = Object.freeze(['iron', 'bellied', 'stone', 'solid', 'glass', 'closed', 'french']);
+export const BALCONY_KINDS = Object.freeze(['iron', 'bellied', 'stone', 'solid', 'curved', 'glass', 'closed', 'french']);
 
 /**
  * Where a front has balconies and of what make (`CityStyle.balconies`).
@@ -45,6 +45,8 @@ export const BALCONY_KINDS = Object.freeze(['iron', 'bellied', 'stone', 'solid',
  * @property {string | Array<[string, number]>} [at='columns'] How they are set out, or several ways, each with how often: `columns`, one over the other,
  *   every so many windows; `floors`, one along the whole of some storeys; `middle`, over the door; `scattered`, here and there.
  * @property {string | Array<[string, number]>} [kinds] Their rails ({@link BALCONY_KINDS}), with how often; iron, or glass on a house of the last years, if not given.
+ * @property {number} [every] How many windows on the next column of them stands; one to three, by the house, if not given. @property {number} [depth] How far they stand out, metres; as their kind has it if not given.
+ * @property {boolean} [afar=false] Whether walled ones are drawn on the plainest form too, where a front is told by them.
  * @property {number} [other=0] How likely a storey's are of another of its kinds than the house's own, 0 to 1.
  * @property {number} [gaps=0] The share of places left out.
  * @property {'brackets' | 'moulding' | 'struts' | 'none'} [foot] What carries them; as their kind has it if not given.
@@ -89,7 +91,7 @@ export function placeBalconies({ style, dress, chance }, { count, storeys, isFre
     { at = 'columns', kinds = plainly, other = 0, gaps = 0, foot, things } = plan,
     own = drawn(chance(1, 1, 71), kinds),
     way = drawn(chance(2, 1, 72), at),
-    step = 1 + (dress.seed % 3),
+    step = plan.every ?? 1 + (dress.seed % 3),
     middle = Math.floor((count - 1) / 2),
     // a long one lies on the first floor, and on another higher up
     long = storeys > 3 ? [0, 2 + Math.floor(chance(3, 1, 73) * (storeys - 2))] : [0],
@@ -103,7 +105,7 @@ export function placeBalconies({ style, dress, chance }, { count, storeys, isFre
   if (!isAt) throw new RangeError(`Unknown way to set out balconies "${way}". Expected one of: columns, floors, middle, scattered`);
   for (let k = 0; k < storeys; k++) {
     const kind = chance(k, 0, salt + 75) < other ? drawn(chance(k, 1, salt + 76), kinds) : own,
-      depth = kind === 'glass' ? 1.35 : plan.at ? 0.62 + 0.4 * chance(k, 2, salt + 77) : 0.75;
+      depth = plan.depth ?? (kind === 'glass' ? 1.35 : plan.at ? 0.62 + 0.4 * chance(k, 2, salt + 77) : 0.75);
     for (let bay = 0; bay < count; bay++) {
       if (!isAt(k, bay) || !isFree(k, bay) || (gaps && way !== 'floors' && chance(k, bay, salt + 78) < gaps)) continue;
       const last = places.at(-1),
@@ -228,7 +230,7 @@ function buildPot({ walls, level }, [u, v, out], broad, own) {
     pick = (list, n) => list[Math.floor(own(n) * list.length)];
   walls.use(SURFACE.concrete, pick(POTS, 1), 0.4);
   if (broad > 0.3) walls.slab([u - half, u + half], [v, v + 0.16], [out - 0.08, out + 0.08], near ? SIDE.all : SIDE.front + SIDE.top);
-  else walls.drum([u, v, out], 0.17, [half * 0.66, half * 0.95], near ? 8 : 5);
+  else walls.drum([u, v, out], 0.17, [half * 0.66, half * 0.95], { sides: near ? 8 : 5 });
   const tufts = Math.max(1, Math.round(broad / 0.2)),
     leaf = pick(LEAVES, 2),
     bloom = pick(BLOOMS, 3);
@@ -321,6 +323,53 @@ export function buildAirUnit({ walls, dress, level }, [u, v], out = 0) {
   walls.bar([u + half + 0.12, v + 0.2, out + 0.03], [u + half + 0.12, v + 0.75, out + 0.03], 0.018);
 }
 
+// A balcony with a round belly: its floor and its wall swing out from shallow ends to `depth` in the middle, under a broader rail.
+function buildBow({ walls, dress, level }, [u0, u1], floor, depth) {
+  const { trim, wear, seed } = dress,
+    steps = level === LEVEL.near ? 10 : level === LEVEL.far ? 3 : 6,
+    [low, high, thick] = [floor - SLAB - 0.06, floor + RAIL_HEIGHT, 0.1],
+    end = depth * 0.62,
+    middle = (u0 + u1) / 2,
+    half = (u1 - u0) / 2,
+    // the bow, and the way it looks there
+    at = (i, within) => {
+      const across = Math.sin(((i / steps) * 2 - 1) * (Math.PI / 2)),
+        out = end + (depth - end) * Math.sqrt(Math.max(0, 1 - across ** 2));
+      return [middle + across * (half - within), out - within];
+    },
+    looks = i => {
+      const across = Math.sin(((i / steps) * 2 - 1) * (Math.PI / 2));
+      return [across * 0.75, 0, Math.sqrt(1 - (across * 0.75) ** 2)];
+    };
+  walls.use(trim.surface, trim.colour, wear, seed);
+  for (const u of [u0, u1]) {
+    const isLeft = u === u0,
+      [from, to] = isLeft ? [0, end] : [end, 0];
+    walls.face([[u, low, from], [u, low, to], [u, high, from], [u, high, to]]); // prettier-ignore
+  }
+  let [front, rear] = [at(0, 0), at(0, thick)];
+  for (let i = 0; i < steps; i++) {
+    const [ahead, behind] = [at(i + 1, 0), at(i + 1, thick)],
+      round = [looks(i), looks(i + 1), looks(i), looks(i + 1)],
+      // a strip between two heights, each of its four ends a place on the plan
+      strip = (corners, smooth = null) => walls.face(corners.map(([[u, out], v]) => [u, v, out]), null, smooth); // prettier-ignore
+    strip([[front, low], [ahead, low], [front, high], [ahead, high]], round); // prettier-ignore
+    if (level !== LEVEL.far) {
+      strip([[front, high], [ahead, high], [rear, high], [behind, high]]); // prettier-ignore
+      strip([[behind, floor], [rear, floor], [behind, high], [rear, high]]); // prettier-ignore
+      // a drip under the floor and a lip under the rail
+      const lip = ([u, out]) => [u, out + 0.03];
+      if (level === LEVEL.near)
+        for (const v of [low + 0.2, high - 0.14]) strip([[lip(front), v], [lip(ahead), v], [lip(front), v + 0.05], [lip(ahead), v + 0.05]], round); // prettier-ignore
+      strip([[front, floor], [ahead, floor], [[front[0], 0], floor], [[ahead[0], 0], floor]]); // prettier-ignore
+    }
+    walls.shade = 0.6;
+    strip([[[front[0], 0], low], [[ahead[0], 0], low], [front, low], [ahead, low]]); // prettier-ignore
+    walls.shade = 1;
+    [front, rear] = [ahead, behind];
+  }
+}
+
 const FEET = { stone: 'brackets', iron: 'brackets', bellied: 'brackets' };
 
 /**
@@ -330,7 +379,7 @@ const FEET = { stone: 'brackets', iron: 'brackets', bellied: 'brackets' };
  * @param {number[]} across Its left and right, metres along the front.
  * @param {number} floor The height of its floor.
  * @param {object} [options]
- * @param {'iron' | 'bellied' | 'stone' | 'solid' | 'glass' | 'closed' | 'french'} [options.kind='iron'] Its rail; `closed` is glazed in, and `french` only a
+ * @param {'iron' | 'bellied' | 'stone' | 'solid' | 'curved' | 'glass' | 'closed' | 'french'} [options.kind='iron'] Its rail; `curved` is a wall that swings out in a bow, `closed` is glazed in, and `french` only a
  *   rail before a door, without a floor.
  * @param {number} [options.depth=1] How far it stands out, metres.
  * @param {'brackets' | 'moulding' | 'struts' | 'none'} [options.foot] What carries it; brackets under iron and stone, nothing under the others, if not given.
@@ -344,7 +393,8 @@ export function buildBalcony(work, across, floor, { kind = 'iron', depth = 1, fo
     luck = own ?? (n => work.chance(n, Math.round(u0 * 10), 79)),
     walled = kind === 'solid' || kind === 'closed',
     front = kind === 'french' ? 0.14 : depth;
-  if (kind !== 'french') buildFoot(work, across, floor, depth, foot);
+  if (kind === 'curved') buildBow(work, across, floor, depth);
+  else if (kind !== 'french') buildFoot(work, across, floor, depth, foot);
   if (level === LEVEL.far) {
     walls.use(trim.surface, trim.colour, wear, seed);
     if (walled || kind === 'glass' || kind === 'stone')
@@ -353,7 +403,8 @@ export function buildBalcony(work, across, floor, { kind = 'iron', depth = 1, fo
     return;
   }
   walls.use(trim.surface, trim.colour, wear, seed); // the struts under it are of iron
-  if (kind === 'iron' || kind === 'bellied' || kind === 'french')
+  if (kind === 'curved') walls.shade = 1;
+  else if (kind === 'iron' || kind === 'bellied' || kind === 'french')
     buildRailing(work, across, floor, [0, front], kind === 'bellied' ? 0.15 : 0);
   else if (kind === 'stone') buildBalustrade(work, across, floor, depth);
   else if (walled) {
@@ -376,7 +427,11 @@ export function buildBalcony(work, across, floor, { kind = 'iron', depth = 1, fo
   if (!plants || luck(3) > plants + 0.25) return;
   // boxes hang outside iron rails and stand on broad ones; before a wall of glass nothing hangs
   const [v, out] =
-    kind === 'stone' ? [floor + STONE_RAIL, depth - 0.1] : walled ? [floor + RAIL_HEIGHT, depth - 0.02] : [floor + 0.72, front + 0.1];
+    kind === 'stone'
+      ? [floor + STONE_RAIL, depth - 0.1]
+      : walled || kind === 'curved'
+        ? [floor + RAIL_HEIGHT, depth - 0.02]
+        : [floor + 0.72, front + 0.1];
   if (kind === 'closed' || kind === 'glass') return;
   buildPots(work, across, [v, out], { plants, least: hung ? 2.3 : 0, broad: kind === 'stone' ? [0.22, 0] : undefined, own: luck });
 }

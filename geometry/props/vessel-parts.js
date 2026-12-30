@@ -22,7 +22,8 @@ import { definePart } from '../builder/assemble.js';
 import { C } from '../builder/primitives.js';
 import { joinersBench, standAt, within } from './craft.js';
 import { roundOutline } from './timber.js';
-import { bentRod, hollow, plainer, radiusAt, sidesFor, staved, turned } from './turned.js';
+import { bentRod, hollow, plainer, radiusAt, staved, turned } from './turned.js';
+import { sidesFor } from '../meshes/round-sides.js';
 
 const CLAY = 0x9a6a47,
   HOOP_IRON = 0x34302c,

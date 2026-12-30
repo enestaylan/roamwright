@@ -51,6 +51,7 @@ import {
   weatheredWallGLSL,
 } from './surface-snippets.js';
 import { facadeColorGLSL } from './facade-color.js';
+import { marksInNormal, rubbedEdges, wornEdgeAssign, wornEdgeDeclarations, wornEdgeVertex, wornNormal } from './worn-edges.js';
 
 // A wall's window dressing (window-dress.js), one to each instance: a town's far house shows the windows its near build lays. A
 // wall's mesh carries a round tower's openings (aDressDrum) only where one stands; the others read zeros, which none looks at.
@@ -92,6 +93,9 @@ const SCALE = 'uLook.x',
   TRI_NIGHT = 'uFloors.w',
   WALL_LAMP = 'uMore.z',
   ROOF_TILE = 'uFloors.x';
+
+// Metres that an edge is worn round by where a stuff does not say (`worn`): dressed stone and plaster, and the thin edge of a roof's tiles or boards.
+const WORN_BY = Object.freeze({ tri: 0.012, roof: 0.009, tile: 0.006 });
 
 /** @returns {Record<string, { value: unknown }>} The uniforms such materials read where no world gives its own: a dry day. */
 export function defaultSurfaceUniforms() {
@@ -312,6 +316,7 @@ ${triplanarColor({ texture: 'uTex', scale: SCALE, gain: GAIN, height: 'gH' })}${
       matteActive && !options.skin && !lambert && parameters.metalness === 0 && parameters.roughness >= (matteLight.minRoughness ?? 0.78);
     const useTranslucency = leaf && options.translucency !== false;
     const useRelief = options.relief !== false;
+    const wornBy = leaf || rock || figure || options.flat ? 0 : (options.worn ?? WORN_BY[options.kind] ?? WORN_BY.tri);
     const variantSuffix =
       (options.person ? ':' + options.person : '') +
       (options.gloss ? ':gloss' + options.gloss : '') +
@@ -321,6 +326,7 @@ ${triplanarColor({ texture: 'uTex', scale: SCALE, gain: GAIN, height: 'gH' })}${
       (leaf && !useTranslucency ? ':notrans' : '') +
       (!useRelief ? ':norelief' : '') +
       (options.planked ? ':planked' : '') +
+      (wornBy ? ':worn' + wornBy : '') +
       (rock ? ':rock' : '') +
       (triPlain && options.grain ? ':grain' : '');
     const cacheKey =
@@ -356,7 +362,8 @@ ${triplanarColor({ texture: 'uTex', scale: SCALE, gain: GAIN, height: 'gH' })}${
         ? rockRelief(BUMP)
         : ''
       : (useRelief ? surfaceRelief({ height: 'gH', strength: BUMP, fadeStart: '14.0', fadeEnd: '60.0' }) : '') +
-        (triPlain ? wallTiltGLSL : options.kind === 'tile' || options.kind === 'roof' ? trueLie : '');
+        (triPlain ? wallTiltGLSL : options.kind === 'tile' || options.kind === 'roof' ? trueLie : '') +
+        (wornBy ? wornNormal : '');
     const hasWallTag = triPlain || !!options.tag;
     const mat = createProjectedMaterial(parameters, {
       cacheKey,
@@ -375,6 +382,7 @@ ${triplanarColor({ texture: 'uTex', scale: SCALE, gain: GAIN, height: 'gH' })}${
           (isWall
             ? '\nattribute vec4 aDress; attribute float aDressFront; attribute vec3 aDressDrum; flat varying vec4 vDress; flat varying float vDressFront; flat varying vec3 vDressDrum;'
             : '') +
+          (wornBy ? '\n' + wornEdgeVertex : '') +
           (figure?.vertexDeclarations ?? '') +
           (useLamp ? '\nuniform sampler2D uLampMap; uniform vec4 uLampR; uniform float uNight; varying float vLamp;' : ''),
         // a plant sways whole in the wind, wood and leaf by one field (TREE_SWAY_GLSL); a leaf card flutters besides, each
@@ -386,7 +394,7 @@ ${triplanarColor({ texture: 'uTex', scale: SCALE, gain: GAIN, height: 'gH' })}${
             transformed += vec3(sin(uTime * 4.1 + beat), sin(uTime * 3.3 + beat * 1.3), cos(uTime * 3.7 + beat)) * (0.03 * min(length(uWind.xy), 2.0) * (0.5 + uWind.z));
           }`
           : '',
-        assign: `${leaf ? ' vLeaf = clamp(aLeaf, 0.0, 1.0); vCard = leafCardOf(aLeaf); vBark = aBark;' : ''}${hasWallTag ? ' vWy = position.y - aTag;' : ''}${triPlain ? LEVEL_ASSIGN : ''}${options.planked ? TIMBER_VERTEX.assign : ''}${isWall ? WALL_DRESS_ASSIGN : ''}${
+        assign: `${leaf ? ' vLeaf = clamp(aLeaf, 0.0, 1.0); vCard = leafCardOf(aLeaf); vBark = aBark;' : ''}${hasWallTag ? ' vWy = position.y - aTag;' : ''}${triPlain ? LEVEL_ASSIGN : ''}${options.planked ? TIMBER_VERTEX.assign : ''}${wornBy ? wornEdgeAssign(marksInNormal) : ''}${isWall ? WALL_DRESS_ASSIGN : ''}${
           figure?.vertexAssign ?? ''
         }${
           useLamp
@@ -409,6 +417,7 @@ ${triplanarColor({ texture: 'uTex', scale: SCALE, gain: GAIN, height: 'gH' })}${
         (hasWallTag ? ' varying float vWy;' : '') +
         (triPlain ? ' flat varying float vLevel; vec3 gTilt = vec3(0.0);' : '') +
         (options.planked ? TIMBER_DECLARATIONS : '') +
+        (wornBy ? wornEdgeDeclarations : '') +
         (rock ? ROCK_DECLARATIONS : '') +
         (isWall
           ? PANE_MIRROR_GLSL +
@@ -422,7 +431,7 @@ ${triplanarColor({ texture: 'uTex', scale: SCALE, gain: GAIN, height: 'gH' })}${
         '\nfloat beam(float d, float hw, float a) { return 1.0 - smoothstep(hw - a, hw + a, d); }' +
         '\nfloat gWin = 0.0; float gLit = 0.0; float gWarm = 0.5; float gPower = 1.0; float gGlow = 0.0; float gWindow = 0.0; float gH = 0.5; vec3 gTint = vec3(1.0);' +
         (lampWash ? lampWashGLSL({ includeCityLight: useCityLight }) : ''),
-      color: map,
+      color: wornBy ? map + rubbedEdges(wornBy) : map,
       normal: figure ? figure.normal(relief) : relief && `/* glsl */\n        \n${relief}\n        `,
       finish(shader) {
         // three.js colours a fragment after its map; a plank has to have its own colour before salt and wear are laid over it
@@ -491,6 +500,7 @@ ${triplanarColor({ texture: 'uTex', scale: SCALE, gain: GAIN, height: 'gH' })}${
       },
     });
     if (figure) Object.assign(mat.userData, figure.handed);
+    if (wornBy) mat.userData.wornMarks = 'normal'; // where its corners say which edges are worn (tools/natural-forms.cjs)
     if (leaf) mat.userData.shadowCut = LEAF_CARD_SHADOW; // leaf cards cast leaf-shaped shade (installShadowDepth)
     // Foliage keeps backlit sun transmission inside the lean program via `translucency`.
     if (leanLit) {

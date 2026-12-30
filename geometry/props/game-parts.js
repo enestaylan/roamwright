@@ -23,7 +23,8 @@ import { joinersBench, standAt, within } from './craft.js';
 import { writeShared } from './shared-corners.js';
 import { flatPiece } from './timber.js';
 import { WOODEN } from './plank-top.js';
-import { hollow, sidesFor, turned } from './turned.js';
+import { hollow, turned } from './turned.js';
+import { sidesFor } from '../meshes/round-sides.js';
 
 // A seed or a pebble a metre across, flat beneath.
 const PEBBLE = [[0.3, 0, 0.6], [0.5, 0.24], [0.34, 0.56], [0, 0.64]]; // prettier-ignore

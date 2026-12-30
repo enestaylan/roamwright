@@ -3,7 +3,7 @@
  * small groups, as they do where they have sown themselves, and no two stems are too near each other, also where two stands overlap. Worker-safe.
  *
  * ```js
- * import { standWoods } from 'roamwright/geometry/plants/wood-stands.js';
+ * import { standWoods, terraceTrees } from 'roamwright/geometry/plants/wood-stands.js';
  *
  * const hill = [[0, 0], [60, 0], [60, 40], [0, 40]],
  *   plants = standWoods(
@@ -14,6 +14,7 @@
  *     { isOpen: (x, z) => x > 6, seed: 3 },
  *   );
  * plants[0]; // { kind: 'blackPine', x, z, size, stand: 0 }
+ * terraceTrees([{ x: 1, z: 0 }], { rise: () => 1, heightAt: x => x / 4 }); // a tree on the nearest metre contour
  * ```
  *
  * @level part
@@ -100,4 +101,47 @@ export function standWoods(stands, { isOpen = () => true, seed = 1 } = {}) {
       }
   });
   return plants;
+}
+
+// Trees planted by terraces stand on lines of one height, `step` metres one over the other: each is moved up or down the slope to the nearest of them.
+function onTerrace({ x, z }, step, heightAt) {
+  for (let turn = 0; turn < 3; turn++) {
+    const [along, across] = [heightAt(x + 3, z) - heightAt(x - 3, z), heightAt(x, z + 3) - heightAt(x, z - 3)].map(rise => rise / 6),
+      slope = along * along + across * across;
+    if (slope < 0.0009) return null; // too flat for any
+    const height = heightAt(x, z),
+      up = Math.round(height / step) * step - height;
+    if (Math.abs(up) > 3 * Math.sqrt(slope)) return null;
+    x += (along * up) / slope;
+    z += (across * up) / slope;
+  }
+  return [x, z];
+}
+
+/**
+ * @param {object[]} trees As returned by standWoods.
+ * @param {object} options
+ * @param {(x:number,z:number)=>number} options.heightAt Ground height in metres.
+ * @param {(tree:object)=>number} [options.rise] Height between terraces in metres. Zero leaves that tree in place.
+ * @param {(x:number,z:number)=>boolean} [options.isClear] Whether a tree may move to the point on the contour.
+ * @param {number} [options.cell=3.4] Keep only the first moved tree in each square this wide.
+ * @returns {object[]} The trees on their contours, retaining the original position where the slope is too gentle or the move is blocked.
+ */
+export function terraceTrees(trees, { heightAt, rise = () => 1, isClear = () => true, cell = 3.4 }) {
+  if (!(cell > 0)) throw new RangeError('Terrace cell width must be positive');
+  const near = new Set(),
+    placed = [];
+  for (const tree of trees) {
+    const step = rise(tree),
+      at = step > 0 && onTerrace(tree, step, heightAt);
+    if (!at || !isClear(...at)) {
+      placed.push(tree);
+      continue;
+    }
+    const key = `${Math.round(at[0] / cell)},${Math.round(at[1] / cell)}`;
+    if (near.has(key)) continue;
+    near.add(key);
+    placed.push({ ...tree, x: at[0], z: at[1] });
+  }
+  return placed;
 }

@@ -14,6 +14,7 @@
  * @module
  */
 
+import { atOnce, isWork } from '../../runtime/frames/in-steps.js';
 import { looseStones, noteLooseStones, noteStones, stonesNoted } from './stone-family.js';
 
 const rockBeside = new WeakMap(); // a wall's material -> the rock that stones are drawn with beside it
@@ -108,9 +109,24 @@ export function partStones(parts) {
  * @returns {import('three').Mesh} The mesh of what is built, which carries that of its stones; the stones' own where there is nothing else.
  */
 export function meshWithStones(parts, material, meshOf) {
+  return atOnce(meshWithStonesWork(parts, material, meshOf));
+}
+
+/**
+ * Split the same meshes as {@link meshWithStones}, letting either mesh take several steps.
+ * @param {object} parts The arrays by name.
+ * @param {import('three').Material} material The material of the building.
+ * @param {Function} meshOf Takes arrays and a material and gives a mesh or work returning one.
+ * @returns {Generator<void, import('three').Mesh>} Work returning the parent mesh.
+ */
+export function* meshWithStonesWork(parts, material, meshOf) {
+  function* make(arrays, drawnWith) {
+    const mesh = meshOf(arrays, drawnWith);
+    return isWork(mesh) ? yield* mesh : mesh;
+  }
   const rock = rockBeside.get(material),
     split = rock ? partStones(parts) : null;
-  if (!split) return meshOf(parts, material);
-  const stones = meshOf(split.stones, rock);
-  return split.built ? meshOf(split.built, material).add(stones) : stones;
+  if (!split) return yield* make(parts, material);
+  const stones = yield* make(split.stones, rock);
+  return split.built ? (yield* make(split.built, material)).add(stones) : stones;
 }

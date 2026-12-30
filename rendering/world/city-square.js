@@ -91,7 +91,7 @@ export function standCitySquare({
     fittings = { items: [...large.items, ...small.items] },
     quarter = { plan, houses, landmarks: [], heightAt, pieces: [...large.pieces, ...small.pieces], fittings },
     city = standCityQuarter({ world, quarter, beyond, uniforms, glassUniforms, ...quarterOptions }),
-    [walls, panes] = [new CityFaces(), new CityFaces()];
+    [walls, panes] = [new CityFaces(), new CityFaces({ panes: true })];
   for (const stand of stands) {
     stand.build?.(walls, panes);
     addHouses(spaces, stand.solids, { room: STEP_ROOM });

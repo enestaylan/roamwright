@@ -24,7 +24,7 @@ import { distanceToRectangle } from '../math/plane/rectangles.js';
 import { FORMS, plantedPlaces } from '../examples/bilkent/planting-places.js';
 import { KINDS } from '../examples/bilkent/data/planting.js';
 import { readMapLine } from '../geometry/maps/map-features.js';
-import { CityFaces, SURFACE } from '../geometry/builder/city-surface.js';
+import { CityFaces, SURFACE, SURFACES } from '../geometry/builder/city-surface.js';
 import { stopPlaces } from '../geometry/towns/street-stop.js';
 import { buildFitting, signalLenses } from '../geometry/towns/street-fittings.js';
 import { createVehicleMaterial } from '../rendering/vehicles/vehicle-material.js';
@@ -777,7 +777,7 @@ test('the outer posts of the long stop reach the paving at both ends of each roo
           south = z + az * u + nz * v;
         let foot = Infinity;
         for (let i = 0; i < position.length; i += 3) {
-          if (kind[(4 * i) / 3] !== SURFACE.metal || Math.hypot(position[i] - east, position[i + 2] - south) > 0.052) continue;
+          if (kind[(4 * i) / 3] % SURFACES !== SURFACE.metal || Math.hypot(position[i] - east, position[i + 2] - south) > 0.052) continue;
           foot = Math.min(foot, position[i + 1]);
         }
         const gap = foot - land.heightAt(east, south);

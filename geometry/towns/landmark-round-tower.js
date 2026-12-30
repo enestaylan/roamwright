@@ -231,7 +231,7 @@ function climbRound(faces, at, { shaft: { radius }, door, stair: { from, steps, 
  */
 export function buildRoundTower(at, form = ROUND_TOWERS.watch) {
   const walls = new CityFaces(),
-    glass = new CityFaces(),
+    glass = new CityFaces({ panes: true }),
     { shaft, gallery = null, drum = null, roof = null, openings = [], door = null, stair = null } = form,
     { radius, topRadius = radius, high: floor } = shaft,
     wide = drum ? topRadius - drum.setBack : topRadius,

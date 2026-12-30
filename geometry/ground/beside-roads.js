@@ -4,13 +4,14 @@
  *
  * ```js
  * import { coveredBy, roadSurface } from 'roamwright/geometry/ground/road-surface.js';
- * import { besideRoads, movedOffRoads, stopsAtKerbs, wholeBeside } from 'roamwright/geometry/ground/beside-roads.js';
+ * import { kerbOpenings, besideRoads, movedOffRoads, stopsAtKerbs, wholeBeside } from 'roamwright/geometry/ground/beside-roads.js';
  *
  * const isOnRoad = coveredBy(roadSurface({ roads: [{ line: [[-30, 0], [30, 0]], width: 6 }] }).kerbs);
  * stopsAtKerbs([[0, -10], [0, 10]], isOnRoad).map(({ at }) => at); // [[0, -10], [0, -3.5], [0, 3.5], [0, 10]]
  * besideRoads([[0, -10], [0, 0], [0, 10]], isOnRoad).length; // 2: steps down to the road, and steps on from it
  * movedOffRoads([[0, 0, 0], [0, 1, 6]], isOnRoad); // the same steps, begun behind the kerb
  * wholeBeside([12, 2.8], [0, 1], { isOn: isOnRoad, half: 0.6 }); // a tree's bed, moved on until it clears the kerb
+ * kerbOpenings({ line:[[0,0],[0,28]], width:4 }, isOnRoad); // pavement cut where a side street meets the road
  * ```
  *
  * @level part
@@ -107,4 +108,36 @@ export function wholeBeside([x, z], [wx, wz], { isOn, half, kerb = 0.35, most = 
     if (sides.every(is => is === sides[0])) return at;
   }
   return null;
+}
+
+/**
+ * Probe across each end of a side street. Only cut through the kerb if the whole width meets the road.
+ * @param {{line:number[][],width:number}} street Road centre line and width in metres.
+ * @param {(x:number,z:number)=>boolean} isOnRoad Whether a point is on the receiving road.
+ * @param {object} [options]
+ * @param {number} [options.reach=8] Metres along the side street to search.
+ * @param {number} [options.across=9] Probes across its width, including both edges.
+ * @param {number} [options.depth=0.7] Metres of pavement covered beyond the road.
+ * @returns {number[][][]} The outlines to lay over the kerb with the side street's paving.
+ */
+export function kerbOpenings({ line, width }, isOnRoad, { reach = 8, across = 9, depth = 0.7 } = {}) {
+  if (!Number.isInteger(across) || across < 2 || !Number.isFinite(reach) || reach <= 0)
+    throw new RangeError('A kerb opening needs two or more probes and positive reach');
+  if (line.length < 2) return [];
+  return [line, line.toReversed()].flatMap(([[ax, az], ...rest]) => {
+    const next = rest.find(([x, z]) => Math.hypot(x - ax, z - az) > reach / 2) ?? rest.at(-1);
+    if (!next || (next[0] === ax && next[1] === az)) return [];
+    const [bx, bz] = next,
+      long = Math.hypot(bx - ax, bz - az),
+      [dx, dz] = [(bx - ax) / long, (bz - az) / long],
+      at = (along, out) => [ax + dx * along - dz * out, az + dz * along + dx * out],
+      edge = Array.from({ length: across }, (_, i) => {
+        const out = (i / (across - 1) - 0.5) * width;
+        for (let along = reach; along > -1; along -= 0.05) if (isOnRoad(...at(along, out))) return along < reach ? [along, out] : null;
+        return null;
+      });
+    if (edge.some(place => !place)) return [];
+    const over = more => edge.map(([along, out]) => at(along + more, out));
+    return [[...over(0), ...over(depth).reverse()]];
+  });
 }
