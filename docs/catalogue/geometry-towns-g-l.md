@@ -275,7 +275,7 @@ const { kits } = houses.housesFromSpecs([hall]);
 
 ## A niche for bins, a roof over parked cars or a kiosk at the edge of a quiet street, and any of a street's things turned to a place
 
-`lookingAt` of `geometry/towns/lane-fittings.js` ([Parts](part.md)). What stands at the edge of a quiet street among houses: a niche of concrete with the bins of a house in it, a roof on posts for cars, a transformer's kiosk. `buildFitting` (street-fittings.js) makes each by its name; both open to the way the thing looks. `lookingAt` turns any fitting to a place.
+`lookingAt` of `geometry/towns/lane-fittings.js` ([Parts](part.md)). What stands at the edge of a quiet street among houses: a niche of concrete with the bins of a house in it, a roof on posts for cars, a transformer's kiosk, the square of earth round a tree. `buildFitting` (street-fittings.js) makes each by its name; both open to the way the thing looks. `lookingAt` turns any fitting to a place.
 
 ```js
 import { CityFaces } from 'roamwright/geometry/builder/city-surface.js';
@@ -526,7 +526,7 @@ buildIronFence(faces, { ...IRON_FENCES.park, line: [[0, 20], [30, 20]], open: [[
 buildIronFence(faces, { ...IRON_FENCES.hoops, line: [[0, 40], [14, 40]], heightAt: x => x * 0.06 }); // bent hoops along a lawn, up a slope
 ```
 
-**Gives back:** What one cannot walk through, for `addHouses`. **Shown by:** [bilkent/lojmans/show.js](../../examples/bilkent/lojmans/show.js), [istanbul-today/garden.js](../../examples/istanbul-today/garden.js).
+**Gives back:** What one cannot walk through, for `addHouses`. **Shown by:** [bilkent/lojmans/show.js](../../examples/bilkent/lojmans/show.js), [bilkent/staff-quarter.js](../../examples/bilkent/staff-quarter.js).
 
 **In `IRON_FENCES`:** `bed`, `park`, `tube`, `hoops`.
 

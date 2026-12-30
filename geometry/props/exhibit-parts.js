@@ -153,11 +153,12 @@ export const framedPicture = definePart(
     mount: [0.07, 0, 0.5, 'm'], // the card round the picture
     artSeed: drawnSheet.takes.artSeed,
     shows: [['fields', 'sketch', 'land', 'poster', 'stillLife', 'figure']],
+    titles: [null], // of studies, where it shows one
     paper: [0xf3f0e6],
     inks: [PALETTES], // the colours of one, or several lists of them of which its seed picks one
   },
   (into, own) => {
-    const { wide, high, frame, of, broad, thick, mount, shows, paper, inks, detail, ceiling, wireDrop } = own;
+    const { wide, high, frame, of, broad, thick, mount, shows, titles, paper, inks, detail, ceiling, wireDrop } = own;
     if (ceiling) {
       const drop = pictureSpace(own).high - high / 2;
       own = { ...own, at: standAt(own, [0, -drop, -thick / 2]).at };
@@ -205,7 +206,7 @@ export const framedPicture = definePart(
         ...sheet,
         at: standAt(own, [0, -sheet.high / 2, thick * (back ? 0.04 : 0.66)], undefined, undefined, { turn: back ? Math.PI : 0 }).at,
         bone: own.bone,
-        shows,
+        ...{ shows, titles },
         paper,
         inks,
         curls: 0,

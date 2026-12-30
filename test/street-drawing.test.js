@@ -10,6 +10,8 @@ import { RENDER_LAYERS } from '../rendering/gpu/context.js';
 import { createSignalLamps } from '../rendering/light/signal-lamps.js';
 import { createStillSunShadow } from '../rendering/shadows/still-sun-shadow.js';
 import { FLEET_REACH, createVehicleFleet } from '../rendering/vehicles/vehicle-fleet.js';
+import { carsInBays, createStreetTrafficView } from '../rendering/vehicles/street-traffic-view.js';
+import { tyresOf } from '../rendering/vehicles/vehicle-ground.js';
 
 const LOOK = { r: 0.5, g: 0.1, b: 0.1, metal: 0.4, roll: 0, steer: 0, lights: 0, signals: 0 };
 const viewer = () => {
@@ -60,6 +62,39 @@ test('a vehicle is drawn once, plainer the farther it is, and not at all behind 
   assert.deepEqual(shown(camera), [0, faces[0]]);
   fleet.dispose();
   assert.equal(group.children.length, 0);
+});
+
+test('a car parked either way on a sloping bay rests on all four tyres without sampling during the frame', () => {
+  const heightAt = (x, z) => 0.16 * x - 0.09 * z,
+    bay = { x: 1, z: -8, yaw: 0.71 },
+    parked = [0, 1].map(backed => carsInBays([bay], { heightAt, backed, taken: 1 })[0]),
+    { name } = parked[0],
+    group = new THREE.Group(),
+    fleet = createVehicleFleet({
+      group,
+      uniforms: cityGlassUniforms(cityUniforms(), null),
+      capacity: 2,
+      kinds: { [name]: VEHICLE_KINDS[name] },
+    }),
+    view = createStreetTrafficView({ fleet, traffic: { vehicles: [] }, standing: parked, heightAt: () => assert.fail('already parked') }),
+    matrix = new THREE.Matrix4(),
+    shadow = group.getObjectByName('vehicles-ground'),
+    tyres = tyresOf(fleet.shapeOf(name));
+  view.update(viewer(), 0, false);
+  const mesh = fleet.meshes.find(one => one.visible);
+  assert.equal(mesh.count, 2);
+  for (let i = 0; i < mesh.count; i++) {
+    mesh.getMatrixAt(i, matrix);
+    for (const axle of [0, 2])
+      for (const side of [-1, 1]) {
+        const { x, y, z } = new THREE.Vector3(side * tyres[axle], 0, tyres[axle + 1]).applyMatrix4(matrix);
+        assert.ok(Math.abs(y - heightAt(x, z)) < 1e-5);
+      }
+    const shade = new THREE.Matrix4();
+    shadow.getMatrixAt(i, shade);
+    assert.deepEqual(shade.elements.slice(0, 12), matrix.elements.slice(0, 12));
+  }
+  fleet.dispose();
 });
 
 test('until the card is ready for open windows a car close by has the shut ones of a car farther off', async () => {
@@ -167,4 +202,79 @@ test('what stands is drawn into the shadow once, and what moves each frame over 
   shadows.dispose();
   assert.equal(renderer.shadowMap.render, render);
   assert.equal(moving.layers.mask, 1);
+});
+
+test('split approaches share a green while the crossing switches from standing to striding in the same draw', () => {
+  const signals = createSignals({
+      nodes: [
+        {
+          x: 0,
+          z: 0,
+          phases: [
+            {
+              ends: [
+                [0, 0],
+                [1, 1],
+              ],
+              green: 17,
+            },
+            { ends: [[2, 0]], green: 12 },
+          ],
+        },
+      ],
+    }),
+    post = { kind: 'signal', x: 4, y: 6, z: 8, ax: 0, az: 1, leg: 0, end: 0, side: 1, figures: true, up: 3.5 },
+    lamps = createSignalLamps({ signals, items: [post, { ...post, only: 'walk', leg: 1, end: 1 }, { ...post, only: 'drive', leg: 2 }] }),
+    matrix = new THREE.Matrix4(),
+    colour = new THREE.Color();
+  assert.equal(lamps.mesh.count, 18);
+  assert.equal(signals.at(0, 0, 17), SIGNAL.amber);
+  assert.equal(signals.at(0, 0, 20), SIGNAL.stop);
+  assert.equal(signals.at(2, 0, 20), SIGNAL.stop);
+  assert.equal(signals.left(2, 0, 0), 21.8);
+  for (const t of [0, 23, 40]) {
+    lamps.update(t);
+    assert.equal(signals.at(0, 0, t), signals.at(1, 1, t));
+    assert.equal(signals.walk(0, 0, t), t === 23);
+    lamps.mesh.getMatrixAt(0, matrix);
+    assert.ok(Math.abs(matrix.elements[14] - 8.275) < 1e-5);
+    for (const i of [1, 9]) {
+      lamps.mesh.getMatrixAt(i, matrix);
+      assert.ok(Math.abs(matrix.elements[12] - 3.745) < 1e-5);
+      assert.ok(Math.abs(matrix.elements[13] - (t === 23 ? 8.919 : 9.179)) < 1e-5);
+      lamps.mesh.getColorAt(i, colour);
+      assert.equal(colour.g > colour.r, t === 23);
+    }
+  }
+  lamps.dispose();
+});
+
+test('a parked car and its shadow follow both the grade and crossfall at the tyres', () => {
+  const heightAt = (x, z) => -1 + 0.12 * x + 0.065 * z,
+    standing = carsInBays([{ x: 0, z: -10, yaw: 0.34 }], { heightAt, taken: 1 }),
+    [{ name }] = standing,
+    group = new THREE.Group(),
+    fleet = createVehicleFleet({
+      group,
+      uniforms: cityGlassUniforms(cityUniforms(), null),
+      capacity: 1,
+      kinds: { [name]: VEHICLE_KINDS[name] },
+    }),
+    view = createStreetTrafficView({ fleet, traffic: { vehicles: [] }, standing, heightAt });
+  view.update(viewer(), 1, false);
+  const matrix = new THREE.Matrix4(),
+    tyres = tyresOf(fleet.shapeOf(name)),
+    body = fleet.meshes.find(mesh => mesh.count),
+    shade = group.children.find(mesh => mesh.name === 'vehicles-ground');
+  for (const mesh of [body, shade]) {
+    assert.equal(mesh.count, 1);
+    mesh.getMatrixAt(0, matrix);
+    for (const axle of [0, 2])
+      for (const side of [-1, 1]) {
+        const { x, y, z } = new THREE.Vector3(side * tyres[axle], 0, tyres[axle + 1]).applyMatrix4(matrix);
+        const clearance = y - heightAt(x, z);
+        assert.ok(Math.abs(clearance - (mesh === body ? 0 : 0.02)) < 1e-5, `clearance ${clearance}`);
+      }
+  }
+  fleet.dispose();
 });

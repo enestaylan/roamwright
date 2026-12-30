@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { Matrix4, MeshBasicMaterial, PerspectiveCamera, Vector3 } from 'three';
 
+import { pitchRoof } from '../geometry/premises/pitched-roof.js';
 import { CityFaces, SURFACE } from '../geometry/builder/city-surface.js';
 import { workedHeights } from '../geometry/ground/ground-heights.js';
 import { layGround } from '../geometry/ground/laid-ground.js';
@@ -141,6 +142,21 @@ test('every slope of a pitched roof looks up and out', () => {
     slopes.add([0, 1, 2].map(k => Math.sign(normal[face * 4 * size + k])).join());
   }
   assert.deepEqual([...slopes].sort(), ['-1,1,0', '0,1,-1', '0,1,1', '1,1,0']);
+});
+
+test('only the edge and underside of a roof take the soffit finish', () => {
+  const faces = new CityFaces(),
+    within = [
+      [0, 0],
+      [0, 6],
+      [10, 6],
+      [10, 0],
+    ],
+    roof = { slope: 0.4, eave: 0.6, surface: 'metal', soffit: { surface: 'paint', colour: 0xc3c2b9 } };
+  pitchRoof(faces, within, { top: 6, roof, within });
+  const { normal, kind } = faces.parts();
+  assert.ok(kind.length > 0);
+  for (let i = 0; i < kind.length; i += 4) assert.equal(kind[i], normal[i + 1] > 0 ? SURFACE.metal : SURFACE.paint);
 });
 
 test('piers end under the eave, and the base of a front goes round the windows of a cellar', () => {

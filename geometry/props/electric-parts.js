@@ -228,7 +228,7 @@ const FIGURES = {
 
 /**
  * A box that shines from within with a picture on it: the way out, an arrow, the cross of a chemist. On a wall, or under a ceiling with `hung`. Its joint is its
- * back's middle on the wall, or the ceiling over it. Joints: `flame`, `face` for letters of one's own.
+ * back's middle on the wall, or the ceiling over it. Joints: `flame`, `face` and `foot` for letters of one's own, about its middle or standing under it.
  */
 export const litSign = definePart(
   'litSign',
@@ -284,6 +284,7 @@ export const litSign = definePart(
     return {
       ...below({ ...own, at: standAt(own, [0, y, z + thick]).at }, 0),
       face: standAt(own, [0, y, z + thick / 2 + 0.001], wide, undefined, { high }),
+      foot: standAt(own, [0, y - high * 0.24, z + thick / 2 + 0.001], wide, undefined, { high }), // of a row of letters half as high as it
     };
   },
 );

@@ -22,6 +22,7 @@ import { definePart } from '../builder/assemble.js';
 import { C } from '../builder/primitives.js';
 import { arcOf, paintedLine } from './painted-line.js';
 import { standAt, within } from './craft.js';
+import { drawStudy } from './drawn-study.js';
 import { writeShared } from './shared-corners.js';
 import { strokesOf } from './stroke-letters.js';
 
@@ -414,6 +415,7 @@ const SHOWS = {
       if (i < rows) pen.line([[0.05, low + (i + 0.5) * down], [0.115, low + (i + 0.5) * down]], inks[0], 0.0025); // prettier-ignore
     }
   },
+  study: drawStudy,
   blank() {},
 };
 
@@ -448,6 +450,7 @@ export const drawnSheet = definePart(
     high: [0.594, 0.03, 20, 'm'],
     shows: ['plan'], // one of SHEET_SHOWS, or a list to choose from
     artSeed: [0], // change the work on display without disturbing the room or the objects that hold it
+    titles: [null], // of studies, of which its seed picks one
     text: [null], // what is written on it, rows parted by \n, in place of what it shows
     paper: [0xf3f0e6],
     inks: [[0x23262b, 0x9c3b2c, 0x2d5570, 0xc9952f]], // or several such lists, of which its seed picks one
@@ -456,7 +459,7 @@ export const drawnSheet = definePart(
     curls: [0.4, 0, 1], // how far its lower corners have come away
   },
   (into, own) => {
-    const { wide, high, shows, text, paper, inks, lies, over, curls, seed, detail } = own,
+    const { wide, high, shows, text, titles, paper, inks, lies, over, curls, seed, detail } = own,
       edition = (seed ^ Math.imul(own.artSeed, 0x9e3779b1)) >>> 0,
       chance = mulberry32(edition),
       choices = [shows].flat(),
@@ -486,7 +489,12 @@ export const drawnSheet = definePart(
           colours = (Array.isArray(inks[0]) ? inks[edition % inks.length] : inks).map(ink => C(ink)),
           ratio = wide / high;
         if (text && !detail) writeNotice(pen, colours, chance, { text, ratio, high });
-        else SHOWS[text ? 'words' : picked](pen, colours, chance, { ratio });
+        else
+          SHOWS[text ? 'words' : picked](pen, colours, chance, {
+            ratio,
+            high,
+            title: detail ? null : titles?.[Math.floor(chance() * titles.length)],
+          });
       }
     });
     return { face: standAt(own, lies ? [0, over, 0] : [0, high / 2, over], wide, lies ? high : undefined, { high }) };

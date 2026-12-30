@@ -1,13 +1,13 @@
 /**
  * The recipes of a supermarket and of a hall of shops: long shelves, cold cabinets, freezers, stands of fruit, bread and fish, counters under glass, the till with its belt, trolleys and
- * baskets, boards over the aisles; a shop's front with its name, panels, an open ceiling.
+ * baskets, boards over the aisles, posters with a price, the names of departments along a wall; a shop's front with its name, panels, an open ceiling.
  *
  * What a world sells is its own: `goods` takes its rows (`geometry/props/goods-shelves.js`), and a room that has a painter for them (`rendering/props/goods-stock.js`) draws thousands.
  *
  * @level whole
  * @module
  */
-import { glowBox, gridCeiling, hungBoard, patchPanels, shopFront } from './arcade-parts.js';
+import { crossSign, footKerb, glowBox, gridCeiling, hungBoard, patchPanels, shopFront, wallBand } from './arcade-parts.js';
 import { beltCounter, handBaskets, laneSign, trolleys, watchedWay } from './checkout-parts.js';
 import { clothesRail, dressForm } from './clothes-parts.js';
 import { coolChest, coolWall } from './cold-parts.js';
@@ -16,6 +16,7 @@ import { displayShelves, shelfGoods } from './goods-shelves.js';
 import { iceBed, layGoods, leaningBeds, pallet } from './laid-goods.js';
 import { till } from './meeting-parts.js';
 import { counterCase, glassGuard, sunkPans } from './serving-parts.js';
+import { serviceMachine } from './service-machine-parts.js';
 import { letterRow } from './stroke-letters.js';
 
 const APPLE = { form: 'ball', wide: 0.075, high: 0.073, deep: 0.07, color: 0xb3261e },
@@ -39,13 +40,9 @@ const APPLE = { form: 'ball', wide: 0.075, high: 0.073, deep: 0.07, color: 0xb32
 // Words painted or lit on a joint, no larger than it has room for.
 const words = (on, more) => ({ part: letterRow, on, text: 'A', high: 0.2, fit: 1.4, ...more });
 const upright = { wide: null, deep: null, high: null },
-  runOf = ({ wide = 2.5, deep = 0.95, high = 2.05, doors = 0 }) => ({
-    wide,
-    deep: deep + (doors ? 0.07 : 0.04),
-    high,
-    back: deep / 2 + 0.02,
-  }), // handles stand out before its doors
-  caseOf = ({ wide = 2.4, deep = 0.95, high = 0.92 }) => ({ wide, deep: deep + 0.04, high, back: deep / 2 + 0.02 }), // a counter's top stands out on both sides
+  GUARDED = 0.11, // metres a kerb with its bumper stands out of a face
+  kerbOn = on => ({ part: footKerb, on, wide: null, out: GUARDED }),
+  // beds that lean, one row over the other, and trolleys pushed into each other, whose joint is under the handle
   bedsOf = ({ wide = 2.4, deep = 0.62, rows = 2, low = 0.42, step = 0.26, lean = 0.3, sides = 1 }) => {
     const total = rows * deep * Math.cos(lean) * sides;
     return { wide, deep: total + 0.05, high: low + (rows - 1) * step + deep * Math.sin(lean) + 0.13 };
@@ -55,15 +52,35 @@ const upright = { wide: null, deep: null, high: null },
     deep: (count - 1) * every + long + 0.03,
     high,
     back: 0.02,
-  }); // its joint is under the handle
+  }),
+  HANDLES = 0.05, // and those of its glass doors
+  TOP_OUT = 0.02, // and the top of a counter
+  // the room of what stands with its back to a wall and a kerb before it; `kerb: null` leaves that out
+  runOf =
+    usual =>
+    ({ wide = usual.wide, deep = usual.deep, high = usual.high, doors = 0, kerb }) => ({
+      wide,
+      deep: deep + 0.02 + (kerb === null ? (doors ? HANDLES : TOP_OUT) : (kerb?.out ?? GUARDED)),
+      high,
+      back: deep / 2 + 0.02,
+    });
+
+// What is done before a shelf, before a counter and behind it, each with how often.
+const CHOOSES = { choose: 6, rest: 2, phone: 0.3 },
+  WAITS = { rest: 5, phone: 0.5 },
+  SERVES = { serve: 5, rest: 2 };
 
 /**
  * The recipes of a supermarket and of a hall of shops, by name, as `buildThing` takes them.
- * @type {Object<string, { title: string, usual?: object, recipe: object }>}
+ * @type {Object<string, { title: string, usual?: object, stands?: import('../rooms/stands.js').StandRow[], recipe: object }>}
  */
 export const MARKET = {
   longShelves: {
     title: 'Long shelves of a supermarket',
+    stands: [
+      { side: 'front', does: CHOOSES },
+      { side: 'back', does: CHOOSES },
+    ],
     takesRoom: ({ wide = 6, deep = 0.45, high = 1.95, sides = 2 }) => ({
       wide,
       deep: deep * sides + 0.02,
@@ -75,21 +92,32 @@ export const MARKET = {
   },
   coolShelves: {
     title: 'Wall of cold shelves',
-    takesRoom: runOf,
-    recipe: { case: { part: coolWall }, goods: { part: shelfGoods, on: 'case.boards', ...upright } },
+    stands: [{ side: 'front', does: CHOOSES }],
+    takesRoom: runOf({ wide: 2.5, deep: 0.95, high: 2.05 }),
+    recipe: { case: { part: coolWall }, goods: { part: shelfGoods, on: 'case.boards', ...upright }, kerb: kerbOn('case.front') },
   },
   coolDoors: {
     title: 'Freezer with glass doors',
-    takesRoom: runOf,
+    stands: [{ side: 'front', does: CHOOSES }],
+    takesRoom: runOf({ wide: 2.4, deep: 0.95, high: 2.05 }),
     usual: { wide: 2.4, doors: 3, shelves: 5 },
-    recipe: { case: { part: coolWall }, goods: { part: shelfGoods, on: 'case.boards', ...upright } },
+    recipe: { case: { part: coolWall }, goods: { part: shelfGoods, on: 'case.boards', ...upright }, kerb: kerbOn('case.front') },
   },
   coolChest: {
     title: 'Freezer chest',
-    recipe: { chest: { part: coolChest }, goods: { part: layGoods, on: 'chest.wells', ...FITTED, goods: PACK, piled: 6 } },
+    stands: [
+      { side: 'front', does: CHOOSES },
+      { side: 'back', does: CHOOSES },
+    ],
+    recipe: {
+      chest: { part: coolChest },
+      goods: { part: layGoods, on: 'chest.wells', ...FITTED, goods: PACK, piled: 6 },
+      kerb: kerbOn('chest.sides'),
+    },
   },
   fruitStand: {
     title: 'Stand of fruit and vegetables',
+    stands: [{ side: 'front', does: CHOOSES }],
     takesRoom: bedsOf,
     usual: { wide: 2.4, rows: 2 },
     recipe: {
@@ -99,25 +127,35 @@ export const MARKET = {
   },
   breadStand: {
     title: 'Stand of bread',
+    stands: [{ side: 'front', does: CHOOSES }],
     takesRoom: bedsOf,
     usual: { wide: 1.8, rows: 3, deep: 0.5, crateColor: 0x8a6238, low: 0.5, step: 0.3, lean: 0.35 },
     recipe: { stand: { part: leaningBeds }, goods: { part: layGoods, on: 'stand.beds', ...FITTED, goods: LOAF, piled: 1 } },
   },
   fishCounter: {
     title: 'Fish on ice',
-    takesRoom: caseOf,
+    stands: [
+      { side: 'front', does: WAITS },
+      { side: 'back', apart: 9, staff: 'butcher', does: SERVES },
+    ],
+    takesRoom: runOf({ wide: 2.4, deep: 1.05, high: 0.86 }),
     usual: { wide: 2.4, deep: 1.05, high: 0.86 },
     recipe: {
       case: { part: counterCase, opened: 0.86, shelves: 0, color: 0xdfe4e4 },
       ice: { part: iceBed, on: 'case.opening', wide: null, deep: null, high: 0.03 },
       fish: { part: layGoods, on: 'ice.top', ...FITTED, goods: FISH, each: 0.8, piled: 1 },
       guard: { part: glassGuard, on: 'case.top', ...FITTED, high: 0.36, lean: 0.5, open: 0.05 },
+      kerb: kerbOn('case.front'),
     },
   },
   // cheese, olives, salads: in pans under glass
   freshCounter: {
     title: 'Counter of cheese and olives',
-    takesRoom: caseOf,
+    stands: [
+      { side: 'front', does: WAITS },
+      { side: 'back', apart: 9, staff: 'server', does: SERVES },
+    ],
+    takesRoom: runOf({ wide: 2.4, deep: 0.95, high: 0.92 }),
     usual: { wide: 2.4, deep: 0.95, high: 0.92 },
     recipe: {
       case: { part: counterCase, opened: 0.74, shelves: 0, color: 0xe4e2dc },
@@ -130,20 +168,30 @@ export const MARKET = {
         full: 0.95,
       },
       guard: { part: glassGuard, on: 'case.top', ...FITTED, high: 0.46, lean: 0.35, open: 0.05 },
+      kerb: kerbOn('case.front'),
     },
   },
   meatCounter: {
     title: 'Counter of meat',
-    takesRoom: caseOf,
+    stands: [
+      { side: 'front', does: WAITS },
+      { side: 'back', apart: 9, staff: 'butcher', does: SERVES },
+    ],
+    takesRoom: runOf({ wide: 2.4, deep: 0.95, high: 0.92 }),
     usual: { wide: 2.4, deep: 0.95, high: 0.92 },
     recipe: {
       case: { part: counterCase, shelves: 0, color: 0xe4e2dc },
       cuts: { part: layGoods, on: 'case.top', wide: null, deep: 0.62, goods: CUTS, each: 0.55, piled: 1 },
       guard: { part: glassGuard, on: 'case.top', ...FITTED, high: 0.46, lean: 0.35, open: 0.05 },
+      kerb: kerbOn('case.front'),
     },
   },
   checkout: {
     title: 'Till with a belt',
+    stands: [
+      { side: 'front', along: 0.6, off: 0.42, does: WAITS, line: { towards: -1, long: 5.4, through: 0.9 } },
+      { side: 'back', along: 0.6, off: -0.12, staff: 'cashier', does: { scan: 6, rest: 1 } },
+    ],
     takesRoom: ({ wide = 3.4, deep = 0.62, high = 0.96, wing = 0.5 }) => ({ wide, deep: deep + wing, high, back: deep / 2 + wing }),
     barsBy: ['counter.body'],
     recipe: {
@@ -183,6 +231,44 @@ export const MARKET = {
     bars: false,
     recipe: { board: { part: hungBoard }, words: words('board.lines', { high: 0.17, color: 0xf4f2ea }) },
   },
+  pricePoster: {
+    title: 'Poster with a price',
+    hangs: true,
+    bars: false,
+    usual: { wide: 0.6, high: 0.84, thick: 0.012, drop: 0.9, head: 0.24, color: 0xf6d13c, band: 0xb3262b },
+    recipe: {
+      board: { part: hungBoard },
+      title: words('board.heads', { high: 0.09, fit: 0.5, color: 0xffffff }),
+      price: words('board.lines', { text: '1', high: 0.24, fit: 0.5, stroke: 0.19, color: 0xb3262b }),
+    },
+  },
+  departmentBand: {
+    title: 'Name of a department along a wall',
+    hangs: true,
+    bars: false,
+    recipe: { band: { part: wallBand }, words: words('band.name', { high: 0.28, fit: 5, stroke: 0.17, out: 0.02, color: 0x24493a }) },
+  },
+  crossSign: { title: "Chemist's lit cross", hangs: true, bars: false, recipe: { sign: { part: crossSign } } },
+  bankMachine: {
+    title: "Bank's machine",
+    stands: [{ side: 'front', does: { pick: 5, rest: 1 } }],
+    takesRoom: ({ wide = 0.75, deep = 0.6, high = 2.05 }) => ({ wide, deep, high, back: 0 }),
+    recipe: {
+      machine: { part: serviceMachine },
+      name: words('machine.head', { text: 'BANK', high: 0.13, fit: 0.6, of: 'glow', color: 0xffffff }),
+    },
+  },
+  ticketMachine: {
+    title: 'Ticket machine',
+    stands: [{ side: 'front', does: { pick: 5, rest: 1 } }],
+    takesRoom: ({ wide = 0.7, deep = 0.5, high = 1.9 }) => ({ wide, deep, high, back: 0 }),
+    usual: { wide: 0.7, deep: 0.5, high: 1.9, head: 0.22, screen: [0.48, 0.44], keys: 0, color: 0x3c4246, lit: 0xd8a02a },
+    recipe: {
+      machine: { part: serviceMachine },
+      name: words('machine.head', { text: 'TICKETS', high: 0.1, fit: 0.56, of: 'glow', color: 0x1a1a1a }),
+    },
+  },
+  kerb: { title: 'Kerb with a bumper', bars: false, recipe: { kerb: { part: footKerb } } },
   shopFront: {
     title: 'Front of a shop',
     takesRoom: ({ wide = 6, deep = 0.14, high = 4 }) => ({ wide, deep, high }),
@@ -191,6 +277,10 @@ export const MARKET = {
   },
   clothesRail: {
     title: 'Rail of clothes',
+    stands: [
+      { side: 'front', does: { pick: 5, rest: 1 } },
+      { side: 'back', does: { pick: 5, rest: 1 } },
+    ],
     takesRoom: ({ wide = 1.5, deep = 0.5, high = 1.5, wall = false }) => ({ wide, deep, high, back: wall ? 0 : deep / 2 }),
     recipe: {
       rail: { part: clothesRail },

@@ -250,3 +250,21 @@ test('what hangs on a wall keeps clear of its windows, or is left out', () => {
   }).placed;
   assert.ok(Math.abs(board.x) < 0.1, 'what a room cannot do without hangs before them');
 });
+
+test('shelves along a wall with windows: tall between them, low under them', () => {
+  const row = { thing: 'displayShelves', against: 'back', every: 2, told: { wide: 1.8, high: 2.2 } },
+    low = [{ x: 0, z: -2.4, hx: 1.9, hz: 0.3, under: 1.02 }],
+    highest = use =>
+      furnishRoom(startRoom('shelved', { x: 0, z: 0 }), use, { wide: 10, deep: 5, low }).placed.map(({ x, joints }) => [
+        Math.abs(x),
+        Math.max(...joints.shelves.boards.map(({ at }) => at.elements[13])),
+      ]),
+    bare = highest([row]),
+    filled = highest([{ ...row, underSill: { high: 0.95, shelves: 3 } }]);
+  assert.ok(
+    bare.every(([x]) => x > 2.7),
+    'none before the window without it',
+  );
+  assert.ok(filled.length > bare.length, 'the wall is filled');
+  for (const [x, top] of filled) assert.ok(x > 2.7 ? top > 1.5 : top < 1, `${top} m high at ${x}`);
+});

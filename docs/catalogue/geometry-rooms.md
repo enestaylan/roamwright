@@ -158,7 +158,6 @@ furnishRoom(room, 'diningHall', { wide: 6, deep: 5, style: { wood: 0x5a4030 } })
 
 - `geometry/rooms/atelier-uses.js`: Rooms where things are drawn, painted, built, thrown, printed, woven, sewn and photographed: the studios and workshops of a school of art, design and architecture.
 - `geometry/rooms/gathering-uses.js`: Rooms where people wait, train, change, look at pictures, meet, buy, eat in passing and pray: a corridor of a school, a gallery, a gym, a changing room, a shop, a bookshop, a café, a porch for shoes.
-- `geometry/rooms/mall-uses.js`: How the shops of a mall are fitted out, each a list as `ROOM_USES` has them: clothes, shoes, a chemist's, jewels, spectacles, telephones, toys, things for the home, a hairdresser, a counter that sells food, an eating place.
 - `geometry/rooms/premises-uses.js`: Rooms where many are fed, meet, measure and speak to those far away: a dining hall, the room its food is given out in, a large kitchen with its scullery, a room to meet in, a laboratory of electronics, a shop of machines, a studio, a washroom.
 
 ## A room indoors with walls, a floor, a ceiling, lamps and furniture
@@ -262,6 +261,21 @@ const veil = portalVeilArrays({ width: 2.2, height: 3.4 });
 
 **Gives back:** uv: u 0 to 1 across the opening, v 0 at the threshold to 1 at the crown.
 
+## A shop of a mall with the goods and labels of my own world on its shelves
+
+`stockedWith` of `geometry/rooms/mall-uses.js` ([Groups and places](place.md)). How the shops of a mall are fitted out, each a list as `ROOM_USES` has them: clothes, shoes, a chemist's, jewels, spectacles, telephones, toys, things for the home, a hairdresser, a department store, a furniture shop, a counter that sells food and the tables before it, an eating place. They look to their open front: a room of a plan says `towards` the way in: into the shop, away from that side.
+
+```js
+import { MALL_USES, stockedWith } from 'roamwright/geometry/rooms/mall-uses.js';
+
+const MY_COATS = { form: 'garment', wide: 0.06, high: 1.1, deep: 0.46, color: 0x7a2a3a, hangs: true },
+  MY_PILLS = { form: 'carton', wide: 0.09, high: 0.06, deep: 0.05, labels: ['pills', 'plasters'] };
+const chemist = [...stockedWith(MALL_USES.chemistShop, { boxes: MY_PILLS }, { tickets: ['price'] }), { thing: 'pottedPlant', against: 'front', along: 0.95 }];
+const room = { name: 'corner', use: 'clothesShop', towards: '-z', sides: { walk: 'open' }, style: { clothesRail: { goods: { goods: MY_COATS } } } };
+```
+
+**Gives back:** A new list; the one given is as it was. **Shown by:** [bilkent/buildings/center.js](../../examples/bilkent/buildings/center.js), [bilkent/center/shops.js](../../examples/bilkent/center/shops.js).
+
 ## A sports hall, a playing field or a ring to fight in, with its lines, hoops, net and a stand
 
 `playingHall` of `geometry/rooms/playing-hall.js` ([Groups and places](place.md)). A hall or a yard to play in: a court's floor with the lines of one game or of several over each other, the hoops or the net it is played at, bars up a wall and a stand for those who look on.
@@ -319,7 +333,7 @@ put(room.B.wood, room, 1.2, 0, 0.4, 0.5, 0.45, 0.5, [0.14, 0.07, 0.03]); // a st
 bar(room, 1.2, 0.4, 0.25, 0.25); // which nobody walks through
 ```
 
-**Gives back:** The room: `{ id, O, g, detail, solid, fireboxes, windows, lamps, occluders, doors, wallSpans, tops, seats, maxTopY, B }`, `seats` where one can sit (`furnish`), `B` its builders by surface. **Shown by:** [scenes-room.js](../../examples/scenes-room.js).
+**Gives back:** The room: `{ id, O, g, detail, solid, fireboxes, windows, lamps, occluders, doors, wallSpans, tops, seats, stands, maxTopY, B }`, `seats` where one can sit and `stands` where one stands before a thing (`furnish`), `B` its builders by surface. **Shown by:** [scenes-room.js](../../examples/scenes-room.js).
 
 ## A thing set down in a room, barring the way and holding what stands on it
 
@@ -337,7 +351,7 @@ furnish(room, 'spotRail', { y: 6, wide: 8, every: 2, bakedLight: { power: 5, ran
 furnish(room, 'softLight', { x: -2, bakedLight: { joint: 'light', colour: 0xddeaff, down: 0 } });
 ```
 
-**Gives back:** The joints of its parts, for `on`. Where one can sit on it is noted in the room's `seats`: `{ thing, x, y, z, yaw, board, tipped, rail? }` (`isStation` where one stands, runs or lies: a running belt, a mat), `rail` the drop from a stool seat to its footrest and the distance ahead of its centre (metres), `tipped` where it is folded up, `y` the height of the seat and `board` that of its writing arm or desk, or 0.
+**Gives back:** The joints of its parts, for `on`. Where one can sit on it is noted in the room's `seats`: `{ thing, x, y, z, yaw, board, tipped, rail? }` (`isStation` where one stands, runs or lies: a running belt, a mat), `rail` the drop from a stool seat to its footrest and the distance ahead of its centre (metres), `tipped` where it is folded up, `y` the height of the seat and `board` that of its writing arm or desk, or 0. Where one stands before it, or behind it to serve, is noted in its `stands` (`standsOf`, stands.js), if its kind tells of that.
 
 ## A wall of dust or mist that stands round a place
 
@@ -573,3 +587,18 @@ import { atOnce } from 'roamwright/runtime/frames/in-steps.js';
 const box = new THREE.BoxGeometry(1, 1, 1).toNonIndexed().translate(0, 0.5, 0);
 const tops = atOnce(solidsInTriangles(box.attributes.position.array, () => 0));
 ```
+
+## Where shoppers stand before shelves, where a seller stands behind a counter, where a line forms at a till
+
+`standsOf` of `geometry/rooms/stands.js` ([Wholes](whole.md)). Where people stand before a thing and what they do there: before a shelf to choose, before a counter to be served and behind it to serve, in a line along a till's belt. A kind of thing says it by its sides (`stands`, beside its `recipe`), and it is worked out for each thing from how large that one is.
+
+```js
+import { Matrix4 } from 'three';
+import { standsOf } from 'roamwright/geometry/rooms/stands.js';
+
+const bulk = { low: { x: -3, z: -0.45 }, high: { x: 3, z: 0.45 } }; // of shelves of six metres
+const spots = standsOf([{ side: 'front', does: { choose: 1 } }], { thing: 'longShelves', bulk, at: new Matrix4() });
+spots.length; // 7, each `{ thing, x, y, z, yaw, does, side }`, looking at the shelves
+```
+
+**Gives back:** `{ thing, x, y, z, yaw, side, reach, does, staff, line, through }`: `yaw` the way they look, `reach` how many metres the thing goes on to their right and to their left, `line` and `through` as `[x, z]` points, the first of a line where one is served.

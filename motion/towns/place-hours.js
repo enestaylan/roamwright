@@ -95,10 +95,11 @@ export function lessonHours({
  * @param {Place[]} places
  * @param {number} hour
  * @param {() => number} random
+ * @param {(place: Place) => number} [weigh] How busy one is beside the others, in place of its `busy`.
  * @returns {?Place} Null where none of them is used then.
  */
-export function drawByHour(places, hour, random) {
-  const weights = places.map(({ busy, told }) => busy * shareAt(told.hours ?? 1, hour)),
+export function drawByHour(places, hour, random, weigh = ({ busy }) => busy) {
+  const weights = places.map(place => weigh(place) * shareAt(place.told.hours ?? 1, hour)),
     whole = weights.reduce((sum, weight) => sum + weight, 0);
   if (!(whole > 0)) return null;
   let left = random() * whole;

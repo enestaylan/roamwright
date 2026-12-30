@@ -8,7 +8,7 @@ import { standing } from '../geometry/props/craft.js';
 import { bole, bough, cap, root } from '../geometry/props/growth-parts.js';
 import { leafClump } from '../geometry/props/leaf-parts.js';
 import { beddedCrag } from '../geometry/stones/bedded-crag.js';
-import { sunburst } from '../geometry/props/ornament-parts.js';
+import { roundRelief, sunburst } from '../geometry/props/ornament-parts.js';
 import { stone, stones } from '../geometry/props/rock-parts.js';
 import { buildThing } from '../geometry/props/thing-kinds.js';
 
@@ -181,6 +181,17 @@ test('a sunburst is as broad as the back it crowns, and its rays reach as far as
   const { low, high } = made(into => sunburst(into, { fits: { wide: 1.2 }, reach: 0.5, rays: 9 }));
   near(high[0] - low[0], 1.22, 1e-6, 'its rail');
   assert.ok(high[1] > 0.5 && high[1] < 0.7);
+});
+
+test('a round relief stands on its foot against its wall, as broad and as thick as it is told, with as many blocks as asked for', () => {
+  const { low, high } = made(into => roundRelief(into, { wide: 2.5, thick: 0.16 })),
+    corners = options => made(into => roundRelief(into, options)).position.length,
+    each = corners({ blocks: 1 }) - corners({ blocks: 0 });
+  near(high[0] - low[0], 2.5, 0.01, 'its breadth');
+  near(low[1], 0, 0.01, 'its foot');
+  near(low[2], 0, 1e-3, 'its back');
+  assert.ok(high[2] > 0.16 && high[2] < 0.2);
+  assert.equal(corners({ blocks: 11 }) - corners({ blocks: 0 }), each * 11);
 });
 
 test("what stands on a crag stands on its rock, though the crag's beds dip", () => {

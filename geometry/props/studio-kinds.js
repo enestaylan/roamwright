@@ -8,6 +8,7 @@
 import { cardModel } from './card-models.js';
 import { displayScreen, framedPicture, pictureSpace, plinth, spotRail, vitrine } from './exhibit-parts.js';
 import { splayedLegs } from './fire-parts.js';
+import { onWall } from './spread.js';
 import { backdropSweep, cameraBody, draftingTable, frameEasel, softLight } from './studio-parts.js';
 import { drawnSheet } from './drawn-sheet.js';
 import { bandSaw, benchVice, columnDrill, kiln, throwingWheel, workBench } from './workshop-parts.js';
@@ -160,6 +161,26 @@ export const STUDIO = {
     hangs: true,
     bars: false,
     recipe: { picture: { part: framedPicture } },
+  },
+  studyPoster: {
+    takesRoom: onWall(0.9, 0.02, 1.2),
+    title: 'Poster of a study',
+    hangs: true,
+    bars: false,
+    // on thin board, filled to the edge, in the dark inks such sheets are printed in; `titles` are its own
+    recipe: {
+      picture: {
+        part: framedPicture,
+        shows: 'study',
+        wide: 0.9,
+        high: 1.2,
+        broad: 0.012,
+        thick: 0.02,
+        mount: 0,
+        frame: 0x9a9da0,
+        inks: [0x23262b, 0x7a2a26, 0x24507a, 0xb8842c, 0xd9dee2],
+      },
+    },
   },
   displayScreen: {
     takesRoom: ({ wide = 1.2, leaves = 3, high = 2.1 }) => ({ wide: wide * leaves, deep: 0.98, high }),

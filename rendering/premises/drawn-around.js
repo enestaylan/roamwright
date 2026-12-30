@@ -55,7 +55,12 @@ export function drawAround({ building, around, kit, matrix, list, yieldFrame = n
     }
     for (const { builders, matrix: own } of step.value.fits)
       for (const [stuff, builder] of Object.entries(builders)) {
-        if (builder.count) add(builder.build().applyMatrix4(own), kit.inside[stuff], stuff !== 'clear' && stuff !== 'flame');
+        if (builder.count)
+          add(
+            builder.build().applyMatrix4(own),
+            kit.inside[stuff === 'flame' ? 'flameOpen' : stuff],
+            stuff !== 'clear' && stuff !== 'flame',
+          );
         builder.release();
       }
     onSolids(step.value.solids);
