@@ -33,7 +33,7 @@ test('no car park is without cars, and none is full', () => {
 });
 
 test('the south-east kerb at Mescit follows the aisle across the last row of bays', () => {
-  const ground = campusGround(plans),
+  const ground = campusGround(laidPlans),
     drawn = heldHeights(layCountry(ground).worked, ground.cell);
   // A shallow hollow over many bays can pass the six-metre check at every point along the kerb.
   for (let x = 232.5; x <= 269.5; x += 0.5) {
