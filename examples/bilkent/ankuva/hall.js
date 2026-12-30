@@ -8,6 +8,7 @@
 import { tileSeed } from 'roamwright/geometry/builder/city-surface.js';
 import { hallBays } from 'roamwright/geometry/premises/open-hall.js';
 import { rectangleCorners } from 'roamwright/math/plane/rectangles.js';
+import { lowerShops, upperShops } from './shops.js';
 import { EAST, entrances, WEST } from './shape.js';
 
 const BRIDGE = 98,
@@ -132,22 +133,15 @@ const wayIn = name => ({
   doors: [entrances[name]],
 });
 
-/**
- * The lower street and the two entrance passages, with the terrace doors in the restaurants.
- * @param {object} rooms
- * @param {object} rooms.north The shops facing south across the street.
- * @param {object} rooms.coffee The café west of the first passage, with its door to the terrace.
- * @param {object} rooms.south The shops between the entrance passages.
- * @param {object} rooms.restaurant The restaurant east of the arch, with its door to the terrace.
- * @returns {object} The ground storey's room cuts in plan metres.
- */
-export function groundRooms({ north, coffee, south, restaurant }) {
+/** @returns {object} The lower street and the two passages to the court. */
+export function groundRooms() {
+  const { north, coffee, south, restaurant, things } = lowerShops;
   return {
     cut: 'z',
     at: [28, 42],
     parts: [
       north,
-      { name: 'hall', floor: street, columns: columns(1.84), ceiling: { ...PAINT, high: 3.65 }, lamps: spots },
+      { name: 'hall', things, floor: street, columns: columns(1.84), ceiling: { ...PAINT, high: 3.65 }, lamps: spots },
       {
         cut: 'x',
         at: [WEST - 5, WEST + 5, EAST - 5, EAST + 5],
@@ -159,7 +153,8 @@ export function groundRooms({ north, coffee, south, restaurant }) {
 
 // The downlights run under a deep cornice above the shop windows. The rest of the walk
 // rises to the spring of the vault. Only the two escalators interrupt its glass rail.
-const cornice = name => ({
+const cornice = (name, things) => ({
+  things,
   name,
   sides: { gallery: 'open' },
   floor: TILE,
@@ -172,6 +167,7 @@ const gallery = {
     { name: 'well', over: 'hall', lantern, wall: { ...PAINT, fascia }, ceiling: PAINT, lamps: null },
     {
       name: 'gallery',
+      things: [...upperShops.west.fronts, ...upperShops.east.fronts, ...upperShops.things],
       sides: { well: 'open' },
       columns: columns(2.46),
       floor: walk,
@@ -182,27 +178,20 @@ const gallery = {
   ],
 };
 
-/**
- * Shops on all sides of the upper walk. The ends of the walk bridge the lower street.
- * @param {object} rooms
- * @param {object} rooms.north Shops behind the northern cornice.
- * @param {object} rooms.west Rooms beyond the western bridge.
- * @param {object} rooms.east Rooms facing the head of the escalators.
- * @param {object} rooms.south Shops behind the southern cornice.
- * @returns {object} The upper storey's room cuts in plan metres, including the well.
- */
-export function upperRooms({ north, west, east, south }) {
+/** @returns {object} The upper walk and its shops, the end ones facing the two bridges. */
+export function upperRooms() {
+  const { north, west, east, south } = upperShops;
   return {
-    cut: 'z',
-    at: [24, 46],
+    cut: 'x',
+    at: [22, 108],
     parts: [
-      north,
+      west.row,
       {
-        cut: 'x',
-        at: [22, 108],
-        parts: [west, { cut: 'z', at: [25.5, 44.5], parts: [cornice('northLights'), gallery, cornice('southLights')] }, east],
+        cut: 'z',
+        at: [24, 25.5, 44.5, 46],
+        parts: [north.row, cornice('northLights', north.fronts), gallery, cornice('southLights', south.fronts), south.row],
       },
-      south,
+      east.row,
     ],
   };
 }

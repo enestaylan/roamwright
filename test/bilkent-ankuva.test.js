@@ -3,12 +3,14 @@ import test from 'node:test';
 
 import { escalators, groundRooms, upperRooms } from '../examples/bilkent/ankuva/hall.js';
 import { around } from '../examples/bilkent/ankuva/outside.js';
-import { EAST, entrances, LOWER, shape, SOUTH, UPPER } from '../examples/bilkent/ankuva/shape.js';
+import { EAST, LOWER, shape, SOUTH, UPPER } from '../examples/bilkent/ankuva/shape.js';
 import { CityFaces } from '../geometry/builder/city-surface.js';
 import { workedHeights } from '../geometry/ground/ground-heights.js';
 import { groundAround, layAround } from '../geometry/premises/around-house.js';
 import { buildOutside } from '../geometry/premises/building-outside.js';
 import { readBuilding } from '../geometry/premises/building-plan.js';
+import { buildCell } from '../geometry/premises/room-faces.js';
+import { fitRoom } from '../geometry/premises/room-fittings.js';
 import { DOOR_STUFFS } from '../geometry/premises/hung-ways.js';
 import { archSize } from '../geometry/props/arch-sign.js';
 import { furnishRows } from '../geometry/rooms/furnish.js';
@@ -19,7 +21,7 @@ import { ceilingParts, lampPlaces } from '../geometry/premises/room-ceiling.js';
 import { insidePolygon, polygonArea } from '../math/plane/polygon.js';
 import { EYE, goTo, visit } from './visit-building.js';
 
-// Leave out the shops around the hall. Heights are relative to the entry storey.
+// Heights are relative to the entry storey.
 const plan = {
   ...shape,
   at: [0, 0],
@@ -27,20 +29,8 @@ const plan = {
   turn: 0,
   storeys: [
     { height: 4, rooms: { name: 'cellar' } },
-    {
-      height: LOWER,
-      rooms: groundRooms({
-        north: { name: 'north' },
-        coffee: { name: 'coffee', doors: [entrances.coffee], sides: { hall: 'open' } },
-        south: { name: 'south' },
-        restaurant: { name: 'restaurant', doors: [entrances.restaurant], sides: { hall: 'open' } },
-      }),
-      stairs: escalators,
-    },
-    {
-      height: UPPER,
-      rooms: upperRooms({ north: { name: 'north' }, south: { name: 'south' }, east: { name: 'east' }, west: { name: 'west' } }),
-    },
+    { height: LOWER, rooms: groundRooms(), stairs: escalators },
+    { height: UPPER, rooms: upperRooms() },
   ],
 };
 test('Ankuva’s sign reaches both piers and hangs clear of the walk and the beam', () => {
@@ -178,5 +168,57 @@ test('both gallery walks meet the bridges, with headroom under the cornices and 
   for (const z of [24.7, 45.3]) {
     assert.ok(field.distance(50, LOWER + 3.36, z) > 0.16);
     assert.ok(field.distance(50, LOWER + 3.6, z) <= 0);
+  }
+});
+
+test('both walks lead through each shopfront and on to the stairs and bank machines', () => {
+  const { building, field } = visit(plan, around);
+  const blocked = [];
+  let windows = 0;
+  function clear(x, z, y) {
+    if (!field.clear(x, z, y, 0.32)) blocked.push([x, z, y]);
+  }
+  for (const room of building.rooms) {
+    for (const front of room.told.things ?? []) {
+      if (front.thing !== 'shopFront') continue;
+      windows++;
+      const [[x, z, yaw]] = front.places;
+      const offset = ((front.along ?? 0.5) - 0.5) * (front.wide - 0.12);
+      for (let ahead = -1.2; ahead <= 1.2; ahead += 0.2) {
+        clear(x + offset * Math.cos(yaw) + ahead * Math.sin(yaw), z - offset * Math.sin(yaw) + ahead * Math.cos(yaw), room.y);
+      }
+    }
+  }
+  // On the gallery the glass rail is at z=29. Approach from the walk beside it.
+  for (const y of [0, LOWER]) for (let z = y === 0 ? 29 : 27; z >= 19; z -= 0.25) clear(86, z, y);
+  for (const z of [22.3, 23.95, 25.6]) {
+    clear(81.75, z, 0);
+    assert.ok(!field.clear(80.95, z, 0, 0.08));
+  }
+  assert.ok(windows >= 20);
+  assert.deepEqual(blocked, []);
+});
+
+test('the chemist stocks medicines, the two cases flank the jeweller’s door and diners have seats where they eat', () => {
+  const building = readBuilding(plan);
+  const furnish = name => {
+    const room = building.rooms.find(room => room.name === name);
+    const cell = building.cells.find(cell => cell.rooms.includes(room));
+    return fitRoom(building, room, buildCell(building, cell).floors.get(room.id), { detail: 1, isStocked: true });
+  };
+  const chemist = furnish('chemist');
+  assert.ok(chemist.fits.some(({ stock }) => stock.some(({ label }) => label === 'pills')));
+  const { solids } = furnish('jeweller');
+  for (const x of [24.12, 29.88]) assert.ok(solids.some(({ points }) => insidePolygon(points, x, 23.48)));
+  for (const name of ['restaurant', 'booths', 'coffee', 'lokal']) {
+    const { seats, solids } = furnish(name);
+    for (const { x, z, y } of seats) {
+      const at = solids.filter(({ points, y0, y1 }) => y0 <= y && y1 > y - 0.1 && insidePolygon(points, x, z));
+      assert.ok(at.length <= 1, `${name}: seat in another fitting at ${x},${z}`);
+    }
+    assert.ok(
+      seats.some(seat => seat.desk > 0),
+      name,
+    );
   }
 });
