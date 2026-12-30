@@ -43,7 +43,7 @@ function windowsOf(long, isLeft) {
   return Array.from({ length: many }, (_, i) => ({ u: ((i + 0.5) * long) / many, group: i % 4 === 1 ? 3 : 2 }));
 }
 
-const large = ({ outline, parts, doors, blind = [], pipes = 14, own = [], around, ...told }) => {
+const large = ({ outline, parts, doors, wall = PANEL, blind = [], pipes = 14, own = [], around, ...told }) => {
   const isAt = (place, near) => Math.hypot(place[0] - near[0], place[1] - near[1]) < 1,
     walls = wallsOf(outline).map((wall, i) => ({
       ...wall,
@@ -56,7 +56,7 @@ const large = ({ outline, parts, doors, blind = [], pipes = 14, own = [], around
     storeys: [{ height: CELLAR }, ...LEVELS.map(height => ({ height }))],
     doors,
     front: {
-      wall: PANEL,
+      wall,
       windows: null,
       base: { high: 0.4, out: 0.05, surface: 'concrete', colour: 0xa49d8e },
       crown: { kind: 'eave', high: 0.3, out: 0.12, surface: 'render', colour: 0xe4dfd2 },
@@ -116,6 +116,7 @@ const COURT = [0, 6.4], // the door in the court, in the wall that looks east
 export const yurt78 = large({
   ...{ name: '78. Yurt', at: [-252.7, 440.7], turn: 0.0892, y: 32.1 },
   outline: AROUND_78,
+  wall: { ...PANEL, colour: 0x9e9994 },
   parts: [box(-63.5, -18, -8.8, 12), box(-20, 44.4, -29.2, -8.6), box(-18.1, 0, -12, 17.7)],
   doors: [{ at: COURT, wide: 4.4, high: 2.6 }],
   blind: [[0, 4.5], [22, -8.6]], // prettier-ignore
