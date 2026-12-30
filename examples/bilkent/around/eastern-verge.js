@@ -36,7 +36,7 @@ const ditch = DRY_DITCH.line.map(([x, , z]) => [x, z]),
   lower = read('223,-191 235,-196 243,-184 243,-171 234,-162 226,-166 223,-175'),
   slope = read('356,-349 362,-347 357,-324 360,-310 345,-292 337,-271 330,-266 334,-289 350,-310 350,-335'),
   turn = read('329,-260 333,-250 318,-224 317,-211 306,-205 313,-223'),
-  ash = { locust: 4, ash: 5, maple: 1 },
+  youngWood = { valleyLocust: 7, ash: 2, maple: 1 },
   scrub = { underwood: 4, dryBrush: 3, dryBramble: 2, thistle: 1 },
   straw = { bunchGrass: 5, thistle: 3, broom: 1 };
 
@@ -48,7 +48,7 @@ export const VERGE_COVER = [
     dry: 0.97,
     damp: 0,
     worn: 0.32,
-    tones: { straw: 0xae966f, earth: 0xa38968 },
+    tones: { straw: 0xc4a07b, earth: 0xb99677 },
   },
   {
     points: [...besideLine(ditch, 1), ...besideLine(ditch, -1).reverse()],
@@ -73,8 +73,8 @@ export const EASTERN_VERGE = {
   seed: 159,
   tracks: [{ line: ditch, width: DRY_DITCH.width }],
   trees: [
-    { points: lower, kinds: ash, apart: 3.7, size: [0.54, 0.84], kept: 0.91 },
-    { points: upper, kinds: ash, apart: 4.3, size: [0.36, 0.73], kept: 0.76 },
+    { points: lower, kinds: youngWood, apart: 3.7, size: [0.49, 0.77], kept: 0.91 },
+    { points: upper, kinds: youngWood, apart: 4.3, size: [0.36, 0.73], kept: 0.76 },
     { points: slope, kinds: { greenCedar: 4, blackPine: 1 }, apart: 6.8, size: [0.35, 0.7], kept: 0.59 },
     { points: turn, kinds: { cedar: 3, ash: 1 }, apart: 7, size: [0.33, 0.61], kept: 0.52 },
   ],
