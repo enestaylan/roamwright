@@ -149,7 +149,7 @@ const loans = [
       [-9.65, 7.5],
     ],
   },
-  { ...front, wide: 1.62, high: 0.8, color: IVORY, places: [[-11.31, 7.5]] },
+  { ...front, wide: 1.62, high: 0.86, color: IVORY, places: [[-11.31, 7.5]] },
   { ...front, wide: 2.28, places: [[-8.64, 8.5, EAST]] },
   {
     thing: 'officeDesk',
