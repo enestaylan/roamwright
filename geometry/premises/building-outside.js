@@ -102,7 +102,8 @@ export function buildOutside(building) {
       if (piece) strips.push({ piece, top });
     }
     painted.place(frame, OPEN_SKY);
-    for (const hole of front.holes) {
+    // in the wall behind a loggia are windows too
+    for (const hole of front.holes.flatMap(each => each.inner?.map(inner => ({ ...inner, sunk: inner.sunk + each.deep })) ?? each)) {
       const { u0, u1, v0, v1, storey, sunk = 0.18, room } = hole,
         isDoor = hole.kind !== 'window', // nor has a gallery that is open to a court any glass
         wide = Math.max(u1 - u0, FAR_ROOM),
@@ -169,7 +170,7 @@ export function buildOutside(building) {
       gabledRoof(faces, cleanOutline(storey.outline), { top, roof: { ...roof, gable: { ...fronts[0].words.wall, ...roof.gable } } });
       faces.place(wallFrame([0, 0], [1, 0], 0).frame, OPEN_SKY);
     } else for (const piece of pitches) pitchRoof(faces, piece, { top, roof, within: storey.outline });
-    if (pitches.length && roof.chimneys) buildChimneys(faces, { top, roof, pieces: pitches });
+    if (pitches.length && roof.chimneys && roof.kind === 'pitched') buildChimneys(faces, { top, roof, pieces: pitches });
     // flat felt over the rest, but where a room says its ceiling is open
     use(faces, roof.kind === 'flat' ? roof : { surface: 'felt' });
     for (const piece of pitches.reduce(

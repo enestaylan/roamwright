@@ -16,6 +16,7 @@
  * @module
  */
 import { createBusLine } from './bus-line.js';
+import { createCarsHome } from './cars-home.js';
 import { createRoadWatch } from './road-watch.js';
 import { createSignals } from './signal-phases.js';
 import { streetLanes } from './street-lanes.js';
@@ -33,12 +34,13 @@ const WARMED = 300, // steps they have gone before anyone sees them, of
  * @param {number} [o.count=20] How many vehicles drive about at will.
  * @param {readonly import('./street-traffic.js').Driven[]} [o.kinds] What they are, each as `often` as it says; every kind that drives in a street if not said.
  * @param {object | null} [o.line=null] The words of `createBusLine`, without its `watch` and `heightAt`; null for no buses.
+ * @param {import('./cars-home.js').HomeCar[]} [o.homes=[]] Cars that belong to somebody who lives there: they come home, park, and drive off again (`createCarsHome`).
  * @param {(x: number, z: number) => number} o.heightAt The road's height, metres.
  * @param {() => Iterable<{ ax: number, az: number, ground: number, out: number }>} [o.onFoot] Whoever is about.
  * @param {'right' | 'left'} [o.drive='right'] The side of the road they keep to.
  * @param {number} [o.seed=0] The same seed gives the same traffic.
  * @returns {{ traffic: ReturnType<typeof createStreetTraffic>, isDriven: (x: number, z: number) => boolean, update: (dt: number, seconds?: number) => void, readonly seconds: number }} With `line` also all that
- *   `createBusLine` gives: its `buses`, `doors`, `doorAt` and `floorAt`. `update` drives all of them on; `seconds` is the time the lights go by, also to
+ *   `createBusLine` gives: its `buses`, `doors`, `doorAt` and `floorAt`; with `homes` the `drivers` of those cars, a mover for `standWorldPeople`. `update` drives all of them on; `seconds` is the time the lights go by, also to
  *   be read, for the lamps that show them (`createSignalLamps`).
  */
 export function createRoadLife({
@@ -48,32 +50,56 @@ export function createRoadLife({
   count = 20,
   kinds,
   line = null,
+  homes = [],
   heightAt,
   onFoot = () => [],
   drive = 'right',
   seed = 0,
 }) {
-  let traffic = null,
+  const forBuses = [], // who else is on the road, for each of the three
+    forTraffic = [],
+    forHomes = [];
+  let cars = null,
+    traffic = null,
     clock = 0;
-  const shuttle =
-      line && createBusLine({ seed, ...line, heightAt, watch: createRoadWatch({ onFoot, vehicles: () => traffic?.bodies ?? [] }) }),
+  const shuttle = line && createBusLine({ seed, ...line, heightAt, watch: createRoadWatch({ onFoot, vehicles: () => forBuses }) }),
     buses = shuttle?.buses ?? [];
   traffic = createStreetTraffic({
     ...{ net: streetLanes(roads, { drive, through: true, isRoad }), signals, count, seed, heightAt },
     ...(kinds && { kinds }),
-    watch: createRoadWatch({ onFoot, vehicles: () => buses, foresees: YIELDS }),
+    watch: createRoadWatch({ onFoot, vehicles: () => forTraffic, foresees: YIELDS }),
   });
+  if (homes.length) {
+    const { vehicles, bodies, behind } = traffic;
+    cars = createCarsHome({
+      cars: homes,
+      heightAt,
+      seed,
+      first: vehicles.length,
+      watch: createRoadWatch({ onFoot, vehicles: () => forHomes }),
+    });
+    forHomes.push(...bodies, ...buses);
+    // drawn as one with those that drive at will
+    traffic = {
+      ...traffic,
+      ...{ vehicles: [...vehicles, ...cars.vehicles], bodies: [...bodies, ...cars.bodies] },
+      behind: (vehicle, back, out) => (vehicle.isHome ? cars.behind : behind)(vehicle, back, out),
+    };
+  }
+  forBuses.push(...traffic.bodies);
+  forTraffic.push(...buses, ...(cars?.bodies ?? []));
   const all = [...traffic.bodies, ...buses],
     { isDriven } = createRoadWatch({ vehicles: () => all });
   function update(dt, seconds = clock + dt) {
     clock = seconds;
     shuttle?.update(dt);
     traffic.update(dt, seconds);
+    cars?.update(dt);
   }
   for (let i = 0; i < WARMED; i++) update(STEP, (i - WARMED) * STEP);
   clock = 0;
   return {
-    ...{ ...shuttle, traffic, isDriven, update },
+    ...{ ...shuttle, ...(cars && { drivers: cars.drivers }), traffic, isDriven, update },
     get seconds() {
       return clock;
     },

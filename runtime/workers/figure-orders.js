@@ -39,6 +39,7 @@ const sameOrder = (job, input) => JSON.stringify([job, input]);
  * @param {string} [names.job='figure bodies'] - The workers' job that builds a person's bodies.
  * @param {string} [names.lookJob='crowd look'] - The workers' job that builds a crowd's look.
  * @param {?string} [names.needs=null] - The preparation these jobs need of a worker (`pool.prepare`); none.
+ * @param {?Promise<void>} [names.after=null] - What is waited for before any of them is sent; nothing.
  * @returns {{readyBodies: Function, orderBodies: Function, orderCrowdLook: Function, orderAhead: Function, orderAllAhead: Function}} readyBodies(): has every worker fetch the
  *   job's script before the first order. orderBodies(look, seed, lods): the order of a person's bodies, those of `lods`
  *   (FAR_BODY or NEAR_BODY), whose `bodies` are null until they come (in the order of `lods`), whose `failed` is true if they
@@ -47,11 +48,12 @@ const sameOrder = (job, input) => JSON.stringify([job, input]);
  *   that look and seed from any orders of this pool is given that order. orderAllAhead(asked, atOnce): the same for a list of `[look, seed]`, no
  *   more than `atOnce` of them with the workers at a time; one that a crowd asks for before its turn goes at once.
  */
-function createBodyOrders(pool, { job = 'figure bodies', lookJob = 'crowd look', needs = null } = {}) {
+function createBodyOrders(pool, { job = 'figure bodies', lookJob = 'crowd look', needs = null, after = null } = {}) {
   const placeOrder = (name, input, cost) => {
     if (!pool.pooled()) return null;
-    const order = { bodies: null, failed: false, done: null };
-    order.done = pool.run(name, input, [], needs, cost).then(
+    const order = { bodies: null, failed: false, done: null },
+      send = () => pool.run(name, input, [], needs, cost);
+    order.done = (after ? after.then(send) : send()).then(
       bodies => {
         order.bodies = bodies;
       },

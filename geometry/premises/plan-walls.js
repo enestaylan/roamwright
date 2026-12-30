@@ -20,6 +20,8 @@ export const DOORS = Object.freeze({
   inner: Object.freeze({ wide: 0.9, high: 2.1, leaves: 1, kind: 'hinged', swings: 'in' }),
   outer: Object.freeze({ wide: 1.8, high: 2.3, leaves: 2, kind: 'hinged', swings: 'both' }),
 });
+const CLEAR = 0.5, // metres before a wall at which the land against it is read
+  OVER_LAND = 0.08; // and by which a sill lies over it at the least
 const KINDS = ['hinged', 'sliding', 'revolving', 'open'];
 
 const farFrom = ([ax, az], [bx, bz]) => Math.hypot(bx - ax, bz - az),
@@ -366,10 +368,10 @@ function partedBy(holes, walls, front, { thick, inner }) {
 /**
  * The walls and the doors of all storeys; the fronts get their holes.
  *
- * @param {{ storeys: object[], style: object, fronts: object[], who: string }} plan
+ * @param {{ storeys: object[], style: object, fronts: object[], landAt?: (x: number, z: number) => number, who: string }} plan `landAt`, the land outside, metres over its ground floor.
  * @returns {{ walls: object[], doors: object[] }}
  */
-export function wallsOf({ storeys, style, fronts, who }) {
+export function wallsOf({ storeys, style, fronts, landAt, who }) {
   const walls = [],
     doors = [];
   for (const storey of storeys) {
@@ -399,12 +401,20 @@ export function wallsOf({ storeys, style, fronts, who }) {
         blind.some(
           wall => (u0 + u1) / 2 > wall.u0 && (u0 + u1) / 2 < wall.u0 + wall.length && v0 >= wall.y - 0.01 && v0 < wall.y + wall.height,
         ),
+      // the land stands against a wall in a slope: no window looks into it
+      isOver = ({ u0, u1, v0 }) =>
+        !landAt ||
+        [u0, u1].every(u => {
+          const [x, z] = along(front.from, front.to, u),
+            [ax, az] = along([0, 0], [front.to[1] - front.from[1], front.from[0] - front.to[0]], -CLEAR);
+          return landAt(x + ax, z + az) < v0 - OVER_LAND;
+        }),
       planned = planFront(
         { ...front.words, storeys: front.own },
         { length: front.length, levels: front.levels, ground: front.lowest, doors: told },
       );
     front.holes = [
-      ...partedBy([...planned.filter(hole => hole.kind === 'door' || isFree(hole)), ...sides], own, front, {
+      ...partedBy([...planned.filter(hole => hole.kind === 'door' || (isFree(hole) && isOver(hole))), ...sides], own, front, {
         thick: style.thick,
         inner: walls.filter(({ kind }) => kind === 'wall'),
       }),

@@ -22,9 +22,11 @@
  */
 import * as THREE from 'three';
 import { CLOSED_CELL, closedSquares } from '../../geometry/premises/closed-squares.js';
-import { cardOnly } from '../../geometry/rooms/card-only.js';
 import { addHouses } from '../../motion/solids/house-solids.js';
+import { createPrismField } from '../../motion/solids/prism-field.js';
 import { cityMesh } from '../towns/city-mesh.js';
+
+const FINE_SEEN = 110; // metres past a square of houses to which the bars of its windows and railings are drawn
 
 /**
  * Stands them.
@@ -43,25 +45,43 @@ import { cityMesh } from '../towns/city-mesh.js';
 export function standClosedHouses({ plans, kit, parent, spaces = null, cell = CLOSED_CELL, begun = null }) {
   const group = new THREE.Group(),
     houses = [],
+    held = [],
     takeAway = [];
   let isGone = false;
   parent.add(group);
+  function meshOf(parts, material, name) {
+    const mesh = Object.assign(cityMesh(parts, material), { name });
+    held.push(mesh.geometry);
+    return mesh;
+  }
   function stand(squares) {
     if (isGone) return;
-    for (const { walls, panes, houses: own } of squares) {
+    for (const { walls, panes, fine, houses: own, steps } of squares) {
+      for (const parts of fine) {
+        const [x, y, z, r] = parts.sphere,
+          mesh = meshOf(parts, kit.outside, 'bars of closed houses'),
+          near = new THREE.LOD().addLevel(mesh).addLevel(new THREE.Object3D(), FINE_SEEN + r);
+        mesh.castShadow = false;
+        mesh.position.set(-x, -y, -z);
+        near.position.set(x, y, z);
+        group.add(near);
+      }
       for (const [parts, material] of [
         [walls, kit.outside],
         [panes, kit.painted],
       ]) {
         if (!parts) continue;
-        const mesh = cityMesh(parts, material);
-        cardOnly(mesh.geometry);
+        const mesh = meshOf(parts, material, parts === walls ? 'closed houses' : 'their panes');
         mesh.castShadow = parts === walls;
         mesh.matrixAutoUpdate = false;
         group.add(mesh);
       }
       houses.push(...own);
-      if (spaces) takeAway.push(addHouses(spaces, own));
+      if (!spaces) continue;
+      takeAway.push(addHouses(spaces, own));
+      if (!steps.length) continue;
+      const field = createPrismField(steps);
+      takeAway.push(spaces.addOverhead(field), spaces.solids.add(field));
     }
   }
   let ready = Promise.resolve();
@@ -78,7 +98,7 @@ export function standClosedHouses({ plans, kit, parent, spaces = null, cell = CL
     dispose() {
       isGone = true;
       for (const undo of takeAway) undo?.();
-      for (const mesh of group.children) mesh.geometry.dispose();
+      for (const geometry of held) geometry.dispose();
       group.removeFromParent();
     },
   };
