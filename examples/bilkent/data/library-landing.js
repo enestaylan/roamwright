@@ -11,7 +11,7 @@ const EAST = Math.PI / 2,
   BLACK = 0x262426,
   STEEL = 0xa6a3a0,
   RED = 0x962635,
-  TRAVERTINE = { surface: 'travertinePanels', colour: 0xbca687, wear: 0.15, dado: null };
+  TRAVERTINE = { surface: 'travertinePanels', colour: 0xb69970, wear: 0.15, dado: null };
 
 const bands = [
   [
@@ -49,7 +49,17 @@ const bands = [
   ),
 ];
 
-const plans = [-0.8, 5.1].map(z => [-7.66, z, EAST]);
+const columns = {
+  at: [
+    [-8.6, -0.8],
+    [-8.6, 5.1],
+  ],
+  round: true,
+  wide: 1.05,
+  surface: 'stone',
+  colour: 0xc5b895,
+};
+const plans = columns.at.map(([x, z]) => [x + 0.94, z, EAST]);
 const gates = [
   { thing: 'armGate', closed: 'none', shown: 0x308bea, places: [-0.84, 0.22, 1.36, 2.84].map(z => [-5.1, z, EAST]) },
   { thing: 'armGate', closed: 'none', wide: 0.45, long: 0.7, high: 1.25, color: 0x902049, lid: 0x69203f, places: [[-5.1, 3.38, EAST]] },
@@ -81,10 +91,10 @@ const gates = [
   { thing: 'noteStand', wide: 0.62, high: 0.88, tall: 0.38, leans: 0.86, sheet: true, board: STEEL, color: STEEL, places: plans },
   {
     thing: 'roomSign',
-    plate: { wide: 0.43, high: 0.19, from: 1.21, band: 0.46, color: 0x187abb, second: 0x187abb },
+    plate: { wide: 0.43, high: 0.19, from: 1.27, off: 0.05, band: 0.46, color: 0x187abb, second: 0x187abb },
     name: { text: 'Library', high: 0.052, fit: 0.38, color: IVORY },
     under: { text: 'Plan', high: 0.046, color: IVORY },
-    places: plans.map(([x, z]) => [x - 0.27, z, EAST]),
+    places: columns.at.map(([x, z]) => [x + columns.wide / 2 - 0.045, z, EAST]),
   },
   {
     thing: 'noticeBoard',
@@ -192,10 +202,12 @@ const loans = [
 
 /** The floor, stonework and furnishings seen from the main door. */
 export const entrance = {
+  columns,
   wall: TRAVERTINE,
+  lamps: { every: 2.8, size: 0.2, colour: 0xfff0d4, rim: { out: 0.025, deep: 0.018, colour: 0xd4c7b1 } },
   floor: {
     surface: 'granite',
-    colour: 0xe5d9c8,
+    colour: 0xeee1cd,
     wear: 0.12,
     inlays: [
       { wide: 0.46, colour: 0x302e2b },
@@ -237,9 +249,9 @@ const endDesks = [
 /** The accessible study room beside the north corridor. The tour shows its three adjacent computers and open floor. */
 export const accessible = {
   name: 'accessible',
-  floor: { surface: 'paint', colour: 0xc4d1cb, wear: 0.11 },
-  wall: { surface: 'paint', colour: 0xd4e0ed, dado: null },
-  lamps: { every: 2.4, size: [1.27, 0.2] },
+  floor: { surface: 'paint', colour: 0xb6d5dc, wear: 0.11 },
+  wall: { surface: 'paint', colour: 0xadc9e9, dado: null },
+  lamps: { every: 2.4, size: [0.2, 1.27], colour: 0xe3f1ff },
   doors: [{ to: 'northPassage', wide: 1.1 }],
   things: [
     { thing: 'computerPlace', wide: 1.3, top: { of: 'wood', color: 0xc5aa82 }, places: [...endDesks, [-16.64, -25.19]] },

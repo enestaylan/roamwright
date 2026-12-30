@@ -7,17 +7,18 @@ const AXIS = 1.9,
   MAPLE = { of: 'wood', color: 0xe2cfa9 },
   STEEL = { color: 0x888885 },
   CHAIR = { thing: 'shellChair', shell: { shell: 0x393a36, pad: 0x731f2b }, frame: STEEL },
-  TALL = { thing: 'bookStack', wide: 3.6, wood: 0xb8854d, full: 0.91 },
-  COLUMN = { wide: 0.56, colour: 0xe3dbc9, surface: 'paint' };
+  TALL = { thing: 'bookStack', wide: 3.6, wood: 0xe2a84e, full: 0.91 },
+  COLUMN = { wide: 0.56, colour: 0xf9edc6, surface: 'paint' };
 
 const low = (z, colors) => ({
   thing: 'bookStack',
   high: 1.16,
   wide: 2.7,
   shelves: 3,
-  metal: 0xb07a42,
+  metal: 0xd0974d,
   full: 0.98,
-  run: 14,
+  run: 6,
+  goods: { form: 'book', wide: [0.036, 0.069], high: [0.245, 0.314], deep: 0.21, gap: 0.002, stuff: 'cloth' },
   colors,
   places: [[-29.5, z]],
 });
@@ -57,8 +58,8 @@ function study(tables, carrels) {
 const hall = {
   serves: 'readingRoom',
   use: undefined,
-  floor: { surface: 'paint', colour: 0xddd5bd, wear: 0.14 },
-  lamps: { size: [1.22, 0.18], every: 2.55 },
+  floor: { surface: 'paint', colour: 0xf9edca, wear: 0.14 },
+  lamps: { size: [1.22, 0.18], every: 2.55, colour: 0xffefc5, power: 1.24 },
   wall: { surface: 'paint', colour: 0xece6d9, dado: null },
 };
 
@@ -74,7 +75,7 @@ export const reference = {
           [-35, AXIS],
         ],
         wide: 1.55,
-        colour: 0xb26946,
+        colour: 0xe69158,
       },
     ],
   },
@@ -88,8 +89,8 @@ export const reference = {
     ],
   },
   things: [
-    low(0.4, [0x25252a, 0x34302d, 0x1d2838]),
-    low(3.4, [0xa4261f, 0x75211d, 0x443738]),
+    low(0.4, [0x403a31, 0x645039, 0x363841, 0x654027]),
+    low(3.4, [0xd94332, 0xbc352e, 0x604037, 0xe0ba75]),
     { ...TALL, places: [-6.05, -4.2, -2.35, -0.5, 4.3, 6.15, 8, 9.85].map(z => [-24.25, z]) },
     ...study(
       [-4.6, -1.42, 5.22, 8.4].flatMap(z => [

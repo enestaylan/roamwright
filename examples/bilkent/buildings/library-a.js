@@ -118,19 +118,10 @@ const landing = i => ({
   wall: { surface: 'stone', colour: 0xafa48f, wear: 0.15 },
   lamps: { every: 2.8 },
   doors: i === cellars ? [ENTRY] : i === cellars + 1 ? [{ at: crossing.from, ...passage }] : [],
-  columns: {
-    at: [
-      [-8.6, -0.8],
-      [-8.6, 5.1],
-    ],
-    round: true,
-    wide: i === cellars ? 1.05 : 0.9,
-    surface: 'stone',
-    colour: 0xc5b895,
-  },
   ...(i === cellars
     ? entrance
     : {
+        columns: { ...entrance.columns, wide: 0.9 },
         things: [
           { thing: 'paddedBench', places: [[-8.8, 9.85, Math.PI]] },
           { thing: 'journalRack', places: [[-5, 8.4, -EAST]] },
