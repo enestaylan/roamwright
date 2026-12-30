@@ -91,16 +91,8 @@ function sifted(body) {
       high = Math.max(far(at + 3, at + 6), far(at + 9, at));
     (Math.min(wide, high) < THIN ? thin : broad).push(i);
   }
-  return [broad, thin].map(rows => ({
-    faces: rows.length,
-    ...Object.fromEntries(
-      Object.entries(SIZES).map(([name, size]) => {
-        const into = new body[name].constructor(rows.length * 4 * size);
-        rows.forEach((row, i) => into.set(body[name].subarray(row * 4 * size, (row + 1) * 4 * size), i * 4 * size));
-        return [name, into];
-      }),
-    ),
-  }));
+  // Keep the order of the faces, but wait for the whole square before copying their corners.
+  return [broad, thin].map(rows => ({ body, rows, faces: rows.length }));
 }
 
 // Copy the filled corners straight into the square. Only the final mesh needs bounds and arrays sized to fit.
@@ -109,12 +101,22 @@ function joined(bodies) {
   if (!faces) return null;
   const all = Object.fromEntries(
     Object.entries(SIZES).map(([name, size]) => {
-      const into = new bodies[0][name].constructor(faces * 4 * size);
+      const stride = 4 * size,
+        into = new bodies[0].body[name].constructor(faces * stride);
       let at = 0;
-      for (const body of bodies) {
-        const length = body.faces * 4 * size;
-        into.set(body[name].subarray(0, length), at);
-        at += length;
+      for (const { body, rows } of bodies) {
+        const source = body[name];
+        if (!rows || rows.length === body.faces) {
+          const length = body.faces * stride;
+          into.set(source.subarray(0, length), at);
+          at += length;
+          continue;
+        }
+        // Interleaved trim can leave runs only one face long. Avoid a subarray object for each of them.
+        for (const row of rows) {
+          const start = row * stride;
+          for (let i = start; i < start + stride; i++) into[at++] = source[i];
+        }
       }
       return [name, into];
     }),
@@ -214,7 +216,7 @@ export function closedSquares(plans, { cell = CLOSED_CELL, share = 0, of = 1 } =
       return {
         walls: joined(parts.flat().map(([broad]) => broad)),
         fine: [...fine.values()].map(own => joined(own.flat().map(([, thin]) => thin))).filter(Boolean),
-        panes: joined(built.flatMap(({ panes }) => panes ?? [])),
+        panes: joined(built.flatMap(({ panes }) => (panes ? [{ body: panes, faces: panes.faces }] : []))),
         houses: built.flatMap(({ houses }) => houses),
         steps: square.flatMap(({ fittings = [] }) => fittings.flatMap(stepFloors)),
       };

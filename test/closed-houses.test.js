@@ -198,12 +198,13 @@ test('the dark lining of a shut house stays under the roof of its lower wing', (
 });
 
 test('a closed square joins only the occupied corners and bounds them after placement', () => {
-  const plans = [shed('A', 15, 27), { ...shed('B', 60, 85), y: 9, turn: -0.4 }],
+  const plans = [shed('A', 15, 27), { ...shed('B', 60, 65), y: 9, turn: -0.4 }],
     [both] = closedSquares(plans),
     singles = plans.map(plan => closedSquares([plan])[0]);
-  for (const key of ['walls', 'panes']) {
-    const body = both[key],
-      [a, b] = singles.map(square => square[key]);
+  for (const key of ['walls', 'panes', 'fine']) {
+    const read = square => (key === 'fine' ? square.fine[0] : square[key]),
+      body = read(both),
+      [a, b] = singles.map(read);
     assert.equal(body.faces, a.faces + b.faces);
     for (const [name, width] of Object.entries({ position: 3, normal: 4, paint: 4, along: 2, kind: 4 })) {
       assert.equal(body[name].length, body.faces * 4 * width);
