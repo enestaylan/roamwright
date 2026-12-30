@@ -15,7 +15,6 @@ import { flightsBeside } from 'roamwright/geometry/ground/outdoor-flight.js';
 import { heldHeights, workedHeights } from 'roamwright/geometry/ground/ground-heights.js';
 import { createNaturalCover } from 'roamwright/geometry/land/natural-cover.js';
 import { insetPolygon, insidePolygon, polygonCentre } from 'roamwright/math/plane/polygon.js';
-import { nearestOnWays } from 'roamwright/geometry/towns/way-places.js';
 import { playYardLand } from 'roamwright/geometry/towns/play-yard.js';
 import { turnedAbout } from 'roamwright/math/plane/turned.js';
 import { readMapLine } from 'roamwright/geometry/maps/map-features.js';
@@ -89,8 +88,7 @@ let crossed = null;
 /** @returns {object[]} Every crossing the map has: as `roadAt` gives a place on a road, `half` from its middle to where the last bar ends. */
 export const crossings = () =>
   (crossed ??= readMapLine(POINTS.crossings)
-    // A marked crossing can lead over a car park entrance too.
-    .map(point => nearestOnWays(ROUND_ROADS, point, 2))
+    .map(([x, z]) => roadAt(x, z, 2))
     .filter(Boolean)
     .map(here => ({ ...here, half: here.half - 0.3 })));
 // White bars over it.
