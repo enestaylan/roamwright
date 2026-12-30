@@ -48,7 +48,7 @@ export const ROOM_SURFACES = Object.freeze(['stone', 'rock', 'wood', 'plaster', 
  * them in, 1 for one they are seen across, 2 for a crowd of them.
  * @param {boolean} [options.isMarked=false] Whether it notes in its `marks` which faces belong to which thing set down in it (`furnish`): `{ name, told, from, to }`,
  * the vertices each builder had before and after.
- * @returns {object} The room: `{ id, O, g, detail, solid, fireboxes, windows, lamps, occluders, doors, wallSpans, tops, seats, maxTopY, B }`, `seats` where one can sit (`furnish`), `B` its
+ * @returns {object} The room: `{ id, O, g, detail, solid, fireboxes, windows, lamps, occluders, doors, wallSpans, tops, seats, stands, maxTopY, B }`, `seats` where one can sit and `stands` where one stands before a thing (`furnish`), `B` its
  * builders by surface.
  */
 export function startRoom(id, origin, { group = null, surfaces = ROOM_SURFACES, detail = 0, isMarked = false } = {}) {
@@ -68,6 +68,7 @@ export function startRoom(id, origin, { group = null, surfaces = ROOM_SURFACES, 
     wallSpans: [],
     tops: [],
     seats: [],
+    stands: [],
     maxTopY: 3,
     B: builders,
     marks: isMarked ? [] : null,

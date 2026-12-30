@@ -10,6 +10,7 @@
  * const lot = [[0, 0], [40, 0], [40, 17], [0, 17]],
  *   { bays, marks } = carPark({ points: lot });
  * console.log(bays.length); // a car may stand at the `x`, `z` of each, turned by its `yaw`
+ * const beside = carPark({ points: [[0, 0], [24, 0], [24, 3], [0, 3]], kerb: [[0, 0], [24, 0]], paint: 0 }); // four cars facing east without painted dividers
  * const ground = layGround({ heightAt: () => 0, rect: { x0: -8, z0: -8, x1: 48, z1: 32 }, areas: [{ points: lot, surface: 'asphalt', colour: 0x55565a }, ...marks] });
  * ```
  *
@@ -25,7 +26,7 @@ import { ROAD_PAINT, disabledBay, roadArrow } from './road-symbols.js';
 export const CAR_PARK = Object.freeze({
   bay: Object.freeze([2.5, 5]), // metres, its breadth and its depth
   aisle: 6, // metres, how broad one is that the lot lays itself
-  paint: 0.1, // metres, the breadth of a line
+  paint: 0.1, // metres, the breadth of a line, zero for unmarked bays
   colour: 0xd9d7cf, // sRGB
   wear: 0.5, // of the lines, 0 to 1
   arrows: 0, // metres from one arrow in an aisle to the next; 0 for none
@@ -133,18 +134,23 @@ function arrowsAlong({ line, isOneWay }, { points, every, ...look }) {
  * Lays one out.
  *
  * @param {object} o
+ * @param {string | number} [o.lot] A key carried on each bay, for per-lot parking shares in `carsInBays`.
  * @param {number[][]} o.points The lot's outline, metres.
  * @param {{ line: number[][], width: number, isOneWay?: boolean }[]} [o.aisles] What is driven in, over the lot and past it; its own unless given. An arrow in one that is driven both ways points either way by turns.
+ * @param {number[][]} [o.kerb] Instead of aisles, the outside edge of a strip of parallel parking, in driving order. Each straight takes whole
+ *   bays along it. Here `bay` measures along the kerb and then across it (default 5.6 by 2.4 metres). Cars face along the kerb even when backed in.
  * @param {(x: number, z: number) => boolean} [o.isFree] Whether a bay may lie there: not on a road, under a house or in a bed.
  * @param {(bay: { x: number, z: number, way: number[], yaw: number }) => boolean} [o.isUsable] Whether one bay as a whole is of use, asked last.
- * @param {number[]} [o.bay] @param {number} [o.aisle] @param {number} [o.paint] @param {number} [o.colour] @param {number} [o.wear] @param {number} [o.arrows] @param {number} [o.arrowColour] As {@link CAR_PARK}.
+ * @param {number[]} [o.bay] @param {number} [o.aisle] @param {number} [o.paint] Divider width in metres, zero for unmarked bays. @param {number} [o.colour] @param {number} [o.wear] @param {number} [o.arrows] @param {number} [o.arrowColour] As {@link CAR_PARK}.
  * @param {number} [o.under] How bright the asphalt under the paint is, as `roadMarks` takes it. @param {(bay: { x: number, z: number }) => boolean} [o.isKept] Whether a bay is kept for the disabled, painted blue. @param {number} [o.rise] How much higher than the land the lot lies, metres, so that its lines lie on it. @param {string} [o.fits] What it gave as `fits` of the same lot before: nothing is asked again then.
- * @returns {{ bays: { x: number, z: number, yaw: number, way: number[], isKept?: true }[], fits: string, marks: object[] }} `bays`: the middle of each, `way` how one drives into it and `yaw` the turn
- *   of a car that did, its nose along +z at 0; `marks`: the lines between them, areas for `layGround` that come after the lot's own; `fits`: which way of laying it out was kept, and whether there is room for each bay that was tried, a 0 or a 1.
+ * @returns {{ bays: { x: number, z: number, yaw: number, way: number[], directed?: boolean, lot?: string | number, isKept?: true }[], fits: string, marks: object[] }} `bays`: the middle of each, `way` how one drives into it and `yaw` the turn
+ *   of a car that did, its nose along +z at 0; a directed bay fixes which end is the front; `marks`: the lines between them, areas for `layGround` that come after the lot's own; `fits`: which way of laying it out was kept, and whether there is room for each bay that was tried, a 0 or a 1.
  */
 export function carPark({
   points,
   aisles,
+  kerb,
+  lot,
   isFree = () => true,
   isUsable = () => true,
   rise,
@@ -154,18 +160,20 @@ export function carPark({
   ...more
 }) {
   const { bay: asked, aisle, paint, colour, wear, arrows, arrowColour } = { ...CAR_PARK, ...more },
-    strip = aisles?.length ? null : stripOf(points, asked[1]),
+    strip = kerb || aisles?.length ? null : stripOf(points, asked[1]),
     lanes = aisles ?? [],
     // what is tried, one after another, until a lot is not all but empty
-    ways = [
-      () =>
-        lanes.length
-          ? { ways: lanes, bay: asked }
-          : { ways: ownAisles(points, strip ?? asked, aisle), bay: strip ?? asked, isStrip: !!strip },
-      () => ({ ways: ownAisles(points, asked, aisle), bay: asked }),
-      () => ({ ways: ownAisles(points, asked, aisle, true), bay: asked }),
-      () => ({ ways: borderSteps(points, KERBSIDE[0] + 0.01), bay: KERBSIDE, isStrip: true }),
-    ],
+    ways = kerb
+      ? [() => ({ ways: [{ line: kerb, width: 0 }], bay: more.bay ?? [ALONG, 2.4], isStrip: true, isDirected: true })]
+      : [
+          () =>
+            lanes.length
+              ? { ways: lanes, bay: asked }
+              : { ways: ownAisles(points, strip ?? asked, aisle), bay: strip ?? asked, isStrip: !!strip },
+          () => ({ ways: ownAisles(points, asked, aisle), bay: asked }),
+          () => ({ ways: ownAisles(points, asked, aisle, true), bay: asked }),
+          () => ({ ways: borderSteps(points, KERBSIDE[0] + 0.01), bay: KERBSIDE, isStrip: true }),
+        ],
     lay = (which, fits) => ({ which, ...layBays({ ...ways[which](), points, lanes, isFree, isUsable, told: fits }) });
   let laid = told ? lay(+told[0], told.slice(1)) : lay(0);
   if (!told)
@@ -175,13 +183,15 @@ export function carPark({
     }
   const { bay } = laid,
     look = { wear, rise, under },
-    bays = laid.bays.map(each => (isKept(each) ? { ...each, isKept: true } : each));
+    bays = laid.bays.map(each => ({ ...each, ...(isKept(each) && { isKept: true }), ...(lot !== undefined && { lot }) }));
   return {
     ...{ bays, fits: laid.which + laid.noted },
     marks: [
-      ...bays.filter(each => each.isKept).flatMap(({ x, z, way }) => disabledBay({ x, z, way, bay, ...look })),
-      ...roadMarks(laid.lines.map(line => ({ line, ...look, width: paint, colour }))),
-      ...(arrows
+      ...bays
+        .filter(each => each.isKept)
+        .flatMap(({ x, z, way }) => disabledBay({ x, z, way, bay: laid.isStrip ? [bay[1], bay[0]] : bay, ...look })),
+      ...(paint ? roadMarks(laid.lines.map(line => ({ line, ...look, width: paint, colour }))) : []),
+      ...(arrows && !kerb
         ? (lanes.length ? lanes : laid.ways).flatMap(way => arrowsAlong(way, { points, every: arrows, ...look, colour: arrowColour }))
         : []),
     ],
@@ -192,7 +202,7 @@ const areaOf = points =>
   Math.abs(points.reduce((sum, [x, z], i) => sum + x * points[(i + 1) % points.length][1] - points[(i + 1) % points.length][0] * z, 0)) / 2;
 
 // The bays at either hand of such ways that lie whole in a lot, with the lines between them. `told` says which do, where that is known.
-function layBays({ ways, bay, isStrip = false, points, lanes, isFree, isUsable, told }) {
+function layBays({ ways, bay, isStrip = false, isDirected = false, points, lanes, isFree, isUsable, told }) {
   const [wide, deep] = bay,
     kept = [...new Set([...ways, ...lanes])],
     bays = [],
@@ -226,8 +236,8 @@ function layBays({ ways, bay, isStrip = false, points, lanes, isFree, isUsable, 
         let isOpen = false;
         for (let i = 0; i < count; i++) {
           const u = first + (i + 0.5) * wide,
-            yaw = Math.atan2(way[0], way[1]) + (isStrip ? Math.PI / 2 : 0),
-            spot = { x: a[0] + ux * u + way[0] * off, z: a[1] + uz * u + way[1] * off, way, yaw };
+            yaw = isDirected ? Math.atan2(ux, uz) : Math.atan2(way[0], way[1]) + (isStrip ? Math.PI / 2 : 0),
+            spot = { x: a[0] + ux * u + way[0] * off, z: a[1] + uz * u + way[1] * off, way, yaw, ...(isDirected && { directed: true }) };
           const fits = told ? told[noted.length] === '1' : holds(spot);
           noted += +fits;
           if (fits) bays.push(spot);
@@ -237,5 +247,7 @@ function layBays({ ways, bay, isStrip = false, points, lanes, isFree, isUsable, 
         if (isOpen) divide(first + count * wide);
       }
     }
-  return { bays, lines, noted, ways, bay };
+  // The overlap test uses the painted bay axes. A parallel car faces along the long side instead.
+  if (isStrip) for (const spot of bays) spot.way = [Math.sin(spot.yaw), Math.cos(spot.yaw)];
+  return { bays, lines, noted, ways, bay, isStrip };
 }

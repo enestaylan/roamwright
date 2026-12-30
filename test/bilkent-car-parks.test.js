@@ -2,18 +2,19 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { PARKING } from '../examples/bilkent/data/map.js';
-import { BAYS, takenAt } from '../examples/bilkent/roads.js';
+import { BAYS, PARKED_SHARE } from '../examples/bilkent/roads.js';
 import { readMapLine } from '../geometry/maps/map-features.js';
-import { polygonArea } from '../math/plane/polygon.js';
+import { insidePolygon, polygonArea } from '../math/plane/polygon.js';
 import { carsInBays } from '../rendering/vehicles/street-traffic-view.js';
 
 test('no car park is without cars, and none is full', () => {
-  const cars = carsInBays(BAYS, { heightAt: () => 0, seed: 5, taken: takenAt }),
-    bays = PARKING.map((_, lot) => BAYS.filter(bay => bay.lot === lot)),
+  const cars = carsInBays(BAYS, { heightAt: () => 0, seed: 5, taken: PARKED_SHARE }),
+    outlines = PARKING.map(readMapLine),
+    bays = outlines.map(points => BAYS.filter(({ x, z }) => insidePolygon(points, x, z))),
     without = bays.flatMap((of, lot) => (of.length ? [] : [lot]));
   // (three slips of asphalt that a road all but covers)
   assert.ok(without.length <= 3, `without bays: ${without}`);
-  for (const lot of without) assert.ok(Math.abs(polygonArea(readMapLine(PARKING[lot]))) < 170, `car park ${lot} has none`);
+  for (const lot of without) assert.ok(Math.abs(polygonArea(outlines[lot])) < 170, `car park ${lot} has none`);
   bays.forEach((of, lot) => {
     const taken = cars.filter(car => of.some(({ x, z }) => Math.hypot(car.x - x, car.z - z) < 0.6)).length;
     if (!of.length) return;

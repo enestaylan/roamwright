@@ -110,8 +110,8 @@ function drawPlainer(mesh, own, plainer) {
  *   behind them (`createFirstDraws`): until it is ready a vehicle near by is drawn in the form of one farther off, whose windows are shut.
  * @param {number} [o.dirt=0] How dirty they are, 0 to 1.
  * @returns {{ kinds: object, shapeOf: (name: string) => import('../../geometry/vehicles/vehicle-build.js').VehicleShape, begin: (camera: THREE.Camera) => void, put: Function, end: () => void, setReach: (scale: number) => void,
- *   meshes: THREE.InstancedMesh[], dispose: () => void }} `shapeOf` tells where a kind's axles and seats are. Each frame `begin`, then `put(name, x, y, z, yaw, pitch, look, tilt)` for each, then `end`; `pitch` and
- *   `tilt`, radians its nose and its left side are up, the latter 0 unless given. `look`: `{ r, g, b, metal,
+ *   meshes: THREE.InstancedMesh[], dispose: () => void }} `shapeOf` tells where a kind's axles and seats are. Each frame `begin`, then `put(name, x, y, z, yaw, pitch, look, bank = 0)` for each, then `end`.
+ *   Angles in radians: pitch raises the nose, bank raises the left side of the whole vehicle on a cross slope. `look`: `{ r, g, b, metal,
  *   roll, steer, lights, signals, seed, crew, dive, lean }` as `createVehicleMaterial` reads them, the last four 0 if not said; `led: false` leaves
  *   the driver's seat empty.
  */
@@ -203,21 +203,31 @@ export function createVehicleFleet({
   }
 
   // Writes the matrix of the vehicle in hand, `lift` metres over where it stands.
-  const at = { x: 0, y: 0, z: 0, yaw: 0, pitch: 0, tilt: 0 };
+  const at = { x: 0, y: 0, z: 0, yaw: 0, pitch: 0, bank: 0 };
   function turn(into, to, lift = 0) {
     const sine = Math.sin(at.yaw),
       cosine = Math.cos(at.yaw),
       dip = Math.sin(at.pitch),
-      level = Math.cos(at.pitch),
-      lean = Math.sin(at.tilt),
-      upright = Math.cos(at.tilt);
-    into[to] = cosine * upright - sine * dip * lean;
-    into[to + 1] = level * lean;
-    into[to + 2] = -sine * upright - cosine * dip * lean;
+      level = Math.cos(at.pitch);
+    if (at.bank) {
+      // Turn the lateral and up axes together so the tyre shadows stay directly under the wheels.
+      const s = Math.sin(at.bank),
+        c = Math.cos(at.bank);
+      into[to] = cosine * c - sine * dip * s;
+      into[to + 1] = level * s;
+      into[to + 2] = -sine * c - cosine * dip * s;
+      into[to + 4] = -cosine * s - sine * dip * c;
+      into[to + 5] = level * c;
+      into[to + 6] = sine * s - cosine * dip * c;
+    } else {
+      into[to] = cosine;
+      into[to + 1] = 0;
+      into[to + 2] = -sine;
+      into[to + 4] = -sine * dip;
+      into[to + 5] = level;
+      into[to + 6] = -cosine * dip;
+    }
     into[to + 3] = 0;
-    into[to + 4] = -sine * dip * upright - cosine * lean;
-    into[to + 5] = level * upright;
-    into[to + 6] = -cosine * dip * upright + sine * lean;
     into[to + 7] = 0;
     into[to + 8] = sine * level;
     into[to + 9] = dip;
@@ -245,7 +255,7 @@ export function createVehicleFleet({
       riders.make();
       riders.begin();
     },
-    put(name, x, y, z, yaw, pitch, look, tilt = 0) {
+    put(name, x, y, z, yaw, pitch, look, bank = 0) {
       const { long, wide, tyres, seats, levels } = fleet.get(name),
         away = Math.hypot(x - eye.x, y - eye.y, z - eye.z) - long / 2;
       if (away > reach.far * Math.max(1, scale)) return;
@@ -264,7 +274,7 @@ export function createVehicleFleet({
       at.z = z;
       at.yaw = yaw;
       at.pitch = pitch;
-      at.tilt = tilt;
+      at.bank = bank;
       turn(mesh.instanceMatrix.array, i * 16);
       if (away < GROUND) ground.put(turn, wide / 2, long / 2, tyres);
       iPaint.setXYZW(i, look.r, look.g, look.b, look.metal);
