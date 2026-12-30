@@ -11,6 +11,7 @@ import { blocksOf } from 'roamwright/motion/towns/foot-blocks.js';
 import { HOUSES } from './data/houses.js';
 import { furniture } from './furnished.js';
 import { crossings, doorsOfCampus } from './ground.js';
+import { isOdeon } from './odeon/figures.js';
 import { PLAIN } from './outskirts.js';
 import { STAFF_HOUSES, gardenShrubs, yardPlaces } from './staff-quarter.js';
 import { SLOPE_SHEDS } from './lojmans/slope.js';
@@ -39,6 +40,9 @@ const houseAt = createOutlineField(outlines);
 /** @param {number} x @param {number} z @returns {boolean} Whether a place lies in no house: no grass grows in one, and no tree. */
 export const isOutside = (x, z) => houseAt(x, z) < 0;
 
+/** @param {number} x @param {number} z @returns {boolean} Whether blades of grass may grow there: in no house, and not on the Odeon's stone. */
+export const isGrown = (x, z) => isOutside(x, z) && !isOdeon(x, z);
+
 /**
  * @param {object} land The ground as it is laid.
  * @param {(x: number, z: number) => string} land.surfaceAt What it is of.
@@ -48,7 +52,7 @@ export const isOutside = (x, z) => houseAt(x, z) < 0;
  *   them bars the way; `trees`, `pits` and `low` as `plantedPlaces` tells them; `blocks`: all of it as `createPlacePeople` takes it.
  */
 export function standingOn({ surfaceAt, groundAt }, roads) {
-  const isSoft = (x, z) => !HARD.has(surfaceAt(x, z)),
+  const isSoft = (x, z) => !isOdeon(x, z) && !HARD.has(surfaceAt(x, z)),
     isOpen = (x, z) => isOutside(x, z) && isSoft(x, z),
     crossed = crossings(),
     furnished = furniture({ standing: [...ROUNDED, ...yardPlaces], crossings: crossed, isFree: isOpen }),
@@ -83,5 +87,6 @@ export function clearOfTrees(trees) {
     Array.from({ length: trees.length / TREE_NUMBERS }, (_, i) => ({ x: trees[i * TREE_NUMBERS], z: trees[i * TREE_NUMBERS + 2] })),
     8,
   );
-  return (x, z, room) => isOutside(x, z) && !stems.some(x, z, room, stem => Math.hypot(stem.x - x, stem.z - z) < room);
+  // (the map's outline of the Odeon reaches over its front steps: what stands there is told by its own solids)
+  return (x, z, room) => (isOutside(x, z) || isOdeon(x, z)) && !stems.some(x, z, room, stem => Math.hypot(stem.x - x, stem.z - z) < room);
 }

@@ -17,6 +17,7 @@ import { HOUSES } from './data/houses.js';
 import { BEDS, LAWNS, WOODS } from './data/map.js';
 import {
   BUSHES,
+  BY_ODEON,
   BY_WALLS,
   GREENS,
   KINDS,
@@ -123,6 +124,8 @@ function firstPlaces(isOpen, seed) {
     '206.9,-411.6 211.5,-411.1 215.1,-407.9 223.4,-404 222,-398 225.5,-393.6 224,-389 221,-385 224.4,-379.7 221,-373.4 222.5,-366.5',
   ))
     if (isOpen(x, z)) stand(pick() < 0.7 ? 'ash' : 'maple', x, z, 0.77 + pick() * 0.36);
+  for (const [name, [line, size]] of Object.entries(BY_ODEON))
+    for (const [x, z] of readMapLine(line)) stand(name, x, z, size * (0.9 + 0.2 * pick()));
   return first;
 }
 

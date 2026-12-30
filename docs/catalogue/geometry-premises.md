@@ -141,7 +141,7 @@ import { joinRails } from 'roamwright/geometry/premises/level-faces.js';
 const rails = joinRails([{ from: [0, 0], to: [4, 0], y: 3 }, { from: [4, 0], to: [4, 3], y: 3 }]);
 ```
 
-**Gives back:** `line`, `y`.
+**Gives back:** `line`, `y`. **Shown by:** [bilkent/odeon/mason.js](../../examples/bilkent/odeon/mason.js).
 
 ## A gabled porch before a shop, a station or a village hall
 
@@ -158,6 +158,20 @@ porch.name; // the middle of the beam across, where letters stand
 ```
 
 **Gives back:** `name` is `[x, y, z]`.
+
+## A garden wall with a gate, a screen of stone with square openings, a loggia's back wall
+
+`thickWall` of `geometry/premises/thick-wall.js` ([Parts](part.md)). A wall that stands free with holes one sees through and doors one goes through: both its faces, its top, its ends and the sides of its holes, and what of it bars the way. Worker-safe.
+
+```js
+import { CityFaces, SURFACE } from 'roamwright/geometry/builder/city-surface.js';
+import { thickWall } from 'roamwright/geometry/premises/thick-wall.js';
+
+const faces = new CityFaces().use(SURFACE.stone, [0.6, 0.55, 0.45], 0.4),
+  solids = thickWall(faces, { from: [0, 0], to: [12, 0], up: [0, 6], thick: 0.6, holes: [{ u0: 2, u1: 4, v0: 0, v1: 2.4 }, { u0: 6, u1: 7.5, v0: 3, v1: 4.2 }] });
+```
+
+**Gives back:** For `createPrismField`. **Shown by:** [bilkent/odeon/mason.js](../../examples/bilkent/odeon/mason.js).
 
 ## A hipped roof of tiles over any convex outline, with caps on its hips and chimneys
 
@@ -424,6 +438,22 @@ console.log(leansOf(building.fronts).size, buildOutside(building).faces.faces > 
 ```
 
 **Gives back:** For those that move, the way each of their ends goes in a metre of height, `[x, z]`.
+
+## An amphitheatre, an odeon, a Greek or Roman theatre, a stand of rows in the round before a stage
+
+`roundTheatre` of `geometry/premises/round-theatre.js` ([Groups and places](place.md)). An open-air theatre in the round: banks of stone rows that rise from a floor about half a circle or more, cut by stairs, with walks between the banks, a parapet along them and a roofed gallery round the top. It gives the faces, what bears and bars a walker, and where each seat stands. Worker-safe.
+
+```js
+import { CityFaces } from 'roamwright/geometry/builder/city-surface.js';
+import { roundTheatre } from 'roamwright/geometry/premises/round-theatre.js';
+
+const theatre = roundTheatre({ radius: 6, banks: [{ rows: 8, deep: 0.8, high: 0.4 }], stairs: [-0.6, 0.6] }), // a small Greek one
+  faces = new CityFaces();
+theatre.build(faces);
+theatre.seats[0]; // { x, y, z, yaw }: where one sits, looking at the middle
+```
+
+**Gives back:** `rows` from the lowest up, `y` what one stands on; `top` where the highest thing ends outward and the level there; `solids` for `createPrismField`. **Shown by:** [bilkent/odeon/figures.js](../../examples/bilkent/odeon/figures.js).
 
 ## Balconies and loggias on the front of a house of flats told as data, some glazed in, lived in
 
