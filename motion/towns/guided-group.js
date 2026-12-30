@@ -58,6 +58,7 @@ const STAYS = 0,
   DETOUR = 1.5, // metres ahead to rejoin the way after going round a block
   EVERY = 1.5, // in so many seconds, or is held up and finds a way round
   FASTEST = 1.8, // metres a second to catch up
+  IN_FRONT = 1.3, // metres ahead of the guide in which nobody stops to wait for them
   STANDS = 0.12, // and the pace under which one waits for those before
   SHOULDERS = 0.5, // metres between two of them, inside which they give way,
   GIVES = 12, // so fast, a share a second
@@ -206,13 +207,20 @@ export function createGuidedGroup({
     rest.forEach(([x, z], i) => (i ? layer.put : layer.cross)(way, x, z));
     members[n].gone = 0;
   }
+  // Someone on the inside of a bend can get ahead. Waiting there for the guide would block the guide's own way.
+  function inFrontOfGuide(figure) {
+    const guide = figures[0],
+      dx = figure.ax - guide.ax,
+      dz = figure.az - guide.az;
+    return dx * dx + dz * dz < IN_FRONT * IN_FRONT && dx * Math.sin(guide.yaw) + dz * Math.cos(guide.yaw) > 0;
+  }
   function go(member, dt) {
     const figure = figures[member.n],
       whole = wholeOf(member),
       row = Math.floor(member.nth / 2),
       isLed = member !== lead && lead.state === GOES,
       behind = whole - member.gone - (wholeOf(lead) - lead.gone) - FIRST - row * ROW - member.own * 0.4, // metres farther back than their place in the row
-      wanted = isLed ? clamp(pace + 1.1 * behind, 0, FASTEST) : pace;
+      wanted = isLed && !inFrontOfGuide(figure) ? clamp(pace + 1.1 * behind, 0, FASTEST) : pace;
     leadGaze(figure.gaze, 0, 0, 0, dt);
     if (freeHands(figure, dt) > 0) return;
     figure.at = '';

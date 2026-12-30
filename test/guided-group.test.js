@@ -72,3 +72,51 @@ test('they are there by their hours, and are told what a stop lacks', () => {
   assert.throws(() => createGuidedGroup({ ...TOUR, stops: TOUR.stops.slice(1) }), /two or more/);
   assert.throws(() => createGuidedGroup({ ...TOUR, heightAt: x => (x > 32 ? (x % 1) * 4 : 0) }), /stop 1 has no level room/);
 });
+
+test('a listener waiting for the guide moves on when a bend puts them directly in front', () => {
+  const tour = createGuidedGroup({ ...TOUR, at: { '': 1 } }),
+    [guide, ...visitors] = tour.figures;
+  for (const figure of tour.figures) figure.out = 1;
+  for (let i = 0; i < 30 / DT; i++) {
+    tour.update(DT);
+    if (!tour.told().isGoing || guide.speed < 0.5) continue;
+    const waiting = visitors.find(one => one.role === 'wait' && !one.doing);
+    if (!waiting) continue;
+    // Put the waiting visitor a step ahead, as on the inside of a tight turn.
+    waiting.ax = guide.ax + 0.85 * Math.sin(guide.yaw);
+    waiting.az = guide.az + 0.85 * Math.cos(guide.yaw);
+    tour.update(DT);
+    assert.ok(waiting.speed > 0, 'the guide and the visitor must not wait for one another');
+    return;
+  }
+  assert.fail('no visitor waited for the guide to pass');
+});
+
+test('the group returns around a sharp bend and leaves again', () => {
+  const tour = createGuidedGroup({
+    ...TOUR,
+    ways: [{ line: [[0, 30], [0, 0], [-4, 2.1], [-4.1, 4.1], [-25, 4]], width: 2.4 }], // prettier-ignore
+    stops: [
+      { x: -28, z: 6, yaw: 3.67 },
+      { x: -3, z: 32, yaw: 2.62 },
+    ],
+    blocks: [{ x: -2, z: 3, r: 0.45 }, { x: -2.7, z: 2.1, r: 0.45 }], // prettier-ignore
+    minutes: [0.12, 0.17],
+    seed: 4,
+  });
+  const first = tour.told().stop;
+  let departures = 0,
+    walking = false;
+  for (const figure of tour.figures) figure.out = 1;
+  for (let i = 0; i < 180 * 60; i++) {
+    tour.update(1 / 60);
+    const { stop, isGoing } = tour.told();
+    if (isGoing && !walking) departures++;
+    if (departures === 3) {
+      assert.notEqual(stop, first);
+      return;
+    }
+    walking = isGoing;
+  }
+  assert.fail('the party did not complete a round trip together');
+});
