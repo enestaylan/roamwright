@@ -5,6 +5,7 @@
  *
  * @module
  */
+import { UPPER_COURT } from '../data/food-terrace.js';
 import { HALL, HUNG, PLANS, ENTRANCE, LANDING, OPENING, EAST_WING, BLUE, STEEL, ROUGH, TERRAZZO } from '../data/ff-hall.js';
 import { CLEARED, DISPLAY, DRAWING } from '../data/drawing-studios.js';
 import { roomsTold } from 'roamwright/geometry/premises/rooms-told.js';
@@ -218,11 +219,16 @@ const OUTLINE = [
   [0, -10.4],
 ];
 
+const FLOOR = 17.9;
+
+/** The shared court below the loggia, relative to the entrance hall, metres. */
+export const street = UPPER_COURT - FLOOR;
+
 /** The house as a plan. */
 export default {
   name: 'Güzel Sanatlar, Tasarım ve Mimarlık Fakültesi (FF)',
   at: [-18.5, 343.6],
-  y: 17.9,
+  y: FLOOR,
   turn: -0.0297,
   outline: OUTLINE,
   cellars: 1,
@@ -427,7 +433,11 @@ export default {
 };
 
 // The loggia is a quarter of a round in the inner corner of the two wings.
-const SETTS = { surface: 'setts', colour: 0x6e6a66 },
+// Share the rise evenly over the sixteen risers. The columns and bench start on the same landings.
+const riser = -street / 16,
+  lower = -11 * riser,
+  upper = -7 * riser,
+  SETTS = { surface: 'setts', colour: 0x6e6a66 },
   PAVED = { surface: 'flags', colour: 0x8f8a82 },
   STEPS = { surface: 'granite', colour: 0x5a5754, rail: { at: [0, 0.5, 1], colour: GREEN } },
   SLAB = { surface: 'render', colour: BEIGE },
@@ -437,19 +447,19 @@ const loggia = roundLoggia(
   {
     rings: [
       { outer: 8, y: 0, ...PAVED },
-      { inner: 10.4, outer: 11.6, y: -1.09, ...SETTS },
-      { inner: 13, outer: 17.8, y: -1.71, ...SETTS },
+      { inner: 10.4, outer: 11.6, y: upper, ...SETTS },
+      { inner: 13, outer: 17.8, y: lower, ...SETTS },
     ],
     steps: [
-      { outer: 19.6, inner: 17.8, y0: -2.5, y1: -1.71, steps: 5, share: [0.08, 0.94], ...STEPS },
-      { outer: 13, inner: 11.6, y0: -1.71, y1: -1.09, steps: 4, share: [0.11, 1], ...STEPS },
-      { outer: 10.4, inner: 8, y0: -1.09, y1: 0, steps: 7, ...STEPS },
+      { outer: 19.6, inner: 17.8, y0: street, y1: lower, steps: 5, share: [0.08, 0.94], ...STEPS },
+      { outer: 13, inner: 11.6, y0: lower, y1: upper, steps: 4, share: [0.11, 1], ...STEPS },
+      { outer: 10.4, inner: 8, y0: upper, y1: 0, steps: 7, ...STEPS },
     ],
     balcony: { inner: 8.6, outer: 11.9, y: 4.1, thick: 0.34, ...SLAB, rail: { colour: BEIGE, hand: BEIGE, high: 1, filled: true } },
     roof: { inner: 8.4, outer: 17.5, under: 11.7, thick: 0.5, ...SLAB, wear: 0.2 },
     columns: [
-      { radius: 16.7, shares: [0.12, 0.27, 0.42, 0.58, 0.73, 0.88], foot: -1.71, ...COLUMN },
-      { radius: 11.3, shares: [0.16, 0.39, 0.61, 0.84], foot: -1.09, ...COLUMN },
+      { radius: 16.7, shares: [0.12, 0.27, 0.42, 0.58, 0.73, 0.88], foot: lower, ...COLUMN },
+      { radius: 11.3, shares: [0.16, 0.39, 0.61, 0.84], foot: upper, ...COLUMN },
     ],
   },
 );
@@ -505,13 +515,10 @@ export const around = {
       places: [[1.24, 11.35, -Math.PI / 2]], // in the middle of its wall, which it nearly fills
       color: BLUE,
     },
-    { thing: 'bench', places: [[-11.4, 13.4, 0]], y: -1.71 },
+    { thing: 'bench', places: [[-11.4, 13.4, 0]], y: lower },
     ...terrace.things,
   ],
 };
-
-/** How high the street before its loggia lies, metres over its ground floor. */
-export const street = -2.5;
 
 /** Where one sees it best: `eye` and `look` as `[x, height over its ground floor, z]` in the plan's frame. */
 export const views = [

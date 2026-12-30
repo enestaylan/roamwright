@@ -17,7 +17,8 @@ import { closedBody, closedPlans } from '../examples/bilkent/bodies.js';
 import { BUILDINGS, laidPlans, plans } from '../examples/bilkent/buildings.js';
 import { HOUSES } from '../examples/bilkent/data/houses.js';
 import { DEAN_PARK, PARKING } from '../examples/bilkent/data/map.js';
-import { bareLand } from '../examples/bilkent/levels.js';
+import { UPPER_COURT } from '../examples/bilkent/data/food-terrace.js';
+import { LEVELS, bareLand } from '../examples/bilkent/levels.js';
 import { STAFF_HOUSES, staffAreas } from '../examples/bilkent/staff-quarter.js';
 import { campusGround } from '../examples/bilkent/ground.js';
 import { roadSheet, ROUND_ROADS } from '../examples/bilkent/outskirts.js';
@@ -494,6 +495,65 @@ test('the west path of the prayer house meets the stair level and stays paved ar
       assert.equal(land.areaAt(a, b)?.group, 'paving', told([a, b]));
       if (d < 1.2) assert.ok(Math.abs(land.heightAt(a, b) - y0) < 0.015, told([a, b]));
     }
+  }
+});
+
+test('paved courts stay within three per cent all the way from walls to steps', t => {
+  // A slab can cover only part of a court. Measure the laid triangles between slabs as well, including the last half metre at their edges.
+  const hard = new Set(['setts', 'flags', 'granite', 'concrete', 'precast', 'stone', 'brick']),
+    paving = a => a?.points && hard.has(a.surface) && !a.meet && !a.crown && !a.stepAt,
+    slabs = ground.areas.filter(a => paving(a) && Number.isFinite(a.y)),
+    steep = [];
+  let spans = 0,
+    courts = 0,
+    worst = 0;
+  for (const { points, y, name } of [...LEVELS, ...slabs]) {
+    const [xs, zs] = [0, 1].map(axis => points.map(point => point[axis])),
+      right = Math.max(...xs),
+      bottom = Math.max(...zs),
+      before = spans;
+    function at(x, z) {
+      if (!insidePolygon(points, x, z)) return;
+      const a = land.areaAt(x, z);
+      // A step, raised bed, kerb or another floor ends a run of paving.
+      if (paving(a) && (a.y === undefined || Math.abs(a.y - y) < 0.001)) return land.bareAt(x, z);
+    }
+    for (let x = Math.min(...xs); x < right; x += 0.5)
+      for (let z = Math.min(...zs); z < bottom; z += 0.5) {
+        const here = at(x, z);
+        if (here === undefined) continue;
+        for (const next of [at(x + 0.5, z), at(x, z + 0.5)]) {
+          if (next === undefined) continue;
+          const slope = Math.abs(here - next) * 2;
+          spans++;
+          worst = Math.max(slope, worst);
+          if (slope > 0.030001 && steep.length < 10) steep.push(`${name ?? 'paving'} ${told([x, z])} ${(slope * 100).toFixed(1)}%`);
+        }
+      }
+    if (before !== spans) courts++;
+  }
+  t.diagnostic(`${courts} paved areas, ${spans} half metres, steepest ${(worst * 100).toFixed(2)}%`);
+  assert.ok(courts > 100);
+  assert.deepEqual(steep, []);
+});
+
+test('the whole bottom step of the art school stands clear of the upper court', () => {
+  const school = plans.find(plan => plan.name.endsWith('(FF)')),
+    { flights } = groundAround(school, school.around),
+    bottom = flights.filter(f => f.widthTo !== undefined && f.steps === 5);
+  assert.ok(bottom.length > 10);
+  for (const {
+    from: [x, z],
+    to: [a, b],
+    y0,
+    y1,
+    steps,
+  } of bottom) {
+    const run = Math.hypot(x - a, z - b),
+      at = d => land.heightAt(x + ((x - a) * d) / run, z + ((z - b) * d) / run);
+    assert.ok(Math.abs(y0 - UPPER_COURT) < 0.001);
+    assert.ok(Math.abs(at(-0.15) - (y0 + (y1 - y0) / steps)) < 0.001, told([x, z]));
+    for (let d = 0.125; d <= 5; d += 0.25) assert.ok(Math.abs(at(d) - UPPER_COURT) < 0.001, told([x, z]));
   }
 });
 

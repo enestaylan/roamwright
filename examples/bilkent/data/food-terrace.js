@@ -13,6 +13,9 @@ export const COURT_FLOOR = 15.9,
   SHOP_FLOOR = 13.2,
   STREET = -0.8;
 
+/** The head of the promenade, shared by the terrace and the foot of the art school steps. */
+export const UPPER_COURT = COURT_FLOOR + STREET;
+
 const point = turnedAbout(...FOOD_SITE.at, FOOD_SITE.turn),
   [binX, binZ] = point(55.94, 29.12),
   along = Math.cos(FOOD_SITE.turn),
