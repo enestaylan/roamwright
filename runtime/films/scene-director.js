@@ -351,30 +351,40 @@ export function createSceneDirector({
     if (play.t >= scene.dur) end();
   }
 
-  // Fades out of a scene and gives the visitor back the world where they were.
+  // Fades out of a scene and gives the visitor back the world where they were. A step of the putting away that fails is told, and the
+  // others are taken all the same: whatever goes wrong at the end of a scene, nobody is left inside it.
   function end() {
     const { ev: scene } = play;
     if (!scene || play.ending) return;
     play.ending = true;
     page.sceneCard = false; // a scene skipped under its title card
     screen.progress(1, 1, told.back);
+    const take = step => {
+      try {
+        return step();
+      } catch (error) {
+        console.error(`${scene.title}: at its end`, error);
+      }
+    };
     passage.fadeTo(1).then(() => {
-      stage.clear(scene, false);
-      const first = markSeen(scene);
-      if (play.back) {
-        passage.setSpace(play.back.sp);
-        visitor.goBack(play.back);
-      } else if (play.stay) visitor.standBy(play.A);
-      screen.close();
+      take(() => stage.clear(scene, false));
+      const first = take(() => markSeen(scene));
+      take(() => {
+        if (play.back) {
+          passage.setSpace(play.back.sp);
+          visitor.goBack(play.back);
+        } else if (play.stay) visitor.standBy(play.A);
+      });
+      take(() => screen.close());
       play.ev = null;
       play.ready = false;
       play.paused = false;
-      visitor.gaze(null);
+      take(() => visitor.gaze(null));
       page.mode = 'play';
-      fitView(null);
-      visitor.takeOver();
-      onEnd(scene, first);
-      screen.done();
+      take(() => fitView(null));
+      take(() => visitor.takeOver());
+      take(() => onEnd(scene, first));
+      take(() => screen.done());
       passage.fadeTo(0);
     });
   }

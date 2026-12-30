@@ -91,12 +91,20 @@ test('the lettering stays on the faces of the bilingual plates, accents included
     const into = new GB();
     buildThing(into, thing, { plate, name, under });
     const { position } = into.parts(false);
+    const reach = [0, 0];
     let ink = 0;
     for (let i = 0; i < position.length; i += 3) {
       if (position[i + 2] <= (plate.off ?? 0) + plate.thick + 0.001) continue;
       assert.ok(Math.abs(position[i]) < plate.wide / 2 && Math.abs(position[i + 1]) < plate.high / 2, name.text);
       ink++;
+      const band = position[i + 1] > 0 ? 1 : 0;
+      reach[band] = Math.max(reach[band], Math.abs(position[i]));
     }
     assert.ok(ink > 100, name.text);
+    // A line sized for a room number still fits the plate but vanishes over a faculty door.
+    assert.ok(
+      reach.every(edge => edge > plate.wide * 0.2),
+      name.text,
+    );
   }
 });
