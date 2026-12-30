@@ -300,6 +300,21 @@ layTruss(faces, { line: archLine({ from: [-20, 0, 0], to: [20, 0, 0], rise: 9 })
 
 **Gives back:** `parts + 1` points. **Shown by:** [bilkent/odeon/roof.js](../../examples/bilkent/odeon/roof.js).
 
+## A lighting rig over a stage, spotlights on a truss, a grid of lamps and loudspeakers that hangs on cables
+
+`layLampRig` of `geometry/towns/lamp-rig.js` ([Parts](part.md)). Girders that hang over a stage or a hall with the lamps on them: one to each side of any outline, lamps in pairs that look where they are told, black loudspeaker boxes, and the cables it all hangs from. What it lights is the world's; `lamps` tells where each hangs. Worker-safe.
+
+```js
+import { CityFaces } from 'roamwright/geometry/builder/city-surface.js';
+import { layLampRig } from 'roamwright/geometry/towns/lamp-rig.js';
+
+const faces = new CityFaces(),
+  { lamps } = layLampRig(faces, { corners: [[-5, -6], [-5, 6], [5, 6], [5, -6]], y: 9, looksTo: [0, 1, 0], hangsFrom: ([x, z]) => [x, 16, z], boxes: [0] });
+console.log(lamps.length, lamps[0].from, lamps[0].way);
+```
+
+**Gives back:** The front of each lamp and which way it shines. **Shown by:** [bilkent/odeon/roof.js](../../examples/bilkent/odeon/roof.js).
+
 ## A longhouse, a keep, a hut of reeds or a round house under turf
 
 `tellLandHouses` of `geometry/towns/land-houses.js` ([Wholes](whole.md)). Houses that belong to one kind of land: a longhouse, a keep, a hut of reeds, a round house under turf. The house kit does not know them by itself, so that a page which stands none does not load them: a world tells the ones it wants, and names them in a house's `form` from then on. What a spec says of such a house in words of its own (`keep`, `hangings`, `doorWidth`) its row hands to the parts. Worker-safe.

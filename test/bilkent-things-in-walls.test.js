@@ -8,13 +8,13 @@ import { Box3 } from 'three';
 import { GB } from '../geometry/builder/builder.js';
 import { readBuilding } from '../geometry/premises/building-plan.js';
 import { buildCell } from '../geometry/premises/room-faces.js';
-import { stretchesOf } from '../geometry/premises/room-dressing.js';
+import { stretchesOf } from '../geometry/premises/inner-walls.js';
 import { fitRoom } from '../geometry/premises/room-fittings.js';
 import { letterRow } from '../geometry/props/stroke-letters.js';
 import { insidePolygon } from '../math/plane/polygon.js';
 
 const FOLDER = new URL('../examples/bilkent/buildings/', import.meta.url),
-  ALLOWED = { 'a-h-ma.js': 7, 'b.js': 1, 'eb.js': 1, 'l.js': 1, 'marmara.js': 2, 'sb.js': 1 }; // how many a file still has; may only fall
+  ALLOWED = { 'a-h-ma.js': 7, 'marmara.js': 2, 'sb.js': 1 }; // how many a file still has; may only fall
 const HANGS = new Set([
     'extinguisher',
     'framedPicture',
@@ -54,15 +54,18 @@ const cornersOf = ({ fits }) =>
       }),
   );
 
+// (in a mall the shops' names and the posters are on the panes)
+const MALL = 'center.js';
+
 // Whether one of the room's walls stands right behind what is built, whole over all its breadth and height.
-function isHeld(corners, stretches) {
+function isHeld(corners, stretches, onGlass) {
   const spanOf = values => values.reduce(([low, high], value) => [Math.min(low, value), Math.max(high, value)], [Infinity, -Infinity]),
     [low, high] = spanOf(corners.map(([, y]) => y));
   return stretches.some(({ frame, offset, u0, u1, holes, isSolid }) => {
     const [from, to] = spanOf(corners.map(([x, , z]) => (x - frame.x) * frame.ax + (z - frame.z) * frame.az)),
       outs = spanOf(corners.map(([x, , z]) => (x - frame.x) * frame.nx + (z - frame.z) * frame.nz - offset)),
       out = Math.min(...outs.map(Math.abs));
-    if (!isSolid || (out > BEFORE && outs[0] * outs[1] > 0) || to - from < outs[1] - outs[0] - 0.02) return false;
+    if (!(isSolid || onGlass) || (out > BEFORE && outs[0] * outs[1] > 0) || to - from < outs[1] - outs[0] - 0.02) return false;
     if (from < u0 - OVER || to > u1 + OVER) return false;
     return !holes.some(hole => hole.u0 < to - OVER && hole.u1 > from + OVER && hole.v0 < high - OVER && hole.v1 > low + OVER);
   });
@@ -78,13 +81,17 @@ for (const file of readdirSync(FOLDER).filter(name => name.endsWith('.js'))) {
         const { floors } = buildCell(building, cell),
           all = [...floors.values()].flat();
         for (const room of cell.rooms) {
-          const stretches = stretchesOf(building, room);
+          const stretches = stretchesOf(building, room),
+            fitted = things =>
+              fitRoom(building, { ...room, told: { style: room.told.style, dressing: null, things } }, floors.get(room.id), { detail: 2 })
+                .fits, // by itself, without what every room is given
+            own = fitted([]).length; // a moving walkway, the flights of a stair
           for (const { places = [], ...thing } of room.told.things ?? [])
             for (const place of places) {
-              const told = { style: room.told.style, dressing: null, things: [{ ...thing, places: [place] }] }, // by itself, without what every room is given
-                built = fitRoom(building, { ...room, told }, floors.get(room.id), { detail: 2 });
+              const fits = fitted([{ ...thing, places: [place] }]),
+                built = { fits: fits.slice(own) };
               if (!isSeen(built, all)) wrong.push(`${room.name}: ${thing.thing} at ${place} is inside a wall`);
-              else if (HANGS.has(thing.thing) && !isHeld(cornersOf(built), stretches))
+              else if (HANGS.has(thing.thing) && !isHeld(cornersOf(built), stretches, file === MALL))
                 wrong.push(`${room.name}: ${thing.thing} at ${place} has no wall behind it`);
             }
         }

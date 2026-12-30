@@ -7,7 +7,7 @@ import { leavesAt, letters, shellPlan, wallOf, wallsOf } from './shell.js';
 
 const LEVELS = [3.4, 3, 3, 3, 3],
   CELLAR = 2.4,
-  PANEL = { surface: 'cladding', slab: [4.5, 3], colour: 0xbcb7b3, wear: 0.42 },
+  PANEL = { surface: 'slabPanels', slab: [4.5, 3], colour: 0xbcb7b3, wear: 0.42 },
   FRAME = 0xf1efe9,
   WINDOW = {
     width: 0.82,

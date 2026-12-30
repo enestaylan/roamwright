@@ -440,6 +440,22 @@ trees.stoneTree(parts, mulberry32(4), 7); // seven metres tall
 
 **Gives back:** `stoneTree(B, R, tall = 7, forks = 3)`, a whole tree about `tall` metres, its bare crown forking `forks` times (fewer for a wood seen whole, at a quarter of the faces at two); `stoneStump(B, R, tall = 4)`, a trunk broken off `tall` metres up; `stoneLog(B, R, length = 8)`, a trunk lying along z from the origin, cracked into rounds. Each stands at the origin. **Shown by:** [camps-and-villages.js](../../examples/camps-and-villages.js).
 
+## A piano, a grand piano, an organ's or a synthesiser's keyboard, a music stand, a case for a violin, a guitar or a cello
+
+`keyed` of `geometry/props/music-parts.js` ([Parts](part.md)). What music is made at and kept in: an instrument with keys, whether it stands on three legs under its open lid, upright along a wall or on crossed bars; the stand its notes lie on; and the case, of any outline, an instrument is carried in. Each stands upright at its joint, x across and its front to +z.
+
+```js
+import { GeometryBuilder } from 'roamwright';
+import { deskStand, keyed, shapedCase } from 'roamwright/geometry/props/music-parts.js';
+
+const into = new GeometryBuilder();
+keyed(into, { long: 2.7, lid: 0.7 }); // for a concert
+keyed(into, { form: 'upright', wide: 1.45, high: 1.2, color: 0x5a3320 }); // against the wall of a practice room
+keyed(into, { form: 'crossed', keys: 61, wide: 1 }); // on crossed bars, for a band
+deskStand(into, { high: 1.2, sheet: true });
+shapedCase(into, { long: 1.35, wide: 0.48, waist: 0.72, neck: 0.36, leans: 0.12 }); // a violoncello's
+```
+
 ## A plait, a garland or a braided chain, and a band wound round a post or a tree
 
 `plait` of `geometry/props/plait-parts.js` ([Parts](part.md)). Plaits: three strands of cloth, straw or hair laid over one another, hung from one place to another or laid along a line, and what is wound round a post, a trunk or a column, plaited or plain. The wind takes what is slack of a plait, as it does rope.

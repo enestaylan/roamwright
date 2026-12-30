@@ -36,9 +36,11 @@ const lawn = (points, count) => ({ count, area: points.map(point => point.map(va
 export const GREEN_LAWN = lawn(GREEN, 12),
   PLACE_LAWNS = [...LAWNS_THERE.map((points, i) => lawn(points, [7, 4, 5, 2][i])), lawn(BEDS_THERE[1], 2)];
 
+const FEET = 0.67; // metres before the spot of whoever sits, where their soles are
 const bench = ([x, z, long], yaw, i) => ({
   ...onBench({ x, z, yaw, count: Math.max(2, Math.min(4, Math.floor(long / EACH))), at: AT_REST, minutes: [4, 22], hours: WARM }),
   busy: i % 3 ? 2 : 3,
+  on: [x, z],
 });
 const SEATING = [
   ...SEATS.map(([x, z, turn], i) => bench([x, z, 2.2], (i % 2 ? Math.PI : 0) - turn, i)),
@@ -47,8 +49,9 @@ const SEATING = [
     const middle = points.reduce((sum, [, z]) => sum + z / points.length, 0);
     return benches.map((row, i) => bench(row, (row[1] < middle ? 0 : Math.PI) - TILT, i));
   }),
-  ...CUBES.map(([x, z], i) => ({ spots: [{ x, z, yaw: i * 2.4 }], rest: 'sit', at: AT_REST, minutes: [3, 12], hours: WARM })),
+  ...CUBES.map(([x, z], i) => ({ on: [x, z], spots: [{ x, z, yaw: i * 2.4 }], rest: 'sit', at: AT_REST, minutes: [3, 12], hours: WARM })),
   ...CAFE_TABLES.map(set => ({
+    on: [set.x, set.z],
     ...{ spots: tableSeats({ ...set, y: 0 }).map(({ x, z, yaw }) => ({ x, z, yaw, table: TABLE })), rest: 'sit' },
     ...{ at: AT_TABLE, minutes: [8, 35], busy: 5, hours: WARM },
   })),
@@ -56,9 +59,17 @@ const SEATING = [
 
 /**
  * @param {(x: number, z: number) => boolean} isHere The part of the campus they are asked for.
+ * @param {(x: number, z: number) => number} groundAt The height of the paving, metres: a stone lies level on a slope, as high as its middle.
  * @returns {import('roamwright/motion/towns/place-spots.js').Stay[]} The benches without backs, on which one sits to either side; the cubes, one each; the café's tables.
  */
-export const greenStays = isHere => SEATING.filter(({ spots: [{ x, z }] }) => isHere(x, z));
+export const greenStays = (isHere, groundAt) =>
+  SEATING.filter(({ spots: [{ x, z }] }) => isHere(x, z)).map(({ on, spots, ...stay }) => ({
+    ...stay,
+    spots: spots.map(spot => {
+      const y = groundAt(...on);
+      return { ...spot, y, perch: y - groundAt(spot.x + Math.sin(spot.yaw) * FEET, spot.z + Math.cos(spot.yaw) * FEET) };
+    }),
+  }));
 
 const [doorX, doorZ] = TERRACE_DOOR,
   AISLE = 24.82, // between the row under the roof and the one under the parasols
@@ -80,7 +91,7 @@ export function terracePeople() {
     ways: WAY,
     doors: [-0.45, 0.45].map(aside => ({ at: [doorX, doorZ + aside], yaw: Math.PI / 2 })),
     onMap: (x, z) => [x + plan.at[0], z + plan.at[1]],
-    y: plan.y,
+    y: plan.y - 0.015,
   });
   // Friends on the other sides have tea. A third tray would cover the other two.
   for (const { spots } of guests.stays) for (const friend of spots.slice(2)) friend.at = { drink: 3, phone: 1 };

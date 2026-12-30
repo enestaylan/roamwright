@@ -11,6 +11,8 @@ import marmara, { around as canteen } from '../examples/bilkent/buildings/marmar
 import { coffeeGrounds } from '../examples/bilkent/coffee-house/grounds.js';
 import {
   BANKS,
+  BY_EE,
+  EAST_BANK,
   DRUM,
   GROUPS,
   MAIN_WALK,
@@ -174,6 +176,14 @@ test('trees stand all over the campus, and none on a pitch', () => {
   assert.ok(many(-330, 396, 80, 700) > 300, `the dormitories have ${many(-330, 396, 80, 700)}`);
   assert.ok(many(-570, 444, -342, 732) > 100, 'the banks round the track and the courts are planted');
   assert.deepEqual(stems.filter(({ x, z }) => isPlayedOn(x, z)), []); // prettier-ignore
+});
+
+test("on the bank before EE's east front only the few trees told one by one stand", () => {
+  const told = Object.values(BY_EE).flatMap(([line]) => readMapLine(line)),
+    bank = readMapLine(EAST_BANK),
+    there = stems.filter(({ x, z }) => insidePolygon(bank, x, z));
+  assert.equal(there.length, told.length);
+  for (const [x, z] of told) assert.ok(there.some(tree => Math.hypot(tree.x - x, tree.z - z) < 0.01), `none at ${x},${z}`); // prettier-ignore
 });
 
 test('the three saplings share a raised bed with the junipers and the bench stands off its rim', () => {

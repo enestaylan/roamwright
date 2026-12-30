@@ -412,7 +412,7 @@ export function campusOutdoors(landAt, shuttle, flights, standing) {
           ...staysOn([...BENCHES, ...yardBenches], within, groundAt, name),
           ...flightStays(within, flights),
           ...ringStays(rings),
-          ...greenStays((x, z) => isIn(within, x, z) && isSquare === z >= -100),
+          ...greenStays((x, z) => isIn(within, x, z) && isSquare === z >= -100, groundAt),
           ...pictureStays(within),
           ...lawnStays(lawns, standing, groundAt),
           ...(isSquare

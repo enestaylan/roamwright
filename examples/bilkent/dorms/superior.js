@@ -19,8 +19,8 @@ const BRONZE = 0x3d3731,
   LEVELS = [3.2, 2.95, 2.95, 2.95, 2.95],
   TOP = LEVELS.length; // the white floor's number
 
-const STONE = { surface: 'cladding', slab: [1.2, 0.45], colour: TRAVERTINE, wear: 0.25 },
-  BOARDS = { surface: 'cladding', slab: [4.5, 0.3], colour: WHITE, wear: 0.15 },
+const STONE = { surface: 'slabPanels', slab: [1.2, 0.45], colour: TRAVERTINE, wear: 0.25 },
+  BOARDS = { surface: 'slabPanels', slab: [4.5, 0.3], colour: WHITE, wear: 0.15 },
   PANE = { bar: 0.07, frame: BRONZE, room: 'home', sunk: 0.2 },
   block = { windows: { ...PANE, every: 3.9, width: 1.25, sill: 0.95, head: 2.2, panes: [2, 1] }, margin: 0.9 },
   boarded = {
@@ -48,7 +48,7 @@ const LOOKS = {
     wall: { surface: 'render', colour: 0x6b645a, wear: 0.3 },
     margin: 0.05,
     windows: { ...PANE, band: true, every: 1.1, sill: 0.08, head: 2.55, panes: [1, 2], room: 'stair', sunk: 0.12 },
-    bands: { low: -0.3, high: 0.95, out: 0.62, surface: 'cladding', slab: [1.2, 0.45], colour: TRAVERTINE },
+    bands: { low: -0.3, high: 0.95, out: 0.62, surface: 'slabPanels', slab: [1.2, 0.45], colour: TRAVERTINE },
     crown: { kind: 'none' },
   },
 };
@@ -138,7 +138,7 @@ export const yurt70 = superior({ isLeft: true, cellars: 0, name: '70. Yurt', at:
 const LOWER = 3.9, // metres from the floor of 69 up to that of 70
   UPPER = 4.6,
   ROUND = [[0, 0], [6.6, 2.8], [13.5, 4], [21.1, 3], [29.9, 2], [37.7, -0.7], [46.3, -6.2]], // prettier-ignore
-  slabs = { surface: 'cladding', slab: [0.9, 1.8], colour: TRAVERTINE, wear: 0.2 },
+  slabs = { surface: 'slabPanels', slab: [0.9, 1.8], colour: TRAVERTINE, wear: 0.2 },
   // the round front in flat pieces of one bay each
   [far, back, ...bent] = bentOutline([[46.6, -6.6], [26.2, -26.7], [-0.4, -0.4], ...ROUND.slice(1, -1)], {
     spacing: 4.6,

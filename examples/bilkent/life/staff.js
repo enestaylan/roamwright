@@ -7,6 +7,7 @@ import { defineKind } from 'roamwright/runtime/kinds/kinds.js';
 import { BUILDINGS } from '../buildings.js';
 import { CATS_HERE, POSTS_HERE } from '../dorms/life.js';
 import { GREEN_CATS, GREEN_POSTS } from '../green/life.js';
+import { CATS as ODEON_CATS } from '../odeon/dressing.js';
 import { cats } from '../coffee-house/people.js';
 import { quarterCats, quarterPosts } from '../lojmans/people.js';
 import { entrances } from './entrances.js';
@@ -89,6 +90,7 @@ defineKind('creature', STREET_DOG, {
 export const BEASTS = [
   ...GREEN_CATS,
   ...cats,
+  ...ODEON_CATS,
   ...quarterCats,
   { kind: 'cat', coat: 0xe0a060, places: [{ x: -38.9, z: 52.8, yaw: 1.9, rest: 'lie', seconds: 240 }, { x: -37.6, z: 48.2, yaw: 0.4, rest: 'sit', seconds: 80 }] },
   { kind: 'cat', coat: 0x9a9a9a, places: [{ x: -49.4, z: 36.4, yaw: 1.3, rest: 'sit', seconds: 90 }, { x: -48.6, z: 40.8, yaw: 2.2, rest: 'lie', seconds: 200 }] },

@@ -13,7 +13,7 @@ const FIRST = 3.4, // metres
   RUST = 0x6d2c22,
   RED = 0xa8302a,
   VIOLET = 0x8f2a7c,
-  GREY = { surface: 'cladding', slab: [3, 2.7], colour: 0xd9d6cb, wear: 0.25 },
+  GREY = { surface: 'slabPanels', slab: [3, 2.7], colour: 0xd9d6cb, wear: 0.25 },
   PANE = { every: 2.95, width: 1.12, sill: 0.95, head: 2.1, panes: [2, 1], bar: 0.1, frame: RUST, room: 'home', sunk: 0.12 },
   BARRED = { every: 4.4, width: 2.9, sill: 0.45, head: 2.95, panes: [5, 3], bar: 0.055, frame: 0x1b1c1d, room: 'school', sunk: 0.2 },
   TILES = {
@@ -145,7 +145,7 @@ const steps = ({ doorX, z }, out, count, wide = 4.2) => ({ from: [doorX, z - out
 
 const CREAMY = { wall: { surface: 'render', colour: 0xe8d2ae, wear: 0.2 }, base: { high: 0.45, out: 0.05, surface: 'granite', colour: 0x9b8f7c } },
   // white over travertine to a man's height
-  STONED = { wall: { surface: 'render', colour: 0xe6e4e0, wear: 0.15 }, base: { high: 1.9, out: 0.04, surface: 'cladding', slab: [1.25, 0.46], colour: TRAVERTINE, wear: 0.2 } }; // prettier-ignore
+  STONED = { wall: { surface: 'render', colour: 0xe6e4e0, wear: 0.15 }, base: { high: 1.9, out: 0.04, surface: 'slabPanels', slab: [1.25, 0.46], colour: TRAVERTINE, wear: 0.2 } }; // prettier-ignore
 
 // a white drum of a planter with a dark band round it, as by every door here
 const drums = (...places) => ({ thing: 'plantTub', box: { wide: 0.72, high: 0.68, foot: 0.82, belly: 0.16, band: 0x3a3c3e, of: 'stone', color: 0xecebe6, wall: 0.07 }, plant: { shape: 'ball', high: 0.34, wide: 0.6, stem: 0.02 }, places }); // prettier-ignore

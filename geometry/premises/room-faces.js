@@ -29,10 +29,11 @@ import { patchedFloor } from './floor-patches.js';
 import { stripedFloor } from './floor-stripes.js';
 import { innerWalls, stepBetween } from './inner-walls.js';
 import { buildBlock, buildRail, joinRails, lay } from './level-faces.js';
-import { layBeams, layBoards } from './hung-ceiling.js';
+import { BOARDS, layBeams, layBoards } from './hung-ceiling.js';
 import { buildLanternShaft } from './roof-lantern.js';
 import { buildRoofLightShaft } from './roof-lights.js';
 import { ceilingParts, insideWalls, lampPlaces } from './room-ceiling.js';
+import { layFlushLamps } from './porch-fittings.js';
 import { archesIn } from './plan-walls.js';
 import { BEAD, layBead, layHoleBead, standsOut } from './soft-corners.js';
 import { endUnder } from './roof-seams.js';
@@ -410,7 +411,7 @@ export function buildCell(building, cell, { bars = 0x33363a } = {}) {
     if (!room.over)
       trimWall(faces, {
         ...{ across: ends, foot: room.y, holes, out: offset, step: FIELD, wall: stuff }, // up to the bars of a wall of glass
-        ...{ skirting: stuff.skirting, casing: stuff.casing, line: dado?.line && { at: band - room.y, ...dado.line } },
+        ...{ skirting: stuff.skirting, casing: stuff.casing, lines: stuff.lines, line: dado?.line && { at: band - room.y, ...dado.line } },
       });
     for (const hole of holes) {
       const isDoor = hole.kind !== 'window',
@@ -437,7 +438,12 @@ export function buildCell(building, cell, { bars = 0x33363a } = {}) {
         };
       for (const { up, ...coat } of coats) bead(coat, up);
       if (room.over) return;
-      for (const told of trimsAlong({ wall: stuff, skirting: stuff.skirting, line: dado?.line && { at: band - room.y, ...dado.line } }))
+      for (const told of trimsAlong({
+        wall: stuff,
+        skirting: stuff.skirting,
+        lines: stuff.lines,
+        line: dado?.line && { at: band - room.y, ...dado.line },
+      }))
         bead({ ...told, seed: 0 }, [room.y + told.at, room.y + told.at + told.high], told.out);
     });
     const [[ax, az], [bx, bz]] = looks,
@@ -485,13 +491,16 @@ export function buildCell(building, cell, { bars = 0x33363a } = {}) {
   }
 
   function hangLamps(room, covered, lid) {
-    const { colour, power } = room.lamps,
+    const { colour, power, size, rim } = room.lamps,
       shine = C(colour),
       places = lampPlaces(room, covered),
+      // The casing reaches the slab across an open joint. Its glass stays below the boards.
+      boards = room.ceiling?.boards,
+      drop = boards && (room.lid || boards.level !== false) ? (boards.drop ?? BOARDS.drop) : 0,
       deep = lid - lowestUnder(room),
       lit = places.map(({ x, z, high = lid }) => ({
         x,
-        y: high - LAMP_LOW,
+        y: high - drop - LAMP_LOW,
         z,
         power: 1,
         range: Math.max(LAMP_REACH, deep * 2.2),
@@ -499,14 +508,27 @@ export function buildCell(building, cell, { bars = 0x33363a } = {}) {
       })),
       strength = power * Math.min(STRONGEST, LEVEL / levelUnder(lit, covered, lid - deep + WORKTOP));
     for (const { x, z, long, wide, high = lid } of places) {
+      if (typeof size === 'number' && rim) {
+        layFlushLamps(faces, {
+          places: [[x, z]],
+          y: high,
+          size: size - 2 * rim.out,
+          deep: drop + rim.deep + 0.04,
+          colour,
+          surface: 'signal',
+          rim: { ...rim, deep: drop + rim.deep },
+        });
+        continue;
+      }
       faces.place({ x, y: 0, z, ax: 1, az: 0, nx: 0, nz: 1 }, OPEN_SKY);
       faces.use(SURFACE.metal, C(LAMP_CASE), 0.05, 0);
-      if (typeof room.lamps.size === 'number') {
-        const radius = long / 2;
+      if (typeof size === 'number') {
+        const radius = long / 2,
+          bottom = -drop - 0.012;
         faces.turned(
           [0, high, 0],
           [
-            [radius, -0.012],
+            [radius, bottom],
             [radius, 0],
           ],
         );
@@ -514,15 +536,15 @@ export function buildCell(building, cell, { bars = 0x33363a } = {}) {
         faces.turned(
           [0, high, 0],
           [
-            [0, -0.012],
-            [radius, -0.012],
+            [0, bottom],
+            [radius, bottom],
           ],
         );
         continue;
       }
-      faces.slab([-long / 2, long / 2], [high - 0.05, high], [-wide / 2, wide / 2], SIDE.all - SIDE.top - SIDE.bottom);
+      faces.slab([-long / 2, long / 2], [high - drop - 0.05, high], [-wide / 2, wide / 2], SIDE.all - SIDE.top - SIDE.bottom);
       faces.use(SURFACE.signal, shine, 0, 0);
-      faces.slab([-long / 2, long / 2], [high - 0.05, high], [-wide / 2, wide / 2], SIDE.bottom);
+      faces.slab([-long / 2, long / 2], [high - drop - 0.05, high], [-wide / 2, wide / 2], SIDE.bottom);
     }
     for (const lamp of lit) lamps.push({ ...lamp, r: shine[0], g: shine[1], b: shine[2], power: strength });
   }

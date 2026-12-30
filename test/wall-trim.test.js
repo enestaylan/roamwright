@@ -54,6 +54,16 @@ test('a casing goes round a doorway and round no window, and the skirting ends a
   assert.equal(built({}).length, 0);
 });
 
+test('battens run one over another at their own heights, and stop at the doorway', () => {
+  const quads = built({ lines: { from: 0.8, every: 0.5, many: 4, high: 0.04 } }),
+    heights = new Set(quads.flat().map(([, y]) => Math.round(y * 100)));
+  assert.deepEqual(
+    [...heights].sort((a, b) => a - b),
+    [80, 84, 130, 134, 180, 184, 230, 234],
+  );
+  assert.ok(quads.flat().every(([x, y]) => y > 2.1 || !(x > 1.941 && x < 3.059)));
+});
+
 test('a casing continuing through a floor leaves its surface to the floor alone', () => {
   const sides = built({ casing: {}, holes: [{ ...door, goesUp: true, v1: 3.7 }] });
   for (const x of [door.u0, door.u1]) assert.ok(sides.some(quad => quad.some(([u, y]) => u === x && Math.abs(y - 3.7) < 1e-6)));

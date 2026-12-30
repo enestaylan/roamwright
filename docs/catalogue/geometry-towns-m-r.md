@@ -186,6 +186,20 @@ console.log(room.solid.length); // its two pillars
 
 **Gives back:** The joints of each one's parts, by their names, in the world's metres.
 
+## A glass curtain over a stage, a net of panes with a scalloped edge, a hanging screen of glass
+
+`bowedEdge` of `geometry/towns/pane-curtain.js` ([Parts](part.md)). The sheet of a curtain of glass that hangs on cables between a line over it and a free edge under it: over a stage, before a hall, round a courtyard. Its lower edge is held at a few nodes and bows up between them, as a net under tension does. `createPaneNet` (rendering/materials/pane-net.js) draws its panes from the metres this leaves in `uv`. Worker-safe.
+
+```js
+import { bowedEdge, paneCurtain } from 'roamwright/geometry/towns/pane-curtain.js';
+
+const foot = bowedEdge([[-9, 4, 0], [0, 4, 1], [9, 4, 0]], { bow: 1.2 });
+const curtain = paneCurtain({ top: z => [z, 12 - (z * z) / 27, 0], foot, belly: [0, -0.4, 0.6] });
+// curtain.position, .uv and .index for a geometry (`sheetMesh`), curtain.edge for the cable along its foot
+```
+
+**Shown by:** [bilkent/odeon/roof.js](../../examples/bilkent/odeon/roof.js).
+
 ## A great round tower with windows let deep into its wall, bands of brick and an uneven face
 
 `piercedDrum` of `geometry/towns/pierced-drum.js` ([Parts](part.md)). The shaft of a great round tower, or any stretch of a round wall: smooth and a little uneven, drawing in as it rises, of several stones one over another, ringed by bands, and pierced by windows, slits and doors that are truly let into it, with jambs as deep as you say and a ring of stones about their heads. Several of it stand on one another: a shaft, a drum over its gallery, an attic. (`drumWall` of house-parts.js is a windmill's walls with a house's windows on them; `coursedTower` is laid block by block and far heavier.) Worker-safe.
@@ -369,6 +383,8 @@ layPrint(faces, {
   lines: [{ from: 0.24, to: 0.34, count: 4 }],
 }, { wide: 0.85, high: 2 });
 ```
+
+**Shown by:** [bilkent/odeon/dressing.js](../../examples/bilkent/odeon/dressing.js).
 
 ## A quarter of a town of today on its real map, on a slope
 
@@ -784,16 +800,23 @@ ridgedRoof(into, { at: upper.eaves.at, fits: upper.eaves, over: 0.8 });
 
 ```js
 import { CityFaces } from 'roamwright/geometry/builder/city-surface.js';
-import { BICYCLES, layBicycle, layKickScooter } from 'roamwright/geometry/towns/parked-cycles.js';
+import { BICYCLES, PARKED_CYCLES, atCycleLock, layBicycle, layKickScooter } from 'roamwright/geometry/towns/parked-cycles.js';
 
 const faces = new CityFaces();
 faces.place({ x: 4, y: 0, z: 2, ax: 1, az: 0, nx: 0, nz: 1 });
 layBicycle(faces, BICYCLES.town); // upright bars, guards, a rack
 layBicycle(faces, { ...BICYCLES.trail, paint: 0x2f7d4a, lean: 0.2, steer: 0.5 });
 layKickScooter(faces, { paint: 0x6fae3a });
+const rack = { x: 4, z: 2, count: 3, parked: 0.4, lock: true };
+PARKED_CYCLES.bicycles(faces, rack);
+const spot = atCycleLock(rack); // for a stay with rest 'bend' and at { unlock: 1 }
 ```
 
+**Shown by:** [bilkent/extras/index.js](../../examples/bilkent/extras/index.js).
+
 **In `BICYCLES`:** `town`, `stepThrough`, `trail`, `race`, `small`.
+
+**In `PARKED_CYCLES`:** `bicycles`, `bicycle`, `kickScooters`.
 
 ## Buildings of my own kinds on a stage, from a list, with what stops a visitor
 

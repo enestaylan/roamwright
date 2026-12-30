@@ -338,6 +338,12 @@ export const SINGLES = {
   cypress: ['563.6,-1339.4 641.5,-1377.6 684.3,-1398.1', 0.55],
 };
 
+/** Before EE's east door: a spruce on either hand of the broad stair, and three slight young trees by the wall to its right. */
+export const BY_EE = {
+  spruce: ['181.6,-324.6 182,-337.4', 0.6],
+  youngBirch: ['178.3,-342 178.1,-344.7 178.4,-347.2', 0.5],
+};
+
 /** Measured separately from the rows along the roads. Each group shares a size relative to its mature tree. */
 export const RESEARCH_TREES = [
   // The west verge and the planted pocket below the pylon; south of them stands the row of `DRY_GROUND`.
@@ -545,5 +551,8 @@ export const MAYFEST_ROW =
 /** Mown all the way out to the kerb beside the Mescit stop. */
 export const MAYFEST_LAWN = '190,77 227,78 259,73 313,65 305,88 281,112 250,131 221,145 188,146';
 
-/** Lawns that no tree of the rows and woods stands on, a line round each: before G and between the spruce row and the bend of the road round the Mayfest lawn. */
+/** Lawns with no trees: before G and behind the Mayfest shelter. */
 export const TREELESS = ['33.5,66 47,66 47,80 33.5,80', MAYFEST_LAWN];
+
+/** Only the surveyed trees of BY_EE stand between the east front and the car park. */
+export const EAST_BANK = '174,-352 206,-352 206,-312 174,-312';

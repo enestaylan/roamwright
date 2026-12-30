@@ -5,7 +5,7 @@
  */
 import { baysOf, leavesAt, letters, shellPlan } from './shell.js';
 
-const STONE = { surface: 'cladding', slab: [2.2, 0.42], colour: 0xdccaa4, wear: 0.22 },
+const STONE = { surface: 'slabPanels', slab: [2.2, 0.42], colour: 0xdccaa4, wear: 0.22 },
   PLASTER = { surface: 'render', colour: 0xe6dcc6, wear: 0.2 },
   DARK = 0x24282a,
   EACH = 4.7, // metres

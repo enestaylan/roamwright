@@ -48,6 +48,7 @@ export const PASTIMES = Object.freeze([
   'point',
   'write',
   'type',
+  'unlock', // bent over a dial lock
   'phone',
   'eat',
   'drink',
@@ -350,7 +351,7 @@ function restIn(body, name, n, now) {
 const LEVEL = Object.freeze({ perch: 0 });
 
 const GLANCES = { every: 13, stays: 3.2 }; // seconds: up from the page, to whoever speaks, out over the lawn
-const STARES = new Set(['doze', 'browse', 'point']); // who does not look up from it
+const STARES = new Set(['doze', 'browse', 'point', 'unlock']); // who does not look up from it
 const handsOf = (body, rest, at, now) => rowsOf(body, rest, REST_WAYS[rest] ? wayOf(rest, now.own, now, true) : 0, at, now);
 
 /**

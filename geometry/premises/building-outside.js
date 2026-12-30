@@ -21,6 +21,7 @@ import { C } from '../builder/primitives.js';
 import { addPane } from '../towns/city-window.js';
 import { convexParts, cutBy } from '../../math/plane/polygon-cut.js';
 import { insidePolygon } from '../../math/plane/polygon.js';
+import { FRONT_DEFAULTS } from './front-plan.js';
 import { gabledRoof } from './gabled-roof.js';
 import { FOOTING, SLAB } from './plan-rooms.js';
 import { layBarrelRoof } from './barrel-roof.js';
@@ -33,7 +34,8 @@ import { layRoofHouses } from './roof-houses.js';
 import { EDGE, buildChimneys, pitchRoof } from './pitched-roof.js';
 import { buildLanternOutside } from './roof-lantern.js';
 import { endUnder, seamsOf } from './roof-seams.js';
-import { buildSlopes, roofHeight } from './sloped-roof.js';
+import { buildSlopes, raisedWalls, roofHeight } from './sloped-roof.js';
+import { wallRound } from './wall-round.js';
 import { buildRoofLightFrame, roofLightsOver, roundRoofLights } from './roof-lights.js';
 
 const FELT = 0x77736b,
@@ -61,7 +63,7 @@ function shownBy(told, rooms) {
  * @param {boolean} [o.closed=false] All windows keep their painted panes. Omit the hidden faces of their frames.
  * @returns {{ faces: CityFaces, painted: CityFaces, panes: { cells: number[], isDoor: boolean, first: number }[], lids: { cell: number, faces: CityFaces }[] }} In the plan's frame. `painted` has one face for each of
  *   `panes`, in their order, with a painted room behind it (`createCityGlass`); `cells` are the rooms that are really there, `isDoor` marks one that stands behind a door
- *   and is not of glass. `lids` are the roof lights as they look from above while the room under them, `cell`, is not there.
+ *   or in the open side of a gallery and is not of glass. `lids` are the roof lights as they look from above while the room under them, `cell`, is not there.
  */
 export function buildOutside(building, { closed = false } = {}) {
   const { fronts, storeys, walls, rooms, roof, base, grounded } = building,
@@ -86,7 +88,8 @@ export function buildOutside(building, { closed = false } = {}) {
       { frame } = wallFrame(front.from, front.to, 0),
       own = walls.filter(wall => wall.front === front),
       isTop = front.storeys.includes(last),
-      isUnder = isTop && !roof.parapet && (hasPitches || isSloped);
+      raised = raisedWalls(roof, front),
+      isUnder = (isTop && !roof.parapet && (hasPitches || isSloped)) || raised.length > 0;
     buildFront(faces, front, {
       fronts,
       closed,
@@ -108,9 +111,8 @@ export function buildOutside(building, { closed = false } = {}) {
     painted.place(frame, OPEN_SKY);
     // in the wall behind a loggia are windows too
     for (const hole of front.holes.flatMap(each => each.inner?.map(inner => ({ ...inner, sunk: inner.sunk + each.deep })) ?? each)) {
-      if (hole.kind === 'way') continue;
       const { u0, u1, v0, v1, storey, sunk = 0.18, room } = hole,
-        isDoor = hole.kind === 'door',
+        isDoor = hole.kind !== 'window', // nor has a gallery that is open to a court any glass
         wide = Math.max(u1 - u0, FAR_ROOM),
         floor = front.levels[storey],
         high = Math.max(2.4, Math.min(25, Math.max(front.levels[storey + 1], v1) - floor)),
@@ -141,6 +143,13 @@ export function buildOutside(building, { closed = false } = {}) {
     if (isSloped && isTop) {
       endUnder(faces, begins, underRoof, seams);
       endUnder(painted, paneBegins, underRoof); // whole: each is one pane
+    }
+    for (const { from, to, high } of raised) {
+      const last = faces.faces;
+      faces.place(frame, OPEN_SKY);
+      use(faces, { ...FRONT_DEFAULTS.wall, seed: (front.number * 17 + 5) & 255, ...front.words.wall, ...front.own?.at(-1)?.wall });
+      wallRound(faces, { across: [from, to], up: [front.levels.at(-1), high] });
+      endUnder(faces, last, underRoof, seams);
     }
   }
   faces.place(wallFrame([0, 0], [1, 0], 0).frame, OPEN_SKY);

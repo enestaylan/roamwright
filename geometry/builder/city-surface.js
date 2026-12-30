@@ -75,18 +75,19 @@ export const SURFACE = Object.freeze({
   chequer: 28, // sheet steel with raised lozenges, rubbed bright: cellar doors, covers, ramps
   drain: 30, // cast slabs with cross slots: seed is width in centimetres, metres along are across the drain
   travertinePanels: 34, // vein-cut panels a metre wide, shallow and deep courses with flush joints
+  cladding: 35, // smooth sheets hung on a wall in line with dark open joints, of three breadths and two heights; its seed is their module in centimetres, 60 to 180
   veneer: 31, // sheets of thin wood on board, varnished: wainscots, cupboards, doors; metres up run along its grain
   travertine: 32, // sawn slabs in courses, hardly a shade between them, the stone's level beds and pits in each; on a floor the same slabs, larger
   tactile: 33, // 30 cm paving with warning studs, or with seed many ribs running along the walk
-  seamed: 35, // sheet metal in long trays with standing seams between them, or boards with a groove: metres along run across them; its seed is a tray's breadth in centimetres, fifty where it is under ten
+  seamed: 37, // sheet metal in long trays with standing seams between them, or boards with a groove: metres along run across them; its seed is a tray's breadth in centimetres, fifty where it is under ten
   gutter: 29, // the road along a kerb, metres along being across it with the kerb at 0: grit, damp and what the wind has blown there
-  cladding: 36, // thin slabs of stone or cast panels hung before a wall; its seed is the size of one (`slabSeed`)
+  slabPanels: 36, // thin slabs of stone or cast panels hung before a wall; its seed is the size of one (`slabSeed`)
 });
 
 const SLAB_UNIT = 0.3; // metres
 
 /**
- * The seed that tells `SURFACE.cladding` how large its slabs are. Low broad ones lie in courses, each begun elsewhere; upright ones stand side by side, their heads at no one height;
+ * The seed that tells `SURFACE.slabPanels` how large its slabs are. Low broad ones lie in courses, each begun elsewhere; upright ones stand side by side, their heads at no one height;
  * panels over two metres both ways stand in line.
  *
  * @param {number[]} size `[wide, high]`, metres, taken to the next 30 cm, 4.5 at the most.
@@ -98,14 +99,14 @@ export function slabSeed(size) {
 }
 
 /**
- * The seed of a stuff told in words: of `cladding` it is the size of its slabs, which it must have, of tile the width of one tile, of anything else what it was given.
+ * The seed of a stuff told in words: of `slabPanels` it is the size of its slabs, which it must have, of tile the width of one tile, of anything else what it was given.
  *
  * @param {{ surface?: string, slab?: number[] | null, tile?: number }} stuff Its name in {@link SURFACE}, and `[wide, high]` of its slabs, 1.2 by 0.6 metres unless told, or the side of a tile in metres.
  * @param {number} [seed=0] 0 to 255.
  * @returns {number} 0 to 255.
  */
 export const stuffSeed = ({ surface, slab, tile }, seed = 0) =>
-  surface === 'tile' ? tileSeed(tile) : surface === 'cladding' ? slabSeed(slab ?? [1.2, 0.6]) : seed;
+  surface === 'tile' ? tileSeed(tile) : surface === 'slabPanels' ? slabSeed(slab ?? [1.2, 0.6]) : seed;
 /** A solid corner carries its surface in six bits and its two worn sides (`wornSides`) in the remaining bits. */
 export const SURFACES = 64;
 

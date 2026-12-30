@@ -31,6 +31,8 @@ import { BEDS, LAWNS, PINE_BEND, WOODS } from './data/map.js';
 import {
   BANKS,
   BUSHES,
+  BY_EE,
+  EAST_BANK,
   BY_ODEON,
   BY_WALLS,
   DRUM,
@@ -152,6 +154,7 @@ const EYES = views.filter(({ fly }) => !fly).map(({ eye: [x, , z] }) => ({ x, z 
 
 const pineBend = readMapLine(PINE_BEND),
   mayfest = readMapLine(MAYFEST_LAWN),
+  eastBank = readMapLine(EAST_BANK),
   // The map stops at the dining room wall. On the slope below the projecting deck, crowns reach the tables.
   onBank = turnedAbout(...marmara.at, marmara.turn ?? 0),
   terraces = canteen.decks.map(({ outline }) => insetPolygon(outline, -CROWN).map(([x, z]) => onBank(x, z))),
@@ -182,10 +185,10 @@ function firstPlaces(isOpen, seed, clear) {
     planted = new PointBuckets(first, 4),
     kept = new PointBuckets(clear, 4),
     // no tree in another's place
-    stand = (name, x, z, size) => {
+    stand = (name, x, z, size, isTold = false) => {
       const isBush = name in BUSHES,
         isTaken = one => Math.hypot(one.x - x, one.z - z) < (isBush || one.isBush ? BY_TRUNK : BY_TREE);
-      if (!planted.some(x, z, BY_TREE, isTaken)) first.push({ name, x, z, size, isBush, r: BUSHES[name] ?? 4.5 });
+      if (!planted.some(x, z, BY_TREE, isTaken)) first.push({ name, x, z, size, isTold, isBush, r: BUSHES[name] ?? 4.5 });
     };
   // Keep the survey trees ahead of the scattered ones, so that none grows in the stays or the shelter.
   for (const { kind, x, z, size } of SAPLINGS) stand(kind, x, z, size);
@@ -205,6 +208,7 @@ function firstPlaces(isOpen, seed, clear) {
   for (const [name, size, line] of RESEARCH_TREES) for (const [x, z] of readMapLine(line)) stand(name, x, z, size * (0.9 + 0.2 * pick()));
   stand('goldenCypress', 123.56, -432.39, 0.41);
   stand('goldenCypress', 117.33, -426.91, 0.57);
+  for (const [name, [line, size]] of Object.entries(BY_EE)) for (const [x, z] of readMapLine(line)) stand(name, x, z, size, true);
   // Broad crowns behind the kerb and down the bank opposite the market (north/23, 26).
   for (const [x, z] of readMapLine(
     '206.9,-411.6 211.5,-411.1 215.1,-407.9 223.4,-404 222,-398 225.5,-393.6 224,-389 221,-385 224.4,-379.7 221,-373.4 222.5,-366.5',
@@ -303,14 +307,14 @@ function treePlaces(isOpen, seed, clear = [], standing = [], more = []) {
     { vnoise } = createNoise(seed + 71),
     hash = createHash(seed + 5),
     numbers = [],
-    set = (name, x, z, size, form) => {
+    set = (name, x, z, size, form, isTold = false) => {
       // The young pines continue right to the verge of 1609. The north end by the footway on 1610 is mixed.
       if (z > -450 && insidePolygon(pineBend, x, z)) {
         name = 'blackPine';
         size *= 0.8;
       }
       const kind = formOf(name, form ?? random());
-      if (isTreeless(x, z)) return;
+      if (isTreeless(x, z) || (!isTold && insidePolygon(eastBank, x, z))) return;
       if (form === undefined && (conifers.has(name) ? nearRoof(x, z) : name === 'maple' && nearScreen(x, z))) return;
       numbers.push(x, 0, z, size, kind);
     },
@@ -332,7 +336,7 @@ function treePlaces(isOpen, seed, clear = [], standing = [], more = []) {
       const kinds = clumps[Math.floor(hash(i, j, 11) * clumps.length)];
       return kinds[Math.floor(random() * kinds.length)];
     };
-  for (const { name, x, z, size } of standing) set(name, x, z, size);
+  for (const { name, x, z, size, isTold } of standing) set(name, x, z, size, undefined, isTold);
   // The terrace planting has fixed forms, so it spends none of the draws for the woods.
   for (const { name, x, z, size, form } of TERRACE_PLANTS) set(name, x, z, size, form);
   standing.push(...TERRACE_PLANTS);

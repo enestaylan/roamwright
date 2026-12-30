@@ -37,7 +37,7 @@ const POTS = [0x9c5236, 0x8a4630, 0xd6d0c2, 0x4c5a50].map(colour => C(colour)),
   LINE = C(0x9a9a94);
 
 /** The rails {@link buildBalcony} can make. */
-export const BALCONY_KINDS = Object.freeze(['iron', 'bellied', 'stone', 'solid', 'curved', 'glass', 'closed', 'french']);
+export const BALCONY_KINDS = Object.freeze(['iron', 'bellied', 'stone', 'solid', 'curved', 'glass', 'closed', 'french', 'tubes']);
 
 /**
  * Where a front has balconies and of what make (`CityStyle.balconies`).
@@ -379,14 +379,21 @@ const FEET = { stone: 'brackets', iron: 'brackets', bellied: 'brackets' };
  * @param {number[]} across Its left and right, metres along the front.
  * @param {number} floor The height of its floor.
  * @param {object} [options]
- * @param {'iron' | 'bellied' | 'stone' | 'solid' | 'curved' | 'glass' | 'closed' | 'french'} [options.kind='iron'] Its rail; `curved` is a wall that swings out in a bow, `closed` is glazed in, and `french` only a
- *   rail before a door, without a floor.
+ * @param {'iron' | 'bellied' | 'stone' | 'solid' | 'curved' | 'glass' | 'closed' | 'french' | 'tubes'} [options.kind='iron'] Its rail; `curved` is a wall that swings out in a bow, `closed` is glazed in, and `french` only a
+ *   rail before a door, without a floor, and `tubes` are level ones on slim posts.
  * @param {number} [options.depth=1] How far it stands out, metres.
+ * @param {number[]} [options.floorSpan=across] Ends of the slab along the front, where it runs under walls beyond the rail.
  * @param {'brackets' | 'moulding' | 'struts' | 'none'} [options.foot] What carries it; brackets under iron and stone, nothing under the others, if not given.
  * @param {BalconyThings} [options.things={}] What stands on it.
  * @param {(n: number) => number} [options.own] Its own numbers, 0 to 1, by which its things are drawn; the house's if not given.
  */
-export function buildBalcony(work, across, floor, { kind = 'iron', depth = 1, foot = FEET[kind] ?? 'none', things = {}, own } = {}) {
+export function buildBalcony(
+  work,
+  across,
+  floor,
+  { kind = 'iron', depth = 1, floorSpan = across, foot = FEET[kind] ?? 'none', things = {}, own } = {},
+) {
+  if (!BALCONY_KINDS.includes(kind)) throw new RangeError(`A balcony of the kind "${kind}": there are ${BALCONY_KINDS.join(', ')}`);
   const { walls, glass, dress, level } = work,
     [u0, u1] = across,
     { trim, wear, seed } = dress,
@@ -394,7 +401,7 @@ export function buildBalcony(work, across, floor, { kind = 'iron', depth = 1, fo
     walled = kind === 'solid' || kind === 'closed',
     front = kind === 'french' ? 0.14 : depth;
   if (kind === 'curved') buildBow(work, across, floor, depth);
-  else if (kind !== 'french') buildFoot(work, across, floor, depth, foot);
+  else if (kind !== 'french') buildFoot(work, floorSpan, floor, depth, foot);
   if (level === LEVEL.far) {
     walls.use(trim.surface, trim.colour, wear, seed);
     if (walled || kind === 'glass' || kind === 'stone')
@@ -406,6 +413,7 @@ export function buildBalcony(work, across, floor, { kind = 'iron', depth = 1, fo
   if (kind === 'curved') walls.shade = 1;
   else if (kind === 'iron' || kind === 'bellied' || kind === 'french')
     buildRailing(work, across, floor, [0, front], kind === 'bellied' ? 0.15 : 0);
+  else if (kind === 'tubes') buildTubes(work, across, floor, depth);
   else if (kind === 'stone') buildBalustrade(work, across, floor, depth);
   else if (walled) {
     walls.slab(across, [floor, floor + RAIL_HEIGHT], [depth - 0.1, depth], SIDE.all);
@@ -451,6 +459,30 @@ export function buildPots(work, [u0, u1], [v, out], { plants, own, least = 0, br
     if (own(220 + i) < plants && u >= u0 + 0.3 + least)
       buildPot(work, [u + broad / 2 - 0.1, v, out], Math.min(broad, u1 - u), n => own(300 + i * 90 + n));
     u += broad + 0.12;
+  }
+}
+
+// Level tubes one over another on slim posts, a stouter one on top, round three sides.
+function buildTubes({ walls, dress }, [u0, u1], floor, depth) {
+  const out = depth - 0.05,
+    [left, right] = [u0 + 0.03, u1 - 0.03],
+    posts = Math.max(1, Math.round((right - left) / 1.3));
+  walls.use(dress.iron.surface, dress.iron.colour, dress.wear, dress.seed);
+  for (const [share, half] of [
+    [0.14, 0.009],
+    [0.34, 0.009],
+    [0.54, 0.009],
+    [0.74, 0.009],
+    [1, 0.02],
+  ]) {
+    // prettier-ignore
+    const v = floor + RAIL_HEIGHT * share - half;
+    walls.bar([left, v, out], [right, v, out], half);
+    for (const u of [left, right]) walls.bar([u, v, 0], [u, v, out], half);
+  }
+  for (let i = 0; i <= posts; i++) {
+    const u = left + ((right - left) * i) / posts;
+    walls.bar([u, floor, out - 0.025], [u, floor + RAIL_HEIGHT - 0.03, out - 0.025], 0.014);
   }
 }
 
