@@ -12,17 +12,18 @@ import { readBuilding } from '../geometry/premises/building-plan.js';
 import { closedSquares } from '../geometry/premises/closed-squares.js';
 import { doorsOut } from '../geometry/premises/doors-out.js';
 import { readMapLine } from '../geometry/maps/map-features.js';
-import { insidePolygon } from '../math/plane/polygon.js';
+import { insidePolygon, stretchCrossing } from '../math/plane/polygon.js';
 import { closedBody, closedPlans } from '../examples/bilkent/bodies.js';
 import { BUILDINGS, laidPlans, plans } from '../examples/bilkent/buildings.js';
 import { HOUSES } from '../examples/bilkent/data/houses.js';
-import { DEAN_PARK, PARKING } from '../examples/bilkent/data/map.js';
+import { DEAN_PARK, PARKING, PATHS } from '../examples/bilkent/data/map.js';
 import { UPPER_COURT } from '../examples/bilkent/data/food-terrace.js';
 import { BENCHES } from '../examples/bilkent/things.js';
 import { WALK_POSTS } from '../examples/bilkent/data/promenade.js';
 import { LEVELS, bareLand } from '../examples/bilkent/levels.js';
 import { STAFF_HOUSES, staffAreas } from '../examples/bilkent/staff-quarter.js';
-import { campusGround } from '../examples/bilkent/ground.js';
+import { SLOPE } from '../examples/bilkent/dorms/crossings.js';
+import { campusGround, crossings } from '../examples/bilkent/ground.js';
 import { roadSheet, ROUND_ROADS } from '../examples/bilkent/outskirts.js';
 import { startRoads } from '../examples/bilkent/life/roads.js';
 import { BAYS } from '../examples/bilkent/roads.js';
@@ -696,4 +697,61 @@ test('the upper corners of both sunken FD entries start on paving', () => {
       assert.ok(Math.abs(land.heightAt(px, pz) - y0) < 0.015, told([px, pz]));
     }
   }
+});
+
+test('the walks to the dormitories and sports ground meet the road across their width', t => {
+  // Intersect the original map with the kerb lines independently of the fitted aprons.
+  const [x0, z0, x1, z1] = SLOPE,
+    here = ([x, z]) => x >= x0 && x <= x1 && z >= z0 && z <= z1,
+    paths = PATHS.map(({ line, width }) => ({ line: readMapLine(line), width })).filter(({ line }) => line.some(here)),
+    edges = kerbs.flatMap(line => line.flatMap((b, i) => (here(b) ? [[line.at(i - 1), b]] : [])));
+  let count = 0,
+    worst = 0;
+  function check(x, z, dx, dz, half, begin, end) {
+    for (const offset of [-half, 0, half]) {
+      let last;
+      for (let k = begin; k <= end; k++) {
+        const a = x + (dx * k) / 50 - dz * offset,
+          b = z + (dz * k) / 50 + dx * offset,
+          y = land.heightAt(a, b);
+        if (last !== undefined) {
+          const step = Math.abs(y - last);
+          assert.ok(step <= 0.02, `${told([x, z])} step of ${step} at ${a},${b}`);
+          worst = Math.max(worst, step);
+        }
+        last = y;
+      }
+    }
+  }
+  for (const { line, width } of paths)
+    for (let i = 1; i < line.length; i++) {
+      const a = line[i - 1],
+        b = line[i];
+      for (const [c, d] of edges) {
+        const hit = stretchCrossing(a, b, c, d);
+        if (!hit || !here(hit.at)) continue;
+        const length = Math.hypot(d[0] - c[0], d[1] - c[1]),
+          dx = (c[1] - d[1]) / length,
+          dz = (d[0] - c[0]) / length;
+        // Along the edge of the field the path touches the road almost parallel to it.
+        if (Math.abs((b[0] - a[0]) * dx + (b[1] - a[1]) * dz) < 0.5 * Math.hypot(b[0] - a[0], b[1] - a[1])) continue;
+        const [x, z] = hit.at,
+          sign = isOnRoad(x + 0.1 * dx, z + 0.1 * dz) ? -1 : 1;
+        check(x, z, sign * dx, sign * dz, width / 2 - 0.1, -30, 100);
+        count++;
+      }
+    }
+  assert.ok(count >= 31, `${count} approaches`);
+  const marked = crossings().filter(({ x, z }) => here([x, z]));
+  assert.ok(marked.length >= 3);
+  for (const {
+    x,
+    z,
+    over: [dx, dz],
+    half,
+  } of marked) {
+    const n = Math.ceil((half + 2.3) * 50);
+    check(x, z, dx, dz, 1.15, -n, n);
+  }
+  t.diagnostic(`${count} approaches plus ${marked.length} marked lines, greatest change over 2 cm ${(worst * 1000).toFixed(2)} mm`);
 });
