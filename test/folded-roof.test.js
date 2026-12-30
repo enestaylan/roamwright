@@ -50,3 +50,21 @@ test('its openings are cut out of the sheet, and dormers and boxes stand on it',
   assert.ok(Math.abs(before - after - 6) < 0.05, `${before - after} square metres are open`);
   assert.ok(Math.max(...facesOf(cut).flatMap(({ corners }) => corners.map(([, y]) => y))) > 9);
 });
+
+test('the eave spans a recessed entrance and the lining meets the wall behind it', () => {
+  const plain = new CityFaces(),
+    recessed = new CityFaces(),
+    openings = [[5, 16, 2, 3]],
+    walls = [[0, 0], [0, 12], [3, 12], [3, 18], [0, 18], ...outline.slice(1)]; // prettier-ignore
+  buildFoldedRoof(plain, { ...roof, openings });
+  // A plan can give its original perimeter in either order. The eave depths follow the cleaned wall order.
+  const { heightAt } = buildFoldedRoof(recessed, { ...roof, outline: walls, eaveOutline: [...outline].reverse(), openings });
+  const before = facesOf(plain),
+    after = facesOf(recessed),
+    sheet = face => face.looks[1] > 0,
+    lining = list => list.filter(face => face.looks[1] < 0).reduce((sum, face) => sum + area(face.corners), 0);
+  assert.deepEqual(after.filter(sheet), before.filter(sheet));
+  assert.ok(Math.abs(lining(after) - lining(before) - 3 * 6) < 0.001);
+  const back = after.find(({ corners }) => corners.every(([x]) => x === 3) && corners.some(([, y]) => y === roof.y));
+  assert.ok(back && Math.abs(Math.max(...back.corners.map(([, y]) => y)) - (heightAt(3, 12) - roof.thick)) < 1e-5);
+});
