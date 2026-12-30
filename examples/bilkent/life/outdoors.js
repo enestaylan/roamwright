@@ -21,6 +21,7 @@ import { guestsInCourt } from '../center/people.js';
 import { guestsOutside } from '../coffee-house/people.js';
 import { HOUSES } from '../data/houses.js';
 import { ROADS, STEPS, WATERS } from '../data/map.js';
+import { EXTRA_POSTS, extraStays } from '../extras/index.js';
 import { LEVELS } from '../levels.js';
 import { spots, views } from '../place.js';
 import { QUARTER, quarterBenches, streetsOnFoot } from '../lojmans/people.js';
@@ -244,6 +245,7 @@ const STANDING_THINGS = {
     roundTable: [0.9, 0.9],
     footTable: [1.2, 0.8],
     shellChair: [0.5, 0.5],
+    paddedChair: [0.55, 0.55],
     bench: [1.8, 0.6],
     stoneBench: [7, 0.6],
     trough: [6.8, 0.95],
@@ -315,6 +317,7 @@ export function campusOutdoors(landAt, shuttle, flights, standing) {
               ]
             : []),
         ]),
+        ...outOfViews(extraStays(within)), // (each beside its own thing, not in it)
       ],
       blocks: [...ROUNDED, ...kept, ...bars.filter(({ x, z }) => isIn(within, x, z)), ...standing.filter(({ x, z }) => isIn(within, x, z))],
       heightAt: isSquare ? (x, z) => shuttle.floorAt(x, z) ?? groundAt(x, z) : groundAt,
@@ -345,7 +348,7 @@ export function campusOutdoors(landAt, shuttle, flights, standing) {
     reserved = [...parts, guests, shoppers].flatMap(({ stays }) =>
       stays.flatMap(stay => stay.spots.map(({ x, z }) => ({ x, z, r: 0.85 }))),
     ),
-    posts = OUTDOOR_POSTS.flatMap(post => post.spots.map(([x, z]) => ({ x, z, r: 1 }))),
+    posts = [...OUTDOOR_POSTS, ...EXTRA_POSTS].flatMap(post => post.spots.map(([x, z]) => ({ x, z, r: 1 }))),
     atDoors = doorGroups({
       doors: gatheringDoors,
       heightAt: groundAt,

@@ -54,6 +54,10 @@ Level 3 of 6; made of: [Parts](part.md); goes into: [Groups and places](place.md
 
 `gabledHall` of `geometry/towns/gabled-hall.js`: [its smallest example](geometry-towns-g-l.md#a-church-with-a-gabled-roof-and-a-bell-over-its-door-a-barn-a-school-or-a-guildhall).
 
+## A club's stand on a campus, an information stand in a square, a table of a fair with people at it
+
+`buildClubStand` of `geometry/towns/club-stand.js`: [its smallest example](geometry-towns-a-f.md#a-clubs-stand-on-a-campus-an-information-stand-in-a-square-a-table-of-a-fair-with-people-at-it).
+
 ## A cobra, a viper or a slim quick snake that lies along any path
 
 `serpentBody` of `geometry/animals/serpent-body.js`: [its smallest example](geometry-animals.md#a-cobra-a-viper-or-a-slim-quick-snake-that-lies-along-any-path).
@@ -641,6 +645,10 @@ Level 3 of 6; made of: [Parts](part.md); goes into: [Groups and places](place.md
 ## People who sit at a terrace's tables and on its benches, and walk round them
 
 `terraceGuests` of `motion/towns/terrace-guests.js`: [its smallest example](motion-towns.md#people-who-sit-at-a-terraces-tables-and-on-its-benches-and-walk-round-them).
+
+## People who walk round the carts, stands, bicycles and cabinets of a street
+
+`boxesOf` of `geometry/towns/fitting-room.js`: [its smallest example](geometry-towns-a-f.md#people-who-walk-round-the-carts-stands-bicycles-and-cabinets-of-a-street).
 
 ## People whose bodies are built off the page before anybody sees them
 
