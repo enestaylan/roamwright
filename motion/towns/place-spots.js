@@ -49,10 +49,10 @@ const HIPS_AHEAD = 0.27, // metres before their spot whoever sits on the ground 
  * @property {number[][]} [by] `[x, z]` they go by from the ways to it.
  * @property {string[]} [looks] On `roundTrips`, who goes there: the looks of each by name.
  * @property {number} [busy=1] How often it is chosen beside the others.
- * @property {string} [dressedFor] Only for who is dressed for it: `sport`.
- * @property {boolean} [roofed=false] Whether it is dry there in the rain.
+ * @property {string} [dressedFor] A station reserved for its outfit, such as `sport` or `laboratory`. Whoever wears it takes only those stations.
+ * @property {boolean} [roofed=false] Whether they are under cover and put their umbrellas down here.
+ * @property {boolean} [inRain=false] Whether they stay even in the rain, with umbrellas up.
  * @property {{ name: string, hours?: number | [number, number][] }} [rite] What all who rest here do together (people/rites.js), and when, where that is less than the `hours`: half of it or more.
- * @property {number} [busy=1] How often it is chosen beside the others, whatever the hour.
  * @property {number} [door] The number of the door, one that `isOpen` at times, that they wait for there: a bus's.
  */
 
