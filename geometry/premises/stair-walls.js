@@ -3,7 +3,7 @@
  *
  * ```js
  * import { readBuilding } from 'roamwright/geometry/premises/building-plan.js';
- * import { stretchesOf } from 'roamwright/geometry/premises/room-dressing.js';
+ * import { stretchesOf } from 'roamwright/geometry/premises/inner-walls.js';
  * import { climbsAlong } from 'roamwright/geometry/premises/stair-walls.js';
  *
  * const storey = { height: 3.2, rooms: { name: 'hall', doors: [{ at: [1.6, 0] }] } },

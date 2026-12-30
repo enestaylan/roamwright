@@ -12,7 +12,7 @@
  * ```
  *
  * @level part
- * @need a lettered board over a door, or round lamps in the underside of a porch
+ * @need a lettered board over a door, round lamps in the underside of a porch or the ceiling of a hall
  * @module
  */
 import { OPEN_SKY, SURFACE, wallFrame } from '../builder/city-surface.js';
@@ -69,16 +69,25 @@ export function layFascia(faces, board) {
  * @param {import('../builder/city-surface.js').CityFaces} faces What it is added to; its frame is changed.
  * @param {object} lamps
  * @param {number[][]} lamps.places Their middles, `[x, z]`, metres. @param {number} lamps.y The height of the ceiling. @param {number} [lamps.size=0.32] Across.
+ * @param {string} [lamps.surface='lamp'] What its glass is of: `'signal'` for one that burns by day too. @param {{ out: number, deep: number, colour: number } | null} [lamps.rim=null] A ring of metal round each, `out` metres wider.
  * @param {number} [lamps.deep=0.05] How far they stand out of it. @param {number} [lamps.colour=0xfff0d2] sRGB, of their light.
  */
-export function layFlushLamps(faces, { places, y, size = 0.32, deep = 0.05, colour = 0xfff0d2 }) {
-  faces.use(SURFACE.lamp, C(colour), 0.1);
-  for (const [x, z] of places) {
-    const round = Array.from({ length: SIDES }, (_, i) => (i / SIDES) * Math.PI * 2);
-    buildBlock(
-      faces,
-      round.map(angle => [x + (Math.sin(angle) * size) / 2, z + (Math.cos(angle) * size) / 2]),
-      [y - deep, y],
-    );
+export function layFlushLamps(faces, { places, y, size = 0.32, deep = 0.05, colour = 0xfff0d2, surface = 'lamp', rim = null }) {
+  const discs = (across, low, high = 0) => {
+    for (const [x, z] of places) {
+      const round = Array.from({ length: SIDES }, (_, i) => (i / SIDES) * Math.PI * 2);
+      buildBlock(
+        faces,
+        round.map(angle => [x + (Math.sin(angle) * across) / 2, z + (Math.cos(angle) * across) / 2]),
+        [y - low, y - high],
+        { hasTop: false },
+      );
+    }
+  };
+  if (rim) {
+    faces.use(SURFACE.metal, C(rim.colour), 0.1);
+    discs(size + 2 * rim.out, rim.deep);
   }
+  faces.use(SURFACE[surface], C(colour), 0.1);
+  discs(size, deep, rim?.deep);
 }

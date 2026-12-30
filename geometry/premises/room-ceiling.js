@@ -73,8 +73,8 @@ export function ceilingParts(building, room, within) {
 /**
  * Where the flat lamps of a room hang: a grid under each piece of its ceiling.
  *
- * @param {{ lamps: { every: number, size?: number | number[] }, told?: object, lid?: { at: Function } }} room Of `readBuilding`, one that has lamps. `size` is a diameter or fixed extents along x and z, metres.
- *   Otherwise the longer side follows the longer side of each piece of ceiling.
+ * @param {{ lamps: { every: number, size?: number | number[], rim?: { out: number, deep: number, colour: number } }, told?: object, lid?: { at: Function } }} room Of `readBuilding`, one that has lamps. `size` is a diameter or fixed extents along x and z, metres.
+ *   A round lamp may have a metal `rim` within its diameter. Without a size the longer side follows the longer side of each piece of ceiling.
  * @param {number[][][]} covered What of it has a ceiling, as convex pieces.
  * @returns {{ x: number, z: number, long: number, wide: number, high?: number }[]} The middle and size along x and z, metres. Under a slope, `high` is the height of the casing's top above the building's ground floor.
  */
@@ -85,6 +85,9 @@ export function lampPlaces(room, covered) {
     hung = [];
   if (size !== undefined && (!Array.isArray(size) || size.length !== 2 || size.some(side => !Number.isFinite(side) || side <= 0)))
     throw new RangeError('A ceiling lamp needs a positive diameter or two positive dimensions in metres');
+  const { rim } = room.lamps;
+  if (rim && !(typeof asked === 'number' && rim.out > 0 && rim.out * 2 < asked && rim.deep > 0))
+    throw new RangeError('A rim needs a round lamp with room for its glass and positive rim dimensions');
   for (const part of [...covered].sort((a, b) => polygonArea(b) - polygonArea(a))) {
     const [xs, zs] = [part.map(p => p[0]), part.map(p => p[1])],
       [x0, x1, z0, z1] = [Math.min(...xs), Math.max(...xs), Math.min(...zs), Math.max(...zs)],
