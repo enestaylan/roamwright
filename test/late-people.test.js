@@ -12,10 +12,16 @@ test('people whose place comes later are the figures their crowd has already', a
   people.update(0.1, 12);
   assert.ok(drawn.every(({ out }) => out === 0));
   await people.ready;
-  for (let i = 0; i < 300; i++) people.update(0.1, 12);
+  // (who stands out at one instant is where a wave of them is: all are set out along the way, go in at its far door within fifteen seconds and come
+  // out again as their time within passes. The most who stand out at once over half a minute says that the crowd's figures are shown, and on what)
+  let most = [];
+  for (let i = 0; i < 300; i++) {
+    people.update(0.1, 12);
+    const out = drawn.filter(({ out }) => out === 1);
+    if (out.length > most.length) most = out;
+  }
   assert.ok(people.figures.every((figure, i) => figure === drawn[i] && figure.mine));
-  const about = drawn.filter(({ out }) => out === 1);
-  assert.ok(about.length > 3 && about.every(({ ground }) => ground === 3));
+  assert.ok(most.length > 3 && most.every(({ ground }) => ground === 3));
   assert.equal(people.told().length, 2);
 });
 
