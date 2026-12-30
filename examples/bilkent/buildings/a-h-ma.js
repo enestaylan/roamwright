@@ -387,6 +387,7 @@ const LIKE_ALL = { classroom: { use: 'classroom', sign: '{name}' } };
 const rooms = (pattern, told, words) => storeyRooms(pattern, told, { uses: LIKE_ALL, use: 'classroom', words });
 
 const BLIND = {
+  base: null,
   wall: { surface: 'render', colour: 0x9e968d, wear: 0.2 },
   windows: null,
   bands: { low: -0.03, high: 0, out: 0.012, colour: 0x7d766e },
@@ -433,10 +434,25 @@ export default {
     { near: [22.1, 53], storeys: [1], windows: null },
     // the south ends of the bays, blind, a thin joint in the render at each floor
     ...[[25.2, 55], [26.8, 58.1], [30.4, 59], [43, 57.8], [46.5, 59], [58.9, 57.6], [62.4, 58.8]].map(near => ({ near, ...BLIND })), // prettier-ignore
+    // left of the door to the lane a blind wall with a joint at each floor, right of it dark glass down to the ground
+    { near: [30.2, -16], base: null, windows: null, bands: BLIND.bands },
+    {
+      near: [38, -25],
+      storeys: [0],
+      windows: {
+        band: true,
+        every: 1.5,
+        sill: 0.95,
+        head: 3.4,
+        panes: [1, 2],
+        bar: 0.07,
+        frame: DARK,
+        under: { surface: 'metal', colour: 0x20242a },
+      },
+    },
     // the land rises along the lowest storey: its windows are strips under the ceiling
     ...[
       [-1, 0],
-      [30.2, -16],
       [28.2, -10],
       [26.3, -6.7],
       [28, -5],
@@ -451,7 +467,6 @@ export default {
       [18.6, 24.4],
       [20.7, 27.7],
       [23.1, 32],
-      [38, -25],
       [42.4, -27.1],
       [44.7, -24.5],
       [49, -21.8],
@@ -493,6 +508,12 @@ export default {
         under: null,
       },
     })),
+    // over the door of MA a dark grid of glass
+    {
+      near: [82.7, 43],
+      storeys: [2],
+      windows: { band: false, at: [2.9], width: 3.4, sill: 0.35, head: 2.8, panes: [6, 3], bar: 0.05, frame: 0x212226, under: null },
+    },
   ],
   // tiles over each wing and each bay; what lies under none of them is flat
   roof: {

@@ -97,6 +97,8 @@ function shownOf([from, to], within, isCovered) {
  * Whether a wall goes up before a pitched roof as a parapet: its `crown` is one and says `overRoof`.
  *
  * @param {object} front Of a building read by `readBuilding`.
+ * @param {object} front.words What the plan says of it, its `crown` among them.
+ * @returns {boolean} False for an eave, for no crown, and for a parapet that does not say so.
  */
 export const standsOverRoof = ({ words }) => words.crown?.overRoof === true && (words.crown.kind ?? 'parapet') === 'parapet';
 

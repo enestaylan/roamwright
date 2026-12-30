@@ -21,6 +21,7 @@ export const COURT_WALL = Object.freeze({ wall: { colour: OLIVE }, crown: { kind
  * @param {number} o.top The number of its top storey.
  * @param {number} [o.cellars=0] How many storeys under it are in the ground.
  * @param {number[]} [o.free=[0, long]] What of it stands free, metres from its left end as seen from outside: no windows but there.
+ * @returns {object[]} Two rows: the whole wall with its bays, then its top storey.
  */
 export function courtFront(near, { long, bays, top, cellars = 0, free = [0, long] }) {
   const wide = long / bays,
