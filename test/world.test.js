@@ -22,12 +22,14 @@ const street = {
   seed: 7,
   roads: [{ name: 'The street', line: [[-50, 0], [50, 0]] }], // prettier-ignore
   houses: 10,
-  trees: 0,
+  trees: false,
+  grass: false,
   places: [{ name: 'The western hill', x: -190, z: -30 }],
   context,
   sky: false,
   warm: false,
   workers: false,
+  stuffs: false, // to paint walls and grow trees and grass is nearly all of a world's making: the first test has them
   people: { count: 20, createCrowds },
 };
 const small = { ...street, title: false, land: { size: 160 }, houses: 2, people: { count: 2, createCrowds } }; // quick to make, many times
@@ -45,8 +47,9 @@ beforeEach(() => {
 });
 
 test('a street of ten houses and twenty people from its data alone', async () => {
-  const world = await createWorld({ ...street, title: false });
+  const world = await createWorld({ ...street, title: false, stuffs: undefined, trees: 0, grass: undefined });
   assert.equal(world.homes.length, 10);
+  assert.ok(world.stuffs.materials, 'built of weathered stuffs');
   assert.equal(world.people.people.length, 20);
   assert.ok(
     world.homes.every(({ x, z, y }) => Math.abs(y + 0.15 - world.ground(x, z)) < 1.5),
@@ -85,6 +88,7 @@ test('the title tells each step on its one bar and goes by itself once the first
     say = () => told.push(body.querySelector('.ld-bar span').textContent);
   const world = await createWorld({
     ...street,
+    trees: 0,
     title: { sub: 'By the water' },
     async build(_, tell) {
       say();
@@ -105,6 +109,7 @@ test('the title tells each step on its one bar and goes by itself once the first
   assert.equal(world.title.isOpen(), false);
   assert.equal(world.page.element.hidden, false);
   assert.equal(world.visitor.going(), 'fly');
+  world.dispose();
 });
 
 test('the title tells the keys of the page’s corner, the world’s own among them, unless it has lines of its own', async () => {
@@ -142,6 +147,7 @@ test('a world that goes on raising houses by its frames keeps its title until th
   assert.equal(world.title.isOpen(), false);
   assert.equal(full(), 100, 'the title goes with a full bar');
   assert.ok(world.took.settling >= 0);
+  world.dispose();
 });
 
 test('a title that the page opened on is taken as it stands', async () => {
@@ -228,6 +234,7 @@ test('each part can be left out', async () => {
   for (const part of Object.keys(off)) assert.equal(world[part], null, part);
   run(3);
   assert.equal(drawn, 2);
+  world.dispose();
   for (const part of Object.keys(off).filter(name => name !== 'people' && !['sky', 'warm', 'workers', 'title'].includes(name))) {
     const one = await createWorld({ ...small, [part]: false });
     assert.equal(one[part], null, part);
@@ -432,6 +439,7 @@ test('the author adds what is the world’s own, and is told of each frame', asy
   assert.deepEqual([world.camera.position.x, world.camera.position.y.toFixed(1), world.camera.position.z], [3, '1.8', 4]);
   run(2);
   assert.deepEqual(seen, [0, 'The valley']);
+  world.dispose();
 });
 
 test('a land made in parts does not wait for frames that show nothing', async () => {
@@ -570,6 +578,7 @@ test('a film takes the camera and gives it back', async () => {
   assert.equal(world.page.element.hidden, false);
   assert.ok(world.camera.position.distanceTo(was) < 1e-6);
   await assert.rejects(world.films.play('Evening'), /there is no film "Evening", only: Morning/);
+  world.dispose();
 });
 
 test('a film with a cast needs no camera: its people are raised, act out their steps and go again', async () => {
@@ -656,7 +665,9 @@ test('machines from rows: they work by the hour, one finds them, and nothing gro
   assert.equal(world.worldGroup.children.length, 0);
   await assert.rejects(createWorld({ ...small, machines: [{ kind: 'gate', x: 0 }] }), /machines\[0\] has no number z/);
   await assert.rejects(createWorld({ ...small, machines: [{ kind: 'gate', x: 0, z: 0, works: 3 }] }), /has no works: a function/);
-  assert.equal((await createWorld(small)).machines, null);
+  const plain = await createWorld(small);
+  assert.equal(plain.machines, null);
+  plain.dispose();
 });
 
 test('the options told of each part are those its module takes', () => {
