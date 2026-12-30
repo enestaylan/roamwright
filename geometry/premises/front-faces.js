@@ -114,11 +114,19 @@ export function buildFront(faces, front, { foot, crowned = true, pierTop = Infin
   // the wall itself, storey by storey, so that each may have its own colour
   const { free = [{ from: 0, to: length }], bare = [{ from: 0, to: length }] } = front,
     isFree = free.length === 1 && free[0].to - free[0].from > length - NEAR,
+    crown = crownOf(words),
+    eave = crowned && crown.kind === 'eave' && bare.length === 1 && bare[0].to - bare[0].from > length - NEAR ? crown.out : 0,
     rows = [isFree ? foot : levels[0], ...levels.slice(1)];
   rows.slice(1).forEach((high, k) => {
     const stuff = { ...wall, ...front.own?.[k].wall };
     paintedWith(faces, stuff, own);
-    wallRound(faces, { across: [0, length], up: [rows[k], high], holes, drip: STREAKED[0] + STREAKED[1] * (stuff.wear ?? 0.35) });
+    wallRound(faces, {
+      across: [0, length],
+      up: [rows[k], high],
+      holes,
+      eave: high === top ? eave : 0,
+      drip: STREAKED[0] + STREAKED[1] * (stuff.wear ?? 0.35),
+    });
     // under its lowest floor only where it stands on no other wall, which goes up to there
     if (!k && !isFree) for (const { from: left, to: right } of free) wallRound(faces, { across: [left, right], up: [foot, levels[0]] });
   });
