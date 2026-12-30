@@ -16,6 +16,7 @@ import { createSailclothMaterial } from 'roamwright/rendering/ships/sailcloth-ma
 import { cityMesh } from 'roamwright/rendering/towns/city-mesh.js';
 import { createBasinWater } from 'roamwright/rendering/water/basin-water.js';
 import { mulberry32 } from 'roamwright/math/numbers/random.js';
+import { isInReach } from 'roamwright/math/numbers/kept-in-reach.js';
 import { createBirdFlock } from 'roamwright/rendering/animals/bird-flock.js';
 import { createFrontFlags } from 'roamwright/rendering/towns/front-flags.js';
 import { SWALLOWS, flags } from './dressing.js';
@@ -69,20 +70,24 @@ function standChairs(seats, { near, far }, group, frameMaterial) {
   return standRounds(seats, models, { parent: group, rings: RINGS, wedges: WEDGES });
 }
 
-// Its flags, which wave from however far they are seen, and its swallows, which hunt by day over the forecourt. @returns {(now: number) => void} Once a frame.
+// Its flags wave from however far they are seen. The swallows hunt by day over the forecourt.
 function stir({ group, camera, kit }) {
   const flying = createFrontFlags(flags(), { uniforms: kit.uniforms, wind: [4.4, 2] }),
     random = mulberry32(83),
-    flocks = SWALLOWS.map(({ count }) => createBirdFlock({ kind: 'swallow', count, lens: camera, random, showNear: NEAR.swallows }));
+    flocks = SWALLOWS.map(({ count }) => createBirdFlock({ kind: 'swallow', count, lens: camera, random }));
   flying.mesh.castShadow = false;
   group.add(flying.mesh, ...flocks.map(({ mesh }) => mesh));
-  return now => {
+  return (now, eye, reach) => {
     flying.update(now);
     const isDay = kit.uniforms.uNight.value < 0.5;
-    SWALLOWS.forEach(({ x, y, z, wide, deep }, i) => {
-      if (isDay) flocks[i].update(x, y, z, wide, deep, now, HUNTS);
-      else flocks[i].mesh.visible = false;
-    });
+    for (let i = 0; i < flocks.length; i++) {
+      const flock = flocks[i],
+        centre = SWALLOWS[i];
+      flock.mesh.visible = isDay && isInReach(flock.mesh.visible, eye.distanceTo(centre), reach);
+      if (!flock.mesh.visible) continue;
+      const { x, y, z, wide, deep } = centre;
+      flock.update(x, y, z, wide, deep, now, HUNTS);
+    }
   };
 }
 
@@ -101,6 +106,7 @@ export function standOdeon(world, { kit, after }) {
     group = new THREE.Group(),
     time = { value: 0 },
     eye = new THREE.Vector3(),
+    chairs = { isShown: false, within: NEAR.whole },
     isBeside = Math.hypot(camera.position.x - AT.x, camera.position.z - AT.z) < BESIDE;
   let show = () => {},
     stirs = () => {},
@@ -139,15 +145,19 @@ export function standOdeon(world, { kit, after }) {
     ...{ ready, first: isBeside ? ready : null },
     update(seconds) {
       time.value += seconds;
-      eye.copy(camera.position).sub(group.position);
+      worldGroup.worldToLocal(eye.copy(camera.position));
+      stirs(time.value, eye, NEAR.swallows * farther);
+      eye.sub(group.position);
       const away = eye.length(),
         isOut = !isInFoyer(eye);
-      show(eye, { isShown: isOut && away < NEAR.chairs * farther, within: NEAR.whole * farther });
-      stirs(time.value);
+      chairs.isShown = isOut && away < NEAR.chairs * farther;
+      chairs.within = NEAR.whole * farther;
+      show(eye, chairs);
       if (sheets) sheets.visible = isOut && away < NEAR.cloth * farther;
       if (!water) return;
       const isSeen = away < NEAR.water * farther;
-      for (const mesh of [water.mesh, ...water.jets]) mesh.visible = isSeen;
+      water.mesh.visible = isSeen;
+      for (let i = 0; i < water.jets.length; i++) water.jets[i].visible = isSeen;
       if (isSeen) water.update(seconds);
     },
   };
