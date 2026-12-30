@@ -160,8 +160,19 @@ A fitted front can leave the way in to one side. Both rooms meet at the same cle
 Separate groups can take different routes on one floor. `createHousePeople` shares walkers' positions automatically for entries with the same plan and floor. For a single building, pass the same fresh map to each call. Create it inside `movers` so a second visit starts empty.
 
 ```js
-const floors = new Map();
-const visitors = [customers, families].flatMap(rows => houseMovers({ plan, rows, hour: 12, floors }));
+import { houseMovers } from 'roamwright/motion/towns/house-movers.js';
+
+const plan = {
+  name: 'Arcade', at: [0, 0], y: 0, outline: [[0, 0], [0, 12], [18, 12], [18, 0]],
+  storeys: [{ height: 4, rooms: { name: 'hall', doors: [{ at: [0, 6], wide: 2 }, { at: [18, 6], wide: 2 }] } }],
+};
+const customers = [{ room: 'hall', does: 'pass', many: 3 }];
+const families = [{ room: 'hall', does: 'pass', many: 2, together: [0, 1, 0] }];
+function movers() {
+  const floors = new Map();
+  return [customers, families].flatMap((rows, i) => houseMovers({ plan, rows, hour: 12, floors, seed: 1 + i }));
+}
+const visitors = movers();
 ```
 
 For a walk outside, pass one empty array as `traffic` to each `createPlacePeople` or `createFootSteps` on that walk. Each group indexes its own figures when it steps. Walkers check nearby cells in all the groups, keeping room even for members of their own party. A queue's `serves` time starts at the counter, including for the customer who starts there.

@@ -284,10 +284,11 @@ const veil = portalVeilArrays({ width: 2.2, height: 3.4 });
 `stockedWith` of `geometry/rooms/mall-uses.js` ([Groups and places](place.md)). How the shops of a mall are fitted out, each a list as `ROOM_USES` has them: clothes, shoes, a chemist's, jewels, spectacles, telephones, toys, things for the home, a hairdresser, a department store, a furniture shop, a counter that sells food and the tables before it, an eating place. They look to their open front: a room of a plan says `towards` the way in: into the shop, away from that side.
 
 ```js
-import { MALL_USES, stockedWith } from 'roamwright/geometry/rooms/mall-uses.js';
+import { MALL_USES, stockedWith, splitTableRows } from 'roamwright/geometry/rooms/mall-uses.js';
 
 const MY_COATS = { form: 'garment', wide: 0.06, high: 1.1, deep: 0.46, color: 0x7a2a3a, hangs: true },
   MY_PILLS = { form: 'carton', wide: 0.09, high: 0.06, deep: 0.05, labels: ['pills', 'plasters'] };
+const dining = splitTableRows(MALL_USES.eatingPlace, { count: 3, first: 0.7, second: 0.3 });
 const chemist = [...stockedWith(MALL_USES.chemistShop, { boxes: MY_PILLS }, { tickets: ['price'] }), { thing: 'pottedPlant', against: 'front', along: 0.95 }];
 const room = { name: 'corner', use: 'clothesShop', towards: '-z', sides: { walk: 'open' }, style: { clothesRail: { goods: { goods: MY_COATS } } } };
 ```

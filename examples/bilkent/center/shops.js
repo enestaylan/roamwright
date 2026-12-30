@@ -5,7 +5,7 @@
  * @module
  */
 import { ROOM_USES } from 'roamwright/geometry/rooms/room-uses.js';
-import { MALL_USES, stockedWith } from 'roamwright/geometry/rooms/mall-uses.js';
+import { MALL_USES, stockedWith, splitTableRows } from 'roamwright/geometry/rooms/mall-uses.js';
 import { WARES } from './goods.js';
 
 const wood = colour => ({ surface: 'wood', colour }),
@@ -94,17 +94,9 @@ export const BRANDS = [
 
 // The three dining rooms run twice as deep as the shops beside them. Two groups
 // of tables leave a cross aisle and give the court windows their own seats.
-const windowTables = (use, ranks) =>
-  use.flatMap(row =>
-    row.seats
-      ? [
-          { ...row, along: [0.5, 0.72], rows: [row.rows[0], ranks] },
-          { ...row, along: [0.5, 0.25], rows: [row.rows[0], row.rows[1] - ranks], askew: 0.28 },
-        ]
-      : [row],
-  );
-const coffee = windowTables(ROOM_USES.cafe, 2),
-  kitchen = windowTables(MALL_USES.eatingPlace, 3);
+const windows = { first: 0.72, second: 0.25, askew: 0.28 },
+  coffee = splitTableRows(ROOM_USES.cafe, { ...windows, count: 2 }),
+  kitchen = splitTableRows(MALL_USES.eatingPlace, { ...windows, count: 3 });
 
 /** By the second walk, whose southern rooms look out on the court: the first beside the travelators, the last at the coloured gable. */
 export const GLASS_WALK = [

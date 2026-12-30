@@ -10,7 +10,7 @@ import { bowlingBall } from '../../geometry/props/ball-return.js';
 import { tenpin } from '../../geometry/props/bowling-lanes.js';
 
 /**
- * @param {object} game A mover from createBowlingGame.
+ * @param {object} game A mover from createBowlingGame with its `ball`, `bowling` rack and `figures`.
  * @param {import('three').Object3D} parent Group in world metres.
  * @param {import('three').Material} material The hall's lit finish.
  * @param {import('three').BufferGeometry} enamel Shared geometry of one pin.

@@ -35,7 +35,12 @@ const JOB = 'people indoors',
  * @param {object} plan The house plan, with `peopleAtDoors` in metres.
  * @returns {{visibleFrom?: Function}} With `peopleAtDoors`, a test of the eye, its current home and the furniture's readiness. Without it distance alone decides.
  * @example
- * const crew = { ...createPosts(options), ...houseVisibility(plan) };
+ * const plan = {
+ *   name: 'Shop', at: [40, 10], y: 2, peopleAtDoors: 4, outline: [[0, 0], [0, 8], [12, 8], [12, 0]],
+ *   storeys: [{ height: 3.4, rooms: { name: 'store', doors: [{ at: [6, 8], wide: 1.8 }] } }],
+ * };
+ * const { visibleFrom } = houseVisibility(plan);
+ * const atDoor = visibleFrom({ x: 46, y: 3.6, z: 19 }, null);
  */
 export function houseVisibility(plan) {
   const reach = plan.peopleAtDoors;

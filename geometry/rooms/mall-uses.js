@@ -6,10 +6,11 @@
  * labels of its own.
  *
  * ```js
- * import { MALL_USES, stockedWith } from 'roamwright/geometry/rooms/mall-uses.js';
+ * import { MALL_USES, stockedWith, splitTableRows } from 'roamwright/geometry/rooms/mall-uses.js';
  *
  * const MY_COATS = { form: 'garment', wide: 0.06, high: 1.1, deep: 0.46, color: 0x7a2a3a, hangs: true },
  *   MY_PILLS = { form: 'carton', wide: 0.09, high: 0.06, deep: 0.05, labels: ['pills', 'plasters'] };
+ * const dining = splitTableRows(MALL_USES.eatingPlace, { count: 3, first: 0.7, second: 0.3 });
  * const chemist = [...stockedWith(MALL_USES.chemistShop, { boxes: MY_PILLS }, { tickets: ['price'] }), { thing: 'pottedPlant', against: 'front', along: 0.95 }];
  * const room = { name: 'corner', use: 'clothesShop', towards: '-z', sides: { walk: 'open' }, style: { clothesRail: { goods: { goods: MY_COATS } } } };
  * ```
@@ -232,5 +233,29 @@ export function stockedWith(use, wares, more) {
     const goods = [placed.told?.goods ?? []].flat();
     if (!goods.some(named)) return placed;
     return { ...placed, told: { ...placed.told, ...more, goods: goods.flatMap(each => (named(each) ? wares[each] : each)) } };
+  });
+}
+
+/**
+ * Divide the seated tables of a deep dining room into two groups with space for a cross aisle.
+ * Other fittings stay put, as do single rows and groups too small to divide.
+ *
+ * @param {import('./room-uses.js').Placed[]} use A dining room recipe with rows of tables.
+ * @param {object} o
+ * @param {number} o.count Rows to keep in the first group.
+ * @param {number} o.first Centre of the first group as a fraction of the room depth.
+ * @param {number} o.second Centre of the other group in the same units.
+ * @param {number} [o.askew] Unevenness of the second group, by default that of the original.
+ * @returns {import('./room-uses.js').Placed[]} The new recipe, with the same total number of tables.
+ */
+export function splitTableRows(use, { count, first, second, askew }) {
+  return use.flatMap(row => {
+    if (!row.seats || !row.rows || count < 1 || count >= row.rows[1]) return [row];
+    const [across, deep] = row.rows,
+      x = row.along?.[0] ?? 0.5;
+    return [
+      { ...row, along: [x, first], rows: [across, count] },
+      { ...row, along: [x, second], rows: [across, deep - count], askew: askew ?? row.askew },
+    ];
   });
 }
