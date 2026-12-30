@@ -71,7 +71,7 @@ export const views = [
 
 /**
  * Places kept free for who stands there, by name: `x` and `z`, and the way they face, radians from south towards east. `statue-man` is on the flat of
- * the square to the right of the statue for whoever faces it, beside the curved lawn, and looks at who comes in; nobody walks nearer
+ * the square to the right of the statue for whoever faces it, a step and a half from the stairs of its plinth, and looks at who comes in; nobody walks nearer
  * to him than `free` metres.
  */
 export const spots = {

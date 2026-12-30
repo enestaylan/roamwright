@@ -10,11 +10,7 @@ import { WATERS } from './data/map.js';
 import { LEVELS } from './levels.js';
 
 /** Where the statue stands: the middle of its plinth, metres. */
-export const STATUE = { x: -30.3, z: 28.3, y: 0.4 };
-
-/** Heights of the short turf and the pool coping beside the plinth, metres above the square. */
-export const LAWN_TOP = STATUE.y - 0.025,
-  POOL_LIP = 0.42;
+export const STATUE = { x: -30.3, z: 28.3, y: 0.48 };
 
 const level = name => LEVELS.find(each => each.name === name),
   FANS = { surface: 'setts', colour: 0x999a9a, seed: 4, wear: 0.64, group: 'paving' },
@@ -60,46 +56,17 @@ export function squareAreas() {
     ...bowl(),
     // the floor of the bowl lies over its rows, which are cut from the middle out
     { ...FANS, points: roundOutline(BOWL.x, BOWL.z, BOWL.first), y: science.y },
+    // the apse of the statue bites into the pool, three steps up from the square
     ...apse(),
   ];
 }
-
-// The lip goes round the two lawns and on into the coping of the pool. The pale ribs between the beds
-// are part of the same stone as the approach. The pool cuts the back to the shape of its recess.
 function apse() {
   const { x, z, y } = STATUE,
-    stone = { surface: 'granite', colour: 0xd7d0bf, wear: 0.32, y },
-    front = (wide, deep) => [...roundOutline(x, z, wide, deep, 64).slice(32), [x + wide, z], [x + wide, z + 2.3], [x - wide, z + 2.3]],
-    beds = [
-      // Offsets from the centre of the plinth, out towards either lamp.
-      '1.15,-0.78 1.46,-2.06 1.86,-1.92 2.22,-1.73 2.52,-1.51 2.8,-1.26 2.99,-1.03',
-      '1.1,-0.63 3.08,-0.9 3.25,-0.61 3.34,-0.3 3.37,0.08 1.1,-0.07',
-      '1.1,0.08 2.83,0.2 2.83,1.02 2.66,1.02',
-      '1.1,0.25 2.36,1.02 1.1,1.02',
-    ];
-  return [
-    { ...stone, colour: GREY.colour, points: front(3.8, 2.85), y: POOL_LIP },
-    { ...stone, points: front(3.46, 2.51) },
-    ...[-1, 1].flatMap(side =>
-      beds.map(line => ({
-        surface: 'grass',
-        colour: 0x727842,
-        wear: 0.36,
-        y: LAWN_TOP,
-        points: readMapLine(line).map(([out, along]) => [x + side * out, z + along]),
-      })),
-    ),
-    {
-      surface: 'flags',
-      colour: 0xc6bdac,
-      seed: 3,
-      wear: 0.3,
-      y,
-      points: readMapLine('-31.9,24.7 -31.34,27.45 -31.34,29.5 -29.26,29.5 -29.26,27.45 -28.7,24.7'),
-      meet: [x, 27.45, x, 24.7],
-      meetY: level('square').y,
-    },
-  ];
+    slab = (half, back, up) => ({
+      ...{ surface: 'granite', colour: 0xa9a39a, wear: 0.35, y: up },
+      points: [[x - half, z - back], [x - half, z + 2], [x + half, z + 2], [x + half, z - back]], // prettier-ignore
+    });
+  return [3, 2, 1].map(step => slab(1.6, 1.7 + step * 0.34 - 0.34, (y / 3) * (4 - step)));
 }
 
 /** @returns {object[]} Pools, as `basinArea` takes them. */
@@ -112,21 +79,12 @@ export function squareBasins() {
       });
   return [
     {
-      points: bentOutline(readMapLine(WATERS.square), { spacing: 0.82 }),
+      points: bentOutline(readMapLine(WATERS.square)),
       y: 0,
-      rise: POOL_LIP,
+      rise: 0.42,
       depth: 0.6,
       full: 0.72,
-      rim: { ...GREY, bank: { surface: 'granite', colour: 0x757778, crown: 0.12, rib: 0.029, mouth: 0.047 } },
-      // Short bubblers behind the island and paired fans thrown in from the long sides.
-      jets: [
-        { x: -34.9, z: 30.8, high: 0.24, thick: 0.065, drops: 140 },
-        { x: -25.7, z: 31.2, high: 0.29, thick: 0.068, drops: 150 },
-        { x: -43.75, z: 32, toX: -40.6, toZ: 32.1, high: 1.32, thick: 0.028, drops: 260 },
-        { x: -44.1, z: 38.1, toX: -41.2, toZ: 38.2, high: 1.24, thick: 0.029, drops: 260 },
-        { x: -15.85, z: 33.3, toX: -19, toZ: 33.2, high: 1.28, thick: 0.028, drops: 260 },
-        { x: -16.2, z: 39.3, toX: -19.1, toZ: 39.2, high: 1.22, thick: 0.029, drops: 260 },
-      ],
+      rim: GREY,
       floor: { surface: 'tile', colour: 0x66858a, seed: 10, wear: 0.8 },
     },
     {

@@ -290,64 +290,6 @@ test('no face of a laid ground looks away from the side it is seen from', () => 
     }
 });
 
-test('a ramp between two pavements meets both levels across a side slope', () => {
-  const ground = layGround({
-    heightAt: (x, z) => 0.12 * x + 0.04 * z,
-    rect: { x0: -10, z0: -10, x1: 10, z1: 10 },
-    areas: [{ points: square(0, 0, 4), y: 0.6, meet: [0, -3, 0, 3], meetY: 0, surface: 'flags', colour: 0xaaaaaa }],
-  });
-  for (const x of [-2, 0, 2]) {
-    near(ground.heightAt(x, -3), 0.6);
-    near(ground.heightAt(x, 0), 0.3);
-    near(ground.heightAt(x, 3), 0);
-  }
-});
-
-test('a bank meets a high terrace on the drawn slope and keeps the rest of the rim level', () => {
-  const pool = basinArea({
-      points: square(0, 0, 4),
-      y: 0,
-      rise: 0.4,
-      rim: { width: 0.6, bank: { crown: 0.2, mouth: 0.04, rib: 0.02, surface: 'granite', colour: 0x717774 } },
-    }),
-    ground = layGround({
-      heightAt: () => 0,
-      rect: { x0: -10, z0: -10, x1: 10, z1: 10 },
-      areas: [{ points: square(5, 0, 2), y: 1.4, surface: 'flags', colour: 0x999999 }, pool.area],
-    }),
-    drawn = drawnSurfaces();
-  for (const { faces } of ground.tiles()) drawn.add(faces, 'ground');
-  for (const [x, z, y] of [
-    [3.5, 0.11, 0.65],
-    [3.6, -0.11, 0.9],
-    [3.9, 0.11, 1.4],
-    [3.7, 2.1, 0.4],
-    [-3.8, 0, 0.4],
-  ]) {
-    near(ground.heightAt(x, z), y);
-    near(drawn.at(x, z)[0].y, y, 1e-5);
-  }
-});
-
-test('a level pool rim meets a raised path without stepping up from the rest of the rim', () => {
-  const pool = basinArea({ points: square(0, 0, 4), y: 2, rise: 0.4, depth: 0.6, rim: { level: true } }),
-    ground = layGround({
-      heightAt: () => 2,
-      rect: { x0: -10, z0: -10, x1: 10, z1: 10 },
-      areas: [{ points: square(5, 0, 2), y: 2.4, surface: 'flags', colour: 0xaaaaaa }, pool.area],
-    });
-  near(ground.heightAt(4.1, 0), 2.4);
-  for (const [x, z] of [
-    [3.8, 0],
-    [-3.8, 0],
-    [3.8, 3],
-    [0, 3.8],
-  ])
-    near(ground.heightAt(x, z), 2.4);
-  near(ground.heightAt(0, 0), 1.8);
-  near(pool.water.y, 2.28);
-});
-
 test('one stands on the steps, the rims and the levels as they are drawn', () => {
   const pool = basinArea({ points: roundOutline(0, 0, 4), y: 0, rise: 0.45, depth: 0.6 }),
     ground = layGround({

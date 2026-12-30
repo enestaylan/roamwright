@@ -19,7 +19,7 @@ import { LEVELS } from './levels.js';
 import { libraryBenches } from './library.js';
 import { BOOMS } from './roads.js';
 import { STAIR_DOORS } from './staff-quarter.js';
-import { BOWL, LAWN_TOP, PANELS, POOL_LIP, STATUE } from './square.js';
+import { BOWL, PANELS, STATUE } from './square.js';
 import { tendLibraryBed } from './center/library-bed.js';
 import { centerGrounds } from './center/grounds.js';
 import { avenueLamps, gateWarning, junctionPosts } from './center/roadside.js';
@@ -31,13 +31,13 @@ const TRAVERTINE = 0xcdbfa4,
   level = name => LEVELS.find(each => each.name === name);
 
 // one at either side of the statue, where the rim of its lawn meets the pool's: so they stand on the photographs of 2014 and of 2018
-const BOWLS = '-33.89,28 -26.71,28.27';
+const BOWLS = '-34.3,27.7 -26.3,28.1';
 /** The same two as places in the world, metres, the light at the height of their dish. */
-export const BOWL_LIGHTS = readMapLine(BOWLS).map(([x, z]) => ({ x, y: POOL_LIP + 3.9, z }));
-const BURNERS = '-32.1,26.72 -28.5,26.72 -32.52,28.7 -28.08,28.7';
+export const BOWL_LIGHTS = readMapLine(BOWLS).map(([x, z]) => ({ x, y: 3.9, z }));
+const BURNERS = '-31.7,26.9 -28.9,26.9 -31.7,29.6 -28.9,29.6';
 /** What the four floodlights at the statue's foot throw on it by night. */
 export const FLOODS = readMapLine(BURNERS).map(([x, z]) => ({
-  at: [x, LAWN_TOP + 0.15, z],
+  at: [x, STATUE.y + 0.15, z],
   to: [STATUE.x, STATUE.y + 3.1, STATUE.z],
   colour: 0xffdcae,
   strength: z < STATUE.z ? 5 : 2.6,
@@ -47,7 +47,7 @@ export const FLOODS = readMapLine(BURNERS).map(([x, z]) => ({
 
 /** The light the statue has of the two bowls before it, which fills what the burners at its foot leave dark. */
 export const FILLING = readMapLine(BOWLS).map(([x, z]) => ({
-  at: [x, POOL_LIP + 3.8, z],
+  at: [x, STATUE.y + 3.8, z],
   to: [STATUE.x, STATUE.y + 3, STATUE.z],
   colour: 0xffe2bd,
   strength: 1.6,
