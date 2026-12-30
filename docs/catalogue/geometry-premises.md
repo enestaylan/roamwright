@@ -43,7 +43,7 @@ building.doors[0].b; // null: it leads out of doors
 **Made of:**
 
 - `geometry/premises/plan-lifts.js`: The lifts of a plan: a shaft cut out of the rooms of every storey it goes through, one over another without a floor between them, with a sliding door to each.
-- `geometry/premises/plan-stairs.js`: The stairs of a plan: a straight one, one that turns on a landing, and a round one, each with its flights or its steps, the hole it needs in the floor above and the ground nothing else may stand on.
+- `geometry/premises/plan-stairs.js`: The stairs of a plan: a straight one, one that turns on a landing, a round one and a moving one, each with its flights or its steps, the hole it needs in the floor above and the ground nothing else may stand on.
 
 ## A carpet or a field of boards in a floor of tiles
 
@@ -283,10 +283,19 @@ gabledRoof(faces, [[0, 0], [34, 0], [34, -13], [0, -13]], { top: 6, roof }); // 
 `furnishedRoom` of `geometry/premises/room-furniture.js` ([Groups and places](place.md)). What stands in a room, as arrays ready to be drawn: furnishing a hall is tenths of a second in one piece, which no frame can spare and a worker can.
 
 ```js
-import { furnishedRoom } from 'roamwright/geometry/premises/room-furniture.js';
 import { atOnce } from 'roamwright/runtime/frames/in-steps.js';
+import { readBuilding } from 'roamwright/geometry/premises/building-plan.js';
+import { buildCell } from 'roamwright/geometry/premises/room-faces.js';
+import { furnishedRoom } from 'roamwright/geometry/premises/room-furniture.js';
 
-const { meshes, solids, lamps } = atOnce(furnishedRoom({ plan, id: 2, within: floors.get(2) }));
+const plan = {
+    name: 'Study',
+    outline: [[0, 0], [0, 6], [8, 6], [8, 0]],
+    storeys: [{ height: 3.2, rooms: { name: 'study', doors: [{ at: [4, 6], wide: 1 }], things: [{ thing: 'desk', places: [[4, 2, 0]] }] } }],
+  },
+  building = readBuilding(plan),
+  { floors } = buildCell(building, building.cells[0]),
+  { meshes, solids, lamps } = atOnce(furnishedRoom({ plan, id: 0, within: floors.get(0) }));
 ```
 
 **Gives back:** `parts` as `geometryOf` takes them.
@@ -326,7 +335,7 @@ const { rooms } = shopArcade({
 const plan = { name: 'Arcade', outline: [[0, 0], [0, 24], [48, 24], [48, 0]], storeys: [{ height: 6, rooms }] };
 ```
 
-**Gives back:** `rooms` for a storey, or for a part of one; of each shop the `middle` of its front, the way it looks and its size.
+**Gives back:** `rooms` for a storey, or for a part of one; `rows`, the same three by themselves, where the lines they are cut by run on past the walk; of each shop the `middle` of its front, the way it looks and its size. **Shown by:** [bilkent/buildings/center.js](../../examples/bilkent/buildings/center.js).
 
 ## A skirting, a line along a painted wall, a frame round a doorway
 
@@ -374,6 +383,27 @@ const rooms = cutRooms({ cut: 'z', at: [5], parts: [{ name: 'hall' }, { cut: 'x'
 ```
 
 **Gives back:** `parts` are convex pieces of its floor, `round` the lines round it, to the middle of the walls between two rooms.
+
+## A very large hall in a building one walks into: a supermarket, a factory floor, an exhibition hall
+
+`openHall` of `geometry/premises/open-hall.js` ([Groups and places](place.md)). One large hall as several rooms of a plan with nothing between them: a supermarket, a works, a hall of a fair. A room is built and drawn as a whole, so a hall of eighty metres told as one room is all there whenever a corner of it is seen; cut into open parts, only those are that are near and in sight. One tells the hall once, and what stands in it by its place in the plan. Worker-safe.
+
+```js
+import { openHall } from 'roamwright/geometry/premises/open-hall.js';
+
+const { rooms, names } = openHall({
+  name: 'market',
+  x: [20, 40], // where it is cut, in the plan's own metres: two lines, three parts across
+  z: [18],
+  floor: { surface: 'tile', colour: 0xd9d8d2 }, // any word of a room, for all of it
+  things: [{ thing: 'longShelves', wide: 8, places: [[8, 6, 0], [28, 6, 0], [48, 6, 0]] }],
+  own: { market5: { lamps: null } }, // and of one part alone
+});
+names; // market1 ... market6
+const plan = { name: 'Market', outline: [[0, 0], [0, 36], [60, 36], [60, 0]], storeys: [{ height: 5, rooms }] };
+```
+
+**Gives back:** `rooms` for a storey, or for one part of a larger cut. **Shown by:** [bilkent/center/market.js](../../examples/bilkent/center/market.js).
 
 ## A wall corner without a sharp edge, a worn edge of plaster
 
@@ -713,7 +743,7 @@ const building = readBuilding({
   fitted = fitRoom(building, room, floors.get(room.id));
 ```
 
-**Gives back:** Each of `fits` built in a frame of its own, which `matrix` lays in the building's; the prisms, boxes and lamps are in the building's frame already, as are its `seats`: `{ thing, x, y, z, yaw, desk, tipped, support? }`, `support` the drop and reach to the middle of the shoes on a stool rail or a tier (`{ drop, ahead }` in metres from the seat), `tipped` for a folding seat that is up, `y` the height one sits at and `desk` how high over the floor the board or the table before it is, 0 where there is none; `isStation` where one is not seated: on a running belt, on a mat.
+**Gives back:** Each of `fits` built in a frame of its own, which `matrix` lays in the building's; the prisms, boxes and lamps are in the building's frame already, as are its `seats`: `{ thing, x, y, z, yaw, desk, tipped, support? }`, `support` the drop and reach to the middle of the shoes on a stool rail or a tier (`{ drop, ahead }` in metres from the seat), `tipped` for a folding seat that is up, `y` the height one sits at and `desk` how high over the floor the board or the table before it is, 0 where there is none; `isStation` where one is not seated: on a running belt, on a mat. Where one stands at a counter or shelf is in `stands` (`standsOf`, geometry/rooms/stands.js).
 
 **Made of:**
 
@@ -769,6 +799,27 @@ lightStreets(cityUniforms(), { items: [], more: glowsOutside({ ...plan, around }
 ```
 
 **Gives back:** In the world, `more` for `lightStreets`. **Shown by:** [bilkent/building.js](../../examples/bilkent/building.js), [bilkent/world.js](../../examples/bilkent/world.js).
+
+## The long street of a large shopping centre, an airport's pier, a station's hall, with shops along it
+
+`longArcade` of `geometry/premises/long-arcade.js` ([Groups and places](place.md)). A walk between shops that is too long for one room: told once, cut into stretches with nothing between them, so that only those near and in sight are drawn. Each stretch is a `shopArcade` with rows of its own, and any of its three parts may stand in a cut of the storey's own where other rooms meet the walk. Worker-safe.
+
+```js
+import { longArcade } from 'roamwright/geometry/premises/long-arcade.js';
+
+const { walk, stretches } = longArcade({
+  name: 'street', // its stretches: street1, street2
+  area: [0, 8, 80, 16], // of the walk alone
+  at: [40],
+  walk: { floor: { surface: 'granite', colour: 0xd8cfc0 } },
+  back: { deep: 8, shops: [[{ sign: 'NAR', use: 'bookshop' }], [{ sign: 'ADA', use: 'cafe' }, { sign: 'KOZA', use: 'shoeShop' }]] },
+  own: { street1: { doors: [{ at: [0, 12], wide: 2.4, leaves: 2 }] } },
+});
+const shops = { cut: 'x', at: [40], parts: stretches.map(({ back }) => back) };
+const plan = { name: 'Street', outline: [[0, 0], [0, 16], [80, 16], [80, 0]], storeys: [{ height: 6, rooms: { cut: 'z', at: [8], parts: [shops, walk] } }] };
+```
+
+**Gives back:** `walk`, all stretches as one part of a cut; of each its three parts; and where each shop is. **Shown by:** [bilkent/buildings/center.js](../../examples/bilkent/buildings/center.js).
 
 ## The main door of the house that a place is, known before the house is built
 
@@ -848,6 +899,26 @@ stairRails(building).map(({ byWall, line }) => [byWall, line.length]); // each a
 ```
 
 **Gives back:** In the plan's frame; none of a round stair, whose strings are its rail (that of the hole over it is among `railsOf`), nor of one told without a rail.
+
+## The shelves and tills of a supermarket, a hardware store, a library's stacks with boards over the aisles
+
+`marketAisles` of `geometry/premises/market-aisles.js` ([Groups and places](place.md)). The two rules a market is laid out by: rows of long shelves with a board over each aisle, and a line of tills before them; each gives what stands there and the ways people take between. Worker-safe.
+
+```js
+import { marketAisles, tillLine } from 'roamwright/geometry/premises/market-aisles.js';
+
+const GOODS = [
+  { board: 'ÇAY  KAHVE', goods: [{ form: 'carton', wide: 0.1, high: 0.2, deep: 0.07, color: 0x9c2414 }] },
+  { board: 'MAKARNA', goods: [{ form: 'bag', wide: 0.18, high: 0.26, deep: 0.08, color: 0xe0a83a }] },
+];
+const aisles = marketAisles({ first: 8, every: 3.1, count: 5, blocks: [8, 21], long: 10, stock: GOODS });
+const tills = tillLine({ first: 8, every: 2.6, count: 5, at: 30, shut: [1, 3] });
+const room = { name: 'market', things: [...aisles.things, ...tills.things], doors: [{ at: [12, 36], wide: 2.4, leaves: 2 }] };
+const plan = { name: 'Market', outline: [[0, 0], [0, 36], [26, 36], [26, 0]], storeys: [{ height: 5, rooms: room }] };
+const rows = [{ room: 'market', does: 'shop', share: 0.2, along: [...aisles.ways, ...tills.ways] }]; // for `peopleIndoors`
+```
+
+**Gives back:** The `things` of a room; the way down each aisle and across at the ends of the pieces; the middle of each aisle. **Shown by:** [bilkent/center/market.js](../../examples/bilkent/center/market.js).
 
 ## The shut glass door of a house nobody goes into, with its frame and its leaves
 

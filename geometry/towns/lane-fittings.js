@@ -1,5 +1,5 @@
 /**
- * What stands at the edge of a quiet street among houses: a niche of concrete with the bins of a house in it, a roof on posts for cars, a transformer's kiosk. `buildFitting` (street-fittings.js) makes each by
+ * What stands at the edge of a quiet street among houses: a niche of concrete with the bins of a house in it, a roof on posts for cars, a transformer's kiosk, the square of earth round a tree. `buildFitting` (street-fittings.js) makes each by
  * its name; both open to the way the thing looks. {@link lookingAt} turns any
  * fitting to a place.
  *
@@ -18,6 +18,9 @@
  */
 import { SIDE, SURFACE } from '../builder/city-surface.js';
 import { C } from '../builder/primitives.js';
+
+/** Half the side of the open ground round a street tree, metres. */
+export const PIT_HALF = 0.62;
 
 const SUNK = 0.35, // metres under the ground
   { all: ALL, bottom: BOTTOM } = SIDE;
@@ -45,6 +48,25 @@ function wheeledBin(faces, [u, out], { colour, lidColour, wheelColour, isOpen })
 
 /** Their makers by name, each told `faces`, its frame set, and the row it was asked for by. */
 export const LANE_FITTINGS = Object.freeze({
+  /** Open earth in the paving, a tree's: `half` from its middle to its rim, a stone's breadth of `rimColour` round it; `lean`, how much the paving rises for a metre along and for one out. */
+  pit(faces, { pick, half = PIT_HALF, lean: [along, out] = [0, 0], soilColour = 0x4a3b2c, rimColour = 0x8c8a85 }) {
+    const rim = half + 0.07,
+      top = pick < 0.35 ? 0.09 : 0.015,
+      lay = (...corners) => faces.face(corners.map(([u, v, w]) => [u, v + u * along + w * out, w])),
+      flat = ([u0, u1], [w0, w1], v) => lay([u0, v, w1], [u1, v, w1], [u0, v, w0], [u1, v, w0]),
+      round = [-1, 1, 1, -1].map((side, i) => [side * rim, i < 2 ? rim : -rim]);
+    faces.use(SURFACE.soil, C(soilColour), 0.6);
+    flat([-half, half], [-half, half], top - 0.004);
+    faces.use(SURFACE.granite, C(rimColour), 0.6);
+    for (const from of [-rim, half]) {
+      flat([-half, half], [from, from + rim - half], top);
+      flat([from, from + rim - half], [-rim, rim], top);
+    }
+    round.forEach(([u0, w0], i) => {
+      const [u1, w1] = round[(i + 1) % 4];
+      lay([u0, -SUNK, w0], [u1, -SUNK, w1], [u0, top, w0], [u1, top, w1]);
+    });
+  },
   /** A niche for bins: `wide`, `deep` and `high` metres, its walls `thick`, a slab over it where `roofed`; `bins` how many stand in it, of `binColour` under `lidColour`, on wheels of `wheelColour`. */
   binNiche(
     faces,
