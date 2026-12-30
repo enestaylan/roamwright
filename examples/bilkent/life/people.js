@@ -44,7 +44,12 @@ export const CAMPUS_DRESS = {
   ...{ characters: STAFF_LOOKS, city: PEOPLES, seconds: STUDENT_SECONDS },
 };
 
-/** The outdoor districts and their staff share the same walks, including the wings of the stage. */
+/**
+ * The outdoor districts and their staff share the same walks, including the wings of the stage.
+ * @param {object[]} flights Outdoor stairs and ramps from campusGround.
+ * @param {() => { x: number, z: number, r: number }[]} standing Obstacles on the laid ground, in metres.
+ * @returns {object} The outdoors function and posts for createPlaceLife. Laying out the districts places the stage crew.
+ */
 export function campusGatherings(flights, standing) {
   const crew = { posts: ODEON_POSTS, seed: 9 };
   return {

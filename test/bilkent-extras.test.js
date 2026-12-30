@@ -262,7 +262,7 @@ function outside() {
 }
 
 // Test all districts together. An entrance can stand beside another district's table or across its path.
-test('standing parties leave room across the campus and face the people or counter they attend', () => {
+test('standing parties leave room across the campus and face the people or counter they attend', t => {
   const { parts, posts } = outside(),
     ways = parts.filter(part => !part.roundTrips).flatMap(part => part.ways),
     problems = [],
@@ -322,6 +322,7 @@ test('standing parties leave room across the campus and face the people or count
       else if (counter && visitors.has(counter)) faces(spot, middle(visitors.get(counter)), post.look);
     }
   for (const counter of counters) if (!visitors.has(counter)) problems.push(`no visitors at ${named(counter)}`);
+  t.diagnostic(`Checked ${places.length} positions in ${parts.length} districts with ${posts.length} staff assignments`);
   assert.ok(places.length > 1500);
   assert.deepEqual(problems, []);
 });
