@@ -166,6 +166,10 @@ Level 1 of 6; goes into: [Parts](part.md). [All needs](README.md).
 
 `packPoseTable` of `motion/bodies/pose-table.js`: [its smallest example](motion-bodies.md#a-gait-stored-for-the-graphics-card-so-that-a-thousand-can-walk).
 
+## A glass curtain on cables, a shingled glass roof, a net with panes in it
+
+`createPaneNet` of `rendering/materials/pane-net.js`: [its smallest example](rendering-materials.md#a-glass-curtain-on-cables-a-shingled-glass-roof-a-net-with-panes-in-it).
+
 ## A great mesh of which only what is in view is drawn
 
 `tileTriangles` of `geometry/meshes/triangle-tiles.js`: [its smallest example](geometry-meshes.md#a-great-mesh-of-which-only-what-is-in-view-is-drawn).
@@ -413,6 +417,10 @@ Level 1 of 6; goes into: [Parts](part.md). [All needs](README.md).
 ## A shape that no box or tube gives: a gourd, a statue's cloak, a hide
 
 `createSculptor` of `geometry/shapes/sculpt.js`: [its smallest example](geometry-shapes.md#a-shape-that-no-box-or-tube-gives-a-gourd-a-statues-cloak-a-hide).
+
+## A sheet of cloth, net or pierced metal whose corners came from a worker, as a mesh
+
+`sheetMesh` of `rendering/materials/sheet-mesh.js`: [its smallest example](rendering-materials.md#a-sheet-of-cloth-net-or-pierced-metal-whose-corners-came-from-a-worker-as-a-mesh).
 
 ## A sheet of water, clear at its edge and dark where it is deep
 
@@ -969,6 +977,10 @@ Level 1 of 6; goes into: [Parts](part.md). [All needs](README.md).
 ## People who are lit as they walk under a street lamp at night
 
 `standUnderLamps` of `rendering/light/lamp-light.js`: [its smallest example](rendering-light.md#people-who-are-lit-as-they-walk-under-a-street-lamp-at-night).
+
+## Perforated metal, wire net or a fine grille one can see through
+
+`createPiercedSheet` of `rendering/materials/pierced-sheet.js`: [its smallest example](rendering-materials.md#perforated-metal-wire-net-or-a-fine-grille-one-can-see-through).
 
 ## Pieces of a shattered floor, a tombstone or a great slab
 

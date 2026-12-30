@@ -3,6 +3,7 @@
  * View and the photographs. @module
  */
 
+
 /** Along the roads; a mast in the island (`median`) where a road has two carriageways. Metres behind the kerb include the pavement of that class. */
 export const BY_ROADS = {
   west: [

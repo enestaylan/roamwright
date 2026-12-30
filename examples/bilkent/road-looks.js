@@ -6,12 +6,13 @@
 import { stopsAtKerbs } from 'roamwright/geometry/ground/beside-roads.js';
 import { nearestOnWays } from 'roamwright/geometry/towns/way-places.js';
 import { dressKerbs } from 'roamwright/geometry/ground/kerb-side.js';
-import { roadMarks } from 'roamwright/geometry/ground/road-marks.js';
+import { markSeed, roadMarks } from 'roamwright/geometry/ground/road-marks.js';
 import { roadHump } from 'roamwright/geometry/ground/road-symbols.js';
 import { readMapLine } from 'roamwright/geometry/maps/map-features.js';
 import { createOutlineField } from 'roamwright/math/plane/outline-field.js';
+import { hasPaintedRing, isReservation } from './center/avenue.js';
 import { HOUSES } from './data/houses.js';
-import { ROUND_ROADS, roadSheet } from './outskirts.js';
+import { byLibrary, ROUND_ROADS, roadSheet } from './outskirts.js';
 
 /** Metres a kerb stands over the road; all roads and car parks lie so much lower than the land. */
 export const KERB = 0.13;
@@ -24,9 +25,9 @@ export const PAINT = { rise: -KERB, under: 0.4, wear: 0.5 };
 /** The yellow of kerb lines and humps, sRGB, as the sun has bleached it on the photographs. */
 export const YELLOW = 0xf0ca5e;
 
-/** The six-sided pavers of the medians and of the walks along 8. Cadde: the row of `fans` the setts of seed 7 are laid by. */
+/** The six-sided pavers of the medians and of the walks along 8. Cadde: the row of `fans` the setts of seed 8 are laid by. */
 export const HEXAGONS = { pattern: 'hexagons', sett: 0.23, joint: 0.007, dark: 0.42, relief: 0.003, spread: 0.2, hues: 0.35, moss: 0.5 };
-const PAVERS = { surface: 'setts', seed: 7, colour: 0xb3aea3, wear: 0.6, group: 'paving' },
+const PAVERS = { surface: 'setts', seed: 8, colour: 0xb3aea3, wear: 0.6, group: 'paving' },
   STONE = { width: 0.1, colour: 0x8d857b },
   WALKS = {
     // white and grey marble-like slabs, west of the west road
@@ -78,11 +79,12 @@ const DASHES = { width: 0.13, dash: [2.4, 4.2], wear: 0.36 },
 /**
  * The name of what a road looks like.
  *
- * @param {{ name?: string, width: number, line: number[][], isLane?: boolean }} road A row of `ROUND_ROADS`.
- * @returns {string | null} A key of {@link LOOKS}; null for the lanes of a car park.
+ * @param {{ name?: string, width: number, line: number[][], isLane?: boolean, isAvenue?: boolean, drive?: number }} road A row of `ROUND_ROADS`.
+ * @returns {string | null} A key of {@link LOOKS}; null for parking lanes and the avenue, which has its own paving, planting and lamps.
  */
-export function classOf({ name = '', width, line, isLane }) {
-  if (isLane) return null;
+export function classOf(road) {
+  if (road.isLane || road.isAvenue || byLibrary(road)) return null;
+  const { name = '', width, line } = road;
   const [x, z] = line[line.length >> 1];
   if (name.startsWith('Prof')) return z > -95 && z < 480 ? 'southWest' : 'west';
   if (name === '1608. Cadde' || (width === 7 && x > 90)) return 'eighth';
@@ -92,7 +94,8 @@ export function classOf({ name = '', width, line, isLane }) {
   return x > 80 && z < 160 && z > -640 ? 'inner' : 'outer';
 }
 
-const streets = ROUND_ROADS.filter(road => classOf(road)),
+const through = ROUND_ROADS.filter(road => !road.isLane),
+  streets = through.filter(road => classOf(road)),
   gritty = Object.fromEntries(
     Object.entries(LOOKS).map(([name, { right, left }]) => [
       name,
@@ -102,8 +105,9 @@ const streets = ROUND_ROADS.filter(road => classOf(road)),
   // beside the carriageways that come up from the south there is asphalt
   northbound = Object.fromEntries(['west', 'southWest'].map(name => [name, { ...gritty[name].right, walk: WALKS.dark }])),
   lookOf = (road, side) => {
-    const name = classOf(road),
-      isUp = road.line[0][1] > road.line.at(-1)[1];
+    const name = classOf(road);
+    if (!name) return null;
+    const isUp = road.line[0][1] > road.line.at(-1)[1];
     return (isUp && side > 0 && northbound[name]) || gritty[name][side > 0 ? 'right' : 'left'];
   },
   houseAt = createOutlineField(HOUSES.map(({ line }) => readMapLine(line)));
@@ -118,7 +122,13 @@ let dressed = null;
  */
 export const kerbSides = heightAt =>
   (dressed ??= dressKerbs({
-    ...{ kerbs: roadSheet().kerbs, roads: streets, lookOf, rise: -KERB, island: PAVERS },
+    ...{
+      kerbs: roadSheet().kerbs.filter(line => !hasPaintedRing(line) && !isReservation(line)),
+      roads: through,
+      lookOf,
+      rise: -KERB,
+      island: PAVERS,
+    },
     isOpen(x, z) {
       if (houseAt(x, z) >= 0) return false;
       if (!heightAt) return true;
@@ -133,7 +143,7 @@ export const kerbSides = heightAt =>
  * @param {number} x @param {number} z Metres. @param {number} [reach=6] Metres it may be away.
  * @returns {{ x: number, z: number, way: number[], over: number[], half: number, road: object } | null} The place on its middle, `over` the way across it to its right, `half` from there to the kerb, nearly.
  */
-export const roadAt = (x, z, reach = 6) => nearestOnWays(streets, [x, z], reach);
+export const roadAt = (x, z, reach = 6) => nearestOnWays(through, [x, z], reach);
 
 /** Humps, `x,z`: rows of dashes in white and yellow, and tables with yellow stripes. */
 export const HUMPS = {
@@ -175,7 +185,7 @@ export function paintedOnRoads(isAlone, crossings) {
         .flatMap(line => roadMarks([{ ...PAINT, ...middle, line }]))
         .filter(({ line }) => !middle.dash || line.every(([x, z]) => isOpen(x, z)));
     }),
-    ...kerbSides().marks.map(mark => ({ ...mark, seed: Math.round(PAINT.under * 250) })),
+    ...kerbSides().marks.map(mark => ({ ...mark, seed: markSeed(PAINT.under) })),
     // a line to stop at before each crossing, on the side one comes from
     ...crossings.flatMap(({ x, z, way: [ux, uz], over: [ox, oz], half, road }) =>
       (road.isOneWay ? [[-1, -1, 1]] : [[-1, 0.06, 1], [1, -1, -0.06]]).map(([behind, from, to]) => {

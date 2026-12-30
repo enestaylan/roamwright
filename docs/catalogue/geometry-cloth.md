@@ -46,7 +46,22 @@ stringBanners(cloth, [0, 6, 0], [14, 6.4, 0], random);
 hangLampBanner({ iron: into, cloth }, { x: 4, y: 0, z: 3, h: 4.2 }, random);
 ```
 
-**Shown by:** [camps-shelters.js](../../examples/camps-shelters.js).
+**Shown by:** [bilkent/odeon/roof.js](../../examples/bilkent/odeon/roof.js), [camps-shelters.js](../../examples/camps-shelters.js).
+
+## A stretched roof, a tent over a stand or a stage, sheets of cloth hung under a roof against sun and echo
+
+`ribbedRoof` of `geometry/cloth/ribbed-roof.js` ([Parts](part.md)). A roof of cloth over bent ribs, as over an open-air stage or a market: a skin that dips from rib to rib and is cut in a bow at its free edge, and sheets of cloth that hang under it from lines between the ribs. Built into a builder that keeps tags (`clothBuilder`), so that the sheets stir in the wind. Worker-safe.
+
+```js
+import { clothBuilder } from 'roamwright/geometry/cloth/hung-cloth.js';
+import { ribbedRoof } from 'roamwright/geometry/cloth/ribbed-roof.js';
+
+const rib = z => Array.from({ length: 9 }, (_, i) => [i * 2, 4 + Math.sin((i / 8) * Math.PI) * 3, z]);
+const cloth = clothBuilder();
+ribbedRoof(cloth, { ribs: [rib(-8), rib(0), rib(8)], sheets: { rows: 5 } });
+```
+
+**Gives back:** A place of the skin: the bay, how far from its first rib to its second and how far along them, 0 to 1; and how many sheets hang. **Shown by:** [bilkent/odeon/roof.js](../../examples/bilkent/odeon/roof.js).
 
 ## Festival banners on a line across the street, or hung from a lamp post
 

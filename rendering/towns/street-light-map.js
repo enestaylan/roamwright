@@ -35,7 +35,12 @@ export const lampsOf = items =>
     .filter(({ kind }) => ['lamp', 'lantern', 'bracket'].includes(kind) || kind in ROAD_LAMPS)
     .map(item => ({ ...item, y: item.y ?? 0 })) // rows of `furnishWays` do not know the ground's height, and only that over it counts here
     .flatMap(item =>
-      (item.kind in ROAD_LAMPS ? roadLampLights(item) : [lampLight(item)]).map(({ x, y, z }) => ({
+      (item.kind in ROAD_LAMPS
+        ? roadLampLights(item)
+        : item.kind === 'lamp' && item.twin
+          ? [lampLight(item, 1), lampLight(item, -1)]
+          : [lampLight(item)]
+      ).map(({ x, y, z }) => ({
         x,
         y,
         z,
@@ -64,7 +69,16 @@ export function lightStreets(uniforms, { items, houses = [], more = [], strength
     shelters = items
       .filter(({ kind, long = STOP_FORM.long, lit = true }) => kind === 'stop' && long > 0 && lit)
       .map(item => ({ x: item.x, z: item.z, ...SHELTER })),
-    map = glowTexels([...lamps, ...shelters, ...houses.flatMap(house => houseGlows(house)), ...more]);
+    colours = uniforms.uGlowColours,
+    map = glowTexels([...lamps, ...shelters, ...houses.flatMap(house => houseGlows(house)), ...more], { compact: !!colours });
+  // A red texture reads back with alpha one. Silence the unused sign lights until a colour map takes its place.
+  if (colours && map.data.length === map.width * map.height) {
+    colours.palette ??= colours.value;
+    colours.value = colours.palette.clone().multiplyScalar(0);
+  } else if (colours?.palette) {
+    colours.value = colours.palette;
+    colours.palette = null;
+  }
   uniforms.uLampMap.value = lampMapTexture(map);
   uniforms.uLampRect.value.fromArray(map.rect);
 }

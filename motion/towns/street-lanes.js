@@ -43,6 +43,7 @@ const STRAIGHT_ON = 0.6, // radians within which one goes straight on
  * @property {object} way The line it is driven along (math/plane/ways.js).
  * @property {number} length Its length, metres.
  * @property {number} stop Where the front of a vehicle stops before the junction ahead, metres along it.
+ * @property {?number[]} light By which `[leg, end]` the signals know the light it leads to; null where the plan tells its lights (`lines`) and has none there.
  * @property {?number} leaves The number of the crossing it passes as it comes from a junction, or null, and `[from, to]` of it in `leavesAt`.
  * @property {?number} reaches The number of the crossing before the junction ahead, or null, and its place in `reachesAt`.
  * @property {number} from The number of the junction it comes from; `to` that it leads to.
@@ -94,7 +95,8 @@ function lanesOf(leg, number, drive) {
           return span ? [here(span[reversed ? 1 : 0]), here(span[reversed ? 0 : 1])] : null;
         },
         [leaves, reaches] = reversed ? [1, 0] : [0, 1],
-        ahead = spanAt(reaches);
+        ahead = spanAt(reaches),
+        line = leg.lines?.[reaches];
       lanes.push({
         leg: number,
         reversed,
@@ -107,7 +109,9 @@ function lanesOf(leg, number, drive) {
         leavesAt: spanAt(leaves),
         reaches: leg.crossings[reaches] ? crossingId(number, reaches) : null,
         reachesAt: ahead,
-        stop: (ahead ? ahead[0] - MARKINGS.stopBefore - MARKINGS.stop : way.length) - BEFORE_LINE,
+        light: leg.lines ? (line?.light ?? null) : [number, reaches],
+        stop:
+          (line ? Math.min(here(line.s), way.length) : ahead ? ahead[0] - MARKINGS.stopBefore - MARKINGS.stop : way.length) - BEFORE_LINE,
         from: reversed ? leg.to : leg.from,
         to: reversed ? leg.from : leg.to,
         pace: leg.pace ?? PACES[leg.kind] ?? PACES.street,
@@ -192,7 +196,8 @@ const near = (one, other) => {
  * @param {ReturnType<typeof import('../../geometry/towns/street-plan.js').planStreets>} plan The plan. A street may carry a `pace` (metres a
  *   second) and a `rank` of its own; the lower rank gives way. With `oneWay` all its lanes go the way its line was drawn; `aside` is how many metres
  *   its lanes lie to the right of that line, where a strip for bicycles or a rank of taxis takes one side. One of no `lanes` is for people on foot. Its `slows`, `{ from, to, pace }` in
- *   metres along its line, are where one goes slower. The roads of a real map: `planRoads` (geometry/maps/road-plan.js).
+ *   metres along its line, are where one goes slower. `lines`, `{ s, light }` or null for either end, is a line painted before a light, metres along it, and the `[leg, end]` of
+ *   that light for `createSignals`; without them a street's own number and end are it. The roads of a real map: `planRoads` (geometry/maps/road-plan.js).
  * @param {object} [options]
  * @param {'right' | 'left'} [options.drive='right'] The side of the road vehicles keep to.
  * @param {boolean} [options.through=false] Whether what comes to the end of a street drives on out of the map and comes in at another end; it turns back
