@@ -181,6 +181,7 @@ const faces = new CityFaces(),
   { frame, length } = wallFrame([0, 0], [8, 0], 0); // from one corner of the house to the next
 faces.place(frame).use(SURFACE.travertinePanels, [0.72, 0.64, 0.51], 0.15); // aligned panels of vein-cut stone, their colour and wear
 faces.panel(0, 0, length, 3); // three metres high
+const tile = faces.indexed(); // for cityMesh, sharing equal corners before sending to the page
 ```
 
 **Shown by:** [bilkent/center/library-bed.js](../../examples/bilkent/center/library-bed.js), [bilkent/center/roadside.js](../../examples/bilkent/center/roadside.js).

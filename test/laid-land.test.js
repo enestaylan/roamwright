@@ -4,6 +4,7 @@ import { test } from 'node:test';
 import * as THREE from 'three';
 import { beginLandTiles, landJobs, layCountry, takeLandTiles } from '../geometry/ground/laid-country.js';
 import { layGround } from '../geometry/ground/laid-ground.js';
+import { quadIndices } from '../geometry/meshes/quad-parts.js';
 import { createNaturalCover } from '../geometry/land/natural-cover.js';
 import { createLaidLand } from '../rendering/world/laid-land.js';
 
@@ -266,9 +267,10 @@ function isLaidAt(meshes, x, z) {
   const side = ([ax, az], [bx, bz]) => (bx - ax) * (z - az) - (bz - az) * (x - ax);
   return meshes.some(({ geometry }) => {
     const { position } = geometry?.attributes ?? {};
-    for (let k = 0; k < (position?.array.length ?? 0); k += 12) {
-      const corners = [0, 3, 9, 6].map(c => [position.array[k + c], position.array[k + c + 2]]),
-        sides = corners.map((corner, c) => side(corner, corners[(c + 1) % 4]));
+    const index = geometry?.index?.array;
+    for (let k = 0; k < (index?.length ?? 0); k += 3) {
+      const corners = [0, 1, 2].map(c => [position.getX(index[k + c]), position.getZ(index[k + c])]),
+        sides = corners.map((corner, c) => side(corner, corners[(c + 1) % 3]));
       if ((sides.every(v => v >= 0) || sides.every(v => v <= 0)) && sides.some(v => v)) return true;
     }
     return false;
@@ -407,4 +409,44 @@ test('a path beside a road can have stones only along its far side', () => {
     assert.equal(ground.growsAt(0, 1.05 * direction, 0.08), false);
     assert.ok([...ground.tiles()].length);
   }
+});
+
+test('shared ground corners keep every drawn triangle and its paint, on the page and in workers', async () => {
+  const options = {
+      size: 16,
+      heightAt: (x, z) => x * z * 0.03,
+      areas: [{ surface: 'flags', colour: 0x978168, points: [[-5,-4], [-1, 5], [6, 1]] }], // prettier-ignore
+    },
+    raw = layCountry(options).buildTile(0).parts(),
+    [tile] = landJobs(() => options)['land tiles']({ share: 0, of: 1 }),
+    land = await createLaidLand({ ...options, parent: new THREE.Group(), breathe: async () => {} }),
+    [{ geometry }] = land.mesh.children,
+    index = quadIndices(raw.faces);
+  assert.deepEqual(geometry.index.array, tile.index);
+  assert.deepEqual(tile.box, raw.box);
+  assert.deepEqual(tile.sphere, raw.sphere);
+  assert.ok(tile.position.length < raw.position.length);
+  assert.ok(tile.index.length < index.length);
+  const drawn = [];
+  for (let i = 0; i < index.length; i += 3) {
+    const triangle = index.slice(i, i + 3);
+    const points = new Set(Array.from(triangle, v => raw.position.subarray(3 * v, 3 * v + 3).join(',')));
+    if (points.size === 3) drawn.push(...triangle);
+  }
+  assert.equal(tile.index.length, drawn.length);
+  for (const [name, attribute] of Object.entries({
+    position: 'position',
+    normal: 'normal',
+    paint: 'aPaint',
+    along: 'aAlong',
+    kind: 'aKind',
+  })) {
+    const { array, itemSize } = geometry.attributes[attribute];
+    assert.deepEqual(array, tile[name]);
+    for (const [i, v] of drawn.entries()) {
+      const start = tile.index[i] * itemSize;
+      assert.deepEqual(array.subarray(start, start + itemSize), raw[name].subarray(v * itemSize, (v + 1) * itemSize));
+    }
+  }
+  land.dispose();
 });

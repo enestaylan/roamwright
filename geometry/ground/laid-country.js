@@ -271,7 +271,7 @@ function* tilesOf(country, { share, of, isPlain }) {
 }
 
 /**
- * The tiles of a land as work for a page's workers.
+ * The tiles of a land as work for a page's workers. Each arrives with shared corners and a triangle index for `cityMesh`.
  *
  * @param {() => object} options Gives the same options as the page gives `createLaidLand`, in the worker; asked once, when the first tiles are wanted.
  * @param {(land: () => ReturnType<typeof layCountry>) => Record<string, Function>} [others] A world's own jobs that ask the same land, which is laid once in a worker and takes a second of a
@@ -290,11 +290,11 @@ export function landJobs(options, others = () => ({})) {
   }
   const jobs = {
     ...others(land),
-    [TILES]: asked => Array.from(tilesOf(land(), asked), ([faces, tile]) => ({ ...faces.parts(), tile })),
+    [TILES]: asked => Array.from(tilesOf(land(), asked), ([faces, tile]) => ({ ...faces.indexed(), tile })),
     [LAID]: () => void land(),
     [ONE]({ tile }) {
       const faces = land().buildTile(tile);
-      return faces.faces ? faces.parts() : null;
+      return faces.faces ? faces.indexed() : null;
     },
   };
   return Object.fromEntries(

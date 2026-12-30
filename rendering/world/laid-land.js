@@ -26,7 +26,6 @@ import * as THREE from 'three';
 import { TUFT_SHAPE } from '../../geometry/plants/plant-tuft.js';
 import { beginLandTiles, layCountry, takeLandTiles } from '../../geometry/ground/laid-country.js';
 import { createLaidCover } from '../../geometry/ground/laid-cover.js';
-import { cardOnly } from '../../geometry/rooms/card-only.js';
 import { createBreather } from '../../runtime/loading/lazy-sets.js';
 import { cityUniforms, createCityMaterial } from '../towns/city-material.js';
 import { cityMesh } from '../towns/city-mesh.js';
@@ -107,8 +106,7 @@ export async function createLaidLand({
   const mesh = new THREE.Group(),
     plain = new Map(); // what lies for now where a road is far away, by the number of its tile
   function lay(faces) {
-    const tile = cityMesh(faces, material);
-    cardOnly(tile.geometry); // whoever asks for a height asks `laid`
+    const tile = cityMesh(faces.index ? faces : faces.indexed(), material);
     tile.matrixAutoUpdate = false;
     mesh.add(tile);
     return tile;
