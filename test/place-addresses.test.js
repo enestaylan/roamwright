@@ -294,7 +294,7 @@ test('where the ground is still to be laid finely, one is set down when it lies,
     world = {
       spaces,
       visitor: { hover: ({ eye }) => seen.push(Math.round(eye[0] / 50) * 50) },
-      land: { laidBefore: ({ x }) => (x < 100 ? null : new Promise(resolve => lies.push(resolve))) },
+      readyBefore: ({ x }) => (x < 100 ? null : new Promise(resolve => lies.push(resolve))),
     },
     { goTo } = createWorldAddresses(world, { given: { places: [near, far, last] }, name: 'The valley', start: { x: 0, z: 0, look: [0, 1] }, isIn: () => true, host: { location: { pathname: '/valley.html' } } }); // prettier-ignore
   goTo(near);
