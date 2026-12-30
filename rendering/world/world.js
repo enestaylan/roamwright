@@ -49,7 +49,7 @@ import { createShaderWarmup } from '../loading/shader-warmup.js';
 import { sightRanges } from './world-places.js';
 import { freeBefore, offRoads, openGround } from './open-ground.js';
 import { createWorldAddresses } from './world-addresses.js';
-import { createWorldComers } from '../../motion/visitor/world-comers.js';
+import { createWorldComers, keepWith } from '../../motion/visitor/world-comers.js';
 import { worldContract } from './world-contract.js';
 import { createWorldFilms, raiseWorldStage } from './world-films.js';
 import { rowsOf, worldData } from './world-data.js';
@@ -232,11 +232,22 @@ export async function createWorld(options = {}) {
   world.took = progress.took;
   const levels = createWorldLevels(),
     isWhole = !!openedByHand(id, { storage: host }); // the page was opened on a level that holds nothing back
+  const inHurry = ask => (world.workers?.hurry ? world.workers.hurry(ask) : ask());
   // `nearby`: who walks near the lens, a `createNearWalkers` of each crowd system
-  Object.assign(world, { followLevel: levels.follow, crowdsAbout: levels.crowds, nearby: new Set(), comers: createWorldComers() });
+  Object.assign(world, {
+    followLevel: levels.follow,
+    crowdsAbout: levels.crowds,
+    nearby: new Set(),
+    comers: createWorldComers({ hurry: inHurry }),
+  });
+  keepWith(worldGroup, world.comers);
   world.readyBefore = at => {
     const waits = [world.land?.laidBefore?.(at), world.comers.readyBefore(at)].filter(Boolean);
     return waits.length ? Promise.all(waits).then(() => {}) : null;
+  };
+  const foresee = at => {
+    world.land?.foresee?.(at);
+    world.comers.foresee(at);
   };
   function enter() {
     hasEntered = true;
@@ -581,7 +592,7 @@ export async function createWorld(options = {}) {
       ...pageParts,
       ...(visitor?.arrive && world.addresses && { arrive: world.addresses.goTo }),
       ...{ name, spaces, visitor, land, places, roads, homes, sky, sound, films, camera, id, host, words: options.words },
-      stage,
+      ...{ stage, foresee },
       title: world.title?.joinSearch ? world.title : null,
       numbers: readout.page,
       people: rowsOf(given.people, 'list').map(row => ({ kind: given.people.kind, ...row })),

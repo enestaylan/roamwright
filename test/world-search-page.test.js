@@ -48,6 +48,15 @@ test('its key and its button open the box; one part of the page is open at a tim
   assert.ok(!search.isOpen());
 });
 
+test('where the first of what was found lies is told once nobody types any more', async t => {
+  const foreseen = [],
+    { search } = searchOn(t, { foresee: ({ x, z }) => foreseen.push([x, z]) });
+  search.open('old');
+  search.open('old mil');
+  await new Promise(resolve => setTimeout(resolve, 300));
+  assert.deepEqual(foreseen, [[60, -40]]);
+});
+
 test('a misspelt name leads there, and the line says where one is', async t => {
   const { search, ways, press, line } = searchOn(t);
   search.open('old mil');
