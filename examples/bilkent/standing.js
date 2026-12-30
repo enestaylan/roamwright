@@ -12,7 +12,7 @@ import { solidsOfRows } from 'roamwright/geometry/towns/furnished-ways.js';
 import { blocksOf } from 'roamwright/motion/towns/foot-blocks.js';
 import { plans } from './buildings.js';
 import { GATE_WOOD } from './around/boulevard.js';
-import { OFFICE_WOOD } from './around/dogramaci.js';
+import { OFFICE_WOOD, WALK_WOOD } from './around/dogramaci.js';
 import { EAST_HILL } from './around/east-hill.js';
 import { MARKET_BANK } from './around/market-bank.js';
 import { BOUGHS, DRUM } from './data/planting.js';
@@ -93,7 +93,7 @@ export function standingOn({ surfaceAt, groundAt }, roads) {
     place = { isSoft, roads, houses: [...outlines, ...BARE], things: clear },
     more = quarterPlants(place),
     fillSlopes = (stems, beds) =>
-      [MARKET_BANK, EAST_HILL, GATE_WOOD, OFFICE_WOOD].map(({ rect, tracks = [], ways, ...stand }) => {
+      [MARKET_BANK, EAST_HILL, GATE_WOOD, OFFICE_WOOD, WALK_WOOD].map(({ rect, tracks = [], ways, ...stand }) => {
         const hedges = beds.filter(({ x, z }) => x >= rect.x0 && x <= rect.x1 && z >= rect.z0 && z <= rect.z1);
         const wood = standWoodsAmong({
           ...place,

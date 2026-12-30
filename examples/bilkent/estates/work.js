@@ -2,8 +2,10 @@
  * What a worker does of the estates while the world opens: it plans their houses, makes the form each has from afar, and grows their woods.
  * @module
  */
+import { CityFaces } from 'roamwright/geometry/builder/city-surface.js';
+import { buildMeshFence } from 'roamwright/geometry/towns/mesh-fence.js';
 import { buildMappedQuarter } from 'roamwright/geometry/towns/mapped-quarter.js';
-import { officeRailings } from '../around/dogramaci.js';
+import { officeRailings, WALK_WIRE } from '../around/dogramaci.js';
 import { bareLand } from '../levels.js';
 import { FAR_ROADS, ROUND_ROADS } from '../outskirts.js';
 import { estateGardens } from './gardens.js';
@@ -20,11 +22,17 @@ const HOUSES = 'estate houses',
   HEDGES = 'estate hedges',
   WALLS = 'estate walls';
 
-// The wire mesh belongs to the sports club. Its solids join the garden walls and the pond deck in the same collision index.
+// The club and boulevard use the same weave. Keep the long row of posts in its own mesh for culling.
 function wallsAndGrounds(land) {
   const club = clubHalls(),
+    posts = new CityFaces(),
+    wire = WALK_WIRE.map(form => buildMeshFence(posts, { ...form, heightAt: land.heightAt })),
     parts = [estateWalls(), pondDeck(), club, officeRailings(land)];
-  return { meshes: club.meshes, walls: parts.flatMap(({ walls }) => walls), solids: parts.flatMap(({ solids }) => solids) };
+  return {
+    meshes: { posts: posts.parts(), panels: [...club.meshes.panels, ...wire.flatMap(row => row.panels)], nets: club.meshes.nets },
+    walls: parts.flatMap(({ walls }) => walls),
+    solids: [...parts, ...wire].flatMap(({ solids }) => solids),
+  };
 }
 
 /** @param {Function} land The laid ground for the walls along the graded boulevard.

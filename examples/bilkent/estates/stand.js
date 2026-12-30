@@ -72,7 +72,11 @@ export function standEstates(
     const { walls, solids, meshes } = await orderWalls(workers);
     addHouses(spaces, solids, { room: 0.2 });
     await overFrames(layWalls(walls));
-    group.add(createWireMesh(meshes.panels, { colour: 0x4b6355, uniforms }), createWireMesh(meshes.nets, NET_WEAVE));
+    group.add(
+      cityMesh(meshes.posts, outside),
+      createWireMesh(meshes.panels, { colour: 0x4b6355, uniforms }),
+      createWireMesh(meshes.nets, NET_WEAVE),
+    );
   }
   async function standGreen() {
     const { hedges, bushes, blooms, reeds } = await orderGreen(workers);

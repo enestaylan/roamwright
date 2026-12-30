@@ -356,3 +356,42 @@ test('the office railings follow the sloping east boulevard behind the walk, wit
   assert.ok(wood.filter(({ z }) => z > -1165 && z < -1115).length >= 30);
   assert.ok(!wood.some(({ x, z }) => z > -1095 && z < -950 && nearestOnLine(line, x, z).away < 12));
 });
+
+test('the wire and ivy beside the western walk leave both drives open and keep clear of the old pines', () => {
+  const { line } = ROUND_ROADS.find(road => road.leg === 'south'),
+    alongWalk = (x, z) => x > 1210 && x < 1400 && z > -855 && z < -65,
+    { meshes, solids } = estateJobs(() => land)['estate walls'](),
+    wire = meshes.panels.filter(({ foot: [[x, , z]] }) => alongWalk(x, z)),
+    barriers = solids.filter(({ points: [[x, z]] }) => alongWalk(x, z)),
+    wood = stems.filter(({ x, z }) => alongWalk(x, z)),
+    hedge = shrubs.filter(({ name, x, z }) => name === 'hedge' && alongWalk(x, z));
+  assert.ok(meshes.posts.position.length > 0);
+  assert.ok(wood.filter(({ z }) => z < -695).length > 130);
+  assert.ok(wood.filter(({ z }) => z > -580 && z < -350).length > 140);
+  let length = 0;
+  for (const {
+    foot: [[a, start, b], [c, end, d]],
+  } of wire) {
+    length += Math.hypot(c - a, d - b);
+    const midX = (a + c) / 2,
+      midZ = (b + d) / 2;
+    assert.ok(barriers.some(({ points, y1 }) => insidePolygon(points, midX, midZ) && Math.abs(y1 - Math.max(start, end) - 1.75) < 0.001));
+    for (const t of [0, 0.25, 0.5, 0.75, 1]) {
+      const x = a + (c - a) * t,
+        z = b + (d - b) * t;
+      assert.ok(z < -685 || z > -590, 'wire across a drive');
+      assert.ok(!HARD.has(land.surfaceAt(x, z)) && nearestOnLine(line, x, z).away > 4.88);
+      assert.ok(Math.abs(start + (end - start) * t - land.heightAt(x, z) - 0.05) < 0.06);
+      assert.ok(
+        wood.every(p => Math.hypot(x - p.x, z - p.z) > 0.53),
+        'trunk through wire at ' + [x, z],
+      );
+      if (z < -685)
+        assert.ok(
+          hedge.some(p => Math.hypot(x - p.x, z - p.z) < 2),
+          'break in ivy at ' + [x, z],
+        );
+    }
+  }
+  assert.ok(length > 680 && length < 690);
+});
