@@ -24,7 +24,7 @@ import marmara, { around as canteen } from './buildings/marmara.js';
 import { centerGrounds } from './center/grounds.js';
 import { hillTrees } from './center/hill-trees.js';
 import { SAPLINGS } from './center/library-bed.js';
-import { medianWay } from './center/median.js';
+import { MEDIAN_TREES, medianWay } from './center/median.js';
 import { coffeeGrounds } from './coffee-house/grounds.js';
 import { treesAround } from './country.js';
 import { DRY_GROUND, DRY_SHRUBS, DRY_TREES } from './data/dry-ground.js';
@@ -385,6 +385,8 @@ function treePlaces(isOpen, seed, clear = [], first = [], more = [], fillSlopes)
     for (const { kind, x, z, size } of slope.trees) if (isPastEyes({ x, z })) set(kind, x, z, size);
     shrubs.push(...slope.shrubs);
   }
+  // The island trees stand in bare pits. Keep them apart from the ivy and shrubs in the campus pits.
+  for (const { name, x, z, size } of MEDIAN_TREES) set(name, x, z, size);
   return { trees: Float32Array.from(numbers), shrubs };
 }
 
@@ -466,9 +468,11 @@ export function plantedPlaces(land, { isOpen, seed, clear, more = { trees: [], l
   return {
     trees,
     // in the paving as that slopes
-    pits: inPits.map(({ x, z, bush, half = PIT }) => {
-      const rise = (dx, dz) => (land.heightAt(x + dx * half, z + dz * half) - land.heightAt(x - dx * half, z - dz * half)) / (2 * half);
-      return { x, y: land.heightAt(x, z), z, lean: [rise(0, 1), -rise(1, 0)], ...(bush && { half }) };
+    pits: [...inPits, ...MEDIAN_TREES].map(({ x, z, half }) => {
+      const radius = half ?? PIT,
+        rise = (dx, dz) =>
+          (land.heightAt(x + dx * radius, z + dz * radius) - land.heightAt(x - dx * radius, z - dz * radius)) / (2 * radius);
+      return { x, y: land.heightAt(x, z), z, lean: [rise(0, 1), -rise(1, 0)], ...(half && { half }) };
     }),
     low: [...beds.values()].map(({ names, rows }) => ({ names, rows: Float32Array.from(rows) })),
   };

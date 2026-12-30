@@ -8,6 +8,8 @@ import { readMapLine } from '../geometry/maps/map-features.js';
 import { insidePolygon, polygonCentre } from '../math/plane/polygon.js';
 import { nearestOnLine, placesAlong } from '../math/plane/along-line.js';
 import { PARK_WIRE } from '../examples/bilkent/around/boulevard.js';
+import { MEDIAN_TREES } from '../examples/bilkent/center/median.js';
+import { avenueLamps } from '../examples/bilkent/center/roadside.js';
 import { ROUND_ROADS } from '../examples/bilkent/outskirts.js';
 import { officeRailings } from '../examples/bilkent/around/dogramaci.js';
 import { HILL_TRACKS } from '../examples/bilkent/around/east-hill.js';
@@ -391,4 +393,26 @@ test('the wire and ivy beside the western walk leave both drives open and keep c
     }
   }
   assert.ok(length > 680 && length < 690);
+});
+
+test('the poplars and young trees stand in the paved east reservation, clear of lamps and refuges', () => {
+  const lamps = avenueLamps(land.bareAt).filter(post => post.bow);
+  assert.ok(MEDIAN_TREES.filter(({ name, z }) => /poplar/i.test(name) && z > -790 && z < -715).length >= 4);
+  assert.ok(MEDIAN_TREES.filter(({ name, z }) => name === 'ash' && z > -580 && z < -200).length >= 10);
+  for (const { x, z, name, half } of MEDIAN_TREES) {
+    const stem = stems.findIndex(p => Math.hypot(x - p.x, z - p.z) < 0.001),
+      pit = pits.find(p => x === p.x && z === p.z);
+    assert.ok(stem >= 0 && pit, [x, z].join());
+    assert.equal(FORMS[Math.floor(trees[stem * 5 + 4] * FORMS.length)].name, name);
+    assert.ok(blocks.some(p => Math.hypot(x - p.x, z - p.z) < 0.001));
+    assert.ok(lamps.every(p => Math.hypot(x - p.x, z - p.z) > 3));
+    assert.equal(pit.half, half);
+    assert.equal(pit.y, land.heightAt(x, z));
+    const rim = half + 0.07;
+    for (const dx of [-rim, rim])
+      for (const dz of [-rim, rim]) {
+        assert.equal(land.surfaceAt(x + dx, z + dz), 'setts');
+        assert.ok(Math.abs(pit.y + pit.lean[0] * dz - pit.lean[1] * dx - land.heightAt(x + dx, z + dz)) < 0.01, [x, z].join());
+      }
+  }
 });
