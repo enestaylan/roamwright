@@ -133,7 +133,11 @@ export const reference = {
   ],
 };
 
-/** An open end of the hall. Each end keeps its side entrance and a cross aisle from there to the windows. */
+/**
+ * Each end keeps its side entrance and a cross aisle from there to the windows.
+ * @param {-1|1} side North (-1) or south (1) of the reference aisle.
+ * @returns {object} The open wall, columns and furnishings of that end of the hall.
+ */
 export function referenceEnd(side) {
   const at = (x, d) => [x, AXIS + side * d];
   return {
