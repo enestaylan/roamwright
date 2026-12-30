@@ -3,11 +3,13 @@
  * a few milliseconds by itself; all in the same frame they would hold it for many times that. Here the first takes what it needs, and the others what that leaves or the next frame.
  *
  * ```js
- * pageShare.shareOut(); // once the page is seen: until then nobody notices a long frame, and all go on at once
+ * const share = createFrameShare();
+ * share.shareOut(); // once the page is seen: until then nobody notices a long frame, and all go on at once
  * const things = [{}, {}],
- *   had = pageShare.left(6); // milliseconds: 0 where others had them
- * for (const until = performance.now() + had; things.length && performance.now() < until; ) things.pop().isDone = true;
- * pageShare.took(had);
+ *   began = performance.now(),
+ *   until = began + share.left(6); // no milliseconds at all where others had them
+ * while (things.length && performance.now() < until) things.pop();
+ * share.took(performance.now() - began);
  * ```
  *
  * @level matter
@@ -68,5 +70,5 @@ export function createFrameShare({ frame = () => globalThis.document?.timeline?.
   };
 }
 
-/** The one of this page. */
+/** What all modules of the engine ask, so that rooms, crowds and land do not each take a frame for themselves; `createWorld` calls its `shareOut` with the first picture. */
 export const pageShare = createFrameShare();

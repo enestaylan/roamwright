@@ -329,6 +329,7 @@ What everything is made of and moved by: skin, stone, cloth, wood, water, light;
 - [long work cut into small pieces that run at once and still let the page breathe](runtime-frames.md#long-work-cut-into-small-pieces-that-run-at-once-and-still-let-the-page-breathe): `createNextTask`
 - [long work that lets the page draw between its steps](runtime-frames.md#long-work-that-lets-the-page-draw-between-its-steps): `nextFrame`
 - [many beasts that go from walk to trot smoothly though the card draws them](motion-bodies.md#many-beasts-that-go-from-walk-to-trot-smoothly-though-the-card-draws-them): `PoseMix`
+- [many kinds of work in the background that together never hold a frame](runtime-frames.md#many-kinds-of-work-in-the-background-that-together-never-hold-a-frame): `createFrameShare`
 - [many lamps in a street, of which each wall is lit only by those that reach it](rendering-light.md#many-lamps-in-a-street-of-which-each-wall-is-lit-only-by-those-that-reach-it): `installLocalLightCulling`
 - [many long jobs at once that together may not hold a frame](runtime-frames.md#many-long-jobs-at-once-that-together-may-not-hold-a-frame): `createSharedTurns`
 - [masonry, roof tiles, planks, brick and earth to cover walls and ground, made in code](math-textures.md#masonry-roof-tiles-planks-brick-and-earth-to-cover-walls-and-ground-made-in-code): `createSurfaceTextures`
@@ -2854,7 +2855,7 @@ What stands round the world on the screen: its keys, its search, its panels.
 - [rendering/world](rendering-world.md): 45 components, 6 other modules
 - [runtime/device](runtime-device.md): 11 components, 2 other modules
 - [runtime/films](runtime-films.md): 23 components, 1 other module
-- [runtime/frames](runtime-frames.md): 24 components, 0 other modules
+- [runtime/frames](runtime-frames.md): 25 components, 0 other modules
 - [runtime/graph](runtime-graph.md): 27 components, 1 other module
 - [runtime/kinds](runtime-kinds.md): 4 components, 0 other modules
 - [runtime/loading](runtime-loading.md): 25 components, 0 other modules

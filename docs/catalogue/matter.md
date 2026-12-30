@@ -866,6 +866,10 @@ Level 1 of 6; goes into: [Parts](part.md). [All needs](README.md).
 
 `PoseMix` of `motion/bodies/pose-mix.js`: [its smallest example](motion-bodies.md#many-beasts-that-go-from-walk-to-trot-smoothly-though-the-card-draws-them).
 
+## Many kinds of work in the background that together never hold a frame
+
+`createFrameShare` of `runtime/frames/frame-share.js`: [its smallest example](runtime-frames.md#many-kinds-of-work-in-the-background-that-together-never-hold-a-frame).
+
 ## Many lamps in a street, of which each wall is lit only by those that reach it
 
 `installLocalLightCulling` of `rendering/light/local-lights.js`: [its smallest example](rendering-light.md#many-lamps-in-a-street-of-which-each-wall-is-lit-only-by-those-that-reach-it).
