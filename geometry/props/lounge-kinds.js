@@ -1,9 +1,10 @@
 /**
- * The recipes of what makes a court, a café or a lobby its own: chairs woven of cane, slats of wood on a wall or by themselves, padded cloth that swallows sound, a bed of pebbles.
+ * The recipes of what makes a court, a café or a lobby its own: chairs woven of cane, slats of wood on a wall or by themselves, padded cloth that swallows sound, beds of pebbles and decks of slatted tiles.
  *
  * @level whole
  * @module
  */
+import { deckTiles } from './deck-tiles.js';
 import { paddedPanel } from './padded-panel.js';
 import { pebbleBed } from './pebble-bed.js';
 import { slatPanel } from './slat-parts.js';
@@ -33,5 +34,6 @@ export const LOUNGE = {
     bars: false,
     recipe: { panel: { part: paddedPanel } },
   },
+  deckTiles: { title: 'Deck of slatted tiles', bars: false, shades: false, recipe: { deck: { part: deckTiles } } },
   pebbleBed: { title: 'Bed of pebbles', bars: false, recipe: { bed: { part: pebbleBed } } },
 };

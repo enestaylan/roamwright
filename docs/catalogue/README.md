@@ -1158,6 +1158,7 @@ What a whole is put together from: a hand, a garment, a wall, a floor, a wheel. 
 - [a temple or a guildhall set beside its street, and the ground of a town's plan that no house may take](math-plane.md#a-temple-or-a-guildhall-set-beside-its-street-and-the-ground-of-a-towns-plan-that-no-house-may-take): `plotOnStreet`
 - [a temple, a palace or a great hall: walls with bands, pillars, steps before the door, a roof of solid stone](geometry-towns-s-z.md#a-temple-a-palace-or-a-great-hall-walls-with-bands-pillars-steps-before-the-door-a-roof-of-solid-stone): `wallMass`
 - [a tennis or basketball court from the outline a map has of it](geometry-towns-a-f.md#a-tennis-or-basketball-court-from-the-outline-a-map-has-of-it): `courtOnOutline`
+- [a terrace of slatted tiles or a duckboard, with a square left open for a tree](geometry-props-a-f.md#a-terrace-of-slatted-tiles-or-a-duckboard-with-a-square-left-open-for-a-tree): `deckTiles`
 - [a theropod or a winged reptile to make a beast of my own from](geometry-animals.md#a-theropod-or-a-winged-reptile-to-make-a-beast-of-my-own-from): `THEROPOD`
 - [a thing hung from a cord, a hook or a beam](geometry-props-g-l.md#a-thing-hung-from-a-cord-a-hook-or-a-beam): `hungThing`
 - [a thing of my own on a figure's bone: a standard, a strap, a trophy](geometry-people-g-l.md#a-thing-of-my-own-on-a-figures-bone-a-standard-a-strap-a-trophy): `part`
@@ -2863,7 +2864,7 @@ What stands round the world on the screen: its keys, its search, its panels.
 - [geometry/people, m-r](geometry-people-m-r.md): 13 components, 10 other modules
 - [geometry/plants](geometry-plants.md): 58 components, 11 other modules
 - [geometry/premises](geometry-premises.md): 68 components, 10 other modules
-- [geometry/props, a-f](geometry-props-a-f.md): 86 components, 3 other modules
+- [geometry/props, a-f](geometry-props-a-f.md): 87 components, 3 other modules
 - [geometry/props, s-z](geometry-props-s-z.md): 90 components, 52 other modules
 - [geometry/props, g-l](geometry-props-g-l.md): 46 components, 0 other modules
 - [geometry/props, m-r](geometry-props-m-r.md): 69 components, 9 other modules

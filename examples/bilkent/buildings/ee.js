@@ -6,8 +6,9 @@
  * @module
  */
 import { storeyRooms } from 'roamwright/geometry/premises/storey-pattern.js';
-import { atDoor, coffeeHouse, lounge, porterDesk, seatedRound, studyTables } from 'roamwright/geometry/rooms/furniture-groups.js';
+import { atDoor, coffeeHouse, lounge, porterDesk, studyTables } from 'roamwright/geometry/rooms/furniture-groups.js';
 import { DRESSED, board, hose, picture, posters, pots, seats, standing } from '../dress.js';
+import { COURT } from '../ee-court.js';
 import { USES, forUse } from '../house-uses.js';
 import { ENGINEERING, STUDIES } from '../notices.js';
 
@@ -226,19 +227,6 @@ const PROJECTS = [
   { thing: 'glassCase', places: [[6.8, -17.6, 0]] },
   { thing: 'wheeledRobot', wide: 0.8, deep: 1, mast: 0.7, places: [[7.4, -4.8, -2.6]] },
   { thing: 'queueRail', places: [[7.4, -5.9, 0]] },
-];
-
-// The court: chairs of woven cane round tables of steel on dark brown boards, and a bed of white pebbles along the glass.
-const TABLES = [[19.4, -15.2], [23, -14.6], [26.4, -15.3], [18.9, -10.6], [22.4, -11], [25.8, -10.4]]; // prettier-ignore
-const COURT = [
-  { thing: 'footTable', wide: 0.8, places: TABLES },
-  ...TABLES.map((middle, i) => seatedRound('wovenChair', middle, i % 3 ? 4 : 3, 0.86, { chair: { cane: i % 2 ? 0x7a5636 : 0x8f6b45 } })),
-  { thing: 'cup', y: 0.74, places: [[19.3, -15], [23.1, -14.5], [26, -10.5], [22.3, -11.2]] }, // prettier-ignore
-  // by night: strings of bulbs from wall to wall over the tables, and globes on the walls over the glass
-  { thing: 'bulbString', wide: 9, sag: 0.55, every: 0.75, y: 3.5, places: [[19, -12.8, Math.PI / 2], [22.8, -12.8, Math.PI / 2], [26.4, -12.8, Math.PI / 2]] }, // prettier-ignore
-  { thing: 'wallGlobe', y: 3.3, places: [...[18.2, 23, 27.8].map(x => [x, -17.36, 0]), ...[18.2, 23, 27.8].map(x => [x, -8.24, Math.PI])] },
-  { thing: 'pebbleBed', wide: 8.8, deep: 0.8, places: [[29, -12.8, Math.PI / 2]] },
-  { thing: 'planter', places: [[17.1, -16.8, 0], [28, -8.8, 0], [17.1, -8.8, 0]] }, // prettier-ignore
 ];
 
 // Over the ground the portal is cut into the west wall, its sides splayed towards the glass.
@@ -510,7 +498,7 @@ export default {
           court: {
             name: 'court',
             sky: true,
-            floor: { surface: 'wood', colour: 0x5e4a42, wear: 0.4 },
+            floor: { surface: 'stone', colour: 0x958c80, wear: 0.26 },
             sides: { corridorNorth: 'glass', corridorSouth: 'glass', corridorWest: 'glass' },
             doors: [
               { to: 'corridorSouth', wide: 1.8, leaves: 2, look: { panes: true } },
@@ -846,7 +834,7 @@ export const known = [
   'a cube of pale stone, three storeys to the west, with a splayed portal of 12 m in the middle under a beamed soffit, curtain wall and white double doors; level forecourt, granite parapet, steel rail; conifers in tubs (street view 2014)',
   'the south front: one broad bay and eight upright slots; the east front: two rows of windows, four rows of balconies in three framed bays, two strips of glass, the name over the door, broad steps (pictures of the place)',
   'a roof of grey sheet in four slopes that fall inward to the court, nothing standing on it (picture from the air, 2022)',
-  'the glass corridor round the court: a deck of dark brown boards, chairs of cane, steel tables, white walls four floors high with open galleries',
+  'the glass corridor round the court: slatted tiles in basket weave, a tree in a stone surround, chairs of cane, steel tables, white walls four floors high with open galleries',
   'the Mozart Café on one side of the court',
   'numbers EE-01, 03 to 05, 101 to 103, 211, 214, 317, 412, 517',
 ];
