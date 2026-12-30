@@ -180,7 +180,7 @@ const UPPER_WEST = {
     { name: 'lab', use: 'electronicsLab', doors: [{ to: 'gallery', wide: 1.2, leaves: 2, sign: 'EE-{floor}10' }] },
     {
       cut: 'z',
-      at: [-18, -7],
+      at: [-17.4, -7], // the corner of the portal lies within the gallery
       parts: [
         {
           name: 'gallery',
