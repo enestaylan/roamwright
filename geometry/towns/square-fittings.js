@@ -1,5 +1,5 @@
 /**
- * What stands in a square, a park and on a campus: globe lamps with one globe, a pair or a cluster, bowls that light the trees over them, bins on a post, floodlights on the ground and on masts, bare
+ * What stands in a square, a park and on a campus: globe lamps with one globe, a pair or a cluster, bowls that light the trees over them, bins on a post or between two, floodlights on the ground and on masts, bare
  * flagpoles, a pillar pasted with posters, a glazed notice board, a stone box of clipped balls, the boom before a car park. `buildFitting` (street-fittings.js) makes each by its name.
  *
  * @level part
@@ -11,10 +11,36 @@ import { C } from '../builder/primitives.js';
 
 const IRON = 0x24272a,
   LIT = [1, 0.93, 0.8],
-  PAPERS = [0xe9e6da, 0xd9b23c, 0xb8402f, 0x2f5f8f, 0xdfe3e6, 0x3e7a57, 0xe07f3a, 0x23252b]; // of posters and notes
+  WHITES = [0xe9e6da, 0xdfe3e6, 0xefece2, 0xe6e2cf], // of the notes
+  INKS = [0xc79a3a, 0xa8483a, 0x3b5f86, 0x4a7a5c, 0xc77d48, 0x2c2f36, 0x7a5a86, 0x5e8f9c], // of the posters and of what is printed
+  SHEET = 0.005, // metres from one paper to the one over it, and half as much to its print
+  POSTERS = 0.4; // the share of papers that are posters; the others are notes
 
 const ball = (radius, rows = 8) =>
   Array.from({ length: rows + 1 }, (_, i) => [radius * Math.sin((i / rows) * Math.PI), -radius * Math.cos((i / rows) * Math.PI)]);
+
+// What is printed on a paper from (0, 0) to (1, 1): a poster has a picture (a sky, a hill, a sun or a figure), its name and two rows; a note a heading and rows of words.
+function printed(random, isPoster) {
+  const ink = () => INKS[Math.floor(random() * INKS.length)],
+    rows = (from, to, count, colour) =>
+      Array.from({ length: count }, (_, i) => {
+        const v = from - ((from - to) * i) / count;
+        return {
+          u: [0.12, 0.12 + 0.76 * (i === count - 1 ? 0.5 : 0.78 + 0.22 * random())],
+          v: [v - ((from - to) / count) * 0.42, v],
+          colour,
+        };
+      });
+  if (!isPoster) return [{ u: [0.12, 0.5 + 0.38 * random()], v: [0.85, 0.92], colour: random() < 0.4 ? ink() : 0x34363a }, ...rows(0.77, 0.12, 5 + Math.floor(random() * 4), 0x8b8c8e)]; // prettier-ignore
+  const [land, figure, foot] = [ink(), ink(), 0.36 + 0.1 * random()],
+    [at, half] = [0.3 + 0.4 * random(), 0.09 + 0.08 * random()];
+  return [
+    { u: [0.06, 0.94], v: [foot, foot + 0.14 + 0.1 * random()], colour: land },
+    { u: [at - half, at + half], v: [foot + 0.26, foot + 0.26 + half * 1.5], colour: figure },
+    { u: [0.1, 0.62 + 0.28 * random()], v: [foot - 0.13, foot - 0.04], colour: 0xf1eee4 },
+    ...rows(foot - 0.18, 0.06, 2, 0xd8d5ca),
+  ];
+}
 
 // Papers side by side and over one another on an upright face, each on the lowest level that none of those under it has: `where` places a block over it.
 function pasted(random, { wide, from, to, papers }, where) {
@@ -22,21 +48,27 @@ function pasted(random, { wide, from, to, papers }, where) {
     each = sqrt((wide * (to - from)) / papers),
     done = [];
   for (let i = 0; i < papers; i++) {
-    const w = min(wide * 0.9, each * (0.55 + 0.5 * random())) / 2,
-      h = min((to - from) * 0.45, w * (1.25 + 0.35 * random())),
-      u = (random() - 0.5) * (wide - 2 * w),
-      v = from + h + random() * (to - from - 2 * h),
-      under = done.filter(other => Math.abs(other.u - u) < other.w + w && Math.abs(other.v - v) < other.h + h).map(({ level }) => level);
+    const half = min(wide * 0.9, each * (0.55 + 0.5 * random())) / 2,
+      tall = min((to - from) * 0.45, half * (1.25 + 0.35 * random())),
+      u = (random() - 0.5) * (wide - 2 * half),
+      v = from + tall + random() * (to - from - 2 * tall),
+      under = done
+        .filter(other => Math.abs(other.u - u) < other.half + half && Math.abs(other.v - v) < other.tall + tall)
+        .map(({ level }) => level);
     let level = 0;
     while (under.includes(level)) level++;
-    done.push({ u, v, w, h, level });
-    where({
-      u: [u - w, u + w],
-      v: [v - h, v + h],
-      layer: 0.004 + 0.003 * level,
-      colour: C(PAPERS[Math.floor(random() * PAPERS.length)]),
-      random,
-    });
+    done.push({ u, v, half, tall, level });
+    const isPoster = random() < POSTERS,
+      tones = isPoster ? INKS : WHITES,
+      layer = 0.004 + SHEET * level;
+    where({ u: [u - half, u + half], v: [v - tall, v + tall], layer, colour: C(tones[Math.floor(random() * tones.length)]) });
+    for (const { u: across, v: up, colour } of printed(random, isPoster))
+      where({
+        u: across.map(at => u - half + 2 * half * at),
+        v: up.map(at => v - tall + 2 * tall * at),
+        layer: layer + SHEET / 2,
+        colour: C(colour),
+      });
   }
 }
 
@@ -214,6 +246,15 @@ export const SQUARE_FITTINGS = Object.freeze({
     faces.turned([0, 0.42, 0.2], [[0, 0], [0.14, 0], [0.155, 0.02], [0.18, 0.54], [0.192, 0.55], [0.192, 0.57], [0.17, 0.57]]); // prettier-ignore
     faces.use(SURFACE.paint, C(bagColour), 0.1);
     faces.turned([0, 0.42, 0.2], [[0.198, 0.5], [0.2, 0.565], [0.186, 0.585], [0.165, 0.55], [0.13, 0.34], [0, 0.3]]); // prettier-ignore
+  },
+  /** A box of sheet metal between two posts, open at the top: `size` `[wide, deep, high]` of the box, `foot` metres under it. */
+  boxBin(faces, { colour = 0x24473a, size: [wide, deep, high] = [0.6, 0.34, 0.56], foot = 0.34 }) {
+    const [half, out, thin, top] = [wide / 2, deep / 2, 0.008, foot + high];
+    faces.use(SURFACE.metal, C(colour), 0.45);
+    for (const u of [-half - 0.03, half + 0.03]) faces.slab([u - 0.02, u + 0.02], [0, top + 0.08], [-0.02, 0.02], SIDE.all);
+    faces.slab([-half, half], [foot, foot + 0.03], [-out, out], SIDE.all);
+    for (const o of [-out, out - 2 * thin]) faces.slab([-half, half], [foot + 0.03, top], [o, o + 2 * thin], SIDE.all);
+    for (const u of [-half, half - 2 * thin]) faces.slab([u, u + 2 * thin], [foot + 0.03, top], [2 * thin - out, out - 2 * thin], SIDE.all);
   },
   /** A crown of `heads` floodlights on a tapering mast, `up` metres high. `reach` to the centre of each fitting, `wide` across it. */
   lightMast(faces, { up = 18, heads = 6, reach = 0.86, wide = 0.48, coat = IRON, lean = -0.62 }) {

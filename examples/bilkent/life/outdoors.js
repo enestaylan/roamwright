@@ -27,7 +27,9 @@ import { guestsInCourt } from '../center/people.js';
 import { ON_A_BENCH, BY_LIBRARY } from '../data/furniture.js';
 import { guestsOutside } from '../coffee-house/people.js';
 import { HOUSES } from '../data/houses.js';
-import { ROADS, STEPS, WATERS } from '../data/map.js';
+import { GARDEN_STAIR, RESEARCH_PATHS, ROADS, STEPS, WATERS } from '../data/map.js';
+import { RESEARCH } from '../data/research.js';
+import { GREEN_LAWN, GREEN_LINES, PLACE_LAWNS, greenStays, terracePeople } from '../green/life.js';
 import { EXTRA_POSTS, extraStays } from '../extras/index.js';
 import { crossings } from '../ground.js';
 import { LEVELS } from '../levels.js';
@@ -39,9 +41,12 @@ import { BOWL, BOWL_WALL } from '../square.js';
 import { STOPS } from '../stops.js';
 import { BENCHES, ROUNDED } from '../things.js';
 import { STAFF_HOUSES, staffDoors, staffWays, yardBenches, yardStays } from '../staff-quarter.js';
+import { TEACHERS } from 'roamwright/geometry/people/looks-staff.js';
+import { areBirdsBy } from './birds.js';
 import { entrances, gatheringDoors } from './entrances.js';
 import { OUT, STAY } from './hours.js';
 import { OUTDOOR_POSTS } from './staff.js';
+import { researchVisitors } from './research.js';
 import { waitForBus } from './shuttle.js';
 import { WALKS } from '../walks.js';
 
@@ -77,6 +82,7 @@ const OVER_PAVING = [
   { width: 3, line: '46.3,16.4 58.5,16.5 82.3,16.7 104,18' }, // the car park by L
   { width: 3, line: '-4.5,68.7 0.1,69 28,71.7 38.3,79.5 52.8,98.5 90.7,102.1' }, // the lane by G
   { width: 4, line: '0.3,-62 -12,-70 -24.4,-70' },
+  ...GREEN_LINES,
   // over the lawn of the Mayfest, from the road to its far side
   { width: 4, line: '201,145.4 212,134 230,122 252,112 276,102 298,96' },
   { width: 3, line: '252,112 256,126 258,139.6' },
@@ -95,17 +101,17 @@ const PARTS = [
     lawns: [
       { count: 6, area: '-61,23 -56.5,19 -57,44 -61.5,44 -62,30' },
       { count: 10, area: '-1,29 24,29 24,34 14,38 12,62 -1,62' },
-      { count: 11, area: '44,-92 70,-84 97,-85 97,-77 62,-77 43,-81' },
+      GREEN_LAWN,
       { count: 7, area: '40,-58 97,-57 97,-46 41,-44' },
       { count: 9, area: '4,128 19,130 19,196 4,196' },
     ],
     rings: '-12.4,23.8 -17,24 -8.4,19 -36.4,16.2 -47.6,24.2 -47,59.4 -21.6,60.4 -31,-49 2.6,-57 6.6,-64.6 -30.8,99.6 -46,104 12.6,116.4 -6.4,120 -52,28.6 -11.6,41',
+    wears: TEACHERS, // one of them among students, on the grass, on the steps or on the way
   },
   {
     ...{ name: 'library green', within: [-2, -234, 118, -100], count: 48 }, // few ways and two doors: between the library, the rectorate and the refectory
     lawns: [
-      { count: 22, area: '101,-133 102,-150 71,-166 67,-160 92,-118' },
-      { count: 9, area: '103,-155 105,-184 90,-198 85,-194 73,-169' },
+      ...PLACE_LAWNS,
       { count: 6, area: '30,-172 60,-185 78,-190 66,-170 45,-172' },
     ],
     rings: '92.6,-116.6 79,-139 69,-164 84,-188 103,-140 101,-187 90,-159 60,-178',
@@ -152,7 +158,9 @@ const areaOf = line => readMapLine(line),
   roads = ROADS.map(({ line, width }) => ({ line: readMapLine(line), half: width / 2 })),
   ways = joinWays([
     ...ledToStreets(
-      [...WALKS, ...STEPS, ...OVER_PAVING].map(({ line, width }) => ({ line: readMapLine(line), width })),
+      [...WALKS, ...STEPS, ...OVER_PAVING]
+        .filter(path => path !== GARDEN_STAIR && !RESEARCH_PATHS.includes(path))
+        .map(({ line, width }) => ({ line: readMapLine(line), width })),
       streetsOnFoot,
       5.2, // a verge lies between some of them and the paths from the doors
     ),
@@ -296,6 +304,7 @@ function lawnStays(lawns, standing, groundAt) {
       near = standing.filter(({ x, z }) => isAbout([x0, x1, z0, z1], x, z)),
       by = lanes.filter(({ line }) => line.some(([x, z], n) => n && x > x0 - 60 && x < x1 + 60 && z > z0 - 60 && z < z1 + 60));
     const isFree = (x, z) => {
+      if (areBirdsBy(x, z, 1.2)) return false;
       if (near.some(one => Math.hypot(one.x - x, one.z - z) < one.r + 1.4)) return false;
       if (barred.some(area_ => isInside(area_, x, z) || (x > area_.box[0] - 2 && x < area_.box[1] + 2 && z > area_.box[2] - 2 && z < area_.box[3] + 2 && toLine([...area_.points, area_.points[0]], x, z) < 1.8))) return false;
       if (by.some(({ line, half }) => toLine(line, x, z) < half + 1.7)) return false;
@@ -351,6 +360,20 @@ const besideRoads = groundAt =>
     .filter(({ doors }) => doors.length > 1);
 
 /**
+ * A piece of the campus as whoever goes about on it by a mover of their own takes it (`createGuidedGroup`): `ways`, `heightAt`, `blocks`, those who sit on the steps or stand about there among them, and `isFree`.
+ *
+ * @param {number[]} within `[x0, z0, x1, z1]`.
+ * @param {(x: number, z: number) => number} landAt @param {object[]} flights @param {{ x: number, z: number, r: number }[]} standing As for `campusOutdoors`.
+ * @returns {{ ways: object[], heightAt: Function, blocks: { x: number, z: number, r: number }[], isFree: (x: number, z: number) => boolean }} Metres.
+ */
+export function openGround(within, landAt, flights, standing) {
+  const heightAt = heightOnFloors(landAt, aroundHouses),
+    sat = [...flightStays(within, flights), ...PARTS.flatMap(({ rings, crowded = '' }) => ringStays(`${rings} ${crowded}`.trim()))],
+    blocks = [...ROUNDED, ...barriers(flights, heightAt), ...standing, ...sat.flatMap(({ spots: taken }) => taken.map(({ x, z }) => ({ x, z, r: 0.45 })))];
+  return { ways: waysWithin(within), heightAt, blocks: blocks.filter(({ x, z }) => isIn(within, x, z)), isFree: (x, z) => !barred.some(area => isInside(area, x, z)) };
+} // prettier-ignore
+
+/**
  * The people out of doors of each part of the campus.
  *
  * @param {(x: number, z: number) => number} landAt The ground's height, metres: on stairs, the step's.
@@ -380,7 +403,7 @@ export function campusOutdoors(landAt, shuttle, flights, standing) {
       isSquare = name === 'square',
       doors = [
         ...ofHouses,
-        ...entrances.filter(({ x, z, area }) => (area ? area === name : isIn(within, x, z))),
+        ...entrances.filter(({ x, z, area, house }) => !RESEARCH[house.file] && (area ? area === name : isIn(within, x, z))),
         ...openEnds(own, ofHouses),
       ];
     return {
@@ -394,6 +417,7 @@ export function campusOutdoors(landAt, shuttle, flights, standing) {
           ...staysOn([...BENCHES, ...yardBenches], within, groundAt, name),
           ...flightStays(within, flights),
           ...ringStays(rings),
+          ...greenStays((x, z) => isIn(within, x, z) && isSquare === z >= -100, groundAt),
           ...pictureStays(within),
           ...lawnStays(lawns, standing, groundAt),
           ...(isSquare
@@ -415,6 +439,7 @@ export function campusOutdoors(landAt, shuttle, flights, standing) {
     };
   });
 
+  parts.push(...researchVisitors(groundAt));
   const atCoffee = guestsOutside(landAt),
     isByCoffee = ({ x, z }) => atCoffee.doors.some(door => Math.hypot(door.x - x, door.z - z) < 45),
     guests = { ...atCoffee, blocks: [...atCoffee.blocks, ...bars.filter(isByCoffee)] },
@@ -453,5 +478,5 @@ export function campusOutdoors(landAt, shuttle, flights, standing) {
   const roadBlocks = [...bars, ...guests.blocks, ...shoppers.blocks, ...standing],
     walking = besideRoads(groundAt).map(part => ({ ...part, blocks: roadBlocks, isFree: (x, z) => inside(x, z) < 0 }));
   const { ways, blocks, heightAt } = parts[PARTS.findIndex(({ name }) => name === QUARTER.name)];
-  return [...parts, ...walking, ...atDoors, guests, shoppers, oldCouple({ ways, blocks, heightAt })];
+  return [...parts, ...walking, ...atDoors, guests, shoppers, terracePeople(), oldCouple({ ways, blocks, heightAt })];
 }

@@ -17,7 +17,7 @@
  */
 import * as THREE from 'three';
 import { TREE_SWAY_GLSL, WIND_SWAY_GLSL } from '../../motion/weather/wind.js';
-import { leafCardCutout, leafShadowWind } from '../materials/leaf-card-texture.js';
+import { foliageMaterial, leafShadowWind } from '../materials/leaf-card-texture.js';
 import { barkTexture } from '../materials/plant-textures.js';
 
 /**
@@ -90,7 +90,7 @@ const amongLeaves = ({ among }) => /* glsl */ `
 export function createTreeMaterial({ wind = null, light = {}, roughness = 0.72 } = {}) {
   const look = { ...TREE_LIGHT, ...light },
     uTime = { value: 0 },
-    material = leafCardCutout(new THREE.MeshStandardMaterial({ vertexColors: true, roughness, side: THREE.DoubleSide })),
+    material = foliageMaterial({ roughness }),
     cut = material.onBeforeCompile,
     key = `trees:${JSON.stringify(look)}`;
   material.name = 'trees';

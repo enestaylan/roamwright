@@ -259,7 +259,9 @@ await createWorld({
 });
 ```
 
-`bentOutline` makes the bends of an outline round that a map tells by a point every few metres, and leaves its corners sharp. What else lies in the ground is laid as more areas: `carPark` paints a lot's bays and says where in them a car stands, `kerbIron` sets gullies along a road, `ironCover` and `slotDrain` go into paving.
+`bentOutline` makes the bends of an outline round that a map tells by a point every few metres, and leaves its corners sharp. What else lies in the ground is laid as more areas: `carPark` paints a lot's bays and says where in them a car stands. Use `carPark({ points, slant: Math.PI / 8 })` to angle them 22.5° towards the end of the aisle. The cars keep their full width between the lines. A narrow strip beside a road parks cars end to end. Give each `carPark` its own `lot` and `carsInBays(bays, { heightAt, taken: [0.25, 0.5] })` fills every one of them a quarter to a half.
+
+`kerbIron` sets gullies along a road, `ironCover` and `slotDrain` go into paving.
 
 **The streets of a town** need no areas of your own: `pavedWays` lays each along its line with what belongs to its make, `street`, `lane`, `alley`, `road`, `path` or `steps`: setts or slabs that follow every bend, gutters, kerbs, pavements, a stair that climbs as the hill does. `pavedSquare` rings a square's middle with bands of another stone. `round` lays the country beyond in broad squares, and `sea` draws the water at `seaLevel`. Has that country roads of its own over kilometres, give `round` a `later`: what lies farther off than so many metres shows them plainly, without kerbs, and is laid finely as the visitor comes near, or before a search sets them down there.
 
@@ -352,7 +354,7 @@ await createWorld({
 
 **Beasts among them** are rows too: `bringHerds({ herds, strays, seed })` (`rendering/world/world-herds.js`) is the `bring` of the world's `people`, with herds that graze about a place and dogs and cats that go about among the people. Whoever is added to the crowds after they are raised is not drawn. Give the crowds `herdSkins: createHerdSkins({ run })` with the loader of `rendering/animals/creature-herd-cast.js` in your world's worker, and its workers cast the beasts while the page draws on.
 
-**The people of a place with a day of its own**, a campus, a station, a market, are `createPlacePeople` (`motion/towns/place-people.js`): they come out of one door and go in at another, sit down on benches, steps, a low wall or the grass, read, write, eat and talk there in twos and threes, stand in a line at a kiosk, and get up and go on. How many are about, and how many of them stay, goes by the hour. Rain sends whoever sits in the open indoors. `ringOf`, `onBench`, `rowAlong` and `strewn` (`motion/towns/place-spots.js`) lay out where they stay. For a café, pass the same groups from `tableWithChairs` that furnished the terrace to [`terraceGuests`](../motion/towns/terrace-guests.js). It fits the guests to those chairs and nearby benches, and gives `createPlacePeople` the paths, doors and obstacles in map coordinates. A world takes them as `movers`:
+**The people of a place with a day of its own**, a campus, a station, a market, are `createPlacePeople` (`motion/towns/place-people.js`): they come out of one door and go in at another, sit down on benches, steps, a low wall or the grass, read, write, eat and talk there in twos and threes, stand in a line at a kiosk, and get up and go on. How many are about, and how many of them stay, goes by the hour. Rain sends whoever sits in the open indoors. `ringOf`, `onBench`, `rowAlong`, `inRows` and `strewn` (`motion/towns/place-spots.js`) lay out where they stay; a stay with a `rite` (`motion/people/rites.js`) has all of them bow, kneel or rise together at the hours it tells, on a floor or a lawn. For a café, pass the same groups from `tableWithChairs` that furnished the terrace to [`terraceGuests`](../motion/towns/terrace-guests.js). It fits the guests to those chairs and nearby benches, and gives `createPlacePeople` the paths, doors and obstacles in map coordinates. A world takes them as `movers`:
 
 ```js
 import { STUDENT_LOOKS } from 'roamwright/geometry/people/looks-students.js';
@@ -529,7 +531,21 @@ await createWorld({
 
 A house can also be put together from walls and roofs that are there, with a `recipe` in place of `form`: [Make a house of your own](make-a-house.md).
 
-A house looks at the nearest road unless `rot` turns it. Trees keep off the roads, the houses and what a visitor sees first; a `clearAt: (x, z) => ...` of your own in `trees` adds to that.
+A house looks at the nearest road unless `rot` turns it. Trees keep off the roads, the houses and what a visitor sees first; a `clearAt: (x, z) => ...` of your own in `trees` adds to that. Trees that have their place, in a court or before a door, are `at: [{ x, z, size, kind }]`, beside the `count` that grows by itself, or alone with `count: 0`. For a high crown over a walk, use the street kit’s pruned plane, for example `trees: { kinds: ['plane'], count: 0, at: [{ kind: 'plane', x: 6, z: 8, size: 0.7 }] }`. The same tree grows from `growKind('plane')` in `geometry/plants/plant-trees.js`. Every name in `TREE_KINDS` works here, including `ash` for an open crown and `maple` for a close one. With a worker, it grows the tree and makes its distant picture together.
+
+For groups of trees on a plan, `treesInPlan(rows, put)` takes each kind and its `places` in plan metres. Pass the same `put([x, y, z])` as for the house to move and turn them together. Omit it for world coordinates.
+
+For a lighter variety in a court, set the form and colours in `growth` by registered kind. Both the wood and leaves use sRGB. The whole stand shares one `canopy`. It takes the `roughness` and `light` of `createTreeMaterial` from `rendering/plants/tree-material.js`, with the world's wind. For example, lower `through` to let less light through the leaves.
+
+```js
+import { treesInPlan } from 'roamwright/rendering/world/world-trees.js';
+
+const trees = {
+  ...treesInPlan([{ kind: 'ash', places: [[6, 8]] }]),
+  growth: { ash: { form: 1, greens: [0x879745, 0x778d39], wood: 0xa39a85 } },
+  canopy: { light: { through: 0.2 } },
+};
+```
 
 **Machines** work by themselves: `machines: [{ kind: 'jibCrane', x: 6, z: -12 }, { kind: 'gate', x: 0, z: 40 }]` stands a crane that lifts its load and swings it round, and a gate that opens at six and shuts at eight. One walks through it only while it is open. [Make a machine](make-a-machine.md#what-turns-lifts-and-opens) has the kinds there are, how to change one, and how to make your own.
 
@@ -635,7 +651,7 @@ await createWorld({
 
 `bird: 'raven'` is enough to change the kind alone, and `bird: false` flies as an eye without a body. The camera is the visitor's own eyes, in flight as on foot; the bird's head only lies in the view, still, whichever way one looks, and `WORN_BIRD` (`rendering/animals/visitor-bird.js`) names where. A film, a named view, a room and a walk show no bird. `createWorld` joins it to the world by `birdIn` and `flyerIn` (`rendering/world/world-flyer.js`): its call goes to the world's sound, and its people look up at it. A flock of small birds scatters before it when it is told where it is: `createBirdFlock({ …, feared: () => flyerIn(world) })`. A page with a player of its own takes the same bird by `createVisitorBird`.
 
-**Buildings one walks and flies into.** `standWorldPremises` ([walk-in buildings](walk-in-buildings.md)) lights the doors one can go in by: a warm glow on each (of a glazed front on its doorways alone), and a pillar of light at the main door of each house, so that they are told from the houses that stay shut (`doorLights: false` for none, or a look of its own over `DOOR_LIGHTS`). With `doorLights: { close: 0.08, near: [6, 30] }` the glow on the case and ground rises from eight percent to full strength between 6 and 30 metres. The light over the leaf fades with the square of that share to leave the glass and handles visible. On foot one goes in at the door; in flight too: who flies at a door is drawn to its middle, and within the bird is smaller, slower and close to the walls (`motion/visitor/close-quarters.js`). Esc leaves the house.
+**Buildings one walks and flies into.** `standWorldPremises` ([walk-in buildings](walk-in-buildings.md)) lights the doors one can go in by: a warm glow on each (of a glazed front on its doorways alone), and a pillar of light at the main door of each house, so that they are told from the houses that stay shut (`doorLights: false` for none, or a look of its own over `DOOR_LIGHTS`). With `doorLights: { close: 0.08, near: [6, 30] }` the glow on the case and ground rises from eight percent to full strength between 6 and 30 metres. The light over the leaf fades with the square of that share to leave the glass and handles visible. For a carved door try `doorLights: { near: [4, 18], fill: 0 }`. Up to four metres only the frame and paving glow. The light spreads over the leaf by eighteen metres. On foot one goes in at the door; in flight too: who flies at a door is drawn to its middle, and within the bird is smaller, slower and close to the walls (`motion/visitor/close-quarters.js`). Esc leaves the house.
 
 ## 4. Change the page
 

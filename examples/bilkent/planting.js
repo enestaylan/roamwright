@@ -16,6 +16,7 @@ import { createTreeMaterial } from 'roamwright/rendering/plants/tree-material.js
 import { cityMesh } from 'roamwright/rendering/towns/city-mesh.js';
 import { overFrames } from 'roamwright/runtime/frames/in-steps.js';
 import { KINDS } from './data/planting.js';
+import { greenRows } from './green/planting.js';
 import { FORMS, treeRows } from './planting-places.js';
 
 // What lies under the trees; returns how it is told the time it sways by.
@@ -30,11 +31,12 @@ function plantLow({ worldGroup: group, land, seed, sky }, { low, climbing }) {
     });
   // Prepare each kind once while the trees grow on the workers. Keep the single batch for all beds of a reach.
   function* grow() {
-    for (const { names } of [...low, ...climbing]) {
+    const bedsBelow = [...low, ...greenRows(land.groundAt)];
+    for (const { names } of [...bedsBelow, ...climbing]) {
       beds.modelsOf(names);
       yield;
     }
-    beds.standRows(group, low, { seenTo: 230 });
+    beds.standRows(group, bedsBelow, { seenTo: 230 });
     yield;
     beds.standRows(group, climbing, { seenTo: 420, foot: 0 }); // a green wall is seen from as far as its house
   }

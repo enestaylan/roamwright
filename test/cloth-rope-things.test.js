@@ -29,6 +29,24 @@ function made(write, tagged = true) {
 const near = (value, wanted, off, what) => assert.ok(Math.abs(value - wanted) <= off, `${what}: ${value}, not ${wanted}`),
   placeOf = ({ at }) => new Vector3().setFromMatrixPosition(at);
 
+test('a lune meets at both tips and a star can point along the cloth', () => {
+  const [{ outline: moon }, { outline: star }] = sewnOn(
+    [
+      { shape: 'lune', wide: 1, inner: 0.75, offset: 0.25, at: [0, 0] },
+      { shape: 'star', wide: 1, points: 6, first: Math.PI, inner: 0.5, at: [0, 0] },
+    ],
+    1,
+    1,
+  );
+  const tips = moon.filter(([x, y]) => Math.abs(Math.hypot(x, y) - 0.5) < 1e-9 && Math.abs(Math.hypot(x - 0.25, y) - 0.375) < 1e-9);
+  assert.equal(tips.length, 2);
+  near(tips[0][1], -tips[1][1], 1e-9, 'tip heights');
+  assert.equal(star.length, 12);
+  near(star[0][0], -0.5, 1e-9, 'first tip');
+  near(Math.hypot(...star[1]), 0.25, 1e-9, 'first valley');
+  assert.throws(() => sewnOn([{ shape: 'lune', wide: 1, offset: 1 }], 1, 1), /must cross/);
+});
+
 test('a cloth hangs as wide and as long as it is told, from what it hangs on where it is told nothing', () => {
   const { low, high, joints } = made(into => hanging(into, { wide: 2, long: 3 }));
   near(high[0] - low[0], 2, 0.02, 'wide');

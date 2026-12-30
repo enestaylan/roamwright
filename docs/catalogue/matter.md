@@ -422,6 +422,10 @@ Level 1 of 6; goes into: [Parts](part.md). [All needs](README.md).
 
 `createSculptor` of `geometry/shapes/sculpt.js`: [its smallest example](geometry-shapes.md#a-shape-that-no-box-or-tube-gives-a-gourd-a-statues-cloak-a-hide).
 
+## A sheet of cloth with a star, a crescent or a figure of my own sewn on it
+
+`sewnOn` of `geometry/props/cloth-sheet.js`: [its smallest example](geometry-props-a-f.md#a-sheet-of-cloth-with-a-star-a-crescent-or-a-figure-of-my-own-sewn-on-it).
+
 ## A sheet of cloth, net or pierced metal whose corners came from a worker, as a mesh
 
 `sheetMesh` of `rendering/materials/sheet-mesh.js`: [its smallest example](rendering-materials.md#a-sheet-of-cloth-net-or-pierced-metal-whose-corners-came-from-a-worker-as-a-mesh).
@@ -638,6 +642,10 @@ Level 1 of 6; goes into: [Parts](part.md). [All needs](README.md).
 
 `unpaced` of `runtime/frames/unpaced-budget.js`: [its smallest example](runtime-frames.md#building-work-done-all-at-once-for-a-test-or-a-tool-that-shows-no-frames).
 
+## Car parks laid nearly level on a slope, at one height with their lanes and with the road beside them
+
+`levelLots` of `geometry/ground/level-lots.js`: [its smallest example](geometry-ground.md#car-parks-laid-nearly-level-on-a-slope-at-one-height-with-their-lanes-and-with-the-road-beside-them).
+
 ## Cattle, sheep or goats of one herd with a coat each, pied, dun or white-faced
 
 `wearCoat` of `geometry/animals/coat-breeds.js`: [its smallest example](geometry-animals.md#cattle-sheep-or-goats-of-one-herd-with-a-coat-each-pied-dun-or-white-faced).
@@ -712,7 +720,7 @@ Level 1 of 6; goes into: [Parts](part.md). [All needs](README.md).
 
 ## Ground made level under a square and graded under paths, running out into the land
 
-`workedHeights` of `geometry/ground/ground-heights.js`: [its smallest example](geometry-ground.md#ground-made-level-under-a-square-and-graded-under-paths-running-out-into-the-land).
+`gradeBeside` of `geometry/ground/ground-heights.js`: [its smallest example](geometry-ground.md#ground-made-level-under-a-square-and-graded-under-paths-running-out-into-the-land).
 
 ## Ground that is damp in one place, stony in another and worn where people walk
 

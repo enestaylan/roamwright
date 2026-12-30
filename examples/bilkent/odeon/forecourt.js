@@ -6,10 +6,10 @@ import { bowlFountain } from 'roamwright/geometry/towns/bowl-fountain.js';
 import { PANELS } from '../square.js';
 import { AT, COURT, STONE, LEVELS } from './figures.js';
 import { rect } from './mason.js';
+import { BIN_SCALE } from '../bins.js';
 
 const SETTS = { ...PANELS, colour: 0x969592, wear: 0.5 },
   SLABS = { ...STONE, surface: 'flags', colour: 0xc9bfac, wear: 0.55, seed: 3 },
-  POLE = { surface: 'metal', colour: 0x8b9094, wear: 0.35, seed: 6 },
   STEPS = 8,
   TREAD = 0.37,
   LONG = 8; // metres of one face, or its light and its haze would be told at its far corners alone
@@ -21,27 +21,14 @@ function field({ floor }, [x0, z0, x1, z1], y, stuff) {
     for (let k = 0; k < down; k++) floor(rect(at(x0, x1, i, across), at(z0, z1, k, down), at(x0, x1, i + 1, across), at(z0, z1, k + 1, down)), y, stuff); // prettier-ignore
 }
 
-// Where a bin stands, `[x, z]`: a box of dark green sheet, open at the top, between two posts.
+// Where a bin stands, `[x, z]`.
 const BINS = [[23.4, 9.2], [33.5, -61.5], [43.4, 28.4], [43.4, -36.2]]; // prettier-ignore
-function buildBin({ box, solids }, x, z) {
-  const y = LEVELS.plaza,
-    stuff = { surface: 'metal', colour: 0x24473a, wear: 0.45, seed: 9 },
-    piece = (x0, x1, z0, z1, y0, y1, isFree = true) => box(x + x0, x + x1, z + z0, z + z1, y + y0, y + y1, { stuff, isFree, worn: 0 });
-  for (const side of [-1, 1]) piece(-0.02, 0.02, side * 0.33 - 0.02, side * 0.33 + 0.02, 0, 0.98);
-  piece(-0.17, 0.17, -0.3, 0.3, 0.34, 0.37);
-  for (const side of [-1, 1]) {
-    piece(side * 0.17 - 0.008, side * 0.17 + 0.008, -0.3, 0.3, 0.37, 0.9);
-    piece(-0.162, 0.162, side * 0.29 - 0.008, side * 0.29 + 0.008, 0.37, 0.9);
-  }
-  solids.push({ points: rect(x - 0.18, z - 0.31, x + 0.18, z + 0.31), y0: y, y1: y + 0.92 });
-}
-
 /**
  * @param {ReturnType<import('./mason.js').createMason>} mason What it is built into.
  * @returns {object[]} The fountain's sheets of water in the campus's own metres, as `createBasinWater` takes them.
  */
 export function buildForecourt(mason) {
-  const { box, faces, solids } = mason,
+  const { box, faces, solids, stand } = mason,
     { setts, slabs, fountain, planters, poles, east, north, south } = COURT;
   for (const part of setts) field(mason, part, LEVELS.plaza, SETTS);
   for (const part of slabs) field(mason, part, LEVELS.plaza + 0.004, SLABS);
@@ -83,10 +70,19 @@ export function buildForecourt(mason) {
   for (const z of [north, south]) box(9, east, z - 0.2, z + 0.2, LEVELS.court - 1.4, LEVELS.court + 0.004, { stuff: { ...STONE, wear: 0.6 } }); // prettier-ignore
   for (let i = 0; i < poles.count; i++) {
     const [x, z] = poles.from.map((value, k) => value + ((poles.to[k] - value) * i) / (poles.count - 1));
-    mason.use(POLE);
-    faces.turned([x, LEVELS.court, z], [[0.1, 0], [0.1, 0.12], [0.06, 0.13], [0.035, poles.high], [0.06, poles.high + 0.03], [0, poles.high + 0.1]], { sides: 8 }); // prettier-ignore
+    stand({ kind: 'flagpole', x, y: LEVELS.court, z, up: poles.high, colour: 0x8b9094 });
   }
-  for (const [x, z] of BINS) buildBin(mason, x, z);
+  for (const [x, z] of BINS)
+    stand({
+      kind: 'boxBin',
+      scale: BIN_SCALE,
+      x,
+      y: LEVELS.plaza,
+      z,
+      yaw: Math.PI / 2,
+      room: [0.7 * BIN_SCALE, 0.36 * BIN_SCALE],
+      high: 0.98 * BIN_SCALE,
+    });
   const made = bowlFountain(faces, {
     at: [fountain.x, LEVELS.court, fountain.z],
     radius: fountain.radius,

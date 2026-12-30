@@ -3,6 +3,7 @@ import { test } from 'node:test';
 import { tableWithChairs } from '../geometry/rooms/cafe-tables.js';
 import { terraceGuests } from '../motion/towns/terrace-guests.js';
 import { createFootRoutes, footNet, joinWays, ledToStreets } from '../motion/towns/foot-net.js';
+import { layPlaces } from '../motion/towns/place-layout.js';
 import { lessonHours, shareAt } from '../motion/towns/place-hours.js';
 import { mulberry32 } from '../math/numbers/random.js';
 import { PLACE_PEOPLE, createPlacePeople } from '../motion/towns/place-people.js';
@@ -36,6 +37,48 @@ test('the shortest way is found through a net, there and back', () => {
   assert.ok(Math.abs(long(route(from, to)) - 66) < 1e-6);
   assert.ok(Math.abs(long(route(to, from)) - 66) < 1e-6);
   assert.deepEqual(route(from, { ...from, share: 0.5 }).length, 1);
+});
+
+test('a tour can use the paths between stops without entrances, but an arriving crowd needs doors', () => {
+  const stops = [4, 16].map(x => ringOf({ x, z: 2, count: 3, rest: 'talk' })),
+    layout = {
+      ways: [
+        {
+          line: [
+            [0, 0],
+            [20, 0],
+          ],
+          width: 4,
+        },
+      ],
+      heightAt: () => 0,
+      doors: null,
+      stays: stops,
+    },
+    tour = layPlaces(layout);
+  assert.equal(tour.stayPlaces.length, 2);
+  assert.deepEqual(tour.doorways, []);
+  assert.throws(() => layPlaces({ ...layout, doors: [] }), /two or more/);
+  assert.throws(() => layPlaces({ ...layout, roundTrips: true }), /one door/);
+});
+
+test('after drops split a path, walkers use the longest stretch with enough permanent doors', () => {
+  const path = {
+      ways: [
+        {
+          line: [
+            [0, 0],
+            [120, 0],
+          ],
+        },
+      ],
+      heightAt: x => (x < 60 ? 0 : x < 100 ? 2 : 4),
+    },
+    door = x => ({ x, z: 0 }),
+    stops = (doors, visits = {}) => layPlaces({ ...path, doors, ...visits }).doorways.map(({ told }) => told.x);
+  assert.deepEqual(stops([door(0), { ...door(20), isOpen: () => true }, door(65), door(95), door(105), door(119)]), [65, 95]);
+  assert.deepEqual(stops([door(105)], { roundTrips: true, stays: [ringOf({ x: 112, z: 2, count: 2, rest: 'talk' })] }), [105]);
+  assert.throws(() => square({ ...path, doors: [door(0), door(65), door(105)], stays: [], queues: [] }), /no way leads/);
 });
 
 test('a path that ends at the kerb leads on to the middle of its street, a door beside it stays where it is', () => {
@@ -73,6 +116,20 @@ test('as the hour empties a place those too many get up and go in, one after ano
   assert.ok(staying > 20, `${staying} of ${full} stayed`);
   assert.ok(before < 0.45 * full, `${before} of ${full} are left`);
   assert.ok(most < 0.15 * full, `${most} were gone within a second`);
+});
+
+test('a room of a few sits still though the hour asks for a part of a party', () => {
+  const desks = [-16, -12, -8, -4, 0, 4, 8, 12, 16].map(x => ({ ...ringOf({ x, z: 6, count: 1, rest: 'sit' }), minutes: [30, 90] })),
+    alone = { ...PLACE_PEOPLE, settlers: 1, together: [1, 0, 0] };
+  for (const out of [0.65, 0.7]) {
+    const room = square({ stays: desks, queues: [], count: 8, day: { out, stay: 1 }, manners: alone }),
+      { out: there, staying } = room.told();
+    assert.ok(there > out * 8 && staying === there, `${staying} of ${there} sit`);
+    for (let i = 0; i < 60 * 20; i++) {
+      room.update(1 / 20, 12);
+      assert.equal(room.told().staying, staying, `${out} out, after ${i / 20} s`);
+    }
+  }
 });
 
 test('as the hour calls them out a place is full in seconds, and as it ends who walks turns in by the nearest door', () => {
@@ -144,21 +201,53 @@ test('who comes to the open end of a way while somebody looks turns round there,
       ...{ count: 40, hour: 12, seed: 3 },
     }), // prettier-ignore
     at = people.figures.map(({ ax, az }) => [ax, az]);
-  let [most, turned] = [0, 0];
+  const trail = []; // where each was in the last second
+  let [most, all, turned] = [0, 0, 0];
   for (let i = 0; i < 3000; i++) {
     const was = people.figures.map(({ out, home }) => out === 1 && home < 0);
     people.update(0.1, 12); // `out` stays 1 at an open end as long as it is in view
-    let stand = 0;
-    people.figures.forEach(({ ax, az, out, home, speed }, n) => {
+    people.figures.forEach(({ ax, az, home }, n) => {
       if (was[n]) assert.ok(Math.hypot(ax - at[n][0], az - at[n][1]) < 0.4, 'nobody leaps in view');
       if (was[n] && home > 0) turned++;
-      if (out === 1 && !(speed > 0.05)) stand++;
       at[n] = [ax, az];
     });
-    if (i > 200) most = Math.max(most, stand);
+    trail.push(at.map(place => [...place]));
+    if (trail.length > 11) trail.shift();
+    if (i < 200) continue;
+    const [before] = trail,
+      stand = people.figures.filter(({ out }, n) => out === 1 && Math.hypot(at[n][0] - before[n][0], at[n][1] - before[n][1]) < 0.1).length;
+    most = Math.max(most, stand);
+    all += stand / 2800;
   }
   assert.ok(turned > 40, `${turned} turned round`);
   assert.ok(most <= 16, `${most} stand at the two ends`);
+  assert.ok(all < 2.5, `${all} stand there as a rule`);
+});
+
+test('whoever is pushed back as far as they step does not move their legs', () => {
+  // (a wall that throws them back)
+  const obstacles = { push: (x, z, _ground, _hip, hit) => x > 0 && Object.assign(hit, { x: -0.02, z }) && true, clear: () => true },
+    people = createPlacePeople({
+      ways: [{ line: [[-20, 0], [20, 0]], width: 2 }],
+      doors: [{ x: -20, z: 0 }, { x: 20, z: 0 }],
+      heightAt: () => 0,
+      ...{ count: 6, hour: 12, seed: 3, obstacles },
+    }); // prettier-ignore
+  let seen = 0;
+  for (let second = 0; second < 120; second++) {
+    const from = people.figures.map(({ ax, az }) => [ax, az]),
+      legs = people.figures.map(() => true);
+    for (let i = 0; i < 30; i++) {
+      people.update(1 / 30, 12);
+      people.figures.forEach(({ out, speed }, n) => (legs[n] &&= out === 1 && speed > 0.2));
+    }
+    people.figures.forEach(({ ax, az }, n) => {
+      if (!legs[n]) return;
+      seen++;
+      assert.ok(Math.hypot(ax - from[n][0], az - from[n][1]) > 0.06, `one walks on the spot at ${ax.toFixed(1)}, ${az.toFixed(1)}`);
+    });
+  }
+  assert.ok(seen > 20, `${seen} seconds of walking looked at`);
 });
 
 test('a clock turned from the busiest hour to a quiet one leaves some of them where they sit', () => {
@@ -181,6 +270,31 @@ test('two on a bench sit side by side, their hips on it and before its back', ()
       assert.ok(deep > -0.08 && deep < 0.1 && Math.abs(Math.abs(along) - 0.42) < 1e-9);
     }
   }
+});
+
+test('where the hour allows a part of a party nobody gets up for it, and those too many go out for good', () => {
+  const settled = { ...PLACE_PEOPLE, minutes: [60, 90], settlers: 1, together: [1, 0, 0] },
+    beach = own => square({ queues: [], count: 8, manners: settled, ...own }),
+    run = (people, seconds, hour) => {
+      let walked = 0;
+      for (let i = 0; i < seconds * 10; i++) {
+        people.update(1 / 10, hour);
+        walked += people.figures.filter(({ out, speed }) => out === 1 && speed > 0).length;
+      }
+      return walked;
+    };
+  // three and a half of eight are wanted: they stay where they are
+  const few = beach({ day: { out: 0.44, stay: 1 }, seed: 2 }),
+    { staying } = few.told();
+  assert.ok(staying > 2, `${staying} stay`);
+  assert.equal(run(few, 120, 12), 0);
+  assert.equal(few.told().staying, staying);
+  // from six down to two: each who gets up makes for a door, and no more of them than that
+  const hours = [[12, 0.75], [12.01, 0.25], [24, 0.25]], // prettier-ignore
+    many = beach({ day: { out: hours, stay: 1 }, seed: 2 });
+  assert.ok(run(many, 400, 12.02) > 0);
+  const { out, staying: left } = many.told();
+  assert.ok(out === left && out >= 2 && out <= 3, `${left} of ${out} stay`);
 });
 
 test('the rain sends in who sat outside', () => {
@@ -257,6 +371,21 @@ test('a crowd whose people are named has families with a child, and never a chil
     kinOf = Map.groupBy(figures, ({ kin }) => kin);
   assert.deepEqual([...named].sort(), ['aunt', 'boy', 'girl', 'parent', 'uncle']);
   for (const [first] of kinOf.values()) assert.ok(!['boy', 'girl'].includes(first.look));
+});
+
+test('friends can wear outfits together after the parties with dogs have their own looks', () => {
+  const place = {
+      ways: [{ line: [[0, 0], [0, 1.3]], width: 3 }],
+      doors: [{ x: 0, z: 0, yaw: 0 }],
+      stays: [1, 2, 3, 1].map((count, i) => ringOf({ x: i * 3 - 6, z: 6, count, rest: count > 1 ? 'talk' : 'wait' })),
+      ...{ roundTrips: true, heightAt: () => 0, wears: [['coat', 'other coat'], 'cap'] },
+    }, // prettier-ignore
+    looks = people => people.figures.map(({ look }) => look),
+    friends = createPlacePeople({ ...place, stays: place.stays.slice(1) }),
+    together = createPlacePeople({ ...place, dogs: ['dog walker'], isAtOnce: false });
+  assert.deepEqual(looks(friends), ['coat', 'other coat', 'cap', undefined, undefined, undefined]);
+  together.putSome();
+  assert.deepEqual(looks(together), ['dog walker', ...looks(friends)]);
 });
 
 test('terrace seats use the actual chairs and follow their doors, paths and benches onto the map', () => {

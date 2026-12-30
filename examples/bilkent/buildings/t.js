@@ -426,7 +426,8 @@ export default {
 };
 
 // The café's tables on the square, which lies higher than its floor.
-const TABLES = terrace([[-35, -50.6], [-38.6, -52.6], [-38.4, -48.9], [-38.6, -45.4], [-39, -42]], { y: -2.43, color: 0x3d4a44, cloth: [ORANGE] }); // prettier-ignore
+const TERRACE_Y = -2.43;
+const TABLES = terrace([[-35, -50.6], [-38.6, -52.6], [-38.4, -48.9], [-38.6, -45.4], [-39, -42]], { y: TERRACE_Y, color: 0x3d4a44, cloth: [ORANGE] }); // prettier-ignore
 
 /** What stands outside it, in the plan's frame, heights over its ground floor: `things` as a room has them, `flights` as `layFlight` takes them (each foot is the
  *  land's level there), `colonnades` and `bridges` as the questions on the form of a plan have them. */
@@ -526,7 +527,7 @@ export const around = {
     },
   ],
   flights: [
-    { from: [-33.2, -48.4], to: [-31.8, -48.4], y0: -2.2, y1: -3, width: 8, steps: 5, colour: 0x9b978f }, // the square lies higher than the café
+    { from: [-33.2, -48.4], to: [-31.8, -48.4], y0: TERRACE_Y, y1: -3, width: 8, steps: 4, colour: 0x9b978f }, // the square lies higher than the café
     {
       from: [-13.6, -31.4],
       to: [-13.6, -36.2],

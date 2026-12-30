@@ -5,6 +5,8 @@
  */
 import { clothBuilder } from 'roamwright/geometry/cloth/hung-cloth.js';
 import { ribbedRoof } from 'roamwright/geometry/cloth/ribbed-roof.js';
+import { bowedEdge, paneCurtain } from 'roamwright/geometry/towns/pane-curtain.js';
+import { layLampRig } from 'roamwright/geometry/towns/lamp-rig.js';
 import { layTruss } from 'roamwright/geometry/towns/lattice-truss.js';
 import { layTube } from 'roamwright/geometry/builder/city-tube.js';
 import { ARCH, RIBS, STONE, LEVELS, archAt } from './figures.js';
@@ -36,10 +38,10 @@ function ribLine({ foot: [fx, fz], meets }, parts = 20) {
  * @param {ReturnType<import('./mason.js').createMason>} mason What they are built into.
  */
 export function buildSteel(mason) {
-  const { faces, use, box } = mason,
+  const { faces, slender, use, box } = mason,
     { half, middle, deep, wide } = ARCH,
     line = Array.from({ length: 73 }, (_, i) => archAt(middle - half + (2 * half * i) / 72));
-  layTruss(faces, { ...{ line, deep, wide, bay: 3.3, chord: 0.17, lace: 0.075, sides: 8, steel: STEEL }, taper: share => 0.35 + 0.65 * Math.min(1, 9 * Math.min(share, 1 - share)) }); // prettier-ignore
+  layTruss(faces, { ...{ laceInto: slender, line, deep, wide, bay: 3.3, chord: 0.17, lace: 0.075, sides: 8, steel: STEEL }, taper: share => 0.35 + 0.65 * Math.min(1, 9 * Math.min(share, 1 - share)) }); // prettier-ignore
   for (const z of [middle - half, middle + half])
     box(ARCH.foot - 1.7, ARCH.foot + 1.7, z - 1.6, z + 1.6, -9, ARCH.y + 0.1, {
       stuff: { ...STONE, surface: 'concrete', colour: 0xaaa59a },
@@ -48,9 +50,9 @@ export function buildSteel(mason) {
     const points = ribLine(rib),
       [x, y, z] = points[0],
       out = Math.hypot(x, z);
-    layTruss(faces, { ...{ line: points, deep: 1.7, wide: 1.25, bay: 1.9, chord: 0.085, lace: 0.036, steel: STEEL }, taper: share => Math.min(1, 0.45 + share * 5) }); // prettier-ignore
+    layTruss(slender, { ...{ line: points, deep: 1.7, wide: 1.25, bay: 1.9, chord: 0.085, lace: 0.036, steel: STEEL }, taper: share => Math.min(1, 0.45 + share * 5) }); // prettier-ignore
     // four tubes spread from one point of the wall to bear it, stayed outward
-    use(STEEL);
+    use(STEEL, slender);
     const foot = [x * (45.4 / out), WALL_TOP, z * (45.4 / out)],
       [ox, oz] = [x / out, z / out];
     for (const [across, along] of [
@@ -60,36 +62,20 @@ export function buildSteel(mason) {
       [1, 1.6],
     ])
       // prettier-ignore
-      layTube(faces, [foot, [x - oz * across - ox * along, y + 0.35 + along * 0.4, z + ox * across - oz * along]], 0.07, { sides: 6 });
-    faces.turned(foot, [[0.3, -0.3], [0.3, 0.05], [0.12, 0.2]], { sides: 12 }); // prettier-ignore
-    layTube(faces, [[x, y, z], [x + ox * 4.5, WALL_TOP - 3.2, z + oz * 4.5]], 0.035, { sides: 5 }); // prettier-ignore
+      layTube(slender, [foot, [x - oz * across - ox * along, y + 0.35 + along * 0.4, z + ox * across - oz * along]], 0.07, { sides: 6 });
+    slender.turned(foot, [[0.3, -0.3], [0.3, 0.05], [0.12, 0.2]], { sides: 12 }); // prettier-ignore
+    layTube(slender, [[x, y, z], [x + ox * 4.5, WALL_TOP - 3.2, z + oz * 4.5]], 0.035, { sides: 5 }); // prettier-ignore
   }
   buildRig(mason);
 }
 
-// The square of girders over the first rows: lamps in pairs, black boxes that speak, all on cables from the arch and the ribs.
-function buildRig({ faces, use }) {
-  const { x0, x1, half, y } = RIG,
-    corners = [[x0, -half], [x0, half], [x1, half], [x1, -half]], // prettier-ignore
-    grey = { surface: 'metal', colour: 0x8d9395, wear: 0.4 },
-    black = { surface: 'metal', colour: 0x1d1f21, wear: 0.4 };
-  corners.forEach(([ax, az], i) => {
-    const [bx, bz] = corners[(i + 1) % 4],
-      long = Math.hypot(bx - ax, bz - az),
-      [wx, wz] = [(bx - ax) / long, (bz - az) / long];
-    layTruss(faces, { line: [[ax, y, az], [bx, y, bz]], wide: 0.75, deep: 0.8, bay: 0.95, chord: 0.045, lace: 0.02, steel: grey }); // prettier-ignore
-    use(black);
-    for (let u = 2; u < long - 1; u += 2.6)
-      for (const off of [-0.2, 0.2]) {
-        const [px, pz] = [ax + wx * (u + off), az + wz * (u + off)],
-          [ix, iz] = [-(px + 7) * 0.05 + 0.25, -pz * 0.012];
-        layTube(faces, [[px, y - 0.9, pz], [px + ix, y - 1.3, pz + iz]], 0.12, { sides: 9 }); // prettier-ignore
-        layTube(faces, [[px, y - 0.75, pz], [px, y - 0.95, pz]], 0.025, { sides: 4 }); // prettier-ignore
-      }
-    if (i % 2 === 0) for (const u of [long * 0.3, long * 0.7]) faces.bar([ax + wx * u - 0.8, y - 1.3, az + wz * u], [ax + wx * u + 0.8, y - 1.3, az + wz * u], 0.42); // prettier-ignore
-    // and what it hangs from
-    use({ ...black, colour: 0x3a3d40 });
-    layTube(faces, [[ax, y, az], [ax + (ax < -10 ? -4 : 3), ax < -10 ? 25 : archAt(az)[1] - 3.6, az]], 0.03, { sides: 4 }); // prettier-ignore
+// The square of girders over the first rows, on cables from the arch and the ribs.
+function buildRig({ slender }) {
+  const { x0, x1, half, y } = RIG;
+  layLampRig(slender, {
+    ...{ y, looksTo: [-3.5, LEVELS.stage + 0.5, 0], boxes: [0, 2] },
+    corners: [[x0, -half], [x0, half], [x1, half], [x1, -half]], // prettier-ignore
+    hangsFrom: ([x, z]) => [x + (x < -10 ? -4 : 3), x < -10 ? 25 : archAt(z)[1] - 3.6, z],
   });
 }
 
@@ -131,49 +117,21 @@ export function buildCloth() {
   return { skin, sheets };
 }
 
-const PANE_CELL = 1.5, // metres of its mesh
-  NODES = [-FLAP + 1, -27, -9.4, 9.4, 27, FLAP - 1];
+const NODES = [-FLAP + 1, -27, -9.4, 9.4, 27, FLAP - 1]; // held by a node every eighteen metres, the net hangs up in a bow between them
 
-/** @returns {{ position: Float32Array, normal: Float32Array, uv: Float32Array, index: Uint32Array, edge: number[][] }} The net from the arch down to its free edge, `uv` in metres. */
+/** @returns {ReturnType<typeof paneCurtain>} The net from the arch down to its free edge. */
 export function glassNet() {
-  const wide = NODES.at(-1) * 2,
-    columns = Math.ceil(wide / PANE_CELL),
-    down = 8,
-    position = [],
-    uv = [],
-    index = [];
-  // held by a node every eighteen metres, it hangs up in a bow between them
-  const lower = z => {
-      let i = 1;
-      while (i + 1 < NODES.length && z > NODES[i]) i++;
-      const share = (z - NODES[i - 1]) / (NODES[i] - NODES[i - 1]),
-        near = 1 - Math.abs(z) / NODES.at(-1);
-      return [mix(9.6, 17.6, Math.min(1, near * 1.6)), 15.4 + 1.9 * 4 * share * (1 - share), z];
+  const half = NODES.at(-1),
+    forth = z => mix(9.6, 17.6, Math.min(1, (1 - Math.abs(z) / half) * 1.6)),
+    foot = bowedEdge(NODES.map(z => [0, 15.4, z])).map(([, y, z]) => [forth(z), y, z]);
+  return paneCurtain({
+    foot,
+    belly: [0.9, -1.1, 0],
+    top: ([, , z]) => {
+      const [x, y] = archAt(z);
+      return [x + 1.4, y - 1.2, z];
     },
-    edge = [];
-  for (let i = 0; i <= columns; i++) {
-    const z = -wide / 2 + (wide * i) / columns,
-      [ax, ay] = archAt(z),
-      top = [ax + 1.4, ay - 1.2, z],
-      foot = lower(z),
-      long = Math.hypot(foot[0] - top[0], foot[1] - top[1]);
-    edge.push(foot);
-    for (let k = 0; k <= down; k++) {
-      const share = k / down;
-      position.push(
-        mix(top[0], foot[0], share) + Math.sin(Math.PI * share) * 0.9,
-        mix(top[1], foot[1], share) - Math.sin(Math.PI * share) * 1.1,
-        z,
-      );
-      uv.push(z + wide, long * (1 - share));
-    }
-  }
-  for (let i = 0; i < columns; i++)
-    for (let k = 0; k < down; k++) {
-      const a = i * (down + 1) + k;
-      index.push(a, a + 1, a + down + 1, a + 1, a + down + 2, a + down + 1);
-    }
-  return { position: new Float32Array(position), uv: new Float32Array(uv), index: new Uint32Array(index), edge };
+  });
 }
 
 /**
@@ -182,14 +140,14 @@ export function glassNet() {
  * @param {ReturnType<import('./mason.js').createMason>} mason What they are built into.
  */
 export function buildStays(mason) {
-  const { faces, use } = mason;
+  const { slender, use } = mason;
   const { edge } = glassNet();
-  use({ surface: 'metal', colour: 0x4a4e50, wear: 0.4 });
-  layTube(faces, edge, 0.045, { sides: 6 });
+  use({ surface: 'metal', colour: 0x4a4e50, wear: 0.4 }, slender);
+  layTube(slender, edge, 0.045, { sides: 6 });
   for (const z of NODES.slice(1, -1)) {
     const [x, y] = edge.reduce((best, point) => (Math.abs(point[2] - z) < Math.abs(best[2] - z) ? point : best)),
       node = [x, y - 0.35, z];
-    faces.turned([x, y - 0.5, z], [[0.02, 0], [0.16, 0.12], [0.16, 0.3], [0.02, 0.42]], { sides: 10 }); // prettier-ignore
-    for (const to of [[10, LEVELS.stage + 12, z * 1.02], [12.5, 12.5, z + 1.6], [12.5, 12.5, z - 1.6]]) layTube(faces, [node, to], 0.03, { sides: 5 }); // prettier-ignore
+    slender.turned([x, y - 0.5, z], [[0.02, 0], [0.16, 0.12], [0.16, 0.3], [0.02, 0.42]], { sides: 10 }); // prettier-ignore
+    for (const to of [[10, LEVELS.stage + 12, z * 1.02], [12.5, 12.5, z + 1.6], [12.5, 12.5, z - 1.6]]) layTube(slender, [node, to], 0.03, { sides: 5 }); // prettier-ignore
   }
 }

@@ -96,7 +96,12 @@ export const TITLE_CSS = `
   object-fit: cover;
   object-position: var(--tt-picture-at, 50% 50%);
 }
-/* an upright page with a picture of its own: the words stand in its sky, and what it is of stands whole under them */
+/* over a picture the words stand in its sky, and what it is of stands whole under them */
+.tt-page:has(.tt-picture) {
+  --tt-pad: 6vh;
+  justify-content: flex-start;
+}
+/* so too on an upright page with a picture of its own */
 @media (max-aspect-ratio: 3/4) {
   body:not(.turned) .tt-page:has(.tt-picture source) {
     --tt-pad: 9vh;

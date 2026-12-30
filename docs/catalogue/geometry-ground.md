@@ -23,14 +23,14 @@ console.log(offBrink(terrace, { x: 5, z: 5.5, yaw: 0 }, { before: 1.1, half: 0.9
 
 ## A car park: bays painted in rows, and where the cars stand in them
 
-`carPark` of `geometry/ground/car-park.js` ([Parts](part.md)). A car park as its outline has it: rows of bays at right angles to the aisles one drives in by, painted as lines on the ground, and where in them a car stands. The aisles are the map's where it has them; a lot without any gets its own, along its longer side, as many as it holds. Where that leaves a lot all but empty, a bent strip beside a road or one its lane runs askew through, its bays are tried from the other side and then along its border, and it keeps what holds the most. Worker-safe.
+`carPark` of `geometry/ground/car-park.js` ([Parts](part.md)). A car park as its outline has it: rows of straight or slanted bays beside the aisles one drives in by, painted as lines on the ground, and where in them a car stands. The aisles are the map's where it has them; a lot without any gets its own, along its longer side, as many as it holds. Where that leaves a lot all but empty, a bent strip beside a road or one its lane runs askew through, its bays are tried from the other side and then along its border, and it keeps what holds the most. Worker-safe.
 
 ```js
 import { carPark, parkingStrip } from 'roamwright/geometry/ground/car-park.js';
 import { layGround } from 'roamwright/geometry/ground/laid-ground.js';
 
 const lot = [[0, 0], [40, 0], [40, 17], [0, 17]],
-  { bays, marks } = carPark({ points: lot });
+  { bays, marks } = carPark({ points: lot, slant: Math.PI / 8 });
 console.log(bays.length); // a car may stand at the `x`, `z` of each, turned by its `yaw`
 const beside = carPark({ points: [[0, 0], [24, 0], [24, 3], [0, 3]], kerb: [[0, 0], [24, 0]], paint: 0 }); // four cars facing east without painted dividers
 const ground = layGround({ heightAt: () => 0, rect: { x0: -8, z0: -8, x1: 48, z1: 32 }, areas: [{ points: lot, surface: 'asphalt', colour: 0x55565a }, ...marks] });
@@ -86,7 +86,7 @@ country.tiles.forEach((tile, i) => country.buildTile(i)); // `CityFaces`, each w
 `leadToWays` of `geometry/ground/fitted-ways.js` ([Parts](part.md)). Ways fitted to what stands round them: from the foot of a door's steps to the next way there is, past the houses between; and steps, a gate or a bridge as broad as the gap they stand in. A map draws the lines of paths and knows neither. Worker-safe.
 
 ```js
-import { fillGap, leadToWays } from 'roamwright/geometry/ground/fitted-ways.js';
+import { fillGap, leadToWays, splitAtSteps, stairAprons } from 'roamwright/geometry/ground/fitted-ways.js';
 
 const { paths, ways } = leadToWays({
   doors: [{ x: 6, z: 8, nx: 0, nz: 1, width: 2 }], // where, and the way out of it
@@ -94,6 +94,12 @@ const { paths, ways } = leadToWays({
   houses: [[[0, 0], [0, 8], [12, 8], [12, 0]]],
 });
 paths[0].line; // [[6, 8], [6, 11], [6, 20]]; `ways[0].line` has that last point too, so that `gradeWays` joins the two
+
+const walk = splitAtSteps([{ line: [[0, 0, 0], [0, 0, 3], [4, 0, 3], [4, 1, 5]], width: 2 }]);
+walk.paths[0].line; // the whole bend, up to the stairs at [4, 0, 3]
+
+const stairs = [{ from: [0, 1], to: [0, 4], width: 4, y0: 0, y1: 1 }];
+stairAprons(stairs, { feet: [{ x: 1, z: 1 }] }); // all four metres across the foot, even beside an offset door
 
 const beds = [[[-9, 0], [-9, 9], [-4, 9], [-4, 0]], [[5, 0], [5, 9], [9, 9], [9, 0]]];
 fillGap({ line: [[0, 3], [0, 5]], width: 2 }, { outlines: beds }); // { line: [[0.5, 3], [0.5, 5]], width: 9 }
@@ -154,6 +160,25 @@ export const around = { aprons: court.aprons, things: [{ thing: 'column', y: -0.
 ```
 
 **Gives back:** `middles` of the squares and `crossings` of the bands as `[x, z, 0]`, row by row; `size` is the whole's. **Shown by:** [bilkent/buildings/fa.js](../../examples/bilkent/buildings/fa.js), [bilkent/buildings/fc.js](../../examples/bilkent/buildings/fc.js).
+
+## A square with rings or arcs in its paving, an oval place, bands that run round a middle
+
+`eyeOutline` of `geometry/ground/ringed-paving.js` ([Parts](part.md)). A place laid out from one point, as the squares of new campuses are: in its middle an eye between two arcs, with thin courses that run from corner to corner of it, and round that bands of a paler stone, ring after ring, over whatever ways and lawns lie there. All of it as rows of `areas` (`layGround`). Worker-safe.
+
+```js
+import { eyeOutline, eyeCourses, ringBands } from 'roamwright/geometry/ground/ringed-paving.js';
+
+const hull = [[-42, -36], [42, -36], [42, 36], [-42, 36]];
+const eye = { from: [-18, 0], to: [18, 0], left: 8, right: 9 };
+const areas = [
+  { points: hull, surface: 'flags', colour: 0xaaa8a2 }, // the paving all round
+  ...ringBands({ round: eye, every: 3.6, count: 8, width: 0.45, within: hull, colour: 0xdedad0 }),
+  { points: eyeOutline(eye), surface: 'flags', colour: 0xd8c9b2 },
+  ...eyeCourses(eye, { shares: [0.5], width: 0.12, colour: 0x9a8f80 }),
+];
+```
+
+**Gives back:** `[x, z]` points, the last joined to the first. **Shown by:** [bilkent/green/ground.js](../../examples/bilkent/green/ground.js).
 
 ## A square, a court or a walk on a slope, paved from steps to steps in level terraces
 
@@ -260,6 +285,24 @@ console.log(mends.length > 3, mends[0].surface); // true 'asphalt'
 
 **Gives back:** Areas for `layGround`. **Shown by:** [bilkent/roads.js](../../examples/bilkent/roads.js).
 
+## Car parks laid nearly level on a slope, at one height with their lanes and with the road beside them
+
+`levelLots` of `geometry/ground/level-lots.js` ([Matter and motion](matter.md)). The heights of car parks on a slope: each an even ground that falls no more than a car park may, meets the roads that run through it and past it, and leaves the rest of the slope to a bank outside its kerb. Worker-safe.
+
+```js
+import { workedHeights } from 'roamwright/geometry/ground/ground-heights.js';
+import { levelLots } from 'roamwright/geometry/ground/level-lots.js';
+
+const lot = [[0, 4], [40, 4], [40, 24], [0, 24]],
+  hill = (x, z) => z * 0.2,
+  road = { line: [[-20, 0, 0], [60, 0, 0]], width: 8 },
+  [grade] = levelLots({ lots: [lot], heightAt: hill, roads: [road] });
+grade.y(20, 22); // about 0.8, where the hill has 4.4
+workedHeights({ heightAt: hill, grades: [{ ...road, first: true }, grade] });
+```
+
+**Gives back:** A grade for each lot, in their order, for `workedHeights` and `layGround`. Beside the lot its `y` is that of the nearest place on its rim. **Shown by:** [bilkent/levels.js](../../examples/bilkent/levels.js).
+
 ## Fallen leaves, weeds in the joints of a kerb, chewing gum, cigarette ends, scraps and stains on a square, a pavement or a platform
 
 `strewPaving` of `geometry/ground/strewn-paving.js` ([Parts](part.md)). What lies on paving that people use: leaves under the trees and blown together along kerbs and steps, weeds that came up in the joints there, chewing gum trodden flat, cigarette ends, a ticket or a cup, and the stains of years, darker where things drip and stand. Numbers for two meshes; `createStrewnPaving` (rendering/land/strewn-paving.js) draws them.
@@ -295,21 +338,23 @@ cover.at(-5, 0, [])[3]; // 1: none
 
 ## Ground made level under a square and graded under paths, running out into the land
 
-`workedHeights` of `geometry/ground/ground-heights.js` ([Matter and motion](matter.md)). The height of a land that people have worked: the bare land, and over it level places and graded paths, each running out into the land beside it. Worker-safe.
+`gradeBeside` of `geometry/ground/ground-heights.js` ([Matter and motion](matter.md)). The height of a land that people have worked: the bare land, and over it level places and graded paths, each running out into the land beside it. Worker-safe.
 
 ```js
-import { workedHeights } from 'roamwright/geometry/ground/ground-heights.js';
+import { gradeBeside, workedHeights } from 'roamwright/geometry/ground/ground-heights.js';
 
+const bank = gradeBeside({ wall: [[0, 0], [1, 8]], foot: [[0, 1], [8, 2]], climb: 0.05 });
 const heightAt = workedHeights({
   heightAt: (x, z) => x * 0.04,
   grades: [
+    { points: [[-2, 0], [0, 0], [1, 8], [-2, 8]], y: bank },
     { points: [[-20, -10], [20, -10], [20, 10], [-20, 10]], y: 0, blend: 8 }, // a square, level
     { line: [[20, 0, 0], [60, 2, 5]], width: 4, blend: 5 }, // a path that climbs from it
   ],
 });
 ```
 
-**Shown by:** [bilkent/ground.js](../../examples/bilkent/ground.js), [istanbul-today/land.js](../../examples/istanbul-today/land.js).
+**Gives back:** A grade's `y` for `workedHeights`. **Shown by:** [bilkent/green/ground.js](../../examples/bilkent/green/ground.js), [bilkent/ground.js](../../examples/bilkent/ground.js).
 
 ## How deep a foundation goes and how high a floor lies for a building on a slope
 
@@ -453,6 +498,23 @@ const parking=kerbBays([road],{every:6});
 
 **Gives back:** Sites with x,z, unit direction ux,uz, yaw, side (+1 right) and at, a key for grouping nearby points on one segment. **Shown by:** [bilkent/estates/streets.js](../../examples/bilkent/estates/streets.js).
 
+## Rails round the exposed sides of a stair landing
+
+`layLandingRails` of `geometry/ground/landing-rails.js` ([Parts](part.md)). Level rails between the side posts of two flights at a turn. The middle stays open, even when both flights have middle rails. The same runs stop a walker at the edge. Worker-safe.
+
+```js
+import { flightsAlong, layFlight } from 'roamwright/geometry/ground/outdoor-flight.js';
+import { layLandingRails } from 'roamwright/geometry/ground/landing-rails.js';
+
+const steps = [[0, 0, 0], [0, 1, 6], [6, 2, 6]];
+for (const rail of [{}, { bars: 2, colour: 0x424745 }, { high: 0.7, every: 1, thick: 0.035 }]) {
+  const stair = flightsAlong(steps, { width: 2, landing: 2.5, rail });
+  layLandingRails(stair.map(row => layFlight(row)));
+}
+```
+
+**Gives back:** Guards as `layGround` takes them, one for each side with posts at both ends.
+
 ## Roads of a map laid evenly over a slope, with both carriageways at one height
 
 `gradeRoads` of `geometry/ground/graded-roads.js` ([Matter and motion](matter.md)). The heights of a net of roads: even along their length, smooth over what the land does in short waves, and the two carriageways of one road side by side at one height. A road goes before all that joins it: the paths that come up to it are graded after it, with its heights as their pins (`gradeWays`).
@@ -527,7 +589,7 @@ layFlight({
 for (const flight of flightsAlong([[20, 0, 20], [21, 2, 12], [24, 5, 0]], { width: 2.2, surface: 'stone' })) layFlight(flight).build(faces);
 ```
 
-**Gives back:** `begins` is where each step begins, metres from the foot, and the end of the last; `stepAt` is how high one stands on it; `walls` are its cheeks; `solids` its rails as `createSpaces().addSolids` takes them; `build` adds its faces. **Shown by:** [bilkent/ground.js](../../examples/bilkent/ground.js), [bilkent/levels.js](../../examples/bilkent/levels.js).
+**Gives back:** `begins` is where each step begins, metres from the foot, and the end of the last; `stepAt` is how high one stands on it; `walls` are its cheeks; `solids` its rails as `createSpaces().addSolids` takes them. `turns` holds side posts for `layLandingRails`. `build` adds its faces, down into `land` where given. `land.crossings(a, b)` gives distances along an edge at which the ground changes slope. `treads()` gives the plan and height of each step including any landing. **Shown by:** [bilkent/approach.js](../../examples/bilkent/approach.js), [bilkent/ground.js](../../examples/bilkent/ground.js).
 
 ## Steps, paths and trees' beds that end at the kerb of a road and never lie on it
 

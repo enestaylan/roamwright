@@ -32,6 +32,7 @@ export { plantPixels } from './plant-pixels.js';
 export { growFallen, growStump } from './tree-deadwood.js';
 export { growTree } from './tree-grow.js';
 export * from './tree-species.js';
+export { TREE_KINDS } from './tree-kinds.js';
 export { LEAF_CARD_TILES } from './leaf-tiles.js';
 export { leafCardAtlas, leafCardCoverage } from './leaf-atlas.js';
 export {
@@ -65,7 +66,8 @@ export { createPlantTints } from './plant-tints.js';
 export { createTrees } from './plant-trees.js';
 export { laidCrown } from './laid-crown.js';
 export { crownRoosts } from './crown-roosts.js';
-export { PLANTINGS, plantBed } from './planted-bed.js';
+export { plantGroves, plantWays } from './planted-ways.js';
+export { PLANTINGS, climbingRows, plantBed, plantBeds } from './planted-bed.js';
 export { PARK_TREES, treeForms } from './park-tree-kinds.js';
 export { STREET_TREES, growStreetTrees, orderStreetTrees, streetTreeJobs } from './street-tree-kinds.js';
 export { FAR_GROWTH, FAR_PLANTED, farCrownBody, planFarWoods } from './far-woods.js';

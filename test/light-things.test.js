@@ -32,11 +32,27 @@ test('every light burns where its own flame joints are, and gives the room and t
       near(sites[i].y + sites[i].lift, y + (LIGHTS[name].flame.lift ?? 0.04)); // a fire's site lies on its coals, its light where any flame's is
       near(room.lamps[i].power, 0.7 * 1.35);
       assert.equal(sites[i].light, 0.7);
+      const low = name === 'ringChandelier' ? -LIGHTS[name].takesRoom({}).high : UNDER.includes(name) ? -0.7 : 0.5; // its rings hang far down a hall
       if (name === 'exitSign' || name === 'wordSign') near(y, 0.5);
-      else assert.ok(y > (UNDER.includes(name) ? -0.7 : 0.5), name);
+      else assert.ok(y > low, name);
       assert.ok(Math.hypot(x - 41, z + 8) < 0.6, name);
     });
   }
+});
+
+test('a floor spot puts its lens and light above the paving and leaves the walk clear', () => {
+  for (const can of [{}, { stem: 0.35, out: 0.16, tilt: 0.4 }]) {
+    const { room, sites } = lit('uplight', { can }),
+      below = lit('downlight', { can }).room,
+      lens = room.B.flame,
+      heights = lens.positions.subarray(0, lens.count).filter((_, i) => i % 3 === 1);
+    assert.ok(heights.length && heights.every(y => y > 0 && y < room.lamps[0].y));
+    near(room.lamps[0].y, -below.lamps[0].y);
+    near(room.lamps[0].z, below.lamps[0].z);
+    assert.equal(room.solid.length, 0);
+    assert.equal(sites.length, 1);
+  }
+  assert.equal(lit('uplight', { lit: false }).room.lamps.length, 0);
 });
 
 test('what burns on coals is a fire seated on them, with no still flame over its bowl', () => {
@@ -67,7 +83,17 @@ test("a lantern's own frame and foot stand clear of its light, which throws no s
 });
 
 test('one that is out lights nothing, and its coals and glass do not glow', () => {
-  for (const name of ['brazier', 'lantern', 'wallCresset', 'candlestick', 'ceilingBox', 'tubeLight', 'downlight', 'shadeLamp']) {
+  for (const name of [
+    'brazier',
+    'lantern',
+    'wallCresset',
+    'candlestick',
+    'ceilingBox',
+    'tubeLight',
+    'downlight',
+    'shadeLamp',
+    'pathLamp',
+  ]) {
     const { room, sites } = lit(name, { lit: false });
     assert.deepEqual([room.lamps.length, sites.length, room.B.flame.count], [0, 0, 0], name);
   }

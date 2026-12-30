@@ -67,6 +67,17 @@ test('a road lamp is as high as it says, and its light hangs over the road', () 
   assert.equal(roadLampLights({ ...HERE, kind: 'dishLamp', up: 4 })[0].y, 4);
 });
 
+test('a path light shines between its rings, below the cap even on raised ground', () => {
+  for (const up of [0.8, 1.05]) {
+    const item = { ...HERE, kind: 'bollardLamp', up, y: 2.4, colour: 0x30312e },
+      [left, right, foot, cap] = boxOf(built(item)),
+      [light] = lampsOf([item]);
+    assert.ok(Math.abs(cap - item.y - up) < 1e-5 && Math.abs(foot - item.y) < 1e-5);
+    assert.ok(left < -0.08 && right > 0.08);
+    assert.ok(Math.abs(light.y - cap + 0.1) < 1e-5 && Math.abs(light.high - up + 0.1) < 1e-5);
+  }
+});
+
 test('every lamp and every face of a sign can be built', () => {
   for (const kind of Object.keys(ROAD_LAMPS)) assert.ok(built({ kind }).faces > 10, kind);
   for (const face of Object.keys(SIGN_FACES)) assert.ok(built({ kind: 'roadSign', face, text: '30' }).faces > 10, face);
@@ -190,4 +201,11 @@ test('floodlights share one foot and fan their lenses out from the centre', () =
     }
     assert.equal(lenses, lamps);
   }
+});
+
+test('a thing told its scale keeps its foot and is as much smaller every way', () => {
+  const row = { kind: 'postBin', x: 4, z: -3, y: 1.5 },
+    [whole, half] = [boxOf(built(row)), boxOf(built({ ...row, scale: 0.5 }))],
+    foot = [4, 4, 1.5, 1.5, -3, -3];
+  half.forEach((edge, i) => assert.ok(Math.abs(edge - foot[i] - (whole[i] - foot[i]) / 2) < 1e-6));
 });

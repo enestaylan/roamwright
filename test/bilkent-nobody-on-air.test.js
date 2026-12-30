@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test, { before, describe } from 'node:test';
 import { closedPlans } from '../examples/bilkent/bodies.js';
-import { BUILDINGS, plans } from '../examples/bilkent/buildings.js';
+import { BUILDINGS, ON_THEIR_PAGE, plans } from '../examples/bilkent/buildings.js';
 import { HOUSES } from '../examples/bilkent/data/houses.js';
 import { EXTRA_POSTS } from '../examples/bilkent/extras/index.js';
 import { campusGround } from '../examples/bilkent/ground.js';
@@ -13,7 +13,7 @@ import { campusOutdoors } from '../examples/bilkent/life/outdoors.js';
 import { startRoads } from '../examples/bilkent/life/roads.js';
 import { HOUSES_READ, OUTDOOR_POSTS } from '../examples/bilkent/life/staff.js';
 import { odeonBody, odeonChair } from '../examples/bilkent/odeon/body.js';
-import { AT as ODEON } from '../examples/bilkent/odeon/figures.js';
+import { AT as ODEON, LEVELS } from '../examples/bilkent/odeon/figures.js';
 import { ODEON_POSTS, odeonPeople } from '../examples/bilkent/odeon/life.js';
 import { buildYards } from '../examples/bilkent/staff-quarter.js';
 import { standingOn } from '../examples/bilkent/standing.js';
@@ -86,12 +86,14 @@ function restOn(drawn, { stays, ...ground }) {
   return { count, wrong };
 }
 
-test('every seat in use indoors bears the hips and feet of whoever sits there', () => {
+test('every seat in use indoors bears the hips and feet of whoever sits there', async () => {
+  const houses = { ...BUILDINGS };
+  for (const file of ON_THEIR_PAGE) houses[file] ??= await import(`../examples/bilkent/buildings/${file}.js`);
   let count = 0;
   for (const { name, rows, plan } of [
     ...Object.entries(INDOORS_HERE)
       .filter(([file]) => !HOUSES_READ.some(house => house.name === file))
-      .map(([file, told]) => ({ name: file, rows: told, plan: [BUILDINGS[file].default].flat()[0] })),
+      .map(([file, told]) => ({ name: file, rows: told, plan: [houses[file].default].flat()[0] })),
     ...HOUSES_READ,
   ]) {
     const building = readBuilding(plan),
@@ -143,6 +145,9 @@ test('at the Odeon chairs, steps, stage and floors bear whoever comes, and all w
     );
   const parts = odeonPeople(() => ODEON.y - 6);
   for (const { spots, y } of ODEON_POSTS) for (const [x, z] of spots) assert.ok(Math.abs(drawn.off(x, z, y)) < OFF, `a post at ${x}, ${z}`);
+  // the landing before its doors is whole, from the glass to the topmost of the steps
+  for (let out = 13.2; out < 17; out += 0.4)
+    for (const along of [-4, -2, 0, 2, 4]) assert.ok(Math.abs(drawn.off(ODEON.x + out, ODEON.z + along, ODEON.y + LEVELS.foyer)) < OFF, `no landing ${out} m out`); // prettier-ignore
   let looks = 0;
   for (const part of parts) {
     const { count, wrong } = restOn(drawn, part);

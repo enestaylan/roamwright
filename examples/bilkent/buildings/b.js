@@ -98,7 +98,7 @@ const HOSES = { west: hose([-25.6, -24.89, 0]), south: hose([-11.6, -9.81, Math.
   SEATS = { west: seats([-43.6, -24.66, 0], [-43.4, -22.34, Math.PI], [-15.8, -24.66, 0]), south: seats([-17.6, -12.16, 0]) },
   POTS = { west: pots([-48.5, -24.5, 0], [-48.5, -22.6, 2]), south: pots([7.4, -10.4, 1]) };
 const dress = texts => ({
-  corridorWest: { things: [board(texts, [-34, -24.89, 0], [-32.6, -22.11, Math.PI]), HOSES.west, SEATS.west, POTS.west] },
+  corridorWest: { things: [board(texts, [-34, -24.89, 0], [-33.2, -22.11, Math.PI]), HOSES.west, SEATS.west, POTS.west] },
   corridorSouth: { things: [board(texts, [-20.4, -12.39, 0]), HOSES.south, SEATS.south, POTS.south] },
 });
 
@@ -269,7 +269,7 @@ const BOOK_CORNER = (([ax, az], [bx, bz]) => [-1.5, az + ((bz - az) * (-1.5 - ax
     things: [
       { thing: 'cakeCounter', wide: 1.8, places: [[0, -26.77, Math.PI / 2]] },
       { thing: 'coffeeCounter', wide: 1.8, places: [[0, -24.92, Math.PI / 2]] },
-      { thing: 'menuBoard', y: 1.93, places: [[-1.38, -25.8, Math.PI / 2]] },
+      { thing: 'menuBoard', y: 1.93, places: [[-1.38, -26.35, Math.PI / 2]] },
       { thing: 'drinksCabinet', places: [[-0.91, -28.4, Math.PI / 2]] },
       { thing: 'tubeTable', wide: 2.3, deep: 0.82, top: { color: 0xcbad83 }, places: [[1.28, -20.45], [1.28, -17.48], [1.28, -14.52]] }, // prettier-ignore
       {

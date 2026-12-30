@@ -473,6 +473,7 @@ import { cityUniforms } from 'roamwright/rendering/towns/city-material.js';
 
 const flags = createFrontFlags([
   { x: 0, y: 7, z: 0, ax: 0, az: 1, kind: 'striped', colours: [0x9c1c28, 0xe9e5da, 0x20305c] },
+  { x: 5, y: 0, z: 0, ax: 0, az: 1, kind: 'crescent', colours: [0x1f5a3c, 0xffffff], lean: Math.PI / 2, long: 9 },
   { x: 8, y: 12, z: 0, ax: 0, az: 1, kind: 'disc', lean: Math.PI / 2, long: 5 }, // roof mast
   { x: 2, y: 1, z: 4, ax: 1, az: 0, kind: 'halves', size: [0.4, 0.6], long: 1 }, // course marker
 ], { uniforms: cityUniforms(), wind: [2, 0.6] });
@@ -480,7 +481,7 @@ scene.add(flags.mesh);
 flags.update(seconds); // each frame
 ```
 
-**Gives back:** `mesh`, `update`, `dispose`. **Ends:** `dispose()`.
+**Gives back:** `mesh`, `update`, `dispose`. **Ends:** `dispose()`. **Shown by:** [bilkent/odeon/stand.js](../../examples/bilkent/odeon/stand.js).
 
 ## Glass one sees through out of doors: a glasshouse, a shelter, a screen
 
@@ -752,7 +753,7 @@ life.update(dt, seconds, false); // each frame, after the traffic's; false by da
 
 ## The pools of street lamps, shop windows and signs on a town's ground by night
 
-`lightStreets` of `rendering/towns/street-light-map.js` ([Groups and places](place.md)). The light over a town's streets by night, laid as a map on its ground that all its materials read (`cityUniforms`, city-material.js): the pools of the street lamps, and what falls out of shop windows and from signs.
+`lightStreets` of `rendering/towns/street-light-map.js` ([Groups and places](place.md)). The light over a town's streets by night, laid as a map on its ground that all its materials read (`cityUniforms`, city-material.js): the pools of the street lamps, the short pools beneath the louvres of path lights, and what falls out of shop windows and from signs.
 
 ```js
 import { planQuarter } from 'roamwright/geometry/towns/city-quarter.js';

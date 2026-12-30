@@ -59,10 +59,12 @@ import { FABRIC_ROOFS } from './fabric-roofs.js';
 import { PARKED_CYCLES } from './parked-cycles.js';
 import { KIND_THINGS } from './kind-things.js';
 import { SERVICE_THINGS } from './service-things.js';
+import { STAGE_THINGS } from './stage-things.js';
 import { STAND_PARTS } from './stand-parts.js';
 import { buildStop, STOP_FORM } from './street-stop.js';
 import { buildTableSet } from './pavement-tables.js';
 import { buildTallSign } from './tall-sign.js';
+import { TICKET_WINDOWS } from './ticket-windows.js';
 import { WALL_MACHINES } from './wall-machines.js';
 
 const IRON = C(0x2b2f31),
@@ -85,9 +87,9 @@ const LAMP = { post: 8.2, arm: 1.7, inset: 0.26, lens: 0.095, low: 4.4, bracket:
  * @property {string} kind What it is: `lamp`, `lantern`, `signal`, `sign`, `bin`, `bench`, `bollard`, `hydrant`, `letters`, `cabinet`,
  *   `bicycles` or `pit` (a tree's: `half` from its middle to its rim, {@link geometry/towns/lane-fittings!PIT_HALF} unless told; `lean` how much it rises for a metre along its street and for one out of it, where the paving slopes); and, where a world puts one: `cart` with its `form` ({@link geometry/towns/cart-forms!CART_FORMS}), `bracket`
  *   (a lantern on an arm out of a wall `up` metres over the street), `tables`, `parasol`, `stop` or `tallSign`, with what `buildTableSet`, `buildParasol`, `buildStop`
- *   or `buildTallSign` take besides; and what stands in a square (square-fittings.js): `globe`, `bowl`, `postBin`, `lightMast`, `floodlight`, `floodMast`, `flagpole`, `pillar`, `noticeBoard` or `planter`;
- *   a `clubStand` with its `stand` ({@link geometry/towns/club-stand!ClubStand}); its parts ({@link geometry/towns/stand-parts!STAND_PARTS}), bicycles and
- *   scooters ({@link geometry/towns/parked-cycles!PARKED_CYCLES}), what serves the houses ({@link geometry/towns/service-things!SERVICE_THINGS}), recycling bins and animal huts ({@link geometry/towns/kind-things!KIND_THINGS}), machines at a wall ({@link geometry/towns/wall-machines!WALL_MACHINES});
+ *   or `buildTallSign` take besides; and what stands in a square (square-fittings.js): `globe`, `bowl`, `postBin`, `boxBin`, `lightMast`, `floodlight`, `floodMast`, `flagpole`, `pillar`, `noticeBoard` or `planter`;
+ *   a `clubStand` with its `stand` ({@link geometry/towns/club-stand!ClubStand}); its parts ({@link geometry/towns/stand-parts!STAND_PARTS}), what stands about a stage ({@link geometry/towns/stage-things!STAGE_THINGS}), bicycles and
+ *   scooters ({@link geometry/towns/parked-cycles!PARKED_CYCLES}), what serves the houses ({@link geometry/towns/service-things!SERVICE_THINGS}), recycling bins and animal huts ({@link geometry/towns/kind-things!KIND_THINGS}), machines at a wall ({@link geometry/towns/wall-machines!WALL_MACHINES}) and windows one buys tickets at ({@link geometry/towns/ticket-windows!TICKET_WINDOWS});
  *   beside a road ({@link geometry/towns/road-lamps!ROAD_LAMPS}, {@link geometry/towns/road-signs!ROAD_SIGNS}), on an avenue ({@link geometry/towns/avenue-things!AVENUE_THINGS}) and flat in its ground ({@link geometry/towns/street-iron!STREET_IRON}) what those tables name,
  *   at an estate's gate {@link geometry/towns/estate-gate!ESTATE_GATE}, over a court or a row of cars {@link geometry/towns/fabric-roofs!FABRIC_ROOFS}.
  * @property {number} x Where it stands, metres; `y` its foot, `z` with `x`.
@@ -109,6 +111,7 @@ const LAMP = { post: 8.2, arm: 1.7, inset: 0.26, lens: 0.095, low: 4.4, bracket:
  * @property {number[]} [size] For a cabinet, the body dimensions in metres. See {@link geometry/towns/service-things!cabinetSize} for its full extent.
  * @property {number} leg The number of its street in the plan.
  * @property {number} pick 0 to 1: which of its forms and colours it has.
+ * @property {number} [scale] How large it is of its usual size, about its foot (1).
  * @property {number} [colour] sRGB, for instance the boards of a `bench` or the finish of a `cabinet`.
  */
 
@@ -464,7 +467,9 @@ const BUILDERS = {
   ...SERVICE_THINGS,
   ...KIND_THINGS,
   ...STAND_PARTS,
+  ...STAGE_THINGS,
   ...WALL_MACHINES,
+  ...TICKET_WINDOWS,
   ...ROAD_LAMPS,
   ...ROAD_SIGNS,
   ...ESTATE_GATE,
@@ -524,7 +529,9 @@ export function buildFitting(faces, item) {
   if (!build) throw new RangeError(`Unknown thing on a pavement "${item.kind}". Expected one of: ${FITTING_KINDS.join(', ')}`);
   faces.place({ x: item.x, y: item.y, z: item.z, ax: item.ax, az: item.az, nx: -item.az, nz: item.ax }, item.view ?? { gap: 16, rise: 12 });
   faces.seed = Math.floor(item.pick * 255);
+  const first = faces.faces;
   build(faces, item);
+  if (item.scale) faces.scaleFrom(first, item, item.scale);
 }
 
 /**

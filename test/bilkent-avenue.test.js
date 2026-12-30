@@ -18,6 +18,7 @@ import { byLibrary, LIBRARY_DRIVE, ROUND_ROADS, roadSheet } from '../examples/bi
 import { BAYS, PARKED_SHARE } from '../examples/bilkent/roads.js';
 import { HABITS } from '../examples/bilkent/life/roads.js';
 import { buildThings, ROUNDED } from '../examples/bilkent/things.js';
+import { standingOn } from '../examples/bilkent/standing.js';
 import { RING, STOPS, buildStops } from '../examples/bilkent/stops.js';
 import { layCountry } from '../geometry/ground/laid-country.js';
 import { distanceToRectangle } from '../math/plane/rectangles.js';
@@ -181,7 +182,12 @@ test('the three narrow medians by the library carry lamps and leave the crossing
 
 test('lamps from adjoining roads stay out of staked trees on the island', () => {
   const standing = [...ROUNDED, ...avenueLamps(land.heightAt), ...junctionPosts(land.heightAt)],
-    rows = furniture({ standing, crossings: crossings(), isFree: (x, z) => land.surfaceAt(x, z) === 'grass' && !builtAt(x, z) });
+    rows = furniture({
+      standing,
+      crossings: crossings(),
+      surfaceAt: land.surfaceAt,
+      isFree: (x, z) => land.surfaceAt(x, z) === 'grass' && !builtAt(x, z),
+    });
   const masts = rows.filter(row => row.kind === 'roadLamp' && row.arms === 2);
   assert.ok(masts.length);
   for (const { x, z } of SAPLINGS) assert.ok(masts.every(mast => Math.hypot(x - mast.x, z - mast.z) > 2));
@@ -909,7 +915,7 @@ test('parked cars leave the library kerb, bus door and running lanes clear', () 
 
 test('the two uphill flags and the crossing sign stand clear of the walk with a solid post on their own grade', () => {
   const flags = STOPS.filter(stop => stop.flag),
-    trees = treesOf((x, z) => !builtAt(x, z) && ['grass', 'soil', 'unpaved'].includes(land.surfaceAt(x, z))),
+    { trees } = standingOn({ surfaceAt: land.surfaceAt, groundAt: land.heightAt }, ground.roads),
     sign = ROUNDED.find(({ x, z }) => x === 2.4 && z === -230.8),
     { solids } = buildThings(new CityFaces(), land.heightAt);
   assert.equal(flags.length, 2);

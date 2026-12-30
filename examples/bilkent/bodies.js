@@ -6,6 +6,7 @@ import { readMapLine } from 'roamwright/geometry/maps/map-features.js';
 import { floorOnSlope, houseBody } from 'roamwright/geometry/premises/house-body.js';
 import { stepFloors } from 'roamwright/geometry/towns/house-fittings.js';
 import { HOUSES } from './data/houses.js';
+import { RESEARCH } from './data/research.js';
 import { schoolPlans } from './lojmans/school.js';
 import { slopePlans } from './lojmans/slope.js';
 import { STAFF_HOUSES } from './staff-quarter.js';
@@ -110,7 +111,7 @@ LOOKS.staff = {
       ['solid', 0.86],
       ['closed', 0.14],
     ],
-    things: { washing: 0.3, plants: 0.45, cooler: 0.18, dish: 0.22 },
+    things: { plants: 0.45, cooler: 0.18, dish: 0.22 },
     door: { wide: 1.7, high: 2.3, off: -0.9 },
     window: { wide: 1.2, sill: 0.95, head: 2.3, off: 1.4 },
   },
@@ -254,8 +255,8 @@ export const doorSteps = () => plainOnes().flatMap(({ fittings = [] }) => fittin
  * @returns {object[]}
  */
 export const closedPlans = open => [
-  ...[...HOUSES.filter(({ file, onSlope, ofSchool }) => !open.includes(file) && !onSlope && !ofSchool), ...STAFF_HOUSES].map(house =>
-    closedBody(house, bareLand),
+  ...[...HOUSES.filter(({ file, onSlope, ofSchool }) => !open.includes(file) && !onSlope && !ofSchool), ...STAFF_HOUSES].map(
+    house => RESEARCH[house.file] ?? closedBody(house, bareLand),
   ),
   ...slopePlans(bareLand),
   ...schoolPlans(bareLand),

@@ -201,6 +201,65 @@ test('the light that tells its doors is not seen from within, by who walks in or
   premises.dispose();
 });
 
+test('a court has its own way in and out, lit from its landing, with the pillar left in the street', () => {
+  const plan = {
+    ...HUT,
+    outline: [[0, 0], [0, 14], [10, 14], [10, 0]], // prettier-ignore
+    storeys: [
+      {
+        height: 3.4,
+        rooms: {
+          cut: 'z',
+          at: [6],
+          parts: [
+            {
+              name: 'hall',
+              doors: [
+                { at: [5, 0], wide: 1.2 },
+                { at: [5, 6], to: 'court', wide: 2.2, leaves: 2 },
+                { at: [2, 6], to: 'court', barred: true },
+              ],
+            },
+            { name: 'court', sky: true, sunken: { area: [1, 7, 9, 13], depth: 0.36, steps: 3 } },
+          ],
+        },
+      },
+    ],
+  };
+  assert.equal(doorsOut(plan).length, 1, 'only the street needs grading');
+  const span = { from: [5, 0], to: [5, -8], wide: 2.4, y: 4 };
+  const crossed = { ...plan, around: { bridges: [span] } };
+  const ways = () => doorsOut(crossed, { courts: true, houses: [crossed] });
+  assert.equal(ways().length, 2, 'the door below the bridge and the door inside the outline both lead outdoors');
+  span.y = 0;
+  assert.deepEqual(
+    ways().map(door => door.court !== null),
+    [true],
+    'only the court remains when the bridge meets the street sill',
+  );
+  const world = worldBy(12, 1),
+    premises = standWorldPremises(world, { plans: [plan] }),
+    lights = world.worldGroup.getObjectByName('doors one can enter'),
+    { walker } = world.visitor;
+  world.visitor.stand = to => Object.assign(walker.player, to);
+  assert.equal(lights.getObjectByName('door lights').geometry.instanceCount, 2);
+  assert.equal(lights.children.length, 2);
+  assert.ok(lights.children[1].position.z < 0, 'the wider court door has no pillar');
+  assert.equal(premises.doorOf({ x: 5, z: 3 }).court, null, 'a visit by address begins on the street');
+  walker.place(5, 6.7, 0);
+  premises.update(1 / 60);
+  assert.ok(lights.visible);
+  assert.equal(premises.isIn(), false);
+  walker.place(5, 5, 0);
+  premises.update(1 / 60);
+  assert.ok(!lights.visible);
+  assert.ok(premises.leave());
+  const sill = doorsOut(plan, { courts: true }).find(door => door.court !== null);
+  assert.ok(Math.abs(walker.player.z - sill.z - 2.4) < 0.01 && Math.abs(walker.player.x - sill.x) < 0.01);
+  assert.ok(Math.abs(walker.player.y - (1.7 - 0.36)) < 0.01);
+  premises.dispose();
+});
+
 test('whoever comes out of a house, by its door or by the key, flies on close over the ground', () => {
   const world = worldBy(12, 1),
     { visitor } = world,

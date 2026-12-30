@@ -21,7 +21,9 @@ import { ceilingTruss } from '../geometry/props/service-parts.js';
 import { ballRack } from '../geometry/props/ball-parts.js';
 import { COURTS, courtLines, courtPlan } from '../geometry/props/court-lines.js';
 import { rowedCarpet, speakingSteps, wallNiche } from '../geometry/props/devotion-parts.js';
-import { coolingBox, doormat, extinguisher } from '../geometry/props/doorside-parts.js';
+import { brimBasin, drumSeat } from '../geometry/props/court-parts.js';
+import { planFront } from '../geometry/premises/front-plan.js';
+import { cashMachine, coolingBox, doormat, extinguisher } from '../geometry/props/doorside-parts.js';
 import { displayScreen, framedPicture, plinth, spotRail, vitrine } from '../geometry/props/exhibit-parts.js';
 import { GOODS, displayShelves, shelfGoods } from '../geometry/props/goods-shelves.js';
 import { queueRail, sortingBins } from '../geometry/props/shop-parts.js';
@@ -235,6 +237,8 @@ test('a pipe goes the way it is told, and what lies or hangs by a door keeps to 
   assert.throws(() => coolingBox(new GB(), { way: 'inwards' }), /A pipe goes/);
   assert.ok(boundsOf(doormat, {}).high[1] < 0.02);
   assert.ok(boundsOf(extinguisher, {}).low[2] >= -1e-6);
+  const { low, high } = boundsOf(cashMachine, { up: 0.7, high: 1, signHigh: 0.3, out: 0.05, shelf: 0.2 });
+  assert.ok(low[2] >= -1e-3 && low[1] > 0.6 && high[1] < 2.1 && high[2] > 0.24 && high[2] < 0.3, `${low} to ${high}`);
 });
 
 test('a turned piece stands where it is told', () => {
@@ -408,6 +412,35 @@ test('what tells and airs a house: a clock at its hour, points as they stand, a 
   assert.ok(extent('roofUnit', { fans: 3 }).count > extent('roofUnit', { fans: 1 }).count);
   assert.ok(extent('wayBoard', { posts: 0, rows: ['EXIT >'] }).count < extent('wayBoard', { rows: ['EXIT >', '< HALL'] }).count);
   assert.ok(extent('ballRack', { across: 8 }).reach[0][1] > extent('ballRack', { across: 4 }).reach[0][1] * 1.7);
+});
+
+test('the stones of a court: a round seat, and water level with its rim', () => {
+  for (const told of [{}, { wide: 0.9, high: 0.4, waist: 0.8, of: 'polished' }, { wide: 0.3, high: 0.7, of: 'wood' }]) {
+    const { low, high, joints } = boundsOf(drumSeat, told),
+      { wide = 0.45, high: tall = 0.45 } = told;
+    assert.ok(low[1] >= -1e-6 && near(high[1], tall, 0.01) && near(high[0] - low[0], wide, 0.02));
+    assert.ok(near(at(joints.top).y, tall));
+  }
+  for (const told of [
+    { wide: 1.5, deep: 8 },
+    { wide: 0.8, high: 0.9 },
+    { wide: 3, high: 0.2, rim: 0.4 },
+  ]) {
+    const { low, high, joints } = boundsOf(brimBasin, told),
+      { wide, deep = wide, high: tall = 0.4 } = told;
+    assert.ok(near(high[1], tall, 0.01) && near(high[0] - low[0], wide, 0.01) && near(high[2] - low[2], deep, 0.01));
+    assert.ok(at(joints.water).y < tall && at(joints.water).y > tall - 0.03);
+  }
+});
+
+test('a window over two storeys may not end above its wall', () => {
+  const plan = head => () =>
+    planFront(
+      { windows: { every: 4, width: 0.4, sill: 0.7, head, span: 2 }, storeys: [undefined, null] },
+      { length: 12, levels: [0, 4.2, 8] },
+    );
+  assert.throws(plan(7), /over its wall/);
+  for (const { v1 } of plan(2.9)()) assert.ok(Math.abs(v1 - 7.1) < 1e-9);
 });
 
 test('a fire point leaves space for its hose, glass, latch and sign at every distance', () => {

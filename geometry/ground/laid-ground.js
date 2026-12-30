@@ -26,10 +26,11 @@ import { cleanOutline, convexParts, cutBy, squaresWithin, wayGround } from '../.
 import { CityFaces, SURFACE, wallFrame } from '../builder/city-surface.js';
 import { paint } from '../builder/stuff.js';
 import { STANDS, beamOutline, beamsAlong, buildBeam, buildStep } from './area-edges.js';
+import { CROOKED, groundPieces, joinPieces } from './ground-pieces.js';
 import { createFiledParts, inConvex } from './filed-parts.js';
 import { segmentDistance } from './path-field.js';
-import { CROOKED, groundPieces } from './ground-pieces.js';
 import { groundSides } from './ground-sides.js';
+import { layLandingRails } from './landing-rails.js';
 import { layFlight } from './outdoor-flight.js';
 import { layRamp } from './outdoor-ramp.js';
 
@@ -49,7 +50,7 @@ export const GROUND_FIELDS = Object.freeze({
   colour: 'colour',
   'covered?': 'flag', // grass whose colour is that of the `cover` from place to place, in the place of `colour`: green, straw, needles and earth go over into each other without an edge
   'wear?': 'number',
-  'seed?': 'number', // what the surface makes of it: lanes on a road; `flags` of seeds 1 to 4 in four sizes, 5 as mixed grey slabs, 6 as paired half-metre squares; `setts` of 2 in arcs, of 3 as cubes in rows, of 4 to 8 in configurable patterns (`SETT_FANS`)
+  'seed?': 'number', // what the surface makes of it: lanes on a road; `flags` of seeds 1 to 4 in four sizes, 5 as mixed grey slabs, 6 as paired half-metre squares; `precast` of `plankSeed` as planks of granite; `setts` of 2 in arcs, of 3 as cubes in rows, of 4 to 8 in configurable patterns (`SETT_FANS`)
   'kerbColour?': 'colour', // colour of a separate kerb where it borders this area
   'kerbNose?': 'number', // rounding in metres along that part of the kerb
   'turn?': 'number', // radians its pattern is turned by
@@ -246,9 +247,11 @@ export function layGround({
       y1: flight.y1 ?? heightOf(areaAt(...flight.to), ...flight.to),
     }),
   );
+  const built = [...stairs, ...layLandingRails(stairs)];
   for (const flight of stairs) {
     pieces.file(flight.outline, { area: flight });
-    for (const { outline, topAt } of flight.walls) rims.file(outline, { topAt });
+    for (const { outline, topAt } of flight.walls)
+      rims.file(outline, { topAt: (x, z) => Math.max(topAt(x, z), heightOf(areaAt(x, z), x, z)) });
   }
   for (const { points, y, open = false, surface = 'gravel', colour = 0x75614a, wear = 0.6 } of holes)
     for (const part of convexParts(points)) pieces.file(part, { area: { y, surface, colour, wear, isHole: true, isBare: open } });
@@ -303,17 +306,20 @@ export function layGround({
         many = closed ? line.length : line.length - 1,
         spare = (edge?.width ?? 0.15) + 0.1;
       for (let first = 0, end; first < many; first = end) {
-        const [x0, z0] = line[first],
-          box = { x0, z0, x1: x0, z1: z0 };
+        let [x0, z0] = line[first],
+          [x1, z1] = line[first];
         for (end = first; end < many && end - first < MOST; end++) {
           const [x, z] = line[(end + 1) % line.length];
-          if (end > first && Math.max(x - box.x0, box.x1 - x, z - box.z0, box.z1 - z) > LONG) break;
-          Object.assign(box, { x0: Math.min(box.x0, x), z0: Math.min(box.z0, z), x1: Math.max(box.x1, x), z1: Math.max(box.z1, z) });
+          if (end > first && Math.max(x - x0, x1 - x, z - z0, z1 - z) > LONG) break;
+          x0 = Math.min(x0, x);
+          x1 = Math.max(x1, x);
+          z0 = Math.min(z0, z);
+          z1 = Math.max(z1, z);
         }
         const part = { area, edge, line, closed, first, end, order: told++, beams: null, isLaid: false };
         own.push(part);
-        for (let i = tileX(box.x0 - spare); i <= tileX(box.x1 + spare); i++)
-          for (let j = tileZ(box.z0 - spare); j <= tileZ(box.z1 + spare); j++) {
+        for (let i = tileX(x0 - spare); i <= tileX(x1 + spare); i++)
+          for (let j = tileZ(z0 - spare); j <= tileZ(z1 + spare); j++) {
             const key = keyOf(i, j),
               list = parts.get(key);
             if (list) list.push(part);
@@ -460,21 +466,25 @@ export function layGround({
   function laySquare(faces, x, z) {
     const [near, far, right, back] = [[x, z], [x + cell, z + cell], [x + cell, z], [x, z + cell]], // prettier-ignore
       twist = drawnLand(...near) + drawnLand(...far) - drawnLand(...right) - drawnLand(...back);
-    // (one that lies in its plane needs no halves)
-    let left = Math.abs(twist) > CROOKED ? [[near, back, right], [right, back, far]] : [[near, back, far, right]]; // prettier-ignore
+    // one that lies in its plane needs no halves
+    const halves = Math.abs(twist) > CROOKED ? [[near, back, right], [right, back, far]] : [[near, back, far, right]]; // prettier-ignore
     for (let i = tileX(x); i <= tileX(x + cell - 1e-6); i++) for (let j = tileZ(z); j <= tileZ(z + cell - 1e-6); j++) layEdges(i, j);
-    const edges = beds.over(x, z, cell);
-    for (const { part } of edges) left = left.flatMap(each => cutBy(each, part).outside);
-    const over = pieces.over(x, z, cell).reverse(),
-      laid = [];
-    if (held.size)
-      for (const { part, group } of sheetsOver(x, z))
+    const edges = beds.over(x, z, cell),
+      over = pieces.over(x, z, cell).reverse(),
+      sheeted = held.size ? [...sheetsOver(x, z)] : [];
+    const laid = halves.flatMap(half => {
+      const own = [];
+      let left = [half];
+      for (const { part } of edges) left = left.flatMap(each => cutBy(each, part).outside);
+      for (const { part, group } of sheeted)
         left = left.flatMap(each => {
           const { inside, outside } = cutBy(each, part);
-          if (inside) layOver(laid, [inside], over, group);
+          if (inside) layOver(own, [inside], over, group);
           return outside;
         });
-    layOver(laid, left, over);
+      layOver(own, left, over);
+      return joinPieces(own);
+    });
     drawPieces(faces, laid, edges, x, z);
   }
   // pieces of a square, by what lies over them; what kerbs hold in only within its own
@@ -492,8 +502,7 @@ export function layGround({
     }
     for (const each of left) laid.push({ part: each, area: held.get(group) ?? null });
   }
-  // What is dug has sides, and the border a hem. A flight cut into a slope is a pit too,
-  // but for the sides where a wall of its own stands.
+  // What is dug has sides, and the border a hem. A flight cut into a slope is a pit too: a bank can stand above its cheek.
   const pits = [
     ...holes.filter(({ open }) => !open).map(({ y, ...hole }) => ({ ...hole, floorAt: () => y })),
     ...stairs.map(({ outline, stepAt, walls, surface = 'granite', colour, wear }) => ({
@@ -510,14 +519,15 @@ export function layGround({
         list.push({ x0, z0, x1: Math.min(rect.x1, x0 + side), z1: Math.min(rect.z1, z0 + side) });
     return list;
   }
+  // a flight is built, and bars the way, where its middle lies: one that crosses into land laid elsewhere is told to both
+  const isBuiltIn = ({ x0, z0, x1, z1 }, { middle: { x, z } }) => x >= x0 && x < x1 && z >= z0 && z < z1 && !isElsewhere(x, z);
   function buildBox(box) {
     const faces = new CityFaces();
     for (let z = box.z0; z < box.z1 - 1e-6; z += cell)
       for (let x = box.x0; x < box.x1 - 1e-6; x += cell) if (!isElsewhere(x, z)) laySquare(faces, x, z);
     buildEdges(faces, box);
     digSides(faces, box);
-    for (const { middle, build } of stairs)
-      if (middle.x >= box.x0 && middle.x < box.x1 && middle.z >= box.z0 && middle.z < box.z1) build(faces);
+    for (const flight of built) if (isBuiltIn(box, flight)) flight.build(faces, { heightAt: drawnLand, crossings });
     if (skirt) hang(faces, box);
     return faces;
   }
@@ -531,7 +541,7 @@ export function layGround({
     laidAt: (x, z) => (rimAt(x, z) || beds.at(x, z) ? null : (areaAt(x, z) ?? base)),
     surfaceAt: (x, z) => areaAt(x, z)?.surface ?? base.surface,
     flights: stairs,
-    solids: stairs.flatMap(({ solids }) => solids),
+    solids: built.filter(flight => isBuiltIn(rect, flight)).flatMap(({ solids }) => solids),
     edgesOf(row) {
       const area = kerbed[kerbs.indexOf(row)] ?? row;
       return area.edge ? partsOf.get(area).flatMap(part => (part.edge ? beamsOf(part) : [])) : [];

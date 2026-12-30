@@ -45,6 +45,17 @@ test('a roof light opens the ceiling and the roof by its own size', () => {
   assert.ok(Math.abs(areaAt(buildOutside(lit).lids[0].faces, 3.88, 1) - 6) < 0.01);
 });
 
+test('a round one takes a round piece out of ceiling and roof, and is as wide as it says', () => {
+  const [plain, lit] = [undefined, { at: [[4, 4, 2]], round: true, frame: 0.1, high: 0.3 }].map(told => readBuilding(plan(told))),
+    disc = across => (20 / 2) * Math.sin((2 * Math.PI) / 20) * (across / 2) ** 2, // of twenty sides
+    lost = (build, height, looks) => areaAt(build(plain), height, looks) - areaAt(build(lit), height, looks);
+  assert.ok(Math.abs(lost(building => buildOutside(building).faces, 3.61, 1) - disc(2.2)) < 0.01);
+  assert.ok(Math.abs(lost(building => buildCell(building, building.cells[0]).faces, 3.6 - SLAB, -1) - disc(2)) < 0.01);
+  const over = createRoomSight(lit).openings.filter(({ n }) => n[1] === 1);
+  assert.deepEqual(over.map(({ corners }) => corners.length), [20]); // prettier-ignore
+  assert.throws(() => readBuilding(plan({ at: [[11.5, 4, 2]], round: true })), /not all over its room/);
+});
+
 test('it is seen into from above, and stood on', () => {
   const lit = readBuilding(plan(HOLES)),
     over = createRoomSight(lit).openings.filter(({ n }) => n[1] === 1);

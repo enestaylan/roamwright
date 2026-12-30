@@ -1,10 +1,11 @@
 /**
  * The rectorate, EA (the eastern bar of OpenStreetMap way 195602068; map data © OpenStreetMap contributors, ODbL). The plan's frame is the bar's own: z along it, its
- * [0, 0] in the middle of the porch. Known: outline, eight storeys, the two revolving doors, the hall through two storeys with its gallery, relief, brown boards and black floor,
- * the three lifts in their black wall, the numbers of some classrooms, the radio 20 steps over the fifth floor, the terrace on the roof. Guessed: every other inner wall.
+ * [0, 0] in the middle of the porch. Known: outline, eight storeys over the drive, sixteen bays, the plant room and the low red roof on top, the two revolving doors, the hall through two storeys with its gallery, relief, brown boards and black floor,
+ * the three lifts in their black wall, the numbers of some classrooms, the radio 20 steps over the fifth floor, the red tiles on top. Guessed: every other inner wall.
  *
  * @module
  */
+import { flown, hung } from '../flags.js';
 import { lounge, porterDesk } from 'roamwright/geometry/rooms/furniture-groups.js';
 import { DRESSED, board, hose, picture, pots, seats, standing } from '../dress.js';
 import { forUse } from '../house-uses.js';
@@ -18,10 +19,45 @@ const CREAM = 0xe6dfcd,
   BOARDS = { surface: 'wood', colour: 0x5a3a26 },
   TERRAZZO = { surface: 'granite', colour: 0x4a4540, wear: 0.08 },
   LIFTS_AT = [-7.6, -5.2, -2.8], // each 2.4 m, side by side across the hall from the revolving doors
-  LIFT_WALLS = LIFTS_AT.map(z => ({ near: [-12.4, z + 1.2], surface: 'granite', colour: 0x1b1a1a, wear: 0.03 })),
   EAST = Math.PI / 2,
   WEST = -EAST,
   STONE = { surface: 'stone', colour: 0xb9ad98 };
+const LIFT_WALLS = LIFTS_AT.map(z => ({ near: [-12.4, z + 1.2], surface: 'granite', colour: 0x1b1a1a, wear: 0.03 }));
+
+/**
+ * Its two long sides, by their photographs (north/37, 99, 102, 115): sixteen bays between piers. Over a ground floor of large windows lies a storey closed but for two small ones in each bay, over that
+ * five rows of open balconies, whose windows, a broad and a narrow one, change places from bay to bay. The parapet of each bay is a piece of its own, before the piers, its ends cut back.
+ */
+const BAY = 81.4 / 16,
+  LIT = 0xe4dfd2, // the parapets, weathered
+  SHADED = 0xe2cda6, // the wall behind them, warmer
+  RENDER = { surface: 'render', colour: LIT, wear: 0.34 },
+  LARGE = { of: [{ at: BAY / 2 }], width: 3.9, sill: 0.55, head: 2.75, panes: [4, 1], frame: BROWN, sunk: 0.2 },
+  SMALL = { sill: 1.25, head: 1.85, panes: [1, 1], frame: BROWN, of: [{ at: BAY / 2 - 0.62, width: 0.72 }, { at: BAY / 2 + 0.62, width: 0.72 }] }, // prettier-ignore
+  PAIR = { at: null, every: BAY, mirror: true, sill: 0.95, head: 2.5, frame: BROWN, sunk: 0.2, of: [{ at: 1.05, width: 0.85, panes: [1, 1] }, { at: 3.2, width: 2.6, panes: [3, 1] }] }, // prettier-ignore
+  PIERS = { every: BAY, width: 0.34, out: 1.1, ...RENDER, past: 0.95 },
+  PIECES = { pieces: { slant: 0.22, gap: 0.015 } };
+const bayLines = (...lines) => lines.map(i => -40.6 + i * BAY);
+// Storey zero here is the closed row of small windows, a floor higher on the downhill side.
+const CLOSED = { out: 1.25, storeys: [0], ...RENDER, ...PIECES };
+const BANDS = [
+  { low: -0.25, high: SMALL.sill, ...CLOSED },
+  { low: SMALL.sill, high: SMALL.head, ...CLOSED },
+  { low: SMALL.head, high: 2.93, ...CLOSED },
+  { low: -0.45, high: 0, out: 1.1, storeys: [1, 2, 3, 4, 5, 6], ...RENDER },
+  { low: -0.45, high: 1, back: 1.1, out: 1.25, storeys: [1, 2, 3, 4, 5], ...RENDER, ...PIECES },
+  { low: -0.45, high: 1.05, back: 1.1, out: 1.25, storeys: [6], past: true, ...RENDER, ...PIECES },
+];
+const LONG_SIDE = {
+  wall: { surface: 'render', colour: SHADED, wear: 0.3 },
+  windows: PAIR,
+  piers: PIERS,
+  crown: { kind: 'parapet', high: 0.9, out: 0.06, ...RENDER },
+};
+const longSide = closed => ({
+  ...LONG_SIDE,
+  bands: BANDS.map(band => ({ ...band, storeys: band.storeys.map(i => closed + i) })),
+});
 
 const WARM = { every: 2.6, colour: 0xffdcae, power: 0.9 };
 // What hangs in the upper half of the hall: ivy over the parapet, the relief on its side wall, lamps like globes on the columns.
@@ -104,23 +140,24 @@ const numbered = (name, sign, corridor) => ({ name, use: 'classroom', doors: [{ 
 // The first floor is a gallery round the upper half of the entrance hall.
 const overTheHall = {
   cut: 'z',
-  at: [-9, 9],
+  at: bayLines(6, 10),
   parts: [
-    offices('eastNorth', 'corridorEast', 5),
+    offices('eastNorth', 'corridorEast', 6),
     { name: 'hallOver', over: 'lobby', ceiling: BOARDS, wall: { surface: 'paint', colour: WHITE }, sides: { corridorEast: 'open' }, lamps: WARM, things: GALLERY }, // prettier-ignore
-    offices('eastSouth', 'corridorEast', 5),
+    offices('eastSouth', 'corridorEast', 6),
   ],
 };
-const ofOffices = (east = offices('east', 'corridorEast', 14)) =>
+const ofOffices = (east = offices('east', 'corridorEast', 16)) =>
   upper({
-    west: offices('west', 'corridorWest', 14),
+    west: offices('west', 'corridorWest', 16),
     east,
     north: inner(NORTH, ['meeting', 'meetingRoom'], ['washroom', 'washroom'], ['tea', 'waitingRoom']),
     south: inner(SOUTH, ['waiting', 'waitingRoom'], ['copies', 'office'], ['archive', SHELVED]),
   });
 // classes of 47 square metres for 30, as the university's own totals have them; odd numbers on one side, even on the other
 const TEN = Array.from({ length: 10 }, (_, i) => i),
-  NINE_CUTS = TEN.slice(1).map(i => -40.6 + i * 8.14),
+  // each has one bay or two
+  NINE_CUTS = bayLines(2, 4, 5, 7, 8, 10, 11, 13, 14),
   twoDigits = n => String(n).padStart(2, '0');
 const ofClasses = floor =>
   upper({
@@ -138,7 +175,80 @@ const ofClasses = floor =>
     south: inner(SOUTH, ['waiting', 'waitingRoom'], ['assistants', 'office'], ['seminar', 'seminarRoom']),
   });
 
-/** Eight storeys of offices and classes along two corridors, over a cellar and under a terrace. */
+// On top (north/37, 99, 102, and 136 from above): a white plant room over the four middle bays, a low loft under red tiles to both sides of it, and a way round them under the open sky.
+const TERRACE = 24.5,
+  [PLANT_NORTH, PLANT_SOUTH] = bayLines(6, 10),
+  [PLANT_WEST, PLANT_EAST] = [-18.5, -4.5],
+  LOFT = {
+    west: -21.6,
+    east: -1.4,
+    north: -39.2,
+    south: 39.4,
+    low: TERRACE + 0.9,
+    high: TERRACE + 3.3,
+    ridge: { x: -11.5, north: -33, south: 33.2 },
+  },
+  FELT = { surface: 'felt', colour: 0x77736a, wear: 0.4 },
+  SKY = { sky: true, floor: { surface: 'flags', colour: 0x3c4146 } },
+  UNDER_TILES = { ceiling: { follows: 'roof', high: 2.6 } };
+const inRow = (cut, at, ...parts) => ({ cut, at, parts });
+const level = ([x0, z0, x1, z1], y) => [[x0, y, z0], [x0, y, z1], [x1, y, z1], [x1, y, z0]]; // prettier-ignore
+const ON_TOP = withTowers(
+  inRow(
+    'z',
+    [PLANT_NORTH, PLANT_SOUTH],
+    inRow(
+      'x',
+      [LOFT.west, LOFT.east],
+      { name: 'gutterWest', ...SKY, sides: { crossNorth: 'open', plantWest: 'open' } },
+      inRow(
+        'z',
+        [LOFT.north],
+        { name: 'crossNorth', ...SKY, sides: { gutterEast: 'open' } },
+        { name: 'loftNorth', ...UNDER_TILES, doors: ['tanks'] },
+      ),
+      { name: 'gutterEast', ...SKY, sides: { plantEast: 'open' } },
+    ),
+    inRow(
+      'x',
+      [PLANT_WEST, -14.8, -8.4, PLANT_EAST],
+      { name: 'plantWest', ...SKY, sides: { gutterSouthWest: 'open' }, things: [{ thing: 'roofUnit', wide: 1.1, deep: 0.6, high: 0.9, places: [-6.5, -5.2, -3.9, 5].map(z => [PLANT_WEST - 0.6, z, WEST]) }] }, // prettier-ignore
+      { name: 'fans', doors: ['liftHall'] },
+      inRow('z', [-8], { name: 'tanks', doors: ['liftHall'] }, { name: 'liftHall', doors: [{ to: 'loftSouth', wide: 1.8, leaves: 2 }] }),
+      { name: 'coolers', doors: ['liftHall', 'plantEast'] },
+      { name: 'plantEast', ...SKY, sides: { gutterSouthEast: 'open' } },
+    ),
+    inRow(
+      'x',
+      [LOFT.west, LOFT.east],
+      { name: 'gutterSouthWest', ...SKY, sides: { crossSouth: 'open' } },
+      inRow('z', [LOFT.south], { name: 'loftSouth', ...UNDER_TILES }, { name: 'crossSouth', ...SKY, sides: { gutterSouthEast: 'open' } }),
+      { name: 'gutterSouthEast', ...SKY },
+    ),
+  ),
+);
+const ROOF = {
+  ...{ kind: 'sloped', surface: 'pantiles', colour: 0x9c4a3c, wear: 0.4, thick: 0.25, gutter: null },
+  edge: { high: 0.16, surface: 'metal', colour: 0x6f6a62, wear: 0.3 },
+  slopes: [
+    // each loft's three: to the west, to the east and hipped to its end
+    ...[
+      { from: LOFT.north, to: PLANT_NORTH, ridge: [LOFT.ridge.north, PLANT_NORTH] },
+      { from: PLANT_SOUTH, to: LOFT.south, ridge: [PLANT_SOUTH, LOFT.ridge.south] },
+    ].flatMap(({ from, to, ridge: [first, last] }) => [
+      [[LOFT.west, LOFT.low, from], [LOFT.west, LOFT.low, to], [LOFT.ridge.x, LOFT.high, last], [LOFT.ridge.x, LOFT.high, first]], // prettier-ignore
+      [[LOFT.east, LOFT.low, to], [LOFT.east, LOFT.low, from], [LOFT.ridge.x, LOFT.high, first], [LOFT.ridge.x, LOFT.high, last]], // prettier-ignore
+    ]),
+    [[LOFT.east, LOFT.low, LOFT.north], [LOFT.west, LOFT.low, LOFT.north], [LOFT.ridge.x, LOFT.high, LOFT.ridge.north]], // prettier-ignore
+    [[LOFT.west, LOFT.low, LOFT.south], [LOFT.east, LOFT.low, LOFT.south], [LOFT.ridge.x, LOFT.high, LOFT.ridge.south]], // prettier-ignore
+    { points: level([PLANT_WEST, PLANT_NORTH, PLANT_EAST, PLANT_SOUTH], TERRACE + 4.85), ...FELT },
+    // over the stairs at both ends
+    { points: level([-13.5, -46.7, -9.1, -40.6], TERRACE + 2.9), ...FELT },
+    { points: level([-13.8, 40.8, -9, 46.6], TERRACE + 2.9), ...FELT },
+  ],
+};
+
+/** Eight storeys of offices and classes along two corridors, over a cellar and under red tiles. */
 export default {
   name: 'Rektörlük (EA)',
   at: [85, -228.2],
@@ -193,7 +303,7 @@ export default {
               },
               east: {
                 cut: 'z',
-                into: 6,
+                into: 8,
                 part: {
                   name: 'archive',
                   use: [{ thing: 'steelShelves', rows: [4, 4], along: [0.5, 0.5], aisle: 1 }],
@@ -229,7 +339,7 @@ export default {
           },
           withTowers({
             cut: 'z',
-            at: [-9, 9],
+            at: bayLines(6, 10),
             parts: [
               {
                 cut: 'x',
@@ -237,7 +347,7 @@ export default {
                 parts: [
                   {
                     cut: 'z',
-                    at: [-32.7, -24.8, -16.9],
+                    at: [...bayLines(2), -23.7, -16.9],
                     parts: ['01', '03', '05', '07'].map(n => numbered(`z${n}`, `EA-Z${n}`, 'corridorWestN')),
                   },
                   { name: 'corridorWestN', sides: { corridorWest2: 'open' } },
@@ -258,7 +368,7 @@ export default {
                     ],
                   },
                   { name: 'corridorEastN', sides: { lobby: 'open' } },
-                  { cut: 'z', into: 5, part: { name: 'registry', use: 'office', doors: ['corridorEastN'] } },
+                  { cut: 'z', into: 6, part: { name: 'registry', use: 'office', doors: ['corridorEastN'] } },
                 ],
               },
               {
@@ -294,18 +404,16 @@ export default {
                         thing: 'wallRelief',
                         relief: { wide: 2.5, thick: 0.16, color: 0xa9874f, ground: 0x8a744c },
                         y: 2.1,
-                        places: [[-3.1, -8.91, 0]],
+                        places: [[-3.1, -9.98, 0]],
                       },
                       standing(ENGINEERING, [-8.4, 7.9, Math.PI]),
-                      picture([-9.15, -8.9, 0]),
-                      pots([-0.9, -8.1], [-0.9, 8.1], [-9.2, -8]),
-                      hose([-10.6, -8.89, 0]),
+                      picture([-9.15, -9.97, 0]),
+                      pots([-0.9, -9.1], [-0.9, 9.3], [-9.2, -9]),
+                      hose([-10.6, -9.96, 0]),
                       { thing: 'doormat', wide: 5.6, deep: 1.5, cloth: 0x2b2a2a, places: [[-3.1, 0, EAST]] },
                       {
-                        thing: 'flagpole',
-                        high: 2.6,
-                        long: 1,
-                        cloth: 0xc8202c,
+                        thing: 'standingFlag',
+                        ...hung,
                         places: [[-1.3, 5.9, 0]],
                       },
                     ],
@@ -316,7 +424,7 @@ export default {
                 cut: 'x',
                 at: [-17.2, -14.8, -8.4, -6],
                 parts: [
-                  { cut: 'z', into: 5, part: { name: 'accounts', use: 'office', doors: ['corridorWestS'] } },
+                  { cut: 'z', into: 6, part: { name: 'accounts', use: 'office', doors: ['corridorWestS'] } },
                   { name: 'corridorWestS', sides: { corridorWest2: 'open' } },
                   {
                     cut: 'z',
@@ -335,7 +443,7 @@ export default {
                     ],
                   },
                   { name: 'corridorEastS', sides: { lobby: 'open' } },
-                  { cut: 'z', into: 5, part: { name: 'bursar', use: 'office', doors: ['corridorEastS'] } },
+                  { cut: 'z', into: 6, part: { name: 'bursar', use: 'office', doors: ['corridorEastS'] } },
                 ],
               },
             ],
@@ -352,7 +460,7 @@ export default {
     upper({
       west: {
         cut: 'z',
-        at: [-26, -14, 9],
+        at: bayLines(3, 5, 10),
         parts: [
           {
             name: 'studio',
@@ -363,12 +471,12 @@ export default {
           },
           { name: 'control', use: 'soundStudio', doors: [{ to: 'corridorWest', along: 0.15 }] },
           { name: 'records', use: [{ thing: 'steelShelves', rows: [4, 6], along: [0.5, 0.5], aisle: 1.1 }], doors: ['corridorWest'] },
-          { cut: 'z', into: 5, part: { name: 'west', use: 'office', doors: ['corridorWest'] } },
+          { cut: 'z', into: 6, part: { name: 'west', use: 'office', doors: ['corridorWest'] } },
         ],
       },
       east: {
         cut: 'z',
-        at: [-18, -6, 6, 18],
+        at: bayLines(4, 7, 9, 12),
         parts: [
           { name: 'rector', use: 'office', doors: ['corridorEast'] },
           { name: 'secretary', use: 'office', doors: ['corridorEast', 'rector'] },
@@ -380,42 +488,28 @@ export default {
       north: inner(NORTH, ['guests', 'waitingRoom'], ['files', SHELVED], ['tea', 'waitingRoom']),
       south: inner(SOUTH, ['waiting', 'waitingRoom'], ['copies', 'office'], ['archive', SHELVED]),
     }),
-    {
-      height: 3.5,
-      outline: BAR,
-      rooms: withTowers({
-        cut: 'x',
-        at: [-14.8, -8.4],
-        parts: [
-          { name: 'terrace', sky: true, floor: { surface: 'flags', colour: 0x3c4146 }, doors: [{ to: 'liftHall', wide: 1.8, leaves: 2 }] },
-          {
-            cut: 'z',
-            at: [-38, -8, 8, 38.2],
-            parts: [
-              { name: 'crossNorth', doors: ['terrace'] },
-              { name: 'fans', doors: ['crossNorth'] },
-              { name: 'liftHall', sides: { terraceEast: 'glass' } },
-              { name: 'tanks', doors: ['crossSouth'] },
-              { name: 'crossSouth', doors: [{ to: 'terrace', along: 0.45 }] },
-            ],
-          },
-          { name: 'terraceEast', sky: true, floor: { surface: 'flags', colour: 0x3c4146 }, doors: [{ to: 'crossNorth' }] },
-        ],
-      }),
-    },
+    { height: 4.8, outline: BAR, rooms: ON_TOP },
   ],
+  roof: ROOF,
   lifts: LIFTS,
+  // its ends are blind (north/37)
   front: {
-    wall: { surface: 'concrete', colour: CREAM },
-    // one window to a bay, 25 of them, in the shade behind its balcony; a fin between two
-    windows: { every: 3.25, width: 2.5, sill: 0.95, head: 2.5, panes: [3, 1], frame: BROWN },
-    bands: { low: -0.2, high: 0.9, out: 1.1, surface: 'concrete', colour: CREAM },
-    piers: { every: 3.25, width: 0.22, out: 1, surface: 'concrete', colour: CREAM },
-    crown: { kind: 'parapet', high: 1.1, out: 0.9, surface: 'concrete', colour: CREAM },
+    wall: { surface: 'render', colour: LIT, wear: 0.34 },
+    windows: null,
+    crown: { kind: 'parapet', high: 1.05, out: 0.08, ...RENDER },
   },
   fronts: [
-    { near: [-4.5, -40.6], piers: false, bands: { low: -0.285, high: 0.935, out: 1.2, surface: 'concrete', colour: 0xb5673a } },
-    { near: [-18, -40.6], piers: false, bands: { low: -0.285, high: 0.935, out: 1.2, surface: 'concrete', colour: 0xb5673a } },
+    { near: [0.1, 25], ...longSide(1) },
+    { near: [0.1, 25], storeys: [0, 1], windows: LARGE },
+    { near: [0.1, 25], storeys: [2], windows: SMALL },
+    // the low walls beside the way to EB stand on the same lines as the bays over them
+    { near: [-23, 25], windows: { ...LARGE, at: [1, 2, 3, 4, 5, 6].map(i => (i - 0.29) * BAY) }, piers: { ...PIERS, past: 0, at: [0, 1, 2, 3, 4, 5, 6].map(i => (i + 0.21) * BAY) } }, // prettier-ignore
+    { near: [-23, -34], windows: { ...LARGE, at: [0.5 * BAY, 1.5 * BAY] }, piers: { ...PIERS, past: 0, at: [0, BAY, 2 * BAY] } },
+    { near: [-23, -10], ...longSide(0) },
+    { near: [-23, -10], storeys: [2], windows: SMALL },
+    { near: [-33, -10], windows: { every: 3.25, width: 2.5, sill: 0.95, head: 2.5, panes: [3, 1], frame: BROWN } },
+    ...[[PLANT_WEST, 0], [PLANT_EAST, 0], [-11, PLANT_SOUTH]].map(near => ({ near, wall: { surface: 'render', colour: 0xe9e6dc, wear: 0.3 } })), // prettier-ignore
+    { near: [PLANT_WEST, 0], windows: { at: [2.4, 5, 13, 17.6], width: 1.5, sill: 1.2, head: 1.9, panes: [2, 1], frame: BROWN } },
   ],
 };
 
@@ -431,7 +525,8 @@ export const around = {
         [0.2, 4.4],
       ],
       y: -1.8, // the road and the lawn fall away under it
-      under: 6.4,
+      under: 5.4, // a metre over the doors (north/04, 115)
+      lamps: { places: [[1.7, -1.9], [1.7, 1.9], [8.6, 0]], size: 0.36, colour: 0xf4efe2, rim: { out: 0.03, deep: 0.03, colour: 0xd8d4ca } }, // prettier-ignore
       ceiling: { surface: 'paint', colour: WHITE },
       thick: 1.1,
       surface: 'concrete',
@@ -468,8 +563,8 @@ export const around = {
   ramps: [{ from: [1.3, -13.4], to: [1.3, -4.2], y0: -0.6, y1: 0, width: 1.6, wall: { high: 0.9, surface: 'concrete', colour: CREAM } }],
   things: [
     { thing: 'wallName', letters: { text: 'EA', high: 0.28, out: 0.04, color: 0x262429 }, y: 1.6, places: [[3.81, 3.9, EAST]] },
-    { thing: 'flagpole', high: 9, stripes: [0xffffff], places: [[19, -7, 0]] },
-    { thing: 'flagpole', high: 9, cloth: 0x1f3f8f, places: [[19, -9.4, 0]] },
+    { thing: 'flagpole', high: 9, ...flown, places: [[19, -7, 0]] },
+    { thing: 'flagpole', high: 9, cloth: 0x1f3f8f, flag: { high: 1.6, long: 2.4 }, places: [[19, -9.4, 0]] },
   ],
 };
 
@@ -479,16 +574,16 @@ export const views = [
   { name: 'doors', eye: [13, 1.7, 0], look: [0, 1.8, 0] },
   { name: 'lobby', eye: [-2.5, 1.7, 7], look: [-21, 1.6, -5] },
   { name: 'corridor', eye: [-7.2, 8.7, -30], look: [-7.2, 8.4, 20] },
-  { name: 'terrace', eye: [-2, 26.2, 36], look: [-12, 25.5, 0] },
+  { name: 'roof', eye: [-22, 26.2, 5], look: [-19, 25.8, 36] },
 ];
 
 /** Drawn after the map and pictures of the place, each with its year where one is told. */
 export const known = [
   'outline (map)',
-  'eight storeys, 28 m: long bands of cream balconies, projecting piers every 7 m, brown frames; the tall north end with orange-brown stripes (street view 2014)',
-  'two revolving doors in brown frames side by side under the deep brown porch over the road, dark steps, dark ribbed rubber, a ramp behind a wall, two white flagpoles of 9 m',
+  'sixteen bays of 5.1 m between piers: large windows on the ground floor, a closed storey with two small ones to a bay, five rows of open balconies with a broad and a narrow window, a parapet, the white plant room over the four middle bays (photographs of 2014, 2019, 2022 and 2026)',
+  'two revolving doors in brown frames side by side under the deep brown porch over the road, dark steps, dark ribbed rubber, a ramp behind a wall, two flagpoles of 9 m',
   'rooms Z01, Z03, 302, 502; the radio 20 steps over the fifth floor',
-  'the roof terrace: grey wall slabs, dark slate, white and blue tube rail',
+  'red tiles to both sides of the plant room (pictures of 2022 and from the air, 2026)',
 ];
 /** Nobody could look these up: mend them here when somebody has been there. */
 export const guessed = [
@@ -498,5 +593,6 @@ export const guessed = [
   'the lobby through the whole depth, reception and guard',
   "the rector's rooms, council and senate on the sixth floor beside the radio",
   'the cellar and its way into EB',
+  'what stands in the plant room and under the tiles, the way from the stairs to the roof',
   'four steps (one picture shows five)',
 ];

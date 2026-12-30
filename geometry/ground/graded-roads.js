@@ -22,7 +22,7 @@ const MEET = 0.6, // metres at which points of two roads are one
   CLOSE = 16, // metres between the edges of two roads under which they are kept from standing far over each other
   LEVEL = 5, // metres between them that are level still
   BANKED = 2.8, // metres past that for one that the one may lie over the other
-  EVEN = 40, // how much a change of slope from one piece to the next counts against the rest
+  EVEN = 60, // how much a change of slope from one piece to the next counts against the rest
   ROUNDS = 600,
   SETTLED = 1e-4;
 
