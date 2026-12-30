@@ -491,3 +491,6 @@ export const MEDIAN_LOW = [
   },
   { kinds: ['bunchGrass'], every: 1.1, back: 0.6, loose: 0.8, chance: 0.3, needs: 0.3, size: [0.6, 1] },
 ];
+
+/** Lawns that no tree of the rows and woods stands on, a line round each: the one before G's ribs, over which the lane looks at the creeper that climbs them. */
+export const TREELESS = ['33.5,66 47,66 47,80 33.5,80'];

@@ -38,6 +38,7 @@ import {
   SINGLES_IN_PITS,
   STANDS,
   STRIPS,
+  TREELESS,
   TREES_BY_ROADS,
   TREES_BY_WALKS,
   WOOD,
@@ -122,6 +123,9 @@ const LINES = views.flatMap(({ name, eye: [x, , z], look: [lx, , lz] }) => {
 // Whether a tree of the rows and woods laid out elsewhere, which know nothing of the views, keeps its boughs out of the eyes of who stands at one.
 const EYES = views.filter(({ fly }) => !fly).map(({ eye: [x, , z] }) => ({ x, z })),
   isPastEyes = ({ x, z }) => EYES.every(eye => Math.hypot(eye.x - x, eye.z - z) > BEFORE_EYES);
+
+const treeless = TREELESS.map(readMapLine),
+  isTreeless = (x, z) => treeless.some(points => insidePolygon(points, x, z));
 
 const isToned = plant => Object.values(LOW).every(one => one.plant !== plant || one.tones);
 const sizedBy = (random, [least, most]) => least + (most - least) * random();
@@ -243,6 +247,7 @@ function treePlaces(isOpen, seed, clear = [], first = [], more = []) {
     numbers = [],
     set = (name, x, z, size) => {
       const form = formOf(name, random());
+      if (isTreeless(x, z)) return;
       if (conifers.has(name) ? nearRoof(x, z) : name === 'maple' && nearScreen(x, z)) return;
       numbers.push(x, 0, z, size, form);
     },
