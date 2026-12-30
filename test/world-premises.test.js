@@ -120,7 +120,7 @@ test('the rooms one flies at are begun from afar, and not those one flies past',
 
 test('a room furnished by a worker stands as the page would have furnished it', async () => {
   const plan = {
-      ...HUT,
+      ...HUT, peopleAtDoors: 5, at: [0, 0],
       outline: [[0, 0], [0, 9], [12, 9], [12, 0]],
       storeys: [{ height: 3, rooms: { name: 'room', use: 'classroom', doors: [{ at: [6, 9], wide: 1 }] } }],
     }, // prettier-ignore
@@ -133,7 +133,10 @@ test('a room furnished by a worker stands as the page would have furnished it', 
       premises = standWorldPremises(world, { plans: [plan] });
     world.camera.position.set(6, 1.7, 14);
     premises.update(1 / 60);
+    assert.equal(premises.furnished(plan), false);
     await premises.buildings[0].settle();
+    premises.update(1 / 60);
+    assert.equal(premises.furnished({ ...plan }), true);
     assert.ok(waited.length && waited.every(([mesh, wasShown]) => !wasShown && mesh.visible), 'furniture is shown once the card has it');
     const meshes = [];
     premises.buildings[0].group.traverse(({ geometry, material }) => {
