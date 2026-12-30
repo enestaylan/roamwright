@@ -106,7 +106,7 @@ export const yurt82 = slabHouse({
   doors: [{ at: [4.2, -19.3], wide: 1.5, high: 2.3, storey: -1 }],
   around: {
     services: { pipes: 0, units: 4, hoods: 8, boxes: 0, colour: 0x8f9394, seed: 82 },
-    flights: [{ from: [4.2, -23.9], to: [4.2, -21.3], y0: -CELLAR - 1.25, y1: -CELLAR, width: 1.8, steps: 8, surface: 'concrete', colour: 0xaaa69b, rail: { at: [0.04, 0.96], thick: 0.04, bars: 6, colour: ANTHRACITE } }], // prettier-ignore
+    flights: [{ from: [4.2, -23.9], to: [4.2, -21.3], y0: -CELLAR - 1.25, y1: -CELLAR, width: 1.8, steps: 8, surface: 'concrete', colour: 0xaaa69b, rail: { thick: 0.04, bars: 6, colour: ANTHRACITE } }], // prettier-ignore
     things: [
       panelsAt(
         FIRST + 6 * EACH + 0.02,

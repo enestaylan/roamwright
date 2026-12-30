@@ -29,7 +29,7 @@ const LEVELS = [3.4, 3, 3, 3, 3],
 const PANELS = { levels: LEVELS, cellar: CELLAR, wall: PANEL, window: WINDOW, stair: STAIR };
 const box = (x0, x1, z0, z1) => [[x0, z0], [x0, z1], [x1, z1], [x1, z0]]; // prettier-ignore
 
-const RAIL = { at: [0.04, 0.96], thick: 0.045, bars: 1, colour: 0x2a2c2d },
+const RAIL = { thick: 0.045, bars: 1, colour: 0x2a2c2d },
   STONE = { surface: 'granite', colour: 0xb7b0a2 },
   CARPET = { surface: 'granite' },
   // the way out of a wall that looks east
@@ -51,7 +51,7 @@ export const yurt78 = panelHouse({
     porches: [{ outline: [[0.02, 11.4], [3.4, 11.4], [3.4, 1.4], [0.02, 1.4]], under: 2.95, thick: 1.15, ...{ surface: 'render', colour: 0xe6e1d5 }, piers: { places: [[1.9, 1.75], [1.9, 11.05]], size: [2.9, 0.5], surface: 'render', colour: 0xd9d1bd } }], // prettier-ignore
     aprons: [{ outline: [[0.05, 11.5], [3.6, 11.5], [3.6, 1.3], [0.05, 1.3]], y: 0, ...STONE }], // prettier-ignore
     flights: [
-      { ...CARPET, from: [5.7, COURT[1]], to: [3.6, COURT[1]], y0: -0.98, y1: 0, width: 4.6, steps: 7, colour: 0x8a2430, rail: { ...RAIL, at: [0.02, 0.98], colour: 0xb9822f } },
+      { ...CARPET, from: [5.7, COURT[1]], to: [3.6, COURT[1]], y0: -0.98, y1: 0, width: 4.6, steps: 7, colour: 0x8a2430, rail: { ...RAIL, colour: 0xb9822f } },
       ...[-1, 1].map(side => ({ ...CARPET, from: [5.7, COURT[1] + side * 3.55], to: [3.6, COURT[1] + side * 3.55], y0: -0.98, y1: 0, width: 2.5, steps: 7, colour: 0xc9c2b2 })),
     ], // prettier-ignore
     // The red walk forks towards the car park and the path alongside the wing. Both end at the head of the outdoor steps.
@@ -91,7 +91,7 @@ export const yurt77 = panelHouse({
     // up to the road, stone to one side of the rail and a strip of grey cloth to the other
     flights: [
       { from: [LANDING.x, ROAD[1] + 1.6], to: [LANDING.x + 1.9, ROAD[1] + 1.6], y0: 0, y1: LANDING.high, width: 2.8, steps: LANDING.steps, ...STONE, cheeks: { width: 0.3, rise: 0.3, colour: 0xc9c2b2 } },
-      { from: [LANDING.x, ROAD[1] - 1.2], to: [LANDING.x + 1.9, ROAD[1] - 1.2], y0: 0, y1: LANDING.high, width: 2.8, steps: LANDING.steps, ...CLOTH, cheeks: { width: 0.3, rise: 0.3, colour: 0xc9c2b2 }, rail: { ...RAIL, at: [0.97], colour: 0x5f7f8c } },
+      { from: [LANDING.x, ROAD[1] - 1.2], to: [LANDING.x + 1.9, ROAD[1] - 1.2], y0: 0, y1: LANDING.high, width: 2.8, steps: LANDING.steps, ...CLOTH, cheeks: { width: 0.3, rise: 0.3, colour: 0xc9c2b2 }, rail: { ...RAIL, colour: 0x5f7f8c } },
       { from: [4.2, -25.6], to: [4.2, -21.6], y0: -1.85, y1: 0, width: 2.7, steps: 12, ...STONE, rail: RAIL },
     ], // prettier-ignore
     things: [

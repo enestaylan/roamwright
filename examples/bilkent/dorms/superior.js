@@ -204,6 +204,6 @@ export const canteen = shellPlan({
       { outline: [walls[0].at(0.3, 0.05), walls[0].at(0.3, 7.6), low.at(low.long / 2, 8.8), [13, 12], [20, 10.8], [23.5, 8.6], walls[4].at(walls[4].long, 0.05), walls[3].at(walls[3].long, 0.05), walls[2].at(0, 0.05), low.at(0, 0.05)], y: 0, surface: 'flags', colour: 0xc9bfa9 }, // prettier-ignore
       ...arcade.map(({ from, to }, i) => ({ outline: [walls[i].at(from, 0.05), walls[i].at(to, 0.05), walls[i].at(to, -ARCADE.deep), walls[i].at(from, -ARCADE.deep)], y: 0, surface: 'flags', colour: 0xc9bfa9 })), // prettier-ignore
     ],
-    flights: [{ from: high.at(high.long / 2, 4.1), to: high.at(high.long / 2, 1.9), y0: LOWER - 0.96, y1: LOWER, width: 4.6, steps: 6, surface: 'stone', colour: 0xcdbf9f, cheeks: { width: 0.35, rise: 0.25, colour: TRAVERTINE }, rail: { at: [0.06, 0.94], colour: 0xb9bcbe } }], // prettier-ignore
+    flights: [{ from: high.at(high.long / 2, 4.1), to: high.at(high.long / 2, 1.9), y0: LOWER - 0.96, y1: LOWER, width: 4.6, steps: 6, surface: 'stone', colour: 0xcdbf9f, cheeks: { width: 0.35, rise: 0.25, colour: TRAVERTINE }, rail: { colour: 0xb9bcbe } }], // prettier-ignore
   },
 });

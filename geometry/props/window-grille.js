@@ -33,20 +33,24 @@ export const windowGrille = definePart(
   (into, own) => {
     const { wide, high, off, bulge, apart, thick, of, color, detail } = own,
       half = wide / 2,
+      rung = thick * 1.5,
+      bottom = rung / 2,
+      top = high - bottom,
+      span = top - bottom,
       out = off + bulge;
     within(into, of, own, builder => {
       const { plate, tube } = metalBench(builder, own, color),
         many = Math.max(2, Math.round(wide / apart / (detail ? 2 : 1))),
-        side = bulge ? [[0, off], [high * 0.1, out], [high * 0.42, out], [high * 0.62, off], [high, off]] : [[0, off], [high, off]]; // prettier-ignore
+        side = bulge ? [[bottom, off], [bottom + span * 0.1, out], [bottom + span * 0.42, out], [bottom + span * 0.62, off], [top, off]] : [[bottom, off], [top, off]]; // prettier-ignore
       for (let i = 0; i <= many; i++) {
         const x = -half + (wide * i) / many;
-        tube(side.map(([y, z]) => [x, y, z]), { thick: thick * (detail ? 1.6 : 1) }); // prettier-ignore
+        tube(side.map(([y, z]) => [x, y, z]), { thick: detail ? rung : thick }); // prettier-ignore
       }
       if (detail < 2)
         for (const [y, z] of bulge ? [side[0], side[2], side[4]] : [side[0], [high / 2, off], side[1]])
-          plate([-half, y, z], [half, y, z], thick * 1.5, thick * 1.5);
-      for (const x of [-half, half]) for (const y of [0, high]) plate([x, y, 0], [x, y, off], thick * 1.5, thick * 1.5);
+          plate([-half, y, z], [half, y, z], rung, rung);
+      for (const x of [-half, half]) for (const y of [bottom, top]) plate([x, y, 0], [x, y, off], rung, rung);
     });
-    return { top: standAt(own, [0, high, off]) };
+    return { top: standAt(own, [0, top, off]) };
   },
 );

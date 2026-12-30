@@ -56,7 +56,7 @@ export const rowHouses = steppedHouses(
         { outline: [[3.2, 8], [3.2, 9.9], [5.6, 9.9], [5.6, 8]], y: -RISE, surface: 'flags', colour: 0xb3aca0 },
         { outline: [[8, 3.85], [8, 7.3], [14.75, 7.3], [14.75, 3.85]], y: 0, surface: 'granite', colour: 0xcbbf9f, wear: 0.35 },
       ], // prettier-ignore
-      flights: [{ from: [DOOR[0], 7.3 + STEPS * 0.33], to: [DOOR[0], 7.3], y0: -RISE, y1: 0, width: 4.4, steps: STEPS, surface: 'granite', colour: 0xc9bd9e, cheeks: { width: 0.4, rise: 0.3, colour: 0xcdc2a6 }, rail: { at: [0.02, 0.98], thick: 0.06, bars: 1, colour: RAIL } }], // prettier-ignore
+      flights: [{ from: [DOOR[0], 7.3 + STEPS * 0.33], to: [DOOR[0], 7.3], y0: -RISE, y1: 0, width: 4.4, steps: STEPS, surface: 'granite', colour: 0xc9bd9e, cheeks: { width: 0.4, rise: 0.3, colour: 0xcdc2a6 }, rail: { thick: 0.06, bars: 1, colour: RAIL } }], // prettier-ignore
     },
   },
   [
