@@ -62,9 +62,11 @@ export function createPlaceLife({
   function* onFoot() {
     for (const { figures } of everybody) yield* figures;
   }
-  function movers({ groundAt, free = null }) {
+  function movers({ groundAt, free = null, isRaining }) {
     line = startLine?.(groundAt, onFoot) ?? null;
-    everybody = (outdoors?.(groundAt, line) ?? []).map(options => createPlacePeople({ free, waitsFor: line?.isDriven, ...options, hour }));
+    everybody = (outdoors?.(groundAt, line) ?? []).map(options =>
+      createPlacePeople({ free, waitsFor: line?.isDriven, isRaining, ...options, hour }),
+    );
     const behind = housePosts(houses),
       working = [...posts, ...(behind.length ? [{ posts: behind, seed: 5, seen: HOUSE_SEEN, inRooms: true }] : [])].map(
         ({ seen = POSTS_SEEN, inRooms = false, ...told }) => ({

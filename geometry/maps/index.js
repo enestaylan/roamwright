@@ -11,4 +11,5 @@ export { mendMapData } from './map-check.js';
 export { readMapFeatures, readMapLine } from './map-features.js';
 export { createMapGround } from './map-ground.js';
 export { createRasterGround } from './map-heights.js';
+export { nestedHeights } from './nested-heights.js';
 export { holdHeights } from './held-heights.js';

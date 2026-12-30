@@ -1,5 +1,5 @@
 /**
- * What stands in a square, a park and on a campus: globe lamps with one globe or two, bowls that light the trees over them, bins on a post, floodlights on the ground and on masts, bare
+ * What stands in a square, a park and on a campus: globe lamps with one globe, a pair or a cluster, bowls that light the trees over them, bins on a post, floodlights on the ground and on masts, bare
  * flagpoles, a pillar pasted with posters, a glazed notice board, a stone box of clipped balls, the boom before a car park. `buildFitting` (street-fittings.js) makes each by its name.
  *
  * @level part
@@ -154,21 +154,27 @@ export const SQUARE_FITTINGS = Object.freeze({
     faces.use(SURFACE.metal, C(IRON), 0.4);
     faces.slab([long + 0.1, long + 0.17], [0, at + 0.04], [-0.05, 0.05], SIDE.all); // the fork it lies in
   },
-  /** `globes` 1 or 2, `up` metres to their middle, `round` one's radius, `colour` of the post. */
+  /** `globes` in a ring or one on the post, `up` metres to their middle, `round` one's radius, `colour` of the post. */
   globe(faces, { globes = 1, up = 3.12, round = 0.24, colour = IRON }) {
-    const reach = globes > 1 ? round + 0.2 : 0,
+    const reach = globes > 1 ? Math.max(round + 0.2, (round + 0.03) / Math.sin(Math.PI / globes)) : 0,
+      cups = Array.from({ length: globes }, (_, i) => {
+        const turn = (i * Math.PI * 2) / globes;
+        return [Math.cos(turn) * reach, Math.sin(turn) * reach];
+      }),
       top = globes > 1 ? up - round - 0.28 : up - round + 0.02;
     faces.use(SURFACE.metal, C(colour), 0.3, GLOSS);
     faces.turned([0, 0, 0], [[0.13, 0], [0.13, 0.05], [0.105, 0.09], [0.105, 0.34], [0.05, 0.46], [0.04, 0.5], [0.032, top]], { sides: 12 }); // prettier-ignore
-    for (const side of globes > 1 ? [-1, 1] : [0]) {
-      if (side) {
-        faces.bar([0, top - 0.05, 0], [side * reach * 0.75, top + 0.02, 0], 0.018);
-        faces.bar([side * reach * 0.75, top + 0.02, 0], [side * reach, up - round, 0], 0.018);
+    for (const [x, z] of cups) {
+      if (reach) {
+        const elbow = [x * 0.75, top + 0.02, z * 0.75];
+        faces.bar([0, top - 0.05, 0], elbow, 0.018);
+        faces.bar(elbow, [x, up - round, z], 0.018);
       }
-      faces.turned([side * reach, up - round, 0], [[0.05, -0.05], [0.1, 0], [0.1, 0.045], [0.07, 0.06]], { sides: 10 }); // prettier-ignore
+      faces.turned([x, up - round, z], [[0.05, -0.05], [0.1, 0], [0.1, 0.045], [0.07, 0.06]], { sides: 10 }); // prettier-ignore
     }
     faces.use(SURFACE.lamp, LIT, 0);
-    for (const side of globes > 1 ? [-1, 1] : [0]) faces.turned([side * reach, up, 0], ball(round, 9), { sides: 16 });
+    const glass = ball(round, 9);
+    for (const [x, z] of cups) faces.turned([x, up, z], glass, { sides: 16 });
   },
   /**
    * A post with a bowl that throws its light up: `up` metres to its rim, `round` the bowl's radius, `deep` how deep it is against a round one (a flat dish at 0.35); with `flutes` its shaft is a cast one, so many ribs round it, with

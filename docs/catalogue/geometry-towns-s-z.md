@@ -780,7 +780,7 @@ buildFitting(faces, { ...light, x: 5, lamps: 4, wide: 0.22, apart: 0.42, lean: 1
 buildFitting(faces, { kind: 'lamp', twin: true, up: 10, arm: 3, bow: 0.6, coat: 0xc3c4c6, view: OPEN_SKY, x: 10, y: 0, z: 0, ax: 1, az: 0, pick: 0.6 });
 buildFitting(faces, { kind: 'lightMast', heads: 6, up: 18, x: 15, y: 0, z: 0, ax: 1, az: 0, pick: 0.5 });
 buildFitting(faces, { kind: 'islandSign', fork: true, x: 18, y: 0, z: 0, ax: 1, az: 0, pick: 0.5 });
-buildFitting(faces, { kind: 'globe', globes: 2, up: 4, x: 0, y: 0, z: 0, ax: 1, az: 0, pick: 0.3 });
+buildFitting(faces, { kind: 'globe', globes: 4, up: 4, x: 0, y: 0, z: 0, ax: 1, az: 0, pick: 0.3 });
 buildFitting(faces, { kind: 'pillar', posters: 12, colour: 0x8e3b2e, x: 4, y: 0, z: 0, ax: 1, az: 0, pick: 0.7 });
 ```
 
@@ -1630,7 +1630,7 @@ textWidth('Ankara Garı'); // how broad it is, in the same measure
 
 ## Inner parts that several share
 
-- `geometry/towns/square-fittings.js`: What stands in a square, a park and on a campus: globe lamps with one globe or two, bowls that light the trees over them, bins on a post, floodlights on the ground and on masts, bare flagpoles, a pillar pasted with posters, a glazed notice board, a stone box of clipped balls, the boom before a car park.
+- `geometry/towns/square-fittings.js`: What stands in a square, a park and on a campus: globe lamps with one globe, a pair or a cluster, bowls that light the trees over them, bins on a post, floodlights on the ground and on masts, bare flagpoles, a pillar pasted with posters, a glazed notice board, a stone box of clipped balls, the boom before a car park.
 - `geometry/towns/town-interior.js`: Which cells of a town's plan lie inside its walls.
 - `geometry/towns/underfoot-things.js`: What lies in the ground of a town of today and on it: iron lids over what runs below, gratings where the rain goes, and what people and trees let fall.
 - `geometry/towns/wall-tags.js`: What is sprayed by night on the shutters and walls of a town: a name written in one breath with a single can, or swollen letters filled with a pale colour inside a dark line.

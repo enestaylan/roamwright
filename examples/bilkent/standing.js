@@ -3,9 +3,12 @@
  * asked at every step: a worker that has laid the ground does it (`worker.js`).
  * @module
  */
+import { solidsAround } from 'roamwright/geometry/premises/around-house.js';
 import { PointBuckets } from 'roamwright/geometry/ground/point-buckets.js';
 import { solidsOfRows } from 'roamwright/geometry/towns/furnished-ways.js';
 import { blocksOf } from 'roamwright/motion/towns/foot-blocks.js';
+import { plans } from './buildings.js';
+import { DRUM } from './data/planting.js';
 import { LAID } from './data/furniture.js';
 import { avenueLamps, junctionPosts } from './center/roadside.js';
 import { builtAt, outlines } from './country.js';
@@ -36,6 +39,17 @@ const GROUND_COVER = new Set(['bunchGrass', 'thistle', 'yarrow', 'ivyMat']), // 
 // outlines beside the map's houses in which nothing grows
 const BARE = [...SLOPE_SHEDS, ...PLAY_CLEAR];
 
+// Where the low branches can reach a chair or a table on the terraces of the southern faculties.
+// Include space for the person at it. Overhead fittings and upper balconies stay clear by height.
+const terraces = () =>
+  plans
+    .filter(({ at }) => at?.[1] >= 245 && at[1] < 350)
+    .flatMap(plan => {
+      const things = plan.around?.things ?? [],
+        sizes = Object.fromEntries(things.map(({ thing }) => [thing, [1, 1]]));
+      return solidsAround(plan, { things }, sizes);
+    });
+
 /** @param {number} x @param {number} z @returns {boolean} Whether a place lies in no house: no grass grows in one, and no tree. */
 export const isOutside = (x, z) => !builtAt(x, z);
 
@@ -53,13 +67,14 @@ export const isGrown = (x, z) => isOutside(x, z) && !isOdeon(x, z);
 export function standingOn({ surfaceAt, groundAt }, roads) {
   const known = [...ROUNDED, ...avenueLamps(() => 0), ...junctionPosts(() => 0)], // where they stand: how high nobody asks here
     isSoft = (x, z) => !isOdeon(x, z) && !HARD.has(surfaceAt(x, z)),
-    isOpen = (x, z) => isOutside(x, z) && isSoft(x, z),
+    isOpen = (x, z) => isOutside(x, z) && isSoft(x, z) && Math.hypot(x - DRUM.x, z - DRUM.z) > DRUM.r,
     crossed = crossings(),
     placed = [...known, ...EXTRA_BLOCKS],
     byWays = furniture({ standing: [...placed, ...yardPlaces], crossings: crossed, isFree: isOpen }),
     furnished = [...byWays, ...EXTRA_ROWS],
     clear = [
       ...[...furnished, ...placed].map(({ x, z }) => ({ x, z, r: 2 })),
+      ...blocksOf(terraces(), { heightAt: groundAt, room: 1.8 }),
       ...BENCHES.map(({ x, z }) => ({ x, z, r: 2.3 })), // no bough in the lap of who sits there
       ...crossed.map(({ x, z }) => ({ x, z, r: 7 })),
       ...doorsOfCampus().map(({ x, z, nx, nz }) => ({ x: x + nx * 2.2, z: z + nz * 2.2, r: 3.6 })),

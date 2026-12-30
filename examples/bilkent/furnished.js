@@ -18,6 +18,7 @@ import { classOf, isOfStaff } from './road-looks.js';
 import { LOT_LAMPS } from './roads.js';
 import { OTHER_STOPS, campusSigns } from './signs.js';
 import { STAFF_LAMPS } from './staff-quarter.js';
+import { MESCIT } from './stops.js';
 import { WALKS } from './walks.js';
 
 const SEEN = 620, // metres from the square within which roads are furnished
@@ -49,10 +50,12 @@ export function furniture({ standing, crossings, isFree }) {
       return spot && isFree(spot.x, spot.z) ? [{ kind: 'stop', pick: 0.5, ...SHELTER, ...spot }] : [];
     }),
     known = campusSigns({ isFree, isOnRoad, crossings }),
-    placed = [...lots, ...stops, ...known, ...STREET_THINGS, ...COURT_FITTINGS, ...TERRACE_FITTINGS],
+    // The short stop by the lawn has a paved base and a twin-arm mast to its right.
+    mast = { ...LOT_LAMP, x: 201.6, z: 145.2, ax: MESCIT.ax, az: MESCIT.az, up: 9.6 },
+    placed = [...lots, ...stops, MESCIT, mast, ...known, ...STREET_THINGS, ...COURT_FITTINGS, ...TERRACE_FITTINGS],
     // The adjoining road can put a mast in the same island. Its staked trees stand before any more furniture.
     occupied = [...standing, ...placed, ...SAPLINGS],
-    clear = [...crossings.map(({ x, z }) => ({ x, z, r: 6 })), ...stops.map(({ x, z }) => ({ x, z, r: 5 }))],
+    clear = [...crossings.map(({ x, z }) => ({ x, z, r: 6 })), ...[...stops, MESCIT].map(({ x, z }) => ({ x, z, r: 5 }))],
     roads = ROUND_ROADS.filter(road => classOf(road) && isNear(road.line)),
     byRoads = furnishWays({
       ways: roads.map(road => ({ ...road, things: BY_ROADS[classOf(road)] })),

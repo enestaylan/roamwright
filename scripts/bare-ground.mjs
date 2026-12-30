@@ -10,7 +10,7 @@
  */
 export function bareGround() {
   const { renderer, camera, land, worldGroup } = window.world,
-    { cx = 0, cz = 0, bx = land.bound, bz = land.bound } = land.extent ?? {},
+    { cx = 0, cz = 0, bx = land.bound, bz = land.bound } = land.border?.extent ?? land.extent ?? {},
     gl = renderer.getContext(),
     [wide, high] = [gl.drawingBufferWidth, gl.drawingBufferHeight],
     reach = Math.max(bx * (high / wide), bz),

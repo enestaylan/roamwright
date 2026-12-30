@@ -10,8 +10,6 @@ import { RENDER_LAYERS } from '../rendering/gpu/context.js';
 import { createSignalLamps } from '../rendering/light/signal-lamps.js';
 import { createStillSunShadow } from '../rendering/shadows/still-sun-shadow.js';
 import { FLEET_REACH, createVehicleFleet } from '../rendering/vehicles/vehicle-fleet.js';
-import { carsInBays, createStreetTrafficView } from '../rendering/vehicles/street-traffic-view.js';
-import { tyresOf } from '../rendering/vehicles/vehicle-ground.js';
 
 const LOOK = { r: 0.5, g: 0.1, b: 0.1, metal: 0.4, roll: 0, steer: 0, lights: 0, signals: 0 };
 const viewer = () => {
@@ -47,6 +45,13 @@ test('a vehicle is drawn once, plainer the farther it is, and not at all behind 
   assert.deepEqual(drawn([0, -near + 1]), ['saloon-1: 1']);
   const faces = fleet.meshes.filter(({ name }) => name.startsWith('saloon-')).map(({ geometry }) => geometry.drawRange.count);
   faces.forEach((count, level) => assert.ok(!level || count < faces[level - 1]));
+  // on a slope it lies as told: turned, its nose up, its left side up
+  fleet.begin(camera);
+  fleet.put('saloon', 1, -1.5, -5, 0.7, 0.2, LOOK, 0.1);
+  fleet.end();
+  const laid = new THREE.Matrix4().fromArray(fleet.meshes.find(({ visible }) => visible).instanceMatrix.array),
+    told = new THREE.Matrix4().makeRotationFromEuler(new THREE.Euler(-0.2, 0.7, 0.1, 'YXZ')).setPosition(1, -1.5, -5);
+  laid.elements.forEach((each, i) => assert.ok(Math.abs(each - told.elements[i]) < 1e-6, `${i}: ${each}, not ${told.elements[i]}`));
   // a mirror of water shows the plainer form its shadow has, and the eye its own again
   const [{ geometry }] = fleet.meshes,
     mirror = viewer(),
