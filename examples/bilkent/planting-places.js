@@ -56,6 +56,8 @@ import {
   TREES_BY_WALKS,
   WOOD,
 } from './data/planting.js';
+import { trees as mosqueTrees } from './mosque/gardens.js';
+import { onMap, TERRACE, west } from './mosque/site.js';
 import { PRECINCT } from './levels.js';
 import { isOfQuarter } from './lojmans/wood.js';
 import { ROUND_ROADS } from './outskirts.js';
@@ -99,6 +101,8 @@ export function treeRows(trees, seed) {
   const random = mulberry32(seed * 13 + 3);
   return Float32Array.from(trees.flatMap(({ kind, x, z, size }) => [x, 0, z, size, formOf(kind, random())]));
 }
+
+const gardenPlots = insideFootprints([TERRACE.points, ...west.areas.map(area => area.points)]);
 
 const isNear = line => line.some(([x, z]) => Math.hypot(x + 30, z - 60) < SEEN),
   roads = ROUND_ROADS.filter(road => classOf(road) && isNear(road.line)),
@@ -306,7 +310,7 @@ function treePlaces(isOpen, seed, clear = [], first = [], more = []) {
         size *= 0.8;
       }
       const kind = formOf(name, form ?? of(x, z, 13));
-      if (isTreeless(x, z) || (!isTold && insidePolygon(eastBank, x, z))) return;
+      if (isTreeless(x, z) || (!isTold && (insidePolygon(eastBank, x, z) || gardenPlots(x, z)))) return;
       if (form === undefined && (conifers.has(name) ? nearRoof(x, z) : name === 'maple' && nearScreen(x, z))) return;
       numbers.push(x, 0, z, size, kind);
     },
@@ -379,6 +383,11 @@ function treePlaces(isOpen, seed, clear = [], first = [], more = []) {
   for (const { kind, x, z, size } of hillTrees(numbers, isOpen)) if (isPastEyes({ x, z })) set(kind, x, z, size);
   for (const { kind, x, z, size } of [...coffeeGrounds.trees, ...centerGrounds.trees]) set(kind, x, z, size);
   for (const { name, x, z, size } of DRUM.stems) set(name, x, z, size);
+  for (const { kind, places, size } of mosqueTrees)
+    for (const [u, v] of places) {
+      const [x, z] = onMap(u, v);
+      set(kind, x, z, size, random(), true);
+    }
   return Float32Array.from(numbers);
 }
 

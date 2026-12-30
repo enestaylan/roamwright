@@ -18,10 +18,14 @@ test('every surface fits beside both worn sides in the same byte', () => {
     colour = [120, 100, 80];
   for (const kind of Object.values(SURFACE)) assert.ok(kind < SURFACES && kind + 3 * SURFACES <= 255);
   faces.use(SURFACE.travertine, colour).slab([0, 1], [0, 1], [0, 1], SIDE.all);
-  faces.use(SURFACE.paint, colour).panel(3, 0, 4, 1);
+  faces.use(SURFACE.mottledTravertine, colour).slab([2, 3], [0, 1], [0, 1], SIDE.all);
+  faces.use(SURFACE.paint, colour).panel(4, 0, 5, 1);
   const parts = faces.parts(),
-    [stone, paint] = facesApart(parts, [SURFACE.travertine]);
+    [stone, rest] = facesApart(parts, [SURFACE.travertine]),
+    [mottled, paint] = facesApart(rest, [SURFACE.mottledTravertine]);
   assert.equal(stone.faces, 6);
+  assert.equal(mottled.faces, 6);
+  assert.equal(mottled.kind[0], SURFACE.mottledTravertine + 3 * SURFACES);
   assert.equal(paint.faces, 1);
   assert.equal(stone.box, parts.box);
   assert.equal(stone.kind[0], SURFACE.travertine + 3 * SURFACES);
