@@ -6,6 +6,7 @@
  */
 import { tableWithChairs } from 'roamwright/geometry/rooms/cafe-tables.js';
 import { placesAlong } from 'roamwright/math/plane/along-line.js';
+import { loadingDoors } from './service.js';
 import { CANOPY } from '../data/center.js';
 
 const DARK = 0x24282b,
@@ -244,7 +245,7 @@ export const PLANTERS = court.filter(({ thing }) => thing === 'windowBox');
 
 /** All of it, for the plan's `around`. */
 export const around = {
-  things: [...court, ...gable, ...cafes, ...restaurants, ...roof, ...lower, ...returnBay],
+  things: [...court, ...gable, ...cafes, ...restaurants, ...roof, ...lower, ...returnBay, ...loadingDoors],
   porches: [canopyOver(74, 98, BUMP + 0.02, 4.2), canopyOver(155, 175, STATION.z + 0.02, 4), canopyOver(188, 213, STATION.z + 0.02, 3.4)],
   parasols: [
     {
@@ -267,6 +268,8 @@ export const around = {
     },
   ],
   aprons: [
+    {surface:'setts',seed:4,y:-4.97,outline:[[-14.93,142.09],[-14.93,145.69],[-13.59,145.69],[-13.59,142.09]]}, // prettier-ignore
+    {surface:'setts',seed:4,y:-0.12,outline:[[-2.59,142.27],[-2.59,145.87],[-0.9,145.87],[-0.9,142.27]]}, // prettier-ignore
     {
       outline: [[71.4, BUMP + 0.02], [122.45, BUMP + 0.02], [122.45, 116.25], [STATION.x - 0.03, 116.2], [STATION.x - 0.03, EDGE], [71.4, EDGE]], // prettier-ignore
       ...{
@@ -291,6 +294,23 @@ export const around = {
     },
   ],
   flights: [
+    // From the road crossing to the west walk. Rest twice on the 4.85 m climb.
+    {
+      from: [-13.59, 143.89],
+      to: [-2.59, 144.07],
+      y0: -4.97,
+      y1: -0.12,
+      width: 3.6,
+      steps: 28,
+      landings: [
+        { after: 9, long: 1.25 },
+        { after: 19, long: 1.25 },
+      ],
+      surface: 'granite',
+      colour: 0x827e73,
+      cheeks: { width: 0.18, rise: 0.1 },
+      rail: { at: [0, 1], colour: 0x335e48 },
+    },
     {
       ...{ from: [58.8, 147.4], to: [58.8, 141], y0: -0.8, y1: -DEEP, width: 24.4, steps: 16, surface: 'granite', colour: 0xa9a59b },
       ...{

@@ -28,11 +28,12 @@ import { readBuilding } from '../geometry/premises/building-plan.js';
 import { FOOTING } from '../geometry/premises/plan-rooms.js';
 import { along, wayThrough } from '../math/plane/ways.js';
 import { insidePolygon } from '../math/plane/polygon.js';
+import { carsInBays } from '../rendering/vehicles/street-traffic-view.js';
 import { PLACE_FIELDS } from '../rendering/maps/place-kinds.js';
 import { checkWholeRows } from '../runtime/kinds/check-rows.js';
 
-const ground = campusGround(laidPlans),
-  campus = layCountry(ground),
+const groundPlan = campusGround(laidPlans),
+  campus = layCountry(groundPlan),
   // It stands by files of its own (examples/bilkent/odeon/) in place of a body, and its doors open on the stone those lay.
   OF_ITSELF = 'odeon';
 
@@ -108,7 +109,8 @@ test('the whole Center footprint, including the annex, stays clear of trees and 
 });
 
 test('every marked space in the Center car park is available to the cars, clear of the crossing and trolley return', () => {
-  const { areas, bays } = centerGrounds,
+  const { areas } = centerGrounds,
+    bays = centerGrounds.bays.filter(bay => bay.lot === 'center'),
     lot = areas.find(({ surface, points }) => surface === 'asphalt' && points).points,
     stripes = areas
       .filter(({ surface, points }) => surface === 'paint' && points[2][0] - points[0][0] < 0.11)
@@ -127,6 +129,45 @@ test('every marked space in the Center car park is available to the cars, clear 
     for (const dx of [-1.275, 1.275])
       for (const dz of [-2.5, 2.5]) assert.ok(insidePolygon(lot, x + dx, z + dz), `off the asphalt at ${x}, ${z}`);
   }
+});
+
+test('both malls share the parked cars across four lots with room around the trees and lamps', () => {
+  const { bays, taken, trees, lamps, benches } = centerGrounds,
+    cars = carsInBays(bays, { heightAt: campus.heightAt, seed: 5, taken }),
+    lots = Map.groupBy(bays, bay => bay.lot);
+  assert.equal(lots.size, 4);
+  assert.ok(cars.length <= 81, 'more cars than stood before the Center alone');
+  for (const [name, spaces] of lots) {
+    const parked = cars.filter(({ x, z }) => spaces.some(bay => Math.hypot(bay.x - x, bay.z - z) < 0.6));
+    assert.ok(parked.length >= 0.25 * spaces.length && parked.length <= 0.4 * spaces.length, name);
+    for (const { x, z } of spaces) assert.equal(campus.surfaceAt(x, z), 'asphalt', name);
+  }
+  for (const { x, z } of [...trees, ...lamps, ...benches]) assert.equal(campus.surfaceAt(x, z), 'grass', [x, z].join());
+});
+
+test('both malls meet the road and the west lawn on level landings with a rail on each side', () => {
+  const steps = groundPlan.flights.filter(
+    ({ from: [x, z] }) => (x > 480 && x < 515 && Math.abs(z + 1538) < 1) || (x > 658 && x < 680 && Math.abs(z + 1579) < 1),
+  );
+  assert.equal(steps.length, 5);
+  for (const { from, to, y0, y1, rail } of steps) {
+    const outward = Math.sign(to[0] - from[0]) * 0.1;
+    assert.deepEqual(rail.at, [0, 1]);
+    assert.ok(Math.abs(campus.heightAt(from[0] - outward, from[1]) - y0) < 0.02);
+    assert.ok(Math.abs(campus.heightAt(to[0] + outward, to[1]) - y1) < 0.02);
+  }
+  const street = campus.heightAt(670, -1579);
+  for (let x = 663; x < 678; x += 0.1) assert.ok(Math.abs(campus.heightAt(x, -1579) - street) < 0.03, 'kerb at ' + x);
+  for (const start of [665, 671]) {
+    const across = Array.from({ length: 50 }, (_, i) => campus.surfaceAt(start + i / 10, -1579));
+    assert.ok(across.filter(surface => surface === 'marking').length > 10, 'zebra on each carriageway');
+  }
+  for (const [x, z] of [
+    [694, -1481],
+    [698, -1479],
+    [689, -1476],
+  ])
+    assert.equal(campus.areaAt(x, z)?.group, 'paving', 'gap inside the splitter island');
 });
 
 test('the page takes every place that has a name', () => {
@@ -234,11 +275,11 @@ test('the walk past the planters of Çatı stays on paving round the corner of 8
 });
 
 test('the grass below the courts dries to the colour of the adjoining field', () => {
-  const { x0, z1 } = ground.rect;
+  const { x0, z1 } = groundPlan.rect;
   function atEdge(x, z, dx, dz) {
-    const outside = campus.areaAt(x + dx, z + dz) ?? ground.round.base;
+    const outside = campus.areaAt(x + dx, z + dz) ?? groundPlan.round.base;
     assert.ok(campus.areaAt(x - dx, z - dz)?.covered, `no cover at ${x},${z}`);
-    const [r, g, b] = ground.cover.colorAt(x - dx, z - dz, []);
+    const [r, g, b] = groundPlan.cover.colorAt(x - dx, z - dz, []);
     assert.equal(outside.surface, 'grass');
     assert.equal((r << 16) | (g << 8) | b, outside.colour, `a colour seam at ${x},${z}`);
   }
@@ -287,7 +328,7 @@ test('nothing stands before the statue, the graduate or his students as the visi
 });
 
 test('every road is level across, and its kerb stands in the ground on either side of it', () => {
-  const { areas, rect, cell, kerbs, roads, flights } = campusGround(laidPlans),
+  const { areas, rect, cell, kerbs, roads, flights } = groundPlan,
     ground = layGround({ heightAt: campus.worked, rect, areas, cell, kerbs, flights }),
     isLaid = ([x, z]) => x > rect.x0 + 2 && x < rect.x1 - 2 && z > rect.z0 + 2 && z < rect.z1 - 2,
     off = [];
@@ -371,7 +412,7 @@ test('the walls of every house reach down into the land beside them', () => {
 });
 
 test('no steps of the map run through those a house brings with it', () => {
-  const { flights } = campusGround(laidPlans),
+  const { flights } = groundPlan,
     middleOf = ({ from, to }) => [(from[0] + to[0]) / 2, (from[1] + to[1]) / 2];
   flights.forEach((flight, i) => {
     const [x, z] = middleOf(flight),

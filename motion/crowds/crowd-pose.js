@@ -433,13 +433,13 @@ export function createCrowdPoser({
     }
     if (Math.abs(member.fall || 0) > 0.08) fallenPose(body, member, sstep(0.08, 0.9, Math.abs(member.fall)));
     if (member.fall && !member.mounted) bucklePose(body, Math.abs(member.fall));
-    if (member.held) holdPose(body, 1 - Math.abs(member.fall || 0));
+    if (member.held && !member.play?.grip) holdPose(body, 1 - Math.abs(member.fall || 0));
     if (motion.wind && cloak) blow(bones[CLOAK].rotation, member, motion, true);
     if (motion.wind && variant.hairSwings) blow(bones[CROWD_HAIR].rotation, member, motion, false);
     foldSkirt(bones[BELT], body, variant.look?.skirt);
     walkBones(rig, _world);
     layThing(member, doing, _world, scale);
-    if (member.held) gripPosed(member.held, variant.grip, _world);
+    if (member.held) gripPosed(member.held, member.play?.grip ?? variant.grip, _world);
     if (holds?.name) placeThing(_world, rig, holds, _now, member.leash?.at);
     if (rig.more.length) poseMoreArms(rig, _world, row, data);
     let dst = row * CROWD_POSE_WIDTH * 4;

@@ -128,15 +128,54 @@ People go only where a way leads them, along the corridors and through the rooms
 
 A game goes on beside them: `createCourtGame({ court: { x, z, yaw, y, long, wide }, many: 5, hours })` (`motion/towns/court-game.js`) is one more mover of `people`, two teams who run, bounce a ball, throw it on and at the hoops; `createGameBall(group, material)` (`rendering/people/game-ball.js`) draws its `ball`. `houseMovers({ plan, rows, hour })` (`motion/towns/house-movers.js`) makes all the movers of a house at once: a row `{ game: { court, many, hours } }` among the others is a game, its court in the plan's metres. All of them are `inRooms`: `standWorldPremises` hands the light of the rooms' lamps on to them (`rendering/people/crowd-room-light.js`), so that they are not dark in a lit room by night.
 
+For tenpin bowling put the foul line at the centre of the pair's near edge. The pins are toward −z. Reserve one side of the pair for the moving pins and the third place on that side of the return for the player's ball. For example, with the floor at zero and a 5.4 m approach, the room and its people use the same origin.
+
+```js
+import { bowlingSize } from 'roamwright/geometry/props/bowling-lanes.js';
+import { houseGames } from 'roamwright/motion/towns/house-movers.js';
+
+const { deck, deep } = bowlingSize();
+const things = [
+  { thing: 'bowlingPair', right: [], places: [[0, -deep / 2]] },
+  { thing: 'ballReturn', y: deck, count: 4, places: [[0, 4.15]] },
+];
+const rows = [{ game: { lane: { x: 0, z: 0 }, speed: 7.2, offset: 1.4, seed: 2 } }];
+const games = houseGames({ at: [0, 0] }, rows.map(row => row.game), 12);
+```
+
+Use `left: []` with `lane.side: -1` on the other side. The lane's `y` is the floor before the rise of the deck. Its `yaw`, `run` to the pins and `approach` from foul line to step must match the room. Place the return 1.25 m from that step. Stagger players with `offset` in seconds after release. The `hours` table starts play at half attendance. One `createGameBall` follows all the games after each crowd update, with a shared pin shape and the same doorway visibility as the players. To use a lane alone see `createBowlingGame` in `motion/towns/bowling-game.js`.
+
 `premises.update(seconds, people.movers.flatMap(({ bodies }) => bodies))` lets the doors open before them.
 
 Those who come together sit together, across a table or side by side, and as many come alone, in twos and in threes as the room has places for. At a table one sits as near as the table needs: on a deep armchair one comes forward to eat, for each seat says how far off the edge of its table is (`edge`, `geometry/premises/room-fittings.js`).
 
 In a hall, `lectureRows` pairs each stretch of seats with its own desk, including the ends of a curve. A `deskRow` does the same on a level floor. The desk feet stand between places. The seats at desks and in an `auditorium` start down. Set `seats: { tipped: 0.4 }` to fold some away. On a folding seat, `back` places the hinge relative to the row centre and `sit` places the seat joint in metres forward of that hinge. For instance, `seats: { back: -0.25, sit: 0.08 }` leaves room for the knees at a writing desk.
 
-In a shop one stands before what it holds: `{ room: 'market', does: 'shop', share: 0.1, along: [...] }`. Each thing with `stands` (shelves, counters, chests, tills) has places before it, wherever nothing is in the way. A party takes a trolley or a basket, or neither, goes from shelf to shelf, waits its turn at a till, pays and leaves with a bag; where a room has no till it only looks round. Somebody of its trade is behind each counter and at each till of the rooms the rows name: `posts` of each storey, for `createPosts` (`motion/towns/at-posts.js`; `houseMovers` stands them too). A thing told `unmanned: true` has nobody, and a row told `staff: false` a room that keeps itself.
+In a shop one stands before what it holds: `{ room: 'market', does: 'shop', share: 0.1, along: [...] }`. Each thing with `stands` (shelves, counters, chests, tills) has places before it, wherever nothing is in the way. A party takes a trolley or a basket, or neither, goes from shelf to shelf, waits its turn at a till, pays and leaves with a bag; where a room has no till it only looks round. Somebody of its trade is behind each counter and at each till of the rooms the rows name: `posts` of each storey, for `createPosts` (`motion/towns/at-posts.js`; `houseMovers` stands them too). A thing told `unmanned: true` has nobody, and a row told `staff: false` a room that keeps itself. A row with `staff: 1` staffs the first ordinary counter and all checkouts with lines. Use `isApart: true, many: 1` for a single browsing spot among the shelves. Count each fitted worker in the house’s `teachers` by look.
+
+A pass row can keep a family together. Give its crowd `{ does: 'pass', many: 2, looks: ['parent', 'girl'], together: [0, 1, 0] }`. The three weights are for singles, pairs and threes. Give a house read later the same `looks` and `most: 2` so the pair are dressed together before the worker finds their route.
 
 A fitted front can leave the way in to one side. Both rooms meet at the same clear opening. Friends browse side by side and the queue ends before the next display. `indoorsOf` gives `createPlacePeople` a prism field of the large fittings as `obstacles`. It keeps a step aside clear of them too. For a walk of your own, pass the field to `createFootSteps({ heightAt, figures, obstacles })` and ask `steps.canStand(x, z)` before placing a line of people.
+
+Separate groups can take different routes on one floor. `createHousePeople` shares walkers' positions automatically for entries with the same plan and floor. For a single building, pass the same fresh map to each call. Create it inside `movers` so a second visit starts empty.
+
+```js
+import { houseMovers } from 'roamwright/motion/towns/house-movers.js';
+
+const plan = {
+  name: 'Arcade', at: [0, 0], y: 0, outline: [[0, 0], [0, 12], [18, 12], [18, 0]],
+  storeys: [{ height: 4, rooms: { name: 'hall', doors: [{ at: [0, 6], wide: 2 }, { at: [18, 6], wide: 2 }] } }],
+};
+const customers = [{ room: 'hall', does: 'pass', many: 3 }];
+const families = [{ room: 'hall', does: 'pass', many: 2, together: [0, 1, 0] }];
+function movers() {
+  const floors = new Map();
+  return [customers, families].flatMap((rows, i) => houseMovers({ plan, rows, hour: 12, floors, seed: 1 + i }));
+}
+const visitors = movers();
+```
+
+For a walk outside, pass one empty array as `traffic` to each `createPlacePeople` or `createFootSteps` on that walk. Each group indexes its own figures when it steps. Walkers check nearby cells in all the groups, keeping room even for members of their own party. A queue's `serves` time starts at the counter, including for the customer who starts there.
 
 A large house takes some tenths of a second to read. Let a worker do it: `houseJobs` of the houses is a job among those of your worker, and `createHousePeople` (`motion/towns/house-people.js`) holds the figures until it comes. A house is read once somebody comes near it, so that the page opens no later however many there are; `usual` of a house is that of `houseMovers`. `housePosts` of the same houses has those behind their counters. The lamps of the rooms light them (`inRooms`), and a look that says `onlyOutside` is on none of them. Who runs, stretches or plays ball there is `dressedFor` sport and wears one of the looks that name `sport` in their `does`. People whose places come later from anywhere else are `createLatePeople` (`motion/towns/late-people.js`).
 

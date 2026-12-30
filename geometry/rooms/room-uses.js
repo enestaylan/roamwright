@@ -32,7 +32,7 @@ import { WORKPLACES } from './workplace-uses.js';
  * @property {number} [along=0.5] Where along that wall, 0 to 1 from the left as one faces it; or `[across, down]` in the room, likewise.
  * @property {number} [yaw=0] Its turn, out in the room.
  * @property {number} [off=0.03] Metres it stands off the wall.
- * @property {number} [up=0] Metres over the floor, of what hangs on a wall.
+ * @property {number} [up=0] Metres over the floor. Set this to zero for shelves that must follow the actual wall even in a bay.
  * @property {number} [next] It stands in one line with the thing told before it, at the right of it as one faces them, so many metres on: 0 is side by side. It then needs no `against`.
  * @property {object} [told] What this one alone is told, beside the style: `{ wide: 3 }`.
  * @property {object} [underSill] What it is told beside that where only a place before a window is left and it is higher than the sill, `{ high: 0.95, shelves: 3 }`: low shelves under the windows, tall ones between them. Without it, it is left out there.
