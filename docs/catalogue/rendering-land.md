@@ -112,6 +112,22 @@ const ground = createLandMaterial({
 });
 ```
 
+## A land out to the horizon in one draw
+
+`paintedLand` of `rendering/land/painted-land.js` ([Parts](part.md)). Draws a land many kilometres wide from one picture that is finest in its middle (`landCoverPicture`): near by with grain and small ribs of its own, its water shining, its streets glowing at night; and the hills of its horizon, each line of them paler than the one before it.
+
+```js
+import { ringLand } from 'roamwright/geometry/land/ring-land.js';
+import { paintedLand } from 'roamwright/rendering/land/painted-land.js';
+
+const land = ringLand({ hole: { x0: -600, z0: -600, x1: 600, z1: 600 }, reach: 9000, heightAt: () => 0 }),
+  dots = new Uint8Array(4 * 64 * 64).fill(200), // red, green, blue and lamplight; `landCoverPicture` paints a real one
+  uniforms = { uNight: { value: 0 }, uShown: { value: 1 } };
+worldGroup.add(paintedLand({ ...land, dots, size: 64, sheet: [900, Math.log(11), 0, 0], uniforms }).mesh);
+```
+
+**Gives back:** `mesh`, `dispose`. **Ends:** `dispose()`.
+
 ## A land seen from above without the pattern of a repeated tile
 
 `panelAtlasGLSL` of `rendering/land/landscape-grain.js` ([Matter and motion](matter.md)). Ground textures without the pattern a repeat leaves when a land is seen from above.
