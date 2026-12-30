@@ -2574,6 +2574,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 `courtOnOutline` of `geometry/towns/court-on-outline.js`: [its smallest example](geometry-towns-a-f.md#a-tennis-or-basketball-court-from-the-outline-a-map-has-of-it).
 
+## A terrace of slatted tiles or a duckboard, with a square left open for a tree
+
+`deckTiles` of `geometry/props/deck-tiles.js`: [its smallest example](geometry-props-a-f.md#a-terrace-of-slatted-tiles-or-a-duckboard-with-a-square-left-open-for-a-tree).
+
 ## A theropod or a winged reptile to make a beast of my own from
 
 `THEROPOD` of `geometry/animals/saurian-builds.js`: [its smallest example](geometry-animals.md#a-theropod-or-a-winged-reptile-to-make-a-beast-of-my-own-from).
@@ -2721,6 +2725,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 ## A value that follows keys in time, easing from one to the next
 
 `easedKeys` of `math/numbers/eased-keys.js`: [its smallest example](math-numbers.md#a-value-that-follows-keys-in-time-easing-from-one-to-the-next).
+
+## A vestibule, a windbreak at an entrance, or the sides of a covered passage
+
+`vestibuleSides` of `geometry/props/vestibule-sides.js`: [its smallest example](geometry-props-s-z.md#a-vestibule-a-windbreak-at-an-entrance-or-the-sides-of-a-covered-passage).
 
 ## A visitor or people standing on something that moves and turns under them
 
