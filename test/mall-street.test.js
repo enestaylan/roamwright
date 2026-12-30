@@ -2,6 +2,8 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { GeometryBuilder } from '../geometry/builder/builder.js';
+import { CityFaces } from '../geometry/builder/city-surface.js';
+import { buildFront } from '../geometry/premises/front-faces.js';
 import { buildCell } from '../geometry/premises/room-faces.js';
 import { buildOutside } from '../geometry/premises/building-outside.js';
 import { readBuilding } from '../geometry/premises/building-plan.js';
@@ -72,4 +74,30 @@ test('a moving walk has a belt without a step', () => {
     return into.metal.count;
   });
   assert.ok(walk < stair / 2, `${walk} of ${stair}`);
+});
+
+test('a wide cellar entrance stays open under narrower windows with offset jambs', () => {
+  const faces = new CityFaces(),
+    holes = [
+      { kind: 'window', storey: 1, u0: 0.3, u1: 3.9, v0: 0.1, v1: 3 },
+      { kind: 'door', storey: 0, u0: 1, u1: 7, v0: -3, v1: -0.3 },
+      { kind: 'window', storey: 1, u0: 4.1, u1: 7.7, v0: 0.1, v1: 3 },
+    ],
+    words = { thick: 0.3, base: { high: 0.7, out: 0.08 } };
+  buildFront(faces, { from: [0, 0], to: [8, 0], levels: [-3, 0, 4], lowest: 1, holes, words }, { foot: -6, crowned: false });
+  const { position } = faces.parts(),
+    stoneAt = height => {
+      let width = 0;
+      for (let i = 0; i < position.length; i += 12) {
+        if (position[i + 2] < 0.079 || position[i + 1] >= height || position[i + 7] <= height) continue;
+        const [left, right] = [position[i], position[i + 3]];
+        if (right <= left) continue;
+        if (height < -0.3) assert.ok(right <= 1 || left >= 7, 'stone crosses the lower doorway');
+        width += right - left;
+      }
+      return width;
+    };
+  assert.equal(stoneAt(-1.5), 2);
+  assert.equal(stoneAt(-0.1), 8);
+  assert.ok(Math.abs(stoneAt(0.5) - 0.8) < 1e-5);
 });
