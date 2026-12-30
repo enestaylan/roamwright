@@ -1,5 +1,5 @@
 /**
- * The mosque of Doğramacızade Ali Sami Paşa by Erkut Şahinbaş, 2008 (OpenStreetMap relation 6288828; map data © OpenStreetMap contributors, ODbL), in
+ * The mosque of Doğramacızade Ali Paşa by Erkut Şahinbaş, 2008 (OpenStreetMap relation 6288828; map data © OpenStreetMap contributors, ODbL), in
  * metres from the middle of its hall, z towards Mecca. Drawn after `known` below; what nobody could look up is in `guessed`.
  *
  * @module
@@ -8,7 +8,7 @@ import { mulberry32 } from 'roamwright/math/numbers/random.js';
 import { mirrorPlaces } from 'roamwright/math/plane/turned.js';
 import * as inside from '../mosque-inside.js';
 
-const STONE = { surface: 'travertine', colour: 0xe7ecf6, wear: 0.15 },
+const STONE = { surface: 'mottledTravertine', colour: 0xe7ecf6, wear: 0.15 },
   CONCRETE = { surface: 'concrete', colour: 0xc3d6e9, wear: 0.2 },
   BRONZE = 0xd6c79e,
   TIMBER = 0xa87442,
@@ -99,7 +99,7 @@ const SLOTS = {
 
 /** Hall, court and north block on one floor, women's gallery and walks over them. */
 export default {
-  name: 'Doğramacızade Ali Sami Paşa Camii',
+  name: 'Doğramacızade Ali Paşa Camii',
   at: [1034.25, -1792.04],
   y: -95.6,
   turn: 0.3904,
@@ -536,7 +536,7 @@ export const trees = [
   { kind: 'ash', size: 0.52, places: [[5.65, -34], [-5.65, -43.2]] }, // prettier-ignore
   { kind: 'pine', size: 0.95, places: [...scattered([-24, 46, 72, 84], 8, 3), ...scattered([60, -58, 88, 46], 8.5, 5)] },
   { kind: 'conifer', size: 0.7, places: [...scattered([-88, -20, -58, 44], 15, 7), ...scattered([-70, -112, 60, -98], 14, 9)] },
-  { kind: 'broadleaf', size: 0.45, places: scattered([-86, -96, -52, 40], 12, 11) },
+  { kind: 'broadleaf', size: 0.45, places: scattered([-96, -96, -62, 40], 12, 11) },
 ];
 
 const put = (x, z, y) => [x, y, z];
