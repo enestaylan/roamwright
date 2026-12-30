@@ -118,7 +118,7 @@ const SERVICES = [
   { kind: 'recyclingPoint', x: 47.4, z: 315.1, turn: 3.11 },
   { kind: 'recyclingPoint', x: 56, z: -18.3, turn: 0 },
   // where the cats of the library, of B and of the food court are fed
-  { kind: 'animalHut', x: 39.2, z: -106.5, turn: -0.6 },
+  { kind: 'animalHut', x: 35, z: -110, turn: 0.55 },
   { kind: 'animalHut', x: -60.6, z: 53.8, turn: HALF, colour: 0x4f6a4a },
   { kind: 'animalHut', x: -86.6, z: 322.6, turn: 0 },
 ]; // prettier-ignore
