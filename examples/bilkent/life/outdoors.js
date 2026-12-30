@@ -316,7 +316,8 @@ const STANDING_THINGS = {
   ...{ roundTable: [0.9, 0.9], footTable: [1.2, 0.8], slatTable: [0.9, 0.75], chair: [0.5, 0.5], shellChair: [0.5, 0.5], paddedChair: [0.55, 0.55], wovenChair: [0.56, 0.54] },
   ...{ bench: [1.8, 0.6], stoneBench: [7, 0.6] },
   // plants
-  ...{ trough: [6.8, 0.95], pottedPlant: [0.55, 0.55], planter: [1.2, 0.6], plantTub: [0.7, 0.7], plantBowl: [0.9, 0.9], clippedBush: [0.5, 0.5] },
+  ...{ trough: [6.8, 0.95], pottedPlant: [0.55, 0.55], planter: [1.2, 0.6], plantBowl: [0.9, 0.9], clippedBush: [0.5, 0.5] },
+  plantTub: ({ box: { wide = 0.7, deep = wide } = {} }) => [wide, deep],
   // bins, boards and posts
   ...{ sortingBins: [1.6, 0.5], wheeledBin: [0.5, 0.62], roundBin: [0.55, 0.55], wasteBin: [0.3, 0.3] },
   ...{ standingBoard: [0.9, 0.5], wetFloorSign: [0.3, 0.3], bendingPost: [0.2, 0.2], flagpole: [0.3, 0.3] },

@@ -123,14 +123,16 @@ const THING_HIGH = 0.8; // as far up as it is in anybody's way
  *
  * @param {object} plan Of it are read `outline`, `at`, `y`, `turn` and `name`.
  * @param {object} around As `layAround` takes it. Things use `furnishRows` positions, by coordinates or by name.
- * @param {Record<string, [number, number, number?]>} [sizes={}] By a thing's name, how broad and how deep it stands on the ground, metres, and how far before its place its middle is where that is not in it:
- *   `{ bench: [1.8, 0.6], shelves: [1.1, 0.3, 0.15] }`.
+ * @param {Record<string, [number, number, number?] | ((row: object) => [number, number, number?])>} [sizes={}] By a thing's name, its width, depth and optional forward offset from its place in metres.
+ *   Where the dimensions vary, give a function of the furnishing row, as in `{ bench: [1.8, 0.6], shelves: row => [row.wide, 0.3, 0.15] }`.
  * @returns {{ points: number[][], y0: number, y1: number, floor?: boolean }[]}
  */
 export function solidsAround({ outline, at = [0, 0], y = 0, turn = 0, name }, around, sizes = {}) {
   const [cos, sin] = [Math.cos(turn), Math.sin(turn)];
-  const things = (around.things ?? []).flatMap(({ thing, places = [{}], x, z, yaw: facing = 0, y: level = 0 }) => {
-    const [wide, deep, ahead = 0] = sizes[thing] ?? [];
+  const things = (around.things ?? []).flatMap(row => {
+    const { thing, places = [{}], x, z, yaw: facing = 0, y: level = 0 } = row,
+      size = sizes[thing],
+      [wide, deep, ahead = 0] = (typeof size === 'function' ? size(row) : size) ?? [];
     if (!wide) return [];
     return places.flatMap(place => {
       const [px = x, pz = z, yaw = facing] = Array.isArray(place) ? place : [place.x, place.z, place.yaw],
