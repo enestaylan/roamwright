@@ -66,11 +66,15 @@ export const USUALLY_TAUGHT = {
     { does: AT_COMPUTERS, share: 0.4, minutes: [12, 60], hours: STUDY },
     { ...lesson(0.5, 1), does: { type: 5, listen: 6 } },
     { does: AT_COMPUTERS, many: 3, minutes: [12, 60], hours: STUDY },
+    { ...lesson(0.4, 3), does: { type: 6, listen: 5 } },
   ],
   seminarRoom: [MEETING, FEW, { ...MEETING, share: 0.35 }, null],
   meetingRoom: [{ ...MEETING, share: 0.4 }, null, null],
   laboratory: [STUDENT_LAB, { ...STUDENT_LAB, share: 0.25 }, null],
-  electronicsLab: [STUDENT_LAB, { ...STUDENT_LAB, share: 0.3 }],
+  electronicsLab: [
+    { ...STUDENT_LAB, teacher: TEACHERS[2] },
+    { ...STUDENT_LAB, share: 0.3 },
+  ],
   office: [OFFICE, null, null],
   waitingRoom: { does: 'wait', share: 0.4, hours: WAITING },
 };
@@ -312,14 +316,14 @@ export const HOUSES_WITH_PEOPLE = [
   all('v', { most: 480, teachers: 4 }),
   all('meteksan', { most: 50, sellers: { cashier: 3, server: 1, butcher: 1 } }),
   all('sports-hall', { most: 75, dressed: { sport: 18 } }),
-  all('a-h-ma', { most: 700, teachers: 28 }),
-  all('l', { most: 200, teachers: 17 }),
+  all('a-h-ma', { most: 715, teachers: 28 }),
+  all('l', { most: 215, teachers: 17 }),
   all('rectorate-ea', { most: 570, teachers: 28 }),
   all('sa', { most: 240, teachers: 4 }),
   all('sb', { most: 420, teachers: 16 }),
   all('b', {
     most: 440,
-    teachers: 10,
+    teachers: 16,
     staff: [
       {
         look: 'barista',
@@ -332,8 +336,8 @@ export const HOUSES_WITH_PEOPLE = [
       },
     ],
   }),
-  all('t', { most: 250, teachers: 8 }),
+  all('t', { most: 370, teachers: 8 }),
   all('g', { most: 770, teachers: 32 }),
-  all('eb', { most: 315, teachers: 8 }),
-  all('ee', { most: 590, teachers: 8 }),
+  all('eb', { most: 430, teachers: 8 }),
+  all('ee', { most: 660, teachers: 16 }),
 ];
