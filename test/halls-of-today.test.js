@@ -326,7 +326,17 @@ const { exitSign, wallPegs } = THINGS,
   };
 
 test('each thing of today, for an office, a kitchen, a studio, a hall or a shop, stands on the floor it says it takes, so that none reaches through its wall nor hangs before it', () => {
-  const halls = ['lectureRows', 'auditorium', 'openStand', 'courtLines', 'galleryEdge', 'bedCurtain', 'armGate']; // laid out by their own planners, or along a line they are told
+  const halls = [
+    'lectureRows',
+    'auditorium',
+    'openStand',
+    'courtLines',
+    'galleryEdge',
+    'bedCurtain',
+    'armGate',
+    'waterRun', // laid out by their own planners, or along a line they are told
+    'forkedLamp',
+  ]; // leans out over heads: it says the floor of its foot
   for (const [thing, told] of [
     ...Object.keys(TODAY).map(each => [each, {}]),
     ['lockers', { across: 3, each: 0.5 }],
