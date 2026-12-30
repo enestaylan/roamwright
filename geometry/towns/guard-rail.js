@@ -1,6 +1,6 @@
 /**
  * A guard rail beside a road: a galvanised beam rolled in two waves, on posts of folded steel, over any slope and round any bend, with small red reflectors that a car's lamps find.
- * Fifty metres are about eleven hundred faces. Worker-safe.
+ * Fifty metres are about thirteen hundred faces. Worker-safe.
  *
  * ```js
  * const faces = new CityFaces(),
@@ -30,7 +30,7 @@ const USUAL = Object.freeze({
     dives: false,
   }),
   // the beam as it is cut across: how far it stands towards the road, and up from its middle
-  WAVES = Object.freeze([[0, -0.155], [0.075, -0.115], [0.075, -0.065], [0.005, -0.02], [0.005, 0.02], [0.075, 0.065], [0.075, 0.115], [0, 0.155]]), // prettier-ignore
+  WAVES = Object.freeze([[0, -0.155], [0.075, -0.115], [0.075, -0.065], [0.005, -0.02], [0.005, 0.02], [0.075, 0.065], [0.075, 0.104], [0.069, 0.111], [0, 0.155]]), // prettier-ignore
   THICK = 0.006, // metres: seen from behind it is another face
   BEAM = 1, // metres of it that are straight, about
   SUNK = 0.4, // metres a post goes into the ground
@@ -81,7 +81,7 @@ export function guardRail(faces, { line, heightAt = () => 0, ...told }) {
     WAVES.slice(1).forEach((upper, k) => {
       const lower = WAVES[k],
         along = [[0, lower[1]], [BEAM, lower[1]], [0, upper[1]], [BEAM, upper[1]]]; // prettier-ignore
-      faces.use(SURFACE.metal, k === WAVES.length - 2 ? bright : sheet, wear);
+      faces.use(SURFACE.metal, k >= WAVES.length - 3 ? bright : sheet, wear);
       faces.face([on(left, lower, 0), on(right, lower, 0), on(left, upper, 0), on(right, upper, 0)], along);
       faces.face([on(right, lower, THICK), on(left, lower, THICK), on(right, upper, THICK), on(left, upper, THICK)], along);
     });
@@ -92,7 +92,10 @@ export function guardRail(faces, { line, heightAt = () => 0, ...told }) {
     faces.use(SURFACE.metal, C(colour), Math.min(1, wear + 0.12));
     // folded into a channel, open to one side
     faces.slab([-0.03, -0.024], [-SUNK, up + 0.12], [-0.05, 0.05], SIDE.all);
+    // The zinc coat on the post flanges weathers to a diffuse grey.
+    faces.use(SURFACE.paint, bright, wear);
     for (const out of [-0.05, 0.044]) faces.slab([-0.024, 0.03], [-SUNK, up + 0.12], [out, out + 0.006], SIDE.all);
+    faces.use(SURFACE.metal, bright, wear);
     faces.slab([-0.05, 0.05], [up - 0.1, up + 0.1], [0.052, BLOCK - THICK], SIDE.all);
     if (bolts && i && i < last) {
       // The two rows of domed heads sit astride the joint.

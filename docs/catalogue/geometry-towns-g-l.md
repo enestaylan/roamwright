@@ -67,7 +67,7 @@ gabledHall(into, { aside: 48, wide: 12, deep: 16, high: 7, storeys: 2, bells: 2,
 
 ## A crash barrier along the outside of a bend, a bank or a bridge
 
-`guardRail` of `geometry/towns/guard-rail.js` ([Parts](part.md)). A guard rail beside a road: a galvanised beam rolled in two waves, on posts of folded steel, over any slope and round any bend, with small red reflectors that a car's lamps find. Fifty metres are about eleven hundred faces. Worker-safe.
+`guardRail` of `geometry/towns/guard-rail.js` ([Parts](part.md)). A guard rail beside a road: a galvanised beam rolled in two waves, on posts of folded steel, over any slope and round any bend, with small red reflectors that a car's lamps find. Fifty metres are about thirteen hundred faces. Worker-safe.
 
 ```js
 import { CityFaces } from 'roamwright/geometry/builder/city-surface.js';

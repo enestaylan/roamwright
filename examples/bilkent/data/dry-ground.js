@@ -70,9 +70,15 @@ export const DRY_GROUND = [
   },
   // Pale crushed stone at the feet of the posts (south-middle/30 and 112).
   {
-    line: '-142.8,288.45 -139.1,288.65 -136,289.4 -133.1,290.85 -130.65,293 -128.9,295.7 -127.85,299 -124.45,322.3 -123.65,325.45 -122.45,329.1 -121.1,328.6 -123,322 -123.82,318.2 -123.7,316.8 -124.75,314 -124.5,312 -125.8,306 -125.62,305 -126.35,302 -126.06,300.7 -126.9,299.5 -126.65,298.7 -127.9,296 -127.6,295 -129.1,293.6 -129.4,292.1 -131,291.3 -132.3,289.6 -135.4,288 -139,287.1 -142.5,286.9',
-    turf: { surface: 'soil', colour: 0xeadfd4, wear: 0.74, seed: 4 },
-    cover: { soft: 0.3, dry: 1, damp: 0, stony: 0.96, worn: 0.82, tones: { ...GRAVEL, earth: 0xd1c1ac, stones: 0xece3d9 } },
+    line: '-142.8,288.6 -139.1,288.8 -136,289.55 -133.15,291 -130.75,293.1 -129.04,295.75 -128,299 -124.6,322.3 -123.8,325.45 -122.6,329.1 -121.1,328.6 -123,322 -123.82,318.2 -123.7,316.8 -124.75,314 -124.5,312 -125.8,306 -125.62,305 -126.35,302 -126.06,300.7 -126.9,299.5 -126.65,298.7 -127.9,296 -127.6,295 -129.1,293.6 -129.4,292.1 -131,291.3 -132.3,289.6 -135.4,288 -139,287.1 -142.5,286.9',
+    turf: { surface: 'soil', colour: 0xede3d7, wear: 0.74, seed: 4 },
+    cover: { soft: 0.3, dry: 1, damp: 0, stony: 0.96, worn: 0.46, tones: { ...GRAVEL, earth: 0xd1c1ac, stones: 0xece3d9 } },
+    rows: [
+      {
+        line: '-141,287.5 -136,288.3 -132,290.3 -129,293.5 -126.8,298.7 -125.6,306.4 -123.4,322.1 -121.6,328.5',
+        low: [{ kinds: ['bunchGrass', 'bunchGrass', 'thistle'], every: 0.4, back: -0.12, deep: 0.6, side: -1, loose: 0.23, chance: 0.78, needs: 0.24, size: [0.28, 0.62] }],
+      },
+    ],
   },
 ]; // prettier-ignore
 
@@ -97,9 +103,9 @@ export const PALE_ASPHALT = 0xb5b0a4;
 /** West of the sports hall, facing the traffic to the right. The posts follow the back of the kerb round the bend between the two drives (south-middle/30, 112, 118). */
 export const GUARD_RAIL = {
   bolts: true,
-  colour: 0x77889a,
-  lip: 0xf5f5f2,
-  reflector: 0x822116,
+  colour: 0x778693,
+  lip: 0xf6faff,
+  reflector: 0x821e11,
   line: readMapLine(
     '-142.5,288 -139,288.2 -135.8,288.95 -132.8,290.45 -130.25,292.72 -128.45,295.45 -127.4,298.9 -126.25,306.4 -124,322.2 -123.22,325.3 -122.02,328.9',
   ),

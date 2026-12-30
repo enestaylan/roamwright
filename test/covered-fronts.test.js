@@ -99,7 +99,7 @@ test('a bolted beam carries tapered reflectors towards traffic, including on a s
     let bolts = 0;
     for (let i = 0; i < faces.faces; i++) {
       const [x, y, z, x1, , , x2, , , x3] = faces.position.slice(i * 12, i * 12 + 12);
-      if (faces.kind[i * 16] === SURFACE.paint) {
+      if (faces.kind[i * 16] === SURFACE.paint && side * z > 0.15) {
         assert.ok(side * z > 0.17 && Math.abs(x1 - x) < Math.abs(x3 - x2));
         assert.ok(Math.abs(y - heightAt(x) - 0.527) < 0.001);
         flags.push((x + x1) / 2);
