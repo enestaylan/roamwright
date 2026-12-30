@@ -15,7 +15,6 @@ import { readMapLine } from 'roamwright/geometry/maps/map-features.js';
 import { holdHeights } from 'roamwright/geometry/maps/held-heights.js';
 import { createRasterGround } from 'roamwright/geometry/maps/map-heights.js';
 import { sstep } from 'roamwright/math/numbers/scalar.js';
-import { bentOutline } from 'roamwright/math/plane/curve.js';
 import { readPackedLines } from 'roamwright/math/plane/packed-lines.js';
 import { insidePolygon } from 'roamwright/math/plane/polygon.js';
 import { CAMPUS, COUNTRY, SURROUNDS } from './data/heights.js';
@@ -50,9 +49,10 @@ export const LEVELS = [
   {
     name: 'terrace',
     y: 1.24,
-    points: bentOutline(readMapLine('-54,56 -54,64.6 -12,66 -12,56 -19.5,56 -19.6,48.6 -22.4,42.6 -30,37.9 -38,41.2 -42.2,48.4 -42.6,56'), {
-      straight: 9.5,
-    }),
+    // Carry the paving under the water. The pool cuts its own arc through it and holds up the exposed side.
+    points: readMapLine(
+      '-54,56 -54,64.6 -12,66 -12,56 -19.5,56 -19.5,50.8 -18.1,49.5 -18.1,44 -22,36 -39,35 -43.4,43 -43.4,48.5 -42.5,50 -42.6,56',
+    ),
   },
   { name: 'walk', y: 2.36, points: readMapLine('-36.6,67.8 -38,95 -28.6,95 -28,67.8') },
   // Carry the upper landing under the tables to the next ground points. A separate slab leaves a lip across the square.

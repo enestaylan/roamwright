@@ -62,7 +62,7 @@ export const GROUND_FIELDS = Object.freeze({
   'meetY?': 'number', // grade to this level instead of the underlying terrain at the far end of meet
   'crown?': 'number[]', // a rounded ridge over the surface: [x, z, dx, dz, length, radius, height], unit direction along the crest
   'group?': 'text', // no edge between two of one group
-  'edge?': 'edge', // `false` where separate kerbs run along it, or { width, rise, y, surface, colour, wear, seed, nose, side }: the stone along it, its `seed` `KERB_STONES` (city-surface.js) for single stones with open joints, `rise` metres over the higher side or its top at `y`; `nose` metres of its exposed edge rounded off; without one, a bare step
+  'edge?': 'edge', // `false` where separate kerbs run along it, or { width, rise, y, surface, colour, wear, seed, nose, side, bank }: the stone along it, its `seed` `KERB_STONES` (city-surface.js) for single stones with open joints, `rise` metres over the higher side or its top at `y`; `nose` metres of its exposed edge rounded off; a bank slopes from a fixed y to higher flat ground (area-edges.js); without an edge, a bare step
 });
 
 // Square distance to the nearest point of the crest, for a strip and its two round ends.
@@ -335,7 +335,7 @@ export function layGround({
     if (part.beams) return part.beams;
     const { area, edge, line, closed, first, end } = part,
       { width = 0.15, rise = 0, y } = edge ?? { width: 0 };
-    return (part.beams = beamsAlong({
+    const beams = beamsAlong({
       ...{ line, closed, width, first, end },
       beyond(x, z, inX, inZ) {
         if (area.isKerb && !isHere(x, z)) return null;
@@ -356,10 +356,17 @@ export function layGround({
           // a kerb on a bank stands no lower than what it holds
           behind = area.isKerb ? heightOf(own, inX, inZ) : inner,
           over = area.isKerb ? KERB_OVER * Math.min(1, Math.abs(inner - outer) / DROPPED) : 0;
-        return [Math.min(inner, outer), y ?? Math.max(inner, outer, behind) + rise + over];
+        const raised = width && edge?.bank && !there.meet && there.y > y + STANDS;
+        return [Math.min(inner, outer), raised ? there.y : (y ?? Math.max(inner, outer, behind) + rise + over)];
       },
       bends: crossings,
-    }));
+    });
+    if (edge?.bank) {
+      const crown = Math.max(0, Math.min(width * 0.9, edge.bank.crown ?? width / 3));
+      for (const beam of beams) if (beam.top[0] > y + STANDS) beam.bank = { ...edge.bank, crown, toe: y };
+    }
+    part.beams = beams;
+    return beams;
   }
   function layEdges(i, j) {
     const key = keyOf(i, j);
@@ -384,9 +391,14 @@ export function layGround({
     for (const beam of beams) {
       const { frame, length } = wallFrame(beam.from, beam.to, 0),
         [y0, y1] = beam.top;
+      const bank = beam.bank;
       (stands ? rims : beds).file(beamOutline(beam), {
-        topAt: (x, z) =>
-          y0 + (y1 - y0) * Math.max(0, Math.min(1, ((x - beam.from[0]) * frame.ax + (z - beam.from[1]) * frame.az) / length)),
+        topAt: bank
+          ? (x, z) => {
+              const depth = (frame.x - x) * frame.nx + (frame.z - z) * frame.nz;
+              return y0 - (y0 - bank.toe) * Math.max(0, (depth - bank.crown) / (beam.width - bank.crown));
+            }
+          : (x, z) => y0 + (y1 - y0) * Math.max(0, Math.min(1, ((x - beam.from[0]) * frame.ax + (z - beam.from[1]) * frame.az) / length)),
       });
     }
   }
@@ -447,7 +459,12 @@ export function layGround({
             beside = area.isKerb ? beam.there : null,
             nose = beside?.kerbNose ?? edge.nose ?? 0,
             colour = beside?.kerbColour ?? edge.colour ?? 0x8f8c86;
-          faces.use(SURFACE[surface], paint(faces, colour), wear, (edge.seed ?? area.seed ?? 0) & 255);
+          faces.use(
+            SURFACE[beam.bank?.surface ?? surface],
+            paint(faces, beam.bank?.colour ?? colour),
+            wear,
+            (edge.seed ?? area.seed ?? 0) & 255,
+          );
           // The edge belongs to the area, which may be either the high walk or the sunken road beside it.
           const inside = nose > 0 && heightOf(heldSide(area), x, z) < heightOf(beam.there === base ? null : beam.there, x, z);
           buildBeam(faces, beam, nose, inside);

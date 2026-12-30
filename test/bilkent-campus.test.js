@@ -15,7 +15,7 @@ import { campusGround } from '../examples/bilkent/ground.js';
 import { leadsOn } from '../geometry/premises/doors-out.js';
 import { LEVELS } from '../examples/bilkent/levels.js';
 import { places, spots, views } from '../examples/bilkent/place.js';
-import { STATUE } from '../examples/bilkent/square.js';
+import { POOL_LIP, squareBasins, STATUE } from '../examples/bilkent/square.js';
 import { BOWL_LIGHTS, FLOODS, ROUNDED } from '../examples/bilkent/things.js';
 import { layCountry } from '../geometry/ground/laid-country.js';
 import { layGround } from '../geometry/ground/laid-ground.js';
@@ -90,6 +90,33 @@ test('the square lies at nought, the terraces over it, and one stands on the gro
     const inside = HOUSES.find(({ line }) => insidePolygon(readMapLine(line), eye[0], eye[2]));
     assert.ok(fly || !inside, `${name} is seen from inside ${inside?.name}`);
   }
+});
+
+test('the arc behind the statue rises straight to the terrace and all six jets fall inside the pool', () => {
+  const pool = squareBasins()[0],
+    terrace = LEVELS.find(row => row.name === 'terrace');
+  assert.equal(pool.jets.length, 6);
+  for (const { x, z, toX = x, toZ = z } of pool.jets)
+    for (const [a, b] of [
+      [x, z],
+      [toX, toZ],
+    ]) {
+      assert.equal(campus.surfaceAt(a, b), 'tile');
+      assert.equal(campus.heightAt(a, b), pool.rise - pool.depth);
+    }
+  let checked = 0;
+  for (let i = 0; i < pool.points.length; i++) {
+    const [x, z] = pool.points[i],
+      [a, b] = pool.points[(i + 1) % pool.points.length];
+    if (Math.min(z, b) < 36 || Math.max(z, b) > 48 || Math.min(x, a) < -43.4 || Math.max(x, a) > -18.2) continue;
+    const length = Math.hypot(a - x, b - z),
+      at = distance => campus.heightAt((x + a) / 2 - ((b - z) * distance) / length, (z + b) / 2 + ((a - x) * distance) / length);
+    assert.equal(at(-0.1), terrace.y);
+    assert.ok(at(0.28) > POOL_LIP && at(0.28) < terrace.y);
+    assert.equal(at(0.55), pool.rise - pool.depth);
+    checked++;
+  }
+  assert.ok(checked > 30);
 });
 
 test('a continuous pale walk between ribbed lawns meets the plinth and the level pool rim', () => {

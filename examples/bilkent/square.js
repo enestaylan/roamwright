@@ -112,12 +112,21 @@ export function squareBasins() {
       });
   return [
     {
-      points: bentOutline(readMapLine(WATERS.square)),
+      points: bentOutline(readMapLine(WATERS.square), { spacing: 0.82 }),
       y: 0,
       rise: POOL_LIP,
       depth: 0.6,
       full: 0.72,
-      rim: { ...GREY, level: true },
+      rim: { ...GREY, bank: { surface: 'granite', colour: 0x757778, crown: 0.12, rib: 0.029, mouth: 0.047 } },
+      // Short bubblers behind the island and paired fans thrown in from the long sides.
+      jets: [
+        { x: -34.9, z: 30.8, high: 0.24, thick: 0.065, drops: 140 },
+        { x: -25.7, z: 31.2, high: 0.29, thick: 0.068, drops: 150 },
+        { x: -43.75, z: 32, toX: -40.6, toZ: 32.1, high: 1.32, thick: 0.028, drops: 260 },
+        { x: -44.1, z: 38.1, toX: -41.2, toZ: 38.2, high: 1.24, thick: 0.029, drops: 260 },
+        { x: -15.85, z: 33.3, toX: -19, toZ: 33.2, high: 1.28, thick: 0.028, drops: 260 },
+        { x: -16.2, z: 39.3, toX: -19.1, toZ: 39.2, high: 1.22, thick: 0.029, drops: 260 },
+      ],
       floor: { surface: 'tile', colour: 0x66858a, seed: 10, wear: 0.8 },
     },
     {

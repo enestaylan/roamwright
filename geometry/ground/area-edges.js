@@ -6,6 +6,7 @@
  * @level matter
  * @module
  */
+import { layRound } from '../builder/city-round.js';
 import { COPING, SURFACE, wallFrame } from '../builder/city-surface.js';
 
 /** Metres under which a rim is walked over, and a step between two areas left open. */
@@ -22,12 +23,22 @@ const OUTWARD = 0.05, // metres past an edge at which is asked what lies there
   FOOT = 0.2; // metres a kerb or a wall goes down into the ground
 
 /**
+ * @typedef {object} Bank A sloping stone face where a level edge holds back higher flat ground.
+ * @property {number} [crown] Width of the flat top, metres, at most nine tenths of the beam. A third unless given.
+ * @property {string} [surface] Material name and @property {number} [colour] sRGB in place of the rim's.
+ * @property {number} [bay=1] Approximate spacing between ribs, metres. Each straight length is divided evenly.
+ * @property {number} [rib=0] Half the width of a projecting stone joint, metres.
+ * @property {number} [mouth=0] Radius of each of a pair of staggered drainage outlets per bay, metres.
+ */
+
+/**
  * @typedef {object} Beam A straight piece of an edge, as {@link beamsAlong} gives it.
  * @property {number[]} from `[x, z]`, where it begins; the area lies to its left. @property {number[]} to Where it ends.
  * @property {number} length Metres. @property {number} width How broad it is, into the area; 0 for a bare step.
  * @property {number[]} low How low it goes at both ends, metres. @property {number[]} top How high it stands there.
  * @property {number[]} inset How far its inner side is drawn in at both ends, so that two meet at a corner on one line.
  * @property {boolean[]} open Whether nothing goes on at each of its ends, so that one sees the end itself.
+ * @property {Bank & { toe: number, crown: number }} [bank] The inner face slopes from `toe` up to the outer edge.
  * @property {number} span Length of the whole side, before splits at changes of height or neighbour.
  * @property {number} starts How far along its edge it begins, metres. @property {*} there What lies beside it.
  */
@@ -195,7 +206,7 @@ export function buildBeam(faces, beam, nose = 0, inside = false) {
       corners.map(([u, v, out], i) => [stoneAt(u, (first + i) % 2), flat ? out : v]),
     );
   };
-  const round = Math.min(nose, width / 2),
+  const round = beam.bank ? 0 : Math.min(nose, width / 2),
     bent = round * (1 - Math.SQRT1_2),
     outer = inside ? 0 : round,
     inner = inside ? round : 0;
@@ -206,6 +217,10 @@ export function buildBeam(faces, beam, nose = 0, inside = false) {
     const drawn = (inset[end] * depth) / width;
     return [end ? length - drawn : drawn, top[end] - down, -depth];
   };
+  if (beam.bank) {
+    buildBank(faces, beam, point);
+    return;
+  }
   if (round) {
     const rows = [
       [0, round, 0, 1],
@@ -276,4 +291,67 @@ export function buildStep(faces, beam, isInner) {
     seen,
     seen.map(([u, v]) => [u + starts, v]),
   );
+}
+
+// The face runs up from the low coping to the terrace. Follow the beam's mitres all the way through the slope.
+function buildBank(faces, beam, point) {
+  const { width, length, starts, span, low, top, open, bank } = beam,
+    { crown, toe, bay = 1, rib = 0, mouth = 0 } = bank,
+    rise = top[0] - toe,
+    run = width - crown,
+    bottom = end => point(end, width, rise),
+    head = end => point(end, crown, 0);
+  if (crown) faces.face([point(0, 0, 0), point(1, 0, 0), head(0), head(1)]);
+  faces.face([bottom(1), bottom(0), head(1), head(0)]);
+  faces.face([point(1, width, top[1] - low[1]), point(0, width, top[0] - low[0]), bottom(1), bottom(0)]);
+  for (const end of [0, 1]) {
+    if (!open[end]) continue;
+    const cap = (a, b, c, d) => faces.face(end ? [a, b, c, d] : [b, a, d, c]),
+      down = top[end] - low[end];
+    if (crown) cap(point(end, 0, down), point(end, crown, down), point(end, 0, 0), head(end));
+    cap(point(end, crown, down), point(end, width, down), head(end), bottom(end));
+  }
+
+  if (!rib && !mouth) return;
+  // Count along the original side so that crossing a tile boundary cannot add an outlet.
+  const count = Math.max(1, Math.round(span / Math.max(0.05, bay))),
+    step = span / count,
+    onFace = (u, share) => {
+      const depth = width - run * share,
+        left = point(0, depth, 0)[0],
+        right = point(1, depth, 0)[0];
+      return [left + ((right - left) * u) / length, toe + rise * share, -depth];
+    };
+  for (let i = Math.floor(starts / step); i < count && i * step < starts + length; i++) {
+    const middle = (i + 0.5) * step - starts;
+    if (rib && middle > rib && middle < length - rib) {
+      const ridge = share => {
+        const [u, v, out] = onFace(middle, share);
+        return [u, v, out - rib * 0.65];
+      };
+      const a = ridge(0),
+        b = ridge(1);
+      faces.face([onFace(middle + rib, 0), a, onFace(middle + rib, 1), b]);
+      faces.face([a, onFace(middle - rib, 0), b, onFace(middle - rib, 1)]);
+    }
+    if (mouth)
+      for (const side of [-1, 1]) {
+        const u = middle + (side * step) / 4;
+        if (u < mouth || u > length - mouth) continue;
+        const at = onFace(u, 0.5 + side * 0.21),
+          reach = mouth * (1.45 + run / rise);
+        layRound(
+          faces,
+          at,
+          [0, 0, -1],
+          [
+            [mouth, -reach],
+            [mouth, reach],
+            [mouth * 0.68, reach],
+            [mouth * 0.68, -reach],
+          ],
+          8,
+        );
+      }
+  }
 }
