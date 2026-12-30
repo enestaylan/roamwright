@@ -52,6 +52,8 @@ export const FILLING = readMapLine(BOWLS).map(([x, z]) => ({
 /** Everything that stands there, by its kind among the engine's street fittings: rows of `x,z`, what they look at (`to`; the pool where it is `pool`), and their own words. */
 const STANDING = [
   { kind: 'globe', colour: CAST, at: '-45.2,27 -37.6,27.3 -23,28.2 -14.3,28.5 -46.3,37 -46.8,46 -13.9,37 -14.2,46 -35.6,57.6 -26,57.6 -50,63.6 -14,64.8 -37.8,70 -26.6,70 -38,92 -27.4,92 -47,88 -29,121 -45,118 -54,124 -27,139 -57,136 -42,152 -20,112' },
+  // Clusters over the barberry between FB and FC (south-middle/56).
+  { kind: 'globe', globes: 4, colour: CAST, up: 3.45, round: 0.19, at: '56.2,341 71.4,341' },
   // the promenade's and the approaches'
   { kind: 'globe', globes: 2, colour: CAST, up: 3.7, at: '-21.6,-34 -21,-52 -5.2,-34 -5.4,-52 7,-34 8,-52 -21.8,172 -8.2,172 -22.6,196 -8.6,196 -23,222 -9.6,222 -24,246 -10.8,246 -26,286 -16.6,286 -27.4,312 -18.6,312 34,-70 60,-70 86,-69 42,-84 64,-85 -45,428' },
   { kind: 'bowl', up: 3.9, round: 0.3, deep: 0.4, flutes: 12, colour: CAST, at: BOWLS },
