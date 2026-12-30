@@ -12,6 +12,7 @@ import { HOME_LOOKS, childrenAtPlay } from '../lojmans/people.js';
 import { HEADSCARVES, campusOutdoors } from './outdoors.js';
 import { ODEON_POSTS, odeonPeople } from '../odeon/life.js';
 import { startRoads } from './roads.js';
+import { SEASON } from './season.js';
 import { showShuttle } from './shuttle.js';
 import { BEASTS, GATE_POSTS, HOUSES_READ, OUTDOOR_POSTS } from './staff.js';
 import { campusTour } from './tour.js';
@@ -23,13 +24,16 @@ export const CLOTHES = [
 ];
 // most are fair and many of them blond; hardly anybody is dark
 const PEOPLES = { blond: 38, fair: 46, olive: 14, eastern: 0.6, brown: 0.7, black: 0.7 };
+/** Students at this time of year, including those prepared for rain. */
+export const studentLooks = season => wardrobeOf({ season, city: 'turkish', most: 34, looks: STUDENT_LOOKS, umbrellas: 0.55 });
+
 /** The same clothes and hair on the way to a lecture as in the hall. */
 export const CAMPUS_DRESS = {
   cuts: {
     ...TODAY_CUTS,
     woman: { ...TODAY_CUTS.woman, young: ['long straight', 'ponytail', 'long curls', 'half up', 'high bun', 'plait'] },
   },
-  looks: wardrobeOf({ season: 'warm', city: 'turkish', most: 34, looks: STUDENT_LOOKS, umbrellas: 0.55 }),
+  looks: studentLooks(SEASON),
   ...{ characters: STAFF_LOOKS, city: PEOPLES, seconds: STUDENT_SECONDS },
 };
 

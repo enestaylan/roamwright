@@ -6,8 +6,9 @@
 import { dayOfYear, prayerHours, sunHours } from 'roamwright/math/light/sun-hours.js';
 import { gatheringHours } from 'roamwright/motion/towns/place-hours.js';
 import { inRows } from 'roamwright/motion/towns/place-spots.js';
+import { SEASON, menAtPrayer } from './season.js';
 
-const MEN = ['plain tee', 'open shirt', 'beard and tee', 'jersey and curls', 'hooded', 'lecturer'],
+const MEN = menAtPrayer(SEASON),
   SCARVED = ['headscarf', 'headscarf and trousers', 'lecturer in a scarf'];
 
 // The world's sun rises at six and sets at eighteen: the prayers of the day of the year on which it does here.
