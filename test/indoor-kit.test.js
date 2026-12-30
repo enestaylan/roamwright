@@ -43,7 +43,7 @@ test('a veil of darkness hides what is behind it from its front alone, and its h
   assert.equal(first([3, 1, -2], [-1, 0, 0]), dark.children[1]);
 });
 
-test('where no window reaches, the lamps of a room in the open burn by day as by night', () => {
+test('where no window reaches, the lamps of a room in the open burn by day as by night, and those of a court are out by day', () => {
   const { uniforms } = createIndoorKit(materials(), { outdoors: { value: 0.2 } }),
     bounds = { x0: 0, x1: 1, y0: 0, y1: 1, z0: 0, z1: 1 },
     light = Object.assign(createRoomLightRuntime({ id: 'cellar', bounds, uniforms }), { dayLamp: 0.3, nightLamp: 0.9 }),
@@ -60,8 +60,8 @@ test('where no window reaches, the lamps of a room in the open burn by day as by
     },
     glowAt = day => {
       updateRoomLight(light, 0.016, { ...sky, day });
-      return [uniforms.uLampGlow, uniforms.uLampAlone].map(({ value }) => Number(value.toFixed(6)));
+      return [uniforms.uLampGlow, uniforms.uLampAlone, uniforms.uLampOpen].map(({ value }) => Number(value.toFixed(6)));
     };
-  assert.deepEqual(glowAt(1), [0.3, 0.9]);
-  assert.deepEqual(glowAt(0), [0.9, 0.9]);
+  assert.deepEqual(glowAt(1), [0.3, 0.9, 0]);
+  assert.deepEqual(glowAt(0), [0.9, 0.9, 0.9]);
 });

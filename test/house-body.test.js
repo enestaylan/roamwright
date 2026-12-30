@@ -1,6 +1,7 @@
 // A closed house from one row: on its own outline and the land under it, shut, with a front of its own where a stretch of its wall says so.
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { buildOutside } from '../geometry/premises/building-outside.js';
 import { floorOnSlope, houseBody } from '../geometry/premises/house-body.js';
 import { readBuilding } from '../geometry/premises/building-plan.js';
 
@@ -39,4 +40,17 @@ test('a stretch of its wall has a front of its own, on the storeys it is told', 
   assert.equal(new Set(holesOf('grid')).size, 1, 'one storey alone');
   assert.ok(new Set(holesOf('deep')).size >= 3, 'down into the cellar');
   assert.throws(() => houseBody({ ...row, fronts: [{ from: [1, 1], to: [130, 32], look: 'grid' }] }, { looks, groundAt }), /no corner/);
+});
+
+test('the glazed frame of a shut entrance fits its opening and leaves the door barred', () => {
+  const entrance = { wide: 3.2, high: 2.55, panes: [4, 1], bar: 0.1, frame: 0x432715 },
+    plan = houseBody(row, { looks: { flats: { ...looks.flats, entrance } }, groundAt }),
+    building = readBuilding(plan),
+    [door] = building.doors,
+    framed = buildOutside(building);
+  assert.equal(door.barred, true);
+  assert.deepEqual(door.opening, { wide: entrance.wide, high: entrance.high });
+  const plain = buildOutside(readBuilding({ ...plan, front: { ...plan.front, entrance: null } }));
+  assert.equal(framed.painted.faces, plain.painted.faces);
+  assert.ok(framed.faces.faces > plain.faces.faces);
 });

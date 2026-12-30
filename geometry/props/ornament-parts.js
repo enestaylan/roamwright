@@ -1,22 +1,25 @@
 /**
  * What only pleases the eye: a sunburst, rays round a disc over a rail, to crown a chair's back, a gate or a chest; metal bands round
- * its posts; a small wheel of metal, a token, a badge or a brooch; and a pair of spread wings for a helm, a staff's head or a skull.
+ * its posts; a small wheel of metal, a token, a badge or a brooch; a round relief for the wall of a hall; and a pair of spread wings for a helm, a staff's head or a skull.
  *
  * ```js
  * sunburst(into, { wide: 1.4, reach: 0.5, heart: 0x4f8a79 }); // or a row of a recipe: { part: sunburst, on: 'back.crest' }
  * wheelToken(into, { wide: 0.11, spokes: 6 }); // it lies flat
+ * roundRelief(into, { wide: 2.5, blocks: 44 }); // against a wall, and looks to +z
  * ```
  *
  * @level part
- * @need an ornament to crown a back, a gate or a chest with, or bands of metal round its posts; a badge, a token or a brooch like a wheel; wings on a helm or a standard
+ * @need an ornament to crown a back, a gate or a chest with, or bands of metal round its posts; a badge, a token or a brooch like a wheel; a great round relief on a wall; wings on a helm or a standard
  * @module
  */
 import { TAU } from '../../math/numbers/scalar.js';
+import { Matrix4 } from 'three';
 import { mulberry32 } from '../../math/numbers/random.js';
 import { definePart } from '../builder/assemble.js';
 import { C, TRS, defaultUnitShapes } from '../builder/primitives.js';
 import { sweepTube } from '../shapes/swept-tube.js';
 import { within } from './craft.js';
+import { turnedAt } from './turned.js';
 
 /** Half a sun rising from a rail as broad as what it stands on, every other ray long. */
 export const sunburst = definePart(
@@ -111,6 +114,54 @@ export const wheelToken = definePart(
         );
       }
       if (hub) builder.add(drum, C(heart), TRS(0, 0, 0, wide * hub, thick * 1.2, wide * hub));
+    });
+    return {};
+  },
+);
+
+/**
+ * A round relief of cast bronze, fired clay or cut stone against a wall: a plate within a rim, a ring of blocks of unlike length as of worn letters, and in its middle a
+ * boss with rays about it. Its joint is the foot of its back. No joints.
+ */
+export const roundRelief = definePart(
+  'roundRelief',
+  {
+    wide: [1.2, 0.1, 20, 'm'],
+    thick: [null, 0.005, 2, 'm'], // how far its rim stands out; a sixteenth of its breadth, if not said
+    blocks: [36, 0, 200], // round its ring
+    ring: [0.72, 0.3, 0.95, 'times'], // where the ring runs, as a share of the way out
+    rays: [12, 0, 60], // round its middle
+    boss: [0.26, 0.05, 0.8, 'times'], // how broad its middle is beside the whole
+    color: [0xa8885a],
+    ground: [null], // of the plate, where it is of another colour
+    of: ['cloth'], // the stuff, whose builder it goes into
+  },
+  (into, own) => {
+    const { wide, blocks, ring, rays, boss, color, ground, of, detail, seed } = own,
+      thick = own.thick ?? wide / 16,
+      out = wide / 2,
+      chance = mulberry32(seed + 71),
+      sides = [64, 32, 18][detail] ?? 18;
+    within(into, of, own, builder => {
+      const metal = C(color),
+        dark = C(ground ?? color).map(value => value * 0.78),
+        // from the wall outwards, turned about its own middle
+        round = (outline, paint) =>
+          turnedAt(builder, new Matrix4().makeRotationX(TAU / 4).setPosition(0, out, 0), outline, { sides }, paint),
+        // a stone of the ring or a ray, its long side towards the middle
+        cut = (angle, from, to, broad, high) =>
+          builder.box(Math.cos(angle) * from, out + Math.sin(angle) * from, high / 2, broad, to - from, high, metal, 0, 0, angle - TAU / 4);
+      round([[out * 0.94, 0], [out * 0.94, thick * 0.4], [0, thick * 0.4]], dark); // prettier-ignore
+      for (const [at, broad] of [[0.95, 0.05], [ring + 0.13, 0.018], [ring - 0.13, 0.018]]) // prettier-ignore
+        round([[(at + broad) * out, 0], [(at + broad) * out, thick * 0.8], [at * out, thick], [(at - broad) * out, thick * 0.8], [(at - broad) * out, 0]], metal); // prettier-ignore
+      const half = (blocks ? TAU / blocks : 0) * ring * out * 0.36;
+      for (let i = 0; i < (detail > 1 ? 0 : blocks); i++) {
+        const [inner, outer] = [0.1 * (0.5 + 0.5 * chance()), 0.1 * (0.5 + 0.5 * chance())];
+        cut((i * TAU) / blocks, (ring - inner) * out, (ring + outer) * out, half * (1.1 + 0.7 * chance()), thick * (0.6 + 0.2 * chance()));
+      }
+      for (let i = 0; i < rays; i++)
+        cut(((i + 0.5) * TAU) / rays, boss * out * 0.9, (ring - 0.17) * out * (i % 2 ? 0.86 : 1), out * 0.05, thick * 0.65);
+      round([[boss * out, 0], [boss * out, thick * 0.8], [boss * out * 0.86, thick * 1.05], [boss * out * 0.8, thick * 0.8], [0, thick * 1.15]], metal); // prettier-ignore
     });
     return {};
   },

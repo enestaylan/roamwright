@@ -13,6 +13,7 @@ import { EXTRA_BLOCKS, EXTRA_ROWS } from './extras/index.js';
 import { furniture } from './furnished.js';
 import { crossings, doorsOfCampus } from './ground.js';
 import { isOdeon } from './odeon/figures.js';
+import { gardenShrubs, yardPlaces } from './staff-quarter.js';
 import { SLOPE_SHEDS } from './lojmans/slope.js';
 import { PLAY_CLEAR } from './lojmans/playground.js';
 import { quarterPlants } from './lojmans/wood.js';
@@ -54,7 +55,7 @@ export function standingOn({ surfaceAt, groundAt }, roads) {
     isOpen = (x, z) => isOutside(x, z) && isSoft(x, z),
     crossed = crossings(),
     placed = [...known, ...EXTRA_BLOCKS],
-    byWays = furniture({ standing: placed, crossings: crossed, isFree: isOpen }),
+    byWays = furniture({ standing: [...placed, ...yardPlaces], crossings: crossed, isFree: isOpen }),
     furnished = [...byWays, ...EXTRA_ROWS],
     clear = [
       ...[...furnished, ...placed].map(({ x, z }) => ({ x, z, r: 2 })),
@@ -63,7 +64,8 @@ export function standingOn({ surfaceAt, groundAt }, roads) {
       ...doorsOfCampus().map(({ x, z, nx, nz }) => ({ x: x + nx * 2.2, z: z + nz * 2.2, r: 3.6 })),
     ],
     more = quarterPlants({ isSoft, roads, houses: [...outlines, ...BARE], things: clear }),
-    { trees, pits, low } = plantedPlaces({ surfaceAt, heightAt: groundAt }, { isOpen, seed: SEED, clear, more }),
+    { trees, pits, low: planted } = plantedPlaces({ surfaceAt, heightAt: groundAt }, { isOpen, seed: SEED, clear, more }),
+    low = [...planted, ...gardenShrubs(groundAt, isOpen)],
     solids = solidsOfRows(furnished, { heightAt: groundAt }),
     rounds = (rows, numbers, r) =>
       Array.from({ length: rows.length / numbers }, (_, i) => ({ x: rows[i * numbers], z: rows[i * numbers + 2], r }));
