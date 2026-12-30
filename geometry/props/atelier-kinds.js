@@ -59,7 +59,7 @@ export const ATELIER = {
   },
   lightTable: { title: 'Light table', recipe: { table: { part: lightTable } } },
   armLamp: {
-    // its arms reach over a desk from a foot far narrower: its head hangs at 0.72 of its reach, and its shade is 0.15 across
+    // its arms reach over a desk from a foot far narrower (as armLamp hangs its head: at 0.72 of its reach, in a shade 0.15 across)
     takesRoom: ({ reach = 0.42, high = 0.46 }) => ({ wide: 2 * (reach * 0.72 + 0.075), deep: 0.16, high }),
     title: 'Lamp on sprung arms',
     bars: false,
