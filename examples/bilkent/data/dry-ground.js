@@ -78,6 +78,9 @@ export const DRY_SHRUBS = [
 /** The sun-bleached asphalt of the car park on 1598. Cadde. */
 export const PALE_ASPHALT = 0xb5b0a4;
 
-/** Where the guard rail runs, half a metre from the kerb round the outside of the bend, the road to its left. */
-export const GUARD_RAIL =
-  '-145,288.3 -139.5,288.3 -135.1,289.9 -131.5,292.3 -129.1,295 -127.4,298.4 -126.4,305 -125.5,312.3 -124.6,321 -123.4,329';
+/** West of the sports hall, facing the traffic to the right. The posts follow the back of the kerb round the bend between the two drives (south-middle/30, 112, 118). */
+export const GUARD_RAIL = {
+  line: readMapLine(
+    '-142.5,288 -139,288.2 -135.8,288.95 -132.8,290.45 -130.25,292.72 -128.45,295.45 -127.4,298.9 -126.25,306.4 -124,322.2 -123.22,325.3 -122.02,328.9',
+  ),
+};
