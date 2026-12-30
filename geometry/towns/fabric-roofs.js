@@ -32,18 +32,28 @@ export const FABRIC_HALL = Object.freeze({
   sag: 0.45,
   colour: 0xe9e7e0,
   frame: 0xb9bcbc,
+  door: 0x3a464c,
 });
 /** As {@link FABRIC_HALL}, for the roof of panels: `lower` and `upper` its two edges over the ground, `deep` from the one to the other. */
-export const SUN_ROOF = Object.freeze({ long: 25, deep: 5.4, lower: 2.7, upper: 3.4, apart: 5, colour: 0x20283a, frame: 0xa9adae });
+export const SUN_ROOF = Object.freeze({
+  long: 25,
+  deep: 5.4,
+  lower: 2.7,
+  upper: 3.4,
+  apart: 5,
+  colour: 0x20283a,
+  frame: 0xa9adae,
+  underside: 0x8d9294,
+});
 
 /** Their makers by name, each told `faces`, its frame set, and the row it was asked for by. */
 export const FABRIC_ROOFS = Object.freeze({
   /**
    * A hall `long` metres along and `wide` across, its middle where it is put: fabric of `colour` over so many `arches` that rise from the `eaves` to `high`; between two of them it hangs
-   * `sag` metres lower and is drawn in at the eaves. Upright fabric under the eaves and at both ends, a door in one.
+   * `sag` metres lower and is drawn in at the eaves. Upright fabric under the eaves and at both ends, a door in one painted in `door`.
    */
   fabricHall(faces, item) {
-    const { long, wide, high, eaves, arches, sag, colour, frame } = { ...FABRIC_HALL, ...item },
+    const { long, wide, high, eaves, arches, sag, colour, frame, door } = { ...FABRIC_HALL, ...item },
       steps = (arches - 1) * BETWEEN,
       half = wide / 2,
       // 0 at an arch, 1 midway to the next
@@ -88,12 +98,12 @@ export const FABRIC_ROOFS = Object.freeze({
         faces.bar([-long / 2 + (long * arch) / (arches - 1), -0.3, side * (half + 0.12)], [-long / 2 + (long * arch) / (arches - 1), eaves, side * (half + 0.06)], 0.07); // prettier-ignore
     const out = long / 2;
     faces.slab([out, out + 0.12], [0, 2.3], [-1.05, 1.05], SIDE.all);
-    faces.use(SURFACE.paint, C(0x3a464c), 0.2, GLOSS);
+    faces.use(SURFACE.paint, C(door), 0.2, GLOSS);
     for (const side of [-1, 1]) faces.slab([out + 0.1, out + 0.19], [0.12, 2.18], side < 0 ? [-0.97, -0.05] : [0.05, 0.97], SIDE.all);
   },
-  /** A sloping roof of panels over cars that stand under it side by side: `long` metres along the row, `deep` across, a post every `apart` metres; its `upper` edge looks out of its frame. */
+  /** A sloping roof of panels over cars that stand under it side by side: `long` metres along the row, `deep` across, a post every `apart` metres; its `upper` edge looks out of its frame. Set `underside` for the colour seen from below. */
   sunRoof(faces, item) {
-    const { long, deep, lower, upper, apart, colour, frame } = { ...SUN_ROOF, ...item },
+    const { long, deep, lower, upper, apart, colour, frame, underside } = { ...SUN_ROOF, ...item },
       half = long / 2,
       heightAt = out => lower + ((upper - lower) * (out + deep / 2)) / deep,
       ends = [-deep / 2, deep / 2],
@@ -113,7 +123,7 @@ export const FABRIC_ROOFS = Object.freeze({
       faces.bar([-half, heightAt(out) - 0.06, out], [half, heightAt(out) - 0.06, out], 0.035);
     }
     // from below they are pale; from above dark, and between two of them one sees through: a plate under them would lie too near for the eye far off
-    faces.use(SURFACE.metal, C(0x8d9294), 0.3);
+    faces.use(SURFACE.metal, C(underside), 0.3);
     faces.face([[-half, heightAt(ends[0]) - 0.015, ends[0]], [half, heightAt(ends[0]) - 0.015, ends[0]], [-half, heightAt(ends[1]) - 0.015, ends[1]], [half, heightAt(ends[1]) - 0.015, ends[1]]]); // prettier-ignore
     faces.use(SURFACE.paint, C(colour), 0.15, GLOSS);
     for (let i = 0; i < panels; i++)

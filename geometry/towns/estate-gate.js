@@ -22,16 +22,29 @@ function layFir(faces, { u, v, high, out }) {
 
 /** The parts of a gate, by the `kind` that `buildFitting` knows them by; each is made in the frame it is placed in and looks out of it. */
 export const ESTATE_GATE = Object.freeze({
-  /** The hut a porter sits in: `wide` and `deep` metres, `high` to its eaves; panels of `colour` under the sill, glass over it in a frame of `frame`, a flat roof of `roof` that stands out all round. */
-  porterHut(faces, { wide = 2.4, deep = 2.2, high = 2.45, colour = 0xe9e7e1, frame = 0x6b4a34, roof = 0x8b8780 }) {
+  /** The hut a porter sits in: `wide` and `deep` metres, `high` to its eaves; panels of `colour` under the sill, glass over it in a frame of `frame`, an overhanging `roof`. Set `foundation`, `glass` and `handle` independently. */
+  porterHut(
+    faces,
+    {
+      wide = 2.4,
+      deep = 2.2,
+      high = 2.45,
+      colour = 0xe9e7e1,
+      frame = 0x6b4a34,
+      roof = 0x8b8780,
+      foundation = 0xa9a59b,
+      glass = 0x2c3a42,
+      handle = 0xb9bcbc,
+    },
+  ) {
     const [half, front] = [wide / 2, deep / 2],
       [sill, head] = [0.95, high - 0.3];
-    faces.use(SURFACE.concrete, C(0xa9a59b), 0.5);
+    faces.use(SURFACE.concrete, C(foundation), 0.5);
     faces.slab([-half - 0.12, half + 0.12], [-0.4, 0.1], [-front - 0.12, front + 0.12], SIDE.all);
     faces.use(SURFACE.paint, C(colour), 0.35, GLOSS);
     faces.slab([-half, half], [0.1, sill], [-front, front], SIDE.all);
     faces.slab([-half, half], [head, high], [-front, front], SIDE.all);
-    faces.use(SURFACE.paint, C(0x2c3a42), 0.1, GLOSS);
+    faces.use(SURFACE.paint, C(glass), 0.1, GLOSS);
     faces.slab([-half + 0.05, half - 0.05], [sill, head], [-front + 0.05, front - 0.05], SIDE.all); // its glass, dark by day
     faces.use(SURFACE.paint, C(frame), 0.3, GLOSS);
     const posts = (from, to, place) => {
@@ -48,14 +61,14 @@ export const ESTATE_GATE = Object.freeze({
     }
     faces.slab([-half - 0.03, half + 0.03], [sill - 0.03, sill + 0.03], [-front - 0.03, front + 0.03], SIDE.all);
     faces.slab([half, half + 0.02], [0.14, head - 0.05], [-0.42, 0.42], SIDE.all); // the door, at its end
-    faces.use(SURFACE.metal, C(0xb9bcbc), 0.3, GLOSS);
+    faces.use(SURFACE.metal, C(handle), 0.3, GLOSS);
     faces.bar([half + 0.05, 1.05, 0.3], [half + 0.05, 1.05, 0.16], 0.014);
     faces.use(SURFACE.metal, C(roof), 0.5);
     faces.slab([-half - 0.32, half + 0.32], [high, high + 0.16], [-front - 0.32, front + 0.32], SIDE.all);
   },
   /**
    * The wall with the name: `long` metres, `high` and `thick`, of `stuff` (a name of `SURFACE`) in `colour`, under a coping; on it a pale board with `text` in letters of steel, capitals
-   * as `layWriting` draws them, a fir before them with `badge: 'fir'`; and `rail` metres of bars over it, 0 for none.
+   * as `layWriting` draws them, a fir before them with `badge: 'fir'`; and `rail` metres of bars over it, 0 for none. The `coping` and `bars` have their own colours.
    */
   nameWall(
     faces,
@@ -68,6 +81,8 @@ export const ESTATE_GATE = Object.freeze({
       colour = 0x6e3630,
       board = 0xd5dade,
       letters = 0x8f979c,
+      coping = 0xa39d94,
+      bars = 0xaeb1b0,
       badge = null,
       rail = 1.5,
     },
@@ -75,10 +90,10 @@ export const ESTATE_GATE = Object.freeze({
     const [half, depth] = [long / 2, thick / 2];
     faces.use(SURFACE[stuff], C(colour), 0.45);
     faces.slab([-half, half], [-0.5, high], [-depth, depth], SIDE.all);
-    faces.use(SURFACE.concrete, C(0xa39d94), 0.5);
+    faces.use(SURFACE.concrete, C(coping), 0.5);
     faces.slab([-half - 0.03, half + 0.03], [high, high + 0.07], [-depth - 0.04, depth + 0.04], SIDE.all);
     if (rail) {
-      faces.use(SURFACE.metal, C(0xaeb1b0), 0.4);
+      faces.use(SURFACE.metal, C(bars), 0.4);
       const count = Math.round(long / 0.16);
       for (let i = 0; i <= count; i++) {
         const u = -half + 0.05 + ((long - 0.1) * i) / count,
