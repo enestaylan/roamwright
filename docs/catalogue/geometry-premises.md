@@ -38,7 +38,7 @@ building.rooms.map(room => room.name); // ['hall']
 building.doors[0].b; // null: it leads out of doors
 ```
 
-**Gives back:** All in the plan's own frame, metres, heights counted from its ground floor. A `room` has its `parts`, its `round`, `y` and `height`, its stuffs and the `cell` it belongs to: rooms with no floor between them are one cell. A `wall` has its two rooms `a` and `b` (null: out of doors), the line `from` `to` with b to its right, its `kind` ('wall', 'open', 'glass' or 'outer'), and its `holes`. A `lift` has its shaft and its `stops` (`stopsOf`). **Shown by:** [bilkent/building.js](../../examples/bilkent/building.js), [bilkent/ground.js](../../examples/bilkent/ground.js).
+**Gives back:** All in the plan's own frame, metres, heights counted from its ground floor. A `room` has its `parts`, its `round`, `y` and `height`, its stuffs and the `cell` it belongs to: rooms with no floor between them are one cell. A `wall` has its two rooms `a` and `b` (null: out of doors), the line `from` `to` with b to its right, its `kind` ('wall', 'open', 'glass' or 'outer'), and its `holes`. A `lift` has its shaft and its `stops` (`stopsOf`). **Shown by:** [bilkent/building.js](../../examples/bilkent/building.js), [bilkent/creepers.js](../../examples/bilkent/creepers.js).
 
 **Made of:**
 
@@ -260,6 +260,23 @@ const plan = hallOnlyPlan({
 ```
 
 **Gives back:** A plan, as `readBuilding` takes it. **Shown by:** [bilkent/buildings/ab.js](../../examples/bilkent/buildings/ab.js), [bilkent/buildings/nanotam.js](../../examples/bilkent/buildings/nanotam.js).
+
+## A house whose walls lie under creeper, up to the eaves and round its windows
+
+`coverFronts` of `geometry/premises/covered-fronts.js` ([Parts](part.md)). Where ivy and creeper cover the walls of a house: along the walls it is told of it climbs from the ground in tongues that broaden as they rise and run together, up to the eaves or over them, round the corners, thick in its middle and thin at its rim, with bare stems where it has died back, and leaves its windows and doors free. Worker-safe.
+
+```js
+import { readBuilding } from 'roamwright/geometry/premises/building-plan.js';
+import { coverFronts } from 'roamwright/geometry/premises/covered-fronts.js';
+import { createPlantBeds } from 'roamwright/rendering/plants/plant-beds.js';
+import { createSmallPlants } from 'roamwright/rendering/plants/plant-material.js';
+
+const plan = { name: 'hall', outline: [[0, 0], [0, 12], [30, 12], [30, 0]], storeys: [{ height: 3.4, rooms: { name: 'hall', doors: [{ at: [9, 0] }] } }, { height: 3.4, rooms: { name: 'loft' } }] };
+const beds = coverFronts(readBuilding(plan), [{ along: [[0, 0], [0, 12]], full: 1 }], { groundAt: () => 0 });
+createPlantBeds({ material: createSmallPlants().shrubBatchMaterial }).standRows(scene, beds);
+```
+
+**Gives back:** Beds for `createPlantBeds`: patches of `WALL_COVERS` (geometry/plants/wall-cover-kinds.js) by kind, each row `[x, y, z, size, turn, red, green, blue]`. **Shown by:** [bilkent/creepers.js](../../examples/bilkent/creepers.js).
 
 ## A ledge, an eave or a base that goes round a corner
 

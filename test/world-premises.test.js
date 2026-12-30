@@ -284,12 +284,13 @@ test('its panes are clear for whoever is near and painted again when they have g
         for (const attribute of geometry ? [geometry.index, ...Object.values(geometry.attributes)] : [])
           if (attribute && !taken.has(attribute)) taken.add(attribute) && (attribute.data ?? attribute).onUploadCallback();
       }),
-    clear = () => {
+    clear = material => {
       let count = 0;
-      world.worldGroup.traverseVisible(each => (count += each.material === premises.kit.clear ? each.geometry.drawRange.count : 0));
+      world.worldGroup.traverseVisible(each => (count += each.material === material ? each.geometry.drawRange.count : 0));
       return count;
     };
-  const seen = [];
+  const seen = [],
+    windows = [];
   for (const z of [50, 9, 90, 9]) {
     walker.place(4, z, 0);
     for (let i = 0; i < 60; i++) {
@@ -297,8 +298,11 @@ test('its panes are clear for whoever is near and painted again when they have g
       premises.update(1 / 60);
       isDrawn();
     }
-    seen.push(clear() > 0);
+    seen.push(clear(premises.kit.clear) > 0);
+    windows.push(clear(premises.kit.window) > 0);
   }
+  // At the first stop the glazed doors are already drawn, but the windows still show painted rooms.
   assert.deepEqual(seen, [true, true, false, true]);
+  assert.deepEqual(windows, [false, true, false, true]);
   premises.dispose();
 });

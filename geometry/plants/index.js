@@ -6,6 +6,8 @@ export { CREEPERS } from './creeper-kinds.js';
 export { HERBS } from './herb-kinds.js';
 export { MARSH_PLANTS } from './marsh-kinds.js';
 export { creeperGeometry } from './plant-creeper.js';
+export { wallCoverGeometry } from './plant-wall-cover.js';
+export { WALL_COVERS } from './wall-cover-kinds.js';
 export { createFieldOrchard, createFieldStooks, FIELD_ORCHARD, STOOK_ROWS } from './field-rows.js';
 export { COPSE, plantCopse, WATER_GROVES, waterGroves } from './plant-clumps.js';
 export { blossomGeometry, createPlantList, GARDEN_PLANT_SEEN } from './plant-garden.js';
