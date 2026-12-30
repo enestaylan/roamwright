@@ -4,12 +4,12 @@
  *
  * @module
  */
-const TRAVERTINE = 0xcdb793,
+const TRAVERTINE = 0x958f79,
   WALNUT = 0x80533a,
   BEECH = 0xb98d5e,
   STEEL = 0x8f969a,
   LEAF = { color: 0x7e868a, panes: true },
-  GLASS_WALL = { wide: 5, high: 6.6, across: 4, up: [2.4, 2.1, 2.1], frame: STEEL, doors: [0.125, 0.375, 0.625, 0.875] };
+  GLASS_WALL = { wide: 5, high: 6.6, across: 4, up: [2.4, 2.1, 2.1], frame: STEEL, coat: 0x36464e, doors: [0.125, 0.375, 0.625, 0.875] };
 
 const TABLES = { table: { wide: 2.6, deep: 0.9, wood: WALNUT, legs: { shape: 'turned' } }, chair: { wood: BEECH } };
 
@@ -500,7 +500,7 @@ export default {
     },
   ],
   front: {
-    wall: { surface: 'stone', colour: TRAVERTINE },
+    wall: { surface: 'travertinePanels', colour: TRAVERTINE, wear: 0.19 },
     thick: 0.5,
     lean: 0.05,
     windows: { every: 4.5, width: 0.45, group: 3, gap: 0.45, sill: 0.5, head: 3, panes: [1, 2], bar: 0.035, frame: 0x3c3a36 },
@@ -548,13 +548,15 @@ export const around = {
       rail: { at: [0, 1], high: 0.9, bars: 1, surface: 'metal', colour: 0x55595c },
     },
   ],
-  // slate flags before the main door, and on either side of the steps to the north one, as far as the troughs stand
+  // slate flags before the main door and along the wall as far as the cash machine and the windows past it, and on either side of the steps to the north one, as far as the troughs stand
   aprons: [
     [
       [-6.5, 2.25],
       [-5.8, -5.4],
       [-4.3, -7.8],
-      [-1.7, -7.4],
+      [-3.9, -13.4],
+      [-1.2, -13.4],
+      [-1.3, -7.4],
       [-1.9, -3],
       [1.7, 2.75],
       [3.9, 5.6],
