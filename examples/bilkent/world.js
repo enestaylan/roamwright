@@ -38,6 +38,7 @@ import { laySlopingStreets } from 'roamwright/rendering/towns/street-heights.js'
 import { lightStreets } from 'roamwright/rendering/towns/street-light-map.js';
 import { createBasinMirror } from 'roamwright/rendering/water/basin-mirror.js';
 import { createLaidLand } from 'roamwright/rendering/world/laid-land.js';
+import { readyForLand } from 'roamwright/geometry/ground/laid-country.js';
 import { glowsOutside } from 'roamwright/geometry/premises/glows-outside.js';
 import { standWorldPremises } from 'roamwright/rendering/world/world-premises.js';
 import { createGoodsStock } from 'roamwright/rendering/props/goods-stock.js';
@@ -222,6 +223,8 @@ window.world = await createWorld({
         'campus standing',
         () => null,
         async () => standingOn(await laying, ground.roads),
+        1,
+        readyForLand(given.workers),
       );
     [laid] = await Promise.all([laying, told.then(all => (standing = all))]);
     return laid;

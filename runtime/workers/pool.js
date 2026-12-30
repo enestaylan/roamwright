@@ -104,6 +104,7 @@ export function createPool({
   }
   // After a while without work: all go but those that are to stay warm.
   function goIdle() {
+    for (const preparation of preparations.values()) if (preparation.passes) preparation.input = null;
     const stay = new Set();
     for (const [name, count] of warm)
       slots
@@ -352,8 +353,9 @@ export function createPool({
   };
   const leastBusy = list => list.reduce((leastLoaded, candidate) => (load(candidate) < load(leastLoaded) ? candidate : leastLoaded));
   // Register the input to send once per worker before a job that names this preparation.
-  function prepare(name, input, cost = 1) {
-    preparations.set(name, { input, cost });
+  // One that `passes` is let go of when the pool comes to rest: a worker that is started after that is sent none.
+  function prepare(name, input, cost = 1, passes = false) {
+    preparations.set(name, { input, cost, passes });
     for (const slot of slots) slot.holds.delete(name);
   }
   /**
