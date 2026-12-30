@@ -35,9 +35,9 @@ const CHAIR = {
     metal: 0x1b1c1e,
     wide: 0.55,
     deep: 0.53,
+    high: 0.45, // of the seat, as whoever sits there has it
     skirt: 0.35,
-    high: 0.45, // as high as whoever sits on it is
-    back: 0.37,
+    back: 0.4,
     spread: 0.06,
     strand: 0.022,
   },

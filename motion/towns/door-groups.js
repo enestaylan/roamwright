@@ -100,7 +100,8 @@ export function doorGroups({
     if (Math.abs(sill - (y ?? sill)) > STEP || Math.abs(heightAt(...at(BEFORE_DOOR)) - sill) > 2 * STEP) return null;
     // Try the direct walk first, then the foot of the steps or the clear side of a landing.
     const front = at(BEFORE_DOOR);
-    let bends;
+    let bends,
+      least = near;
     function visit(stay) {
       const { spots, rest } = stay;
       if (!spots.every(spot => fits(spot, rest))) return null;
@@ -120,7 +121,7 @@ export function doorGroups({
     }
     function fits(spot, rest) {
       if (
-        close(spot) < near ||
+        close(spot) < least ||
         close(spot) > far ||
         (spot.x - x) * nx + (spot.z - z) * nz < 1.1 ||
         others.some(other => inWay(other, spot, far)) ||
@@ -159,9 +160,10 @@ export function doorGroups({
         group = visit(stay);
       }
       // A narrow strip between a road and the way in can be missed even after many draws.
-      if (!group && stays.length < 2)
-        for (let d = near; !group && d < far; d += 0.5)
-          for (const across of [1.45, -1.45, 1.9, -1.9]) {
+      if (!group && stays.length < 2) {
+        least = Math.min(near, LANDING[0]); // one alone may stand nearer than the others
+        for (let d = least; !group && d < far; d += 0.5)
+          for (const across of [1.45, -1.45, 1.9, -1.9, 2.4, -2.4, 3, -3]) {
             group = visit(
               ringOf({
                 x: x + nx * d + nz * across,
@@ -174,6 +176,7 @@ export function doorGroups({
             );
             if (group) break;
           }
+      }
       if (!group) break;
       stays.push(group);
       taken.push(...group.spots);

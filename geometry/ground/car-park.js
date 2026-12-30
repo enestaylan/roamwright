@@ -137,6 +137,7 @@ function arrowsAlong({ line, isOneWay }, { points, every, ...look }) {
  * @param {string | number} [o.lot] A key carried on each bay, for per-lot parking shares in `carsInBays`.
  * @param {number[][]} o.points The lot's outline, metres.
  * @param {{ line: number[][], width: number, isOneWay?: boolean }[]} [o.aisles] What is driven in, over the lot and past it; its own unless given. An arrow in one that is driven both ways points either way by turns.
+ * @param {boolean} [o.parallel=false] Park along both sides of the aisles, as in a narrow roadside lot; `bay` then as with a `kerb`.
  * @param {number[][]} [o.kerb] Instead of aisles, the outside edge of a strip of parallel parking, in driving order. Each straight takes whole
  *   bays along it. Here `bay` measures along the kerb and then across it (default 5.6 by 2.4 metres). Cars face along the kerb even when backed in.
  * @param {(x: number, z: number) => boolean} [o.isFree] Whether a bay may lie there: not on a road, under a house or in a bed.
@@ -150,6 +151,7 @@ export function carPark({
   points,
   aisles,
   kerb,
+  parallel = Boolean(kerb),
   lot,
   isFree = () => true,
   isUsable = () => true,
@@ -160,11 +162,16 @@ export function carPark({
   ...more
 }) {
   const { bay: asked, aisle, paint, colour, wear, arrows, arrowColour } = { ...CAR_PARK, ...more },
-    strip = kerb || aisles?.length ? null : stripOf(points, asked[1]),
+    strip = parallel ? (more.bay ?? [ALONG, 2.4]) : aisles?.length ? null : stripOf(points, asked[1]),
     lanes = aisles ?? [],
     // what is tried, one after another, until a lot is not all but empty
-    ways = kerb
-      ? [() => ({ ways: [{ line: kerb, width: 0 }], bay: more.bay ?? [ALONG, 2.4], isStrip: true, isDirected: true })]
+    ways = parallel
+      ? [
+          () => ({
+            ways: kerb ? [{ line: kerb, width: 0 }] : lanes.length ? lanes : ownAisles(points, strip, aisle),
+            ...{ bay: strip, isStrip: true, isDirected: !!kerb },
+          }),
+        ]
       : [
           () =>
             lanes.length
