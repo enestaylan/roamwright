@@ -316,7 +316,7 @@ export function campusGround(plans) {
     })),
     slabs = [
       ...landingSlabs(flights, { heightAt: laid }),
-      ...landingSlabs(asked.own, { heightAt: laid, feet: asked.feet, off: 0.015 }),
+      ...landingSlabs(asked.own, { heightAt: laid, feet: asked.feet, off: 0.015, blend: 0.6 }),
     ].map(slab => ({
       ...slab,
       ...LANDING,

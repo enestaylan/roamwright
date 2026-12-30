@@ -15,6 +15,7 @@ import {
 import { steppedPaving } from '../geometry/ground/stepped-paving.js';
 import { doorsOut, placeBefore } from '../geometry/premises/doors-out.js';
 import { heldHeights, workedHeights } from '../geometry/ground/ground-heights.js';
+import { layGround } from '../geometry/ground/laid-ground.js';
 import { insidePolygon } from '../math/plane/polygon.js';
 
 const box = (x0, z0, x1, z1) => [
@@ -321,6 +322,23 @@ test('a path landing levels the selected end only and covers a dip without carry
   assert.equal(slabs.length, 1);
   assert.equal(slabs[0].y, 1);
   assert.deepEqual(landingSlabs([flight], { feet, heightAt: () => 0.9 }), []);
+});
+
+test('the paving past a level landing takes up the cross slope without a step at either seam', () => {
+  const flight = { from: [0, 0], to: [0, 2], y0: 1, y1: 2, width: 3 },
+    heightAt = (x, z) => 1 + 0.01 * x + 0.08 * (1 + z),
+    areas = landingSlabs([flight], { feet: [{ x: 0, z: 0 }], heightAt, off: 0.015, blend: 0.6 }).map(strip => ({
+      ...strip,
+      surface: 'granite',
+      colour: 0x9a958c,
+    })),
+    land = layGround({ heightAt, areas, rect: { x0: -4, z0: -4, x1: 4, z1: 4 } });
+  for (const x of [-1.4, 0, 1.4]) {
+    for (const d of [0.1, 0.999, 1.001, 1.3, 1.599, 1.601]) {
+      const share = Math.min(1, Math.max(0, (d - 1) / 0.6));
+      assert.ok(Math.abs(land.heightAt(x, -d) - (1 + share * (heightAt(x, -d) - 1))) < 1e-6);
+    }
+  }
 });
 
 test('an off-centre door gets a full-width apron and a level grade only on the edge it reaches', () => {

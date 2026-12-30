@@ -348,10 +348,11 @@ export function stairAprons(flights, { isOnRoad, feet, reach = 3, long = 1 }) {
  * @param {object} o
  * @param {(x: number, z: number) => number} o.heightAt The ground as it is drawn, landings worked in (`landingsOf`).
  * @param {number} [o.long=1] Metres from an end to the edge of its slab. @param {number} [o.off=0.05] Metres by which the ground may miss an end before it is given one.
+ * @param {number} [o.blend=0] Metres of paving beyond a single slab over which it takes up the slope of the path.
  * @param {{ x: number, z: number }[]} [o.feet] For building approaches, fit only the selected ends, and only where the far lip meets the ground within `off`.
- * @returns {{ points: number[][], y: number }[]} Areas for `layGround`; say what they are of. They belong before the roads, which then run over them.
+ * @returns {{ points: number[][], y: number, meet?: number[] }[]} Areas for `layGround`; say what they are of. They belong before the roads, which then run over them.
  */
-export function landingSlabs(flights, { heightAt, long = 1, off = 0.05, feet }) {
+export function landingSlabs(flights, { heightAt, long = 1, off = 0.05, blend = 0, feet }) {
   const ends = flights.flatMap(endsOf).filter(end => !feet || atFoot(feet, end)),
     met = new Set(),
     slabs = [];
@@ -378,6 +379,15 @@ export function landingSlabs(flights, { heightAt, long = 1, off = 0.05, feet }) 
     // At a door, cover the small dip of the last ground cell only if the slab won't move the lip out into the path.
     if (feet ? !misses(0) || misses(long) : !misses(0.15)) return;
     slabs.push({ points: apron(end, long), y: end.y });
+    if (blend <= 0) return;
+    // A short course at a time keeps the drawn surface close to the walking height on a cross slope.
+    const meet = [...pointOf(end, 0, long), ...pointOf(end, 0, long + blend)],
+      count = Math.ceil(blend / STRIDE);
+    for (let j = 0; j < count; j++) {
+      const from = long + (blend * j) / count,
+        to = long + (blend * (j + 1)) / count;
+      slabs.push({ points: apron(end, to, -from), y: end.y, meet });
+    }
   });
   return slabs;
 }
