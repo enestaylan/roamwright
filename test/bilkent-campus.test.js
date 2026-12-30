@@ -10,6 +10,7 @@ import { groundOf } from '../examples/bilkent/center/place.js';
 import { centerGrounds } from '../examples/bilkent/center/grounds.js';
 import { PLAIN, RAISED } from '../examples/bilkent/outskirts.js';
 import { HOUSES } from '../examples/bilkent/data/houses.js';
+import { CAFE_WALK } from '../examples/bilkent/dorms/life.js';
 import { COMPANY } from '../examples/bilkent/graduate-company.js';
 import { campusGround, crossings } from '../examples/bilkent/ground.js';
 import { leadsOn } from '../geometry/premises/doors-out.js';
@@ -24,6 +25,7 @@ import { layGround } from '../geometry/ground/laid-ground.js';
 import { readMapLine } from '../geometry/maps/map-features.js';
 import { readBuilding } from '../geometry/premises/building-plan.js';
 import { FOOTING } from '../geometry/premises/plan-rooms.js';
+import { along, wayThrough } from '../math/plane/ways.js';
 import { insidePolygon } from '../math/plane/polygon.js';
 import { PLACE_FIELDS } from '../rendering/maps/place-kinds.js';
 import { checkWholeRows } from '../runtime/kinds/check-rows.js';
@@ -103,8 +105,14 @@ const circles = Object.entries(COMPANY).map(([name, { with: students }]) => {
 });
 
 test('the walk past the planters of Çatı stays on paving round the corner of 81', () => {
+  const walk = wayThrough(readMapLine(CAFE_WALK.line));
+  // Keep the whole path off the gutter where the taxi pulls in between the crossing and the terrace.
+  const samples = Math.ceil(walk.length / 0.25);
   for (const [x, z] of [
-    [-199, 615],
+    ...Array.from({ length: samples + 1 }, (_, i) => {
+      const { x, z } = along(walk, (i / samples) * walk.length, {});
+      return [x, z];
+    }),
     [-194, 615.5],
     [-189, 616],
     [-182, 617],

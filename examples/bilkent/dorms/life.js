@@ -35,6 +35,13 @@ const at = (name, ...places) => {
   return places.map(place => worldOf(plan, place).slice(0, 2).map(v => v.toFixed(1)).join(',')).join(' '); // prettier-ignore
 };
 
+// From the crossing round the taxi bay, between its kerb and the planters, then north past 81.
+/** The narrow walk beside Çatı. */
+export const CAFE_WALK = {
+  width: 1.4,
+  line: '-204.8,615 -201,614 -199,614 -197,614.25 -194,615.3 -189,616 -182,616.4 -180.5,614 -179.6,607 -179,599',
+};
+
 /** Ways the map does not have: from each door to the next way of the map, and along the parked cars. */
 export const WAYS_HERE = [
   ...WAYS_THERE,
@@ -49,8 +56,7 @@ export const WAYS_HERE = [
   { width: 2.4, line: `${at('77. Yurt', [61.4, -8.3], [68, -8.3], [73.2, -8.3])}` },
   { width: 2.4, line: `${at('77. Yurt', [4.2, -18], [4.2, -26.4])} -258.9,520.8` },
   { width: 3, line: `${at('78. Yurt', [5.6, 6.4], [10.4, 6.4])} -239.3,443.6` },
-  // The zebra is by the glass joint, west of the terrace. The walk turns north at the corner.
-  { width: 2, line: '-204.8,615 -199,615 -189,616 -182,617 -180,614 -179.6,607 -179,599' },
+  CAFE_WALK,
   { width: 3, line: `${at('81. Yurt', [6, -2], [6, 3], [-1.6, 6])} -203.9,602.9` },
   { width: 3, line: `${at('Yurtlar Spor Salonu', [0, 3.8], [0, 4.6])}` },
   { width: 2, line: `${at('Kapalı Yüzme Havuzu', [-17, -46], [-21.5, -46])}` },
