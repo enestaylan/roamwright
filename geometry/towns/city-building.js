@@ -110,6 +110,14 @@ function givenTiers({ footprint, sides, given }) {
   return tiers;
 }
 
+// A way of building where nobody hangs washing out: neither on its balconies, nor under its windows, nor on its roof.
+const withoutWashing = ({ balconies, marks, onRoof, ...row }) => ({
+  ...row,
+  ...(balconies && { balconies: { ...balconies, things: { ...balconies.things, washing: 0 } } }),
+  ...(marks && { marks: { ...marks, washing: 0 } }),
+  ...(onRoof && { onRoof: onRoof.filter(([name]) => name !== 'washing') }),
+});
+
 /**
  * What a house will look like, without building it: for telling whether two neighbours are alike.
  *
@@ -122,7 +130,8 @@ export function houseLook({ use = 'home', age = 60, seed = 0, height, style }, s
   const random = mulberry32(seed),
     picked = pickStyle({ use, age, height }, random, styles),
     name = style?.like ?? style ?? picked,
-    row = style?.like && styles[name] ? { ...styles[name], ...style } : styles[name];
+    found = style?.like && styles[name] ? { ...styles[name], ...style } : styles[name],
+    row = found?.washing === false ? withoutWashing(found) : found;
   if (!row) throw new RangeError(`Unknown way of building "${name}". Expected one of: ${Object.keys(styles).join(', ')}`);
   return { name, style: row, dress: dressHouse(row, age, random) };
 }
