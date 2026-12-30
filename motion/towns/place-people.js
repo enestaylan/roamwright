@@ -161,7 +161,7 @@ export function createPlacePeople({
     steps = createFootSteps({ heightAt, figures, obstacles, clear: layer.clear }),
     { comesTo, restAt, settle, passTime, waitInLine, getUp } = createSettling({ figures, steps, heightAt, manners, random }),
     about = { hour: begins, isWet: false, out: 0, isPlacing: false }, // the hour, the weather, how many parties are out, and whether all are set down at once
-    { allowed, doorFor, isDry, isInKept, nearDoorOf, nextFor } = createPlaceChoice({
+    { allowed, doorFor, isDry, isOneWayIn, isInKept, nearDoorOf, nextFor } = createPlaceChoice({
       ...{ places: { doorways, stayPlaces, queuePlaces, houses }, parties, figures, about, day, roundTrips, free, manners, random },
     });
   // Dog walkers have their own looks and take the first parties. Dress the next ones while they are still among the first to come out.
@@ -294,7 +294,14 @@ export function createPlacePeople({
     party.at ??= doorFor(party);
     const { told, by } = party.at,
       [x, z] = by.at(-1) ?? [told.x, told.z],
-      isWatched = isAtOpenEnd(party) && isSeen(party);
+      isWatched = isAtOpenEnd(party) && isSeen(party),
+      next = nextFor(party);
+    // (nothing free up a lone stair: they come when there is, and do not stand at its head)
+    if (isOneWayIn && isDoor(next) && !isWatched) {
+      party.goal = party.at;
+      goIn(party);
+      return;
+    }
     party.members.forEach(({ n }, i) => {
       const figure = figures[n];
       if (isWatched) return; // they turn where they are
@@ -306,7 +313,7 @@ export function createPlacePeople({
     party.isLate = party.isSent = false;
     party.isFresh = true;
     show(party, true);
-    setOut(party, nextFor(party));
+    setOut(party, next);
   }
 
   // ── While they stay ──
@@ -488,6 +495,7 @@ export function createPlacePeople({
       return;
     }
     comeOut(party);
+    if (party.state === INSIDE) return;
     const { goal } = party;
     along(party, isDoor(goal) ? 0.05 + 0.9 * random() : 1);
     // (who would be set down before what is kept free, or in it, begins at their door)
