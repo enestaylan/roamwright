@@ -6,6 +6,7 @@
  * @module
  */
 
+import { citySoil } from './city-soil.js';
 import { lampSpillRead } from '../light/lamp-light.js';
 import { GLOSS, KERB_STONES, SURFACE } from '../../geometry/builder/city-surface.js';
 import { readStreetHeight, streetHeightFragment, streetHeightVertex } from './street-heights.js';
@@ -475,15 +476,7 @@ const grounds = /* glsl */ `
     tone *= (0.72 + 0.5 * broad.r) * (0.88 + 0.24 * mid.r) * (0.92 + 0.16 * fine.g) * (1.0 + 0.24 * joint) * (1.0 - 0.13 * pool) * (0.94 + 0.12 * cityHash(vec2(floor(c), seed)));
     tone *= 1.0 + 0.1 * smoothstep(0.3, 0.6, pool) * (1.0 - smoothstep(0.6, 0.95, pool)); relief = 0.6 + 0.4 * joint; cityRough = 0.92; cityStands = 0.004;
   } else if (${is('soil')} || ${is('grass')} || ${is('gravel')}) {
-    // a second read of another scale and turn, so that no clump comes again where the first one's tile does; a lawn is drier here and lusher there
-    float clump = mid.r; if (afar < 1.0) clump = mix(0.5 * (mid.r + texture2D(uDetail, turned * 0.233 + own.yx).g), 0.5, afar);
-    tone *= (0.7 + 0.6 * clump) * (0.6 + 0.8 * fine.g) * (0.72 + 0.56 * broad.r); relief = fine.g; cityRough = 0.97; cityStands = 0.02;
-    if (${is('grass')}) tone *= mix(vec3(1.09, 1.02, 0.86), vec3(0.93, 1.0, 0.9), smoothstep(0.34, 0.66, vast.g * 0.55 + broad.b * 0.3 + clump * 0.15));
-    if (${is('grass')} && vSeen.x > 0.02) {
-      // where feet go it is thin and strawy first, then in patches bare: pale trodden earth with grit in it, and tufts that have held on
-      float trod = vSeen.x * 1.15 + (clump - 0.5) * 0.75 + (broad.g - 0.5) * 0.35, bare = smoothstep(0.52 - 0.14 * afar, 0.68 + 0.14 * afar, trod), thin = smoothstep(0.2, 0.55, trod);
-      body = mix(body * mix(vec3(1.0), vec3(1.28, 1.08, 0.86), thin), vec3(0.235, 0.182, 0.122), bare); tone = mix(tone, vec3((0.78 + 0.3 * broad.r) * (0.8 + 0.4 * fine.g) * (0.86 + 0.28 * mid.g)), bare);
-    }
+    ${citySoil}
   } else {
     // a coat of paint clouds with the years, as render does
     tone *= (${is('paint')} ? mix(1.0, 0.92 + 0.14 * mid.r, 0.15 + 0.85 * smoothstep(0.0, 0.4, wear)) : 0.92 + 0.14 * mid.r) * (1.0 - 0.3 * wear * smoothstep(0.62, 0.8, mid.b * 0.6 + fine.r * 0.4) * 0.5); cityRough = ${is('paint')} ? 0.55 : 0.4;
