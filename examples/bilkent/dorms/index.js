@@ -2,7 +2,7 @@
  * The dormitories behind the lower campus, 69 to 78, 81 and 82, with their canteen and sports hall: the plan of each, shut as yet but for what stands before its doors.
  * @module
  */
-import { approach } from '../approach.js';
+import { withApproach } from '../approach.js';
 import { yurt77, yurt78 } from './large.js';
 import { joint, yurt81, yurt82 } from './new.js';
 import { rowHouses } from './row.js';
@@ -26,4 +26,4 @@ export const DORMITORIES = [
   joint,
   sportsHall,
   poolHouse,
-].map(plan => ({ ...plan, around: approach(plan.around) }));
+].map(withApproach);

@@ -21,7 +21,8 @@ import { indexQuadParts } from '../meshes/quad-parts.js';
  * For a worker: it takes a moment for each thousand faces.
  *
  * @param {ReturnType<import('./city-surface.js').CityFaces['parts']>} parts The faces, four corners to each.
- * @returns {object} The same with every corner once and an `index`, as `cityMesh` takes it; `faces` counts what it did.
+ * @returns {object} The same with every corner once and an `index`, as `cityMesh` takes it. The face count `faces`, the `panes` flag
+ *   and the enclosing `box` and `sphere` stay as they were.
  */
 export function sharedCorners(parts) {
   const { faces, panes, box, sphere, ...attributes } = parts;

@@ -233,7 +233,7 @@ const faces = new CityFaces(); // … with what is built into it
 scene.add(cityMesh(sharedCorners(faces.parts()), material));
 ```
 
-**Gives back:** The same with every corner once and an `index`, as `cityMesh` takes it; `faces` counts what it did.
+**Gives back:** The same with every corner once and an `index`, as `cityMesh` takes it. The face count `faces`, the `panes` flag and the enclosing `box` and `sphere` stay as they were.
 
 ## Copies with no tint drawn by the program of tinted ones
 
