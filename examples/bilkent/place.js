@@ -2,6 +2,7 @@
 import { readMapLine } from 'roamwright/geometry/maps/map-features.js';
 import { BUILDINGS } from './buildings.js';
 import { HOUSES } from './data/houses.js';
+import { PLACE as ODEON } from './odeon/figures.js';
 import { englishName } from './english.js';
 import { PLAIN } from './outskirts.js';
 
@@ -50,6 +51,8 @@ export const views = [
   { name: 'playground', eye: [77, 1.7, -708], look: [60, 1.5, -712], hour: 11, place: 'Merkez Lojmanlar Çocuk Parkı' },
   { name: 'glasshouse', eye: [286, 1.7, -418], look: [272, 2.5, -430], hour: 10, place: 'Sera' },
   { name: 'school', eye: [169.6, 1.7, -737], look: [178, 2.4, -743], hour: 16, place: 'Müzik ve Bale Okulu' },
+  { name: 'odeon', eye: [328, 1.7, -699], look: [286, 9, -713], hour: 9.5, place: 'Odeon' },
+  { name: 'odeon-rows', eye: [226.5, 1.7, -712.6], look: [275, 9, -712.6], hour: 11 },
 ];
 
 /**
@@ -97,6 +100,7 @@ const buildings = [...HOUSES, ...PLAIN]
       ...(AROUND.are.test(name) && { far: AROUND.far }),
       ...(TOLD[name] && { desc: TOLD[name] }),
       ...BUILDINGS[file]?.place,
+      ...(name === 'Odeon' && ODEON),
     });
   });
 

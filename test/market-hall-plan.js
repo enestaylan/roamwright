@@ -80,6 +80,14 @@ const FISH = [
 const tickets = ['price', 'price', 'dearer', 'offer'],
   shelves = (x, z, goods, more) => ({ thing: 'longShelves', wide: 8, places: [[x, z, 0]], shelves: { goods }, tickets, ...more });
 
+const poster = (place, title, price) => ({
+  thing: 'pricePoster',
+  y: 5,
+  drop: 2,
+  places: [place],
+  title: { text: title },
+  price: { text: price },
+});
 const market = {
   name: 'Market',
   at: [0, 0],
@@ -101,9 +109,9 @@ const market = {
           { thing: 'coolChest', places: [[19, 5.6, 0], [21.6, 5.6, 0]], goods: { goods: on('bag', 0.17, 0.22, 0.05, ['frozen']) } }, // prettier-ignore
           { thing: 'fruitStand', wide: 3.6, sides: 2, places: [[3.2, 9, Math.PI / 2]], goods: { goods: FRUIT } },
           { thing: 'breadStand', places: [[1, 14, Math.PI / 2]], goods: { goods: on('loaf', 0.13, 0.26, 0.09, ['crust']) } },
-          { thing: 'fishCounter', wide: 3, places: [[25, 3, -Math.PI / 2]], fish: { goods: FISH } }, // prettier-ignore
-          { thing: 'freshCounter', wide: 3, places: [[25, 6.4, -Math.PI / 2]] },
-          { thing: 'meatCounter', wide: 3, places: [[25, 9.8, -Math.PI / 2]], cuts: { goods: CUTS } },
+          { thing: 'fishCounter', wide: 3, places: [[24.3, 3, -Math.PI / 2]], fish: { goods: FISH } }, // prettier-ignore
+          { thing: 'freshCounter', wide: 3, places: [[24.3, 6.4, -Math.PI / 2]] },
+          { thing: 'meatCounter', wide: 3, places: [[24.3, 9.8, -Math.PI / 2]], cuts: { goods: CUTS } },
           ...[0, 1, 2].map(i => ({ thing: 'checkout', places: [[10.6 + i * 2.2, 15.4, -Math.PI / 2]], number: { text: String(i + 1) }, sign: { isOpen: i !== 1 } })), // prettier-ignore
           { thing: 'trolleyRow', places: [[7.2, 17, 0]] },
           { thing: 'shoppingTrolley', places: [[8.4, 12.8, 0.6]] },
@@ -116,6 +124,19 @@ const market = {
           },
           { thing: 'aisleBoard', y: 5, drop: 1.6, places: [[16.6, 5.6, Math.PI / 2]], words: { text: 'KONSERVE' } },
           { thing: 'aisleBoard', y: 5, drop: 1.6, places: [[16.6, 8.8, Math.PI / 2]], words: { text: 'YAĞ  SU' } },
+          { thing: 'departmentBand', y: 3, wide: 12, places: [[11, 0.02, 0]], words: { text: 'SÜT VE PEYNİR' } },
+          { thing: 'departmentBand', y: 3, wide: 4.8, places: [[20, 0.02, 0]], words: { text: 'DONDURULMUŞ' } },
+          {
+            thing: 'departmentBand',
+            y: 3,
+            wide: 9.8,
+            places: [[25.98, 6.4, -Math.PI / 2]],
+            words: { text: 'BALIK   PEYNİR   ET', fit: 8 },
+          },
+          poster([3.2, 9, Math.PI / 2], 'DOMATES', '34,90'),
+          poster([1.6, 14, Math.PI / 2], 'EKMEK', '12,50'),
+          poster([19.2, 12.6, 0], 'BİSKÜVİ', '19,90'),
+          poster([22.6, 5.6, 0.4], 'BEZELYE', '59,90'),
         ],
       },
     },

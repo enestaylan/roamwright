@@ -11,6 +11,8 @@ import { BANKS, GROUPS, MAIN_WALK, SINGLES, SINGLES_IN_PITS } from '../examples/
 import { BEDS } from '../examples/bilkent/data/map.js';
 import { campusGround } from '../examples/bilkent/ground.js';
 import { SLOPE_BEDS } from '../examples/bilkent/lojmans/slope.js';
+import { isOdeon } from '../examples/bilkent/odeon/figures.js';
+import { views } from '../examples/bilkent/place.js';
 import { HARD, isOutside, standingOn } from '../examples/bilkent/standing.js';
 
 const ground = campusGround(plans),
@@ -90,4 +92,17 @@ test('all that stands there can come from a worker, and whoever walks goes round
       `none by the coffee house at ${x},${z}`,
     );
   assert.ok(stems.every(({ x, z }) => barred.has(`${x},${z}`)));
+});
+
+test('no tree stands on the setts before the Odeon, nor in the first 25 metres before whoever comes to its address', () => {
+  const { eye, look } = views.find(({ name }) => name === 'odeon'),
+    long = Math.hypot(look[0] - eye[0], look[2] - eye[2]),
+    [ux, uz] = [(look[0] - eye[0]) / long, (look[2] - eye[2]) / long];
+  for (const { x, z } of stems) {
+    const [dx, dz] = [x - eye[0], z - eye[2]],
+      ahead = dx * ux + dz * uz,
+      aside = Math.abs(dx * uz - dz * ux);
+    assert.ok(Math.hypot(dx, dz) > 5 && !(ahead > 0 && ahead < 25 && aside < 6 + ahead * 0.6), `a tree at ${x}, ${z}`);
+    if (isOdeon(x, z)) assert.ok(!HARD.has(land.surfaceAt(x, z)), `a tree in the paving at ${x}, ${z}`);
+  }
 });
