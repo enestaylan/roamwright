@@ -102,7 +102,7 @@ const bowling = {
           places: [[x, back + deep / 2]],
           first,
           maple: MAPLE,
-          gutter: 0xa1a6ae,
+          gutter: 0x888e9a,
           text: 'Rollhouse',
           seed: 128 + i,
           high: LID,

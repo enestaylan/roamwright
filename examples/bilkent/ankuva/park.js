@@ -10,7 +10,7 @@ import { roundOutline } from 'roamwright/geometry/ground/basin.js';
 import { BIN_SCALE } from '../bins.js';
 
 const GREEN = 0x335e48,
-  STONE = { surface: 'setts', seed: 4, colour: 0x999995, wear: 0.54, group: 'paving' },
+  STONE = { surface: 'setts', seed: 4, colour: 0x7d7f7e, wear: 0.54, group: 'paving' },
   EDGE = { surface: 'granite', colour: 0xbcb9b0, width: 0.4, wear: 0.44 },
   TERRACE = -0.025,
   // Metres in the frame of the west wall. A level landing runs on between flights.
