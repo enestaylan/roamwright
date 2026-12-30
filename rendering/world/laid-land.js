@@ -109,7 +109,7 @@ export async function createLaidLand({
     plain = new Map(); // what lies for now where a road is far away, by the number of its tile
   function lay(faces) {
     const tile = cityMesh(faces, material);
-    cardOnly(tile.geometry); // whoever asks for a height asks `laid`
+    cardOnly(tile.geometry, { isOwn: true }); // whoever asks for a height asks `laid`
     tile.matrixAutoUpdate = false;
     mesh.add(tile);
     return tile;

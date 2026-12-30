@@ -55,7 +55,7 @@ export function standClosedHouses({ plans, kit, parent, spaces = null, cell = CL
       ]) {
         if (!parts) continue;
         const mesh = cityMesh(parts, material);
-        cardOnly(mesh.geometry);
+        cardOnly(mesh.geometry, { isOwn: true });
         mesh.castShadow = parts === walls;
         mesh.matrixAutoUpdate = false;
         group.add(mesh);

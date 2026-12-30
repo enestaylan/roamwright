@@ -66,6 +66,7 @@ function vehicleGeometry(parts, copies, plainer = null) {
       ),
     );
   geometry.computeBoundingSphere(); // while its corners are here
+  if (plainer) for (const attribute of Object.values(geometry.attributes)) attribute.isOwn = true; // joined here, for this alone
   for (const [name, attribute] of Object.entries(copies)) geometry.setAttribute(name, attribute);
   const index = plainer
     ? joined(

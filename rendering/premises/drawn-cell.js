@@ -201,8 +201,10 @@ export function drawCell({
       turnLight(sky, building.turn);
       for (const [name, values] of [...(cell.isSky ? [] : [['aInteriorSky', sky]]), ['aInteriorLamp', lamp]]) {
         // prettier-ignore
-        geometry.attributes[name].array.set(values);
-        geometry.attributes[name].onUpload(releaseArray).needsUpdate = true;
+        const attribute = geometry.attributes[name];
+        attribute.array = values; // as many, and nobody else's
+        attribute.isOwn = true;
+        attribute.onUpload(releaseArray).needsUpdate = true;
       }
     }
     lit.length = 0; // whose corners were held for this alone
