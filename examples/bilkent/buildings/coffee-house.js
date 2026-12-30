@@ -45,7 +45,7 @@ export const views = [
   { name: 'front', eye: [9.6, 1.1, -24], look: [5, 1.4, -8] },
   { name: 'ramp', eye: [11.4, 1.35, -20.5], look: [5.6, 1.35, -8.6] },
   { name: 'garden', eye: [17.6, 1.2, -13.4], look: [9, 1.2, -5], fov: 62 },
-  { name: 'back', eye: [7.4, 1.2, 15.2], look: [-1.4, 1.2, 5], fov: 68 },
+  { name: 'back', eye: [3.4, 1.2, 14.4], look: [7.2, 1.1, 4.6], fov: 68 },
   { name: 'above', eye: [18, 14, -20], look: [2, 1, -2] },
   { name: 'veranda', eye: [3.6, 1.65, -8.2], look: [10, 1.2, -4], fov: 68 },
   { name: 'entrance', eye: [1.5, 1.65, -6.2], look: [-1, 1.5, 2], fov: 72 },
