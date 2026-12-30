@@ -22,7 +22,7 @@
 import { checkOptions } from '../kinds/check-options.js';
 import { checkWholeRows } from '../kinds/check-rows.js';
 
-/** What a view's row holds: where the eye is and what it looks at as `[x, up, z]`, metres, `up` over the ground there, or over the view's own `level`. */
+/** What a view's row holds: where the eye is and what it looks at as `[x, up, z]`, metres, `up` over the ground or the open water there, or over the view's own `level`. */
 export const VIEW_FIELDS = Object.freeze({
   name: 'text',
   eye: 'numbers',
@@ -93,6 +93,7 @@ export function viewInAddress(host = globalThis) {
  *   with no camera that drifts before.
  * @param {import('three').PerspectiveCamera} options.camera
  * @param {(x: number, z: number) => number} options.groundAt The ground's height, metres.
+ * @param {number | null} [options.waterLevel] The height of the open water, metres: over land that lies below it a view is measured from the water.
  * @param {{ distance: (x: number, y: number, z: number, reach?: number) => number }} [options.solids] What stands there (`createSpaces().solids`): the drift
  *   ends before it.
  * @param {object | null} [options.visitor=null] A `createWalkAndFly`, who takes the camera; its `onKey` hands the keys to `press`. Without one the
@@ -115,6 +116,7 @@ export function createNamedViews({
   views,
   camera,
   groundAt,
+  waterLevel = null,
   solids = { distance: () => Infinity },
   visitor = null,
   setHour = () => {},
@@ -136,7 +138,8 @@ export function createNamedViews({
     isOpen = false, // at first all of it stands behind the loading
     clock = 0;
 
-  const lay = ([x, up, z], level, out) => Object.assign(out, { x, y: (level ?? groundAt(x, z)) + up, z });
+  const lay = ([x, up, z], level, out) =>
+    Object.assign(out, { x, y: (level ?? Math.max(groundAt(x, z), waterLevel ?? -Infinity)) + up, z });
   function stand(aside, nearer, higher) {
     const [dx, dz] = [to.x - from.x, to.z - from.z],
       away = Math.hypot(dx, dz) || 1,
