@@ -36,6 +36,14 @@ function guards() {
   return { look: 'guard', spots: [[...at(BESIDE, BEFORE), yaw - 0.4], [...at(BESIDE + 0.5, BEFORE + 0.6), yaw - 0.8]], at: { '': 6, phone: 1 }, minutes: [1.5, 4], hours: [[7, 0], [7.1, 1], [23, 1], [23.2, 0]] };
 } // prettier-ignore
 
+// At the main gate there is somebody at any hour: one on the island between its two roads, at the kerb of whoever drives in, and one who looks out for those who leave.
+const KEEPS_GATE = { look: 'guard', minutes: [1.5, 5], at: { '': 7, phone: 0.6 } };
+/** The guards of the main gate, for `createPosts`: more than a kilometre from the square. */
+export const GATE_POSTS = [
+  { ...KEEPS_GATE, spots: [[479.8, -1298.8, 0.2], [482.2, -1300.2, 0.7], [477, -1299, -0.4]] },
+  { ...KEEPS_GATE, spots: [[479.2, -1303.4, 2.9], [482, -1303, 3.4]] },
+]; // prettier-ignore
+
 /** Those out of doors, for `createPosts`. */
 export const OUTDOOR_POSTS = [...OUTDOORS, ...GREEN_POSTS, guards(), ...quarterPosts];
 

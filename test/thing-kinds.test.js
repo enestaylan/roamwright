@@ -80,7 +80,7 @@ const BEDDED = [stoneHearth, trunk, plough, THINGS.ledgedStone.recipe.stone.part
     (
       'flake legOfMeat cutOfMeat clayBomb breachingCharge boneWhistle conch eel carriedChild swaddledChild slungPack leatherStrap ' +
       'breastplate spreadWings quiver rope hangingGlobe ringLamp wallScreen rollScreen glassCanopy domeAwning ' +
-      'ceilingBox tubeLight downlight shadeLamp wallGlobe exitSign wordSign hoseCabinet firstAidCase fuseBox alarmBox lightSwitch wallSocket roomSign bedCurtain ' +
+      'ceilingBox tubeLight downlight shadeLamp wallGlobe exitSign wordSign hoseCabinet firstAidCase fuseBox alarmBox lightSwitch wallSocket roomSign warningPlate bedCurtain ' +
       'windowBlind smokeDetector domeCamera radioPoint ceilingGrille wireDuct airUnit cardReader hungProjector wallSheet aisleBoard gridCeiling'
     ).split(' '),
   ),

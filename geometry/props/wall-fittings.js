@@ -6,10 +6,11 @@
  *
  * ```js
  * import { GeometryBuilder } from 'roamwright';
- * import { radiatorBody, wallCase } from 'roamwright/geometry/props/wall-fittings.js';
+ * import { radiatorBody, wallCase, wallPlate } from 'roamwright/geometry/props/wall-fittings.js';
  *
  * radiatorBody(new GeometryBuilder(), { wide: 1.4, high: 0.6 });
  * wallCase(new GeometryBuilder(), { color: 0xb3261e, holds: 'hose', open: 1.2 });
+ * wallPlate(new GeometryBuilder(), { wide: 0.24, high: 0.24, band: 0, sign: 'warning', color: 0xf1c237 });
  * ```
  *
  * @level part
@@ -106,7 +107,41 @@ const SIGNS = {
   hose: [[0.05, arcOf(0.2, { middle: [-0.04, 0.03] }), true], [0.05, arcOf(0.09, { middle: [-0.04, 0.03] }), true], [0.05, [[0.16, 0.03], [0.16, -0.22], [0.3, -0.3]]]], // prettier-ignore
   cross: [[0.17, [[-0.26, 0], [0.26, 0]]], [0.17, [[0, 0.26], [0, -0.26]]]], // prettier-ignore
   bolt: [[0.07, [[0.09, 0.3], [-0.09, 0.0], [0.08, 0.02], [-0.08, -0.3]]]], // prettier-ignore
+  warning: [
+    [
+      0.053,
+      [
+        [-0.46, -0.38],
+        [0.46, -0.38],
+        [0, 0.42],
+      ],
+      true,
+    ],
+    [
+      0.079,
+      [
+        [0, -0.09],
+        [0, 0.15],
+      ],
+    ],
+    [
+      0.085,
+      [
+        [0, -0.25],
+        [0, -0.17],
+      ],
+    ],
+  ],
 };
+
+function paintSign(into, own, part, x, y, over, size) {
+  const { sign, ink } = own;
+  if (!SIGNS[sign]) throw new Error(`${part} has no sign "${sign}". It is one of ${Object.keys(SIGNS).join(', ')}.`);
+  within(into, 'cloth', own, builder => {
+    for (const [broad, points, closed] of SIGNS[sign])
+      paintedLine(builder, points.map(([a, b]) => [x + a * size, y + b * size]), { wide: broad * size, closed, over }, C(ink)); // prettier-ignore
+  });
+}
 
 /** A case on a wall, or let into it, with a door that opens: a fire hose, first aid, keys, a fuse box. Joints: `inside`, `door`, its face. */
 export const wallCase = definePart(
@@ -118,7 +153,7 @@ export const wallCase = definePart(
     from: [0.8, 0, 6, 'm'], // its lower edge over the floor
     sunk: [0, 0, 1], // how much of it is in the wall
     pane: [0, 0, 0.95], // how much of the door is glass
-    sign: [null], // on the door: 'hose', 'cross', 'bolt'
+    sign: [null], // on the door: 'hose', 'cross', 'bolt', 'warning'
     holds: ['nothing'], // or 'hose', 'shelves'
     open: [0, 0, 2.6, 'radians'],
     of: ['iron'],
@@ -127,7 +162,7 @@ export const wallCase = definePart(
     glass: [0xcfdad8],
   },
   (into, own) => {
-    const { wide, high, deep, from, sunk, pane, sign, holds, open, of, color, ink, detail } = own,
+    const { wide, high, deep, from, sunk, pane, sign, holds, open, of, color, detail } = own,
       out = Math.max(0.012, deep * (1 - sunk)),
       back = out - deep,
       [x, wall] = [wide / 2, 0.012],
@@ -177,14 +212,7 @@ export const wallCase = definePart(
       if (!detail) metalBench(builder, own, STEEL).casing([wide - 0.045, high * 0.45, 0.012], [wide - 0.02, high * 0.55, 0.026]);
     });
     if (pane) within(into, 'clear', door, builder => metalBench(builder, { ...own, detail: 2 }, own.glass).casing([edgeX, edgeY, 0.003], [wide - edgeX, high - edgeY, 0.007])); // prettier-ignore
-    if (sign) {
-      if (!SIGNS[sign]) throw new Error(`wallCase has no sign "${sign}". It is one of ${Object.keys(SIGNS).join(', ')}.`);
-      const size = Math.min(wide, high) * 0.8;
-      within(into, 'cloth', door, builder => {
-        for (const [broad, points, closed] of SIGNS[sign])
-          paintedLine(builder, points.map(([a, b]) => [wide / 2 + a * size, high / 2 + b * size]), { wide: broad * size, closed, over: pane ? 0.0085 : 0.0135 }, C(ink)); // prettier-ignore
-      });
-    }
+    if (sign) paintSign(into, door, 'wallCase', wide / 2, high / 2, pane ? 0.0085 : 0.0135, Math.min(wide, high) * 0.8);
     return {
       inside: standAt(own, [0, from + wall, back + deep / 2], wide - wall * 2, deep),
       door: standAt(door, [wide / 2, high / 2, 0.013], wide),
@@ -253,6 +281,8 @@ export const wallPlate = definePart(
     of: ['polished'],
     color: [0xe9e9e4],
     second: [0x24476b],
+    sign: [null], // a pictogram in place of the room number, as on a wall case
+    ink: [KNOB],
   },
   (into, own) => {
     const { wide, high, thick, from, band, off, of, color, second, detail } = own,
@@ -268,6 +298,7 @@ export const wallPlate = definePart(
         for (const a of [-1, 1]) for (const b of [low + high * 0.12, top - high * 0.12])
           turnedAt(builder, ahead(a * (x - Math.min(wide, high) * 0.12), b, 0), [[0.006, 0], [0.006, off + thick + 0.004], [0, off + thick + 0.005]], { sides: 7 }, C(STEEL)); // prettier-ignore
       });
+    if (own.sign) paintSign(into, own, 'wallPlate', 0, (split + top) / 2, off + thick + 0.0015, Math.min(wide, top - split) * 0.9);
     const line = (y, tall) => standAt(own, [0, y, off + thick], wide * 0.86, undefined, { high: tall });
     return {
       name: line(split + high * (1 - band) * 0.27, high * (1 - band) * 0.46),
