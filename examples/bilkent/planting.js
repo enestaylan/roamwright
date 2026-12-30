@@ -50,11 +50,16 @@ function layPits({ worldGroup: group }, pits, stuff) {
   if (faces.faces) group.add(cityMesh(faces, stuff));
 }
 
-// (by itself, so that nothing holds the arrays of all of them once they have grown)
+// What grows each form. (By themselves: a function beside those that live as long as the campus would hold the arrays of all trees for as long.)
 const parkTree = (grown, park, index) => async () => {
-  const { near, far, row } = (await grown)[park][index];
-  return { near: geometryOfParts(near), far: geometryOfParts(far), row };
-};
+    const { near, far, row } = (await grown)[park][index];
+    return { near: geometryOfParts(near), far: geometryOfParts(far), row };
+  },
+  kindsOf = (workers, seed, grown) =>
+    FORMS.map(({ name, index }) => {
+      const { park, tree, whorls, greens } = KINDS[name];
+      return park ? parkTree(grown, park, index) : grownTreeKind(workers, tree, { form: index, seed, whorls, greens });
+    });
 
 /**
  * @param {object} world What `createWorld` hands to `build`: the group the trees go into (`worldGroup`), who looks (`camera`), the ground they stand on (`land`),
@@ -74,7 +79,6 @@ export function plantCampus(world, places, stuff, more) {
   leafCardTexture();
   const leaves = plantTexturesPainted(),
     species = Object.values(KINDS).flatMap(({ park }) => park ?? []),
-    grown = orderStreetTrees(workers, { species, kinds: PARK_TREES, seed, picture: true }),
     trees = standPlaceTrees(
       {
         ...{ heightAt: land.bareAt, trees: [], tiles: [{ index: 0 }] },
@@ -84,10 +88,7 @@ export function plantCampus(world, places, stuff, more) {
       {
         ...{ parent, camera, seed, workers, sun: () => sky.sun },
         material: putPlantsUnderLamps(material, land.uniforms),
-        kinds: FORMS.map(({ name, index }) => {
-          const { park, tree, whorls, greens } = KINDS[name];
-          return park ? parkTree(grown, park, index) : grownTreeKind(workers, tree, { form: index, seed, whorls, greens });
-        }),
+        kinds: kindsOf(workers, seed, orderStreetTrees(workers, { species, kinds: PARK_TREES, seed, picture: true })),
         reach: { whole: 60, light: 150 },
       },
     );
