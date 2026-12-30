@@ -43,7 +43,11 @@ export const showroom = {
   ],
 };
 
-/** Enclosed service rooms behind the public rows. No public entrance or shop sign. */
+/**
+ * Enclosed service rooms behind the public rows. No public entrance or shop sign.
+ * @param {string} name Unique room name in the Center plan.
+ * @returns {object} The service room with storage, lighting and finishes.
+ */
 export const stockRoom = name => ({
   name,
   dressing: null,
