@@ -12,6 +12,29 @@ import { insidePolygon } from '../math/plane/polygon.js';
 
 const run = { from: [0, 0], to: [0, 4], width: 3, steps: 8, y0: 0, y1: 1.2 };
 
+test('a separate tread colour covers each cap without changing the risers, sides or shape', () => {
+  for (const shape of [{}, { widthTo: 4 }, { width: 9, returns: true }]) {
+    const build = treadColour => {
+      const faces = new CityFaces();
+      layFlight({ ...run, ...shape, colour: 0x814932, treadColour }).build(faces);
+      return faces.parts();
+    };
+    const plain = build(),
+      capped = build(0xd1d5cd);
+    assert.deepEqual(plain.position, capped.position);
+    let changed = 0;
+    for (let i = 0; i < plain.faces; i++) {
+      const y = plain.position[i * 12 + 1];
+      if (plain.paint[i * 16] === capped.paint[i * 16]) continue;
+      changed++;
+      assert.ok(y >= run.y1 / run.steps - 0.051);
+      assert.ok(Math.abs(plain.position[i * 12 + 7] - y) <= 0.051);
+    }
+    assert.ok(changed >= run.steps);
+    assert.ok(changed <= plain.faces - run.steps);
+  }
+});
+
 test('guarding a returning flight leaves the treads beside its landing open', () => {
   const faces = new CityFaces(),
     f = layFlight(guardFlight({ ...run, width: 9, returns: true, landings: [{ after: run.steps, long: 1.6 }] }));
