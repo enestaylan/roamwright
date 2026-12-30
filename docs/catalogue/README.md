@@ -218,6 +218,7 @@ What everything is made of and moved by: skin, stone, cloth, wood, water, light;
 - [a scene with a large cast that sends all its bones to the card at once](rendering-bodies.md#a-scene-with-a-large-cast-that-sends-all-its-bones-to-the-card-at-once): `createBoneAtlas`
 - [a second picture to draw into that has the same format as the first](rendering-gpu.md#a-second-picture-to-draw-into-that-has-the-same-format-as-the-first): `createMatchingRenderTarget`
 - [a shape that no box or tube gives: a gourd, a statue's cloak, a hide](geometry-shapes.md#a-shape-that-no-box-or-tube-gives-a-gourd-a-statues-cloak-a-hide): `createSculptor`
+- [a sheet of cloth with a star, a crescent or a figure of my own sewn on it](geometry-props-a-f.md#a-sheet-of-cloth-with-a-star-a-crescent-or-a-figure-of-my-own-sewn-on-it): `sewnOn`
 - [a sheet of cloth, net or pierced metal whose corners came from a worker, as a mesh](rendering-materials.md#a-sheet-of-cloth-net-or-pierced-metal-whose-corners-came-from-a-worker-as-a-mesh): `sheetMesh`
 - [a sheet of water, clear at its edge and dark where it is deep](rendering-water.md#a-sheet-of-water-clear-at-its-edge-and-dark-where-it-is-deep): `createSimpleWater`
 - [a small plant of my own, made of blades, stalks and leaves](geometry-plants.md#a-small-plant-of-my-own-made-of-blades-stalks-and-leaves): `createPlantShape`
@@ -2830,7 +2831,7 @@ What stands round the world on the screen: its keys, its search, its panels.
 - [geometry/people, m-r](geometry-people-m-r.md): 13 components, 10 other modules
 - [geometry/plants](geometry-plants.md): 57 components, 11 other modules
 - [geometry/premises](geometry-premises.md): 65 components, 10 other modules
-- [geometry/props, a-f](geometry-props-a-f.md): 84 components, 4 other modules
+- [geometry/props, a-f](geometry-props-a-f.md): 85 components, 3 other modules
 - [geometry/props, s-z](geometry-props-s-z.md): 87 components, 51 other modules
 - [geometry/props, g-l](geometry-props-g-l.md): 46 components, 0 other modules
 - [geometry/props, m-r](geometry-props-m-r.md): 68 components, 9 other modules

@@ -584,6 +584,28 @@ import { heapedCloth } from 'roamwright/geometry/props/cloth-parts.js';
 heapedCloth(new GeometryBuilder(), { wide: 0.9, deep: 0.6, high: 0.18, cloth: 0x4a5a6b });
 ```
 
+## A sheet of cloth with a star, a crescent or a figure of my own sewn on it
+
+`sewnOn` of `geometry/props/cloth-sheet.js` ([Matter and motion](matter.md)). A sheet of cloth with what is sewn on it: its borders end where they are told to, a device lies on it with clean edges however few folds the sheet is made of, both faces are drawn, and each corner tells the wind how it is held. Hangings, banners and flags are written with it.
+
+```js
+import { GeometryBuilder } from 'roamwright';
+import { FIGURES, clothSheet, sewnOn, threads } from 'roamwright/geometry/props/cloth-sheet.js';
+
+const into = new GeometryBuilder();
+const outline = FIGURES.star({ wide: 0.5, high: 0.5, points: 6, inner: 0.6 });
+clothSheet(into, {
+  across: threads(8), down: threads(6),
+  at: (u, v) => [2 * u, 1 - v, 0],
+  color: () => [0.05, 0.1, 0.2],
+  figures: sewnOn([{ outline, at: [0.5, 0.5], color: 0xf1e5bd }], 2, 1),
+});
+```
+
+**Gives back:** The outlines in shares of it. **Shown by:** [bilkent/flags.js](../../examples/bilkent/flags.js).
+
+**In `FIGURES`:** `disc`, `diamond`, `bar`, `cross`, `chevron`, `star`, `lune`, `crescent`.
+
 ## A shrouded body, a bundle, a bedroll, a cloth over something
 
 `boundCloth` of `geometry/props/bound-cloth.js` ([Parts](part.md)). Cloth round something: a dead man in his shroud, a bundle tied at its neck, a bedroll in its straps, and a cover thrown over whatever stands under it: a tarpaulin over goods, a pall over a bier.
@@ -1071,5 +1093,4 @@ distantFigure(new GeometryBuilder(), { high: 1.8, cloth: 0x57554b, helm: 0x4e514
 
 - `geometry/props/bed-parts.js`: What beds are made from: a frame of one or more tiers, and what lies on it.
 - `geometry/props/casework-parts.js`: What a cupboard is built from beside the box of `box-parts.js`: its doors and its drawers.
-- `geometry/props/cloth-sheet.js`: A sheet of cloth with what is sewn on it: its borders end where they are told to, a device lies on it with clean edges however few folds the sheet is made of, both faces are drawn, and each corner tells the wind how it is held.
 - `geometry/props/furniture-kinds.js`: The recipes of the engine's furniture: what people sit on, eat from, sleep in and keep their goods in, each a row of parts.

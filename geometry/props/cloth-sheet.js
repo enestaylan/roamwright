@@ -2,7 +2,22 @@
  * A sheet of cloth with what is sewn on it: its borders end where they are told to, a device lies on it with clean edges however few folds
  * the sheet is made of, both faces are drawn, and each corner tells the wind how it is held. Hangings, banners and flags are written with it.
  *
+ * ```js
+ * import { GeometryBuilder } from 'roamwright';
+ * import { FIGURES, clothSheet, sewnOn, threads } from 'roamwright/geometry/props/cloth-sheet.js';
+ *
+ * const into = new GeometryBuilder();
+ * const outline = FIGURES.star({ wide: 0.5, high: 0.5, points: 6, inner: 0.6 });
+ * clothSheet(into, {
+ *   across: threads(8), down: threads(6),
+ *   at: (u, v) => [2 * u, 1 - v, 0],
+ *   color: () => [0.05, 0.1, 0.2],
+ *   figures: sewnOn([{ outline, at: [0.5, 0.5], color: 0xf1e5bd }], 2, 1),
+ * });
+ * ```
+ *
  * @level matter
+ * @need a sheet of cloth with a star, a crescent or a figure of my own sewn on it
  * @module
  */
 import { dim } from '../../math/numbers/color.js';

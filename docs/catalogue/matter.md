@@ -422,6 +422,10 @@ Level 1 of 6; goes into: [Parts](part.md). [All needs](README.md).
 
 `createSculptor` of `geometry/shapes/sculpt.js`: [its smallest example](geometry-shapes.md#a-shape-that-no-box-or-tube-gives-a-gourd-a-statues-cloak-a-hide).
 
+## A sheet of cloth with a star, a crescent or a figure of my own sewn on it
+
+`sewnOn` of `geometry/props/cloth-sheet.js`: [its smallest example](geometry-props-a-f.md#a-sheet-of-cloth-with-a-star-a-crescent-or-a-figure-of-my-own-sewn-on-it).
+
 ## A sheet of cloth, net or pierced metal whose corners came from a worker, as a mesh
 
 `sheetMesh` of `rendering/materials/sheet-mesh.js`: [its smallest example](rendering-materials.md#a-sheet-of-cloth-net-or-pierced-metal-whose-corners-came-from-a-worker-as-a-mesh).
