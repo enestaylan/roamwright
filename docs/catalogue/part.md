@@ -858,6 +858,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 `crowdHold` of `motion/crowds/crowd-hold.js`: [its smallest example](motion-crowds.md#a-flag-or-a-lance-that-stays-in-the-hand-of-somebody-of-a-crowd).
 
+## A flag with a crescent and a star, a university's banner with its seal, a star on a cloth
+
+`crescentPrint` of `geometry/towns/flag-prints.js`: [its smallest example](geometry-towns-a-f.md#a-flag-with-a-crescent-and-a-star-a-universitys-banner-with-its-seal-a-star-on-a-cloth).
+
 ## A flare, a bloom or a glint in the air or under water, with no lamp in it
 
 `createGlowSprites` of `rendering/light/glow-sprites.js`: [its smallest example](rendering-light.md#a-flare-a-bloom-or-a-glint-in-the-air-or-under-water-with-no-lamp-in-it).
@@ -865,6 +869,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 ## A flat roof with a parapet, a dome on a drum or a dome of patched tiles, for a house of my own kind
 
 `flatRoof` of `geometry/towns/roof-parts.js`: [its smallest example](geometry-towns-m-r.md#a-flat-roof-with-a-parapet-a-dome-on-a-drum-or-a-dome-of-patched-tiles-for-a-house-of-my-own-kind).
+
+## A flight case, a stage monitor, a music stand, things for a concert, a stage that is being set up
+
+`STAGE_THINGS` of `geometry/towns/stage-things.js`: [its smallest example](geometry-towns-s-z.md#a-flight-case-a-stage-monitor-a-music-stand-things-for-a-concert-a-stage-that-is-being-set-up).
 
 ## A flight of stone steps up a slope or to a podium
 
@@ -1021,6 +1029,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 ## A giant's or a buried statue's finger rising out of sand, snow or water
 
 `colossusFinger` of `geometry/towns/colossus-finger.js`: [its smallest example](geometry-towns-a-f.md#a-giants-or-a-buried-statues-finger-rising-out-of-sand-snow-or-water).
+
+## A glass curtain over a stage, a net of panes with a scalloped edge, a hanging screen of glass
+
+`bowedEdge` of `geometry/towns/pane-curtain.js`: [its smallest example](geometry-towns-m-r.md#a-glass-curtain-over-a-stage-a-net-of-panes-with-a-scalloped-edge-a-hanging-screen-of-glass).
 
 ## A glass front with doors in it, straight or curved, for a hall, a shop or a station
 
@@ -1454,6 +1466,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 `turnedMass` of `geometry/towns/turned-parts.js`: [its smallest example](geometry-towns-s-z.md#a-lighthouse-a-round-tower-that-swells-and-narrows-or-splintered-rock-about-its-foot).
 
+## A lighting rig over a stage, spotlights on a truss, a grid of lamps and loudspeakers that hangs on cables
+
+`layLampRig` of `geometry/towns/lamp-rig.js`: [its smallest example](geometry-towns-g-l.md#a-lighting-rig-over-a-stage-spotlights-on-a-truss-a-grid-of-lamps-and-loudspeakers-that-hangs-on-cables).
+
 ## A limp body carried in somebody's arms, or hung by a rope
 
 `hangBody` of `motion/bodies/hung-body.js`: [its smallest example](motion-bodies.md#a-limp-body-carried-in-somebodys-arms-or-hung-by-a-rope).
@@ -1621,6 +1637,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 ## A name over a door, a room's number, a word on a sign, a shop or a plinth
 
 `letterRow` of `geometry/props/stroke-letters.js`: [its smallest example](geometry-props-s-z.md#a-name-over-a-door-a-rooms-number-a-word-on-a-sign-a-shop-or-a-plinth).
+
+## A narrow stair between two walls, steps up to a stage, a flight of stone steps with a hand rail
+
+`blockFlight` of `geometry/premises/block-flight.js`: [its smallest example](geometry-premises.md#a-narrow-stair-between-two-walls-steps-up-to-a-stage-a-flight-of-stone-steps-with-a-hand-rail).
 
 ## A narrow way split through rock, partly roofed, and a hewn wall across it
 
@@ -2545,6 +2565,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 ## A throne or a seat made of bones, for a goddess, a necromancer or a chief
 
 `boneThrone` of `geometry/props/bone-throne.js`: [its smallest example](geometry-props-a-f.md#a-throne-or-a-seat-made-of-bones-for-a-goddess-a-necromancer-or-a-chief).
+
+## A ticket window, a box office, a counter in a wall, a hatch one is served at
+
+`ticketWindowPlan` of `geometry/towns/ticket-windows.js`: [its smallest example](geometry-towns-s-z.md#a-ticket-window-a-box-office-a-counter-in-a-wall-a-hatch-one-is-served-at).
 
 ## A timber hall, a roof of shingles or bark, or shields and bones under its eaves
 

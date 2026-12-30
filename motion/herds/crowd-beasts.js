@@ -215,7 +215,8 @@ export function heelBeasts(beasts, people, { heel }, seed) {
  * @param {object} preset What it does in a street (`streetBeast`).
  * @param {object} row
  * @param {{ x: number, z: number, yaw?: number, y?: number, rest?: string, seconds?: number }[]} row.places Where it stays: with one place it is always there, `yaw` the way its head lies,
- *   radians, 0 to +z, `y` how high it lies, metres (the ground's unless given); with more it goes from one to the next in a straight line and round again, and stays `seconds` at each. `rest`: one of its
+ *   radians, 0 to +z, `y` how high it lies, metres (the ground's unless given); with more it goes from one to the next in a straight line and round again, and stays `seconds` at each;
+ *   a `y` they all have is the height of the whole round, as on a terrace, and one that only some have is refused. `rest`: one of its
  *   kind's rests (`lie`).
  * @param {number} [row.size] How large it is, as its kind's `size` tells it.
  * @param {number} [row.coat] The colour it is, 0xrrggbb, where its kind has no coats.
@@ -237,6 +238,8 @@ export function restingBeast(preset, { places, size: told, coat }, random) {
       ...own,
       ...(y !== undefined && { ground: y }),
     };
+  if (places.some(place => place.y !== y))
+    throw new RangeError('A beast goes from place to place at one height: give all its places the same `y`, or none');
   const round = walkRound(
     places.map(place => ({ x: place.x, z: place.z, yaw: place.yaw, w: place.seconds ?? preset.rests[restAt(place)][2][1] })),
     preset.speed,
@@ -246,7 +249,7 @@ export function restingBeast(preset, { places, size: told, coat }, random) {
     leg.graze = true;
     leg.rest = restAt(places[(i + 1) % places.length]);
   });
-  return Object.assign(round, { ph: random() * round.T, ...(coat !== undefined && { coat }) });
+  return Object.assign(round, { ph: random() * round.T, ...(coat !== undefined && { coat }), ...(y !== undefined && { ground: y }) });
 }
 
 /**
