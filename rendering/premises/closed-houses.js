@@ -25,7 +25,6 @@ import { readBuilding } from '../../geometry/premises/building-plan.js';
 import { placePrism } from '../../geometry/premises/building-solids.js';
 import { cardOnly } from '../../geometry/rooms/card-only.js';
 import { CLOSED_CELL, closedSquares } from '../../geometry/premises/closed-squares.js';
-import { cardOnly } from '../../geometry/rooms/card-only.js';
 import { addHouses } from '../../motion/solids/house-solids.js';
 import { createPrismField } from '../../motion/solids/prism-field.js';
 import { drawAround } from './drawn-around.js';

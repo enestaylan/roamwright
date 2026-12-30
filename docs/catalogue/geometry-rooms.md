@@ -438,7 +438,7 @@ lightReaching(room, [0, 3.2, 0], { far: 4, light: 0.5 }); // as through a rift: 
 
 ## Layouts for classrooms, laboratories and offices that I can change before furnishing a room
 
-`WORKPLACES` of `geometry/rooms/workplace-uses.js` ([Groups and places](place.md)). Rooms people work, learn and wait in today: an office, a room of computers, a class, a table for a seminar, a laboratory, a waiting room and a doctor's. Each a list as `ROOM_USES` has it, for `furnishRoom`; its front wall, +z, has the door and its back wall the board. Told less room they hold less.
+`WORKPLACES` of `geometry/rooms/workplace-uses.js` ([Groups and places](place.md)). Rooms people work, learn and wait in today: an office, a room of computers, a class, a table for a seminar, a laboratory, a waiting room and a doctor's. Each a list as `ROOM_USES` has it, for `furnishRoom`; its front wall, +z, has the door and its back wall the board. Office desks bring their own swivel chair within reach of the keyboard. Told less room they hold less.
 
 ```js
 import { startRoom } from 'roamwright/geometry/rooms/room-frame.js';
@@ -537,22 +537,6 @@ const inside = pitchTent(kit.startRoom('tent', { x: 0, z: 0 }), mulberry32(3), {
 ```
 
 **Gives back:** `pitchTent`.
-
-## The lists of things for a room of work today: an office, a class, a laboratory
-
-`WORKPLACES` of `geometry/rooms/workplace-uses.js` ([Groups and places](place.md)). Rooms people work, learn and wait in today: an office, a room of computers, a class, a table for a seminar, a laboratory, a waiting room and a doctor's. Each a list as `ROOM_USES` has it, for `furnishRoom`; its front wall, +z, has the door and its back wall the board. Office desks bring their own swivel chair within reach of the keyboard. Told less room they hold less.
-
-```js
-import { startRoom } from 'roamwright/geometry/rooms/room-frame.js';
-import { furnishRoom } from 'roamwright/geometry/rooms/room-uses.js';
-
-import { WORKPLACES } from 'roamwright/geometry/rooms/workplace-uses.js';
-
-const room = { wide: 9, deep: 7, doors: [[3.6, 3.5]] };
-furnishRoom(startRoom('lab', { x: 0, z: 0 }), 'computerRoom', room);
-const withoutScreen = WORKPLACES.classroom.filter(({ thing }) => thing !== 'rollScreen'); // or one of them changed
-furnishRoom(startRoom('class', { x: 20, z: 0 }), withoutScreen, room);
-```
 
 ## The page to use less memory once a shape is on the graphics card
 

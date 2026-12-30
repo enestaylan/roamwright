@@ -1574,10 +1574,6 @@ Level 4 of 6; made of: [Wholes](whole.md); goes into: [A world](world.md). [All 
 
 `createShoreLights` of `rendering/towns/shore-lights.js`: [its smallest example](rendering-towns.md#the-lights-of-a-town-a-shore-or-a-road-over-the-water-at-night).
 
-## The lists of things for a room of work today: an office, a class, a laboratory
-
-`WORKPLACES` of `geometry/rooms/workplace-uses.js`: [its smallest example](geometry-rooms.md#the-lists-of-things-for-a-room-of-work-today-an-office-a-class-a-laboratory).
-
 ## The lit and paved streets of several towns drawn by one ground
 
 `packStreetMaps` of `rendering/towns/street-atlas.js`: [its smallest example](rendering-towns.md#the-lit-and-paved-streets-of-several-towns-drawn-by-one-ground).
