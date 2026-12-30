@@ -946,6 +946,7 @@ What a whole is put together from: a hand, a garment, a wall, a floor, a wheel. 
 - [a modern window that shows a room, with bars, a sill and an air cooler under it](geometry-towns-a-f.md#a-modern-window-that-shows-a-room-with-bars-a-sill-and-an-air-cooler-under-it): `LEVEL`
 - [a monster like one there is, but heavier, leaner or with more arms](geometry-animals.md#a-monster-like-one-there-is-but-heavier-leaner-or-with-more-arms): `reshapeTrunk`
 - [a moth or a butterfly with its wings spread](geometry-animals.md#a-moth-or-a-butterfly-with-its-wings-spread): `mothBody`
+- [a moulding and framed lights along the face of a gallery or the edge of a ceiling](geometry-premises.md#a-moulding-and-framed-lights-along-the-face-of-a-gallery-or-the-edge-of-a-ceiling): `trimFascia`
 - [a mound of old settlements, a barrow, a banked road or a quarry on a land's ground](geometry-land-g-l.md#a-mound-of-old-settlements-a-barrow-a-banked-road-or-a-quarry-on-a-lands-ground): `createEarthworks`
 - [a mountain range, an escarpment or hills where I want them on a land](math-land.md#a-mountain-range-an-escarpment-or-hills-where-i-want-them-on-a-land): `ellipseAxis`
 - [a mouth that moves with the words of a line, though there is no sound](motion-people.md#a-mouth-that-moves-with-the-words-of-a-line-though-there-is-no-sound): `compileSpeechCadence`
@@ -2898,7 +2899,7 @@ What stands round the world on the screen: its keys, its search, its panels.
 - [geometry/people, g-l](geometry-people-g-l.md): 33 components, 38 other modules
 - [geometry/people, m-r](geometry-people-m-r.md): 13 components, 10 other modules
 - [geometry/plants](geometry-plants.md): 59 components, 10 other modules
-- [geometry/premises](geometry-premises.md): 78 components, 10 other modules
+- [geometry/premises](geometry-premises.md): 79 components, 10 other modules
 - [geometry/props, a-f](geometry-props-a-f.md): 89 components, 3 other modules
 - [geometry/props, s-z](geometry-props-s-z.md): 91 components, 53 other modules
 - [geometry/props, g-l](geometry-props-g-l.md): 46 components, 0 other modules

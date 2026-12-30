@@ -389,6 +389,21 @@ layCladTower({ at: [24, 0], wide: 3, stages: [{ to: 12, wide: 3 }], wall: { surf
 
 **Gives back:** `top` is its height with its cap.
 
+## A moulding and framed lights along the face of a gallery or the edge of a ceiling
+
+`trimFascia` of `geometry/premises/gallery-trim.js` ([Parts](part.md)). The face of a gallery floor or of a dropped ceiling, with a moulding, blind lights in metal frames and slots for return air. The wall behind them is solid. Worker-safe.
+
+```js
+import { CityFaces, wallFrame } from 'roamwright/geometry/builder/city-surface.js';
+import { trimFascia } from 'roamwright/geometry/premises/gallery-trim.js';
+
+const faces = new CityFaces();
+faces.place(wallFrame([0, 0], [18, 0], 0).frame);
+trimFascia(faces, [0, 6], [3, 4]);
+trimFascia(faces, [6, 12], [3, 4], { every: 2, square: 0.4, vents: true });
+trimFascia(faces, [12, 18], [3, 4], { square: 0, vents: true, trim: 0x827665 });
+```
+
 ## A narrow stair between two walls, steps up to a stage, a flight of stone steps with a hand rail
 
 `blockFlight` of `geometry/premises/block-flight.js` ([Parts](part.md)). A straight flight of steps as solid blocks, and the line of a rail beside it: a narrow stair between two walls, steps up to a stage, a way up beside a tower. Any way it runs; what it stands on, what it is of and who may walk on it are the caller's. Worker-safe.
@@ -671,7 +686,7 @@ names; // market1 ... market6
 const plan = { name: 'Market', outline: [[0, 0], [0, 36], [60, 36], [60, 0]], storeys: [{ height: 5, rooms }] };
 ```
 
-**Gives back:** `rooms` for a storey, or for one part of a larger cut. **Shown by:** [bilkent/center/market.js](../../examples/bilkent/center/market.js).
+**Gives back:** `rooms` for a storey, or for one part of a larger cut. **Shown by:** [bilkent/ankuva/hall.js](../../examples/bilkent/ankuva/hall.js), [bilkent/center/market.js](../../examples/bilkent/center/market.js).
 
 ## A wall corner without a sharp edge, a worn edge of plaster
 

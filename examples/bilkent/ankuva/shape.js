@@ -58,5 +58,5 @@ export const shape = {
     { near: [WEST, SOUTH], storeys: [2], windows: { every: 4.4, width: 3.8, sill: 1.42, head: 2.48, panes: [3, 1], frame: STEEL } },
   ],
   roof: { kind: 'flat', surface: 'metal', colour: 0xa4b1bd },
-  style: { dressing: null, door: { frame: STEEL }, rail: { glass: true, colour: 0x929799, hand: 0x737777 } },
+  style: { dressing: null, door: { frame: STEEL }, rail: { glass: true, paired: true, tube: true, colour: 0x929799, hand: 0x737777 } },
 };

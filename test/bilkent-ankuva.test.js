@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
-import { escalators, gallery, hall } from '../examples/bilkent/ankuva/hall.js';
+import { escalators, groundRooms, upperRooms } from '../examples/bilkent/ankuva/hall.js';
 import { around } from '../examples/bilkent/ankuva/outside.js';
 import { EAST, entrances, LOWER, shape, SOUTH, UPPER } from '../examples/bilkent/ankuva/shape.js';
 import { CityFaces } from '../geometry/builder/city-surface.js';
@@ -13,7 +13,10 @@ import { DOOR_STUFFS } from '../geometry/premises/hung-ways.js';
 import { archSize } from '../geometry/props/arch-sign.js';
 import { furnishRows } from '../geometry/rooms/furnish.js';
 import { startRoom } from '../geometry/rooms/room-frame.js';
-import { insidePolygon } from '../math/plane/polygon.js';
+import { columnsOf, railsOf } from '../geometry/premises/building-solids.js';
+import { laidFloor } from '../geometry/premises/floor-stripes.js';
+import { ceilingParts, lampPlaces } from '../geometry/premises/room-ceiling.js';
+import { insidePolygon, polygonArea } from '../math/plane/polygon.js';
 import { EYE, goTo, visit } from './visit-building.js';
 
 // Leave out the shops around the hall. Heights are relative to the entry storey.
@@ -24,8 +27,20 @@ const plan = {
   turn: 0,
   storeys: [
     { height: 4, rooms: { name: 'cellar' } },
-    { height: LOWER, rooms: { ...hall, doors: Object.values(entrances) }, stairs: escalators },
-    { height: UPPER, rooms: gallery },
+    {
+      height: LOWER,
+      rooms: groundRooms({
+        north: { name: 'north' },
+        coffee: { name: 'coffee', doors: [entrances.coffee], sides: { hall: 'open' } },
+        south: { name: 'south' },
+        restaurant: { name: 'restaurant', doors: [entrances.restaurant], sides: { hall: 'open' } },
+      }),
+      stairs: escalators,
+    },
+    {
+      height: UPPER,
+      rooms: upperRooms({ north: { name: 'north' }, south: { name: 'south' }, east: { name: 'east' }, west: { name: 'west' } }),
+    },
   ],
 };
 test('Ankuva’s sign reaches both piers and hangs clear of the walk and the beam', () => {
@@ -70,7 +85,7 @@ test('each automatic doorway has a clear route from beyond the restaurant terrac
     assert.equal(door.kind, 'sliding');
     assert.ok(Math.abs(ways[0].off) < 1e-6);
     const from = [x, SOUTH + 15],
-      to = [x, z - 2];
+      to = [x, 35];
     land.y = heightAt(...from);
     for (let at = z + 0.1; at <= from[1]; at += 0.2) assert.ok(Math.abs(heightAt(x, at) - land.y) < 0.001);
     for (const item of room.solid) {
@@ -82,7 +97,7 @@ test('each automatic doorway has a clear route from beyond the restaurant terrac
     for (const fly of [false, true]) {
       actor.place(...from, 0);
       actor.player.y = EYE + land.y;
-      assert.ok(goTo(actor, to, { fly, seconds: 10 }) && goTo(actor, from, { fly, seconds: 10 }), `through ${x} flying=${fly}`);
+      assert.ok(goTo(actor, to, { fly, seconds: 22 }) && goTo(actor, from, { fly, seconds: 22 }), `through ${x} flying=${fly}`);
     }
   }
 });
@@ -111,4 +126,57 @@ test('the two escalators reach the bridge under the skylight, with a way between
   actor.player.y = EYE;
   assert.ok(goTo(actor, [101, 35], { seconds: 12 }));
   assert.ok(Math.abs(actor.player.y - EYE) < 0.1);
+});
+
+test('steel piers line both walks, the square tiles fill the street without overlap and the shop lights have a soffit', () => {
+  const building = readBuilding(plan),
+    named = name => building.rooms.find(room => room.name === name),
+    hall = named('hall'),
+    gallery = named('gallery'),
+    posts = columnsOf(hall),
+    laid = laidFloor(hall.parts, hall.floor),
+    area = laid.flatMap(row => row.parts).reduce((sum, part) => sum + polygonArea(part), 0);
+  assert.equal(posts.length, 22);
+  assert.deepEqual(
+    columnsOf(gallery).map(post => post.points),
+    posts.map(post => post.points),
+  );
+  for (const { points, round } of posts) {
+    assert.ok(round);
+    for (const room of [hall, gallery]) for (const [x, z] of points) assert.ok(room.parts.some(part => insidePolygon(part, x, z)));
+  }
+  assert.ok(Math.abs(area - hall.area) < 0.001, `${area} instead of ${hall.area}`);
+  const tile = x => laid.filter(({ parts }) => parts.some(part => insidePolygon(part, x, 30.71))).map(({ stuff }) => stuff.colour);
+  assert.deepEqual(tile(33.72), tile(32.7));
+  assert.deepEqual(tile(33.16), [hall.floor.colour]);
+  assert.equal(new Set([...tile(33.72), ...tile(33.16), ...tile(35.28)]).size, 3);
+  for (const name of ['northLights', 'southLights']) {
+    const room = named(name),
+      lamps = lampPlaces(room, ceilingParts(building, room));
+    assert.ok(lamps.length >= 55);
+    assert.ok(lamps.every(({ x, z }) => x > 22 && x < 108 && (name === 'northLights' ? z < 25.5 : z > 44.5)));
+  }
+  assert.ok(railsOf(building).some(rail => rail.length > 60));
+});
+
+test('both gallery walks meet the bridges, with headroom under the cornices and an open well between them', () => {
+  const { actor, field } = visit(plan, around);
+  actor.place(100, 35, 0);
+  actor.player.y = EYE + LOWER;
+  for (const point of [
+    [100, 27],
+    [30, 27],
+    [30, 43],
+    [100, 43],
+    [100, 35],
+  ]) {
+    assert.ok(goTo(actor, point, { seconds: 36 }), `blocked on the way to ${point}`);
+    assert.ok(Math.abs(actor.player.y - EYE - LOWER) < 0.1);
+  }
+  assert.ok(field.distance(50, LOWER, 35) > 1);
+  assert.ok(field.distance(50, 3.7, 41.65) <= 0);
+  for (const z of [24.7, 45.3]) {
+    assert.ok(field.distance(50, LOWER + 3.36, z) > 0.16);
+    assert.ok(field.distance(50, LOWER + 3.6, z) <= 0);
+  }
 });

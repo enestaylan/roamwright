@@ -485,6 +485,12 @@ const rack = {
 
 Each unit takes its own `color`. A patch cord joins two numbered sockets and hangs by a given drop in metres. A fourth value gives its colour. Count from zero along the top row then the lower one. Each row holds one socket per 23 mm of clear width, with a minimum of four. Leave space below and in front for the loops.
 
+A gallery can have a metal hand and twin posts. Use `style: { rail: { glass: true, paired: true, tube: true } }` on the building. Omit `glass` for horizontal bars. Omit `tube` for a wood hand.
+
+On the room facing a drop, `wall: { fascia: { every: 3, square: 0.46, vents: true } }` trims the exposed edge of the floor below the rail. It trims the face of a lower ceiling across an open side too. Use `ceiling: { high: 3.5 }` in the room behind it. The solid part of a lowered flat ceiling stops flight at that height. `ceilingOver(building, room)` in `geometry/premises/building-solids.js` gives its pieces before the walls take their thickness. Wells and lights remain open. For the edging alone see `trimFascia` in `geometry/premises/gallery-trim.js`.
+
+Columns take the same joints as walls. For sheet metal use `columns: { round: true, surface: 'steel', joints: { every: 2, high: 0.018, colour: 0x474747 } }`. One course runs to the next, with no raised band.
+
 For level seams in a wall of boards, use `wall: { surface: 'wood', colour: 0xd3a16e, joints: { every: 0.6, high: 0.012, colour: 0x745132 } }`. Each joint takes the last `high` metres of a course. The courses begin at the floor and start again above a dado. Set `joints: null` on a plain dado. The narrow strips follow corners and stop at openings.
 
 A room that has only its tables and chairs looks like a model of itself. `style: { dressing: 'today' }` gives every room of a house what nobody tells of each: a switch beside its door, a plate with its number on the corridor's side, blinds of different lengths in its windows, radiators under them, sockets along its walls, a bin, a projector over the desks of a classroom, detectors, grilles and cameras under the ceilings, exit signs over the ways out, extinguishers and alarm boxes along the corridors. They go where the room's own doors, windows, walls, lamps and furniture leave room, the same each time.

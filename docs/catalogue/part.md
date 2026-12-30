@@ -1646,6 +1646,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 `mothBody` of `geometry/animals/scale-winged.js`: [its smallest example](geometry-animals.md#a-moth-or-a-butterfly-with-its-wings-spread).
 
+## A moulding and framed lights along the face of a gallery or the edge of a ceiling
+
+`trimFascia` of `geometry/premises/gallery-trim.js`: [its smallest example](geometry-premises.md#a-moulding-and-framed-lights-along-the-face-of-a-gallery-or-the-edge-of-a-ceiling).
+
 ## A mound of old settlements, a barrow, a banked road or a quarry on a land's ground
 
 `createEarthworks` of `geometry/land/land-earthworks.js`: [its smallest example](geometry-land-g-l.md#a-mound-of-old-settlements-a-barrow-a-banked-road-or-a-quarry-on-a-lands-ground).
