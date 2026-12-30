@@ -398,6 +398,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 `createUnseenMoment` of `rendering/picture/unseen-moment.js`: [its smallest example](rendering-picture.md#a-change-of-the-picture-that-nobody-sees-happen).
 
+## A check that nothing on a slope hangs in the air and that every road sign stands by a road
+
+`thingsInAir` of `geometry/towns/stands-right.js`: [its smallest example](geometry-towns-s-z.md#a-check-that-nothing-on-a-slope-hangs-in-the-air-and-that-every-road-sign-stands-by-a-road).
+
 ## A check that the highest quality level holds nothing back
 
 `levelFaults` of `runtime/device/level-faults.js`: [its smallest example](runtime-device.md#a-check-that-the-highest-quality-level-holds-nothing-back).
