@@ -23,6 +23,7 @@ export function worldSteps(world, { page, onFrame = () => {} }) {
       if (world.films?.update(seconds) || world.views?.update(seconds)) world.visitor?.bird?.hide?.();
       else world.visitor?.update(seconds);
     },
+    seconds => world.camera && world.comers?.follow(seconds, world.camera.position),
     seconds => world.sky?.update(seconds),
     seconds => world.land.update?.(page.elapsed, world.sky?.env, world.camera?.position, seconds),
     () => world.houses?.update?.(page.elapsed, world.sky?.wind),

@@ -103,7 +103,7 @@ export function standCityQuarter({
   }).catch(() => {}); // (the picture makes them itself, then)
   const view = createCityQuarterView({
       ...{ camera, group, quarter, uniforms, glassUniforms, beyond, walls, windows, shops },
-      ...(workers && { makeHouse: orderCityHouses(workers), makeThings: orderStreetThings(workers) }),
+      ...(workers && { makeHouse: orderCityHouses(workers), makeThings: orderStreetThings(workers), comers: world.comers }),
       Batch: createPieceBatch({ renderer, camera }),
     }),
     trees = fittings.trees?.length ? createStreetTrees({ trees: fittings.trees, group, uniforms, seed }) : null,
@@ -115,7 +115,6 @@ export function standCityQuarter({
   let frame = 0,
     isShining = false, // the road is wet enough to show the town again, seen from near it
     mayMirror = true;
-  world.readyBefore?.add(view.readyBefore);
   world.followLevel?.({ houses: true, mirror: () => isShining }, ({ reach = 1, mirror: may = true }) => {
     view.setReach(reach);
     trees?.setReach(reach);

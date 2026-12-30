@@ -33,11 +33,11 @@ const GREENS = LOW.privet.tones; // of the campus's own hedges
  * @param {object} world What `createWorld` hands to `build`: the group all stands in (`worldGroup`), who draws it (`renderer`) and looks (`camera`), who builds it (`workers`), the ground (`land`),
  *   what stops a visitor (`spaces`), and the `seed` of it all.
  * @param {{ uniforms: object, glass: object, outside: object }} kit What the world's walls and windows share, and the material of what stands outside.
- * @returns {{ begin: () => void, isBy: () => boolean, raised: () => number, readyBefore: (at: object) => Promise<void> | null, update: () => void }} Nothing is made before `begin`: whoever opens the world at the square waits for none of it.
- *   `isBy`: whether the eye is so near that it must stand first; `raised`: how much of it stands, 0 to 1; `readyBefore` for `world.readyBefore`; `update`, once a frame.
+ * @returns {{ begin: () => void, isBy: () => boolean, raised: () => number, update: () => void }} Nothing is made before `begin`: whoever opens the world at the square waits for none of it.
+ *   `isBy`: whether the eye is so near that it must stand first; `raised`: how much of it stands, 0 to 1; `update`, once a frame.
  */
 export function standEstates(
-  { worldGroup: group, renderer, camera, workers, land, spaces, seed },
+  { worldGroup: group, renderer, camera, workers, land, spaces, seed, comers },
   { uniforms, glass: glassUniforms, outside },
 ) {
   const stretches = []; // of the garden walls
@@ -55,6 +55,7 @@ export function standEstates(
         plain,
         makeHouse: orderCityHouses(workers),
         makeThings: orderStreetThings(workers),
+        comers,
       },
       quarter: { houses, landmarks: [], pieces, fittings, heightAt: land.groundAt },
     });
@@ -112,7 +113,6 @@ export function standEstates(
       return Math.hypot(Math.max(BOX.x0 - x, x - BOX.x1, 0), Math.max(BOX.z0 - z, z - BOX.z1, 0)) < BY;
     },
     raised: () => view?.raised().inSight ?? 0,
-    readyBefore: at => view?.readyBefore(at) ?? null,
     update,
   };
 }

@@ -122,6 +122,7 @@ async function build(world) {
         glassUniforms,
         makeHouse: orderCityHouses(workers),
         makeThings: orderStreetThings(workers),
+        comers: world.comers,
         plain: await plain,
       },
       Batch: createPieceBatch({ renderer, camera }),
@@ -146,7 +147,6 @@ async function build(world) {
   raiseBridge(group);
   const { decks } = createQuayside({ group, material: solid, glass: createCityGlass(glassUniforms), ...QUAYSIDE }),
     shores = createShoreLights({ group, uniforms, rows: lightsOf(hill.heightAt) });
-  world.readyBefore.add(view.readyBefore);
   world.spaces.decks.push(...decks, ...bridgeDecks());
   const lines = [
       ...garlandsOf({ streets: hill.map.streets, isHouse: (x, z) => quarter.houseAt(x, z) >= 0, heightAt: hill.heightAt }),

@@ -138,6 +138,7 @@ export function createWorldFilms({
   camera,
   groundAt,
   raiseStage,
+  readyBefore = () => null,
   stage = {},
   onChange = () => {},
   words = {},
@@ -250,6 +251,7 @@ export function createWorldFilms({
       before.position.copy(camera.position);
       before.quaternion.copy(camera.quaternion);
       before.fov = camera.fov;
+      await readyBefore({ x: next.x, z: next.z }); // behind the curtain
       if (next.cast) {
         await ready;
         await made.open(next);

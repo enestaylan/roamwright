@@ -28,7 +28,7 @@ import { LEVEL } from '../../geometry/towns/city-window.js';
 import { createCityGlass } from './city-glass.js';
 import { createCityMaterial } from './city-material.js';
 import { cityGeometry } from './city-mesh.js';
-import { createStreetComers } from './street-comers.js';
+import { createWorldComers } from '../world/world-comers.js';
 import { RENDER_LAYERS } from '../gpu/context.js';
 import { CHANGE_SECONDS, givingWayOf } from '../materials/material-lod.js';
 
@@ -77,15 +77,15 @@ export function quarterGlass(glassUniforms) {
  *   given. One that asks a worker answers with a promise (`orderCityHouses`).
  * @param {(items: object[]) => Promise<object>} [options.makeThings] Has a worker make what stands in one stretch of a street (`orderStreetThings`): it is then made as somebody comes near
  *   and let go behind them. Without it all of it is made here at once, as no frame has the time later.
+ * @param {ReturnType<typeof createWorldComers>} [options.comers] Who has what is near made (`world.comers`); its own if not given.
  * @param {object[]} [options.plain=[]] The plainest forms of the first of its houses, in their order, where a worker has made them beforehand: `buildHouse` at
  *   `LEVEL.far`. The others are made here.
  * @param {Partial<typeof CITY_REACH>} [options.reach] Changes to {@link CITY_REACH}.
  * @param {() => number} [options.now] The clock, seconds, by which a house dissolves from one form into the next.
  * @returns {{ update: (eye: import('three').Vector3, share?: number) => boolean, setReach: (scale: number) => void, faces: () => number, raised: () => number,
- *   readyBefore: (at: { x: number, z: number }) => Promise<void> | null, dispose: () => void }} `update`, once a frame: shows the level each house is due and makes what is missing for up to `share`
+ *   dispose: () => void }} `update`, once a frame: shows the level each house is due and makes what is missing for up to `share`
  *   seconds, the nearest first; true once nothing is missing and no house is changing. `setReach`: all distances times this, for a slower device. `faces`: how many
- *   faces the levels now shown have. `raised()`: how much of it `all` stands, from 0 to 1, and how much of what is `inSight`, for `world.tellRaised`. `readyBefore`: has what stands in
- *   the streets made round a place before somebody is set down there, null where it is (`world.readyBefore`).
+ *   faces the levels now shown have. `raised()`: how much of it `all` stands, from 0 to 1, and how much of what is `inSight`, for `world.tellRaised`.
  */
 export function createCityQuarterView({
   Batch,
@@ -100,6 +100,7 @@ export function createCityQuarterView({
   beyond = [],
   makeHouse = (spec, level) => buildHouse(spec, { level }),
   makeThings = null,
+  comers = null,
   plain: madePlain = [],
   reach = {},
   now = () => performance.now() / 1000,
@@ -180,15 +181,22 @@ export function createCityQuarterView({
   // What is small is made as one comes near and let go again behind one's back; and so are all things of the streets, where a worker makes them.
   const itemsOf = Map.groupBy(makeThings ? (quarter.fittings?.items ?? []) : [], ({ leg }) => leg),
     comes = ({ kind }) => kind === 'small' || (kind === 'fittings' && !!makeThings),
-    comers = createStreetComers({
-      batch: batches.things,
-      fits: parts => allFit([[batches.things, parts]]),
-      rows: quarter.pieces.filter(comes).map(piece => ({
-        ...{ x: piece.x, z: piece.z, up: quarter.heightAt?.(piece.x, piece.z) ?? 0, radius: piece.wide * Math.SQRT1_2 },
-        reach: far[piece.kind === 'small' ? 'small' : 'fittings'],
+    own = comers ? null : createWorldComers(),
+    things = (comers ?? own).add(
+      quarter.pieces.filter(comes).map(piece => ({
+        ...{ x: piece.x, y: quarter.heightAt?.(piece.x, piece.z) ?? 0, z: piece.z, radius: piece.wide * Math.SQRT1_2 },
+        reach: () => far[piece.kind === 'small' ? 'small' : 'fittings'] * scale,
         make: () => (piece.kind === 'small' ? buildQuarterPiece(quarter, piece) : makeThings(itemsOf.get(piece.of) ?? [])),
+        stand: standThings,
       })),
-    });
+    );
+  function standThings(parts, isShown) {
+    if (!parts.faces) return { show() {}, letGo() {} };
+    if (!allFit([[batches.things, parts]])) return null;
+    const id = batches.things.add(cityGeometry(parts));
+    batches.things.show(id, isShown);
+    return { show: is => batches.things.show(id, is), letGo: () => batches.things.remove(id) };
+  }
   let last = null;
   function secondsSince(moment) {
     const seconds = last === null ? 0 : moment - last;
@@ -404,10 +412,10 @@ export function createCityQuarterView({
     raised() {
       const share = of => of.reduce((sum, house) => sum + Number(isRaised(house)), 0) / Math.max(1, of.length),
         before = camera ? (look(), houses.filter(isInSight)) : houses,
-        things = comers.squares().filter(square => !camera || isInSight(square)),
-        lacking = things.filter(({ stands }) => !stands).length,
-        ofAll = things.length + before.length;
-      return { all: share(houses), inSight: ofAll ? (share(before) * before.length + things.length - lacking) / ofAll : 1 };
+        about = things.near().filter(thing => !camera || isInSight(thing)),
+        standing = about.filter(({ stands }) => stands).length,
+        ofAll = about.length + before.length;
+      return { all: share(houses), inSight: ofAll ? (share(before) * before.length + standing) / ofAll : 1 };
     },
     update(eye, share = opened ? SLOWEST / 3 : OPENING) {
       const until = performance.now() + share * 1000;
@@ -430,8 +438,8 @@ export function createCityQuarterView({
       opened ||= houses.every(house => isRaised(house) || !isInSight(house));
       const rank = ([house]) => house.away + (camera && !isInSight(house) ? BEHIND : 0);
       wanted.sort((one, other) => rank(one) - rank(other));
-      comers.follow(secondsSince(moment), eye, scale);
-      const stands = comers.makeSome(until);
+      own?.follow(secondsSince(moment), eye);
+      const stands = own ? own.makeSome(until) : things.near().every(thing => thing.stands);
       if (!stands && performance.now() > until) return false;
       for (const [house, due, lacked] of wanted) {
         make(house, lacked);
@@ -440,12 +448,12 @@ export function createCityQuarterView({
       }
       return stands && houses.every(isRaised);
     },
-    readyBefore: comers.readyBefore,
     setReach(times) {
       scale = times;
     },
     faces: () => houses.reduce((sum, { held }) => sum + held.find(Boolean).faces, 0),
     dispose() {
+      things.drop();
       for (const batch of Object.values(batches)) {
         group.remove(batch);
         batch.free();

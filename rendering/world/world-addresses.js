@@ -102,13 +102,13 @@ export function createWorldAddresses(world, { given, name, start, isIn, host, ..
   let onWay = null;
   function whenLaid({ x, z }, go) {
     const way = (onWay = {}),
-      waits = [world.land?.laidBefore, ...(world.readyBefore ?? [])].map(ready => ready?.({ x, z })).filter(Boolean);
+      ready = world.readyBefore?.({ x, z });
     function arrive() {
       if (onWay !== way || isOver) return;
       onWay = null;
       go();
     }
-    if (waits.length) void Promise.all(waits).then(arrive);
+    if (ready) void ready.then(arrive);
     else arrive();
   }
   function travel(place, then = () => {}) {
