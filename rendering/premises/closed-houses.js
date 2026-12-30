@@ -101,6 +101,7 @@ export function standClosedHouses({ plans, kit, parent, spaces = null, cell = CL
   parent.add(group);
   function meshOf(parts, material, name) {
     const mesh = Object.assign(cityMesh(parts, material), { name });
+    cardOnly(mesh.geometry);
     held.push(mesh.geometry);
     return mesh;
   }
