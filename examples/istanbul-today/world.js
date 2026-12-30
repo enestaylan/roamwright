@@ -6,7 +6,7 @@
 import { Vector2, Vector3 } from 'three';
 import { createWorld } from 'roamwright';
 import { readMapLine } from 'roamwright/geometry/maps/map-features.js';
-import { orderCityHouses, orderPlainHouses } from 'roamwright/geometry/towns/city-house-jobs.js';
+import { orderCityHouses, orderStreetThings, orderPlainHouses } from 'roamwright/geometry/towns/city-house-jobs.js';
 import { buildGarland, garlandGlows } from 'roamwright/geometry/towns/street-garlands.js';
 import { CityFaces } from 'roamwright/geometry/builder/city-surface.js';
 import { buildFarShore } from 'roamwright/geometry/towns/far-shore.js';
@@ -114,7 +114,16 @@ async function layLand(given) {
 async function build(world) {
   const { worldGroup: group, renderer, scene, camera, workers, seed } = world,
     view = createCityQuarterView({
-      ...{ camera, group, quarter, uniforms, glassUniforms, makeHouse: orderCityHouses(workers), plain: await plain },
+      ...{
+        camera,
+        group,
+        quarter,
+        uniforms,
+        glassUniforms,
+        makeHouse: orderCityHouses(workers),
+        makeThings: orderStreetThings(workers),
+        plain: await plain,
+      },
       Batch: createPieceBatch({ renderer, camera }),
     }),
     air = createCityAir({ sky: world.sky, uniforms: glassUniforms, late: 0.42 }), // the quarter goes to bed late
@@ -137,6 +146,7 @@ async function build(world) {
   raiseBridge(group);
   const { decks } = createQuayside({ group, material: solid, glass: createCityGlass(glassUniforms), ...QUAYSIDE }),
     shores = createShoreLights({ group, uniforms, rows: lightsOf(hill.heightAt) });
+  world.readyBefore.add(view.readyBefore);
   world.spaces.decks.push(...decks, ...bridgeDecks());
   const lines = [
       ...garlandsOf({ streets: hill.map.streets, isHouse: (x, z) => quarter.houseAt(x, z) >= 0, heightAt: hill.heightAt }),

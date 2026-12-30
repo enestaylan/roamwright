@@ -16,13 +16,25 @@
  * @module
  */
 import { buildHouse } from './city-building.js';
+import { CityFaces } from '../builder/city-surface.js';
+import { buildFitting } from './street-fittings.js';
 import { LEVEL } from './city-window.js';
 
 const HOUSE = 'city house',
+  THINGS = 'street things',
   COST = 0.02; // of an ordinary job (runtime/workers/pool.js, run): a house is a few thousandths of a second, and does not wait behind a body
 
-/** @returns {Record<string, Function>} The job by its name, for `attachWorker`. */
-export const cityHouseJobs = () => ({ [HOUSE]: ({ spec, level }) => buildHouse(spec, { level }) });
+function buildThings(items) {
+  const faces = new CityFaces();
+  for (const item of items) buildFitting(faces, item);
+  return faces.parts();
+}
+
+/** @returns {Record<string, Function>} The jobs by their names, for `attachWorker`. */
+export const cityHouseJobs = () => ({
+  [HOUSE]: ({ spec, level }) => buildHouse(spec, { level }),
+  [THINGS]: ({ items }) => buildThings(items),
+});
 
 /**
  * @param {ReturnType<typeof import('../../runtime/workers/pool.js').createPool>} pool Workers that do {@link cityHouseJobs}.
@@ -30,6 +42,12 @@ export const cityHouseJobs = () => ({ [HOUSE]: ({ spec, level }) => buildHouse(s
  */
 export const orderCityHouses = pool => (spec, level) =>
   pool.run(HOUSE, { spec, level }, [], null, COST).catch(() => buildHouse(spec, { level }));
+
+/**
+ * @param {ReturnType<typeof import('../../runtime/workers/pool.js').createPool>} pool Workers that do {@link cityHouseJobs}.
+ * @returns {(items: object[]) => Promise<object>} The `makeThings` of `createCityQuarterView`: the lamps, benches and signs of a stretch of street, one mesh. What a worker cannot do the page does.
+ */
+export const orderStreetThings = pool => items => pool.run(THINGS, { items }, [], null, COST * 5).catch(() => buildThings(items));
 
 /**
  * The plainest forms of a town's houses, made side by side on the workers before the town is shown.

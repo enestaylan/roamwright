@@ -28,6 +28,7 @@ import { LEVEL } from '../../geometry/towns/city-window.js';
 import { createCityGlass } from './city-glass.js';
 import { createCityMaterial } from './city-material.js';
 import { cityGeometry } from './city-mesh.js';
+import { createStreetComers } from './street-comers.js';
 import { RENDER_LAYERS } from '../gpu/context.js';
 import { CHANGE_SECONDS, givingWayOf } from '../materials/material-lod.js';
 
@@ -74,14 +75,17 @@ export function quarterGlass(glassUniforms) {
  * @param {object[]} [options.beyond=[]] Houses always drawn in their plainest form, as a skyline round the quarter.
  * @param {(spec: object, level: number) => object | Promise<object>} [options.makeHouse] Makes a house's faces; `buildHouse` on the page if not
  *   given. One that asks a worker answers with a promise (`orderCityHouses`).
+ * @param {(items: object[]) => Promise<object>} [options.makeThings] Has a worker make what stands in one stretch of a street (`orderStreetThings`): it is then made as somebody comes near
+ *   and let go behind them. Without it all of it is made here at once, as no frame has the time later.
  * @param {object[]} [options.plain=[]] The plainest forms of the first of its houses, in their order, where a worker has made them beforehand: `buildHouse` at
  *   `LEVEL.far`. The others are made here.
  * @param {Partial<typeof CITY_REACH>} [options.reach] Changes to {@link CITY_REACH}.
  * @param {() => number} [options.now] The clock, seconds, by which a house dissolves from one form into the next.
  * @returns {{ update: (eye: import('three').Vector3, share?: number) => boolean, setReach: (scale: number) => void, faces: () => number, raised: () => number,
- *   dispose: () => void }} `update`, once a frame: shows the level each house is due and makes what is missing for up to `share`
+ *   readyBefore: (at: { x: number, z: number }) => Promise<void> | null, dispose: () => void }} `update`, once a frame: shows the level each house is due and makes what is missing for up to `share`
  *   seconds, the nearest first; true once nothing is missing and no house is changing. `setReach`: all distances times this, for a slower device. `faces`: how many
- *   faces the levels now shown have. `raised()`: how much of it `all` stands, from 0 to 1, and how much of what is `inSight`, for `world.tellRaised`.
+ *   faces the levels now shown have. `raised()`: how much of it `all` stands, from 0 to 1, and how much of what is `inSight`, for `world.tellRaised`. `readyBefore`: has what stands in
+ *   the streets made round a place before somebody is set down there, null where it is (`world.readyBefore`).
  */
 export function createCityQuarterView({
   Batch,
@@ -95,6 +99,7 @@ export function createCityQuarterView({
   shops = quarterGlass(glassUniforms).shops,
   beyond = [],
   makeHouse = (spec, level) => buildHouse(spec, { level }),
+  makeThings = null,
   plain: madePlain = [],
   reach = {},
   now = () => performance.now() / 1000,
@@ -172,32 +177,23 @@ export function createCityQuarterView({
   let scale = 1,
     opened = !camera; // once all that stands before the camera at first is made: until then nothing dissolves, and more is made a frame
 
-  // What is small is made as one comes near and let go again behind one's back.
-  const smalls = quarter.pieces
-    .filter(({ kind }) => kind === 'small')
-    .map(piece => ({ piece, id: null, away: Infinity, isMade: false, radius: piece.wide * Math.SQRT1_2 }));
-  function keepSmalls(eye) {
-    const lacking = [];
-    for (const small of smalls) {
-      const { piece, radius } = small,
-        reach = far.small * scale;
-      small.away = Math.hypot(piece.x - eye.x, eye.y - (quarter.heightAt?.(piece.x, piece.z) ?? 0), piece.z - eye.z) - radius;
-      if (!small.isMade && small.away < reach * 1.15) lacking.push(small);
-      else if (small.isMade && small.away > reach * 1.6) {
-        if (small.id !== null) batches.things.remove(small.id);
-        small.isMade = false;
-        small.id = null;
-      } else if (small.id !== null) batches.things.show(small.id, small.away < reach);
-    }
-    return lacking.sort((a, b) => a.away - b.away);
-  }
-  function makeSmall(small) {
-    const parts = (small.parts ??= buildQuarterPiece(quarter, small.piece));
-    if (!allFit([[batches.things, parts]])) return false;
-    small.isMade = true;
-    small.parts = null;
-    small.id = parts.faces ? batches.things.add(cityGeometry(parts)) : null;
-    return true;
+  // What is small is made as one comes near and let go again behind one's back; and so are all things of the streets, where a worker makes them.
+  const itemsOf = Map.groupBy(makeThings ? (quarter.fittings?.items ?? []) : [], ({ leg }) => leg),
+    comes = ({ kind }) => kind === 'small' || (kind === 'fittings' && !!makeThings),
+    comers = createStreetComers({
+      batch: batches.things,
+      fits: parts => allFit([[batches.things, parts]]),
+      rows: quarter.pieces.filter(comes).map(piece => ({
+        ...{ x: piece.x, z: piece.z, up: quarter.heightAt?.(piece.x, piece.z) ?? 0, radius: piece.wide * Math.SQRT1_2 },
+        reach: far[piece.kind === 'small' ? 'small' : 'fittings'],
+        make: () => (piece.kind === 'small' ? buildQuarterPiece(quarter, piece) : makeThings(itemsOf.get(piece.of) ?? [])),
+      })),
+    });
+  let last = null;
+  function secondsSince(moment) {
+    const seconds = last === null ? 0 : moment - last;
+    last = moment;
+    return seconds;
   }
 
   // Adds what is there from the first, `[batch, faces]` each, with room made for all of it at once.
@@ -208,7 +204,7 @@ export function createCityQuarterView({
     return rows.map(([batch, parts]) => batch.add(cityGeometry(parts)));
   }
   const laidPieces = quarter.pieces
-      .filter(({ kind }) => kind !== 'small')
+      .filter(piece => !comes(piece))
       .map(piece => [
         ...(piece.kind === 'marks'
           ? [batches.marks, far.marks]
@@ -407,8 +403,11 @@ export function createCityQuarterView({
   return {
     raised() {
       const share = of => of.reduce((sum, house) => sum + Number(isRaised(house)), 0) / Math.max(1, of.length),
-        before = camera ? (look(), houses.filter(isInSight)) : houses;
-      return { all: share(houses), inSight: before.length ? share(before) : 1 };
+        before = camera ? (look(), houses.filter(isInSight)) : houses,
+        things = comers.squares().filter(square => !camera || isInSight(square)),
+        lacking = things.filter(({ stands }) => !stands).length,
+        ofAll = things.length + before.length;
+      return { all: share(houses), inSight: ofAll ? (share(before) * before.length + things.length - lacking) / ofAll : 1 };
     },
     update(eye, share = opened ? SLOWEST / 3 : OPENING) {
       const until = performance.now() + share * 1000;
@@ -431,16 +430,17 @@ export function createCityQuarterView({
       opened ||= houses.every(house => isRaised(house) || !isInSight(house));
       const rank = ([house]) => house.away + (camera && !isInSight(house) ? BEHIND : 0);
       wanted.sort((one, other) => rank(one) - rank(other));
-      for (const small of keepSmalls(eye)) {
-        if (!makeSmall(small) || performance.now() > until) return false;
-      }
+      comers.follow(secondsSince(moment), eye, scale);
+      const stands = comers.makeSome(until);
+      if (!stands && performance.now() > until) return false;
       for (const [house, due, lacked] of wanted) {
         make(house, lacked);
         if (house.held[lacked]) settle(house, due, moment);
         if (performance.now() > until) return false;
       }
-      return houses.every(isRaised);
+      return stands && houses.every(isRaised);
     },
+    readyBefore: comers.readyBefore,
     setReach(times) {
       scale = times;
     },
