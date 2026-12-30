@@ -191,17 +191,18 @@ function buildParapet(faces, line, y, { high, colour, hand }, { front, back }) {
 }
 
 /**
- * A rail along the edge of a floor, in one piece round its corners: steel posts and bars, a closed sheet, or panes between posts, all under a wooden hand.
+ * A rail along the edge of a floor, in one piece round its corners: steel posts and bars, a closed sheet, or panes between posts, all under a wooden or tubular metal hand.
  *
  * @param {import('../builder/city-surface.js').CityFaces} faces
  * @param {{ line: number[][], y: number }} edge The line it follows in the plan, `[x, z]`, the drop to its right, and the height of the floor.
- * @param {{ high: number, colour: number, hand: number, filled?: boolean, glass?: boolean, upright?: boolean }} look Metres, and the colours of the steel and the hand, sRGB; `filled`, and it is one
+ * @param {{ high: number, colour: number, hand: number, filled?: boolean, glass?: boolean, upright?: boolean, paired?: boolean, tube?: boolean }} look Metres, and the colours of the steel and the hand, sRGB; `filled`, and it is one
  *   closed sheet of that colour under its hand, as a balcony of masonry is; `glass`, and there are panes between its posts in place of bars; `upright`, and its bars stand, a hand apart, as of wrought iron.
+ *   On an open rail, `paired` puts two slim posts at each support and `tube` makes the hand a round metal tube.
  * @param {{ front?: boolean, back?: boolean, panes?: import('../builder/city-surface.js').CityFaces }} [seen] Of one that is filled, whether the side over the drop is built, and the one within with the
  *   hand; and where panes of glass go.
  */
 export function buildRail(faces, { line, y }, look, { front = true, back = true, panes } = {}) {
-  const { high, colour, hand, filled, glass, upright } = look;
+  const { high, colour, hand, filled, glass, upright, paired, tube } = look;
   faces.place(LEVEL, OPEN_SKY);
   if (filled) {
     buildParapet(faces, line, y, look, { front, back });
@@ -212,14 +213,19 @@ export function buildRail(faces, { line, y }, look, { front = true, back = true,
   for (let side = 1; side < line.length; side++) {
     const { frame, length } = wallFrame(line[side - 1], line[side], y),
       isLast = side + 1 === line.length,
-      begins = side > 1 ? Math.min(SOFT, length / 3) : 0.03,
-      ends = length - (isLast ? 0.03 : Math.min(SOFT, length / 3)),
+      pair = paired && length > 0.25,
+      endGap = pair ? 0.045 : 0.03,
+      begins = side > 1 ? Math.min(SOFT, length / 3) : endGap,
+      ends = length - (isLast ? endGap : Math.min(SOFT, length / 3)),
       posts = Math.max(1, Math.round(length / SPAN)),
       at = k => begins + ((ends - begins) * k) / posts;
     faces.place(frame, OPEN_SKY);
     // at a corner the first of the next side stands for both
     for (let i = side > 1 && length < SPAN / 2 ? 1 : 0; i <= posts - (isLast ? 0 : 1); i++)
-      layTube(faces, [[at(i), -INNER, -INNER], [at(i), high, -INNER]], 0.019, { closed: false }); // prettier-ignore
+      for (const shift of pair ? [-0.026, 0.026] : [0]) {
+        const along = at(i) + shift;
+        layTube(faces, [[along, -INNER, -INNER], [along, high, -INNER]], pair ? 0.012 : 0.019, { closed: false }); // prettier-ignore
+      }
     if (upright && !glass)
       for (let i = 0; i < posts; i++) {
         const [u0, u1] = [at(i), at(i + 1)],
@@ -241,8 +247,9 @@ export function buildRail(faces, { line, y }, look, { front = true, back = true,
   faces.place(LEVEL, OPEN_SKY);
   if (!glass || !panes)
     for (const up of upright ? [0.1, high - 0.1] : BARS.filter(at => high > LOW && at < high - 0.1)) layBentBoard(faces, soft, [up - 0.009, up + 0.009], [-INNER - 0.009, 0.009 - INNER], { round: 0.009, steps: 2 }); // prettier-ignore
-  faces.use(SURFACE.wood, C(hand), 0.2, 0);
-  layBentBoard(faces, inSpans(soft), [high - 0.02, high + 0.03], [-INNER - 0.035, 0.035 - INNER], { round: 0.022 });
+  faces.use(tube ? SURFACE.metal : SURFACE.wood, C(hand), 0.2, 0);
+  if (tube) layBentBoard(faces, inSpans(soft), [high - 0.03, high + 0.03], [-INNER - 0.03, 0.03 - INNER], { round: 0.03 });
+  else layBentBoard(faces, inSpans(soft), [high - 0.02, high + 0.03], [-INNER - 0.035, 0.035 - INNER], { round: 0.022 });
 }
 
 /**

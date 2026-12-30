@@ -185,7 +185,7 @@ faces.use(SURFACE.mottledTravertine, [0.8, 0.74, 0.68], 0.1).panel(0, 3, length,
 faces.use(SURFACE.grass, [0.22, 0.16, 0.09], 0.5, GRASS_LITTER.needles); // a pine wood's floor
 ```
 
-**Shown by:** [bilkent/around/masts.js](../../examples/bilkent/around/masts.js), [bilkent/center/library-bed.js](../../examples/bilkent/center/library-bed.js).
+**Shown by:** [bilkent/ankuva/hall.js](../../examples/bilkent/ankuva/hall.js), [bilkent/around/masts.js](../../examples/bilkent/around/masts.js).
 
 **In `SURFACE`:** `paint`, `brick`, `stone`, `concrete`, `render`, `metal`, `asphalt`, `flags`, `setts`, `granite`, `marking`, `felt`, `slate`, `wood`, `soil`, `panel`, `grass`, `gravel`, `lamp`, `signal`, `quay`, `cloth`, `tile`, `steel`, `pantiles`, `rubble`, `precast`, `grate`, `chequer`, `drain`, `travertinePanels`, `cladding`, `veneer`, `travertine`, `mottledTravertine`, `tactile`, `seamed`, `gutter`.
 

@@ -7,6 +7,7 @@
  *
  * playBall(new GeometryBuilder(), { wide: 0.24, color: 0xc4622d }); // for basketball
  * playBall(new GeometryBuilder(), { wide: 0.65, color: 0x4f7fa8, seams: 0 }); // to sit and stretch on
+ * playBall(new GeometryBuilder(), { wide: 0.057, seams: 0, color: 0x265997, caps: 0xfff8db }); // a stripe
  * ballRack(new GeometryBuilder(), { caged: true }); // wire sides to hold the balls in transit
  * ballRack(new GeometryBuilder(), { across: 5, down: 3, balls: [0xc4622d, 0xe6e2d4, 0x2f5f9a] });
  * ```
@@ -28,13 +29,21 @@ const LEATHER = 0xc4622d,
   TAU = Math.PI * 2;
 
 // One ball about its middle; its seams are two rings and lie turned by chance.
-function ballAt(builder, [x, y, z], radius, { color, seams, ink, detail, turn }) {
+function ballAt(builder, [x, y, z], radius, { color, caps, seams, ink, detail, turn }) {
   const rings = ROUND[detail],
     profile = Array.from({ length: rings + 1 }, (_, i) => [
       Math.sin((i / rings) * Math.PI) * radius,
       -Math.cos((i / rings) * Math.PI) * radius,
     ]);
-  turnedAt(builder, new Matrix4().setPosition(x, y, z), profile, { sides: rings * 2 }, C(color));
+  const axis = new Matrix4().setPosition(x, y, z),
+    sides = rings * 2;
+  if (caps == null) turnedAt(builder, axis, profile, { sides }, C(color));
+  else {
+    const end = Math.round(rings / 3);
+    turnedAt(builder, axis, profile.slice(0, end + 1), { sides }, C(caps));
+    turnedAt(builder, axis, profile.slice(end, rings - end + 1), { sides }, C(color));
+    turnedAt(builder, axis, profile.slice(rings - end), { sides }, C(caps));
+  }
   if (detail) return;
   for (let k = 0; k < seams; k++) {
     const angle = turn + (k * Math.PI) / seams,
@@ -53,18 +62,19 @@ export const playBall = definePart(
   {
     wide: [0.24, 0.02, 3, 'm'],
     seams: [2, 0, 6],
+    caps: [null], // a second colour at the two poles, leaving a stripe round the middle
     of: ['cloth'],
     color: [LEATHER],
     ink: [SEAM],
   },
   (into, own) => {
-    const { wide, seams, of, color, ink, detail, seed } = own;
-    within(into, of, own, builder => ballAt(builder, [0, wide / 2, 0], wide / 2, { color, seams, ink, detail, turn: seed * 1.3 }));
+    const { wide, seams, caps, of, color, ink, detail, seed } = own;
+    within(into, of, own, builder => ballAt(builder, [0, wide / 2, 0], wide / 2, { color, seams, caps, ink, detail, turn: seed * 1.3 }));
     return { top: standAt(own, [0, wide, 0], wide, wide) };
   },
 );
 
-/** A frame of tube on wheels, with balls on pairs of rails one over the other. Joint: `top`. */
+/** A frame of tube on wheels, with balls on pairs of rails one over the other. With `balls: []`, leave the centres as joints for a different ball. Joints: `top`, `cradles`. */
 export const ballRack = definePart(
   'ballRack',
   {
@@ -85,7 +95,9 @@ export const ballRack = definePart(
       low = wheels ? 0.16 : 0.1,
       rise = ball * 1.45,
       high = low + (down - 1) * rise + ball * 1.1,
-      places = [];
+      places = [],
+      cradles = [],
+      rest = Math.sqrt((ball / 2 + 0.01) ** 2 - (ball * 0.3) ** 2);
     within(into, 'iron', own, builder => {
       const { tube, chance, plate } = metalBench(builder, own, metal);
       for (const side of [-1, 1]) {
@@ -97,8 +109,11 @@ export const ballRack = definePart(
         const y = low + shelf * rise;
         for (const deep of [-1, 1]) tube([[-x, y, deep * ball * 0.3], [x, y, deep * ball * 0.3]], { thick: 0.02 }); // prettier-ignore
         for (let i = 0; i < across; i++)
-          if (chance() < full)
-            places.push([(i - (across - 1) / 2) * each, y + ball * 0.41, 0, balls[Math.floor(chance() * balls.length)], chance() * TAU]);
+          if (chance() < full) {
+            const at = (i - (across - 1) / 2) * each;
+            if (balls.length) places.push([at, y + rest, 0, balls[Math.floor(chance() * balls.length)], chance() * TAU]);
+            else cradles.push(standAt(own, [at, y + rest, 0], ball, ball, { turn: chance() * TAU }));
+          }
       }
       // Retain the balls at the back and sides. At the front they lift over a lip on each shelf.
       if (caged) {
@@ -114,10 +129,11 @@ export const ballRack = definePart(
         }
       }
     });
-    within(into, 'cloth', own, builder => {
-      for (const [at, y, deep, color, turn] of places)
-        ballAt(builder, [at, y, deep], ball / 2, { color, seams: 2, ink: SEAM, detail, turn: turn + seed });
-    });
-    return { top: standAt(own, [0, high, 0], x * 2, z * 2) };
+    if (places.length)
+      within(into, 'cloth', own, builder => {
+        for (const [at, y, deep, color, turn] of places)
+          ballAt(builder, [at, y, deep], ball / 2, { color, seams: 2, ink: SEAM, detail, turn: turn + seed });
+      });
+    return { cradles, top: standAt(own, [0, high, 0], x * 2, z * 2) };
   },
 );

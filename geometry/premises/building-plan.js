@@ -160,6 +160,8 @@ export function readBuilding(plan) {
       }
       room.rooflights = readRoofLights(room.told.rooflights, room, over);
       room.lantern = readHallLantern(room.told.lantern, room, over);
+      if (room.lantern?.barrel && !storeys[i + 1] && roof.kind && roof.kind !== 'flat')
+        throw new TypeError(`${room.where}: a barrel needs a flat roof`);
       if ((room.rooflights.length || room.lantern) && ['pitched', 'gabled'].includes(roof.kind) && !storeys[i + 1])
         throw new TypeError(`${room.where}: a roof light or a lantern is for a flat roof`);
     }
