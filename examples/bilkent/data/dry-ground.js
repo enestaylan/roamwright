@@ -44,8 +44,8 @@ export const DRY_SHRUBS = [
   { at: '-119.2,299 -121.4,311 -110.2,303.4 -112.4,277.6 -103.6,287 -119.8,285.4 -106.8,281', kind: 'bunchGrass', reach: 1.6, count: 5, size: [0.8, 1.25] },
 ]; // prettier-ignore
 
-/** The car parks that the sun has bleached paler than the rest, by their places in `PARKING`. */
-export const PALE_LOTS = { 0: 0xb5b0a4 };
+/** The sun-bleached asphalt of the car park on 1598. Cadde. */
+export const PALE_ASPHALT = 0xb5b0a4;
 
 /** Where the guard rail runs, half a metre from the kerb round the outside of the bend, the road to its left. */
 export const GUARD_RAIL =

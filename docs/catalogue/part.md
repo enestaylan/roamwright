@@ -618,6 +618,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 `bindSaurian` of `motion/animals/saurian-binding.js`: [its smallest example](motion-animals.md#a-dinosaur-or-a-dragon-of-my-own-measured-so-that-it-can-walk).
 
+## A dish, rain pipes, cables or old patches on a wall of a town of today
+
+`hangDish` of `geometry/towns/city-wall-things.js`: [its smallest example](geometry-towns-a-f.md#a-dish-rain-pipes-cables-or-old-patches-on-a-wall-of-a-town-of-today).
+
 ## A dog that sits, lies down, pants, looks at people and springs
 
 `caninePose` of `motion/animals/animal-canine-bearing.js`: [its smallest example](motion-animals.md#a-dog-that-sits-lies-down-pants-looks-at-people-and-springs).
@@ -942,6 +946,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 `FollowingBone` of `motion/bodies/arm-follow.js`: [its smallest example](motion-bodies.md#a-further-arm-that-goes-as-the-first-two-do).
 
+## A gabled porch before a shop, a station or a village hall
+
+`layGablePorch` of `geometry/premises/gable-porch.js`: [its smallest example](geometry-premises.md#a-gabled-porch-before-a-shop-a-station-or-a-village-hall).
+
 ## A gallery with battlements or a railing round the head of a tower
 
 `galleryRing` of `geometry/towns/tower-head-parts.js`: [its smallest example](geometry-towns-s-z.md#a-gallery-with-battlements-or-a-railing-round-the-head-of-a-tower).
@@ -1185,6 +1193,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 ## A hill, a keep or a great block of obsidian, jet or ice, broken in curving planes
 
 `glassMount` of `geometry/land/glass-mount.js`: [its smallest example](geometry-land-g-l.md#a-hill-a-keep-or-a-great-block-of-obsidian-jet-or-ice-broken-in-curving-planes).
+
+## A hipped roof of tiles over any convex outline, with caps on its hips and chimneys
+
+`pitchRoof` of `geometry/premises/pitched-roof.js`: [its smallest example](geometry-premises.md#a-hipped-roof-of-tiles-over-any-convex-outline-with-caps-on-its-hips-and-chimneys).
 
 ## A hole broken through a wall, with its bricks lying before it
 
@@ -1837,6 +1849,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 ## A print shop's machines: etching press, screen printing table, drying rack, plotter, laser cutter
 
 `etchingPress` of `geometry/props/print-parts.js`: [its smallest example](geometry-props-m-r.md#a-print-shops-machines-etching-press-screen-printing-table-drying-rack-plotter-laser-cutter).
+
+## A printed study for a corridor of a faculty, a fair or a laboratory
+
+`drawStudy` of `geometry/props/drawn-study.js`: [its smallest example](geometry-props-a-f.md#a-printed-study-for-a-corridor-of-a-faculty-a-fair-or-a-laboratory).
 
 ## A prisoner grown into a wall, a statue that struggles out of the stone, or a beast held by roots
 
@@ -2874,9 +2890,9 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 `holedSlab` of `geometry/props/optics-parts.js`: [its smallest example](geometry-props-m-r.md#an-optical-table-with-lenses-mirrors-and-a-beam-on-it-a-microscope-of-today-or-of-brass).
 
-## An ornament to crown a back, a gate or a chest with, or bands of metal round its posts; a badge, a token or a brooch like a wheel; wings on a helm or a standard
+## An ornament to crown a back, a gate or a chest with, or bands of metal round its posts; a badge, a token or a brooch like a wheel; a great round relief on a wall; wings on a helm or a standard
 
-`sunburst` of `geometry/props/ornament-parts.js`: [its smallest example](geometry-props-m-r.md#an-ornament-to-crown-a-back-a-gate-or-a-chest-with-or-bands-of-metal-round-its-posts-a-badge-a-token-or-a-brooch-like-a-wheel-wings-on-a-helm-or-a-standard).
+`sunburst` of `geometry/props/ornament-parts.js`: [its smallest example](geometry-props-m-r.md#an-ornament-to-crown-a-back-a-gate-or-a-chest-with-or-bands-of-metal-round-its-posts-a-badge-a-token-or-a-brooch-like-a-wheel-a-great-round-relief-on-a-wall-wings-on-a-helm-or-a-standard).
 
 ## An oscilloscope, a power supply, a rack of machines, a mixing desk or a microphone, for a laboratory, a studio, a bridge of a ship
 
@@ -2901,6 +2917,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 ## Arms and legs that never snap when somebody is told to do something else
 
 `createLimbEase` of `motion/bodies/limb-ease.js`: [its smallest example](motion-bodies.md#arms-and-legs-that-never-snap-when-somebody-is-told-to-do-something-else).
+
+## Balconies and loggias on the front of a house of flats told as data, some glazed in, lived in
+
+`balconyPlaces` of `geometry/premises/front-balconies.js`: [its smallest example](geometry-premises.md#balconies-and-loggias-on-the-front-of-a-house-of-flats-told-as-data-some-glazed-in-lived-in).
 
 ## Balconies of iron, stone or glass on a house front, with flowers, washing and air conditioners
 
@@ -4153,6 +4173,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 ## Students and teachers of a university, dressed as they are today
 
 `STUDENT_LOOKS` of `geometry/people/looks-students.js`: [its smallest example](geometry-people-g-l.md#students-and-teachers-of-a-university-dressed-as-they-are-today).
+
+## Swings, a slide, washing lines or a sandpit for a yard, a park or a school
+
+`YARD_FITTINGS` of `geometry/towns/yard-fittings.js`: [its smallest example](geometry-towns-s-z.md#swings-a-slide-washing-lines-or-a-sandpit-for-a-yard-a-park-or-a-school).
 
 ## Tables and chairs of a cafe on a pavement, a terrace or a square
 

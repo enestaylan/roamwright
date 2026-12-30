@@ -542,7 +542,7 @@ buildIronFence(faces, { ...IRON_FENCES.park, line: [[0, 20], [30, 20]], open: [[
 buildIronFence(faces, { ...IRON_FENCES.hoops, line: [[0, 40], [14, 40]], heightAt: x => x * 0.06 }); // bent hoops along a lawn, up a slope
 ```
 
-**Gives back:** What one cannot walk through, for `addHouses`. **Shown by:** [bilkent/lojmans/show.js](../../examples/bilkent/lojmans/show.js), [istanbul-today/garden.js](../../examples/istanbul-today/garden.js).
+**Gives back:** What one cannot walk through, for `addHouses`. **Shown by:** [bilkent/lojmans/show.js](../../examples/bilkent/lojmans/show.js), [bilkent/staff-quarter.js](../../examples/bilkent/staff-quarter.js).
 
 **In `IRON_FENCES`:** `bed`, `park`, `tube`, `hoops`.
 

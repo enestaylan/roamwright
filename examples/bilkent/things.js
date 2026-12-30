@@ -14,6 +14,7 @@ import { POINTS, WATERS } from './data/map.js';
 import { BOWL_FLOWERS } from './data/planting.js';
 import { LEVELS } from './levels.js';
 import { BOOMS } from './roads.js';
+import { STAIR_DOORS } from './staff-quarter.js';
 import { BOWL, STATUE } from './square.js';
 import { tendLibraryBed } from './center/library-bed.js';
 import { avenueLamps, gateWarning, junctionPosts } from './center/roadside.js';
@@ -56,7 +57,7 @@ const STANDING = [
   { kind: 'bowl', up: 3.9, round: 0.3, deep: 0.4, flutes: 12, colour: CAST, at: BOWLS },
   { kind: 'floodlight', to: [STATUE.x, STATUE.z], at: BURNERS },
   // by the bridge of EE, across the road from it, and before the porch of EB
-  { kind: 'globe', colour: CAST, at: '121,-327.6 124.4,-306 107.4,-316 104.6,-326 36.6,-293.4 29.4,-281.6' },
+  { kind: 'globe', colour: CAST, at: '121,-339.4 121,-322.6 107.4,-316 104.6,-326 36.6,-293.4 29.4,-281.6' },
   { kind: 'planter', poles: 2, balls: 3, colour: TRAVERTINE, solid: [1.7, 0.8, 1.1], at: '-45.3,52.6 -16.6,53.4' },
   { kind: 'postBin', to: 'pool', at: '-48.2,31.4 -41.2,43.6 -21,43.4 -48.6,45.4 -35.2,73.8 -29.8,88 -13.2,194.6 -36.2,2.6' },
   { kind: 'noticeBoard', to: [-40, 22], papers: 11, at: '-51.2,19.4' },
@@ -145,6 +146,7 @@ export function buildThings(faces, groundAt, bareAt = groundAt) {
     }
   solids.push(...guardRail(faces, { line: readMapLine(GUARD_RAIL), side: -1, heightAt: groundAt }).solids);
   for (const boom of BOOMS) buildFitting(faces, { ...boom, kind: 'boom', y: groundAt(boom.x, boom.z), pick: pickOf() });
+  for (const { x, y, z, yaw } of STAIR_DOORS) lamps.push({ kind: 'lantern', x: x + Math.sin(yaw), y, z: z + Math.cos(yaw), ax: 1, az: 0 });
   for (const { x, z, looks } of BENCHES)
     buildFitting(faces, { kind: 'bench', x, y: groundAt(x, z), z, ax: -Math.cos(looks), az: Math.sin(looks), pick: 0.4 });
   return { lamps, junctions, solids };
