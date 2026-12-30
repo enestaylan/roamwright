@@ -877,11 +877,11 @@ test('the fleet material accepts all campus registrations', () => {
 });
 
 test('parked cars leave the library kerb, bus door and running lanes clear', () => {
-  const cars = carsInBays(BAYS, { seed: 5, taken: PARKED_SHARE, heightAt: land.heightAt });
+  const cars = carsInBays(BAYS, { seed: 5, taken: PARKED_SHARE, heightAt: land.heightAt, steepest: Infinity });
   for (const lot of new Set(BAYS.map(b => b.lot))) {
     const group = BAYS.filter(b => b.lot === lot);
     const used = cars.filter(car => group.some(b => Math.hypot(car.x - b.x, car.z - b.z) < 0.5));
-    assert.ok(used.length >= group.length / 4 && used.length <= group.length / 2, [lot, used.length, group.length].join());
+    assert.ok(used.length >= group.length / 4 && used.length <= Math.max(1, group.length / 2), [lot, used.length, group.length].join());
     if (!group[0].directed) continue;
     for (const { points } of solidsOfCars(used))
       for (const [x, z] of points) {

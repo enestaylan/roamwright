@@ -548,13 +548,15 @@ export const around = {
       rail: { at: [0, 1], high: 0.9, bars: 1, surface: 'metal', colour: 0x55595c },
     },
   ],
-  // slate flags before the main door, and on either side of the steps to the north one, as far as the troughs stand
+  // slate flags before the main door and along the wall as far as the cash machine and the windows past it, and on either side of the steps to the north one, as far as the troughs stand
   aprons: [
     [
       [-6.5, 2.25],
       [-5.8, -5.4],
       [-4.3, -7.8],
-      [-1.7, -7.4],
+      [-3.9, -13.4],
+      [-1.2, -13.4],
+      [-1.3, -7.4],
       [-1.9, -3],
       [1.7, 2.75],
       [3.9, 5.6],
