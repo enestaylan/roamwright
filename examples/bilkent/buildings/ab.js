@@ -1,6 +1,7 @@
 /**
  * AB, a house of micro- and nanotechnology. Outline from OpenStreetMap (© OpenStreetMap contributors, ODbL).
- * The entrance and rooms are inferred from the neighbouring science buildings, with the pale desks and chairs of a campus seminar room.
+ * The red wall round its south-west corner and the glass beside it are as one sees them from the road; the entrance and rooms are inferred from the neighbouring science buildings, with the
+ * pale desks and chairs of a campus seminar room.
  * @module
  */
 import { storeyRooms } from 'roamwright/geometry/premises/storey-pattern.js';
@@ -14,6 +15,8 @@ const WHITE = 0xe6e4de,
   STONE = 0xc9b99a,
   OAK = 0x573d32,
   LINEN = 0xc5b99f,
+  RED = 0xa8262b,
+  PANEL = { surface: 'panel', colour: 0x3f474c },
   GRANITE = { surface: 'granite', colour: 0xaca59c, wear: 0.18 };
 
 const uses = {
@@ -103,6 +106,20 @@ export default {
     { height: 3.7, stairs: STAIRS, rooms: rooms(landing, ['meeting', 'meetingRoom'], 'southStudy') },
     { height: 3.7, rooms: rooms(landing, 'northStudy', 'southStudy') },
   ],
+  fronts: [
+    // the red wall hides the last window to the road
+    { near: [-16.8, 0], windows: { at: Array.from({ length: 14 }, (_, i) => 1.6 + 2.9 * i) } },
+    {
+      near: [-8, 21.8],
+      windows: {
+        at: [
+          { at: 8.4, width: 2.5, sill: 0.3, head: 3.3, panes: [2, 2], sunk: 0.1, frame: 0x8b9296, under: PANEL, over: PANEL },
+          12.75,
+          15.65,
+        ],
+      },
+    },
+  ],
   front: {
     wall: { surface: 'render', colour: WHITE, wear: 0.06 },
     windows: { every: 2.9, width: 1.1, sill: 1.1, head: 2.2, panes: [1, 1] },
@@ -113,6 +130,12 @@ export default {
 /** What stands outside it, in the plan's frame, heights over its ground floor: `things` as a room has them, `flights` as `layFlight` takes them (each foot is the
  *  land's level there), `colonnades` and `bridges` as the questions on the form of a plan have them. */
 export const around = {
+  decks: [
+    {
+      ...{ surface: 'render', colour: RED, wear: 0.1, y: 20.4, thick: 21.4 },
+      outline: [[-17.4, 18.3], [-17.4, 22.4], [-9.9, 22.4], [-9.9, 21.82], [-16.82, 21.82], [-16.82, 18.3]], // prettier-ignore
+    },
+  ],
   services: { pipes: 14, boxes: 0.06, units: 4, hoods: 6, seed: 29 },
   things: [
     ...atDoor([0.02, 0, Math.PI / 2], { lamps: false }),

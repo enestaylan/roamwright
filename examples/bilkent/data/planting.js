@@ -324,7 +324,7 @@ export const GROUPS = [
   { at: '127.6,147.2', kind: 'spreadingJuniper', reach: 3.2, count: 13, size: [0.9, 1.3] },
   { at: '36.5,63 39.5,67.5 60,88.5 47,86.5 70,93', kind: 'silverBrush', reach: 1.4, count: 4, size: [0.8, 1.15] },
   // one by one along the drive west of NANOTAM and in the planted pocket below its pylon
-  { at: '-181.9,176.8 -180.6,178.6 -181.2,181.9 -180.35,192.3 -178.3,194.8', kind: 'ball', reach: 0.15, count: 1, size: [1.1, 1.3] },
+  { at: '-181.9,176.8 -180.6,178.6 -181.2,181.9 -180.35,192.3 -179.7,194.2', kind: 'ball', reach: 0.15, count: 1, size: [1.1, 1.3] },
 ]; // prettier-ignore
 
 /** Single trees, `x,z` each: the birches on the lawn before B, four crimson maples behind the pool, purple plums along the planted walk, planes before A, maples and limes on the library's lawn. */
@@ -342,13 +342,13 @@ export const SINGLES = {
 
 /** Measured separately from the rows along the roads. Each group shares a size relative to its mature tree. */
 export const RESEARCH_TREES = [
-  // The west verge and the planted pocket below the pylon.
+  // The west verge and the planted pocket below the pylon; south of them stands the row of `DRY_GROUND`.
   ['blackPine', 0.67, '-193.8,139.1'],
   ['ash', 0.56, '-193,145.7 -192.1,152.6 -191.2,159.1 -190.35,165.8 -189.6,171.6'],
-  ['standingJuniper', 0.86, '-182.7,180.8 -183.6,195.2'],
+  // two golden ones: on the lawn before the steps, and beside the wall with the name, whose letters it leaves free
+  ['goldenCypress', 0.52, '-182.7,180.8 -178.2,196'],
   ['crimson', 0.23, '-177.6,183.3 -176.9,190.6'],
   ['maple', 0.65, '-181.1,197.6 -172,201.9'],
-  ['plane', 0.53, '-180.9,220.4 -179.9,228.1 -178.3,234.7'],
   // Young conifers on the slope, with the taller cedars below the bend.
   ['cedar', 0.63, '-153.2,171.8 -143.8,176.3 -138.4,192.7 -161.2,138.9'],
   ['blackPine', 0.56, '-156.3,149.2 -149.6,166.3 -135.5,176.3 -146.4,198.1 -121.7,171.5'],
@@ -525,3 +525,6 @@ export const MEDIAN_LOW = [
 
 /** Lawns that no tree of the rows and woods stands on, a line round each: the one before G's ribs, over which the lane looks at the creeper that climbs them. */
 export const TREELESS = ['33.5,66 47,66 47,80 33.5,80'];
+
+/** Verges kept mown, a line round each, on which nothing grows but what is named for them (`RESEARCH_TREES`, `GROUPS`): the lawn between the road and NANOTAM. */
+export const MOWN = ['-200,128 -178.5,128 -176,215 -172,240 -186.5,240'];

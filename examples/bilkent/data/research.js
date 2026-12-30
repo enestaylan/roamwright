@@ -4,7 +4,7 @@
  * @module
  */
 const CREAM = { surface: 'render', colour: 0xd4cdb6, wear: 0.23 },
-  BROWN = { surface: 'tile', tile: 0.17, colour: 0x675250, wear: 0.21 },
+  BROWN = { surface: 'tile', tile: 0.6, colour: 0x5e4b49, wear: 0.24 },
   GREY = { surface: 'panel', colour: 0x737575, wear: 0.19 },
   FIN = { surface: 'metal', colour: 0xc4342e, out: 0.72, tip: 0.48 },
   WHITE = 0xe9e9e3,
@@ -27,7 +27,10 @@ const CREAM = { surface: 'render', colour: 0xd4cdb6, wear: 0.23 },
     ledge: { colour: WHITE },
   },
   GLASS = { every: 20, width: 2.7, sill: 0.08, head: 2.4, bar: 0.05, frame: 0x939b9d, room: 'hall' },
-  DOOR = { name: 'main', barred: true, leaves: 2, wide: 1.8, high: 2.4, glazed: { wide: 3.3, high: 3.45, across: 4, up: [2.4, 1.05] } };
+  DOOR = {
+    ...{ name: 'main', barred: true, leaves: 2, wide: 1.8, high: 2.4 },
+    glazed: { wide: 3.3, high: 3.45, across: 4, up: [2.4, 1.05], frame: 0xc3c6bd },
+  };
 
 // The storey at the head of the garden has two more floors under it than the entrance on the road.
 const WEST_WING = [[0.72, -9.6], [0, -9.6], [0, -3.6], [-0.95, -3.6], [-0.95, 0], [15.2, 0], [15.2, -5.3], [15.95, -5.3], [15.95, -10]], // prettier-ignore
@@ -39,10 +42,10 @@ const WEST_WING = [[0.72, -9.6], [0, -9.6], [0, -3.6], [-0.95, -3.6], [-0.95, 0]
     { ...GREY, low: 2.72, high: 3.48, out: 0.085 },
     { ...FIN, low: 3.48, high: 3.6 },
   ],
-  SHADES = [{ ...FIN, low: 1.04, high: 1.12, out: 0.09, tip: 0 }, ...BOX],
-  // The continuous middle ribbon jogs at the step in the plan. Keep its ends square at the joint.
-  MIDDLE = SHADES.map(band => ({ ...band, tip: 0, storeys: [1] })),
-  GRILLE = { thing: 'slatPanel', lying: true, broad: 0.033, gap: 0.025, deep: 0.045, metal: 0x777b7a, board: 0x353a3c },
+  SHADES = [{ ...FIN, low: 1.04, high: 1.12, out: 0.09, tip: 0 }, ...BOX];
+// The continuous middle ribbon jogs at the step in the plan. Keep its ends square at the joint.
+const MIDDLE = SHADES.map(band => ({ ...band, tip: 0, storeys: [1] }));
+const GRILLE = { thing: 'slatPanel', lying: true, broad: 0.033, gap: 0.025, deep: 0.045, metal: 0x777b7a, board: 0x353a3c },
   YARD = -1.14,
   STACK = [0.08, -42.78, 0],
   RAIL = { high: 0.96, colour: 0x919396, hand: 0x828689 },

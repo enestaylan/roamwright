@@ -8,7 +8,7 @@
 import { storeyRooms } from 'roamwright/geometry/premises/storey-pattern.js';
 import { atDoor, studyTables } from 'roamwright/geometry/rooms/furniture-groups.js';
 import { RESEARCH } from 'roamwright/geometry/rooms/research-uses.js';
-import { WORKPLACES } from 'roamwright/geometry/rooms/workplace-uses.js';
+import { usesTold } from 'roamwright/geometry/rooms/room-uses.js';
 import { board, dressedAs, hose, pots, seats } from '../dress.js';
 import { SEMINAR, STAFF, USES } from '../house-uses.js';
 import { DAY, OFFICE } from '../hours.js';
@@ -20,7 +20,8 @@ const RENDER = 0xd6d0c2,
   SIDE = 13.2, // how far along its front SL's second door is
   OAK = 0x573d32,
   LINEN = 0xc5b99f,
-  GRANITE = { surface: 'granite', colour: 0xb1aca2, wear: 0.15 };
+  GRANITE = { surface: 'granite', colour: 0xb1aca2, wear: 0.15 },
+  WHITE_TOP = { top: { color: 0xe6e6e2 } }; // chemistry is taught at white tops
 
 // Long pale desks on black frames before the board, and pegs for coats along the wall.
 const LESSONS = [
@@ -36,18 +37,14 @@ const COATS = { wide: 2, coats: { cloth: [0xecebe6, 0xe2e4e2, 0xf0eee8], there: 
     { thing: 'noticeBoard', against: ['right', 'left'], along: 0.5, off: 0, up: 1.1, told: { wide: 1.8, high: 1 } },
     { thing: 'glassCabinet', against: ['left', 'right'], along: 0.15 },
     { thing: 'glassCabinet', against: ['right', 'left'], along: 0.7 },
-  ],
-  // chemistry is taught at white tops
-  CHEMISTRY = WORKPLACES.laboratory.map(row =>
-    /^lab(Island|Bench)$/.test(row.thing) ? { ...row, told: { ...row.told, top: { color: 0xe6e6e2 } } } : row,
-  );
+  ];
 
 // The boards are on the walls to the corridors, or on those between two rooms, and the windows are behind the class or beside it.
 const lab = { serves: 'laboratory', sign: 'Laboratuvar', towards: '-z', along: 0.12 },
   uses = {
     ...USES,
     ...STAFF,
-    laboratory: { ...lab, use: [...CHEMISTRY, ...BY_THE_WALLS] },
+    laboratory: { ...lab, use: [...usesTold('laboratory', { labIsland: WHITE_TOP, labBench: WHITE_TOP }), ...BY_THE_WALLS] },
     wetLab: { ...lab, use: [...RESEARCH.wetLab, ...BY_THE_WALLS] },
     physicsLab: { ...lab, use: 'physicsLab' },
     computerRoom: { ...USES.computerRoom, towards: '-z', along: 0.12 },
@@ -80,8 +77,8 @@ const common = {
     },
   },
   main = { at: [0, 0], wide: 1.6, high: 2.3, leaves: 2, name: 'main', look: { panes: true, of: 'iron' } },
-  mat = { thing: 'doormat', wide: 1.5, deep: 1, places: [[0, 0.85, 0]] },
-  open = to => ({ floor: GRANITE, sides: { [to]: 'open' } }),
+  mat = { thing: 'doormat', wide: 1.5, deep: 1, places: [[0, 0.85, 0]] };
+const open = to => ({ floor: GRANITE, sides: { [to]: 'open' } }),
   stair = (area, up) => [{ area, up, turns: 1, surface: 'granite', colour: 0x827d76 }];
 
 // SN: the hall runs across the house with the stair at its east wall. A corridor along the west windows leads to the rooms behind it.
@@ -135,34 +132,24 @@ const narrowHouse = {
   ],
 };
 
-// SL: a corridor through its whole length, the hall and the small rooms before it, the laboratories and classrooms behind it.
-const long = north => ({
-  cut: 'z',
-  at: [8.2, 10.8],
-  parts: [
-    {
-      cut: 'x',
-      at: [-9.2, -4, 4.2],
-      parts: [{ slot: 'west', to: 'corridor' }, { name: 'hall', ...open('corridor') }, north],
-    },
+// SL: a corridor through its whole length, the hall and the small rooms before it, the laboratories and classrooms behind it. The side hall is on the ground floor alone.
+const WEST = { slot: 'west', to: 'corridor' },
+  EAST = { slot: 'east', to: 'corridor' },
+  HALL = { name: 'hall', ...open('corridor') },
+  BEHIND = [
     { name: 'corridor', floor: GRANITE },
-    {
-      cut: 'x',
-      at: [-11.8, -1, 9.4, 19.4],
-      parts: [{ slot: 'south', to: 'corridor' }],
-    },
+    { cut: 'x', at: [-11.8, -1, 9.4, 19.4], parts: [{ slot: 'south', to: 'corridor' }] },
   ],
-});
-const below = long({
+  BY_SIDE_HALL = {
     cut: 'x',
     at: [9.2, 11.9, 14.5, 19.2],
-    parts: [
-      { slot: 'mid', to: 'corridor' },
-      { name: 'sideHall', ...open('corridor') },
-      { slot: 'east', to: 'corridor' },
-    ],
-  }),
-  above = long({ cut: 'x', at: [9.2, 14.2, 19.2], parts: [{ slot: 'east', to: 'corridor' }] });
+    parts: [{ slot: 'mid', to: 'corridor' }, { name: 'sideHall', ...open('corridor') }, EAST],
+  },
+  below = { cut: 'z', at: [8.2, 10.8], parts: [{ cut: 'x', at: [-9.2, -4, 4.2], parts: [WEST, HALL, BY_SIDE_HALL] }, ...BEHIND] },
+  above = {
+    ...below,
+    parts: [{ cut: 'x', at: [-9.2, -4, 4.2], parts: [WEST, HALL, { cut: 'x', at: [9.2, 14.2, 19.2], parts: [EAST] }] }, ...BEHIND],
+  };
 
 const longHouse = {
   ...{ ...common, name: 'SL', at: [-60, 200], y: 8 },
@@ -223,53 +210,29 @@ const longHouse = {
 /** Both houses as `readBuilding` takes them, SN and then SL, each with its main door at the origin. */
 export default [narrowHouse, longHouse];
 
-// The way from the path to either main door; SL's comes up steps, for the land falls away before it. The path from SA to its side door is on the map.
-const LAID = {
-  SN: {
-    ways: [
-      {
-        line: [
-          [0, -10.4],
-          [0, 0],
-        ],
-      },
-    ],
-  },
-  SL: {
-    ways: [
-      {
-        line: [
-          [0, -10.6],
-          [0, 0],
-        ],
-        width: 2.4,
-      },
-    ],
-    flights: [{ from: [0, -7.2], to: [0, -2.9], y0: -2.38, y1: 0, width: 2.4, steps: 15, surface: 'concrete', colour: 0xb4afa3, rail: { at: [0, 1] } }], // prettier-ignore
-  },
-};
+// The name beside the main door, and a slab over every door.
+const CANOPY = { thing: 'doorCanopy', wide: 3, deep: 1.4, high: 2.6, thick: 0.18, posts: 0, lamps: 1, color: RENDER };
+const byDoor = text => [
+  ...atDoor([0, -0.02, Math.PI], { lamps: false, bins: 3 }),
+  { thing: 'wallName', letters: { text, high: 0.5, out: 0.04, color: 0x4a4642 }, y: 2.6, places: [[-2.2, -0.02, Math.PI]] },
+];
 
 /** What stands outside either, SN's first, in the plan's frame, heights over its ground floor: `things` as a room has them, `flights` as `layFlight` takes them (each foot is the
- *  land's level there), `colonnades` and `bridges` as the questions on the form of a plan have them. */
-export const around = ['SN', 'SL'].map(text => ({
-  ...LAID[text],
-  services: { pipes: 14, boxes: 0.08, units: 3, hoods: 5, seed: text === 'SN' ? 31 : 37 },
-  things: [
-    ...atDoor([0, -0.02, Math.PI], { lamps: false, bins: 3 }),
-    { thing: 'wallName', letters: { text, high: 0.5, out: 0.04, color: 0x4a4642 }, y: 2.6, places: [[-2.2, -0.02, Math.PI]] },
-    {
-      thing: 'doorCanopy',
-      wide: 3,
-      deep: 1.4,
-      high: 2.6,
-      thick: 0.18,
-      posts: 0,
-      lamps: 1,
-      color: RENDER,
-      places: [[0, 0, Math.PI], ...(text === 'SL' ? [[SIDE, 0, Math.PI]] : [])],
-    },
-  ],
-}));
+ *  land's level there), `colonnades` and `bridges` as the questions on the form of a plan have them. SL's way comes up steps, for the land falls away before it; the path from SA
+ *  to its side door is on the map. */
+export const around = [
+  {
+    ways: [{ line: [[0, -10.4], [0, 0]] }], // prettier-ignore
+    services: { pipes: 14, boxes: 0.08, units: 3, hoods: 5, seed: 31 },
+    things: [...byDoor('SN'), { ...CANOPY, places: [[0, 0, Math.PI]] }],
+  },
+  {
+    ways: [{ line: [[0, -10.6], [0, 0]], width: 2.4 }], // prettier-ignore
+    flights: [{ from: [0, -7.2], to: [0, -2.9], y0: -2.38, y1: 0, width: 2.4, steps: 15, surface: 'concrete', colour: 0xb4afa3, rail: { at: [0, 1] } }], // prettier-ignore
+    services: { pipes: 14, boxes: 0.08, units: 3, hoods: 5, seed: 37 },
+    things: [...byDoor('SL'), { ...CANOPY, places: [[0, 0, Math.PI], [SIDE, 0, Math.PI]] }], // prettier-ignore
+  },
+];
 
 /** Who is in it and when, for whoever lets people in, as in the other houses. */
 export const people = [

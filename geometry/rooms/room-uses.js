@@ -222,6 +222,22 @@ function seatsAt({ wide, deep }, seat, { sides = 4, many: most = Infinity, tuck 
   return places;
 }
 
+/**
+ * A use with some of its things told otherwise, as a laboratory with white tops on its benches.
+ *
+ * ```js
+ * const chemistry = usesTold(ROOM_USES.laboratory, { labIsland: { top: { color: 0xe6e6e2 } }, labBench: { top: { color: 0xe6e6e2 } } });
+ * ```
+ *
+ * @param {string | Placed[]} use One of `ROOM_USES`, or a list like them.
+ * @param {Object<string, object>} told By a thing's name, what each of that name is told beside what the use tells it.
+ * @returns {Placed[]} A new list; the one given is as it was.
+ */
+export const usesTold = (use, told) =>
+  (typeof use === 'string' ? ROOM_USES[use] : use).map(row =>
+    told[row.thing] ? { ...row, told: { ...row.told, ...told[row.thing] } } : row,
+  );
+
 // What was left on a table's top: things at its corners, in the frame of the top, as `furnish` takes them.
 function* leftOn(top, { many, of }, chance) {
   const first = Math.floor(chance() * CORNERS.length);

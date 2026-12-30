@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { THINGS } from '../geometry/props/thing-kinds.js';
 import { startRoom } from '../geometry/rooms/room-frame.js';
-import { ROOM_USES, furnishRoom } from '../geometry/rooms/room-uses.js';
+import { ROOM_USES, furnishRoom, usesTold } from '../geometry/rooms/room-uses.js';
 import { createKindList, defineKind } from '../runtime/kinds/kinds.js';
 
 const ROOM = { wide: 6, deep: 5, doors: [[0, 2.5]] },
@@ -233,4 +233,15 @@ test('shelves along a wall with windows: tall between them, low under them', () 
   );
   assert.ok(filled.length > bare.length, 'the wall is filled');
   for (const [x, top] of filled) assert.ok(x > 2.7 ? top > 1.5 : top < 1, `${top} m high at ${x}`);
+});
+
+test('a use is told otherwise by the name of its things, and stays as it was itself', () => {
+  const [before, bench] = [structuredClone(ROOM_USES.laboratory), { top: { color: 0xe6e6e2 } }],
+    told = usesTold('laboratory', { labIsland: bench });
+  assert.deepEqual(ROOM_USES.laboratory, before);
+  assert.equal(told.length, before.length);
+  told.forEach((row, i) =>
+    assert.deepEqual(row, row.thing === 'labIsland' ? { ...before[i], told: { ...before[i].told, ...bench } } : before[i]),
+  );
+  assert.ok(told.some(({ thing }) => thing === 'labIsland'));
 });

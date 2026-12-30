@@ -49,8 +49,9 @@ export const SEMINAR = [
   { thing: 'lectern', against: 'back', along: 0.84, off: 1 },
 ];
 
+const guest = (along, yaw = Math.PI) => ({ thing: 'shellChair', along, yaw, askew: 0.6, told: { shell: 0x23262b } });
+
 const [DESK] = WORKPLACES.office,
-  guest = (along, yaw = Math.PI) => ({ thing: 'shellChair', along, yaw, askew: 0.6, told: { shell: 0x23262b } }),
   // what whoever works there has gathered along the walls, in the order it finds room
   GATHERED = [
     { thing: 'bookcase', against: ['left', 'right'], along: 0.22, told: { wood: BEECH } },

@@ -170,7 +170,7 @@ const room = startRoom('hall', { x: 0, z: 0 });
 furnishRoom(room, 'diningHall', { wide: 6, deep: 5, style: { wood: 0x5a4030 } });
 ```
 
-**Gives back:** What stands where, and where in the world a flame burns, `[x, y, z]`, for the page's lamps. **Shown by:** [scenes-room.js](../../examples/scenes-room.js).
+**Gives back:** What stands where, and where in the world a flame burns, `[x, y, z]`, for the page's lamps. **Shown by:** [bilkent/buildings/sn-sl.js](../../examples/bilkent/buildings/sn-sl.js), [scenes-room.js](../../examples/scenes-room.js).
 
 **Made of:**
 
@@ -532,8 +532,6 @@ furnishRoom(startRoom('lab', { x: 0, z: 0 }), 'computerRoom', room);
 const withoutScreen = WORKPLACES.classroom.filter(({ thing }) => thing !== 'rollScreen'); // or one of them changed
 furnishRoom(startRoom('class', { x: 20, z: 0 }), withoutScreen, room);
 ```
-
-**Shown by:** [bilkent/buildings/sn-sl.js](../../examples/bilkent/buildings/sn-sl.js).
 
 ## The page to use less memory once a shape is on the graphics card
 

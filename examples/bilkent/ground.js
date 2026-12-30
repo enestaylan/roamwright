@@ -34,7 +34,7 @@ import { slopeGround } from './lojmans/slope.js';
 import { FAR_ROADS, ROUND_ROADS, courts, lakes, roadSheet } from './outskirts.js';
 import { AT, FOOTPRINT, SHELF, landUnder, shelfAt } from './odeon/figures.js';
 import { onRoads } from './roads.js';
-import { ASPHALT, HEXAGONS, KERB, PAINT, RESEARCH_VERGES, classOf, kerbSides, roadAt } from './road-looks.js';
+import { ASPHALT, HEXAGONS, KERB, PAINT, RESEARCH_VERGES, classOf, isMown, kerbSides, openParts, roadAt } from './road-looks.js';
 import { HOUSE_STEPS, besideRoad, staffAreas, staffGrades } from './staff-quarter.js';
 import { PANELS, squareAreas, squareBasins } from './square.js';
 import { shelterPads } from './stops.js';
@@ -137,7 +137,8 @@ const grassOfCampus = () =>
       ...ROUND_ROADS.flatMap(road =>
         (VERGES[classOf(road)] ?? []).flatMap(({ side, back, deep, tall, isOutside }) => {
           const line = besideLine(road.line, side * (road.width / 2 + back + deep / 2));
-          return isOutside && fromSquare(line) < fromSquare(road.line) ? [] : [{ line, width: deep, soft: 0.8, tall }];
+          if (isOutside && fromSquare(line) < fromSquare(road.line)) return [];
+          return openParts(line, (x, z) => !isMown(x, z)).map(part => ({ line: part, width: deep, soft: 0.8, tall }));
         }),
       ),
       ...DRY_GROUND.flatMap(({ unmown }) => (unmown ? [{ ...unmown, line: readMapLine(unmown.line) }] : [])),

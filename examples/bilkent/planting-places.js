@@ -48,7 +48,7 @@ import { PRECINCT } from './levels.js';
 import { isOfQuarter } from './lojmans/wood.js';
 import { ROUND_ROADS } from './outskirts.js';
 import { views } from './place.js';
-import { classOf } from './road-looks.js';
+import { classOf, isMown } from './road-looks.js';
 import { LOT_TREES } from './roads.js';
 import { STOPS } from './stops.js';
 import { WALKS } from './walks.js';
@@ -273,6 +273,7 @@ function treePlaces(isOpen, seed, clear = [], first = [], more = []) {
       isOpen(x, z) &&
       !isDry(x, z) &&
       !isOfQuarter(x, z) &&
+      !isMown(x, z) &&
       !ofShrubs.some(({ points }) => insidePolygon(points, x, z)) &&
       ROUND.every(([dx, dz], i) => i % 2 || isOpen(x + dx * 0.8, z + dz * 0.8)) &&
       isOffWalls(x, z, CROWN),
@@ -336,6 +337,7 @@ function lowPlaces(isOpen, seed, clear = [], inPits = []) {
         isOpen(x, z) &&
         !isDry(x, z) &&
         !isOfQuarter(x, z) &&
+        !isMown(x, z) &&
         ROUND.every(([dx, dz], i) => i % 2 || isOpen(x + dx * away, z + dz * away)) &&
         inHouse(x, z) < 0
       );

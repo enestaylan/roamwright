@@ -12,6 +12,7 @@ import { readMapLine } from 'roamwright/geometry/maps/map-features.js';
 import { createOutlineField } from 'roamwright/math/plane/outline-field.js';
 import { hasPaintedRing, isReservation } from './center/avenue.js';
 import { HOUSES } from './data/houses.js';
+import { MOWN } from './data/planting.js';
 import { byLibrary, ROUND_ROADS, roadSheet } from './outskirts.js';
 
 /** Metres a kerb stands over the road; all roads and car parks lie so much lower than the land. */
@@ -217,8 +218,16 @@ export function paintedOnRoads(isAlone, crossings) {
   ]; // prettier-ignore
 }
 
-// What of a line lies clear, in one piece from one end to the other of each part.
-function openParts(line, isOpen) {
+const mown = createOutlineField(MOWN.map(readMapLine));
+/** @type {(x: number, z: number) => boolean} Whether a place lies on a verge that is kept mown (`MOWN`). */
+export const isMown = (x, z) => mown(x, z) >= 0;
+
+/**
+ * What of a line lies clear, in one piece from one end to the other of each part.
+ * @param {number[][]} line `[x, z]` points. @param {(x: number, z: number) => boolean} isOpen
+ * @returns {number[][][]}
+ */
+export function openParts(line, isOpen) {
   const parts = [[]];
   for (const { at, isOff } of stopsAtKerbs(line, (x, z) => !isOpen(x, z)))
     if (isOff) parts.at(-1).push(at);
