@@ -26,6 +26,7 @@ const STONE = 0xb9ae98,
   EARTH = 0x3d3026,
   GREEN = 0x3f5530,
   MOST_LEAVES = 900,
+  HEDGE_COVER = 4, // the leaves of a clipped hedge, laid flat in squares of their length, over its faces
   SHAPES = {
     // How far out a plant reaches at a share of its height and an angle, 0 to 1.
     ball: share => Math.sqrt(Math.max(0, 1 - (2 * share - 1) ** 2)),
@@ -149,14 +150,22 @@ export const clippedPlant = definePart(
         turnedAt(builder, [0, 0, 0], [[thick / 2, 0], [thick * 0.42, stem + crown * 0.3]], { sides: sidesFor(thick / 2, detail) }, C(bark)),
       ); // prettier-ignore
     within(into, 'leaf', own, builder => {
-      const shares = box
-        ? [0, 0.001, ...Array.from({ length: rows - 1 }, (_, i) => (i + 1) / rows), 0.999, 1]
-        : Array.from({ length: rows + 1 }, (_, i) => i / rows);
+      // The flat top of a box is closed in steps towards its middle, or its edge would be the rim of a fan.
+      const levels = box
+        ? [
+            [0],
+            [0.001],
+            ...Array.from({ length: rows - 1 }, (_, i) => [(i + 1) / rows]),
+            [0.98],
+            ...(low ? [0.84, 0.56, 0.28] : [0.6]).map(inwards => [0.999, inwards]),
+            [1],
+          ]
+        : Array.from({ length: rows + 1 }, (_, i) => [i / rows]);
       ringed(
         builder,
-        shares.map(share =>
+        levels.map(([share, inwards = 1]) =>
           Array.from({ length: sides }, (_, k) => {
-            const [x, z, out] = reach(share, (k / sides) * TAU),
+            const [x, z, out] = reach(share, (k / sides) * TAU).map((value, i) => (i < 2 ? value * inwards : value)),
               // A shoot grows by its own length, never by a fraction of the whole trough.
               grown = (chance() - 0.5) * (box ? growth : shaggy),
               rise = low && out ? (chance() - 0.5) * Math.min(growth, crown / rows) : 0;
@@ -166,16 +175,21 @@ export const clippedPlant = definePart(
               z * (1 + (box ? grown / deep : grown)),
               lerp(0.5, 1, share) *
                 lerp(0.55, 1, out > 0.02 ? Math.min(1, out / Math.max(0.05, 1 - share * 0.86)) : 1) *
-                (0.86 + 0.28 * chance()),
+                (0.86 + 0.28 * chance()) *
+                (box ? 0.6 : 1), // what is seen between the leaves of a hedge lies in their shade
             ];
           }),
         ),
         color,
       );
       if (detail > 1) return;
-      const size = long * (detail ? 2 : 1),
-        count = Math.min(MOST_LEAVES, Math.round((0.7 * Math.PI * ((wide + deep) / 2) * crown) / size ** 2));
+      const around = Math.PI * ((wide + deep) / 2) * crown,
+        area = box ? wide * deep + 2 * (wide + deep) * crown : around,
+        // A long hedge has no more leaves than a short one may have, but larger sprigs, so that they close over it all the same.
+        size = Math.max(long * (detail ? 2 : 1), box ? Math.sqrt((HEDGE_COVER * area) / MOST_LEAVES) : 0),
+        count = Math.min(MOST_LEAVES, Math.round(((box ? HEDGE_COVER : 0.7) * (box ? area : around)) / size ** 2));
       const onTop = box ? (wide * deep) / (wide * deep + 2 * (wide + deep) * crown) : 0;
+      const sheared = (value, across) => clamp(value, -across / 2 - long * 0.7, across / 2 + long * 0.7); // where the shears went
       for (let i = 0; i < count; i++) {
         const top = box && chance() < onTop,
           share = top ? 1 : clamp((i + chance()) / count, 0.01, 0.99),
@@ -188,19 +202,32 @@ export const clippedPlant = definePart(
           [ax, ay, az] = [(chance() - 0.5) * size * 0.7, (chance() - 0.5) * size * 0.7, (chance() - 0.5) * size * 0.7],
           shoot = grows * (box ? shaggy * 3 : shaggy * 8),
           // Sink the stalk inside the uneven clipped surface while keeping the leaf tip in the light.
-          dip = box ? growth * 0.5 : 0,
+          dip = box ? growth * 0.2 : 0,
           root = top
-            ? [x * (1 - dip / wide), high - dip - grows * 0.2, z * (1 - dip / deep)]
+            ? [x * (1 - dip / wide), high - dip - grows * 0.05, z * (1 - dip / deep)]
             : [x * (0.97 - dip / wide), stem + crown * share, z * (0.97 - dip / deep)],
-          tip = [x + sine * shoot + ax, root[1] + (top ? dip : 0) + grows * (0.3 + up * 0.5), z + cosine * shoot + az],
+          spin = chance() * TAU,
+          // A sprig of a hedge lies along the clipped face, `runs` and `climbs` in its plane, and lifts no more than a leaf's length from it.
+          [runs, climbs] = [Math.cos(spin) * grows * 0.6, Math.sin(spin) * grows * 0.6],
+          lifts = dip + long * (0.2 + 0.6 * chance()),
+          tip = !box
+            ? [x + sine * shoot + ax, root[1] + grows * (0.3 + up * 0.5), z + cosine * shoot + az]
+            : top
+              ? [sheared(root[0] + runs, wide), high + lifts - dip, sheared(root[2] + climbs, deep)]
+              : [
+                  sheared(root[0] + cosine * runs + sine * lifts, wide),
+                  clamp(root[1] + climbs, stem, high + long * 0.5),
+                  sheared(root[2] - sine * runs + cosine * lifts, deep),
+                ],
           middle = [0, 1, 2].map(k => (root[k] + tip[k]) / 2),
           tone = dim(color, lerp(0.7, 1.25, share) * (box ? 0.52 + 0.98 * chance() : 0.8 + 0.45 * chance())),
-          corners = [
-            root,
-            [middle[0] + cosine * size * 0.24, middle[1] + ay * 0.4, middle[2] - sine * size * 0.24],
-            tip,
-            [middle[0] - cosine * size * 0.24, middle[1] - ay * 0.4, middle[2] + sine * size * 0.24],
-          ];
+          [broad, tilt] = [0.24 * size, box ? 0 : ay * 0.4],
+          across = !box
+            ? [cosine * broad, tilt, -sine * broad]
+            : top
+              ? [-Math.sin(spin) * broad, 0, Math.cos(spin) * broad]
+              : [-Math.sin(spin) * cosine * broad, Math.cos(spin) * broad, Math.sin(spin) * sine * broad],
+          corners = [root, middle.map((value, k) => value + across[k]), tip, middle.map((value, k) => value - across[k])];
         for (const k of [0, 1, 2, 0, 2, 3, 0, 2, 1, 0, 3, 2])
           builder.raw(...corners[k], sine * 0.85, 0.3 + up * 0.5, cosine * 0.85, ...tone);
       }
