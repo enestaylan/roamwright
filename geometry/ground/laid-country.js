@@ -158,7 +158,7 @@ function roundOf(
  * @param {(x: number, z: number) => number} [o.heightAt] The bare land, metres; a plain unless given.
  * @param {object[]} [o.grades=[]] @param {object[]} [o.areas=[]] @param {object} [o.base] @param {object[]} [o.flights=[]] @param {object[]} [o.holes=[]] @param {object[]} [o.kerbs=[]] @param {number} [o.cell=2]
  *   As `workedHeights` and `layGround` take them; `flights` out in the country are laid there, as finely as its roads.
- * @param {object} [o.cover] How the grass is worn, as `layGround` takes it.
+ * @param {object} [o.cover] How the grass is worn, as `layGround` takes it. @param {number} [o.tile=48] The side of the land's own tiles, metres, as `layGround` takes it.
  * @param {object[]} [o.basins=[]] Pools, as `basinArea` takes them; they lie over all areas. One that lies wholly in the country is cut into its squares.
  * @param {{ size?: number, rect?: object, cell?: number, base?: object, areas?: object[], ways?: object[], fine?: number, hem?: number, isDrawn?: boolean, later?: number }} [o.round] The country round it, `size` metres across or in a `rect` as the land itself, `ways` the
  *   areas of its roads (`line`, `width`) and of its yards and courts (`points`), which are laid in squares of `fine` metres, as finely as the land itself unless given; not drawn (`isDrawn: false`)
@@ -184,6 +184,7 @@ export function layCountry({
   basins = [],
   round = null,
   cover = null,
+  tile,
 }) {
   const side = Math.ceil(size / 2 / cell) * cell,
     pools = basins.map(basinArea),
@@ -222,7 +223,7 @@ export function layCountry({
         rect,
       ),
     ground = layGround({
-      ...{ base, flights: near, holes, kerbs, cell, rect, cover },
+      ...{ base, flights: near, holes, kerbs, cell, rect, cover, tile },
       heightAt: round ? joinedHeight(worked, rect, { fine: cell, ...round }, coarse.has) : worked,
       areas: [...areas, ...pools.filter(pool => !isFar(pool)).map(({ area }) => area)],
       skirt: round ? (round.hem ?? 2) : 0,
@@ -271,10 +272,11 @@ export function layCountry({
 
 const TILES = 'land tiles',
   ONE = 'land tile',
-  LAID = 'land laid',
-  LAYING = 6, // how many looks of people or tiles the laying of a whole land costs a worker
-  HELD = 4000, // milliseconds after the last job that asked for it, for which a worker holds the land it laid
-  SHARES = 4; // jobs to a worker, so that one with easy tiles gets more of them
+  LAID = 'land laid', // what each of these needs of a worker, and any job of a world's own that asks the same land
+  LAYING = 3, // how many shares of tiles the laying of a whole land costs a worker
+  LAYERS = 4, // workers that lay it at most: each more has it ready hardly sooner and lays all of it for a few tiles
+  HELD = 10000, // milliseconds after the last job that asked for it, for which a worker holds the land it laid
+  SHARES = 6; // jobs to a worker, so that one with easy tiles gets more of them
 
 // The tiles of one share, with their numbers: of those laid finely at once, or the plain ones that lie in the place of the others until somebody comes near.
 function* tilesOf(country, { share, of, isPlain }) {
@@ -328,23 +330,36 @@ export function landJobs(options, others = () => ({})) {
 }
 
 /**
+ * Has the jobs of a land go to workers that have laid it already.
+ *
+ * @param {object} pool A `createPool` whose workers do {@link landJobs}.
+ * @returns {?string} What a job that asks the same land names as its `needs`.
+ */
+export function readyForLand(pool) {
+  if (!pool.prepareOnce) return null; // (one of a world's own that only runs jobs)
+  pool.prepareOnce(LAID, () => null, LAYING);
+  return LAID;
+}
+
+/**
  * Has workers begin to build all tiles of a land; `takeLandTiles` waits for them. A worker is given the next share when it has built one, so that none waits behind another's work.
  *
  * @param {object} pool A `createPool` whose workers do {@link landJobs}.
- * @param {number} [workers] For how many workers the work is shared out; all but one of the pool's unless given.
+ * @param {number} [workers] For how many workers the work is shared out; all but one of the pool's, and no more than a few, unless given.
  * @param {boolean} [isPlain=false] Whether the plain tiles are meant that lie in the place of those `round.later` puts off, and not the fine ones that are laid at once: they are few and quickly built,
  *   and go to one worker, which alone lays the ground they are cut from.
  * @returns {{ of: number, isPlain: boolean, first: object[], ask: () => object | null, takeLast: () => number | null }} The first orders, a way to order
  *   another, and a way for the page to take an unclaimed share from the other end.
  */
-export function beginLandTiles(pool, workers = Math.max(1, (pool.mostWorkers?.() ?? 7) - 1), isPlain = false) {
+export function beginLandTiles(pool, workers = Math.min(LAYERS, Math.max(1, (pool.mostWorkers?.() ?? 7) - 1)), isPlain = false) {
   const of = (isPlain ? 1 : workers) * SHARES;
+  const needs = readyForLand(pool);
   let next = 0,
     end = of;
   function ask() {
     if (next >= end) return null;
     const share = next++;
-    return { share, tiles: pool.run(TILES, { share, of, isPlain }).catch(() => null) };
+    return { share, tiles: pool.run(TILES, { share, of, isPlain }, [], needs).catch(() => null) };
   }
   return { of, isPlain, first: Array.from({ length: isPlain ? 1 : workers }, ask), ask, takeLast: () => (next < end ? --end : null) };
 }
@@ -391,6 +406,5 @@ export async function takeLandTiles(work, take, country, breathe = async () => {
  * @returns {Promise<object | null>} As `cityMesh` takes it; null of one with nothing in it. It fails where no worker could.
  */
 export function askLandTile(pool, tile) {
-  pool.prepareOnce?.(LAID, () => null, LAYING);
-  return pool.run(ONE, { tile }, [], pool.prepareOnce ? LAID : null);
+  return pool.run(ONE, { tile }, [], readyForLand(pool));
 }

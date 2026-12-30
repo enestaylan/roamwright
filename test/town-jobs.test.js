@@ -17,6 +17,8 @@ import { paintStreetPeople } from '../rendering/towns/street-people.js';
 import { createBodyOrders } from '../runtime/workers/figure-orders.js';
 import { creaseTile } from '../rendering/materials/sewn-clothes.js';
 import { createVehicleFleet } from '../rendering/vehicles/vehicle-fleet.js';
+import { readyForPeople, runWithKit } from '../geometry/people/crowd-today-jobs.js';
+import { keptBy } from '../runtime/workers/kept-once.js';
 
 const jobs = { ...vehicleJobs(), ...todayJobs() };
 
@@ -81,5 +83,35 @@ test('the bodies of those who will be about are sent for before there is a crowd
   assert.deepEqual(
     orders.map(({ bodies }) => bodies),
     ['a body', 'a body'],
+  );
+});
+
+test('what everybody is made from is made once, by the workers together, and each is given it before its first body', async () => {
+  const asked = [],
+    told = [],
+    pool = {
+      pooled: () => true,
+      mostWorkers: () => 6,
+      prepareOnce() {},
+      prepare: (name, input, cost, passes) => told.push({ name, input, passes }),
+      keepWarm() {},
+      run: async (job, input, transfer, needs) => (
+        asked.push({ job, needs, told: told.length }),
+        job === TODAY_JOBS.kit ? jobs[job](input) : null
+      ),
+    };
+  readyForPeople(pool);
+  assert.equal(readyForPeople(pool), TODAY_JOBS.bodies);
+  await runWithKit(pool, TODAY_JOBS.look, {});
+  const shares = asked.filter(({ job }) => job === TODAY_JOBS.kit).length;
+  assert.ok(shares > 1);
+  assert.deepEqual(asked.slice(shares), [{ job: TODAY_JOBS.look, needs: TODAY_JOBS.bodies, told: 1 }]);
+  assert.equal(told[0].passes, true, 'the page does not hold it for good');
+  const [, look] = todaysCrowd({ looks: wardrobeOf({ city: 'turkish' }), city: 'turkish' }).looks[0],
+    used = Object.keys(keptBy(() => jobs[TODAY_JOBS.look]({ look, seed: 1 })));
+  assert.deepEqual(
+    used.filter(name => !(name in told[0].input) && !name.startsWith('ear')),
+    [],
+    'a body asks for nothing that the kit has not',
   );
 });

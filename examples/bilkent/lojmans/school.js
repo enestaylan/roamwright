@@ -13,6 +13,7 @@ import { houseBody } from 'roamwright/geometry/premises/house-body.js';
 import { layPorch } from 'roamwright/geometry/premises/level-decks.js';
 import { layFascia } from 'roamwright/geometry/premises/porch-fittings.js';
 import { buildMeshFence } from 'roamwright/geometry/towns/mesh-fence.js';
+import { practiceSounds } from 'roamwright/runtime/sound/practice-sounds.js';
 
 const FLOOR = -44.9, // of the school, metres; the ground stands up to it everywhere but at the entrance
   HALL_FLOOR = -46,
@@ -174,6 +175,16 @@ export function buildSchool(faces, groundAt) {
   }
   return { panels, solids: [...porch.solids, ...solids] };
 }
+
+/** What is heard from its rooms by day, as rows for `createSoundPlaces`: the piano upstairs to the west, a violin over the south door, a clarinet towards the hall. */
+export const schoolSounds = practiceSounds({
+  rooms: [
+    { at: [184.4, FLOOR + 4.6, -728], plays: 'piano' },
+    { at: [196, FLOOR + 4.6, -717], plays: 'violin' },
+    { at: [184.4, FLOOR + 1.6, -738], plays: 'clarinet' },
+  ],
+  ...{ hours: [9, 18.5], heard: 62 },
+});
 
 /** Where the pupils of the school come out: its entrance, seen from the foot of the steps. */
 export const SCHOOL_DOOR = { x: 174.6, z: -742.3, yaw: -Math.PI / 2 };

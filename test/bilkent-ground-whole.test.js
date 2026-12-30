@@ -44,14 +44,20 @@ function kinks(line, closed) {
   });
 }
 
-test('the first 48 ground tiles stay within the opening geometry budget', t => {
+test('the ground nearest to the square stays within the opening geometry budget', t => {
   // Some 150,000 as it is laid now: half are the land and its roads, the rest the marks, the pavements, the paved islands and every kerb. Count faces rather than time a busy machine.
-  const tiles = 48,
+  // As much land as 48 squares of 48 metres hold, however large those are that it is laid in.
+  const area = 48 ** 3,
     budget = 172000;
-  assert.ok(land.first >= tiles);
-  let faces = 0;
-  for (let i = 0; i < tiles; i++) faces += land.buildTile(i).faces;
-  t.diagnostic(`${faces} faces in the first ${tiles} tiles`);
+  let [faces, laid, i] = [0, 0, 0];
+  while (laid < area) {
+    const { x0, z0, x1, z1 } = land.tiles[i],
+      size = (x1 - x0) * (z1 - z0);
+    faces += land.buildTile(i++).faces * Math.min(1, (area - laid) / size);
+    laid += size;
+  }
+  assert.ok(i <= land.first);
+  t.diagnostic(`${faces} faces in the first ${area} square metres`);
   assert.ok(faces <= budget, `${faces} faces, budget ${budget}`);
 });
 
