@@ -21,6 +21,7 @@ import { HABITS } from '../examples/bilkent/life/roads.js';
 import { buildThings, ROUNDED } from '../examples/bilkent/things.js';
 import { standingOn } from '../examples/bilkent/standing.js';
 import { RING, STOPS, buildStops } from '../examples/bilkent/stops.js';
+import { markSeed, roadBrightness } from '../geometry/ground/road-marks.js';
 import { layCountry } from '../geometry/ground/laid-country.js';
 import { distanceToRectangle } from '../math/plane/rectangles.js';
 import { FORMS, plantedPlaces } from '../examples/bilkent/planting-places.js';
@@ -463,7 +464,7 @@ test('eight crossing halves have bare gaps and a stop bar before the stripes, wi
         where = [leg, x, z].join();
       for (const d of [-2.4, 0, 2.4]) {
         assert.equal(at(d, stop).surface, 'marking', where);
-        assert.ok(at(d, stop).seed > 90 && at(d, stop).seed < 100, where);
+        assert.equal(at(d, stop).seed, markSeed(roadBrightness(at(d, -1.78).colour)), where);
         assert.equal(at(d, -1.78).surface, 'asphalt', where);
         if (gate) assert.ok(at(d, hump).crown, where);
       }
@@ -485,6 +486,31 @@ test('eight crossing halves have bare gaps and a stop bar before the stripes, wi
         assert.equal(land.surfaceAt(...arm), 'asphalt');
       }
     }
+  }
+});
+
+test('the yellow bay dashes on the west side stop at the crossings and give way to plain lanes along the ivy', () => {
+  const on = placesAlong(legs.south, 0.25).filter(p => p.z > -1260 && p.z < -470);
+  for (const [from, to, bay] of [
+    [-1240, -1200, true],
+    [-1120, -730, false],
+    [-689, -680, true],
+    [-660, -620, true],
+    [-560, -480, false],
+  ]) {
+    const marks = on
+      .filter(p => p.z > from && p.z < to)
+      .map(({ x, z, yaw }) => land.areaAt(x + 1.57 * Math.cos(yaw), z - 1.57 * Math.sin(yaw)));
+    const yellow = marks.filter(p => p.surface === 'marking' && p.colour === 0xe0b857);
+    if (bay) assert.ok(yellow.length > marks.length * 0.23 && yellow.length < marks.length * 0.58, from.toString());
+    else assert.equal(yellow.length, 0);
+  }
+  for (const {
+    x,
+    z,
+    aside: [dx, dz],
+  } of avenueCrossings({ leg: 'south', line: legs.south })) {
+    for (const t of [-1.8, 1.8]) assert.equal(land.surfaceAt(x + 1.57 * dx + t * dz, z + 1.57 * dz - t * dx), 'asphalt');
   }
 });
 

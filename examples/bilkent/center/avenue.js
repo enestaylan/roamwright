@@ -26,13 +26,17 @@ import { LIBRARY_BED } from './library-bed.js';
 import { signalCrossings } from './junctions.js';
 import { EAST_MEDIAN, medianBed } from './median.js';
 
+const onEast = leg => leg === 'south' || leg === 'north';
+
 const HILL = { surface: 'flags', colour: 0xf7f6ef, wear: 0.54, seed: 6 },
   LIP = { side: 'right', width: 0.12, rise: 0.09, colour: 0xbebcb5, nose: 0.018, wear: 0.48 },
   WALL = { ...LIP, width: 0.24, rise: 0.22, colour: 0xf4f3ed, nose: 0.035 },
   STONE = { kerbColour: 0xc6c3bb, kerbNose: 0.025, edge: LIP },
   ASPHALT = { colour: 0xc3c1bc, wear: 0.47 },
+  EAST_ROAD = { colour: 0x626e7a, wear: 0.49 },
   LIBRARY_PATH = { ...WALK, colour: 0x69635c },
   SLABS = { surface: 'flags', colour: 0xb5b3b2, wear: 0.45, seed: 1 },
+  EAST_FLAGS = { ...SLABS, colour: 0x787e85 },
   GUIDE = { surface: 'tactile', colour: 0xd2c8bb, wear: 0.56, seed: 6 },
   PAINT = { colour: 0xe0b857, width: 0.15, wear: 0.13 },
   WHITE = { colour: 0xf5f4f1, width: 0.12, wear: 0.16 },
@@ -129,7 +133,7 @@ function gateApproach({ line, width }, rise) {
 export function avenueCrossings({ leg, line, hill }) {
   if (hill) return (leg === 'out' ? BARS_UPHILL : BARS_DOWNHILL).map(([x, z]) => ({ ...nearestOnLine(line, x, z), stop: 0, hump: 0 }));
   const gate = AT_GATE[leg],
-    stations = gate ?? (leg === 'north' || leg === 'south' ? ON_EAST : []);
+    stations = gate ?? (onEast(leg) ? ON_EAST : []);
   return stations.map(([x, z]) => ({
     ...nearestOnLine(line, x, z),
     stop: gate ? -2.15 : -2.5,
@@ -162,7 +166,7 @@ function crossingPaint(road, rise, crossings, under) {
  * At the bends where a new street name starts, the outside kerb sweeps round the two square ends.
  * @param {object[]} roads The roads on the map, as laid.
  * @param {object} asphalt The same pavement and kerb as those of the road.
- * @returns {object[]} The two colours of asphalt inside the common kerb, including the paved turns.
+ * @returns {object[]} The asphalt finishes inside the common kerb, including the paved turns.
  */
 function avenueSurface(roads, asphalt) {
   const corners = roads.flatMap(({ leg, line, width, hill }) => {
@@ -174,7 +178,12 @@ function avenueSurface(roads, asphalt) {
     ...corners,
     ...APRONS.map(points => ({ ...asphalt, ...ASPHALT, points })),
     // The sheet trims the extra bitumen to the rounded kerbs, including where they leave the straight at an island nose.
-    ...roads.map(({ line, width, hill }) => ({ ...asphalt, ...(hill && ASPHALT), line, width: hill ? width + 0.8 : width })),
+    ...roads.map(({ line, width, hill, leg }) => ({
+      ...asphalt,
+      ...(hill ? ASPHALT : onEast(leg) && EAST_ROAD),
+      line,
+      width: hill ? width + 0.8 : width,
+    })),
   ];
 }
 
@@ -217,7 +226,7 @@ function avenueWalks(roads, rise) {
   const inMiddle = (x, z) => MIDDLES.some(({ line: [[u, v]], width }) => Math.hypot(x - u, z - v) < width / 2 + 2);
   const halves = ['south', 'north'].map(leg => avenueCrossings(roads.find(road => road.leg === leg))),
     refuges = halves[0].map(({ x, z }, i) => ({
-      ...SLABS,
+      ...EAST_FLAGS,
       group: 'paving',
       width: 3.4,
       line: [
@@ -230,13 +239,13 @@ function avenueWalks(roads, rise) {
     if ((!leg && !arm && !name) || leg === 'circle') return [];
     if (road.hill) return hillWalk(line, width / 2, leg === 'back', inMiddle);
     // East of the lights one row of flags lies between the kerb and the ribs, two beyond them.
-    const east = leg === 'south' || leg === 'north',
+    const east = onEast(leg),
       kerb = width / 2,
       rows = east
         ? [
             // The flag bond starts at the strip centre. The road cuts off the inward half of the first pair.
-            { line, at: [kerb, kerb + 1.2], width: 0.9, ...SLABS },
-            { line, at: [kerb + 0.6], width: 0.3, ...GUIDE },
+            { line, at: [kerb, kerb + 1.2], width: 0.9, ...EAST_FLAGS },
+            { line, at: [kerb + 0.6], width: 0.3, ...GUIDE, colour: 0xc9ab64 },
             { line, at: [kerb + 1.7], width: 0.1, surface: 'granite', colour: 0xa8a5a3, wear: 0.5 },
           ]
         : [{ line, at: isOneWay ? [kerb + 1] : [kerb + 1, -kerb - 1], width: 2.08, ...WALK }],
@@ -337,6 +346,7 @@ function avenueWalks(roads, rise) {
 function avenuePaint(roads, asphalt, sweeps, isOnRoad) {
   const { rise } = asphalt,
     under = roadBrightness(asphalt.colour),
+    eastUnder = roadBrightness(EAST_ROAD.colour),
     hillUnder = roadBrightness(ASPHALT.colour);
   // No line runs over the mouth of another road, nor over the open middle of a junction.
   const lines = roads.flatMap(road => {
@@ -349,7 +359,10 @@ function avenuePaint(roads, asphalt, sweeps, isOnRoad) {
       outside = road.hill && leg === 'out' ? roadGaps(line, width / 2 + 0.15, (x, z) => !besideBays(z) && isOnRoad(x, z)) : sides[0].breaks,
       // At the booth the two lanes separate around the barrier cabinets.
       gaps = crossings.map(({ along, hump, stop }) => (hump ? [along - 7, along + 7] : [along + Math.min(stop, -1.75) - 0.25, along + 2])),
-      stretch = { line, rise, under: road.hill ? hillUnder : under },
+      stretch = { line, rise, under: road.hill ? hillUnder : onEast(leg) ? eastUnder : under },
+      // The extra broken yellow line runs beside the office gate and the two drives by the hall.
+      // The ends of the bays between the views from the road are estimates.
+      byGate = leg === 'south' ? roadGaps(line, 0, (_, z) => z < -1254 || (z > -1175 && z < -696) || z > -579) : null,
       stripes = roadMarks([
         ...(lanes > 1
           ? [
@@ -357,11 +370,12 @@ function avenuePaint(roads, asphalt, sweeps, isOnRoad) {
                 ...stretch,
                 at: Array.from({ length: lanes - 1 }, (_, i) => width * ((i + 1) / lanes - 0.5)),
                 gaps: [...outside, ...sides[1].breaks, ...gaps],
-                dash: [3, 5],
+                dash: onEast(leg) ? [3, 9] : [3, 5],
                 ...WHITE,
               },
             ]
           : []),
+        ...(byGate ? [{ ...stretch, at: [inset - 1.24], gaps: [...byGate, ...outside, ...gaps], dash: [1.45, 2.2], ...PAINT }] : []),
         ...sides.map(({ side, breaks }) => ({ ...stretch, gaps: breaks, at: [side * inset], ...(road.hill && side > 0 ? WHITE : PAINT) })),
       ]);
     return [...stripes, ...crossingPaint(road, rise, crossings, stretch.under)].map(row => ({ ...row, group: 'road' }));
