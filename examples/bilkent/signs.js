@@ -16,6 +16,8 @@ const LIGHT = 0x3b6fc4, // the newer boards by the lodgings
 /** Each stands `at` a place, metres, or as near by as there is room, and looks to where it was photographed from. */
 const KNOWN = [
   { at: [-192.5,149.4], from: [-198,138], kind: 'roadSign', face: 'children', up: 2.1 },
+  // Behind the rail, facing the roundabout (south-middle/118).
+  { at: [-124.45,312.8], from: [-173,353], kind: 'roadSign', face: 'parking', up: 2.05 },
   { at: [-189.8,169.2], from: [-193,190], kind: 'roadSign', face: 'parking', up: 2.05 },
   { at: [-181.5,218], from: [-186,210], isPaved: true, kind: 'roadSign', face: 'parking', up: 2.05 },
   // on the island of the drive that runs under the rectorate's bridge
