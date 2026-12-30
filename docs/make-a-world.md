@@ -350,6 +350,8 @@ await createWorld({
 
 **A house that is heard** from within is `createHouseSounds` (`runtime/sound/house-sounds.js`): its outline and floor, talk by its hours, and rows as `createSoundPlaces` takes them, those `isOutside` heard only at its tables outside. A coffee machine's milk is the voice `steam`. `examples/bilkent/coffee-house/sounds.js` has one. `practiceSounds` (`runtime/sound/practice-sounds.js`) gives such rows for a school of music or a flat: a piano, a violin or a clarinet behind a window, at scales and phrases that are begun again.
 
+**People behind walls.** For a house whose rooms can only be seen through its doors, set `plan.peopleAtDoors = 5` on the building plan before giving it to `standWorldPremises` and `createHousePeople` or `houseMovers`. The rows and staff at fitted counters are drawn inside and up to five metres before each entrance at doorway height. Keep the same `at` pair when dressing the plan for display. The worker still prepares the rooms on approach. Leave the option off for a glass front. Separately placed posts and games keep their own ranges.
+
 **Hearing the people who are there.** With `createPlaceLife`, give `createWorld` the following sound option. The conversation follows the groups outside and the occupied floor inside. A house's multiplier uses its name in `houses`. The jets use the land's `strikes`. The rumble follows the nearest loud bus, with a hiss when its doors open, and a ball is heard when it bounces. Call `life.show` after `standWorldPremises` so it knows which plan surrounds the listener (`premises.home()`, including a fixed view). A place without a page can use `createLifeSounds` directly.
 
 ```js

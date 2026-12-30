@@ -159,10 +159,13 @@ export function standWorldPremises(world, { plans, kit: more = {}, list, reach, 
     kit.glass.uAwake.value = awake(kit.glass.uHour.value);
   }
   // A fixed view can be in a room even when nobody is walking.
+  const feet = [0, 0, 0];
   function home() {
     if (visitor?.going?.()) return out.home();
     const { x, y, z } = camera.position;
-    const feet = [x, y - eye, z];
+    feet[0] = x;
+    feet[1] = y - eye;
+    feet[2] = z;
     for (let i = 0; i < buildings.length; i++) if (storeyAt(buildings[i].building, feet) !== null) return plans[i];
     return null;
   }
