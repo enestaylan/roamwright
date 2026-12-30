@@ -219,9 +219,9 @@ const cafeTable = (at, turn, chairs, drinks) =>
     wide: 0.88,
     deep: 0.88,
     apart: 0.36,
-    table: { thing: 'footTable', high: 0.74, round: false, of: 'polished', top: 0xdddcd8, metal: 0x262526 },
+    table: { thing: 'footTable', high: 0.74, round: false, of: 'polished', top: 0xefe1cd, metal: 0x262526 },
     chair: { thing: 'wovenChair', wide: 0.6, deep: 0.58, cane: 0x22201f, metal: 0x211e1c },
-    bears: [{ thing: 'napkinBox', y: 0.74, color: 0xe1e0d6 }, ...drinks],
+    bears: [{ thing: 'napkinBox', y: 0.74, color: 0xddd6c4 }, ...drinks],
   });
 
 /** What stands before its doors. */
@@ -230,7 +230,7 @@ export const around = {
   aprons: [
     { outline: [[0, -3], [0, 9], [4.6, 9], [4.6, -3]], y: 0, surface: 'flags', colour: 0x9a9892, wear: 0.5 }, // prettier-ignore
     // the café's terrace
-    { outline: [[0, 16.4], [0, 27.3], [4.4, 27.3], [4.4, 16.4]], y: 0, surface: 'flags', colour: 0x9a9892, wear: 0.5 }, // prettier-ignore
+    { outline: [[0, 16.4], [0, 27.3], [4.4, 27.3], [4.4, 16.4]], y: 0, surface: 'flags', colour: 0xcac0a9, wear: 0.5 }, // prettier-ignore
   ],
   ways: [
     { line: [[2.5, -16], [2.5, -3]], width: 4.9, surface: 'flags', colour: 0x94928c, wear: 0.55 }, // prettier-ignore
@@ -249,7 +249,8 @@ export const around = {
       each: 0.44,
       rows: ['P'],
       barred: true,
-      color: 0xe9dfcd,
+      sleeve: [0x9e4230, 0xeee4d0, 0x9e4230, 0xeee4d0, 0x9e4230],
+      color: 0xd5ba91,
       metal: 0x433932,
       ink: 0x312f2b,
       places: [[3.88, 23.5, EAST + 0.35]],
@@ -280,13 +281,15 @@ export const around = {
       reach: 2.06,
       height: 2.36,
       rise: 0.46,
-      hem: 0.2,
-      colours: [0xfff7e3],
-      hemColour: 0xeeeaf0,
+      hem: 0.16,
+      sag: 0.09,
+      translucent: true,
+      colours: [0xfff5e0],
+      hemColour: 0xd6d6e2,
       pole: 'metal',
-      poleColour: 0xd1bc9f,
+      poleColour: 0xffe8c9,
       ballast: 0.82,
-      ballastColour: 0xa09a94,
+      ballastColour: 0xa29f9e,
     },
   ],
   services: { pipes: 12, units: 3, hoods: 2, seed: 4 },

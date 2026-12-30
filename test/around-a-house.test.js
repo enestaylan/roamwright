@@ -408,3 +408,23 @@ test('a weighted parasol has four separate stones, with a turned obstacle only u
   assert.equal(corners.size, 4);
   assert.ok(Math.abs(top - foot.y1) < 1e-5);
 });
+
+test('thin canvas takes daylight on both sides and the hem drops between its ribs', () => {
+  const faces = new CityFaces();
+  layAround({ outline: [] }, { parasols: [{ places: [[0, 0]], height: 2.4, sides: 4, translucent: true, sag: 0.08, hem: 0.2 }] }).build(
+    faces,
+  );
+  const { position, normal, kind } = faces.parts();
+  let min = Infinity,
+    lining = 0;
+  for (let i = 0; i < kind.length; i += 4) {
+    if (kind[i] % SURFACES !== SURFACE.cloth) continue;
+    const y = position[(i / 4) * 3 + 1];
+    min = Math.min(y, min);
+    if (y > 2.41) {
+      assert.ok(normal[i + 1] > 0);
+      lining++;
+    }
+  }
+  assert.ok(lining && Math.abs(min - 2.12) < 1e-5);
+});

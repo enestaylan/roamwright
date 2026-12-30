@@ -74,6 +74,8 @@ export function buildParasolFoot(faces, { ballast = 0, ballastColour = CONCRETE,
  * @param {number} [o.height=2.35] The height of its rim, metres.
  * @param {number} [o.rise=0.55] How much higher its top is than its rim.
  * @param {number} [o.hem=0.16] How far the cloth hangs down from the rim; 0 for none.
+ * @param {number} [o.sag=0] Extra drop of an unlettered hem midway between ribs, metres.
+ * @param {boolean} [o.translucent=false] Light the underside of thin canvas from above.
  * @param {number[]} [o.hemColour] The colour of that hem, linear; unless told, the next breadth's.
  * @param {{ text: string, high?: number, colour?: number[] }} [o.words] What is lettered on the hem of every side, as a café has it: `text` as `layWriting` takes it, `high` the
  *   height of a letter (half the hem's unless told), `colour` linear, white unless told. Only one that stands upright and open has it.
@@ -102,6 +104,8 @@ export function buildParasol(
     rise = 0.55,
     hem = 0.16,
     hemColour,
+    sag = 0,
+    translucent = false,
     words,
     vented = false,
     colours = [[0.74, 0.7, 0.58]],
@@ -123,7 +127,7 @@ export function buildParasol(
     tipped = ([u, v, out]) => (v <= bend ? [u, v, out] : [u, bend + (v - bend) * cos - out * sin, out * cos + (v - bend) * sin]);
   faces.place({ x, y, z, ax, az, nx: -az, nz: ax }, { gap: 16, rise: 12 });
   const bar = (from, to, half) => faces.bar(tipped(from), tipped(to), half),
-    face = (corners, along) => faces.face(corners.map(tipped), along);
+    face = (corners, along, looks) => faces.face(corners.map(tipped), along, looks);
 
   faces.use(POLES[pole][0], poleColour, wear);
   if (!legs) {
@@ -177,11 +181,15 @@ export function buildParasol(
         ];
       face(corners, along);
       if (isPlain) continue;
-      // from below, the day comes through it
-      faces.shade = 0.7;
+      // A thin cloth transmits the daylight on its upper surface to the eye below it.
+      faces.shade = translucent ? 1 : 0.7;
+      const angle = (i / sides) * Math.PI * 2,
+        slope = (top - low) / (rim * Math.cos(Math.PI / sides)),
+        radial = slope * Math.cos(angle);
       face(
         [1, 0, 3, 2].map(n => [corners[n][0], corners[n][1] - 0.008, corners[n][2]]),
         [1, 0, 3, 2].map(n => along[n]),
+        translucent ? Array(4).fill([slope * Math.sin(angle), cos - radial * sin, sin + radial * cos]) : null,
       );
       faces.shade = 1;
     }
@@ -216,13 +224,25 @@ export function buildParasol(
     if (from) breadth(i, 0, from * 1.5, 0.06, colours[(i + 1) % colours.length]);
     if (hem && share > 0.5) {
       const [a, b] = [corner(i - 1, rim, low), corner(i, rim, low)],
-        lower = p => [p[0], p[1] - hem, p[2]],
-        front = [lower(a), lower(b), a, b];
+        drop = words || isPlain ? 0 : sag,
+        cuts = drop ? 12 : 1,
+        edge = t => [a[0] + (b[0] - a[0]) * t, low, a[2] + (b[2] - a[2]) * t],
+        lower = t => {
+          const [u, v, w] = edge(t),
+            fold = drop * Math.sin(Math.PI * t),
+            out = 1 + (fold * Math.cos(6 * Math.PI * t) * 0.45) / rim;
+          return [u * out, v - hem - fold, w * out];
+        };
       faces.use(SURFACE.cloth, hemColour ?? colours[(i + 1) % colours.length], wear, i);
-      face(front);
-      faces.shade = 0.7;
-      face([1, 0, 3, 2].map(n => front[n].map((value, axis) => (axis === 1 ? value : value * 0.997))));
-      faces.shade = 1;
+      for (let j = 0; j < cuts; j++) {
+        const l = j / cuts,
+          r = (j + 1) / cuts,
+          front = [lower(l), lower(r), edge(l), edge(r)];
+        face(front);
+        faces.shade = 0.7;
+        face([1, 0, 3, 2].map(n => front[n].map((value, axis) => (axis === 1 ? value : value * 0.997))));
+        faces.shade = 1;
+      }
     }
   }
   if (isPlain) return;

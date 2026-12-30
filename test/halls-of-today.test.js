@@ -428,6 +428,9 @@ test('a movable notice stands on its foot, and a wall plate has none', () => {
   assert.ok(near(low[1], 0) && near(high[1], sign.high));
   assert.ok(near(low[2], -0.16) && near(high[2], 0.16));
   assert.equal(THINGS.wayBoard.takesRoom(sign).deep, sign.deep);
+  const striped = boundsOf(wayBoard, { ...sign, sleeve: [0xff4400, 0xffffff, 0xff4400] });
+  assert.ok(near(striped.low[2], low[2]) && near(striped.high[2], high[2]));
+  assert.ok(striped.position.length > boundsOf(wayBoard, sign).position.length);
   assert.ok(boundsOf(wayBoard, { ...sign, posts: 0 }).low[2] > -0.001);
   const count = barred => {
     const into = new GB();

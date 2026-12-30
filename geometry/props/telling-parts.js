@@ -19,10 +19,12 @@
  */
 import { definePart } from '../builder/assemble.js';
 import { C } from '../builder/primitives.js';
+import { sidesFor } from '../meshes/round-sides.js';
 import { standAt, within } from './craft.js';
 import { arcOf, paintedLine } from './painted-line.js';
 import { metalBench } from './sheet-metal.js';
 import { letterRow } from './stroke-letters.js';
+import { turned } from './turned.js';
 
 const TAU = Math.PI * 2;
 
@@ -38,6 +40,7 @@ export const wayBoard = definePart(
     posts: [2, 0, 6],
     post: [0.07, 0.02, 0.5, 'm'],
     deep: [0, 0, 3, 'm'], // depth of a shared steel foot for a portable board, zero for fixed posts
+    sleeve: [null], // a cone on the foot, in bands of these colours from the ground up
     barred: [false], // circle and slash through the top row
     founded: [0, 0, 5, 'm'], // how far they go into the ground
     of: ['iron'],
@@ -46,12 +49,24 @@ export const wayBoard = definePart(
     metal: [0x9ba0a2],
   },
   (into, own) => {
-    const { rows, wide, each, gap, high, posts, post, deep, barred, founded, of, color, ink, metal, detail } = own,
+    const { rows, wide, each, gap, high, posts, post, deep, sleeve, barred, founded, of, color, ink, metal, detail } = own,
       face = posts ? post / 2 + 0.025 : 0.025;
     within(into, 'iron', own, builder => {
       const { tube, casing } = metalBench(builder, own, metal),
         sole = posts && deep ? Math.min(0.055, high * 0.08) : 0;
       if (sole) casing([-wide / 2, 0, -deep / 2], [wide / 2, sole, deep / 2]);
+      if (sole && posts === 1 && sleeve?.length) {
+        const height = high - rows.length * (each + gap) - sole,
+          base = Math.min(wide, deep) * 0.39,
+          neck = post * 0.64,
+          edge = t => [base + (neck - base) * t, sole + height * t];
+        if (height > 0 && base > neck)
+          sleeve.forEach((paint, i) => {
+            const strip = [edge(i / sleeve.length), edge((i + 1) / sleeve.length)];
+            if (i + 1 === sleeve.length) strip.push([post / 2, sole + height]);
+            turned(builder, strip, { sides: sidesFor(base, detail) }, C(paint));
+          });
+      }
       for (let i = 0; i < posts; i++) {
         const x = posts > 1 ? (i / (posts - 1) - 0.5) * wide * 0.72 : 0;
         tube([[x, sole || -founded, 0], [x, high, 0]], { thick: post }); // prettier-ignore
