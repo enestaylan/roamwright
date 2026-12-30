@@ -16,6 +16,7 @@ import { insidePolygon } from 'roamwright/math/plane/polygon.js';
 import market from './buildings/meteksan.js';
 import { HOUSES } from './data/houses.js';
 import { ROUND_ROADS } from './outskirts.js';
+import { PARKING } from './data/map.js';
 import { STAFF_ROWS } from './data/staff-houses.js';
 import { TRAVERTINE } from './lojmans/houses.js';
 import { isOfStaff } from './road-looks.js';
@@ -161,6 +162,16 @@ export const staffAreas = () => [
   },
 ];
 
+// How far from a place towards `[ux, uz]` the edge of a road or a car park lies, metres, 6 at the most.
+const LOTS = PARKING.map(readMapLine).filter(points => points.some(point => isInQuarter(...point)));
+function roomToKerb([x, z], [ux, uz]) {
+  const isDriven = (px, pz) =>
+    LOTS.some(points => insidePolygon(points, px, pz)) || ROUND_ROADS.some(({ line, width }) => awayFrom(line, px, pz) < width / 2);
+  let far = 0;
+  while (far < 6 && !isDriven(x + ux * far, z + uz * far)) far += 0.2;
+  return far;
+}
+
 // The dean's building stands on the same hillside as the staff houses.
 const dean = corner.find(({ letter }) => letter === 'U');
 
@@ -198,7 +209,9 @@ export const staffGrades = () => [
       long = Math.hypot(bx - ax, bz - az),
       [ux, uz] = [(bx - ax) / long, (bz - az) / long],
       at = (out, side) => [ax + ux * out - uz * side, az + uz * out + ux * side];
-    return { points: [at(-0.4, -1.4), at(2.4, -1.4), at(2.4, 1.4), at(-0.4, 1.4)], y: y - STEP + 0.05, blend: 3.5, first: true };
+    // It ends one square of the ground before a kerb, whose foot would stand over what falls away beneath it.
+    const out = Math.max(1.4, Math.min(2.4, ...[-1.4, 0, 1.4].map(side => roomToKerb(at(0, side), [ux, uz]) - 2.2)));
+    return { points: [at(-0.4, -1.4), at(out, -1.4), at(out, 1.4), at(-0.4, 1.4)], y: y - STEP + 0.05, blend: 3.5, firm: true };
   }),
 ];
 
