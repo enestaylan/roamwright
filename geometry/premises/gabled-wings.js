@@ -78,7 +78,7 @@ export function gabledWing({ name, number, side, at, turn, y, fall = 0, z, x, bu
  * @param {number} o.ink Sign colour. @param {number} o.frame Frame colour. @param {number} o.matColour Doormat colour.
  * @param {object} o.recess Porch width, depth, clearance under the canopy and rise in metres.
  * @param {object} o.door Entrance dimensions. @param {object} o.parapet Coping dimensions.
- * @param {object[]} o.houses Rooftop structures. @param {object} o.services Pipe and vent options.
+ * @param {object[]} o.houses Housings above the roof. @param {object} o.services Spacing and finish of pipes and vents.
  * @param {number[][]} o.nose Points from the eastern side to the front of the porch.
  * @param {number[][]} o.returning Remaining points back to the main block.
  * @param {number} o.porch Distance to the doorway from the right end of that edge.

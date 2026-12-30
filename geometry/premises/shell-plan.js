@@ -80,8 +80,10 @@ export const wallsOf = outline =>
  * @returns {{ at: (u: number, out?: number) => number[], place: (u: number, out?: number) => number[], turn: number, long: number }} `at` is `[x, z]`, `u` metres along it from its left end as seen from
  *   outside and `out` before it; `place` the same with the way out of the wall, as `things` take it.
  */
-export function wallOf([ax, az], [bx, bz]) {
-  const long = Math.hypot(bx - ax, bz - az),
+export function wallOf(from, to) {
+  const [ax, az] = from,
+    [bx, bz] = to,
+    long = Math.hypot(bx - ax, bz - az),
     [ux, uz] = [(bx - ax) / long, (bz - az) / long],
     at = (u, out = 0) => [ax + ux * u - uz * out, az + uz * u + ux * out],
     turn = Math.atan2(-uz, ux);
