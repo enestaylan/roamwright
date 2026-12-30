@@ -14,6 +14,7 @@ import { lightStreets } from 'roamwright/rendering/towns/street-light-map.js';
 import { createGoodsStock } from 'roamwright/rendering/props/goods-stock.js';
 import { createWorldGarden } from 'roamwright/rendering/world/world-garden.js';
 import { standWorldPremises } from 'roamwright/rendering/world/world-premises.js';
+import { treesInPlan } from 'roamwright/rendering/world/world-trees.js';
 import { approach } from './approach.js';
 import { LABELS } from './data/groceries.js';
 import { peopleOf } from './life/one-house.js';
@@ -59,7 +60,7 @@ window.world = await createWorld({
   sky: { hour, dayMinutes: 0 },
   people: peopleOf(name, plan, hour, Number(asked.get('which') ?? 0)),
   workers: { script: new URL('./worker.js', import.meta.url) },
-  trees: false,
+  trees: file.trees ? { ...treesInPlan(file.trees, put), growth: file.growth } : false,
   context: { near: 0.18 },
   map: { sheet: { floor: () => premises?.floor() ?? null } }, // in the house, the rooms of the storey one stands on
   land: given =>

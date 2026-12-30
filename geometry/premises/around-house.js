@@ -26,12 +26,15 @@ import { ironCover } from '../ground/drains.js';
 import { flightsRound } from '../ground/outdoor-flight.js';
 import { buildParasol } from '../towns/parasol.js';
 import { layAreaway } from './areaway.js';
+import { layCladTower } from './clad-tower.js';
 import { layColonnade } from './colonnade.js';
 import { layBridge } from './covered-bridge.js';
+import { layFreeWall } from './free-wall.js';
 import { layGablePorch } from './gable-porch.js';
 import { layDeck, layPorch } from './level-decks.js';
 import { houseServices } from './front-services.js';
 import { nearestSide } from './level-faces.js';
+import { layRibbedEave } from './ribbed-eave.js';
 
 // A name on every side of the hems of open parasols, as rows of `wallName`.
 function namesOnHems({ says, places, y, reach = 1.5, sides = 8, height = 2.35, hem = 0.16, open = 1 }) {
@@ -70,6 +73,9 @@ const STANDING = {
     bridges: layBridge,
     parasols: layParasols,
     areaways: layAreaway,
+    eaves: layRibbedEave,
+    towers: layCladTower,
+    walls: layFreeWall,
   },
   LAID = ['flights', 'ramps', 'aprons', 'ways'],
   WORDS = ['things', 'services', ...LAID, ...Object.keys(STANDING)],

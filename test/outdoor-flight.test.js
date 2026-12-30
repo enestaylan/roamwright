@@ -12,6 +12,18 @@ import { insidePolygon } from '../math/plane/polygon.js';
 
 const run = { from: [0, 0], to: [0, 4], width: 3, steps: 8, y0: 0, y1: 1.2 };
 
+test('guarding a returning flight leaves the treads beside its landing open', () => {
+  const faces = new CityFaces(),
+    f = layFlight(guardFlight({ ...run, width: 9, returns: true, landings: [{ after: run.steps, long: 1.6 }] }));
+  assert.equal(f.walls.length, 0);
+  assert.equal(f.solids.length, 3);
+  assert.equal(f.treads().length, run.steps);
+  assert.equal(f.stepAt(0, 3.8), run.y1);
+  assert.equal(f.stepAt(4.4, 3.8), run.y1 / run.steps);
+  f.build(faces);
+  assert.ok(faces.parts().position.every(Number.isFinite));
+});
+
 test('rails at both ends and the middle of a wide fan, cheeks at the ends alone', () => {
   for (const y1 of [-1, 1]) {
     const fan = guardFlight({ ...run, from: [0, 6], round: [0, 0], spread: 1.4, y1, rail: { at: [0.5], high: 1.1 } }),

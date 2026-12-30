@@ -785,16 +785,23 @@ ridgedRoof(into, { at: upper.eaves.at, fits: upper.eaves, over: 0.8 });
 
 ```js
 import { CityFaces } from 'roamwright/geometry/builder/city-surface.js';
-import { BICYCLES, layBicycle, layKickScooter } from 'roamwright/geometry/towns/parked-cycles.js';
+import { BICYCLES, PARKED_CYCLES, atCycleLock, layBicycle, layKickScooter } from 'roamwright/geometry/towns/parked-cycles.js';
 
 const faces = new CityFaces();
 faces.place({ x: 4, y: 0, z: 2, ax: 1, az: 0, nx: 0, nz: 1 });
 layBicycle(faces, BICYCLES.town); // upright bars, guards, a rack
 layBicycle(faces, { ...BICYCLES.trail, paint: 0x2f7d4a, lean: 0.2, steer: 0.5 });
 layKickScooter(faces, { paint: 0x6fae3a });
+const rack = { x: 4, z: 2, count: 3, parked: 0.4, lock: true };
+PARKED_CYCLES.bicycles(faces, rack);
+const spot = atCycleLock(rack); // for a stay with rest 'bend' and at { unlock: 1 }
 ```
 
+**Shown by:** [bilkent/extras/index.js](../../examples/bilkent/extras/index.js).
+
 **In `BICYCLES`:** `town`, `stepThrough`, `trail`, `race`, `small`.
+
+**In `PARKED_CYCLES`:** `bicycles`, `bicycle`, `kickScooters`.
 
 ## Buildings of my own kinds on a stage, from a list, with what stops a visitor
 
