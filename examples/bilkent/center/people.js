@@ -51,6 +51,6 @@ export function guestsInCourt(groundAt, { onMap, FLOOR, turn } = groundOf) {
     heightAt: groundAt,
     manners: { ...PLACE_PEOPLE, together: [0.4, 0.4, 0.2] },
     day: { out: OUT, stay: 0.55 },
-    ...{ count: 46, seed: 97 },
+    ...{ count: 41, seed: 97 },
   };
 }

@@ -378,7 +378,7 @@ export async function createWorld(options = {}) {
     if (makes.people) {
       await begin('people');
       world.free = world.addresses?.free() ?? world.free; // the houses and the trees stand, and those who come go round it
-      const town = { groundAt: land.groundAt, roads, homes: world.homes, kinds };
+      const town = { groundAt: land.groundAt, roads, homes: world.homes, kinds, indoors: () => world.premises };
       world.people = makes.people({ ...shared, ...town, renderer, spaces, flyer: () => flyerIn(world), free: world.free });
       if (world.people?.crowds?.near) world.nearby.add(world.people.crowds.near);
     }
