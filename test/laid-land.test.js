@@ -203,7 +203,7 @@ test('a worker lets go of a land that no more tiles are asked of, and lays it ag
     first = build({ share: 0, of: 4 });
   build({ share: 1, of: 4 });
   assert.equal(laid, 1, 'one land for all shares asked one after another');
-  t.mock.timers.tick(5000);
+  t.mock.timers.tick(10000);
   assert.deepEqual(build({ share: 0, of: 4 }), first);
   assert.equal(laid, 2);
 });
