@@ -140,11 +140,13 @@ function firstPlaces(isOpen, seed, clear) {
   const random = mulberry32(seed * 7 + 3), // where they stand: the same whatever kinds there are
     pick = mulberry32(seed * 11 + 5), // which they are
     first = [],
+    planted = new PointBuckets(first, 4),
+    kept = new PointBuckets(clear, 4),
     // no tree in another's place
     stand = (name, x, z, size) => {
       const isBush = name in BUSHES,
         isTaken = one => Math.hypot(one.x - x, one.z - z) < (isBush || one.isBush ? BY_TRUNK : BY_TREE);
-      if (!first.some(isTaken)) first.push({ name, x, z, size, isBush, r: BUSHES[name] ?? 4.5 });
+      if (!planted.some(x, z, BY_TREE, isTaken)) first.push({ name, x, z, size, isBush, r: BUSHES[name] ?? 4.5 });
     };
   // Keep the survey trees ahead of the scattered ones, so that none grows in the stays or the shelter.
   for (const { kind, x, z, size } of SAPLINGS) stand(kind, x, z, size);
@@ -152,9 +154,10 @@ function firstPlaces(isOpen, seed, clear) {
   stand('ash', 5.4, -219.55, 0.79);
   for (const [name, [line, size]] of Object.entries(SINGLES))
     for (const [x, z] of readMapLine(line)) stand(name, x, z, size * (0.9 + 0.2 * pick()));
-  for (const { kind, x, z, size } of plantsHere())
-    if (isOpen(x, z) && !clear.some(one => Math.hypot(one.x - x, one.z - z) < Math.min(one.r, kind in BUSHES ? 0.8 : 3)))
-      stand(kind, x, z, size);
+  for (const { kind, x, z, size } of plantsHere()) {
+    const room = kind in BUSHES ? 0.8 : 3;
+    if (isOpen(x, z) && !kept.some(x, z, room, one => Math.hypot(one.x - x, one.z - z) < Math.min(one.r, room))) stand(kind, x, z, size);
+  }
   for (const { beds, kinds, apart, inside = 0, size } of STANDS)
     for (const { points, rim } of beds.map(bedNear))
       for (const [x, z] of spread(points, apart, random))
@@ -309,6 +312,7 @@ function treePlaces(isOpen, seed, clear = [], standing = [], more = []) {
 function lowPlaces(isOpen, seed, clear, inPits, bushes) {
   const inHouse = createOutlineField(outlines),
     off = clear.map(({ x, z, r }) => ({ x, z, r: Math.max(0.6, r - 1.2) })),
+    kept = new PointBuckets(off, 4, one => one.r),
     isFree = (x, z, kind) => {
       const away = LOW[kind].room ?? 0.7;
       return (
@@ -318,7 +322,11 @@ function lowPlaces(isOpen, seed, clear, inPits, bushes) {
         inHouse(x, z) < 0
       );
     },
-    banks = bankPlaces((x, z, kind) => isFree(x, z, kind) && !off.some(one => Math.hypot(one.x - x, one.z - z) < one.r), seed, inPits);
+    banks = bankPlaces(
+      (x, z, kind) => isFree(x, z, kind) && !kept.some(x, z, 0, one => Math.hypot(one.x - x, one.z - z) < one.r, true),
+      seed,
+      inPits,
+    );
   const along = plantWays({
     ways: [
       ...[...strips, ...mainWalk].map(part => ({ ...part, plants: part.low })),

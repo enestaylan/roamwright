@@ -3,6 +3,7 @@
  * lawns by 81.
  * @module
  */
+import { PointBuckets } from 'roamwright/geometry/ground/point-buckets.js';
 import { readMapLine } from 'roamwright/geometry/maps/map-features.js';
 import { mulberry32 } from 'roamwright/math/numbers/random.js';
 import { insidePolygon } from 'roamwright/math/plane/polygon.js';
@@ -88,6 +89,7 @@ export const plantsHere = () => (grown ??= growAll());
 function growAll() {
   const random = mulberry32(6981),
     trees = [],
+    planted = new PointBuckets(trees, 4),
     bushes = [];
   for (const {
     area,
@@ -106,7 +108,7 @@ function growAll() {
           isTaken = random() < share;
         // a crown needs more room before a wall than a young tree's
         if (!isTaken || !insidePolygon(points, px, pz) || !isClear(px, pz, { house: 1.6 + size * 1.9, road: 1, way: 1.1 })) continue;
-        if (trees.some(tree => Math.hypot(tree.x - px, tree.z - pz) < APART)) continue;
+        if (planted.some(px, pz, APART, tree => Math.hypot(tree.x - px, tree.z - pz) < APART)) continue;
         trees.push({ kind, x: px, z: pz, size });
       }
   }
