@@ -30,7 +30,7 @@ export const libraryPlan = {
     doors: { ...SCHOOL_DOORS, ways: { color: OAK, of: 'wood', panes: [1, 2] } },
     rail: { hand: OAK, colour: 0x929089 },
   },
-  roof: { kind: 'flat', surface: 'felt', colour: 0xaba99d },
+  roof: { kind: 'flat', surface: 'metal', colour: 0x929f9e },
 };
 
 const put = placesOf(libraryPlan);
