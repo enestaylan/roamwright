@@ -24,6 +24,7 @@ import { VALLEY_TRACK, WEST_COVER, WEST_CUT, WEST_GRASS } from './around/west-ba
 import { COUNTRY } from './around/hold.js';
 import { TERRACE, west } from './mosque/site.js';
 import { avenueAreas } from './center/avenue.js';
+import { BARS_DOWNHILL, BARS_UPHILL } from './data/avenue.js';
 import { junctionAreas } from './center/junctions.js';
 import { centerGrounds } from './center/grounds.js';
 import { DRY, LAND, countryAreas, countryCover, dryCover, isBeyond } from './country.js';
@@ -65,19 +66,7 @@ import { STREETS, streetAreas, streetMouths } from './estates/streets.js';
 import { estateCover, woodCover } from './estates/wood.js';
 import { AT, FOOTPRINT, SHELF, landUnder, shelfAt } from './odeon/figures.js';
 import { onRoads } from './roads.js';
-import {
-  ASPHALT,
-  HEXAGONS,
-  KERB,
-  KERB_WIDTH,
-  PAINT,
-  RESEARCH_VERGES,
-  classOf,
-  isMown,
-  kerbSides,
-  openParts,
-  roadAt,
-} from './road-looks.js';
+import { ASPHALT, HEXAGONS, KERB, KERB_WIDTH, PAINT, RESEARCH_VERGES, classOf, isMown, kerbSides, openParts, wayAt } from './road-looks.js';
 import { HOUSE_STEPS, besideRoad, staffAreas, staffGrades } from './staff-quarter.js';
 import { PANELS, squareAreas, squareBasins } from './square.js';
 import { shelterPads } from './stops.js';
@@ -126,9 +115,14 @@ let crossed = null;
 /** @returns {object[]} Every crossing the map has: as `roadAt` gives a place on a road, `half` from its middle to where the last bar ends. */
 export const crossings = () =>
   (crossed ??= readMapLine(POINTS.crossings)
-    .map(([x, z]) => roadAt(x, z, 2))
+    .map(([x, z]) => wayAt(x, z, 2))
     .filter(Boolean)
     .map(here => ({ ...here, half: here.half - 0.3 })));
+/** @returns {object[]} Those and the crossings of the west road, which are painted with it (`center/avenue.js`): wherever a driver has to see who crosses. */
+export const everyCrossing = () => [
+  ...crossings(),
+  ...[...BARS_UPHILL, ...BARS_DOWNHILL].map(([x, z]) => wayAt(x, z, 2)).map(here => ({ ...here, half: here.half - 0.3 })),
+];
 // White bars over it.
 const zebras = () =>
   crossings().map(({ x, z, over: [ox, oz], half }) => ({

@@ -122,7 +122,7 @@ const BOARDS = [
 ];
 
 // Humps in the road, `x,z` on it and a point further along.
-const HUMPS = ['204.7,-375.5 205.3,-370', '140,-434.7 145.7,-430.7', '109.2,-474.4 115.7,-463.1', '87,-404 87.7,-393.4'];
+const HUMPS = ['204.7,-375.5 205.3,-370', '87,-404 87.7,-393.4'];
 
 // The point of a piece of a line next to another, and how far off it is, metres.
 const nearestOn = ([ax, az], [bx, bz], x, z) => {

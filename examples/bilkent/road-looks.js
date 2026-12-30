@@ -162,16 +162,18 @@ export const kerbSides = heightAt =>
  * @returns {{ x: number, z: number, way: number[], over: number[], half: number, road: object } | null} The place on its middle, `over` the way across it to its right, `half` from there to the kerb, nearly.
  */
 export const roadAt = (x, z, reach = 6) => nearestOnWays(approaches, [x, z], reach);
+/** The same on any way cars go, the lanes of the car parks and of the yards too. @type {(x: number, z: number, reach?: number) => ReturnType<typeof roadAt>} */
+export const wayAt = (x, z, reach = 6) => nearestOnWays(ROUND_ROADS, [x, z], reach);
 
 /** Humps, `x,z`: rows of dashes in white and yellow, and tables with yellow stripes. */
 export const HUMPS = {
-  dashes: '61,-385 -7,-300 -18,-300 118,250 107,250',
-  stripes: '113,-292 111,-560 150,-458 -140,20 -128,20 90,-667 97,-727',
+  dashes: '61,-385 -7,-300 -18,-300 118,250 107,250 143,-434 38,-468',
+  stripes: '113,-292 111,-560 90,-667 97,-727 116.5,-241 109.5,-475 157,-425 33,-399 97,-536 24.5,-454.5 120,-611',
 };
 const humps = () =>
   Object.entries(HUMPS).flatMap(([form, places]) =>
     readMapLine(places).flatMap(([x, z]) => {
-      const here = roadAt(x, z, 12);
+      const here = wayAt(x, z, 5);
       if (!here) return [];
       const [from, to] = [-1, 1].map(side => {
         const far = here.half - 0.35;

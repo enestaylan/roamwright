@@ -131,7 +131,7 @@ function gateApproach({ line, width }, rise) {
  * @returns {object[]} Places of the zebra crossings, with the stop bar and any speed hump in metres along the road from the crossing.
  */
 export function avenueCrossings({ leg, line, hill }) {
-  if (hill) return (leg === 'out' ? BARS_UPHILL : BARS_DOWNHILL).map(([x, z]) => ({ ...nearestOnLine(line, x, z), stop: 0, hump: 0 }));
+  if (hill) return (leg === 'out' ? BARS_UPHILL : BARS_DOWNHILL).map(([x, z]) => ({ ...nearestOnLine(line, x, z), stop: -2.5, hump: 0 }));
   const gate = AT_GATE[leg],
     stations = gate ?? (onEast(leg) ? ON_EAST : []);
   return stations.map(([x, z]) => ({
@@ -313,12 +313,10 @@ function avenueWalks(roads, rise) {
   const splitter = { ...median, points: roundOutline(...SPLITTER, 3.2) };
   // The return across the library bays turns away from the kerb. The dark walk across the wider island joins two zebras at an angle.
   const landings = [
-    { from: [-15.6, -236], to: [-18, -236.02], paving: HILL },
-    { from: [-0.8, -236], to: [1.62, -235.95], paving: WALK },
-    { from: [-10, -236], to: [-6.5, -236], run: 0, paving: median },
-    { from: [-18, -133.4], to: [-20.48, -133.93], paving: HILL },
-    { from: [-2.3, -133.24], to: [0.49, -132.5], paving: WALK },
-    { from: [-13.2, -132.8], to: [-7.45, -132.23], width: 3.6, run: 0, paving: LIBRARY_PATH },
+    { from: [-15.6, -231], to: [-18, -231.02], paving: HILL },
+    { from: [-0.8, -231], to: [1.62, -230.95], paving: WALK },
+    { from: [-10, -231], to: [-6.5, -231], run: 0, paving: median },
+    { from: [-18.1, -111.8], to: [-9.7, -109.5], width: 3.4, run: 0, paving: LIBRARY_PATH },
   ].flatMap(row => crossingApron({ ...row, rise }));
   return [
     median,
