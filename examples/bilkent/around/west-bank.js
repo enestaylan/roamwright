@@ -23,6 +23,8 @@ export const DISHES = read('202.7,-193 203.1,-173 207.6,-154.5 224,-139.6').map(
   ax: 1,
   az: 0,
   up: 4,
+  colour: 0x97a2b8,
+  dishColour: 0x949b84,
   pick: 0.5,
 }));
 
@@ -49,7 +51,7 @@ const face = read('184,-164 195,-169 206,-163 218,-142 211,-127 197,-126 190,-13
 
 /** Ochre earth by the back of the bays, with a grey patch of scree below the ledges. */
 export const WEST_COVER = [
-  { points: face, soft: 6, dry: 0.97, damp: 0, worn: 0.34, stony: 0.25, tones: { earth: 0xb29979, straw: 0xb69d79, stones: 0xb5a382 } },
+  { points: face, soft: 6, dry: 0.97, damp: 0, worn: 0.34, stony: 0.25, tones: { earth: 0x9e8d77, straw: 0xa19178, stones: 0xb5a382 } },
   { x: 199, z: -144, radius: 5.6, soft: 3, dry: 0.96, worn: 0.65, stony: 0.91, tones: { earth: 0x897460, stones: 0x756d63 } },
 ];
 
@@ -62,7 +64,7 @@ export const WEST_BANK = {
   seed: 196,
   tracks: [VALLEY_TRACK, ...LEDGES.seams.map(({ line, spread }) => ({ line, width: 2 * spread }))],
   trees: [
-    { points: crest, kinds: { greenCedar: 6, blackPine: 3, cedar: 1 }, apart: 3.4, rows: 1.08, size: [0.31, 0.56], kept: 0.88 },
+    { points: crest, kinds: { greenCedar: 5, blackPine: 3, spruce: 2 }, apart: 3.4, rows: 1.08, size: [0.31, 0.56], kept: 0.88 },
     { points: scrub, kinds: { ash: 4, locust: 4, cedar: 1 }, apart: 3.6, size: [0.24, 0.51], kept: 0.85 },
     { points: saplings, kinds: { locust: 5, ash: 3 }, apart: 3.3, rows: 0.96, size: [0.16, 0.31], kept: 0.64 },
   ],
@@ -76,8 +78,8 @@ export const WEST_BANK = {
       line: edge,
       width: 0,
       plants: [
-        { kinds: ['thicket', 'bramble', 'lilac'], every: 1.76, side: 1, back: 1.46, loose: 0.15, needs: 0.64, size: [0.91, 1.42] },
-        { kinds: ['broom', 'thicket', 'underwood'], every: 2.1, side: 1, back: 2.5, loose: 0.27, needs: 0.7, size: [0.68, 1.35] },
+        { kinds: ['dryBrush', 'bramble', 'dryBrush'], every: 1.76, side: 1, back: 1.46, loose: 0.15, needs: 0.64, size: [0.91, 1.42] },
+        { kinds: ['broom', 'dryBrush', 'underwood'], every: 2.1, side: 1, back: 2.5, loose: 0.27, needs: 0.7, size: [0.68, 1.35] },
         { kinds: ['bunchGrass', 'thistle'], every: 1.5, side: 1, back: 1.47, loose: 0.35, needs: 0.26, size: [0.6, 1.1] },
       ],
     },

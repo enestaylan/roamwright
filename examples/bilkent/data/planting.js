@@ -68,6 +68,8 @@ export const LOW = {
   // the one that lies over the rim of its bed, wide and in tiers
   spreadingJuniper: { plant: 'spreadingJuniper', size: 1, room: 0.3 },
   ball: { plant: 'bush', size: 1.2, tones: [[0.09, 0.15, 0.045], [0.11, 0.17, 0.055], [0.08, 0.125, 0.05]] }, // prettier-ignore
+  // The yellow-green leaf at the back of the bays on 1598 (around/96).
+  dryBrush: { plant: 'thicket', size: 1.32, tones: [[1, 0.96, 0.42], [0.9, 0.95, 0.52], [1.03, 1.02, 0.36]] }, // prettier-ignore
   lilac: { plant: 'thicket', size: 1.45 },
   thicket: { plant: 'thicket', size: 1.2 },
   wildHedge: { plant: 'hedge', size: 1.05 },
