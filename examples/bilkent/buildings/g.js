@@ -516,7 +516,6 @@ export const around = {
       y1: 0,
       width: 9.6,
       steps: 8,
-      cheeks: { width: 0.36, rise: 0.42 },
       ...STEPS_EAST,
       rail: { at: [0.5], colour: 0x9c9b97 },
       cheeks: { width: 0.42, rise: 0.36, ...STEPS_EAST },
