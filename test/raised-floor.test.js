@@ -39,3 +39,30 @@ test('the use of its room is set on it', () => {
   assert.ok(seats.length > 5, `${seats.length} seats`);
   for (const { x, y } of seats) assert.ok(x > 4 && y > 0.8, `a seat at ${x.toFixed(1)}, ${y.toFixed(2)} m high`);
 });
+
+test('a wide platform carries boards in either direction with a flush riser for a shallow step', () => {
+  const area = [1, 1, 47, 6],
+    within = [
+      [
+        [0, 0],
+        [0, 7],
+        [48, 7],
+        [48, 0],
+      ],
+    ];
+  for (const [along, high] of [
+    ['x', 0.105],
+    ['z', 0.105],
+    ['x', 0.5],
+  ]) {
+    const room = startRoom('deck', { x: 0, z: 0 }, { surfaces: ['wood'] }),
+      { floors, walls } = raisedFloor(room, readRaised({ area, high, along, wall: null }), within);
+    assert.deepEqual(floors, [{ x0: 1, z0: 1, x1: 47, z1: 6, high }]);
+    assert.equal(walls.length, 0);
+    const mesh = room.B.wood.build();
+    mesh.computeBoundingBox();
+    const { min, max } = mesh.boundingBox;
+    assert.ok(Math.abs(min.y) < 1e-5 && Math.abs(max.y - high) < 1e-5);
+    if (high < 0.2) assert.deepEqual([min.x, min.z, max.x, max.z], area);
+  }
+});

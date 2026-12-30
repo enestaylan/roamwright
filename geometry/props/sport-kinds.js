@@ -4,12 +4,19 @@
  * @level whole
  * @module
  */
+import { bowlingBall } from './ball-return.js';
 import { ballRack, playBall } from './ball-parts.js';
 import { courtLines } from './court-lines.js';
 import { pedalBike, pileOfMats, pullTower, wallMirror, wonCup } from './gym-parts.js';
 import { ballHoop, courtNet, playTable, pressBench, runningBelt, wallBars, weightRack } from './sport-parts.js';
 import { pointsBoard } from './telling-parts.js';
 import { changingBench, lockers, shoeRack, showerRow, tapRow } from './washroom-parts.js';
+
+const rackSize = ({ across = 5, down = 3, ball = 0.24, caged = false, wheels = true }) => ({
+  wide: across * ball * 1.08 + 0.1,
+  deep: Math.max(ball, (caged ? ball + 0.028 : ball * 0.84) + (wheels ? 0.08 : 0.028)),
+  high: ball * 1.45 * down + 0.15,
+});
 
 /**
  * The recipes of a sports hall and its changing rooms, by name, as `buildThing` takes them.
@@ -47,13 +54,15 @@ export const SPORT = {
     recipe: { ball: { part: playBall } },
   },
   ballRack: {
-    takesRoom: ({ across = 5, down = 3, ball = 0.24, caged = false, wheels = true }) => ({
-      wide: across * ball * 1.08 + 0.1,
-      deep: Math.max(ball, (caged ? ball + 0.028 : ball * 0.84) + (wheels ? 0.08 : 0.028)),
-      high: ball * 1.45 * down + 0.15,
-    }),
+    takesRoom: rackSize,
     title: 'Rack of balls',
     recipe: { rack: { part: ballRack } },
+  },
+  bowlingRack: {
+    takesRoom: rackSize,
+    title: 'Shelves of bowling balls',
+    usual: { ball: 0.216, wheels: false },
+    recipe: { rack: { part: ballRack, balls: [] }, stock: { part: bowlingBall, on: 'rack.cradles' } },
   },
   pointsBoard: {
     takesRoom: ({ wide = 2.4, high = 1.1, deep = 0.1 }) => ({ wide, deep: deep + 0.01, high, back: 0 }),

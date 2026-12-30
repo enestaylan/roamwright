@@ -975,6 +975,7 @@ export const CITY_HOUSES = [
   { way: 224615715, storeys: 4, kind: 'flats', roof: 'red', line: '9.5,-1337.9 25.8,-1355 38.2,-1342.2 21.4,-1325.6' },
   {
     way: 267154216,
+    file: 'ankuva',
     name: 'Ankuva AVM',
     storeys: 3,
     kind: 'mall',

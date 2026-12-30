@@ -30,6 +30,7 @@ export const HALL_SHAPES = {
   piercedWall: {
     takesRoom: ({ wide = 6, high = 4, thick = 0.25 }) => ({ wide, deep: thick, high }),
     title: 'Wall with openings in tiers',
+    barsBy: 'wall.solids',
     recipe: { wall: { part: piercedWall } },
   },
   tallWindow: {
