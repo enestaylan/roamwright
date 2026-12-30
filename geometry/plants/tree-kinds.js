@@ -119,10 +119,10 @@ export const BLACK_PINE = Object.freeze({
   shoots: { step: 0.25, sight: 3.2, reached: 0.3, inertia: 0.72, rise: 0.1, wander: 0.34, sag: 0.008, most: 2900 },
   wood: { ...PINE.wood, roots: 0, girth: 0.21, colour: 0x7c6f63, moss: 0.05 },
   leaf: {
-    ...{ tile: 'cedar', card: 0.48, each: 4, along: 2, spread: 0.75, level: 0.05, hang: -0.25, thick: 0.1, shade: 0.55 },
-    greens: [0x56714a, 0x526d47, 0x5c774f, 0x4e6943, 0x5a754d],
+    ...{ tile: 'needle', card: 0.52, each: 4, along: 2, spread: 0.95, level: 0.05, hang: -0.3, thick: 0.1, shade: 0.5 },
+    greens: [0x4a6446, 0x466043, 0x506a4a, 0x425c3f, 0x4d6848],
   },
-  far: { tile: 'cedarBough', card: 1.25, each: 2, cell: 0.8 },
+  far: { tile: 'needle', card: 0.95, each: 4, cell: 0.62, hang: -0.25 },
 });
 /** A black pine's forms: the common one; an old one with a flat head on a bare bole; a young cone. */
 export const BLACK_PINE_FORMS = Object.freeze([

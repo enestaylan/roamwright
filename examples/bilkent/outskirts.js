@@ -16,6 +16,7 @@ import { insidePolygon } from 'roamwright/math/plane/polygon.js';
 import { CITY_PARKING, CITY_ROADS, CITY_WOODS, LAKES, PITCHES, SWIMMING, TRACKS } from './data/beyond.js';
 import { roundOutline } from 'roamwright/geometry/ground/basin.js';
 import { MIDDLES } from './data/avenue.js';
+import { PICKUP } from './extras/pickup.js';
 import { PARKING, ROADS } from './data/map.js';
 import { WAYS_HERE as CENTER_WAYS } from './center/grounds.js';
 import { STAFF_ROWS } from './data/staff-houses.js';
@@ -142,9 +143,11 @@ export const LIBRARY_BAYS = [
   { lot: 33, kerb: readMapLine(PARKING[33]).slice(1, 3) },
 ];
 
+/** Paving for the marked lots and the pull-in, in map order, before the circular junctions. */
+export const PAVED_LOTS = [...PARKING.map(line => readMapLine(line)), PICKUP.points];
 const SHEET = {
   roads: ROUND_ROADS,
-  lots: [...PARKING.map(line => readMapLine(line)), ...MIDDLES.map(({ line: [[x, z]], width }) => roundOutline(x, z, width / 2))],
+  lots: [...PAVED_LOTS, ...MIDDLES.map(({ line: [[x, z]], width }) => roundOutline(x, z, width / 2))],
 };
 let sheet = null;
 /**

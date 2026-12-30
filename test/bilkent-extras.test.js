@@ -7,6 +7,7 @@ import { closedPlans } from '../examples/bilkent/bodies.js';
 import { HOUSES } from '../examples/bilkent/data/houses.js';
 import { STEPS, WATERS } from '../examples/bilkent/data/map.js';
 import { EXTRA_BLOCKS, EXTRA_POSTS, EXTRA_ROWS, extraStays } from '../examples/bilkent/extras/index.js';
+import { PICKUP } from '../examples/bilkent/extras/pickup.js';
 import { furniture } from '../examples/bilkent/furnished.js';
 import { campusGround, crossings } from '../examples/bilkent/ground.js';
 import { entrances } from '../examples/bilkent/life/entrances.js';
@@ -14,6 +15,7 @@ import { campusOutdoors } from '../examples/bilkent/life/outdoors.js';
 import { startRoads } from '../examples/bilkent/life/roads.js';
 import { roadSheet } from '../examples/bilkent/outskirts.js';
 import { spots, views } from '../examples/bilkent/place.js';
+import { roadAt } from '../examples/bilkent/road-looks.js';
 import { standingOn } from '../examples/bilkent/standing.js';
 import { BENCHES, ROUNDED } from '../examples/bilkent/things.js';
 import { CityFaces } from '../geometry/builder/city-surface.js';
@@ -27,6 +29,7 @@ import { buildInSquares } from '../geometry/towns/furnished-ways.js';
 import { buildFitting } from '../geometry/towns/street-fittings.js';
 import { insidePolygon } from '../math/plane/polygon.js';
 import { createPlacePeople } from '../motion/towns/place-people.js';
+import { carsInBays, solidsOfCars } from '../rendering/vehicles/street-traffic-view.js';
 import { bodiesOfFaces } from '../tools/one-plane.mjs';
 
 const AT_WALLS = new Set(['recyclingPoint', 'cashMachine', 'returnBox', 'vendingMachine', 'parcelLockers']),
@@ -268,4 +271,16 @@ test('no two faces of one of them lie in one plane and flicker', () => {
     return finder.find().map(({ area, at }) => `${named(row)}: ${area.toFixed(4)} m2 at ${at.map(value => value.toFixed(2)).join(', ')}`);
   });
   assert.deepEqual(wrong, []);
+});
+
+test('the waiting cab is entirely inside the kerb and clear of the through lanes', () => {
+  const cars = carsInBays([PICKUP.bay], { heightAt: campus.heightAt, taken: 1 });
+  assert.equal(cars[0].name, 'taxi');
+  assert.equal(cars[0].look.crew, 1);
+  for (const [x, z] of solidsOfCars(cars)[0].points) {
+    const road = roadAt(x, z);
+    assert.ok(roadSheet().isOnRoad(x, z));
+    assert.ok(['asphalt', 'marking'].includes(campus.surfaceAt(x, z)));
+    assert.ok(Math.hypot(road.x - x, road.z - z) > road.half + 0.2);
+  }
 });

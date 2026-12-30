@@ -1,5 +1,5 @@
 /**
- * The quarter north of EE where the staff live, and the ground round its houses: the path to every door, the low walls with their iron fences along the pavements, a playground, lines of washing, bins,
+ * The quarter north of EE where the staff live, and the ground round its houses: the path to every door, the low walls with their iron fences along the pavements, a playground, bins,
  * and what grows in the gardens. Outlines and roads are the map's; fences, playground and gardens are set after what one sees from the road, not measured.
  * @module
  */
@@ -75,15 +75,13 @@ const FENCES = [
     seesaw: '109.5,-530,3',
     rider: '113.6,-530.4,2 106.6,-536.2,5',
     sandpit: '109.4,-538.6,1 153.4,-452.6,0',
-    clothesLines:
-      '146.6,-453.6,1 131.5,-480.5,0 129.6,-530.8,2 146,-506.8,0 188.6,-470.6,0 217,-502,1 163,-532,0 104,-588,2 163.6,-588.4,0',
     carpetBeam: '152.6,-457.2,0 134.6,-500,2 190,-527,0 160.8,-484.6,1',
     container: '152.4,-440.6,3 154,-441.8,3 118.8,-496.6,0 196.4,-463.8,6 206.2,-503.4,2 164.6,-568.6,0 98.4,-552,2',
     bicycles: '126.8,-463,2 189.2,-506.6,2 170.6,-558,0',
     postBin: '123.4,-459.8,0 196.3,-447.6,0 102.4,-500.4,0 182.4,-410.6,0 163.6,-428.4,0',
     bench: '110.4,-525,0 115.6,-532,2 158,-488.6,0 115.5,-424.4,1',
   },
-  MORE = { carpetBeam: [{ carpet: 0x7a2a2c }, {}, { carpet: 0x8a6a4a }, {}], swings: [{ seats: 3 }] };
+  MORE = { swings: [{ seats: 3 }] };
 
 // The committee house faces across the parking aisle. Its three stone steps run up to the glazed door.
 const committee = corner.find(({ name }) => name === 'UNICEF'),

@@ -239,3 +239,15 @@ test('even interleaved lots keep their own share of cars in unevenly spaced bays
   }
   assert.ok(choices.size > 12);
 });
+
+test('a driver can wait in a designated car without changing the next bay', () => {
+  const bays = [0, 6].map(x => ({ x, z: 0, yaw: 0, directed: true })),
+    options = { heightAt: (x, z) => 0.05 * z, taken: 1, backed: 1 },
+    [, neighbour] = carsInBays(bays, options),
+    [cab, next] = carsInBays([{ ...bays[0], vehicle: 'taxi', crew: 1 }, bays[1]], options);
+  assert.equal(cab.name, 'taxi');
+  assert.equal(cab.look.crew, 1);
+  assert.ok(Math.abs(cab.yaw) < 0.05 && cab.pitch > 0.04);
+  assert.equal(next.look.crew, 0);
+  assert.deepEqual(next, neighbour);
+});

@@ -4,6 +4,7 @@
  * @module
  */
 import { readMapLine as read } from 'roamwright/geometry/maps/map-features.js';
+import { BIN_SCALE } from '../bins.js';
 
 const SLABS = read('48.4,-711.6 51.2,-714.4 57.6,-706.8 60.9,-702.4 54.8,-697.7'),
   [PINK, PALE_BLUE, GREEN, BLUE] = [0xc98f9a, 0xb4cdd6, 0x3f6a4a, 0x2f6f9c];
@@ -35,8 +36,8 @@ export const PLAYGROUND = {
     { kind: 'bench', at: [63.4, -716.4], turn: Math.PI, colour: BLUE },
     { kind: 'bench', at: [59, -702.4], turn: -0.63, colour: 0xd9b21f },
     { kind: 'bench', at: [55.4, -699.2], turn: -0.63, colour: 0x3d6b45 },
-    { kind: 'postBin', at: [71.6, -704.6], turn: -0.7, colour: GREEN },
-    { kind: 'noticeBoard', at: [73.2, -710.4], turn: -0.9, papers: 8, wide: 1.9, feltColour: 0xe9e9e4 },
+    { kind: 'postBin', scale: BIN_SCALE, at: [71.6, -704.6], turn: -0.7, colour: GREEN },
+    { kind: 'noticeBoard', at: [73.2, -710.4], turn: -0.9, papers: 16, wide: 1.9, feltColour: 0xe9e9e4 },
   ],
 };
 

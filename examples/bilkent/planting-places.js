@@ -77,6 +77,7 @@ const { forms: FORMS, pick: formOf } = treeForms(
   BY_TREE = 2.4, // metres between two trunks at the least, and
   PIT = 0.95, // metres from a trunk in the paving to where nothing but its setts may lie, and
   LEVEL = 0.2, // how much higher or lower they may be there
+  YOUNG_CONE = 0.99, // the last of a black pine's forms, clad to the ground
   BEFORE_EYES = 6.5, // metres round a view's eyes, a cedar's bough and a little
   CROWN = 2.7, // metres from a wall within which no tree stands
   ROUND = Array.from({ length: 8 }, (_, i) => [Math.cos((i * Math.PI) / 4), Math.sin((i * Math.PI) / 4)]);
@@ -369,8 +370,8 @@ function treePlaces(isOpen, seed, clear = [], first = [], more = []) {
     fill(x, z, isDry ? { ...GREENS, clumps: GREENS.dry } : GREENS, 6);
   }
   for (const { x, z, isPlanted, size } of treesAround()) {
-    const kind = isPlanted ? 'blackPine' : random() < 0.7 ? 'ash' : 'maple';
-    if (isOpen(x, z)) set(kind, x, z, size);
+    const [kind, form] = isPlanted ? ['blackPine', random() < 0.85 ? YOUNG_CONE : 0] : [random() < 0.7 ? 'ash' : 'maple'];
+    if (isOpen(x, z)) set(kind, x, z, size, form);
   }
   for (const { kind, x, z, size } of hillTrees(numbers, isOpen)) if (isPastEyes({ x, z })) set(kind, x, z, size);
   for (const { kind, x, z, size } of [...coffeeGrounds.trees, ...centerGrounds.trees]) set(kind, x, z, size);
