@@ -91,7 +91,7 @@ function alongSquares(heightAt, cell, isFiner) {
 
 // The coarser country round a land; its own squares end where the land's begin, and where its roads run.
 function roundOf(
-  { size = 0, rect: told, cell = 16, fine, base, areas = [], ways = [], kerbs = [], flights = [], hem = 2, cover = null },
+  { size = 0, rect: told, cell = 16, fine, base, areas = [], ways = [], kerbs = [], flights = [], holes = [], hem = 2, cover = null },
   pools,
   heightAt,
   inner,
@@ -106,9 +106,14 @@ function roundOf(
       );
   // a shore is as crooked as a road, and the land beside it as steep
   const shores = pools.map(({ points }) => ({ line: [...points, points[0]], width: VERGE })),
-    { squares, has } = squaresUnder([...ways, ...flights.map(({ from, to, width }) => ({ line: [from, to], width }))], kerbs, shores, cell),
+    { squares, has } = squaresUnder(
+      [...ways, ...holes, ...flights.map(({ from, to, width }) => ({ line: [from, to], width }))],
+      kerbs,
+      shores,
+      cell,
+    ),
     isInner = (x, z) => x >= inner.x0 && x < inner.x1 && z >= inner.z0 && z < inner.z1,
-    laid = { heightAt, rect, base, cover, skirt: hem },
+    laid = { heightAt, rect, base, cover, holes, skirt: hem },
     ground = layGround({ ...laid, areas: [...areas, ...pools], cell, within: (x, z) => isInner(x, z) || has(x, z), tile: cell * 32 });
   if (!squares.size) return { half: most, ground };
   const side = cell * 8,
@@ -199,7 +204,7 @@ export function layCountry({
     coarse =
       round &&
       roundOf(
-        { base, kerbs, fine: cell, flights: far, ...round },
+        { base, kerbs, fine: cell, flights: far, holes: holes.filter(({ points }) => !points.every(([x, z]) => isInside(x, z))), ...round },
         pools.filter(isFar).map(({ area }) => area),
         worked,
         rect,
