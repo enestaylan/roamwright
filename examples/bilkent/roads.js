@@ -253,7 +253,7 @@ export const carriageways = () =>
   });
 
 /** Share of the bays taken in each car park, from the quietest to the busiest. */
-export const PARKED_SHARE = [0.25, 0.5];
+export const PARKED_SHARE = [0.25, 0.4];
 
 /**
  * @param {object[]} crossings Where people cross, as `paintedOnRoads` takes them.

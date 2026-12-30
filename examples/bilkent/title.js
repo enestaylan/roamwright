@@ -1,21 +1,21 @@
-/** The title of Bilkent's campus: the founder's statue on its square, the students about it and the faculties, early in the afternoon. @module */
+/** The title of Bilkent's campus: seen from the air over its axis, with the founder's square in the middle, in the afternoon. @module */
 
-/** The square on an autumn day, taken from the world itself (`node scripts/world-pictures.mjs examples/bilkent`), for `openTitle`. */
+/** The campus on an autumn day, taken from the world itself (`node scripts/world-pictures.mjs examples/bilkent`), for `openTitle`. */
 export const TITLE = {
   name: 'Bilkent University',
   icon: 'tree',
   over: 'The main campus, Ankara',
-  sub: 'The founder’s square and the faculties on their hill',
+  sub: 'The campus on its hill, over Ankara',
   light: 'night',
   theme: { accent: '#ffd49a' },
-  // the statue straight from the front in both, and the graduate in neither
+  // from the air over the axis: the founder on his square with the faculties at both hands, the library at its end, and Ankara
   picture: {
     src: './title.webp',
     sharp: './title-sharp.webp',
-    from: { eye: [-30.3, 1.9, 13], look: [-30.3, 3.9, 28.3], hour: 14, fov: 46, exposure: 1.16, without: ['graduate'] },
+    from: { eye: [-30, 56, 182], look: [-7, 13, -120], hour: 14.5, fov: 58, exposure: 1.1, without: ['graduate'] },
     tall: {
       src: './title-tall.webp',
-      from: { eye: [-30.3, 1.9, 10], look: [-30.3, 4.4, 28.3], hour: 14, fov: 58, exposure: 1.16, without: ['graduate'] },
+      from: { eye: [-30, 60, 190], look: [-10, 14, -120], hour: 14.5, fov: 66, exposure: 1.1, without: ['graduate'] },
     },
   },
   // the colours of that sky and square until the picture has come
