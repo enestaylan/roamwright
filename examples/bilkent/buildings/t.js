@@ -14,6 +14,7 @@ import { board, dressedAs, hose, picture, pots, seats, standing } from '../dress
 import { forUse } from '../house-uses.js';
 import { CHANGES, DAY, EVENING, LECTURES, OFFICE } from '../hours.js';
 import { HEALTH, SCIENCE } from '../notices.js';
+import { PANELS } from '../square.js';
 
 const CONCRETE = 0xc9c6bd,
   GREEN = 0x1f6a5e,
@@ -491,6 +492,19 @@ export const around = {
   ],
   // paved before the café, under its lean-to, and before the health centre
   aprons: [
+    {
+      // The tables stand on the upper paving, which turns round the planted bed beside the steps.
+      ...PANELS,
+      y: TERRACE_Y,
+      outline: [
+        [-33.2, -54],
+        [-40.5, -54],
+        [-40.5, -40.6],
+        [-37.2, -40.6],
+        [-37.2, -48.5],
+        [-33.2, -48.5],
+      ],
+    },
     {
       outline: [
         [-17.8, -38.2],

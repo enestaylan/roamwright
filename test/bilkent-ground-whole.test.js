@@ -9,6 +9,7 @@ import { layAround } from '../geometry/premises/around-house.js';
 import { buildOutside } from '../geometry/premises/building-outside.js';
 import { readBuilding } from '../geometry/premises/building-plan.js';
 import { closedSquares } from '../geometry/premises/closed-squares.js';
+import { doorsOut } from '../geometry/premises/doors-out.js';
 import { readMapLine } from '../geometry/maps/map-features.js';
 import { insidePolygon } from '../math/plane/polygon.js';
 import { closedBody, closedPlans } from '../examples/bilkent/bodies.js';
@@ -474,10 +475,14 @@ function approachAt(a, b) {
 }
 
 test('the west path of the prayer house meets the stair level and stays paved around its turn', () => {
+  // Follow the west door across the 1.5 m apron and the two 30 cm treads.
+  const door = doorsOut(plans.find(plan => plan.name === 'Mescit')).find(({ nx }) => nx < -0.9);
+  assert.ok(door);
+  const reach = 1.5 + 2 * 0.3;
   const {
     flight: { y0 },
     point,
-  } = approachAt(130.15, 194.44);
+  } = approachAt(door.x + reach * door.nx, door.z + reach * door.nz);
   for (const q of [-0.42, 0, 0.42]) {
     for (let d = 0.01; d <= 4; d += 0.05) {
       const [a, b] = point(q, d);
