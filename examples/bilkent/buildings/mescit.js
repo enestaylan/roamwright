@@ -12,6 +12,9 @@ const CREAM = 0xcdc6a4,
   GREEN = 0x3a7d5c,
   OAK = 0xa9804f,
   PAVING = 0xbdb6a8,
+  // The cage roof is level with the heads of the low slots from the street.
+  WALK = 1.6,
+  RAIL = { at: [0, 1], colour: 0x8b8e90 },
   QIBLA = 0.3316, // radians from the way of the long walls towards the east
   WEST = Math.PI / 2, // the turn of what stands with its back to the west wall
   EAST = -Math.PI / 2;
@@ -141,6 +144,30 @@ export const around = {
       surface: 'flags',
       colour: PAVING,
     },
+    // The side entrance is down two treads from the turn, below the pavement along the slots.
+    {
+      outline: [
+        [-3.4, 9.8],
+        [-2.1, 9.8],
+        [-0.1, 10.3],
+        [-0.1, 11.2],
+        [-3.4, 11.2],
+      ],
+      y: 0.3,
+      surface: 'flags',
+      colour: PAVING,
+    },
+    {
+      outline: [
+        [-2.9, 14.2],
+        [0, 14.2],
+        [0, 32.8],
+        [-2.9, 32.8],
+      ],
+      y: WALK,
+      surface: 'flags',
+      colour: PAVING,
+    },
   ],
   flights: [
     {
@@ -152,18 +179,19 @@ export const around = {
       steps: 10,
       surface: 'stone',
       colour: 0xc2bcae,
-      rail: { at: [0, 1], colour: 0x8b8e90 },
+      rail: RAIL,
     },
-    { from: [-2.1, 8.6], to: [-1.5, 8.6], y0: 0.3, y1: 0, width: 2, steps: 2, surface: 'stone', colour: 0xc2bcae },
+    { from: [-2.1, 8.6], to: [-1.5, 8.6], y0: 0.3, y1: 0, width: 2, steps: 2, rail: RAIL, surface: 'stone', colour: 0xc2bcae },
+    { from: [-1.45, 11.2], to: [-1.45, 14.2], y0: 0.3, y1: WALK, width: 2.7, steps: 8, rail: RAIL, surface: 'stone', colour: 0xc2bcae },
   ],
   ramps: [{ from: [1.6, -13.4], to: [1.6, -2.6], y0: -1.6, y1: 0, width: 1.6, rail: { colour: 0x8b8e90 }, surface: 'concrete' }],
   things: [
     { thing: 'wallName', text: 'MESCİT', high: 0.42, y: 2.78, places: [[7.6, -0.06, Math.PI]], color: GREEN },
     { thing: 'bench', places: [[12.8, -0.8, Math.PI]] },
     // on the pavement at the street's side, where the bags are fetched
-    { thing: 'barredCage', wide: 2.9, deep: 1.1, high: 1.45, every: 0.42, thick: 0.045, ajar: 0.5, y: 0.52, places: [[-0.65, 16, EAST]] },
-    { thing: 'sack', wide: 0.55, long: 0.7, cloth: 0x1d1f22, y: 0.55, places: [[-0.45, 15.3, 0.4], [-0.8, 16.5, 2.1], [-0.4, 17, 1.2]] }, // prettier-ignore
-    { thing: 'lyingSack', wide: 0.6, long: 0.8, cloth: 0x23262a, y: 0.55, places: [[-0.6, 15.95, 1.4]] },
+    { thing: 'barredCage', wide: 2.9, deep: 1.1, high: 1.45, every: 0.42, thick: 0.045, ajar: 0.5, y: WALK, places: [[-0.65, 16, EAST]] },
+    { thing: 'sack', wide: 0.55, long: 0.7, cloth: 0x1d1f22, y: WALK, places: [[-0.45, 15.3, 0.4], [-0.8, 16.5, 2.1], [-0.4, 17, 1.2]] }, // prettier-ignore
+    { thing: 'lyingSack', wide: 0.6, long: 0.8, cloth: 0x23262a, y: WALK, places: [[-0.6, 15.95, 1.4]] },
   ],
 };
 
@@ -192,7 +220,7 @@ export const guessed = [
   'every wall within: the place to wash, the room for women, the prayer room; no picture of the inside was found',
   'the rows of the carpets and the niche lie towards the qibla, 159.8 degrees from north, which the house itself was not built to',
   'the slots of the south and east walls, and where the plain door in the west wall is: north of the blank stretch that the street view shows',
-  'the steps and the ramp before the porch, and the bench',
+  'the steps and the ramp before the porch, the turn and rise of the west path, and the bench',
 ];
 /** Who is where at which hours. Nobody is shown at prayer; what is seen are people on their way to and from it. */
 export const life = [
