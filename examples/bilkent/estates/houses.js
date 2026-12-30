@@ -133,6 +133,6 @@ export const estateHouses = () =>
       row = WALLS.find(([ways]) => ways.includes(way));
     return {
       ...{ outline, storeys, age, seed: seedOf(way), use: kind === 'arcade' ? 'shop' : 'home' },
-      style: { ...style, ...(tile && { slates: [tile[0]] }), ...(row && { walls: [['render', [row[1][way % 2]]]] }) },
+      style: { ...style, washing: false, ...(tile && { slates: [tile[0]] }), ...(row && { walls: [['render', [row[1][way % 2]]]] }) },
     };
   });
