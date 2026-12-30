@@ -23,6 +23,7 @@
  * @need the address bar, the tab's title and Back and Forward that follow a visitor from place to place
  * @module
  */
+import { mapPictureSet } from './html-text.js';
 import { createPanelHistory, pathUnderPanel } from './panel-history.js';
 import { PLACE_FOLDER, wholeName } from './place-addresses.js';
 import { createUrlRouter, decodeRouteSegment } from './url-router.js';
@@ -52,7 +53,7 @@ function holdPictures(doc) {
   for (const each of doc?.querySelectorAll?.('img[src], source[srcset]') ?? [])
     for (const name of ['srcset', 'src']) {
       const address = each.getAttribute(name);
-      if (address && !/[\s,]/.test(address)) each.setAttribute(name, whole(address)); // (of a list each would have to be mended)
+      if (address) each.setAttribute(name, name === 'srcset' ? mapPictureSet(address, whole) : whole(address));
     }
 }
 
