@@ -28,7 +28,8 @@ const boxOf = points => {
   return { x0, z0, x1, z1 };
 };
 
-export const ROUNDING = 1e-8; // square metres, so the two halves of a long road cannot both reject a point on their shared line
+/** How far outside its line a place still counts as in a part: square metres, so the two halves of a long road cannot both reject a point on their shared line. */
+export const ROUNDING = 1e-8;
 /** @param {number[][]} part A convex part as `convexParts` gives it. @param {number} x @param {number} z @returns {boolean} Whether the place lies in it, or on its edge. */
 export const inConvex = (part, x, z) => {
   for (let i = 0, j = part.length - 1; i < part.length; j = i++)
@@ -39,10 +40,10 @@ export const inConvex = (part, x, z) => {
 /** The number of a square, for a file of its own. @param {number} i @param {number} j @returns {number} */
 export const squareKey = (i, j) => i * 8192 + j;
 /**
- * @param {number} tile As `createFiledParts` takes it. @param {() => Map} [squares] What each level keeps its squares in.
+ * @param {number} tile As `createFiledParts` takes it.
  * @returns {{ side: number, squares: Map }[]} The levels things are filed in, the finest first.
  */
-export const levelsOf = (tile, squares = () => new Map()) => SIDES.map(side => ({ side: Math.max(side, tile / 6), squares: squares() }));
+export const levelsOf = tile => SIDES.map(side => ({ side: Math.max(side, tile / 6), squares: new Map() }));
 /** @param {ReturnType<typeof levelsOf>} levels @param {{ x0: number, z0: number, x1: number, z1: number }} box @returns {{ side: number, squares: Map }} In which of them a thing so wide is filed. */
 export function levelFor(levels, { x0, z0, x1, z1 }) {
   const wide = Math.max(x1 - x0, z1 - z0);
@@ -52,7 +53,7 @@ export function levelFor(levels, { x0, z0, x1, z1 }) {
 /**
  * @typedef {object} FiledPart Whatever was told of it, and these.
  * @property {number[][]} part Its corners.
- * @property {{ x0: number, z0: number, x1: number, z1: number }} box
+ * @property {number} number Its place among all that were filed there.
  * @property {number} order A later one lies over an earlier.
  */
 
@@ -66,15 +67,23 @@ export function levelFor(levels, { x0, z0, x1, z1 }) {
 export function createFiledParts(nextOrder, tile = 48) {
   const levels = levelsOf(tile),
     used = []; // the levels anything is filed in, for a place is asked of each
-  let count = 0;
+  let count = 0,
+    filed = 0,
+    boxes = new Float64Array(256); // round each part: from x and z to x and z
   const next = nextOrder ?? (() => count++);
   return {
     file(part, row) {
       const box = boxOf(part),
-        piece = { ...row, part, box, order: next() },
+        piece = { ...row, part, order: next(), number: filed },
         level = levelFor(levels, box),
         { side, squares } = level;
       if (!used.includes(level)) used.push(level);
+      if (boxes.length < (filed + 1) * 4) {
+        const more = new Float64Array(boxes.length * 2);
+        more.set(boxes);
+        boxes = more;
+      }
+      boxes.set([box.x0, box.z0, box.x1, box.z1], filed++ * 4);
       for (let i = Math.floor(box.x0 / side); i <= Math.floor(box.x1 / side); i++)
         for (let j = Math.floor(box.z0 / side); j <= Math.floor(box.z1 / side); j++) {
           const key = squareKey(i, j),
@@ -91,9 +100,11 @@ export function createFiledParts(nextOrder, tile = 48) {
         if (!list) continue;
         for (let i = list.length - 1; i >= 0; i--) {
           const one = list[i],
-            { box, part } = one;
+            { part } = one,
+            n = one.number * 4;
           if (top && one.order < top.order) break;
-          if (x < box.x0 - ROUNDING || x > box.x1 + ROUNDING || z < box.z0 - ROUNDING || z > box.z1 + ROUNDING) continue;
+          if (x < boxes[n] - ROUNDING || x > boxes[n + 2] + ROUNDING || z < boxes[n + 1] - ROUNDING || z > boxes[n + 3] + ROUNDING)
+            continue;
           if ((!isMeant || isMeant(one)) && inConvex(part, x, z)) {
             top = one;
             break;
@@ -110,8 +121,8 @@ export function createFiledParts(nextOrder, tile = 48) {
             if (!list) continue;
             for (let k = 0; k < list.length; k++) {
               const one = list[k],
-                { box } = one;
-              if (box.x1 >= x0 && box.x0 <= x1 && box.z1 >= z0 && box.z0 <= z1 && isMeant(one)) return true;
+                n = one.number * 4;
+              if (boxes[n + 2] >= x0 && boxes[n] <= x1 && boxes[n + 3] >= z0 && boxes[n + 1] <= z1 && isMeant(one)) return true;
             }
           }
       return false;
@@ -121,8 +132,10 @@ export function createFiledParts(nextOrder, tile = 48) {
       for (const { side, squares } of used)
         for (let i = Math.floor(x / side); i <= Math.floor((x + size - 1e-6) / side); i++)
           for (let j = Math.floor(z / side); j <= Math.floor((z + size - 1e-6) / side); j++)
-            for (const one of squares.get(squareKey(i, j)) ?? [])
-              if (one.box.x1 > x && one.box.x0 < x + size && one.box.z1 > z && one.box.z0 < z + size) found.add(one);
+            for (const one of squares.get(squareKey(i, j)) ?? []) {
+              const n = one.number * 4;
+              if (boxes[n + 2] > x && boxes[n] < x + size && boxes[n + 3] > z && boxes[n + 1] < z + size) found.add(one);
+            }
       return [...found].sort((a, b) => a.order - b.order);
     },
   };
