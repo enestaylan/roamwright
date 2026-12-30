@@ -515,6 +515,7 @@ export default {
 
 /** What stands before its doors, in the plan's frame: the porch over the road, its steps, ramp and flags. */
 export const around = {
+  services: { pipes: 0, boxes: 0, units: 0, hoods: 0, lights: 0, stairs: 0, networks: false, bare: [[-33, -20]], seed: 47 },
   porches: [
     {
       outline: [

@@ -3030,10 +3030,6 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 `nearFarMesh` of `rendering/towns/near-far-mesh.js`: [its smallest example](rendering-towns.md#bicycles-market-carts-or-hydrants-that-are-fine-near-by-and-cost-little-from-afar).
 
-## Bicycles, stands, carts and cabinets that stand on a slope without a foot in the air
-
-`feetOnGround` of `geometry/towns/feet-on-ground.js`: [its smallest example](geometry-towns-a-f.md#bicycles-stands-carts-and-cabinets-that-stand-on-a-slope-without-a-foot-in-the-air).
-
 ## Birds that sit in the crown of a tree
 
 `crownRoosts` of `geometry/plants/crown-roosts.js`: [its smallest example](geometry-plants.md#birds-that-sit-in-the-crown-of-a-tree).
@@ -3910,6 +3906,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 `buildFarFlats` of `geometry/towns/far-flats.js`: [its smallest example](geometry-towns-a-f.md#quarters-of-tall-flats-on-the-horizon).
 
+## Recycling bins in several colours, a wooden hut and bowls for street cats and dogs
+
+`RECYCLED` of `geometry/towns/kind-things.js`: [its smallest example](geometry-towns-g-l.md#recycling-bins-in-several-colours-a-wooden-hut-and-bowls-for-street-cats-and-dogs).
+
 ## Reed walls and thatch for a hut
 
 `reedWall` of `geometry/towns/reed-parts.js`: [its smallest example](geometry-towns-m-r.md#reed-walls-and-thatch-for-a-hut).
@@ -3993,6 +3993,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 ## Seats, doors or guards at even distances round a hall or a fire
 
 `placesOnArc` of `math/plane/arc-places.js`: [its smallest example](math-plane.md#seats-doors-or-guards-at-even-distances-round-a-hall-or-a-fire).
+
+## Security cameras, bulkhead lamps, wifi boxes, alarm boxes and meter boxes on the walls of a house
+
+`layWallService` of `geometry/premises/wall-services.js`: [its smallest example](geometry-premises.md#security-cameras-bulkhead-lamps-wifi-boxes-alarm-boxes-and-meter-boxes-on-the-walls-of-a-house).
 
 ## Several geometries of one material as one mesh
 
@@ -4300,7 +4304,7 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 ## The back and the roof of a large house that do not look new from the box
 
-`serviceRows` of `geometry/premises/front-services.js`: [its smallest example](geometry-premises.md#the-back-and-the-roof-of-a-large-house-that-do-not-look-new-from-the-box).
+`houseServices` of `geometry/premises/front-services.js`: [its smallest example](geometry-premises.md#the-back-and-the-roof-of-a-large-house-that-do-not-look-new-from-the-box).
 
 ## The beasts of my world shaded by its own noise, or its own breeds given to a builder
 
@@ -4513,6 +4517,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 ## The height of a ship's deck, a raft or a platform under somebody's feet while it rides and rolls
 
 `createRidingDeck` of `motion/ships/riding-deck.js`: [its smallest example](motion-ships.md#the-height-of-a-ships-deck-a-raft-or-a-platform-under-somebodys-feet-while-it-rides-and-rolls).
+
+## The house of a lift, the head of the stairs, roof lights, aerials, coolers and sun panels on a flat roof
+
+`buildRoofThing` of `geometry/towns/city-roof-things.js`: [its smallest example](geometry-towns-a-f.md#the-house-of-a-lift-the-head-of-the-stairs-roof-lights-aerials-coolers-and-sun-panels-on-a-flat-roof).
 
 ## The houses of an old quarter, no two alike, without telling each
 

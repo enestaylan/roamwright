@@ -288,6 +288,7 @@ export default {
 
 /** What stands before its doors. */
 export const around = {
+  services: { pipes: 0, boxes: 0, units: 0, hoods: 0, lights: 0, stairs: 0, seed: 61 },
   ramps: [{ from: [-2.1, 8.1], to: [-1.4, 1.4], y0: -0.3, y1: 0, width: 1.5, rail: { colour: GREY } }],
   things: [
     {

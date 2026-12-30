@@ -86,6 +86,7 @@ const AROUND = {
     ports: oarPorts({ oars: { banks: [0.6], n: 1, z: 0, gap: 1, reach: [0.6, 2] } }, { frame: () => [0.7], uAt: () => 0 }),
   }),
   night: () => 0,
+  country: () => ({ heightAt: groundAt, edgesAhead: () => false }), // a laid land with no kerb left to lay
   eye: () => ({ x: 0, y: 1.6, z: 0 }),
   barrier: () => new THREE.Object3D(),
   family: () => ({ id: 'family' }),

@@ -13,43 +13,41 @@
  * feetOnGround(faces, 0, row, { heightAt: x => x * 0.06 }); // each wheel is on the slope now
  * ```
  *
- * @level part
+ * @level place
  * @need bicycles, stands, carts and cabinets that stand on a slope without a foot in the air
  * @module
  */
+import { CityFaces } from '../builder/city-surface.js';
+import { buildFitting } from './street-fittings.js';
 
 const FOOT = 0.04, // metres over its foot up to which a corner stands on the ground
-  APART = 0.45, // metres from one place where the ground is asked for to the next
-  STEEP = 0.4; // metres in one: more than that is the edge of something, not a slope
+  APART = 0.3, // metres from one place where the ground is asked for to the next
+  STEEP = 0.4, // metres in one: more than that is the edge of something, not a slope
+  UNEVEN = 0.04, // metres of a step that are none: a joint of paving, the lip of a lawn
+  STEP = 0.2, // metres by which a better place is looked for
+  // the ways it is looked for, as shares along the thing's front and out of it: along first
+  WAYS = [[1, 0], [-1, 0], [0, 1], [0, -1], [0.7, 0.7], [-0.7, 0.7], [0.7, -0.7], [-0.7, -0.7]]; // prettier-ignore
 
 /** The kinds that stay level on a slope. */
 const LEVEL = new Set([
-  ...['cabinet', 'transformer', 'binCage', 'chargingPost', 'cashMachine', 'returnBox', 'vendingMachine', 'parcelLockers'],
+  ...['cabinet', 'transformer', 'binCage', 'recyclingPoint', 'chargingPost', 'cashMachine', 'returnBox', 'vendingMachine', 'parcelLockers'],
   ...['stop', 'kiosk', 'pillar', 'tallSign', 'noticeBoard', 'wayBoard', 'wordPanel', 'binNiche'],
 ]);
 
-/**
- * Sets the last faces, those of one thing, on the ground. Where the ground breaks off under it, at the edge of a terrace, it is left as it stands.
- *
- * @param {import('../builder/city-surface.js').CityFaces} faces What the thing was added to; the corners in its `position` are moved.
- * @param {number} from How many faces there were before it.
- * @param {import('./street-fittings.js').Fitting} row The thing, as `buildFitting` took it, with its `y`.
- * @param {object} o
- * @param {(x: number, z: number) => number} o.heightAt The ground's height, metres.
- * @param {boolean} [o.level] Whether it stays level; as its kind does unless told.
- */
-export function feetOnGround(faces, from, { kind, x, y, z, ax, az }, { heightAt, level = LEVEL.has(kind) }) {
-  const { position } = faces,
-    [first, last] = [from * 12, faces.faces * 12],
-    alongOf = at => (position[at] - x) * ax + (position[at + 2] - z) * az,
-    outOf = at => (position[at + 2] - z) * ax - (position[at] - x) * az;
+// How far the feet of a thing reach along it and out of it, metres; nothing if it touches the ground nowhere.
+function feetOf({ position, faces }, from, { x, y, z, ax, az }) {
   let [left, right, back, front] = [Infinity, -Infinity, Infinity, -Infinity];
-  for (let at = first; at < last; at += 3) {
+  for (let at = from * 12; at < faces * 12; at += 3) {
     if (position[at + 1] > y + FOOT) continue;
-    const [u, out] = [alongOf(at), outOf(at)];
+    const [dx, dz] = [position[at] - x, position[at + 2] - z],
+      [u, out] = [dx * ax + dz * az, dz * ax - dx * az];
     [left, right, back, front] = [Math.min(left, u), Math.max(right, u), Math.min(back, out), Math.max(front, out)];
   }
-  if (!(right >= left)) return; // nothing of it touches the ground
+  return right >= left ? [left, right, back, front] : null;
+}
+
+// The ground under those feet as a net of heights over `y`, and whether it breaks off somewhere among them.
+function groundUnder([left, right, back, front], { x, y, z, ax, az }, heightAt) {
   const [columns, rows] = [Math.max(1, Math.ceil((right - left) / APART)), Math.max(1, Math.ceil((front - back) / APART))],
     [wide, deep] = [(right - left) / columns || 1, (front - back) / rows || 1],
     rise = Array.from({ length: (columns + 1) * (rows + 1) }, (_, n) => {
@@ -58,13 +56,75 @@ export function feetOnGround(faces, from, { kind, x, y, z, ax, az }, { heightAt,
     }),
     isBroken = rise.some(
       (height, n) =>
-        (n % (columns + 1) < columns && Math.abs(rise[n + 1] - height) > STEEP * wide) ||
-        (n < (columns + 1) * rows && Math.abs(rise[n + columns + 1] - height) > STEEP * deep),
+        (n % (columns + 1) < columns && Math.abs(rise[n + 1] - height) > STEEP * wide + UNEVEN) ||
+        (n < (columns + 1) * rows && Math.abs(rise[n + columns + 1] - height) > STEEP * deep + UNEVEN),
     );
+  return { columns, rows, wide, deep, rise, isBroken };
+}
+
+/**
+ * Whether things may stand where they are told: a thing over the edge of a terrace, a kerb or a step has a foot in the air whatever is done, so it goes to the nearest place that bears all of it, or nowhere.
+ * Every kind and size is measured once, however many there are.
+ *
+ * ```js
+ * const bearing = groundBearing({ heightAt: x => (x > 0.2 ? 0.5 : 0) }); // a terrace
+ * bearing({ kind: 'postBin', x: 0.2, z: 0, ax: 1, az: 0, pick: 0.5 }).x; // a step beside it
+ * ```
+ *
+ * @param {object} o
+ * @param {(x: number, z: number) => number} o.heightAt The ground's height, metres.
+ * @param {number} [o.reach=3] Metres it may go.
+ * @returns {(row: object, isFree?: (x: number, z: number) => boolean) => object | null} Gives a row of `buildFitting` back as it is where the ground bears it, else moved to the nearest place that does and
+ *   `isFree` allows, along its own front rather than off it; `null` if there is none. One with a `y` of its own is let be.
+ */
+export function groundBearing({ heightAt, reach = 3 }) {
+  const measured = new Map(),
+    feetFor = ({ x: _x, z: _z, ax: _ax, az: _az, pick: _pick, ...kind }) => {
+      const key = JSON.stringify(kind);
+      if (!measured.has(key)) {
+        const [faces, row] = [new CityFaces(), { ...kind, x: 0, y: 0, z: 0, ax: 1, az: 0, pick: 0.5 }];
+        buildFitting(faces, row);
+        measured.set(key, feetOf(faces, 0, row));
+      }
+      return measured.get(key);
+    },
+    bears = (feet, row, x, z) => !groundUnder(feet, { ...row, x, y: 0, z }, heightAt).isBroken;
+  return (row, isFree = () => true) => {
+    const feet = row.y === undefined && feetFor(row);
+    if (!feet || bears(feet, row, row.x, row.z)) return row;
+    for (let far = STEP; far <= reach + 1e-6; far += STEP)
+      for (const [along, out] of WAYS) {
+        const x = row.x + (row.ax * along - row.az * out) * far,
+          z = row.z + (row.az * along + row.ax * out) * far;
+        if (isFree(x, z) && bears(feet, row, x, z)) return { ...row, x, z };
+      }
+    return null;
+  };
+}
+
+/**
+ * Sets the last faces, those of one thing, on the ground. Where the ground breaks off under it, at the edge of a terrace, it is left as it stands: {@link groundBearing} finds it a better place.
+ *
+ * @param {import('../builder/city-surface.js').CityFaces} faces What the thing was added to; the corners in its `position` are moved.
+ * @param {number} from How many faces there were before it.
+ * @param {import('./street-fittings.js').Fitting} row The thing, as `buildFitting` took it, with its `y`.
+ * @param {object} o
+ * @param {(x: number, z: number) => number} o.heightAt The ground's height, metres.
+ * @param {boolean} [o.level] Whether it stays level; as its kind does unless told.
+ */
+export function feetOnGround(faces, from, row, { heightAt, level = LEVEL.has(row.kind) }) {
+  const { position } = faces,
+    { x, y, z, ax, az } = row,
+    [first, last] = [from * 12, faces.faces * 12],
+    feet = feetOf(faces, from, row);
+  if (!feet) return;
+  const [left, , back] = feet,
+    { columns, rows, wide, deep, rise, isBroken } = groundUnder(feet, row, heightAt);
   if (isBroken) return;
   const share = (value, most) => Math.min(most, Math.max(0, value)),
     under = at => {
-      const [i, j] = [share((alongOf(at) - left) / wide, columns), share((outOf(at) - back) / deep, rows)],
+      const [dx, dz] = [position[at] - x, position[at + 2] - z],
+        [i, j] = [share((dx * ax + dz * az - left) / wide, columns), share((dz * ax - dx * az - back) / deep, rows)],
         [column, line] = [Math.min(columns - 1, Math.floor(i)), Math.min(rows - 1, Math.floor(j))],
         n = line * (columns + 1) + column,
         near = rise[n] + (rise[n + 1] - rise[n]) * (i - column),

@@ -4,7 +4,8 @@ import { test } from 'node:test';
 import { MeshBasicMaterial, PerspectiveCamera } from 'three';
 
 import { solidsAround } from '../geometry/premises/around-house.js';
-import { buildInSquares, buildNearAndFar } from '../geometry/towns/furnished-ways.js';
+import { groundBearing } from '../geometry/towns/feet-on-ground.js';
+import { buildInSquares, buildNearAndFar, furnishWays } from '../geometry/towns/furnished-ways.js';
 import { PLAIN_KINDS } from '../geometry/towns/street-fittings.js';
 import { nearFarMesh } from '../rendering/towns/near-far-mesh.js';
 
@@ -94,4 +95,31 @@ test('what stands before its place bars the way there', () => {
     [box] = solidsAround(house, { things: [{ thing: 'trolleys', places: [[3, 8, 0]] }] }, { trolleys: [0.6, 2, 1] }),
     outs = box.points.map(([, z]) => z);
   assert.deepEqual([Math.min(...outs), Math.max(...outs)], [8, 10]);
+});
+
+test('what would stand over the edge of a terrace goes a step aside along its own front, or nowhere where there is no room', () => {
+  const heightAt = x => (x > 20.2 ? 0.8 : 0),
+    bearing = groundBearing({ heightAt }),
+    bin = { ...row, kind: 'bench', ax: 1, az: 0 },
+    moved = bearing(bin);
+  assert.ok(moved.x < 20 && moved.x > 19 && moved.z === bin.z);
+  assert.equal(bearing(moved), moved);
+  assert.equal(
+    bearing(bin, () => false),
+    null,
+  );
+  assert.equal(bearing({ ...bin, x: 10 }).x, 10);
+  const told = { ...bin, y: 0 };
+  assert.equal(bearing(told), told);
+});
+
+test('what is set out along a road over a step in the ground all stands on it', () => {
+  const heightAt = (x, z) => Math.floor(x / 17) * 0.7 - Math.floor(z / 9) * 0.4,
+    ways = [{ line: [[0, 0], [400, 0]], width: 7, things: [{ kind: 'bench', every: 9, side: 1, back: 2 }, { kind: 'roadLamp', every: 21, side: -1 }] }], // prettier-ignore
+    bearing = groundBearing({ heightAt }),
+    off = rows => rows.filter(each => bearing(each) !== each).length,
+    [before, after] = [furnishWays({ ways, seed: 3 }), furnishWays({ ways, heightAt, seed: 3 })];
+  assert.ok(off(before) > 2);
+  assert.equal(off(after), 0);
+  assert.ok(after.length > before.length * 0.8);
 });

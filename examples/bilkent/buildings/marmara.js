@@ -616,6 +616,7 @@ const troughs = {
 
 /** What stands before its doors, for the land and the place; the plan has nothing of it. */
 export const around = {
+  services: { pipes: 0, boxes: 0, units: 0, hoods: 0, lights: 0, stairs: 0, seed: 59 },
   things: [troughs],
   // the last one climbs the bank from the slate to the campus's footpath
   flights: [

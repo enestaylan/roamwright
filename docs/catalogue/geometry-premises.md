@@ -706,6 +706,19 @@ console.log(climbs[0].part, climbs[0].footAt(climbs[0].u0)); // flight, and how 
 
 **Gives back:** Round stairs have none.
 
+## Security cameras, bulkhead lamps, wifi boxes, alarm boxes and meter boxes on the walls of a house
+
+`layWallService` of `geometry/premises/wall-services.js` ([Parts](part.md)). The small things on the outer walls of a house of today: a camera under its dark dome, the lamp over a side door, the box of a wireless network, the alarm's, the meters' beside a door. They go into the faces of the wall, so that they cost no draw of their own, and the lamp and the alarm's light burn by night. Worker-safe.
+
+```js
+import { CityFaces } from 'roamwright/geometry/builder/city-surface.js';
+import { layWallService } from 'roamwright/geometry/premises/wall-services.js';
+
+const faces = new CityFaces(); // its frame stands at the foot of the wall and looks out of it
+layWallService(faces, 'doorLamp', [0, 2.6]);
+layWallService(faces, 'camera', [0.9, 2.9]);
+```
+
 ## Several storeys with the same walls and other rooms in them, their doors numbered
 
 `roomsTold` of `geometry/premises/rooms-told.js` ([Parts](part.md)). One plan of walls for many storeys: the cuts of a storey told once, and for each storey what its rooms are, by their names. Worker-safe.
@@ -727,17 +740,19 @@ export const storeys = [
 
 ## The back and the roof of a large house that do not look new from the box
 
-`serviceRows` of `geometry/premises/front-services.js` ([Parts](part.md)). What a house of today carries outside because it is in use, set where its windows and doors leave room: drainpipes down the walls, boxes of air conditioners under some windows, ventilation units and hoods on a flat roof. A house has it by the word `services` of what stands `around` it. Worker-safe.
+`houseServices` of `geometry/premises/front-services.js` ([Parts](part.md)). What a house of today carries outside because it is in use, set where its windows and doors leave room: drainpipes down the walls, boxes of air conditioners under some windows, a lamp and a camera at a door, the boxes of the network, the alarm and the meters; on a flat roof the house of a lift over its shaft, the head of the stairs, ventilation units and hoods, roof lights, aerials, panels to the sun. A house has it by the word `services` of what stands `around` it. Worker-safe.
 
 ```js
+import { CityFaces } from 'roamwright/geometry/builder/city-surface.js';
 import { readBuilding } from 'roamwright/geometry/premises/building-plan.js';
-import { serviceRows } from 'roamwright/geometry/premises/front-services.js';
+import { houseServices } from 'roamwright/geometry/premises/front-services.js';
 
 const plan = { name: 'house', outline: [[0, 0], [0, 12], [30, 12], [30, 0]], storeys: [{ height: 3.4, rooms: { name: 'hall', doors: [{ at: [9, 0] }] } }] };
-const rows = serviceRows(readBuilding(plan), { pipes: 12, boxes: 0.2, units: 2, hoods: 3 }); // as a room's `things`
+const { things, build } = houseServices(readBuilding(plan), { pipes: 12, boxes: 0.2, units: 2, hoods: 3 }); // `things` as a room's
+build(new CityFaces(), new CityFaces()); // the small ones and the roof's, into the faces of the house
 ```
 
-**Gives back:** Rows as a room's `things`, heights over the ground floor.
+**Gives back:** `things`: rows as a room's, heights over the ground floor; `build` adds what is of faces.
 
 ## The corridors, halls and stairs of a school of art hung with work, with no long bare wall in the house
 
