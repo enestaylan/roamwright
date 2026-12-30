@@ -228,7 +228,7 @@ export function createPlacePeople({
         beside = [0, -1, 1][i] * manners.beside;
       way.x.length = way.y.length = way.z.length = way.at.length = 0;
       layer.put(way, figure.ax, figure.az);
-      if (from) for (const point of [...from.by].reverse().slice(isDoor(from) ? 1 : 0)) layer.put(way, ...aside(point, from, beside));
+      if (from) for (const point of [...from.by].reverse().slice(isDoor(from) ? 1 : 0)) layer.cross(way, ...aside(point, from, beside));
       for (const { link, from: begin, to } of legs) {
         const half = Math.max(0.15, net.links[link].width / 2 - 0.7),
           room = Math.min(manners.beside / half, 0.9),
@@ -236,11 +236,11 @@ export function createPlacePeople({
           own = clamp(lerp(-0.25, 0.9, party.own), party.size > 1 ? room - 1 : -1, party.size > 2 ? 1 - room : 1);
         layer.lay(way, net.links[link], begin, to, own + (beside / manners.beside) * room);
       }
-      for (const point of place.by) layer.put(way, ...aside(point, place, beside));
-      if (member.spot && !isDoor(place) && !isQueue(place)) layer.put(way, ...comesTo(member));
+      for (const point of place.by) layer.cross(way, ...aside(point, place, beside));
+      if (member.spot && !isDoor(place) && !isQueue(place)) layer.cross(way, ...comesTo(member));
       if (isQueue(place)) {
         const { x, z } = place.line[Math.min(place.waits.indexOf(member), place.line.length - 1)];
-        layer.put(way, x, z);
+        layer.cross(way, x, z);
       }
       layer.bend(way, clamp(party.own + (beside / manners.beside) * 0.3, 0, 1));
       member.gone = 0;

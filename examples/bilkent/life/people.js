@@ -7,6 +7,7 @@ import { STUDENT_LOOKS, STUDENT_SECONDS } from 'roamwright/geometry/people/looks
 import { TODAY_CUTS } from 'roamwright/geometry/people/persons-today.js';
 import { wardrobeOf } from 'roamwright/geometry/people/peoples-today.js';
 import { createPlaceLife } from 'roamwright/rendering/world/place-life.js';
+import { EXTRA_POSTS } from '../extras/index.js';
 import { HOME_LOOKS, childrenAtPlay } from '../lojmans/people.js';
 import { HEADSCARVES, campusOutdoors } from './outdoors.js';
 import { ODEON_POSTS, odeonPeople } from '../odeon/life.js';
@@ -53,7 +54,7 @@ export const campusLife = (hour, flights, standing, lamps) =>
     without: HEADSCARVES,
     ...{ startLine: startRoads, showLine: showShuttle },
     posts: [
-      { posts: OUTDOOR_POSTS, seed: 3 },
+      { posts: [...OUTDOOR_POSTS, ...EXTRA_POSTS], seed: 3 },
       { posts: ODEON_POSTS, seed: 9 },
     ],
   });

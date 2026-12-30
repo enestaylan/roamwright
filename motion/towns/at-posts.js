@@ -33,6 +33,8 @@ import { createGaze, leadGaze, lookBeside } from './street-gaze.js';
  * @property {Record<string, number>} [at] What their hands are at, each with how often (`PASTIMES`, motion/people/pastimes.js); '' for nothing.
  * @property {number[]} [minutes=[0.4, 1.6]] How long at one place, from and to.
  * @property {number | [number, number][]} [hours=1] When they are there, 0 or 1 by the hour (`shareAt`).
+ * @property {string} [rest='wait'] How they rest there, standing (`wait`, `talk`) or on what stands there: `sit`, as of a `Stay` (place-spots.js); who sits has one place alone.
+ * @property {number} [perch=0] Of who sits: how much lower the feet stand. @property {number} [table=0] And how far before them a table is.
  * @property {number} [looksAbout=1] How much they look round at what goes on, 0 to 1.
  */
 
@@ -59,10 +61,12 @@ export function createPosts({ posts, heightAt, free = null, hour: begins = 12, s
   if (!posts?.length) throw new RangeError('createPosts: give one of its `posts` or more, each with its `spots`');
   const random = mulberry32(seed + 71993),
     covers = [],
-    keepers = posts.map(({ spots, at = { '': 1 }, minutes = [0.4, 1.6], hours = 1, looksAbout = 1, y }) => ({
-      ...{ spots, at, minutes, hours, looksAbout, y },
-      ...{ spot: Math.floor(random() * spots.length), until: 0, task: '' },
-    })),
+    keepers = posts.map(
+      ({ spots, at = { '': 1 }, minutes = [0.4, 1.6], hours = 1, looksAbout = 1, y, rest = 'wait', perch = 0, table = 0 }) => ({
+        ...{ spots, at, minutes, hours, looksAbout, y, rest, perch, table },
+        ...{ spot: Math.floor(random() * spots.length), until: 0, task: '' },
+      }),
+    ),
     figures =
       dressed ??
       posts.map(({ look }, i) => ({
@@ -80,7 +84,7 @@ export function createPosts({ posts, heightAt, free = null, hour: begins = 12, s
   keepers.forEach((keeper, i) => {
     const [ax, az, yaw] = keeper.spots[keeper.spot];
     begin(keeper);
-    Object.assign(figures[i], { settled: 1, ax, az, yaw, dir: yaw, ground: keeper.y ?? heightAt(ax, az), at: keeper.task, doing: 1, home: isOn(keeper) ? 1 : -1, out: isOn(keeper) ? 1 : 0 });
+    Object.assign(figures[i], { role: keeper.rest, perch: keeper.perch, table: keeper.table, settled: 1, ax, az, yaw, dir: yaw, ground: keeper.y ?? heightAt(ax, az), at: keeper.task, doing: 1, home: isOn(keeper) ? 1 : -1, out: isOn(keeper) ? 1 : 0 });
   }); // prettier-ignore
 
   function next(keeper) {
@@ -98,7 +102,7 @@ export function createPosts({ posts, heightAt, free = null, hour: begins = 12, s
       return;
     }
     figure.speed = 0;
-    figure.role = 'wait';
+    figure.role = keeper.rest;
     const left = wrapRadians(yaw - figure.yaw);
     figure.yaw += clamp(left, -TURNS * dt, TURNS * dt);
     const isAtIt = figure.at === keeper.task && now < keeper.until;

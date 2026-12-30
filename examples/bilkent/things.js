@@ -61,7 +61,7 @@ const STANDING = [
   { kind: 'noticeBoard', to: [-40, 22], papers: 11, at: '-51.2,19.4' },
   { kind: 'noticeBoard', to: [-20, 70], papers: 7, wide: 1.2, at: '-13.6,62.6' },
   { kind: 'pillar', posters: 16, at: '-12.2,17.6', solid: [0.6, 0.6, 3] },
-  { kind: 'bicycles', at: '-12.6,22.6 -51.4,38.6 119,-309.2 121.6,-309.2' },
+  { kind: 'bicycles', parked: 0.55, colour: 0x2f5f46, at: '-12.6,22.6 -51.4,38.6 119,-309.2 121.6,-309.2' },
   { kind: 'bollard', at: '-46,12.6 -43,12.5 -18,12.2 -15,12.2' },
   { kind: 'hydrant', at: '-52.2,49.4' },
   { kind: 'cabinet', to: [-30, 30], at: '-8.8,47.6' },

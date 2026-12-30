@@ -711,7 +711,8 @@ export const around = {
   porches: [
     // the wall over the portal, and the beams under it, each lower than the one before it
     { outline: [[0, PORTAL + 6], [DEEP, PORTAL + 3.8], [DEEP, PORTAL - 3.8], [0, PORTAL - 6]], under: 10.3, thick: 2.65, surface: 'stone', colour: TRAVERTINE }, // prettier-ignore
-    ...[0, 0.75, 1.5, 2.25, 3].map((x, i) => {
+    // the first a little behind the wall it bears
+    ...[0.02, 0.75, 1.5, 2.25, 3].map((x, i) => {
       const half = 6 - (x + 0.35) * (2.2 / DEEP);
       return { outline: [[x, PORTAL + half], [x + 0.35, PORTAL + half], [x + 0.35, PORTAL - half], [x, PORTAL - half]], under: 9.95 - i * 0.1, thick: 0.45 + i * 0.1, surface: 'stone', colour: 0xe9e4d9 }; // prettier-ignore
     }),
