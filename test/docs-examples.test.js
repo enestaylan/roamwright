@@ -30,6 +30,7 @@ import { createCampPart } from '../rendering/props/camp-parts.js';
 import { createCrowdLookBuilder } from '../geometry/people/crowd-look.js';
 import { vehicleJobs } from '../geometry/vehicles/vehicle-jobs.js';
 import { FIGURE_ACTS } from '../motion/people/figure-acts.js';
+import { houseJobs } from '../motion/towns/house-people.js';
 import { createWorld } from '../rendering/world/world.js';
 import { standWorldPeople } from '../rendering/world/world-people.js';
 import * as place from '../examples/small-place/place.js';
@@ -50,7 +51,18 @@ const nobody = () => new Proxy(() => {}, { get: (_, name) => (name === 'then' ||
 // What a page around an example has. Each is made anew for every example.
 const groundAt = () => 0,
   roads = [{ line: [[-50, 0], [50, 0]] }]; // prettier-ignore
-const todays = { ...todayJobs(), ...vehicleJobs() };
+// The delayed crowd reads a storey from the worker, including its doors and the walls people walk around.
+const refectory = {
+  name: 'refectory',
+  plan: {
+    name: 'Refectory',
+    at: [40, 12],
+    outline: [[0, 0], [0, 12], [18, 12], [18, 0]], // prettier-ignore
+    storeys: [{ height: 3.4, rooms: { name: 'hall', use: 'refectory', doors: [{ at: [0, 6], wide: 1.4 }] } }],
+  },
+  rows: [{ room: 'hall', does: 'eat', many: 6 }],
+};
+const todays = { ...todayJobs(), ...vehicleJobs(), ...houseJobs([refectory]) };
 const AROUND = {
   canvas: () => document.querySelector('canvas'),
   panel: () => document.body,

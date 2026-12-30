@@ -54,6 +54,10 @@ Level 3 of 6; made of: [Parts](part.md); goes into: [Groups and places](place.md
 
 `gabledHall` of `geometry/towns/gabled-hall.js`: [its smallest example](geometry-towns-g-l.md#a-church-with-a-gabled-roof-and-a-bell-over-its-door-a-barn-a-school-or-a-guildhall).
 
+## A club's stand on a campus, an information stand in a square, a table of a fair with people at it
+
+`buildClubStand` of `geometry/towns/club-stand.js`: [its smallest example](geometry-towns-a-f.md#a-clubs-stand-on-a-campus-an-information-stand-in-a-square-a-table-of-a-fair-with-people-at-it).
+
 ## A cobra, a viper or a slim quick snake that lies along any path
 
 `serpentBody` of `geometry/animals/serpent-body.js`: [its smallest example](geometry-animals.md#a-cobra-a-viper-or-a-slim-quick-snake-that-lies-along-any-path).
@@ -446,6 +450,10 @@ Level 3 of 6; made of: [Parts](part.md); goes into: [Groups and places](place.md
 
 `toppledTree` of `geometry/plants/toppled-tree.js`: [its smallest example](geometry-plants.md#a-tree-the-storm-threw-down-with-its-root-plate-torn-up).
 
+## A wall wholly under ivy or Virginia creeper, up to its eaves
+
+`wallCoverGeometry` of `geometry/plants/plant-wall-cover.js`: [its smallest example](geometry-plants.md#a-wall-wholly-under-ivy-or-virginia-creeper-up-to-its-eaves).
+
 ## A watch, scent, a shoe or a burger for an advertisement on a screen
 
 `screenGood` of `rendering/props/screen-goods.js`: [its smallest example](rendering-props.md#a-watch-scent-a-shoe-or-a-burger-for-an-advertisement-on-a-screen).
@@ -586,6 +594,10 @@ Level 3 of 6; made of: [Parts](part.md); goes into: [Groups and places](place.md
 
 `statureOf` of `motion/bodies/cast-kinds.js`: [its smallest example](motion-bodies.md#how-high-a-creature-of-my-own-stands-in-a-film-how-far-it-is-seen-and-how-fast-it-goes).
 
+## Ivy or Virginia creeper thick over a wall, thin at its rim, or bare stems on one
+
+`WALL_COVERS` of `geometry/plants/wall-cover-kinds.js`: [its smallest example](geometry-plants.md#ivy-or-virginia-creeper-thick-over-a-wall-thin-at-its-rim-or-bare-stems-on-one).
+
 ## Ivy up a wall, or flowers that hang from a balcony
 
 `creeperGeometry` of `geometry/plants/plant-creeper.js`: [its smallest example](geometry-plants.md#ivy-up-a-wall-or-flowers-that-hang-from-a-balcony).
@@ -629,6 +641,10 @@ Level 3 of 6; made of: [Parts](part.md); goes into: [Groups and places](place.md
 ## People of very few triangles for a crowd far away
 
 `farCrowdFigure` of `geometry/people/crowd-far.js`: [its smallest example](geometry-people-a-f.md#people-of-very-few-triangles-for-a-crowd-far-away).
+
+## People who walk round the carts, stands, bicycles and cabinets of a street
+
+`boxesOf` of `geometry/towns/fitting-room.js`: [its smallest example](geometry-towns-a-f.md#people-who-walk-round-the-carts-stands-bicycles-and-cabinets-of-a-street).
 
 ## People whose bodies are built off the page before anybody sees them
 

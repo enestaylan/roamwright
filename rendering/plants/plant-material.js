@@ -81,9 +81,11 @@ const glsl = value => Number(value).toFixed(5);
 
 // The leaves of a crown's mass: over the patch lie three sheets of pointed leaves, each leaf in a cell of its own, turned and
 // toned by the cell's own numbers; the first sheet that has one at a point is seen. Of a spray only the leaves whose middle lies
-// within its ragged round are kept. Returns a leaf's tone, how yellow it is, and whether there is one at all.
+// within its ragged round are kept. Where `at` lies far under nought the leaves are forked sprigs, their edges broken by needles as far
+// as these are broader than a `pixel`. Returns a leaf's tone, how yellow it is, and whether there is one at all.
 const LEAF_MASS_GLSL = `
-vec3 leafMass(vec2 at, bool spray) {
+vec3 leafMass(vec2 at, bool spray, float pixel) {
+  bool sprigs = at.x < ${glsl(-SPRAY_APART / 2)};
   vec2 middle = floor(at / ${glsl(SPRAY_APART)} + 0.5) * ${glsl(SPRAY_APART)};
   float radius = middle.y / ${glsl(SPRAY_APART)};
   for (float sheet = 0.0; sheet < 3.0; sheet++) {
@@ -95,7 +97,12 @@ vec3 leafMass(vec2 at, bool spray) {
     if (spray && length(at - middle - q * turned / close) > (radius - 0.5) * (0.62 + 0.38 * own.y)) continue;
     turn = own.x * 6.2832;
     q = mat2(cos(turn), -sin(turn), sin(turn), cos(turn)) * q;
-    if (abs(q.x) < 0.31 * (1.0 - 4.0 * q.y * q.y))
+    float width = 0.31 * (1.0 - 4.0 * q.y * q.y), aside = abs(q.x);
+    if (sprigs) { // a twig that forks twice, its edges broken by the needles
+      float up = q.y + 0.46, fork = up < 0.24 ? up : up - 0.24;
+      aside = min(aside, abs(aside - fork * 0.62)), width = (0.075 + (pixel < 0.06 ? 0.05 * fract(q.y * 9.0 + own.y) : 0.025)) * step(abs(q.y), 0.46) * step(abs(q.x), 0.4);
+    }
+    if (aside < width)
       return vec3((1.18 - 0.2 * sheet) * (0.72 + 0.5 * own.y) * (q.x > 0.0 ? 1.12 : 0.9), fract(own.x * 7.7 + own.y), 1.0);
   }
   return vec3(0.4, 0.5, 0.0);
@@ -297,7 +304,7 @@ vec2 plantHash(vec2 at, float part) {
           mass
             ? `
         // far off, where a leaf is less than about a pixel, the mass closes and takes its leaves' mean tone
-        float leafFine = smoothstep(0.3, 0.8, max(length(dFdx(vMass.xy)), length(dFdy(vMass.xy))));
+        float leafPixel = max(length(dFdx(vMass.xy)), length(dFdy(vMass.xy))), leafFine = smoothstep(0.3, 0.8, leafPixel);
         if (vMass.z > 2.5) {
           // blown sand thins out toward its rim, in tongues and at last in grains
           float outward = (${glsl(DRIFT_LIGHT[0])} - vLit) / ${glsl(DRIFT_LIGHT[0] - DRIFT_LIGHT[1])};
@@ -307,7 +314,7 @@ vec2 plantHash(vec2 at, float part) {
           if (outward > mix(0.35 + 0.6 * loose, 0.66, smoothstep(0.004, 0.012, length(fwidth(vMass.xy))))) discard;
         } else if (vMass.z > 0.5) {
           bool spray = vMass.z < 1.5;
-          vec3 leaf = leafFine < 1.0 ? leafMass(vMass.xy, spray) : vec3(0.9, 0.5, 1.0); // closed quite, its leaves are not worked out
+          vec3 leaf = leafFine < 1.0 ? leafMass(vMass.xy, spray, leafPixel) : vec3(0.9, 0.5, 1.0); // closed quite, its leaves are not worked out
           if (spray) {
             vec2 middle = floor(vMass.xy / ${glsl(SPRAY_APART)} + 0.5) * ${glsl(SPRAY_APART)};
             if (leafFine < 0.5) {
