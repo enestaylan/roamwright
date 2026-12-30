@@ -18,12 +18,12 @@ const TRAVERTINE = 0xd1ccbf,
   FRAME = 0x83888a, // of grey metal, round the court
   PORTAL = -12, // z of its middle, on the axis of the court
   BLUE = 0x34506b,
-  AMBER = 0xffaf18,
-  WOOD = 0x77482b,
+  AMBER = 0xffa300,
+  WOOD = 0x8c6139,
   WHITE = { surface: 'render', colour: 0xefece3, wear: 0.16 }; // round the court
 
 // The menu fits on the pier between two windows. Keep the cups clear of the machine.
-const CAFE = coffeeHouse({ chairs: [0x5a3a24, 0xb8863a], counter: 0xbfc1be, top: 0x8d5f38, rows: [4, 3] }).map(row => {
+const CAFE = coffeeHouse({ chairs: [0x5a3a24, 0xb8863a], counter: 0xd7dbdc, top: 0x8d5f38, rows: [4, 3] }).map(row => {
   if (row.thing === 'menuBoard') return { ...row, along: 0.52, told: { panels: 2, each: 0.72 } };
   if (row.thing !== 'coffeeCounter') return row;
   return {
@@ -507,7 +507,7 @@ export default {
                 deep: 0.014,
                 lying: true,
                 y: 0.17,
-                board: 0xbfc1be,
+                board: 0xd7dbdc,
                 wood: WOOD,
                 places: [[25.442, 6.05, Math.PI]],
               },
@@ -531,6 +531,7 @@ export default {
                 high: 0.25,
                 drop: 0.62,
                 shape: 'bell',
+                of: 'cloth',
                 color: AMBER,
                 places: [24.6, 25.3, 26, 26.7, 27.4, 28.1].map(x => [x, 6.22]),
               },
@@ -596,7 +597,7 @@ export default {
               },
               {
                 name: 'entrance',
-                floor: { surface: 'granite', colour: 0x746451, wear: 0.16 },
+                floor: { surface: 'granite', colour: 0x817565, wear: 0.16 },
                 wall: { surface: 'paint', colour: 0xe8dfcd, wear: 0.12, dado: { high: 1.2, surface: 'stone', colour: 0xc9bd9f } },
                 doors: [
                   {
@@ -625,9 +626,9 @@ export default {
                     way: 2.08,
                     deep: 2.68,
                     high: 2.52,
-                    color: 0xe8decb,
-                    doors: { color: 0x848781 },
-                    lights: { color: 0x848781 },
+                    color: 0xe6d9c6,
+                    doors: { color: 0x888167 },
+                    lights: { color: 0x888167 },
                     places: [[DEEP + 0.47, PORTAL, Math.PI / 2]],
                   },
                   { thing: 'downlight', wide: 0.15, out: 0.06, y: 2.52, places: [[4.35, -12.78], [4.35, -11.22], [5.7, -12.78], [5.7, -11.22]] }, // prettier-ignore
@@ -636,15 +637,15 @@ export default {
                     wide: 1.56,
                     deep: 1.36,
                     thick: 0.003,
-                    cloth: 0x672930,
-                    rib: 0x7a343b,
+                    cloth: 0x71373b,
+                    rib: 0x803f42,
                     places: [[4.56, -11.19, Math.PI / 2]],
                   },
                   {
                     thing: 'weepingFig',
                     high: 1.99,
                     trunk: { reach: 0.82 },
-                    pot: { color: 0x74401a },
+                    pot: { color: 0xa77224 },
                     leaf: [0x526121, 0x3f501e, 0x7c8a2f],
                     places: [[4.85, -8.64]],
                   },

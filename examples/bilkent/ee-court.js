@@ -18,7 +18,7 @@ const CENTRE = [23.55, -12.8],
 const LANDING = 16.5,
   GLASS = 18.32,
   ENDS = [-15.8, -13.8, -11.8, -9.8],
-  POST = { surface: 'render', colour: 0xf7f6f4, wear: 0.12 };
+  POST = { surface: 'render', colour: 0xfffefc, wear: 0.12 };
 
 /** Three west-facing cars up to the last full storey. */
 export const COURT_LIFTS = ENDS.slice(1).map((end, i) => ({
@@ -44,7 +44,7 @@ export const TOWER = [
       head: 4.15,
       sunk: 0.046,
       panes: [1, 5],
-      frame: 0xe9eae8,
+      frame: 0xfffefd,
       bar: 0.044,
       guard: { upright: true, bars: 2, out: -0.1, thick: 0.048, colour: 0x292f32 },
     },
@@ -123,7 +123,7 @@ export const COURT = [
       [29.22, z + 0.48],
     ]),
   },
-  { thing: 'footTable', wide: 0.8, y: DECK, of: 'polished', top: SILVER, metal: SILVER, places: TABLES },
+  { thing: 'footTable', wide: 0.8, y: DECK, of: 'iron', top: 0xb3ae9f, metal: SILVER, places: TABLES },
   ...TABLES.map((middle, i) =>
     seatedRound('wovenChair', middle, i % 3 ? 4 : 3, 0.79, {
       y: DECK,
