@@ -47,6 +47,7 @@ import { layWriting, textWidth } from './sign-letters.js';
  * @property {number[]} [pieces=[1, 1]] Of how many flat pieces a bent one is laid, across and up.
  * @property {boolean} [cloth=false] Of cloth and not of paper. @property {number} [wear=0.15] 0 to 1.
  * @property {number | null} [back=null] The colour of its other side, sRGB; none if nobody comes to see it.
+ * @property {number} [layer=0.0022] Metres from one ink to the next over it: more on a great banner that is seen from across a hall, or its inks would flicker.
  */
 
 const LAYER = 0.0022, // metres from one ink to the next over it: far enough apart to be told from across a square
@@ -84,7 +85,7 @@ const cuts = (from, to, whole, count) => [
  * @param {PrintPlace} place
  */
 export function layPrint(faces, { ground = 0xf2f1ec, bands = [], shapes = [], words = [], lines = [] }, place) {
-  const { wide, high, pieces: [across, up] = [1, 1], cloth = false, wear = 0.15, back = null } = place,
+  const { wide, high, pieces: [across, up] = [1, 1], cloth = false, wear = 0.15, back = null, layer = LAYER } = place,
     on = sheetOf(place),
     ink = (colour, by = wear) => faces.use(cloth ? SURFACE.cloth : SURFACE.paint, C(colour), by);
   function area([x0, x1], [y0, y1], lift, { slant = 0, isBack = false } = {}) {
@@ -106,7 +107,7 @@ export function layPrint(faces, { ground = 0xf2f1ec, bands = [], shapes = [], wo
   }
   bands.forEach(({ from, to, colour, slant = 0 }, i) => {
     ink(colour);
-    area([-half, half], [from * high, to * high], LAYER * (1 + (i % 2)), { slant: slant * high });
+    area([-half, half], [from * high, to * high], layer * (1 + (i % 2)), { slant: slant * high });
   });
   for (const { disc, points, colour, over = 0 } of shapes) {
     ink(colour);
@@ -115,7 +116,7 @@ export function layPrint(faces, { ground = 0xf2f1ec, bands = [], shapes = [], wo
       : points.map(([x, y]) => [(x - 0.5) * wide, y * high]); // prettier-ignore
     layPlate(
       faces,
-      rim.map(([x, y]) => on(x, y, LAYER * (2.6 + Number(over) * 0.8))),
+      rim.map(([x, y]) => on(x, y, layer * (2.6 + Number(over) * 0.8))),
     );
   }
   const random = mulberry32(Math.round(wide * 1000 + high * 77) + lines.length);
@@ -129,7 +130,7 @@ export function layPrint(faces, { ground = 0xf2f1ec, bands = [], shapes = [], wo
       for (let at = 0; at < end; ) {
         const long = Math.min(end - at, 0.06 + 0.13 * random()),
           [a, b] = [at, at + long].map(share => (x[0] + (x[1] - x[0]) * share - 0.5) * wide);
-        faces.face([on(a, foot, LAYER * 3.2), on(b, foot, LAYER * 3.2), on(a, foot + each * 0.42, LAYER * 3.2), on(b, foot + each * 0.42, LAYER * 3.2)]);
+        faces.face([on(a, foot, layer * 3.2), on(b, foot, layer * 3.2), on(a, foot + each * 0.42, layer * 3.2), on(b, foot + each * 0.42, layer * 3.2)]);
         at += long + 0.018;
       }
     }
@@ -148,7 +149,7 @@ export function layPrint(faces, { ground = 0xf2f1ec, bands = [], shapes = [], wo
       room = upward ? high * 2 * Math.min(at, 1 - at) * MARGIN : left ? wide * (1 - x - (1 - MARGIN) / 2) : wide * MARGIN,
       size = Math.min(letter, room / textWidth(text)),
       // a letter's stroke is one flat piece: over a hollow cloth it lies far enough out not to dip into it
-      lift = LAYER * 4 + (across + up > 2 ? 0.007 : 0),
+      lift = layer * 4 + (across + up > 2 ? 0.007 : 0),
       baseline = x === undefined ? size / 2 : (x - 0.5) * wide,
       flat = { face: corners => faces.face(corners.map(([u, v]) => (upward ? on(baseline - v, at * high + u, lift) : on(u, v, lift)))) };
     ink(colour, wear * 0.5);
