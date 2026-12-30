@@ -34,6 +34,7 @@ import { buildCell } from '../../geometry/premises/room-faces.js';
 import { createPrismField } from '../solids/prism-field.js';
 import { beforeClass } from './before-class.js';
 import { placesOf, seatedAt, seatParties } from './chair-parties.js';
+import { corridorStops } from './corridor-stops.js';
 import { createFootRoutes, footNet, islandsOf, joinWays } from './foot-net.js';
 import { shareAt } from './place-hours.js';
 import { PLACE_PEOPLE } from './place-people.js';
@@ -181,6 +182,7 @@ function partsOf(ways, { doors, stays, seated, passes, queues, posts }) {
     if (part.doors.length === 1) {
       const [door] = part.doors,
         [cos, sin] = [Math.cos(door.yaw ?? 0), Math.sin(door.yaw ?? 0)];
+      part.stops = part.passes.reduce((sum, { many }) => sum + many, 0);
       part.doors = [-LANE, LANE].map(aside => ({ ...door, x: door.x + cos * aside, z: door.z - sin * aside }));
     }
   return parts.filter(part => part.stays.length || part.queues.length || part.posts.length || part.passes.length);
@@ -473,6 +475,7 @@ export function readIndoors(building, rows, { seed = 0, doings = INDOORS, kinds 
         ...{
           seed: seed + storey + i * 101 + (looks.length ? (nth + 1) * 10007 : 0),
           count: count + passing,
+          ...(part.stops && { stops: part.stops }),
           floor,
           walls,
           raised,
@@ -493,23 +496,39 @@ export function readIndoors(building, rows, { seed = 0, doings = INDOORS, kinds 
 /**
  * The options of `createPlacePeople` for one storey.
  *
- * @param {ReturnType<typeof readIndoors>[number]} storey Its `floor`, metres, the outlines of what is too large to go round (`walls`) and of what is walked on over it (`raised`), and the rest of the options.
+ * @param {ReturnType<typeof readIndoors>[number]} storey Its `floor`, metres, the outlines of what is too large to go round (`walls`) and of what is walked on over it (`raised`), and the rest of the options; `stops` is how many only go along it where one stair leads there.
  * @returns {object} In the world: its `ways`, `doors`, `stays`, `queues`, `blocks`, `heightAt`, `posts` (who works there, for `createPosts`), `day`, `count` and `seed`.
  */
-export function indoorsOf({ floor, walls, raised = [], ...storey }) {
+export function indoorsOf({ floor, walls, raised = [], stops = 0, ...storey }) {
   // All these outlines already passed the height check. One index serves the route and the steps that stray from it.
   const obstacles = fieldOf(walls, floor),
     steps =
       raised.length &&
       createPrismField(raised.map(({ points, high }) => ({ points, y0: floor + Math.min(0, high), y1: floor + high, floor: true })));
+  const { ways, doors, stays, count, manners } = storey,
+    isFree = (x, z) => !obstacles || obstacles.clear(x, z, floor, 0),
+    canStand = (x, z) => !obstacles || obstacles.clear(x, z, floor, CLEAR);
+  // Those who only go along a storey with one stair need somewhere to go, and no more come than find a place: the others would stand at the stair.
+  function goingAlong() {
+    const own = corridorStops({ ways, from: doors[0], many: stops, isFree: canStand }),
+      seated = count - stops,
+      all =
+        seated +
+        Math.min(
+          stops,
+          own.reduce((sum, { spots }) => sum + spots.length, 0),
+        );
+    return { stays: [...stays, ...own], count: all, manners: { ...manners, settlers: seated / Math.max(1, all) } };
+  }
   return {
     ...storey,
+    ...(stops && goingAlong()),
     heightAt(x, z) {
       // The court and its steps can lie below the storey. Only bare ground takes the storey's height.
       const ground = steps ? steps.ground(x, z, Infinity) : -Infinity;
       return ground === -Infinity ? floor : ground;
     },
-    isFree: (x, z) => !obstacles || obstacles.clear(x, z, floor, 0),
+    isFree,
     obstacles,
   };
 }
