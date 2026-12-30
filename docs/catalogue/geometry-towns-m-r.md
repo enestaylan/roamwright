@@ -54,7 +54,7 @@ const faces = new CityFaces(),
 scene.add(cityMesh(faces, kit.outside), createWireMesh(panels, { uniforms }));
 ```
 
-**Gives back:** The mesh and its barriers for `addHouses`. Barriers follow the slope panel by panel and join on level ground. An open gate lets one by. **Shown by:** [bilkent/lojmans/school.js](../../examples/bilkent/lojmans/school.js), [bilkent/lojmans/slope.js](../../examples/bilkent/lojmans/slope.js).
+**Gives back:** The mesh and its barriers for `addHouses`. Barriers follow the slope panel by panel and join on level ground. An open gate lets one by. **Shown by:** [bilkent/estates/work.js](../../examples/bilkent/estates/work.js), [bilkent/lojmans/school.js](../../examples/bilkent/lojmans/school.js).
 
 ## A climbing frame, a playground's tower with its net, ladder and slide, or a toy house
 
@@ -889,6 +889,22 @@ const { items, pieces } = placeThings([{ kind: 'crate', x: 2, z: 1 }], { heightA
 ```
 
 **Gives back:** The things as fittings, and the squares they are drawn by. **Shown by:** [bilkent/center/roadside.js](../../examples/bilkent/center/roadside.js).
+
+## Printed banners clamped to a lamp post or a cylindrical antenna under its arms
+
+`hangMastBanners` of `geometry/towns/mast-fittings.js` ([Parts](part.md)). Street furniture mounted on an existing pole. Two advertising sheets stretch between steel arms, each printed on both faces. A mobile antenna sits inside a round cover below the lights. Both return the space they take up above the pavement. Worker-safe.
+
+```js
+import { CityFaces } from 'roamwright/geometry/builder/city-surface.js';
+import { hangMastBanners, fitMastAntenna } from 'roamwright/geometry/towns/mast-fittings.js';
+
+const faces = new CityFaces(), post = { x: 0, y: 0, z: 0, ax: 1, az: 0, up: 10 };
+const fair = { words: [{ text: 'FAIR', upward: true, at: 0.5, high: 0.3 }] };
+hangMastBanners(faces, post, { left: fair, right: { ground: 0x255843 } });
+fitMastAntenna(faces, { ...post, x: 30 });
+```
+
+**Gives back:** The pair's solid.
 
 ## Reed walls and thatch for a hut
 

@@ -34,8 +34,8 @@ import { layWriting, textWidth } from './sign-letters.js';
  * @property {{ from: number, to: number, colour: number, slant?: number }[]} [bands] Right across, from one height to another; `slant` how much higher it lies at the right.
  * @property {({ disc: number[], colour: number, over?: number } | { points: number[][], colour: number, over?: number })[]} [shapes] A picture's: a `disc` `[x, y, radius]`, its radius a share of the breadth, or a shape of three
  *   `points` or more that bulges everywhere; `over` how many others it lies on.
- * @property {{ text: string, at: number, high: number, colour?: number, align?: 'middle' | 'left', x?: number, pen?: number }[]} [words] Capitals and digits (sign-letters.js): `at` the height of their
- *   foot, `high` how high a letter is, metres; written smaller where the sheet is too narrow; `x` where they begin if they stand `left`.
+ * @property {{ text: string, at: number, high: number, colour?: number, align?: 'middle' | 'left', x?: number, pen?: number, upward?: boolean }[]} [words] Capitals and digits (sign-letters.js): `at` the height of their
+ *   foot, `high` how high a letter is, metres; written smaller where the sheet is too narrow; `x` where they begin if they stand `left`. For `upward` writing the line reads from bottom to top, centred at `at`, and `x` sets its baseline across the sheet.
  * @property {{ from: number, to: number, count: number, colour?: number, x?: number[] }[]} [lines] Small print nobody reads from where one stands: so many lines between two heights, `x` from and to.
  */
 
@@ -134,14 +134,31 @@ export function layPrint(faces, { ground = 0xf2f1ec, bands = [], shapes = [], wo
       }
     }
   } // prettier-ignore
-  for (const { text, at, high: letter, colour = INK, align = 'middle', x = 0.08, pen = 0.2 } of words) {
-    const left = align === 'left',
-      room = left ? wide * (1 - x - (1 - MARGIN) / 2) : wide * MARGIN,
+  for (const {
+    text,
+    at,
+    high: letter,
+    colour = INK,
+    align = 'middle',
+    upward = false,
+    x = upward ? undefined : 0.08,
+    pen = 0.2,
+  } of words) {
+    const left = !upward && align === 'left',
+      room = upward ? high * 2 * Math.min(at, 1 - at) * MARGIN : left ? wide * (1 - x - (1 - MARGIN) / 2) : wide * MARGIN,
       size = Math.min(letter, room / textWidth(text)),
       // a letter's stroke is one flat piece: over a hollow cloth it lies far enough out not to dip into it
       lift = LAYER * 4 + (across + up > 2 ? 0.007 : 0),
-      flat = { face: corners => faces.face(corners.map(([u, v]) => on(u, v, lift))) };
+      baseline = x === undefined ? size / 2 : (x - 0.5) * wide,
+      flat = { face: corners => faces.face(corners.map(([u, v]) => (upward ? on(baseline - v, at * high + u, lift) : on(u, v, lift)))) };
     ink(colour, wear * 0.5);
-    layWriting(flat, text, { u: left ? (x - 0.5) * wide : (-textWidth(text) * size) / 2, v: at * high, high: size, out: 0, pen, steps: 6 });
+    layWriting(flat, text, {
+      u: left ? (x - 0.5) * wide : (-textWidth(text) * size) / 2,
+      v: upward ? 0 : at * high,
+      high: size,
+      out: 0,
+      pen,
+      steps: 6,
+    });
   }
 }
