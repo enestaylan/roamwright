@@ -85,3 +85,19 @@ function hits({ position, index }, z) {
   }
   return met;
 }
+
+test('the word on the roof of a cab fits its sign and gives way to a fleet number', () => {
+  const roof = habits => {
+    const shader = { uniforms: {}, vertexShader: '', fragmentShader: '#include <common>' },
+      material = createVehicleMaterial(uniforms, habits);
+    material.onBeforeCompile(shader);
+    return { key: material.customProgramCacheKey(), word: shader.fragmentShader.match(/taxi\[\d+\] = int\[\d+\]\(([^)]*)\)/)?.[1] };
+  };
+  const cabWord = 'TAKSİ',
+    local = roof({ cabWord });
+  assert.notEqual(local.key, roof({}).key);
+  assert.notEqual(LETTERS.indexOf('İ'), -1);
+  assert.equal(local.word, [...cabWord].map(letter => LETTERS.indexOf(letter)).join(', '));
+  assert.equal(roof({ cabWord, cabNumbers: true }).word, undefined);
+  assert.throws(() => roof({ cabWord: 'AIRPORT' }), /six/);
+});

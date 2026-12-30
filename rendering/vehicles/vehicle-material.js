@@ -31,6 +31,7 @@ const spell = word => [...word].map(sign => LETTERS.indexOf(sign)).join(', ');
  * @property {string[]} [plates] What the number plates say, one of them for each copy by its own number, at most nine signs: a country's own order of them. `?` and `#` in it are a letter and a
  *   figure drawn for each: `['06 ??? ##', '06 ?? ###']`; two letters, two figures and three letters unless given.
  * @property {string} [letters] The letters that `?` is one of, where a country leaves some out.
+ * @property {string} [cabWord=TAXI] Up to six capitals or figures on the roof, unless the cabs are numbered.
  * @property {boolean} [cabNumbers=false] Whether a cab bears a number of its own, on its roof and wide on its plate.
  * @property {number} [dirt=0] How dirty they are beyond a little dust low down, 0 to 1: 1 for a town where it rains and nobody washes them.
  */
@@ -97,7 +98,18 @@ const GAP = 0.0024; // metres: half the breadth of the gap between two panels
 const CAB_PLATE = /* glsl */ `
   if (hired) { float far = ((at.x - 0.075) / 0.85 * 8.0 - 1.3) / 1.35, i = floor(far); return i < 0.0 || i > 3.0 ? 0.0 : letter(vec2((far - i) * 1.2 - 0.1, (at.y - 0.16) / 0.68), cabNumber(i)); }`;
 
-const declarationsOf = ({ says, plates, letters, cabNumbers }) => /* glsl */ `
+function cabSign(word, numbered) {
+  const count = numbered ? 4 : word.length;
+  if (!numbered && (!count || count > 6 || [...word].some(sign => !LETTERS.includes(sign))))
+    throw new RangeError(`A cab sign takes one to six letters of ${LETTERS}, not "${word}"`);
+  return /* glsl */ `
+    ${numbered ? '' : `const int taxi[${count}] = int[${count}](${spell(word)});`}
+    float x = mark.y * ${count}.0;
+    int i = int(clamp(x, 0.0, ${count - 1}.0));
+    return letter(vec2(x - float(i), mark.z), ${numbered ? 'cabNumber(float(i))' : 'float(taxi[i])'});`;
+}
+
+const declarationsOf = ({ says, plates, letters, cabWord, cabNumbers }) => /* glsl */ `
 ${vehicleFragment}
 ${vehicleRoom}
 uniform float uDirt;
@@ -116,7 +128,7 @@ float plateLetters(vec2 at, bool hired) {${cabNumbers ? CAB_PLATE : ''}${plateOf
 // what a sign says: a taxi's word, or the number of a line and one of three places it goes to
 float signInk(vec3 mark) {
   if (mark.x < 9.5) return 0.0;
-  if (mark.x < 10.5) { const int taxi[4] = int[4](${spell('TAXI')}); float x = mark.y * 4.0; int i = int(clamp(x, 0.0, 3.0)); return letter(vec2(x - float(i), mark.z), ${cabNumbers ? 'cabNumber(float(i))' : 'float(taxi[i])'}); }
+  if (mark.x < 10.5) { ${cabSign(cabWord, cabNumbers)} }
   float x = mark.y * 11.0 - 0.5, y = (mark.z - 0.12) / 0.76; int i = int(floor(x));
 ${signOf(says)}
   return letter(vec2(x - float(i), y), which);
@@ -320,8 +332,11 @@ function placed(shader, uniforms) {
  * @param {VehicleHabits} [habits]
  * @returns {THREE.MeshStandardMaterial} For `InstancedMesh`es.
  */
-export function createVehicleMaterial(uniforms, { says = null, plates = PLAIN, letters = A_TO_Z, cabNumbers = false, dirt = 0 } = {}) {
-  const declarations = declarationsOf({ says, plates, letters, cabNumbers });
+export function createVehicleMaterial(
+  uniforms,
+  { says = null, plates = PLAIN, letters = A_TO_Z, cabWord = 'TAXI', cabNumbers = false, dirt = 0 } = {},
+) {
+  const declarations = declarationsOf({ says, plates, letters, cabWord, cabNumbers });
   const material = new THREE.MeshStandardMaterial({ side: THREE.DoubleSide, shadowSide: THREE.FrontSide });
   material.onBeforeCompile = shader => {
     placed(shader, uniforms);
@@ -335,7 +350,7 @@ export function createVehicleMaterial(uniforms, { says = null, plates = PLAIN, l
       .replace('#include <emissivemap_fragment>', 'totalEmissiveRadiance += glow;')
       .replace('#include <lights_fragment_end>', light);
   };
-  material.customProgramCacheKey = () => `vehicle ${says ?? ''} ${plates} ${letters} ${cabNumbers}`;
+  material.customProgramCacheKey = () => `vehicle ${says ?? ''} ${plates} ${letters} ${cabWord} ${cabNumbers}`;
   return material;
 }
 
