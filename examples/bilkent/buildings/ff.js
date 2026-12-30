@@ -244,7 +244,8 @@ export default {
   front: {
     wall: { surface: 'render', colour: BEIGE, wear: 0.08 },
     windows: { every: 3.1, width: 0.8, group: 2, gap: 0.25, sill: 0.8, head: 3, panes: [1, 2], frame: STEEL },
-    bands: { low: -0.03, high: 0, out: 0.012, surface: 'render', colour: 0xa49b8b, storeys: [1, 2] },
+    // The lip of the render runs below the deck where it meets the wall.
+    bands: { low: -0.045, high: -0.015, out: 0.012, surface: 'render', colour: 0xa49b8b, storeys: [1, 2] },
     base: { high: 0.6, out: 0.05, surface: 'stone', colour: 0x8a8175 },
     crown: { high: 0.5, out: 0.7, surface: 'metal', colour: 0x4b3b30, kind: 'eave' },
   },

@@ -180,7 +180,8 @@ export default {
   front: {
     wall: { surface: 'render', colour: CREAM, wear: 0.08 },
     windows: { every: 2.9, width: 0.85, group: 2, gap: 0.2, sill: 0.7, head: 2.9, panes: [1, 2], frame: BLACK },
-    bands: { low: -0.03, high: 0, out: 0.012, surface: 'render', colour: 0xaaa285, storeys: [1, 2, 3] },
+    // The lip of the render runs below the deck where it meets the wall.
+    bands: { low: -0.045, high: -0.015, out: 0.012, surface: 'render', colour: 0xaaa285, storeys: [1, 2, 3] },
     crown: { high: 0.5, out: 0.8, surface: 'metal', colour: 0x54463c, kind: 'eave' },
   },
   roof: { kind: 'pitched', parts: 'wings', slope: 0.28, eave: 0.7, surface: 'pantiles', colour: 0xa4553c, gutter: true },

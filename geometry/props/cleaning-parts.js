@@ -286,7 +286,9 @@ export const barredCage = definePart(
         post = (at, wide, low = 0) => plate([at[0], low, at[1]], [at[0], top, at[1]], wide, wide, { ease: 0 }),
         side = (a, b) => {
           for (const y of [foot, top]) plate([a[0], y, a[1]], [b[0], y, b[1]], thick, thick, { ease: 0 });
-          const count = Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / every);
+          // The distant outline keeps every rail and hinge. Space the thin infill evenly between them.
+          const spacing = own.detail === 2 ? every * 3 : every,
+            count = Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / spacing);
           for (let i = 1; i < count; i++)
             post(
               [0, 1].map(k => a[k] + ((b[k] - a[k]) * i) / count),
