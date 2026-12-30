@@ -24,7 +24,8 @@
 import { drawByHour, shareAt } from './place-hours.js';
 import { STANDING } from './seat-measures.js';
 
-const STAYS = 0.5; // the share of those about who stay somewhere, where a day says none
+const STAYS = 0.5, // the share of those about who stay somewhere, where a day says none
+  ONE_WAY_IN = 2; // metres within which all doors are the halves of one
 
 /**
  * @param {object} o
@@ -90,16 +91,19 @@ export function createPlaceChoice({
     }
     return best ?? doorFor(party);
   }
+  // Where all come by one stair or door, whoever has just come in goes somewhere first, or a knot of them would stand there coming and going.
+  const isOneWayIn =
+    doorways.length > 0 && doorways.every(({ told: { x, z } }) => Math.hypot(x - doorways[0].told.x, z - doorways[0].told.z) < ONE_WAY_IN);
   // How many of them stay, as the hour has it, and otherwise a door.
   function nextFor(party) {
     if (roundTrips) return party.at === doorways[0] ? party.visit : doorways[0];
     if (party.isSent || about.out >= allowed() + 1) return nearDoorOf(party);
-    if (random() < shareAt(day.stay ?? STAYS, about.hour)) {
+    if ((isOneWayIn && doorways.includes(party.at)) || random() < shareAt(day.stay ?? STAYS, about.hour)) {
       const lines = queuePlaces.length ? 0.25 : 0,
         place = random() < lines ? (queueFor(party) ?? stayFor(party)) : stayFor(party);
       if (place) return place;
     }
     return doorFor(party);
   }
-  return { allowed, doorFor, isDry, isInKept, nearDoorOf, nextFor };
+  return { allowed, doorFor, isDry, isOneWayIn, isInKept, nearDoorOf, nextFor };
 }
