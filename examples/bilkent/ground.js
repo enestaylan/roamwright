@@ -29,6 +29,7 @@ import { coffeeGrounds } from './coffee-house/grounds.js';
 import { VERGES } from './data/planting.js';
 import { LEVELS, PRECINCT, bareLand, gradeCampus } from './levels.js';
 import { courtGround } from './lojmans/courts.js';
+import { HILL_COVER, HILL_GRASS, HILL_TRACKS } from './around/east-hill.js';
 import { GARDEN_TRACKS } from './around/market-bank.js';
 import { coveredGround, quarterCover } from './lojmans/cover.js';
 import { PLAYGROUND } from './lojmans/playground.js';
@@ -150,6 +151,7 @@ const grassOfCampus = () =>
       // The verge is worn to earth under the ash trees behind the uphill stop.
       { x: 5, z: -224, radius: 8, soft: 4, dry: 0.94, damp: 0.02, worn: 0.8 },
       ...quarterCover(),
+      ...HILL_COVER,
       ...DRY_GROUND.map(({ line, cover }) => ({ points: readMapLine(line), ...cover })),
     ],
     unmown: [
@@ -159,11 +161,13 @@ const grassOfCampus = () =>
           return isOutside && fromSquare(line) < fromSquare(road.line) ? [] : [{ line, width: deep, soft: 0.8, tall }];
         }),
       ),
+      ...HILL_GRASS,
       ...DRY_GROUND.flatMap(({ unmown }) => (unmown ? [{ ...unmown, line: readMapLine(unmown.line) }] : [])),
     ],
     ways: [
       ...WALKS.map(({ line, width }) => ({ line: readMapLine(line), width: width + 0.24, worn: width < 3 ? 0.74 : 0.52 })),
       ...GARDEN_TRACKS,
+      ...HILL_TRACKS,
     ],
   });
 

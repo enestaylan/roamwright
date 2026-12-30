@@ -43,6 +43,20 @@ export const KINDS = {
   redPlum: { park: 'plum' },
   privet: { park: 'privet' }, // grown out by itself, at the ends of the market's terrace
 };
+/** How far the lowest boughs of each kind reach at size 1, metres. */
+export const BOUGHS = {
+  cedar: 6.4,
+  greenCedar: 6.2,
+  blackPine: 4.1,
+  blueSpruce: 4,
+  ash: 3.6,
+  locust: 3.5,
+  maple: 4,
+  lime: 4.1,
+  plane: 5,
+  redPlum: 3.5,
+};
+
 /** What is no tree, by a name of its own: the engine's plant, how large, and its colours, linear, one of which each takes. */
 export const LOW = {
   // what grows by itself between the trees of the staff's quarter; linear colours

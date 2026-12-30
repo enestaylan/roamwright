@@ -6,6 +6,7 @@ import { layCountry } from '../geometry/ground/laid-country.js';
 import { lineDistance } from '../geometry/ground/path-field.js';
 import { readMapLine } from '../geometry/maps/map-features.js';
 import { insidePolygon, polygonCentre } from '../math/plane/polygon.js';
+import { HILL_TRACKS } from '../examples/bilkent/around/east-hill.js';
 import { GARDEN_TRACKS } from '../examples/bilkent/around/market-bank.js';
 import { plans } from '../examples/bilkent/buildings.js';
 import { coffeeGrounds } from '../examples/bilkent/coffee-house/grounds.js';
@@ -208,6 +209,27 @@ test('the market bank has a shaded upper edge and dry planted rows with clear tr
   const near = [...stems, ...shrubs].filter(({ x, z }) => x > 242 && x < 300 && z > -360 && z < -270);
   for (const { line, width } of GARDEN_TRACKS) {
     for (const [x, z] of line) assert.ok(ground.cover.at(x, z, [])[3] > 0.8, `unworn at ${x},${z}`);
+    for (const { x, z } of near) assert.ok(lineDistance(line, x, z) > width / 2 + 0.45, `blocked at ${x},${z}`);
+  }
+});
+
+test('the eastern hill has planted shoulders and rough grass beside two clear paths to the car park', () => {
+  const north = stems.filter(({ x, z }) => Math.hypot(x - 376, z - 76) < 18),
+    south = stems.filter(({ x, z }) => Math.hypot(x - 340, z - 275) < 32),
+    hollow = shrubs.filter(({ x, z }) => Math.hypot(x - 313, z - 215) < 30);
+  assert.ok(north.length >= 20 && south.length >= 25);
+  assert.ok(['thistle', 'bunchGrass', 'bush'].every(kind => hollow.some(({ name }) => name === kind)));
+  const [dry, , stony] = ground.cover.at(358, 199, []);
+  assert.ok(dry > 0.85 && stony > 0.2 && ground.cover.unmownAt(266, 317) > 0.4);
+  assert.ok(ground.cover.at(231, 115, [])[0] < 0.3); // still lawn across the bend
+  const near = [...stems, ...shrubs].filter(({ x, z }) => x > 222 && x < 372 && z > 45 && z < 335);
+  assert.equal(land.surfaceAt(...HILL_TRACKS[0].line[0]), 'setts');
+  for (const { line, width } of HILL_TRACKS) {
+    assert.equal(land.surfaceAt(...line.at(-1)), 'asphalt');
+    for (const [x, z] of line.slice(1, -1)) {
+      assert.equal(land.surfaceAt(x, z), 'grass');
+      assert.ok(ground.cover.at(x, z, [])[3] > 0.8);
+    }
     for (const { x, z } of near) assert.ok(lineDistance(line, x, z) > width / 2 + 0.45, `blocked at ${x},${z}`);
   }
 });

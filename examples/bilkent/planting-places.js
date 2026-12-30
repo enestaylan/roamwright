@@ -274,10 +274,10 @@ function pitPlaces(land, seed, clear) {
  * @param {{ x: number, z: number, r: number }[]} [clear=[]] What none grows near: lamps, signs, doors, crossings.
  * @param {{ x: number, z: number, name: string, size: number, r: number }[]} [first=[]] Those that stand already, of a name in `KINDS`.
  * @param {{ kind: string, x: number, z: number, size: number }[]} [more=[]] Trees that are set elsewhere.
- * @param {Function} [fillBank] Planting fitted around existing trees.
- * @returns {{trees: Float32Array, shrubs: object[]}} Five numbers a tree and the shrubs between them on the lower bank.
+ * @param {Function} [fillSlopes] Planting fitted around existing trees.
+ * @returns {{trees: Float32Array, shrubs: object[]}} Five numbers a tree and the shrubs between them on both slopes.
  */
-function treePlaces(isOpen, seed, clear = [], first = [], more = [], fillBank) {
+function treePlaces(isOpen, seed, clear = [], first = [], more = [], fillSlopes) {
   const random = mulberry32(seed * 7 + 3),
     { vnoise } = createNoise(seed + 71),
     hash = createHash(seed + 5),
@@ -354,10 +354,13 @@ function treePlaces(isOpen, seed, clear = [], first = [], more = [], fillBank) {
   for (const { kind, x, z, size } of hillTrees(numbers, isOpen)) if (isPastEyes({ x, z })) set(kind, x, z, size);
   for (const { kind, x, z, size } of [...coffeeGrounds.trees, ...centerGrounds.trees]) set(kind, x, z, size);
   for (const { name, x, z, size } of DRUM.stems) set(name, x, z, size);
-  // Plant the lower bank last so neither the roads nor the woods elsewhere change their forms.
-  const bank = fillBank?.(numbers);
-  if (bank) for (const { kind, x, z, size } of bank.trees) if (isPastEyes({ x, z })) set(kind, x, z, size);
-  return { trees: Float32Array.from(numbers), shrubs: bank?.shrubs ?? [] };
+  // Plant the slopes last so neither the roads nor the woods elsewhere change their forms.
+  const shrubs = [];
+  for (const slope of fillSlopes?.(numbers) ?? []) {
+    for (const { kind, x, z, size } of slope.trees) if (isPastEyes({ x, z })) set(kind, x, z, size);
+    shrubs.push(...slope.shrubs);
+  }
+  return { trees: Float32Array.from(numbers), shrubs };
 }
 
 /**
@@ -403,11 +406,11 @@ function lowPlaces(isOpen, seed, clear = [], inPits = []) {
  * All of it, ready to be stood.
  *
  * @param {{ heightAt: (x: number, z: number) => number, surfaceAt: (x: number, z: number) => string }} land The ground laid (`layCountry`).
- * @param {{ isOpen: (x: number, z: number) => boolean, seed: number, clear: { x: number, z: number, r: number }[], more?: { trees: object[], low: object[], fillBank?: Function } }} told
+ * @param {{ isOpen: (x: number, z: number) => boolean, seed: number, clear: { x: number, z: number, r: number }[], more?: { trees: object[], low: object[] }, fillSlopes?: Function }} told
  *   Where something may grow, what nothing grows near, and `more` that is set elsewhere: rows of `{ kind, x, z, size }`, the low ones with their `turn`.
  * @returns {{ trees: Float32Array, pits: { x: number, y: number, z: number, lean: number[] }[], low: { names: string[], rows: Float32Array }[] }} `pits` where the paving is open round a tree, `low` the beds as `createPlantBeds` stands them, one for each of the engine's plants.
  */
-export function plantedPlaces(land, { isOpen, seed, clear, more = { trees: [], low: [] } }) {
+export function plantedPlaces(land, { isOpen, seed, clear, more = { trees: [], low: [] }, fillSlopes }) {
   const inPits = pitPlaces(land, seed, clear),
     low = [...lowPlaces(isOpen, seed, clear, inPits), ...more.low],
     { trees, shrubs } = treePlaces(
@@ -416,7 +419,7 @@ export function plantedPlaces(land, { isOpen, seed, clear, more = { trees: [], l
       clear,
       inPits.filter(({ name }) => name),
       more.trees,
-      more.fillBank && (stems => more.fillBank(stems, low)),
+      fillSlopes && (stems => fillSlopes(stems, low)),
     ),
     beds = new Map(),
     random = mulberry32(seed + 77);

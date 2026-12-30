@@ -6,10 +6,13 @@
 import { solidsAround } from 'roamwright/geometry/premises/around-house.js';
 import { treeStems } from 'roamwright/geometry/maps/map-woods.js';
 import { PointBuckets } from 'roamwright/geometry/ground/point-buckets.js';
+import { standWoodsAmong } from 'roamwright/geometry/towns/wood-among-houses.js';
 import { solidsOfRows } from 'roamwright/geometry/towns/furnished-ways.js';
 import { blocksOf } from 'roamwright/motion/towns/foot-blocks.js';
 import { plans } from './buildings.js';
-import { DRUM } from './data/planting.js';
+import { EAST_HILL } from './around/east-hill.js';
+import { MARKET_BANK } from './around/market-bank.js';
+import { BOUGHS, DRUM } from './data/planting.js';
 import { LAID } from './data/furniture.js';
 import { centerGrounds } from './center/grounds.js';
 import { avenueLamps, junctionPosts } from './center/roadside.js';
@@ -81,8 +84,20 @@ export function standingOn({ surfaceAt, groundAt }, roads) {
       ...doorsOfCampus().map(({ x, z, nx, nz }) => ({ x: x + nx * 2.2, z: z + nz * 2.2, r: 3.6 })),
       ...thingsByHouses(),
     ],
-    more = quarterPlants({ isSoft, roads, houses: [...outlines, ...BARE], things: clear }),
-    { trees, pits, low: planted } = plantedPlaces({ surfaceAt, heightAt: groundAt }, { isOpen, seed: SEED, clear, more }),
+    place = { isSoft, roads, houses: [...outlines, ...BARE], things: clear },
+    more = quarterPlants(place),
+    fillSlopes = (stems, beds) =>
+      [MARKET_BANK, EAST_HILL].map(({ rect, tracks, ...stand }) => {
+        const hedges = beds.filter(({ x, z }) => x >= rect.x0 && x <= rect.x1 && z >= rect.z0 && z <= rect.z1);
+        return standWoodsAmong({
+          ...place,
+          ...stand,
+          boughs: BOUGHS,
+          roads: [...roads, ...tracks],
+          things: [...clear, ...treeStems(stems, { rect, r: 2.6 }), ...hedges.map(({ x, z }) => ({ x, z, r: 1.3 }))],
+        });
+      }),
+    { trees, pits, low: planted } = plantedPlaces({ surfaceAt, heightAt: groundAt }, { isOpen, seed: SEED, clear, more, fillSlopes }),
     low = [...planted, ...gardenShrubs(groundAt, isOpen)],
     solids = solidsOfRows(furnished, { heightAt: groundAt }),
     rounds = (rows, numbers, r) =>
