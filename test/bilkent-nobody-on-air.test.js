@@ -286,6 +286,14 @@ describe('out of doors', () => {
       for (const [x, z] of spots) assert.ok(Math.abs(outside.off(x, z, y ?? campus.heightAt(x, z))) < OFF, `at ${x}, ${z}`);
   });
 
+  test('dormitory walks meet the outer face of every entrance', () => {
+    for (const { x, z, yaw, house } of doorsHere) {
+      const { points } = groundUnder(house),
+        inside = d => insidePolygon(points, x + Math.sin(yaw) * d, z + Math.cos(yaw) * d);
+      assert.ok(inside(-0.01) && !inside(0.01), house.name);
+    }
+  });
+
   // By day and by night: nobody's foot is off the ground, and nobody walks through a wall, a rail, a bench or a tree. The feet of a walker are set on the ground's own height (feet-on-ground.test.js).
   test('whoever is about walks on what is drawn, and through nothing', () => {
     const homes = HOUSES.map(({ line }) => readMapLine(line)),

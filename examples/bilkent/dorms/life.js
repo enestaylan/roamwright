@@ -15,8 +15,10 @@ const HOME = [[0, 0.25], [1.5, 0.06], [6.5, 0.05], [7.6, 0.8], [8.6, 1], [10, 0.
 export const doorsHere = DORMITORIES.flatMap(plan =>
   readBuilding(plan)
     .doors.filter(({ isOuter }) => isOuter)
-    .map(({ x, z, nx, nz }) => {
-      const [wx, wz, yaw] = worldOf(plan, [x, z, Math.atan2(nx, nz)]);
+    .map(({ x, z, nx, nz, wall }) => {
+      // The leaf hangs halfway through the wall. The outdoor walk ends at its outer face, clear of the cut for the cellar.
+      const out = wall.thick / 2,
+        [wx, wz, yaw] = worldOf(plan, [x + nx * out, z + nz * out, Math.atan2(nx, nz)]);
       return {
         x: wx,
         z: wz,
