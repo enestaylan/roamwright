@@ -4,10 +4,16 @@
  *
  * ```js
  * import { GeometryBuilder } from 'roamwright';
+ * import { buildThing } from 'roamwright/geometry/props/thing-kinds.js';
  * import { deckTiles } from 'roamwright/geometry/props/deck-tiles.js';
  *
  * deckTiles(new GeometryBuilder(), { wide: 9, deep: 7, open: [[1.2, 0, 1.4, 1.4]] }); // round a tree
  * deckTiles(new GeometryBuilder(), { wide: 4, deep: 2, woven: false, slats: 3, wood: 0xa98a63, frame: 0 }); // boards before a door
+ * deckTiles(new GeometryBuilder(), { wide: 6, deep: 2, side: 1, slats: 4, open: [[-2, 0, 0.4, 0.4], [2, 0, 0.4, 0.4]] }); // two drains
+ *
+ * buildThing(new GeometryBuilder(), 'courtTree', { high: 7 }); // a courtyard
+ * buildThing(new GeometryBuilder(), 'courtTree', { high: 3, boughs: 9, limbs: { forks: 2, rise: 0.32 } }); // an orchard
+ * buildThing(new GeometryBuilder(), 'courtTree', { high: 11, boughs: 34, bark: 0xc2bba8, limbs: { rise: 1.2 } }); // a birch avenue
  * ```
  *
  * @level part

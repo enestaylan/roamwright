@@ -3,12 +3,21 @@
  *
  * ```js
  * import { GeometryBuilder } from 'roamwright';
+ * import { buildThing } from 'roamwright/geometry/props/thing-kinds.js';
  * import { vestibuleSides } from 'roamwright/geometry/props/vestibule-sides.js';
  *
  * const into = new GeometryBuilder();
  * vestibuleSides(into, {}); // a double door with a fixed light on each side
  * vestibuleSides(into, { wide: 2, way: 1, leaves: 1, deep: 1.6 }); // a side entrance
  * vestibuleSides(into, { wide: 5, deep: 6, leaves: 0, skirting: 0 }); // a covered passage
+ *
+ * buildThing(new GeometryBuilder(), 'windLobby', { wide: 4, deep: 2.4 }); // double doors
+ * buildThing(new GeometryBuilder(), 'windLobby', { wide: 2, deep: 1.6, way: 1, leaves: 1, color: 0xa4baba }); // a shop
+ * buildThing(new GeometryBuilder(), 'windLobby', { wide: 5, deep: 6, high: 4, leaves: 0, color: 0xc3a579 }); // a passage without doors
+ *
+ * buildThing(new GeometryBuilder(), 'weepingFig', { high: 2.1 }); // a lobby
+ * buildThing(new GeometryBuilder(), 'weepingFig', { high: 1.35, boughs: 8, pot: { color: 0x476888 } }); // a window
+ * buildThing(new GeometryBuilder(), 'weepingFig', { high: 3.6, boughs: 32, leaf: [0x869533, 0x50692b], pot: { color: 0xd2c588 } }); // a winter garden
  * ```
  *
  * @level part
