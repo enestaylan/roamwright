@@ -22,7 +22,6 @@ import { mulberry32 } from 'roamwright/math/numbers/random.js';
 import { sstep } from 'roamwright/math/numbers/scalar.js';
 import { buildNearAndFar } from 'roamwright/geometry/towns/furnished-ways.js';
 import { insidePolygon } from 'roamwright/math/plane/polygon.js';
-import { createStandingFlocks } from 'roamwright/rendering/animals/standing-flocks.js';
 import { createSignalLamps } from 'roamwright/rendering/light/signal-lamps.js';
 import { addHouses } from 'roamwright/motion/solids/house-solids.js';
 import { createFlowerBeds } from 'roamwright/rendering/plants/flower-beds.js';
@@ -208,12 +207,10 @@ function build(world) {
       ...{ uniforms: kit.uniforms, glassUniforms: kit.glass, renderer, scene, camera },
     });
   addHouses(spaces, solidsOfCars(parked), { room: 0.2 });
-  const birds = createStandingFlocks(GREEN_BIRDS, { heightAt: land.groundAt, lens: camera, random: mulberry32(23) });
-  group.add(birds.group);
   const mirror = createBasinMirror({ renderer, scene, camera, basins: land.pools, material: land.water.mesh.material });
   const graduate = standPerson(world, { ...graduateStands, lamps: { ...graduateStands.lamps, uniforms: kit.uniforms } }),
     ball = createGameBall(group, kit.inside.cloth),
-    birds = createStandingFlocks(FLOCKS, { heightAt: land.groundAt, lens: camera, random: mulberry32(SEED) });
+    birds = createStandingFlocks([...FLOCKS, ...GREEN_BIRDS], { heightAt: land.groundAt, lens: camera, random: mulberry32(SEED) });
   group.add(birds.group);
   const campusStands = Promise.all([shut.ready, trees.ready, statue.ready, cars.ready, graduate.ready, buses.ready]),
     odeon = standOdeon(world, { kit, after: campusStands });
@@ -227,7 +224,6 @@ function build(world) {
     premises.update(seconds, others);
     graduate.update(seconds, others);
     ball.follow(people?.movers, seconds);
-    birds.update(seconds, kit.glass.uDaylight.value[0]);
     trees.update((clock += seconds));
     birds.update(seconds, kit.glass.uDaylight.value[0]);
     lampsOfLights.update(buses.line.seconds);
