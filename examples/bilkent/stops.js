@@ -4,13 +4,15 @@
  */
 import { besideLine } from 'roamwright/geometry/ground/kerb-side.js';
 import { smoothRoads } from 'roamwright/geometry/ground/smooth-roads.js';
+import { besideWay } from 'roamwright/geometry/towns/way-places.js';
 import { readMapLine } from 'roamwright/geometry/maps/map-features.js';
 import { buildStop, stopPaving, stopPlaces, stopSolids } from 'roamwright/geometry/towns/street-stop.js';
 import { nearestOnLine } from 'roamwright/math/plane/along-line.js';
 import { AVENUE_WALK } from './data/avenue.js';
-import { ROADS } from './data/map.js';
+import { SHELTER as GREEN_STOP } from './data/furniture.js';
+import { POINTS, ROADS } from './data/map.js';
 import { ENGINEERING, LIBRARY, STOPS_ON_RING } from './data/stops.js';
-import { campusRoute } from './outskirts.js';
+import { ROUND_ROADS, campusRoute, roadSheet } from './outskirts.js';
 
 /** The way the shuttle goes round, `[x, z]`: down past the library, round by the rectorate and back up past the car parks. */
 export const RING = campusRoute(road => road.ring);
@@ -47,6 +49,22 @@ const GREEN = [0.015, 0.04, 0.027],
   LONG = { ...SCREEN, long: 7.4, ribs: 5, high: 2.72 },
   FLAG = { long: 0, paint: GREEN, plate: [0.48, 0.115, 0.018], postHeight: 2.64, plateSize: [0.31, 0.4] },
   FORM = { deep: 1.5, high: 2.35, roof: 'arched', cover: [0.95, 0.97, 0.95], poster: false, paint: GREEN, plate: [0.75, 0.2, 0.015] };
+
+// The shelter beside the Mayfest lawn stands apart from the shuttle circuit (south-middle/106).
+const mescit = besideWay(ROUND_ROADS, POINTS.mescit, { back: 3, isOnRoad: roadSheet().isOnRoad });
+/** The Mescit stop and its frame for paving the foot of it. */
+export const MESCIT = {
+  ...GREEN_STOP,
+  ...mescit,
+  nx: -mescit.az,
+  nz: mescit.ax,
+  kind: 'stop',
+  pick: 0.5,
+  ribs: 3,
+  frosted: [0.44, 0.48, 0.39],
+  poster: true,
+  fascia: 0.26,
+};
 
 // The ring by metres: the point `off` metres to the right of it at `s`, and the way it goes there.
 const gone = [0];
@@ -91,8 +109,9 @@ const written = line => line.map(([x, z]) => `${x.toFixed(1)},${z.toFixed(1)}`).
  * @param {object} verge The ground under the trees at the ends of the avenue shelters.
  * @returns {object[]} The concrete slabs under the green shelters, with a narrow joint between consecutive roofs.
  */
-export const shelterPads = (heightAt, verge) =>
-  STOPS.flatMap(({ shelters, setbacks }) =>
+export const shelterPads = (heightAt, verge) => [
+  ...stopPaving(MESCIT, MESCIT, heightAt, { approach: 1.7, sides: 0.7, rear: 0.7, verge }),
+  ...STOPS.flatMap(({ shelters, setbacks }) =>
     shelters.flatMap(frame =>
       stopPaving(frame, frame.form, heightAt, {
         apron: 0.18,
@@ -101,7 +120,8 @@ export const shelterPads = (heightAt, verge) =>
         ...(setbacks && { paving: AVENUE_WALK, verge, setbacks, rear: 1.5 }),
       }),
     ),
-  );
+  ),
+];
 
 /** Grade the paths to meet the road even where the avenue already has a walk. */
 export const PADS = STOPS.map(({ pad, setbacks }) => ({ width: PAD.width, line: written(pad), gradeOnly: !!setbacks }));
