@@ -2,8 +2,8 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import * as THREE from 'three';
-import { ARM_BONES, CLOAK, HAND_R } from '../geometry/bodies/figure-bones.js';
-import { CROWD_BONES, CROWD_MORE, hairSwings } from '../geometry/people/crowd-weld.js';
+import { ARM_BONES, CLOAK, HAIR, HAND_R } from '../geometry/bodies/figure-bones.js';
+import { CROWD_BONES, CROWD_HAIR, CROWD_MORE, crowdJoint, hairSwings } from '../geometry/people/crowd-weld.js';
 import { madeOfOthers, toBeSent } from '../geometry/people/people-look.js';
 import { hand } from '../geometry/people/hand-part.js';
 import { createCrowdSystem } from '../rendering/people/crowd-system.js';
@@ -83,7 +83,7 @@ test('the wind takes the hanging hair of a crowd as much as its people say', asy
   const [still, windy] = [await street(kinds, ['maned', 'oiled'], null), await street(kinds, ['maned', 'oiled'], blowing)],
     moved = [...rowsOf(windy)].map(([row, variant]) => [
       variant.look,
-      Math.hypot(...boneOf(windy, row, CLOAK).map((v, i) => v - boneOf(still, row, CLOAK)[i])),
+      Math.hypot(...boneOf(windy, row, CROWD_HAIR).map((v, i) => v - boneOf(still, row, CROWD_HAIR)[i])),
     ]);
   assert.equal(moved.length, 8);
   assert.equal(moved.filter(([, far]) => far > 0.2).length, 4, `maned: ${moved.map(([, far]) => far.toFixed(2))}`);
@@ -103,9 +103,12 @@ test('a worker is sent what a people is, and one whose parts are functions by na
   assert.deepEqual(toBeSent({ garb: 'gown' }, kinds), { garb: 'gown' });
 });
 
-test('hair stays on the chest where its bone carries what they push, lean on or lead', () => {
-  for (const thing of ['pram', 'stick', 'lead']) assert.equal(hairSwings({ hairStyle: 'long', has: [[thing, 0x333333]] }), false, thing);
-  assert.equal(hairSwings({ hairStyle: 'long', has: [['phone', 0x333333]] }), true);
+test('hair swings on a bone of its own beside what they push, lean on or hold up, and lies on the chest under a cloak', () => {
+  for (const thing of ['pram', 'stick', 'lead', 'umbrella', 'phone'])
+    assert.ok(hairSwings({ hairStyle: 'long', has: [[thing, 0x333333]] }), thing);
+  for (const over of [{ cloak: 0x333333 }, { hood: 0x333333 }, { garb: 'fur' }])
+    assert.equal(hairSwings({ hairStyle: 'long', ...over }), false);
+  assert.ok(![CLOAK, ...Array.from({ length: 18 }, (_, i) => i)].includes(crowdJoint(HAIR, true)), 'nothing else is on it');
   assert.equal(madeOfOthers({ shoulders: [1.43, 1.24] }), false, 'more arms leave them the head of a common person');
   assert.equal(madeOfOthers({ parts: { hands: { skin: 0x3050a0 } } }), true);
 });

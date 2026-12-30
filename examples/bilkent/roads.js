@@ -58,11 +58,8 @@ const farFrom = ({ at: [hx, hz], reach }, [x, z]) => (Math.hypot(x - hx, z - hz)
   isWhole = point => isNear(point) || (point[0] > -60 && point[0] < 400 && point[1] < -330 && point[1] > -960),
   roads = ROUND_ROADS.filter(({ line }) => line.some(point => isWhole(point))),
   streets = ROUND_ROADS.filter(({ isLane }) => !isLane),
-  blocks = [
-    refuge,
-    ...[...STAFF_ROWS.map(({ line }) => line), ...HOUSES.map(({ line }) => line), ...BEDS].map(readMapLine),
-    ...LOT_ISLANDS.map(({ points }) => points),
-  ];
+  houses = [...STAFF_ROWS, ...HOUSES].map(({ line }) => readMapLine(line)),
+  blocks = [refuge, ...houses, ...BEDS.map(readMapLine), ...LOT_ISLANDS.map(({ points }) => points)];
 
 const legsIn = (line, points) =>
   line.slice(1).some(([bx, bz], i) => {
@@ -246,9 +243,11 @@ const isLamp = i => i % 4 === 2;
 // a car park whose trees stand on islands has none between its bays
 const withIslands = PARKING.map(readMapLine).filter(points => LOT_ISLANDS.some(({ trees: [{ x, z }] }) => insidePolygon(points, x, z))),
   VILLAS = { x: 255, z: -922, far: 8 }, // the few bays before the villa at the head of 2. Sokak have none either
+  // the ground beyond the kerb may be a house's: nothing grows under its eaves
+  isByHouse = (x, z) => houses.some(house => insidePolygon(house, x, z) || lineDistance([...house, house[0]], x, z) < 1.8),
   hasIslands = (x, z) => withIslands.some(points => insidePolygon(points, x, z)) || Math.hypot(x - VILLAS.x, z - VILLAS.z) < VILLAS.far;
 /** The young trees of the car parks, and the lamps that stand between them, `way` the one the bays are driven into. */
-export const LOT_TREES = between.filter(([x, z], i) => !isLamp(i) && !hasIslands(x, z)).map(([x, z]) => ({ x, z })),
+export const LOT_TREES = between.filter(([x, z], i) => !isLamp(i) && !hasIslands(x, z) && !isByHouse(x, z)).map(([x, z]) => ({ x, z })),
   LOT_LAMPS = between.filter((_, i) => isLamp(i)).map(([x, z, way]) => ({ x, z, way }));
 
 // Where a lane comes into a big car park, `[x, z]` and the way it runs there.

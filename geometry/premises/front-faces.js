@@ -373,14 +373,15 @@ const isBanded = ({ storeys, under }, level, lowest) => level >= lowest - under 
 const crownOf = front => ({ kind: 'parapet', high: PARAPET.high, out: 0.06, ...crownOver(front) });
 
 // The top of a wall, along one stretch of it that nothing stands on.
-function buildCrown(faces, front, { from, to }, { top, wall, own, fronts }) {
+function buildCrown(faces, front, { from, to, stops = [] }, { top, wall, own, fronts }) {
   const { kind, high, out, surface = wall.surface, colour = wall.colour, wear = 0.5, tile = wall.tile, seed } = crownOf(front),
     { thick, cap } = PARAPET,
     { length } = front,
     isEave = kind === 'eave';
   if (kind === 'none') return;
-  // what each end of it meets: a crown like it round the corner, one that goes on in line, another kind, or nothing
+  // what each end of it meets: the wall of a higher house, a crown like it round the corner, one that goes on in line, another kind, or nothing
   const ends = [from < NEAR, to > length - NEAR].map((isThere, i) => {
+      if (stops[i]) return { past: 0 };
       const met = isThere && neighbourOf(front, fronts, front.storeys?.at(-1), i === 1);
       if (!met || Math.abs(met.front.levels.at(-1) - top) > NEAR) return { past: out };
       const its = crownOf(met.front),

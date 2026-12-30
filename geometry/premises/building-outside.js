@@ -34,6 +34,7 @@ import { buildHallLanternOutside } from './hall-lantern.js';
 import { leanFaces, leanStrip, leansOf } from './leaning-fronts.js';
 import { lay } from './level-faces.js';
 import { layRoofHouses } from './roof-houses.js';
+import { higherThan } from './houses-beside.js';
 import { EDGE, buildChimneys, pitchRoof, roofBehind, standsOverRoof } from './pitched-roof.js';
 import { buildLanternOutside } from './roof-lantern.js';
 import { endUnder, seamsOf } from './roof-seams.js';
@@ -69,7 +70,7 @@ function shownBy(told, rooms) {
  *   or in the open side of a gallery and is not of glass. `lids` are the roof lights as they look from above while the room under them, `cell`, is not there.
  */
 export function buildOutside(building, { closed = false } = {}) {
-  const { fronts, storeys, walls, rooms, roof, base, grounded } = building,
+  const { fronts, storeys, walls, rooms, roof, base, grounded, beside } = building,
     faces = new CityFaces(),
     painted = new CityFaces({ panes: true }),
     panes = [],
@@ -199,9 +200,11 @@ export function buildOutside(building, { closed = false } = {}) {
       below = storeys[i - 1],
       lights = roofLightsOver(storey);
     const pitches = i === last && hasPitches ? roof.parts : [],
-      isCovered = pitches.length && roof.kind === 'pitched' ? roofBehind(fronts.filter(front => front.storeys.includes(last))) : null;
+      pitched = pitches.length && roof.kind === 'pitched',
+      isCovered = pitched ? roofBehind(fronts.filter(front => front.storeys.includes(last))) : null,
+      neighbours = pitched ? higherThan(beside, top) : null;
     for (const piece of pitches) {
-      if (roof.kind === 'pitched') pitchRoof(faces, piece, { top, roof, within: storey.outline, isCovered });
+      if (pitched) pitchRoof(faces, piece, { top, roof, within: storey.outline, isCovered, beside: neighbours });
       else if (roof.kind === 'gabled') {
         gabledRoof(faces, piece, { top, roof: { ...roof, gable: { ...fronts[0].words.wall, ...roof.gable } } });
       } else {

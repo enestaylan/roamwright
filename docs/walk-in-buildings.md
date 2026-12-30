@@ -237,6 +237,8 @@ For a shell alone use `buildOutside(readBuilding(plan), { closed: true })`. Its 
 
 A closed house may say more of its outside. `houseBody` with `isInSlope: true` leaves out the windows before which the land stands, and gives a cellar those the slope leaves open (a plan of your own says `landAt: (x, z) => height`, in its own metres). `fittings` on its plan are rows as `buildFitting` takes them, in the world's metres: a number, steps before a door, rain pipes, struts, a dish. They are joined to the walls and cost no draw.
 
+Houses that stand wall to wall know of each other: `standWorldPremises` gives each plan its neighbours (`withNeighbours`, `geometry/premises/houses-beside.js`), and a roof, its gutter and the crown of a wall end where a taller one stands. A creeper (`coverFronts`) keeps out of them too. In a test of your world, `strangersInRooms` (`geometry/premises/houses-apart.js`) names whatever still comes into a room of another house, and `roomsOfHouses` says in which room a tree would stand.
+
 ```js
 import { houseBody } from 'roamwright/geometry/premises/house-body.js';
 import { closedSquares } from 'roamwright/geometry/premises/closed-squares.js';
@@ -487,7 +489,7 @@ const rack = {
 
 Each unit takes its own `color`. A patch cord joins two numbered sockets and hangs by a given drop in metres. A fourth value gives its colour. Count from zero along the top row then the lower one. Each row holds one socket per 23 mm of clear width, with a minimum of four. Leave space below and in front for the loops.
 
-A gallery can have a metal hand and twin posts. Use `style: { rail: { glass: true, paired: true, tube: true } }` on the building. Omit `glass` for horizontal bars. Omit `tube` for a wood hand.
+A gallery can have a metal hand and twin posts. Use `style: { rail: { glass: true, paired: true, tube: true } }` on the building. Omit `glass` for horizontal bars. Omit `tube` for a wood hand. To paint rails over an open court separately, use `style: { rail: { filled: true, colour: 0xb99c79, courtColour: 0xbacbd6 } }`. Both sides of the court parapet take that colour. Indoor rails keep `colour`.
 
 On the room facing a drop, `wall: { fascia: { every: 3, square: 0.46, vents: true } }` trims the exposed edge of the floor below the rail. It trims the face of a lower ceiling across an open side too. Use `ceiling: { high: 3.5 }` in the room behind it. The solid part of a lowered flat ceiling stops flight at that height. `ceilingOver(building, room)` in `geometry/premises/building-solids.js` gives its pieces before the walls take their thickness. Wells and lights remain open. For the edging alone see `trimFascia` in `geometry/premises/gallery-trim.js`.
 
@@ -557,7 +559,7 @@ const passage = {
 The walls themselves are used too: `wear` in a room's `wall` says how much chairs have rubbed them at the height of their backs and shoes have kicked their foot (0.12 is a school in term, 0.4 one
 that waits for its painter). A floor's `wear` shows where most feet go: from door to door, to the stairs, along the middle of a corridor (`walkedLines`). No rain runs down them and no street splashes them, as outside. They are darker where two meet.
 
-How chairs were left and what lies on the tables is told in a `use`, by `askew`, `left` and `down` (`Placed` in `geometry/rooms/room-uses.js`).
+How chairs were left and what lies on the tables is told in a `use`, by `askew`, `left` and `down` (`Placed` in `geometry/rooms/room-uses.js`). What a use says is `needed` and finds no place in a room, `fitRoom` names in `missing`: ask it of all your rooms in a test.
 
 `style.doors` says how doors look by the use of the room behind them, in the words of a door's `look`; `rooms` is for uses it does not name, `ways` for a door between two corridors:
 
@@ -825,7 +827,7 @@ export const plan = {
 ```
 
 - `foot` and `eye` are metres from its middle (`at`, the room's if not said) to where the lining begins and to the ring it rises to, `rise` how far that is above the ceiling, `sides` and `tiers` how the lining is folded. The lining bows up a little on its way; where the roof over it is too flat for that, it comes down under it by itself.
-- `drum` is how high the ring stands under the dome, `star` lays beams across it. `dome: null` is a flat round of glass; `dome.point`, 0 to 1, draws it up into a point. For stained glass inside, `dome.panes: [[0x244e94, 0x5e97cb, 0x244e94], [0x344987, 0x244e94, 0x344987]]` repeats each equal-length row between ribs, cycling through the rows from the spring to the top, one per course. `dome.glass` still colours the outside. With `dome.braced: true`, diagonal bars brace the panels between the outer hoops. `glow` is how bright its glass is by night from outside.
+- `drum` is how high the ring stands under the dome, `star` lays beams across it. `dome: null` is a flat round of glass; `dome.point`, 0 to 1, draws it up into a point. For stained glass inside, `dome.panes: [[0x244e94, 0x5e97cb, 0x244e94], [0x344987, 0x244e94, 0x344987]]` repeats each equal-length row between ribs, cycling through the rows from the spring to the top, one per course. `dome.glass` still colours the outside. The drum and inner ribs use `steel`. The outer ribs, hoops, braces and cap use `dome.colour`. With `dome.braced: true`, diagonal bars brace the panels between the outer hoops. `dome.glow` is how bright its glass is by night from outside.
 - `lining`, `beams`, `steel`, `roof` are stuffs, `{ surface, colour, wear }`; the roof also has a `gutter` and lapped `bands`.
 - A hall of prayer: eight sides under a round dome. A chapel: `sides: 4, tiers: 1` and a pointed one. A market or a reading room: `sides: 12, dome: null`.
 - The roof of the building is flat, and nothing stands over the lantern.

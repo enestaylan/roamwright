@@ -5070,6 +5070,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 `indexRoads` of `geometry/towns/road-index.js`: [its smallest example](geometry-towns-m-r.md#to-know-at-once-whether-a-place-lies-on-a-road-for-grass-walls-and-houses-that-keep-off).
 
+## To know that no roof, tree or creeper of one house comes into a room of the next
+
+`roomsOfHouses` of `geometry/premises/houses-apart.js`: [its smallest example](geometry-premises.md#to-know-that-no-roof-tree-or-creeper-of-one-house-comes-into-a-room-of-the-next).
+
 ## To know where a walker bumps into a shape
 
 `footOutlines` of `geometry/ground/foot-outlines.js`: [its smallest example](geometry-ground.md#to-know-where-a-walker-bumps-into-a-shape).
@@ -5165,6 +5169,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 ## Trodden ground about a town that ends in tongues and not in a square
 
 `createTownFray` of `geometry/towns/town-fray.js`: [its smallest example](geometry-towns-s-z.md#trodden-ground-about-a-town-that-ends-in-tongues-and-not-in-a-square).
+
+## Two houses wall to wall, with no eave of the one in the rooms of the other
+
+`withNeighbours` of `geometry/premises/houses-beside.js`: [its smallest example](geometry-premises.md#two-houses-wall-to-wall-with-no-eave-of-the-one-in-the-rooms-of-the-other).
 
 ## Two people who fight: blows, parries, dust and blood on them as it goes on
 

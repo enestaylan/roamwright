@@ -232,7 +232,7 @@ export function createCrowdBatches({
     if (figures[i]) return figures[i];
     const made = wanted.orderOf(i)?.bodies || buildCrowdLook(dyed(look), seedOf(i)),
       figure = buildFigure(dyed(look), seedOf(i), false, [made.far]),
-      rig = crowdRig(figure, hairSwings(look));
+      rig = crowdRig(figure);
     wanted.settle(i);
     if (look.headSize) rig.bones[HEAD].scale.setScalar(look.headSize);
     figure.root.removeFromParent();

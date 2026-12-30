@@ -43,7 +43,6 @@ export {
   JAW,
   MOST_PAIRS,
   PELVIS,
-  STANDS_APART,
   STRING_DOWN,
   STRING_UP,
   TOE_L,
