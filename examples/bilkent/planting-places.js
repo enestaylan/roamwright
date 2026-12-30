@@ -231,7 +231,7 @@ const dryPlaces = (what, isOpen, seed, clear) =>
   plantWays({ ways: dryRows.map(row => ({ ...row, plants: row[what] })), isFree: isOpen, seed, clear });
 
 // The shrubs that fill beds of the map or hang over their rims, and those in groups, on a lawn or over a square of earth in the paving.
-function bankPlaces(isFree, seed, inPits) {
+function bankPlaces(isFree, seed, inPits, isOpen) {
   const random = mulberry32(seed * 13 + 9),
     set = [],
     buckets = new PointBuckets(set, 4);
@@ -258,8 +258,12 @@ function bankPlaces(isFree, seed, inPits) {
     for (let k = 0; bush && k < bush.count; k++) {
       const [turn, out] = [((k + 0.6 * random()) * 6.283) / bush.count, bush.reach * Math.sqrt(0.1 + 0.9 * random())],
         [px, pz] = [x + Math.cos(turn) * out, z + Math.sin(turn) * out];
-      if (bush.half || DRY_SHRUBS.includes(bush) || isFree(px, pz, bush.kind, true))
-        set.push({ x: px, z: pz, kind: bush.kind, size: sizedBy(random, bush.size), turn: 6.3 * random(), r: 1 });
+      const dry = DRY_SHRUBS.includes(bush);
+      if (!bush.half && !dry && !isFree(px, pz, bush.kind, true)) continue;
+      // A dry bank admits its own tufts, but their spread can reach the road.
+      // Draw their sizes and turns first so a clipped tuft changes no neighbour.
+      const plant = { x: px, z: pz, kind: bush.kind, size: sizedBy(random, bush.size), turn: 6.3 * random(), r: 1 };
+      if (!dry || isOpen(px, pz)) set.push(plant);
     }
   // A low fringe at the rim and taller shoots between the stems. Keep the spreading tips off the bench.
   for (const [i, [x, z]] of [
@@ -440,6 +444,7 @@ function lowPlaces(isOpen, seed, clear = [], inPits = []) {
       (x, z, kind, told) => isFree(x, z, kind, told) && !kept.some(x, z, 0, one => Math.hypot(one.x - x, one.z - z) < one.r, true),
       seed,
       inPits,
+      isOpen,
     );
   const along = plantWays({
     ways: [
