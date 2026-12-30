@@ -47,6 +47,7 @@ import { areBirdsBy } from './birds.js';
 import { entrances, gatheringDoors } from './entrances.js';
 import { OUT, STAY } from './hours.js';
 import { OUTDOOR_POSTS } from './staff.js';
+import { TOUR_STOPS } from './tour-stops.js';
 import { researchVisitors } from './research.js';
 import { waitForBus } from './shuttle.js';
 import { WALKS } from '../walks.js';
@@ -467,10 +468,11 @@ export function campusOutdoors(landAt, shuttle, flights, standing) {
     roadBlocks = [...bars, ...guests.blocks, ...shoppers.blocks, ...standing],
     walking = besideRoads(groundAt).map(part => ({ ...part, blocks: roadBlocks, isFree: (x, z) => inside(x, z) < 0 })),
     posts = [...OUTDOOR_POSTS, ...EXTRA_POSTS].flatMap(post => post.spots.map(([x, z]) => ({ x, z, r: 1.2 }))),
+    stations = [...posts, ...TOUR_STOPS.flat().map(({ x, z }) => ({ x, z, r: 1.2 }))],
     districts = [...parts, ...walking, guests, shoppers, terracePeople()],
     canStay = (x, z) => onRoad(x, z) < 0 && edges(x, z) < 0 && !isInView(x, z),
     clear = besideWays(districts.flatMap(part => part.ways)),
-    spaced = spaceStays(districts, { reserved: posts, canStay, clear, reach: 5 }),
+    spaced = spaceStays(districts, { reserved: stations, canStay, clear, reach: 5 }),
     reserved = spaced.flatMap(({ stays }) => stays.flatMap(stay => stay.spots.map(({ x, z }) => ({ x, z, r: 1.2 })))),
     atDoors = doorGroups({
       doors: gatheringDoors,
@@ -479,7 +481,7 @@ export function campusOutdoors(landAt, shuttle, flights, standing) {
       reserved,
       keeps: 2,
       seed: 713,
-      blocks: [...ROUNDED, ...kept, ...bars, ...rampWalls, ...guests.blocks, ...shoppers.blocks, ...standing, ...posts],
+      blocks: [...ROUNDED, ...kept, ...bars, ...rampWalls, ...guests.blocks, ...shoppers.blocks, ...standing, ...stations],
       isFree: (x, z) => inside(x, z) < 0,
       canStay: (x, z) => canStay(x, z) && clear(x, z),
     });

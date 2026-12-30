@@ -14,6 +14,7 @@ import { entrances } from '../examples/bilkent/life/entrances.js';
 import { campusOutdoors } from '../examples/bilkent/life/outdoors.js';
 import { campusGatherings } from '../examples/bilkent/life/people.js';
 import { startRoads } from '../examples/bilkent/life/roads.js';
+import { TOUR_STOPS } from '../examples/bilkent/life/tour-stops.js';
 import { roadSheet } from '../examples/bilkent/outskirts.js';
 import { spots, views } from '../examples/bilkent/place.js';
 import { roadAt } from '../examples/bilkent/road-looks.js';
@@ -323,6 +324,15 @@ test('standing parties leave room across the campus and face the people or count
       if (counter && (counter.kind === 'cart' || post.rest === 'sit')) faces(spot, counter, post.look);
       else if (counter && visitors.has(counter)) faces(spot, middle(visitors.get(counter)), post.look);
     }
+  for (const bow of TOUR_STOPS) {
+    const [guide, ...listeners] = bow;
+    visit(bow, guide, 'guide', true);
+    faces(guide, middle(listeners), 'guide');
+    for (const listener of listeners) {
+      visit(bow, listener, 'listener', true);
+      faces(listener, guide, 'listener');
+    }
+  }
   // A group in a protected view (the simit buyers before Law, for example) never comes out.
   const kept = views.map(view => keptBefore(view, { ...view.free, seconds: Infinity })).filter(Boolean),
     expected = extraStays(EVERYWHERE)
