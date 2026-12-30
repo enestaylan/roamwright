@@ -19,7 +19,7 @@ import { ROUND_ROADS } from './outskirts.js';
 import { PARKING } from './data/map.js';
 import { STAFF_ROWS } from './data/staff-houses.js';
 import { TRAVERTINE } from './lojmans/houses.js';
-import { isOfStaff } from './road-looks.js';
+import { isOfStaff, NORTHERN_WALKS } from './road-looks.js';
 import { bareLand } from './levels.js';
 
 const CREAMS = [0xe6dfcd, 0xe2dac6, 0xe9e3d4, 0xddd4be],
@@ -134,12 +134,12 @@ const nearestOn = ([ax, az], [bx, bz], x, z) => {
   awayFrom = (line, x, z) => Math.min(...line.slice(1).map((to, i) => nearestOn(line[i], to, x, z).off)),
   isInQuarter = (x, z) => x > QUARTER[0] && z > QUARTER[1] && x < QUARTER[2] && z < QUARTER[3];
 
-// The roads of the quarter with a pavement of grey blocks to both sides, laid under them from edge to edge.
+// Only the local drives have grey blocks across the full width. The through roads follow their own kerbs.
 const BESIDE = 1.6, // metres
   streets = ROUND_ROADS.filter(({ line }) => line.some(at => isInQuarter(...at))),
   PAVEMENTS = streets
     .filter(({ isLane, line }) => !isLane && !line.every(isOfStaff)) // the lanes among the houses in the north have their own kind
-    .map(({ line, width }) => ({ line, width: width + BESIDE * 2 }));
+    .map(road => ({ line: road.line, width: road.width + BESIDE * 2, parts: NORTHERN_WALKS.get(road) }));
 
 /** @param {{ line: number[][], isLane?: boolean }} road Its line `[x, y, z]` a point. @returns {number} How much broader than itself the land is level across it, metres: for its pavements, where it has them. */
 export const besideRoad = ({ line, isLane }) => (!isLane && line.some(([x, , z]) => isInQuarter(x, z)) ? BESIDE * 2 + 0.8 : 1);
@@ -152,7 +152,16 @@ const SAND = roundOutline(...PLAY, 1).map(([x, z]) => [
 
 /** @returns {object[]} The paths to the doors, the pavements, the ground of the playground and the slabs under what stands there, as areas of `layGround`. */
 export const staffAreas = () => [
-  ...PAVEMENTS.map(row => ({ ...PAVED, surface: 'setts', seed: 3, follows: true, colour: 0x96938c, edge: null, ...row })),
+  ...PAVEMENTS.filter(road => !road.parts).map(({ line, width }) => ({
+    ...PAVED,
+    surface: 'setts',
+    seed: 3,
+    follows: true,
+    colour: 0x96938c,
+    edge: null,
+    line,
+    width,
+  })),
   ...WAYS.map(line => ({ ...PAVED, line, width: 1.5 })),
   { ...PAVED, colour: 0xd1d0c4, line: [HOUSE_STEPS.to, [119.14, -431.15]], width: 6.2 },
   {
@@ -368,12 +377,11 @@ export function gardenShrubs(groundAt, isOpen) {
 }
 
 // ── Who goes about there ──
-// One of its two pavements, to the left of the road's line or to the right, as far out as `out` metres from its kerb's outer edge.
-const pavementOf = ({ line, width }, side, out = BESIDE / 2) =>
+// Offset from the centre of a road, positive to its right.
+const pavementOf = (line, off) =>
   line.map(([x, z], i) => {
     const [[ax, az], [bx, bz]] = [line[Math.max(0, i - 1)], line[Math.min(line.length - 1, i + 1)]],
-      long = Math.hypot(bx - ax, bz - az) || 1,
-      off = side * (width / 2 - out);
+      long = Math.hypot(bx - ax, bz - az) || 1;
     return [x - ((bz - az) / long) * off, z + ((bx - ax) / long) * off];
   });
 
@@ -387,9 +395,17 @@ const MARKET_DOORS = [
     put = x => [market.at[0] + x * cos + along * sin, market.at[1] - x * sin + along * cos];
   return { busy, yaw: Math.atan2(cos, -sin), line: [put(0.9), put(7)] };
 });
-// Where people walk along the roads: both pavements, and the lanes, which have none.
+// Follow the paved side only. The small lanes are shared with cars.
 const ALONG = [
-    ...PAVEMENTS.flatMap(road => [-1, 1].map(side => ({ width: BESIDE, line: pavementOf(road, side) }))),
+    ...PAVEMENTS.flatMap(road => {
+      if (!road.parts) return [-1, 1].map(side => ({ width: BESIDE, line: pavementOf(road.line, (side * (road.width - BESIDE)) / 2) }));
+      return road.parts.flatMap(({ line, width, sides }) =>
+        [-1, 1].flatMap(side => {
+          const walk = sides[side > 0 ? 'right' : 'left'].walk;
+          return walk ? [{ width: walk.width, line: pavementOf(line, (side * (width + walk.width)) / 2) }] : [];
+        }),
+      );
+    }),
     ...streets.filter(({ isLane }) => isLane).map(({ line }) => ({ width: 3, line })),
   ],
   // a path to a door, on to where people walk next to its end
@@ -407,7 +423,7 @@ export const staffWays = [
 ];
 /** Its street lamps, `[x, z, ax, az]` with the way of the road there: one in every so many metres, at the back of the left pavement. */
 export const STAFF_LAMPS = PAVEMENTS.flatMap(road => {
-  const line = pavementOf(road, -1, 0.25),
+  const line = pavementOf(road.line, 0.25 - road.width / 2),
     lamps = [];
   let left = 9;
   line.slice(1).forEach(([bx, bz], i) => {
