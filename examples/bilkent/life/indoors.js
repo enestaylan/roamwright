@@ -350,7 +350,7 @@ export const HOUSES_WITH_PEOPLE = [
   }, // prettier-ignore
   all('ff', { most: 830, teachers: 10 }),
   all('fc', { most: 365, teachers: 6 }),
-  all('fb', { most: 370, teachers: 4 }),
+  all('fb', { most: 380, teachers: 4 }),
   all('fa', { most: 315, teachers: 1 }),
   all('fd', { most: 215 }),
   all('v', { most: 480, teachers: 4 }),
