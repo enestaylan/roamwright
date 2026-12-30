@@ -9,7 +9,7 @@ import { furnishWays } from 'roamwright/geometry/towns/furnished-ways.js';
 import { besideWay } from 'roamwright/geometry/towns/way-places.js';
 import { readMapLine } from 'roamwright/geometry/maps/map-features.js';
 import { placesAlong } from 'roamwright/math/plane/along-line.js';
-import { GUARD_RAIL } from './data/dry-ground.js';
+import { GUARD_RAIL, WORKS_ENTRIES } from './data/dry-ground.js';
 import { insidePolygon } from 'roamwright/math/plane/polygon.js';
 import { SAPLINGS } from './center/library-bed.js';
 import { isSwept } from './ground.js';
@@ -92,6 +92,7 @@ export function furniture({ standing, crossings, isFree, surfaceAt, heightAt = n
     // The adjoining road can put a mast in the same island. Its staked trees stand before any more furniture.
     occupied = [...standing, ...placed, ...SAPLINGS],
     clear = [
+      ...WORKS_ENTRIES.flatMap(({ points }) => points.map(([x, z]) => ({ x, z, r: 2 }))),
       ...placesAlong(GUARD_RAIL.line, 2).map(({ x, z }) => ({ x, z, r: 1.5 })),
       ...crossings.map(({ x, z }) => ({ x, z, r: 6 })),
       ...[...stops, MESCIT, island].map(({ x, z }) => ({ x, z, r: 5 })),
