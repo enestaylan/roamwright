@@ -42,6 +42,7 @@ const STREAMED = 8 << 20, // bytes a frame may copy on the card to make its buff
 
 const BEHIND = 1000; // metres farther off a house counts that is not before the camera, when it is asked which is made next
 const { front: _, shop: __, ...WINDOWS } = ROOM; // what lies behind a pane near by that is no shop's
+const ITEM = 4; // metres from where a thing of a street stands to its farthest end
 const OPENING = 1 / 30; // seconds of a frame that it may take until the first view stands: only a loading bar moves then
 const SLOWEST = 1 / 60; // seconds: `update` begins no further house once it has taken its share of a frame
 
@@ -181,10 +182,13 @@ export function createCityQuarterView({
   // What is small is made as one comes near and let go again behind one's back; and so are all things of the streets, where a worker makes them.
   const itemsOf = Map.groupBy(makeThings ? (quarter.fittings?.items ?? []) : [], ({ leg }) => leg),
     comes = ({ kind }) => kind === 'small' || (kind === 'fittings' && !!makeThings),
+    // of the ball about a piece: a street tells no breadth, and is as long as its things lie
+    radiusOf = ({ x, z, wide, of }) =>
+      wide * Math.SQRT1_2 || (itemsOf.get(of) ?? []).reduce((most, item) => Math.max(most, Math.hypot(item.x - x, item.z - z) + ITEM), 0),
     own = comers ? null : createWorldComers(),
     things = (comers ?? own).add(
       quarter.pieces.filter(comes).map(piece => ({
-        ...{ x: piece.x, y: quarter.heightAt?.(piece.x, piece.z) ?? 0, z: piece.z, radius: piece.wide * Math.SQRT1_2 },
+        ...{ x: piece.x, y: quarter.heightAt?.(piece.x, piece.z) ?? 0, z: piece.z, radius: radiusOf(piece) },
         reach: () => far[piece.kind === 'small' ? 'small' : 'fittings'] * scale,
         make: () => (piece.kind === 'small' ? buildQuarterPiece(quarter, piece) : makeThings(itemsOf.get(piece.of) ?? [])),
         stand: standThings,
