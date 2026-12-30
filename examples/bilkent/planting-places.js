@@ -14,8 +14,10 @@ import { createNoise } from 'roamwright/math/numbers/noise.js';
 import { createHash, mulberry32 } from 'roamwright/math/numbers/random.js';
 import { placesAlong } from 'roamwright/math/plane/along-line.js';
 import { createOutlineField } from 'roamwright/math/plane/outline-field.js';
-import { insidePolygon, polygonArea, polygonCentre } from 'roamwright/math/plane/polygon.js';
+import { insetPolygon, insidePolygon, polygonArea, polygonCentre } from 'roamwright/math/plane/polygon.js';
 import { rectangleCorners } from 'roamwright/math/plane/rectangles.js';
+import { turnedAbout } from 'roamwright/math/plane/turned.js';
+import marmara, { around as canteen } from './buildings/marmara.js';
 import { centerGrounds } from './center/grounds.js';
 import { hillTrees } from './center/hill-trees.js';
 import { SAPLINGS } from './center/library-bed.js';
@@ -147,7 +149,10 @@ const EYES = views.filter(({ fly }) => !fly).map(({ eye: [x, , z] }) => ({ x, z 
 const pineBend = readMapLine(PINE_BEND),
   mayfest = readMapLine(MAYFEST_LAWN),
   eastBank = readMapLine(EAST_BANK),
-  treeless = TREELESS.map(readMapLine),
+  // The map stops at the dining room wall. On the slope below the projecting deck, crowns reach the tables.
+  onBank = turnedAbout(...marmara.at, marmara.turn ?? 0),
+  terraces = canteen.decks.map(({ outline }) => insetPolygon(outline, -CROWN).map(([x, z]) => onBank(x, z))),
+  treeless = [...TREELESS.map(readMapLine), ...terraces],
   isTreeless = (x, z) => treeless.some(points => insidePolygon(points, x, z));
 
 const untoned = new Set(
