@@ -107,6 +107,45 @@ test('clear high sun deepens the sky and its shade without dimming the sun or re
   assert.ok(!resolveSkyPalette({ dayZen: chosen, clearZen: [0.1, 0.2, 0.4] }).clearZen.equals(chosen));
 });
 
+test('clear sky and haze can brighten without colouring the probe, glass or diffuse light', () => {
+  const hazeZenith = new THREE.Color();
+  const pane = new THREE.Color();
+  let probe;
+  const { scene, cycle, space } = makeFixture({
+    skyPMREM: {
+      update: params => {
+        probe = params;
+      },
+    },
+    haze: { setHaze: (_sun, _base, _land, zenith) => hazeZenith.copy(zenith) },
+    surfaceUniforms: { uSky: { value: pane } },
+  });
+  const { env } = cycle;
+  const sky = resolveSkyPalette();
+  Object.assign(env, { flow: false, time: 0.5, cloud: 0.5 });
+  cycle.update(0.05);
+  const close = (actual, expected) => assert.ok(Math.hypot(actual.r - expected.r, actual.g - expected.g, actual.b - expected.b) < 1e-8);
+  close(hazeZenith, sky.viewZen);
+  close(scene.fog.color, sky.viewHor);
+  assert.ok(hazeZenith.b > 2 * hazeZenith.g && luminanceOf(scene.fog.color) > luminanceOf(hazeZenith));
+  close(probe.zenith, sky.clearZen);
+  close(probe.horizon, sky.clearHor);
+  const diffuse = cycle.hemi.intensity;
+  const glass = pane.clone();
+  space.env = { sky: { zenith: [0.23, 0.15, 0.12], horizon: [0.7, 0.5, 0.25] } };
+  cycle.update(0.05);
+  close(hazeZenith, probe.zenith);
+  close(scene.fog.color, probe.horizon);
+  cycle.dispose();
+
+  const other = makeFixture({ palette: { viewZen: sky.clearZen, viewHor: sky.clearHor }, surfaceUniforms: { uSky: { value: pane } } });
+  Object.assign(other.cycle.env, { flow: false, time: 0.5, cloud: 0.5 });
+  other.cycle.update(0.05);
+  assert.equal(other.cycle.hemi.intensity, diffuse);
+  close(pane, glass);
+  other.cycle.dispose();
+});
+
 test('overcast, dust, interiors, under-glow, focus shadow quantization, and cadence behave as configured', () => {
   const { space, state, cycle } = makeFixture();
   cycle.env.flow = false;

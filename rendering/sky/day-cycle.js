@@ -4,7 +4,7 @@
  * sky dome and PMREM environment probe, and tracks a texel-snapped directional shadow frustum.
  *
  * ```js
- * const day = createDayCycle({ scene, camera, palette: { clearZen: [0.06, 0.12, 0.24] } });
+ * const day = createDayCycle({ scene, camera, palette: { clearZen: [0.06, 0.12, 0.24], viewZen: [0.04, 0.18, 1.1] } });
  * ```
  *
  * @level world
@@ -48,7 +48,8 @@ const wrapped = value => value - Math.floor(value);
  * @param {object} [options.clock] Clock settings (`start`, `startDay`, `dayLength`, `nightRate`, `clockTurn`, `sceneGlide`, `lunarMonth`).
  * @param {object} [options.orbit] Sun/moon orbital geometry (`sunRise`, `sunOffset`, `sunTilt`, `moonEast`, `moonRise`, `moonOffset`, `moonTilt`).
  * @param {Record<string, [number, number, number] | THREE.Color>} [options.palette] Linear RGB sky, light, overcast, and dust colours.
- *   Under a high sun the sky opens from `dayZen` and `dayHor` to `clearZen` and `clearHor`. An explicit day colour covers both unless given a clear counterpart.
+ *   Under a high sun, shade and reflections blend toward `clearZen` and `clearHor`, the visible sky and haze toward `viewZen` and `viewHor`.
+ *   A chosen day colour covers both unless given a separate clear or view colour.
  * @param {object} [options.lighting] Light intensities and indoor scaling (`sunStrength`, `moonStrength`, `moonDark`, `moonBlue`, `twilightFill`, `noonLight`, `fullMoonNight`, `roomNight`, `roomBounce`, `roomUnshadedSun`, `sceneNightAmbient`, `groundReturn`: the share of the skylight that comes back under a high sun from the sunlit ground; `groundGives`: the share of its own light a sunlit ground gives back, against the brightness of its bounce colour).
  * @param {number} [options.lighting.clearBounce=0.42] Fraction of the drop in sky radiance under a clear sun returned as diffuse light from lit surroundings. Set to zero in open country with no bounce.
  * @param {object} [options.twilight] Twilight shaping after sunset and before sunrise (twilight.js `DEFAULT_TWILIGHT`).
@@ -153,8 +154,8 @@ export function createDayCycle({
   const _lookDir = new THREE.Vector3();
   const _atmosParams = {
     sunDir: env.sunDir,
-    zenith: env.zenith,
-    horizon: env.horizon,
+    zenith: new THREE.Color(),
+    horizon: new THREE.Color(),
     sunCol: env.sunCol,
     day: 1,
     low: 0,
@@ -174,6 +175,8 @@ export function createDayCycle({
   };
   const _pmremParams = {
     elapsedSeconds: 0,
+    zenith: env.zenith,
+    horizon: env.horizon,
     sunDir: env.sunDir,
     cloud: 0,
     wet: 0,
@@ -183,6 +186,15 @@ export function createDayCycle({
     indoorColor: null,
     indoorBlend: 0,
   };
+
+  function veilSky(night, zenith, horizon, day, above, across, strength) {
+    _ov.copy(night).lerp(zenith, day).multiplyScalar(strength);
+    env.zenith.lerp(_ov, above);
+    _atmosParams.zenith.lerp(_ov, above);
+    _ov.copy(night).lerp(horizon, day).multiplyScalar(strength);
+    env.horizon.lerp(_ov, across);
+    _atmosParams.horizon.lerp(_ov, across);
+  }
 
   function reachedClockHour() {
     env.goal = -1;
@@ -253,23 +265,27 @@ export function createDayCycle({
     const indoorRoom = !!(space.env && (space.env.amb || space.env.indoor));
     const threshold = env.cloud + cloudCfg.lift;
     const closed = sstep(cloudCfg.closedSky[0], cloudCfg.closedSky[1], threshold);
-    // A clear column of air scatters less light into the eye and into shadows. Keep the same sky for both.
+    // Shade also receives light from sunlit walls and ground. Keep that softer colour in the probe
+    // and on surfaces while the view looks straight into blue air.
     const clear = indoorRoom ? 0 : sstep(0.35, 0.7, sy) * (1 - closed) * (1 - wet) * (1 - dust);
+    const own = space.env?.sky;
+    _atmosParams.zenith.copy(env.zenith).lerp(sky.viewZen, clear);
+    _atmosParams.horizon.copy(env.horizon).lerp(sky.viewHor, clear);
     env.zenith.lerp(sky.clearZen, clear);
     env.horizon.lerp(sky.clearHor, clear);
     if (wet > 0) {
       const rainDark = 1 - 0.25 * env.rain;
-      env.zenith.lerp(_ov.copy(sky.ovNight).lerp(sky.ovZen, day).multiplyScalar(rainDark), wet * 0.85);
-      env.horizon.lerp(_ov.copy(sky.ovNight).lerp(sky.ovHor, day).multiplyScalar(rainDark), wet * 0.85);
+      veilSky(sky.ovNight, sky.ovZen, sky.ovHor, day, wet * 0.85, wet * 0.85, rainDark);
     }
     if (dust > 0) {
-      env.zenith.lerp(_ov.copy(sky.dustNight).lerp(sky.dustZen, day), dust * 0.9);
-      env.horizon.lerp(_ov.copy(sky.dustNight).lerp(sky.dustHor, day), dust * 0.95);
+      veilSky(sky.dustNight, sky.dustZen, sky.dustHor, day, dust * 0.9, dust * 0.95, 1);
       env.sunCol.lerp(sky.dustSun, dust * 0.7);
     }
-
-    const own = space.env?.sky;
-    if (own) layOwnSky(env, own, day);
+    if (own) {
+      layOwnSky(env, own, day);
+      _atmosParams.zenith.copy(env.zenith);
+      _atmosParams.horizon.copy(env.horizon);
+    }
 
     const ownLight = own?.followHour ? lerp(1, own.light ?? 1, day) : (own?.light ?? 1);
     const sunI = lightCfg.sunStrength * sstep(-0.04, 0.3, sy) * (1 - 0.8 * wet) * (1 - 0.62 * dust) * ownLight;
@@ -369,8 +385,8 @@ export function createDayCycle({
       u.uSunDir.value.copy(env.sunDir);
       u.uMoonDir.value.copy(env.moonDir);
       u.uMoonLit.value = moonShine(env.moonLit);
-      u.uZenith.value.copy(env.zenith);
-      u.uHorizon.value.copy(env.horizon);
+      u.uZenith.value.copy(_atmosParams.zenith);
+      u.uHorizon.value.copy(_atmosParams.horizon);
       u.uSunCol.value.copy(env.sunCol);
       if (u.uDip) u.uDip.value = dip;
       u.uNight.value = twilight.dark;
@@ -423,16 +439,19 @@ export function createDayCycle({
     }
 
     _atmosParams.sunDir = env.sunDir;
-    _atmosParams.zenith = env.zenith;
-    _atmosParams.horizon = env.horizon;
     _atmosParams.sunCol = env.sunCol;
     _atmosParams.day = day;
     _atmosParams.low = skyLow;
     _atmosParams.dusk = skyDusk;
     camera.getWorldDirection(_lookDir);
     sampleAtmosphereHorizon(_lookDir.x, _lookDir.z, _atmosParams, env.fog);
-    if (surfaceUniforms?.uSky) surfaceUniforms.uSky.value.copy(env.fog).multiplyScalar(0.55);
-    if (scene.fog) scene.fog.color.copy(env.horizon);
+    if (surfaceUniforms?.uSky) {
+      const reflected = surfaceUniforms.uSky.value;
+      if (clear > 0) sampleAtmosphereHorizon(_lookDir.x, _lookDir.z, env, reflected);
+      else reflected.copy(env.fog);
+      reflected.multiplyScalar(0.55);
+    }
+    if (scene.fog) scene.fog.color.copy(_atmosParams.horizon);
     const exposure = renderer?.toneMappingExposure ?? 1;
     if (env.direct) acesToColor(env.fog, exposure);
 
@@ -445,7 +464,7 @@ export function createDayCycle({
       _hazeAtmos.dusk = skyDusk;
       _hazeAtmos.dust = dust;
       _hazeAtmos.closed = wet;
-      updateHaze(dt, space, env, lowHaze, _hazeAtmos);
+      updateHaze(dt, space, _atmosParams, lowHaze, _hazeAtmos);
     }
 
     // a sky of its own, a room and a hidden sun throw nothing back: their light stays as it was laid; a low sun lights the

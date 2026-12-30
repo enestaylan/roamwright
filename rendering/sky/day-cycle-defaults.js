@@ -3,7 +3,7 @@
  * Worlds override any subset with their own latitude, sky hues, clock rate, cloud cover, and fog density.
  *
  * ```js
- * const palette = resolveSkyPalette({ dayZen: [0.12, 0.28, 0.6], clearZen: [0.06, 0.12, 0.24] });
+ * const palette = resolveSkyPalette({ dayZen: [0.12, 0.28, 0.6], viewZen: [0.04, 0.18, 1.1] });
  * ```
  *
  * @level world
@@ -16,7 +16,8 @@ import { DEFAULT_SHADOW_STILLNESS } from '../shadows/shadow-alignment.js';
 
 /**
  * Default linear RGB sky, sun, moon, hemisphere ambient, ground bounce, overcast, and blown-dust palette.
- * `clearZen` and `clearHor` give the open sky under a high sun, including the light it casts in shade.
+ * `clearZen` and `clearHor` give the light reaching shaded surfaces under a high sun.
+ * `viewZen` and `viewHor` give the visible clear sky and the haze leading up to it.
  * `blueZen` and `blueHor` are the zenith and the horizon away from the afterglow early in civil twilight (twilight.js).
  */
 export const DEFAULT_SKY_PALETTE = {
@@ -24,6 +25,8 @@ export const DEFAULT_SKY_PALETTE = {
   dayHor: [0.56, 0.71, 0.9],
   clearZen: [0.05, 0.085, 0.165],
   clearHor: [0.23, 0.26, 0.31],
+  viewZen: [0.015, 0.145, 1.22],
+  viewHor: [0.41, 0.6, 1.04],
   nightZen: [0.004, 0.008, 0.022],
   nightHor: [0.016, 0.028, 0.048],
   duskZen: [0.17, 0.15, 0.34],
@@ -214,14 +217,19 @@ export function createDayCycleState(clockCfg) {
 
 /**
  * Resolves a palette override object against `DEFAULT_SKY_PALETTE`, returning owned `THREE.Color` instances.
- * A chosen day colour holds in clear air too unless a separate clear colour is given.
+ * A chosen day colour carries through to clear light and a chosen clear light to the view, unless set separately.
  *
  * @param {Record<string, [number, number, number] | THREE.Color>} [overrides]
  * @returns {Record<string, THREE.Color>}
  */
 export function resolveSkyPalette(overrides = {}) {
   const resolved = {};
-  const clear = { clearZen: overrides.dayZen, clearHor: overrides.dayHor };
+  const clear = {
+    clearZen: overrides.dayZen,
+    clearHor: overrides.dayHor,
+    viewZen: overrides.clearZen ?? overrides.dayZen,
+    viewHor: overrides.clearHor ?? overrides.dayHor,
+  };
   for (const key of Object.keys(DEFAULT_SKY_PALETTE)) {
     resolved[key] = toColor(overrides[key] ?? clear[key] ?? DEFAULT_SKY_PALETTE[key]);
   }
