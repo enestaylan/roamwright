@@ -63,6 +63,10 @@ test('a washroom has its closets at a wall without windows, and a use says what 
     washroom = furnishRoom(bare(), 'washroom', { wide: 6, deep: 5, low });
   assert.ok(washroom.placed.some(({ thing }) => thing === 'cubicles'));
   assert.deepEqual(washroom.missing, []);
+  for (const { thing, joints } of washroom.placed.filter(({ thing }) => ['handDryer', 'towelBox'].includes(thing))) {
+    const y = joints.box.mouth.at.elements[13];
+    assert.ok(y > 1 && y < 1.2, `${thing} gives at ${y} m`);
+  }
   assert.deepEqual(furnishRoom(bare(), [{ thing: 'cubicles', against: 'back', needed: true }], { wide: 6, deep: 5, low }).missing, [
     'cubicles',
   ]);

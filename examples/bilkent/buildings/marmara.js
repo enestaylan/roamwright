@@ -454,9 +454,9 @@ export default {
             // where one washes one's hands before the counters, under the mirrors
             things: [
               { thing: 'washbasins', places: [[8.4, -5.6, Math.PI / 2]] },
-              { thing: 'towelBox', y: 1.1, places: [[8.14, -3.9, Math.PI / 2]] },
+              { thing: 'towelBox', y: 1.1, up: 0, places: [[8.14, -3.9, Math.PI / 2]] },
               { thing: 'noticeBoard', y: 1.1, wide: 2.4, glazed: true, places: [[8.14, 6.4, Math.PI / 2]] },
-              hung('soapBox', 1.12, [[8.14, -6.9, EAST]]),
+              hung('soapBox', 1.12, [[8.14, -6.9, EAST]], { up: 0 }),
               hung('framedPicture', 1.3, [[8.14, -1.9, EAST]], { wide: 1.2, high: 0.85 }),
               hung('noticeBoard', 1.1, [[8.14, -2.95, EAST]], { wide: 0.6, high: 0.8 }),
               hung('roundBin', 0, [[8.5, -7.2, EAST]]),
