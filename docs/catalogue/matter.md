@@ -866,6 +866,10 @@ Level 1 of 6; goes into: [Parts](part.md). [All needs](README.md).
 
 `installLocalLightCulling` of `rendering/light/local-lights.js`: [its smallest example](rendering-light.md#many-lamps-in-a-street-of-which-each-wall-is-lit-only-by-those-that-reach-it).
 
+## Many leaves on a plant of my own for a few faces
+
+`laySpray` of `geometry/plants/leaf-spray.js`: [its smallest example](geometry-plants.md#many-leaves-on-a-plant-of-my-own-for-a-few-faces).
+
 ## Many long jobs at once that together may not hold a frame
 
 `createSharedTurns` of `runtime/frames/shared-turns.js`: [its smallest example](runtime-frames.md#many-long-jobs-at-once-that-together-may-not-hold-a-frame).
