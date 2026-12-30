@@ -21,7 +21,7 @@ import { mulberry32 } from '../../math/numbers/random.js';
 import { shapeOf } from '../../geometry/vehicles/vehicle-build.js';
 import { TRAM, VEHICLE_PAINTS, drivenKinds, vehicleKind } from '../../geometry/vehicles/vehicle-kinds.js';
 import { STREET_LEVELS } from '../../geometry/towns/street-kinds.js';
-import { bicycleStands } from '../../geometry/towns/street-fittings.js';
+import { bicycleStands } from '../../geometry/towns/parked-cycles.js';
 import { parkingBays } from '../../geometry/towns/street-markings.js';
 import { beside, sectionAt } from '../../geometry/towns/street-plan.js';
 import { tyresOf } from './vehicle-ground.js';
