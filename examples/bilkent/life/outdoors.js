@@ -97,7 +97,7 @@ const NORTH = QUARTER.within[3]; // z where the north of the staff's quarter beg
 const PARTS = [
   {
     ...{ name: 'square', within: [-118, -134, 116, 200], count: 190 },
-    crowded: '-41.6,24 -37.2,24.2 -36.2,18.6 -30,6.4 -14.4,18.6 -11.4,16.4 -15.6,13 -33,9.4 -17.2,16.2 -12,12.6 -48.4,17.6 -20.4,10.2',
+    crowded: '-45.1,23.55 -37.2,24.2 -36.2,18.6 -30,6.4 -14.4,18.6 -11.4,16.4 -15.6,13 -33,9.4 -17.2,16.2 -12,12.6 -48.4,17.6 -20.4,10.2',
     lawns: [
       { count: 6, area: '-61,23 -56.5,19 -57,44 -61.5,44 -62,30' },
       { count: 10, area: '-1,29 24,29 24,34 14,38 12,62 -1,62' },
@@ -218,6 +218,9 @@ const put = placesOf(law),
       stay: { at: ON_A_BENCH, hours: SITS_OUT, busy: 8, minutes: [6, 26] },
     },
   );
+// The parties around a person in a named place need the same room from a passing tour as from other walkers.
+const company = Object.values(spots).map(({ x, z, free }) => ({ x, z, r: free + 0.3 }));
+
 const HEART = [-56, 8, -4, 68], // the square about the pool, where nobody finds a bench free by day
   staysOn = (benches, within, groundAt, name) =>
     benches
@@ -369,7 +372,7 @@ const besideRoads = groundAt =>
 export function openGround(within, landAt, flights, standing) {
   const heightAt = heightOnFloors(landAt, aroundHouses),
     sat = [...flightStays(within, flights), ...PARTS.flatMap(({ rings, crowded = '' }) => ringStays(`${rings} ${crowded}`.trim()))],
-    blocks = [...ROUNDED, ...barriers(flights, heightAt), ...standing, ...sat.flatMap(({ spots: taken }) => taken.map(({ x, z }) => ({ x, z, r: 0.45 })))];
+    blocks = [...ROUNDED, ...company, ...barriers(flights, heightAt), ...standing, ...sat.flatMap(({ spots: taken }) => taken.map(({ x, z }) => ({ x, z, r: 0.45 })))];
   return { ways: waysWithin(within), heightAt, blocks: blocks.filter(({ x, z }) => isIn(within, x, z)), isFree: (x, z) => !barred.some(area => isInside(area, x, z)) };
 } // prettier-ignore
 
@@ -392,7 +395,7 @@ export function campusOutdoors(landAt, shuttle, flights, standing) {
         const [x, z] = library(-1.18, at);
         return { x, z, r: 0.55 };
       }),
-      ...Object.values(spots).map(({ x, z, free }) => ({ x, z, r: free + 0.3 })),
+      ...company,
       { x: eyeX - 0.6, z: eyeZ + 2, r: 4.4 }, // before the eye of whoever comes in
     ],
     bars = [...TABLES, ...barriers(flights, groundAt), ...SHELTER_BENCH],
