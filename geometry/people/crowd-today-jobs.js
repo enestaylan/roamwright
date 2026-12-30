@@ -17,6 +17,7 @@
  * @module
  */
 
+import { measuredLook } from '../../motion/crowds/habits-clear.js';
 import { creasePixels } from '../../math/textures/cloth-textures.js';
 import { skinPixels } from '../../math/people/skin-textures.js';
 import { takeKept } from '../../runtime/workers/kept-once.js';
@@ -42,7 +43,7 @@ export function todayJobs() {
   return {
     [TODAY_JOBS.bodies]: kit => (takeKept(kit), true),
     [TODAY_JOBS.kit]: peopleKit,
-    [TODAY_JOBS.look]: ({ look, seed }) => buildTodaysLook(buildBody, look, seed),
+    [TODAY_JOBS.look]: ({ look, seed }) => measuredLook(buildTodaysLook(buildBody, look, seed)),
     [TODAY_JOBS.head]: ({ look, seed }) => todaysHead(buildBody, look, seed),
     [TODAY_JOBS.skin]: skinPixels,
     [TODAY_JOBS.creases]: creasePixels,
@@ -52,7 +53,7 @@ export function todayJobs() {
 const FIRST = 6, // how many of an ordinary job the first body or head on a worker costs,
   FIRST_WITH_KIT = 2, //   and of one that was given the kit
   KITS = new WeakMap(), // by the pool: the kit its workers make
-  STAY = 2; // how many workers that have made people stay when the pool rests: whoever comes near a visitor who stood a while is not met by the first of a new one
+  STAY = 1; // how many workers that have made people stay when the pool rests: whoever comes near a visitor who stood a while is not met by the first of a new one. Each holds a hundred megabytes
 
 /**
  * Readies a pool for the jobs of people: they go to workers that have made some before, and some of those stay.

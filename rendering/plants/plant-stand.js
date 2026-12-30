@@ -31,6 +31,7 @@ function mergedOf(models) {
   if (held?.models.length === models.length && held.models.every((pair, i) => pair.near === models[i].near)) return held.all;
   const all = mergePlantModels(['near', 'far', 'distant'].flatMap(which => models.map(pair => pair[which] ?? null)));
   merged.set(near, { models: [...models], all });
+  all.geometry.addEventListener('dispose', () => merged.delete(near)); // the page has none of its numbers left: they are merged again
   return all;
 }
 

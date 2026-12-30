@@ -345,8 +345,19 @@ function farFrom(row, other) {
   for (let k = 0; k < 4; k++) sum += (row[k] - other[k]) ** 2;
   return Math.sqrt(sum);
 }
-// How far out the trousers are where their pockets open, on the figure as it is modelled.
-function hipOf({ hi, lo }) {
+const HIPS = new WeakMap(); // by the figure
+
+/**
+ * How far out the trousers are where their pockets open, on the figure as it is modelled: found once, from the points of its skin, which the page may
+ * let go of afterwards.
+ * @param {object} figure As `createStandingHands` takes it.
+ * @returns {number | undefined} Metres from the middle; undefined for whoever wears nothing there.
+ */
+export function hipOf(figure) {
+  if (!HIPS.has(figure)) HIPS.set(figure, hipIn(figure));
+  return HIPS.get(figure);
+}
+function hipIn({ hi, lo }) {
   const { position, skinIndex } = (hi.geometry.attributes.skinIndex ? hi : lo).geometry.attributes;
   let out = 0;
   for (let i = 0; i < position.count; i++)

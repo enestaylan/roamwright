@@ -472,6 +472,21 @@ const ramp = crossingApron({ from: [13.5, 0], to: [15.7, 0], run: 1.5 }); // bef
 
 **Gives back:** Areas for `layGround`; they come after the road's and the pavement's own, which they lie on. **Shown by:** [bilkent/center/avenue.js](../../examples/bilkent/center/avenue.js), [bilkent/center/junctions.js](../../examples/bilkent/center/junctions.js).
 
+## On which of a campus's kerbstones one stands
+
+`createFiledStones` of `geometry/ground/filed-stones.js` ([Matter and motion](matter.md)). The stones along the edges of laid ground, found by place, all of them in a few arrays of numbers: a campus has hundreds of thousands, and whoever walks through it asks on which one stands.
+
+```js
+import { createFiledStones } from 'roamwright/geometry/ground/filed-stones.js';
+
+const stones = createFiledStones();
+stones.file({ corners: [[0, 0], [0, 3], [-0.2, 3], [-0.2, 0]], along: [0, 1], length: 3, top: [0.1, 0.4] });
+stones.topAt(-0.1, 1.5); // 0.25
+stones.topAt(5, 5); // NaN: none lies there
+```
+
+**Gives back:** `file` takes a stone: its four corners in the turn in which `convexParts` gives them, from the end it begins at, the way it runs as a direction, and how high its top is at both ends; `topAt` is the height of the uppermost at a place, NaN where there is none, and `orderAt` its number, -1 where there is none; `over` and `some` as `createFiledParts` has them.
+
 ## People and a visitor who walk out on a jetty or a deck
 
 `floorsOver` of `geometry/ground/floors-over.js` ([Matter and motion](matter.md)). Level floors over a ground: a landing stage, a deck on posts, the planks of a bridge. Whoever asks how high the ground is gets the floor where there is one, so that people, beasts and the visitor walk out on it. `createWorldLand` takes them as its `floors`.

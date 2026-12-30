@@ -24,6 +24,8 @@ import { TAU } from '../../math/numbers/scalar.js';
 import { overFrames } from '../../runtime/frames/in-steps.js';
 import { createCellLod } from '../batches/cell-lod.js';
 import { meshTreeBins } from './plant-cells.js';
+import { freeArray } from '../../geometry/meshes/geometry-view.js';
+import { allCardOnly } from '../../geometry/rooms/card-only.js';
 import { treeImpostorAtlasOfRows } from '../batches/tree-impostor-atlas.js';
 import { bakeTreeImpostorRow } from '../batches/tree-impostor-row.js';
 
@@ -157,17 +159,20 @@ export function standPlaceTrees(
 ) {
   const { whole, light, seen, shade, leaves, most } = { ...PLACE_TREE_REACH, ...reach };
   const stands = []; // the cells of all that were stood at once, and what draws them by distance
-  let near = whole;
+  let near = whole,
+    growers = kinds; // until they have grown: what grows them may hold the arrays of all of them
+  const many = kinds.length;
+  kinds = null;
 
   // The trees of one tile as a mesh to each kind; what is past the country's edge has no ground to stand on.
   function binsOf(numbers, tile, grown) {
     const random = mulberry32(seed * 613 + tile),
-      bins = kinds.map((_, kind) => ({ kind, matrices: [], colours: [] }));
+      bins = Array.from({ length: many }, (_, kind) => ({ kind, matrices: [], colours: [] }));
     for (let i = 0; i < numbers.length; i += TREE_NUMBERS) {
       const [x, , z, size, pick] = numbers.subarray(i, i + TREE_NUMBERS),
         y = place.heightAt(x, z);
       if (Number.isNaN(y)) continue;
-      const { matrices, colours } = bins[Math.min(kinds.length - 1, Math.floor(pick * kinds.length))],
+      const { matrices, colours } = bins[Math.min(many - 1, Math.floor(pick * many))],
         tone = 0.82 + 0.3 * random(),
         wide = size * (0.92 + 0.16 * random());
       matrices.push(...TRS(x, y - SINK, z, wide, size, wide, random() * TAU).elements);
@@ -179,10 +184,11 @@ export function standPlaceTrees(
   }
   function* grow() {
     const grown = [];
-    for (const kind of kinds) {
+    for (const kind of growers) {
       grown.push(typeof kind === 'function' ? kind() : kind);
       yield;
     }
+    growers = null;
     return grown;
   }
   // The kinds and their pictures: the only long steps there are, each in a frame of its own.
@@ -195,7 +201,7 @@ export function standPlaceTrees(
     const group = new THREE.Group(), // the meshes of the cells, which the level of detail takes out again
       stood = [],
       impostorAtlas = treeImpostorAtlasOfRows(rows),
-      forms = { near: grown.map(({ near }) => near), far: grown.map(({ far }) => far), impostor: kinds.map((_, kind) => kind) };
+      forms = { near: grown.map(({ near }) => near), far: grown.map(({ far }) => far), impostor: grown.map((_, kind) => kind) };
     yield;
     for (const [tile, numbers] of asked.entries()) {
       stood.push(...meshTreeBins(binsOf(numbers, tile, grown), forms, { material, group }));
@@ -204,10 +210,12 @@ export function standPlaceTrees(
     shareByThickness(stood, { whole, most });
     const made = createCellLod({ compact: true, instanceJitter: 0.15, impostorAtlas });
     made.batch(stood, parent);
+    allCardOnly([...forms.near, ...forms.far]);
     stands.push({ cells: stood, lod: made });
     return stood.reduce((sum, { full }) => sum + full, 0);
   }
-  const growing = grownKinds();
+  let growing = grownKinds();
+  const areGrown = growing.then(() => {});
   async function standAll() {
     const measured = Float32Array.from(place.trees.flatMap(({ x, z }) => [x, 0, z, 1.1, 0])),
       asked = await Promise.all(place.tiles.map(({ index }) => place.treesOf(index)));
@@ -215,9 +223,12 @@ export function standPlaceTrees(
   }
   const ready = standAll();
   async function standFarther() {
-    if (!place.later) return 0;
     await ready;
-    return overFrames(stand(await growing, await place.later()));
+    const all = await growing;
+    growing = null;
+    const many = place.later ? await overFrames(stand(all, await place.later())) : 0;
+    for (const { rgba } of all.rows) freeArray(rgba); // the pictures are in the atlas
+    return many;
   }
   const looks = { camera, farDistance: light, impostorDistance: seen, shadowRange: shade, lightDirection: null, shadowMiddle: null },
     toSun = new THREE.Vector3();
@@ -228,7 +239,7 @@ export function standPlaceTrees(
     looks.shadowMiddle = light.target.position;
   }
   return {
-    grown: growing.then(() => {}),
+    grown: areGrown,
     ready,
     farther: standFarther(),
     setReach(times) {

@@ -269,17 +269,37 @@ export function squaresUnder(part, size, give) {
  *   `[k, end, j, true]` where they are covered whole; `isAt` says of a place whether it is covered, without cutting anything.
  */
 export function squaresWithin(loops, size = 8) {
-  const squares = new Map(), // the stretches of the lines in each
-    rows = new Map(), // and in each row of them
+  const squares = new Map(), // of each the last of the entries that tell which stretches of the lines lie in it
+    rows = new Map(), // and in each row of them the stretches themselves
+    stretches = [],
     push = (into, key, value) => (into.has(key) ? into.get(key).push(value) : into.set(key, [value])),
     keyOf = (k, j) => (k + 33554432) * 67108864 + j + 33554432;
+  // (a net of roads has a hundred thousand squares with a stretch or two in each: too many for a list of its own)
+  let entries = new Int32Array(1024), // which stretch, and the entry of the same square before it
+    filed = 0;
+  function fileUnder(key, stretch) {
+    if (entries.length < (filed + 1) * 2) {
+      const more = new Int32Array(entries.length * 2);
+      more.set(entries);
+      entries = more;
+    }
+    entries[filed * 2] = stretch;
+    entries[filed * 2 + 1] = squares.get(key) ?? -1;
+    squares.set(key, filed++);
+  }
+  function stretchesIn(key) {
+    const here = [];
+    for (let e = squares.get(key) ?? -1; e >= 0; e = entries[e * 2 + 1]) here.push(stretches[entries[e * 2]]);
+    return here.reverse();
+  }
   for (const loop of loops)
     loop.forEach((from, i) => {
       const [a, b] = [from, loop[(i + 1) % loop.length]].sort((p, q) => p[0] - q[0] || p[1] - q[1]),
-        stretch = { a, b };
+        stretch = { a, b },
+        number = stretches.push(stretch) - 1;
       for (let j = Math.floor(Math.min(a[1], b[1]) / size); j <= Math.floor(Math.max(a[1], b[1]) / size); j++) {
         push(rows, j, stretch);
-        for (let k = Math.floor(a[0] / size); k <= Math.floor(b[0] / size); k++) push(squares, keyOf(k, j), stretch);
+        for (let k = Math.floor(a[0] / size); k <= Math.floor(b[0] / size); k++) fileUnder(keyOf(k, j), number);
       }
     });
   // where the lines cross the middle of a row, one after another: whether a place of it is covered is told by how many lie before it
@@ -308,11 +328,13 @@ export function squaresWithin(loops, size = 8) {
       }
       let is = low % 2 === 1;
       // and from the middle of the row to the place itself only the lines of its own square lie
-      for (const one of squares.get(keyOf(k, j)) ?? [])
+      for (let e = squares.get(keyOf(k, j)) ?? -1; e >= 0; e = entries[e * 2 + 1]) {
+        const one = stretches[entries[e * 2]];
         if (one.a[0] <= x && one.b[0] > x) {
           const on = heightOn(one, x);
           if (on > middle !== on > z) is = !is;
         }
+      }
       return is;
     },
     isWhole = (k, j) => isIn((k + 0.5) * size, (j + 0.5) * size);
@@ -321,8 +343,8 @@ export function squaresWithin(loops, size = 8) {
     isAt: isIn,
     partsAt(k, j) {
       const [x0, x1, z0, z1] = [k * size, (k + 1) * size, j * size, (j + 1) * size],
-        here = squares.get(keyOf(k, j));
-      if (here) return slices(here, x0, x1, z0, z1, isIn);
+        key = keyOf(k, j);
+      if (squares.has(key)) return slices(stretchesIn(key), x0, x1, z0, z1, isIn);
       return rows.has(j) && isWhole(k, j) ? [[[x0, z0], [x0, z1], [x1, z1], [x1, z0]]] : []; // prettier-ignore
     },
     *runs() {
@@ -393,6 +415,13 @@ function slices(here, x0, x1, z0, z1, isIn) {
   return parts;
 }
 
+// Whether a way ends across its line at both ends of a stretch, with no fan of corners there.
+const isStraightAcross = ({ left, right }, i) => [i, i + 1].every(k => left[k].length === 1 && right[k].length === 1);
+function isConvex(points) {
+  const side = Math.sign(polygonArea(points));
+  return side !== 0 && points.every((point, i) => cross(points.at(i - 1), point, points[(i + 1) % points.length]) * side > HAIR);
+}
+
 const ROUND = 0.6, // radians a way may bend before its outer side is rounded, not brought to a point
   STEP = 0.35; // radians of a rounded bend that are one straight piece
 
@@ -444,10 +473,14 @@ export function wayGround(line, width) {
   for (let i = 0; i + 1 < points.length; i++) {
     const [l0, l1, r0, r1] = [rows.left[i].at(-1), rows.left[i + 1][0], rows.right[i].at(-1), rows.right[i + 1][0]],
       turn = Math.atan2(points[i + 1][1] - points[i][1], points[i + 1][0] - points[i][0]) - Math.PI / 2;
-    for (const part of [
-      [points[i], l0, l1, points[i + 1]],
-      [points[i], r0, r1, points[i + 1]],
-    ])
+    // one piece from side to side; where a fan begins at one end, the way's two halves
+    const whole = [l0, l1, r1, r0];
+    for (const part of isStraightAcross(rows, i) && isConvex(whole)
+      ? [whole]
+      : [
+          [points[i], l0, l1, points[i + 1]],
+          [points[i], r0, r1, points[i + 1]],
+        ])
       for (const piece of convexParts(part)) {
         parts.push(piece);
         lies.push({ at: points[i], turn, along: far[i] });

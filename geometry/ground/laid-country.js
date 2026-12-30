@@ -12,6 +12,7 @@
  * @need a laid-out land with country round it, its tiles built in any order or by several workers
  * @module
  */
+import { sharedCorners } from '../builder/shared-corners.js';
 import { basinArea } from './basin.js';
 import { workedHeights } from './ground-heights.js';
 import { layGround } from './laid-ground.js';
@@ -305,11 +306,11 @@ export function landJobs(options, others = () => ({})) {
   }
   const jobs = {
     ...others(land),
-    [TILES]: asked => Array.from(tilesOf(land(), asked), ([faces, tile]) => ({ ...faces.parts(), tile })),
+    [TILES]: asked => Array.from(tilesOf(land(), asked), ([faces, tile]) => ({ ...sharedCorners(faces.parts()), tile })),
     [LAID]: () => void land(),
     [ONE]({ tile }) {
       const faces = land().buildTile(tile);
-      return faces.faces ? faces.parts() : null;
+      return faces.faces ? sharedCorners(faces.parts()) : null;
     },
   };
   return Object.fromEntries(

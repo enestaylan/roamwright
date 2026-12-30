@@ -16,6 +16,10 @@ export const CROOKED = 0.02;
 const SLOPE = 0.5, // metres either side at which the lie of the ground is read
   MET = 1e-3; // metres within which a corner lies on another piece's side
 
+// Whether the triangle of a first corner with the ends of two others lies the other way round than they do.
+const spanOf = (o, a, b) => (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]),
+  isFolded = (o, a, b, c) => spanOf(o, a, c) * (spanOf(o, a, b) + spanOf(o, b, c)) < 0;
+
 // Where a point lies in its stuff's pattern, metres; `near` is a corner of the same piece, for a pattern that runs round a place to count its turns from.
 function patternOf({ turn = 0, about }, lies, near) {
   if (about) {
@@ -93,10 +97,11 @@ export function groundPieces({ base, cell, cover, drawnLand, heightOf }) {
       placed = patternOf(area ?? base, lies, part[0]),
       corners = points.map(([x, z]) => [[x, heightOf(area, x, z), z], lieOf(x, z, area), placed(x, z), [wornAt(x, z), 1]]);
     faces.use(SURFACE[surface], paint(faces, colour), wear, seed);
-    // two triangles at a time, round its first corner
-    for (let i = 1; i + 1 < corners.length; i += 2) {
+    // two triangles at a time, round its first corner, but one where the two go more than half round it: they would fold over
+    for (let i = 1, next = 0; i + 1 < corners.length; i = next) {
       const start = faces.claim();
-      [corners[0], corners[i], corners[Math.min(i + 2, corners.length - 1)], corners[i + 1]].forEach(([point, lie, along, seen], k) => {
+      next = i + 2 < corners.length && !isFolded(points[0], points[i], points[i + 1], points[i + 2]) ? i + 2 : i + 1;
+      [corners[0], corners[i], corners[next], corners[i + 1]].forEach(([point, lie, along, seen], k) => {
         if (isToned) faces.colour = toneAt(point[0], point[2]);
         faces.corner(start + k, point, lie, along, seen);
       });

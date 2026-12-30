@@ -638,6 +638,10 @@ Level 4 of 6; made of: [Wholes](whole.md); goes into: [A world](world.md). [All 
 
 `createTownWorks` of `geometry/towns/town-works.js`: [its smallest example](geometry-towns-s-z.md#a-towns-arcades-fountains-squares-and-covered-market-lanes).
 
+## A town's houses built without holding a frame
+
+`cityHouseJobs` of `geometry/towns/city-house-jobs.js`: [its smallest example](geometry-towns-a-f.md#a-towns-houses-built-without-holding-a-frame).
+
 ## A town's traffic and its parked cars, drawn
 
 `carsInBays` of `rendering/vehicles/street-traffic-view.js`: [its smallest example](rendering-vehicles.md#a-towns-traffic-and-its-parked-cars-drawn).
