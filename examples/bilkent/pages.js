@@ -5,6 +5,7 @@
  * What is told of a building is what can be seen of it; nothing is told of courses, hours or people, which change.
  * @module
  */
+import { SKYLINE_PAGES } from './around/skyline.js';
 import { CREDITS, LAWNS, ROADS, WATERS, WOODS } from './data/map.js';
 import { HOUSES } from './data/houses.js';
 import { STAFF_ROWS } from './data/staff-houses.js';
@@ -252,6 +253,7 @@ const PLACES = [
       'You can see both buildings from outside in the model. Head east along the road to reach Meteksan Market.',
     ],
   },
+  ...SKYLINE_PAGES,
 ];
 
 /** All that `scripts/place-pages.mjs` needs for the pages of this world. */

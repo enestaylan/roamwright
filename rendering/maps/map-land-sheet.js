@@ -195,7 +195,7 @@ function paintBearings(context, places, sheet, names, hits, ink, placeOpen) {
     cx = width / 2,
     cy = height / 2,
     margin = BEARING.inset * u,
-    r = BEARING.arrow * u;
+    radius = BEARING.arrow * u;
   if (Math.min(cx, cy) <= margin) return;
   for (const loc of places) {
     if (!loc.sight || (placeOpen && !placeOpen(loc))) continue;
@@ -211,15 +211,15 @@ function paintBearings(context, places, sheet, names, hits, ink, placeOpen) {
     context.translate(x, y);
     context.rotate(Math.atan2(dy, dx));
     context.beginPath();
-    context.moveTo(r, 0);
-    context.lineTo(-r, -r);
-    context.lineTo(-r * 0.45, 0);
-    context.lineTo(-r, r);
+    context.moveTo(radius, 0);
+    context.lineTo(-radius, -radius);
+    context.lineTo(-radius * 0.45, 0);
+    context.lineTo(-radius, radius);
     context.closePath();
     context.fillStyle = ink ?? INK;
     context.fill();
     context.restore();
-    names.keep(x, y, r);
+    names.keep(x, y, radius);
     if (hits) hits.push({ x, y, r: 12 * u, loc }, { x: label.x, y: label.y, r: 12 * u, loc });
   }
 }

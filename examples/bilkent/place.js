@@ -1,5 +1,6 @@
 /** What has a name on the campus: the best places to stand, by their keys, and what the map shows. @module */
 import { readMapLine } from 'roamwright/geometry/maps/map-features.js';
+import { LOOKOUTS, SIGHTS } from './around/skyline.js';
 import { BUILDINGS } from './buildings.js';
 import { HOUSES } from './data/houses.js';
 import { EXTRA_PLACES } from './extras/where.js';
@@ -58,6 +59,7 @@ export const views = [
   { name: 'school', eye: [169.6, 1.7, -737], look: [178, 2.4, -743], hour: 16, place: 'Müzik ve Bale Okulu' },
   { name: 'odeon', eye: [328, 1.7, -699], look: [286, 9, -713], hour: 9.5, place: 'Odeon' },
   { name: 'odeon-rows', eye: [226.5, 1.7, -712.6], look: [275, 9, -712.6], hour: 11 },
+  ...LOOKOUTS,
 ];
 
 /**
@@ -163,6 +165,7 @@ export const places = [
   ].map(place => inEnglish(place)),
   ...EXTRA_PLACES,
   ...buildings,
+  ...SIGHTS,
 ];
 
 /** What several houses are together, each named on the map by itself: the search finds them, and each has its address. */
