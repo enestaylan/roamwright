@@ -102,9 +102,12 @@ export function createPool({
     slots.forEach(end);
     slots.length = 0;
   }
+  const letPass = () => {
+    for (const preparation of preparations.values()) if (preparation.passes) preparation.input = null;
+  };
   // After a while without work: all go but those that are to stay warm.
   function goIdle() {
-    for (const preparation of preparations.values()) if (preparation.passes) preparation.input = null;
+    letPass();
     const stay = new Set();
     for (const [name, count] of warm)
       slots
@@ -187,6 +190,7 @@ export function createPool({
    */
   function keepFewer(count = workersWhileMoving()) {
     capacity = Math.min(capacity, Math.max(1, Math.floor(count)));
+    letPass();
     for (const slot of [...slots]) endSpare(slot);
   }
   /** Change after how many milliseconds of work a worker is let go at its next rest. */
@@ -353,7 +357,7 @@ export function createPool({
   };
   const leastBusy = list => list.reduce((leastLoaded, candidate) => (load(candidate) < load(leastLoaded) ? candidate : leastLoaded));
   // Register the input to send once per worker before a job that names this preparation.
-  // One that `passes` is let go of when the pool comes to rest: a worker that is started after that is sent none.
+  // One that `passes` is let go of when the pool comes to rest, or is to have fewer workers: one that is started after that is sent none.
   function prepare(name, input, cost = 1, passes = false) {
     preparations.set(name, { input, cost, passes });
     for (const slot of slots) slot.holds.delete(name);
