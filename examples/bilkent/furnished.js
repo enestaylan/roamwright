@@ -8,6 +8,7 @@ import { besideWay } from 'roamwright/geometry/towns/way-places.js';
 import { readMapLine } from 'roamwright/geometry/maps/map-features.js';
 import { insidePolygon } from 'roamwright/math/plane/polygon.js';
 import { SAPLINGS } from './center/library-bed.js';
+import { isSwept } from './ground.js';
 import { PRECINCT } from './levels.js';
 import { STREET_THINGS } from './lojmans/street-things.js';
 import { BY_ROADS, BY_WALKS, LOT_LAMP, MASTS_AT_KERB, SHELTER } from './data/furniture.js';
@@ -37,11 +38,18 @@ const isNear = line => line.some(([x, z]) => Math.hypot(x + 30, z - 60) < SEEN |
  * @param {{ x: number, z: number }[]} o.standing What stands there already (`things.js`).
  * @param {object[]} o.crossings Where people cross the roads.
  * @param {(x: number, z: number) => boolean} o.isFree Whether a thing may stand there: on grass or earth, outside every house.
+ * @param {(x: number, z: number) => string} o.surfaceAt The laid surface, including ramps beside parking bays.
  * @returns {object[]} Rows for `buildInSquares`.
  */
-export function furniture({ standing, crossings, isFree }) {
+export function furniture({ standing, crossings, isFree, surfaceAt }) {
   const { isOnRoad } = roadSheet(),
-    lots = LOT_LAMPS.map(({ x, z, way: [wx, wz] }) => ({ ...LOT_LAMP, x, z, ax: wz, az: -wx })),
+    lots = LOT_LAMPS.filter(({ x, z }) => !isSwept(surfaceAt(x, z))).map(({ x, z, way: [wx, wz] }) => ({
+      ...LOT_LAMP,
+      x,
+      z,
+      ax: wz,
+      az: -wx,
+    })),
     stops = OTHER_STOPS.flatMap(at => {
       const spot = besideWay(ROUND_ROADS, at, { back: 3, isOnRoad });
       return spot && isFree(spot.x, spot.z) ? [{ kind: 'stop', pick: 0.5, ...SHELTER, ...spot }] : [];

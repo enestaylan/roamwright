@@ -51,7 +51,7 @@ export function standingOn({ surfaceAt, groundAt }, roads) {
     isSoft = (x, z) => !isOdeon(x, z) && isSoil(surfaceAt(x, z)),
     isOpen = (x, z) => isOutside(x, z) && isSoft(x, z),
     crossed = crossings(),
-    furnished = furniture({ standing: [...known, ...yardPlaces], crossings: crossed, isFree: isOpen }),
+    furnished = furniture({ standing: [...known, ...yardPlaces], crossings: crossed, isFree: isOpen, surfaceAt }),
     clear = [
       ...[...furnished, ...known].map(({ x, z }) => ({ x, z, r: 2 })),
       ...BENCHES.map(({ x, z }) => ({ x, z, r: 2.3 })), // no bough in the lap of who sits there

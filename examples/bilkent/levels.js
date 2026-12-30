@@ -102,9 +102,11 @@ const nearestTo = (points, x, z) =>
   }, Infinity);
 
 // The avenue meets the pale forecourt below the eight steps at G. Allow a slight fall from its 1.62 m landing to the pavement.
-const AVENUE = [
+const ROAD_HEIGHTS = [
   { x: 126.9, z: 63.4, y: 1.38 },
   { x: 127.7, z: 74.6, y: 1.62 },
+  // Start down just beyond the junction on 1609, so the drive has room to ease into the bays of U.
+  { x: 104, z: -360.1, y: -21.05 },
 ];
 
 // What is known of the height of a point of a way: a level place, or the door of a house whose floor is known.
@@ -193,7 +195,7 @@ export function gradeCampus({ own = [], feet = [], level = [], isAnew = false } 
       ? gradeRoads({
           heightAt: evenedLand({ heightAt: bareLand, lots: LOTS }),
           roads: streets.map(street => (isInLot(street.line) ? { ...street, isOneWay: false } : street)),
-          pins: [...AVENUE, ...pinsOf(streets)],
+          pins: [...ROAD_HEIGHTS, ...pinsOf(streets)],
         }).map(({ line }) => line)
       : readPackedLines(STREETS, 3),
     roads = smoothRoads(levelled.map((line, i) => ({ ...streets[i], line }))),

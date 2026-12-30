@@ -7,6 +7,7 @@ import { floorOnSlope } from 'roamwright/geometry/premises/house-body.js';
 import { readMapLine } from 'roamwright/geometry/maps/map-features.js';
 import { buildFitting } from 'roamwright/geometry/towns/street-fittings.js';
 import { buildIronFence } from 'roamwright/geometry/towns/iron-fence.js';
+import { guardFlight } from 'roamwright/geometry/ground/outdoor-flight.js';
 import { roundOutline } from 'roamwright/geometry/ground/basin.js';
 import { doorInWall } from 'roamwright/motion/towns/place-spots.js';
 import { mulberry32 } from 'roamwright/math/numbers/random.js';
@@ -85,7 +86,7 @@ const FENCES = [
 const committee = corner.find(({ name }) => name === 'UNICEF'),
   [threshold] = readMapLine(committee.door);
 /** The flight on the car park side, in campus metres. */
-export const HOUSE_STEPS = {
+export const HOUSE_STEPS = guardFlight({
   from: [120.23, -429.91],
   to: threshold,
   steps: 3,
@@ -98,7 +99,7 @@ export const HOUSE_STEPS = {
   surface: 'granite',
   colour: 0xe3e1d5,
   wear: 0.42,
-};
+});
 const FASCIA = [
   { off: -1.44, wide: 1.4, lines: ['Milli Komite', 'Evi'] },
   { off: -0.08, wide: 1.32, lines: ['unicef'], colour: 0x68ccfb, ink: 0xf6fafc, size: 0.276 },
@@ -176,7 +177,9 @@ export const staffGrades = () => [
           return [x, dugTo(x, z), z];
         });
       });
-    return { line: walls, width: 3.4, blend: 4, bank: 1.6, first: true };
+    // The flats have narrow planted strips between their walls and the drive. Only U needs a broad cut under its glazing.
+    const verge = letter === 'U' ? { width: 3.4 } : { width: 1.5, flat: 0.6 };
+    return { line: walls, ...verge, blend: 4, bank: 1.6, first: true };
   }),
   ...STAFF_HOUSES.map(({ y }, i) => {
     const [[ax, az], [bx, bz]] = WAYS[i],
