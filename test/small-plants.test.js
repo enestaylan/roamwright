@@ -126,6 +126,18 @@ test('leaves are of the size their kind has, and a shrub keeps within its crown'
   assert.ok(tuftGeometry({}).boundingBox.max.y <= TUFT_SHAPE.tallest * 1.6);
 });
 
+test('young tree of heaven has divided leaves on upright shoots and holds its spread at a distance', () => {
+  const spec = HERBS.ailanthusShoot,
+    [near, far, distant] = [0, 1, 2].map(detail => herbGeometry(spec, { detail, seed: 11 })),
+    span = plant => plant.boundingBox.getSize(new THREE.Vector3());
+  assert.ok(partsOf(near).length >= spec.stalks * spec.up.count * spec.up.parts);
+  assert.ok(span(near).y > 0.9 && span(near).x > 0.8);
+  for (const plant of [far, distant]) {
+    assert.ok(span(plant).x > 0.5 && span(plant).y > 0.7);
+    assert.ok(triangles(plant) < triangles(near));
+  }
+});
+
 test('a plant costs less the farther off it is seen', () => {
   for (const [name, grow] of ALL) {
     // far off a flower's cell holds a clump of plants: each of them costs less
