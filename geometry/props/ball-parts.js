@@ -74,7 +74,7 @@ export const playBall = definePart(
   },
 );
 
-/** A frame of tube on wheels, with balls on pairs of rails one over the other. Joint: `top`. */
+/** A frame of tube on wheels, with balls on pairs of rails one over the other. With `balls: []`, leave the centres as joints for a different ball. Joints: `top`, `cradles`. */
 export const ballRack = definePart(
   'ballRack',
   {
@@ -95,7 +95,9 @@ export const ballRack = definePart(
       low = wheels ? 0.16 : 0.1,
       rise = ball * 1.45,
       high = low + (down - 1) * rise + ball * 1.1,
-      places = [];
+      places = [],
+      cradles = [],
+      rest = Math.sqrt((ball / 2 + 0.01) ** 2 - (ball * 0.3) ** 2);
     within(into, 'iron', own, builder => {
       const { tube, chance, plate } = metalBench(builder, own, metal);
       for (const side of [-1, 1]) {
@@ -107,8 +109,11 @@ export const ballRack = definePart(
         const y = low + shelf * rise;
         for (const deep of [-1, 1]) tube([[-x, y, deep * ball * 0.3], [x, y, deep * ball * 0.3]], { thick: 0.02 }); // prettier-ignore
         for (let i = 0; i < across; i++)
-          if (chance() < full)
-            places.push([(i - (across - 1) / 2) * each, y + ball * 0.41, 0, balls[Math.floor(chance() * balls.length)], chance() * TAU]);
+          if (chance() < full) {
+            const at = (i - (across - 1) / 2) * each;
+            if (balls.length) places.push([at, y + rest, 0, balls[Math.floor(chance() * balls.length)], chance() * TAU]);
+            else cradles.push(standAt(own, [at, y + rest, 0], ball, ball, { turn: chance() * TAU }));
+          }
       }
       // Retain the balls at the back and sides. At the front they lift over a lip on each shelf.
       if (caged) {
@@ -124,10 +129,11 @@ export const ballRack = definePart(
         }
       }
     });
-    within(into, 'cloth', own, builder => {
-      for (const [at, y, deep, color, turn] of places)
-        ballAt(builder, [at, y, deep], ball / 2, { color, seams: 2, ink: SEAM, detail, turn: turn + seed });
-    });
-    return { top: standAt(own, [0, high, 0], x * 2, z * 2) };
+    if (places.length)
+      within(into, 'cloth', own, builder => {
+        for (const [at, y, deep, color, turn] of places)
+          ballAt(builder, [at, y, deep], ball / 2, { color, seams: 2, ink: SEAM, detail, turn: turn + seed });
+      });
+    return { cradles, top: standAt(own, [0, high, 0], x * 2, z * 2) };
   },
 );

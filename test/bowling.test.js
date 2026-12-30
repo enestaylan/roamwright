@@ -93,3 +93,26 @@ test('balls rest on both rails, clear of the hood and one another, and do not ma
   assert.equal(room.solid.length, 1);
   assert.throws(() => buildThing(new GeometryBuilder(), 'ballReturn', { deep: 1.2, count: 8 }), /longer track/);
 });
+
+test('spare balls rest on both rails at each level, with space under the next shelf', () => {
+  for (const [detail, ball] of [0.216, 0.2, 0.24].entries()) {
+    const builder = new GeometryBuilder(),
+      { rack, stock } = buildThing(builder, 'bowlingRack', { detail, ball, across: 3, down: 3, full: 1 });
+    assert.equal(rack.cradles.length, 9);
+    assert.equal(stock.length, 9);
+    for (const [i, cradle] of rack.cradles.entries()) {
+      const [x, y, z] = point(cradle),
+        rail = 0.1 + Math.floor(i / 3) * ball * 1.45;
+      near(x, ((i % 3) - 1) * ball * 1.08);
+      near(z, 0);
+      near(Math.hypot(y - rail, ball * 0.3), ball / 2 + 0.01);
+      assert.ok(y + ball / 2 < rail + ball * 1.45 - 0.01);
+    }
+    const mesh = builder.build();
+    mesh.computeBoundingBox();
+    near(mesh.boundingBox.min.y, 0);
+    assert.ok(mesh.attributes.position.array.every(Number.isFinite));
+  }
+  const { stock } = buildThing(new GeometryBuilder(), 'bowlingRack', { full: 0 });
+  assert.equal(stock.length, 0);
+});

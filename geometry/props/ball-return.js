@@ -9,6 +9,7 @@
  *
  * buildThing(new GeometryBuilder(),'ballReturn',{ count: 7 });
  * buildThing(new GeometryBuilder(),'ballReturn',{ deep: 1.8, count: 3, shell: 0x707681 });
+ * buildThing(new GeometryBuilder(),'bowlingRack',{ across: 3, down: 3, full: 1 });
  * const into = new GeometryBuilder();
  * const { cradles } = returnRails(into,{ count: 1 });
  * bowlingBall(into,{ at: cradles[0].at, colours: [0x009966] });
@@ -96,7 +97,7 @@ export const returnRails = definePart(
   },
 );
 
-/** Polished ball centred at its joint. `colours` cycles through a rack by seed. Three dark recesses mark the finger grips. */
+/** Polished ball centred at its joint, as wide as the cradle when it gives a width. `colours` cycles through a rack by seed. Three dark recesses mark the finger grips. */
 export const bowlingBall = definePart(
   'bowlingBall',
   {
@@ -105,28 +106,32 @@ export const bowlingBall = definePart(
   },
   (into, own) => {
     const { seed, detail, colours, hole } = own,
+      radius = (own.fits?.wide ?? 2 * RADIUS) / 2,
+      scale = radius / RADIUS,
       rings = [12, 8, 6][detail],
       outline = Array.from({ length: rings + 1 }, (_, i) => {
         const angle = (Math.PI * i) / rings;
-        return [RADIUS * Math.sin(angle), -RADIUS * Math.cos(angle), 0.93 + 0.07 * Math.cos(3 * angle + seed)];
+        return [radius * Math.sin(angle), -radius * Math.cos(angle), 0.93 + 0.07 * Math.cos(3 * angle + seed)];
       });
     within(into, 'polished', own, builder => {
       turned(builder, outline, { sides: rings * 2 }, C(colours[seed % colours.length]));
       if (!detail)
-        for (const [x, z] of [
+        for (const [dx, dz] of [
           [-0.02, -0.024],
           [0.02, -0.024],
           [0, 0.036],
         ]) {
-          const y = Math.sqrt(RADIUS ** 2 - x ** 2 - z ** 2);
+          const x = dx * scale,
+            z = dz * scale,
+            y = Math.sqrt(radius ** 2 - x ** 2 - z ** 2);
           turned(
             builder,
             [
-              [0.01, 0],
-              [0.009, 0.008],
-              [0, 0.009],
+              [0.01 * scale, 0],
+              [0.009 * scale, 0.008 * scale],
+              [0, 0.009 * scale],
             ],
-            { at: [x, y - 0.006, z], sides: 10 },
+            { at: [x, y - 0.006 * scale, z], sides: 10 },
             C(hole),
           );
         }

@@ -886,6 +886,7 @@ import { returnRails, bowlingBall } from 'roamwright/geometry/props/ball-return.
 
 buildThing(new GeometryBuilder(),'ballReturn',{ count: 7 });
 buildThing(new GeometryBuilder(),'ballReturn',{ deep: 1.8, count: 3, shell: 0x707681 });
+buildThing(new GeometryBuilder(),'bowlingRack',{ across: 3, down: 3, full: 1 });
 const into = new GeometryBuilder();
 const { cradles } = returnRails(into,{ count: 1 });
 bowlingBall(into,{ at: cradles[0].at, colours: [0x009966] });
