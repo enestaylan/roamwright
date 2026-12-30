@@ -492,7 +492,8 @@ export const around = {
         [0.2, 4.4],
       ],
       y: -1.8, // the road and the lawn fall away under it
-      under: 6.4,
+      under: 5.4, // a metre over the doors (north/04, 115)
+      lamps: { places: [[1.7, -1.9], [1.7, 1.9], [8.6, 0]], size: 0.36, colour: 0xf4efe2, rim: { out: 0.03, deep: 0.03, colour: 0xd8d4ca } }, // prettier-ignore
       ceiling: { surface: 'paint', colour: WHITE },
       thick: 1.1,
       surface: 'concrete',

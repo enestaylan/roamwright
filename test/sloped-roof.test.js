@@ -137,7 +137,11 @@ test('slopes that fall inward to a court have walls up to their high eaves, seam
     { building, faces } = built(0.5),
     wall = building.fronts.find(({ from, to }) => from[0] === 10 && to[0] === 10);
   assert.ok(Math.abs(raisedWalls(building.roof, wall)[0].high - 6.75) < 0.1);
-  assert.deepEqual(raisedWalls(building.roof, { ...wall, words: { crown: { kind: 'none' } } }), []);
+  // told for the whole front, or for the last storey of it alone, as below a porch that is cut into the house
+  const none = { crown: { kind: 'none' } };
+  assert.deepEqual(raisedWalls(building.roof, { ...wall, words: none, own: undefined }), []);
+  assert.deepEqual(raisedWalls(building.roof, { ...wall, own: [none] }), []);
+  assert.equal(raisedWalls(building.roof, { ...wall, own: [none, {}] }).length, 1);
   // the wall is closed from its ceiling to its eaves, also at its corners
   const upper = cornersOf(faces).filter(([x, y]) => Math.abs(x - 10) < 1e-6 && y > 4.01);
   assert.ok(upper.some(([, y, z]) => y > 6.6 && z < -7.9) && upper.some(([, y, z]) => y > 6.6 && z > 7.9));

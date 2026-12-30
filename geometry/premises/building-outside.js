@@ -57,7 +57,7 @@ function shownBy(told, rooms) {
  * @param {ReturnType<import('./building-plan.js').readBuilding>} building With `grounded`, each wing has a footing at its own lowest floor. Of it are read `fronts`, `storeys`, `walls`, `rooms`, `roof` and `base`, how deep it goes down.
  * @returns {{ faces: CityFaces, painted: CityFaces, panes: { cells: number[], isDoor: boolean, first: number }[], lids: { cell: number, faces: CityFaces }[] }} In the plan's frame. `painted` has one face for each of
  *   `panes`, in their order, with a painted room behind it (`createCityGlass`); `cells` are the rooms that are really there, `isDoor` marks one that stands behind a door
- *   and is not of glass. `lids` are the roof lights as they look from above while the room under them, `cell`, is not there.
+ *   or in the open side of a gallery and is not of glass. `lids` are the roof lights as they look from above while the room under them, `cell`, is not there.
  */
 export function buildOutside(building) {
   const { fronts, storeys, walls, rooms, roof, base, grounded } = building,
@@ -103,9 +103,8 @@ export function buildOutside(building) {
     }
     painted.place(frame, OPEN_SKY);
     for (const hole of front.holes) {
-      if (hole.kind === 'way') continue;
       const { u0, u1, v0, v1, storey, sunk = 0.18, room } = hole,
-        isDoor = hole.kind === 'door',
+        isDoor = hole.kind !== 'window', // nor has a gallery that is open to a court any glass
         wide = Math.max(u1 - u0, FAR_ROOM),
         floor = front.levels[storey],
         high = Math.max(2.4, Math.min(25, Math.max(front.levels[storey + 1], v1) - floor)),

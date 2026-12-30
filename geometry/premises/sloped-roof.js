@@ -27,6 +27,7 @@ import { cleanOutline, cutBy, splitByLine } from '../../math/plane/polygon-cut.j
 import { insidePolygon, polygonArea } from '../../math/plane/polygon.js';
 import { OPEN_SKY, SURFACE, wallFrame } from '../builder/city-surface.js';
 import { C } from '../builder/primitives.js';
+import { crownOver } from './front-plan.js';
 import { layBoards } from './hung-ceiling.js';
 import { lay } from './level-faces.js';
 import { readLantern } from './roof-lantern.js';
@@ -174,12 +175,13 @@ export function roofHeight(roof, x, z) {
 /**
  * Where a wall goes on past its last ceiling up to a sloped roof that lies higher.
  *
- * @param {object} roof Of `readBuilding`. @param {object} front Of it `from`, `to`, `levels`, `bare`, the stretches of its top that nothing stands on, and `words`: one whose
- *   `crown` is of the kind `none` ends where it does, as below a porch that is cut into the house.
+ * @param {object} roof Of `readBuilding`. @param {object} front Of it `from`, `to`, `levels`, `bare`, the stretches of its top that nothing stands on, and `words` and `own`: one whose
+ *   `crown` is of the kind `none`, told for the whole or for its last storey, ends where it does, as below a porch that is cut into the house.
  * @returns {{ from: number, to: number, high: number }[]} Metres along the wall, `high` the highest the roof's underside is over that stretch.
  */
-export function raisedWalls(roof, { from, to, levels, bare = [], words }) {
-  if (roof.kind !== 'sloped' || words?.crown?.kind === 'none') return [];
+export function raisedWalls(roof, front) {
+  const { from, to, levels, bare = [] } = front;
+  if (roof.kind !== 'sloped' || crownOver(front)?.kind === 'none') return [];
   const long = farFrom(from, to),
     top = levels.at(-1),
     at = u => roofHeight(roof, from[0] + ((to[0] - from[0]) * u) / long, from[1] + ((to[1] - from[1]) * u) / long);

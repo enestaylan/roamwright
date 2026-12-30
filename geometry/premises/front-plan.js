@@ -18,6 +18,14 @@
 import { balconyDoors, balconyPlaces } from './front-balconies.js';
 
 /**
+ * How a wall ends at its top: as its last storey says, else as the whole front does.
+ *
+ * @param {{ words?: { crown?: object }, own?: { crown?: object }[] }} front Of `readBuilding`; `own` has the words of each of its storeys.
+ * @returns {object | undefined} `{ kind, high, out, ... }`, as far as it is told.
+ */
+export const crownOver = ({ words, own }) => own?.at(-1)?.crown ?? words?.crown;
+
+/**
  * @typedef {object} FrontWindows
  * @property {number} [every=3] Metres from one group to the next.
  * @property {(number | object)[]} [at] In place of that, the middle of each group, metres from the wall's left end as seen from outside; one that differs from the others is told as `{ at, width, sill, ... }`,

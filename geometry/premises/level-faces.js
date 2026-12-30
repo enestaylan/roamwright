@@ -139,6 +139,8 @@ const FOOT = -SLAB - 0.014, // metres: how far a closed parapet goes down, a lit
   SPAN = 1.4, // metres from post to post; and light is baked at the corners of faces, and those at a wall's end stand in it
   BALUSTERS = 0.115, // metres from one upright bar to the next
   INNER = 0.05, // metres from the edge of the floor to the middle of a post
+  BARS = [0.12, 0.34, 0.56, 0.78], // metres over the floor, those below the hand
+  LOW = 0.4, // metres: a rail as low as this, upon a wall, has its hand alone
   SOFT = 0.13, // metres before a corner at which a rail begins to turn: no less than its hand reaches in over the floor
   GENTLE = 0.6; // radians: what turns by less at each corner is a round drawn in short sides, and is made round again
 
@@ -237,7 +239,7 @@ export function buildRail(faces, { line, y }, look, { front = true, back = true,
   }
   faces.place(LEVEL, OPEN_SKY);
   if (!glass || !panes)
-    for (const up of upright ? [0.1, high - 0.1] : [0.12, 0.34, 0.56, 0.78]) layBentBoard(faces, soft, [up - 0.009, up + 0.009], [-INNER - 0.009, 0.009 - INNER], { round: 0.009, steps: 2 }); // prettier-ignore
+    for (const up of upright ? [0.1, high - 0.1] : BARS.filter(at => high > LOW && at < high - 0.1)) layBentBoard(faces, soft, [up - 0.009, up + 0.009], [-INNER - 0.009, 0.009 - INNER], { round: 0.009, steps: 2 }); // prettier-ignore
   faces.use(SURFACE.wood, C(hand), 0.2, 0);
   layBentBoard(faces, soft, [high - 0.02, high + 0.03], [-INNER - 0.035, 0.035 - INNER], { round: 0.022 });
 }

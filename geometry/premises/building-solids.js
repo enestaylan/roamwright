@@ -21,6 +21,7 @@ import { convexParts, cutBy } from '../../math/plane/polygon-cut.js';
 import { FOOTING, SLAB } from './plan-rooms.js';
 import { leaningSolids } from './leaning-fronts.js';
 import { archesIn } from './plan-walls.js';
+import { crownOver } from './front-plan.js';
 import { raisedWalls, roofHeight, slopeSolids } from './sloped-roof.js';
 import { railsOfStairs } from './stair-rails.js';
 import { facesRound, wallFrom } from './stair-well.js';
@@ -301,7 +302,7 @@ export function buildingSolids(building) {
   }
   leaningSolids(fronts, add);
   for (const front of fronts) {
-    const { kind = 'parapet', high = PARAPET } = front.words.crown ?? {},
+    const { kind = 'parapet', high = PARAPET } = crownOver(front) ?? {},
       raised = raisedWalls(roof, front);
     for (const { from, to, high: under } of raised) add({ points: strip(front, from, to, -0.25, 0), y0: front.levels.at(-1), y1: under });
     if (raised.length) continue;

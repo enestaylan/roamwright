@@ -12,9 +12,9 @@ import { USES, forUse } from '../house-uses.js';
 import { ENGINEERING, STUDIES } from '../notices.js';
 
 const TRAVERTINE = 0xd1ccbf,
-  METAL = 0xa39e93, // of the roof
+  METAL = 0xbfb6a6, // of the roof
   PALE = { surface: 'paint', colour: 0xc9d3d0 }, // the panels between a window and the next one over it
-  FRAME = 0x6d8494,
+  FRAME = 0x83888a, // of grey metal, round the court
   PORTAL = -12, // z of its middle, on the axis of the court
   BLUE = 0x34506b,
   AMBER = 0xe9a94a,
@@ -228,7 +228,7 @@ const PROJECTS = [
   { thing: 'queueRail', places: [[7.4, -5.9, 0]] },
 ];
 
-// The court: chairs of woven cane round tables of steel on red-brown brick, and a bed of white pebbles along the glass.
+// The court: chairs of woven cane round tables of steel on dark brown boards, and a bed of white pebbles along the glass.
 const TABLES = [[19.4, -15.2], [23, -14.6], [26.4, -15.3], [18.9, -10.6], [22.4, -11], [25.8, -10.4]]; // prettier-ignore
 const COURT = [
   { thing: 'footTable', wide: 0.8, places: TABLES },
@@ -510,7 +510,7 @@ export default {
           court: {
             name: 'court',
             sky: true,
-            floor: { surface: 'brick', colour: 0xa5654c, wear: 0.34 },
+            floor: { surface: 'wood', colour: 0x5e4a42, wear: 0.4 },
             sides: { corridorNorth: 'glass', corridorSouth: 'glass', corridorWest: 'glass' },
             doors: [
               { to: 'corridorSouth', wide: 1.8, leaves: 2, look: { panes: true } },
@@ -754,11 +754,11 @@ export const around = {
     {
       outline: [[-8.8, PORTAL - 6.4], [0, PORTAL - 6.4], [0, PORTAL - 6], [DEEP, PORTAL - 3.8], [DEEP, PORTAL + 3.8], [0, PORTAL + 6], [0, PORTAL + 6.6], [-8.8, PORTAL + 6.6]], // prettier-ignore
       y: 0.02,
-      thick: 0.5,
+      thick: 1.5, // down into the land, which falls away beside it
       surface: 'granite',
       colour: 0xa7a298,
       parapet: { high: 0.9, surface: 'granite', colour: 0xaaa59a },
-      rail: { colour: 0xa9adb0 },
+      rail: { colour: 0xa9adb0, hand: 0xa9adb0 },
       // to the door past the sides of the portal, and to the land
       open: [[DEEP, PORTAL], [1.8, PORTAL - 4.9], [1.8, PORTAL + 4.9], [0, PORTAL - 6.2], [0, PORTAL + 6.3], [-8.8, PORTAL]], // prettier-ignore
     },
@@ -846,7 +846,7 @@ export const known = [
   'a cube of pale stone, three storeys to the west, with a splayed portal of 12 m in the middle under a beamed soffit, curtain wall and white double doors; level forecourt, granite parapet, steel rail; conifers in tubs (street view 2014)',
   'the south front: one broad bay and eight upright slots; the east front: two rows of windows, four rows of balconies in three framed bays, two strips of glass, the name over the door, broad steps (pictures of the place)',
   'a roof of grey sheet in four slopes that fall inward to the court, nothing standing on it (picture from the air, 2022)',
-  'the glass corridor round the court: red-brown brick, wicker chairs, steel tables, white walls four floors high with open galleries',
+  'the glass corridor round the court: a deck of dark brown boards, chairs of cane, steel tables, white walls four floors high with open galleries',
   'the Mozart Café on one side of the court',
   'numbers EE-01, 03 to 05, 101 to 103, 211, 214, 317, 412, 517',
 ];

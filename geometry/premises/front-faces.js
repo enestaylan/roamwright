@@ -18,7 +18,7 @@ import { OPEN_SKY, SIDE, SURFACE, wallFrame } from '../builder/city-surface.js';
 import { C } from '../builder/primitives.js';
 import { buildFrontBalconies } from './front-balconies.js';
 import { isInnerCorner, layMitred, neighbourOf } from './front-corners.js';
-import { FRONT_DEFAULTS } from './front-plan.js';
+import { FRONT_DEFAULTS, crownOver } from './front-plan.js';
 import { wallRound } from './wall-round.js';
 
 const PARAPET = { high: 0.9, thick: 0.25, cap: 0.08 }, // metres
@@ -119,7 +119,7 @@ export function buildFront(faces, front, { foot, crowned = true, pierTop = Infin
   // the wall itself, storey by storey, so that each may have its own colour
   const { free = [{ from: 0, to: length }], bare = [{ from: 0, to: length }] } = front,
     isFree = free.length === 1 && free[0].to - free[0].from > length - NEAR,
-    crown = crownOf(words),
+    crown = crownOf(front),
     eave = crowned && crown.kind === 'eave' && bare.length === 1 && bare[0].to - bare[0].from > length - NEAR ? crown.out : 0,
     rows = [isFree ? foot : levels[0], ...levels.slice(1)];
   rows.slice(1).forEach((high, k) => {
@@ -280,11 +280,11 @@ const bandsOf = ({ bands }) =>
 // Whether a band runs along the floor of a level.
 const isBanded = ({ storeys, under }, level, lowest) => level >= lowest - under && (!storeys || storeys.includes(level - lowest));
 
-const crownOf = ({ crown }) => ({ kind: 'parapet', high: PARAPET.high, out: 0.06, ...crown });
+const crownOf = front => ({ kind: 'parapet', high: PARAPET.high, out: 0.06, ...crownOver(front) });
 
 // The top of a wall, along one stretch of it that nothing stands on.
 function buildCrown(faces, front, { from, to }, { top, wall, own, fronts }) {
-  const { kind, high, out, surface = wall.surface, colour = wall.colour, wear = 0.5, seed = seedOf(wall, surface) } = crownOf(front.words),
+  const { kind, high, out, surface = wall.surface, colour = wall.colour, wear = 0.5, seed = seedOf(wall, surface) } = crownOf(front),
     { thick, cap } = PARAPET,
     { length } = front,
     isEave = kind === 'eave';
@@ -293,7 +293,7 @@ function buildCrown(faces, front, { from, to }, { top, wall, own, fronts }) {
   const ends = [from < NEAR, to > length - NEAR].map((isThere, i) => {
       const met = isThere && neighbourOf(front, fronts, front.storeys?.at(-1), i === 1);
       if (!met || Math.abs(met.front.levels.at(-1) - top) > NEAR) return { past: out };
-      const its = crownOf(met.front.words),
+      const its = crownOf(met.front),
         isOn = i
           ? stretchesOf(met.front).some(part => part.from < NEAR)
           : stretchesOf(met.front).some(part => part.to > met.front.length - NEAR);
