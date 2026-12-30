@@ -5,6 +5,7 @@ import * as THREE from 'three';
 import { beginLandTiles, landJobs, layCountry, takeLandTiles } from '../geometry/ground/laid-country.js';
 import { layGround } from '../geometry/ground/laid-ground.js';
 import { createNaturalCover } from '../geometry/land/natural-cover.js';
+import { createEdgesAhead } from '../rendering/world/edges-ahead.js';
 import { createLaidLand } from '../rendering/world/laid-land.js';
 
 test('a laid land gives a world its ground, its water and what bars the way', async () => {
@@ -392,4 +393,36 @@ test('a path beside a road can have stones only along its far side', () => {
     assert.equal(ground.growsAt(0, 1.05 * direction, 0.08), false);
     assert.ok([...ground.tiles()].length);
   }
+});
+
+test('the kerbs round a visitor are worked out a few in a frame, and lie as they would have', () => {
+  const line = at => Array.from({ length: 60 }, (_, i) => [-90 + i * 3, at + (i % 2)]),
+    told = {
+      ...{ rect: { x0: -96, z0: -96, x1: 96, z1: 96 }, heightAt: x => x * 0.02 },
+      areas: [
+        {
+          line: line(0),
+          width: 6,
+          y: 1,
+          surface: 'road',
+          colour: 0x444444,
+          edge: { width: 0.3, rise: 0.12, surface: 'granite', colour: 0x888888 },
+        },
+      ],
+    },
+    [ahead, asked] = [layGround(told), layGround(told)],
+    here = { x: 10, y: 2, z: 0 };
+  let clock = 0,
+    most = 0,
+    begun = 0;
+  const count = { edgesAhead: (x, z) => ahead.edgesAhead(x, z) && (begun++, (clock += 1), true) },
+    edges = createEdgesAhead(count, { reach: 60, now: () => clock });
+  for (let frame = 0; frame < 40; frame++) {
+    begun = 0;
+    edges.follow(1 / 60, here);
+    most = Math.max(most, begun);
+  }
+  assert.equal(most, 2, 'of a millisecond each');
+  assert.equal(ahead.edgesAhead(here.x, here.z), false, 'nothing is left near by');
+  for (let x = -30; x < 40; x += 0.7) for (const z of [-3, -2.9, 3, 3.1, 3.9]) assert.equal(ahead.heightAt(x, z), asked.heightAt(x, z));
 });

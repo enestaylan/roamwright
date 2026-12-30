@@ -590,6 +590,10 @@ Level 4 of 6; made of: [Wholes](whole.md); goes into: [A world](world.md). [All 
 
 `createTownLights` of `geometry/towns/town-lights.js`: [its smallest example](geometry-towns-s-z.md#a-town-by-night-lanterns-along-its-streets-braziers-in-its-squares-smoke-from-its-hearths).
 
+## A town of a thousand kerbs that one walks through without a hitch
+
+`createEdgesAhead` of `rendering/world/edges-ahead.js`: [its smallest example](rendering-world.md#a-town-of-a-thousand-kerbs-that-one-walks-through-without-a-hitch).
+
 ## A town seen across a strait or a plain, by day and by night
 
 `createFarTown` of `rendering/towns/far-town.js`: [its smallest example](rendering-towns.md#a-town-seen-across-a-strait-or-a-plain-by-day-and-by-night).
