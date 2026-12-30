@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { cityHouseJobs, orderStreetThings } from '../geometry/towns/city-house-jobs.js';
 import { planQuarter } from '../geometry/towns/city-quarter.js';
-import { createWorldComers } from '../rendering/world/world-comers.js';
+import { createWorldComers } from '../motion/visitor/world-comers.js';
 
 // Sixty squares of a street forty metres apart, whose things a worker makes in a turn.
 function street() {

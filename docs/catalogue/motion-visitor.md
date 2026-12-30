@@ -110,6 +110,27 @@ player.update(1 / 60);
 
 - `motion/visitor/walker-drop.js`: What a walker's own height does when the ground drops away: a true fall, whatever its height, and legs that take it up.
 
+## A world of any size held by what is near alone, which nobody sees come or go
+
+`createWorldComers` of `motion/visitor/world-comers.js` ([A world](world.md)). What a world holds only while somebody is near it: each thing is made as the visitor comes near or is about to, stands before it is within its reach, and is let go again behind their back, from the page and from the card. How much a world holds then depends on where one is in it, and not on how large it is.
+
+```js
+import * as THREE from 'three';
+import { letGo } from 'roamwright/math/numbers/array-room.js';
+import { createWorldComers } from 'roamwright/motion/visitor/world-comers.js';
+import { isShown } from 'roamwright/rendering/camera/shot-sight-picture.js';
+
+const comers = createWorldComers(),
+  letGo = () => {}, // disposes of what was made
+  shed = { x: 40, y: 0, z: 0, radius: 28, reach: () => 260 }, // seen from 260 m
+  sheds = comers.add([{ ...shed, make: async () => new THREE.Group(), stand: group => ({ show: isShown => (group.visible = isShown), letGo }) }]);
+comers.follow(1 / 60, new THREE.Vector3()); // each frame, `createWorld` does it for `world.comers`
+await comers.readyBefore({ x: 900, z: -1200 }); // before somebody is set down there
+sheds.drop();
+```
+
+**Gives back:** `add` takes more of them, and gives those of them that are within their reach and how to be rid of all; `follow` looks what is due and makes some of it; `makeSome` works until the clock says so, true once nothing near is lacking; `readyBefore` has all made round a place, null where it is.
+
 ## An end of the world without a wall
 
 `borderBeside` of `motion/visitor/soft-border.js` ([Matter and motion](matter.md)). The end of a land that nobody runs against: whoever goes on toward it grows slower and slower and stands before it, walking or flying, and turns back as freely as ever. It is a square or a circle about a middle, or runs beside all ways and places one may visit, as far from each (`borderBeside`).

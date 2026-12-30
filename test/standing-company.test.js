@@ -4,7 +4,7 @@ import * as THREE from 'three';
 import { createPerson } from '../rendering/people/person.js';
 import { personJobs } from '../rendering/people/person-jobs.js';
 import { standPerson } from '../rendering/people/standing-person.js';
-import { createWorldComers } from '../rendering/world/world-comers.js';
+import { createWorldComers } from '../motion/visitor/world-comers.js';
 
 globalThis.requestAnimationFrame ??= done => setTimeout(done, 0);
 globalThis.cancelAnimationFrame ??= clearTimeout;

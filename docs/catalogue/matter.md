@@ -566,6 +566,10 @@ Level 1 of 6; goes into: [Parts](part.md). [All needs](README.md).
 
 `cutBuilderCells` of `geometry/builder/builder-cells.js`: [its smallest example](geometry-builder.md#a-wide-place-cut-into-squares-so-that-what-lies-behind-the-visitor-is-not-drawn).
 
+## A wide surface of many small faces that weighs less on the card
+
+`sharedCorners` of `geometry/builder/shared-corners.js`: [its smallest example](geometry-builder.md#a-wide-surface-of-many-small-faces-that-weighs-less-on-the-card).
+
 ## A wood or a meadow whose edge is ragged and thins out, instead of an oval
 
 `createRaggedCover` of `geometry/land/ragged-zones.js`: [its smallest example](geometry-land-m-r.md#a-wood-or-a-meadow-whose-edge-is-ragged-and-thins-out-instead-of-an-oval).
@@ -581,6 +585,10 @@ Level 1 of 6; goes into: [Parts](part.md). [All needs](README.md).
 ## A worker that does named jobs for the page
 
 `attachWorker` of `runtime/workers/worker.js`: [its smallest example](runtime-workers.md#a-worker-that-does-named-jobs-for-the-page).
+
+## A worker that does not hold for good what a few jobs needed once
+
+`heldWhileAsked` of `runtime/workers/held-while.js`: [its smallest example](runtime-workers.md#a-worker-that-does-not-hold-for-good-what-a-few-jobs-needed-once).
 
 ## An arm of a beast or a machine with three joints that reaches a point
 
@@ -945,6 +953,10 @@ Level 1 of 6; goes into: [Parts](part.md). [All needs](README.md).
 ## Old windows of small panes in lead
 
 `quarryGlass` of `rendering/materials/quarry-glass.js`: [its smallest example](rendering-materials.md#old-windows-of-small-panes-in-lead).
+
+## On which of a campus's kerbstones one stands
+
+`createFiledStones` of `geometry/ground/filed-stones.js`: [its smallest example](geometry-ground.md#on-which-of-a-campuss-kerbstones-one-stands).
 
 ## One geometry's buffers shared by several meshes, or arrays made on a worker turned into a geometry
 

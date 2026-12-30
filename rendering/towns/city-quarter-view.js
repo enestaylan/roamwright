@@ -28,7 +28,7 @@ import { LEVEL } from '../../geometry/towns/city-window.js';
 import { createCityGlass } from './city-glass.js';
 import { createCityMaterial } from './city-material.js';
 import { cityGeometry } from './city-mesh.js';
-import { createWorldComers } from '../world/world-comers.js';
+import { createWorldComers } from '../../motion/visitor/world-comers.js';
 import { RENDER_LAYERS } from '../gpu/context.js';
 import { CHANGE_SECONDS, givingWayOf } from '../materials/material-lod.js';
 

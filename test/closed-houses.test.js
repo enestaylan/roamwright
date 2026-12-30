@@ -10,7 +10,7 @@ const shed = (name, x, z, door = [6, 8]) => ({
   ...{ name, at: [x, z], outline: [[0, 0], [0, 8], [12, 8], [12, 0]] }, // prettier-ignore
   storeys: [{ height: 3.4, rooms: { name: 'store', doors: [{ at: door, wide: 1.8, barred: true }] } }],
 });
-import { createWorldComers } from '../rendering/world/world-comers.js';
+import { createWorldComers } from '../motion/visitor/world-comers.js';
 
 test('houses near one another are one mesh a material, far ones others, and each one bars the way', () => {
   const kit = { outside: new THREE.MeshBasicMaterial(), painted: new THREE.MeshBasicMaterial() },

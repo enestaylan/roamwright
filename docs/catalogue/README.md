@@ -254,10 +254,12 @@ What everything is made of and moved by: skin, stone, cloth, wood, water, light;
 - [a whole town's stone drawn in one call, the houses out of sight left out](rendering-batches.md#a-whole-towns-stone-drawn-in-one-call-the-houses-out-of-sight-left-out): `batchCells`
 - [a wide ground whose texture does not repeat before the eye](rendering-land.md#a-wide-ground-whose-texture-does-not-repeat-before-the-eye): `groundGrainGLSL`
 - [a wide place cut into squares, so that what lies behind the visitor is not drawn](geometry-builder.md#a-wide-place-cut-into-squares-so-that-what-lies-behind-the-visitor-is-not-drawn): `cutBuilderCells`
+- [a wide surface of many small faces that weighs less on the card](geometry-builder.md#a-wide-surface-of-many-small-faces-that-weighs-less-on-the-card): `sharedCorners`
 - [a wood or a meadow whose edge is ragged and thins out, instead of an oval](geometry-land-m-r.md#a-wood-or-a-meadow-whose-edge-is-ragged-and-thins-out-instead-of-an-oval): `createRaggedCover`
 - [a wood, or stones and bushes strewn over the ground, planned on a worker](geometry-land-s-z.md#a-wood-or-stones-and-bushes-strewn-over-the-ground-planned-on-a-worker): `planTreeGrove`
 - [a worker that can import Three.js on a page without a bundler](runtime-workers.md#a-worker-that-can-import-threejs-on-a-page-without-a-bundler): `workerImports`
 - [a worker that does named jobs for the page](runtime-workers.md#a-worker-that-does-named-jobs-for-the-page): `attachWorker`
+- [a worker that does not hold for good what a few jobs needed once](runtime-workers.md#a-worker-that-does-not-hold-for-good-what-a-few-jobs-needed-once): `heldWhileAsked`
 - [an arm of a beast or a machine with three joints that reaches a point](motion-bodies.md#an-arm-of-a-beast-or-a-machine-with-three-joints-that-reaches-a-point): `bindLimbChain`
 - [an arm that never jumps nor stops short when it is told to do something else](motion-people.md#an-arm-that-never-jumps-nor-stops-short-when-it-is-told-to-do-something-else): `createArmTravel`
 - [an arrow or a stone that flies in an arc and lands where I say](motion-physics.md#an-arrow-or-a-stone-that-flies-in-an-arc-and-lands-where-i-say): `sampleBallisticFlight`
@@ -349,6 +351,7 @@ What everything is made of and moved by: skin, stone, cloth, wood, water, light;
 - [numbers fetched back from the graphics card without a stutter](rendering-gpu.md#numbers-fetched-back-from-the-graphics-card-without-a-stutter): `readBack`
 - [old blue ice with cracks inside it and snow on top](rendering-land.md#old-blue-ice-with-cracks-inside-it-and-snow-on-top): `createIceSheetTexture`
 - [old windows of small panes in lead](rendering-materials.md#old-windows-of-small-panes-in-lead): `quarryGlass`
+- [on which of a campus's kerbstones one stands](geometry-ground.md#on-which-of-a-campuss-kerbstones-one-stands): `createFiledStones`
 - [one geometry's buffers shared by several meshes, or arrays made on a worker turned into a geometry](geometry-meshes.md#one-geometrys-buffers-shared-by-several-meshes-or-arrays-made-on-a-worker-turned-into-a-geometry): `geometryView`
 - [one long piece of work spread over frames, or done at once where nobody waits](runtime-frames.md#one-long-piece-of-work-spread-over-frames-or-done-at-once-where-nobody-waits): `atOnce`
 - [one long piece of work that several ask for and nobody has to finish](runtime-workers.md#one-long-piece-of-work-that-several-ask-for-and-nobody-has-to-finish): `createWithdrawableTask`
@@ -1143,6 +1146,7 @@ What a whole is put together from: a hand, a garment, a wall, a floor, a wheel. 
 - [a student or another young person of today who is seen from near by](geometry-people-s-z.md#a-student-or-another-young-person-of-today-who-is-seen-from-near-by): `todaysPeople`
 - [a studio: a drafting table, a painter's easel, a photographer's backdrop and lights](geometry-props-s-z.md#a-studio-a-drafting-table-a-painters-easel-a-photographers-backdrop-and-lights): `draftingTable`
 - [a subway grating, cellar doors in a pavement, a steel plate over a trench, a utility's paint marks](geometry-towns-s-z.md#a-subway-grating-cellar-doors-in-a-pavement-a-steel-plate-over-a-trench-a-utilitys-paint-marks): `strewIron`
+- [a surface cut into convex pieces that has no more of them than it needs](math-plane.md#a-surface-cut-into-convex-pieces-that-has-no-more-of-them-than-it-needs): `joinPieces`
 - [a swarm that settles, rises and follows in a film](motion-acting.md#a-swarm-that-settles-rises-and-follows-in-a-film): `createSwarmActing`
 - [a sword or a knife of my own, with its hilt and the sheath that fits it](geometry-props-a-f.md#a-sword-or-a-knife-of-my-own-with-its-hilt-and-the-sheath-that-fits-it): `bladeKind`
 - [a sword that burns in a fighter's hand](rendering-effects.md#a-sword-that-burns-in-a-fighters-hand): `createBladeBurn`
@@ -2569,6 +2573,7 @@ What holds for the whole of it: sky, weather, sound, the visitor who walks and f
 - [a visitor who walks, swims, climbs steps and flies](motion-visitor.md#a-visitor-who-walks-swims-climbs-steps-and-flies): `createPlayer`
 - [a wet street that mirrors the town over it](rendering-towns.md#a-wet-street-that-mirrors-the-town-over-it): `createWetStreetMirror`
 - [a whole town that hides what is behind it and that no flyer goes through](motion-solids.md#a-whole-town-that-hides-what-is-behind-it-and-that-no-flyer-goes-through): `blockField`
+- [a world of any size held by what is near alone, which nobody sees come or go](motion-visitor.md#a-world-of-any-size-held-by-what-is-near-alone-which-nobody-sees-come-or-go): `createWorldComers`
 - [a world whose steps of quality can be measured](rendering-world.md#a-world-whose-steps-of-quality-can-be-measured): `createWorldTable`
 - [a world's slow work done by workers](rendering-world.md#a-worlds-slow-work-done-by-workers): `createWorldWorkers`
 - [a world's workers do work of its own besides](rendering-world.md#a-worlds-workers-do-work-of-its-own-besides): `worldJobs`
@@ -2847,9 +2852,9 @@ What stands round the world on the screen: its keys, its search, its panels.
 
 - [geometry/animals](geometry-animals.md): 83 components, 97 other modules
 - [geometry/bodies](geometry-bodies.md): 7 components, 0 other modules
-- [geometry/builder](geometry-builder.md): 26 components, 2 other modules
+- [geometry/builder](geometry-builder.md): 27 components, 2 other modules
 - [geometry/cloth](geometry-cloth.md): 5 components, 0 other modules
-- [geometry/ground](geometry-ground.md): 45 components, 2 other modules
+- [geometry/ground](geometry-ground.md): 46 components, 2 other modules
 - [geometry/land, a-f](geometry-land-a-f.md): 31 components, 5 other modules
 - [geometry/land, s-z](geometry-land-s-z.md): 38 components, 5 other modules
 - [geometry/land, g-l](geometry-land-g-l.md): 58 components, 1 other module
@@ -2880,7 +2885,7 @@ What stands round the world on the screen: its keys, its search, its panels.
 - [math/light](math-light.md): 5 components, 2 other modules
 - [math/numbers](math-numbers.md): 11 components, 0 other modules
 - [math/people](math-people.md): 3 components, 2 other modules
-- [math/plane](math-plane.md): 32 components, 1 other module
+- [math/plane](math-plane.md): 33 components, 1 other module
 - [math/textures](math-textures.md): 12 components, 1 other module
 - [motion/acting](motion-acting.md): 12 components, 0 other modules
 - [motion/animals](motion-animals.md): 48 components, 17 other modules
@@ -2898,7 +2903,7 @@ What stands round the world on the screen: its keys, its search, its panels.
 - [motion/towns](motion-towns.md): 44 components, 6 other modules
 - [motion/troops](motion-troops.md): 10 components, 0 other modules
 - [motion/vehicles](motion-vehicles.md): 3 components, 0 other modules
-- [motion/visitor](motion-visitor.md): 11 components, 1 other module
+- [motion/visitor](motion-visitor.md): 12 components, 1 other module
 - [motion/walking](motion-walking.md): 14 components, 8 other modules
 - [motion/weather](motion-weather.md): 5 components, 0 other modules
 - [rendering/animals](rendering-animals.md): 64 components, 14 other modules
@@ -2944,4 +2949,4 @@ What stands round the world on the screen: its keys, its search, its panels.
 - [runtime/towns](runtime-towns.md): 6 components, 0 other modules
 - [runtime/visitor](runtime-visitor.md): 22 components, 0 other modules
 - [runtime/wiki](runtime-wiki.md): 11 components, 1 other module
-- [runtime/workers](runtime-workers.md): 15 components, 0 other modules
+- [runtime/workers](runtime-workers.md): 16 components, 0 other modules

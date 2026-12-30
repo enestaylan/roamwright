@@ -2450,6 +2450,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 `strewIron` of `geometry/towns/street-iron.js`: [its smallest example](geometry-towns-s-z.md#a-subway-grating-cellar-doors-in-a-pavement-a-steel-plate-over-a-trench-a-utilitys-paint-marks).
 
+## A surface cut into convex pieces that has no more of them than it needs
+
+`joinPieces` of `math/plane/join-pieces.js`: [its smallest example](math-plane.md#a-surface-cut-into-convex-pieces-that-has-no-more-of-them-than-it-needs).
+
 ## A swarm that settles, rises and follows in a film
 
 `createSwarmActing` of `motion/acting/swarm-acting.js`: [its smallest example](motion-acting.md#a-swarm-that-settles-rises-and-follows-in-a-film).

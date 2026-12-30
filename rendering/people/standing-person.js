@@ -65,7 +65,7 @@ const CORNERS = 8, // of the post nobody walks through
  * @param {object} world.spaces What nobody walks through.
  * @param {import('three').Camera} world.camera The visitor's eyes.
  * @param {{ groundAt: (x: number, z: number) => number }} world.land The land they stand on.
- * @param {ReturnType<import('../world/world-comers.js').createWorldComers>} [world.comers] Who has made what is near: the company of a place is then there only while the visitor is by it.
+ * @param {ReturnType<import('../../motion/visitor/world-comers.js').createWorldComers>} [world.comers] Who has made what is near: the company of a place is then there only while the visitor is by it.
  * @param {object} options
  * @param {string} options.name Their name among the people of that job.
  * @param {(bodies: { near: object, far: object }) => import('./person.js').Person} options.make Makes them of those bodies, in the movement they stand in.

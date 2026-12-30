@@ -133,7 +133,7 @@ out.spot().z > 8; // true: out of doors, before the door
 
 ## A land of kilometres whose far roads are laid finely only where somebody comes near
 
-`createLandNearby` of `rendering/world/land-nearby.js` ([Groups and places](place.md)). The parts of a large land that are laid finely as somebody comes near: until then its roads lie there plainly, in their own colours, so that nobody ever sees bare air where the ground should be. What is nearest, and what one makes for, comes first.
+`createLandNearby` of `rendering/world/land-nearby.js` ([Groups and places](place.md)). The parts of a large land that are laid finely as somebody comes near: until then its roads lie there plainly, in their own colours, so that nobody ever sees bare air where the ground should be. What is nearest, and what one makes for, comes first; what one has left far behind lies plainly again, and its fine form is let go of.
 
 ```js
 import { layCountry } from 'roamwright/geometry/ground/laid-country.js';
@@ -141,9 +141,9 @@ import { cityMesh } from 'roamwright/rendering/towns/city-mesh.js';
 import { createLandNearby } from 'roamwright/rendering/world/land-nearby.js';
 
 const country = layCountry({ rect: { x0: -40, z0: -40, x1: 40, z1: 40 }, base: { surface: 'grass', colour: 0x586046 } }),
-  show = faces => scene.add(cityMesh(faces)),
-  take = tile => plain[tile]?.removeFromParent(), // what lay there plainly
-  plain = [];
+  fine = new Map(),
+  show = (faces, tile) => void (scene.add(fine.set(tile, cityMesh(faces)).get(tile)), (plain[tile].visible = false)),
+  take = tile => void (fine.get(tile).removeFromParent(), (plain[tile].visible = true)); // what lies there plainly
 const nearby = createLandNearby({ country, show, take, reach: 900 }); // with `builders: world.workers` the page itself does nothing
 nearby.follow(1 / 60, camera.position); // once a frame
 await nearby.laidBefore({ x: 1010, z: -1662 }); // before somebody is set down there
@@ -285,7 +285,7 @@ title.joinSearch(null); // there is none here; given that of `createWorldSearch`
 ```js
 import { createEdgesAhead } from 'roamwright/rendering/world/edges-ahead.js';
 
-const edges = createEdgesAhead(country); // of `layCountry`, or of `layGround`
+const edges = createEdgesAhead({ edgesAhead: (x, z) => false }); // as `layCountry` and `layGround` have it: whether there was anything to lay
 edges.follow(1 / 60, camera.position); // once a frame
 ```
 
@@ -351,7 +351,7 @@ const world = await createWorld({
 world.sky.setHour(21);
 ```
 
-**Gives back:** Once the world stands, whether the visitor is in or not: `renderer`, `scene`, `camera`, `worldGroup`, `canvas`, `kinds` as it was given, `spaces`, `homes`, each part by its name (null where there is none), `page`, `ground(x, z)`, `tellRaised(parts)`, `followLevel(parts, told, crowds)` and `crowdsAbout()` (`createWorldLevels`), `free`, what is kept free of people as it opens (`keptBefore`), `nearby`, who walks near the lens, `took`, how many milliseconds each step of making it lasted (your own `build` and the `waiting` for textures and workers among them), `loop` and `dispose()`. **Ends:** `dispose()`. **Shown by:** [bilkent/building.js](../../examples/bilkent/building.js), [bilkent/world.js](../../examples/bilkent/world.js).
+**Gives back:** Once the world stands, whether the visitor is in or not: `renderer`, `scene`, `camera`, `worldGroup`, `canvas`, `kinds` as it was given, `spaces`, `homes`, each part by its name (null where there is none), `page`, `ground(x, z)`, `tellRaised(parts)`, `comers` (`createWorldComers`: what is held only while somebody is near it), `readyBefore(at)`, a promise of all that is made only near the visitor made round a place before they are set down there, null where it is, `followLevel(parts, told, crowds)` and `crowdsAbout()` (`createWorldLevels`), `free`, what is kept free of people as it opens (`keptBefore`), `nearby`, who walks near the lens, `took`, how many milliseconds each step of making it lasted (your own `build` and the `waiting` for textures and workers among them), `loop` and `dispose()`. **Ends:** `dispose()`. **Shown by:** [bilkent/building.js](../../examples/bilkent/building.js), [bilkent/world.js](../../examples/bilkent/world.js).
 
 **Made of:**
 

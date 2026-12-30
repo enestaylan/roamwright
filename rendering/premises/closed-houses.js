@@ -86,7 +86,7 @@ const FINE_SEEN = 110; // metres past a square of houses to which the bars of it
  * @param {number} [o.cell=160] The side of the squares whose houses are one mesh, metres.
  * @param {ReturnType<import('../../geometry/premises/closed-squares.js').beginClosedHouses>} [o.begun] What the page's workers have begun to build of the same plans, in the same squares: the
  *   page then builds only what none of them could. All is made here, at once, unless given.
- * @param {ReturnType<import('../world/world-comers.js').createWorldComers>} [o.comers] Who has made what is near (`world.comers`): the bars of the windows and railings of what is `begun` are there only while somebody is; without it all of them, seen from near by.
+ * @param {ReturnType<import('../../motion/visitor/world-comers.js').createWorldComers>} [o.comers] Who has made what is near (`world.comers`): the bars of the windows and railings of what is `begun` are there only while somebody is; without it all of them, seen from near by.
  * @returns {{ group: THREE.Group, houses: { name: string, points: number[][], y0: number, y1: number }[], ready: Promise<void>, update: (camera: THREE.Camera, scale?: number) => void, settled: () => Promise<void>, dispose: () => void }} `houses` as `addHouses` takes them, their
  *   outlines in the world; `ready` once the shells stand. Call `update(camera, level.reach)` each frame. Infinity keeps every fitting. Await `settled()` for a still.
  */

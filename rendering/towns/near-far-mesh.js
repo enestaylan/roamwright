@@ -30,7 +30,7 @@ const PER_FACE = 6; // corners in the index
  * @param {import('three').Material} material One of the town's own (`createCityMaterial`).
  * @param {object} [o]
  * @param {number} [o.reach=26] Metres from the eye within which any of them being near has them all drawn in full. At that distance a bicycle's wheel is some forty pixels high.
- * @param {ReturnType<import('../world/world-comers.js').createWorldComers>} [o.comers] Who has those in full built as somebody comes near, where the square is built with `isLater` (`world.comers`).
+ * @param {ReturnType<import('../../motion/visitor/world-comers.js').createWorldComers>} [o.comers] Who has those in full built as somebody comes near, where the square is built with `isLater` (`world.comers`).
  * @returns {import('three').Mesh} The mesh; each eye that draws it goes by its own distance, and its shadow is always that of the plain ones.
  */
 export function nearFarMesh({ faces, plain, shared, fine, inFull }, material, { reach = 26, comers = null } = {}) {

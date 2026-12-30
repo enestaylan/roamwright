@@ -190,6 +190,10 @@ Level 5 of 6; made of: [Groups and places](place.md); goes into: [A page](page.m
 
 `blockField` of `motion/solids/block-field.js`: [its smallest example](motion-solids.md#a-whole-town-that-hides-what-is-behind-it-and-that-no-flyer-goes-through).
 
+## A world of any size held by what is near alone, which nobody sees come or go
+
+`createWorldComers` of `motion/visitor/world-comers.js`: [its smallest example](motion-visitor.md#a-world-of-any-size-held-by-what-is-near-alone-which-nobody-sees-come-or-go).
+
 ## A world whose steps of quality can be measured
 
 `createWorldTable` of `rendering/world/world-table.js`: [its smallest example](rendering-world.md#a-world-whose-steps-of-quality-can-be-measured).

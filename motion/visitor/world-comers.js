@@ -18,7 +18,7 @@
  */
 import { pageShare } from '../../runtime/frames/frame-share.js';
 import { nextFrameOrTurn } from '../../runtime/frames/frame-yield.js';
-import { createForesight } from '../../motion/visitor/foresight.js';
+import { createForesight } from './foresight.js';
 
 const READY = 1.15, // times its reach within which a thing is made, round the eye and round where it will be in a moment,
   EARLY = 40, //   and at least so many metres before it: a worker takes a moment

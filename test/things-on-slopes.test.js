@@ -7,7 +7,7 @@ import { solidsAround } from '../geometry/premises/around-house.js';
 import { groundBearing } from '../geometry/towns/feet-on-ground.js';
 import { buildInSquares, buildNearAndFar, furnishWays } from '../geometry/towns/furnished-ways.js';
 import { PLAIN_KINDS } from '../geometry/towns/street-fittings.js';
-import { createWorldComers } from '../rendering/world/world-comers.js';
+import { createWorldComers } from '../motion/visitor/world-comers.js';
 import { nearFarMesh } from '../rendering/towns/near-far-mesh.js';
 
 const slope = (x, z) => 3 + x * 0.06 - z * 0.04,

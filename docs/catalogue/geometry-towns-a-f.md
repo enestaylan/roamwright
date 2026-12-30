@@ -889,7 +889,7 @@ const pool = createPool({ createWorker: () => new Worker(new URL('./worker.js', 
 const makeHouse = orderCityHouses(pool); // the `makeHouse` of `createCityQuarterView`; without workers the page builds them itself
 ```
 
-**Gives back:** The job by its name, for `attachWorker`. **Shown by:** [bilkent/estates/stand.js](../../examples/bilkent/estates/stand.js), [bilkent/worker.js](../../examples/bilkent/worker.js).
+**Gives back:** The jobs by their names, for `attachWorker`. **Shown by:** [bilkent/estates/stand.js](../../examples/bilkent/estates/stand.js), [bilkent/worker.js](../../examples/bilkent/worker.js).
 
 ## A town's wall or a cloister of domed rooms, seen from far away
 

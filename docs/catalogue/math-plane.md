@@ -71,6 +71,21 @@ const line = spacedCurve([[0, 0, 0], [40, 2, 10], [60, 1, 50]], 2); // a point e
 
 **Gives back:** The points, both ends included. **Shown by:** [bilkent/buildings/sb.js](../../examples/bilkent/buildings/sb.js), [bilkent/data/avenue.js](../../examples/bilkent/data/avenue.js).
 
+## A surface cut into convex pieces that has no more of them than it needs
+
+`joinPieces` of `math/plane/join-pieces.js` ([Parts](part.md)). Pieces of a plane that were cut from one another, put together again where they make a convex whole: what is cut by a few lines falls into many splinters, and each costs its corners.
+
+```js
+import { joinPieces } from 'roamwright/math/plane/join-pieces.js';
+
+joinPieces([
+  [[0, 0], [1, 0], [1, 1], [0, 1]],
+  [[1, 0], [3, 0], [3, 1], [1, 1]],
+]); // one, from 0 to 3
+```
+
+**Gives back:** The same ground in as many pieces or fewer.
+
 ## A temple or a guildhall set beside its street, and the ground of a town's plan that no house may take
 
 `plotOnStreet` of `math/plane/plots.js` ([Parts](part.md)). The plots of a town's plan: a building set beside its street and turned to it, the ground each one keeps free of houses, and the ground a town gained when a stretch of its wall was moved. Plain arithmetic with no state, so that a world's data hold the few measures and take the rest from here. A plan's points are `[u, v]`, u east and v north; a building's `rot` turns it from facing south.
