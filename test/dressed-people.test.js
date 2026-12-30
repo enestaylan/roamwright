@@ -23,4 +23,8 @@ test('a character is named by a row and met nowhere else', () => {
   const { looks: made, pickLook } = todaysCrowd({ looks: STUDENT_LOOKS, characters: STAFF_LOOKS });
   assert.equal(made.length, STUDENT_LOOKS.length + STAFF_LOOKS.length);
   assert.ok(typeof pickLook !== 'function' || made[pickLook({}, {}, 3)]);
+  // not even where the character walks as everybody does: a child of the houses nearby stays out of the lecture
+  const { byRole } = todaysCrowd({ looks: STUDENT_LOOKS, characters: [{ ...guard, name: 'child', does: ['walk', 'juggle'] }] });
+  assert.ok(!byRole.walk.includes('child') && !byRole.other.includes('child'));
+  assert.deepEqual(new Set(byRole.juggle), new Set(['child']));
 });

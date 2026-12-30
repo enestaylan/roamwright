@@ -35,6 +35,15 @@ test('each thing of a square is a street fitting by its name, stands on its foot
   assert.ok(highest({ kind: 'planter', high: 0.8, balls: 2 }) > 1.2);
   const across = cornersOf({ kind: 'globe', globes: 2 }).map(([x]) => x);
   assert.ok(Math.max(...across) > 0.6 && Math.min(...across) < -0.6);
+  // A cluster has distinct cups on both axes, with every globe at the same height.
+  const tips = cornersOf({ kind: 'globe', globes: 4, up: 4 }).filter(([, y]) => y > 4.23);
+  for (const [a, b] of [
+    [0.44, 0],
+    [-0.44, 0],
+    [0, 0.44],
+    [0, -0.44],
+  ])
+    assert.ok(tips.some(([x, , z]) => Math.hypot(x - a, z - b) < 0.01));
   // a boom lies across the way as long as told, or stands up
   assert.ok(Math.max(...cornersOf({ kind: 'boom', long: 4 }).map(([x]) => x)) > 4);
   assert.ok(highest({ kind: 'boom', long: 4 }) < 1.2 && highest({ kind: 'boom', long: 4, open: 1.4 }) > 4.5);
