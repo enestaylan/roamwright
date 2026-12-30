@@ -110,7 +110,7 @@ try {
     base = 'http://localhost:' + startup.match(/ port (\d+)/)[1] + '/';
   browser = await chromium.launch({
     executablePath: process.env.CHROMIUM_EXECUTABLE || undefined,
-    args: ['--mute-audio', '--enable-webgl', '--use-angle=metal', '--enable-gpu', '--ignore-gpu-blocklist', '--disable-gpu-vsync', '--disable-frame-rate-limit'], // prettier-ignore
+    args: ['--mute-audio', '--disable-audio-output', '--enable-webgl', '--use-angle=metal', '--enable-gpu', '--ignore-gpu-blocklist', '--disable-gpu-vsync', '--disable-frame-rate-limit'], // prettier-ignore
   });
   for (const page of pages) {
     console.log(`\n${page}\n\n| Screen | Level | Drawn | Frames a second, of those the browser offered |\n| --- | --- | --- | --- |`);

@@ -378,7 +378,7 @@ try {
     base = `http://localhost:${startup.match(/ port (\d+)/)[1]}/`;
   browser = await chromium.launch({
     executablePath: process.env.CHROMIUM_EXECUTABLE || undefined,
-    args: ['--mute-audio', '--enable-webgl', '--use-angle=metal', '--enable-gpu', '--ignore-gpu-blocklist'],
+    args: ['--mute-audio', '--disable-audio-output', '--enable-webgl', '--use-angle=metal', '--enable-gpu', '--ignore-gpu-blocklist'],
   });
   fewCores.withFewCores(browser);
   const page = await browser.newPage({ viewport: { width, height } });

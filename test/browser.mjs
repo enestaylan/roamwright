@@ -91,6 +91,7 @@ try {
     // stays for Linux and for BROWSER_TEST_GL=swiftshader.
     args: [
       '--mute-audio',
+      '--disable-audio-output',
       '--enable-webgl',
       ...(process.platform === 'darwin' && process.env.BROWSER_TEST_GL !== 'swiftshader'
         ? ['--use-angle=metal', '--enable-gpu', '--ignore-gpu-blocklist']
