@@ -6,7 +6,7 @@
 const WEST = -Math.PI / 2,
   NOTICE = { wide: 3, heading: 0x1f3358 },
   STONE = { surface: 'travertinePanels', colour: 0x9f9487, wear: 0.14, dado: null },
-  POST = { at: [[4.5, 0.25]], round: true, wide: 0.6, surface: 'paint', colour: 0x29323c };
+  POST = { at: [[4.5, 0.25]], round: true, wide: 0.6, surface: 'paint', colour: 0x292e31 };
 
 /** The stair beside the doors on both floor plans. Turn it along the partition to clear the angled front. */
 export const southStair = {
@@ -16,7 +16,7 @@ export const southStair = {
   wide: 1.12,
   surface: 'stone',
   colour: 0xa3a19b,
-  rail: { hand: 0x855637, colour: 0x95999a },
+  rail: { hand: 0xac7e68, colour: 0x95999a },
 };
 
 /**
