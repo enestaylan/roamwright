@@ -211,7 +211,7 @@ export default {
   roof: { kind: 'pitched', slope: 0.17, eave: 0.32, surface: 'metal', colour: 0xd9cfa0, wear: 0.4, parts: [[[-15.6, -16.7], [-15.6, 27.35], [0, 27.35], [0, -16.7]]] }, // prettier-ignore
 };
 
-// The tables are like Marmara's. Leave the two metres across the doors open, and the street side of each table for the parasol weights.
+// The tables are like Marmara's. Shoppers walk south along x 1.55 before turning in at the café doors. Keep both legs of that walk open.
 const cafeTable = (at, turn, chairs, drinks) =>
   tableWithChairs(at, {
     turn,
@@ -219,7 +219,7 @@ const cafeTable = (at, turn, chairs, drinks) =>
     wide: 0.88,
     deep: 0.88,
     apart: 0.36,
-    table: { thing: 'footTable', high: 0.74, round: false, of: 'polished', top: 0xefe1cd, metal: 0x262526 },
+    table: { thing: 'footTable', high: 0.74, round: false, of: 'polished', top: 0xffebd4, metal: 0x262526 },
     chair: { thing: 'wovenChair', wide: 0.6, deep: 0.58, cane: 0x22201f, metal: 0x211e1c },
     bears: [{ thing: 'napkinBox', y: 0.74, color: 0xddd6c4 }, ...drinks],
   });
@@ -230,14 +230,14 @@ export const around = {
   aprons: [
     { outline: [[0, -3], [0, 9], [4.6, 9], [4.6, -3]], y: 0, surface: 'flags', colour: 0x9a9892, wear: 0.5 }, // prettier-ignore
     // the café's terrace
-    { outline: [[0, 16.4], [0, 27.3], [4.4, 27.3], [4.4, 16.4]], y: 0, surface: 'flags', colour: 0xcac0a9, wear: 0.5 }, // prettier-ignore
+    { outline: [[0, 16.4], [0, 27.3], [4.4, 27.3], [4.4, 16.4]], y: 0, surface: 'flags', colour: 0xd1c3af, wear: 0.5 }, // prettier-ignore
   ],
   ways: [
     { line: [[2.5, -16], [2.5, -3]], width: 4.9, surface: 'flags', colour: 0x94928c, wear: 0.55 }, // prettier-ignore
     { line: [[2.5, 9], [2.5, 16.4]], width: 4.9, surface: 'flags', colour: 0x94928c, wear: 0.55 }, // prettier-ignore
   ],
   things: [
-    ...cafeTable([1.64, 18.3], NORTH - 0.06, 2, []),
+    ...cafeTable([2.77, 18.05], NORTH - 0.06, 2, []),
     ...cafeTable([1.72, 24.85], NORTH + 0.04, 3, [{ thing: 'teaGlass', y: 0.74 }]),
     {
       thing: 'wayBoard',
@@ -250,7 +250,7 @@ export const around = {
       rows: ['P'],
       barred: true,
       sleeve: [0x9e4230, 0xeee4d0, 0x9e4230, 0xeee4d0, 0x9e4230],
-      color: 0xd5ba91,
+      color: 0xd3b483,
       metal: 0x433932,
       ink: 0x312f2b,
       places: [[3.88, 23.5, EAST + 0.35]],
@@ -268,13 +268,13 @@ export const around = {
     { thing: 'bench', wide: 1.8, places: [[0.55, 12.2, EAST], [3.4, -1.9, NORTH]] }, // prettier-ignore
     { thing: 'wasteBin', places: [[0.4, 13.6, EAST], [3.7, 8.2, EAST], [0.35, -2.5, EAST]] }, // prettier-ignore
     { thing: 'noticeBoard', wide: 1.4, high: 1, y: 1, places: [[0.02, -13.8, EAST]] },
-    { thing: 'pottedPlant', high: 1.3, places: [[3.7, 17.24, 0], [3.63, 26.55, 0.8], [0.58, 26.67, 1.7]] }, // prettier-ignore
+    { thing: 'pottedPlant', high: 1.3, places: [[0.56, 17.24, 0], [3.63, 26.55, 0.8], [0.58, 26.67, 1.7]] }, // prettier-ignore
     { thing: 'palletPile', places: [[-4.2, -17.6, 0.05], [-3.6, -18.6, -0.1]], y: 0, goods: { goods: { form: 'carton', wide: 0.3, high: 0.22, deep: 0.26, labels: ['su', 'cay'], layers: 3, run: 9 } } }, // prettier-ignore
   ],
   parasols: [
     {
       places: [
-        [2.64, 18.3],
+        [3.78, 17.96],
         [2.76, 24.85],
       ],
       sides: 4,
@@ -284,7 +284,8 @@ export const around = {
       hem: 0.16,
       sag: 0.09,
       translucent: true,
-      colours: [0xfff5e0],
+      wear: 0.1,
+      colours: [0xfff4cf],
       hemColour: 0xd6d6e2,
       pole: 'metal',
       poleColour: 0xffe8c9,
