@@ -563,13 +563,16 @@ const movers = createHousePeople(houses, { hour: 12 }); // among the `movers` of
 
 ```js
 import { createLatePeople } from 'roamwright/motion/towns/late-people.js';
-import { indoorsOf } from 'roamwright/motion/towns/people-indoors.js';
 
 const people = createLatePeople({
-  most: 90,
-  ...{ middle: { x: 40, z: 12 }, reach: 25, seen: 50 },
-  told: pool.run('people indoors', 'refectory').then(storeys => storeys.map(indoorsOf)),
-}); // one of the `movers` of `standWorldPeople`
+  most: 12, middle: { x: 40, z: 12 }, reach: 12, seen: 50,
+  told: async () => [{ // a passage, read on approach
+    ways: [{ line: [[30, 12], [50, 12]] }],
+    doors: [{ x: 30, z: 12, yaw: Math.PI / 2 }, { x: 50, z: 12, yaw: -Math.PI / 2 }],
+    heightAt: () => 0, count: 12,
+  }],
+});
+await people.ready; // ask for the passage now
 ```
 
 **Gives back:** `ready` once they are there; whoever asks for it has them told.
