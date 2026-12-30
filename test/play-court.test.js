@@ -91,3 +91,45 @@ test('panels of mesh are one mesh, seen through, counted in metres along and up'
   createWireMesh(panels, NET_WEAVE);
   assert.throws(() => createWireMesh(panels, { weave: 'round' }), /diamond or square/);
 });
+
+test('separate mesh runs leave a clear path and a braced pair opens both leaves to the same side', () => {
+  const run = (open, braced = true, high = 2) => {
+    const faces = new CityFaces();
+    const result = buildMeshFence(faces, {
+      high,
+      braced,
+      roundPosts: true,
+      post: 3,
+      heightAt: (x, z) => 0.04 * x + 0.08 * z,
+      runs: [
+        {
+          line: [
+            [0, 0],
+            [10, 0],
+          ],
+          gates: [{ at: 3, width: 4, pair: true, open }],
+        },
+        {
+          line: [
+            [12, 0],
+            [15, 0],
+          ],
+        },
+      ],
+    });
+    return { ...result, count: faces.faces };
+  };
+  const opened = run(Math.PI / 2);
+  assert.equal(opened.panels.length, 5);
+  assert.ok(opened.count > run(Math.PI / 2, false).count);
+  const barred = ({ solids }, x, z) => solids.some(({ points }) => insidePolygon(points, x, z));
+  assert.ok(barred(opened, 3.05, 1) && barred(opened, 6.95, 1));
+  assert.ok(!barred(opened, 5, 0) && !barred(opened, 11, 0) && barred(opened, 13, 0));
+  const shut = run(0);
+  assert.ok(barred(shut, 4, 0) && barred(shut, 6, 0));
+  assert.equal(run(0, true, 3.5).panels.length, 6);
+  for (const { foot, top } of opened.panels)
+    foot.forEach(([x, y, z], i) => {
+      assert.ok(y >= 0.04 * x + 0.08 * z && y < top[i][1]);
+    });
+});
