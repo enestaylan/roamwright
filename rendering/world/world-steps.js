@@ -24,7 +24,7 @@ export function worldSteps(world, { page, onFrame = () => {} }) {
       else world.visitor?.update(seconds);
     },
     seconds => world.sky?.update(seconds),
-    () => world.land.update?.(page.elapsed, world.sky?.env),
+    seconds => world.land.update?.(page.elapsed, world.sky?.env, world.camera?.position, seconds),
     () => world.houses?.update?.(page.elapsed, world.sky?.wind),
     function turnMachines() {
       if (!world.machines) return;

@@ -28,6 +28,21 @@ import { GLOSS, SIDE, SURFACE } from '../builder/city-surface.js';
 import { C } from '../builder/primitives.js';
 import { layPrint } from './printed-face.js';
 
+// sRGB, of what the things here are made of beside the colour each is given
+const TINTS = {
+  warning: 0xf2c21c, // the triangle on a plate that warns of electricity
+  cartons: [0xa98558, 0xb59266, 0x8f6e47],
+  sacks: [0x23262a, 0x2c3f5c, 0x1f2224],
+  plinth: 0x3b403b, // of a cabinet
+  label: 0xe9e7df,
+  stickers: [0xd9d3c4, 0x9fb4c4, 0xd8c27a],
+  roofSlab: 0xa7a59d,
+  doorFrame: 0x54585a,
+  board: 0xf0eee6,
+  lids: 0x23272a,
+  sand: 0x8b8171,
+  ends: 0xd9d3c4, // of cigarettes
+};
 const DARK = C(0x2a2d2e),
   SLAB = C(0x8f8d86),
   STEEL = C(0xa4a8a9),
@@ -59,7 +74,7 @@ export function layDanger(faces, { u = 0, v, out, size = 0.22, words = 'DANGER',
       ground: board,
       shapes: [
         { points: [[0.07, y(0)], [0.93, y(0)], [0.5, y(0.98)]], colour: BLACK }, // prettier-ignore
-        { points: [[0.17, y(0.06)], [0.83, y(0.06)], [0.5, y(0.84)]], colour: 0xf2c21c, over: 1 }, // prettier-ignore
+        { points: [[0.17, y(0.06)], [0.83, y(0.06)], [0.5, y(0.84)]], colour: TINTS.warning, over: 1 }, // prettier-ignore
         ...flash.map(points => ({ points: points.map(([x, share]) => [x, y(share)]), colour: BLACK, over: 2 })),
       ],
       words: words ? [{ text: words, at: 0.07, high: size * 0.14, colour: BLACK }] : [],
@@ -151,10 +166,10 @@ function layWaste(faces, { count, long, deep, from, to, random }) {
     const [u, out] = [(random() - 0.5) * long, (random() - 0.5) * deep],
       up = from + (to - from) * random();
     if (random() < 0.4) {
-      faces.use(SURFACE.paint, C([0xa98558, 0xb59266, 0x8f6e47][i % 3]), 0.6);
+      faces.use(SURFACE.paint, C(TINTS.cartons[i % 3]), 0.6);
       standTurned(faces, { u, v: up - 0.2, out, turn: random() * 3 }, () => faces.slab([-0.22, 0.22], [0, 0.32], [-0.15, 0.15], SIDE.all));
     } else {
-      faces.use(SURFACE.paint, C([0x23262a, 0x2c3f5c, 0x1f2224][i % 3]), 0.25);
+      faces.use(SURFACE.paint, C(TINTS.sacks[i % 3]), 0.25);
       const r = 0.2 + 0.07 * random();
       faces.turned(
         [u, up - 0.22, out],
@@ -190,7 +205,7 @@ export const SERVICE_THINGS = Object.freeze({
       random = mulberry32(Math.floor(pick * 9973) + 3);
     faces.use(SURFACE.concrete, SLAB, 0.7);
     softBox(faces, { wide: wide + 0.1, deep: deep + 0.1, to: 0.09, round: 0.03, steps });
-    faces.use(SURFACE.metal, C(0x3b403b), 0.6);
+    faces.use(SURFACE.metal, C(TINTS.plinth), 0.6);
     softBox(faces, { wide: wide - 0.03, deep: deep - 0.03, from: 0.08, to: 0.17, round: 0.01, steps: 1 });
     faces.use(SURFACE.metal, paint, 0.6);
     softBox(faces, { wide, deep, from: 0.16, to: 0.1 + high, round: 0.022, under: !plain, steps });
@@ -201,12 +216,12 @@ export const SERVICE_THINGS = Object.freeze({
       front = deep / 2 + 0.0145;
     if (danger) layDanger(faces, { u: (-(doors - 1) / 2) * each, v: 0.1 + high * 0.66, out: front, size: Math.min(0.2, each * 0.5) });
     if (label)
-      layPrint(faces, { ground: 0xe9e7df, words: [{ text: label, at: 0.28, high: 0.045 }] }, { wide: 0.2, high: 0.09, at: (x, y) => [((doors - 1) / 2) * each + x, 0.1 + high * 0.62 + y, front], wear: 0.3 });
+      layPrint(faces, { ground: TINTS.label, words: [{ text: label, at: 0.28, high: 0.045 }] }, { wide: 0.2, high: 0.09, at: (x, y) => [((doors - 1) / 2) * each + x, 0.1 + high * 0.62 + y, front], wear: 0.3 });
     // what people stick on it, torn off again by half
     for (let i = 0; i < stickers * !plain; i++) {
       const [u, v] = [(random() - 0.5) * wide * 0.7, 0.4 + random() * high * 0.35],
         [w, h] = [0.07 + 0.07 * random(), 0.08 + 0.06 * random()];
-      faces.use(SURFACE.paint, C([0xd9d3c4, 0x9fb4c4, 0xd8c27a][Math.floor(random() * 3)]), 0.7);
+      faces.use(SURFACE.paint, C(TINTS.stickers[Math.floor(random() * 3)]), 0.7);
       standTurned(faces, { u, v, out: front + 0.001 }, () => layPlate(faces, [[-w / 2, 0, 0], [w / 2, 0.01, 0], [w / 2 - 0.02, h, 0], [0, h * 0.86, 0], [-w / 2, h * 0.95, 0]])); // prettier-ignore
     }
   },
@@ -219,16 +234,16 @@ export const SERVICE_THINGS = Object.freeze({
     softBox(faces, { wide: wide + 0.5, deep: deep + 0.5, to: 0.1, round: 0.05 });
     faces.use(SURFACE.render, C(colour), 0.55, 40);
     softBox(faces, { wide, deep, from: 0.09, to: high, round: 0.03 });
-    faces.use(SURFACE.concrete, C(0xa7a59d), 0.6);
+    faces.use(SURFACE.concrete, C(TINTS.roofSlab), 0.6);
     softBox(faces, { wide: wide + 0.3, deep: deep + 0.3, from: high - 0.01, to: high + 0.15, round: 0.03, under: true });
-    faces.use(SURFACE.metal, C(0x54585a), 0.5);
+    faces.use(SURFACE.metal, C(TINTS.doorFrame), 0.5);
     const [span, head] = [Math.min(wide - 0.5, doors * 0.85), Math.min(2.2, high - 0.22)];
     softBox(faces, { wide: span + 0.09, deep: 0.05, from: 0.1, to: head + 0.045, out: deep / 2, round: 0.01 });
     layDoors(faces, { wide: span + 0.05, foot: 0.14, head, out: deep / 2 + 0.026, doors, colour: C(leaf), louvres: 'low' });
     layDanger(faces, { u: (-(doors - 1) / 2) * (span / doors), v: 1.55, out: deep / 2 + 0.041, size: 0.3 });
     if (label) {
       const long = Math.min(wide - 0.4, 0.1 * label.length + 0.1);
-      layPrint(faces, { ground: 0xf0eee6, words: [{ text: label, at: 0.28, high: 0.075 }] }, { wide: long, high: 0.16, at: (x, y) => [x, high - 0.2 + y, deep / 2 + 0.008], wear: 0.3 });
+      layPrint(faces, { ground: TINTS.board, words: [{ text: label, at: 0.28, high: 0.075 }] }, { wide: long, high: 0.16, at: (x, y) => [x, high - 0.2 + y, deep / 2 + 0.008], wear: 0.3 });
     }
     for (const turn of [Math.PI / 2, -Math.PI / 2, Math.PI])
       standTurned(faces, { turn }, () => layLouvres(faces, [-0.42, 0.42], [high - 0.95, high - 0.4], (turn === Math.PI ? deep : wide) / 2 + 0.004, C(leaf)));
@@ -300,7 +315,7 @@ export const SERVICE_THINGS = Object.freeze({
     for (const u of [-half * 0.5, half * 0.5]) pipe(faces, [u, 0.06, -back * 0.9], [u, 0.06, back * 0.9], 0.06, 10);
     for (const su of [-1, 1]) for (const so of [-1, 1]) pipe(faces, [su * half * 0.9, high * 0.72, so * back], [su * half * 0.9, high * 0.72, so * (back + 0.12)], 0.04, 10);
     if (lids) {
-      faces.use(SURFACE.paint, C(0x23272a), 0.5);
+      faces.use(SURFACE.paint, C(TINTS.lids), 0.5);
       for (const u of [-half / 2, half / 2]) standTurned(faces, { u }, () => softBox(faces, { wide: half - 0.03, deep: deep + 0.06, from: high + 0.02, to: high + 0.075, round: 0.05, under: true }));
       return;
     }
@@ -310,9 +325,9 @@ export const SERVICE_THINGS = Object.freeze({
   ashPost(faces, { high = 0.98, colour = 0x8d9092 }) {
     faces.use(SURFACE.steel, C(colour), 0.45);
     faces.turned([0, 0, 0], [[0.15, 0], [0.15, 0.012], [0.05, 0.022], [0.042, 0.05], [0.042, high - 0.3], [0.075, high - 0.28], [0.078, high - 0.02], [0.07, high], [0.062, high], [0.058, high - 0.02]], { sides: 18 });
-    faces.use(SURFACE.soil, C(0x8b8171), 0.5);
+    faces.use(SURFACE.soil, C(TINTS.sand), 0.5);
     faces.turned([0, high - 0.022, 0], [[0.059, 0], [0.001, 0.006]], { sides: 12 });
-    faces.use(SURFACE.paint, C(0xd9d3c4), 0.3);
+    faces.use(SURFACE.paint, C(TINTS.ends), 0.3);
     for (const [u, out, turn] of [[0.02, 0.01, 0.4], [-0.02, 0.02, 2.1], [0, -0.025, 1.2]]) pipe(faces, [u, high - 0.02, out], [u + Math.cos(turn) * 0.012, high + 0.012, out + Math.sin(turn) * 0.012], 0.0038, 5);
   },
 }); // prettier-ignore
