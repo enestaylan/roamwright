@@ -15,6 +15,7 @@ import { placesAlong } from 'roamwright/math/plane/along-line.js';
 import { createOutlineField } from 'roamwright/math/plane/outline-field.js';
 import { insidePolygon, polygonArea, polygonCentre } from 'roamwright/math/plane/polygon.js';
 import { rectangleCorners } from 'roamwright/math/plane/rectangles.js';
+import { centerGrounds } from './center/grounds.js';
 import { hillTrees } from './center/hill-trees.js';
 import { SAPLINGS } from './center/library-bed.js';
 import { medianWay } from './center/median.js';
@@ -330,7 +331,7 @@ function treePlaces(isOpen, seed, clear = [], first = [], more = []) {
   }
   for (const { x, z, isPlanted, size } of treesAround()) set(isPlanted ? 'blackPine' : random() < 0.7 ? 'ash' : 'maple', x, z, size);
   for (const { kind, x, z, size } of hillTrees(numbers, isOpen)) if (isPastEyes({ x, z })) set(kind, x, z, size);
-  for (const { kind, x, z, size } of coffeeGrounds.trees) set(kind, x, z, size);
+  for (const { kind, x, z, size } of [...coffeeGrounds.trees, ...centerGrounds.trees]) set(kind, x, z, size);
   for (const { name, x, z, size } of DRUM.stems) set(name, x, z, size);
   return Float32Array.from(numbers);
 }

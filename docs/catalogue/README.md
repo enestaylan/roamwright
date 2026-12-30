@@ -777,6 +777,7 @@ What a whole is put together from: a hand, a garment, a wall, a floor, a wheel. 
 - [a giant's or a buried statue's finger rising out of sand, snow or water](geometry-towns-a-f.md#a-giants-or-a-buried-statues-finger-rising-out-of-sand-snow-or-water): `colossusFinger`
 - [a glass front with doors in it, straight or curved, for a hall, a shop or a station](geometry-props-g-l.md#a-glass-front-with-doors-in-it-straight-or-curved-for-a-hall-a-shop-or-a-station): `glazedFront`
 - [a glasshouse, a greenhouse, a hothouse or a nursery one sees into](geometry-towns-g-l.md#a-glasshouse-a-greenhouse-a-hothouse-or-a-nursery-one-sees-into): `buildGlasshouse`
+- [a glazed gable over an entrance, a mesh or truss facade, a sign on a roof, a flower badge](geometry-props-s-z.md#a-glazed-gable-over-an-entrance-a-mesh-or-truss-facade-a-sign-on-a-roof-a-flower-badge): `gableCanopy`
 - [a glow in the air, holy or uncanny, that gathers and lights what is round it](rendering-light.md#a-glow-in-the-air-holy-or-uncanny-that-gathers-and-lights-what-is-round-it): `createGlowCloud`
 - [a grave or a barrow of my own shape](geometry-props-g-l.md#a-grave-or-a-barrow-of-my-own-shape): `graveMound`
 - [a great cliff in beds of stone, with ledges to stand on and a stair up it](geometry-land-a-f.md#a-great-cliff-in-beds-of-stone-with-ledges-to-stand-on-and-a-stair-up-it): `createBeddedButte`
@@ -964,6 +965,7 @@ What a whole is put together from: a hand, a garment, a wall, a floor, a wheel. 
 - [a picture that keeps its frame rate on every device](runtime-device.md#a-picture-that-keeps-its-frame-rate-on-every-device): `createQualityFit`
 - [a pilaster, a cornice or a beam seated in a cliff's face](geometry-land-s-z.md#a-pilaster-a-cornice-or-a-beam-seated-in-a-cliffs-face): `wallSeat`
 - [a pillar of light over a place the visitor may go to](rendering-marks.md#a-pillar-of-light-over-a-place-the-visitor-may-go-to): `createWaypointBeacons`
+- [a pitched glass roof over a mall's street, an arcade or a market hall](geometry-premises.md#a-pitched-glass-roof-over-a-malls-street-an-arcade-or-a-market-hall): `readRidge`
 - [a place along a canal, and which way it runs there](geometry-towns-a-f.md#a-place-along-a-canal-and-which-way-it-runs-there): `canalSampleAt`
 - [a place on a beast's body where it holds a thing or carries a rider](rendering-bodies.md#a-place-on-a-beasts-body-where-it-holds-a-thing-or-carries-a-rider): `addSocket`
 - [a place that is busy at the change of a lesson, at noon and when offices close](motion-towns.md#a-place-that-is-busy-at-the-change-of-a-lesson-at-noon-and-when-offices-close): `shareAt`
@@ -1202,6 +1204,7 @@ What a whole is put together from: a hand, a garment, a wall, a floor, a wheel. 
 - [a wall, a gate or a court sheathed in the light of a power](rendering-effects.md#a-wall-a-gate-or-a-court-sheathed-in-the-light-of-a-power): `createWallSheen`
 - [a wall, a roof, a door or a chimney for a house of my own kind](geometry-towns-g-l.md#a-wall-a-roof-a-door-or-a-chimney-for-a-house-of-my-own-kind): `drumWall`
 - [a waste bin with a lid or a bag, a wet floor sign, a mop and bucket](geometry-props-a-f.md#a-waste-bin-with-a-lid-or-a-bag-a-wet-floor-sign-a-mop-and-bucket): `lidBin`
+- [a water channel in a mall or a garden, modern leaning lamps, a cast-iron lamp post, a lit sign with a brand](geometry-props-m-r.md#a-water-channel-in-a-mall-or-a-garden-modern-leaning-lamps-a-cast-iron-lamp-post-a-lit-sign-with-a-brand): `waterRun`
 - [a waterfall in a river, with its white water, wet rock and mist](rendering-water.md#a-waterfall-in-a-river-with-its-white-water-wet-rock-and-mist): `createWaterfalls`
 - [a waterfall where my river goes over a cliff](geometry-land-s-z.md#a-waterfall-where-my-river-goes-over-a-cliff): `fallReaches`
 - [a waterskin or a wineskin lying in a camp, in a boat or on a saddle, full or empty](geometry-props-s-z.md#a-waterskin-or-a-wineskin-lying-in-a-camp-in-a-boat-or-on-a-saddle-full-or-empty): `waterskin`
@@ -1237,7 +1240,7 @@ What a whole is put together from: a hand, a garment, a wall, a floor, a wheel. 
 - [an awning over a shop or a window](geometry-towns-a-f.md#an-awning-over-a-shop-or-a-window): `buildAwning`
 - [an engine of war of my own](geometry-machines.md#an-engine-of-war-of-my-own): `mangonelFrame`
 - [an entrance hall, a foyer or a coffee house furnished with groups of things and not with single ones](geometry-rooms.md#an-entrance-hall-a-foyer-or-a-coffee-house-furnished-with-groups-of-things-and-not-with-single-ones): `studyTables`
-- [an escalator from one floor to the next in a shopping centre, a station or an airport](geometry-props-m-r.md#an-escalator-from-one-floor-to-the-next-in-a-shopping-centre-a-station-or-an-airport): `stepsOfMovingStair`
+- [an escalator or a sloped moving walk from one floor to the next in a shopping centre, a station or an airport](geometry-props-m-r.md#an-escalator-or-a-sloped-moving-walk-from-one-floor-to-the-next-in-a-shopping-centre-a-station-or-an-airport): `stepsOfMovingStair`
 - [an exercise bicycle, a cable machine, a pile of mats, a mirror along a wall, a trophy](geometry-props-g-l.md#an-exercise-bicycle-a-cable-machine-a-pile-of-mats-a-mirror-along-a-wall-a-trophy): `pedalBike`
 - [an exhibition, a museum or a showroom: plinths, glass cases, screens, framed pictures and the lamps on them](geometry-props-a-f.md#an-exhibition-a-museum-or-a-showroom-plinths-glass-cases-screens-framed-pictures-and-the-lamps-on-them): `plinth`
 - [an eye that opens in a dark room and closes in the sun](rendering-picture.md#an-eye-that-opens-in-a-dark-room-and-closes-in-the-sun): `createEyeAdaptation`
@@ -1965,6 +1968,7 @@ One thing by itself: a person, a horse, a house, a ship, a tree. Take it as it i
 - [one person, of any build, face and dress, as a body on bones](geometry-people-a-f.md#one-person-of-any-build-face-and-dress-as-a-body-on-bones): `createFigureBuilder`
 - [one scorpion close up, or two locked together](rendering-animals.md#one-scorpion-close-up-or-two-locked-together): `createScorpionFigure`
 - [people of very few triangles for a crowd far away](geometry-people-a-f.md#people-of-very-few-triangles-for-a-crowd-far-away): `farCrowdFigure`
+- [people who sit at a terrace's tables and on its benches, and walk round them](motion-towns.md#people-who-sit-at-a-terraces-tables-and-on-its-benches-and-walk-round-them): `terraceGuests`
 - [people who walk round the carts, stands, bicycles and cabinets of a street](geometry-towns-a-f.md#people-who-walk-round-the-carts-stands-bicycles-and-cabinets-of-a-street): `boxesOf`
 - [people whose bodies are built off the page before anybody sees them](runtime-workers.md#people-whose-bodies-are-built-off-the-page-before-anybody-sees-them): `createBodyOrders`
 - [poppies, daisies, thistles and other wild flowers, or one of my own](geometry-plants.md#poppies-daisies-thistles-and-other-wild-flowers-or-one-of-my-own): `HERBS`
@@ -2823,11 +2827,11 @@ What stands round the world on the screen: its keys, its search, its panels.
 - [geometry/people, g-l](geometry-people-g-l.md): 33 components, 38 other modules
 - [geometry/people, m-r](geometry-people-m-r.md): 13 components, 10 other modules
 - [geometry/plants](geometry-plants.md): 57 components, 11 other modules
-- [geometry/premises](geometry-premises.md): 63 components, 10 other modules
+- [geometry/premises](geometry-premises.md): 64 components, 10 other modules
 - [geometry/props, a-f](geometry-props-a-f.md): 84 components, 4 other modules
-- [geometry/props, s-z](geometry-props-s-z.md): 86 components, 49 other modules
+- [geometry/props, s-z](geometry-props-s-z.md): 87 components, 50 other modules
 - [geometry/props, g-l](geometry-props-g-l.md): 46 components, 0 other modules
-- [geometry/props, m-r](geometry-props-m-r.md): 66 components, 9 other modules
+- [geometry/props, m-r](geometry-props-m-r.md): 67 components, 9 other modules
 - [geometry/rooms](geometry-rooms.md): 37 components, 11 other modules
 - [geometry/shapes](geometry-shapes.md): 15 components, 0 other modules
 - [geometry/ships](geometry-ships.md): 21 components, 8 other modules
@@ -2856,7 +2860,7 @@ What stands round the world on the screen: its keys, its search, its panels.
 - [motion/rooms](motion-rooms.md): 12 components, 2 other modules
 - [motion/ships](motion-ships.md): 11 components, 0 other modules
 - [motion/solids](motion-solids.md): 22 components, 0 other modules
-- [motion/towns](motion-towns.md): 41 components, 6 other modules
+- [motion/towns](motion-towns.md): 42 components, 6 other modules
 - [motion/troops](motion-troops.md): 10 components, 0 other modules
 - [motion/vehicles](motion-vehicles.md): 3 components, 0 other modules
 - [motion/visitor](motion-visitor.md): 11 components, 1 other module

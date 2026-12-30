@@ -20,6 +20,7 @@ import { readMapLine } from 'roamwright/geometry/maps/map-features.js';
 import { COUNTRY } from './around/hold.js';
 import { avenueAreas } from './center/avenue.js';
 import { junctionAreas } from './center/junctions.js';
+import { centerGrounds } from './center/grounds.js';
 import { DRY, LAND, countryAreas, isBeyond } from './country.js';
 import { DRY_GROUND, PALE_ASPHALT } from './data/dry-ground.js';
 import { BEDS, COMMITTEE_PARK, LAWNS, MARKET_PARK, PARKING, POINTS, SPORTS_HALL_PARK, WALLS, WOODS } from './data/map.js';
@@ -235,6 +236,7 @@ export function campusGround(plans) {
       ...slope.grades,
       ...play.grades,
       ...coffeeGrounds.grades,
+      ...centerGrounds.grades,
     ],
     laid = heldHeights(workedHeights({ heightAt: bareLand, grades, cell: CELL }), CELL),
     slabs = landingSlabs(flights, { heightAt: laid }).map(slab => ({
@@ -336,6 +338,8 @@ export function campusGround(plans) {
         ...[...courts(), ...beside.walks, ...ways, ...beside.islands].filter(isOver),
         ...walks.filter(pastCampus),
         ...junctions.islands,
+        ...centerGrounds.areas,
+        ...ofHouses.filter(isOver),
         ...coffeeGrounds.areas, // its drive ends under the avenue
         ...asphalt.filter(isOver),
         ...junctions.corners,
