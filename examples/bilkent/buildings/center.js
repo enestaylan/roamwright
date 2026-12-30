@@ -225,7 +225,7 @@ const SLIDING = { wide: 2.8, kind: 'sliding', leaves: 2 },
       { thing: 'doormat', wide: 9, deep: 1.7, places: [[NAVE - 1, 114.2, 0]] },
       { thing: 'pottedPlant', places: [[GABLE.from + 1, 114.6], [GABLE.to - 1, 114.6]] }, // prettier-ignore
       // posters where no shop is
-      { thing: 'framedPicture', y: 0.7, wide: 1.5, high: 2.2, places: [[GABLE.from + 0.09, 95.6, SIDEWAYS], [GABLE.from + 0.09, 99.4, SIDEWAYS], [GABLE.to - 0.09, 83.4, -SIDEWAYS], [GABLE.to - 0.09, 86.6, -SIDEWAYS], [GABLE.to - 0.09, 89, -SIDEWAYS]] }, // prettier-ignore
+      { thing: 'framedPicture', y: 1.55, wide: 1.5, high: 2.2, places: [[GABLE.from + 0.09, 95.6, SIDEWAYS], [GABLE.from + 0.09, 99.4, SIDEWAYS], [GABLE.to - 0.09, 83.4, -SIDEWAYS], [GABLE.to - 0.09, 86.6, -SIDEWAYS], [GABLE.to - 0.09, 89, -SIDEWAYS]] }, // prettier-ignore
       ...[86, 98, 108].flatMap(z => [
         { thing: 'paddedBench', wide: 1.8, places: [[NAVE, z, SIDEWAYS]] },
         { thing: 'plantTub', places: [-1.5, 1.5].map(off => [NAVE, z + off]) },
@@ -272,7 +272,7 @@ const FRONT = 116.4, // its wall to the court
     wall: paint(0xb5ac9d, { wear: 0.28, dado: { surface: 'paint', colour: 0x709bb2, high: 2.6 } }),
     doors: [{ at: [54.5, FRONT], ...SLIDING, glazed: { wide: 14, high: 3.1, across: 8, up: [2.5, 0.6], frame: STEEL } }],
     things: [
-      { thing: 'framedPicture', y: 0.7, wide: 1.3, high: 1.9, places: [101.5, 105, 108.5, 112].map(z => [HALL[0] + 0.09, z, SIDEWAYS]) },
+      { thing: 'framedPicture', y: 1.55, wide: 1.3, high: 1.9, places: [101.5, 105, 108.5, 112].map(z => [HALL[0] + 0.09, z, SIDEWAYS]) },
       { thing: 'wetFloorSign', places: [[59.55, 113.8, 0.5]] },
       { thing: 'noticeStand', wide: 1.3, places: [[50.8, 111.4, 0.28]] },
       {
@@ -286,7 +286,7 @@ const FRONT = 116.4, // its wall to the court
       { thing: 'roundBin', color: 0x969395, places: [[60.8, 112.8]] },
       {
         thing: 'framedPicture',
-        y: 0.45,
+        y: 1.55,
         high: 2.3,
         wide: 1.6,
         places: [
@@ -363,16 +363,16 @@ const FRONT = 116.4, // its wall to the court
       })),
       {
         thing: 'framedPicture',
-        y: 0.82,
+        y: 3,
         high: 3.4,
         wide: 2.4,
         places: [
-          [47.2, 101, SIDEWAYS],
-          [47.2, 107.8, SIDEWAYS],
-          [47.2, 114.4, SIDEWAYS],
+          [47.12, 101, SIDEWAYS],
+          [47.12, 107.8, SIDEWAYS],
+          [47.12, 114.4, SIDEWAYS],
         ],
       },
-      { thing: 'framedPicture', y: 0.48, high: 3.5, wide: 2.3, places: [[61.9, 112, -SIDEWAYS]] },
+      { thing: 'framedPicture', y: 3, high: 3.5, wide: 2.3, places: [[61.9, 112, -SIDEWAYS]] },
     ],
   };
 

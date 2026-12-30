@@ -31,7 +31,7 @@ const QUARTER = Math.PI / 2,
  * @param {'x' | 'z'} [o.along='z'] @param {string} [o.thing='longShelves'] The kind of shelves. @param {object} [o.shelves] Its other words.
  * @param {number} [o.reach=1.2] How far the ways go on past the shelves, metres.
  * @param {?object} [o.boards] Words of the thing `aisleBoard`: `y` (the ceiling it hangs from), `drop`, `board: { color }`; null for none.
- * @param {number} [o.firstNumber] Number of the first aisle. Both ends keep its number. Set `boards.board.band` for the number panel's colour.
+ * @param {number} [o.firstNumber] Number of the first aisle. Two blocks with the same words share a sign at the crossing. Set `boards.board.band` for the number panel's colour.
  * @param {number} [o.numberStep=1] How the numbers advance across the rows. Use -1 for descending order.
  * @returns {{ things: object[], ways: number[][][], aisles: number[] }} The `things` of a room; the way down each aisle and across at the ends of the pieces; the middle of each aisle.
  */
@@ -62,18 +62,20 @@ export function marketAisles({
       })),
     ),
     ends = [Math.min(...blocks) - long / 2 - reach, Math.max(...blocks) + long / 2 + reach],
-    across = blocks.toSorted((a, b) => a - b).map((middle, i, all) => (i ? (middle + all[i - 1]) / 2 : null)).filter(Boolean); // prettier-ignore
+    across = blocks.toSorted((a, b) => a - b).map((middle, i, all) => (i ? (middle + all[i - 1]) / 2 : null)).slice(1); // prettier-ignore
   if (boards)
     aisles.forEach((middle, i) => {
-      const sign = firstNumber === undefined ? boards : numberedBoard(boards, firstNumber + i * numberStep);
+      const sign = firstNumber === undefined ? boards : numberedBoard(boards, firstNumber + i * numberStep),
+        shared = blocks.length === 2 && dealt(i, 0).board === dealt(i, 1).board;
       blocks.forEach((down, block) => {
+        if (shared && block) return;
         const words = dealt(i, block).board,
           // each looks out over the end of its piece, towards whoever comes
           end = down < (ends[0] + ends[1]) / 2 || blocks.length === 1 ? long / 2 + 0.4 : -long / 2 - 0.4;
         if (words)
           things.push({
             ...{ thing: 'aisleBoard', y: 5, drop: 2, ...sign, words: { ...sign.words, text: words } },
-            places: [[...put(middle, down + end), along === 'z' ? 0 : QUARTER]],
+            places: [[...put(middle, shared ? across[0] : down + end), along === 'z' ? 0 : QUARTER]],
           });
       });
     });

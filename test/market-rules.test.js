@@ -64,13 +64,21 @@ test('a numbered aisle keeps its number across a crossing and leaves room for wo
         along,
         firstNumber: 11,
         numberStep: -1,
-        stock: STOCK.slice(0, 2),
+        stock: [STOCK[0], STOCK[1], STOCK[0], STOCK[0]],
         boards: { wide: 2 },
       }),
       signs = rows.things.filter(row => row.thing === 'aisleBoard');
     assert.deepEqual(
       signs.map(row => row.number.text),
-      ['11', '11', '10', '10'],
+      ['11', '10', '10'],
+    );
+    assert.deepEqual(
+      signs.map(row => row.places[0][along === 'x' ? 0 : 1]),
+      [14.5, 13.4, 15.6],
+    );
+    assert.deepEqual(
+      signs.map(row => row.words.text),
+      ['ÇAY', 'UN', 'ÇAY'],
     );
     const { wide, board, number, words } = signs[0],
       { ends, lines } = hungBoard(new GeometryBuilder(), { wide, ...board });
