@@ -4,6 +4,8 @@
  *
  * ```js
  * const things = [...porterDesk([2, 1.4, 0], { color: 0x8a5c38 }), ...lounge(0xd8702a, [6, 3]), ...studyTables(0x3b5a78, [6, 8], [9, 8])];
+ * const desks = [[4, 12], [7, 12]];
+ * things.push({ thing: 'tubeTable', wide: 1.6, deep: 1, places: desks }, { thing: 'chair', places: facingSeats(desks, [-0.4, 0.4], 0.75) });
  * const plan = { name: 'house', storeys: [{ height: 3.4, rooms: { name: 'hall', things, doors: [{ at: [4, 0], wide: 1.8 }] } }] };
  * ```
  *
@@ -33,6 +35,22 @@ export const seatedRound = (thing, [x, z], many, far, more = {}) => ({
     return [x + Math.sin(turn) * far, z + Math.cos(turn) * far, turn + Math.PI];
   }),
 });
+
+/**
+ * Pairs of chairs facing each other across straight tables. The two chairs at each station come together in the list.
+ *
+ * @param {number[][]} middles Table centres `[x, z]` in metres, with the long edge along x.
+ * @param {number[]} offsets Positions along that edge measured from the centre, in metres.
+ * @param {number} reach From the centre line to each chair in metres, including the space beyond the edge.
+ * @returns {number[][]} Places for a chair row, facing inwards.
+ */
+export const facingSeats = (middles, offsets, reach) =>
+  middles.flatMap(([x, z]) =>
+    offsets.flatMap(dx => [
+      [x + dx, z - reach],
+      [x + dx, z + reach, Math.PI],
+    ]),
+  );
 
 /**
  * Furnishes a place to work between two lectures: round tables, each with four chairs.

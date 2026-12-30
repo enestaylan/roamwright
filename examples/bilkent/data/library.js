@@ -24,6 +24,9 @@ export const crossing = {
   vault: { rise: 1.45, every: 1.45, rib: 0.075, bars: 4 },
 };
 
+/** The drum wall and the reference aisle share this centre in Block A. */
+export const DRUM_CENTRE = [-7, 1.9];
+
 /** Block A. Each side lists the room by the stacks, its use and the use of its neighbour towards the stair. */
 export const DRUM_FLOORS = [
   { hall: 'repositories', north: ['bindery', 'store', 'plant'], south: ['stores', 'store', 'store'] },

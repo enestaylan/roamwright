@@ -747,7 +747,7 @@ furnishRoom(library, 'readingRoom', { wide: 9, deep: 8, style: { bookStack: { te
 - `bookStack` uses `displayShelves` with `capped` for equal-depth boards under a lid. Each bay has a joint per shelf per side in `boards`. Each of its two `ends` takes a `shelfEnd` in `wood` with a card for `text`. Give the frame's `wide`, `high` up to the underside of the lid, `deep` per side, `sides` (one or two), `shelves` per side and approximate bay width `bays`.
 - `bookCart` puts `cartShelves` on a `tubeFrame` with castors. It has two `grips` and boards on both sides on each of its `tiers`. On cart or stack, `bookRun` fills a share (`full`, varying between bays) of its board from the left. Give it `goods`, `colors` and `run` as on `shelfGoods`, or leave out the books with `volumes: null`.
 - `journalRack` sets a `journalCover` on each of a `slopingRack`'s occupied `places`. Give it the number of `rows`, width of `each` place, share `full`, paper colours as `papers` and what the cover `shows` as on a `drawnSheet`.
-- `readingTable` puts a `lowWall` on a `tubeTable` as its `divider`. Set `divider: { high: 0.4 }` for more privacy or `divider: null` for a shared table.
+- `readingTable` puts a `lowWall` on a `tubeTable` as its `divider`. Set `divider: { high: 0.4 }` for more privacy or `divider: null` for a shared table. For three carrels per side use `divider: { high: 0.45, stations: 3, wing: 0.48, power: true }`. On any `lowWall`, `stations` gives that many `places` joints on each face, at least 30 cm apart. Each faces out at the top of the kick. Optional fins in the `glass` colour project `wing` metres, limited by the supporting top. Set `power` to add a socket strip at each place.
 
 ## Rooms for sport, craft, trade and prayer
 
