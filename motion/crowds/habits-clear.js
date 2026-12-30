@@ -359,7 +359,7 @@ function laidTogether(rows, body, breadth) {
 }
 
 /**
- * All habits moved clear of a body.
+ * All habits moved clear of a body, each worked out when it is first asked for: a list that is copied is worked out whole.
  *
  * @param {(number[] | null)[][]} habits For each, the row of either arm, or null for one that hangs.
  * @param {object} figure The body's points and bones, as `standsOut` takes them.
@@ -368,12 +368,20 @@ function laidTogether(rows, body, breadth) {
  * @returns {(number[] | null)[][]}
  */
 export function habitsClear(habits, figure, breadth, large = 1) {
-  const body = { ...standsOut(figure), large };
-  return habits.map(arms =>
-    laidTogether(
+  let body = null;
+  function clear(arms) {
+    body ??= { ...standsOut(figure), large };
+    return laidTogether(
       arms.map((habit, i) => habit && habitClear(habit, i ? 1 : -1, body, breadth)),
       body,
       breadth,
-    ),
-  );
+    );
+  }
+  // each when it is first asked for: all of them together hold a frame for some sixty milliseconds, and nobody who stands and talks has more than two or three
+  const rows = new Array(habits.length);
+  habits.forEach((arms, n) => {
+    const put = value => Object.defineProperty(rows, n, { value, enumerable: true, writable: true, configurable: true });
+    Object.defineProperty(rows, n, { get: () => (put(clear(arms)), rows[n]), set: put, enumerable: true, configurable: true });
+  });
+  return rows;
 }

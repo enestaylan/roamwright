@@ -187,7 +187,7 @@ const ahead = createSentAhead({ renderer, scene, camera, root: scene });
 ahead.start(); // once the first picture stands; what joins the scene later is found by itself
 ```
 
-**Gives back:** `left`: how many meshes it still found to send when it last looked. **Ends:** `dispose()`.
+**Gives back:** `left`: how many meshes it still found to send when it last looked; `send` sends these before all others, one call after another: whoever has just made them shows them once it is kept, so that no frame has them to send whole. **Ends:** `dispose()`.
 
 ## Shader programs for a new quality level
 
