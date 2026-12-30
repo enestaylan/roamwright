@@ -239,6 +239,18 @@ const returnBay = [
   })),
 ];
 
+/** The boxes of green one walks round, `[x, z]` by the metre along each. */
+export const PLANTERS = court
+  .filter(({ thing }) => thing === 'windowBox')
+  .flatMap(({ box: { wide }, places }) =>
+    places.flatMap(([x, z, yaw]) =>
+      Array.from({ length: Math.ceil(wide) }, (_, i) => (wide * (i + 0.5)) / Math.ceil(wide) - wide / 2).map(along => [
+        x + along * Math.cos(yaw),
+        z - along * Math.sin(yaw),
+      ]),
+    ),
+  );
+
 /** All of it, for the plan's `around`. */
 export const around = {
   things: [...court, ...gable, ...cafes, ...restaurants, ...roof, ...lower, ...returnBay],
