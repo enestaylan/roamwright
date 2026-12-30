@@ -43,6 +43,12 @@ test('a plan with lifts has a shaft through its storeys and a door to each', () 
   assert.throws(() => readBuilding(withLift({ area: [2, 0, 3, 2.2] })), /1.2 m each way/);
   assert.throws(() => readBuilding(withLift({ area: [2, 0, 4, 2.2], wide: 1.2 })), /needs a shaft/);
   assert.throws(() => readBuilding(withLift({ area: [12.8, 0, 15, 2.2] })), /stands out of the rooms/);
+  // told on a storey it would go through none, and nobody would see that it is missing
+  const [ground, ...upper] = LIFT_HOUSE.storeys;
+  assert.throws(
+    () => readBuilding({ ...LIFT_HOUSE, storeys: [{ ...ground, lifts: LIFT_HOUSE.lifts }, ...upper] }),
+    /tell `lifts` on the plan/,
+  );
 });
 
 test('a shaft beside an outer wall keeps clear of it, and no window opens into it', () => {

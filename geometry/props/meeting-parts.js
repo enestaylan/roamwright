@@ -20,6 +20,7 @@ import { definePart } from '../builder/assemble.js';
 import { C } from '../builder/primitives.js';
 import { FIRM_PAD, linenCase } from './bedding.js';
 import { FACES, OVER, standAt, UNDER, within } from './craft.js';
+import { screenFace } from './screen-parts.js';
 import { metalBench, RUBBER, STEEL } from './sheet-metal.js';
 import { flatPiece } from './timber.js';
 
@@ -259,13 +260,21 @@ export const till = definePart(
         plate([-x - 0.09, 0.012, z * 0.1 + 0.02], [-x - 0.09, 0.03, z * 0.1 + 0.05], 0.05, 0.03, { tone: 0.6 });
       }
     });
-    const shown = (stuff, tone) =>
-      within(into, stuff, own, builder => {
-        const { casing, plate } = metalBench(builder, own, tone);
-        if (!keys) plate(...face(0.02, tall - 0.02, 0.0165), wide * 0.86, 0.002, { ease: 0 });
-        casing([x * 0.4 - 0.08, high - 0.07, z * 0.6 + 0.016], [x * 0.4 + 0.08, high - 0.01, z * 0.6 + 0.018], { ease: 0 });
-        if (reader) plate([-x - 0.09, 0.0585, z * 0.1 + 0.095], [-x - 0.09, 0.0675, z * 0.1 + 0.145], 0.06, 0.004, { ease: 0 });
-      });
+    const dim = lit ? 0.3 : 1, // the small ones are as bright as every other screen
+      shown = (stuff, tone) =>
+        within(into, stuff, own, builder => {
+          const { casing, plate } = metalBench(builder, own, tone);
+          if (!keys && !lit) plate(...face(0.02, tall - 0.02, 0.0165), wide * 0.86, 0.002, { ease: 0 });
+          casing([x * 0.4 - 0.08, high - 0.07, z * 0.6 + 0.016], [x * 0.4 + 0.08, high - 0.01, z * 0.6 + 0.018], { ease: 0, tone: dim });
+          if (reader)
+            plate([-x - 0.09, 0.0585, z * 0.1 + 0.095], [-x - 0.09, 0.0675, z * 0.1 + 0.145], 0.06, 0.004, { ease: 0, tone: dim });
+        });
+    // what was bought, its prices and their sum, before whoever takes the money
+    if (lit && !keys) {
+      const [[, y, back]] = face(tall / 2, tall, 0.0168),
+        { at } = standAt(own, [0, y, back], undefined, undefined, { turn: Math.PI });
+      screenFace(into, { ...own, at: at.multiply(new Matrix4().makeRotationX(-lean)), shows: 'till' }, wide * 0.86, tall - 0.04);
+    }
     shown(lit ? 'glow' : 'polished', lit ? shine : SCREEN);
     if (keys && detail < 2)
       within(into, 'cloth', own, builder => {
