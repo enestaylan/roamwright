@@ -6,6 +6,7 @@ import { COPING } from 'roamwright/geometry/builder/city-surface.js';
 import { roundOutline } from 'roamwright/geometry/ground/basin.js';
 import { readMapLine } from 'roamwright/geometry/maps/map-features.js';
 import { bentOutline } from 'roamwright/math/plane/curve.js';
+import { RILL_BANKS } from './data/promenade.js';
 import { WATERS } from './data/map.js';
 import { CHEEK, LAWNS, TREADS } from './data/statue-ground.js';
 import { LEVELS } from './levels.js';
@@ -58,7 +59,10 @@ export function squareAreas() {
       y: terrace.y,
       edge: { width: 0.35, rise: 0.02, colour: 0x96938c },
     },
-    { ...PANELS, points: walk.points, y: walk.y, edge: { width: 0.2, colour: 0xb09d92 } },
+    { ...PANELS, points: walk.points, y: walk.y },
+    ...RILL_BANKS,
+    // Unframed fans run out from the seats as far as the plane trees (south-middle 14–16).
+    { ...FANS, points: readMapLine('-35,120 -17.5,120.8 -16.2,145 -27.6,150 -36,144') },
     ...bowl(),
     // the floor of the bowl lies over its rows, which are cut from the middle out
     { ...PAVING, points: roundOutline(BOWL.x, BOWL.z, BOWL.first), y: science.y },
@@ -115,7 +119,13 @@ export function squareBasins() {
       rim: { ...GREY, width: 0.2, colour: 0x83817f, seed: COPING, nose: 0.009 },
       jets: [{ x: -30.8, z: 49.8, high: 0.45, thick: 0.16, drops: 320 }],
     },
-    { points: readMapLine(WATERS.channel), y: level('walk').y, rise: 0.1, depth: 0.25, rim: { ...GREY, width: 0.25 } },
+    {
+      points: readMapLine(WATERS.channel),
+      y: level('walk').y,
+      rise: 0.1,
+      depth: 0.25,
+      rim: { ...GREY, width: 0.25, nose: 0.012, colour: 0x808088 },
+    },
     {
       ...{ points: roundOutline(x, z, 6.1), y: level('science').y, rise: 0.03, depth: 0.55, rim: GREY },
       floor: BASIN_FLOOR,

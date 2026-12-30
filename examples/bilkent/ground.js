@@ -83,6 +83,7 @@ import {
 import { HOUSE_STEPS, besideRoad, staffAreas, staffGrades } from './staff-quarter.js';
 import { PANELS, squareAreas, squareBasins } from './square.js';
 import { shelterPads } from './stops.js';
+import { GARDENS, WALK_LAWNS } from './data/promenade.js';
 import { thingsInPaving } from './things.js';
 import { WALKS } from './walks.js';
 
@@ -116,7 +117,9 @@ export const isSoil = surface => surface === 'grass' || surface === 'soil' || su
 /** @param {string} surface As {@link isSoil} takes it. @returns {boolean} Whether it is a stair, a landing or the slabs at its foot. */
 export const isSwept = surface => surface === 'stone' || surface === 'granite';
 // what the map still has of beds where the plaza and its green were laid out anew
-const BEDS_LEFT = BEDS.filter(line => !insidePolygon(GREEN, ...polygonCentre(readMapLine(line))) && !line.startsWith('41.3,-95.3'));
+const BEDS_LEFT = BEDS.filter(
+  line => !GARDENS.has(line) && !insidePolygon(GREEN, ...polygonCentre(readMapLine(line))) && !line.startsWith('41.3,-95.3'),
+);
 
 const flat = line => line.map(([x, , z]) => [x, z]),
   each = (rows, look) => rows.map(line => ({ ...look, points: readMapLine(line) }));
@@ -464,6 +467,7 @@ export function campusGround(plans) {
       ...greenAreas(),
       ...slabs.filter(isInSquare).map(slab => ({ ...slab, ...PANELS })),
       ...each(BEDS_LEFT, BED),
+      ...WALK_LAWNS,
       ...ofHouses.filter(({ line }) => line), // what leads to their doors ends at a road's kerb
       ...beside.islands,
       ...RESEARCH_VERGES,

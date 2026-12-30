@@ -2,7 +2,6 @@
  * What stands along the ways of the dormitories: benches, bins, stands with bicycles, boards, low walls and rails, and the lamps at the doors; those along the ways stand by the rule of all the campus's (`furnished.js`).
  * @module
  */
-import { buildFitting } from 'roamwright/geometry/towns/street-fittings.js';
 import { buildIronFence } from 'roamwright/geometry/towns/iron-fence.js';
 import { worldOf } from './clear.js';
 import { DORMITORIES } from './index.js';
@@ -110,18 +109,17 @@ export const ROUNDED_HERE = STANDS_HERE.map(({ kind, x, z }) => ({ x, z, r: KEPT
  * Builds it all.
  * @param {import('roamwright/geometry/builder/city-surface.js').CityFaces} faces
  * @param {(x: number, z: number) => number} groundAt
+ * @param {(row: object) => object} stand Sets a fitting on the slope and returns its position.
  * @returns {{ lamps: object[], solids: object[] }}
  */
-export function buildDormThings(faces, groundAt) {
+export function buildDormThings(faces, groundAt, stand) {
   const lit = [],
     solids = [];
   let count = 0;
-  const stand = ({ x, z, ...words }) => {
-    const y = groundAt(x, z);
-    buildFitting(faces, { ...words, x, y, z, pick: (++count * 0.618) % 1 });
+  for (const { turn, ...words } of STANDS_HERE) {
+    const { x, y, z } = stand({ ...words, ...frame(turn), pick: (++count * 0.618) % 1 });
     if (words.kind === 'globe') lit.push({ kind: 'lantern', x, y, z, ax: 1, az: 0 });
-  };
-  for (const { turn, ...words } of STANDS_HERE) stand({ ...words, ...frame(turn) });
+  }
   for (const { house, line, ...form } of [...FENCES, HELD]) {
     const points = house ? line.map(point => worldOf(by(house), point).slice(0, 2)) : line;
     solids.push(...buildIronFence(faces, { ...form, line: points, heightAt: groundAt }).solids);

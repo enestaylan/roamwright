@@ -25,7 +25,7 @@
 import { cleanOutline, convexParts, cutBy, squaresWithin, wayGround } from '../../math/plane/polygon-cut.js';
 import { CityFaces, SURFACE, wallFrame } from '../builder/city-surface.js';
 import { paint } from '../builder/stuff.js';
-import { STANDS, beamOutline, beamsAlong, buildBeam, buildStep } from './area-edges.js';
+import { STANDS, beamOutline, beamsAlong, buildBeam, buildStep, joinCoping } from './area-edges.js';
 import { CROOKED, groundPieces, joinPieces } from './ground-pieces.js';
 import { createFiledParts, inConvex } from './filed-parts.js';
 import { createFiledStones } from './filed-stones.js';
@@ -63,7 +63,7 @@ export const GROUND_FIELDS = Object.freeze({
   'rise?': 'number', // or how much higher than the land it lies
   'crown?': 'number[]', // a rounded ridge over the surface: [x, z, dx, dz, length, radius, height], unit direction along the crest
   'group?': 'text', // no edge between two of one group
-  'edge?': 'edge', // `false` where separate kerbs run along it, or { width, rise, y, surface, colour, wear, seed, nose, side }: the stone along it, its `seed` `KERB_STONES` (city-surface.js) for single stones with open joints, `rise` metres over the higher side or its top at `y`; `nose` metres of its exposed edge rounded off; without one, a bare step
+  'edge?': 'edge', // `false` where separate kerbs run along it, or { width, rise, y, surface, colour, wear, seed, nose, side, cap }: the stone along it, its `seed` `KERB_STONES` (city-surface.js) for single stones with open joints, `rise` metres over the higher side or its top at `y`; `nose` metres of its exposed edge rounded off, or a granite `cap` as in area-edges.js within its height; without one, a bare step
 });
 
 // Square distance to the nearest point of the crest, for a strip and its two round ends.
@@ -88,6 +88,8 @@ const keyOf = (i, j) => i * 8192 + j;
  */
 
 /**
+ * A capped edge sharing a corner, width and rise with a capped stair cheek meets its top across the last coping stone.
+ * An explicit edge height takes precedence.
  * @param {object} options
  * @param {(x: number, z: number) => number} options.heightAt The land, metres (`workedHeights`).
  * @param {{ x0: number, z0: number, x1: number, z1: number }} options.rect What is laid.
@@ -115,6 +117,13 @@ const keyOf = (i, j) => i * 8192 + j;
  *   `edgesAhead(x, z)` lays one stretch of the edges near a place, which else are laid all together when a height there is first asked for, and says whether there was one left.
  *   `bareAt` skips the rim; `surfaceAt(x, z)` the name of what one stands on; `areaAt(x, z)` its row, or null; `laidAt` includes the base and omits the stones of an edge; `tiles()` goes through `{ x, z, faces }`, and `boxes()` with `buildBox(box)` builds them one by one in any order; `solids` are the
  *   flights' rails, as `createSpaces().addSolids` takes them; `edgesOf(area)` the stones along the edge of one of `areas`, or of one of `kerbs`, as `Beam`s (area-edges.js).
+ * @example
+ * const edge = { width: 0.3, rise: 0.4, cap: { high: 0.08, out: 0.03 } };
+ * layGround({
+ *   heightAt: () => 0, rect: { x0: -8, z0: -8, x1: 8, z1: 8 },
+ *   areas: [{ points: [[1.5, 0], [1.5, -4], [4, -4], [4, 0]], surface: 'grass', edge }],
+ *   flights: [{ from: [0, 0], to: [0, 4], y0: 0, y1: 1.2, width: 3, steps: 8, cheeks: edge }],
+ * });
  */
 export function layGround({
   heightAt: land,
@@ -380,6 +389,7 @@ export function layGround({
       },
       bends: crossings,
     });
+    if (edge?.cap && y === undefined) joinCoping(part.beams, line, edge, stairs, flights);
     kept.add(part);
     keptStones += part.beams.length;
     for (const old of kept) {
@@ -475,7 +485,7 @@ export function layGround({
           faces.use(SURFACE[surface], paint(faces, colour), wear, (edge.seed ?? area.seed ?? 0) & 255);
           // The edge belongs to the area, which may be either the high walk or the sunken road beside it.
           const inside = nose > 0 && heightOf(heldSide(area), x, z) < heightOf(beam.there === base ? null : beam.there, x, z);
-          buildBeam(faces, beam, nose, inside);
+          buildBeam(faces, beam, nose, inside, edge.cap);
           continue;
         }
         const inner = heightOf(area, x, z),

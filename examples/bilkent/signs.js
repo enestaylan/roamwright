@@ -3,13 +3,16 @@
  * read is left out. What each looks like is the engine's (`road-signs.js`).
  * @module
  */
+import { farFromWay } from 'roamwright/geometry/towns/stands-right.js';
 import { roomNear } from 'roamwright/geometry/towns/way-places.js';
 import { readMapLine } from 'roamwright/geometry/maps/map-features.js';
 import { POINTS } from './data/map.js';
 import { QUARTER_SIGNS } from './lojmans/street-things.js';
 import { HUMPS, roadAt } from './road-looks.js';
 
-const LIGHT = 0x3b6fc4, // the newer boards by the lodgings
+const OF_ROADS = new Set(['roadSign', 'streetPlate']),
+  BEHIND = 1.25, // metres behind the edge of a way at most that a road sign stands
+  LIGHT = 0x3b6fc4, // the newer boards by the lodgings
   RED = 0xb23232,
   EMERGENCY = ['ACİL BİR DURUMDA', 'IN CASE OF AN', 'EMERGENCY', '0 312 290 6666'];
 
@@ -49,7 +52,8 @@ const KNOWN = [
   { at: [198, -350], from: [204, -338], kind: 'roadSign', face: ['hump', 'right'], up: 2.1 },
   { at: [196, -353], from: [204, -338], kind: 'roadSign', face: 'assembly', up: 2.3 },
   { at: [-163, 207], from: [-187, 208], kind: 'roadSign', face: 'assembly', up: 2.3 },
-  { at: [148, -441], from: [141, -436], kind: 'roadSign', face: 'noParking', up: 1.7, colour: 0x2b3036 },
+  // on the right of who comes down to the market (north/83)
+  { at: [157.5, -419.5], from: [141, -436], kind: 'roadSign', face: 'noParking', up: 1.7, colour: 0x2b3036 },
   { at: [139, 158], from: [150, 158], kind: 'roadSign', face: 'giveWay', isPaved: true },
   { at: [108, -128], from: [103, -132], kind: 'roadSign', face: 'noEntry' },
   ...QUARTER_SIGNS,
@@ -66,10 +70,11 @@ const facing = ([x, z], [tx, tz]) => {
  * @param {object} o
  * @param {(x: number, z: number) => boolean} o.isFree Whether a thing may stand there: on grass or earth, outside every house.
  * @param {(x: number, z: number) => boolean} o.isOnRoad Whether cars drive there.
+ * @param {(x: number, z: number) => boolean} o.isWay Whether that is road, car park or walk: every road sign stands behind the edge of one.
  * @param {object[]} o.crossings Where people cross the roads, as `roadAt` gives a place.
  * @returns {object[]} Rows for `buildFitting`, without `y`.
  */
-export function campusSigns({ isFree, isOnRoad, crossings }) {
+export function campusSigns({ isFree, isOnRoad, isWay, crossings }) {
   const isDry = (x, z) => [-0.4, 0, 0.4].every(d => !isOnRoad(x + d, z) && !isOnRoad(x, z + d)),
     isRoom = isPaved => (x, z) => isDry(x, z) && (isPaved || isFree(x, z)),
     beside = (x, z, way, row) => {
@@ -83,7 +88,8 @@ export function campusSigns({ isFree, isOnRoad, crossings }) {
     };
   return [
     ...KNOWN.flatMap(({ at, from, isPaved = false, ...row }) => {
-      const spot = roomNear(at, isRoom(isPaved));
+      const isStood = isRoom(isPaved),
+        spot = roomNear(at, (x, z) => isStood(x, z) && (!OF_ROADS.has(row.kind) || farFromWay([x, z], isWay, BEHIND) <= BEHIND));
       return spot ? [{ pick: 0.4, ...row, x: spot[0], z: spot[1], ...facing(spot, from) }] : [];
     }),
     ...Object.values(HUMPS).flatMap(places =>
