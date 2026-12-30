@@ -2,15 +2,16 @@
  * Who is about on the plaza, on the green and on the place between the three houses, and on the terrace of the refectory: rows for the campus's people (`campusOutdoors`), its posts and its cats.
  * @module
  */
+import { terraceGuests } from 'roamwright/motion/towns/terrace-guests.js';
 import { onBench } from 'roamwright/motion/towns/place-spots.js';
 import { tableSeats } from 'roamwright/geometry/towns/pavement-tables.js';
-import plan, { TERRACE_CHAIRS, TERRACE_DOOR } from '../buildings/marmara.js';
+import plan, { TERRACE_TABLES, TERRACE_DOOR } from '../buildings/marmara.js';
 import { BEDS_THERE, CUBES, GREEN, LAWNS_THERE, SEATS, SUNK, TILT } from './layout.js';
 import { CAFE_TABLES } from './things.js';
 
 const AT_REST = { chat: 5, phone: 3, read: 2.5, drink: 2, type: 1, eat: 1 },
   AT_TABLE = { chat: 5, drink: 4, eat: 3, phone: 2, type: 1.5, read: 1 },
-  AT_LUNCH = { eat: 7, chat: 3, drink: 2, phone: 1 },
+  AT_LUNCH = { dine: 7, chat: 3, drink: 2, phone: 1 },
   LUNCH = [[10, 0], [11.4, 0.25], [12, 1], [13.6, 1], [14.4, 0.4], [17.2, 0.3], [17.8, 0.7], [19.2, 0.5], [20, 0]], // prettier-ignore
   WARM = [[8.6, 0], [9.6, 0.5], [11.8, 1], [18, 1], [20, 0.5], [22, 0.1]], // prettier-ignore
   TABLE = 0.76, // metres, a table's height
@@ -59,31 +60,32 @@ const SEATING = [
  */
 export const greenStays = isHere => SEATING.filter(({ spots: [{ x, z }] }) => isHere(x, z));
 
-const [ownX, ownZ] = plan.at, // of its plan on the campus
-  [doorX, doorZ] = [TERRACE_DOOR[0] + ownX, TERRACE_DOOR[1] + ownZ],
-  AISLE = 24.75 + ownX; // between the row under the roof and the one under the parasols
+const [doorX, doorZ] = TERRACE_DOOR,
+  AISLE = 24.82, // between the row under the roof and the one under the parasols
+  along = z => [AISLE, z],
+  WAY = [
+    { width: 1.2, line: [[doorX + 0.6, doorZ], along(doorZ)] },
+    { width: 0.9, line: [doorZ, -10, -7, -4, 0, 3.4].map(along) },
+    { width: 0.9, line: [doorZ, -17.5, -21, -24.6, -27, -30, -33, -36.4].map(along) },
+  ];
 
 /**
  * Those who eat on the terrace of the refectory.
  * @returns {object} Options of `createPlacePeople`: out of its glass door, along the aisle, to a chair.
  */
-export const terracePeople = () => ({
-  ways: [
-    { width: 1.2, line: [[doorX + 0.6, doorZ], [AISLE, doorZ]] }, // prettier-ignore
-    { width: 0.9, line: [[AISLE, doorZ], [AISLE, 3.4 + ownZ]] }, // prettier-ignore
-    { width: 0.9, line: [[AISLE, doorZ], [AISLE, -24.6 + ownZ], [AISLE + 0.1, -38.4 + ownZ]] }, // prettier-ignore
-  ],
-  doors: [-0.45, 0.45].map(aside => ({ x: doorX, z: doorZ + aside, yaw: Math.PI / 2 })),
-  // everyone at a table is of one party
-  stays: TERRACE_CHAIRS.map(chairs => ({
-    ...{ spots: chairs.map(([x, z, yaw]) => ({ x: x + ownX, z: z + ownZ, yaw, table: TABLE })), rest: 'sit' },
-    ...{ at: AT_LUNCH, minutes: [9, 28], hours: LUNCH, busy: 2 },
-  })),
-  blocks: [],
-  heightAt: () => plan.y,
-  day: { out: LUNCH, stay: 0.92 },
-  ...{ count: 34, seed: 71 },
-});
+export function terracePeople() {
+  const guests = terraceGuests({
+    tables: TERRACE_TABLES,
+    table: { high: TABLE, back: 0, stay: { at: AT_LUNCH, minutes: [9, 28], hours: LUNCH, busy: 2 } },
+    ways: WAY,
+    doors: [-0.45, 0.45].map(aside => ({ at: [doorX, doorZ + aside], yaw: Math.PI / 2 })),
+    onMap: (x, z) => [x + plan.at[0], z + plan.at[1]],
+    y: plan.y,
+  });
+  // Friends on the other sides have tea. A third tray would cover the other two.
+  for (const { spots } of guests.stays) for (const friend of spots.slice(2)) friend.at = { drink: 3, phone: 1 };
+  return { ...guests, heightAt: () => plan.y, day: { out: LUNCH, stay: 0.92 }, count: 34, seed: 71 };
+}
 
 /** The gardener who rakes under the young trees, and who sweeps the slabs: for `createPosts`, `[x, z, yaw]` by turns. */
 export const GREEN_POSTS = [
