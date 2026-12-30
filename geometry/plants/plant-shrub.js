@@ -16,18 +16,9 @@
 import { mulberry32 } from '../../math/numbers/random.js';
 import { TAU, clamp, lerp } from '../../math/numbers/scalar.js';
 import { cross, mixed, moved, unit } from '../../math/numbers/vectors.js';
+import { laySpray, leavesOut } from './leaf-spray.js';
 import { growCords } from './shrub-cords.js';
-import {
-  DARK_MASS_PART,
-  DRIFT_LIGHT,
-  DRIFT_PART,
-  MASS_PART,
-  SPRAY_APART,
-  createPlantShape,
-  direction,
-  limberOf,
-  linear,
-} from './plant-parts.js';
+import { DARK_MASS_PART, DRIFT_LIGHT, DRIFT_PART, SPRAY_APART, createPlantShape, direction, limberOf, linear } from './plant-parts.js';
 
 const WAY = {
   // where the ends of the boughs stand: over a dome, over a box's top and sides, or on top of a sheaf of whips
@@ -111,8 +102,7 @@ function planOf(spec, rng, lobe) {
 }
 
 const WHIPPY = 0.7, // how stiff a sheaf of whips is beside boughs that fork and hold each other up
-  CORD_INSIDE = 0.8, // how far out the shaded inside of a crown of cords lies beside its coat
-  SPRAY_LOOSE = 0.2; // of its breadth, how far a spray of leaves swings by itself
+  CORD_INSIDE = 0.8; // how far out the shaded inside of a crown of cords lies beside its coat
 const CORD_SPRAY = 0.02; // metres of a leaf the shader draws on the far sprays of a shrub of cords: a few of its shoots' ends together
 
 /**
@@ -246,7 +236,7 @@ export function shrubGeometry(spec, { seed = 5, distant = false, far = distant }
           side = third.map((v, i) => v - first[i]),
           run = side.reduce((sum, v, i) => sum + v * along[i], 0),
           up = Math.hypot(...side.map((v, i) => v - along[i] * run)),
-          from = own() * 90,
+          from = own() * 90 * (spec.needles ? -1 : 1) - (spec.needles ? SPRAY_APART : 0),
           lie = [
             [0, 0],
             [Math.hypot(...second.map((v, i) => v - first[i])), 0],
@@ -273,7 +263,7 @@ export function shrubGeometry(spec, { seed = 5, distant = false, far = distant }
   // A spray `size` metres in radius about `at`, facing about `outward`: one flat patch, on which the shader draws its leaves. A plume is
   // drawn out along its way and lies over those below it, as the boughs of what spreads do.
   function spray(at, outward, size, light, flower = null, plume = null) {
-    const radius = clamp(Math.round(size / leafLong), 2, SPRAY_APART / 2 - 2),
+    const radius = leavesOut(size, leafLong),
       half = radius * leafLong,
       face = unit(outward.map((v, i) => v + (plume && i === 1 ? 0.7 : 0) + (rng() - 0.5) * (far ? 0.4 : 1.1) * (1 - 0.8 * spec.shorn))),
       turn = rng() * TAU,
@@ -286,26 +276,13 @@ export function shrubGeometry(spec, { seed = 5, distant = false, far = distant }
       long = plume?.long ?? 1,
       // its leaves fill the round within the patch: that round rests on the ground at the lowest
       middle = [at[0], Math.max(at[1], Math.hypot(across[1], over[1]) * half * 0.9), at[2]],
-      number = (sprays++ % 97) + 1,
+      number = ((sprays++ % 97) + 1) * (spec.needles ? -1 : 1),
       own = greenAt(),
-      colour = flower ?? own.map((v, i) => lerp(v, greens[0][i], 0.45)), // neighbours differ, and yet are of one bush
-      corner = [
-        [-1, -1],
-        [1, -1],
-        [1, 1],
-        [-1, 1],
-      ].map(([x, y]) => {
-        const p = middle.map((v, i) => v + (across[i] * x + over[i] * y * long) * half);
-        return shape.vertex(p, unit([outward[0] + across[0] * x * 0.3, outward[1] + 0.25, outward[2] + across[2] * x * 0.3]), colour, {
-          tint: flower ? 0 : spec.tint,
-          part: MASS_PART,
-          off: [x * radius + number * SPRAY_APART, y * radius + radius * SPRAY_APART],
-          light: clamp(light + over[1] * y * 0.12, 0.05, 0.98),
-          loose: SPRAY_LOOSE * half,
-        });
-      });
-    shape.triangle(corner[0], corner[1], corner[2]);
-    shape.triangle(corner[0], corner[2], corner[3]);
+      colour = flower ?? own.map((v, i) => lerp(v, greens[0][i], 0.45)); // neighbours differ, and yet are of one bush
+    laySpray(shape, {
+      ...{ at: middle, across, over, radius, leafLong, long, number, outward, colour, light },
+      tint: flower ? 0 : spec.tint,
+    });
   }
   // A bough and the spray of twigs at its end, each with its leaves by turns to either side (or in pairs), its spines and flowers.
   function nearBough({ from, fork, end, outward, dead, shade }) {

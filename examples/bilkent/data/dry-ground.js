@@ -1,0 +1,52 @@
+/**
+ * The dry ground west of the sports hall, as Street View of July 2020 has it: the slope of straw under the road's bend, with its guard rail and what little grows there, and the strip of gravel between
+ * 1598. Cadde and the great car park, with its row of ash and maple. Metres as in `map.js`; colours measured in the photographs.
+ * @module
+ */
+
+const STRAW = { grass: 0x8f8455, straw: 0xc6a873, earth: 0xc2ac84, stones: 0xcfc3ad },
+  GRAVEL = { grass: 0x7f7a50, straw: 0xc0aa7c, earth: 0xbda988, stones: 0xcbbca0 };
+
+/** `line` round each, its `turf` as an area of the ground, and how that is covered, as an area of `createNaturalCover`, with what is left `unmown`; `trees` and `low` along the lines of its `rows`, as `plantWays` takes them. */
+export const DRY_GROUND = [
+  {
+    line: '-117.8,252 -110,247 -99,240 -96.8,250 -97.8,275 -99.6,297 -103,311 -117.5,314 -118.4,333 -123.4,333 -125,320 -126.7,305 -127.8,298.5 -129.4,295.2 -131.6,292.6 -135,290.2 -139.5,288.8 -143.8,288.6 -143.8,287 -117.8,277.6',
+    turf: { surface: 'grass', colour: 0xbb9f72, wear: 0.6, seed: 4 },
+    cover: { soft: 1.2, dry: 0.97, damp: 0, stony: 0.3, worn: 0.16, tones: STRAW },
+    unmown: { line: '-124,316 -121,300 -109,272 -106,254', width: 17, soft: 4, tall: 0.42 },
+  },
+  {
+    line: '-183.6,215 -180.6,214.6 -178.9,225 -175.4,242 -172.2,262 -168.2,291 -170.5,294.6 -174,294.6 -178.8,264 -182.9,222',
+    turf: { surface: 'soil', colour: 0xc2b092, wear: 0.6, seed: 4 },
+    cover: { soft: 0.8, dry: 0.95, damp: 0, stony: 0.62, worn: 0.5, tones: GRAVEL },
+    rows: [
+      {
+        line: '-181.2,220.5 -178.6,243 -175.6,263 -171.4,291',
+        trees: [
+          { kinds: ['maple', 'ash'], run: 5, every: 5.6, back: -0.9, deep: 1.6, side: 1, loose: 0.22, chance: 0.94, needs: 2.2, size: [0.42, 0.62] },
+          { kinds: ['ash', 'maple', 'ash'], run: 4, every: 12.5, back: 0.4, deep: 0.8, side: -1, loose: 0.4, chance: 0.8, apart: 2.2, needs: 2, size: [0.3, 0.46] },
+        ],
+        low: [{ kinds: ['underwood', 'bunchGrass', 'bunchGrass', 'thistle'], every: 2.6, back: -1.4, deep: 3.4, loose: 0.8, chance: 0.6, needs: 0.5, size: [0.3, 0.6] }],
+      },
+    ],
+  },
+]; // prettier-ignore
+
+/** Single trees on them, `x,z` each and how tall: round locusts and an ash on the crest of the slope. */
+export const DRY_TREES = {
+  locust: ['-109.5,266.5 -114.6,259.4', 0.62],
+  ash: ['-111.8,273.4 -101.5,262 -100.8,281', 0.46],
+};
+/** And shrubs: the great green one by the rail, and a few that the drought keeps small. */
+export const DRY_SHRUBS = [
+  { at: '-122.6,291.2', kind: 'lilac', reach: 1.25, count: 6, size: [0.95, 1.3] },
+  { at: '-111,287.5 -106.4,296 -114.6,283 -104,275.4', kind: 'underwood', reach: 0.35, count: 2, size: [0.7, 1] },
+  { at: '-119.2,299 -121.4,311 -110.2,303.4 -112.4,277.6 -103.6,287 -119.8,285.4 -106.8,281', kind: 'bunchGrass', reach: 1.6, count: 5, size: [0.8, 1.25] },
+]; // prettier-ignore
+
+/** The sun-bleached asphalt of the car park on 1598. Cadde. */
+export const PALE_ASPHALT = 0xb5b0a4;
+
+/** Where the guard rail runs, half a metre from the kerb round the outside of the bend, the road to its left. */
+export const GUARD_RAIL =
+  '-145,288.3 -139.5,288.3 -135.1,289.9 -131.5,292.3 -129.1,295 -127.4,298.4 -126.4,305 -125.5,312.3 -124.6,321 -123.4,329';
