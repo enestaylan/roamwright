@@ -2,7 +2,7 @@
  * The ground of the campus as `createLaidLand` takes it: lawns, woods, roads with their kerbs, car parks, paving, beds and steps, by the map's outlines.
  * @module
  */
-import { GRASS_LITTER, KERB_STONES } from 'roamwright/geometry/builder/city-surface.js';
+import { KERB_STONES } from 'roamwright/geometry/builder/city-surface.js';
 import { groundAround } from 'roamwright/geometry/premises/around-house.js';
 import { groundUnder } from 'roamwright/geometry/premises/building-plan.js';
 import { doorsOut, laidBefore, placeBefore } from 'roamwright/geometry/premises/doors-out.js';
@@ -41,7 +41,7 @@ import { WALKS } from './walks.js';
 
 const BASALT = { sett: 0.095, joint: 0.005, dark: 0.53, relief: 0.004, spread: 0.52, moss: 0.6 },
   KERBSTONE = { width: 0.18, surface: 'granite', colour: 0xb7a597, wear: 0.5, seed: KERB_STONES },
-  LAWN = { surface: 'grass', colour: 0x586046, wear: 0.45, seed: GRASS_LITTER.leaves },
+  LAWN = { surface: 'grass', colour: 0x586046, wear: 0.45, seed: 3 },
   BED = {
     surface: 'grass',
     colour: 0x59683a,
@@ -120,18 +120,11 @@ const isBy = (line, [x, z], reach) =>
 // Mown grass: strawy under the woods, and thin and trodden bare along the paths, most where they are narrow for all who come by.
 const CELL = 2; // metres between the points at which the land's height is held
 const fromSquare = line => Math.hypot(line[line.length >> 1][0] + 30, line[line.length >> 1][1] - 60); // metres from the middle of the campus to that of a line
-// Inside the bend between 1609 and 1610 the pines stand over pale needles, with only a little rough grass at the verge.
-const pineBend = WOODS.find(line => insidePolygon(readMapLine(line), 55, -420));
 const grassOfCampus = () =>
   createNaturalCover({
     ...{ country: 'lawn', seed: 7, held: CELL, tones: { grass: 0x586046, straw: 0x94895c } },
     areas: [
-      ...WOODS.map(line => ({
-        points: readMapLine(line),
-        soft: 2.5,
-        damp: 0.05,
-        ...(line === pineBend ? { dry: 0.95, worn: 0.39, tones: { straw: 0xb89f80, earth: 0x998268 } } : { dry: 0.62, worn: 0.3 }),
-      })),
+      ...WOODS.map(line => ({ points: readMapLine(line), soft: 2.5, dry: 0.62, damp: 0.05, worn: 0.3 })),
       // The verge is worn to earth under the ash trees behind the uphill stop.
       { x: 5, z: -224, radius: 8, soft: 4, dry: 0.94, damp: 0.02, worn: 0.8 },
       ...quarterCover(),
@@ -272,13 +265,7 @@ export function campusGround(plans) {
     base: { surface: 'grass', colour: 0x666a4b, wear: 0.5, seed: 4 },
     grades,
     areas: [
-      ...WOODS.map(line => ({
-        points: readMapLine(line),
-        surface: 'grass',
-        colour: 0x606646,
-        wear: 0.55,
-        ...(line === pineBend ? { seed: GRASS_LITTER.needles, covered: true } : { seed: GRASS_LITTER.leaves }),
-      })),
+      ...each(WOODS, { surface: 'grass', colour: 0x606646, wear: 0.55, seed: 4 }), // near to the lawns' own colour: where a wood ends the grass changes by its cover, softly
       ...each(LAWNS, LAWN),
       coveredGround(),
       ...slope.areas,

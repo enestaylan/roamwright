@@ -1,7 +1,6 @@
 // What grows on the campus stands on open ground, or in its own square of earth, and the main walk is a green tunnel.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { GRASS_LITTER } from '../geometry/builder/city-surface.js';
 import { layCountry } from '../geometry/ground/laid-country.js';
 import { lineDistance } from '../geometry/ground/path-field.js';
 import { readMapLine } from '../geometry/maps/map-features.js';
@@ -26,16 +25,6 @@ const ground = campusGround(plans),
   ),
   lines = MAIN_WALK.map(({ line }) => readMapLine(line)),
   byWalk = stems.filter(({ x, z }) => Math.abs(x + 27) < 25 && z > 145 && z < 330);
-
-test('the pine bend has a dry needle bed, while the lawns carry scattered leaves', () => {
-  const wood = ground.areas.find(area => area.seed === GRASS_LITTER.needles && area.surface === 'grass');
-  assert.ok(wood.covered && insidePolygon(wood.points, 55, -420));
-  assert.ok(ground.areas.some(area => area.surface === 'grass' && area.seed === GRASS_LITTER.leaves));
-  const [dry, damp, , worn] = ground.cover.at(55, -420, []);
-  assert.ok(dry > 0.8 && damp < 0.15 && worn < 0.5);
-  const [r, g, b] = ground.cover.colorAt(55, -420, []);
-  assert.ok(r > g && g > b);
-});
 
 test('along the main walk a tree stands on either side of whoever goes there, and none in the way', () => {
   for (const { x, z } of byWalk)

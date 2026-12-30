@@ -6,7 +6,7 @@
  * @level matter
  * @module
  */
-import { COPING, SURFACE, wallFrame } from '../builder/city-surface.js';
+import { wallFrame } from '../builder/city-surface.js';
 
 /** Metres under which a rim is walked over, and a step between two areas left open. */
 export const STANDS = 0.02;
@@ -28,7 +28,6 @@ const OUTWARD = 0.05, // metres past an edge at which is asked what lies there
  * @property {number[]} low How low it goes at both ends, metres. @property {number[]} top How high it stands there.
  * @property {number[]} inset How far its inner side is drawn in at both ends, so that two meet at a corner on one line.
  * @property {boolean[]} open Whether nothing goes on at each of its ends, so that one sees the end itself.
- * @property {number} span Length of the whole side, before splits at changes of height or neighbour.
  * @property {number} starts How far along its edge it begins, metres. @property {*} there What lies beside it.
  */
 
@@ -138,7 +137,6 @@ export function beamsAlong({ line, closed, width, beyond, levels, bends, first =
           inset: [u0 === 0 ? ends[0] : 0, u1 === length ? ends[1] : 0],
           open: [true, true],
           starts: u0,
-          span: length,
         });
         meet(beams.at(-2), beams.at(-1));
       }
@@ -184,14 +182,7 @@ export function beamOutline(beam) {
 export function buildBeam(faces, beam, nose = 0, inside = false) {
   const { from, to, length, width, low, top, inset, starts, open } = beam,
     { frame } = wallFrame(from, to, 0),
-    coping = faces.surface === SURFACE.granite && faces.seed === COPING,
-    // On a curved rim the inner run is shorter. Hold the joint on the mitre all the way across the top and down both walls.
-    stoneAt = (u, out) => {
-      if (!coping) return u + starts;
-      const depth = width ? -out / width : 0;
-      return (starts + u - inset[0] * depth) / (beam.span - (inset[0] + inset[1]) * depth);
-    },
-    along = corners => corners.map(([u, v, out]) => [stoneAt(u, out), Math.abs(corners[0][1] - corners[2][1]) < 0.02 ? out : v]);
+    along = corners => corners.map(([u, v, out]) => [u + starts, Math.abs(corners[0][1] - corners[2][1]) < 0.02 ? out : v]);
   faces.place(frame, faces.view);
   const add = corners => faces.face(corners, along(corners));
   const round = Math.min(nose, width / 2),
@@ -222,7 +213,7 @@ export function buildBeam(faces, beam, nose = 0, inside = false) {
         n1 = [0, up1, sign * out1];
       faces.face(
         corners,
-        corners.map(([u, v, out]) => [stoneAt(u, out), v - sign * out]),
+        corners.map(([u, v, out]) => [u + starts, v - sign * out]),
         [n0, n0, n1, n1],
       );
     }

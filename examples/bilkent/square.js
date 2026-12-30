@@ -2,7 +2,6 @@
  * The main square with its pool, the round terrace behind it, the planted walk and the science fountain in its bowl of steps.
  * @module
  */
-import { COPING } from 'roamwright/geometry/builder/city-surface.js';
 import { roundOutline } from 'roamwright/geometry/ground/basin.js';
 import { readMapLine } from 'roamwright/geometry/maps/map-features.js';
 import { bentOutline } from 'roamwright/math/plane/curve.js';
@@ -88,13 +87,11 @@ export function squareBasins() {
       floor: { surface: 'tile', colour: 0x66858a, seed: 10, wear: 0.8 },
     },
     {
-      points: bentOutline(readMapLine(WATERS.bubble), { spacing: 0.21 }),
+      points: bentOutline(readMapLine(WATERS.bubble), { spacing: 0.25 }),
       y: level('terrace').y,
-      rise: 0.25,
-      depth: 0.45,
-      full: 0.62,
-      floor: { surface: 'concrete', colour: 0x868061, wear: 0.55 },
-      rim: { ...GREY, width: 0.2, colour: 0x77777a, seed: COPING, nose: 0.009 },
+      rise: 0.4,
+      depth: 0.5,
+      rim: GREY,
       jets: [{ x: -30.8, z: 49.8, high: 0.45, thick: 0.16, drops: 320 }],
     },
     { points: readMapLine(WATERS.channel), y: level('walk').y, rise: 0.1, depth: 0.25, rim: { ...GREY, width: 0.25 } },
