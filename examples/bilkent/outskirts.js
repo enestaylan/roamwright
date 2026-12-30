@@ -15,15 +15,18 @@ import { CITY_PARKING, CITY_ROADS, CITY_WOODS, LAKES, PITCHES, SWIMMING, TRACKS 
 import { roundOutline } from 'roamwright/geometry/ground/basin.js';
 import { MIDDLES } from './data/avenue.js';
 import { PARKING, ROADS } from './data/map.js';
+import { WAYS_HERE as CENTER_WAYS } from './center/grounds.js';
 import { STAFF_ROWS } from './data/staff-houses.js';
 import { WAYS_HERE } from './coffee-house/grounds.js';
+import { lojmanPlace, lojmanPlan } from './lojmans/houses.js';
 import { CAMPUS_HOUSES, CITY_HOUSES } from './data/plain-houses.js';
-import { KERBS } from './data/worked.js';
+import { KERBS, LOJMAN_GROUND } from './data/worked.js';
 import { isTennis } from './lojmans/courts.js';
 
 /** Houses, car parks and roads of the map that something else builds: the number of each. */
 export const MADE = new Set([
   ...WAYS_HERE,
+  ...CENTER_WAYS,
   ...STAFF_ROWS.map(({ way }) => way), // `staff-quarter.js` has the staff's houses
   // The divided road from the gate to the eastern drive, and the links across it.
   204495341,
@@ -76,8 +79,9 @@ export const MADE = new Set([
   974771794,
   1537412233,
 ]);
-/** Those that stand by files of their own in place of their plain shape, their names and outlines on the map as before: the Odeon (`odeon/`). */
-export const RAISED = new Set([423422561]);
+/** Those that stand by files of their own in place of their plain shape, their names and outlines on the map as before: the Odeon (`odeon/`), and Bilkent Center, which is walked into. */
+// The short south-west annex on the map is part of the fashion house in the Center plan.
+export const RAISED = new Set([423422561, 267154230, 1233512109]);
 
 /** Outlines, `x,z x,z ...`, in which the roads are laid as finely as the campus's own. */
 export const FINE = [];
@@ -178,12 +182,27 @@ const RED = { form: 'hipped', colour: 0xa65b41 },
   WHITE = /^(77|8[12])\. Yurt/;
 
 /**
+ * The staff's houses among them.
+ *
+ * @param {(x: number, z: number) => number} groundAt The bare land.
+ * @returns {{ row: object, place: object }[]} Each with where it stands (`lojmanPlace`).
+ */
+export const staffHouses = groundAt => {
+  const outlines = PLAIN.map(({ points }) => points);
+  return PLAIN.map(row => ({ row, place: lojmanPlace(row, groundAt, outlines) })).filter(({ place }) => place);
+};
+
+/**
  * @param {(x: number, z: number) => number} groundAt
  * @returns {object[]} The plans of the plain houses, as `closedSquares` takes them.
  */
-export const plainPlans = groundAt =>
-  PLAIN.filter(({ way }) => !RAISED.has(way)).map(({ way, name = '', storeys, kind, roof, points, isFar }) => {
-    const { colours, ...look } = LOOKS[kind],
+export const plainPlans = groundAt => {
+  const known = readPackedLines(LOJMAN_GROUND, 1, 0.01),
+    staffs = new Map(staffHouses(groundAt).map(({ row, place }, i) => [row, lojmanPlan(row, place, known[i].flat())]));
+  return PLAIN.filter(({ way }) => !RAISED.has(way)).map(row => {
+    if (staffs.has(row)) return staffs.get(row);
+    const { way, name = '', storeys, kind, roof, points, isFar } = row,
+      { colours, ...look } = LOOKS[kind],
       [x, z] = points.reduce((sum, point) => [sum[0] + point[0] / points.length, sum[1] + point[1] / points.length], [0, 0]);
     return {
       ...{ name, at: [x, z], cell: isFar ? 640 : 220 },
@@ -195,6 +214,7 @@ export const plainPlans = groundAt =>
       },
     };
   });
+};
 
 const STRIP = { surface: 'asphalt', wear: 0.55, seed: 0 },
   COURTS = {

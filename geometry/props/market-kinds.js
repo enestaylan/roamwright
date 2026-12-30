@@ -209,7 +209,11 @@ export const MARKET = {
   aisleBoard: {
     title: 'Board over an aisle',
     bars: false,
-    recipe: { board: { part: hungBoard }, words: words('board.lines', { high: 0.17, color: 0xf4f2ea }) },
+    recipe: {
+      board: { part: hungBoard },
+      words: words('board.lines', { high: 0.17, color: 0xf4f2ea }),
+      number: words('board.ends', { high: 0.28, color: 0xf4f2ea, stroke: 0.2 }),
+    },
   },
   pricePoster: {
     title: 'Poster with a price',

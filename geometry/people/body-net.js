@@ -7,6 +7,7 @@
  */
 import { atOnce } from '../../runtime/frames/in-steps.js';
 import { bodyForm } from './body-form.js';
+import { keptOnce } from '../../runtime/workers/kept-once.js';
 import { creatureNet, latticeLines, settle } from '../bodies/creature-net.js';
 import { madeAhead, netAsText, netFromText } from './garment-data.js';
 import { relax, turnEdges } from '../meshes/mesh-even.js';
@@ -14,8 +15,7 @@ import { relax, turnEdges } from '../meshes/mesh-even.js';
 /** Metres between the points of the body that a person seen near by is made from: whoever asks for this one shares it. */
 const NEAR_NET = 0.018;
 const ROUNDS = 4, // times the net is evened
-  FINE = 0.35, // of the spacing: the smallest feature the skin shows
-  kept = new Map();
+  FINE = 0.35; // of the spacing: the smallest feature the skin shows
 
 // Both sides from the one drawn, the points of the middle plane shared.
 function bothSides({ position: places, normal: normals, middle, index }) {
@@ -77,12 +77,10 @@ function* drawn(form, fem, spacing) {
  */
 function bodyNet(form, fem, spacing) {
   const name = netName(form, fem, spacing);
-  let net = kept.get(name);
-  if (!net) {
+  return keptOnce(name, () => {
     const text = madeAhead(name);
-    kept.set(name, (net = bothSides(text ? netFromText(text) : halfNet(form, fem, spacing))));
-  }
-  return net;
+    return bothSides(text ? netFromText(text) : halfNet(form, fem, spacing));
+  });
 }
 /**
  * What tells one mesh from every other.

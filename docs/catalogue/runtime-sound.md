@@ -83,7 +83,23 @@ const places = createSoundPlaces([
 places.play(sound, sky.getHour()); // each frame, or as `also` of `createWorldSound`
 ```
 
-**Gives back:** `play`, a few times a second while the soundscape sounds. **Shown by:** [istanbul-today/sounds.js](../../examples/istanbul-today/sounds.js).
+**Gives back:** `play`, a few times a second while the soundscape sounds. **Shown by:** [bilkent/world.js](../../examples/bilkent/world.js), [istanbul-today/sounds.js](../../examples/istanbul-today/sounds.js).
+
+## A music school one hears from the street, somebody practising the piano or the violin behind a window
+
+`practiceSounds` of `runtime/sound/practice-sounds.js` ([Parts](part.md)). Somebody who practises behind an open window: a piano, a violin or a clarinet that goes up and down a scale, breaks a chord, tries a phrase, slips in it and begins it again. What is played is made up anew each time out of the steps of a scale; no recording and no known piece is played.
+
+```js
+import { practiceSounds } from 'roamwright/runtime/sound/practice-sounds.js';
+import { createSoundPlaces } from 'roamwright/runtime/sound/sound-places.js';
+import { createSoundscape } from 'roamwright/runtime/sound/soundscape.js';
+
+const sound = createSoundscape({ host: {}, listenerAt: () => ({ x: 0, y: 2, z: 0 }) }),
+  places = createSoundPlaces(practiceSounds({ rooms: [{ at: [12, 5, -8], plays: 'piano' }, { at: [18, 5, -8], plays: 'violin' }], hours: [9, 18] }));
+places.play(sound, 15); // as `also` of `createWorldSound`
+```
+
+**Gives back:** Rows for `createSoundPlaces`. **Shown by:** [bilkent/lojmans/school.js](../../examples/bilkent/lojmans/school.js).
 
 ## Footsteps that are heard and leave prints, on sand, stone or wood
 

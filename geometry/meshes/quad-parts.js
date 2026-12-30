@@ -29,10 +29,10 @@ export function quadIndices(faces) {
 /**
  * Write the indices of `count` four-vertex faces, from face `from` on, into `target` (six a face, from its start): a long
  * index pattern can then be built and uploaded a piece at a time.
- * @param {Uint32Array} target - At least `count * 6` long.
+ * @param {Uint32Array | Uint16Array} target - At least `count * 6` long.
  * @param {number} from - The first face's number.
  * @param {number} count - How many faces.
- * @returns {Uint32Array} `target`.
+ * @returns {Uint32Array | Uint16Array} `target`.
  */
 export function fillQuadIndices(target, from, count) {
   for (let face = 0; face < count; face++) {

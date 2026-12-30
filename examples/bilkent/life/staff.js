@@ -6,6 +6,7 @@ import { STREET_BEAST_KINDS } from 'roamwright/motion/herds/crowd-beasts.js';
 import { defineKind } from 'roamwright/runtime/kinds/kinds.js';
 import { BUILDINGS } from '../buildings.js';
 import { cats } from '../coffee-house/people.js';
+import { quarterCats, quarterPosts } from '../lojmans/people.js';
 import { entrances } from './entrances.js';
 import { HOUSES_WITH_PEOPLE } from './indoors.js';
 
@@ -35,7 +36,7 @@ function guards() {
 } // prettier-ignore
 
 /** Those out of doors, for `createPosts`. */
-export const OUTDOOR_POSTS = [...OUTDOORS, guards()];
+export const OUTDOOR_POSTS = [...OUTDOORS, guards(), ...quarterPosts];
 
 // The middle of a plan and how far it goes from there.
 function wholeOf({ outline }) {
@@ -73,10 +74,11 @@ defineKind('creature', STREET_DOG, {
 
 /**
  * The cats and dogs of the campus, for `beasts` of a world's people: a cat under the copper maples of the terrace, one by the pool and one that goes about the
- * library's steps; two dogs on the lawn beside the square, one awake and one stretched out in the sun, and one curled up under a bench.
+ * library's steps; two dogs on the lawn beside the square, one awake and one stretched out in the sun, and one curled up under a bench; and those of the staff's quarter.
  */
 export const BEASTS = [
   ...cats,
+  ...quarterCats,
   { kind: 'cat', coat: 0xe0a060, places: [{ x: -38.9, z: 52.8, yaw: 1.9, rest: 'lie', seconds: 240 }, { x: -37.6, z: 48.2, yaw: 0.4, rest: 'sit', seconds: 80 }] },
   { kind: 'cat', coat: 0x9a9a9a, places: [{ x: -49.4, z: 36.4, yaw: 1.3, rest: 'sit', seconds: 90 }, { x: -48.6, z: 40.8, yaw: 2.2, rest: 'lie', seconds: 200 }] },
   { kind: 'cat', coat: 0xf4eee4, places: [{ x: 40.4, z: -98.2, yaw: 2.6, rest: 'lie', seconds: 150 }, { x: 42.8, z: -95.4, yaw: 0.6, rest: 'sit', seconds: 60 }] },
