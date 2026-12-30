@@ -72,7 +72,7 @@ const random = mulberry32(7);
 random(); // from 0 to 1; the next call gives the next number, and seed 7 always the same run
 ```
 
-**Shown by:** [bilkent/lojmans/wood.js](../../examples/bilkent/lojmans/wood.js), [bilkent/planting-places.js](../../examples/bilkent/planting-places.js).
+**Shown by:** [bilkent/center/roadside.js](../../examples/bilkent/center/roadside.js), [bilkent/lojmans/houses.js](../../examples/bilkent/lojmans/houses.js).
 
 ## Hills, stains and patterns that are the same on every visit
 
@@ -146,4 +146,4 @@ const share = sstep(10, 30, 18); // 0 up to 10, 1 from 30 on, smooth between
 const height = lerp(2, 8, clamp(share, 0, 1));
 ```
 
-**Gives back:** The value, or the limit it passed. **Shown by:** [bilkent/levels.js](../../examples/bilkent/levels.js), [bilkent/world.js](../../examples/bilkent/world.js).
+**Gives back:** The value, or the limit it passed. **Shown by:** [bilkent/around/country.js](../../examples/bilkent/around/country.js), [bilkent/levels.js](../../examples/bilkent/levels.js).

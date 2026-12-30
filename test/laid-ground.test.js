@@ -7,6 +7,7 @@ import { beamsAlong } from '../geometry/ground/area-edges.js';
 import { basinArea, roundOutline } from '../geometry/ground/basin.js';
 import { gradeWays } from '../geometry/ground/graded-ways.js';
 import { workedHeights } from '../geometry/ground/ground-heights.js';
+import { layCountry } from '../geometry/ground/laid-country.js';
 import { layGround } from '../geometry/ground/laid-ground.js';
 import { flightsAlong, flightsRound, layFlight } from '../geometry/ground/outdoor-flight.js';
 import { convexParts, cutBy, squaresUnder, wayGround } from '../math/plane/polygon-cut.js';
@@ -333,6 +334,47 @@ test('a flight has the steps it is told, level landings, and refuses more landin
   assert.equal(lane[0].landings.length, 2);
 });
 
+test('a shared edge between the two halves of a road belongs to the road throughout', () => {
+  const line = [
+      [1.1, 0.3],
+      [55.5, 277.7],
+    ],
+    ground = layGround({
+      rect: { x0: 0, x1: 64, z0: 0, z1: 288 },
+      heightAt: () => 0,
+      areas: [{ line, width: 7, surface: 'asphalt', rise: -0.13 }],
+    });
+  for (let i = 0; i <= 2000; i++) {
+    const [x, z] = line[0].map((v, axis) => v + ((line[1][axis] - v) * i) / 2000);
+    assert.equal(ground.surfaceAt(x, z), 'asphalt');
+    near(ground.heightAt(x, z), -0.13);
+  }
+});
+
+test('a road crosses from fine to broad squares on a slope without a step', () => {
+  const area = {
+      line: [
+        [-60, -11],
+        [60, -11],
+      ],
+      width: 6,
+      surface: 'asphalt',
+      rise: -0.13,
+    },
+    country = layCountry({
+      size: 64,
+      cell: 2,
+      heightAt: (x, z) => (x * x + z * z) * 0.003,
+      areas: [area],
+      round: { size: 128, cell: 16, areas: [area] },
+    });
+  for (const edge of [-32, 32]) {
+    near(country.heightAt(edge, -11), country.heightAt(edge + Math.sign(edge) * 1e-6, -11));
+    near(country.heightAt(-9, edge), country.heightAt(-9, edge + Math.sign(edge) * 1e-6));
+  }
+  near(country.heightAt(0, -11), 0.003 * 122 - 0.13);
+});
+
 test('an edge follows the land where it bends, and leaves no hole at a sharp corner', () => {
   // land that falls away from the line x = 0 on both sides, and a terrace over it that ends in a sharp corner
   const heightAt = x => -Math.abs(x) * 0.3,
@@ -378,6 +420,63 @@ test('a kerb shows its end only where nothing goes on from it', () => {
   assert.ok(beams[0].open[0] && beams.at(-1).open[1]);
   assert.equal(beams.filter(({ open }) => open[0]).length, 1);
   assert.equal(beamsAlong({ line: [[0, 0], [9, 0], [9, 9], [0, 9]], closed: true, width: 0.2, beyond: () => 'grass', levels: () => [0, 0.12] }).filter(({ open }) => open[0] || open[1]).length, 0); // prettier-ignore
+});
+
+test('a land given in large pieces is the one given in small', () => {
+  const field = { points: [[-900, -900], [-900, 900], [900, 900], [900, -900]], surface: 'soil', colour: 0x7a6a50 }, // prettier-ignore
+    yard = { points: [[-60, -50], [-60, 40], [30, 40], [30, -50]], surface: 'gravel', colour: 0x8a8478, edge: false }, // prettier-ignore
+    lane = { line: [[-400, -30], [0, 10], [400, 80]], width: 5, surface: 'asphalt', colour: 0x8a8478, edge: false }, // prettier-ignore
+    lay = tile =>
+      layGround({
+        heightAt: (x, z) => x / 40 + z / 90,
+        rect: { x0: -512, z0: -512, x1: 512, z1: 512 },
+        areas: [field, yard, lane],
+        cell: 16,
+        tile,
+      }),
+    [wide, narrow] = [512, 64].map(lay);
+  const sizeOf = ground => {
+    let sum = 0;
+    for (const box of ground.boxes()) {
+      const { position: p, faces } = ground.buildBox(box);
+      for (let f = 0; f < faces; f++)
+        for (const [a, b, c] of [
+          [0, 3, 6],
+          [6, 3, 9],
+        ].map(three => three.map(n => f * 12 + n)))
+          sum += ((p[b + 2] - p[a + 2]) * (p[c] - p[a]) - (p[b] - p[a]) * (p[c + 2] - p[a + 2])) / 2;
+    }
+    return sum;
+  };
+  assert.ok(Math.abs(sizeOf(wide) - 1024 * 1024) < 1 && Math.abs(sizeOf(narrow) - 1024 * 1024) < 1);
+  for (let i = 0; i < 2000; i++) {
+    const [x, z] = [Math.sin(i * 12.9) * 500, Math.sin(i * 78.2) * 500];
+    assert.equal(wide.areaAt(x, z)?.surface, narrow.areaAt(x, z)?.surface);
+    assert.equal(wide.heightAt(x, z), narrow.heightAt(x, z));
+  }
+});
+
+test('a road that continues in smaller squares outside a town joins at their actual grade', () => {
+  const way = {
+    line: [
+      [-64, -11],
+      [64, -11],
+    ],
+    width: 7,
+    surface: 'asphalt',
+    rise: -0.13,
+  };
+  const land = layCountry({
+    size: 64,
+    cell: 2,
+    heightAt: (x, z) => (x * x + z * z) * 0.003,
+    areas: [way],
+    round: { size: 128, cell: 16, fine: 4, ways: [way] },
+  });
+  for (const x of [-32, 32]) {
+    for (const z of [-13, -12, -11, -10, -9]) near(land.heightAt(x, z), land.heightAt(x + Math.sign(x) * 1e-6, z));
+    near(land.heightAt(x, -12), 0.003 * (32 ** 2 + 12 ** 2) - 0.13);
+  }
 });
 
 test('a part is filed in every square it reaches into, and a long one aslant not in all beside it', () => {

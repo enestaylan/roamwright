@@ -23,13 +23,16 @@
  * @module
  */
 import * as THREE from 'three';
+import { TUFT_SHAPE } from '../../geometry/plants/plant-tuft.js';
 import { beginLandTiles, layCountry, takeLandTiles } from '../../geometry/ground/laid-country.js';
 import { createLaidCover } from '../../geometry/ground/laid-cover.js';
+import { cardOnly } from '../../geometry/rooms/card-only.js';
 import { createBreather } from '../../runtime/loading/lazy-sets.js';
 import { cityUniforms, createCityMaterial } from '../towns/city-material.js';
 import { cityMesh } from '../towns/city-mesh.js';
 import { createBasinWater } from '../water/basin-water.js';
 import { createSimpleWater } from '../water/water-simple.js';
+import { createLandNearby } from './land-nearby.js';
 
 const BOUND = 0.445; // of the side: how far from the middle one gets
 
@@ -42,27 +45,33 @@ const BOUND = 0.445; // of the side: how far from the middle one gets
  * @param {(x: number, z: number) => number} [o.heightAt] The bare land, metres; a plain unless given.
  * @param {object[]} [o.grades=[]] Where it is worked level or to a slope, as `workedHeights` takes them.
  * @param {object[]} [o.areas=[]] @param {object} [o.base] @param {object[]} [o.flights=[]] @param {object[]} [o.holes=[]] @param {object[]} [o.kerbs=[]] @param {number} [o.cell=2] As `layGround` takes them.
+ * @param {number} [o.tile=48] The side of the squares it is drawn in, metres: larger ones are fewer draws and a little more beside the picture.
  * @param {object[]} [o.basins=[]] Pools, as `basinArea` takes them; they lie over all areas.
- * @param {ReturnType<import('../../geometry/land/natural-cover.js').createNaturalCover>} [o.cover] What its grass is like, from place to place: blades then stand about the visitor on all that is
- *   laid as grass, and its earth lies bare on `ways` and along paving that feet cut the corners of. Without it the areas supply their own turf.
+ * @param {ReturnType<import('../../geometry/land/natural-cover.js').createNaturalCover>} [o.cover] What its grass is like, from place to place: blades then stand about the visitor on what is
+ *   laid as grass clear of paving and edging by a tuft’s spread (`growsAt(x, z)`), and its earth lies bare on `ways` and along paving that feet cut the corners of. Without it the areas supply their own turf.
  * @param {number} [o.bound] How far from the middle the visitor gets, metres; not quite to the edge of the finer land if not given.
+ * @param {ReturnType<import('../../motion/visitor/soft-border.js').borderBeside>} [o.border] In the place of `bound`, a border that follows the ways and places one may visit.
+ * @param {number} [o.softBorder=0] Metres before either over which whoever goes on out grows slower, so that they stand without a wall (`slackenAtBorder`).
  * @param {object[]} [o.roads=[]] The world's roads, for its map; they are drawn only where an area is laid for them.
- * @param {{ size: number, cell?: number, base?: object, areas?: object[], ways?: object[], hem?: number, later?: number }} [o.round] The country round it, laid in the same way but coarser: `size` metres
- *   across, in squares of `cell` (16); `areas` its own, `ways` its roads, laid as finely as the land itself, `hem` how far its finer middle hangs down at the seam (2), `later` how far
- *   from the origin a tile lies, metres, that is only laid when all else stands and the visitor already looks about.
+ * @param {{ size?: number, rect?: object, cell?: number, base?: object, areas?: object[], ways?: object[], hem?: number, later?: number }} [o.round] The country round it, laid in the same way but coarser: `size` metres
+ *   across, or in a `rect` as the land itself, in squares of `cell` (16); `areas` its own, `ways` its roads, laid as finely as the land itself, `hem` how far its finer middle hangs down at the seam (2), `later` how
+ *   far from the origin a road lies wholly, metres, that is laid finely only when the visitor comes as near as that: until then it lies there plainly, in its own colours, without kerbs.
  * @param {number | null} [o.seaLevel=null] The height of a sea, metres. @param {object | null} [o.sea] Draws it (`createSimpleWater`), over all the land there is; if
  *   not given, the water at `seaLevel` is another's to draw.
+ * @param {number} [o.rim=size/2] How far from the middle the haze closes over the land's end, metres; farther where a country is drawn beyond it (`createFarCountry`).
  * @param {ReturnType<typeof cityUniforms>} [o.uniforms] The light its stuffs share with the houses': night, wet. @param {THREE.Material} [o.material] What the ground is drawn with.
- * @param {object[]} [o.fans] How to lay the `setts` whose seed is 4 to 7: a row for each of them (`SETT_FANS`, city-material.js).
+ * @param {object[]} [o.fans] How to lay the `setts` whose seed is 4 to 8: a row for each of them (`SETT_FANS`, city-material.js).
  * @param {object} [o.water] Changes to the pools' water (`createBasinWater`).
  * @param {object | false} [o.turf] Changes to `LAID_TURF`, how the grass of its areas of `grass` stands (`createLaidCover`), which a world with a sky grows about the visitor; false for none.
  * @param {number} [o.seed=0] Other patches in it; the world's own unless given.
  * @param {object | null} [o.builders] A pool whose workers do `landJobs` of these same options: a large land then stands in a share of the time. The page builds the tiles itself unless given.
+ * @param {boolean} [o.whole=false] Whether the page was opened on a level that holds nothing back: all is laid finely then, the nearest first.
  * @param {() => Promise<void>} [o.breathe] Waited for between two tiles of the ground, so that the page goes on.
  * @returns {Promise<{ mesh: THREE.Group, groundAt: Function, bareAt: Function, map: object, surfaceAt: Function, areaAt: Function, cover?: () => object, growsAt?: Function, solids: object[], strikes: object[], seaLevel: number | null,
- *   size: number, bound: number, roads: object[], uniforms: object, water: object, pools: object[], farther: Promise<void>, update: (elapsed: number, air?: object) => void, dispose: () => void }>} What `createWorldLand` gives, and
+ *   size: number, bound: number, roads: object[], uniforms: object, water: object, pools: object[], farther: Promise<void>, follow: (level: { reach?: number }) => void, laidBefore: (at: { x: number, z: number }) => Promise<void> | null, update: (elapsed: number, air?: object, eye?: object, seconds?: number) => void, dispose: () => void }>} What `createWorldLand` gives, and
  *   `solids`, the steps' rails for `spaces.addSolids`; `strikes`, where the fountains fall, for their sound; `pools`, its basins as `basinArea` gives them, for `createBasinMirror`;
- *   `bareAt` and `map.ground` sample the surface without raised rims for the relief and plants; `farther` when what `round.later` puts off lies too.
+ *   `bareAt` and `map.ground` sample the surface without raised rims for the relief and plants; `farther`: when what of `round.later` was near the visitor at first lies finely;
+ *   `laidBefore`: lays it finely round a place before somebody is set down there, null where it lies so already; `update` needs their `eye` and the `seconds` since the last frame for it.
  */
 export async function createLaidLand({
   parent,
@@ -76,11 +85,15 @@ export async function createLaidLand({
   holes = [],
   kerbs = [],
   cell = 2,
+  tile,
   basins = [],
   cover = null,
   bound,
+  border,
+  softBorder = 0,
   roads = [],
   round = null,
+  rim,
   seaLevel = null,
   sea = null,
   fans,
@@ -90,34 +103,52 @@ export async function createLaidLand({
   turf = {},
   seed = 0,
   builders = null,
+  whole: isWhole = false,
   breathe = createBreather(),
 }) {
-  const mesh = new THREE.Group();
+  const mesh = new THREE.Group(),
+    plain = new Map(); // what lies for now where a road is far away, by the number of its tile
   function lay(faces) {
-    const tile = cityMesh(faces, material);
+    const tile = Object.assign(cityMesh(faces, material), { name: 'laid land' });
+    cardOnly(tile.geometry, { isOwn: true }); // whoever asks for a height asks `laid`
     tile.matrixAutoUpdate = false;
     mesh.add(tile);
+    return tile;
+  }
+  function takeUp(tile) {
+    plain.get(tile)?.removeFromParent();
+    plain.get(tile)?.geometry.dispose();
+    plain.delete(tile);
   }
   // workers begin before the page lays its own, for that takes a second of a large land
   const started = builders?.pooled() && beginLandTiles(builders),
-    laid = layCountry({ size, rect, heightAt, grades, areas, base, flights, holes, kerbs, cell, basins, round, cover });
-  let isGone = false;
-  async function layHere(from, to) {
-    for (let i = from; i < to && !isGone; i++) {
-      const faces = laid.buildTile(i);
-      if (faces.faces) lay(faces);
+    laid = layCountry({ size, rect, heightAt, grades, areas, base, flights, holes, kerbs, cell, tile, basins, round, cover });
+  async function layHere(from, to, build, take) {
+    for (let i = from; i < to; i++) {
+      const faces = build(i);
+      if (faces.faces) take(faces, i);
       await breathe();
     }
   }
-  if (started) await takeLandTiles(started, lay, laid, breathe);
-  else await layHere(0, laid.first);
-  // the far country comes while one already looks about
   const isPutOff = laid.first < laid.tiles.length,
-    farther = !isPutOff
-      ? Promise.resolve()
-      : started
-        ? takeLandTiles(beginLandTiles(builders, undefined, true), faces => !isGone && lay(faces), laid, breathe)
-        : layHere(laid.first, laid.tiles.length);
+    layPlain = (faces, tile) => plain.set(tile, lay(faces)),
+    plainly = isPutOff && started && beginLandTiles(builders, undefined, true);
+  if (started) await Promise.all([takeLandTiles(started, lay, laid, breathe), plainly && takeLandTiles(plainly, layPlain, laid, breathe)]);
+  else {
+    await layHere(0, laid.first, laid.buildTile, lay);
+    await layHere(laid.first, laid.tiles.length, laid.buildPlain, layPlain);
+  }
+  laid.letGoPlain();
+  const nearby = isPutOff
+    ? createLandNearby({
+        country: laid,
+        show: lay,
+        take: takeUp,
+        builders: started ? builders : null,
+        reach: isWhole ? Infinity : round.later,
+        breathe,
+      })
+    : null;
   const { half, whole, worked, pools } = laid;
   const waves =
     sea && seaLevel !== null
@@ -133,9 +164,12 @@ export async function createLaidLand({
   parent.add(mesh);
   const grass = turf && (cover ?? createLaidCover({ laidAt: laid.laidAt, turf, seed }));
   return {
-    ...{ mesh, water, pools, uniforms, roads, seaLevel, farther },
+    ...{ mesh, water, pools, uniforms, roads, seaLevel },
+    farther: nearby?.settled ?? Promise.resolve(),
+    laidBefore: at => nearby?.laidBefore(at) ?? null,
+    follow: ({ reach = 1 }) => nearby?.setReach(reach === Infinity ? Infinity : round.later),
     // the grass a world grows on it by itself: only where grass is laid
-    ...(grass && { cover: () => grass, growsAt: (x, z) => laid.laidAt(x, z)?.surface === 'grass' }),
+    ...(grass && { cover: () => grass, growsAt: (x, z) => laid.growsAt(x, z, TUFT_SHAPE.spread) }),
     map: { ground: laid.bareAt }, // a relief of a kilometre shows no kerb
     ...{
       bareAt: laid.bareAt,
@@ -145,17 +179,18 @@ export async function createLaidLand({
       solids: laid.solids,
       strikes: water.strikes,
     },
-    ...{ size: whole * 2, bound: bound ?? Math.round(half * 2 * BOUND) },
+    ...{ size: whole * 2, bound: bound ?? Math.round(half * 2 * BOUND), border, softBorder, rim },
     // the hour and the weather, where the world has a sky
-    update(elapsed, air) {
+    update(elapsed, air, eye, seconds = 0) {
       clock.value = elapsed;
+      if (eye) nearby?.follow(seconds, eye);
       waves?.update(elapsed);
       if (!air) return;
       uniforms.uNight.value = 1 - Math.min(1, Math.max(0, air.day));
       uniforms.uWet.value = air.wet ?? 0;
     },
     dispose() {
-      isGone = true;
+      nearby?.dispose();
       water.dispose();
       waves?.dispose();
       for (const tile of mesh.children) tile.geometry?.dispose();

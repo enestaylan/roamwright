@@ -6,6 +6,9 @@ import { test } from 'node:test';
 
 import { closedBody } from '../examples/bilkent/bodies.js';
 import { BUILDINGS, plans } from '../examples/bilkent/buildings.js';
+import { groundOf } from '../examples/bilkent/center/place.js';
+import { centerGrounds } from '../examples/bilkent/center/grounds.js';
+import { PLAIN, RAISED } from '../examples/bilkent/outskirts.js';
 import { HOUSES } from '../examples/bilkent/data/houses.js';
 import { COMPANY } from '../examples/bilkent/graduate-company.js';
 import { campusGround } from '../examples/bilkent/ground.js';
@@ -23,12 +26,46 @@ import { insidePolygon } from '../math/plane/polygon.js';
 import { PLACE_FIELDS } from '../rendering/maps/place-kinds.js';
 import { checkWholeRows } from '../runtime/kinds/check-rows.js';
 
-const campus = layCountry(campusGround(plans));
+const campus = layCountry(campusGround(plans)),
+  // It stands by files of its own (examples/bilkent/odeon/) in place of a body, and its doors open on the stone those lay.
+  OF_ITSELF = 'odeon';
 
 test('every file of a building is on the campus, in place of a closed body', () => {
-  const files = readdirSync(new URL('../examples/bilkent/buildings/', import.meta.url)).map(name => name.replace(/\.js$/, ''));
+  const files = readdirSync(new URL('../examples/bilkent/buildings/', import.meta.url)).map(name => name.replace(/\.js$/, '')),
+    bodies = [...HOUSES, ...PLAIN.filter(({ way }) => RAISED.has(way))];
   assert.deepEqual(files.filter(name => !BUILDINGS[name]), [], 'to be named in examples/bilkent/buildings.js'); // prettier-ignore
-  assert.deepEqual(files.filter(name => !HOUSES.some(({ file }) => file === name)), [], 'with no body in data/houses.js'); // prettier-ignore
+  assert.deepEqual(files.filter(name => name !== OF_ITSELF && !bodies.some(({ file }) => file === name)), [], 'without a mapped body'); // prettier-ignore
+});
+
+test('the whole Center footprint, including the annex, stays clear of trees and plain buildings', () => {
+  const outline = BUILDINGS.center.default.outline.map(([x, z]) => groundOf.onMap(x, z));
+  for (const { x, z } of centerGrounds.trees) assert.ok(!insidePolygon(outline, x, z), `tree at ${x}, ${z}`);
+  for (const { way, points } of PLAIN) {
+    if (RAISED.has(way)) continue;
+    assert.ok(!points.some(([x, z]) => insidePolygon(outline, x, z)), `overlapping way ${way}`);
+  }
+});
+
+test('every marked space in the Center car park is available to the cars, clear of the crossing and trolley return', () => {
+  const { areas, bays } = centerGrounds,
+    lot = areas.find(({ surface, points }) => surface === 'asphalt' && points).points,
+    stripes = areas
+      .filter(({ surface, points }) => surface === 'paint' && points[2][0] - points[0][0] < 0.11)
+      .map(({ points: [[left, start], , [right, end]] }) => ({ x: (left + right) / 2, z: (start + end) / 2 })),
+    spaces = stripes.filter(({ x, z }) => stripes.some(other => other.z === z && Math.abs(other.x - x - 2.55) < 0.001));
+  assert.ok(spaces.length);
+  assert.equal(spaces.length, bays.length);
+  for (const { x, z } of spaces)
+    assert.ok(
+      bays.some(bay => Math.abs(bay.x - x - 1.275) < 0.001 && Math.abs(bay.z - z) < 0.06),
+      `no cars beside ${x}, ${z}`,
+    );
+  for (const { x, z } of bays) {
+    assert.ok(x < 796 || x > 806 || z > -1562, 'crossing');
+    assert.ok(Math.abs(x - 815.75) > 2.55 || Math.abs(z + 1555.3) > 2.5, 'trolley return');
+    for (const dx of [-1.275, 1.275])
+      for (const dz of [-2.5, 2.5]) assert.ok(insidePolygon(lot, x + dx, z + dz), `off the asphalt at ${x}, ${z}`);
+  }
 });
 
 test('the page takes every place that has a name', () => {
@@ -135,7 +172,7 @@ test('every road is level across, and its kerb stands in the ground on either si
 
 test('the ground comes up to the doors of the buildings one walks into', () => {
   const off = [];
-  for (const plan of plans) {
+  for (const plan of plans.filter(({ name }) => name !== BUILDINGS[OF_ITSELF].default.name)) {
     const { doors, at, y, turn = 0, name } = readBuilding(plan),
       [cos, sin] = [Math.cos(turn), Math.sin(turn)];
     for (const door of doors.filter(({ isOuter, barred, b }) => isOuter && !barred && b === null)) {
@@ -189,7 +226,8 @@ test('no steps of the map run through those a house brings with it', () => {
 });
 
 test('every closed body is a building that can be read, on its own outline', () => {
-  for (const house of HOUSES) {
+  // the school's houses are built whole by `lojmans/school.js`
+  for (const house of HOUSES.filter(({ ofSchool }) => !ofSchool)) {
     const { outline, at } = readBuilding(closedBody(house, campus.heightAt)),
       [first] = readMapLine(house.line);
     assert.ok(outline.length > 2 && Math.hypot(outline[0][0] + at[0] - first[0], outline[0][1] + at[1] - first[1]) < 400, house.name);

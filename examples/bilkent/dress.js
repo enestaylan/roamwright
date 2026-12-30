@@ -51,8 +51,34 @@ export const DRESSED = {
   },
 };
 
+/** In a raked hall the seats climb past the height of the notice boards. Keep the door and projection fittings. */
+export const AUDIENCE = DRESSED.dressing.filter(
+  ({ thing, at }) =>
+    at === 'seat' || ['lightSwitch', 'exitSign', 'hungProjector', 'wallSocket', 'smokeDetector', 'ceilingGrille'].includes(thing),
+);
+
 /** The same for the houses of art, design and architecture: their corridors, halls and stairs hung with the students' work. */
 export const STUDIOS = { ...DRESSED, dressing: artSchoolDressing({ texts: COMMON }) };
+
+// In the short bays between studio doors there is room for three students on a bench.
+export const STUDIO_PASSAGE = {
+  dressing: artSchoolDressing({ texts: COMMON, waiting: { wide: 1.86, cloth: 0x473b36 } }),
+  style: { extinguisher: { cabinet: true }, sortingBins: { colors: [0x2f5f9a, 0xc79a2f, 0x3f7a4a] } },
+};
+
+/** Numbered rooms and the grey metal and glass doors to the drawing studios in the art school. */
+export const GLAZED_STUDIOS = {
+  ...STUDIOS,
+  called: {},
+  doors: { ...STUDIOS.doors, drawingStudio: { color: 0x575958, panes: [1, 1], foot: 0.22, closer: true } },
+};
+
+/** The flat classrooms in the art school have blue chairs in pairs behind pale desks. */
+export const PAIRED_DESKS = {
+  use: 'deskClassroom',
+  serves: 'classroom',
+  style: { tubeTable: { top: { color: 0xe4ddce } }, shellChair: { shell: 0x283149 } },
+};
 
 /** And for a house where one only hears lectures: the same without that work. */
 export const LECTURES = { ...DRESSED, dressing: artSchoolDressing({ texts: COMMON, work: false }) };
@@ -119,6 +145,15 @@ export const standing = (texts, ...places) => ({
  * @returns {object} A row for a room's `things`.
  */
 export const picture = (...places) => ({ thing: 'framedPicture', wide: 0.9, high: 1.2, y: 1.7, places });
+
+/**
+ * Hangs up posters of students' works, 90 by 120 cm on thin board, each 0.03 m off its wall.
+ *
+ * @param {string[]} titles What they are called; each poster picks one.
+ * @param {...number[]} places Each `[x, z, yaw]`, metres and radians.
+ * @returns {object} A row for a room's `things`.
+ */
+export const posters = (titles, ...places) => ({ thing: 'studyPoster', titles, y: 1.62, places });
 
 /** What the houses have in common of which only the entrance hall is walked into: pale walls over a foot of stone, and a floor of granite. */
 export const PLAIN_HOUSE = {

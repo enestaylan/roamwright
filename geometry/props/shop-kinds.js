@@ -22,6 +22,9 @@ const roomOfLine = (line, high) => {
   return { wide, deep, high };
 };
 
+// What one does before the shelves of a shop, on whichever side of them there is room to stand.
+const BROWSED = ['front', 'back'].map(side => ({ side, does: { browse: 5, choose: 2, rest: 2 } }));
+
 /**
  * The recipes of a shop's and a café's things, by name, as `buildThing` takes them.
  * @type {Object<string, { title: string, usual?: object, recipe: object }>}
@@ -35,6 +38,7 @@ export const SHOP = {
       back: sides === 2 ? deep + 0.01 : 0.02,
     }),
     title: 'Shop shelves',
+    stands: BROWSED,
     recipe: { shelves: { part: displayShelves } },
   },
   bookDisplay: {
@@ -45,6 +49,7 @@ export const SHOP = {
       back: sides === 2 ? deep + 0.01 : 0.02,
     }),
     title: 'Shelves of books',
+    stands: BROWSED,
     usual: { goods: 'books', sides: 2, metal: 0x8a6a48 },
     recipe: { shelves: { part: displayShelves } },
   },
@@ -67,6 +72,10 @@ export const SHOP = {
   },
   shopCounter: {
     title: 'Counter to pay at',
+    stands: [
+      { side: 'front', apart: 1.1, does: { rest: 5, phone: 0.5 } },
+      { side: 'back', off: 0.38, along: 0.35, staff: 'seller', does: { rest: 6, scan: 1, phone: 1 } },
+    ],
     usual: { wide: 1.6, deep: 0.65, high: 0.95 },
     recipe: { case: { part: counterCase }, till: { part: till, on: 'case.top', wide: 0.4, deep: 0.42, high: 0.44 } },
   },
@@ -87,6 +96,7 @@ export const SHOP = {
   },
   espressoMachine: {
     title: 'Espresso machine',
+    takesRoom: ({ wide = 0.78, deep = 0.52, high = 0.5 }) => ({ wide, deep: deep + 0.06, high, back: deep / 2 }), // its handles stand out before it
     usual: { wide: 0.78, deep: 0.52, high: 0.5 },
     recipe: { machine: { part: coffeeMachine } },
   },
@@ -124,7 +134,10 @@ export const SHOP = {
 export const DEVOTION = {
   rowedCarpet: { title: 'Carpet woven in rows', bars: false, recipe: { carpet: { part: rowedCarpet } } },
   wallNiche: {
-    takesRoom: ({ wide = 1.1, high = 2.6 }) => ({ wide: wide + 0.7, deep: 0.45, high, back: 0 }),
+    takesRoom: ({ wide = 1.1, high = 2.6, aslant = 0 }) => ({
+      ...{ wide: wide + 0.7, high, back: 0 },
+      deep: 0.45 + (wide + 0.7) * Math.sin(Math.abs(aslant)),
+    }),
     title: 'Niche in a wall',
     recipe: { niche: { part: wallNiche } },
   },

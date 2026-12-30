@@ -92,7 +92,8 @@ const breath = () => new Promise(done => setTimeout(done)); // the page draws an
  * @param {number} [options.seed=0] Decides all that is left to chance.
  * @param {object | Function} [options.land] For `createWorldLand`: `size`, `heightAt`, `hills`, `sea`, `colorAt` ... Without a height of its own
  *   the land is a valley, level where the roads and the houses are. A function may give another land, or a promise of one (`createLaidLand`,
- *   `quarterLand`): `groundAt`, `seaLevel`, `size`, `bound`, `roads`; if it does not lie round the origin, `extent`, `{ cx, cz, bx, bz }`, the middle and
+ *   `quarterLand`): `groundAt`, `seaLevel`, `size`, `bound`, `roads`; `border`, in place of `bound` one that follows the ways (`borderBeside`); `softBorder`,
+ *   metres before either over which whoever goes on out slackens; if it does not lie round the origin, `extent`, `{ cx, cz, bx, bz }`, the middle and
  *   half the sides of what one can reach; and `map`, what the world's map is told of it over the usual (`streets`, `houses`, `reach` ...);
  *   it is told a `breathe` to wait for between two parts of it, which gives a frame back only after a long slice, as none shows anything yet.
  * @param {{ line: number[][], name?: string, width?: number, surface?: 'earth' | 'cobbles' | 'fieldstones' | 'ruts', riser?: number }[]} [options.roads=[]]
@@ -298,6 +299,7 @@ export async function createWorld(options = {}) {
         workers: world.workers,
         surfaces: world.stuffs?.uniforms,
         keepLevel: rows.map(({ x, z }) => [x, z]),
+        whole: isWhole,
         breathe: createBreather({ unseen: () => !drawn }), // no frame shows anything yet: one given back is only waited for
       })),
       waterLevel = land.seaLevel ?? undefined,
@@ -306,9 +308,9 @@ export async function createWorld(options = {}) {
         name, // where one stands, far from any place that has a name
         flyable: true,
         ground: land.groundAt,
-        bound: land.bound,
         rim: land.rim ?? land.size / 2,
-        ...land.extent, // of a land that does not lie round the origin
+        ...{ bound: land.bound, border: land.border, softBorder: land.softBorder },
+        ...(land.border?.extent ?? land.extent), // of a land that does not lie round the origin
         waterLevel,
         water: waterLevel !== undefined, // which holds one who flies, and is not waded into over the knee
       }));
@@ -387,6 +389,7 @@ export async function createWorld(options = {}) {
       await painted();
     });
     world.addresses?.begin(); // by the houses and the trees that stand now
+    const underfoot = world.land.laidBefore?.(camera.position);
     const programs = makes.warm && createWorldWarmup({ renderer, scene, camera, picture: world.picture, make: makes.warm });
     if (programs) undo.push(programs.dispose);
     // the card makes its shaders while the page waits for its workers; not yet where lamps are still to shine, which changes them
@@ -394,7 +397,7 @@ export async function createWorld(options = {}) {
     begun?.catch(() => {}); // (it is told of below)
     await begin('waiting');
     await progress.everyOne({
-      ground: settled,
+      ground: Promise.all([settled, underfoot]),
       stuffs: world.stuffs?.ready,
       trees: world.trees?.ready,
       sky: world.sky?.ready,
@@ -456,6 +459,7 @@ export async function createWorld(options = {}) {
     if (world.people) levels.follow({ people: true, crowd: true }, level => world.people.follow?.(level));
     if (world.trees) levels.follow({}, level => world.trees.follow?.(level));
     if (world.grass) levels.follow({}, level => world.grass.follow?.(level));
+    levels.follow({}, level => world.land.follow?.(level));
     const quality = (world.quality = makes.quality({
       ...view,
       picture,
@@ -587,6 +591,7 @@ export async function createWorld(options = {}) {
       (places.length &&
         makes.names?.({
           ...{ renderer, camera, canvas, spaces, places, host, stage: stage.view },
+          ...(land.bareAt && { groundAt: land.bareAt }),
           mayShow: () => !world.page.element.hidden && !world.map?.isOpen?.(),
           getNight: () => (sky ? 1 - sky.env.day : 0),
           keepClear: () => ['compass', 'locname', 'btns', 'minimap', 'quality', 'debug', 'keys'].map(world.page.edges.at),

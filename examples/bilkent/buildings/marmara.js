@@ -6,13 +6,13 @@
  */
 import { cafeTables } from 'roamwright/geometry/rooms/cafe-tables.js';
 
-const TRAVERTINE = 0xcdb793,
+const TRAVERTINE = 0x958f79,
   PURPLE = { cloth: 0x4b2a63, figures: [], border: 0.02 },
   WALNUT = 0x80533a,
   BEECH = 0xb98d5e,
   STEEL = 0x8f969a,
   LEAF = { color: 0x7e868a, panes: true },
-  GLASS_WALL = { wide: 5, high: 6.6, across: 4, up: [2.4, 2.1, 2.1], frame: STEEL, doors: [0.125, 0.375, 0.625, 0.875] };
+  GLASS_WALL = { wide: 5, high: 6.6, across: 4, up: [2.4, 2.1, 2.1], frame: STEEL, coat: 0x36464e, doors: [0.125, 0.375, 0.625, 0.875] };
 
 /** The glass door from the lower hall to the terrace, in the plan's frame. */
 export const TERRACE_DOOR = [21.7, -13.9];
@@ -503,7 +503,7 @@ export default {
     },
   ],
   front: {
-    wall: { surface: 'stone', colour: TRAVERTINE },
+    wall: { surface: 'travertinePanels', colour: TRAVERTINE, wear: 0.19 },
     thick: 0.5,
     windows: { every: 4.5, width: 0.45, group: 3, gap: 0.45, sill: 0.5, head: 3, panes: [1, 2], bar: 0.035, frame: 0x3c3a36 },
     crown: { kind: 'none' },
@@ -515,12 +515,12 @@ export default {
       near: [-0.4, -24],
       storeys: [1],
       windows: {
-        ...{ at: [[10, 0.5], 12, [14.4, 0.5], 16.4, [18.6, 0.5], 20.5, [23, 0.5], 25, [27.4, 0.5], [29, 1.9], [31, 0.5], [32.2, 1.15]], group: 1 }, // prettier-ignore
+        ...{ at: [{ at: 10, width: 0.5 }, 12, { at: 14.4, width: 0.5 }, 16.4, { at: 18.6, width: 0.5 }, 20.5, { at: 23, width: 0.5 }, 25, { at: 27.4, width: 0.5 }, { at: 29, width: 1.9 }, { at: 31, width: 0.5 }, { at: 32.2, width: 1.15 }], group: 1 }, // prettier-ignore
         ...{ width: 1.5, sill: 0.03, head: 3.2, panes: [2, 2] },
       },
     },
-    { near: [6.7, 9], storeys: [2], windows: { at: [1.3, [3.6, 0.45, 0.2, 3.25], 9.4, 10.6], ...SLOT } },
-    { near: [6.7, 9], storeys: [1], windows: { at: [[2.3, 0.6, 0.4, 2.7]], group: 1 } },
+    { near: [6.7, 9], storeys: [2], windows: { at: [1.3, { at: 3.6, width: 0.45, sill: 0.2, head: 3.25 }, 9.4, 10.6], ...SLOT } },
+    { near: [6.7, 9], storeys: [1], windows: { at: [{ at: 2.3, width: 0.6, sill: 0.4, head: 2.7 }], group: 1 } },
     { near: [16.5, 14], windows: null }, // the south end is bare
     { near: [21.8, -23.75], piers: { every: 6.4, width: 0.16, out: 0.7, surface: 'metal', colour: 0xa8301f, wear: 0.1 } },
     {
@@ -685,13 +685,15 @@ export const around = {
       rail: { at: [0, 1], high: 0.9, bars: 1, surface: 'metal', colour: 0x55595c },
     },
   ],
-  // slate flags before the main door, and on either side of the steps to the north one, as far as the troughs stand
+  // slate flags before the main door and along the wall as far as the cash machine and the windows past it, and on either side of the steps to the north one, as far as the troughs stand
   aprons: [
     [
       [-6.5, 2.25],
       [-5.8, -5.4],
       [-4.3, -7.8],
-      [-1.7, -7.4],
+      [-3.9, -13.4],
+      [-1.2, -13.4],
+      [-1.3, -7.4],
       [-1.9, -3],
       [1.7, 2.75],
       [3.9, 5.6],

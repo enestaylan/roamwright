@@ -17,6 +17,25 @@ import { workedHeights } from './ground-heights.js';
 import { layGround } from './laid-ground.js';
 import { partsWithin } from '../../math/plane/polygon-cut.js';
 
+// The edge of a coarse square is straight between its corners. Put the finer nodes on that same line, including under a road.
+function joinedHeight(heightAt, { x0, x1, z0, z1 }, { cell = 16, fine }, has) {
+  return (x, z) => {
+    if (x === x0 || x === x1) {
+      const step = has?.(x + (x === x0 ? -1 : 1), z) ? fine : cell,
+        from = Math.floor(z / step) * step,
+        t = (z - from) / step;
+      return (1 - t) * heightAt(x, from) + t * heightAt(x, from + step);
+    }
+    if (z === z0 || z === z1) {
+      const step = has?.(x, z + (z === z0 ? -1 : 1)) ? fine : cell,
+        from = Math.floor(x / step) * step,
+        t = (x - from) / step;
+      return (1 - t) * heightAt(from, z) + t * heightAt(from + step, z);
+    }
+    return heightAt(x, z);
+  };
+}
+
 const VERGE = 6; // metres beside a road of the country that are laid as finely as it is
 
 // The squares of the country a road runs through, asked by any place in them.
@@ -71,16 +90,24 @@ function alongSquares(heightAt, cell, isFiner) {
 }
 
 // The coarser country round a land; its own squares end where the land's begin, and where its roads run.
-function roundOf({ size, cell = 16, fine, base, areas = [], ways = [], kerbs = [], flights = [], hem = 2 }, heightAt, inner) {
+function roundOf(
+  { size = 0, rect: told, cell = 16, fine, base, areas = [], ways = [], kerbs = [], flights = [], hem = 2 },
+  heightAt,
+  inner,
+) {
   const half = Math.ceil(size / 2 / cell) * cell,
-    rect = { x0: -half, z0: -half, x1: half, z1: half };
-  for (const side of Object.values(inner))
-    if (side % cell) throw new RangeError(`The land's side at ${side} m does not lie on the lines of the ${cell} m squares round it`);
+    rect = told ?? { x0: -half, z0: -half, x1: half, z1: half },
+    most = Math.max(...Object.values(rect).map(Math.abs));
+  for (const side of [...Object.values(inner), ...Object.values(rect)])
+    if (side % cell)
+      throw new RangeError(
+        `A side at ${side} m, of the land or of its country, does not lie on the lines of the ${cell} m squares round it`,
+      );
   const { squares, has } = squaresUnder([...ways, ...flights.map(({ from, to, width }) => ({ line: [from, to], width }))], kerbs, cell),
     isInner = (x, z) => x >= inner.x0 && x < inner.x1 && z >= inner.z0 && z < inner.z1,
     laid = { heightAt, rect, base, skirt: hem },
     ground = layGround({ ...laid, areas, cell, within: (x, z) => isInner(x, z) || has(x, z), tile: cell * 32 });
-  if (!ways.length && !kerbs.length && !flights.length) return { half, ground };
+  if (!ways.length && !kerbs.length && !flights.length) return { half: most, ground };
   const side = cell * 8,
     roads = layGround({
       ...laid,
@@ -96,15 +123,26 @@ function roundOf({ size, cell = 16, fine, base, areas = [], ways = [], kerbs = [
       [...squares].map(key => {
         const j = ((key + 32768) & 65535) - 32768, // both may be under 0
           i = (key - j) / 65536;
-        return `${Math.floor((i * cell + half) / side)},${Math.floor((j * cell + half) / side)}`;
+        return `${Math.floor((i * cell - rect.x0) / side)},${Math.floor((j * cell - rect.z0) / side)}`;
       }),
     );
+  let plain = null;
   return {
-    half,
+    half: most,
     ground,
     roads,
+    // the same squares with their roads and yards in their own colours, and without kerbs, stones and steps: what lies there until it is laid finely
+    plain: () =>
+      (plain ??= layGround({
+        ...laid,
+        areas: [...areas, ...ways].map(area => ({ ...area, edge: false })),
+        cell,
+        within: (x, z) => isInner(x, z) || !has(x, z),
+        tile: side,
+      })),
+    letGoPlain: () => (plain = null),
     has,
-    isCrossed: ({ x0, z0 }) => crossed.has(`${Math.floor((x0 + half) / side)},${Math.floor((z0 + half) / side)}`),
+    isCrossed: ({ x0, z0 }) => crossed.has(`${Math.floor((x0 - rect.x0) / side)},${Math.floor((z0 - rect.z0) / side)}`),
   };
 }
 
@@ -116,15 +154,17 @@ function roundOf({ size, cell = 16, fine, base, areas = [], ways = [], kerbs = [
  * @param {(x: number, z: number) => number} [o.heightAt] The bare land, metres; a plain unless given.
  * @param {object[]} [o.grades=[]] @param {object[]} [o.areas=[]] @param {object} [o.base] @param {object[]} [o.flights=[]] @param {object[]} [o.holes=[]] @param {object[]} [o.kerbs=[]] @param {number} [o.cell=2]
  *   As `workedHeights` and `layGround` take them; `flights` out in the country are laid there, as finely as its roads.
- * @param {object} [o.cover] How the grass is worn, as `layGround` takes it.
+ * @param {object} [o.cover] How the grass is worn, as `layGround` takes it. @param {number} [o.tile=48] The side of the land's own tiles, metres, as `layGround` takes it.
  * @param {object[]} [o.basins=[]] Pools, as `basinArea` takes them; they lie over all areas. One that lies wholly in the country is cut into its squares.
- * @param {{ size: number, cell?: number, base?: object, areas?: object[], ways?: object[], fine?: number, hem?: number, isDrawn?: boolean, later?: number }} [o.round] The country round it, `ways` the
+ * @param {{ size?: number, rect?: object, cell?: number, base?: object, areas?: object[], ways?: object[], fine?: number, hem?: number, isDrawn?: boolean, later?: number }} [o.round] The country round it, `size` metres across or in a `rect` as the land itself, `ways` the
  *   areas of its roads (`line`, `width`) and of its yards and courts (`points`), which are laid in squares of `fine` metres, as finely as the land itself unless given; not drawn (`isDrawn: false`)
- *   where something else lies on it, as a city to the horizon does. What lies wholly farther than `later` metres from the origin is built when all else lies.
- * @returns {{ heightAt: Function, bareAt: Function, surfaceAt: Function, areaAt: Function, laidAt: Function, worked: Function, solids: object[], pools: object[], half: number, whole: number, tiles: object[],
- *   first: number, buildTile: (index: number) => import('../builder/city-surface.js').CityFaces }} `bareAt` omits raised rims, `worked` has only grades, `half` and `whole` how far the land and
+ *   where something else lies on it, as a city to the horizon does. Its roads that lie wholly farther than `later` metres from the origin are laid finely when somebody comes near (`tiles` past the `first`), and until then plainly (`buildPlain`).
+ * @returns {{ heightAt: Function, bareAt: Function, surfaceAt: Function, growsAt: Function, areaAt: Function, laidAt: Function, worked: Function, solids: object[], pools: object[], half: number, whole: number, tiles: object[],
+ *   first: number, buildTile: (index: number) => import('../builder/city-surface.js').CityFaces,
+ *   buildPlain: (index: number) => import('../builder/city-surface.js').CityFaces, letGoPlain: () => void }} `growsAt(x, z, spread)` checks grass clearance as in `layGround`;
+ *   `bareAt` omits raised rims, `worked` has only grades, `half` and `whole` how far the land and
  *   the country go from the origin at most; `tiles` the squares they are built in, the land's own first and the nearest to the origin first of each; the `first` of
- *   them are all but those `round.later` puts off.
+ *   them are all but those `round.later` puts off, in whose place `buildPlain` lays the same roads in broad squares, without kerbs, stones and steps, from a ground of its own that `letGoPlain` lets go of.
  */
 export function layCountry({
   size = 384,
@@ -140,6 +180,7 @@ export function layCountry({
   basins = [],
   round = null,
   cover = null,
+  tile,
 }) {
   const side = Math.ceil(size / 2 / cell) * cell,
     pools = basins.map(basinArea),
@@ -152,12 +193,6 @@ export function layCountry({
     [near, far] = [false, true].map(isOut =>
       flights.filter(({ from, to }) => (!!round && !isInside((from[0] + to[0]) / 2, (from[1] + to[1]) / 2)) === isOut),
     ),
-    ground = layGround({
-      ...{ base, flights: near, holes, kerbs, cell, rect, cover },
-      heightAt: worked,
-      areas: [...areas, ...pools.filter(pool => !isFar(pool)).map(({ area }) => area)],
-      skirt: round ? (round.hem ?? 2) : 0,
-    }),
     coarse =
       round &&
       roundOf(
@@ -172,8 +207,16 @@ export function layCountry({
         worked,
         rect,
       ),
+    ground = layGround({
+      ...{ base, flights: near, holes, kerbs, cell, rect, cover, tile },
+      heightAt: round ? joinedHeight(worked, rect, { fine: cell, ...round }, coarse.has) : worked,
+      areas: [...areas, ...pools.filter(pool => !isFar(pool)).map(({ area }) => area)],
+      skirt: round ? (round.hem ?? 2) : 0,
+    }),
     from = name =>
-      coarse ? (x, z) => (isInside(x, z) ? ground : coarse.has?.(x, z) ? coarse.roads : coarse.ground)[name](x, z) : ground[name],
+      coarse
+        ? (x, z, spread) => (isInside(x, z) ? ground : coarse.has?.(x, z) ? coarse.roads : coarse.ground)[name](x, z, spread)
+        : ground[name],
     away = ({ x0, z0, x1, z1 }) => Math.hypot(x0 + x1, z0 + z1),
     tilesOf = (laid, isOne = () => true) =>
       (laid
@@ -189,12 +232,15 @@ export function layCountry({
       ...tilesOf(ground),
       ...(round?.isDrawn === false ? [] : [...tilesOf(coarse?.ground), ...tilesOf(coarse?.roads, coarse?.isCrossed)]),
     ],
-    all = last < Infinity ? [...listed.filter(isNear), ...listed.filter(tile => !isNear(tile))] : listed;
+    isLate = tile => tile.laid === coarse?.roads && !isNear(tile),
+    late = last < Infinity ? listed.filter(isLate) : [],
+    all = late.length ? [...listed.filter(tile => !isLate(tile)), ...late] : listed;
   return {
     ...{
       heightAt: from('heightAt'),
       bareAt: from('bareAt'),
       surfaceAt: from('surfaceAt'),
+      growsAt: from('growsAt'),
       areaAt: from('areaAt'),
       laidAt: from('laidAt'),
       worked,
@@ -202,18 +248,28 @@ export function layCountry({
     },
     ...{ pools, half, whole: coarse?.half ?? half },
     tiles: all.map(({ box }) => box),
-    first: last < Infinity ? listed.filter(isNear).length : all.length,
+    first: all.length - late.length,
     buildTile: index => all[index].laid.buildBox(all[index].box),
+    buildPlain: index => coarse.plain().buildBox(all[index].box),
+    letGoPlain: () => coarse?.letGoPlain?.(),
   };
 }
 
 const TILES = 'land tiles',
-  HELD = 4000, // milliseconds after the last job that asked for it, for which a worker holds the land it laid
-  SHARES = 4; // jobs to a worker, so that one with easy tiles gets more of them
+  ONE = 'land tile',
+  LAID = 'land laid', // what each of these needs of a worker, and any job of a world's own that asks the same land
+  LAYING = 3, // how many shares of tiles the laying of a whole land costs a worker
+  LAYERS = 4, // workers that lay it at most: each more has it ready hardly sooner and lays all of it for a few tiles
+  HELD = 10000, // milliseconds after the last job that asked for it, for which a worker holds the land it laid
+  SHARES = 6; // jobs to a worker, so that one with easy tiles gets more of them
 
-// The tiles of one share, of those that are waited for or of those that come later.
-function* indicesOf({ tiles, first }, { share, of, isLater }) {
-  for (let i = (isLater ? first : 0) + share; i < (isLater ? tiles.length : first); i += of) yield i;
+// The tiles of one share, with their numbers: of those laid finely at once, or the plain ones that lie in the place of the others until somebody comes near.
+function* tilesOf(country, { share, of, isPlain }) {
+  const { tiles, first } = country;
+  for (let i = (isPlain ? first : 0) + share; i < (isPlain ? tiles.length : first); i += of) {
+    const faces = isPlain ? country.buildPlain(i) : country.buildTile(i);
+    if (faces.faces) yield [faces, i];
+  }
 }
 
 /**
@@ -236,13 +292,11 @@ export function landJobs(options, others = () => ({})) {
   }
   const jobs = {
     ...others(land),
-    [TILES]({ share, of, isLater = false }) {
-      const built = [];
-      for (const i of indicesOf(land(), { share, of, isLater })) {
-        const faces = land().buildTile(i);
-        if (faces.faces) built.push(faces.parts());
-      }
-      return built;
+    [TILES]: asked => Array.from(tilesOf(land(), asked), ([faces, tile]) => ({ ...faces.parts(), tile })),
+    [LAID]: () => void land(),
+    [ONE]({ tile }) {
+      const faces = land().buildTile(tile);
+      return faces.faces ? faces.parts() : null;
     },
   };
   return Object.fromEntries(
@@ -261,42 +315,54 @@ export function landJobs(options, others = () => ({})) {
 }
 
 /**
+ * Has the jobs of a land go to workers that have laid it already.
+ *
+ * @param {object} pool A `createPool` whose workers do {@link landJobs}.
+ * @returns {?string} What a job that asks the same land names as its `needs`.
+ */
+export function readyForLand(pool) {
+  if (!pool.prepareOnce) return null; // (one of a world's own that only runs jobs)
+  pool.prepareOnce(LAID, () => null, LAYING);
+  return LAID;
+}
+
+/**
  * Has workers begin to build all tiles of a land; `takeLandTiles` waits for them. A worker is given the next share when it has built one, so that none waits behind another's work.
  *
  * @param {object} pool A `createPool` whose workers do {@link landJobs}.
- * @param {number} [workers] For how many workers the work is shared out; all but one of the pool's unless given.
- * @param {boolean} [isLater=false] Whether the tiles are meant that `round.later` puts off, and not the others: these go to one worker after another, for by then others wait for the
- *   workers too.
- * @returns {{ of: number, isLater: boolean, first: object[], ask: () => object | null, takeLast: () => number | null }} The first orders, a way to order
+ * @param {number} [workers] For how many workers the work is shared out; all but one of the pool's, and no more than a few, unless given.
+ * @param {boolean} [isPlain=false] Whether the plain tiles are meant that lie in the place of those `round.later` puts off, and not the fine ones that are laid at once: they are few and quickly built,
+ *   and go to one worker, which alone lays the ground they are cut from.
+ * @returns {{ of: number, isPlain: boolean, first: object[], ask: () => object | null, takeLast: () => number | null }} The first orders, a way to order
  *   another, and a way for the page to take an unclaimed share from the other end.
  */
-export function beginLandTiles(pool, workers = Math.max(1, (pool.mostWorkers?.() ?? 7) - 1), isLater = false) {
-  const of = workers * SHARES;
+export function beginLandTiles(pool, workers = Math.min(LAYERS, Math.max(1, (pool.mostWorkers?.() ?? 7) - 1)), isPlain = false) {
+  const of = (isPlain ? 1 : workers) * SHARES;
+  const needs = readyForLand(pool);
   let next = 0,
     end = of;
   function ask() {
     if (next >= end) return null;
     const share = next++;
-    return { share, tiles: pool.run(TILES, { share, of, isLater }).catch(() => null) };
+    return { share, tiles: pool.run(TILES, { share, of, isPlain }, [], needs).catch(() => null) };
   }
-  return { of, isLater, first: Array.from({ length: isLater ? 1 : workers }, ask), ask, takeLast: () => (next < end ? --end : null) };
+  return { of, isPlain, first: Array.from({ length: isPlain ? 1 : workers }, ask), ask, takeLast: () => (next < end ? --end : null) };
 }
 
 /**
  * Takes the tiles as they come, and builds here what no worker could, and meanwhile what none has begun.
  *
  * @param {ReturnType<typeof beginLandTiles>} work
- * @param {(faces: object) => void} take Given each tile, as `cityMesh` takes it.
+ * @param {(faces: object, tile: number) => void} take Given each tile, as `cityMesh` takes it, and its number.
  * @param {ReturnType<typeof layCountry>} country The page's own of the same options.
  * @param {() => Promise<void>} [breathe] Waited for between two tiles that are built here.
  * @returns {Promise<void>} When all have come.
  */
 export async function takeLandTiles(work, take, country, breathe = async () => {}) {
-  const { of, isLater } = work;
+  const { of, isPlain } = work;
   async function buildHere(share) {
-    for (const i of indicesOf(country, { share, of, isLater })) {
-      const faces = country.buildTile(i);
-      if (faces.faces) take(faces);
+    for (const [faces, tile] of tilesOf(country, { share, of, isPlain })) {
+      take(faces, tile);
       await breathe();
     }
   }
@@ -306,13 +372,24 @@ export async function takeLandTiles(work, take, country, breathe = async () => {
       const { share, tiles } = order,
         built = await tiles;
       order = work.ask();
-      if (built) built.forEach(take);
+      if (built) for (const { tile, ...faces } of built) take(faces, tile);
       else await buildHere(share);
     }
   }
   async function help() {
-    if (isLater) return;
+    if (isPlain) return; // the page would have to lay that ground as well
     for (let share; (share = work.takeLast()) !== null; ) await buildHere(share);
   }
   await Promise.all([...work.first.map(accept), help()]);
+}
+
+/**
+ * One tile of a land, built by a worker that has laid the land already, where there is one that is not too busy.
+ *
+ * @param {object} pool A `createPool` whose workers do {@link landJobs}.
+ * @param {number} tile Its number in `layCountry`'s `tiles`.
+ * @returns {Promise<object | null>} As `cityMesh` takes it; null of one with nothing in it. It fails where no worker could.
+ */
+export function askLandTile(pool, tile) {
+  return pool.run(ONE, { tile }, [], readyForLand(pool));
 }

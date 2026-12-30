@@ -5,11 +5,12 @@
  *
  * @module
  */
+import { CLEARED, DISPLAY, DRAWING } from '../data/drawing-studios.js';
 import { roomsTold } from 'roamwright/geometry/premises/rooms-told.js';
 import { underStairs } from 'roamwright/geometry/premises/art-school-dressing.js';
-import { STUDIOS } from '../dress.js';
+import { STUDIOS, STUDIO_PASSAGE } from '../dress.js';
 
-const CREAM = 0xdccfa6,
+const CREAM = 0xe3dfcf,
   BLACK = 0x1c1c1e,
   STEEL = { color: BLACK, panes: true };
 
@@ -32,7 +33,7 @@ const WALLS = {
       at: [9, 16.3],
       parts: [
         { name: 'north1', doors: [{ to: 'hall', at: [9, 10.6], wide: 1.1, sign: 1 }] },
-        { name: 'hall', sides: { spine: 'open' }, floor: GREY },
+        { name: 'hall', ...STUDIO_PASSAGE, sides: { spine: 'open' }, floor: GREY },
         { name: 'north2', doors: door('hall', 2) },
       ],
     },
@@ -41,7 +42,7 @@ const WALLS = {
       at: [13.5, 16.3],
       parts: [
         { name: 'west', doors: door('spine', 3) },
-        { name: 'spine', use: 'studyCorridor', sides: { cross: 'open' }, floor: GREY },
+        { name: 'spine', ...STUDIO_PASSAGE, sides: { cross: 'open' }, floor: GREY },
         {
           cut: 'z',
           at: [23.6],
@@ -60,7 +61,7 @@ const WALLS = {
           cut: 'z',
           at: [33.6],
           parts: [
-            { name: 'cross', use: 'studyCorridor', sides: { link: 'open', way: 'open' }, floor: GREY },
+            { name: 'cross', ...STUDIO_PASSAGE, sides: { link: 'open', way: 'open' }, floor: GREY },
             {
               cut: 'x',
               at: [15.8, 18.6],
@@ -73,7 +74,7 @@ const WALLS = {
                     { name: 'south2', doors: [{ to: 'way', at: [15.8, 43.6], wide: 1.1, sign: 12 }] },
                   ],
                 },
-                { name: 'way', use: 'studyCorridor', floor: GREY },
+                { name: 'way', ...STUDIO_PASSAGE, floor: GREY },
                 {
                   cut: 'z',
                   at: [43.9],
@@ -94,18 +95,18 @@ const WALLS = {
               cut: 'x',
               at: [34],
               parts: [
-                { name: 'link', sides: { corridor: 'open' }, floor: GREY },
+                { name: 'link', ...STUDIO_PASSAGE, sides: { corridor: 'open' }, floor: GREY },
                 { name: 'far1', doors: door('corridor', 21) },
               ],
             },
-            { name: 'corridor', use: 'studyCorridor', sides: { farStairs: 'open' }, floor: GREY },
+            { name: 'corridor', ...STUDIO_PASSAGE, sides: { farStairs: 'open' }, floor: GREY },
             {
               cut: 'x',
               at: [35.6, 42.2],
               parts: [
                 { name: 'far2', doors: door('corridor', 22) },
                 { name: 'far3', doors: door('corridor', 23) },
-                { name: 'farStairs', floor: GREY },
+                { name: 'farStairs', ...STUDIO_PASSAGE, floor: GREY },
               ],
             },
           ],
@@ -116,8 +117,7 @@ const WALLS = {
 };
 const STOREY = { height: 3.7, stairs: STAIRS };
 
-const drawing = { use: 'drawingStudio' },
-  office = { use: 'office' },
+const office = { use: 'office' },
   seminar = { use: 'seminarRoom' },
   WASHROOM = {
     use: 'washroom',
@@ -163,6 +163,7 @@ export default {
   ],
   style: {
     ...STUDIOS,
+    things: { artSeed: 4 },
     floor: WOOD,
     wall: {
       surface: 'paint',
@@ -177,12 +178,26 @@ export default {
     rail: { high: 1, colour: BLACK, hand: 0x9a6b3e },
   },
   front: {
-    wall: { surface: 'render', colour: CREAM, wear: 0.25 },
+    wall: { surface: 'render', colour: CREAM, wear: 0.08 },
     windows: { every: 2.9, width: 0.85, group: 2, gap: 0.2, sill: 0.7, head: 2.9, panes: [1, 2], frame: BLACK },
-    base: { high: 0.6, out: 0.05, surface: 'stone', colour: 0xb3a68f },
+    // The lip of the render runs below the deck where it meets the wall.
+    bands: { low: -0.045, high: -0.015, out: 0.012, surface: 'render', colour: 0xaaa285, storeys: [1, 2, 3] },
     crown: { high: 0.5, out: 0.8, surface: 'metal', colour: 0x54463c, kind: 'eave' },
   },
   roof: { kind: 'pitched', parts: 'wings', slope: 0.28, eave: 0.7, surface: 'pantiles', colour: 0xa4553c, gutter: true },
+  fronts: [
+    // The glass in the west recess looks into the gallery. The entrance is round the corner on the court.
+    { near: [2.2, 9], windows: null },
+    {
+      near: [2.2, 9],
+      storeys: [1],
+      margin: 0.28,
+      windows: { band: true, every: 1.2, sill: 0.94, head: 2.75, panes: [1, 1], frame: BLACK },
+    },
+    { near: [2.5, 20.5], windows: null },
+    { near: [4.7, 15], storeys: [0], glazed: { across: 4, up: 2, frame: BLACK } },
+    { near: [3.45, 12.7], storeys: [0], glazed: { across: 2, up: 2, frame: BLACK } },
+  ],
   storeys: [
     {
       ...STOREY,
@@ -237,7 +252,7 @@ export default {
           },
           south4: WASHROOM,
           far1: { use: 'cafe', floor: GREY, sides: { corridor: 'glass' } },
-          far2: drawing,
+          far2: DRAWING,
           farStairs: { things: underStairs([45.3, 56.5], Math.PI / 2) },
           far3: { use: 'supplyRoom' },
           corridor: { doors: [{ at: [35.2, 42.9], wide: 1.8, leaves: 2, look: STEEL, name: 'south-east' }] },
@@ -255,12 +270,12 @@ export default {
           north2: office,
           west: seminar,
           east1: seminar,
-          east2: drawing,
+          east2: DISPLAY,
           south1: { use: 'textileStudio' },
-          south2: drawing,
-          south3: drawing,
+          south2: DRAWING,
+          south3: CLEARED,
           south4: WASHROOM,
-          far1: drawing,
+          far1: DRAWING,
           far2: { use: 'textileStudio' },
           far3: office,
           cross: { doors: [{ at: [26, 30.7], wide: 1.6, leaves: 2, look: STEEL, name: 'upper north' }] },
@@ -278,13 +293,13 @@ export default {
           north2: office,
           west: seminar,
           east1: { use: 'printShop' },
-          east2: drawing,
+          east2: DRAWING,
           south1: { use: 'computerRoom' },
-          south2: drawing,
-          south3: drawing,
+          south2: DRAWING,
+          south3: DRAWING,
           south4: WASHROOM,
           far1: { use: 'textileStudio' },
-          far2: drawing,
+          far2: DRAWING,
           far3: office,
         },
         { signs: 'FD-2' },
@@ -298,14 +313,14 @@ export default {
           north1: office,
           north2: office,
           west: office,
-          east1: drawing,
-          east2: drawing,
+          east1: DRAWING,
+          east2: DRAWING,
           south1: { use: 'paintingStudio' },
           south2: { use: 'paintingStudio' },
-          south3: drawing,
+          south3: DRAWING,
           south4: WASHROOM,
           far1: { use: 'gallery' },
-          far2: drawing,
+          far2: DRAWING,
           far3: office,
         },
         { signs: 'FD-3' },
@@ -314,12 +329,66 @@ export default {
   ],
 };
 
-/** What stands outside it: a roof on three white columns before the high glass door, steps down into the sunk yards of the south, steps up to the doors of the upper storey. */
+// The clipped lawn stops short of the paved way along the glass (south-middle 29).
+const TURF = -0.12,
+  LEAVES = { leaf: [0x7d9044, 0x98a950, 0x697f39, 0xa2af65], long: 0.19, full: 0.52, mottled: 0.19 };
+
 const STEPS = { surface: 'concrete', colour: 0xb7b2a6 };
-/** What stands outside it. */
+const WEST_RECESS = [
+  [2.2, 12.7],
+  [4.7, 12.7],
+  [4.7, 16.9],
+  [2.2, 16.9],
+];
+
+/** The north entrance on three white columns, the covered west recess and the steps to the sunken yards and upper doors. */
 export const around = {
   services: { pipes: 14, boxes: 0.04, seed: 14 },
   aprons: [
+    // The short path from the top step to the upper door runs on the landing. The turf below stays at the foot of the flight.
+    {
+      outline: [
+        [23.7, 27.3],
+        [29.6, 27.3],
+        [32.2, 28.6],
+        [32.2, 30.7],
+        [23.7, 30.7],
+      ],
+      y: 1.1,
+      surface: 'grass',
+      colour: 0x647447,
+    },
+    {
+      outline: [
+        [-6.6, 7.1],
+        [0.15, 7.1],
+        [0.15, 21.8],
+        [-6.6, 21.8],
+      ],
+      y: TURF,
+      surface: 'grass',
+      colour: 0x647447,
+      wear: 0.25,
+    },
+    {
+      outline: [
+        [0.15, 12.7],
+        [2.2, 12.7],
+        [2.2, 16.9],
+        [2.5, 16.9],
+        [2.5, 22],
+        [0.15, 22],
+      ],
+      y: 0,
+      surface: 'flags',
+      colour: 0xcac7be,
+    },
+    {
+      outline: WEST_RECESS,
+      y: 0,
+      surface: 'flags',
+      colour: 0xcac7be,
+    },
     {
       outline: [
         [7.4, 1.8],
@@ -370,19 +439,39 @@ export const around = {
     },
   ],
   flights: [
-    { from: [11.9, 1.1], to: [11.9, 1.8], y0: -0.3, y1: 0, width: 9, steps: 2, surface: 'stone', colour: 0xcbbfa6 },
+    {
+      from: [11.9, 1.1],
+      to: [11.9, 1.8],
+      y0: -0.3,
+      y1: 0,
+      width: 9,
+      steps: 2,
+      surface: 'stone',
+      colour: 0xcbbfa6,
+      rail: { colour: BLACK },
+    },
     { from: [35.2, 31], to: [35.2, 33.4], y0: 1.1, y1: 0, width: 5.8, steps: 7, ...STEPS, rail: { at: [0, 1], colour: BLACK } },
     { from: [25.8, 48], to: [25.8, 45.8], y0: 1.1, y1: 0, width: 2.6, steps: 7, ...STEPS, rail: { at: [0, 1], colour: BLACK } },
-    { from: [33.6, 29.65], to: [27.6, 29.65], y0: 0.9, y1: 3.7, width: 2, steps: 17, ...STEPS, rail: { at: [0], colour: BLACK } },
+    {
+      from: [33.6, 29.5],
+      to: [27.6, 29.5],
+      y0: 1.1,
+      y1: 3.7,
+      width: 1.76,
+      steps: 16,
+      ...STEPS,
+      cheeks: { ...STEPS, width: 0.12, rise: 0.09 },
+      rail: { at: [0, 1], bars: 2, colour: BLACK },
+    },
     { from: [53.8, 49.6], to: [50.4, 49.6], y0: 2.1, y1: 3.7, width: 2.6, steps: 10, ...STEPS, rail: { at: [0, 1], colour: BLACK } },
   ],
   decks: [
     {
       outline: [
-        [24.4, 28.6],
+        [24, 28.6],
         [27.6, 28.6],
         [27.6, 30.7],
-        [24.4, 30.7],
+        [24, 30.7],
       ],
       y: 3.7,
       thick: 3.2,
@@ -390,7 +479,7 @@ export const around = {
       rail: { colour: BLACK },
       open: [
         [26, 30.7],
-        [27.6, 29.65],
+        [27.6, 29.5],
       ],
     },
     {
@@ -411,6 +500,23 @@ export const around = {
     },
   ],
   porches: [
+    {
+      outline: WEST_RECESS,
+      under: 3.33,
+      thick: 0.37,
+      surface: 'render',
+      colour: CREAM,
+      piers: {
+        places: [
+          [2.55, 13.12],
+          [2.55, 16.48],
+        ],
+        size: [0.23, 0.23],
+        round: true,
+        surface: 'paint',
+        colour: 0xe9e7e1,
+      },
+    },
     {
       outline: [
         [7.2, 1.9],
@@ -439,7 +545,42 @@ export const around = {
       },
     },
   ],
-  things: [{ thing: 'wallName', text: 'FD', high: 0.62, y: 6.74, places: [[8.6, 1.86, Math.PI]], color: BLACK }],
+  things: [
+    { thing: 'wallName', text: 'FD', high: 0.62, y: 6.74, places: [[8.6, 1.86, Math.PI]], color: BLACK },
+    {
+      thing: 'lowWall',
+      of: 'stone',
+      color: 0xbcb7b4,
+      kick: 0,
+      coping: 0,
+      ease: 0.032,
+      wide: 11.6,
+      deep: 0.24,
+      high: 0.92,
+      y: TURF - 0.32,
+      places: [[-6.6, 15.9, Math.PI / 2]],
+    },
+    {
+      thing: 'leafTree',
+      y: TURF,
+      clear: 0.53,
+      reach: 0.94,
+      roots: 2,
+      trunk: { bends: 0.22, bark: 0x776e60 },
+      limbs: { forks: 2, bends: 0.48 },
+      leaves: { ...LEAVES, on: 'limbs.tips', wide: 1.12, high: 0.84 },
+      crown: { ...LEAVES, wide: 1.36 },
+      places: [
+        { x: -1.85, z: 8.15, high: 5.7, thick: 0.14, boughs: 9 },
+        { x: -4.93, z: 10.28, high: 4.9, thick: 0.09, boughs: 7 },
+        { x: -2.85, z: 11.89, high: 6.1, thick: 0.19, boughs: 11 },
+        { x: -5.48, z: 14.71, high: 4.7, thick: 0.1, boughs: 6 },
+        { x: -3.55, z: 16.52, high: 6.5, thick: 0.21, boughs: 12 },
+        { x: -1.94, z: 19.12, high: 5.9, thick: 0.15, boughs: 10 },
+        { x: -5.24, z: 20.4, high: 5.3, thick: 0.12, boughs: 8 },
+      ],
+    },
+  ],
 };
 
 /** Where one sees it best: `eye` and `look` as `[x, height over its ground floor, z]` in the plan's frame. */
@@ -472,7 +613,8 @@ export const known = [
 export const guessed = [
   'the walls within and what most rooms are',
   'the yards before the sunk doors, the steps up to the upper doors',
-  'the windows on the yards',
+  'the species and positions of the young trees on the west lawn',
+  'the windows on the yards and the extent of the glazing under the west overhang',
 ];
 /** Who is where at which hours of a working day in term: `{ storey, room, does, hours, people }`, `people` at the fullest; `outside` is what stands around the house. */
 export const life = [

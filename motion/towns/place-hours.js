@@ -4,6 +4,10 @@
  *
  * ```js
  * const out = lessonHours({ first: 8.5, long: 5 / 6, gap: 1 / 6, count: 9, during: 0.4, between: 1 });
+ * const bell = { first: 9, long: 0.75, gap: 0.25, count: 7 };
+ * lessonHours({ ...bell, periods: [0, 2, 5] }); // one classroom
+ * lessonHours({ ...bell, periods: [1, 3], during: 0.6 }); // a smaller class
+ * lessonHours({ first: 6, long: 3, gap: 0.5, count: 4, periods: [0, 3] }); // split shift
  * shareAt(out, 9.4); // 1: a lesson has just ended
  * ```
  *
@@ -34,8 +38,9 @@ export function shareAt(table, hour) {
  *
  * @param {object} o Hours, and shares 0 to 1.
  * @param {number} o.first When the first begins. @param {number} o.long How long each is. @param {number} o.gap How long lies between two. @param {number} o.count How many.
- * @param {number} [o.during=0.4] How much there is while they are held, and `between` them.
- * @param {number} [o.between=1]
+ * @param {number[]} [o.periods] When supplied, fill a room only for these zero-based periods. It empties between them and ignores the street and lunch shares.
+ * @param {number} [o.during] Share during a lesson (1 with `periods`, 0.4 on the street).
+ * @param {number} [o.between=1] Share on the street between lessons.
  * @param {number} [o.before=0.05] And before the day begins, `evening` two hours after it ends, and `night` from eleven.
  * @param {number} [o.evening=0.3]
  * @param {number} [o.night=0.05]
@@ -48,7 +53,8 @@ export function lessonHours({
   long,
   gap,
   count,
-  during = 0.4,
+  periods,
+  during = periods ? 1 : 0.4,
   between = 1,
   before = 0.05,
   evening = 0.3,
@@ -56,6 +62,20 @@ export function lessonHours({
   noon,
   atNoon = 0.85,
 }) {
+  if (periods) {
+    const rows = [];
+    for (let i = 0; i < count; i++) {
+      if (!periods.includes(i)) continue;
+      const from = first + i * (long + gap);
+      rows.push(
+        [Math.max(0, from - gap * 0.8), 0],
+        [Math.max(0, from - gap * 0.2), during],
+        [from + long, during],
+        [from + long + gap * 0.06, 0],
+      );
+    }
+    return rows.length ? rows : [[0, 0]];
+  }
   const held = nth => (nth === noon ? atNoon : during);
   const rows = [[Math.max(0.1, first - 1.2), before], [first - gap, between], [first + gap * 0.4, during]], // prettier-ignore
     end = first + count * long + (count - 1) * gap;
@@ -75,10 +95,11 @@ export function lessonHours({
  * @param {Place[]} places
  * @param {number} hour
  * @param {() => number} random
+ * @param {(place: Place) => number} [weigh] How busy one is beside the others, in place of its `busy`.
  * @returns {?Place} Null where none of them is used then.
  */
-export function drawByHour(places, hour, random) {
-  const weights = places.map(({ busy, told }) => busy * shareAt(told.hours ?? 1, hour)),
+export function drawByHour(places, hour, random, weigh = ({ busy }) => busy) {
+  const weights = places.map(place => weigh(place) * shareAt(place.told.hours ?? 1, hour)),
     whole = weights.reduce((sum, weight) => sum + weight, 0);
   if (!(whole > 0)) return null;
   let left = random() * whole;

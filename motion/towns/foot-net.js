@@ -15,7 +15,9 @@
  * @module
  */
 import { clamp } from '../../math/numbers/scalar.js';
+import { nearestOnLine } from '../../math/plane/along-line.js';
 import { cellKey } from '../../math/plane/cell-key.js';
+import { wayRound } from '../../math/plane/way-round.js';
 
 const MEET = 0.8, // metres at which two points of the map's lines are one
   SAME = 0.1, // and at which they are drawn as one
@@ -24,20 +26,38 @@ const MEET = 0.8, // metres at which two points of the map's lines are one
   OFF_BRINK = 0.4, // and how far from a brink it ends
   ASIDE = [0.3, 0.25], // how much higher or lower one may walk than the middle of the way: metres, and more for each metre one is from it
   LAID = 1.25, // metres between two points of a way on foot
+  BESIDE = 3, // metres to either side of a straight line in which a way round is looked for
+  FELT_ALONG = 0.5, // and between two places along it at which the ground is felt
+  STEPS_UP = 0.4, // metres from one of them to the next over which nobody steps
   CELL = 4; // metres to a side of the cells in which what stands in the way is filed
 
 /** Metres people keep from the houses beside a way, unless told. */
 export const FROM_WALLS = 0.7;
 
+// The least and the greatest of a line's `x` and `z`, and whether two such boxes have not even an end in common.
+function boxOf(line) {
+  const box = [Infinity, Infinity, -Infinity, -Infinity];
+  for (const [x, z] of line) {
+    box[0] = Math.min(box[0], x);
+    box[1] = Math.min(box[1], z);
+    box[2] = Math.max(box[2], x);
+    box[3] = Math.max(box[3], z);
+  }
+  return box;
+}
+const areApart = (a, b) => a[0] > b[2] + MEET || b[0] > a[2] + MEET || a[1] > b[3] + MEET || b[1] > a[3] + MEET;
+
 /**
  * Ways of a map with a point wherever two of them cross, or one ends on another, for `footNet` to join them there: a drawn line tells only of its own bends.
  *
  * @template {{ line: number[][] }} T
- * @param {readonly T[]} ways
+ * @param {readonly T[]} told
  * @returns {T[]} The same ways, each with a line of its own.
  */
-export function joinWays(ways) {
-  const adds = ways.map(({ line }) => line.map(() => [])); // behind each point: `[share of the piece, x, z]`
+export function joinWays(told) {
+  const ways = endsMet(told),
+    adds = ways.map(({ line }) => line.map(() => [])), // behind each point: `[share of the piece, x, z]`
+    boxes = ways.map(({ line }) => boxOf(line));
   ways.forEach(({ line: own }, n) => {
     for (let i = 1; i < own.length; i++) {
       const [[ax, az], [bx, bz]] = [own[i - 1], own[i]],
@@ -48,8 +68,9 @@ export function joinWays(ways) {
         const share = ((x - ax) * dx + (z - az) * dz) / (long * long);
         if (share * long > MEET && (1 - share) * long > MEET) adds[n][i - 1].push([share, x, z]);
       };
+      const here = boxOf([own[i - 1], own[i]]);
       ways.forEach(({ line }, other) => {
-        if (other === n) return;
+        if (other === n || areApart(here, boxes[other])) return;
         for (const [x, z] of [line[0], line.at(-1)]) {
           const off = Math.abs((x - ax) * dz - (z - az) * dx) / long;
           if (off < MEET) add(x, z);
@@ -75,6 +96,24 @@ export function joinWays(ways) {
     line: way.line.flatMap((point, i) => [point, ...adds[n][i].sort((a, b) => a[0] - b[0]).map(([, x, z]) => [x, z])]).map(same),
   }));
 }
+// A way that ends beside a point of another one ends at that point: rounded each by itself the two may come to lie apart.
+function endsMet(ways) {
+  const lines = ways.map(({ line }) => [...line]);
+  lines.forEach(line => {
+    for (const [i, far] of [[0, line.length - 1], [line.length - 1, 0]]) {
+      const [x, z] = line[i],
+        isBy = ([px, pz]) => Math.hypot(px - x, pz - z) < MEET;
+      if (isBy(line[far])) continue; // (too short to be drawn to anything)
+      for (const other of lines) {
+        const met = other !== line && other.find(isBy);
+        if (!met) continue;
+        line[i] = met;
+        break;
+      }
+    }
+  }); // prettier-ignore
+  return ways.map((way, n) => ({ ...way, line: lines[n] }));
+}
 function crossingOf([px, pz, qx, qz, ax, az, bx, bz]) {
   const [ux, uz, vx, vz] = [qx - px, qz - pz, bx - ax, bz - az],
     turn = ux * vz - uz * vx;
@@ -82,6 +121,36 @@ function crossingOf([px, pz, qx, qz, ax, az, bx, bz]) {
   const s = ((ax - px) * vz - (az - pz) * vx) / turn,
     t = ((ax - px) * uz - (az - pz) * ux) / turn;
   return s >= 0 && s <= 1 && t >= 0 && t <= 1 ? [px + ux * s, pz + uz * s] : null;
+}
+
+/**
+ * Ways that end at the kerb of a street, led on to its middle, where `joinWays` joins them to it.
+ *
+ * @template {{ line: number[][] }} T
+ * @param {readonly T[]} ways
+ * @param {readonly { line: number[][], width: number }[]} streets
+ * @param {number} [spare=1.5] How far beside a street a way may end that leads to it, metres.
+ * @returns {T[]} The same, those that end on none as they are.
+ */
+export function ledToStreets(ways, streets, spare = 1.5) {
+  const middleFrom = ([x, z]) => {
+    let best = null;
+    for (const { line, width } of streets) {
+      const near = nearestOnLine(line, x, z);
+      if (near.away >= (best?.away ?? width / 2 + spare)) continue;
+      const bend = line.find(([bx, bz]) => Math.hypot(bx - near.x, bz - near.z) < MEET); // the street's own point, where it has one there
+      best = { ...near, line, middle: bend ?? [near.x, near.z] };
+    }
+    return best;
+  };
+  return ways.map(way => {
+    let [first, last] = [middleFrom(way.line[0]), middleFrom(way.line.at(-1))];
+    // a short one from a door to the kerb: the door is near the street as well
+    if (first && first.line === last?.line && Math.abs(first.away - last.away) > 1)
+      [first, last] = first.away < last.away ? [first, null] : [null, last];
+    const pointOf = end => (end && end.away > MEET ? [end.middle] : []);
+    return first || last ? { ...way, line: [...pointOf(first), ...way.line, ...pointOf(last)] } : way;
+  });
 }
 
 /**
@@ -181,6 +250,28 @@ export function islandsOf({ nodes, links }) {
     }
   });
   return { of, most: long.indexOf(Math.max(...long)) };
+}
+
+/**
+ * Ways by what hangs together, for a place whose parts no way joins: each part has people of its own, for nobody gets from one to another.
+ *
+ * @template {{ line: number[][] }} T
+ * @param {readonly T[]} ways Those that share a point meet there (`joinWays`).
+ * @returns {{ ways: T[], long: number }[]} The parts, the longest first, and how many metres of ways each has.
+ */
+export function waysApart(ways) {
+  const net = footNet(ways),
+    { of } = islandsOf(net),
+    { nearest } = createFootRoutes(net),
+    parts = new Map();
+  for (const way of ways) {
+    const [[ax, az], [bx, bz]] = way.line,
+      island = of[nearest((ax + bx) / 2, (az + bz) / 2).link],
+      part = parts.get(island) ?? parts.set(island, { ways: [], long: 0 }).get(island);
+    part.ways.push(way);
+    part.long += way.line.slice(1).reduce((sum, [x, z], i) => sum + Math.hypot(x - way.line[i][0], z - way.line[i][1]), 0);
+  }
+  return [...parts.values()].sort((a, b) => b.long - a.long);
 }
 
 /**
@@ -302,8 +393,8 @@ function filedBlocks(blocks) {
  * @param {{ x: number, z: number, r: number }[]} [o.blocks=[]] Round things nobody walks through; they stay where they are.
  * @param {number} [o.walls=FROM_WALLS] Metres kept from the edges of a way.
  * @param {?ReturnType<typeof import('./kept-free.js').keepFree>} [o.free=null] A place nobody goes over for a while: `bend` leads a way round it, and `clear` moves out of it too.
- * @returns {{ put: (way: import('./pavement-ways.js').FootWay, x: number, z: number) => void, lay: (way: import('./pavement-ways.js').FootWay, link: object, from: number, to: number, aside: number) => void,
- *   again: (way: import('./pavement-ways.js').FootWay) => void, bend: (way: import('./pavement-ways.js').FootWay, own?: number) => boolean, clear: (at: { x: number, z: number }, spare?: number) => object }} `put` leads a way on to a point; `lay` along a link from one share of it to another, `aside` of its half
+ * @returns {{ put: (way: import('./pavement-ways.js').FootWay, x: number, z: number) => void, cross: (way: import('./pavement-ways.js').FootWay, x: number, z: number) => void, lay: (way: import('./pavement-ways.js').FootWay, link: object, from: number, to: number, aside: number) => void,
+ *   again: (way: import('./pavement-ways.js').FootWay) => void, bend: (way: import('./pavement-ways.js').FootWay, own?: number) => boolean, clear: (at: { x: number, z: number }, spare?: number) => object }} `put` leads a way on to a point, `cross` does so round whatever stands between; `lay` along a link from one share of it to another, `aside` of its half
  *   width to the right of its middle, -1 to 1; `again` begins it anew where it ended; `bend` leads one that is laid round what is kept free, false where nothing is open there; `clear` moves a point `{ x, z }` out of whatever stands there.
  */
 export function createFootLayer({ heightAt, isFree = () => true, blocks = [], walls = FROM_WALLS, free = null }) {
@@ -344,6 +435,24 @@ export function createFootLayer({ heightAt, isFree = () => true, blocks = [], wa
     way.y.push(heightAt(x, z));
     way.z.push(z);
   }
+  // On over open ground to a place, round whatever stands between: from the last way to a seat behind a table, and back.
+  function cross(way, x, z) {
+    const last = way.x.length - 1;
+    if (last < 0) return put(way, x, z);
+    const from = [way.x[last], way.z[last]],
+      near = filed.along(...from, x, z, BESIDE);
+    for (const point of near.length ? wayRound(from, [x, z], near, isLevel) : [[x, z]]) put(way, ...point);
+  }
+  function isLevel([ax, az], [bx, bz]) {
+    const many = Math.ceil(Math.hypot(bx - ax, bz - az) / FELT_ALONG);
+    for (let k = 1, before = heightAt(ax, az); k <= many; k++) {
+      const [x, z] = [ax + ((bx - ax) * k) / many, az + ((bz - az) * k) / many],
+        y = heightAt(x, z);
+      if (!isFree(x, z) || Math.abs(y - before) > STEPS_UP) return false;
+      before = y;
+    }
+    return true;
+  }
   // How far aside one goes at each place of a straight piece: their own line, and beside whatever stands on it, on the side that has room.
   function roundBlocks({ x0, z0, ux, uz, long, half, off }) {
     const met = filed.along(x0, z0, x0 + ux * long, z0 + uz * long, Math.abs(off)).flatMap(({ x, z, r }) => {
@@ -368,7 +477,8 @@ export function createFootLayer({ heightAt, isFree = () => true, blocks = [], wa
       line = onwards ? points : [...points].reverse(),
       [first, end] = onwards ? [from * length, to * length] : [(1 - from) * length, (1 - to) * length],
       off = clamp(aside, -1, 1) * Math.max(0.15, width / 2 - walls);
-    let past = 0;
+    let past = 0,
+      isOnIt = false;
     for (let i = 1; i < line.length; i++) {
       const [[x0, z0], [x1, z1]] = [line[i - 1], line[i]],
         long = Math.hypot(x1 - x0, z1 - z0);
@@ -384,7 +494,8 @@ export function createFootLayer({ heightAt, isFree = () => true, blocks = [], wa
           isOpen = (x, z) => isFree(x, z) && Math.abs(heightAt(x, z) - middle) < ASIDE[0] + ASIDE[1] * Math.abs(by);
         // drawn in towards the middle from a wall, and from a brink
         for (let n = 0; n < NARROWED && !isOpen(x0 + ux * s - uz * by, z0 + uz * s + ux * by); n++) by *= 0.72;
-        put(way, x0 + ux * s - uz * by, z0 + uz * s + ux * by);
+        (isOnIt ? put : cross)(way, x0 + ux * s - uz * by, z0 + uz * s + ux * by);
+        isOnIt = true;
       }
       past += long;
     }
@@ -412,5 +523,5 @@ export function createFootLayer({ heightAt, isFree = () => true, blocks = [], wa
     for (const point of bent) put(way, ...point);
     return true;
   }
-  return { put, lay, again, bend, clear };
+  return { put, cross, lay, again, bend, clear };
 }

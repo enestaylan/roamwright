@@ -21,6 +21,7 @@ import { C } from '../builder/primitives.js';
 import { BEHIND, standAt, within } from './craft.js';
 import { metalBench } from './sheet-metal.js';
 import { writeShared } from './shared-corners.js';
+import { letterRow } from './stroke-letters.js';
 import { bentRod, turnedAt } from './turned.js';
 
 const BLACK = 0x17181a,
@@ -39,7 +40,10 @@ const SHOWN = {
   code: { ground: 0x1f2329, bar: 0x343a42, marks: [0x8fb573, 0x9cb4d1, 0xc8ccd0, 0xd39a6a] },
   chart: { ground: 0xf6f7f8, bar: 0x3f6a94, marks: [0x3f7fb5, 0xd98a3a, 0x5a9a68] },
   picture: { ground: 0x5c86a8, marks: [0x5d7a45, 0xb9a58a] },
+  till: { ground: 0xeef1f0, bar: 0x2f6b57, marks: [0x5d6468, 0x2b3034, 0xc9d6d1] }, // what was bought and its price, row by row, and a field for the sum
 };
+
+const SUM = { top: 0.72, high: 0.22 }; // the field for the sum on a till's screen, shares of its height
 
 // Flat pieces a hair before a face that looks to +z: `[x, y, wide, high, color]` from the face's middle, later ones over earlier ones.
 function flatPieces(builder, pieces, z, bright) {
@@ -59,7 +63,7 @@ function flatPieces(builder, pieces, z, bright) {
 function shownOn(shows, wide, high, seed, detail) {
   const chance = mulberry32(seed),
     colors = SHOWN[shows];
-  if (!colors) throw new Error(`A screen shows no "${shows}". It is one of page, code, chart, picture, dark.`);
+  if (!colors) throw new Error(`A screen shows no "${shows}". It is one of page, code, chart, picture, till, dark.`);
   const { ground, bar, marks } = colors,
     pieces = [[0, 0, wide, high, ground]];
   if (detail > 1) return pieces;
@@ -68,6 +72,19 @@ function shownOn(shows, wide, high, seed, detail) {
   if (shows === 'picture') {
     put(0, 0.55 + 0.1 * chance(), 1, 0.45, marks[0]);
     put(0.1 + 0.4 * chance(), 0.3, 0.3, 0.35, marks[1]);
+    return pieces;
+  }
+  if (shows === 'till') {
+    const rows = 7,
+      sold = 4 + Math.floor(chance() * (rows - 3));
+    put(0, 0, 1, 0.09, bar);
+    for (let i = 0; i < sold; i++) {
+      const y = 0.15 + (i * 0.52) / rows,
+        price = 0.1 + 0.05 * Math.floor(chance() * 2);
+      put(0.06, y, 0.25 + 0.3 * chance(), 0.032, marks[0]);
+      put(0.94 - price, y, price, 0.032, marks[1]);
+    }
+    put(0.04, SUM.top, 0.92, SUM.high, marks[2]);
     return pieces;
   }
   put(0, 0, 1, 0.06, bar);
@@ -89,15 +106,28 @@ function shownOn(shows, wide, high, seed, detail) {
 }
 
 const screenWords = {
-  shows: ['page'], // or 'code', 'chart', 'picture', 'dark' for one that is off
+  shows: ['page'], // or 'code', 'chart', 'picture', 'till', 'dark' for one that is off
   bright: [1, 0, 6], // how strongly it glows
 };
 
-// The face of a screen, lit or dark, in the frame of its middle.
-function face(into, own, wide, high, z) {
+/**
+ * The face of a screen, lit or dark, for a part with a screen of its own: as bright as every other screen, and no brighter than a lamp.
+ *
+ * @param {object} into The builders. @param {{ shows: string, bright?: number, seed: number, detail: number, at?: Matrix4 }} own What the part was told, `at` the frame of the face's middle, from which it looks to +z.
+ * @param {number} wide @param {number} high Metres. @param {number} [z=0] How far before that frame it lies.
+ */
+export function screenFace(into, own, wide, high, z = 0) {
   if (own.shows === 'dark') within(into, 'polished', own, builder => flatPieces(builder, [[0, 0, wide, high, OFF]], z, 1));
   else
-    within(into, 'glow', own, builder => flatPieces(builder, shownOn(own.shows, wide, high, own.seed, own.detail), z, GLOW * own.bright));
+    within(into, 'glow', own, builder =>
+      flatPieces(builder, shownOn(own.shows, wide, high, own.seed, own.detail), z, GLOW * (own.bright ?? 1)),
+    );
+  if (own.shows === 'till' && own.detail < 2) {
+    const cents = Math.floor(mulberry32(own.seed + 5)() * 30000) + 900,
+      size = high * SUM.high * 0.55,
+      foot = standAt(own, [wide * 0.42, high * (0.5 - SUM.top - SUM.high / 2) - size / 2, z + STEP * 3]);
+    letterRow(into, { at: foot.at, bone: own.bone, text: `${Math.floor(cents / 100)},${String(cents % 100).padStart(2, '0')}`, high: size, fit: wide * 0.8, align: 'right', color: SHOWN.till.marks[1] }); // prettier-ignore
+  }
 }
 
 /**
@@ -127,7 +157,7 @@ export const flatScreen = definePart(
     within(into, of, placed, builder =>
       metalBench(builder, own, color).casing([-wide / 2, -high / 2, -thick / 2], [wide / 2, high / 2, thick / 2]),
     );
-    face(into, placed, wide - rim * 2, high - rim * 2, thick / 2 + 0.0008);
+    screenFace(into, placed, wide - rim * 2, high - rim * 2, thick / 2 + 0.0008);
     if (foot !== 'none')
       within(into, of, own, builder => {
         const { casing, plate } = metalBench(builder, own, color);
@@ -216,7 +246,7 @@ export const laptopBody = definePart(
       // its inner face looks down when it is shut: turned so that what it shows stands upright once it is open
       const shown = standAt(lid, [0, 0, deep / 2]);
       shown.at.multiply(new Matrix4().makeRotationX(Math.PI / 2));
-      face(into, { ...own, at: shown.at }, wide - 0.018, deep - 0.024, 0.0008);
+      screenFace(into, { ...own, at: shown.at }, wide - 0.018, deep - 0.024, 0.0008);
     }
     return { keys: standAt(own, [0, thick, 0], wide, deep), top: standAt(own, [0, thick * 1.6, 0], wide, deep) };
   },
@@ -289,22 +319,29 @@ export const mouseOnPad = definePart(
   },
 );
 
-/** A telephone of a desk: its receiver across it, on the hook or, with `off`, beside it, a coiled cord and its keys. */
+/**
+ * A desk telephone or, with `wall`, a call box whose back is centred at the joint and whose armoured cord hangs below.
+ * With `off` the receiver lies beside the set or hangs by the cord. `wide` sizes the case, `color` the finish, `key` the buttons.
+ */
 export const deskTelephone = definePart(
   'deskTelephone',
-  { wide: [0.19, 0.05, 0.6, 'm'], off: [false], of: ['polished'], color: [0x2b2d30], key: [0xd2d4d3] },
+  { wide: [0.19, 0.05, 0.6, 'm'], wall: [false], off: [false], of: ['polished'], color: [0x2b2d30], key: [0xd2d4d3] },
   (into, own) => {
-    const { wide, off, of, color, key, detail } = own,
-      deep = wide * 1.05,
-      tipped = standAt(own, [0, 0, deep / 2]);
-    tipped.at.multiply(new Matrix4().makeRotationX(0.22));
-    within(into, of, own, builder => {
+    const { wide, wall, off, of, color, key, detail } = own,
+      deep = wide * (wall ? 1.45 : 1.05),
+      back = wall ? standAt(own, [0, 0, 0]) : own,
+      foot = wall ? wide * 0.48 : 0.018;
+    // The keys and receiver lie in the same plane on either mounting.
+    if (wall) back.at.multiply(new Matrix4().makeRotationX(Math.PI / 2));
+    const face = standAt(back, [0, wall ? foot : 0, deep / 2]);
+    if (!wall) face.at.multiply(new Matrix4().makeRotationX(0.22));
+    within(into, of, back, builder => {
       const { casing } = metalBench(builder, own, color);
-      casing([-wide / 2, 0, -deep / 2], [wide / 2, 0.018, deep / 2]);
+      casing([-wide / 2, 0, -deep / 2], [wide / 2, foot, deep / 2]);
     });
-    within(into, of, { ...own, at: tipped.at }, builder => {
-      const { casing } = metalBench(builder, own, color);
-      casing([-wide / 2, 0.004, -deep], [wide / 2, 0.036, 0]);
+    within(into, of, face, builder => {
+      const { casing, tube } = metalBench(builder, own, color);
+      casing([-wide / 2, wall ? 0 : 0.004, -deep], [wide / 2, 0.036, 0]);
       if (!detail) {
         const keys = metalBench(builder, { ...own, detail: 2 }, key).casing;
         for (let i = 0; i < 12; i++) {
@@ -312,11 +349,28 @@ export const deskTelephone = definePart(
           keys([x, 0.036, z - 0.006], [x + wide * 0.09, 0.0405, z + 0.006], { against: [[0, -1, 0]] });
         }
       }
-      if (off) return;
-      receiver(builder, new Matrix4().makeTranslation(-wide * 0.27, 0.036, -deep / 2), deep * 0.96, C(color), detail);
+      const grip = -wide * 0.27,
+        long = wall ? Math.min(deep * 0.9, 0.23) : deep * 0.96,
+        centre = wall ? (off ? wide + long / 2 : -deep * 0.54) : -deep / 2;
+      if (wall) {
+        casing([-wide * 0.5, 0, -deep - 0.014], [wide * 0.5, 0.105, -deep]);
+        const hook = -deep * 0.54 - long / 2 + 0.02,
+          end = centre + (off ? -1 : 1) * (long / 2 - 0.02);
+        casing([grip - 0.023, 0.036, hook - 0.013], [grip + 0.023, 0.052, hook + 0.013]);
+        tube(
+          [
+            [wide * 0.23, 0.012, 0],
+            [wide * 0.23, 0.012, wide * 0.7],
+            [grip, 0.048, off ? wide * 0.84 : wide * 0.7],
+            [grip, 0.048, end],
+          ],
+          { thick: 0.01, bend: wide * 0.19, tone: 0.32, sunk: true },
+        );
+      }
+      if (!off || wall) receiver(builder, new Matrix4().makeTranslation(grip, 0.036, centre), long, C(color), detail);
     });
-    if (off) within(into, of, own, builder => receiver(builder, new Matrix4().makeRotationY(0.5).setPosition(-wide, 0, 0), deep * 0.96, C(color), detail)); // prettier-ignore
-    return { top: standAt(own, [0, 0.05, 0], wide, deep) };
+    if (off && !wall) within(into, of, own, builder => receiver(builder, new Matrix4().makeRotationY(0.5).setPosition(-wide, 0, 0), deep * 0.96, C(color), detail)); // prettier-ignore
+    return { top: wall ? standAt(own, [0, deep / 2 + 0.014, foot / 2], wide, foot) : standAt(own, [0, 0.05, 0], wide, deep) };
   },
 );
 

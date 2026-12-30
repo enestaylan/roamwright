@@ -13,20 +13,28 @@ import { wayGround } from 'roamwright/math/plane/polygon-cut.js';
 import { insidePolygon } from 'roamwright/math/plane/polygon.js';
 import { doorGroups } from 'roamwright/motion/towns/door-groups.js';
 import { blocksOf, heightOnFloors } from 'roamwright/motion/towns/foot-blocks.js';
-import { joinWays } from 'roamwright/motion/towns/foot-net.js';
+import { joinWays, ledToStreets, waysApart } from 'roamwright/motion/towns/foot-net.js';
 import { keptBefore } from 'roamwright/motion/towns/kept-free.js';
-import { onBench, onFlight, ringOf, rowAlong, strewn } from 'roamwright/motion/towns/place-spots.js';
+import { roadsideWays } from 'roamwright/motion/towns/roadside-ways.js';
+import { onBench, onFlight, onRoundSteps, pictureOf, ringOf, rowAlong, strewn } from 'roamwright/motion/towns/place-spots.js';
+import { doorSteps } from '../bodies.js';
 import { plans } from '../buildings.js';
+import { avenuePavements } from '../center/avenue.js';
+import { guestsInCourt } from '../center/people.js';
 import { guestsOutside } from '../coffee-house/people.js';
 import { HOUSES } from '../data/houses.js';
 import { GREEN_LAWN, GREEN_LINES, PLACE_LAWNS, greenStays, terracePeople } from '../green/life.js';
 import { ROADS, STEPS, WATERS } from '../data/map.js';
+import { EXTRA_POSTS, extraStays } from '../extras/index.js';
+import { crossings } from '../ground.js';
 import { LEVELS } from '../levels.js';
+import { QUARTER, freeBenches, oldCouple, streetsOnFoot } from '../lojmans/people.js';
 import { spots, views } from '../place.js';
-import { QUARTER, quarterBenches, streetsOnFoot } from '../lojmans/people.js';
+import { kerbSides } from '../road-looks.js';
 import { BOWL } from '../square.js';
 import { STOPS } from '../stops.js';
 import { BENCHES, ROUNDED } from '../things.js';
+import { STAFF_HOUSES, staffDoors, staffWays, yardBenches, yardStays } from '../staff-quarter.js';
 import { entrances, gatheringDoors } from './entrances.js';
 import { OUT, STAY } from './hours.js';
 import { OUTDOOR_POSTS } from './staff.js';
@@ -66,6 +74,7 @@ const OVER_PAVING = [
 /** What only a few wear on the whole campus, who are told one by one, and on its outer ways alone (`wears`): nobody has it by chance. */
 export const HEADSCARVES = ['headscarf', 'headscarf and trousers'];
 
+const NORTH = QUARTER.within[3]; // z where the north of the staff's quarter begins
 /** The parts of the campus, each with people of its own: the ground they keep to, `[x0, z0, x1, z1]`, how many there are at the busiest hour, and what is theirs alone. */
 const PARTS = [
   {
@@ -103,35 +112,53 @@ const PARTS = [
     ...{ name: 'studios', within: [62, 205, 118, 340], count: 20, lawns: [], rings: '96,300 88,270' }, // the ways behind the houses of art
     wears: HEADSCARVES,
   },
-  QUARTER,
+  // the south of the staff's quarter and the market: some on their way, somebody on a bench, children in the yard with whoever minds them; its north is `QUARTER`'s
+  {
+    ...{ name: 'by the market', within: [22, NORTH, 262, -330], count: 50, who: QUARTER.who },
+    ...{ rings: `${yardStays.rings} ${yardStays.play}`, doors: staffDoors.filter(({ z }) => z > NORTH) },
+  },
+  { ...QUARTER, doors: [...QUARTER.doors, ...staffDoors.filter(({ z }) => z <= NORTH)] },
 ]; // prettier-ignore
+
+/** Where friends take pictures of one another: who holds the telephone, `x,z`, and what is behind the others, `x,z`. */
+const PICTURES = [
+  '-45.7,26.3 -30.3,28.3', // the statue, over the square
+  '-24.4,42.6 -30.3,28.3', // and across the pool
+  '53.3,-96.9 46.9,-103.3', // the library
+  '-28.5,140.5 -38,135', // the fountain of the faculties of science
+];
 
 const areaOf = line => readMapLine(line),
   boxOf = points => [0, 1].map(axis => points.map(point => point[axis])).flatMap(values => [Math.min(...values), Math.max(...values)]),
   isInside = ({ points, box: [x0, x1, z0, z1] }, x, z) => x > x0 && x < x1 && z > z0 && z < z1 && insidePolygon(points, x, z),
-  walls = HOUSES.map(({ line }) => areaOf(line)),
+  walls = [...HOUSES, ...STAFF_HOUSES].map(({ line }) => areaOf(line)),
   waters = [WATERS.square, WATERS.bubble, WATERS.channel].map(areaOf),
   barred = [...walls, ...waters].map(points => ({ points, box: boxOf(points) })),
   isIn = ([x0, z0, x1, z1], x, z) => x >= x0 && x <= x1 && z >= z0 && z <= z1,
   lanes = [...WALKS, ...STEPS, ...ROADS].map(({ line, width }) => ({ line: readMapLine(line), half: width / 2 })),
   roads = ROADS.map(({ line, width }) => ({ line: readMapLine(line), half: width / 2 })),
   ways = joinWays([
-    ...[...WALKS, ...STEPS, ...OVER_PAVING].map(({ line, width }) => ({ line: readMapLine(line), width })),
+    ...ledToStreets(
+      [...WALKS, ...STEPS, ...OVER_PAVING].map(({ line, width }) => ({ line: readMapLine(line), width })),
+      streetsOnFoot,
+      5.2, // a verge lies between some of them and the paths from the doors
+    ),
+    ...staffWays,
     ...streetsOnFoot,
   ]);
 
 // The pieces of the ways that lie within a part.
-const waysWithin = within =>
-  ways.flatMap(({ line, width }) => {
+const waysWithin = (within, all = ways) =>
+  all.flatMap(({ line, ...way }) => {
     const pieces = [[]];
     for (const point of line)
       if (isIn(within, ...point)) pieces.at(-1).push(point);
       else pieces.push([]);
-    return pieces.filter(({ length }) => length > 1).map(piece => ({ line: piece, width }));
+    return pieces.filter(({ length }) => length > 1).map(piece => ({ ...way, line: piece }));
   });
 
 // Where a way ends at no house, one comes from beyond and goes on out of sight; on a road nobody stands and waits to be gone.
-function openEnds(lines, doors) {
+function openEnds(lines, doors = [], spare = 1) {
   const met = ([x, z]) => lines.reduce((sum, { line }) => sum + line.filter(([px, pz]) => Math.hypot(px - x, pz - z) < 1).length, 0);
   return lines
     .flatMap(({ line }) => [line[0], line.at(-1)])
@@ -139,7 +166,7 @@ function openEnds(lines, doors) {
       point =>
         met(point) === 1 &&
         !walls.some(points => nearOutline(points, point)) &&
-        !roads.some(road => toLine(road.line, ...point) < road.half + 1),
+        !roads.some(road => toLine(road.line, ...point) < road.half + spare),
     )
     .filter(([x, z]) => !doors.some(door => Math.hypot(door.x - x, door.z - z) < 1))
     .map(([x, z]) => ({ x, z, busy: 0.6 }));
@@ -169,18 +196,10 @@ function rimStays() {
   const pool = readMapLine(WATERS.square);
   return SAT_ON.flatMap(i => rowAlong({ ...RIM, line: [pool[i + 1], pool[i]], between: 1.5, seed: i }));
 }
-function bowlStays() {
-  const { x, z, first, deep, high } = BOWL,
-    { y } = LEVELS.find(({ name }) => name === 'science');
-  return [2, 3, 5, 6, 8].flatMap(row => {
-    const r = first + (row - 1) * deep + 0.3,
-      line = Array.from({ length: 61 }, (_, i) => {
-        const turn = (0.2 + (0.9 * i) / 60) * Math.PI;
-        return [x + Math.cos(turn) * r, z + Math.sin(turn) * r];
-      });
-    return rowAlong({ line, y: y + row * high, perch: high, rest: 'ground', at: ON_STEPS, minutes: [4, 20], between: 4.5, seed: row });
-  });
-}
+const bowlStays = () => {
+  const { y } = LEVELS.find(({ name }) => name === 'science');
+  return onRoundSteps({ ...BOWL, y, rows: [2, 3, 5, 6, 8], from: 0.2, to: 1.1, at: ON_STEPS, minutes: [8, 25], between: 4.5, busy: 4 });
+};
 const BROAD = 4.5; // metres from which a flight has room for whoever sits on it
 const flightStays = (within, flights) =>
   flights.flatMap((flight, i) => {
@@ -189,6 +208,10 @@ const flightStays = (within, flights) =>
     if (!isBroad || !isIn(within, (from[0] + to[0]) / 2, (from[1] + to[1]) / 2)) return [];
     return onFlight({ ...flight, count: width > 6 ? 6 : 3, seed: i, at: ON_STEPS, minutes: [3, 14], busy: 2 });
   });
+const pictureStays = within =>
+  PICTURES.map(readMapLine)
+    .filter(([from]) => isIn(within, ...from))
+    .map(([[x, z], [toX, toZ]]) => pictureOf({ x, z, yaw: Math.atan2(toX - x, toZ - z), busy: 8 }));
 const ringStays = rings =>
   readMapLine(rings).map(([x, z], i) => ringOf({ x, z, count: 2 + (i % 2), wide: 0.55, turn: i * 1.9, rest: 'talk', minutes: [2, 8] }));
 
@@ -230,27 +253,19 @@ function lawnStays(lawns, standing, groundAt) {
   });
 } // prettier-ignore
 
-// What stands before the houses that one goes round, metres broad and deep.
+// What stands before the houses that one goes round, metres broad and deep, and how far before its place its middle is.
 const STANDING_THINGS = {
-  ...{
-    roundTable: [0.9, 0.9],
-    footTable: [1.2, 0.8],
-    shellChair: [0.5, 0.5],
-    bench: [1.8, 0.6],
-    stoneBench: [7, 0.6],
-    trough: [6.8, 0.95],
-  },
-  ...{
-    sortingBins: [1.6, 0.5],
-    standingBoard: [0.9, 0.5],
-    bookDisplay: [1, 0.6],
-    pottedPlant: [0.55, 0.55],
-    planter: [1.2, 0.6],
-    plantTub: [0.7, 0.7],
-    plantBowl: [0.9, 0.9],
-    flagpole: [0.3, 0.3],
-  },
-};
+  // tables and seats
+  ...{ roundTable: [0.9, 0.9], footTable: [1.2, 0.8], slatTable: [0.9, 0.75], chair: [0.5, 0.5], shellChair: [0.5, 0.5], paddedChair: [0.55, 0.55], wovenChair: [0.56, 0.54] },
+  ...{ bench: [1.8, 0.6], stoneBench: [7, 0.6] },
+  // plants
+  ...{ trough: [6.8, 0.95], pottedPlant: [0.55, 0.55], planter: [1.2, 0.6], plantTub: [0.7, 0.7], plantBowl: [0.9, 0.9], clippedBush: [0.5, 0.5] },
+  // bins, boards and posts
+  ...{ sortingBins: [1.6, 0.5], wheeledBin: [0.5, 0.62], roundBin: [0.55, 0.55], wasteBin: [0.3, 0.3] },
+  ...{ standingBoard: [0.9, 0.5], wetFloorSign: [0.3, 0.3], bendingPost: [0.2, 0.2], flagpole: [0.3, 0.3] },
+  // what a shop sets out
+  ...{ bookDisplay: [1, 0.6], displayShelves: [1.1, 0.34, 0.15], coolChest: [1.32, 1.22], palletPile: [1.2, 0.8], trolleyRow: [0.6, 2.9, 1.42] },
+}; // prettier-ignore
 const SHELTER_BENCH = readMapLine('-63,-44.8 -63.6,-44.7 -55.6,-47.3').map(([x, z]) => ({ x, z, r: 0.6 }));
 // The posts and rails about the houses, and the rails of the steps.
 const aroundHouses = plans.flatMap(plan => (plan.around ? solidsAround(plan, plan.around, STANDING_THINGS) : []));
@@ -264,6 +279,24 @@ const barriers = (flights, groundAt) =>
     { heightAt: groundAt },
   ); // prettier-ignore
 
+// On the pavements of the roads all round, wherever these lead: one or two, now and then three, never a crowd.
+const ROUND = [-420, -470, 330, 440], // where they are walked, beyond the parts told above
+  EACH = 48, // metres of pavement for each who walks there
+  SHORT = 130; // metres of ways under which nobody walks a piece no other is joined to
+const besideRoads = groundAt =>
+  waysApart(
+    roadsideWays({
+      ...{ sides: waysWithin(ROUND, kerbSides().sides), pavements: waysWithin(ROUND, avenuePavements()) },
+      ...{ crossings: crossings(), paths: ways, heightAt: groundAt },
+    }),
+  )
+    .filter(({ long }) => long > SHORT)
+    .map(({ ways: own, long }, i) => ({
+      ...{ ways: own, doors: openEnds(own, [], 0.3), stays: [], heightAt: groundAt, count: Math.round(long / EACH), seed: 80 + i },
+      day: { out: OUT, stay: 0 },
+    }))
+    .filter(({ doors }) => doors.length > 1);
+
 /**
  * The people out of doors of each part of the campus.
  *
@@ -274,7 +307,7 @@ const barriers = (flights, groundAt) =>
  * @returns {object[]} Options of `createPlacePeople`.
  */
 export function campusOutdoors(landAt, shuttle, flights, standing) {
-  const groundAt = heightOnFloors(landAt, aroundHouses);
+  const groundAt = heightOnFloors(landAt, [...aroundHouses, ...doorSteps()]);
   const [eyeX, , eyeZ] = views[0].eye,
     kept = [
       ...Object.values(spots).map(({ x, z, free }) => ({ x, z, r: free + 0.3 })),
@@ -283,7 +316,7 @@ export function campusOutdoors(landAt, shuttle, flights, standing) {
     bars = [...barriers(flights, groundAt), ...SHELTER_BENCH],
     stands = new PointBuckets(standing, 4, ({ r }) => r),
     [boarding, alighting] = shuttle.doors;
-  const parts = PARTS.map(({ name, within, count, rings, crowded, lawns = [], wears, who, day, doors: ofHouses = [] }, i) => {
+  const parts = PARTS.map(({ name, within, count, rings, crowded, lawns = [], wears, who, dogs, day, doors: ofHouses = [] }, i) => {
     const own = waysWithin(within),
       isSquare = name === 'square',
       doors = [...ofHouses, ...entrances.filter(({ x, z }) => isIn(within, x, z)), ...openEnds(own, ofHouses)];
@@ -292,12 +325,13 @@ export function campusOutdoors(landAt, shuttle, flights, standing) {
       doors: isSquare ? [...doors, boarding, alighting] : doors,
       stays: [
         // (the benches of the staff's streets are among what stands there)
-        ...outOfViews(staysOn(quarterBenches, within, groundAt)),
+        ...outOfViews(staysOn(freeBenches, within, groundAt)),
         ...clearOf(stands, [
-          ...staysOn(BENCHES, within, groundAt),
+          ...staysOn([...BENCHES, ...yardBenches], within, groundAt),
           ...flightStays(within, flights),
           ...ringStays(rings),
           ...greenStays((x, z) => isIn(within, x, z) && isSquare === z >= -100),
+          ...pictureStays(within),
           ...lawnStays(lawns, standing, groundAt),
           ...(isSquare
             ? [
@@ -308,16 +342,20 @@ export function campusOutdoors(landAt, shuttle, flights, standing) {
               ]
             : []),
         ]),
+        ...outOfViews(extraStays(within)), // (each beside its own thing, not in it)
       ],
       blocks: [...ROUNDED, ...kept, ...bars.filter(({ x, z }) => isIn(within, x, z)), ...standing.filter(({ x, z }) => isIn(within, x, z))],
       heightAt: isSquare ? (x, z) => shuttle.floorAt(x, z) ?? groundAt(x, z) : groundAt,
       isFree: (x, z) => !barred.some(area => isInside(area, x, z)),
       day: day ?? { out: OUT, stay: STAY },
-      ...{ count, wears, who, seed: 40 + i },
+      ...{ count, wears, who, dogs, seed: 40 + i },
     };
   });
 
-  const guests = guestsOutside(landAt),
+  const atCoffee = guestsOutside(landAt),
+    isByCoffee = ({ x, z }) => atCoffee.doors.some(door => Math.hypot(door.x - x, door.z - z) < 45),
+    guests = { ...atCoffee, blocks: [...atCoffee.blocks, ...bars.filter(isByCoffee)] },
+    shoppers = guestsInCourt(landAt),
     onRoad = createOutlineField(roads.flatMap(({ line, half }) => wayGround(line, 2 * half + 0.7).parts)),
     inside = createOutlineField([...walls, ...waters]),
     ramps = flights.filter(f => f.isRamp && f.y0 !== undefined && f.y1 !== undefined).map(layRamp),
@@ -334,8 +372,10 @@ export function campusOutdoors(landAt, shuttle, flights, standing) {
         ? onFlight({ ...flight, count: 4, seed: i, at: ON_STEPS, minutes: [2, 7] })
         : [],
     ),
-    reserved = [...parts, guests].flatMap(({ stays }) => stays.flatMap(stay => stay.spots.map(({ x, z }) => ({ x, z, r: 0.85 })))),
-    posts = OUTDOOR_POSTS.flatMap(post => post.spots.map(([x, z]) => ({ x, z, r: 1 }))),
+    reserved = [...parts, guests, shoppers].flatMap(({ stays }) =>
+      stays.flatMap(stay => stay.spots.map(({ x, z }) => ({ x, z, r: 0.85 }))),
+    ),
+    posts = [...OUTDOOR_POSTS, ...EXTRA_POSTS].flatMap(post => post.spots.map(([x, z]) => ({ x, z, r: 1 }))),
     atDoors = doorGroups({
       doors: gatheringDoors,
       heightAt: groundAt,
@@ -343,9 +383,12 @@ export function campusOutdoors(landAt, shuttle, flights, standing) {
       reserved,
       keeps: 2,
       seed: 713,
-      blocks: [...ROUNDED, ...kept, ...bars, ...rampWalls, ...guests.blocks, ...standing, ...posts],
+      blocks: [...ROUNDED, ...kept, ...bars, ...rampWalls, ...guests.blocks, ...shoppers.blocks, ...standing, ...posts],
       isFree: (x, z) => inside(x, z) < 0,
       canStay: (x, z) => onRoad(x, z) < 0 && edges(x, z) < 0 && !isInView(x, z),
     });
-  return [...parts, ...atDoors, guests, terracePeople()];
+  const roadBlocks = [...bars, ...guests.blocks, ...shoppers.blocks, ...standing],
+    walking = besideRoads(groundAt).map(part => ({ ...part, blocks: roadBlocks, isFree: (x, z) => inside(x, z) < 0 }));
+  const { ways, blocks, heightAt } = parts[PARTS.findIndex(({ name }) => name === QUARTER.name)];
+  return [...parts, ...walking, ...atDoors, guests, shoppers, terracePeople(), oldCouple({ ways, blocks, heightAt })];
 }

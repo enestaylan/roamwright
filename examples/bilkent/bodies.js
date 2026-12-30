@@ -4,9 +4,12 @@
  */
 import { readMapLine } from 'roamwright/geometry/maps/map-features.js';
 import { floorOnSlope, houseBody } from 'roamwright/geometry/premises/house-body.js';
+import { stepFloors } from 'roamwright/geometry/towns/house-fittings.js';
 import { HOUSES } from './data/houses.js';
 import { schoolPlans } from './lojmans/school.js';
 import { slopePlans } from './lojmans/slope.js';
+import { STAFF_HOUSES } from './staff-quarter.js';
+import { TRAVERTINE } from './lojmans/houses.js';
 import { plainPlans } from './outskirts.js';
 import { bareLand } from './levels.js';
 import { entrances } from './life/entrances.js';
@@ -87,6 +90,54 @@ const LOOKS = {
     crown: { kind: 'parapet', high: 1.1, out: 0.1, surface: 'stone', colour: 0xd5cbb6 },
   },
 };
+// the staff's flats: brown wooden windows, and on every storey long parapets before shaded loggias
+LOOKS.staff = {
+  windows: {
+    every: 3.1,
+    width: 1.35,
+    sill: 0.95,
+    head: 2.35,
+    panes: [2, 1],
+    bar: 0.075,
+    frame: 0x4a3122,
+    room: 'home',
+    ledge: { out: 0.09, colour: 0xcfc8b8 },
+    stain: 0.45,
+  },
+  balconies: {
+    ...{ every: 7.4, wide: 5.6, depth: 1.15, from: 0, least: 8.5, cheeks: 0.16, wear: 0.18 },
+    kinds: [
+      ['solid', 0.86],
+      ['closed', 0.14],
+    ],
+    things: { washing: 0.3, plants: 0.45, cooler: 0.18, dish: 0.22 },
+    door: { wide: 1.7, high: 2.3, off: -0.9 },
+    window: { wide: 1.2, sill: 0.95, head: 2.3, off: 1.4 },
+  },
+  base: { high: 0.55, out: 0.05, ...STONE },
+};
+LOOKS.travertine = { ...LOOKS.staff, wall: TRAVERTINE.wall };
+// The committee house has white paired casements over the dark ground-floor glazing.
+LOOKS.cottage = {
+  margin: 0.5,
+  windows: {
+    every: 3,
+    width: 1.88,
+    sill: 0.81,
+    head: 2.42,
+    panes: [2, 1],
+    bar: 0.12,
+    sunk: 0.06,
+    frame: 0xf0f8ff,
+    room: 'office',
+    ledge: { out: 0.07, colour: 0xe0e7e9 },
+  },
+  ground: { windows: { every: 3.42, width: 2.38, sill: 0.77, head: 2.55, bar: 0.075, frame: 0x746f68, ledge: null } },
+  entrance: { wide: 3.2, high: 2.55, panes: [4, 1], frame: 0x7a756e, bar: 0.11 },
+  bands: { low: -0.07, high: 0, out: 0.035, surface: 'render', colour: 0xc4bcaa },
+  base: { high: 0.16, out: 0.05, ...STONE },
+};
+
 /** The fronts of single stretches of a house's wall. */
 const STRETCHES = {
   ...LOOKS,
@@ -150,6 +201,17 @@ const STRETCHES = {
 };
 const TILES = { kind: 'flat', surface: 'tiles', colour: 0xa9573c },
   SHEET = { kind: 'flat', surface: 'metal', colour: 0x7a8388 },
+  HIPPED = { kind: 'pitched', slope: 0.42, eave: 0.7, surface: 'pantiles', colour: 0xa4523a, wear: 0.45, parts: 'wings', chimneys: 1 },
+  ROOFS = {
+    tiles: TILES,
+    hipped: HIPPED,
+    cottage: {
+      ...HIPPED,
+      colour: 0xb0806f,
+      stack: { high: 0.4 },
+      soffit: { surface: 'paint', colour: 0xc3c8c6, wear: 0.35 },
+    },
+  },
   FELT = { kind: 'flat', surface: 'gravel', colour: 0x97938a };
 
 /**
@@ -164,21 +226,27 @@ const corner = text => readMapLine(text)[0];
 /**
  * @param {object} house A row of `HOUSES`, as `houseBody` takes it but for what follows.
  * @param {string} [house.name='Bina'] @param {string} [house.letter] What it is called, the letter before the name. @param {string} house.line Its outline, `x,z` by `x,z`.
- * @param {string} [house.roof] `'tiles'`, or flat with gravel. @param {string} [house.look='faculty'] One of the kinds of front above.
+ * @param {string | object} [house.roof] `'tiles'`, `'hipped'`, `'cottage'`, or as a plan has it; flat with gravel unless told. @param {string} [house.door] Where its door is, `x,z`, where no way of the map leads to it. @param {string} [house.look='faculty'] One of the kinds of front above.
  * @param {{ from: string, to: string, look: string }[]} [house.fronts] Stretches of its wall from one corner on to another that have a front of their own.
  * @param {(x: number, z: number) => number} groundAt The land.
  * @returns {object} A plan for `readBuilding`.
  */
-export const closedBody = ({ name = 'Bina', letter, line, roof, look = 'faculty', fronts = [], ...house }, groundAt) =>
+export const closedBody = ({ name = 'Bina', letter, line, roof, look = 'faculty', fronts = [], door, ...house }, groundAt) =>
   houseBody(
     {
       ...{ ...house, name: letter ?? name, points: readMapLine(line), look },
       fronts: fronts.map(({ from, to, ...row }) => ({ ...row, from: corner(from), to: corner(to) })),
-      doors: entrances.filter(door => door.house.line === line).map(({ x, z }) => [x, z]), // where the ways of the campus lead to it
-      roof: roof === 'tiles' ? TILES : look === 'works' ? SHEET : FELT,
+      doors: door ? [corner(door)] : entrances.filter(each => each.house.line === line).map(({ x, z }) => [x, z]), // where the ways of the campus lead to it
+      roof: ROOFS[roof] ?? roof ?? (look === 'works' ? SHEET : FELT),
     },
     { looks: STRETCHES, groundAt },
   );
+
+let staffs = null; // asked for by the houses and by those who go up to their doors
+const plainOnes = () => (staffs ??= plainPlans(bareLand));
+
+/** @returns {object[]} The steps before the doors of the houses round about, for `heightOnFloors`. */
+export const doorSteps = () => plainOnes().flatMap(({ fittings = [] }) => fittings.flatMap(stepFloors));
 
 /**
  * The plans of all houses that nobody walks into yet, the same here and in a worker.
@@ -186,10 +254,10 @@ export const closedBody = ({ name = 'Bina', letter, line, roof, look = 'faculty'
  * @returns {object[]}
  */
 export const closedPlans = open => [
-  ...HOUSES.filter(({ file, onSlope, ofSchool }) => !open.includes(file) && !onSlope && !ofSchool).map(house =>
+  ...[...HOUSES.filter(({ file, onSlope, ofSchool }) => !open.includes(file) && !onSlope && !ofSchool), ...STAFF_HOUSES].map(house =>
     closedBody(house, bareLand),
   ),
   ...slopePlans(bareLand),
   ...schoolPlans(bareLand),
-  ...plainPlans(bareLand),
+  ...plainOnes(),
 ];

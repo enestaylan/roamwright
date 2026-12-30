@@ -71,7 +71,7 @@ const plan = planRoads({ roads, slows: [{ x: 0, z: 90, pace: 5 }], leadsOn: ([x,
 plan.nodes.length; // 4: one junction and three ends
 ```
 
-**Gives back:** For `streetLanes`; each of `legs` with its `slows`, `{ from, to, pace }` in metres along it. **Shown by:** [bilkent/life/roads.js](../../examples/bilkent/life/roads.js).
+**Gives back:** For `streetLanes`; each of `legs` with its `slows`, `{ from, to, pace }` in metres along it, and in `lines` the light at either end, `{ s, light }`, or null. **Shown by:** [bilkent/life/roads.js](../../examples/bilkent/life/roads.js).
 
 ## Every building of a real town's map with its height, its front and the blocks it is made of
 
@@ -91,6 +91,19 @@ const [house] = planMapBuildings({ footprints: data.footprints, place }); // its
 ```
 
 **Gives back:** One for each footprint, in their order.
+
+## Plant rows of trees and shrubs along a road through existing woods
+
+`treeRows` of `geometry/maps/map-woods.js` ([Groups and places](place.md)). Trees where a map has open ground: woods that thicken and thin out, and a tree here and there between them, never in a street, in the water or in a house. Open map data knows a wood, if at all, as an outline; where each tree stands is made up here, a square of the place at a time, so that workers can share the work and a square asked for alone is the same as in its row. Worker-safe.
+
+```js
+import { treeRows } from 'roamwright/geometry/maps/map-woods.js';
+
+const line = [[0, 0], [0, -50], [20, -80]];
+treeRows([{ line, aside: 6, apart: 5, kinds: ['ash', 'poplar'] }]); // on the right, round the bend
+```
+
+**Gives back:** The new trees alone. **Shown by:** [bilkent/center/hill-trees.js](../../examples/bilkent/center/hill-trees.js).
 
 ## Smooth ground out of a coarse grid of measured heights
 
@@ -118,7 +131,7 @@ const { data, unread } = readMapFeatures({ features: [{ geometry: street, proper
 const river = readMapLine('0,0 30,12 80,20'); // a line written short, for a smaller file
 ```
 
-**Gives back:** The points. **Shown by:** [bilkent/bodies.js](../../examples/bilkent/bodies.js), [bilkent/country.js](../../examples/bilkent/country.js).
+**Gives back:** The points. **Shown by:** [bilkent/around/hold.js](../../examples/bilkent/around/hold.js), [bilkent/bodies.js](../../examples/bilkent/bodies.js).
 
 ## Terraces, banks and cuttings that a coarse height file has smoothed away
 
@@ -168,6 +181,20 @@ const ground = createMapGround({ data, noise: createNoise(3) });
 
 **Shown by:** [galata-ground/ground.js](../../examples/galata-ground/ground.js).
 
+## The hills and valleys round a real place, out to the horizon, from few numbers
+
+`nestedHeights` of `geometry/maps/nested-heights.js` ([Groups and places](place.md)). The height of a wide land from several grids of measured heights, fine in the middle and coarser round it: at the edge of each it goes over, unseen, into the next.
+
+```js
+import { nestedHeights } from 'roamwright/geometry/maps/nested-heights.js';
+
+const square = (side, step) => ({ columns: side, rows: side, x0: (-step * (side - 1)) / 2, z0: (-step * (side - 1)) / 2, spacing: step, values: new Float32Array(side * side) });
+const { heightAt } = nestedHeights([square(21, 50), square(41, 400)]);
+heightAt(5200, -300);
+```
+
+**Gives back:** Metres; past the last grid the land goes on as at its edge. `reach` is how far that lies from the origin. **Shown by:** [bilkent/around/country.js](../../examples/bilkent/around/country.js).
+
 ## The stone quays of a place from its map, and the water of its rivers
 
 `buildMapQuays` of `geometry/maps/map-works.js` ([Groups and places](place.md)). What stands and lies along the lines of a map besides its houses: the water of its rivers, and its stone quays. A lake's water is `waterShape` (rendering/water/water-shape.js) of its outline.
@@ -181,19 +208,6 @@ bollards[0]; // where the first stands, and the turn that looks out over the wat
 ```
 
 **Gives back:** Where each bollard stands, and the turn that looks out over the water: for lamps, boats and cranes. **Shown by:** [from-map-town.js](../../examples/from-map-town.js).
-
-## Trees on the open ground of a map that knows only houses and streets
-
-`mapTrees` of `geometry/maps/map-woods.js` ([Groups and places](place.md)). Trees where a map has open ground: woods that thicken and thin out, and a tree here and there between them, never in a street, in the water or in a house. Open map data knows a wood, if at all, as an outline; where each tree stands is made up here, a square of the place at a time, so that workers can share the work and a square asked for alone is the same as in its row. Worker-safe.
-
-```js
-import { mapTrees } from 'roamwright/geometry/maps/map-woods.js';
-import { createNoise } from 'roamwright/math/numbers/noise.js';
-
-const trees = mapTrees({ square: { x0: 0, z0: 0, size: 200 }, noise: createNoise(4), isOpen: () => true, heightAt: () => 30 }); // x, y, z, size and kind of each
-```
-
-**Gives back:** Five numbers to a tree: x, y, z, its size, and a number from 0 to 1 to choose its kind by; a wood is mostly of one kind.
 
 ## Inner parts that several share
 

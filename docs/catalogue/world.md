@@ -118,6 +118,10 @@ Level 5 of 6; made of: [Groups and places](place.md); goes into: [A page](page.m
 
 `standCityQuarter` of `rendering/towns/city-in-world.js`: [its smallest example](rendering-towns.md#a-quarter-of-a-town-of-today-in-a-world-of-its-own-by-one-call).
 
+## A real country round a world, out to the horizon
+
+`createFarCountry` of `rendering/towns/far-country.js`: [its smallest example](rendering-towns.md#a-real-country-round-a-world-out-to-the-horizon).
+
 ## A reflection on misty water that stays sharp, and does not jump between two waters in a held shot
 
 `withoutMist` of `rendering/mirrors/mirror-pass.js`: [its smallest example](rendering-mirrors.md#a-reflection-on-misty-water-that-stays-sharp-and-does-not-jump-between-two-waters-in-a-held-shot).

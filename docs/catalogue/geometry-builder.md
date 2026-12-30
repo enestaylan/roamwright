@@ -8,6 +8,19 @@ title: geometry/builder
 
 Every module of `geometry/builder/`, each once: what a world can take, with its smallest example and the parts that only it is made of; then the others. [All needs](README.md).
 
+## A box with rounded corners among a town's faces: a cabinet, a machine, a crate
+
+`softBox` of `geometry/builder/city-soft.js` ([Matter and motion](matter.md)). Boxes of a town's faces with soft edges: sheet metal bent round, cast plastic, a crate worn at its corners. Nothing people make and use for years keeps a sharp edge. Worker-safe.
+
+```js
+import { softBox } from 'roamwright/geometry/builder/city-soft.js';
+import { CityFaces, SURFACE } from 'roamwright/geometry/builder/city-surface.js';
+
+const faces = new CityFaces();
+faces.use(SURFACE.metal, [0.2, 0.24, 0.2], 0.5);
+softBox(faces, { wide: 1.2, deep: 0.4, from: 0.1, to: 1.3, round: 0.03 });
+```
+
 ## A color for a part, or a stuff with its wear
 
 `paint` of `geometry/builder/stuff.js` ([Matter and motion](matter.md)). The colour of a part, and what it is made of where that is said.
@@ -21,6 +34,20 @@ const leather = paint(into, { color: 0x69493d, of: 'leather', worn: 0.4 }); // t
 ```
 
 **Gives back:** The linear colour. **Shown by:** [scenes.js](../../examples/scenes.js).
+
+## A floor, rows of seats, a stage, a market or a platform under a broad roof that are lit as if under it
+
+`roofed` of `geometry/builder/roofed-faces.js` ([Parts](part.md)). Faces that lie under a wide roof: they see less of the sky than faces in the open, so the light on them is that which comes back off what stands round them, warmer and dimmer. Worker-safe.
+
+```js
+import { CityFaces } from 'roamwright/geometry/builder/city-surface.js';
+import { roofed } from 'roamwright/geometry/builder/roofed-faces.js';
+
+const faces = new CityFaces();
+roofed(faces, 0.4, () => faces.ground([[0, 0, 0], [4, 0, 0], [0, 0, 4], [4, 0, 4]], [[0, 0], [4, 0], [0, 4], [4, 4]]));
+```
+
+**Gives back:** What `lay` returned. **Shown by:** [bilkent/odeon/body.js](../../examples/bilkent/odeon/body.js).
 
 ## A machine that stands still, half open or let down, in one shape with what is round it
 
@@ -106,6 +133,8 @@ const faces = new CityFaces().use(SURFACE.wood, [0.4, 0.2, 0.1]);
 layTube(faces, roundLine([[0, 0.9, 0], [3, 2.4, 0], [3, 2.4, 0.4], [6, 3.9, 0.4]], 0.15), 0.024);
 ```
 
+**Shown by:** [bilkent/odeon/ends.js](../../examples/bilkent/odeon/ends.js), [bilkent/odeon/house.js](../../examples/bilkent/odeon/house.js).
+
 ## A rounded thing among a street's boxes: a sack, a scooter, a lamp's shade
 
 `loftFaces` of `geometry/builder/city-loft.js` ([Matter and motion](matter.md)). Rounded bodies of a town's faces: a skin drawn over rings along a line, for what is neither a box nor turned on a lathe: a scooter's tail, a sack, a seat, a boat's fender; and a ring of round section, for a tyre or a hoop. Shaded as one round surface. Worker-safe.
@@ -146,17 +175,20 @@ scene.add(stones);
 `CityFaces` of `geometry/builder/city-surface.js` ([Matter and motion](matter.md)). Builds the faces of a town of today: walls, panes, kerbs, roads. Every face has four corners and says what it is made of, how many metres along and up it each corner lies, how worn it is and how much of the sky it sees, and the materials that draw them (`rendering/towns/city-material.js`, `rendering/towns/city-glass.js`) work out bricks, joints, dirt, rooms and reflections from that. So one draw holds brick, stone, concrete, render, metal and asphalt together. Worker-safe.
 
 ```js
-import { CityFaces, SURFACE, wallFrame } from 'roamwright/geometry/builder/city-surface.js';
+import { CityFaces, GRASS_LITTER, SURFACE, wallFrame } from 'roamwright/geometry/builder/city-surface.js';
 
 const faces = new CityFaces(),
   { frame, length } = wallFrame([0, 0], [8, 0], 0); // from one corner of the house to the next
-faces.place(frame).use(SURFACE.brick, [0.25, 0.07, 0.04], 0.4); // what it is made of, its colour, how worn it is
+faces.place(frame).use(SURFACE.travertinePanels, [0.72, 0.64, 0.51], 0.15); // aligned panels of vein-cut stone, their colour and wear
 faces.panel(0, 0, length, 3); // three metres high
+faces.use(SURFACE.grass, [0.22, 0.16, 0.09], 0.5, GRASS_LITTER.needles); // a pine wood's floor
 ```
 
-**Shown by:** [bilkent/country.js](../../examples/bilkent/country.js), [bilkent/green/ground.js](../../examples/bilkent/green/ground.js).
+**Shown by:** [bilkent/center/library-bed.js](../../examples/bilkent/center/library-bed.js), [bilkent/center/roadside.js](../../examples/bilkent/center/roadside.js).
 
-**In `SURFACE`:** `paint`, `brick`, `stone`, `concrete`, `render`, `metal`, `asphalt`, `flags`, `setts`, `granite`, `marking`, `felt`, `slate`, `wood`, `soil`, `panel`, `grass`, `gravel`, `lamp`, `signal`, `quay`, `cloth`, `tile`, `steel`, `pantiles`, `rubble`, `precast`, `grate`, `chequer`, `drain`, `veneer`, `seamed`, `gutter`.
+**In `SURFACE`:** `paint`, `brick`, `stone`, `concrete`, `render`, `metal`, `asphalt`, `flags`, `setts`, `granite`, `marking`, `felt`, `slate`, `wood`, `soil`, `panel`, `grass`, `gravel`, `lamp`, `signal`, `quay`, `cloth`, `tile`, `steel`, `pantiles`, `rubble`, `precast`, `grate`, `chequer`, `drain`, `travertinePanels`, `veneer`, `travertine`, `tactile`, `seamed`, `gutter`.
+
+**In `GRASS_LITTER`:** `leaves`, `needles`.
 
 ## A wheel, a pipe, a can, a hoop or a loaf among the faces of a town
 
@@ -235,6 +267,18 @@ bollard(quay, { ring: 12, ahead: 6 }); // twelve in a circle, 6 m from the middl
 ```
 
 **Gives back:** `(into, options) => joints`: a list where it was built more than once.
+
+## Several things of a town's faces side by side, each turned its own way
+
+`standTurned` of `geometry/builder/city-frame.js` ([Matter and motion](matter.md)). A smaller frame within that of a town's faces: whatever is made of several things that stand each its own way (bicycles at their stand, chairs about a table) is built one by one, each about its own middle. Worker-safe.
+
+```js
+import { standTurned } from 'roamwright/geometry/builder/city-frame.js';
+import { CityFaces } from 'roamwright/geometry/builder/city-surface.js';
+
+const faces = new CityFaces();
+for (const u of [-1, 1]) standTurned(faces, { u, turn: u * 0.4 }, () => faces.slab([-0.2, 0.2], [0, 0.5], [-0.2, 0.2]));
+```
 
 ## Tents, huts or beasts of a few triangles where they are far away
 

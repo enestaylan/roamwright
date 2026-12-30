@@ -150,6 +150,25 @@ rockWalls(into, { wide: 40, deep: 30, high: 24, gate: [5, 6] }); // a way in thr
 galleryRows(into, { ahead: -9, wide: 20, high: 22, floors: 7 });
 ```
 
+## A club's stand on a campus, an information stand in a square, a table of a fair with people at it
+
+`buildClubStand` of `geometry/towns/club-stand.js` ([Wholes](whole.md)). A stand that a club, a charity or a party of friends sets up in a square for a day: tables in a row under cloths with its name, leaflets on them, chairs behind, banners that roll out of their cases at its sides, a tent over it or none, a loudspeaker, feather flags. Its parts are those of `stand-parts.js`; it tells where those who keep it stand and sit, and where those stop who ask. Worker-safe.
+
+```js
+import { CityFaces } from 'roamwright/geometry/builder/city-surface.js';
+import { buildClubStand } from 'roamwright/geometry/towns/club-stand.js';
+
+const faces = new CityFaces();
+const { keepers, visitors } = buildClubStand(
+  faces,
+  { name: 'CHESS SOCIETY', cloth: 0x1f3f2f, tent: null, rollUps: [{ print: { words: [{ text: 'PLAY', at: 0.7, high: 0.1 }] } }] },
+  { x: 4, z: -2, turn: 0.3 },
+);
+keepers[0]; // { x, z, turn, seated }
+```
+
+**Gives back:** Where its people are, and the rest. **Shown by:** [bilkent/extras/index.js](../../examples/bilkent/extras/index.js).
+
 ## A cobbled place before a town's gate, or a raised road up to it
 
 `buildGateApron` of `geometry/towns/fort-gate-approach.js` ([Parts](part.md)). Exterior approaches for walled city gates: raised cobbled road causeways with kerbs, soil embankments, walkable decks, and roadside lean-to shelters; and fanned cobbled gate aprons with kerbstones, approach verge lamps, horse troughs, waiting-traffic props, and outskirt shacks. Worker-safe.
@@ -189,6 +208,19 @@ const houses = createHouseKit({ shapes: createUnitShapes() }),
 finial(into, { up: 6, high: 1.2, ends: 'crescent' }); // on a dome
 finial(into, { aside: 4, up: 9, high: 1.6, ends: 'cross', balls: 1 }); // on the gable of a church
 finial(into, { aside: 8, up: 7, high: 1.4, ends: 'vane', gilt: 0x4a4c4e, turn: 0.7 }); // on a town hall
+```
+
+## A dish, rain pipes, cables or old patches on a wall of a town of today
+
+`hangDish` of `geometry/towns/city-wall-things.js` ([Parts](part.md)). What years leave on the walls of a town of today: rain pipes with their hoppers and brackets, cables and their boxes, dishes, vents, the plates of iron ties; and on the bare walls between houses the patches, the line of a roof long gone and a sign that has all but faded, in a script nobody reads. Each is built in the frame of its wall. Worker-safe.
+
+```js
+import { CityFaces, wallFrame } from 'roamwright/geometry/builder/city-surface.js';
+import { hangDish } from 'roamwright/geometry/towns/city-wall-things.js';
+
+const walls = new CityFaces();
+walls.place(wallFrame([0, 0], [6, 0], 0).frame);
+hangDish({ walls, dress: { seed: 4 } }, 2.5, 4);
 ```
 
 ## A dome on a tower, a gatepost or a rotunda; a dome of stained glass, from outside or within
@@ -483,6 +515,20 @@ buildHouse({ footprint, height: 12, style: 'ribbon', tiers: [{ top: 12 }, { outl
 - `geometry/towns/city-roof-hipped.js`: The hipped roof of a house of a town of today: tiled slopes that rise from the eaves of every open side of any outline and meet in hips and a ridge, gables against the neighbours, tiles over the hips and a gutter along the eaves.
 - `geometry/towns/city-roof.js`: The roofs of the houses of a town of today: flat ones behind a parapet with all that stands on them, steep slated ones with dormers, and gables between party walls with their chimneys.
 
+## A large round fountain before a public building, with a bowl that runs over
+
+`bowlFountain` of `geometry/towns/bowl-fountain.js` ([Groups and places](place.md)). A round fountain in steps: a low ring of polished stone one may sit on, water in it, and out of that a sloping drum with a full bowl on top, which runs over; spouts sit round the drum and a jet stands in the bowl. Worker-safe.
+
+```js
+import { CityFaces } from 'roamwright/geometry/builder/city-surface.js';
+import { bowlFountain } from 'roamwright/geometry/towns/bowl-fountain.js';
+
+const faces = new CityFaces(),
+  { basins, solids } = bowlFountain(faces, { at: [0, 0, 0], radius: 5 }); // `basins` for `createBasinWater`
+```
+
+**Gives back:** The sheets of water and the jet, as `createBasinWater` takes them, and what bars the way. **Shown by:** [bilkent/odeon/forecourt.js](../../examples/bilkent/odeon/forecourt.js).
+
 ## A long bridge or causeway of stone that climbs over an abyss or runs raised over a plain, and a gate of two leaning piers under a lintel
 
 `easedProfile` of `geometry/towns/causeway-parts.js` ([Parts](part.md)). A way of great stones over nothing: a bridge or a causeway of slabs that climbs and falls as its profile says, on masses of masonry that go down out of sight or on a bank that stands on the ground under it, with no parapet unless one is told; and a gate of two piers that lean together under one lintel. Both are parts of a recipe. Worker-safe.
@@ -526,30 +572,13 @@ import { LEVEL } from 'roamwright/geometry/towns/city-window.js';
 const near = LEVEL.near; // one of three, each with fewer parts
 ```
 
+**Shown by:** [bilkent/odeon/house.js](../../examples/bilkent/odeon/house.js).
+
 **In `LEVEL`:** `near`, `middle`, `far`.
 
 **Made of:**
 
 - `geometry/towns/city-window-head.js`: The heads of the windows of a house of today, flat or round, and what stands over them: a stone across, a border, a small roof on brackets, a gable.
-
-## A newsstand, newspaper boxes, crowd barriers, a subway entrance, a sidewalk shed, a steam stack
-
-`stairHole` of `geometry/towns/avenue-things.js` ([Parts](part.md)). What stands on the pavements of a great city's avenue: boxes that sell newspapers, a newsstand with its magazines, steel fences that hold a crowd back, a stair down to the underground railway, the shed of planks and poles under a house that is being mended, a striped stack that carries steam over the road. Kinds of `buildFitting`, each by its numbers. Worker-safe.
-
-```js
-import { CityFaces } from 'roamwright/geometry/builder/city-surface.js';
-import { stairHole, stairSolid } from 'roamwright/geometry/towns/avenue-things.js';
-import { buildFitting } from 'roamwright/geometry/towns/street-fittings.js';
-
-const faces = new CityFaces(),
-  stair = { kind: 'subwayStair', x: 8, y: 0, z: 0, ax: 1, az: 0, pick: 0.4, long: 6.5, name: 'SUBWAY' };
-buildFitting(faces, { kind: 'newsstand', x: 0, y: 0, z: 0, ax: 1, az: 0, pick: 0.3, name: 'NEWS  SNACKS' });
-buildFitting(faces, stair);
-const holes = [stairHole(stair)]; // what `layGround` is to leave open for it
-const solids = [stairSolid(stair)]; // and what `addHouses` is to keep visitors out of
-```
-
-**Shown by:** [times-square/pavement.js](../../examples/times-square/pavement.js).
 
 ## A painted picture of food on a board, a sign or a menu
 
@@ -659,6 +688,26 @@ const burnt = houses.filter(house => house.burnt),
   fires = fireOver(burnt, { random }); // rows: { type, x, y, z, rate, size, ... }
 ```
 
+## A real country round a place out to the horizon, built beside the page
+
+`farCountryJobs` of `geometry/towns/far-country.js` ([Groups and places](place.md)). All that is built of a real country round a place, in parts that several workers make at once: its relief, the picture of its ground, its quarters, its woods, the lamps along its roads and the hills on its horizon. The page only ever asks for a part by its name (`createFarCountry`, rendering/towns/far-country.js), so what is told of the country stays with the workers. Worker-safe.
+
+```js
+import { farCountryJobs } from 'roamwright/geometry/towns/far-country.js';
+
+const jobs = farCountryJobs(() => ({
+  hole: { x0: -600, z0: -600, x1: 600, z1: 600 },
+  reach: 12000,
+  heightAt: (x, z) => Math.sin(x / 900) * 40,
+  covers: { wood: [[[900, 0], [2500, 200], [900, 2400]]] },
+  houses: { boxes: [{ x: 900, z: -300, long: 24, deep: 14, turn: 0.4, storeys: 8, look: 'flats' }] },
+}));
+// in the worker's script they stand among its jobs: `attachWorker({ port: self, jobs: { ...worldJobs(), ...jobs } })`
+jobs['far country']({ part: 'houses' }).copies; // one file with one house
+```
+
+**Gives back:** The job `far country` for `attachWorker`. Its parts: `land`, the rows `from` to `to` of its `picture` of `size` dots, `houses`, `woods`, `lamps`, `traffic` and `crests`. **Shown by:** [bilkent/around/country.js](../../examples/bilkent/around/country.js), [bilkent/worker.js](../../examples/bilkent/worker.js).
+
 ## A round city wall with its towers, whole or breached by a siege
 
 `buildRingFortification` of `geometry/towns/fort-ring-wall.js` ([Groups and places](place.md)). Circular curtain fortification (intact or siege-breached): segmented ring curtain wall with crenellated parapet or stepped rubble breaks, battered footing, intact (crenellated and optionally roofed) or ruined round towers with protruding timbers, and a portcullis gatehouse. Worker-safe.
@@ -754,6 +803,20 @@ domedHall(into, { aside: 60, wide: 13, high: 4, drumHigh: 0, lights: 40, tower: 
 ```
 
 **Shown by:** [istanbul-1580/town.js](../../examples/istanbul-1580/town.js).
+
+## A sound shell, a canopy of wood over a stage or a bandstand, a ceiling in stepped rings with lamps
+
+`acousticCanopy` of `geometry/towns/acoustic-canopy.js` ([Parts](part.md)). The bowl that hangs over an open stage and throws the sound back to the rows: rings of boards one under the other, stepping down and back to the stage's opening, with lamps let into them, battens, and a broad band round its rim. Worker-safe.
+
+```js
+import { CityFaces } from 'roamwright/geometry/builder/city-surface.js';
+import { acousticCanopy } from 'roamwright/geometry/towns/acoustic-canopy.js';
+
+const faces = new CityFaces();
+acousticCanopy(faces, { at: [0, 9, 0], radius: 6 }); // its back is towards +x
+```
+
+**Gives back:** The edge of each ring from the rim's foot in, and `[x, y, z]` of each lamp. **Shown by:** [bilkent/odeon/house.js](../../examples/bilkent/odeon/house.js).
 
 ## A stone bridge of one arch over a stream or a gorge
 
@@ -1070,6 +1133,21 @@ rows[0]; // { thing, x, z, yaw, words, wide, deep }: its back to the wall
 
 **Gives back:** `thing`, `x`, `z`, `yaw`, `words`, `wide`, `deep`. **Shown by:** [istanbul-1580/plots.js](../../examples/istanbul-1580/plots.js), [istanbul-1580/town.js](../../examples/istanbul-1580/town.js).
 
+## Bicycles, stands, carts and cabinets that stand on a slope without a foot in the air
+
+`feetOnGround` of `geometry/towns/feet-on-ground.js` ([Parts](part.md)). Things of a street on ground that slopes: a row of bicycles, a stand, a cart keep each foot on the ground under it, and what has a floor or a door of its own (a cabinet, a machine) stands level with its plinth drawn down to the ground on the low side. Worker-safe.
+
+```js
+import { CityFaces } from 'roamwright/geometry/builder/city-surface.js';
+import { feetOnGround } from 'roamwright/geometry/towns/feet-on-ground.js';
+import { buildFitting } from 'roamwright/geometry/towns/street-fittings.js';
+
+const faces = new CityFaces(),
+  row = { kind: 'bicycles', x: 0, y: 0, z: 0, ax: 1, az: 0, pick: 0.4, count: 4, parked: 1 };
+buildFitting(faces, row);
+feetOnGround(faces, 0, row, { heightAt: x => x * 0.06 }); // each wheel is on the slope now
+```
+
 ## Bread, fruit, nuts, cans, bottles or cut flowers set out on a shelf in a street
 
 `layGoods` of `geometry/towns/cart-goods.js` ([Parts](part.md)). What a cart or a stand of today has to sell, as faces for a town's material: rings of bread, rolls, cobs, a heap of nuts with paper cones in it, fruit in a pyramid, cans, bottles, flowers in buckets. `layGoods` fills a shelf of any size with one of them. Worker-safe.
@@ -1277,6 +1355,27 @@ const { rows } = netPlan(cleft, CLEFT_HARBOUR_DEFAULTS, rim, rim.map(() => 24), 
 
 **Gives back:** Each crossing (`a` and `b` its rim points' indices) with its knots [x, y, z] in the kit's space (x = u, z = -v), and how many pieces a crossing is cut into.
 
+## Pedestrian crossing and speed hump signs, a newsstand, newspaper boxes, crowd barriers, a subway entrance, a sidewalk shed, a steam stack
+
+`stairHole` of `geometry/towns/avenue-things.js` ([Parts](part.md)). What stands on the pavements of a great city's avenue: boxes that sell newspapers, a newsstand with its magazines, steel fences that hold a crowd back, a stair down to the underground railway, the shed of planks and poles under a house that is being mended, a striped stack that carries steam over the road. Kinds of `buildFitting`, each by its numbers. Worker-safe.
+
+```js
+import { CityFaces } from 'roamwright/geometry/builder/city-surface.js';
+import { stairHole, stairSolid } from 'roamwright/geometry/towns/avenue-things.js';
+import { buildFitting } from 'roamwright/geometry/towns/street-fittings.js';
+
+const faces = new CityFaces(),
+  stair = { kind: 'subwayStair', x: 8, y: 0, z: 0, ax: 1, az: 0, pick: 0.4, long: 6.5, name: 'SUBWAY' };
+buildFitting(faces, { kind: 'newsstand', x: 0, y: 0, z: 0, ax: 1, az: 0, pick: 0.3, name: 'NEWS  SNACKS' });
+buildFitting(faces, { kind: 'humpSign', x: 2, y: 0, z: 0, ax: 1, az: 0, pick: 0.2, name: 'HUMP' });
+buildFitting(faces, { kind: 'crossingSign', x: 5, y: 0, z: 0, ax: 0, az: 1, pick: 0, wide: 0.64, foot: 1.75 });
+buildFitting(faces, stair);
+const holes = [stairHole(stair)]; // what `layGround` is to leave open for it
+const solids = [stairSolid(stair)]; // and what `addHouses` is to keep visitors out of
+```
+
+**Shown by:** [times-square/pavement.js](../../examples/times-square/pavement.js).
+
 ## People to walk along the pavements of a real map and to cross where it says so
 
 `footWays` of `geometry/towns/foot-ways.js` ([Groups and places](place.md)). Where one goes on foot in a real town, worked out from the kerbs on its map: a way round every block, along its pavement, and the crossings that join them over the roadways. `createOpenWalkers` (motion/towns/open-walkers.js) sets people on them; a world adds lines of its own over its squares. Worker-safe.
@@ -1293,6 +1392,20 @@ ways.filter(({ crosses }) => crosses !== undefined).length; // 1
 ```
 
 **Gives back:** For `createOpenWalkers`. **Shown by:** [times-square/streets.js](../../examples/times-square/streets.js).
+
+## People who walk round the carts, stands, bicycles and cabinets of a street
+
+`boxesOf` of `geometry/towns/fitting-room.js` ([Wholes](whole.md)). How much ground the things of a street take that stand in the way of whoever walks: carts, stands, bicycles, cabinets, machines at a wall. By it people walk round them (`roundPlacesOf`), nobody walks through them (`boxesOf`, which `solidsOfRows` of furnished-ways.js asks for), and a test can tell whether one stands in a door. Worker-safe.
+
+```js
+import { boxesOf, roundPlacesOf } from 'roamwright/geometry/towns/fitting-room.js';
+
+const row = { kind: 'cabinet', x: 4, z: 2, ax: 1, az: 0 };
+boxesOf(row); // [{ points: [[3.37, 1.75], ...], high: 1.345 }]
+roundPlacesOf(row); // [{ x: 3.685, z: 2, r: 0.49 }, ...] for the `blocks` of a crowd
+```
+
+**Gives back:** `[x, z]` corners, and metres over the ground. **Shown by:** [bilkent/extras/index.js](../../examples/bilkent/extras/index.js).
 
 ## Piers along a city's river
 
@@ -1319,7 +1432,18 @@ const faces = new CityFaces();
 buildFarFlats(faces, { quarters: [{ x: -900, z: 300, over: [200, 300], count: 20, storeys: [8, 14] }], groundAt: () => 0, seed: 29 });
 ```
 
-**Shown by:** [bilkent/country.js](../../examples/bilkent/country.js).
+## Roads far off with traffic on them, by day and at night
+
+`planFarTraffic` of `geometry/towns/far-traffic.js` ([Groups and places](place.md)). The traffic on the roads of a far country: roads joined end to end into long ways, and vehicles spread over them, each with its way, its place and its pace. Where each is at a moment the shader works out (`createFarTraffic`, rendering/towns/far-traffic.js), so that thousands drive without a line of script a frame. Worker-safe.
+
+```js
+import { planFarTraffic } from 'roamwright/geometry/towns/far-traffic.js';
+
+const { ways, cars } = planFarTraffic({ roads: [{ width: 11, cars: 20, lines: [[[700, 0], [3000, 200]]] }], heightAt: () => 0 });
+cars.length / 4; // 46 vehicles
+```
+
+**Gives back:** `ways`: `count` rows of `WAY_POINTS` points evenly along each, `x, y, z` and the way's length, metres. For each vehicle its row, its place on it (0 to 1), its speed in metres a second, under 0 against the way, and how far right of the middle it keeps; and its colour, with 255 for a large one.
 
 ## Rows of windows, a gate of two leaves, a balcony or barred shutters on a wall
 
@@ -1456,6 +1580,23 @@ wallFeet(into, { lines: town.banks, wide: 0.8, high: [0.35, 0.45], groundAt });
 
 **Gives back:** Lines of walls, of canal banks, of the middles of canal beds, and across the bridges' stubs.
 
+## The landmarks of a skyline: what one knows a city by from far off
+
+`createFarWalls` of `geometry/towns/far-bodies.js` ([Groups and places](place.md)). Bodies with a shape of their own among far houses: a tower with a head, a great mosque, a silo, a stadium. Each is told by its parts, bodies turned round an upright line and blocks that stand on an outline, and becomes walls for the material of `createFarHouses` (rendering/towns/far-houses.js), so that however many there are they cost no draw of their own. Worker-safe: arrays only.
+
+```js
+import { createFarWalls, raiseFarBody } from 'roamwright/geometry/towns/far-bodies.js';
+
+const walls = createFarWalls();
+raiseFarBody(walls, 'all', { x: 9000, y: 40, z: 0, parts: [
+  { turned: [[6, 0], [4, 80], [14, 86], [14, 94], [0, 104]], wall: 0xd9d5c9, isLit: true },
+  { block: [60, 40], from: 0, to: 12, wall: 0xe2ddd0, roof: 0x9b9890, windows: { kind: 2, bay: 3.2, storey: 3.7 } },
+] });
+walls.close(); // files for `createFarHouses`
+```
+
+**Gives back:** `face` takes three or four corners, `look` as red, green, blue and the kind, 0 to 255 each, and for each corner how many bays along its wall and how many storeys up it lies. **Shown by:** [bilkent/around/landmarks.js](../../examples/bilkent/around/landmarks.js).
+
 ## The lights of a far town, a shore or a road at night
 
 `farLights` of `geometry/towns/far-lights.js` ([Groups and places](place.md)). The lights of a town across a valley or a water, as points: lamps along its streets and lit windows between them, thick by its shore or its middle and thinner up its hills, for `createLightPoints` to draw in one go. Worker-safe.
@@ -1492,6 +1633,23 @@ console.log(spaces.overhead.ground(6, -7, 40) > 13); // true: the ridge, over th
 ```
 
 **Gives back:** Its parts one over another, for `addHouses`: the outline of each, the foot and the top of its walls in the world, and `over`: what stands on them, for `solidUnder`. **Shown by:** [istanbul-today/world.js](../../examples/istanbul-today/world.js).
+
+## The quarters of a real city round a place, each house where the map has it, out to the horizon
+
+`buildFarHouses` of `geometry/towns/far-houses.js` ([Groups and places](place.md)). Whole quarters of a city seen from one to thirteen kilometres off, each house in its true place: thousands of plain bodies as copies of one, told by their middle, their sides, their storeys and their look; the few whose shape one still makes out as walls along their own outline; mosques with dome and minarets. What makes them houses, their rows of windows and balconies, the shader draws (`createFarHouses`, rendering/towns/far-houses.js). Worker-safe: arrays only.
+
+```js
+import { buildFarHouses } from 'roamwright/geometry/towns/far-houses.js';
+
+const { copies, walls } = buildFarHouses({
+  boxes: [{ x: 900, z: -300, long: 24, deep: 14, turn: 0.4, storeys: 8, look: 'flats' }],
+  outlines: [{ points: [[1500, 0], [1560, 0], [1560, 40], [1530, 40], [1530, 20], [1500, 20]], storeys: 5, look: 'public' }],
+  squares: [{ x: 6000, z: 0, side: 150, count: 14, size: 10, storeys: 3, turn: 0.3 }],
+  heightAt: () => 0,
+});
+```
+
+**Gives back:** The files of both, and where the houses stand, as `landCoverPicture` takes them.
 
 ## The rest of a town of today, seen round its quarter and over its river
 
@@ -1570,7 +1728,7 @@ isFree(0, 8); // false: on the road
 isFree(-40, 60); // true
 ```
 
-**Gives back:** Whether a place is clear. **Shown by:** [times-square/towers.js](../../examples/times-square/towers.js).
+**Gives back:** Whether a place is clear. **Shown by:** [bilkent/around/country.js](../../examples/bilkent/around/country.js), [times-square/towers.js](../../examples/times-square/towers.js).
 
 ## Town walls with a stone core and a face of brick
 
@@ -1641,6 +1799,5 @@ const yards = planBackYards({ plots, lanes }); // each { x, z, wide, deep, turn,
 - `geometry/towns/city-roof-plant.js`: What stands on the large flat roofs of a city and on the terraces where its towers step back: a house for the machines in the middle, open cooling towers with their fans, runs of ducts, groups of water tanks, the crane that hangs the window cleaners over the edge, solar panels, decks with plants and seats.
 - `geometry/towns/city-roof-things.js`: What stands on the flat roofs of a town of today: stair heads, lift houses, water tanks on legs, coolers, ducts, vents, roof lights, aerials, dishes, sun panels and chimneys.
 - `geometry/towns/city-styles.js`: The ways houses of today's towns are built, as rows of numbers and names: which uses and ages a row is for, how high it goes, how its front is divided, what it is made of, how it ends at the top and what hangs on it.
-- `geometry/towns/city-wall-things.js`: What years leave on the walls of a town of today: rain pipes with their hoppers and brackets, cables and their boxes, dishes, vents, the plates of iron ties; and on the bare walls between houses the patches, the line of a roof long gone and a sign that has all but faded, in a script nobody reads.
 - `geometry/towns/city-walling.js`: The wall of a house of today by itself: pierced for its windows, in the house's own stuffs, and what room lies behind each window.
 - `geometry/towns/drum-openings.js`: Where the door and the windows of a round wall are.

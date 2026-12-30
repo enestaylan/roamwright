@@ -12,14 +12,76 @@ import { readMapLine } from 'roamwright/geometry/maps/map-features.js';
 import { readPackedLines } from 'roamwright/math/plane/packed-lines.js';
 import { insidePolygon } from 'roamwright/math/plane/polygon.js';
 import { CITY_PARKING, CITY_ROADS, CITY_WOODS, LAKES, PITCHES, SWIMMING, TRACKS } from './data/beyond.js';
+import { roundOutline } from 'roamwright/geometry/ground/basin.js';
+import { MIDDLES } from './data/avenue.js';
 import { PARKING, ROADS } from './data/map.js';
+import { WAYS_HERE as CENTER_WAYS } from './center/grounds.js';
+import { STAFF_ROWS } from './data/staff-houses.js';
 import { WAYS_HERE } from './coffee-house/grounds.js';
+import { lojmanPlace, lojmanPlan } from './lojmans/houses.js';
 import { CAMPUS_HOUSES, CITY_HOUSES } from './data/plain-houses.js';
-import { KERBS } from './data/worked.js';
+import { KERBS, LOJMAN_GROUND } from './data/worked.js';
 import { isTennis } from './lojmans/courts.js';
 
 /** Houses, car parks and roads of the map that something else builds: the number of each. */
-export const MADE = new Set([...WAYS_HERE]);
+export const MADE = new Set([
+  ...WAYS_HERE,
+  ...CENTER_WAYS,
+  ...STAFF_ROWS.map(({ way }) => way), // `staff-quarter.js` has the staff's houses
+  // The divided road from the gate to the eastern drive, and the links across it.
+  204495341,
+  1537412234,
+  89872645,
+  90064701,
+  89872629,
+  19790698,
+  1092054027,
+  1092054029,
+  225759966,
+  225759965,
+  848617129,
+  53904661,
+  848617144,
+  1017341630,
+  225525383,
+  227268474,
+  227268415,
+  67817920,
+  89872638,
+  53904988,
+  1092054028,
+  1147410982,
+  227268473,
+  227268466,
+  // The drives either side of the guardhouse.
+  1499306836,
+  217931048,
+  848617140,
+  1537464251,
+  204495301,
+  204495336,
+  // The arms of both junctions.
+  172496982,
+  53904754,
+  172496973,
+  208807787,
+  213088652,
+  970895204,
+  974771796,
+  974974109,
+  974974110,
+  974974111,
+  974974112,
+  974974113,
+  19790700,
+  227268506,
+  227268509,
+  974771794,
+  1537412233,
+]);
+/** Those that stand by files of their own in place of their plain shape, their names and outlines on the map as before: the Odeon (`odeon/`), and Bilkent Center, which is walked into. */
+// The short south-west annex on the map is part of the fashion house in the Center plan.
+export const RAISED = new Set([423422561, 267154230, 1233512109]);
 
 /** Outlines, `x,z x,z ...`, in which the roads are laid as finely as the campus's own. */
 export const FINE = [];
@@ -31,7 +93,7 @@ const SEEN = 470, // metres from the square, within which one walks beside the k
 const fine = FINE.map(readMapLine),
   // those that the campus's own roads run into, too: no kerb goes across their mouths
   met = new Set([
-    ...[722199556, 1296414797, 1537464255, 226055870, 90064701, 204495341, 208811971, 975620598, 975620599, 1181199101, 1181199102],
+    ...[722199556, 1296414797, 1537464255, 226055870, 208811971, 975620598, 975620599, 1181199101, 1181199102],
     ...[1181199103, 1181199104, 814086198, 975620597, 208807789, 848617134, 195649410, 195649412, 195649404, 195649409, 423118854],
   ]),
   isFine = ({ way, line }) => met.has(way) || line.some(([x, z]) => fine.some(outline => insidePolygon(outline, x, z))),
@@ -44,7 +106,34 @@ export const NEAR_ROADS = [...ROADS, ...CITY_ROADS.filter(({ way, line }) => !MA
 /** The same as they are driven, bent and not cornered: rows as {@link NEAR_ROADS}, `line` as `[x, z]` points. */
 export const ROUND_ROADS = smoothRoads(NEAR_ROADS.map(({ line, ...row }) => ({ ...row, line: readMapLine(line) })));
 
-const SHEET = { roads: ROUND_ROADS, lots: PARKING.map(line => readMapLine(line)) };
+/**
+ * @param {(road:object)=>number} order The place of a stretch on the route, counting from one. Ignore the rest.
+ * @returns {number[][]} The route in driving order, on the bends laid for the roads.
+ */
+export const campusRoute = order =>
+  ROUND_ROADS.filter(road => order(road) > 0)
+    .sort((a, b) => order(a) - order(b))
+    .flatMap(({ line }, i) => (i ? line.slice(1) : line));
+
+/** @param {object} road A mapped drive. @returns {boolean} Whether it belongs to the divided road from the library up to Engineering. */
+export const byLibrary = ({ drive }) => drive >= 6 || (drive < 0 && drive >= -3);
+
+/** Both carriageways, in the direction of travel, ending where the long hill begins. */
+export const LIBRARY_DRIVE = {
+  out: campusRoute(road => byLibrary(road) && road.drive),
+  back: campusRoute(road => byLibrary(road) && -road.drive),
+};
+
+/** Outer kerbs of the narrow parking strips on the east side of the library road, in driving order. */
+export const LIBRARY_BAYS = [
+  { lot: 32, kerb: readMapLine(PARKING[32]).slice(1, 4) },
+  { lot: 33, kerb: readMapLine(PARKING[33]).slice(1, 3) },
+];
+
+const SHEET = {
+  roads: ROUND_ROADS,
+  lots: [...PARKING.map(line => readMapLine(line)), ...MIDDLES.map(({ line: [[x, z]], width }) => roundOutline(x, z, width / 2))],
+};
 let sheet = null;
 /**
  * Roads and car parks as the one sheet of asphalt they are, with one kerb round it.
@@ -65,11 +154,16 @@ export const workKerbs = () =>
 /** The others, `line` read: strips of asphalt on the land. */
 export const FAR_ROADS = cityRoads.filter(road => !isFine(road));
 
+// The tower beside the gate of the east campus, as photographs show it: it is not on the map yet.
+const TOWER = { way: 28, storeys: 28, kind: 'flats', line: '1492.8,-35.3 1519.6,-32.6 1517.2,-8.7 1490.4,-11.4' };
+
 /** The outlines of all plain houses, `[x, z]` points. */
-export const PLAIN = [...read(CAMPUS_HOUSES), ...read(CITY_HOUSES).map(row => ({ ...row, isFar: true }))].map(({ line, ...row }) => ({
-  ...row,
-  points: line,
-}));
+export const PLAIN = [...read(CAMPUS_HOUSES), ...read([...CITY_HOUSES, TOWER]).map(row => ({ ...row, isFar: true }))].map(
+  ({ line, ...row }) => ({
+    ...row,
+    points: line,
+  }),
+);
 
 const RED = { form: 'hipped', colour: 0xa65b41 },
   // how a house of each kind looks: its walls in turn, its windows as shares of bay and storey, how high a storey is
@@ -88,12 +182,27 @@ const RED = { form: 'hipped', colour: 0xa65b41 },
   WHITE = /^(77|8[12])\. Yurt/;
 
 /**
+ * The staff's houses among them.
+ *
+ * @param {(x: number, z: number) => number} groundAt The bare land.
+ * @returns {{ row: object, place: object }[]} Each with where it stands (`lojmanPlace`).
+ */
+export const staffHouses = groundAt => {
+  const outlines = PLAIN.map(({ points }) => points);
+  return PLAIN.map(row => ({ row, place: lojmanPlace(row, groundAt, outlines) })).filter(({ place }) => place);
+};
+
+/**
  * @param {(x: number, z: number) => number} groundAt
  * @returns {object[]} The plans of the plain houses, as `closedSquares` takes them.
  */
-export const plainPlans = groundAt =>
-  PLAIN.map(({ way, name = '', storeys, kind, roof, points, isFar }) => {
-    const { colours, ...look } = LOOKS[kind],
+export const plainPlans = groundAt => {
+  const known = readPackedLines(LOJMAN_GROUND, 1, 0.01),
+    staffs = new Map(staffHouses(groundAt).map(({ row, place }, i) => [row, lojmanPlan(row, place, known[i].flat())]));
+  return PLAIN.filter(({ way }) => !RAISED.has(way)).map(row => {
+    if (staffs.has(row)) return staffs.get(row);
+    const { way, name = '', storeys, kind, roof, points, isFar } = row,
+      { colours, ...look } = LOOKS[kind],
       [x, z] = points.reduce((sum, point) => [sum[0] + point[0] / points.length, sum[1] + point[1] / points.length], [0, 0]);
     return {
       ...{ name, at: [x, z], cell: isFar ? 640 : 220 },
@@ -105,6 +214,7 @@ export const plainPlans = groundAt =>
       },
     };
   });
+};
 
 const STRIP = { surface: 'asphalt', wear: 0.55, seed: 0 },
   COURTS = {

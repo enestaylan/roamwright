@@ -73,7 +73,8 @@ export function createWorldAddresses(world, { given, name, start, isIn, host, ..
   // What several houses are together, as the search finds it, has no door of its own.
   const fronts = plans ? createHouseFronts(plans) : null,
     doorOf = place => (place.isPiece ? null : ((fronts ?? world.premises)?.doorOf?.(place) ?? null));
-  let standAt = null; // once there is a land
+  let standAt = null, // once there is a land
+    isOver = false;
   function standOf(place) {
     const view = byPlace.get(place);
     if (view && !doorOf(place) && world.views?.standAt) return world.views.standAt(view);
@@ -92,11 +93,31 @@ export function createWorldAddresses(world, { given, name, start, isIn, host, ..
     return { eye: over(start.x, start.z, start.up ?? 1.8), look: over(x, z, 1.7) };
   }
   // Sets the visitor down, by the engine's own visitor just over the ground, and by another as that arrives.
-  function lead(place) {
-    const { visitor } = world,
-      stand = place ? standOf(place) : home();
+  function lead(place, stand = place ? standOf(place) : home()) {
+    const { visitor } = world;
     if (stand && visitor.hover) visitor.hover(stand);
     else visitor.arrive?.(place ?? start);
+  }
+  // Where the land is laid finely only as somebody comes near, it is laid before they stand there: they are where they were for that moment. Whoever asks again meanwhile goes there instead.
+  let onWay = null;
+  function whenLaid({ x, z }, go) {
+    const way = (onWay = {}),
+      laid = world.land?.laidBefore?.({ x, z });
+    function arrive() {
+      if (onWay !== way || isOver) return;
+      onWay = null;
+      go();
+    }
+    if (laid) void laid.then(arrive);
+    else arrive();
+  }
+  function travel(place, then = () => {}) {
+    const stand = place ? standOf(place) : home(),
+      [x, , z] = stand?.eye ?? [(place ?? start).x, 0, (place ?? start).z];
+    whenLaid({ x, z }, () => {
+      lead(place, stand);
+      then();
+    });
   }
 
   const base = worldFolder(host.location),
@@ -104,8 +125,8 @@ export function createWorldAddresses(world, { given, name, start, isIn, host, ..
       base === null
         ? null
         : createAddressBar({
-            ...{ name, places: list, base, words, host, lead },
-            where: () => world.visitor?.where?.() ?? null,
+            ...{ name, places: list, base, words, host, lead: place => travel(place) },
+            where: () => (onWay ? null : (world.visitor?.where?.() ?? null)), // (it says where they go to, meanwhile)
             within: () =>
               placeOf(world.views?.now?.()) ?? (world.premises?.isIn?.() ? (list.rows.find(world.premises.isOf) ?? null) : null),
             say: line => world.page?.edges.say(line, 6),
@@ -117,9 +138,11 @@ export function createWorldAddresses(world, { given, name, start, isIn, host, ..
     bar,
     goTo(to) {
       const place = (to.place?.name ? list.rowOf(to.place) : null) ?? list.rowOf(to); // the map hands the place itself, the search what it is of
-      if (place) lead(place);
-      else world.visitor.arrive(to);
-      bar?.travelled(place);
+      if (place) return travel(place, () => bar?.travelled(place));
+      whenLaid(to, () => {
+        world.visitor.arrive(to);
+        bar?.travelled(place);
+      });
     },
     view: () => byPlace.get(bar?.opened)?.name ?? null,
     free() {
@@ -135,6 +158,9 @@ export function createWorldAddresses(world, { given, name, start, isIn, host, ..
     },
     seen: view => bar?.travelled(placeOf(view)),
     start: () => world.visitor && bar?.start(),
-    dispose: () => bar?.dispose(),
+    dispose() {
+      isOver = true;
+      bar?.dispose();
+    },
   };
 }

@@ -6,7 +6,7 @@
  * const building = readBuilding({
  *     name: 'Reading room',
  *     outline: [[0, 0], [0, 8], [12, 8], [12, 0]],
- *     storeys: [{ height: 3.4, rooms: { name: 'hall', doors: [{ at: [6, 8], wide: 1.8 }] } }],
+ *     storeys: [{ height: 3.4, rooms: { name: 'hall', lamps: { size: [1.5, 0.18] }, floor: { surface: 'tile', turn: Math.PI / 4 }, doors: [{ at: [6, 8], wide: 1.8 }] } }],
  *   }),
  *   { faces, windows, lamps } = buildCell(building, building.cells[0]);
  * scene.add(cityMesh(faces, createCityMaterial(cityUniforms())));
@@ -30,7 +30,8 @@ import { innerWalls, stepBetween } from './inner-walls.js';
 import { buildBlock, buildRail, joinRails, lay } from './level-faces.js';
 import { layBeams, layBoards } from './hung-ceiling.js';
 import { buildLanternShaft } from './roof-lantern.js';
-import { buildRoofLightShaft, roundRoofLights } from './roof-lights.js';
+import { buildRoofLightShaft } from './roof-lights.js';
+import { ceilingParts, insideWalls, lampPlaces } from './room-ceiling.js';
 import { archesIn } from './plan-walls.js';
 import { BEAD, layBead, layHoleBead, standsOut } from './soft-corners.js';
 import { endUnder } from './roof-seams.js';
@@ -47,7 +48,6 @@ const FIELD = 1.3, // metres: the longest side of a face that carries light
   PANE_WIDE = 1.5,
   PANES_IN = 0.0405, // metres from the face of a glass wall's bars to its panes, and a hair: more, and the walls of the two rooms would lie over each other behind them
   BEHIND = 0.06, // metres behind the pane of a window that goes up past the ceiling the board stands that closes it
-  LAMP = [1.2, 0.3], // metres of a flat lamp
   LAMP_LOW = 0.3, // metres under the ceiling at which its light is reckoned
   LAMP_REACH = 9,
   DOWN = 0.85, // of the light of a lamp in a ceiling, what goes down only
@@ -96,12 +96,15 @@ function gridded(parts) {
 }
 
 // A level face over a convex piece, looking up or down.
-function level(faces, piece, y, looks) {
-  const corners = looks > 0 ? piece : [...piece].reverse();
+function level(faces, piece, y, looks, turn = 0) {
+  // Keep one pattern origin across cuts and the small faces at rounded corners.
+  const cos = Math.cos(turn),
+    sin = Math.sin(turn),
+    corners = looks > 0 ? piece : [...piece].reverse();
   for (let i = 1; i + 1 < corners.length; i += 2) {
     const start = faces.claim();
     [corners[0], corners[i], corners[Math.min(i + 2, corners.length - 1)], corners[i + 1]].forEach(([x, z], k) =>
-      faces.corner(start + k, [x, y, z], [0, looks, 0], [x, z], [0, 1]),
+      faces.corner(start + k, [x, y, z], [0, looks, 0], turn ? [x * cos - z * sin, x * sin + z * cos] : [x, z], [0, 1]),
     );
   }
 }
@@ -165,14 +168,6 @@ function levelUnder(lamps, covered, y) {
   return Math.max(1e-3, sum / (many || 1));
 }
 
-// What of a room's floor lies in the room itself. Where the plan narrows to less than a wall is thick, the face of that wall lies past the room's open side, in the
-// next one: two floors and two ceilings would lie there in one plane.
-function inItself(pieces, parts) {
-  const beyond = parts.reduce((left, part) => left.flatMap(piece => cutBy(piece, part).outside), pieces);
-  if (beyond.reduce((sum, piece) => sum + polygonArea(piece), 0) < 1e-3) return pieces;
-  return pieces.flatMap(piece => parts.map(part => cutBy(piece, part).inside).filter(Boolean));
-}
-
 const lowestUnder = room => (room.under ? lowestUnder(room.under) : room.y);
 
 const stuffAt = (room, middle) => {
@@ -190,7 +185,23 @@ const midOf = ([[ax, az], [bx, bz]]) => [(ax + bx) / 2, (az + bz) / 2],
 function coatsOf(room, stuff, foot, top) {
   const dado = room.over ? null : stuff.dado,
     band = dado ? Math.min(top, room.y + (dado.high ?? 1.1)) : foot;
-  return { dado, band, coats: [...(dado ? [{ ...stuff, ...dado, up: [foot, band] }] : []), { ...stuff, up: [band, top] }] };
+  const coats = [];
+  // Cut the seams into the finish itself so they follow the returns and never fight a second face.
+  const finish = (coat, low, high) => {
+    const { joints } = coat;
+    if (joints) {
+      const { every = 0.6, high: width = 0.012 } = joints;
+      if (!(every > width && width >= 0.002)) throw new RangeError('Wall joints need a gap of at least 2 mm, less than their spacing');
+      for (let y = low + every; y < high; y += every) {
+        coats.push({ ...coat, up: [low, y - width] }, { ...coat, ...joints, up: [y - width, y] });
+        low = y;
+      }
+    }
+    coats.push({ ...coat, up: [low, high] });
+  };
+  if (dado) finish({ ...stuff, ...dado }, foot, band);
+  finish(stuff, band, top);
+  return { dado, band, coats };
 }
 
 // Where two plain walls of a room meet and stand out into it, with nothing let into them there: the edge, and how the left and the right of them look.
@@ -231,19 +242,10 @@ export function buildCell(building, cell, { bars = 0x33363a } = {}) {
   panes.use(0, [1, 1, 1], 0);
   for (const room of cell.rooms) {
     const lines = innerWalls(building, room),
-      above = rooms.filter(each => each.under === room),
       lid = room.y + ceilingOf(room),
       top = room.isOpenAbove ? room.y + room.height : lid, // over it the wall of the storey above begins
       foot = room.over ? room.under.y + ceilingOf(room.under) : room.y,
-      loops = lines.map(line => line.flatMap(({ inner }) => inner).filter((p, i, all) => farFrom(p, all.at(i - 1)) > 0.002)),
-      outer = loops.reduce((best, loop) => (polygonArea(loop) > polygonArea(best) ? loop : best)),
-      within = inItself(
-        loops
-          .filter(loop => loop !== outer)
-          .flatMap(loop => convexParts(loop))
-          .reduce((list, hole) => list.flatMap(part => cutBy(part, hole).outside), convexParts(outer)),
-        room.parts,
-      );
+      { outer, within } = insideWalls(lines, room);
     floors.set(room.id, within);
     for (const [x, z] of outer)
       Object.assign(box, { x0: Math.min(box.x0, x), x1: Math.max(box.x1, x), z0: Math.min(box.z0, z), z1: Math.max(box.z1, z) });
@@ -259,15 +261,10 @@ export function buildCell(building, cell, { bars = 0x33363a } = {}) {
       ]) {
         // prettier-ignore
         use(faces, stuff);
-        for (const piece of gridded(parts)) level(faces, piece, room.y, 1);
+        for (const piece of gridded(parts)) level(faces, piece, room.y, 1, stuff.turn);
       }
     }
-    const covered = room.isOpenAbove
-      ? []
-      : roundRoofLights(
-          floorOf(room, within, [...room.wells.flatMap(({ pieces }) => pieces), ...above.flatMap(({ parts }) => parts)]),
-          room.rooflights,
-        );
+    const covered = ceilingParts(building, room, within);
     for (const light of room.rooflights) windows.push(buildRoofLightShaft(faces, panes, light, [lid, room.y + room.height], use));
     use(faces, room.ceiling ?? { surface: 'concrete', colour: 0xa8a49b, wear: 0.3 });
     const { boards, beams } = room.ceiling ?? {},
@@ -438,7 +435,7 @@ export function buildCell(building, cell, { bars = 0x33363a } = {}) {
     const [[ax, az], [bx, bz]] = looks,
       corner = [[at[0] - az * BEAD, at[1] + ax * BEAD], [at[0] + bz * BEAD, at[1] - bx * BEAD], at]; // prettier-ignore
     use(faces, room.floor);
-    if (!room.over) level(faces, corner, room.y, 1);
+    if (!room.over) level(faces, corner, room.y, 1, room.floor.turn);
     use(faces, room.ceiling ?? room.wall);
     if (!room.isOpenAbove) level(faces, corner, top, -1);
   }
@@ -484,30 +481,46 @@ export function buildCell(building, cell, { bars = 0x33363a } = {}) {
       shine = C(colour),
       places = lampPlaces(room, covered),
       deep = lid - lowestUnder(room),
-      lit = places.map(({ x, z }) => ({
+      lit = places.map(({ x, z, high = lid }) => ({
         x,
-        y: (room.lid?.at(x, z) ?? lid) - LAMP_LOW,
+        y: high - LAMP_LOW,
         z,
         power: 1,
         range: Math.max(LAMP_REACH, deep * 2.2),
         down: DOWN,
       })),
       strength = power * Math.min(STRONGEST, LEVEL / levelUnder(lit, covered, lid - deep + WORKTOP));
-    for (const { x, z, long, wide } of places) {
-      const high = room.lid
-        ? Math.min(...[-1, 1].flatMap(u => [-1, 1].map(w => room.lid.at(x + (u * long) / 2, z + (w * wide) / 2))))
-        : lid; // at its lowest corner
+    for (const { x, z, long, wide, high = lid } of places) {
       faces.place({ x, y: 0, z, ax: 1, az: 0, nx: 0, nz: 1 }, OPEN_SKY);
       faces.use(SURFACE.metal, C(LAMP_CASE), 0.05, 0);
-      faces.slab([-long / 2 - 0.03, long / 2 + 0.03], [high - 0.05, high], [-wide / 2 - 0.03, wide / 2 + 0.03], SIDE.all - SIDE.top - SIDE.bottom); // prettier-ignore
+      if (typeof room.lamps.size === 'number') {
+        const radius = long / 2;
+        faces.turned(
+          [0, high, 0],
+          [
+            [radius, -0.012],
+            [radius, 0],
+          ],
+        );
+        faces.use(SURFACE.signal, shine, 0, 0);
+        faces.turned(
+          [0, high, 0],
+          [
+            [0, -0.012],
+            [radius, -0.012],
+          ],
+        );
+        continue;
+      }
+      faces.slab([-long / 2, long / 2], [high - 0.05, high], [-wide / 2, wide / 2], SIDE.all - SIDE.top - SIDE.bottom);
       faces.use(SURFACE.signal, shine, 0, 0);
-      faces.slab([-long / 2 - 0.03, long / 2 + 0.03], [high - 0.05, high], [-wide / 2 - 0.03, wide / 2 + 0.03], SIDE.bottom);
+      faces.slab([-long / 2, long / 2], [high - 0.05, high], [-wide / 2, wide / 2], SIDE.bottom);
     }
     for (const lamp of lit) lamps.push({ ...lamp, r: shine[0], g: shine[1], b: shine[2], power: strength });
   }
 
   for (const stair of stairs) {
-    if (rooms[stair.room].cell !== cell.id) continue;
+    if (rooms[stair.room].cell !== cell.id || stair.moving) continue; // a moving one is built with what stands in the room
     for (const flight of stair.flights) layFlight({ ...flight, thick: 0.18, rail: null }).build(faces);
     if (!stair.landing) continue;
     const { points, y } = stair.landing;
@@ -527,34 +540,3 @@ export function buildCell(building, cell, { bars = 0x33363a } = {}) {
     for (const each of joinRails(some)) buildRail(faces, each, building.style.rail, seen);
   return { faces, panes, windows, lamps, occluders, bounds: box, floors };
 }
-
-/**
- * Where the flat lamps of a room hang: a grid under each piece of its ceiling.
- *
- * @param {{ lamps: { every: number } }} room Of `readBuilding`, one that has lamps.
- * @param {number[][][]} covered What of it has a ceiling, as convex pieces.
- * @returns {{ x: number, z: number, long: number, wide: number }[]} The middle of each, and its size along x and z, metres.
- */
-export function lampPlaces({ lamps: { every } }, covered) {
-  const hung = [];
-  for (const part of [...covered].sort((a, b) => polygonArea(b) - polygonArea(a))) {
-    const [xs, zs] = [part.map(p => p[0]), part.map(p => p[1])],
-      [x0, x1, z0, z1] = [Math.min(...xs), Math.max(...xs), Math.min(...zs), Math.max(...zs)],
-      [across, down] = [Math.max(1, Math.round((x1 - x0) / every)), Math.max(1, Math.round((z1 - z0) / every))],
-      [long, wide] = x1 - x0 > z1 - z0 ? LAMP : [LAMP[1], LAMP[0]];
-    if (x1 - x0 < 0.6 || z1 - z0 < 0.6) continue;
-    for (let i = 0; i < across; i++)
-      for (let k = 0; k < down; k++) {
-        const x = x0 + ((x1 - x0) * (i + 0.5)) / across,
-          z = z0 + ((z1 - z0) * (k + 0.5)) / down;
-        if (convexHas(part, x, z) && !hung.some(lamp => farFrom([lamp.x, lamp.z], [x, z]) < every * 0.6)) hung.push({ x, z, long, wide });
-      }
-  }
-  return hung;
-}
-
-const convexHas = (part, x, z) =>
-  part.every(([ax, az], i) => {
-    const [bx, bz] = part[(i + 1) % part.length];
-    return (bz - az) * (x - ax) - (bx - ax) * (z - az) >= 0;
-  });

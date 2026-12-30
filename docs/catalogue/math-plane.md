@@ -69,7 +69,7 @@ import { spacedCurve } from 'roamwright/math/plane/curve.js';
 const line = spacedCurve([[0, 0, 0], [40, 2, 10], [60, 1, 50]], 2); // a point every two metres
 ```
 
-**Gives back:** The points, both ends included. **Shown by:** [bilkent/buildings/sb.js](../../examples/bilkent/buildings/sb.js), [bilkent/levels.js](../../examples/bilkent/levels.js).
+**Gives back:** The points, both ends included. **Shown by:** [bilkent/buildings/sb.js](../../examples/bilkent/buildings/sb.js), [bilkent/data/avenue.js](../../examples/bilkent/data/avenue.js).
 
 ## A temple or a guildhall set beside its street, and the ground of a town's plan that no house may take
 
@@ -86,6 +86,20 @@ const strips = groundGained({ outline, earlier: [[90, 0], [70, 30], [90, 80]] })
 ```
 
 **Gives back:** `u`, `v`, `rot`.
+
+## A way on foot across a square or a room round the tables, stands and trees that are in it
+
+`wayRound` of `math/plane/way-round.js` ([Parts](part.md)). The shortest way over open ground round what stands on it: straight on where nothing is between, else past the edges of the round things in the way, as somebody goes who walks round a table and not over it. Pure, worker-safe.
+
+```js
+import { wayRound } from 'roamwright/math/plane/way-round.js';
+
+const table = [{ x: -0.4, z: 0, r: 0.6 }, { x: 0.4, z: 0, r: 0.6 }];
+wayRound([0, 2], [0, -2], table); // about one of its ends: [[-1.05, 0.27], [-1.05, -0.27], [0, -2]]
+wayRound([3, 2], [3, -2], table); // [[3, -2]]
+```
+
+**Gives back:** The places one goes by, `to` the last; `[to]` alone where the straight way is free, and also where there is none.
 
 ## A way round what lies between two places
 
@@ -124,7 +138,7 @@ const text = packLines([[[0, 0], [1.25, 0.5]]]); // two points, to the millimetr
 const [line] = readPackedLines(text); // [[0, 0], [1.25, 0.5]]
 ```
 
-**Gives back:** The lines one after another, a space between them. **Shown by:** [bilkent/levels.js](../../examples/bilkent/levels.js), [bilkent/outskirts.js](../../examples/bilkent/outskirts.js).
+**Gives back:** The lines one after another, a space between them. **Shown by:** [bilkent/around/country.js](../../examples/bilkent/around/country.js), [bilkent/levels.js](../../examples/bilkent/levels.js).
 
 ## Posts, people or trees at even or uneven steps along a line
 
@@ -137,7 +151,7 @@ placesAlong([[0, 0], [0, 8]], 1.6).length; // 6: both ends and what lies between
 placesAlong([[0, 0], [3, 0], [3, 3]], i => 1 + i * 0.1)[1]; // { x: 1, z: 0, yaw: ... }: the way back along the line
 ```
 
-**Gives back:** Each place, and the way to look, radians from +z towards +x, for whoever faces the line's beginning. **Shown by:** [bilkent/coffee-house/grounds.js](../../examples/bilkent/coffee-house/grounds.js), [bilkent/green/planting.js](../../examples/bilkent/green/planting.js).
+**Gives back:** Each place, and the way to look, radians from +z towards +x, for whoever faces the line's beginning. **Shown by:** [bilkent/center/avenue.js](../../examples/bilkent/center/avenue.js), [bilkent/center/hill-trees.js](../../examples/bilkent/center/hill-trees.js).
 
 ## Put a printed map's coast, roads and mountains into a land's metres
 
@@ -161,7 +175,7 @@ import { placesOnArc } from 'roamwright/math/plane/arc-places.js';
 const seats = placesOnArc({ count: 14, radius: 11, from: Math.PI, to: 2 * Math.PI }); // fourteen, on the north half
 ```
 
-**Gives back:** Each `[x, z]`.
+**Gives back:** Each `[x, z]`. **Shown by:** [bilkent/data/ff-hall.js](../../examples/bilkent/data/ff-hall.js).
 
 ## Tents, trees or people spaced so that none touches another
 
@@ -200,7 +214,7 @@ import { frontageBays } from 'roamwright/math/plane/frontage.js';
 frontageBays([-40, -15, -11, 9], 8.5); // three houses, a lane of four metres, two houses
 ```
 
-**Gives back:** The bays: the middle and breadth of each, where its front begins and ends, and whether it is the first or the last of that.
+**Gives back:** The bays: the middle and breadth of each, where its front begins and ends, and whether it is the first or the last of that. **Shown by:** [bilkent/buildings/center.js](../../examples/bilkent/buildings/center.js).
 
 ## The outline a belt, a rope or a cloth pulled tight makes round something
 
@@ -239,7 +253,7 @@ const ofHouse = turnedAbout(40, -12, 0.6);
 const [x, z] = ofHouse(2, 4); // two metres along its front and four out
 ```
 
-**Gives back:** Where a point of the frame lies, `[x, z]`. **Shown by:** [bilkent/planting-places.js](../../examples/bilkent/planting-places.js).
+**Gives back:** Where a point of the frame lies, `[x, z]`. **Shown by:** [bilkent/data/food-terrace.js](../../examples/bilkent/data/food-terrace.js), [bilkent/data/sports-garden.js](../../examples/bilkent/data/sports-garden.js).
 
 ## The plan of a maze, whole or in ruins, for hedges or walls
 
@@ -316,7 +330,7 @@ const jambs = shed.filter(({ jamb }) => jamb !== undefined); // the two pieces b
 
 ## The wings of an outline with many corners, for a roof over each
 
-`wingsOf` of `math/plane/wings.js` ([Matter and motion](matter.md)). The wings of a house: the rectangles its outline is made of, each as long and as broad as goes into it, lying into each other as wings do. A roof hipped over each of them meets the others in valleys. Worker-safe.
+`wingsOf` of `math/plane/wings.js` ([Matter and motion](matter.md)). The wings of a house: the rectangles its outline is made of, each as long and as broad as goes into it, lying into each other as wings do. A roof hipped over each of them meets the others in valleys. The house may be turned any way. Worker-safe.
 
 ```js
 import { wingsOf } from 'roamwright/math/plane/wings.js';
@@ -364,7 +378,7 @@ const isInside = insidePolygon(field, 12, 5);
 const inner = insetPolygon(field, 1); // told the other way round, it is drawn out
 ```
 
-**Gives back:** True inside; either on the line itself. **Shown by:** [bilkent/building.js](../../examples/bilkent/building.js), [bilkent/coffee-house/people.js](../../examples/bilkent/coffee-house/people.js).
+**Gives back:** True inside; either on the line itself. **Shown by:** [bilkent/building.js](../../examples/bilkent/building.js), [bilkent/center/avenue.js](../../examples/bilkent/center/avenue.js).
 
 ## To know whether two houses or carts, turned as they stand, overlap
 
@@ -376,7 +390,7 @@ import { rectangleCorners } from 'roamwright/math/plane/rectangles.js';
 const corners = rectangleCorners(4, -2, 8, 6, 0.4); // its middle, its breadth and depth, its turn
 ```
 
-**Gives back:** The corners as [x, z], in order round it.
+**Gives back:** The corners as [x, z], in order round it. **Shown by:** [bilkent/planting-places.js](../../examples/bilkent/planting-places.js).
 
 ## Triangles between scattered points: a net, a ground, a map
 

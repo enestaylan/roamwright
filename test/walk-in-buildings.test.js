@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { Matrix4, PerspectiveCamera } from 'three';
 
-import { CityFaces } from '../geometry/builder/city-surface.js';
+import { CityFaces, SURFACE } from '../geometry/builder/city-surface.js';
 import { groundUnder, readBuilding } from '../geometry/premises/building-plan.js';
 import { buildingSolids } from '../geometry/premises/building-solids.js';
 import { buildFront } from '../geometry/premises/front-faces.js';
@@ -18,6 +18,20 @@ import { createPrismField } from '../motion/solids/prism-field.js';
 import { createSpaces } from '../motion/solids/spaces.js';
 import { createPlayer } from '../motion/visitor/player.js';
 import { COURT_HOUSE, SMALL_HOUSE } from './walk-in-plan.js';
+
+test('a door can have coated moving panes independently of its fixed lights', () => {
+  const building = readBuilding(COURT_HOUSE),
+    door = building.doors.find(row => row.glazed);
+  for (const coat of [null, 0x344e52]) {
+    const { still, moving } = hangDoor({ ...door, look: { ...door.look, panes: [1, 2], coat } }, building);
+    assert.ok(still.clear.count && !still.tinted.count);
+    assert.equal(moving.length, 8);
+    for (const { parts } of moving) {
+      assert.equal(parts.clear.count > 0, coat === null);
+      assert.equal(parts.tinted.count > 0, coat !== null);
+    }
+  }
+});
 
 const EYE = 1.7,
   TICK = 1 / 60;
@@ -265,7 +279,7 @@ test('a ribbon has a window in every bay, and a storey its own front, a cellar t
   assert.equal(ribbon.length, 6);
   for (let i = 1; i < ribbon.length; i++) assert.ok(ribbon[i].u0 - ribbon[i - 1].u1 < 0.1, `a bay is left out before ${ribbon[i].u0}`);
   const strewn = planFront(
-    { windows: { at: [2, [5, 1.5], [9, 0.5, 0.1, 3]], group: 1, width: 0.8, sill: 1, head: 2 } },
+    { windows: { at: [2, { at: 5, width: 1.5 }, { at: 9, width: 0.5, sill: 0.1, head: 3 }], group: 1, width: 0.8, sill: 1, head: 2 } },
     { length: 13, levels: [0, 3.4] },
   );
   assert.deepEqual(strewn.map(({ u0, u1, v0, v1 }) => [u0, u1, v0, v1].map(value => +value.toFixed(3))), [[1.6, 2.4, 1, 2], [4.25, 5.75, 1, 2], [8.75, 9.25, 0.1, 3]]); // prettier-ignore
@@ -276,6 +290,22 @@ test('a ribbon has a window in every bay, and a storey its own front, a cellar t
       );
   assert.equal(cellarWindows(SMALL_HOUSE).length, 0);
   assert.ok(cellarWindows({ ...SMALL_HOUSE, storeys: [{ ...cellar, front: { windows: {} } }, ...above] }).length > 8);
+});
+
+test('one wall may have windows and balconies of several breadths, each at its place', () => {
+  const holes = planFront(
+    {
+      windows: { width: 1, sill: 0.8, head: 2.6, at: [6, { at: 2, width: 3, sill: 0, panes: [3, 2] }, 9] },
+      balconies: { from: 1, at: [2, { at: -3, wide: 3 }] },
+    },
+    { length: 14, levels: [0, 3.4, 6.8] },
+  );
+  assert.deepEqual(
+    holes.filter(({ storey }) => !storey).map(({ u0, u1, v0, panes }) => [u0, u1, v0, panes[0]]),
+    [[0.5, 3.5, 0, 3], [5.5, 6.5, 0.8, 2], [8.5, 9.5, 0.8, 2]], // prettier-ignore
+  );
+  const [first, second] = holes.filter(({ isOnto }) => isOnto).map(({ u0, u1 }) => (u0 + u1) / 2);
+  assert.ok(Math.abs(first - 2.125) < 1e-9 && Math.abs(second - 11) < 1e-9);
 });
 
 test('the floor of a room stays in the room where walls of two thicknesses all but lie in one line, or its plan narrows to a point', () => {
@@ -327,6 +357,21 @@ test('where a wall goes on as an open side, the end of the wall that comes in be
     };
   assert.ok(half > 0.02);
   assert.ok(has(4 - half, 6 + half) && has(4, 6 + half), 'the step goes round the end of the wall');
+});
+
+test('a projecting eave shades only the upper edge of the stone below it', () => {
+  const words = { wall: { surface: 'travertinePanels', colour: 0xddddcc }, crown: { kind: 'eave', high: 0.2, out: 0.4, surface: 'metal' } };
+  for (const crowned of [true, false]) {
+    const faces = new CityFaces();
+    buildFront(faces, { from: [0, 0], to: [8, 0], length: 8, levels: [0, 4, 8], holes: [], words }, { foot: 0, crowned });
+    const wall = [];
+    for (let i = 0; i < faces.faces * 4; i++) {
+      if (faces.kind[i * 4] === SURFACE.travertinePanels) wall.push([faces.position[i * 3 + 1], faces.kind[i * 4 + 3]]);
+    }
+    assert.ok(wall.some(([y]) => y === 8));
+    assert.ok(wall.every(([y, sky]) => (crowned && y === 8 ? sky < 128 : sky === 255)));
+    if (crowned) assert.ok(wall.some(([y]) => Math.abs(y - 7.2) < 1e-5));
+  }
 });
 
 test('the sill of a window stands out of the wall, and the rain has run down under it, never past the floor', () => {
@@ -435,4 +480,31 @@ test('what hangs is set on the face of a wall when it is told inside it, and wha
   assert.ok(fromLine({ thing: 'doormat' }, 0.2) < 0.2, 'a mat may lie in a doorway');
   const around = { name: 'around', id: -1, y: 0, told: { things: [{ ...picture, places: [[5, -0.05, Math.PI]] }] } };
   assert.equal(fitRoom({ ...building, stairs: [], walls: [] }, around, []).fits.length, 1, 'what hangs outside has no room to hang in');
+});
+
+test('an upper row clears the door below and its barred windows, with no second hole in an opening', () => {
+  const words = {
+    windows: {
+      at: [1.5, 4, 6.5],
+      width: 1.6,
+      sill: 0.4,
+      head: 2.4,
+      guard: { bars: 6 },
+      rows: [
+        { sill: 2.8, head: 3.5, width: 0.7, guard: null },
+        { sill: 3.1, head: 3.7 },
+      ],
+    },
+  };
+  const levels = [0, 4],
+    holes = planFront(words, { length: 8, levels, doors: [{ u: 4, storey: 0, width: 2, high: 2.6 }] });
+  assert.equal(holes.filter(h => h.guard).length, 2);
+  assert.equal(holes.filter(h => h.v0 === 2.8 && !h.guard).length, 3);
+  assert.equal(holes.length, 6);
+  const count = openings => {
+    const faces = new CityFaces();
+    buildFront(faces, { from: [0, 0], to: [8, 0], levels, holes: openings, words }, { foot: 0, crowned: false });
+    return faces.faces;
+  };
+  assert.equal(count(holes) - count(holes.map(h => ({ ...h, guard: null }))), 2 * 6 * 4);
 });

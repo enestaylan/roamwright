@@ -52,6 +52,7 @@ const LEAF_WORDS = [
   'color',
   'metal',
   'glass',
+  'coat',
 ];
 
 const builders = () => Object.fromEntries(DOOR_STUFFS.map(stuff => [stuff, new GB()])),
@@ -107,7 +108,7 @@ export function hangDoor(door, { at, y: base, turn }) {
     leafWords = kept(look, LEAF_WORDS);
   let joints;
   if (glazed) {
-    const { up = [door.high, Math.max(0.3, opening.high - door.high)], frame = look.color, bar, coat = null } = glazed,
+    const { up = [door.high, Math.max(0.3, opening.high - door.high)], frame = look.color, bar, coat = null, tints = null } = glazed,
       { columns } = door.ways[0];
     joints = glazedFront(still, {
       ...{
@@ -117,7 +118,7 @@ export function hangDoor(door, { at, y: base, turn }) {
         across: glazed.across ?? columns,
         up,
         color: frame,
-        coat,
+        ...{ coat, tints },
         ...(bar === undefined ? {} : { bar }),
       },
       doors: door.ways.map(({ column, over }) => ({

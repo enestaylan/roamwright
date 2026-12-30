@@ -10,7 +10,7 @@ Every module of `geometry/people/` whose name begins with m to r, each once: wha
 
 ## A book, a laptop, a sandwich or a tray for whoever sits there
 
-`pastimeThing` of `geometry/people/pastime-things.js` ([Parts](part.md)). What people have in their hands and laps as they rest (motion/people/pastimes.js), as small light bodies of which a crowd has many: a book that lies open, a notebook and a pen, a laptop, a ring of bread, a paper cup, a meal on its tray, a bag set down on the ground. Each lies with its middle in the origin, its reader at -z.
+`pastimeThing` of `geometry/people/pastime-things.js` ([Parts](part.md)). What people have in their hands and laps as they rest (motion/people/pastimes.js), as small light bodies of which a crowd has many: a book that lies open, a notebook and a pen, a laptop, a ring of bread, a paper cup, a meal on its tray, a bag set down on the ground, a tin, a basket and a trolley. Each lies with its middle in the origin, its reader at -z.
 
 ```js
 import * as THREE from 'three';
@@ -155,6 +155,21 @@ const look = complexion({ skin: [0.52, 0.3, 0.2], lips: [0.45, 0.14, 0.12] }),
   colour = [0, 0, 0];
 skinColour(40, -20, 80, look, colour); // at a cheek, millimetres
 ```
+
+## The first of my people made as quickly as those who come after
+
+`peopleKit` of `geometry/people/people-kit.js` ([Parts](part.md)). What everybody's body is made from and is nobody's own: the sculpted head in its coarser nets, the hand, and the forms that bodies and clothes are cut out of. They take a worker two seconds before its first body; here they are made in shares, by several workers at once, and handed to all of them.
+
+```js
+import { KIT_SHARES, peopleKit } from 'roamwright/geometry/people/people-kit.js';
+import { takeKept } from 'roamwright/runtime/workers/kept-once.js';
+
+// each share is made by a worker, and the page puts them together
+const kit = Object.assign({}, ...Array.from({ length: KIT_SHARES }, (_, share) => peopleKit(share)));
+takeKept(kit); // in every worker that is to make people: its first body takes little longer than the next
+```
+
+**Gives back:** For `takeKept` (runtime/workers/kept-once.js).
 
 ## The look of one of my people, with what their row says of all of them
 

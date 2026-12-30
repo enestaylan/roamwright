@@ -102,7 +102,7 @@ export function layWheels(faces, form, plain = false) {
   for (const u of four ? [-half * at, half * at] : [half * at]) {
     for (const side of [-1, 1]) {
       tyre(faces, [u, radius, side * (back + (four ? -0.08 : 0.07))], { radius, spokes, sides });
-      if (four || spokes || plain) continue;
+      if (four || spokes) continue;
       skin(faces, form);
       mudguard(faces, [u, radius], [side * back, side * (back + 0.14)], radius + 0.035);
     }
@@ -127,7 +127,8 @@ export function layBody(faces, form, plain = false) {
     top = counter - 0.035,
     each = long / fields;
   skin(faces, form);
-  faces.slab([-half, half], [clear, top], [-back, back], SIDE.all);
+  // its underside is the lower rail's, which goes right across
+  faces.slab([-half, half], [clear, top], [-back, back], SIDE.all - SIDE.bottom);
   edges(faces, form);
   for (const deeps of [
     [back, back + 0.008],
@@ -136,7 +137,7 @@ export function layBody(faces, form, plain = false) {
     // prettier-ignore
     for (let i = 0; i <= fields; i++) {
       const u = -half + each * i;
-      faces.slab([Math.max(-half, u - 0.012), Math.min(half, u + 0.012)], [clear, top], deeps, SIDE.all);
+      faces.slab([Math.max(-half, u - 0.012), Math.min(half, u + 0.012)], [clear, top], deeps, SIDE.all - SIDE.bottom);
     }
   for (const v of [clear, top - 0.036]) faces.slab([-half - 0.006, half + 0.006], [v, v + 0.03], [-back - 0.012, back + 0.012], SIDE.all);
   pictures.slice(0, plain ? 0 : fields).forEach((name, i) => {
@@ -235,12 +236,13 @@ export function layGrill(faces, { grill, long, deep, counter }) {
 export function layRoof(faces, form) {
   const { roof, long, deep, counter } = form;
   if (!roof) return;
-  const { high, over = 0.2, paint = 0xc6cacb, stripes = 0, second = 0xe9e4d6, hangs = 0, posts = false, peak = 0 } = roof,
+  const { high, over = 0.2, paint = 0xc6cacb, stripes = 0, second = 0xe9e4d6, hangs = 0, posts = false, peak = 0, arch = 0 } = roof,
     [x, z] = [long / 2 + over, deep / 2 + over],
     corners = [[-x, z], [x, z], [x, -z], [-x, -z]], // prettier-ignore
     cloth = stripes > 1;
   faces.use(SURFACE.paint, C(paint), 0.2);
-  if (peak) {
+  if (arch) layArch(faces, { x, z, high, arch, paint, second, stripes });
+  else if (peak) {
     const tip = [0, high + peak, 0];
     corners.forEach(([u, out], i) => {
       const [next, far] = corners[(i + 1) % 4];
@@ -269,6 +271,32 @@ export function layRoof(faces, form) {
   edges(faces, form);
   for (const u of [0.03 - long / 2, long / 2 - 0.03])
     for (const out of [0.03 - deep / 2, deep / 2 - 0.03]) faces.bar([u, counter, out], [u, high, out], 0.014);
+}
+
+// A cloth bent over hoops from end to end like a barrel's upper side, in stripes across, seen from above and from below.
+function layArch(faces, { x, z, high, arch, paint, second, stripes }) {
+  const PIECES = Math.max(10, stripes),
+    at = (i, out, lift = 0) => {
+      const angle = Math.PI * (1 - i / PIECES);
+      return [Math.cos(angle) * x, high + 0.035 + lift + Math.sin(angle) * arch, out];
+    };
+  for (let i = 0; i < PIECES; i++) {
+    faces.use(SURFACE.cloth, C(stripes > 1 && i % 2 ? second : paint), 0.2);
+    faces.face([at(i, z), at(i + 1, z), at(i, -z), at(i + 1, -z)]);
+    faces.face([at(i + 1, z, -0.004), at(i, z, -0.004), at(i + 1, -z, -0.004), at(i, -z, -0.004)]);
+    // its two ends are closed with the same cloth, down to the eaves
+    for (const [out, way] of [
+      [z - 0.002, 1],
+      [0.002 - z, -1],
+    ]) {
+      // prettier-ignore
+      const [a, b] = way > 0 ? [i, i + 1] : [i + 1, i],
+        foot = ([u]) => [u, high + 0.034, out],
+        inside = point => [point[0], point[1], point[2] - way * 0.004];
+      faces.face([foot(at(a)), foot(at(b)), at(a, out), at(b, out)]);
+      faces.face([foot(at(b)), foot(at(a)), at(b, out), at(a, out)].map(inside));
+    }
+  }
 }
 
 /**

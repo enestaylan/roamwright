@@ -23,7 +23,7 @@ const sway = standGarden(new Group(), [{ names: ['ivy'], rows: [[0, 0, 0, 1, 0]]
 sway(2); // seconds since the start
 ```
 
-**Gives back:** - `modelsOf(names)`: the models of kinds that grow together, the commonest named more than once: each time another plant of it; - `standRows(group, beds, options)`: stands beds of `{ names, rows }` in `group`, the kinds of one mixed at its rows of `[x, y, z, size, turn, shade = 1]`, `y` the ground's, `shade` a number or, for a plant whose place gives it its colour (`bush`, `clipped`, `blossom`), a linear colour; or `rows` one `Float32Array` as a worker sends it, eight numbers a plant, the last three its shade; with `standPlants`'s options and `foot`, how far their roots are set into the ground, metres; returns the one batch of them all, or null; - `plantsMesh(plants, options)`: the garden a list of `{ name, matrices, colours }` makes (`createPlantList`), as a group. **Shown by:** [bilkent/green/planting.js](../../examples/bilkent/green/planting.js), [bilkent/planting.js](../../examples/bilkent/planting.js).
+**Gives back:** - `modelsOf(names)`: the models of kinds that grow together, the commonest named more than once: each time another plant of it; - `standRows(group, beds, options)`: stands beds of `{ names, rows }` in `group`, the kinds of one mixed at its rows of `[x, y, z, size, turn, shade = 1]`, `y` the ground's, `shade` a number or, for a plant whose place gives it its colour (`bush`, `clipped`, `blossom`), a linear colour; or `rows` one `Float32Array` as a worker sends it, eight numbers a plant, the last three its shade; with `standPlants`'s options and `foot`, how far their roots are set into the ground, metres; returns the one batch of them all, or null; - `plantsMesh(plants, options)`: the garden a list of `{ name, matrices, colours }` makes (`createPlantList`), as a group. **Shown by:** [bilkent/odeon/stand.js](../../examples/bilkent/odeon/stand.js), [bilkent/planting.js](../../examples/bilkent/planting.js).
 
 ## A meadow that is trodden bare where a camp stands and grows over again when it has gone
 
@@ -158,7 +158,7 @@ import { createSmallPlants } from 'roamwright/rendering/plants/plant-material.js
 const { material: grass, shrubMaterial } = createSmallPlants();
 ```
 
-**Gives back:** `plantGeometry`: a herb by its name, what grows in shade (`SHADE_PLANTS`), a shore's weed, a square of a bed (`BED_PLANTS`), or a tuft (`TUFT_DETAIL`); `plants`: the names of them all. These and `batchMaterial` are what `createTuftPatch` asks for, and `shrubBatchMaterial` what `standPlants` does, with `castMaterial` for a stand that casts shadows. **Shown by:** [from-map-meadow.js](../../examples/from-map-meadow.js), [istanbul-today/world.js](../../examples/istanbul-today/world.js).
+**Gives back:** `plantGeometry`: a herb by its name, what grows in shade (`SHADE_PLANTS`), a shore's weed, a square of a bed (`BED_PLANTS`), or a tuft (`TUFT_DETAIL`); `plants`: the names of them all. These and `batchMaterial` are what `createTuftPatch` asks for, and `shrubBatchMaterial` what `standPlants` does, with `castMaterial` for a stand that casts shadows. **Shown by:** [bilkent/odeon/stand.js](../../examples/bilkent/odeon/stand.js), [bilkent/planting.js](../../examples/bilkent/planting.js).
 
 ## Hundreds of bushes in one draw, each detailed only near the eye
 
@@ -308,6 +308,36 @@ meshBoulders(boulders, { rock: cragRock(1), material, group: scene });
 ```
 
 **Gives back:** The boulders' meshes, one to a rock of the family.
+
+## Woods and planted slopes that one sees from a few hundred metres
+
+`createFarTrees` of `rendering/plants/far-trees.js` ([Groups and places](place.md)). Draws the nearer trees of `planFarWoods` as pictures of grown trees, seen from eight sides: from a few hundred metres one still makes out boughs and gaps, which the plain crowns of `createFarCrowns` have not. Two triangles to a tree, one material for all.
+
+```js
+import { planFarWoods } from 'roamwright/geometry/plants/far-woods.js';
+import { createFarTrees } from 'roamwright/rendering/plants/far-trees.js';
+import { worldJobs } from 'roamwright/rendering/world/world-jobs.js';
+
+const { row } = worldJobs()['grown tree']({ name: 'blackPine' }), // or by a worker: `workers.run('grown tree', { name })`
+  trees = createFarTrees({ parent: worldGroup, conifers: [row], leafy: [row] });
+planFarWoods({ kindAt: () => 'wood', heightAt: () => 0, from: 400, to: 900 }).forEach(trees.add);
+```
+
+**Gives back:** As `createFarCrowns`. **Ends:** `dispose()`.
+
+## Woods on the hills round a place
+
+`createFarCrowns` of `rendering/plants/far-crowns.js` ([Groups and places](place.md)). Draws the trees of `planFarWoods`: thousands of plain crowns, torn at the rim, darker underneath, no two the same, fading with the haze.
+
+```js
+import { planFarWoods } from 'roamwright/geometry/plants/far-woods.js';
+import { createFarCrowns } from 'roamwright/rendering/plants/far-crowns.js';
+
+const woods = createFarCrowns({ parent: worldGroup });
+planFarWoods({ kindAt: () => 'wood', heightAt: () => 0, from: 400, to: 3000 }).forEach(woods.add);
+```
+
+**Gives back:** `group`, `add`, `dispose`. **Ends:** `dispose()`.
 
 ## Inner parts that several share
 

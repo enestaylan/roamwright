@@ -25,7 +25,10 @@
 import { mulberry32 } from '../../math/numbers/random.js';
 import { CityFaces } from '../builder/city-surface.js';
 import { chainRoads } from '../ground/smooth-roads.js';
-import { buildFitting } from './street-fittings.js';
+import { feetOnGround } from './feet-on-ground.js';
+import { boxesOf } from './fitting-room.js';
+import { bollardSize } from './square-fittings.js';
+import { PLAIN_KINDS, buildFitting } from './street-fittings.js';
 import { STOP_FORM } from './street-stop.js';
 
 /**
@@ -158,8 +161,27 @@ export function furnishWays({ ways, isOnRoad = null, isFree = () => true, clear 
   return rows;
 }
 
+// The rows of each square, with the height of the ground at their feet.
+function bySquares(rows, { heightAt, square = 130 }) {
+  const squares = new Map();
+  for (const row of rows) {
+    const key = `${Math.floor(row.x / square)},${Math.floor(row.z / square)}`;
+    if (!squares.has(key)) squares.set(key, []);
+    squares.get(key).push({ row: { ...row, y: row.y ?? heightAt(row.x, row.z) }, isOnGround: row.y === undefined });
+  }
+  return [...squares.values()];
+}
+
+function standAll(faces, list, heightAt, more) {
+  for (const { row, isOnGround } of list) {
+    const from = faces.faces;
+    buildFitting(faces, { ...row, ...more });
+    if (isOnGround) feetOnGround(faces, from, row, { heightAt });
+  }
+}
+
 /**
- * Builds things by squares, so that those behind one are not drawn.
+ * Builds things by squares, so that those behind one are not drawn. On a slope each stands on the ground under its feet.
  *
  * @param {object[]} rows As `buildFitting` takes them; `y` is the ground's unless given.
  * @param {object} o
@@ -168,17 +190,47 @@ export function furnishWays({ ways, isOnRoad = null, isFree = () => true, clear 
  * @returns {CityFaces[]}
  */
 export function buildInSquares(rows, { heightAt, square = 130 }) {
-  const squares = new Map();
-  for (const row of rows) {
-    const key = `${Math.floor(row.x / square)},${Math.floor(row.z / square)}`;
-    if (!squares.has(key)) squares.set(key, new CityFaces());
-    buildFitting(squares.get(key), { ...row, y: row.y ?? heightAt(row.x, row.z) });
-  }
-  return [...squares.values()];
+  return bySquares(rows, { heightAt, square }).map(list => {
+    const faces = new CityFaces();
+    standAll(faces, list, heightAt);
+    return faces;
+  });
+}
+
+/**
+ * The same, with those that have a plain form ({@link geometry/towns/street-fittings!PLAIN_KINDS}) in both: first the plain ones, then what has one form, then those in full. Whoever draws a square draws
+ * a stretch of it, the first two or the last two, in one go (`nearFarMesh`, rendering/towns/near-far-mesh.js).
+ *
+ * @param {object[]} rows As {@link buildInSquares} takes them.
+ * @param {object} o
+ * @param {(x: number, z: number) => number} o.heightAt The ground's height, metres.
+ * @param {number} [o.square=130] The side of one, metres.
+ * @returns {{ faces: CityFaces, plain: number, shared: number, fine: { x: number, y: number, z: number }[] }[]} How many of the faces are plain and how many of one form, and where what has two stands.
+ */
+export function buildNearAndFar(rows, { heightAt, square = 130 }) {
+  return bySquares(rows, { heightAt, square }).map(list => {
+    const faces = new CityFaces(),
+      hasTwo = ({ row: { kind, plain } }) => PLAIN_KINDS.has(kind) && !plain,
+      two = list.filter(hasTwo);
+    standAll(faces, two, heightAt, { plain: true });
+    const plain = faces.faces;
+    standAll(
+      faces,
+      list.filter(one => !hasTwo(one)),
+      heightAt,
+    );
+    const shared = faces.faces - plain;
+    standAll(faces, two, heightAt);
+    return { faces, plain, shared, fine: two.map(({ row: { x, y, z } }) => ({ x, y, z })) };
+  });
 }
 
 // What nobody walks through, where it is broader than a post: its breadth along its front, its depth and its height, metres, and how far behind its middle that lies.
 const BULKS = {
+  bollard: row => {
+    const { wide, high } = bollardSize(row);
+    return wide > 0.2 ? { wide, deep: wide, high, behind: 0 } : null;
+  },
   stop: ({ long = STOP_FORM.long, deep = STOP_FORM.deep }) =>
     long > 0 ? { wide: long, deep: 0.5, high: 2.3, behind: deep / 2 - 0.2 } : null,
   binNiche: ({ wide = 2.3, deep = 1.15, high = 1.35 }) => ({ wide, deep, high, behind: 0 }),
@@ -188,7 +240,7 @@ const BULKS = {
 };
 
 /**
- * What of these rows bars the way of whoever walks: shelters and boards on two posts. A post is no wall.
+ * What of these rows bars the way of whoever walks: shelters, bollards wider than 20 cm, boards on two posts, and what `boxesOf` (fitting-room.js) knows. A post is no wall.
  *
  * @param {object[]} rows As {@link buildInSquares} takes them.
  * @param {object} o
@@ -197,10 +249,10 @@ const BULKS = {
  */
 export const solidsOfRows = (rows, { heightAt }) =>
   rows.flatMap(row => {
-    const bulk = BULKS[row.kind]?.(row);
-    if (!bulk) return [];
-    const { x, z, ax, az, y = heightAt(x, z) } = row,
-      { wide, deep, high, behind } = bulk,
+    const bulk = BULKS[row.kind]?.(row),
+      { x, z, ax, az, y = heightAt(x, z) } = row;
+    if (!bulk) return boxesOf(row).map(({ points, high }) => ({ points, y0: y - 0.5, y1: y + high }));
+    const { wide, deep, high, behind } = bulk,
       at = (u, v) => [x + ax * u - az * v, z + az * u + ax * v],
       [near, far] = [deep / 2 - behind, -deep / 2 - behind];
     return [{ points: [at(-wide / 2, far), at(wide / 2, far), at(wide / 2, near), at(-wide / 2, near)], y0: y - 0.5, y1: y + high }]; // prettier-ignore

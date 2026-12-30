@@ -10,6 +10,7 @@
  * @need work done on other threads, so that the picture never waits
  * @module
  */
+import { coresToUse } from '../device/device.js';
 import { isWork, overFrames } from '../frames/in-steps.js';
 
 /**
@@ -25,10 +26,10 @@ const STARTS_AGAIN = [150, 500, 1500];
 /**
  * The pool can use every logical processor the browser exposes beyond its main thread.
  *
- * @param {number} [cores] Logical processors; the browser's own count when left out.
+ * @param {number} [cores] Logical processors; as many as `coresToUse` (runtime/device/device.js) says when left out.
  * @returns {number} One fewer than that, and at least 1.
  */
-export function workerCapacity(cores = globalThis.navigator?.hardwareConcurrency) {
+export function workerCapacity(cores = coresToUse()) {
   return Number.isFinite(cores) ? Math.max(1, Math.floor(cores) - 1) : 1;
 }
 
@@ -36,10 +37,10 @@ export function workerCapacity(cores = globalThis.navigator?.hardwareConcurrency
  * How many workers a page keeps once a visitor moves about in it: the frame, the sound, the graphics card's own process and the system
  * keep a core each, and what still comes of the world comes a little at a time.
  *
- * @param {number} [cores] Logical processors; the browser's own count when left out.
+ * @param {number} [cores] Logical processors; as many as `coresToUse` (runtime/device/device.js) says when left out.
  * @returns {number} From 1 to 6.
  */
-export function workersWhileMoving(cores = globalThis.navigator?.hardwareConcurrency) {
+export function workersWhileMoving(cores = coresToUse()) {
   return Number.isFinite(cores) ? Math.min(6, Math.max(1, Math.floor(cores) - 4)) : 1;
 }
 
@@ -101,8 +102,12 @@ export function createPool({
     slots.forEach(end);
     slots.length = 0;
   }
+  const letPass = () => {
+    for (const preparation of preparations.values()) if (preparation.passes) preparation.input = null;
+  };
   // After a while without work: all go but those that are to stay warm.
   function goIdle() {
+    letPass();
     const stay = new Set();
     for (const [name, count] of warm)
       slots
@@ -185,6 +190,7 @@ export function createPool({
    */
   function keepFewer(count = workersWhileMoving()) {
     capacity = Math.min(capacity, Math.max(1, Math.floor(count)));
+    letPass();
     for (const slot of [...slots]) endSpare(slot);
   }
   /** Change after how many milliseconds of work a worker is let go at its next rest. */
@@ -351,8 +357,9 @@ export function createPool({
   };
   const leastBusy = list => list.reduce((leastLoaded, candidate) => (load(candidate) < load(leastLoaded) ? candidate : leastLoaded));
   // Register the input to send once per worker before a job that names this preparation.
-  function prepare(name, input, cost = 1) {
-    preparations.set(name, { input, cost });
+  // One that `passes` is let go of when the pool comes to rest, or is to have fewer workers: one that is started after that is sent none.
+  function prepare(name, input, cost = 1, passes = false) {
+    preparations.set(name, { input, cost, passes });
     for (const slot of slots) slot.holds.delete(name);
   }
   /**

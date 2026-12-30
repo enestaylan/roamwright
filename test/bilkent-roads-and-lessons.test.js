@@ -16,14 +16,20 @@ const campus = layCountry(campusGround(plans)),
 test('some cars and a bus of the ring are always under way, on the west road too, and none stands for good', () => {
   const { traffic, buses, update } = startRoads(campus.heightAt),
     stood = [...traffic.vehicles, ...buses].map(() => 0);
-  let [fewest, most, bus, west] = [Infinity, 0, 0, 0];
+  let [fewest, most, bus, west, homes] = [Infinity, 0, 0, 0, 0];
   const minutes = 12;
   for (let i = 0; i < (minutes * 60) / STEP; i++) {
     update(STEP);
     fewest = Math.min(fewest, traffic.vehicles.filter(({ v }) => v > 0.5).length);
-    [...traffic.vehicles, ...buses].forEach(({ v }, n) => (most = Math.max(most, (stood[n] = v > 0.3 ? 0 : stood[n] + STEP))));
+    // (the car that comes home stands before its house as long as it likes)
+    [...traffic.vehicles, ...buses].forEach(({ v, state }, n) => {
+      stood[n] = v > 0.3 || state === 'stands' ? 0 : stood[n] + STEP;
+      most = Math.max(most, stood[n]);
+    });
     if (buses.some(({ v }) => v > 0.3)) bus += STEP;
     if (traffic.bodies.some(({ x, z, v }) => v > 1 && Math.abs(x + 8) < 14 && z < -90 && z > -390)) west += STEP;
+    // and on the road between the dormitories from the 69th to the 78th, the shuttle among them
+    if ([...traffic.bodies, ...buses].some(({ x, z }) => x > -185 && x < 0 && z > 480 && z < 640)) homes += STEP;
   }
   assert.ok(fewest > 10, `${fewest} cars moved at least`);
   assert.ok(most < 90, `one stood ${most.toFixed(0)} s`);
@@ -31,6 +37,7 @@ test('some cars and a bus of the ring are always under way, on the west road too
     bus / (minutes * 60) > 0.95 && west / (minutes * 60) > 0.9,
     `a bus moves ${bus.toFixed(0)} s, cars on the west road ${west.toFixed(0)}`,
   );
+  assert.ok(homes / (minutes * 60) > 0.75, `something drives between the dormitories ${homes.toFixed(0)} s`);
 });
 
 test('every department house holds a lesson in about half of its classrooms, each with a teacher there is a figure for', () => {

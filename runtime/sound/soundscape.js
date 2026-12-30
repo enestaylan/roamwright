@@ -24,6 +24,7 @@ import { callVoices } from './sound-calls.js';
 import { fallVoices } from './sound-falls.js';
 import { impactVoices } from './sound-impacts.js';
 import { powerVoices } from './sound-powers.js';
+import { practiceVoices } from './practice-sounds.js';
 import { townVoices } from './sound-town.js';
 import { soundVoices } from './sound-voices.js';
 import { createNoiseLoop, createSpatialPanner, placeListenerAt } from './spatial-audio.js';
@@ -268,7 +269,7 @@ export function createSoundscape({
       onTick(this, this.ctx.currentTime);
     },
   };
-  return Object.assign(sound, soundVoices, impactVoices, powerVoices, callVoices, fallVoices, townVoices, voices);
+  return Object.assign(sound, soundVoices, impactVoices, powerVoices, callVoices, fallVoices, townVoices, practiceVoices, voices);
 }
 
 // One looping bed: the noise from a random rate, through its filter, into a gain that starts silent. It loops before the

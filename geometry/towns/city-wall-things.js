@@ -3,7 +3,17 @@
  * the plates of iron ties; and on the bare walls between houses the patches, the line of a roof long gone and a sign that has all but
  * faded, in a script nobody reads. Each is built in the frame of its wall. Worker-safe.
  *
+ * ```js
+ * import { CityFaces, wallFrame } from 'roamwright/geometry/builder/city-surface.js';
+ * import { hangDish } from 'roamwright/geometry/towns/city-wall-things.js';
+ *
+ * const walls = new CityFaces();
+ * walls.place(wallFrame([0, 0], [6, 0], 0).frame);
+ * hangDish({ walls, dress: { seed: 4 } }, 2.5, 4);
+ * ```
+ *
  * @level part
+ * @need a dish, rain pipes, cables or old patches on a wall of a town of today
  * @module
  */
 
@@ -60,7 +70,11 @@ function cables({ walls, dress }, length, v, chance) {
   walls.slab([drop - 0.09, drop + 0.09], [v - 0.2, v + 0.04], [0, 0.1]);
 }
 
-function dish({ walls, dress }, u, v) {
+/**
+ * A dish for the television on its arm, looking up and to one side.
+ * @param {import('./city-window.js').HouseWork} work The front's frame set: its `walls`, and `dress`, of which the seed is read. @param {number} u Metres along it. @param {number} v And up, its middle.
+ */
+export function hangDish({ walls, dress }, u, v) {
   walls.use(SURFACE.metal, ZINC, 0.5, dress.seed);
   walls.bar([u, v - 0.25, 0], [u, v - 0.1, 0.24], 0.018);
   walls.use(SURFACE.paint, [0.52, 0.51, 0.48], 0.6, dress.seed);
@@ -140,7 +154,7 @@ export function hangOnFront(work, wall, { floors, bays, crown }) {
       const luck = chance(k, bay, salt + 6);
       if (plates && k % 2 === 1 && bay % 2 === 1) tiePlate(work, bays[bay], floors[k] + 0.1);
       else if (style.front !== 'openings') continue;
-      else if (luck < (court ? Math.max(0.1, dishes) : dishes)) dish(work, bays[bay], floors[k] + 1.5);
+      else if (luck < (court ? Math.max(0.1, dishes) : dishes)) hangDish(work, bays[bay], floors[k] + 1.5);
       else if (washing && !dress.has.balconies && !dress.has.oriels && chance(k, bay, salt + 7) < washing)
         buildWashing(work, [bays[bay] - 0.95, bays[bay] + 0.95], floors[k] - 0.3, 0.02, n => chance(k * 40 + bay, n, salt + 7));
       else if (luck > 1 - vents) vent(work, bays[bay], floors[k] + 2.35);

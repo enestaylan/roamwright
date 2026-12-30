@@ -57,6 +57,24 @@ const { spiralColumn } = createTownCivic({ setDown() {}, props: {} }); // a town
 spiralColumn(town, mulberry32(4)); // where the plan has its `column`
 ```
 
+## A cash machine, a vending machine, parcel lockers, a charging post for cars, a box for returned books
+
+`layScreen` of `geometry/towns/wall-machines.js` ([Parts](part.md)). Machines that stand at a wall or in a row out of doors and serve whoever comes by: one that gives cash, one that sells cans and snacks behind glass, lockers that parcels are left in, a post that charges cars, a box books are given back through. Kinds of `buildFitting`; their backs are at the frame's origin, so that a row with its place on a wall and its way out of it stands them there. Worker-safe.
+
+```js
+import { CityFaces } from 'roamwright/geometry/builder/city-surface.js';
+import { buildFitting } from 'roamwright/geometry/towns/street-fittings.js';
+import { layScreen } from 'roamwright/geometry/towns/wall-machines.js';
+
+const faces = new CityFaces(),
+  at = { y: 0, z: 0, ax: 1, az: 0, pick: 0.4 };
+buildFitting(faces, { ...at, kind: 'cashMachine', x: 0, name: 'ATM', colour: 0x1f5fa8 });
+buildFitting(faces, { ...at, kind: 'vendingMachine', x: 2, sells: 'cans' });
+buildFitting(faces, { ...at, kind: 'parcelLockers', x: 5, columns: 6 });
+buildFitting(faces, { ...at, kind: 'returnBox', x: 8, name: 'BOOK RETURN' });
+layScreen(faces, { v: 1.4, out: 0.6, wide: 0.4, high: 0.3 }); // a screen on a machine of your own
+```
+
 ## A domed temple on broad steps, or a cluster of domes and spires
 
 `createTownTemple` of `geometry/towns/town-temple.js` ([Groups and places](place.md)). A town's temple precinct, set in a town frame: a domed hall on a dais of broad, shallow steps facing a square, and a cluster of domed halls with slender spires on a stepped rise. The halls and spires go through the caller's town-house placer, so a world keeps its own houses and colours; the dais and the rise are stone blocks among the town's far parts (`K.town`, drawn near and far as the houses' parts are), with a walkable deck on every step.
@@ -193,6 +211,23 @@ seamedCone(into, { at: floor.at, wide: 8, rise: 7, dormers: [{ up: 1.2, count: 4
 stairAround(into, { round: 9, high: 3, from: 1.2, to: 0 }); // up to a door in its front
 ```
 
+## A gazebo, a roll-up banner, a feather flag, a banner between two poles, a table under a cloth with leaflets, a notice on a post
+
+`layTableCloth` of `geometry/towns/stand-parts.js` ([Parts](part.md)). The parts of a stand that a club, a firm or a town sets up for a day in a square: a folding table under a cloth that falls to the ground, what lies on it, a tent on four legs, a banner that rolls out of its case, a flag shaped like a feather, a cloth tied between two poles, a notice on its post, a folding chair, a loudspeaker on a tripod. Kinds of `buildFitting`; `buildClubStand` (club-stand.js) makes a whole stand of them. Worker-safe.
+
+```js
+import { CityFaces } from 'roamwright/geometry/builder/city-surface.js';
+import { buildFitting } from 'roamwright/geometry/towns/street-fittings.js';
+import { layTableCloth } from 'roamwright/geometry/towns/stand-parts.js';
+
+const faces = new CityFaces(),
+  at = { y: 0, z: 0, ax: 1, az: 0, pick: 0.4 };
+buildFitting(faces, { ...at, kind: 'marketTent', x: 0, size: [3, 3] });
+buildFitting(faces, { ...at, kind: 'rollUp', x: 3, print: { ground: 0x17406e, words: [{ text: 'CONCERT', at: 0.8, high: 0.1, colour: 0xffffff }] } });
+buildFitting(faces, { ...at, kind: 'polesBanner', x: 8, long: 5, print: { ground: 0xf2f1ec, words: [{ text: 'SPRING FAIR', at: 0.3, high: 0.4 }] } });
+layTableCloth(faces, { long: 2, deep: 0.8, high: 0.76, colour: 0x7c2f28 }); // a cloth alone, over a table of your own
+```
+
 ## A grove of old trees by a town, or a nursery of young ones in rows; palms leaning over a beach
 
 `growTownGroves` of `geometry/towns/town-groves.js` ([Parts](part.md)). The trees a town grows outside its walls: groves of old ones standing about a middle, and nursery rows of young ones set out in lines to be lifted and sold; and the palms that lean out over a beach either side of its walls. It says where each stands, on dry ground only; which tree it is, is whoever draws them's.
@@ -220,6 +255,24 @@ const houses = createHouseKit({ shapes: createUnitShapes() });
 const into = houses.site(houses.kitNew(), { seed: 3 });
 standingSlab(into, { wide: 0.7, high: 1.1, thick: 0.14, lean: 0.06 }); // an old headstone, leaning back
 standingSlab(into, { aside: 4, wide: 1.2, high: 1.7, head: 'shouldered', thick: 0.16 }); // the back of a throne
+```
+
+## A hydrant, a street cabinet, a transformer house with a warning plate, a cage for the bins, a skip, a post for ash
+
+`layDanger` of `geometry/towns/service-things.js` ([Parts](part.md)). What serves the houses of a town and stands about them unseen: hydrants, cabinets of the light, the telephone and the traffic, small houses for a transformer with its warning, cages for the bins, skips, posts for ash and cigarette ends. Kinds of `buildFitting`. Worker-safe.
+
+```js
+import { CityFaces } from 'roamwright/geometry/builder/city-surface.js';
+import { buildFitting } from 'roamwright/geometry/towns/street-fittings.js';
+import { layDanger } from 'roamwright/geometry/towns/service-things.js';
+
+const faces = new CityFaces(),
+  at = { y: 0, z: 0, ax: 1, az: 0, pick: 0.4 };
+buildFitting(faces, { ...at, kind: 'hydrant', x: 0, form: 'pillar' });
+buildFitting(faces, { ...at, kind: 'cabinet', x: 2, size: [1.2, 0.4, 1.3], doors: 2, danger: true });
+buildFitting(faces, { ...at, kind: 'transformer', x: 6 });
+buildFitting(faces, { ...at, kind: 'binCage', x: 11, colour: 0x2f4a38 });
+layDanger(faces, { v: 1.5, out: 1.27 }); // the plate alone, where one of your own needs it
 ```
 
 ## A lean-to or a porch roofed with thatch, reeds or palm leaves
@@ -431,7 +484,7 @@ const staying = [
 ];
 ```
 
-**Gives back:** The first first. Of a queue that thins the last are only there when the day is full (`home`). **Shown by:** [istanbul-today/quay.js](../../examples/istanbul-today/quay.js), [times-square/crowd.js](../../examples/times-square/crowd.js).
+**Gives back:** The first first. Of a queue that thins the last are only there when the day is full (`home`). **Shown by:** [bilkent/extras/index.js](../../examples/bilkent/extras/index.js), [istanbul-today/quay.js](../../examples/istanbul-today/quay.js).
 
 ## A ring of standing stones, or a stone door into a mound
 
@@ -559,13 +612,23 @@ for (let z = 0; z < 12; z += 4) buildTimberBay(kit, { z0: z, z1: z + 4, width: 6
 
 ```js
 import { CityFaces } from 'roamwright/geometry/builder/city-surface.js';
-import { buildStop } from 'roamwright/geometry/towns/street-stop.js';
+import { buildStop, stopPaving, stopSolids } from 'roamwright/geometry/towns/street-stop.js';
 
 const faces = new CityFaces();
 faces.place({ x: 0, y: 0, z: 0, ax: 1, az: 0, nx: 0, nz: 1 });
 buildStop(faces); // of glass and steel, with a poster at its end
 buildStop(faces, { long: 3, back: 'boards', roof: 'arched', poster: false, paint: [0.02, 0.09, 0.05] }); // of timber, in a village
-buildStop(faces, { long: 0 }); // a post with a plate
+const form = { roof: 'arched', ribs: 3, frosted: [0.42, 0.41, 0.36], fascia: 0.36, poster: false };
+const frame = { x: 0, z: 0, ax: 1, az: 0, nx: 0, nz: 1 };
+const areas = stopPaving(frame, form, (x, z) => x * 0.05, { sides: 1, rear: 1.2 }); // for layGround
+const [pad] = areas;
+faces.place({ ...frame, y: pad.y });
+buildStop(faces, form);
+const solids = stopSolids({ ...frame, y: pad.y }, form);
+// On a steep street, grade the ends under a longer roof. Lay these areas before using the resulting ground height for the posts.
+const long = { ...form, long: 8 };
+const hillside = stopPaving(frame, long, (x, z) => x * 0.07, { ends: [-2, -2], sides: 2, approach: 2, rear: 2 });
+buildStop(faces, { long: 0, postHeight: 2.6, plateSize: [0.3, 0.4] }); // a post with a plate
 ```
 
 **Shown by:** [bilkent/stops.js](../../examples/bilkent/stops.js).
@@ -693,16 +756,31 @@ glow.build(walls, glass);
 
 **Gives back:** `areas` for `layGround`, after those it stands on; `outline` its ground plan; `solids` what holds a walker at its sides and its back, for `addHouses`; `build` adds the sides and the back; `seats({ taken, seed, from, ways, doing })` tells who sits on its steps, for `createOpenWalkers`: the share of its places taken, by parties, from which step up; how often each way to sit is met (`ground`, `cross`) and what they do there (`phone`, `chat`, `eat`, `drink` ..., '' for nothing). **Shown by:** [times-square/ground.js](../../examples/times-square/ground.js).
 
-## A street lamp, a globe lamp, a road sign, a direction board, a bench, a bin, a bollard, a hydrant, a floodlight at a monument, a flagpole, a pillar of posters, a glazed notice board, a niche for a house's bins or a roof over parked cars, for a street, a square, a park or a campus
+## A street lamp, a globe lamp, a road sign, a direction board, a bench, a bin, a bollard, a hydrant, a floodlight at a monument, a flagpole, a pillar of posters, a glazed notice board, swings and a slide, a line of washing, a niche for a house's bins, a house number, steps to a raised door or a roof over parked cars, for a street, a yard, a square, a park or a campus
 
 `buildFitting` of `geometry/towns/street-fittings.js` ([Groups and places](place.md)). What stands on the pavements of a town of today: lamps, traffic lights, trees in their pits, signs, bins, benches, bollards, hydrants, letter boxes, cabinets, stands for bicycles, and the stops of trams and buses. `says what stands where, {@link buildFitting` makes it of faces. Worker-safe.
 
 ```js
-import { CityFaces } from 'roamwright/geometry/builder/city-surface.js';
+import { CityFaces, OPEN_SKY } from 'roamwright/geometry/builder/city-surface.js';
 import { buildFitting } from 'roamwright/geometry/towns/street-fittings.js';
 
 const faces = new CityFaces();
-buildFitting(faces, { kind: 'globe', globes: 2, up: 4, x: 0, y: 0, z: 0, ax: 1, az: 0, pick: 0.3 });
+const kerb = { kind: 'cabinet', x: 0, y: 0, z: 2, ax: 1, az: 0, pick: 0.4 };
+buildFitting(faces, kerb);
+buildFitting(faces, { ...kerb, x: 3, size: [0.75, 0.32, 0.855], colour: 0xd6dadc });
+buildFitting(faces, { ...kerb, x: 6, size: [1.5, 0.7, 1.955], colour: 0x35546b });
+const marker = { ...kerb, kind: 'bollard', z: 5 };
+buildFitting(faces, { ...marker, form: 'ball' });
+buildFitting(faces, { ...marker, x: 2, form: 'dome', wide: 0.65 });
+buildFitting(faces, { ...marker, x: 4, form: 'drum', surface: 'metal', high: 1 });
+const light = { ...kerb, kind: 'floodlight', z: 7 };
+buildFitting(faces, light);
+buildFitting(faces, { ...light, x: 2, lamps: 2, spread: 0.32 });
+buildFitting(faces, { ...light, x: 5, lamps: 4, wide: 0.22, apart: 0.42, lean: 1 });
+buildFitting(faces, { kind: 'lamp', twin: true, up: 10, arm: 3, bow: 0.6, coat: 0xc3c4c6, view: OPEN_SKY, x: 10, y: 0, z: 0, ax: 1, az: 0, pick: 0.6 });
+buildFitting(faces, { kind: 'lightMast', heads: 6, up: 18, x: 15, y: 0, z: 0, ax: 1, az: 0, pick: 0.5 });
+buildFitting(faces, { kind: 'islandSign', fork: true, x: 18, y: 0, z: 0, ax: 1, az: 0, pick: 0.5 });
+buildFitting(faces, { kind: 'globe', globes: 4, up: 4, x: 0, y: 0, z: 0, ax: 1, az: 0, pick: 0.3 });
 buildFitting(faces, { kind: 'pillar', posters: 12, colour: 0x8e3b2e, x: 4, y: 0, z: 0, ax: 1, az: 0, pick: 0.7 });
 ```
 
@@ -712,7 +790,6 @@ buildFitting(faces, { kind: 'pillar', posters: 12, colour: 0x8e3b2e, x: 4, y: 0,
 
 - `geometry/towns/doorstep-things.js`: The small things that stand before the houses of a lived-in street: plants in pots and old oil tins, bowls put out for the cats, demijohns of water, tied bags, a board with the day's dishes, a rack of cards, a container on wheels, a scooter, cones, a stool with a glass of tea.
 - `geometry/towns/quay-things.js`: What lies about on a quay where boats are worked: stacks of crates, some with fish on ice, heaps of net with their floats, coils of rope, drums and the rings boats are made fast to.
-- `geometry/towns/square-fittings.js`: What stands in a square, a park and on a campus: globe lamps with one globe or two, bowls that light the trees over them, bins on a post, floodlights on the ground and on masts, bare flagpoles, a pillar pasted with posters, a glazed notice board, a stone box of clipped balls, the boom before a car park.
 
 ## A street or a lane of an old town that climbs in long low steps with worn stones at their edges
 
@@ -929,7 +1006,7 @@ panels.length; // 11
 face.index.length / 3; // its triangles
 ```
 
-**Gives back:** The points, as `ScreenRow` wants them. **Shown by:** [times-square/signs.js](../../examples/times-square/signs.js).
+**Gives back:** The points, as `ScreenRow` wants them. **Shown by:** [bilkent/things.js](../../examples/bilkent/things.js), [times-square/signs.js](../../examples/times-square/signs.js).
 
 ## A wall or a walled yard on uneven ground, that nobody walks through
 
@@ -1318,6 +1395,23 @@ buildGarland(faces, { from: [0, 0.95, 4], to: [2, 0.95, 4], hangs: 'none', sag: 
 
 **Shown by:** [istanbul-today/quay.js](../../examples/istanbul-today/quay.js), [istanbul-today/square.js](../../examples/istanbul-today/square.js).
 
+## Swings, a slide, washing lines or a sandpit for a yard, a park or a school
+
+`YARD_FITTINGS` of `geometry/towns/yard-fittings.js` ([Parts](part.md)). What stands in the yard between houses of flats: a frame of swings, a slide with its ladder, a seesaw, a duck on a spring, a sandpit within boards, posts with lines of washing, a beam to beat carpets on. `buildFitting` (street-fittings.js) makes each by its name. Worker-safe.
+
+```js
+import { CityFaces } from 'roamwright/geometry/builder/city-surface.js';
+import { buildFitting } from 'roamwright/geometry/towns/street-fittings.js';
+import { YARD_FITTINGS } from 'roamwright/geometry/towns/yard-fittings.js';
+
+const faces = new CityFaces();
+Object.keys(YARD_FITTINGS); // every kind there is
+buildFitting(faces, { kind: 'swings', seats: 2, x: 0, y: 0, z: 0, ax: 1, az: 0, pick: 0.3 });
+buildFitting(faces, { kind: 'slide', colour: 0xc8402c, x: 6, y: 0, z: 1, ax: 0, az: 1, pick: 0.6 });
+```
+
+**In `YARD_FITTINGS`:** `swings`, `slide`, `seesaw`, `rider`, `sandpit`, `clothesLines`, `stairDoor`, `speedHump`, `nameBoard`, `carpetBeam`.
+
 ## The city beyond a quarter: a skyline of towers on a grid, with the known ones in their places
 
 `planSkyline` of `geometry/towns/skyline.js` ([Groups and places](place.md)). The city round a quarter, seen over its roofs and at the end of its streets: blocks of towers on a grid, turned as the city's is, thinner the farther out they lie, with the known towers of its skyline each in its place. The houses are descriptions for `buildHouse`, which `createCityQuarterView` draws in their plainest form as its `beyond`. (`skylineHouses` in `city-skyline.js` is for a quarter with a quay: rows on the far bank.) Worker-safe.
@@ -1414,6 +1508,22 @@ buildHouse({ footprint, height: 230, age: 95, seed: 3, style: spire });
 **Gives back:** One of the rows; the nearest where none fits. **Shown by:** [times-square/horizon.js](../../examples/times-square/horizon.js), [times-square/towers.js](../../examples/times-square/towers.js).
 
 **In `TOWER_STYLES`:** `loft`, `tenement`, `cake`, `spire`, `slab`, `fins`, `bands`, `flats`, `granite`, `crystal`, `needle`.
+
+## Tree stakes and drip irrigation in a garden or along a street
+
+`stakeTree` of `geometry/towns/tree-care.js` ([Parts](part.md)). Stakes tied round a young tree and drip lines across a planting bed. Each stands on the finished ground, even on a slope. Worker-safe.
+
+```js
+import { CityFaces } from 'roamwright/geometry/builder/city-surface.js';
+import { stakeTree, dripLines } from 'roamwright/geometry/towns/tree-care.js';
+
+const faces = new CityFaces(), ground = (x, z) => x * 0.04;
+const solid = stakeTree(faces, ground, { x: 1, z: 2 }); // three stays
+stakeTree(faces, ground, { x: 3, z: 2, count: 2, spread: 0.26, high: 0.8 });
+dripLines(faces, ground, { from: [[0, 1], [0, 3]], to: [[4, 1.5], [4, 2.5]] });
+```
+
+**Gives back:** Solid for the stays, for `addHouses`. **Shown by:** [bilkent/center/library-bed.js](../../examples/bilkent/center/library-bed.js).
 
 ## Trodden ground about a town that ends in tongues and not in a square
 
@@ -1520,6 +1630,7 @@ textWidth('Ankara Garı'); // how broad it is, in the same measure
 
 ## Inner parts that several share
 
+- `geometry/towns/square-fittings.js`: What stands in a square, a park and on a campus: globe lamps with one globe, a pair or a cluster, bowls that light the trees over them, bins on a post, floodlights on the ground and on masts, bare flagpoles, a pillar pasted with posters, a glazed notice board, a stone box of clipped balls, the boom before a car park.
 - `geometry/towns/town-interior.js`: Which cells of a town's plan lie inside its walls.
 - `geometry/towns/underfoot-things.js`: What lies in the ground of a town of today and on it: iron lids over what runs below, gratings where the rain goes, and what people and trees let fall.
 - `geometry/towns/wall-tags.js`: What is sprayed by night on the shutters and walls of a town: a name written in one breath with a single can, or swollen letters filled with a pale colour inside a dark line.

@@ -378,10 +378,23 @@ export function buildBalcony(work, across, floor, { kind = 'iron', depth = 1, fo
   const [v, out] =
     kind === 'stone' ? [floor + STONE_RAIL, depth - 0.1] : walled ? [floor + RAIL_HEIGHT, depth - 0.02] : [floor + 0.72, front + 0.1];
   if (kind === 'closed' || kind === 'glass') return;
+  buildPots(work, across, [v, out], { plants, least: hung ? 2.3 : 0, broad: kind === 'stone' ? [0.22, 0] : undefined, own: luck });
+}
+
+/**
+ * Pots and boxes of flowers in a row: on a parapet, a sill, the edge of a roof.
+ *
+ * @param {import('./city-window.js').HouseWork} work What they are added to, the front's frame set.
+ * @param {number[]} across The left and right of what they stand on, metres along the front. @param {number[]} at Its height, and how far out of the wall their middles are, metres.
+ * @param {object} o
+ * @param {number} o.plants How thick they stand, 0 to 1. @param {(n: number) => number} o.own A number from 0 to 1 for each whole number.
+ * @param {number} [o.least=0] Metres of its left end that are left free. @param {number[]} [o.broad=[0.3, 0.35]] The breadth of the narrowest, and what the broadest has more, metres.
+ */
+export function buildPots(work, [u0, u1], [v, out], { plants, own, least = 0, broad: [narrow, more] = [0.3, 0.35] }) {
   for (let u = u0 + 0.3, i = 0; u < u1 - 0.2; i++) {
-    const broad = kind === 'stone' ? 0.22 : 0.3 + 0.35 * luck(200 + i);
-    if (luck(220 + i) < plants && !(hung && u < u0 + 2.6))
-      buildPot(work, [u + broad / 2 - 0.1, v, out], Math.min(broad, u1 - u), n => luck(300 + i * 90 + n));
+    const broad = narrow + more * own(200 + i);
+    if (own(220 + i) < plants && u >= u0 + 0.3 + least)
+      buildPot(work, [u + broad / 2 - 0.1, v, out], Math.min(broad, u1 - u), n => own(300 + i * 90 + n));
     u += broad + 0.12;
   }
 }

@@ -12,6 +12,7 @@
 import { drawnOf, mulberry32 } from '../../math/numbers/random.js';
 import { lerp } from '../../math/numbers/scalar.js';
 import { footWay } from './pavement-ways.js';
+import { KEPT } from './place-settling.js';
 import { createGaze } from './street-gaze.js';
 
 const WAYS = 97, // the numbers a way of sitting is drawn by (motion/people/rest-ways.js)
@@ -48,15 +49,22 @@ export function ownNumber(nth, covers, random) {
  *   something is given to those who come for it.
  * @param {{ walks: Record<string, number>, stays?: Record<string, number>, children?: Record<string, number>, withChild?: number }} [o.who] Who they are, by the names of their looks, each with how
  *   often: those on their way, those who sit down (`walks` unless told), and the children who go along with somebody in `withChild` (0.4) of the parties of two or three. Any of the crowd's unless given.
+ *   On short trips a visit's own `looks` say who goes there, by turns.
+ * @param {string[]} [o.dogs=[]] Looks, by name, of those who are out with a dog on a lead: the first of all, each alone, and they sit down nowhere.
  * @returns {{ figures: object[], parties: object[] }} `figures` for a crowd, friends one after another; `parties` who goes together.
  */
-export function partiesOf({ count, from, manners, random, visits, figures = [], who }) {
+export function partiesOf({ count, from, manners, random, visits, figures = [], who, dogs = [] }) {
   const total = visits ? visits.reduce((sum, stay) => sum + stay.spots.length, 0) : count,
     parties = [],
     carriedBy = chance => {
       let left = chance;
       return Object.entries(manners.carries).find(([, share]) => (left -= share) < 0)?.[0] ?? '';
     };
+  // Of friends only the first has the trolley or the basket.
+  const takenBy = ({ members }) => {
+    const takes = carriedBy(random());
+    return KEPT.has(takes) && members.some(member => KEPT.has(member.takes)) ? '' : takes;
+  };
   // (one of those that are there who is dressed for what they come for; what they wear is not changed any more)
   const free = [...figures],
     made = [],
@@ -67,8 +75,9 @@ export function partiesOf({ count, from, manners, random, visits, figures = [], 
     lookOf = ({ settles, members, isFamily }) =>
       drawnOf(members.length && isFamily ? who.children : settles ? (who.stays ?? who.walks) : who.walks, drawn());
   function join(party, first, covers) {
+    const look = party.dog ?? visits?.[parties.length].looks?.[party.members.length];
     const isSettler = party.settles,
-      isPhoning = visits?.[parties.length].rest === 'phone' || (!isSettler && party.size === 1 && random() < manners.phones);
+      isPhoning = visits?.[parties.length].rest === 'phone' || (!isSettler && !party.dog && party.size === 1 && random() < manners.phones);
     const row = {
         ...{ ax: from.x, az: from.z, ground: 0, onGround: false, yaw: 0, speed: 0, travel: random() * 1.4, gaze: createGaze() },
         ...{
@@ -78,24 +87,26 @@ export function partiesOf({ count, from, manners, random, visits, figures = [], 
         },
         ...(party.dressedFor && { dressedFor: party.dressedFor }),
         ...(who && !party.dressedFor && { look: lookOf(party) }),
+        ...(look && { look }),
         ...{ kin: parties.length + 1, home: -1, out: 0, steady: false, bag: false },
       },
       n = made.length;
     made.push(Object.assign(taken(party.dressedFor), row));
     party.members.push({
       ...{ n, way: footWay(), gone: 0, slowed: 1, dodge: 0, habit: isPhoning ? 'phone' : 'walk' },
-      ...{ setsDown: random() < manners.bags, carries: isPhoning ? '' : carriedBy(random()), spot: null, from: null, settled: 0, task: '', until: 0, party },
+      ...{ setsDown: random() < manners.bags, takes: isPhoning || party.dog ? '' : takenBy(party), carries: '', spot: null, from: null, settled: 0, task: '', until: 0, party },
     }); // prettier-ignore
   }
   for (let left = total; left > 0; ) {
     const [alone, two] = manners.together,
-      chance = random(),
+      dog = dogs[parties.length],
+      chance = dog ? 0 : random(),
       size = visits ? visits[parties.length].spots.length : Math.min(left, chance < alone ? 1 : chance < alone + two ? 2 : 3),
       first = Math.floor(random() * (WAYS - 2)),
       covers = [],
       party = {
-        ...{ size, members: [], settles: random() < manners.settlers, own: random(), pace: lerp(...manners.pace, (random() + random()) / 2) * (size > 1 ? 0.92 : 1) },
-        ...{ state: 0, at: null, goal: null, until: 0, isIn: true, chats: false },
+        ...{ size, members: [], settles: !dog && random() < manners.settlers, own: random(), pace: lerp(...manners.pace, (random() + random()) / 2) * (size > 1 ? 0.92 : 1) },
+        ...{ state: 0, at: null, goal: null, until: 0, isIn: true, chats: false, dog },
       }; // prettier-ignore
     const { dressed } = manners;
     if (dressed && party.settles && size === 1 && random() < dressed.share && (!free.length || fits(dressed.for) >= 0))

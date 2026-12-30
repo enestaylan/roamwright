@@ -1,6 +1,6 @@
 /**
  * What the parts of a cart, a mill or a gate share: the builder of each stuff they are made of, the frame they are built in, a sawn
- * timber from one place to another, and a thing turned on a lathe. Worker-safe.
+ * timber from one place to another, a lattice of iron, and a thing turned on a lathe. Worker-safe.
  *
  * ```js
  * beam(into, [[0, 1, -1], [0, 1, 1]], [0.12, 0.16], [0.3, 0.2, 0.12]);
@@ -186,6 +186,38 @@ export function beam(builder, [from, to], [wide, high], color, { taper = 1, ends
   timber.makeBasis(level.multiplyScalar(wide), up.multiplyScalar(high), way.multiplyScalar(long));
   timber.setPosition(from[0], from[1], from[2]);
   builder.add(timberShape(taper, ends), color, timber);
+}
+
+/**
+ * A lattice of iron from one place to another: four chords and the braces between them, as a mast, a jib or a bridge has.
+ *
+ * @param {import('../builder/builder.js').GB} builder The builder.
+ * @param {[number[], number[]]} run The middles of its two ends, metres; it runs along one axis.
+ * @param {{ wide: number, thick?: number, bays?: number, inset?: number, detail?: number }} make `wide`: how broad it is; `thick`: its chords; `bays`: how many
+ *   crossings, by its length unless told. `inset` keeps the braces back from both ends by this many metres.
+ * @param {number[]} color Linear colour.
+ */
+export function lattice(builder, [from, to], { wide, thick = wide * 0.09, bays, inset = 0, detail = 0 }, color) {
+  const axis = [0, 1, 2].reduce((most, i) => (Math.abs(to[i] - from[i]) > Math.abs(to[most] - from[most]) ? i : most), 0),
+    [side, other] = [0, 1, 2].filter(i => i !== axis),
+    long = Math.abs(to[axis] - from[axis]),
+    count = bays ?? Math.max(1, Math.round(long / wide / (detail ? 2 : 1))),
+    margin = Math.min(inset / long, 0.49),
+    brace = (i, point) => corner(margin + (i / count) * (1 - 2 * margin), ...point),
+    corner = (share, a, b) => {
+      const place = from.map((value, i) => value + (to[i] - value) * share);
+      place[side] += (a * wide) / 2;
+      place[other] += (b * wide) / 2;
+      return place;
+    },
+    RING = [[-1, -1], [1, -1], [1, 1], [-1, 1]]; // prettier-ignore
+  for (const [a, b] of RING) beam(builder, [corner(0, a, b), corner(1, a, b)], [thick, thick], color);
+  for (let i = 0; i < count; i++)
+    for (let k = 0; k < 4; k++) {
+      const [one, next] = i % 2 ? [RING[k], RING[(k + 1) % 4]] : [RING[(k + 1) % 4], RING[k]];
+      beam(builder, [brace(i, one), brace(i + 1, next)], [thick * 0.6, thick * 0.6], color, { ends: false });
+      if (!detail) beam(builder, [brace(i, RING[k]), brace(i, RING[(k + 1) % 4])], [thick * 0.6, thick * 0.6], color, { ends: false }); // prettier-ignore
+    }
 }
 
 /**

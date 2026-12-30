@@ -37,7 +37,7 @@ const POSTS_SEEN = 160, // metres past those who work at which they are drawn
  * @param {import('../../motion/towns/house-people.js').HouseWithPeople[]} [o.houses=[]] The houses with people in them and behind their counters; the world's worker does `houseJobs` of them.
  * @param {{ posts: object[], seed?: number, seen?: number }[]} [o.posts=[]] Who works out of doors (`createPosts`), and metres past them to which they are drawn: 160, unless given.
  * @param {object[]} [o.beasts=[]] Cats, dogs and other beasts: `beasts` of a world's people.
- * @param {(groundAt: Function, onFoot: () => Iterable<object>) => object} [o.startLine] Sets what drives there going: the buses of a line (`createBusLine`), or cars with them (`createRoadLife`), for which people wait at the kerb; `onFoot` is whoever is out of doors, for whom they brake.
+ * @param {(groundAt: Function, onFoot: () => Iterable<object>) => object} [o.startLine] Sets what drives there going: the buses of a line (`createBusLine`), or cars with them (`createRoadLife`), for which people wait at the kerb, with `drivers`, a mover, for those who get out of their cars; `onFoot` is whoever is out of doors, for whom they brake.
  * @param {(world: object, uniforms: object, line: object) => object} [o.showLine] Draws them (`createLineBuses`).
  * @param {string[]} [o.without=[]] Looks, by name, that nobody has by chance; who `wears` one (`createPlacePeople`) has it.
  * @returns {{ people: object, show: (world: object, uniforms: object) => { line: object | null, ready: Promise<void> }, update: (camera: object, seconds: number, night?: boolean) => void }} `people` for that of
@@ -62,9 +62,11 @@ export function createPlaceLife({
   function* onFoot() {
     for (const { figures } of everybody) yield* figures;
   }
-  function movers({ groundAt, free = null }) {
+  function movers({ groundAt, free = null, isRaining }) {
     line = startLine?.(groundAt, onFoot) ?? null;
-    everybody = (outdoors?.(groundAt, line) ?? []).map(options => createPlacePeople({ free, waitsFor: line?.isDriven, ...options, hour }));
+    everybody = (outdoors?.(groundAt, line) ?? []).map(options =>
+      createPlacePeople({ free, waitsFor: line?.isDriven, isRaining, ...options, hour }),
+    );
     const behind = housePosts(houses),
       working = [...posts, ...(behind.length ? [{ posts: behind, seed: 5, seen: HOUSE_SEEN, inRooms: true }] : [])].map(
         ({ seen = POSTS_SEEN, inRooms = false, ...told }) => ({
@@ -76,6 +78,7 @@ export function createPlaceLife({
     return [
       ...everybody,
       ...(games?.(groundAt, hour) ?? []),
+      ...(line?.drivers ? [line.drivers] : []),
       ...createHousePeople(houses, { workers, hour }),
       ...houses.flatMap(({ plan, games = [] }) => houseGames(plan, games, hour)),
       ...working,

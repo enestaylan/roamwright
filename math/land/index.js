@@ -7,3 +7,4 @@ export { createMountainRanges } from './mountain-ranges.js';
 export { rowsTop } from './row-height.js';
 export { cutByWater, waterCut } from './water-cut.js';
 export { LEDGES, createLedgedMass } from './ledged-mass.js';
+export { MIDWARD_GLSL, drawArea, drawLine, midwardSheet } from './drawn-in-picture.js';

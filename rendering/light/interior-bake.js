@@ -17,7 +17,7 @@
  */
 
 import * as THREE from 'three';
-import { releaseArray } from '../../geometry/meshes/geometry-view.js';
+import { freeArray, releaseArray } from '../../geometry/meshes/geometry-view.js';
 import {
   INTERIOR_BAKE_CHUNK_VERTICES,
   INTERIOR_BAKE_SLICE_MS,
@@ -67,6 +67,7 @@ function attachBakedAttributes(target, isGeometry, sky, lamp, releaseOnUpload, v
  * @param {THREE.Color} [options.windowSun] Warm bounce tint entering sun-facing windows.
  * @param {number} [options.lampGlow] Multiplier on baked lamp and hearth irradiance.
  * @param {number} [options.lampAlone=lampGlow] The same where no window's light comes, for a room with `outdoors` ({@link patchInteriorMaterial}): by day its lamps burn on.
+ * @param {number} [options.lampOpen=lampGlow] The same in the open, as in a court: 0 while its lamps are out. What stands there has -1 for its light of windows (`aInteriorSky.y`).
  * @param {THREE.Color} [options.shadowLift] Subtle ambient floor keeping deep stone/timber shadows readable.
  * @param {THREE.Vector3} [options.sunDir] Unit direction toward the sun in world coordinates.
  * @param {number} [options.sunBend] Fraction [0..1] by which level floors/tables bend toward low sun for direct light.
@@ -76,6 +77,7 @@ export function createInteriorLightUniforms({
   windowSun = new THREE.Color(0.32, 0.24, 0.14),
   lampGlow = 1,
   lampAlone = lampGlow,
+  lampOpen = lampGlow,
   shadowLift = new THREE.Color(0.035, 0.036, 0.042),
   sunDir = new THREE.Vector3(0.4, 0.6, 0.3).normalize(),
   sunBend = 0.38,
@@ -85,6 +87,7 @@ export function createInteriorLightUniforms({
     uWindowSun: { value: windowSun.clone() },
     uLampGlow: { value: lampGlow },
     uLampAlone: { value: lampAlone },
+    uLampOpen: { value: lampOpen },
     uShadowLift: { value: shadowLift.clone() },
     uSunDir: { value: sunDir.clone() },
     uSunBend: { value: sunBend },
@@ -213,6 +216,7 @@ export async function bakeInteriorLightAsync(target, options = {}) {
           sky.set(chunk.sky, offset * 4);
           lamp.set(chunk.lamp, offset * 3);
           offset += chunk.sky.length / 4;
+          for (const each of [chunk.sky, chunk.lamp]) freeArray(each);
         }
         result = { sky, lamp };
       }
@@ -367,7 +371,13 @@ export function patchInteriorMaterial(
     shader.uniforms.uShadowLift = uniforms.uShadowLift;
     shader.uniforms.uSunDir = uniforms.uSunDir;
     shader.uniforms.uSunBend = uniforms.uSunBend;
-    if (outdoors) Object.assign(shader.uniforms, { uOutdoors: outdoors, uThrough: through, uLampAlone: uniforms.uLampAlone });
+    if (outdoors)
+      Object.assign(shader.uniforms, {
+        uOutdoors: outdoors,
+        uThrough: through,
+        uLampAlone: uniforms.uLampAlone,
+        uLampOpen: uniforms.uLampOpen ?? uniforms.uLampGlow,
+      });
 
     shader.vertexShader = shader.vertexShader
       .replace(
@@ -396,7 +406,7 @@ uniform vec3 uShadowLift;
 uniform vec3 uSunDir;
 uniform float uSunBend;
 varying vec4 vInteriorSky;
-varying vec3 vInteriorLamp;${outdoors ? '\nuniform float uOutdoors, uThrough, uLampAlone;' : ''}`,
+varying vec3 vInteriorLamp;${outdoors ? '\nuniform float uOutdoors, uThrough, uLampAlone, uLampOpen;' : ''}`,
       )
       .replace('#include <lights_fragment_begin>', cachedRoomLights)
       .replace(
@@ -416,9 +426,9 @@ ${outdoors ? SHELTERED : ''}
   vec3 intWinIrradiance = (
     ${outdoors ? 'intSky' : 'uWindowSky'} * ( 0.80 + 0.30 * ( 0.5 + 0.5 * intSunSide ) ) +
     uWindowSun * ( max( intSunSide, 0.0 ) * intSunUp )
-  ) * vInteriorSky.y;
+  ) * max( vInteriorSky.y, 0.0 );
 
-  vec3 intLampIrradiance = vInteriorLamp * max( ${outdoors ? `mix( uLampAlone, uLampGlow, smoothstep( 0.0, ${WINDOW_FELT}, vInteriorSky.y ) )` : 'uLampGlow'}, 0.0 );
+  vec3 intLampIrradiance = vInteriorLamp * max( ${outdoors ? `vInteriorSky.y < -0.5 ? uLampOpen : mix( uLampAlone, uLampGlow, smoothstep( 0.0, ${WINDOW_FELT}, vInteriorSky.y ) )` : 'uLampGlow'}, 0.0 );
 
 ${outdoors ? SHEEN : ''}
   // Micro-surface neutral scatter keeps dark timber and rough stone readable in dim rooms without flattening contrast.

@@ -7,16 +7,22 @@ import { furnishWays } from 'roamwright/geometry/towns/furnished-ways.js';
 import { besideWay } from 'roamwright/geometry/towns/way-places.js';
 import { readMapLine } from 'roamwright/geometry/maps/map-features.js';
 import { insidePolygon } from 'roamwright/math/plane/polygon.js';
+import { SAPLINGS } from './center/library-bed.js';
 import { PRECINCT } from './levels.js';
+import { TERRACE_FITTINGS } from './data/food-terrace.js';
+import { COURT_FITTINGS } from './data/sports-garden.js';
 import { STREET_THINGS } from './lojmans/street-things.js';
 import { BY_ROADS, BY_WALKS, LOT_LAMP, MASTS_AT_KERB, SHELTER } from './data/furniture.js';
 import { ROUND_ROADS, roadSheet } from './outskirts.js';
 import { classOf, isOfStaff } from './road-looks.js';
 import { LOT_LAMPS } from './roads.js';
 import { OTHER_STOPS, campusSigns } from './signs.js';
+import { STAFF_LAMPS } from './staff-quarter.js';
+import { MESCIT } from './stops.js';
 import { WALKS } from './walks.js';
 
-const SEEN = 620; // metres from the square within which roads are furnished
+const SEEN = 620, // metres from the square within which roads are furnished
+  LIT = 18; // metres round a road's lamp within which no globe stands on the pavement
 
 function walkClass([x, z]) {
   if (x > 60 && x < 125 && z > -215 && z < -125) return 'plaza';
@@ -44,12 +50,16 @@ export function furniture({ standing, crossings, isFree }) {
       return spot && isFree(spot.x, spot.z) ? [{ kind: 'stop', pick: 0.5, ...SHELTER, ...spot }] : [];
     }),
     known = campusSigns({ isFree, isOnRoad, crossings }),
-    placed = [...lots, ...stops, ...known, ...STREET_THINGS],
-    clear = [...crossings.map(({ x, z }) => ({ x, z, r: 6 })), ...stops.map(({ x, z }) => ({ x, z, r: 5 }))],
+    // The short stop by the lawn has a paved base and a twin-arm mast to its right.
+    mast = { ...LOT_LAMP, x: 201.6, z: 145.2, ax: MESCIT.ax, az: MESCIT.az, up: 9.6 },
+    placed = [...lots, ...stops, MESCIT, mast, ...known, ...STREET_THINGS, ...COURT_FITTINGS, ...TERRACE_FITTINGS],
+    // The adjoining road can put a mast in the same island. Its staked trees stand before any more furniture.
+    occupied = [...standing, ...placed, ...SAPLINGS],
+    clear = [...crossings.map(({ x, z }) => ({ x, z, r: 6 })), ...[...stops, MESCIT].map(({ x, z }) => ({ x, z, r: 5 }))],
     roads = ROUND_ROADS.filter(road => classOf(road) && isNear(road.line)),
     byRoads = furnishWays({
       ways: roads.map(road => ({ ...road, things: BY_ROADS[classOf(road)] })),
-      ...{ isOnRoad, isFree, clear, standing: [...standing, ...placed], seed: 31 },
+      ...{ isOnRoad, isFree, clear, standing: occupied, seed: 31 },
     }),
     // the broad roads have their masts in the island; where there is none they stand behind the pavement
     byKerb = furnishWays({
@@ -57,19 +67,24 @@ export function furniture({ standing, crossings, isFree }) {
         .filter(road => BY_ROADS[classOf(road)].some(({ side }) => side === 'median'))
         .map(road => ({ ...road, things: MASTS_AT_KERB })),
       clear: [...clear, ...byRoads.filter(({ kind }) => kind === 'roadLamp').map(({ x, z }) => ({ x, z, r: 22 }))],
-      ...{ isOnRoad, isFree, standing: [...standing, ...placed, ...byRoads], seed: 32 },
+      ...{ isOnRoad, isFree, standing: [...occupied, ...byRoads], seed: 32 },
     });
-  const ways = WALKS.map(({ line, ...row }) => ({ ...row, line: readMapLine(line) }))
-    .filter(({ line, width }) => width >= 1.6 && isNear(line) && !line.every(point => insidePolygon(PRECINCT, ...point)))
-    .map(way => ({ ...way, things: BY_WALKS[walkClass(way.line[way.line.length >> 1])] }));
+  const masts = [...byRoads, ...byKerb].filter(({ kind }) => kind === 'roadLamp'),
+    globes = STAFF_LAMPS.filter(([x, z]) => !masts.some(mast => Math.hypot(mast.x - x, mast.z - z) < LIT)).map(([x, z, ax, az]) => ({
+      ...{ kind: 'globe', colour: 0x5d6563, up: 4.4, x, z, ax, az, pick: 0.5 },
+    })),
+    ways = WALKS.map(({ line, ...row }) => ({ ...row, line: readMapLine(line) }))
+      .filter(({ line, width }) => width >= 1.6 && isNear(line) && !line.every(point => insidePolygon(PRECINCT, ...point)))
+      .map(way => ({ ...way, things: BY_WALKS[walkClass(way.line[way.line.length >> 1])] }));
   return [
     ...placed,
     ...byRoads,
     ...byKerb,
+    ...globes,
     ...furnishWays({
       ...{ ways, clear, seed: 57 },
       isFree: (x, z) => !isOnRoad(x, z) && isFree(x, z),
-      standing: [...standing, ...placed, ...byRoads, ...byKerb],
+      standing: [...occupied, ...byRoads, ...byKerb, ...globes],
     }),
   ];
 }

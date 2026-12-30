@@ -181,6 +181,10 @@ view.update(camera.position); // each frame
 
 `things` are what stands in its streets, each a kind of `street-fittings.js` at a place of yours, on the ground there; `lanterns` hang on its walls, one every so many metres; `createStreetTrees` draws its `fittings.trees`, and `lightStreets` lets its lamps and windows shine on the streets by night. `trade` gives the shops their words, in any language, and the old painted signs on bare walls take them too. [`examples/istanbul-today/`](https://github.com/enestaylan/roamwright/tree/main/examples/istanbul-today) is a whole quarter made this way.
 
+For a junction with separate carriageways, pass `createSignals` a plan of `nodes` with `x`, `z` and `phases`. Each phase gives the `ends` that move together as pairs of street number and end (0 or 1), and `green` in seconds. Use the same clock for drivers, walkers and [the signal lamps](../rendering/light/signal-lamps.js). Fit the same posts with `buildFitting`. A signal takes `coat` for the pole, `housing` for the heads, `up` for the post height and `button` for the colour of a push button. Use `figures: true` for pedestrian symbols and `only: 'walk'` or `only: 'drive'` for a post with just that head.
+
+At the nose of an island, `kind: 'islandSign'` points right above hazard stripes. Use `fork: true` where drivers may also continue straight. A `lightMast` carries a ring of `heads` floodlights at height `up` with `reach` from the pole to each lamp, both in metres.
+
 ## Bigger places, and time
 
 Give `openMapPlace` a pool and workers do the long work: each lays the place out once, and then they bake the ground by rows and answer for one tile of houses or trees at a time, the nearest first. The worker is one line:
@@ -211,6 +215,34 @@ A made-up place of 10 km², with a height every 30 m, a coast, two rivers, 34 st
 The example's district is 25 km², with 3,900 houses and 48,000 trees: [`from-map.html?place=district`](https://enestaylan.github.io/roamwright/examples/from-map.html?place=district).
 
 One sheet of ground holds the whole place, and a pool holds one place at a time. That is enough for some tens of square kilometres. Loading ground ahead of a traveller, and letting go of what lies behind, is not there yet.
+
+## The country round it
+
+A place of a kilometre stands in a country that goes on. That country is seen and never walked, so it is told and built otherwise: coarse heights, outlines of what covers the land, roads as lines, and each house by its middle, its sides and its storeys. For a city of 60,000 houses out to 13 km that is 260 KB of text (`packLines`), which only the workers read.
+
+```text
+// worker.js: among its jobs
+...farCountryJobs(() => ({
+  hole: { x0: -640, z0: -640, x1: 640, z1: 640 }, // where your own land lies
+  reach: 12800,
+  heightAt: nestedHeights([fine, wide]).heightAt,
+  covers: { wood, homes, farm, water }, // outlines, metres
+  roads: [{ width: 22, lamps: 42, lines }],
+  houses: { boxes, outlines, squares, marks }, // `marks`: the towers and great mosques of the skyline, by their own shape
+  crests, // the mountains behind it all
+}))
+
+// your page
+const country = createFarCountry({ parent: world.worldGroup, workers: world.workers, uniforms, renderer, camera, trees: { conifers: ['blackPine'], leafy: ['ash'] } });
+world.followLevel({ houses: true }, country.setLevel); // a slow device lets go of the farthest first
+```
+
+- **It comes after the first picture**, out of the haze, so nobody waits for it.
+- **Tell the sky how far one sees** (`sky: { sees: 13000 }`), let the haze close behind the last hill (`land: { rim }`) and set the lens far enough (`context: { far }`).
+- **Both lands meet** where `heightAt` gives your own land's height at the hole's edge, and in `colour`, the colour your land has there.
+- **Nobody runs against its border**: with `land: { bound: 470, softBorder: 45 }` whoever goes on out grows slower and stands, walking or flying. Where the place is no square, `border: borderBeside({ lines, outlines, reach: 100 })` holds them a hundred metres beside its ways and places.
+
+The parts serve alone too: `ringLand` and `paintedLand` for a wide land in one draw, `buildFarHouses` and `createFarHouses` for quarters, `planFarWoods` with `createFarTrees` (pictures of grown trees, from a few hundred metres) and `createFarCrowns` (plain crowns, farther off) for woods, and `raiseFarBody` with `mosqueParts` and `domeOf` for a landmark.
 
 ## Whose data it is
 

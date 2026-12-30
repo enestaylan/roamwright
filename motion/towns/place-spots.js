@@ -28,6 +28,9 @@ const HIPS_AHEAD = 0.27, // metres before their spot whoever sits on the ground 
   SOLES = [0.36, 0.62], // and from the hips to the heels and the toes
   EDGE = 0.35, // from the side of a flight to whoever sits next to it
   AGAINST_BACK = 0.13, // metres behind a bench's middle that the spot is, for their hips are before it: well on the seat, the back near its back
+  SHOULDERS = 0.56, // from one to the next of those who are on a picture together
+  SEAT_ON = 0.3, // metres behind the edge of a round step
+  BENDS = 67, // pieces a half turn of it is cut into
   TRIES = 30;
 
 /**
@@ -40,6 +43,8 @@ const HIPS_AHEAD = 0.27, // metres before their spot whoever sits on the ground 
  * @property {number[]} [minutes] How long they stay, from and to.
  * @property {number | [number, number][]} [hours=1] How often it is chosen by the hour, 0 to 1 (`shareAt`, place-hours.js).
  * @property {number[][]} [by] `[x, z]` they go by from the ways to it.
+ * @property {string[]} [looks] On `roundTrips`, who goes there: the looks of each by name.
+ * @property {number} [busy=1] How often it is chosen beside the others.
  * @property {string} [dressedFor] Only for who is dressed for it: `sport`.
  * @property {boolean} [roofed=false] Whether it is dry there in the rain.
  * @property {number} [door] The number of the door, one that `isOpen` at times, that they wait for there: a bus's.
@@ -66,26 +71,48 @@ export function ringOf({ x, z, count, wide = 0.8, turn = 0, y, ...stay }) {
 }
 
 /**
- * People on a bench with a back, side by side: the street's own (`buildFitting`, geometry/towns/street-fittings.js), or any as deep.
+ * People on a bench, side by side: the street's own (`buildFitting`, geometry/towns/street-fittings.js), or any as deep.
  *
  * @param {object} o What a `Stay` has, and besides
  * @param {number} o.x Its middle. @param {number} o.z
  * @param {number} o.yaw The way they face, radians, 0 to +z.
  * @param {number} [o.count=2] How many it seats. @param {number} [o.apart=0.84] Metres from one to the next.
+ * @param {number[]} [o.offsets] Metres along the bench from its middle for each seat, in place of count and spacing.
+ * @param {number} [o.back=0.13] Metres behind its middle to sit, zero for a bench without a back.
  * @param {number} [o.y] The height of the ground it stands on, metres, for one on a slope: that of the ground under each of them if left out.
  * @returns {Stay}
  */
-export function onBench({ x, z, yaw, count = 2, apart = 0.84, y, ...stay }) {
-  const spots = Array.from({ length: count }, (_, i) => {
-    const by = (i - (count - 1) / 2) * apart;
+export function onBench({ x, z, yaw, count = 2, apart = 0.84, offsets, back = AGAINST_BACK, y, ...stay }) {
+  const spots = Array.from({ length: offsets?.length ?? count }, (_, i) => {
+    const by = offsets ? offsets[i] : (i - (count - 1) / 2) * apart;
     return {
-      x: x + Math.cos(yaw) * by - Math.sin(yaw) * AGAINST_BACK,
-      z: z - Math.sin(yaw) * by - Math.cos(yaw) * AGAINST_BACK,
+      x: x + Math.cos(yaw) * by - Math.sin(yaw) * back,
+      z: z - Math.sin(yaw) * by - Math.cos(yaw) * back,
       yaw,
       ...(y !== undefined && { y }),
     };
   });
   return { spots, rest: 'sit', ...stay };
+}
+
+/**
+ * Friends of whom one takes a picture: the others side by side before them with their faces to the telephone, and what is to be on it behind.
+ *
+ * @param {object} o What a `Stay` has, and besides
+ * @param {number} o.x Where the one stands who takes it. @param {number} o.z
+ * @param {number} o.yaw The way they look, radians: to the statue, the gate, the view.
+ * @param {number} [o.count=4] How many places, with theirs: two at the least.
+ * @param {number} [o.away=2.4] Metres from them to the others.
+ * @returns {Stay}
+ */
+export function pictureOf({ x, z, yaw, count = 4, away = 2.4, ...stay }) {
+  const [sin, cos] = [Math.sin(yaw), Math.cos(yaw)],
+    others = Array.from({ length: count - 1 }, (_, i) => {
+      const aside = Math.ceil(i / 2) * (i % 2 ? SHOULDERS : -SHOULDERS),
+        ahead = away - Math.abs(aside) * 0.16; // in a slight bow
+      return { x: x + sin * ahead + cos * aside, z: z + cos * ahead - sin * aside, yaw: yaw + Math.PI + aside * 0.2, at: {} };
+    });
+  return { spots: [{ x, z, yaw, at: { picture: 1 } }, ...others], minutes: [0.7, 2], ...stay, rest: 'look' };
 }
 
 /**
@@ -126,6 +153,29 @@ export function rowAlong({ line, y, perch = 0, apart = 0.62, between = 1.5, back
     at += between * lerp(0.6, 1.4, random());
   }
   return stays;
+}
+
+/**
+ * People on the round steps of a bowl, a theatre or a fountain, their faces to its middle.
+ *
+ * @param {object} o What a `Stay` has, what {@link rowAlong} is told but `line`, `y` and `perch`, and besides
+ * @param {number} o.x The middle. @param {number} o.z
+ * @param {number} o.y The height of the ground in it, metres.
+ * @param {number} o.first Metres from the middle to the edge of the lowest step. @param {number} o.deep How deep each is. @param {number} o.high How high.
+ * @param {number[]} o.rows Which of the steps are sat on, 1 for the lowest.
+ * @param {number} [o.from=0] Half turns at which the steps begin, 0 to the east, 0.5 to the south. @param {number} [o.to=2] And end.
+ * @returns {Stay[]} One for each group.
+ */
+export function onRoundSteps({ x, z, y, first, deep, high, rows, from = 0, to = 2, ...stay }) {
+  return rows.flatMap(row => {
+    const far = first + (row - 1) * deep + SEAT_ON,
+      pieces = Math.ceil((to - from) * BENDS),
+      line = Array.from({ length: pieces + 1 }, (_, i) => {
+        const turn = (from + ((to - from) * i) / pieces) * Math.PI;
+        return [x + Math.cos(turn) * far, z + Math.sin(turn) * far];
+      });
+    return rowAlong({ rest: 'ground', seed: row, ...stay, line, y: y + row * high, perch: high });
+  });
 }
 
 /**

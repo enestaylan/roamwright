@@ -1,7 +1,10 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { TODAY_LOOKS } from '../geometry/people/looks-today.js';
-import { HOUSE_SEEN, createHousePeople, houseJobs, housePosts, standHousePeople } from '../motion/towns/house-people.js';
+import { HOUSE_SEEN, createHousePeople, houseJobs, housePosts } from '../motion/towns/house-people.js';
+import { strewn } from '../motion/towns/place-spots.js';
+import { CrowdFigure } from '../motion/crowds/crowd-figure.js';
+import { houseMovers } from '../motion/towns/house-movers.js';
 import { createPlaceLife } from '../rendering/world/place-life.js';
 
 const plan = {
@@ -44,7 +47,7 @@ test('a house has its people where it stands, read by a worker or by the page al
     assert.ok(people.figures.filter(({ out }) => out === 1).length > 4);
   }
   assert.deepEqual(byPage.told(), byWorker.told());
-  assert.ok(standHousePeople(plan, house.rows)[0].figures.length > 4);
+  assert.ok(houseMovers({ plan, rows: house.rows, hour: 12 })[0].figures.length > 4);
   assert.throws(() => houseJobs([house])['people indoors']('mill'), /no house is called 'mill'; there are canteen/);
 });
 
@@ -85,6 +88,40 @@ test('the life of a place: those out of doors, in the houses, at work, the beast
   await movers[1].ready;
   life.update(null, 3, true);
   assert.deepEqual([steps, drawn], [[0.25], [true]]);
+});
+
+test('the rain sends in who sits out of doors, and nobody in a house wants an umbrella', () => {
+  let rains = false;
+  const life = createPlaceLife({
+      crowds: { looks: TODAY_LOOKS },
+      outdoors: () => [
+        {
+          ...{ ways: [{ line: [[0, 0], [40, 0]], width: 3 }], doors: [{ x: 0, z: 0, yaw: 1.6 }, { x: 40, z: 0, yaw: -1.6 }], heightAt: () => 0 }, // prettier-ignore
+          ...{
+            count: 40,
+            stays: strewn({
+              area: [
+                [4, 3],
+                [36, 3],
+                [36, 20],
+                [4, 20],
+              ],
+              count: 16,
+              seed: 2,
+            }),
+            day: { out: 1, stay: 0.6 },
+          },
+        },
+      ],
+    }),
+    [square] = life.people.movers({ groundAt: () => 0, isRaining: () => rains });
+  assert.ok(square.told().staying > 2);
+  rains = true;
+  for (let i = 0; i < 900; i++) square.update(1 / 30, 12);
+  assert.equal(square.told().staying, 0);
+  assert.ok(square.told().out > 4, `${square.told().out} go on their way`);
+  assert.equal(new CrowdFigure({ inRoom: true }).sheltered, true);
+  assert.equal(new CrowdFigure({}).sheltered, false);
 });
 
 test('a place may have people alone', async () => {

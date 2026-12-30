@@ -377,18 +377,6 @@ export const around = {
       [68.16, 6, -Math.PI / 2],
       [15.4, -12.5, 0],
     ].flatMap(place => atDoor(place)),
-    // creeper up the corners of the bays towards the lane, a green cone on each
-    ...[
-      [26.3, -1.66],
-      [36, -1.66],
-      [43.1, -1.66],
-      [55.2, -2.96],
-      [64, -3.36],
-      [72.1, -3.74],
-    ].map(([along, z], i) => ({
-      ...{ thing: 'climber', wide: 1.5 + 0.2 * (i % 3), high: 6.4 + 1.3 * ((i * 2) % 3), top: 0.1, thick: 1.8, y: 0.1, seed: i + 1 },
-      places: [[along, z, 0]],
-    })),
     // the recess of the door to the avenue, its underside in coffers
     {
       thing: 'doorCanopy',
@@ -417,7 +405,7 @@ export const around = {
     },
     { thing: 'wallName', letters: { text: 'G', high: 0.6, out: 0.05, color: 0xe6e2d8 }, y: 4.4, places: [[12.33, -32.19, 2.43]] },
     // the café's round sign over its window beside the recess
-    { thing: 'wallName', letters: { text: 'KAFE', high: 0.4, out: 0.05, color: ORANGE }, y: 3.3, places: [[101.42, 13, Math.PI / 2]] },
+    { thing: 'wallName', letters: { text: 'KAFE', high: 0.4, out: 0.05, color: ORANGE }, y: 3.3, places: [[101.5, 13, 1.598]] },
     {
       thing: 'wallName',
       letters: { text: 'EĞİTİM FAKÜLTESİ', high: 0.32, out: 0.03, color: 0x4a4642 },

@@ -7,15 +7,41 @@ import { geometryOfParts } from 'roamwright/geometry/plants/foliage.js';
 import { PARK_TREES } from 'roamwright/geometry/plants/park-tree-kinds.js';
 import { orderStreetTrees } from 'roamwright/geometry/plants/street-tree-kinds.js';
 import { buildFitting } from 'roamwright/geometry/towns/street-fittings.js';
-import { putPlantsUnderLamps } from 'roamwright/rendering/light/lamp-light.js';
+import { ANY_WORLD, putPlantsUnderLamps, putUnderLamps } from 'roamwright/rendering/light/lamp-light.js';
 import { leafCardTexture, paintPlantTexturesBy, plantTexturesPainted } from 'roamwright/rendering/materials/plant-textures.js';
-import { standGarden } from 'roamwright/rendering/plants/plant-beds.js';
+import { createPlantBeds } from 'roamwright/rendering/plants/plant-beds.js';
+import { createSmallPlants } from 'roamwright/rendering/plants/plant-material.js';
 import { grownTreeKind, standPlaceTrees } from 'roamwright/rendering/plants/place-trees.js';
 import { createTreeMaterial } from 'roamwright/rendering/plants/tree-material.js';
 import { cityMesh } from 'roamwright/rendering/towns/city-mesh.js';
+import { overFrames } from 'roamwright/runtime/frames/in-steps.js';
 import { KINDS } from './data/planting.js';
-import { plantGreen } from './green/planting.js';
+import { greenRows } from './green/planting.js';
 import { FORMS } from './planting-places.js';
+
+// What lies under the trees; returns how it is told the time it sways by.
+function plantLow({ worldGroup: group, land, seed, sky }, { low, climbing }) {
+  const uTime = { value: 0 },
+    { shrubBatchMaterial, castMaterial } = createSmallPlants({ seed: seed * 37 + 5, uTime, ...sky?.wind?.uniforms }),
+    { uNight, uLampMap, uLampRect, uLampColour } = land.uniforms,
+    beds = createPlantBeds({
+      material: batch => putUnderLamps(shrubBatchMaterial(batch), { uNight, uLampMap, uLampRect, uLampColour }, ANY_WORLD),
+      casts: castMaterial,
+      seed,
+    });
+  // Prepare each kind once while the trees grow on the workers. Keep the single batch for all beds of a reach.
+  function* grow() {
+    const bedsBelow = [...low, ...greenRows(land.groundAt)];
+    for (const { names } of [...bedsBelow, ...climbing]) {
+      beds.modelsOf(names);
+      yield;
+    }
+    beds.standRows(group, bedsBelow, { seenTo: 230 });
+    yield;
+    beds.standRows(group, climbing, { seenTo: 420, foot: 0 }); // a green wall is seen from as far as its house
+  }
+  return { ready: overFrames(grow()), sway: seconds => (uTime.value = seconds) };
+}
 
 // The squares of earth in the paving.
 function layPits({ worldGroup: group }, pits, stuff) {
@@ -27,20 +53,13 @@ function layPits({ worldGroup: group }, pits, stuff) {
 /**
  * @param {object} world What `createWorld` hands to `build`: the group the trees go into (`worldGroup`), who looks (`camera`), the ground they stand on (`land`),
  *   who takes their pictures (`workers`), the air they stand in (`sky`), the `seed` of it all, and `followLevel` to keep full trees farther away on Ultra.
- * @param {{ trees: Float32Array, pits: object[], low: object[] }} places What grows where, as `plantedPlaces` tells it (`standing.js` has it).
+ * @param {{ trees: Float32Array, pits: object[], low: object[], climbing: object[] }} places What grows where, as `plantedPlaces` tells it (`standing.js` has it).
  * @param {import('three').Material} stuff What the edges of the earth round the trees in the paving are drawn with, as the ground is.
  * @returns {{ update: (seconds: number) => void, ready: Promise<number> }}
  */
 export function plantCampus(world, places, stuff) {
   const { worldGroup: parent, camera, land, workers, sky, seed, followLevel } = world,
-    sway = standGarden(parent, places.low, {
-      seed,
-      materialSeed: seed * 37 + 5,
-      wind: sky?.wind?.uniforms,
-      lamps: land.uniforms,
-      seenTo: 230,
-    }),
-    swayGreen = plantGreen(world),
+    { ready, sway } = plantLow(world, places),
     { material, update } = createTreeMaterial({ wind: sky.wind });
   layPits(world, places.pits, stuff);
   // the leaves are waited for; the bark is asked for as the first tree is drawn, and comes when nothing else is left to do
@@ -59,20 +78,19 @@ export function plantCampus(world, places, stuff) {
         ...{ parent, camera, seed, workers, sun: () => sky.sun },
         material: putPlantsUnderLamps(material, land.uniforms),
         kinds: FORMS.map(({ name, index }) => {
-          const { park, tree } = KINDS[name];
-          return park ? ofPark(park, index) : grownTreeKind(workers, tree, { form: index, seed });
+          const { park, tree, whorls, greens } = KINDS[name];
+          return park ? ofPark(park, index) : grownTreeKind(workers, tree, { form: index, seed, whorls, greens });
         }),
         reach: { whole: 60, light: 150 },
       },
     );
   followLevel({}, ({ reach }) => trees.setReach(reach));
   return {
-    ready: trees.ready,
+    ready: Promise.all([trees.ready, ready]).then(([count]) => count),
     update(seconds) {
       update(seconds);
       trees.update();
       sway(seconds);
-      swayGreen(seconds);
     },
   };
 }

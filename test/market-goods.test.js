@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { Vector3 } from 'three';
+import { Box3, Group, PerspectiveCamera, Vector3 } from 'three';
 import { GeometryBuilder } from '../index.js';
 import { readBuilding } from '../geometry/premises/building-plan.js';
 import { buildCell } from '../geometry/premises/room-faces.js';
@@ -20,8 +20,9 @@ import {
 } from '../geometry/props/stock-forms.js';
 import { gatherStock, tellRow } from '../geometry/props/stock-rows.js';
 import { buildThing } from '../geometry/props/thing-kinds.js';
-import { MALL_USES } from '../geometry/rooms/mall-uses.js';
+import { MALL_USES, stockedWith } from '../geometry/rooms/mall-uses.js';
 import { furnishRoom } from '../geometry/rooms/room-uses.js';
+import { createGoodsStock } from '../rendering/props/goods-stock.js';
 import { startRoom } from '../geometry/rooms/room-frame.js';
 
 const STUFFS = ['wood', 'metal', 'polished', 'mirror', 'clear', 'stone', 'cloth', 'flame'],
@@ -114,6 +115,23 @@ test('without a painter a shelf draws its goods itself, and a painter costs no f
   assert.deepEqual(Object.keys(told), STUFFS, 'whoever goes through the builders does not meet the rows');
 });
 
+// The gap behind the last good counts too: a painted block ends behind it, and through a wall rack's board one saw its sides.
+test('no goods come out behind the shelf they stand on', () => {
+  for (const goods of Object.keys(GOODS))
+    for (const deep of [0.12, 0.2, 0.26, 0.3, 0.4, 0.6]) {
+      const [drawn, told] = [table(), gatherStock(table())];
+      for (const into of [drawn, told]) shelfGoods(into, { wide: 2, deep, high: 1.3, goods });
+      const backs = [
+        ...told.stock.map(row => boxOf(row)[2][0]),
+        new Box3().setFromArray(drawn[GOODS[goods].stuff].parts(false).position).min.z,
+      ];
+      assert.ok(
+        Math.min(...backs) >= -deep / 2 - 1e-6,
+        `${goods} on ${deep} m: ${(-deep / 2 - Math.min(...backs)).toFixed(3)} m behind it`,
+      );
+    }
+});
+
 test('a form or goods that are not there are refused by name', () => {
   assert.throws(() => tellRow(gatherStock(table()), {}, { form: 'cube', size: [1, 1, 1] }), /no form "cube"/);
   assert.throws(() => shelfGoods(table(), { goods: 'stars' }), /no goods "stars"/);
@@ -162,6 +180,137 @@ test('every thing of a market is built in three forms, on the floor and within t
       built++;
     }
   assert.equal(built, Object.keys(FORMS).length * 3);
+});
+
+// The least and the greatest of what a table of builders holds, along x, y and z.
+function boundsOf(into) {
+  const bounds = [0, 1, 2].map(() => [Infinity, -Infinity]);
+  for (const stuff of Object.keys(into))
+    for (let i = 0; i < into[stuff].count; i++) {
+      const [span, value] = [bounds[i % 3], into[stuff].positions[i]];
+      span[0] = Math.min(span[0], value);
+      span[1] = Math.max(span[1], value);
+    }
+  return bounds;
+}
+
+test('cloth that hangs goes in waves from its shoulder to its hem, and looks the way its faces do', () => {
+  const { position: p, normal: n, index } = formShape(STOCK_FORMS.garment),
+    middles = height => {
+      const by = new Map();
+      for (let i = 0; i < p.length; i += 3) if (Math.abs(p[i + 1] - height) < 1e-6) by.set(p[i + 2].toFixed(4), [...(by.get(p[i + 2].toFixed(4)) ?? []), p[i]]); // prettier-ignore
+      return [...by.values()].map(xs => (Math.min(...xs) + Math.max(...xs)) / 2);
+    },
+    sway = height => Math.max(...middles(height)) - Math.min(...middles(height));
+  assert.ok(sway(0) > 0.3 && sway(0.5) > 0.1 && sway(0.5) < sway(0), `${sway(0)} at the hem, ${sway(0.5)} half way up`);
+  assert.ok(sway(0.965) < 1e-6, 'the shoulder is straight');
+  // as large as a coat is, for a metre each way its waves are far steeper
+  const SIZE = new Vector3(0.055, 1, 0.46),
+    corner = i => new Vector3().fromArray(p, i * 3).multiply(SIZE),
+    looks = i => new Vector3().fromArray(n, i * 3).divide(SIZE).normalize(); // prettier-ignore
+  let [agree, all] = [0, 0];
+  for (let i = 0; i < index.length; i += 3) {
+    const [a, b, c] = [0, 1, 2].map(k => index[i + k]),
+      face = corner(b)
+        .sub(corner(a))
+        .cross(corner(c).sub(corner(a)));
+    if (face.length() < 1e-12) continue;
+    face.normalize();
+    all++;
+    if ([a, b, c].every(i => face.dot(looks(i)) > 0.5)) agree++;
+  }
+  assert.ok(agree / all > 0.9, `${agree} of ${all} faces look where their corners do`);
+  // a closed skin: each edge between two faces is gone along once each way, so no face is turned inward and none lets one see through
+  const name = i => [0, 1, 2].map(k => p[i * 3 + k].toFixed(4)).join(),
+    edges = new Map();
+  for (let i = 0; i < index.length; i += 3)
+    for (const [from, to] of [
+      [0, 1],
+      [1, 2],
+      [2, 0],
+    ]) {
+      // prettier-ignore
+      const [one, other] = [name(index[i + from]), name(index[i + to])];
+      if (one !== other) edges.set(`${one} ${other}`, (edges.get(`${one} ${other}`) ?? 0) + 1);
+    }
+  const twice = [...edges.values()].filter(many => many > 1).length;
+  assert.equal(twice, 0, `${twice} edges have two faces that look opposite ways`);
+});
+
+test('a shop of the mall takes the goods of a world for those it names, and leaves its own list alone', () => {
+  const PILLS = { form: 'carton', wide: 0.09, high: 0.06, deep: 0.05, labels: ['pills'] },
+    before = structuredClone(MALL_USES.chemistShop),
+    use = stockedWith(MALL_USES.chemistShop, { boxes: [PILLS] }, { tickets: ['price'] }),
+    shelves = use.filter(({ thing }) => thing === 'displayShelves');
+  assert.deepEqual(MALL_USES.chemistShop, before);
+  assert.equal(use.length, before.length);
+  for (const { told } of shelves) {
+    assert.ok(told.goods.includes(PILLS) && told.goods.includes('bottles') && !told.goods.includes('boxes'));
+    assert.deepEqual(told.tickets, ['price']);
+  }
+  const into = gatherStock(table());
+  displayShelves(into, { ...shelves[0].told, seed: 3 });
+  assert.ok(into.stock.some(({ label }) => label === 'pills') && into.stock.some(({ label }) => label === 'price'));
+  assert.equal(stockedWith(MALL_USES.shoeShop, { boxes: PILLS })[0], MALL_USES.shoeShop[0], 'what holds none of them stays');
+});
+
+test('a kerb with its bumper is as long as its cabinet, before it and in the room it takes, whatever the cabinet is told', () => {
+  for (const name of ['coolShelves', 'coolDoors', 'fishCounter', 'freshCounter', 'meatCounter'])
+    for (const told of [{}, { wide: 4 }, { color: 0xffffff }, { kerb: { step: 0, out: 0.2 } }]) {
+      const [guarded, bare] = [table(), table()],
+        { usual, takesRoom } = MARKET[name],
+        made = buildThing(guarded, name, told);
+      buildThing(bare, name, { ...told, kerb: null });
+      const [front, face] = [guarded, bare].map(into => boundsOf(into)[2][1]),
+        rail = made.kerb.rail,
+        [size, without] = [told, { ...told, kerb: null }].map(all => takesRoom({ ...usual, ...all })),
+        out = told.kerb?.out ?? 0.11;
+      assert.equal(rail.wide, size.wide, `${name}: the bumper is as long as the cabinet`);
+      assert.ok(Math.abs(rail.at.elements[13] - 0.26) < 1e-6, `${name}: the bumper is low`);
+      assert.ok(front > face, `${name} ${JSON.stringify(told)}: the bumper stands before the face`);
+      assert.ok(front <= size.deep - size.back + 0.03, `${name}: ${front.toFixed(3)} is within the room it takes`);
+      assert.ok(Math.abs(size.deep - without.deep - out) < 1e-9, `${name}: without a kerb it takes less`);
+    }
+  const chest = buildThing(table(), 'coolChest', { wide: 3 });
+  assert.deepEqual(
+    chest.kerb.map(({ rail }) => [Math.sign(rail.at.elements[14]), rail.wide]),
+    [
+      [1, 3],
+      [-1, 3],
+    ],
+    'a chest has one on both its long sides',
+  );
+});
+
+test('posters and the names of departments hold their words within them, in three forms', () => {
+  const FORMS = {
+    pricePoster: [
+      { title: { text: 'ELMA' }, price: { text: '39,90' } },
+      { wide: 1, high: 1.4, title: { text: 'TAZE EKMEK', fit: 0.85 }, price: { text: '12', high: 0.5, fit: 0.85 } },
+      { drop: 0, thick: 0.02, head: 0, title: null, price: { text: '7' } },
+    ],
+    departmentBand: [
+      { words: { text: 'MANAV' } },
+      { wide: 14, high: 1, words: { text: 'ET VE TAVUK', high: 0.4 } },
+      { wide: 3, strip: 0, glow: 0, words: { text: 'BALIK', fit: 2 } },
+    ],
+  };
+  for (const [name, forms] of Object.entries(FORMS))
+    for (const told of forms) {
+      const [whole, bare] = [table(), table()],
+        silent = Object.fromEntries(Object.keys(MARKET[name].recipe).slice(1).map(part => [part, null])); // prettier-ignore
+      whole.iron = whole.glow = whole.metal;
+      bare.iron = bare.glow = bare.metal;
+      buildThing(whole, name, told);
+      buildThing(bare, name, { ...told, ...silent });
+      const [all, board] = [boundsOf(whole), boundsOf(bare)];
+      for (const axis of [0, 1])
+        assert.ok(
+          all[axis][0] >= board[axis][0] - 1e-6 && all[axis][1] <= board[axis][1] + 1e-6,
+          `${name} ${JSON.stringify(told)}: the words are within the board`,
+        );
+      assert.ok(all[2][1] > board[2][1], `${name}: the words are on its face`);
+    }
 });
 
 test('a shop of the mall is fitted out in a small, a deep and a broad room', () => {
@@ -284,4 +433,59 @@ test('nearly all of a label is read from before a good, whatever its form', () =
     assert.ok(seen > 0.85, `${name} shows ${seen.toFixed(2)} of its label`);
     assert.ok(Math.abs(labelAcross(0, sharp) - 0.5) < 1e-9 && labelAcross(0.5, sharp) > labelAcross(0.3, sharp));
   }
+});
+
+test('machines that serve and a lit cross stand before their wall, and say what they are told', () => {
+  for (const name of ['bankMachine', 'ticketMachine', 'crossSign']) {
+    const into = table();
+    buildThing(into, name, {});
+    const [[, right], [foot, top], [back, front]] = boundsOf(into);
+    assert.ok(back > -0.005, `${name} is in its wall by ${back} m`);
+    if (name === 'crossSign') assert.ok(front > 0.85 && right < 0.1, 'the cross stands out from the wall');
+    else assert.ok(foot >= 0 && top < 2.1, `${name} stands on its floor, ${top} m high`);
+  }
+  const sizes = [1, 4].map(lines => {
+    const into = table();
+    buildThing(into, 'crossSign', { lines });
+    return Object.values(into).reduce((sum, { count = 0 }) => sum + count, 0);
+  });
+  assert.ok(sizes[1] > sizes[0], 'more lines of light within the cross');
+});
+
+test('a stationary visitor sees the shelves revealed by a door and only those still in the room', t => {
+  const before = globalThis.document;
+  globalThis.document = { createElement: () => ({ getContext: () => ({ fillRect() {} }) }) };
+  t.after(() => (before === undefined ? delete globalThis.document : (globalThis.document = before)));
+  const stock = createGoodsStock({ labels: {}, size: 8 }),
+    camera = new PerspectiveCamera(),
+    room = new Group(),
+    shelf = new Group(),
+    into = gatherStock(table());
+  t.after(() => stock.dispose());
+  camera.position.z = 2;
+  camera.updateMatrixWorld();
+  tellRow(into, {}, { form: 'tin', size: [0.07, 0.12, 0.07], count: [3, 1, 2] });
+  const set = stock.stand(into.stock);
+  shelf.add(set.mesh);
+  room.add(shelf);
+  stock.update(camera);
+  assert.deepEqual(stock.told, { rows: 1, near: 3 });
+  const [tins] = stock.near.children,
+    version = tins.instanceMatrix.version;
+  stock.update(camera);
+  assert.equal(tins.instanceMatrix.version, version);
+  room.visible = false;
+  stock.update(camera);
+  assert.deepEqual(stock.told, { rows: 0, near: 0 });
+  assert.equal(set.mesh.geometry.attributes.aCount.array[3], 0);
+  room.visible = true;
+  stock.update(camera);
+  assert.equal(set.mesh.geometry.attributes.aCount.array[3], 0.5);
+  set.light([1, 0, 0, 0], [0.5, 0.5, 0.5]);
+  stock.update(camera);
+  assert.equal(tins.geometry.attributes.aInteriorLamp.array[0], 0.5);
+  set.dispose();
+  stock.update(camera);
+  assert.equal(tins.count, 0);
+  assert.deepEqual(stock.told, { rows: 0, near: 0 });
 });

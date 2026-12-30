@@ -10,7 +10,6 @@ import { placesAlong } from 'roamwright/math/plane/along-line.js';
 import { createOutlineField } from 'roamwright/math/plane/outline-field.js';
 import { insidePolygon } from 'roamwright/math/plane/polygon.js';
 import { readMapLine } from 'roamwright/geometry/maps/map-features.js';
-import { standGarden } from 'roamwright/rendering/plants/plant-beds.js';
 import { BEDS_THERE, GREEN, GROVE, LAWNS_THERE, PITS, RAMP, RED_HEDGE, SLAB_WALK, SLOPE_BED, STRIPS, SUNK, TUB, WEDGES } from './layout.js';
 
 const DARK_RED = [0x5c2a30, 0x6a3036, 0x4e262c, 0x633a38],
@@ -147,18 +146,10 @@ const borderRows = heightAt =>
   );
 
 /**
- * Stands the shrubs and the flowers.
- * @param {object} world As `createWorld` hands it to `build`.
- * @param {import('three').Group} world.worldGroup What they are added to. @param {object} world.land The ground they stand on, and its lamps' `uniforms`.
- * @param {number} world.seed What they are grown from. @param {object} world.sky Whose `wind` moves them.
- * @returns {(seconds: number) => void} What moves them in the wind.
+ * @param {(x: number, z: number) => number} heightAt How high the ground lies.
+ * @returns {object[]} Beds and ivy to stand with the rest of the campus.
  */
-export const plantGreen = ({ worldGroup, land, seed, sky }) =>
-  standGarden(
-    worldGroup,
-    [
-      ...borderRows(land.groundAt),
-      { names: ['ivy', 'ivy'], rows: climbingRows(IVY, { yaw: SOUTH, heightAt: land.groundAt, sample: [0, 0.3] }) },
-    ],
-    { seed, materialSeed: seed * 41 + 3, wind: sky?.wind?.uniforms, lamps: land.uniforms, seenTo: 210 },
-  );
+export const greenRows = heightAt => [
+  ...borderRows(heightAt),
+  { names: ['ivy', 'ivy'], rows: climbingRows(IVY, { yaw: SOUTH, heightAt, sample: [0, 0.3] }) },
+];

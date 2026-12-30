@@ -26,6 +26,8 @@ import { beside } from '../../geometry/towns/street-plan.js';
 const STRAIGHT_ON = 0.6, // radians within which one goes straight on
   PIECES = 12, // of a link
   ROUND = 4, // metres a second round an island
+  WIDER = [1.2, 1.4, 1.7, 0.8, 0.6], // times as far as usual that a bend is drawn out, tried in turn, to keep
+  OFF_KERB = 0.5, // metres of road on either side of its middle line
   APART = 2.5, // metres: two links nearer each other than that cannot be driven at once
   AWAY = 1, // metres of a link that leads out of the map
   BEFORE_LINE = 0.35, // metres a vehicle stops before a line
@@ -43,11 +45,13 @@ const STRAIGHT_ON = 0.6, // radians within which one goes straight on
  * @property {object} way The line it is driven along (math/plane/ways.js).
  * @property {number} length Its length, metres.
  * @property {number} stop Where the front of a vehicle stops before the junction ahead, metres along it.
+ * @property {?number[]} light By which `[leg, end]` the signals know the light it leads to; null where the plan tells its lights (`lines`) and has none there.
  * @property {?number} leaves The number of the crossing it passes as it comes from a junction, or null, and `[from, to]` of it in `leavesAt`.
  * @property {?number} reaches The number of the crossing before the junction ahead, or null, and its place in `reachesAt`.
  * @property {number} from The number of the junction it comes from; `to` that it leads to.
  * @property {number} pace What is driven on it, metres a second.
  * @property {number} rank Whose street gives way: the lower.
+ * @property {number} drawn How much more often one turns into it than into another.
  * @property {{ from: number, to: number, pace: number }[]} slows Where one goes slower, metres along it: a bend, a hump, a crossing.
  * @property {number[]} links The numbers of the links it may be left by.
  */
@@ -94,7 +98,8 @@ function lanesOf(leg, number, drive) {
           return span ? [here(span[reversed ? 1 : 0]), here(span[reversed ? 0 : 1])] : null;
         },
         [leaves, reaches] = reversed ? [1, 0] : [0, 1],
-        ahead = spanAt(reaches);
+        ahead = spanAt(reaches),
+        line = leg.lines?.[reaches];
       lanes.push({
         leg: number,
         reversed,
@@ -107,11 +112,14 @@ function lanesOf(leg, number, drive) {
         leavesAt: spanAt(leaves),
         reaches: leg.crossings[reaches] ? crossingId(number, reaches) : null,
         reachesAt: ahead,
-        stop: (ahead ? ahead[0] - MARKINGS.stopBefore - MARKINGS.stop : way.length) - BEFORE_LINE,
+        light: leg.lines ? (line?.light ?? null) : [number, reaches],
+        stop:
+          (line ? Math.min(here(line.s), way.length) : ahead ? ahead[0] - MARKINGS.stopBefore - MARKINGS.stop : way.length) - BEFORE_LINE,
         from: reversed ? leg.to : leg.from,
         to: reversed ? leg.from : leg.to,
         pace: leg.pace ?? PACES[leg.kind] ?? PACES.street,
         rank: leg.rank ?? RANKS[leg.kind] ?? RANKS.street,
+        drawn: leg.drawn ?? 1,
         slows: (leg.slows ?? [])
           .map(({ from, to, pace }) => ({ from: here(reversed ? to : from), to: here(reversed ? from : to), pace }))
           .sort((a, b) => a.from - b.from),
@@ -121,8 +129,8 @@ function lanesOf(leg, number, drive) {
   return lanes;
 }
 
-// A smooth way from the end of one lane to the beginning of another.
-function linkWay(from, to) {
+// A smooth way from the end of one lane to the beginning of another, drawn out so many times as far as usual.
+function linkWay(from, to, wider = 1) {
   const [ax, az] = from.way.pts.at(-1),
     [bx, bz] = to.way.pts[0],
     leaves = headingAt(from.way, true),
@@ -130,7 +138,7 @@ function linkWay(from, to) {
     chord = Math.hypot(bx - ax, bz - az),
     // a quarter circle wants its handles longer than a line that only sways
     bend = Math.acos(Math.max(-1, Math.min(1, leaves[0] * enters[0] + leaves[1] * enters[1]))),
-    handle = chord * (0.33 + 0.06 * Math.min(1, bend / 1.57) + 0.28 * Math.max(0, bend / 1.57 - 1)),
+    handle = wider * chord * (0.33 + 0.06 * Math.min(1, bend / 1.57) + 0.28 * Math.max(0, bend / 1.57 - 1)),
     points = Array.from({ length: PIECES + 1 }, (_, i) => {
       const t = i / PIECES,
         u = 1 - t,
@@ -141,6 +149,27 @@ function linkWay(from, to) {
       ];
     });
   return { way: wayThrough(points), bend, chord };
+}
+
+// The first of them that keeps off the kerb all along, or the usual one.
+function clearWay(from, to, isRoad) {
+  const isClear = ({ way }) => {
+      const at = {};
+      // every half metre: an island may be narrower than a piece of the bend is long
+      for (let s = OFF_KERB; s < way.length - OFF_KERB / 2; s += OFF_KERB) {
+        const { x, z, dx, dz } = along(way, s, at),
+          to = OFF_KERB / (Math.hypot(dx, dz) || 1);
+        if (![-to, 0, to].every(side => isRoad([x - dz * side, z + dx * side]))) return false;
+      }
+      return true;
+    },
+    usual = linkWay(from, to);
+  if (isClear(usual)) return usual;
+  for (const wider of WIDER) {
+    const other = linkWay(from, to, wider);
+    if (isClear(other)) return other;
+  }
+  return usual;
 }
 
 // The same where an island lies between: round it on the road.
@@ -190,14 +219,15 @@ const near = (one, other) => {
  * Works out the lanes and links of a plan.
  *
  * @param {ReturnType<typeof import('../../geometry/towns/street-plan.js').planStreets>} plan The plan. A street may carry a `pace` (metres a
- *   second) and a `rank` of its own; the lower rank gives way. With `oneWay` all its lanes go the way its line was drawn; `aside` is how many metres
+ *   second) and a `rank` of its own; the lower rank gives way; `drawn` is how much more often one turns into it than into another. With `oneWay` all its lanes go the way its line was drawn; `aside` is how many metres
  *   its lanes lie to the right of that line, where a strip for bicycles or a rank of taxis takes one side. One of no `lanes` is for people on foot. Its `slows`, `{ from, to, pace }` in
- *   metres along its line, are where one goes slower. The roads of a real map: `planRoads` (geometry/maps/road-plan.js).
+ *   metres along its line, are where one goes slower. `lines`, `{ s, light }` or null for either end, is a line painted before a light, metres along it, and the `[leg, end]` of
+ *   that light for `createSignals`; without them a street's own number and end are it. The roads of a real map: `planRoads` (geometry/maps/road-plan.js).
  * @param {object} [options]
  * @param {'right' | 'left'} [options.drive='right'] The side of the road vehicles keep to.
  * @param {boolean} [options.through=false] Whether what comes to the end of a street drives on out of the map and comes in at another end; it turns back
  *   there if not, and on a one-way street it always drives on.
- * @param {(point: number[]) => boolean} [options.isRoad] Whether `[x, z]` is road: a turn over an island is not taken where a lane leads on otherwise, and goes round it where not.
+ * @param {(point: number[]) => boolean} [options.isRoad] Whether `[x, z]` is road: a turn keeps half a metre off the kerb where it can; one over an island is not taken where a lane leads on otherwise, and goes round it where not.
  * @returns {{ lanes: Lane[], links: Link[], crossings: Map<number, { leg: number, end: number, node: number }> }} `crossings`: where
  *   people cross, by the numbers the lanes give; twice the street's number, one more at its far end.
  */
@@ -237,7 +267,7 @@ export function streetLanes(plan, { drive = 'right', through = false, isRoad = (
       }
       const others = going.filter(to => to.leg !== from.leg),
         out = others.length ? choices(from, others, drive) : going.map(to => ({ to, turn: Math.PI }));
-      const ways = out.map(each => ({ ...each, ...linkWay(from, each.to) })),
+      const ways = out.map(each => ({ ...each, ...clearWay(from, each.to, isRoad) })),
         paved = ways.filter(({ way }) => way.pts.every(point => isRoad(point)));
       for (const { to, turn, way, bend, chord, isRound } of paved.length
         ? paved

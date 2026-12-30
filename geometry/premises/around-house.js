@@ -27,6 +27,7 @@ import { buildParasol } from '../towns/parasol.js';
 import { layAreaway } from './areaway.js';
 import { layColonnade } from './colonnade.js';
 import { layBridge } from './covered-bridge.js';
+import { layGablePorch } from './gable-porch.js';
 import { layDeck, layPorch } from './level-decks.js';
 import { serviceRows } from './front-services.js';
 import { nearestSide } from './level-faces.js';
@@ -47,27 +48,22 @@ function namesOnHems({ says, places, y, reach = 1.5, sides = 8, height = 2.35, h
 }
 
 // Parasols of one kind, each with the solid of its pole, turned as whatever else stands there.
-const layParasols = ({ places, y = 0, colours, hemColour, words, says, ...told }) => ({
+const layParasols = ({ places, y = 0, colours, poleColour, hemColour, words, says, ...told }) => ({
   things: namesOnHems({ says, places, y, ...told }),
   solids: places.map(([x, z]) => ({ points: [[-1, -1], [-1, 1], [1, 1], [1, -1]].map(([u, w]) => [x + u * POLE, z + w * POLE]), y0: y, y1: y + (told.height ?? 2.35) })), // prettier-ignore
   build(faces) {
-    const dyed = colour => paint(faces, colour);
+    const cloth = colours?.map(colour => paint(faces, colour)),
+      finish = poleColour === undefined ? undefined : paint(faces, poleColour);
+    const hem = hemColour === undefined ? undefined : paint(faces, hemColour),
+      lettering = words?.colour === undefined ? words : { ...words, colour: paint(faces, words.colour) };
     for (const [x, z, turn = 0] of places)
-      buildParasol(faces, {
-        ...told,
-        x,
-        y,
-        z,
-        turn: -turn,
-        ...(colours && { colours: colours.map(dyed) }),
-        ...(hemColour !== undefined && { hemColour: dyed(hemColour) }),
-        ...(words && { words: { ...words, ...(words.colour !== undefined && { colour: dyed(words.colour) }) } }),
-      });
+      buildParasol(faces, { ...told, x, y, z, turn: -turn, colours: cloth, poleColour: finish, hemColour: hem, words: lettering });
   },
 });
 
 const STANDING = {
     porches: layPorch,
+    gables: layGablePorch,
     decks: layDeck,
     colonnades: layColonnade,
     bridges: layBridge,
@@ -93,7 +89,7 @@ function checked(around, name) {
  * Lays what a house brings with it.
  *
  * @param {ReturnType<import('./building-plan.js').readBuilding>} building To its walls roofs go back.
- * @param {object} around Its `porches`, `decks`, `colonnades`, `bridges`, `things` and `services` (`serviceRows`); the other words are the ground's.
+ * @param {object} around Its `porches`, `gables`, `decks`, `colonnades`, `bridges`, `things` and `services` (`serviceRows`); the other words are the ground's.
  * @returns {{ solids: { points: number[][], y0: number, y1: number, floor?: boolean }[], things: object[], build: (faces: import('../builder/city-surface.js').CityFaces, panes: import('../builder/city-surface.js').CityFaces) => void }}
  *   All in the plan's frame; `things` are rows as `furnishRows` takes them; the glass goes into `panes`.
  */
@@ -121,19 +117,23 @@ const THING_HIGH = 0.8; // as far up as it is in anybody's way
  * What bars the way round a house, in the world, before anything of it is built: its posts, its walls and its rails, and of its things those whose size is told.
  *
  * @param {object} plan Of it are read `outline`, `at`, `y`, `turn` and `name`.
- * @param {object} around As `layAround` takes it.
- * @param {Record<string, [number, number]>} [sizes={}] By a thing's name, how broad and how deep it stands on the ground, metres: `{ bench: [1.8, 0.6] }`.
+ * @param {object} around As `layAround` takes it. Things use `furnishRows` positions, by coordinates or by name.
+ * @param {Record<string, [number, number, number?]>} [sizes={}] By a thing's name, how broad and how deep it stands on the ground, metres, and how far before its place its middle is where that is not in it:
+ *   `{ bench: [1.8, 0.6], shelves: [1.1, 0.3, 0.15] }`.
  * @returns {{ points: number[][], y0: number, y1: number, floor?: boolean }[]}
  */
 export function solidsAround({ outline, at = [0, 0], y = 0, turn = 0, name }, around, sizes = {}) {
   const [cos, sin] = [Math.cos(turn), Math.sin(turn)];
-  const things = (around.things ?? []).flatMap(({ thing, places = [], y: foot = 0 }) => {
-    const [wide, deep] = sizes[thing] ?? [];
+  const things = (around.things ?? []).flatMap(({ thing, places = [{}], x, z, yaw: facing = 0, y: level = 0 }) => {
+    const [wide, deep, ahead = 0] = sizes[thing] ?? [];
     if (!wide) return [];
-    return places.map(([px, pz, yaw = 0]) => {
+    return places.flatMap(place => {
+      const [px = x, pz = z, yaw = facing] = Array.isArray(place) ? place : [place.x, place.z, place.yaw],
+        foot = place.y ?? level;
+      if (!Number.isFinite(px) || !Number.isFinite(pz)) return [];
       const [c, s] = [Math.cos(yaw), Math.sin(yaw)],
-        points = [[-1, -1], [-1, 1], [1, 1], [1, -1]].map(([u, v]) => [(u * wide) / 2, (v * deep) / 2]).map(([u, v]) => [px + u * c + v * s, pz - u * s + v * c]); // prettier-ignore
-      return { points, y0: foot, y1: foot + THING_HIGH };
+        points = [[-1, -1], [-1, 1], [1, 1], [1, -1]].map(([u, v]) => [(u * wide) / 2, (v * deep) / 2 + ahead]).map(([u, v]) => [px + u * c + v * s, pz - u * s + v * c]); // prettier-ignore
+      return [{ points, y0: foot, y1: foot + THING_HIGH }];
     });
   });
   return [...layAround({ outline, name }, { ...around, services: undefined }).solids, ...things].map(({ points, y0, y1, ...solid }) => ({
@@ -201,9 +201,29 @@ export function groundAround(plan, around) {
         return flight;
       },
     );
-  for (const { outline: points, y: high = 0, surface = 'flags', colour = 0xa39c8f, wear = 0.4, edge } of aprons) {
+  for (const {
+    outline: points,
+    y: high = 0,
+    surface = 'flags',
+    colour = 0xa39c8f,
+    wear = 0.4,
+    edge,
+    seed,
+    turn: across,
+    group,
+  } of aprons) {
     const paved = points.map(toWorld);
-    areas.push({ points: paved, y: high + y, surface, colour, wear, ...(edge && { edge }) });
+    areas.push({
+      points: paved,
+      y: high + y,
+      surface,
+      colour,
+      wear,
+      ...(edge !== undefined && { edge }),
+      ...(seed !== undefined && { seed }),
+      ...(across !== undefined && { turn: across }),
+      ...(group !== undefined && { group }),
+    });
     level(cleanOutline(paved), high + y);
   }
   // a way follows the land from a door to the street, and lies under what is laid level

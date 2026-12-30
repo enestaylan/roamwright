@@ -7,6 +7,7 @@
 import * as faculties from './buildings/a-h-ma.js';
 import * as ab from './buildings/ab.js';
 import * as b from './buildings/b.js';
+import * as center from './buildings/center.js';
 import * as coffeeHouse from './buildings/coffee-house.js';
 import * as eb from './buildings/eb.js';
 import * as ee from './buildings/ee.js';
@@ -20,7 +21,9 @@ import * as g from './buildings/g.js';
 import * as l from './buildings/l.js';
 import * as marmara from './buildings/marmara.js';
 import * as mescit from './buildings/mescit.js';
+import * as meteksan from './buildings/meteksan.js';
 import * as nanotam from './buildings/nanotam.js';
+import * as odeon from './buildings/odeon.js';
 import * as rectorate from './buildings/rectorate-ea.js';
 import * as sa from './buildings/sa.js';
 import * as saygun from './buildings/saygun.js';
@@ -36,6 +39,7 @@ export const BUILDINGS = {
   'a-h-ma': faculties,
   ab,
   b,
+  center,
   'coffee-house': coffeeHouse,
   eb,
   ee,
@@ -49,7 +53,9 @@ export const BUILDINGS = {
   l,
   marmara,
   mescit,
+  meteksan,
   nanotam,
+  odeon,
   'rectorate-ea': rectorate,
   sa,
   saygun,

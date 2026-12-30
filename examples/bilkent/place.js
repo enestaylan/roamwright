@@ -2,9 +2,12 @@
 import { readMapLine } from 'roamwright/geometry/maps/map-features.js';
 import { BUILDINGS } from './buildings.js';
 import { HOUSES } from './data/houses.js';
+import { EXTRA_PLACES } from './extras/where.js';
+import { PLACE as ODEON } from './odeon/figures.js';
 import { englishName } from './english.js';
 import { GREEN_PLACES, GREEN_VIEWS } from './green/places.js';
 import { PLAIN } from './outskirts.js';
+import { STAFF_HOUSES } from './staff-quarter.js';
 
 /** Where one stands and what one looks at, `[x, metres over the ground there, z]`; the keys 1 to 9 lead there. The visit opens at the first. Whoever travels to its `place` stands there too. */
 export const views = [
@@ -24,6 +27,9 @@ export const views = [
   { name: 'library', eye: [14, 1.7, -64], look: [44, 5, -110], hour: 9 },
   { name: 'promenade', eye: [-25.5, 1.7, 190], look: [-27, 6, 260], hour: 10 },
   { name: 'court', eye: [24, 1.7, 283], look: [4, 3, 268], hour: 13 },
+  { name: 'market', eye: [207, 1.7, -375], look: [194, 2.5, -386], hour: 11 },
+  { name: 'lojman', eye: [205, 1.7, -441], look: [176, 3, -462], hour: 16 },
+  { name: 'unicef', eye: [112.1, 1.65, -436.55], look: [121.65, 3.3, -428.3], hour: 15 },
   { name: 'lawn', eye: [206, 1.7, 150], look: [120, 12, -40], hour: 15, place: 'Şenlik Çim Alanı' },
   // without a key of their own, for the pages that tell of these places (pages.js)
   { name: 'statue-near', eye: [-25.4, 1.5, 25.2], look: [-30.2, 2.3, 27.3], hour: 9.5 },
@@ -43,6 +49,7 @@ export const views = [
   { name: 'architecture', eye: [-46, 1.7, 338], look: [-14, 6, 366], hour: 16.5, place: 'Güzel Sanatlar, Tasarım ve Mimarlık Fakültesi' },
   { name: 'food-court', eye: [-33, 1.7, 326], look: [-58, 3.5, 330], hour: 10, place: 'Yemek Alanı · Kitabevi' },
   { name: 'canteen', eye: [100, 1.7, -120], look: [120, 4, -145], hour: 16, place: 'Marmara Yemekhanesi' },
+  { name: 'center', eye: [814, 1.7, -1578], look: [824.5, 5, -1608], hour: 11, place: 'Bilkent Center' },
   { name: 'coffee-house', eye: [1048.8, 1.7, -1597.4], look: [1043.6, 1.6, -1582], hour: 10.5, place: 'Starbucks' },
   { name: 'sports', eye: [-20, 1.7, 258], look: [-48, 5, 276], hour: 10, place: 'Merkez Spor Salonu' },
   ...GREEN_VIEWS,
@@ -52,6 +59,8 @@ export const views = [
   { name: 'playground', eye: [77, 1.7, -708], look: [60, 1.5, -712], hour: 11, place: 'Merkez Lojmanlar Çocuk Parkı' },
   { name: 'glasshouse', eye: [286, 1.7, -418], look: [272, 2.5, -430], hour: 10, place: 'Sera' },
   { name: 'school', eye: [169.6, 1.7, -737], look: [178, 2.4, -743], hour: 16, place: 'Müzik ve Bale Okulu' },
+  { name: 'odeon', eye: [328, 1.7, -699], look: [286, 9, -713], hour: 9.5, place: 'Odeon' },
+  { name: 'odeon-rows', eye: [226.5, 1.7, -712.6], look: [275, 9, -712.6], hour: 11 },
 ];
 
 /**
@@ -72,6 +81,9 @@ const TOLD = {
   Sera: 'The glasshouse under the slope: white bars, propped vents and roses along its foot.',
   'Müzik ve Bale Okulu': 'The school of music and ballet, among the houses of the staff.',
   'Ahmed Adnan Saygun Araştırma Merkezi': 'The hall against the school of music, where its pupils give their concerts.',
+  UNICEF: 'The committee house with four pairs of white-framed windows above the entrance.',
+  'Öğrenci Dekanlığı': 'U: the Dean of Students, clubs and advice, in the long house with the glazed hall at its end.',
+  '2. Lojman': 'One of the houses for the staff: brown windows, deep balconies, red hipped roofs among pines.',
 };
 
 const middleOf = points => points.reduce(([x, z], point) => [x + point[0] / points.length, z + point[1] / points.length], [0, 0]),
@@ -87,8 +99,8 @@ const inEnglish = ({ called, ...place }, english = called ?? englishName(place.n
 });
 
 // a house by its letters and its name: as its row says, once; what the file of one that is walked into tells of itself goes before it
-const buildings = [...HOUSES, ...PLAIN]
-  .filter(({ name }) => name)
+const buildings = [...HOUSES, ...STAFF_HOUSES, ...PLAIN]
+  .filter(({ name }, i, all) => name && all.findIndex(other => other.name === name) === i)
   .map(({ name, letter, called, line, file, points = readMapLine(line) }) => {
     const [x, z] = middleOf(points);
     return inEnglish({
@@ -99,6 +111,7 @@ const buildings = [...HOUSES, ...PLAIN]
       ...(AROUND.are.test(name) && { far: AROUND.far }),
       ...(TOLD[name] && { desc: TOLD[name] }),
       ...BUILDINGS[file]?.place,
+      ...(name === 'Odeon' && ODEON),
     });
   });
 
@@ -152,6 +165,7 @@ export const places = [
       desc: 'The great car park under the slope, between the glasshouse and the Odeon.',
     },
   ].map(place => inEnglish(place)),
+  ...EXTRA_PLACES,
   ...buildings,
 ];
 

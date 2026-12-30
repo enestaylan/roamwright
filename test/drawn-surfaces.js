@@ -10,19 +10,38 @@
  *   far the drawn thing next to a height is from it, metres, + with it below: a hand's breadth round the place is looked at, for the seams between two faces.
  */
 export function drawnSurfaces(cell = 1) {
+  // three corners, `[x, y, z]` each, of one triangle after the other, twice its area and what it is of: a campus has millions of them
+  let corners = new Float64Array(9 << 16),
+    areas = new Float64Array(1 << 16),
+    kinds = new Uint8Array(1 << 16),
+    count = 0;
   const cells = new Map(),
-    keyOf = (i, k) => i * 65536 + k;
+    names = [],
+    keyOf = (i, k) => i * 65536 + k,
+    twice = (Type, from) => {
+      const more = new Type(from.length * 2);
+      more.set(from);
+      return more;
+    };
   function addTriangle(a, b, c, what) {
     const area = (b[0] - a[0]) * (c[2] - a[2]) - (b[2] - a[2]) * (c[0] - a[0]);
     if (Math.abs(area) < 1e-7) return; // (upright)
-    const xs = [a[0], b[0], c[0]].map(x => Math.floor(x / cell)),
-      zs = [a[2], b[2], c[2]].map(z => Math.floor(z / cell));
-    for (let i = Math.min(...xs); i <= Math.max(...xs); i++)
-      for (let k = Math.min(...zs); k <= Math.max(...zs); k++) {
+    if (count === areas.length)
+      [corners, areas, kinds] = [twice(Float64Array, corners), twice(Float64Array, areas), twice(Uint8Array, kinds)];
+    corners.set(a, count * 9);
+    corners.set(b, count * 9 + 3);
+    corners.set(c, count * 9 + 6);
+    areas[count] = area;
+    kinds[count] = names.includes(what) ? names.indexOf(what) : names.push(what) - 1;
+    const low = axis => Math.floor(Math.min(a[axis], b[axis], c[axis]) / cell),
+      high = axis => Math.floor(Math.max(a[axis], b[axis], c[axis]) / cell);
+    for (let i = low(0); i <= high(0); i++)
+      for (let k = low(2); k <= high(2); k++) {
         const key = keyOf(i, k);
-        if (cells.has(key)) cells.get(key).push([a, b, c, area, what]);
-        else cells.set(key, [[a, b, c, area, what]]);
+        if (cells.has(key)) cells.get(key).push(count);
+        else cells.set(key, [count]);
       }
+    count++;
   }
   const asIs = at => at;
   function add({ position, faces }, what, place = asIs) {
@@ -42,10 +61,11 @@ export function drawnSurfaces(cell = 1) {
   }
   function at(x, z) {
     const found = [];
-    for (const [a, b, c, area, what] of cells.get(keyOf(Math.floor(x / cell), Math.floor(z / cell))) ?? []) {
-      const u = ((x - a[0]) * (c[2] - a[2]) - (z - a[2]) * (c[0] - a[0])) / area,
-        v = ((b[0] - a[0]) * (z - a[2]) - (b[2] - a[2]) * (x - a[0])) / area;
-      if (u > -1e-6 && v > -1e-6 && u + v < 1 + 1e-6) found.push({ y: a[1] + (b[1] - a[1]) * u + (c[1] - a[1]) * v, what });
+    for (const n of cells.get(keyOf(Math.floor(x / cell), Math.floor(z / cell))) ?? []) {
+      const [ax, ay, az, bx, by, bz, cx, cy, cz] = corners.subarray(n * 9, n * 9 + 9),
+        u = ((x - ax) * (cz - az) - (z - az) * (cx - ax)) / areas[n],
+        v = ((bx - ax) * (z - az) - (bz - az) * (x - ax)) / areas[n];
+      if (u > -1e-6 && v > -1e-6 && u + v < 1 + 1e-6) found.push({ y: ay + (by - ay) * u + (cy - ay) * v, what: names[kinds[n]] });
     }
     return found.sort((one, other) => other.y - one.y);
   }

@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import * as THREE from 'three';
 import { beginLandTiles, landJobs, layCountry, takeLandTiles } from '../geometry/ground/laid-country.js';
+import { layGround } from '../geometry/ground/laid-ground.js';
 import { createNaturalCover } from '../geometry/land/natural-cover.js';
 import { createLaidLand } from '../rendering/world/laid-land.js';
 
@@ -25,6 +26,14 @@ test('a laid land gives a world its ground, its water and what bars the way', as
   assert.ok(Math.abs(land.groundAt(4.9, 0) - 0.4) < 1e-6);
   assert.equal(land.solids.length, 2);
   assert.equal(land.strikes.length, 1);
+  // once drawn its tiles are on the card alone, and it still knows its heights
+  const [{ geometry }] = land.mesh.children;
+  for (const attribute of [geometry.index, ...Object.values(geometry.attributes)]) {
+    attribute.onUploadCallback.call(attribute);
+    assert.equal(attribute.array, null);
+  }
+  assert.ok(geometry.boundingSphere.radius > 0);
+  assert.equal(land.groundAt(15, 3), 0);
   land.update(4, { day: 0.25, wet: 0.5 });
   assert.deepEqual([land.uniforms.uNight.value, land.uniforms.uWet.value], [0.75, 0.5]);
   assert.equal(parent.children.length, 1);
@@ -94,6 +103,21 @@ test('no edge of the country round a land stands up within the land', () => {
       if (Math.max(Math.abs(x), Math.abs(z)) < 60) assert.ok(position[k + 1] < 1 && position[k + 7] < 1, `${x}, ${z}`);
     }
   });
+});
+
+test('the country round a land may be an oblong of its own middle, with its roads where they run', () => {
+  const rect = { x0: -128, z0: -384, x1: 256, z1: 128 },
+    road = { surface: 'asphalt', colour: 0x333333, line: [[200, -400], [200, 200]], width: 8 }, // prettier-ignore
+    country = layCountry({ size: 128, heightAt: (x, z) => x * 0.02 + z * 0.01, round: { rect, cell: 16, fine: 4, ways: [road] } }),
+    drawn = country.tiles.flatMap((_, i) => Array.from(country.buildTile(i).parts().position)),
+    [xs, zs] = [0, 2].map(axis => drawn.filter((_, i) => i % 3 === axis));
+  assert.deepEqual(
+    [xs, zs].flatMap(all => [all.reduce((a, b) => Math.min(a, b)), all.reduce((a, b) => Math.max(a, b))]),
+    [-128, 256, -384, 128],
+  );
+  assert.equal(country.surfaceAt(200, -300), 'asphalt');
+  assert.ok(Math.abs(country.heightAt(240, -370) - 1.1) < 1e-3);
+  assert.throws(() => layCountry({ size: 128, round: { rect: { ...rect, x1: 250 }, cell: 16 } }), RangeError);
 });
 
 test('where broad squares meet the finer ones of a road, neither stands over the other', () => {
@@ -198,23 +222,23 @@ test('grass is worn where feet have trodden it, and blades grow on grass alone',
   assert.equal(Math.max(...wornBy({}).on), 0, 'without a cover no grass is worn');
 });
 
-test('the page and workers claim each share once, including a failed order and the country put off until later', async () => {
-  const country = { tiles: Array(39), first: 24, buildTile: i => ({ faces: 1, i }) },
+test('the page and workers claim each share once, including a failed order and the plain ones that lie where roads wait', async () => {
+  const country = { tiles: Array(39), first: 24, buildTile: i => ({ faces: 1, i }), buildPlain: i => ({ faces: 1, i }) },
     taken = [],
     requested = [],
     pool = {
-      async run(_, { share, of, isLater }) {
-        requested.push([share, isLater]);
+      async run(_, { share, of, isPlain }) {
+        requested.push([share, isPlain]);
         if (share === 1) throw new Error('worker gone');
         const built = [];
-        for (let i = (isLater ? country.first : 0) + share; i < (isLater ? country.tiles.length : country.first); i += of)
-          built.push(country.buildTile(i));
+        for (let i = (isPlain ? country.first : 0) + share; i < (isPlain ? country.tiles.length : country.first); i += of)
+          built.push({ ...country.buildTile(i), tile: i });
         return built;
       },
     };
-  for (const isLater of [false, true]) {
-    await takeLandTiles(beginLandTiles(pool, 2, isLater), tile => taken.push(tile.i), country);
-    const end = isLater ? country.tiles.length : country.first;
+  for (const isPlain of [false, true]) {
+    await takeLandTiles(beginLandTiles(pool, 2, isPlain), tile => taken.push(tile.i), country);
+    const end = isPlain ? country.tiles.length : country.first;
     assert.deepEqual(
       taken.sort((a, b) => a - b),
       Array.from({ length: end }, (_, i) => i),
@@ -235,4 +259,152 @@ test('an exception taking a worker tile reaches the loading page', async () => {
     ),
     /bad tile/,
   );
+});
+
+// Whether ground is drawn at a place, by some of its faces.
+function isLaidAt(meshes, x, z) {
+  const side = ([ax, az], [bx, bz]) => (bx - ax) * (z - az) - (bz - az) * (x - ax);
+  return meshes.some(({ geometry }) => {
+    const { position } = geometry?.attributes ?? {};
+    for (let k = 0; k < (position?.array.length ?? 0); k += 12) {
+      const corners = [0, 3, 9, 6].map(c => [position.array[k + c], position.array[k + c + 2]]),
+        sides = corners.map((corner, c) => side(corner, corners[(c + 1) % 4]));
+      if ((sides.every(v => v >= 0) || sides.every(v => v <= 0)) && sides.some(v => v)) return true;
+    }
+    return false;
+  });
+}
+
+test('far roads lie plainly till somebody comes near, the nearest are laid first, and before anybody is set down among them', async () => {
+  const heightAt = (x, z) => 4 * Math.sin(x / 90) + 3 * Math.cos(z / 70),
+    road = { line: [[-1000, 10], [1000, 40]], width: 9, surface: 'asphalt', colour: 0x555555, edge: { width: 0.2 } }, // prettier-ignore
+    options = { size: 128, heightAt, round: { size: 2048, cell: 16, fine: 4, later: 200, ways: [road] } },
+    jobs = landJobs(() => options),
+    asked = [],
+    pool = {
+      pooled: () => true,
+      async run(job, input) {
+        if (job === 'land tile') asked.push(input.tile);
+        return jobs[job](input);
+      },
+    },
+    { tiles, first } = layCountry(options),
+    land = await createLaidLand({ parent: new THREE.Group(), breathe: async () => {}, ...options, builders: pool }),
+    wayTo = tile => Math.max(tiles[tile].x0, -tiles[tile].x1),
+    rest = () => new Promise(resolve => setTimeout(resolve, 5));
+  assert.ok(tiles.length - first > 8);
+  for (let x = -1010; x < 1010; x += 37)
+    for (const z of [-300, 9 + x * 0.015, 25 + x * 0.015, 700]) assert.ok(isLaidAt(land.mesh.children, x, z), `bare at ${x}, ${z}`);
+  assert.deepEqual(asked, [], 'nobody is near');
+  const laidIn = land.mesh.children.length;
+  for (let i = 0; i < 12; i++) {
+    land.update(i, null, { x: 60, y: 10, z: 0 }, 0.02);
+    await rest();
+  }
+  assert.ok(asked.length && asked.length < tiles.length - first, 'only those near');
+  assert.ok(asked.every((tile, i) => !i || Math.abs(wayTo(tile)) >= Math.abs(wayTo(asked[i - 1])) - 128 * 2));
+  assert.equal(land.mesh.children.length, laidIn, 'each took the place of a plain one');
+  const sent = asked.length,
+    laying = land.laidBefore({ x: 900, z: 40 });
+  assert.ok(laying);
+  await laying;
+  assert.equal(land.laidBefore({ x: 900, z: 40 }), null, 'all lies there now');
+  assert.ok(asked.length > sent);
+  land.follow({ reach: Infinity });
+  for (let i = 0; i < 40; i++) {
+    land.update(i, null, { x: 60, y: 10, z: 0 }, 0.02);
+    await rest();
+  }
+  assert.equal(new Set(asked).size, tiles.length - first, 'the level that holds nothing back lays all of them');
+  land.dispose();
+});
+
+test('grass tufts clear both flush and raised stonework, even across the edge of a cell', async () => {
+  const cover = createNaturalCover({ country: 'lawn' });
+  for (const rise of [0, 0.17]) {
+    const land = await createLaidLand({
+      parent: new THREE.Group(),
+      breathe: async () => {},
+      cover,
+      size: 64,
+      base: { surface: 'grass', colour: 0x446633 },
+      areas: [
+        {
+          points: [
+            [-6, -4],
+            [-6, 4],
+            [7.8, 4],
+            [7.8, -4],
+          ],
+          surface: 'asphalt',
+          colour: 0x555555,
+          edge: { width: 0.18, rise },
+        },
+      ],
+    });
+    assert.equal(land.surfaceAt(8.1, 1), 'grass');
+    assert.equal(land.growsAt(8.1, 1), false);
+    assert.equal(land.growsAt(8.7, 1), true);
+    assert.equal(land.growsAt(8.06, 4.2), false);
+    assert.equal(land.growsAt(8.6, 4.8), true);
+    land.dispose();
+  }
+});
+
+test('tufts clear the ends and sides of unedged paving, including a lawn cut into it', () => {
+  const land = layCountry({
+    size: 64,
+    areas: [
+      {
+        line: [
+          [-6, 3],
+          [7.9, 3],
+        ],
+        width: 2,
+        surface: 'flags',
+        edge: false,
+      },
+      {
+        line: [
+          [-2, 3],
+          [2, 3],
+        ],
+        width: 3,
+        surface: 'grass',
+        edge: false,
+      },
+    ],
+  });
+  assert.equal(land.growsAt(8.2, 4.35, 0.5), false);
+  assert.equal(land.growsAt(8.3, 4.4, 0.5), true);
+  assert.equal(land.growsAt(4, 1.6, 0.5), false);
+  assert.equal(land.growsAt(4, 1.6), true);
+  assert.equal(land.growsAt(1.7, 3, 0.5), false);
+  assert.equal(land.growsAt(2, 3, 0.5), false);
+  assert.equal(land.growsAt(0, 3, 0.5), true);
+  assert.equal(land.growsAt(0, 4.1, 0.5), true);
+});
+
+test('a path beside a road can have stones only along its far side', () => {
+  for (const side of ['left', 'right']) {
+    const path = {
+        line: [
+          [-5, 0],
+          [5, 0],
+        ],
+        width: 2,
+        surface: 'flags',
+        colour: 0xababa9,
+        rise: 0.15,
+        edge: { side, width: 0.12, rise: 0.09 },
+      },
+      ground = layGround({ heightAt: () => 0, areas: [path], rect: { x0: -6, z0: -6, x1: 6, z1: 6 } }),
+      direction = side === 'right' ? 1 : -1,
+      stones = ground.edgesOf(path);
+    assert.ok(stones.length && stones.every(({ from }) => from[1] === direction));
+    assert.equal(ground.heightAt(0, 0.95 * direction), 0.24);
+    assert.equal(ground.heightAt(0, -0.95 * direction), 0.15);
+    assert.equal(ground.growsAt(0, 1.05 * direction, 0.08), false);
+    assert.ok([...ground.tiles()].length);
+  }
 });

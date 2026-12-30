@@ -1,6 +1,6 @@
 /**
  * What people have in their hands and laps as they rest (motion/people/pastimes.js), as small light bodies of which a crowd has many: a book that lies open, a notebook and
- * a pen, a laptop, a ring of bread, a paper cup, a meal on its tray, a bag set down on the ground. Each lies with its middle in the origin, its reader at -z.
+ * a pen, a laptop, a ring of bread, a paper cup, a meal on its tray, a bag set down on the ground, a tin, a basket and a trolley. Each lies with its middle in the origin, its reader at -z.
  *
  * ```js
  * const [red, blue] = pastimeThing('book'); // one geometry for each cover
@@ -31,6 +31,11 @@ export const THING_COLOURS = Object.freeze({
   ...{ book: COVERS, bookInHand: COVERS }, // that lies open, and that is held open in two hands
   notes: [[0x23262e], [0x2f6fa8], [0xb8483c]],
   pen: [[0x24262b], [0x2b4a8c], [0xb03a32]],
+  brush: [
+    [0xc08a4a, 0x2b4a8c],
+    [0x24262b, 0xa84f22],
+    [0x8c2f2a, 0xe0b040],
+  ], // its handle, and the paint on it
   fork: [[0xa9adb2]],
   laptop: [[0xb9bcc0], [0x35373c]],
   phone: [[0x17181b], [0x2b3a55]],
@@ -48,6 +53,21 @@ export const THING_COLOURS = Object.freeze({
   rake: [[0xa07b4a, 0x3f7a45]],
   ladle: [[0xa9adb2]],
   bag: [[0x23262e], [0x27405e], [0x6a2b2e], [0x55603f]],
+  // its paper, its lids
+  tin: [
+    [0xb3392e, 0xc9ccce],
+    [0x2f6fa0, 0xe9e6de],
+    [0xd9a62b, 0xb3261e],
+    [0x4c7a3d, 0xe9e6de],
+  ],
+  basket: [[0xb3262b, 0x34383a]], // and its handle
+  carrier: [[0xf1efe8], [0x2f6f55], [0xc9a24a]],
+  // its wires, its bar, and what lies in it
+  trolley: [
+    [0xb9bfc1, 0xb3262b],
+    [0xb9bfc1, 0xb3262b, 0xd9a62b, 0x2f6fa0],
+    [0xb9bfc1, 0xb3262b, 0x4c7a3d, 0xe9e6de, 0xb3392e, 0x8a5a36],
+  ],
 });
 
 function sink() {
@@ -136,6 +156,8 @@ const UP = [-0.24, 0.86, -0.45].map(v => v / Math.hypot(0.24, 0.86, 0.45)),
   ASIDE = [UP[1], -UP[0], 0].map(v => v / Math.hypot(UP[0], UP[1])),
   AHEAD = cross(ASIDE, UP),
   onShaft = ([x, y, z]) => UP.map((up, k) => ASIDE[k] * x + up * y + AHEAD[k] * z);
+// How what hangs from a hand that hangs lies in it, from its own frame: the handle over the origin, its length ahead.
+const hung = ([x, y, z]) => [x, z, -y];
 
 const BOOK = { wide: 0.142, long: 0.215, thick: 0.011, lines: 13 };
 const MAKERS = {
@@ -146,6 +168,12 @@ const MAKERS = {
   pen(into, [barrel], of) {
     into.round([0, 0], [[0.0004, 0], [0.0036, 0.013]], of.steel, 6); // prettier-ignore
     into.round([0, 0], [[0.0036, 0.013], [0.0042, 0.05], [0.0042, 0.142], [0, 0.142]], barrel, 6); // prettier-ignore
+  },
+  // held like a pen, but far back: the hand is a span from the hairs
+  brush(into, [handle, paint], of) {
+    into.round([0, 0], [[0, -0.075], [0.0042, -0.062], [0.0036, -0.046]], paint, 6); // prettier-ignore
+    into.round([0, 0], [[0.0037, -0.046], [0.0037, -0.022]], of.steel, 6); // prettier-ignore
+    into.round([0, 0], [[0.0037, -0.022], [0.0052, 0.02], [0.003, 0.17], [0, 0.17]], handle, 6); // prettier-ignore
   },
   fork(into, [steel]) {
     for (const x of [-0.009, -0.003, 0.003, 0.009]) into.box([x, 0.018, 0.004], [0.0011, 0.018, 0.0008], steel);
@@ -263,6 +291,68 @@ const MAKERS = {
     into.box([0, 0.232, -0.0935], [0.112, 0.004, 0.0205], of.strap, slump);
     into.box([0, 0.452, 0.0], [0.03, 0.018, 0.008], of.strap, slump);
     for (const side of [-1, 1]) into.box([side * 0.07, 0.23, 0.082], [0.022, 0.17, 0.008], of.strap, slump);
+  },
+  tin(into, [paper, lids]) {
+    into.round([0, 0], [[0, -0.055], [0.0335, -0.055], [0.0335, -0.05]], lids, 12); // prettier-ignore
+    into.round([0, 0], [[0.0325, -0.05], [0.0325, 0.05]], paper, 12); // prettier-ignore
+    into.round([0, 0], [[0.0335, 0.05], [0.0335, 0.055], [0, 0.055]], lids, 12); // prettier-ignore
+  },
+  // by its handle, in a hand that hangs
+  basket(into, [plastic, handle]) {
+    const [wide, long, wall] = [0.15, 0.225, 0.004],
+      flares = ([x, y, z]) => hung([x * (1 + 0.35 * (y + 0.36)), y, z * (1 + 0.25 * (y + 0.36))]);
+    into.box([0, -0.356, 0], [wide, wall, long], plastic, flares);
+    for (const side of [-1, 1]) {
+      into.box([side * wide, -0.25, 0], [wall, 0.108, long], plastic, flares);
+      into.box([0, -0.25, side * long], [wide, 0.108, wall], plastic, flares);
+      into.box([side * (wide + 0.008), -0.142, 0], [0.008, 0.01, long + 0.012], plastic, flares);
+      into.box([0, -0.142, side * (long + 0.008)], [wide + 0.012, 0.01, 0.008], plastic, flares);
+      // two bows that lean together
+      into.box([0, -0.071, side * 0.17], [0.007, 0.071, 0.007], handle, ([x, y, z]) => hung([x, y, z - side * (y + 0.071) * 0.775]));
+    }
+    into.box([0, 0, 0], [0.012, 0.012, 0.115], handle, hung);
+  },
+  // of paper or cloth, filled, by both its loops
+  carrier(into, [cloth]) {
+    const full = ([x, y, z]) => hung([x * (1 - 0.45 * Math.max(0, y + 0.3)), y, z]);
+    into.box([0, -0.38, 0], [0.075, 0.19, 0.15], cloth, full);
+    for (const side of [-1, 1])
+      into.box([0, -0.095, side * 0.05], [0.012, 0.097, 0.009], cloth, ([x, y, z]) =>
+        hung([x * (1 - y * 3), y, z - side * (y + 0.19) * 0.2]),
+      );
+    into.box([0, 0, 0], [0.012, 0.006, 0.04], cloth, hung);
+  },
+  // on the ground before whoever pushes it, its bar over the origin, its nose to +z
+  trolley(into, [wire, bar, ...goods], of) {
+    const [LOW, HIGH] = [0.52, 0.93],
+      [NEAR, FAR] = [0.1, 0.92],
+      // it narrows to its nose and its foot
+      half = (y, z) => (0.27 - 0.07 * ((z - NEAR) / (FAR - NEAR))) * (0.8 + (0.2 * (y - LOW)) / (HIGH - LOW)),
+      slants = ([x, y, z]) => [x * half(y, z), y - 0.05 * z, z + 0.06 * (y - LOW) * (z > 0.5 ? 1 : -1)],
+      rod = 0.004,
+      along = (y, thick) => {
+        for (const side of [-1, 1]) into.box([side, y, (NEAR + FAR) / 2], [thick * 4, thick, (FAR - NEAR) / 2], wire, slants);
+        for (const z of [NEAR, FAR]) into.box([0, y, z], [1, thick, thick], wire, slants);
+      };
+    along(HIGH, 0.007);
+    for (const y of [LOW, 0.62, 0.72, 0.82]) along(y, rod);
+    for (let i = 0; i <= 6; i++)
+      for (const side of [-1, 1])
+        into.box([side, (LOW + HIGH) / 2, NEAR + ((FAR - NEAR) * i) / 6], [rod * 4, (HIGH - LOW) / 2, rod], wire, slants);
+    for (let i = -2; i <= 2; i++) {
+      for (const z of [NEAR, FAR]) into.box([i / 3, (LOW + HIGH) / 2, z], [rod * 4, (HIGH - LOW) / 2, rod], wire, slants);
+      into.box([i / 3, LOW, (NEAR + FAR) / 2], [rod * 4, rod, (FAR - NEAR) / 2], wire, slants);
+    }
+    for (const side of [-1, 1]) {
+      into.box([side * 0.24, 0.98, 0.05], [0.009, 0.04, 0.05], wire); // up to the bar
+      into.box([side * 0.24, 0.33, 0.1], [0.011, 0.2, 0.011], wire, ([x, y, z]) => [x, y, z + (0.53 - y) * 0.12]);
+      into.box([side * 0.215, 0.14, 0.48], [0.011, 0.011, 0.36], wire);
+      for (const z of [0.16, 0.8]) into.box([side * 0.215, 0.06, z], [0.012, 0.06, 0.055], of.strap);
+    }
+    into.box([0, 1.02, 0], [0.265, 0.014, 0.014], bar);
+    goods.forEach((colour, i) =>
+      into.box([(i % 2 ? 1 : -1) * 0.08, 0.57 + 0.03 * i, 0.3 + 0.14 * i], [0.07, 0.07 + 0.02 * (i % 3), 0.055], colour),
+    );
   },
 };
 

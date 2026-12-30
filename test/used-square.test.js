@@ -25,7 +25,8 @@ const highest = item => Math.max(...cornersOf(item).map(([, y]) => y));
 test('each thing of a square is a street fitting by its name, stands on its foot and is as high as it is told', () => {
   for (const kind of Object.keys(SQUARE_FITTINGS)) {
     assert.ok(FITTING_KINDS.includes(kind));
-    assert.ok(Math.abs(Math.min(...cornersOf({ kind }).map(([, y]) => y))) < 0.02, kind);
+    const lowest = Math.min(...cornersOf({ kind }).map(([, y]) => y));
+    assert.ok(lowest < 0.02 && lowest > -0.5, kind); // a foot of concrete is set in the ground
   }
   assert.ok(Math.abs(highest({ kind: 'globe', up: 4, round: 0.2 }) - 4.2) < 0.01);
   assert.ok(Math.abs(highest({ kind: 'flagpole', up: 6 }) - 6.06) < 0.01);
@@ -34,6 +35,15 @@ test('each thing of a square is a street fitting by its name, stands on its foot
   assert.ok(highest({ kind: 'planter', high: 0.8, balls: 2 }) > 1.2);
   const across = cornersOf({ kind: 'globe', globes: 2 }).map(([x]) => x);
   assert.ok(Math.max(...across) > 0.6 && Math.min(...across) < -0.6);
+  // A cluster has distinct cups on both axes, with every globe at the same height.
+  const tips = cornersOf({ kind: 'globe', globes: 4, up: 4 }).filter(([, y]) => y > 4.23);
+  for (const [a, b] of [
+    [0.44, 0],
+    [-0.44, 0],
+    [0, 0.44],
+    [0, -0.44],
+  ])
+    assert.ok(tips.some(([x, , z]) => Math.hypot(x - a, z - b) < 0.01));
   // a boom lies across the way as long as told, or stands up
   assert.ok(Math.max(...cornersOf({ kind: 'boom', long: 4 }).map(([x]) => x)) > 4);
   assert.ok(highest({ kind: 'boom', long: 4 }) < 1.2 && highest({ kind: 'boom', long: 4, open: 1.4 }) > 4.5);
@@ -115,6 +125,16 @@ test('flowers fill their outline and leave the trunk its room', () => {
     assert.ok(Math.hypot(position[i] - 2, position[i + 2] - 3) < 1.3);
     assert.ok(position[i + 1] >= 1 && position[i + 1] < 1.4);
   }
+});
+
+test('a full head of petals stands higher and is lit from more sides than an open flower, on the same plants', () => {
+  const bed = { points: roundOutline(0, 0, 1), groundAt: flat, head: 0.034 },
+    [open, full] = [1, 3].map(layers => flowerBed({ ...bed, layers })),
+    sides = ({ normal }) => normal.filter((up, i) => i % 3 === 1 && up < 0.7).length;
+  assert.equal(full.position.length % 3, 0);
+  assert.ok(full.index.length > open.index.length * 1.5);
+  assert.ok(sides(full) > sides(open));
+  assert.ok(Math.max(...full.index) < full.position.length / 3);
 });
 
 test('beds of flowers are one mesh, with the plants of all of them', () => {
