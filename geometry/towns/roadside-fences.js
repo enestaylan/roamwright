@@ -132,12 +132,15 @@ export function roadsideFences({
   for (const row of rows)
     for (const whole of stretches(row, options))
       for (let i = 0; i < whole.length - 1; i += piece) {
-        const line = whole.slice(i, i + piece + 1);
-        if (line.length < 4) continue;
-        const near = buildStretch(straightened(line, 0.03), forms[row.form], heightAt, null),
+        // Keep the last one or two steps with their neighbour so a short tail never loses its wall.
+        const joinedEnd = whole.length - 1 - i - piece >= 3,
+          line = whole.slice(i, joinedEnd ? i + piece + 1 : undefined),
+          form = { ...forms[row.form], joinedStart: i > 0, joinedEnd },
+          near = buildStretch(straightened(line, 0.03), form, heightAt, null),
           [x, z] = line[Math.floor(line.length / 2)];
         solids.push(...near.solids);
-        walls.push({ near: near.parts, far: buildStretch(straightened(line, 0.15), forms[row.form], heightAt, far).parts, x, z });
+        walls.push({ near: near.parts, far: buildStretch(straightened(line, 0.15), form, heightAt, far).parts, x, z });
+        if (!joinedEnd) break;
       }
   return { walls, solids };
 }

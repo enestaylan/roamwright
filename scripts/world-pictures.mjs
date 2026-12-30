@@ -43,13 +43,13 @@ async function openWorld(browser, address) {
 }
 
 /** Draws the world from a view, and gives the picture as WebP in each of the sizes, under its limit of kilobytes. */
-async function pictureOf(page, { eye, look, hour, rain, fov, exposure = 1, without = [] }, sizes) {
+async function pictureOf(page, { eye, look, level, hour, rain, fov, exposure = 1, without = [] }, sizes) {
   const [{ size: largest }] = sizes;
   await page.setViewportSize(largest.height > largest.width || largest.width > TITLE_PICTURE.width ? largest : TITLE_PICTURE);
   await page.evaluate(
-    async ({ eye, look, hour, rain, fov, without, ROOM }) => {
+    async ({ eye, look, level, hour, rain, fov, without, ROOM }) => {
       const { camera, ground, sky, quality, people, scene } = window.world,
-        at = ([x, up, z]) => [x, ground(x, z) + up, z];
+        at = ([x, up, z]) => [x, (level ?? ground(x, z)) + up, z];
       quality.chooseQuality('high');
       if (hour !== undefined) sky.setHour(hour);
       camera.fov = fov ?? camera.fov;
@@ -78,7 +78,7 @@ async function pictureOf(page, { eye, look, hour, rain, fov, exposure = 1, witho
         scene.getObjectByName(name).visible = false;
       }
     },
-    { eye, look, hour, rain, fov, without, ROOM },
+    { eye, look, level, hour, rain, fov, without, ROOM },
   );
   await page.waitForTimeout(5400); // the light, the clouds and the far forms settle
   const taken = await page

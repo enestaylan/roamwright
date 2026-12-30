@@ -23,5 +23,6 @@ export { nearFarMesh } from './near-far-mesh.js';
 export { createFarHouses } from './far-houses.js';
 export { createFarTraffic } from './far-traffic.js';
 export { createFarCountry } from './far-country.js';
+export { quarterFenceMeshes } from './quarter-fences.js';
 export { WIRE_MESH, createWireMesh } from './wire-mesh.js';
 export { SHEET_GLASS, createSheetGlass } from './sheet-glass.js';
