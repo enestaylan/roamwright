@@ -4,6 +4,7 @@
 //   node scripts/open-pages.mjs [world...] [--times=3] [--keep]
 // Then a visitor walks up to its nearest house, in and out again where it is one to walk into, and a hundred metres away and back (`house-walk.mjs`): what is told
 // anew as one comes and goes must not need what the page let go of.
+// Ground lies wherever a visitor may be set down, from the first picture on and after they went about (`bare-ground.mjs`): it fails where the land has holes.
 // It fails too when a world holds more than its mark in `opening-held.json` once it stands: the megabytes of its script and arrays, and its workers.
 // `--keep` writes the marks anew: for a world that is new or was meant to grow, and to say so.
 // `--times` opens them one after another, so many times each, and says what each world's time went to until its first picture stood: how fast a page
@@ -14,6 +15,7 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { chromium } from 'playwright';
 import fewCores from '../tools/few-cores.cjs';
+import { bareGround } from './bare-ground.mjs';
 import { WALKED_WITHIN, walkByHouse } from './house-walk.mjs';
 import { stagePages } from './stage-pages.mjs';
 
@@ -32,6 +34,7 @@ const TYPES = {
   GOES_WITHIN = 10000, // milliseconds in which a title goes once all of the world stands
   RESTS_WITHIN = 90000, // milliseconds in which it has let go of what it was raised from, on a busy Mac too
   RESTS = 3, // looks in a row that must find nothing more let go
+  BARE = 0.03, // of a land's area at most: the cellars under its houses, and corners behind the last of them
   OVER = { share: 1.12, more: 4 }; // how far over its mark a world may be: chance crowds, and what the collector leaves
 
 /** Serves a folder as the public host does: a folder's address gives its page, and what is not there is a 404. */
@@ -84,6 +87,11 @@ async function openWorld(browser, address, hasAll) {
     .catch(() => faults.add(`does not stand after ${STANDS_WITHIN / 1000} s`));
   await Promise.race([stands, stopped]);
   const took = await page.evaluate(() => ({ stands: Math.round(performance.now()), ...window.world?.took })).catch(() => null);
+  const lookForGround = async when => {
+    const { share, at } = await page.evaluate(bareGround).catch(error => ({ share: 0, at: void faults.add(error.message) }));
+    if (share > BARE) faults.add(`no ground lies on ${(share * 100).toFixed(1)} % of its land ${when}, first at x ${at[0]}, z ${at[1]}`);
+  };
+  if (!faults.size) await lookForGround('as it opens');
   await page.waitForTimeout(AFTER);
   // the title goes once those near stand: one that stays on while everybody does waits for what was never told
   const goes = await page
@@ -104,6 +112,7 @@ async function openWorld(browser, address, hasAll) {
     walked =
       held &&
       (await page.evaluate(walkByHouse, { pace: 12, rests: 2, within: WALKED_WITHIN }).catch(error => void faults.add(error.message)));
+  if (walked) await lookForGround('after one went about in it');
   await page.close();
   return { faults: [...faults], took, held, walked };
 }

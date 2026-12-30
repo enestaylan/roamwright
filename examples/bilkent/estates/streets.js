@@ -107,7 +107,7 @@ const ROWS = [
   { a: [158, -1346], b: [184, -1319], deep: 5, lay: 'birds', taken: 0.36 },
   // Bilkent Park: the inner sides of both crescents, the lot in the south, the long lots by the towers
   { a: [902, -1411], b: [932, -1396], deep: 5, lay: 'park', taken: 0.38 },
-  { a: [818, -1294], b: [838, -1279], deep: 5, lay: 'park', taken: 0.31 },
+  { a: [820, -1296.6], b: [839, -1280.3], deep: 5, lay: 'park', taken: 0.31 },
   { a: [826, -1240], b: [778, -1249], deep: 5, lay: 'park', taken: 0.29 },
   { a: [776, -1094], b: [822, -1078], deep: 5, lay: 'park', taken: 0.42 },
   { a: [820, -1072], b: [773, -1088], deep: 5, lay: 'park', taken: 0.35 },
@@ -189,8 +189,17 @@ function alongKerbs() {
   return places;
 }
 
-/** @returns {object[]} Where a car may stand in the estates: the middle of each place, the turn of a car in it and how likely it is taken, for `carsInBays`. */
-export const estateBays = () => [...rows.flatMap(({ bays }) => bays), ...alongKerbs()].filter(({ x, z }) => !isBuilt(x, z));
+/**
+ * Where a car may stand in the estates: the middle of each place, the turn of a car in it and how likely it is taken, for `carsInBays`.
+ *
+ * @param {(x: number, z: number) => boolean} isOnRoad As `roadSheet` gives it: along the kerb nobody stands within five metres of a road of the campus.
+ * @returns {object[]}
+ */
+export const estateBays = isOnRoad =>
+  [
+    ...rows.flatMap(({ bays }) => bays),
+    ...alongKerbs().filter(({ x, z, way: [dx, dz] }) => ![-5, -2.5, 0, 2.5, 5].some(off => isOnRoad(x + dx * off, z + dz * off))),
+  ].filter(({ x, z }) => !isBuilt(x, z));
 
 // Humps: Atmaca's is a table in white and yellow, those of Bilkent Park rows of dashes.
 const HUMPS = { stripes: '190,-1415', dashes: '731,-1183 735,-1083' },
@@ -234,6 +243,32 @@ export function streetAreas() {
     ...STREETS.map(street => ({ ...laid(street.lay), ...reach(street, -0.75) })),
   ];
 }
+
+const INTO = 8, // metres of a street's end that are looked over for the edge of the road it comes out of
+  ACROSS = 9; // places across it
+/**
+ * Where a street runs out of a road of the campus: that road's asphalt lies over the street, and its kerb is open there.
+ *
+ * @param {(x: number, z: number) => boolean} isOnRoad As `roadSheet` gives it.
+ * @returns {object[]} A piece of the street over each kerb, as areas told after the roads.
+ */
+export const streetMouths = isOnRoad =>
+  STREETS.flatMap(({ line, width, lay }) =>
+    [line, line.toReversed()].flatMap(([[ax, az], ...rest]) => {
+      const [bx, bz] = rest.find(([x, z]) => Math.hypot(x - ax, z - az) > INTO / 2) ?? rest.at(-1),
+        long = Math.hypot(bx - ax, bz - az),
+        [dx, dz] = [(bx - ax) / long, (bz - az) / long],
+        at = (along, out) => [ax + dx * along - dz * out, az + dz * along + dx * out],
+        edge = Array.from({ length: ACROSS }, (_, i) => {
+          const out = (i / (ACROSS - 1) - 0.5) * width;
+          for (let along = INTO; along > -1; along -= 0.05) if (isOnRoad(...at(along, out))) return along < INTO ? [along, out] : null;
+          return null;
+        });
+      if (edge.some(place => !place)) return [];
+      const over = more => edge.map(([along, out]) => at(along + more, out));
+      return [{ ...LAY[lay].road, points: [...over(0), ...over(0.7).reverse()] }];
+    }),
+  );
 
 const lots = [...rows.map(({ points }) => points), ...DECKS].map(points => ({
   points,

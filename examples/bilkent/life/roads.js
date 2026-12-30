@@ -94,5 +94,5 @@ export const startRoads = (heightAt, onFoot) =>
     line: { line: CIRCUIT, stops: STOPS, count: 3, right: 1.85 },
     heightAt,
     onFoot,
-    seed: 4,
+    seed: 1,
   });

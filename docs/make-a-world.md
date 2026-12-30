@@ -261,7 +261,7 @@ await createWorld({
 
 `bentOutline` makes the bends of an outline round that a map tells by a point every few metres, and leaves its corners sharp. What else lies in the ground is laid as more areas: `carPark` paints a lot's bays and says where in them a car stands, `kerbIron` sets gullies along a road, `ironCover` and `slotDrain` go into paving.
 
-**The streets of a town** need no areas of your own: `pavedWays` lays each along its line with what belongs to its make, `street`, `lane`, `alley`, `road`, `path` or `steps`: setts or slabs that follow every bend, gutters, kerbs, pavements, a stair that climbs as the hill does. `pavedSquare` rings a square's middle with bands of another stone. `round` lays the country beyond in broad squares, and `sea` draws the water at `seaLevel`.
+**The streets of a town** need no areas of your own: `pavedWays` lays each along its line with what belongs to its make, `street`, `lane`, `alley`, `road`, `path` or `steps`: setts or slabs that follow every bend, gutters, kerbs, pavements, a stair that climbs as the hill does. `pavedSquare` rings a square's middle with bands of another stone. `round` lays the country beyond in broad squares, and `sea` draws the water at `seaLevel`. Has that country roads of its own over kilometres, give `round` a `later`: what lies farther off than so many metres shows them plainly, without kerbs, and is laid finely as the visitor comes near, or before a search sets them down there.
 
 ```js
 import { pavedSquare, pavedWays } from 'roamwright/geometry/ground/paved-ways.js';

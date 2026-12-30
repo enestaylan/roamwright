@@ -53,6 +53,7 @@ import { orderTrees } from './estates/work.js';
 import { graduateStands } from './graduate-stands.js';
 import { campusGround } from './ground.js';
 import { standOdeon } from './odeon/stand.js';
+import { roadSheet } from './outskirts.js';
 import { groups, places, views } from './place.js';
 import { plantCampus } from './planting.js';
 import { campusLife } from './life/people.js';
@@ -181,7 +182,11 @@ function build(world) {
   const buses = life.show(world, kit.glass),
     parked = [
       ...carsInBays([...BAYS, ...coffeeGrounds.bays], { heightAt: land.groundAt, seed: 5, taken: PARKED_SHARE }),
-      ...carsInBays([...estateBays(), ...clubBays()], { heightAt: land.groundAt, seed: 6, taken: ({ taken }) => taken }),
+      ...carsInBays([...estateBays(roadSheet().isOnRoad), ...clubBays()], {
+        heightAt: land.groundAt,
+        seed: 6,
+        taken: ({ taken }) => taken,
+      }),
     ],
     estates = standEstates(world, kit),
     { renderer, scene, camera, workers } = world,

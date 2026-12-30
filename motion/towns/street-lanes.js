@@ -26,6 +26,8 @@ import { beside } from '../../geometry/towns/street-plan.js';
 const STRAIGHT_ON = 0.6, // radians within which one goes straight on
   PIECES = 12, // of a link
   ROUND = 4, // metres a second round an island
+  WIDER = [1.2, 1.4, 1.7, 0.8, 0.6], // times as far as usual that a bend is drawn out, tried in turn, to keep
+  OFF_KERB = 0.5, // metres of road on either side of its middle line
   APART = 2.5, // metres: two links nearer each other than that cannot be driven at once
   AWAY = 1, // metres of a link that leads out of the map
   BEFORE_LINE = 0.35, // metres a vehicle stops before a line
@@ -125,8 +127,8 @@ function lanesOf(leg, number, drive) {
   return lanes;
 }
 
-// A smooth way from the end of one lane to the beginning of another.
-function linkWay(from, to) {
+// A smooth way from the end of one lane to the beginning of another, drawn out so many times as far as usual.
+function linkWay(from, to, wider = 1) {
   const [ax, az] = from.way.pts.at(-1),
     [bx, bz] = to.way.pts[0],
     leaves = headingAt(from.way, true),
@@ -134,7 +136,7 @@ function linkWay(from, to) {
     chord = Math.hypot(bx - ax, bz - az),
     // a quarter circle wants its handles longer than a line that only sways
     bend = Math.acos(Math.max(-1, Math.min(1, leaves[0] * enters[0] + leaves[1] * enters[1]))),
-    handle = chord * (0.33 + 0.06 * Math.min(1, bend / 1.57) + 0.28 * Math.max(0, bend / 1.57 - 1)),
+    handle = wider * chord * (0.33 + 0.06 * Math.min(1, bend / 1.57) + 0.28 * Math.max(0, bend / 1.57 - 1)),
     points = Array.from({ length: PIECES + 1 }, (_, i) => {
       const t = i / PIECES,
         u = 1 - t,
@@ -145,6 +147,27 @@ function linkWay(from, to) {
       ];
     });
   return { way: wayThrough(points), bend, chord };
+}
+
+// The first of them that keeps off the kerb all along, or the usual one.
+function clearWay(from, to, isRoad) {
+  const isClear = ({ way }) => {
+      const at = {};
+      // every half metre: an island may be narrower than a piece of the bend is long
+      for (let s = OFF_KERB; s < way.length - OFF_KERB / 2; s += OFF_KERB) {
+        const { x, z, dx, dz } = along(way, s, at),
+          to = OFF_KERB / (Math.hypot(dx, dz) || 1);
+        if (![-to, 0, to].every(side => isRoad([x - dz * side, z + dx * side]))) return false;
+      }
+      return true;
+    },
+    usual = linkWay(from, to);
+  if (isClear(usual)) return usual;
+  for (const wider of WIDER) {
+    const other = linkWay(from, to, wider);
+    if (isClear(other)) return other;
+  }
+  return usual;
 }
 
 // The same where an island lies between: round it on the road.
@@ -202,7 +225,7 @@ const near = (one, other) => {
  * @param {'right' | 'left'} [options.drive='right'] The side of the road vehicles keep to.
  * @param {boolean} [options.through=false] Whether what comes to the end of a street drives on out of the map and comes in at another end; it turns back
  *   there if not, and on a one-way street it always drives on.
- * @param {(point: number[]) => boolean} [options.isRoad] Whether `[x, z]` is road: a turn over an island is not taken where a lane leads on otherwise, and goes round it where not.
+ * @param {(point: number[]) => boolean} [options.isRoad] Whether `[x, z]` is road: a turn keeps half a metre off the kerb where it can; one over an island is not taken where a lane leads on otherwise, and goes round it where not.
  * @returns {{ lanes: Lane[], links: Link[], crossings: Map<number, { leg: number, end: number, node: number }> }} `crossings`: where
  *   people cross, by the numbers the lanes give; twice the street's number, one more at its far end.
  */
@@ -242,7 +265,7 @@ export function streetLanes(plan, { drive = 'right', through = false, isRoad = (
       }
       const others = going.filter(to => to.leg !== from.leg),
         out = others.length ? choices(from, others, drive) : going.map(to => ({ to, turn: Math.PI }));
-      const ways = out.map(each => ({ ...each, ...linkWay(from, each.to) })),
+      const ways = out.map(each => ({ ...each, ...clearWay(from, each.to, isRoad) })),
         paved = ways.filter(({ way }) => way.pts.every(point => isRoad(point)));
       for (const { to, turn, way, bend, chord, isRound } of paved.length
         ? paved

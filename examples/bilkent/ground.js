@@ -34,7 +34,7 @@ import { clubAreas } from './estates/club.js';
 import { estateCourts } from './estates/courts.js';
 import { pathAreas } from './estates/paths.js';
 import { pondAreas } from './estates/pond.js';
-import { STREETS, streetAreas } from './estates/streets.js';
+import { STREETS, streetAreas, streetMouths } from './estates/streets.js';
 import { estateCover, woodCover } from './estates/wood.js';
 import { AT, FOOTPRINT, SHELF, landUnder, shelfAt } from './odeon/figures.js';
 import { onRoads } from './roads.js';
@@ -324,6 +324,7 @@ export function campusGround(plans) {
         ...walks.filter(pastCampus),
         ...junctions.islands,
         ...coffeeGrounds.areas, // its drive ends under the avenue
+        ...streetAreas(),
         ...asphalt.filter(isOver),
         ...junctions.corners,
         ...pavement.filter(pastCampus),
@@ -332,7 +333,7 @@ export function campusGround(plans) {
         ...pondAreas(),
         ...clubAreas(),
         ...estateCourts(bareLand).areas,
-        ...streetAreas(),
+        ...streetMouths(roadSheet().isOnRoad),
       ],
       cover: createNaturalCover({
         ...{ country: 'steppe', seed: 7, held: 6, tones: { straw: 0x979064, grass: 0x86855a } },
