@@ -1998,10 +1998,6 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 `beamRoof` of `geometry/towns/shed-parts.js`: [its smallest example](geometry-towns-s-z.md#a-roof-of-boards-over-an-open-shed-or-a-hall-with-no-ceiling-its-rafters-seen-from-within).
 
-## A roof of unequal slopes round one point, a tent-shaped roof, a roof that ends in a step
-
-`roundSlopes` of `geometry/premises/sloped-roof.js`: [its smallest example](geometry-premises.md#a-roof-of-unequal-slopes-round-one-point-a-tent-shaped-roof-a-roof-that-ends-in-a-step).
-
 ## A roof or a wall that falls in, beam by beam and stone by stone
 
 `createLoosePieces` of `rendering/props/loose-pieces.js`: [its smallest example](rendering-props.md#a-roof-or-a-wall-that-falls-in-beam-by-beam-and-stone-by-stone).
@@ -2009,6 +2005,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 ## A roof over a door or an entrance: a flat, folded, arched or glass canopy, on posts or hung from the wall
 
 `entranceCanopy` of `geometry/props/canopy-parts.js`: [its smallest example](geometry-props-a-f.md#a-roof-over-a-door-or-an-entrance-a-flat-folded-arched-or-glass-canopy-on-posts-or-hung-from-the-wall).
+
+## A roof whose slopes fall inward to a court, a roof of sheet with standing seams, a roof of unequal slopes round one point, a tent-shaped roof, a roof that ends in a step
+
+`roundSlopes` of `geometry/premises/sloped-roof.js`: [its smallest example](geometry-premises.md#a-roof-whose-slopes-fall-inward-to-a-court-a-roof-of-sheet-with-standing-seams-a-roof-of-unequal-slopes-round-one-point-a-tent-shaped-roof-a-roof-that-ends-in-a-step).
 
 ## A roof whose tiles are seen one by one, whole or with a hole in it
 

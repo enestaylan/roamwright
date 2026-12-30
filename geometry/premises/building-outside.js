@@ -21,6 +21,7 @@ import { C } from '../builder/primitives.js';
 import { addPane } from '../towns/city-window.js';
 import { cleanOutline, convexParts, cutBy } from '../../math/plane/polygon-cut.js';
 import { insidePolygon } from '../../math/plane/polygon.js';
+import { FRONT_DEFAULTS } from './front-plan.js';
 import { gabledRoof } from './gabled-roof.js';
 import { FOOTING, SLAB } from './plan-rooms.js';
 import { openTop } from './building-solids.js';
@@ -30,7 +31,8 @@ import { lay } from './level-faces.js';
 import { EDGE, buildChimneys, pitchRoof } from './pitched-roof.js';
 import { buildLanternOutside } from './roof-lantern.js';
 import { endUnder, seamsOf } from './roof-seams.js';
-import { buildSlopes, roofHeight } from './sloped-roof.js';
+import { buildSlopes, raisedWalls, roofHeight } from './sloped-roof.js';
+import { wallRound } from './wall-round.js';
 import { buildRoofLightFrame, roofLightsOver, roundRoofLights } from './roof-lights.js';
 
 const FELT = 0x77736b,
@@ -80,7 +82,8 @@ export function buildOutside(building) {
       { frame } = wallFrame(front.from, front.to, 0),
       own = walls.filter(wall => wall.front === front),
       isTop = front.storeys.includes(last),
-      isUnder = (isPitched || isSloped) && isTop;
+      raised = raisedWalls(roof, front),
+      isUnder = ((isPitched || isSloped) && isTop) || raised.length > 0;
     buildFront(faces, front, {
       fronts,
       foot: first ? storeys[first].y - (grounded ? FOOTING : SLAB) : base - FOOTING,
@@ -133,6 +136,13 @@ export function buildOutside(building) {
     if (isSloped && isTop) {
       endUnder(faces, begins, underRoof, seams);
       endUnder(painted, paneBegins, underRoof); // whole: each is one pane
+    }
+    for (const { from, to, high } of raised) {
+      const last = faces.faces;
+      faces.place(frame, OPEN_SKY);
+      use(faces, { ...FRONT_DEFAULTS.wall, ...front.words.wall, ...front.own?.at(-1)?.wall, seed: (front.number * 17 + 5) & 255 });
+      wallRound(faces, { across: [from, to], up: [front.levels.at(-1), high] });
+      endUnder(faces, last, underRoof, seams);
     }
   }
   faces.place(wallFrame([0, 0], [1, 0], 0).frame, OPEN_SKY);

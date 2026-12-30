@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { buildOutside } from '../geometry/premises/building-outside.js';
 import { readBuilding } from '../geometry/premises/building-plan.js';
+import { balconyBays, balconyPlaces } from '../geometry/premises/front-balconies.js';
 import { houseBody } from '../geometry/premises/house-body.js';
 
 const flats = balconies =>
@@ -39,4 +40,19 @@ test('one that is glazed in has a pane that is always painted, in the order of t
   assert.equal(painted.faces, panes.length);
   panes.forEach(({ first }, i) => assert.equal(first, i));
   assert.ok(panes.some(({ cells, isDoor }) => !cells.length && !isDoor));
+});
+
+test('those side by side and over one another are one bay, with one frame round it', () => {
+  const told = { at: [3, 6, 9, 18, 21], wide: 3, from: 1 },
+    bays = balconyBays(balconyPlaces(told, { length: 30, levels: [0, 3, 6, 9] }));
+  assert.deepEqual(bays, [
+    { u0: 1.5, u1: 10.5, first: 1, last: 2 },
+    { u0: 16.5, u1: 22.5, first: 1, last: 2 },
+  ]);
+  const cheeks = { thick: 0.08, surface: 'metal', colour: 0x55585a },
+    count = more => buildOutside(flats({ ...told, least: 15, kinds: 'tubes', cheeks, ...more })).faces.faces;
+  // on both long walls two bays, each of two sides, a head and a foot
+  const more = count({ surround: { thick: 0.25 } }) - count();
+  assert.ok(more >= 2 * 2 * (2 * 5 + 2 * 3) && more < 120, `${more}`);
+  assert.throws(() => count({ kinds: 'rail' }), /of the kind "rail"/);
 });

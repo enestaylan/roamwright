@@ -1,6 +1,7 @@
 /**
  * A roof told slope by slope: each a level-edged or tilted piece of a plane, told by its corners with their heights. For what no rule of hips gives: a roof of
- * unequal slopes round one point, one that ends in a step, two sheds back to back. The house's walls go up to its underside, a room may let its ceiling follow
+ * unequal slopes round one point, one that ends in a step, two sheds back to back, slopes that fall inward to a court. The house's walls go up to its underside, also
+ * past the ceilings of the last storey, a room may let its ceiling follow
  * it (`ceiling: { follows: 'roof' }`), its slopes stop whoever flies and bear whoever lands. Worker-safe.
  *
  * ```js
@@ -19,7 +20,7 @@
  * ```
  *
  * @level part
- * @need a roof of unequal slopes round one point, a tent-shaped roof, a roof that ends in a step
+ * @need a roof whose slopes fall inward to a court, a roof of sheet with standing seams, a roof of unequal slopes round one point, a tent-shaped roof, a roof that ends in a step
  * @module
  */
 import { cleanOutline, cutBy, splitByLine } from '../../math/plane/polygon-cut.js';
@@ -42,6 +43,7 @@ export const SLOPED = Object.freeze({
 
 const FLAT = 0.02, // metres a corner may lie off the plane of its slope
   BAND = 0.35, // metres of height between two layers of what bears whoever stands on it
+  SEAM = 0.018, // metres, half of a raised seam of sheet
   STEP = 0.03, // metres the face of a step stands before the line the two slopes meet in
   LEVEL = 0.03, // the steepness under which an edge is level, and has a gutter
   LEVEL_FRAME = wallFrame([0, 0], [1, 0], 0).frame;
@@ -131,8 +133,8 @@ function planeOf(points, where) {
 /**
  * Reads the slopes of a roof.
  *
- * @param {object} told `slopes`: each `[[x, y, z], ...]`, convex and flat, counter-clockwise from above, `y` metres over the ground floor. `thick`, metres, and `edge`, `under`, `gutter`,
- *   `caps`: {@link SLOPED}; `gutter: null` and `caps: null` leave them out, `under` may have `boards` (`hung-ceiling.js`), `step` is the stuff of the faces
+ * @param {object} told `slopes`: each `[[x, y, z], ...]`, convex and flat, counter-clockwise from above, `y` metres over the ground floor, or `{ points, surface, colour, wear }` where one is of other stuff than the roof. `thick`, metres, and `edge`, `under`, `gutter`,
+ *   `caps`: {@link SLOPED}; `seams`, metres from one raised seam of sheet to the next up the fall, none unless told; `gutter: null` and `caps: null` leave them out, `under` may have `boards` (`hung-ceiling.js`), `step` is the stuff of the faces
  *   between a slope and a lower one, that of `under` unless told. `lantern`: `roof-lantern.js`.
  * @param {string} where Whose it is, for what is refused.
  * @returns {object} The same with what is not told filled in, and each slope with its `plan`, `[x, z]` points, and its `plane`, `{ a, b, c }`.
@@ -145,11 +147,10 @@ export function readSlopes(told, where) {
     lantern: told.lantern ? readLantern(told.lantern, where) : null,
     thick: told.thick ?? SLOPED.thick,
     ...{ edge: part('edge'), under: part('under'), gutter: part('gutter'), caps: part('caps') },
-    slopes: told.slopes.map((points, i) => ({
-      points,
-      plan: points.map(([x, , z]) => [x, z]),
-      plane: planeOf(points, `${where}: slope ${i} of the roof`),
-    })),
+    slopes: told.slopes.map((slope, i) => {
+      const { points, ...own } = Array.isArray(slope) ? { points: slope } : slope;
+      return { points, own, plan: points.map(([x, , z]) => [x, z]), plane: planeOf(points, `${where}: slope ${i} of the roof`) };
+    }),
   };
 }
 
@@ -168,6 +169,27 @@ export function roofHeight(roof, x, z) {
     if (most === null || high > most) most = high;
   }
   return most;
+}
+
+/**
+ * Where a wall goes on past its last ceiling up to a sloped roof that lies higher.
+ *
+ * @param {object} roof Of `readBuilding`. @param {object} front Of it `from`, `to`, `levels`, `bare`, the stretches of its top that nothing stands on, and `words`: one whose
+ *   `crown` is of the kind `none` ends where it does, as below a porch that is cut into the house.
+ * @returns {{ from: number, to: number, high: number }[]} Metres along the wall, `high` the highest the roof's underside is over that stretch.
+ */
+export function raisedWalls(roof, { from, to, levels, bare = [], words }) {
+  if (roof.kind !== 'sloped' || words?.crown?.kind === 'none') return [];
+  const long = farFrom(from, to),
+    top = levels.at(-1),
+    at = u => roofHeight(roof, from[0] + ((to[0] - from[0]) * u) / long, from[1] + ((to[1] - from[1]) * u) / long);
+  return bare.flatMap(({ from: begins, to: ends }) => {
+    const count = Math.max(2, Math.ceil((ends - begins) / 2)),
+      over = Array.from({ length: count + 1 }, (_, i) => at(begins + ((ends - begins) * i) / count));
+    if (over.includes(null)) return [];
+    const high = Math.max(...over) - roof.thick;
+    return high > top + 0.02 ? [{ from: begins, to: ends, high }] : [];
+  });
 }
 
 /**
@@ -254,10 +276,13 @@ function layTiled(faces, piece, { a, b, c }) {
  * @param {number[][][]} within The house under it, as convex pieces: there it has its rooms' ceilings for an underside.
  */
 export function buildSlopes(faces, roof, within) {
-  const { slopes, thick, edge, under, step, gutter, caps, lantern } = roof;
+  const { slopes, thick, edge, under, step, gutter, caps, lantern, seams } = roof;
   faces.place(LEVEL_FRAME, OPEN_SKY);
-  use(faces, roof);
-  for (const { plan, plane } of slopes) layTiled(faces, plan, plane);
+  for (const { plan, plane, own } of slopes) {
+    use(faces, { ...roof, ...own });
+    layTiled(faces, plan, plane);
+  }
+  if (seams) for (const slope of slopes) laySeams(faces, slope, seams);
   use(faces, under);
   for (const { plan, plane } of slopes) {
     const out = within.reduce((list, part) => list.flatMap(piece => cutBy(piece, part).outside), [plan]);
@@ -310,6 +335,28 @@ export function buildSlopes(faces, roof, within) {
       [from, to].every(([x, y, z]) => Math.abs(heightOn(other, x, z) - y) < SAME)
     )
       buildCap(faces, [from, to], { ...caps, colour: caps.colour ?? roof.colour });
+  }
+}
+
+// The raised seams of a roof of sheet, from its low edge to its high one.
+function laySeams(faces, { plan, plane }, apart) {
+  const steep = Math.hypot(plane.a, plane.b),
+    [ux, uz] = steep < 1e-6 ? [0, 1] : [plane.a / steep, plane.b / steep],
+    own = plan.map(([x, z]) => [z * ux - x * uz, x * ux + z * uz]), // along the eaves, up the fall
+    [begins, ends] = [Math.min, Math.max].map(most => most(...own.map(([along]) => along)));
+  for (let along = Math.ceil((begins + SEAM) / apart) * apart; along < ends - SEAM; along += apart) {
+    const met = own.flatMap(([a0, u0], i) => {
+      const [a1, u1] = own[(i + 1) % own.length];
+      return a0 < along !== a1 < along ? [u0 + ((u1 - u0) * (along - a0)) / (a1 - a0)] : [];
+    });
+    if (met.length < 2 || Math.abs(met[1] - met[0]) < apart / 2) continue;
+    faces.bar(
+      ...[Math.min(...met), Math.max(...met)].map(up => {
+        const [x, z] = [up * ux - along * uz, up * uz + along * ux];
+        return [x, heightOn(plane, x, z) + SEAM, z];
+      }),
+      SEAM,
+    );
   }
 }
 

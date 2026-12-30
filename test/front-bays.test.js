@@ -1,0 +1,55 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { CityFaces } from '../geometry/builder/city-surface.js';
+import { buildFront } from '../geometry/premises/front-faces.js';
+import { FRONT_DEFAULTS, planFront, windowsOfBays } from '../geometry/premises/front-plan.js';
+
+const LEVELS = [0, 3.5, 7],
+  LENGTH = 20,
+  wall = words => ({
+    ...{ from: [0, 0], to: [LENGTH, 0], length: LENGTH, levels: LEVELS, lowest: 0, storeys: [0, 1], number: 0, holes: [] },
+    words: { ...FRONT_DEFAULTS, windows: null, crown: { kind: 'none' }, ...words },
+  }),
+  cornersOf = words => {
+    const faces = new CityFaces();
+    buildFront(faces, wall(words), { foot: 0 });
+    const { position } = faces.parts();
+    return Array.from({ length: position.length / 3 }, (_, i) => [...position.slice(i * 3, i * 3 + 3)]);
+  };
+
+test('a bay has windows of its own, and every other one has them the other way round', () => {
+  const of = [{ at: 1, width: 0.8 }, { at: 3.2, width: 2.4 }], // prettier-ignore
+    plain = windowsOfBays({ every: 5, of }, LENGTH),
+    mirrored = windowsOfBays({ every: 5, of, mirror: true }, LENGTH);
+  assert.deepEqual(plain.map(({ at }) => at), [1, 3.2, 6, 8.2, 11, 13.2, 16, 18.2]); // prettier-ignore
+  assert.deepEqual(mirrored.map(({ width }) => width), [0.8, 2.4, 2.4, 0.8, 0.8, 2.4, 2.4, 0.8]); // prettier-ignore
+  const holes = planFront({ windows: { every: 5, of, mirror: true } }, { length: LENGTH, levels: LEVELS });
+  assert.equal(holes.length, 16);
+  assert.ok(Math.abs(holes.filter(({ storey }) => storey === 0)[2].u0 - (10 - 3.2 - 1.2)) < 1e-9);
+});
+
+test('piers stand where they are told and rise past the wall', () => {
+  const highest = words => Math.max(...cornersOf(words).map(([, y]) => y)),
+    piers = { at: [0, 4, 13, 20], width: 0.4, out: 0.9 },
+    before = new Set(cornersOf({ piers }).filter(([, , z]) => Math.abs(z) > 0.8).map(([x]) => Math.round(x))); // prettier-ignore
+  assert.deepEqual(
+    [...before].sort((a, b) => a - b),
+    [0, 4, 13, 20],
+  );
+  assert.ok(highest({ piers: { ...piers, past: 0.9 } }) > highest({ piers }) + 0.85);
+});
+
+test('a parapet stands off its wall in pieces between the piers, their ends cut back', () => {
+  const piers = { every: 5, width: 0.4, out: 1 },
+    band = { low: -0.4, high: 1, back: 1.1, out: 1.3, storeys: [1] },
+    far = (words, off) => cornersOf(words).filter(([, , z]) => Math.abs(Math.abs(z) - off) < 0.01).map(([x]) => x), // prettier-ignore
+    pieces = { slant: 0.2, gap: 0.02 };
+  assert.ok(far({ piers, bands: { ...band, pieces } }, 1.3).length >= 16, 'four pieces');
+  const fronts = far({ piers, bands: { ...band, pieces } }, 1.3).filter(x => x > 2.5 && x < 7.5),
+    backs = far({ piers, bands: { ...band, pieces } }, 1.1).filter(x => x > 2.5 && x < 7.5);
+  assert.ok(Math.min(...fronts.map(x => Math.abs(x - 5))) > Math.min(...backs.map(x => Math.abs(x - 5))) + 0.15);
+  // it may rise over the wall's top
+  const top = bands => Math.max(...cornersOf({ bands }).map(([, y]) => y));
+  assert.ok(top({ ...band, storeys: [2], past: true }) > 7.9);
+  assert.ok(top({ ...band, storeys: [2] }) < 7.2);
+});

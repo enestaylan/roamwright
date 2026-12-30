@@ -74,13 +74,15 @@ const meets = ({ cos, sin }, out, itsOut) => (out * cos - itsOut) / sin;
  * @param {number[]} o.across Its left and right, metres along the wall, the corners of the wall where it goes on round them.
  * @param {number[]} o.up Its foot and top, metres.
  * @param {number[]} o.deep Its back and front, metres out of the wall.
- * @param {({ at: { cos: number, sin: number }, deep: number[] } | null)[]} [o.ends] What it meets at its left and its right: the turn (`cornerOf`), and the back and the front of the other. Null: it ends square, and closed.
+ * @param {({ at: { cos: number, sin: number }, deep: number[] } | { slant: number } | null)[]} [o.ends] What it meets at its left and its right: the turn (`cornerOf`), and the back and the front of the other. Null: it ends square, and closed.
+ *   `{ slant }`: closed too, its front that many metres shorter there than its back.
  * @param {number} [o.sides] Which faces it has (`SIDE`); all but the back if not given.
  */
 export function layMitred(faces, { across: [u0, u1], up: [v0, v1], deep: [rear, front], ends = [null, null], sides = SIDE.noBack }) {
   const far = Math.max(Math.abs(rear), Math.abs(front)) * FARTHEST,
-    cut = ends.map(end => {
+    cut = ends.map((end, i) => {
       if (!end) return null;
+      if (end.slant) return [0, i ? -end.slant : end.slant];
       const both = [meets(end.at, rear, end.deep[0]), meets(end.at, front, end.deep[1])];
       return both.every(value => Math.abs(value) <= Math.max(far, 0.01)) ? both : null;
     }),
@@ -95,6 +97,8 @@ export function layMitred(faces, { across: [u0, u1], up: [v0, v1], deep: [rear, 
   if (has(SIDE.right) && !cut[1]) faces.slab([u0, u1], [v0, v1], [rear, front], SIDE.right);
   // a row of two corners, from left to right
   const row = (ends, up, out) => ends.map(u => [u, up, out]);
+  if (has(SIDE.left) && ends[0]?.slant) faces.face([[lefts[0], v0, rear], [lefts[1], v0, front], [lefts[0], v1, rear], [lefts[1], v1, front]]); // prettier-ignore
+  if (has(SIDE.right) && ends[1]?.slant) faces.face([[rights[1], v0, front], [rights[0], v0, rear], [rights[1], v1, front], [rights[0], v1, rear]]); // prettier-ignore
   if (has(SIDE.top)) faces.face([...row(fronts, v1, front), ...row(backs, v1, rear)]);
   if (has(SIDE.bottom)) faces.face([...row(backs, v0, rear), ...row(fronts, v0, front)]);
   if (has(SIDE.back)) faces.face([...row([...backs].reverse(), v0, rear), ...row([...backs].reverse(), v1, rear)]);
