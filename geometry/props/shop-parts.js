@@ -196,11 +196,12 @@ export const queueRail = definePart(
   },
 );
 
-/** A table on one foot, round or square. Joint: `top`. */
+/** A table on one foot, round or rectangular. Joint: `top`. */
 export const footTable = definePart(
   'footTable',
   {
     wide: [0.7, 0.2, 3, 'm'],
+    deep: [null, 0.2, 3, 'm'], // as wide unless given, for a rectangular top
     high: [0.74, 0.2, 1.3, 'm'], // 1.1 to stand at
     round: [true],
     thick: [0.026, 0.005, 0.2, 'm'],
@@ -232,7 +233,7 @@ export const footTable = definePart(
           builder,
           [-half, high - thick / 2, 0],
           [half, high - thick / 2, 0],
-          { wide, thick, ease: detail ? 0 : 0.004, step: Infinity, end: 1 },
+          { wide: own.deep ?? wide, thick, ease: detail ? 0 : 0.004, step: Infinity, end: 1 },
           C(top),
         );
     });

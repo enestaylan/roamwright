@@ -855,6 +855,8 @@ Their parts, for things of your own:
 | `geometry/props/window-blind.js`   | `windowBlind`                                                                              |
 | `geometry/props/service-parts.js`  | `ceilingTruss`, `ceilingHead`, `airGrille`, `wireDuct`, `airUnit`, `wasteBin`              |
 
+A pedestal table takes the depth of its setting. Give `footTable` a rectangular top with `{ round: false, wide: 0.9, deep: 0.7 }`, or leave out `deep` for a square. In `tableWithChairs` give the dimensions to the group and set `table: { thing: 'footTable', round: false }`.
+
 A wall-mounted `extinguisher` can hang on its hook or behind glass. Give it `cabinet: true` for a `wallCase`, with `enamel` for the colour of its frame. The case fits the bottle and its handle. The sign stays above the case unless `sign: 0` leaves it off. `extinguisherRoom({ cabinet: true })` from `geometry/props/doorside-parts.js` gives the space to reserve from the wall and floor in metres.
 
 ## A shop full of goods

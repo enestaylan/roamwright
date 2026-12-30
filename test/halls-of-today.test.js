@@ -26,7 +26,7 @@ import { planFront } from '../geometry/premises/front-plan.js';
 import { cashMachine, coolingBox, doormat, extinguisher } from '../geometry/props/doorside-parts.js';
 import { displayScreen, framedPicture, plinth, spotRail, vitrine } from '../geometry/props/exhibit-parts.js';
 import { GOODS, displayShelves, shelfGoods } from '../geometry/props/goods-shelves.js';
-import { queueRail, sortingBins } from '../geometry/props/shop-parts.js';
+import { footTable, queueRail, sortingBins } from '../geometry/props/shop-parts.js';
 import { ballHoop, courtNet, playTable, wallBars } from '../geometry/props/sport-parts.js';
 import { cameraBody, draftingTable, frameEasel, softLight } from '../geometry/props/studio-parts.js';
 import { changingBench, lockers, shoeRack, showerRow, tapRow } from '../geometry/props/washroom-parts.js';
@@ -399,6 +399,17 @@ test('a name on a wall reads what it is told, by a word of its own or of its let
   const [short, long] = [widthOf({ text: 'EA', high: 0.7 }), widthOf({ text: 'SPOR SALONU', high: 0.7 })];
   assert.ok(long > short * 3, `${short} and ${long} m`);
   assert.ok(Math.abs(widthOf({ letters: { text: 'EA', high: 0.7 } }) - short) < 1e-6);
+});
+
+test('a rectangular pedestal table takes the depth of its setting and defaults to a square', () => {
+  for (const [options, depth] of [
+    [{ deep: 0.68 }, 0.68],
+    [{}, 0.92],
+  ]) {
+    const { low, high } = boundsOf(footTable, { wide: 0.92, round: false, ...options });
+    assert.ok(near(high[0] - low[0], 0.92));
+    assert.ok(near(high[2] - low[2], depth));
+  }
 });
 
 test('a movable notice stands on its foot, and a wall plate has none', () => {
