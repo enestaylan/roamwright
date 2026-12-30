@@ -98,7 +98,7 @@ const SERVICES = [
   { ...HYDRANT, x: 40.6, z: 28.6, turn: Math.PI },
   { ...HYDRANT, x: 63.6, z: 103.8, turn: 0.4 },
   { ...HYDRANT, x: 112.6, z: -196.4, turn: -HALF },
-  { ...HYDRANT, x: 123.9, z: -308.8, turn: -0.4 },
+  { ...HYDRANT, x: 124.6, z: -308.8, turn: -0.4 },
   { ...HYDRANT, x: -46.6, z: 300.2, turn: HALF },
   { ...CABINET, x: -58.4, z: 57.2, turn: HALF, danger: true, colour: 0x5d6a5c },
   { ...CABINET, x: 99.4, z: -124.4, turn: HALF, size: [0.8, 0.36, 1.45], doors: 1, label: 'K 12', pick: 0.9 },
