@@ -239,6 +239,9 @@ const returnBay = [
   })),
 ];
 
+/** The boxes of green one walks round. */
+export const PLANTERS = court.filter(({ thing }) => thing === 'windowBox');
+
 /** All of it, for the plan's `around`. */
 export const around = {
   things: [...court, ...gable, ...cafes, ...restaurants, ...roof, ...lower, ...returnBay],
