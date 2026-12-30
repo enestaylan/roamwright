@@ -230,6 +230,7 @@ export { FAR_LOOKS, buildFarHouses, farHouseBody } from './far-houses.js';
 export { WAY_POINTS, planFarTraffic } from './far-traffic.js';
 export { farCountryJobs, farFiles } from './far-country.js';
 export { buildMeshFence } from './mesh-fence.js';
+export { guardRail } from './guard-rail.js';
 export { GLASSHOUSE, buildGlasshouse } from './glasshouse.js';
 export { buildPlayYard, playYardLand } from './play-yard.js';
 export { lookingAt } from './lane-fittings.js';
