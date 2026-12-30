@@ -111,6 +111,25 @@ test('both malls staff their counters, keep families together on the walks and c
           assert.equal(pair[0].ground, pair[1].ground);
           assert.ok(Math.hypot(pair[0].ax - pair[1].ax, pair[0].az - pair[1].az) < 2);
         }
+        // The entrance turn, a passing family and the first two places in the coffee line.
+        const pairs = people.flatMap((p, i) =>
+          people
+            .slice(i + 1)
+            .filter(q => Math.abs(p.ground - q.ground) < 0.6)
+            .map(q => [p, q]),
+        );
+        for (let frame = 0; frame < 240; frame++) {
+          for (const m of movers) m.update(1 / 60, hour);
+          for (const [p, q] of pairs) {
+            if (!(p.speed > 0 || q.speed > 0) || !p.out || !q.out) continue;
+            const gap = Math.hypot(p.ax - q.ax, p.az - q.az);
+            assert.ok(gap > 0.4, file + ' at frame ' + frame + ' gap ' + gap);
+          }
+        }
+        if (file === 'center') {
+          const queue = movers[houses.findIndex(h => h.name === file)].told().find(part => part.queueing > 0);
+          assert.equal(queue?.queueing, 2, 'the first customer stays for service');
+        }
         for (const door of doorsOut(plan))
           for (const m of movers) assert.ok(m.visibleFrom({ x: door.x + 2 * door.nx, z: door.z + 2 * door.nz, y: door.y + 1.7 }, null));
       } else if (hour === 6 || hour === 23) assert.equal(people.length, 0);

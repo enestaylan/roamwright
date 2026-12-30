@@ -18,7 +18,7 @@ import { doorsOut } from '../../geometry/premises/doors-out.js';
 import { readBuilding } from '../../geometry/premises/building-plan.js';
 import { createLatePeople } from './late-people.js';
 import { placesOf } from './chair-parties.js';
-import { indoorsOf, peopleIndoors, readIndoors } from './people-indoors.js';
+import { indoorsOf, readIndoors } from './people-indoors.js';
 import { createPosts } from './at-posts.js';
 import { createPlacePeople } from './place-people.js';
 import { restOfHouse } from './rest-of-house.js';
@@ -60,6 +60,12 @@ export function houseVisibility(plan) {
 /** Metres past a house to which those in it are drawn. */
 export const HOUSE_SEEN = 45;
 
+// Storeys read by different jobs may share the same walk, even if they use different doors.
+function floorPeople(floors, storey) {
+  if (!floors.has(storey.floor)) floors.set(storey.floor, []);
+  return { ...indoorsOf(storey), traffic: floors.get(storey.floor) };
+}
+
 /**
  * @typedef {object} HouseWithPeople
  * @property {string} name What it is called.
@@ -100,13 +106,16 @@ export const houseJobs = (houses, { seed = 7 } = {}) => ({
  * @returns {(ReturnType<typeof createLatePeople> & { inRooms: true })[]} One for each house.
  */
 export function createHousePeople(houses, { workers = null, hour = 12, seed = 7, seen = HOUSE_SEEN } = {}) {
-  const here = houseJobs(houses, { seed });
+  const here = houseJobs(houses, { seed }),
+    traffic = new Map();
   return houses.map(({ name, plan, most, dressed, looks, teachers, middle: [x, z], reach }) => {
+    if (!traffic.has(plan)) traffic.set(plan, new Map());
+    const floors = traffic.get(plan);
     const [mx, mz] = placesOf(plan)(x, z),
       read = () => Promise.resolve(workers).then(pool => (pool?.pooled() ? pool.run(JOB, name) : here[JOB](name)));
     const people = createLatePeople({
       ...{ most, dressed, looks, keepers: teachers, reach, hour, seen, middle: { x: mx, z: mz } },
-      told: () => read().then(storeys => storeys.map(indoorsOf)),
+      told: () => read().then(storeys => storeys.map(storey => floorPeople(floors, storey))),
     });
     return Object.assign(people, { inRooms: true }, houseVisibility(plan)); // the rooms' lamps light them
   });
@@ -135,15 +144,16 @@ export function housePosts(houses) {
  * Those in one house, there from the first: for a page that shows it by itself.
  *
  * @param {object} plan Its plan. @param {object[]} rows Who is in it (`peopleIndoors`).
- * @param {{ hour?: number, seed?: number }} [options]
+ * @param {{ hour?: number, seed?: number, floors?: Map<number, object[]> }} [options] Share one empty `floors` map between calls for one plan.
  * @returns {object[]} `movers` of a world's people, one for each storey.
  */
-export const standHousePeople = (plan, rows, { hour = 12, seed = 7 } = {}) => {
+export const standHousePeople = (plan, rows, { hour = 12, seed = 7, floors = new Map() } = {}) => {
   const gate = houseVisibility(plan);
-  return peopleIndoors(readBuilding(plan), rows, { seed }).flatMap(({ seen, posts, ...options }) =>
-    [
+  return readIndoors(readBuilding(plan), rows, { seed }).flatMap(storey => {
+    const { seen, posts, ...options } = floorPeople(floors, storey);
+    return [
       createPlacePeople({ ...options, hour }),
       ...(posts?.length ? [createPosts({ posts, heightAt: options.heightAt, hour, seed })] : []),
-    ].map(mover => ({ ...mover, seen, ...gate })),
-  );
+    ].map(mover => ({ ...mover, seen, ...gate }));
+  });
 };

@@ -157,6 +157,15 @@ A pass row can keep a family together. Give its crowd `{ does: 'pass', many: 2, 
 
 A fitted front can leave the way in to one side. Both rooms meet at the same clear opening. Friends browse side by side and the queue ends before the next display. `indoorsOf` gives `createPlacePeople` a prism field of the large fittings as `obstacles`. It keeps a step aside clear of them too. For a walk of your own, pass the field to `createFootSteps({ heightAt, figures, obstacles })` and ask `steps.canStand(x, z)` before placing a line of people.
 
+Separate groups can take different routes on one floor. `createHousePeople` shares walkers' positions automatically for entries with the same plan and floor. For a single building, pass the same fresh map to each call. Create it inside `movers` so a second visit starts empty.
+
+```js
+const floors = new Map();
+const visitors = [customers, families].flatMap(rows => houseMovers({ plan, rows, hour: 12, floors }));
+```
+
+For a walk outside, pass one empty array as `traffic` to each `createPlacePeople` or `createFootSteps` on that walk. Each group indexes its own figures when it steps. Walkers check nearby cells in all the groups, keeping room even for members of their own party. A queue's `serves` time starts at the counter, including for the customer who starts there.
+
 A large house takes some tenths of a second to read. Let a worker do it: `houseJobs` of the houses is a job among those of your worker, and `createHousePeople` (`motion/towns/house-people.js`) holds the figures until it comes. A house is read once somebody comes near it, so that the page opens no later however many there are; `usual` of a house is that of `houseMovers`. `housePosts` of the same houses has those behind their counters. The lamps of the rooms light them (`inRooms`), and a look that says `onlyOutside` is on none of them. Who runs, stretches or plays ball there is `dressedFor` sport and wears one of the looks that name `sport` in their `does`. People whose places come later from anywhere else are `createLatePeople` (`motion/towns/late-people.js`).
 
 ```js

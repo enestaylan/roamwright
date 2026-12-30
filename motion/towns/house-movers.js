@@ -60,14 +60,19 @@ export function houseGames(plan, games, hour) {
  * @param {object[]} [o.staff] Who works in it at a place of their own, as `housePosts` takes them.
  * @param {string[]} [o.without] Looks, by name, that nobody in it has.
  * @param {number} o.hour The hour it begins at.
+ * @param {Map<number, object[]>} [o.floors] Share an empty map across separate groups on the same plan so their walkers pass each other.
  * @param {number} [o.seed=1]
  * @returns {object[]} Movers, including staff at fitted counters and tills, each with `seen`, how far off it is drawn, and `inRooms`, that its rooms' lamps light them.
  */
-export function houseMovers({ plan, rows, usual, staff, without, hour, seed = 1 }) {
+export function houseMovers({ plan, rows, usual, staff, without, hour, floors, seed = 1 }) {
   const seated = rows.filter(({ game }) => !game),
     games = rows.flatMap(({ game }) => game ?? []);
   const everybody = [
-    ...standHousePeople(plan, usual ? [...seated, ...restOfHouse(readBuilding(plan), seated, usual, seed)] : seated, { hour, seed }),
+    ...standHousePeople(plan, usual ? [...seated, ...restOfHouse(readBuilding(plan), seated, usual, seed)] : seated, {
+      hour,
+      seed,
+      floors,
+    }),
     ...houseGames(plan, games, hour),
     ...(staff?.length
       ? [{ ...createPosts({ posts: housePosts([{ plan, staff }]), heightAt: () => plan.y ?? 0, hour, seed }), ...houseVisibility(plan) }]

@@ -33,10 +33,13 @@ const partsOf = (told, which) => told && [Array.isArray(told[0]) ? told[which] :
 export function peopleOf(name, plan, hour, which = 0) {
   const parts = PARTS[name] ?? partsOf(INDOORS_HERE[name], which),
     all = { plan, hour, without: HEADSCARVES, usual: name in SOUTH_INDOORS ? USUALLY : USUALLY_TAUGHT },
-    movers = () => [
-      ...parts.flatMap((rows, i) => houseMovers({ ...all, rows, staff: i ? undefined : STAFF[name], seed: 7 })),
-      ...families.filter(({ file }) => file === name).flatMap(({ rows }) => houseMovers({ plan, rows, hour, seed: 7 })),
-      ...(OUTSIDE[name] ? [{ ...createPlacePeople({ ...OUTSIDE[name](), hour }), without: HEADSCARVES }] : []),
-    ];
+    movers = () => {
+      const floors = new Map();
+      return [
+        ...parts.flatMap((rows, i) => houseMovers({ ...all, rows, floors, staff: i ? undefined : STAFF[name], seed: 7 })),
+        ...families.filter(({ file }) => file === name).flatMap(({ rows }) => houseMovers({ plan, rows, hour, floors, seed: 7 })),
+        ...(OUTSIDE[name] ? [{ ...createPlacePeople({ ...OUTSIDE[name](), hour }), without: HEADSCARVES }] : []),
+      ];
+    };
   return parts ? { clothes: CLOTHES, createCrowds: dressedPeople(CAMPUS_DRESS), movers } : false;
 }
