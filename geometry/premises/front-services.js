@@ -152,7 +152,11 @@ export function houseServices(building, told = {}, beside = []) {
   if (roof.kind === 'flat') {
     const line = storeys.at(-1).outline ?? outline,
       [low, high] = [Math.min, Math.max].map(most => [0, 1].map(axis => most(...line.map(point => point[axis])))),
-      taken = storeys.at(-1).rooms.flatMap(({ rooflights = [], isSky, parts }) => (isSky || rooflights.length ? parts : [])),
+      taken = storeys
+        .at(-1)
+        .rooms.flatMap(({ rooflights = [], isSky, parts, lantern }) =>
+          isSky || rooflights.length ? parts : lantern?.barrel ? [lantern.hole] : [],
+        ),
       isFree = (x, z, radius = APART) => {
         // A terrace cuts another edge into the roof, with a parapet of its own.
         const clearance = Math.max(EDGE, radius + 0.6);

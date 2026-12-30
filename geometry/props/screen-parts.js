@@ -1,13 +1,13 @@
 /**
  * Screens and what is typed on: a flat screen on a foot, on a wall or on an arm, a keyboard, a mouse, a computer that opens, its case, a telephone, a
- * projector under a ceiling and the sheet it throws its picture on. A lit screen shows a page, lines of code, a chart or a picture of plain blocks, which
- * no two have alike; it glows by itself, and lights nothing.
+ * projector under a ceiling and the sheet it throws its picture on. A lit screen shows a page, code, a chart, a picture, a receipt or a menu of tiles.
+ * It glows by itself and lights nothing.
  *
  * ```js
  * import { GeometryBuilder } from 'roamwright';
  * import { flatScreen } from 'roamwright/geometry/props/screen-parts.js';
  *
- * flatScreen(new GeometryBuilder(), { wide: 1.4, high: 0.8, foot: 'wall', shows: 'chart', seed: 4 }); // on a wall, its middle at the joint
+ * flatScreen(new GeometryBuilder(), { wide: 1.4, high: 0.8, foot: 'wall', shows: 'menu', seed: 4 }); // on a wall, its middle at the joint
  * ```
  *
  * @level part
@@ -40,6 +40,7 @@ const SHOWN = {
   code: { ground: 0x1f2329, bar: 0x343a42, marks: [0x8fb573, 0x9cb4d1, 0xc8ccd0, 0xd39a6a] },
   chart: { ground: 0xf6f7f8, bar: 0x3f6a94, marks: [0x3f7fb5, 0xd98a3a, 0x5a9a68] },
   picture: { ground: 0x5c86a8, marks: [0x5d7a45, 0xb9a58a] },
+  menu: { ground: 0x2149c3, bar: 0xeff5ff, marks: [0x7bafff, 0x5686f5, 0x3969df] },
   till: { ground: 0xeef1f0, bar: 0x2f6b57, marks: [0x5d6468, 0x2b3034, 0xc9d6d1] }, // what was bought and its price, row by row, and a field for the sum
 };
 
@@ -63,7 +64,7 @@ function flatPieces(builder, pieces, z, bright) {
 function shownOn(shows, wide, high, seed, detail) {
   const chance = mulberry32(seed),
     colors = SHOWN[shows];
-  if (!colors) throw new Error(`A screen shows no "${shows}". It is one of page, code, chart, picture, till, dark.`);
+  if (!colors) throw new Error(`A screen shows no "${shows}". It is one of page, code, chart, picture, menu, till, dark.`);
   const { ground, bar, marks } = colors,
     pieces = [[0, 0, wide, high, ground]];
   if (detail > 1) return pieces;
@@ -72,6 +73,19 @@ function shownOn(shows, wide, high, seed, detail) {
   if (shows === 'picture') {
     put(0, 0.55 + 0.1 * chance(), 1, 0.45, marks[0]);
     put(0.1 + 0.4 * chance(), 0.3, 0.3, 0.35, marks[1]);
+    return pieces;
+  }
+  if (shows === 'menu') {
+    // The selected tile grows towards the title and has a short underline.
+    const selected = Math.floor(chance() * 5);
+    put(0.08, 0.16, 0.21, 0.035, bar);
+    for (let i = 0; i < 5; i++) {
+      const x = 0.08 + i * 0.17;
+      if (i === selected) {
+        put(x - 0.008, 0.29, 0.166, 0.32, bar);
+        put(x, 0.66, 0.1, 0.02, bar);
+      } else put(x, 0.32, 0.15, 0.29, marks[i % marks.length]);
+    }
     return pieces;
   }
   if (shows === 'till') {
@@ -106,7 +120,7 @@ function shownOn(shows, wide, high, seed, detail) {
 }
 
 const screenWords = {
-  shows: ['page'], // or 'code', 'chart', 'picture', 'till', 'dark' for one that is off
+  shows: ['page'], // or 'code', 'chart', 'picture', 'menu', 'till', 'dark' for one that is off
   bright: [1, 0, 6], // how strongly it glows
 };
 

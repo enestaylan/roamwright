@@ -18,7 +18,10 @@
  * @module
  */
 import { convexParts, cutBy } from '../../math/plane/polygon-cut.js';
-import { FOOTING, SLAB } from './plan-rooms.js';
+import { barrelSolids } from './barrel-lantern.js';
+import { roundHallLantern } from './hall-lantern.js';
+import { roundRoofLights } from './roof-lights.js';
+import { FOOTING, SLAB, ceilingOf } from './plan-rooms.js';
 import { leaningSolids } from './leaning-fronts.js';
 import { archesIn } from './plan-walls.js';
 import { crownOver } from './front-plan.js';
@@ -140,6 +143,22 @@ function withoutGate(rail, ends) {
 export const floorOf = (room, parts = room.parts, holes = room.holes.flatMap(({ pieces }) => pieces)) =>
   holes.reduce((list, hole) => list.flatMap(part => cutBy(part, hole).outside), parts);
 
+/**
+ * The solid ceiling over a room, before trimming its edges to the inside of the walls.
+ * A flyer below a dropped ceiling meets the same openings as the light above it.
+ *
+ * @param {ReturnType<import('./building-plan.js').readBuilding>} building
+ * @param {object} room One of its rooms.
+ * @param {number[][][]} [parts] Convex pieces within the walls, or the whole room by default.
+ * @returns {number[][][]} Convex pieces, metres in the plan.
+ */
+export function ceilingOver(building, room, parts = room.parts) {
+  if (room.isOpenAbove) return [];
+  const above = building.rooms.filter(each => each.under === room),
+    holes = [...room.wells.flatMap(({ pieces }) => pieces), ...above.flatMap(({ parts }) => parts)];
+  return roundHallLantern(roundRoofLights(floorOf(room, parts, holes), room.rooflights), room.lantern);
+}
+
 // A wall of arches: its piers, and what stands under and over its openings.
 function piersOf(wall, add) {
   const { y, height, thick, length } = wall,
@@ -235,6 +254,9 @@ export function buildingSolids(building) {
     solids = [],
     add = prism => solids.push(place(prism));
   for (const room of rooms) {
+    const lid = ceilingOf(room);
+    if (!room.isSky && !room.lid && lid < room.height - SLAB)
+      for (const points of ceilingOver(building, room)) add({ points, y0: room.y + lid, y1: room.y + room.height - SLAB });
     if (room.over) continue;
     for (const points of room.court?.rim ?? floorOf(room)) add({ points, y0: room.y - SLAB, y1: room.y, floor: true });
     for (const approach of room.approaches ?? []) {
@@ -314,6 +336,7 @@ export function buildingSolids(building) {
       slopeSolids(roof, add);
       continue;
     }
+    for (const { lantern } of storey.rooms) if (lantern?.barrel) barrelSolids(lantern, add);
     const top = storey.y + storey.height,
       over = storeys[storey.index + 1],
       isPitched = roof.kind !== 'flat' && !over;
@@ -349,7 +372,7 @@ export function openTop(storey, over) {
   const cover = over ? over.rooms.flatMap(room => room.parts) : [];
   return storey.rooms
     .filter(room => !room.isSky && !room.isOpenAbove)
-    .flatMap(room => cover.reduce((list, by) => list.flatMap(part => cutBy(part, by).outside), room.parts));
+    .flatMap(room => floorOf(room, room.parts, room.lantern?.barrel ? [...cover, room.lantern.hole] : cover));
 }
 
 /**

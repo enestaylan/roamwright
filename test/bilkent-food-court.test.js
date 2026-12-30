@@ -30,7 +30,10 @@ test('the bookshop has ten high lights above two barred display windows and the 
     ['METEKSAN', 'KİTAP & KIRTASİYE'],
   );
   const outside = { id: null, name: 'outside', y: 0, told: { things: [sign], dressing: null } };
-  const { lamps, solids } = fitRoom({ ...shop, stairs: [], walls: [] }, outside, []);
+  const { lamps, solids, fits } = fitRoom({ ...shop, stairs: [], walls: [] }, outside, []);
+  assert.equal(sign.of, 'glow');
+  // The lamps alone make three small bright spots. The full board must read behind the dark enamel letters.
+  assert.ok(fits.some(f => f.builders.flame?.drawn > 0));
   assert.equal(solids.length, 0);
   assert.equal(lamps.length, 1);
   assert.ok(lamps[0].x > 40.5 + sign.deep && Math.abs(lamps[0].z - 8.5) < 0.001);

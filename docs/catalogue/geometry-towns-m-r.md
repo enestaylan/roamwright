@@ -337,7 +337,7 @@ import { CityFaces } from 'roamwright/geometry/builder/city-surface.js';
 import { buildParasol } from 'roamwright/geometry/towns/parasol.js';
 
 const faces = new CityFaces();
-buildParasol(faces, { x: 2, y: 0, z: 1, sides: 4, reach: 1.9, pole: 'metal', poleColour: [0.9, 0.9, 0.85] }); // square, over a table of a tea garden
+buildParasol(faces, { x: 2, y: 0, z: 1, sides: 4, reach: 1.9, pole: 'metal', poleColour: [0.9, 0.9, 0.85], ballast: 0.88 }); // square, over a table of a tea garden
 buildParasol(faces, { x: 6, y: 0, z: 1, sides: 8, reach: 1.2, colours: [[0.5, 0.06, 0.05], [0.8, 0.78, 0.7]], lean: 0.2 }); // a street seller's
 buildParasol(faces, { x: 12, y: 0, z: 1, sides: 4, reach: 2.1, legs: true, hem: 0.28, words: { text: 'TOMBOLA' } }); // a tent on four legs, put up for a day
 buildParasol(faces, { x: 9, y: 0, z: 1, sides: 6, reach: 1.5, open: 0 }); // folded up and tied
@@ -546,9 +546,9 @@ const into = houses.site(houses.kitNew(), { seed: 3 });
 placedThing(into, { kind: 'stool', aside: 0.8, pair: true, told: { high: 0.44, wood: 0x6b4a2c }, solid: [0.4, 0.4] });
 ```
 
-## A street lamp with one arm or two, a mast on a median, a lamp for a car park or a path
+## A street lamp with one or more arms, a mast on a median, a lamp for a car park or a path
 
-`roadLampLights` of `geometry/towns/road-lamps.js` ([Parts](part.md)). The lamps of roads and car parks: a mast with one arm or two, straight or bent over like a neck, each with a flat head; a low post under a dish; a post with a coloured band and a lit head, as new squares have them; a louvred bollard for a garden path. Kinds of `buildFitting` (street-fittings.js). Worker-safe.
+`roadLampLights` of `geometry/towns/road-lamps.js` ([Parts](part.md)). The lamps of roads and car parks: a mast with arms radiating from it, straight or bent over like a neck, each with a flat head; a low post under a dish; a post with a coloured band and a lit head, as new squares have them; a louvred bollard for a garden path. Kinds of `buildFitting` (street-fittings.js). Worker-safe.
 
 ```js
 import { CityFaces } from 'roamwright/geometry/builder/city-surface.js';
@@ -559,6 +559,7 @@ const faces = new CityFaces(),
   here = { y: 0, z: 0, ax: 1, az: 0, pick: 0.4 };
 buildFitting(faces, { ...here, kind: 'roadLamp', x: 0 }); // one bent arm out over the road
 buildFitting(faces, { ...here, kind: 'roadLamp', x: 10, arms: 2, up: 10, bend: 'straight' }); // on a median
+buildFitting(faces, { ...here, kind: 'roadLamp', x: 14, arms: 3, bend: 'straight' }); // on a roundabout
 buildFitting(faces, { ...here, kind: 'bollardLamp', up: 0.85, colour: 0x2e3236, x: 17 });
 buildFitting(faces, { ...here, kind: 'dishLamp', x: 20 });
 buildFitting(faces, { ...here, kind: 'bandLamp', x: 30, colour: 0xa8322c });

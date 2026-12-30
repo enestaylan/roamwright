@@ -25,7 +25,7 @@ import {
 } from '../data/ff-teaching.js';
 
 const RED = 0xd4512a,
-  BEIGE = 0xdcd3bf,
+  BEIGE = 0xdcd4c8,
   GREEN = 0x2f6b4a;
 
 const BARE = { surface: 'concrete', colour: 0x9a978f };
@@ -256,8 +256,23 @@ export default {
     crown: { high: 0.5, out: 0.7, surface: 'metal', colour: 0x4b3b30, kind: 'eave' },
   },
   // red tiles, a hipped roof over each wing
-  roof: { kind: 'pitched', slope: 0.3, eave: 0.7, surface: 'pantiles', colour: 0xa4553c, parts: 'wings', gutter: true },
+  roof: {
+    kind: 'pitched',
+    slope: 0.3,
+    eave: 0.7,
+    surface: 'pantiles',
+    colour: 0xa4553c,
+    parts: 'wings',
+    soffit: { surface: 'metal', colour: 0x281e1a },
+    gutter: true,
+  },
   fronts: [
+    // The pale return above the entrance faces the darker render on the other wing.
+    ...[
+      [0, -5],
+      [0, 3],
+      [1.3, 10],
+    ].map(near => ({ near, wall: { surface: 'render', colour: 0xf0eae4, wear: 0.08 } })),
     { near: [-3, 17.3], storeys: [1, 2], windows: null },
     { near: [-29.3, 40], storeys: [1], windows: null }, // blind panels to the hill
     // South-middle 117 looks north at the two ends, past the plain return between them.
@@ -439,35 +454,41 @@ const riser = -street / 16,
   upper = -7 * riser,
   SETTS = { surface: 'setts', colour: 0x6e6a66 },
   PAVED = { surface: 'flags', colour: 0x8f8a82 },
-  STEPS = { surface: 'granite', colour: 0x5a5754, rail: { at: [0, 0.5, 1], colour: GREEN } },
-  SLAB = { surface: 'render', colour: BEIGE },
-  COLUMN = { broad: 0.42, surface: 'paint', colour: 0xded3bd };
-const loggia = roundLoggia(
-  { at: [1.3, 17.3], from: Math.PI, sweep: Math.PI / 2, house: OUTLINE },
-  {
-    rings: [
-      { outer: 8, y: 0, ...PAVED },
-      { inner: 10.4, outer: 11.6, y: upper, ...SETTS },
-      { inner: 13, outer: 17.8, y: lower, ...SETTS },
-    ],
-    steps: [
-      { outer: 19.6, inner: 17.8, y0: street, y1: lower, steps: 5, share: [0.08, 0.94], ...STEPS },
-      { outer: 13, inner: 11.6, y0: lower, y1: upper, steps: 4, share: [0.11, 1], ...STEPS },
-      { outer: 10.4, inner: 8, y0: upper, y1: 0, steps: 7, ...STEPS },
-    ],
-    balcony: { inner: 8.6, outer: 11.9, y: 4.1, thick: 0.34, ...SLAB, rail: { colour: BEIGE, hand: BEIGE, high: 1, filled: true } },
-    roof: { inner: 8.4, outer: 17.5, under: 11.7, thick: 0.5, ...SLAB, wear: 0.2 },
-    columns: [
-      { radius: 16.7, shares: [0.12, 0.27, 0.42, 0.58, 0.73, 0.88], foot: lower, ...COLUMN },
-      { radius: 11.3, shares: [0.16, 0.39, 0.61, 0.84], foot: upper, ...COLUMN },
-    ],
-  },
-);
+  STEPS = { surface: 'granite', colour: 0xd5caca, treadColour: 0xb3a898, rail: { at: [0, 0.5, 1], colour: GREEN } },
+  SLAB = { surface: 'render', colour: 0xc8c2b7 },
+  COLUMN = { broad: 0.42, surface: 'paint', colour: 0xe6e2d8 };
+const CORNER = { at: [1.3, 17.3], from: Math.PI, sweep: Math.PI / 2, house: OUTLINE },
+  LID = { inner: 8.4, outer: 17.5, under: 11.7, thick: 0.5, ...SLAB, wear: 0.2 },
+  terraceLevel = LID.under + LID.thick;
+const loggia = roundLoggia(CORNER, {
+  rings: [
+    { outer: 8, y: 0, ...PAVED },
+    { inner: 10.4, outer: 11.6, y: upper, ...SETTS },
+    { inner: 13, outer: 17.8, y: lower, ...SETTS },
+  ],
+  steps: [
+    { outer: 19.6, inner: 17.8, y0: street, y1: lower, steps: 5, share: [0.08, 0.94], ...STEPS, rail: { ...STEPS.rail, colour: 0x943d48 } },
+    { outer: 13, inner: 11.6, y0: lower, y1: upper, steps: 4, share: [0.11, 1], ...STEPS },
+    { outer: 10.4, inner: 8, y0: upper, y1: 0, steps: 7, ...STEPS },
+  ],
+  balcony: { inner: 8.6, outer: 11.9, y: 4.1, thick: 0.34, ...SLAB, rail: { colour: BEIGE, hand: BEIGE, high: 1, filled: true } },
+  roof: LID,
+  columns: [
+    { radius: 16.7, shares: [0.12, 0.27, 0.42, 0.58, 0.73, 0.88], foot: lower, ...COLUMN },
+    { radius: 11.3, shares: [0.16, 0.39, 0.61, 0.84], foot: upper, ...COLUMN },
+  ],
+});
+
+// A continuous band on short piers, with daylight between the band and the edge of the slab.
+const rim = roundLoggia(CORNER, {
+  roof: { inner: LID.outer - 0.55, outer: LID.outer, under: terraceLevel + 0.56, thick: 1.12, ...SLAB },
+  columns: [{ radius: LID.outer - 0.29, many: 12, foot: terraceLevel - 0.02, broad: 0.18, round: false, ...SLAB }],
+});
 
 /** What stands outside it: the round loggia with a balcony in its midst and a roof on tall thin columns, its three rings of steps, the steps of the east door. */
 export const around = {
   ...loggia,
-  porches: [...loggia.porches, ...terrace.porches],
+  porches: [...loggia.porches, ...rim.porches, ...terrace.porches],
   // Keep the automatic pipes off the loggia and the two ends with surveyed downpipes.
   services: { pipes: 13, boxes: 0.05, bare: [[1.3, 11], [-4, 17.3], SOUTH_END, [-7.8, 62], STAIR_END], seed: 3 }, // prettier-ignore
   // the landing of the east door, which stands free of the lawn
@@ -513,6 +534,7 @@ export const around = {
       high: 0.3,
       y: 3.25,
       places: [[1.24, 11.35, -Math.PI / 2]], // in the middle of its wall, which it nearly fills
+      of: 'glow',
       color: BLUE,
     },
     { thing: 'bench', places: [[-11.4, 13.4, 0]], y: lower },
@@ -550,7 +572,7 @@ export const place = {
 /** What the map and the pictures tell of it. */
 export const known = [
   'outline, the two roofs, the doors in the inner corner and the door on the east (map)',
-  'the round loggia of tall thin columns with a ring of a balcony; five bent steps of dark andesite, a landing of setts, four more, then six or seven to the door; green rails; black doors of glass in a row 6 m wide',
+  'the round loggia of tall thin columns with a ring of a balcony; five bent steps of dark andesite, a landing of setts, four more, then six or seven to the door; dark red rails on the lower steps, green above; a solid ring over a slit of light on the roof; black doors of glass in a row 6 m wide',
   'the exhibition foyer: pale stone with dark borders, wall globes and a curved gallery above the entrance; the adjoining hall: terrazzo, a porter’s desk of wood, pale green pillars, a red-orange stair, a wall of blue panels; corridors to the east and the south, a coffee house beside it; 26 teaching room numbers and their floors, the Media Archaeology Lab in FFB-007, and the two production studios in FFB-008 and FF-B11',
   'beige walls, upright pairs of windows, a dark eave under red tiles, blind panels and a tall strip of glass on the south',
 ];
@@ -560,6 +582,6 @@ export const guessed = [
   'the arrangement of the editing desks, and the workroom furniture beside the screening in FF-B11',
   'the length and width of the foyer and gallery, and which of the two entrances takes the tall glazing',
   'the door from the upper hall to the balcony',
-  'how many columns, their height, how the roof of the loggia ends',
+  'how many columns, their height, the depth of the ring and the spacing of its short piers, lighting of the blue name after dark',
   'that the coffee house opens on the round roof on the south-east, and what stands under it',
 ];
