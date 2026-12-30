@@ -34,6 +34,19 @@ material.onBeforeCompile = shader => {
 };
 ```
 
+## A glass curtain on cables, a shingled glass roof, a net with panes in it
+
+`createPaneNet` of `rendering/materials/pane-net.js` ([Matter and motion](matter.md)). A net of cables that carries small square panes, each hung a little askew over the next like a shingle: a glass curtain over a stage, a conservatory's roof, a screen against rain. One sees through it, each pane mirrors the sky its own way, and far off its lines grow even. It reads the geometry's `uv` as metres.
+
+```js
+import * as THREE from 'three';
+import { createPaneNet } from 'roamwright/rendering/materials/pane-net.js';
+
+const curtain = new THREE.Mesh(new THREE.PlaneGeometry(20, 8), createPaneNet({ pane: 0.75 })); // its uv scaled to metres by its maker
+```
+
+**Gives back:** Transparent, seen from both sides; it writes no depth. **Shown by:** [bilkent/odeon/stand.js](../../examples/bilkent/odeon/stand.js).
+
 ## A lamp's shadow of what never moves, drawn once
 
 `stillCastersFor` of `rendering/materials/still-casters.js` ([Matter and motion](matter.md)). Static shadow-caster layer markers and per-renderer point-shadow cache revision tracking.
@@ -85,6 +98,20 @@ standUnderHead(uniforms, actor.head.matrixWorld, camera); // as it is drawn
 ```
 
 **Gives back:** The uniforms it reads; until `standUnderHead` nothing is kept off.
+
+## A sheet of cloth, net or pierced metal whose corners came from a worker, as a mesh
+
+`sheetMesh` of `rendering/materials/sheet-mesh.js` ([Matter and motion](matter.md)). A thin sheet whose corners a worker has worked out (a stretched roof, a hung cloth, a net of glass, the pierced shell of a chair) as three.js takes it. It lets go of its numbers once the card has them.
+
+```js
+import * as THREE from 'three';
+import { sheetMesh } from 'roamwright/rendering/materials/sheet-mesh.js';
+
+const corners = { position: new Float32Array([0, 0, 0, 1, 0, 0, 0, 1, 0]), uv: new Float32Array([0, 0, 1, 0, 0, 1]) };
+const sheet = sheetMesh(corners, new THREE.MeshStandardMaterial({ side: THREE.DoubleSide }));
+```
+
+**Shown by:** [bilkent/odeon/stand.js](../../examples/bilkent/odeon/stand.js).
 
 ## A tree's crown of thousands of leaves that costs less to draw
 
@@ -296,6 +323,19 @@ const { declarations } = skinPatternShader({ colour: [0.1, 0.2, 0.4], spacing: 0
 ```
 
 **Gives back:** GLSL snippets stitched into `surface-material.js`.
+
+## Perforated metal, wire net or a fine grille one can see through
+
+`createPiercedSheet` of `rendering/materials/pierced-sheet.js` ([Matter and motion](matter.md)). Sheet metal with round holes punched in rows, seen through close by and grown even with distance: a stand's seats, a balustrade, a screen before a machine. It reads the geometry's `uv` as metres.
+
+```js
+import * as THREE from 'three';
+import { createPiercedSheet } from 'roamwright/rendering/materials/pierced-sheet.js';
+
+const plate = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), createPiercedSheet({ color: 0xe8e6de, hole: 0.008, pitch: 0.012 }));
+```
+
+**Gives back:** Seen from both sides. **Shown by:** [bilkent/odeon/stand.js](../../examples/bilkent/odeon/stand.js).
 
 ## Plain painted things, or far stand-ins, with no texture
 
