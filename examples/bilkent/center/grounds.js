@@ -31,7 +31,7 @@ const EACH = 2.55,
   DEEP = 5,
   ROWS = [
     { from: 750, to: 822, z: -1569.8, nose: -1, share: 1, gap: [796, 806] },
-    { from: 752, to: 853, z: -1552.8, nose: 1, share: 1 },
+    { from: 752, to: 853, z: -1552.8, nose: 1, share: 1, gap: [813.2, 818.3] }, // two bays for the trolley return
     { from: 752, to: 850, z: -1551.4, nose: -1, share: 0.85 },
     { from: 752, to: 845, z: -1534.8, nose: 1, share: 0.6 },
     { from: 752, to: 845, z: -1533.4, nose: -1, share: 0.45 },
@@ -75,7 +75,7 @@ const plan = points => points.map(([x, z]) => onMap(x, z));
 // the ground the house and its paving lie on, a little larger than both
 const PLOT = plan([[-1.4, -1], [-1.4, 154.8], [47, 154.8], [47, 148], [214, 148], [220, 139.6], [232, 124], [232, 40.6], [216.4, 40.6], [216.4, 6.6], [27.6, 6.6], [27.6, -1]]); // prettier-ignore
 
-const BAY = plan([[119, 166.4], [119, 172.4], [126.4, 172.4], [126.4, 166.4]]), // prettier-ignore
+const BAY = plan([[118.8, 164.5], [118.8, 174.5], [128.4, 174.5], [128.4, 164.5]]), // prettier-ignore
   CROSSING = Array.from({ length: 8 }, (_, i) => ({ ...LINE, points: strip(799 + i * 0.95 - 0.27, 799 + i * 0.95 + 0.27, -1566.8, 5) }));
 
 /** What the campus's ground, its trees, its lamps and its cars take of it. */

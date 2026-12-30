@@ -11,6 +11,8 @@ import { glazedFront } from '../geometry/props/glazed-front.js';
 import { MALL } from '../geometry/props/mall-kinds.js';
 import { movingStair } from '../geometry/props/moving-stair.js';
 import { buildThing } from '../geometry/props/thing-kinds.js';
+import { furnish } from '../geometry/rooms/furnish.js';
+import { startRoom } from '../geometry/rooms/room-frame.js';
 
 const STUFFS = ['wood', 'metal', 'polished', 'clear', 'tinted', 'stone', 'cloth', 'flame'],
   bench = () => Object.fromEntries(STUFFS.map(stuff => [stuff, new GeometryBuilder()])),
@@ -29,6 +31,22 @@ test('each stands within what it says it takes, in every fineness', () => {
       const { min, max } = boxOf(into),
         { high } = takesRoom({});
       assert.ok(min.y > -0.6 && max.y < high + 1.2, `${name} ${detail}: ${min.y} to ${max.y}, ${high}`);
+    }
+  }
+});
+
+test('a shelter leaves the walk open between posts set in from both ends', () => {
+  for (const rows of [2, 3, 4]) {
+    const room = startRoom('shelter', { x: 0, z: 0 });
+    furnish(room, 'freeCanopy', { wide: 4, deep: 6, inset: 0.25, ...(rows === 2 ? {} : { rows }) });
+    assert.equal(room.solid.length, rows * 2);
+    for (let row = 0; row < rows; row++) {
+      for (const side of [0, 1]) {
+        const post = room.solid[row * 2 + side];
+        assert.equal(post.x, side ? 1.75 : -1.75);
+        assert.ok(Math.abs(post.z - (5.75 - (5.5 * row) / (rows - 1))) < 1e-6);
+        assert.ok(post.hx < 0.1 && post.hz < 0.1 && post.top > 2.3);
+      }
     }
   }
 });

@@ -221,9 +221,20 @@ const canopyOver = (x0, x1, z, deep) => {
 };
 const PARASOL = { reach: 1.7, sides: 4, height: 2.5, rise: 0.55, hem: 0.2, pole: 'metal' };
 
+// The handles face the driving aisle. The noses stop just short of the planted island.
+const returnBay = [
+  { thing: 'freeCanopy', y: -0.35, wide: 4.2, deep: 4.2, inset: 0.22, color: 0x858e93, places: [[123.6, 167.25]] },
+  ...[9, 11, 6, 8].map((count, i) => ({
+    thing: 'trolleyRow',
+    y: -0.35,
+    count,
+    places: [[122.3 + i * 0.87, 171.15 - (count - 1) * 0.24 - 0.92]],
+  })),
+];
+
 /** All of it, for the plan's `around`. */
 export const around = {
-  things: [...court, ...gable, ...cafes, ...restaurants, ...roof, ...lower],
+  things: [...court, ...gable, ...cafes, ...restaurants, ...roof, ...lower, ...returnBay],
   porches: [canopyOver(74, 98, BUMP + 0.02, 4.2), canopyOver(155, 175, STATION.z + 0.02, 4), canopyOver(188, 213, STATION.z + 0.02, 3.4)],
   parasols: [
     {
