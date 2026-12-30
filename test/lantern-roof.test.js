@@ -2,6 +2,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { CityFaces, SURFACE } from '../geometry/builder/city-surface.js';
+import { C } from '../geometry/builder/primitives.js';
 import { layAround } from '../geometry/premises/around-house.js';
 import { buildOutside } from '../geometry/premises/building-outside.js';
 import { readBuilding } from '../geometry/premises/building-plan.js';
@@ -264,10 +265,19 @@ test('the colours between the ribs belong to the inner glass alone', () => {
       [0x192350, 0x184987],
     ]),
     { faces } = buildCell(stained, stained.cells[0]),
-    { kind, paint } = faces.parts(),
+    { kind, paint, position } = faces.parts(),
+    { ring } = stained.rooms[0].lantern,
     colours = new Set();
-  for (let i = 0; i < kind.length; i += 16) if (kind[i] === SURFACE.signal) colours.add(paint.slice(i, i + 3).join());
-  assert.equal(colours.size, 3);
+  // The lamps under the ceiling also shine by day. Only the glass sits above the ring.
+  for (let face = 0; face < faces.faces; face++) {
+    const i = face * 16;
+    if (kind[i] === SURFACE.signal && position[face * 12 + 1] >= ring) colours.add(paint.slice(i, i + 3).join());
+  }
+  const packed = colour =>
+    C(colour)
+      .map(channel => Math.round(channel * 255))
+      .join();
+  assert.deepEqual(colours, new Set([0x184987, 0x449acf, 0x192350].map(packed)));
   agree(faces, 'stained glass');
   assert.deepEqual(buildOutside(stained).faces.parts().paint, buildOutside(clear).faces.parts().paint);
   assert.throws(() => hall([[]]), /dome.panes/);

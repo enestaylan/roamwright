@@ -6,13 +6,19 @@ import { PLACE_PEOPLE } from '../motion/towns/place-people.js';
 const PLACE = { ways: [{ line: [[0, 0], [20, 0]] }], doors: [{ x: 0, z: 0, yaw: 1.6 }, { x: 20, z: 0, yaw: -1.6 }], heightAt: () => 3, count: 8 }; // prettier-ignore
 
 test('people whose place comes later are the figures their crowd has already', async () => {
-  const people = createLatePeople({ most: 12, middle: { x: 10, z: 0 }, reach: 12, told: Promise.resolve([PLACE, PLACE]) }),
+  // Keep the pause behind a door short: the usual pause can outlast the whole walk we watch.
+  const passage = { ...PLACE, manners: { ...PLACE_PEOPLE, within: [0.5, 1] } },
+    people = createLatePeople({ most: 12, middle: { x: 10, z: 0 }, reach: 12, told: Promise.resolve([passage, passage]) }),
     // (a crowd puts records of its own in the list)
     drawn = people.figures.map((figure, i) => (people.figures[i] = { ...figure, mine: true }));
   people.update(0.1, 12);
   assert.ok(drawn.every(({ out }) => out === 0));
   await people.ready;
-  for (let i = 0; i < 300; i++) people.update(0.1, 12);
+  assert.equal(drawn.filter(({ out }) => out === 1).length, 12);
+  for (let i = 0; i < 300; i++) {
+    people.update(0.1, 12);
+    for (const { out, ground } of drawn) if (out === 1) assert.equal(ground, 3);
+  }
   assert.ok(people.figures.every((figure, i) => figure === drawn[i] && figure.mine));
   const about = drawn.filter(({ out }) => out === 1);
   assert.ok(about.length > 3 && about.every(({ ground }) => ground === 3));
