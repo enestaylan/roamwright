@@ -400,16 +400,18 @@ altar(room, 0, -2, { width: 1.8, depth: 0.8, height: 1 });
 
 ## An entrance hall, a foyer or a coffee house furnished with groups of things and not with single ones
 
-`studyTables` of `geometry/rooms/furniture-groups.js` ([Parts](part.md)). Things that belong together, set down as one: chairs round a table, tables to study at, a corner to wait in, a porter's desk with all that is on it, what is before an outer door, a coffee house. Each gives rows of data, as a room's `things` or as a use. Worker-safe.
+`facingSeats` of `geometry/rooms/furniture-groups.js` ([Parts](part.md)). Things that belong together, set down as one: chairs round a table, tables to study at, a corner to wait in, a porter's desk with all that is on it, what is before an outer door, a coffee house. Each gives rows of data, as a room's `things` or as a use. Worker-safe.
 
 ```js
-import { lounge, porterDesk, studyTables } from 'roamwright/geometry/rooms/furniture-groups.js';
+import { facingSeats, lounge, porterDesk, studyTables } from 'roamwright/geometry/rooms/furniture-groups.js';
 
 const things = [...porterDesk([2, 1.4, 0], { color: 0x8a5c38 }), ...lounge(0xd8702a, [6, 3]), ...studyTables(0x3b5a78, [6, 8], [9, 8])];
+const desks = [[4, 12], [7, 12]];
+things.push({ thing: 'tubeTable', wide: 1.6, deep: 1, places: desks }, { thing: 'chair', places: facingSeats(desks, [-0.4, 0.4], 0.75) });
 const plan = { name: 'house', storeys: [{ height: 3.4, rooms: { name: 'hall', things, doors: [{ at: [4, 0], wide: 1.8 }] } }] };
 ```
 
-**Gives back:** Rows for a room's `things`. **Shown by:** [bilkent/buildings/a-h-ma.js](../../examples/bilkent/buildings/a-h-ma.js), [bilkent/buildings/ab.js](../../examples/bilkent/buildings/ab.js).
+**Gives back:** Places for a chair row, facing inwards. **Shown by:** [bilkent/buildings/a-h-ma.js](../../examples/bilkent/buildings/a-h-ma.js), [bilkent/buildings/ab.js](../../examples/bilkent/buildings/ab.js).
 
 ## An underground hall of stone with a vault, flagstones and doorways
 
