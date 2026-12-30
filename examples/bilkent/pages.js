@@ -8,6 +8,7 @@
 import { SKYLINE_PAGES } from './around/skyline.js';
 import { CREDITS, LAWNS, ROADS, WATERS, WOODS } from './data/map.js';
 import { HOUSES } from './data/houses.js';
+import { GREEN_PAGES } from './green/pages.js';
 import { STAFF_ROWS } from './data/staff-houses.js';
 
 const UNIVERSITY = {
@@ -60,6 +61,7 @@ const PLACES = [
       'It lies at the foot of the stairs from the main square, so that the founder’s statue looks straight at it. Follow the passage to the oak doors under the bridge. Step into the entrance hall and go up one floor to cross to B Block.',
     ],
   },
+  ...GREEN_PAGES,
   {
     slug: 'faculty-of-science',
     name: 'Faculty of Science',
@@ -173,7 +175,7 @@ const PLACES = [
       'Honey-coloured travertine, two sunken glass walls and long tables inside: the Marmara canteen of Bilkent University in a walkable 3D campus.',
     text: [
       'The big students’ canteen stands beside the library, across a path lined with stone planters and box trees clipped into spirals. It is a long building of two storeys, faced with courses of honey-coloured travertine and lit by narrow upright windows in groups.',
-      'Its two entrances are glass walls sunk between stone piers on the west side. The southern one is level with the path; the northern one is reached by six dark steps, for the ground falls that way.',
+      'Its two entrances are glass walls sunk between stone piers on the west side. The southern one is level with the path; the northern one is reached by five dark steps, for the ground falls that way.',
       'Go in at noon in the 3D campus: there is a queue with trays, and nearly every table is taken.',
     ],
   },

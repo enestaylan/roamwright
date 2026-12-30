@@ -164,15 +164,17 @@ const { near, far, distant } = plantModels('reed');
 `plantBed` of `geometry/plants/planted-bed.js` ([Groups and places](place.md)). What grows in a planted bed of any outline: which plant stands where, in as many layers as its gardener set. A layer fills the bed or a belt of it by its distance from the edge, closed or in clumps, or follows the edge as a row; nothing is planted where something stands. It says only what stands where, as `createPlantBeds` takes it (its `standRows`, `rendering/plants/plant-beds.js`). Worker-safe.
 
 ```js
-import { PLANTINGS, plantBed } from 'roamwright/geometry/plants/planted-bed.js';
+import { PLANTINGS, climbingRows, plantBed, plantBeds } from 'roamwright/geometry/plants/planted-bed.js';
 
 const outline = [[0, 0], [8, 0], [8, 5], [0, 5]],
   beds = plantBed(outline, { layers: PLANTINGS.garden, heightAt: () => 0, keepOff: [{ x: 4, z: 2, radius: 0.6 }] });
+plantBeds([{ points: outline, layers: PLANTINGS.garden }], { seed: 5 }); // batch all layers with the same plants
+climbingRows([[2, 5, 3]], { yaw: 0 }); // ivy three metres up the wall
 plantBed(outline, { layers: PLANTINGS.border }); // flowers behind a clipped edge
 plantBed(outline, { layers: [{ names: ['reed', 'rush'], every: 0.4, to: 1.2 }] }); // reeds round a pond's rim
 ```
 
-**Gives back:** One for each layer: its plants, `[x, y, z, size, turn, shade]`, `shade` a linear colour where the layer has a `leaf`. **Shown by:** [bilkent/odeon/stand.js](../../examples/bilkent/odeon/stand.js), [istanbul-today/garden.js](../../examples/istanbul-today/garden.js).
+**Gives back:** One for each layer: its plants, `[x, y, z, size, turn, shade]`, `shade` a linear colour where the layer has a `leaf`. **Shown by:** [bilkent/green/planting.js](../../examples/bilkent/green/planting.js), [bilkent/odeon/stand.js](../../examples/bilkent/odeon/stand.js).
 
 **In `PLANTINGS`:** `garden`, `border`, `rough`.
 
@@ -627,7 +629,7 @@ import { HERBS } from 'roamwright/geometry/plants/herb-kinds.js';
 const tall = { ...HERBS.poppy, high: 0.9 };
 ```
 
-**In `HERBS`:** `poppy`, `cornflower`, `daisy`, `buttercup`, `yarrow`, `tansy`, `clover`, `dandelion`, `plantain`, `thistle`, `nettle`, `asphodel`, `rockDaisy`, `everlasting`, `seaLavender`, `anemone`, `globeThistle`, `foxglove`, `willowherb`, `harebell`, `cowParsley`, `cottonGrass`.
+**In `HERBS`:** `poppy`, `cornflower`, `daisy`, `buttercup`, `yarrow`, `tansy`, `clover`, `dandelion`, `plantain`, `thistle`, `nettle`, `asphodel`, `rockDaisy`, `everlasting`, `seaLavender`, `anemone`, `globeThistle`, `foxglove`, `willowherb`, `harebell`, `cowParsley`, `cottonGrass`, `lavender`, `petunia`, `pinkPetunia`, `whitePetunia`.
 
 ## Reeds at the edge of a pond
 
@@ -673,7 +675,7 @@ growRootBranch(into, mulberry32(4), [0.4, 0.1, 0], { direction: [1, 0, 0.2], len
 `plantWays` of `geometry/plants/planted-ways.js` ([Groups and places](place.md)). What a road or a walk is planted with, set out by rule: rows of trees at a gardener's distance, deep belts of many kinds behind them, hedges, shrubs and unmown grass along the kerb. A row keeps to one kind for as long as it was planted at one time (`run`), a gap stands where a tree died, and no two trunks come nearer than either needs. It says only what stands where: `standPlaceTrees` (`rendering/plants/place-trees.js`) stands the trees, `createPlantBeds` (`rendering/plants/plant-beds.js`) the rest. Worker-safe.
 
 ```js
-import { plantWays } from 'roamwright/geometry/plants/planted-ways.js';
+import { plantGroves, plantWays } from 'roamwright/geometry/plants/planted-ways.js';
 
 const plants = plantWays({
   ways: [{ line: [[0, 0], [160, 0]], width: 7, plants: [
@@ -683,10 +685,11 @@ const plants = plantWays({
   ] }],
   seed: 5,
 });
+const wood = plantGroves({ plots: [{ points: [[0, 0], [20, 0], [20, 30], [0, 30]], kinds: ['lime', 'ash'], apart: 4 }] });
 plants[0]; // { x, z, kind: 'lime', size, turn }
 ```
 
-**Gives back:** `turn` about the vertical, for a hedge that of the way. **Shown by:** [bilkent/planting-places.js](../../examples/bilkent/planting-places.js).
+**Gives back:** `turn` about the vertical, for a hedge that of the way. **Shown by:** [bilkent/green/planting.js](../../examples/bilkent/green/planting.js), [bilkent/planting-places.js](../../examples/bilkent/planting-places.js).
 
 ## Sheaves standing in rows on reaped fields, or the trees of a planted grove
 

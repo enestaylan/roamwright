@@ -4,7 +4,7 @@
  */
 
 /** What is laid here for feet and wheels, on which nothing grows and nothing is set by chance. */
-export const LAID = ['gravel', 'asphalt', 'marking', 'tactile', 'flags', 'setts', 'granite', 'concrete', 'tile', 'drain'];
+export const LAID = ['gravel', 'asphalt', 'marking', 'tactile', 'precast', 'flags', 'setts', 'granite', 'concrete', 'tile', 'drain'];
 
 /** Along the roads; a mast in the island (`median`) where a road has two carriageways. Metres behind the kerb include the pavement of that class. */
 export const BY_ROADS = {
