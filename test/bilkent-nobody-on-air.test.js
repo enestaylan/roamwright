@@ -15,7 +15,7 @@ import { campusOutdoors } from '../examples/bilkent/life/outdoors.js';
 import { startRoads } from '../examples/bilkent/life/roads.js';
 import { HOUSES_READ, OUTDOOR_POSTS } from '../examples/bilkent/life/staff.js';
 import { odeonBody, odeonChair } from '../examples/bilkent/odeon/body.js';
-import { AT as ODEON } from '../examples/bilkent/odeon/figures.js';
+import { AT as ODEON, LEVELS } from '../examples/bilkent/odeon/figures.js';
 import { ODEON_POSTS, odeonPeople } from '../examples/bilkent/odeon/life.js';
 import { buildYards } from '../examples/bilkent/staff-quarter.js';
 import { standingOn } from '../examples/bilkent/standing.js';
@@ -130,6 +130,9 @@ test('at the Odeon chairs, steps, stage and floors bear whoever comes, and all w
     );
   const parts = odeonPeople(() => ODEON.y - 6);
   for (const { spots, y } of ODEON_POSTS) for (const [x, z] of spots) assert.ok(Math.abs(drawn.off(x, z, y)) < OFF, `a post at ${x}, ${z}`);
+  // the landing before its doors is whole, from the glass to the topmost of the steps
+  for (let out = 13.2; out < 17; out += 0.4)
+    for (const along of [-4, -2, 0, 2, 4]) assert.ok(Math.abs(drawn.off(ODEON.x + out, ODEON.z + along, ODEON.y + LEVELS.foyer)) < OFF, `no landing ${out} m out`); // prettier-ignore
   let looks = 0;
   for (const part of parts) {
     const { count, wrong } = restOn(drawn, part);

@@ -19,6 +19,7 @@ const SIDES = [1, -1],
   SHEET = { surface: 'metal', colour: 0xb2b5b6, wear: 0.5 },
   DARK = { surface: 'metal', colour: 0x24272a, wear: 0.4 },
   WHITE = { surface: 'metal', colour: 0xd8dad6, wear: 0.3 },
+  DECKING = 0.03, // the boards over the stage's stone, metres
   BASE = LEVELS.under; // how deep walls go
 
 const arc = (radius, from, to, parts) =>
@@ -71,12 +72,11 @@ export function buildStage(mason) {
     floor(rect(head, SUNK.z1 * sign, sill, HOUSE.side.z0 * sign), 0, trodden);
     mason.solids.push({ points: rect(sill, SUNK.z1 * sign, screen, HOUSE.side.z0 * sign), y0: -1, y1: 0, floor: true });
   }
-  // the round of stone, and before it the apron of wood
-  const side = arc(radius, fore, end, 22);
-  block([...side, ...side.map(([x, z]) => [x, -z]).reverse()], [-0.3, LEVELS.stage], {
-    about: middle,
-    stuff: { surface: 'render', colour: 0xcfc6b5, wear: 0.2 },
-  });
+  // the round of stone, laid with boards since the pictures of 2014, and before it the apron of wood
+  const side = arc(radius, fore, end, 22),
+    round = [...side, ...side.map(([x, z]) => [x, -z]).reverse()];
+  block(round, [-0.3, LEVELS.stage - DECKING], { about: middle, stuff: { surface: 'render', colour: 0xcfc6b5, wear: 0.2 } });
+  block(round, [LEVELS.stage - DECKING, LEVELS.stage], { stuff: BLOND, worn: 0.01 });
   block(arc(radius + 0.02, -fore, fore, 26), [-0.3, LEVELS.stage + 0.004], { about: middle, stuff: BLOND, worn: 0.02 });
   // its front of upright boards, with a dark foot
   mason.use(RED_WOOD);
@@ -213,10 +213,13 @@ export function buildFoyer(mason) {
   for (let i = 0; i < steps; i++) {
     // three, a landing, and seven more
     const radius = 11.6 - i * 0.38 - (i > 2 ? 1.1 : 0),
-      outline = arc(radius, Math.PI / 2 + 0.35, (Math.PI * 3) / 2 - 0.35, 30).map(([px, pz]) => [x - 0.6 + px, pz]);
-    block([...outline.filter(([px]) => px > x - 0.2)], [LEVELS.plaza - 0.4, LEVELS.plaza + high * (i + 1)], { worn: 0.02 });
+      isTop = i === steps - 1,
+      turn = isTop ? Math.PI / 2 - Math.asin(half / radius) : 0.35, // the topmost ends at the towers' plinths, which are as high
+      outline = arc(radius, Math.PI / 2 + turn, (Math.PI * 3) / 2 - turn, 30).map(([px, pz]) => [x - 0.6 + px, pz]);
+    // and is the landing before the doors, whole back to the glass
+    if (isTop) outline.push([x + 0.005, -half], [x + 0.005, half]);
+    block(outline, [LEVELS.plaza - 0.4, LEVELS.plaza + high * (i + 1)], { worn: 0.02 });
   }
-  box(x + 0.005, x + 0.4, -half, half, LEVELS.plaza - 0.4, LEVELS.foyer);
   // ten fields wide and five high, white bars; the lowest with the double door is the foyer's own (`buildings/odeon.js`)
   const { frame, length } = wallFrame([x + 0.02, half - 0.42], [x + 0.02, -half + 0.42], 0), // before the edge of the foyer's roof
     fields = 10,
