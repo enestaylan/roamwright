@@ -1,7 +1,7 @@
 /**
  * The rectorate, EA (the eastern bar of OpenStreetMap way 195602068; map data © OpenStreetMap contributors, ODbL). The plan's frame is the bar's own: z along it, its
- * [0, 0] in the middle of the porch. Known: outline, eight storeys, the two revolving doors, the hall through two storeys with its gallery, relief, brown boards and black floor,
- * the three lifts in their black wall, the numbers of some classrooms, the radio 20 steps over the fifth floor, the terrace on the roof. Guessed: every other inner wall.
+ * [0, 0] in the middle of the porch. Known: outline, eight storeys over the drive, sixteen bays, the plant room and the low red roof on top, the two revolving doors, the hall through two storeys with its gallery, relief, brown boards and black floor,
+ * the three lifts in their black wall, the numbers of some classrooms, the radio 20 steps over the fifth floor, the slate terrace at the top. Guessed: every other inner wall.
  *
  * @module
  */
@@ -31,7 +31,7 @@ const BAY = 81.4 / 16,
   bayLines = (...lines) => lines.map(i => -40.6 + i * BAY),
   LIT = 0xe4dfd2, // the parapets, weathered
   SHADED = 0xe2cda6, // the wall behind them, warmer
-  RENDER = { surface: 'render', colour: LIT, wear: 0.6 },
+  RENDER = { surface: 'render', colour: LIT, wear: 0.34 },
   LARGE = { of: [{ at: BAY / 2 }], width: 3.9, sill: 0.55, head: 2.75, panes: [4, 1], frame: BROWN, sunk: 0.2 },
   SMALL = { sill: 1.25, head: 1.85, panes: [1, 1], frame: BROWN, of: [{ at: BAY / 2 - 0.62, width: 0.72 }, { at: BAY / 2 + 0.62, width: 0.72 }] }, // prettier-ignore
   PAIR = { at: null, every: BAY, mirror: true, sill: 0.95, head: 2.5, frame: BROWN, sunk: 0.2, of: [{ at: 1.05, width: 0.85, panes: [1, 1] }, { at: 3.2, width: 2.6, panes: [3, 1] }] }, // prettier-ignore
@@ -463,7 +463,7 @@ export default {
   lifts: LIFTS,
   // its ends are blind (north/37)
   front: {
-    wall: { surface: 'render', colour: LIT, wear: 0.45 },
+    wall: { surface: 'render', colour: LIT, wear: 0.34 },
     windows: null,
     crown: { kind: 'parapet', high: 1.05, out: 0.08, ...RENDER },
   },
@@ -560,5 +560,6 @@ export const guessed = [
   'the lobby through the whole depth, reception and guard',
   "the rector's rooms, council and senate on the sixth floor beside the radio",
   'the cellar and its way into EB',
+  'what stands in the plant room, the way from the stairs to the terrace',
   'four steps (one picture shows five)',
 ];
