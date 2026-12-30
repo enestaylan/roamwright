@@ -55,6 +55,7 @@ try {
     // on a Mac by its GPU, as test/browser.mjs does: a whole town takes software rendering longer than a page is waited for
     args: [
       '--mute-audio',
+      '--disable-audio-output',
       '--enable-webgl',
       ...(process.platform === 'darwin'
         ? ['--use-angle=metal', '--enable-gpu', '--ignore-gpu-blocklist']

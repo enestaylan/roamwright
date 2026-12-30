@@ -55,6 +55,7 @@ try {
     executablePath: process.env.CHROMIUM_EXECUTABLE || undefined,
     args: [
       '--mute-audio',
+      '--disable-audio-output',
       '--enable-webgl',
       ...(process.platform === 'darwin'
         ? ['--use-angle=metal', '--enable-gpu', '--ignore-gpu-blocklist']
