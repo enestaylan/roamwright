@@ -71,6 +71,11 @@ const LEVEL = 40.45, // both stand on one level
   HIGH = FIRST + 10 * EACH,
   SHAFT = 0.5;
 
+/** The flags continue past the terrace tubs to the kerb, then turn up the east face of 81. */
+export const CAFE_CORNER = [
+  [-205, 608], [-183, 608], [-182, 598], [-177, 598], [-178, 616], [-181, 620], [-206, 618],
+]; // prettier-ignore
+
 const sails = [2.4, 7.3, 12.2, 17.1],
   tubs = Array.from({ length: 11 }, (_, i) => 3.6 + i * 1.52),
   seats = terrace(TABLES['81. Yurt'], { color: 0xc9964e, cloth: [0xf0ede4] });

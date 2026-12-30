@@ -60,6 +60,20 @@ const circles = Object.entries(COMPANY).map(([name, { with: students }]) => {
   return { name, stand: [[x, z], ...students.map(({ at: [aside, on] }) => [x + aside * cos + on * sin, z - aside * sin + on * cos])] };
 });
 
+test('the walk past the planters of Çatı stays on paving round the corner of 81', () => {
+  for (const [x, z] of [
+    [-199, 615],
+    [-194, 615.5],
+    [-189, 616],
+    [-182, 617],
+    [-180, 611],
+    [-180, 604],
+  ]) {
+    const surface = campus.surfaceAt(x, z);
+    assert.ok(['flags', 'setts', 'granite', 'concrete'].includes(surface), `${surface} at ${x},${z}`);
+  }
+});
+
 test('the graduate and his students stand on paving, both feet, wherever he is met', () => {
   const off = [];
   for (const { name, stand } of circles)

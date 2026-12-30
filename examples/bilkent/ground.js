@@ -24,6 +24,7 @@ import { DRY_GROUND, PALE_ASPHALT } from './data/dry-ground.js';
 import { BEDS, COMMITTEE_PARK, LAWNS, MARKET_PARK, PARKING, POINTS, SPORTS_HALL_PARK, WALLS, WOODS } from './data/map.js';
 import { coffeeGrounds } from './coffee-house/grounds.js';
 import { VERGES } from './data/planting.js';
+import { CAFE_CORNER } from './dorms/new.js';
 import { LEVEL_HERE, groundsHere } from './dorms/sports-ground.js';
 import { LEVELS, PRECINCT, bareLand, gradeCampus } from './levels.js';
 import { courtGround } from './lojmans/courts.js';
@@ -284,6 +285,7 @@ export function campusGround(plans) {
       ...courts(),
       ...sports,
       ...tennis.areas,
+      { ...SLABS, colour: 0xb9b4aa, points: CAFE_CORNER },
       ...beside.walks,
       ...ways,
       ...staffAreas(),

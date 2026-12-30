@@ -47,6 +47,8 @@ export const WAYS_HERE = [
   { width: 2.4, line: `${at('77. Yurt', [61.4, -8.3], [68, -8.3], [73.2, -8.3])}` },
   { width: 2.4, line: `${at('77. Yurt', [4.2, -18], [4.2, -26.4])} -258.9,520.8` },
   { width: 3, line: `${at('78. Yurt', [5.6, 6.4], [10.4, 6.4])} -239.3,443.6` },
+  // Round the planters, across the side road at the corner and on to the path by the low stone bench.
+  { width: 2, line: '-204.8,615 -199,615 -189,616 -182,617 -181.8,621.8 -181.8,629.5' },
   { width: 3, line: `${at('81. Yurt', [6, -2], [6, 3], [-1.6, 6])} -203.9,602.9` },
   { width: 3, line: `${at('Yurtlar Spor Salonu', [0, 3.8], [0, 4.6])}` },
   { width: 2, line: `${at('Kapalı Yüzme Havuzu', [-17, -46], [-21.5, -46])}` },
