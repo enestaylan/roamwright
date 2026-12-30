@@ -10,8 +10,6 @@ import { RENDER_LAYERS } from '../rendering/gpu/context.js';
 import { createSignalLamps } from '../rendering/light/signal-lamps.js';
 import { createStillSunShadow } from '../rendering/shadows/still-sun-shadow.js';
 import { FLEET_REACH, createVehicleFleet } from '../rendering/vehicles/vehicle-fleet.js';
-import { carsInBays, createStreetTrafficView } from '../rendering/vehicles/street-traffic-view.js';
-import { tyresOf } from '../rendering/vehicles/vehicle-ground.js';
 
 const LOOK = { r: 0.5, g: 0.1, b: 0.1, metal: 0.4, roll: 0, steer: 0, lights: 0, signals: 0 };
 const viewer = () => {
