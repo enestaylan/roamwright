@@ -878,7 +878,7 @@ buildThing(hall, 'roundStair', { at: on(4, 0, 6), ...stair });
 stepOfRoundStair(stair, 0.2, 1.1); // how high whoever climbs it stands there, or null
 ```
 
-- `piercedWall` has a row of openings for each of its `tiers`. Their `head` is `'round'`, `'pointed'`, `'bowed'` or `'flat'`, `bars` glazes them, and its joints `openings` are where doors, rails and curtains go.
+- `piercedWall` has a row of openings for each of its `tiers`. Their `head` is `'round'`, `'pointed'`, `'bowed'` or `'flat'`, `bars` glazes them, and its joints `openings` are where doors, rails and curtains go. Its `top` is one of the same four: `'round'` ends the whole wall in a half round, `high` at its crown; with `tiers: []` and a great `thick` that is a vault.
 - `galleryEdge` follows any `line`, up a stair too. `edge: { make }` is `'solid'`, `'rails'`, `'bars'` or `'glass'`.
 - `barrelSkylight` is round, or `pitched`; `ends: 'open'` for a walk between two houses.
 - `roundStair` winds the other way with `turn` under nought. With a broad `well` it is the grand stair of an entrance.

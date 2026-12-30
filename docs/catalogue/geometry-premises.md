@@ -324,7 +324,7 @@ for (const made of [porch, deck]) made.build(faces);
 
 ## A portico, a colonnade or a curved screen of columns
 
-`layColonnade` of `geometry/premises/colonnade.js` ([Parts](part.md)). A row of columns under a beam along any line, bent as it likes: before the front of a house with a roof back to its wall, or free in a square as a screen. Columns stand one by one or in pairs, and others, slender, may stand at a gap before a door. Worker-safe.
+`layColonnade` of `geometry/premises/colonnade.js` ([Parts](part.md)). A row of columns under a beam along any line, bent as it likes: before the front of a house with a roof back to its wall, or free in a square as a screen. Columns stand one by one or in pairs, on plinths and under broader heads if told, and others, slender, may stand at a gap before a door; the roof may lie on joists behind a deep eave. Worker-safe.
 
 ```js
 import { CityFaces } from 'roamwright/geometry/builder/city-surface.js';
