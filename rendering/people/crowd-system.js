@@ -176,8 +176,9 @@ export function createCrowdSystem({
 
   let getDetailScale = updaterOptions.getDetailScale ?? (() => 1);
   // a level that shows people whole from farther off than usual holds nothing back
+  // (heads are a thing of their own or nothing: whoever holds the crowd asks `heads?.…` of it)
   const getCount = () => (getDetailScale() > 1 ? Infinity : nearHeads.count),
-    heads = nearHeads && createCrowdHeads({ scene, roomLight, getCount, ...nearHeads });
+    heads = nearHeads ? createCrowdHeads({ scene, roomLight, getCount, ...nearHeads }) : null;
   if (roomLight) batchConfig.roomLight = roomLight;
   batchConfig.nearHeads = !!heads;
   const batches = createCrowdBatches(batchConfig);
