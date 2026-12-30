@@ -188,7 +188,9 @@ function dressedOf(stays) {
   const alone = stays.filter(({ spots }) => spots.length === 1),
     many = list => list.reduce((sum, { wanted }) => sum + wanted, 0),
     kitted = alone.filter(({ dressedFor }) => dressedFor);
-  return kitted.length ? { dressed: { for: kitted[0].dressedFor, share: many(kitted) / Math.max(1e-6, many(alone)) } } : {};
+  return kitted.length
+    ? { dressed: { for: kitted[0].dressedFor, count: Math.round(many(kitted)), share: many(kitted) / Math.max(1e-6, many(alone)) } }
+    : {};
 }
 
 // How many of all are there by the hour, and how many of those sit: as full as the rooms are, and those who pass.
@@ -270,12 +272,13 @@ function partsOf(ways, { doors, stays, seated, passes, queues, posts }) {
  * People enter and leave by stairs and unbarred outer doors.
  *
  * @param {ReturnType<typeof import('../../geometry/premises/building-plan.js').readBuilding>} building
- * @param {{ storey?: number, room?: string, does?: string | Record<string, number>, line?: number[][], serves?: number, spots?: number[][], rest?: string, busy?: number, isAlone?: boolean, isApart?: boolean, works?: string, share?: number, many?: number, minutes?: number[], hours?: number | [number, number][], seats?: string[], along?: number[][][], teacher?: string, staff?: boolean }[]} rows Each a `room` by its name on a
+ * @param {{ storey?: number, room?: string, does?: string | Record<string, number>, line?: number[][], serves?: number, spots?: number[][], rest?: string, busy?: number, dressedFor?: string, isAlone?: boolean, isApart?: boolean, works?: string, share?: number, many?: number, minutes?: number[], hours?: number | [number, number][], seats?: string[], along?: number[][][], teacher?: string, staff?: boolean }[]} rows Each a `room` by its name on a
  *   `storey` (0, the ground floor, unless told), what they do there, a word of `INDOORS` or its own weights, and what `share` of the seats is taken or how `many` people there are; `hours` when,
  *   as `shareAt` reads them; `seats` only on these things. Who does `shop` stands before the shelves and counters of the room and waits at its tills (the `stands` of its things); `along`, lines `[[x, z], ...]` in the plan's own metres, are where one walks in a room, in place of the
  *   way along its front: of a room of a shape, or with things in it that the plain ones would go through, or the aisles of a market. Two that no way joins, before a row of tills and behind it, get the shortest way between them. `[]` where the lines told with another room go on through this one. A row that `does: 'pass'` tells how many go along the corridors at its `hours`, and with a `room` and its `along` only where one goes there.
  *   In place of the seats a row tells `spots`, `[x, z, yaw, height]` in the plan's metres, and how they `rest` there (`wait` unless told, `look`, `phone`, `bend`, `talk`, `ground`, `cross`); or the `line` people wait in, from the counter back, and how many seconds each is served, `serves`.
  *   Behind the counters and at the tills of each room so named somebody works, as long as anyone comes; not with `staff: false`.
+ *   A `dressedFor` role reserves individual stations for people in that outfit, as at a laboratory bench. Include them in the house’s `dressed` counts.
  *   With a `teacher`, the name of a look, somebody stands before those who sit there and at the board, at the same hours.
  * @param {object} [o]
  * @param {number} [o.seed=0] The same seed gives the same people.
@@ -387,7 +390,8 @@ export function readIndoors(building, rows, { seed = 0, doings = INDOORS, kinds 
           shoppers({ row, own, fitted, y, within, frame: lines[0] });
           continue;
         }
-        const rest = row.rest ?? own.rest ?? (row.spots ? 'wait' : 'sit'),
+        const dressedFor = row.dressedFor ?? own.dressedFor,
+          rest = row.rest ?? own.rest ?? (row.spots ? 'wait' : 'sit'),
           noted = row.spots?.map(([x, z, yaw = 0, up = 0]) => ({ x, z, yaw, y: y + up, isStation: true })) ?? fitted.seats.filter(isInRoom),
           // (nobody sits down on a belt, nor runs on a chair)
           free = noted.filter(
@@ -413,11 +417,11 @@ export function readIndoors(building, rows, { seed = 0, doings = INDOORS, kinds 
             });
         }
         seated.push({ many: wanted, hours: row.hours, at: put(...(frame?.line[0] ?? middleOf(within[0]))) });
-        for (const party of seatParties(seats, random, rest === 'sit', row.isAlone ?? own.isAlone)) {
+        for (const party of seatParties(seats, random, rest === 'sit', dressedFor ? true : (row.isAlone ?? own.isAlone))) {
           const spots = seatedAt(party, put, building, y);
           stays.push({
             ...{ spots, rest, at: own.at, minutes, hours: row.hours, busy, roofed: true },
-            ...(own.dressedFor && { dressedFor: own.dressedFor }),
+            ...(dressedFor && { dressedFor }),
             ...(row.works && { works: row.works }),
             by: frame ? frame.into(party[0].x, party[0].z).map(point => put(...point)) : [],
           });

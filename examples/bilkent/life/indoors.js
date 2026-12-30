@@ -47,6 +47,7 @@ const SHOPPING = [[8, 0], [8.4, 0.4], [12, 0.8], [13.2, 1], [15, 0.7], [17.6, 1]
 // Who measures and builds: more is done with the hands at the bench than is written down.
 const AT_BENCH = { write: 4, type: 4, read: 2, chat: 3, listen: 1 };
 const STUDENT_LAB = { does: AT_BENCH, share: 0.45, minutes: [30, 90], hours: LATE },
+  IN_COATS = { ...STUDENT_LAB, dressedFor: 'laboratory' },
   OFFICE = { does: 'work', many: 1, seats: ['swivelChair'], hours: OFFICES };
 
 // Places `[x, z, yaw]` before a shelf from one end to the other, not quite in step.
@@ -140,9 +141,9 @@ export const INDOORS_HERE = {
     ],
     [
       { storey: 0, room: 'physics', ...lesson(0.5, 0) },
-      { storey: 0, room: 'chemistry', ...STUDENT_LAB, share: 0.35 },
+      { storey: 0, room: 'chemistry', ...IN_COATS, share: 0.35 },
       { storey: 0, room: 'lessons', ...lesson(0.4, 1) },
-      { storey: 1, room: 'research', ...STUDENT_LAB, share: 0.3 },
+      { storey: 1, room: 'research', ...IN_COATS, share: 0.3 },
       { storey: 1, room: 'seminar', ...FEW },
       { storey: 1, room: 'computers', does: 'study', many: 4, hours: STUDY },
       ...offices(['westOffice', 'eastOffice'], 0, 1),
@@ -187,12 +188,20 @@ export const INDOORS_HERE = {
     ...alongAll([4, 14, 8, 6, 12, 8, 10, 4]),
   ], // prettier-ignore
   sa: [
+    // The optics and mechanics lessons downstairs use ordinary clothes.
+    ...[
+      ['A', 'B', 'D', 'F'],
+      ['A', 'C'],
+      ['B', 'C', 'E'],
+    ].flatMap((rooms, i) => rooms.map(letter => ({ storey: i + 1, room: 'lab' + letter, ...IN_COATS }))),
     ...offices(['porter'], 0, 1),
     ...offices(['studentAffairs']),
     ...waits(['hall', 'corridorSouth', 'corridorNorth'], 0, 0.6),
     ...alongAll([20, 10, 6, 6]),
   ],
   sb: [
+    // Between visits to the laboratories over the bridge to SA.
+    { storey: 1, room: 'hall', does: 'wait', many: 2, isApart: true, dressedFor: 'laboratory', hours: WORKDAY },
     { room: 'computers', ...STUDYING },
     ...offices(['porter'], 0, 1),
     ...waits(['hall', 'waiting', 'corridorEast', 'corridorWest']),
@@ -354,11 +363,11 @@ export const HOUSES_WITH_PEOPLE = [
   all('a-h-ma', { most: 700, teachers: 28 }),
   all('l', { most: 200, teachers: 17 }),
   all('rectorate-ea', { most: 570, teachers: 28 }),
-  all('sa', { most: 240, teachers: 4 }),
+  all('sa', { dressed: { laboratory: 87 }, most: 240, teachers: 4 }),
   all('ab', { most: 80, teachers: 2 }),
   all('sn', { file: 'sn-sl', part: 0, most: 30, teachers: 1 }),
-  all('sl', { file: 'sn-sl', part: 1, most: 90, teachers: 2 }),
-  all('sb', { most: 420, teachers: 16 }),
+  all('sl', { dressed: { laboratory: 24 }, file: 'sn-sl', part: 1, most: 90, teachers: 2 }),
+  all('sb', { dressed: { laboratory: 2 }, most: 420, teachers: 16 }),
   all('b', {
     most: 440,
     teachers: 10,

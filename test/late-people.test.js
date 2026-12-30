@@ -12,10 +12,16 @@ test('people whose place comes later are the figures their crowd has already', a
   people.update(0.1, 12);
   assert.ok(drawn.every(({ out }) => out === 0));
   await people.ready;
-  for (let i = 0; i < 300; i++) people.update(0.1, 12);
+  // Small groups may be between trips at the final instant. Check the ground on every outing.
+  let busiest = 0;
+  for (let i = 0; i < 300; i++) {
+    people.update(0.1, 12);
+    const about = drawn.filter(({ out }) => out === 1);
+    assert.ok(about.every(({ ground }) => ground === 3));
+    busiest = Math.max(busiest, about.length);
+  }
   assert.ok(people.figures.every((figure, i) => figure === drawn[i] && figure.mine));
-  const about = drawn.filter(({ out }) => out === 1);
-  assert.ok(about.length > 3 && about.every(({ ground }) => ground === 3));
+  assert.ok(busiest > 3);
   assert.equal(people.told().length, 2);
 });
 
@@ -47,4 +53,34 @@ test('of figures that a crowd has dressed already only those in kit run on a bel
     kits,
     'and nobody is dressed anew',
   );
+});
+
+test('upper floors get their share of the house and each station gets its own uniform', async () => {
+  const floor = y => ({
+    ...PLACE,
+    heightAt: () => y,
+    day: { stay: 1 },
+    manners: { ...PLACE_PEOPLE, together: [0, 1, 0], settlers: 1, dressed: { for: 'laboratory', count: 2, share: 1 } },
+    stays: Array.from({ length: 4 }, (_, i) => ({
+      spots: [{ x: 4 + 3 * i, z: 2, y, yaw: 0 }],
+      dressedFor: 'laboratory',
+      minutes: [10, 20],
+    })),
+  });
+  const people = createLatePeople({
+    most: 8,
+    middle: { x: 10, z: 0 },
+    reach: 20,
+    dressed: { laboratory: 4 },
+    told: Promise.resolve([floor(0), floor(4)]),
+  });
+  await people.ready;
+  assert.deepEqual(
+    people.told().map(({ out, staying }) => [out, staying]),
+    [
+      [4, 2],
+      [4, 2],
+    ],
+  );
+  assert.equal(people.figures.filter(f => f.role === 'sit' && !f.dressedFor).length, 0);
 });
