@@ -768,7 +768,7 @@ What a whole is put together from: a hand, a garment, a wall, a floor, a wheel. 
 - [a frame of posts and braces, boards for a wall, a floor or a lean-to, a ladder, a wreck's splinters](geometry-towns-s-z.md#a-frame-of-posts-and-braces-boards-for-a-wall-a-floor-or-a-lean-to-a-ladder-a-wrecks-splinters): `timberFrame`
 - [a frog or toad that sits, breathes and hops off](motion-animals.md#a-frog-or-toad-that-sits-breathes-and-hops-off): `toadPose`
 - [a fruit, an onion, an egg or a roll of my own, or a ball of clay](geometry-props-m-r.md#a-fruit-an-onion-an-egg-or-a-roll-of-my-own-or-a-ball-of-clay): `roundFood`
-- [a fume cupboard, a reagent shelf, gas taps, a rack of test tubes, an emergency shower](geometry-props-g-l.md#a-fume-cupboard-a-reagent-shelf-gas-taps-a-rack-of-test-tubes-an-emergency-shower): `serviceShelf`
+- [a fume cupboard, a reagent shelf, the legs of a bench with sockets, gas taps, a rack of test tubes, an emergency shower](geometry-props-g-l.md#a-fume-cupboard-a-reagent-shelf-the-legs-of-a-bench-with-sockets-gas-taps-a-rack-of-test-tubes-an-emergency-shower): `serviceShelf`
 - [a further arm that goes as the first two do](motion-bodies.md#a-further-arm-that-goes-as-the-first-two-do): `FollowingBone`
 - [a gabled porch before a shop, a station or a village hall](geometry-premises.md#a-gabled-porch-before-a-shop-a-station-or-a-village-hall): `layGablePorch`
 - [a gallery with battlements or a railing round the head of a tower](geometry-towns-s-z.md#a-gallery-with-battlements-or-a-railing-round-the-head-of-a-tower): `galleryRing`
@@ -1004,6 +1004,7 @@ What a whole is put together from: a hand, a garment, a wall, a floor, a wheel. 
 - [a pot, a tankard or a carved cup](geometry-shapes.md#a-pot-a-tankard-or-a-carved-cup): `revolveProfile`
 - [a pouch or a satchel at a belt](geometry-people-a-f.md#a-pouch-or-a-satchel-at-a-belt): `pouch`
 - [a prayer room or a hall of assembly: a rowed carpet, a niche, steps to speak from](geometry-props-a-f.md#a-prayer-room-or-a-hall-of-assembly-a-rowed-carpet-a-niche-steps-to-speak-from): `rowedCarpet`
+- [a pressure regulator, a round inspection window or a chamber with supply lines](geometry-props-m-r.md#a-pressure-regulator-a-round-inspection-window-or-a-chamber-with-supply-lines): `regulator`
 - [a print shop's machines: etching press, screen printing table, drying rack, plotter, laser cutter](geometry-props-m-r.md#a-print-shops-machines-etching-press-screen-printing-table-drying-rack-plotter-laser-cutter): `etchingPress`
 - [a printed study for a corridor of a faculty, a fair or a laboratory](geometry-props-a-f.md#a-printed-study-for-a-corridor-of-a-faculty-a-fair-or-a-laboratory): `drawStudy`
 - [a prisoner grown into a wall, a statue that struggles out of the stone, or a beast held by roots](geometry-props-g-l.md#a-prisoner-grown-into-a-wall-a-statue-that-struggles-out-of-the-stone-or-a-beast-held-by-roots): `heldCaptive`
@@ -2064,6 +2065,7 @@ Many together, and where they are: a crowd, a herd, a street, a quarter, a harbo
 - [a castle on a cliff, with its keep and flared towers](geometry-towns-a-f.md#a-castle-on-a-cliff-with-its-keep-and-flared-towers): `buildKeepTowers`
 - [a city that goes on to the horizon round the part I built](geometry-towns-a-f.md#a-city-that-goes-on-to-the-horizon-round-the-part-i-built): `createCityRing`
 - [a city to the horizon, seen from the air: streets, cars, rivers, a park and thousands of houses](rendering-towns.md#a-city-to-the-horizon-seen-from-the-air-streets-cars-rivers-a-park-and-thousands-of-houses): `createCityHorizon`
+- [a clean room with a gowning room, a wet laboratory, a physics laboratory for a class or an office kitchenette](geometry-rooms.md#a-clean-room-with-a-gowning-room-a-wet-laboratory-a-physics-laboratory-for-a-class-or-an-office-kitchenette): `researchFittings`
 - [a copse in a meadow, or the palms and scrub that ring a desert's water](geometry-plants.md#a-copse-in-a-meadow-or-the-palms-and-scrub-that-ring-a-deserts-water): `plantCopse`
 - [a cow that goes from grazing to walking to lying down with no jump between](motion-herds.md#a-cow-that-goes-from-grazing-to-walking-to-lying-down-with-no-jump-between): `herdStep`
 - [a crowd of today's people, in the clothes of their city](rendering-towns.md#a-crowd-of-todays-people-in-the-clothes-of-their-city): `paintStreetPeople`
@@ -2861,8 +2863,8 @@ What stands round the world on the screen: its keys, its search, its panels.
 - [geometry/props, a-f](geometry-props-a-f.md): 85 components, 4 other modules
 - [geometry/props, s-z](geometry-props-s-z.md): 90 components, 51 other modules
 - [geometry/props, g-l](geometry-props-g-l.md): 46 components, 0 other modules
-- [geometry/props, m-r](geometry-props-m-r.md): 67 components, 9 other modules
-- [geometry/rooms](geometry-rooms.md): 38 components, 10 other modules
+- [geometry/props, m-r](geometry-props-m-r.md): 68 components, 9 other modules
+- [geometry/rooms](geometry-rooms.md): 39 components, 10 other modules
 - [geometry/shapes](geometry-shapes.md): 15 components, 0 other modules
 - [geometry/ships](geometry-ships.md): 21 components, 8 other modules
 - [geometry/stones](geometry-stones.md): 13 components, 0 other modules

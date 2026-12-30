@@ -22,6 +22,7 @@
 import { cleanOutline } from '../../math/plane/polygon-cut.js';
 import { insetPolygon, insidePolygon } from '../../math/plane/polygon.js';
 import { paint } from '../builder/stuff.js';
+import { ironCover } from '../ground/drains.js';
 import { flightsRound } from '../ground/outdoor-flight.js';
 import { buildParasol } from '../towns/parasol.js';
 import { layAreaway } from './areaway.js';
@@ -176,7 +177,7 @@ export function groundAround(plan, around) {
     isSunk = end => sunk.some(points => insidePolygon(points, ...end) || nearestSide(points, end).off < AT_DECK),
     areas = [],
     grades = [],
-    level = (points, high) => grades.push({ points, y: high, blend: BLEND }),
+    level = (points, high, blend = BLEND) => grades.push({ points, y: high, blend }),
     laid = [...flights.flatMap(row => (row.round ? flightsRound(row) : [row])), ...ramps.map(ramp => ({ ...ramp, isRamp: true }))].map(
       row => {
         const flight = { ...row, from: toWorld(row.from), to: toWorld(row.to), ...(row.y0 !== undefined && { y0: row.y0 + y }), ...(row.y1 !== undefined && { y1: row.y1 + y }) }, // prettier-ignore
@@ -209,20 +210,30 @@ export function groundAround(plan, around) {
     seed,
     turn: across,
     group,
+    covers = [],
+    follows = false,
+    blend,
   } of aprons) {
-    const paved = points.map(toWorld);
-    areas.push({
-      points: paved,
-      y: high + y,
-      surface,
-      colour,
-      wear,
-      ...(edge !== undefined && { edge }),
-      ...(seed !== undefined && { seed }),
-      ...(across !== undefined && { turn: across }),
-      ...(group !== undefined && { group }),
-    });
-    level(cleanOutline(paved), high + y);
+    const paved = points.map(toWorld),
+      look = {
+        ...{ surface, colour, wear },
+        ...(edge !== undefined && { edge }),
+        ...(seed !== undefined && { seed }),
+        ...(across !== undefined && { turn: across }),
+        ...(group !== undefined && { group }),
+      };
+    if (follows) {
+      if (covers.length) throw new TypeError(`${name}: iron covers lie in a level apron, not in one that follows the land`);
+      areas.push({ points: paved, ...look });
+      continue;
+    }
+    areas.push({ points: paved, y: high + y, ...look });
+    // The concrete rim must be above its own paving, including on a raised entrance.
+    for (const { at: centre, turn: angle = 0, ...cover } of covers) {
+      const [x, z] = toWorld(centre);
+      areas.push(...ironCover(x, z, { ...cover, y: high + y + 0.003, turn: turn + angle }));
+    }
+    level(cleanOutline(paved), high + y, blend);
   }
   // a way follows the land from a door to the street, and lies under what is laid level
   for (const { line, width = 2, surface = 'flags', colour = 0xa39c8f, wear = 0.4, ...more } of ways)

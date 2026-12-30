@@ -90,6 +90,10 @@ Level 4 of 6; made of: [Wholes](whole.md); goes into: [A world](world.md). [All 
 
 `createCityHorizon` of `rendering/towns/city-horizon.js`: [its smallest example](rendering-towns.md#a-city-to-the-horizon-seen-from-the-air-streets-cars-rivers-a-park-and-thousands-of-houses).
 
+## A clean room with a gowning room, a wet laboratory, a physics laboratory for a class or an office kitchenette
+
+`researchFittings` of `geometry/rooms/research-uses.js`: [its smallest example](geometry-rooms.md#a-clean-room-with-a-gowning-room-a-wet-laboratory-a-physics-laboratory-for-a-class-or-an-office-kitchenette).
+
 ## A copse in a meadow, or the palms and scrub that ring a desert's water
 
 `plantCopse` of `geometry/plants/plant-clumps.js`: [its smallest example](geometry-plants.md#a-copse-in-a-meadow-or-the-palms-and-scrub-that-ring-a-deserts-water).

@@ -311,6 +311,7 @@ downPipe(new GeometryBuilder(), { high: 9, hopper: true }); // of zinc, from a b
 downPipe(new GeometryBuilder(), { high: 6, square: true, color: 0x3a3c3e, spills: false }); // flat, into the drain
 roofUnit(new GeometryBuilder(), { wide: 4.2, fans: 3, duct: 2.5 });
 ventHood(new GeometryBuilder(), { wide: 0.5, high: 0.9 });
+ventHood(new GeometryBuilder(), { hood: false, wide: 1.2, high: 16, neck: 0.8, seam: 3 });
 ```
 
 ## A drawing, a plan, a poster, a painting or a page of print for a wall, a table or a board, each another

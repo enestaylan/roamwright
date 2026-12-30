@@ -1,7 +1,7 @@
 // What a closed house shows at its door: a case and leaves before the glass, and over it a porch with its lettered board and lamps.
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { CityFaces, SURFACE, wallFrame } from '../geometry/builder/city-surface.js';
+import { CityFaces, SURFACE, SURFACES, wallFrame } from '../geometry/builder/city-surface.js';
 import { closedSquares } from '../geometry/premises/closed-squares.js';
 import { houseBody } from '../geometry/premises/house-body.js';
 import { layPorch } from '../geometry/premises/level-decks.js';
@@ -11,7 +11,7 @@ import { textWidth } from '../geometry/towns/sign-letters.js';
 
 const facesOf = ({ position, kind, faces }) =>
   Array.from({ length: faces }, (_, i) => ({
-    surface: kind[i * 16],
+    surface: kind[i * 16] % SURFACES, // a worn side is of the same stuff
     corners: Array.from({ length: 4 }, (_, k) => [...position.subarray((i * 4 + k) * 3, (i * 4 + k) * 3 + 3)]),
   }));
 const made = build => {
@@ -40,13 +40,36 @@ test('a shut door fills its hole and stays behind the face of the wall, with a p
   assert.deepEqual([door(1), two].map(pulls), [1, 2]);
 });
 
+test('a door in a glazed front has its leaves in the middle and fixed panes beside them, in the frame it is told', () => {
+  const door = glazed =>
+      made(faces => {
+        faces.place(wallFrame([0, 0], [10, 0], 0).frame);
+        buildShutDoor(faces, { u0: 3, u1: 6.3, v0: 0, v1: 3.45 }, { thick: 0.35, leaves: 2, glazed });
+      }),
+    pullsOf = list => list.filter(({ surface }) => surface === SURFACE.steel),
+    four = door({ across: 4, up: [2.4, 1.05], frame: 0xffffff });
+  near(spanOf(four, 0), [3, 6.3]);
+  near(spanOf(four, 1), [0, 3.45]);
+  near([spanOf(pullsOf(four), 0).reduce((from, to) => (from + to) / 2)], [4.65]);
+  // posts between the lights over the leaves, one at each joint
+  const joints = new Set(
+    four
+      .filter(face => spanOf([face], 1)[0] > 2.4 && spanOf([face], 0)[1] - spanOf([face], 0)[0] < 0.06)
+      .map(face => Math.round((spanOf([face], 0)[0] - 3) / 0.7975)),
+  );
+  assert.ok(joints.size >= 4, [...joints].join());
+  assert.ok(four.length > door(undefined).length);
+});
+
 test('the doors of a closed house have leaves, as wide as it was told', () => {
   const plan = more =>
       houseBody(
         { points: [[0, 0], [0, 8], [12, 8], [12, 0]], storeys: [3], colour: 0xffffff, look: 'bare', y: 0, doors: [[6, 8]], ...more }, // prettier-ignore
         { looks: { bare: { windows: null } }, groundAt: () => 0 },
       ),
-    pullsOf = more => facesOf(closedSquares([plan(more)])[0].walls).filter(({ surface }) => surface === SURFACE.steel),
+    // what is as narrow as a pull is a body of its own, seen near by alone
+    bodiesOf = ([{ walls, fine }]) => [walls, ...fine],
+    pullsOf = more => bodiesOf(closedSquares([plan(more)])).flatMap(facesOf).filter(({ surface }) => surface === SURFACE.steel), // prettier-ignore
     apart = more => spanOf(pullsOf(more), 0).reduce((from, to) => to - from);
   assert.ok(apart({}) < 0.2, 'two leaves that meet');
   assert.ok(apart({ door: { wide: 3.2, leaves: 4 } }) > 1.4, 'two pairs');
