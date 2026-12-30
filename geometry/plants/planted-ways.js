@@ -13,11 +13,12 @@
  *   seed: 5,
  * });
  * const wood = plantGroves({ plots: [{ points: [[0, 0], [20, 0], [20, 30], [0, 30]], kinds: ['lime', 'ash'], apart: 4 }] });
+ * const pits = plantTreePits({ ash: [[3, 4, 0.6], [9, 4, 1]] }, size => size > 0.8 ? 0.6 : 0.4);
  * plants[0]; // { x, z, kind: 'lime', size, turn }
  * ```
  *
  * @level place
- * @need rows of trees, a belt of wood, a hedge or a rough verge along a road, a drive or a path
+ * @need rows of trees, a belt of wood, a hedge tree pits in paving or a rough verge along a road, a drive or a path
  * @module
  */
 import { mulberry32 } from '../../math/numbers/random.js';
@@ -188,4 +189,14 @@ export function plantGroves({ lines = [], plots = [], seed = 0 } = {}) {
       }
   }
   return trees;
+}
+
+/**
+ * Pair each mapped tree with its opening in the paving, keeping the order of species and stems.
+ * @param {Record<string,number[][]>} rows Rows of [x, z, size] by species. Size is a scale factor, one by default.
+ * @param {(size:number,name:string)=>number} [halfWidth] Half the side of the opening in metres, by default half a metre.
+ * @returns {{name:string,x:number,z:number,size:number,half:number}[]} A tree and its pit at the same centre.
+ */
+export function plantTreePits(rows, halfWidth = () => 0.5) {
+  return Object.entries(rows).flatMap(([name, row]) => row.map(([x, z, size = 1]) => ({ name, x, z, size, half: halfWidth(size, name) })));
 }

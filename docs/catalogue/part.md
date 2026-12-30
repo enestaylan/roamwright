@@ -3990,6 +3990,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 `CANINE_EARS` of `geometry/animals/canine-ears.js`: [its smallest example](geometry-animals.md#pricked-hanging-or-folded-ears-for-a-breed-of-dog-of-my-own).
 
+## Printed banners clamped to a lamp post or a cylindrical antenna under its arms
+
+`hangMastBanners` of `geometry/towns/mast-fittings.js`: [its smallest example](geometry-towns-m-r.md#printed-banners-clamped-to-a-lamp-post-or-a-cylindrical-antenna-under-its-arms).
+
 ## Quality for phone and desk that fits itself to the device
 
 `createWorldQuality` of `rendering/world/world-quality.js`: [its smallest example](rendering-world.md#quality-for-phone-and-desk-that-fits-itself-to-the-device).

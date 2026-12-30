@@ -36,7 +36,7 @@ import { createWorldLoop } from '../../runtime/frames/world-loop.js';
 import { cardFinishes } from '../gpu/gpu-fence.js';
 import { createBreather } from '../../runtime/loading/lazy-sets.js';
 import { createLoadingBar } from '../../runtime/loading/loading-page.js';
-import { createNamedViews } from '../../runtime/visitor/named-views.js';
+import { createNamedViews, viewInAddress } from '../../runtime/visitor/named-views.js';
 import { createWorldSound, soundFromFirstTouch } from '../../runtime/sound/world-sound.js';
 import { createVisitorBird } from '../animals/visitor-bird.js';
 import { createRenderContext } from '../gpu/context.js';
@@ -46,7 +46,7 @@ import { GRASS_WHOLE, growGrass } from '../plants/grass-about.js';
 import { createNewcomers } from '../loading/newcomers.js';
 import { createSentAhead } from '../loading/sent-ahead.js';
 import { createShaderWarmup } from '../loading/shader-warmup.js';
-import { viewInAddress } from '../../runtime/visitor/named-views.js';
+import { sightRanges } from './world-places.js';
 import { freeBefore, offRoads, openGround } from './open-ground.js';
 import { createWorldAddresses } from './world-addresses.js';
 import { createWorldComers, keepWith } from '../../motion/visitor/world-comers.js';
@@ -324,8 +324,7 @@ export async function createWorld(options = {}) {
       spaces = (world.spaces = createSpaces({
         id,
         name, // where one stands, far from any place that has a name
-        flyable: true,
-        ground: land.groundAt,
+        ...{ flyable: true, ground: land.groundAt },
         rim: land.rim ?? land.size / 2,
         ...{ bound: land.bound, border: land.border, softBorder: land.softBorder },
         ...(land.border?.extent ?? land.extent), // of a land that does not lie round the origin
@@ -333,6 +332,7 @@ export async function createWorld(options = {}) {
         water: waterLevel !== undefined, // which holds one who flies, and is not waded into over the knee
       }));
     world.ground = spaces.worldSpace.ground;
+    spaces.worldSpace.lookouts = sightRanges(places, rowsOf(given.views, 'views'), world.ground);
     if (land.solids) spaces.addSolids(spaces.worldSpace, land.solids);
 
     if (makes.houses) {

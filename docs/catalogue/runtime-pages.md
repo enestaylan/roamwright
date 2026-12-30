@@ -205,7 +205,7 @@ places.find('location/the-old-mill').name; // 'The old mill'
 places.at(44, -10).name; // 'The old mill': the visitor is within its reach
 ```
 
-**Gives back:** `rows`: those that have an address of their own; `find`: the place an address names, null if none does; `isPlace`: whether an address is of the places' folder at all; `rowOf`: the place that something found by a search or on a map is; `at`: the place a point is at: the smallest that reaches over it, else the nearest within `within` metres (35) of what it reaches, and still `last` until another is nearer by `keeps` metres (6); `only` says which of them count there, unless all do.
+**Gives back:** `rows`: those that have an address of their own; `find`: the place an address names, null if none does; `isPlace`: whether an address is of the places' folder at all; `rowOf`: the place that something found by a search or on a map is; `at`: the place a point is at: the smallest that reaches over it, else the nearest within `within` metres (35) of what it reaches, and still `last` until another is nearer by `keeps` metres (6); `only` says which of them count there, unless all do. **Shown by:** [bilkent/around/skyline.js](../../examples/bilkent/around/skyline.js).
 
 ## Buttons on the page for what the keys do
 

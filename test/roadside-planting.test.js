@@ -193,3 +193,20 @@ test('a worker can return a complete quarter with shared walls and shops on its 
   }
   assert.doesNotThrow(() => structuredClone(reply));
 });
+
+test('a short tail after the last full piece keeps its wall and has only one shared post', () => {
+  const { walls, solids } = roadsideFences({
+    streets: [road],
+    rows: [{ way: 1, side: 'r', form: 'yard' }],
+    forms: { yard: { post: 2, heads: 'none' } },
+    step: 2,
+    piece: 19,
+  });
+  assert.equal(walls.length, 2);
+  assert.equal(solids.length, 40);
+  assert.equal(solids.at(-1).points[1][0], 80);
+  const pointsAtJoint = walls.map(({ near }) =>
+    near.position.some((x, i) => i % 3 === 0 && Math.abs(x - 38) < 0.1 && near.position[i + 1] > 0.8),
+  );
+  assert.deepEqual(pointsAtJoint, [false, true]);
+});
