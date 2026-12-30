@@ -132,7 +132,7 @@ if (inCell(12, -4, 0.45, spot)) into.box(spot.x, groundAt(spot.x, spot.z), spot.
 
 ## A plant by its name, with its lighter versions for afar
 
-`plantModels` of `geometry/plants/plant-models.js` ([Wholes](whole.md)). Every plant that is stood one by one, by its name: shrubs and succulents, grass in tussocks, what grows by water and in the shade, creepers, vegetables, the flowers of a garden and the wild ones, each near, far and distant as `standPlants` (`rendering/plants/plant-stand.js`) asks for it. Worker-safe.
+`plantModels` of `geometry/plants/plant-models.js` ([Wholes](whole.md)). Every plant that is stood one by one, by its name: shrubs and succulents, grass in tussocks, what grows by water and in the shade, creepers and what covers a wall, vegetables, the flowers of a garden and the wild ones, each near, far and distant as `standPlants` (`rendering/plants/plant-stand.js`) asks for it. Worker-safe.
 
 ```js
 import { plantModels } from 'roamwright/geometry/plants/plant-models.js';
@@ -293,6 +293,19 @@ groundRoot(roots, { x: 0, z: 9, turn: 0.4, length: 14, radius: 0.3, depth: 1, ra
 rootNet(roots, { count: 40, place: random => [random() * 60 - 30, 20 + random() * 30], random, groundAt: () => 0 });
 ```
 
+## A wall wholly under ivy or Virginia creeper, up to its eaves
+
+`wallCoverGeometry` of `geometry/plants/plant-wall-cover.js` ([Wholes](whole.md)). What covers a whole wall: ivy or creeper as patches a stride broad, which lie over one another as slates do, thick in its middle, thin at its rim, and of bare stems where it has died back. A thick patch hides its wall behind a dark inside; over that hang sprays of leaves, and close by single leaves and young shoots. A kind is a row of numbers (`geometry/plants/wall-cover-kinds.js`). Which patch stands where on the walls of a house, clear of its windows, is said by `coverFronts` (`geometry/premises/covered-fronts.js`). Drawn by `rendering/plants/plant-material.js`. Worker-safe.
+
+```js
+import { wallCoverGeometry } from 'roamwright/geometry/plants/plant-wall-cover.js';
+import { WALL_COVERS } from 'roamwright/geometry/plants/wall-cover-kinds.js';
+
+const patch = wallCoverGeometry(WALL_COVERS.ivyThick); // on the plane z = 0, seen from +z, about the origin
+```
+
+**Gives back:** In the layout of `geometry/plants/plant-parts.js`; null where nothing of it is to be seen so far off.
+
 ## A wood, a grove, a planted slope or undergrowth within an outline
 
 `standWoods` of `geometry/plants/wood-stands.js` ([Parts](part.md)). The trees and shrubs of woods that are given by their outlines: which kinds mix in what shares, how close they stand, by chance or in the rows they were planted in. Kinds keep together in small groups, as they do where they have sown themselves, and no two stems are too near each other, also where two stands overlap. Worker-safe.
@@ -328,25 +341,22 @@ partsGeometry(near);
 
 **Gives back:** `broadleaf(variant = 0)`: `{ near, far }` parts for `partsGeometry`, its foot at the origin; `broadleafArrays(variant = 0)`: the near tree as transferable arrays (`partsArrays`). Each variant grows from its own seed in one of the species' forms.
 
-## An oak, a spruce, an olive, a cedar, an acacia or a burnt tree of the engine's
+## An oak, a spruce, an olive, a cedar, an acacia or a burnt tree of the engine's; trees and shrubs of streets, parks and woods grown by species
 
-`createTrees` of `geometry/plants/plant-trees.js` ([Wholes](whole.md)). Trees of the plant kit, each returning `{ near, far }` parts for `partsGeometry`, with its foot at the origin: the broadleaf, conifer, burnt tree, thorn tree, park acacia and cedar. Worker-safe.
+`growKind` of `geometry/plants/plant-trees.js` ([Wholes](whole.md)). Trees of the plant kit, each returning `{ near, far }` parts for `partsGeometry`, with its foot at the origin: the broadleaf, conifer, burnt tree, thorn tree, park acacia and cedar. Worker-safe.
 
 ```js
 import { partsGeometry } from 'roamwright/geometry/plants/foliage.js';
-import { createTrees } from 'roamwright/geometry/plants/plant-trees.js';
+import { createTrees, growKind } from 'roamwright/geometry/plants/plant-trees.js';
 
 const { broadleaf } = createTrees({ seed: 3 });
 const { near, far } = broadleaf(1);
 const tree = partsGeometry(near);
+growKind('whitePoplar', { form: 1, seed: 8 }); // an older tree with a broader crown
+growKind('creepingJuniper'); // a shrub about a metre high
 ```
 
-**Gives back:** Every tree builder takes `variant = 0` and returns `{ near, far }` grown from one skeleton, so the far tree's outline is the near one's. Variants cycle through the kind's forms (three to a kind), each from its own seed stream, so a wood can draw several trees of one kind. A spruce is about ten metres tall, a cedar twelve, an acacia eight, a thorn tree nearly five. Use `conifer(variant, { distant: true })` for a wood of thousands, and `cedar(variant, { crownOnly: true })` atop an existing bole for a living leader without roots, foot or dead stubs. **Shown by:** [from-map-town.js](../../examples/from-map-town.js).
-
-**Made of:**
-
-- `geometry/plants/avenue-trees.js`: The trees set out along roads, avenues and the belts beside them, as numbers `growTree` takes: the Lombardy poplar, the silver poplar, the lime, the horse chestnut, the wild plum and the upright juniper.
-- `geometry/plants/tree-kinds.js`: Street and park trees and the register of species and forms grown by name with `growKind`.
+**Gives back:** Parts for `partsGeometry`, its foot at the origin, y up. **Shown by:** [from-map-town.js](../../examples/from-map-town.js).
 
 ## Birds that sit in the crown of a tree
 
@@ -507,6 +517,18 @@ const across = TUFT_SHAPE.spread * 2 * 0.4; // metres, of one stood at 0.4 of it
 
 - `geometry/plants/plant-crop.js`: What a sown field grows, a tuft to a cell: wheat and barley in ear, flax in flower and in seed, and the stubble the reapers leave.
 
+## Ivy or Virginia creeper thick over a wall, thin at its rim, or bare stems on one
+
+`WALL_COVERS` of `geometry/plants/wall-cover-kinds.js` ([Wholes](whole.md)). What `geometry/plants/plant-wall-cover.js` grows over a wall, each a row of numbers. A world adds its own beside them. Worker-safe.
+
+```js
+import { WALL_COVERS } from 'roamwright/geometry/plants/wall-cover-kinds.js';
+
+const { leaf } = WALL_COVERS.ivyThick; // [length, half its breadth], metres
+```
+
+**In `WALL_COVERS`:** `ivyThick`, `ivyThin`, `creeperThick`, `creeperThin`, `bareStems`.
+
 ## Ivy up a wall, or flowers that hang from a balcony
 
 `creeperGeometry` of `geometry/plants/plant-creeper.js` ([Wholes](whole.md)). What climbs and what hangs, each by its own habit: ivy that creeps up a wall by its rootlets, forking as it goes, its leaves laid over one another like slates to face the light; a trailer that falls over an edge; what winds round a pole, always the same way; and a vine on its stake, an old bent trunk with this year's canes. A kind is a row of numbers (`geometry/plants/creeper-kinds.js`). Drawn by `rendering/plants/plant-material.js`. Worker-safe.
@@ -570,6 +592,18 @@ addTipSprays(parts, { tips }, (x, y, z, out) => out.splice(0, 3, 0.1, 0.17, 0.05
 ```
 
 **Gives back:** The cards written.
+
+## Many leaves on a plant of my own for a few faces
+
+`laySpray` of `geometry/plants/leaf-spray.js` ([Matter and motion](matter.md)). A spray of leaves as one flat patch of two triangles, out of which the shader of the small plants cuts its leaves (`MASS_PART` of `geometry/plants/plant-parts.js`): how a crown, and what covers a wall, bear thousands of leaves for the price of a few faces. Worker-safe.
+
+```js
+import { laySpray } from 'roamwright/geometry/plants/leaf-spray.js';
+import { createPlantShape } from 'roamwright/geometry/plants/plant-parts.js';
+
+const shape = createPlantShape();
+laySpray(shape, { at: [0, 1, 0], across: [1, 0, 0], over: [0, 1, 0], radius: 3, leafLong: 0.1, number: 1, outward: [0, 0, 1], colour: [0.05, 0.12, 0.03], light: 0.6 });
+```
 
 ## Poppies, daisies, thistles and other wild flowers, or one of my own
 
@@ -704,7 +738,7 @@ const bark = barkTint(0x5a4634), // each takes a point and writes its colour
 
 ## The kinds of tree in a park, a campus or a garden, each told from the others
 
-`treeForms` of `geometry/plants/park-tree-kinds.js` ([Wholes](whole.md)). The trees of a park, a campus or a garden by name: plane, linden, maple, crimson maple, ash, birch, white poplar, purple plum, blue spruce, black pine, a blue cedar and a green one, maple and ash as they grow in a close row (`rowMaple`, `rowAsh`), and two bushes, spreading juniper and privet, each with its own habit, bark and green. They are told as the trees of a street are, so that the same work grows them on a page or on its workers (`growStreetTrees`, `orderStreetTrees`).
+`treeForms` of `geometry/plants/park-tree-kinds.js` ([Wholes](whole.md)). The trees of a park, a campus or a garden by name: plane, linden, maple, crimson maple, ash, birch, white poplar, willow, purple plum, blue spruce, black pine, a blue cedar and a green one, maple and ash as they grow in a close row (`rowMaple`, `rowAsh`), and two bushes, spreading juniper and privet, each with its own habit, bark and green. They are told as the trees of a street are, so that the same work grows them on a page or on its workers (`growStreetTrees`, `orderStreetTrees`).
 
 ```js
 import { PARK_TREES, treeForms } from 'roamwright/geometry/plants/park-tree-kinds.js';
@@ -718,7 +752,7 @@ const { near, far } = linden[form.index]; // for `geometryOfParts`
 
 **Gives back:** `forms` in drawing order and `pick(name, share)` for the fifth number of a tree, given a share from 0 up to 1. **Shown by:** [bilkent/planting-places.js](../../examples/bilkent/planting-places.js), [bilkent/planting.js](../../examples/bilkent/planting.js).
 
-**In `PARK_TREES`:** `plane`, `linden`, `maple`, `crimson`, `ash`, `rowMaple`, `rowAsh`, `birch`, `poplar`, `plum`, `blueSpruce`, `blackPine`, `cedar`, `juniper`, `privet`, `greenCedar`.
+**In `PARK_TREES`:** `plane`, `linden`, `maple`, `crimson`, `ash`, `rowMaple`, `rowAsh`, `birch`, `youngBirch`, `poplar`, `plum`, `blueSpruce`, `blackPine`, `cedar`, `juniper`, `privet`, `willow`, `greenCedar`.
 
 ## The kinds of tree in a town of today, grown without holding the page
 
@@ -772,7 +806,7 @@ import { SHRUBS } from 'roamwright/geometry/plants/shrub-kinds.js';
 const kinds = Object.keys(SHRUBS);
 ```
 
-**In `SHRUBS`:** `bramble`, `hedge`, `thicket`, `ivyBank`, `ivyMat`, `thorn`, `sage`, `saltbush`, `broom`, `heather`, `gorse`, `bush`, `clipped`, `thuja`.
+**In `SHRUBS`:** `bramble`, `hedge`, `thicket`, `ivyBank`, `ivyMat`, `thorn`, `sage`, `saltbush`, `broom`, `heather`, `gorse`, `spreadingJuniper`, `bush`, `clipped`, `thuja`.
 
 ## Which leaves the engine can hang on a tree: broad, round, narrow, needles
 
@@ -802,4 +836,6 @@ const thick = driftOf('poppy', 12, 40); // 0 to 1
 
 ## Inner parts that several share
 
+- `geometry/plants/avenue-trees.js`: The trees set out along roads, avenues and the belts beside them, as numbers `growTree` takes: the Lombardy poplar, the silver poplar, the lime, the horse chestnut, the wild plum and the upright juniper.
+- `geometry/plants/tree-kinds.js`: Street and park trees and the register of species and forms grown by name with `growKind`.
 - `geometry/plants/tree-wood.js`: The wood of a grown tree: each limb one skin from its foot to its tip, so no joint shows, swollen where it leaves its parent, the bole flared into roots that run out and down under the ground.

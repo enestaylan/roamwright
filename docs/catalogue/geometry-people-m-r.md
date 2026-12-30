@@ -10,7 +10,7 @@ Every module of `geometry/people/` whose name begins with m to r, each once: wha
 
 ## A book, a laptop, a sandwich or a tray for whoever sits there
 
-`pastimeThing` of `geometry/people/pastime-things.js` ([Parts](part.md)). What people have in their hands and laps as they rest (motion/people/pastimes.js), as small light bodies of which a crowd has many: a book that lies open, a notebook and a pen, a laptop, a ring of bread, a paper cup, a meal on its tray, a bag set down on the ground. Each lies with its middle in the origin, its reader at -z.
+`pastimeThing` of `geometry/people/pastime-things.js` ([Parts](part.md)). What people have in their hands and laps as they rest (motion/people/pastimes.js), as small light bodies of which a crowd has many: a book that lies open, a notebook and a pen, a laptop, a ring of bread, a paper cup, a meal on its tray, a bag set down on the ground, a tin, a basket and a trolley. Each lies with its middle in the origin, its reader at -z.
 
 ```js
 import * as THREE from 'three';

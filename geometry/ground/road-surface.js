@@ -108,7 +108,9 @@ function cutEnds(chains, stretches, lots) {
       const [dx, dz] = [(end.x - beside.x) / (Math.abs(end.u - beside.u) || 1), (end.z - beside.z) / (Math.abs(end.u - beside.u) || 1)];
       let [isIn, most] = [lots.some(outline => insidePolygon(outline, end.x, end.z)), 0];
       for (const other of stretches) {
-        if (other.lot !== undefined || (other.chain === chain && Math.abs(other.u0 - end.u) < APART)) continue;
+        if (other.lot !== undefined) continue;
+        // (its own last stretch, however long that is and whichever way the chain runs)
+        if (other.chain === chain && Math.min(Math.abs(other.u0 - end.u), Math.abs(other.u1 - end.u)) < APART) continue;
         const { off, t } = offStretch(other, end.x, end.z),
           half = Math.min(other.h0, other.h1);
         if (off > half + 0.4) continue;

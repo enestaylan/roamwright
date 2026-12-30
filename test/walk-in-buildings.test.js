@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { Matrix4, PerspectiveCamera } from 'three';
 
-import { CityFaces } from '../geometry/builder/city-surface.js';
+import { CityFaces, SURFACE } from '../geometry/builder/city-surface.js';
 import { groundUnder, readBuilding } from '../geometry/premises/building-plan.js';
 import { buildingSolids } from '../geometry/premises/building-solids.js';
 import { buildFront } from '../geometry/premises/front-faces.js';
@@ -273,6 +273,22 @@ test('a ribbon has a window in every bay, and a storey its own front, a cellar t
   assert.ok(cellarWindows({ ...SMALL_HOUSE, storeys: [{ ...cellar, front: { windows: {} } }, ...above] }).length > 8);
 });
 
+test('one wall may have windows and balconies of several breadths, each at its place', () => {
+  const holes = planFront(
+    {
+      windows: { width: 1, sill: 0.8, head: 2.6, at: [6, { at: 2, width: 3, sill: 0, panes: [3, 2] }, 9] },
+      balconies: { from: 1, at: [2, { at: -3, wide: 3 }] },
+    },
+    { length: 14, levels: [0, 3.4, 6.8] },
+  );
+  assert.deepEqual(
+    holes.filter(({ storey }) => !storey).map(({ u0, u1, v0, panes }) => [u0, u1, v0, panes[0]]),
+    [[0.5, 3.5, 0, 3], [5.5, 6.5, 0.8, 2], [8.5, 9.5, 0.8, 2]], // prettier-ignore
+  );
+  const [first, second] = holes.filter(({ isOnto }) => isOnto).map(({ u0, u1 }) => (u0 + u1) / 2);
+  assert.ok(Math.abs(first - 2.125) < 1e-9 && Math.abs(second - 11) < 1e-9);
+});
+
 test('the floor of a room stays in the room where walls of two thicknesses all but lie in one line, or its plan narrows to a point', () => {
   const plan = {
       ...{ name: 'askew', at: [0, 0], y: 0 },
@@ -322,6 +338,21 @@ test('where a wall goes on as an open side, the end of the wall that comes in be
     };
   assert.ok(half > 0.02);
   assert.ok(has(4 - half, 6 + half) && has(4, 6 + half), 'the step goes round the end of the wall');
+});
+
+test('a projecting eave shades only the upper edge of the stone below it', () => {
+  const words = { wall: { surface: 'travertinePanels', colour: 0xddddcc }, crown: { kind: 'eave', high: 0.2, out: 0.4, surface: 'metal' } };
+  for (const crowned of [true, false]) {
+    const faces = new CityFaces();
+    buildFront(faces, { from: [0, 0], to: [8, 0], length: 8, levels: [0, 4, 8], holes: [], words }, { foot: 0, crowned });
+    const wall = [];
+    for (let i = 0; i < faces.faces * 4; i++) {
+      if (faces.kind[i * 4] === SURFACE.travertinePanels) wall.push([faces.position[i * 3 + 1], faces.kind[i * 4 + 3]]);
+    }
+    assert.ok(wall.some(([y]) => y === 8));
+    assert.ok(wall.every(([y, sky]) => (crowned && y === 8 ? sky < 128 : sky === 255)));
+    if (crowned) assert.ok(wall.some(([y]) => Math.abs(y - 7.2) < 1e-5));
+  }
 });
 
 test('the sill of a window stands out of the wall, and the rain has run down under it, never past the floor', () => {

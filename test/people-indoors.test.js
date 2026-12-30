@@ -102,6 +102,8 @@ test('they stand before what is shown, run on belts, serve at a place of their o
       { does: 'pass', many: 4 },
     ]),
     rests = new Set(told.stays.map(({ rest }) => rest));
+  assert.equal(told.queues.length, 1);
+  assert.ok(!told.manners.carries.push && !told.manners.carries.basket, 'a counter line does not give the visitors trolleys');
   assert.deepEqual([...rests].sort(), ['look', 'make', 'run']);
   assert.ok(told.doors.length >= 2, 'the only door is gone in at and out by');
   const people = createPlacePeople(told);
@@ -155,6 +157,28 @@ test('two houses on one storey have their own people, and one goes out of a hous
     assert.equal(part.doors.length, 2);
     assert.ok(createPlacePeople({ ...part, hour: 12 }).told().staying > 0);
     assert.ok(part.stays.every(({ spots: [{ x }] }) => x < 10 === part.doors[0].x < 10));
+  }
+  // A row of people on their feet has no seat or approach, but still belongs to just one of the two ways in.
+  const standing = peopleIndoors(parted, [
+    { room: 'clinic', does: 'wait', spots: [[4, 7]], isAlone: true, share: 1 },
+    {
+      room: 'cafe',
+      does: 'wait',
+      spots: [
+        [16, 7],
+        [14, 7],
+      ],
+      isAlone: true,
+      share: 1,
+      busy: 3,
+    },
+  ]);
+  assert.equal(standing.length, 2);
+  for (const { doors, stays, count } of standing) {
+    const clinic = doors[0].x < 10;
+    assert.equal(count, clinic ? 1 : 2);
+    assert.equal(stays.length, count);
+    assert.ok(stays.every(({ spots: [{ x }], busy }) => x < 10 === clinic && (clinic || busy === 3)));
   }
 });
 
@@ -214,6 +238,39 @@ test('one sits on whatever has a seat: on the high stool of a bench and on a cha
     const [{ x, y, z, yaw }] = room.seats;
     assert.ok(Math.hypot(x - 2, z - 1) < 0.2 && y > 0.3 && y < 0.8 && Math.abs(yaw - 0.5) < 1e-6, thing);
   }
+});
+
+test('some stand where they are told, and walk along the aisles between what is there', () => {
+  const shop = readBuilding({
+      name: 'Shop',
+      turn: 0.4,
+      outline: [[0, 0], [0, 10], [12, 10], [12, 0]], // prettier-ignore
+      storeys: [
+        {
+          height: 3.4,
+          rooms: {
+            name: 'hall',
+            things: [{ thing: 'counter', wide: 6, places: [[6, 5, 0]] }], // right across its middle
+            doors: [{ at: [3, 10] }, { at: [9, 10] }],
+          },
+        },
+      ],
+    }),
+    [told] = peopleIndoors(shop, [
+      { room: 'hall', does: 'wait', spots: [[6, 3.8, 0], [4, 3.8, 0]], isAlone: true, share: 1, along: [[[1.5, 3], [10.5, 3]], [[1.5, 3], [1.5, 8.5], [10.5, 8.5], [10.5, 3]]] }, // prettier-ignore
+      { does: 'pass', many: 3 },
+    ]);
+  assert.equal(told.stays.length, 2);
+  assert.ok(told.stays.every(({ rest }) => rest === 'wait'));
+  assert.equal(told.count, 5);
+  const people = createPlacePeople({ ...told, hour: 12 });
+  let stood = 0;
+  for (let i = 0; i < 4000; i++) {
+    people.update(1 / 20, 12);
+    stood = Math.max(stood, people.told().staying);
+    for (const { ax, az, speed, out } of people.figures) if (out === 1 && speed > 0.2) assert.ok(told.isFree(ax, az));
+  }
+  assert.ok(stood > 0);
 });
 
 test('they queue before a counter and walk round what stands in the middle, along the lines a row tells', () => {
