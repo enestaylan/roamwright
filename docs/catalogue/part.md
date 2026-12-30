@@ -1370,6 +1370,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 `BrokenFall` of `motion/physics/broken-fall.js`: [its smallest example](motion-physics.md#a-jar-a-wall-or-a-cart-that-breaks-into-pieces-that-roll-and-come-to-rest).
 
+## A jeweller's window, a necklace stand or a counter of jewellery under glass
+
+`necklaceDisplay` of `geometry/props/necklace-display.js`: [its smallest example](geometry-props-m-r.md#a-jewellers-window-a-necklace-stand-or-a-counter-of-jewellery-under-glass).
+
 ## A kind of bird of my own
 
 `birdKind` of `geometry/animals/bird-breeds.js`: [its smallest example](geometry-animals.md#a-kind-of-bird-of-my-own).

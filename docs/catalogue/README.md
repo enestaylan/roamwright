@@ -877,6 +877,7 @@ What a whole is put together from: a hand, a garment, a wall, a floor, a wheel. 
 - [a hunting spider that walks on its eight legs](geometry-animals.md#a-hunting-spider-that-walks-on-its-eight-legs): `spiderBody`
 - [a hydrant, a street cabinet, a transformer house with a warning plate, a cage for the bins, a skip, a post for ash](geometry-towns-s-z.md#a-hydrant-a-street-cabinet-a-transformer-house-with-a-warning-plate-a-cage-for-the-bins-a-skip-a-post-for-ash): `layDanger`
 - [a jar, a wall or a cart that breaks into pieces that roll and come to rest](motion-physics.md#a-jar-a-wall-or-a-cart-that-breaks-into-pieces-that-roll-and-come-to-rest): `BrokenFall`
+- [a jeweller's window, a necklace stand or a counter of jewellery under glass](geometry-props-m-r.md#a-jewellers-window-a-necklace-stand-or-a-counter-of-jewellery-under-glass): `necklaceDisplay`
 - [a kind of bird of my own](geometry-animals.md#a-kind-of-bird-of-my-own): `birdKind`
 - [a kind of bird the engine does not have, from what a bird book says of its size](geometry-animals.md#a-kind-of-bird-the-engine-does-not-have-from-what-a-bird-book-says-of-its-size): `wingbeat`
 - [a ladder to lean, a globe, a lectern, a wooden panel for a wall, a slate of debts, a keg's tap, a poker and tongs, or a plate on its edge](geometry-props-a-f.md#a-ladder-to-lean-a-globe-a-lectern-a-wooden-panel-for-a-wall-a-slate-of-debts-a-kegs-tap-a-poker-and-tongs-or-a-plate-on-its-edge): `lectern`
@@ -2903,7 +2904,7 @@ What stands round the world on the screen: its keys, its search, its panels.
 - [geometry/props, a-f](geometry-props-a-f.md): 89 components, 3 other modules
 - [geometry/props, s-z](geometry-props-s-z.md): 91 components, 53 other modules
 - [geometry/props, g-l](geometry-props-g-l.md): 46 components, 0 other modules
-- [geometry/props, m-r](geometry-props-m-r.md): 71 components, 9 other modules
+- [geometry/props, m-r](geometry-props-m-r.md): 72 components, 9 other modules
 - [geometry/rooms](geometry-rooms.md): 39 components, 10 other modules
 - [geometry/shapes](geometry-shapes.md): 15 components, 0 other modules
 - [geometry/ships](geometry-ships.md): 21 components, 8 other modules
