@@ -122,7 +122,15 @@ try {
   );
   const seen = pick(
       await page.evaluate(() =>
-        (window.world.views?.views ?? []).map(({ name, place, eye, look, hour, fov }) => ({ name, place, eye, look, hour, fov })),
+        (window.world.views?.views ?? []).map(({ name, place, eye, look, level, hour, fov }) => ({
+          name,
+          place,
+          eye,
+          look,
+          level,
+          hour,
+          fov,
+        })),
       ),
     ),
     stills = [];
@@ -135,9 +143,9 @@ try {
   const usual = await page.evaluate(() => window.world.camera.fov);
   for (const view of seen) {
     await page.evaluate(
-      ({ eye, look, hour, fov, usual, banks }) => {
-        const { camera, ground, sky } = window.world,
-          at = ([x, up, z]) => [x, ground(x, z) + up, z],
+      ({ eye, look, level, hour, fov, usual, banks }) => {
+        const { camera, ground, sky, views } = window.world,
+          stand = views.standAt({ eye, look, level }), // as the world itself lays its views, over the sea where there is one
           overWater = ([x, y, z]) => {
             // a flat bed well below the nearest view on dry land is a river's or a sea's: the eye stands over the water, as high as that bank
             const bed = ground(x, z),
@@ -148,8 +156,8 @@ try {
         if (hour !== undefined) sky.setHour(hour);
         Object.assign(camera, { fov: fov ?? usual }); // a view's own zoom is its own
         camera.updateProjectionMatrix();
-        camera.position.set(...(banks ? overWater(at(eye)) : at(eye)));
-        camera.lookAt(...at(look));
+        camera.position.set(...(banks ? overWater(stand.eye) : stand.eye));
+        camera.lookAt(...stand.look);
       },
       { ...view, usual },
     );
