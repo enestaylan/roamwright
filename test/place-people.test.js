@@ -1,5 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
+import { tableWithChairs } from '../geometry/rooms/cafe-tables.js';
+import { terraceGuests } from '../motion/towns/terrace-guests.js';
 import { createFootRoutes, footNet, joinWays, ledToStreets } from '../motion/towns/foot-net.js';
 import { lessonHours, shareAt } from '../motion/towns/place-hours.js';
 import { mulberry32 } from '../math/numbers/random.js';
@@ -245,6 +247,68 @@ test('a crowd whose people are named has families with a child, and never a chil
   for (const [first] of kinOf.values()) assert.ok(!['boy', 'girl'].includes(first.look));
 });
 
+test('terrace seats use the actual chairs and follow their doors, paths and benches onto the map', () => {
+  const group = tableWithChairs([1, 2], { chairs: 3, turn: 0.35, bears: [{ thing: 'paperCup', y: 0.75 }] }),
+    { ways, doors, stays, blocks } = terraceGuests({
+      tables: [group],
+      benches: [[9, 2, 0]],
+      ways: [
+        {
+          width: 3,
+          line: [
+            [0, 0],
+            [10, 0],
+          ],
+        },
+      ],
+      doors: [
+        { at: [0, 1], yaw: 0 },
+        { at: [10, 1], busy: 2 },
+      ],
+      y: 4,
+      onMap: (x, z) => [10 + z, 20 - x],
+      turn: Math.PI / 2,
+      table: { back: 0, high: 0.8, stay: { hours: 0.5 } },
+      bench: { offsets: [-1, 0, 1], back: 0, radius: 1.3 },
+    });
+  assert.deepEqual(ways, [
+    {
+      width: 3,
+      line: [
+        [10, 20],
+        [10, 10],
+      ],
+    },
+  ]);
+  assert.deepEqual(doors, [
+    { x: 11, z: 20, yaw: Math.PI / 2 },
+    { x: 11, z: 10, busy: 2 },
+  ]);
+  assert.deepEqual(blocks, [
+    { x: 12, z: 19, r: 0.9 },
+    { x: 12, z: 11, r: 1.3 },
+  ]);
+  assert.deepEqual(
+    stays.map(stay => stay.by),
+    [[[10, 20]], [[10, 10]]],
+  );
+  assert.equal(stays[0].hours, 0.5);
+  assert.deepEqual(
+    stays[0].spots,
+    group[1].places.map(([x, z, yaw]) => ({ x: 10 + z, z: 20 - x, yaw: yaw + Math.PI / 2, y: 4, table: 0.8, aside: 0.45 })),
+  );
+  assert.deepEqual(
+    stays[1].spots.map(spot => spot.z),
+    [12, 11, 10],
+  );
+  const box = { box: { wide: 2.1, deep: 0.8 }, places: [[3, 5, Math.PI / 2]] };
+  assert.deepEqual(
+    terraceGuests({ boxes: [box] }).blocks.map(({ x, z, r }) => [x, z, r].map(value => +value.toFixed(2))),
+    [[3, 5.7, 0.85], [3, 5, 0.85], [3, 4.3, 0.85]], // prettier-ignore
+  );
+  assert.deepEqual(terraceGuests({ benches: [[2, 4, 0]] }).stays, [onBench({ x: 2, z: 4, yaw: 0 })]);
+});
+
 test('who is out with a dog goes alone and never sits down, and two who are told of have their bench to themselves', () => {
   const place = {
       ways: [{ line: [[0, 0], [30, 0], [30, 30], [0, 30], [0, 0]] }], // prettier-ignore
@@ -268,4 +332,22 @@ test('who is out with a dog goes alone and never sits down, and two who are told
     roles.add(walkers.figures[owner].role);
   }
   assert.ok(!roles.has('sit'), [...roles].join());
+});
+
+test('set down a few at a time they come to the same places as at once', () => {
+  const [once, later] = [square({ seed: 4 }), square({ seed: 4, isAtOnce: false })];
+  assert.equal(later.told().staying, 0);
+  let turns = 1;
+  while (later.putSome(0)) turns++;
+  assert.ok(turns > 20, `${turns} turns`);
+  assert.deepEqual(later.told(), once.told());
+  for (let i = 0; i < 60; i++) for (const people of [once, later]) people.update(1 / 30);
+  assert.deepEqual(
+    later.figures.map(({ ax, az, yaw, out }) => [ax, az, yaw, out]),
+    once.figures.map(({ ax, az, yaw, out }) => [ax, az, yaw, out]),
+  );
+  // as the hour turns, `update` goes on with it
+  later.update(1 / 30, 9);
+  for (let i = 0; i < 200; i++) later.update(1 / 30, 9);
+  assert.ok(later.told().out > 0);
 });

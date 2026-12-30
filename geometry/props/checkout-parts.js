@@ -191,7 +191,13 @@ function oneTrolley({ casing, plate, tube }, wheels, own, on, isLast) {
       thin,
     );
     for (const z of [0.1, long * 0.86]) {
-      wheels([way * side(z) * 0.95, 0.055, on + z], detail ? 8 : 14);
+      // The fork straddles the tyre and meets the sloping bottom tube above its swivel.
+      const centre = way * side(z) * 0.95,
+        along = (z - 0.08) / (long * 0.92 - 0.08),
+        frame = 0.16 - 0.03 * along;
+      wheels([centre, 0.055, on + z], detail ? 8 : 16);
+      for (const offset of [-0.017, 0.017]) plate([centre + offset, 0.052, on + z], [centre + offset, 0.12, on + z], 0.008, 0.022, thin);
+      plate([centre, 0.115, on + z], [centre, frame, on + z], 0.043, 0.024, thin);
     }
   }
   for (let i = 0; i <= bars; i++) {

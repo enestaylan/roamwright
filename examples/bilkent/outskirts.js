@@ -15,6 +15,7 @@ import { CITY_PARKING, CITY_ROADS, CITY_WOODS, LAKES, PITCHES, SWIMMING, TRACKS 
 import { roundOutline } from 'roamwright/geometry/ground/basin.js';
 import { MIDDLES } from './data/avenue.js';
 import { PARKING, ROADS } from './data/map.js';
+import { WAYS_HERE as CENTER_WAYS } from './center/grounds.js';
 import { STAFF_ROWS } from './data/staff-houses.js';
 import { WAYS_HERE } from './coffee-house/grounds.js';
 import { lojmanPlace, lojmanPlan } from './lojmans/houses.js';
@@ -25,6 +26,7 @@ import { isTennis } from './lojmans/courts.js';
 /** Houses, car parks and roads of the map that something else builds: the number of each. */
 export const MADE = new Set([
   ...WAYS_HERE,
+  ...CENTER_WAYS,
   ...STAFF_ROWS.map(({ way }) => way), // `staff-quarter.js` has the staff's houses
   // The divided road from the gate to the eastern drive, and the links across it.
   204495341,
@@ -77,8 +79,9 @@ export const MADE = new Set([
   974771794,
   1537412233,
 ]);
-/** Those that stand by files of their own in place of their plain shape, their names and outlines on the map as before: the Odeon (`odeon/`). */
-export const RAISED = new Set([423422561]);
+/** Those that stand by files of their own in place of their plain shape, their names and outlines on the map as before: the Odeon (`odeon/`), and Bilkent Center, which is walked into. */
+// The short south-west annex on the map is part of the fashion house in the Center plan.
+export const RAISED = new Set([423422561, 267154230, 1233512109]);
 
 /** Outlines, `x,z x,z ...`, in which the roads are laid as finely as the campus's own. */
 export const FINE = [];

@@ -5,6 +5,7 @@
 import { createPlacePeople } from 'roamwright/motion/towns/place-people.js';
 import { houseMovers } from 'roamwright/motion/towns/house-movers.js';
 import { dressedPeople } from 'roamwright/rendering/world/dressed-people.js';
+import { guestsInCourt } from '../center/people.js';
 import { guestsOutside } from '../coffee-house/people.js';
 import { STANDS } from '../data/coffee-house.js';
 import { CENTER, CENTER_STAFF } from './center.js';
@@ -17,7 +18,10 @@ import { CAMPUS_DRESS, CLOTHES } from './people.js';
 const PARTS = { center: CENTER },
   STAFF = { ...STAFF_HERE, center: CENTER_STAFF },
   // who is before a house that has its own gardens: the plan's `[0, 0]` in the middle, its ground floor at 0
-  OUTSIDE = { 'coffee-house': () => guestsOutside(() => STANDS.level, { onMap: (x, z) => [x, z], FLOOR: 0 }) };
+  OUTSIDE = {
+    'coffee-house': () => guestsOutside(() => STANDS.level, { onMap: (x, z) => [x, z], FLOOR: 0 }),
+    center: () => guestsInCourt(() => -0.03, { onMap: (x, z) => [x, z], FLOOR: 0, turn: 0 }),
+  };
 // A file may hold several buildings, each with rows of its own.
 const partsOf = (told, which) => told && [Array.isArray(told[0]) ? told[which] : told];
 

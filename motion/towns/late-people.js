@@ -19,7 +19,17 @@ import { createPosts } from './at-posts.js';
 import { createPlacePeople } from './place-people.js';
 import { createGaze } from './street-gaze.js';
 
-const TOGETHER = 3; // so many next to one another are never clothed alike
+const SET_DOWN = 4, // milliseconds of a frame for setting them down
+  TOGETHER = 3; // so many next to one another are never clothed alike
+
+// Does a piece of work in a frame that has room for it.
+async function inShare(work) {
+  await pageShare.turn();
+  const began = performance.now(),
+    done = work();
+  pageShare.took(performance.now() - began);
+  return done;
+}
 
 /**
  * @param {object} o
@@ -44,7 +54,7 @@ export function createLatePeople({ most, dressed = {}, keepers = {}, middle, rea
     bodies = [];
   let places = [],
     hour = begins;
-  // a storey to a frame: a whole house of people at once held one for some thirty milliseconds
+  // a few of them to a frame: those of a refectory at once would hold one for many
   const settle = async all => {
     const free = figures.slice(0, most),
       idle = looks.map((look, i) => ({ look, figure: figures[most + i] })),
@@ -57,10 +67,9 @@ export function createLatePeople({ most, dressed = {}, keepers = {}, middle, rea
       const own = [...mine, ...free.splice(0, Math.max(0, options.count - mine.length))],
         count = Math.min(options.count, own.length);
       if (count <= 0) continue;
-      await pageShare.turn();
-      const began = performance.now();
-      settled.push(createPlacePeople({ ...options, count, hour, figures: own }));
-      pageShare.took(performance.now() - began);
+      const people = await inShare(() => createPlacePeople({ ...options, count, hour, figures: own, isAtOnce: false }));
+      while (await inShare(() => people.putSome(pageShare.left(SET_DOWN))));
+      settled.push(people);
     }
     // whoever is dressed as a post wants it keeps it, or else anyone of them
     const posts = all.flatMap(({ posts: theirs = [] }) => theirs).slice(0, idle.length);
