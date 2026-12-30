@@ -43,7 +43,7 @@ const things = cafeTables({ places: [[2, 1], [4.4, 1.3]], paints: [0xc8452f, 0x3
 const oneByOne = tableWithChairs([2, 1], { wide: 1.2, deep: 0.7, turn: 0.3, table: { thing: 'slatTable' }, chair: { thing: 'wovenChair' } }); // where the plan has each
 ```
 
-**Gives back:** Rows of things. **Shown by:** [bilkent/around/ff-terrace.js](../../examples/bilkent/around/ff-terrace.js), [bilkent/buildings/marmara.js](../../examples/bilkent/buildings/marmara.js).
+**Gives back:** Rows of things. **Shown by:** [bilkent/ankuva/dining.js](../../examples/bilkent/ankuva/dining.js), [bilkent/ankuva/outside.js](../../examples/bilkent/ankuva/outside.js).
 
 ## A cave one walks into through a split in the rock, standing out of a hillside
 
@@ -292,7 +292,7 @@ const chemist = [...stockedWith(MALL_USES.chemistShop, { boxes: MY_PILLS }, { ti
 const room = { name: 'corner', use: 'clothesShop', towards: '-z', sides: { walk: 'open' }, style: { clothesRail: { goods: { goods: MY_COATS } } } };
 ```
 
-**Gives back:** A new list; the one given is as it was. **Shown by:** [bilkent/buildings/center.js](../../examples/bilkent/buildings/center.js), [bilkent/center/shops.js](../../examples/bilkent/center/shops.js).
+**Gives back:** A new list; the one given is as it was. **Shown by:** [bilkent/ankuva/shops.js](../../examples/bilkent/ankuva/shops.js), [bilkent/buildings/center.js](../../examples/bilkent/buildings/center.js).
 
 ## A sports hall, a playing field or a ring to fight in, with its lines, hoops, net and a stand
 

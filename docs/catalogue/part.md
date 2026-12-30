@@ -138,6 +138,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 `spokedWheel` of `geometry/vehicles/bicycle.js`: [its smallest example](geometry-vehicles.md#a-bicycle-or-a-thin-wheel-with-spokes-for-a-light-vehicle).
 
+## A billiard table with pockets, cushions, a cue and balls set up for a break
+
+`billiardBed` of `geometry/props/billiards.js`: [its smallest example](geometry-props-a-f.md#a-billiard-table-with-pockets-cushions-a-cue-and-balls-set-up-for-a-break).
+
 ## A bird that flaps, glides, lands or walks as its kind does
 
 `flapPose` of `motion/animals/bird-gaits.js`: [its smallest example](motion-animals.md#a-bird-that-flaps-glides-lands-or-walks-as-its-kind-does).
@@ -1370,6 +1374,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 `BrokenFall` of `motion/physics/broken-fall.js`: [its smallest example](motion-physics.md#a-jar-a-wall-or-a-cart-that-breaks-into-pieces-that-roll-and-come-to-rest).
 
+## A jeweller's window, a necklace stand or a counter of jewellery under glass
+
+`necklaceDisplay` of `geometry/props/necklace-display.js`: [its smallest example](geometry-props-m-r.md#a-jewellers-window-a-necklace-stand-or-a-counter-of-jewellery-under-glass).
+
 ## A kind of bird of my own
 
 `birdKind` of `geometry/animals/bird-breeds.js`: [its smallest example](geometry-animals.md#a-kind-of-bird-of-my-own).
@@ -1645,6 +1653,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 ## A moth or a butterfly with its wings spread
 
 `mothBody` of `geometry/animals/scale-winged.js`: [its smallest example](geometry-animals.md#a-moth-or-a-butterfly-with-its-wings-spread).
+
+## A moulding and framed lights along the face of a gallery or the edge of a ceiling
+
+`trimFascia` of `geometry/premises/gallery-trim.js`: [its smallest example](geometry-premises.md#a-moulding-and-framed-lights-along-the-face-of-a-gallery-or-the-edge-of-a-ceiling).
 
 ## A mound of old settlements, a barrow, a banked road or a quarry on a land's ground
 
@@ -2045,6 +2057,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 ## A renderer, a scene and a camera to begin a world with
 
 `createRenderContext` of `rendering/gpu/context.js`: [its smallest example](rendering-gpu.md#a-renderer-a-scene-and-a-camera-to-begin-a-world-with).
+
+## A ribbed barrel vault with a strip of glass and half domes at the ends
+
+`buildBarrel` of `geometry/premises/barrel-lantern.js`: [its smallest example](geometry-premises.md#a-ribbed-barrel-vault-with-a-strip-of-glass-and-half-domes-at-the-ends).
 
 ## A rider on foot who goes round the horse and not through it
 
@@ -2453,6 +2469,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 ## A statue, a scarecrow, a doll or a body broken in pieces on the ground
 
 `breakBody` of `geometry/people/broken-body.js`: [its smallest example](geometry-people-a-f.md#a-statue-a-scarecrow-a-doll-or-a-body-broken-in-pieces-on-the-ground).
+
+## A steel arch with lettering between piers, a word round a circle, a polygonal badge with a round hole
+
+`archFrame` of `geometry/props/arch-sign.js`: [its smallest example](geometry-props-a-f.md#a-steel-arch-with-lettering-between-piers-a-word-round-a-circle-a-polygonal-badge-with-a-round-hole).
 
 ## A steep cut in a hillside held by weathered concrete, with a guarded upper edge
 
@@ -3174,6 +3194,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 `settleStonesUnder` of `geometry/stones/stone-rest.js`: [its smallest example](geometry-stones.md#boulders-that-lie-in-the-slope-they-stand-on-none-tilted-off-the-ground).
 
+## Bowling balls in two cradles at the mouth of a ball return
+
+`returnRails` of `geometry/props/ball-return.js`: [its smallest example](geometry-props-a-f.md#bowling-balls-in-two-cradles-at-the-mouth-of-a-ball-return).
+
 ## Bread, fruit, nuts, cans, bottles or cut flowers set out on a shelf in a street
 
 `layGoods` of `geometry/towns/cart-goods.js`: [its smallest example](geometry-towns-a-f.md#bread-fruit-nuts-cans-bottles-or-cut-flowers-set-out-on-a-shelf-in-a-street).
@@ -3853,6 +3877,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 ## Paint, tattoos or a pattern on the skin of a body
 
 `mixSkin` of `geometry/people/skin-paint.js`: [its smallest example](geometry-people-s-z.md#paint-tattoos-or-a-pattern-on-the-skin-of-a-body).
+
+## Paired bowling lanes with gutters, pin spots, tenpins and a numbered masking unit
+
+`lanePair` of `geometry/props/bowling-lanes.js`: [its smallest example](geometry-props-a-f.md#paired-bowling-lanes-with-gutters-pin-spots-tenpins-and-a-numbered-masking-unit).
 
 ## Palms a flood takes, a wood a blast lays flat
 
