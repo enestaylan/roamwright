@@ -239,7 +239,8 @@ export function buildFront(faces, front, { foot, crowned = true, pierTop = Infin
         .map(({ u0, u1, v0, v1, kind }) => ({
           u0: Math.max(0, u0),
           u1: Math.min(length, u1),
-          v0: kind !== 'window' && v0 <= levels[0] ? low : Math.max(v0, low),
+          // under a door higher up it ends a hair below the sill, where the paving before it lies
+          v0: kind === 'window' ? Math.max(v0, low) : v0 <= levels[0] ? low : Math.max(v0 - LIFTED, low),
           v1: Math.min(v1, rim),
         }))
         .sort((a, b) => a.v0 - b.v0),

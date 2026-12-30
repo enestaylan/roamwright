@@ -132,6 +132,7 @@ test('the light from a hall faces the street behind the glass and leaves the cle
   glow.computeBoundingBox();
   assert.equal(glow.index?.count ?? glow.attributes.position.count, 12);
   assert.ok(glow.boundingBox.min.y >= 2 && glow.boundingBox.min.z > 0);
+  glow.deleteAttribute('normal'); // it is packed in bytes, too few for the sums it is made of
   glow.computeVertexNormals();
   for (let i = 0; i < glow.attributes.normal.count; i++) assert.ok(glow.attributes.normal.getZ(i) < -0.99);
 });
@@ -187,4 +188,26 @@ test('a wide cellar entrance stays open under narrower windows with offset jambs
   assert.equal(stoneAt(-1.5), 2);
   assert.equal(stoneAt(-0.1), 8);
   assert.ok(Math.abs(stoneAt(0.5) - 0.8) < 1e-5);
+});
+
+test('a cellar under the middle of a wider storey carries no parapet up into it', () => {
+  const box = (x0, z0, x1, z1) => [[x0, z0], [x0, z1], [x1, z1], [x1, z0]], // prettier-ignore
+    toldOf = cellar =>
+      readBuilding({
+        name: 'house',
+        cellars: 1,
+        outline: box(0, 0, 20, 20),
+        storeys: [
+          { height: 3, outline: cellar, rooms: { name: 'below' } },
+          { height: 4, rooms: { name: 'above', doors: [{ at: [10, 0] }] } },
+        ],
+      }),
+    bareOf = cellar =>
+      toldOf(cellar)
+        .fronts.filter(({ levels }) => levels.at(-1) < 1)
+        .flatMap(({ bare }) => bare)
+        .reduce((sum, { from, to }) => sum + to - from, 0);
+  assert.equal(bareOf(box(5, 5, 15, 15)), 0);
+  // what stands out from under it keeps its own: 5 m of the two sides and all of the end
+  assert.ok(Math.abs(bareOf(box(5, 5, 25, 15)) - 20) < 0.01);
 });

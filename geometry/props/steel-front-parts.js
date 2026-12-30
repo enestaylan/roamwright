@@ -191,16 +191,17 @@ export const meshScreen = definePart(
     within(into, 'iron', own, builder => {
       const { plate } = metalBench(builder, own, color),
         beam = (from, to, thick = strut) => plate(from, to, thick, thick, { ease: 0 });
-      for (const y of [0, high]) beam([-half, y, out], [half, y, out], strut * 1.4);
+      const foot = strut * 0.7; // the lower chord lies on the joint
+      for (const y of [foot, high]) beam([-half, y, out], [half, y, out], strut * 1.4);
       for (const [i, x] of at.entries()) {
-        beam([x, 0, out], [x, high, out], strut * 0.8);
-        for (const y of [0, high]) beam([x, y, 0], [x, y, out], strut * 0.7);
+        beam([x, foot, out], [x, high, out], strut * 0.8);
+        for (const y of [foot, high]) beam([x, y, 0], [x, y, out], strut * 0.7);
         if (i === bays) break;
         // no bay is braced quite as the one before it
         const next = at[i + 1],
           lean = 0.18 * (chance() - 0.5) * each;
-        beam(...(i % 2 ? [[x, 0, out], [next, high, out]] : [[x, high, out], [next, 0, out]]), strut * 0.9); // prettier-ignore
-        if (detail < 2 && chance() < 0.6) beam([(x + next) / 2 + lean, 0, out], [(x + next) / 2 - lean * 2, high, out], strut * 0.7);
+        beam(...(i % 2 ? [[x, foot, out], [next, high, out]] : [[x, high, out], [next, foot, out]]), strut * 0.9); // prettier-ignore
+        if (detail < 2 && chance() < 0.6) beam([(x + next) / 2 + lean, foot, out], [(x + next) / 2 - lean * 2, high, out], strut * 0.7);
       }
     });
     if (stars)
@@ -246,7 +247,7 @@ export const roofSignFrame = definePart(
       for (let i = 0; i < many; i++) {
         const x = -half + 0.4 + (i / (many - 1)) * (wide - 0.8);
         beam([x, 0, -0.14], [x, legs + high * 0.9, -0.14]);
-        beam([x, 0, -deep], [x, legs + high * 0.75, -0.14]);
+        beam([x, 0.03, -deep], [x, legs + high * 0.75, -0.14]);
         beam([x, 0.05, -deep], [x, 0.05, -0.14]);
       }
       for (const y of [legs + high * 0.25, legs + high * 0.75]) beam([-half + 0.4, y, -0.14], [half - 0.4, y, -0.14]);

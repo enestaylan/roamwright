@@ -28,7 +28,9 @@ export const RIDGE = Object.freeze({ rise: 2.4, along: null, every: 1.6, panes: 
 
 const LEVEL_FRAME = wallFrame([0, 0], [1, 0], 0).frame,
   HANGS = 0.02, // metres the bars one sees from the room hang under those of the roof
-  THINNER = 0.86; // and how much thinner they are, so that no two faces lie in one plane
+  THINNER = 0.86, // and how much thinner they are, so that no two faces lie in one plane
+  GLASS_IN = 0.005, // metres the glass of its ends stands in from the sides of the opening
+  STEEL_IN = 0.012; // and the outermost face of its steel, behind that glass
 
 /**
  * @param {Partial<typeof RIDGE> | true} told @param {number[][]} hole The opening, four corners square to the plan. @param {string} where Whose it is, for an error.
@@ -67,15 +69,17 @@ export function layRidgeSteel(faces, ridge, edge, isInside = false) {
     { from, to, low, high, middle, half, at, heightAt } = linesOf(ridge, foot),
     share = isInside ? THINNER : 1,
     [rafter, bar] = [ridge.rafter * share, ridge.bar * share],
-    rafters = steps(from + rafter, to - rafter, Math.max(1, Math.ceil((to - from) / ridge.every)));
+    // both sets on one axis, that of the outer one
+    [first, last] = [from + ridge.rafter + STEEL_IN, to - ridge.rafter - STEEL_IN],
+    rafters = steps(first, last, Math.max(1, Math.ceil((to - from) / ridge.every)));
   faces.place(LEVEL_FRAME, OPEN_SKY);
   faces.use(SURFACE.metal, C(ridge.colour), 0.1, 5);
   for (const along of rafters) for (const side of [low, high]) faces.bar(at(along, side), at(along, middle), rafter);
-  faces.bar(at(from, middle), at(to, middle), rafter * 1.2);
+  faces.bar(at(first, middle), at(last, middle), rafter * 1.2);
   for (const side of [low, high])
-    for (const across of steps(side, middle, ridge.panes).slice(0, -1)) faces.bar(at(from, across), at(to, across), bar);
+    for (const across of steps(side, middle, ridge.panes).slice(0, -1)) faces.bar(at(first, across), at(last, across), bar);
   // its two ends: a sill, and posts up to the slopes
-  for (const along of [from + rafter, to - rafter]) {
+  for (const along of [first, last]) {
     faces.bar(at(along, low, foot), at(along, high, foot), bar * 1.4);
     for (const across of steps(low, high, ridge.panes * 2).slice(1, -1)) faces.bar(at(along, across, foot), at(along, across), bar);
   }
@@ -110,7 +114,7 @@ export function layRidgePanes(faces, ridge, edge, looks) {
       : [[[x0, z0], [x0, z1], [mx, z1], [mx, z0]], [[mx, z0], [mx, z1], [x1, z1], [x1, z0]]]; // prettier-ignore
   for (const piece of halves) lay(faces, piece, slope, looks);
   // each end in two halves, of which one corner is as good as none
-  for (const [along, out] of [[from, -1], [to, 1]]) // prettier-ignore
+  for (const [along, out] of [[from + GLASS_IN, -1], [to - GLASS_IN, 1]]) // prettier-ignore
     for (const [a, b] of [
       [low, middle],
       [middle, high],

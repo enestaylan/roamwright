@@ -40,9 +40,8 @@ const approach = (corners, [x, z]) => {
  * @param {(x: number, z: number) => number[]} [o.onMap] From plan to map, the same coordinates if left out.
  * @param {number} [o.turn=0] How far the plan turns on the map.
  * @param {number} [o.y] Height of the paving, the ground's if left out.
- * @param {object} [o.table] Metres to the top (high, 0.74), to sit back (back, 0.1), to approach from the side (aside, 0.45), to keep clear (radius, 0.9).
- * @param {object} [o.bench] Seat spacing as for `onBench`, and radius to keep clear (0.8 metres).
- * @param {object} [o.table.stay] What guests do and when, as in `Stay`. @param {object} [o.bench.stay] Likewise for the benches.
+ * @param {object} [o.table] Metres to the top (high, 0.74), to sit back (back, 0.1), to approach from the side (aside, 0.45), to keep clear (radius, 0.9), what its guests do and when (stay, a `Stay`).
+ * @param {object} [o.bench] Seat spacing as for `onBench`, radius to keep clear (0.8 metres), and `stay` as for the tables.
  * @returns {{ways: object[], doors: object[], stays: object[], blocks: object[]}} Options for `createPlacePeople`.
  */
 export function terraceGuests({

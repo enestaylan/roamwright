@@ -14,7 +14,7 @@ const letters = (on, more) => ({ part: letterRow, on, text: 'A', stroke: 0.2, ou
 
 /**
  * The recipes of a shopping centre's front and streets, by name, as `buildThing` takes them.
- * @type {Object<string, { title: string, usual?: object, bars?: boolean, barsBy?: string | string[], takesRoom?: Function, flame?: object, recipe: object }>}
+ * @type {Object<string, { title: string, usual?: object, hangs?: boolean, bars?: boolean, barsBy?: string | string[], takesRoom?: Function, flame?: object, recipe: object }>}
  */
 export const MALL = {
   gableCanopy: {
@@ -39,7 +39,7 @@ export const MALL = {
       second: letters('frame.second', { high: 1.35, fit: 7.4, color: 0x4f9a48, of: 'polished' }),
     },
   },
-  petalBadge: { title: 'Badge of petals', bars: false, recipe: { badge: { part: petalBadge } } },
+  petalBadge: { title: 'Badge of petals', hangs: true, bars: false, recipe: { badge: { part: petalBadge } } },
   forkedLamp: {
     title: 'Pair of leaning lamps',
     takesRoom: ({ foot = 0.5, high = 5 }) => ({ wide: foot, deep: foot * 0.72, high }),

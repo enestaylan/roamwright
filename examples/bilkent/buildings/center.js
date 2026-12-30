@@ -175,7 +175,7 @@ const foodHall = shopArcade({
         { thing: 'trayTrolley', places: [92, 93.4].map(z => [32.8, z, -SIDEWAYS]) },
         { thing: 'slatPanel', lying: true, broad: 0.09, gap: 0.12, wide: 28, high: 2.2, y: 3.3, wood: WALNUT, places: [[33.92, 95, -SIDEWAYS]] }, // prettier-ignore
         { thing: 'litBox', wide: 0.07, high: 2.1, rim: 0, deep: 0.1, y: 3.35, power: 0.5, name: null, places: STRIPS.map(z => [33.92, z, -SIDEWAYS]) }, // prettier-ignore
-        { thing: 'shopFront', wide: 27.2, high: 4.6, brow: 1.2, door: 5, along: 0.25, color: 0x1f3a2a, browColor: 0x33373b, name: { text: 'MARKS & SPENCER', high: 0.52, fit: 9, color: 0x6fbf3a }, places: [[20.2, FOOD_END, Math.PI]] }, // prettier-ignore
+        { thing: 'shopFront', wide: 27.2, high: 4.6, brow: 1.2, door: 5, along: 0.5, color: 0x1f3a2a, browColor: 0x33373b, name: { text: 'MARKS & SPENCER', high: 0.52, fit: 9, color: 0x6fbf3a }, places: [[20.2, FOOD_END, Math.PI]] }, // prettier-ignore
         { thing: 'shadeLamp', y: LID, wide: 0.7, high: 0.4, drop: 1.4, shape: 'bell', bulb: 0.16, color: 0x2a2c2e, places: [11, 17, 23, 29].flatMap(x => [84, 91, 98, 105].map(z => [x, z])) }, // prettier-ignore
         board(20, 81.6, Math.PI, 'FASTFOOD LEZZETLERİ', { wide: 5, high: 0.9, board: { color: 0xe4e3de }, words: { text: 'FASTFOOD LEZZETLERİ', high: 0.34, color: 0x1c4f8a } }), // prettier-ignore
       ],
@@ -298,6 +298,7 @@ const FRONT = 116.4, // its wall to the court
   spans = [100.4, 103.8, 107.2, 110.6, 114],
   hallAbove = {
     ...{ ...PLAIN, name: 'overHall', over: 'travelators', sides: { wayWest: 'open' }, wall: paint(0xa2998d, { wear: 0.25 }) },
+    lamps: { ...PLAIN.lamps, power: 0.86 }, // one hangs a hand from a girder
     ceiling: paint(0xaaa7a0, {
       beams: [
         ...spans.map(z => ({
