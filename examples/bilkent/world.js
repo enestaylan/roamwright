@@ -17,7 +17,7 @@ import { beginClosedHouses } from 'roamwright/geometry/premises/closed-squares.j
 import { frontGlows } from 'roamwright/geometry/premises/front-glows.js';
 import { mulberry32 } from 'roamwright/math/numbers/random.js';
 import { sstep } from 'roamwright/math/numbers/scalar.js';
-import { buildInSquares } from 'roamwright/geometry/towns/furnished-ways.js';
+import { buildNearAndFar } from 'roamwright/geometry/towns/furnished-ways.js';
 import { insidePolygon } from 'roamwright/math/plane/polygon.js';
 import { createStandingFlocks } from 'roamwright/rendering/animals/standing-flocks.js';
 import { createSignalLamps } from 'roamwright/rendering/light/signal-lamps.js';
@@ -27,6 +27,7 @@ import { createStrewnPaving } from 'roamwright/rendering/land/strewn-paving.js';
 import { createWorldMap } from 'roamwright/rendering/maps/world-map.js';
 import { standClosedHouses } from 'roamwright/rendering/premises/closed-houses.js';
 import { cityMesh } from 'roamwright/rendering/towns/city-mesh.js';
+import { nearFarMesh } from 'roamwright/rendering/towns/near-far-mesh.js';
 import { createFarCountry } from 'roamwright/rendering/towns/far-country.js';
 import { cityUniforms } from 'roamwright/rendering/towns/city-material.js';
 import { createGameBall } from 'roamwright/rendering/people/game-ball.js';
@@ -126,8 +127,8 @@ function build(world) {
   lampsOfLights.update(0);
   group.add(lampsOfLights.mesh);
   group.add(cityMesh(faces, kit.outside), cityMesh(yards, kit.outside));
-  for (const square of buildInSquares(furnished, { heightAt: land.groundAt }))
-    group.add(Object.assign(cityMesh(square, kit.outside), { name: 'furniture' }));
+  for (const square of buildNearAndFar(furnished, { heightAt: land.groundAt }))
+    group.add(Object.assign(nearFarMesh(square, kit.outside), { name: 'furniture' }));
   group.add(createFlowerBeds(flowersAt(land.groundAt)).mesh);
   const byLamps = material => putUnderLamps(material, kit.uniforms);
   group.add(createStrewnPaving({ ...strewnThere(), lit: byLamps, groundAt: land.groundAt, isOpen: isTrodden(land) }).group);
