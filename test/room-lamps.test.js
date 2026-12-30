@@ -2,6 +2,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
+import { SURFACE } from '../geometry/builder/city-surface.js';
 import { readBuilding } from '../geometry/premises/building-plan.js';
 import { lampPlaces } from '../geometry/premises/room-ceiling.js';
 import { buildCell } from '../geometry/premises/room-faces.js';
@@ -9,8 +10,8 @@ import { bakeInteriorLightBuffers, lampsOnLevel } from '../math/light/interior-b
 
 const TABLE = 0.8; // metres over the floor
 
-function lampsOf({ wide, deep, height, lamps }) {
-  const room = { name: 'room', doors: [{ at: [wide / 2, 0] }], ...(lamps && { lamps }) },
+function lampsOf({ wide, deep, height, lamps, ceiling }) {
+  const room = { name: 'room', doors: [{ at: [wide / 2, 0] }], ...(ceiling && { ceiling }), ...(lamps && { lamps }) },
     outline = [[0, 0], [0, deep], [wide, deep], [wide, 0]], // prettier-ignore
     building = readBuilding({ name: 'one room', outline, storeys: [{ height, rooms: room }] });
   return { ...buildCell(building, building.cells[0]), wide, deep, floor: building.rooms[0].y };
@@ -58,6 +59,24 @@ test('a lamp told as round is a disc in a ring of metal, and gives the same ligh
   assert.equal(round.lamps.length, flat.lamps.length);
   round.lamps.forEach((lamp, i) => assert.ok(Math.abs(lamp.power - flat.lamps[i].power) < 1e-6));
   assert.ok(round.faces.faces > flat.faces.faces, 'a disc and its ring have more sides than a box');
+});
+
+test('each lamp has glass at its own plan position below the suspended boards', () => {
+  const ceiling = { high: 3.2, boards: { drop: 0.09 } };
+  for (const fitting of [{ size: 0.22, rim: { out: 0.035, deep: 0.03, colour: 0x4a4642 } }, { size: 0.16 }, { size: [0.8, 0.2] }]) {
+    const { faces, lamps, floor } = lampsOf({ wide: 9, deep: 6, height: 4, ceiling, lamps: { every: 3, ...fitting } });
+    const seen = new Set();
+    for (let i = 0; i < faces.faces * 4; i++) {
+      if (faces.kind[i * 4] !== SURFACE.signal) continue;
+      const [x, y, z] = faces.position.subarray(i * 3, i * 3 + 3);
+      assert.ok(y < floor + ceiling.high - ceiling.boards.drop);
+      const lamp = lamps.find(light => Math.hypot(light.x - x, light.z - z) < 0.5);
+      assert.ok(lamp);
+      seen.add(lamp);
+    }
+    assert.equal(lamps.length, 6);
+    assert.equal(seen.size, lamps.length);
+  }
 });
 
 test('ceiling strips clear columns, neighbouring lights and the edges of a splayed ceiling', () => {
