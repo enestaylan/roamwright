@@ -6,6 +6,7 @@
  */
 import { mulberry32 } from 'roamwright/math/numbers/random.js';
 import { mirrorPlaces } from 'roamwright/math/plane/turned.js';
+import { SITE } from '../mosque/site.js';
 import * as inside from '../mosque-inside.js';
 
 const STONE = { surface: 'mottledTravertine', colour: 0xe7ecf6, wear: 0.15 },
@@ -100,9 +101,7 @@ const SLOTS = {
 /** Hall, court and north block on one floor, women's gallery and walks over them. */
 export default {
   name: 'Doğramacızade Ali Paşa Camii',
-  at: [1034.25, -1792.04],
-  y: -95.6,
-  turn: 0.3904,
+  ...SITE,
   outline: [
     [-14.05, -69.85], [-14.05, -63.9], [-18.85, -63.9], [-18.85, -53.95], [-14.05, -49.45], [-14.05, -13.35], [-7.7, -13.35], [-7.7, -10.25],
     [-14.05, -10.25], [-14.05, 14.05], [14.05, 14.05], [14.05, -4.45], [26.9, -18.05], [23.7, -21.05], [37.1, -35.15], [18.85, -52.2],
@@ -565,6 +564,16 @@ export const views = [
   { name: 'west room', eye: [-5.2, 1.7, -55], look: [-16, 1.6, -61.5] },
   { name: 'east room', eye: [5.2, 1.7, -55], look: [16, 1.6, -61.5] },
 ];
+
+/** The name stands above the dome. The garden view leads into the court from the west. */
+export const place = {
+  x: SITE.at[0],
+  z: SITE.at[1],
+  h: 21,
+  reach: 68,
+  aliases: ['Bilkent Camii', 'Bilkent Mosque'],
+  desc: 'The mosque beyond Bilkent Center, with a glass dome over the prayer hall and a shaded walk on either side of the courtyard.',
+};
 
 /** Drawn after the map and pictures of the place. */
 export const known = [

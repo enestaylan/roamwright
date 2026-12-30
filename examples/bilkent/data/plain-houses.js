@@ -2079,6 +2079,7 @@ export const CITY_HOUSES = [
   { way: 1341724110, storeys: 3, kind: 'office', line: '-544.3,-1966.1 -499,-1987.4 -492.1,-1972.9 -537.5,-1951.6' },
   {
     way: 6288828,
+    file: 'mosque',
     name: 'Doğramacızade Ali Paşa Camii',
     storeys: 3,
     kind: 'mosque',

@@ -91,9 +91,9 @@ export const MADE = new Set([
   974771794,
   1537412233,
 ]);
-/** Those that stand by files of their own in place of their plain shape, their names and outlines on the map as before: the Odeon (`odeon/`), and Bilkent Center, which is walked into. */
+/** Those that stand by files of their own in place of their plain shape, their names and outlines on the map as before: the Odeon, Bilkent Center and the mosque. */
 // The short south-west annex on the map is part of the fashion house in the Center plan.
-export const RAISED = new Set([423422561, 267154230, 1233512109]);
+export const RAISED = new Set([423422561, 267154230, 1233512109, 6288828]);
 
 /** Outlines, `x,z x,z ...`, in which the roads are laid as finely as the campus's own. */
 export const FINE = [];
@@ -188,7 +188,6 @@ const RED = { form: 'hipped', colour: 0xa65b41 },
     works: { colours: [0xb9bcbc, 0xc9c6bd, 0xaeb4b8], window: [0.6, 0.24], bay: 5, storey: 4.4, isOffice: true },
     hall: { colours: [0xe2dfd6], window: [0.8, 0.6], bay: 4, storey: 4.8, isOffice: true },
     mall: { colours: [0xd9d4c8], window: [0.7, 0.3], bay: 6, storey: 5, isOffice: true },
-    mosque: { colours: [0xe6e2d8], window: [0.3, 0.5], bay: 4, storey: 5 },
   },
   BRICK = /^(5\d|6[0-4])\. Yurt/, // the old dormitories behind the south gate are of red brick
   WHITE = /^(77|8[12])\. Yurt/;
