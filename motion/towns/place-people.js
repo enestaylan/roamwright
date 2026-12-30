@@ -511,7 +511,9 @@ export function createPlacePeople({
     about.out = parties.reduce((sum, { isIn }) => sum + (isIn ? 0 : 1), 0);
     // as the hour empties the place, those too many get up one after another
     const leaving = parties.reduce((sum, party) => sum + (makesForDoor(party) ? 1 : 0), 0);
-    let over = Math.ceil((about.out - leaving - wanted) * GET_UP),
+    // (the hour asks for a part of a party too: nobody gets up for that, or a small room would never sit still)
+    const spare = about.out - leaving - wanted;
+    let over = spare >= 1 ? Math.ceil(spare * GET_UP) : 0,
       late = Math.ceil((about.out - wanted) * TURN);
     if (about.out > wanted * 1.1 + 1)
       for (const party of parties) {

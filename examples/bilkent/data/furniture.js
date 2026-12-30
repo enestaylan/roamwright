@@ -3,6 +3,30 @@
  * View and the photographs. @module
  */
 
+/** Black louvred lamps at both edges of the forecourt and along the garden bends. */
+export const RESEARCH_FURNITURE = [
+  ...[
+    [-182.55, 183.64],
+    [-180.35, 183.62],
+    [-186.15, 192.3],
+    [-181.55, 191.15],
+    [-156.5, 157.35],
+    [-153.2, 161.55],
+    [-149.3, 157.8],
+    [-156.1, 183.1],
+    [-153, 181.7],
+    [-149.4, 186.65],
+    [-145, 183.45],
+    [-141.8, 187.9],
+    [-136.1, 187.35],
+    [-132.8, 193.7],
+    [-126.8, 193.1],
+  ].map(([x, z]) => ({ kind: 'bollardLamp', x, z, ax: 1, az: 0, colour: 0x323639, up: 0.82 })),
+  { kind: 'postBin', colour: 0x395737, x: -182.5, z: 216.3, ax: 0.12, az: 0.993 },
+  { kind: 'postBin', colour: 0x395737, x: -194.25, z: 136.2, ax: -0.14, az: -0.99 },
+  { kind: 'roadLamp', up: 8, arms: 1, bend: 'neck', arm: 1.45, colour: 0xa59f95, x: -180.95, z: 225.1, ax: 0.14, az: -0.99 },
+];
+
 /** What is laid here for feet and wheels, on which nothing grows and nothing is set by chance. */
 export const LAID = ['gravel', 'asphalt', 'marking', 'tactile', 'precast', 'flags', 'setts', 'granite', 'concrete', 'tile', 'drain'];
 

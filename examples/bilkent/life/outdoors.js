@@ -26,8 +26,9 @@ import { guestsInCourt } from '../center/people.js';
 import { ON_A_BENCH, BY_LIBRARY } from '../data/furniture.js';
 import { guestsOutside } from '../coffee-house/people.js';
 import { HOUSES } from '../data/houses.js';
+import { GARDEN_STAIR, RESEARCH_PATHS, ROADS, STEPS, WATERS } from '../data/map.js';
+import { RESEARCH } from '../data/research.js';
 import { GREEN_LAWN, GREEN_LINES, PLACE_LAWNS, greenStays, terracePeople } from '../green/life.js';
-import { ROADS, STEPS, WATERS } from '../data/map.js';
 import { EXTRA_POSTS, extraStays } from '../extras/index.js';
 import { crossings } from '../ground.js';
 import { LEVELS } from '../levels.js';
@@ -44,6 +45,7 @@ import { areBirdsBy } from './birds.js';
 import { entrances, gatheringDoors } from './entrances.js';
 import { OUT, STAY } from './hours.js';
 import { OUTDOOR_POSTS } from './staff.js';
+import { researchVisitors } from './research.js';
 import { waitForBus } from './shuttle.js';
 import { WALKS } from '../walks.js';
 
@@ -155,7 +157,9 @@ const areaOf = line => readMapLine(line),
   roads = ROADS.map(({ line, width }) => ({ line: readMapLine(line), half: width / 2 })),
   ways = joinWays([
     ...ledToStreets(
-      [...WALKS, ...STEPS, ...OVER_PAVING].map(({ line, width }) => ({ line: readMapLine(line), width })),
+      [...WALKS, ...STEPS, ...OVER_PAVING]
+        .filter(path => path !== GARDEN_STAIR && !RESEARCH_PATHS.includes(path))
+        .map(({ line, width }) => ({ line: readMapLine(line), width })),
       streetsOnFoot,
       5.2, // a verge lies between some of them and the paths from the doors
     ),
@@ -383,7 +387,7 @@ export function campusOutdoors(landAt, shuttle, flights, standing) {
       isSquare = name === 'square',
       doors = [
         ...ofHouses,
-        ...entrances.filter(({ x, z, area }) => (area ? area === name : isIn(within, x, z))),
+        ...entrances.filter(({ x, z, area, house }) => !RESEARCH[house.file] && (area ? area === name : isIn(within, x, z))),
         ...openEnds(own, ofHouses),
       ];
     return {
@@ -419,6 +423,7 @@ export function campusOutdoors(landAt, shuttle, flights, standing) {
     };
   });
 
+  parts.push(...researchVisitors(groundAt));
   const atCoffee = guestsOutside(landAt),
     isByCoffee = ({ x, z }) => atCoffee.doors.some(door => Math.hypot(door.x - x, door.z - z) < 45),
     guests = { ...atCoffee, blocks: [...atCoffee.blocks, ...bars.filter(isByCoffee)] },

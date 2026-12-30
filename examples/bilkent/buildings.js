@@ -24,7 +24,6 @@ import * as libraryB from './buildings/library-b.js';
 import * as marmara from './buildings/marmara.js';
 import * as mescit from './buildings/mescit.js';
 import * as meteksan from './buildings/meteksan.js';
-import * as nanotam from './buildings/nanotam.js';
 import * as odeon from './buildings/odeon.js';
 import * as rectorate from './buildings/rectorate-ea.js';
 import * as sa from './buildings/sa.js';
@@ -32,7 +31,6 @@ import * as saygun from './buildings/saygun.js';
 import * as sb from './buildings/sb.js';
 import * as laboratories from './buildings/sn-sl.js';
 import * as sportsHall from './buildings/sports-hall.js';
-import * as su from './buildings/su.js';
 import * as t from './buildings/t.js';
 import * as v from './buildings/v.js';
 
@@ -58,7 +56,6 @@ export const BUILDINGS = {
   marmara,
   mescit,
   meteksan,
-  nanotam,
   odeon,
   'rectorate-ea': rectorate,
   sa,
@@ -66,7 +63,6 @@ export const BUILDINGS = {
   sb,
   'sn-sl': laboratories,
   'sports-hall': sportsHall,
-  su,
   t,
   v,
 };
