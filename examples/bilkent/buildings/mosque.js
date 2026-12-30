@@ -431,7 +431,8 @@ export const around = {
     ...gardens.eaves,
     // A deep travertine fascia with exposed ribs spans the garden side.
     {
-      line: [[-HALL.x, COURT.north], [-HALL.x, COURT.south]], // prettier-ignore
+      // its ends go into the walls, past those of the beams behind it
+      line: [[-HALL.x, COURT.north - 0.04], [-HALL.x, COURT.south + 0.04]], // prettier-ignore
       y: 6.45,
       out: 1.65,
       fall: 0,
@@ -470,7 +471,7 @@ export const around = {
     ]).map(([x]) => ({
       line: [[x, COURT.south], [x, COURT.north]], // prettier-ignore
       ...{ foot, high: foot ? 3.1 : 3.55, every: 11.4, overhang: 3.95 },
-      column: { kind: 'slant', broad: 2.8, deep: foot ? 0.54 : 1.32, slant: Math.sign(x) * Math.atan(0.5) },
+      column: { kind: 'slant', broad: 2.8, deep: foot ? 0.5 : 1.32, slant: Math.sign(x) * Math.atan(0.5) },
       beam: { high: foot ? 0.58 : 0.36, deep: 1.36 },
       ...CONCRETE,
     })),
