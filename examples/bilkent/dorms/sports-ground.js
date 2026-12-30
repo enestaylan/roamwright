@@ -140,6 +140,7 @@ export function buildSportsGround(faces, groundAt) {
     wide: TENT.wide,
     long: TENT.long,
     high: 9.5,
+    cloth: 0xe4daca,
   });
   return {
     lamps: [...built, ...masts].flatMap(({ lamps }) => lamps).map(lamp => ({ kind: 'lantern', ...lamp, ax: 1, az: 0 })),

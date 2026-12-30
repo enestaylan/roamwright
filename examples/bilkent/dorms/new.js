@@ -13,7 +13,7 @@ const FIRST = 4.2, // metres
   CELLAR = 3.2,
   ANTHRACITE = 0x24282b,
   RED = 0xa81f1f,
-  STONE = { surface: 'slabPanels', slab: [0.45, 1.5], colour: 0xc9bca6, wear: 0.18 },
+  STONE = { surface: 'slabPanels', slab: [0.45, 1.5], colour: 0xcac7bd, wear: 0.18 },
   DARK = { surface: 'slabPanels', slab: [0.9, 1.8], colour: 0x4a4d4e, wear: 0.15 },
   ROOF = { kind: 'flat', surface: 'metal', colour: 0xa9adae, wear: 0.3 },
   WINDOW = { sill: 0.12, head: 2.6, panes: [2, 1], bar: 0.07, frame: ANTHRACITE, room: 'home', sunk: 0.42 },
@@ -69,7 +69,7 @@ export const yurt81 = slabHouse({
     services: { pipes: 0, units: 5, hoods: 6, boxes: 0, colour: 0x8f9394, seed: 81 },
     // the frame's lintel
     porches: [{ outline: [[0.74, 0], [18.86, 0], [18.86, -DEEP + 0.01], [0.74, -DEEP + 0.01]], under: HIGH - 0.2, thick: 1.2, ...STONE, ceiling: { surface: 'metal', colour: 0x3b3f41 }, piers: { places: [] } }], // prettier-ignore
-    aprons: [{ outline: [[0.8, -DEEP + 0.05], [-0.6, 0.05], [-0.6, 5.3], [20.4, 5.3], [20.4, 0.05], [18.8, -DEEP + 0.05]], y: 0, surface: 'flags', colour: 0xb9b4aa }], // prettier-ignore
+    aprons: [{ outline: [[0.8, -DEEP + 0.05], [-0.6, 0.05], [-0.6, 5.3], [20.4, 5.3], [20.4, 0.05], [18.8, -DEEP + 0.05]], y: 0, surface: 'flags', colour: 0xc5b9a4 }], // prettier-ignore
     things: [
       leavesAt([6, -DEEP - 0.12, 0], { wide: 2.4, high: 2.5, color: ANTHRACITE, side: 1 }),
       letters('81', [19.63, -2.6, Math.PI / 2], 3, { high: 0.6, color: RED }),

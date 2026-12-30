@@ -48,18 +48,18 @@ export const yurt78 = panelHouse({
   blind: [[0, 4.5], [22, -8.6]], // prettier-ignore
   around: {
     // a broad flat roof with the number on its edge, on a wall to either side; broad steps, a red carpet down their middle between rails of ochre tube
-    porches: [{ outline: [[0.02, 11.4], [3.4, 11.4], [3.4, 1.4], [0.02, 1.4]], under: 2.95, thick: 1.15, ...{ surface: 'render', colour: 0xe6e1d5 }, piers: { places: [[1.9, 1.75], [1.9, 11.05]], size: [2.9, 0.5], surface: 'render', colour: 0xd9d1bd } }], // prettier-ignore
+    porches: [{ outline: [[0.02, 11.4], [3.4, 11.4], [3.4, 1.4], [0.02, 1.4]], under: 2.95, thick: 1.15, ...{ surface: 'render', colour: 0xd8d4ce }, piers: { places: [[1.9, 1.75], [1.9, 11.05]], size: [2.9, 0.5], surface: 'render', colour: 0xd9d1bd } }], // prettier-ignore
     aprons: [{ outline: [[0.05, 11.5], [3.6, 11.5], [3.6, 1.3], [0.05, 1.3]], y: 0, ...STONE }], // prettier-ignore
     flights: [
-      { ...CARPET, from: [5.7, COURT[1]], to: [3.6, COURT[1]], y0: -0.98, y1: 0, width: 4.6, steps: 7, colour: 0x8a2430, rail: { ...RAIL, colour: 0xb9822f } },
-      ...[-1, 1].map(side => ({ ...CARPET, from: [5.7, COURT[1] + side * 3.55], to: [3.6, COURT[1] + side * 3.55], y0: -0.98, y1: 0, width: 2.5, steps: 7, colour: 0xc9c2b2 })),
+      { ...CARPET, from: [5.7, COURT[1]], to: [3.6, COURT[1]], y0: -0.98, y1: 0, width: 4.6, steps: 7, colour: 0x6a1e2d, rail: { ...RAIL, colour: 0xb9822f } },
+      ...[-1, 1].map(side => ({ ...CARPET, from: [5.7, COURT[1] + side * 3.55], to: [3.6, COURT[1] + side * 3.55], y0: -0.98, y1: 0, width: 2.5, steps: 7, colour: 0xbeb1ab })),
     ], // prettier-ignore
     // The red walk forks towards the car park and the path alongside the wing. Both end at the head of the outdoor steps.
     ways: [
-      { line: [[5.7, 6.4], [10.4, 6.4], [13.6, 4.1]], width: 1.85, surface: 'granite', colour: 0x952937 },
-      { line: [[9.3, 6.4], [11.1, 4.1], [13.6, 4.1]], width: 1.8, surface: 'flags', colour: 0xc1bbb0 },
-      { line: [[5.7, 6.4], [8.8, 6.4]], width: 9.6, surface: 'flags', colour: 0xbdb8ac },
-      { line: [[8.8, 6.4], [10.4, 6.4], [13.6, 4.1]], width: 4.2, surface: 'flags', colour: 0xbdb8ac },
+      { line: [[5.7, 6.4], [10.4, 6.4], [13.6, 4.1]], width: 1.85, surface: 'granite', colour: 0x703842 },
+      { line: [[9.3, 6.4], [11.1, 4.1], [13.6, 4.1]], width: 1.8, surface: 'flags', colour: 0xb6b3ad },
+      { line: [[5.7, 6.4], [8.8, 6.4]], width: 9.6, surface: 'flags', colour: 0xb2b0a9 },
+      { line: [[8.8, 6.4], [10.4, 6.4], [13.6, 4.1]], width: 4.2, surface: 'flags', colour: 0xb2b0a9 },
     ], // prettier-ignore
     things: [
       leavesAt([COURT[0] - 0.12, COURT[1], EAST], { wide: 4.4, high: 2.6, color: FRAME, side: 1 }),
