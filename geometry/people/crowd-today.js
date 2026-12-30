@@ -158,11 +158,11 @@ const greyedAt = (age = 0.3) => GREYS[2] * Math.min(1, Math.max(0, (age - GREYS[
 // How finely a look's weight is told: it is named so many times among those a part is drawn from.
 const PARTS = 4;
 
-// Who has a telephone in the hand may take a picture with it, and who sits on a bench sits on a step and on the grass, lies there and leans at a wall.
+// Who has a telephone in the hand may take a picture with it, and who sits on a bench sits on a step, on the grass and on a carpet, lies there and leans at a wall.
 const rolesOf = ({ does, has = [] }) => [
   ...does,
   ...(does.includes('phone') && has.some(([thing]) => thing === 'phone') ? ['snap'] : []),
-  ...(does.includes('sit') ? ['ground', 'cross', 'lie', 'prone', 'lean'] : []),
+  ...(does.includes('sit') ? ['ground', 'cross', 'heels', 'lie', 'prone', 'lean'] : []),
 ];
 
 /**

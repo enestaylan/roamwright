@@ -1,9 +1,31 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { drawsBetween, mulberry32 } from 'roamwright/math/numbers/random.js';
-import { heightsFrom, turnedAbout } from 'roamwright/math/plane/turned.js';
+import { heightsFrom, mirrorPlaces, turnedAbout } from 'roamwright/math/plane/turned.js';
 import { showSites } from 'roamwright/runtime/towns/effect-sites.js';
 import * as THREE from 'three';
+
+test('mirrored rows reflect headings and keep the two sides in placement order', () => {
+  const row = [
+    [2, 7, 0.5],
+    [5, -1],
+  ];
+  assert.deepEqual(mirrorPlaces(row), [
+    [2, 7, 0.5],
+    [-2, 7, -0.5],
+    [5, -1, 0],
+    [-5, -1, -0],
+  ]);
+  const opposite = places => mirrorPlaces(places, { axis: 4, paired: false });
+  assert.deepEqual(opposite(row), [
+    [6, 7, -0.5],
+    [3, -1, -0],
+  ]);
+  assert.deepEqual(opposite(opposite(row)), [
+    [2, 7, 0.5],
+    [5, -1, 0],
+  ]);
+});
 
 test('a point of a turned frame lies where an object turned so carries it, and the other way round by the turn below nought', () => {
   const random = mulberry32(8),

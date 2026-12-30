@@ -22,8 +22,9 @@ import { Matrix4 } from 'three';
 import { mulberry32 } from '../../math/numbers/random.js';
 import { definePart } from '../builder/assemble.js';
 import { C } from '../builder/primitives.js';
-import { standAt, within } from './craft.js';
+import { standAt, standing, within } from './craft.js';
 import { metalBench, STEEL } from './sheet-metal.js';
+import { frettedScreen } from './star-work.js';
 import { timber } from './timber.js';
 import { bentRod, turnedAt } from './turned.js';
 
@@ -39,6 +40,8 @@ const LEAF = {
   thick: [0.042, 0.008, 0.3, 'm'],
   panes: [null], // `[across, up]`: fields between stiles and rails; none for a flush leaf
   fill: ['glass'], // of those fields: or 'panel'
+  fret: [null], // applied lattice on both faces of a panel
+  straps: [0, 0, 0.9], // length of each hinge strap as a share of the leaf
   stile: [0.09, 0.01, 0.6, 'm'], // the frame round them
   foot: [0.18, 0.01, 1.5, 'm'], // the rail at its foot
   bar: [0.03, 0.004, 0.3, 'm'], // between two fields
@@ -77,6 +80,31 @@ function fieldsOf([across, up], { wide, high, stile, foot, bar }) {
   return fields;
 }
 
+// The frame laps the panel slightly. Its bars stand proud of the field but stay within the stiles.
+function ornament(builder, [x0, x1, y0, y1], { fret, color, detail }, hand, z) {
+  const wide = x1 - x0,
+    high = y1 - y0;
+  if (Math.min(wide, high) < 0.1) throw new RangeError('A fretted door needs panels at least 0.1 m across and high');
+  const thick = Math.max(0.002, Math.min(0.012, z * 0.4)),
+    frame = Math.max(0.005, Math.min(0.028, z * 0.9));
+  for (const side of [-1, 1]) {
+    const at = standing((hand * (x0 + x1)) / 2, y0, side * (z * 0.35 + thick * 0.45), 0);
+    frettedScreen(builder, {
+      at,
+      wide,
+      high,
+      frame,
+      foot: 0,
+      thick,
+      detail,
+      wood: fret.wood ?? color,
+      pattern: fret.pattern ?? 'star',
+      each: fret.each ?? 0.3,
+      broad: fret.broad ?? 0.014,
+    });
+  }
+}
+
 /** One leaf of a door. Joints: `latch`, its free edge at the height of the hand, and `handles`, one on each face. */
 export const hungLeaf = definePart(
   'hungLeaf',
@@ -98,6 +126,7 @@ export const hungLeaf = definePart(
       placed = { ...own, at: hung.at },
       clear = [];
     if (!HANDLES.includes(handle)) throw new Error(`hungLeaf has no handle "${handle}". It is one of ${HANDLES.join(', ')}.`);
+    if (own.fret && (!panes || fill !== 'panel')) throw new TypeError('A fretted door needs panes with panel fill');
     within(into, of, placed, builder => {
       const put = handed(builder, own, color, hand);
       if (panes) {
@@ -115,6 +144,10 @@ export const hungLeaf = definePart(
         else
           for (const [x0, x1, y0, y1] of fields) {
             put(x0, x1, y0, y1, -z * 0.35, z * 0.35, { tone: 0.94 });
+            if (own.fret) {
+              ornament(builder, [x0, x1, y0, y1], own, hand, z);
+              continue;
+            }
             const rise = Math.min(0.05, (x1 - x0) * 0.2, (y1 - y0) * 0.2);
             if (!detail) put(x0 + rise, x1 - rise, y0 + rise, y1 - rise, -z * 0.65, z * 0.65); // raised in its middle
           }
@@ -152,6 +185,34 @@ export const hungLeaf = definePart(
     const gripX = wide - (panes ? stile / 2 : 0.065);
     within(into, 'iron', placed, builder => {
       const put = handed(builder, own, metal, hand);
+      if (own.straps) {
+        const long = wide * own.straps,
+          breadth = Math.min(0.08, high * 0.06, (panes ? Math.min(foot, stile) : 0.18) * 0.6);
+        for (const y of [panes ? foot / 2 : high * 0.1, high - (panes ? stile / 2 : high * 0.1)]) {
+          for (const side of [-1, 1]) {
+            const face = side * z;
+            put(0, long, y - breadth / 2, y + breadth / 2, face - 0.005, face + 0.005);
+            if (!detail)
+              for (const share of [0.08, 0.5, 0.92]) {
+                const x = share * long,
+                  r = Math.min(0.009, breadth / 5, long * 0.05);
+                put(x - r, x + r, y - r, y + r, face - 0.009, face + 0.009, { tone: 1.4 });
+              }
+          }
+          turnedAt(
+            builder,
+            [0, y, z],
+            [
+              [0, -breadth],
+              [0.018, -breadth],
+              [0.018, breadth],
+              [0, breadth],
+            ],
+            { sides: 12 },
+            C(metal),
+          );
+        }
+      }
       if (kick)
         for (const face of [-1, 1]) {
           const plate = (x0, x1, y0, y1, out, more) => put(x0, x1, y0, y1, face > 0 ? z : -z - out, face > 0 ? z + out : -z, more);

@@ -2,7 +2,14 @@
  * Street and park trees and the register of species and forms grown by name with `growKind`.
  * Each stream keeps the same seed independent of which other kinds a world grows.
  *
+ * ```js
+ * import { TREE_KINDS } from 'roamwright/geometry/plants/tree-kinds.js';
+ *
+ * const forms = TREE_KINDS.blueSpruce.forms.length; // how many forms to choose among in growKind('blueSpruce', { form })
+ * ```
+ *
  * @level whole
+ * @need the names of street and park trees and the forms of each
  * @module
  */
 import { CHESTNUT, JUNIPER, LIME, LIME_FORMS, PLUM, POPLAR, POPLAR_FORMS, SILVER_POPLAR, SILVER_POPLAR_FORMS } from './avenue-trees.js';

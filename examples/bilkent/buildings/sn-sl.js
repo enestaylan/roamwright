@@ -113,7 +113,7 @@ const narrowHouse = {
       rooms: narrow([9.6, 16], {
         hall: {
           doors: [main],
-          things: [mat, board(SCIENCE, [-3.6, 6.69, Math.PI]), seats([-5, 3.4, Math.PI / 2]), pots([-4.8, 0.6], [2.2, 6.3])],
+          things: [mat, board(SCIENCE, [-1.8, 6.69, Math.PI]), seats([-5, 3.4, Math.PI / 2]), pots([-4.8, 0.6], [2.2, 6.3])],
         },
         east: [
           ['wc', 'washroom'],

@@ -268,7 +268,7 @@ const ofHouse = turnedAbout(40, -12, 0.6);
 const [x, z] = ofHouse(2, 4); // two metres along its front and four out
 ```
 
-**Gives back:** Where a point of the frame lies, `[x, z]`. **Shown by:** [bilkent/data/food-terrace.js](../../examples/bilkent/data/food-terrace.js), [bilkent/data/sports-garden.js](../../examples/bilkent/data/sports-garden.js).
+**Gives back:** Where a point of the frame lies, `[x, z]`. **Shown by:** [bilkent/buildings/mosque.js](../../examples/bilkent/buildings/mosque.js), [bilkent/data/food-terrace.js](../../examples/bilkent/data/food-terrace.js).
 
 ## The plan of a maze, whole or in ruins, for hedges or walls
 

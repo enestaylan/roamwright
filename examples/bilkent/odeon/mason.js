@@ -4,8 +4,10 @@
  */
 import { CityFaces, OPEN_SKY, SURFACE, wallFrame } from 'roamwright/geometry/builder/city-surface.js';
 import { C } from 'roamwright/geometry/builder/primitives.js';
+import { blockFlight } from 'roamwright/geometry/premises/block-flight.js';
 import { WORN, buildBlock } from 'roamwright/geometry/premises/level-faces.js';
 import { thickWall } from 'roamwright/geometry/premises/thick-wall.js';
+import { buildFitting } from 'roamwright/geometry/towns/street-fittings.js';
 import { polygonArea } from 'roamwright/math/plane/polygon.js';
 import { STONE } from './figures.js';
 
@@ -26,12 +28,12 @@ const NOTHING = new Proxy({}, { get: () => () => {} }); // faces that take all a
 
 /** @param {{ isBare?: boolean }} [o] `isBare`: only what bears and bars one is told, in a few milliseconds, and nothing drawn. @returns {object} Faces and panes to build into, and `solids` that fill as one builds. */
 export function createMason({ isBare = false } = {}) {
-  const [faces, panes] = isBare ? [NOTHING, NOTHING] : [new CityFaces(), new CityFaces()],
+  const [faces, panes, slender] = Array.from({ length: 3 }, () => (isBare ? NOTHING : new CityFaces())),
     lay = isBare ? () => {} : buildBlock,
     solids = [];
-  function use({ surface, colour, wear = 0.4, seed = 5 } = STONE) {
-    faces.place(wallFrame([0, 0], [1, 0], 0).frame, OPEN_SKY);
-    faces.use(SURFACE[surface], C(colour), wear, seed);
+  function use({ surface, colour, wear = 0.4, seed = 5 } = STONE, into = faces) {
+    into.place(wallFrame([0, 0], [1, 0], 0).frame, OPEN_SKY);
+    into.use(SURFACE[surface], C(colour), wear, seed);
   }
   // a block over any outline, `[x, z]`
   function block(points, up, { stuff = STONE, worn = WORN, isFree = false, ...more } = {}) {
@@ -42,11 +44,26 @@ export function createMason({ isBare = false } = {}) {
     if (!isFree) solids.push({ points: outline, y0: up[0], y1: typeof up[1] === 'function' ? Math.max(...outline.map(([x, z]) => up[1](x, z))) : up[1], floor: true }); // prettier-ignore
   }
   return {
-    ...{ faces, panes, solids, use, block },
+    ...{ faces, panes, slender, solids, use, block },
     box: (x0, x1, z0, z1, y0, y1, more) => block(rect(x0, Math.min(z0, z1), x1, Math.max(z0, z1)), [y0, y1], more),
     wall(o, stuff = STONE) {
       use(stuff);
       solids.push(...thickWall(faces, o));
+    },
+    // a straight flight up, and what tells where its rail goes
+    flight(o, more) {
+      const stair = blockFlight(o);
+      for (const { points, up } of stair.blocks) block(points, up, { worn: 0.015, ...more });
+      return stair;
+    },
+    // a thing of the engine's that stands about, which looks to `yaw` (0: south); `room`, how broad and deep it bars the way, and `high`
+    stand({ x, y, z, yaw = 0, room = null, high = 1, ...thing }) {
+      const [ax, az] = [Math.cos(yaw), -Math.sin(yaw)];
+      if (!isBare) buildFitting(faces, { x, y, z, ax, az, pick: (Math.abs(x * 0.37 + z * 0.61) % 1), view: OPEN_SKY, ...thing }); // prettier-ignore
+      if (!room) return;
+      const [wide, deep] = room.map(value => value / 2),
+        at = (u, out) => [x + ax * u - az * out, z + az * u + ax * out];
+      solids.push({ points: turned([at(-wide, -deep), at(wide, -deep), at(wide, deep), at(-wide, deep)]), y0: y, y1: y + high });
     },
     // a fluted column in drums, with the ring of its joints
     column(x, z, radius, [low, high], stuff = STONE) {

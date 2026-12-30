@@ -66,3 +66,13 @@ test('what stands in a court is lit by its own lamps, and by nothing baked where
   assert.equal(await drawn([]), 0);
   assert.ok((await drawn([{ thing: 'bulbString', wide: 5, y: 2.6, places: [[3, 4, 0]] }])) > 0.02);
 });
+
+test('a lit eave casts light out from its strip, round the closing edge too', () => {
+  const eaves = [{ line: outline, closed: true, glow: { offset: 0.4, bright: 0.7 } }, { line: outline }],
+    lights = glowsOutside({ ...hall({ at: [9, 8] }), turn: Math.PI / 2, around: { eaves } }, { strength: 0.5 });
+  assert.equal(lights.length, 4);
+  close(lights[0].out, [0, 1]);
+  close(lights[3].to, [-0.4, 0.4]);
+  close(lights[3].out, [-1, 0]);
+  assert.equal(lights[3].strength, 0.35);
+});

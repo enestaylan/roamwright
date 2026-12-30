@@ -74,8 +74,8 @@ const BANNERS = [
 ]; // prettier-ignore
 
 const CYCLES = [
-  { kind: 'bicycles', x: 19.4, z: -91.2, turn: 0.5, count: 5, parked: 0.6, colour: GREEN, pick: 0.42 },
-  { kind: 'bicycles', x: -40.3, z: 277.6, turn: HALF, count: 4, parked: 0.45, colour: GREEN, pick: 0.13 },
+  { kind: 'bicycles', x: 19.4, lock: true, z: -91.2, turn: 0.5, count: 5, parked: 0.6, colour: GREEN, pick: 0.42 },
+  { kind: 'bicycles', x: -40.3, lock: true, z: 277.6, turn: HALF, count: 4, parked: 0.45, colour: GREEN, pick: 0.13 },
   { kind: 'bicycles', x: 92.2, z: -189.4, turn: Math.PI, count: 3, parked: 0.7, colour: 0x8d9092, pick: 0.77 },
   // left where whoever rode it sat down on the grass
   { kind: 'bicycle', form: 'trail', x: 112.8, z: -259.2, turn: 0.4 },

@@ -55,17 +55,18 @@ const VARIANT = 1013; // between the seed streams of a kind's variants
  * ```
  *
  * @param {keyof typeof TREE_KINDS} name
- * @param {{ form?: number, seed?: number, greens?: number[], whorls?: object }} [o] Which of its forms, counted round; another tree of the same form; and its leaves' colours, sRGB, in place of its own.
+ * @param {{ form?: number, seed?: number, greens?: number[], wood?: number, whorls?: object }} [o] Which of its forms, counted round; another tree of the same form; and the sRGB colours of its leaves and wood in place of its own.
  *   For a tree with tiers of branches, `whorls` replaces any of the species' settings for `whorlNodes`, such as `reach` in metres or `pitch` in radians from the lowest to the highest tier.
  * @returns {{ near: object, far: object }} Parts for `partsGeometry`, its foot at the origin, y up.
  * @throws {TypeError} In one line, for a kind there is not.
  */
-export function growKind(name, { form = 0, seed = 0, greens, whorls } = {}) {
+export function growKind(name, { form = 0, seed = 0, greens, wood, whorls } = {}) {
   if (!Object.hasOwn(TREE_KINDS, name))
     throw new TypeError(`growKind: there is no tree "${name}", only: ${Object.keys(TREE_KINDS).join(', ')}`);
   const { species, forms, stream } = TREE_KINDS[name],
     grown = { ...species, ...forms[form % forms.length] };
   if (greens) grown.leaf = { ...grown.leaf, greens };
+  if (wood !== undefined) grown.wood = { ...grown.wood, colour: wood };
   if (whorls) {
     if (!grown.whorls) throw new TypeError(`growKind: "${name}" has no whorls`);
     grown.whorls = { ...grown.whorls, ...whorls };

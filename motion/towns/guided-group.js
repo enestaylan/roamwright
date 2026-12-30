@@ -104,7 +104,7 @@ export function createGuidedGroup({
 }) {
   if (!(stops?.length >= 2)) throw new RangeError('createGuidedGroup: a guide goes from one of the `stops` to the next; give two or more');
   const stays = stops.map(stop => beforeGuide({ ...stop, count })),
-    { net, route, layer, stayPlaces, middle, reach } = layPlaces({ ways, doors: [], stays, heightAt, isFree, blocks }),
+    { net, route, layer, stayPlaces, middle, reach } = layPlaces({ ways, doors: null, stays, heightAt, isFree, blocks }),
     off = stays.findIndex(({ spots }, i) => stayPlaces[i]?.told.spots.length !== spots.length);
   if (off >= 0 || stayPlaces.length < stops.length)
     throw new RangeError(`createGuidedGroup: stop ${Math.max(0, off)} has no level room for ${count + 1} people, or no way leads there`);
