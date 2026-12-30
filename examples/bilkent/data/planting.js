@@ -482,8 +482,13 @@ export const HILL_ROWS = [
 
 /** Along the road from the main gate to the lights, `x` from where to where: pines on both sides, dense in front of the car parks to the south, an open grove with maples at its edge to the north. */
 export const GATE_ROWS = [
-  ['out', 512, 742, { ...HILL_WOOD, aside: 7.8, apart: 5, loose: 0.8, kinds: ['blackPine', 'blackPine', 'blackPine', 'maple', 'cedar'] }],
-  ['out', 512, 742, { ...HILL_WOOD, aside: 12.6, apart: 5, kinds: ['blackPine', 'blackPine', 'blackPine', 'blackPine', 'cedar'] }],
+  [
+    'out',
+    512,
+    742,
+    { ...HILL_WOOD, aside: 7.8, apart: 5, loose: 0.8, kinds: ['blackPine', 'blackPine', 'blackPine', 'locust'], size: [0.76, 1.02] },
+  ],
+  ['out', 512, 742, { ...HILL_WOOD, aside: 12.6, apart: 5, kinds: ['blackPine', 'blackPine', 'spruce', 'greenCedar', 'locust'] }],
   ['out', 512, 742, { ...HILL_WOOD, aside: 18, kinds: ['blackPine'] }],
   ['out', 512, 742, { ...HILL_WOOD, aside: 24.5, kinds: ['blackPine', 'blackPine', 'ash'], kept: 0.8 }],
   ['back', 500, 722, { ...HILL_WOOD, aside: 8.6, apart: 9, kinds: ['maple', 'ash', 'blackPine', 'ash'], size: [0.8, 1.15] }],

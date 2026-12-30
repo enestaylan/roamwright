@@ -6,6 +6,9 @@ import { layCountry } from '../geometry/ground/laid-country.js';
 import { lineDistance } from '../geometry/ground/path-field.js';
 import { readMapLine } from '../geometry/maps/map-features.js';
 import { insidePolygon, polygonCentre } from '../math/plane/polygon.js';
+import { nearestOnLine, placesAlong } from '../math/plane/along-line.js';
+import { PARK_WIRE } from '../examples/bilkent/around/boulevard.js';
+import { ROUND_ROADS } from '../examples/bilkent/outskirts.js';
 import { HILL_TRACKS } from '../examples/bilkent/around/east-hill.js';
 import { GARDEN_TRACKS } from '../examples/bilkent/around/market-bank.js';
 import { plans } from '../examples/bilkent/buildings.js';
@@ -252,4 +255,38 @@ test('the market bank, wood and dry shoulder continue across the eastern edge of
   }
   // Two metres from the middle of the fork the grass is holding, even where the ground changes slope.
   for (const x of [324, 328]) assert.ok(ground.cover.at(x, 197, [])[3] < 0.45);
+});
+
+test('the gate woods screen both sides of the boulevard and the wire follows the hedge clear of both entrances', () => {
+  const hedge = shrubs.filter(({ name, x, z }) => name === 'hedge' && lineDistance(PARK_WIRE.line, x, z) < 1.5);
+  assert.ok(PARK_WIRE.line.at(-1)[0] - PARK_WIRE.line[0][0] >= 95);
+  for (const { x, z } of placesAlong(PARK_WIRE.line, 0.25)) {
+    assert.ok(!HARD.has(land.surfaceAt(x, z)), 'fence on paving at ' + [x, z]);
+    assert.ok(
+      hedge.some(p => Math.hypot(x - p.x, z - p.z) < 3),
+      'gap in hedge at ' + [x, z],
+    );
+  }
+  for (const leg of ['out', 'back']) {
+    const { line } = ROUND_ROADS.find(road => road.leg === leg);
+    const kinds = new Set(),
+      counts = [0, 0, 0, 0, 0];
+    for (const [i, { x, z }] of stems.entries()) {
+      if (x < 490 || x > 740 || z > -1290) continue;
+      const { x: east, z: north, aside } = nearestOnLine(line, x, z);
+      const offset = (x - east) * aside[0] + (z - north) * aside[1];
+      if (offset < 4 || offset > 24 || east < 510 || east >= 710) continue;
+      assert.ok(!HARD.has(land.surfaceAt(x, z)));
+      assert.ok(lineDistance(PARK_WIRE.line, x, z) > 0.5);
+      const kind = FORMS[Math.floor(trees[i * 5 + 4] * FORMS.length)].name;
+      if (leg === 'out' && offset < 10) assert.ok(['blackPine', 'locust'].includes(kind));
+      counts[Math.floor((east - 510) / 40)]++;
+      kinds.add(kind);
+    }
+    for (const kind of ['blackPine', 'locust', 'spruce']) assert.ok(kinds.has(kind), leg + ' lacks ' + kind);
+    assert.ok(
+      counts.every(count => count >= 12),
+      leg + ' trees per 40 m: ' + counts,
+    );
+  }
 });
