@@ -3,8 +3,8 @@
  * @module
  */
 import { TEACHERS } from 'roamwright/geometry/people/looks-staff.js';
-import { rows as ankuvaRows } from '../ankuva/people.js';
-import { CENTER, CENTER_STAFF } from './center.js';
+import { rows as ankuvaRows, staff as ankuvaStaff } from '../ankuva/people.js';
+import { CENTER, CENTER_STAFF, families } from './center.js';
 import { rows as coffeeHouseRows, staff as coffeeHouseStaff } from '../coffee-house/people.js';
 import { WAITING } from './hours.js';
 import { SOUTH_INDOORS, USUALLY } from './indoors-south.js';
@@ -321,6 +321,7 @@ const counterShift = (from, to) => [[from - 0.2, 0], [from, 1], [to, 1], [to + 0
 
 /** Who works in a house that has a page of its own (`building.html`), as {@link HOUSES_WITH_PEOPLE} tells it: by house. */
 export const STAFF_HERE = {
+ ankuva: ankuvaStaff,
   'coffee-house': coffeeHouseStaff,
   marmara: [counterShift(7.6, 21), counterShift(11.5, 19.5)].flatMap((hours, i) => [
     { look: 'cook', spots: [[1.25, -26], [1.25, -28.4]] },
@@ -346,12 +347,13 @@ const all = (name, { teachers = 0, sellers = {}, ...house }) => {
  * them teach, how far from the house's own place they are where that is not all of it, and who works there, `[x, z, yaw]` in the house's own frame: behind the counters, at a desk.
  */
 export const HOUSES_WITH_PEOPLE = [
-  { name: 'ankuva', most: 3, teachers: { seller: 1 }, rows: INDOORS_HERE.ankuva },
+  { name: 'ankuva', most: 45, teachers: { seller: 31 }, staff: STAFF_HERE.ankuva, rows: INDOORS_HERE.ankuva },
+  ...families,
   { name: 'library-a', most: 80, middle: [-20, 1], reach: 41, rows: INDOORS_HERE['library-a'] },
   { name: 'library-b', most: 68, middle: [21, -5], reach: 36, rows: INDOORS_HERE['library-b'] },
   // the shopping centre in two: the walks with their shops and restaurants, and the market, which has gates and ways of its own
-  { name: 'center', most: 210, middle: [120, 88], reach: 105, rows: CENTER[1], staff: CENTER_STAFF },
-  { name: 'market', file: 'center', most: 60, middle: [66, 36], reach: 52, rows: CENTER[0] },
+  { name: 'center', most: 50, teachers: { seller: 37 }, middle: [114, 72], reach: 135, rows: CENTER[1], staff: CENTER_STAFF },
+  { name: 'market', file: 'center', most: 4, teachers: { cashier: 2 }, middle: [66, 36], reach: 52, rows: CENTER[0] },
   { name: 'coffee-house', most: 34, middle: [1.5, 0], reach: 12, rows: coffeeHouseRows, staff: coffeeHouseStaff },
   {
     name: 'food-court',

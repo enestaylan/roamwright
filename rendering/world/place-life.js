@@ -20,7 +20,7 @@
  */
 import { createPosts } from '../../motion/towns/at-posts.js';
 import { houseGames } from '../../motion/towns/house-movers.js';
-import { HOUSE_SEEN, createHousePeople, housePosts } from '../../motion/towns/house-people.js';
+import { HOUSE_SEEN, createHousePeople, housePosts, houseVisibility } from '../../motion/towns/house-people.js';
 import { createPlacePeople } from '../../motion/towns/place-people.js';
 import { createLifeSounds } from '../../runtime/sound/life-sounds.js';
 import { dressedPeople } from './dressed-people.js';
@@ -76,14 +76,20 @@ export function createPlaceLife({
     outsideGames = games?.(groundAt, hour, free) ?? [];
     inside = createHousePeople(houses, { workers, hour });
     matches = houses.map(({ plan, games = [] }) => houseGames(plan, games, hour));
-    const behind = housePosts(houses),
-      working = [...posts, ...(behind.length ? [{ posts: behind, seed: 5, seen: HOUSE_SEEN, inRooms: true }] : [])].map(
-        ({ seen = POSTS_SEEN, inRooms = false, ...told }) => ({
-          ...createPosts({ heightAt: groundAt, free, hour, ...told }),
-          seen,
-          inRooms,
-        }), // (the rooms' lamps light who is behind a counter)
-      );
+    // Keep the shared staff batch except where a door has to hide one house independently.
+    const behind = housePosts(houses.filter(({ plan }) => plan.peopleAtDoors == null)),
+      crews = houses
+        .filter(({ plan, staff }) => plan.peopleAtDoors != null && staff?.length)
+        .map(house => ({ posts: housePosts([house]), plan: house.plan }));
+    if (behind.length) crews.push({ posts: behind });
+    const working = [...posts, ...crews.map(crew => ({ ...crew, seed: 5, seen: HOUSE_SEEN, inRooms: true }))].map(
+      ({ seen = POSTS_SEEN, inRooms = false, plan, ...told }) => ({
+        ...createPosts({ heightAt: groundAt, free, hour, ...told }),
+        ...(plan && houseVisibility(plan)),
+        seen,
+        inRooms,
+      }), // (the rooms' lamps light who is behind a counter)
+    );
     return [...everybody, ...outsideGames, ...(line?.drivers ? [line.drivers] : []), ...inside, ...matches.flat(), ...working].map(mover =>
       Object.assign(mover, { without }),
     );

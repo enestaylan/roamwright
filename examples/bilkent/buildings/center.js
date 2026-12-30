@@ -408,6 +408,7 @@ const seen = (near, wide, more) => ({ near, glazed: { across: Math.round(wide / 
 /** The storey one comes in on, and of the one below only the hall of the travelators. */
 export default {
   name: 'Bilkent Center',
+  peopleAtDoors: 5,
   at: groundOf.at,
   y: groundOf.FLOOR,
   turn: groundOf.turn,

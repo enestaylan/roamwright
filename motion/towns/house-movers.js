@@ -22,7 +22,7 @@
 import { readBuilding } from '../../geometry/premises/building-plan.js';
 import { createPosts } from './at-posts.js';
 import { createCourtGame } from './court-game.js';
-import { housePosts, standHousePeople } from './house-people.js';
+import { housePosts, houseVisibility, standHousePeople } from './house-people.js';
 import { restOfHouse } from './rest-of-house.js';
 
 const GAME_SEEN = 60; // metres from which a game is drawn: the length of the hall it is in
@@ -35,7 +35,10 @@ const GAME_SEEN = 60; // metres from which a game is drawn: the length of the ha
  * @param {number} hour The hour it begins at.
  * @returns {object[]} Movers, each with its `ball`, `seen` and `inRooms`.
  */
-export function houseGames({ at: [x0, z0] = [0, 0], y: ground = 0, turn = 0 }, games, hour) {
+export function houseGames(plan, games, hour) {
+  if (!games.length) return [];
+  const { at: [x0, z0] = [0, 0], y: ground = 0, turn = 0 } = plan,
+    gate = houseVisibility(plan);
   const [cos, sin] = [Math.cos(turn), Math.sin(turn)];
   return games.map(({ court: { x, z, y = 0, yaw = 0, ...court }, ...game }) => ({
     ...createCourtGame({
@@ -43,6 +46,7 @@ export function houseGames({ at: [x0, z0] = [0, 0], y: ground = 0, turn = 0 }, g
       court: { ...court, x: x0 + x * cos + z * sin, z: z0 - x * sin + z * cos, y: ground + y, yaw: yaw + turn },
       hour,
     }),
+    ...gate,
     ...{ seen: GAME_SEEN, inRooms: true }, // the hall's lamps light them
   }));
 }
@@ -64,7 +68,9 @@ export function houseMovers({ plan, rows, usual, staff, without, hour, seed = 1 
   const everybody = [
     ...standHousePeople(plan, usual ? [...seated, ...restOfHouse(readBuilding(plan), seated, usual, seed)] : seated, { hour, seed }),
     ...houseGames(plan, games, hour),
-    ...(staff ? [createPosts({ posts: housePosts([{ plan, staff }]), heightAt: () => plan.y ?? 0, hour, seed })] : []),
+    ...(staff?.length
+      ? [{ ...createPosts({ posts: housePosts([{ plan, staff }]), heightAt: () => plan.y ?? 0, hour, seed }), ...houseVisibility(plan) }]
+      : []),
   ];
   return everybody.map(mover => ({ ...mover, ...(without && { without }), inRooms: true })); // the rooms' lamps light them
 }

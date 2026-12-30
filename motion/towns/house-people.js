@@ -29,7 +29,15 @@ const JOB = 'people indoors',
 
 // Prepare their movements on approach as usual. Only the drawing waits for the doorway.
 // A world can dress the plan with a different front, keeping its name and placement.
-function atHouse(plan) {
+/**
+ * Give a house's other movers the same sight lines as its visitors.
+ *
+ * @param {object} plan The house plan, with `peopleAtDoors` in metres.
+ * @returns {{visibleFrom?: Function}} With `peopleAtDoors`, a test of the eye, its current home and the furniture's readiness. Without it distance alone decides.
+ * @example
+ * const crew = { ...createPosts(options), ...houseVisibility(plan) };
+ */
+export function houseVisibility(plan) {
   const reach = plan.peopleAtDoors;
   if (reach == null) return {};
   const doors = doorsOut(plan, { courts: true });
@@ -55,7 +63,7 @@ export const HOUSE_SEEN = 45;
 /**
  * @typedef {object} HouseWithPeople
  * @property {string} name What it is called.
- * @property {object} plan Its plan, `at` where it stands and with its `turn`. Set `plan.peopleAtDoors` in metres to draw its rows and fitted staff only within the house and up to that far before its entrances.
+ * @property {object} plan Its plan, `at` where it stands and with its `turn`. Set `plan.peopleAtDoors` in metres to draw its visitors, workers and games only within the house and up to that far before its entrances.
  * @property {number} most How many are in it at most.
  * @property {Record<string, number>} [dressed] How many of those are dressed for what they do there (`createLatePeople`): for `run` and `stretch`, `{ sport: 20 }`.
  * @property {Record<string, number>} [teachers] How many before its classes at most, by the names of their looks: whom the `teacher` of a row asks for.
@@ -100,7 +108,7 @@ export function createHousePeople(houses, { workers = null, hour = 12, seed = 7,
       ...{ most, dressed, looks, keepers: teachers, reach, hour, seen, middle: { x: mx, z: mz } },
       told: () => read().then(storeys => storeys.map(indoorsOf)),
     });
-    return Object.assign(people, { inRooms: true }, atHouse(plan)); // the rooms' lamps light them
+    return Object.assign(people, { inRooms: true }, houseVisibility(plan)); // the rooms' lamps light them
   });
 }
 
@@ -131,7 +139,7 @@ export function housePosts(houses) {
  * @returns {object[]} `movers` of a world's people, one for each storey.
  */
 export const standHousePeople = (plan, rows, { hour = 12, seed = 7 } = {}) => {
-  const gate = atHouse(plan);
+  const gate = houseVisibility(plan);
   return peopleIndoors(readBuilding(plan), rows, { seed }).flatMap(({ seen, posts, ...options }) =>
     [
       createPlacePeople({ ...options, hour }),
