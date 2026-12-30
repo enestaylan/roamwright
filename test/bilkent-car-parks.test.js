@@ -1,6 +1,9 @@
 // Every car park of the campus has bays and cars in them, a quarter to a half: none is empty, none is full.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
+import { plans } from '../examples/bilkent/buildings.js';
+import { campusGround } from '../examples/bilkent/ground.js';
+import { layCountry } from '../geometry/ground/laid-country.js';
 import { LOWER_PARK, PARKING, RIDGE_ROWS } from '../examples/bilkent/data/map.js';
 import { furniture } from '../examples/bilkent/furnished.js';
 import { roadSheet, ROUND_ROADS } from '../examples/bilkent/outskirts.js';
@@ -60,7 +63,8 @@ test('the return lane on 1598 faces a raised island with two masts and clear tur
   const bays = FREE_BAYS.filter(({ lot }) => PARKING[lot] === LOWER_PARK),
     lot = readMapLine(LOWER_PARK),
     island = onRoads([]).find(area => area.surface === 'flags' && area.points?.every(point => insidePolygon(lot, ...point))),
-    masts = furniture({ standing: [], crossings: [], isFree: () => true }).filter(
+    { surfaceAt } = layCountry(campusGround(plans)),
+    masts = furniture({ standing: [], crossings: [], isFree: () => true, surfaceAt }).filter(
       ({ kind, arms, x, z }) => kind === 'roadLamp' && arms === 2 && insidePolygon(lot, x, z),
     );
   assert.ok(island?.edge && island.rise === 0);
