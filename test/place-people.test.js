@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { createFootRoutes, footNet } from '../motion/towns/foot-net.js';
+import { layPlaces } from '../motion/towns/place-layout.js';
 import { lessonHours, shareAt } from '../motion/towns/place-hours.js';
 import { mulberry32 } from '../math/numbers/random.js';
 import { PLACE_PEOPLE, createPlacePeople } from '../motion/towns/place-people.js';
@@ -34,6 +35,25 @@ test('the shortest way is found through a net, there and back', () => {
   assert.ok(Math.abs(long(route(from, to)) - 66) < 1e-6);
   assert.ok(Math.abs(long(route(to, from)) - 66) < 1e-6);
   assert.deepEqual(route(from, { ...from, share: 0.5 }).length, 1);
+});
+
+test('after drops split a path, walkers use the longest stretch with enough permanent doors', () => {
+  const path = {
+      ways: [
+        {
+          line: [
+            [0, 0],
+            [120, 0],
+          ],
+        },
+      ],
+      heightAt: x => (x < 60 ? 0 : x < 100 ? 2 : 4),
+    },
+    door = x => ({ x, z: 0 }),
+    stops = doors => layPlaces({ ...path, doors }).doorways.map(({ told }) => told.x);
+  assert.deepEqual(stops([door(0), { ...door(20), isOpen: () => true }, door(65), door(95), door(105), door(119)]), [65, 95]);
+  assert.deepEqual(stops([door(105)]), [105]);
+  assert.throws(() => square({ ...path, doors: [door(0), door(65), door(105)], stays: [], queues: [] }), /no way leads/);
 });
 
 test('a day of lessons is full between two of them', () => {
