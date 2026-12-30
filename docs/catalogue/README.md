@@ -1195,6 +1195,7 @@ What a whole is put together from: a hand, a garment, a wall, a floor, a wheel. 
 - [a turban, a tall felt cap, a beret, a brimmed hat or a fur cap on somebody's head](geometry-people-g-l.md#a-turban-a-tall-felt-cap-a-beret-a-brimmed-hat-or-a-fur-cap-on-somebodys-head): `crownOfOld`
 - [a turnstile with three arms, a card gate of a library, a station or a sports hall](geometry-props-g-l.md#a-turnstile-with-three-arms-a-card-gate-of-a-library-a-station-or-a-sports-hall): `armGate`
 - [a value that follows keys in time, easing from one to the next](math-numbers.md#a-value-that-follows-keys-in-time-easing-from-one-to-the-next): `easedKeys`
+- [a vestibule, a windbreak at an entrance, or the sides of a covered passage](geometry-props-s-z.md#a-vestibule-a-windbreak-at-an-entrance-or-the-sides-of-a-covered-passage): `vestibuleSides`
 - [a visitor or people standing on something that moves and turns under them](motion-solids.md#a-visitor-or-people-standing-on-something-that-moves-and-turns-under-them): `createMovingGround`
 - [a visitor who flies in at a door](motion-visitor.md#a-visitor-who-flies-in-at-a-door): `createCloseQuarters`
 - [a wagon, a rock or a crate that slides off a bridge, a cliff or a deck](motion-physics.md#a-wagon-a-rock-or-a-crate-that-slides-off-a-bridge-a-cliff-or-a-deck): `createEdgeFall`
@@ -2865,7 +2866,7 @@ What stands round the world on the screen: its keys, its search, its panels.
 - [geometry/plants](geometry-plants.md): 58 components, 11 other modules
 - [geometry/premises](geometry-premises.md): 68 components, 10 other modules
 - [geometry/props, a-f](geometry-props-a-f.md): 87 components, 3 other modules
-- [geometry/props, s-z](geometry-props-s-z.md): 90 components, 52 other modules
+- [geometry/props, s-z](geometry-props-s-z.md): 91 components, 52 other modules
 - [geometry/props, g-l](geometry-props-g-l.md): 46 components, 0 other modules
 - [geometry/props, m-r](geometry-props-m-r.md): 69 components, 9 other modules
 - [geometry/rooms](geometry-rooms.md): 39 components, 10 other modules

@@ -451,7 +451,7 @@ export function* fittingSteps(building, room, within, { list, detail = 0, isStoc
         if (rules) taken.push(...measured());
       }
       if (unmanned) into.stands.length = stood;
-      for (const each of into.solid.slice(before)) each.foot = row.y ?? 0; // what hangs or lies lower bars the way there
+      for (const each of into.solid.slice(before)) each.foot ??= row.y ?? 0; // what hangs or lies lower bars the way there
       if (thins) add(into, home, { thins: true });
       yield;
     }
@@ -466,7 +466,7 @@ export function* fittingSteps(building, room, within, { list, detail = 0, isStoc
       })) {
         const before = made.solid.length;
         set(made, thing, { ...told, ...place });
-        for (const each of made.solid.slice(before)) each.foot = place.y;
+        for (const each of made.solid.slice(before)) each.foot ??= place.y;
         yield;
       }
     if (rules) {

@@ -755,6 +755,20 @@ const into = new GeometryBuilder(),
 cutlery(into, { at: places[3].at }); // a fork, a knife and a spoon beside the plates
 ```
 
+## A vestibule, a windbreak at an entrance, or the sides of a covered passage
+
+`vestibuleSides` of `geometry/props/vestibule-sides.js` ([Parts](part.md)). The two short walls of a draught lobby, with a stone skirting on both faces. Its roof and what hangs across its mouth are separate parts.
+
+```js
+import { GeometryBuilder } from 'roamwright';
+import { vestibuleSides } from 'roamwright/geometry/props/vestibule-sides.js';
+
+const into = new GeometryBuilder();
+vestibuleSides(into, {}); // a double door with a fixed light on each side
+vestibuleSides(into, { wide: 2, way: 1, leaves: 1, deep: 1.6 }); // a side entrance
+vestibuleSides(into, { wide: 5, deep: 6, leaves: 0, skirting: 0 }); // a covered passage
+```
+
 ## A wall under ivy or creeper
 
 `wallCreeper` of `geometry/props/wall-creeper.js` ([Parts](part.md)). A creeper that covers a wall: its stems fork up from a foot, and over them its leaves lie like slates, thick in the middle and thin at the rim.

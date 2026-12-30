@@ -76,6 +76,22 @@ const { deck } = buildThing(court, 'deckTiles', { wide: 7, deep: 5, open: [[1, 0
 buildThing(court, 'courtTree', { at: deck.open[0].at, high: 5, limbs: { forks: 4 } });
 ```
 
+### A sheltered entrance
+
+A `windLobby` stands with its back at the street door and its opening towards +z. Give the clear height as `high`, the roof thickness as `thick` and the passage width as `way`. The `vestibuleSides` part gives two walls with skirting, joints for the fixed lights and doors, and the clear `way`. Both lights and doors use `hungLeaf`. Its `body` joint turns with it. The `entranceCanopy` supplies the roof. For a flat roof its `slab` joint carries the clearance `under` in metres above the foot of the whole. A room uses that clearance for `barsBy` so a flyer can pass under the slab and land on it.
+
+```js
+import { GeometryBuilder } from 'roamwright';
+import { buildThing } from 'roamwright/geometry/props/thing-kinds.js';
+import { standing } from 'roamwright/geometry/props/craft.js';
+
+const hall = new GeometryBuilder();
+buildThing(hall, 'windLobby', { wide: 4.2, deep: 3, way: 2, lamps: 2 });
+buildThing(hall, 'weepingFig', { at: standing(3, 0, 1), high: 2.2, boughs: 14, pot: { color: 0xb86641 } });
+```
+
+The fig uses two `vessel` parts for its saucer and pot. A `bole` rises from the soil with a `bough` at each branch joint. Change `limbs.forks` and `leaves.long` to vary the sprays of `leafClump`. The pot and stem leave the space under the leaves free.
+
 ## Several as one
 
 An armful, a load on a back, a laid table or a hoard is a list of rows, each a thing or a tool with its place. `buildGroup` builds them into one mesh and gives back the joints of each.

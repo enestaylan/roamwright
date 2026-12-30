@@ -541,7 +541,7 @@ export default {
               },
               {
                 name: 'entrance',
-                floor: { surface: 'granite', colour: 0x968872, wear: 0.26 },
+                floor: { surface: 'granite', colour: 0x746451, wear: 0.16 },
                 wall: { surface: 'paint', colour: 0xe8dfcd, wear: 0.12, dado: { high: 1.2, surface: 'stone', colour: 0xc9bd9f } },
                 doors: [
                   {
@@ -563,7 +563,44 @@ export default {
                   { to: 'corridorSouth', wide: 2.2, high: 2.6, kind: 'open' },
                 ],
                 things: [
-                  { thing: 'doormat', wide: 2.6, deep: 1.7, places: [[4.9, PORTAL, Math.PI / 2]] },
+                  // The inner pair stands open against the fixed lights. The street doors swing clear of it in both directions.
+                  {
+                    thing: 'windLobby',
+                    wide: 4.1,
+                    way: 2.08,
+                    deep: 2.68,
+                    high: 2.52,
+                    color: 0xe8decb,
+                    doors: { color: 0x848781 },
+                    lights: { color: 0x848781 },
+                    places: [[DEEP + 0.47, PORTAL, Math.PI / 2]],
+                  },
+                  { thing: 'downlight', wide: 0.15, out: 0.06, y: 2.52, places: [[4.35, -12.78], [4.35, -11.22], [5.7, -12.78], [5.7, -11.22]] }, // prettier-ignore
+                  {
+                    thing: 'doormat',
+                    wide: 1.56,
+                    deep: 1.36,
+                    thick: 0.003,
+                    cloth: 0x672930,
+                    rib: 0x7a343b,
+                    places: [[4.56, -11.19, Math.PI / 2]],
+                  },
+                  {
+                    thing: 'weepingFig',
+                    high: 1.99,
+                    trunk: { reach: 0.82 },
+                    pot: { color: 0x74401a },
+                    leaf: [0x526121, 0x3f501e, 0x7c8a2f],
+                    places: [[4.85, -8.64]],
+                  },
+                  { thing: 'wheeledBin', color: 0x214d41, places: [[6.21, -9.54, 1.47]] },
+                  {
+                    thing: 'rubberPlant',
+                    pot: { wide: 0.5, color: 0x8c4727 },
+                    plant: { high: 1.86, trunk: 0.91, leaves: 13, broad: 0.12 },
+                    places: [[4.66, -14.96]],
+                  },
+                  { thing: 'bladePlant', pot: { color: 0x974f2f }, places: [[5.36, -14.54]] },
                   ...porterDesk([11.6, -10, -Math.PI / 2], { color: 0x8d6a45 }),
                   ...PROJECTS,
                   ...lounge(BLUE, [5, -5.6]),
@@ -574,7 +611,7 @@ export default {
                   { thing: 'slatPanel', wide: 8.6, high: 8.2, wood: 0xa8743f, y: 3.1, places: [[13.59, -12.8, -Math.PI / 2]] },
                   { thing: 'wallClock', wide: 0.6, y: 2.5, places: [[13.62, -10, -Math.PI / 2]] },
                   { thing: 'drinksCabinet', wide: 0.8, places: [[13.3, -16.6, -Math.PI / 2]] },
-                  { thing: 'wetFloorSign', places: [[5.6, -9.8, 1.1]] },
+                  { thing: 'wetFloorSign', places: [[5.43, -13.47, 1.1]] },
                   standing(ENGINEERING, [12, -18.6, 0]),
                   seats([10.2, -20.06, 0]),
                   { thing: 'sortingBins', places: [[12.8, -3.9, Math.PI]] },
@@ -834,6 +871,7 @@ export const known = [
   'a cube of pale stone, three storeys to the west, with a splayed portal of 12 m in the middle under a beamed soffit, curtain wall and white double doors; level forecourt, granite parapet, steel rail; conifers in tubs (street view 2014)',
   'the south front: one broad bay and eight upright slots; the east front: two rows of windows, four rows of balconies in three framed bays, two strips of glass, the name over the door, broad steps (pictures of the place)',
   'a roof of grey sheet in four slopes that fall inward to the court, nothing standing on it (picture from the air, 2022)',
+  'the plaster vestibule inside the curtain wall, aluminium glazed doors, red mat, potted fig and green bin',
   'the glass corridor round the court: slatted tiles in basket weave, a tree in a stone surround, chairs of cane, steel tables, white walls four floors high with open galleries',
   'the Mozart Café on one side of the court',
   'numbers EE-01, 03 to 05, 101 to 103, 211, 214, 317, 412, 517',

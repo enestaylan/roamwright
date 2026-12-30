@@ -2658,6 +2658,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 `easedKeys` of `math/numbers/eased-keys.js`: [its smallest example](math-numbers.md#a-value-that-follows-keys-in-time-easing-from-one-to-the-next).
 
+## A vestibule, a windbreak at an entrance, or the sides of a covered passage
+
+`vestibuleSides` of `geometry/props/vestibule-sides.js`: [its smallest example](geometry-props-s-z.md#a-vestibule-a-windbreak-at-an-entrance-or-the-sides-of-a-covered-passage).
+
 ## A visitor or people standing on something that moves and turns under them
 
 `createMovingGround` of `motion/solids/moving-ground.js`: [its smallest example](motion-solids.md#a-visitor-or-people-standing-on-something-that-moves-and-turns-under-them).

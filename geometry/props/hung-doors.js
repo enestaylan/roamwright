@@ -77,7 +77,7 @@ function fieldsOf([across, up], { wide, high, stile, foot, bar }) {
   return fields;
 }
 
-/** One leaf of a door. Joints: `latch`, its free edge at the height of the hand, and `handles`, one on each face. */
+/** One leaf of a door. Joints: `body`, the footprint as the leaf turns, `latch`, its free edge at the height of the hand, and `handles`, one on each face. */
 export const hungLeaf = definePart(
   'hungLeaf',
   {
@@ -175,6 +175,7 @@ export const hungLeaf = definePart(
       }
     });
     return {
+      body: standAt(placed, [(wide * hand) / 2, 0, 0], wide, thick, { high }),
       latch: standAt(placed, [wide * hand, grip, 0]),
       handles: [1, -1].map(face => standAt(placed, [gripX * hand, grip, face * (z + 0.05)])),
     };
