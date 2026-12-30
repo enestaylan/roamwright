@@ -215,6 +215,7 @@ test('behind a title that waits the world is made at once, draws a few frames an
   assert.equal(world.visitor.going(), 'fly');
   run(3);
   assert.ok(drawn > 3);
+  world.dispose(); // or it would draw on among the next test's frames
 });
 
 test('each part can be left out', async () => {
